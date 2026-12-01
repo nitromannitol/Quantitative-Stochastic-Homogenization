@@ -10,14 +10,9 @@ A Lean 4 formalization, in progress, of the book
 > ([arXiv:1705.05300](https://arxiv.org/abs/1705.05300),
 > [doi:10.1007/978-3-030-15545-2](https://doi.org/10.1007/978-3-030-15545-2)).
 
-The book shows that, on large scales, solutions of a divergence-form elliptic equation with random
-coefficients are close to solutions of an equation with constant coefficients, with explicit rates.
-The formalization is partial: of the 226 numbered results of the book, 71 are proved (or, for
-definitions, defined), mostly in Chapters 1 to 5 and Appendices A, C and D, and 27 are in progress.
-The library has no `sorry` and uses only the standard axioms.
-
-The book is not included in this repository. Results are cited by the numbering of the Springer
-edition; [`ROADMAP.md`](ROADMAP.md) lists every numbered result with its status.
+On large scales, solutions of elliptic equations with random coefficients approach solutions of constant-coefficient equations.
+The book quantifies this approximation and uses it to prove regularity and estimates on the correctors.
+The Lean formalization is in progress. It covers results in Chapters 1–5 and Appendices A, C and D. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
 
 ## The book
 
