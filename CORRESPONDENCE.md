@@ -1113,6 +1113,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `(L^{p'})^* = L^p` (`PDE.exists_nativeLp_density_through_injective`). The lower bound is Hölder's
   inequality (`negativeSobolevOneNorm_zero_le`). For `d = 0` the statement fails (the ball is a
   point and `h = f` is not a divergence).
+- For `p = 2`, `exists_zeroBoundary_dual_representation` starts with an arbitrary continuous
+  functional on the zero-boundary Sobolev graph of an open set. It extends the functional
+  to the product of the scalar and vector `L²` spaces and represents its restrictions to
+  the factors by Riesz representation. This gives `h = f + ∇·F` on all compact smooth tests.
 
 ## Appendix C: Theorem C.1, Lemmas C.2 and C.4–C.6, Corollary C.3 (`AppC/`)
 
