@@ -1878,6 +1878,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - For (5.35), `QSH.osBound_gaussian_maximum` bounds the maximum of the absolute values of
   finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
   The proof bounds both tails and takes a union bound, so independence is unnecessary.
+  `QSH.WhiteNoise.osBound_dyadic_gaussian_maximum` specializes to the cell and mask indices
+  at level `n` in the unit cube, with a shift of order `√(n+1)` and a uniform residual scale.
+  For the finite sum in Step 2e, `QSH.WhiteNoise.heatScaleSum_le` uses decay
+  `2^{-βn/2}` with `β = min (α-d/2) 1`. The smaller rate absorbs the number of terms,
+  including when the geometric ratio is one.
 - Extension to compactly supported `W^{α,1}` tests, the local `W^{-α,∞}` regularity and the
   estimate (5.20) remain open here. `QSH.WhiteNoise.SmoothUnitBallSobolevMajorant` states the
   corrected smooth-test bound. It chooses `C` after `d` and `α` and uses a joint law of the
