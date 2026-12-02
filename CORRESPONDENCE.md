@@ -1185,7 +1185,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   Lemma C.8 uses only the interior bound;
   Corollary C.9 and Theorem C.7 use both. The book controls the volume factor
   `|B_r(z) ∩ U| / |B_{r/2}(z) ∩ U|` of (C.18) by the constant `κ_U` of (C.13) (`kappaConstant`),
-  whose second term is the exterior density. The Lean proof of (C.18) bounds the term
+  whose second term is the exterior density. The two suprema are finite on bounded Lipschitz
+  domains in positive dimension (`QSH.kappaConstant_lt_top_of_isLipschitzDomain`,
+  `AppC/LipschitzKappa.lean`). The proof uses density at bounded scales and ball-volume growth
+  at large radii. The Lean proof of (C.18) bounds the term
   `|B_r(z) ∩ U|^{-1/d} ‖φ²u‖_{L̲²}` of the normalized test norm by
   `r^{-1} (r |B_r(z) ∩ U|^{-1/d}) ‖u‖_{L̲²}` and so uses the interior density
   `|B_r(z) ∩ U| ≥ c |B_r|`, which does not follow from `κ_U < ∞` (an outward cusp) but holds on
