@@ -1873,8 +1873,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `QSH.WhiteNoise.exists_hasSum_dyadicProjection_gaussian` gives (5.29) at every scale.
   The Haar functions from (5.30) on the children of one parent form an orthonormal family
   (`QSH.WhiteNoise.orthonormal_dyadicHaar`). Their coefficients are the product signs divided
-  by the square root of the parent volume. The consistency and convergence across levels
-  remain open.
+  by the square root of the parent volume. The zero mask gives the normalized parent indicator,
+  and the Haar functions span the child-indicator space by the inverse Walsh transform.
+  Each cell has a unique ancestor at every coarser scale. The global basis and convergence
+  across levels remain open.
 - For (5.35), `QSH.osBound_gaussian_maximum` bounds the maximum of the absolute values of
   finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
   The proof bounds both tails and takes a union bound, so independence is unnecessary.
