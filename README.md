@@ -12,7 +12,7 @@ A Lean 4 formalization, in progress, of the book
 
 On large scales, solutions of elliptic equations with random coefficients approach solutions of constant-coefficient equations.
 The book quantifies this approximation and uses it to prove regularity and estimates on the correctors.
-The Lean formalization is in progress. It covers results in Chapters 1–5 and Appendices A, C and D. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
+The Lean formalization is in progress. It covers results in Chapters 1–5 and Appendices A–D. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
 
 ## The book
 
@@ -96,11 +96,11 @@ declaration and module. By chapter:
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 3 | 1 |
 | 11 | Nonlinear Equations | 12 | 0 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
-| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 0 | 7 |
+| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 6 | 3 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **73** | **28** |
+| | **Total** | **226** | **74** | **28** |
 
 **Proved.**
 
@@ -123,7 +123,8 @@ declaration and module. By chapter:
   Lemmas 5.27 to 5.30.
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Definition 10.2,
   Proposition 10.3 and Lemma 10.9.
-- **Appendices.** All of Appendix A; the interior Meyers estimate and its lemmas (Theorem C.1,
+- **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
+  and the interior Meyers estimate and its lemmas (Theorem C.1,
   Lemma C.2, Corollary C.3, Lemmas C.4 to C.6); Lemmas D.3, D.4 and E.6.
 
 **Not proved.**

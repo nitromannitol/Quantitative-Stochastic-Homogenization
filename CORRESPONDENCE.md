@@ -1167,8 +1167,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 
 ## Appendix C: Theorem C.7, Lemma C.8 and Corollary C.9 on domains with boundary density (`AppC/GlobalCaccioppoli.lean`, `AppC/GlobalCaccioppoliBoundary.lean`, `AppC/GlobalCaccioppoliLemma.lean`, `AppC/VanishingSobolevPoincare.lean`, `AppC/ReverseHolderRatio.lean`, `AppC/GlobalReverseHolder.lean`, `AppC/GlobalMeyers.lean`)
 
-- **Domains.** The book assumes that `U` is a bounded Lipschitz domain (Definition B.1, not yet
-  formalized). The Lean statements assume instead that `U` is a bounded open set of positive
+- **Domains.** The book assumes that `U` is a bounded Lipschitz domain (Definition B.1). The Lean statements use the assumption that `U` is a bounded open set of positive
   measure with interior and exterior density at its boundary up to a scale `R₀`:
   `c |B_r| ≤ |B_r(z) ∩ U|` and `c |B_r| ≤ |B_r(z) \ U|` for `z ∈ ∂U` and `0 < r ≤ R₀`
   (`HasBoundaryDensity U c R₀`). Bounded Lipschitz domains have this property for every `R₀`, with
@@ -2002,6 +2001,16 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   (`coarseMatrix`, `coarseStar`, `coarseStarInv`). The identities (10.42) and (10.43) are printed for
   every `X`, `X*`; they hold for `X* = 0` and `X = 0` respectively (as (2.13) and (2.14) in Lemma 2.2),
   since in general the average of `S(·, U, X, X*)` is `A*(U)⁻¹X* - X`.
+
+## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
+
+- `QSH.IsCkAlphaDomain` uses the standard one-sided orthogonal chart convention for
+  open connected domains. The graph is `C^{k,α}` on an open set of horizontal coordinates.
+  The source uses `0 < α ≤ 1`. The local boundary graph follows from the chart as
+  `QSH.IsCkAlphaDomain.exists_frontier_inter_eq`. The converse from a boundary graph alone
+  remains unformalized.
+- `QSH.IsLipschitzDomain` is the case `k = 0` and `α = 1`. The local `C^{0,1}` condition
+  is equivalent to a Lipschitz bound on the chart set (`QSH.isCkAlphaOn_zero_one_iff`).
 
 ## Appendix B: Definition B.2, Theorems B.8–B.10 and Proposition B.11 for first-order spaces (`AppB/SobolevSpaces.lean`, `AppB/TheoremB8.lean`, `AppB/TheoremB9.lean`, `AppB/PropositionB11.lean`, `AppB/ConvexMorreySmooth.lean`, `AppB/ConvexMorrey.lean`, `AppB/TheoremB10.lean`)
 
