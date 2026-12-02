@@ -147,8 +147,9 @@ declaration and module. By chapter:
   and Lemma 7.2 are in progress. Chapter 8 has proved Lemma 8.1 and the cylinder oscillation
   restriction used in Lemma 8.9. The caloric comparison and iteration for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
-- **Lipschitz domains.** Theorems 1.17 and 2.18 and the global results of Appendices B and C are in
-  progress on bounded convex domains or domains with a boundary density condition.
+- **Lipschitz domains.** Lemma C.8 holds on bounded Lipschitz domains for forcing
+  `h = f + ∇·F` with `f, F ∈ L²`. Arbitrary dual data and the remaining extensions of
+  Theorems 1.17 and 2.18 and Appendices B and C are in progress.
 
 ## Corrections
 

@@ -1171,7 +1171,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   measure with interior and exterior density at its boundary up to a scale `R₀`:
   `c |B_r| ≤ |B_r(z) ∩ U|` and `c |B_r| ≤ |B_r(z) \ U|` for `z ∈ ∂U` and `0 < r ≤ R₀`
   (`HasBoundaryDensity U c R₀`). Bounded Lipschitz domains have this property for every `R₀`, with
-  some `c > 0`; this implication is not proved in Lean. Lemma C.8 uses only the interior bound;
+  some `c > 0` (`QSH.hasBoundaryDensity_of_isLipschitzDomain`, `AppC/LipschitzBoundaryDensity.lean`).
+  Lemma C.8 uses only the interior bound;
   Corollary C.9 and Theorem C.7 use both. The book controls the volume factor
   `|B_r(z) ∩ U| / |B_{r/2}(z) ∩ U|` of (C.18) by the constant `κ_U` of (C.13) (`kappaConstant`),
   whose second term is the exterior density. The Lean proof of (C.18) bounds the term
@@ -1189,6 +1190,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   (`boundaryCaccioppoli`), and with a constant `C(d, Λ, c)` for `r/2 ≤ R₀` on domains with boundary
   density (`boundaryCaccioppoli_of_density`). `lemma_C_8_of_boundaryDensity` states (C.17) and (C.18)
   for `U ⊆ B_{R₀}(z)` for every `z ∈ ∂U`; for `r/2 > R₀`, (C.18) follows from (C.17).
+  `QSH.lemma_C_8` applies this result on bounded Lipschitz domains and gives both estimates
+  with one constant for every boundary center and every positive radius. Its source is represented
+  as `h = f + ∇·F` with `f` and `F` square-integrable. The passage from arbitrary dual
+  data `h ∈ H⁻¹(U)` to this representation remains open.
 - **Corollary C.9** (`reverseHolder_eighth_global`) is proved for `d ≥ 2` and `h = ∇·H` with
   `H ∈ L²(U; ℝ^d)`, the form that Theorem C.7 uses after Remark B.6, for the zero extensions of `|∇u|`
   and `|H|`, from `B_{ρ/8}(y)` to `B_ρ(y)` for every `y ∈ ℝ^d` and `ρ ≤ R₀`:
