@@ -1822,6 +1822,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `L²`. The signed box kernel gives a Brownian sheet as a convergent series in a weighted
   `L²` space. Its mixed derivative is the stated random distribution. This is the construction
   from einstein-relation-lean used for Proposition 7.1 there.
+- For a finite family of disjoint measurable cells of finite measure,
+  `QSH.WhiteNoise.map_cellProjection` gives the Gaussian variance in (5.29), using the
+  normalized cell averages of an actual spatial `L²` function. The countable dyadic
+  projection and its limiting construction remain open.
 - Extension to compactly supported `W^{α,1}` tests, the local `W^{-α,∞}` regularity and the
   estimate (5.20) remain open here.
 

@@ -246,7 +246,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 5.14 | Construction of white noise | in progress (scalar white noise on compact smooth tests, for every dimension, as `QSH.WhiteNoise.whiteNoiseExistence`, module `Ch05/Sec02/Existence.lean`; the local Sobolev regularity and estimate (5.20) remain open); see CORRESPONDENCE.md |
+| Proposition 5.14 | Construction of white noise | in progress (scalar white noise on compact smooth tests, for every dimension, as `QSH.WhiteNoise.whiteNoiseExistence`, module `Ch05/Sec02/Existence.lean`; the variance formula (5.29) for finite projections, `QSH.WhiteNoise.map_cellProjection`; the local Sobolev regularity and estimate (5.20) remain open); see CORRESPONDENCE.md |
 | Lemma 5.16 |  | not started |
 | Proposition 5.21 | Construction of gradient GFF | not started |
 
