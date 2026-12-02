@@ -97,10 +97,10 @@ declaration and module. By chapter:
 | 11 | Nonlinear Equations | 12 | 0 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
-| C | The Meyers `L^{2+δ}` Estimate | 9 | 6 | 3 |
+| C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **74** | **28** |
+| | **Total** | **226** | **75** | **27** |
 
 **Proved.**
 
@@ -124,8 +124,8 @@ declaration and module. By chapter:
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Definition 10.2,
   Proposition 10.3 and Lemma 10.9.
 - **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
-  and the interior Meyers estimate and its lemmas (Theorem C.1,
-  Lemma C.2, Corollary C.3, Lemmas C.4 to C.6); Lemmas D.3, D.4 and E.6.
+  the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
+  the global Caccioppoli estimate (Lemma C.8), and Lemmas D.3, D.4 and E.6.
 
 **Not proved.**
 
@@ -154,9 +154,8 @@ declaration and module. By chapter:
   Chapter 8 has proved Lemma 8.1 and the cylinder oscillation restriction used in Lemma 8.9.
   The caloric comparison and iteration for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
-- **Lipschitz domains.** Lemma C.8 holds on bounded Lipschitz domains for forcing
-  `h = f + ∇·F` with `f, F ∈ L²`. Arbitrary dual data and the remaining extensions of
-  Theorems 1.17 and 2.18 and Appendices B and C are in progress.
+- **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
+  results of Appendices B and C are in progress.
 
 ## Corrections
 

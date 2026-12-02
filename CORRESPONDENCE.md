@@ -1224,8 +1224,13 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   for `U ⊆ B_{R₀}(z)` for every `z ∈ ∂U`; for `r/2 > R₀`, (C.18) follows from (C.17).
   `QSH.lemma_C_8` applies this result on bounded Lipschitz domains and gives both estimates
   with one constant for every boundary center and every positive radius. Its source is represented
-  as `h = f + ∇·F` with `f` and `F` square-integrable. The passage from arbitrary dual
-  data `h ∈ H⁻¹(U)` to this representation remains open.
+  as `h = f + ∇·F` with `f` and `F` square-integrable.
+  `QSH.lemma_C_8_zeroBoundaryDual` applies the estimate to any continuous linear functional
+  on the zero-boundary `H¹` graph via its square-integrable representation. The normalized
+  local norm is the supremum of the volume-normalized functional evaluations on unit-norm
+  smooth tests supported in the subdomain (`QSH.zeroBoundaryDualLocalNorm`). These
+  evaluations agree with the restricted representation, so both inequalities use the
+  same dual element.
 - **Corollary C.9** (`reverseHolder_eighth_global`) is proved for `d ≥ 2` and `h = ∇·H` with
   `H ∈ L²(U; ℝ^d)`, the form that Theorem C.7 uses after Remark B.6, for the zero extensions of `|∇u|`
   and `|H|`, from `B_{ρ/8}(y)` to `B_ρ(y)` for every `y ∈ ℝ^d` and `ρ ≤ R₀`:
