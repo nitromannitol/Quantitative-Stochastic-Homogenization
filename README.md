@@ -88,7 +88,7 @@ declaration and module. By chapter:
 | 2 | Convergence of the Subadditive Quantities | 12 | 11 | 1 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 12 | 3 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 8 | 1 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 0 | 2 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 1 | 1 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 6 | 3 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **72** | **28** |
+| | **Total** | **226** | **73** | **28** |
 
 **Proved.**
 
@@ -118,7 +118,8 @@ declaration and module. By chapter:
   4.2 and 4.7 to 4.9, Propositions 4.10 to 4.12, Lemma 4.13 and Lemma 4.21. Parts (i) and (iii) of
   Theorem 4.6, its part (iv) in the form (5.85), and the estimate (4.126) of Theorem 4.24 with
   `p = 2` and `s = 1` are proved.
-- **Chapter 5.** The Cramér–Wold lemma (Lemma 5.2), Lemma 5.10, Definition 5.23, Lemma 5.24 and
+- **Chapter 5.** Scalar white noise on `L²` (Definition 5.1), the Cramér–Wold lemma (Lemma 5.2),
+  Lemma 5.10, Definition 5.23, Lemma 5.24 and
   Lemmas 5.27 to 5.30.
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Definition 10.2,
   Proposition 10.3 and Lemma 10.9.

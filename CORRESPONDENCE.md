@@ -1770,6 +1770,15 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   being square integrable on every ball. The corrector gradients belong to `L²_pot`
   (`Corrector.isStationaryPotentialField_grad`).
 
+## Section 5.1: Definition 5.1 (`Ch05/Sec02/WhiteNoiseL2.lean`)
+
+- `QSH.WhiteNoise.IsScalarWhiteNoise` specifies measurable scalar evaluations on the spatial
+  `L²` equivalence classes. For each scalar and pair of fixed tests, (5.3) holds almost surely.
+  Each evaluation has law `gaussianReal 0 (v * ‖f‖₊ ^ 2)`, where `v` is the variance parameter.
+- `QSH.WhiteNoise.exists_isScalarWhiteNoise` constructs this family from a Hilbert basis and
+  independent Gaussian coordinates, through a linear map of `L²` spaces. The compact smooth-test
+  distribution of Proposition 5.14 is constructed separately.
+
 ## Section 5.1: Lemma 5.2 (`Ch05/Sec01/Lemma52.lean`)
 
 - Lemma 5.2 (1): `QSH.lemma_5_2_tendstoInDistribution`: for `Vec d`-valued random variables `Xₙ` on
