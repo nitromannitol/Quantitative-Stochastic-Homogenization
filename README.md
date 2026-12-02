@@ -134,8 +134,10 @@ declaration and module. By chapter:
 - **Chapter 3.** The dimension formula (3.42) of Theorem 3.8, and a single random scale for all `k`.
   Lemma 3.9, Corollary 3.10, Lemma 3.22 and all of Sections 3.5 (boundary regularity) and 3.6.
   For Lemma 3.17, the oscillation part of (3.85) and the gradient bound (3.86) hold with a common
-  scale for all unit slopes of the linearized correctors. The negative-norm bounds in (3.85),
-  estimate (3.87), and identification with the scale of Theorem 3.8 remain open.
+  scale for all unit slopes of the linearized correctors. For `d ≥ 2` and `Λ > 1`, each
+  admissible law admits a corrector family satisfying the common unit-ball gradient bound
+  (3.87). The negative-norm bounds in (3.85), identification with the scale of Theorem 3.8
+  and the substitution of the random rate in (3.90) remain open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
   of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Definition 4.5, Lemmas 4.14 to
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.

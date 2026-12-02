@@ -674,12 +674,18 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   The proof selects the radius using the high-contrast homogenization law before applying
   the coordinate bounds to the homogenization data. A finite coordinate event and the
   normalized squared-norm bound for their linear combinations give both estimates.
+  For `d ≥ 2` and `Λ > 1`, `QSH.lemma_3_17_unit_gradient` gives a measurable majorant
+  with stretched-exponential exponent `2 + ε` for the unit-ball gradients of all unit
+  slopes of `S.linearize` on one event. The proof applies the interior Meyers estimate
+  to the corrected planes (`QSH.unit_ball_gradient_meyers`). The law-level theorem
+  `QSH.lemma_3_17_unit_gradient_of_law` selects this corrector family from the existence
+  of homogenization data under the admissible law.
   The comparison used in (3.90) before substituting the random rates is
   `QSH.Corrector.ae_dirichlet_comparison` (`Ch03/Sec04/CorrectorDirichletComparison.lean`).
   It applies the ball Caccioppoli inequality to the difference from the corrected plane
   after centering the corrector on the larger ball. The negative-norm terms of (3.85),
-  the conclusion (3.87), and identification of the radius with the scale of Theorem 3.8
-  remain open.
+  identification of the radius with the scale of Theorem 3.8 and the substitution of
+  the random rate in (3.90) remain open.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
