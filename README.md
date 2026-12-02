@@ -91,7 +91,7 @@ declaration and module. By chapter:
 | 5 | Scaling Limits of First-Order Correctors | 19 | 8 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 0 | 2 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
-| 8 | Estimates for Parabolic Problems | 19 | 1 | 0 |
+| 8 | Estimates for Parabolic Problems | 19 | 1 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 3 | 1 |
 | 11 | Nonlinear Equations | 12 | 0 | 0 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 6 | 3 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **72** | **27** |
+| | **Total** | **226** | **72** | **28** |
 
 **Proved.**
 
@@ -142,8 +142,9 @@ declaration and module. By chapter:
   central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** Chapters 6, 7, 9 and 11 have no proved result; Lemma 6.1, Proposition 6.2
-  and Lemma 7.2 are in progress. Chapter 8 has only Lemma 8.1, and Chapter 10 the three results
-  above, with Lemma 10.10 in progress.
+  and Lemma 7.2 are in progress. Chapter 8 has proved Lemma 8.1 and the cylinder oscillation
+  restriction used in Lemma 8.9. The caloric comparison and iteration for Lemma 8.9 remain open.
+  Chapter 10 has the three results above, with Lemma 10.10 in progress.
 - **Lipschitz domains.** Theorems 1.17 and 2.18 and the global results of Appendices B and C are in
   progress on bounded convex domains or domains with a boundary density condition.
 

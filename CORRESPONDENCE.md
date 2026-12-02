@@ -732,6 +732,19 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   heat averages of the flux converge by the scale pairing bounds of that theorem. The skew part
   `(S - Sᵀ)/2` satisfies the same identity (`FluxCorrector.ae_skew_divergence_of_package`).
 
+- Sign in (6.10). With the ordering of (6.7), the weak Poisson equation is
+  `−ΔSᵢⱼ = ∂ᵢgⱼ − ∂ⱼgᵢ`. Indeed, applying `−Δ` to the heat convolution and using
+  `ΔΦₜ = ∂ₜΦₜ` gives the small-time endpoint with positive sign. The large-time
+  derivative endpoint vanishes under the decay used for the centered flux. Taking the
+  divergence in the second index then gives
+  `−Δ∑ⱼ ∂ⱼSᵢⱼ = −Δgᵢ`, since `∇·g = 0`, in agreement
+  with the row divergence in (6.6). The opposite sign printed in (6.5) and (6.10)
+  would reverse this identity. The integral weak form is
+  `∫ ∇Sᵢⱼ · ∇ψ = ∫ (gᵢ ∂ⱼψ − gⱼ ∂ᵢψ)`.
+- `integral_dot_heatSelectedGradient_gradient` proves this identity for the heat-selected
+  gradient under the deterministic local square-integrability, Gaussian moment and centered
+  scale-pairing hypotheses. The stochastic application and estimates (6.8)–(6.9) remain open.
+
 ## Lemma 1.1: basic properties of μ (`Ch01/Sec02/Lemma11.lean`, `Ch01/Sec02/DirichletMinimizer.lean`, `Ch01/Sec02/TestPoincare.lean`)
 
 - Lean: `QSH.lemma_1_1`, with `coarseMatrix` (the matrix `a(U)` of (1.10)),
@@ -1912,6 +1925,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   (`abs_integral_pairing_le_of_h10`) and Young's inequality (`slicePairing_le`); the cross term
   `2 η_r u ∇η_r · a∇u` by Young's inequality; then absorption (`parabolicCaccioppoli_energy`) and
   normalization.
+
+## Section 8.3 and Lemma 8.9
+
+- `scalarRms_sub_average_parabolicCylinder_le` in `Ch08/Sec03/CylinderOscillation.lean` bounds
+  the normalized oscillation on `Q_r` by the oscillation on `Q_t` times
+  `((t/r)^(d+2))^(1/2)` for `0 < r ≤ t`. The proof uses the volume ratio of the backward
+  cylinders and the minimizing property of the mean in `L²`. The caloric comparison and
+  iteration that yield (8.29) remain open.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
