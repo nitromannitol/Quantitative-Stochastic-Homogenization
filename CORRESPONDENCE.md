@@ -1259,9 +1259,12 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `h = ∇·H` with `‖H‖_{L̲^s(U)} ≤ C ‖h‖_{W̲^{-1,s}(U)}`, `s = (2 + δ) ∧ p` (in place of Proposition
   B.16, which is not used); Corollary C.9 and the covering argument give the hypothesis of Lemma C.4
   on `B_{2R}` for the zero extensions; Lemma C.4 with `q = max(2_*, 3/2)` and (C.17) give the
-  estimate. The constants depend on `d`, `Λ` and `U` (through `c`, `R` and `|U|`). Of the
-  conclusion `u ∈ W^{1,(2+δ)∧p}(U)`, only `∇u ∈ L^{(2+δ)∧p}(U)` follows, from (C.15) with a finite
-  right-hand side; `u ∈ L^{(2+δ)∧p}(U)` is not stated.
+  estimate. The constants depend on `d`, `Λ` and `U` (through `c`, `R` and `|U|`). On a bounded
+  Lipschitz domain, `QSH.theorem_C_7_isW1p_of_isLipschitzDomain` applies the density theorem
+  to the represented forcing and gives both the gradient estimate and the full
+  `W^{1,(2+δ)∧p}(U)` membership of the solution. The function component follows by extending
+  the zero-boundary difference to a containing ball and using the improved gradient
+  integrability there. Arbitrary `W^{-1,p}` dual forcing remains open.
 
 ## Section 2.1: Lemmas 2.1, 2.2 and 2.7 (`Ch02/Sec01/DualEnergy.lean`, `Ch02/Sec01/DualMaximizer.lean`, `Ch02/Sec01/Lemma21.lean`, `Ch02/Sec01/DefectMaximizer.lean`, `Ch02/Sec01/Lemma22.lean`, `Ch02/Sec01/Lemma27.lean`)
 
