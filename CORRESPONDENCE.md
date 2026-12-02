@@ -1852,7 +1852,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
   The proof bounds both tails and takes a union bound, so independence is unnecessary.
 - Extension to compactly supported `W^{α,1}` tests, the local `W^{-α,∞}` regularity and the
-  estimate (5.20) remain open here.
+  estimate (5.20) remain open here. `QSH.WhiteNoise.SmoothUnitBallSobolevMajorant` states the
+  corrected smooth-test bound. It chooses `C` after `d` and `α` and uses a joint law of the
+  noise and a measurable real majorant, with the inequalities holding for all unit-norm
+  tests supported in the unit ball on one event of full probability. The norm is the
+  unnormalized norm of (B.1)–(B.3).
 
 
 - In (5.20), the constant must be $C(d,\alpha)$, as in the increment bound (5.33). To see why,
