@@ -689,6 +689,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   to the corrected planes (`QSH.unit_ball_gradient_meyers`). The law-level theorem
   `QSH.lemma_3_17_unit_gradient_of_law` selects this corrector family from the existence
   of homogenization data under the admissible law.
+  `QSH.affine_dirichlet_scale` proves the four-term input to (3.89) on the fixed
+  half-unit ball for the coefficient `a(R ·)`. Theorem 2.18 provides an event
+  covering every unit slope and every affine-boundary solution above one scale.
+  The constants in this comparison may depend on `s`. Transport to the physical
+  ball remains open.
   The comparison used in (3.90) before substituting the random rates is
   `QSH.Corrector.ae_dirichlet_comparison` (`Ch03/Sec04/CorrectorDirichletComparison.lean`).
   It applies the ball Caccioppoli inequality to the difference from the corrected plane
