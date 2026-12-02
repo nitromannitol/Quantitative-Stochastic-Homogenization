@@ -1841,6 +1841,9 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   formula for the `L²` limit over disjoint measurable cells of positive finite measure.
   It uses normalized cell indicators, Bessel summability and the Hilbert-space Gaussian
   family. The dyadic grid and the consistency across levels remain open.
+- For (5.35), `QSH.osBound_gaussian_maximum` bounds the maximum of the absolute values of
+  finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
+  The proof bounds both tails and takes a union bound, so independence is unnecessary.
 - Extension to compactly supported `W^{α,1}` tests, the local `W^{-α,∞}` regularity and the
   estimate (5.20) remain open here.
 
