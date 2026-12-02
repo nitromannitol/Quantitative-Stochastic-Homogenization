@@ -1840,7 +1840,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   projections. `QSH.WhiteNoise.exists_hasSum_cellProjection_gaussian` proves the variance
   formula for the `L²` limit over disjoint measurable cells of positive finite measure.
   It uses normalized cell indicators, Bessel summability and the Hilbert-space Gaussian
-  family. The dyadic grid and the consistency across levels remain open.
+  family. The half-open cells `QSH.WhiteNoise.dyadicCell` represent the open cubes (5.28)
+  up to null boundaries and partition the whole space at each scale. Each cell is the
+  disjoint union of its dyadic children. The specialization
+  `QSH.WhiteNoise.exists_hasSum_dyadicProjection_gaussian` gives (5.29) at every scale.
+  The consistency and convergence across levels remain open.
 - For (5.35), `QSH.osBound_gaussian_maximum` bounds the maximum of the absolute values of
   finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
   The proof bounds both tails and takes a union bound, so independence is unnecessary.

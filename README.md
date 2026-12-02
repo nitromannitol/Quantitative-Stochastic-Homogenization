@@ -142,7 +142,8 @@ declaration and module. By chapter:
   of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Definition 4.5, Lemmas 4.14 to
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.
 - **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
-  distribution on compact smooth tests. Its local Sobolev regularity and (5.20) remain open. The
+  distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
+  scale. Convergence across scales, local Sobolev regularity and (5.20) remain open. The
   central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** Chapters 6, 7, 9 and 11 have no proved result; Lemma 6.1, Proposition 6.2
