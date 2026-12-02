@@ -1829,6 +1829,23 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - Extension to compactly supported `W^{α,1}` tests, the local `W^{-α,∞}` regularity and the
   estimate (5.20) remain open here.
 
+
+- In (5.20), the constant must be $C(d,\alpha)$, as in the increment bound (5.33). To see why,
+  fix $d=3$. Put $\alpha_n=3/2+1/n$ and $\lambda_n=2^{-n}$, and choose disjoint radius-$\lambda_n$
+  balls inside $B_1$ with their number tending to infinity. For a fixed smooth bump $\psi$
+  compactly supported in $B_1$, use the tests
+  $f_{n,j}(x)=c\lambda_n^{\alpha_n-3}\psi((x-z_{n,j})/\lambda_n)$.
+  The scaling of (B.3) gives a uniform $W^{\alpha_n,1}$ bound for these tests. Indeed,
+  the first derivative seminorm scales with power $\lambda_n^0$ and the orders
+  $\alpha_n-1$ stay in $[1/2,3/4]$ for $n\ge4$. Choose one $c>0$ so all these norms are at most one.
+  The squared $L^2$ norms are all $c^2\|\psi\|_2^2/4>0$. The evaluations are independent
+  Gaussians by linearity, the Gaussian law for every linear combination, and the disjoint
+  supports. Their maximum exceeds any fixed threshold with probability tending to one.
+  A uniform $\mathcal O_2(C(d))$ majorant would bound this probability by
+  $2\exp(-(t/C(d))^2)$ at threshold $t$, a contradiction for sufficiently large fixed $t$.
+  The full Lean Sobolev estimate remains open. Its constant is to be quantified after $d$
+  and $\alpha$.
+
 ## Section 5.4: the notation (5.79) and Lemmas 5.27, 5.28 and 5.30 (`Ch05/Sec04/NearGaussian.lean`)
 
 - (5.79), `X = N(σ², λ₁, c)`: `QSH.IsNearGaussian P X v λ₁ c` with `v = σ²`; for every

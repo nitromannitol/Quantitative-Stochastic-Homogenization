@@ -153,7 +153,7 @@ declaration and module. By chapter:
 
 The Lean statements follow the Springer edition. [`CORRESPONDENCE.md`](CORRESPONDENCE.md) records
 every place where a Lean statement or proof departs from the book. The corrections include the
-following four statements.
+following five statements.
 
 - **Proposition 1.11.** The proof bounds `Σ_{n ≤ m} 3^{n−m} 3^{−dn/4}` by `C 3^{−(d/4 ∧ 1)m}`, which
   fails for `d = 4`, where the sum is `(m + 1) 3^{−m}`. So (1.41) is proved for `d ≠ 4`; the limit
@@ -164,6 +164,9 @@ following four statements.
   in [the correspondence](CORRESPONDENCE.md#section-14-lemma-116-and-proposition-115-ch01sec04-appbnegativesobolevtwolean).
 - **Lemma 4.4, (4.15).** The left inequality holds with the factor `½`:
   `½ ‖∇v‖²_{L²(Ψ)} ≤ J₁(Ψ, p, q)`. For `a = 1` the printed form fails when `p ≠ q`.
+- **Proposition 5.14, (5.20).** The constant is `C(d, α)`. As `α` decreases to `d/2`, disjoint smooth
+  tests of bounded Sobolev norm give a growing maximum of independent Gaussian evaluations.
+  The construction and the dependence in (5.33) are recorded in [the correspondence](CORRESPONDENCE.md#section-52-proposition-514-ch05sec02existencelean).
 - **Lemma 7.2.** The book assumes (7.6) and (7.7) only for balls centred in `B_{1/2}`, but its proof
   uses them at balls whose centres need not lie there. `QSH.lemma_7_2` proves the conclusion on
   `B_{1/4}` under the printed hypotheses, and `QSH.lemma_7_2_ball` assumes them on every ball, the
