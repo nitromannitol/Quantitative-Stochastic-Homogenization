@@ -668,6 +668,19 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - The modules of `Ch03/Sec04/` and `Ch06/Sec01/` other than the section files were moved from
   einstein-relation-lean, commit `c97689e`; each names its source file.
 
+- For the corrector family `S.linearize`, the scalar oscillation in (3.85) and the gradient
+  bound (3.86) hold above one random radius on one event for all unit slopes
+  (`QSH.lemma_3_17_oscillation_gradient`, `Ch03/Sec04/Lemma317OscillationGradient.lean`).
+  The proof selects the radius using the high-contrast homogenization law before applying
+  the coordinate bounds to the homogenization data. A finite coordinate event and the
+  normalized squared-norm bound for their linear combinations give both estimates.
+  The comparison used in (3.90) before substituting the random rates is
+  `QSH.Corrector.ae_dirichlet_comparison` (`Ch03/Sec04/CorrectorDirichletComparison.lean`).
+  It applies the ball Caccioppoli inequality to the difference from the corrected plane
+  after centering the corrector on the larger ball. The negative-norm terms of (3.85),
+  the conclusion (3.87), and identification of the radius with the scale of Theorem 3.8
+  remain open.
+
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
 - Lean: `ae_exists_harmonicA1_correctedAffine` (corrected affine functions belong to `A₁`),
