@@ -1987,6 +1987,34 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   and is linear in these norms. Theorem 1.17 uses `E′(ε)^{1/2}`, in line with this form. The
   minimizer is `v = ℓ_p + u` with gradient `p + g`, as in Proposition 1.10.
 
+The printed bound (1.53) fails even for $q=1$. Fix $d\ge2$ and $\Lambda=3$, and let
+$L=3^{2n}$, $\ell=3^n$, $\varepsilon=L^{-1}$, and $\sigma=\ell/L$. In the large cube, take
+$a(x)=(2+\varepsilon b(x_1))I$. On each triadic interval of length $\ell$, the function $b$
+is the sign of the displacement from its center. Reverse that sign on intervals whose center
+is negative. The affine function with slope $p=e_2/2$ is the Dirichlet minimizer since its
+flux has zero divergence. This pattern on the large cube occurs with positive probability
+under the stationary law that assigns $2+\varepsilon$ or $2-\varepsilon$ independently and
+equiprobably to each mesh cube of side $1/(2d)$. The mesh aligns with the large cube boundaries
+and the layer midpoints, and each cell has diameter less than one, giving unit range of
+dependence. The law may depend on $n$ because the constant of (1.53) depends only on
+$q,d,\Lambda$. The homogenized matrix lies between $(2-\varepsilon^2/2)I$ and $2I$ by the
+expected harmonic and arithmetic bounds.
+
+On each triadic subcube of side at least $\ell$, both values of the coefficient occur in
+equal proportions. The same harmonic and arithmetic bounds place its coarse matrix within
+$O(\varepsilon^2)$ of the homogenized matrix. On smaller subcubes the difference is
+$O(\varepsilon)$. Consequently (1.39) gives
+$E(2n)=O((\varepsilon+\sigma\sqrt{\varepsilon})^2)=O(L^{-2})$.
+Use a smooth product test rescaled from the unit cube, with first-coordinate factor $\psi$
+satisfying $\psi(0)>0$ and the other factors of positive integral. In normalized coordinates,
+the signed integral over the interval centered at $y$ is $\sigma^2\psi'(y)/4+O(\sigma^3)$
+before applying the interval's sign. Summing these contributions and dividing by $\sigma$
+gives the limit $\frac14\int\operatorname{sgn}(y)\psi'(y)\,dy=-\psi(0)/2$, multiplied by the
+integrals of the other factors. The normalized negative Sobolev scaling makes the left side
+of (1.53) at least $c\varepsilon\sigma$ for large $n$. The constant shift from the homogenized
+coefficient is $O(\varepsilon^2)$. Here $\varepsilon\sigma=L^{-3/2}$, while the printed right
+side is $O(L^{-2})$.
+
 ## Section 2.3: Theorem 2.17 (`Ch02/Sec03/`)
 
 - Lean: `QSH.theorem_2_17`, for `d ≥ 2` (the book's standing assumption) and `Λ > 1` (the book:

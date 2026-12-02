@@ -84,7 +84,7 @@ declaration and module. By chapter:
 
 | Chapter | Title | Numbered results | Proved or defined | In progress |
 | --- | --- | --- | --- | --- |
-| 1 | Introduction and Qualitative Theory | 12 | 8 | 4 |
+| 1 | Introduction and Qualitative Theory | 12 | 9 | 3 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 11 | 1 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 12 | 3 |
@@ -100,12 +100,13 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 6 | 3 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **71** | **27** |
+| | **Total** | **226** | **72** | **26** |
 
 **Proved.**
 
 - **Chapter 1.** The homogenized matrix (Definition 1.2), Lemma 1.1, Propositions 1.7, 1.8, 1.10 and
-  1.12 (the multiscale Poincaré inequality), Lemma 1.13 and Corollary 1.14.
+  1.12 (the multiscale Poincaré inequality), Lemma 1.13, Corollary 1.14 and Proposition 1.15
+  with the corrected bound (1.53).
 - **Chapter 2.** The rate of convergence of the subadditive quantities (Theorem 2.4 and
   Proposition 2.11), the weak convergence with a rate of the gradients and fluxes of the maximizers
   (Theorem 2.17), and Lemmas 2.1, 2.2, 2.7, 2.12, 2.13, 2.15 and 2.16, with Definition 2.14.
@@ -127,7 +128,7 @@ declaration and module. By chapter:
 **Not proved.**
 
 - **Chapter 1.** Proposition 1.11 is proved for `d ≠ 4` only (see [Corrections](#corrections)).
-  Proposition 1.15, Lemma 1.16 and Theorem 1.17 are in progress.
+  Lemma 1.16 and Theorem 1.17 are in progress.
 - **Chapter 3.** The dimension formula (3.42) of Theorem 3.8, and a single random scale for all `k`.
   Lemma 3.9, Corollary 3.10, Lemma 3.22 and all of Sections 3.5 (boundary regularity) and 3.6.
   Lemma 3.17 is in progress: its bounds (3.85)–(3.86) hold with a random scale that depends on the
@@ -146,11 +147,16 @@ declaration and module. By chapter:
 ## Corrections
 
 The Lean statements follow the Springer edition. [`CORRESPONDENCE.md`](CORRESPONDENCE.md) records
-every place where a Lean statement or proof departs from the book. Three of these correct the book:
+every place where a Lean statement or proof departs from the book. The corrections include the
+following four statements.
 
 - **Proposition 1.11.** The proof bounds `Σ_{n ≤ m} 3^{n−m} 3^{−dn/4}` by `C 3^{−(d/4 ∧ 1)m}`, which
   fails for `d = 4`, where the sum is `(m + 1) 3^{−m}`. So (1.41) is proved for `d ≠ 4`; the limit
   `E[E(m)] → 0` is proved in every dimension.
+- **Proposition 1.15, (1.53).** The proved right side is `C (3^{-2m} + E(m))^{1/2}`.
+  A layered coefficient field under an admissible law gives a lower bound of order `3^{-3m/2}`
+  for the left side when the printed right side is of order `3^{-2m}`. See the construction
+  in [the correspondence](CORRESPONDENCE.md#section-14-lemma-116-and-proposition-115-ch01sec04-appbnegativesobolevtwolean).
 - **Lemma 4.4, (4.15).** The left inequality holds with the factor `½`:
   `½ ‖∇v‖²_{L²(Ψ)} ≤ J₁(Ψ, p, q)`. For `a = 1` the printed form fails when `p ≠ q`.
 - **Lemma 7.2.** The book assumes (7.6) and (7.7) only for balls centred in `B_{1/2}`, but its proof
