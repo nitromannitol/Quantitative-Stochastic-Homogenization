@@ -15,12 +15,13 @@ namespace QSH
 variable {d : ℕ}
 
 private theorem exp_neg_div_le_pow {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (N : ℕ) :
-    Real.exp (-(a / t)) ≤ (N ! : ℝ) / a ^ N * t ^ N := by
-  have hf : (0 : ℝ) < N ! := by exact_mod_cast Nat.factorial_pos N
-  have hp : (a / t) ^ N / (N ! : ℝ) ≤ Real.exp (a / t) :=
+    Real.exp (-(a / t)) ≤ (Nat.factorial N : ℝ) / a ^ N * t ^ N := by
+  have hf : (0 : ℝ) < (Nat.factorial N : ℝ) := by exact_mod_cast Nat.factorial_pos N
+  have hp : (a / t) ^ N / (Nat.factorial N : ℝ) ≤ Real.exp (a / t) :=
     Real.pow_div_factorial_le_exp (a / t) (by positivity) N
-  have hp' : (a / t) ^ N ≤ (N ! : ℝ) * Real.exp (a / t) := by
-    rwa [div_le_iff₀ hf] at hp
+  have hp' : (a / t) ^ N ≤ (Nat.factorial N : ℝ) * Real.exp (a / t) := by
+    rw [div_le_iff₀ hf] at hp
+    simpa only [mul_comm] using hp
   have he : Real.exp (a / t) * Real.exp (-(a / t)) = 1 := by
     rw [← Real.exp_add]
     simp only [add_neg_cancel, Real.exp_zero]
@@ -29,12 +30,12 @@ private theorem exp_neg_div_le_pow {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (N : �
   have haN : 0 < a ^ N := pow_pos ha N
   have htN : 0 < t ^ N := pow_pos ht N
   rw [div_pow] at h
-  have h' : a ^ N * Real.exp (-(a / t)) ≤ (N ! : ℝ) * t ^ N := by
+  have h' : a ^ N * Real.exp (-(a / t)) ≤ (Nat.factorial N : ℝ) * t ^ N := by
     apply (div_le_iff₀ htN).1
     calc
       a ^ N * Real.exp (-(a / t)) / t ^ N =
           a ^ N / t ^ N * Real.exp (-(a / t)) := by ring
-      _ ≤ (N ! : ℝ) := h
+      _ ≤ (Nat.factorial N : ℝ) := h
   rw [div_mul_eq_mul_div]
   apply (le_div_iff₀ haN).2
   nlinarith [h']
@@ -62,7 +63,7 @@ private theorem heatKernelDerivative_natural_majorant {k : ℕ}
         Real.rpow_le_rpow_of_nonpos ht hbase (by have := Nat.cast_nonneg (α := ℝ) d; linarith)
       _ ≤ t ^ (-(d : ℝ)) :=
         Real.rpow_le_rpow_of_exponent_ge ht ht1 (by have := Nat.cast_nonneg (α := ℝ) d; linarith)
-      _ = t⁻¹ ^ d := by rw [Real.rpow_neg ht.le, Real.rpow_natCast]
+      _ = t⁻¹ ^ d := by rw [Real.rpow_neg ht.le, Real.rpow_natCast, inv_pow]
   have hder : (Real.sqrt (2 * t))⁻¹ ^ (∑ i, (β i).val) ≤
       t⁻¹ ^ (∑ i, (β i).val) :=
     pow_le_pow_left₀ (by positivity) hinv _
@@ -95,7 +96,7 @@ theorem abs_multiIndexDerivative_euclideanHeatKernel_le_pow_of_norm_ge {k : ℕ}
   let n := d + ∑ i, (β i).val
   let a := δ ^ 2 / 8
   have ha : 0 < a := by dsimp [a]; positivity
-  refine ⟨C * ((m + n)! : ℝ) / a ^ (m + n), by positivity,
+  refine ⟨C * (Nat.factorial (m + n) : ℝ) / a ^ (m + n), by positivity,
     fun t ht ht1 z hz => ?_⟩
   have hzsq := pow_le_pow_left₀ hδ.le hz 2
   rw [euclideanNorm, Real.sq_sqrt ((sq_nonneg ‖z‖).trans (norm_sq_le_euclideanSq z))] at hzsq
@@ -108,13 +109,17 @@ theorem abs_multiIndexDerivative_euclideanHeatKernel_le_pow_of_norm_ge {k : ℕ}
   calc
     |multiIndexDerivative β (euclideanHeatKernel (d := d) t) z| ≤
         C * t⁻¹ ^ n * Real.exp (-(euclideanSq z / (8 * t))) := hbound t ht ht1 z
-    _ ≤ C * t⁻¹ ^ n * (((m + n)! : ℝ) / a ^ (m + n) * t ^ (m + n)) := by
+    _ ≤ C * t⁻¹ ^ n * ((Nat.factorial (m + n) : ℝ) / a ^ (m + n) * t ^ (m + n)) := by
       gcongr
       exact hexp.trans hdecay
-    _ = C * ((m + n)! : ℝ) / a ^ (m + n) * t ^ m := by
-      rw [pow_add, inv_pow]
-      field_simp
-      <;> ring
+    _ = C * (Nat.factorial (m + n) : ℝ) / a ^ (m + n) * t ^ m := by
+      have hcancel : t⁻¹ ^ n * t ^ n = 1 := by
+        rw [← mul_pow, inv_mul_cancel₀ (ne_of_gt ht), one_pow]
+      rw [show t ^ (m + n) = t ^ m * t ^ n from pow_add t m n]
+      calc
+        _ = (C * (Nat.factorial (m + n) : ℝ) / a ^ (m + n) * t ^ m) *
+            (t⁻¹ ^ n * t ^ n) := by ring
+        _ = _ := by rw [hcancel, mul_one]
 
 /-- Spatial derivatives of the heat kernel are uniformly bounded when time is separated
 from zero. -/
