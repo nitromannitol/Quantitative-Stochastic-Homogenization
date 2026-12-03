@@ -31,7 +31,9 @@ def dyadicHaarIndexEmbedding (d n : ℕ) :
     cases i with
     | inl z =>
       cases j with
-      | inl w => simpa using h
+      | inl w =>
+        change (Sum.inl z : DyadicHaarGlobalIndex d) = Sum.inl w at h
+        exact congrArg Sum.inl (Sum.inl.inj h)
       | inr j => cases j; cases h
     | inr i =>
       obtain ⟨k, z, m⟩ := i
@@ -39,8 +41,13 @@ def dyadicHaarIndexEmbedding (d n : ℕ) :
       | inl w => cases h
       | inr j =>
         obtain ⟨l, w, a⟩ := j
-        simp only [Sum.inr.injEq, Prod.mk.injEq] at h ⊢
-        exact ⟨Fin.ext h.1, h.2⟩
+        change (Sum.inr (k.val, z, m) : DyadicHaarGlobalIndex d) = Sum.inr (l.val, w, a) at h
+        have hprod := Sum.inr.inj h
+        simp only [Prod.mk.injEq] at hprod
+        obtain ⟨hk, hz, hm⟩ := hprod
+        subst w
+        subst a
+        exact congrArg (fun i => Sum.inr (i, z, m)) (Fin.ext hk)
 
 /-- All the Haar functions in the common family. -/
 def dyadicHaarGlobalFamily (d : ℕ) : DyadicHaarGlobalIndex d →
@@ -78,7 +85,7 @@ theorem dyadicHaarGaussian_coord_cast {d n m : ℕ} (h : n ≤ m)
 
 /-- Each global index occurs in a finite-level family. -/
 theorem exists_dyadicHaarIndexEmbedding (d : ℕ) (i : DyadicHaarGlobalIndex d) :
-    ∃ n (j : DyadicHaarFamilyIndex d n), dyadicHaarIndexEmbedding d n j = i := by
+    ∃ (n : ℕ) (j : DyadicHaarFamilyIndex d n), dyadicHaarIndexEmbedding d n j = i := by
   cases i with
   | inl z => exact ⟨0, .inl z, rfl⟩
   | inr i =>
@@ -87,7 +94,7 @@ theorem exists_dyadicHaarIndexEmbedding (d : ℕ) (i : DyadicHaarGlobalIndex d) 
 
 /-- Every pair of global indices occurs in a common finite-level family. -/
 theorem exists_dyadicHaarIndexEmbedding_pair (d : ℕ) (i j : DyadicHaarGlobalIndex d) :
-    ∃ n (a b : DyadicHaarFamilyIndex d n),
+    ∃ (n : ℕ) (a b : DyadicHaarFamilyIndex d n),
       dyadicHaarIndexEmbedding d n a = i ∧ dyadicHaarIndexEmbedding d n b = j := by
   let level : DyadicHaarGlobalIndex d → ℕ
     | .inl _ => 0
