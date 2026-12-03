@@ -43,8 +43,10 @@ theorem integral_caloricUnitCommutatorIntegral_eq_trace {d : ℕ}
   have hzero (z : Vec d × ℝ) (hz : τ ≤ z.2) (x : Vec d) :
       caloricUnitCommutatorKernel (x, τ) z = 0 := by
     rw [caloricUnitCommutatorKernel_eq]
-    simp only [heatKernelDerivZeroExtension_of_nonpos _ _ (sub_nonpos.mpr hz),
-      mul_zero, Finset.sum_const_zero, add_zero]
+    have hkzero (l : List (Fin d)) :
+        heatKernelDerivZeroExtension l (τ - z.2, z.1 - x) = 0 :=
+      heatKernelDerivZeroExtension_of_nonpos l _ (sub_nonpos.mpr hz)
+    simp only [hkzero, mul_zero, Finset.sum_const_zero, add_zero]
   have hrestrict :
       (∫ z in ball (0 : Vec d) 1 ×ˢ Ioc (-1 : ℝ) 0, w.toFun z *
         ∫ x, ψ x * caloricUnitCommutatorKernel (x, τ) z) =
