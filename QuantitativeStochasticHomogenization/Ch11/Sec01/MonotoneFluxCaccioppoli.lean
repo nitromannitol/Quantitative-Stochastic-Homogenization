@@ -65,7 +65,7 @@ theorem integral_dot_flux_h10_eq_zero {U : Set (Vec d)} {w : Vec d → ℝ} {h F
 
 
 /-- Restriction of a weak divergence to a smaller domain. -/
-theorem hasWeakDivergence_mono_set {U V : Set (Vec d)} (hVU : V ⊆ U) {F : Vec d → Vec d}
+private theorem hasWeakDivergence_mono_set {U V : Set (Vec d)} (hVU : V ⊆ U) {F : Vec d → Vec d}
     {g : Vec d → ℝ} (H : HasWeakDivergence U F g) : HasWeakDivergence V F g := by
   refine ⟨fun i => (H.1 i).mono_set hVU, H.2.1.mono_set hVU, fun ψ hψ => ?_⟩
   have hψU : IsSpatialTest U ψ := ⟨hψ.1, hψ.2.1, hψ.2.2.trans hVU⟩
