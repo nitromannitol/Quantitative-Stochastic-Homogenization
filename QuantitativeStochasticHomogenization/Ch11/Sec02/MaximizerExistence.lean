@@ -94,11 +94,6 @@ theorem H1.exists_ae_eq_const_of_ae_eq_zero {U : Set (Vec d)} (hUo : IsOpen U)
 
 /-! ## Elementary lemmas -/
 
-private theorem euclideanSq_add_le_aux (x y : Vec d) :
-    euclideanSq (x + y) ≤ 2 * euclideanSq x + 2 * euclideanSq y := by
-  simp only [euclideanSq, dot, Pi.add_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (x i - y i)]
-
 private theorem dot_smul_right_aux (t : ℝ) (x y : Vec d) : dot x (t • y) = t * dot x y := by
   simp only [dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
