@@ -148,7 +148,9 @@ theorem integral_tested_constant_caloric_terminal_truncated
         simp only [Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
           Finset.mem_univ, ite_true]
         simp_rw [← two_mul, ← Finset.mul_sum]
-        ring
+        ring_nf
+        rw [Finset.mul_sum]
+        simp only [mul_assoc]
       _ = _ := by
         rw [integral_add (hFi x) ((integrable_finsetSum Finset.univ fun i _ => hGi x i).const_mul 2),
           integral_const_mul, integral_finsetSum _ (fun i _ => hGi x i)]
@@ -158,12 +160,15 @@ theorem integral_tested_constant_caloric_terminal_truncated
       (caloricOp (1 : PDE.Mat d) χ z * heatConv (τ - z.2) ψ z.1 +
         2 * ∑ i : Fin d, PDE.parSpaceGrad χ z i *
           heatConv (τ - z.2) (coordinateDerivative i ψ) z.1)) μ := by
-    convert hright using 1 <;> ext z <;> ring
+    convert hright using 1
+    ext z
+    ring
   have hleft : Integrable (fun x : Vec d => ψ x * ∫ z,
       (χ z * w.toFun z) * (backwardKernelTimeWeight τ ε z.2 * backwardHeatKernel x τ z) ∂μ) := by
     have h := hscalar.1.add ((integrable_finsetSum Finset.univ fun i _ => (hgrad i).1).const_mul 2)
     apply h.congr
     filter_upwards [] with x
+    dsimp only [Pi.add_apply]
     rw [hpole x, ← Finset.mul_sum]
     ring
   refine ⟨hleft, hright', ?_⟩
@@ -179,6 +184,9 @@ theorem integral_tested_constant_caloric_terminal_truncated
               PDE.parSpaceGrad (truncatedBackwardHeatKernel x τ ε) z i ∂μ) := by
         rw [hpole x, ← Finset.mul_sum]
         ring
+      change (∫ x : Vec d, ψ x * ∫ z,
+        (χ z * w.toFun z) *
+          (backwardKernelTimeWeight τ ε z.2 * backwardHeatKernel x τ z) ∂μ) = _
       simp_rw [hsplit]
       rw [integral_add hscalar.1
         ((integrable_finsetSum Finset.univ fun i _ => (hgrad i).1).const_mul 2),
@@ -190,8 +198,10 @@ theorem integral_tested_constant_caloric_terminal_truncated
         ← integral_add hscalar.2.1 ((integrable_finsetSum Finset.univ fun i _ => (hgrad i).2.1).const_mul 2)]
       apply integral_congr_ae
       filter_upwards [] with z
-      dsimp [F, G]
-      simp_rw [← Finset.mul_sum]
-      ring
+      dsimp [F, G, Finset.sum_apply]
+      simp only [← mul_assoc]
+      ring_nf
+      rw [Finset.mul_sum]
+      simp only [mul_assoc]
 
 end QSH
