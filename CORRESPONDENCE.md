@@ -2323,6 +2323,10 @@ side is $O(L^{-2})$.
 - `L(U)` (`Lagrangian.IsSolution`) is the set of weak solutions in `H¹_loc(U)` of
   `-∇·D_p L(∇w, ·) = 0`, tested against smooth compactly supported functions; `H¹_loc(U)` (`H1Loc`)
   asks for square integrability on every compact subset of `U`.
+- Lemma 11.1 (`lemma_11_1`). The normalized `L²` norms are written as `|U|^{-1/2} ‖·‖_{L²(U)}` in
+  `ℝ≥0∞`, so the right side is `∞` when `u - v` is not square integrable on `B_r`, and the
+  inequality is then trivial. The constant depends on `d` and `Λ` only and is chosen before `K`, `L`
+  and `r`.
 - Lemma 11.2. The book fixes a bounded Lipschitz domain; the Lean statement is for bounded open convex
   nonempty sets, as Lemma 2.2, which include the cubes used in the rest of the chapter: the existence
   of the maximizer of (11.17) uses the Poincaré inequality on `U`. The pieces of the partition in

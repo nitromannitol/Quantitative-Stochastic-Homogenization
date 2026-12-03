@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 75 of them are proved or defined, in Appendix A, Section 1.2 (Lemma 1.1), Section 1.3 (Definition 1.2 and Propositions 1.7–1.8), Section 1.4 (Propositions 1.10 and 1.12, Lemma 1.13, Corollary 1.14 and Proposition 1.15), Section 2.1 (Lemmas 2.1, 2.2 and 2.7 and Theorem 2.4), Section 2.2 (Proposition 2.11, Lemmas 2.12, 2.13, 2.15 and 2.16 and Definition 2.14), Section 2.3 (Theorem 2.17), Section 3.1 (Proposition 3.2), Section 3.2 (Theorem 3.3 and Lemmas 3.4 and 3.6), Section 3.4 (Definitions 3.14 and 3.15, Lemma 3.16, Proposition 3.21 and Lemma 3.23), the opening of Chapter 4 (Theorem 4.1), Section 4.1 (Definition 4.2, Proposition 4.3 and Lemma 4.4), Section 4.2 (Definitions 4.7–4.9 and Propositions 4.10–4.12), Section 4.3 (Lemma 4.13), Section 4.4 (Lemma 4.21), Section 5.1 (Definition 5.1 and Lemmas 5.2 and 5.10), Section 5.3 (Definition 5.23 and Lemma 5.24), Section 5.4 (Lemmas 5.27–5.30), Section 8.1 (Lemma 8.1), Section 10.1 (Definition 10.2 and Proposition 10.3), Section 10.2 (Lemma 10.9), Appendix B (Definition B.1), Appendix C (Theorem C.1, Lemmas C.2, C.4–C.6 and C.8 and Corollary C.3), Appendix D (Lemmas D.3 and D.4) and Appendix E (Lemma E.6), and 27 are in progress.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 76 of them are proved or defined, in Appendix A, Section 1.2 (Lemma 1.1), Section 1.3 (Definition 1.2 and Propositions 1.7–1.8), Section 1.4 (Propositions 1.10 and 1.12, Lemma 1.13, Corollary 1.14 and Proposition 1.15), Section 2.1 (Lemmas 2.1, 2.2 and 2.7 and Theorem 2.4), Section 2.2 (Proposition 2.11, Lemmas 2.12, 2.13, 2.15 and 2.16 and Definition 2.14), Section 2.3 (Theorem 2.17), Section 3.1 (Proposition 3.2), Section 3.2 (Theorem 3.3 and Lemmas 3.4 and 3.6), Section 3.4 (Definitions 3.14 and 3.15, Lemma 3.16, Proposition 3.21 and Lemma 3.23), the opening of Chapter 4 (Theorem 4.1), Section 4.1 (Definition 4.2, Proposition 4.3 and Lemma 4.4), Section 4.2 (Definitions 4.7–4.9 and Propositions 4.10–4.12), Section 4.3 (Lemma 4.13), Section 4.4 (Lemma 4.21), Section 5.1 (Definition 5.1 and Lemmas 5.2 and 5.10), Section 5.3 (Definition 5.23 and Lemma 5.24), Section 5.4 (Lemmas 5.27–5.30), Section 8.1 (Lemma 8.1), Section 10.1 (Definition 10.2 and Proposition 10.3), Section 10.2 (Lemma 10.9), Section 11.1 (Lemma 11.1), Appendix B (Definition B.1), Appendix C (Theorem C.1, Lemmas C.2, C.4–C.6 and C.8 and Corollary C.3), Appendix D (Lemmas D.3 and D.4) and Appendix E (Lemma E.6), and 28 are in progress.
 
 ## Moving from einstein-relation-lean
 
@@ -29,13 +29,13 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 8 | Estimates for Parabolic Problems | 19 | 1 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 3 | 1 |
-| 11 | Nonlinear Equations | 12 | 0 | 0 |
+| 11 | Nonlinear Equations | 12 | 1 | 1 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **75** | **27** |
+| | **Total** | **226** | **76** | **28** |
 
 ## Front matter
 
@@ -463,13 +463,13 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 11.1 | Caccioppoli inequality | not started |
+| Lemma 11.1 | Caccioppoli inequality | proved (`lemma_11_1`, module `Ch11/Sec01/Lemma111.lean`; the set `Ω` of Lagrangians, `L(U)` and the assumptions on the law are defined in `Ch11/Sec01/Lagrangian.lean`; see CORRESPONDENCE.md) |
 
 ### 11.2 Subadditive Quantities and Basic Properties, module `Ch11/Sec02SubadditiveQuantities.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 11.2 | Basic properties of μ and μ* | not started |
+| Lemma 11.2 | Basic properties of μ and μ* | in progress, on bounded open convex domains: `μ` and `μ*` are defined in `Ch11/Sec02/Quantities.lean`; (11.21) is proved (`Lagrangian.mu_le_sum_of_partition` and `Lagrangian.muStar_le_sum_of_partition`, module `Ch11/Sec02/Subadditivity.lean`), and so are the existence of the minimizer of (11.16), its first variation and (11.25) (module `Ch11/Sec02/Minimizer.lean`); see CORRESPONDENCE.md |
 
 ### 11.3 Convergence of the Subadditive Quantities, module `Ch11/Sec03ConvergenceOfSubadditiveQuantities.lean`
 
