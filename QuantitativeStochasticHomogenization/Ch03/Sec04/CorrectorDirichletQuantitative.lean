@@ -50,7 +50,8 @@ theorem affine_dirichlet_scalar_rms_rate {r C a : ℝ} (hr : 1 ≤ r)
     ring
   rw [Real.sqrt_sq (scalarRms_nonneg _ _), Real.sqrt_mul (sq_nonneg _),
     Real.sqrt_sq (by positivity : 0 ≤ 2 * r), Real.sqrt_mul hC, hroot] at hsqrt
-  convert hsqrt using 1 <;> ring
+  convert hsqrt using 1
+  ring
 
 /-- Substitute the two decay rates into a Caccioppoli comparison. -/
 theorem corrector_comparison_rate {r C T a b D x y z : ℝ}
