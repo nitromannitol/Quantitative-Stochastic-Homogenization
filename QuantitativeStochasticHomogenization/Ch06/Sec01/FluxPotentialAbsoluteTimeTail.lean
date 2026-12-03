@@ -31,16 +31,20 @@ theorem exists_corrector_flux_integrated_abs_heatGrad_bound (d : ℕ) (hd : 3 �
   refine ⟨s, C / p, hs, div_pos hC hp, ?_⟩
   intro P hP e he φ i k x T hT
   let : IsProbabilityMeasure P := hP.1
-  have hm := (measurable_representativeFlux_heatGradKernel φ i k x).abs
+  let F (t : ℝ) (a : CoefficientField d K) :=
+    |heatGradConv t i (fun y => representativeFlux φ a y k) x|
+  have hm : Measurable (Function.uncurry F) := by
+    simpa only [F, Function.uncurry, heatGradConv_eq_kernel] using
+      (measurable_representativeFlux_heatGradKernel φ i k x).abs
   have hpow : -(1 + p) = -(1 / 2 + 3 * (d : ℝ) / 16) := by dsimp [p]; ring
   have hamp : -p = 1 / 2 - 3 * (d : ℝ) / 16 := by dsimp [p]; ring
-  have h := (osBound_abs_integral_Ioi_of_rpow hm (show 1 ≤ s by linarith) hp hC
+  have h := (osBound_abs_integral_Ioi_of_rpow (F := F) hm (show 1 ≤ s by linarith) hp hC
     (show 0 < T by linarith) fun t ht => by
-      simpa only [heatGradConv_eq_kernel, abs_abs, hpow] using
+      simpa only [F, abs_abs, hpow] using
         hbound P hP e he φ i k x t (hT.trans ht)).2
   have hn (a : CoefficientField d K) :
       0 ≤ ∫ t in Ioi T, |heatGradConv t i (fun y => representativeFlux φ a y k) x| :=
     integral_nonneg fun _ => abs_nonneg _
-  simpa only [← heatGradConv_eq_kernel, abs_of_nonneg (hn _), hamp] using h
+  simpa only [F, abs_of_nonneg (hn _), hamp] using h
 
 end QSH
