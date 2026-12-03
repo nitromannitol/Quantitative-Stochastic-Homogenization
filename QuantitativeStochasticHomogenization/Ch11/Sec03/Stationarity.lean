@@ -226,7 +226,7 @@ private theorem toFun_zero (x : Vec d) : L.toFun 0 x = 0 := by
   linarith
 
 /-- **`μ*(U, q) ≥ 0`**, from the competitor `u = 0` and `L(0, ·) = 0`. -/
-theorem muStar_nonneg {U : Set (Vec d)} (hUb : Bornology.IsBounded U) (_hU0 : volume U ≠ 0)
+theorem muStar_nonneg {U : Set (Vec d)} (hUb : Bornology.IsBounded U)
     (q : Vec d) : 0 ≤ L.muStar U q := by
   have h := L.le_muStar_of_H1 hUb.measure_lt_top.ne
     (u := fun _ => 0) (g := fun _ => 0)
