@@ -84,15 +84,17 @@ theorem exists_fluxCorrector_gradient_gaussian_decay (d : ℕ) (hd : 2 ≤ d)
       funext y
       simp only [g, representativeFlux, Pi.sub_apply]
       ring
-    have hi (b c k : Fin d) :
-        (∫ t in Ioi 0, heatHessianConv (t + r ^ 2) b c (fun y => g y k) x) =
-          H b c k a := by
+    have hi (b m k : Fin d) :
+        (∫ t in Ioi 0, heatHessianConv (t + r ^ 2) b m (fun y => g y k) x) =
+          H b m k a := by
       unfold H
       apply setIntegral_congr_fun measurableSet_Ioi
       intro t ht'
       have ht'' : 0 < t + r ^ 2 := add_pos ht' ht
-      rw [hshift k, heatHessianConv_add_const ht'' b c x
-        ((hrep.moments k).integrable_heatHessian_mul ht'' b c (hrep.measurable k) x)]
+      rw [hshift k]
+      exact heatHessianConv_add_const ht'' b m x
+        ((hrep.moments k).integrable_heatHessian_mul ht'' b m (hrep.measurable k) x)
+        ((meanFlux φ) k - c k)
     refine ⟨hleft.1, ?_⟩
     have heq := hleft.2
     rw [hi i l j, hi j l i] at heq
