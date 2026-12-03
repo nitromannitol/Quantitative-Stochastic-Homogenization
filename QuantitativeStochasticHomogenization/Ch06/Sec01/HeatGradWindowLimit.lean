@@ -29,7 +29,7 @@ private theorem iUnion_heatGradTimeWindow :
     have ht₁ := (le_max_left t t⁻¹).trans (hn.trans hn₁)
     have ht₂ := (le_max_right t t⁻¹).trans (hn.trans hn₁)
     have hcell := (inv_le_inv₀ hn₀ (inv_pos.mpr ht₀)).2 ht₂
-    exact mem_iUnion.mpr ⟨n, by simpa only [inv_inv] using And.intro hcell ht₁⟩
+    exact mem_iUnion.mpr ⟨n, ⟨by simpa only [inv_inv] using hcell, ht₁⟩⟩
 
 /-- When the heat gradient is integrable in positive time, the truncated
 potential converges to the full time integral. -/
