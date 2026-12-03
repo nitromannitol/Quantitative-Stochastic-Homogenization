@@ -7,7 +7,7 @@ Nonconstant dyadic Haar functions have mean zero on their parent cell.
 -/
 
 open MeasureTheory Set
-open scoped ENNReal BigOperators RealInnerProductSpace
+open scoped ENNReal NNReal BigOperators RealInnerProductSpace
 
 noncomputable section
 
@@ -124,7 +124,7 @@ theorem abs_integral_dyadicHaar_mul_le {d : ℕ} (n : ℤ) (z : Fin d → ℤ)
     rw [measureReal_def, volume_dyadicCell, ENNReal.toReal_ofReal (by positivity)]
     positivity
   have hn : Real.sqrt (volume.real (dyadicCell n z)) ≠ 0 := (Real.sqrt_pos.2 hp).ne'
-  haveI : IsFiniteMeasure (volume.restrict (dyadicCell n z)) :=
+  have : IsFiniteMeasure (volume.restrict (dyadicCell n z)) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact lt_top_iff_ne_top.2 (cell_volume_ne_top n z)⟩
   have hH : IntegrableOn (dyadicHaar n z m) (dyadicCell n z) volume :=
     integrableOn_Lp_of_measure_ne_top _ (by norm_num) (cell_volume_ne_top n z)
@@ -163,7 +163,7 @@ theorem abs_integral_dyadicHaar_mul_le {d : ℕ} (n : ℤ) (z : Fin d → ℤ)
       _ = (Real.sqrt (volume.real (dyadicCell n z)))⁻¹ *
           ((K : ℝ) * (2 : ℝ) ^ (-n)) * (Real.sqrt (volume.real (dyadicCell n z))) ^ 2 := by
             rw [Real.sq_sqrt hp.le]
-      _ = _ := by field_simp; ring
+      _ = _ := by field_simp
   change |∫ x in dyadicCell n z, dyadicHaar n z m x * f x ∂volume| ≤ _ at hest
   rw [halg] at hest
   exact hest
