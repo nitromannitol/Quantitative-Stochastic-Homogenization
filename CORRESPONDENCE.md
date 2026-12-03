@@ -2306,3 +2306,25 @@ side is $O(L^{-2})$.
   Theorem 2.18 is proved for bounded open convex `U ⊆ □_0`, which covers `B_{1/2}`, so this is
   Proposition 3.2 in full (for `Λ > 1`). `QSH.harmonicApproximation` (Ch03/Sec03) is the deterministic
   approximation on ellipsoids of the proof of Theorem 3.8, not Proposition 3.2.
+
+## Chapter 11: Sections 11.1 and 11.2 (`Ch11/Sec01/`, `Ch11/Sec02/`)
+
+- The set `Ω` of Section 11.1 is `QSH.Lagrangian d Λ K`: maps `L(p, x)` (gradient variable first),
+  Borel measurable on `ℝᵈ × ℝᵈ`, with (11.8) for every `p` and almost every `x`, and (11.10) and
+  (11.11) for every `p, p₁, p₂, x`. The book writes "measurable" here (and "Lebesgue measurable" in
+  (0.6) and (10.2)); since `L(·, x)` is continuous, a Lebesgue measurable `L` agrees, for every `p`
+  and almost every `x`, with a Borel one satisfying the same bounds. `D_p L` is `Lagrangian.flux`,
+  the derivative of `L(·, x)`, which exists for every `x` by (11.10). The constants `K` and `Λ` are
+  real parameters; `Λ ≥ 1` follows from (11.10) when `d ≥ 1`, and the results that the book states
+  for `K ∈ [1, ∞)` are stated for every `K`.
+- `L(U)` (`Lagrangian.IsSolution`) is the set of weak solutions in `H¹_loc(U)` of
+  `-∇·D_p L(∇w, ·) = 0`, tested against smooth compactly supported functions; `H¹_loc(U)` (`H1Loc`)
+  asks for square integrability on every compact subset of `U`.
+- Lemma 11.2. The book fixes a bounded Lipschitz domain; the Lean statement is for bounded open convex
+  nonempty sets, as Lemma 2.2, which include the cubes used in the rest of the chapter: the existence
+  of the maximizer of (11.17) uses the Poincaré inequality on `U`. The pieces of the partition in
+  (11.21) are open sets, not necessarily Lipschitz domains. The maximizer of (11.17) and the
+  functions satisfying (11.23) are unique up to an additive constant (the book says "unique" for the
+  first). In (11.23) the function `v` and the tests `w` range over `L(U) ∩ H¹(U)`, where the integrals
+  are defined. (11.26) and (11.27) are stated as the differentiability of `μ(U, ·)` and `μ*(U, ·)`
+  with the given gradients.
