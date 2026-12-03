@@ -50,6 +50,10 @@ theorem exists_norm_fderiv_caloricUnitCommutatorKernel_le (d : ℕ) :
     linarith [hK []]
   refine ⟨A * T + (d : ℝ) * B * S + 2 * ((d : ℝ) * B * S), by positivity, ?_⟩
   intro p hp z _hz
+  have hcoord (i : Fin d) (f : Vec d → ℝ) :
+      PDE.euclideanCoordDeriv i f = coordinateDerivative i f := by
+    funext x
+    simp only [PDE.euclideanCoordDeriv, coordinateDerivative, PDE.basisVec, unitVector]
   have ht : ‖fderiv ℝ (fun q => caloricUnitCommutatorTimeKernel q z) p‖ ≤ A * T := by
     by_cases hd : deriv caloricUnitTimeCutoff z.2 = 0
     · simp only [caloricUnitCommutatorTimeKernel, hd, mul_zero, zero_mul, fderiv_const_apply,
@@ -79,15 +83,19 @@ theorem exists_norm_fderiv_caloricUnitCommutatorKernel_le (d : ℕ) :
       have he : (fun q => caloricUnitCommutatorTimeKernel q z) =ᶠ[𝓝 p]
           (fun _ : Vec d × ℝ => (0 : ℝ)) := by
         filter_upwards [(isOpen_lt continuous_snd continuous_const).mem_nhds hlt] with q hq
-        simp only [caloricUnitCommutatorTimeKernel,
-          heatKernelDerivZeroExtension_of_nonpos _ _ (sub_nonpos.mpr hq.le), mul_zero]
+        rw [caloricUnitCommutatorTimeKernel,
+          heatKernelDerivZeroExtension_of_nonpos [] (q.2 - z.2, z.1 - q.1)
+            (sub_nonpos.mpr hq.le), mul_zero]
       rw [he.fderiv_eq, fderiv_const_apply, norm_zero]
       positivity
   have hs : ‖fderiv ℝ (fun q => caloricUnitCommutatorSpaceKernel q z) p‖ ≤
       (d : ℝ) * B * S + 2 * ((d : ℝ) * B * S) := by
     by_cases hb : caloricUnitTimeCutoff z.2 = 0
-    · simp only [caloricUnitCommutatorSpaceKernel, hb, zero_mul, add_zero,
-        fderiv_const_apply, norm_zero]
+    · have he : (fun q => caloricUnitCommutatorSpaceKernel q z) =
+          (fun _ : Vec d × ℝ => (0 : ℝ)) := by
+        funext q
+        simp only [caloricUnitCommutatorSpaceKernel, hb, zero_mul, mul_zero, add_zero]
+      rw [he, fderiv_const_apply, norm_zero]
       positivity
     by_cases hy : z.1 ∈ ball 0 (5 / 8)
     · have hfirst (i : Fin d) : PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff z.1 = 0 := by
@@ -95,11 +103,17 @@ theorem exists_norm_fderiv_caloricUnitCommutatorKernel_le (d : ℕ) :
           coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i hy
       have hsecond (i : Fin d) : PDE.euclideanCoordDeriv i
           (PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff) z.1 = 0 := by
-        simpa only [PDE.euclideanCoordDeriv, coordinateDerivative, PDE.basisVec, unitVector] using
-          coordinateDerivative_coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i i hy
-      simp only [caloricUnitCommutatorSpaceKernel, PDE.euclideanCoordLaplacian, hfirst,
-        PDE.euclideanCoordSecondDeriv, hsecond, Finset.sum_const_zero, mul_zero, zero_mul,
-        add_zero, fderiv_const_apply, norm_zero]
+        rw [hcoord, hcoord]
+        exact coordinateDerivative_coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i i hy
+      change ∀ i : Fin d,
+        fderiv ℝ (PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff) z.1 (PDE.basisVec i) = 0 at hsecond
+      have he : (fun q => caloricUnitCommutatorSpaceKernel q z) =
+          (fun _ : Vec d × ℝ => (0 : ℝ)) := by
+        funext q
+        simp only [caloricUnitCommutatorSpaceKernel, PDE.euclideanCoordLaplacian,
+          PDE.euclideanCoordSecondDeriv, hsecond, hfirst, Finset.sum_const_zero, mul_zero,
+          zero_mul, add_zero]
+      rw [he, fderiv_const_apply, norm_zero]
       positivity
     · have hgap := caloricUnitCutoffNeighborhood_spatial_gap hp hy
       have hupper := caloricUnitCutoffNeighborhood_time_sub_le_one_of_mem_tsupport hp
@@ -119,8 +133,8 @@ theorem exists_norm_fderiv_caloricUnitCommutatorKernel_le (d : ℕ) :
           hB₁ i z.1
       have hsecond (i : Fin d) : |PDE.euclideanCoordDeriv i
           (PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff) z.1| ≤ B := by
-        simpa only [PDE.euclideanCoordDeriv, coordinateDerivative, PDE.basisVec, unitVector] using
-          hB₂ i i z.1
+        rw [hcoord, hcoord]
+        exact hB₂ i i z.1
       have hlap : |PDE.euclideanCoordLaplacian caloricUnitSpatialCutoff z.1| ≤ (d : ℝ) * B := by
         unfold PDE.euclideanCoordLaplacian PDE.euclideanCoordSecondDeriv
         calc
@@ -184,11 +198,11 @@ theorem exists_norm_fderiv_caloricUnitCommutatorKernel_le (d : ℕ) :
           mul_le_mul_of_nonneg_left hscaled (show (0 : ℝ) ≤ 2 by norm_num)
       exact add_le_add hleft hright
   have htimeDiff : DifferentiableAt ℝ (fun q => caloricUnitCommutatorTimeKernel q z) p :=
-    ((contDiffOn_caloricUnitCommutatorTimeKernel z).differentiableOn (by simp) p hp)
-      .differentiableAt ((isOpen_caloricUnitCutoffNeighborhood d).mem_nhds hp)
+    (((contDiffOn_caloricUnitCommutatorTimeKernel z).differentiableOn (by simp) p hp).differentiableAt
+      ((isOpen_caloricUnitCutoffNeighborhood d).mem_nhds hp))
   have hspaceDiff : DifferentiableAt ℝ (fun q => caloricUnitCommutatorSpaceKernel q z) p :=
-    ((contDiffOn_caloricUnitCommutatorSpaceKernel z).differentiableOn (by simp) p hp)
-      .differentiableAt ((isOpen_caloricUnitCutoffNeighborhood d).mem_nhds hp)
+    (((contDiffOn_caloricUnitCommutatorSpaceKernel z).differentiableOn (by simp) p hp).differentiableAt
+      ((isOpen_caloricUnitCutoffNeighborhood d).mem_nhds hp))
   change ‖fderiv ℝ (fun q => caloricUnitCommutatorTimeKernel q z +
     caloricUnitCommutatorSpaceKernel q z) p‖ ≤ _
   rw [fderiv_fun_add htimeDiff hspaceDiff]

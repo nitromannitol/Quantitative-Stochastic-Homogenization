@@ -54,7 +54,7 @@ theorem hasFDerivAt_caloricUnitCommutatorIntegral
       AEStronglyMeasurable (fun z => w z * caloricUnitCommutatorKernel q z)
         (volume.restrict (ball (0 : Vec d) 1 ×ˢ Ioc (-1 : ℝ) 0)) := by
     have hk : Measurable (fun z => caloricUnitCommutatorKernel q z) :=
-      measurable_caloricUnitCommutatorKernel.comp (measurable_const.prodMk measurable_id)
+      (measurable_caloricUnitCommutatorKernel (d := d)).of_uncurry_left
     exact hw.aestronglyMeasurable.mul hk.aestronglyMeasurable
   unfold caloricUnitCommutatorIntegral
   refine hasFDerivAt_integral_of_dominated_of_fderiv_le
@@ -71,8 +71,8 @@ theorem hasFDerivAt_caloricUnitCommutatorIntegral
     exact mul_le_mul_of_nonneg_right (hK q hq z hz) (abs_nonneg _)
   · filter_upwards [] with z q hq
     have hd : DifferentiableAt ℝ (fun r => caloricUnitCommutatorKernel r z) q :=
-      ((contDiffOn_caloricUnitCommutatorKernel z).differentiableOn (by simp) q hq)
-        .differentiableAt ((isOpen_caloricUnitCutoffNeighborhood d).mem_nhds hq)
+      (((contDiffOn_caloricUnitCommutatorKernel z).differentiableOn (by simp) q hq).differentiableAt
+        ((isOpen_caloricUnitCutoffNeighborhood d).mem_nhds hq))
     exact hd.hasFDerivAt.const_mul (w z)
 
 /-- A positive constant controls the norm of the derivative by the absolute datum. -/
