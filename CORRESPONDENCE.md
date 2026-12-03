@@ -779,7 +779,15 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   correctors. For each such choice, one almost-sure event bounds the normalized
   unit-ball `L²` norm of every entry gradient of the given flux corrector. The proof
   combines a local flux bound, Gaussian averaging and the pairing estimate beyond the
-  random radius. Equation (6.9) remains open for `Λ > 1`.
+  random radius.
+- Lemma 6.1, (6.9). For `d ≥ 2`, `Λ > 1`, and `0 < s < 2`,
+  `QSH.exists_fluxCorrector_gradient_gaussian_decay` bounds the Euclidean norm of the
+  radius-`r` Gaussian convolution of each entry gradient by `O_s(C r^{-d/2})`. The
+  constant depends on `d, Λ, s` and precedes the law and the actual unit-slope and
+  flux correctors. For each fixed center and `r ≥ 1`, the vector Gaussian pairing
+  is integrable almost surely. Uniform polynomial ball bounds justify passing the
+  Gaussian through the local `L²` limit. Time splitting and lattice stationarity
+  then bound the shifted Hessian integrals.
 - Lemma 6.1 at unit ellipticity. For `d ≥ 2` and `Λ = 1`, each coefficient is
   the identity and the gradients of the supplied first-order and heat-selected flux
   correctors vanish almost everywhere. The normalized unit-ball bound (6.8) and

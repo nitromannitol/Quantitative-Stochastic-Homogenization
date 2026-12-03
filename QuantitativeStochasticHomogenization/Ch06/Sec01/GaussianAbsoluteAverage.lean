@@ -1,3 +1,4 @@
+import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianL2
 import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianWeightedEnergy
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatFormulaLocal
 import QuantitativeStochasticHomogenization.Ch03.Sec03.QuarterExcessStep
@@ -16,7 +17,8 @@ namespace QSH
 
 variable {d : ℕ}
 
-private theorem lintegral_enorm_ball_le {f : Vec d → ℝ} (hf : Measurable f)
+/-- An RMS bound on a ball controls its absolute mass. -/
+theorem lintegral_enorm_ball_le_of_eLpNorm_le {f : Vec d → ℝ} (hf : Measurable f)
     {U : ℝ} {R : ℝ} (hR : 1 ≤ R)
     (hbound : eLpNorm f 2 (volume.restrict (ball 0 R)) ≤
       (volume (ball (0 : Vec d) R)) ^ (1 / 2 : ℝ) * ENNReal.ofReal U) :
@@ -58,11 +60,11 @@ private theorem lintegral_enorm_ball_le {f : Vec d → ℝ} (hf : Measurable f)
       ring
 
 /-- A dimension-dependent Gaussian envelope for fields with bounded quadratic ball averages. -/
-theorem gaussian_absolute_average_le (d : ℕ) :
+theorem gaussian_absolute_average_le_of_le_sqrt (d : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : Vec d → ℝ), Measurable f → ∀ (U : ℝ), 0 ≤ U →
       (∀ R : ℝ, 1 ≤ R → eLpNorm f 2 (volume.restrict (ball 0 R)) ≤
         (volume (ball (0 : Vec d) R)) ^ (1 / 2 : ℝ) * ENNReal.ofReal U) →
-      ∀ (t : ℝ), 1 ≤ t → ∀ x : Vec d, euclideanNorm x ≤ 1 →
+      ∀ (t : ℝ), 1 ≤ t → ∀ x : Vec d, euclideanNorm x ≤ Real.sqrt t →
       Integrable (fun y => euclideanHeatKernel t (x - y) * |f y|) volume ∧
       ∫ y, euclideanHeatKernel t (x - y) * |f y| ≤ K * U := by
   let K : ℝ := (4 * Real.pi) ^ (-(d : ℝ) / 2) * (2 ^ d + gaussianShellSum d) *
@@ -74,12 +76,10 @@ theorem gaussian_absolute_average_le (d : ℕ) :
   refine ⟨K, hK, ?_⟩
   intro f hf U hU hball t ht x hx
   have ht0 : 0 < t := by linarith
-  have hxt : euclideanNorm x ≤ Real.sqrt t :=
-    hx.trans (Real.le_sqrt_of_sq_le (by nlinarith))
   have hmom := lintegral_mul_heatKernel_le (f := fun y => ‖f y‖ₑ) hf.enorm
     (mul_nonneg (measureReal_nonneg) hU) (by norm_num : (0 : ℝ) < 1)
-    (fun R hR => lintegral_enorm_ball_le hf hR (hball R hR))
-    (by simpa using ht) hxt
+    (fun R hR => lintegral_enorm_ball_le_of_eLpNorm_le hf hR (hball R hR))
+    (by simpa using ht) hx
   have hmeas : Measurable (fun y => euclideanHeatKernel t (x - y) * |f y|) :=
     ((measurable_euclideanHeatKernel t).comp (measurable_const.sub measurable_id)).mul hf.abs
   have heq : (∫⁻ y, ‖euclideanHeatKernel t (x - y) * |f y|‖ₑ) =
@@ -105,5 +105,65 @@ theorem gaussian_absolute_average_le (d : ℕ) :
   refine lintegral_congr fun y => ?_
   rw [ENNReal.ofReal_mul (euclideanHeatKernel_nonneg ht0.le _), mul_comm,
     show y - x = -(x - y) by abel, euclideanHeatKernel_neg, Real.enorm_eq_ofReal_abs]
+
+/-- A dimension-dependent Gaussian envelope for fields with bounded quadratic ball averages. -/
+theorem gaussian_absolute_average_le (d : ℕ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : Vec d → ℝ), Measurable f → ∀ (U : ℝ), 0 ≤ U →
+      (∀ R : ℝ, 1 ≤ R → eLpNorm f 2 (volume.restrict (ball 0 R)) ≤
+        (volume (ball (0 : Vec d) R)) ^ (1 / 2 : ℝ) * ENNReal.ofReal U) →
+      ∀ (t : ℝ), 1 ≤ t → ∀ x : Vec d, euclideanNorm x ≤ 1 →
+      Integrable (fun y => euclideanHeatKernel t (x - y) * |f y|) volume ∧
+      ∫ y, euclideanHeatKernel t (x - y) * |f y| ≤ K * U := by
+  obtain ⟨K, hK, h⟩ := gaussian_absolute_average_le_of_le_sqrt d
+  refine ⟨K, hK, ?_⟩
+  intro f hf U hU hball t ht x hx
+  exact h f hf U hU hball t ht x (hx.trans (Real.one_le_sqrt.mpr ht))
+
+/-- The absolute Gaussian average at a center in `B_ρ` grows at most like `ρ^d`. -/
+theorem gaussian_absolute_average_le_of_le_radius (d : ℕ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : Vec d → ℝ), Measurable f → ∀ (U : ℝ), 0 ≤ U →
+      (∀ R : ℝ, 1 ≤ R → eLpNorm f 2 (volume.restrict (ball 0 R)) ≤
+        (volume (ball (0 : Vec d) R)) ^ (1 / 2 : ℝ) * ENNReal.ofReal U) →
+      ∀ (t ρ : ℝ), 1 ≤ t → 1 ≤ ρ → ∀ x : Vec d, euclideanNorm x ≤ ρ →
+      Integrable (fun y => euclideanHeatKernel t (x - y) * |f y|) volume ∧
+      ∫ y, euclideanHeatKernel t (x - y) * |f y| ≤ K * ρ ^ d * U := by
+  obtain ⟨K, hK, hgauss⟩ := gaussian_absolute_average_le_of_le_sqrt d
+  refine ⟨K, hK, ?_⟩
+  intro f hf U hU hball t ρ ht hρ x hx
+  have ht₀ : 0 < t := zero_lt_one.trans_le ht
+  have hρ₀ : 0 ≤ ρ := zero_le_one.trans hρ
+  let S : ℝ := t * ρ ^ 2
+  have hρS : ρ ^ 2 ≤ S := by
+    dsimp [S]
+    exact le_mul_of_one_le_left (sq_nonneg ρ) ht
+  have htS : t ≤ S := le_mul_of_one_le_right ht₀.le (one_le_pow₀ hρ)
+  obtain ⟨hi, hle⟩ := hgauss f hf U hU hball S (ht.trans htS) x
+    (hx.trans (Real.le_sqrt_of_sq_le hρS))
+  have hcomp (y : Vec d) : euclideanHeatKernel t (x - y) ≤
+      ρ ^ d * euclideanHeatKernel S (x - y) := by
+    have he : (S / t) ^ ((d : ℝ) / 2) = ρ ^ d := by
+      rw [show S / t = ρ ^ 2 from by dsimp [S]; field_simp]
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hρ₀,
+        show ((2 : ℕ) : ℝ) * ((d : ℝ) / 2) = d by push_cast; ring, Real.rpow_natCast]
+    simpa only [he] using euclideanHeatKernel_le_mul ht₀ htS (x - y)
+  have hm : Measurable (fun y => euclideanHeatKernel t (x - y) * |f y|) :=
+    ((measurable_euclideanHeatKernel t).comp (measurable_const.sub measurable_id)).mul hf.abs
+  have hbd (y : Vec d) : euclideanHeatKernel t (x - y) * |f y| ≤
+      ρ ^ d * (euclideanHeatKernel S (x - y) * |f y|) := by
+    rw [← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (hcomp y) (abs_nonneg _)
+  have hi' : Integrable (fun y => euclideanHeatKernel t (x - y) * |f y|) :=
+    (hi.const_mul (ρ ^ d)).mono' hm.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun y => by
+        rw [Real.norm_eq_abs, abs_of_nonneg
+          (mul_nonneg (euclideanHeatKernel_nonneg ht₀.le _) (abs_nonneg _))]
+        exact hbd y)
+  refine ⟨hi', ?_⟩
+  calc
+    _ ≤ ∫ y, ρ ^ d * (euclideanHeatKernel S (x - y) * |f y|) :=
+      integral_mono hi' (hi.const_mul _) hbd
+    _ = ρ ^ d * ∫ y, euclideanHeatKernel S (x - y) * |f y| := integral_const_mul _ _
+    _ ≤ ρ ^ d * (K * U) := mul_le_mul_of_nonneg_left hle (pow_nonneg hρ₀ _)
+    _ = _ := by ring
 
 end QSH

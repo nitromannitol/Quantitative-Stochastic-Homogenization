@@ -154,8 +154,10 @@ declaration and module. By chapter:
   central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
-  bound (6.8) holds with one majorant per law, and the corrected weak identity (6.10)
-  holds for every fixed slope. The simultaneous unit-slope bound (6.13) holds for the
+  bound (6.8) holds with one majorant per law. The Gaussian decay (6.9) holds for each
+  given heat-selected flux corrector at each center and radius `r ≥ 1`, for `0 < s < 2`.
+  The corrected weak identity (6.10) holds for every fixed slope. The simultaneous
+  unit-slope bound (6.13) holds for the
   selected family on an event where the common scale satisfies `X ≥ 1`. Each entry
   gradient of a given heat-selected flux corrector is a stationary potential field.
   For `d ≥ 2` at unit ellipticity, the supplied correctors satisfy (6.6), (6.8),

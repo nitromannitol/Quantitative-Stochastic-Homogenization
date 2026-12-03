@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatFormulaSmallTime
 /-!
 # A local small-time heat Hessian bound
 
-A heat Hessian time window on the unit ball is controlled by the local L² norm of the input
-on the ball of radius two and a Gaussian envelope for its far field.
+A heat Hessian time window on a ball is controlled by the local L² norm of the input
+on a ball enlarged by one and a Gaussian envelope for its far field.
 -/
 
 open MeasureTheory Set Filter
@@ -16,53 +16,53 @@ namespace QSH
 
 variable {d : ℕ}
 
-private theorem abs_heatHessianConv_far_le_envelope {f : Vec d → ℝ} {A M : ℝ}
+private theorem abs_heatHessianConv_far_le_envelope {f : Vec d → ℝ} {A M ρ : ℝ}
     (hA0 : 0 ≤ A)
     (hA : ∀ t : ℝ, 0 < t → t ≤ 1 → ∀ i j : Fin d, ∀ z : Vec d,
       1 ≤ euclideanNorm z →
         |coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel t)) z| ≤
           A * euclideanHeatKernel 4 z)
-    (hM : ∀ x : Vec d, euclideanNorm x ≤ 1 →
+    (hM : ∀ x : Vec d, euclideanNorm x ≤ ρ →
       Integrable (fun y => euclideanHeatKernel 4 (x - y) * |f y|) ∧
         ∫ y, euclideanHeatKernel 4 (x - y) * |f y| ≤ M)
     {t : ℝ} (ht : 0 < t) (ht1 : t ≤ 1) (i j : Fin d) {x : Vec d}
-    (hx : euclideanNorm x ≤ 1) :
-    |heatHessianConv t i j ((ball (0 : Vec d) 2)ᶜ.indicator f) x| ≤ A * M := by
+    (hx : euclideanNorm x ≤ ρ) :
+    |heatHessianConv t i j ((ball (0 : Vec d) (ρ + 1))ᶜ.indicator f) x| ≤ A * M := by
   have hint := (hM x hx).1
-  calc |heatHessianConv t i j ((ball (0 : Vec d) 2)ᶜ.indicator f) x|
+  calc |heatHessianConv t i j ((ball (0 : Vec d) (ρ + 1))ᶜ.indicator f) x|
       ≤ ∫ y, A * (euclideanHeatKernel 4 (x - y) * |f y|) := by
         refine (abs_integral_le_integral_abs).trans (integral_mono_of_nonneg
           (Eventually.of_forall fun y => abs_nonneg _) (hint.const_mul A)
           (Eventually.of_forall fun y => ?_))
         simp only
-        by_cases hy : y ∈ ball (0 : Vec d) 2
-        · rw [indicator_of_notMem (show y ∉ (ball (0 : Vec d) 2)ᶜ from fun h => h hy),
+        by_cases hy : y ∈ ball (0 : Vec d) (ρ + 1)
+        · rw [indicator_of_notMem (show y ∉ (ball (0 : Vec d) (ρ + 1))ᶜ from fun h => h hy),
             mul_zero, abs_zero]
           exact mul_nonneg hA0 (mul_nonneg (euclideanHeatKernel_nonneg (by norm_num) _)
             (abs_nonneg _))
         · rw [indicator_of_mem hy, abs_mul, ← mul_assoc]
           have hdist : 1 ≤ euclideanNorm (x - y) :=
-            one_le_euclideanNorm_sub (ρ := 1) hx (by norm_num; exact hy)
+            one_le_euclideanNorm_sub hx hy
           exact mul_le_mul_of_nonneg_right (hA t ht ht1 i j _ hdist) (abs_nonneg _)
     _ = A * ∫ y, euclideanHeatKernel 4 (x - y) * |f y| := integral_const_mul _ _
     _ ≤ A * M := mul_le_mul_of_nonneg_left (hM x hx).2 hA0
 
-/-- Small-time Hessian windows on the unit ball obey a local L² bound with a Gaussian tail. -/
-theorem exists_eLpNorm_heatHessianWindow_unitBall_le (d : ℕ) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∀ {f : Vec d → ℝ}, Measurable f →
-      MemLp f 2 (volume.restrict (ball 0 2)) → HasGaussianMoments f →
+/-- Small-time Hessian windows on a ball obey a local L² bound with a Gaussian tail. -/
+theorem exists_eLpNorm_heatHessianWindow_smallTime_ball_le (d : ℕ) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ (ρ : ℝ) {f : Vec d → ℝ}, Measurable f →
+      MemLp f 2 (volume.restrict (ball 0 (ρ + 1))) → HasGaussianMoments f →
       ∀ {M : ℝ}, 0 ≤ M →
-        (∀ x : Vec d, euclideanNorm x ≤ 1 →
+        (∀ x : Vec d, euclideanNorm x ≤ ρ →
           Integrable (fun y => euclideanHeatKernel 4 (x - y) * |f y|) ∧
             ∫ y, euclideanHeatKernel 4 (x - y) * |f y| ≤ M) →
         ∀ {ε₁ ε₂ : ℝ}, 0 < ε₁ → ε₁ ≤ ε₂ → ε₂ ≤ 1 → ∀ i j : Fin d,
-          eLpNorm (heatHessianWindow ε₁ ε₂ i j f) 2 (volume.restrict (ball 0 1)) ≤
-            2 * eLpNorm f 2 (volume.restrict (ball 0 2)) +
-              ENNReal.ofReal (A * M) * volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) := by
+          eLpNorm (heatHessianWindow ε₁ ε₂ i j f) 2 (volume.restrict (ball 0 ρ)) ≤
+            2 * eLpNorm f 2 (volume.restrict (ball 0 (ρ + 1))) +
+              ENNReal.ofReal (A * M) * volume (ball (0 : Vec d) ρ) ^ ((1 : ℝ) / 2) := by
   obtain ⟨A, hA0, hA⟩ := exists_heatHessian_far_le d
   refine ⟨A, hA0, ?_⟩
-  intro f hfm hloc hf M hM0 hM ε₁ ε₂ hε₁ hε hε₂ i j
-  set U := ball (0 : Vec d) 2 with hU
+  intro ρ f hfm hloc hf M hM0 hM ε₁ ε₂ hε₁ hε hε₂ i j
+  set U := ball (0 : Vec d) (ρ + 1) with hU
   have hUm : MeasurableSet U := measurableSet_ball_zero _
   set f₁ := U.indicator f with hf₁
   set f₂ := Uᶜ.indicator f with hf₂
@@ -79,8 +79,8 @@ theorem exists_eLpNorm_heatHessianWindow_unitBall_le (d : ℕ) :
     rw [Pi.add_apply, ← heatHessianWindow_add_of_moments hf₁mom hf₂mom hf₁m hf₂m hε₁ i j x,
       ← hsum]
   have hnear : eLpNorm (heatHessianWindow ε₁ ε₂ i j f₁) 2
-      (volume.restrict (ball 0 1)) ≤ 2 * eLpNorm f 2 (volume.restrict U) := by
-    calc eLpNorm (heatHessianWindow ε₁ ε₂ i j f₁) 2 (volume.restrict (ball 0 1))
+      (volume.restrict (ball 0 ρ)) ≤ 2 * eLpNorm f 2 (volume.restrict U) := by
+    calc eLpNorm (heatHessianWindow ε₁ ε₂ i j f₁) 2 (volume.restrict (ball 0 ρ))
         ≤ eLpNorm (heatHessianWindow ε₁ ε₂ i j f₁) 2 volume :=
           eLpNorm_mono_measure _ Measure.restrict_le_self
       _ ≤ eLpNorm (fun x => heatConv ε₂ f₁ x - heatConv ε₁ f₁ x) 2 volume :=
@@ -93,12 +93,12 @@ theorem exists_eLpNorm_heatHessianWindow_unitBall_le (d : ℕ) :
       _ = 2 * eLpNorm f 2 (volume.restrict U) := by
           rw [hf₁, eLpNorm_indicator_eq_eLpNorm_restrict hUm, two_mul]
   have hfar : eLpNorm (heatHessianWindow ε₁ ε₂ i j f₂) 2
-      (volume.restrict (ball 0 1)) ≤ ENNReal.ofReal (A * M) *
-        volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) := by
-    have hbd : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) 1)),
+      (volume.restrict (ball 0 ρ)) ≤ ENNReal.ofReal (A * M) *
+        volume (ball (0 : Vec d) ρ) ^ ((1 : ℝ) / 2) := by
+    have hbd : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) ρ)),
         ‖heatHessianWindow ε₁ ε₂ i j f₂ x‖ ≤ A * M := by
-      filter_upwards [ae_restrict_mem (measurableSet_ball_zero 1)] with x hx
-      have hx' : euclideanNorm (x - 0) < 1 := hx
+      filter_upwards [ae_restrict_mem (measurableSet_ball_zero ρ)] with x hx
+      have hx' : euclideanNorm (x - 0) < ρ := hx
       rw [sub_zero] at hx'
       have hb := norm_setIntegral_le_of_norm_le_const (s := Icc ε₁ ε₂)
         (f := fun t => heatHessianConv t i j f₂ x) (C := A * M)
@@ -116,5 +116,26 @@ theorem exists_eLpNorm_heatHessianWindow_unitBall_le (d : ℕ) :
     simpa only [Measure.restrict_apply_univ, ENNReal.toReal_ofNat, one_div, mul_comm] using h
   rw [hsplit]
   exact (eLpNorm_add_le (by norm_num)).trans (add_le_add hnear hfar)
+
+
+/-- Small-time Hessian windows on the unit ball obey a local L² bound with a Gaussian tail. -/
+theorem exists_eLpNorm_heatHessianWindow_unitBall_le (d : ℕ) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ {f : Vec d → ℝ}, Measurable f →
+      MemLp f 2 (volume.restrict (ball 0 2)) → HasGaussianMoments f →
+      ∀ {M : ℝ}, 0 ≤ M →
+        (∀ x : Vec d, euclideanNorm x ≤ 1 →
+          Integrable (fun y => euclideanHeatKernel 4 (x - y) * |f y|) ∧
+            ∫ y, euclideanHeatKernel 4 (x - y) * |f y| ≤ M) →
+        ∀ {ε₁ ε₂ : ℝ}, 0 < ε₁ → ε₁ ≤ ε₂ → ε₂ ≤ 1 → ∀ i j : Fin d,
+          eLpNorm (heatHessianWindow ε₁ ε₂ i j f) 2 (volume.restrict (ball 0 1)) ≤
+            2 * eLpNorm f 2 (volume.restrict (ball 0 2)) +
+              ENNReal.ofReal (A * M) * volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) := by
+  obtain ⟨A, hA0, h⟩ := exists_eLpNorm_heatHessianWindow_smallTime_ball_le d
+  refine ⟨A, hA0, ?_⟩
+  intro f hfm hloc hf M hM0 hM ε₁ ε₂ hε₁ hε hε₂ i j
+  have hloc' : MemLp f 2 (volume.restrict (ball 0 ((1 : ℝ) + 1))) := by
+    simpa only [show (1 : ℝ) + 1 = 2 by norm_num] using hloc
+  simpa only [show (1 : ℝ) + 1 = 2 by norm_num] using
+    h 1 hfm hloc' hf hM0 hM hε₁ hε hε₂ i j
 
 end QSH
