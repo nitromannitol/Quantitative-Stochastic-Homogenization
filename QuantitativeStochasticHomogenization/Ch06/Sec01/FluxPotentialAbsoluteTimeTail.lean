@@ -34,7 +34,7 @@ theorem exists_corrector_flux_integrated_abs_heatGrad_bound (d : ℕ) (hd : 3 �
   let F (t : ℝ) (a : CoefficientField d K) :=
     |heatGradConv t i (fun y => representativeFlux φ a y k) x|
   have hm : Measurable (Function.uncurry F) := by
-    simpa only [F, Function.uncurry, heatGradConv_eq_kernel] using
+    simpa only [F, Function.uncurry_def, heatGradConv_eq_kernel] using
       (measurable_representativeFlux_heatGradKernel φ i k x).abs
   have hpow : -(1 + p) = -(1 / 2 + 3 * (d : ℝ) / 16) := by dsimp [p]; ring
   have hamp : -p = 1 / 2 - 3 * (d : ℝ) / 16 := by dsimp [p]; ring
