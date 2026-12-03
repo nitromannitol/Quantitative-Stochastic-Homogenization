@@ -44,7 +44,7 @@ theorem caloricUnitSpatialCutoff_eq_one {d : ℕ} {x : Vec d}
     (hx : x ∈ ball 0 (5 / 8)) : caloricUnitSpatialCutoff x = 1 := by
   apply mollifiedIndicator_eq_one (by norm_num)
   intro y hy
-  have hx' : euclideanNorm x < 5 / 8 := by simpa only [ball, sub_zero, mem_setOf_eq] using hx
+  have hx' : euclideanNorm x < 5 / 8 := by simpa only [ball, sub_zero, mem_ofPred_eq] using hx
   have htri := euclideanNorm_add_le (y - x) x
   rw [sub_add_cancel] at htri
   show euclideanNorm (y - 0) < 3 / 4
@@ -56,7 +56,7 @@ theorem tsupport_caloricUnitSpatialCutoff_subset {d : ℕ} :
   intro x hx
   obtain ⟨y, hy, hxy⟩ := exists_mem_of_mem_tsupport_mollifiedIndicator
     (show (0 : ℝ) < 1 / 32 by norm_num) hx
-  have hy' : euclideanNorm y < 3 / 4 := by simpa only [ball, sub_zero, mem_setOf_eq] using hy
+  have hy' : euclideanNorm y < 3 / 4 := by simpa only [ball, sub_zero, mem_ofPred_eq] using hy
   have htri := euclideanNorm_add_le (x - y) y
   rw [sub_add_cancel] at htri
   show euclideanNorm (x - 0) < 7 / 8
@@ -65,9 +65,9 @@ theorem tsupport_caloricUnitSpatialCutoff_subset {d : ℕ} :
 
 theorem hasCompactSupport_caloricUnitSpatialCutoff {d : ℕ} :
     HasCompactSupport (caloricUnitSpatialCutoff : Vec d → ℝ) :=
-  (isBounded_ball_of_pos (0 : Vec d) (show (0 : ℝ) < 7 / 8 by norm_num)).isCompact_closure
-    .of_isClosed_subset (isClosed_tsupport _)
-      (tsupport_caloricUnitSpatialCutoff_subset.trans subset_closure)
+  IsCompact.of_isClosed_subset
+    (isBounded_ball_of_pos (0 : Vec d) (show (0 : ℝ) < 7 / 8 by norm_num)).isCompact_closure
+    (isClosed_tsupport _) (tsupport_caloricUnitSpatialCutoff_subset.trans subset_closure)
 
 theorem contDiff_caloricUnitTimeCutoff : ContDiff ℝ (⊤ : ℕ∞) caloricUnitTimeCutoff := by
   unfold caloricUnitTimeCutoff
@@ -78,7 +78,7 @@ theorem caloricUnitTimeCutoff_nonneg_le_one (s : ℝ) :
     0 ≤ caloricUnitTimeCutoff s ∧ caloricUnitTimeCutoff s ≤ 1 := by
   unfold caloricUnitTimeCutoff
   exact ⟨mul_nonneg (Real.smoothTransition.nonneg _) (Real.smoothTransition.nonneg _),
-    mul_le_one₀ (Real.smoothTransition.le_one _) (Real.smoothTransition.nonneg _)
+    (mul_le_of_le_one_left (Real.smoothTransition.nonneg _) (Real.smoothTransition.le_one _)).trans
       (Real.smoothTransition.le_one _)⟩
 
 theorem caloricUnitTimeCutoff_eq_one {s : ℝ} (hl : -(3 / 4 : ℝ) ≤ s) (hr : s ≤ 1 / 4) :
@@ -115,11 +115,11 @@ private theorem tsupport_caloricUnitCutoff_subset_product {d : ℕ} :
 
 theorem hasCompactSupport_caloricUnitCutoff {d : ℕ} :
     HasCompactSupport (caloricUnitCutoff : Vec d × ℝ → ℝ) :=
-  (show IsCompact (tsupport (caloricUnitSpatialCutoff : Vec d → ℝ) ×ˢ
+  IsCompact.of_isClosed_subset (show IsCompact (tsupport (caloricUnitSpatialCutoff : Vec d → ℝ) ×ˢ
     tsupport caloricUnitTimeCutoff) from
       (show IsCompact (tsupport (caloricUnitSpatialCutoff : Vec d → ℝ)) from
         hasCompactSupport_caloricUnitSpatialCutoff).prod hasCompactSupport_caloricUnitTimeCutoff)
-    .of_isClosed_subset (isClosed_tsupport _) tsupport_caloricUnitCutoff_subset_product
+    (isClosed_tsupport _) tsupport_caloricUnitCutoff_subset_product
 
 theorem tsupport_caloricUnitCutoff_subset {d : ℕ} :
     tsupport (caloricUnitCutoff : Vec d × ℝ → ℝ) ⊆ ball 0 1 ×ˢ Ioi (-1 : ℝ) := by
@@ -128,7 +128,10 @@ theorem tsupport_caloricUnitCutoff_subset {d : ℕ} :
   have hsp := tsupport_caloricUnitSpatialCutoff_subset hspace
   have htm := (tsupport_caloricUnitTimeCutoff_subset htime).1
   change euclideanNorm (p.1 - 0) < 7 / 8 at hsp
-  exact ⟨hsp.trans (by norm_num : (7 / 8 : ℝ) < 1), by linarith⟩
+  constructor
+  · exact hsp.trans (by norm_num : (7 / 8 : ℝ) < 1)
+  · change (-1 : ℝ) < p.2
+    linarith [htm]
 
 theorem caloricUnitCutoff_eq_spatial_of_terminal {d : ℕ} {τ : ℝ}
     (hτ : τ ∈ Icc (-(1 / 4 : ℝ)) 0) :
@@ -146,23 +149,25 @@ private theorem isOpen_caloricUnitSpatialPlateau (d : ℕ) :
 theorem coordinateDerivative_caloricUnitSpatialCutoff_eq_zero {d : ℕ} (i : Fin d) {y : Vec d}
     (hy : y ∈ ball 0 (5 / 8)) : coordinateDerivative i caloricUnitSpatialCutoff y = 0 := by
   have he : (caloricUnitSpatialCutoff : Vec d → ℝ) =ᶠ[𝓝 y] fun _ => 1 :=
-    ((isOpen_caloricUnitSpatialPlateau d).mem_nhds hy).mono
-      (fun _ hx => caloricUnitSpatialCutoff_eq_one hx)
-  simp only [coordinateDerivative, he.fderiv_eq, fderiv_const, ContinuousLinearMap.zero_apply]
+    by
+      filter_upwards [(isOpen_caloricUnitSpatialPlateau d).mem_nhds hy] with x hx
+      exact caloricUnitSpatialCutoff_eq_one hx
+  simp only [coordinateDerivative, he.fderiv_eq, fderiv_const_apply, zero_apply]
 
 theorem coordinateDerivative_coordinateDerivative_caloricUnitSpatialCutoff_eq_zero
     {d : ℕ} (i j : Fin d) {y : Vec d} (hy : y ∈ ball 0 (5 / 8)) :
     coordinateDerivative j (coordinateDerivative i caloricUnitSpatialCutoff) y = 0 := by
   have he : coordinateDerivative i caloricUnitSpatialCutoff =ᶠ[𝓝 y] fun _ : Vec d => 0 :=
-    ((isOpen_caloricUnitSpatialPlateau d).mem_nhds hy).mono
-      (fun _ hx => coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i hx)
-  simp only [coordinateDerivative, he.fderiv_eq, fderiv_const, ContinuousLinearMap.zero_apply]
+    by
+      filter_upwards [(isOpen_caloricUnitSpatialPlateau d).mem_nhds hy] with x hx
+      exact coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i hx
+  simp only [coordinateDerivative, he.fderiv_eq, fderiv_const_apply, zero_apply]
 
 /-- Any nonzero spatial commutator coefficient is separated from an inner center. -/
 theorem caloricUnitSpatialCutoff_derivative_gap {d : ℕ} {x y : Vec d} (hx : x ∈ ball 0 (1 / 2))
     (hy : y ∉ ball 0 (5 / 8)) : (1 / 8 : ℝ) ≤ euclideanNorm (y - x) := by
-  have hx' : euclideanNorm x < 1 / 2 := by simpa only [ball, sub_zero, mem_setOf_eq] using hx
-  have hy' : 5 / 8 ≤ euclideanNorm y := by simpa only [ball, sub_zero, mem_setOf_eq, not_lt] using hy
+  have hx' : euclideanNorm x < 1 / 2 := by simpa only [ball, sub_zero, mem_ofPred_eq] using hx
+  have hy' : 5 / 8 ≤ euclideanNorm y := by simpa only [ball, sub_zero, mem_ofPred_eq, not_lt] using hy
   have htri := euclideanNorm_add_le (y - x) x
   rw [sub_add_cancel] at htri
   linarith
@@ -175,7 +180,9 @@ theorem caloricUnitTimeCutoff_derivative_gap {s τ : ℝ} (hs : s ≤ τ)
   have h₁ : -(3 / 4 : ℝ) < s := by linarith [hτ.1]
   have h₂ : s < 1 / 4 := by linarith [hτ.2]
   have he : caloricUnitTimeCutoff =ᶠ[𝓝 s] fun _ : ℝ => 1 :=
-    (Ioo_mem_nhds h₁ h₂).mono (fun _ ht => caloricUnitTimeCutoff_eq_one ht.1.le ht.2.le)
+    by
+      filter_upwards [Ioo_mem_nhds h₁ h₂] with x hx
+      exact caloricUnitTimeCutoff_eq_one hx.1.le hx.2.le
   exact hd (by rw [he.deriv_eq, deriv_const])
 
 /-- Uniform spatial derivative bounds for the fixed unit cutoff. -/
@@ -201,7 +208,7 @@ theorem exists_caloricUnitSpatialCutoff_derivative_bound (d : ℕ) :
       (show (0 : ℝ) < 1 / 32 by norm_num)
       (measurableSet_ball_zero (d := d) (3 / 4)) i x
     change |coordinateDerivative i caloricUnitSpatialCutoff x| ≤ (1 / 32 : ℝ)⁻¹ * F₁ i at hh
-    exact hh.trans (by norm_num <;> linarith)
+    exact hh.trans (by norm_num; linarith)
   · intro i j x
     have hij : F₂ i j ≤ M₂ :=
       (Finset.single_le_sum (fun j _ => hF₂ i j) (Finset.mem_univ j)).trans
@@ -211,7 +218,7 @@ theorem exists_caloricUnitSpatialCutoff_derivative_bound (d : ℕ) :
       (measurableSet_ball_zero (d := d) (3 / 4)) i j x
     change |coordinateDerivative j (coordinateDerivative i caloricUnitSpatialCutoff) x| ≤
       (1 / 32 : ℝ)⁻¹ * (1 / 32 : ℝ)⁻¹ * F₂ i j at hh
-    exact hh.trans (by norm_num <;> linarith)
+    exact hh.trans (by norm_num; linarith)
 
 /-- A uniform bound on the derivative of the temporal cutoff. -/
 theorem exists_caloricUnitTimeCutoff_derivative_bound :
@@ -223,13 +230,16 @@ theorem exists_caloricUnitTimeCutoff_derivative_bound :
   have h₁ : HasDerivAt (fun q : ℝ => 8 * (q + 7 / 8)) 8 s := by
     simpa using ((hasDerivAt_id s).add_const (7 / 8)).const_mul (8 : ℝ)
   have h₂ : HasDerivAt (fun q : ℝ => 2 - 4 * q) (-4) s := by
-    simpa using (hasDerivAt_const s (2 : ℝ)).sub ((hasDerivAt_id s).const_mul (4 : ℝ))
+    convert (hasDerivAt_const s (2 : ℝ)).sub ((hasDerivAt_id s).const_mul (4 : ℝ)) using 1 <;> norm_num
+    ext q
+    rfl
   have hleft := (hS (8 * (s + 7 / 8))).comp s h₁
   have hright := (hS (2 - 4 * s)).comp s h₂
   have hform := (hleft.mul hright).deriv
   change deriv caloricUnitTimeCutoff s = _ at hform
   rw [hform]
   refine (abs_add_le _ _).trans ?_
+  dsimp only [Function.comp_apply]
   simp only [abs_mul, abs_of_nonneg (Real.smoothTransition.nonneg _),
     abs_of_nonneg (show (0 : ℝ) ≤ 8 by norm_num), abs_neg, abs_of_nonneg (show (0 : ℝ) ≤ 4 by norm_num)]
   have hle₁ : |deriv Real.smoothTransition (8 * (s + 7 / 8))| * 8 *
@@ -240,6 +250,7 @@ theorem exists_caloricUnitTimeCutoff_derivative_bound :
       (|deriv Real.smoothTransition (2 - 4 * s)| * 4) ≤ M * 4 := by
     exact (mul_le_of_le_one_left (by positivity) (Real.smoothTransition.le_one _)).trans
       (mul_le_mul_of_nonneg_right (hbound _) (by norm_num))
+  dsimp only [Function.comp_apply] at *
   linarith
 
 end QSH
