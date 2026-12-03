@@ -8,7 +8,7 @@ with a bound controlled by the oscillation on its parent cell.
 -/
 
 open MeasureTheory Set
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 noncomputable section
 
@@ -64,7 +64,7 @@ theorem abs_integral_dyadicHaar_mul_le_of_oscillation {d : ℕ} (n : ℤ) (z : F
     rw [measureReal_def, volume_dyadicCell, ENNReal.toReal_ofReal (by positivity)]
     positivity
   have hn : Real.sqrt (volume.real (dyadicCell n z)) ≠ 0 := (Real.sqrt_pos.2 hp).ne'
-  haveI : IsFiniteMeasure (volume.restrict (dyadicCell n z)) :=
+  have : IsFiniteMeasure (volume.restrict (dyadicCell n z)) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact lt_top_iff_ne_top.2 hvol⟩
   have hH : IntegrableOn (dyadicHaar n z m) (dyadicCell n z) volume :=
     integrableOn_Lp_of_measure_ne_top _ (by norm_num) hvol
@@ -99,7 +99,7 @@ theorem abs_integral_dyadicHaar_mul_le_of_oscillation {d : ℕ} (n : ℤ) (z : F
     calc
       _ = (Real.sqrt (volume.real (dyadicCell n z)))⁻¹ * (D : ℝ) *
           (Real.sqrt (volume.real (dyadicCell n z))) ^ 2 := by rw [Real.sq_sqrt hp.le]
-      _ = _ := by field_simp; ring
+      _ = _ := by field_simp <;> ring
   change |∫ x in dyadicCell n z, dyadicHaar n z m x * f x ∂volume| ≤ _ at hest
   rw [halg] at hest
   have hglobal : (∫ x, dyadicHaar n z m x * f x ∂volume) =
