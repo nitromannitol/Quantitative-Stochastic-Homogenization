@@ -8,6 +8,7 @@ square norm of the actual large-time heat integral.
 -/
 
 open MeasureTheory Set Filter
+open scoped ENNReal
 
 noncomputable section
 
@@ -26,7 +27,7 @@ theorem osBound_sqrt_integral_sq {Ω E : Type*} [MeasurableSpace Ω] [Measurable
     rw [integral_const, smul_eq_mul]
   have hscale_pos : 0 < μ.real univ * θ ^ (2 : ℝ) := by positivity
   have hY (x : E) : OsBound P (fun a => (X x a) ^ 2) (s / 2) (θ ^ (2 : ℝ)) := by
-    simpa only [Real.rpow_natCast, sq_abs] using
+    simpa only [Real.rpow_two, sq_abs] using
       (hX x).rpow (fun a => abs_nonneg _) (by norm_num : (0 : ℝ) < 2)
   obtain ⟨hi, hb⟩ := osBound_integral (P := P) (μ := μ)
     (X := fun x a => (X x a) ^ 2) (θ := fun _ => θ ^ (2 : ℝ))
