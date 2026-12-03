@@ -31,10 +31,12 @@ theorem HomogenizationData.linearize_weak_data {d : ℕ} {Λ : ℝ}
     ae_all_iff.mpr (fun i : Fin d => (S.corrector (unitVector i)).harmonic)] with a hw hl hh
   intro e
   refine ⟨?_, ?_, ?_⟩
-  · exact HasWeakGradient.finsetSum _ (fun i => e i) fun i _ => hw i
+  · exact HasWeakGradient.finsetSum (Finset.univ : Finset (Fin d)) (fun i => e i) fun i _ => hw i
   · intro R hR
-    exact ⟨memLp_finsetSum _ fun i _ => ((hl i R hR).1.const_mul (e i)),
-      memLp_finsetSum _ fun i _ => ((hl i R hR).2.const_smul (e i))⟩
+    exact ⟨memLp_finsetSum (Finset.univ : Finset (Fin d)) fun i _ =>
+        ((hl i R hR).1.const_mul (e i)),
+      memLp_finsetSum (Finset.univ : Finset (Fin d)) fun i _ =>
+        ((hl i R hR).2.const_smul (e i))⟩
   · have heq : (fun x => (a x).mulVec (e + (S.linearize.corrector e).grad a x)) =
         fun x => ∑ i : Fin d, e i • (a x).mulVec
           (unitVector i + (S.corrector (unitVector i)).grad a x) := by
