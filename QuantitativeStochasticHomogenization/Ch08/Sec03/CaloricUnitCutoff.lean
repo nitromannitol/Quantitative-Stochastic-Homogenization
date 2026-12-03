@@ -1,4 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec05.SmoothCutoff
+import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianWeightedEnergy
+import QuantitativeStochasticHomogenization.AppB.TheoremB10
 import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricPoleWeightBound
 
 /-!
@@ -14,6 +16,8 @@ open scoped Topology
 noncomputable section
 
 namespace QSH
+
+open TwoScale
 
 /-- Spatial cutoff for interior estimates in the unit cylinder. -/
 def caloricUnitSpatialCutoff {d : ℕ} : Vec d → ℝ :=
