@@ -105,7 +105,7 @@ theorem integrable_caloricUnitCommutatorKernel_product
     simp only [indicator_of_notMem hqs, hz, zero_mul]
 
 /-- Testing the commutator integral exchanges spatial and spacetime integration. -/
-theorem integral_caloricUnitCommutatorKernel_test
+theorem integral_caloricUnitCommutatorIntegral_test_swap
     {C : ℝ} (hC : 0 ≤ C)
     (hK : ∀ p ∈ caloricUnitCutoffNeighborhood d,
       ∀ z ∈ ball (0 : Vec d) 1 ×ˢ Ioc (-1 : ℝ) 0,
