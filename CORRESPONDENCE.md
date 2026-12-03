@@ -755,14 +755,15 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `J₁ ≤ ½(√Λ |p| + |q|)²` (`J1Heat_le_half_sq`). The measurability of
   `a ↦ J₁(Φ_{z,r}, p, q)` is almost everywhere strong measurability for every finite law, proved
   through analytic sets: the strict upper level sets of `J₁` are projections of Borel sets.
-- Lemma 6.1, (6.5)–(6.6): `FluxCorrector.ae_add_transpose_eq_const` gives skew symmetry up to a
-  constant matrix and `fluxCorrectorDivergence` the divergence identity (6.6). The statement
-  `fluxCorrectorDivergenceStatement` asserts only that there is a deterministic vector `D` with
-  weak divergence `(a(e + ∇φ_e))_j - D_j`. In the proof `D` is identified as `ā e` for the
-  homogenized matrix `ā` of the high-contrast theorem rather than the homogenized matrix of
-  `HomogenizationData` (`FluxCorrector.ae_hasWeakDivergence_of_package`), without an ergodic theorem: the large-time
-  heat averages of the flux converge by the scale pairing bounds of that theorem. The skew part
-  `(S - Sᵀ)/2` satisfies the same identity (`FluxCorrector.ae_skew_divergence_of_package`).
+- Lemma 6.1, (6.5)–(6.6). The heat-selected potential is skew up to a spatially constant
+  matrix (`FluxCorrector.ae_add_transpose_eq_const`). The representative `FluxCorrector.skew`
+  is pointwise skew and keeps the original gradient and heat selection. For `d ≥ 2` and `Λ > 1`,
+  `FluxCorrector.ae_hasWeakDivergence_homogenized_all_slopes` gives the row divergence
+  `(a(e + ∇φ_e))_j - (ā e)_j` for every fixed slope and the supplied correctors, with all
+  rows on one almost-sure event. Here `ā` is the homogenized matrix of any supplied
+  `HomogenizationData`. The large-time heat averages of the flux converge to the
+  high-contrast package's constant, and the first-order variational limit identifies this
+  matrix with `ā`. The identity also applies to the skew representative.
 
 - Sign in (6.10). With the ordering of (6.7), the weak Poisson equation is
   `−ΔSᵢⱼ = ∂ᵢgⱼ − ∂ⱼgᵢ`. Indeed, applying `−Δ` to the heat convolution and using

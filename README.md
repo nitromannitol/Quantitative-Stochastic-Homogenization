@@ -160,8 +160,9 @@ declaration and module. By chapter:
   given heat-selected flux corrector at each center and radius `r ≥ 1`, for `0 < s < 2`.
   Both vector Hessian estimates (6.11) hold for the actual smoothed centered flux
   at every prescribed center and time `t ≥ 1`.
-  The corrected weak identity (6.10) holds for every fixed slope. The simultaneous
-  unit-slope bound (6.13) holds for the
+  The row divergence (6.6) with the supplied homogenized matrix and the corrected weak
+  identity (6.10) hold for every fixed slope. The pointwise skew representative
+  preserves the heat-selected gradient. The simultaneous unit-slope bound (6.13) holds for the
   selected family on an event where the common scale satisfies `X ≥ 1`. Each entry
   gradient of a given heat-selected flux corrector is a stationary potential field.
   For `d ≥ 2` at unit ellipticity, the supplied correctors satisfy (6.6), (6.8),
