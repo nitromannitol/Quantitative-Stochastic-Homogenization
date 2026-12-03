@@ -143,9 +143,8 @@ theorem exists_fluxCorrector_gradient_ball_tail (d : ℕ) (hd : 2 ≤ d)
       (C₁ * (Kg * ρ ^ d * (K * (1 + Y a) + Cab)) * Real.log (R₀ a ^ 2)) * v₁ +
       (C₁ / κ * A) * v₁) ≤ M * ((1 + Ypos a) +
         (1 + Ypos a) * Real.log (R₀ a ^ 2)) := by
-    have h := affine_log_bound hα hβ hγ hU hX (hlog0 a)
-    dsimp [α, β, γ, M] at h ⊢
-    nlinarith
+    convert affine_log_bound hα hβ hγ hU hX (hlog0 a) using 1 <;>
+      dsimp only [α, β, γ, M] <;> ring
   have hv₁eq : volume (ball (0 : Vec d) ρ) ^ (1 / 2 : ℝ) = ENNReal.ofReal v₁ := by
     dsimp [v₁]
     rw [← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg (by norm_num),
@@ -160,9 +159,8 @@ theorem exists_fluxCorrector_gradient_ball_tail (d : ℕ) (hd : 2 ≤ d)
     positivity
   have hscalar0 : 0 ≤ M * ((1 + Ypos a) +
       (1 + Ypos a) * Real.log (R₀ a ^ 2)) := by
-    have hy := hYpos0 a
-    have hl := hlog0 a
-    positivity
+    have hone : 0 ≤ 1 + Ypos a := add_nonneg zero_le_one (hYpos0 a)
+    exact mul_nonneg hM.le (add_nonneg hone (mul_nonneg hone (hlog0 a)))
   intro i j
   have hcoord : ∀ k, eLpNorm (fun x => S.grad a i j x k) 2
       (volume.restrict (ball 0 ρ)) ≤ ENNReal.ofReal
