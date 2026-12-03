@@ -60,8 +60,8 @@ theorem abs_heatKernel_sub_le_of_dist_le_sqrt {t : ℝ} (ht : 0 < t)
   let f : Vec d → ℝ := fun z => euclideanHeatKernel t (z - y)
   have hdiff : ∀ z ∈ Metric.closedBall a (Real.sqrt t), DifferentiableAt ℝ f z := by
     intro z _
-    exact ((contDiff_euclideanHeatKernel_top t).differentiable (by simp) (z - y)).comp z
-      (differentiableAt_id.sub differentiableAt_const)
+    exact (differentiableAt_comp_sub y).mpr
+      ((contDiff_euclideanHeatKernel_top t).differentiable (by simp) (z - y))
   have hbound : ∀ z ∈ Metric.closedBall a (Real.sqrt t), ‖fderiv ℝ f z‖ ≤
       heatKernelOscillationConst d / Real.sqrt t * euclideanHeatKernel (4 * t) (a - y) := by
     intro z hz
