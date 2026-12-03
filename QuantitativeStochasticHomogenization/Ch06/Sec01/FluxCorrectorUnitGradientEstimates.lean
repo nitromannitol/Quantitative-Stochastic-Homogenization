@@ -26,7 +26,8 @@ theorem exists_fluxCorrector_gradient_unitBall_tail_of_unit_ellipticity (d : ℕ
           (∀ a, 0 ≤ W a) ∧ OsBound P W (2 + δ) C ∧
           ∀ e : Vec d, euclideanNorm e = 1 → ∀ (φ : Corrector P e)
             (S : FluxCorrector φ), ∀ᵐ a ∂P, ∀ i j : Fin d,
-              vectorRms volume (ball 0 1) (S.grad a i j) ≤ W a := by
+              IntegrableOn (fun x => euclideanSq (S.grad a i j x)) (ball 0 1) ∧
+                vectorRms volume (ball 0 1) (S.grad a i j) ≤ W a := by
   refine ⟨1, 1, by norm_num, by norm_num, ?_⟩
   intro P hP
   letI : IsProbabilityMeasure P := hP
@@ -38,6 +39,7 @@ theorem exists_fluxCorrector_gradient_unitBall_tail_of_unit_ellipticity (d : ℕ
       fun _ => (0 : ℝ) := by
     filter_upwards [ae_restrict_of_ae ha] with x hx
     simp [hx i j, euclideanSq, dot]
+  refine ⟨(integrable_zero _ _ _).congr hz.symm, ?_⟩
   change vectorRms volume (ball 0 1) (S.grad a i j) ≤ 0
   rw [vectorRms, average_congr hz, average_zero, Real.sqrt_zero]
 
