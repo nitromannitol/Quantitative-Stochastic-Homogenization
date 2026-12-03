@@ -32,7 +32,8 @@ theorem hasFDerivAt_heatKernelDerivZeroExtension_affine (l : List (Fin d))
       (ContinuousLinearMap.snd ℝ (Vec d) ℝ) p).sub (hasFDerivAt_const z.2 p)
     have hspace := (hasFDerivAt_const z.1 p).sub (hasFDerivAt_fst : HasFDerivAt Prod.fst
       (ContinuousLinearMap.fst ℝ (Vec d) ℝ) p)
-    simpa only [sub_zero, zero_sub, caloricAffineHeatKernelMap] using htime.prodMk hspace
+    simpa only [Pi.sub_apply, sub_zero, zero_sub, caloricAffineHeatKernelMap] using
+      htime.prodMk hspace
   exact (hasFDerivAt_heatKernelDerivZeroExtension l _ _ h).comp p ha
 
 /-- The time direction yields the sum of second spatial kernel derivatives. -/
@@ -44,7 +45,9 @@ theorem fderiv_heatKernelDerivZeroExtension_affine_time (l : List (Fin d))
       ∑ i : Fin d, heatKernelDerivZeroExtension (l ++ [i, i])
         (p.2 - z.2, z.1 - p.1) := by
   rw [(hasFDerivAt_heatKernelDerivZeroExtension_affine l p z h).fderiv]
-  change heatKernelDerivZeroExtensionFDeriv l (p.2 - z.2, z.1 - p.1) (1, 0) = _
+  simp only [ContinuousLinearMap.comp_apply, caloricAffineHeatKernelMap,
+    ContinuousLinearMap.prod_apply, ContinuousLinearMap.coe_snd',
+    ContinuousLinearMap.coe_fst', neg_apply, neg_zero]
   simp [heatKernelDerivZeroExtensionFDeriv_apply]
 
 /-- The spatial parameter direction introduces a minus sign. -/

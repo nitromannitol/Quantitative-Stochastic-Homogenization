@@ -59,8 +59,8 @@ private theorem measurable_commutatorDerivative (p : Vec d × ℝ) :
     contDiff_caloricUnitSpatialCutoff.continuous.measurable.comp measurable_fst
   have hfirst (i : Fin d) : Measurable (fun z : Vec d × ℝ =>
       PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff z.1) :=
-    (PDE.contDiff_euclideanCoordDeriv contDiff_caloricUnitSpatialCutoff i).continuous
-      .measurable.comp measurable_fst
+    ((PDE.contDiff_euclideanCoordDeriv contDiff_caloricUnitSpatialCutoff i).continuous).measurable.comp
+      measurable_fst
   have hlap : Measurable (fun z : Vec d × ℝ =>
       PDE.euclideanCoordLaplacian caloricUnitSpatialCutoff z.1) := by
     have hc : Continuous (PDE.euclideanCoordLaplacian
@@ -95,8 +95,20 @@ private theorem fderiv_caloricUnitCommutatorKernel_eq (p : Vec d × ℝ)
       (((hk []).const_mul
         (caloricUnitTimeCutoff z.2 * PDE.euclideanCoordLaplacian caloricUnitSpatialCutoff z.1)).add
         (hs.const_mul (2 * caloricUnitTimeCutoff z.2)))).fderiv
-    simpa only [caloricUnitCommutatorKernel, caloricUnitCommutatorTimeKernel,
-      caloricUnitCommutatorSpaceKernel, commutatorDerivative, affineKernelDerivative] using h
+    have hf : (fun q => caloricUnitCommutatorKernel q z) =
+        (fun q : Vec d × ℝ =>
+          (caloricUnitSpatialCutoff z.1 * deriv caloricUnitTimeCutoff z.2) *
+            heatKernelDerivZeroExtension [] (q.2 - z.2, z.1 - q.1)) +
+        ((fun q : Vec d × ℝ =>
+          (caloricUnitTimeCutoff z.2 * PDE.euclideanCoordLaplacian caloricUnitSpatialCutoff z.1) *
+            heatKernelDerivZeroExtension [] (q.2 - z.2, z.1 - q.1)) +
+        (fun q : Vec d × ℝ => (2 * caloricUnitTimeCutoff z.2) *
+          ∑ i : Fin d, PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff z.1 *
+            heatKernelDerivZeroExtension [i] (q.2 - z.2, z.1 - q.1))) := by
+      funext q
+      rfl
+    rw [hf]
+    simpa only [commutatorDerivative, affineKernelDerivative] using h
   · have ht : p.2 - z.2 = 0 := by
       have h : ¬ (0 < p.2 - z.2 ∨ p.2 - z.2 < 0 ∨
           0 < euclideanNorm (z.1 - p.1)) := hdom
@@ -111,7 +123,7 @@ private theorem fderiv_caloricUnitCommutatorKernel_eq (p : Vec d × ℝ)
     subst z
     have hy : p.1 ∈ ball 0 (5 / 8) := by
       have h : euclideanNorm p.1 < 9 / 16 := by
-        simpa only [ball, sub_zero, mem_setOf_eq] using hp.1
+        simpa only [ball, sub_zero, mem_ofPred_eq] using hp.1
       change euclideanNorm (p.1 - 0) < 5 / 8
       rw [sub_zero]
       linarith
@@ -124,12 +136,20 @@ private theorem fderiv_caloricUnitCommutatorKernel_eq (p : Vec d × ℝ)
         coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i hy
     have hsecond (i : Fin d) : PDE.euclideanCoordDeriv i
         (PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff) p.1 = 0 := by
+      have heq : PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff =
+          coordinateDerivative i caloricUnitSpatialCutoff := by
+        funext x
+        simp only [PDE.euclideanCoordDeriv, coordinateDerivative, PDE.basisVec, unitVector]
+      rw [heq]
       simpa only [PDE.euclideanCoordDeriv, coordinateDerivative, PDE.basisVec, unitVector] using
         coordinateDerivative_coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i i hy
+    have hlap : PDE.euclideanCoordLaplacian caloricUnitSpatialCutoff p.1 = 0 := by
+      unfold PDE.euclideanCoordLaplacian PDE.euclideanCoordSecondDeriv
+      exact Finset.sum_eq_zero fun i _ => hsecond i
     simp only [caloricUnitCommutatorKernel, caloricUnitCommutatorTimeKernel,
-      caloricUnitCommutatorSpaceKernel, commutatorDerivative, PDE.euclideanCoordLaplacian,
-      PDE.euclideanCoordSecondDeriv, hd, hfirst, hsecond, mul_zero, zero_mul, zero_smul,
-      smul_zero, Finset.sum_const_zero, zero_add, add_zero, fderiv_const_apply]
+      caloricUnitCommutatorSpaceKernel, commutatorDerivative, hlap, hd, hfirst,
+      mul_zero, zero_mul, zero_smul,
+      smul_zero, Finset.sum_const_zero, add_zero, fderiv_const_apply]
 
 /-- At each interior parameter the actual Fréchet derivative is measurable in the
 integration variable. -/
