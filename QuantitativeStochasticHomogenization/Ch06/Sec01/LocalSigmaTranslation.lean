@@ -1,4 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizedEnergyJointMeasurability
+import QuantitativeStochasticHomogenization.Ch03.Sec04.CoefficientSigma
+import QuantitativeStochasticHomogenization.Ch05.Sec04.BlockEstimates
 
 /-!
 # Translation of local coefficient events
@@ -48,5 +50,61 @@ theorem measurableSet_preimage_translate_localSigma_metric_ball (y : Vec d) (R :
     (hs : MeasurableSet[localSigma (Metric.ball 0 R)] s) :
     MeasurableSet[localSigma (Metric.ball y R)] (translate y ⁻¹' s) :=
   (measurable_translate_localSigma_metric_ball y R) hs
+
+theorem metric_ball_coordinate_separation (y : Vec d) (i : Fin d) (R S : ℝ)
+    (hgap : R + S + 1 < y i) :
+    ∃ t : ℝ, 1 < t ∧ ∀ x ∈ Metric.ball (0 : Vec d) R,
+      ∀ w ∈ Metric.ball y S, t ≤ euclideanNorm (x - w) := by
+  refine ⟨(1 + (y i - R - S)) / 2, by linarith, ?_⟩
+  intro x hx w hw
+  have hxnorm : ‖x‖ < R := by simpa [Metric.mem_ball, dist_eq_norm] using hx
+  have hwnorm : ‖w - y‖ < S := by simpa [Metric.mem_ball, dist_eq_norm] using hw
+  have hxc : |x i| < R := by
+    exact (by simpa only [Real.norm_eq_abs] using norm_le_pi_norm x i : |x i| ≤ ‖x‖).trans_lt hxnorm
+  have hwc : |w i - y i| < S := by
+    exact (by simpa only [Real.norm_eq_abs, Pi.sub_apply] using
+      norm_le_pi_norm (w - y) i : |w i - y i| ≤ ‖w - y‖).trans_lt hwnorm
+  have h1 := (abs_lt.mp hxc).2
+  have h2 := (abs_lt.mp hwc).1
+  have h3 := neg_le_abs ((x - w) i)
+  have h4 := abs_apply_le_euclideanNorm (x - w) i
+  simp only [Pi.sub_apply] at h3 h4
+  linarith
+
+theorem measure_inter_preimage_translate_of_coordinate_gap
+    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
+    (z : LatticeIndex d) (i : Fin d) (R S : ℝ)
+    (hgap : R + S + 1 < latticeShift z i)
+    {A B : Set (CoefficientField d Λ)}
+    (hA : MeasurableSet[localSigma (Metric.ball 0 R)] A)
+    (hB : MeasurableSet[localSigma (Metric.ball 0 S)] B) :
+    P (A ∩ translate (latticeShift z) ⁻¹' B) = P A * P B := by
+  have hind := hP.2.2 (Metric.ball 0 R) (Metric.ball (latticeShift z) S)
+    Metric.isOpen_ball.measurableSet Metric.isOpen_ball.measurableSet
+    (metric_ball_coordinate_separation _ i R S hgap)
+  have hfactor := (ProbabilityTheory.Indep_iff _ _ _).mp hind A
+    (translate (latticeShift z) ⁻¹' B) hA
+    (measurableSet_preimage_translate_localSigma_metric_ball _ _ hB)
+  have hBg : MeasurableSet B := localSigma_le _ B hB
+  have hpres : P (translate (latticeShift z) ⁻¹' B) = P B :=
+    Measure.measure_preimage_of_map_eq_self (hP.2.1 z)
+      (measurable_translateCoefficient (latticeShift z)).aemeasurable hBg.nullMeasurableSet
+  rw [hpres] at hfactor
+  exact hfactor
+
+/-- Events on separated native balls remain independent after translating the second event. -/
+theorem indepSet_preimage_translate_of_coordinate_gap
+    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
+    (z : LatticeIndex d) (i : Fin d) (R S : ℝ)
+    (hgap : R + S + 1 < latticeShift z i)
+    {A B : Set (CoefficientField d Λ)}
+    (hA : MeasurableSet[localSigma (Metric.ball 0 R)] A)
+    (hB : MeasurableSet[localSigma (Metric.ball 0 S)] B) :
+    ProbabilityTheory.IndepSet A (translate (latticeShift z) ⁻¹' B) P := by
+  have hind := hP.2.2 (Metric.ball 0 R) (Metric.ball (latticeShift z) S)
+    Metric.isOpen_ball.measurableSet Metric.isOpen_ball.measurableSet
+    (metric_ball_coordinate_separation _ i R S hgap)
+  exact hind.indepSet_of_measurableSet hA
+    (measurableSet_preimage_translate_localSigma_metric_ball _ _ hB)
 
 end QSH
