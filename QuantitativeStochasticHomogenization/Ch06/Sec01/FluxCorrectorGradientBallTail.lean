@@ -41,7 +41,7 @@ theorem exists_fluxCorrector_gradient_ball_tail (d : ℕ) (hd : 2 ≤ d)
   obtain ⟨ε, C, Kg, κ, A, Cab, T, C₀, C₁, hε, hC, hKg, hκ, hA, hCab, hT,
     hC₀, hC₁, hcomp⟩ := exists_fluxCorrector_gradient_component_ball_bound d hd K hK n
   let ρ : ℝ := (n : ℝ) + 1
-  have hρ : 1 ≤ ρ := by dsimp [ρ]; positivity
+  have hρ : 1 ≤ ρ := le_add_of_nonneg_left (Nat.cast_nonneg n)
   have hρpos : 0 < ρ := zero_lt_one.trans_le hρ
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d by omega)
   let q : ℝ := 2 + ε / 2

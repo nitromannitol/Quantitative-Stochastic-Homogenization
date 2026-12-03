@@ -55,7 +55,7 @@ theorem exists_eLpNorm_heatSelectedGradient_ball_le (d : ℕ) :
   refine ⟨C₀, C, hC₀, hC, ?_⟩
   intro g G hg hG n M B R₀ A κ hM hB hR hA hκ hgauss hmid hpair i j k
   let ρ : ℝ := (n : ℝ) + 1
-  have hρ : 1 ≤ ρ := by dsimp [ρ]; positivity
+  have hρ : 1 ≤ ρ := le_add_of_nonneg_left (Nat.cast_nonneg n)
   let μ : Measure (Vec d) := volume.restrict (ball 0 ρ)
   have hdiag : Tendsto (fun p : ℕ => (p, p)) atTop (atTop : Filter (ℕ × ℕ)) :=
     tendsto_atTop_diagonal

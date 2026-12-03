@@ -63,7 +63,7 @@ theorem exists_fluxCorrector_gradient_component_ball_bound (d : ℕ) (hd : 2 ≤
   let U : ℝ := K * (1 + Y a) + Cab
   let ρ : ℝ := (n : ℝ) + 1
   let R₀ : ℝ := max ρ (R a)
-  have hρ : 1 ≤ ρ := by dsimp [ρ]; positivity
+  have hρ : 1 ≤ ρ := le_add_of_nonneg_left (Nat.cast_nonneg n)
   have hR₀ : ρ ≤ R₀ := le_max_left _ _
   have hU : 0 ≤ U := by
     dsimp [U]
@@ -107,7 +107,7 @@ theorem exists_fluxCorrector_gradient_component_ball_bound (d : ℕ) (hd : 2 ≤
           ENNReal.ofReal (C₁ * (G * ρ ^ d * U) * Real.log (R₀ ^ 2)) *
             volume (ball (0 : Vec d) ρ) ^ (1 / 2 : ℝ) +
           ENNReal.ofReal (C₁ / κ * A) * volume (ball (0 : Vec d) ρ) ^ (1 / 2 : ℝ)) := by
-              gcongr <;> exact hb _ _ (by dsimp [ρ]; positivity)
+              gcongr <;> exact hb _ _ (hρ.trans (le_add_of_nonneg_right zero_le_one))
     _ = _ := by dsimp [U, ρ, R₀]; ring
 
 end QSH
