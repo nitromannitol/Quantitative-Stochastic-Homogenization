@@ -25,7 +25,7 @@ theorem measurable_heatKernelDerivZeroExtension (l : List (Fin d)) :
         Set.indicator_of_mem (show p ∈ {p : ℝ × Vec d | 0 < p.1} from hp)]
       exact heatKernelDeriv_eq_formula hp l p.2
     · rw [heatKernelDerivZeroExtension_of_nonpos l p (le_of_not_gt hp),
-        Set.indicator_of_not_mem (show p ∉ {p : ℝ × Vec d | 0 < p.1} from hp)]
+        Set.indicator_of_notMem (show p ∉ {p : ℝ × Vec d | 0 < p.1} from hp)]
   rw [heq]
   exact (measurable_heatKernelDerivFormula l).indicator
     (measurableSet_lt measurable_const measurable_fst)

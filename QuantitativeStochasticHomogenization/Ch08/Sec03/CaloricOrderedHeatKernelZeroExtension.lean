@@ -22,12 +22,12 @@ def heatKernelDerivZeroExtension (l : List (Fin d)) (p : ℝ × Vec d) : ℝ :=
 theorem heatKernelDerivZeroExtension_of_pos (l : List (Fin d)) (p : ℝ × Vec d)
     (hp : 0 < p.1) :
     heatKernelDerivZeroExtension l p = heatKernelDeriv p.1 l p.2 := by
-  simp only [heatKernelDerivZeroExtension, hp, if_true]
+  simp only [heatKernelDerivZeroExtension, hp, ite_true]
 
 /-- At nonpositive times the zero extension vanishes. -/
 theorem heatKernelDerivZeroExtension_of_nonpos (l : List (Fin d)) (p : ℝ × Vec d)
     (hp : p.1 ≤ 0) : heatKernelDerivZeroExtension l p = 0 := by
-  simp only [heatKernelDerivZeroExtension, not_lt.mpr hp, if_false]
+  simp only [heatKernelDerivZeroExtension, not_lt.mpr hp, ite_false]
 
 /-- The ordered zero extension agrees with the corresponding multi-index extension. -/
 theorem heatKernelDerivZeroExtension_eq (l : List (Fin d)) :
