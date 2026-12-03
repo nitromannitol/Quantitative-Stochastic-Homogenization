@@ -1,4 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec04.AffineDirichletPhysicalScale
+import QuantitativeStochasticHomogenization.Ch03.Sec04.AffineDirichletExistence
+import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorLinearizedWeakData
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorDirichletComparison
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma317OscillationGradient
 
@@ -104,8 +106,8 @@ theorem affine_dirichlet_memLp_gradient {r : ℝ} (hr : 0 < r) (e : Vec d)
   · simpa only [Pi.add_apply, sub_add_cancel] using hg
   · simpa only [sub_add_cancel] using hw
 
-/-- The same measurable scale works for every unit slope; the almost-sure event may
-    depend on the fixed slope. -/
+/-- On one event for all unit slopes, affine Dirichlet solutions exist and satisfy
+    the quantitative half-ball comparison above the common scale. -/
 theorem lemma_3_17_dirichlet_comparison (d : ℕ) (hd : 2 ≤ d)
     (K : ℝ) (hK : 1 < K) :
     ∃ α β : ℝ, 0 < α ∧ 0 < β ∧ ∀ s : ℝ, 0 < s → s < d →
@@ -113,8 +115,11 @@ theorem lemma_3_17_dirichlet_comparison (d : ℕ) (hd : 2 ≤ d)
       ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
       ∀ S : HomogenizationData P,
       ∃ R : CoefficientField d K → ℝ, Measurable R ∧ OsBound P R s Cs ∧
-        ∀ e : Vec d, euclideanNorm e = 1 → ∀ᵐ a ∂P,
-          1 ≤ R a ∧ ∀ r : ℝ, R a ≤ r →
+        ∀ᵐ a ∂P, 1 ≤ R a ∧ ∀ r : ℝ, R a ≤ r →
+          ∀ e : Vec d, euclideanNorm e = 1 →
+          (∃ (u : Vec d → ℝ) (g : Vec d → Vec d),
+            H01 (ball 0 r) (fun x => u x - dot e x) (fun x => g x - e) ∧
+              HasWeakDivergence (ball 0 r) (fun x => (a x).mulVec (g x)) (fun _ => 0)) ∧
           ∀ (u : Vec d → ℝ) (g : Vec d → Vec d),
           H01 (ball 0 r) (fun x => u x - dot e x) (fun x => g x - e) →
           HasWeakDivergence (ball 0 r) (fun x => (a x).mulVec (g x)) (fun _ => 0) →
@@ -136,17 +141,22 @@ theorem lemma_3_17_dirichlet_comparison (d : ℕ) (hd : 2 ≤ d)
   obtain ⟨R₂, -, hR₂, h₂⟩ := h₂ P hP S
   let R := fun a => max (R₁ a) (R₂ a)
   have hR : OsBound P R s ((2 : ℝ) ^ s⁻¹ * max C₁s C₂s) := osBound_max hR₁ hR₂
-  refine ⟨R, hR.1, hR, fun e he => ?_⟩
-  filter_upwards [h₁, h₂, (S.linearize.corrector e).ae_dirichlet_comparison hK.le,
-    (S.linearize.corrector e).locally_square_integrable] with a ha hb hc hloc
+  refine ⟨R, hR.1, hR, ?_⟩
+  filter_upwards [h₁, h₂, S.linearize_weak_data] with a ha hb hc
   have hRone : 1 ≤ R a := (hR₁one a).trans (le_max_left _ _)
-  refine ⟨hRone, fun r hr u g hu hdiv => ?_⟩
+  refine ⟨hRone, fun r hr e he => ?_⟩
   have hr1 : 1 ≤ r := hRone.trans hr
   have hr0 : 0 < r := zero_lt_one.trans_le hr1
+  letI : NeZero d := ⟨by omega⟩
+  refine ⟨exists_affineDirichlet_solution a (isBounded_ball 0 r)
+    (volume_ball_ne_zero' 0 hr0) e, ?_⟩
+  intro u g hu hdiv
   have ha' := ha r ((le_max_left _ _).trans hr) e he u g hu hdiv
   have hb' := (hb.2 e he r ((le_max_right _ _).trans hr)).1
+  have ⟨hφgrad, hloc, hφdiv⟩ := hc e
   have ⟨huLp, hgLp, hgrad⟩ := affine_dirichlet_memLp_gradient hr0 e u g hu
-  have hc' := hc r hr0 u g huLp hgLp hgrad hdiv
+  have hc' := (S.linearize.corrector e).dirichlet_comparison_of_weak_data hK.le a
+    hφgrad hloc hφdiv r hr0 u g huLp hgLp hgrad hdiv
   have hds : 0 ≤ (d : ℝ) - s := by linarith
   have hrate := affine_dirichlet_scalar_rms_rate hr1 hC₁.le (mul_nonneg hα.le hds) u e
     hu.1.integrable_sq _ _ _ ha'
