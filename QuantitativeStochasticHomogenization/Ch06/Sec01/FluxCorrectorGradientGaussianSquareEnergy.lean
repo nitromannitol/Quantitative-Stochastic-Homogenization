@@ -139,4 +139,23 @@ theorem ae_integrable_fluxCorrector_gradient_gaussian (d : ℕ) (hd : 2 ≤ d)
       mul_le_mul_of_nonneg_left hn (heatKernel_nonneg _ _ _)
     _ = _ := by ring
 
+/-- The set of parameters for which the positive-time convolution is integrable
+is measurable. -/
+theorem measurableSet_fluxCorrector_gradient_gaussian_integrable {d : ℕ} {K : ℝ}
+    {P : Measure (CoefficientField d K)} {e : Vec d} (φ : Corrector P e)
+    (S : FluxCorrector φ) (i j : Fin d) :
+    MeasurableSet {p : (ℝ × Vec d) × CoefficientField d K |
+      Integrable (fun y => heatKernel p.1.2 (Real.sqrt p.1.1) y • S.grad p.2 i j y)} := by
+  have ht : Measurable fun q : ((ℝ × Vec d) × CoefficientField d K) × Vec d => q.1.1.1 :=
+    measurable_fst.comp (measurable_fst.comp measurable_fst)
+  have hx : Measurable fun q : ((ℝ × Vec d) × CoefficientField d K) × Vec d => q.1.1.2 :=
+    measurable_snd.comp (measurable_fst.comp measurable_fst)
+  have ha : Measurable fun q : ((ℝ × Vec d) × CoefficientField d K) × Vec d => q.1.2 :=
+    measurable_snd.comp measurable_fst
+  have hparam : Measurable fun q : ((ℝ × Vec d) × CoefficientField d K) × Vec d =>
+      ((q.1.1.2, Real.sqrt q.1.1.1), q.2) := (hx.prodMk ht.sqrt).prodMk measurable_snd
+  have hk := (measurable_heatKernel_center_radius (d := d)).comp hparam
+  have hg := (S.measurable_grad i j).comp (ha.prodMk measurable_snd)
+  exact measurableSet_integrable (hk.smul hg).stronglyMeasurable
+
 end QSH
