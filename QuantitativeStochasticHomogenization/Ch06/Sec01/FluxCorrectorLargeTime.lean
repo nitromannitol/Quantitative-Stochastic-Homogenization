@@ -4,11 +4,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.AverageMeasurability
 /-!
 # Large-time flux-corrector gradient bounds
 
-Squared stochastic bounds for Gaussian smoothing of the actual flux-corrector
-gradient, including the inverse-time scale in two dimensions.
+Gaussian smoothing of the actual flux-corrector gradient has inverse-time
+squared stochastic scale and logarithmic large-time energy in two dimensions.
 -/
 
-open MeasureTheory
+open MeasureTheory Set Filter
 
 noncomputable section
 
@@ -149,5 +149,157 @@ theorem integrableOn_inv_and_integral_Ioo_one_sq {r : ℝ} (hr : 1 ≤ r) :
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab,
     integral_inv_of_pos (by norm_num) (by positivity)]
   simp only [div_one, Real.log_pow, Nat.cast_ofNat]
+
+section LargeTime
+
+variable {K : ℝ} {P : Measure (CoefficientField 2 K)} {e : Vec 2}
+
+private def timeRadius (r t : ℝ) : ℝ := if 0 < r ^ 2 - t then Real.sqrt (r ^ 2 - t) else 1
+private theorem measurable_timeRadius (r : ℝ) : Measurable (timeRadius r) := by
+  unfold timeRadius
+  exact Measurable.ite (measurableSet_lt measurable_const (measurable_const.sub measurable_id))
+    ((measurable_const.sub measurable_id).sqrt) measurable_const
+private theorem measurable_time_integrand (φ : Corrector P e) (S : FluxCorrector φ)
+    (i j : Fin 2) (r : ℝ) (z : Vec 2) :
+    Measurable fun q : (ℝ × CoefficientField 2 K) × Vec 2 =>
+      heatKernel z (timeRadius r q.1.1) q.2 *
+        euclideanNorm (∫ y, heatKernel q.2 (Real.sqrt (max 1 q.1.1)) y • S.grad q.1.2 i j y) ^ (2 : ℝ) := by
+  have ht : Measurable fun q : (ℝ × CoefficientField 2 K) × Vec 2 => q.1.1 :=
+    measurable_fst.comp measurable_fst
+  have ha : Measurable fun q : (ℝ × CoefficientField 2 K) × Vec 2 => q.1.2 :=
+    measurable_snd.comp measurable_fst
+  have hGparam : Measurable fun q : (ℝ × CoefficientField 2 K) × Vec 2 =>
+      ((q.2, Real.sqrt (max 1 q.1.1)), q.1.2) :=
+    (measurable_snd.prodMk ((measurable_const.max ht).sqrt)).prodMk ha
+  have hG := (measurable_fluxCorrector_gradient_gaussian φ S i j).comp hGparam
+  have hkparam : Measurable fun q : (ℝ × CoefficientField 2 K) × Vec 2 =>
+      ((z, timeRadius r q.1.1), q.2) :=
+    (measurable_const.prodMk ((measurable_timeRadius r).comp ht)).prodMk measurable_snd
+  have hk := (measurable_heatKernel_center_radius (d := 2)).comp hkparam
+  exact hk.mul (hG.pow_const (2 : ℝ))
+
+private theorem measurable_time_average (φ : Corrector P e) (S : FluxCorrector φ)
+    (i j : Fin 2) (r : ℝ) (z : Vec 2) :
+    Measurable fun p : ℝ × CoefficientField 2 K =>
+      ∫ x, heatKernel z (timeRadius r p.1) x *
+        euclideanNorm (∫ y, heatKernel x (Real.sqrt (max 1 p.1)) y • S.grad p.2 i j y) ^ (2 : ℝ) :=
+  ((measurable_time_integrand φ S i j r z).stronglyMeasurable.integral_prod_right'
+    (ν := (volume : Measure (Vec 2)))).measurable
+private theorem time_average {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : ℝ → Ω → ℝ} {s M r : ℝ}
+    (hs : s < 1) (hXm : Measurable (Function.uncurry X)) (hX0 : ∀ t a, 0 ≤ X t a)
+    (hM : 0 < M) (hr : 1 < r)
+    (hX : ∀ t, OsBound P (X t) s (M * (max 1 t)⁻¹)) :
+    (∀ᵐ a ∂P, IntegrableOn (fun t => X t a) (Ioo 1 (r ^ 2))) ∧
+      OsBound P (fun a => ∫ t in Ioo 1 (r ^ 2), X t a) s
+        ((1 + (1 - s) / (s * Real.log 2)) ^ s⁻¹ * (M * (2 * Real.log r))) := by
+  have hmax : ∀ t : ℝ, max 1 t ≠ 0 := fun t => ne_of_gt (lt_of_lt_of_le zero_lt_one (le_max_left _ _))
+  have hcont : Continuous fun t : ℝ => M * (max 1 t)⁻¹ :=
+    continuous_const.mul ((continuous_const.max continuous_id).inv₀ hmax)
+  have hθi : IntegrableOn (fun t : ℝ => M * (max 1 t)⁻¹) (Ioo 1 (r ^ 2)) :=
+    hcont.continuousOn.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+  have heq : (∫ t in Ioo 1 (r ^ 2), M * (max 1 t)⁻¹) = M * (2 * Real.log r) := by
+    calc
+      (∫ t in Ioo 1 (r ^ 2), M * (max 1 t)⁻¹) =
+          ∫ t in Ioo 1 (r ^ 2), M * t⁻¹ := by
+            apply setIntegral_congr_fun measurableSet_Ioo
+            intro t ht
+            dsimp only
+            rw [max_eq_right ht.1.le]
+      _ = M * (2 * Real.log r) := by
+        rw [integral_const_mul, (integrableOn_inv_and_integral_Ioo_one_sq hr.le).2]
+  have hpos : 0 < ∫ t in Ioo 1 (r ^ 2), M * (max 1 t)⁻¹ := by
+    rw [heq]
+    exact mul_pos hM (mul_pos (by norm_num) (Real.log_pos hr))
+  obtain ⟨hi, hb⟩ := osBound_integral_of_lt_one (μ := volume.restrict (Ioo 1 (r ^ 2)))
+    hs hXm hX0 hcont.measurable hθi hpos hX
+  exact ⟨hi, by simpa only [heq] using hb⟩
+
+private theorem measurable_integrable_sections {Ω : Type*} [MeasurableSpace Ω]
+    {f : (ℝ × Ω) × Vec 2 → ℝ} (hf : Measurable f) :
+    MeasurableSet {p : ℝ × Ω | Integrable (fun x => f (p, x))} :=
+  measurableSet_integrable hf.stronglyMeasurable
+
+private theorem ae_swap_sections {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {μ : Measure α} {ν : Measure β} [SFinite μ] [SFinite ν] {p : α → β → Prop}
+    (hm : MeasurableSet {q : α × β | p q.1 q.2}) (hi : ∀ᵐ x ∂μ, ∀ᵐ y ∂ν, p x y) :
+    ∀ᵐ y ∂ν, ∀ᵐ x ∂μ, p x y := (Measure.ae_ae_comm hm).mp hi
+
+/-- The large-time Gaussian energy of the smoothed flux-corrector gradient has logarithmic scale. -/
+theorem exists_fluxCorrector_gradient_gaussian_large_time_bound (K s : ℝ) (hK : 1 < K) (hs : 0 < s) (hs₂ : s < 2) :
+    ∃ C > 0, ∀ (P : Measure (CoefficientField 2 K)), LawHypotheses P →
+      ∀ (e : Vec 2), euclideanNorm e = 1 → ∀ (φ : Corrector P e) (S : FluxCorrector φ)
+        (i j : Fin 2) (z : Vec 2) (r : ℝ), 1 < r →
+          (∀ t ∈ Ioo 1 (r ^ 2), ∀ x, ∀ᵐ a ∂P,
+            Integrable (fun y => heatKernel x (Real.sqrt t) y • S.grad a i j y)) ∧
+          (∀ᵐ a ∂P, ∀ᵐ t ∂(volume.restrict (Ioo 1 (r ^ 2))),
+            Integrable (fun x => heatKernel z (Real.sqrt (r ^ 2 - t)) x *
+              euclideanNorm (∫ y, heatKernel x (Real.sqrt t) y • S.grad a i j y) ^ (2 : ℝ))) ∧
+          (∀ᵐ a ∂P, IntegrableOn (fun t => ∫ x, heatKernel z (Real.sqrt (r ^ 2 - t)) x *
+            euclideanNorm (∫ y, heatKernel x (Real.sqrt t) y • S.grad a i j y) ^ (2 : ℝ))
+            (Ioo 1 (r ^ 2))) ∧
+          OsBound P (fun a => ∫ t in Ioo 1 (r ^ 2), ∫ x,
+            heatKernel z (Real.sqrt (r ^ 2 - t)) x *
+            euclideanNorm (∫ y, heatKernel x (Real.sqrt t) y • S.grad a i j y) ^ (2 : ℝ))
+              (s / 2) (C * Real.log r) := by
+  obtain ⟨C, hC, hspace⟩ := exists_fluxCorrector_gradient_gaussian_space_average K s hK hs hs₂
+  let A : ℝ := (1 + (1 - s / 2) / (s / 2 * Real.log 2)) ^ (s / 2)⁻¹
+  have hA : 0 < A := by
+    have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hq : 0 < 1 - s / 2 := by linarith
+    have hq' : 0 < s / 2 := by linarith
+    exact Real.rpow_pos_of_pos (by positivity) _
+  refine ⟨2 * A * A * C, by positivity, ?_⟩
+  intro P hP e he φ S i j z r hr
+  let : IsProbabilityMeasure P := hP.1
+  let X : ℝ → CoefficientField 2 K → ℝ := fun t a =>
+    ∫ x, heatKernel z (timeRadius r t) x *
+      euclideanNorm (∫ y, heatKernel x (Real.sqrt (max 1 t)) y • S.grad a i j y) ^ (2 : ℝ)
+  have hXm : Measurable (Function.uncurry X) := measurable_time_average φ S i j r z
+  have hX0 : ∀ t a, 0 ≤ X t a := fun t a => integral_nonneg fun x =>
+    mul_nonneg (heatKernel_nonneg z (timeRadius r t) x) (Real.rpow_nonneg (euclideanNorm_nonneg _) _)
+  have hradius (t : ℝ) : 0 < timeRadius r t := by
+    unfold timeRadius
+    split_ifs with h
+    · exact Real.sqrt_pos.2 h
+    · norm_num
+  have hX : ∀ t, OsBound P (X t) (s / 2) ((A * C) * (max 1 t)⁻¹) := by
+    intro t
+    have hb := (hspace P hP e he φ S i j (max 1 t) (le_max_left _ _) z (timeRadius r t) (hradius t)).2.2
+    simpa only [X, A, mul_assoc] using hb
+  have hh := time_average (by linarith : s / 2 < 1) hXm hX0 (mul_pos hA hC) hr hX
+  have hXe (a : CoefficientField 2 K) : ∀ t ∈ Ioo 1 (r ^ 2), X t a =
+      ∫ x, heatKernel z (Real.sqrt (r ^ 2 - t)) x *
+        euclideanNorm (∫ y, heatKernel x (Real.sqrt t) y • S.grad a i j y) ^ (2 : ℝ) := by
+    intro t ht
+    simp only [X, timeRadius, sub_pos.mpr ht.2, ↓reduceIte, max_eq_right ht.1.le]
+  have hInt (a : CoefficientField 2 K) : (∫ t in Ioo 1 (r ^ 2), X t a) =
+      ∫ t in Ioo 1 (r ^ 2), ∫ x, heatKernel z (Real.sqrt (r ^ 2 - t)) x *
+        euclideanNorm (∫ y, heatKernel x (Real.sqrt t) y • S.grad a i j y) ^ (2 : ℝ) :=
+    setIntegral_congr_fun measurableSet_Ioo (hXe a)
+  have hsections : ∀ t, ∀ᵐ a ∂P, Integrable (fun x =>
+      heatKernel z (timeRadius r t) x *
+        euclideanNorm (∫ y, heatKernel x (Real.sqrt (max 1 t)) y • S.grad a i j y) ^ (2 : ℝ)) :=
+    fun t => (hspace P hP e he φ S i j (max 1 t) (le_max_left _ _) z (timeRadius r t) (hradius t)).2.1
+  have hsections_ae : ∀ᵐ a ∂P, ∀ᵐ t ∂(volume.restrict (Ioo 1 (r ^ 2))), Integrable (fun x =>
+      heatKernel z (timeRadius r t) x *
+        euclideanNorm (∫ y, heatKernel x (Real.sqrt (max 1 t)) y • S.grad a i j y) ^ (2 : ℝ)) :=
+    ae_swap_sections (measurable_integrable_sections (measurable_time_integrand φ S i j r z))
+      (Eventually.of_forall hsections)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro t ht x
+    exact (hspace P hP e he φ S i j t ht.1.le z (Real.sqrt (r ^ 2 - t))
+      (Real.sqrt_pos.2 (sub_pos.mpr ht.2))).1 x
+  · filter_upwards [hsections_ae] with a ha
+    filter_upwards [ha, ae_restrict_mem measurableSet_Ioo] with t ht htmem
+    simpa only [timeRadius, sub_pos.mpr htmem.2, ↓reduceIte, max_eq_right htmem.1.le] using ht
+  · filter_upwards [hh.1] with a ha
+    exact ha.congr_fun (hXe a) measurableSet_Ioo
+  · have h := hh.2
+    simp_rw [hInt] at h
+    convert h using 1; simp only [A]; ring
+
+
+end LargeTime
 
 end QSH
