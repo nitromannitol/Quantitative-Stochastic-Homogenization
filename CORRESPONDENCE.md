@@ -683,8 +683,18 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   the supplied gradient. Each entry is almost surely square-integrable on the
   unit cell, and its unsquared spatial `L²` norm has a stretched-exponential
   exponent above two, with constants depending only on `d, Λ`. Short-time
-  local energy and long-time heat decay give the bound. Uniqueness, the
-  printed square-norm tail in (6.14), and (6.15)–(6.16) remain open.
+  local energy and long-time heat decay give the bound. The matrix-norm
+  assembly and stationary uniqueness remain open.
+- **Erratum (6.14), p. 250.** Use the unsquared normalized cell `L²` norm
+  of `S_e` with bound `O_{2+δ}(C)`. The cited proof of (4.5) gives this
+  estimate from (6.8), (6.9) and Lemma 4.19. Squaring halves the
+  stretched-exponential exponent.
+- **Erratum (6.15), p. 250.** In dimension two, use the unsquared normalized
+  `L²(B_r)` norm of `S_e − (S_e ∗ Φ_r)(0)` with bound
+  `O_s(C sqrt(log(1+r)))` for `r ≥ 1` and `0 < s < 2`. The cited proof
+  of (4.6) bounds the squared norm at exponent `s/2` with scale
+  `C(1+log r)`, including the contribution from heat times below one.
+  The corrected estimate and (6.16) remain open in Lean.
 - Earlier supporting modules in `Ch03/Sec04/` and `Ch06/Sec01/` were ported from
   einstein-relation-lean at `c97689e`. Each port names its source file. The fixed-slope
   Poisson and simultaneous flux-oscillation modules were developed in this repository.
