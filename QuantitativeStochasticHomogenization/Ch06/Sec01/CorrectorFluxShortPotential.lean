@@ -1,0 +1,85 @@
+import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatPotentialUntruncated
+import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxWindowInputs
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorExistence
+
+/-!
+# Short-time potentials of corrector fluxes
+
+Local flux energy controls the absolute short-time heat potential on a fixed ball.
+-/
+
+open MeasureTheory Set Filter
+open scoped ENNReal
+
+namespace QSH
+
+variable {d : ℕ}
+
+/-- A quadratic-mean bound gives polynomial growth of the quadratic mass. -/
+theorem lintegral_enorm_sq_ball_le_of_eLpNorm_le {f : Vec d → ℝ} (hf : Measurable f)
+    {U R : ℝ} (hU : 0 ≤ U) (hR : 1 ≤ R)
+    (hbound : eLpNorm f 2 (volume.restrict (ball 0 R)) ≤
+      volume (ball (0 : Vec d) R) ^ (1 / 2 : ℝ) * ENNReal.ofReal U) :
+    ∫⁻ y in ball 0 R, ‖f y‖ₑ ^ 2 ≤
+      ENNReal.ofReal ((volume.real (ball (0 : Vec d) 1) * U ^ 2) * R ^ d) := by
+  have hR0 : 0 < R := by linarith
+  have heq : (eLpNorm f 2 (volume.restrict (ball 0 R))) ^ 2 =
+      ∫⁻ y in ball 0 R, ‖f y‖ₑ ^ 2 := by
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      hf.aestronglyMeasurable.restrict]
+    simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two, ← ENNReal.rpow_natCast,
+      ← ENNReal.rpow_mul]
+    norm_num
+  have hsquare : (volume (ball (0 : Vec d) R) ^ (1 / 2 : ℝ)) ^ 2 =
+      volume (ball (0 : Vec d) R) := by
+    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+    norm_num
+  have hvol : volume (ball (0 : Vec d) R) =
+      ENNReal.ofReal (R ^ d) * volume (ball (0 : Vec d) 1) := by
+    simpa using (volume_ball_zero_mul (d := d) hR0 1)
+  calc ∫⁻ y in ball 0 R, ‖f y‖ₑ ^ 2
+      = (eLpNorm f 2 (volume.restrict (ball 0 R))) ^ 2 := heq.symm
+    _ ≤ (volume (ball (0 : Vec d) R) ^ (1 / 2 : ℝ) * ENNReal.ofReal U) ^ 2 := by
+      gcongr
+    _ = volume (ball (0 : Vec d) R) * ENNReal.ofReal (U ^ 2) := by
+      rw [mul_pow, hsquare, ← ENNReal.ofReal_pow hU]
+    _ = ENNReal.ofReal ((volume.real (ball (0 : Vec d) 1) * U ^ 2) * R ^ d) := by
+      rw [hvol, ← ENNReal.ofReal_toReal (volume_ball_zero_lt_top (d := d) 1).ne,
+        ← ENNReal.ofReal_mul (pow_nonneg hR0.le d), ← ENNReal.ofReal_mul (by positivity)]
+      congr 1
+      simp only [measureReal_def]
+      ring
+
+/-- Local corrector-flux energy supplies a common quadratic growth bound. -/
+theorem exists_corrector_flux_quadratic_growth (d : ℕ) (hd : 2 ≤ d)
+    (K : ℝ) (hK : 1 < K) :
+    ∃ ε C : ℝ, 0 < ε ∧ 0 < C ∧
+      ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
+      ∃ Y : CoefficientField d K → ℝ, OsBound P Y (2 + ε) C ∧
+        ∀ e : Vec d, euclideanNorm e = 1 → ∀ φ : Corrector P e,
+          ∀ᵐ a ∂P, 0 ≤ Y a ∧ ∀ k : Fin d, ∀ R : ℝ, 1 ≤ R →
+            ∫⁻ y in ball 0 R, ‖((coefficientRepresentative a y).mulVec
+              (e + φ.grad a y)) k‖ₑ ^ 2 ≤
+                ENNReal.ofReal ((volume.real (ball (0 : Vec d) 1) *
+                  (K * (1 + Y a)) ^ 2) * R ^ d) := by
+  obtain ⟨ε, C, Kg, hε, hC, hKg, hwin⟩ := exists_corrector_flux_window_bounds d hd K hK
+  refine ⟨ε, C, hε, hC, ?_⟩
+  intro P hP
+  obtain ⟨Y, hY, hwin⟩ := hwin P hP
+  refine ⟨Y, hY, ?_⟩
+  intro e he φ
+  filter_upwards [hwin e he φ] with a ha
+  refine ⟨ha.1, ?_⟩
+  intro k R hR
+  have hf : Measurable (fun y => ((coefficientRepresentative a y).mulVec
+      (e + φ.grad a y)) k) := by
+    simpa only [Pi.zero_apply, sub_zero, Function.comp_apply, id_eq] using
+      (measurable_flux a (φ.measurable_grad.comp (measurable_const.prodMk measurable_id))
+        e (0 : Vec d) k)
+  have hK0 : 0 ≤ K := by linarith
+  have hY0 : 0 ≤ Y a := ha.1
+  apply lintegral_enorm_sq_ball_le_of_eLpNorm_le hf (by positivity) hR
+  simpa only [Pi.zero_apply, sub_zero, add_zero] using
+    (ha.2 0 le_rfl 0 (fun k => by simp) k).1 R hR
+
+end QSH
