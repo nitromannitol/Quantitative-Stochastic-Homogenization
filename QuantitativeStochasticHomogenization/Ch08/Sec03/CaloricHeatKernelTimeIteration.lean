@@ -1,0 +1,78 @@
+import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Data.Fintype.Basic
+
+/-!
+# Iterated time derivatives for a caloric family
+
+Repeated time differentiation expands into a finite list of ordered spatial labels,
+with one pair of equal coordinates appended at each step.
+-/
+
+open Filter
+open scoped Topology BigOperators
+
+noncomputable section
+
+namespace QSH
+
+variable {d : ℕ}
+
+private def extendCaloricLabels (W : List (List (Fin d))) : List (List (Fin d)) :=
+  W.flatMap fun w => (List.finRange d).map fun i => w ++ [i, i]
+
+private theorem hasDerivAt_list_sum (F : List (Fin d) → ℝ → ℝ)
+    (hF : ∀ l t, 0 < t → HasDerivAt (F l) (∑ i, F (l ++ [i, i]) t) t)
+    (W : List (List (Fin d))) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun s => (W.map fun w => F w s).sum)
+      ((W.map fun w => ∑ i, F (w ++ [i, i]) t).sum) t := by
+  induction W with
+  | nil => simpa using (hasDerivAt_const t (0 : ℝ))
+  | cons w W ih => simpa only [List.map_cons, List.sum_cons] using (hF w t ht).add ih
+
+private theorem sum_extendCaloricLabels (F : List (Fin d) → ℝ → ℝ)
+    (W : List (List (Fin d))) (t : ℝ) :
+    ((extendCaloricLabels W).map fun w => F w t).sum =
+      (W.map fun w => ∑ i, F (w ++ [i, i]) t).sum := by
+  induction W with
+  | nil => simp [extendCaloricLabels]
+  | cons w W ih =>
+    simp only [extendCaloricLabels, List.flatMap_cons, List.map_append, List.sum_append,
+      List.map_map, List.map_cons, List.sum_cons] at ih ⊢
+    rw [ih]
+    simp only [Function.comp_def, ← List.sum_toFinset _ (List.nodup_finRange _),
+      List.toFinset_finRange]
+
+/-- Iterated time derivatives expand into a list of ordered spatial derivatives,
+counting repeated labels with their multiplicity. -/
+theorem exists_iteratedDeriv_eq_sum (F : List (Fin d) → ℝ → ℝ)
+    (hF : ∀ l t, 0 < t → HasDerivAt (F l) (∑ i, F (l ++ [i, i]) t) t)
+    (n : ℕ) (l : List (Fin d)) :
+    ∃ W : List (List (Fin d)),
+      (∀ w ∈ W, w.length = l.length + 2 * n) ∧
+      ∀ t, 0 < t → iteratedDeriv n (F l) t = (W.map fun w => F w t).sum := by
+  induction n with
+  | zero =>
+    refine ⟨[l], ?_, ?_⟩
+    · simp
+    · intro t ht
+      simp only [iteratedDeriv_zero, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+        add_zero]
+  | succ n ih =>
+    obtain ⟨W, hW, hderiv⟩ := ih
+    refine ⟨extendCaloricLabels W, ?_, ?_⟩
+    · intro w hw
+      obtain ⟨v, hv, i, _, rfl⟩ := by
+        simpa only [extendCaloricLabels, List.mem_flatMap, List.mem_map] using hw
+      simp only [List.length_append, List.length_cons, List.length_nil]
+      rw [hW v hv]
+      omega
+    · intro t ht
+      have hev : iteratedDeriv n (F l) =ᶠ[𝓝 t] (fun s => (W.map fun w => F w s).sum) := by
+        filter_upwards [isOpen_Ioi.mem_nhds ht] with s hs
+        exact hderiv s hs
+      rw [iteratedDeriv_succ]
+      rw [sum_extendCaloricLabels F W t]
+      exact ((hasDerivAt_list_sum F hF W ht).congr_of_eventuallyEq hev).deriv
+
+end QSH
