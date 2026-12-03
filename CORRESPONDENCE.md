@@ -2097,6 +2097,15 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `((t/r)^(d+2))^(1/2)` for `0 < r ≤ t`. The proof uses the volume ratio of the backward
   cylinders and the minimizing property of the mean in `L²`. The caloric comparison and
   iteration that yield (8.29) remain open.
+- For the constant identity coefficient, the given weak caloric function on
+  `B_1 × (-1, 0]` equals the continuous heat-kernel commutator integral
+  on the inner cylinder `B_(1/2) × (-1/4, 0]` almost everywhere
+  (`ae_eq_caloricUnitCommutatorIntegral_cylinder`). The spatial equality holds
+  almost everywhere on `B_(1/2)` at every prescribed time in `[-1/4, 0]`,
+  including the terminal slice (`ae_eq_caloricUnitCommutatorIntegral_spatial`).
+  The cutoff support separates the differentiated kernels from the pole.
+  This supplies a representation for the proof of (8.30). The derivative
+  estimates and the affine approximation in (8.33) remain open.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
