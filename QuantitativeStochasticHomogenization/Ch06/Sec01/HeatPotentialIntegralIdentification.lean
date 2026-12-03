@@ -63,7 +63,7 @@ theorem HeatFormulaHypotheses.ae_heatSelectedPotential_eq_integral {g : Vec d �
     (∫ t in Ioi (0 : ℝ), |heatGradConv t i (fun y => g y j) x|) +
       ∫ t in Ioi (0 : ℝ), |heatGradConv t j (fun y => g y i) x|
   have hB : Integrable B μ := by
-    simpa only [B, μ, Real.norm_eq_abs] using
+    simpa only [B, μ, Real.norm_eq_abs, Pi.add_apply] using
       ((hInt 1 i j).norm.integral_prod_left.add (hInt 1 j i).norm.integral_prod_left)
   have hGB (n : ℕ) : ∀ᵐ x ∂μ, ‖G n x‖ ≤ B x := by
     filter_upwards [(hInt 1 i j).prod_right_ae, (hInt 1 j i).prod_right_ae] with x hi hj
@@ -86,6 +86,8 @@ theorem HeatFormulaHypotheses.ae_heatSelectedPotential_eq_integral {g : Vec d �
     exact hx.sub havg
   have hselected := tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0)
     (hg.tendsto_eLpNorm_centeredHeatPotential hd i j r)
+  let : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) r)) :=
+    isFiniteMeasure_restrict.mpr (volume_ball_zero_lt_top r).ne
   have hintegral := tendstoInMeasure_of_tendsto_ae
     (fun n => (hg.measurable_centeredHeatPotential n i j).aestronglyMeasurable) hae
   exact tendstoInMeasure_ae_unique hselected hintegral
