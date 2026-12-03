@@ -29,7 +29,7 @@ theorem exists_fluxCorrector_gradient_component_bound (d : ℕ) (hd : 2 ≤ d)
           OsBound P Y (2 + ε) C ∧ (∀ a, 1 ≤ R a) ∧ OsBound P R d T ∧
           ∀ e : Vec d, euclideanNorm e = 1 → ∀ (φ : Corrector P e)
             (S : FluxCorrector φ), ∀ᵐ a ∂P,
-              ∀ i j k : Fin d,
+              0 ≤ Y a ∧ ∀ i j k : Fin d,
                 eLpNorm (fun x => S.grad a i j x k) 2 (volume.restrict (ball 0 1)) ≤
                   2 * (2 * (volume (ball (0 : Vec d) 2) ^ (1 / 2 : ℝ) *
                       ENNReal.ofReal (K * (1 + Y a) + Cab)) +
@@ -77,6 +77,7 @@ theorem exists_fluxCorrector_gradient_component_bound (d : ℕ) (hd : 2 ≤ d)
   have hb (k : Fin d) : eLpNorm (fun y => g y k) 2 (volume.restrict (ball 0 2)) ≤
       volume (ball (0 : Vec d) 2) ^ (1 / 2 : ℝ) * ENNReal.ofReal U :=
     (hw.2 Cab hCab c hc k).1 2 (by norm_num)
+  refine ⟨hw.1, ?_⟩
   intro i j k
   have h := hheat hp.2.1 hp.2.2 hM hM (hR a) hA hκ hgauss hmid hp.1 i j k
   refine h.trans ?_
