@@ -91,12 +91,14 @@ theorem exists_corrector_flux_large_time_potential_l2_bound (d : ℕ) (hd : 3 �
     have heq : {p : Vec d × CoefficientField d K | Integrable (fun t => F (p, t)) ν} =
         {p | (∫⁻ t, ‖F (p, t)‖ₑ ∂ν) < ∞} := by
       ext p
-      exact ⟨fun h => (hasFiniteIntegral_iff_enorm.mp h.2),
-        fun hp => ⟨hm.of_uncurry_left.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr hp⟩⟩
+      have hmp : Measurable (fun t => F (p, t)) := hm.comp
+        (measurable_const.prodMk measurable_id)
+      exact ⟨fun h => hasFiniteIntegral_iff_enorm.mp h.2,
+        fun hp => ⟨hmp.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr hp⟩⟩
     rw [heq]
     exact measurableSet_lt hi measurable_const
   have hti : ∀ᵐ a ∂P, ∀ᵐ x ∂μ, Integrable (fun t => F ((x, a), t)) ν :=
-    (ae_ae_comm htime).mp (Eventually.of_forall fun x => (hb P hP e he φ i k x T hT).1)
+    (Measure.ae_ae_comm htime).mp (Eventually.of_forall fun x => (hb P hP e he φ i k x T hT).1)
   have hXm : Measurable (fun p : Vec d × CoefficientField d K => ∫ t, F (p, t) ∂ν) :=
     (hm.stronglyMeasurable.integral_prod_right' (ν := ν)).measurable
   exact ⟨hti, osBound_sqrt_integral_sq (μ := μ) hXm hs.le
