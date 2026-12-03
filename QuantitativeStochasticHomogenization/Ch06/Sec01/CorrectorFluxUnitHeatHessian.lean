@@ -21,18 +21,20 @@ theorem Corrector.ae_heatHessianConv_eq_zero_of_unit_ellipticity {d : ℕ} (hd :
     {P : Measure (CoefficientField d 1)} [IsProbabilityMeasure P]
     {e : Vec d} (φ : Corrector P e) :
     ∀ᵐ a ∂P, ∀ (i j k : Fin d) (x : Vec d) (T : ℝ),
+      Integrable (fun y =>
+        coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel T)) (x - y) *
+          representativeFlux φ a y k) ∧
       heatHessianConv T i j (fun y => representativeFlux φ a y k) x = 0 := by
   filter_upwards [φ.ae_centeredFlux_eq_zero_of_unit_ellipticity hd] with a ha
   intro i j k x T
-  unfold heatHessianConv
-  have hzero : (fun y => representativeFlux φ a y k) =ᵐ[volume] fun _ => (0 : ℝ) := by
+  have hzero : (fun y =>
+      coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel T)) (x - y) *
+        representativeFlux φ a y k) =ᵐ[volume] fun _ => (0 : ℝ) := by
     filter_upwards [representativeFlux_ae_eq φ a, ha] with y hy hz
-    rw [hy, hz, Pi.zero_apply]
-  trans ∫ _ : Vec d, (0 : ℝ)
-  · apply integral_congr_ae
-    filter_upwards [hzero] with y hy
-    rw [hy, mul_zero]
-  · exact integral_zero _ _
+    rw [hy, hz, Pi.zero_apply, mul_zero]
+  refine ⟨(integrable_zero _ _ _).congr hzero.symm, ?_⟩
+  unfold heatHessianConv
+  rw [integral_congr_ae hzero, integral_zero]
 
 /-- At unit ellipticity both vector flux Hessian estimates hold, with any
 positive exponents in the stochastic bounds. -/
@@ -41,6 +43,9 @@ theorem exists_corrector_flux_heatHessian_vector_bounds_of_unit_ellipticity
     ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
       ∀ (P : Measure (CoefficientField d 1)), IsProbabilityMeasure P →
         ∀ (e : Vec d) (φ : Corrector P e) (j k : Fin d) (x : Vec d) (T : ℝ), 1 ≤ T →
+          (∀ᵐ a ∂P, ∀ i : Fin d, Integrable (fun y =>
+            coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel T)) (x - y) *
+              representativeFlux φ a y k)) ∧
           OsBound P (fun a => euclideanNorm (fun i =>
             heatHessianConv T i j (fun y => representativeFlux φ a y k) x))
             s (C₁ * T ^ (-(1 + (d : ℝ) / 4))) ∧
@@ -59,12 +64,14 @@ theorem exists_corrector_flux_heatHessian_vector_bounds_of_unit_ellipticity
       (measurable_const.prodMk measurable_id)
   have hnorm : Measurable (fun a => euclideanNorm (V a)) :=
     continuous_euclideanNorm_vec.measurable.comp (measurable_pi_iff.mpr hm)
+  have hzero := φ.ae_heatHessianConv_eq_zero_of_unit_ellipticity hd
   have hz : ∀ᵐ a ∂P, euclideanNorm (V a) ≤ 0 := by
-    filter_upwards [φ.ae_heatHessianConv_eq_zero_of_unit_ellipticity hd] with a ha
-    have hv : V a = 0 := by ext i; exact ha i j k x T
+    filter_upwards [hzero] with a ha
+    have hv : V a = 0 := by ext i; exact (ha i j k x T).2
     rw [hv]
     simp [euclideanNorm, euclideanSq, dot]
-  exact ⟨(osBound_zero hs (mul_pos zero_lt_one (Real.rpow_pos_of_pos hT0 _))).of_le_ae hnorm hz,
+  exact ⟨hzero.mono (fun a ha i => (ha i j k x T).1),
+    (osBound_zero hs (mul_pos zero_lt_one (Real.rpow_pos_of_pos hT0 _))).of_le_ae hnorm hz,
     (osBound_zero hp (mul_pos zero_lt_one (Real.rpow_pos_of_pos hT0 _))).of_le_ae hnorm hz⟩
 
 end QSH

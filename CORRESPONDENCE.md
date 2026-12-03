@@ -800,7 +800,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   component of the given centered flux. For every prescribed center and
   time `t ≥ 1`, the estimates are `O_s(C₁ t^(-1-d/4))` and
   `O_{2+δ}(C₂ t^(-5/4))`. The exponent improvement `δ` precedes `s`, and the
-  constants precede the law and the unit slope.
+  constants precede the law and the unit slope. Each spatial Hessian integrand is
+  almost surely integrable.
   The energy estimate at exponent `2 + ε` and scale `t⁻¹` is combined with
   the sharp scalar decay using the geometric mean, then the coordinates are summed.
 - Lemma 6.1 at unit ellipticity. For `d ≥ 2` and `Λ = 1`, each coefficient is

@@ -24,6 +24,9 @@ theorem exists_corrector_flux_heatHessian_vector_bounds (d : ℕ) (hd : 2 ≤ d)
       ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
         ∀ (e : Vec d), euclideanNorm e = 1 → ∀ (φ : Corrector P e)
           (j k : Fin d) (x : Vec d) (T : ℝ), 1 ≤ T →
+            (∀ᵐ a ∂P, ∀ i : Fin d, Integrable (fun y =>
+              coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel T)) (x - y) *
+                representativeFlux φ a y k)) ∧
             OsBound P (fun a => euclideanNorm (fun i =>
               heatHessianConv T i j (fun y => representativeFlux φ a y k) x))
               s (C₁ * T ^ (-(1 + (d : ℝ) / 4))) ∧
@@ -61,7 +64,13 @@ theorem exists_corrector_flux_heatHessian_vector_bounds (d : ℕ) (hd : 2 ≤ d)
   have hsumStrong := osBound_finset_sum Finset.univ hne hqStrong
     (fun i _ => hstrong P hP e he φ i j k x T hT)
   have hvecStrong := hsumStrong.of_le hnorm (fun a => euclideanNorm_le_sum_abs_apply (V a))
-  constructor
+  have hInt : ∀ᵐ a ∂P, ∀ i : Fin d, Integrable (fun y =>
+      coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel T)) (x - y) *
+        representativeFlux φ a y k) :=
+    (ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ).mono fun a ha i =>
+      (ha.moments k).integrable_heatHessian_mul (zero_lt_one.trans_le hT) i j
+        (ha.measurable k) x
+  refine ⟨hInt, ?_, ?_⟩
   · simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, E, mul_assoc]
       using hsSharp
   · simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc]
