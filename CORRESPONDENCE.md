@@ -683,8 +683,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   the supplied gradient. Each entry is almost surely square-integrable on the
   unit cell, and its unsquared spatial `L²` norm has a stretched-exponential
   exponent above two, with constants depending only on `d, Λ`. Short-time
-  local energy and long-time heat decay give the bound. The matrix-norm
-  assembly and stationary uniqueness remain open.
+  local energy and long-time heat decay give the bound.
+  `exists_centered_fullHeatRepresentative_matrix_cell_tail` assembles the
+  entries into the unsquared normalized Frobenius cell `L²` norm at the same
+  exponent. Stationary uniqueness remains open.
 - **Erratum (6.14), p. 250.** Use the unsquared normalized cell `L²` norm
   of `S_e` with bound `O_{2+δ}(C)`. The cited proof of (4.5) gives this
   estimate from (6.8), (6.9) and Lemma 4.19. Squaring halves the
