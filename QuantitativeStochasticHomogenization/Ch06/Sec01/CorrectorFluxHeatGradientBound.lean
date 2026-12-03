@@ -102,7 +102,7 @@ theorem exists_corrector_flux_heatGrad_bound (d : ℕ) (hd : 2 ≤ d)
     calc
       _ = C₀ * (2 : ℝ) ^ ((d : ℝ) / 2) * 2 * t ^ (-(1 / 2 + (d : ℝ) / 4)) := by
         rw [show -(1 / 2 + (d : ℝ) / 4) = -(1 / 2 : ℝ) + -((d : ℝ) / 4) by ring,
-          Real.rpow_add ht, Real.sqrt_eq_rpow, Real.rpow_neg ht.le, div_eq_mul_inv]
+          Real.rpow_add ht, Real.rpow_neg ht.le, div_eq_mul_inv]
         ring
       _ = _ := by
         dsimp [t, D]
