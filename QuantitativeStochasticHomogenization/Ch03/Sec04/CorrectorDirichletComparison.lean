@@ -125,7 +125,7 @@ theorem corrector_comparison {r K : ℝ} (hr : 0 < r) (hK : 1 ≤ K)
 
 /-- The deterministic comparison with a corrected plane from its weak data. -/
 theorem Corrector.dirichlet_comparison_of_weak_data {K : ℝ} (hK : 1 ≤ K)
-    {P : Measure (CoefficientField d K)} {e : Vec d} (φ : Corrector P e) :
+    {P : Measure (CoefficientField d K)} {e : Vec d} (φ : Corrector P e)
     (a : CoefficientField d K)
     (hφgrad : HasWeakGradient Set.univ (φ.potential a) (φ.grad a))
     (hφloc : ∀ r : ℝ, 0 < r →
