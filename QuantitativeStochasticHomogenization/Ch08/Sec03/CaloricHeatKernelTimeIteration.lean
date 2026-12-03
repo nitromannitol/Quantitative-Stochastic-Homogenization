@@ -45,17 +45,18 @@ private theorem sum_extendCaloricLabels (F : List (Fin d) → ℝ → ℝ)
 
 /-- Iterated time derivatives expand into a list of ordered spatial derivatives,
 counting repeated labels with their multiplicity. -/
-theorem exists_iteratedDeriv_eq_sum (F : List (Fin d) → ℝ → ℝ)
-    (hF : ∀ l t, 0 < t → HasDerivAt (F l) (∑ i, F (l ++ [i, i]) t) t)
+theorem exists_iteratedDeriv_eq_sum {Z : Type*} (F : List (Fin d) → ℝ → Z → ℝ)
+    (hF : ∀ l t, 0 < t → ∀ z,
+      HasDerivAt (fun s => F l s z) (∑ i, F (l ++ [i, i]) t z) t)
     (n : ℕ) (l : List (Fin d)) :
     ∃ W : List (List (Fin d)),
       (∀ w ∈ W, w.length = l.length + 2 * n) ∧
-      ∀ t, 0 < t → iteratedDeriv n (F l) t = (W.map fun w => F w t).sum := by
+      ∀ t, 0 < t → ∀ z, iteratedDeriv n (fun s => F l s z) t = (W.map fun w => F w t z).sum := by
   induction n with
   | zero =>
     refine ⟨[l], ?_, ?_⟩
     · simp
-    · intro t ht
+    · intro t ht z
       simp only [iteratedDeriv_zero, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
         add_zero]
   | succ n ih =>
@@ -67,12 +68,13 @@ theorem exists_iteratedDeriv_eq_sum (F : List (Fin d) → ℝ → ℝ)
       simp only [List.length_append, List.length_cons, List.length_nil]
       rw [hW v hv]
       omega
-    · intro t ht
-      have hev : iteratedDeriv n (F l) =ᶠ[𝓝 t] (fun s => (W.map fun w => F w s).sum) := by
+    · intro t ht z
+      let Fz : List (Fin d) → ℝ → ℝ := fun w s => F w s z
+      have hev : iteratedDeriv n (Fz l) =ᶠ[𝓝 t] (fun s => (W.map fun w => Fz w s).sum) := by
         filter_upwards [isOpen_Ioi.mem_nhds ht] with s hs
-        exact hderiv s hs
-      rw [iteratedDeriv_succ]
-      rw [sum_extendCaloricLabels F W t]
-      exact ((hasDerivAt_list_sum F hF W ht).congr_of_eventuallyEq hev).deriv
+        exact hderiv s hs z
+      change iteratedDeriv (n + 1) (Fz l) t = ((extendCaloricLabels W).map fun w => Fz w t).sum
+      rw [iteratedDeriv_succ, sum_extendCaloricLabels Fz W t]
+      exact ((hasDerivAt_list_sum Fz (fun w s hs => hF w s hs z) W ht).congr_of_eventuallyEq hev).deriv
 
 end QSH
