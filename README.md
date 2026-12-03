@@ -141,9 +141,11 @@ declaration and module. By chapter:
   admissible law admits a corrector family satisfying the common unit-ball gradient bound
   (3.87). In the same dimension and ellipticity range, the four-term affine Dirichlet
   estimate (3.89) holds on physical balls above a common scale for solutions with
-  the stated affine data and weak equation.
-  The negative-norm bounds in (3.85), identification with the scale of Theorem 3.8
-  and the substitution of the random rate in (3.90) remain open.
+  the stated affine data and weak equation. The quantitative half-ball comparison (3.90)
+  holds above one random scale on one event for every unit slope of the linearized
+  family. Affine Dirichlet solutions exist at each eligible radius and slope.
+  The negative-norm bounds in (3.85) and identification with the scale of Theorem 3.8
+  remain open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
   of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Definition 4.5, Lemmas 4.14 to
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.

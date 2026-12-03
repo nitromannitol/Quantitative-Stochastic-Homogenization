@@ -700,12 +700,18 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   energy difference is bounded by `R²` times its reference-ball norm.
   The bound is `R² C R^{-α(d-s)}`, with `C` allowed to depend on `s`.
   One scale and one almost-sure event work for all eligible radii and unit slopes.
-  The comparison used in (3.90) before substituting the random rates is
-  `QSH.Corrector.ae_dirichlet_comparison` (`Ch03/Sec04/CorrectorDirichletComparison.lean`).
-  It applies the ball Caccioppoli inequality to the difference from the corrected plane
-  after centering the corrector on the larger ball. The negative-norm terms of (3.85),
-  identification of the radius with the scale of Theorem 3.8 and the substitution of
-  the random rate in (3.90) remain open.
+  The deterministic comparison uses the ball Caccioppoli inequality on the difference
+  from the corrected plane after centering the corrector on the larger ball
+  (`QSH.Corrector.ae_dirichlet_comparison`, `Ch03/Sec04/CorrectorDirichletComparison.lean`).
+  `QSH.lemma_3_17_dirichlet_comparison` (`Ch03/Sec04/CorrectorDirichletQuantitative.lean`)
+  proves the rate in (3.90) for `d ≥ 2`, `Λ > 1` and `0 < s < d`.
+  It takes the maximum of the affine comparison and corrector oscillation scales.
+  This scale has an `Os` bound. On one almost-sure event, every eligible radius and
+  unit slope has an affine Dirichlet solution, and every solution with the stated
+  affine data and weak equation satisfies the half-ball RMS gradient bound
+  `C r^(-min (α(d-s)/2) (β(d-s)))` against the corrected plane from `S.linearize`.
+  The negative-norm terms of (3.85) and identification of the radius with the scale
+  of Theorem 3.8 remain open.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
