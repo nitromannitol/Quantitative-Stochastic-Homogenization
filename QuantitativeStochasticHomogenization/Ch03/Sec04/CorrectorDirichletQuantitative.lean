@@ -148,7 +148,7 @@ theorem lemma_3_17_dirichlet_comparison (d : ℕ) (hd : 2 ≤ d)
   refine ⟨hRone, fun r hr e he => ?_⟩
   have hr1 : 1 ≤ r := hRone.trans hr
   have hr0 : 0 < r := zero_lt_one.trans_le hr1
-  letI : NeZero d := ⟨by omega⟩
+  let : NeZero d := ⟨by omega⟩
   refine ⟨exists_affineDirichlet_solution a (isBounded_ball 0 r)
     (volume_ball_ne_zero' 0 hr0) e, ?_⟩
   intro u g hu hdiv
