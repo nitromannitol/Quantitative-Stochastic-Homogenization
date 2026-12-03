@@ -158,6 +158,8 @@ declaration and module. By chapter:
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
   bound (6.8) holds with one majorant per law. The Gaussian decay (6.9) holds for each
   given heat-selected flux corrector at each center and radius `r ≥ 1`, for `0 < s < 2`.
+  Both vector Hessian estimates (6.11) hold for the actual smoothed centered flux
+  at every prescribed center and time `t ≥ 1`.
   The corrected weak identity (6.10) holds for every fixed slope. The simultaneous
   unit-slope bound (6.13) holds for the
   selected family on an event where the common scale satisfies `X ≥ 1`. Each entry

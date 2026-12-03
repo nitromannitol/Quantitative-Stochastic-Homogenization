@@ -794,6 +794,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   is integrable almost surely. Uniform polynomial ball bounds justify passing the
   Gaussian through the local `L²` limit. Time splitting and lattice stationarity
   then bound the shifted Hessian integrals.
+- Lemma 6.1, (6.11). For `d ≥ 2`, `Λ > 1` and `0 < s < 2`,
+  `exists_corrector_flux_heatHessian_vector_bounds` gives both stochastic
+  estimates for the gradient of a coordinate derivative of a heat-smoothed
+  component of the given centered flux. For every prescribed center and
+  time `t ≥ 1`, the estimates are `O_s(C₁ t^(-1-d/4))` and
+  `O_{2+δ}(C₂ t^(-5/4))`. The constants precede the law and the unit slope.
+  The energy estimate at exponent `2 + ε` and scale `t⁻¹` is combined with
+  the sharp scalar decay using the geometric mean, then the coordinates are summed.
 - Lemma 6.1 at unit ellipticity. For `d ≥ 2` and `Λ = 1`, each coefficient is
   the identity and the gradients of the supplied first-order and heat-selected flux
   correctors vanish almost everywhere. The normalized unit-ball bound (6.8) and
