@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorGradientGaussianEnergy
 import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianWeightedEnergy
+import QuantitativeStochasticHomogenization.Ch04.Sec03.EnergyFromRate
 
 /-!
 # Gaussian squared energy of flux-corrector gradients
@@ -94,5 +95,48 @@ theorem exists_fluxCorrector_gradient_gaussian_square_energy_tail (d : ℕ) (hd 
         (∑' z, gaussianLatticeCellWeight y r z) * C ^ 2 := by rw [tsum_mul_right]
     _ ≤ gaussianLatticeCellSumBound d * C ^ 2 :=
       mul_le_mul_of_nonneg_right (tsum_gaussianLatticeCellWeight_le y hr) (sq_nonneg C)
+
+/-- Every positive-scale convolution of a gradient entry is integrable almost surely. -/
+theorem ae_integrable_fluxCorrector_gradient_gaussian (d : ℕ) (hd : 2 ≤ d)
+    (K : ℝ) (hK : 1 < K) (P : Measure (CoefficientField d K)) (hP : LawHypotheses P)
+    (e : Vec d) (he : euclideanNorm e = 1) (φ : Corrector P e)
+    (S : FluxCorrector φ) (i j : Fin d) (y : Vec d) {r : ℝ} (hr : 0 < r) :
+    ∀ᵐ a ∂P, Integrable (fun x => heatKernel y r x • S.grad a i j x) := by
+  obtain ⟨δ, C, hδ, hC, htail⟩ :=
+    exists_fluxCorrector_gradient_gaussian_square_energy_tail d hd K hK
+  have henergy := (htail P hP e he φ S i j y (max 1 r) (le_max_left _ _)).1
+  filter_upwards [henergy] with a ha
+  have hgm : Measurable (S.grad a i j) :=
+    (S.measurable_grad i j).comp (measurable_const.prodMk measurable_id)
+  have hs : Measurable (fun x => euclideanSq (S.grad a i j x)) := by
+    simpa only [euclideanSq_eq_euclideanNorm_sq, Real.rpow_two, Function.comp_apply] using
+      (measurable_euclideanNorm.comp hgm).pow_const (2 : ℝ)
+  have hsq : Integrable (fun x => heatKernel y r x * euclideanSq (S.grad a i j x)) := by
+    apply (ha.2.const_mul ((max 1 r / r) ^ d)).mono'
+      ((measurable_heatKernel_fixed y r).mul hs).aestronglyMeasurable
+    filter_upwards with x
+    change ‖heatKernel y r x * euclideanSq (S.grad a i j x)‖ ≤ _
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (heatKernel_nonneg _ _ _)
+      (euclideanSq_nonneg _))]
+    have h := mul_le_mul_of_nonneg_right (heatKernel_le_mul y hr (le_max_right 1 r) x)
+      (euclideanSq_nonneg (S.grad a i j x))
+    simpa only [mul_assoc] using h
+  have hmajor : Integrable (fun x => heatKernel y r x +
+      heatKernel y r x * euclideanSq (S.grad a i j x)) :=
+    (integrable_heatKernel y hr).add hsq
+  apply hmajor.mono' ((measurable_heatKernel_fixed y r).smul hgm).aestronglyMeasurable
+  filter_upwards with x
+  change ‖heatKernel y r x • S.grad a i j x‖ ≤ _
+  rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (heatKernel_nonneg _ _ _)]
+  have hn : euclideanNorm (S.grad a i j x) ≤ 1 + euclideanSq (S.grad a i j x) := by
+    rw [euclideanSq_eq_euclideanNorm_sq]
+    nlinarith [sq_nonneg (euclideanNorm (S.grad a i j x) - 1)]
+  calc
+    heatKernel y r x * ‖S.grad a i j x‖ ≤
+        heatKernel y r x * euclideanNorm (S.grad a i j x) :=
+      mul_le_mul_of_nonneg_left (norm_le_euclideanNorm _) (heatKernel_nonneg _ _ _)
+    _ ≤ heatKernel y r x * (1 + euclideanSq (S.grad a i j x)) :=
+      mul_le_mul_of_nonneg_left hn (heatKernel_nonneg _ _ _)
+    _ = _ := by ring
 
 end QSH
