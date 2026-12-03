@@ -186,7 +186,6 @@ theorem bijective_gradient_of_quadratic_bounds {f : Vec d → ℝ} {c : ℝ} (hc
 
 /-- The supremum defining the Legendre transform at `p` is attained where `∇f = p`. -/
 theorem iSup_dot_sub_eq_of_gradient_eq {f : Vec d → ℝ} {c : ℝ} (hc : 0 < c)
-    (_hfd : Differentiable ℝ f)
     (hf : ∀ q q' : Vec d, c * euclideanSq (q' - q) ≤ f q' - f q - dot (q' - q) (gradient f q) ∧
       f q' - f q - dot (q' - q) (gradient f q) ≤ (1 / 2 : ℝ) * euclideanSq (q' - q))
     {p q₀ : Vec d} (hq₀ : gradient f q₀ = p) :
@@ -212,7 +211,7 @@ theorem iSup_dot_sub_quadratic_bounds {f : Vec d → ℝ} {c : ℝ} (hc : 0 < c)
       (⨆ q : Vec d, dot p' q - f q) - (⨆ q : Vec d, dot p q - f q) - dot (p' - p) q₀ ≤
         1 / (4 * c) * euclideanSq (p' - p) := by
   obtain ⟨q₁, hq₁⟩ := exists_gradient_eq hc hfd hf p'
-  rw [iSup_dot_sub_eq_of_gradient_eq hc hfd hf hq₁, iSup_dot_sub_eq_of_gradient_eq hc hfd hf hq₀]
+  rw [iSup_dot_sub_eq_of_gradient_eq hc hf hq₁, iSup_dot_sub_eq_of_gradient_eq hc hf hq₀]
   have hlow := half_euclideanSq_le hc hf q₁ q₀
   have hup := (hf q₀ q₁).1
   have hsq := euclideanSq_nonneg_aux (p' - p - (2 * c) • (q₁ - q₀))
