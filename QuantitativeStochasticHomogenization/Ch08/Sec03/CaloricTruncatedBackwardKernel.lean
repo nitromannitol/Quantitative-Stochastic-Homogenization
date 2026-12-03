@@ -82,7 +82,8 @@ private theorem timeLift_fderiv (b : ℝ → ℝ) (hb : Differentiable ℝ b)
   simp only [ContinuousLinearMap.comp_apply, fderiv_eq_deriv_mul]
   rfl
 
-private theorem truncated_spaceGrad (x : Vec d) (τ ε : ℝ) (z : Vec d × ℝ)
+/-- Before the pole, the spatial gradient passes through the time cutoff. -/
+theorem parSpaceGrad_truncatedBackwardHeatKernel (x : Vec d) (τ ε : ℝ) (z : Vec d × ℝ)
     (hz : z.2 < τ) (i : Fin d) :
     PDE.parSpaceGrad (truncatedBackwardHeatKernel x τ ε) z i =
       backwardKernelTimeCutoff τ ε z.2 * PDE.parSpaceGrad (backwardHeatKernel x τ) z i := by
@@ -123,7 +124,7 @@ theorem caloricOp_truncatedBackwardHeatKernel (x y : Vec d) (τ ε s : ℝ)
     have he : (fun w => PDE.parSpaceGrad (truncatedBackwardHeatKernel x τ ε) w i) =ᶠ[𝓝 z]
         (fun w => b w.2 * PDE.parSpaceGrad k w i) := by
       filter_upwards [(isOpen_lt continuous_snd continuous_const).mem_nhds hs] with w hw
-      exact truncated_spaceGrad x τ ε w hw i
+      exact parSpaceGrad_truncatedBackwardHeatKernel x τ ε w hw i
     have hki : DifferentiableAt ℝ (fun w => PDE.parSpaceGrad k w i) z := by
       exact (((contDiffAt_backwardHeatKernel x τ z hs).fderiv_right (m := 1) (by simp)).clm_apply
         contDiffAt_const).differentiableAt (by simp)
