@@ -14,12 +14,12 @@ namespace QSH
 
 variable {d : ℕ}
 
-private theorem abs_heatHessianWindow_le_log_of_measurable {f : Vec d → ℝ}
+/-- A Gaussian absolute average bound at a fixed center controls its intermediate Hessian window. -/
+theorem HasGaussianMoments.abs_heatHessianWindow_le_log_at {f : Vec d → ℝ}
     (hf : HasGaussianMoments f) (hfm : Measurable f) {a b B : ℝ}
-    (ha : 1 ≤ a) (hab : a ≤ b) (_hB : 0 ≤ B)
-    (havg : ∀ t ∈ Icc a b, ∀ x ∈ ball (0 : Vec d) 1,
-      (∫ y, euclideanHeatKernel (2 * t) (x - y) * |f y|) ≤ B)
-    (i j : Fin d) {x : Vec d} (hx : x ∈ ball (0 : Vec d) 1) :
+    (ha : 1 ≤ a) (hab : a ≤ b) (_hB : 0 ≤ B) (x : Vec d)
+    (havg : ∀ t ∈ Icc a b, (∫ y, euclideanHeatKernel (2 * t) (x - y) * |f y|) ≤ B)
+    (i j : Fin d) :
     IntegrableOn (fun t => heatHessianConv t i j f x) (Icc a b) volume ∧
     |heatHessianWindow a b i j f x| ≤
       ((2 : ℝ) ^ ((d : ℝ) / 2) * 2) * B * (Real.log b - Real.log a) := by
@@ -44,7 +44,7 @@ private theorem abs_heatHessianWindow_le_log_of_measurable {f : Vec d → ℝ}
           exact mul_le_mul_of_nonneg_right (abs_heatHessian_le ht0 i j _) (abs_nonneg _)
       _ ≤ ((2 : ℝ) ^ ((d : ℝ) / 2) * (2 / t)) * B := by
         rw [integral_const_mul]
-        exact mul_le_mul_of_nonneg_left (havg t ht x hx) hc
+        exact mul_le_mul_of_nonneg_left (havg t ht) hc
       _ = (((2 : ℝ) ^ ((d : ℝ) / 2) * 2) * B) * t⁻¹ := by ring
   have hint : IntegrableOn (fun t : ℝ => (((2 : ℝ) ^ ((d : ℝ) / 2) * 2) * B) * t⁻¹)
       (Icc a b) volume := by
@@ -101,8 +101,8 @@ theorem HasGaussianMoments.abs_heatHessianWindow_le_log {f : Vec d → ℝ}
   have hwindow : heatHessianWindow a b i j f x = heatHessianWindow a b i j g x := by
     unfold heatHessianWindow
     simp_rw [hconv]
-  have h := abs_heatHessianWindow_le_log_of_measurable hg hfm.measurable_mk ha hab hB
-    havgg i j hx
+  have h := hg.abs_heatHessianWindow_le_log_at hfm.measurable_mk ha hab hB x
+    (fun t ht => havgg t ht x hx) i j
   rw [hwindow]
   exact ⟨by simpa only [hconv] using h.1, h.2⟩
 
