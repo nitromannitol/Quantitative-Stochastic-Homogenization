@@ -32,7 +32,8 @@ theorem integrableOn_dyadicHaar_mul_of_oscillation {d : ℕ} (n : ℤ) (z : Fin 
   calc
     ‖f x‖ = ‖(f x - f a) + f a‖ := by rw [sub_add_cancel]
     _ ≤ ‖f x - f a‖ + ‖f a‖ := norm_add_le _ _
-    _ ≤ (D : ℝ) + ‖f a‖ := add_le_add_right (by simpa only [Real.norm_eq_abs, a] using hD x hx) _
+    _ ≤ (D : ℝ) + ‖f a‖ :=
+      add_le_add (by simpa only [Real.norm_eq_abs, a] using hD x hx) le_rfl
 
 /-- A locally bounded test has a globally integrable product with the Haar representative. -/
 theorem integrable_dyadicHaar_mul_of_oscillation {d : ℕ} (n : ℤ) (z : Fin d → ℤ)
@@ -92,8 +93,10 @@ theorem abs_integral_dyadicHaar_mul_le_of_oscillation {d : ℕ} (n : ℤ) (z : F
     exact mul_le_mul_of_nonneg_left (by simpa only [Real.norm_eq_abs, a] using hD x hx)
       (inv_nonneg.mpr (Real.sqrt_nonneg _))
   have hest := norm_integral_le_of_norm_le_const hbound
-  rw [heq, Real.norm_eq_abs] at hest
-  simp only [measureReal_def, Measure.restrict_apply_univ] at hest
+  have hvolume : (volume.restrict (dyadicCell n z)).real univ =
+      volume.real (dyadicCell n z) := by
+    simp only [measureReal_def, Measure.restrict_apply_univ]
+  rw [heq, Real.norm_eq_abs, hvolume] at hest
   have halg : (Real.sqrt (volume.real (dyadicCell n z)))⁻¹ * (D : ℝ) *
       volume.real (dyadicCell n z) = (D : ℝ) * Real.sqrt (volume.real (dyadicCell n z)) := by
     calc

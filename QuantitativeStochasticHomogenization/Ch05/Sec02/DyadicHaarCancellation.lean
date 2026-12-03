@@ -111,7 +111,7 @@ theorem integrableOn_dyadicHaar_mul_lipschitz {d : ℕ} (n : ℤ) (z : Fin d →
   calc
     ‖f x‖ = ‖(f x - f a) + f a‖ := by rw [sub_add_cancel]
     _ ≤ ‖f x - f a‖ + ‖f a‖ := norm_add_le _ _
-    _ ≤ (K : ℝ) * (2 : ℝ) ^ (-n) + ‖f a‖ := add_le_add_right hf' _
+    _ ≤ (K : ℝ) * (2 : ℝ) ^ (-n) + ‖f a‖ := add_le_add hf' le_rfl
 
 /-- A nonconstant Haar function gains one side length when paired with a Lipschitz test. -/
 theorem abs_integral_dyadicHaar_mul_le {d : ℕ} (n : ℤ) (z : Fin d → ℤ)
@@ -154,8 +154,10 @@ theorem abs_integral_dyadicHaar_mul_le {d : ℕ} (n : ℤ) (z : Fin d → ℤ)
         (norm_sub_dyadicCell_lowerCorner_le n z hx) K.coe_nonneg))
       (inv_nonneg.mpr (Real.sqrt_nonneg _))
   have hest := norm_integral_le_of_norm_le_const hbound
-  rw [heq, Real.norm_eq_abs] at hest
-  simp only [measureReal_def, Measure.restrict_apply_univ] at hest
+  have hvolume : (volume.restrict (dyadicCell n z)).real univ =
+      volume.real (dyadicCell n z) := by
+    simp only [measureReal_def, Measure.restrict_apply_univ]
+  rw [heq, Real.norm_eq_abs, hvolume] at hest
   have halg : (Real.sqrt (volume.real (dyadicCell n z)))⁻¹ *
       ((K : ℝ) * (2 : ℝ) ^ (-n)) * volume.real (dyadicCell n z) =
       (K : ℝ) * (2 : ℝ) ^ (-n) * Real.sqrt (volume.real (dyadicCell n z)) := by
