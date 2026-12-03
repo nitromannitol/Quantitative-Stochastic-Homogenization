@@ -98,7 +98,7 @@ theorem exists_corrector_flux_heatHessian_energy_bound (d : ℕ) (hd : 2 ≤ d)
         ((D * (1 / L + C₀)) * T⁻¹) := by
     apply (show OsBound P (fun a => (D * T⁻¹) * (1 + Y a)) (2 + ε)
         ((D * (1 / L + C₀)) * T⁻¹) by
-      convert hbound using 1 <;> ring).of_le_ae (hmeas z)
+      convert hbound using 1; ring).of_le_ae (hmeas z)
     filter_upwards [hwin e he φ, ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ] with a ha hm
     let f : Vec d → ℝ := fun y => representativeFlux φ a y k + (meanFlux φ) k
     have hf : Measurable f := (hm.measurable k).add_const _
@@ -149,16 +149,8 @@ theorem exists_corrector_flux_heatHessian_energy_bound (d : ℕ) (hd : 2 ≤ d)
   have hshift : Measurable shift := measurable_translateCoefficient _
   have hmp : MeasurePreserving shift P P := ⟨hshift, hP.2.1 m⟩
   let X := fun a => |heatHessianConv T i j (fun y => representativeFlux φ a y k) z|
-  obtain ⟨hXm, hXq, hXscale, hXi⟩ := hcell z hz
   have hpull : OsBound P (fun a => X (shift a)) (2 + ε)
-      ((D * (1 / L + C₀)) * T⁻¹) := by
-    refine ⟨hXm.comp hshift, hXq, hXscale, ?_⟩
-    let θ := (D * (1 / L + C₀)) * T⁻¹
-    let f : CoefficientField d K → ENNReal := fun a =>
-      ENNReal.ofReal (Real.exp ((θ⁻¹ * max (X a) 0) ^ (2 + ε)))
-    have hf : Measurable f := ENNReal.measurable_ofReal.comp
-      (((measurable_const.mul (hXm.max measurable_const)).pow_const (2 + ε)).exp)
-    exact (hmp.lintegral_comp hf).trans_le hXi
+      ((D * (1 / L + C₀)) * T⁻¹) := (hcell z hz).comp_measurePreserving hmp
   refine hpull.of_le_ae (hmeas x) ?_
   filter_upwards [heatHessianConv_representativeFlux_translate φ m ht i j k z] with a ha
   rw [show z + latticeShift m = x from sub_add_cancel _ _] at ha
