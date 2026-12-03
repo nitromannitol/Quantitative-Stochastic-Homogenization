@@ -35,7 +35,6 @@ theorem hasDerivAt_iteratedDeriv_heatKernel1_time {t : ℝ} (ht : 0 < t)
     rw [hr]
     dsimp [A]
     field_simp
-    ring
   have hb : HasDerivAt b (-b t / (2 * t)) t := by
     have hlin : HasDerivAt (fun s : ℝ => 2 * s) 2 t := by
       simpa using (hasDerivAt_id' t).const_mul 2
@@ -54,11 +53,17 @@ theorem hasDerivAt_iteratedDeriv_heatKernel1_time {t : ℝ} (ht : 0 < t)
     | zero => simpa using (hasDerivAt_const t (1 : ℝ))
     | succ k ih =>
       have h := ih.mul hb
-      convert h using 1 <;> simp only [pow_succ, Nat.cast_succ] <;> ring
+      convert h using 1
+      · funext s
+        simp only [Pi.mul_apply, pow_succ]
+      · simp only [pow_succ, Nat.cast_succ]
+        ring
   have hg : HasDerivAt (iteratedDeriv n stdGaussian1)
       (iteratedDeriv (n + 1) stdGaussian1 (b t * x)) (b t * x) := by
     rw [iteratedDeriv_succ]
-    exact (contDiff_stdGaussian1.differentiable_iteratedDeriv n (by simp) _).hasDerivAt
+    have hc := contDiff_infty.mp contDiff_stdGaussian1 (n + 1)
+    exact ((ContDiff.differentiable_iteratedDeriv' n (by
+      simpa only [Nat.cast_add, Nat.cast_one] using hc)) _).hasDerivAt
   have h := ha.mul ((hpow n).mul (hg.comp t (hb.mul_const x)))
   have hev : (fun s => iteratedDeriv n (heatKernel1 s) x) =ᶠ[𝓝 t]
       (fun s => A s * (b s ^ n * iteratedDeriv n stdGaussian1 (b s * x))) := by
@@ -73,7 +78,7 @@ theorem hasDerivAt_iteratedDeriv_heatKernel1_time {t : ℝ} (ht : 0 < t)
     A t * (b t ^ (n + 2) *
       (-(b t * x) * iteratedDeriv (n + 1) stdGaussian1 (b t * x) -
         (n + 1 : ℝ) * iteratedDeriv n stdGaussian1 (b t * x)))
-  simp only [div_eq_mul_inv, ← hb2, pow_add, pow_two, Nat.cast_add, Nat.cast_ofNat]
+  simp only [div_eq_mul_inv, ← hb2, pow_add, pow_two]
   ring
 
 end QSH

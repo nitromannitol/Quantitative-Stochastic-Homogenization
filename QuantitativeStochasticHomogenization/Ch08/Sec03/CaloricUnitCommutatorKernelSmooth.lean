@@ -49,7 +49,7 @@ theorem contDiffOn_caloricUnitCommutatorTimeKernel (z : Vec d × ℝ) :
 theorem contDiffOn_caloricUnitCommutatorSpaceKernel (z : Vec d × ℝ) :
     ContDiffOn ℝ ∞ (fun p => caloricUnitCommutatorSpaceKernel p z)
       (caloricUnitCutoffNeighborhood d) := by
-  by_cases hz : z.1 ∈ TwoScale.ball 0 (5 / 8)
+  by_cases hz : z.1 ∈ ball 0 (5 / 8)
   · have hd (i : Fin d) : PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff z.1 = 0 := by
       simpa only [PDE.euclideanCoordDeriv, coordinateDerivative, PDE.basisVec, unitVector] using
         coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i hz
@@ -57,8 +57,8 @@ theorem contDiffOn_caloricUnitCommutatorSpaceKernel (z : Vec d × ℝ) :
       unfold PDE.euclideanCoordLaplacian PDE.euclideanCoordSecondDeriv
       apply Finset.sum_eq_zero
       intro i _
-      simpa only [PDE.euclideanCoordDeriv, coordinateDerivative, PDE.basisVec, unitVector] using
-        coordinateDerivative_coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i i hz
+      change coordinateDerivative i (coordinateDerivative i caloricUnitSpatialCutoff) z.1 = 0
+      exact coordinateDerivative_coordinateDerivative_caloricUnitSpatialCutoff_eq_zero i i hz
     simpa only [caloricUnitCommutatorSpaceKernel, hl, hd, mul_zero, zero_mul,
       Finset.sum_const_zero, add_zero] using
       (contDiffOn_const : ContDiffOn ℝ ∞ (fun _ : Vec d × ℝ => (0 : ℝ))

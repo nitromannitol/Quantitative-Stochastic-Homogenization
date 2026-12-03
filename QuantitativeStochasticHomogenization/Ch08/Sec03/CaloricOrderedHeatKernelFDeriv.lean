@@ -32,7 +32,7 @@ theorem fderiv_heatKernelDeriv_time {t : ℝ} (ht : 0 < t)
       ∑ i : Fin d, heatKernelDeriv t (l ++ [i, i]) z := by
   have hpair : HasDerivAt (fun s : ℝ => ((s, z) : ℝ × Vec d)) (1, 0) t :=
     (hasDerivAt_id t).prodMk (hasDerivAt_const t z)
-  have h := (hasFDerivAt_heatKernelDeriv ht l z).comp_hasDerivAt hpair
+  have h := (hasFDerivAt_heatKernelDeriv ht l z).comp_hasDerivAt t hpair
   have htime : HasDerivAt (fun s => heatKernelDeriv s l z)
       (fderiv ℝ (fun p : ℝ × Vec d => heatKernelDeriv p.1 l p.2) (t, z) (1, 0)) t := by
     simpa only [Function.comp_def] using h
@@ -54,6 +54,6 @@ theorem fderiv_heatKernelDeriv_space {t : ℝ} (ht : 0 < t)
       (0, unitVector i) = fderiv ℝ (fun x => heatKernelDeriv t l x) z (unitVector i)
   rw [h]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.zero_apply, ContinuousLinearMap.id_apply]
+    zero_apply, ContinuousLinearMap.id_apply]
 
 end QSH

@@ -27,7 +27,8 @@ theorem ae_eq_caloricUnitCommutatorIntegral_cylinder {d : ℕ}
   let μ : Measure (Vec d) := volume.restrict U
   let ν : Measure ℝ := volume.restrict J
   have hprod : μ.prod ν = volume.restrict (U ×ˢ J) := by
-    rw [μ, ν, Measure.prod_restrict, ← Measure.volume_eq_prod]
+    dsimp only [μ, ν]
+    rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
   have hU : MeasurableSet U := (isOpen_ball_zero _).measurableSet
   have hJ : MeasurableSet J := measurableSet_Ioc
   have hsub : U ×ˢ J ⊆ ball (0 : Vec d) 1 ×ˢ Ioc (-1 : ℝ) 0 := by
@@ -51,14 +52,14 @@ theorem ae_eq_caloricUnitCommutatorIntegral_cylinder {d : ℕ}
       (hU.prod hJ)
   have hwslice : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ,
       w.toFun (x, t) = hwmeas.mk w.toFun (x, t) := by
-    simpa only [Function.comp_def] using
+    simpa only [Function.comp_def, Prod.swap_prod_mk] using
       (Measure.ae_ae_of_ae_prod
         ((Measure.measurePreserving_swap (μ := ν) (ν := μ)).quasiMeasurePreserving.ae_eq_comp
           hwmeas.ae_eq_mk))
   have hcslice : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ,
       caloricUnitCommutatorIntegral w.toFun (x, t) =
         hcmeas.mk (caloricUnitCommutatorIntegral w.toFun) (x, t) := by
-    simpa only [Function.comp_def] using
+    simpa only [Function.comp_def, Prod.swap_prod_mk] using
       (Measure.ae_ae_of_ae_prod
         ((Measure.measurePreserving_swap (μ := ν) (ν := μ)).quasiMeasurePreserving.ae_eq_comp
           hcmeas.ae_eq_mk))
@@ -77,6 +78,8 @@ theorem ae_eq_caloricUnitCommutatorIntegral_cylinder {d : ℕ}
     (Measure.ae_prod_iff_ae_ae hrepmeas).2 ((Measure.ae_ae_comm hrepmeas).2 hrepslice)
   have hresult : w.toFun =ᵐ[μ.prod ν] caloricUnitCommutatorIntegral w.toFun :=
     hwmeas.ae_eq_mk.trans (hrep.trans hcmeas.ae_eq_mk.symm)
-  simpa only [hprod, U, J] using hresult
+  rw [hprod] at hresult
+  filter_upwards [hresult] with p hp
+  exact hp
 
 end QSH

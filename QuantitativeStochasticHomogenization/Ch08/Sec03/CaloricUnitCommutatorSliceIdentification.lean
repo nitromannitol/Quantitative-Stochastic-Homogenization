@@ -86,6 +86,8 @@ theorem ae_eq_caloricUnitCommutatorIntegral_spatial {d : ℕ}
         filter_upwards [] with x
         simp only [smul_eq_mul]
         ring
+      change (∫ x, ψ x • (w.toFun (x, τ) -
+        caloricUnitCommutatorIntegral w.toFun (x, τ))) = 0
       rw [e0]
       calc
         _ = ∫ x in ball (0 : Vec d) (1 / 2),

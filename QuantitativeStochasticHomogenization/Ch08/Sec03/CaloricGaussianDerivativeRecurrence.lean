@@ -36,7 +36,8 @@ theorem iteratedDeriv_stdGaussian1_succ_succ (n : ℕ) (x : ℝ) :
     rw [← hf] at h
     have he := h.deriv
     rw [← iteratedDeriv_succ] at he
-    simp only [iteratedDeriv_zero, Nat.cast_zero, zero_add, Nat.cast_one, one_mul] at he ⊢
+    simp only [iteratedDeriv_zero, Nat.cast_zero, zero_add, one_mul,
+      Pi.neg_apply, id_eq] at he ⊢
     linarith
   | succ n ih =>
     have hf : iteratedDeriv (n + 2) stdGaussian1 = fun y =>
@@ -49,7 +50,8 @@ theorem iteratedDeriv_stdGaussian1_succ_succ (n : ℕ) (x : ℝ) :
     rw [← hf] at h
     have he := h.deriv
     rw [← iteratedDeriv_succ] at he
+    simp only [Pi.neg_apply, id_eq] at he
     simp only [Nat.cast_succ] at ⊢
-    convert he using 1 <;> ring
+    convert he using 1; ring
 
 end QSH

@@ -10,6 +10,7 @@ space-time origin.
 -/
 
 open Filter
+open scoped Topology
 
 noncomputable section
 
@@ -37,7 +38,8 @@ theorem heatKernelDerivZeroExtensionFDeriv_apply (l : List (Fin d))
 private theorem heatKernelDerivZeroExtensionFDeriv_eq_zero (l : List (Fin d))
     (p : ℝ × Vec d) (hp : p.1 ≤ 0) :
     heatKernelDerivZeroExtensionFDeriv l p = 0 := by
-  ext q
+  apply ContinuousLinearMap.ext
+  intro q
   simp [heatKernelDerivZeroExtensionFDeriv_apply,
     heatKernelDerivZeroExtension_of_nonpos, hp]
 
@@ -48,7 +50,8 @@ theorem hasFDerivAt_heatKernelDerivZeroExtension_of_pos {t : ℝ} (ht : 0 < t)
       (heatKernelDerivZeroExtensionFDeriv l (t, z)) (t, z) := by
   let L := fderiv ℝ (fun p : ℝ × Vec d => heatKernelDeriv p.1 l p.2) (t, z)
   have hL : L = heatKernelDerivZeroExtensionFDeriv l (t, z) := by
-    ext q
+    apply ContinuousLinearMap.ext
+    intro q
     have hq : q.2 = ∑ i : Fin d, q.2 i • unitVector i := by
       funext j
       simp [unitVector, Pi.single_apply]
@@ -71,7 +74,7 @@ theorem hasFDerivAt_heatKernelDerivZeroExtension_of_pos {t : ℝ} (ht : 0 < t)
         simp only [L, fderiv_heatKernelDeriv_time ht l z, fderiv_heatKernelDeriv_space ht l z]
       _ = heatKernelDerivZeroExtensionFDeriv l (t, z) q := by
         rw [heatKernelDerivZeroExtensionFDeriv_apply]
-        simp only [heatKernelDerivZeroExtension, Prod.fst, Prod.snd, ht, if_true]
+        simp only [heatKernelDerivZeroExtension, ht, ite_true]
   have hev : heatKernelDerivZeroExtension l =ᶠ[𝓝 (t, z)]
       (fun p : ℝ × Vec d => heatKernelDeriv p.1 l p.2) := by
     have hn : {p : ℝ × Vec d | 0 < p.1} ∈ 𝓝 (t, z) :=

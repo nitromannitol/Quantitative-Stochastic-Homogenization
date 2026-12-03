@@ -29,7 +29,7 @@ theorem continuousOn_caloricUnitCommutatorIntegral
   apply continuousOn_of_dominated (bound := fun z => C * |w z|)
   · intro p _
     have hm : Measurable (fun z => caloricUnitCommutatorKernel p z) :=
-      measurable_caloricUnitCommutatorKernel.comp (measurable_const.prodMk measurable_id)
+      (measurable_caloricUnitCommutatorKernel (d := d)).of_uncurry_left
     exact hw.aestronglyMeasurable.mul hm.aestronglyMeasurable
   · intro p hp
     filter_upwards [ae_restrict_mem ((measurableSet_ball_zero (d := d) 1).prod
