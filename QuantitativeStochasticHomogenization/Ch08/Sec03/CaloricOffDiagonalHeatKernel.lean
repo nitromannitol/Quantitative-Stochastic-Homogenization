@@ -118,16 +118,14 @@ theorem abs_multiIndexDerivative_euclideanHeatKernel_le_pow_of_norm_ge {k : ℕ}
 
 /-- Spatial derivatives of the heat kernel are uniformly bounded when time is separated
 from zero. -/
-theorem abs_multiIndexDerivative_euclideanHeatKernel_le_of_half_le {k : ℕ}
-    (β : Fin d → Fin (k + 1)) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, (1 : ℝ) / 2 ≤ t → t ≤ 1 → ∀ z : Vec d,
+theorem abs_multiIndexDerivative_euclideanHeatKernel_le_of_pos_le {k : ℕ}
+    (β : Fin d → Fin (k + 1)) {η : ℝ} (hη : 0 < η) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, η ≤ t → t ≤ 1 → ∀ z : Vec d,
       |multiIndexDerivative β (euclideanHeatKernel (d := d) t) z| ≤ C := by
   obtain ⟨C, hC, hbound⟩ := heatKernelDerivative_natural_majorant β
-  refine ⟨C * 2 ^ (d + ∑ i, (β i).val), by positivity, fun t ht ht1 z => ?_⟩
-  have ht0 : 0 < t := by linarith
-  have hinv : t⁻¹ ≤ 2 := by
-    rw [inv_le_iff₀ ht0]
-    linarith
+  refine ⟨C * η⁻¹ ^ (d + ∑ i, (β i).val), by positivity, fun t ht ht1 z => ?_⟩
+  have ht0 : 0 < t := lt_of_lt_of_le hη ht
+  have hinv : t⁻¹ ≤ η⁻¹ := (inv_le_inv₀ ht0 hη).2 ht
   have hs : 0 ≤ euclideanSq z := (sq_nonneg ‖z‖).trans (norm_sq_le_euclideanSq z)
   have he : Real.exp (-(euclideanSq z / (8 * t))) ≤ 1 := by
     rw [← Real.exp_zero]
@@ -136,10 +134,19 @@ theorem abs_multiIndexDerivative_euclideanHeatKernel_le_of_half_le {k : ℕ}
     |multiIndexDerivative β (euclideanHeatKernel (d := d) t) z| ≤
         C * t⁻¹ ^ (d + ∑ i, (β i).val) *
           Real.exp (-(euclideanSq z / (8 * t))) := hbound t ht0 ht1 z
-    _ ≤ C * 2 ^ (d + ∑ i, (β i).val) := by
+    _ ≤ C * η⁻¹ ^ (d + ∑ i, (β i).val) := by
       calc
-        _ ≤ C * 2 ^ (d + ∑ i, (β i).val) * 1 := by
+        _ ≤ C * η⁻¹ ^ (d + ∑ i, (β i).val) * 1 := by
           gcongr
         _ = _ := mul_one _
+
+/-- Spatial derivatives of the heat kernel are uniformly bounded for times between
+one half and one. -/
+theorem abs_multiIndexDerivative_euclideanHeatKernel_le_of_half_le {k : ℕ}
+    (β : Fin d → Fin (k + 1)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, (1 : ℝ) / 2 ≤ t → t ≤ 1 → ∀ z : Vec d,
+      |multiIndexDerivative β (euclideanHeatKernel (d := d) t) z| ≤ C :=
+  abs_multiIndexDerivative_euclideanHeatKernel_le_of_pos_le β (η := (1 : ℝ) / 2)
+    (by norm_num)
 
 end QSH

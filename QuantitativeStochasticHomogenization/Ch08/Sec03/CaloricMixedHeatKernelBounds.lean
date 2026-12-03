@@ -76,15 +76,15 @@ theorem abs_iteratedDeriv_heatKernelDeriv_le_pow_of_norm_ge
   exact ⟨C, hC, fun t ht ht1 z hz => hbound t z ⟨ht, ht1, hz⟩⟩
 
 /-- Mixed derivatives are uniformly bounded when time is bounded away from zero. -/
-theorem abs_iteratedDeriv_heatKernelDeriv_le_of_half_le
-    (n : ℕ) (l : List (Fin d)) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, (1 : ℝ) / 2 ≤ t → t ≤ 1 → ∀ z : Vec d,
+theorem abs_iteratedDeriv_heatKernelDeriv_le_of_pos_le
+    (n : ℕ) (l : List (Fin d)) {η : ℝ} (hη : 0 < η) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, η ≤ t → t ≤ 1 → ∀ z : Vec d,
       |iteratedDeriv n (fun s => heatKernelDeriv s l z) t| ≤ C := by
   have hspatial : ∀ w : List (Fin d), ∃ C : ℝ, 0 ≤ C ∧
-      ∀ t z, ((1 : ℝ) / 2 ≤ t ∧ t ≤ 1) → |heatKernelDeriv t w z| ≤ C * 1 := by
+      ∀ t z, (η ≤ t ∧ t ≤ 1) → |heatKernelDeriv t w z| ≤ C * 1 := by
     intro w
     obtain ⟨C, hC, hbound⟩ :=
-      abs_multiIndexDerivative_euclideanHeatKernel_le_of_half_le (countIndex w.get)
+      abs_multiIndexDerivative_euclideanHeatKernel_le_of_pos_le (countIndex w.get) hη
     refine ⟨C, hC, ?_⟩
     intro t z ⟨ht, ht1⟩
     rw [← List.ofFn_get w, heatKernelDeriv_ofFn_eq, mul_one]
@@ -92,10 +92,17 @@ theorem abs_iteratedDeriv_heatKernelDeriv_le_of_half_le
   obtain ⟨C, hC, hbound⟩ := exists_iteratedDeriv_bound
     (fun w t z => heatKernelDeriv t w z)
     (fun w t ht z => hasDerivAt_heatKernelDeriv_time ht w z)
-    (fun t _ => (1 : ℝ) / 2 ≤ t ∧ t ≤ 1) (fun _ => 1)
-    (fun t _ h => by linarith [h.1]) hspatial n l
+    (fun t _ => η ≤ t ∧ t ≤ 1) (fun _ => 1)
+    (fun _ _ h => lt_of_lt_of_le hη h.1) hspatial n l
   refine ⟨C, hC, ?_⟩
   intro t ht ht1 z
   simpa only [mul_one] using hbound t z ⟨ht, ht1⟩
+
+/-- Mixed derivatives are uniformly bounded for times between one half and one. -/
+theorem abs_iteratedDeriv_heatKernelDeriv_le_of_half_le
+    (n : ℕ) (l : List (Fin d)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, (1 : ℝ) / 2 ≤ t → t ≤ 1 → ∀ z : Vec d,
+      |iteratedDeriv n (fun s => heatKernelDeriv s l z) t| ≤ C :=
+  abs_iteratedDeriv_heatKernelDeriv_le_of_pos_le n l (η := (1 : ℝ) / 2) (by norm_num)
 
 end QSH
