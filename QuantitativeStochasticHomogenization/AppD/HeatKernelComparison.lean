@@ -60,7 +60,7 @@ theorem euclideanHeatKernel_two_mul_le_four_mul {t : ℝ} (ht : 0 < t) {u v : Ve
         Real.exp (-(euclideanSq u) / (4 * (2 * t))) ≤
       (4 * Real.pi * (2 * t)) ^ (-(d : ℝ) / 2) *
         (Real.exp ((d : ℝ) / 8) * Real.exp (-(euclideanSq v) / (4 * (4 * t)))) := by
-          gcongr
+          exact mul_le_mul_of_nonneg_left he (Real.rpow_pos_of_pos (by positivity) _).le
     _ = ((2 : ℝ) ^ ((d : ℝ) / 2) * (2 : ℝ) ^ (-(d : ℝ) / 2)) *
         ((4 * Real.pi * (2 * t)) ^ (-(d : ℝ) / 2) *
           (Real.exp ((d : ℝ) / 8) * Real.exp (-(euclideanSq v) / (4 * (4 * t))))) := by
