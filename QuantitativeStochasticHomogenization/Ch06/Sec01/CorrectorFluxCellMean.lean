@@ -121,7 +121,7 @@ theorem exists_corrector_flux_heat_cell_mean_bound (d : ℕ) (hd : 3 ≤ d)
           (φ.fluxHeatPotential a x i j) ^ 2) := by
     filter_upwards [hbi] with a ha
     refine ⟨ha.mono_set unitCell_subset_heatBall, Real.sqrt_le_sqrt ?_⟩
-    exact setIntegral_mono_set ha (Eventually.of_forall fun x => sq_nonneg _) 
+    exact setIntegral_mono_set ha (Eventually.of_forall fun x => sq_nonneg _)
       unitCell_subset_heatBall.eventuallyLE
   have ht := hbt.of_le_ae hnorm (hc.mono fun _ h => h.2)
   exact ⟨hc.mono fun _ h => h.1, ht,
