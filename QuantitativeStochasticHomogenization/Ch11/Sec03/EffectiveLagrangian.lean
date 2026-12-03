@@ -47,8 +47,8 @@ value. -/
 def effLagrangian (P : Measure (Lagrangian d Λ K)) (p : Vec d) : ℝ :=
   limUnder atTop fun n : ℕ => ∫ L, L.mu (triadicCube d n) p ∂P
 
-/-- **The convex dual `L̄*` of `L̄`**, (11.40): `L̄*(q) = sup_{p ∈ ℝᵈ} (p·q - L̄(p))`.  The supremum is
-a real `⨆`, finite since `L̄` is uniformly convex (the lower midpoint bound `¼|p₁ - p₂|²` of
+/-- **The convex dual `L̄*` of `L̄`**, (11.40): `L̄*(q) = sup_{p ∈ ℝᵈ} (p·q - L̄(p))`.  The
+supremum is a real `⨆`, finite since `L̄` is uniformly convex (the lower midpoint bound `¼|p₁ - p₂|²` of
 (11.19) passes to the limit, so `L̄(p) ≥ L̄(0) + D L̄(0)·p + ¼|p|²`). -/
 def effLagrangianDual (P : Measure (Lagrangian d Λ K)) (q : Vec d) : ℝ :=
   ⨆ p : Vec d, dot p q - effLagrangian P p
