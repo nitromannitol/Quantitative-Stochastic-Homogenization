@@ -361,7 +361,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 8.7 | Parabolic C^{0,1}-type estimate | not started |
-| Lemma 8.9 |  | in progress (normalized oscillation restriction on nested parabolic cylinders, `scalarRms_sub_average_parabolicCylinder_le`; for the identity coefficient, the inner-cylinder heat-kernel representation of a weak caloric function on the unit cylinder, `ae_eq_caloricUnitCommutatorIntegral_cylinder`, and the spatial identification including the terminal time. The derivative estimates, caloric comparison and iteration remain open.) |
+| Lemma 8.9 |  | in progress (normalized oscillation restriction on nested parabolic cylinders, `scalarRms_sub_average_parabolicCylinder_le`; for the identity coefficient, the inner-cylinder heat-kernel representation of a weak caloric function on the unit cylinder, `ae_eq_caloricUnitCommutatorIntegral_cylinder`, and the spatial identification including the terminal time. The representative is `C¹` with a unit-cylinder first-derivative bound. Higher derivative estimates, caloric comparison and iteration remain open.) |
 | Lemma 8.11 |  | not started |
 
 ### 8.4 Parabolic Higher Regularity and Liouville Theorems, module `Ch08/Sec04ParabolicHigherRegularityAndLiouville.lean`

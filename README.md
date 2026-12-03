@@ -174,7 +174,9 @@ declaration and module. By chapter:
   Chapter 8 has proved Lemma 8.1 and the cylinder oscillation restriction used in Lemma 8.9.
   For the identity coefficient, the weak caloric function on the unit cylinder has a continuous
   heat-kernel representation on the inner cylinder, with spatial equality at the terminal time.
-  The derivative estimates, caloric comparison and iteration for Lemma 8.9 remain open.
+  The representative is `C¹` and its first derivative is controlled by the unit-cylinder
+  `L¹` norm of the datum. Higher derivative estimates, caloric comparison and iteration
+  for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
   Chapter 11 has Lemmas 11.1 and 11.2; Sections 11.3 to 11.5 are not started.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining

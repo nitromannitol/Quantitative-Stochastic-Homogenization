@@ -2104,8 +2104,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   almost everywhere on `B_(1/2)` at every prescribed time in `[-1/4, 0]`,
   including the terminal slice (`ae_eq_caloricUnitCommutatorIntegral_spatial`).
   The cutoff support separates the differentiated kernels from the pole.
-  This supplies a representation for the proof of (8.30). The derivative
-  estimates and the affine approximation in (8.33) remain open.
+  The representative is `C¹` on the open cutoff neighborhood
+  (`contDiffOn_caloricUnitCommutatorIntegral`). Its first space-time Fréchet
+  derivative is the integral of the differentiated commutator kernel
+  (`hasFDerivAt_caloricUnitCommutatorIntegral`). A dimension-dependent constant
+  times the unit-cylinder `L¹` norm of the datum bounds the derivative
+  (`exists_norm_fderiv_caloricUnitCommutatorIntegral_le`). These are
+  first-derivative estimates for the identity coefficient in the proof of (8.30).
+  Higher derivatives and the affine approximation in (8.33) remain open.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
