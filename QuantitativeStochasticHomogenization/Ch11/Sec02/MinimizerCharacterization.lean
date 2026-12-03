@@ -1,6 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch11.Sec02.MinimizerSolution
 import QuantitativeStochasticHomogenization.Ch11.Sec02.MaximizerExistence
-import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakProduct
 import QuantitativeStochasticHomogenization.Ch03.Sec04.WeakGradientSub
 import QuantitativeStochasticHomogenization.Ch03.Sec04.WeakGradientCentering
 
