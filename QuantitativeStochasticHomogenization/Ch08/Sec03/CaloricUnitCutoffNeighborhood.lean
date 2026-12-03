@@ -30,7 +30,7 @@ theorem mem_caloricUnitCutoffNeighborhood {d : ℕ} {x : Vec d} {τ : ℝ}
     (hx : x ∈ ball 0 (1 / 2)) (hτ : τ ∈ Icc (-(1 / 4 : ℝ)) 0) :
     (x, τ) ∈ caloricUnitCutoffNeighborhood d := by
   have hx' : euclideanNorm x < 1 / 2 := by
-    simpa only [ball, sub_zero, mem_setOf_eq] using hx
+    simpa only [ball, sub_zero, mem_ofPred_eq] using hx
   refine ⟨?_, ?_, ?_⟩
   · change euclideanNorm (x - 0) < 9 / 16
     rw [sub_zero]
@@ -61,9 +61,9 @@ theorem caloricUnitCutoffNeighborhood_spatial_gap {d : ℕ} {p : Vec d × ℝ} {
     (hp : p ∈ caloricUnitCutoffNeighborhood d) (hy : y ∉ ball 0 (5 / 8)) :
     (1 / 16 : ℝ) ≤ euclideanNorm (y - p.1) := by
   have hx : euclideanNorm p.1 < 9 / 16 := by
-    simpa only [ball, sub_zero, mem_setOf_eq] using hp.1
+    simpa only [ball, sub_zero, mem_ofPred_eq] using hp.1
   have hy' : 5 / 8 ≤ euclideanNorm y := by
-    simpa only [ball, sub_zero, mem_setOf_eq, not_lt] using hy
+    simpa only [ball, sub_zero, mem_ofPred_eq, not_lt] using hy
   have htri := euclideanNorm_add_le (y - p.1) p.1
   rw [sub_add_cancel] at htri
   linarith
@@ -83,8 +83,9 @@ theorem caloricUnitCutoffNeighborhood_time_derivative_gap
   by_contra! h
   have ht : p.2 < (1 / 16 : ℝ) := hp.2.2
   have h₂ : s < (1 / 4 : ℝ) := by linarith
-  have he : caloricUnitTimeCutoff =ᶠ[𝓝 s] fun _ : ℝ => 1 :=
-    (Ioo_mem_nhds h h₂).mono (fun _ ht => caloricUnitTimeCutoff_eq_one ht.1.le ht.2.le)
+  have he : caloricUnitTimeCutoff =ᶠ[𝓝 s] fun _ : ℝ => 1 := by
+    filter_upwards [Ioo_mem_nhds h h₂] with t ht
+    exact caloricUnitTimeCutoff_eq_one ht.1.le ht.2.le
   exact hd (by rw [he.deriv_eq, deriv_const])
 
 theorem caloricUnitCutoffNeighborhood_spatial_derivative_gap

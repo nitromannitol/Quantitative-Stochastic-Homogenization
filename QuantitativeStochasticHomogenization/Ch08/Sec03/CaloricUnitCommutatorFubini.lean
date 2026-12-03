@@ -23,6 +23,25 @@ variable {d : ℕ}
 def caloricUnitCommutatorIntegral (w : Vec d × ℝ → ℝ) (p : Vec d × ℝ) : ℝ :=
   ∫ z in ball (0 : Vec d) 1 ×ˢ Ioc (-1 : ℝ) 0, w z * caloricUnitCommutatorKernel p z
 
+private theorem measurable_caloricUnitCommutatorKernel_fixed (p : Vec d × ℝ) :
+    Measurable (fun z => caloricUnitCommutatorKernel p z) := by
+  exact (measurable_caloricUnitCommutatorKernel (d := d)).of_uncurry_left
+
+private theorem measurable_comp₂ {α β γ δ : Type*} [MeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSpace γ] [MeasurableSpace δ]
+    {k : β → γ → δ} (hk : Measurable (Function.uncurry k))
+    {f : α → β} {g : α → γ} (hf : Measurable f) (hg : Measurable g) :
+    Measurable (fun a => k (f a) (g a)) :=
+  hk.comp (hf.prodMk hg)
+
+private theorem measurable_caloricUnitCommutatorKernel_time (τ : ℝ) :
+    Measurable (fun q : Vec d × (Vec d × ℝ) =>
+      caloricUnitCommutatorKernel (q.1, τ) q.2) := by
+  have hm : Measurable (fun q : Vec d × (Vec d × ℝ) => (q.1, τ)) :=
+    measurable_fst.prodMk measurable_const
+  exact measurable_comp₂ (k := caloricUnitCommutatorKernel)
+    (measurable_caloricUnitCommutatorKernel (d := d)) hm measurable_snd
+
 /-- A uniform kernel bound makes the commutator integrand integrable. -/
 theorem integrable_caloricUnitCommutatorKernel
     {C : ℝ} (hK : ∀ p ∈ caloricUnitCutoffNeighborhood d,
@@ -33,9 +52,8 @@ theorem integrable_caloricUnitCommutatorKernel
     {p : Vec d × ℝ} (hp : p ∈ caloricUnitCutoffNeighborhood d) :
     IntegrableOn (fun z => w z * caloricUnitCommutatorKernel p z)
       (ball (0 : Vec d) 1 ×ˢ Ioc (-1 : ℝ) 0) := by
-  have hm : Measurable (fun z => caloricUnitCommutatorKernel p z) :=
-    measurable_caloricUnitCommutatorKernel.comp (measurable_const.prodMk measurable_id)
-  refine hw.mul_bdd hm.aestronglyMeasurable ?_
+  have hm := measurable_caloricUnitCommutatorKernel_fixed p
+  refine hw.mul_bdd hm.aestronglyMeasurable (c := C) ?_
   filter_upwards [ae_restrict_mem ((measurableSet_ball_zero (d := d) 1).prod measurableSet_Ioc)] with z hz
   simpa only [Real.norm_eq_abs] using hK p hp z hz
 
@@ -79,11 +97,9 @@ theorem integrable_caloricUnitCommutatorKernel_product
   classical
   let s : Set (Vec d × (Vec d × ℝ)) := ball 0 (1 / 2) ×ˢ univ
   have hs : MeasurableSet s := (measurableSet_ball_zero (d := d) (1 / 2)).prod MeasurableSet.univ
-  have hk : Measurable (fun q : Vec d × (Vec d × ℝ) =>
-      caloricUnitCommutatorKernel (q.1, τ) q.2) :=
-    measurable_caloricUnitCommutatorKernel.comp
-      ((measurable_fst.prodMk measurable_const).prodMk measurable_snd)
-  have hi := (hψ.1.continuous.integrable_of_hasCompactSupport hψ.2).mul_prod hw
+  have hk := measurable_caloricUnitCommutatorKernel_time (d := d) τ
+  have hψi : Integrable ψ := hψ.1.continuous.integrable_of_hasCompactSupport hψ.2
+  have hi := hψi.mul_prod hw
   have hb : ∀ᵐ q ∂(volume.prod (volume.restrict
       (ball (0 : Vec d) 1 ×ˢ Ioc (-1 : ℝ) 0))),
       ‖s.indicator (fun q => caloricUnitCommutatorKernel (q.1, τ) q.2) q‖ ≤ C := by
@@ -95,7 +111,7 @@ theorem integrable_caloricUnitCommutatorKernel_product
         hK (q.1, τ) (mem_caloricUnitCutoffNeighborhood hx hτ) q.2 hq
     · have hqs : q ∉ s := fun h => hx h.1
       simp only [indicator_of_notMem hqs, norm_zero, hC]
-  have hj := hi.mul_bdd (hk.indicator hs).aestronglyMeasurable hb
+  have hj := hi.mul_bdd (hk.indicator hs).aestronglyMeasurable (c := C) hb
   refine hj.congr (Eventually.of_forall fun q => ?_)
   by_cases hx : q.1 ∈ ball (0 : Vec d) (1 / 2)
   · have hqs : q ∈ s := ⟨hx, mem_univ _⟩
