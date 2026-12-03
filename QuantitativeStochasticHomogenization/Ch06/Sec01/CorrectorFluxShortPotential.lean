@@ -82,4 +82,68 @@ theorem exists_corrector_flux_quadratic_growth (d : ℕ) (hd : 2 ≤ d)
   simpa only [Pi.zero_apply, sub_zero, add_zero] using
     (ha.2 0 le_rfl 0 (fun k => by simp) k).1 R hR
 
+
+/-- The absolute short-time potential of the centered flux has finite local
+quadratic mass, with a common stochastic energy majorant. -/
+theorem exists_corrector_flux_short_time_energy (d : ℕ) (hd : 2 ≤ d)
+    (K : ℝ) (hK : 1 < K) :
+    ∃ ε C : ℝ, 0 < ε ∧ 0 < C ∧
+      ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
+      ∃ Y : CoefficientField d K → ℝ, OsBound P Y (2 + ε) C ∧
+        ∀ e : Vec d, euclideanNorm e = 1 → ∀ φ : Corrector P e,
+          ∀ᵐ a ∂P, 0 ≤ Y a ∧ ∀ i k : Fin d,
+            (∀ᵐ x ∂volume.restrict (ball (0 : Vec d) (2 + Real.sqrt d)),
+              IntegrableOn (fun t => heatGradConv t i
+                (fun y => representativeFlux φ a y k) x) (Ioc 0 2) volume) ∧
+            (∫⁻ x in ball (0 : Vec d) (2 + Real.sqrt d),
+              (∫⁻ t in Ioc 0 2, ‖heatGradConv t i
+                (fun y => representativeFlux φ a y k) x‖ₑ) ^ 2) ≤
+              ENNReal.ofReal (smallTimeConst d *
+                (volume.real (ball (0 : Vec d) 1) * (K * (1 + Y a)) ^ 2) *
+                  2 * (2 + Real.sqrt d) ^ d) := by
+  obtain ⟨ε, C, hε, hC, hgrowth⟩ := exists_corrector_flux_quadratic_growth d hd K hK
+  refine ⟨ε, C, hε, hC, ?_⟩
+  intro P hP
+  obtain ⟨Y, hY, hgrowth⟩ := hgrowth P hP
+  refine ⟨Y, hY, ?_⟩
+  intro e he φ
+  filter_upwards [hgrowth e he φ, ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ]
+    with a ha hm
+  refine ⟨ha.1, ?_⟩
+  intro i k
+  let f : Vec d → ℝ := fun y => representativeFlux φ a y k + (meanFlux φ) k
+  have hf : Measurable f := (hm.measurable k).add_const _
+  have hM : 0 ≤ volume.real (ball (0 : Vec d) 1) * (K * (1 + Y a)) ^ 2 := by
+    positivity
+  have hball (R : ℝ) (hR : 1 ≤ R) :
+      ∫⁻ y in ball 0 R, ‖f y‖ₑ ^ 2 ≤
+        ENNReal.ofReal ((volume.real (ball (0 : Vec d) 1) *
+          (K * (1 + Y a)) ^ 2) * R ^ d) := by
+    simpa [f, representativeFlux] using ha.2 k R hR
+  have hr : (1 : ℝ) ≤ 2 + Real.sqrt d := by
+    have h := Real.sqrt_nonneg d
+    linarith
+  have htr : (2 : ℝ) ≤ (2 + Real.sqrt d) ^ 2 := by
+    have h := Real.sqrt_nonneg d
+    nlinarith
+  have hcancel (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 2) (x : Vec d) :
+      heatGradConv t i f x = heatGradConv t i (fun y => representativeFlux φ a y k) x :=
+    heatGradConv_add_const ht.1 i x
+      ((hm.moments k).integrable_heatGrad_mul ht.1 i (hm.measurable k) x) (meanFlux φ k)
+  constructor
+  · filter_upwards [ae_integrableOn_heatGradConv hf hM (by norm_num) hball i hr
+      (by norm_num) htr] with x hx
+    apply hx.congr
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+    exact hcancel t ht x
+  · have heq (x : Vec d) :
+        (∫⁻ t in Ioc 0 2, ‖heatGradConv t i f x‖ₑ) =
+          ∫⁻ t in Ioc 0 2, ‖heatGradConv t i
+            (fun y => representativeFlux φ a y k) x‖ₑ := by
+      apply lintegral_congr_ae
+      filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+      rw [hcancel t ht x]
+    simpa only [heq] using lintegral_heatGradConv_time_sq_le hf hM (by norm_num)
+      hball i hr (by norm_num) htr
+
 end QSH
