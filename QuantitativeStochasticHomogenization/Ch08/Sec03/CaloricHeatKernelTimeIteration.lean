@@ -28,7 +28,14 @@ private theorem hasDerivAt_list_sum (F : List (Fin d) → ℝ → ℝ)
       ((W.map fun w => ∑ i, F (w ++ [i, i]) t).sum) t := by
   induction W with
   | nil => simpa using (hasDerivAt_const t (0 : ℝ))
-  | cons w W ih => simpa only [List.map_cons, List.sum_cons] using (hF w t ht).add ih
+  | cons w W ih =>
+    have h := (hF w t ht).add ih
+    have heq : F w + (fun s => (W.map fun v => F v s).sum) =
+        (fun s => F w s + (W.map fun v => F v s).sum) := by
+      funext s
+      rw [Pi.add_apply]
+    rw [heq] at h
+    simpa only [List.map_cons, List.sum_cons] using h
 
 private theorem sum_extendCaloricLabels (F : List (Fin d) → ℝ → ℝ)
     (W : List (List (Fin d))) (t : ℝ) :
