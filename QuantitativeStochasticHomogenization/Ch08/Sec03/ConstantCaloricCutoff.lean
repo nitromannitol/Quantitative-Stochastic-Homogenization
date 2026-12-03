@@ -97,12 +97,12 @@ private theorem op_mul (A : PDE.Mat d) (f g : Vec d × ℝ → ℝ)
 
 /-- A compactly supported cutoff localizes the constant-coefficient weak equation.
 Both integrands are integrable, even when the smooth test is not compactly supported. -/
-theorem integral_constant_caloric_cutoff {U : Set (Vec d)} {I : Set ℝ}
+theorem integral_constant_caloric_cutoff_of_product_support {U : Set (Vec d)} {I : Set ℝ}
     (A : PDE.Mat d) (u : PDE.ParH1Function U I)
     (hu : PDE.IsParabolicWeakSolution (fun _ => A) U I u)
     (χ ψ : Vec d × ℝ → ℝ) (hχ : ContDiff ℝ (⊤ : ℕ∞) χ)
     (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (hχc : HasCompactSupport χ)
-    (hχs : tsupport χ ⊆ U ×ˢ interior I) :
+    (hχs : tsupport (fun z => χ z * ψ z) ⊆ U ×ˢ interior I) :
     IntegrableOn (fun z => (χ z * u.toFun z) * caloricOp A ψ z) (U ×ˢ I) ∧
     IntegrableOn (fun z => u.toFun z * (ψ z * caloricOp A χ z +
       ∑ i : Fin d, ∑ j : Fin d, A i j *
@@ -114,7 +114,7 @@ theorem integral_constant_caloric_cutoff {U : Set (Vec d)} {I : Set ℝ}
           (PDE.parSpaceGrad χ z i * PDE.parSpaceGrad ψ z j +
            PDE.parSpaceGrad χ z j * PDE.parSpaceGrad ψ z i))) := by
   have hprod := integral_constant_caloric_adjoint A u hu (fun z => χ z * ψ z)
-    (hχ.mul hψ) hχc.mul_right (tsupport_mul_subset_left.trans hχs)
+    (hχ.mul hψ) hχc.mul_right hχs
   have hleft : IntegrableOn (fun z => (χ z * u.toFun z) * caloricOp A ψ z) (U ×ˢ I) := by
     have hc : Continuous (fun z => χ z * caloricOp A ψ z) := hχ.continuous.mul (op_continuous A hψ)
     have hcomp : HasCompactSupport (fun z => χ z * caloricOp A ψ z) := hχc.mul_right
@@ -154,5 +154,25 @@ theorem integral_constant_caloric_cutoff {U : Set (Vec d)} {I : Set ℝ}
   have hzero : (∫ z in U ×ˢ I, u.toFun z * caloricOp A (fun w => χ w * ψ w) z) = 0 := hprod.2
   rw [he, integral_add hleft hright] at hzero
   linarith
+
+/-- A compactly supported cutoff localizes the constant-coefficient weak equation. -/
+theorem integral_constant_caloric_cutoff {U : Set (Vec d)} {I : Set ℝ}
+    (A : PDE.Mat d) (u : PDE.ParH1Function U I)
+    (hu : PDE.IsParabolicWeakSolution (fun _ => A) U I u)
+    (χ ψ : Vec d × ℝ → ℝ) (hχ : ContDiff ℝ (⊤ : ℕ∞) χ)
+    (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (hχc : HasCompactSupport χ)
+    (hχs : tsupport χ ⊆ U ×ˢ interior I) :
+    IntegrableOn (fun z => (χ z * u.toFun z) * caloricOp A ψ z) (U ×ˢ I) ∧
+    IntegrableOn (fun z => u.toFun z * (ψ z * caloricOp A χ z +
+      ∑ i : Fin d, ∑ j : Fin d, A i j *
+        (PDE.parSpaceGrad χ z i * PDE.parSpaceGrad ψ z j +
+         PDE.parSpaceGrad χ z j * PDE.parSpaceGrad ψ z i))) (U ×ˢ I) ∧
+    (∫ z in U ×ˢ I, (χ z * u.toFun z) * caloricOp A ψ z) =
+      -(∫ z in U ×ˢ I, u.toFun z * (ψ z * caloricOp A χ z +
+        ∑ i : Fin d, ∑ j : Fin d, A i j *
+          (PDE.parSpaceGrad χ z i * PDE.parSpaceGrad ψ z j +
+           PDE.parSpaceGrad χ z j * PDE.parSpaceGrad ψ z i))) := by
+  exact integral_constant_caloric_cutoff_of_product_support A u hu χ ψ hχ hψ hχc
+    (tsupport_mul_subset_left.trans hχs)
 
 end QSH
