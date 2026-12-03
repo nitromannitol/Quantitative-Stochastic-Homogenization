@@ -734,8 +734,19 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   unit slope has an affine Dirichlet solution, and every solution with the stated
   affine data and weak equation satisfies the half-ball RMS gradient bound
   `C r^(-min (α(d-s)/2) (β(d-s)))` against the corrected plane from `S.linearize`.
-  The negative-norm terms of (3.85) and identification of the radius with the scale
-  of Theorem 3.8 remain open.
+  `QSH.lemma_3_17_corrector_vector_rates` bounds the unsquared hatted norms of
+  the selected corrector gradient and flux deviation on `B_(r/2)`. The affine
+  half-ball bound uses a cutoff and an integrability exponent above two, and the
+  comparison error uses the gradient RMS bound from (3.90) and ellipticity.
+  `QSH.corrector_energy_rate_scale` gives the `W^{-2,1}` bound on the same
+  half-ball domain for the actual corrected energy relative to
+  `e · (homogenizedMatrix P)e / 2`. The energy error is bounded using
+  normalized gradient RMS norms and the quadratic radius factor. Each theorem
+  has one measurable `Os` scale and one almost-sure event for every eligible
+  radius and unit slope, for `d ≥ 2`, `Λ > 1` and `0 < s < d`. The exponent
+  coefficients are chosen before `s` and the prefactors may depend on `s`.
+  The `W^{-1,1}` energy interpolation and identification with the scale of
+  Theorem 3.8 remain open.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
