@@ -239,8 +239,8 @@ theorem measurable_setIntegral_toFun_comp {U : Set (Vec d)} (hUo : IsOpen U)
     rw [hzero]; exact le_max_right _ _
   have hG's : ∀ x, G' x ∈ s := fun x => by
     by_cases h : euclideanNorm (G x) ≤ R
-    · simp only [G', h, if_true]; exact h.trans (le_max_left _ _)
-    · simp only [G', h, if_false]; exact h0s
+    · simp only [G', h, ite_true]; exact h.trans (le_max_left _ _)
+    · simp only [G', h, ite_false]; exact h0s
   let gk : ℕ → SimpleFunc (Vec d) (Vec d) := fun n => SimpleFunc.approxOn G' hG' s 0 h0s n
   have hEq : ∀ L : Lagrangian d Λ K, ∫ x in U, L.toFun (G x) x = ∫ x in U, L.toFun (G' x) x :=
     fun L => setIntegral_congr_fun hUo.measurableSet fun x hx => by rw [hG'U x hx]
@@ -249,7 +249,7 @@ theorem measurable_setIntegral_toFun_comp {U : Set (Vec d)} (hUo : IsOpen U)
   refine measurable_of_tendsto_metrizable
     (f := fun (n : ℕ) (L : Lagrangian d Λ K) => ∫ x in U, L.toFun (gk n x) x)
     (fun n => measurable_setIntegral_toFun_simple hUo hUb (gk n)) (tendsto_pi_nhds.2 fun L => ?_)
-  haveI : IsFiniteMeasure (volume.restrict U) :=
+  have : IsFiniteMeasure (volume.restrict U) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact hUb.measure_lt_top⟩
   refine tendsto_integral_of_dominated_convergence
     (fun _ => |Λ| / 2 * R' ^ 2 + |K| * R') (fun n => ?_) (integrable_const _) (fun n => ?_)
