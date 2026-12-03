@@ -694,10 +694,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   covering every unit slope and every affine-boundary solution above one scale.
   `QSH.affine_dirichlet_physical_scale` transports the estimate to `B_r` for
   `d ≥ 2` and `Λ > 1`, with a zero-boundary affine residual and a weakly
-  divergence-free flux. The pullback uses `R = 2r`. Both hatted vector norms
-  use the sum of the component norms. Each gains a factor `R` before squaring,
-  as does the scalar RMS. The unsquared `W^{-2,1}` norm of the energy difference
-  gains `R²`. The bound is `R² C R^{-α(d-s)}`, with `C` allowed to depend on `s`.
+  divergence-free flux. The pullback uses `R = 2r`. The scalar RMS scales by `R`.
+  Each hatted vector norm sums the component norms and is bounded by `R` times
+  its reference-ball norm before squaring. The unsquared `W^{-2,1}` norm of the
+  energy difference is bounded by `R²` times its reference-ball norm.
+  The bound is `R² C R^{-α(d-s)}`, with `C` allowed to depend on `s`.
   One scale and one almost-sure event work for all eligible radii and unit slopes.
   The comparison used in (3.90) before substituting the random rates is
   `QSH.Corrector.ae_dirichlet_comparison` (`Ch03/Sec04/CorrectorDirichletComparison.lean`).
