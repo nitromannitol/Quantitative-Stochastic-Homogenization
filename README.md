@@ -94,13 +94,13 @@ declaration and module. By chapter:
 | 8 | Estimates for Parabolic Problems | 19 | 1 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 3 | 1 |
-| 11 | Nonlinear Equations | 12 | 1 | 1 |
+| 11 | Nonlinear Equations | 12 | 2 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **76** | **28** |
+| | **Total** | **226** | **77** | **27** |
 
 **Proved.**
 
@@ -124,7 +124,8 @@ declaration and module. By chapter:
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Definition 10.2,
   Proposition 10.3 and Lemma 10.9.
 - **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
-  equation (Lemma 11.1).
+  equation (Lemma 11.1) and the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
+  convex sets).
 - **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
   the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
   the global Caccioppoli estimate (Lemma C.8), and Lemmas D.3, D.4 and E.6.
@@ -163,7 +164,7 @@ declaration and module. By chapter:
   Chapter 8 has proved Lemma 8.1 and the cylinder oscillation restriction used in Lemma 8.9.
   The caloric comparison and iteration for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
-  Chapter 11 has Lemma 11.1, with Lemma 11.2 in progress.
+  Chapter 11 has Lemmas 11.1 and 11.2; Sections 11.3 to 11.5 are not started.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
   results of Appendices B and C are in progress.
 

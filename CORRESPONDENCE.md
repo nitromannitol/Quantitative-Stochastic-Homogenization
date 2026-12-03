@@ -2344,4 +2344,5 @@ side is $O(L^{-2})$.
   functions satisfying (11.23) are unique up to an additive constant (the book says "unique" for the
   first). In (11.23) the function `v` and the tests `w` range over `L(U) ∩ H¹(U)`, where the integrals
   are defined. (11.26) and (11.27) are stated as the differentiability of `μ(U, ·)` and `μ*(U, ·)`
-  with the given gradients.
+  with the given gradients. The constant of (11.19) and (11.20) depends on `Λ` only (the proof
+  gives `C = 4Λ³`) and is chosen before `d`.
