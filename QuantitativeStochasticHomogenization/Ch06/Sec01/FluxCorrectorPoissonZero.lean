@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPoissonSlopes
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxPotentialIdentification
+import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectorTensorIdentity
 
 /-!
 # The weak Poisson equation at zero slope
