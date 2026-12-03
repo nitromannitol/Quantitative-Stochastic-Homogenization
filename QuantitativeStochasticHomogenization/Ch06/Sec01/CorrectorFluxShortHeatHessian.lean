@@ -16,6 +16,7 @@ namespace QSH
 
 variable {d : ℕ} {K : ℝ} {P : Measure (CoefficientField d K)} {e : Vec d}
 
+set_option maxHeartbeats 800000 in
 /-- The kernel form of a scalar flux Hessian is jointly measurable in time and coefficient. -/
 theorem measurable_representativeFlux_heatHessianKernel (φ : Corrector P e)
     (i j k : Fin d) (x : Vec d) :
@@ -114,7 +115,8 @@ theorem exists_corrector_flux_short_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
       refine (integral_mono_of_nonneg (Eventually.of_forall fun _ => abs_nonneg _)
         (hGauss.1.const_mul ((2 : ℝ) ^ ((d : ℝ) / 2) * (2 / T)))
         (Eventually.of_forall fun y => ?_)).trans ?_
-      · rw [abs_mul, ← mul_assoc]
+      · dsimp only
+        rw [abs_mul, ← mul_assoc]
         exact mul_le_mul_of_nonneg_right (abs_heatHessian_le ht i j (z - y)) (abs_nonneg _)
       · rw [integral_const_mul]
         exact mul_le_mul_of_nonneg_left hGauss.2 (by positivity)

@@ -65,7 +65,7 @@ theorem exists_eLpNorm_heatHessianWindow_poly_bound {f : Vec d → ℝ}
         (hy.trans_le (by linarith) : euclideanNorm (y - 0) < 2 * R)
     have hp : ENNReal.ofReal ((2 : ℝ) ^ d) ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal ((2 : ℝ) ^ d) := by
       rw [← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num : 0 ≤ (1 / 2 : ℝ))]
-      exact ENNReal.ofReal_le_ofReal (Real.rpow_le_self_of_one_le (by positivity) (by norm_num))
+      exact ENNReal.ofReal_le_ofReal (Real.rpow_le_self_of_one_le (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)) (by norm_num))
     have hVr := ENNReal.rpow_le_rpow hvol (show 0 ≤ (1 / 2 : ℝ) by norm_num)
     rw [ENNReal.mul_rpow_of_nonneg _ _ (show 0 ≤ (1 / 2 : ℝ) by norm_num)] at hVr
     calc
@@ -74,7 +74,8 @@ theorem exists_eLpNorm_heatHessianWindow_poly_bound {f : Vec d → ℝ}
       _ ≤ 2 * ((ENNReal.ofReal ((2 : ℝ) ^ d) * V) * ENNReal.ofReal U) :=
         mul_le_mul_right (mul_le_mul_left (hVr.trans (mul_le_mul_left hp _)) _) _
       _ = _ := by
-        rw [N, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2),
+        dsimp only [N]
+        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2),
           ENNReal.ofReal_ofNat]
         ac_rfl
   have hCp : 0 ≤ C * B * Real.log (L ^ 2) :=

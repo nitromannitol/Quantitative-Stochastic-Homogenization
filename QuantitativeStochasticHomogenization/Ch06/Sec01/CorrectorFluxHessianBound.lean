@@ -95,7 +95,7 @@ theorem exists_corrector_flux_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
   have hh' := hh.of_le_ae hm (hgood.mono fun a ha => by
     have heq := heatHessianConv_add_const hT₀ i j x
       ((ha.moments k).integrable_heatHessian_mul hT₀ i j (ha.measurable k) x) (-c)
-    simpa only [F, sub_eq_add_neg, heq, le_refl])
+    simp only [F, sub_eq_add_neg, heq, le_refl])
   have hscale :
       (2 : ℝ) ^ ((d : ℝ) / 2) * (2 / t) * (C₀ * r ^ (-((d : ℝ) / 2))) =
         D * T ^ (-(1 + (d : ℝ) / 4)) := by

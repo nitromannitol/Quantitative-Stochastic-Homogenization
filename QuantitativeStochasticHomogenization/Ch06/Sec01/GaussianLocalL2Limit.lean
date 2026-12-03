@@ -22,7 +22,8 @@ private theorem euclideanHeatKernel_eq_mul_double {t : ℝ} (ht : 0 < t) (z : Ve
         euclideanHeatKernel (2 * t) z := by
   unfold euclideanHeatKernel
   have htime : 4 * Real.pi * (2 * t) = 2 * (4 * Real.pi * t) := by ring
-  rw [htime, Real.mul_rpow (by norm_num) (by positivity)]
+  rw [htime, Real.mul_rpow (x := (2 : ℝ)) (y := 4 * Real.pi * t)
+    (by norm_num) (by positivity)]
   have hpow :
       (2 : ℝ) ^ ((d : ℝ) / 2) * (2 : ℝ) ^ (-(d : ℝ) / 2) = 1 := by
     rw [← Real.rpow_add (by norm_num), show (d : ℝ) / 2 + -(d : ℝ) / 2 = 0 by ring,
@@ -79,7 +80,7 @@ private theorem gaussian_pairing_on_ball_le {t R : ℝ} (ht : 0 < t) (x : Vec d)
 /-- Gaussian convolution commutes with local L² limits under uniform larger-time Gaussian mass
 bounds on the differences. -/
 theorem tendsto_heatConv_of_local_L2 {u : Vec d → ℝ} {v : ℕ → Vec d → ℝ}
-    {t B : ℝ} (ht : 0 < t) (hB : 0 ≤ B) (x : Vec d)
+    {t B : ℝ} (ht : 0 < t) (_hB : 0 ≤ B) (x : Vec d)
     (hu : Integrable fun y => euclideanHeatKernel t (x - y) * u y)
     (hv : ∀ m, Integrable fun y => euclideanHeatKernel t (x - y) * v m y)
     (hd : ∀ m R, MemLp (fun y => v m y - u y) 2 (volume.restrict (ball 0 R)))
@@ -136,11 +137,13 @@ theorem tendsto_heatConv_of_local_L2 {u : Vec d → ℝ} {v : ℕ → Vec d → 
   rw [← integral_sub (hv m) hu]
   let f : Vec d → ℝ := fun y => euclideanHeatKernel t (x - y) * |v m y - u y|
   have hF : Integrable f := ((hv m).sub hu).abs.congr (Eventually.of_forall fun y => by
+    dsimp only [f]
     rw [← mul_sub, abs_mul, abs_of_nonneg (euclideanHeatKernel_nonneg ht.le _)])
   have hInt :
       |∫ y, euclideanHeatKernel t (x - y) * v m y - euclideanHeatKernel t (x - y) * u y| ≤
         ∫ y, f y := by
     refine abs_integral_le_integral_abs.trans_eq (integral_congr_ae (Eventually.of_forall fun y => ?_))
+    dsimp only [f]
     rw [← mul_sub, abs_mul, abs_of_nonneg (euclideanHeatKernel_nonneg ht.le _)]
   have hnear := gaussian_pairing_on_ball_le ht x (hd m R)
   have htail :
@@ -152,6 +155,7 @@ theorem tendsto_heatConv_of_local_L2 {u : Vec d → ℝ} {v : ℕ → Vec d → 
           mul_nonneg (euclideanHeatKernel_nonneg ht.le _) (abs_nonneg _))
           ((hmass m).1.const_mul _).integrableOn ?_
         filter_upwards [ae_restrict_mem (measurableSet_ball_zero R).compl] with y hy
+        dsimp only [f]
         rw [← mul_assoc]
         exact mul_le_mul_of_nonneg_right (hfar y hy) (abs_nonneg _)
       _ ≤ _ := by

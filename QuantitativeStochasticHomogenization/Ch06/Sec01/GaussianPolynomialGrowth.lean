@@ -64,8 +64,11 @@ theorem exists_lintegral_mul_heatKernel_le_of_ball_mass (n : ℕ) {M t : ℝ}
         apply mul_le_mul_right
         refine (mul_le_mul_right (ofReal_exp_le_shells hs hx) (f y)).trans ?_
         rw [mul_add, hind, ← ENNReal.tsum_mul_left]
-        apply add_le_add_left
-        exact le_of_eq (tsum_congr fun k => by rw [G, ← hind]; ring)
+        apply add_le_add_right
+        exact le_of_eq (tsum_congr fun k => by
+          dsimp only [G]
+          rw [← hind]
+          ring)
   have htwo : 1 ≤ 2 * r := by linarith
   have hrk (k : ℕ) : 1 ≤ ((k : ℝ) + 3) * r :=
     hr.trans (le_mul_of_one_le_left hr0 (one_le_natCast_add_three k))
@@ -79,7 +82,8 @@ theorem exists_lintegral_mul_heatKernel_le_of_ball_mass (n : ℕ) {M t : ℝ}
         (ENNReal.ofReal (M * (2 * r) ^ n) +
         ∑' k, ENNReal.ofReal (M * r ^ n * (w k * ((k : ℝ) + 3) ^ n))) := by
       refine mul_le_mul_right (add_le_add (hball _ htwo) (ENNReal.tsum_le_tsum fun k => ?_)) _
-      rw [G, lintegral_const_mul _ (hg _)]
+      dsimp only [G]
+      rw [lintegral_const_mul _ (hg _)]
       refine (mul_le_mul_right (hball _ (hrk k)) _).trans_eq ?_
       rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, mul_pow]
       congr 1
