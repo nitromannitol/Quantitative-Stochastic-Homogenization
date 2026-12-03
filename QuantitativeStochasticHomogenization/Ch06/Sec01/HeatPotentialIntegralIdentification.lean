@@ -63,8 +63,13 @@ theorem HeatFormulaHypotheses.ae_heatSelectedPotential_eq_integral {g : Vec d �
     (∫ t in Ioi (0 : ℝ), |heatGradConv t i (fun y => g y j) x|) +
       ∫ t in Ioi (0 : ℝ), |heatGradConv t j (fun y => g y i) x|
   have hB : Integrable B μ := by
-    simpa only [B, μ, Real.norm_eq_abs, Pi.add_apply] using
-      ((hInt 1 i j).norm.integral_prod_left.add (hInt 1 j i).norm.integral_prod_left)
+    have h₁ : Integrable (fun x => ∫ t in Ioi (0 : ℝ),
+        |heatGradConv t i (fun y => g y j) x|) μ := by
+      simpa only [μ, Real.norm_eq_abs] using (hInt 1 i j).norm.integral_prod_left
+    have h₂ : Integrable (fun x => ∫ t in Ioi (0 : ℝ),
+        |heatGradConv t j (fun y => g y i) x|) μ := by
+      simpa only [μ, Real.norm_eq_abs] using (hInt 1 j i).norm.integral_prod_left
+    exact h₁.add h₂
   have hGB (n : ℕ) : ∀ᵐ x ∂μ, ‖G n x‖ ≤ B x := by
     filter_upwards [(hInt 1 i j).prod_right_ae, (hInt 1 j i).prod_right_ae] with x hi hj
     change ‖heatPotentialTruncation g n i j x‖ ≤ B x

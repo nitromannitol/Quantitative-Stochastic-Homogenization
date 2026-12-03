@@ -61,7 +61,7 @@ def FluxCorrector.stationaryHeatRepresentative (hd : 2 ≤ d) (S : FluxCorrector
     intro i j
     obtain ⟨c, hc⟩ := ha i j
     apply hasWeakGradient_congr_ae isOpen_univ (hasWeakGradient_sub_const univ (hw i j) c)
-      (ae_eq_refl _)
+      ?_ (ae_eq_refl _)
     rw [Measure.restrict_univ]
     filter_upwards [hc] with x hx
     rw [hx, add_sub_cancel_right]
@@ -70,7 +70,7 @@ def FluxCorrector.stationaryHeatRepresentative (hd : 2 ≤ d) (S : FluxCorrector
       S.locally_square_integrable] with a ha hs
     intro R hR i j
     obtain ⟨c, hc⟩ := ha i j
-    refine ⟨((hs R hR i j).1.sub (memLp_const c)).congr ?_, (hs R hR i j).2⟩
+    refine ⟨MemLp.ae_eq ?_ ((hs R hR i j).1.sub (memLp_const c)), (hs R hR i j).2⟩
     filter_upwards [ae_restrict_of_ae hc] with x hx
     change S.potential a x i j - c = φ.fluxHeatPotential a x i j
     rw [hx, add_sub_cancel_right]

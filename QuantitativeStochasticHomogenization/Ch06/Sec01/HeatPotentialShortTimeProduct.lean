@@ -40,10 +40,11 @@ theorem integrable_prod_shortTime_heatGradConv {d : ℕ} {F : Vec d → ℝ}
     _ ≤ ∫⁻ x, A x ^ 2 + 1 ∂μ := by
       apply lintegral_mono
       intro x
+      change A x ≤ A x ^ 2 + 1
       by_cases h : A x ≤ 1
-      · exact h.trans (le_add_of_nonneg_left (zero_le _))
+      · exact h.trans (le_add_of_nonneg_left zero_le)
       · rw [pow_two]
-        exact (le_mul_of_one_le_right (zero_le _) (le_of_not_ge h)).trans
+        exact (le_mul_of_one_le_right zero_le (le_of_not_ge h)).trans
           (le_add_of_nonneg_right zero_le_one)
     _ = (∫⁻ x, A x ^ 2 ∂μ) + μ univ := by
       rw [lintegral_add_left (hA.pow_const 2), lintegral_const, one_mul]

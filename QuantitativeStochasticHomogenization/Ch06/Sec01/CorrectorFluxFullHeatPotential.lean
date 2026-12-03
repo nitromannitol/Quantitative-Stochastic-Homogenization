@@ -38,7 +38,8 @@ theorem Corrector.ae_integrable_prod_heatGradConv {d : ℕ} (hd : 3 ≤ d)
     let : IsFiniteMeasure (μ n) := isFiniteMeasure_restrict.mpr
       (volume_ball_zero_lt_top (d := d) _).ne
     have hm : 0 < (μ n).real univ := by
-      rw [measureReal_def, μ, Measure.restrict_apply_univ]
+      change 0 < (volume.restrict (ball (0 : Vec d) ((n : ℝ) + 2))).real univ
+      rw [measureReal_def, Measure.restrict_apply_univ]
       exact ENNReal.toReal_pos (volume_ball_zero_pos (d := d) (by positivity)).ne'
         (volume_ball_zero_lt_top (d := d) _).ne
     exact φ.ae_integrable_prod_largeTime_heatGradConv hd hK hP he i k le_rfl (μ n) hm
@@ -54,7 +55,7 @@ theorem Corrector.ae_integrable_prod_heatGradConv {d : ℕ} (hd : 3 ≤ d)
   have hball (R : ℝ) (hR : 1 ≤ R) :
       ∫⁻ y in ball 0 R, ‖f y‖ₑ ^ 2 ≤ ENNReal.ofReal (M * R ^ d) := by
     simpa [M, f, F, representativeFlux] using hya.2 k R hR
-  have hr : (1 : ℝ) ≤ (n : ℝ) + 2 := by positivity
+  have hr : (1 : ℝ) ≤ (n : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
   have htr : (2 : ℝ) ≤ ((n : ℝ) + 2) ^ 2 := by nlinarith [Nat.cast_nonneg (α := ℝ) n]
   let ν : Measure ℝ := volume.restrict (Ioc 0 2)
   have hshort : Integrable (fun p : Vec d × ℝ => heatGradConv p.2 i F p.1) ((μ n).prod ν) := by
