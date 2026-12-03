@@ -1958,8 +1958,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   gives integrability of the heat pairings and the pointwise `O₂` bound in
   (5.38) when the heat scale is at least the side length. The spatial factor
   uses the distance `max (‖y‖∞ - 1) 0` and the bound uses a positive variance
-  envelope even when the actual variance vanishes. The heat maximum and
-  convergence across levels remain open.
+  envelope even when the actual variance vanishes.
+  `QSH.WhiteNoise.abs_unitCubeHeatHaarIncrement_le_dyadicMesh_of_time_lower_bound`
+  bounds each spatial value by the value at a lattice-cell center plus a measurable
+  error using the same Gaussian coordinates. The mesh width is `2^(-(2+d/2)n)`.
+  `QSH.WhiteNoise.osBound_unitCubeHeatHaarMeshError` bounds this error by
+  `O₂(C(d) 2^(-n) t^(-(d+2)/4))` for `0<t≤1`. Together the estimates cover the
+  approximation and error in (5.41)–(5.43) for `2^(-2n)≤t≤1`. The lattice
+  maximum in (5.40) and convergence across levels remain open.
 - For (5.35), `QSH.osBound_gaussian_maximum` bounds the maximum of the absolute values of
   finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
   The proof bounds both tails and takes a union bound, so independence is unnecessary.
