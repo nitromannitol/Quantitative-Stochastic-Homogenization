@@ -10,7 +10,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 11.3, for a law `P` of Lagrangians satisfying `LagrangianLawHypotheses`:
 
 * `integrable_mu_triadicCube`: `L ↦ μ(□ₙ, p)` is integrable, being measurable and bounded;
-* `integral_mu_partitionCube`: by stationarity, every subcube `z + □ₙ` of `□ₙ₊₁` has the
+* `integral_mu_partitionCube`: by stationarity, every subcube `z + □ₙ ⊆ □_{n+r}` has the
   same expected `μ(·, p)` as `□ₙ`;
 * `tau_nonneg`: `τₙ(p) ≥ 0`, (11.42), from the subadditivity (11.21) and stationarity;
 * `tendsto_integral_mu_effLagrangian`: `E[μ(□ₙ, p)] → L̄(p)`, (11.39).
@@ -57,22 +57,22 @@ theorem integrable_mu_triadicCube {P : Measure (Lagrangian d Λ K)}
 
 /-- The translate identity: the subcube average is the unit-cube one at a translated
 Lagrangian. -/
-private theorem mu_partitionCube_eq (n : ℕ) (k : Fin d → Fin (3 ^ 1)) (p : Vec d)
+private theorem mu_partitionCube_eq (n : ℕ) {r : ℕ} (k : Fin d → Fin (3 ^ r)) (p : Vec d)
     (L : Lagrangian d Λ K) :
-    L.mu (partitionCube n 1 k) p =
-      (L.translate (latticeShift (partitionCenter n 1 k))).mu (triadicCube d n) p :=
+    L.mu (partitionCube n r k) p =
+      (L.translate (latticeShift (partitionCenter n r k))).mu (triadicCube d n) p :=
   (L.mu_translate _ _ p).symm
 
-/-- Stationarity: the subcubes of `□ₙ₊₁` have the same expected `μ` as `□ₙ`. -/
+/-- Stationarity: the subcubes `z + □ₙ ⊆ □_{n+r}` have the same expected `μ` as `□ₙ`. -/
 theorem integral_mu_partitionCube {P : Measure (Lagrangian d Λ K)}
-    (hP : LagrangianLawHypotheses P) (n : ℕ) (k : Fin d → Fin (3 ^ 1)) (p : Vec d) :
-    ∫ L, L.mu (partitionCube n 1 k) p ∂P = ∫ L, L.mu (triadicCube d n) p ∂P := by
+    (hP : LagrangianLawHypotheses P) (n : ℕ) {r : ℕ} (k : Fin d → Fin (3 ^ r)) (p : Vec d) :
+    ∫ L, L.mu (partitionCube n r k) p ∂P = ∫ L, L.mu (triadicCube d n) p ∂P := by
   have hm : Measurable (fun L : Lagrangian d Λ K => L.mu (triadicCube d n) p) :=
     (measurable_mu (Λ := Λ) (K := K) (isOpen_triadicCube n) (isBounded_triadicCube_aux n)
       p).mono (lagrangianLocalSigma_le _) le_rfl
   simp_rw [mu_partitionCube_eq]
   rw [← integral_map (Lagrangian.measurable_translate _).aemeasurable hm.aestronglyMeasurable,
-    hP.2.1 (partitionCenter n 1 k)]
+    hP.2.1 (partitionCenter n r k)]
 
 private theorem integrable_mu_partitionCube {P : Measure (Lagrangian d Λ K)}
     (hP : LagrangianLawHypotheses P) (n : ℕ) (k : Fin d → Fin (3 ^ 1)) (p : Vec d) :

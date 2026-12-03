@@ -9,7 +9,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 11.3, for a law `P` of Lagrangians satisfying `LagrangianLawHypotheses`:
 
 * `integrable_muStar_triadicCube`: `L ↦ μ*(□ₙ, q)` is integrable, being measurable and bounded;
-* `integral_muStar_partitionCube`: by stationarity, every subcube `z + □ₙ` of `□ₙ₊₁` has the
+* `integral_muStar_partitionCube`: by stationarity, every subcube `z + □ₙ ⊆ □_{n+r}` has the
   same expected `μ*(·, q)` as `□ₙ`;
 * `tauStar_nonneg`: `τₙ*(q) ≥ 0`, (11.42), from the subadditivity (11.21) and stationarity;
 * `integrable_gradient_muStar_triadicCube`: the mean gradient
@@ -51,20 +51,20 @@ theorem integrable_muStar_triadicCube {P : Measure (Lagrangian d Λ K)}
 
 /-- The translate identity: the subcube average is the unit-cube one at a translated
 Lagrangian. -/
-private theorem muStar_partitionCube_eq (n : ℕ) (k : Fin d → Fin (3 ^ 1)) (q : Vec d)
+private theorem muStar_partitionCube_eq (n : ℕ) {r : ℕ} (k : Fin d → Fin (3 ^ r)) (q : Vec d)
     (L : Lagrangian d Λ K) :
-    L.muStar (partitionCube n 1 k) q =
-      (L.translate (latticeShift (partitionCenter n 1 k))).muStar (triadicCube d n) q :=
+    L.muStar (partitionCube n r k) q =
+      (L.translate (latticeShift (partitionCenter n r k))).muStar (triadicCube d n) q :=
   (L.muStar_translate _ _ q).symm
 
-/-- Stationarity: the subcubes of `□ₙ₊₁` have the same expected `μ*` as `□ₙ`. -/
+/-- Stationarity: the subcubes `z + □ₙ ⊆ □_{n+r}` have the same expected `μ*` as `□ₙ`. -/
 theorem integral_muStar_partitionCube {P : Measure (Lagrangian d Λ K)}
-    (hP : LagrangianLawHypotheses P) (n : ℕ) (k : Fin d → Fin (3 ^ 1)) (q : Vec d) :
-    ∫ L, L.muStar (partitionCube n 1 k) q ∂P = ∫ L, L.muStar (triadicCube d n) q ∂P := by
+    (hP : LagrangianLawHypotheses P) (n : ℕ) {r : ℕ} (k : Fin d → Fin (3 ^ r)) (q : Vec d) :
+    ∫ L, L.muStar (partitionCube n r k) q ∂P = ∫ L, L.muStar (triadicCube d n) q ∂P := by
   simp_rw [muStar_partitionCube_eq]
   rw [← integral_map (Lagrangian.measurable_translate _).aemeasurable
     (measurable_muStar_triadicCube n q).aestronglyMeasurable,
-    hP.2.1 (partitionCenter n 1 k)]
+    hP.2.1 (partitionCenter n r k)]
 
 private theorem integrable_muStar_partitionCube {P : Measure (Lagrangian d Λ K)}
     (hP : LagrangianLawHypotheses P) (n : ℕ) (k : Fin d → Fin (3 ^ 1)) (q : Vec d) :

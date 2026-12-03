@@ -10,8 +10,8 @@ Lemma 2.13. For a law `P` of Lagrangians satisfying `LagrangianLawHypotheses`:
 
 * `measurable_gradient_muStar_localSigma`: the mean gradient `L ↦ D_q μ*(U, q)ᵢ = ⨍_U ∂ᵢu(·, U, q)`
   is `F_U`-measurable for a bounded open convex `U`;
-* `vecVariance_gradient_muStar_partitionCube`: by stationarity, the mean gradients on the subcubes
-  of `□ₙ₊₁` have the variance of the mean gradient on `□ₙ`;
+* `vecVariance_gradient_muStar_partitionCube`: by stationarity, the mean gradients on the
+  subcubes `z + □ₙ ⊆ □_{n+r}` have the variance of the mean gradient on `□ₙ`;
 * `indepFun_gradient_muStar_corner`: for `n ≥ 1`, the mean gradients on two opposite corner
   subcubes of `□ₙ₊₁`, which are at distance at least `3ⁿ > 1`, are independent.
 -/
@@ -94,34 +94,35 @@ private theorem measurable_gradient_muStar_triadicCube (n : ℕ) (q : Vec d) (i 
   (measurable_gradient_muStar_localSigma (isOpen_triadicCube n) (isBounded_triadicCube n)
     (convex_pi fun _ _ => convex_Ioo _ _) q i).mono (lagrangianLocalSigma_le _) le_rfl
 
-/-- The mean gradient on a subcube `z + □ₙ` is that of `□ₙ` at the translated Lagrangian. -/
-private theorem gradient_muStar_partitionCube_eq (n : ℕ) (k : Fin d → Fin (3 ^ 1)) (q : Vec d)
-    (L : Lagrangian d Λ K) :
-    gradient (L.muStar (partitionCube n 1 k)) q =
-      gradient ((L.translate (latticeShift (partitionCenter n 1 k))).muStar
+/-- The mean gradient on a subcube `z + □ₙ ⊆ □_{n+r}` is that of `□ₙ` at the translated
+Lagrangian. -/
+private theorem gradient_muStar_partitionCube_eq (n : ℕ) {r : ℕ} (k : Fin d → Fin (3 ^ r))
+    (q : Vec d) (L : Lagrangian d Λ K) :
+    gradient (L.muStar (partitionCube n r k)) q =
+      gradient ((L.translate (latticeShift (partitionCenter n r k))).muStar
         (triadicCube d n)) q := by
   congr 1
   funext q'
   exact (L.muStar_translate _ _ q').symm
 
-/-- Stationarity: the mean gradients on the subcubes of `□ₙ₊₁` have the variance of the mean
-gradient on `□ₙ`. -/
+/-- Stationarity: the mean gradients on the subcubes `z + □ₙ ⊆ □_{n+r}` have the variance of the
+mean gradient on `□ₙ`. -/
 theorem vecVariance_gradient_muStar_partitionCube {P : Measure (Lagrangian d Λ K)}
-    (hP : LagrangianLawHypotheses P) (n : ℕ) (k : Fin d → Fin (3 ^ 1)) (q : Vec d) :
-    vecVariance P (fun L : Lagrangian d Λ K => gradient (L.muStar (partitionCube n 1 k)) q) =
+    (hP : LagrangianLawHypotheses P) (n : ℕ) {r : ℕ} (k : Fin d → Fin (3 ^ r)) (q : Vec d) :
+    vecVariance P (fun L : Lagrangian d Λ K => gradient (L.muStar (partitionCube n r k)) q) =
       vecVariance P (fun L : Lagrangian d Λ K => gradient (L.muStar (triadicCube d n)) q) := by
   simp_rw [gradient_muStar_partitionCube_eq n k q]
-  have hT : AEMeasurable (Lagrangian.translate (latticeShift (partitionCenter n 1 k))) P :=
+  have hT : AEMeasurable (Lagrangian.translate (latticeShift (partitionCenter n r k))) P :=
     (Lagrangian.measurable_translate (Λ := Λ) (K := K) _).aemeasurable
-  have hm : ∀ i, ∫ L, gradient ((L.translate (latticeShift (partitionCenter n 1 k))).muStar
+  have hm : ∀ i, ∫ L, gradient ((L.translate (latticeShift (partitionCenter n r k))).muStar
       (triadicCube d n)) q i ∂P = ∫ L, gradient (L.muStar (triadicCube d n)) q i ∂P := fun i => by
     rw [← integral_map hT (measurable_gradient_muStar_triadicCube n q i).aestronglyMeasurable,
-      hP.2.1 (partitionCenter n 1 k)]
+      hP.2.1 (partitionCenter n r k)]
   unfold vecVariance
   refine Finset.sum_congr rfl fun i _ => ?_
   simp_rw [hm]
   rw [← integral_map hT (((measurable_gradient_muStar_triadicCube n q i).sub_const _).pow_const
-    2).aestronglyMeasurable, hP.2.1 (partitionCenter n 1 k)]
+    2).aestronglyMeasurable, hP.2.1 (partitionCenter n r k)]
 
 /-- The opposite corner subcubes `3ⁿ(0 - 1) + □ₙ` and `3ⁿ(2 - 1) + □ₙ` of `□ₙ₊₁` are at distance
 at least `3ⁿ`. -/
