@@ -30,7 +30,7 @@ theorem exists_fluxCorrector_gradient_unitBall_tail_of_unit_ellipticity (d : ℕ
                 vectorRms volume (ball 0 1) (S.grad a i j) ≤ W a := by
   refine ⟨1, 1, by norm_num, by norm_num, ?_⟩
   intro P hP
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   refine ⟨fun _ => 0, fun _ => le_rfl, osBound_zero (by norm_num) zero_lt_one, ?_⟩
   intro e _ φ S
   filter_upwards [S.ae_grad_eq_zero_of_unit_ellipticity hd] with a ha
@@ -40,7 +40,6 @@ theorem exists_fluxCorrector_gradient_unitBall_tail_of_unit_ellipticity (d : ℕ
     filter_upwards [ae_restrict_of_ae ha] with x hx
     simp [hx i j, euclideanSq, dot]
   refine ⟨(integrable_zero _ _ _).congr hz.symm, ?_⟩
-  change vectorRms volume (ball 0 1) (S.grad a i j) ≤ 0
   rw [vectorRms, average_congr hz, average_zero, Real.sqrt_zero]
 
 /-- At unit ellipticity the actual Gaussian pairing is spatially integrable almost surely
@@ -55,7 +54,7 @@ theorem exists_fluxCorrector_gradient_gaussian_decay_of_unit_ellipticity (d : �
             (C * r ^ (-((d : ℝ) / 2))) := by
   refine ⟨1, zero_lt_one, ?_⟩
   intro P hP e _ φ S i j x r hr
-  letI : IsProbabilityMeasure P := hP
+  let : IsProbabilityMeasure P := hP
   have hkernel : Measurable (fun p : CoefficientField d 1 × Vec d => heatKernel x r p.2) := by
     change Measurable (fun p : CoefficientField d 1 × Vec d =>
       euclideanHeatKernel (r ^ 2) (p.2 - x))
