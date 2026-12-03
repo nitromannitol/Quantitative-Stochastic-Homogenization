@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorGaussianDecay
+import QuantitativeStochasticHomogenization.Ch04.Sec03.AverageMeasurability
 
 /-!
 # Large-time flux-corrector gradient bounds
@@ -14,6 +15,36 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ} {K : ℝ} {P : Measure (CoefficientField d K)} {e : Vec d}
+
+private theorem measurable_gaussian_kernel_param {Ω : Type*} [MeasurableSpace Ω] :
+    Measurable fun q : ((Vec d × ℝ) × Ω) × Vec d =>
+      heatKernel q.1.1.1 q.1.1.2 q.2 := by
+  unfold heatKernel euclideanHeatKernel euclideanSq dot
+  fun_prop
+
+private theorem measurable_gaussian_field_param {Ω : Type*} [MeasurableSpace Ω]
+    {F : Ω → Vec d → Vec d} (hF : Measurable fun p : Ω × Vec d => F p.1 p.2) :
+    Measurable fun q : ((Vec d × ℝ) × Ω) × Vec d => F q.1.2 q.2 := by
+  have h : Measurable fun q : ((Vec d × ℝ) × Ω) × Vec d => (q.1.2, q.2) :=
+    (measurable_snd.comp measurable_fst).prodMk measurable_snd
+  exact hF.comp h
+
+private theorem measurable_gaussian_vector_average {Ω : Type*} [MeasurableSpace Ω]
+    {F : Ω → Vec d → Vec d} (hF : Measurable fun p : Ω × Vec d => F p.1 p.2) :
+    Measurable fun p : (Vec d × ℝ) × Ω =>
+      ∫ y, heatKernel p.1.1 p.1.2 y • F p.2 y := by
+  have h := (measurable_gaussian_kernel_param (d := d) (Ω := Ω)).smul
+    (measurable_gaussian_field_param hF)
+  exact (h.stronglyMeasurable.integral_prod_right' (ν := (volume : Measure (Vec d)))).measurable
+
+/-- Gaussian averages of the flux-corrector gradient are jointly measurable. -/
+theorem measurable_fluxCorrector_gradient_gaussian (φ : Corrector P e)
+    (S : FluxCorrector φ) (i j : Fin d) :
+    Measurable fun p : (Vec d × ℝ) × CoefficientField d K =>
+      euclideanNorm (∫ y, heatKernel p.1.1 p.1.2 y • S.grad p.2 i j y) := by
+  have h := measurable_gaussian_vector_average
+    (F := fun a y => S.grad a i j y) (S.measurable_grad i j)
+  exact continuous_euclideanNorm.measurable.comp h
 
 /-- Squared Gaussian gradient averages have half the stochastic exponent. -/
 theorem exists_fluxCorrector_gradient_gaussian_square_decay (K s : ℝ)
