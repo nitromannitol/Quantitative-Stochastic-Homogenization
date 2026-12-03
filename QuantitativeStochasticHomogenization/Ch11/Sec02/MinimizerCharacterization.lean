@@ -151,7 +151,7 @@ private theorem isSolution_of_ae_eq {L : Lagrangian d Λ K} {U : Set (Vec d)}
 
 /-- The identity of (11.23) for the minimizer, in integrated form. -/
 private theorem integral_dot_flux_eq_of_isMinimizer {L : Lagrangian d Λ K} {U : Set (Vec d)}
-    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) {p : Vec d} {v' : Vec d → ℝ}
+    (hUb : Bornology.IsBounded U) {p : Vec d} {v' : Vec d → ℝ}
     {g' : Vec d → Vec d} (hmin : L.IsMinimizer U p v' g') {w : Vec d → ℝ} {h : Vec d → Vec d}
     (hw : H1 U w h) (hsol : L.IsSolution U w h) :
     ∫ x in U, dot (g' x) (L.flux (h x) x) = dot p (fun i => ∫ x in U, L.flux (h x) x i) := by
@@ -210,8 +210,8 @@ theorem isSolution_and_forall_iff_exists_isMinimizer {L : Lagrangian d Λ K}
     have hsol' := hmin.isSolution hUb hU0
     have e1 := (setAverage_identity_iff hV p g g).1 (hid v g hv hsol)
     have e2 := (setAverage_identity_iff hV p g g').1 (hid v' g' hv' hsol')
-    have e3 := integral_dot_flux_eq_of_isMinimizer hUb hU0 hmin hv hsol
-    have e4 := integral_dot_flux_eq_of_isMinimizer hUb hU0 hmin hv' hsol'
+    have e3 := integral_dot_flux_eq_of_isMinimizer hUb hmin hv hsol
+    have e4 := integral_dot_flux_eq_of_isMinimizer hUb hmin hv' hsol'
     have hg := hv.2.1
     have hg' := hv'.2.1
     have hf := L.memLp_flux_comp hUt hg
@@ -257,7 +257,7 @@ theorem isSolution_and_forall_iff_exists_isMinimizer {L : Lagrangian d Λ K}
     have hsol' := hmin.isSolution hUb hU0
     have hgg := ae_eq_of_ae_eq_add_const hUo hv hv' hc
     refine ⟨isSolution_of_ae_eq hUt hv hgg hsol', fun w h hw hs => ?_⟩
-    rw [setAverage_identity_iff hV, ← integral_dot_flux_eq_of_isMinimizer hUb hU0 hmin hw hs]
+    rw [setAverage_identity_iff hV, ← integral_dot_flux_eq_of_isMinimizer hUb hmin hw hs]
     refine integral_congr_ae ?_
     filter_upwards [hgg] with x hx
     rw [hx]
