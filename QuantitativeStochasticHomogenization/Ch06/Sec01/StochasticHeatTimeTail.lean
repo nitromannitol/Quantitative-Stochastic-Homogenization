@@ -49,8 +49,12 @@ theorem osBound_abs_integral_Ioi_of_rpow {Ω : Type*} [MeasurableSpace Ω]
     have habs : IntegrableOn (fun t => |F t ω|) (Ioi a) :=
       IntegrableOn.congr_fun hω (fun t ht => by simp only [X, hmax t ht]) measurableSet_Ioi
     have hfω : Measurable (fun t => F t ω) := hF.comp (measurable_id.prodMk measurable_const)
-    exact (integrable_norm_iff hfω.aestronglyMeasurable).mp
-      (by simpa only [Real.norm_eq_abs] using habs)
+    have hfm : AEStronglyMeasurable (fun t => F t ω) (volume.restrict (Ioi a)) :=
+      hfω.aestronglyMeasurable
+    have hn : Integrable (fun t => ‖F t ω‖) (volume.restrict (Ioi a)) := by
+      simp only [Real.norm_eq_abs]
+      exact habs
+    exact (integrable_norm_iff hfm).mp hn
   refine ⟨hI, hsum.of_le ?_ ?_⟩
   · have hFm : Measurable (fun y : Ω × ℝ => F y.2 y.1) := hF.comp measurable_swap
     exact (hFm.stronglyMeasurable.integral_prod_right' (ν := volume.restrict (Ioi a))).measurable.abs

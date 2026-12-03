@@ -16,22 +16,28 @@ namespace QSH
 
 variable {d : ℕ} {K : ℝ} {P : Measure (CoefficientField d K)} {e : Vec d}
 
-set_option maxHeartbeats 800000 in
+private theorem measurable_heatHessianKernel_integral {Ω : Type*} [MeasurableSpace Ω]
+    {f : Ω × Vec d → ℝ} (hf : Measurable f) (i j : Fin d) (x : Vec d) :
+    Measurable (fun p : ℝ × Ω => ∫ y, heatHessianKernel p.1 i j (x - y) * f (p.2, y)) := by
+  have ht : Measurable (fun p : (ℝ × Ω) × Vec d => p.1.1) :=
+    measurable_fst.comp measurable_fst
+  have hy : Measurable (fun p : (ℝ × Ω) × Vec d => x - p.2) :=
+    measurable_const.sub measurable_snd
+  have ha : Measurable (fun p : (ℝ × Ω) × Vec d => p.1.2) :=
+    measurable_snd.comp measurable_fst
+  have hk : Measurable (fun p : (ℝ × Ω) × Vec d => heatHessianKernel p.1.1 i j (x - p.2)) :=
+    (measurable_heatHessianKernel i j).comp (ht.prodMk hy)
+  have hF : Measurable (fun p : (ℝ × Ω) × Vec d => f (p.1.2, p.2)) :=
+    hf.comp (ha.prodMk measurable_snd)
+  exact ((hk.mul hF).stronglyMeasurable.integral_prod_right'
+    (ν := (volume : Measure (Vec d)))).measurable
+
 /-- The kernel form of a scalar flux Hessian is jointly measurable in time and coefficient. -/
 theorem measurable_representativeFlux_heatHessianKernel (φ : Corrector P e)
     (i j k : Fin d) (x : Vec d) :
     Measurable (fun p : ℝ × CoefficientField d K =>
-      ∫ y, heatHessianKernel p.1 i j (x - y) * representativeFlux φ p.2 y k) := by
-  have hk : Measurable (fun p : (ℝ × CoefficientField d K) × Vec d =>
-      heatHessianKernel p.1.1 i j (x - p.2)) :=
-    (measurable_heatHessianKernel i j).comp
-      ((measurable_fst.comp measurable_fst).prodMk (measurable_const.sub measurable_snd))
-  have hf : Measurable (fun p : (ℝ × CoefficientField d K) × Vec d =>
-      representativeFlux φ p.1.2 p.2 k) :=
-    (measurable_representativeFlux φ k).comp
-      ((measurable_snd.comp measurable_fst).prodMk measurable_snd)
-  exact ((hk.mul hf).stronglyMeasurable.integral_prod_right'
-    (ν := (volume : Measure (Vec d)))).measurable
+      ∫ y, heatHessianKernel p.1 i j (x - y) * representativeFlux φ p.2 y k) :=
+  measurable_heatHessianKernel_integral (measurable_representativeFlux φ k) i j x
 
 private theorem heatHessianConv_representativeFlux_translate (φ : Corrector P e)
     (z : LatticeIndex d) {T : ℝ} (hT : 0 < T) (i j k : Fin d) (x : Vec d) :
@@ -138,16 +144,19 @@ theorem exists_corrector_flux_short_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
       rw [abs_of_nonneg (sub_nonneg.mpr (Int.floor_le (x l)))]
       linarith [Int.lt_floor_add_one (x l)]
     · simpa only [mul_one] using (le_max_right (1 : ℝ) (Real.sqrt d))
-  let shift := translate (latticeShift m)
+  let shift : CoefficientField d K → CoefficientField d K := translate (latticeShift m)
   have hshift : Measurable shift := measurable_translateCoefficient _
+  have hmp : MeasurePreserving shift P P := ⟨hshift, hP.2.1 m⟩
   let X := fun a => |heatHessianConv T i j (fun y => representativeFlux φ a y k) z|
   obtain ⟨hXm, hXq, hXscale, hXi⟩ := hcell z hz
   have hpull : OsBound P (fun a => X (shift a)) q (D * (1 / L + E * C₀)) := by
     refine ⟨hXm.comp hshift, hXq, hXscale, ?_⟩
-    rw [← hP.2.1 m, lintegral_map _ hshift] at hXi
-    · exact hXi
-    · exact ENNReal.measurable_ofReal.comp
-        (((measurable_const.mul (hXm.max measurable_const)).pow_const q).exp)
+    let θ := D * (1 / L + E * C₀)
+    let f : CoefficientField d K → ENNReal := fun a =>
+      ENNReal.ofReal (Real.exp ((θ⁻¹ * max (X a) 0) ^ q))
+    have hf : Measurable f := ENNReal.measurable_ofReal.comp
+      (((measurable_const.mul (hXm.max measurable_const)).pow_const q).exp)
+    exact (hmp.lintegral_comp hf).trans_le hXi
   refine hpull.of_le_ae (hmeas x) ?_
   filter_upwards [heatHessianConv_representativeFlux_translate φ m ht i j k z] with a ha
   rw [show z + latticeShift m = x from sub_add_cancel _ _] at ha

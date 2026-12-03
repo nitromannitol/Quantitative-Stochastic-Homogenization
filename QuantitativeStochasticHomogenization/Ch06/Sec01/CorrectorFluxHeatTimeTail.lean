@@ -64,7 +64,6 @@ theorem exists_corrector_flux_integrated_heatHessian_bound (d : ℕ) (hd : 2 ≤
     rw [← Real.rpow_natCast, ← Real.rpow_mul hrp.le]
     congr 1
     dsimp [p]
-    push_cast
     ring
   rw [hpow] at hb
   have hpre : (fun t : ℝ => t + r ^ 2) ⁻¹' Ioi (r ^ 2) = Ioi 0 := by
@@ -82,7 +81,7 @@ theorem exists_corrector_flux_integrated_heatHessian_bound (d : ℕ) (hd : 2 ≤
         intro t ht
         have ht' : r ^ 2 < t + r ^ 2 := ht
         exact heatHessianConv_eq_kernel (ha.trans ht') i j _ x
-      _ = _ := hmp.setIntegral_preimage_emb hEmb _ _
+      _ = _ := hmp.setIntegral_preimage_emb hEmb (fun t : ℝ => F t a) (Ioi (r ^ 2))
   refine ⟨?_, by simpa only [htime] using hb⟩
   filter_upwards [hInt] with a hInta
   have hshift := (hmp.integrableOn_comp_preimage hEmb).mpr hInta

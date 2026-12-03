@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianPolynomialGrowth
+import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatFormulaLocal
 
 /-!
 # Gaussian convolution of a local L² limit
@@ -53,12 +54,12 @@ private theorem gaussian_pairing_on_ball_le {t R : ℝ} (ht : 0 < t) (x : Vec d)
   let C := (4 * Real.pi * t) ^ (-(d : ℝ) / 2)
   have hV : volume (ball (0 : Vec d) R) ^ (1 / 2 : ℝ) ≠ ⊤ :=
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) (volume_ball_zero_lt_top R).ne
-  letI : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (volume_ball_zero_lt_top R).ne
+  let : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (volume_ball_zero_lt_top R).ne
   have hf₁ : Integrable f μ := hf.integrable (by norm_num)
   have hbound : ∀ y : Vec d, euclideanHeatKernel t (x - y) ≤ C := by
     intro y
     unfold euclideanHeatKernel
-    exact mul_le_of_le_one_right (by dsimp [C]; positivity)
+    exact mul_le_of_le_one_right (by positivity)
       (Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg
         (neg_nonpos.mpr (euclideanSq_nonneg _)) (by positivity)))
   calc
@@ -66,16 +67,18 @@ private theorem gaussian_pairing_on_ball_le {t R : ℝ} (ht : 0 < t) (x : Vec d)
       refine integral_mono_of_nonneg (Eventually.of_forall fun y =>
         mul_nonneg (euclideanHeatKernel_nonneg ht.le _) (abs_nonneg _))
         (hf₁.norm.const_mul C) (Eventually.of_forall fun y => ?_)
+      change euclideanHeatKernel t (x - y) * |f y| ≤ C * ‖f y‖
       rw [Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_right (hbound y) (abs_nonneg _)
     _ = C * (eLpNorm f 1 μ).toReal := by
-      rw [integral_const_mul, integral_norm_eq_lintegral_enorm hf.1,
-        eLpNorm_one_eq_lintegral_enorm hf.1]
+      rw [integral_const_mul, integral_norm_eq_lintegral_enorm hf.aestronglyMeasurable,
+        eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable]
     _ ≤ _ := by
       refine mul_le_mul_of_nonneg_left (ENNReal.toReal_mono
         (ENNReal.mul_ne_top hf.eLpNorm_ne_top hV) ?_) (by dsimp [C]; positivity)
-      simpa [μ, Measure.restrict_apply_univ] using
-        (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := 2) (by norm_num) hf.1)
+      simpa [μ, Measure.restrict_apply_univ, show (1 : ℝ) - 2⁻¹ = 2⁻¹ by norm_num] using
+        (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := 2) (by norm_num)
+          hf.aestronglyMeasurable)
 
 /-- Gaussian convolution commutes with local L² limits under uniform larger-time Gaussian mass
 bounds on the differences. -/
@@ -107,7 +110,14 @@ theorem tendsto_heatConv_of_local_L2 {u : Vec d → ℝ} {v : ℕ → Vec d → 
     have hyR : R ≤ euclideanNorm y := by
       simpa [ball, sub_zero, not_lt] using hy
     have htri := euclideanNorm_add_le x (y - x)
-    rw [add_comm x, sub_add_cancel, show y - x = -(x - y) by abel, euclideanNorm_neg] at htri
+    rw [add_comm x, sub_add_cancel] at htri
+    have hsymm : euclideanNorm (y - x) = euclideanNorm (x - y) := by
+      simp only [euclideanNorm, euclideanSq, dot, Pi.sub_apply, ← pow_two]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro i _
+      ring
+    rw [hsymm] at htri
     have hyx : Real.sqrt (8 * t * a) ≤ euclideanNorm (x - y) := by
       dsimp [R] at hyR
       linarith
@@ -129,7 +139,8 @@ theorem tendsto_heatConv_of_local_L2 {u : Vec d → ℝ} {v : ℕ → Vec d → 
     have h₁ := ENNReal.Tendsto.mul_const (hlim R) (Or.inr hV)
     have h₂ := (ENNReal.tendsto_toReal (a := 0) ENNReal.zero_ne_top).comp
       (by simpa only [zero_mul] using h₁)
-    simpa only [ENNReal.toReal_zero, mul_zero] using h₂.const_mul ((4 * Real.pi * t) ^ (-(d : ℝ) / 2))
+    simpa only [Function.comp_apply, ENNReal.toReal_zero, mul_zero] using
+      h₂.const_mul ((4 * Real.pi * t) ^ (-(d : ℝ) / 2))
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hn.eventually (Iio_mem_nhds (half_pos hε)))
   refine ⟨N, fun m hm => ?_⟩
   change |heatConv t (v m) x - heatConv t u x| < ε
@@ -137,7 +148,9 @@ theorem tendsto_heatConv_of_local_L2 {u : Vec d → ℝ} {v : ℕ → Vec d → 
   rw [← integral_sub (hv m) hu]
   let f : Vec d → ℝ := fun y => euclideanHeatKernel t (x - y) * |v m y - u y|
   have hF : Integrable f := ((hv m).sub hu).abs.congr (Eventually.of_forall fun y => by
-    dsimp only [f]
+    change |euclideanHeatKernel t (x - y) * v m y -
+      euclideanHeatKernel t (x - y) * u y| =
+        euclideanHeatKernel t (x - y) * |v m y - u y|
     rw [← mul_sub, abs_mul, abs_of_nonneg (euclideanHeatKernel_nonneg ht.le _)])
   have hInt :
       |∫ y, euclideanHeatKernel t (x - y) * v m y - euclideanHeatKernel t (x - y) * u y| ≤
@@ -196,7 +209,8 @@ theorem integrable_heatKernel_mul_of_ball_mass {f : Vec d → ℝ} (hf : Measura
     Integrable (fun y => euclideanHeatKernel t (x - y) * f y) := by
   obtain ⟨B, hB, hb⟩ := exists_lintegral_mul_heatKernel_le_of_ball_mass n hM ht x
   have hi := (integrable_gaussian_mul_of_lintegral_bound hf ht hB (hb hf.enorm hball)).1
-  have hm := ((continuous_euclideanHeatKernel t).measurable.comp
+  have hm : Measurable (fun y : Vec d => euclideanHeatKernel t (x - y) * f y) :=
+    ((continuous_euclideanHeatKernel t).measurable.comp
     (measurable_const.sub measurable_id)).mul hf
   refine (integrable_norm_iff hm.aestronglyMeasurable).mp ?_
   simpa only [Real.norm_eq_abs, abs_mul, abs_of_nonneg (euclideanHeatKernel_nonneg ht.le _)] using hi
@@ -223,7 +237,7 @@ theorem tendsto_heatConv_of_local_L2_of_ball_mass {u : Vec d → ℝ} {v : ℕ �
   refine integrable_gaussian_mul_of_lintegral_bound hfm (by positivity) hB' (hb' hfm.enorm ?_)
   intro R hR
   calc ∫⁻ y in ball 0 R, ‖v m y - u y‖ₑ
-      ≤ ∫⁻ y in ball 0 R, ‖v m y‖ₑ + ‖u y‖ₑ := lintegral_mono fun y => enorm_sub_le _ _
+      ≤ ∫⁻ y in ball 0 R, ‖v m y‖ₑ + ‖u y‖ₑ := lintegral_mono fun _ => enorm_sub_le
     _ = (∫⁻ y in ball 0 R, ‖v m y‖ₑ) + (∫⁻ y in ball 0 R, ‖u y‖ₑ) :=
       lintegral_add_left (hv m).enorm _
     _ ≤ ENNReal.ofReal (M * R ^ n) + ENNReal.ofReal (M * R ^ n) :=
