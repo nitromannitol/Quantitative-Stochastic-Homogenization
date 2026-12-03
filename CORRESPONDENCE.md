@@ -658,13 +658,21 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   corrector has bounded energy and oscillation `r^(1-θ) X^θ`, and the flux corrector, selected by
   the heat formula (6.7), has oscillation `r (r/X)^(-ϑ)`. The random radius is `(B X)^p` with
   `p = 2d/(d+s)`; its tail gives the stretched-exponential bound of order `s ∈ (0, d)`.
-- Statement. The exponent `1 - β(d - s)` is that of (3.85) and (6.13). The departures are that the
+- Statement of `sublinearCorrectors`. The exponent `1 - β(d - s)` is that of (3.85) and (6.13).
+  The departures for this statement are that the
   random scale `X` depends on the slope `e`, on the corrector `φ` and on the flux corrector `S`,
   where the book uses one scale `X_s` for every slope in `∂B₁` (the supremum over `e` in (6.13)),
   that `X` is any measurable scale with `X ≤ O_s(C_s)` rather than the scale `X_s` of Theorem 3.8,
   and that (3.86), the bound on the gradient energy, is stated as well as the oscillation part of
   (3.85). The slope is a unit vector. The flux corrector is the
   selection (6.7) of Lemma 6.1, with its local Sobolev regularity and measurability explicit.
+- Proposition 6.2, (6.13): `QSH.proposition_6_2_oscillation` chooses homogenization data
+  and a family of heat-selected flux correctors for the linearized data before choosing
+  `s ∈ (0,d)`. For each `s` it gives one measurable scale at least one and one almost-sure
+  event for all unit slopes and radii above that scale. A finite basis estimate and
+  linearity of heat selection, including invariance under adding a spatial constant to
+  the flux, give the extension to all slopes. The scale has the stated stretched-exponential
+  bound. Equations (6.14)–(6.16) remain open.
 - The modules of `Ch03/Sec04/` and `Ch06/Sec01/` other than the section files were moved from
   einstein-relation-lean, commit `c97689e`; each names its source file.
 
@@ -747,9 +755,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   with the row divergence in (6.6). The opposite sign printed in (6.5) and (6.10)
   would reverse this identity. The integral weak form is
   `∫ ∇Sᵢⱼ · ∇ψ = ∫ (gᵢ ∂ⱼψ − gⱼ ∂ᵢψ)`.
-- `integral_dot_heatSelectedGradient_gradient` proves this identity for the heat-selected
-  gradient under the deterministic local square-integrability, Gaussian moment and centered
-  scale-pairing hypotheses. The stochastic application and estimates (6.8)–(6.9) remain open.
+- `integral_dot_heatSelectedGradient_gradient` gives the deterministic identity.
+  `FluxCorrector.ae_weakPoisson_all_slopes` applies it to the heat-selected gradient
+  of the given flux corrector under the law hypotheses, for every fixed slope. For fixed
+  correctors, one almost-sure event contains all coordinate pairs and compact smooth tests.
+  Gradient stationarity and estimates (6.8)–(6.9) remain open.
 
 ## Lemma 1.1: basic properties of μ (`Ch01/Sec02/Lemma11.lean`, `Ch01/Sec02/DirichletMinimizer.lean`, `Ch01/Sec02/TestPoincare.lean`)
 
