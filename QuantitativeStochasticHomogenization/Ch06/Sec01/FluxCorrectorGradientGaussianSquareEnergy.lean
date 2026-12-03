@@ -158,4 +158,29 @@ theorem measurableSet_fluxCorrector_gradient_gaussian_integrable {d : ℕ} {K : 
   have hg := (S.measurable_grad i j).comp (ha.prodMk measurable_snd)
   exact measurableSet_integrable (hk.smul hg).stronglyMeasurable
 
+/-- On the unit time interval, the convolution is integrable for almost every
+coefficient field, time and center. -/
+theorem ae_ae_ae_integrable_fluxCorrector_gradient_gaussian (d : ℕ) (hd : 2 ≤ d)
+    (K : ℝ) (hK : 1 < K) (P : Measure (CoefficientField d K)) (hP : LawHypotheses P)
+    (e : Vec d) (he : euclideanNorm e = 1) (φ : Corrector P e)
+    (S : FluxCorrector φ) (i j : Fin d) :
+    ∀ᵐ a ∂P, ∀ᵐ t ∂(volume.restrict (Set.Ioo (0 : ℝ) 1)),
+      ∀ᵐ x ∂(volume : Measure (Vec d)),
+        Integrable (fun y => heatKernel x (Real.sqrt t) y • S.grad a i j y) := by
+  let : IsProbabilityMeasure P := hP.1
+  let μ : Measure ℝ := volume.restrict (Set.Ioo (0 : ℝ) 1)
+  have hpos : ∀ᵐ tx ∂(μ.prod (volume : Measure (Vec d))), 0 < tx.1 := by
+    apply (Measure.ae_prod_iff_ae_ae (measurableSet_lt measurable_const measurable_fst)).mpr
+    filter_upwards [ae_restrict_mem (measurableSet_Ioo : MeasurableSet (Set.Ioo (0 : ℝ) 1))] with t ht
+    exact Eventually.of_forall fun _ => ht.1
+  have hpoint : ∀ᵐ tx ∂(μ.prod (volume : Measure (Vec d))), ∀ᵐ a ∂P,
+      Integrable (fun y => heatKernel tx.2 (Real.sqrt tx.1) y • S.grad a i j y) := by
+    filter_upwards [hpos] with tx ht
+    exact ae_integrable_fluxCorrector_gradient_gaussian d hd K hK P hP e he φ S i j tx.2
+      (Real.sqrt_pos.mpr ht)
+  have h := (Measure.ae_ae_comm
+    (measurableSet_fluxCorrector_gradient_gaussian_integrable φ S i j)).mp hpoint
+  filter_upwards [h] with a ha
+  exact Measure.ae_ae_of_ae_prod ha
+
 end QSH
