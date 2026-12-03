@@ -146,7 +146,8 @@ declaration and module. By chapter:
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.
 - **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
   distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
-  scale. Convergence across scales, local Sobolev regularity and (5.20) remain open. The
+  scale. The Haar family in (5.31) is orthonormal and spans the level-`n` dyadic
+  indicators. Convergence across scales, local Sobolev regularity and (5.20) remain open. The
   central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
