@@ -77,8 +77,8 @@ theorem measurable_caloricUnitCommutatorSpaceKernel :
       ∑ i : Fin d, PDE.euclideanCoordDeriv i caloricUnitSpatialCutoff q.2.1 *
         heatKernelDerivZeroExtension [i] (q.1.2 - q.2.2, q.2.1 - q.1.1)) := by
     refine Finset.measurable_sum _ fun i _ => ?_
-    exact ((PDE.contDiff_euclideanCoordDeriv contDiff_caloricUnitSpatialCutoff i).continuous
-      .measurable.comp hy).mul (measurable_heatKernelDerivZeroExtension_sub [i])
+    have hderiv := (PDE.contDiff_euclideanCoordDeriv contDiff_caloricUnitSpatialCutoff i).continuous
+    exact (hderiv.measurable.comp hy).mul (measurable_heatKernelDerivZeroExtension_sub [i])
   exact ((hb.mul (hlap.measurable.comp hy)).mul
     (measurable_heatKernelDerivZeroExtension_sub [])).add
       ((measurable_const.mul hb).mul hsum)
