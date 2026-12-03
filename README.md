@@ -157,6 +157,8 @@ declaration and module. By chapter:
   holds for every fixed slope. The simultaneous unit-slope bound (6.13) holds for the
   selected family on an event where the common scale satisfies `X ≥ 1`. Each entry
   gradient of a given heat-selected flux corrector is a stationary potential field.
+  For `d ≥ 2` at unit ellipticity, the supplied correctors satisfy (6.6), (6.8),
+  (6.9) and the corrected (6.10).
   Lemma 6.1, Proposition 6.2 and Lemma 7.2 remain in progress. Chapter 9 has no proved result.
   Chapter 8 has proved Lemma 8.1 and the cylinder oscillation restriction used in Lemma 8.9.
   The caloric comparison and iteration for Lemma 8.9 remain open.

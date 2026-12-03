@@ -282,7 +282,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 6.1 |  | in progress (skew symmetry up to a constant matrix, the divergence identity (6.6) with an existential constant, heat selection (6.7), stationary potential entry gradients in `FluxCorrector.isStationaryPotentialField_grad`, and, for `d ≥ 2` and `Λ > 1`, the corrected weak Poisson identity (6.10) for every fixed slope in `FluxCorrector.ae_weakPoisson_all_slopes` and the normalized gradient estimate (6.8) in `exists_fluxCorrector_gradient_unitBall_tail`. Equation (6.9) remains open. See CORRESPONDENCE.md.) |
+| Lemma 6.1 |  | in progress (skew symmetry up to a constant matrix, the divergence identity (6.6) with an existential constant, heat selection (6.7), stationary potential entry gradients in `FluxCorrector.isStationaryPotentialField_grad`, and, for `d ≥ 2` and `Λ > 1`, the corrected weak Poisson identity (6.10) for every fixed slope in `FluxCorrector.ae_weakPoisson_all_slopes` and the normalized gradient estimate (6.8) in `exists_fluxCorrector_gradient_unitBall_tail`. For `d ≥ 2` and `Λ = 1`, (6.6), (6.8), (6.9) and the corrected (6.10) hold for the supplied correctors. Equation (6.9) remains open for `Λ > 1`. See CORRESPONDENCE.md.) |
 | Proposition 6.2 | Flux corrector estimates | in progress (for `d ≥ 2` and `Λ > 1`, the simultaneous all-unit-slope bound (6.13) for the selected family in `proposition_6_2_oscillation`, on an event with `X ≥ 1`. Equations (6.14)–(6.16) remain open. See CORRESPONDENCE.md.) |
 
 ### 6.2 Quantitative Two-Scale Expansions Without Boundaries, module `Ch06/Sec02TwoScaleExpansionWithoutBoundaries.lean`

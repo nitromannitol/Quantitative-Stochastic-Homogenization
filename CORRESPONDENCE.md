@@ -779,7 +779,17 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   correctors. For each such choice, one almost-sure event bounds the normalized
   unit-ball `L²` norm of every entry gradient of the given flux corrector. The proof
   combines a local flux bound, Gaussian averaging and the pairing estimate beyond the
-  random radius. Equation (6.9) remains open.
+  random radius. Equation (6.9) remains open for `Λ > 1`.
+- Lemma 6.1 at unit ellipticity. For `d ≥ 2` and `Λ = 1`, each coefficient is
+  the identity and the gradients of the supplied first-order and heat-selected flux
+  correctors vanish almost everywhere. The normalized unit-ball bound (6.8) and
+  Gaussian bound (6.9) carry spatial integrability witnesses for the actual entry
+  gradients. The Gaussian bound holds for every `s > 0` at each prescribed center
+  and radius `r ≥ 1`. The variational limit identifies the homogenized matrix of
+  any supplied `HomogenizationData` with the identity.
+  `FluxCorrector.ae_hasWeakDivergence_homogenized_of_unit_ellipticity` gives the
+  original row divergence (6.6), and `FluxCorrector.ae_weakPoisson_of_unit_ellipticity`
+  gives the corrected weak identity (6.10).
 - Lemma 6.1, stationary potential field. Under the law hypotheses,
   `FluxCorrector.grad_stationary` gives lattice stationarity for the gradient of
   each entry of the given heat-selected flux corrector. It translates the finite
