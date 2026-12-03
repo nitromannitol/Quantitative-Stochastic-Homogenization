@@ -149,8 +149,9 @@ declaration and module. By chapter:
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
   bound (6.8) holds with one majorant per law, and the corrected weak identity (6.10)
   holds for every fixed slope. The simultaneous unit-slope bound (6.13) holds for the
-  selected family on an event where the common scale satisfies `X ≥ 1`. Lemma 6.1,
-  Proposition 6.2 and Lemma 7.2 remain in progress. Chapters 9 and 11 have no proved result.
+  selected family on an event where the common scale satisfies `X ≥ 1`. Each entry
+  gradient of a given heat-selected flux corrector is a stationary potential field.
+  Lemma 6.1, Proposition 6.2 and Lemma 7.2 remain in progress. Chapters 9 and 11 have no proved result.
   Chapter 8 has proved Lemma 8.1 and the cylinder oscillation restriction used in Lemma 8.9.
   The caloric comparison and iteration for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.

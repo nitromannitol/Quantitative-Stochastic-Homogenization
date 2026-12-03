@@ -773,7 +773,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   correctors. For each such choice, one almost-sure event bounds the normalized
   unit-ball `L²` norm of every entry gradient of the given flux corrector. The proof
   combines a local flux bound, Gaussian averaging and the pairing estimate beyond the
-  random radius. Gradient stationarity and (6.9) remain open.
+  random radius. Equation (6.9) remains open.
+- Lemma 6.1, stationary potential field. Under the law hypotheses,
+  `FluxCorrector.grad_stationary` gives lattice stationarity for the gradient of
+  each entry of the given heat-selected flux corrector. It translates the finite
+  heat integrals and their local `L²` limit, then uses uniqueness of heat selection.
+  `FluxCorrector.isStationaryPotentialField_grad` combines this with the given
+  corrector’s joint measurability, weak gradient and local square integrability
+  to give membership in `L²pot` in the sense of Definition 3.15.
 
 ## Lemma 1.1: basic properties of μ (`Ch01/Sec02/Lemma11.lean`, `Ch01/Sec02/DirichletMinimizer.lean`, `Ch01/Sec02/TestPoincare.lean`)
 
