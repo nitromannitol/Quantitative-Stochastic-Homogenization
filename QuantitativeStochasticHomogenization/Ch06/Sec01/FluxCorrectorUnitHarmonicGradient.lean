@@ -51,7 +51,10 @@ theorem Corrector.ae_grad_eq_zero_of_unit_ellipticity (hd : 2 ≤ d)
     MvPolynomial.totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 hQ)
   have hpconst : p = fun _ => Q.coeff 0 := by
     funext x
-    rw [hQe x, hQC, MvPolynomial.eval_C]
+    calc
+      p x = MvPolynomial.eval x Q := hQe x
+      _ = MvPolynomial.eval x (MvPolynomial.C (Q.coeff 0)) := congrArg (MvPolynomial.eval x) hQC
+      _ = Q.coeff 0 := MvPolynomial.eval_C (f := x) _
   have hconst : ∀ᵐ x ∂(volume.restrict (Set.univ : Set (Vec d))),
       (fun _ : Vec d => Q.coeff 0) x = φ.potential a x := by
     rw [Measure.restrict_univ]
@@ -64,7 +67,7 @@ theorem Corrector.ae_grad_eq_zero_of_unit_ellipticity (hd : 2 ≤ d)
   filter_upwards [hgrad] with x hx
   funext i
   have hi := congrFun hx i
-  simpa only [gradient, coordinateDerivative, fderiv_const_apply, ContinuousLinearMap.zero_apply,
+  simpa only [gradient, coordinateDerivative, fderiv_const_apply, zero_apply,
     Pi.zero_apply] using hi.symm
 
 end QSH
