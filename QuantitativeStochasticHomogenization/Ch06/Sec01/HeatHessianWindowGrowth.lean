@@ -64,7 +64,7 @@ theorem exists_eLpNorm_heatHessianWindow_poly_bound {f : Vec d → ℝ}
       exact measure_mono fun y (hy : euclideanNorm (y - 0) < R + 1) =>
         (hy.trans_le (by linarith) : euclideanNorm (y - 0) < 2 * R)
     have hp : ENNReal.ofReal ((2 : ℝ) ^ d) ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal ((2 : ℝ) ^ d) := by
-      rw [← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num : 0 ≤ (1 / 2 : ℝ))]
+      rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num : 0 ≤ (1 / 2 : ℝ))]
       exact ENNReal.ofReal_le_ofReal (Real.rpow_le_self_of_one_le (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)) (by norm_num))
     have hVr := ENNReal.rpow_le_rpow hvol (show 0 ≤ (1 / 2 : ℝ) by norm_num)
     rw [ENNReal.mul_rpow_of_nonneg _ _ (show 0 ≤ (1 / 2 : ℝ) by norm_num)] at hVr
@@ -95,7 +95,7 @@ theorem exists_eLpNorm_heatHessianWindow_poly_bound {f : Vec d → ℝ}
     have h₄ := le_mul_of_one_le_right (show 0 ≤ C / κ * A by positivity) hpow
     dsimp only [D]
     linarith only [h₁, h₂, hb, h₄]
-  refine hh.trans ((add_le_add_right (add_le_add_right (add_le_add_right hnear _) _) _).trans ?_)
+  refine hh.trans ((add_le_add_left (add_le_add_left (add_le_add_left hnear _) _) _).trans ?_)
   change ENNReal.ofReal N * V + ENNReal.ofReal (C₀ * B) * V +
     ENNReal.ofReal (C * B * Real.log (L ^ 2)) * V + ENNReal.ofReal (C / κ * A) * V ≤ _
   rw [← add_mul, ← add_mul, ← add_mul,
