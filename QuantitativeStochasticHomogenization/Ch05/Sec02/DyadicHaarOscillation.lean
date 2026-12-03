@@ -102,7 +102,7 @@ theorem abs_integral_dyadicHaar_mul_le_of_oscillation {d : ℕ} (n : ℤ) (z : F
     calc
       _ = (Real.sqrt (volume.real (dyadicCell n z)))⁻¹ * (D : ℝ) *
           (Real.sqrt (volume.real (dyadicCell n z))) ^ 2 := by rw [Real.sq_sqrt hp.le]
-      _ = _ := by field_simp <;> ring
+      _ = _ := by field_simp
   change |∫ x in dyadicCell n z, dyadicHaar n z m x * f x ∂volume| ≤ _ at hest
   rw [halg] at hest
   have hglobal : (∫ x, dyadicHaar n z m x * f x ∂volume) =
