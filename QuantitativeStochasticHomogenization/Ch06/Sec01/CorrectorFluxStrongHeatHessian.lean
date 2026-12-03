@@ -43,8 +43,8 @@ theorem exists_corrector_flux_strong_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
   let D := B ^ (1 / 2 : ℝ) * A ^ (1 / 2 : ℝ)
   let E := (2 * Real.exp 1 - 1) ^ s⁻¹ * A * (2 : ℝ) ^ (1 / 4 : ℝ)
   have hD : 0 < D := by dsimp [D]; positivity
+  have hbase : 0 < 2 * Real.exp 1 - 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
   have hE : 0 < E := by
-    have hbase : 0 < 2 * Real.exp 1 - 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
     dsimp [E]
     positivity
   refine ⟨s - 2, D + E, by linarith, add_pos hD hE, ?_⟩
@@ -65,13 +65,13 @@ theorem exists_corrector_flux_strong_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
         Real.mul_rpow hA.le (Real.rpow_nonneg hT0.le _),
         ← Real.rpow_mul hT0.le, ← Real.rpow_mul hT0.le]
       calc
-        _ = D * (T ^ (-(1 + (d : ℝ) / 4) * (1 / 2)) * T ^ ((-1) * (1 / 2))) := by
+        _ = D * (T ^ (-(1 + (d : ℝ) / 4) * (1 / 2)) * T ^ ((-1 : ℝ) * (1 / 2))) := by
           dsimp [D]
           ring
         _ = _ := by
-          rw [← Real.rpow_add hT0]
-          congr 1
-          ring
+          have hrate : -(1 + (d : ℝ) / 4) * (1 / 2) + (-1) * (1 / 2) =
+              -(1 + (d : ℝ) / 8) := by ring
+          rw [← Real.rpow_add hT0, hrate]
     rw [hscale]
     have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
     calc
@@ -88,7 +88,10 @@ theorem exists_corrector_flux_strong_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
       Real.rpow_le_rpow hT0.le (le_of_not_ge hlarge) (by norm_num)
     calc
       _ ≤ (2 * Real.exp 1 - 1) ^ s⁻¹ * (A * (T ^ (-(5 / 4) : ℝ) * (2 : ℝ) ^ (1 / 4 : ℝ))) := by
-        gcongr
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left hpow (Real.rpow_nonneg hT0.le _)) hA.le)
+          (Real.rpow_nonneg hbase.le _)
       _ = E * T ^ (-(5 / 4) : ℝ) := by dsimp [E]; ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hD.le)
         (Real.rpow_nonneg hT0.le _)
