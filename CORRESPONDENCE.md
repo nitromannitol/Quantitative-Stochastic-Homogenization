@@ -761,7 +761,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   heat-selected gradient of the given flux corrector under the law hypotheses. For each fixed
   slope and given correctors, one almost-sure event contains all coordinate pairs and compact
   smooth tests.
-  Gradient stationarity and estimates (6.8)–(6.9) remain open.
+- Lemma 6.1, (6.8). For `d ≥ 2` and `Λ > 1`,
+  `QSH.exists_fluxCorrector_gradient_unitBall_tail` gives a nonnegative majorant with
+  a stretched-exponential exponent `2 + δ` and scale depending only on `d, Λ`. The law
+  determines the majorant before the unit slope and the given first-order and flux
+  correctors. For each such choice, one almost-sure event bounds the normalized
+  unit-ball `L²` norm of every entry gradient of the given flux corrector. The proof
+  combines a local flux bound, Gaussian averaging and the pairing estimate beyond the
+  random radius. Gradient stationarity and (6.9) remain open.
 
 ## Lemma 1.1: basic properties of μ (`Ch01/Sec02/Lemma11.lean`, `Ch01/Sec02/DirichletMinimizer.lean`, `Ch01/Sec02/TestPoincare.lean`)
 
