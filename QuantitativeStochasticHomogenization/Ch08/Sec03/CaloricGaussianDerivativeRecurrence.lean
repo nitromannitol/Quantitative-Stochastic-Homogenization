@@ -19,7 +19,9 @@ theorem iteratedDeriv_stdGaussian1_succ_succ (n : ℕ) (x : ℝ) :
       HasDerivAt (iteratedDeriv k stdGaussian1)
         (iteratedDeriv (k + 1) stdGaussian1 y) y := by
     rw [iteratedDeriv_succ]
-    exact (contDiff_stdGaussian1.differentiable_iteratedDeriv k (by simp) y).hasDerivAt
+    have hc := contDiff_infty.mp contDiff_stdGaussian1 (k + 1)
+    exact ((ContDiff.differentiable_iteratedDeriv' k (by
+      simpa only [Nat.cast_add, Nat.cast_one] using hc)) y).hasDerivAt
   have hfirst (y : ℝ) : iteratedDeriv 1 stdGaussian1 y = -y * stdGaussian1 y := by
     rw [iteratedDeriv_one]
     unfold stdGaussian1
@@ -30,6 +32,7 @@ theorem iteratedDeriv_stdGaussian1_succ_succ (n : ℕ) (x : ℝ) :
     have h := ((hasDerivAt_id x).neg.mul (hd 0 x))
     have hf : iteratedDeriv 1 stdGaussian1 = fun y => -y * stdGaussian1 y := funext hfirst
     simp only [iteratedDeriv_zero] at h
+    change HasDerivAt (fun y => -y * stdGaussian1 y) _ x at h
     rw [← hf] at h
     have he := h.deriv
     rw [← iteratedDeriv_succ] at he
@@ -41,6 +44,8 @@ theorem iteratedDeriv_stdGaussian1_succ_succ (n : ℕ) (x : ℝ) :
           (n + 1 : ℝ) * iteratedDeriv n stdGaussian1 y := funext ih
     have h := (((hasDerivAt_id x).neg.mul (hd (n + 1) x)).sub
       ((hd n x).const_mul (n + 1 : ℝ)))
+    change HasDerivAt (fun y => -y * iteratedDeriv (n + 1) stdGaussian1 y -
+      (n + 1 : ℝ) * iteratedDeriv n stdGaussian1 y) _ x at h
     rw [← hf] at h
     have he := h.deriv
     rw [← iteratedDeriv_succ] at he
