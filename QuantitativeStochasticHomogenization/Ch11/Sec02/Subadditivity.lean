@@ -14,7 +14,7 @@ The proof is that of (2.15):
 
 * `H01.indicator_of_subset` and `H01.sum_indicator_of_subset`: the extensions by zero of functions
   of `H¹₀(Uᵢ)` lie in `H¹₀(U)`, and so do their sums, which glue competitors of `μ(Uᵢ, p)`.
-* `setAverage_eq_sum_of_partition`: the average over `U` is the weighted sum of the averages over
+* the average over `U` is the weighted sum of the averages over
   the pieces.
 * `integrable_toFun_comp`, `mu_le_of_H01`, `le_muStar_of_H1`: the integrands of (11.16) and (11.17)
   are integrable and the infimum and the supremum are over sets bounded below and above, by
@@ -144,7 +144,7 @@ theorem H01.sum_indicator_of_subset {ι : Type*} [Fintype ι] {Q : ι → Set (V
 
 /-- **The average over a partition.** For pairwise disjoint open sets `Qₖ ⊆ U` with
 `|U \ ⋃ Qₖ| = 0`, `|U| < ∞` and `f` integrable on `U`, `⨍_U f = Σₖ |Qₖ|/|U| ⨍_{Qₖ} f`. -/
-theorem setAverage_eq_sum_of_partition {ι : Type*} [Fintype ι] {U : Set (Vec d)}
+private theorem setAverage_eq_sum_of_partition {ι : Type*} [Fintype ι] {U : Set (Vec d)}
     {Q : ι → Set (Vec d)} (hQo : ∀ k, IsOpen (Q k)) (hQd : Pairwise (Function.onFun Disjoint Q))
     (hU : volume U ≠ ⊤) (hQU : ∀ k, Q k ⊆ U) (hnull : volume (U \ ⋃ k, Q k) = 0)
     {f : Vec d → ℝ} (hf : IntegrableOn f U) :
