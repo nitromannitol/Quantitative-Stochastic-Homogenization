@@ -282,8 +282,8 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 6.1 |  | in progress (skew symmetry up to a constant matrix, the divergence identity (6.6) with an existential constant, heat selection (6.7), and the corrected weak Poisson identity (6.10) for every fixed slope in `FluxCorrector.ae_weakPoisson_all_slopes`. Gradient stationarity and (6.8)–(6.9) remain open. See CORRESPONDENCE.md.) |
-| Proposition 6.2 | Flux corrector estimates | in progress (the simultaneous all-unit-slope bound (6.13) for the selected family in `proposition_6_2_oscillation`. Equations (6.14)–(6.16) remain open. See CORRESPONDENCE.md.) |
+| Lemma 6.1 |  | in progress (skew symmetry up to a constant matrix, the divergence identity (6.6) with an existential constant, heat selection (6.7), and, for `d ≥ 2` and `Λ > 1`, the corrected weak Poisson identity (6.10) for every fixed slope in `FluxCorrector.ae_weakPoisson_all_slopes`. Gradient stationarity and (6.8)–(6.9) remain open. See CORRESPONDENCE.md.) |
+| Proposition 6.2 | Flux corrector estimates | in progress (for `d ≥ 2` and `Λ > 1`, the simultaneous all-unit-slope bound (6.13) for the selected family in `proposition_6_2_oscillation`, on an event with `X ≥ 1`. Equations (6.14)–(6.16) remain open. See CORRESPONDENCE.md.) |
 
 ### 6.2 Quantitative Two-Scale Expansions Without Boundaries, module `Ch06/Sec02TwoScaleExpansionWithoutBoundaries.lean`
 

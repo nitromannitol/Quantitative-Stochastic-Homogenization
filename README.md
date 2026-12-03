@@ -146,11 +146,12 @@ declaration and module. By chapter:
   scale. Convergence across scales, local Sobolev regularity and (5.20) remain open. The
   central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
-- **Chapters 6 to 11.** Lemma 6.1 remains in progress with the corrected weak identity (6.10)
-  proved for every fixed slope. Proposition 6.2 remains in progress with the simultaneous
-  unit-slope bound (6.13) proved for the selected family. Lemma 7.2 is in progress, and Chapters
-  9 and 11 have no proved result. Chapter 8 has proved Lemma 8.1 and the cylinder oscillation
-  restriction used in Lemma 8.9. The caloric comparison and iteration for Lemma 8.9 remain open.
+- **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the corrected weak identity (6.10)
+  holds for every fixed slope, and the simultaneous unit-slope bound (6.13) holds for
+  the selected family on an event where the common scale satisfies `X ≥ 1`. Lemma 6.1,
+  Proposition 6.2 and Lemma 7.2 remain in progress. Chapters 9 and 11 have no proved result.
+  Chapter 8 has proved Lemma 8.1 and the cylinder oscillation restriction used in Lemma 8.9.
+  The caloric comparison and iteration for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
 - **Lipschitz domains.** Lemma C.8 holds on bounded Lipschitz domains for forcing
   `h = f + ∇·F` with `f, F ∈ L²`. Arbitrary dual data and the remaining extensions of

@@ -666,15 +666,16 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   and that (3.86), the bound on the gradient energy, is stated as well as the oscillation part of
   (3.85). The slope is a unit vector. The flux corrector is the
   selection (6.7) of Lemma 6.1, with its local Sobolev regularity and measurability explicit.
-- Proposition 6.2, (6.13): `QSH.proposition_6_2_oscillation` chooses homogenization data
-  and a family of heat-selected flux correctors for the linearized data before choosing
-  `s ∈ (0,d)`. For each `s` it gives one measurable scale at least one and one almost-sure
-  event for all unit slopes and radii above that scale. A finite basis estimate and
-  linearity of heat selection, including invariance under adding a spatial constant to
-  the flux, give the extension to all slopes. The scale has the stated stretched-exponential
+- Proposition 6.2, (6.13): for `d ≥ 2` and `Λ > 1`, `QSH.proposition_6_2_oscillation`
+  chooses homogenization data and a family of heat-selected flux correctors for the linearized
+  data before choosing `s ∈ (0,d)`. For each `s` it gives one measurable scale `X` and one
+  almost-sure event on which `X ≥ 1` and the estimate holds for every unit slope and
+  radius `r ≥ X`. A finite basis estimate and linearity of heat selection give the
+  extension to all slopes, using invariance under adding a spatial constant to the flux. The scale has the stated stretched-exponential
   bound. Equations (6.14)–(6.16) remain open.
-- The modules of `Ch03/Sec04/` and `Ch06/Sec01/` other than the section files were moved from
-  einstein-relation-lean, commit `c97689e`; each names its source file.
+- Earlier supporting modules in `Ch03/Sec04/` and `Ch06/Sec01/` were ported from
+  einstein-relation-lean at `c97689e`. Each port names its source file. The fixed-slope
+  Poisson and simultaneous flux-oscillation modules were developed in this repository.
 
 - For the corrector family `S.linearize`, the scalar oscillation in (3.85) and the gradient
   bound (3.86) hold above one random radius on one event for all unit slopes
@@ -756,9 +757,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   would reverse this identity. The integral weak form is
   `∫ ∇Sᵢⱼ · ∇ψ = ∫ (gᵢ ∂ⱼψ − gⱼ ∂ᵢψ)`.
 - `integral_dot_heatSelectedGradient_gradient` gives the deterministic identity.
-  `FluxCorrector.ae_weakPoisson_all_slopes` applies it to the heat-selected gradient
-  of the given flux corrector under the law hypotheses, for every fixed slope. For fixed
-  correctors, one almost-sure event contains all coordinate pairs and compact smooth tests.
+  For `d ≥ 2` and `Λ > 1`, `FluxCorrector.ae_weakPoisson_all_slopes` applies it to the
+  heat-selected gradient of the given flux corrector under the law hypotheses. For each fixed
+  slope and given correctors, one almost-sure event contains all coordinate pairs and compact
+  smooth tests.
   Gradient stationarity and estimates (6.8)–(6.9) remain open.
 
 ## Lemma 1.1: basic properties of μ (`Ch01/Sec02/Lemma11.lean`, `Ch01/Sec02/DirichletMinimizer.lean`, `Ch01/Sec02/TestPoincare.lean`)
