@@ -1987,8 +1987,16 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   error using the same Gaussian coordinates. The mesh width is `2^(-(2+d/2)n)`.
   `QSH.WhiteNoise.osBound_unitCubeHeatHaarMeshError` bounds this error by
   `O₂(C(d) 2^(-n) t^(-(d+2)/4))` for `0<t≤1`. Together the estimates cover the
-  approximation and error in (5.41)–(5.43) for `2^(-2n)≤t≤1`. The lattice
-  maximum in (5.40) and convergence across levels remain open.
+  approximation and error in (5.41)–(5.43) for `2^(-2n)≤t≤1`. At each fixed
+  time in this range, the centered lattice maximum and the mesh error give
+  a measurable majorant on the same Gaussian sample for the spatial essential
+  supremum in (5.40). The increment vanishes in dimension zero. For `α>d/2`
+  and positive levels, the weighted sum at times `2^(-(k+1))`, `0≤k<2n`, is
+  bounded by a finite sum of these majorants on the common sample. The centered
+  sum has exponent-2 scale `C(d,α) 2^(-(β/2)n)`, with `β=min(α-d/2,1)` and an
+  extra `√(n+1)` factor in the deterministic center. The level-zero sum is empty.
+  The maximum-principle step for the time integral and convergence across
+  levels remain open.
 - For (5.35), `QSH.osBound_gaussian_maximum` bounds the maximum of the absolute values of
   finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
   The proof bounds both tails and takes a union bound, so independence is unnecessary.

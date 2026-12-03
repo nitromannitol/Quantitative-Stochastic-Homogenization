@@ -156,8 +156,10 @@ declaration and module. By chapter:
   indicators. The finite unit-cube heat-Haar increments share one Gaussian space and satisfy
   the pointwise sub-Gaussian estimate in (5.38) for `t ≥ 2^(-2n)`. Every spatial value is bounded
   by a dyadic mesh value plus the exponent-2 error in (5.41)–(5.43) for `2^(-2n) ≤ t ≤ 1`.
-  The lattice maximum in (5.40), convergence across scales, local Sobolev regularity and (5.20)
-  remain open. The
+  A measurable majorant on the same Gaussian space bounds the spatial essential supremum in
+  (5.40) at each fixed time in this range. The finite weighted sum over the dyadic heat times
+  also has a centered exponent-2 bound with geometric decay in the level for `α > d/2`.
+  The time integral, convergence across levels, local Sobolev regularity and (5.20) remain open. The
   central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
