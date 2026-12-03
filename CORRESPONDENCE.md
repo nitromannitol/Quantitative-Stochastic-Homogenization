@@ -799,7 +799,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   estimates for the gradient of a coordinate derivative of a heat-smoothed
   component of the given centered flux. For every prescribed center and
   time `t ≥ 1`, the estimates are `O_s(C₁ t^(-1-d/4))` and
-  `O_{2+δ}(C₂ t^(-5/4))`. The constants precede the law and the unit slope.
+  `O_{2+δ}(C₂ t^(-5/4))`. The exponent improvement `δ` precedes `s`, and the
+  constants precede the law and the unit slope.
   The energy estimate at exponent `2 + ε` and scale `t⁻¹` is combined with
   the sharp scalar decay using the geometric mean, then the coordinates are summed.
 - Lemma 6.1 at unit ellipticity. For `d ≥ 2` and `Λ = 1`, each coefficient is
@@ -811,7 +812,9 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   any supplied `HomogenizationData` with the identity.
   `FluxCorrector.ae_hasWeakDivergence_homogenized_of_unit_ellipticity` gives the
   original row divergence (6.6), and `FluxCorrector.ae_weakPoisson_of_unit_ellipticity`
-  gives the corrected weak identity (6.10).
+  gives the corrected weak identity (6.10). The centered flux vanishes, so
+  `exists_corrector_flux_heatHessian_vector_bounds_of_unit_ellipticity` gives both
+  vector bounds in (6.11) for any positive exponents and each time `t ≥ 1`.
 - Lemma 6.1, stationary potential field. Under the law hypotheses,
   `FluxCorrector.grad_stationary` gives lattice stationarity for the gradient of
   each entry of the given heat-selected flux corrector. It translates the finite

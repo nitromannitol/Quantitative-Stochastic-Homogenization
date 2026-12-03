@@ -1,3 +1,4 @@
+import QuantitativeStochasticHomogenization.Ch04.Sec06.HeatScaleSummation
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUnitGradient
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxShortHeatHessian
 
@@ -17,7 +18,8 @@ namespace QSH
 /-- The heat Hessian of every component of the actual centered flux vanishes
 at unit ellipticity, on one event for all coordinates, centers, and times. -/
 theorem Corrector.ae_heatHessianConv_eq_zero_of_unit_ellipticity {d : ℕ} (hd : 2 ≤ d)
-    {P : Measure (CoefficientField d 1)} {e : Vec d} (φ : Corrector P e) :
+    {P : Measure (CoefficientField d 1)} [IsProbabilityMeasure P]
+    {e : Vec d} (φ : Corrector P e) :
     ∀ᵐ a ∂P, ∀ (i j k : Fin d) (x : Vec d) (T : ℝ),
       heatHessianConv T i j (fun y => representativeFlux φ a y k) x = 0 := by
   filter_upwards [φ.ae_centeredFlux_eq_zero_of_unit_ellipticity hd] with a ha

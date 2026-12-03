@@ -18,8 +18,9 @@ namespace QSH
 /-- The actual centered flux Hessian vector has the sharp dimension-dependent
 decay and the superquadratic tail bound for every time at least one. -/
 theorem exists_corrector_flux_heatHessian_vector_bounds (d : ℕ) (hd : 2 ≤ d)
-    (K s : ℝ) (hK : 1 < K) (hs : 0 < s) (hs₂ : s < 2) :
-    ∃ δ C₁ C₂ : ℝ, 0 < δ ∧ 0 < C₁ ∧ 0 < C₂ ∧
+    (K : ℝ) (hK : 1 < K) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ s : ℝ, 0 < s → s < 2 →
+      ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
       ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
         ∀ (e : Vec d), euclideanNorm e = 1 → ∀ (φ : Corrector P e)
           (j k : Fin d) (x : Vec d) (T : ℝ), 1 ≤ T →
@@ -29,15 +30,17 @@ theorem exists_corrector_flux_heatHessian_vector_bounds (d : ℕ) (hd : 2 ≤ d)
             OsBound P (fun a => euclideanNorm (fun i =>
               heatHessianConv T i j (fun y => representativeFlux φ a y k) x))
               (2 + δ) (C₂ * T ^ (-(5 / 4) : ℝ)) := by
+  obtain ⟨δ, B, hδ, hB, hstrong⟩ := exists_corrector_flux_strong_heatHessian_bound d hd K hK
+  refine ⟨δ, hδ, ?_⟩
+  intro s hs hs₂
   let q := max 1 s
   have hq : 1 ≤ q := le_max_left _ _
   obtain ⟨A, hA, hsharp⟩ := exists_corrector_flux_heatHessian_bound_of_one_le d hd K q hK hq
     (max_lt (by norm_num) hs₂)
-  obtain ⟨δ, B, hδ, hB, hstrong⟩ := exists_corrector_flux_strong_heatHessian_bound d hd K hK
   let E := (2 * Real.exp 1 - 1) ^ s⁻¹
   have hE : 0 < E := Real.rpow_pos_of_pos (by linarith [Real.add_one_le_exp (1 : ℝ)]) _
   have hd₀ : 0 < (d : ℝ) := by exact_mod_cast (show 0 < d by omega)
-  refine ⟨δ, E * (d * A), d * B, hδ, by positivity, by positivity, ?_⟩
+  refine ⟨E * (d * A), d * B, by positivity, by positivity, ?_⟩
   intro P hP e he φ j k x T hT
   let : IsProbabilityMeasure P := hP.1
   let V : CoefficientField d K → Vec d := fun a i =>
