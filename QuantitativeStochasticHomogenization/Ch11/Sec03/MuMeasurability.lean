@@ -148,12 +148,11 @@ private theorem exists_mu_eq_iInf {U : Set (Vec d)} (hU : volume U ≠ ⊤) (p :
   have := ciInf_le hbdd n
   linarith
 
-/-- **Measurability of `μ`**: for an open bounded set `U` of positive measure and `p ∈ ℝᵈ`, the
+/-- **Measurability of `μ`**: for an open bounded set `U` and `p ∈ ℝᵈ`, the
 map `L ↦ μ(U, p)` is `F_U`-measurable. -/
 theorem measurable_mu {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U)
-    (hU0 : volume U ≠ 0) (p : Vec d) :
+    (p : Vec d) :
     Measurable[lagrangianLocalSigma U] (fun L : Lagrangian d Λ K => L.mu U p) := by
-  have _ := hU0
   obtain ⟨t, ht, key⟩ := exists_mu_eq_iInf (Λ := Λ) (K := K) hUb.measure_lt_top.ne p
   rw [funext key]
   have hcont : Continuous (fun q : Vec d => euclideanNorm q) := by
