@@ -129,7 +129,7 @@ theorem exists_setAverage_sq_sub_dot_le_of_isMinimizer [NeZero d] :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Λ K : ℝ) (L : Lagrangian d Λ K) (n : ℕ) (p : Vec d) (v : Vec d → ℝ)
       (g : Vec d → Vec d), L.IsMinimizer (triadicCube d (n + 1)) p v g →
       ⨍ x in triadicCube d (n + 1), (v x - dot p x) ^ 2 ≤
-        C * ⨍ x in triadicCube d (n + 1), euclideanSq (g x - p) +
+        C * (⨍ x in triadicCube d (n + 1), euclideanSq (g x - p)) +
           C * (3 : ℝ) ^ n * ∑ k ∈ Finset.range (n + 2), (3 : ℝ) ^ k *
             ((((3 : ℝ) ^ (n + 1 - k)) ^ d)⁻¹ * ∑ z : Fin d → Fin (3 ^ (n + 1 - k)),
                 L.mu (partitionCube k (n + 1 - k) z) p - L.mu (triadicCube d (n + 1)) p) := by
@@ -200,13 +200,6 @@ theorem exists_setAverage_sq_sub_dot_le_of_isMinimizer [NeZero d] :
   have hA0 : ∀ f : Vec d → ℝ, 0 ≤ ⨍ x in triadicCube d (n + 1), f x ^ 2 := fun f => by
     rw [setAverage_eq, smul_eq_mul]
     exact mul_nonneg (inv_nonneg.mpr measureReal_nonneg) (integral_nonneg fun x => sq_nonneg _)
-  have hint : Integrable (fun x => euclideanSq (g x - p))
-      (volume.restrict (triadicCube d (n + 1))) :=
-    integrable_euclideanSq_of_memLp hv.1.2.1
-  have hconst : ∀ c : ℝ, ⨍ x in triadicCube d (n + 1), (euclideanSq (g x - p) + c) =
-      (⨍ x in triadicCube d (n + 1), euclideanSq (g x - p)) + c := fun c => by
-    rw [setAverage_add_of_integrableOn hint (integrableOn_const hUt),
-      setAverage_const (volume_triadicCube_ne_zero d (n + 1)) hUt]
   have hasq : scalarRms volume (triadicCube d (n + 1)) (fun x => v x - dot p x) ^ 2 =
       ⨍ x in triadicCube d (n + 1), (v x - dot p x) ^ 2 :=
     Real.sq_sqrt (hA0 fun x => v x - dot p x)
@@ -216,7 +209,7 @@ theorem exists_setAverage_sq_sub_dot_le_of_isMinimizer [NeZero d] :
     Finset.sum_congr rfl fun k _ => by rw [hZ]
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun k hk => mul_nonneg (by positivity)
     (by have := hYZ k hk; have := hY0 k; linarith)
-  rw [hsum, hconst, ← hasq]
+  rw [hsum, ← hasq]
   obtain ⟨E, hE⟩ : ∃ E, E = ⨍ x in triadicCube d (n + 1), euclideanSq (g x - p) := ⟨_, rfl⟩
   have hE0 : 0 ≤ E := by
     rw [hE, setAverage_eq, smul_eq_mul]
@@ -233,8 +226,10 @@ theorem exists_setAverage_sq_sub_dot_le_of_isMinimizer [NeZero d] :
   have h4 := mul_nonneg (sq_nonneg C₁) hE0
   have h5 : C₁ ^ 2 * R ^ 2 = C₁ ^ 2 * E := by rw [hRsq]
   have hM : 0 ≤ (3 : ℝ) ^ n * S := mul_nonneg (by positivity) hS0
-  have h6 : 18 * C₁ ^ 2 * ((3 : ℝ) ^ n * S) ≤ (18 * C₁ ^ 2 + 1) ^ 2 * ((3 : ℝ) ^ n * S) :=
-    mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg C₁, sq_nonneg (C₁ ^ 2)]) hM
+  have h6 : 18 * C₁ ^ 2 * ((3 : ℝ) ^ n * S) ≤ (18 * C₁ ^ 2 + 1) * ((3 : ℝ) ^ n * S) :=
+    mul_le_mul_of_nonneg_right (by linarith) hM
+  have h7 : 2 * C₁ ^ 2 * E ≤ (18 * C₁ ^ 2 + 1) * E :=
+    mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg C₁]) hE0
   nlinarith
 
 end QSH
