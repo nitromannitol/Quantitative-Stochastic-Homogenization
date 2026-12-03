@@ -30,8 +30,8 @@ private theorem heatDerivativeAverage_single (t : ℝ) (i : Fin d) (f : Vec d �
   apply integral_congr_ae
   filter_upwards with y
   rw [show y - x = -(x - y) by abel]
-  simp only [heatGradKernel, euclideanHeatKernel_neg, Pi.neg_apply, neg_neg, neg_div, neg_mul,
-    mul_comm]
+  simp only [heatGradKernel, euclideanHeatKernel_neg, Pi.neg_apply]
+  ring
 
 private theorem heatAverage_eq_heatConv (t : ℝ) (f : Vec d → ℝ) :
     heatAverage t f = heatConv t f := by
