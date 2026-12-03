@@ -225,6 +225,39 @@ private theorem ae_swap_sections {α β : Type*} [MeasurableSpace α] [Measurabl
     (hm : MeasurableSet {q : α × β | p q.1 q.2}) (hi : ∀ᵐ x ∂μ, ∀ᵐ y ∂ν, p x y) :
     ∀ᵐ y ∂ν, ∀ᵐ x ∂μ, p x y := (Measure.ae_ae_comm hm).mp hi
 
+private theorem measurable_convolution_sections {Ω : Type*} [MeasurableSpace Ω]
+    {f : ((ℝ × Vec 2) × Ω) × Vec 2 → Vec 2} (hf : Measurable f) :
+    MeasurableSet {p : (ℝ × Vec 2) × Ω | Integrable (fun x => f (p, x))} :=
+  measurableSet_integrable hf.stronglyMeasurable
+
+private theorem ae_integrable_triple {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [SFinite P]
+    {μ : Measure ℝ} [SFinite μ] {f : ((ℝ × Vec 2) × Ω) × Vec 2 → Vec 2}
+    (hm : MeasurableSet {p : (ℝ × Vec 2) × Ω | Integrable (fun x => f (p, x))})
+    (hi : ∀ tx, ∀ᵐ a ∂P, Integrable (fun y => f ((tx, a), y))) :
+    ∀ᵐ a ∂P, ∀ᵐ t ∂μ, ∀ᵐ x ∂(volume : Measure (Vec 2)), Integrable (fun y => f (((t, x), a), y)) := by
+  have h : ∀ᵐ a ∂P, ∀ᵐ tx ∂(μ.prod (volume : Measure (Vec 2))),
+      Integrable (fun y => f ((tx, a), y)) := ae_swap_sections hm (Eventually.of_forall hi)
+  filter_upwards [h] with a ha
+  exact Measure.ae_ae_of_ae_prod ha
+
+
+private theorem measurable_time_convolution (φ : Corrector P e) (S : FluxCorrector φ)
+    (i j : Fin 2) : Measurable fun q : ((ℝ × Vec 2) × CoefficientField 2 K) × Vec 2 =>
+      heatKernel q.1.1.2 (Real.sqrt (max 1 q.1.1.1)) q.2 • S.grad q.1.2 i j q.2 := by
+  have ht : Measurable fun q : ((ℝ × Vec 2) × CoefficientField 2 K) × Vec 2 => q.1.1.1 :=
+    measurable_fst.comp (measurable_fst.comp measurable_fst)
+  have hx : Measurable fun q : ((ℝ × Vec 2) × CoefficientField 2 K) × Vec 2 => q.1.1.2 :=
+    measurable_snd.comp (measurable_fst.comp measurable_fst)
+  have ha : Measurable fun q : ((ℝ × Vec 2) × CoefficientField 2 K) × Vec 2 => q.1.2 :=
+    measurable_snd.comp measurable_fst
+  have hparam : Measurable fun q : ((ℝ × Vec 2) × CoefficientField 2 K) × Vec 2 =>
+      ((q.1.1.2, Real.sqrt (max 1 q.1.1.1)), q.2) :=
+    (hx.prodMk ((measurable_const.max ht).sqrt)).prodMk measurable_snd
+  have hk := (measurable_heatKernel_center_radius (d := 2)).comp hparam
+  have hg := (S.measurable_grad i j).comp (ha.prodMk measurable_snd)
+  exact hk.smul hg
+
+
 /-- The large-time Gaussian energy of the smoothed flux-corrector gradient has logarithmic scale. -/
 theorem exists_fluxCorrector_gradient_gaussian_large_time_bound (K s : ℝ) (hK : 1 < K) (hs : 0 < s) (hs₂ : s < 2) :
     ∃ C > 0, ∀ (P : Measure (CoefficientField 2 K)), LawHypotheses P →
@@ -232,6 +265,9 @@ theorem exists_fluxCorrector_gradient_gaussian_large_time_bound (K s : ℝ) (hK 
         (i j : Fin 2) (z : Vec 2) (r : ℝ), 1 < r →
           (∀ t ∈ Ioo 1 (r ^ 2), ∀ x, ∀ᵐ a ∂P,
             Integrable (fun y => heatKernel x (Real.sqrt t) y • S.grad a i j y)) ∧
+          (∀ᵐ a ∂P, ∀ᵐ t ∂(volume.restrict (Ioo 1 (r ^ 2))),
+            ∀ᵐ x ∂(volume : Measure (Vec 2)),
+              Integrable (fun y => heatKernel x (Real.sqrt t) y • S.grad a i j y)) ∧
           (∀ᵐ a ∂P, ∀ᵐ t ∂(volume.restrict (Ioo 1 (r ^ 2))),
             Integrable (fun x => heatKernel z (Real.sqrt (r ^ 2 - t)) x *
               euclideanNorm (∫ y, heatKernel x (Real.sqrt t) y • S.grad a i j y) ^ (2 : ℝ))) ∧
@@ -286,10 +322,19 @@ theorem exists_fluxCorrector_gradient_gaussian_large_time_bound (K s : ℝ) (hK 
         euclideanNorm (∫ y, heatKernel x (Real.sqrt (max 1 t)) y • S.grad a i j y) ^ (2 : ℝ)) :=
     ae_swap_sections (measurable_integrable_sections (measurable_time_integrand φ S i j r z))
       (Eventually.of_forall hsections)
-  refine ⟨?_, ?_, ?_, ?_⟩
+  have hconvolution : ∀ tx : ℝ × Vec 2, ∀ᵐ a ∂P,
+      Integrable (fun y => heatKernel tx.2 (Real.sqrt (max 1 tx.1)) y • S.grad a i j y) :=
+    fun tx => (hspace P hP e he φ S i j (max 1 tx.1) (le_max_left _ _) z 1 zero_lt_one).1 tx.2
+  have hconvolution_ae := ae_integrable_triple (μ := volume.restrict (Ioo 1 (r ^ 2)))
+    (measurable_convolution_sections (measurable_time_convolution φ S i j)) hconvolution
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro t ht x
     exact (hspace P hP e he φ S i j t ht.1.le z (Real.sqrt (r ^ 2 - t))
       (Real.sqrt_pos.2 (sub_pos.mpr ht.2))).1 x
+  · filter_upwards [hconvolution_ae] with a ha
+    filter_upwards [ha, ae_restrict_mem measurableSet_Ioo] with t ht htmem
+    filter_upwards [ht] with x hx
+    simpa only [max_eq_right htmem.1.le] using hx
   · filter_upwards [hsections_ae] with a ha
     filter_upwards [ha, ae_restrict_mem measurableSet_Ioo] with t ht htmem
     simpa only [timeRadius, sub_pos.mpr htmem.2, ↓reduceIte, max_eq_right htmem.1.le] using ht
