@@ -34,8 +34,8 @@ theorem gaussianLatticeCellFactor_pos (d : ℕ) : 0 < gaussianLatticeCellFactor 
 
 theorem gaussianLatticeCellSumBound_pos (d : ℕ) : 0 < gaussianLatticeCellSumBound d := by
   unfold gaussianLatticeCellSumBound
-  have h := thetaError_nonneg (t := 1) one_pos
-  positivity
+  exact mul_pos (gaussianLatticeCellFactor_pos d)
+    (pow_pos (by linarith [thetaError_nonneg (t := 1) one_pos]) d)
 
 theorem gaussianLatticeCellWeight_nonneg (y : Vec d) (r : ℝ) (z : LatticeIndex d) :
     0 ≤ gaussianLatticeCellWeight y r z :=
