@@ -672,7 +672,19 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   almost-sure event on which `X ≥ 1` and the estimate holds for every unit slope and
   radius `r ≥ X`. A finite basis estimate and linearity of heat selection give the
   extension to all slopes, using invariance under adding a spatial constant to the flux. The scale has the stated stretched-exponential
-  bound. Equations (6.14)–(6.16) remain open.
+  bound.
+- Proposition 6.2, stationary flux potential. For `d ≥ 3` and `Λ > 1`,
+  `exists_centered_fullHeatRepresentative_cell_tail` applies to each fixed unit
+  slope and its supplied flux corrector. The positive-time heat integral
+  gives a lattice-stationary potential. Local absolute space-time
+  integrability identifies it with the supplied potential up to spatial
+  constants, and subtraction of the expected unit-cell integral gives an
+  integrable signed cell mean with expectation zero. The representative keeps
+  the supplied gradient. Each entry is almost surely square-integrable on the
+  unit cell, and its unsquared spatial `L²` norm has a stretched-exponential
+  exponent above two, with constants depending only on `d, Λ`. Short-time
+  local energy and long-time heat decay give the bound. Uniqueness, the
+  printed square-norm tail in (6.14), and (6.15)–(6.16) remain open.
 - Earlier supporting modules in `Ch03/Sec04/` and `Ch06/Sec01/` were ported from
   einstein-relation-lean at `c97689e`. Each port names its source file. The fixed-slope
   Poisson and simultaneous flux-oscillation modules were developed in this repository.

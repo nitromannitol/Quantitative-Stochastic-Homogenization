@@ -167,6 +167,9 @@ declaration and module. By chapter:
   preserves the heat-selected gradient. The simultaneous unit-slope bound (6.13) holds for the
   selected family on an event where the common scale satisfies `X ≥ 1`. Each entry
   gradient of a given heat-selected flux corrector is a stationary potential field.
+  For `d ≥ 3` and `Λ > 1`, the supplied unit-slope flux corrector has a stationary
+  representative with zero expected unit-cell mean and a tail exponent above two
+  for the unsquared `L²` norm of each entry on that cell.
   For `d ≥ 2` at unit ellipticity, the supplied correctors satisfy (6.6), (6.8),
   (6.9) and the corrected (6.10). The flux-Hessian vector in (6.11) vanishes
   at unit ellipticity.
