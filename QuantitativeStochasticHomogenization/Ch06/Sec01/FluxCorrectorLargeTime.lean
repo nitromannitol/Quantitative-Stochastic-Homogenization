@@ -83,6 +83,61 @@ theorem exists_fluxCorrector_gradient_gaussian_square_time_decay (K s : ℝ)
   convert h.2 using 1; simp only [show -((2 : ℝ) / 2) = -1 by norm_num,
     Real.rpow_neg_one, Real.rpow_two, mul_pow, inv_pow, Real.sq_sqrt ht0]
 
+private theorem osBound_gaussian_average {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Vec d → Ω → ℝ} {θ s : ℝ}
+    (hs : s < 1) (hXm : Measurable (Function.uncurry X)) (hX0 : ∀ x a, 0 ≤ X x a)
+    (hθ : 0 < θ) (hX : ∀ x, OsBound P (X x) s θ)
+    (z : Vec d) {ρ : ℝ} (hρ : 0 < ρ) :
+    (∀ᵐ a ∂P, Integrable fun x => heatKernel z ρ x * X x a) ∧
+      OsBound P (fun a => ∫ x, heatKernel z ρ x * X x a) s
+        ((1 + (1 - s) / (s * Real.log 2)) ^ s⁻¹ * θ) := by
+  have hm : Measurable (Function.uncurry fun x a => heatKernel z ρ x * X x a) :=
+    ((measurable_heatKernel z ρ).comp measurable_fst).mul hXm
+  have h0 : ∀ x a, 0 ≤ heatKernel z ρ x * X x a := fun x a =>
+    mul_nonneg (heatKernel_nonneg z ρ x) (hX0 x a)
+  have hθm : Measurable (fun x : Vec d => heatKernel z ρ x * θ) :=
+    (measurable_heatKernel z ρ).mul_const θ
+  have hθi : Integrable (fun x : Vec d => heatKernel z ρ x * θ) :=
+    (integrable_heatKernel z hρ).mul_const θ
+  have hθint : ∫ x, heatKernel z ρ x * θ = θ := by
+    rw [integral_mul_const, integral_heatKernel z hρ, one_mul]
+  have hθpos : 0 < ∫ x, heatKernel z ρ x * θ := by rw [hθint]; exact hθ
+  have hY : ∀ x, OsBound P (fun a => heatKernel z ρ x * X x a) s
+      (heatKernel z ρ x * θ) := fun x => (hX x).const_mul (heatKernel_pos z hρ x)
+  obtain ⟨hi, hb⟩ := osBound_integral_of_lt_one hs hm h0 hθm hθi hθpos hY
+  exact ⟨hi, by simpa only [hθint] using hb⟩
+
+/-- Gaussian spatial averages of the squared gradient have inverse-time scale. -/
+theorem exists_fluxCorrector_gradient_gaussian_space_average (K s : ℝ)
+    (hK : 1 < K) (hs : 0 < s) (hs₂ : s < 2) :
+    ∃ C > 0, ∀ (P : Measure (CoefficientField 2 K)), LawHypotheses P →
+      ∀ (e : Vec 2), euclideanNorm e = 1 → ∀ (φ : Corrector P e) (S : FluxCorrector φ)
+        (i j : Fin 2) (t : ℝ), 1 ≤ t → ∀ (z : Vec 2) (ρ : ℝ), 0 < ρ →
+          (∀ x, ∀ᵐ a ∂P, Integrable (fun y => heatKernel x (Real.sqrt t) y • S.grad a i j y)) ∧
+          (∀ᵐ a ∂P, Integrable (fun x => heatKernel z ρ x *
+            euclideanNorm (∫ y, heatKernel x (Real.sqrt t) y • S.grad a i j y) ^ (2 : ℝ))) ∧
+          OsBound P (fun a => ∫ x, heatKernel z ρ x *
+            euclideanNorm (∫ y, heatKernel x (Real.sqrt t) y • S.grad a i j y) ^ (2 : ℝ)) (s / 2)
+            ((1 + (1 - s / 2) / (s / 2 * Real.log 2)) ^ (s / 2)⁻¹ * (C * t⁻¹)) := by
+  obtain ⟨C, hC, hbound⟩ := exists_fluxCorrector_gradient_gaussian_square_time_decay K s hK hs hs₂
+  refine ⟨C, hC, ?_⟩
+  intro P hP e he φ S i j t ht z ρ hρ
+  let : IsProbabilityMeasure P := hP.1
+  let X : Vec 2 → CoefficientField 2 K → ℝ := fun x a =>
+    euclideanNorm (∫ y, heatKernel x (Real.sqrt t) y • S.grad a i j y) ^ (2 : ℝ)
+  have hparam : Measurable fun p : Vec 2 × CoefficientField 2 K =>
+      ((p.1, Real.sqrt t), p.2) :=
+    (measurable_fst.prodMk measurable_const).prodMk measurable_snd
+  have hXm : Measurable (Function.uncurry X) := by
+    have h := (measurable_fluxCorrector_gradient_gaussian φ S i j).comp hparam
+    exact h.pow_const _
+  have hX0 : ∀ x a, 0 ≤ X x a := fun x a => Real.rpow_nonneg (euclideanNorm_nonneg _) _
+  have hθ : 0 < C * t⁻¹ := mul_pos hC (inv_pos.mpr (by linarith))
+  have hX : ∀ x, OsBound P (X x) (s / 2) (C * t⁻¹) := fun x =>
+    (hbound P hP e he φ S i j x t ht).2
+  have h := osBound_gaussian_average (by linarith : s / 2 < 1) hXm hX0 hθ hX z hρ
+  exact ⟨fun x => (hbound P hP e he φ S i j x t ht).1, h.1, h.2⟩
+
 /-- The inverse-time scale is integrable on the large-time window and has logarithmic mass. -/
 theorem integrableOn_inv_and_integral_Ioo_one_sq {r : ℝ} (hr : 1 ≤ r) :
     IntegrableOn (fun t : ℝ => t⁻¹) (Set.Ioo 1 (r ^ 2)) ∧
