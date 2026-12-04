@@ -1,5 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch11.Sec03.MuMeasurability
-import QuantitativeStochasticHomogenization.Ch11.Sec03.MinimizerPoincare
+import QuantitativeStochasticHomogenization.Ch11.Sec02.Minimizer
 
 /-!
 # Measurability of the mean square of the minimizer
