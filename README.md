@@ -178,7 +178,8 @@ declaration and module. By chapter:
   gradient of a given heat-selected flux corrector is a stationary potential field.
   For `d ≥ 3` and `Λ > 1`, the supplied unit-slope flux corrector has a stationary
   representative with zero expected unit-cell mean and a tail exponent above two
-  for the unsquared `L²` norm of each entry on that cell.
+  for the unsquared `L²` norm of each entry on that cell, and it is the unique
+  lattice-stationary flux corrector with zero expected unit-cell mean.
   For `d = 2`, the corrected (6.15) holds for every `Λ ≥ 1`: the unsquared
   normalized `L²(B_r)` norm of the flux corrector minus its Gaussian average
   at scale `r ≥ 1` is `O_s(C sqrt(log(1+r)))` for `0 < s < 2`.
