@@ -94,7 +94,6 @@ theorem osBound_triadicCube_sub_one_add_mul_integral [IsProbabilityMeasure P] {d
           ring
       _ ≤ Real.exp ((1 + δ) * a * E0) := by linarith [Real.add_one_le_exp ((1 + δ) * a * E0)]
   have hM0 : 0 < M := integral_exp_pos hexp0i
-  -- the colour classes
   set κ := Fin d → ZMod 3
   set col : (Fin d → Fin (3 ^ k)) → κ := fun j i => ((j i : ℕ) : ZMod 3) with hcoldef
   set S : κ → Finset (Fin d → Fin (3 ^ k)) := fun c => Finset.univ.filter fun j => col j = c
@@ -119,7 +118,6 @@ theorem osBound_triadicCube_sub_one_add_mul_integral [IsProbabilityMeasure P] {d
       ((hId j.1).comp (measurable_const.mul measurable_id).exp).integral_eq
     rw [← hlhs, hmgf, Finset.prod_congr rfl fun j _ => heach j, Finset.prod_const,
       Finset.card_univ, Fintype.card_coe]
-  -- Hölder's inequality over the classes
   have hcardκ : (Fintype.card κ : ℝ) = (3 : ℝ) ^ d := by
     rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
     push_cast
@@ -145,7 +143,6 @@ theorem osBound_triadicCube_sub_one_add_mul_integral [IsProbabilityMeasure P] {d
     have h'' : ((3 ^ k) ^ d : ℕ) = ∑ c : κ, (S c).card := h
     rw [← pow_mul] at h''
     exact_mod_cast h''.symm
-  -- the bound on the Laplace transform of the large cube
   have hbig : ∫⁻ ω, ENNReal.ofReal (Real.exp (a * 3 ^ (m * d) *
       ρ (cube 0 ((3 : ℝ) ^ (n + m + 1))) ω)) ∂P ≤
       ENNReal.ofReal (Real.exp ((1 + δ) * a * E0 * 3 ^ (m * d))) := by
@@ -205,7 +202,6 @@ theorem osBound_triadicCube_sub_one_add_mul_integral [IsProbabilityMeasure P] {d
           congr 1
           rw [← Finset.sum_mul, ← Finset.mul_sum, hcardS, ← h3]
           field_simp
-  -- the stochastic bound
   have hθ : 0 < K / (δ * 3 ^ (m * d)) := by positivity
   have hbm : Measurable (ρ (cube 0 ((3 : ℝ) ^ (n + m + 1)))) := (hmeas _ _).mono (hFle _) le_rfl
   refine ⟨hbm.sub measurable_const, one_pos, hθ, ?_⟩

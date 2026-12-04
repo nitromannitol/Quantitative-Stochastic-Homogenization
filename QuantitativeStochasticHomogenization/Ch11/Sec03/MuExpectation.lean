@@ -24,15 +24,6 @@ namespace QSH
 
 variable {d : ℕ} {Λ K : ℝ}
 
-private theorem isBounded_triadicCube_aux (m : ℕ) : Bornology.IsBounded (triadicCube d m) := by
-  refine (Metric.isBounded_closedBall (x := (0 : Vec d)) (r := (3 : ℝ) ^ m)).subset fun x hx => ?_
-  rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (by positivity)]
-  intro i
-  have := mem_triadicCube_iff.mp hx i
-  rw [Real.norm_eq_abs]
-  have h0 : (0 : ℝ) < 3 ^ m := by positivity
-  linarith
-
 private theorem volume_triadicCube_ne_zero_aux (m : ℕ) : volume (triadicCube d m) ≠ 0 :=
   (isOpen_triadicCube m).measure_ne_zero volume
     ⟨0, mem_triadicCube_iff.mpr fun i => by simp⟩
@@ -42,7 +33,7 @@ theorem integrable_mu_triadicCube {P : Measure (Lagrangian d Λ K)}
     (hP : LagrangianLawHypotheses P) (n : ℕ) (p : Vec d) :
     Integrable (fun L : Lagrangian d Λ K => L.mu (triadicCube d n) p) P := by
   have := hP.1
-  have hb := isBounded_triadicCube_aux (d := d) n
+  have hb := isBounded_triadicCube (d := d) n
   refine Integrable.of_bound
     ((measurable_mu (Λ := Λ) (K := K) (isOpen_triadicCube n) hb p).mono
       (lagrangianLocalSigma_le _) le_rfl).aestronglyMeasurable
@@ -68,7 +59,7 @@ theorem integral_mu_partitionCube {P : Measure (Lagrangian d Λ K)}
     (hP : LagrangianLawHypotheses P) (n : ℕ) {r : ℕ} (k : Fin d → Fin (3 ^ r)) (p : Vec d) :
     ∫ L, L.mu (partitionCube n r k) p ∂P = ∫ L, L.mu (triadicCube d n) p ∂P := by
   have hm : Measurable (fun L : Lagrangian d Λ K => L.mu (triadicCube d n) p) :=
-    (measurable_mu (Λ := Λ) (K := K) (isOpen_triadicCube n) (isBounded_triadicCube_aux n)
+    (measurable_mu (Λ := Λ) (K := K) (isOpen_triadicCube n) (isBounded_triadicCube n)
       p).mono (lagrangianLocalSigma_le _) le_rfl
   simp_rw [mu_partitionCube_eq]
   rw [← integral_map (Lagrangian.measurable_translate _).aemeasurable hm.aestronglyMeasurable,
@@ -113,7 +104,7 @@ theorem tendsto_integral_mu_effLagrangian {P : Measure (Lagrangian d Λ K)}
     refine ⟨-(K ^ 2) / 2, ?_⟩
     rintro _ ⟨n, rfl⟩
     have := integral_mono (integrable_const (-(K ^ 2) / 2)) (integrable_mu_triadicCube hP n p)
-      fun L => L.neg_sq_div_two_le_mu (isBounded_triadicCube_aux n).measure_lt_top.ne p
+      fun L => L.neg_sq_div_two_le_mu (isBounded_triadicCube n).measure_lt_top.ne p
     simpa using this
   have hanti : Antitone fun n : ℕ => ∫ L, L.mu (triadicCube d n) p ∂P :=
     antitone_nat_of_succ_le fun n => by linarith [tau_nonneg hP n p, show tau P n p =

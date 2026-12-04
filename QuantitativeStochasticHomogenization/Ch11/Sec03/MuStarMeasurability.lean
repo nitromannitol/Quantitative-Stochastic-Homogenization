@@ -199,7 +199,7 @@ private def continuousH1GradientSet (U : Set (Vec d)) :
     Set (Lp (Vec d) 2 (volume.restrict U)) :=
   {F | ∃ (u : Vec d → ℝ) (g : Vec d → Vec d) (h : H1 U u g), Continuous g ∧ F = h.2.1.toLp g}
 
-/-- A function of `W^{1,2}(U)` of the elliptic regularity library lies in `H¹(U)`. -/
+/-- A function of the Sobolev space `W^{1,2}(U)` (`PDE.W1pFunction U 2`) lies in `H¹(U)`. -/
 private theorem h1_of_w1pFunction {U : Set (Vec d)} (hU : volume U ≠ ⊤)
     (w : PDE.W1pFunction U 2) : H1 U w.toFun w.grad := by
   have := isFiniteMeasure_restrict.mpr hU

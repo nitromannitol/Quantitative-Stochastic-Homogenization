@@ -51,15 +51,6 @@ private theorem convex_partitionCube_aux (n r : ℕ) (k : Fin d → Fin (3 ^ r))
   convex_of_forall_abs_lt (fun i => (3 : ℝ) ^ n * (((k i : ℕ) : ℝ) - ((3 : ℝ) ^ r - 1) / 2))
     ((3 : ℝ) ^ n / 2) fun _ => mem_partitionCube_iff
 
-private theorem isBounded_triadicCube_aux (m : ℕ) : Bornology.IsBounded (triadicCube d m) := by
-  refine (Metric.isBounded_closedBall (x := (0 : Vec d)) (r := (3 : ℝ) ^ m)).subset fun x hx => ?_
-  rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (by positivity)]
-  intro i
-  have := mem_triadicCube_iff.mp hx i
-  rw [Real.norm_eq_abs]
-  have h0 : (0 : ℝ) < 3 ^ m := by positivity
-  linarith
-
 private theorem partitionCube_nonempty_aux (n r : ℕ) (k : Fin d → Fin (3 ^ r)) :
     (partitionCube n r k).Nonempty :=
   ⟨fun i => (3 : ℝ) ^ n * (((k i : ℕ) : ℝ) - ((3 : ℝ) ^ r - 1) / 2),
@@ -118,7 +109,7 @@ theorem setAverage_triadicCube_eq_sum_partitionCube (n r : ℕ) {f : Vec d → �
     ⨍ x in triadicCube d (n + r), f x ∂volume = ∑ k : Fin d → Fin (3 ^ r),
       (((3 : ℝ) ^ r) ^ d)⁻¹ * ⨍ x in partitionCube n r k, f x ∂volume := by
   rw [setAverage_eq_sum_of_partition_aux (isOpen_partitionCube n r)
-    (pairwise_disjoint_partitionCube n r) (isBounded_triadicCube_aux (n + r)).measure_lt_top.ne
+    (pairwise_disjoint_partitionCube n r) (isBounded_triadicCube (n + r)).measure_lt_top.ne
     (partitionCube_subset n r) (volume_triadicCube_diff_partitionCube n r) hf]
   simp only [volumeReal_partitionCube_div, one_div]
 
@@ -132,7 +123,7 @@ theorem IsMaximizer.muStar_eq_sum_setAverage {L : Lagrangian d Λ K} (n r : ℕ)
       (((3 : ℝ) ^ r) ^ d)⁻¹ * ⨍ x in partitionCube n r z,
         (-L.toFun (g x) x + dot q (g x)) ∂volume := by
   have hUt : volume (triadicCube d (n + r)) ≠ ⊤ :=
-    (isBounded_triadicCube_aux (d := d) (n + r)).measure_lt_top.ne
+    (isBounded_triadicCube (d := d) (n + r)).measure_lt_top.ne
   rw [← hu.2]
   exact setAverage_triadicCube_eq_sum_partitionCube n r
     ((L.integrable_toFun_comp hUt hu.1.2.1).neg.add (integrable_dot_comp hUt q hu.1.2.1))
@@ -151,7 +142,7 @@ private theorem maximizer_partition_aux {L : Lagrangian d Λ K} (n r : ℕ) {q :
     gradient (L.muStar (triadicCube d (n + r))) q =
       ∑ z : Fin d → Fin (3 ^ r), (((3 : ℝ) ^ r) ^ d)⁻¹ • vectorAverage (partitionCube n r z) g := by
   have hUo := isOpen_triadicCube (d := d) (n + r)
-  have hUb := isBounded_triadicCube_aux (d := d) (n + r)
+  have hUb := isBounded_triadicCube (d := d) (n + r)
   have hUc := convex_triadicCube_aux (d := d) (n + r)
   have hne : (triadicCube d (n + r)).Nonempty := ⟨0, mem_triadicCube_iff.mpr fun i => by simp⟩
   have hUt : volume (triadicCube d (n + r)) ≠ ⊤ := hUb.measure_lt_top.ne
@@ -204,7 +195,7 @@ theorem euclideanSq_gradient_muStar_succ_sub_le (L : Lagrangian d Λ K) (n : ℕ
       2 * (((3 : ℝ) ^ d)⁻¹ * ∑ k : Fin d → Fin (3 ^ 1), L.muStar (partitionCube n 1 k) q -
         L.muStar (triadicCube d (n + 1)) q) := by
   obtain ⟨u, g, hu⟩ := L.exists_isMaximizer (isOpen_triadicCube (d := d) (n + 1))
-    (isBounded_triadicCube_aux _) (convex_triadicCube_aux _)
+    (isBounded_triadicCube _) (convex_triadicCube_aux _)
     ⟨0, mem_triadicCube_iff.mpr fun i => by simp⟩ q
   obtain ⟨hpiece, hmu, hgrad⟩ := maximizer_partition_aux n 1 hu
   have h3 : ((3 : ℝ) ^ 1) ^ d = 3 ^ d := by rw [pow_one]

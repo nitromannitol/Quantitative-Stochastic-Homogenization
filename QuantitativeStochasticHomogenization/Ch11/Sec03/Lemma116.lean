@@ -112,7 +112,6 @@ private theorem exists_integral_centeredMeanSq_le_of_isMaximizer [NeZero d] :
     rw [hA, hadef]; nlinarith
   have hKqp : K + euclideanNorm q + euclideanNorm p ≤ A * a := by
     rw [hA, hadef]; nlinarith
-  -- the three weighted sums
   have hS : ∑ k ∈ Finset.range (n + 2), (3 : ℝ) ^ k *
       ∑ j ∈ Finset.Ico k (n + 1), tauStar P j q ≤ 3 / 2 * X * T := by
     refine (sum_three_pow_mul_sum_Ico_le n (fun j => tauStar P j q) hτ).trans ?_
