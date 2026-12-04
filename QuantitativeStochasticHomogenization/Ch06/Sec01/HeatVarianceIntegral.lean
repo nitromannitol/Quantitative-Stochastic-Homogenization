@@ -90,4 +90,72 @@ theorem integral_heatVariance_energy_of_pos {T a b : ℝ} (ha : 0 < a) (hab : a 
   rw [intervalIntegral.integral_const_mul] at hftc
   linarith
 
+/-- The Gaussian weighted square converges to its initial-data value as time tends to zero. -/
+theorem tendsto_integral_heatVariance_zero {T : ℝ} (hT : 0 < T) (z : Vec d)
+    {ψ : Vec d → ℝ} (hψ : IsSmoothCompact ψ) :
+    Tendsto (fun t => ∫ x, euclideanHeatKernel (T - t) (x - z) * heatSmooth t ψ x ^ 2)
+      (𝓝[>] 0) (𝓝 (∫ x, euclideanHeatKernel T (x - z) * ψ x ^ 2)) := by
+  obtain ⟨M, hM⟩ := hψ.1.continuous.bounded_above_of_compact_support hψ.2
+  have hM' : ∀ x, |ψ x| ≤ M := fun x => by simpa only [Real.norm_eq_abs] using hM x
+  let C : ℝ := (2 : ℝ) ^ ((d : ℝ) / 2)
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  refine tendsto_integral_filter_of_dominated_convergence
+    (fun x : Vec d => (C * M ^ 2) * euclideanHeatKernel T (x - z)) ?_ ?_ ?_ ?_
+  · filter_upwards [] with t
+    have hs : Continuous (heatSmooth t ψ) :=
+      hψ.2.continuous_convolution_right _ (continuous_euclideanHeatKernel t).locallyIntegrable
+        hψ.1.continuous
+    exact (((continuous_euclideanHeatKernel (T - t)).comp (continuous_id.sub continuous_const)).mul
+      (hs.pow 2)).aestronglyMeasurable
+  · filter_upwards [Ioc_mem_nhdsGT (show 0 < T / 2 by linarith)] with t ht
+    filter_upwards [] with x
+    have htT : 0 < T - t := by linarith [ht.2]
+    have hk : euclideanHeatKernel (T - t) (x - z) ≤ C * euclideanHeatKernel T (x - z) := by
+      calc
+        euclideanHeatKernel (T - t) (x - z) ≤ (T / (T - t)) ^ ((d : ℝ) / 2) *
+            euclideanHeatKernel T (x - z) := euclideanHeatKernel_le_mul htT (by linarith [ht.1]) _
+        _ ≤ C * euclideanHeatKernel T (x - z) := by
+          apply mul_le_mul_of_nonneg_right _ (euclideanHeatKernel_nonneg hT.le _)
+          dsimp [C]
+          apply Real.rpow_le_rpow (by positivity) _ (by positivity)
+          rw [div_le_iff₀ htT]
+          linarith [ht.2]
+    have hu := abs_heatSmooth_le_of_abs_le ht.1 hM' x
+    have hu2 : |heatSmooth t ψ x| ^ 2 ≤ M ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hu 2
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (euclideanHeatKernel_nonneg htT.le _), abs_pow]
+    calc
+      euclideanHeatKernel (T - t) (x - z) * |heatSmooth t ψ x| ^ 2 ≤
+          (C * euclideanHeatKernel T (x - z)) * M ^ 2 := by
+        have hk0 : 0 ≤ C * euclideanHeatKernel T (x - z) :=
+          mul_nonneg hC (euclideanHeatKernel_nonneg hT.le _)
+        exact mul_le_mul hk hu2 (sq_nonneg _) hk0
+      _ = _ := by ring
+  · exact ((integrable_euclideanHeatKernel (d := d) hT).comp_sub_right z).const_mul _
+  · filter_upwards [] with x
+    have htlim : Tendsto (fun t : ℝ => T - t) (𝓝[>] 0) (𝓝 T) := by
+      have hcont : Continuous (fun t : ℝ => T - t) := by fun_prop
+      simpa only [sub_zero] using (hcont.tendsto 0).mono_left
+        (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
+    have hk := ((hasDerivAt_euclideanHeatKernel_time hT (x - z)).continuousAt.tendsto).comp htlim
+    have hu := tendsto_heatSmooth_zero hψ.1.continuous hψ.2 x
+    simpa only [Function.comp_apply, sub_zero] using hk.mul (hu.pow 2)
+
+/-- The heat smoothing tends to an integrable continuous function at time zero. -/
+theorem tendsto_heatSmooth_zero_of_integrable {f : Vec d → ℝ} (hf : Continuous f)
+    (hfi : Integrable f) (x : Vec d) :
+    Tendsto (fun t => heatSmooth t f x) (𝓝[>] 0) (𝓝 (f x)) := by
+  have h := tendsto_integral_comp_smul_smul_of_integrable' (μ := (volume : Measure (Vec d)))
+    (φ := euclideanHeatKernel 1) (fun y => euclideanHeatKernel_nonneg zero_le_one y)
+    (integral_euclideanHeatKernel one_pos)
+    (by rw [Module.finrank_fin_fun]; exact tendsto_norm_pow_mul_euclideanHeatKernel_one)
+    hfi hf.continuousAt (x₀ := x)
+  have hc := h.comp (tendsto_rpow_neg_nhdsGT_zero (y := -(1 : ℝ) / 2) (by norm_num))
+  refine hc.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  simp only [Function.comp, Module.finrank_fin_fun, heatSmooth, convolution_eq_swap,
+    ContinuousLinearMap.lsmul_apply, smul_eq_mul]
+  refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+  simp only
+  rw [euclideanHeatKernel_eq_scale ht]
+
 end QSH
