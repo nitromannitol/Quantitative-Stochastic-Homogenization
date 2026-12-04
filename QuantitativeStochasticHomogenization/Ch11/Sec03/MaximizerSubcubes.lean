@@ -112,7 +112,30 @@ private theorem setAverage_eq_sum_of_partition_aux {ι : Type*} [Fintype ι] {U 
       ENNReal.toReal_pos h0 (ne_top_of_le_ne_top hU (measure_mono (hQU k)))
     field_simp
 
+/-- The average over `□ₙ₊ᵣ` is the mean over the subcubes `z + □ₙ` of the averages over them. -/
+theorem setAverage_triadicCube_eq_sum_partitionCube (n r : ℕ) {f : Vec d → ℝ}
+    (hf : IntegrableOn f (triadicCube d (n + r))) :
+    ⨍ x in triadicCube d (n + r), f x ∂volume = ∑ k : Fin d → Fin (3 ^ r),
+      (((3 : ℝ) ^ r) ^ d)⁻¹ * ⨍ x in partitionCube n r k, f x ∂volume := by
+  rw [setAverage_eq_sum_of_partition_aux (isOpen_partitionCube n r)
+    (pairwise_disjoint_partitionCube n r) (isBounded_triadicCube_aux (n + r)).measure_lt_top.ne
+    (partitionCube_subset n r) (volume_triadicCube_diff_partitionCube n r) hf]
+  simp only [volumeReal_partitionCube_div, one_div]
+
 /-! ## The estimates on the subcubes -/
+
+/-- The decomposition of `μ*(□ₙ₊ᵣ, q)` into the averages over the subcubes `z + □ₙ` of the
+functional `-L(g) + q · g` of the maximizer `(u, g)` on `□ₙ₊ᵣ`. -/
+theorem IsMaximizer.muStar_eq_sum_setAverage {L : Lagrangian d Λ K} (n r : ℕ) {q : Vec d}
+    {u : Vec d → ℝ} {g : Vec d → Vec d} (hu : L.IsMaximizer (triadicCube d (n + r)) q u g) :
+    L.muStar (triadicCube d (n + r)) q = ∑ z : Fin d → Fin (3 ^ r),
+      (((3 : ℝ) ^ r) ^ d)⁻¹ * ⨍ x in partitionCube n r z,
+        (-L.toFun (g x) x + dot q (g x)) ∂volume := by
+  have hUt : volume (triadicCube d (n + r)) ≠ ⊤ :=
+    (isBounded_triadicCube_aux (d := d) (n + r)).measure_lt_top.ne
+  rw [← hu.2]
+  exact setAverage_triadicCube_eq_sum_partitionCube n r
+    ((L.integrable_toFun_comp hUt hu.1.2.1).neg.add (integrable_dot_comp hUt q hu.1.2.1))
 
 /-- The estimates on the subcubes `z + □ₙ` of `□ₙ₊ᵣ` for the maximizer `(u, g)` on `□ₙ₊ᵣ`: the
 quadratic response (11.24) with Jensen's inequality, the decomposition of `μ*(□ₙ₊ᵣ, q)`, and that of
@@ -147,13 +170,6 @@ private theorem maximizer_partition_aux {L : Lagrangian d Λ K} (n r : ℕ) {q :
       vectorAverage (partitionCube n r k) (gk k) := fun k =>
     (huk k).gradient_muStar (isOpen_partitionCube n r k) (hQb k) (convex_partitionCube_aux n r k)
       (partitionCube_nonempty_aux n r k)
-  have hpart : ∀ {f : Vec d → ℝ}, IntegrableOn f (triadicCube d (n + r)) →
-      ⨍ x in triadicCube d (n + r), f x ∂volume = ∑ k : Fin d → Fin (3 ^ r),
-        (((3 : ℝ) ^ r) ^ d)⁻¹ * ⨍ x in partitionCube n r k, f x ∂volume := fun hf => by
-    rw [setAverage_eq_sum_of_partition_aux (isOpen_partitionCube n r)
-      (pairwise_disjoint_partitionCube n r) hUt (partitionCube_subset n r)
-      (volume_triadicCube_diff_partitionCube n r) hf]
-    simp only [volumeReal_partitionCube_div, one_div]
   have hgi : ∀ i, IntegrableOn (fun x => g x i) (triadicCube d (n + r)) := fun i =>
     (MemLp.eval hu.1.2.1 i).integrable one_le_two
   refine ⟨fun k => ?_, ?_, ?_⟩
@@ -172,14 +188,11 @@ private theorem maximizer_partition_aux {L : Lagrangian d Λ K} (n r : ℕ) {q :
         ((MemLp.eval (huk k).1.2.1 i).integrable one_le_two)]
     rw [hgk k, hc]
     exact hJ.trans (by linarith)
-  · have hF : IntegrableOn (fun x => -L.toFun (g x) x + dot q (g x)) (triadicCube d (n + r)) :=
-      (L.integrable_toFun_comp hUt hu.1.2.1).neg.add (integrable_dot_comp hUt q hu.1.2.1)
-    rw [← hu.2]
-    exact hpart hF
+  · exact hu.muStar_eq_sum_setAverage n r
   · rw [hgU]
     funext i
     simp only [vectorAverage, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    exact hpart (hgi i)
+    exact setAverage_triadicCube_eq_sum_partitionCube n r (hgi i)
 
 /-! ## One scale of (11.44) -/
 

@@ -66,16 +66,20 @@ theorem IsMinimizer.setAverage_sub_eq {L : Lagrangian d Λ K} {U : Set (Vec d)}
   have hV : 0 < volume.real U := ENNReal.toReal_pos hU0 hU
   field_simp
 
-/-- **The averages of the gradient of the minimizer on the subcubes** (Lemma 11.6): for the
-minimizer `(v, g)` of `μ(□_{n+r}, p)`, the averages of `g` on the subcubes `z + □ₙ` are close to
-`p`, in terms of the subadditivity defect of `μ`. -/
-theorem IsMinimizer.sum_euclideanSq_vectorAverage_sub_le {L : Lagrangian d Λ K} (n r : ℕ)
+/-- **Gluing the minimizers of the subcubes**: if `(v' z, g' z)` is a minimizer of `μ(z + □ₙ, p)`
+for every `z`, then they glue to a gradient `h` on `□ₙ₊ᵣ` with `h = g' z` on `z + □ₙ`, and the
+quadratic response (11.25) bounds `⨍_{□ₙ₊ᵣ} |h - g|²` by twice the subadditivity defect, for the
+minimizer `(v, g)` of `μ(□ₙ₊ᵣ, p)`. -/
+theorem IsMinimizer.exists_gradient_glue {L : Lagrangian d Λ K} (n r : ℕ)
     {p : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
-    (hv : L.IsMinimizer (triadicCube d (n + r)) p v g) :
-    (((3 : ℝ) ^ r) ^ d)⁻¹ * ∑ z : Fin d → Fin (3 ^ r),
-        euclideanSq (vectorAverage (partitionCube n r z) g - p) ≤
-      2 * ((((3 : ℝ) ^ r) ^ d)⁻¹ * ∑ z : Fin d → Fin (3 ^ r), L.mu (partitionCube n r z) p -
-        L.mu (triadicCube d (n + r)) p) := by
+    (hv : L.IsMinimizer (triadicCube d (n + r)) p v g)
+    {v' : (Fin d → Fin (3 ^ r)) → Vec d → ℝ} {g' : (Fin d → Fin (3 ^ r)) → Vec d → Vec d}
+    (hm : ∀ z, L.IsMinimizer (partitionCube n r z) p (v' z) (g' z)) :
+    ∃ h : Vec d → Vec d, MemLp h 2 (volume.restrict (triadicCube d (n + r))) ∧
+      (∀ z, ∀ x ∈ partitionCube n r z, h x = g' z x) ∧
+      ⨍ x in triadicCube d (n + r), euclideanSq (h x - g x) ≤
+        2 * (subcubeMean r (fun z => L.mu (partitionCube n r z) p) -
+          L.mu (triadicCube d (n + r)) p) := by
   classical
   have hWt : volume (triadicCube d (n + r)) ≠ ⊤ := volume_triadicCube_ne_top d (n + r)
   have hWb : Bornology.IsBounded (triadicCube d (n + r)) := isBounded_triadicCube (n + r)
@@ -88,8 +92,6 @@ theorem IsMinimizer.sum_euclideanSq_vectorAverage_sub_le {L : Lagrangian d Λ K}
   have hQW := partitionCube_subset (d := d) n r
   have hfin : IsFiniteMeasure (volume.restrict (triadicCube d (n + r))) :=
     isFiniteMeasure_restrict.mpr hWt
-  choose v' g' hm using fun z : Fin d → Fin (3 ^ r) =>
-    L.exists_isMinimizer ((hWb.subset (hQW z))) (hQ0 z) p
   have hH := H01.sum_indicator_of_subset (fun z => isOpen_partitionCube (d := d) n r z) hQW hWt
     (u := fun z x => v' z x - dot p x) (g := fun z x => g' z x - p) fun z => (hm z).1
   have hHW : H01 (triadicCube d (n + r))
@@ -109,15 +111,9 @@ theorem IsMinimizer.sum_euclideanSq_vectorAverage_sub_le {L : Lagrangian d Λ K}
       exact fun hxj => Set.disjoint_left.mp (pairwise_disjoint_partitionCube n r hjz) hxj hx
     · exact fun h => absurd (Finset.mem_univ z) h
   have hhL : MemLp h 2 (volume.restrict (triadicCube d (n + r))) := hH.2.1.add (memLp_const p)
-  have hgL : MemLp g 2 (volume.restrict (triadicCube d (n + r))) := by
-    convert hv.1.2.1.add (memLp_const p) using 1
-    funext x
-    simp
   have hqr := (hv.quadraticResponse hWb hW0 hHW).1
   have hLint : IntegrableOn (fun x => L.toFun (h x) x) (triadicCube d (n + r)) :=
     L.integrable_toFun_comp hWt hhL
-  have hSint : IntegrableOn (fun x => euclideanSq (h x - g x)) (triadicCube d (n + r)) :=
-    integrable_euclideanSq_of_memLp (hhL.sub hgL)
   have hE : ⨍ x in triadicCube d (n + r), L.toFun (h x) x =
       subcubeMean r fun z => L.mu (partitionCube n r z) p := by
     rw [setAverage_triadicCube_eq_subcubeMean n r hLint]
@@ -127,6 +123,36 @@ theorem IsMinimizer.sum_euclideanSq_vectorAverage_sub_le {L : Lagrangian d Λ K}
     congr 1
     exact setIntegral_congr_fun (isOpen_partitionCube n r z).measurableSet fun x hx => by
       simp only [hh z x hx]
+  refine ⟨h, hhL, hh, ?_⟩
+  rw [hE] at hqr
+  linarith
+
+/-- **The averages of the gradient of the minimizer on the subcubes** (Lemma 11.6): for the
+minimizer `(v, g)` of `μ(□_{n+r}, p)`, the averages of `g` on the subcubes `z + □ₙ` are close to
+`p`, in terms of the subadditivity defect of `μ`. -/
+theorem IsMinimizer.sum_euclideanSq_vectorAverage_sub_le {L : Lagrangian d Λ K} (n r : ℕ)
+    {p : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
+    (hv : L.IsMinimizer (triadicCube d (n + r)) p v g) :
+    (((3 : ℝ) ^ r) ^ d)⁻¹ * ∑ z : Fin d → Fin (3 ^ r),
+        euclideanSq (vectorAverage (partitionCube n r z) g - p) ≤
+      2 * ((((3 : ℝ) ^ r) ^ d)⁻¹ * ∑ z : Fin d → Fin (3 ^ r), L.mu (partitionCube n r z) p -
+        L.mu (triadicCube d (n + r)) p) := by
+  classical
+  have hWb : Bornology.IsBounded (triadicCube d (n + r)) := isBounded_triadicCube (n + r)
+  have hQt := volume_partitionCube_ne_top (d := d) n r
+  have hQ0 := volume_partitionCube_ne_zero (d := d) n r
+  have hQW := partitionCube_subset (d := d) n r
+  have hfin : IsFiniteMeasure (volume.restrict (triadicCube d (n + r))) :=
+    isFiniteMeasure_restrict.mpr (volume_triadicCube_ne_top d (n + r))
+  choose v' g' hm using fun z : Fin d → Fin (3 ^ r) =>
+    L.exists_isMinimizer ((hWb.subset (hQW z))) (hQ0 z) p
+  obtain ⟨h, hhL, hh, hqr⟩ := hv.exists_gradient_glue n r hm
+  have hgL : MemLp g 2 (volume.restrict (triadicCube d (n + r))) := by
+    convert hv.1.2.1.add (memLp_const p) using 1
+    funext x
+    simp
+  have hSint : IntegrableOn (fun x => euclideanSq (h x - g x)) (triadicCube d (n + r)) :=
+    integrable_euclideanSq_of_memLp (hhL.sub hgL)
   have hS : ∀ z, euclideanSq (vectorAverage (partitionCube n r z) g - p) ≤
       ⨍ x in partitionCube n r z, euclideanSq (h x - g x) := by
     intro z
@@ -153,7 +179,6 @@ theorem IsMinimizer.sum_euclideanSq_vectorAverage_sub_le {L : Lagrangian d Λ K}
         L.mu (triadicCube d (n + r)) p) := by
     have h1 := subcubeMean_le r hS
     rw [← setAverage_triadicCube_eq_subcubeMean n r hSint] at h1
-    rw [hE] at hqr
     linarith
   simpa only [subcubeMean, one_div] using key
 
