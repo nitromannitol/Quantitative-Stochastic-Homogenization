@@ -268,4 +268,50 @@ theorem exists_abs_integral_heatVariance_sub_le {ψ : Vec d → ℝ} (hψ : IsSm
     _ = C * (T - t) := by
       rw [integral_mul_const, integral_sub_right_eq_self, integral_euclideanHeatKernel hs, one_mul]
 
+/-- The Gaussian weighted square converges to the square at the center as time tends to `T`. -/
+theorem tendsto_integral_heatVariance_terminal {T : ℝ} (hT : 0 < T) (z : Vec d)
+    {ψ : Vec d → ℝ} (hψ : IsSmoothCompact ψ) :
+    Tendsto (fun t => ∫ x, euclideanHeatKernel (T - t) (x - z) * heatSmooth t ψ x ^ 2)
+      (𝓝[<] T) (𝓝 (heatSmooth T ψ z ^ 2)) := by
+  let F : ℝ → ℝ := fun t => ∫ x, euclideanHeatKernel (T - t) (x - z) * heatSmooth t ψ x ^ 2
+  let G : ℝ → ℝ := fun t => ∫ x, euclideanHeatKernel (T - t) (x - z) * heatSmooth T ψ x ^ 2
+  have hs : Tendsto (fun t : ℝ => T - t) (𝓝[<] T) (𝓝[>] 0) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    constructor
+    · have hc : Continuous (fun t : ℝ => T - t) := by fun_prop
+      simpa only [sub_self] using (hc.tendsto T).mono_left
+        (nhdsWithin_le_nhds : 𝓝[<] T ≤ 𝓝 T)
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      change t < T at ht
+      exact sub_pos.mpr ht
+  have hg : Tendsto G (𝓝[<] T) (𝓝 (heatSmooth T ψ z ^ 2)) :=
+    (tendsto_heatSmooth_sq_zero hT z hψ).comp hs
+  obtain ⟨C, -, hC⟩ := exists_abs_integral_heatVariance_sub_le hψ
+  have hdiff : Tendsto (fun t => F t - G t) (𝓝[<] T) (𝓝 0) := by
+    apply squeeze_zero_norm' (a := fun t => C * (T - t))
+    · filter_upwards [self_mem_nhdsWithin, lt_mem_nhds hT |>.filter_mono nhdsWithin_le_nhds] with t ht ht0
+      simpa only [Real.norm_eq_abs, F, G] using hC ht0 ht z
+    · have hh := (tendsto_nhdsWithin_iff.mp hs).1.const_mul C
+      simpa only [mul_zero] using hh
+  have hh := hdiff.add hg
+  simpa only [sub_add_cancel, zero_add] using hh
+
+/-- The Gaussian heat variance equals twice the integrated backward gradient energy. -/
+theorem integral_heatVariance_eq {T : ℝ} (hT : 0 < T) (z : Vec d)
+    {ψ : Vec d → ℝ} (hψ : IsSmoothCompact ψ) :
+    (∫ x, euclideanHeatKernel T (x - z) * ψ x ^ 2) - heatSmooth T ψ z ^ 2 =
+      2 * ∫ t in Ioo 0 T, ∑ j : Fin d, ∫ x, heatKernel z (Real.sqrt (T - t)) x *
+        heatSmooth t (coordinateDerivative j ψ) x ^ 2 := by
+  have hint : IntervalIntegrable (fun t => ∑ j : Fin d, ∫ x,
+      heatKernel z (Real.sqrt (T - t)) x * heatSmooth t (coordinateDerivative j ψ) x ^ 2)
+      volume 0 T := (intervalIntegrable_iff_integrableOn_Ioo_of_le hT.le).2
+        (integrableOn_heatVariance_energy z hψ)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hT
+    (fun t ht => hasDerivAt_integral_heatKernel_heatSmooth_variance ht.1 ht.2 z hψ)
+    (hint.const_mul (-2)) (tendsto_integral_heatVariance_zero hT z hψ)
+    (tendsto_integral_heatVariance_terminal hT z hψ)
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_of_le hT.le,
+    integral_Ioc_eq_integral_Ioo] at hftc
+  linarith
+
 end QSH
