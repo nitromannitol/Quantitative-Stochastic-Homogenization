@@ -43,8 +43,9 @@ Interpretations and departures:
 * `H⁻¹` is read `Ĥ⁻¹`, the vector norm is the sum of the components, and `[NeZero d]` replaces
   `2 ≤ d` as in `theorem_11_4` and `proposition_1_10`; no `1 < Λ`.  `α ≤ ½` is not asserted.
 * Proof: the exponent is `α/8`, with `α ≤ 1/(4d)` from the per-scale bound; in the sum over the
-  scales `n < m`, the scales `n < θm` with `θ = s/(s+κ)` are bounded deterministically, since the
-  sum of the `O_1` bounds over all scales gives only `O_1(C (K+M) 3^{-m})` when `s > 1`. -/
+  scales `n < m`, the scales `n < θm`, for some `θ(s, d, α) ∈ (0, 1)`, are bounded
+  deterministically, since the sum of the `O_1` bounds over all scales gives only
+  `O_1(C (K+M) 3^{-m})` when `s > 1`. -/
 theorem lemma_11_11 [NeZero d] {Λ : ℝ} :
     ∃ α : ℝ, 0 < α ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
       ∀ K : ℝ, 1 ≤ K → ∀ P : Measure (Lagrangian d Λ K), LagrangianLawHypotheses P →
