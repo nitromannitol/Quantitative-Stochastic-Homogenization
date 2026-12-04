@@ -94,13 +94,13 @@ declaration and module. By chapter:
 | 8 | Estimates for Parabolic Problems | 19 | 1 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 3 | 1 |
-| 11 | Nonlinear Equations | 12 | 0 | 0 |
+| 11 | Nonlinear Equations | 12 | 2 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **75** | **27** |
+| | **Total** | **226** | **77** | **27** |
 
 **Proved.**
 
@@ -123,6 +123,10 @@ declaration and module. By chapter:
   Lemmas 5.27 to 5.30.
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Definition 10.2,
   Proposition 10.3 and Lemma 10.9.
+- **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
+  equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
+  convex sets), and the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
+  to 11.7 and Proposition 11.8).
 - **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
   the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
   the global Caccioppoli estimate (Lemma C.8), and Lemmas D.3, D.4 and E.6.
@@ -138,28 +142,55 @@ declaration and module. By chapter:
   admissible law admits a corrector family satisfying the common unit-ball gradient bound
   (3.87). In the same dimension and ellipticity range, the four-term affine Dirichlet
   estimate (3.89) holds on physical balls above a common scale for solutions with
-  the stated affine data and weak equation.
-  The negative-norm bounds in (3.85), identification with the scale of Theorem 3.8
-  and the substitution of the random rate in (3.90) remain open.
+  the stated affine data and weak equation. The quantitative half-ball comparison (3.90)
+  holds above one random scale on one event for every unit slope of the linearized
+  family. Affine Dirichlet solutions exist at each eligible radius and slope. The half-ball
+  bounds in (3.91) hold for the corrector gradient, flux and `W^{-2,1}` energy error. Each
+  estimate uses one scale for all unit slopes. The sum in (3.85) and the gradient bound
+  (3.86) hold jointly above one measurable scale. The corrector rate's decay coefficient
+  and prefactor are chosen before `s`, and the same family satisfies (3.87) on that event.
+  The first-order approximation of Theorem 3.8(i)₁ holds above the same scale with a
+  prefactor that may depend on `s`. A scale shared with all orders of Theorem 3.8 remains open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
   of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Definition 4.5, Lemmas 4.14 to
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.
 - **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
   distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
-  scale. Convergence across scales, local Sobolev regularity and (5.20) remain open. The
+  scale. The Haar family in (5.31) is orthonormal and spans the level-`n` dyadic
+  indicators. The finite unit-cube heat-Haar increments share one Gaussian space and satisfy
+  the pointwise sub-Gaussian estimate in (5.38) for `t ≥ 2^(-2n)`. Every spatial value is bounded
+  by a dyadic mesh value plus the exponent-2 error in (5.41)–(5.43) for `2^(-2n) ≤ t ≤ 1`.
+  A measurable majorant on the same Gaussian space bounds the spatial essential supremum in
+  (5.40) at each fixed time in this range. The finite weighted sum over the dyadic heat times
+  also has a centered exponent-2 bound with geometric decay in the level for `α > d/2`.
+  The time integral, convergence across levels, local Sobolev regularity and (5.20) remain open. The
   central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
   bound (6.8) holds with one majorant per law. The Gaussian decay (6.9) holds for each
-  given heat-selected flux corrector at every center and radius r ≥ 1, for 0 < s < 2.
-  The corrected weak identity (6.10) holds for every fixed slope. The simultaneous
-  unit-slope bound (6.13) holds for the
+  given heat-selected flux corrector at each center and radius `r ≥ 1`, for `0 < s < 2`.
+  Both vector Hessian estimates (6.11) hold for the actual smoothed centered flux
+  at every prescribed center and time `t ≥ 1`.
+  The row divergence (6.6) with the supplied homogenized matrix and the corrected weak
+  identity (6.10) hold for every fixed slope. The pointwise skew representative
+  preserves the heat-selected gradient. The simultaneous unit-slope bound (6.13) holds for the
   selected family on an event where the common scale satisfies `X ≥ 1`. Each entry
   gradient of a given heat-selected flux corrector is a stationary potential field.
-  Lemma 6.1, Proposition 6.2 and Lemma 7.2 remain in progress. Chapters 9 and 11 have no proved result.
+  For `d ≥ 3` and `Λ > 1`, the supplied unit-slope flux corrector has a stationary
+  representative with zero expected unit-cell mean and a tail exponent above two
+  for the unsquared `L²` norm of each entry on that cell.
+  For `d ≥ 2` at unit ellipticity, the supplied correctors satisfy (6.6), (6.8),
+  (6.9) and the corrected (6.10). The flux-Hessian vector in (6.11) vanishes
+  at unit ellipticity.
+  Lemma 6.1, Proposition 6.2 and Lemma 7.2 remain in progress. Chapter 9 has no proved result.
   Chapter 8 has proved Lemma 8.1 and the cylinder oscillation restriction used in Lemma 8.9.
-  The caloric comparison and iteration for Lemma 8.9 remain open.
+  For the identity coefficient, the weak caloric function on the unit cylinder has a continuous
+  heat-kernel representation on the inner cylinder, with spatial equality at the terminal time.
+  The representative is `C¹` and its first derivative is controlled by the unit-cylinder
+  `L¹` norm of the datum. Higher derivative estimates, caloric comparison and iteration
+  for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
+  Chapter 11 has Sections 11.1 to 11.3; Sections 11.4 and 11.5 are not started.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
   results of Appendices B and C are in progress.
 

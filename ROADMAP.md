@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 75 of them are proved or defined, in Appendix A, Section 1.2 (Lemma 1.1), Section 1.3 (Definition 1.2 and Propositions 1.7–1.8), Section 1.4 (Propositions 1.10 and 1.12, Lemma 1.13, Corollary 1.14 and Proposition 1.15), Section 2.1 (Lemmas 2.1, 2.2 and 2.7 and Theorem 2.4), Section 2.2 (Proposition 2.11, Lemmas 2.12, 2.13, 2.15 and 2.16 and Definition 2.14), Section 2.3 (Theorem 2.17), Section 3.1 (Proposition 3.2), Section 3.2 (Theorem 3.3 and Lemmas 3.4 and 3.6), Section 3.4 (Definitions 3.14 and 3.15, Lemma 3.16, Proposition 3.21 and Lemma 3.23), the opening of Chapter 4 (Theorem 4.1), Section 4.1 (Definition 4.2, Proposition 4.3 and Lemma 4.4), Section 4.2 (Definitions 4.7–4.9 and Propositions 4.10–4.12), Section 4.3 (Lemma 4.13), Section 4.4 (Lemma 4.21), Section 5.1 (Definition 5.1 and Lemmas 5.2 and 5.10), Section 5.3 (Definition 5.23 and Lemma 5.24), Section 5.4 (Lemmas 5.27–5.30), Section 8.1 (Lemma 8.1), Section 10.1 (Definition 10.2 and Proposition 10.3), Section 10.2 (Lemma 10.9), Appendix B (Definition B.1), Appendix C (Theorem C.1, Lemmas C.2, C.4–C.6 and C.8 and Corollary C.3), Appendix D (Lemmas D.3 and D.4) and Appendix E (Lemma E.6), and 27 are in progress.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 82 of them are proved or defined, in Appendix A, Section 1.2 (Lemma 1.1), Section 1.3 (Definition 1.2 and Propositions 1.7–1.8), Section 1.4 (Propositions 1.10 and 1.12, Lemma 1.13, Corollary 1.14 and Proposition 1.15), Section 2.1 (Lemmas 2.1, 2.2 and 2.7 and Theorem 2.4), Section 2.2 (Proposition 2.11, Lemmas 2.12, 2.13, 2.15 and 2.16 and Definition 2.14), Section 2.3 (Theorem 2.17), Section 3.1 (Proposition 3.2), Section 3.2 (Theorem 3.3 and Lemmas 3.4 and 3.6), Section 3.4 (Definitions 3.14 and 3.15, Lemma 3.16, Proposition 3.21 and Lemma 3.23), the opening of Chapter 4 (Theorem 4.1), Section 4.1 (Definition 4.2, Proposition 4.3 and Lemma 4.4), Section 4.2 (Definitions 4.7–4.9 and Propositions 4.10–4.12), Section 4.3 (Lemma 4.13), Section 4.4 (Lemma 4.21), Section 5.1 (Definition 5.1 and Lemmas 5.2 and 5.10), Section 5.3 (Definition 5.23 and Lemma 5.24), Section 5.4 (Lemmas 5.27–5.30), Section 8.1 (Lemma 8.1), Section 10.1 (Definition 10.2 and Proposition 10.3), Section 10.2 (Lemma 10.9), Section 11.1 (Lemma 11.1), Section 11.2 (Lemma 11.2), Section 11.3 (Theorem 11.4, Lemmas 11.5–11.7 and Proposition 11.8), Appendix B (Definition B.1), Appendix C (Theorem C.1, Lemmas C.2, C.4–C.6 and C.8 and Corollary C.3), Appendix D (Lemmas D.3 and D.4) and Appendix E (Lemma E.6), and 27 are in progress.
 
 ## Moving from einstein-relation-lean
 
@@ -29,13 +29,13 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 8 | Estimates for Parabolic Problems | 19 | 1 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 3 | 1 |
-| 11 | Nonlinear Equations | 12 | 0 | 0 |
+| 11 | Nonlinear Equations | 12 | 2 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **75** | **27** |
+| | **Total** | **226** | **77** | **27** |
 
 ## Front matter
 
@@ -139,7 +139,7 @@ No numbered result.
 | Definition 3.14 | Stationary random field | defined (`IsStationaryRandomField`, module `Ch03/Sec04/StationaryFields.lean`; the gradient of a corrector is one, `Corrector.isStationaryPotentialField_grad`) |
 | Definition 3.15 | Stationary random potential field | defined (`IsStationaryPotentialField`, module `Ch03/Sec04/StationaryFields.lean`, with `H¹_loc(ℝ^d)` as a weak gradient on `ℝ^d` square integrable on balls together with its potential; the gradients of the correctors belong to `L²_pot`, `Corrector.isStationaryPotentialField_grad`) |
 | Lemma 3.16 |  | proved (every law satisfying (0.10)–(0.11) has correctors with jointly measurable stationary gradients and homogenization data, `homogenizationDataExists`; the gradients of `A₁` are the corrected fields for all homogenization data, `ae_gradientsOfA1AreCorrected_of_liouville` with `firstOrderLiouville`; see CORRESPONDENCE.md) |
-| Lemma 3.17 |  | in progress (oscillation in (3.85) and the gradient bound (3.86) with one scale for all unit slopes of the linearized correctors, `lemma_3_17_oscillation_gradient`; the common unit-ball gradient bound (3.87) with a corrector family for each admissible law, `lemma_3_17_unit_gradient_of_law`; the affine comparison (3.89) on physical balls, `affine_dirichlet_physical_scale`, for `d ≥ 2`, `Λ > 1` and solutions with the affine residual and weak equation; the half-ball comparison used in (3.90), `Corrector.ae_dirichlet_comparison`; see CORRESPONDENCE.md) |
+| Lemma 3.17 |  | in progress (oscillation in (3.85) and the gradient bound (3.86) with one scale for all unit slopes of the linearized correctors, `lemma_3_17_oscillation_gradient`; the common unit-ball gradient bound (3.87) with a corrector family for each admissible law, `lemma_3_17_unit_gradient_of_law`; the affine comparison (3.89) on physical balls, `affine_dirichlet_physical_scale`, for `d ≥ 2`, `Λ > 1` and solutions with the affine residual and weak equation; the quantitative half-ball comparison (3.90) for all unit slopes of the linearized family on one event above a common scale, with affine solution existence, `lemma_3_17_dirichlet_comparison`; the half-ball gradient and flux rates and the `W^{-2,1}` energy rate in (3.91), `lemma_3_17_corrector_vector_rates` and `corrector_energy_rate_scale`, each on one scale for all unit slopes; the four bounds in (3.85) and the gradient bound (3.86) on one measurable scale with prefactor uniform in `s`, together with (3.87) on the same event, `lemma_3_17_joint_rates_unit_gradient`; the sum in (3.85), (3.86) and (3.87) on a scale shared with the first-order approximation of Theorem 3.8(i)₁ with a prefactor that may depend on `s`, `lemma_3_17_first_order_common_scale`; a scale shared with all orders of Theorem 3.8 remains open); see CORRESPONDENCE.md |
 | Proposition 3.21 |  | proved, with constants chosen before the law and at every center (`uniformGaussianCorrectorRate`), from the homogenization theorem at a polynomial scale in high contrast; the identification of the homogenized matrix of the homogenization data with the matrix of the bounds, `homogenized_eq_of_basisBounds`, is not in the book (see CORRESPONDENCE.md) |
 | Lemma 3.22 |  | not started |
 | Lemma 3.23 |  | proved (`lemma_3_23`, (3.106)–(3.108) with the rate `C exp(-c r²)`, `c = 4π²`, and constants chosen before the law, for the homogenization data of Proposition 3.21, from the periodized heat kernel bound `periodizationError_le_exp` and `expectedAveragesBounds_of_energy_and_rate`; see CORRESPONDENCE.md) |
@@ -246,7 +246,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 5.14 | Construction of white noise | in progress (scalar white noise on compact smooth tests, for every dimension, as `QSH.WhiteNoise.whiteNoiseExistence`, module `Ch05/Sec02/Existence.lean`; the dyadic partition (5.28) and variance formula (5.29) for the countable projection at each scale, `QSH.WhiteNoise.exists_hasSum_dyadicProjection_gaussian`; the local Sobolev regularity and estimate (5.20) with `C(d, α)` remain open); see CORRESPONDENCE.md |
+| Proposition 5.14 | Construction of white noise | in progress (scalar white noise on compact smooth tests, for every dimension, as `QSH.WhiteNoise.whiteNoiseExistence`, module `Ch05/Sec02/Existence.lean`; the dyadic partition (5.28) and variance formula (5.29) for the countable projection at each scale, `QSH.WhiteNoise.exists_hasSum_dyadicProjection_gaussian`; the orthonormality and span equality in (5.31), `QSH.WhiteNoise.orthonormal_dyadicHaarFamily` and `QSH.WhiteNoise.span_dyadicHaarFamily`; the finite unit-cube heat-Haar increments on a shared Gaussian space obey the pointwise spatial bound in (5.38) for `t ≥ 2^(-2n)`, `QSH.WhiteNoise.integrable_and_osBound_abs_unitCubeHeatHaarIncrement`; the pointwise dyadic mesh approximation and its exponent-2 error estimate in (5.41)–(5.43) for `2^(-2n) ≤ t ≤ 1`, `QSH.WhiteNoise.abs_unitCubeHeatHaarIncrement_le_dyadicMesh_of_time_lower_bound` and `QSH.WhiteNoise.osBound_unitCubeHeatHaarMeshError`; the fixed-time essential supremum in (5.40) bounded by the measurable same-sample majorant (`QSH.WhiteNoise.eLpNormEssSup_unitCubeHeatHaarIncrement_le_meshMajorant_ae` and `QSH.WhiteNoise.osBound_unitCubeHeatHaarMeshMajorant`) and the finite dyadic heat-time sum of Step 2e (`QSH.WhiteNoise.sum_eLpNormEssSup_unitCubeHeatHaarIncrement_le_timeMajorant_ae` and `QSH.WhiteNoise.osBound_unitCubeHeatHaarTimeMajorantSum`); the time integral, convergence across levels, local Sobolev regularity and estimate (5.20) with `C(d, α)` remain open); see CORRESPONDENCE.md |
 | Lemma 5.16 |  | not started |
 | Proposition 5.21 | Construction of gradient GFF | not started |
 
@@ -282,8 +282,8 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 6.1 |  | in progress (skew symmetry up to a constant matrix, the divergence identity (6.6) with an existential constant, heat selection (6.7), stationary potential entry gradients in `FluxCorrector.isStationaryPotentialField_grad`, and, for `d ≥ 2` and `Λ > 1`, the corrected weak Poisson identity (6.10) for every fixed slope in `FluxCorrector.ae_weakPoisson_all_slopes` and the normalized gradient estimate (6.8) in `exists_fluxCorrector_gradient_unitBall_tail` and the Gaussian decay (6.9) for `0 < s < 2` in `exists_fluxCorrector_gradient_gaussian_decay`. See CORRESPONDENCE.md.) |
-| Proposition 6.2 | Flux corrector estimates | in progress (for `d ≥ 2` and `Λ > 1`, the simultaneous all-unit-slope bound (6.13) for the selected family in `proposition_6_2_oscillation`, on an event with `X ≥ 1`. Equations (6.14)–(6.16) remain open. See CORRESPONDENCE.md.) |
+| Lemma 6.1 |  | in progress (a pointwise skew representative with the same heat-selected gradient, heat selection (6.7), stationary potential entry gradients in `FluxCorrector.isStationaryPotentialField_grad`, and, for `d ≥ 2` and `Λ > 1`, the row divergence (6.6) centered by the homogenized matrix of the supplied data for every fixed slope in `FluxCorrector.ae_hasWeakDivergence_homogenized_all_slopes`, the corrected weak Poisson identity (6.10) for every fixed slope in `FluxCorrector.ae_weakPoisson_all_slopes` and the normalized gradient estimate (6.8) in `exists_fluxCorrector_gradient_unitBall_tail` and the Gaussian decay (6.9) for `0 < s < 2` in `exists_fluxCorrector_gradient_gaussian_decay`, together with both vector Hessian estimates (6.11) for `0 < s < 2` and `t ≥ 1` in `exists_corrector_flux_heatHessian_vector_bounds`. For `d ≥ 2` and `Λ = 1`, (6.6), (6.8), (6.9) and the corrected (6.10) hold for the supplied correctors, and the vector in (6.11) vanishes. See CORRESPONDENCE.md.) |
+| Proposition 6.2 | Flux corrector estimates | in progress (for `d ≥ 2` and `Λ > 1`, the simultaneous all-unit-slope bound (6.13) for the selected family in `proposition_6_2_oscillation`, on an event with `X ≥ 1`. For `d ≥ 3` and `Λ > 1`, `exists_centered_fullHeatRepresentative_cell_tail` gives a stationary representative with the supplied unit-slope gradient, zero expected unit-cell mean, and an exponent above two for the unsquared cell `L²` norm of each entry. The matrix assembly in `exists_centered_fullHeatRepresentative_matrix_cell_tail` gives the corrected unsquared (6.14) bound in this scope. Uniqueness and (6.15)–(6.16) remain open. See CORRESPONDENCE.md for the errata.) |
 
 ### 6.2 Quantitative Two-Scale Expansions Without Boundaries, module `Ch06/Sec02TwoScaleExpansionWithoutBoundaries.lean`
 
@@ -361,7 +361,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 8.7 | Parabolic C^{0,1}-type estimate | not started |
-| Lemma 8.9 |  | in progress (normalized oscillation restriction on nested parabolic cylinders, `scalarRms_sub_average_parabolicCylinder_le`; caloric comparison and iteration remain open) |
+| Lemma 8.9 |  | in progress (normalized oscillation restriction on nested parabolic cylinders, `scalarRms_sub_average_parabolicCylinder_le`; for the identity coefficient, the inner-cylinder heat-kernel representation of a weak caloric function on the unit cylinder, `ae_eq_caloricUnitCommutatorIntegral_cylinder`, and the spatial identification including the terminal time. The representative is `C¹` with a unit-cylinder first-derivative bound. Higher derivative estimates, caloric comparison and iteration remain open.) |
 | Lemma 8.11 |  | not started |
 
 ### 8.4 Parabolic Higher Regularity and Liouville Theorems, module `Ch08/Sec04ParabolicHigherRegularityAndLiouville.lean`
@@ -463,23 +463,23 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 11.1 | Caccioppoli inequality | not started |
+| Lemma 11.1 | Caccioppoli inequality | proved (`lemma_11_1`, module `Ch11/Sec01/Lemma111.lean`; the set `Ω` of Lagrangians, `L(U)` and the assumptions on the law are defined in `Ch11/Sec01/Lagrangian.lean`; see CORRESPONDENCE.md) |
 
 ### 11.2 Subadditive Quantities and Basic Properties, module `Ch11/Sec02SubadditiveQuantities.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 11.2 | Basic properties of μ and μ* | not started |
+| Lemma 11.2 | Basic properties of μ and μ* | proved, on bounded open convex nonempty sets (`lemma_11_2`, module `Ch11/Sec02/Lemma112.lean`; `μ`, `μ*`, the minimizer and the maximizer are defined in `Ch11/Sec02/Quantities.lean`); see CORRESPONDENCE.md |
 
 ### 11.3 Convergence of the Subadditive Quantities, module `Ch11/Sec03ConvergenceOfSubadditiveQuantities.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 11.4 |  | not started |
-| Lemma 11.5 |  | not started |
-| Lemma 11.6 |  | not started |
-| Lemma 11.7 |  | not started |
-| Proposition 11.8 |  | not started |
+| Theorem 11.4 |  | proved (`theorem_11_4`, module `Ch11/Sec03/Theorem114.lean`, with the `O₁` term as `OsBound P (X - A) 1 θ`; `τₙ`, `τₙ*`, `L̄_U`, `L̄` and `L̄*` are defined in `Ch11/Sec03/EffectiveLagrangian.lean`; Step 2 uses a variant of Lemma A.7 with the factor `1 + δ`, `osBound_triadicCube_sub_one_add_mul_integral`); see CORRESPONDENCE.md |
+| Lemma 11.5 |  | proved (`lemma_11_5`, module `Ch11/Sec03/Lemma115.lean`, for every choice of the maximizers); see CORRESPONDENCE.md |
+| Lemma 11.6 |  | proved, with `u - p·x` centered in (11.49) (`lemma_11_6`, module `Ch11/Sec03/Lemma116.lean`); see CORRESPONDENCE.md |
+| Lemma 11.7 |  | proved (`lemma_11_7`, module `Ch11/Sec03/Lemma117.lean`); see CORRESPONDENCE.md |
+| Proposition 11.8 |  | proved (`proposition_11_8`, module `Ch11/Sec03/Proposition118.lean`, with the differentiability of `L̄`, `differentiable_effLagrangian`, and Exercise 11.9, (11.61), `tendsto_integral_muStar_effLagrangianDual`, module `Ch11/Sec03/MeanConvergence.lean`); see CORRESPONDENCE.md |
 
 ### 11.4 Quantitative Homogenization of the Dirichlet Problem, module `Ch11/Sec04QuantitativeDirichletHomogenization.lean`
 

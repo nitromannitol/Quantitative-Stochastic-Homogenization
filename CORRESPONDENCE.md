@@ -672,7 +672,31 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   almost-sure event on which `X ≥ 1` and the estimate holds for every unit slope and
   radius `r ≥ X`. A finite basis estimate and linearity of heat selection give the
   extension to all slopes, using invariance under adding a spatial constant to the flux. The scale has the stated stretched-exponential
-  bound. Equations (6.14)–(6.16) remain open.
+  bound.
+- Proposition 6.2, stationary flux potential. For `d ≥ 3` and `Λ > 1`,
+  `exists_centered_fullHeatRepresentative_cell_tail` applies to each fixed unit
+  slope and its supplied flux corrector. The positive-time heat integral
+  gives a lattice-stationary potential. Local absolute space-time
+  integrability identifies it with the supplied potential up to spatial
+  constants, and subtraction of the expected unit-cell integral gives an
+  integrable signed cell mean with expectation zero. The representative keeps
+  the supplied gradient. Each entry is almost surely square-integrable on the
+  unit cell, and its unsquared spatial `L²` norm has a stretched-exponential
+  exponent above two, with constants depending only on `d, Λ`. Short-time
+  local energy and long-time heat decay give the bound.
+  `exists_centered_fullHeatRepresentative_matrix_cell_tail` assembles the
+  entries into the unsquared normalized Frobenius cell `L²` norm at the same
+  exponent. Stationary uniqueness remains open.
+- **Erratum (6.14), p. 250.** Use the unsquared normalized cell `L²` norm
+  of `S_e` with bound `O_{2+δ}(C)`. The cited proof of (4.5) gives this
+  estimate from (6.8), (6.9) and Lemma 4.19. Squaring halves the
+  stretched-exponential exponent.
+- **Erratum (6.15), p. 250.** In dimension two, use the unsquared normalized
+  `L²(B_r)` norm of `S_e − (S_e ∗ Φ_r)(0)` with bound
+  `O_s(C sqrt(log(1+r)))` for `r ≥ 1` and `0 < s < 2`. The cited proof
+  of (4.6) bounds the squared norm at exponent `s/2` with scale
+  `C(1+log r)`, including the contribution from heat times below one.
+  The corrected estimate and (6.16) remain open in Lean.
 - Earlier supporting modules in `Ch03/Sec04/` and `Ch06/Sec01/` were ported from
   einstein-relation-lean at `c97689e`. Each port names its source file. The fixed-slope
   Poisson and simultaneous flux-oscillation modules were developed in this repository.
@@ -700,12 +724,41 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   energy difference is bounded by `R²` times its reference-ball norm.
   The bound is `R² C R^{-α(d-s)}`, with `C` allowed to depend on `s`.
   One scale and one almost-sure event work for all eligible radii and unit slopes.
-  The comparison used in (3.90) before substituting the random rates is
-  `QSH.Corrector.ae_dirichlet_comparison` (`Ch03/Sec04/CorrectorDirichletComparison.lean`).
-  It applies the ball Caccioppoli inequality to the difference from the corrected plane
-  after centering the corrector on the larger ball. The negative-norm terms of (3.85),
-  identification of the radius with the scale of Theorem 3.8 and the substitution of
-  the random rate in (3.90) remain open.
+  The deterministic comparison uses the ball Caccioppoli inequality on the difference
+  from the corrected plane after centering the corrector on the larger ball
+  (`QSH.Corrector.ae_dirichlet_comparison`, `Ch03/Sec04/CorrectorDirichletComparison.lean`).
+  `QSH.lemma_3_17_dirichlet_comparison` (`Ch03/Sec04/CorrectorDirichletQuantitative.lean`)
+  proves the rate in (3.90) for `d ≥ 2`, `Λ > 1` and `0 < s < d`.
+  It takes the maximum of the affine comparison and corrector oscillation scales.
+  This scale has an `Os` bound. On one almost-sure event, every eligible radius and
+  unit slope has an affine Dirichlet solution, and every solution with the stated
+  affine data and weak equation satisfies the half-ball RMS gradient bound
+  `C r^(-min (α(d-s)/2) (β(d-s)))` against the corrected plane from `S.linearize`.
+  `QSH.lemma_3_17_corrector_vector_rates` bounds the unsquared hatted norms of
+  the selected corrector gradient and flux deviation on `B_(r/2)`. The affine
+  half-ball bound uses a cutoff and an integrability exponent above two, and the
+  comparison error uses the gradient RMS bound from (3.90) and ellipticity.
+  `QSH.corrector_energy_rate_scale` gives the `W^{-2,1}` bound on the same
+  half-ball domain for the actual corrected energy relative to
+  `e · (homogenizedMatrix P)e / 2`. The energy error is bounded using
+  normalized gradient RMS norms and the quadratic radius factor. Each theorem
+  has one measurable `Os` scale and one almost-sure event for every eligible
+  radius and unit slope, for `d ≥ 2`, `Λ > 1` and `0 < s < d`. The exponent
+  coefficients are chosen before `s` and the prefactors may depend on `s`.
+  `QSH.corrector_energy_endpoint_rate_scale` interpolates the order-two energy
+  estimate on `B_(2r)` with a normalized integrable bound from the local gradient
+  estimate to obtain the endpoint energy rate in (3.85) on `B_r`. The endpoint
+  norm uses compact smooth tests bounded in normalized `W^{1,∞}`.
+  `QSH.lemma_3_17_joint_rates_unit_gradient` combines the four rates in (3.85),
+  the gradient bound (3.86) and the unit-ball majorant (3.87) for the same
+  selected family on one almost-sure event. A deterministic enlargement of
+  the common random scale allows the rate coefficient and bound to be chosen
+  before `s`. `QSH.lemma_3_17_first_order_common_scale` bounds the sum in
+  (3.85) and retains (3.86) and (3.87) on one event. Its measurable scale also
+  supports the first-order approximation of Theorem 3.8(i)₁ with a prefactor
+  that may depend on `s`. Lemma 3.17 uses this first-order clause. The maximum
+  of the two scales preserves the stretched-exponential exponent. A scale
+  shared with all orders of Theorem 3.8 remains open.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
@@ -749,14 +802,15 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `J₁ ≤ ½(√Λ |p| + |q|)²` (`J1Heat_le_half_sq`). The measurability of
   `a ↦ J₁(Φ_{z,r}, p, q)` is almost everywhere strong measurability for every finite law, proved
   through analytic sets: the strict upper level sets of `J₁` are projections of Borel sets.
-- Lemma 6.1, (6.5)–(6.6): `FluxCorrector.ae_add_transpose_eq_const` gives skew symmetry up to a
-  constant matrix and `fluxCorrectorDivergence` the divergence identity (6.6). The statement
-  `fluxCorrectorDivergenceStatement` asserts only that there is a deterministic vector `D` with
-  weak divergence `(a(e + ∇φ_e))_j - D_j`. In the proof `D` is identified as `ā e` for the
-  homogenized matrix `ā` of the high-contrast theorem rather than the homogenized matrix of
-  `HomogenizationData` (`FluxCorrector.ae_hasWeakDivergence_of_package`), without an ergodic theorem: the large-time
-  heat averages of the flux converge by the scale pairing bounds of that theorem. The skew part
-  `(S - Sᵀ)/2` satisfies the same identity (`FluxCorrector.ae_skew_divergence_of_package`).
+- Lemma 6.1, (6.5)–(6.6). The heat-selected potential is skew up to a spatially constant
+  matrix (`FluxCorrector.ae_add_transpose_eq_const`). The representative `FluxCorrector.skew`
+  is pointwise skew and keeps the original gradient and heat selection. For `d ≥ 2` and `Λ > 1`,
+  `FluxCorrector.ae_hasWeakDivergence_homogenized_all_slopes` gives the row divergence
+  `(a(e + ∇φ_e))_j - (ā e)_j` for every fixed slope and the supplied correctors, with all
+  rows on one almost-sure event. Here `ā` is the homogenized matrix of any supplied
+  `HomogenizationData`. The large-time heat averages of the flux converge to the
+  high-contrast package's constant, and the first-order variational limit identifies this
+  matrix with `ā`. The identity also applies to the skew representative.
 
 - Sign in (6.10). With the ordering of (6.7), the weak Poisson equation is
   `−ΔSᵢⱼ = ∂ᵢgⱼ − ∂ⱼgᵢ`. Indeed, applying `−Δ` to the heat convolution and using
@@ -788,6 +842,28 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   is integrable almost surely. Uniform polynomial ball bounds justify passing the
   Gaussian through the local `L²` limit. Time splitting and lattice stationarity
   then bound the shifted Hessian integrals.
+- Lemma 6.1, (6.11). For `d ≥ 2`, `Λ > 1` and `0 < s < 2`,
+  `exists_corrector_flux_heatHessian_vector_bounds` gives both stochastic
+  estimates for the gradient of a coordinate derivative of a heat-smoothed
+  component of the given centered flux. For every prescribed center and
+  time `t ≥ 1`, the estimates are `O_s(C₁ t^(-1-d/4))` and
+  `O_{2+δ}(C₂ t^(-5/4))`. The exponent improvement `δ` precedes `s`, and the
+  constants precede the law and the unit slope. Each spatial Hessian integrand is
+  almost surely integrable.
+  The energy estimate at exponent `2 + ε` and scale `t⁻¹` is combined with
+  the sharp scalar decay using the geometric mean, then the coordinates are summed.
+- Lemma 6.1 at unit ellipticity. For `d ≥ 2` and `Λ = 1`, each coefficient is
+  the identity and the gradients of the supplied first-order and heat-selected flux
+  correctors vanish almost everywhere. The normalized unit-ball bound (6.8) and
+  Gaussian bound (6.9) carry spatial integrability witnesses for the actual entry
+  gradients. The Gaussian bound holds for every `s > 0` at each prescribed center
+  and radius `r ≥ 1`. The variational limit identifies the homogenized matrix of
+  any supplied `HomogenizationData` with the identity.
+  `FluxCorrector.ae_hasWeakDivergence_homogenized_of_unit_ellipticity` gives the
+  original row divergence (6.6), and `FluxCorrector.ae_weakPoisson_of_unit_ellipticity`
+  gives the corrected weak identity (6.10). The centered flux vanishes, so
+  `exists_corrector_flux_heatHessian_vector_bounds_of_unit_ellipticity` gives both
+  vector bounds in (6.11) for any positive exponents and each time `t ≥ 1`.
 - Lemma 6.1, stationary potential field. Under the law hypotheses,
   `FluxCorrector.grad_stationary` gives lattice stationarity for the gradient of
   each entry of the given heat-selected flux corrector. It translates the finite
@@ -1904,8 +1980,35 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   (`QSH.WhiteNoise.orthonormal_dyadicHaar`). Their coefficients are the product signs divided
   by the square root of the parent volume. The zero mask gives the normalized parent indicator,
   and the Haar functions span the child-indicator space by the inverse Walsh transform.
-  Each cell has a unique ancestor at every coarser scale. The global basis and convergence
-  across levels remain open.
+  Each cell has a unique ancestor at every coarser scale. The family in (5.31) is
+  orthonormal (`QSH.WhiteNoise.orthonormal_dyadicHaarFamily`) and spans the algebraic
+  subspace of `L²` generated by the level-`n` indicators
+  (`QSH.WhiteNoise.span_dyadicHaarFamily`). It includes all integer positions.
+  The level-zero indicators and nonconstant Haar functions at every natural level
+  share the Gaussian coordinates indexed by `QSH.WhiteNoise.DyadicHaarGlobalIndex`.
+  Nested finite-level families use the same coordinates at their common indices.
+  The canonical unit-cube increment uses the finite set of dyadic positions and
+  the nonzero masks, with distinct coordinates at distinct levels.
+  `QSH.WhiteNoise.integrable_and_osBound_abs_unitCubeHeatHaarIncrement`
+  gives integrability of the heat pairings and the pointwise `O₂` bound in
+  (5.38) when the heat scale is at least the side length. The spatial factor
+  uses the distance `max (‖y‖∞ - 1) 0` and the bound uses a positive variance
+  envelope even when the actual variance vanishes.
+  `QSH.WhiteNoise.abs_unitCubeHeatHaarIncrement_le_dyadicMesh_of_time_lower_bound`
+  bounds each spatial value by the value at a lattice-cell center plus a measurable
+  error using the same Gaussian coordinates. The mesh width is `2^(-(2+d/2)n)`.
+  `QSH.WhiteNoise.osBound_unitCubeHeatHaarMeshError` bounds this error by
+  `O₂(C(d) 2^(-n) t^(-(d+2)/4))` for `0<t≤1`. Together the estimates cover the
+  approximation and error in (5.41)–(5.43) for `2^(-2n)≤t≤1`. At each fixed
+  time in this range, the centered lattice maximum and the mesh error give
+  a measurable majorant on the same Gaussian sample for the spatial essential
+  supremum in (5.40). The increment vanishes in dimension zero. For `α>d/2`
+  and positive levels, the weighted sum at times `2^(-(k+1))`, `0≤k<2n`, is
+  bounded by a finite sum of these majorants on the common sample. The centered
+  sum has exponent-2 scale `C(d,α) 2^(-(β/2)n)`, with `β=min(α-d/2,1)` and an
+  extra `√(n+1)` factor in the deterministic center. The level-zero sum is empty.
+  The maximum-principle step for the time integral and convergence across
+  levels remain open.
 - For (5.35), `QSH.osBound_gaussian_maximum` bounds the maximum of the absolute values of
   finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
   The proof bounds both tails and takes a union bound, so independence is unnecessary.
@@ -2055,6 +2158,21 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `((t/r)^(d+2))^(1/2)` for `0 < r ≤ t`. The proof uses the volume ratio of the backward
   cylinders and the minimizing property of the mean in `L²`. The caloric comparison and
   iteration that yield (8.29) remain open.
+- For the constant identity coefficient, the given weak caloric function on
+  `B_1 × (-1, 0]` equals the continuous heat-kernel commutator integral
+  on the inner cylinder `B_(1/2) × (-1/4, 0]` almost everywhere
+  (`ae_eq_caloricUnitCommutatorIntegral_cylinder`). The spatial equality holds
+  almost everywhere on `B_(1/2)` at every prescribed time in `[-1/4, 0]`,
+  including the terminal slice (`ae_eq_caloricUnitCommutatorIntegral_spatial`).
+  The cutoff support separates the differentiated kernels from the pole.
+  The representative is `C¹` on the open cutoff neighborhood
+  (`contDiffOn_caloricUnitCommutatorIntegral`). Its first space-time Fréchet
+  derivative is the integral of the differentiated commutator kernel
+  (`hasFDerivAt_caloricUnitCommutatorIntegral`). A dimension-dependent constant
+  times the unit-cylinder `L¹` norm of the datum bounds the derivative
+  (`exists_norm_fderiv_caloricUnitCommutatorIntegral_le`). These are
+  first-derivative estimates for the identity coefficient in the proof of (8.30).
+  Higher derivatives and the affine approximation in (8.33) remain open.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
@@ -2314,3 +2432,73 @@ side is $O(L^{-2})$.
   Theorem 2.18 is proved for bounded open convex `U ⊆ □_0`, which covers `B_{1/2}`, so this is
   Proposition 3.2 in full (for `Λ > 1`). `QSH.harmonicApproximation` (Ch03/Sec03) is the deterministic
   approximation on ellipsoids of the proof of Theorem 3.8, not Proposition 3.2.
+
+## Chapter 11: Sections 11.1 and 11.2 (`Ch11/Sec01/`, `Ch11/Sec02/`)
+
+- The set `Ω` of Section 11.1 is `QSH.Lagrangian d Λ K`: maps `L(p, x)` (gradient variable first),
+  Borel measurable on `ℝᵈ × ℝᵈ`, with (11.8) for every `p` and almost every `x`, and (11.10) and
+  (11.11) for every `p, p₁, p₂, x`. The book writes "measurable" here (and "Lebesgue measurable" in
+  (0.6) and (10.2)); since `L(·, x)` is continuous, a Lebesgue measurable `L` agrees, for every `p`
+  and almost every `x`, with a Borel one satisfying the same bounds. `D_p L` is `Lagrangian.flux`,
+  the derivative of `L(·, x)`, which exists for every `x` by (11.10). The bound (11.8), and (11.4),
+  is read `‖D_p L(p, ·)‖_{L^∞} ≤ K + Λ|p|`, with the factor `Λ` of (11.3), (11.7) and (11.11): with
+  it, (11.4) holds for every linear equation `a(p, x) = a(x)p` satisfying (10.2), as the remark
+  after (11.4) says, and the bound only restricts `|a(0, x)| ≤ K`. The constants `K` and `Λ` are
+  real parameters; `Λ ≥ 1` follows from (11.10) when `d ≥ 1`, and the results that the book states
+  for `K ∈ [1, ∞)` are stated for every `K`.
+- `L(U)` (`Lagrangian.IsSolution`) is the set of weak solutions in `H¹_loc(U)` of
+  `-∇·D_p L(∇w, ·) = 0`, tested against smooth compactly supported functions; `H¹_loc(U)` (`H1Loc`)
+  asks for square integrability on every compact subset of `U`.
+- Lemma 11.1 (`lemma_11_1`). The normalized `L²` norms are written as `|U|^{-1/2} ‖·‖_{L²(U)}` in
+  `ℝ≥0∞`, so the right side is `∞` when `u - v` is not square integrable on `B_r`, and the
+  inequality is then trivial. The constant depends on `d` and `Λ` only and is chosen before `K`, `L`
+  and `r`.
+- Lemma 11.2. The book fixes a bounded Lipschitz domain; the Lean statement is for bounded open convex
+  nonempty sets, as Lemma 2.2, which include the cubes used in the rest of the chapter: the existence
+  of the maximizer of (11.17) uses the Poincaré inequality on `U`. The pieces of the partition in
+  (11.21) are open sets, not necessarily Lipschitz domains. The maximizer of (11.17) and the
+  functions satisfying (11.23) are unique up to an additive constant (the book says "unique" for the
+  first). In (11.23) the function `v` and the tests `w` range over `L(U) ∩ H¹(U)`, where the integrals
+  are defined. (11.26) and (11.27) are stated as the differentiability of `μ(U, ·)` and `μ*(U, ·)`
+  with the given gradients. The constant of (11.19) and (11.20) depends on `Λ` only (the proof
+  gives `C = 4Λ³`) and is chosen before `d`.
+
+## Chapter 11: Section 11.3 (`Ch11/Sec03/`)
+
+- Definitions (`Ch11/Sec03/EffectiveLagrangian.lean`): `tau P n p` and `tauStar P n q` are `τₙ(p)`
+  and `τₙ*(q)` of (11.42); `coarseLagrangian P U` is `L̄_U` of (11.32), the Legendre–Fenchel
+  transform of `q ↦ E[μ*(U, q)]`, a real `⨆` of a family bounded above by (11.20);
+  `effLagrangian P` is `L̄` of (11.39), the limit of `E[μ(□ₙ, p)]` (`limUnder`; the limit exists,
+  `tendsto_integral_mu_effLagrangian`); `effLagrangianDual P` is `L̄*` of (11.40), a real `⨆`,
+  finite by the quadratic bounds of `L̄` (`effLagrangian_quadratic_bounds`). Expectations are
+  Bochner integrals over the law `P`; `μ(U, p)` and `μ*(U, q)` are measurable functions of the
+  Lagrangian (`measurable_mu`, `measurable_muStar`). `D L̄_U` and `D L̄` are `gradient`, genuine
+  derivatives (`differentiable_coarseLagrangian`, `differentiable_effLagrangian`).
+- Common to the five results: `[NeZero d]` in place of the standing assumption `d ≥ 2`, which the
+  proofs do not use; `K ≥ 1` is the hypothesis (11.4); there is no hypothesis on `Λ` (when
+  `Λ < 1` the set `Ω` is empty and the statements hold trivially); the integrability of the random
+  variables whose expectations are bounded is part of the conclusions. The constants are chosen
+  before `K`, the law `P` and the slopes.
+- Lemma 11.5 (`lemma_11_5`): for every choice of the maximizers `u(·, □_m, q)`; the slope `p` of
+  the book's statement does not occur in (11.43). Lemma 11.6 (`lemma_11_6`): in (11.49) the
+  maximizer is determined up to an additive constant only, so `u - p·x` is centered on `□_{n+1}`,
+  as in Lemma 2.15; the factor `C 3^{2n}` multiplies the whole right side, as in (2.47) and
+  (11.52). Lemma 11.7 (`lemma_11_7`): (11.51) with the same reading.
+- Proposition 11.8 (`proposition_11_8`): the proof is the book's. Along the way, `D L̄_n(p)`
+  converges to `D L̄(p)` (`tendsto_gradient_coarseLagrangian_triadicCube`), `L̄_n` converges to `L̄`
+  and `L̄` is differentiable (`differentiable_effLagrangian`). Exercise 11.9, (11.61), is
+  `tendsto_integral_muStar_effLagrangianDual`.
+- Theorem 11.4 (`theorem_11_4`): `X ≤ A + O₁(θ)` is `OsBound P (X - A) 1 θ`, as in Theorem 2.4, so
+  the measurability of the suprema is part of the conclusion; the suprema are real `⨆` over
+  `B_M = originBall d M` of bounded families. In Step 2 the book applies Lemma A.7
+  (`osBound_triadicCube_sub_two_integral`) to `μ(·, p)`, whose bound carries the factor `2` on the
+  expectation; since `E[μ(□ₙ, p)]` tends to `L̄(p)` and not to `0`, the factor `2` does not give
+  (11.41). The proof here uses Lemma A.7 with the factor `1 + δ` in place of `2`,
+  `ρ(□_{n+m+1}) ≤ (1 + δ) E[ρ(□ₙ)] + O₁(K / (δ 3^{md}))` for `δ ∈ (0, 1]`
+  (`osBound_triadicCube_sub_one_add_mul_integral`, from `exp x ≤ 1 + (1 + δ) x` on `[0, δ]`),
+  applied to `μ(·, p) + K²/2 ≥ 0` and to `μ*(·, q)` (`osBound_mu_triadicCube_sub_le`), with
+  `δ = 3^{-γn}`. The suprema over `B_M` are bounded on a grid of step `(K + M) ℓ` with the
+  Lipschitz bounds of `μ`, `μ*`, `L̄` and `L̄*` in the slope (`Lagrangian.abs_mu_sub_mu_le`,
+  `Lagrangian.abs_muStar_sub_muStar_le`, `osBound_iSup_originBall_sub_of_lipschitz`), giving
+  `exists_osBound_iSup_abs_mu_muStar_sub`; the scales `n₀ = ⌊εn⌋`, `m = n - 1 - n₀` and
+  `δ = ℓ = 3^{-γn}` give (11.41) with `α = min(α₀/(2d), 1/(4(d+1)))`.
