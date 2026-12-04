@@ -776,9 +776,13 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   before `s`. `QSH.lemma_3_17_first_order_common_scale` bounds the sum in
   (3.85) and retains (3.86) and (3.87) on one event. Its measurable scale also
   supports the first-order approximation of Theorem 3.8(i)₁ with a prefactor
-  that may depend on `s`. Lemma 3.17 uses this first-order clause. The maximum
-  of the two scales preserves the stretched-exponential exponent. A scale
-  shared with all orders of Theorem 3.8 remains open.
+  that may depend on `s`. The maximum of the two scales preserves the
+  stretched-exponential exponent. `QSH.lemma_3_17_first_order_common_scale_uniform`
+  enlarges that scale by a deterministic factor and halves the first-order
+  approximation decay exponent to obtain prefactor one. The four corrector
+  rates and both gradient bounds retain their constants. Lemma 3.17 uses
+  this first-order approximation. A scale shared with all orders of
+  Theorem 3.8 remains open.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 

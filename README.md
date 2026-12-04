@@ -154,8 +154,9 @@ declaration and module. By chapter:
   estimate uses one scale for all unit slopes. The sum in (3.85) and the gradient bound
   (3.86) hold jointly above one measurable scale. The corrector rate's decay coefficient
   and prefactor are chosen before `s`, and the same family satisfies (3.87) on that event.
-  The first-order approximation of Theorem 3.8(i)₁ holds above the same scale with a
-  prefactor that may depend on `s`. A scale shared with all orders of Theorem 3.8 remains open.
+  The first-order approximation of Theorem 3.8(i)₁ holds above the same scale with
+  prefactor one and a decay exponent that may depend on `s`. A scale shared with all
+  orders of Theorem 3.8 remains open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
   of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Definition 4.5, Lemmas 4.14 to
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.
