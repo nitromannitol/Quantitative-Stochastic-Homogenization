@@ -197,9 +197,8 @@ declaration and module. By chapter:
   each `Q_s`, `s ≤ r/2`, with error `C (s/r)²` times the normalized `L²(Q_r)` norm.
   Constant matrices, caloric comparison and iteration for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
-  Chapter 11 has Sections 11.1 to 11.3, Lemma 11.11 and (11.74). The estimate (11.75),
-  Theorem 11.10 and Section 11.5 need the De Giorgi–Nash–Moser estimate, which is not in the
-  repository.
+  Chapter 11 has Sections 11.1 to 11.3, Lemma 11.11 and (11.74); the estimate (11.75),
+  Theorem 11.10 and Section 11.5 are not proved yet.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
   results of Appendices B and C are in progress.
 
