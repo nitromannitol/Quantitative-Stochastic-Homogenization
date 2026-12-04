@@ -42,7 +42,7 @@ namespace Lagrangian
 
 /-- The average of the gradient of the minimizer of `μ(U, p)` over `U` is `p`, by (11.47):
 `⨍_U (g i - p i) = 0` for the gradient `g - p` of a function of `H¹₀(U)`, componentwise. -/
-private theorem IsMinimizer.setAverage_sub_eq {L : Lagrangian d Λ K} {U : Set (Vec d)}
+theorem IsMinimizer.setAverage_sub_eq {L : Lagrangian d Λ K} {U : Set (Vec d)}
     (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤) {p : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
     (hv : L.IsMinimizer U p v g) (G : Vec d → Vec d) (hG : MemLp G 2 (volume.restrict U))
     (i : Fin d) :
