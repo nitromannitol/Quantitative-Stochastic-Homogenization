@@ -24,8 +24,10 @@ namespace QSH
 
 variable {d : ℕ} {Λ K : ℝ}
 
+namespace Lagrangian
+
 /-- `Λ ≥ 1` as soon as `d ≥ 1`, by (11.10). -/
-private theorem one_le_of_pos_cl (L : Lagrangian d Λ K) (hd : 0 < d) : 1 ≤ Λ := by
+theorem one_le_of_pos (L : Lagrangian d Λ K) (hd : 0 < d) : 1 ≤ Λ := by
   have h1 := L.quarter_le_midpoint (unitVector ⟨0, hd⟩) 0 0
   have h2 := L.midpoint_le (unitVector ⟨0, hd⟩) 0 0
   have e : euclideanSq (unitVector (⟨0, hd⟩ : Fin d) - 0) = 1 := by
@@ -33,12 +35,14 @@ private theorem one_le_of_pos_cl (L : Lagrangian d Λ K) (hd : 0 < d) : 1 ≤ Λ
   rw [e] at h1 h2
   linarith
 
+end Lagrangian
+
 /-- Under the law hypotheses and `d ≥ 1`, `0 < 1 / (2 * Λ ^ 2)`. -/
 private theorem one_div_two_mul_sq_pos [NeZero d] {P : Measure (Lagrangian d Λ K)}
     (hP : LagrangianLawHypotheses P) : 0 < 1 / (2 * Λ ^ 2) := by
   have := hP.1
   obtain ⟨L⟩ := nonempty_of_isProbabilityMeasure P
-  have : 0 < Λ := by linarith [one_le_of_pos_cl L (Nat.pos_of_neZero d)]
+  have : 0 < Λ := by linarith [L.one_le_of_pos (Nat.pos_of_neZero d)]
   positivity
 
 /-- The expected dual energy `q ↦ E[μ*(□ₙ, q)]` satisfies the hypotheses of the Legendre
