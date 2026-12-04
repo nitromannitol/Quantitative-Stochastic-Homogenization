@@ -124,7 +124,7 @@ private theorem sum_sum_Ico_le {κ : ℝ} (hκ : 0 < κ) (a : ℕ → ℝ) (ha :
 
 /-- The triangle inequality along a telescoping sum:
 `|qₙ - qₘ| ≤ ∑_{i ∈ [m, n)} |qᵢ₊₁ - qᵢ|`. -/
-private theorem euclideanNorm_sub_le_sum_Ico (q : ℕ → Vec d) {m n : ℕ} (h : m ≤ n) :
+theorem euclideanNorm_sub_le_sum_Ico (q : ℕ → Vec d) {m n : ℕ} (h : m ≤ n) :
     euclideanNorm (q n - q m) ≤ ∑ i ∈ Finset.Ico m n, euclideanNorm (q (i + 1) - q i) := by
   induction n, h using Nat.le_induction with
   | base => simp [euclideanNorm, euclideanSq, dot]
