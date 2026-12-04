@@ -142,4 +142,61 @@ theorem tendsto_heatVectorConvolution_sub_energy {T : ℝ} (hT : 0 < T) (z : Vec
     (fun n => (hbound n).2)
   simpa only [mul_zero] using hlim.const_mul T
 
+/-- Squared heat-convolution energies converge under weighted squared approximation. -/
+theorem tendsto_heatVectorConvolution_energy {T : ℝ} (hT : 0 < T) (z : Vec d)
+    {g : Vec d → Vec d} {gₙ : ℕ → Vec d → Vec d}
+    (hg : Measurable g) (hgn : ∀ n, Measurable (gₙ n))
+    (hgenergy : Integrable fun x => heatKernel z (Real.sqrt T) x * euclideanSq (g x))
+    (hgnenergy : ∀ n, Integrable fun x => heatKernel z (Real.sqrt T) x * euclideanSq (gₙ n x))
+    (hdenergy : ∀ n, Integrable fun x => heatKernel z (Real.sqrt T) x * euclideanSq (gₙ n x - g x))
+    (hlim : Tendsto (fun n => ∫ x, heatKernel z (Real.sqrt T) x *
+      euclideanSq (gₙ n x - g x)) atTop (𝓝 0)) :
+    Tendsto (fun n => ∫ p, euclideanSq (heatVectorConvolution (gₙ n) p)
+      ∂backwardHeatMeasure T z) atTop
+      (𝓝 (∫ p, euclideanSq (heatVectorConvolution g p) ∂backwardHeatMeasure T z)) := by
+  let μ := backwardHeatMeasure T z
+  let u : ℕ → (ℝ × Vec d) → EuclideanSpace ℝ (Fin d) :=
+    fun n p => WithLp.toLp 2 (heatVectorConvolution (gₙ n) p)
+  let v : (ℝ × Vec d) → EuclideanSpace ℝ (Fin d) :=
+    fun p => WithLp.toLp 2 (heatVectorConvolution g p)
+  have hmeas (h : Vec d → Vec d) (hh : Measurable h) :
+      AEStronglyMeasurable (fun p => (WithLp.toLp 2 (heatVectorConvolution h p) :
+        EuclideanSpace ℝ (Fin d))) μ := by
+    exact ((PiLp.continuous_toLp 2 _).measurable.comp
+      (measurable_heatVectorConvolution hh)).aestronglyMeasurable
+  have hu (n) : MemLp (u n) 2 μ := by
+    apply (memLp_two_iff_integrable_sq_norm (hmeas _ (hgn n))).2
+    simpa only [u, norm_toLp_sq] using
+      (integrable_heatVectorConvolution_energy hT z (hgn n) (hgnenergy n)).1
+  have hv : MemLp v 2 μ := by
+    apply (memLp_two_iff_integrable_sq_norm (hmeas _ hg)).2
+    simpa only [v, norm_toLp_sq] using (integrable_heatVectorConvolution_energy hT z hg hgenergy).1
+  have hnorm (w : (ℝ × Vec d) → EuclideanSpace ℝ (Fin d)) (hw : MemLp w 2 μ) :
+      ‖hw.toLp w‖ ^ 2 = ∫ p, ‖w p‖ ^ 2 ∂μ := by
+    rw [← real_inner_self_eq_norm_sq, L2.inner_def]
+    apply integral_congr_ae
+    filter_upwards [hw.coeFn_toLp] with p hp
+    rw [hp, real_inner_self_eq_norm_sq]
+  have hdiff (n) : ‖(hu n).toLp (u n) - hv.toLp v‖ ^ 2 =
+      ∫ p, euclideanSq (heatVectorConvolution (gₙ n) p - heatVectorConvolution g p) ∂μ := by
+    rw [← MemLp.toLp_sub (hu n) hv, hnorm]
+    apply integral_congr_ae
+    filter_upwards [] with p
+    change ‖(WithLp.toLp 2 (heatVectorConvolution (gₙ n) p) : EuclideanSpace ℝ (Fin d)) -
+      WithLp.toLp 2 (heatVectorConvolution g p)‖ ^ 2 = _
+    rw [← WithLp.toLp_sub, norm_toLp_sq]
+  have hs : Tendsto (fun n => ‖(hu n).toLp (u n) - hv.toLp v‖ ^ 2) atTop (𝓝 0) := by
+    simp_rw [hdiff]
+    exact (tendsto_heatVectorConvolution_sub_energy hT z hg hgn hgenergy hgnenergy hdenergy hlim).2
+  have hsqrt := (Real.continuous_sqrt.tendsto 0).comp hs
+  have hn : Tendsto (fun n => ‖(hu n).toLp (u n) - hv.toLp v‖) atTop (𝓝 0) := by
+    change Tendsto (fun n => Real.sqrt (‖(hu n).toLp (u n) - hv.toLp v‖ ^ 2))
+      atTop (𝓝 (Real.sqrt 0)) at hsqrt
+    simpa only [Real.sqrt_sq_eq_abs, abs_norm, Real.sqrt_zero] using hsqrt
+  have hLp : Tendsto (fun n => (hu n).toLp (u n)) atTop (𝓝 (hv.toLp v)) :=
+    tendsto_iff_norm_sub_tendsto_zero.mpr hn
+  have hf := hLp.norm.pow 2
+  simpa only [hnorm, u, v, norm_toLp_sq] using hf
+
+
 end QSH
