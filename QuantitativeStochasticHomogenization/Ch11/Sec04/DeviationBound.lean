@@ -20,7 +20,7 @@ field it is `2 (avg_z μ(z + □ₙ, p) - μ(□ₘ, p))` (11.25), and for the s
 
 Both averages are controlled by the deviation `sup_{q ∈ B_{M'}} |μ(U, q) - L̄(q)|` of the
 form (11.71), with `M' = 2 (K + M)`.  For the first one, `avg_z μ(z + □ₙ, p) - μ(□ₘ, p)` splits into
-`avg_z (μ(z + □ₙ, p) - L̄(p))` and `L̄(p) - μ(□ₘ, p)`, which is at most `scaleDeviation`.  For the
+`avg_z (μ(z + □ₙ, p) - L̄(p))` and `L̄(p) - μ(□ₘ, p)`, which is at most `muScaleDeviation`.  For the
 second one, the gradient `D_p μ(z + □ₙ, p)` is compared with `D L̄(p)` through the values of
 `μ(z + □ₙ, ·)` and `L̄` at `p` and at `p + η e_k` (both in `B_{M'}` when `η ≤ K + M`), which gives
 `|D_p μ(z + □ₙ, p) - D L̄(p)| ≤ √d (2 S / η + (Λ³ + Λ²) η / 2)`, where `S` is the deviation on
@@ -29,10 +29,10 @@ second one, the gradient `D_p μ(z + □ₙ, p)` is compared with `D L̄(p)` thr
 
 * `abs_mu_sub_effLagrangian_le_of_bounded`: the pointwise bound `|μ(U, p) - L̄(p)| ≤ (Λ+1)(K+|p|)²`;
 * `muDeviation_nonneg`, `muDeviation_le`, `bddAbove_muDeviation`: bounds for `muDeviation`;
-* `average_mu_partitionCube_sub_le`: the first average is at most `scaleDeviation`;
+* `average_mu_partitionCube_sub_le`: the first average is at most `muScaleDeviation`;
 * `average_euclideanSq_gradient_mu_sub_le`: the bound for the averaged gradient comparison;
 * `exists_deviationSup_le_sum`: the bound on the random variable of (11.70) in terms of
-  `scaleDeviation` at the scales `3ⁿ` and of free parameters `ηₙ ∈ (0, K + M]`;
+  `muScaleDeviation` at the scales `3ⁿ` and of free parameters `ηₙ ∈ (0, K + M]`;
 * `exists_toReal_deviationSup_le_sum`: the same bound for the real random variable.
 -/
 
@@ -139,8 +139,8 @@ theorem abs_mu_sub_effLagrangian_le_muDeviation [NeZero d] {P : Measure (Lagrang
     (bddAbove_muDeviation hK hP hUb hU0 R L) ⟨q, hq⟩
 
 /-- The scale deviation is nonnegative. -/
-theorem scaleDeviation_nonneg (P : Measure (Lagrangian d Λ K)) (R : ℝ) (m n : ℕ)
-    (L : Lagrangian d Λ K) : 0 ≤ scaleDeviation P R m n L :=
+theorem muScaleDeviation_nonneg (P : Measure (Lagrangian d Λ K)) (R : ℝ) (m n : ℕ)
+    (L : Lagrangian d Λ K) : 0 ≤ muScaleDeviation P R m n L :=
   add_nonneg (mul_nonneg (inv_nonneg.2 (by positivity))
     (Finset.sum_nonneg fun _ _ => muDeviation_nonneg _ _ _ _)) (muDeviation_nonneg _ _ _ _)
 
@@ -157,14 +157,14 @@ private lemma average_affine_dev (r : ℕ) (c₁ c₂ : ℝ) (S : (Fin d → Fin
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, mul_add, average_const_dev]
   ring
 
-/-- **The first average in the multiscale inequality is at most `scaleDeviation`**: for `p ∈ B_R`,
-`avg_z μ(z + □ₙ, p) - μ(□ₘ, p) ≤ scaleDeviation P R m n`. -/
+/-- **The first average in the multiscale inequality is at most `muScaleDeviation`**: for `p ∈ B_R`,
+`avg_z μ(z + □ₙ, p) - μ(□ₘ, p) ≤ muScaleDeviation P R m n`. -/
 theorem average_mu_partitionCube_sub_le [NeZero d] {P : Measure (Lagrangian d Λ K)}
     (hK : 1 ≤ K) (hP : LagrangianLawHypotheses P) {R : ℝ} (m n : ℕ) {p : Vec d}
     (hp : p ∈ originBall d R) (L : Lagrangian d Λ K) :
     (((3 : ℝ) ^ (m - n)) ^ d)⁻¹ * ∑ z : Fin d → Fin (3 ^ (m - n)),
         L.mu (partitionCube n (m - n) z) p - L.mu (triadicCube d m) p ≤
-      scaleDeviation P R m n L := by
+      muScaleDeviation P R m n L := by
   have hsum : ∑ z : Fin d → Fin (3 ^ (m - n)), L.mu (partitionCube n (m - n) z) p ≤
       ∑ z : Fin d → Fin (3 ^ (m - n)),
         (1 * muDeviation P R (partitionCube n (m - n) z) L + effLagrangian P p) :=
@@ -178,7 +178,7 @@ theorem average_mu_partitionCube_sub_le [NeZero d] {P : Measure (Lagrangian d Λ
   rw [average_affine_dev] at h1
   have h2 := abs_mu_sub_effLagrangian_le_muDeviation hK hP (isBounded_triadicCube m)
     (volume_triadicCube_ne_zero d m) L hp
-  unfold scaleDeviation
+  unfold muScaleDeviation
   linarith [(abs_le.mp h2).1, (abs_le.mp h2).2]
 
 private lemma euclideanNorm_smul_unitVector_dev {η : ℝ} (hη : 0 < η) (k : Fin d) :
@@ -250,7 +250,7 @@ private lemma sqrt_le_sum_of_le_dev {X c₁ c₂ c₃ a u e : ℝ} (hc₁ : 0 �
     mul_nonneg (mul_nonneg hc₂ hu) (mul_nonneg hc₃ he)]
 
 /-- **The square root of the flux term at one scale**: for `p ∈ B_M`, `0 < η ≤ K + M` and
-`T = scaleDeviation P (2 (K + M)) m n L`, the quantity
+`T = muScaleDeviation P (2 (K + M)) m n L`, the quantity
 `4Λ² (avg_z μ(z + □ₙ, p) - μ(□ₘ, p)) + 2 avg_z |D_p μ(z + □ₙ, p) - D L̄(p)|²` has square
 root at most
 `2Λ √T + a₂ (K + M) √T / η + a₃ η`, where `a₂² = 144 d (Λ + 1)` and `a₃² = d (Λ³ + Λ²)²`. -/
@@ -265,10 +265,10 @@ private lemma sqrt_flux_term_le [NeZero d] {P : Measure (Lagrangian d Λ K)} (h�
         2 * ((((3 : ℝ) ^ (m - n)) ^ d)⁻¹ * ∑ z : Fin d → Fin (3 ^ (m - n)),
           euclideanSq (gradient (L.mu (partitionCube n (m - n) z)) p -
             gradient (effLagrangian P) p))) ≤
-      2 * Λ * √(scaleDeviation P (2 * (K + M)) m n L) +
-        a₂ * ((K + M) * √(scaleDeviation P (2 * (K + M)) m n L) / η) + a₃ * η := by
-  set T := scaleDeviation P (2 * (K + M)) m n L with hT
-  have hT0 : 0 ≤ T := scaleDeviation_nonneg _ _ _ _ _
+      2 * Λ * √(muScaleDeviation P (2 * (K + M)) m n L) +
+        a₂ * ((K + M) * √(muScaleDeviation P (2 * (K + M)) m n L) / η) + a₃ * η := by
+  set T := muScaleDeviation P (2 * (K + M)) m n L with hT
+  have hT0 : 0 ≤ T := muScaleDeviation_nonneg _ _ _ _ _
   have hKM : 0 ≤ K + M := by linarith
   have hpR : p ∈ originBall d (2 * (K + M)) := by
     show euclideanNorm p < 2 * (K + M)
@@ -288,7 +288,7 @@ private lemma sqrt_flux_term_le [NeZero d] {P : Measure (Lagrangian d Λ K)} (h�
   have havgST : avgS ≤ T := by
     have := muDeviation_nonneg P (2 * (K + M)) (triadicCube d m) L
     rw [hT]
-    unfold scaleDeviation
+    unfold muScaleDeviation
     linarith
   have hsq : (√T) ^ 2 = T := Real.sq_sqrt hT0
   have hua : ((K + M) * √T / η) ^ 2 = (K + M) ^ 2 * T / η ^ 2 := by
@@ -339,8 +339,8 @@ private theorem exists_deviationSup_le_sum_aux [NeZero d] (Λ : ℝ) (hΛ : 0 �
       ∀ η : ℕ → ℝ, (∀ n, 0 < η n) → (∀ n, η n ≤ K + M) → ∀ L : Lagrangian d Λ K,
       deviationSup P M m g L ≤ ENNReal.ofReal (C * (K + M) * ((3 : ℝ) ^ m)⁻¹ +
         C * ∑ n ∈ Finset.range m, (3 : ℝ) ^ n * ((3 : ℝ) ^ m)⁻¹ *
-          (√(scaleDeviation P (2 * (K + M)) m n L) + η n +
-            (K + M) * √(scaleDeviation P (2 * (K + M)) m n L) / η n)) := by
+          (√(muScaleDeviation P (2 * (K + M)) m n L) + η n +
+            (K + M) * √(muScaleDeviation P (2 * (K + M)) m n L) / η n)) := by
   obtain ⟨C₁, hC₁, h₁⟩ :=
     Lagrangian.IsMinimizer.vectorHatNegativeSobolevNorm_sub_le_of_growth (d := d) Λ
   obtain ⟨C₂, hC₂, h₂⟩ := Lagrangian.IsMinimizer.vectorRms_sub_le (d := d) Λ
@@ -357,15 +357,15 @@ private theorem exists_deviationSup_le_sum_aux [NeZero d] (Λ : ℝ) (hΛ : 0 �
   intro K hK P hP M hM m v g hv η hη0 hηle L
   have hK0 : 0 ≤ K := by linarith
   have hKM : 0 ≤ K + M := by linarith
-  obtain ⟨G, hGdef⟩ : ∃ G : ℕ → ℝ, ∀ n, G n = √(scaleDeviation P (2 * (K + M)) m n L) + η n +
-      (K + M) * √(scaleDeviation P (2 * (K + M)) m n L) / η n := ⟨_, fun _ => rfl⟩
+  obtain ⟨G, hGdef⟩ : ∃ G : ℕ → ℝ, ∀ n, G n = √(muScaleDeviation P (2 * (K + M)) m n L) + η n +
+      (K + M) * √(muScaleDeviation P (2 * (K + M)) m n L) / η n := ⟨_, fun _ => rfl⟩
   have hG0 : ∀ n, 0 ≤ G n := fun n => by
     have := hη0 n
     rw [hGdef]
     positivity
-  have hGs : ∀ n, √(scaleDeviation P (2 * (K + M)) m n L) ≤ G n := fun n => by
+  have hGs : ∀ n, √(muScaleDeviation P (2 * (K + M)) m n L) ≤ G n := fun n => by
     have := hη0 n
-    have h : 0 ≤ (K + M) * √(scaleDeviation P (2 * (K + M)) m n L) / η n := by positivity
+    have h : 0 ≤ (K + M) * √(muScaleDeviation P (2 * (K + M)) m n L) / η n := by positivity
     rw [hGdef]
     linarith
   have hS0 : 0 ≤ ∑ n ∈ Finset.range m, (3 : ℝ) ^ n * G n :=
@@ -389,9 +389,9 @@ private theorem exists_deviationSup_le_sum_aux [NeZero d] (Λ : ℝ) (hΛ : 0 �
           ∑ z : Fin d → Fin (3 ^ (m - n)), L.mu (partitionCube n (m - n) z) p.1 -
             L.mu (triadicCube d m) p.1)) ≤ a₀ * G n := by
       intro n _
-      have hT0 := scaleDeviation_nonneg P (2 * (K + M)) m n L
+      have hT0 := muScaleDeviation_nonneg P (2 * (K + M)) m n L
       have hD := average_mu_partitionCube_sub_le hK hP m n hpR L
-      have h := sqrt_le_sum_of_le_dev (c₁ := a₀) (c₂ := 0) (c₃ := 0) (a := √(scaleDeviation P
+      have h := sqrt_le_sum_of_le_dev (c₁ := a₀) (c₂ := 0) (c₃ := 0) (a := √(muScaleDeviation P
         (2 * (K + M)) m n L)) (u := 0) (e := 0) ha₀ le_rfl le_rfl (Real.sqrt_nonneg _) le_rfl
         le_rfl (X := 2 * ((((3 : ℝ) ^ (m - n)) ^ d)⁻¹ *
           ∑ z : Fin d → Fin (3 ^ (m - n)), L.mu (partitionCube n (m - n) z) p.1 -
@@ -410,8 +410,8 @@ private theorem exists_deviationSup_le_sum_aux [NeZero d] (Λ : ℝ) (hΛ : 0 �
               gradient (effLagrangian P) p.1))) ≤ (2 * Λ + a₂ + a₃) * G n := by
       intro n _
       have h := sqrt_flux_term_le hΛ hK hP hM m n hp (hη0 n) (hηle n) L ha₂ ha₃ ha₂sq ha₃sq
-      have hs := Real.sqrt_nonneg (scaleDeviation P (2 * (K + M)) m n L)
-      have hu : 0 ≤ (K + M) * √(scaleDeviation P (2 * (K + M)) m n L) / η n := by
+      have hs := Real.sqrt_nonneg (muScaleDeviation P (2 * (K + M)) m n L)
+      have hu : 0 ≤ (K + M) * √(muScaleDeviation P (2 * (K + M)) m n L) / η n := by
         have := hη0 n
         positivity
       have he := (hη0 n).le
@@ -485,8 +485,8 @@ private theorem exists_deviationSup_le_sum_aux [NeZero d] (Λ : ℝ) (hΛ : 0 �
   set C : ℝ := C₁ + C₁ * a₀ + C₃ * A + C₃ * (2 * Λ + a₂ + a₃) with hC
   have hC0 : 0 ≤ C := by positivity
   have hsum : ∑ n ∈ Finset.range m, (3 : ℝ) ^ n * ((3 : ℝ) ^ m)⁻¹ *
-      (√(scaleDeviation P (2 * (K + M)) m n L) + η n +
-        (K + M) * √(scaleDeviation P (2 * (K + M)) m n L) / η n) =
+      (√(muScaleDeviation P (2 * (K + M)) m n L) + η n +
+        (K + M) * √(muScaleDeviation P (2 * (K + M)) m n L) / η n) =
       ((3 : ℝ) ^ m)⁻¹ * ∑ n ∈ Finset.range m, (3 : ℝ) ^ n * G n := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun n _ => by rw [hGdef]; ring
@@ -494,8 +494,8 @@ private theorem exists_deviationSup_le_sum_aux [NeZero d] (Λ : ℝ) (hΛ : 0 �
       ENNReal.ofReal (C * (K + M) + C * ∑ n ∈ Finset.range m, (3 : ℝ) ^ n * G n) =
       ENNReal.ofReal (C * (K + M) * ((3 : ℝ) ^ m)⁻¹ +
         C * ∑ n ∈ Finset.range m, (3 : ℝ) ^ n * ((3 : ℝ) ^ m)⁻¹ *
-          (√(scaleDeviation P (2 * (K + M)) m n L) + η n +
-            (K + M) * √(scaleDeviation P (2 * (K + M)) m n L) / η n)) := by
+          (√(muScaleDeviation P (2 * (K + M)) m n L) + η n +
+            (K + M) * √(muScaleDeviation P (2 * (K + M)) m n L) / η n)) := by
     rw [← ENNReal.ofReal_mul (by positivity), hsum]
     congr 1
     ring
@@ -509,7 +509,7 @@ assumptions, every `M ≥ 1`, every `m`, every family of minimizers `(v(·, □�
 of `μ(□ₘ, p)`, `p ∈ B_M`, and all parameters `0 < ηₙ ≤ K + M`,
 `3^{-m} sup_{p ∈ B_M} (‖∇v - p‖_{Ĥ⁻¹(□ₘ)} + ‖D_pL(∇v, ·) - D L̄(p)‖_{Ĥ⁻¹(□ₘ)})` is at most
 `C (K + M) 3^{-m} + C Σ_{n<m} 3^{n-m} (√Aₙ + ηₙ + (K + M) √Aₙ / ηₙ)`,
-where `Aₙ = scaleDeviation P (2 (K + M)) m n L`. -/
+where `Aₙ = muScaleDeviation P (2 (K + M)) m n L`. -/
 theorem exists_deviationSup_le_sum [NeZero d] (Λ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {K : ℝ}, 1 ≤ K → ∀ {P : Measure (Lagrangian d Λ K)},
       LagrangianLawHypotheses P → ∀ {M : ℝ}, 1 ≤ M → ∀ (m : ℕ)
@@ -520,8 +520,8 @@ theorem exists_deviationSup_le_sum [NeZero d] (Λ : ℝ) :
       ∀ η : ℕ → ℝ, (∀ n, 0 < η n) → (∀ n, η n ≤ K + M) → ∀ L : Lagrangian d Λ K,
       deviationSup P M m g L ≤ ENNReal.ofReal (C * (K + M) * ((3 : ℝ) ^ m)⁻¹ +
         C * ∑ n ∈ Finset.range m, (3 : ℝ) ^ n * ((3 : ℝ) ^ m)⁻¹ *
-          (√(scaleDeviation P (2 * (K + M)) m n L) + η n +
-            (K + M) * √(scaleDeviation P (2 * (K + M)) m n L) / η n)) := by
+          (√(muScaleDeviation P (2 * (K + M)) m n L) + η n +
+            (K + M) * √(muScaleDeviation P (2 * (K + M)) m n L) / η n)) := by
   by_cases hΛ : 0 ≤ Λ
   · exact exists_deviationSup_le_sum_aux Λ hΛ
   · refine ⟨0, le_rfl, fun {K} _ {P} hP {M} _ m {v} {g} _ η _ _ L => ?_⟩
@@ -539,8 +539,8 @@ theorem exists_toReal_deviationSup_le_sum [NeZero d] (Λ : ℝ) :
       ∀ η : ℕ → ℝ, (∀ n, 0 < η n) → (∀ n, η n ≤ K + M) → ∀ L : Lagrangian d Λ K,
       (deviationSup P M m g L).toReal ≤ C * (K + M) * ((3 : ℝ) ^ m)⁻¹ +
         C * ∑ n ∈ Finset.range m, (3 : ℝ) ^ n * ((3 : ℝ) ^ m)⁻¹ *
-          (√(scaleDeviation P (2 * (K + M)) m n L) + η n +
-            (K + M) * √(scaleDeviation P (2 * (K + M)) m n L) / η n) := by
+          (√(muScaleDeviation P (2 * (K + M)) m n L) + η n +
+            (K + M) * √(muScaleDeviation P (2 * (K + M)) m n L) / η n) := by
   obtain ⟨C, hC, h⟩ := exists_deviationSup_le_sum (d := d) Λ
   refine ⟨C, hC, fun {K} hK {P} hP {M} hM m {v} {g} hv η hη0 hηle L => ?_⟩
   refine ENNReal.toReal_le_of_le_ofReal ?_ (h hK hP hM m hv η hη0 hηle L)

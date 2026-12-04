@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch11.Sec04.SubcubeDeviation
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Chapter 11, Section 11.4, proof of Lemma 11.11, (11.71) and (2.65).
 
-Fix `K ≥ 1`, `M ≥ 1`, `n ≤ m` and write `A = scaleDeviation P (2(K+M)) m n` for the average of
+Fix `K ≥ 1`, `M ≥ 1`, `n ≤ m` and write `A = muScaleDeviation P (2(K+M)) m n` for the average of
 `sup_{q ∈ B_{2(K+M)}} |μ(z + □ₙ, q) - L̄(q)|` over the subcubes `z + □ₙ ⊆ □ₘ`, plus the same
 supremum for `□ₘ`.
 
@@ -26,7 +26,7 @@ supremum for `□ₘ`.
   `R - C(K+M)3^{-nγ} ≤ (1 + 3^{nγ})(A - a)/(2√a)`, so that `R - C(K+M)3^{-nγ}` is
   `O₁(C(K+M) 3^{-nσ})` with `σ = (s+d)/2 - 3α(d-s)/8`.
 
-The main result is `exists_scaleDeviation_bound`.
+The main result is `exists_muScaleDeviation_bound`.
 -/
 
 open MeasureTheory
@@ -167,26 +167,26 @@ private lemma const_le {C C₀ T' T u v : ℝ} (hC : 0 < C) (hC₀ : 9 * C ≤ C
 `α ∈ (0, 1/(4d)]` and, for each `s ∈ (0, d)`, a constant `C` such that, for every `K ≥ 1`, every
 law `P` satisfying the standing assumptions, every `M ≥ 1` and all `n ≤ m`, with
 `γ = α(d-s)/8`, `σ = (s+d)/2 - 3α(d-s)/8`, `η = (K+M) 3^{-nγ}`, `A` the deviation
-`scaleDeviation P (2(K+M)) m n` and `R = √A + η + (K+M)√A/η`, one has `0 ≤ R ≤ C(K+M) 3^{nγ}`
+`muScaleDeviation P (2(K+M)) m n` and `R = √A + η + (K+M)√A/η`, one has `0 ≤ R ≤ C(K+M) 3^{nγ}`
 and `R - C(K+M) 3^{-nγ} ≤ O₁(C(K+M) 3^{-nσ})`. -/
-theorem exists_scaleDeviation_bound [NeZero d] {Λ : ℝ} :
+theorem exists_muScaleDeviation_bound [NeZero d] {Λ : ℝ} :
     ∃ α : ℝ, 0 < α ∧ α ≤ 1 / (4 * d) ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
       ∀ K : ℝ, 1 ≤ K → ∀ P : Measure (Lagrangian d Λ K), LagrangianLawHypotheses P →
       ∀ M : ℝ, 1 ≤ M → ∀ m n : ℕ, n ≤ m →
       (∀ L : Lagrangian d Λ K,
-        0 ≤ Real.sqrt (scaleDeviation P (2 * (K + M)) m n L) +
+        0 ≤ Real.sqrt (muScaleDeviation P (2 * (K + M)) m n L) +
             (K + M) * (3 : ℝ) ^ (-((n : ℝ) * (α * ((d : ℝ) - s) / 8))) +
-            (K + M) * Real.sqrt (scaleDeviation P (2 * (K + M)) m n L) /
+            (K + M) * Real.sqrt (muScaleDeviation P (2 * (K + M)) m n L) /
               ((K + M) * (3 : ℝ) ^ (-((n : ℝ) * (α * ((d : ℝ) - s) / 8)))) ∧
-        Real.sqrt (scaleDeviation P (2 * (K + M)) m n L) +
+        Real.sqrt (muScaleDeviation P (2 * (K + M)) m n L) +
             (K + M) * (3 : ℝ) ^ (-((n : ℝ) * (α * ((d : ℝ) - s) / 8))) +
-            (K + M) * Real.sqrt (scaleDeviation P (2 * (K + M)) m n L) /
+            (K + M) * Real.sqrt (muScaleDeviation P (2 * (K + M)) m n L) /
               ((K + M) * (3 : ℝ) ^ (-((n : ℝ) * (α * ((d : ℝ) - s) / 8)))) ≤
           C * (K + M) * (3 : ℝ) ^ ((n : ℝ) * (α * ((d : ℝ) - s) / 8))) ∧
       OsBound P (fun L =>
-        Real.sqrt (scaleDeviation P (2 * (K + M)) m n L) +
+        Real.sqrt (muScaleDeviation P (2 * (K + M)) m n L) +
             (K + M) * (3 : ℝ) ^ (-((n : ℝ) * (α * ((d : ℝ) - s) / 8))) +
-            (K + M) * Real.sqrt (scaleDeviation P (2 * (K + M)) m n L) /
+            (K + M) * Real.sqrt (muScaleDeviation P (2 * (K + M)) m n L) /
               ((K + M) * (3 : ℝ) ^ (-((n : ℝ) * (α * ((d : ℝ) - s) / 8)))) -
           C * (K + M) * (3 : ℝ) ^ (-((n : ℝ) * (α * ((d : ℝ) - s) / 8)))) 1
         (C * (K + M) * (3 : ℝ) ^
@@ -248,24 +248,24 @@ theorem exists_scaleDeviation_bound [NeZero d] {Λ : ℝ} :
           (mul_le_mul hnm' hαa hα0.le (Nat.cast_nonneg m)) hτ)
     · rw [hθ₀]
       exact const_le hC₂ hC₀2 hT0 hT3 (mul_le_mul_of_nonneg_right hnm' hs'0.le)
-  have hA : OsBound P (fun L => scaleDeviation P (2 * (K + M)) m n L - (c₀ + c₀)) 1
+  have hA : OsBound P (fun L => muScaleDeviation P (2 * (K + M)) m n L - (c₀ + c₀)) 1
       (θ₀ + θ₀) := by
     have := osBound_add hA1 hA2 le_rfl
     convert this using 1
     funext L
-    unfold scaleDeviation muDeviation
+    unfold muScaleDeviation muDeviation
     ring
   have hsq : (K + 2 * (K + M)) ^ 2 ≤ 9 * (K + M) ^ 2 := by
     have := pow_le_pow_left₀ hT0 hT3 2
     nlinarith
   have hbd : ∀ L : Lagrangian d Λ K,
-      0 ≤ scaleDeviation P (2 * (K + M)) m n L ∧
-        scaleDeviation P (2 * (K + M)) m n L ≤ 18 * Cb * (K + M) ^ 2 := by
+      0 ≤ muScaleDeviation P (2 * (K + M)) m n L ∧
+        muScaleDeviation P (2 * (K + M)) m n L ≤ 18 * Cb * (K + M) ^ 2 := by
     intro L
     obtain ⟨a0, a1⟩ := avg_mem_Icc (fun z => h3 K hK P hP (2 * (K + M)) hM' n (m - n) z L)
     have hm := h3 K hK P hP (2 * (K + M)) hM' m 0 z₀ L
     simp only [partitionCube_zero_eq] at hm
-    unfold scaleDeviation muDeviation
+    unfold muScaleDeviation muDeviation
     have := mul_le_mul_of_nonneg_left hsq hCb.le
     constructor <;> nlinarith [hm.1, hm.2]
   have hg0 : 0 ≤ (n : ℝ) * (α * ((d : ℝ) - s) / 8) :=
@@ -292,7 +292,7 @@ theorem exists_scaleDeviation_bound [NeZero d] {Λ : ℝ} :
   have hinv : (g ^ 4)⁻¹ = (3 : ℝ) ^ (-((n : ℝ) * α * ((d : ℝ) - s'))) := by
     rw [hg4, Real.rpow_neg (by norm_num)]
   rw [hη, ← hg3, ← hg]
-  exact core_bound (A := fun L => scaleDeviation P (2 * (K + M)) m n L) (T := K + M)
+  exact core_bound (A := fun L => muScaleDeviation P (2 * (K + M)) m n L) (T := K + M)
     (C₁ := 2 * C₀) (C₂ := 18 * Cb) (e := (3 : ℝ) ^ (-((n : ℝ) * s')))
     (by linarith) (by positivity) (by positivity) hg1 (by positivity) (le_max_left _ _)
     (le_max_right _ _) (by rw [hinv, hc₀]; ring) (by rw [hθ₀]; ring)

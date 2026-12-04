@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.Ch11.Sec04.ScaleSum
 Armstrong–Kuusi–Mourrat, Chapter 11, Section 11.4, Lemma 11.11, (11.70): the final assembly.
 The deterministic bound `exists_toReal_deviationSup_le_sum` with `η n = (K + M) 3^{-nγ}` bounds
 the random variable by `C₀ W`, where `W = (K+M) 3^{-m} + ∑_{n<m} 3^{n-m} R n`;
-`exists_scaleDeviation_bound` gives the per-scale bounds on `R n` and
+`exists_muScaleDeviation_bound` gives the per-scale bounds on `R n` and
 `exists_osBound_sum_scales` sums them.
 -/
 
@@ -66,7 +66,7 @@ theorem lemma_11_11 [NeZero d] {Λ : ℝ} :
                   (fun x => L.flux (g L p x) x - effFlux P p)))).toReal -
             C * (K + M) * (3 : ℝ) ^ (-((m : ℝ) * α * ((d : ℝ) - s)))) 1
           (C * (K + M) * (3 : ℝ) ^ (-((m : ℝ) * s))) := by
-  obtain ⟨α, hα, hαd, h1⟩ := exists_scaleDeviation_bound (d := d) (Λ := Λ)
+  obtain ⟨α, hα, hαd, h1⟩ := exists_muScaleDeviation_bound (d := d) (Λ := Λ)
   obtain ⟨C₀, hC₀, h2⟩ := exists_toReal_deviationSup_le_sum (d := d) Λ
   obtain ⟨C₃, hC₃, h3⟩ := exists_deviationSup_le (d := d) Λ
   refine ⟨α / 8, by positivity, fun s hs hsd => ?_⟩
@@ -78,9 +78,9 @@ theorem lemma_11_11 [NeZero d] {Λ : ℝ} :
   have hM0 : 0 < M := by linarith
   set γ : ℝ := α * ((d : ℝ) - s) / 8 with hγ
   set R : ℕ → Lagrangian d Λ K → ℝ := fun n L =>
-    Real.sqrt (scaleDeviation P (2 * (K + M)) m n L) +
+    Real.sqrt (muScaleDeviation P (2 * (K + M)) m n L) +
       (K + M) * (3 : ℝ) ^ (-((n : ℝ) * γ)) +
-      (K + M) * Real.sqrt (scaleDeviation P (2 * (K + M)) m n L) /
+      (K + M) * Real.sqrt (muScaleDeviation P (2 * (K + M)) m n L) /
         ((K + M) * (3 : ℝ) ^ (-((n : ℝ) * γ))) with hR
   have hR0 : ∀ n < m, ∀ L, 0 ≤ R n L := fun n hn L => (h1' K hK P hP M hM m n hn.le).1 L |>.1
   have hRle : ∀ n < m, ∀ L, R n L ≤ C₂ * (K + M) * (3 : ℝ) ^ ((n : ℝ) * γ) :=
@@ -112,8 +112,8 @@ theorem lemma_11_11 [NeZero d] {Λ : ℝ} :
   · exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (h3 hK hP hM0 m hv L)
   · have hc : 0 < C₀ + 1 := by linarith
     have hS' := hS.const_mul hc
-    refine (hS'.of_le ((measurable_toReal_deviationSup hK hP M m hv).sub_const _) fun L => ?_).mono_scale
-      (le_of_eq ?_)
+    have hmeas := measurable_toReal_deviationSup hK hP M m hv
+    refine (hS'.of_le (hmeas.sub_const _) fun L => ?_).mono_scale (le_of_eq ?_)
     · have h1 := hdev L
       have h2 := hW0 L
       nlinarith [h1, h2]

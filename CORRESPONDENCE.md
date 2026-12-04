@@ -2541,7 +2541,7 @@ side is $O(L^{-2})$.
 
 - Definitions: `effFlux P` is `D L̄`, the `gradient` of `effLagrangian P`, and `holderSeminorm` is
   the Hölder seminorm of Theorem 11.10 (`Ch11/Sec04/EffectiveFlux.lean`). In the proof of Lemma
-  11.11, `muDeviation P R U L` is `sup_{q ∈ B_R} |μ(U, q) - L̄(q)|` and `scaleDeviation P R m n L`
+  11.11, `muDeviation P R U L` is `sup_{q ∈ B_R} |μ(U, q) - L̄(q)|` and `muScaleDeviation P R m n L`
   is its average over the subcubes `z + □ₙ ⊆ □_m` plus its value on `□_m`
   (`Ch11/Sec04/ScaleDeviation.lean`).
 - Lemma 11.11 (`lemma_11_11`): the minimizers `v(·, □_m, p)`, `p ∈ B_M`, are given as families
@@ -2553,10 +2553,10 @@ side is $O(L^{-2})$.
   is part of the conclusion. `[NeZero d]` replaces `d ≥ 2`; there is no hypothesis on `Λ`.
 - Proof of Lemma 11.11: the multiscale Poincaré inequality bounds the left side by
   `C (K+M) 3^{-m} + C ∑_{n<m} 3^{n-m} (√Aₙ + ηₙ + (K+M) √Aₙ / ηₙ)` for every choice of
-  `ηₙ ∈ (0, K+M]`, with `Aₙ = scaleDeviation P (2(K+M)) m n L` (`exists_deviationSup_le_sum`).
+  `ηₙ ∈ (0, K+M]`, with `Aₙ = muScaleDeviation P (2(K+M)) m n L` (`exists_deviationSup_le_sum`).
   Theorem 11.4 and (2.65) give, with `ηₙ = (K+M) 3^{-nγ}` and `γ = α(d-s)/8`, the bound
   `C (K+M) 3^{-nγ} + O₁(C (K+M) 3^{-nσ})` on the term of the scale `n`, for some `σ > s`
-  (`exists_scaleDeviation_bound`). The book sums these bounds over all the scales by Lemma A.4;
+  (`exists_muScaleDeviation_bound`). The book sums these bounds over all the scales by Lemma A.4;
   when `s > 1` the scales `n` close to `0` then give only `O₁(C (K+M) 3^{-m})`. The proof here
   bounds the scales `n < θm` deterministically, for some `θ(s, d, α) ∈ (0, 1)`, and sums the
   `O₁` bounds over the scales `n ≥ θm` (`exists_osBound_sum_scales`). The exponent of (11.70)

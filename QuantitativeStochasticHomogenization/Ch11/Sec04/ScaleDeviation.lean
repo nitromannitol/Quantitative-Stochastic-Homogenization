@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Chapter 11, Section 11.4, proof of Lemma 11.11.
 
 * `muDeviation P R U L = sup_{q ∈ B_R} |μ(U, q) - L̄(q)|`, the quantity estimated by (11.71).
-* `scaleDeviation P R m n L`: the average of `muDeviation P R (z + □ₙ) L` over the subcubes
+* `muScaleDeviation P R m n L`: the average of `muDeviation P R (z + □ₙ) L` over the subcubes
   `z + □ₙ ⊆ □ₘ`, plus `muDeviation P R □ₘ L`.  It controls the contribution of the scale `3ⁿ`
   to the multiscale Poincaré inequality applied to the minimizers of `μ(□ₘ, p)`.
 -/
@@ -26,7 +26,7 @@ def muDeviation (P : MeasureTheory.Measure (Lagrangian d Λ K)) (R : ℝ) (U : S
 
 /-- **The deviation at the scale `3ⁿ` in `□ₘ`**: the average of `muDeviation P R (z + □ₙ) L` over
 the `3^{d(m-n)}` subcubes `z + □ₙ` of `□ₘ`, plus `muDeviation P R □ₘ L`. -/
-def scaleDeviation (P : MeasureTheory.Measure (Lagrangian d Λ K)) (R : ℝ) (m n : ℕ)
+def muScaleDeviation (P : MeasureTheory.Measure (Lagrangian d Λ K)) (R : ℝ) (m n : ℕ)
     (L : Lagrangian d Λ K) : ℝ :=
   (((3 : ℝ) ^ (m - n)) ^ d)⁻¹ * ∑ z : Fin d → Fin (3 ^ (m - n)),
       muDeviation P R (partitionCube n (m - n) z) L +
