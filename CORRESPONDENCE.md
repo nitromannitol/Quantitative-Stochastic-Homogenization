@@ -686,7 +686,15 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   local energy and long-time heat decay give the bound.
   `exists_centered_fullHeatRepresentative_matrix_cell_tail` assembles the
   entries into the unsquared normalized Frobenius cell `L²` norm at the same
-  exponent. Stationary uniqueness remains open.
+  exponent. `proposition_6_2_stationary` adds the uniqueness of the book: a
+  lattice-stationary flux corrector of the same corrector with zero expected
+  unit-cell mean agrees with this representative almost surely and almost
+  everywhere. Two such potentials have the same heat-selected gradient, so
+  they differ by a random spatial constant. That constant is lattice
+  invariant, hence almost surely constant because a law with unit range of
+  dependence is ergodic under lattice translations
+  (`LawHypotheses.ae_eq_const_of_lattice_invariant`), and the zero means make
+  it vanish.
 - **Erratum (6.14), p. 250.** Use the unsquared normalized cell `L²` norm
   of `S_e` with bound `O_{2+δ}(C)`. The cited proof of (4.5) gives this
   estimate from (6.8), (6.9) and Lemma 4.19. Squaring halves the
@@ -696,7 +704,19 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `O_s(C sqrt(log(1+r)))` for `r ≥ 1` and `0 < s < 2`. The cited proof
   of (4.6) bounds the squared norm at exponent `s/2` with scale
   `C(1+log r)`, including the contribution from heat times below one.
-  The corrected estimate and (6.16) remain open in Lean.
+  `proposition_6_2_planar_oscillation` proves the corrected estimate for
+  every `Λ ≥ 1`, with a constant depending on `s` and `Λ` and chosen before
+  the law, the slope and the correctors. Each entry of the supplied potential
+  is almost surely square integrable against `Φ_r`: its Gaussian gradient
+  energy at scale `2r` is finite, and the ball Poincaré inequality controls
+  the growth of its ball integrals (`memLp_heatMeasure_of_weakGradient`).
+  Cutoffs and compact-support smoothing then give the Gaussian variance
+  identity `∫ Φ_r |S − (S ∗ Φ_r)(0)|² = 2 ∫₀^{r²} ∫ Φ_{√(r²−t)} |∇S ∗ Φ_{√t}|²`
+  for the actual entry (`heatVariance_eq_of_weakGradient`). The right side has
+  the checked scale `C(1 + log r)` at exponent `s/2`. On `B_r` the Gaussian is
+  at least `(4πr²)⁻¹ e^{-1/4}`, which bounds the normalized ball norm. At
+  `Λ = 1` the flux gradient vanishes and so does the oscillation.
+  (6.16) remains open in Lean.
 - Earlier supporting modules in `Ch03/Sec04/` and `Ch06/Sec01/` were ported from
   einstein-relation-lean at `c97689e`. Each port names its source file. The fixed-slope
   Poisson and simultaneous flux-oscillation modules were developed in this repository.
