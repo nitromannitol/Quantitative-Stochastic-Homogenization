@@ -69,15 +69,30 @@ private theorem hasFDerivAt_caloricAffineKernelWordSum (z p : Vec d × ℝ)
       (caloricAffineKernelWordSumFDeriv z p W) p := by
   induction W with
   | nil =>
-      simpa [caloricAffineKernelWordSum, caloricAffineKernelWordSumFDeriv] using
-        (hasFDerivAt_const (𝕜 := ℝ) (0 : ℝ) p)
+      have h0 : caloricAffineKernelWordSum z ([] : List (CaloricSignedWord d)) =
+          fun _ => (0 : ℝ) := by
+        funext q
+        simp [caloricAffineKernelWordSum]
+      have h1 : caloricAffineKernelWordSumFDeriv z p ([] : List (CaloricSignedWord d)) = 0 := by
+        simp [caloricAffineKernelWordSumFDeriv]
+      rw [h0, h1]
+      exact hasFDerivAt_const (𝕜 := ℝ) (0 : ℝ) p
   | cons w W ih =>
       have hw := (hasFDerivAt_heatKernelDerivZeroExtension_affine w.2 p z hp)
       have hw' : HasFDerivAt (caloricAffineOrderedKernel z w.2)
           (fderiv ℝ (caloricAffineOrderedKernel z w.2) p) p := by
         exact hw.differentiableAt.hasFDerivAt
-      simpa [caloricAffineKernelWordSum, caloricAffineKernelWordSumFDeriv] using
-        (hw'.const_mul (w.1 : ℝ)).add ih
+      have hf : caloricAffineKernelWordSum z (w :: W) =
+          (fun y => (w.1 : ℝ) * caloricAffineOrderedKernel z w.2 y) +
+            caloricAffineKernelWordSum z W := by
+        funext q
+        simp [caloricAffineKernelWordSum]
+      have hF : caloricAffineKernelWordSumFDeriv z p (w :: W) =
+          (w.1 : ℝ) • fderiv ℝ (caloricAffineOrderedKernel z w.2) p +
+            caloricAffineKernelWordSumFDeriv z p W := by
+        simp [caloricAffineKernelWordSumFDeriv]
+      rw [hf, hF]
+      exact (hw'.const_mul (w.1 : ℝ)).add ih
 
 private theorem fderiv_caloricAffineKernelWordSum_apply (z p v : Vec d × ℝ)
     (hp : (p.2 - z.2, z.1 - p.1) ∈ heatKernelZeroExtensionDomain d)
@@ -89,7 +104,7 @@ private theorem fderiv_caloricAffineKernelWordSum_apply (z p v : Vec d × ℝ)
   | nil => simp [caloricAffineKernelWordSumFDeriv]
   | cons w W ih =>
       simp only [caloricAffineKernelWordSumFDeriv, List.map_cons, List.sum_cons,
-        ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul] at ih ⊢
+        add_apply, smul_apply, smul_eq_mul] at ih ⊢
       rw [ih]
 
 private theorem caloricAffineKernelWordSum_time (z p : Vec d × ℝ)
@@ -110,7 +125,10 @@ private theorem caloricAffineKernelWordSum_space (z p : Vec d × ℝ)
     (W : List (CaloricSignedWord d)) (i : Fin d) :
     caloricAffineKernelWordSum z (caloricDirectionalStep (.space i) W) p =
       (W.map fun w => (w.1 : ℝ) * -caloricAffineOrderedKernel z (i :: w.2) p).sum := by
-  simp [caloricAffineKernelWordSum, caloricDirectionalStep, List.map_map, mul_neg]
+  simp only [caloricAffineKernelWordSum, caloricDirectionalStep, List.map_map]
+  refine congrArg List.sum (List.map_congr_left ?_)
+  intro w _
+  simp [mul_neg]
 
 private theorem fderiv_caloricAffineKernelWordSum_direction (z p : Vec d × ℝ)
     (hp : (p.2 - z.2, z.1 - p.1) ∈ heatKernelZeroExtensionDomain d)
@@ -121,12 +139,16 @@ private theorem fderiv_caloricAffineKernelWordSum_direction (z p : Vec d × ℝ)
   cases a with
   | time =>
       rw [caloricAffineKernelWordSum_time]
-      simp only [CaloricParameterDirection.vector, caloricAffineOrderedKernel,
-        fderiv_heatKernelDerivZeroExtension_affine_time _ p z hp]
+      refine congrArg List.sum (List.map_congr_left ?_)
+      intro w _
+      exact congrArg (fun x : ℝ => (w.1 : ℝ) * x)
+        (fderiv_heatKernelDerivZeroExtension_affine_time w.2 p z hp)
   | space i =>
       rw [caloricAffineKernelWordSum_space]
-      simp only [CaloricParameterDirection.vector, caloricAffineOrderedKernel,
-        fderiv_heatKernelDerivZeroExtension_affine_space _ p z hp i]
+      refine congrArg List.sum (List.map_congr_left ?_)
+      intro w _
+      exact congrArg (fun x : ℝ => (w.1 : ℝ) * x)
+        (fderiv_heatKernelDerivZeroExtension_affine_space w.2 p z hp i)
 
 /-- Any ordered list of parameter directions has the indicated signed spatial
 expansion at every point of the affine off-pole domain. -/
