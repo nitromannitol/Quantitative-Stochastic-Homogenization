@@ -122,7 +122,7 @@ private theorem exists_setAverage_toFun_lt (L : Lagrangian d Λ K) {U : Set (Vec
 
 
 /-- The functional of (11.17) splits as `-⨍_U L(G, ·) + ⨍_U q·G` for `G ∈ L²(U)`. -/
-private theorem setAverage_neg_toFun_add_dot (L : Lagrangian d Λ K) {U : Set (Vec d)}
+theorem setAverage_neg_toFun_add_dot (L : Lagrangian d Λ K) {U : Set (Vec d)}
     (hU : volume U ≠ ⊤) {g : Vec d → Vec d} (hg : MemLp g 2 (volume.restrict U)) (q : Vec d) :
     ⨍ x in U, (-L.toFun (g x) x + dot q (g x)) =
       -(⨍ x in U, L.toFun (g x) x) + ⨍ x in U, dot q (g x) := by
@@ -247,7 +247,7 @@ private theorem exists_mem_continuousH1GradientSet_dist_lt {U : Set (Vec d)} (hU
 /-- **A countable family of fields computes `μ*`**: there is a sequence `g` of continuous
 gradients of functions of `H¹(U)`, independent of `L`, with
 `μ*(U, q) = supₙ ⨍_U (-L(gₙ, ·) + q·gₙ)`. -/
-private theorem exists_muStar_eq_iSup {U : Set (Vec d)} (hUo : IsOpen U)
+theorem exists_muStar_eq_iSup {U : Set (Vec d)} (hUo : IsOpen U)
     (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (q : Vec d) :
     ∃ g : ℕ → Vec d → Vec d, (∀ n, ∃ u, H1 U u (g n)) ∧ (∀ n, Continuous (g n)) ∧
       ∀ L : Lagrangian d Λ K, L.muStar U q =
