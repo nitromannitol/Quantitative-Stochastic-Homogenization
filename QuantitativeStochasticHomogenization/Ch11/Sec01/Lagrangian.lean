@@ -27,7 +27,7 @@ namespace QSH
 variable {d : ℕ} {Λ K : ℝ}
 
 /-- **The set `Ω` of Chapter 11**: the measurable maps `L : ℝᵈ × ℝᵈ → ℝ`, `(p, x) ↦ L(p, x)`,
-satisfying (11.8) `‖D_p L(p, ·)‖_{L^∞(ℝᵈ)} ≤ K + |p|` for every `p ∈ ℝᵈ`, and, for every
+satisfying (11.8) `‖D_p L(p, ·)‖_{L^∞(ℝᵈ)} ≤ K + Λ |p|` for every `p ∈ ℝᵈ`, and, for every
 `p, p₁, p₂, x ∈ ℝᵈ`, (11.10)
 `¼ |p₁ - p₂|² ≤ L(p₁, x) + L(p₂, x) - 2 L((p₁ + p₂)/2, x) ≤ (Λ/4) |p₁ - p₂|²`
 and (11.11) `½ |p|² - K |p| ≤ L(p, x) ≤ (Λ/2) |p|² + K |p|`. -/
@@ -36,9 +36,9 @@ structure Lagrangian (d : ℕ) (Λ K : ℝ) where
   toFun : Vec d → Vec d → ℝ
   /-- `L` is a measurable map on `ℝᵈ × ℝᵈ`. -/
   measurable : Measurable (Function.uncurry toFun)
-  /-- (11.8): `‖D_p L(p, ·)‖_{L^∞(ℝᵈ)} ≤ K + |p|`. -/
+  /-- (11.8): `‖D_p L(p, ·)‖_{L^∞(ℝᵈ)} ≤ K + Λ |p|`. -/
   flux_le : ∀ p : Vec d, ∀ᵐ x : Vec d,
-    euclideanNorm (gradient (fun q => toFun q x) p) ≤ K + euclideanNorm p
+    euclideanNorm (gradient (fun q => toFun q x) p) ≤ K + Λ * euclideanNorm p
   /-- The lower bound of (11.10). -/
   quarter_le_midpoint : ∀ p₁ p₂ x : Vec d, (1 / 4 : ℝ) * euclideanSq (p₁ - p₂) ≤
     toFun p₁ x + toFun p₂ x - 2 * toFun ((1 / 2 : ℝ) • (p₁ + p₂)) x

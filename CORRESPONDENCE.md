@@ -2440,7 +2440,10 @@ side is $O(L^{-2})$.
   (11.11) for every `p, p₁, p₂, x`. The book writes "measurable" here (and "Lebesgue measurable" in
   (0.6) and (10.2)); since `L(·, x)` is continuous, a Lebesgue measurable `L` agrees, for every `p`
   and almost every `x`, with a Borel one satisfying the same bounds. `D_p L` is `Lagrangian.flux`,
-  the derivative of `L(·, x)`, which exists for every `x` by (11.10). The constants `K` and `Λ` are
+  the derivative of `L(·, x)`, which exists for every `x` by (11.10). The bound (11.8), and (11.4),
+  is read `‖D_p L(p, ·)‖_{L^∞} ≤ K + Λ|p|`, with the factor `Λ` of (11.3), (11.7) and (11.11): with
+  it, (11.4) holds for every linear equation `a(p, x) = a(x)p` satisfying (10.2), as the remark
+  after (11.4) says, and the bound only restricts `|a(0, x)| ≤ K`. The constants `K` and `Λ` are
   real parameters; `Λ ≥ 1` follows from (11.10) when `d ≥ 1`, and the results that the book states
   for `K ∈ [1, ∞)` are stated for every `K`.
 - `L(U)` (`Lagrangian.IsSolution`) is the set of weak solutions in `H¹_loc(U)` of

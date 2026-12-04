@@ -163,7 +163,7 @@ theorem ae_euclideanNorm_flux_le (L : Lagrangian d Λ K) :
   have h2 := euclideanNorm_add_le_aux (L.flux 0 x) (L.flux p x - L.flux 0 x)
   rw [add_sub_cancel] at h2
   rw [sub_zero] at h1
-  rw [euclideanNorm_zero_aux] at hx
+  rw [euclideanNorm_zero_aux, mul_zero] at hx
   have h3 : euclideanNorm (L.flux p x) ≤ euclideanNorm (L.flux 0 x) +
       euclideanNorm (L.flux p x - L.flux 0 x) := by
     simpa [add_comm] using euclideanNorm_add_le_aux (L.flux p x - L.flux 0 x) (L.flux 0 x)
