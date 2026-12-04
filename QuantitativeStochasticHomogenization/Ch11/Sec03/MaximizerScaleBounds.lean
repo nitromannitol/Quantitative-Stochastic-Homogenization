@@ -35,7 +35,7 @@ private theorem toFun_zero_eq (L : Lagrangian d Λ K) (x : Vec d) : L.toFun 0 x 
   linarith
 
 /-- **Energy bound for the maximizer of `μ*(U, q)`**: `⨍_U |∇u|² ≤ 4 (K + |q|)²`. -/
-theorem Lagrangian.IsMaximizer.setAverage_euclideanSq_le {L : Lagrangian d Λ K} (_hK : 0 ≤ K)
+theorem Lagrangian.IsMaximizer.setAverage_euclideanSq_le {L : Lagrangian d Λ K}
     {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤) {q : Vec d} {u : Vec d → ℝ}
     {g : Vec d → Vec d} (hu : L.IsMaximizer U q u g) :
     ⨍ x in U, euclideanSq (g x) ≤ 4 * (K + euclideanNorm q) ^ 2 := by
@@ -70,14 +70,6 @@ theorem Lagrangian.IsMaximizer.setAverage_euclideanSq_le {L : Lagrangian d Λ K}
   simp only [Measure.real]
   nlinarith
 
-/-- Every Lagrangian has `K ≥ 0`, by (11.8) at `p = 0`. -/
-private theorem zero_le_of_lagrangian (L : Lagrangian d Λ K) : 0 ≤ K := by
-  obtain ⟨x, hx⟩ := (L.flux_le 0).exists
-  have h0 : euclideanNorm (0 : Vec d) = 0 := by simp [euclideanNorm, euclideanSq, dot]
-  have := euclideanNorm_nonneg (gradient (fun q => L.toFun q x) 0)
-  rw [h0] at hx
-  linarith
-
 /-- The mean gradient `D_q μ*(U, q)` satisfies `|D_q μ*(U, q)|² ≤ 4 (K + |q|)²`. -/
 private theorem euclideanSq_gradient_muStar_le_aux (L : Lagrangian d Λ K) {U : Set (Vec d)}
     (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
@@ -90,7 +82,7 @@ private theorem euclideanSq_gradient_muStar_le_aux (L : Lagrangian d Λ K) {U : 
   have hg : MemLp g 2 (volume.restrict U) := hu.1.2.1
   have hV : 0 < volume.real U := ENNReal.toReal_pos hU0 hU
   rw [hu.gradient_muStar hUo hUb hUc hne]
-  refine le_trans ?_ (hu.setAverage_euclideanSq_le (zero_le_of_lagrangian L) hU0 hU)
+  refine le_trans ?_ (hu.setAverage_euclideanSq_le hU0 hU)
   have hμ : (volume.restrict U).real univ ≠ 0 := by
     rw [measureReal_restrict_apply_univ]
     exact hV.ne'
@@ -175,7 +167,7 @@ private theorem gradient_muStar_partitionCube_eq_aux (n : ℕ) {r : ℕ} (k : Fi
   exact (L.muStar_translate _ _ q').symm
 
 /-- **Expected deviation of the subcube mean gradients** from `E M_k`: the variance of `M_k`. -/
-theorem integral_sum_euclideanSq_gradient_muStar_partitionCube_sub [NeZero d]
+theorem integral_sum_euclideanSq_gradient_muStar_partitionCube_sub
     {P : Measure (Lagrangian d Λ K)} (hP : LagrangianLawHypotheses P) (k r : ℕ) (q : Vec d) :
     Integrable (fun L : Lagrangian d Λ K => (((3 : ℝ) ^ r) ^ d)⁻¹ *
       ∑ z : Fin d → Fin (3 ^ r), euclideanSq (gradient (L.muStar (partitionCube k r z)) q -
@@ -225,7 +217,7 @@ theorem integral_sum_euclideanSq_gradient_muStar_partitionCube_sub [NeZero d]
   rw [← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
 
 /-- **One step up in scale**: `σ²ₙ₊₁ ≤ 2 σ²ₙ + 4 τₙ*`. -/
-theorem vecVariance_gradient_muStar_succ_le_two_mul [NeZero d] {P : Measure (Lagrangian d Λ K)}
+theorem vecVariance_gradient_muStar_succ_le_two_mul {P : Measure (Lagrangian d Λ K)}
     (hP : LagrangianLawHypotheses P) (n : ℕ) (q : Vec d) :
     vecVariance P (fun L : Lagrangian d Λ K => gradient (L.muStar (triadicCube d (n + 1))) q) ≤
       2 * vecVariance P (fun L : Lagrangian d Λ K => gradient (L.muStar (triadicCube d n)) q) +
