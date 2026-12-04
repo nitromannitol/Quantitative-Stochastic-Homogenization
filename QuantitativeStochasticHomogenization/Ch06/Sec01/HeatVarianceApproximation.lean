@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatVarianceContraction
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatVarianceIntegral
+import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatPathwiseBoundProof
 
 /-!
 # Gaussian heat energy under approximation
@@ -198,5 +199,75 @@ theorem tendsto_heatVectorConvolution_energy {T : ℝ} (hT : 0 < T) (z : Vec d)
   have hf := hLp.norm.pow 2
   simpa only [hnorm, u, v, norm_toLp_sq] using hf
 
+
+/-- A heat-convolved gradient has the heat smoothing of each coordinate as its component. -/
+theorem heatVectorConvolution_gradient_apply {t : ℝ} (ht : 0 < t) (x : Vec d)
+    {ψ : Vec d → ℝ} (hi : Integrable fun y => heatKernel x (Real.sqrt t) y • gradient ψ y)
+    (j : Fin d) :
+    heatVectorConvolution (gradient ψ) (t, x) j = heatSmooth t (coordinateDerivative j ψ) x := by
+  rw [heatSmooth_eq_kconv, kconv_apply]
+  have h := (ContinuousLinearMap.proj j : Vec d →L[ℝ] ℝ).integral_comp_comm hi
+  change (ContinuousLinearMap.proj j : Vec d →L[ℝ] ℝ)
+    (∫ y, heatKernel x (Real.sqrt t) y • gradient ψ y) = _
+  rw [← h]
+  apply integral_congr_ae
+  filter_upwards [] with y
+  simp only [ContinuousLinearMap.proj_apply,
+    Pi.smul_apply, smul_eq_mul, gradient, heatKernel_eq_euclideanHeatKernel_sub,
+    Real.sq_sqrt ht.le]
+
+/-- The vector convolution energy equals the sum of the smooth coordinate energies. -/
+theorem integral_heatVectorConvolution_gradient_energy {T t : ℝ} (ht : 0 < t) (htT : t < T)
+    (z : Vec d) {ψ : Vec d → ℝ} (hψ : IsSmoothCompact ψ)
+    (hi : ∀ᵐ x ∂(volume : Measure (Vec d)),
+      Integrable fun y => heatKernel x (Real.sqrt t) y • gradient ψ y) :
+    (∫ x, heatKernel z (Real.sqrt (T - t)) x *
+      euclideanSq (heatVectorConvolution (gradient ψ) (t, x))) =
+    ∑ j : Fin d, ∫ x, heatKernel z (Real.sqrt (T - t)) x *
+      heatSmooth t (coordinateDerivative j ψ) x ^ 2 := by
+  classical
+  have hs : 0 < T - t := sub_pos.mpr htT
+  have hfin : ∀ j ∈ Finset.univ, Integrable (fun x =>
+      heatKernel z (Real.sqrt (T - t)) x * heatSmooth t (coordinateDerivative j ψ) x ^ 2) := by
+    intro j _
+    simpa only [heatKernel, Real.sq_sqrt hs.le] using
+      integrable_heatKernel_heatSmooth_sq hs ht z (hψ.coordinateDerivative j)
+  rw [← integral_finsetSum Finset.univ hfin]
+  apply integral_congr_ae
+  filter_upwards [hi] with x hx
+  simp only [← Finset.mul_sum, euclideanSq, dot]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [heatVectorConvolution_gradient_apply ht x hx j]
+  ring
+
+
+/-- Smooth gradient energies converge to the heat-convolution energy of the limiting field. -/
+theorem tendsto_heatVariance_energy_of_approximation {T : ℝ} (hT : 0 < T) (z : Vec d)
+    {g : Vec d → Vec d} {ψ : ℕ → Vec d → ℝ}
+    (hg : Measurable g) (hψ : ∀ n, IsSmoothCompact (ψ n))
+    (hgrad : ∀ n, Measurable (gradient (ψ n)))
+    (hgenergy : Integrable fun x => heatKernel z (Real.sqrt T) x * euclideanSq (g x))
+    (hgradenergy : ∀ n, Integrable fun x => heatKernel z (Real.sqrt T) x *
+      euclideanSq (gradient (ψ n) x))
+    (hdenergy : ∀ n, Integrable fun x => heatKernel z (Real.sqrt T) x *
+      euclideanSq (gradient (ψ n) x - g x))
+    (hlim : Tendsto (fun n => ∫ x, heatKernel z (Real.sqrt T) x *
+      euclideanSq (gradient (ψ n) x - g x)) atTop (𝓝 0)) :
+    Tendsto (fun n => ∫ t in Ioo (0 : ℝ) T, ∑ j : Fin d, ∫ x,
+      heatKernel z (Real.sqrt (T - t)) x * heatSmooth t (coordinateDerivative j (ψ n)) x ^ 2)
+      atTop (𝓝 (∫ p, euclideanSq (heatVectorConvolution g p) ∂backwardHeatMeasure T z)) := by
+  have heq (n : ℕ) : (∫ p, euclideanSq (heatVectorConvolution (gradient (ψ n)) p)
+      ∂backwardHeatMeasure T z) =
+      ∫ t in Ioo (0 : ℝ) T, ∑ j : Fin d, ∫ x,
+        heatKernel z (Real.sqrt (T - t)) x * heatSmooth t (coordinateDerivative j (ψ n)) x ^ 2 := by
+    rw [(integrable_heatVectorConvolution_energy hT z (hgrad n) (hgradenergy n)).2]
+    apply integral_congr_ae
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+    exact integral_heatVectorConvolution_gradient_energy ht.1 ht.2 z (hψ n)
+      ((heat_convolution_energy_le hT z (hgrad n) (hgradenergy n)).1 t ht)
+  have h := tendsto_heatVectorConvolution_energy hT z hg hgrad hgenergy hgradenergy hdenergy hlim
+  simpa only [heq] using h
 
 end QSH
