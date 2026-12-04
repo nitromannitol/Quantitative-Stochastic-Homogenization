@@ -158,4 +158,71 @@ theorem tendsto_heatSmooth_zero_of_integrable {f : Vec d → ℝ} (hf : Continuo
   simp only
   rw [euclideanHeatKernel_eq_scale ht]
 
+/-- Positive-time heat smoothings vary uniformly in space with a bounded time derivative. -/
+theorem exists_abs_heatSmooth_sub_le {ψ : Vec d → ℝ} (hψ : IsSmoothCompact ψ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {a b : ℝ}, 0 < a → a ≤ b → ∀ x,
+      |heatSmooth b ψ x - heatSmooth a ψ x| ≤ C * (b - a) := by
+  have hΔ := contDiff_coordLaplacian hψ.1
+  have hcΔ := hasCompactSupport_coordLaplacian hψ.2
+  obtain ⟨C, hC⟩ := hΔ.continuous.bounded_above_of_compact_support hcΔ
+  have hC' : ∀ x, |coordLaplacian ψ x| ≤ C := fun x => by
+    simpa only [Real.norm_eq_abs] using hC x
+  have hC0 : 0 ≤ C := (abs_nonneg _).trans (hC' 0)
+  refine ⟨C, hC0, ?_⟩
+  intro a b ha hab x
+  have h := norm_image_sub_le_of_norm_deriv_le_segment'
+    (f := fun t => heatSmooth t ψ x)
+    (f' := fun t => heatSmooth t (coordLaplacian ψ) x)
+    (fun t ht => (hasDerivAt_heatSmooth (ha.trans_le ht.1) hψ.1 hψ.2 x).hasDerivWithinAt)
+    (fun t ht => by
+      rw [Real.norm_eq_abs]
+      exact abs_heatSmooth_le_of_abs_le (ha.trans_le ht.1) hC' x) b ⟨hab, le_rfl⟩
+  simpa only [Real.norm_eq_abs] using h
+
+/-- The Gaussian average of a fixed heat-smoothed square converges at its center. -/
+theorem tendsto_heatSmooth_sq_zero {T : ℝ} (hT : 0 < T) (z : Vec d)
+    {ψ : Vec d → ℝ} (hψ : IsSmoothCompact ψ) :
+    Tendsto (fun s => ∫ x, euclideanHeatKernel s (x - z) * heatSmooth T ψ x ^ 2)
+      (𝓝[>] 0) (𝓝 (heatSmooth T ψ z ^ 2)) := by
+  let f : Vec d → ℝ := fun x => heatSmooth T ψ x ^ 2
+  have hf : Continuous f := by
+    exact (hψ.2.continuous_convolution_right _
+      (continuous_euclideanHeatKernel T).locallyIntegrable hψ.1.continuous).pow 2
+  have hfi : Integrable f := by
+    simpa only [f, sq, heatSmooth_eq_kconv] using integrable_kconv_mul (measurable_euclideanHeatKernel T)
+      (lintegral_enorm_euclideanHeatKernel_ne_top hT) hψ hψ
+  have h := tendsto_heatSmooth_zero_of_integrable hf hfi z
+  refine h.congr' (Filter.Eventually.of_forall fun s => ?_)
+  rw [heatSmooth_eq_integral]
+  change (∫ y, euclideanHeatKernel s y * f (z - y)) =
+    ∫ x, euclideanHeatKernel s (x - z) * f x
+  rw [← integral_sub_left_eq_self (fun x : Vec d => euclideanHeatKernel s (x - z) * f x) (μ := volume) z]
+  apply integral_congr_ae
+  filter_upwards [] with y
+  simp only [sub_sub_cancel_left, euclideanHeatKernel_neg]
+
+/-- The squared heat flow varies uniformly in space on positive time intervals. -/
+theorem exists_abs_heatSmooth_sq_sub_le {ψ : Vec d → ℝ} (hψ : IsSmoothCompact ψ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {a b : ℝ}, 0 < a → a ≤ b → ∀ x,
+      |heatSmooth b ψ x ^ 2 - heatSmooth a ψ x ^ 2| ≤ C * (b - a) := by
+  obtain ⟨M, hM⟩ := hψ.1.continuous.bounded_above_of_compact_support hψ.2
+  have hM' : ∀ x, |ψ x| ≤ M := fun x => by simpa only [Real.norm_eq_abs] using hM x
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM' 0)
+  obtain ⟨C, hC, hC'⟩ := exists_abs_heatSmooth_sub_le hψ
+  refine ⟨2 * M * C, by positivity, ?_⟩
+  intro a b ha hab x
+  have h1 := abs_heatSmooth_le_of_abs_le ha hM' x
+  have h2 := abs_heatSmooth_le_of_abs_le (ha.trans_le hab) hM' x
+  have h3 := hC' ha hab x
+  have h4 : |heatSmooth b ψ x + heatSmooth a ψ x| ≤ 2 * M := by
+    linarith [abs_add_le (heatSmooth b ψ x) (heatSmooth a ψ x)]
+  calc
+    |heatSmooth b ψ x ^ 2 - heatSmooth a ψ x ^ 2| =
+        |heatSmooth b ψ x - heatSmooth a ψ x| *
+          |heatSmooth b ψ x + heatSmooth a ψ x| := by
+            rw [← abs_mul]; congr 1; ring
+    _ ≤ (C * (b - a)) * (2 * M) := by
+      exact mul_le_mul h3 h4 (abs_nonneg _) (mul_nonneg hC (sub_nonneg.mpr hab))
+    _ = (2 * M * C) * (b - a) := by ring
+
 end QSH
