@@ -884,6 +884,13 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   gives the corrected weak identity (6.10). The centered flux vanishes, so
   `exists_corrector_flux_heatHessian_vector_bounds_of_unit_ellipticity` gives both
   vector bounds in (6.11) for any positive exponents and each time `t ≥ 1`.
+- Lemma 6.1, assembly. `lemma_6_1` (`Ch06/Sec01/Lemma61.lean`) states the lemma for `d ≥ 2`
+  and every `Λ ≥ 1` as one conjunction: `∇S_{e,ij} ∈ L²_pot` and the weak identity (6.10)
+  for every `e`, (6.8) with a majorant chosen per law before the unit slope, (6.9) for each
+  `0 < s < 2`, (6.5) up to a spatially constant matrix, and (6.6) for the pointwise skew
+  representative with the same gradient. The cases `Λ > 1` and `Λ = 1` come from the results
+  listed in this section; at `Λ = 1` the stronger unit-ellipticity forms are used only in
+  the common form.
 - Lemma 6.1, stationary potential field. Under the law hypotheses,
   `FluxCorrector.grad_stationary` gives lattice stationarity for the gradient of
   each entry of the given heat-selected flux corrector. It translates the finite
@@ -2192,7 +2199,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   times the unit-cylinder `L¹` norm of the datum bounds the derivative
   (`exists_norm_fderiv_caloricUnitCommutatorIntegral_le`). These are
   first-derivative estimates for the identity coefficient in the proof of (8.30).
-  Higher derivatives and the affine approximation in (8.33) remain open.
+  `exists_affine_ae_caloric_identity_estimate` (`Ch08/Sec03/CaloricAffineEstimate.lean`)
+  gives the case `k = 1` of (8.33) for the identity coefficient on every `Q_r`: one
+  affine function `c + L x` and, for every `s ≤ r/2`, the bound `C (s/r)²` times the
+  normalized `L²(Q_r)` norm, almost everywhere on `Q_s`. Spatially affine functions
+  are the caloric polynomials of parabolic degree at most one. Parabolic rescaling
+  reduces to the unit cylinder, where the terminal spatial tangent of the commutator
+  representative gives the estimate with the unit-cylinder `L¹` norm. Constant
+  matrices and higher orders remain open.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
