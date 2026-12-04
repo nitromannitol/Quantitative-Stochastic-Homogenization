@@ -116,8 +116,9 @@ private theorem sum_range_three_pow_le (m : ℕ) :
     rw [Finset.sum_range_succ, pow_succ]
     linarith
 
-/-- Exchanging the sums over the scales `k ≤ n + 1` and `j ∈ [k, n]`. -/
-private theorem sum_three_pow_mul_sum_Ico_le (n : ℕ) (τ : ℕ → ℝ) (hτ : ∀ j, 0 ≤ τ j) :
+/-- Exchanging the sums over the scales `k ≤ n + 1` and `j ∈ [k, n]`:
+`∑_{k ≤ n + 1} 3^k ∑_{j ∈ [k, n]} τⱼ ≤ ∑_{j ≤ n} 3^{j+1} / 2 τⱼ` for `τ ≥ 0`. -/
+theorem sum_three_pow_mul_sum_Ico_le (n : ℕ) (τ : ℕ → ℝ) (hτ : ∀ j, 0 ≤ τ j) :
     ∑ k ∈ Finset.range (n + 2), (3 : ℝ) ^ k * ∑ j ∈ Finset.Ico k (n + 1), τ j ≤
       ∑ j ∈ Finset.range (n + 1), (3 : ℝ) ^ (j + 1) / 2 * τ j := by
   simp_rw [Finset.mul_sum]
