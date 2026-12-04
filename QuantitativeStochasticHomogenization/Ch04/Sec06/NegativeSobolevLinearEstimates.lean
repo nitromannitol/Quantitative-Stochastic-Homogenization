@@ -267,23 +267,23 @@ theorem averages_eq_sum_unitVector (S : HomogenizationData P) (a : CoefficientFi
     rw [hfun]
     exact (integral_finsetSum _ hI).trans (Finset.sum_congr rfl fun j _ => integral_smul _ _)
 
-/-- **(4.3) for `S.linearize`** from the commutator estimate and the linear estimate at the
-exponent `d/2`. -/
-theorem fluxAverages_linearize (hd : 1 ≤ d) (S : HomogenizationData P) (hΛ : 0 < Λ)
+/-- The commutator and linear estimates give the flux average bound for unit and
+subunit slopes at every stochastic exponent at least one. -/
+theorem fluxAverages_linearize_of_exponent_ge_one (hd : 1 ≤ d) (S : HomogenizationData P) (hΛ : 0 < Λ)
     (hA : HomogenizedMatrixBounds S.homogenized Λ) (hint : AveragesIntegrable P S)
-    {Cc Cl : ℝ} (hCl : 0 ≤ Cl)
+    {Cc Cl s : ℝ} (hs : 1 ≤ s) (hCl : 0 ≤ Cl)
     (hcom : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ j : Fin d,
       OsBound P (fun a => euclideanNorm (fluxAverage S a z r (unitVector j) -
-        S.homogenized.mulVec (gradientAverage S a z r (unitVector j)))) 1
+        S.homogenized.mulVec (gradientAverage S a z r (unitVector j)))) s
           (Cc * r ^ (-((d : ℝ) / 2))))
     (hlin : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ ξ : Vec d,
-      OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) - ξ)) 1
+      OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) - ξ)) s
         (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2))))
-    {e : Vec d} (he : euclideanNorm e < 1) (z : Vec d) {r : ℝ} (hr : 1 ≤ r) :
+    {e : Vec d} (he : euclideanNorm e ≤ 1) (z : Vec d) {r : ℝ} (hr : 1 ≤ r) :
     (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y •
       ((a y).mulVec (e + (S.linearize.corrector e).grad a y) - S.homogenized.mulVec e))) ∧
       OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y •
-        ((a y).mulVec (e + (S.linearize.corrector e).grad a y) - S.homogenized.mulVec e))) 1
+        ((a y).mulVec (e + (S.linearize.corrector e).grad a y) - S.homogenized.mulVec e))) s
           ((d * Cc + 2 * Λ * Cl) * r ^ (-(d : ℝ) / 2)) := by
   have hr0 : 0 < r := by linarith
   set A := S.homogenized with hAdef
@@ -316,15 +316,15 @@ theorem fluxAverages_linearize (hd : 1 ≤ d) (S : HomogenizationData P) (hΛ : 
     refine (euclideanNorm_add_le _ _).trans (add_le_add ?_ ?_)
     · refine (euclideanNorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
       rw [euclideanNorm_smul]
-      have hej : |e j| ≤ 1 := (abs_apply_le_euclideanNorm e j).trans he.le
+      have hej : |e j| ≤ 1 := (abs_apply_le_euclideanNorm e j).trans he
       exact (mul_le_mul_of_nonneg_right hej (euclideanNorm_nonneg _)).trans_eq (one_mul _)
     · exact euclideanNorm_mulVec_le_mul_of_bounds hΛ.le S.symmetric hA _
   refine ⟨hgood.mono fun a ha => ha.1, ?_⟩
   have hne : (Finset.univ : Finset (Fin d)).Nonempty := ⟨⟨0, hd⟩, Finset.mem_univ _⟩
-  have hYo : OsBound P Y 1 ((∑ _j : Fin d, Cc * r ^ (-((d : ℝ) / 2))) +
+  have hYo : OsBound P Y s ((∑ _j : Fin d, Cc * r ^ (-((d : ℝ) / 2))) +
       Λ * (Cl * (1 + euclideanNorm e) * r ^ (-((d : ℝ) / 2)))) :=
-    osBound_add (osBound_finset_sum Finset.univ hne le_rfl fun j _ => hcom z r hr j)
-      ((hlin z r hr e).const_mul hΛ) le_rfl
+    osBound_add (osBound_finset_sum Finset.univ hne hs fun j _ => hcom z r hr j)
+      ((hlin z r hr e).const_mul hΛ) hs
   refine (hYo.of_le_ae (measurable_euclideanNorm_integral_heatKernel_flux _ A z r)
     (hgood.mono fun a ha => ha.2)).mono_scale ?_
   have hrp : 0 ≤ r ^ (-((d : ℝ) / 2)) := Real.rpow_nonneg hr0.le _
@@ -333,6 +333,26 @@ theorem fluxAverages_linearize (hd : 1 ≤ d) (S : HomogenizationData P) (hΛ : 
   have h3 : Λ * (Cl * (1 + euclideanNorm e)) ≤ Λ * (Cl * 2) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hCl) hΛ.le
   nlinarith
+
+/-- **(4.3) for `S.linearize`** from the commutator estimate and the linear estimate at the
+exponent `d/2`. -/
+theorem fluxAverages_linearize (hd : 1 ≤ d) (S : HomogenizationData P) (hΛ : 0 < Λ)
+    (hA : HomogenizedMatrixBounds S.homogenized Λ) (hint : AveragesIntegrable P S)
+    {Cc Cl : ℝ} (hCl : 0 ≤ Cl)
+    (hcom : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ j : Fin d,
+      OsBound P (fun a => euclideanNorm (fluxAverage S a z r (unitVector j) -
+        S.homogenized.mulVec (gradientAverage S a z r (unitVector j)))) 1
+          (Cc * r ^ (-((d : ℝ) / 2))))
+    (hlin : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ ξ : Vec d,
+      OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) - ξ)) 1
+        (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2))))
+    {e : Vec d} (he : euclideanNorm e < 1) (z : Vec d) {r : ℝ} (hr : 1 ≤ r) :
+    (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y •
+      ((a y).mulVec (e + (S.linearize.corrector e).grad a y) - S.homogenized.mulVec e))) ∧
+      OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y •
+        ((a y).mulVec (e + (S.linearize.corrector e).grad a y) - S.homogenized.mulVec e))) 1
+          ((d * Cc + 2 * Λ * Cl) * r ^ (-(d : ℝ) / 2)) :=
+  fluxAverages_linearize_of_exponent_ge_one hd S hΛ hA hint le_rfl hCl hcom hlin he.le z hr
 
 /-! ## The Gaussian energy at the unit scale from the energy bound -/
 

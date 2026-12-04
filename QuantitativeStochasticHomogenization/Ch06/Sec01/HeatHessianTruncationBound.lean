@@ -18,14 +18,14 @@ namespace QSH
 
 variable {d : ℕ}
 
-private theorem eLpNorm_heatHessianWindow_unitBall_le_of_bound {f : Vec d → ℝ}
-    (hf : Measurable f) {a b K : ℝ} (ha : 0 < a) (i j : Fin d)
-    (hbound : ∀ x ∈ ball (0 : Vec d) 1, |heatHessianWindow a b i j f x| ≤ K) :
-    eLpNorm (heatHessianWindow a b i j f) 2 (volume.restrict (ball 0 1)) ≤
-      ENNReal.ofReal K * volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) := by
-  have hbd : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) 1)),
+private theorem eLpNorm_heatHessianWindow_ball_le_of_bound {f : Vec d → ℝ}
+    (hf : Measurable f) {a b K ρ : ℝ} (ha : 0 < a) (i j : Fin d)
+    (hbound : ∀ x ∈ ball (0 : Vec d) ρ, |heatHessianWindow a b i j f x| ≤ K) :
+    eLpNorm (heatHessianWindow a b i j f) 2 (volume.restrict (ball 0 ρ)) ≤
+      ENNReal.ofReal K * volume (ball (0 : Vec d) ρ) ^ ((1 : ℝ) / 2) := by
+  have hbd : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) ρ)),
       ‖heatHessianWindow a b i j f x‖ ≤ K := by
-    filter_upwards [ae_restrict_mem (measurableSet_ball_zero 1)] with x hx
+    filter_upwards [ae_restrict_mem (measurableSet_ball_zero ρ)] with x hx
     rw [Real.norm_eq_abs]
     exact hbound x hx
   have h := eLpNorm_le_of_ae_bound (p := 2)
@@ -39,43 +39,44 @@ private theorem rpow_pairing_scale_cancel {r κ : ℝ} (hr : 0 < r) :
   rw [h, Real.rpow_zero]
 
 private theorem eLpNorm_middleWindow_le {f : Vec d → ℝ} (hfm : Measurable f)
-    (hf : HasGaussianMoments f) {R B C₁ C₂ : ℝ} (hR : 1 ≤ R) (hB0 : 0 ≤ B)
+    (hf : HasGaussianMoments f) {R B C₁ C₂ ρ : ℝ} (hR : 1 ≤ R) (hB0 : 0 ≤ B)
     (hC₁ : 0 ≤ C₁) (hC₂ : C₂ = (2 : ℝ) ^ ((d : ℝ) / 2) * 2)
-    (hB : ∀ t ∈ Icc (1 : ℝ) (R ^ 2), ∀ x ∈ ball (0 : Vec d) 1,
+    (hB : ∀ t ∈ Icc (1 : ℝ) (R ^ 2), ∀ x ∈ ball (0 : Vec d) ρ,
       (∫ y, euclideanHeatKernel (2 * t) (x - y) * |f y|) ≤ B) (i j : Fin d) :
-    eLpNorm (heatHessianWindow 1 (R ^ 2) i j f) 2 (volume.restrict (ball 0 1)) ≤
+    eLpNorm (heatHessianWindow 1 (R ^ 2) i j f) 2 (volume.restrict (ball 0 ρ)) ≤
       ENNReal.ofReal ((C₁ + C₂) * B * Real.log (R ^ 2)) *
-        volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) := by
+        volume (ball (0 : Vec d) ρ) ^ ((1 : ℝ) / 2) := by
   have hR2 : (1 : ℝ) ≤ R ^ 2 := by nlinarith
   have hlog : 0 ≤ Real.log (R ^ 2) := Real.log_nonneg hR2
-  apply eLpNorm_heatHessianWindow_unitBall_le_of_bound hfm (by norm_num) i j
+  apply eLpNorm_heatHessianWindow_ball_le_of_bound hfm (by norm_num) i j
   intro x hx
-  have hm := (hf.abs_heatHessianWindow_le_log hfm.aemeasurable le_rfl hR2 hB0 hB i j hx).2
+  have hm := (hf.abs_heatHessianWindow_le_log_at hfm le_rfl hR2 hB0 x
+    (fun t ht => hB t ht x hx) i j).2
   simp only [Real.log_one, sub_zero] at hm
   rw [← hC₂] at hm
   calc |heatHessianWindow 1 (R ^ 2) i j f x| ≤ C₂ * B * Real.log (R ^ 2) := hm
     _ ≤ (C₁ + C₂) * B * Real.log (R ^ 2) := by gcongr; linarith
 
 private theorem eLpNorm_largeWindow_le {f : Vec d → ℝ} (hfm : Measurable f)
-    {R A κ C₁ C₂ T : ℝ} (hR : 1 ≤ R) (hA0 : 0 ≤ A) (hκ : 0 < κ)
+    {R A κ C₁ C₂ T ρ : ℝ} (hR : 1 ≤ R) (hA0 : 0 ≤ A) (hκ : 0 < κ)
     (hC₂ : 0 ≤ C₂) (i j : Fin d)
-    (hL : ∀ x ∈ ball (0 : Vec d) 1,
+    (hL : ∀ x ∈ ball (0 : Vec d) ρ,
       |heatHessianWindow (R ^ 2) T i j f x| ≤
         C₁ / κ * A * R ^ κ * (R ^ 2) ^ (-(κ / 2))) :
-    eLpNorm (heatHessianWindow (R ^ 2) T i j f) 2 (volume.restrict (ball 0 1)) ≤
+    eLpNorm (heatHessianWindow (R ^ 2) T i j f) 2 (volume.restrict (ball 0 ρ)) ≤
       ENNReal.ofReal ((C₁ + C₂) / κ * A) *
-        volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) := by
+        volume (ball (0 : Vec d) ρ) ^ ((1 : ℝ) / 2) := by
   have hR0 : 0 < R := lt_of_lt_of_le zero_lt_one hR
-  apply eLpNorm_heatHessianWindow_unitBall_le_of_bound hfm (by positivity) i j
+  apply eLpNorm_heatHessianWindow_ball_le_of_bound hfm (by positivity) i j
   intro x hx
   calc |heatHessianWindow (R ^ 2) T i j f x|
       ≤ C₁ / κ * A * R ^ κ * (R ^ 2) ^ (-(κ / 2)) := hL x hx
     _ = C₁ / κ * A := by rw [mul_assoc, rpow_pairing_scale_cancel hR0, mul_one]
     _ ≤ (C₁ + C₂) / κ * A := by gcongr; linarith
 
-private theorem euclideanNorm_sq_le_sq_of_mem_unitBall {R : ℝ} (hR : 1 ≤ R)
-    {x : Vec d} (hx : x ∈ ball (0 : Vec d) 1) : euclideanNorm x ^ 2 ≤ R ^ 2 := by
-  have hx' : euclideanNorm (x - 0) < 1 := hx
+private theorem euclideanNorm_sq_le_sq_of_mem_ball {R ρ : ℝ} (hρ : 0 ≤ ρ) (hR : ρ ≤ R)
+    {x : Vec d} (hx : x ∈ ball (0 : Vec d) ρ) : euclideanNorm x ^ 2 ≤ R ^ 2 := by
+  have hx' : euclideanNorm (x - 0) < ρ := hx
   rw [sub_zero] at hx'
   have hn := euclideanNorm_nonneg x
   nlinarith
@@ -91,12 +92,12 @@ private theorem eLpNorm_add_add_le {α : Type*} [MeasurableSpace α] (μ : Measu
         (by norm_num)) le_rfl
 
 private theorem eLpNorm_three_heatHessianWindows {f : Vec d → ℝ} (hf : HasGaussianMoments f)
-    (hfm : Measurable f) {ε R T : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)
+    (hfm : Measurable f) {ε R T ρ : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (hR : 1 ≤ R ^ 2) (hT : R ^ 2 ≤ T) (i j : Fin d) :
-    eLpNorm (heatHessianWindow ε T i j f) 2 (volume.restrict (ball 0 1)) ≤
-      (eLpNorm (heatHessianWindow ε 1 i j f) 2 (volume.restrict (ball 0 1)) +
-        eLpNorm (heatHessianWindow 1 (R ^ 2) i j f) 2 (volume.restrict (ball 0 1))) +
-        eLpNorm (heatHessianWindow (R ^ 2) T i j f) 2 (volume.restrict (ball 0 1)) := by
+    eLpNorm (heatHessianWindow ε T i j f) 2 (volume.restrict (ball 0 ρ)) ≤
+      (eLpNorm (heatHessianWindow ε 1 i j f) 2 (volume.restrict (ball 0 ρ)) +
+        eLpNorm (heatHessianWindow 1 (R ^ 2) i j f) 2 (volume.restrict (ball 0 ρ))) +
+        eLpNorm (heatHessianWindow (R ^ 2) T i j f) 2 (volume.restrict (ball 0 ρ)) := by
   have hsplit : heatHessianWindow ε T i j f =
       (heatHessianWindow ε 1 i j f + heatHessianWindow 1 (R ^ 2) i j f) +
         heatHessianWindow (R ^ 2) T i j f := by
@@ -106,6 +107,101 @@ private theorem eLpNorm_three_heatHessianWindows {f : Vec d → ℝ} (hf : HasGa
       hf.heatHessianWindow_add hε0 (hε1.trans hR) hT i j hfm x]
   rw [hsplit]
   exact eLpNorm_add_add_le _ _ _ _
+
+/-- A uniform truncated heat Hessian bound on a ball for times at least one. -/
+theorem exists_eLpNorm_heatHessianWindow_ball_truncation_le_of_one_le (d : ℕ) :
+    ∃ C₀ C : ℝ, 0 ≤ C₀ ∧ 0 ≤ C ∧
+      ∀ (ρ : ℝ), 1 ≤ ρ → ∀ {f : Vec d → ℝ}, Measurable f →
+        MemLp f 2 (volume.restrict (ball 0 (ρ + 1))) → HasGaussianMoments f →
+        ∀ {M B R₀ A κ : ℝ}, 0 ≤ M → 0 ≤ B → ρ ≤ R₀ → 0 ≤ A → 0 < κ →
+          (∀ x : Vec d, euclideanNorm x ≤ ρ →
+            Integrable (fun y => euclideanHeatKernel 4 (x - y) * |f y|) ∧
+              ∫ y, euclideanHeatKernel 4 (x - y) * |f y| ≤ M) →
+          (∀ t ∈ Icc (1 : ℝ) (R₀ ^ 2), ∀ x ∈ ball (0 : Vec d) ρ,
+            Integrable (fun y => euclideanHeatKernel (2 * t) (x - y) * |f y|) ∧
+              ∫ y, euclideanHeatKernel (2 * t) (x - y) * |f y| ≤ B) →
+          HasScalePairingBound f R₀ A κ →
+          ∀ {ε T : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ T → ∀ i j : Fin d,
+            eLpNorm (heatHessianWindow ε T i j f) 2 (volume.restrict (ball 0 ρ)) ≤
+              2 * eLpNorm f 2 (volume.restrict (ball 0 (ρ + 1))) +
+                ENNReal.ofReal (C₀ * M) * volume (ball (0 : Vec d) ρ) ^ ((1 : ℝ) / 2) +
+                ENNReal.ofReal (C * B * Real.log (R₀ ^ 2)) *
+                  volume (ball (0 : Vec d) ρ) ^ ((1 : ℝ) / 2) +
+                ENNReal.ofReal (C / κ * A) * volume (ball (0 : Vec d) ρ) ^ ((1 : ℝ) / 2) := by
+  obtain ⟨C₀, hC₀, hsmall⟩ := exists_eLpNorm_heatHessianWindow_smallTime_ball_le d
+  obtain ⟨C₁, hC₁, hlarge⟩ := exists_abs_heatHessianWindow_large_le d
+  set C₂ : ℝ := (2 : ℝ) ^ ((d : ℝ) / 2) * 2
+  have hC₂ : 0 ≤ C₂ := by dsimp [C₂]; positivity
+  refine ⟨C₀, C₁ + C₂, hC₀, add_nonneg hC₁ hC₂, ?_⟩
+  intro ρ hρ f hfm hloc hf M B R₀ A κ hM0 hB0 hR hA0 hκ hM hB hpair ε T hε0 hε1 hT i j
+  have hρ0 : 0 ≤ ρ := le_trans zero_le_one hρ
+  have hR1 : 1 ≤ R₀ := hρ.trans hR
+  have hR0 : 0 < R₀ := lt_of_lt_of_le zero_lt_one hR1
+  have hR2 : (1 : ℝ) ≤ R₀ ^ 2 := by nlinarith
+  have hsmall' := hsmall ρ hfm hloc hf hM0 hM hε0 hε1 le_rfl i j
+  by_cases hRT : R₀ ^ 2 ≤ T
+  · have hmid := eLpNorm_middleWindow_le hfm hf hR1 hB0 hC₁ rfl
+      (fun t ht x hx => (hB t ht x hx).2) i j
+    have htail := eLpNorm_largeWindow_le hfm hR1 hA0 hκ hC₂ i j (fun x hx =>
+      hlarge hpair hR0 hA0 hκ hfm hf i j le_rfl hRT x
+        (euclideanNorm_sq_le_sq_of_mem_ball hρ0 hR hx))
+    exact (eLpNorm_three_heatHessianWindows hf hfm hε0 hε1 hR2 hRT i j).trans
+      (add_le_add (add_le_add hsmall' hmid) htail)
+  · have hTR : T ≤ R₀ ^ 2 := le_of_not_ge hRT
+    have hsqrt : Real.sqrt T ^ 2 = T := Real.sq_sqrt (by linarith)
+    have hmid := eLpNorm_middleWindow_le hfm hf (Real.one_le_sqrt.mpr hT) hB0 hC₁ rfl
+      (fun t ht x hx => (hB t ⟨ht.1, (by rw [hsqrt] at ht; exact ht.2.trans hTR)⟩ x hx).2) i j
+    rw [hsqrt] at hmid
+    have hlog : Real.log T ≤ Real.log (R₀ ^ 2) :=
+      Real.log_le_log (by linarith) hTR
+    have hmid' :
+        eLpNorm (heatHessianWindow 1 T i j f) 2 (volume.restrict (ball 0 ρ)) ≤
+          ENNReal.ofReal ((C₁ + C₂) * B * Real.log (R₀ ^ 2)) *
+            volume (ball (0 : Vec d) ρ) ^ ((1 : ℝ) / 2) := by
+      refine hmid.trans (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
+      exact mul_le_mul_of_nonneg_left hlog (mul_nonneg (add_nonneg hC₁ hC₂) hB0)
+    have hsplit : heatHessianWindow ε T i j f =
+        heatHessianWindow ε 1 i j f + heatHessianWindow 1 T i j f := by
+      funext x
+      simp only [Pi.add_apply]
+      exact (hf.heatHessianWindow_add hε0 hε1 hT i j hfm x).symm
+    rw [hsplit]
+    calc
+      eLpNorm (heatHessianWindow ε 1 i j f + heatHessianWindow 1 T i j f) 2
+          (volume.restrict (ball 0 ρ)) ≤
+          eLpNorm (heatHessianWindow ε 1 i j f) 2 (volume.restrict (ball 0 ρ)) +
+            eLpNorm (heatHessianWindow 1 T i j f) 2 (volume.restrict (ball 0 ρ)) :=
+        eLpNorm_add_le (by norm_num)
+      _ ≤ _ := (add_le_add hsmall' hmid').trans (le_add_right le_rfl)
+
+/-- A uniform truncated heat Hessian bound on the unit ball for times at least one. -/
+theorem exists_eLpNorm_heatHessianWindow_truncation_le_of_one_le (d : ℕ) :
+    ∃ C₀ C : ℝ, 0 ≤ C₀ ∧ 0 ≤ C ∧
+      ∀ {f : Vec d → ℝ}, Measurable f →
+        MemLp f 2 (volume.restrict (ball 0 2)) → HasGaussianMoments f →
+        ∀ {M B R₀ A κ : ℝ}, 0 ≤ M → 0 ≤ B → 1 ≤ R₀ → 0 ≤ A → 0 < κ →
+          (∀ x : Vec d, euclideanNorm x ≤ 1 →
+            Integrable (fun y => euclideanHeatKernel 4 (x - y) * |f y|) ∧
+              ∫ y, euclideanHeatKernel 4 (x - y) * |f y| ≤ M) →
+          (∀ t ∈ Icc (1 : ℝ) (R₀ ^ 2), ∀ x ∈ ball (0 : Vec d) 1,
+            Integrable (fun y => euclideanHeatKernel (2 * t) (x - y) * |f y|) ∧
+              ∫ y, euclideanHeatKernel (2 * t) (x - y) * |f y| ≤ B) →
+          HasScalePairingBound f R₀ A κ →
+          ∀ {ε T : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ T → ∀ i j : Fin d,
+            eLpNorm (heatHessianWindow ε T i j f) 2 (volume.restrict (ball 0 1)) ≤
+              2 * eLpNorm f 2 (volume.restrict (ball 0 2)) +
+                ENNReal.ofReal (C₀ * M) * volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) +
+                ENNReal.ofReal (C * B * Real.log (R₀ ^ 2)) *
+                  volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) +
+                ENNReal.ofReal (C / κ * A) * volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) := by
+  obtain ⟨C₀, C, hC₀, hC, h⟩ :=
+    exists_eLpNorm_heatHessianWindow_ball_truncation_le_of_one_le d
+  refine ⟨C₀, C, hC₀, hC, ?_⟩
+  intro f hfm hloc hf M B R₀ A κ hM0 hB0 hR hA0 hκ hM hB hpair ε T hε0 hε1 hT i j
+  have hloc' : MemLp f 2 (volume.restrict (ball 0 ((1 : ℝ) + 1))) := by
+    simpa only [show (1 : ℝ) + 1 = 2 by norm_num] using hloc
+  simpa only [show (1 : ℝ) + 1 = 2 by norm_num] using
+    h 1 le_rfl hfm hloc' hf hM0 hB0 hR hA0 hκ hM hB hpair hε0 hε1 hT i j
 
 /-- A three-window bound for a heat Hessian on the unit ball. -/
 theorem exists_eLpNorm_heatHessianWindow_truncation_le (d : ℕ) :
@@ -127,21 +223,10 @@ theorem exists_eLpNorm_heatHessianWindow_truncation_le (d : ℕ) :
                 ENNReal.ofReal (C * B * Real.log (R₀ ^ 2)) *
                   volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) +
                 ENNReal.ofReal (C / κ * A) * volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) := by
-  obtain ⟨C₀, hC₀, hsmall⟩ := exists_eLpNorm_heatHessianWindow_unitBall_le d
-  obtain ⟨C₁, hC₁, hlarge⟩ := exists_abs_heatHessianWindow_large_le d
-  set C₂ : ℝ := (2 : ℝ) ^ ((d : ℝ) / 2) * 2
-  have hC₂ : 0 ≤ C₂ := by dsimp [C₂]; positivity
-  refine ⟨C₀, C₁ + C₂, hC₀, add_nonneg hC₁ hC₂, ?_⟩
+  obtain ⟨C₀, C, hC₀, hC, h⟩ := exists_eLpNorm_heatHessianWindow_truncation_le_of_one_le d
+  refine ⟨C₀, C, hC₀, hC, ?_⟩
   intro f hfm hloc hf M B R₀ A κ hM0 hB0 hR hA0 hκ hM hB hpair ε T hε0 hε1 hT i j
-  have hR0 : 0 < R₀ := lt_of_lt_of_le zero_lt_one hR
   have hR2 : (1 : ℝ) ≤ R₀ ^ 2 := by nlinarith
-  have hsmall' := hsmall hfm hloc hf hM0 hM hε0 hε1 le_rfl i j
-  have hmid := eLpNorm_middleWindow_le hfm hf hR hB0 hC₁ rfl
-    (fun t ht x hx => (hB t ht x hx).2) i j
-  have htail := eLpNorm_largeWindow_le hfm hR hA0 hκ hC₂ i j (fun x hx =>
-    hlarge hpair hR0 hA0 hκ hfm hf i j le_rfl hT x
-      (euclideanNorm_sq_le_sq_of_mem_unitBall hR hx))
-  exact (eLpNorm_three_heatHessianWindows hf hfm hε0 hε1 hR2 hT i j).trans
-    (add_le_add (add_le_add hsmall' hmid) htail)
+  exact h hfm hloc hf hM0 hB0 hR hA0 hκ hM hB hpair hε0 hε1 (hR2.trans hT) i j
 
 end QSH

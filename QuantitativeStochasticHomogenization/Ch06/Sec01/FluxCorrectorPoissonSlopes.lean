@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.StochasticFluxCorrectorPoisson
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorHomogenizedDivergence
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatSelectedFluxLinear
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorLinearCombination
 
@@ -123,6 +124,29 @@ theorem FluxCorrector.ae_weakPoisson_of_ne_zero (hd : 2 ≤ d) (hΛ : 1 < Λ)
   have hc : r⁻¹ ≠ 0 := inv_ne_zero hr0.ne'
   apply (mul_left_cancel₀ hc)
   rw [mul_sub]
+  exact h
+
+/-- For a fixed nonzero slope, the divergence is centered by the given homogenized matrix. -/
+theorem FluxCorrector.ae_hasWeakDivergence_homogenized_of_ne_zero
+    (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P) (H : HomogenizationData P)
+    (he : e ≠ 0) {φ : Corrector P e} (S : FluxCorrector φ) :
+    ∀ᵐ a ∂P, ∀ j : Fin d, HasWeakDivergence Set.univ (fun x k => S.potential a x j k)
+      (fun x => ((a x).mulVec (e + φ.grad a x)) j - (H.homogenized.mulVec e) j) := by
+  set r := euclideanNorm e with hr
+  have hr0 : 0 < r := euclideanNorm_pos_of_ne_zero' he
+  have hunit : euclideanNorm (r⁻¹ • e) = 1 := by
+    rw [euclideanNorm_smul_of_zero_le r⁻¹ (inv_nonneg.mpr hr0.le), ← hr]
+    exact inv_mul_cancel₀ hr0.ne'
+  have hs := (scaledFluxCorrector S r⁻¹).ae_hasWeakDivergence_homogenized hd hΛ hP H hunit
+  filter_upwards [hs] with a ha
+  intro j
+  have h := hasWeakDivergence_const_smul (ha j) r
+  change HasWeakDivergence Set.univ
+    (fun x k => r * (r⁻¹ * S.potential a x j k))
+    (fun x => r * (((a x).mulVec (r⁻¹ • e + (scaledCorrector φ r⁻¹).grad a x)) j -
+      (H.homogenized.mulVec (r⁻¹ • e)) j)) at h
+  simp only [scaledCorrector_flux, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul,
+    ← mul_sub, ← mul_assoc, mul_inv_cancel₀ hr0.ne', one_mul] at h
   exact h
 
 end QSH

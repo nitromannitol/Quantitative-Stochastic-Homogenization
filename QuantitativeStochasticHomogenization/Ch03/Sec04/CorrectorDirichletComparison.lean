@@ -123,10 +123,17 @@ theorem corrector_comparison {r K : ℝ} (hr : 0 < r) (hK : 1 ≤ K)
   apply corrector_comparison_of_caccioppoli hr (by linarith) w ℓ φ G hwℓ hφ hGint
   simpa only [sub_neg_eq_add] using hc
 
-/-- Comparison of an arbitrary local harmonic function with an actual first-order corrector. -/
-theorem Corrector.ae_dirichlet_comparison {K : ℝ} (hK : 1 ≤ K)
-    {P : Measure (CoefficientField d K)} {e : Vec d} (φ : Corrector P e) :
-    ∀ᵐ a ∂P, ∀ (r : ℝ), 0 < r → ∀ (w : Vec d → ℝ) (g : Vec d → Vec d),
+/-- The deterministic comparison with a corrected plane from its weak data. -/
+theorem Corrector.dirichlet_comparison_of_weak_data {K : ℝ} (hK : 1 ≤ K)
+    {P : Measure (CoefficientField d K)} {e : Vec d} (φ : Corrector P e)
+    (a : CoefficientField d K)
+    (hφgrad : HasWeakGradient Set.univ (φ.potential a) (φ.grad a))
+    (hφloc : ∀ r : ℝ, 0 < r →
+      MemLp (φ.potential a) 2 (volume.restrict (ball 0 r)) ∧
+        MemLp (φ.grad a) 2 (volume.restrict (ball 0 r)))
+    (hφdiv : HasWeakDivergence Set.univ
+      (fun x => (a x).mulVec (e + φ.grad a x)) (fun _ => 0)) :
+    ∀ (r : ℝ), 0 < r → ∀ (w : Vec d → ℝ) (g : Vec d → Vec d),
       MemLp w 2 (volume.restrict (ball 0 r)) →
       MemLp g 2 (volume.restrict (ball 0 r)) →
       HasWeakGradient (ball 0 r) w g →
@@ -135,7 +142,6 @@ theorem Corrector.ae_dirichlet_comparison {K : ℝ} (hK : 1 ≤ K)
         (Real.sqrt (2 ^ d * (4 * K * 64 ^ 2)) / r) *
           (scalarRms volume (ball 0 r) (fun x => w x - dot e x) +
             Real.sqrt (ballOscillation (φ.potential a) r)) := by
-  filter_upwards [φ.weak_gradient, φ.locally_square_integrable, φ.harmonic] with a hφgrad hφloc hφdiv
   intro r hr w g hw hg hwgrad hwdiv
   have hloc := hφloc r hr
   have hlin := hasWeakGradient_mono (Set.subset_univ (ball (0 : Vec d) r))
@@ -153,5 +159,21 @@ theorem Corrector.ae_dirichlet_comparison {K : ℝ} (hK : 1 ≤ K)
     exact (hg.eval i).sub ((memLp_const (e i)).add (hloc.2.eval i))
   exact corrector_comparison hr hK a w (fun x => dot e x) (φ.potential a)
     (fun x => g x - (e + φ.grad a x)) (hw.sub (memLp_dot_ball e r)) hloc.1 hgm hgrad hdiv
+
+
+/-- Comparison of an arbitrary local harmonic function with an actual first-order corrector. -/
+theorem Corrector.ae_dirichlet_comparison {K : ℝ} (hK : 1 ≤ K)
+    {P : Measure (CoefficientField d K)} {e : Vec d} (φ : Corrector P e) :
+    ∀ᵐ a ∂P, ∀ (r : ℝ), 0 < r → ∀ (w : Vec d → ℝ) (g : Vec d → Vec d),
+      MemLp w 2 (volume.restrict (ball 0 r)) →
+      MemLp g 2 (volume.restrict (ball 0 r)) →
+      HasWeakGradient (ball 0 r) w g →
+      HasWeakDivergence (ball 0 r) (fun x => (a x).mulVec (g x)) (fun _ => 0) →
+      vectorRms volume (ball 0 (r / 2)) (fun x => g x - (e + φ.grad a x)) ≤
+        (Real.sqrt (2 ^ d * (4 * K * 64 ^ 2)) / r) *
+          (scalarRms volume (ball 0 r) (fun x => w x - dot e x) +
+            Real.sqrt (ballOscillation (φ.potential a) r)) := by
+  filter_upwards [φ.weak_gradient, φ.locally_square_integrable, φ.harmonic] with a hφgrad hφloc hφdiv
+  exact φ.dirichlet_comparison_of_weak_data hK a hφgrad hφloc hφdiv
 
 end QSH

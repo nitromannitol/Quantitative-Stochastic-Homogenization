@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPoissonSlopes
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxPotentialIdentification
+import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectorTensorIdentity
 
 /-!
 # The weak Poisson equation at zero slope
@@ -108,5 +109,32 @@ theorem FluxCorrector.ae_weakPoisson_all_slopes (hd : 2 ≤ d) (hΛ : 1 < Λ)
   · subst e
     exact S.ae_weakPoisson_zero hd hΛ hP
   · exact S.ae_weakPoisson_of_ne_zero hd hΛ hP he
+
+/-- At zero slope, the rows of the given flux corrector have zero weak divergence. -/
+theorem FluxCorrector.ae_hasWeakDivergence_homogenized_zero (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hP : LawHypotheses P) (H : HomogenizationData P)
+    {φ : Corrector P (0 : Vec d)} (S : FluxCorrector φ) :
+    ∀ᵐ a ∂P, ∀ j : Fin d, HasWeakDivergence Set.univ (fun x k => S.potential a x j k)
+      (fun x => ((a x).mulVec (0 + φ.grad a x)) j -
+        (H.homogenized.mulVec (0 : Vec d)) j) := by
+  filter_upwards [S.weak_gradient, S.ae_grad_zero_of_zero_slope hd hΛ hP,
+    ae_corrector_grad_zero hd hΛ hP φ] with a hw hg hφ
+  intro j
+  have h := hasWeakDivergence_of_hasWeakGradient (fun k => hw j k)
+  refine h.congr_ae (Filter.Eventually.of_forall fun _ => rfl) ?_
+  filter_upwards [hg, hφ] with x hx hφx
+  simp only [hx, Pi.zero_apply, Finset.sum_const_zero, hφx, add_zero,
+    Matrix.mulVec_zero, sub_zero]
+
+/-- For every fixed slope, the rows of the given flux corrector have the homogenized divergence. -/
+theorem FluxCorrector.ae_hasWeakDivergence_homogenized_all_slopes
+    (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P) (H : HomogenizationData P)
+    {e : Vec d} {φ : Corrector P e} (S : FluxCorrector φ) :
+    ∀ᵐ a ∂P, ∀ j : Fin d, HasWeakDivergence Set.univ (fun x k => S.potential a x j k)
+      (fun x => ((a x).mulVec (e + φ.grad a x)) j - (H.homogenized.mulVec e) j) := by
+  by_cases he : e = 0
+  · subst e
+    exact S.ae_hasWeakDivergence_homogenized_zero hd hΛ hP H
+  · exact S.ae_hasWeakDivergence_homogenized_of_ne_zero hd hΛ hP H he
 
 end QSH
