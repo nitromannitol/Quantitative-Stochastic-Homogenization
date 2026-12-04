@@ -179,6 +179,9 @@ declaration and module. By chapter:
   For `d ≥ 3` and `Λ > 1`, the supplied unit-slope flux corrector has a stationary
   representative with zero expected unit-cell mean and a tail exponent above two
   for the unsquared `L²` norm of each entry on that cell.
+  For `d = 2`, the corrected (6.15) holds for every `Λ ≥ 1`: the unsquared
+  normalized `L²(B_r)` norm of the flux corrector minus its Gaussian average
+  at scale `r ≥ 1` is `O_s(C sqrt(log(1+r)))` for `0 < s < 2`.
   For `d ≥ 2` at unit ellipticity, the supplied correctors satisfy (6.6), (6.8),
   (6.9) and the corrected (6.10). The flux-Hessian vector in (6.11) vanishes
   at unit ellipticity.

@@ -696,7 +696,19 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `O_s(C sqrt(log(1+r)))` for `r ≥ 1` and `0 < s < 2`. The cited proof
   of (4.6) bounds the squared norm at exponent `s/2` with scale
   `C(1+log r)`, including the contribution from heat times below one.
-  The corrected estimate and (6.16) remain open in Lean.
+  `proposition_6_2_planar_oscillation` proves the corrected estimate for
+  every `Λ ≥ 1`, with a constant depending on `s` and `Λ` and chosen before
+  the law, the slope and the correctors. Each entry of the supplied potential
+  is almost surely square integrable against `Φ_r`: its Gaussian gradient
+  energy at scale `2r` is finite, and the ball Poincaré inequality controls
+  the growth of its ball integrals (`memLp_heatMeasure_of_weakGradient`).
+  Cutoffs and compact-support smoothing then give the Gaussian variance
+  identity `∫ Φ_r |S − (S ∗ Φ_r)(0)|² = 2 ∫₀^{r²} ∫ Φ_{√(r²−t)} |∇S ∗ Φ_{√t}|²`
+  for the actual entry (`heatVariance_eq_of_weakGradient`). The right side has
+  the checked scale `C(1 + log r)` at exponent `s/2`. On `B_r` the Gaussian is
+  at least `(4πr²)⁻¹ e^{-1/4}`, which bounds the normalized ball norm. At
+  `Λ = 1` the flux gradient vanishes and so does the oscillation.
+  (6.16) remains open in Lean.
 - Earlier supporting modules in `Ch03/Sec04/` and `Ch06/Sec01/` were ported from
   einstein-relation-lean at `c97689e`. Each port names its source file. The fixed-slope
   Poisson and simultaneous flux-oscillation modules were developed in this repository.
