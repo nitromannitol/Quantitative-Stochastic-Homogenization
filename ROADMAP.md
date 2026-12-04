@@ -24,7 +24,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 12 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 0 | 2 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 1 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **77** | **27** |
+| | **Total** | **226** | **78** | **26** |
 
 ## Front matter
 
@@ -282,7 +282,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 6.1 |  | in progress (a pointwise skew representative with the same heat-selected gradient, heat selection (6.7), stationary potential entry gradients in `FluxCorrector.isStationaryPotentialField_grad`, and, for `d ≥ 2` and `Λ > 1`, the row divergence (6.6) centered by the homogenized matrix of the supplied data for every fixed slope in `FluxCorrector.ae_hasWeakDivergence_homogenized_all_slopes`, the corrected weak Poisson identity (6.10) for every fixed slope in `FluxCorrector.ae_weakPoisson_all_slopes` and the normalized gradient estimate (6.8) in `exists_fluxCorrector_gradient_unitBall_tail` and the Gaussian decay (6.9) for `0 < s < 2` in `exists_fluxCorrector_gradient_gaussian_decay`, together with both vector Hessian estimates (6.11) for `0 < s < 2` and `t ≥ 1` in `exists_corrector_flux_heatHessian_vector_bounds`. For `d ≥ 2` and `Λ = 1`, (6.6), (6.8), (6.9) and the corrected (6.10) hold for the supplied correctors, and the vector in (6.11) vanishes. See CORRESPONDENCE.md.) |
+| Lemma 6.1 |  | proved for `d ≥ 2` and every `Λ ≥ 1` (`lemma_6_1`, module `Ch06/Sec01/Lemma61.lean`): `∇S_{e,ij} ∈ L²_pot` for every `e`, (6.8) with one majorant per law for all unit slopes, (6.9) for `0 < s < 2`, the weak identity (6.10) with the corrected sign, (6.5) up to a spatial constant, and (6.6) for the pointwise skew representative with the same gradient; assembled from `exists_fluxCorrector_gradient_unitBall_tail`, `exists_fluxCorrector_gradient_gaussian_decay`, `FluxCorrector.isStationaryPotentialField_grad`, `FluxCorrector.ae_weakPoisson_all_slopes`, `FluxCorrector.ae_add_transpose_eq_const` and `FluxCorrector.ae_hasWeakDivergence_homogenized_all_slopes` and their unit-ellipticity forms. The vector Hessian estimates (6.11) of the proof are `exists_corrector_flux_heatHessian_vector_bounds`. See CORRESPONDENCE.md |
 | Proposition 6.2 | Flux corrector estimates | in progress (for `d ≥ 2` and `Λ > 1`, the simultaneous all-unit-slope bound (6.13) for the selected family in `proposition_6_2_oscillation`, on an event with `X ≥ 1`. For `d ≥ 3` and `Λ > 1`, `exists_centered_fullHeatRepresentative_cell_tail` gives a stationary representative with the supplied unit-slope gradient, zero expected unit-cell mean, and an exponent above two for the unsquared cell `L²` norm of each entry. The matrix assembly in `exists_centered_fullHeatRepresentative_matrix_cell_tail` gives the corrected unsquared (6.14) bound in this scope. `proposition_6_2_stationary` adds uniqueness: every lattice-stationary flux corrector of the same corrector with zero expected unit-cell mean agrees with this representative almost surely and almost everywhere (`FluxCorrector.ae_potential_eq_of_stationary`, from the lattice ergodicity of the law). For `d = 2`, every `Λ ≥ 1` and `0 < s < 2`, `proposition_6_2_planar_oscillation` gives the corrected (6.15): for every unit slope and `r ≥ 1`, the unsquared normalized `L²(B_r)` Frobenius norm of the supplied flux corrector minus its Gaussian average at scale `r` is `O_s(C sqrt(log(1+r)))`. (6.16) remains open. See CORRESPONDENCE.md for the errata.) |
 
 ### 6.2 Quantitative Two-Scale Expansions Without Boundaries, module `Ch06/Sec02TwoScaleExpansionWithoutBoundaries.lean`
@@ -361,7 +361,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 8.7 | Parabolic C^{0,1}-type estimate | not started |
-| Lemma 8.9 |  | in progress (normalized oscillation restriction on nested parabolic cylinders, `scalarRms_sub_average_parabolicCylinder_le`; for the identity coefficient, the inner-cylinder heat-kernel representation of a weak caloric function on the unit cylinder, `ae_eq_caloricUnitCommutatorIntegral_cylinder`, and the spatial identification including the terminal time. The representative is `C¹` with a unit-cylinder first-derivative bound. Higher derivative estimates, caloric comparison and iteration remain open.) |
+| Lemma 8.9 |  | in progress (normalized oscillation restriction on nested parabolic cylinders, `scalarRms_sub_average_parabolicCylinder_le`; for the identity coefficient, the inner-cylinder heat-kernel representation of a weak caloric function on the unit cylinder, `ae_eq_caloricUnitCommutatorIntegral_cylinder`, and the spatial identification including the terminal time. The representative is `C¹` with a unit-cylinder first-derivative bound. For the identity coefficient and every `r > 0`, one affine function approximates a weak caloric function on every `Q_s`, `s ≤ r/2`, with error `C (s/r)²` times the normalized `L²(Q_r)` norm, the case `k = 1` of (8.33) (`exists_affine_ae_caloric_identity_estimate`). Constant matrices, caloric comparison and iteration remain open.) |
 | Lemma 8.11 |  | not started |
 
 ### 8.4 Parabolic Higher Regularity and Liouville Theorems, module `Ch08/Sec04ParabolicHigherRegularityAndLiouville.lean`
