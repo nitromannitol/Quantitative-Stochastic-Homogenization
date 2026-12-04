@@ -225,4 +225,47 @@ theorem exists_abs_heatSmooth_sq_sub_le {ψ : Vec d → ℝ} (hψ : IsSmoothComp
       exact mul_le_mul h3 h4 (abs_nonneg _) (mul_nonneg hC (sub_nonneg.mpr hab))
     _ = (2 * M * C) * (b - a) := by ring
 
+/-- A Gaussian-weighted square of the heat flow is integrable. -/
+theorem integrable_heatKernel_heatSmooth_sq {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
+    (z : Vec d) {ψ : Vec d → ℝ} (hψ : IsSmoothCompact ψ) :
+    Integrable (fun x => euclideanHeatKernel s (x - z) * heatSmooth t ψ x ^ 2) := by
+  obtain ⟨M, hM⟩ := hψ.1.continuous.bounded_above_of_compact_support hψ.2
+  have hM' : ∀ x, |ψ x| ≤ M := fun x => by simpa only [Real.norm_eq_abs] using hM x
+  have hf : Continuous (heatSmooth t ψ) := hψ.2.continuous_convolution_right _
+    (continuous_euclideanHeatKernel t).locallyIntegrable hψ.1.continuous
+  refine (((integrable_euclideanHeatKernel (d := d) hs).comp_sub_right z).mul_const (M ^ 2)).mono'
+    ((((continuous_euclideanHeatKernel s).comp (continuous_id.sub continuous_const)).mul
+      (hf.pow 2)).aestronglyMeasurable) ?_
+  filter_upwards [] with x
+  have hu := abs_heatSmooth_le_of_abs_le ht hM' x
+  have hu2 : |heatSmooth t ψ x| ^ 2 ≤ M ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hu 2
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (euclideanHeatKernel_nonneg hs.le _), abs_pow]
+  exact mul_le_mul_of_nonneg_left hu2 (euclideanHeatKernel_nonneg hs.le _)
+
+/-- Replacing the heat flow by its terminal value changes the Gaussian average at most linearly. -/
+theorem exists_abs_integral_heatVariance_sub_le {ψ : Vec d → ℝ} (hψ : IsSmoothCompact ψ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {T t : ℝ}, 0 < t → t < T → ∀ z : Vec d,
+      |(∫ x, euclideanHeatKernel (T - t) (x - z) * heatSmooth t ψ x ^ 2) -
+       (∫ x, euclideanHeatKernel (T - t) (x - z) * heatSmooth T ψ x ^ 2)| ≤ C * (T - t) := by
+  obtain ⟨C, hC, hC'⟩ := exists_abs_heatSmooth_sq_sub_le hψ
+  refine ⟨C, hC, ?_⟩
+  intro T t ht htT z
+  have hs : 0 < T - t := sub_pos.mpr htT
+  have hi₁ := integrable_heatKernel_heatSmooth_sq hs ht z hψ
+  have hi₂ := integrable_heatKernel_heatSmooth_sq hs (ht.trans htT) z hψ
+  rw [← integral_sub hi₁ hi₂]
+  calc
+    |∫ x : Vec d, (euclideanHeatKernel (T - t) (x - z) * heatSmooth t ψ x ^ 2 -
+        euclideanHeatKernel (T - t) (x - z) * heatSmooth T ψ x ^ 2)| ≤
+      ∫ x : Vec d, euclideanHeatKernel (T - t) (x - z) * (C * (T - t)) := by
+        rw [← Real.norm_eq_abs]
+        refine norm_integral_le_of_norm_le
+          (((integrable_euclideanHeatKernel (d := d) hs).comp_sub_right z).mul_const _) ?_
+        filter_upwards [] with x
+        rw [← mul_sub, Real.norm_eq_abs, abs_mul,
+          abs_of_nonneg (euclideanHeatKernel_nonneg hs.le _), abs_sub_comm]
+        exact mul_le_mul_of_nonneg_left (hC' ht htT.le x) (euclideanHeatKernel_nonneg hs.le _)
+    _ = C * (T - t) := by
+      rw [integral_mul_const, integral_sub_right_eq_self, integral_euclideanHeatKernel hs, one_mul]
+
 end QSH
