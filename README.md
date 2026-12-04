@@ -124,8 +124,9 @@ declaration and module. By chapter:
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Definition 10.2,
   Proposition 10.3 and Lemma 10.9.
 - **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
-  equation (Lemma 11.1) and the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
-  convex sets).
+  equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
+  convex sets), and the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
+  to 11.7 and Proposition 11.8).
 - **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
   the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
   the global Caccioppoli estimate (Lemma C.8), and Lemmas D.3, D.4 and E.6.
@@ -189,7 +190,7 @@ declaration and module. By chapter:
   `L¹` norm of the datum. Higher derivative estimates, caloric comparison and iteration
   for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
-  Chapter 11 has Lemmas 11.1 and 11.2; Sections 11.3 to 11.5 are not started.
+  Chapter 11 has Sections 11.1 to 11.3; Sections 11.4 and 11.5 are not started.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
   results of Appendices B and C are in progress.
 

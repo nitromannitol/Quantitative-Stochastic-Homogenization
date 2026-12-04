@@ -2459,3 +2459,43 @@ side is $O(L^{-2})$.
   are defined. (11.26) and (11.27) are stated as the differentiability of `μ(U, ·)` and `μ*(U, ·)`
   with the given gradients. The constant of (11.19) and (11.20) depends on `Λ` only (the proof
   gives `C = 4Λ³`) and is chosen before `d`.
+
+## Chapter 11: Section 11.3 (`Ch11/Sec03/`)
+
+- Definitions (`Ch11/Sec03/EffectiveLagrangian.lean`): `tau P n p` and `tauStar P n q` are `τₙ(p)`
+  and `τₙ*(q)` of (11.42); `coarseLagrangian P U` is `L̄_U` of (11.32), the Legendre–Fenchel
+  transform of `q ↦ E[μ*(U, q)]`, a real `⨆` of a family bounded above by (11.20);
+  `effLagrangian P` is `L̄` of (11.39), the limit of `E[μ(□ₙ, p)]` (`limUnder`; the limit exists,
+  `tendsto_integral_mu_effLagrangian`); `effLagrangianDual P` is `L̄*` of (11.40), a real `⨆`,
+  finite by the quadratic bounds of `L̄` (`effLagrangian_quadratic_bounds`). Expectations are
+  Bochner integrals over the law `P`; `μ(U, p)` and `μ*(U, q)` are measurable functions of the
+  Lagrangian (`measurable_mu`, `measurable_muStar`). `D L̄_U` and `D L̄` are `gradient`, genuine
+  derivatives (`differentiable_coarseLagrangian`, `differentiable_effLagrangian`).
+- Common to the five results: `[NeZero d]` in place of the standing assumption `d ≥ 2`, which the
+  proofs do not use; `K ≥ 1` is the hypothesis (11.4); there is no hypothesis on `Λ` (when
+  `Λ < 1` the set `Ω` is empty and the statements hold trivially); the integrability of the random
+  variables whose expectations are bounded is part of the conclusions. The constants are chosen
+  before `K`, the law `P` and the slopes.
+- Lemma 11.5 (`lemma_11_5`): for every choice of the maximizers `u(·, □_m, q)`; the slope `p` of
+  the book's statement does not occur in (11.43). Lemma 11.6 (`lemma_11_6`): in (11.49) the
+  maximizer is determined up to an additive constant only, so `u - p·x` is centered on `□_{n+1}`,
+  as in Lemma 2.15; the factor `C 3^{2n}` multiplies the whole right side, as in (2.47) and
+  (11.52). Lemma 11.7 (`lemma_11_7`): (11.51) with the same reading.
+- Proposition 11.8 (`proposition_11_8`): the proof is the book's. Along the way, `D L̄_n(p)`
+  converges to `D L̄(p)` (`tendsto_gradient_coarseLagrangian_triadicCube`), `L̄_n` converges to `L̄`
+  and `L̄` is differentiable (`differentiable_effLagrangian`). Exercise 11.9, (11.61), is
+  `tendsto_integral_muStar_effLagrangianDual`.
+- Theorem 11.4 (`theorem_11_4`): `X ≤ A + O₁(θ)` is `OsBound P (X - A) 1 θ`, as in Theorem 2.4, so
+  the measurability of the suprema is part of the conclusion; the suprema are real `⨆` over
+  `B_M = originBall d M` of bounded families. In Step 2 the book applies Lemma A.7
+  (`osBound_triadicCube_sub_two_integral`) to `μ(·, p)`, whose bound carries the factor `2` on the
+  expectation; since `E[μ(□ₙ, p)]` tends to `L̄(p)` and not to `0`, the factor `2` does not give
+  (11.41). The proof here uses Lemma A.7 with the factor `1 + δ` in place of `2`,
+  `ρ(□_{n+m+1}) ≤ (1 + δ) E[ρ(□ₙ)] + O₁(K / (δ 3^{md}))` for `δ ∈ (0, 1]`
+  (`osBound_triadicCube_sub_one_add_mul_integral`, from `exp x ≤ 1 + (1 + δ) x` on `[0, δ]`),
+  applied to `μ(·, p) + K²/2 ≥ 0` and to `μ*(·, q)` (`osBound_mu_triadicCube_sub_le`), with
+  `δ = 3^{-γn}`. The suprema over `B_M` are bounded on a grid of step `(K + M) ℓ` with the
+  Lipschitz bounds of `μ`, `μ*`, `L̄` and `L̄*` in the slope (`Lagrangian.abs_mu_sub_mu_le`,
+  `Lagrangian.abs_muStar_sub_muStar_le`, `osBound_iSup_originBall_sub_of_lipschitz`), giving
+  `exists_osBound_iSup_abs_mu_muStar_sub`; the scales `n₀ = ⌊εn⌋`, `m = n - 1 - n₀` and
+  `δ = ℓ = 3^{-γn}` give (11.41) with `α = min(α₀/(2d), 1/(4(d+1)))`.
