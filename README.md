@@ -145,8 +145,10 @@ declaration and module. By chapter:
   holds above one random scale on one event for every unit slope of the linearized
   family. Affine Dirichlet solutions exist at each eligible radius and slope. The half-ball
   bounds in (3.91) hold for the corrector gradient, flux and `W^{-2,1}` energy error. Each
-  estimate uses one scale for all unit slopes. The `W^{-1,1}` energy interpolation in
-  (3.85) and identification with the scale of Theorem 3.8 remain open.
+  estimate uses one scale for all unit slopes. The four bounds in (3.85) and the gradient
+  bound (3.86) hold jointly above one measurable scale, with the decay coefficient and
+  prefactor chosen before `s`. The same corrector family satisfies (3.87) on that event.
+  Compatibility with the scale in Theorem 3.8 remains open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
   of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Definition 4.5, Lemmas 4.14 to
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.

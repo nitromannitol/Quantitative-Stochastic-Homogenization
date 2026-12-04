@@ -745,8 +745,15 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   has one measurable `Os` scale and one almost-sure event for every eligible
   radius and unit slope, for `d ≥ 2`, `Λ > 1` and `0 < s < d`. The exponent
   coefficients are chosen before `s` and the prefactors may depend on `s`.
-  The `W^{-1,1}` energy interpolation and identification with the scale of
-  Theorem 3.8 remain open.
+  `QSH.corrector_energy_endpoint_rate_scale` interpolates the order-two energy
+  estimate on `B_(2r)` with a normalized integrable bound from the local gradient
+  estimate to obtain the endpoint energy rate in (3.85) on `B_r`. The endpoint
+  norm uses compact smooth tests bounded in normalized `W^{1,∞}`.
+  `QSH.lemma_3_17_joint_rates_unit_gradient` combines the four rates in (3.85),
+  the gradient bound (3.86) and the unit-ball majorant (3.87) for the same
+  selected family on one almost-sure event. A deterministic enlargement of
+  the common random scale allows the rate coefficient and bound to be chosen
+  before `s`. Compatibility with the scale of Theorem 3.8 remains open.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
