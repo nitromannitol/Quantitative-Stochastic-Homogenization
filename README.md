@@ -94,13 +94,13 @@ declaration and module. By chapter:
 | 8 | Estimates for Parabolic Problems | 19 | 1 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 3 | 1 |
-| 11 | Nonlinear Equations | 12 | 2 | 0 |
+| 11 | Nonlinear Equations | 12 | 8 | 1 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **78** | **26** |
+| | **Total** | **226** | **84** | **27** |
 
 **Proved.**
 
@@ -125,8 +125,9 @@ declaration and module. By chapter:
   Proposition 10.3 and Lemma 10.9.
 - **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
   equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
-  convex sets), and the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
-  to 11.7 and Proposition 11.8).
+  convex sets), the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
+  to 11.7 and Proposition 11.8), the weak convergence with a rate of the gradients and fluxes of
+  the minimizers of `μ` (Lemma 11.11) and the global Meyers estimate (11.74) of Lemma 11.12.
 - **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
   the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
   the global Caccioppoli estimate (Lemma C.8), and Lemmas D.3, D.4 and E.6.
@@ -196,7 +197,9 @@ declaration and module. By chapter:
   each `Q_s`, `s ≤ r/2`, with error `C (s/r)²` times the normalized `L²(Q_r)` norm.
   Constant matrices, caloric comparison and iteration for Lemma 8.9 remain open.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
-  Chapter 11 has Sections 11.1 to 11.3; Sections 11.4 and 11.5 are not started.
+  Chapter 11 has Sections 11.1 to 11.3, Lemma 11.11 and (11.74). The estimate (11.75),
+  Theorem 11.10 and Section 11.5 need the De Giorgi–Nash–Moser estimate, which is not in the
+  repository.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
   results of Appendices B and C are in progress.
 

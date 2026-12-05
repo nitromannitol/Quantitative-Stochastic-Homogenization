@@ -2536,3 +2536,38 @@ side is $O(L^{-2})$.
   `Lagrangian.abs_muStar_sub_muStar_le`, `osBound_iSup_originBall_sub_of_lipschitz`), giving
   `exists_osBound_iSup_abs_mu_muStar_sub`; the scales `n₀ = ⌊εn⌋`, `m = n - 1 - n₀` and
   `δ = ℓ = 3^{-γn}` give (11.41) with `α = min(α₀/(2d), 1/(4(d+1)))`.
+
+## Chapter 11: Section 11.4 (`Ch11/Sec04/`)
+
+- Definitions: `effFlux P` is `D L̄`, the `gradient` of `effLagrangian P`, and `holderSeminorm` is
+  the Hölder seminorm of Theorem 11.10 (`Ch11/Sec04/EffectiveFlux.lean`). In the proof of Lemma
+  11.11, `muDeviation P R U L` is `sup_{q ∈ B_R} |μ(U, q) - L̄(q)|` and `muScaleDeviation P R m n L`
+  is its average over the subcubes `z + □ₙ ⊆ □_m` plus its value on `□_m`
+  (`Ch11/Sec04/ScaleDeviation.lean`).
+- Lemma 11.11 (`lemma_11_11`): the minimizers `v(·, □_m, p)`, `p ∈ B_M`, are given as families
+  `v, g` with `L.IsMinimizer □_m p (v L p) (g L p)` for every `L` and every `p ∈ B_M`, as the
+  maximizers of `lemma_11_5`; `H⁻¹` is read `Ĥ⁻¹` (`vectorHatNegativeSobolevNorm`, the sum over
+  the components). The large parenthesis of (11.70) follows `sup_{p ∈ B_M}`, so the supremum is
+  that of the sum of the two norms. The left side is a supremum in `ℝ≥0∞`; the conclusion states
+  that it is finite and that its real value satisfies (11.70) as an `OsBound`, so measurability
+  is part of the conclusion. `[NeZero d]` replaces `d ≥ 2`; there is no hypothesis on `Λ`.
+- Proof of Lemma 11.11: the multiscale Poincaré inequality bounds the left side by
+  `C (K+M) 3^{-m} + C ∑_{n<m} 3^{n-m} (√Aₙ + ηₙ + (K+M) √Aₙ / ηₙ)` for every choice of
+  `ηₙ ∈ (0, K+M]`, with `Aₙ = muScaleDeviation P (2(K+M)) m n L` (`exists_deviationSup_le_sum`).
+  Theorem 11.4 and (2.65) give, with `ηₙ = (K+M) 3^{-nγ}` and `γ = α(d-s)/8`, the bound
+  `C (K+M) 3^{-nγ} + O₁(C (K+M) 3^{-nσ})` on the term of the scale `n`, for some `σ > s`
+  (`exists_muScaleDeviation_bound`). The book sums these bounds over all the scales by Lemma A.4;
+  when `s > 1` the scales `n` close to `0` then give only `O₁(C (K+M) 3^{-m})`. The proof here
+  bounds the scales `n < θm` deterministically, for some `θ(s, d, α) ∈ (0, 1)`, and sums the
+  `O₁` bounds over the scales `n ≥ θm` (`exists_osBound_sum_scales`). The exponent of (11.70)
+  is then `α/8`, where `α ≤ 1/(4d)` is the exponent of Theorem 11.4.
+- Lemma 11.12, (11.74) (`lemma_11_12_meyers`): an `L̄`-minimizer in `U` is a weak solution of
+  `-∇·D L̄(∇u) = 0` in `U` (`HasWeakDivergence U (effFlux P ∘ g) 0`, with `g` the weak gradient
+  of `u ∈ f + H¹₀(U)`); the `L^{2+δ}` norms are normalized (`PDE.eLpMeanNormOn`), which is
+  immaterial since `U` is fixed before the constants; `δ₀` and `C` depend on `U, d, Λ` only and
+  are chosen before `K` and `P`. The proof writes `b(ξ) = D L̄(ξ) - D L̄(0)` as `½ A(ξ) ξ` with the
+  symmetric matrix `A = linearizationMatrix` (`Ch11/Sec04/LinearizationMatrix.lean`), which
+  satisfies `I ≤ A ≤ (2Λ₀ + 1)² I`, `Λ₀ = max(Λ², 1)`, by the quadratic bounds of `L̄`. Then
+  `u` solves the linear equation with the coefficient field `A(∇u(x))`, and Theorem C.7 gives
+  (11.74) for `δ > 0` and Lemma C.8 for `δ = 0`. The estimate (11.75) is not proved: its proof
+  uses the De Giorgi–Nash–Moser estimate, which is not in the repository.
