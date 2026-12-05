@@ -436,7 +436,7 @@ private theorem integrableOn_and_integral_sq_sub_comp_add_le {U V : Set (Vec d)}
 gradient `g` and a vector `h` with `V + [0,1] h ⊆ U`, the function `u (· + h) - u - h · q` is
 square integrable on `V` and its squared `L²(V)` norm is at most `|h|²` times the squared
 `L²(U)` norm of `g - q`. -/
-theorem integral_sq_sub_comp_add_le {U V : Set (Vec d)} (_hU : IsOpen U) (hV : IsOpen V)
+theorem integral_sq_sub_comp_add_le {U V : Set (Vec d)} (hV : IsOpen V)
     (hUfin : volume U < ⊤) (h : Vec d) (hVU : ∀ x ∈ V, ∀ s ∈ Icc (0 : ℝ) 1, x + s • h ∈ U)
     {u : Vec d → ℝ} {g : Vec d → Vec d} (hu : H1 U u g) (q : Vec d) :
     IntegrableOn (fun x => (u (x + h) - u x - dot h q) ^ 2) V ∧
