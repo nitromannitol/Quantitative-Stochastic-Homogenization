@@ -12,7 +12,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Chapter 11, proof of Theorem 11.10, Steps 7–8.
 
 * `H1.cutoff_mul_of_tsupport_subset`: a smooth compactly supported cutoff times an `H¹(U)`
-  function lies in `H¹(Q)` for every open `Q`, with the product-rule gradient.
+  function lies in `H¹(Q)` for every `Q`, with the product-rule gradient.
 * `vectorHatNegativeSobolevNorm_finsetSum_smul_le`: the `Ĥ⁻¹(U)` norm of a sum of cut-off patch
   fields `Σₙ θₙ Fₙ` is controlled by the `Ĥ⁻¹(Qₙ)` norms of the fields `Fₙ` on the patches.
 -/
@@ -37,9 +37,9 @@ private theorem memLp_of_forall_notMem_eq_zero {E : Type*} [NormedAddCommGroup E
   rw [e]
   exact (memLp_indicator_iff_restrict hQ).2 h
 
-/-- **Cutoff products are `H¹` on any open set**: if `v ∈ H¹(U)` and `θ` is smooth with compact
-support in `U`, then `θ v ∈ H¹(Q)` with gradient `θ ∇v + v ∇θ`, for every open `Q`. -/
-theorem H1.cutoff_mul_of_tsupport_subset {U Q : Set (Vec d)} (hU : IsOpen U) (_hQ : IsOpen Q)
+/-- **Cutoff products are `H¹` on any set**: if `v ∈ H¹(U)` and `θ` is smooth with compact
+support in `U`, then `θ v ∈ H¹(Q)` with gradient `θ ∇v + v ∇θ`, for every set `Q`. -/
+theorem H1.cutoff_mul_of_tsupport_subset {U Q : Set (Vec d)} (hU : IsOpen U)
     {v : Vec d → ℝ} {g : Vec d → Vec d} (hv : H1 U v g) {θ : Vec d → ℝ}
     (hθ : ContDiff ℝ (⊤ : ℕ∞) θ) (hθc : HasCompactSupport θ) (hθU : tsupport θ ⊆ U) :
     H1 Q (fun x => θ x * v x) (fun x => θ x • g x + v x • gradient θ x) := by
@@ -407,7 +407,7 @@ private theorem final_arith {m t u α Pv Pg R sN : ℝ} (hm : 0 < m) (ht : 0 < t
 fields: the bound of `vectorHatNegativeSobolevNorm_finsetSum_smul_le` for one component. -/
 private theorem abs_setAverage_finsetSum_mul_le {U : Set (Vec d)} (hU : IsOpen U)
     (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤) {ι : Type*} (S : Finset ι)
-    {Q : ι → Set (Vec d)} (hQo : ∀ n ∈ S, IsOpen (Q n)) (hQ0 : ∀ n ∈ S, volume (Q n) ≠ 0)
+    {Q : ι → Set (Vec d)} (hQ0 : ∀ n ∈ S, volume (Q n) ≠ 0)
     (hQt : ∀ n ∈ S, volume (Q n) ≠ ⊤)
     {θ : ι → Vec d → ℝ} (hθ : ∀ n ∈ S, ContDiff ℝ (⊤ : ℕ∞) (θ n))
     (hθc : ∀ n ∈ S, HasCompactSupport (θ n)) (hθQ : ∀ n ∈ S, tsupport (θ n) ⊆ Q n ∩ U)
@@ -432,7 +432,7 @@ private theorem abs_setAverage_finsetSum_mul_le {U : Set (Vec d)} (hU : IsOpen U
     ENNReal.toReal_pos (hQ0 n hn) (hQt n hn)
   have hH : ∀ n ∈ S, H1 (Q n) (fun x => θ n x * v x)
       (fun x => θ n x • G x + v x • gradient (θ n) x) := fun n hn =>
-    H1.cutoff_mul_of_tsupport_subset hU (hQo n hn) hv (hθ n hn) (hθc n hn)
+    H1.cutoff_mul_of_tsupport_subset (Q := Q n) hU hv (hθ n hn) (hθc n hn)
       ((hθQ n hn).trans inter_subset_right)
   have hsm : ∀ n ∈ S, MeasurableSet (Function.support (θ n)) := fun n hn =>
     measurableSet_support (hθ n hn).continuous.measurable
@@ -578,7 +578,7 @@ private theorem abs_setAverage_finsetSum_mul_le {U : Set (Vec d)} (hU : IsOpen U
 `‖Σₙ θₙ Fₙ‖_{Ĥ⁻¹(U)} ≤ √(2dN) |U|^{-1/2} ((1 + √d) (A/ρ) |U|^{1/d} + 1) (Σₙ |Qₙ| bₙ²)^{1/2}`. -/
 theorem vectorHatNegativeSobolevNorm_finsetSum_smul_le {U : Set (Vec d)} (hU : IsOpen U)
     (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤) {ι : Type*} (S : Finset ι)
-    {Q : ι → Set (Vec d)} (hQo : ∀ n ∈ S, IsOpen (Q n)) (hQ0 : ∀ n ∈ S, volume (Q n) ≠ 0)
+    {Q : ι → Set (Vec d)} (hQ0 : ∀ n ∈ S, volume (Q n) ≠ 0)
     (hQt : ∀ n ∈ S, volume (Q n) ≠ ⊤)
     {θ : ι → Vec d → ℝ} (hθ : ∀ n ∈ S, ContDiff ℝ (⊤ : ℕ∞) (θ n))
     (hθc : ∀ n ∈ S, HasCompactSupport (θ n)) (hθQ : ∀ n ∈ S, tsupport (θ n) ⊆ Q n ∩ U)
@@ -635,7 +635,7 @@ theorem vectorHatNegativeSobolevNorm_finsetSum_smul_le {U : Set (Vec d)} (hU : I
       simp [Finset.sum_apply]
     show |⨍ x in U, (∑ n ∈ S, θ n x • F n x) j * v x| ≤ _
     simp_rw [e]
-    exact abs_setAverage_finsetSum_mul_le hU hU0 hUt S hQo hQ0 hQt hθ hθc hθQ hθ01 hB hθ1 hQρ hN
+    exact abs_setAverage_finsetSum_mul_le hU hU0 hUt S hQ0 hQt hθ hθc hθQ hθ01 hB hθ1 hQρ hN
       (fun n hn => MemLp.eval (hF n hn) j) (fun n hn => hc0 n j) (fun n hn => hc n hn j) hv hh
   have hRj : ∀ j, 0 ≤ Real.sqrt (∑ n ∈ S, (volume (Q n)).toReal * c n j ^ 2) :=
     fun j => Real.sqrt_nonneg _
