@@ -2178,6 +2178,20 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `2 η_r u ∇η_r · a∇u` by Young's inequality; then absorption (`parabolicCaccioppoli_energy`) and
   normalization.
 
+## Section 8.1: Lemma 8.2, in progress (`Ch08/Sec01/TimeMollification.lean`, `Ch08/Sec01/TimeMollificationDerivative.lean`, `Ch08/Sec01/TimeMollificationLimit.lean`, `Ch08/Sec01/SliceGradientEstimate.lean`)
+
+- The book's proof applies the slice estimate to difference quotients in time. Here time
+  derivatives are handled by backward mollification in time, `κ ⋆ₜ u (x, t) = ∫ κ(s) u(x, t − s) ds`
+  with `κ` supported in `[0, ε]` (`timeMollify`), which only uses `u` on the cylinder.
+- `lemma_8_2_of_weakTimeDerivative`: for a solution in `Q_r` with zero right-hand side whose weak time
+  derivative (`IsWeakTimeDerivative`) is in `H¹_par`, for almost every `t ∈ (−(3r/4)², 0]`, the
+  normalized `L²(B_{3r/4})` norm of `∇u(·, t)` is at most `C` times the normalized `L²(Q_r)` norm of
+  `∇u`, with `C` depending only on `d` and `Λ`. It rescales to the unit cylinder and applies the
+  slice estimate of the parabolic regularity library with a cutoff.
+- `timeMollify_isWeakTimeDerivative`: the weak time derivative of `κ ⋆ₜ u` is `κ' ⋆ₜ u`;
+  `timeMollify_slice_limit`: a bound on the time slices of `κ_ε ⋆ₜ F` uniform in `ε` passes to `F`
+  for almost every time. Removing the assumption on the time derivative remains.
+
 ## Section 8.3 and Lemma 8.9
 
 - `scalarRms_sub_average_parabolicCylinder_le` in `Ch08/Sec03/CylinderOscillation.lean` bounds
@@ -2246,7 +2260,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   sequence: the integrand is `½ (a∇u - g)·s⁻¹(a∇u - g) ≥ (2 max(Λ,1))⁻¹ |a∇u - g|²`, so the
   minimizing sequence converges to `a∇u` in `L²(U)`.
 
-## Section 10.2: Lemma 10.9 and Lemma 10.10 in part (`Ch10/Sec02/`)
+## Section 10.2: Lemma 10.9 and Lemma 10.10 (`Ch10/Sec02/`)
 
 - The results of Section 10.2 are proved on bounded open convex domains (the domains
   `Homogenization.Book.Ch02.Domain` of the coarse-graining library), which include the cubes used in
@@ -2283,6 +2297,15 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   to an element of `S(Uᵢ)` (`IsResponseField.restrict`): `L²_pot` and `L²_sol` restrict to subdomains,
   and `L²_pot,0` and `L²_sol,0` extend by zero (`IsL2PotOn.restrict`, `IsL2SolOn.restrict`,
   `IsL2Pot0On.indicator`, `IsL2Sol0On.indicator`).
+- Lemma 10.10, (10.42)–(10.43): `lemma_10_10_fluxAverage` (at `X* = 0`, tested against constant
+  `Y = (p', q')`: `-⨍_U Y·A S = Y·A(U)X`) and `lemma_10_10_average` (at `X = 0`, componentwise:
+  `⨍_U S = A*(U)⁻¹X*`). For general `(X, X*)`, `lemma_10_10_average_fst_general`,
+  `lemma_10_10_average_snd_general` and `lemma_10_10_fluxAverage_general` give `A*(U)⁻¹X* − X` and
+  `A(U)X − X*`. The proof perturbs `X*`, resp. `X`, by `t` times a constant: the maximizer at the
+  unperturbed data is a competitor, both sides are quadratic in `t` by (10.41), and the linear term
+  vanishes.
+- Lemma 10.13: `lemma_10_13`, for the same partitions as (10.44), with weights `|Uᵢ|/|U|`; it is
+  (10.46) applied on each cell to the restriction of the maximizer of `U`.
 - Lemma 10.12, (10.50): `lemma_10_12`, with `|·|` the Frobenius norm of `2d×2d` matrices
   (`blockFrobeniusDist`) and the supremum over the open unit ball of `ℝ^{2d}` (`blockUnitBall`). The
   proof is that of Lemma 2.7 through the completed square

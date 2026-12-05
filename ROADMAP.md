@@ -26,16 +26,16 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
-| 8 | Estimates for Parabolic Problems | 19 | 2 | 1 |
+| 8 | Estimates for Parabolic Problems | 19 | 2 | 2 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 4 | 1 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 6 | 0 |
 | 11 | Nonlinear Equations | 12 | 2 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **80** | **26** |
+| | **Total** | **226** | **82** | **26** |
 
 ## Front matter
 
@@ -345,7 +345,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Lemma 8.1 | Parabolic Caccioppoli inequality | proved, with `u* = ∇·F` and (8.9) in the form given by its proof, `C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖` on the right (`lemma_8_1`, module `Ch08/Sec01/Lemma81.lean`); see CORRESPONDENCE.md |
-| Lemma 8.2 | L² gradient estimate in time slices | not started |
+| Lemma 8.2 | L² gradient estimate in time slices | in progress: for a solution in `Q_r` whose time derivative is in `H¹_par`, the slice bound on `B_{3r/4}` for almost every time (`lemma_8_2_of_weakTimeDerivative`, module `Ch08/Sec01/SliceGradientEstimate.lean`); the backward time mollification, its time derivative and the passage of slice bounds to the limit (modules `Ch08/Sec01/TimeMollification.lean`, `TimeMollificationDerivative.lean`, `TimeMollificationLimit.lean`); the removal of the assumption on the time derivative remains |
 
 ### 8.2 Homogenization of the Cauchy–Dirichlet Problem, module `Ch08/Sec02CauchyDirichletHomogenization.lean`
 
@@ -436,7 +436,7 @@ No numbered result.
 | Lemma 10.7 |  | not started |
 | Lemma 10.8 | Caccioppoli inequality in S(U) | not started |
 | Lemma 10.9 |  | proved, on bounded open convex domains (`GeneralCoefficientField.lemma_10_9`, module `Ch10/Sec02/Lemma109.lean`; `S(U)`, `μ(U, p, q)`, `μ*(U, q*, p*)` and `J(U, X, X*)` of (10.15)–(10.20) are defined in `Ch10/Sec02/Quantities.lean`; see CORRESPONDENCE.md) |
-| Lemma 10.10 | Basic properties of J | in progress: on bounded open convex domains, (10.41) with `A(U)` and `A*(U)⁻¹` positive definite and `A*(U)` inverse to `A*(U)⁻¹` (`lemma_10_10_quadratic`, `lemma_10_10_posDef`), existence and a.e. uniqueness of the maximizer (`exists_isResponseMaximizer`, `isResponseMaximizer_unique`), the first variation (10.45) of the maximizer and its characterization by (10.45) (`lemma_10_10_firstVariation`, `isResponseMaximizer_iff_firstVariation`), the quadratic response (10.46) (`lemma_10_10_quadraticResponse`), and the bounds (10.40) `C⁻¹ ≤ A*(U) ≤ A(U) ≤ C` with `C` depending only on `Λ` (`lemma_10_10_bounds`), module `Ch10/Sec02/Lemma1010.lean`, and the subadditivity (10.44) for partitions into such domains (`lemma_10_10_subadditive`, module `Ch10/Sec02/Lemma1010Subadditivity.lean`); (10.42)–(10.43) (which hold only with `X* = 0`, resp. `X = 0`, as in (2.13)–(2.14)) remain |
+| Lemma 10.10 | Basic properties of J | proved, on bounded open convex domains, with (10.42)–(10.43) for `X* = 0`, resp. `X = 0` (the printed identities hold only then; in general the averages are `A*(U)⁻¹X* − X` and `A(U)X − X*`): (10.41) (`lemma_10_10_quadratic`, `lemma_10_10_posDef`), existence and a.e. uniqueness of the maximizer (`exists_isResponseMaximizer`, `isResponseMaximizer_unique`), (10.45)–(10.46) (`lemma_10_10_firstVariation`, `isResponseMaximizer_iff_firstVariation`, `lemma_10_10_quadraticResponse`) and (10.40) (`lemma_10_10_bounds`), module `Ch10/Sec02/Lemma1010.lean`; (10.44) for partitions into such domains (`lemma_10_10_subadditive`, module `Ch10/Sec02/Lemma1010Subadditivity.lean`); (10.42)–(10.43) (`lemma_10_10_fluxAverage`, `lemma_10_10_average`, and the general forms, module `Ch10/Sec02/Lemma1010Averages.lean`) |
 
 ### 10.3 Convergence of the Subadditive Quantities, module `Ch10/Sec03ConvergenceOfSubadditiveQuantities.lean`
 
@@ -444,7 +444,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 10.11 |  | not started |
 | Lemma 10.12 |  | proved, on bounded open convex domains, for the Frobenius norm of `2d×2d` matrices and the open unit ball of `ℝ^{2d}` (`lemma_10_12`, module `Ch10/Sec03/Lemma1012.lean`; see CORRESPONDENCE.md) |
-| Lemma 10.13 |  | not started |
+| Lemma 10.13 |  | proved, for partitions into bounded open convex domains up to a null set (`lemma_10_13`, module `Ch10/Sec03/Lemma1013.lean`) |
 | Lemma 10.14 |  | not started |
 | Definition 10.15 |  | not started |
 | Lemma 10.16 |  | not started |
