@@ -97,7 +97,7 @@ representative on `U_r = {x : dist(x, Uᶜ) > r}` with `|∇u| ≤ C r^{-d/2} �
 theorem exists_interior_gradient_bound (hd : 2 ≤ d) (Λ : ℝ) :
     ∃ β C : ℝ, 0 < β ∧ β ≤ 1 ∧ 0 < C ∧
       ∀ K : ℝ, 1 ≤ K → ∀ P : Measure (Lagrangian d Λ K), LagrangianLawHypotheses P →
-      ∀ (U : Set (Vec d)) (u : Vec d → ℝ) (g : Vec d → Vec d), IsOpen U → H1 U u g →
+      ∀ (U : Set (Vec d)) (u : Vec d → ℝ) (g : Vec d → Vec d), H1 U u g →
         HasWeakDivergence U (fun x => effFlux P (g x)) (fun _ => 0) →
         ∀ r : ℝ, 0 < r → ∃ G : Vec d → Vec d,
           (∀ᵐ x ∂volume, r < Metric.infDist x Uᶜ → G x = g x) ∧
@@ -111,7 +111,7 @@ theorem exists_interior_gradient_bound (hd : 2 ≤ d) (Λ : ℝ) :
   set c : ℝ := Real.sqrt (volume.real (ball (0 : Vec d) 1))⁻¹ with hc
   have hc0 : 0 < c := Real.sqrt_pos.2 (inv_pos.2 hV)
   refine ⟨β, 16 * C₀ * c, hβ, hβ1, by positivity, ?_⟩
-  intro K hK P hP U u g _ hu hdiv r hr
+  intro K hK P hP U u g hu hdiv r hr
   set N : ℝ := Real.sqrt (∫ y in U, euclideanSq (g y)) with hN
   set A : ℝ := c * r ^ (-(d : ℝ) / 2) * N with hA
   have hN0 : 0 ≤ N := Real.sqrt_nonneg _
