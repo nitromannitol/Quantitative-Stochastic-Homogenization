@@ -2676,7 +2676,8 @@ side is $O(L^{-2})$.
 - Proof of Theorem 11.10: for `ε` not small the left side is at most `C (K + M)` by the Meyers
   estimates and the growth of the fluxes (`exists_twoScale_apriori_le`). Otherwise fix `m` with
   `ε ∈ [3^{-m}, 3^{1-m}]` and the mesoscales of (11.76) as `m - k = ⌈θ (d - s) m⌉ + 6`,
-  `m - ℓ = ⌈θ² (d - s) m⌉`, `r = 3^{-(m-ℓ)}`. The two-scale expansion uses unit-scale minimizers
+  `m - ℓ = ⌈θ² (d - s) m⌉`, `r = 3^{-(m-ℓ)}` (the shift by `6` of the book's choice gives
+  `4 · 3^k ε ≤ r`). The two-scale expansion uses unit-scale minimizers
   of `μ(3^k n + □_{k+2}, p)` rescaled to the scale `ε`, cutoffs `θₙ` subordinate to the boxes of
   half-width `3^k ε` with `Σ θₙ = η_r` (`exists_patchCutoffs`), and the slopes `pₙ = ∇u(3^k ε n)`
   of a Hölder representative of `∇u` (`exists_interior_gradient_bound`, from (11.75)). The
@@ -2687,5 +2688,5 @@ side is $O(L^{-2})$.
   `|∇u|` plus the Hölder increment; `exists_fixedScale_le` collects them at a fixed scale. The
   random quantities `E₁(m), E₂(m), E₃(m)` enter as plain sums over the patches
   (`exists_osBound_patchError`), the square root of `E₁` is removed by the inequality
-  `√(ab) ≤ (a + b)/2`, and `X_s` is the scale excess of Lemma A.4
-  (`exists_osBound_scaleExcess`).
+  `√(ab) ≤ (a + b)/2`, and `X_s` is the supremum of the positive parts in (11.82), bounded in
+  `O_1` by Lemma A.4 (`exists_osBound_scaleExcess`).
