@@ -89,7 +89,7 @@ theorem setIntegral_overlap_term_le {Λ K : ℝ} {L : Lagrangian d Λ K}
     (hv : ∀ n, L.IsMinimizer {y | y - latticeShift ((3 ^ k : ℤ) • n) ∈ triadicCube d (k + 2)}
       (p n) (v n) (G n))
     (D : (Fin d → ℤ) → ℝ)
-    (hD : ∀ n m, (∀ i, |n i - m i| ≤ 2) →
+    (hD : ∀ n ∈ S, ∀ m ∈ S, (∀ i, |n i - m i| ≤ 2) →
       (∀ j : Fin d → Fin (3 ^ 2), |L.mu {x | x - latticeShift ((3 ^ k : ℤ) • m) ∈
         partitionCube k 2 j} (p n) - effLagrangian P (p n)| ≤ D n) ∧
       |L.mu {x | x - latticeShift ((3 ^ k : ℤ) • m) ∈ triadicCube d (k + 2)} (p n) -
@@ -192,12 +192,12 @@ theorem setIntegral_overlap_term_le {Λ K : ℝ} {L : Lagrangian d Λ K}
           3 ^ d * (8 * Λ * volume.real (triadicCube d (k + 2)) * euclideanSq (p m - p n) +
             32 * volume.real (triadicCube d (k + 2)) * D n) := by
         rw [Finset.mul_sum]
-        refine Finset.sum_le_sum fun n _ => ?_
+        refine Finset.sum_le_sum fun n hn => ?_
         rw [Finset.mul_sum]
         refine Finset.sum_le_sum fun m hm => ?_
         have hnm := (Finset.mem_filter.1 hm).2
-        have hDn := hD n n (fun i => by simp)
-        have hDm := hD n m hnm
+        have hDn := hD n hn n hn (fun i => by simp)
+        have hDm := hD n hn m (Finset.mem_filter.1 hm).1 hnm
         exact mul_le_mul_of_nonneg_left
           (Lagrangian.IsMinimizer.setIntegral_box_euclideanSq_sub_le (P := P) k n m hnm
             hDn.1 hDm.1 hDn.2 hDm.2 (hv n) (hv m)) (pow_nonneg hε.le d)
