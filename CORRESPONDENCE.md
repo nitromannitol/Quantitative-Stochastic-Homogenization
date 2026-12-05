@@ -2183,8 +2183,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - `scalarRms_sub_average_parabolicCylinder_le` in `Ch08/Sec03/CylinderOscillation.lean` bounds
   the normalized oscillation on `Q_r` by the oscillation on `Q_t` times
   `((t/r)^(d+2))^(1/2)` for `0 < r ≤ t`. The proof uses the volume ratio of the backward
-  cylinders and the minimizing property of the mean in `L²`. The caloric comparison and
-  iteration that yield (8.29) remain open.
+  cylinders and the minimizing property of the mean in `L²`.
 - For the constant identity coefficient, the given weak caloric function on
   `B_1 × (-1, 0]` equals the continuous heat-kernel commutator integral
   on the inner cylinder `B_(1/2) × (-1/4, 0]` almost everywhere
@@ -2205,8 +2204,30 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   normalized `L²(Q_r)` norm, almost everywhere on `Q_s`. Spatially affine functions
   are the caloric polynomials of parabolic degree at most one. Parabolic rescaling
   reduces to the unit cylinder, where the terminal spatial tangent of the commutator
-  representative gives the estimate with the unit-cylinder `L¹` norm. Constant
-  matrices and higher orders remain open.
+  representative gives the estimate with the unit-cylinder `L¹` norm. Higher orders
+  remain open.
+- Constant matrices (`Ch08/Sec03/CaloricAffineConstantEstimate.lean`,
+  `exists_affine_ae_caloric_const_estimate`): for a symmetric `A` with `1 ≤ A ≤ Λ`, the
+  case `k = 1` of (8.33) holds on every `Q_s` with `s ≤ r/(2√Λ)`, with a constant
+  depending on `d` and `Λ`. The proof writes `A = M Mᵀ` and pulls the solution back by
+  `(y, t) ↦ (M y, t)` to a weak solution of the heat equation, then applies the identity case.
+  Only small ratios `s/r` are covered. This is all that Lemma 8.11 for `k = 1` uses.
+- The affine improvement step (`Ch08/Sec03/CaloricAffineImprovement.lean`): weak caloric
+  functions of a constant matrix stay caloric after subtracting a spatial affine function
+  (`isParabolicWeakSolution_subAffineParH1`). The affine approximation comes with the slope
+  bound `|q| ≤ C r⁻¹ ‖w‖_{L̲²(Q_r)}` (`exists_affine_caloric_cylinder_le`). The improvement step
+  `exists_caloric_affine_improvement` is the parabolic form of `exists_affine_improvement` of
+  Lemma 3.4, with `d + 2` in the volume exponents.
+- Lemma 8.11 for `k = 1` (`lemma_8_11_one`, `Ch08/Sec03/Lemma89.lean`) is proved for `α > 0`. Its
+  flatness is `caloricAffineFlatness`, the infimum over the spatial affine functions, which
+  are the caloric polynomials of parabolic degree at most one (`t` has degree two). The
+  approximating `w_r` lives on `Q_{r/2}`, as in (8.34). The book allows `α = 0`; Lemma 8.9
+  does not need it. Lemma 8.11 for `k ≥ 2` remains open.
+- Lemma 8.9 (`lemma_8_9`) is proved for every `α > 0` (the book has `α ∈ (0, 1]`), `K ≥ 1`,
+  `X ≥ 1` and `R ≥ 2X`. The hypothesis holds for `r ∈ [X, R/2]` with `w` a weak solution on
+  `Q_r`, and the conclusion (8.29) holds for `r ∈ [X, R]`, with normalized norms and averages
+  over `Q_r`. The proof is that of Lemma 3.4 (`lemma_3_4_aux` mirrored as `lemma_8_9_aux`),
+  with the generic iteration lemmas of `Ch03/Sec02/Lemma34.lean` reused.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
