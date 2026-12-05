@@ -119,7 +119,8 @@ private theorem euclideanSq_nonneg (v : Vec d) : 0 ≤ euclideanSq v := by
   unfold euclideanSq dot
   exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
 
-private theorem euclideanSq_smul (c : ℝ) (v : Vec d) : euclideanSq (c • v) = c ^ 2 * euclideanSq v := by
+private theorem euclideanSq_smul (c : ℝ) (v : Vec d) :
+    euclideanSq (c • v) = c ^ 2 * euclideanSq v := by
   simp [euclideanSq, dot, Finset.mul_sum, sq, mul_mul_mul_comm]
 
 private theorem mem_ball_iff {z y : Vec d} {r : ℝ} (hr : 0 < r) :
