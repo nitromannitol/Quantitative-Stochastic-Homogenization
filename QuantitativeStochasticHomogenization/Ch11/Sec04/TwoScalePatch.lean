@@ -138,11 +138,28 @@ private theorem mem_of_two_mul_le_infDist {U : Set (Vec d)} {x : Vec d} {r : ℝ
   have := Metric.infDist_zero_of_mem (show x ∈ Uᶜ from hx)
   linarith
 
+private theorem patch_combine_aux {C W Cb X Y a1 a4 t2 t3 t5 : ℝ} (hC : 0 ≤ C) (hW : 0 ≤ W)
+    (hCb : 1 ≤ Cb) (hX : X ≤ Cb ^ 2 * Y) (h1 : 0 ≤ a1) (h4 : 0 ≤ a4) (h2 : 0 ≤ t2)
+    (h3 : 0 ≤ t3) (h5 : 0 ≤ t5) :
+    C * W * (X * (a1 + a4) + t2 + t3 + t5) ≤
+      C * Cb ^ 2 * W * (Y * (a1 + a4) + t2 + t3 + t5) := by
+  have hCb2 : 1 ≤ Cb ^ 2 := one_le_pow₀ hCb
+  have e1 : X * (a1 + a4) ≤ Cb ^ 2 * Y * (a1 + a4) :=
+    mul_le_mul_of_nonneg_right hX (add_nonneg h1 h4)
+  have e2 : t2 + t3 + t5 ≤ Cb ^ 2 * (t2 + t3 + t5) := by
+    have := mul_le_mul_of_nonneg_right hCb2 (add_nonneg (add_nonneg h2 h3) h5)
+    linarith
+  calc C * W * (X * (a1 + a4) + t2 + t3 + t5)
+      ≤ C * W * (Cb ^ 2 * (Y * (a1 + a4) + t2 + t3 + t5)) :=
+        mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hC hW)
+    _ = _ := by ring
+
 /-- **The two-scale estimate with the concrete patches** (Steps 4–8 of the proof of
 Theorem 11.10): for minimizers `vₙ` of `μ(3ᵏ n + □_{k+2}, pₙ)` at unit scale, the cutoffs `θₙ` of
 `QSH.exists_patchCutoffs` at scales `r` and `3ᵏ ε`, and the two-scale expansion at scale `ε`, the
-`Ĥ⁻¹(U)` norms of `∇uᵋ - ∇u` and of `D_pL(∇uᵋ, ·/ε) - D L̄(∇u)` are bounded by `C` times the five
-error terms of the core, expressed in the unit scale. -/
+`Ĥ⁻¹(U)` norms of `∇uᵋ - ∇u` and of `D_pL(∇uᵋ, ·/ε) - D L̄(∇u)` are bounded by `C |U|^{-1/2}`
+times the sum of the five error terms of the core, expressed in the unit scale, where the corrector
+and patch flux terms carry the factor `(1 + (3ᵏ ε)⁻¹)²`. -/
 theorem exists_twoScale_patch_le [NeZero d] (Λ : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (K : ℝ), 1 ≤ K → ∀ (P : Measure (Lagrangian d Λ K)),
       LagrangianLawHypotheses P → ∀ (L : Lagrangian d Λ K) (U : Set (Vec d)), IsOpen U →
@@ -172,15 +189,15 @@ theorem exists_twoScale_patch_le [NeZero d] (Λ : ℝ) :
             vectorHatNegativeSobolevNorm U
               (fun x => L.flux (gε x) (ε⁻¹ • x) - effFlux P (g x)) ≤
           ENNReal.ofReal (C * (volume U).toReal ^ ((-1 : ℝ) / 2) *
-            (1 + ((3 : ℝ) ^ k * ε)⁻¹) ^ 2 *
-            (Real.sqrt (∑ n ∈ S, ε ^ (d + 2) *
-                ∫ y in {y | y - latticeShift ((3 ^ k : ℤ) • n) ∈ triadicCube d (k + 2)},
-                  (v n y - dot (p n) y) ^ 2) +
+            ((1 + ((3 : ℝ) ^ k * ε)⁻¹) ^ 2 *
+                (Real.sqrt (∑ n ∈ S, ε ^ (d + 2) *
+                    ∫ y in {y | y - latticeShift ((3 ^ k : ℤ) • n) ∈ triadicCube d (k + 2)},
+                      (v n y - dot (p n) y) ^ 2) +
+                  Real.sqrt (∑ n ∈ S, ε ^ (d + 2) * (volume (triadicCube d (k + 2))).toReal *
+                    b n ^ 2)) +
               Real.sqrt (∫ x in U, ∑ n ∈ S, θ n x * euclideanSq (g x - p n)) +
               Real.sqrt (∫ x in U, ∑ n ∈ S, ∑ m ∈ S,
                 θ n x * θ m x * euclideanSq (G m (ε⁻¹ • x) - G n (ε⁻¹ • x))) +
-              Real.sqrt (∑ n ∈ S, ε ^ (d + 2) * (volume (triadicCube d (k + 2))).toReal *
-                b n ^ 2) +
               Real.sqrt (∫ x in U, (1 - ∑ n ∈ S, θ n x) ^ 2 *
                 (K + euclideanNorm (effFlux P 0) + euclideanNorm (g x) +
                   ∑ n ∈ S, θ n x * (euclideanNorm (G n (ε⁻¹ • x)) +
@@ -261,7 +278,6 @@ theorem exists_twoScale_patch_le [NeZero d] (Λ : ℝ) :
       ring
   rw [hT1, hT4] at key
   refine key.trans (ENNReal.ofReal_le_ofReal ?_)
-  refine mul_le_mul_of_nonneg_right ?_ (by positivity)
   have hρ0 : 0 ≤ ((3 : ℝ) ^ k * ε)⁻¹ := inv_nonneg.2 hρ.le
   have hBle : 1 + Cb / ((3 : ℝ) ^ k * ε) ≤ Cb * (1 + ((3 : ℝ) ^ k * ε)⁻¹) := by
     rw [div_eq_mul_inv]
@@ -269,10 +285,8 @@ theorem exists_twoScale_patch_le [NeZero d] (Λ : ℝ) :
   have hsq : (1 + Cb / ((3 : ℝ) ^ k * ε)) ^ 2 ≤ Cb ^ 2 * (1 + ((3 : ℝ) ^ k * ε)⁻¹) ^ 2 := by
     rw [← mul_pow]
     exact pow_le_pow_left₀ (by positivity) hBle 2
-  calc C₁ * (volume U).toReal ^ ((-1 : ℝ) / 2) * (1 + Cb / ((3 : ℝ) ^ k * ε)) ^ 2
-      ≤ C₁ * (volume U).toReal ^ ((-1 : ℝ) / 2) *
-          (Cb ^ 2 * (1 + ((3 : ℝ) ^ k * ε)⁻¹) ^ 2) := by gcongr
-    _ = C₁ * Cb ^ 2 * (volume U).toReal ^ ((-1 : ℝ) / 2) * (1 + ((3 : ℝ) ^ k * ε)⁻¹) ^ 2 := by
-      ring
+  exact patch_combine_aux hC₁.le (Real.rpow_nonneg ENNReal.toReal_nonneg _) hCb1 hsq
+    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    (Real.sqrt_nonneg _)
 
 end QSH

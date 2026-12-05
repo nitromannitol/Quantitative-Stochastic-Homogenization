@@ -1255,7 +1255,7 @@ private theorem final_estimate {Λ B W D v1 sN sNd s2N s2dN sD sCP t1 t2 t3 t4 t
       Λ ^ 2 * t2 + (s2N * B * ((1 + sD) * B * sCP + 1)) * t4)) +
         W * (2 * c₀ * (t3 + t2 + sNd * B * t1 + t5))) +
       (s2dN * W * ((1 + sD) * B + 1) * t4 + D * (W * (Λ ^ 2 * t2))) ≤
-      (c1 + c2 + κ + c4 + κ + 1) * W * (1 + B) ^ 2 * (t1 + t2 + t3 + t4 + t5) := by
+      (c1 + c2 + κ + c4 + κ + 1) * W * ((1 + B) ^ 2 * (t1 + t4) + t2 + t3 + t5) := by
   obtain ⟨M, hM⟩ : ∃ M, M = (1 + B) ^ 2 := ⟨_, rfl⟩
   rw [← hM]
   have hM1 : 1 ≤ M := by rw [hM]; nlinarith
@@ -1296,16 +1296,9 @@ private theorem final_estimate {Λ B W D v1 sN sNd s2N s2dN sD sCP t1 t2 t3 t4 t
     linarith
   have f1 : D * sN * (W * t1) ≤ D * sN * (W * M * t1) :=
     mul_le_mul_of_nonneg_left (hWM t1 h1) (by positivity)
-  have f2 : κ * (W * t2) ≤ κ * (W * M * t2) := mul_le_mul_of_nonneg_left (hWM t2 h2) hκn
-  have f3 : κ * (W * t3) ≤ κ * (W * M * t3) := mul_le_mul_of_nonneg_left (hWM t3 h3) hκn
-  have f5 : κ * (W * t5) ≤ κ * (W * M * t5) := mul_le_mul_of_nonneg_left (hWM t5 h5) hκn
   have f4 : κ * sNd * (W * (B * t1)) ≤ κ * sNd * (W * (M * t1)) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_right hBM h1) hW) (by positivity)
-  have f6 : D * (1 + Λ) * Λ ^ 2 * (W * t2) ≤ D * (1 + Λ) * Λ ^ 2 * (W * M * t2) :=
-    mul_le_mul_of_nonneg_left (hWM t2 h2) (by positivity)
-  have f7 : D * Λ ^ 2 * (W * t2) ≤ D * Λ ^ 2 * (W * M * t2) :=
-    mul_le_mul_of_nonneg_left (hWM t2 h2) (by positivity)
   have f8 : D * (1 + Λ) * W * (s2N * B * ((1 + sD) * B * sCP + 1) * t4) ≤
       D * (1 + Λ) * W * (s2N * ((1 + sD) * sCP + 1) * M * t4) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hK2 h4) (by positivity)
@@ -1313,16 +1306,16 @@ private theorem final_estimate {Λ B W D v1 sN sNd s2N s2dN sD sCP t1 t2 t3 t4 t
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right e3 h4) (by positivity)
   have g1 : c1 * (W * M * t1) ≤ (c1 + c2 + κ + c4 + κ + 1) * (W * M * t1) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have g2 : c2 * (W * M * t2) ≤ (c1 + c2 + κ + c4 + κ + 1) * (W * M * t2) :=
+  have g2 : c2 * (W * t2) ≤ (c1 + c2 + κ + c4 + κ + 1) * (W * t2) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have g3 : κ * (W * M * t3) ≤ (c1 + c2 + κ + c4 + κ + 1) * (W * M * t3) :=
+  have g3 : κ * (W * t3) ≤ (c1 + c2 + κ + c4 + κ + 1) * (W * t3) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
   have g4 : c4 * (W * M * t4) ≤ (c1 + c2 + κ + c4 + κ + 1) * (W * M * t4) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have g5 : κ * (W * M * t5) ≤ (c1 + c2 + κ + c4 + κ + 1) * (W * M * t5) :=
+  have g5 : κ * (W * t5) ≤ (c1 + c2 + κ + c4 + κ + 1) * (W * t5) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
   subst hc1 hc2 hc4 hκ
-  linarith [hv, f1, f2, f3, f4, f5, f6, f7, f8, f9, g1, g2, g3, g4, g5]
+  linarith [hv, f1, f4, f8, f9, g1, g2, g3, g4, g5]
 
 end Assembly3
 
@@ -1331,10 +1324,11 @@ solve the equation of `L` in `U` and `u` the homogenized equation, and let `(v�
 on bounded convex patches `Qₙ` with slope `pₙ`, `θₙ` smooth cutoffs with compact support in
 `Qₙ ∩ U` and `Σₙ θₙ ≤ 1`, of overlap at most `N`, with `|∇θₙ| ≤ B`, `|∇²θₙ| ≤ B²` and
 `|Qₙ|^{-1/d} ≤ B`, and `bₙ` bounds of the `Ĥ⁻¹(Qₙ)` norms of `D_pL(Gₙ, ·) - D L̄(pₙ)`. Then the
-`Ĥ⁻¹(U)` norms of `∇u^ε - ∇u` and `D_pL(∇u^ε, ·) - D L̄(∇u)` are at most `C |U|^{-1/2} (1 + B)²`
-times the sum of the five square roots: the correctors, the Hölder term `Σₙ θₙ |∇u - pₙ|²`, the
-overlap term `Σₙ Σₘ θₙ θₘ |Gₘ - Gₙ|²`, the patch flux norms `Σₙ |Qₙ| bₙ²`, and the boundary layer
-term. The constant depends only on `d`, `Λ` and `N`. -/
+`Ĥ⁻¹(U)` norms of `∇u^ε - ∇u` and `D_pL(∇u^ε, ·) - D L̄(∇u)` are at most `C |U|^{-1/2}` times
+`(1 + B)²` times the sum of the corrector and patch flux square roots, plus the other three square
+roots. The five square roots are: the correctors, the Hölder term `Σₙ θₙ |∇u - pₙ|²`, the overlap
+term `Σₙ Σₘ θₙ θₘ |Gₘ - Gₙ|²`, the patch flux norms `Σₙ |Qₙ| bₙ²`, and the boundary layer term.
+The constant depends only on `d`, `Λ` and `N`. -/
 theorem exists_twoScale_core_le [NeZero d] (Λ : ℝ) (N : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (K : ℝ), 1 ≤ K → ∀ (P : Measure (Lagrangian d Λ K)),
       LagrangianLawHypotheses P → ∀ (L : Lagrangian d Λ K) (U : Set (Vec d)), IsOpen U →
@@ -1360,12 +1354,12 @@ theorem exists_twoScale_core_le [NeZero d] (Λ : ℝ) (N : ℕ) :
         (fun x => L.flux (G n x) x - effFlux P (p n)) ≤ ENNReal.ofReal (b n)) →
       vectorHatNegativeSobolevNorm U (fun x => gε x - g x) +
           vectorHatNegativeSobolevNorm U (fun x => L.flux (gε x) x - effFlux P (g x)) ≤
-        ENNReal.ofReal (C * (volume U).toReal ^ ((-1 : ℝ) / 2) * (1 + B) ^ 2 *
-          (Real.sqrt (∑ n ∈ S, ∫ x in Q n, (v n x - dot (p n) x) ^ 2) +
+        ENNReal.ofReal (C * (volume U).toReal ^ ((-1 : ℝ) / 2) *
+          ((1 + B) ^ 2 * (Real.sqrt (∑ n ∈ S, ∫ x in Q n, (v n x - dot (p n) x) ^ 2) +
+              Real.sqrt (∑ n ∈ S, (volume (Q n)).toReal * b n ^ 2)) +
             Real.sqrt (∫ x in U, ∑ n ∈ S, θ n x * euclideanSq (g x - p n)) +
             Real.sqrt (∫ x in U, ∑ n ∈ S, ∑ m ∈ S,
               θ n x * θ m x * euclideanSq (G m x - G n x)) +
-            Real.sqrt (∑ n ∈ S, (volume (Q n)).toReal * b n ^ 2) +
             Real.sqrt (∫ x in U, (1 - ∑ n ∈ S, θ n x) ^ 2 *
               (K + euclideanNorm (effFlux P 0) + euclideanNorm (g x) +
                 ∑ n ∈ S, θ n x * (euclideanNorm (G n x) + euclideanNorm (p n))) ^ 2))) := by
