@@ -2267,6 +2267,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   (`coarseMatrix`, `coarseStar`, `coarseStarInv`). The identities (10.42) and (10.43) are printed for
   every `X`, `X*`; they hold for `X* = 0` and `X = 0` respectively (as (2.13) and (2.14) in Lemma 2.2),
   since in general the average of `S(·, U, X, X*)` is `A*(U)⁻¹X* - X`.
+- Lemma 10.10, (10.45) and (10.46): the characterization of the maximizer is
+  `isResponseMaximizer_iff_firstVariation` (an element of `S(U)` is a maximizer if and only if it
+  satisfies (10.45)), and with `isResponseMaximizer_unique` it is the unique such element up to null
+  sets. The quadratic response (10.46) is `lemma_10_10_quadraticResponse`. Both rest on the symmetry
+  of the bilinear form `X'·A X` (`representativePairing_comm`) and on `X·A X ≥ 0`.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 
