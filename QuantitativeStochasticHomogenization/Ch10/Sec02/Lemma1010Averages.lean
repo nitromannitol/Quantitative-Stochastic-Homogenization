@@ -1,0 +1,314 @@
+import QuantitativeStochasticHomogenization.Ch10.Sec03.Lemma1012
+
+/-!
+# Lemma 10.10: the averages of the maximizer and of its flux, (10.42)-(10.43)
+
+Armstrong–Kuusi–Mourrat, Chapter 10, Section 10.2. Let `S = S(·, D, X, X*)` be the maximizer of (10.20)
+on a bounded open convex domain `D`, with `X = (p, q)` and `X* = (q*, p*)`. Differentiating the quadratic
+representation (10.41) of `J` in `X*` and in `X` (the maximizer gives a lower bound for `J` at the
+perturbed data, with equality at the base point) yields, for general `(X, X*)`,
+
+* `⨍_D S = A*(D)⁻¹ X* - X`, that is
+  `⨍_D S₁ = (A*(D)⁻¹ X*)₁ - p` and `⨍_D S₂ = (A*(D)⁻¹ X*)₂ - q`;
+* `-⨍_D Y·A S = Y·A(D) X - Y·X*` for every constant `Y = (p', q')`.
+
+The relations (10.42) and (10.43) as printed (`A(D) X = -⨍_D A S` and `A*(D)⁻¹ X* = ⨍_D S`) are the
+special cases `X* = 0` and `X = 0` respectively.
+-/
+
+open MeasureTheory
+open scoped Matrix
+
+namespace QSH
+
+variable {d : ℕ} {Λ : ℝ}
+
+/-! ## Elementary algebra -/
+
+private theorem dot_eq_dotProduct_avg (x y : Vec d) : dot x y = x ⬝ᵥ y := rfl
+
+private theorem avg_dot_add_smul_left (x y z : Vec d) (t : ℝ) :
+    dot (x + t • y) z = dot x z + t * dot y z := by
+  simp only [dot_eq_dotProduct_avg, add_dotProduct, smul_dotProduct, smul_eq_mul]
+
+private theorem avg_dot_add_smul_right (x y z : Vec d) (t : ℝ) :
+    dot x (y + t • z) = dot x y + t * dot x z := by
+  simp only [dot_eq_dotProduct_avg, dotProduct_add, dotProduct_smul, smul_eq_mul]
+
+private theorem avg_dot_single_left (i : Fin d) (v : Vec d) : dot (Pi.single i (1 : ℝ)) v = v i := by
+  simp [dot, Pi.single_apply]
+
+private theorem avg_dot_single_right (i : Fin d) (v : Vec d) :
+    dot v (Pi.single i (1 : ℝ)) = v i := by
+  simp [dot, Pi.single_apply]
+
+private theorem avg_dot_zero_left (v : Vec d) : dot (0 : Vec d) v = 0 := by simp [dot]
+
+private theorem avg_dot_zero_right (v : Vec d) : dot v (0 : Vec d) = 0 := by simp [dot]
+
+private theorem average_lin2_avg {μ : Measure (Vec d)} {f g : Vec d → ℝ} (hf : Integrable f μ)
+    (hg : Integrable g μ) (α β : ℝ) :
+    ⨍ x, (α * f x + β * g x) ∂μ = α * ⨍ x, f x ∂μ + β * ⨍ x, g x ∂μ := by
+  simp only [average_eq, smul_eq_mul]
+  rw [integral_add (hf.const_mul α) (hg.const_mul β), integral_const_mul, integral_const_mul]
+  ring
+
+/-- A function `c t + b t²` that is nonnegative for every `t` has `c = 0`. -/
+private theorem eq_zero_of_forall_linear_add_sq_nonneg {c b : ℝ}
+    (h : ∀ t : ℝ, 0 ≤ c * t + b * t ^ 2) : c = 0 := by
+  by_contra hc
+  have hc' : c ≠ 0 := hc
+  have hc2 : 0 < c ^ 2 := by positivity
+  have hs : 0 < (|b| + 1)⁻¹ := by positivity
+  have h1 := h (-c * (|b| + 1)⁻¹)
+  have h2 : b * (|b| + 1)⁻¹ < 1 := by
+    rw [← div_eq_mul_inv, div_lt_one (by positivity)]
+    linarith [le_abs_self b]
+  nlinarith [mul_pos (mul_pos hc2 hs) (sub_pos.2 h2)]
+
+/-- The bilinear form `X'·A X` is linear in `X'`. -/
+private theorem representativePairing_add_smul_left (m : Mat d) (t : ℝ) (p₁ q₁ p₂ q₂ u v : Vec d) :
+    representativePairing m (p₁ + t • p₂) (q₁ + t • q₂) u v =
+      representativePairing m p₁ q₁ u v + t * representativePairing m p₂ q₂ u v := by
+  have hu : (q₁ + t • q₂) - (antisymmetricPart m) *ᵥ (p₁ + t • p₂) =
+      (q₁ - (antisymmetricPart m) *ᵥ p₁) + t • (q₂ - (antisymmetricPart m) *ᵥ p₂) := by
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, smul_sub]
+    abel
+  unfold representativePairing
+  rw [hu]
+  simp only [dot_eq_dotProduct_avg, add_dotProduct, smul_dotProduct, smul_eq_mul]
+  ring
+
+private theorem blockVecDot_blockMatVecMul_comm_of_isSymmetric
+    {A : _root_.Homogenization.BlockMat d} (hA : _root_.Homogenization.IsSymmetricBlockMat A)
+    (X Y : _root_.Homogenization.BlockVec d) :
+    _root_.Homogenization.blockVecDot X (_root_.Homogenization.blockMatVecMul A Y) =
+      _root_.Homogenization.blockVecDot Y (_root_.Homogenization.blockMatVecMul A X) := by
+  have e : ∀ α β, _root_.Homogenization.toFullBlockMat A α β =
+      _root_.Homogenization.blockMatEntry A α β := fun α β => by
+    cases α <;> cases β <;> rfl
+  have hsym : (_root_.Homogenization.toFullBlockMat A).transpose =
+      _root_.Homogenization.toFullBlockMat A := by
+    ext α β
+    simp only [Matrix.transpose_apply, e]
+    exact (hA α β).symm
+  rw [← _root_.Homogenization.dotProduct_toFullBlockVec,
+    ← _root_.Homogenization.dotProduct_toFullBlockVec,
+    _root_.Homogenization.toFullBlockVec_blockMatVecMul,
+    _root_.Homogenization.toFullBlockVec_blockMatVecMul, Matrix.dotProduct_mulVec,
+    ← Matrix.mulVec_transpose, hsym, dotProduct_comm]
+
+/-- The quadratic form of a symmetric block matrix along a line `W + t E`. -/
+private theorem blockQuadratic_add_smul {A : _root_.Homogenization.BlockMat d}
+    (hA : _root_.Homogenization.IsSymmetricBlockMat A)
+    (W E : _root_.Homogenization.BlockVec d) (t : ℝ) :
+    _root_.Homogenization.blockVecDot (W + t • E)
+        (_root_.Homogenization.blockMatVecMul A (W + t • E)) =
+      _root_.Homogenization.blockVecDot W (_root_.Homogenization.blockMatVecMul A W) +
+        2 * t * _root_.Homogenization.blockVecDot E (_root_.Homogenization.blockMatVecMul A W) +
+        t ^ 2 * _root_.Homogenization.blockVecDot E (_root_.Homogenization.blockMatVecMul A E) := by
+  have hc := blockVecDot_blockMatVecMul_comm_of_isSymmetric hA W E
+  simp only [_root_.Homogenization.blockMatVecMul_add, _root_.Homogenization.blockMatVecMul_smul,
+    _root_.Homogenization.blockVecDot_add_left, _root_.Homogenization.blockVecDot_add_right,
+    _root_.Homogenization.blockVecDot_smul_left, _root_.Homogenization.blockVecDot_smul_right, hc]
+  ring
+
+/-! ## The averages -/
+
+namespace GeneralCoefficientField
+
+variable (a : GeneralCoefficientField d Λ) (D : _root_.Homogenization.Book.Ch02.Domain d)
+
+private theorem integrable_dot_left (e : Vec d) {T : Vec d → Vec d}
+    (hT : MemLp T 2 (volume.restrict (D : Set (Vec d)))) :
+    Integrable (fun x => dot e (T x)) (volume.restrict (D : Set (Vec d))) := by
+  unfold dot
+  exact integrable_finsetSum _ fun i _ =>
+    ((_root_.Homogenization.memScalarL2_coord_of_memVectorL2 hT i).integrable
+      (by norm_num)).const_mul (e i)
+
+private theorem integrable_response_integrand_avg (p q qs ps : Vec d) {S₁ S₂ : Vec d → Vec d}
+    (hS₁ : MemLp S₁ 2 (volume.restrict (D : Set (Vec d))))
+    (hS₂ : MemLp S₂ 2 (volume.restrict (D : Set (Vec d)))) :
+    Integrable (fun x => -(1 / 2 : ℝ) * representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
+      representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x)))
+      (volume.restrict (D : Set (Vec d))) :=
+  (((a.integrable_representativePairing hS₁ hS₂ hS₁ hS₂).const_mul _).sub
+    (a.integrable_representativePairing (memLp_const p) (memLp_const q) hS₁ hS₂)).add
+    ((integrable_dot_left D qs hS₁).add (integrable_dot_left D ps hS₂))
+
+/-- **Lemma 10.10, (10.43) in general form**: for the maximizer `S = S(·, D, X, X*)` and constants
+`E = (e₁, e₂)`, `⨍_D E·S = E·A*(D)⁻¹X* - E·X`. -/
+theorem average_dot_eq_of_isResponseMaximizer {p q qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂) (e₁ e₂ : Vec d) :
+    ⨍ x in (D : Set (Vec d)), (dot e₁ (S₁ x) + dot e₂ (S₂ x)) =
+      _root_.Homogenization.blockVecDot (e₁, e₂)
+          (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)) -
+        (dot p e₁ + dot q e₂) := by
+  have hS₁ : MemLp S₁ 2 (volume.restrict (D : Set (Vec d))) := hS.1.1.1
+  have hS₂ : MemLp S₂ 2 (volume.restrict (D : Set (Vec d))) := hS.1.2.1.1
+  have hI := a.integrable_response_integrand_avg D p q qs ps hS₁ hS₂
+  have hg : Integrable (fun x => dot e₁ (S₁ x) + dot e₂ (S₂ x))
+      (volume.restrict (D : Set (Vec d))) :=
+    (integrable_dot_left D e₁ hS₁).add (integrable_dot_left D e₂ hS₂)
+  have hrv : ∀ t : ℝ, a.responseValue D p q (qs + t • e₁) (ps + t • e₂) S₁ S₂ =
+      a.responseValue D p q qs ps S₁ S₂ +
+        t * ⨍ x in (D : Set (Vec d)), (dot e₁ (S₁ x) + dot e₂ (S₂ x)) := by
+    intro t
+    have h := average_lin2_avg hI hg 1 t
+    simp only [one_mul] at h
+    unfold responseValue
+    rw [← h]
+    congr 1
+    funext x
+    simp only [avg_dot_add_smul_left]
+    ring
+  have hle : ∀ t : ℝ, a.responseValue D p q (qs + t • e₁) (ps + t • e₂) S₁ S₂ ≤
+      a.doubleJ D p q (qs + t • e₁) (ps + t • e₂) := fun t => by
+    obtain ⟨T₁, T₂, hT⟩ := a.exists_isResponseMaximizer D p q (qs + t • e₁) (ps + t • e₂)
+    rw [a.doubleJ_eq_responseValue D hT]
+    exact hT.2 S₁ S₂ hS.1
+  have hJ0 := a.doubleJ_eq_responseValue D hS
+  have hB := a.isSymmetricBlockMat_coarseStarInv D
+  have hquad : ∀ t : ℝ, a.doubleJ D p q (qs + t • e₁) (ps + t • e₂) =
+      a.doubleJ D p q qs ps +
+        t * (_root_.Homogenization.blockVecDot (e₁, e₂)
+              (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)) -
+            (dot p e₁ + dot q e₂)) +
+        t ^ 2 * ((1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (e₁, e₂)
+              (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (e₁, e₂))) := by
+    intro t
+    rw [a.lemma_10_10_quadratic D p q (qs + t • e₁) (ps + t • e₂),
+      a.lemma_10_10_quadratic D p q qs ps]
+    have hW : ((qs + t • e₁, ps + t • e₂) : Vec d × Vec d) = (qs, ps) + t • (e₁, e₂) := rfl
+    rw [hW, blockQuadratic_add_smul hB, avg_dot_add_smul_right, avg_dot_add_smul_right]
+    ring
+  have hc := eq_zero_of_forall_linear_add_sq_nonneg
+    (c := _root_.Homogenization.blockVecDot (e₁, e₂)
+            (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)) -
+          (dot p e₁ + dot q e₂) - ⨍ x in (D : Set (Vec d)), (dot e₁ (S₁ x) + dot e₂ (S₂ x)))
+    (b := (1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (e₁, e₂)
+            (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (e₁, e₂))) fun t => by
+    have h := hle t
+    rw [hrv t, hquad t, hJ0] at h
+    linarith
+  linarith
+
+/-- **Lemma 10.10, (10.43) in general form, first component**: `⨍_D S₁ = (A*(D)⁻¹X*)₁ - p`. -/
+theorem lemma_10_10_average_fst_general {p q qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂) (i : Fin d) :
+    ⨍ x in (D : Set (Vec d)), S₁ x i =
+      (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).1 i - p i := by
+  have h := a.average_dot_eq_of_isResponseMaximizer D hS (Pi.single i 1) 0
+  have hf : (fun x => dot (Pi.single i (1 : ℝ)) (S₁ x) + dot (0 : Vec d) (S₂ x)) =
+      fun x => S₁ x i := by
+    funext x
+    rw [avg_dot_single_left, avg_dot_zero_left, add_zero]
+  have hb : _root_.Homogenization.blockVecDot (Pi.single i (1 : ℝ), (0 : Vec d))
+      (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)) =
+      (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).1 i := by
+    simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.vecDot, Pi.single_apply]
+  rw [hf] at h
+  rw [h, hb, avg_dot_single_right, avg_dot_zero_right]
+  ring
+
+/-- **Lemma 10.10, (10.43) in general form, second component**: `⨍_D S₂ = (A*(D)⁻¹X*)₂ - q`. -/
+theorem lemma_10_10_average_snd_general {p q qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂) (i : Fin d) :
+    ⨍ x in (D : Set (Vec d)), S₂ x i =
+      (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).2 i - q i := by
+  have h := a.average_dot_eq_of_isResponseMaximizer D hS 0 (Pi.single i 1)
+  have hf : (fun x => dot (0 : Vec d) (S₁ x) + dot (Pi.single i (1 : ℝ)) (S₂ x)) =
+      fun x => S₂ x i := by
+    funext x
+    rw [avg_dot_single_left, avg_dot_zero_left, zero_add]
+  have hb : _root_.Homogenization.blockVecDot ((0 : Vec d), Pi.single i (1 : ℝ))
+      (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)) =
+      (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).2 i := by
+    simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.vecDot, Pi.single_apply]
+  rw [hf] at h
+  rw [h, hb, avg_dot_single_right, avg_dot_zero_right]
+  ring
+
+/-- **Lemma 10.10, (10.43)**: for the maximizer `S = S(·, D, 0, X*)`, `⨍_D S = A*(D)⁻¹ X*`. This is
+the general relation `⨍_D S = A*(D)⁻¹ X* - X` at `X = 0`. -/
+theorem lemma_10_10_average {qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D 0 0 qs ps S₁ S₂) :
+    (∀ i, ⨍ x in (D : Set (Vec d)), S₁ x i =
+        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).1 i) ∧
+      ∀ i, ⨍ x in (D : Set (Vec d)), S₂ x i =
+        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).2 i :=
+  ⟨fun i => by rw [a.lemma_10_10_average_fst_general D hS i, Pi.zero_apply, sub_zero],
+    fun i => by rw [a.lemma_10_10_average_snd_general D hS i, Pi.zero_apply, sub_zero]⟩
+
+/-- **Lemma 10.10, (10.42) in general form**: for the maximizer `S = S(·, D, X, X*)` and every constant
+`Y = (p', q')`, `-⨍_D Y·A S = Y·A(D) X - Y·X*`. -/
+theorem lemma_10_10_fluxAverage_general {p q qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂) (p' q' : Vec d) :
+    -⨍ x in (D : Set (Vec d)), representativePairing (a x) p' q' (S₁ x) (S₂ x) =
+      _root_.Homogenization.blockVecDot (p', q')
+          (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p, q)) -
+        (dot p' qs + dot q' ps) := by
+  have hS₁ : MemLp S₁ 2 (volume.restrict (D : Set (Vec d))) := hS.1.1.1
+  have hS₂ : MemLp S₂ 2 (volume.restrict (D : Set (Vec d))) := hS.1.2.1.1
+  have hI := a.integrable_response_integrand_avg D p q qs ps hS₁ hS₂
+  have hh : Integrable (fun x => representativePairing (a x) p' q' (S₁ x) (S₂ x))
+      (volume.restrict (D : Set (Vec d))) :=
+    a.integrable_representativePairing (memLp_const p') (memLp_const q') hS₁ hS₂
+  have hrv : ∀ t : ℝ, a.responseValue D (p + t • p') (q + t • q') qs ps S₁ S₂ =
+      a.responseValue D p q qs ps S₁ S₂ +
+        (-t) * ⨍ x in (D : Set (Vec d)), representativePairing (a x) p' q' (S₁ x) (S₂ x) := by
+    intro t
+    have h := average_lin2_avg hI hh 1 (-t)
+    simp only [one_mul] at h
+    unfold responseValue
+    rw [← h]
+    congr 1
+    funext x
+    rw [representativePairing_add_smul_left]
+    ring
+  have hle : ∀ t : ℝ, a.responseValue D (p + t • p') (q + t • q') qs ps S₁ S₂ ≤
+      a.doubleJ D (p + t • p') (q + t • q') qs ps := fun t => by
+    obtain ⟨T₁, T₂, hT⟩ := a.exists_isResponseMaximizer D (p + t • p') (q + t • q') qs ps
+    rw [a.doubleJ_eq_responseValue D hT]
+    exact hT.2 S₁ S₂ hS.1
+  have hJ0 := a.doubleJ_eq_responseValue D hS
+  have hA := a.isSymmetricBlockMat_coarseMatrix D
+  have hquad : ∀ t : ℝ, a.doubleJ D (p + t • p') (q + t • q') qs ps =
+      a.doubleJ D p q qs ps +
+        t * (_root_.Homogenization.blockVecDot (p', q')
+              (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p, q)) -
+            (dot p' qs + dot q' ps)) +
+        t ^ 2 * ((1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (p', q')
+              (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p', q'))) := by
+    intro t
+    rw [a.lemma_10_10_quadratic D (p + t • p') (q + t • q') qs ps,
+      a.lemma_10_10_quadratic D p q qs ps]
+    have hW : ((p + t • p', q + t • q') : Vec d × Vec d) = (p, q) + t • (p', q') := rfl
+    rw [hW, blockQuadratic_add_smul hA, avg_dot_add_smul_left, avg_dot_add_smul_left]
+    ring
+  have hc := eq_zero_of_forall_linear_add_sq_nonneg
+    (c := _root_.Homogenization.blockVecDot (p', q')
+            (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p, q)) -
+          (dot p' qs + dot q' ps) +
+        ⨍ x in (D : Set (Vec d)), representativePairing (a x) p' q' (S₁ x) (S₂ x))
+    (b := (1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (p', q')
+            (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p', q'))) fun t => by
+    have h := hle t
+    rw [hrv t, hquad t, hJ0] at h
+    linarith
+  linarith
+
+/-- **Lemma 10.10, (10.42)**: for the maximizer `S = S(·, D, X, 0)`, `A(D) X = -⨍_D A S`, tested
+against every constant `Y = (p', q')`. This is the general relation at `X* = 0`. -/
+theorem lemma_10_10_fluxAverage {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D p q 0 0 S₁ S₂) (p' q' : Vec d) :
+    -⨍ x in (D : Set (Vec d)), representativePairing (a x) p' q' (S₁ x) (S₂ x) =
+      _root_.Homogenization.blockVecDot (p', q')
+        (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p, q)) := by
+  rw [a.lemma_10_10_fluxAverage_general D hS, avg_dot_zero_right, avg_dot_zero_right]
+  ring
+
+end GeneralCoefficientField
+
+end QSH
