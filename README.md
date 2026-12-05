@@ -93,14 +93,14 @@ declaration and module. By chapter:
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 2 | 2 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 6 | 0 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 8 | 0 |
 | 11 | Nonlinear Equations | 12 | 9 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **89** | **26** |
+| | **Total** | **226** | **91** | **26** |
 
 **Proved.**
 
@@ -122,7 +122,7 @@ declaration and module. By chapter:
   Lemma 5.10, Definition 5.23, Lemma 5.24 and
   Lemmas 5.27 to 5.30.
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemma 8.9,
-  Definition 10.2, Proposition 10.3 and Lemmas 10.9, 10.10, 10.12 and 10.13.
+  Definition 10.2, Proposition 10.3 and Lemmas 10.5, 10.7, 10.9, 10.10, 10.12 and 10.13.
 - **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
   equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
   convex sets), the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
@@ -201,7 +201,7 @@ declaration and module. By chapter:
   For a constant symmetric matrix `1 ≤ A ≤ Λ` the same holds on `Q_s`, `s ≤ r/(2√Λ)`, by the
   change of variables `A = M Mᵀ`. The affine improvement step on cylinders and the iteration
   of Lemma 3.4 then give Lemma 8.11 for `k = 1` and Lemma 8.9.
-  Chapter 10 has the six results above; (10.42)–(10.43) of Lemma 10.10 hold as printed only
+  Chapter 10 has the eight results above; (10.42)–(10.43) of Lemma 10.10 hold as printed only
   for `X* = 0`, resp. `X = 0`, and are proved in that form and in general.
   Chapter 11 has Sections 11.1 to 11.3 and Lemmas 11.11 and 11.12; Theorem 11.10 and
   Section 11.5 are not proved yet.

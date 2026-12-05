@@ -2260,7 +2260,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   sequence: the integrand is `½ (a∇u - g)·s⁻¹(a∇u - g) ≥ (2 max(Λ,1))⁻¹ |a∇u - g|²`, so the
   minimizing sequence converges to `a∇u` in `L²(U)`.
 
-## Section 10.2: Lemma 10.9 and Lemma 10.10 (`Ch10/Sec02/`)
+## Section 10.2: Lemmas 10.5, 10.7, 10.9 and 10.10 (`Ch10/Sec02/`)
 
 - The results of Section 10.2 are proved on bounded open convex domains (the domains
   `Homogenization.Book.Ch02.Domain` of the coarse-graining library), which include the cubes used in
@@ -2274,6 +2274,17 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `X* = (q*, p*)` as in (10.21), and `S(·, U, X, X*)` is `IsResponseMaximizer` (`Ch10/Sec02/Quantities.lean`).
   On a domain of the library they are the library's doubled response space, doubled `μ` and doubled
   response functional (`isResponseField_iff`, `doubleMu_eq`, `doubleJ_eq`).
+- Lemma 10.5 and Exercise 10.6: `lemma_10_5`, for a general field `a` equal a.e. on the domain to a
+  symmetric field `b` (equivalently, `a` symmetric a.e. there): `μ(U, p, q)` and `μ*(U, q, p)` both equal
+  `μ(U, p) + μ*(U, q)` (`dirichletEnergy b U p + dualEnergy b U q`). The proof splits `A(p, q)` for a
+  symmetric matrix as `A(p, 0) + A(0, q)` and uses the first variations of the minimizer of (1.7) and
+  the maximizer of (2.1).
+- Lemma 10.7: `lemma_10_7` (`J(U, X, X*) = μ(U, X) + μ*(U, X*) − X·X*`), (10.23)
+  (`doubleMuStar_eq_doubleJ`: `μ*(U, X*) = J(U, 0, X*)`), and `μ(U, X) = ½ X·A(U)X`,
+  `μ*(U, X*) = ½ X*·A*(U)⁻¹X*` (`doubleMu_eq_half_coarseMatrix`, `doubleMuStar_eq_half_coarseStarInv`).
+  The maximizer of (10.16) and the minimizer of (10.15) are `IsMuStarMaximizer` and `IsMuMinimizer`;
+  their difference is `S(·, U, X, X*)` (`lemma_10_7_maximizer`), and a maximizer of (10.16) exists
+  (`exists_isMuStarMaximizer`).
 - Lemma 10.9: `A(U)` and `A*(U)` are `IsSolutionOn (fun x => a x) U` and
   `IsSolutionOn (fun x => (a x)ᵀ) U` (tested on `H¹₀(U)`), and (10.37) is stated with a.e. equalities,
   the elements of `S(U)` being fields up to null sets.
