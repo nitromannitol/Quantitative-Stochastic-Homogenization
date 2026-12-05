@@ -204,7 +204,7 @@ declaration and module. By chapter:
   of Lemma 3.4 then give Lemma 8.11 for `k = 1` and Lemma 8.9.
   Chapter 10 has the eight results above; (10.42)–(10.43) of Lemma 10.10 hold as printed only
   for `X* = 0`, resp. `X = 0`, and are proved in that form and in general.
-  Chapter 11 has Sections 11.1 to 11.4; Section 11.5 is not proved yet.
+  Chapter 11 has Sections 11.1 to 11.4 and Proposition 11.14; Theorem 11.13 is not proved yet.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
   results of Appendices B and C are in progress.
 

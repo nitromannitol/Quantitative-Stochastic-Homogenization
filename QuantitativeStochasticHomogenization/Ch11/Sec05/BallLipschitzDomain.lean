@@ -29,16 +29,16 @@ namespace BallChart
 def householder (v : Vec d) : Matrix (Fin d) (Fin d) ℝ :=
   1 - (2 / dot v v) • Matrix.vecMulVec v v
 
-theorem dot_add_right (u v w : Vec d) : dot u (v + w) = dot u v + dot u w := by
+private theorem dot_add_right (u v w : Vec d) : dot u (v + w) = dot u v + dot u w := by
   simp [dot, mul_add, Finset.sum_add_distrib]
 
-theorem dot_comm (u v : Vec d) : dot u v = dot v u := by
+private theorem dot_comm (u v : Vec d) : dot u v = dot v u := by
   simp [dot, mul_comm]
 
-theorem dot_unitVector_right (i : Fin d) (q : Vec d) : dot q (unitVector i) = q i := by
+private theorem dot_unitVector_right (i : Fin d) (q : Vec d) : dot q (unitVector i) = q i := by
   simp [dot, unitVector, Pi.single_apply]
 
-theorem householder_mulVec (v y : Vec d) :
+private theorem householder_mulVec (v y : Vec d) :
     householder v *ᵥ y = y - (2 / dot v v * dot v y) • v := by
   rw [householder, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
     Matrix.vecMulVec_mulVec]
@@ -47,7 +47,7 @@ theorem householder_mulVec (v y : Vec d) :
     smul_eq_mul, dot, dotProduct]
   ring
 
-theorem householder_mul_self (v : Vec d) : householder v * householder v = 1 := by
+private theorem householder_mul_self (v : Vec d) : householder v * householder v = 1 := by
   by_cases hv : dot v v = 0
   · simp [householder, hv]
   · have h : Matrix.vecMulVec v v * Matrix.vecMulVec v v = dot v v • Matrix.vecMulVec v v := by
@@ -64,7 +64,7 @@ theorem householder_mul_self (v : Vec d) : householder v * householder v = 1 := 
     field_simp
     ring
 
-theorem householder_mem (v : Vec d) :
+private theorem householder_mem (v : Vec d) :
     householder v ∈ Matrix.orthogonalGroup (Fin d) ℝ := by
   rw [Matrix.mem_orthogonalGroup_iff']
   have hsymm : (householder v)ᵀ = householder v := by
@@ -107,7 +107,7 @@ theorem householder_mulVec_unit (i : Fin d) {u : Vec d} (hu : dot u u = 1) :
     rw [this, one_smul, hv]
     abel
 
-theorem euclideanSq_mulVec_of_mem_orthogonalGroup {Q : Matrix (Fin d) (Fin d) ℝ}
+private theorem euclideanSq_mulVec_of_mem_orthogonalGroup {Q : Matrix (Fin d) (Fin d) ℝ}
     (hQ : Q ∈ Matrix.orthogonalGroup (Fin d) ℝ) (v : Vec d) :
     euclideanSq (Q *ᵥ v) = euclideanSq v := by
   unfold euclideanSq dot
@@ -115,29 +115,29 @@ theorem euclideanSq_mulVec_of_mem_orthogonalGroup {Q : Matrix (Fin d) (Fin d) �
   rw [Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose, Matrix.vecMul_vecMul,
     (Matrix.mem_orthogonalGroup_iff' (Fin d) ℝ).1 hQ, Matrix.vecMul_one]
 
-theorem euclideanSq_nonneg (v : Vec d) : 0 ≤ euclideanSq v := by
+private theorem euclideanSq_nonneg (v : Vec d) : 0 ≤ euclideanSq v := by
   unfold euclideanSq dot
   exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
 
-theorem euclideanSq_smul (c : ℝ) (v : Vec d) : euclideanSq (c • v) = c ^ 2 * euclideanSq v := by
+private theorem euclideanSq_smul (c : ℝ) (v : Vec d) : euclideanSq (c • v) = c ^ 2 * euclideanSq v := by
   simp [euclideanSq, dot, Finset.mul_sum, sq, mul_mul_mul_comm]
 
-theorem mem_ball_iff {z y : Vec d} {r : ℝ} (hr : 0 < r) :
+private theorem mem_ball_iff {z y : Vec d} {r : ℝ} (hr : 0 < r) :
     y ∈ ball z r ↔ euclideanSq (y - z) < r ^ 2 := by
   simp only [ball, mem_ofPred_eq, euclideanNorm]
   exact Real.sqrt_lt' hr
 
-theorem continuous_euclideanSq_sub (z : Vec d) :
+private theorem continuous_euclideanSq_sub (z : Vec d) :
     Continuous fun y : Vec d => euclideanSq (y - z) := by
   unfold euclideanSq dot
   fun_prop
 
-theorem isOpen_ball (z : Vec d) (r : ℝ) : IsOpen (ball z r) := by
+private theorem isOpen_ball (z : Vec d) (r : ℝ) : IsOpen (ball z r) := by
   have h : ball z r = {y | euclideanNorm (y - z) < r} := rfl
   rw [h]
   exact isOpen_lt ((continuous_euclideanSq_sub z).sqrt) continuous_const
 
-theorem isConnected_ball (z : Vec d) {r : ℝ} (hr : 0 < r) : IsConnected (ball z r) := by
+private theorem isConnected_ball (z : Vec d) {r : ℝ} (hr : 0 < r) : IsConnected (ball z r) := by
   have hz : z ∈ ball z r := by
     rw [mem_ball_iff hr, sub_self]
     simpa [euclideanSq, dot] using pow_pos hr 2
@@ -173,20 +173,20 @@ def sqExcept (i : Fin d) (w : {j : Fin d // j ≠ i} → ℝ) : ℝ := ∑ j, w 
 /-- The `ℓ¹` norm of the horizontal coordinates. -/
 def absSum (i : Fin d) (w : {j : Fin d // j ≠ i} → ℝ) : ℝ := ∑ j, |w j|
 
-theorem absSum_nonneg (i : Fin d) (w : {j : Fin d // j ≠ i} → ℝ) : 0 ≤ absSum i w :=
+private theorem absSum_nonneg (i : Fin d) (w : {j : Fin d // j ≠ i} → ℝ) : 0 ≤ absSum i w :=
   Finset.sum_nonneg fun _ _ => abs_nonneg _
 
-theorem continuous_absSum (i : Fin d) : Continuous (absSum i) := by
+private theorem continuous_absSum (i : Fin d) : Continuous (absSum i) := by
   unfold absSum
   fun_prop
 
-theorem euclideanSq_eq (i : Fin d) (p : Vec d) :
+private theorem euclideanSq_eq (i : Fin d) (p : Vec d) :
     euclideanSq p = p i ^ 2 + sqExcept i (coordsExcept i p) := by
   unfold euclideanSq dot sqExcept coordsExcept
   rw [Fintype.sum_eq_add_sum_subtype_ne _ i]
   simp [sq]
 
-theorem sqExcept_le_absSum_sq (i : Fin d) (w : {j : Fin d // j ≠ i} → ℝ) :
+private theorem sqExcept_le_absSum_sq (i : Fin d) (w : {j : Fin d // j ≠ i} → ℝ) :
     sqExcept i w ≤ absSum i w ^ 2 := by
   calc sqExcept i w = ∑ j, |w j| ^ 2 := by simp [sqExcept]
     _ ≤ ∑ j, |w j| * absSum i w := Finset.sum_le_sum fun j _ => by
@@ -196,7 +196,7 @@ theorem sqExcept_le_absSum_sq (i : Fin d) (w : {j : Fin d // j ≠ i} → ℝ) :
             (Finset.mem_univ j)) (abs_nonneg _)
     _ = absSum i w ^ 2 := by rw [← Finset.sum_mul, sq]; rfl
 
-theorem abs_sqExcept_sub_le (i : Fin d) (a b : {j : Fin d // j ≠ i} → ℝ) {D : ℝ}
+private theorem abs_sqExcept_sub_le (i : Fin d) (a b : {j : Fin d // j ≠ i} → ℝ) {D : ℝ}
     (hD : ∀ j, |a j - b j| ≤ D) :
     |sqExcept i a - sqExcept i b| ≤ D * (absSum i a + absSum i b) := by
   calc |sqExcept i a - sqExcept i b| = |∑ j, (a j - b j) * (a j + b j)| := by
@@ -210,7 +210,7 @@ theorem abs_sqExcept_sub_le (i : Fin d) (a b : {j : Fin d // j ≠ i} → ℝ) {
     _ = D * (absSum i a + absSum i b) := by
         rw [absSum, absSum, ← Finset.sum_add_distrib, Finset.mul_sum]
 
-theorem abs_sqrt_sub_sqrt_mul_le {r A B : ℝ} (hr : 0 < r) (hA : r ^ 2 / 4 ≤ A)
+private theorem abs_sqrt_sub_sqrt_mul_le {r A B : ℝ} (hr : 0 < r) (hA : r ^ 2 / 4 ≤ A)
     (hB : r ^ 2 / 4 ≤ B) : |√A - √B| * r ≤ |A - B| := by
   have hA0 : 0 ≤ A := by nlinarith
   have hB0 : 0 ≤ B := by nlinarith
@@ -223,7 +223,7 @@ theorem abs_sqrt_sub_sqrt_mul_le {r A B : ℝ} (hr : 0 < r) (hA : r ^ 2 / 4 ≤ 
   rw [h, abs_mul, abs_of_nonneg (by positivity : 0 ≤ √A + √B)]
   exact mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
 
-theorem sq_add_lt_iff {t s r : ℝ} (ht : t < 0) :
+private theorem sq_add_lt_iff {t s r : ℝ} (ht : t < 0) :
     t ^ 2 + s < r ^ 2 ↔ -√(r ^ 2 - s) < t := by
   rw [neg_lt, Real.lt_sqrt (neg_nonneg.2 ht.le), neg_sq]
   constructor <;> intro h <;> linarith
