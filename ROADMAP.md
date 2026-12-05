@@ -485,7 +485,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 11.10 |  | not started |
+| Theorem 11.10 |  | proved (`theorem_11_10`, module `Ch11/Sec04/Theorem1110.lean`; `α` is chosen after `U` (the Meyers exponent of `U` enters), the norms are the normalized `Ĥ⁻¹(U)` norms and the estimate holds for almost every `L`, see CORRESPONDENCE.md) |
 | Lemma 11.11 |  | proved (`lemma_11_11`, module `Ch11/Sec04/Lemma1111.lean`; the deviation of `μ` from `L̄` at each scale is defined in `Ch11/Sec04/ScaleDeviation.lean`; the proof bounds the small scales deterministically, see CORRESPONDENCE.md) |
 | Lemma 11.12 |  | proved (`lemma_11_12`, module `Ch11/Sec04/Lemma1112.lean`; (11.74) is `lemma_11_12_meyers`, module `Ch11/Sec04/Lemma1112Meyers.lean`; `D L̄` is `effFlux`, module `Ch11/Sec04/EffectiveFlux.lean`; (11.75) is proved by difference quotients and the De Giorgi–Nash–Moser estimate, see CORRESPONDENCE.md) |
 
