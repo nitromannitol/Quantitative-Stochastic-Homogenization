@@ -37,10 +37,12 @@ def rescale (L : Lagrangian d Λ K) (c : ℝ) (hc : c ≠ 0) : Lagrangian d Λ K
   growth_lower p x := L.growth_lower p (c • x)
   growth_upper p x := L.growth_upper p (c • x)
 
+/-- The rescaled Lagrangian evaluated at `(p, x)` is `L` evaluated at `(p, c x)`. -/
 theorem rescale_apply (L : Lagrangian d Λ K) {c : ℝ} (hc : c ≠ 0) (p x : Vec d) :
     (L.rescale c hc).toFun p x = L.toFun p (c • x) :=
   rfl
 
+/-- The flux of the rescaled Lagrangian at `(p, x)` is the flux of `L` at `(p, c x)`. -/
 theorem flux_rescale (L : Lagrangian d Λ K) {c : ℝ} (hc : c ≠ 0) (p x : Vec d) :
     (L.rescale c hc).flux p x = L.flux p (c • x) :=
   rfl
