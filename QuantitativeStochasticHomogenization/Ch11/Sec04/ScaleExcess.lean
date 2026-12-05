@@ -22,7 +22,7 @@ namespace QSH
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 /-- Replacing a random variable by its positive part does not change the stochastic bound. -/
-theorem OsBound.max_zero {X : Ω → ℝ} {s θ : ℝ} (h : OsBound P X s θ) :
+private theorem osBound_zero_max {X : Ω → ℝ} {s θ : ℝ} (h : OsBound P X s θ) :
     OsBound P (fun ω => max 0 (X ω)) s θ := by
   obtain ⟨hX, hs, hθ, hint⟩ := h
   refine ⟨measurable_const.max hX, hs, hθ, ?_⟩
@@ -33,7 +33,7 @@ theorem OsBound.max_zero {X : Ω → ℝ} {s θ : ℝ} (h : OsBound P X s θ) :
 /-- **The random variable `X_s` of (11.82)**: if `Y m - A 3^{-γ m} ≤ O₁(A 3^{-σ m})` for every `m`
 with `s < σ`, then `X := Σₘ (3^{ms} (Y m - A 3^{-γ m}))₊` is `O₁(C A)`, with `C` depending only on
 `s` and `σ`, and almost surely `Y m ≤ A 3^{-γ m} + 3^{-ms} X` for every `m`. -/
-theorem exists_osBound_scaleExcess {s σ : ℝ} (hs : 0 ≤ s) (hsσ : s < σ) :
+theorem exists_osBound_scaleExcess {s σ : ℝ} (hsσ : s < σ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
       (A γ : ℝ), 0 < A → ∀ Y : ℕ → Ω → ℝ,
       (∀ m : ℕ, OsBound P (fun ω => Y m ω - A * (3 : ℝ) ^ (-((m : ℝ) * γ))) 1
@@ -41,7 +41,6 @@ theorem exists_osBound_scaleExcess {s σ : ℝ} (hs : 0 ≤ s) (hsσ : s < σ) :
       ∃ X : Ω → ℝ, Measurable X ∧ (∀ ω, 0 ≤ X ω) ∧ OsBound P X 1 (C * A) ∧
         ∀ᵐ ω ∂P, ∀ m : ℕ,
           Y m ω ≤ A * (3 : ℝ) ^ (-((m : ℝ) * γ)) + (3 : ℝ) ^ (-((m : ℝ) * s)) * X ω := by
-  have _ := hs
   have hr0 : 0 < (3 : ℝ) ^ (s - σ) := Real.rpow_pos_of_pos (by norm_num) _
   have hr1 : (3 : ℝ) ^ (s - σ) < 1 :=
     Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
@@ -59,8 +58,8 @@ theorem exists_osBound_scaleExcess {s σ : ℝ} (hs : 0 ≤ s) (hsσ : s < σ) :
   have hZ0 : ∀ m ω, 0 ≤ Z m ω := fun m ω => le_max_left _ _
   have hZb : ∀ m, OsBound P (Z m) 1 (A * r ^ m) := by
     intro m
-    have h1 := ((hY m).const_mul (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 3)
-      ((m : ℝ) * s))).max_zero
+    have h1 := osBound_zero_max ((hY m).const_mul
+      (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 3) ((m : ℝ) * s)))
     have h2 : (3 : ℝ) ^ ((m : ℝ) * s) * (A * (3 : ℝ) ^ (-((m : ℝ) * σ))) = A * r ^ m := by
       rw [← hpow m]
       ring
