@@ -91,7 +91,7 @@ declaration and module. By chapter:
 | 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
-| 8 | Estimates for Parabolic Problems | 19 | 1 | 1 |
+| 8 | Estimates for Parabolic Problems | 19 | 2 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 3 | 1 |
 | 11 | Nonlinear Equations | 12 | 8 | 1 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **84** | **27** |
+| | **Total** | **226** | **85** | **27** |
 
 **Proved.**
 
@@ -189,13 +189,15 @@ declaration and module. By chapter:
   at unit ellipticity.
   Lemma 6.1 is proved for every `Λ ≥ 1`. Proposition 6.2 and Lemma 7.2 remain in progress.
   Chapter 9 has no proved result.
-  Chapter 8 has proved Lemma 8.1 and the cylinder oscillation restriction used in Lemma 8.9.
+  Chapter 8 has proved Lemmas 8.1 and 8.9, and Lemma 8.11 for `k = 1`.
   For the identity coefficient, the weak caloric function on the unit cylinder has a continuous
   heat-kernel representation on the inner cylinder, with spatial equality at the terminal time.
   The representative is `C¹` and its first derivative is controlled by the unit-cylinder
   `L¹` norm of the datum. On every cylinder `Q_r`, one affine function approximates it on
   each `Q_s`, `s ≤ r/2`, with error `C (s/r)²` times the normalized `L²(Q_r)` norm.
-  Constant matrices, caloric comparison and iteration for Lemma 8.9 remain open.
+  For a constant symmetric matrix `1 ≤ A ≤ Λ` the same holds on `Q_s`, `s ≤ r/(2√Λ)`, by the
+  change of variables `A = M Mᵀ`. The affine improvement step on cylinders and the iteration
+  of Lemma 3.4 then give Lemma 8.11 for `k = 1` and Lemma 8.9.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
   Chapter 11 has Sections 11.1 to 11.3, Lemma 11.11 and (11.74); the estimate (11.75),
   Theorem 11.10 and Section 11.5 are not proved yet.
