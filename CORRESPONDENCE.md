@@ -2590,4 +2590,24 @@ side is $O(L^{-2})$.
   symmetric matrix `A = linearizationMatrix` (`Ch11/Sec04/LinearizationMatrix.lean`), which
   satisfies `I ≤ A ≤ (2Λ₀ + 1)² I`, `Λ₀ = max(Λ², 1)`, by the quadratic bounds of `L̄`. Then
   `u` solves the linear equation with the coefficient field `A(∇u(x))`, and Theorem C.7 gives
-  (11.74) for `δ > 0` and Lemma C.8 for `δ = 0`. The estimate (11.75) is not proved yet.
+  (11.74) for `δ > 0` and Lemma C.8 for `δ = 0`.
+- Lemma 11.12 (`lemma_11_12`, module `Ch11/Sec04/Lemma1112.lean`): the first conjunct is
+  `lemma_11_12_meyers`. In (11.75), `∇u` is an almost everywhere class and `[∇u]_{C^{0,β}}` a
+  pointwise seminorm (`holderSeminorm`), so the statement asserts a representative `g'` of the weak
+  gradient on `B_{R/2}`; `L^∞` is the essential supremum of the Euclidean norm
+  (`PDE.eLpMeanNormOn _ ⊤`), and the infimum over the affine functions is a real `⨅` over
+  `(q, c) ∈ ℝᵈ × ℝ`; `β ≤ 1` is not asserted. The book mollifies `L̄`; the proof here uses the
+  difference quotients of `u` instead. For `h ∈ ℝᵈ`, `w = u(· + h) - u` solves `∇·(a ∇w) = 0` with
+  the symmetric coefficient field `a = linearizationMatrix` of `∇w` and
+  `D L̄(∇u(· + h)) - D L̄(∇u)`, `I ≤ a ≤ (2Λ₀ + 1)² I`
+  (`exists_coefficientField_weakDivergence_sub_comp_add`). The De Giorgi–Nash–Moser estimate of the
+  `elliptic_regularity` dependency (`exists_ball_holder`), applied to `(w - t q_k)/t` with
+  `h = t e_k`, and the bound of `‖w - h·q‖_{L²}` by `|h| ‖∇u - q‖_{L²}`
+  (`integral_sq_sub_comp_add_le`) give uniform Hölder bounds for the difference quotients; they pass
+  to the weak limit `∂_k u` (`tendsto_setIntegral_differenceQuotient_mul`,
+  `exists_holder_of_tendsto_integral`), which gives the local estimate on `B_ρ(x₀)` in terms of
+  `‖∇u - q‖_{L̲²(B_{4ρ}(x₀))}` (`exists_ball_gradient_holder`). The Caccioppoli inequality for
+  monotone fluxes (`caccioppoli_of_monotoneFlux_ball`) bounds the latter by
+  `(C/R) ‖u - (q·x + c)‖_{L̲²(B_R)}`; the local representatives glue on `B_{R/2}`
+  (`exists_holder_of_local`, `exists_gradient_holder_of_local`), and the representatives obtained
+  for the different `(q, c)` are continuous and agree almost everywhere, hence agree on `B_{R/2}`.

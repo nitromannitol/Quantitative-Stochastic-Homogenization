@@ -487,7 +487,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 11.10 |  | not started |
 | Lemma 11.11 |  | proved (`lemma_11_11`, module `Ch11/Sec04/Lemma1111.lean`; the deviation of `μ` from `L̄` at each scale is defined in `Ch11/Sec04/ScaleDeviation.lean`; the proof bounds the small scales deterministically, see CORRESPONDENCE.md) |
-| Lemma 11.12 |  | in progress: (11.74) proved (`lemma_11_12_meyers`, module `Ch11/Sec04/Lemma1112Meyers.lean`; `D L̄` is `effFlux`, module `Ch11/Sec04/EffectiveFlux.lean`); (11.75) not proved yet; see CORRESPONDENCE.md |
+| Lemma 11.12 |  | proved (`lemma_11_12`, module `Ch11/Sec04/Lemma1112.lean`; (11.74) is `lemma_11_12_meyers`, module `Ch11/Sec04/Lemma1112Meyers.lean`; `D L̄` is `effFlux`, module `Ch11/Sec04/EffectiveFlux.lean`; (11.75) is proved by difference quotients and the De Giorgi–Nash–Moser estimate, see CORRESPONDENCE.md) |
 
 ### 11.5 C^{0,1}-Type Estimate, module `Ch11/Sec05LipschitzTypeEstimate.lean`
 
