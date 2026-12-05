@@ -91,7 +91,7 @@ theorem sq_sum_mulVec {Q : Matrix (Fin d) (Fin d) ℝ}
   simpa [dotProduct, sq] using h
 
 /-- A coordinate of `Q v`, with `Q` orthogonal, is at most `√d` times the sup norm of `v`. -/
-theorem abs_mulVec_apply_le {Q : Matrix (Fin d) (Fin d) ℝ}
+theorem abs_mulVec_apply_le_of_mem_orthogonalGroup {Q : Matrix (Fin d) (Fin d) ℝ}
     (hQ : Q ∈ Matrix.orthogonalGroup (Fin d) ℝ) (v : Vec d) (j : Fin d) :
     |(Q *ᵥ v) j| ≤ Real.sqrt d * ‖v‖ := by
   have h1 : (Q *ᵥ v) j ^ 2 ≤ ∑ k, (Q *ᵥ v) k ^ 2 :=
@@ -164,7 +164,7 @@ theorem exists_volume_layer_ball_le [NeZero d] {U : Set (Vec d)} (hU : IsLipschi
     have hgy := hgeq hyW
     have hgz := hgeq hzW
     have hdiff : ∀ j, |(Q *ᵥ y) j - (Q *ᵥ z) j| ≤ s * r := fun j => by
-      have := abs_mulVec_apply_le hQ (y - z) j
+      have := abs_mulVec_apply_le_of_mem_orthogonalGroup hQ (y - z) j
       rw [Matrix.mulVec_sub, ← dist_eq_norm] at this
       exact this.trans (mul_le_mul_of_nonneg_left hyz hs0)
     have hcoord : ‖coordsExcept i (Q *ᵥ y) - coordsExcept i (Q *ᵥ z)‖ ≤ s * r := by
@@ -184,7 +184,8 @@ theorem exists_volume_layer_ball_le [NeZero d] {U : Set (Vec d)} (hU : IsLipschi
     · rw [hB, Metric.mem_closedBall, dist_zero_right]
       refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun k => ?_
       rw [Real.norm_eq_abs]
-      exact (abs_mulVec_apply_le hQ y _).trans (mul_le_mul_of_nonneg_left hnorm hs0)
+      exact (abs_mulVec_apply_le_of_mem_orthogonalGroup hQ y _).trans
+        (mul_le_mul_of_nonneg_left hnorm hs0)
     · have e : g (φ fun k => (Q *ᵥ y) (i.succAbove k)) = g (coordsExcept i (Q *ᵥ y)) := by
         rw [hφ]
       show g (φ fun k => (Q *ᵥ y) (i.succAbove k)) < (Q *ᵥ y) i
