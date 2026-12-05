@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch11.Sec01.MonotoneFluxCaccioppoli
 import QuantitativeStochasticHomogenization.Ch11.Sec01.LagrangianBasic
 import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoli
+import QuantitativeStochasticHomogenization.Ch01.Sec04.DivCurlIdentity
 
 /-!
 # The energy comparison (11.97)
@@ -20,11 +21,6 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ}
-
-private theorem integrable_dot_of_memLp_two {V : Set (Vec d)} {P Q : Vec d → Vec d}
-    (hP : MemLp P 2 (volume.restrict V)) (hQ : MemLp Q 2 (volume.restrict V)) :
-    Integrable (fun x => dot (P x) (Q x)) (volume.restrict V) :=
-  integrable_finsetSum _ fun i _ => (MemLp.eval hP i).integrable_mul (MemLp.eval hQ i)
 
 /-- **The energy comparison (11.97)**: if `u^ε` solves `-∇·D_pL(∇u^ε, ·) = 0` in `V` and
 `u^ε - w ∈ H¹₀(V)`, then `‖∇u^ε - ∇w‖_{L²(V)}` is at most any bound `B` of the pairings
