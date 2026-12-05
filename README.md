@@ -91,16 +91,16 @@ declaration and module. By chapter:
 | 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
-| 8 | Estimates for Parabolic Problems | 19 | 2 | 1 |
+| 8 | Estimates for Parabolic Problems | 19 | 2 | 2 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 3 | 1 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 8 | 0 |
 | 11 | Nonlinear Equations | 12 | 9 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **86** | **26** |
+| | **Total** | **226** | **91** | **26** |
 
 **Proved.**
 
@@ -121,8 +121,8 @@ declaration and module. By chapter:
 - **Chapter 5.** Scalar white noise on `L²` (Definition 5.1), the Cramér–Wold lemma (Lemma 5.2),
   Lemma 5.10, Definition 5.23, Lemma 5.24 and
   Lemmas 5.27 to 5.30.
-- **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Definition 10.2,
-  Proposition 10.3 and Lemma 10.9.
+- **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemma 8.9,
+  Definition 10.2, Proposition 10.3 and Lemmas 10.5, 10.7, 10.9, 10.10, 10.12 and 10.13.
 - **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
   equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
   convex sets), the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
@@ -192,6 +192,8 @@ declaration and module. By chapter:
   Lemma 6.1 is proved for every `Λ ≥ 1`. Proposition 6.2 and Lemma 7.2 remain in progress.
   Chapter 9 has no proved result.
   Chapter 8 has proved Lemmas 8.1 and 8.9, and Lemma 8.11 for `k = 1`.
+  Lemma 8.2 is in progress: the slice estimate is proved for solutions whose time derivative
+  is in `H¹_par`, with the time mollification that will remove this assumption.
   For the identity coefficient, the weak caloric function on the unit cylinder has a continuous
   heat-kernel representation on the inner cylinder, with spatial equality at the terminal time.
   The representative is `C¹` and its first derivative is controlled by the unit-cylinder
@@ -200,7 +202,8 @@ declaration and module. By chapter:
   For a constant symmetric matrix `1 ≤ A ≤ Λ` the same holds on `Q_s`, `s ≤ r/(2√Λ)`, by the
   change of variables `A = M Mᵀ`. The affine improvement step on cylinders and the iteration
   of Lemma 3.4 then give Lemma 8.11 for `k = 1` and Lemma 8.9.
-  Chapter 10 has the three results above, with Lemma 10.10 in progress.
+  Chapter 10 has the eight results above; (10.42)–(10.43) of Lemma 10.10 hold as printed only
+  for `X* = 0`, resp. `X = 0`, and are proved in that form and in general.
   Chapter 11 has Sections 11.1 to 11.4; Section 11.5 is not proved yet.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
   results of Appendices B and C are in progress.

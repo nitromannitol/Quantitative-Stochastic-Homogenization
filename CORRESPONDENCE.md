@@ -2178,6 +2178,20 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `2 η_r u ∇η_r · a∇u` by Young's inequality; then absorption (`parabolicCaccioppoli_energy`) and
   normalization.
 
+## Section 8.1: Lemma 8.2, in progress (`Ch08/Sec01/TimeMollification.lean`, `Ch08/Sec01/TimeMollificationDerivative.lean`, `Ch08/Sec01/TimeMollificationLimit.lean`, `Ch08/Sec01/SliceGradientEstimate.lean`)
+
+- The book's proof applies the slice estimate to difference quotients in time. Here time
+  derivatives are handled by backward mollification in time, `κ ⋆ₜ u (x, t) = ∫ κ(s) u(x, t − s) ds`
+  with `κ` supported in `[0, ε]` (`timeMollify`), which only uses `u` on the cylinder.
+- `lemma_8_2_of_weakTimeDerivative`: for a solution in `Q_r` with zero right-hand side whose weak time
+  derivative (`IsWeakTimeDerivative`) is in `H¹_par`, for almost every `t ∈ (−(3r/4)², 0]`, the
+  normalized `L²(B_{3r/4})` norm of `∇u(·, t)` is at most `C` times the normalized `L²(Q_r)` norm of
+  `∇u`, with `C` depending only on `d` and `Λ`. It rescales to the unit cylinder and applies the
+  slice estimate of the parabolic regularity library with a cutoff.
+- `timeMollify_isWeakTimeDerivative`: the weak time derivative of `κ ⋆ₜ u` is `κ' ⋆ₜ u`;
+  `timeMollify_slice_limit`: a bound on the time slices of `κ_ε ⋆ₜ F` uniform in `ε` passes to `F`
+  for almost every time. Removing the assumption on the time derivative remains.
+
 ## Section 8.3 and Lemma 8.9
 
 - `scalarRms_sub_average_parabolicCylinder_le` in `Ch08/Sec03/CylinderOscillation.lean` bounds
@@ -2246,7 +2260,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   sequence: the integrand is `½ (a∇u - g)·s⁻¹(a∇u - g) ≥ (2 max(Λ,1))⁻¹ |a∇u - g|²`, so the
   minimizing sequence converges to `a∇u` in `L²(U)`.
 
-## Section 10.2: Lemma 10.9 and Lemma 10.10 in part (`Ch10/Sec02/`)
+## Section 10.2: Lemmas 10.5, 10.7, 10.9 and 10.10 (`Ch10/Sec02/`)
 
 - The results of Section 10.2 are proved on bounded open convex domains (the domains
   `Homogenization.Book.Ch02.Domain` of the coarse-graining library), which include the cubes used in
@@ -2260,6 +2274,17 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `X* = (q*, p*)` as in (10.21), and `S(·, U, X, X*)` is `IsResponseMaximizer` (`Ch10/Sec02/Quantities.lean`).
   On a domain of the library they are the library's doubled response space, doubled `μ` and doubled
   response functional (`isResponseField_iff`, `doubleMu_eq`, `doubleJ_eq`).
+- Lemma 10.5 and Exercise 10.6: `lemma_10_5`, for a general field `a` equal a.e. on the domain to a
+  symmetric field `b` (equivalently, `a` symmetric a.e. there): `μ(U, p, q)` and `μ*(U, q, p)` both equal
+  `μ(U, p) + μ*(U, q)` (`dirichletEnergy b U p + dualEnergy b U q`). The proof splits `A(p, q)` for a
+  symmetric matrix as `A(p, 0) + A(0, q)` and uses the first variations of the minimizer of (1.7) and
+  the maximizer of (2.1).
+- Lemma 10.7: `lemma_10_7` (`J(U, X, X*) = μ(U, X) + μ*(U, X*) − X·X*`), (10.23)
+  (`doubleMuStar_eq_doubleJ`: `μ*(U, X*) = J(U, 0, X*)`), and `μ(U, X) = ½ X·A(U)X`,
+  `μ*(U, X*) = ½ X*·A*(U)⁻¹X*` (`doubleMu_eq_half_coarseMatrix`, `doubleMuStar_eq_half_coarseStarInv`).
+  The maximizer of (10.16) and the minimizer of (10.15) are `IsMuStarMaximizer` and `IsMuMinimizer`;
+  their difference is `S(·, U, X, X*)` (`lemma_10_7_maximizer`), and a maximizer of (10.16) exists
+  (`exists_isMuStarMaximizer`).
 - Lemma 10.9: `A(U)` and `A*(U)` are `IsSolutionOn (fun x => a x) U` and
   `IsSolutionOn (fun x => (a x)ᵀ) U` (tested on `H¹₀(U)`), and (10.37) is stated with a.e. equalities,
   the elements of `S(U)` being fields up to null sets.
@@ -2267,6 +2292,35 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   (`coarseMatrix`, `coarseStar`, `coarseStarInv`). The identities (10.42) and (10.43) are printed for
   every `X`, `X*`; they hold for `X* = 0` and `X = 0` respectively (as (2.13) and (2.14) in Lemma 2.2),
   since in general the average of `S(·, U, X, X*)` is `A*(U)⁻¹X* - X`.
+- Lemma 10.10, (10.45) and (10.46): the characterization of the maximizer is
+  `isResponseMaximizer_iff_firstVariation` (an element of `S(U)` is a maximizer if and only if it
+  satisfies (10.45)), and with `isResponseMaximizer_unique` it is the unique such element up to null
+  sets. The quadratic response (10.46) is `lemma_10_10_quadraticResponse`. Both rest on the symmetry
+  of the bilinear form `X'·A X` (`representativePairing_comm`) and on `X·A X ≥ 0`.
+- Lemma 10.10, (10.40): `lemma_10_10_bounds`, with `C = 1 + 2Λ² + 2 max(Λ, 1)` and the matrices compared
+  as quadratic forms on `ℝ^{2d}`. The book's proof follows Lemma 2.2: `J ≥ 0` at `X* = A*(U)X` gives
+  `A*(U) ≤ A(U)` (`lemma_10_10_star_le`), `X* = 0` gives the upper bound (`lemma_10_10_le`), and `X = 0`
+  with the pointwise coercivity of `X·A X` bounds `A*(U)⁻¹` above, hence `A*(U)` below
+  (`lemma_10_10_lower`).
+- Lemma 10.10, (10.44): `lemma_10_10_subadditive`, for a domain partitioned, up to a null set, into
+  finitely many pairwise disjoint domains of the library (bounded open convex sets, which include the
+  cubes of Section 10.3) in place of the book's Lipschitz subdomains. The maximizer of `U` restricts
+  to an element of `S(Uᵢ)` (`IsResponseField.restrict`): `L²_pot` and `L²_sol` restrict to subdomains,
+  and `L²_pot,0` and `L²_sol,0` extend by zero (`IsL2PotOn.restrict`, `IsL2SolOn.restrict`,
+  `IsL2Pot0On.indicator`, `IsL2Sol0On.indicator`).
+- Lemma 10.10, (10.42)–(10.43): `lemma_10_10_fluxAverage` (at `X* = 0`, tested against constant
+  `Y = (p', q')`: `-⨍_U Y·A S = Y·A(U)X`) and `lemma_10_10_average` (at `X = 0`, componentwise:
+  `⨍_U S = A*(U)⁻¹X*`). For general `(X, X*)`, `lemma_10_10_average_fst_general`,
+  `lemma_10_10_average_snd_general` and `lemma_10_10_fluxAverage_general` give `A*(U)⁻¹X* − X` and
+  `A(U)X − X*`. The proof perturbs `X*`, resp. `X`, by `t` times a constant: the maximizer at the
+  unperturbed data is a competitor, both sides are quadratic in `t` by (10.41), and the linear term
+  vanishes.
+- Lemma 10.13: `lemma_10_13`, for the same partitions as (10.44), with weights `|Uᵢ|/|U|`; it is
+  (10.46) applied on each cell to the restriction of the maximizer of `U`.
+- Lemma 10.12, (10.50): `lemma_10_12`, with `|·|` the Frobenius norm of `2d×2d` matrices
+  (`blockFrobeniusDist`) and the supremum over the open unit ball of `ℝ^{2d}` (`blockUnitBall`). The
+  proof is that of Lemma 2.7 through the completed square
+  `J(U, X, ĀX) = ½ X·(A(U) − A*(U))X + ½ R·A*(U)⁻¹R`, `R = ĀX − A*(U)X` (`blockQuad_completedSquare`).
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 
