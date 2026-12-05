@@ -2178,7 +2178,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `2 η_r u ∇η_r · a∇u` by Young's inequality; then absorption (`parabolicCaccioppoli_energy`) and
   normalization.
 
-## Section 8.1: Lemma 8.2, in progress (`Ch08/Sec01/TimeMollification.lean`, `Ch08/Sec01/TimeMollificationDerivative.lean`, `Ch08/Sec01/TimeMollificationLimit.lean`, `Ch08/Sec01/SliceGradientEstimate.lean`)
+## Section 8.1: Lemma 8.2 (`Ch08/Sec01/Lemma82.lean`, `Ch08/Sec01/TimeMollification*.lean`, `Ch08/Sec01/SliceGradientEstimate.lean`)
 
 - The book's proof applies the slice estimate to difference quotients in time. Here time
   derivatives are handled by backward mollification in time, `κ ⋆ₜ u (x, t) = ∫ κ(s) u(x, t − s) ds`
@@ -2190,7 +2190,13 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   slice estimate of the parabolic regularity library with a cutoff.
 - `timeMollify_isWeakTimeDerivative`: the weak time derivative of `κ ⋆ₜ u` is `κ' ⋆ₜ u`;
   `timeMollify_slice_limit`: a bound on the time slices of `κ_ε ⋆ₜ F` uniform in `ε` passes to `F`
-  for almost every time. Removing the assumption on the time derivative remains.
+  for almost every time. `exists_timeMollify_parH1` and `timeMollify_isParabolicSolution`: `κ ⋆ₜ u` is an
+  energy function and a solution on a smaller cylinder.
+- `lemma_8_2`: for a solution in `Q_{2R}`, for almost every `t ∈ (−R², 0]`, the normalized `L²(B_R)` norm of
+  `∇u(·, t)` is at most `C(d, Λ)` times the normalized `L²(Q_{2R})` norm of `∇u`. The book's supremum
+  over `t` becomes an essential supremum, since `∇u` is defined up to null sets of `Q_{2R}`. The proof
+  applies `lemma_8_2_of_weakTimeDerivative` to `ρ_ε ⋆ₜ u` on `Q_{r_ε}`, `r_ε² = 4R² − ε`, bounds its
+  energy by that of `u` (Jensen, `integral_euclideanSq_grad_mollify_le`), and lets `ε → 0`.
 
 ## Section 8.3 and Lemma 8.9
 

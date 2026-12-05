@@ -91,7 +91,7 @@ declaration and module. By chapter:
 | 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
-| 8 | Estimates for Parabolic Problems | 19 | 2 | 2 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 8 | 0 |
 | 11 | Nonlinear Equations | 12 | 9 | 0 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **91** | **26** |
+| | **Total** | **226** | **92** | **25** |
 
 **Proved.**
 
@@ -121,7 +121,7 @@ declaration and module. By chapter:
 - **Chapter 5.** Scalar white noise on `L²` (Definition 5.1), the Cramér–Wold lemma (Lemma 5.2),
   Lemma 5.10, Definition 5.23, Lemma 5.24 and
   Lemmas 5.27 to 5.30.
-- **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemma 8.9,
+- **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3 and Lemmas 10.5, 10.7, 10.9, 10.10, 10.12 and 10.13.
 - **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
   equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
@@ -191,9 +191,8 @@ declaration and module. By chapter:
   at unit ellipticity.
   Lemma 6.1 is proved for every `Λ ≥ 1`. Proposition 6.2 and Lemma 7.2 remain in progress.
   Chapter 9 has no proved result.
-  Chapter 8 has proved Lemmas 8.1 and 8.9, and Lemma 8.11 for `k = 1`.
-  Lemma 8.2 is in progress: the slice estimate is proved for solutions whose time derivative
-  is in `H¹_par`, with the time mollification that will remove this assumption.
+  Chapter 8 has proved Lemmas 8.1, 8.2 and 8.9, and Lemma 8.11 for `k = 1`; Lemma 8.2 holds
+  for almost every time slice, through backward mollification in time.
   For the identity coefficient, the weak caloric function on the unit cylinder has a continuous
   heat-kernel representation on the inner cylinder, with spatial equality at the terminal time.
   The representative is `C¹` and its first derivative is controlled by the unit-cylinder

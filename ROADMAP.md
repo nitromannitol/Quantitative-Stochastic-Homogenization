@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
-| 8 | Estimates for Parabolic Problems | 19 | 2 | 2 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 8 | 0 |
 | 11 | Nonlinear Equations | 12 | 2 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **84** | **26** |
+| | **Total** | **226** | **85** | **25** |
 
 ## Front matter
 
@@ -345,7 +345,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Lemma 8.1 | Parabolic Caccioppoli inequality | proved, with `u* = ∇·F` and (8.9) in the form given by its proof, `C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖` on the right (`lemma_8_1`, module `Ch08/Sec01/Lemma81.lean`); see CORRESPONDENCE.md |
-| Lemma 8.2 | L² gradient estimate in time slices | in progress: for a solution in `Q_r` whose time derivative is in `H¹_par`, the slice bound on `B_{3r/4}` for almost every time (`lemma_8_2_of_weakTimeDerivative`, module `Ch08/Sec01/SliceGradientEstimate.lean`); the backward time mollification, its time derivative and the passage of slice bounds to the limit (modules `Ch08/Sec01/TimeMollification.lean`, `TimeMollificationDerivative.lean`, `TimeMollificationLimit.lean`); the removal of the assumption on the time derivative remains |
+| Lemma 8.2 | L² gradient estimate in time slices | proved, for almost every time slice (`lemma_8_2`, module `Ch08/Sec01/Lemma82.lean`), through the slice estimate for solutions whose time derivative is in `H¹_par` (`lemma_8_2_of_weakTimeDerivative`, module `Ch08/Sec01/SliceGradientEstimate.lean`) and backward mollification in time (modules `Ch08/Sec01/TimeMollification*.lean`; see CORRESPONDENCE.md) |
 
 ### 8.2 Homogenization of the Cauchy–Dirichlet Problem, module `Ch08/Sec02CauchyDirichletHomogenization.lean`
 
