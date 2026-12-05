@@ -15,8 +15,10 @@ the integral to the layer `U ∩ {infDist ≤ 3r}`. On the layer the integrand i
 `A²`, `|∇u|²` and the squared patch gradients `Gₙ`, each `θₙ` being supported in the cube
 `{|xᵢ - ρ nᵢ| ≤ ρ}` of side `2ρ = 2 · 3ᵏ ε`. The energy of the patch minimizer
 (`Lagrangian.IsMinimizer.average_euclideanSq_sub_le`) bounds `∫ |Gₙ(ε⁻¹ ·)|²` on that cube by
-`C (K + |pₙ|)²` times its volume, the cubes meeting the layer lie in `U ∩ {infDist ≤ 4r}`, and at
-most `3 ^ d` of them contain a given point.
+`C (K + |pₙ|)²` times its volume. The slope `pₙ` is controlled on the cube by the local value of
+`g` (the gradient of `u`) up to an error `R`, so `|pₙ|² |cube|` is at most `2 ∫_cube |g|²` plus
+`2 R² |cube|`. The cubes meeting the layer lie in `U ∩ {infDist ≤ 4r}`, and at most `3 ^ d` of them
+contain a given point, which sums the volumes and the integrals of `|g|²` over the cubes.
 
 * `QSH.exists_boundary_term_le`: the resulting bound, with a constant depending only on `d` and
   `Λ`.
@@ -280,37 +282,58 @@ private theorem boundary_box_integral [NeZero d] {Λ K : ℝ} (hΛ : 0 ≤ Λ) (
     ring
   nlinarith [hmono, hscale, hE, hq, hR3]
 
-/-- At most `3 ^ d` of the cubes `boundaryBox ρ n` contain a given point, hence the sum of their
-volumes is at most `3 ^ d` times the volume of a set containing them. -/
+/-- At most `3 ^ d` of the cubes `boundaryBox ρ n` contain a given point, hence for `f ≥ 0` the sum
+of the integrals of `f` over the cubes is at most `3 ^ d` times its integral over a set containing
+them. -/
+private theorem sum_setIntegral_boundaryBox_le {ρ : ℝ} (hρ : 0 < ρ) {W : Set (Vec d)}
+    (T : Finset (Fin d → ℤ)) (hT : ∀ n ∈ T, boundaryBox ρ n ⊆ W) {f : Vec d → ℝ}
+    (hf0 : ∀ x, 0 ≤ f x) (hf : IntegrableOn f W) :
+    ∑ n ∈ T, ∫ x in boundaryBox ρ n, f x ≤ 3 ^ d * ∫ x in W, f x := by
+  classical
+  have hint : ∀ n ∈ T, Integrable ((boundaryBox ρ n).indicator f) (volume.restrict W) :=
+    fun n _ => hf.indicator (measurableSet_boundaryBox ρ n)
+  have hind : ∀ n ∈ T, ∫ x in boundaryBox ρ n, f x =
+      ∫ x in W, (boundaryBox ρ n).indicator f x := fun n hn =>
+    (integral_indicator_restrict (measurableSet_boundaryBox ρ n) (hT n hn) f).symm
+  rw [Finset.sum_congr rfl hind, ← integral_finsetSum T hint, ← integral_const_mul]
+  refine integral_mono (integrable_finsetSum T hint) (hf.const_mul _) fun x => ?_
+  have hc : (T.filter (fun n => x ∈ boundaryBox ρ n)).card ≤ 3 ^ d :=
+    (Finset.card_le_card fun n hn => by
+      rw [Finset.mem_filter] at hn ⊢
+      exact ⟨hn.1, (mem_boundaryBox hρ.le).1 hn.2⟩).trans (card_filter_abs_sub_le_le hρ x T)
+  simp only [Set.indicator_apply]
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hc) (hf0 x)
+
+/-- The sum of the volumes of the cubes `boundaryBox ρ n` is at most `3 ^ d` times the volume of a
+set containing them. -/
 private theorem sum_volumeReal_boundaryBox_le {ρ : ℝ} (hρ : 0 < ρ) {W : Set (Vec d)}
     (hW : volume W ≠ ⊤) (T : Finset (Fin d → ℤ)) (hT : ∀ n ∈ T, boundaryBox ρ n ⊆ W) :
     ∑ n ∈ T, volume.real (boundaryBox ρ n) ≤ 3 ^ d * volume.real W := by
-  classical
   have : IsFiniteMeasure (volume.restrict W) := isFiniteMeasure_restrict.mpr hW
-  have hind : ∀ n ∈ T, volume.real (boundaryBox ρ n) =
-      ∫ x in W, (boundaryBox ρ n).indicator (fun _ => (1 : ℝ)) x := by
-    intro n hn
-    rw [integral_indicator (measurableSet_boundaryBox ρ n), setIntegral_const,
-      measureReal_restrict_apply (measurableSet_boundaryBox ρ n),
-      Set.inter_eq_left.2 (hT n hn), smul_eq_mul, mul_one]
-  have hint : ∀ n ∈ T,
-      Integrable ((boundaryBox ρ n).indicator (fun _ => (1 : ℝ))) (volume.restrict W) :=
-    fun n _ => (integrable_const (1 : ℝ)).indicator (measurableSet_boundaryBox ρ n)
-  rw [Finset.sum_congr rfl hind, ← integral_finsetSum T hint]
-  calc ∫ x in W, ∑ n ∈ T, (boundaryBox ρ n).indicator (fun _ => (1 : ℝ)) x
-      ≤ ∫ _ in W, (3 ^ d : ℝ) := by
-        refine integral_mono (integrable_finsetSum T hint) (integrable_const _) fun x => ?_
-        have hc : (T.filter (fun n => x ∈ boundaryBox ρ n)).card ≤ 3 ^ d :=
-          (Finset.card_le_card fun n hn => by
-            rw [Finset.mem_filter] at hn ⊢
-            exact ⟨hn.1, (mem_boundaryBox hρ.le).1 hn.2⟩).trans (card_filter_abs_sub_le_le hρ x T)
-        simp only [Set.indicator_apply, Finset.sum_boole]
-        exact_mod_cast hc
-    _ = 3 ^ d * volume.real W := by rw [setIntegral_const, smul_eq_mul, mul_comm]
+  have h := sum_setIntegral_boundaryBox_le hρ T hT (f := fun _ => (1 : ℝ)) (fun _ => zero_le_one)
+    (integrable_const _)
+  simpa only [setIntegral_const, smul_eq_mul, mul_one] using h
+
+/-- Arithmetic of the patch bound: from `|p|² b ≤ 2 J + 2 R² b` and
+`I ≤ C (K + |p|)² b` one gets `I ≤ 4 C J + 4 C Y b` whenever `K² + R² ≤ Y`. -/
+private theorem boundary_arith {C b K q R J Y I : ℝ} (hC : 0 ≤ C) (hb : 0 ≤ b)
+    (hY : K ^ 2 + R ^ 2 ≤ Y)
+    (hqb : q ^ 2 * b ≤ 2 * J + 2 * R ^ 2 * b) (hI : I ≤ C * (K + q) ^ 2 * b) :
+    I ≤ 4 * C * J + 4 * C * Y * b := by
+  have h1 : (K + q) ^ 2 * b ≤ (2 * K ^ 2 + 2 * q ^ 2) * b :=
+    mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg (K - q)]) hb
+  have h2 : (K + q) ^ 2 * b ≤ 4 * J + 4 * Y * b := by
+    nlinarith [mul_le_mul_of_nonneg_right hY hb, mul_nonneg (sq_nonneg K) hb]
+  calc I ≤ C * (K + q) ^ 2 * b := hI
+    _ = C * ((K + q) ^ 2 * b) := by ring
+    _ ≤ C * (4 * J + 4 * Y * b) := mul_le_mul_of_nonneg_left h2 hC
+    _ = 4 * C * J + 4 * C * Y * b := by ring
 
 /-- **The boundary layer term** (Steps 5–6 of the proof of Theorem 11.10): where the cutoff
 `η = Σ θₙ` is below `1`, that is within distance `3r` of `∂U`, the two-scale expansion is
-controlled by the energies of the patch minimizers there and by `∇u` on the layer. -/
+controlled by the energies of the patch minimizers there and by `∇u` on the layer, the slopes `pₙ`
+being bounded on their cubes by `|∇u|` plus `R`. -/
 theorem exists_boundary_term_le [NeZero d] (Λ : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (K : ℝ), 0 ≤ K → ∀ (L : Lagrangian d Λ K) (U : Set (Vec d)),
       MeasurableSet U → volume U ≠ ⊤ → ∀ (ε : ℝ), 0 < ε → ∀ (k : ℕ) (r : ℝ),
@@ -324,19 +347,20 @@ theorem exists_boundary_term_le [NeZero d] (Λ : ℝ) :
         (G : (Fin d → ℤ) → Vec d → Vec d),
       (∀ n, L.IsMinimizer {y | y - latticeShift ((3 ^ k : ℤ) • n) ∈ triadicCube d (k + 2)}
         (p n) (v n) (G n)) →
-      ∀ (A R : ℝ), 0 ≤ A → 0 ≤ R → (∀ n ∈ S, euclideanNorm (p n) ≤ R) →
-      ∀ g : Vec d → Vec d, MemLp g 2 (volume.restrict U) →
+      ∀ (A R : ℝ), 0 ≤ A → 0 ≤ R → ∀ g : Vec d → Vec d, MemLp g 2 (volume.restrict U) →
+      (∀ n ∈ S, ∀ᵐ x ∂volume, (∀ i, |x i - (3 : ℝ) ^ k * ε * (n i : ℝ)| ≤ (3 : ℝ) ^ k * ε) →
+        euclideanNorm (p n) ≤ euclideanNorm (g x) + R) →
       ∫ x in U, (1 - ∑ n ∈ S, θ n x) ^ 2 *
           (A + euclideanNorm (g x) +
             ∑ n ∈ S, θ n x * (euclideanNorm (G n (ε⁻¹ • x)) + euclideanNorm (p n))) ^ 2 ≤
         C * ((A + K + R) ^ 2 * volume.real (U ∩ {x | Metric.infDist x Uᶜ ≤ 4 * r}) +
-          ∫ x in U ∩ {x | Metric.infDist x Uᶜ ≤ 3 * r}, euclideanSq (g x)) := by
+          ∫ x in U ∩ {x | Metric.infDist x Uᶜ ≤ 4 * r}, euclideanSq (g x)) := by
   classical
   have hd : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
   obtain ⟨C₂, hC₂def⟩ : ∃ C₂ : ℝ, C₂ = 2 * (|Λ| + 1) * (9 / 2) ^ d + 1 := ⟨_, rfl⟩
   have hC₂pos : 0 < C₂ := by rw [hC₂def]; positivity
-  refine ⟨3 + 6 * C₂ * 3 ^ d, by positivity, ?_⟩
-  intro K hK L U hUm hUt ε hε k r hkr S θ η hθ0 hθsum hη hη1 hθsupp p v G hv A R hA hR0 hpR g hg
+  refine ⟨3 + 24 * C₂ * 3 ^ d, by positivity, ?_⟩
+  intro K hK L U hUm hUt ε hε k r hkr S θ η hθ0 hθsum hη hη1 hθsupp p v G hv A R hA hR0 g hg hpR
   have hΛ : 1 ≤ Λ := L.one_le_of_pos hd
   have hC₂ : 2 * (Λ + 1) * (9 / 2) ^ d + 1 = C₂ := by
     rw [hC₂def, abs_of_nonneg (by linarith)]
@@ -362,18 +386,21 @@ theorem exists_boundary_term_le [NeZero d] (Λ : ℝ) :
   have hboxU : ∀ n ∈ S', boundaryBox ρ n ⊆ U := fun n hn =>
     (hbox n hn).trans Set.inter_subset_left
   obtain ⟨h, hh⟩ : ∃ h : (Fin d → ℤ) → Vec d → ℝ,
-      ∀ n x, h n x = euclideanSq (G n (ε⁻¹ • x)) + R ^ 2 := ⟨_, fun _ _ => rfl⟩
+      ∀ n x, h n x = euclideanSq (G n (ε⁻¹ • x)) + euclideanNorm (p n) ^ 2 :=
+    ⟨_, fun _ _ => rfl⟩
   have hh0 : ∀ n x, 0 ≤ h n x := fun n x => by
     rw [hh]
     have := euclideanSq_nonneg (G n (ε⁻¹ • x))
     positivity
   have hbi : ∀ n ∈ S', IntegrableOn (h n) (boundaryBox ρ n) ∧
       ∫ x in boundaryBox ρ n, h n x ≤
-        C₂ * (K + R) ^ 2 * volume.real (boundaryBox ρ n) := by
+        C₂ * (K + euclideanNorm (p n)) ^ 2 * volume.real (boundaryBox ρ n) := by
     intro n hn
-    have hfun : h n = fun x => euclideanSq (G n (ε⁻¹ • x)) + R ^ 2 := funext (hh n)
+    have hfun : h n = fun x => euclideanSq (G n (ε⁻¹ • x)) + euclideanNorm (p n) ^ 2 :=
+      funext (hh n)
     rw [hfun]
-    have := boundary_box_integral (by linarith : 0 ≤ Λ) hK L hε k n (hv n) hR0 (hpR n (hS'S hn))
+    have := boundary_box_integral (by linarith : 0 ≤ Λ) hK L hε k n (hv n)
+      (Real.sqrt_nonneg _) le_rfl
     rwa [hC₂] at this
   have hφ0 : ∀ x, 0 ≤ 3 * A ^ 2 + 3 * euclideanSq (g x) := fun x => by
     have := euclideanSq_nonneg (g x)
@@ -402,11 +429,10 @@ theorem exists_boundary_term_le [NeZero d] (Λ : ℝ) :
         exact (hη x).2
       have hc : ∀ n ∈ S, (euclideanNorm (G n (ε⁻¹ • x)) + euclideanNorm (p n)) ^ 2 ≤
           2 * h n x := by
-        intro n hn
+        intro n _
         have hb0 : 0 ≤ euclideanNorm (p n) := Real.sqrt_nonneg _
         have ha2 : euclideanNorm (G n (ε⁻¹ • x)) ^ 2 = euclideanSq (G n (ε⁻¹ • x)) :=
           Real.sq_sqrt (euclideanSq_nonneg _)
-        have hb2 : euclideanNorm (p n) ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ hb0 (hpR n hn) 2
         rw [hh]
         nlinarith [sq_nonneg (euclideanNorm (G n (ε⁻¹ • x)) - euclideanNorm (p n))]
       have hb := boundary_pointwise S (fun n => θ n x)
@@ -470,33 +496,73 @@ theorem exists_boundary_term_le [NeZero d] (Λ : ℝ) :
     rw [integral_add (integrable_const _) (hgint'.const_mul 3), setIntegral_const,
       integral_const_mul, smul_eq_mul]
     ring
-  have hJ0 : 0 ≤ ∫ x in U ∩ Lay0, euclideanSq (g x) :=
-    integral_nonneg fun x => euclideanSq_nonneg _
   have hLayW : U ∩ Lay0 ⊆ W := fun x hx => by
     have h3 : Metric.infDist x Uᶜ ≤ 3 * r := hx.2
     exact ⟨hx.1, show Metric.infDist x Uᶜ ≤ 4 * r by linarith⟩
+  have hgW : IntegrableOn (fun x => euclideanSq (g x)) W :=
+    IntegrableOn.mono_set hgint Set.inter_subset_left
+  have hJLW : ∫ x in U ∩ Lay0, euclideanSq (g x) ≤ ∫ x in W, euclideanSq (g x) :=
+    setIntegral_mono_set hgW (Filter.Eventually.of_forall fun x => euclideanSq_nonneg _)
+      hLayW.eventuallyLE
   have hV1 : volume.real (U ∩ Lay0) ≤ volume.real W := measureReal_mono hLayW hWt
   have hV0 : 0 ≤ volume.real (U ∩ Lay0) := measureReal_nonneg
   have hW0 : 0 ≤ volume.real W := measureReal_nonneg
-  have hsumI : ∑ n ∈ S', ∫ x in boundaryBox ρ n, h n x ≤
-      C₂ * (K + R) ^ 2 * ∑ n ∈ S', volume.real (boundaryBox ρ n) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun n hn => (hbi n hn).2
+  have hJW0 : 0 ≤ ∫ x in W, euclideanSq (g x) := integral_nonneg fun x => euclideanSq_nonneg _
+  have hKR : K ^ 2 + R ^ 2 ≤ (A + K + R) ^ 2 := by
+    nlinarith [mul_nonneg hA hK, mul_nonneg hA hR0, mul_nonneg hK hR0, sq_nonneg A]
+  have hqb : ∀ n ∈ S', euclideanNorm (p n) ^ 2 * volume.real (boundaryBox ρ n) ≤
+      2 * (∫ x in boundaryBox ρ n, euclideanSq (g x)) +
+        2 * R ^ 2 * volume.real (boundaryBox ρ n) := by
+    intro n hn
+    have hgb : IntegrableOn (fun x => euclideanSq (g x)) (boundaryBox ρ n) :=
+      IntegrableOn.mono_set hgint (hboxU n hn)
+    have : IsFiniteMeasure (volume.restrict (boundaryBox ρ n)) :=
+      isFiniteMeasure_restrict.mpr (volume_boundaryBox_ne_top ρ n)
+    have hae : ∀ᵐ x ∂(volume.restrict (boundaryBox ρ n)),
+        euclideanNorm (p n) ^ 2 ≤ 2 * euclideanSq (g x) + 2 * R ^ 2 := by
+      refine (ae_restrict_iff' (measurableSet_boundaryBox ρ n)).2
+        ((hpR n (hS'S hn)).mono fun x hx hxb => ?_)
+      have h1 := hx ((mem_boundaryBox hρ.le).1 hxb)
+      have h0 : 0 ≤ euclideanNorm (p n) := Real.sqrt_nonneg _
+      have hsq : euclideanNorm (g x) ^ 2 = euclideanSq (g x) :=
+        Real.sq_sqrt (euclideanSq_nonneg _)
+      nlinarith [sq_nonneg (euclideanNorm (g x) - R)]
+    have hI : ∫ x in boundaryBox ρ n, euclideanNorm (p n) ^ 2 ≤
+        ∫ x in boundaryBox ρ n, (2 * euclideanSq (g x) + 2 * R ^ 2) :=
+      integral_mono_ae (integrable_const (euclideanNorm (p n) ^ 2))
+        ((hgb.const_mul 2).add (integrable_const _)) hae
+    rw [integral_add (hgb.const_mul 2) (integrable_const _), integral_const_mul,
+      setIntegral_const, setIntegral_const, smul_eq_mul, smul_eq_mul] at hI
+    linarith
+  have hbi2 : ∀ n ∈ S', ∫ x in boundaryBox ρ n, h n x ≤
+      4 * C₂ * (∫ x in boundaryBox ρ n, euclideanSq (g x)) +
+        4 * C₂ * (A + K + R) ^ 2 * volume.real (boundaryBox ρ n) := fun n hn =>
+    boundary_arith (J := ∫ x in boundaryBox ρ n, euclideanSq (g x)) (Y := (A + K + R) ^ 2)
+      hC₂pos.le measureReal_nonneg hKR (hqb n hn) (hbi n hn).2
   have hcount := sum_volumeReal_boundaryBox_le hρ hWt S' hbox
+  have hcountJ := sum_setIntegral_boundaryBox_le hρ S' hbox
+    (fun x => euclideanSq_nonneg (g x)) hgW
+  have hsumI : ∑ n ∈ S', ∫ x in boundaryBox ρ n, h n x ≤
+      4 * C₂ * (3 ^ d * ∫ x in W, euclideanSq (g x)) +
+        4 * C₂ * (A + K + R) ^ 2 * (3 ^ d * volume.real W) := by
+    calc ∑ n ∈ S', ∫ x in boundaryBox ρ n, h n x
+        ≤ ∑ n ∈ S', (4 * C₂ * (∫ x in boundaryBox ρ n, euclideanSq (g x)) +
+            4 * C₂ * (A + K + R) ^ 2 * volume.real (boundaryBox ρ n)) :=
+          Finset.sum_le_sum hbi2
+      _ = 4 * C₂ * (∑ n ∈ S', ∫ x in boundaryBox ρ n, euclideanSq (g x)) +
+            4 * C₂ * (A + K + R) ^ 2 * ∑ n ∈ S', volume.real (boundaryBox ρ n) := by
+          rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+      _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left hcountJ (by linarith))
+          (mul_le_mul_of_nonneg_left hcount (mul_nonneg (by linarith) (sq_nonneg _)))
   refine (integral_mono_of_nonneg (Filter.Eventually.of_forall fun x =>
     mul_nonneg (sq_nonneg _) (sq_nonneg _)) hFint
     ((ae_restrict_iff' hUm).2 (Filter.Eventually.of_forall hkey))).trans ?_
   rw [hFeq, hφint]
-  have hQY : (K + R) ^ 2 ≤ (A + K + R) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
   have hAY : A ^ 2 ≤ (A + K + R) ^ 2 := pow_le_pow_left₀ hA (by linarith) 2
-  have hcst : 0 ≤ C₂ * 3 ^ d := by positivity
   have h1 : A ^ 2 * volume.real (U ∩ Lay0) ≤ (A + K + R) ^ 2 * volume.real W :=
     mul_le_mul hAY hV1 hV0 (sq_nonneg _)
-  have h2 : C₂ * 3 ^ d * ((K + R) ^ 2 * volume.real W) ≤
-      C₂ * 3 ^ d * ((A + K + R) ^ 2 * volume.real W) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hQY hW0) hcst
-  have h3 := mul_le_mul_of_nonneg_left hcount (by positivity : 0 ≤ C₂ * (K + R) ^ 2)
-  have hcJ : 0 ≤ C₂ * 3 ^ d * ∫ x in U ∩ Lay0, euclideanSq (g x) := mul_nonneg hcst hJ0
-  nlinarith [h1, h2, h3, hcJ, hsumI]
+  generalize (A + K + R) ^ 2 = Y at *
+  generalize (3 : ℝ) ^ d = D at *
+  nlinarith [h1, hJLW, hsumI]
 
 end QSH
