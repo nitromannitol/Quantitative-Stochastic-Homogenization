@@ -2690,3 +2690,27 @@ side is $O(L^{-2})$.
   (`exists_osBound_patchError`), the square root of `E₁` is removed by the inequality
   `√(ab) ≤ (a + b)/2`, and `X_s` is the supremum of the positive parts in (11.82), bounded in
   `O_1` by Lemma A.4 (`exists_osBound_scaleExcess`).
+
+## Chapter 11: Section 11.5 (`Ch11/Sec05/`)
+
+- Proposition 11.14 (`proposition_11_14`, module `Ch11/Sec05/Proposition1114.lean`): `α(d, Λ)` is
+  chosen before `s`; the scale of (11.101) is read `C (K^{1/s} + M^{1/s})`. The random variable
+  `X_s` is real valued with values in `[1, ∞)` and the estimate holds for almost every `L`; the
+  solution `ū` of the homogenized equation is given with its weak gradient (`H1` on `B_{R/2}` and
+  `HasWeakDivergence (effFlux P ∘ gbar) = 0`). `1 < Λ` is not assumed.
+- Proof of Proposition 11.14: the Meyers estimate (11.79) on the half ball
+  (`meyers_halfBall_flux`) comes from the linearization of the equation
+  (`Lagrangian.exists_linearization`), the interior Meyers estimate with a bounded datum on small
+  balls (`meyers_smallBall_datum`) and a covering of `B_{R/2}` by small balls
+  (`exists_eLpMeanNormOn_halfBall_le_of_smallBalls`). Theorem 11.10 is applied on `B_{1/2}`
+  (`isLipschitzDomain_ball`) with `ε = R⁻¹`, at the exponent `(s + d)/2` and with `M` replaced by
+  `max C 1 (K + M)`; the function `y ↦ R⁻¹ u(R y)` and its gradient are rescaled by
+  `H1.comp_smul_left` and `HasWeakDivergence.comp_smul_left`, and the homogenized Dirichlet problem
+  is solved by the direct method (`Lagrangian.exists_dirichlet_solution`) for the Lagrangian
+  `L̄ - L̄(0)` (`exists_lagrangian_effFlux`). The `L̲²` norm of `u - ū` is bounded by the `Ĥ⁻¹` norm
+  of the gradients (`exists_scalarRms_le_vectorHat_of_H01`), and the result is rescaled back
+  (`exists_nonlinear_harmonicApprox_of_bound`). The book's `X_s = X_{(s+d)/2}^{1/s} ∨ 1` is
+  `max (X^{1/s}) 2`, so that `R ≥ X_s` gives `ε ≤ 1/2`.
+- The decay estimate (11.106) for solutions of the homogenized equation
+  (`exists_affine_decay_effFlux`, module `Ch11/Sec05/EffectiveAffineDecay.lean`) follows from
+  (11.75) and the Poincaré inequality on balls; it is used in the proof of Theorem 11.13.

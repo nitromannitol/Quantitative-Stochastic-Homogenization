@@ -129,7 +129,7 @@ declaration and module. By chapter:
   to 11.7 and Proposition 11.8), the weak convergence with a rate of the gradients and fluxes of
   the minimizers of `μ` (Lemma 11.11), the regularity of the minimizers of the effective
   Lagrangian (Lemma 11.12) and the quantitative homogenization of the Dirichlet problem
-  (Theorem 11.10).
+  (Theorem 11.10), and the harmonic approximation for the nonlinear equation (Proposition 11.14).
 - **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
   the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
   the global Caccioppoli estimate (Lemma C.8), and Lemmas D.3, D.4 and E.6.

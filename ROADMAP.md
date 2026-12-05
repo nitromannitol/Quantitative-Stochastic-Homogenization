@@ -494,7 +494,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 11.13 | Quenched C^{0,1}-type estimate | not started |
-| Proposition 11.14 | Harmonic approximation | not started |
+| Proposition 11.14 | Harmonic approximation | proved (`proposition_11_14`, module `Ch11/Sec05/Proposition1114.lean`; `α` is chosen before `s`, `X_s` is real valued with values in `[1, ∞)`, the estimate holds for almost every `L` and the homogenized solution is given with its weak gradient, see CORRESPONDENCE.md) |
 
 ## Appendix A: The O_s Notation
 
