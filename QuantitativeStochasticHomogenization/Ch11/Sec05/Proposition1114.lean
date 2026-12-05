@@ -150,7 +150,7 @@ such that, for almost every `L`, every `R ≥ X_s` and weak solution `u ∈ H¹(
 `ū ∈ H¹(B_{R/2})` of `-∇·D L̄(∇ū) = 0` in `B_{R/2}` with
 `(1/R) ‖u - ū‖_{L̲²(B_{R/2})} ≤ C R^{-α(d-s)} (K + M)`.
 
-Departures and interpretations: as in `theorem_11_13` (real valued `X_s`, almost every `L`,
+Departures and interpretations: as in Theorem 11.13 (real valued `X_s`, almost every `L`,
 `2 ≤ d`, no `1 < Λ`, the OCR-garbled scale of (11.101) read `C (K^{1/s} + M^{1/s})`), and `α` is
 quantified before `s` as in `proposition_3_2`.  `ū` is given (as `ubar`) with its weak gradient
 (`gbar`): `H1` on
