@@ -42,7 +42,8 @@ private lemma sum_le_card_mul {ι : Type*} (I : Finset ι) {f : ι → ℝ} {c :
 /-- **The random errors of (11.81) at one scale**: the sum over the patches `3^k n + □_{k+2}`,
 `n ∈ I`, of the deviations of `μ` on `3^k n + □_{k+j}`, `j < 3`, normalized by `(K + R)⁻¹`, and of
 the normalized negative norms of Lemma 11.11 on `3^k n + □_{k+2}`, exceeds
-`C |I| (K + R) 3^{-kα(d-s)}` by at most `O₁(C |I| (K + R) 3^{-ks})`. -/
+`C |I| (K + R) 3^{-kα(d-s)}` by at most `O₁(C |I| (K + R) 3^{-ks})`. The `ENNReal` negative-norm
+quantities inside the `toReal` are moreover finite, so the `toReal` does not truncate them. -/
 theorem exists_osBound_patchError [NeZero d] {Λ : ℝ} :
     ∃ α : ℝ, 0 < α ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
       ∀ K : ℝ, 1 ≤ K → ∀ P : Measure (Lagrangian d Λ K), LagrangianLawHypotheses P →
@@ -52,6 +53,15 @@ theorem exists_osBound_patchError [NeZero d] {Λ : ℝ} :
         (∀ n ∈ I, ∀ L : Lagrangian d Λ K, ∀ p ∈ originBall d R,
           L.IsMinimizer {x | x - latticeShift ((3 ^ k : ℤ) • n) ∈ triadicCube d (k + 2)} p
             (v n L p) (g n L p)) →
+        (∀ n ∈ I, ∀ L : Lagrangian d Λ K,
+          ENNReal.ofReal (((3 : ℝ) ^ (k + 2))⁻¹) *
+            (⨆ p : originBall d R,
+              (vectorHatNegativeSobolevNorm
+                  {x | x - latticeShift ((3 ^ k : ℤ) • n) ∈ triadicCube d (k + 2)}
+                  (fun x => g n L p x - p) +
+                vectorHatNegativeSobolevNorm
+                  {x | x - latticeShift ((3 ^ k : ℤ) • n) ∈ triadicCube d (k + 2)}
+                  (fun x => L.flux (g n L p x) x - effFlux P p))) ≠ ⊤) ∧
         OsBound P (fun L : Lagrangian d Λ K =>
           (K + R)⁻¹ * (∑ j ∈ Finset.range 3, ∑ n ∈ I, muDeviation P R
               {x | x - latticeShift ((3 ^ k : ℤ) • n) ∈ triadicCube d (k + j)} L) +
@@ -168,6 +178,8 @@ theorem exists_osBound_patchError [NeZero d] {Λ : ℝ} :
       rw [Finset.mul_sum]
       exact (Finset.sum_le_sum f1).trans_eq (by simp)
     nlinarith
+  refine ⟨fun n hn L =>
+    (h2' K hK P hP R hR (k + 2) ((3 ^ k : ℤ) • n) (v n) (g n) (hv n hn)).1 L, ?_⟩
   refine (hAB.mono_scale hθ).of_le ?_ fun L => ?_
   · convert hAB.1.add_const ((K + R)⁻¹ * (∑ j ∈ Finset.range 3, ∑ n ∈ I,
         C₁ * (K + R) ^ 2 * (3 : ℝ) ^ (-(((k + j : ℕ) : ℝ) * α₁ * ((d : ℝ) - s)))) +
