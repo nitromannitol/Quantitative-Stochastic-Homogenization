@@ -2277,6 +2277,16 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `A*(U) ≤ A(U)` (`lemma_10_10_star_le`), `X* = 0` gives the upper bound (`lemma_10_10_le`), and `X = 0`
   with the pointwise coercivity of `X·A X` bounds `A*(U)⁻¹` above, hence `A*(U)` below
   (`lemma_10_10_lower`).
+- Lemma 10.10, (10.44): `lemma_10_10_subadditive`, for a domain partitioned, up to a null set, into
+  finitely many pairwise disjoint domains of the library (bounded open convex sets, which include the
+  cubes of Section 10.3) in place of the book's Lipschitz subdomains. The maximizer of `U` restricts
+  to an element of `S(Uᵢ)` (`IsResponseField.restrict`): `L²_pot` and `L²_sol` restrict to subdomains,
+  and `L²_pot,0` and `L²_sol,0` extend by zero (`IsL2PotOn.restrict`, `IsL2SolOn.restrict`,
+  `IsL2Pot0On.indicator`, `IsL2Sol0On.indicator`).
+- Lemma 10.12, (10.50): `lemma_10_12`, with `|·|` the Frobenius norm of `2d×2d` matrices
+  (`blockFrobeniusDist`) and the supremum over the open unit ball of `ℝ^{2d}` (`blockUnitBall`). The
+  proof is that of Lemma 2.7 through the completed square
+  `J(U, X, ĀX) = ½ X·(A(U) − A*(U))X + ½ R·A*(U)⁻¹R`, `R = ĀX − A*(U)X` (`blockQuad_completedSquare`).
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 
