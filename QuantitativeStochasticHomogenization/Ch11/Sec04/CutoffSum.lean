@@ -29,7 +29,10 @@ variable {d : ℕ}
 
 /-! ## Cutoffs and vanishing functions -/
 
-private theorem exists_cutoff_of_isCompact {W K : Set (Vec d)} (hW : IsOpen W) (hK : IsCompact K)
+/-- **Cutoff equal to one near a compact set.** For `W` open and `K ⊆ W` compact there is a smooth
+compactly supported `χ` with values in `[0, 1]`, `tsupport χ ⊆ W`, and `χ = 1` in a neighbourhood
+of every point of `K`. -/
+theorem exists_cutoff_of_isCompact {W K : Set (Vec d)} (hW : IsOpen W) (hK : IsCompact K)
     (hKW : K ⊆ W) :
     ∃ χ : Vec d → ℝ, ContDiff ℝ (⊤ : ℕ∞) χ ∧ HasCompactSupport χ ∧ tsupport χ ⊆ W ∧
       (∀ x, 0 ≤ χ x ∧ χ x ≤ 1) ∧ ∀ x ∈ K, χ =ᶠ[𝓝 x] fun _ => 1 := by

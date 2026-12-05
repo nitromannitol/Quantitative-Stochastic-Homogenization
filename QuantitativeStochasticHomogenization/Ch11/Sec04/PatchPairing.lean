@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch11.Sec04.PatchFluxIdentity
 import QuantitativeStochasticHomogenization.Ch11.Sec04.PatchNegativeNorm
 import QuantitativeStochasticHomogenization.Ch11.Sec04.HatPairing
 import QuantitativeStochasticHomogenization.Ch11.Sec04.PatchOverlap
+import QuantitativeStochasticHomogenization.Ch11.Sec04.CutoffSum
 
 /-!
 # The pairing of cut-off patch fluxes with an `H¹₀` function
@@ -26,28 +27,6 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ}
-
-/-! ## Cutoffs equal to one near a compact set -/
-
-private theorem exists_cutoff_eventuallyEq_one {W K : Set (Vec d)} (hW : IsOpen W)
-    (hK : IsCompact K) (hKW : K ⊆ W) :
-    ∃ ψ : Vec d → ℝ, ContDiff ℝ (⊤ : ℕ∞) ψ ∧ HasCompactSupport ψ ∧ tsupport ψ ⊆ W ∧
-      ∀ x ∈ K, ψ =ᶠ[𝓝 x] fun _ => 1 := by
-  obtain ⟨δ, hδ, hδW⟩ := hK.exists_cthickening_subset_open hW hKW
-  have h1 : IsOpen (thickening δ K) := isOpen_thickening
-  have h2 : IsClosed (cthickening (δ / 2) K) := isClosed_cthickening
-  have h3 : cthickening (δ / 2) K ⊆ thickening δ K :=
-    cthickening_subset_thickening' hδ (half_lt_self hδ) K
-  obtain ⟨ψ, hψ, -, hsupp, h1'⟩ := exists_contDiff_support_eq_eq_one_iff
-    (n := (⊤ : ℕ∞)) h1 h2 h3
-  have hts : tsupport ψ ⊆ cthickening δ K := by
-    rw [tsupport, hsupp]
-    exact closure_thickening_subset_cthickening δ K
-  refine ⟨ψ, hψ, (hK.cthickening).of_isClosed_subset (isClosed_tsupport ψ) hts,
-    hts.trans hδW, fun x hx => ?_⟩
-  refine Filter.eventuallyEq_of_mem (isOpen_thickening.mem_nhds (self_subset_thickening
-    (half_pos hδ) K hx)) fun y hy => ?_
-  exact (h1' y).1 (thickening_subset_cthickening _ _ hy)
 
 private theorem coordinateDerivative_eq_zero_of_eventuallyEq_const {f : Vec d → ℝ} {x : Vec d}
     {a : ℝ} (h : f =ᶠ[𝓝 x] fun _ => a) (i : Fin d) : coordinateDerivative i f x = 0 := by
@@ -158,67 +137,6 @@ private theorem sum_indicator_derivSupport_le {ι : Type*} (S : Finset ι) {θ :
 
 /-! ## The `H¹(Q)` norm of a cutoff product -/
 
-private theorem euclideanSq_gradient_le_mul {θ : Vec d → ℝ} {B : ℝ} (x : Vec d)
-    (h : ∀ i, |coordinateDerivative i θ x| ≤ B) : euclideanSq (gradient θ x) ≤ d * B ^ 2 := by
-  calc euclideanSq (gradient θ x) = ∑ i, (coordinateDerivative i θ x) ^ 2 := by
-        simp [euclideanSq, dot, gradient, sq]
-    _ ≤ ∑ _i : Fin d, B ^ 2 := Finset.sum_le_sum fun i _ => by
-        have h1 := h i
-        have h2 := abs_nonneg (coordinateDerivative i θ x)
-        nlinarith [sq_abs (coordinateDerivative i θ x)]
-    _ = d * B ^ 2 := by simp
-
-/-- **Minkowski inequality** for vector fields in `L²` with the squared Euclidean norm. -/
-private theorem sqrt_integral_euclideanSq_add_le_add {μ : Measure (Vec d)} {a b : Vec d → Vec d}
-    (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
-    Real.sqrt (∫ x, euclideanSq (a x + b x) ∂μ) ≤
-      Real.sqrt (∫ x, euclideanSq (a x) ∂μ) + Real.sqrt (∫ x, euclideanSq (b x) ∂μ) := by
-  have hai : ∀ i, MemLp (fun x => a x i) 2 μ := fun i => MemLp.eval ha i
-  have hbi : ∀ i, MemLp (fun x => b x i) 2 μ := fun i => MemLp.eval hb i
-  have hab : Integrable (fun x => ∑ i, a x i * b x i) μ :=
-    integrable_finsetSum _ fun i _ => integrable_mul_of_memLp_two (hai i) (hbi i)
-  have e : ∀ x, euclideanSq (a x + b x) =
-      euclideanSq (a x) + 2 * (∑ i, a x i * b x i) + euclideanSq (b x) := by
-    intro x
-    simp only [euclideanSq, dot, Pi.add_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  have hA := integrable_euclideanSq_of_memLp ha
-  have hB := integrable_euclideanSq_of_memLp hb
-  have hint : ∫ x, euclideanSq (a x + b x) ∂μ = ∫ x, euclideanSq (a x) ∂μ +
-      2 * ∫ x, (∑ i, a x i * b x i) ∂μ + ∫ x, euclideanSq (b x) ∂μ := by
-    simp_rw [e]
-    have hAB : Integrable (fun x => euclideanSq (a x) + 2 * ∑ i, a x i * b x i) μ :=
-      hA.add (hab.const_mul 2)
-    rw [integral_add hAB hB, integral_add hA (hab.const_mul 2), integral_const_mul]
-  have hSA : ∫ x, euclideanSq (a x) ∂μ = ∑ i, ∫ x, a x i ^ 2 ∂μ := by
-    simp only [euclideanSq, dot, ← sq]
-    exact integral_finsetSum _ fun i _ => (hai i).integrable_sq
-  have hSB : ∫ x, euclideanSq (b x) ∂μ = ∑ i, ∫ x, b x i ^ 2 ∂μ := by
-    simp only [euclideanSq, dot, ← sq]
-    exact integral_finsetSum _ fun i _ => (hbi i).integrable_sq
-  have hcs : ∫ x, (∑ i, a x i * b x i) ∂μ ≤
-      Real.sqrt (∫ x, euclideanSq (a x) ∂μ) * Real.sqrt (∫ x, euclideanSq (b x) ∂μ) := by
-    rw [integral_finsetSum _ fun i _ => integrable_mul_of_memLp_two (hai i) (hbi i)]
-    calc ∑ i, ∫ x, a x i * b x i ∂μ
-        ≤ ∑ i, Real.sqrt (∫ x, a x i ^ 2 ∂μ) * Real.sqrt (∫ x, b x i ^ 2 ∂μ) :=
-          Finset.sum_le_sum fun i _ =>
-            (le_abs_self _).trans (abs_integral_mul_le_sqrt_mul_sqrt (hai i) (hbi i))
-      _ ≤ Real.sqrt (∑ i, Real.sqrt (∫ x, a x i ^ 2 ∂μ) ^ 2) *
-          Real.sqrt (∑ i, Real.sqrt (∫ x, b x i ^ 2 ∂μ) ^ 2) :=
-          Real.sum_mul_le_sqrt_mul_sqrt _ _ _
-      _ = _ := by
-          rw [hSA, hSB]
-          congr 2
-          · exact Finset.sum_congr rfl fun i _ =>
-              Real.sq_sqrt (integral_nonneg fun x => sq_nonneg _)
-          · exact Finset.sum_congr rfl fun i _ =>
-              Real.sq_sqrt (integral_nonneg fun x => sq_nonneg _)
-  have hA0 : 0 ≤ ∫ x, euclideanSq (a x) ∂μ := integral_nonneg fun x => euclideanSq_nonneg _
-  have hB0 : 0 ≤ ∫ x, euclideanSq (b x) ∂μ := integral_nonneg fun x => euclideanSq_nonneg _
-  rw [hint]
-  refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
-  nlinarith [Real.sq_sqrt hA0, Real.sq_sqrt hB0]
-
 /-- The normalized `H¹(Q)` norm of the product of `v` with a smooth cutoff `φ` with compact support
 in `Q ∩ U` is controlled by the `L²(U)` norms of `v` and its gradient `g` on a set `D` outside of
 which `φ` and `∇φ` vanish. -/
@@ -306,7 +224,7 @@ private theorem h1Norm_cutoff_mul_le_of_bound {U Q : Set (Vec d)} {v : Vec d →
     intro x
     by_cases h : x ∈ D
     · rw [Set.indicator_of_mem h, euclideanSq_smul_eq_sq_mul]
-      have h1 := euclideanSq_gradient_le_mul (θ := φ) (B := B₁) x fun i => hφ1 i x
+      have h1 := euclideanSq_gradient_le (θ := φ) (B := B₁) x fun i => hφ1 i x
       calc v x ^ 2 * euclideanSq (gradient φ x) ≤ v x ^ 2 * (d * B₁ ^ 2) :=
             mul_le_mul_of_nonneg_left h1 (sq_nonneg _)
         _ = _ := by ring
@@ -324,7 +242,7 @@ private theorem h1Norm_cutoff_mul_le_of_bound {U Q : Set (Vec d)} {v : Vec d →
     rwa [integral_const_mul] at this
   have hmink : Real.sqrt (∫ x in U, euclideanSq (φ x • g x + v x • gradient φ x)) ≤
       M * Real.sqrt gU + Real.sqrt d * B₁ * Real.sqrt aU := by
-    refine (sqrt_integral_euclideanSq_add_le_add hamem hbmem).trans (add_le_add ?_ ?_)
+    refine (sqrt_integral_euclideanSq_add_le hamem hbmem).trans (add_le_add ?_ ?_)
     · rw [hMg]
       exact Real.sqrt_le_sqrt hga
     · refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
@@ -355,14 +273,6 @@ private theorem h1Norm_cutoff_mul_le_of_bound {U Q : Set (Vec d)} {v : Vec d →
         ((B * M + Real.sqrt d * B₁) * Real.sqrt aU + M * Real.sqrt gU) := by ring
 
 /-! ## The pairing on one patch -/
-
-private theorem mul_mul_inv_sqrt_aux (m c X : ℝ) (hm : 0 < m) :
-    m * (c * ((Real.sqrt m)⁻¹ * X)) = Real.sqrt m * c * X := by
-  have hs : 0 < Real.sqrt m := Real.sqrt_pos.2 hm
-  calc m * (c * ((Real.sqrt m)⁻¹ * X))
-      = (Real.sqrt m * Real.sqrt m) * (c * ((Real.sqrt m)⁻¹ * X)) := by
-        rw [Real.mul_self_sqrt hm.le]
-    _ = Real.sqrt m * c * X := by field_simp
 
 private theorem memLp_flux_sub_of_isMinimizer {Λ K : ℝ} {L : Lagrangian d Λ K} {Q : Set (Vec d)}
     (hQ : PDE.IsOpenBoundedConvexDomain Q) {p : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
@@ -414,7 +324,7 @@ private theorem abs_setIntegral_cutoff_flux_dot_le {Λ K : ℝ} {L : Lagrangian 
   have hmQ : 0 < (volume Q).toReal := ENNReal.toReal_pos hQ0 hQt
   have hW := memLp_flux_sub_of_isMinimizer hQ hv c
   -- a cutoff equal to one near the support of `θ`
-  obtain ⟨ψ, hψ, hψc, hψW, hψ1⟩ := exists_cutoff_eventuallyEq_one (hQo.inter hU) hθc hθQ
+  obtain ⟨ψ, hψ, hψc, hψW, -, hψ1⟩ := exists_cutoff_of_isCompact (hQo.inter hU) hθc hθQ
   have hψK : ∀ x ∈ tsupport θ, ψ x = 1 ∧ gradient ψ x = 0 := fun x hx =>
     ⟨(hψ1 x hx).eq_of_nhds, funext fun i =>
       coordinateDerivative_eq_zero_of_eventuallyEq_const (hψ1 x hx) i⟩
@@ -494,23 +404,10 @@ private theorem abs_setIntegral_cutoff_flux_dot_le {Λ K : ℝ} {L : Lagrangian 
         rw [hint2, abs_mul, abs_of_pos hmQ]
     _ ≤ (volume Q).toReal * (b * Bn) := mul_le_mul_of_nonneg_left hpair3 hmQ.le
     _ = _ := by
-        rw [hBn, Real.sqrt_inv, mul_mul_inv_sqrt_aux _ _ _ hmQ]
+        rw [hBn, Real.sqrt_inv, mul_mul_inv_sqrt _ _ _ hmQ]
         ring
 
 /-! ## The pairing of the sum -/
-
-private theorem sum_mul_add_le_aux {ι : Type*} (S : Finset ι) (r c a g : ι → ℝ) {α : ℝ}
-    (hα : 0 ≤ α) : ∑ n ∈ S, r n * c n * (α * a n + g n) ≤
-      Real.sqrt (∑ n ∈ S, (r n * c n) ^ 2) *
-        (α * Real.sqrt (∑ n ∈ S, a n ^ 2) + Real.sqrt (∑ n ∈ S, g n ^ 2)) := by
-  have h1 := Real.sum_mul_le_sqrt_mul_sqrt S (fun n => r n * c n) a
-  have h2 := Real.sum_mul_le_sqrt_mul_sqrt S (fun n => r n * c n) g
-  have e : ∑ n ∈ S, r n * c n * (α * a n + g n) =
-      α * ∑ n ∈ S, r n * c n * a n + ∑ n ∈ S, r n * c n * g n := by
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun n _ => by ring
-  rw [e]
-  nlinarith [mul_le_mul_of_nonneg_left h1 hα]
 
 namespace Lagrangian
 
@@ -611,7 +508,7 @@ theorem IsMinimizer.abs_setIntegral_finsetSum_cutoff_flux_dot_le {Λ K : ℝ} {L
             (ae_of_all _ fun x =>
               sum_indicator_derivSupport_le S hθ hN (fun y => euclideanSq_nonneg (h y)) x)
       _ = _ := integral_const_mul _ _
-  have hCS := sum_mul_add_le_aux S (fun n => Real.sqrt (volume (Q n)).toReal) b X Y hα0
+  have hCS := sum_mul_add_le S (fun n => Real.sqrt (volume (Q n)).toReal) b X Y hα0
   have hR : ∑ n ∈ S, (Real.sqrt (volume (Q n)).toReal * b n) ^ 2 =
       ∑ n ∈ S, (volume (Q n)).toReal * b n ^ 2 :=
     Finset.sum_congr rfl fun n _ => by rw [mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg]

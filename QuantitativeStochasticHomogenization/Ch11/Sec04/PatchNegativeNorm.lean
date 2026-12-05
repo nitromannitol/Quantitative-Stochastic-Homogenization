@@ -139,7 +139,9 @@ private theorem gradient_eq_zero_of_eq_zero_of_nonneg {θ : Vec d → ℝ}
   funext i
   simp [gradient, coordinateDerivative, h]
 
-private theorem euclideanSq_gradient_le {θ : Vec d → ℝ} {B : ℝ} (x : Vec d)
+/-- The squared Euclidean norm of a gradient is at most `d * B ^ 2` when every partial
+derivative is bounded by `B` in absolute value. -/
+theorem euclideanSq_gradient_le {θ : Vec d → ℝ} {B : ℝ} (x : Vec d)
     (h : ∀ i, |coordinateDerivative i θ x| ≤ B) : euclideanSq (gradient θ x) ≤ d * B ^ 2 := by
   calc euclideanSq (gradient θ x) = ∑ i, (coordinateDerivative i θ x) ^ 2 := by
         simp [euclideanSq, dot, gradient, sq]
@@ -150,7 +152,7 @@ private theorem euclideanSq_gradient_le {θ : Vec d → ℝ} {B : ℝ} (x : Vec 
     _ = d * B ^ 2 := by simp
 
 /-- **Minkowski inequality** for vector fields in `L²` with the squared Euclidean norm. -/
-private theorem sqrt_integral_euclideanSq_add_le {μ : Measure (Vec d)} {a b : Vec d → Vec d}
+theorem sqrt_integral_euclideanSq_add_le {μ : Measure (Vec d)} {a b : Vec d → Vec d}
     (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
     Real.sqrt (∫ x, euclideanSq (a x + b x) ∂μ) ≤
       Real.sqrt (∫ x, euclideanSq (a x) ∂μ) + Real.sqrt (∫ x, euclideanSq (b x) ∂μ) := by
@@ -344,7 +346,8 @@ private theorem h1Norm_nonneg' {U : Set (Vec d)} (u : Vec d → ℝ) (g : Vec d 
   add_nonneg (mul_nonneg (Real.rpow_nonneg ENNReal.toReal_nonneg _) (scalarRms_nonneg U u))
     (Real.sqrt_nonneg _)
 
-private theorem mul_mul_inv_sqrt (m c X : ℝ) (hm : 0 < m) :
+/-- Algebraic identity `m * (c * (√m⁻¹ * X)) = √m * c * X` for `0 < m`. -/
+theorem mul_mul_inv_sqrt (m c X : ℝ) (hm : 0 < m) :
     m * (c * ((Real.sqrt m)⁻¹ * X)) = Real.sqrt m * c * X := by
   have hs : 0 < Real.sqrt m := Real.sqrt_pos.2 hm
   calc m * (c * ((Real.sqrt m)⁻¹ * X))
@@ -352,7 +355,8 @@ private theorem mul_mul_inv_sqrt (m c X : ℝ) (hm : 0 < m) :
         rw [Real.mul_self_sqrt hm.le]
     _ = Real.sqrt m * c * X := by field_simp
 
-private theorem sum_mul_add_le {ι : Type*} (S : Finset ι) (r c a g : ι → ℝ) {α : ℝ}
+/-- Cauchy–Schwarz for a sum of the form `∑ r n * c n * (α * a n + g n)` with `0 ≤ α`. -/
+theorem sum_mul_add_le {ι : Type*} (S : Finset ι) (r c a g : ι → ℝ) {α : ℝ}
     (hα : 0 ≤ α) : ∑ n ∈ S, r n * c n * (α * a n + g n) ≤
       Real.sqrt (∑ n ∈ S, (r n * c n) ^ 2) *
         (α * Real.sqrt (∑ n ∈ S, a n ^ 2) + Real.sqrt (∑ n ∈ S, g n ^ 2)) := by
