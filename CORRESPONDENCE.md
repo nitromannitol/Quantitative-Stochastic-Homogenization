@@ -2569,5 +2569,4 @@ side is $O(L^{-2})$.
   symmetric matrix `A = linearizationMatrix` (`Ch11/Sec04/LinearizationMatrix.lean`), which
   satisfies `I ≤ A ≤ (2Λ₀ + 1)² I`, `Λ₀ = max(Λ², 1)`, by the quadratic bounds of `L̄`. Then
   `u` solves the linear equation with the coefficient field `A(∇u(x))`, and Theorem C.7 gives
-  (11.74) for `δ > 0` and Lemma C.8 for `δ = 0`. The estimate (11.75) is not proved: its proof
-  uses the De Giorgi–Nash–Moser estimate, which is not in the repository.
+  (11.74) for `δ > 0` and Lemma C.8 for `δ = 0`. The estimate (11.75) is not proved yet.
