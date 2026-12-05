@@ -41,7 +41,7 @@ theorem euclideanSq_transpose_mulVec_eq {M A : Mat d} (hA : M * M.transpose = A)
     Matrix.transpose_transpose, Matrix.mulVec_mulVec, hA]
 
 /-- `|M y|² ≤ Λ |y|²` when `M Mᵀ ≤ Λ`. -/
-theorem euclideanSq_mulVec_le_of_bounds {M A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hA : M * M.transpose = A)
+theorem euclideanSq_mulVec_le_of_mul_transpose {M A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hA : M * M.transpose = A)
     (hb : HomogenizedMatrixBounds A Λ) (y : Vec d) :
     euclideanSq (M.mulVec y) ≤ Λ * euclideanSq y := by
   set x := M.mulVec y with hx
@@ -490,7 +490,7 @@ theorem euclideanNorm_mulVec_le_sqrt {M A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ)
     euclideanNorm (M.mulVec y) ≤ Real.sqrt Λ * euclideanNorm y := by
   unfold euclideanNorm
   rw [← Real.sqrt_mul hΛ]
-  exact Real.sqrt_le_sqrt (euclideanSq_mulVec_le_of_bounds hΛ hA hb y)
+  exact Real.sqrt_le_sqrt (euclideanSq_mulVec_le_of_mul_transpose hΛ hA hb y)
 
 theorem euclideanNorm_le_mulVec {M A : Mat d} {Λ : ℝ} (hdet : M.det ≠ 0)
     (hA : M * M.transpose = A) (hb : HomogenizedMatrixBounds A Λ) (y : Vec d) :
@@ -518,7 +518,7 @@ theorem ball_subset_matrixCLE_image {M A : Mat d} {Λ : ℝ} (hdet : M.det ≠ 0
   rw [h2] at h
   exact lt_of_le_of_lt h hx
 
-theorem one_le_abs_det {M A : Mat d} {Λ : ℝ} (hdet : M.det ≠ 0) (hA : M * M.transpose = A)
+theorem one_le_abs_det_of_mul_transpose {M A : Mat d} {Λ : ℝ} (hdet : M.det ≠ 0) (hA : M * M.transpose = A)
     (hb : HomogenizedMatrixBounds A Λ) : 1 ≤ |M.det| := by
   have hsub : ball (0 : Vec d) 1 ⊆ matrixEllipsoid M 1 :=
     ball_subset_matrixCLE_image hdet hA hb 1
@@ -642,7 +642,7 @@ theorem exists_affine_ae_caloric_const_estimate (d : ℕ) {Λ : ℝ} (hΛ : 1 �
       a ^ (d + 2) * volume.real (parabolicCylinder d ρ) := by
     have := volume_real_parabolicCylinder_mul (d := d) (L := a) (r := ρ) hapos
     rwa [hρa] at this
-  have hrms := scalarRms_comp_matrixCylCLE_le M hdet (one_le_abs_det hdet hMA hb) hρ hr hsub hκ
+  have hrms := scalarRms_comp_matrixCylCLE_le M hdet (one_le_abs_det_of_mul_transpose hdet hMA hb) hρ hr hsub hκ
     w.memL2
   have hbound : C₀ * (s / ρ) ^ 2 * scalarRms volume (parabolicCylinder d ρ)
       (fun z => w.toFun (matrixCylCLE M hdet z)) ≤
