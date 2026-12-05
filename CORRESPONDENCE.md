@@ -2611,3 +2611,27 @@ side is $O(L^{-2})$.
   `(C/R) ‖u - (q·x + c)‖_{L̲²(B_R)}`; the local representatives glue on `B_{R/2}`
   (`exists_holder_of_local`, `exists_gradient_holder_of_local`), and the representatives obtained
   for the different `(q, c)` are continuous and agree almost everywhere, hence agree on `B_{R/2}`.
+- Theorem 11.10 (`theorem_11_10`, module `Ch11/Sec04/Theorem1110.lean`): `U ⊆ □_0` is a Lipschitz
+  domain (`IsLipschitzDomain`). The book prints `α(δ, d, Λ)`, but its proof (Step 3, the term
+  `(3^{-m})^{δ/(2+δ)}` after the reduction `δ ≤ δ₀(U)`) gives `α(δ ∧ δ₀(U), d, Λ)` with `δ₀(U)`
+  the Meyers exponent of `U`, so `α` is chosen after `U` and before `s`, as `β` in
+  `theorem_2_18`. The `H⁻¹(U)` norms are the normalized `Ĥ⁻¹(U)` norms (dual of `H¹(U)`), which
+  dominate the `H⁻¹(U)` norms; the vector norm is the sum of the component norms; the `L̲^{2+δ}`
+  norm of `∇f` is normalized. The random variable `X_s` is real valued, nonnegative and chosen
+  before `ε, f, u^ε, u`, and the estimate holds for almost every `L`. `1 < Λ` is not assumed.
+- Proof of Theorem 11.10: for `ε` not small the left side is at most `C (K + M)` by the Meyers
+  estimates and the growth of the fluxes (`exists_twoScale_apriori_le`). Otherwise fix `m` with
+  `ε ∈ [3^{-m}, 3^{1-m}]` and the mesoscales of (11.76) as `m - k = ⌈θ (d - s) m⌉ + 6`,
+  `m - ℓ = ⌈θ² (d - s) m⌉`, `r = 3^{-(m-ℓ)}`. The two-scale expansion uses unit-scale minimizers
+  of `μ(3^k n + □_{k+2}, p)` rescaled to the scale `ε`, cutoffs `θₙ` subordinate to the boxes of
+  half-width `3^k ε` with `Σ θₙ = η_r` (`exists_patchCutoffs`), and the slopes `pₙ = ∇u(3^k ε n)`
+  of a Hölder representative of `∇u` (`exists_interior_gradient_bound`, from (11.75)). The
+  deterministic core (`exists_twoScale_core_le`, Steps 4–8) bounds both `Ĥ⁻¹(U)` norms by five
+  error terms: the correctors (Lemma 1.13), the Hölder term, the overlap of neighbouring patches
+  (11.90) (`IsMinimizer.setIntegral_box_euclideanSq_sub_le`, by comparison with the cell
+  minimizers), the patch fluxes and the boundary layer (11.93), where the slopes are bounded by
+  `|∇u|` plus the Hölder increment; `exists_fixedScale_le` collects them at a fixed scale. The
+  random quantities `E₁(m), E₂(m), E₃(m)` enter as plain sums over the patches
+  (`exists_osBound_patchError`), the square root of `E₁` is removed by the inequality
+  `√(ab) ≤ (a + b)/2`, and `X_s` is the scale excess of Lemma A.4
+  (`exists_osBound_scaleExcess`).

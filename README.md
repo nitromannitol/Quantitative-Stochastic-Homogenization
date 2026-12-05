@@ -127,8 +127,9 @@ declaration and module. By chapter:
   equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
   convex sets), the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
   to 11.7 and Proposition 11.8), the weak convergence with a rate of the gradients and fluxes of
-  the minimizers of `μ` (Lemma 11.11) and the regularity of the minimizers of the effective
-  Lagrangian (Lemma 11.12).
+  the minimizers of `μ` (Lemma 11.11), the regularity of the minimizers of the effective
+  Lagrangian (Lemma 11.12) and the quantitative homogenization of the Dirichlet problem
+  (Theorem 11.10).
 - **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
   the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
   the global Caccioppoli estimate (Lemma C.8), and Lemmas D.3, D.4 and E.6.
@@ -200,8 +201,7 @@ declaration and module. By chapter:
   change of variables `A = M Mᵀ`. The affine improvement step on cylinders and the iteration
   of Lemma 3.4 then give Lemma 8.11 for `k = 1` and Lemma 8.9.
   Chapter 10 has the three results above, with Lemma 10.10 in progress.
-  Chapter 11 has Sections 11.1 to 11.3 and Lemmas 11.11 and 11.12; Theorem 11.10 and
-  Section 11.5 are not proved yet.
+  Chapter 11 has Sections 11.1 to 11.4; Section 11.5 is not proved yet.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
   results of Appendices B and C are in progress.
 
