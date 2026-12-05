@@ -89,7 +89,7 @@ private lemma effLagrangian_bounds_sub [NeZero d] {Λ K : ℝ} {P : Measure (Lag
     linarith
 
 /-- The pointwise bound `|μ(□ₙ, p) - L̄(p)| ≤ (Λ + 1) (K + |p|)²`. -/
-private lemma abs_mu_sub_effLagrangian_le_sub [NeZero d] {Λ K : ℝ}
+lemma abs_mu_sub_effLagrangian_le_sub [NeZero d] {Λ K : ℝ}
     {P : Measure (Lagrangian d Λ K)} (hK : 1 ≤ K) (hP : LagrangianLawHypotheses P) (n : ℕ)
     (L : Lagrangian d Λ K) (p : Vec d) :
     |L.mu (triadicCube d n) p - effLagrangian P p| ≤ (Λ + 1) * (K + euclideanNorm p) ^ 2 := by
@@ -171,7 +171,7 @@ private lemma measurable_iSup_originBall_sub {Ω : Type*} [MeasurableSpace Ω] {
 
 /-- The supremum over `B_M` of `|μ(□ₙ, p) - L̄(p)|` is a measurable function of the
 Lagrangian. -/
-private lemma measurable_iSup_abs_mu_sub [NeZero d] {Λ K : ℝ} {P : Measure (Lagrangian d Λ K)}
+lemma measurable_iSup_abs_mu_sub [NeZero d] {Λ K : ℝ} {P : Measure (Lagrangian d Λ K)}
     (hK : 1 ≤ K) (hP : LagrangianLawHypotheses P) {M : ℝ} (hM : 1 ≤ M) (n : ℕ) :
     Measurable fun L : Lagrangian d Λ K =>
       ⨆ p : originBall d M, |L.mu (triadicCube d n) p - effLagrangian P p| := by
