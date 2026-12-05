@@ -28,7 +28,8 @@ section Translation
 
 variable {U : Set (Vec d)}
 
-private theorem setAverage_preimage_sub (y : Vec d) (U : Set (Vec d)) (F : Vec d → ℝ) :
+/-- Set averages are invariant under the translation `x ↦ x - y`. -/
+theorem setAverage_preimage_sub (y : Vec d) (U : Set (Vec d)) (F : Vec d → ℝ) :
     ⨍ x in {x | x - y ∈ U}, F (x - y) = ⨍ u in U, F u := by
   rw [setAverage_eq, setAverage_eq, volumeReal_preimage_sub, setIntegral_preimage_sub]
 
@@ -40,7 +41,8 @@ private theorem h1Norm_preimage_sub (y : Vec d) (U : Set (Vec d)) (u : Vec d →
     setAverage_preimage_sub y U (fun x => u x ^ 2),
     setAverage_preimage_sub y U (fun x => euclideanSq (g x))]
 
-private theorem H1.comp_add_of_isOpen (hU : IsOpen U) (y : Vec d) {u : Vec d → ℝ}
+/-- Translation of `H¹`: the translate of a function of `H¹(U - y)` lies in `H¹(U)`. -/
+theorem H1.comp_add_of_isOpen (hU : IsOpen U) (y : Vec d) {u : Vec d → ℝ}
     {g : Vec d → Vec d} (h : H1 {x | x - y ∈ U} u g) :
     H1 U (fun x => u (x + y)) (fun x => g (x + y)) := by
   have := H1.comp_sub_of_isOpen (-y) (isOpen_preimage_sub y hU) h
@@ -101,7 +103,8 @@ private theorem H01.comp_sub_of_isOpen (hU : IsOpen U) (y : Vec d) {u : Vec d �
     simp only [IsSpatialTest.gradient_comp_sub]
     exact this.symm
 
-private theorem H01.comp_add_of_isOpen (hU : IsOpen U) (y : Vec d) {u : Vec d → ℝ}
+/-- Translation of `H¹₀`: the translate of a function of `H¹₀(U - y)` lies in `H¹₀(U)`. -/
+theorem H01.comp_add_of_isOpen (hU : IsOpen U) (y : Vec d) {u : Vec d → ℝ}
     {g : Vec d → Vec d} (h : H01 {x | x - y ∈ U} u g) :
     H01 U (fun x => u (x + y)) (fun x => g (x + y)) := by
   have := H01.comp_sub_of_isOpen (isOpen_preimage_sub y hU) (-y) h
