@@ -93,9 +93,7 @@ theorem exists_osBound_patchError [NeZero d] {Λ : ℝ} :
         (3 : ℝ) ^ (-(((k + j : ℕ) : ℝ) * α₁ * ((d : ℝ) - s))))) 1
       ((2 * Real.exp 1 - 1) * ∑ n ∈ I, Real.sqrt (C₁ * (K + R) ^ 2 *
         (3 : ℝ) ^ (-(((k + j : ℕ) : ℝ) * s)))) := fun j _ =>
-    osBound_finset_sum_sqrt_sub I hI
-      (fun n _ L => ((muDeviation_translate_bounds hK hP hR (k + j) _).2 L).1)
-      (fun n _ => by positivity)
+    osBound_finset_sum_sqrt_sub I hI (fun n _ => by positivity)
       (fun n _ => h1' K hK P hP R hR (k + j) ((3 ^ k : ℤ) • n))
   have hA' := osBound_finset_sum (Finset.range 3) ⟨0, by simp⟩ le_rfl hA
   -- the normalized negative norms
