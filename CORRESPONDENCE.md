@@ -2272,6 +2272,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   satisfies (10.45)), and with `isResponseMaximizer_unique` it is the unique such element up to null
   sets. The quadratic response (10.46) is `lemma_10_10_quadraticResponse`. Both rest on the symmetry
   of the bilinear form `X'·A X` (`representativePairing_comm`) and on `X·A X ≥ 0`.
+- Lemma 10.10, (10.40): `lemma_10_10_bounds`, with `C = 1 + 2Λ² + 2 max(Λ, 1)` and the matrices compared
+  as quadratic forms on `ℝ^{2d}`. The book's proof follows Lemma 2.2: `J ≥ 0` at `X* = A*(U)X` gives
+  `A*(U) ≤ A(U)` (`lemma_10_10_star_le`), `X* = 0` gives the upper bound (`lemma_10_10_le`), and `X = 0`
+  with the pointwise coercivity of `X·A X` bounds `A*(U)⁻¹` above, hence `A*(U)` below
+  (`lemma_10_10_lower`).
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 
