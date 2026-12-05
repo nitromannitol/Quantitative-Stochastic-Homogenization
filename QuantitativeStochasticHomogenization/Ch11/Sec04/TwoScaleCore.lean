@@ -93,20 +93,6 @@ private theorem euclideanSq_smul' (c : ℝ) (v : Vec d) :
   simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-/-- A function with partial derivatives bounded by `B` has `|∇θ|² ≤ d B²`. -/
-private theorem euclideanSq_gradient_le {θ : Vec d → ℝ} {B : ℝ}
-    (h : ∀ i x, |coordinateDerivative i θ x| ≤ B) (x : Vec d) :
-    euclideanSq (gradient θ x) ≤ d * B ^ 2 := by
-  have : ∀ i : Fin d, gradient θ x i * gradient θ x i ≤ B ^ 2 := fun i => by
-    have := h i x
-    have h2 := abs_le.mp this
-    change coordinateDerivative i θ x * coordinateDerivative i θ x ≤ B ^ 2
-    nlinarith [h2.1, h2.2]
-  calc euclideanSq (gradient θ x) = ∑ i, gradient θ x i * gradient θ x i := rfl
-    _ ≤ ∑ _i : Fin d, B ^ 2 := Finset.sum_le_sum fun i _ => this i
-    _ = d * B ^ 2 := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-
 /-- The gradient of a nonnegative smooth function vanishes where the function does. -/
 private theorem gradient_eq_zero_of_eq_zero {θ : Vec d → ℝ} (h0 : ∀ y, 0 ≤ θ y) {x : Vec d}
     (hx : θ x = 0) : gradient θ x = 0 := by
@@ -654,7 +640,8 @@ private theorem CoreHyps.euclideanSq_corrector_le (H : CoreHyps L U S N Q p v G 
     · rw [Set.indicator_of_mem (H.mem_of_θ_ne_zero hn hθx), euclideanSq_smul']
       calc (v n x - dot (p n) x) ^ 2 * euclideanSq (gradient (θ n) x)
           ≤ (v n x - dot (p n) x) ^ 2 * (d * B ^ 2) :=
-            mul_le_mul_of_nonneg_left (euclideanSq_gradient_le (H.hB1 n hn) x) (sq_nonneg _)
+            mul_le_mul_of_nonneg_left (euclideanSq_gradient_le x (fun i => H.hB1 n hn i x))
+              (sq_nonneg _)
         _ = _ := by ring
   calc (N : ℝ) * ∑ n ∈ S, euclideanSq ((v n x - dot (p n) x) • gradient (θ n) x)
       ≤ N * ∑ n ∈ S, d * B ^ 2 *
