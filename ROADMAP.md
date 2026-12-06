@@ -28,14 +28,14 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 8 | 0 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 9 | 0 |
 | 11 | Nonlinear Equations | 12 | 2 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **85** | **25** |
+| | **Total** | **226** | **86** | **25** |
 
 ## Front matter
 
@@ -446,7 +446,7 @@ No numbered result.
 | Lemma 10.12 |  | proved, on bounded open convex domains, for the Frobenius norm of `2d×2d` matrices and the open unit ball of `ℝ^{2d}` (`lemma_10_12`, module `Ch10/Sec03/Lemma1012.lean`; see CORRESPONDENCE.md) |
 | Lemma 10.13 |  | proved, for partitions into bounded open convex domains up to a null set (`lemma_10_13`, module `Ch10/Sec03/Lemma1013.lean`) |
 | Lemma 10.14 |  | not started |
-| Definition 10.15 |  | not started |
+| Definition 10.15 |  | defined (`QSH.averagedBlockMatrix`, `Ā_U = E[A*⁻¹(U)]⁻¹`, module `Ch10/Sec03/Setting.lean`; the book prints `E[A⁻¹(U)]⁻¹`, see CORRESPONDENCE.md) |
 | Lemma 10.16 |  | not started |
 | Lemma 10.17 |  | not started |
 
