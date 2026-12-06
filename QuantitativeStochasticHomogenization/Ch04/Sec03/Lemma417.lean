@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Average
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Slope
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Measurable
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Fluctuation
+import QuantitativeStochasticHomogenization.Ch04.Sec05.BlockFields
 
 /-!
 # Lemma 4.17: Steps 2–4 and the lemma
@@ -333,20 +334,11 @@ theorem ae_corrector_ae_eq_correctedField_l417 (hd : 2 ≤ d) (hΛ : 1 < Λ)
   filter_upwards [ha, hb ξ] with y hy hy'
   rw [← hy', correctedField_eq_linearize, hy]
 
-/-! ## Two `O_s` facts -/
+/-! ## An `O_s` fact -/
 
 section Os
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-
-/-- A positive constant `c` is `O_s(c / (log 2)^{1/s})`. -/
-theorem osBound_const_of_pos_l417 [IsProbabilityMeasure P] {s c : ℝ} (hs : 0 < s) (hc : 0 < c) :
-    OsBound P (fun _ => c) s (c / Real.log 2 ^ s⁻¹) := by
-  have hL : 0 < Real.log 2 ^ s⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
-  refine ⟨measurable_const, hs, div_pos hc hL, ?_⟩
-  rw [lintegral_const, measure_univ, mul_one, max_eq_left hc.le, inv_div, div_mul_cancel₀ _ hc.ne',
-    Real.rpow_inv_rpow (Real.log_pos one_lt_two).le hs.ne', Real.exp_log two_pos]
-  norm_num
 
 /-- `(Y/r)^{d/2} ≤ O_s(C^{d/2} r^{-α})` for `Y ≤ O_{sd/2}(C)`, `Y ≥ 0`, `r ≥ 1` and `α ≤ d/2`
 (as in (4.24)). -/
@@ -366,36 +358,6 @@ theorem OsBound.div_rpow_l417 {Y : Ω → ℝ} {s CY r α : ℝ} {n : ℕ} (h : 
     (by positivity)
 
 end Os
-
-/-- `exp(-c r²) ≤ C r^{-2α}` for `r ≥ 1`. -/
-theorem exists_exp_neg_mul_sq_le_l417 {c : ℝ} (hc : 0 < c) (α : ℝ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ r : ℝ, 1 ≤ r → Real.exp (-(c * r ^ 2)) ≤ C * (r ^ (-α)) ^ 2 := by
-  obtain ⟨n, hn⟩ := exists_nat_ge α
-  refine ⟨(n.factorial : ℝ) / c ^ n, by positivity, fun r hr => ?_⟩
-  have hr0 : 0 < r := by linarith
-  have hy : 0 < c * r ^ 2 := by positivity
-  have h1 : (c * r ^ 2) ^ n / n.factorial ≤ Real.exp (c * r ^ 2) :=
-    Real.pow_div_factorial_le_exp _ hy.le n
-  have h2 : Real.exp (-(c * r ^ 2)) ≤ n.factorial / (c * r ^ 2) ^ n := by
-    rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos _) (by positivity), inv_div]
-    exact h1
-  have h4 : ((r ^ 2) ^ n)⁻¹ ≤ (r ^ (-α)) ^ 2 := by
-    have e1 : ((r ^ 2) ^ n)⁻¹ = r ^ (-(2 * (n : ℝ))) := by
-      rw [Real.rpow_neg hr0.le, ← pow_mul, ← Real.rpow_natCast]
-      push_cast
-      ring_nf
-    have e2 : (r ^ (-α)) ^ 2 = r ^ (-(2 * α)) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul hr0.le]
-      push_cast
-      ring_nf
-    rw [e1, e2]
-    exact Real.rpow_le_rpow_of_exponent_le hr (by linarith)
-  refine h2.trans ?_
-  calc (n.factorial : ℝ) / (c * r ^ 2) ^ n = n.factorial / c ^ n * ((r ^ 2) ^ n)⁻¹ := by
-        rw [mul_pow]
-        field_simp
-    _ ≤ n.factorial / c ^ n * (r ^ (-α)) ^ 2 :=
-        mul_le_mul_of_nonneg_left h4 (by positivity)
 
 /-! ## `sup_{|e| = 1} ‖G_e‖ = O_s(C)` -/
 
@@ -579,7 +541,7 @@ theorem lemma_4_17_slope_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF
   obtain ⟨r₀, C₁, K, hr₀, hC₁, hK, h462⟩ :=
     lemma_4_17_near_average hd hΛ hs0 hs2 hα0 hα hCF h463
   obtain ⟨c, Csl, hc, hCsl, hsl⟩ := lemma_4_17_slope hd hΛ
-  obtain ⟨Ce, hCe, hexp⟩ := exists_exp_neg_mul_sq_le_l417 hc α
+  obtain ⟨Ce, hCe, hexp⟩ := exists_exp_neg_rpow_le hc two_pos (2 * α)
   have hs21 : 1 ≤ Real.sqrt 2 := by
     rw [show (1 : ℝ) = Real.sqrt 1 by simp]
     exact Real.sqrt_le_sqrt (by norm_num)
@@ -620,7 +582,14 @@ theorem lemma_4_17_slope_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF
   have hsl' : euclideanSq (L - homogenizedSlope S.homogenized p q) ≤
       Λ * ∫ a, W a ∂P + Csl * (1 + euclideanSq L + euclideanSq p + euclideanSq q) *
         Real.exp (-(c * r ^ 2)) := hsl P hP S x r hr1 p q v hv L hWi
-  have hex := hexp r hr1
+  have hex : Real.exp (-(c * r ^ 2)) ≤ Ce * (r ^ (-α)) ^ 2 := by
+    have h := hexp r hr1
+    rw [Real.rpow_two] at h
+    refine h.trans (le_of_eq ?_)
+    congr 1
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hr0.le]
+    push_cast
+    ring_nf
   have hL2 : euclideanSq L ≤ K ^ 2 := by
     rw [← euclideanNorm_sq]
     exact pow_le_pow_left₀ (euclideanNorm_nonneg _) hLK 2
@@ -656,9 +625,8 @@ theorem lemma_4_17_slope_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF
 
 /-! ## Step 4: Lemma 4.17 -/
 
-/-- **Lemma 4.17** (4.59): under `Fluc(s, α)`, for every `x`, `r ≥ 1` and `p, q ∈ B₁`, the maximizer
-`v(·, Φ_{x,r}, p, q)` of `J₁` satisfies
-`‖∇v − ∇φ_{(−p + ā⁻¹q)}‖_{L²(Φ_{x,r})} = O_s(C r^{-α})`, where `∇φ_ξ = ξ + ∇φ_ξ`. -/
+/-- Lemma 4.17 given (4.63) (the hypothesis `h463`, proved as `lemma_4_17_fluctuation` in
+`Lemma417Fluctuation.lean`); `lemma_4_17` below is this with `h463` discharged. -/
 theorem lemma_4_17_of_fluctuation (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
     (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF)
     (h463 : ∃ C K : ℝ, 0 < C ∧ 0 < K ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
@@ -746,7 +714,8 @@ theorem lemma_4_17_of_fluctuation (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α
     have hkey : 1 ≤ r₀ ^ α * r ^ (-α) := by
       rw [Real.rpow_neg hr0.le, ← div_eq_mul_inv, one_le_div (Real.rpow_pos_of_pos hr0 _)]
       exact Real.rpow_le_rpow hr0.le hrr.le hα0.le
-    have hXos := osBound_add_le_sum (osBound_const_of_pos_l417 (P := P) hs0 (mul_pos hs2p hB))
+    have hXos := osBound_add_le_sum (osBound_of_le_const (P := P) (X := fun _ => _) measurable_const hs0
+      (mul_pos hs2p hB) (ae_of_all _ fun _ => le_rfl))
       (hX₃.const_mul (by positivity : (0 : ℝ) < 2 * Real.sqrt 2))
     refine ((hXos.mono_scale (?_ : _ ≤ (Cb + Cs) * r ^ (-α))).aeOsBound_of_ae_eq
       EventuallyEq.rfl).of_le_ae hm ?_
