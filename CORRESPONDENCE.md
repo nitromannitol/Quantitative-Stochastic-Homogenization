@@ -1111,7 +1111,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `QSH.theorem_3_8_i_one_at`, `QSH.theorem_3_8_ii_one_at` and `QSH.theorem_3_8_iii_one_at` hold on
   balls centred at every `x ∈ ℝ^d` above one jointly measurable scale `X(a, x) ≥ 1` with
   `X(·, x) = O_s(C)` for every `x`, on one event for all `x`; the constants are chosen before the
-  law. This is the first paragraph of Remark 3.13 (AKM.txt 6827-6872).
+  law. This is the first paragraph of Remark 3.13 (Section 3.3).
 - Difference: the stationarity of the law is only under the shifts by `ℤ^d`, so the scale at `x`
   is built from the nearest lattice point `v`: `X(a, x) = 2 max(X₀(T_v a), √d)` for (i)₁ and (ii)₁
   and `4 max(X_i(T_v a), X_iii(T_v a), c₀)` for (iii)₁, and the estimates at `x` follow from those
@@ -1119,7 +1119,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   doubling estimate `QSH.scalarRms_growth_of_close`). This is the book's comparison
   `X̃(x) ≤ 2 + √d + X_s(⌊x⌉)`. The scale is constant on the cells of the lattice rounding, so the
   2-Lipschitz regularity (3.84), `|X(x) − X(y)| ≤ 2|x − y|`, is NOT part of these statements.
-  Before anything uses (3.84) (for example the minimal scale at AKM.txt 17239), the book's
+  Before anything uses (3.84) (for example the scale of Theorem 7.1 in Section 7.1), the book's
   infimum construction `inf_y (X(y) + 2|x − y|)` has to be added on top of this scale.
 
 ## Section 4.1: the inclusions (4.25) (`Ch04/Sec01/MinimalScaleInclusions.lean`)
@@ -1134,6 +1134,39 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - Difference: the book obtains the first inclusion from (3.86) and (3.101); here both come from
   the energy bound (3.103) and the ellipticity of `a` and `ā`. The bound (4.24) of the indicator
   `1{𝒴ₛ ≥ r}` is `QSH.OsBound.indicator_le_of` (`AppA/OsNotation.lean`).
+
+## Section 4.3: Definition 4.5, Lemma 4.13 in the printed form and Lemma 4.14 (`Ch04/Sec01/Definition45.lean`, `Ch04/Sec03/Lemma413Sup.lean`, `Ch04/Sec03/Lemma414*.lean`)
+
+- Definition 4.5: `QSH.IsMinimalScale P S s δ μ C Y` records what the book uses of `𝒴ₛ(x)`: `Y` is
+  jointly measurable in `(a, x)`, at least `1` and `O_s(C)` at every `x`, `S.homogenized = ā`, and
+  `r ≥ Y(a, x)` gives Theorem 3.8 (i)₁–(iii)₁ on balls centred at `x` (one null set for all `x`),
+  Proposition 3.21 ((3.101)–(3.103) at `Φ_{x,r}`) and Proposition 4.3 at `Φ_{x,r}` (a null set
+  for each `x`). `QSH.exists_isMinimalScale` gives one with `δ, μ, C` chosen before the law.
+  Differences: Theorem 3.8 enters with `k = 1` only (if Lemma 4.21 needs `m > 1`, its proof takes
+  the maximum with the scale of Theorem 3.8 at `m`); (4.12) is not a field (it holds almost surely
+  with no scale, `ae_gradientsOfA1AreCorrected_of_liouville`); the 2-Lipschitz regularity (3.84) is
+  not a field (see Remark 3.13 above).
+- Lemma 4.13, printed form (4.34): `QSH.commutatorSup a A z r` is `H_r(z)`, the supremum over
+  `w ∈ A₁` with `‖∇w‖_{L²(Φ_{z,r})} ≤ 1` (integrable energy) of `|∫Φ_{z,r}(a − A)∇w|`;
+  `QSH.lemma_4_13`: under `Fluc(s, α)` for a bounded jointly measurable version of `J₁`,
+  `H_r(z) = O_s(C r^{-α})` for every `z` and `r ≥ 1`. Proof: the book's Step 3 on top of the
+  corrected-coordinate estimate (Steps 1, 2 and 4, `exists_uniform_commutator_linear`): above the
+  scale, (4.25) reduces the supremum to the corrected fields with `|ξ| ≤ √(2Λ)`
+  (`QSH.commutatorSup_le_of_gaussianAverageBounds`); below it, `H_r(z) ≤ 2Λ` for every coefficient
+  field (`QSH.commutatorSup_le`) and (4.24). The scale used is the part of `𝒴_{sα}(z)` that Step 3
+  needs, the scale of Proposition 3.21 at the exponent `sα`. The bound is `AEOsBound` (the
+  measurability of a supremum over the uncountable `A₁` is only almost sure, as in Remark 5.17).
+- Lemma 4.14: `QSH.lemma_4_14`, (4.45) with `0 ≤ H_r(x) ≤ C` for every coefficient field and
+  `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `r ≥ 1`, `u ∈ A₁` and `ψ ∈ H¹(ℝ^d)`
+  with compact support and weak gradient `g`, with the integrability of the right side stated. The
+  steps the book leaves implicit are separate lemmas: the Gaussian energy of `u ∈ A₁` is finite at
+  every centre for every coefficient field (`QSH.HarmonicA1.integrable_heatKernel_mul_euclideanSq_grad`,
+  from the growth of `u` and Caccioppoli), `∇(u ∗ Φ_r) = (∇u) ∗ Φ_r`
+  (`QSH.HarmonicA1.gradient_heat_convolution`), `∫ g · ((a∇u) ∗ Φ_r) = 0`
+  (`QSH.HarmonicA1.integral_dot_heat_average_flux_eq_zero`), the scaling bound
+  `|∫Φ_{x,r}(a − A)∇u| ≤ ‖∇u‖_{L²(Φ_{x,r})} H_r(x)` (`QSH.HarmonicA1.euclideanNorm_integral_sub_mulVec_le`),
+  and the measurability of `x ↦ H_r(x)` (`QSH.measurable_commutatorSup`, a supremum of continuous
+  functions).
 
 ## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`)
 

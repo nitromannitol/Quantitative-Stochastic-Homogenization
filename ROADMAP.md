@@ -22,7 +22,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 13 | 4 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 15 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **111** | **25** |
+| | **Total** | **226** | **113** | **24** |
 
 ## Front matter
 
@@ -178,7 +178,7 @@ No numbered result.
 | Definition 4.2 | Nondegeneracy at Ψ | defined (`J1Nondegenerate`, module `Ch04/Sec01/Lemma44.lean`) |
 | Proposition 4.3 |  | proved, from Proposition 3.21, with an explicit constant (`flucEstimateAt_of_gaussianCorrectorRate`, `proposition43_at`) and with constants chosen before the law for bounded jointly measurable versions of `J₁` (`uniformBaseFluctuation_holds`); see CORRESPONDENCE.md |
 | Lemma 4.4 | Basic properties of J₁ | proved, almost surely, for the masks `Ψ ≥ 0` with `∫ Ψ = 1` on which the gradients of `A₁` form a `d`-dimensional subspace of `L²(Ψ)` (`J1Mask`, which holds almost surely for the heat kernel masks, `ae_j1Mask_heatKernel`), with the constants `16` and `16 Λ` in (4.17)–(4.18) and the factor `½` in the left inequality of (4.15) (`lemma_4_4`, module `Ch04/Sec01/Lemma44.lean`); see CORRESPONDENCE.md |
-| Definition 4.5 | Minimal scale 𝒴ₛ | in progress (the inclusions (4.25) of `∇A₁(x, r)` between the corrected fields of small and of bounded slope on the event of the Gaussian average bounds, `gradA1Ball_inclusions`, module `Ch04/Sec01/MinimalScaleInclusions.lean`; the bound (4.24) is `OsBound.indicator_le_of`; the definition itself is not formalized yet; it is the maximum of the minimal scales of Theorem 3.8 at `k = 1` and Propositions 3.21 and 4.3) |
+| Definition 4.5 | Minimal scale 𝒴ₛ | defined (`IsMinimalScale P S s δ μ C Y`: `Y(a, x) ≥ 1` jointly measurable, `O_s(C)` at every `x`, and `r ≥ Y(a, x)` gives the conclusions of Theorem 3.8 (i)₁–(iii)₁ on balls centred at `x`, of Proposition 3.21 and of Proposition 4.3 at `Φ_{x,r}`; existence with the exponents and the constant chosen before the law, `exists_isMinimalScale`, module `Ch04/Sec01/Definition45.lean`; the inclusions (4.25), `gradA1Ball_inclusions`, module `Ch04/Sec01/MinimalScaleInclusions.lean`; the bound (4.24) is `OsBound.indicator_le_of`; see CORRESPONDENCE.md) |
 
 ### 4.2 The Additive Structure of J₁, module `Ch04/Sec02AdditiveStructureOfJ1.lean`
 
@@ -196,8 +196,8 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 4.13 |  | proved, from `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`, with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations` with Proposition 3.21 and the expectations (1)); see CORRESPONDENCE.md |
-| Lemma 4.14 |  | not started |
+| Lemma 4.13 |  | proved, from `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`, with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations` with Proposition 3.21 and the expectations (1)); and the printed form (4.34), the supremum `H_r(z)` over `A₁(Φ_{z,r})` of `|∫Φ_{z,r}(a − ā)∇u|`, `commutatorSup`, `lemma_4_13`, module `Ch04/Sec03/Lemma413Sup.lean`; see CORRESPONDENCE.md |
+| Lemma 4.14 |  | proved (`lemma_4_14`: (4.45), `0 ≤ H_r(x) ≤ C` for every coefficient field and `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `u ∈ A₁` and `ψ ∈ H¹` with compact support; modules `Ch04/Sec03/Lemma414.lean`, `Ch04/Sec03/Lemma414Bound.lean`, `Ch04/Sec03/Lemma414Flux.lean`, `Ch04/Sec03/Lemma414Gradient.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.15 |  | not started |
 | Lemma 4.16 |  | not started |
 | Lemma 4.17 |  | not started |
