@@ -1204,6 +1204,28 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   is a supremum over a dense sequence of slopes of an explicit quadratic form), so the bound is
   `AEOsBound`, as in Remark 5.17.
 
+## Section 4.3: Lemma 4.16 (`Ch04/Sec03/Lemma416.lean`, `Ch04/Sec03/Lemma416Steps.lean`)
+
+- Statement: `QSH.lemma_4_16`: under `Fluc(s, α)` for a bounded jointly measurable version of `J₁`, for every
+  homogenization datum `S`, `|ξ| ≤ 1`, every centre `x` and `1 ≤ r ≤ R/√2`,
+  `‖∇φ_ξ ∗ Φ_r‖_{L²(Φ_{x,√(R²−r²)})} = O_s(C r^{-α})`, with `C` chosen before the law. It is proved from `lemma_4_15`.
+- Difference (every centre): the book proves the bound at the origin and passes to every `x` by stationarity. Here
+  Lemma 4.15 holds at every centre (see above), so the book's argument runs at the centre `x` itself, with constants
+  independent of `x`; no rounding to the lattice is needed (the stationarity of the repository is under integer shifts).
+- Difference (one step of the proof): the book takes `ξ_x(∞) = 0` from the ergodic theorem, which is not in the
+  repository. Here it follows from (3.101) of Proposition 3.21 at the centre `x`: `ξ_x(2ⁿr) = ∫Φ_{x,√5·2ⁿr} G_ξ − ξ`
+  is at most `C (√5·2ⁿr)^{-μ}` above the minimal scale (`QSH.osBound_gaussianSmoothedMean_corrector`). The rest of
+  the book's argument is unchanged: (4.58) (`QSH.osBound_gaussianSmoothedDefect_corrector`, normalized with the
+  minimal scale at the exponent `sd/2`, which uses `α ≤ d/2`), the Cauchy step for `ξ_x(r) − ξ_x(2r)`
+  (`QSH.osBound_gaussianSmoothedMean_sub_corrector`) and the sum over the scales `2ⁿr` (Lemma A.4 on `ℕ`,
+  `QSH.osBound_tsum_nat`).
+- The last step writes `Φ_{x,T} ≤ (T'/T)^d Φ_{x,T'}` with `T' = √(T² + 4r²)` and `Φ_{x,T'} = ∫ Φ_{x,T}(x') Φ_{x',2r} dx'`,
+  which covers the book's two cases `T ≤ 2r` and `T > 2r` at once, then Lemma A.4 in `x'`.
+- The statement quantifies over every homogenization datum `S`; the proof compares its correctors with those of the
+  minimal scale's datum by the uniqueness of corrector gradients (`QSH.Corrector.ae_grad_eq`, in
+  `Ch06/Sec01/CorrectorFluxGaussianAverage.lean`, which `Lemma416.lean` imports; no module it imports depends on
+  Lemmas 4.15–4.16).
+
 ## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`)
 
 - Lean: `QSH.uniformGaussianCorrectorRate` (for `d ≥ 2`, `Λ > 1`: `C(τ), μ(τ) > 0` for
