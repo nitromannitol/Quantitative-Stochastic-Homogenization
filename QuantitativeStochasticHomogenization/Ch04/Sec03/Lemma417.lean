@@ -1,16 +1,18 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Average
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Slope
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Measurable
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Fluctuation
 
 /-!
-# Lemma 4.17: Steps 2–4, with (4.63) as a hypothesis
+# Lemma 4.17: Steps 2–4 and the lemma
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 4.3, proof of Lemma 4.17, Steps 2–4. Notation: `Φ = Φ_{x,r}`, `‖f‖ = ‖f‖_{L²(Φ)}`,
 `G_ξ = ξ + ∇φ_ξ` (`correctedField`), `v = v(·, Φ_{x,r}, p, q)` the maximizer of `J₁`,
 `L = L_{x,r}(p, q) = E[∫ Φ ∇v]`, `ξ* = -p + ā⁻¹q` and `𝒴 = 𝒴_{sd/2}` the minimal scale
 (Definition 4.5). The estimate (4.63), `|∫ Φ ∇v - L| ≤ O_s(C r^{-α})` with `|L| ≤ K`, is a
-hypothesis of `lemma_4_17_of_fluctuation`.
+hypothesis of `lemma_4_17_of_fluctuation`; it is proved in `Lemma417Fluctuation.lean`, which gives
+`lemma_4_17`.
 
 * Pathwise, by (4.12), `∇v = G_η` for some `η`, so `∇v - G_ξ = G_{η - ξ}`; (3.103) bounds
   `‖G_ξ‖ ≤ (Λ + 2C)^{1/2} (max(𝒴, r)/r)^{d/2} |ξ|` (`sqrt_integral_correctedField_le_l417`), and
@@ -778,6 +780,23 @@ theorem lemma_4_17_of_fluctuation (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α
     have h5 := mul_le_mul_of_nonneg_left (add_le_add hvB (b3.trans h4)) hs2p.le
     refine h5.trans (le_of_eq ?_)
     ring
+
+/-- **Lemma 4.17** (4.59): under `Fluc(s, α)`, for every `x`, `r ≥ 1` and `p, q ∈ B₁`, the maximizer
+`v(·, Φ_{x,r}, p, q)` of `J₁` satisfies
+`‖∇v − ∇φ_{(−p + ā⁻¹q)}‖_{L²(Φ_{x,r})} = O_s(C r^{-α})`, where `∇φ_ξ = ξ + ∇φ_ξ`. -/
+theorem lemma_4_17 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d, euclideanNorm p < 1 → euclideanNorm q < 1 →
+          ∀ v : (a : CoefficientField d Λ) → HarmonicA1 a,
+            (∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel x r) p q (v a)) →
+            AEOsBound P (fun a => Real.sqrt (∫ y, heatKernel x r y *
+                euclideanNorm ((v a).grad y -
+                  (homogenizedSlope S.homogenized p q +
+                    (S.corrector (homogenizedSlope S.homogenized p q)).grad a y)) ^ 2))
+              s (C * r ^ (-α)) :=
+  lemma_4_17_of_fluctuation hd hΛ hs0 hs2 hα0 hα hCF (lemma_4_17_fluctuation hd hΛ hs0 hCF)
 
 end QSH
 
