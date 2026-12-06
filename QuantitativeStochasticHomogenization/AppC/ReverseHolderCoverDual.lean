@@ -22,7 +22,7 @@ variable {d : ℕ}
 /-- **From the balls `B_{ρ/8}(y) ⊆ B_ρ(y)` to the balls `B_{r/2}(z) ⊆ B_r(z)`, with a second term
 `D`.** If `f = 0` outside `U`, `‖f‖_{L̲²(B_{ρ/8}(y))} ≤ K (‖f‖_{L̲^q(B_ρ(y))} + D y ρ)` for the
 balls `B_ρ(y) ⊆ B_R` centred in `U`, and `D y (r/2) ≤ M D z r` for `y ∈ U` and
-`B_{r/2}(y) ⊆ B_r(z)` (with `2^d ≤ M`), then
+`B_{r/2}(y) ⊆ B_r(z) ⊆ B_R` (with `2^d ≤ M`), then
 `‖f‖_{L̲²(B_{r/2}(z))} ≤ 10^d M K (‖f‖_{L̲^q(B_r(z))} + D z r)` for every ball `B_r(z) ⊆ B_R`. -/
 theorem reverseHolder_half_of_eighth_dual {R K q M : ℝ} (hK : 0 ≤ K) (hq : 1 ≤ q)
     (hM : 2 ^ d ≤ M) {U : Set (Vec d)} (hUm : MeasurableSet U) {f : Vec d → ℝ}
@@ -32,7 +32,7 @@ theorem reverseHolder_half_of_eighth_dual {R K q M : ℝ} (hK : 0 ≤ K) (hq : 1
       PDE.eLpMeanNormOn (ball y (ρ / 8)) 2 f ≤ ENNReal.ofReal K *
         (PDE.eLpMeanNormOn (ball y ρ) (ENNReal.ofReal q) f + D y ρ))
     (hD : ∀ (z j : Vec d) (r : ℝ), 0 < r → j ∈ U → ball j (r / 2) ⊆ ball z r →
-      D j (r / 2) ≤ ENNReal.ofReal M * D z r) :
+      ball z r ⊆ ball 0 R → D j (r / 2) ≤ ENNReal.ofReal M * D z r) :
     ∀ (z : Vec d) (r : ℝ), 0 < r → ball z r ⊆ ball 0 R →
       PDE.eLpMeanNormOn (ball z (r / 2)) 2 f ≤ ENNReal.ofReal (10 ^ d * M * K) *
         (PDE.eLpMeanNormOn (ball z r) (ENNReal.ofReal q) f + D z r) := by
@@ -73,7 +73,7 @@ theorem reverseHolder_half_of_eighth_dual {R K q M : ℝ} (hK : 0 ≤ K) (hq : 1
     rw [show r / 2 / 8 = r / 16 by ring] at h
     refine h.trans ?_
     have hf' := eLpMeanNormOn_half_ball_le hr (hsubj j) hq1 f
-    have hD' := hD z j.1 r hr hjU (hsubj j)
+    have hD' := hD z j.1 r hr hjU (hsubj j) hzR
     have hMge : ENNReal.ofReal (2 ^ d) ≤ ENNReal.ofReal M := ENNReal.ofReal_le_ofReal hM
     calc ENNReal.ofReal K * (PDE.eLpMeanNormOn (ball j.1 (r / 2)) (ENNReal.ofReal q) f +
           D j.1 (r / 2))
