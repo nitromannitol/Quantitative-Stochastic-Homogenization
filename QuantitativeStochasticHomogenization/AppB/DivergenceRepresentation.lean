@@ -191,21 +191,21 @@ theorem eLpMeanNormOn_weakTestFunction_le (hd : 0 < d) {U : Set (Vec d)} (hUt : 
     PDE.eLpMeanNormOn_eq_volume_inv_rpow_mul_eLpNormOn hUt.lt_top, mul_left_comm]
   exact mul_le_mul_right h _
 
-/-- **Remark B.6, the representation, on an open set `U ⊆ B_R(z)`.** For `d ≥ 1`, `s ∈ (1, ∞)`,
-an open set `U` of positive measure inside a ball `B_R(z)` and `h = f + ∇·F` with
-`f, F ∈ L¹(U)` and `‖h‖_{W̲^{-1,s}(U)} ≤ N`, there is `H ∈ L^s(U; ℝ^d)` with
-`∫ h ψ = -∫ H · ∇ψ` for every smooth compactly supported test `ψ` of `U` and
-`‖H‖_{L̲^s(U)} ≤ C N`, `C = 2 (2^d + 1) R |U|^{-1/d} + d`. -/
-theorem exists_divergence_representation (hd : 0 < d) {s : ℝ} (hs : 1 < s) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hU0 : volume U ≠ 0) (z : Vec d) {R : ℝ} (hR : 0 < R)
-    (hUB : U ⊆ ball z R) {f : Vec d → ℝ} {F : Vec d → Vec d} (hf : IntegrableOn f U)
-    (hF : ∀ i, IntegrableOn (fun x => F x i) U) {N : ℝ} (hN0 : 0 ≤ N)
-    (hN : negativeSobolevOneNorm s U f F ≤ ENNReal.ofReal N) :
+/-- **Remark B.6, the representation, for an abstract functional.** For `d ≥ 1`, `s ∈ (1, ∞)`, an
+open set `U` of positive measure inside a ball `B_R(z)` and a linear functional `L₀` on the smooth
+compactly supported tests of `U` (the normalized pairing `ψ ↦ ⨍_U h ψ`) with
+`|L₀ ψ| ≤ N ‖ψ‖_{W̲^{1,s/(s-1)}(U)}`, there is `H ∈ L^s(U; ℝ^d)` with
+`L₀ ψ = -⨍_U H · ∇ψ` for every test `ψ` and `‖H‖_{L̲^s(U)} ≤ C N`,
+`C = 2 (2^d + 1) R |U|^{-1/d} + d`. -/
+theorem exists_divergence_representation_of_functional (hd : 0 < d) {s : ℝ} (hs : 1 < s)
+    {U : Set (Vec d)} (hUo : IsOpen U) (hU0 : volume U ≠ 0) (z : Vec d) {R : ℝ} (hR : 0 < R)
+    (hUB : U ⊆ ball z R) (L₀ : PDE.WeakTestFunction U →ₗ[ℝ] ℝ) {N : ℝ} (hN0 : 0 ≤ N)
+    (hN : ∀ φ : PDE.WeakTestFunction U,
+      |L₀ φ| ≤ N * sobolevOneTestNorm (ENNReal.ofReal (s / (s - 1))) U φ.toFun) :
     ∃ H : Vec d → Vec d,
       (∀ i, MemLp (fun x => H x i) (ENNReal.ofReal s) (volume.restrict U)) ∧
-      (∀ ψ, IsSpatialTest U ψ →
-        ∫ x in U, (f x * ψ x - dot (F x) (gradient ψ x)) =
-          -∫ x in U, dot (H x) (gradient ψ x)) ∧
+      (∀ φ : PDE.WeakTestFunction U,
+        L₀ φ = -((volume.real U)⁻¹ * ∫ x in U, dot (H x) (gradient φ.toFun x))) ∧
       PDE.eLpMeanNormOn U (ENNReal.ofReal s) (fun x => euclideanNorm (H x)) ≤
         ENNReal.ofReal (boundedDivergenceRepresentationConstant d U R * N) := by
   have hUt : volume U ≠ ⊤ := by
@@ -330,7 +330,66 @@ theorem exists_divergence_representation (hd : 0 < d) {s : ℝ} (hs : 1 < s) {U 
     · exact heq hx
     · by_contra hne
       exact hx (φ.tsupport_subset (subset_tsupport _ (Function.mem_support.mpr hne)))
-  -- the functional `ψ ↦ ⨍_U h ψ`
+  let : NormedAddCommGroup (PDE.WeakTestFunction U) :=
+    NormedAddCommGroup.induced (PDE.WeakTestFunction U)
+      (Lp (PDE.HilbertVec d) (ENNReal.ofReal (s / (s - 1))) ν) A hA
+  let : NormedSpace ℝ (PDE.WeakTestFunction U) :=
+    NormedSpace.induced ℝ (PDE.WeakTestFunction U)
+      (Lp (PDE.HilbertVec d) (ENNReal.ofReal (s / (s - 1))) ν) A
+  have hbound : ∀ φ : PDE.WeakTestFunction U, ‖L₀ φ‖ ≤ N * c * ‖φ‖ := by
+    intro φ
+    change |L₀ φ| ≤ N * c * ‖A φ‖
+    calc |L₀ φ| ≤ N * sobolevOneTestNorm (ENNReal.ofReal (s / (s - 1))) U φ.toFun := hN φ
+      _ ≤ N * (c * ‖A φ‖) := mul_le_mul_of_nonneg_left (hT φ) hN0
+      _ = N * c * ‖A φ‖ := (mul_assoc _ _ _).symm
+  let L : PDE.WeakTestFunction U →L[ℝ] ℝ := L₀.mkContinuous (N * c) hbound
+  have hLnorm : ‖L‖ ≤ N * c := LinearMap.mkContinuous_norm_le L₀ (mul_nonneg hN0 hc0) hbound
+  obtain ⟨H, hHm, hHLp, hrep, hHnorm⟩ :=
+    PDE.exists_nativeLp_density_through_injective (μ := ν) (d := d) (p := s) hs A hA L
+  refine ⟨H, fun i => ?_, fun φ => ?_, ?_⟩
+  · refine memLp_restrict_of_memLp_normalizedVolumeOn hU0 hUt ?_
+    refine hHLp.of_le (hHm i) (Eventually.of_forall fun x => ?_)
+    have h0 : 0 ≤ PDE.vecEuclideanNorm (H x) := Real.sqrt_nonneg _
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h0]
+    exact PDE.abs_apply_le_vecEuclideanNorm (H x) i
+  · have h2 : ∫ x, PDE.vecDot (H x) ((A φ x).toVec) ∂ν =
+        ∫ x, dot (H x) (gradient φ.toFun x) ∂ν := by
+      refine integral_congr_ae ?_
+      filter_upwards [MemLp.coeFn_toLp (hGmem φ)] with x hx
+      change PDE.vecDot (H x)
+        ((((hGmem φ).toLp (PDE.toHilbertVecField (gradient φ.toFun))) x).toVec) = _
+      rw [hx]
+      rfl
+    have h1 : L φ = L₀ φ := rfl
+    have h3 := hrep φ
+    rw [h1, h2, hν, integral_normalizedVolumeOn_eq_mul] at h3
+    exact h3
+  · have hfin := hHLp.eLpNorm_ne_top
+    change eLpNorm (fun x => PDE.vecEuclideanNorm (H x)) (ENNReal.ofReal s) ν ≤ _
+    rw [← ENNReal.ofReal_toReal hfin, hHnorm]
+    exact ENNReal.ofReal_le_ofReal (by linarith [hLnorm, mul_comm N c])
+
+/-- **Remark B.6, the representation, on an open set `U ⊆ B_R(z)`.** For `d ≥ 1`, `s ∈ (1, ∞)`,
+an open set `U` of positive measure inside a ball `B_R(z)` and `h = f + ∇·F` with
+`f, F ∈ L¹(U)` and `‖h‖_{W̲^{-1,s}(U)} ≤ N`, there is `H ∈ L^s(U; ℝ^d)` with
+`∫ h ψ = -∫ H · ∇ψ` for every smooth compactly supported test `ψ` of `U` and
+`‖H‖_{L̲^s(U)} ≤ C N`, `C = 2 (2^d + 1) R |U|^{-1/d} + d`. -/
+theorem exists_divergence_representation (hd : 0 < d) {s : ℝ} (hs : 1 < s) {U : Set (Vec d)}
+    (hUo : IsOpen U) (hU0 : volume U ≠ 0) (z : Vec d) {R : ℝ} (hR : 0 < R)
+    (hUB : U ⊆ ball z R) {f : Vec d → ℝ} {F : Vec d → Vec d} (hf : IntegrableOn f U)
+    (hF : ∀ i, IntegrableOn (fun x => F x i) U) {N : ℝ} (hN0 : 0 ≤ N)
+    (hN : negativeSobolevOneNorm s U f F ≤ ENNReal.ofReal N) :
+    ∃ H : Vec d → Vec d,
+      (∀ i, MemLp (fun x => H x i) (ENNReal.ofReal s) (volume.restrict U)) ∧
+      (∀ ψ, IsSpatialTest U ψ →
+        ∫ x in U, (f x * ψ x - dot (F x) (gradient ψ x)) =
+          -∫ x in U, dot (H x) (gradient ψ x)) ∧
+      PDE.eLpMeanNormOn U (ENNReal.ofReal s) (fun x => euclideanNorm (H x)) ≤
+        ENNReal.ofReal (boundedDivergenceRepresentationConstant d U R * N) := by
+  have hN' : ∀ φ : PDE.WeakTestFunction U,
+      |distributionPairing U f F φ.toFun| ≤
+        N * sobolevOneTestNorm (ENNReal.ofReal (s / (s - 1))) U φ.toFun := fun φ =>
+    abs_distributionPairing_le hN0 hN ⟨φ.contDiff, φ.hasCompactSupport, φ.tsupport_subset⟩
   let L₀ : PDE.WeakTestFunction U →ₗ[ℝ] ℝ :=
     { toFun := fun φ => distributionPairing U f F φ.toFun
       map_add' := fun φ ψ => by
@@ -349,52 +408,19 @@ theorem exists_divergence_representation (hd : 0 < d) {s : ℝ} (hs : 1 < s) {U 
       map_smul' := fun a φ => by
         rw [RingHom.id_apply, smul_eq_mul]
         exact distributionPairing_const_mul f F φ.contDiff a }
-  let : NormedAddCommGroup (PDE.WeakTestFunction U) :=
-    NormedAddCommGroup.induced (PDE.WeakTestFunction U)
-      (Lp (PDE.HilbertVec d) (ENNReal.ofReal (s / (s - 1))) ν) A hA
-  let : NormedSpace ℝ (PDE.WeakTestFunction U) :=
-    NormedSpace.induced ℝ (PDE.WeakTestFunction U)
-      (Lp (PDE.HilbertVec d) (ENNReal.ofReal (s / (s - 1))) ν) A
-  have hbound : ∀ φ : PDE.WeakTestFunction U, ‖L₀ φ‖ ≤ N * c * ‖φ‖ := by
-    intro φ
-    change |distributionPairing U f F φ.toFun| ≤ N * c * ‖A φ‖
-    have htest : IsSpatialTest U φ.toFun := ⟨φ.contDiff, φ.hasCompactSupport, φ.tsupport_subset⟩
-    calc |distributionPairing U f F φ.toFun|
-        ≤ N * sobolevOneTestNorm (ENNReal.ofReal (s / (s - 1))) U φ.toFun :=
-          abs_distributionPairing_le hN0 hN htest
-      _ ≤ N * (c * ‖A φ‖) := mul_le_mul_of_nonneg_left (hT φ) hN0
-      _ = N * c * ‖A φ‖ := (mul_assoc _ _ _).symm
-  let L : PDE.WeakTestFunction U →L[ℝ] ℝ := L₀.mkContinuous (N * c) hbound
-  have hLnorm : ‖L‖ ≤ N * c := LinearMap.mkContinuous_norm_le L₀ (mul_nonneg hN0 hc0) hbound
-  obtain ⟨H, hHm, hHLp, hrep, hHnorm⟩ :=
-    PDE.exists_nativeLp_density_through_injective (μ := ν) (d := d) (p := s) hs A hA L
-  refine ⟨H, fun i => ?_, fun ψ hψ => ?_, ?_⟩
-  · refine memLp_restrict_of_memLp_normalizedVolumeOn hU0 hUt ?_
-    refine hHLp.of_le (hHm i) (Eventually.of_forall fun x => ?_)
-    have h0 : 0 ≤ PDE.vecEuclideanNorm (H x) := Real.sqrt_nonneg _
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h0]
-    exact PDE.abs_apply_le_vecEuclideanNorm (H x) i
-  · let φ : PDE.WeakTestFunction U := ⟨ψ, hψ.1, hψ.2.1, hψ.2.2⟩
-    have h1 : L φ = distributionPairing U f F ψ := rfl
-    have h2 : ∫ x, PDE.vecDot (H x) ((A φ x).toVec) ∂ν = ∫ x, dot (H x) (gradient ψ x) ∂ν := by
-      refine integral_congr_ae ?_
-      filter_upwards [MemLp.coeFn_toLp (hGmem φ)] with x hx
-      change PDE.vecDot (H x)
-        ((((hGmem φ).toLp (PDE.toHilbertVecField (gradient φ.toFun))) x).toVec) = _
-      rw [hx]
-      rfl
-    have h3 := hrep φ
-    rw [h1, h2, hν, integral_normalizedVolumeOn_eq_mul, distributionPairing, setAverage_eq,
-      smul_eq_mul] at h3
-    have hvr : (volume.real U)⁻¹ ≠ 0 := by
-      rw [measureReal_def]
-      exact inv_ne_zero (ENNReal.toReal_pos hU0 hUt).ne'
-    rw [← mul_neg] at h3
-    exact mul_left_cancel₀ hvr h3
-  · have hfin := hHLp.eLpNorm_ne_top
-    change eLpNorm (fun x => PDE.vecEuclideanNorm (H x)) (ENNReal.ofReal s) ν ≤ _
-    rw [← ENNReal.ofReal_toReal hfin, hHnorm]
-    exact ENNReal.ofReal_le_ofReal (by linarith [hLnorm, mul_comm N c])
+  obtain ⟨H, hHm, hrep, hHn⟩ := exists_divergence_representation_of_functional hd hs hUo hU0 z hR
+    hUB L₀ hN0 hN'
+  refine ⟨H, hHm, fun ψ hψ => ?_, hHn⟩
+  have h3 := hrep ⟨ψ, hψ.1, hψ.2.1, hψ.2.2⟩
+  have h1 : L₀ ⟨ψ, hψ.1, hψ.2.1, hψ.2.2⟩ = distributionPairing U f F ψ := rfl
+  have hvr : (volume.real U)⁻¹ ≠ 0 := by
+    rw [measureReal_def]
+    exact inv_ne_zero (ENNReal.toReal_pos hU0 (by
+      refine ne_top_of_le_ne_top ?_ (measure_mono hUB)
+      rw [ball_eq_euclideanBall z hR]
+      exact PDE.volume_euclideanBall_ne_top z hR.le)).ne'
+  rw [h1, distributionPairing, setAverage_eq, smul_eq_mul, ← mul_neg] at h3
+  exact mul_left_cancel₀ hvr h3
 
 /-- **Remark B.6 on balls, the representation.** For `d ≥ 1`, `s ∈ (1, ∞)`, a ball `B_r(z)` and
 `h = f + ∇·F` with `f, F ∈ L¹(B_r(z))` and `‖h‖_{W̲^{-1,s}(B_r(z))} ≤ N`, there is
