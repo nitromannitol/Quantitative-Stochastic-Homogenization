@@ -329,4 +329,169 @@ theorem euclideanNorm_gaussianSmoothedMean_sub_le (hgm : AEStronglyMeasurable g 
 
 end Deterministic
 
+/-! ## (4.58), pathwise -/
+
+section Pathwise
+
+variable {a : CoefficientField d Λ} {g : Vec d → Vec d} {x ξ : Vec d}
+
+/-- `Φ_{x,R} |ξ + g|²` is integrable. -/
+private theorem integrable_heatKernel_mul_euclideanSq_const_add_l416
+    (hgm : AEStronglyMeasurable g volume)
+    (hg : ∀ ρ : ℝ, 0 < ρ → Integrable fun z => heatKernel x ρ z * euclideanSq (g z))
+    {R : ℝ} (hR : 0 < R) :
+    Integrable fun z => heatKernel x R z * euclideanSq (ξ + g z) := by
+  refine (((integrable_heatKernel x hR).mul_const (2 * euclideanSq ξ)).add
+    ((hg R hR).const_mul 2)).mono' ((heatKernel_aestronglyMeasurable x R).mul
+      (continuous_euclideanSq_l416.comp_aestronglyMeasurable
+        (aestronglyMeasurable_const.add hgm))) (Eventually.of_forall fun z => ?_)
+  have h0 := heatKernel_nonneg x R z
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg h0 (euclideanSq_nonneg_l416 _))]
+  have h1 := mul_le_mul_of_nonneg_left (euclideanSq_add_le_two ξ (g z)) h0
+  simp only [Pi.add_apply]
+  linarith
+
+/-- **(4.58), pathwise**: with `R = √5 r` (so that `√(R² - r²) = 2r`), if `w ∈ A₁` has gradient
+`ξ + g` (the corrected field `ξ + ∇φ_ξ`), then `w / max(1, ‖ξ + g‖_{L²(Φ_{x,R})}) ∈ A₁(Φ_{x,R})`, the
+weighted mean `ξ_x(r)` is the minimizing constant, and
+`‖g ∗ Φ_r - ξ_x(r)‖_{L²(Φ_{x,2r})} ≤ max(1, ‖ξ + g‖_{L²(Φ_{x,R})}) X^{1/2}` with
+`X = smoothingDefect a x R r`, the quantity of (4.47). -/
+theorem gaussianSmoothedDefect_le_mul_sqrt_smoothingDefect (hΛ : 1 ≤ Λ)
+    (hgm : AEStronglyMeasurable g volume)
+    (hg : ∀ ρ : ℝ, 0 < ρ → Integrable fun z => heatKernel x ρ z * euclideanSq (g z))
+    (w : HarmonicA1 a) (hw : w.grad =ᵐ[volume] fun z => ξ + g z) {r : ℝ} (hr : 0 < r) :
+    gaussianSmoothedDefect g x r ≤
+      max 1 (Real.sqrt (∫ z, heatKernel x (Real.sqrt 5 * r) z * euclideanSq (ξ + g z))) *
+        Real.sqrt (smoothingDefect a x (Real.sqrt 5 * r) r) := by
+  obtain ⟨hrR, hT⟩ := sqrt_five_data_l416 hr
+  have h2r : 0 < 2 * r := by linarith
+  set R := Real.sqrt 5 * r with hRdef
+  have hR : 0 < R := hr.trans hrR
+  have hEint := integrable_heatKernel_mul_euclideanSq_const_add_l416 (ξ := ξ) hgm hg hR
+  set N := Real.sqrt (∫ z, heatKernel x R z * euclideanSq (ξ + g z)) with hN
+  set M := max 1 N with hM
+  have hM0 : 0 < M := lt_of_lt_of_le one_pos (le_max_left _ _)
+  have hw'g : (w.smul M⁻¹).grad =ᵐ[volume] fun z => M⁻¹ • (ξ + g z) := by
+    filter_upwards [hw] with z hz
+    rw [HarmonicA1.smul_grad, hz]
+  -- `w / M ∈ A₁(Φ_{x,R})`
+  have hw'1 : Real.sqrt (∫ z, heatKernel x R z * euclideanNorm ((w.smul M⁻¹).grad z) ^ 2) ≤ 1 := by
+    have e : ∫ z, heatKernel x R z * euclideanNorm ((w.smul M⁻¹).grad z) ^ 2 = (N / M) ^ 2 := by
+      rw [div_pow, hN, Real.sq_sqrt (integral_nonneg fun z =>
+        mul_nonneg (heatKernel_nonneg x R z) (euclideanSq_nonneg_l416 _)), div_eq_inv_mul,
+        ← integral_const_mul]
+      refine integral_congr_ae ?_
+      filter_upwards [hw'g] with z hz
+      rw [hz, euclideanNorm_sq, euclideanSq_smul_sq', inv_pow]
+      ring
+    have hNM : N / M ≤ 1 := (div_le_one hM0).2 (le_max_right _ _)
+    have hNM0 : 0 ≤ N / M := div_nonneg (Real.sqrt_nonneg _) hM0.le
+    rw [e, Real.sqrt_sq hNM0]
+    exact hNM
+  have hX := sInf_le_smoothingDefect hΛ x hr hrR (w.smul M⁻¹) hw'1
+  rw [hT] at hX
+  -- `∇(w/M) ∗ Φ_r = M⁻¹ (ξ + g ∗ Φ_r)`
+  have hsm : ∀ y, (∫ z, heatKernel y r z • (w.smul M⁻¹).grad z) =
+      M⁻¹ • (ξ + ∫ z, heatKernel y r z • g z) := by
+    intro y
+    have hint := integrable_heatKernel_smul_of_center hgm hg y hr
+    have h1 : (fun z => heatKernel y r z • (w.smul M⁻¹).grad z) =ᵐ[volume]
+        fun z => M⁻¹ • (heatKernel y r z • ξ + heatKernel y r z • g z) := by
+      filter_upwards [hw'g] with z hz
+      rw [hz, smul_comm, smul_add]
+    rw [integral_congr_ae h1, integral_smul, integral_add ((integrable_heatKernel y hr).smul_const ξ)
+      hint, integral_smul_const, integral_heatKernel y hr, one_smul]
+  -- the minimizing constant
+  have hfint : Integrable fun y => heatKernel x (2 * r) y *
+      euclideanSq (∫ z, heatKernel y r z • g z) := by
+    have h := integrable_heatKernel_mul_euclideanSq_smoothed hgm hg hr h2r 0
+    simpa only [sub_zero] using h
+  have hmin : M⁻¹ ^ 2 * gaussianSmoothedDefect g x r ^ 2 ≤ sInf (Set.range fun η : Vec d =>
+      ∫ y, heatKernel x (2 * r) y *
+        euclideanNorm ((∫ z, heatKernel y r z • (w.smul M⁻¹).grad z) - η) ^ 2) := by
+    refine le_csInf (Set.range_nonempty _) ?_
+    rintro _ ⟨η, rfl⟩
+    have e1 : ∀ y, heatKernel x (2 * r) y *
+        euclideanNorm ((∫ z, heatKernel y r z • (w.smul M⁻¹).grad z) - η) ^ 2 =
+        M⁻¹ ^ 2 * (heatKernel x (2 * r) y *
+          euclideanSq ((∫ z, heatKernel y r z • g z) - (M • η - ξ))) := by
+      intro y
+      have hv : M⁻¹ • (ξ + ∫ z, heatKernel y r z • g z) - η =
+          M⁻¹ • ((∫ z, heatKernel y r z • g z) - (M • η - ξ)) := by
+        ext i
+        simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        field_simp
+        ring
+      rw [hsm y, euclideanNorm_sq, hv, euclideanSq_smul_sq']
+      ring
+    simp only [e1]
+    rw [integral_const_mul]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    rw [gaussianSmoothedDefect, Real.sq_sqrt (integral_nonneg fun y =>
+      mul_nonneg (heatKernel_nonneg x (2 * r) y) (sq_nonneg _))]
+    simp only [euclideanNorm_sq]
+    exact integral_heatKernel_mul_euclideanSq_sub_mean_le h2r
+      (aestronglyMeasurable_smoothed_l416 r hgm) hfint (M • η - ξ)
+  -- conclusion
+  have hD0 : 0 ≤ gaussianSmoothedDefect g x r := Real.sqrt_nonneg _
+  have hfinal : gaussianSmoothedDefect g x r ^ 2 ≤ M ^ 2 * smoothingDefect a x R r := by
+    have h := hmin.trans hX
+    have hM2 : M ^ 2 * M⁻¹ ^ 2 = 1 := by field_simp
+    calc gaussianSmoothedDefect g x r ^ 2
+        = M ^ 2 * (M⁻¹ ^ 2 * gaussianSmoothedDefect g x r ^ 2) := by
+          rw [← mul_assoc, hM2, one_mul]
+      _ ≤ M ^ 2 * smoothingDefect a x R r := mul_le_mul_of_nonneg_left h (by positivity)
+  calc gaussianSmoothedDefect g x r = Real.sqrt (gaussianSmoothedDefect g x r ^ 2) :=
+        (Real.sqrt_sq hD0).symm
+    _ ≤ Real.sqrt (M ^ 2 * smoothingDefect a x R r) := Real.sqrt_le_sqrt hfinal
+    _ = M * Real.sqrt (smoothingDefect a x R r) := by
+        rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hM0.le]
+
+end Pathwise
+
+/-! ## Measurability -/
+
+section Measurability
+
+variable {Ω : Type*} [MeasurableSpace Ω] {G : Ω → Vec d → Vec d}
+
+private theorem continuous_euclideanNorm_l416 : Continuous (euclideanNorm (d := d)) := by
+  unfold euclideanNorm euclideanSq dot
+  fun_prop
+
+private theorem stronglyMeasurable_smoothed_family_l416
+    (hG : Measurable fun p : Ω × Vec d => G p.1 p.2) (r : ℝ) :
+    StronglyMeasurable fun q : Ω × Vec d => ∫ z, heatKernel q.2 r z • G q.1 z := by
+  have h : StronglyMeasurable fun p : (Ω × Vec d) × Vec d => heatKernel p.1.2 r p.2 • G p.1.1 p.2 :=
+    (((continuous_heatKernel_uncurry r).measurable.comp
+      (measurable_fst.snd.prodMk measurable_snd)).smul
+      (hG.comp (measurable_fst.fst.prodMk measurable_snd))).stronglyMeasurable
+  exact h.integral_prod_right'
+
+/-- `ξ_x(r)` is measurable in the randomness, for a jointly measurable family of fields. -/
+theorem measurable_gaussianSmoothedMean (hG : Measurable fun p : Ω × Vec d => G p.1 p.2)
+    (x : Vec d) (r : ℝ) : Measurable fun ω => gaussianSmoothedMean (G ω) x r := by
+  have h1 := stronglyMeasurable_smoothed_family_l416 hG r
+  have hΦ : Measurable fun y : Vec d => heatKernel x (2 * r) y :=
+    ((continuous_heatKernel_uncurry (2 * r)).comp (continuous_const.prodMk continuous_id)).measurable
+  have h2 : StronglyMeasurable fun q : Ω × Vec d =>
+      heatKernel x (2 * r) q.2 • ∫ z, heatKernel q.2 r z • G q.1 z :=
+    ((hΦ.comp measurable_snd).smul h1.measurable).stronglyMeasurable
+  exact h2.integral_prod_right'.measurable
+
+/-- The defect of (4.58) is measurable in the randomness. -/
+theorem measurable_gaussianSmoothedDefect (hG : Measurable fun p : Ω × Vec d => G p.1 p.2)
+    (x : Vec d) (r : ℝ) : Measurable fun ω => gaussianSmoothedDefect (G ω) x r := by
+  have h1 := stronglyMeasurable_smoothed_family_l416 hG r
+  have hm := measurable_gaussianSmoothedMean hG x r
+  have hΦ : Measurable fun y : Vec d => heatKernel x (2 * r) y :=
+    ((continuous_heatKernel_uncurry (2 * r)).comp (continuous_const.prodMk continuous_id)).measurable
+  have h2 : StronglyMeasurable fun q : Ω × Vec d => heatKernel x (2 * r) q.2 *
+      euclideanNorm ((∫ z, heatKernel q.2 r z • G q.1 z) - gaussianSmoothedMean (G q.1) x r) ^ 2 :=
+    ((hΦ.comp measurable_snd).mul ((continuous_euclideanNorm_l416.measurable.comp
+      (h1.measurable.sub (hm.comp measurable_fst))).pow_const 2)).stronglyMeasurable
+  exact h2.integral_prod_right'.measurable.sqrt
+
+end Measurability
+
 end QSH
