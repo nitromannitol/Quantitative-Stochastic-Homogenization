@@ -2458,6 +2458,15 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   every maximizer (the `Ĥ⁻¹` norm of a maximizer is not known to be measurable). The field
   `AS(·, □_m, X, X*)` is `A(x)S(x)` with `A(x)` the block matrix of (10.19) (`blockMatrixField`), and the
   norm of an `ℝ^{2d}`-valued field is the sum of the norms of its two blocks (`hatNegativeBlockNorm`).
+- Proof of Proposition 10.19 (`QSH.proposition_10_19`, `Ch10/Sec04/Proposition1019.lean`): the book's
+  "see the proof of Theorem 2.17", line by line. The entrywise rate of the coarse matrices
+  `|A(□_n) − Ā| + |A*(□_n)⁻¹ − Ā⁻¹| ≤ C 3^{−nα(d−s)} + O₁(C 3^{−ns})` comes from Theorem 10.11 by polarization of
+  `J` (`coarseMatrix_entrywise_rate`, `EntrywiseRate.lean`) and replaces Theorem 2.4; the block coarse deviation
+  `E₁₀(m)` and its `O₁` bound (`CoarseDeviation.lean`) replace (1.39) and its bound; the deterministic bound
+  (2.67) becomes `blockHat_responseMaximizer_le` (`MaximizerHatBound.lean`), from the block multiscale Poincaré
+  inequality (`hatNegativeBlockNorm_sq_le`) and the cell averages of `S` and of the flux `AS`
+  (`FluxCellAverages.lean`). The exponent is `α = min(α₀/4, 1/(2(2d − 1)))` with `α₀` of Theorem 10.11, as in
+  Theorem 2.17.
 - Lean: `QSH.theorem_10_20_statement` in the form of `QSH.theorem_2_18_of_isLipschitzDomain`: a bounded
   Lipschitz domain `U ⊆ □_0` instead of `U ⊆ B₁` (equivalent up to constants by the scaling `x ↦ x/2`,
   `ε ↦ ε/2`), `β` chosen after `U` and `δ` (the book: `β(δ, d, Λ)`), the solutions given as hypotheses,
