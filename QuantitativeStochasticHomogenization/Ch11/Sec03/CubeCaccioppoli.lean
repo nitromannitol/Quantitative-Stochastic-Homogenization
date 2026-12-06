@@ -49,7 +49,7 @@ private theorem hasWeakDivergence_comp_sub {U : Set (Vec d)} (hU : IsOpen U) (y 
   simpa only [sub_neg_eq_add] using h1
 
 /-- The set `{x | x + z ∈ B_ρ(z)}` is the ball `B_ρ(0)`. -/
-private theorem preimage_add_ball (z : Vec d) (ρ : ℝ) :
+private theorem preimage_add_ball_cube (z : Vec d) (ρ : ℝ) :
     {x : Vec d | x - -z ∈ ball z ρ} = ball 0 ρ := by
   ext x
   simp [ball]
@@ -63,7 +63,7 @@ private theorem isSolution_translate_ball {L : Lagrangian d Λ K} {z : Vec d} {�
   have hopen : IsOpen (ball z ρ) := isOpen_ball_vitali z ρ
   have hgrad' := hgrad.comp_sub_of_isOpen (-z) hopen
   have hdiv' := hasWeakDivergence_comp_sub hopen (-z) hdiv
-  rw [preimage_add_ball] at hgrad' hdiv'
+  rw [preimage_add_ball_cube] at hgrad' hdiv'
   simp only [sub_neg_eq_add] at hgrad' hdiv'
   refine ⟨⟨hgrad', fun V hV hVs => ?_⟩, hdiv'⟩
   have hV' : IsCompact ((fun x : Vec d => x + z) '' V) :=
@@ -91,7 +91,7 @@ private theorem isSolution_mono {L : Lagrangian d Λ K} {U V : Set (Vec d)} (hVU
 private theorem setIntegral_ball_zero_add (z : Vec d) (r : ℝ) (F : Vec d → ℝ) :
     ∫ x in ball (0 : Vec d) r, F (x + z) = ∫ x in ball z r, F x := by
   have h := setIntegral_preimage_sub (-z) (ball z r) F
-  rw [preimage_add_ball] at h
+  rw [preimage_add_ball_cube] at h
   simpa only [sub_neg_eq_add] using h
 
 /-- On a set of finite volume, the normalized `L²` norm is the `L²` norm of the normalized
@@ -126,11 +126,11 @@ private theorem exists_setIntegral_ball_le (hΛ : 1 ≤ Λ) :
     (isSolution_translate_ball hv)
   have hw' : MemLp (fun x => u (x + z) - v (x + z)) 2 (volume.restrict (ball 0 ρ)) := by
     have := memLp_comp_sub_restrict (-z) hw
-    rw [preimage_add_ball] at this
+    rw [preimage_add_ball_cube] at this
     simpa only [sub_neg_eq_add] using this
   have hg' : MemLp (fun x => gu (x + z) - gv (x + z)) 2 (volume.restrict (ball 0 ρ)) := by
     have := memLp_comp_sub_restrict (-z) hg
-    rw [preimage_add_ball] at this
+    rw [preimage_add_ball_cube] at this
     simpa only [sub_neg_eq_add] using this
   have hg2 : MemLp (fun x => gu (x + z) - gv (x + z)) 2 (volume.restrict (ball 0 (ρ / 2))) :=
     hg'.mono_measure (Measure.restrict_mono (ball_subset_ball_center 0 (by linarith)) le_rfl)

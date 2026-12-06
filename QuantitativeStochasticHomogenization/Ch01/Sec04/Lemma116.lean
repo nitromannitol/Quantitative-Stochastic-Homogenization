@@ -1,4 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.DivCurlBounds
+import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffOpenSet
+import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoli
 
 /-!
 # Lemma 1.16: the div-curl lemma
@@ -125,11 +127,11 @@ theorem setIntegral_mul_dot_gradient_eq_sum {U : Set (Vec d)} {u : Vec d → ℝ
   exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- The exponents of the proof of Lemma 1.16 for `q ∈ [1, d/(d-1))`: `p'` with `d < p' ≤ q'`, and
-`t = 2q/(2-q)` with `1/t + 1/q' = 1/2`, `t = s* = ds/(d-s)` for some `s ∈ [1, 2]`, `s < d`. -/
+`t = 2q/(2-q)` with `1/t + 1/q' = 1/2`, `t = s* = ds/(d-s)` for some `s ∈ [1, 2)`, `s < d`. -/
 theorem exists_divCurl_exponents (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q < d / (d - 1)) :
     ∃ p' t s : ℝ, (d : ℝ) < p' ∧ ENNReal.ofReal p' ≤ (ENNReal.ofReal q).conjExponent ∧
       ENNReal.HolderTriple (ENNReal.ofReal t) (ENNReal.ofReal q).conjExponent 2 ∧ 2 ≤ t ∧
-      1 ≤ s ∧ s ≤ 2 ∧ s < d ∧ PDE.sobolevConjugate d s = t := by
+      1 ≤ s ∧ s < 2 ∧ s < d ∧ PDE.sobolevConjugate d s = t := by
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hd1 : (0 : ℝ) < d - 1 := by linarith
   have hq0 : 0 < q := by linarith
@@ -183,14 +185,14 @@ theorem exists_divCurl_exponents (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : 
     rw [hs, le_div_iff₀ hdt]
     nlinarith [mul_le_mul (show (1 : ℝ) ≤ d - 1 by linarith) (show (1 : ℝ) ≤ t - 1 by linarith)
       zero_le_one (by linarith)]
-  have hs2 : s ≤ 2 := by
-    rw [hs, div_le_iff₀ hdt]
+  have hs2 : s < 2 := by
+    rw [hs, div_lt_iff₀ hdt]
     have h0 : t * (1 / 2 - a) = 1 := by rw [ht, one_div_mul_cancel hb.ne']
-    have h1 : (d : ℝ) * a ≤ 1 := by
-      have := mul_le_mul_of_nonneg_left had.le hd0.le
+    have h1 : (d : ℝ) * a < 1 := by
+      have := mul_lt_mul_of_pos_left had hd0
       rwa [mul_one_div_cancel hd0.ne'] at this
     have h2 : (d : ℝ) * t = 2 * d + 2 * (t * (d * a)) := by linear_combination (2 * (d : ℝ)) * h0
-    have h3 := mul_le_mul_of_nonneg_left h1 ht0.le
+    have h3 := mul_lt_mul_of_pos_left h1 ht0
     linarith
   have hsd : s < d := by
     rw [hs, div_lt_iff₀ hdt]
@@ -201,15 +203,60 @@ theorem exists_divCurl_exponents (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : 
     ring
   exact ⟨p', t, s, hdp', hp'p, hT, ht2, hs1, hs2, hsd, hst⟩
 
-/-- **Lemma 1.16** (div-curl lemma), quantitative form: for `d ≥ 2`, `q ∈ [1, d/(d-1))` and
-`κ > 0` there is `C(q, d, κ)` such that, for every bounded open convex `U` whose points are at
+/-- **The identity of the div-curl lemma on an open set**: for `u ∈ H¹(U)` with gradient `G`,
+`g ∈ L²_sol(U)` and a test `φ` on an open `U` of finite measure,
+`∫_U φ G · g = -∫_U u ∇φ · g`. -/
+theorem setIntegral_mul_dot_eq_neg_of_isOpen {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUt : volume U ≠ ⊤) {u : Vec d → ℝ} {G g : Vec d → Vec d} (hu : H1 U u G)
+    (hg : IsL2Sol U g) {φ : Vec d → ℝ} (hφ : IsSpatialTest U φ) :
+    ∫ x in U, φ x * dot (G x) (g x) = -∫ x in U, u x * dot (gradient φ x) (g x) := by
+  have h0 : ∫ x in U, PDE.vecDot (g x) (φ x • G x + u x • gradient φ x) = 0 :=
+    setIntegral_vecDot_grad_eq_zero_of_isL2Sol hUt hg
+      (h01_cutoff_mul_of_isOpen hUo hu.1 (fun i => hu.2.1.eval i) hu.2.2 hφ.1 hφ.2.1
+        hφ.2.2).toH10Function
+  have hpt : ∀ x, PDE.vecDot (g x) (φ x • G x + u x • gradient φ x) =
+      φ x * dot (G x) (g x) + u x * dot (gradient φ x) (g x) := by
+    intro x
+    simp only [PDE.vecDot, dot, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum,
+      ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  simp only [hpt] at h0
+  obtain ⟨Cφ, hCφ⟩ := exists_bound_of_isSpatialTest hφ
+  have hI1 : Integrable (fun x => φ x * dot (G x) (g x)) (volume.restrict U) :=
+    (integrable_dot_of_memLp_two hu.2.1 hg.1).bdd_mul hφ.1.continuous.aestronglyMeasurable
+      (Eventually.of_forall hCφ)
+  have hI2 : Integrable (fun x => u x * dot (gradient φ x) (g x)) (volume.restrict U) := by
+    have hs : Integrable (fun x => ∑ i, coordinateDerivative i φ x * (u x * g x i))
+        (volume.restrict U) := by
+      refine integrable_finsetSum _ fun i _ => ?_
+      obtain ⟨Ci, hCi⟩ := exists_bound_of_isSpatialTest (isSpatialTest_coordinateDerivative hφ i)
+      exact (hu.1.integrable_mul (hg.1.eval i)).bdd_mul
+        (isSpatialTest_coordinateDerivative hφ i).1.continuous.aestronglyMeasurable
+        (Eventually.of_forall hCi)
+    refine hs.congr (Eventually.of_forall fun x => ?_)
+    simp only [dot, gradient, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  rw [integral_add hI1 hI2] at h0
+  linarith
+
+/-- **Lemma 1.16** (div-curl lemma) from the Sobolev–Poincaré inequality: for `d ≥ 2`,
+`q ∈ [1, d/(d-1))`, `κ > 0` and a class `P` of open sets on which
+`‖u - (u)_U‖_{L̲^{s*}(U)} ≤ C_s D ‖∇u‖_{L̲²(U)}` holds for all `s ∈ [1, 2)`, `s < d`, there is
+`C(q, d, κ)` such that, for every bounded open `U` of the class whose points are at
 distance at most `D` with `|U| ≥ κ D^d`, `u₁, u₂ ∈ H¹(U)` with gradients `G₁, G₂` and
 `g₁, g₂ ∈ L²_sol(U)`,
 `‖G₁ · g₁ - G₂ · g₂‖_{W̲^{-2,q}(U)} ≤ C D (‖G₁‖_{L̲²(U)} ‖g₁ - g₂‖_{H̲^{-1}(U)} +
 ‖g₂‖_{L̲²(U)} ‖u₁ - u₂‖_{L̲²(U)})`. -/
-theorem lemma_1_16_quantitative (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q < d / (d - 1))
-    {κ : ℝ} (hκ : 0 < κ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (U : Set (Vec d)) (D : ℝ), IsOpen U → Convex ℝ U → U.Nonempty → 0 < D →
+theorem lemma_1_16_of_sobolevPoincare (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q)
+    (hqd : q < d / (d - 1)) {κ : ℝ} (hκ : 0 < κ)
+    (P : Set (Vec d) → Prop)
+    (hSP : ∀ {s : ℝ}, 1 ≤ s → s < 2 → s < d → ∃ Cs : ℝ, 0 < Cs ∧
+      ∀ (U : Set (Vec d)) (D : ℝ), IsOpen U → Bornology.IsBounded U → P U → U.Nonempty →
+      (∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D) → ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+        H1 U u G → PDE.eLpMeanNormOn U (ENNReal.ofReal (PDE.sobolevConjugate d s))
+            (fun x => u x - PDE.integralAverage U u) ≤
+          ENNReal.ofReal (Cs * D) * PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (G x))) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (U : Set (Vec d)) (D : ℝ), IsOpen U → P U → U.Nonempty → 0 < D →
       (∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D) → ENNReal.ofReal (κ * D ^ d) ≤ volume U →
       ∀ (u₁ u₂ : Vec d → ℝ) (G₁ G₂ g₁ g₂ : Vec d → Vec d),
         H1 U u₁ G₁ → H1 U u₂ G₂ → IsL2Sol U g₁ → IsL2Sol U g₂ →
@@ -229,7 +276,7 @@ theorem lemma_1_16_quantitative (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q
     le_trans (by simpa using ENNReal.ofReal_le_ofReal (by linarith : (1 : ℝ) ≤ p')) hp'p
   have ht2' : (2 : ℝ≥0∞) ≤ ENNReal.ofReal t := by
     simpa using ENNReal.ofReal_le_ofReal ht2
-  obtain ⟨Cs, hCs, hSP⟩ := exists_sobolevPoincare_H1 hd hs1 hs2 hsd
+  obtain ⟨Cs, hCs, hSPs⟩ := hSP hs1 hs2 hsd
   have hc' : 0 < 1 - (d : ℝ) / p' := by
     have : (d : ℝ) / p' < 1 := (div_lt_one hp'0).2 hdp'
     linarith
@@ -239,7 +286,7 @@ theorem lemma_1_16_quantitative (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q
       K₁ = κ ^ (-(1 : ℝ) / d) * (2 * cM * d) * Cs + d * (2 * cM * d + Cs) := ⟨_, rfl⟩
   have hK₁0 : 0 ≤ K₁ := by rw [hK₁]; positivity
   refine ⟨K₁ + 2 * cM * d ^ 2 + 1, by positivity, ?_⟩
-  intro U D hUo hUc hne hD0 hUD hvol u₁ u₂ G₁ G₂ g₁ g₂ hu₁ hu₂ hg₁ hg₂
+  intro U D hUo hUP hne hD0 hUD hvol u₁ u₂ G₁ G₂ g₁ g₂ hu₁ hu₂ hg₁ hg₂
   obtain ⟨z, hz⟩ := hne
   have hUB : U ⊆ ball z (2 * D) := fun y hy => by
     show euclideanNorm (y - z) < 2 * D
@@ -247,7 +294,6 @@ theorem lemma_1_16_quantitative (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q
   have hUb : Bornology.IsBounded U := (isBounded_ball_of_pos z (by positivity)).subset hUB
   have hU0 : volume U ≠ 0 := (hUo.measure_pos volume ⟨z, hz⟩).ne'
   have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hUcv := isOpenBoundedConvexDomain_of_isBounded hUo hUb hUc
   have hV : 0 < (volume U).toReal := ENNReal.toReal_pos hU0 hUt
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
   -- `|U|^{-1/d} ≤ κ^{-1/d} D⁻¹`
@@ -279,7 +325,7 @@ theorem lemma_1_16_quantitative (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q
   have hũ : H1 U (fun x => u₁ x - c₁) G₁ := hu₁.sub_const hUt c₁
   have hSPu : PDE.eLpMeanNormOn U (ENNReal.ofReal t) (fun x => u₁ x - c₁) ≤
       ENNReal.ofReal (Cs * D) * N1 := by
-    have h := hSP U D hUo hUb hUc ⟨z, hz⟩ hUD u₁ G₁ hu₁
+    have h := hSPs U D hUo hUb hUP ⟨z, hz⟩ hUD u₁ G₁ hu₁
     rwa [hst] at h
   have hSPfin : ENNReal.ofReal (Cs * D) * N1 ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hN1
   have hũt : MemLp (fun x => u₁ x - c₁) (ENNReal.ofReal t) (volume.restrict U) :=
@@ -350,34 +396,29 @@ theorem lemma_1_16_quantitative (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q
     ∫ x in U, (u₁ x - u₂ x) * (coordinateDerivative i φ x * g₂ x i) with hb
   have ha_le : ∀ i, |a i| ≤ (volume U).toReal * ((Hn i).toReal * (K₁ * D * N1.toReal)) := by
     intro i
+    have h01 := h01_cutoff_mul_of_isOpen hUo hũ.1 (fun j => hũ.2.1.eval j) hũ.2.2
+      (hφi i).1 (hφi i).2.1 (hφi i).2.2
     have hpair := abs_integral_pairing_le_of_h10 hUt (hgg i) (F := 0) (fun _ => MemLp.zero)
-      ENNReal.toReal_nonneg (le_of_eq (ENNReal.ofReal_toReal (hHfin i)).symm)
-      ((hũ.toPDEH1Function).mulContDiffHasCompactSupportToH10 hUcv (hφi i).1 (hφi i).2.1
-        (hφi i).2.2)
-    rw [PDE.H1Function.mulContDiffHasCompactSupportToH10_toH1Function] at hpair
-    have hfun := PDE.H1Function.mulContDiffHasCompactSupport_toFun hũ.toPDEH1Function
-      (hφi i).1 (hφi i).2.1
-    have hgrad := PDE.H1Function.mulContDiffHasCompactSupport_grad hũ.toPDEH1Function
-      (hφi i).1 (hφi i).2.1
-    set v := hũ.toPDEH1Function.mulContDiffHasCompactSupport (hφi i).1 (hφi i).2.1 with hv
-    have hI : (∫ x in U, (g₁ x i - g₂ x i) * v x) -
-        ∫ x in U, PDE.vecDot ((0 : Vec d → Vec d) x) (v.grad x) = a i := by
-      have h0 : ∫ x in U, PDE.vecDot ((0 : Vec d → Vec d) x) (v.grad x) = 0 := by
+      ENNReal.toReal_nonneg (le_of_eq (ENNReal.ofReal_toReal (hHfin i)).symm) h01.toH10Function
+    have hI : (∫ x in U, (g₁ x i - g₂ x i) * h01.toH10Function.toH1Function x) -
+        ∫ x in U, PDE.vecDot ((0 : Vec d → Vec d) x) (h01.toH10Function.toH1Function.grad x) =
+          a i := by
+      have h0 : ∫ x in U, PDE.vecDot ((0 : Vec d → Vec d) x)
+          (h01.toH10Function.toH1Function.grad x) = 0 := by
         simp [PDE.vecDot]
       rw [h0, sub_zero]
       refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-      show (g₁ x i - g₂ x i) * v.toFun x = _
-      rw [hfun]
       rfl
     rw [hI] at hpair
     refine hpair.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_
       ENNReal.toReal_nonneg) hV.le)
     -- the `H¹` norm of `∂_i φ (u₁ - c₁)`
     unfold h10TestNorm
-    rw [PDE.H1Function.mulContDiffHasCompactSupportToH10_toH1Function]
-    change (volume U).toReal ^ (-(1 : ℝ) / d) * (PDE.eLpMeanNormOn U 2 v.toFun).toReal +
-      ∑ j, (PDE.eLpMeanNormOn U 2 (fun x => v.grad x j)).toReal ≤ K₁ * D * N1.toReal
-    rw [hfun, hgrad]
+    change (volume U).toReal ^ (-(1 : ℝ) / d) * (PDE.eLpMeanNormOn U 2
+        (fun x => coordinateDerivative i φ x * (u₁ x - c₁))).toReal +
+      ∑ j, (PDE.eLpMeanNormOn U 2 (fun x => (coordinateDerivative i φ x • G₁ x +
+        (u₁ x - c₁) • PDE.classicalGradient (coordinateDerivative i φ) x) j)).toReal ≤
+        K₁ * D * N1.toReal
     have t1 : (PDE.eLpMeanNormOn U 2 (fun x => coordinateDerivative i φ x * (u₁ x - c₁))).toReal ≤
         M * (Cs * D * N1.toReal) :=
       (hbddr i hũ.1).trans (mul_le_mul_of_nonneg_left hũ2 hM0)
@@ -426,10 +467,10 @@ theorem lemma_1_16_quantitative (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q
     exact mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left h2
       ENNReal.toReal_nonneg)) hV.le
   -- the identity
-  have hK1 := setIntegral_mul_dot_eq_neg hUcv hUt hũ hg₁ hφ
-  have hK2 := setIntegral_mul_dot_eq_neg hUcv hUt hũ hg₂ hφ
-  have hK3 := setIntegral_mul_dot_eq_neg hUcv hUt hu₁ hg₂ hφ
-  have hK4 := setIntegral_mul_dot_eq_neg hUcv hUt hu₂ hg₂ hφ
+  have hK1 := setIntegral_mul_dot_eq_neg_of_isOpen hUo hUt hũ hg₁ hφ
+  have hK2 := setIntegral_mul_dot_eq_neg_of_isOpen hUo hUt hũ hg₂ hφ
+  have hK3 := setIntegral_mul_dot_eq_neg_of_isOpen hUo hUt hu₁ hg₂ hφ
+  have hK4 := setIntegral_mul_dot_eq_neg_of_isOpen hUo hUt hu₂ hg₂ hφ
   have hX1 := setIntegral_mul_dot_gradient_eq_sum hũ.1 hg₁.1 hφ
   have hX2 := setIntegral_mul_dot_gradient_eq_sum hũ.1 hg₂.1 hφ
   have hX3 := setIntegral_mul_dot_gradient_eq_sum hu₁.1 hg₂.1 hφ
@@ -522,6 +563,28 @@ theorem lemma_1_16_quantitative (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q
           ENNReal.ofReal_sum_of_nonneg fun i _ => ENNReal.toReal_nonneg]
         congr 3
         exact Finset.sum_congr rfl fun i _ => ENNReal.ofReal_toReal (hHfin i)
+
+/-- **Lemma 1.16** (div-curl lemma), quantitative form: for `d ≥ 2`, `q ∈ [1, d/(d-1))` and
+`κ > 0` there is `C(q, d, κ)` such that, for every bounded open convex `U` whose points are at
+distance at most `D` with `|U| ≥ κ D^d`, `u₁, u₂ ∈ H¹(U)` with gradients `G₁, G₂` and
+`g₁, g₂ ∈ L²_sol(U)`,
+`‖G₁ · g₁ - G₂ · g₂‖_{W̲^{-2,q}(U)} ≤ C D (‖G₁‖_{L̲²(U)} ‖g₁ - g₂‖_{H̲^{-1}(U)} +
+‖g₂‖_{L̲²(U)} ‖u₁ - u₂‖_{L̲²(U)})`. -/
+theorem lemma_1_16_quantitative (hd : 2 ≤ d) {q : ℝ} (hq : 1 ≤ q) (hqd : q < d / (d - 1))
+    {κ : ℝ} (hκ : 0 < κ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (U : Set (Vec d)) (D : ℝ), IsOpen U → Convex ℝ U → U.Nonempty → 0 < D →
+      (∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D) → ENNReal.ofReal (κ * D ^ d) ≤ volume U →
+      ∀ (u₁ u₂ : Vec d → ℝ) (G₁ G₂ g₁ g₂ : Vec d → Vec d),
+        H1 U u₁ G₁ → H1 U u₂ G₂ → IsL2Sol U g₁ → IsL2Sol U g₂ →
+        negativeSobolevTwoNorm (ENNReal.ofReal q) U
+            (fun x => dot (G₁ x) (g₁ x) - dot (G₂ x) (g₂ x)) ≤
+          ENNReal.ofReal (C * D) *
+            (PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (G₁ x)) *
+                vectorNegativeSobolevOneNorm 2 U (fun x => g₁ x - g₂ x) +
+              PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (g₂ x)) *
+                PDE.eLpMeanNormOn U 2 (fun x => u₁ x - u₂ x)) :=
+  lemma_1_16_of_sobolevPoincare hd hq hqd hκ (fun U => Convex ℝ U)
+    fun hs1 hs2 hsd => exists_sobolevPoincare_H1 hd hs1 hs2.le hsd
 
 /-- **Lemma 1.16** (div-curl lemma): for `d ≥ 2`, a bounded open convex `U` and
 `q ∈ [1, d/(d-1))` there is `C(U, q, d)` such that for `u₁, u₂ ∈ H¹(U)` with gradients `G₁, G₂`
