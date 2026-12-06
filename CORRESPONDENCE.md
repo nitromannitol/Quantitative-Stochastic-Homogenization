@@ -835,7 +835,9 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - Proofs (`Ch06/Sec02/`): Lemma 6.7 (`lemma_6_7`, `Lemma67.lean`) by the book's route, with the field `G` of (6.30)
   written as the row divergences of the skew matrix field `Σ_k (ζ_ε ∗ ∂_k u) ε S^ε_{e_k}`, which is divergence free
   (`Lemma67Identity.lean`), and (6.29) with `C = 1`; Lemma 6.9 (`lemma_6_9`, `Lemma69.lean`) by Hölder on the lattice
-  cubes; Theorem 6.4 (`theorem_6_4`, `Theorem64Final.lean`) from Lemmas 6.7, 6.8 (first bound, (6.31)) and 6.9
+  cubes; Lemma 6.8 (`lemma_6_8`, `Lemma68.lean`) by the book's route, (6.32) with the near pairs `|x − y| < ε/4` (the
+  statement's thickening `U + 3ε□₀` does not contain `B_{2ε}(x)`, so the book's near radius `ε` is reduced) and the
+  Lipschitz bound applied to the kernel `ζ_ε`, the far pairs by the triangle inequality and (6.31); Theorem 6.4 (`theorem_6_4`, `Theorem64Final.lean`) from Lemmas 6.7, 6.8 (first bound, (6.31)) and 6.9
   (`theorem_6_4_of_lemma_6_9`, `Theorem64.lean`): the term `(a^ε − ā)(∇u − ζ_ε ∗ ∇u)` is bounded by (6.31) without
   `X_{ε,p}`, the corrector terms by (6.34). The stochastic link: for `d ≥ 2`, `Λ ≥ 1` and a law with `LawHypotheses`,
   `homogenizedMatrix P` is symmetric with ellipticity `[1, Λ]` and almost every field has `CorrectorData` for it, built
@@ -2729,6 +2731,20 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   solution of the Dirichlet problem with affine data `p*·x` (`exists_affineDirichlet_solution`, by Lax–Milgram for the
   field, which need not be symmetric) gives the pair `(∇u, a∇u)` in (10.16), and Proposition 10.3 gives
   `μ*(□_n, q*, p*) ≥ q*·p*`. The limit `E[A*(□_n)⁻¹] → Ā⁻¹` is Theorem 10.11.
+
+## Appendix B: Proposition B.15, the case used by Lemma 6.14 (`AppB/TraceStatements.lean`)
+
+- Stated: the `L^p(∂V)` part of (B.10), `‖Tr f‖_{L^p(∂V)} ≤ C ‖f‖_{W^{α,p}}`, for `p ∈ (1, ∞)`, `α ∈ (1/p, 1]` and continuous
+  `f`, whose trace is its restriction to `∂V` (`proposition_B_15_lp_uniform_statement`). The Besov seminorm part of (B.10)
+  and `α > 1` are not stated. Lemma 6.14 gets every `f ∈ W^{α,p}` from it through `ζ_r ∗ f` and (6.31).
+- The measure on `∂V` is the Hausdorff measure `μH[d-1]` of the supremum distance of `Vec d`, equal to the surface measure
+  up to a factor `C(d)` on Lipschitz graphs.
+- The constant depends only on `d, α, p` and the chart data (`IsLipschitzChartCover J L V`: `J` charts, Lipschitz constant
+  `L`; Definition B.1's charts made quantitative, without connectedness or a chart size). Charts may be small, because the
+  bound sums over a cover by unit cubes with bounded overlap along each global graph. This is what lets the bound apply with
+  one constant to the parallel sets `{x ∈ U : dist(x, ∂U) > t}` in Step 1 of Lemma 6.14 (Section 6.3 above).
+- The right side is the `W^{α,p}` norm on the two-sided neighborhood `∂V + B_1`; for a bounded Lipschitz domain the form
+  with the norm on `ℝ^d` follows (`proposition_B_15_lp_statement`).
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 

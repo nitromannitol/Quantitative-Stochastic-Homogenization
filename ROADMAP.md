@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 119 of them are proved or defined and 24 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 120 of them are proved or defined and 24 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -24,18 +24,18 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 17 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 4 | 6 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 5 | 5 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
-| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
+| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 8 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **119** | **24** |
+| | **Total** | **226** | **120** | **24** |
 
 ## Front matter
 
@@ -291,7 +291,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 6.4 | Quantitative two-scale expansion | proved (`theorem_6_4`, module `Ch06/Sec02/Theorem64Final.lean`; statement `theorem_6_4_statement` in `Ch06/Sec02/Statements.lean`, deterministic, with the factor `1 + X_{ε,p}` (erratum); by the book's route from Lemmas 6.7, 6.8 (first bound) and 6.9, `Ch06/Sec02/Theorem64.lean`; for a law with the book's assumptions, almost every field has the corrector data, `Ch06/Sec02/Bridge.lean`; see CORRESPONDENCE.md) |
 | Lemma 6.7 |  | proved (`lemma_6_7`, module `Ch06/Sec02/Lemma67.lean`; statement `lemma_6_7_statement` in `Ch06/Sec02/Statements.lean`, deterministic; (6.29) with `C = 1`; the identity (6.27) by the book's route, the field written as the row divergences of the skew matrix field `Σ_k (ζ_ε ∗ ∂_k u) ε S^ε_{e_k}`, `Ch06/Sec02/Lemma67Identity.lean`; see CORRESPONDENCE.md) |
-| Lemma 6.8 |  | in progress (statement `lemma_6_8_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; (6.31) proved as `lemma_6_8_first`, `Ch06/Sec02/Lemma68a.lean`; (6.32) for `β = 1` as `exists_eLpNorm_gradient_mollifierConv_le`, `Ch06/Sec02/Lemma68b.lean`; see CORRESPONDENCE.md) |
+| Lemma 6.8 |  | proved (`lemma_6_8`, module `Ch06/Sec02/Lemma68.lean`; statement `lemma_6_8_statement` in `Ch06/Sec02/Statements.lean`, deterministic; (6.31) by the Poincaré inequality on the lattice cubes, `Lemma68a.lean`; (6.32) by the book's Step 2, near pairs by the Lipschitz bound of the kernel `ζ_ε` on cells of mesh `ε/4`, far pairs by the triangle inequality and (6.31), `Lemma68b.lean`, `Lemma68c.lean`, `Lemma68d.lean`, `SingularIntegrals.lean`; see CORRESPONDENCE.md) |
 | Lemma 6.9 |  | proved (`lemma_6_9`, module `Ch06/Sec02/Lemma69.lean`; statement `lemma_6_9_statement` in `Ch06/Sec02/Statements.lean`, deterministic; by the book's route: Hölder on the lattice cubes of mesh `ε` and the bounds of `ζ_ε ∗ g` and its gradient on each cube; see CORRESPONDENCE.md) |
 
 ### 6.3 Two-Scale Expansions for the Dirichlet Problem, module `Ch06/Sec03TwoScaleExpansionForDirichletProblem.lean`
@@ -530,7 +530,7 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Proposition B.11 | Sobolev–Poincaré–Wirtinger inequality | in progress (the case `α = 1` on bounded open convex domains, proved as `proposition_B_11_convex`, module `AppB/PropositionB11.lean`; on bounded Lipschitz domains for `u ∈ H¹(U)` and the exponents `p ∈ [1, 2)`, `p < d`, with `‖∇u‖` in `L̲²(U)`, `exists_sobolevPoincare_H1_of_isLipschitzDomain`, module `AppB/LipschitzSobolevPoincare.lean`; the other exponents on Lipschitz domains, and the case `α < 1` on cubes, not proved); see CORRESPONDENCE.md |
 | Proposition B.13 | Embedding between fractional Sobolev spaces | not started |
 | Proposition B.14 | Extension theorem | not started |
-| Proposition B.15 | Sobolev trace theorem | not started |
+| Proposition B.15 | Sobolev trace theorem | in progress (the case used by Lemma 6.14, statements in `AppB/TraceStatements.lean`: the `L^p(∂V)` part of (B.10) for `p ∈ (1, ∞)`, `α ∈ (1/p, 1]` and continuous `f`, whose trace is its restriction, with a constant depending on the chart data only, `proposition_B_15_lp_uniform_statement`, and for a bounded Lipschitz domain with the `ℝ^d` norm, `proposition_B_15_lp_statement`; see CORRESPONDENCE.md) |
 | Proposition B.16 |  | not started |
 | Lemma B.17 | Interior H² estimate | not started |
 | Proposition B.18 | Global H² estimate | not started |
