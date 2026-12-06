@@ -373,7 +373,6 @@ theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d
   have hUcube := subset_cube_of_subset_triadicCube_zero hU
   have hUR := subset_ball_of_subset_triadicCube_zero hd0 hU
   have hUb := isBounded_of_subset_ball hUR
-  have hUdom := isOpenBoundedConvexDomain_of_isBounded hUo hUb hUc
   have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hUne).ne'
   have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
@@ -385,7 +384,7 @@ theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d
   obtain ⟨δ₀, CM, hδ₀, hCM, hMey⟩ :=
     meyers_constantCoefficient_of_convex hd hΛ hUo hUc hρ hball hUR
   obtain ⟨K, hK, hmult⟩ := exists_multipliers hd0 hΛ hUo hUb hUc hρ (fun y hy => hball hy)
-  obtain ⟨c, hc, hsteps⟩ := exists_twoScale_steps hΛ hUdom hUb hU0 hUcube
+  obtain ⟨c, hc, hsteps⟩ := exists_twoScale_steps hΛ hUo hUb hU0 hUcube
   obtain ⟨C8, hC8, h8⟩ := lemma_C_8_energy hΛ hUo hUb hU0
   have hΛ0 : 0 ≤ Λ := by linarith
   have hsr : ∀ (W : Set (Vec d)) (h : Vec d → ℝ), 0 ≤ scalarRms volume W h := fun _ _ =>

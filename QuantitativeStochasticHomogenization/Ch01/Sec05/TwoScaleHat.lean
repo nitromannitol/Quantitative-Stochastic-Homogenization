@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleBound
 import QuantitativeStochasticHomogenization.Ch02.Sec03.HatNormAlgebra
 import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoli
+import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffOpenSet
 
 /-!
 # Negative Sobolev norms in the proof of Theorem 1.17
@@ -232,8 +233,8 @@ theorem negativeSobolevOneNorm_le_of_abs_setIntegral_le {U : Set (Vec d)} (hU0 :
     _ = _ := by rw [hss]
 
 /-- **The multiplier estimate on `Ĥ⁻¹(U)`.** -/
-theorem hatNegativeSobolevNorm_mul_le {U V : Set (Vec d)} (hU : PDE.IsOpenBoundedConvexDomain U)
-    (hUV : U ⊆ V) (hV1 : 1 ≤ (volume V).toReal) (hVt : volume V ≠ ⊤) {χ : Vec d → ℝ}
+theorem hatNegativeSobolevNorm_mul_le {U V : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hUV : U ⊆ V) (hV1 : 1 ≤ (volume V).toReal) (hVt : volume V ≠ ⊤) {χ : Vec d → ℝ}
     (hχ : ContDiff ℝ (⊤ : ℕ∞) χ) (hχc : HasCompactSupport χ) (hχU : tsupport χ ⊆ U)
     {M₀ M₁ : ℝ} (hM₀ : 0 ≤ M₀) (hM₁ : 0 ≤ M₁) (hχ0 : ∀ x, |χ x| ≤ M₀)
     (hχ1 : ∀ k x, |coordinateDerivative k χ x| ≤ M₁) {F : Vec d → ℝ}
@@ -242,10 +243,10 @@ theorem hatNegativeSobolevNorm_mul_le {U V : Set (Vec d)} (hU : PDE.IsOpenBounde
     hatNegativeSobolevNorm U (fun x => χ x * F x) ≤
       ENNReal.ofReal (((volume U).toReal ^ (1 / 2 : ℝ))⁻¹ * ((volume V).toReal ^ (1 / 2 : ℝ) * N) *
         ((M₀ + d * M₁) * (volume U).toReal ^ ((1 : ℝ) / d) + d * M₀)) := by
-  have hUt : volume U ≠ ⊤ := (volume_lt_top_of_isBoundedDomain hU.2.1).ne
+  have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   refine hatNegativeSobolevNorm_le_ofReal fun v G hv hn => ?_
   have hGi : ∀ i, MemLp (fun x => G x i) 2 (volume.restrict U) := fun i => hv.2.1.eval i
-  have h01 := h01_cutoff_mul hU hv.1 hGi hv.2.2 hχ hχc hχU
+  have h01 := h01_cutoff_mul_of_isOpen hUo hv.1 hGi hv.2.2 hχ hχc hχU
   have hK : 0 ≤ (volume V).toReal ^ (1 / 2 : ℝ) * N := by positivity
   have hext := abs_setIntegral_mul_le_of_H01 hF (K := (volume V).toReal ^ (1 / 2 : ℝ) * N)
     (fun φ hφ => abs_setIntegral_mul_le_of_negativeSobolevOneNorm hUV hV1 hVt hN0 hN hφ) h01
