@@ -162,7 +162,7 @@ theorem vectorHat_grad_le (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤)
     ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg d)]
 
 /-- The bound of `‖a(·/ε)∇u^ε - ā∇u‖_{Ĥ̲⁻¹(U)}` in Step 4. -/
-theorem vectorHat_flux_le (hΛ : 1 ≤ Λ) (hU : PDE.IsOpenBoundedConvexDomain U)
+theorem vectorHat_flux_le (hΛ : 1 ≤ Λ) (hUo : IsOpen U) (hUb : Bornology.IsBounded U)
     (hU0 : volume U ≠ 0) {V : Set (Vec d)} (hUV : U ⊆ V) (hV1 : 1 ≤ (volume V).toReal)
     (hVt : volume V ≠ ⊤) {b : CoefficientField d Λ} {A : Mat d} {η : Vec d → ℝ}
     {g gε h : Vec d → Vec d} {G Φ : Fin d → Vec d → ℝ} {DΦ : Fin d → Vec d → Vec d}
@@ -189,7 +189,7 @@ theorem vectorHat_flux_le (hΛ : 1 ≤ Λ) (hU : PDE.IsOpenBoundedConvexDomain U
             ∑ j, ∑ k, l2 U (fun x => (b x).mulVec (Φ j x • gradient (G j) x) k)) +
         ((volume U).toReal ^ (1 / 2 : ℝ))⁻¹ * ((volume V).toReal ^ (1 / 2 : ℝ) *
           (M * ∑ j, ∑ i, N j i)) * ((1 + d) * (volume U).toReal ^ ((1 : ℝ) / d) + d)) := by
-  have hUt : volume U ≠ ⊤ := (volume_lt_top_of_isBoundedDomain hU.2.1).ne
+  have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
   have hΛ0 : 0 ≤ Λ := by linarith
   have hY0 : 0 ≤ Y := (Real.sqrt_nonneg _).trans hY
@@ -288,7 +288,7 @@ theorem vectorHat_flux_le (hΛ : 1 ≤ Λ) (hU : PDE.IsOpenBoundedConvexDomain U
         ((b x).mulVec (unitVector j + DΦ j x) - A.mulVec (unitVector j)) k) ≤
         ENNReal.ofReal (s⁻¹ * ((volume V).toReal ^ (1 / 2 : ℝ) * N j k) *
           ((M + d * M) * R + d * M)) := fun j =>
-      hatNegativeSobolevNorm_mul_le hU hUV hV1 hVt (hG j) (hGc j) (hGU j) hM hM (hM0 j)
+      hatNegativeSobolevNorm_mul_le hUo hUb hUV hV1 hVt (hG j) (hGc j) (hGU j) hM hM (hM0 j)
         (fun i x => hM1 j i x) (hF j k) (hN0 j k) (hN j k)
     have hl : ∀ f : Vec d → ℝ, 0 ≤ l2 U f := l2_nonneg U
     have p1 : 0 ≤ R * (Λ * Y) := mul_nonneg hR0 (mul_nonneg hΛ0 hY0)
@@ -340,7 +340,7 @@ theorem stepOneConstant_nonneg (U V : Set (Vec d)) (b : CoefficientField d Λ) (
 
 set_option maxHeartbeats 400000 in
 /-- **Steps 2–4 of the proof of Theorem 1.17** for fixed data. -/
-theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hU : PDE.IsOpenBoundedConvexDomain U)
+theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
     (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) (hUcube : U ⊆ cube 0 1) :
     ∃ c : ℝ, 0 ≤ c ∧ ∀ (V : Set (Vec d)), U ⊆ V → 1 ≤ (volume V).toReal → volume V ≠ ⊤ →
       ∀ (b : CoefficientField d Λ) (A : Mat d),
@@ -371,9 +371,9 @@ theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hU : PDE.IsOpenBounde
           ENNReal.ofReal (c * (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j))) ∧
         vectorHatNegativeSobolevNorm U (fun x => (b x).mulVec (gε x) - A.mulVec (g x)) ≤
           ENNReal.ofReal (c * (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j))) := by
-  have hUt : volume U ≠ ⊤ := (volume_lt_top_of_isBoundedDomain hU.2.1).ne
+  have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
-  obtain ⟨C8, hC8, h8⟩ := lemma_C_8_energy hΛ hU.1 hUb hU0
+  obtain ⟨C8, hC8, h8⟩ := lemma_C_8_energy hΛ hUo hUb hU0
   set CP := testPoincareConstant d with hCP
   have hCP0 : 0 ≤ CP := testPoincareConstant_nonneg d
   set R := (volume U).toReal ^ ((1 : ℝ) / d) with hR
@@ -412,7 +412,8 @@ theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hU : PDE.IsOpenBounde
   -- the corrector part of the expansion
   have hW : H01 U (fun x => ∑ j, G j x * Φ j x)
       (fun x => ∑ j, (G j x • DΦ j x + Φ j x • gradient (G j) x)) :=
-    H01.finsetSum _ fun j _ => h01_cutoff_mul hU (hΦ j) (hDΦ j) (hΦw j) (hG j) (hGc j) (hGU j)
+    H01.finsetSum _ fun j _ =>
+      h01_cutoff_mul_of_isOpen hUo (hΦ j) (hDΦ j) (hΦw j) (hG j) (hGc j) (hGU j)
   -- Step 2
   have hv := hε.sub hW
   set h : Vec d → Vec d := fun x => gε x - g x - ∑ j, (G j x • DΦ j x + Φ j x • gradient (G j) x)
@@ -493,7 +494,7 @@ theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hU : PDE.IsOpenBounde
           add_le_add (mul_le_mul_of_nonneg_right c3 hK1) (mul_le_mul_of_nonneg_right c4 hMS)
       _ = c * (K1 + M * ∑ j, l2 U (Φ j)) := by ring
   · -- the flux bound
-    refine (vectorHat_flux_le hΛ hU hU0 hUV hV1 hVt hg hhm hη hη01 hG hGc hGU hGη hΦ hDΦ hhw hM
+    refine (vectorHat_flux_le hΛ hUo hUb hU0 hUV hV1 hVt hg hhm hη hη01 hG hGc hGU hGη hΦ hDΦ hhw hM
       hM0 hM1 hN0 hN hY).trans (ENNReal.ofReal_le_ofReal ?_)
     have hV0 : 0 ≤ (volume V).toReal ^ (1 / 2 : ℝ) := Real.rpow_nonneg ENNReal.toReal_nonneg _
     have hNs : 0 ≤ ∑ j, ∑ i, N j i :=
