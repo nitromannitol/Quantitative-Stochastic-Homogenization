@@ -24,7 +24,7 @@ Lemma 4.14, the first equality in the proof of (4.46), which uses
   `∫_{B_R} u² ≤ |B_1| R^{d+4}` for large `R`, the Caccioppoli inequality on `B_R ⊆ B_{2R}` gives
   `∫_{B_R} |∇u|² ≤ C R^{d+2}`, and the Gaussian weight is summed over dyadic shells
   (`integral_heatKernel_mul_sq_le_of_growth`).
-* `HarmonicA1.gradient_heatConvolution`: `u ∗ Φ_r` is differentiable and
+* `HarmonicA1.gradient_heat_convolution`: `u ∗ Φ_r` is differentiable and
   `∇(u ∗ Φ_r)(x) = ∫_{Φ_{x,r}} ∇u`. The derivative is taken under the integral, dominated by the
   Gaussian bound `|∇Φ(r², ·)| ≤ C Φ(2r², ·)` shifted to a neighbourhood of `x`, and is moved onto
   `u` by the weak derivative of `u` tested against the Gaussian `Φ_{x,r}`
@@ -334,7 +334,7 @@ theorem hasFDerivAt_heat_convolution_of_gaussian {t : ℝ} (ht : 0 < t) {w : Vec
 
 /-- **The gradient of `u ∗ Φ_r`** for `u ∈ A₁` with Gaussian-integrable energy: `u ∗ Φ_r` is
 differentiable and `∇(u ∗ Φ_r)(x) = ∫_{Φ_{x,r}} ∇u`. -/
-theorem HarmonicA1.gradient_heatConvolution {d : ℕ} {Λ : ℝ} {a : CoefficientField d Λ}
+theorem HarmonicA1.gradient_heat_convolution {d : ℕ} {Λ : ℝ} {a : CoefficientField d Λ}
     (u : HarmonicA1 a)
     (hE : ∀ (z : Vec d) (r : ℝ), 0 < r →
       Integrable (fun y => heatKernel z r y * euclideanSq (u.grad y)))
