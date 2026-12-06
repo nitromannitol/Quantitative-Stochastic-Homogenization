@@ -320,6 +320,20 @@ Lean: `QSH.fluctuationEstimatesFor_locFieldEstimate`
 - **Constants.** Lemma A.11 is used with equal scales and constant one
   (`centeredOsBound_sum_of_eq_scale`), which is the form needed at `β = d/2`.
 
+## Section 4.5: Lemma 4.23 (`Ch04/Sec05/Lemma423.lean`)
+
+- Lean: `QSH.lemma_4_23`, for `s ∈ (1, 2]`, `β ∈ (0, α ∧ d/2)` and
+  `δ ∈ (0, (α − β)(d − 2β)/(βd))`, in the form of Proposition 4.12
+  (`QSH.exists_flucEstimateAt_of_add_local`): a bounded jointly measurable `J`, unit range of
+  dependence, `AddEstimateAt P J s α CA` and `LocFieldEstimateAt P F J s δ α CL` give
+  `FlucEstimateAt P J s β CF` with `CF` chosen before the law.
+- The hypotheses `α > 0` and `d ≥ 1` of the book follow from `0 < β < α` and `β < d/2` and are not
+  separate hypotheses. The book writes `Loc(s, α, δ)` in Lemma 4.23 and `Loc(s, δ, α)` in
+  Definition 4.9 and Proposition 4.12; its proof of Lemma 4.23 uses `δ` as the localization
+  exponent, as in Definition 4.9, which is the order used here.
+- The proof: since `0 < d − 2β < d`, the range of `δ` gives `δ < (α − β)/β`, that is
+  `β(1 + δ) < α`, the hypothesis of Proposition 4.12.
+
 ## Section 5.4: Lemma 5.29
 
 Lean: (i) `QSH.exists_blockBound_all_scales`
@@ -1329,6 +1343,22 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   Gehring lemma on cubes with the lower exponent `2d/(d+1)`); the proof here follows the book through
   Lemma C.4, which holds for every `q ∈ (1, 2)`.
 
+## Appendix C: Theorem C.7 for `h ∈ W^{-1,p}(U)` (`AppC/TheoremC7.lean`)
+
+- The book's `h ∈ W^{-1,p}(U)` is a distribution on `U` with finite norm (B.4). In Lean `h` is a
+  linear map `PDE.WeakTestFunction U →ₗ[ℝ] ℝ` on the smooth functions with compact support in `U`,
+  and `QSH.negativeSobolevNorm p U h` is the supremum of `|U|⁻¹ |h ψ|` over the tests with
+  normalized norm `‖ψ‖_{W̲^{1,p'}(U)} ≤ 1`, the norm (B.4) normalized as in (0.29), as for
+  `QSH.negativeSobolevOneNorm`. The hypothesis `negativeSobolevNorm p U h ≠ ⊤` is `h ∈ W^{-1,p}(U)`.
+- Lean: `QSH.theorem_C_7`, for `d ≥ 2` and a bounded Lipschitz domain `U`: there are `δ > 0` and
+  `C`, depending on `U`, `d` and `Λ`, such that for every `p > 2`, every coefficient field, every
+  `f ∈ W^{1,p}(U)` with gradient `G` and every `u ∈ f + H¹₀(U)` with gradient `g` and
+  `∫_U a∇u · ∇φ = h(φ)` for all tests `φ`, `u ∈ W^{1,(2+δ)∧p}(U)` and
+  `‖∇u‖_{L̲^{(2+δ)∧p}(U)} ≤ C (‖∇f‖_{L̲^{(2+δ)∧p}(U)} + ‖h‖_{W̲^{-1,(2+δ)∧p}(U)})`.
+- Proof: Remark B.6 for such `h`, `QSH.exists_divergence_representation_of_functional`, gives
+  `h(φ) = −⨍_U H · ∇φ` with `H ∈ L^p(U; ℝ^d)`; the norms of `h` and of `∇·H` agree at every
+  exponent, and `QSH.theorem_C_7_isW1p_of_isLipschitzDomain` with the data `(0, H)` concludes.
+
 ## Appendix C: Theorem C.7, Lemma C.8 and Corollary C.9 on domains with boundary density (`AppC/GlobalCaccioppoli.lean`, `AppC/GlobalCaccioppoliBoundary.lean`, `AppC/GlobalCaccioppoliLemma.lean`, `AppC/VanishingSobolevPoincare.lean`, `AppC/ReverseHolderRatio.lean`, `AppC/GlobalReverseHolder.lean`, `AppC/GlobalMeyers.lean`)
 
 - **Domains.** The book assumes that `U` is a bounded Lipschitz domain (Definition B.1). The Lean statements use the assumption that `U` is a bounded open set of positive
@@ -1989,6 +2019,25 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `∫ g_{k+1}(x + s e_k) ds = ∫ g_k(x + s e_k) ds` (`integral_bumpLineSeq_succ`). The book observes
   `g_d = h(x₁)⋯h(x_d) ∫ f = 0`; here `g_d = c ∏ h(x_j)` (`bumpLineSeq_eq_prefix_mul`,
   `eq_of_invariant`) and `c = ∫ g_d = ∫ f - ∫ ∇·F = 0`.
+
+## Section 5.2: Definitions 5.5 and 5.8 (`Ch05/Sec02/VectorWhiteNoise.lean`, `Ch05/Sec02/GradientGFF.lean`)
+
+- Definition 5.5: `QSH.WhiteNoise.IsVectorWhiteNoise d n P Q W` for a family
+  `W : L²(ℝ^d; ℝ^n) → Ω → ℝ`, with the clauses of `QSH.WhiteNoise.IsScalarWhiteNoise`: each `W f`
+  is measurable, `W(λf + g) = λW(f) + W(g)` almost surely, and `W f` has the centered Gaussian law
+  of variance `∫ f · Qf`. The book's premise that `Q` is nonnegative and symmetric is a hypothesis
+  of the theorems that use the definition, not part of it.
+- Exercise 5.6 (existence): `QSH.WhiteNoise.exists_isVectorWhiteNoise` for `Q` positive
+  semidefinite. Writing `Q = BᵀB`, the family `W f = W₀(Bf)` with `W₀` a Gaussian family on
+  `L²(ℝ^d; ℝ^n)` of variance `‖·‖²` has the required law. The covariance of finitely many `W(f)`
+  and the decomposition (5.8) (Exercise 5.7) are not formalized.
+- Definition 5.8: `QSH.WhiteNoise.IsHelmholtzProjection ā f G` says that `G = ∇u` for some
+  `u ∈ H¹(ℝ^d)` with `∇ · (ā∇u − f) = 0` weakly in `ℝ^d`, the weak form of (5.11); then `G` is
+  `P_ā f`. `QSH.WhiteNoise.IsGradientGFF d P ā Q W` has the clauses of Definition 5.5, with the law
+  of `W f` the centered Gaussian of variance `∫ G · QG` for a `G` with
+  `IsHelmholtzProjection ā f G`. For `ā` positive definite, as in the book, `∇u` is unique in
+  `L²` and exists for every `f` (Lax–Milgram), so this is the variance `∫ P_ā f · Q P_ā f` of the
+  book. The premises on `ā` and `Q` are hypotheses of the theorems that use the definition.
 
 ## Section 5.2: Proposition 5.14 (`Ch05/Sec02/Existence.lean`)
 
