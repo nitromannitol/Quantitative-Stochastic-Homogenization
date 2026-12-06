@@ -28,14 +28,14 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 15 | 1 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **113** | **24** |
+| | **Total** | **226** | **114** | **23** |
 
 ## Front matter
 
@@ -291,7 +291,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 6.4 | Quantitative two-scale expansion | in progress (statement `theorem_6_4_statement`, module `Ch06/Sec02/Statements.lean`, deterministic, with the factor `1 + X_{ε,p}` (erratum); see CORRESPONDENCE.md) |
 | Lemma 6.7 |  | in progress (statement `lemma_6_7_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
-| Lemma 6.8 |  | in progress (statement `lemma_6_8_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
+| Lemma 6.8 |  | in progress (statement `lemma_6_8_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; (6.31) proved as `lemma_6_8_first`, `Ch06/Sec02/Lemma68a.lean`; see CORRESPONDENCE.md) |
 | Lemma 6.9 |  | in progress (statement `lemma_6_9_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
 
 ### 6.3 Two-Scale Expansions for the Dirichlet Problem, module `Ch06/Sec03TwoScaleExpansionForDirichletProblem.lean`
@@ -455,7 +455,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition 10.19 | Weak convergence of (S, AS) | proved (`proposition_10_19`, module `Ch10/Sec04/Proposition1019.lean`; statement `proposition_10_19_statement` in `Ch10/Sec04/Statements.lean`: (10.62) with `S(X, X*) = Ā⁻¹X* − X` (`effectiveMeanVec`) and the unsquared `Ĥ̲⁻¹(□_m)` norms, in the form of `theorem_2_17`; by the route of Theorem 2.17 with the entrywise rate of Theorem 10.11; see CORRESPONDENCE.md for the errata) |
-| Theorem 10.20 |  | in progress (statement `theorem_10_20_statement`, module `Ch10/Sec04/Statements.lean`, in the form of `theorem_2_18_of_isLipschitzDomain` with `ā` the matrix of Lemma 10.17; see CORRESPONDENCE.md) |
+| Theorem 10.20 |  | proved (`theorem_10_20`, module `Ch10/Sec04/Theorem1020.lean`; statement `theorem_10_20_statement` in `Ch10/Sec04/Statements.lean`, in the form of `theorem_2_18_of_isLipschitzDomain` with `ā` the matrix of Lemma 10.17; by the book's route: the proof of Theorem 1.17 for a nonsymmetric field and the correctors (10.63)-(10.70) from Proposition 10.19; see CORRESPONDENCE.md) |
 
 ## Chapter 11: Nonlinear Equations
 

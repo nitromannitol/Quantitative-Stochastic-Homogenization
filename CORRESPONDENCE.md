@@ -2558,6 +2558,19 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `½ (p, q)·Ā(p, q)` in the sense of Definition 10.2 (the conclusion of Lemma 10.17,
   `lemma_10_17_statement`); it exists (`lemma_10_17_holds`) and is unique.
 
+- Proof of Theorem 10.20 (`QSH.theorem_10_20`, `Ch10/Sec04/Theorem1020.lean`): the book's "the proof of
+  Theorem 1.17 makes no use of the symmetry". The two-scale estimate of Theorem 1.17 is restated for a
+  `GeneralCoefficientField`, a constant matrix with `|ξ|² ≤ ξ·Aξ`, `|Aξ| ≤ Λ|ξ|` and correctors given as data
+  (`exists_twoScale_estimate_general_of_isLipschitzDomain`, `Ch10/Sec04/Theorem117General.lean`,
+  `LipschitzTwoScaleGeneral.lean`), with the Meyers estimate and the multipliers applied to the symmetric part
+  of `ā` (`∇·ā∇u = ∇·(sym ā)∇u`, `SymmetricPart.lean`) and the energy estimate for nonsymmetric fields
+  (`lemma_C_8_energy_general`, `Energy.lean`). The correctors `φ_{e,n}` of (10.63)–(10.70) come from the
+  maximizers of `J(□_m, X_e/K, 0)`, `X_e = −(e, āe)`, by Lemma 10.9 and Proposition 10.19 (`exists_correctors`,
+  `Correctors.lean`, `CorrectorAlgebra.lean`); their deviation `E'(ε)` is bounded by
+  `C (3^{−2mα(d−s)} + (3^{−m} Y_m)²)` with `Y_m ≤ O₁(C 3^{m−ms})` (`TwoScaleDeviation.lean`), and the rate follows
+  as in Theorem 2.18 (`DirichletBound.lean`). The field is relaxed to `Λ' = max(Λ, C₁₇)` (`relaxEllipticity`) so
+  that `|āξ| ≤ Λ'|ξ|`. As recorded above, `β` is chosen after `U`: it comes from the Meyers exponent of `U`.
+
 ## Section 10.2: Lemma 10.8, the periodic route (`Ch10/Sec02/Periodic*.lean`)
 
 - The book takes the mean-zero periodic solutions of (10.28)–(10.29) on a cube containing `U`. The cube is the cell
