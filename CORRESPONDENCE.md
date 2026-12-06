@@ -2408,6 +2408,31 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `τ_n ≥ 0` and `τ_n` is bounded by the decrease of the expected quadratic forms on a basis.
 - (10.52) (`Ch10/Sec03/AveragedBlockMatrix.lean`): `Ā_U` is symmetric and bounded, and `Ā_U⁻¹X* = E ⨍_U S(·, U, 0, X*)`.
 
+## Section 10.4: Proposition 10.19 and Theorem 10.20, statements (`Ch10/Sec04/Statements.lean`)
+
+- **Erratum (10.62), p. 412-413: the sign of `S(X, X*)`.** The book defines `S(X, X*) := X − Ā⁻¹X*`
+  (AKM 25402). By (10.41) the averages of the maximizer are `⨍_U S(·, U, X, X*) = A*(U)⁻¹X* − X` and
+  `⨍_U AS(·, U, X, X*) = X* − A(U)X` (`lemma_10_10_average_fst_general`, `lemma_10_10_average_snd_general`,
+  `lemma_10_10_fluxAverage_general`), whose limits are `Ā⁻¹X* − X` and `X* − ĀX = Ā(Ā⁻¹X* − X)`; with the
+  printed sign (10.62) cannot hold. The corrected constant `S(X, X*) := Ā⁻¹X* − X` (`QSH.effectiveMeanVec`)
+  has the sign of (2.66) (`ā⁻¹q − p`) and gives `∇u_{e,n} ≈ e` in (10.66) from (10.63)–(10.65).
+- **Erratum (10.62), p. 413: unsquared norms.** (10.62) is printed with squared `Ĥ⁻¹(□_m)` norms, but its
+  right side `C 3^{m−mα(d−s)} + O₁(C 3^{m−ms})` has the scaling of the norms themselves (the `Ĥ̲⁻¹(□_m)`
+  norm of a bounded field is of order `3^m`), as in (2.66), the model the book cites, and as used in
+  (10.66). The statement bounds the unsquared norms.
+- Lean: `QSH.proposition_10_19_statement` in the form of `QSH.theorem_2_17`: `d ≥ 2`, `α ∈ (0, 1/d]`
+  chosen before `s`, and one random variable `Y ≤ O₁(C 3^{m−ms})` for every `X, X* ∈ B₁`, every field and
+  every maximizer (the `Ĥ⁻¹` norm of a maximizer is not known to be measurable). The field
+  `AS(·, □_m, X, X*)` is `A(x)S(x)` with `A(x)` the block matrix of (10.19) (`blockMatrixField`), and the
+  norm of an `ℝ^{2d}`-valued field is the sum of the norms of its two blocks (`hatNegativeBlockNorm`).
+- Lean: `QSH.theorem_10_20_statement` in the form of `QSH.theorem_2_18_of_isLipschitzDomain`: a bounded
+  Lipschitz domain `U ⊆ □_0` instead of `U ⊆ B₁` (equivalent up to constants by the scaling `x ↦ x/2`,
+  `ε ↦ ε/2`), `β` chosen after `U` and `δ` (the book: `β(δ, d, Λ)`), the solutions given as hypotheses,
+  the estimate for almost every field with `X ≥ 0`, `X ≤ O₁(C)`, the normalized `Ĥ̲⁻¹(U)` norms (which
+  dominate the `H̲⁻¹(U)` norms of the print). The matrix `ā` is quantified as every matrix represented by
+  `½ (p, q)·Ā(p, q)` in the sense of Definition 10.2 (the conclusion of Lemma 10.17,
+  `lemma_10_17_statement`); it exists (`lemma_10_17_holds`) and is unique.
+
 ## Section 10.2: Lemma 10.8, the periodic route (`Ch10/Sec02/Periodic*.lean`)
 
 - The book takes the mean-zero periodic solutions of (10.28)–(10.29) on a cube containing `U`. The cube is the cell
@@ -2664,7 +2689,8 @@ side is $O(L^{-2})$.
   estimate holds for almost every coefficient field: `X` is the sum over the scales `m` given by
   Lemma A.4 (`osBound_integral` for the counting measure on `ℕ`), which is finite almost surely, as in
   the book's proof; (iii) the norms are the normalized norms, as in Theorem 1.17, with values in
-  `[0, ∞]`.
+  `[0, ∞]`; (iv) `U ⊆ □_0` instead of `U ⊆ B₁` is equivalent up to constants: the scaling `x ↦ x/2`,
+  `ε ↦ ε/2` maps a domain in `B₁` into `B_{1/2} ⊆ □_0`.
 - Proof: the book's. Theorem 1.17, (1.57) and `E(m) ≤ (9/4) C(d, Λ)` (`coarseDeviation_le_structural`)
   give, for every `r ∈ (0, 1)`, the bound (2.73) by `‖∇f‖² (K₁ r^{β₁} + K₂ r^{-4-d} (3^{-2m} + E(m))^{1/2})`
   (`exists_dirichlet_bound`; the book has `r^{-6-d}`; squaring the factor `r^{-2-d/2}` of (1.59)

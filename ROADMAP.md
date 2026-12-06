@@ -28,14 +28,14 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 14 | 0 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 14 | 2 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 8 | 1 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **109** | **20** |
+| | **Total** | **226** | **109** | **22** |
 
 ## Front matter
 
@@ -454,8 +454,8 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 10.19 | Weak convergence of (S, AS) | not started |
-| Theorem 10.20 |  | not started |
+| Proposition 10.19 | Weak convergence of (S, AS) | in progress (statement `proposition_10_19_statement`, module `Ch10/Sec04/Statements.lean`: (10.62) with `S(X, X*) = Ā⁻¹X* − X` (`effectiveMeanVec`) and the unsquared `Ĥ̲⁻¹(□_m)` norms, in the form of `theorem_2_17`; see CORRESPONDENCE.md for the errata) |
+| Theorem 10.20 |  | in progress (statement `theorem_10_20_statement`, module `Ch10/Sec04/Statements.lean`, in the form of `theorem_2_18_of_isLipschitzDomain` with `ā` the matrix of Lemma 10.17; see CORRESPONDENCE.md) |
 
 ## Chapter 11: Nonlinear Equations
 
