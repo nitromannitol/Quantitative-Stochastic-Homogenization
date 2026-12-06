@@ -33,7 +33,7 @@ variable {d : ℕ} {R : ℝ}
 theorem cube_zero_eq_pi_Ioo (R : ℝ) :
     (cube (0 : Vec d) R) = Set.pi Set.univ (fun _ => Set.Ioo (-(R / 2)) (R / 2)) := by
   ext x
-  simp only [cube, Set.mem_setOf_eq, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_Ioo,
+  simp only [cube, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_Ioo,
     Pi.zero_apply, sub_zero]
   exact forall_congr' fun i => abs_lt
 
@@ -213,7 +213,7 @@ theorem exists_riesz_representer (hR : 0 < R) {F : Vec d → ℝ}
     field_simp
   · refine h4.trans (le_of_eq ?_)
     rw [periodicNegNormSq_eq]
-    field_simp <;> ring
+    field_simp
 
 /-! ## The comparison with the `Ĥ⁻¹` norm -/
 
