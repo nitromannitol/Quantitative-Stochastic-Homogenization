@@ -30,6 +30,11 @@ variable {d : ℕ}
 
 /-! ## Elementary facts -/
 
+/-- The Euclidean norm is measurable. -/
+theorem measurable_euclideanNorm_vec : Measurable (fun z : Vec d => euclideanNorm z) := by
+  unfold euclideanNorm euclideanSq dot
+  fun_prop
+
 /-- The Euclidean norm of a difference is symmetric. -/
 theorem euclideanNorm_sub_swap (a b : Vec d) : euclideanNorm (a - b) = euclideanNorm (b - a) := by
   unfold euclideanNorm euclideanSq dot
@@ -279,7 +284,7 @@ theorem exists_fractionalSeminormOn_top_le {α β : ℝ} (hα0 : 0 < α) (hαβ 
 /-- The kernel `|x - y|^{-(d + βp)}` as a function of the pair. -/
 theorem measurable_ofReal_euclideanNorm_rpow (e : ℝ) :
     Measurable (fun q : Vec d × Vec d => ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ e)) :=
-  ((measurable_euclideanNorm.comp (measurable_fst.sub measurable_snd)).pow_const e).ennreal_ofReal
+  ((measurable_euclideanNorm_vec.comp (measurable_fst.sub measurable_snd)).pow_const e).ennreal_ofReal
 
 /-- **The near estimate at one pair.** For `x` in the cell `z + (ε/4) □₀` the near integrand at
 `(x, y)` is at most `Λ^p (‖g - (g)_Q‖_{L^p(Q)} |Q|^{1-1/p})^p |x - y|^{p(1-β) - d}` if
@@ -406,7 +411,7 @@ theorem exists_lintegral_near_le {α β : ℝ} {p : ℝ≥0∞} (hd : 0 < d) (hp
       (cube_cell_subset_cubeThickening n.1 n.2) le_rfl)
     have hf : Measurable (fun y : Vec d => ENNReal.ofReal (euclideanNorm (x - y) ^
         (p.toReal * (1 - β) - d))) :=
-      ((measurable_euclideanNorm.comp (measurable_const.sub measurable_id)).pow_const _).ennreal_ofReal
+      ((measurable_euclideanNorm_vec.comp (measurable_const.sub measurable_id)).pow_const _).ennreal_ofReal
     have hm2 := hf.indicator (measurableSet_near x (ε / 4))
     calc I x ≤ ∫⁻ y in U, ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal) *
           ((e n * volume (cube (mollifierCellCenter ε n.1) (11 * (ε / 4))) ^ (1 - 1 / p.toReal)) ^

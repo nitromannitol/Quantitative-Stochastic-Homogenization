@@ -27,7 +27,7 @@ namespace QSH
 variable {d : ℕ}
 
 /-- The Euclidean norm is measurable. -/
-theorem measurable_euclideanNorm : Measurable (fun z : Vec d => euclideanNorm z) := by
+private theorem measurable_euclideanNorm : Measurable (fun z : Vec d => euclideanNorm z) := by
   unfold euclideanNorm euclideanSq dot
   fun_prop
 
