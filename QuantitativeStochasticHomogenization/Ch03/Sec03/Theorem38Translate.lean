@@ -241,4 +241,43 @@ theorem comp_add_mem_solutionGrowthSpace_iff (a : CoefficientField d Λ) (k : �
   rw [translate_neg_translate] at h'
   simpa using h'
 
+/-- **Translation of the harmonic polynomials**: if `p` is an `A`-harmonic polynomial of degree at
+most `k`, so is `p(x + ·)`. -/
+theorem comp_add_mem_harmonicPolys {A : Mat d} {k : ℕ} {p : Vec d → ℝ}
+    (hp : p ∈ harmonicPolys A k) (x : Vec d) : (fun y => p (x + y)) ∈ harmonicPolys A k := by
+  obtain ⟨⟨P, hP, hPe⟩, hharm⟩ := hp
+  refine ⟨?_, fun ρ hρ => ?_⟩
+  · refine ⟨MvPolynomial.bind₁ (fun i => MvPolynomial.X i + MvPolynomial.C (x i)) P, ?_,
+      fun v => ?_⟩
+    · refine (totalDegree_bind₁_le _ (fun i => ?_) P).trans hP
+      refine (MvPolynomial.totalDegree_add _ _).trans (max_le ?_ ?_)
+      · rw [MvPolynomial.totalDegree_X]
+      · rw [MvPolynomial.totalDegree_C]; omega
+    · have e : (fun i => MvPolynomial.eval v (MvPolynomial.X i + MvPolynomial.C (x i))) =
+          v + x := by
+        funext i; simp
+      rw [eval_bind₁', e, ← hPe, add_comm]
+  · have hcx := euclideanNorm_nonneg x
+    obtain ⟨hu, g, hg, hgrad, hdiv⟩ := hharm (ρ + euclideanNorm x) (by linarith)
+    have hsub : ball x ρ ⊆ ball (0 : Vec d) (ρ + euclideanNorm x) := fun y hy => by
+      have hy' : euclideanNorm (y - x) < ρ := hy
+      show euclideanNorm (y - 0) < ρ + euclideanNorm x
+      have := euclideanNorm_add_le (y - x) x
+      rw [sub_add_cancel] at this
+      rw [sub_zero]
+      linarith
+    have hle : volume.restrict (ball x ρ) ≤
+        volume.restrict (ball (0 : Vec d) (ρ + euclideanNorm x)) :=
+      Measure.restrict_mono hsub le_rfl
+    have hmem : ∀ y : Vec d, y ∈ ball x ρ → y + 0 ∈ ball (0 : Vec d) (ρ + euclideanNorm x) :=
+      fun y hy => by simpa using hsub hy
+    have hgrad' := hasWeakGradient_comp_add_of_subset (isOpen_ball_vitali 0 _)
+      (isOpen_ball_vitali x ρ) (w := 0) hmem hgrad
+    have hdiv' := hasWeakDivergence_comp_add_of_subset (isOpen_ball_vitali 0 _)
+      (isOpen_ball_vitali x ρ) (w := 0) hmem hdiv
+    simp only [add_zero] at hgrad' hdiv'
+    refine ⟨memLp_ball_shift_iff.1 (hu.mono_measure hle), fun y => g (x + y),
+      fun i => memLp_ball_shift_iff.1 ((hg i).mono_measure hle),
+      hasWeakGradient_ball_shift_iff.1 hgrad', hasWeakDivergence_ball_shift_iff.1 hdiv'⟩
+
 end QSH
