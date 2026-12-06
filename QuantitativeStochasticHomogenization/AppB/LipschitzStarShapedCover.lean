@@ -15,6 +15,11 @@ domain is a finite union of such pieces.
   horizontal radius of `N'`. A point of `S` then lies above the cone of slope `L` through any point
   of the graph over `N'`, so the segment from a point of `U ∩ N'` to a point of `S` stays above the
   graph.
+* `exists_finite_starShaped_cover`: a bounded Lipschitz domain is the union of finitely many open
+  pieces, each star-shaped with respect to an open convex set, and any two pieces are joined by a
+  chain of pieces with consecutive pieces intersecting. The pieces come from the boundary points
+  (a finite subcover of the compact set `closure U`) and from balls at interior points; the chain
+  property follows from the connectedness of `U`.
 -/
 
 open Set
@@ -243,5 +248,72 @@ theorem exists_starShaped_nhds_of_mem_frontier {U : Set (Vec d)} (hU : IsLipschi
     obtain ⟨hcbox, hcγ⟩ := mem_graphRegion_of_mem_segment hL hp hδ hρ hH0 hHδ hHρ hW hxbox hxγ hy'
       hseg
     exact ⟨((hmemU _).2 ⟨hxN _ hcbox, hcγ⟩).1, hcbox⟩
+
+/-- **A bounded Lipschitz domain is a finite union of star-shaped pieces.** A bounded Lipschitz
+domain `U` is the union of finitely many open sets `V j ⊆ U`, each star-shaped with respect to a
+nonempty open convex set `S j ⊆ V j` (the segment from every point of `V j` to every point of
+`S j` lies in `V j`), and the pieces are chained: any two are joined by a finite sequence of pieces
+with consecutive pieces intersecting. -/
+theorem exists_finite_starShaped_cover {U : Set (Vec d)} (hU : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) :
+    ∃ (ι : Type) (_ : Fintype ι) (V S : ι → Set (Vec d)),
+      (∀ j, IsOpen (V j) ∧ V j ⊆ U ∧ IsOpen (S j) ∧ Convex ℝ (S j) ∧ (S j).Nonempty ∧
+        S j ⊆ V j ∧ ∀ x ∈ V j, ∀ y ∈ S j, segment ℝ x y ⊆ V j) ∧
+      ⋃ j, V j = U ∧
+      ∀ j k, Relation.ReflTransGen (fun a b => (V a ∩ V b).Nonempty) j k := by
+  have hlocal : ∀ z ∈ closure U, ∃ O V S : Set (Vec d), IsOpen O ∧ z ∈ O ∧ IsOpen V ∧ V ⊆ U ∧
+      U ∩ O ⊆ V ∧ IsOpen S ∧ Convex ℝ S ∧ S.Nonempty ∧ S ⊆ V ∧
+      ∀ x ∈ V, ∀ y ∈ S, segment ℝ x y ⊆ V := fun z hz => by
+    by_cases hzU : z ∈ U
+    · obtain ⟨ε, hε, hεU⟩ := Metric.isOpen_iff.1 hU.1 z hzU
+      refine ⟨Metric.ball z ε, Metric.ball z ε, Metric.ball z ε, Metric.isOpen_ball,
+        Metric.mem_ball_self hε, Metric.isOpen_ball, hεU, fun x hx => hx.2, Metric.isOpen_ball,
+        convex_ball z ε, ⟨z, Metric.mem_ball_self hε⟩, subset_rfl, fun x hx y hy => ?_⟩
+      exact (convex_ball z ε).segment_subset hx hy
+    · have hzf : z ∈ frontier U := by rw [hU.1.frontier_eq]; exact ⟨hz, hzU⟩
+      obtain ⟨N, S, hNo, hzN, hSo, hSc, hSne, hSU, hstar⟩ :=
+        exists_starShaped_nhds_of_mem_frontier hU hzf
+      exact ⟨N, U ∩ N, S, hNo, hzN, hU.1.inter hNo, inter_subset_left, subset_rfl, hSo, hSc, hSne,
+        hSU, hstar⟩
+  choose! O V S hOo hzO hVo hVU hUOV hSo hSc hSne hSV hstar using hlocal
+  obtain ⟨t, htK, hcov⟩ := hUb.isCompact_closure.elim_nhds_subcover O fun z hz =>
+    (hOo z hz).mem_nhds (hzO z hz)
+  have hcover : ∀ x ∈ U, ∃ j : t, x ∈ V j.1 := fun x hx => by
+    obtain ⟨z, hzt, hxz⟩ := mem_iUnion₂.1 (hcov (subset_closure hx))
+    exact ⟨⟨z, hzt⟩, hUOV z (htK z hzt) ⟨hx, hxz⟩⟩
+  have hne : ∀ j : t, (V j.1).Nonempty := fun j =>
+    (hSne j.1 (htK j.1 j.2)).mono (hSV j.1 (htK j.1 j.2))
+  refine ⟨t, inferInstance, fun j => V j.1, fun j => S j.1, fun j => ⟨hVo _ (htK _ j.2),
+    hVU _ (htK _ j.2), hSo _ (htK _ j.2), hSc _ (htK _ j.2), hSne _ (htK _ j.2),
+    hSV _ (htK _ j.2), hstar _ (htK _ j.2)⟩, ?_, ?_⟩
+  · refine subset_antisymm (iUnion_subset fun j => hVU _ (htK _ j.2)) fun x hx => ?_
+    obtain ⟨j, hj⟩ := hcover x hx
+    exact mem_iUnion.2 ⟨j, hj⟩
+  · intro j0 k0
+    set R : t → t → Prop := fun a b => (V a.1 ∩ V b.1).Nonempty with hR
+    set A : Set (Vec d) := ⋃ k ∈ {k | Relation.ReflTransGen R j0 k}, V k.1 with hA
+    set B : Set (Vec d) := ⋃ k ∈ {k | ¬ Relation.ReflTransGen R j0 k}, V k.1 with hB
+    have hAo : IsOpen A := isOpen_biUnion fun k _ => hVo _ (htK _ k.2)
+    have hBo : IsOpen B := isOpen_biUnion fun k _ => hVo _ (htK _ k.2)
+    have hAB : Disjoint A B := by
+      rw [Set.disjoint_left]
+      intro x hxA hxB
+      obtain ⟨k, hk, hxk⟩ := mem_iUnion₂.1 hxA
+      obtain ⟨l, hl, hxl⟩ := mem_iUnion₂.1 hxB
+      exact hl (hk.tail ⟨x, hxk, hxl⟩)
+    have hUAB : U ⊆ A ∪ B := fun x hx => by
+      obtain ⟨j, hj⟩ := hcover x hx
+      by_cases hjc : Relation.ReflTransGen R j0 j
+      · exact Or.inl (mem_iUnion₂.2 ⟨j, hjc, hj⟩)
+      · exact Or.inr (mem_iUnion₂.2 ⟨j, hjc, hj⟩)
+    have hV0A : V j0.1 ⊆ A := fun x hx =>
+      mem_iUnion₂.2 ⟨j0, Relation.ReflTransGen.refl, hx⟩
+    rcases hU.2.1.isPreconnected.subset_or_subset hAo hBo hAB hUAB with hUA | hUB
+    · by_contra hk0
+      obtain ⟨x, hx⟩ := hne k0
+      have hxB : x ∈ B := mem_iUnion₂.2 ⟨k0, hk0, hx⟩
+      exact Set.disjoint_left.1 hAB (hUA (hVU _ (htK _ k0.2) hx)) hxB
+    · obtain ⟨x, hx⟩ := hne j0
+      exact (Set.disjoint_left.1 hAB (hV0A hx) (hUB (hVU _ (htK _ j0.2) hx))).elim
 
 end QSH
