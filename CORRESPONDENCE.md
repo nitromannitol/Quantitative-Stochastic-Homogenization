@@ -2739,3 +2739,20 @@ side is $O(L^{-2})$.
 - The decay estimate (11.106) for solutions of the homogenized equation
   (`exists_affine_decay_effFlux`, module `Ch11/Sec05/EffectiveAffineDecay.lean`) follows from
   (11.75) and the Poincaré inequality on balls; it is used in the proof of Theorem 11.13.
+- Theorem 11.13 (`theorem_11_13`, module `Ch11/Sec05/Theorem1113.lean`): the scale of (11.98) is
+  read `C (K^{1/s} + M^{1/s})`; `X_s` is real valued with values in `[1, ∞)`, the estimate holds
+  for almost every `L` and `r` ranges over `[X_s, R/2]` (the Caccioppoli step uses `B_{2r}`).
+  `1 < Λ` is not assumed.
+- Proof of Theorem 11.13: the decay (11.106) and Proposition 11.14 give the improvement of the
+  affine flatness from `B_t` to `B_{θt}` by `½` up to `C t^{-α(d-s)} (K + H (M + K))`
+  (`exists_affineFlatness_improvement`); the induction (11.105) on the scales `θ^j R` keeps the
+  oscillations below `H (M + K)` (`exists_oscillation_le_of_flatness_improvement`, with the slopes
+  of the affine approximations measured on the unit ball), and the Meyers estimate on `B_{2r}` gives
+  `‖∇u‖_{L̲²(B_r)} ≤ C (M + K)` (`exists_gradient_bound_of_harmonicApprox`). The book's induction
+  bounds the gradient by `C (M + K)` with the level `M` fixed before `X_s`, while (11.100) has the
+  oscillation `o = R⁻¹ ‖u - (u)_{B_R}‖_{L̲²(B_R)} ≤ M` in place of `M`. The stated form is obtained
+  by applying the argument at the dyadic levels `K 2^i`, `K 2^i ≤ 2 max (M, K)`, and taking for
+  `X_s` the maximum of the corresponding random variables: their scales decrease geometrically,
+  so the maximum is `O_s(C (K^{1/s} + M^{1/s}))` uniformly in the number of levels
+  (`osBound_sup'_range_geometric`); for a solution of oscillation `o` the first level
+  `K 2^i ≥ o` is at most `2 (o + K)`.
