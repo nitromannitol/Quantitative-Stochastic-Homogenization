@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.AverageMeasurability
 # Joint measurability of `H_r(x)` in the coefficient field and the centre
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.3. Step 5 of the proof of Lemma 4.15 (AKM.txt 9312-9344) averages a random field built
+Section 4.3. Step 5 of the proof of Lemma 4.15 averages a random field built
 from `H_r(x) = sup_{u ∈ A₁(x,r)} |∫_{Φ_{x,r}} (a - ā)∇u|` (`commutatorSup a ā x r`) over the
 centre `x`, and Lemma A.4 (`osBound_integral`) needs a jointly measurable version of it.
 

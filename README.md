@@ -159,7 +159,7 @@ declaration and module. By chapter:
   orders of Theorem 3.8 remains open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
   of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Lemmas 4.16,
-  4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.
+  4.17, 4.19, 4.20 and 4.25 and Proposition 4.27 are not started.
 - **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
   distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
   scale. The Haar family in (5.31) is orthonormal and spans the level-`n` dyadic
