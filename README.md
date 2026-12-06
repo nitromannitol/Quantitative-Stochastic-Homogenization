@@ -84,8 +84,8 @@ declaration and module. By chapter:
 
 | Chapter | Title | Numbered results | Proved or defined | In progress |
 | --- | --- | --- | --- | --- |
-| 1 | Introduction and Qualitative Theory | 12 | 9 | 3 |
-| 2 | Convergence of the Subadditive Quantities | 12 | 11 | 1 |
+| 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
+| 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 12 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
@@ -94,13 +94,13 @@ declaration and module. By chapter:
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 11 | 0 |
-| 11 | Nonlinear Equations | 12 | 9 | 0 |
+| 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **95** | **25** |
+| | **Total** | **226** | **102** | **21** |
 
 **Proved.**
 
@@ -138,7 +138,6 @@ declaration and module. By chapter:
 
 **Not proved.**
 
-- **Chapter 1.** Lemma 1.16 and Theorem 1.17 are in progress.
 - **Chapter 3.** The dimension formula (3.42) of Theorem 3.8, and a single random scale for all `k`.
   Lemma 3.9, Corollary 3.10, Lemma 3.22 and all of Sections 3.5 (boundary regularity) and 3.6.
   For Lemma 3.17, the oscillation part of (3.85) and the gradient bound (3.86) hold with a common
@@ -206,8 +205,8 @@ declaration and module. By chapter:
   Chapter 10 has the eleven results above; Lemma 10.8 follows the book's periodic route; (10.42)–(10.43) of Lemma 10.10 hold as printed only
   for `X* = 0`, resp. `X = 0`, and are proved in that form and in general.
   Chapter 11 has all its sections.
-- **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
-  results of Appendices B and C are in progress.
+- **Lipschitz domains.** Lemma 1.16 and Theorems 1.17 and 2.18 are proved on bounded Lipschitz
+  domains; the remaining results of Appendices B and C are in progress.
 
 ## Corrections
 

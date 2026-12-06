@@ -19,8 +19,8 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 
 | Chapter | Title | Numbered results | Proved or defined | In progress |
 | --- | --- | --- | --- | --- |
-| 1 | Introduction and Qualitative Theory | 12 | 10 | 2 |
-| 2 | Convergence of the Subadditive Quantities | 12 | 11 | 1 |
+| 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
+| 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 12 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **99** | **24** |
+| | **Total** | **226** | **102** | **21** |
 
 ## Front matter
 
@@ -71,13 +71,13 @@ No numbered result.
 | Lemma 1.13 |  | proved (`lemma_1_13`, (1.44) for `H¹(□_m)` and (1.45) for `H¹₀(□_m)`, both with the `Ĥ⁻¹(□_m)` norm of the gradient); see CORRESPONDENCE.md |
 | Corollary 1.14 |  | proved (`corollary_1_14`; in the conventions of the coarse-graining library, `exists_originCube_multiscalePoincare`) |
 | Proposition 1.15 |  | proved with the corrected right side `C (3^{-2m} + E(m))^{1/2}` in (1.53), for `d ≥ 2` (`proposition_1_15`, module `Ch01/Sec04/Proposition115.lean`, with the normalized `W^{-2,q}` norm `negativeSobolevTwoNorm` of `AppB/NegativeSobolevTwo.lean`). A counterexample to the printed bound is in CORRESPONDENCE.md |
-| Lemma 1.16 | Div-curl lemma | in progress (for `d ≥ 2` on bounded open convex domains, with the normalized norms of (0.29), `lemma_1_16`, and with the constant `C(q, d, κ) D` on domains of diameter at most `D` and volume at least `κ D^d`, `lemma_1_16_quantitative`; modules `Ch01/Sec04/DivCurlIdentity.lean`, `Ch01/Sec04/DivCurlBounds.lean` and `Ch01/Sec04/Lemma116.lean`; other domains not proved); see CORRESPONDENCE.md |
+| Lemma 1.16 | Div-curl lemma | proved (for `d ≥ 2` and a bounded Lipschitz domain `U`, with the normalized norms of (0.29) and `C(U, q, d)`, `lemma_1_16_of_isLipschitzDomain`, module `Ch01/Sec04/LipschitzLemma116.lean`; on bounded open convex domains `lemma_1_16`, and with the constant `C(q, d, κ) D` on domains of diameter at most `D` and volume at least `κ D^d`, `lemma_1_16_quantitative`; both from `lemma_1_16_of_sobolevPoincare`, modules `Ch01/Sec04/DivCurlIdentity.lean`, `Ch01/Sec04/DivCurlBounds.lean` and `Ch01/Sec04/Lemma116.lean`); see CORRESPONDENCE.md |
 
 ### 1.5 Homogenization of the Dirichlet Problem, module `Ch01/Sec05HomogenizationOfDirichletProblem.lean` (proofs in `Ch01/Sec05/`)
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 1.17 |  | in progress (for `d ≥ 2` and a bounded open convex `U ⊆ □_0`, with `β` depending also on `U` and any constant symmetric `ā` with `Id ≤ ā ≤ Λ Id`, `theorem_1_17` and the quantity (1.56) `twoScaleDeviation`, module `Ch01/Sec05/Theorem117.lean`, and its bound (1.57) `twoScaleDeviation_le`, module `Ch01/Sec05/TwoScaleDeviationBound.lean`; Lipschitz domains not proved); see CORRESPONDENCE.md |
+| Theorem 1.17 |  | proved (for `d ≥ 2` and a bounded Lipschitz domain `U ⊆ □_0`, with `β` depending also on `U` and any constant symmetric `ā` with `Id ≤ ā ≤ Λ Id`, `TwoScale.theorem_1_17_of_isLipschitzDomain`, module `Ch01/Sec05/LipschitzTheorem117.lean`; on bounded open convex `U ⊆ □_0`, `theorem_1_17`, module `Ch01/Sec05/Theorem117.lean`; both from `TwoScale.theorem_1_17_of_estimates`; the quantity (1.56) `twoScaleDeviation` and its bound (1.57) `twoScaleDeviation_le`, module `Ch01/Sec05/TwoScaleDeviationBound.lean`); see CORRESPONDENCE.md |
 
 ## Chapter 2: Convergence of the Subadditive Quantities
 
@@ -106,7 +106,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 2.17 |  | proved for `Λ > 1` (`theorem_2_17`, with `U = □_m` and every maximizer of (2.9); `X ≤ A + O₁(θ)` is `X ≤ A + Y` with one random variable `Y ≤ O₁(θ)` for all `p, q ∈ B₁`); see CORRESPONDENCE.md |
-| Theorem 2.18 |  | in progress (for `d ≥ 2`, `Λ > 1` and a bounded open convex `U ⊆ □_0`, with `β` depending also on `U` and (2.72) for almost every coefficient field, `theorem_2_18`, module `Ch02/Sec03/Theorem218.lean`; Lipschitz domains not proved); see CORRESPONDENCE.md |
+| Theorem 2.18 |  | proved (for `d ≥ 2`, `Λ > 1` and a bounded Lipschitz domain `U ⊆ □_0`, with `β` depending also on `U` and (2.72) for almost every coefficient field, `theorem_2_18_of_isLipschitzDomain`, module `Ch02/Sec03/LipschitzTheorem218.lean`; on bounded open convex `U ⊆ □_0`, `theorem_2_18`, module `Ch02/Sec03/Theorem218.lean`; both from `theorem_2_18_of_theorem_1_17`); see CORRESPONDENCE.md |
 
 ## Chapter 3: Regularity on Large Scales
 
@@ -527,7 +527,7 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Theorem B.8 | Global Sobolev inequality | in progress (the case `k = 1`, proved as `theorem_B_8_one`, module `AppB/TheoremB8.lean`; `k ≥ 2` not proved); see CORRESPONDENCE.md |
 | Theorem B.9 | Local Sobolev–Poincaré inequality | in progress (the case `k = 1`, both parts, on balls `B_r(z)`, proved as `theorem_B_9_one`, module `AppB/TheoremB9.lean`; `k ≥ 2` not proved); see CORRESPONDENCE.md |
 | Theorem B.10 | Morrey's inequality | in progress (the case `k = 1`, for `d ≥ 1`: (B.8), its zero-boundary form and (B.9), proved as `theorem_B_10_one`, module `AppB/TheoremB10.lean` (proofs in `AppB/ConvexMorreySmooth.lean` and `AppB/ConvexMorrey.lean`); `k ≥ 2` not proved); see CORRESPONDENCE.md |
-| Proposition B.11 | Sobolev–Poincaré–Wirtinger inequality | in progress (the case `α = 1` on bounded open convex domains, proved as `proposition_B_11_convex`, module `AppB/PropositionB11.lean`; bounded Lipschitz domains, and the case `α < 1` on cubes, not proved); see CORRESPONDENCE.md |
+| Proposition B.11 | Sobolev–Poincaré–Wirtinger inequality | in progress (the case `α = 1` on bounded open convex domains, proved as `proposition_B_11_convex`, module `AppB/PropositionB11.lean`; on bounded Lipschitz domains for `u ∈ H¹(U)` and the exponents `p ∈ [1, 2)`, `p < d`, with `‖∇u‖` in `L̲²(U)`, `exists_sobolevPoincare_H1_of_isLipschitzDomain`, module `AppB/LipschitzSobolevPoincare.lean`; the other exponents on Lipschitz domains, and the case `α < 1` on cubes, not proved); see CORRESPONDENCE.md |
 | Proposition B.13 | Embedding between fractional Sobolev spaces | not started |
 | Proposition B.14 | Extension theorem | not started |
 | Proposition B.15 | Sobolev trace theorem | not started |
