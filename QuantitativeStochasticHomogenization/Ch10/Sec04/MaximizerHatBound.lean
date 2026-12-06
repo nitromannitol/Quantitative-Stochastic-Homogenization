@@ -276,7 +276,7 @@ theorem exists_effective_norm_bounds (d : ℕ) (Λ : ℝ) :
       (fun X => (hqi X).2) Y⟩
 
 /-- `Ā S(X, X*) = X* - ĀX`. -/
-theorem blockMatVecMul_effective_effectiveMeanVec {P : Measure (GeneralCoefficientField d Λ)}
+theorem blockMatVecMul_effective_effectiveMeanVec_eq_sub {P : Measure (GeneralCoefficientField d Λ)}
     (hP : GeneralLawHypotheses P) (X Xs : BlockVec d) :
     blockMatVecMul (effectiveBlockMatrix P) (effectiveMeanVec P X Xs) =
       Xs - blockMatVecMul (effectiveBlockMatrix P) X := by
@@ -383,7 +383,7 @@ theorem euclideanSq_fluxMeanVec_sub_le {P : Measure (GeneralCoefficientField d �
       blockCoarseDist P D a ^ 2 := by
   have e : fluxMeanVec a D X Xs - blockMatVecMul (effectiveBlockMatrix P) (effectiveMeanVec P X Xs) =
       blockMatVecMul (effectiveBlockMatrix P) X - blockMatVecMul (a.coarseMatrix D) X := by
-    rw [blockMatVecMul_effective_effectiveMeanVec hP]
+    rw [blockMatVecMul_effective_effectiveMeanVec_eq_sub hP]
     unfold fluxMeanVec
     abel
   have h2 : euclideanSq ((fluxMeanVec a D X Xs).1 -
