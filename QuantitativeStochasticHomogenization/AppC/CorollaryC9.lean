@@ -93,4 +93,43 @@ theorem exists_representer_of_negativeSobolevNorm_ne_top (hd : 0 < d) {U : Set (
   rw [LinearMap.smul_apply, smul_eq_mul, ← mul_neg] at h3
   exact mul_left_cancel₀ hvr h3
 
+/-- **Interior density at points of `U`.** If `U` is open with boundary density `c ≤ 1` up to
+the scale `R₀`, then `(c / 2^d) |B_ρ(j)| ≤ |B_ρ(j) ∩ U|` for `j ∈ U` and `0 < ρ ≤ R₀`. -/
+theorem volume_real_ball_inter_ge_of_mem {U : Set (Vec d)} (hUo : IsOpen U) {c R₀ : ℝ}
+    (hc1 : c ≤ 1) (hden : HasBoundaryDensity U c R₀) {j : Vec d} (hj : j ∈ U) {ρ : ℝ}
+    (hρ : 0 < ρ) (hρR : ρ ≤ R₀) :
+    c / 2 ^ d * volume.real (ball j ρ) ≤ volume.real (ball j ρ ∩ U) := by
+  have hρ2 : 0 < ρ / 2 := by linarith
+  have hω := PDE.volume_euclideanBall_toReal_pos (0 : Vec d) one_pos
+  have hhalf : volume.real (ball j (ρ / 2)) = volume.real (ball j ρ) / 2 ^ d := by
+    rw [volume_real_ball_eq_unit j hρ, volume_real_ball_eq_unit j hρ2, div_pow]
+    field_simp
+  have hmono : ∀ {x : Vec d}, euclideanNorm (x - j) < ρ / 2 → ball x (ρ / 2) ⊆ ball j ρ :=
+    fun hx => ball_subset_ball_of_norm (by linarith)
+  have hBt : volume (ball j ρ) ≠ ⊤ := volume_ball_ne_top' j ρ
+  have h0 : euclideanNorm (j - j) = 0 := by simp [euclideanNorm, euclideanSq, dot]
+  by_cases hI : ball j (ρ / 2) ⊆ U
+  · have h1 : volume.real (ball j (ρ / 2)) ≤ volume.real (ball j ρ ∩ U) :=
+      measureReal_mono (subset_inter (ball_subset_ball_of_norm (by linarith [h0])) hI)
+        (ne_top_of_le_ne_top hBt (measure_mono inter_subset_left))
+    rw [hhalf] at h1
+    refine le_trans ?_ h1
+    rw [div_mul_eq_mul_div]
+    gcongr
+    nlinarith [measureReal_nonneg (μ := volume) (s := ball j ρ)]
+  · have hne : (ball j (ρ / 2) ∩ U).Nonempty := ⟨j, mem_ball_self_of_pos j hρ2, hj⟩
+    obtain ⟨z', hz', hz'B⟩ := exists_mem_frontier_of_not_subset hUo (isPreconnected_ball j hρ2)
+      hne hI
+    have hzj : euclideanNorm (z' - j) < ρ / 2 := hz'B
+    obtain ⟨hdenI, -⟩ := hden z' hz' (ρ / 2) hρ2 (by linarith)
+    have h1 : volume.real (ball z' (ρ / 2) ∩ U) ≤ volume.real (ball j ρ ∩ U) :=
+      measureReal_mono (inter_subset_inter_left U (hmono hzj))
+        (ne_top_of_le_ne_top hBt (measure_mono inter_subset_left))
+    have hz'half : volume.real (ball z' (ρ / 2)) = volume.real (ball j ρ) / 2 ^ d := by
+      rw [volume_real_ball_eq_unit z' hρ2, volume_real_ball_eq_unit j hρ, div_pow]
+      field_simp
+    rw [hz'half] at hdenI
+    refine le_trans (le_of_eq ?_) (hdenI.trans h1)
+    ring
+
 end QSH
