@@ -961,15 +961,16 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 
 ## Section 1.4: Proposition 1.11 (`Ch01/Sec04/Proposition111.lean`)
 
-- Lean: `QSH.proposition_1_11`, `QSH.proposition_1_11_of_ne_four`,
+- Lean: `QSH.proposition_1_11`, `QSH.proposition_1_11_of_ne_four`, `QSH.proposition_1_11_four`,
   `QSH.tendsto_integral_coarseDeviation`, with `coarseDeviation` (the random variable `E(m)` of
   (1.39), for the Frobenius norm), `coarseDeviation_le` ((1.52), with the constant `3/2`) and
   `tendsto_omegaModulus` (the limit in (1.28)). The constants depend only on `d` and `Λ`.
 - (1.41). The proof gives `E[E(m)] ≤ C Σ_{n=0}^m 3^{n-m}(3^{-dn/4} + ω(⌈n/2⌉))`
   (`proposition_1_11`), and the book then bounds `Σ_{n=0}^m 3^{n-m} 3^{-dn/4}` by
   `C 3^{-(d/4 ∧ 1)m}`. This holds for `d ≠ 4` (`proposition_1_11_of_ne_four`); for `d = 4` the sum
-  is `(m + 1) 3^{-m}`, which is not bounded by `C 3^{-m}`, so (1.41) is not proved here for `d = 4`;
-  the limit `E[E(m)] → 0` is proved for every `d`.
+  is `(m + 1) 3^{-m}`, which is not bounded by `C 3^{-m}`. This is a mistake in the book; for
+  `d = 4`, (1.41) holds with `C (m + 1) 3^{-m}` in place of `C 3^{-m}` (`proposition_1_11_four`),
+  the minimal correction. The limit `E[E(m)] → 0`, the only use of (1.41), is proved for every `d`.
 - `E[E(m)] → 0`: the book uses the monotonicity of `ω`; here the weighted sums of the null
   sequence `3^{-dn/4} + ω(⌈n/2⌉)` against the weights `3^{n-m}` tend to zero by dominated
   convergence for series, and `ω(n) → 0` because `ω(n)` is at most half the sum of the absolute
