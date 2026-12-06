@@ -19,19 +19,23 @@ with `|ξ|² ≤ ξ·Aξ ≤ Λ|ξ|²` (for instance `ā`), `u ∈ A₁`, `w = u
 
 * (4.46) for every coefficient field and every `ψ ∈ H¹_c(ℝ^d)`, with a general matrix `A`
   (`HarmonicA1.abs_integral_dot_mulVec_gradient_heat_le`): the proof of `lemma_4_14`.
-* (4.46) for `ψ ∈ H¹₀(B_t(z))` (`HarmonicA1.abs_setIntegral_dot_mulVec_gradient_heat_le_of_H01`):
-  (4.46) holds for the smooth approximants `v_n ∈ C^∞_c(B_t(z))` of `ψ`, and both sides are
-  continuous in `∇ψ ∈ L²(B_t(z))` because `A∇w` and `x ↦ ‖∇u‖_{L²(Φ_{x,r})} H_r(x)` are bounded on
-  the bounded ball.
-* The `ā`-harmonic approximation `h_t ∈ (w + H¹₀(B_t(z)))` of `w` (`exists_harmonicApproximation`):
-  the Dirichlet problem `exists_ballDirichlet` with `F = ∇w`, translated to the centre `z`, gives
+* (4.46) for `ψ ∈ H¹₀(B_t(z))`
+  (`HarmonicA1.abs_setIntegral_dot_mulVec_gradient_heat_le_of_H01`): (4.46) holds for the smooth
+  approximants `v_n ∈ C^∞_c(B_t(z))` of `ψ`, and both sides are continuous in
+  `∇ψ ∈ L²(B_t(z))` because `A∇w` and `x ↦ ‖∇u‖_{L²(Φ_{x,r})} H_r(x)` are bounded on the
+  bounded ball.
+* The `ā`-harmonic approximation `h_t ∈ (w + H¹₀(B_t(z)))` of `w`
+  (`HarmonicA1.exists_harmonicApproximation`): the Dirichlet problem `exists_ballDirichlet` with
+  `F = ∇w`, translated to the centre `z` (`exists_ballDirichlet_center`), gives
   `φ ∈ H¹₀(B_t(z))` with `∇·(A(∇φ + ∇w)) = 0`, and `h_t = w + φ`, `∇h_t = ∇w + ∇φ` is in
   `H¹(B_t(z))` with `∇·(A∇h_t) = 0` (the hypotheses of the regularity estimate (4.51)).
-* (4.50) (`harmonicApproximation_gradient_sq_le`): with `ψ = φ = h_t - w`, the equation gives
-  `∫ ∇φ·A∇φ = -∫ ∇φ·A∇w`, so that ellipticity, (4.46) and the Cauchy–Schwarz inequality give the
-  unnormalized bound `‖∇w - ∇h_t‖²_{L²(B_t(z))} ≤ ∫_{B_t(z)} ‖∇u‖²_{L²(Φ_{x,r})} H_r(x)² dx`
-  (constant `1`); restricting to `B_{θt}(z)` and normalizing gives the factor `θ^{-d}`
-  (`harmonicApproximation_setAverage_le`).
+* (4.50) (`HarmonicA1.harmonicApproximation_integral_le`): with `ψ = φ = h_t - w`, the equation
+  gives `∫ ∇φ·A∇φ = -∫ ∇φ·A∇w`, so that ellipticity, (4.46) and the Cauchy–Schwarz inequality
+  give the unnormalized bound
+  `‖∇w - ∇h_t‖²_{L²(B_t(z))} ≤ ∫_{B_t(z)} ‖∇u‖²_{L²(Φ_{x,r})} H_r(x)² dx` (constant `1`);
+  restricting to `B_{θt}(z)` and normalizing gives the factor `θ^{-d}`
+  (`HarmonicA1.harmonicApproximation_setAverage_le`).
+* The whole of Step 2 up to (4.50) in one statement: `HarmonicA1.lemma_4_15_harmonicApproximation`.
 -/
 
 open MeasureTheory Filter Set
@@ -55,7 +59,7 @@ theorem euclideanNorm_le_card_mul_pi_norm (v : Vec d) : euclideanNorm v ≤ d * 
         Finset.sum_le_sum fun i _ => by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm v i
     _ = d * ‖v‖ := by simp
 
-theorem euclideanNorm_zero' : euclideanNorm (0 : Vec d) = 0 := by
+theorem euclideanNorm_zero_approx : euclideanNorm (0 : Vec d) = 0 := by
   simp [euclideanNorm, euclideanSq, dot]
 
 theorem abs_euclideanNorm_sub_euclideanNorm_le (v w : Vec d) :
@@ -270,7 +274,7 @@ theorem HarmonicA1.abs_integral_dot_mulVec_gradient_heat_le (hΛ1 : 1 ≤ Λ)
           ≤ euclideanNorm (g x) * M * (2 * Λ) :=
             mul_le_mul (mul_le_mul_of_nonneg_left hNM hg0') hH2 hH0 (mul_nonneg hg0' hM0)
         _ = _ := by ring
-    · rw [hx hxK, euclideanNorm_zero', zero_mul, zero_mul, zero_mul]
+    · rw [hx hxK, euclideanNorm_zero_approx, zero_mul, zero_mul, zero_mul]
   refine ⟨hRi, ?_⟩
   have hVc : Continuous V := u.continuous_integral_heatKernel_smul_sub_mulVec hΛ1 hsym hbd hr0
   have hdV : ∀ x, |dot (g x) (V x)| ≤ euclideanNorm (g x) * N x * H x := fun x => by
@@ -379,7 +383,7 @@ theorem HarmonicA1.abs_setIntegral_dot_mulVec_gradient_heat_le_of_H01 (hΛ1 : 1 
     have e2 : ∫ x in B, euclideanNorm (gradient (v n) x) * N x * H x =
         ∫ x, euclideanNorm (gradient (v n) x) * N x * H x :=
       setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
-        rw [gradient_eq_zero_of_isSpatialTest hφ hx, euclideanNorm_zero', zero_mul, zero_mul]
+        rw [gradient_eq_zero_of_isSpatialTest hφ hx, euclideanNorm_zero_approx, zero_mul, zero_mul]
     rw [e1, e2]
     exact h1.2
   -- the `L¹(B)` distance of the gradients tends to zero
@@ -586,6 +590,77 @@ theorem HarmonicA1.harmonicApproximation_integral_le (hΛ1 : 1 ≤ Λ)
   have h1 := Real.sqrt_nonneg X
   have h2 := Real.sqrt_nonneg Y
   nlinarith [sq_nonneg (Real.sqrt X - Real.sqrt Y)]
+
+/-- **(4.50)**: under the hypotheses of `HarmonicA1.harmonicApproximation_integral_le`, for every
+`θ ∈ (0, 1]`, `⨍_{B_{θt}(z)} |∇φ|² ≤ θ^{-d} ⨍_{B_t(z)} ‖∇u‖²_{L²(Φ_{x,r})} H_r(x)² dx`. -/
+theorem HarmonicA1.harmonicApproximation_setAverage_le (hΛ1 : 1 ≤ Λ)
+    {a : CoefficientField d Λ} {A : Mat d} (hsym : A.transpose = A)
+    (hbd : HomogenizedMatrixBounds A Λ) (u : HarmonicA1 a) {r : ℝ} (hr0 : 0 < r)
+    (z : Vec d) {t : ℝ} (ht : 0 < t) {φ : Vec d → ℝ} {gφ : Vec d → Vec d}
+    (hφ : H01 (ball z t) φ gφ)
+    (hdiv : HasWeakDivergence (ball z t) (fun x => A.mulVec
+        (gradient (fun x' => ∫ y, heatKernel x' r y * u.potential y) x + gφ x)) (fun _ => 0))
+    {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) :
+    ⨍ x in ball z (θ * t), euclideanSq (gφ x) ≤
+      (θ ^ d)⁻¹ * ⨍ x in ball z t, (∫ y, heatKernel x r y * euclideanSq (u.grad y)) *
+        commutatorSup a A x r ^ 2 := by
+  have hI := u.harmonicApproximation_integral_le hΛ1 hsym hbd hr0 z t hφ hdiv
+  have hsub : ball z (θ * t) ⊆ ball z t := fun x hx => by
+    have hx' : euclideanNorm (x - z) < θ * t := hx
+    show euclideanNorm (x - z) < t
+    nlinarith
+  have hmono : ∫ x in ball z (θ * t), euclideanSq (gφ x) ≤ ∫ x in ball z t, euclideanSq (gφ x) :=
+    setIntegral_mono_set (integrable_dot_of_memLp_two hφ.2.1 hφ.2.1)
+      (Eventually.of_forall fun x => euclideanSq_nonneg _) hsub.eventuallyLE
+  have hV0 : ∀ s : ℝ, volume.real (ball z s) = volume.real (ball (0 : Vec d) s) := fun s => by
+    rw [measureReal_def, measureReal_def, volume_ball_add (c := z) (z := z) (z' := 0) (add_zero z)]
+  have hV : volume.real (ball z (θ * t)) = θ ^ d * volume.real (ball z t) := by
+    rw [hV0, hV0, volume_real_ball_mul hθ t]
+  rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul, hV, mul_inv, mul_assoc]
+  have hθd : 0 ≤ (θ ^ d)⁻¹ := inv_nonneg.2 (pow_nonneg hθ.le d)
+  have hVt : 0 ≤ (volume.real (ball z t))⁻¹ := inv_nonneg.2 measureReal_nonneg
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hmono.trans hI) hVt) hθd
+
+/-- **Lemma 4.15, Step 2, up to (4.50)**: for every coefficient field, every symmetric `A` with
+`|ξ|² ≤ ξ·Aξ ≤ Λ|ξ|²` (for instance `ā`), `u ∈ A₁`, `r > 0`, `z ∈ ℝ^d` and `t > 0`, with
+`w = u ∗ Φ_r`, there is `h_t ∈ H¹(B_t(z))` with weak gradient `∇h_t` such that `-∇·(A∇h_t) = 0` in
+`B_t(z)`, `h_t - w ∈ H¹₀(B_t(z))`,
+`‖∇w - ∇h_t‖²_{L²(B_t(z))} ≤ ∫_{B_t(z)} ‖∇u‖²_{L²(Φ_{x,r})} H_r(x)² dx` and, for every
+`θ ∈ (0, 1]`, (4.50):
+`⨍_{B_{θt}(z)} |∇w - ∇h_t|² ≤ θ^{-d} ⨍_{B_t(z)} ‖∇u‖²_{L²(Φ_{x,r})} H_r(x)² dx`. -/
+theorem HarmonicA1.lemma_4_15_harmonicApproximation (hΛ1 : 1 ≤ Λ) (hd : 0 < d)
+    {a : CoefficientField d Λ} {A : Mat d} (hsym : A.transpose = A)
+    (hbd : HomogenizedMatrixBounds A Λ) (u : HarmonicA1 a) {r : ℝ} (hr0 : 0 < r)
+    (z : Vec d) {t : ℝ} (ht : 0 < t) :
+    ∃ (h : Vec d → ℝ) (G : Vec d → Vec d), H1 (ball z t) h G ∧
+      HasWeakDivergence (ball z t) (fun x => A.mulVec (G x)) (fun _ => 0) ∧
+      H01 (ball z t) (fun x => h x - ∫ y, heatKernel x r y * u.potential y)
+        (fun x => G x - gradient (fun x' => ∫ y, heatKernel x' r y * u.potential y) x) ∧
+      ∫ x in ball z t,
+          euclideanSq (gradient (fun x' => ∫ y, heatKernel x' r y * u.potential y) x - G x) ≤
+        ∫ x in ball z t, (∫ y, heatKernel x r y * euclideanSq (u.grad y)) *
+          commutatorSup a A x r ^ 2 ∧
+      ∀ θ : ℝ, 0 < θ → θ ≤ 1 →
+        ⨍ x in ball z (θ * t),
+            euclideanSq (gradient (fun x' => ∫ y, heatKernel x' r y * u.potential y) x - G x) ≤
+          (θ ^ d)⁻¹ * ⨍ x in ball z t, (∫ y, heatKernel x r y * euclideanSq (u.grad y)) *
+            commutatorSup a A x r ^ 2 := by
+  obtain ⟨φ, gφ, hφ, hH, hdiv⟩ := u.exists_harmonicApproximation hΛ1 hd hsym hbd hr0 z ht
+  set W : Vec d → ℝ := fun x' => ∫ y, heatKernel x' r y * u.potential y with hW
+  have e1 : (fun x => (W x + φ x) - W x) = φ := funext fun x => add_sub_cancel_left _ _
+  have e2 : (fun x => (gradient W x + gφ x) - gradient W x) = gφ :=
+    funext fun x => add_sub_cancel_left _ _
+  have e3 : (fun x => euclideanSq (gradient W x - (gradient W x + gφ x))) =
+      fun x => euclideanSq (gφ x) := funext fun x => by
+    rw [sub_add_cancel_left]
+    simp [euclideanSq, dot]
+  refine ⟨fun x => W x + φ x, fun x => gradient W x + gφ x, hH, hdiv, ?_, ?_, fun θ hθ hθ1 => ?_⟩
+  · rw [e1, e2]
+    exact hφ
+  · rw [e3]
+    exact u.harmonicApproximation_integral_le hΛ1 hsym hbd hr0 z t hφ hdiv
+  · rw [e3]
+    exact u.harmonicApproximation_setAverage_le hΛ1 hsym hbd hr0 z ht hφ hdiv hθ hθ1
 
 end QSH
 
