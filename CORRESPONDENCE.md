@@ -2566,7 +2566,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   of `ā` (`∇·ā∇u = ∇·(sym ā)∇u`, `SymmetricPart.lean`) and the energy estimate for nonsymmetric fields
   (`lemma_C_8_energy_general`, `Energy.lean`). The correctors `φ_{e,n}` of (10.63)–(10.70) come from the
   maximizers of `J(□_m, X_e/K, 0)`, `X_e = −(e, āe)`, by Lemma 10.9 and Proposition 10.19 (`exists_correctors`,
-  `Correctors.lean`, `CorrectorAlgebra.lean`); their deviation `E'(ε)` is bounded by
+  `Correctors.lean`, `CorrectorAlgebra.lean`); the correctors are built on `□_m` itself with mean zero there (the book: `u_{e,n}` on `□_{n+1}`, mean zero on `□_n`;
+  Proposition 10.19 holds on every `□_m`, so this changes only constants); their deviation `E'(ε)` is bounded by
   `C (3^{−2mα(d−s)} + (3^{−m} Y_m)²)` with `Y_m ≤ O₁(C 3^{m−ms})` (`TwoScaleDeviation.lean`), and the rate follows
   as in Theorem 2.18 (`DirichletBound.lean`). The field is relaxed to `Λ' = max(Λ, C₁₇)` (`relaxEllipticity`) so
   that `|āξ| ≤ Λ'|ξ|`. As recorded above, `β` is chosen after `U`: it comes from the Meyers exponent of `U`.
