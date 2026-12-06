@@ -123,7 +123,8 @@ declaration and module. By chapter:
   (Definition 5.8), Lemma 5.10, Definition 5.23, Lemma 5.24 and
   Lemmas 5.27 to 5.30.
 - **Chapter 6.** Lemma 6.1, the quantitative two-scale expansion without boundaries (Theorem 6.4,
-  with the factor `1 + X_{ε,p}`), the two-scale identity of Lemma 6.7 and Lemma 6.9.
+  with the factor `1 + X_{ε,p}`), Lemma 6.7 (the weak gradient of the two-scale expansion, the
+  identity (6.27) and the bound (6.29)) and Lemma 6.9.
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
   10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
