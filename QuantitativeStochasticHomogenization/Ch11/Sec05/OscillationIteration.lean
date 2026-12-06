@@ -373,7 +373,7 @@ are `c₁, c₂` depending only on `d` and `θ` such that, if for every `j < J` 
 `B` on `B_{θ^j R}` gives the improvement of the affine flatness from `B_{θ^j R}` to `B_{θ^{j+1} R}`
 by `½` up to `ε_j A`, and `c₁ osc(R) + c₂ A Σ ε_j ≤ B`, then `osc(θ^j R) ≤ c₁ osc(R) + c₂ A Σ ε_j`
 for every `j ≤ J`. -/
-theorem exists_oscillation_le_of_flatness_improvement (hd : 2 ≤ d) {θ : ℝ} (hθ : 0 < θ)
+theorem exists_oscillation_le_of_flatness_improvement {θ : ℝ} (hθ : 0 < θ)
     (hθ4 : θ ≤ 1 / 4) :
     ∃ c₁ c₂ : ℝ, 0 ≤ c₁ ∧ 0 ≤ c₂ ∧ ∀ (R : ℝ), 0 < R → ∀ (u : Vec d → ℝ),
       MemLp u 2 (volume.restrict (ball 0 R)) → ∀ (J : ℕ) (ε : ℕ → ℝ) (A B E : ℝ),
@@ -390,7 +390,6 @@ theorem exists_oscillation_le_of_flatness_improvement (hd : 2 ≤ d) {θ : ℝ} 
           (fun x => u x - ⨍ y in ball (0 : Vec d) (θ ^ j * R), u y) ≤
         c₁ * (1 / R * scalarRms volume (ball (0 : Vec d) R)
           (fun x => u x - ⨍ y in ball (0 : Vec d) R, u y)) + c₂ * A * E := by
-  have _ := hd
   have hθ1 : θ ≤ 1 := by linarith
   set K : ℝ := Real.sqrt ((1 / θ) ^ d) * (1 / θ) with hK
   have hK0 : 0 ≤ K := by positivity
