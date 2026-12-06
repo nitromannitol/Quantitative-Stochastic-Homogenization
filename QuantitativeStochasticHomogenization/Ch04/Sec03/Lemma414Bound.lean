@@ -38,7 +38,7 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-! ## Scaling in `A₁` -/
 
-/-- **`A₁` is a vector space**: `c u ∈ A₁` for `u ∈ A₁`, with potential `c u` and gradient
+/-- **`A₁` is closed under multiplication by scalars**: `c u ∈ A₁` for `u ∈ A₁`, with potential `c u` and gradient
 `c ∇u`. -/
 def HarmonicA1.smul {a : CoefficientField d Λ} (c : ℝ) (u : HarmonicA1 a) : HarmonicA1 a where
   potential := c • u.potential

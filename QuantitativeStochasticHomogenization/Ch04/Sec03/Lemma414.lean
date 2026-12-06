@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Flux
 # Lemma 4.14
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.3, Lemma 4.14 and its proof (AKM.txt 9002-9040). With
+Section 4.3, Lemma 4.14 and its proof. With
 `H_r(x) = sup_{u ∈ A₁(x,r)} |∫_{Φ_{x,r}} (a - ā)∇u|` (`commutatorSup a ā x r`):
 
 * (4.45): `0 ≤ H_r(x) ≤ 2Λ` for every coefficient field (`commutatorSup_nonneg`,
