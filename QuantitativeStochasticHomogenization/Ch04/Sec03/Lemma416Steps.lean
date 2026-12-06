@@ -494,4 +494,471 @@ theorem measurable_gaussianSmoothedDefect (hG : Measurable fun p : Ω × Vec d =
 
 end Measurability
 
+/-! ## Lemma A.4 on `ℕ` -/
+
+/-- **Lemma A.4 on `ℕ`** (every `s > 0`): nonnegative `Xₙ ≤ O_s(θₙ)` with summable scales are almost
+surely summable and `∑ₙ Xₙ ≤ O_s(C_s ∑ₙ θₙ)` with `C_s = averageConstant s` (`= 1` for `s ≥ 1`). -/
+theorem osBound_tsum_nat {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
+    {X : ℕ → Ω → ℝ} {θ : ℕ → ℝ} {s : ℝ} (hX0 : ∀ n ω, 0 ≤ X n ω) (hθ : Summable θ)
+    (hX : ∀ n, OsBound Q (X n) s (θ n)) :
+    (∀ᵐ ω ∂Q, Summable fun n => X n ω) ∧
+      OsBound Q (fun ω => ∑' n, X n ω) s (averageConstant s * ∑' n, θ n) := by
+  have hθ0 : ∀ n, 0 < θ n := fun n => (hX n).scale_pos
+  have hXm : Measurable (Function.uncurry X) :=
+    measurable_from_prod_countable_right fun n => (hX n).1
+  have hθi : Integrable θ Measure.count :=
+    integrable_count_iff.2 (by simpa only [Real.norm_eq_abs, abs_of_pos (hθ0 _)] using hθ)
+  have hθpos : 0 < ∫ n, θ n ∂Measure.count := by
+    rw [integral_count_nat_eq_tsum]
+    exact hθ.tsum_pos (fun n => (hθ0 n).le) 0 (hθ0 0)
+  have hsum0 : 0 ≤ ∑' n, θ n := tsum_nonneg fun n => (hθ0 n).le
+  rcases le_or_gt 1 s with hs1 | hs1
+  · obtain ⟨hsum, hos⟩ := osBound_integral (μ := Measure.count) hs1 hXm hX0
+      (measurable_of_countable _) hθi hθpos hX
+    simp only [integral_count_nat_eq_tsum] at hos
+    refine ⟨?_, hos.mono_scale (le_mul_of_one_le_left hsum0 (one_le_averageConstant s))⟩
+    filter_upwards [hsum] with ω hω
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (hX0 _ ω)] using integrable_count_iff.1 hω
+  · obtain ⟨hsum, hos⟩ := osBound_integral_of_lt_one (μ := Measure.count) hs1 hXm hX0
+      (measurable_of_countable _) hθi hθpos hX
+    simp only [integral_count_nat_eq_tsum] at hos
+    refine ⟨?_, hos.mono_scale (mul_le_mul_of_nonneg_right (le_max_right _ _) hsum0)⟩
+    filter_upwards [hsum] with ω hω
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (hX0 _ ω)] using integrable_count_iff.1 hω
+
+/-! ## The corrector gradient -/
+
+section Random
+
+variable {P : Measure (CoefficientField d Λ)}
+
+/-- **(3.103) below and above the scale**: if (3.101)–(3.103) hold at the masks `Φ_{x,ρ}`,
+`ρ ≥ Y₀ ≥ 1`, with error `C_Y ρ^{-μ}`, and `ξ·āξ ≤ Λ|ξ|²`, then for every `ρ > 0` the Gaussian energy
+of the corrected field is finite and `∫ Φ_{x,ρ} |G_ξ|² ≤ (max(Y₀, ρ)/ρ)^d (Λ + 2C_Y) |ξ|²`
+(`Φ_{x,ρ} ≤ (ρ'/ρ)^d Φ_{x,ρ'}` with `ρ' = max(Y₀, ρ)`). -/
+theorem integral_heatKernel_mul_euclideanSq_correctedField_le (S : HomogenizationData P)
+    (a : CoefficientField d Λ) (x : Vec d) {Y₀ CY μ : ℝ} (hY₁ : 1 ≤ Y₀) (hCY : 0 ≤ CY)
+    (hμ : 0 ≤ μ) (hA : HomogenizedMatrixBounds S.homogenized Λ)
+    (hb : ∀ ρ : ℝ, Y₀ ≤ ρ →
+      GaussianAverageBounds a S.homogenized (correctedField S a) x ρ (CY * ρ ^ (-μ)))
+    (ξ : Vec d) {ρ : ℝ} (hρ : 0 < ρ) :
+    (Integrable fun z => heatKernel x ρ z * euclideanSq (correctedField S a ξ z)) ∧
+      ∫ z, heatKernel x ρ z * euclideanSq (correctedField S a ξ z) ≤
+        (max Y₀ ρ / ρ) ^ d * ((Λ + 2 * CY) * euclideanSq ξ) := by
+  set ρ' := max Y₀ ρ with hρ'
+  have hρ'1 : 1 ≤ ρ' := hY₁.trans (le_max_left _ _)
+  have hρ'0 : 0 < ρ' := lt_of_lt_of_le one_pos hρ'1
+  have hbd := hb ρ' (le_max_left _ _)
+  obtain ⟨hi, hle, -⟩ := correctedField_energy_bounds S a hρ'0 hbd ξ
+  obtain ⟨-, -, -, -, -, h6⟩ := hbd ξ
+  have hε : CY * ρ' ^ (-μ) ≤ CY :=
+    mul_le_of_le_one_right hCY (Real.rpow_le_one_of_one_le_of_nonpos hρ'1 (by linarith))
+  have hAξ := (hA ξ).2
+  have hi' : Integrable fun z => heatKernel x ρ' z * euclideanSq (correctedField S a ξ z) := by
+    simpa only [euclideanNorm_sq] using hi
+  have hE : ∫ z, heatKernel x ρ' z * euclideanSq (correctedField S a ξ z) ≤
+      (Λ + 2 * CY) * euclideanSq ξ := by
+    have h6' := (abs_le.1 h6).2
+    rw [euclideanNorm_sq] at h6'
+    simp only [euclideanNorm_sq] at hle
+    nlinarith [euclideanSq_nonneg_l416 ξ]
+  have hpt : ∀ z, heatKernel x ρ z * euclideanSq (correctedField S a ξ z) ≤
+      (ρ' / ρ) ^ d * (heatKernel x ρ' z * euclideanSq (correctedField S a ξ z)) := fun z => by
+    have h := mul_le_mul_of_nonneg_right (heatKernel_le_mul x hρ (le_max_right Y₀ ρ) z)
+      (euclideanSq_nonneg_l416 (correctedField S a ξ z))
+    calc _ ≤ _ := h
+      _ = _ := by ring
+  have hGm : AEStronglyMeasurable (correctedField S a ξ) volume :=
+    ((measurable_correctedField S ξ).comp
+      (measurable_const.prodMk measurable_id)).aestronglyMeasurable
+  have hint : Integrable fun z => heatKernel x ρ z * euclideanSq (correctedField S a ξ z) := by
+    refine (hi'.const_mul ((ρ' / ρ) ^ d)).mono' ((heatKernel_aestronglyMeasurable x ρ).mul
+      (continuous_euclideanSq_l416.comp_aestronglyMeasurable hGm)) (Eventually.of_forall fun z => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (heatKernel_nonneg x ρ z)
+      (euclideanSq_nonneg_l416 _))]
+    exact hpt z
+  refine ⟨hint, (integral_mono hint (hi'.const_mul ((ρ' / ρ) ^ d)) hpt).trans ?_⟩
+  rw [integral_const_mul]
+  exact mul_le_mul_of_nonneg_left hE (pow_nonneg (div_nonneg hρ'0.le hρ.le) d)
+
+/-- `p + ∑ᵢ pᵢ ∇φ_{eᵢ} = G p`. -/
+private theorem correctedAffineGrad_eq_field_l416 (S : HomogenizationData P)
+    (a : CoefficientField d Λ) (p : Vec d) : correctedAffineGrad S a p = correctedField S a p := by
+  funext x
+  rw [correctedAffineGrad, correctedField]
+  simp only [correctedCoordinate, smul_add, Finset.sum_add_distrib, sum_smul_unitVector_eq]
+
+/-- (4.12) almost surely, from the first-order Liouville theorem. -/
+private theorem ae_gradientsOfA1AreCorrected_l416 (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hP : LawHypotheses P) (S : HomogenizationData P) :
+    ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a := by
+  filter_upwards [ae_gradients_harmonicA1 firstOrderLiouville hd hΛ hP S] with a ha
+  refine ⟨fun w => ?_, fun ξ => ?_⟩
+  · obtain ⟨c, hc, -⟩ := ha.1 w
+    refine ⟨c, ?_⟩
+    filter_upwards [hc] with x hx
+    rw [hx, correctedAffineGrad_eq_field_l416]
+  · obtain ⟨w, -, hw⟩ := ha.2 ξ
+    exact ⟨w, Eventually.of_forall fun x => by rw [hw, correctedAffineGrad_eq_field_l416]⟩
+
+/-- **The good event at the centre `x`.** Let `S'` be the homogenization datum of a minimal scale
+`𝒴` (Definition 4.5). Almost surely: `ξ + ∇φ_ξ = G_ξ` a.e. (the uniqueness `hU` of corrector
+gradients applied to `φ_ξ` and to the corrector `∑ᵢ ξᵢ φ_{eᵢ}` of `S'`), (3.101)–(3.103) hold at
+`Φ_{x,ρ}` for `ρ ≥ 𝒴(x)`, and the Gaussian energies `∫ Φ_{x,ρ} |∇φ_ξ|²` are finite for every
+`ρ > 0`. -/
+theorem ae_corrector_gaussianEnergy (hΛ : 0 ≤ Λ) (hP : LawHypotheses P)
+    (hU : ∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a)
+    (S S' : HomogenizationData P) {s' δ μ CY : ℝ} {Y : CoefficientField d Λ → Vec d → ℝ}
+    (hY : IsMinimalScale P S' s' δ μ CY Y) (hμ : 0 ≤ μ) (ξ x : Vec d) :
+    ∀ᵐ a ∂P, ((fun z => ξ + (S.corrector ξ).grad a z) =ᵐ[volume] correctedField S' a ξ) ∧
+      (∀ ρ : ℝ, Y a x ≤ ρ →
+        GaussianAverageBounds a S'.homogenized (correctedField S' a) x ρ (CY * ρ ^ (-μ))) ∧
+      ∀ ρ : ℝ, 0 < ρ →
+        Integrable fun z => heatKernel x ρ z * euclideanSq ((S.corrector ξ).grad a z) := by
+  have : IsProbabilityMeasure P := hP.1
+  have hA := S'.homogenizedMatrixBounds hΛ
+  have hCY : 0 < CY := (hY.osBound x).scale_pos
+  filter_upwards [hU ξ (S.corrector ξ) (S'.linearize.corrector ξ), hY.prop321 x] with a hUa hpa
+  have hGa : (fun z => ξ + (S.corrector ξ).grad a z) =ᵐ[volume] correctedField S' a ξ := by
+    filter_upwards [hUa] with z hz
+    rw [correctedField_eq_linearize S' a ξ z, hz]
+  refine ⟨hGa, hpa, fun ρ hρ => ?_⟩
+  obtain ⟨hint, -⟩ := integral_heatKernel_mul_euclideanSq_correctedField_le S' a x
+    (hY.one_le a x) hCY.le hμ hA hpa ξ hρ
+  have hgm : AEStronglyMeasurable ((S.corrector ξ).grad a) volume :=
+    ((S.corrector ξ).measurable_grad.comp
+      (measurable_const.prodMk measurable_id)).aestronglyMeasurable
+  refine ((hint.const_mul 2).add ((integrable_heatKernel x hρ).mul_const
+    (2 * euclideanSq ξ))).mono' ((heatKernel_aestronglyMeasurable x ρ).mul
+      (continuous_euclideanSq_l416.comp_aestronglyMeasurable hgm)) ?_
+  filter_upwards [hGa] with z hz
+  have hz' : ξ + (S.corrector ξ).grad a z = correctedField S' a ξ z := hz
+  have e : (S.corrector ξ).grad a z = correctedField S' a ξ z + (-ξ) := by
+    rw [← hz']
+    abel
+  have hneg : euclideanSq (-ξ) = euclideanSq ξ := by
+    simp only [euclideanSq, dot, Pi.neg_apply, neg_mul_neg]
+  have h0 := heatKernel_nonneg x ρ z
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg h0 (euclideanSq_nonneg_l416 _))]
+  have h1 := mul_le_mul_of_nonneg_left
+    (euclideanSq_add_le_two (correctedField S' a ξ z) (-ξ)) h0
+  rw [hneg, ← e] at h1
+  simp only [Pi.add_apply]
+  linarith
+
+/-- **(4.58)** at the centre `x`: under the conclusion of Lemma 4.15 at `(x, R, r)` with
+`R = √5 r` (`√(R² - r²) = 2r`), `X ≤ O_{s/2}(C₁₅ r^{-2α})`, the corrector gradient satisfies
+`‖∇φ_ξ ∗ Φ_r - ξ_x(r)‖_{L²(Φ_{x,2r})} ≤ O_s(C r^{-α})` for `|ξ| ≤ 1` and `r ≥ 1`. The proof: the
+pathwise bound `‖·‖ ≤ max(1, ‖G_ξ‖_{L²(Φ_{x,R})}) X^{1/2}`, the energy bound
+`‖G_ξ‖_{L²(Φ_{x,R})} ≤ (Λ + 2C_Y)^{1/2} (1 + (𝒴(x)/r)^{d/2})` with `𝒴 = 𝒴_{sd/2}` (Definition 4.5),
+`X ≤ 1`, and `(𝒴_{sd/2}(x)/r)^{d/2} ≤ O_s(C r^{-d/2}) ≤ O_s(C r^{-α})` (`α ≤ d/2`, `r ≥ 1`).
+`hU` is the uniqueness of corrector gradients (`Corrector.ae_grad_eq`). The constant depends on
+`d, Λ, s` and `C₁₅`. -/
+theorem osBound_gaussianSmoothedDefect_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
+    (hs0 : 0 < s) (hs2 : s < 2) (hα : α ≤ (d : ℝ) / 2) (hC₁₅ : 0 < C₁₅) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      (∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a) →
+      ∀ (S : HomogenizationData P) (ξ : Vec d), euclideanNorm ξ ≤ 1 →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r →
+          AEOsBound P (fun a => smoothingDefect a x (Real.sqrt 5 * r) r) (s / 2)
+            (C₁₅ * r ^ (-2 * α)) →
+          OsBound P (fun a => gaussianSmoothedDefect ((S.corrector ξ).grad a) x r) s
+            (C * r ^ (-α)) := by
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
+  have hsd0 : 0 < s * d / 2 := by positivity
+  have hsd : s * d / 2 < d := by nlinarith
+  obtain ⟨δ, μ, CY, -, -, hμ, hCY, hex⟩ := exists_isMinimalScale hd hΛ hsd0 hsd
+  set K := Λ + 2 * CY with hK
+  have hK0 : 0 < K := by rw [hK]; linarith
+  refine ⟨2 * (2 : ℝ) ^ s⁻¹ * ((1 + Real.sqrt K) * Real.sqrt C₁₅ +
+    Real.sqrt K * CY ^ ((d : ℝ) / 2)), by positivity, ?_⟩
+  intro P hP hU S ξ hξ x r hr h415
+  have : IsProbabilityMeasure P := hP.1
+  have hr0 : 0 < r := by linarith
+  obtain ⟨S', Y, hY⟩ := hex P hP
+  obtain ⟨X', hXX', hX'⟩ := h415.exists_osBound
+  -- `X^{1/2} ≤ O_s(C₁₅^{1/2} r^{-α})`
+  have hZ : OsBound P (fun a => max (X' a) 0) (s / 2) (C₁₅ * r ^ (-2 * α)) := by
+    refine ⟨hX'.1.max measurable_const, hX'.2.1, hX'.2.2.1, ?_⟩
+    have e : ∀ a, max (max (X' a) 0) 0 = max (X' a) 0 := fun a => max_eq_left (le_max_right _ _)
+    simp only [e]
+    exact hX'.2.2.2
+  have h1 : OsBound P (fun a => max (X' a) 0 ^ (1 / 2 : ℝ)) s (Real.sqrt C₁₅ * r ^ (-α)) := by
+    have h := hZ.rpow (fun a => le_max_right _ _) (by norm_num : (0 : ℝ) < 1 / 2)
+    have e1 : s / 2 / (1 / 2) = s := by ring
+    have e2 : (C₁₅ * r ^ (-2 * α)) ^ (1 / 2 : ℝ) = Real.sqrt C₁₅ * r ^ (-α) := by
+      rw [Real.mul_rpow hC₁₅.le (Real.rpow_nonneg hr0.le _), ← Real.rpow_mul hr0.le,
+        Real.sqrt_eq_rpow]
+      congr 2
+      ring
+    rwa [e1, e2] at h
+  -- `(𝒴/r)^{d/2} ≤ O_s(C_Y^{d/2} r^{-α})`
+  have h2 : OsBound P (fun a => (Y a x / r) ^ ((d : ℝ) / 2)) s
+      (CY ^ ((d : ℝ) / 2) * r ^ (-α)) := by
+    have h := osBound_rpow_div (hY.osBound x) (fun a => zero_le_one.trans (hY.one_le a x)) hr0
+      (by positivity : (0 : ℝ) < (d : ℝ) / 2)
+    rw [show s * d / 2 / ((d : ℝ) / 2) = s by field_simp] at h
+    refine h.mono_scale ?_
+    rw [Real.div_rpow hCY.le hr0.le, div_eq_mul_inv, ← Real.rpow_neg hr0.le]
+    exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hr (by linarith))
+      (Real.rpow_nonneg hCY.le _)
+  have hsum := osBound_add_le_sum (h1.const_mul (by positivity : 0 < 1 + Real.sqrt K))
+    (h2.const_mul (Real.sqrt_pos.mpr hK0))
+  have hmeas : Measurable fun a => gaussianSmoothedDefect ((S.corrector ξ).grad a) x r :=
+    measurable_gaussianSmoothedDefect (S.corrector ξ).measurable_grad x r
+  refine (hsum.mono_scale (le_of_eq (by ring))).of_le_ae hmeas ?_
+  filter_upwards [ae_corrector_gaussianEnergy (by linarith) hP hU S S' hY hμ.le ξ x, hXX',
+    ae_gradientsOfA1AreCorrected_l416 hd hΛ hP S'] with a hgood hXa hspan
+  obtain ⟨hGa, hpa, hga⟩ := hgood
+  have hgm : AEStronglyMeasurable ((S.corrector ξ).grad a) volume :=
+    ((S.corrector ξ).measurable_grad.comp
+      (measurable_const.prodMk measurable_id)).aestronglyMeasurable
+  obtain ⟨w, hw⟩ := hspan.2 ξ
+  have hw' : w.grad =ᵐ[volume] fun z => ξ + (S.corrector ξ).grad a z := hw.trans hGa.symm
+  have hD := gaussianSmoothedDefect_le_mul_sqrt_smoothingDefect hΛ.le hgm hga w hw' hr0
+  obtain ⟨hrR, -⟩ := sqrt_five_data_l416 hr0
+  set R := Real.sqrt 5 * r with hRdef
+  have hR : 0 < R := hr0.trans hrR
+  -- the normalization
+  have hNE : ∫ z, heatKernel x R z * euclideanSq (ξ + (S.corrector ξ).grad a z) =
+      ∫ z, heatKernel x R z * euclideanSq (correctedField S' a ξ z) :=
+    integral_congr_ae (hGa.mono fun z (hz : ξ + (S.corrector ξ).grad a z = correctedField S' a ξ z) => by
+      simp only [hz])
+  obtain ⟨-, hE⟩ := integral_heatKernel_mul_euclideanSq_correctedField_le S' a x (hY.one_le a x)
+    hCY.le hμ.le (S'.homogenizedMatrixBounds (by linarith)) hpa ξ hR
+  have hξ2 : euclideanSq ξ ≤ 1 := by
+    rw [← euclideanNorm_sq]
+    exact pow_le_one₀ (Real.sqrt_nonneg _) hξ
+  have hY0 : 0 ≤ Y a x := zero_le_one.trans (hY.one_le a x)
+  set T := (Y a x / r) ^ ((d : ℝ) / 2) with hTdef
+  have hT0 : 0 ≤ T := Real.rpow_nonneg (div_nonneg hY0 hr0.le) _
+  have hmax : (max (Y a x) R / R) ^ d ≤ 1 + (Y a x / R) ^ d := by
+    have hp := pow_nonneg (div_nonneg hY0 hR.le) d
+    rcases le_total (Y a x) R with h | h
+    · rw [max_eq_right h, div_self hR.ne', one_pow]
+      linarith
+    · rw [max_eq_left h]
+      linarith
+  have hsqrtd : Real.sqrt ((Y a x / R) ^ d) ≤ T := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (div_nonneg hY0 hR.le),
+      show (d : ℝ) * (1 / 2) = (d : ℝ) / 2 by ring]
+    exact Real.rpow_le_rpow (div_nonneg hY0 hR.le) (div_le_div_of_nonneg_left hY0 hr0 hrR.le)
+      (by positivity)
+  have hN : Real.sqrt (∫ z, heatKernel x R z * euclideanSq (ξ + (S.corrector ξ).grad a z)) ≤
+      Real.sqrt K + Real.sqrt K * T := by
+    rw [hNE]
+    have hK' : (Λ + 2 * CY) * euclideanSq ξ ≤ K := by
+      rw [hK]
+      nlinarith [euclideanSq_nonneg_l416 ξ]
+    have hI : ∫ z, heatKernel x R z * euclideanSq (correctedField S' a ξ z) ≤
+        K * (1 + (Y a x / R) ^ d) := by
+      refine hE.trans ?_
+      calc (max (Y a x) R / R) ^ d * ((Λ + 2 * CY) * euclideanSq ξ)
+          ≤ (1 + (Y a x / R) ^ d) * K :=
+            mul_le_mul hmax hK' (mul_nonneg (by linarith) (euclideanSq_nonneg_l416 ξ))
+              (by positivity)
+        _ = _ := by ring
+    have ht0 : 0 ≤ (Y a x / R) ^ d := pow_nonneg (div_nonneg hY0 hR.le) d
+    have hu : 1 + (Y a x / R) ^ d ≤ (1 + Real.sqrt ((Y a x / R) ^ d)) ^ 2 := by
+      nlinarith [Real.sq_sqrt ht0, Real.sqrt_nonneg ((Y a x / R) ^ d)]
+    calc _ ≤ Real.sqrt (K * (1 + (Y a x / R) ^ d)) := Real.sqrt_le_sqrt hI
+      _ = Real.sqrt K * Real.sqrt (1 + (Y a x / R) ^ d) := Real.sqrt_mul hK0.le _
+      _ ≤ Real.sqrt K * (1 + T) := by
+          refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
+          calc Real.sqrt (1 + (Y a x / R) ^ d)
+              ≤ Real.sqrt ((1 + Real.sqrt ((Y a x / R) ^ d)) ^ 2) := Real.sqrt_le_sqrt hu
+            _ = 1 + Real.sqrt ((Y a x / R) ^ d) := Real.sqrt_sq (by positivity)
+            _ ≤ 1 + T := by linarith
+      _ = _ := by ring
+  have hM : max 1 (Real.sqrt (∫ z, heatKernel x R z *
+      euclideanSq (ξ + (S.corrector ξ).grad a z))) ≤ 1 + Real.sqrt K + Real.sqrt K * T :=
+    max_le (by nlinarith [Real.sqrt_nonneg K]) (by linarith)
+  have hXnn := smoothingDefect_nonneg a x R r
+  have hsq1 : Real.sqrt (smoothingDefect a x R r) ≤ 1 :=
+    (Real.sqrt_le_sqrt (smoothingDefect_le_one a x hr0 hrR)).trans_eq Real.sqrt_one
+  have hZa : max (X' a) 0 ^ (1 / 2 : ℝ) = Real.sqrt (smoothingDefect a x R r) := by
+    rw [← hXa, max_eq_left hXnn, Real.sqrt_eq_rpow]
+  rw [hZa]
+  have hKT := mul_le_mul_of_nonneg_left hsq1 (mul_nonneg (Real.sqrt_nonneg K) hT0)
+  calc gaussianSmoothedDefect ((S.corrector ξ).grad a) x r
+      ≤ _ := hD
+    _ ≤ (1 + Real.sqrt K + Real.sqrt K * T) * Real.sqrt (smoothingDefect a x R r) :=
+        mul_le_mul_of_nonneg_right hM (Real.sqrt_nonneg _)
+    _ ≤ (1 + Real.sqrt K) * Real.sqrt (smoothingDefect a x R r) + Real.sqrt K * T := by
+        nlinarith [hKT]
+
+/-- **The Cauchy step** (AKM.txt 9360-9372) at the centre `x`: under the conclusion of Lemma 4.15
+at `(x, √5 r, r)` and `(x, √5·2r, 2r)`, `|ξ_x(r) - ξ_x(2r)| ≤ O_s(C r^{-α})` for `|ξ| ≤ 1`, `r ≥ 1`.
+Pathwise `|ξ_x(r) - ξ_x(2r)| ≤ D(r) + 2^d D(2r)` (`euclideanNorm_gaussianSmoothedMean_sub_le`), and
+(4.58) at `r` and `2r`. -/
+theorem osBound_gaussianSmoothedMean_sub_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
+    (hs0 : 0 < s) (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hC₁₅ : 0 < C₁₅) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      (∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a) →
+      ∀ (S : HomogenizationData P) (ξ : Vec d), euclideanNorm ξ ≤ 1 →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r →
+          AEOsBound P (fun a => smoothingDefect a x (Real.sqrt 5 * r) r) (s / 2)
+            (C₁₅ * r ^ (-2 * α)) →
+          AEOsBound P (fun a => smoothingDefect a x (Real.sqrt 5 * (2 * r)) (2 * r)) (s / 2)
+            (C₁₅ * (2 * r) ^ (-2 * α)) →
+          OsBound P (fun a => euclideanNorm (gaussianSmoothedMean ((S.corrector ξ).grad a) x r -
+            gaussianSmoothedMean ((S.corrector ξ).grad a) x (2 * r))) s (C * r ^ (-α)) := by
+  obtain ⟨C₀, hC₀, h458⟩ := osBound_gaussianSmoothedDefect_corrector hd hΛ hs0 hs2 hα hC₁₅
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
+  have hsd0 : 0 < s * d / 2 := by positivity
+  have hsd : s * d / 2 < d := by nlinarith
+  obtain ⟨δ, μ, CY, -, -, hμ, -, hex⟩ := exists_isMinimalScale hd hΛ hsd0 hsd
+  refine ⟨2 * (2 : ℝ) ^ s⁻¹ * (C₀ + 2 ^ d * C₀), by positivity, ?_⟩
+  intro P hP hU S ξ hξ x r hr hr1 hr2
+  have : IsProbabilityMeasure P := hP.1
+  have hr0 : 0 < r := by linarith
+  obtain ⟨S', Y, hY⟩ := hex P hP
+  have h1 := h458 P hP hU S ξ hξ x r hr hr1
+  have h2 := h458 P hP hU S ξ hξ x (2 * r) (by linarith) hr2
+  have h2' : OsBound P (fun a => 2 ^ d * gaussianSmoothedDefect ((S.corrector ξ).grad a) x (2 * r))
+      s (2 ^ d * (C₀ * r ^ (-α))) := by
+    refine (h2.mono_scale ?_).const_mul (by positivity)
+    exact mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_nonpos hr0 (by linarith) (by linarith)) hC₀.le
+  have hsum := osBound_add_le_sum h1 h2'
+  have hmeas : Measurable fun a => euclideanNorm
+      (gaussianSmoothedMean ((S.corrector ξ).grad a) x r -
+        gaussianSmoothedMean ((S.corrector ξ).grad a) x (2 * r)) :=
+    continuous_euclideanNorm_l416.measurable.comp
+      ((measurable_gaussianSmoothedMean (S.corrector ξ).measurable_grad x r).sub
+        (measurable_gaussianSmoothedMean (S.corrector ξ).measurable_grad x (2 * r)))
+  refine (hsum.mono_scale (le_of_eq (by ring))).of_le_ae hmeas ?_
+  filter_upwards [ae_corrector_gaussianEnergy (by linarith) hP hU S S' hY hμ.le ξ x] with a hgood
+  have hgm : AEStronglyMeasurable ((S.corrector ξ).grad a) volume :=
+    ((S.corrector ξ).measurable_grad.comp
+      (measurable_const.prodMk measurable_id)).aestronglyMeasurable
+  exact euclideanNorm_gaussianSmoothedMean_sub_le hgm hgood.2.2 hr0
+
+/-- **`|ξ_x(r)| ≤ O_s(C r^{-α})`** at the centre `x` (AKM.txt 9373-9383, with `ξ(∞) = 0` from
+Proposition 3.21): under the conclusion of Lemma 4.15 at `(x, √5 ρ, ρ)` for every `ρ ≥ 1`, for
+`|ξ| ≤ 1` and `r ≥ 1`. The increments `|ξ_x(2ⁿ r) - ξ_x(2ⁿ⁺¹ r)| ≤ O_s(C (2ⁿ r)^{-α})` are summed by
+Lemma A.4 on `ℕ` (`osBound_tsum_nat`), and `ξ_x(2ᴺ r) = ∫ Φ_{x,√5 2ᴺ r} G_ξ - ξ` tends to `0` almost
+surely by (3.101) at the centre `x` (`|·| ≤ C_Y (√5 2ᴺ r)^{-μ}` once `√5 2ᴺ r ≥ 𝒴(x)`). -/
+theorem osBound_gaussianSmoothedMean_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
+    (hs0 : 0 < s) (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hC₁₅ : 0 < C₁₅) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      (∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a) →
+      ∀ (S : HomogenizationData P) (ξ : Vec d), euclideanNorm ξ ≤ 1 →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r →
+          (∀ ρ : ℝ, 1 ≤ ρ → AEOsBound P (fun a => smoothingDefect a x (Real.sqrt 5 * ρ) ρ) (s / 2)
+            (C₁₅ * ρ ^ (-2 * α))) →
+          OsBound P (fun a => euclideanNorm (gaussianSmoothedMean ((S.corrector ξ).grad a) x r)) s
+            (C * r ^ (-α)) := by
+  obtain ⟨C₁, hC₁, hcau⟩ := osBound_gaussianSmoothedMean_sub_corrector hd hΛ hs0 hs2 hα0 hα hC₁₅
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
+  have hsd0 : 0 < s * d / 2 := by positivity
+  have hsd : s * d / 2 < d := by nlinarith
+  obtain ⟨δ, μ, CY, -, -, hμ, hCY, hex⟩ := exists_isMinimalScale hd hΛ hsd0 hsd
+  set q : ℝ := (2 : ℝ) ^ (-α) with hq
+  have hq0 : 0 ≤ q := Real.rpow_nonneg zero_le_two _
+  have hq1 : q < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith)
+  refine ⟨averageConstant s * (C₁ * (1 - q)⁻¹),
+    mul_pos (lt_of_lt_of_le one_pos (one_le_averageConstant s))
+      (mul_pos hC₁ (inv_pos.mpr (by linarith))), ?_⟩
+  intro P hP hU S ξ hξ x r hr h415
+  have : IsProbabilityMeasure P := hP.1
+  have hr0 : 0 < r := by linarith
+  obtain ⟨S', Y, hY⟩ := hex P hP
+  set m : ℕ → CoefficientField d Λ → Vec d :=
+    fun n a => gaussianSmoothedMean ((S.corrector ξ).grad a) x (2 ^ n * r) with hm
+  set Δ : ℕ → CoefficientField d Λ → ℝ := fun n a => euclideanNorm (m n a - m (n + 1) a) with hΔ
+  set θ : ℕ → ℝ := fun n => C₁ * r ^ (-α) * q ^ n with hθ
+  have hpow : ∀ n : ℕ, (2 : ℝ) ^ (n + 1) * r = 2 * (2 ^ n * r) := fun n => by ring
+  have h1n : ∀ n : ℕ, 1 ≤ (2 : ℝ) ^ n * r := fun n =>
+    one_le_mul_of_one_le_of_one_le (one_le_pow₀ one_le_two) hr
+  have hΔos : ∀ n, OsBound P (Δ n) s (θ n) := by
+    intro n
+    have h := hcau P hP hU S ξ hξ x (2 ^ n * r) (h1n n) (h415 _ (h1n n))
+      (h415 (2 * (2 ^ n * r)) (by linarith [h1n n]))
+    have e : (fun a => euclideanNorm (gaussianSmoothedMean ((S.corrector ξ).grad a) x (2 ^ n * r) -
+        gaussianSmoothedMean ((S.corrector ξ).grad a) x (2 * (2 ^ n * r)))) = Δ n := by
+      funext a
+      simp only [hΔ, hm, hpow]
+    rw [e] at h
+    refine h.mono_scale (le_of_eq ?_)
+    have e2 : ((2 : ℝ) ^ n * r) ^ (-α) = r ^ (-α) * q ^ n := by
+      rw [Real.mul_rpow (by positivity) hr0.le, mul_comm, hq]
+      congr 1
+      rw [← Real.rpow_natCast, ← Real.rpow_mul zero_le_two, ← Real.rpow_natCast,
+        ← Real.rpow_mul zero_le_two]
+      congr 1
+      ring
+    rw [e2, hθ]
+    ring
+  have hΔ0 : ∀ n a, 0 ≤ Δ n a := fun n a => Real.sqrt_nonneg _
+  have hθs : Summable θ := (summable_geometric_of_lt_one hq0 hq1).mul_left (C₁ * r ^ (-α))
+  have hθsum : ∑' n, θ n = C₁ * r ^ (-α) * (1 - q)⁻¹ := by
+    rw [hθ, tsum_mul_left, tsum_geometric_of_lt_one hq0 hq1]
+  obtain ⟨hsumm, hos⟩ := osBound_tsum_nat hΔ0 hθs hΔos
+  rw [hθsum] at hos
+  have hmeas : Measurable fun a =>
+      euclideanNorm (gaussianSmoothedMean ((S.corrector ξ).grad a) x r) :=
+    continuous_euclideanNorm_l416.measurable.comp
+      (measurable_gaussianSmoothedMean (S.corrector ξ).measurable_grad x r)
+  refine (hos.mono_scale (le_of_eq (by ring))).of_le_ae hmeas ?_
+  filter_upwards [ae_corrector_gaussianEnergy (by linarith) hP hU S S' hY hμ.le ξ x, hsumm]
+    with a hgood hsa
+  obtain ⟨hGa, hpa, hga⟩ := hgood
+  have hgm : AEStronglyMeasurable ((S.corrector ξ).grad a) volume :=
+    ((S.corrector ξ).measurable_grad.comp
+      (measurable_const.prodMk measurable_id)).aestronglyMeasurable
+  -- `|ξ_x(2ᴺ r)| ≤ C_Y (√5 2ᴺ r)^{-μ}` once `√5 2ᴺ r ≥ 𝒴(x)`
+  have hlimN : ∀ N : ℕ, Y a x ≤ Real.sqrt 5 * (2 ^ N * r) →
+      euclideanNorm (m N a) ≤ CY * (Real.sqrt 5 * (2 ^ N * r)) ^ (-μ) := by
+    intro N hN
+    have hρ : 0 < (2 : ℝ) ^ N * r := by positivity
+    have hR : 0 < Real.sqrt 5 * (2 ^ N * r) := by positivity
+    obtain ⟨hGi, -, -, h4, -, -⟩ := hpa _ hN ξ
+    have hmeq : m N a = (∫ z, heatKernel x (Real.sqrt 5 * (2 ^ N * r)) z •
+        correctedField S' a ξ z) - ξ := by
+      simp only [hm]
+      rw [gaussianSmoothedMean_eq hgm hga hρ]
+      have hc : (fun z => heatKernel x (Real.sqrt 5 * (2 ^ N * r)) z • (S.corrector ξ).grad a z)
+          =ᵐ[volume] fun z => heatKernel x (Real.sqrt 5 * (2 ^ N * r)) z •
+            correctedField S' a ξ z - heatKernel x (Real.sqrt 5 * (2 ^ N * r)) z • ξ := by
+        filter_upwards [hGa] with z hz
+        have hz' : ξ + (S.corrector ξ).grad a z = correctedField S' a ξ z := hz
+        rw [← hz', smul_add]
+        abel
+      rw [integral_congr_ae hc, integral_sub hGi ((integrable_heatKernel x hR).smul_const ξ),
+        integral_smul_const, integral_heatKernel x hR, one_smul]
+    rw [hmeq]
+    exact h4.trans (mul_le_of_le_one_right
+      (mul_nonneg hCY.le (Real.rpow_nonneg hR.le _)) hξ)
+  -- the telescoping sum
+  have htel : ∀ N : ℕ, euclideanNorm (m 0 a - m N a) ≤ ∑ n ∈ Finset.range N, Δ n a := by
+    intro N
+    induction N with
+    | zero => simp [euclideanNorm, euclideanSq, dot]
+    | succ N ih =>
+      rw [Finset.sum_range_succ]
+      have e : m 0 a - m (N + 1) a = (m 0 a - m N a) + (m N a - m (N + 1) a) := by abel
+      rw [e]
+      exact (euclideanNorm_add_le _ _).trans (add_le_add ih le_rfl)
+  have hbound : ∀ N : ℕ, Y a x ≤ Real.sqrt 5 * (2 ^ N * r) →
+      euclideanNorm (m 0 a) ≤ ∑' n, Δ n a + CY * (Real.sqrt 5 * (2 ^ N * r)) ^ (-μ) := by
+    intro N hN
+    have e : m 0 a = (m 0 a - m N a) + m N a := by abel
+    calc euclideanNorm (m 0 a) = euclideanNorm ((m 0 a - m N a) + m N a) := by rw [← e]
+      _ ≤ euclideanNorm (m 0 a - m N a) + euclideanNorm (m N a) := euclideanNorm_add_le _ _
+      _ ≤ _ := add_le_add ((htel N).trans (hsa.sum_le_tsum _ fun n _ => hΔ0 n a)) (hlimN N hN)
+  have hρlim : Tendsto (fun N : ℕ => Real.sqrt 5 * (2 ^ N * r)) atTop atTop :=
+    ((tendsto_pow_atTop_atTop_of_one_lt one_lt_two).atTop_mul_const hr0).const_mul_atTop
+      (by positivity)
+  have hlim : Tendsto (fun N : ℕ => ∑' n, Δ n a + CY * (Real.sqrt 5 * (2 ^ N * r)) ^ (-μ))
+      atTop (nhds (∑' n, Δ n a + CY * 0)) :=
+    tendsto_const_nhds.add (((tendsto_rpow_neg_atTop hμ).comp hρlim).const_mul CY)
+  rw [mul_zero, add_zero] at hlim
+  have h0r : m 0 a = gaussianSmoothedMean ((S.corrector ξ).grad a) x r := by
+    simp only [hm, pow_zero, one_mul]
+  rw [← h0r]
+  exact ge_of_tendsto hlim ((hρlim.eventually_ge_atTop (Y a x)).mono fun N hN => hbound N hN)
+
+end Random
+
 end QSH
