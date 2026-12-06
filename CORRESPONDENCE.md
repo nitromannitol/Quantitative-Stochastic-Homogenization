@@ -1343,6 +1343,22 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   Gehring lemma on cubes with the lower exponent `2d/(d+1)`); the proof here follows the book through
   Lemma C.4, which holds for every `q ∈ (1, 2)`.
 
+## Appendix C: Theorem C.7 for `h ∈ W^{-1,p}(U)` (`AppC/TheoremC7.lean`)
+
+- The book's `h ∈ W^{-1,p}(U)` is a distribution on `U` with finite norm (B.4). In Lean `h` is a
+  linear map `PDE.WeakTestFunction U →ₗ[ℝ] ℝ` on the smooth functions with compact support in `U`,
+  and `QSH.negativeSobolevNorm p U h` is the supremum of `|U|⁻¹ |h ψ|` over the tests with
+  normalized norm `‖ψ‖_{W̲^{1,p'}(U)} ≤ 1`, the norm (B.4) normalized as in (0.29), as for
+  `QSH.negativeSobolevOneNorm`. The hypothesis `negativeSobolevNorm p U h ≠ ⊤` is `h ∈ W^{-1,p}(U)`.
+- Lean: `QSH.theorem_C_7`, for `d ≥ 2` and a bounded Lipschitz domain `U`: there are `δ > 0` and
+  `C`, depending on `U`, `d` and `Λ`, such that for every `p > 2`, every coefficient field, every
+  `f ∈ W^{1,p}(U)` with gradient `G` and every `u ∈ f + H¹₀(U)` with gradient `g` and
+  `∫_U a∇u · ∇φ = h(φ)` for all tests `φ`, `u ∈ W^{1,(2+δ)∧p}(U)` and
+  `‖∇u‖_{L̲^{(2+δ)∧p}(U)} ≤ C (‖∇f‖_{L̲^{(2+δ)∧p}(U)} + ‖h‖_{W̲^{-1,(2+δ)∧p}(U)})`.
+- Proof: Remark B.6 for such `h`, `QSH.exists_divergence_representation_of_functional`, gives
+  `h(φ) = −⨍_U H · ∇φ` with `H ∈ L^p(U; ℝ^d)`; the norms of `h` and of `∇·H` agree at every
+  exponent, and `QSH.theorem_C_7_isW1p_of_isLipschitzDomain` with the data `(0, H)` concludes.
+
 ## Appendix C: Theorem C.7, Lemma C.8 and Corollary C.9 on domains with boundary density (`AppC/GlobalCaccioppoli.lean`, `AppC/GlobalCaccioppoliBoundary.lean`, `AppC/GlobalCaccioppoliLemma.lean`, `AppC/VanishingSobolevPoincare.lean`, `AppC/ReverseHolderRatio.lean`, `AppC/GlobalReverseHolder.lean`, `AppC/GlobalMeyers.lean`)
 
 - **Domains.** The book assumes that `U` is a bounded Lipschitz domain (Definition B.1). The Lean statements use the assumption that `U` is a bounded open set of positive
