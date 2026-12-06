@@ -395,6 +395,390 @@ theorem exists_exp_neg_mul_sq_le_l417 {c : ℝ} (hc : 0 < c) (α : ℝ) :
     _ ≤ n.factorial / c ^ n * (r ^ (-α)) ^ 2 :=
         mul_le_mul_of_nonneg_left h4 (by positivity)
 
+/-! ## `sup_{|e| = 1} ‖G_e‖ = O_s(C)` -/
+
+/-- **The energy of the corrected fields** ((3.87), (3.103) and the minimal scale): there is
+`X = O_s(C)` with, almost surely, `‖G_ξ‖_{L²(Φ_{x,r})} ≤ X |ξ|` for every `r ≥ 1` and every `ξ`
+(`X = (Λ + 2C)^{1/2} 𝒴_{sd/2}(x)^{d/2}`). -/
+theorem lemma_4_17_corrected_energy (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s)
+    (hs2 : s < 2) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) (x : Vec d), ∃ X : CoefficientField d Λ → ℝ,
+        OsBound P X s C ∧ (∀ a, 0 ≤ X a) ∧ ∀ᵐ a ∂P, ∀ r : ℝ, 1 ≤ r → ∀ ξ : Vec d,
+          (Integrable fun y => heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) ∧
+          Real.sqrt (∫ y, heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) ≤
+            X a * euclideanNorm ξ := by
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
+  have hsd0 : 0 < s * d / 2 := by positivity
+  have hsd : s * d / 2 < d := by nlinarith
+  obtain ⟨δ, μ, CY, -, -, hμ, hCY, hex⟩ := exists_isMinimalScale hd hΛ hsd0 hsd
+  have hΛ0 : 0 ≤ Λ := by linarith
+  have hsq : 0 < Real.sqrt (Λ + 2 * CY) := Real.sqrt_pos.mpr (by linarith)
+  refine ⟨Real.sqrt (Λ + 2 * CY) * CY ^ ((d : ℝ) / 2), by positivity, ?_⟩
+  intro P hP S x
+  have : IsProbabilityMeasure P := hP.1
+  obtain ⟨S', Y, hY⟩ := hex P hP
+  have h1 := (hY.osBound x).rpow (fun a => zero_le_one.trans (hY.one_le a x))
+    (by positivity : (0 : ℝ) < d / 2)
+  rw [show s * d / 2 / (d / 2) = s by field_simp] at h1
+  refine ⟨fun a => Real.sqrt (Λ + 2 * CY) * Y a x ^ ((d : ℝ) / 2), h1.const_mul hsq,
+    fun a => mul_nonneg hsq.le (Real.rpow_nonneg (zero_le_one.trans (hY.one_le a x)) _), ?_⟩
+  have hA := S'.homogenizedMatrixBounds hΛ0
+  filter_upwards [hY.prop321 x, ae_correctedField_ae_eq_l417 hd hΛ hP S S'] with a hb hGG r hr ξ
+  obtain ⟨hi, hE⟩ := sqrt_integral_correctedField_le_l417 S' a x hΛ0 (hY.one_le a x) hCY.le hμ.le
+    hA hb ξ (by linarith)
+  have heq : (fun y => heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) =ᵐ[volume]
+      fun y => heatKernel x r y * euclideanNorm (correctedField S' a ξ y) ^ 2 := by
+    filter_upwards [hGG ξ] with y hy
+    rw [hy]
+  refine ⟨hi.congr heq.symm, ?_⟩
+  rw [integral_congr_ae heq]
+  refine hE.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+    (sqrt_max_div_pow_le_l417 (hY.one_le a x) hr) hsq.le) (euclideanNorm_nonneg ξ))
+
+/-! ## (4.62) -/
+
+/-- **(4.62)**, given (4.63): with `L = L_{x,r}(p, q) = E[∫ Φ_{x,r} ∇v]`, there are `r₀`, `C`, `K`
+such that `|L| ≤ K` and, for `r ≥ r₀`, `‖∇v - G_L‖_{L²(Φ_{x,r})} ≤ X = O_s(C r^{-α})`
+almost surely, with a measurable `X ≥ 0`; the Gaussian energy of `∇v - G_L` is finite. -/
+theorem lemma_4_17_near_average (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF)
+    (h463 : ∃ C K : ℝ, 0 < C ∧ 0 < K ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d, euclideanNorm p < 1 → euclideanNorm q < 1 →
+          ∀ v : (a : CoefficientField d Λ) → HarmonicA1 a, (∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel x r) p q (v a)) →
+            Integrable (fun a => ∫ y, heatKernel x r y • (v a).grad y) P ∧
+            euclideanNorm (∫ a, (∫ y, heatKernel x r y • (v a).grad y) ∂P) ≤ K ∧
+            AEOsBound P (fun a => euclideanNorm ((∫ y, heatKernel x r y • (v a).grad y) -
+              ∫ a', (∫ y, heatKernel x r y • (v a').grad y) ∂P)) s (C * r ^ (-α))) :
+    ∃ r₀ C K : ℝ, Real.sqrt 2 ≤ r₀ ∧ 0 < C ∧ 0 < K ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (x : Vec d) (r : ℝ), r₀ ≤ r → ∀ p q : Vec d, euclideanNorm p < 1 → euclideanNorm q < 1 →
+          ∀ v : (a : CoefficientField d Λ) → HarmonicA1 a,
+            (∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel x r) p q (v a)) →
+            ∀ L : Vec d, L = ∫ a, (∫ y, heatKernel x r y • (v a).grad y) ∂P →
+            euclideanNorm L ≤ K ∧
+            ∃ X : CoefficientField d Λ → ℝ, OsBound P X s (C * r ^ (-α)) ∧ (∀ a, 0 ≤ X a) ∧
+              ∀ᵐ a ∂P,
+                (Integrable fun y => heatKernel x r y *
+                  euclideanNorm ((v a).grad y - correctedField S a L y) ^ 2) ∧
+                Real.sqrt (∫ y, heatKernel x r y *
+                  euclideanNorm ((v a).grad y - correctedField S a L y) ^ 2) ≤ X a := by
+  obtain ⟨Cf, K, hCf, hK, hfl⟩ := h463
+  obtain ⟨C61, hC61, h461⟩ := lemma_4_17_corrector_average hd hΛ hs0 hs2 hα0 hα hCF
+  have hdn : 0 < d := by omega
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast hdn
+  have hsd0 : 0 < s * d / 2 := by positivity
+  have hsd : s * d / 2 < d := by nlinarith
+  obtain ⟨δ, μ, CY, -, -, hμ, hCY, hex⟩ := exists_isMinimalScale hd hΛ hsd0 hsd
+  have hΛ0 : 0 ≤ Λ := by linarith
+  have hsq : 0 < Real.sqrt (Λ + 2 * CY) := Real.sqrt_pos.mpr (by linarith)
+  have hs21 : 1 < Real.sqrt 2 := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  obtain ⟨K₁, hK₁⟩ : ∃ K₁ : ℝ, K₁ = 2 * Real.sqrt (Λ + 2 * CY) := ⟨_, rfl⟩
+  obtain ⟨K₂, hK₂⟩ : ∃ K₂ : ℝ,
+      K₂ = Real.sqrt 2 * (Real.sqrt (2 * (Λ + 1)) + Real.sqrt (Λ + 2 * CY) * K) := ⟨_, rfl⟩
+  have hK₁0 : 0 < K₁ := by rw [hK₁]; positivity
+  have hK₂0 : 0 < K₂ := by
+    rw [hK₂]
+    exact mul_pos (by positivity) (add_pos_of_nonneg_of_pos (Real.sqrt_nonneg _) (mul_pos hsq hK))
+  have hcs : 0 < 2 * (2 : ℝ) ^ s⁻¹ := by positivity
+  refine ⟨max (Real.sqrt 2) ((2 * CY) ^ μ⁻¹),
+    2 * (2 : ℝ) ^ s⁻¹ * (K₁ * (2 * (2 : ℝ) ^ s⁻¹ * (Cf + K * C61)) + K₂ * CY ^ ((d : ℝ) / 2)), K,
+    le_max_left _ _, by positivity, hK, ?_⟩
+  intro P hP S J hJ hF x r hr p q hp hq v hv L hL
+  have : IsProbabilityMeasure P := hP.1
+  have hs2r : Real.sqrt 2 ≤ r := (le_max_left _ _).trans hr
+  have hr1 : 1 ≤ r := hs21.le.trans hs2r
+  have hr0 : 0 < r := by linarith
+  obtain ⟨-, hLK, hD⟩ := hfl P hP J hJ hF x r hr1 p q hp hq v hv
+  rw [← hL] at hLK hD
+  refine ⟨hLK, ?_⟩
+  obtain ⟨S', Y, hY⟩ := hex P hP
+  obtain ⟨Dm, hDm, hDos⟩ := hD.exists_osBound
+  obtain ⟨t, e, he, hLte, -⟩ := exists_eq_smul_unit_l417 hdn L
+  have hA61 := h461 P hP S'.linearize J hJ hF e he.le x r hs2r
+  have hYos : OsBound P (fun a => (Y a x / r) ^ ((d : ℝ) / 2)) s
+      (CY ^ ((d : ℝ) / 2) * r ^ (-α)) :=
+    (hY.osBound x).div_rpow_l417 (fun a => zero_le_one.trans (hY.one_le a x)) hdn hr1 hα
+  have hX := osBound_add_le_sum
+    ((osBound_add_le_sum hDos.sup_zero (hA61.const_mul hK)).const_mul hK₁0) (hYos.const_mul hK₂0)
+  refine ⟨_, hX.mono_scale (le_of_eq (by ring)), fun a => ?_, ?_⟩
+  · have h1 : 0 ≤ (Y a x / r) ^ ((d : ℝ) / 2) :=
+      Real.rpow_nonneg (div_nonneg (zero_le_one.trans (hY.one_le a x)) hr0.le) _
+    have h2 := euclideanNorm_nonneg (∫ y, heatKernel x r y • (S'.linearize.corrector e).grad a y)
+    have h3 := le_max_right (Dm a) 0
+    positivity
+  -- the error of (3.101)–(3.103) at `r ≥ r₀` is at most `1/2`
+  have hεr : CY * r ^ (-μ) ≤ 1 / 2 := by
+    have h1 : (2 * CY) ^ μ⁻¹ ≤ r := (le_max_right _ _).trans hr
+    have h2 : 2 * CY ≤ r ^ μ := by
+      calc 2 * CY = ((2 * CY) ^ μ⁻¹) ^ μ := (Real.rpow_inv_rpow (by linarith) hμ.ne').symm
+        _ ≤ r ^ μ := Real.rpow_le_rpow (Real.rpow_nonneg (by linarith) _) h1 hμ.le
+    have h3 : 0 < r ^ μ := Real.rpow_pos_of_pos hr0 _
+    rw [Real.rpow_neg hr0.le, ← div_eq_mul_inv, div_le_iff₀ h3]
+    linarith
+  have hA := S'.homogenizedMatrixBounds hΛ0
+  have ht : |t| ≤ K := by
+    have h : euclideanNorm L = |t| := by rw [hLte, euclideanNorm_smul_abs, he, mul_one]
+    rw [← h]
+    exact hLK
+  filter_upwards [hv, hDm, ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S',
+    hY.prop321 x, ae_j1Structure hd hΛ hP S', ae_j1Mask_heatKernel hd hΛ hP S',
+    ae_correctedField_ae_eq_l417 hd hΛ hP S S'] with a hva hDa hA1 hb hS hΨ hGG
+  obtain ⟨η, hη⟩ := hA1.1 (v a)
+  obtain ⟨-, hvB⟩ := sqrt_integral_maximizer_le_l417 S' hΛ0 hva hS (hΨ x r hr0) hp.le hq.le
+  obtain ⟨hi, hle⟩ := sqrt_integral_sub_correctedField_le_l417 S' a x hΛ0 (hY.one_le a x) hCY.le
+    hμ.le hA hb hr1 hεr hη hvB t e
+  rw [← hLte] at hi hle
+  have heq : (fun y => heatKernel x r y *
+      euclideanNorm ((v a).grad y - correctedField S a L y) ^ 2) =ᵐ[volume]
+      fun y => heatKernel x r y * euclideanNorm ((v a).grad y - correctedField S' a L y) ^ 2 := by
+    filter_upwards [hGG L] with y hy
+    rw [hy]
+  refine ⟨hi.congr heq.symm, ?_⟩
+  rw [integral_congr_ae heq]
+  refine hle.trans ?_
+  have hDa' : euclideanNorm ((∫ y, heatKernel x r y • (v a).grad y) - L) ≤ max (Dm a) 0 := by
+    rw [← hDa]
+    exact le_max_left _ _
+  have hA0 := euclideanNorm_nonneg (∫ y, heatKernel x r y • (S'.linearize.corrector e).grad a y)
+  have hY0 : 0 ≤ (Y a x / r) ^ ((d : ℝ) / 2) :=
+    Real.rpow_nonneg (div_nonneg (zero_le_one.trans (hY.one_le a x)) hr0.le) _
+  rw [hK₁, hK₂]
+  refine add_le_add (mul_le_mul_of_nonneg_left (add_le_add hDa'
+    (mul_le_mul_of_nonneg_right ht hA0)) (by positivity)) (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (add_le_add le_rfl (mul_le_mul_of_nonneg_left hLK hsq.le))
+      (Real.sqrt_nonneg _)) hY0)
+
+/-! ## Step 3: (4.65) -/
+
+/-- **Step 3, (4.65)**, given (4.63): for `r ≥ r₀`, `|L_{x,r}(p, q) - ξ*| ≤ C r^{-α}`, from
+`lemma_4_17_slope` and the mean of the square of (4.62). -/
+theorem lemma_4_17_slope_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF)
+    (h463 : ∃ C K : ℝ, 0 < C ∧ 0 < K ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d, euclideanNorm p < 1 → euclideanNorm q < 1 →
+          ∀ v : (a : CoefficientField d Λ) → HarmonicA1 a, (∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel x r) p q (v a)) →
+            Integrable (fun a => ∫ y, heatKernel x r y • (v a).grad y) P ∧
+            euclideanNorm (∫ a, (∫ y, heatKernel x r y • (v a).grad y) ∂P) ≤ K ∧
+            AEOsBound P (fun a => euclideanNorm ((∫ y, heatKernel x r y • (v a).grad y) -
+              ∫ a', (∫ y, heatKernel x r y • (v a').grad y) ∂P)) s (C * r ^ (-α))) :
+    ∃ r₀ C : ℝ, 1 ≤ r₀ ∧ 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (x : Vec d) (r : ℝ), r₀ ≤ r → ∀ p q : Vec d, euclideanNorm p < 1 → euclideanNorm q < 1 →
+          ∀ v : (a : CoefficientField d Λ) → HarmonicA1 a,
+            (∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel x r) p q (v a)) →
+            euclideanNorm ((∫ a, (∫ y, heatKernel x r y • (v a).grad y) ∂P) -
+              homogenizedSlope S.homogenized p q) ≤ C * r ^ (-α) := by
+  obtain ⟨r₀, C₁, K, hr₀, hC₁, hK, h462⟩ :=
+    lemma_4_17_near_average hd hΛ hs0 hs2 hα0 hα hCF h463
+  obtain ⟨c, Csl, hc, hCsl, hsl⟩ := lemma_4_17_slope hd hΛ
+  obtain ⟨Ce, hCe, hexp⟩ := exists_exp_neg_mul_sq_le_l417 hc α
+  have hs21 : 1 ≤ Real.sqrt 2 := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_le_sqrt (by norm_num)
+  have hΛ0 : 0 < Λ := by linarith
+  have hM := momentConstant_pos (s / 2)
+  refine ⟨r₀, Real.sqrt (Λ * (momentConstant (s / 2) * C₁ ^ 2) + Csl * (3 + K ^ 2) * Ce),
+    hs21.trans hr₀, Real.sqrt_pos.mpr (by positivity), ?_⟩
+  intro P hP S J hJ hF x r hr p q hp hq v hv
+  have : IsProbabilityMeasure P := hP.1
+  have hr1 : 1 ≤ r := (hs21.trans hr₀).trans hr
+  have hr0 : 0 < r := by linarith
+  set L := ∫ a, (∫ y, heatKernel x r y • (v a).grad y) ∂P with hL
+  obtain ⟨hLK, X, hX, hX0, hae⟩ := h462 P hP S J hJ hF x r hr p q hp hq v hv L rfl
+  obtain ⟨hX2i, hX2⟩ := hX.integral_sq_le hX0
+  set W : CoefficientField d Λ → ℝ := fun a => ∫ y, heatKernel x r y *
+    euclideanNorm ((v a).grad y - correctedField S a L y) ^ 2 with hW
+  have hW0 : ∀ a, 0 ≤ W a := fun a =>
+    integral_nonneg fun y => mul_nonneg (heatKernel_nonneg x r y) (sq_nonneg _)
+  have hWm : AEStronglyMeasurable W P := by
+    have hm := (aemeasurable_sqrt_integral_maximizer_sub hd hΛ hP S x hr0 p q L v hv).pow_const 2
+    refine (hm.congr ?_).aestronglyMeasurable
+    filter_upwards [ae_corrector_ae_eq_correctedField_l417 hd hΛ hP S S L] with a ha
+    rw [Real.sq_sqrt (integral_nonneg fun y => mul_nonneg (heatKernel_nonneg x r y) (sq_nonneg _))]
+    refine integral_congr_ae ?_
+    filter_upwards [ha] with y hy
+    rw [hy]
+  have hWle : ∀ᵐ a ∂P, W a ≤ X a ^ 2 := by
+    filter_upwards [hae] with a ha
+    have h3 : Real.sqrt (W a) ≤ X a := ha.2
+    calc W a = Real.sqrt (W a) ^ 2 := (Real.sq_sqrt (hW0 a)).symm
+      _ ≤ X a ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) h3 2
+  have hWi : Integrable W P := hX2i.mono' hWm (by
+    filter_upwards [hWle] with a ha
+    rw [Real.norm_eq_abs, abs_of_nonneg (hW0 a)]
+    exact ha)
+  have hEW : ∫ a, W a ∂P ≤ momentConstant (s / 2) * (C₁ * r ^ (-α)) ^ 2 :=
+    (integral_mono_ae hWi hX2i hWle).trans hX2
+  have hsl' : euclideanSq (L - homogenizedSlope S.homogenized p q) ≤
+      Λ * ∫ a, W a ∂P + Csl * (1 + euclideanSq L + euclideanSq p + euclideanSq q) *
+        Real.exp (-(c * r ^ 2)) := hsl P hP S x r hr1 p q v hv L hWi
+  have hex := hexp r hr1
+  have hL2 : euclideanSq L ≤ K ^ 2 := by
+    rw [← euclideanNorm_sq]
+    exact pow_le_pow_left₀ (euclideanNorm_nonneg _) hLK 2
+  have hp2 : euclideanSq p ≤ 1 := by
+    rw [← euclideanNorm_sq]
+    nlinarith [euclideanNorm_nonneg p]
+  have hq2 : euclideanSq q ≤ 1 := by
+    rw [← euclideanNorm_sq]
+    nlinarith [euclideanNorm_nonneg q]
+  set ρ := r ^ (-α) with hρ
+  have hρ0 : 0 ≤ ρ := Real.rpow_nonneg hr0.le _
+  have hbound : euclideanSq (L - homogenizedSlope S.homogenized p q) ≤
+      (Λ * (momentConstant (s / 2) * C₁ ^ 2) + Csl * (3 + K ^ 2) * Ce) * ρ ^ 2 := by
+    have e1 : Λ * ∫ a, W a ∂P ≤ Λ * (momentConstant (s / 2) * C₁ ^ 2) * ρ ^ 2 := by
+      have := mul_le_mul_of_nonneg_left hEW hΛ0.le
+      nlinarith
+    have hs0' : 0 ≤ 1 + euclideanSq L + euclideanSq p + euclideanSq q := by
+      have := euclideanSq_nonneg L
+      have := euclideanSq_nonneg p
+      have := euclideanSq_nonneg q
+      linarith
+    have e2 : Csl * (1 + euclideanSq L + euclideanSq p + euclideanSq q) * Real.exp (-(c * r ^ 2)) ≤
+        Csl * (3 + K ^ 2) * (Ce * ρ ^ 2) := by
+      refine mul_le_mul (mul_le_mul_of_nonneg_left (by linarith) hCsl.le) hex
+        (Real.exp_pos _).le (by positivity)
+    nlinarith
+  have hC0 : 0 ≤ Λ * (momentConstant (s / 2) * C₁ ^ 2) + Csl * (3 + K ^ 2) * Ce := by positivity
+  calc euclideanNorm (L - homogenizedSlope S.homogenized p q)
+      = Real.sqrt (euclideanSq (L - homogenizedSlope S.homogenized p q)) := rfl
+    _ ≤ Real.sqrt ((Λ * (momentConstant (s / 2) * C₁ ^ 2) + Csl * (3 + K ^ 2) * Ce) * ρ ^ 2) :=
+        Real.sqrt_le_sqrt hbound
+    _ = _ := by rw [Real.sqrt_mul hC0, Real.sqrt_sq hρ0]
+
+/-! ## Step 4: Lemma 4.17 -/
+
+/-- **Lemma 4.17** (4.59): under `Fluc(s, α)`, for every `x`, `r ≥ 1` and `p, q ∈ B₁`, the maximizer
+`v(·, Φ_{x,r}, p, q)` of `J₁` satisfies
+`‖∇v − ∇φ_{(−p + ā⁻¹q)}‖_{L²(Φ_{x,r})} = O_s(C r^{-α})`, where `∇φ_ξ = ξ + ∇φ_ξ`. -/
+theorem lemma_4_17_of_fluctuation (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF)
+    (h463 : ∃ C K : ℝ, 0 < C ∧ 0 < K ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d, euclideanNorm p < 1 → euclideanNorm q < 1 →
+          ∀ v : (a : CoefficientField d Λ) → HarmonicA1 a, (∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel x r) p q (v a)) →
+            Integrable (fun a => ∫ y, heatKernel x r y • (v a).grad y) P ∧
+            euclideanNorm (∫ a, (∫ y, heatKernel x r y • (v a).grad y) ∂P) ≤ K ∧
+            AEOsBound P (fun a => euclideanNorm ((∫ y, heatKernel x r y • (v a).grad y) -
+              ∫ a', (∫ y, heatKernel x r y • (v a').grad y) ∂P)) s (C * r ^ (-α))) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d, euclideanNorm p < 1 → euclideanNorm q < 1 →
+          ∀ v : (a : CoefficientField d Λ) → HarmonicA1 a,
+            (∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel x r) p q (v a)) →
+            AEOsBound P (fun a => Real.sqrt (∫ y, heatKernel x r y *
+                euclideanNorm ((v a).grad y -
+                  (homogenizedSlope S.homogenized p q +
+                    (S.corrector (homogenizedSlope S.homogenized p q)).grad a y)) ^ 2))
+              s (C * r ^ (-α)) := by
+  obtain ⟨r₁, C₁, K, hr₁, hC₁, hK, h462⟩ :=
+    lemma_4_17_near_average hd hΛ hs0 hs2 hα0 hα hCF h463
+  obtain ⟨r₂, CB, hr₂, hCB, h465⟩ := lemma_4_17_slope_bound hd hΛ hs0 hs2 hα0 hα hCF h463
+  obtain ⟨C₃, hC₃, hE⟩ := lemma_4_17_corrected_energy hd hΛ hs0 hs2
+  have hΛ0 : 0 ≤ Λ := by linarith
+  have hs2p : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr two_pos
+  have hB : 0 < Real.sqrt (2 * (Λ + 1)) := Real.sqrt_pos.mpr (by linarith)
+  have hL : 0 < Real.log 2 ^ s⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
+  have hcs : 0 < 2 * (2 : ℝ) ^ s⁻¹ := by positivity
+  obtain ⟨r₀, hr₀⟩ : ∃ r₀ : ℝ, r₀ = max r₁ r₂ := ⟨_, rfl⟩
+  have hr₀1 : 1 ≤ r₀ := hr₀ ▸ hr₂.trans (le_max_right _ _)
+  obtain ⟨Cb, hCb⟩ : ∃ Cb : ℝ, Cb = Real.sqrt 2 * (2 * (2 : ℝ) ^ s⁻¹ * (C₁ + CB * C₃)) :=
+    ⟨_, rfl⟩
+  obtain ⟨Cs, hCs⟩ : ∃ Cs : ℝ, Cs = 2 * (2 : ℝ) ^ s⁻¹ *
+      (Real.sqrt 2 * Real.sqrt (2 * (Λ + 1)) / Real.log 2 ^ s⁻¹ + 2 * Real.sqrt 2 * C₃) *
+        r₀ ^ α := ⟨_, rfl⟩
+  have hCb0 : 0 < Cb := by rw [hCb]; positivity
+  have hCs0 : 0 < Cs := by rw [hCs]; have := zero_lt_one.trans_le hr₀1; positivity
+  refine ⟨Cb + Cs, by linarith, ?_⟩
+  intro P hP S J hJ hF x r hr p q hp hq v hv
+  have : IsProbabilityMeasure P := hP.1
+  have hr0 : 0 < r := by linarith
+  have hρ : 0 < r ^ (-α) := Real.rpow_pos_of_pos hr0 _
+  have hm := aemeasurable_lemma_4_17_lhs hd hΛ hP S x hr0 p q v hv
+  set ξs := homogenizedSlope S.homogenized p q with hξs
+  obtain ⟨X₃, hX₃, hX₃0, hX₃ae⟩ := hE P hP S x
+  have hconv : ∀ᵐ a ∂P, (∫ y, heatKernel x r y *
+      euclideanNorm ((v a).grad y - (ξs + (S.corrector ξs).grad a y)) ^ 2) =
+      ∫ y, heatKernel x r y * euclideanNorm ((v a).grad y - correctedField S a ξs y) ^ 2 := by
+    filter_upwards [ae_corrector_ae_eq_correctedField_l417 hd hΛ hP S S ξs] with a ha
+    refine integral_congr_ae ?_
+    filter_upwards [ha] with y hy
+    rw [hy]
+  by_cases hrr : r₀ ≤ r
+  · -- `r ≥ r₀`: (4.62), (4.65) and `sup_e ‖G_e‖ = O_s(C)`
+    set L := ∫ a, (∫ y, heatKernel x r y • (v a).grad y) ∂P with hLdef
+    have hr₁r : r₁ ≤ r := (hr₀ ▸ le_max_left r₁ r₂).trans hrr
+    have hr₂r : r₂ ≤ r := (hr₀ ▸ le_max_right r₁ r₂).trans hrr
+    obtain ⟨-, X₁, hX₁, -, hae⟩ := h462 P hP S J hJ hF x r hr₁r p q hp hq v hv L rfl
+    have hLξ := h465 P hP S J hJ hF x r hr₂r p q hp hq v hv
+    have hXos := (osBound_add_le_sum hX₁ (hX₃.const_mul (mul_pos hCB hρ))).const_mul hs2p
+    refine ((hXos.mono_scale (?_ : _ ≤ (Cb + Cs) * r ^ (-α))).aeOsBound_of_ae_eq
+      EventuallyEq.rfl).of_le_ae hm ?_
+    · rw [hCb]
+      have : 0 ≤ Cs * r ^ (-α) := by positivity
+      nlinarith
+    filter_upwards [hconv, hae, hX₃ae] with a hc ha h3
+    rw [hc]
+    have e1 : (fun y => heatKernel x r y *
+        euclideanNorm ((v a).grad y - correctedField S a ξs y) ^ 2) =
+        fun y => heatKernel x r y * euclideanNorm (((v a).grad y - correctedField S a L y) +
+          correctedField S a (L - ξs) y) ^ 2 := by
+      funext y
+      rw [correctedField_sub_l417]
+      congr 3
+      abel
+    rw [e1]
+    obtain ⟨i3, b3⟩ := h3 r hr (L - ξs)
+    refine (sqrt_integral_heatKernel_add_le_l417 x r ha.1 i3).trans ?_
+    refine mul_le_mul_of_nonneg_left (add_le_add ha.2 (b3.trans ?_)) hs2p.le
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_right hLξ (hX₃0 a)
+  · -- `1 ≤ r < r₀`: (4.15) and `‖G_{ξ*}‖ = O_s(C)`
+    replace hrr := not_le.mp hrr
+    have hkey : 1 ≤ r₀ ^ α * r ^ (-α) := by
+      rw [Real.rpow_neg hr0.le, ← div_eq_mul_inv, one_le_div (Real.rpow_pos_of_pos hr0 _)]
+      exact Real.rpow_le_rpow hr0.le hrr.le hα0.le
+    have hXos := osBound_add_le_sum (osBound_const_of_pos_l417 (P := P) hs0 (mul_pos hs2p hB))
+      (hX₃.const_mul (by positivity : (0 : ℝ) < 2 * Real.sqrt 2))
+    refine ((hXos.mono_scale (?_ : _ ≤ (Cb + Cs) * r ^ (-α))).aeOsBound_of_ae_eq
+      EventuallyEq.rfl).of_le_ae hm ?_
+    · rw [hCs]
+      have h1 : 0 ≤ Cb * r ^ (-α) := by positivity
+      have h2 : 0 ≤ 2 * (2 : ℝ) ^ s⁻¹ *
+          (Real.sqrt 2 * Real.sqrt (2 * (Λ + 1)) / Real.log 2 ^ s⁻¹ + 2 * Real.sqrt 2 * C₃) := by
+        positivity
+      nlinarith [mul_le_mul_of_nonneg_left hkey h2]
+    have hA := S.homogenizedMatrixBounds hΛ0
+    have hξ2 : euclideanNorm ξs ≤ 2 := by
+      rw [hξs, homogenizedSlope]
+      have h1 := euclideanNorm_inv_mulVec_le (fun ξ => (hA ξ).1) q
+      have h2 := euclideanNorm_sub_le (S.homogenized⁻¹.mulVec q) p
+      linarith
+    filter_upwards [hconv, hv, ae_j1Structure hd hΛ hP S, ae_j1Mask_heatKernel hd hΛ hP S, hX₃ae]
+      with a hc hva hS hΨ h3
+    rw [hc]
+    obtain ⟨iv, hvB⟩ := sqrt_integral_maximizer_le_l417 S hΛ0 hva hS (hΨ x r hr0) hp.le hq.le
+    obtain ⟨i3, b3⟩ := h3 r hr (-ξs)
+    have e1 : (fun y => heatKernel x r y *
+        euclideanNorm ((v a).grad y - correctedField S a ξs y) ^ 2) =
+        fun y => heatKernel x r y * euclideanNorm ((v a).grad y + correctedField S a (-ξs) y) ^ 2 := by
+      funext y
+      rw [correctedField_neg_l417, sub_eq_add_neg]
+    rw [e1]
+    refine (sqrt_integral_heatKernel_add_le_l417 x r iv i3).trans ?_
+    rw [euclideanNorm_neg] at b3
+    have hX := hX₃0 a
+    have h4 : X₃ a * euclideanNorm ξs ≤ X₃ a * 2 := mul_le_mul_of_nonneg_left hξ2 hX
+    have h5 := mul_le_mul_of_nonneg_left (add_le_add hvB (b3.trans h4)) hs2p.le
+    refine h5.trans (le_of_eq ?_)
+    ring
+
 end QSH
 
 end
