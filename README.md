@@ -87,7 +87,7 @@ declaration and module. By chapter:
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 13 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 13 | 4 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
@@ -97,10 +97,10 @@ declaration and module. By chapter:
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
-| C | The Meyers `L^{2+δ}` Estimate | 9 | 8 | 1 |
+| C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **110** | **25** |
+| | **Total** | **226** | **111** | **25** |
 
 **Proved.**
 
@@ -136,7 +136,7 @@ declaration and module. By chapter:
 - **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
   the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
   the global Caccioppoli estimate (Lemma C.8), the global Meyers estimate on bounded Lipschitz
-  domains (Theorem C.7), and Lemmas D.3, D.4 and E.6.
+  domains (Theorem C.7), its reverse Hölder form (Corollary C.9), and Lemmas D.3, D.4 and E.6.
 
 **Not proved.**
 
@@ -158,7 +158,7 @@ declaration and module. By chapter:
   prefactor one and a decay exponent that may depend on `s`. A scale shared with all
   orders of Theorem 3.8 remains open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
-  of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Definition 4.5, Lemmas 4.14 to
+  of Theorem 4.1 are not formalized. Lemma 4.22 and Definition 4.5 are in progress. Lemmas 4.14 to
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.
 - **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
   distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
