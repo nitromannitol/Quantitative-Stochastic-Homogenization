@@ -2369,6 +2369,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - `periodicHodge` gives `h`, the skew `T` and the mean with (10.30) and the weak form of (10.28); the periodic dual
   norm is the weighted `ℓ²` norm `periodicNegNorm`, and the bounds of `h`, `T` and the mean by it are (10.32), (10.34).
   `isL2Sol0On_skew` shows that `∇·T` is solenoidal with zero normal flux, on Fourier coefficients.
+- The periodic dual norm of the cut-off field is bounded by its `Ĥ⁻¹(□_{n+1})` norm by testing with the periodic Riesz
+  representer (`periodicNegNormSq_cutoff_le`); the harmonic part `h` is weakly harmonic where the cutoff equals one and
+  the Caccioppoli inequality bounds its gradient (`lemma108_gradient_energy_le`). The book omits (10.33) ("very
+  similar"); it is Lemma 1.13 for `u − (u)_U` (`lemma_1_13_first`). The energy identity for the test pair
+  `(∇(η²(u − ū)), ∑_j ∂_j(η²T_ij))` gives `lemma_10_8_scale`, the statement on triadic cubes used in Section 10.3.
+- Lemma 10.14 (`Ch10/Sec03/Lemma1014.lean`): one variance, as in the statement; the averages of `S` are
+  `A*(□_m)⁻¹X* − X` by (10.43), and the proof is that of Lemma 2.13 (comparison with the subcube averages by Lemma 10.13,
+  independence of opposite corner subcubes, the recursion `σ_{m+1} ≤ (1 − 9⁻ᵈ)σ_m + Cτ_m`).
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 

@@ -28,14 +28,14 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 9 | 1 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 11 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **97** | **25** |
+| | **Total** | **226** | **99** | **24** |
 
 ## Front matter
 
@@ -434,7 +434,7 @@ No numbered result.
 | --- | --- | --- |
 | Lemma 10.5 |  | proved, with Exercise 10.6, on bounded open convex domains, for a field equal a.e. on the domain to a symmetric field (`lemma_10_5`, module `Ch10/Sec02/Lemma105.lean`) |
 | Lemma 10.7 |  | proved, on bounded open convex domains: `J(U, X, X*) = μ(U, X) + μ*(U, X*) − X·X*` (`lemma_10_7`), (10.23) (`doubleMuStar_eq_doubleJ`), and `S(·, U, X, X*)` is the difference of the maximizer of (10.16) and the minimizer of (10.15) (`lemma_10_7_maximizer`, `exists_isMuStarMaximizer`), module `Ch10/Sec02/Lemma107.lean` |
-| Lemma 10.8 | Caccioppoli inequality in S(U) | in progress, by the book's periodic route: Fourier coefficients on the cell (`Ch10/Sec02/PeriodicFourier.lean`, `PeriodicMultipliers.lean`), the decomposition (10.28)–(10.30) with the bounds (10.32), (10.34) (`periodicHodge`, `Ch10/Sec02/PeriodicHodge.lean`), the solenoidal skew part (`isL2Sol0On_skew`, `PeriodicSkew.lean`), cutoffs and form algebra (`Lemma108Cutoffs.lean`, `Lemma108Forms.lean`) |
+| Lemma 10.8 | Caccioppoli inequality in S(U) | proved on triadic cubes, `‖S‖_{L̲²(□_n)} ≤ C 3^{-n} ‖S‖_{Ĥ⁻¹(□_{n+1})}` for `S ∈ S(□_{n+1})`, the form used in Section 10.3 (`lemma_10_8_scale`, module `Ch10/Sec02/Lemma108.lean`), by the book's periodic route: Fourier coefficients on the cell (`PeriodicFourier.lean`, `PeriodicMultipliers.lean`), the decomposition (10.28)–(10.30) with (10.32), (10.34) (`periodicHodge`, `PeriodicHodge.lean`), the periodic dual norm (`PeriodicDualNorm.lean`), the harmonic part (`Lemma108Harmonic.lean`), `∇·T` solenoidal (`PeriodicSkew.lean`); (10.33) by Lemma 1.13; see CORRESPONDENCE.md |
 | Lemma 10.9 |  | proved, on bounded open convex domains (`GeneralCoefficientField.lemma_10_9`, module `Ch10/Sec02/Lemma109.lean`; `S(U)`, `μ(U, p, q)`, `μ*(U, q*, p*)` and `J(U, X, X*)` of (10.15)–(10.20) are defined in `Ch10/Sec02/Quantities.lean`; see CORRESPONDENCE.md) |
 | Lemma 10.10 | Basic properties of J | proved, on bounded open convex domains, with (10.42)–(10.43) for `X* = 0`, resp. `X = 0` (the printed identities hold only then; in general the averages are `A*(U)⁻¹X* − X` and `A(U)X − X*`): (10.41) (`lemma_10_10_quadratic`, `lemma_10_10_posDef`), existence and a.e. uniqueness of the maximizer (`exists_isResponseMaximizer`, `isResponseMaximizer_unique`), (10.45)–(10.46) (`lemma_10_10_firstVariation`, `isResponseMaximizer_iff_firstVariation`, `lemma_10_10_quadraticResponse`) and (10.40) (`lemma_10_10_bounds`), module `Ch10/Sec02/Lemma1010.lean`; (10.44) for partitions into such domains (`lemma_10_10_subadditive`, module `Ch10/Sec02/Lemma1010Subadditivity.lean`); (10.42)–(10.43) (`lemma_10_10_fluxAverage`, `lemma_10_10_average`, and the general forms, module `Ch10/Sec02/Lemma1010Averages.lean`) |
 
@@ -445,7 +445,7 @@ No numbered result.
 | Theorem 10.11 |  | not started |
 | Lemma 10.12 |  | proved, on bounded open convex domains, for the Frobenius norm of `2d×2d` matrices and the open unit ball of `ℝ^{2d}` (`lemma_10_12`, module `Ch10/Sec03/Lemma1012.lean`; see CORRESPONDENCE.md) |
 | Lemma 10.13 |  | proved, for partitions into bounded open convex domains up to a null set (`lemma_10_13`, module `Ch10/Sec03/Lemma1013.lean`) |
-| Lemma 10.14 |  | not started |
+| Lemma 10.14 |  | proved (`lemma_10_14_holds`, module `Ch10/Sec03/Lemma1014.lean`), with `κ = log₃(1 − 9⁻ᵈ)⁻¹`; the proof is that of Lemma 2.13 |
 | Definition 10.15 |  | defined (`QSH.averagedBlockMatrix`, `Ā_U = E[A*⁻¹(U)]⁻¹`, module `Ch10/Sec03/Setting.lean`; the book prints `E[A⁻¹(U)]⁻¹`, see CORRESPONDENCE.md); symmetry, bounds and (10.52) proved (`averagedBlockMatrix_holds`, module `Ch10/Sec03/AveragedBlockMatrix.lean`) |
 | Lemma 10.16 |  | not started |
 | Lemma 10.17 |  | not started |
