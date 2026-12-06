@@ -22,20 +22,20 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 13 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 15 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 11 | 0 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 15 | 1 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **107** | **19** |
+| | **Total** | **226** | **113** | **24** |
 
 ## Front matter
 
@@ -128,7 +128,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 3.8 | Higher regularity theory | in progress (case `k = 1`, the classification of `A₁`, proved as `firstOrderLiouville` from the harmonic approximation on ellipsoids `harmonicApproximation`; the case `k = 0`, (i)₀–(iii)₀ from Theorem 3.3, as `theorem_3_8_zero`, module `Ch03/Sec03/Theorem38Base.lean`; the implication (3.48) for every `k`, deterministic, from (3.50) and (ii)_k, as `implication_348`, module `Ch03/Sec03/Implication348.lean`, and (3.50) above the random scale of Proposition 3.2 with its combination with (3.48), `equation_3_50` and `implication_348_random`, module `Ch03/Sec03/Equation350.lean`, and (3.52), Step 1 of (3.46), `equation_3_52`, module `Ch03/Sec03/Equation352.lean`, and (3.53), `bound_353`, module `Ch03/Sec03/Bound353.lean`, with the reduction to homogeneous `q`, `homogeneousComponent_mem_harmonicPolys`, (3.46) for homogeneous `q`, `implication_346_homogeneous`, module `Ch03/Sec03/Implication346.lean`, with the limit of Step 2 without compactness, `solution_limit`, and statement (ii)₁ above a random scale, `theorem_3_8_ii_one`, module `Ch03/Sec03/Theorem38IIOne.lean`, and the estimate (iii')₁, `theorem_3_8_iii_prime_one`, module `Ch03/Sec03/Theorem38IIIPrimeOne.lean`, and statement (i)₁ above a random scale, (3.47) for `k = 1`, `theorem_3_8_i_one`, module `Ch03/Sec03/Theorem38IOne.lean`, with the growth iteration `exists_dot_growth`, module `Ch03/Sec03/GrowthIteration.lean`, and the linear functions of `Ch03/Sec03/LinearCoefficients.lean`, and statement (ii)₂ above a random scale, `theorem_3_8_ii_two`, module `Ch03/Sec03/Theorem38IITwo.lean`, and the estimate (iii')₂, `theorem_3_8_iii_prime_two`, through (3.48) above a random scale for every `k`, `iii_prime_of_ii`, modules `Ch03/Sec03/Theorem38IIIPrimeOne.lean` and `Ch03/Sec03/Theorem38IIIPrimeTwo.lean`, and statement (i)₂ above a random scale, `theorem_3_8_i_two`, through (3.47) for every `k ≥ 1`, deterministic, `implication_347`, module `Ch03/Sec03/Theorem38ITwo.lean`, with the growth iteration for every `k`, `exists_homogeneous_growth`, module `Ch03/Sec03/GrowthIterationHigher.lean`, and statement (iii)₁ above a random scale, `theorem_3_8_iii_one`, through (3.49) for every `k`, deterministic, `implication_349`, module `Ch03/Sec03/Theorem38IIIOne.lean`, and statements (i)_k, (ii)_k and (iii)_k for every `k` by induction over `k`, `theorem_3_8`, module `Ch03/Sec03/Theorem38AllK.lean`, with a random scale depending on `k`; not proved: the dimension formula (3.42) for every `k`, and one random scale `X_s` for all `k` (the scale and the exponent here depend on `k`); see CORRESPONDENCE.md) |
+| Theorem 3.8 | Higher regularity theory | in progress (case `k = 1`, the classification of `A₁`, proved as `firstOrderLiouville` from the harmonic approximation on ellipsoids `harmonicApproximation`; the case `k = 0`, (i)₀–(iii)₀ from Theorem 3.3, as `theorem_3_8_zero`, module `Ch03/Sec03/Theorem38Base.lean`; the implication (3.48) for every `k`, deterministic, from (3.50) and (ii)_k, as `implication_348`, module `Ch03/Sec03/Implication348.lean`, and (3.50) above the random scale of Proposition 3.2 with its combination with (3.48), `equation_3_50` and `implication_348_random`, module `Ch03/Sec03/Equation350.lean`, and (3.52), Step 1 of (3.46), `equation_3_52`, module `Ch03/Sec03/Equation352.lean`, and (3.53), `bound_353`, module `Ch03/Sec03/Bound353.lean`, with the reduction to homogeneous `q`, `homogeneousComponent_mem_harmonicPolys`, (3.46) for homogeneous `q`, `implication_346_homogeneous`, module `Ch03/Sec03/Implication346.lean`, with the limit of Step 2 without compactness, `solution_limit`, and statement (ii)₁ above a random scale, `theorem_3_8_ii_one`, module `Ch03/Sec03/Theorem38IIOne.lean`, and the estimate (iii')₁, `theorem_3_8_iii_prime_one`, module `Ch03/Sec03/Theorem38IIIPrimeOne.lean`, and statement (i)₁ above a random scale, (3.47) for `k = 1`, `theorem_3_8_i_one`, module `Ch03/Sec03/Theorem38IOne.lean`, with the growth iteration `exists_dot_growth`, module `Ch03/Sec03/GrowthIteration.lean`, and the linear functions of `Ch03/Sec03/LinearCoefficients.lean`, and statement (ii)₂ above a random scale, `theorem_3_8_ii_two`, module `Ch03/Sec03/Theorem38IITwo.lean`, and the estimate (iii')₂, `theorem_3_8_iii_prime_two`, through (3.48) above a random scale for every `k`, `iii_prime_of_ii`, modules `Ch03/Sec03/Theorem38IIIPrimeOne.lean` and `Ch03/Sec03/Theorem38IIIPrimeTwo.lean`, and statement (i)₂ above a random scale, `theorem_3_8_i_two`, through (3.47) for every `k ≥ 1`, deterministic, `implication_347`, module `Ch03/Sec03/Theorem38ITwo.lean`, with the growth iteration for every `k`, `exists_homogeneous_growth`, module `Ch03/Sec03/GrowthIterationHigher.lean`, and statement (iii)₁ above a random scale, `theorem_3_8_iii_one`, through (3.49) for every `k`, deterministic, `implication_349`, module `Ch03/Sec03/Theorem38IIIOne.lean`, and statements (i)_k, (ii)_k and (iii)_k for every `k` by induction over `k`, `theorem_3_8`, module `Ch03/Sec03/Theorem38AllK.lean`, with a random scale depending on `k`; and, as in the first paragraph of Remark 3.13, (i)₁–(iii)₁ on balls centred at a lattice point, `theorem_3_8_i_one_lattice`, `theorem_3_8_ii_one_lattice`, `theorem_3_8_iii_one_lattice`, module `Ch03/Sec03/Theorem38Lattice.lean`, with the translation of the statements, module `Ch03/Sec03/Theorem38Translate.lean`, and on balls centred at every `x ∈ ℝ^d` with one jointly measurable scale `X(a, x)`, `theorem_3_8_i_one_at`, `theorem_3_8_ii_one_at`, module `Ch03/Sec03/Theorem38Round.lean`, and `theorem_3_8_iii_one_at`, module `Ch03/Sec03/Theorem38RoundIII.lean` (the 2-Lipschitz regularity (3.84) of the scale is not part of them); not proved: the dimension formula (3.42) for every `k`, and one random scale `X_s` for all `k` (the scale and the exponent here depend on `k`); see CORRESPONDENCE.md) |
 | Lemma 3.9 |  | not started |
 | Corollary 3.10 | Higher regularity theory, generalized | not started |
 
@@ -178,7 +178,7 @@ No numbered result.
 | Definition 4.2 | Nondegeneracy at Ψ | defined (`J1Nondegenerate`, module `Ch04/Sec01/Lemma44.lean`) |
 | Proposition 4.3 |  | proved, from Proposition 3.21, with an explicit constant (`flucEstimateAt_of_gaussianCorrectorRate`, `proposition43_at`) and with constants chosen before the law for bounded jointly measurable versions of `J₁` (`uniformBaseFluctuation_holds`); see CORRESPONDENCE.md |
 | Lemma 4.4 | Basic properties of J₁ | proved, almost surely, for the masks `Ψ ≥ 0` with `∫ Ψ = 1` on which the gradients of `A₁` form a `d`-dimensional subspace of `L²(Ψ)` (`J1Mask`, which holds almost surely for the heat kernel masks, `ae_j1Mask_heatKernel`), with the constants `16` and `16 Λ` in (4.17)–(4.18) and the factor `½` in the left inequality of (4.15) (`lemma_4_4`, module `Ch04/Sec01/Lemma44.lean`); see CORRESPONDENCE.md |
-| Definition 4.5 | Minimal scale 𝒴ₛ | not started (it is the maximum of the minimal scales of Theorem 3.8 and Propositions 3.21 and 4.3; Theorem 3.8 is proved only for `k = 1`) |
+| Definition 4.5 | Minimal scale 𝒴ₛ | defined (`IsMinimalScale P S s δ μ C Y`: `Y(a, x) ≥ 1` jointly measurable, `O_s(C)` at every `x`, and `r ≥ Y(a, x)` gives the conclusions of Theorem 3.8 (i)₁–(iii)₁ on balls centred at `x`, of Proposition 3.21 and of Proposition 4.3 at `Φ_{x,r}`; existence with the exponents and the constant chosen before the law, `exists_isMinimalScale`, module `Ch04/Sec01/Definition45.lean`; the inclusions (4.25), `gradA1Ball_inclusions`, module `Ch04/Sec01/MinimalScaleInclusions.lean`; the bound (4.24) is `OsBound.indicator_le_of`; see CORRESPONDENCE.md) |
 
 ### 4.2 The Additive Structure of J₁, module `Ch04/Sec02AdditiveStructureOfJ1.lean`
 
@@ -196,8 +196,8 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 4.13 |  | proved, from `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`, with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations` with Proposition 3.21 and the expectations (1)); see CORRESPONDENCE.md |
-| Lemma 4.14 |  | not started |
+| Lemma 4.13 |  | proved, from `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`, with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations` with Proposition 3.21 and the expectations (1)); and the printed form (4.34), the supremum `H_r(z)` over `A₁(Φ_{z,r})` of `|∫Φ_{z,r}(a − ā)∇u|`, `commutatorSup`, `lemma_4_13`, module `Ch04/Sec03/Lemma413Sup.lean`; see CORRESPONDENCE.md |
+| Lemma 4.14 |  | proved (`lemma_4_14`: (4.45), `0 ≤ H_r(x) ≤ C` for every coefficient field and `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `u ∈ A₁` and `ψ ∈ H¹` with compact support; modules `Ch04/Sec03/Lemma414.lean`, `Ch04/Sec03/Lemma414Bound.lean`, `Ch04/Sec03/Lemma414Flux.lean`, `Ch04/Sec03/Lemma414Gradient.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.15 |  | not started |
 | Lemma 4.16 |  | not started |
 | Lemma 4.17 |  | not started |
@@ -289,10 +289,10 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.4 | Quantitative two-scale expansion | not started |
-| Lemma 6.7 |  | not started |
-| Lemma 6.8 |  | not started |
-| Lemma 6.9 |  | not started |
+| Theorem 6.4 | Quantitative two-scale expansion | in progress (statement `theorem_6_4_statement`, module `Ch06/Sec02/Statements.lean`, deterministic, with the factor `1 + X_{ε,p}` (erratum); see CORRESPONDENCE.md) |
+| Lemma 6.7 |  | in progress (statement `lemma_6_7_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
+| Lemma 6.8 |  | in progress (statement `lemma_6_8_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
+| Lemma 6.9 |  | in progress (statement `lemma_6_9_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
 
 ### 6.3 Two-Scale Expansions for the Dirichlet Problem, module `Ch06/Sec03TwoScaleExpansionForDirichletProblem.lean`
 
@@ -442,20 +442,20 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 10.11 |  | not started |
+| Theorem 10.11 |  | proved (`theorem_10_11`, module `Ch10/Sec03/Theorem1011.lean`), from the decay of `E[J(□_n, X, ĀX)]` (Lemma 10.16 and the iteration), Lemma A.7 for the subadditive, stationary, local `J(□_n, X, ĀX)`, and the comparison of `J` with its diagonal (`Ch10/Sec03/JComparison.lean`) |
 | Lemma 10.12 |  | proved, on bounded open convex domains, for the Frobenius norm of `2d×2d` matrices and the open unit ball of `ℝ^{2d}` (`lemma_10_12`, module `Ch10/Sec03/Lemma1012.lean`; see CORRESPONDENCE.md) |
 | Lemma 10.13 |  | proved, for partitions into bounded open convex domains up to a null set (`lemma_10_13`, module `Ch10/Sec03/Lemma1013.lean`) |
 | Lemma 10.14 |  | proved (`lemma_10_14_holds`, module `Ch10/Sec03/Lemma1014.lean`), with `κ = log₃(1 − 9⁻ᵈ)⁻¹`; the proof is that of Lemma 2.13 |
 | Definition 10.15 |  | defined (`QSH.averagedBlockMatrix`, `Ā_U = E[A*⁻¹(U)]⁻¹`, module `Ch10/Sec03/Setting.lean`; the book prints `E[A⁻¹(U)]⁻¹`, see CORRESPONDENCE.md); symmetry, bounds and (10.52) proved (`averagedBlockMatrix_holds`, module `Ch10/Sec03/AveragedBlockMatrix.lean`) |
-| Lemma 10.16 |  | not started |
-| Lemma 10.17 |  | not started |
+| Lemma 10.16 |  | proved (`lemma_10_16_holds`, module `Ch10/Sec03/Lemma1016.lean`), with `X* = Ā_n X`; the `Ĥ⁻¹` estimate of `S` (the analogue of Lemma 2.15) is `hatNegativeEstimate_holds` (`Ch10/Sec03/HatNegativeEstimate.lean`), and the iteration to `E[J(□_n, X, ĀX)] ≤ C 3^{-nα}` is `expected_blockJ_decay_of_lemma_10_16` (`Ch10/Sec03/ExpectedDecay.lean`); see CORRESPONDENCE.md |
+| Lemma 10.17 |  | proved (`lemma_10_17_holds`, module `Ch10/Sec03/Lemma1017.lean`), with the constant of (10.55) restored and the lower bound `|ξ|² ≤ ξ·aξ` by an energy argument (see CORRESPONDENCE.md); (10.60) by Proposition 10.3 and the Dirichlet problem (`exists_affineDirichlet_solution`, `Ch10/Sec02/DirichletProblem.lean`) |
 
 ### 10.4 Quantitative Homogenization of the Dirichlet Problem, module `Ch10/Sec04QuantitativeDirichletHomogenization.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 10.19 | Weak convergence of (S, AS) | not started |
-| Theorem 10.20 |  | not started |
+| Proposition 10.19 | Weak convergence of (S, AS) | proved (`proposition_10_19`, module `Ch10/Sec04/Proposition1019.lean`; statement `proposition_10_19_statement` in `Ch10/Sec04/Statements.lean`: (10.62) with `S(X, X*) = Ā⁻¹X* − X` (`effectiveMeanVec`) and the unsquared `Ĥ̲⁻¹(□_m)` norms, in the form of `theorem_2_17`; by the route of Theorem 2.17 with the entrywise rate of Theorem 10.11; see CORRESPONDENCE.md for the errata) |
+| Theorem 10.20 |  | in progress (statement `theorem_10_20_statement`, module `Ch10/Sec04/Statements.lean`, in the form of `theorem_2_18_of_isLipschitzDomain` with `ā` the matrix of Lemma 10.17; see CORRESPONDENCE.md) |
 
 ## Chapter 11: Nonlinear Equations
 

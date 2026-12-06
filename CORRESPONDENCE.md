@@ -799,6 +799,39 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   the book's Lemma 3.17. A scale shared with all orders of
   Theorem 3.8 remains open.
 
+## Section 6.2: Theorem 6.4 and Lemmas 6.7–6.9, statements (`Ch06/Sec02/Statements.lean`)
+
+- The four results are stated deterministically, as their proofs are: for a coefficient field `a`, a
+  symmetric matrix `ā` with `|ξ|² ≤ ξ·āξ ≤ Λ|ξ|²` (Theorem 6.4) and correctors and flux correctors given as
+  data (`QSH.CorrectorData a ā`: for each unit slope `e`, `φ_e ∈ H¹_loc` with `−∇·a(e + ∇φ_e) = 0`, and a
+  skew `S_e` with entries in `H¹_loc` and `∇·S_e = a(e + ∇φ_e) − āe`, the identity (6.6)). The link with
+  the random correctors (Lemma 6.1, Proposition 6.2) is a separate statement.
+- **Erratum (6.24), p. 252.** The right side is `C ε^α (1 + X_{ε,p}) ‖u‖_{W^{1+α,p}(ℝ^d)}`, not
+  `C ε^α X_{ε,p} ‖u‖`: the book's proof (AKM 16108–16140) bounds the term `(a^ε − ā)∇(u − ζ_ε ∗ u)` of (6.28)
+  by `C ε^α ‖u‖` with no factor `X_{ε,p}`. For the laminate `a = (1 + ½ sin(2πx₁/ℓ)) I` and
+  `u = λ^{1+α} cos(2πx₁/λ) χ`, `λ = ℓε`, the left side is of order `λ^α` while `X_{ε,p} = O(ℓ)`, so the printed
+  form fails for `α < 1` as `ℓ → 0`. Remark 6.5, (6.25)–(6.26), and the uses through (6.26) are unchanged,
+  since `X_{ε,p}` is of order one (`|log ε|^{1/2}` in `d = 2`). Direct later uses of (6.24): (6.56) in the
+  proof of Theorem 6.11 goes through the `O_s` bound and is unchanged; Proposition 7.17 generalizes (6.24)
+  with its own `Z_{ε,p,q}` and is to be checked in the same way.
+- (6.28) prints `a_{ij} − ā_{ij}` in the first term; it is read `a^ε_{ij} − ā_{ij}`, as in the proof of
+  Lemma 6.7 (`QSH.twoScaleFlux`).
+- (6.32) is stated for the seminorm `[ζ_ε ∗ g]_{W^{β,p}(U)}`: with the norm `‖ζ_ε ∗ g‖_{W^{β,p}(U)}` it fails
+  for a nonzero constant `g` (the left side is positive, the right side zero); Step 2 of the printed proof
+  treats the seminorm.
+- (6.23): `X_{ε,p}` (`QSH.twoScaleX`) is summed over `z ∈ εℤ^d ∩ (B₁ + ε□₀)` instead of `εℤ^d ∩ B₁`, as in
+  Lemma 6.9 applied with `U = B₁` (the cubes `z + ε□₀`, `z ∈ B₁`, do not cover `B₁`); this only enlarges
+  `X_{ε,p}`, so the statement is slightly weaker than the print. The norms of `S^ε_e` and `φ^ε_e` on the
+  cubes `z + 2ε□₀` are the normalized `L̲²` norms (scaling and Remark 6.5 require them), and the norm of a
+  matrix is the sum of the norms of its entries (equivalent up to `C(d)`).
+- Other choices: `u ∈ H¹_loc(ℝ^d)` in Lemma 6.7 (the print: `H¹(ℝ^d)`; Theorem 6.4 applies it to
+  `W^{1+α,p}(ℝ^d)`, `p > 2`, which is not inside `L²(ℝ^d)`), and its conclusion includes the existence of
+  the weak gradient of `w^ε`; `ε > 0` arbitrary in Lemmas 6.7–6.9 and `ε ∈ (0, 1/2]` in Theorem 6.4;
+  `p = ∞` allowed in Lemmas 6.8–6.9 (Theorem 6.4 uses it), with the exponent `2p/(p − 2)` read as `2`;
+  `[g]_{W^{α,p}}` is (B.2) for `0 < α < 1` (with its factor `1 − α`), the `L^p` norm for `α = 0` and the
+  `L^p` norm of the gradient for `α = 1` (`QSH.sobolevSeminorm`); the hypotheses of Lemmas 6.8–6.9 are
+  taken on `U + 3ε□₀`, where their right sides live; the `H⁻¹(B₁)` norm is the normalized one of (0.29).
+
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
 - Lean: `ae_exists_harmonicA1_correctedAffine` (corrected affine functions belong to `A₁`),
@@ -1068,6 +1101,72 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   (0.10)–(0.11) has homogenization data, and `blockCLT_of_uniformAdditivity` and its two
   companions (`Ch05/Sec04/BlockEstimatesFromCorrectors.lean`) give Lemma 5.29 (i)–(iii) from
   Theorem 4.6 (i) with constants uniform over the laws.
+
+## Remark 3.13: Theorem 3.8 for `k = 1` on balls centred at other points (`Ch03/Sec03/Theorem38Translate.lean`, `Ch03/Sec03/Theorem38Lattice.lean`, `Ch03/Sec03/Theorem38Round.lean`, `Ch03/Sec03/Theorem38RoundIII.lean`)
+
+- Lean: `QSH.theorem_3_8_i_one_lattice`, `QSH.theorem_3_8_ii_one_lattice` and
+  `QSH.theorem_3_8_iii_one_lattice` are `theorem_3_8_i_one`, `theorem_3_8_ii_one` and
+  `theorem_3_8_iii_one` on balls centred at a lattice point `z`, above the scale `X ∘ T_z`, with
+  the same exponent and constants (the event depends on `z`).
+  `QSH.theorem_3_8_i_one_at`, `QSH.theorem_3_8_ii_one_at` and `QSH.theorem_3_8_iii_one_at` hold on
+  balls centred at every `x ∈ ℝ^d` above one jointly measurable scale `X(a, x) ≥ 1` with
+  `X(·, x) = O_s(C)` for every `x`, on one event for all `x`; the constants are chosen before the
+  law. This is the first paragraph of Remark 3.13 (Section 3.3).
+- Difference: the stationarity of the law is only under the shifts by `ℤ^d`, so the scale at `x`
+  is built from the nearest lattice point `v`: `X(a, x) = 2 max(X₀(T_v a), √d)` for (i)₁ and (ii)₁
+  and `4 max(X_i(T_v a), X_iii(T_v a), c₀)` for (iii)₁, and the estimates at `x` follow from those
+  at `v` by comparing `B_r(x)` with `B_{r±|x−v|}(v)` (`QSH.scalarRms_iii_round` for (iii)₁, with the
+  doubling estimate `QSH.scalarRms_growth_of_close`). This is the book's comparison
+  `X̃(x) ≤ 2 + √d + X_s(⌊x⌉)`. The scale is constant on the cells of the lattice rounding, so the
+  2-Lipschitz regularity (3.84), `|X(x) − X(y)| ≤ 2|x − y|`, is NOT part of these statements.
+  Before anything uses (3.84) (for example the scale of Theorem 7.1 in Section 7.1), the book's
+  infimum construction `inf_y (X(y) + 2|x − y|)` has to be added on top of this scale.
+
+## Section 4.1: the inclusions (4.25) (`Ch04/Sec01/MinimalScaleInclusions.lean`)
+
+- Lean: `QSH.gradA1Ball a z r` is `∇A₁(z, r) = {∇w : w ∈ A₁, ‖∇w‖_{L²(Φ_{z,r})} ≤ 1}`, with the
+  integrability of `Φ_{z,r}|∇w|²` as part of the condition (the Bochner integral of a
+  non-integrable function is `0`). `QSH.gradA1Ball_inclusions`: on the event of the Gaussian
+  average bounds (3.101)–(3.103) at `(z, r)` with `ε ≤ 1/4`, under (4.12)
+  (`GradientsOfA1AreCorrected`) and `I ≤ ā ≤ ΛI`, the corrected fields `ξ + ∇φ_ξ` with
+  `|ξ| ≤ 1/(Λ + 1)` lie in `∇A₁(z, r)`, and every element of `∇A₁(z, r)` is `ξ + ∇φ_ξ` almost
+  everywhere for some `|ξ| ≤ √(2Λ)`, which is (4.25).
+- Difference: the book obtains the first inclusion from (3.86) and (3.101); here both come from
+  the energy bound (3.103) and the ellipticity of `a` and `ā`. The bound (4.24) of the indicator
+  `1{𝒴ₛ ≥ r}` is `QSH.OsBound.indicator_le_of` (`AppA/OsNotation.lean`).
+
+## Section 4.3: Definition 4.5, Lemma 4.13 in the printed form and Lemma 4.14 (`Ch04/Sec01/Definition45.lean`, `Ch04/Sec03/Lemma413Sup.lean`, `Ch04/Sec03/Lemma414*.lean`)
+
+- Definition 4.5: `QSH.IsMinimalScale P S s δ μ C Y` records what the book uses of `𝒴ₛ(x)`: `Y` is
+  jointly measurable in `(a, x)`, at least `1` and `O_s(C)` at every `x`, `S.homogenized = ā`, and
+  `r ≥ Y(a, x)` gives Theorem 3.8 (i)₁–(iii)₁ on balls centred at `x` (one null set for all `x`),
+  Proposition 3.21 ((3.101)–(3.103) at `Φ_{x,r}`) and Proposition 4.3 at `Φ_{x,r}` (a null set
+  for each `x`). `QSH.exists_isMinimalScale` gives one with `δ, μ, C` chosen before the law.
+  Differences: Theorem 3.8 enters with `k = 1` only (if Lemma 4.21 needs `m > 1`, its proof takes
+  the maximum with the scale of Theorem 3.8 at `m`); (4.12) is not a field (it holds almost surely
+  with no scale, `ae_gradientsOfA1AreCorrected_of_liouville`); the 2-Lipschitz regularity (3.84) is
+  not a field (see Remark 3.13 above).
+- Lemma 4.13, printed form (4.34): `QSH.commutatorSup a A z r` is `H_r(z)`, the supremum over
+  `w ∈ A₁` with `‖∇w‖_{L²(Φ_{z,r})} ≤ 1` (integrable energy) of `|∫Φ_{z,r}(a − A)∇w|`;
+  `QSH.lemma_4_13`: under `Fluc(s, α)` for a bounded jointly measurable version of `J₁`,
+  `H_r(z) = O_s(C r^{-α})` for every `z` and `r ≥ 1`. Proof: the book's Step 3 on top of the
+  corrected-coordinate estimate (Steps 1, 2 and 4, `exists_uniform_commutator_linear`): above the
+  scale, (4.25) reduces the supremum to the corrected fields with `|ξ| ≤ √(2Λ)`
+  (`QSH.commutatorSup_le_of_gaussianAverageBounds`); below it, `H_r(z) ≤ 2Λ` for every coefficient
+  field (`QSH.commutatorSup_le`) and (4.24). The scale used is the part of `𝒴_{sα}(z)` that Step 3
+  needs, the scale of Proposition 3.21 at the exponent `sα`. The bound is `AEOsBound` (the
+  measurability of a supremum over the uncountable `A₁` is only almost sure, as in Remark 5.17).
+- Lemma 4.14: `QSH.lemma_4_14`, (4.45) with `0 ≤ H_r(x) ≤ C` for every coefficient field and
+  `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `r ≥ 1`, `u ∈ A₁` and `ψ ∈ H¹(ℝ^d)`
+  with compact support and weak gradient `g`, with the integrability of the right side stated. The
+  steps the book leaves implicit are separate lemmas: the Gaussian energy of `u ∈ A₁` is finite at
+  every centre for every coefficient field (`QSH.HarmonicA1.integrable_heatKernel_mul_euclideanSq_grad`,
+  from the growth of `u` and Caccioppoli), `∇(u ∗ Φ_r) = (∇u) ∗ Φ_r`
+  (`QSH.HarmonicA1.gradient_heat_convolution`), `∫ g · ((a∇u) ∗ Φ_r) = 0`
+  (`QSH.HarmonicA1.integral_dot_heat_average_flux_eq_zero`), the scaling bound
+  `|∫Φ_{x,r}(a − A)∇u| ≤ ‖∇u‖_{L²(Φ_{x,r})} H_r(x)` (`QSH.HarmonicA1.euclideanNorm_integral_sub_mulVec_le`),
+  and the measurability of `x ↦ H_r(x)` (`QSH.measurable_commutatorSup`, a supremum of continuous
+  functions).
 
 ## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`)
 
@@ -2425,6 +2524,40 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `τ_n ≥ 0` and `τ_n` is bounded by the decrease of the expected quadratic forms on a basis.
 - (10.52) (`Ch10/Sec03/AveragedBlockMatrix.lean`): `Ā_U` is symmetric and bounded, and `Ā_U⁻¹X* = E ⨍_U S(·, U, 0, X*)`.
 
+## Section 10.4: Proposition 10.19 and Theorem 10.20, statements (`Ch10/Sec04/Statements.lean`)
+
+- **Erratum (10.62), p. 412-413: the sign of `S(X, X*)`.** The book defines `S(X, X*) := X − Ā⁻¹X*`
+  (AKM 25402). By (10.41) the averages of the maximizer are `⨍_U S(·, U, X, X*) = A*(U)⁻¹X* − X` and
+  `⨍_U AS(·, U, X, X*) = X* − A(U)X` (`lemma_10_10_average_fst_general`, `lemma_10_10_average_snd_general`,
+  `lemma_10_10_fluxAverage_general`), whose limits are `Ā⁻¹X* − X` and `X* − ĀX = Ā(Ā⁻¹X* − X)`; with the
+  printed sign (10.62) cannot hold. The corrected constant `S(X, X*) := Ā⁻¹X* − X` (`QSH.effectiveMeanVec`)
+  has the sign of (2.66) (`ā⁻¹q − p`) and gives `∇u_{e,n} ≈ e` in (10.66) from (10.63)–(10.65).
+- **Erratum (10.62), p. 413: unsquared norms.** (10.62) is printed with squared `Ĥ⁻¹(□_m)` norms, but its
+  right side `C 3^{m−mα(d−s)} + O₁(C 3^{m−ms})` has the scaling of the norms themselves (the `Ĥ̲⁻¹(□_m)`
+  norm of a bounded field is of order `3^m`), as in (2.66), the model the book cites, and as used in
+  (10.66). The statement bounds the unsquared norms.
+- Lean: `QSH.proposition_10_19_statement` in the form of `QSH.theorem_2_17`: `d ≥ 2`, `α ∈ (0, 1/d]`
+  chosen before `s`, and one random variable `Y ≤ O₁(C 3^{m−ms})` for every `X, X* ∈ B₁`, every field and
+  every maximizer (the `Ĥ⁻¹` norm of a maximizer is not known to be measurable). The field
+  `AS(·, □_m, X, X*)` is `A(x)S(x)` with `A(x)` the block matrix of (10.19) (`blockMatrixField`), and the
+  norm of an `ℝ^{2d}`-valued field is the sum of the norms of its two blocks (`hatNegativeBlockNorm`).
+- Proof of Proposition 10.19 (`QSH.proposition_10_19`, `Ch10/Sec04/Proposition1019.lean`): the book's
+  "see the proof of Theorem 2.17", line by line. The entrywise rate of the coarse matrices
+  `|A(□_n) − Ā| + |A*(□_n)⁻¹ − Ā⁻¹| ≤ C 3^{−nα(d−s)} + O₁(C 3^{−ns})` comes from Theorem 10.11 by polarization of
+  `J` (`coarseMatrix_entrywise_rate`, `EntrywiseRate.lean`) and replaces Theorem 2.4; the block coarse deviation
+  `E₁₀(m)` and its `O₁` bound (`CoarseDeviation.lean`) replace (1.39) and its bound; the deterministic bound
+  (2.67) becomes `blockHat_responseMaximizer_le` (`MaximizerHatBound.lean`), from the block multiscale Poincaré
+  inequality (`hatNegativeBlockNorm_sq_le`) and the cell averages of `S` and of the flux `AS`
+  (`FluxCellAverages.lean`). The exponent is `α = min(α₀/4, 1/(2(2d − 1)))` with `α₀` of Theorem 10.11, as in
+  Theorem 2.17.
+- Lean: `QSH.theorem_10_20_statement` in the form of `QSH.theorem_2_18_of_isLipschitzDomain`: a bounded
+  Lipschitz domain `U ⊆ □_0` instead of `U ⊆ B₁` (equivalent up to constants by the scaling `x ↦ x/2`,
+  `ε ↦ ε/2`), `β` chosen after `U` and `δ` (the book: `β(δ, d, Λ)`), the solutions given as hypotheses,
+  the estimate for almost every field with `X ≥ 0`, `X ≤ O₁(C)`, the normalized `Ĥ̲⁻¹(U)` norms (which
+  dominate the `H̲⁻¹(U)` norms of the print). The matrix `ā` is quantified as every matrix represented by
+  `½ (p, q)·Ā(p, q)` in the sense of Definition 10.2 (the conclusion of Lemma 10.17,
+  `lemma_10_17_statement`); it exists (`lemma_10_17_holds`) and is unique.
+
 ## Section 10.2: Lemma 10.8, the periodic route (`Ch10/Sec02/Periodic*.lean`)
 
 - The book takes the mean-zero periodic solutions of (10.28)–(10.29) on a cube containing `U`. The cube is the cell
@@ -2443,6 +2576,25 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - Lemma 10.14 (`Ch10/Sec03/Lemma1014.lean`): one variance, as in the statement; the averages of `S` are
   `A*(□_m)⁻¹X* − X` by (10.43), and the proof is that of Lemma 2.13 (comparison with the subcube averages by Lemma 10.13,
   independence of opposite corner subcubes, the recursion `σ_{m+1} ≤ (1 − 9⁻ᵈ)σ_m + Cτ_m`).
+- Lemma 10.16 (`Ch10/Sec03/Lemma1016.lean`), with `X* = Ā_n X` as printed. The `Ĥ⁻¹` estimate of `S(·, □_{n+1})` used in its
+  proof (`hatNegativeEstimate_holds`, the analogue of Lemma 2.15) bounds the lower integral `∫⁻` of the squared `Ĥ⁻¹` norm,
+  through a measurable integrable majorant, so that no measurable choice of the maximizers is needed. `J(□_n, X, Ā_nX)`
+  is bounded by `⨍_{□_n}|S|²`, Lemma 10.8 on `□_{n+1}` and the comparison of `S(□_n)` with `S(□_{n+1})` by `τ_n`
+  (`Lemma1016Pieces.lean`).
+- The iteration after Lemma 10.16 (`expected_blockJ_decay_of_lemma_10_16`): `F_n = Σ_α ½ e_α·(E[A(□_n)] − Ā_n)e_α`
+  decreases by at least `cτ_n` and the recursion gives `E[J(□_n, X, ĀX)] ≤ C 3^{-nα}`. The passage from `Ā_n` to the
+  limit `Ā` uses `Ā_n ≤ Ā ≤ E[A(□_n)]` in the Loewner order (monotone limits).
+- Theorem 10.11 (`theorem_10_11`), (10.49) with `α = α₀/(2d + α₀)` independent of `s`. Lemma A.7 applies to the bounded,
+  stationary, `F(□_n)`-measurable and subadditive `J(□_n, e_α, Āe_α)`; the comparison of `J(□_n, X, X*)` with `J(X, X*)`
+  goes through the trace `Σ_α J(□_n, e_α, Āe_α)`, which bounds `sup_{X ∈ B₁} J(□_n, X, ĀX)`, and the tangent bound
+  `√W ≤ t + (W − t²)/(2t)`. Since `Ā` is only known to lie between `C⁻¹` and `C`, the comparison is applied with the
+  ellipticity constant `max(Λ, C)` (`relaxEllipticity`).
+- Lemma 10.17 (`lemma_10_17_holds`). (10.55) is printed as `|aξ| ≤ |ξ|`; the sentence says "there exists `C`", and the
+  proved bound is `|aξ| ≤ C|ξ|`. The lower bound `|ξ|² ≤ ξ·aξ` needs one more step than printed: an energy inequality for
+  `A(∇u, g)` with a parameter, averaged by Jensen, which passes to `Ā` in the limit. (10.60) is the book's argument: the
+  solution of the Dirichlet problem with affine data `p*·x` (`exists_affineDirichlet_solution`, by Lax–Milgram for the
+  field, which need not be symmetric) gives the pair `(∇u, a∇u)` in (10.16), and Proposition 10.3 gives
+  `μ*(□_n, q*, p*) ≥ q*·p*`. The limit `E[A*(□_n)⁻¹] → Ā⁻¹` is Theorem 10.11.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 
@@ -2662,7 +2814,8 @@ side is $O(L^{-2})$.
   estimate holds for almost every coefficient field: `X` is the sum over the scales `m` given by
   Lemma A.4 (`osBound_integral` for the counting measure on `ℕ`), which is finite almost surely, as in
   the book's proof; (iii) the norms are the normalized norms, as in Theorem 1.17, with values in
-  `[0, ∞]`.
+  `[0, ∞]`; (iv) `U ⊆ □_0` instead of `U ⊆ B₁` is equivalent up to constants: the scaling `x ↦ x/2`,
+  `ε ↦ ε/2` maps a domain in `B₁` into `B_{1/2} ⊆ □_0`.
 - Proof: the book's. Theorem 1.17, (1.57) and `E(m) ≤ (9/4) C(d, Λ)` (`coarseDeviation_le_structural`)
   give, for every `r ∈ (0, 1)`, the bound (2.73) by `‖∇f‖² (K₁ r^{β₁} + K₂ r^{-4-d} (3^{-2m} + E(m))^{1/2})`
   (`exists_dirichlet_bound`; the book has `r^{-6-d}`; squaring the factor `r^{-2-d/2}` of (1.59)

@@ -13,7 +13,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 4.3, Lemma 4.13, (4.34):
 `sup_{u ∈ A₁(z,r)} |∫ Φ_{z,r} (a - ā) ∇u| = O_s(C r^{-α})` for every `z` and `r ≥ 1`, under
 `Fluc(s, α)` with `s ∈ (0, 2)` and `α ∈ (0, d/2]` ((4.32), (4.33)). Here
-`A₁(z, r) = {u ∈ A₁ : ‖∇u‖_{L²(Φ_{z,r})} ≤ 1}` (AKM.txt 8360) and the supremum is
+`A₁(z, r) = {u ∈ A₁ : ‖∇u‖_{L²(Φ_{z,r})} ≤ 1}` and the supremum is
 `commutatorSup a ā z r`.
 
 The commutator estimate for the corrected coordinates `eⱼ + ∇φ_{eⱼ}`
@@ -21,7 +21,7 @@ The commutator estimate for the corrected coordinates `eⱼ + ∇φ_{eⱼ}`
 `exists_uniform_commutator_linear`) is Steps 1, 2 and 4 of the book's proof. This file adds
 Step 3, the passage to the supremum over `A₁(z, r)`:
 
-* `commutatorSup_le`: the deterministic bound `commutatorSup ≤ 2Λ` ((4.15)), for every
+* `commutatorSup_le`: the deterministic bound `commutatorSup ≤ 2Λ` (used for `r < r₀` in the proof of Lemma 4.13), for every
   coefficient field;
 * `commutatorSup_le_of_gaussianAverageBounds`: on the event of the Gaussian average bounds of
   Proposition 3.21 at `(z, r)` (the event `r ≥ 𝒴_{sα}(z)`), every `u ∈ A₁(z, r)` has
@@ -132,7 +132,7 @@ private theorem euclideanNorm_integral_sub_mulVec_le (a : CoefficientField d Λ)
       _ = (2 * Λ) ^ 2 := mul_one _
   exact Real.sqrt_le_iff.mpr ⟨by positivity, hv⟩
 
-/-- **The deterministic bound (4.15)**: `H_r(z) ≤ 2Λ` for every coefficient field, when `A` is
+/-- **The deterministic bound of the trivial range**: `H_r(z) ≤ 2Λ` for every coefficient field, when `A` is
 symmetric with `|ξ|² ≤ ξ·Aξ ≤ Λ|ξ|²`. -/
 theorem commutatorSup_le (a : CoefficientField d Λ) {A : Mat d} (hAs : A.transpose = A)
     (hAb : HomogenizedMatrixBounds A Λ) (hΛ : 0 ≤ Λ) (z : Vec d) {r : ℝ} (hr : 0 < r) :
@@ -463,7 +463,7 @@ Step 3 of the book's proof: on `{r ≥ 𝒴_{sα}(z)}` the supremum is at most
 `√(2Λ) Σⱼ |∫ Φ_{z,r} (a - ā)(eⱼ + ∇φ_{eⱼ})|`
 (`commutatorSup_le_of_gaussianAverageBounds`), each term being `O_s(C r^{-α})` by Steps 1, 2
 and 4 (`exists_uniform_commutator_linear`); on `{r < 𝒴_{sα}(z)}` it is at most
-`2Λ 1{r < 𝒴_{sα}(z)} ≤ 2Λ (𝒴_{sα}(z)/r)^α = O_s(C r^{-α})` by (4.15) and (4.24). Here
+`2Λ 1{r < 𝒴_{sα}(z)} ≤ 2Λ (𝒴_{sα}(z)/r)^α = O_s(C r^{-α})` by `commutatorSup_le` and (4.24). Here
 `𝒴_{sα}(z) = max(X(z), r₀)` with `X` the scale of Proposition 3.21 at the exponent `sα < d` and
 `r₀` the radius above which its error is at most `1/4`. -/
 theorem lemma_4_13 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
