@@ -394,7 +394,7 @@ theorem integrable_coordinateDerivative_scaledMollifier (hε : 0 < ε) (k : Fin 
     (isSmoothCompact_coordinateDerivative_scaledMollifier hε k).2
 
 /-- A smooth compactly supported function has coordinate derivatives of integral zero. -/
-theorem integral_coordinateDerivative_eq_zero {f : Vec d → ℝ} (hf : IsSmoothCompact f)
+theorem integral_coordinateDerivative_eq_zero_of_isSmoothCompact {f : Vec d → ℝ} (hf : IsSmoothCompact f)
     (k : Fin d) : ∫ x, coordinateDerivative k f x = 0 := by
   have hdf : Integrable (coordinateDerivative k f) :=
     (hf.coordinateDerivative k).1.continuous.integrable_of_hasCompactSupport
@@ -409,7 +409,7 @@ theorem integral_coordinateDerivative_eq_zero {f : Vec d → ℝ} (hf : IsSmooth
 /-- **`∫ ∂_k ζ_ε = 0`.** -/
 theorem integral_coordinateDerivative_scaledMollifier (hε : 0 < ε) (k : Fin d) :
     ∫ x : Vec d, coordinateDerivative k (scaledMollifier ε) x = 0 :=
-  integral_coordinateDerivative_eq_zero (isSmoothCompact_scaledMollifier hε) k
+  integral_coordinateDerivative_eq_zero_of_isSmoothCompact (isSmoothCompact_scaledMollifier hε) k
 
 /-- **Scaling of the `L¹` norm of `∂_k ζ_ε`:** `∫ |∂_k ζ_ε| = ε^{-1} ∫ |∂_k ζ|`. -/
 theorem integral_abs_coordinateDerivative_scaledMollifier (hε : 0 < ε) (k : Fin d) :
