@@ -19,7 +19,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 
 | Chapter | Title | Numbered results | Proved or defined | In progress |
 | --- | --- | --- | --- | --- |
-| 1 | Introduction and Qualitative Theory | 12 | 9 | 3 |
+| 1 | Introduction and Qualitative Theory | 12 | 10 | 2 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 11 | 1 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 12 | 3 |
@@ -29,13 +29,13 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 9 | 1 |
-| 11 | Nonlinear Equations | 12 | 2 | 0 |
+| 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **86** | **26** |
+| | **Total** | **226** | **97** | **25** |
 
 ## Front matter
 
@@ -66,7 +66,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition 1.10 |  | proved (`proposition_1_10`, for every minimizer `v(·, □_m, p) = ℓ_p + u` with gradient `p + g`, with `C(d, Λ)` chosen before the law, `E(m)` of (1.39) for the Frobenius norm and the `Ĥ⁻¹` norm of a vector field the sum of the norms of its components; (1.49), `IsDirichletMinimizer.setAverage_flux_eq`); see CORRESPONDENCE.md |
-| Proposition 1.11 |  | in progress: proved for `d ≠ 4` (`proposition_1_11_of_ne_four`, (1.41)); in every dimension, the bound `C Σ_{n ≤ m} 3^{n-m}(3^{-dn/4} + ω(⌈n/2⌉))` of the proof (`proposition_1_11`) and the limit `E[E(m)] → 0` (`tendsto_integral_coarseDeviation`), with `E(m)` of (1.39), `coarseDeviation`; (1.41) for `d = 4` is not proved, since the book's bound of the geometric sum does not hold there, see CORRESPONDENCE.md |
+| Proposition 1.11 |  | proved with a correction for `d = 4`: (1.41) for `d ≠ 4` (`proposition_1_11_of_ne_four`) and for `d = 4` with `C (m + 1) 3^{-m}` in place of `C 3^{-m}` (`proposition_1_11_four`), since the book's bound of the geometric sum does not hold there; in every dimension, the bound `C Σ_{n ≤ m} 3^{n-m}(3^{-dn/4} + ω(⌈n/2⌉))` of the proof (`proposition_1_11`) and the limit `E[E(m)] → 0` (`tendsto_integral_coarseDeviation`), with `E(m)` of (1.39), `coarseDeviation`; see CORRESPONDENCE.md |
 | Proposition 1.12 | Multiscale Poincaré inequality | proved (`proposition_1_12`, with the normalized `Ĥ⁻¹(□_m)` norm of (0.31), `hatNegativeSobolevNorm`, and the normalized `H¹` norm of (0.26), `h1Norm`; the Poincaré inequality (1.43) on cubes, `setIntegral_sq_sub_setAverage_le`); see CORRESPONDENCE.md |
 | Lemma 1.13 |  | proved (`lemma_1_13`, (1.44) for `H¹(□_m)` and (1.45) for `H¹₀(□_m)`, both with the `Ĥ⁻¹(□_m)` norm of the gradient); see CORRESPONDENCE.md |
 | Corollary 1.14 |  | proved (`corollary_1_14`; in the conventions of the coarse-graining library, `exists_originCube_multiscalePoincare`) |
@@ -139,7 +139,7 @@ No numbered result.
 | Definition 3.14 | Stationary random field | defined (`IsStationaryRandomField`, module `Ch03/Sec04/StationaryFields.lean`; the gradient of a corrector is one, `Corrector.isStationaryPotentialField_grad`) |
 | Definition 3.15 | Stationary random potential field | defined (`IsStationaryPotentialField`, module `Ch03/Sec04/StationaryFields.lean`, with `H¹_loc(ℝ^d)` as a weak gradient on `ℝ^d` square integrable on balls together with its potential; the gradients of the correctors belong to `L²_pot`, `Corrector.isStationaryPotentialField_grad`) |
 | Lemma 3.16 |  | proved (every law satisfying (0.10)–(0.11) has correctors with jointly measurable stationary gradients and homogenization data, `homogenizationDataExists`; the gradients of `A₁` are the corrected fields for all homogenization data, `ae_gradientsOfA1AreCorrected_of_liouville` with `firstOrderLiouville`; see CORRESPONDENCE.md) |
-| Lemma 3.17 |  | in progress (oscillation in (3.85) and the gradient bound (3.86) with one scale for all unit slopes of the linearized correctors, `lemma_3_17_oscillation_gradient`; the common unit-ball gradient bound (3.87) with a corrector family for each admissible law, `lemma_3_17_unit_gradient_of_law`; the affine comparison (3.89) on physical balls, `affine_dirichlet_physical_scale`, for `d ≥ 2`, `Λ > 1` and solutions with the affine residual and weak equation; the quantitative half-ball comparison (3.90) for all unit slopes of the linearized family on one event above a common scale, with affine solution existence, `lemma_3_17_dirichlet_comparison`; the half-ball gradient and flux rates and the `W^{-2,1}` energy rate in (3.91), `lemma_3_17_corrector_vector_rates` and `corrector_energy_rate_scale`, each on one scale for all unit slopes; the four bounds in (3.85) and the gradient bound (3.86) on one measurable scale with prefactor uniform in `s`, together with (3.87) on the same event, `lemma_3_17_joint_rates_unit_gradient`; the sum in (3.85), (3.86) and (3.87) on a scale shared with the first-order approximation of Theorem 3.8(i)₁ with a prefactor that may depend on `s`, `lemma_3_17_first_order_common_scale`; a scale shared with all orders of Theorem 3.8 remains open); see CORRESPONDENCE.md |
+| Lemma 3.17 |  | in progress (oscillation in (3.85) and the gradient bound (3.86) with one scale for all unit slopes of the linearized correctors, `lemma_3_17_oscillation_gradient`; the common unit-ball gradient bound (3.87) with a corrector family for each admissible law, `lemma_3_17_unit_gradient_of_law`; the affine comparison (3.89) on physical balls, `affine_dirichlet_physical_scale`, for `d ≥ 2`, `Λ > 1` and solutions with the affine residual and weak equation; the quantitative half-ball comparison (3.90) for all unit slopes of the linearized family on one event above a common scale, with affine solution existence, `lemma_3_17_dirichlet_comparison`; the half-ball gradient and flux rates and the `W^{-2,1}` energy rate in (3.91), `lemma_3_17_corrector_vector_rates` and `corrector_energy_rate_scale`, each on one scale for all unit slopes; the four bounds in (3.85) and the gradient bound (3.86) on one measurable scale with prefactor uniform in `s`, together with (3.87) on the same event, `lemma_3_17_joint_rates_unit_gradient`; the sum in (3.85), (3.86) and (3.87) on a scale shared with the first-order approximation of Theorem 3.8(i)₁ with prefactor one and an `s`-dependent decay exponent, `lemma_3_17_first_order_common_scale_uniform`; a scale shared with all orders of Theorem 3.8 remains open); see CORRESPONDENCE.md |
 | Proposition 3.21 |  | proved, with constants chosen before the law and at every center (`uniformGaussianCorrectorRate`), from the homogenization theorem at a polynomial scale in high contrast; the identification of the homogenized matrix of the homogenization data with the matrix of the bounds, `homogenized_eq_of_basisBounds`, is not in the book (see CORRESPONDENCE.md) |
 | Lemma 3.22 |  | not started |
 | Lemma 3.23 |  | proved (`lemma_3_23`, (3.106)–(3.108) with the rate `C exp(-c r²)`, `c = 4π²`, and constants chosen before the law, for the homogenization data of Proposition 3.21, from the periodized heat kernel bound `periodizationError_le_exp` and `expectedAveragesBounds_of_energy_and_rate`; see CORRESPONDENCE.md) |

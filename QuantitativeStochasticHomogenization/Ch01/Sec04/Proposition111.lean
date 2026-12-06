@@ -14,7 +14,8 @@ Section 1.4, (1.39), Proposition 1.11, (1.41) and (1.52).
   of the proof, from stationarity and Proposition 1.7;
 * `proposition_1_11_of_ne_four`: (1.41) for `d ≠ 4`,
   `E[E(m)] ≤ C 3^{-(d/4 ∧ 1)m} + C Σ_{n=0}^m 3^{n-m} ω(⌈n/2⌉)`. For `d = 4` the sum
-  `Σ_{n=0}^m 3^{n-m} 3^{-n} = (m + 1) 3^{-m}` is not bounded by `C 3^{-m}`.
+  `Σ_{n=0}^m 3^{n-m} 3^{-n} = (m + 1) 3^{-m}` is not bounded by `C 3^{-m}`;
+* `proposition_1_11_four`: (1.41) for `d = 4` with `C (m + 1) 3^{-m}` in place of `C 3^{-m}`.
 -/
 
 open MeasureTheory Filter Set
@@ -268,6 +269,29 @@ theorem proposition_1_11_of_ne_four [NeZero d] (hd : d ≠ 4) :
   have e1 := mul_le_mul_of_nonneg_left h1 hC
   nlinarith [mul_nonneg hC h3, mul_nonneg (mul_nonneg hC hK) h3, mul_nonneg hC hS,
     mul_nonneg (mul_nonneg hC hK) hS]
+
+/-- **Proposition 1.11 for `d = 4`.** In dimension four the geometric sum of the proof is
+`Σ_{n ≤ m} 3^{n-m} 3^{-n} = (m + 1) 3^{-m}`, so (1.41) holds with `C (m + 1) 3^{-m}` in place of
+`C 3^{-m}`. -/
+theorem proposition_1_11_four [NeZero d] (hd : d = 4) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ m : ℕ,
+      Integrable (coarseDeviation P m) P ∧
+      ∫ a, coarseDeviation P m a ∂P ≤ C * ((m : ℝ) + 1) * (3 : ℝ) ^ (-(m : ℝ)) +
+        C * ∑ n ∈ Finset.range (m + 1), ((3 : ℝ) ^ (m - n))⁻¹ * omegaModulus P ((n + 1) / 2) := by
+  obtain ⟨C, hC, h111⟩ := proposition_1_11 (d := d) (Λ := Λ)
+  refine ⟨C, hC, fun P hP m => ?_⟩
+  obtain ⟨hint, hb⟩ := h111 P hP m
+  refine ⟨hint, hb.trans_eq ?_⟩
+  have hd' : (d : ℝ) = 4 := by exact_mod_cast hd
+  have hsum : ∑ n ∈ Finset.range (m + 1), ((3 : ℝ) ^ (m - n))⁻¹ * (3 : ℝ) ^ (-((d : ℝ) * n) / 4) =
+      ((m : ℝ) + 1) * (3 : ℝ) ^ (-(m : ℝ)) := by
+    rw [Finset.sum_congr rfl (g := fun _ => (3 : ℝ) ^ (-(m : ℝ))) fun n hn => by
+      rw [inv_three_pow_mul_rpow_eq m n (Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)), hd']
+      norm_num]
+    simp
+  simp_rw [mul_add, Finset.sum_add_distrib]
+  rw [hsum]
+  ring
 
 /-- **The limit in (1.28)**: `ω(n) → 0`. -/
 theorem tendsto_omegaModulus {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)

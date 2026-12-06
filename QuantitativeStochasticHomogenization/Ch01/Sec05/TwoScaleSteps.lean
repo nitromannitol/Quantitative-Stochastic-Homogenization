@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleHat
+import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffOpenSet
 
 /-!
 # Steps 2–4 of the proof of Theorem 1.17
@@ -33,19 +34,6 @@ def stepOneConstant (U V : Set (Vec d)) (b : CoefficientField d Λ) (A : Mat d)
   ∑ k, l2 U (fun x => ((1 - η x) • ((b x).mulVec (g x) - A.mulVec (g x))) k) +
     ∑ j, ∑ k, l2 U (fun x => (b x).mulVec (Φ j x • gradient (G j) x) k) +
     (volume V).toReal ^ (1 / 2 : ℝ) * ((1 + d) * M) * ∑ j, ∑ i, N j i
-
-theorem H01.finsetSum {U : Set (Vec d)} {ι : Type*} (s : Finset ι) {f : ι → Vec d → ℝ}
-    {F : ι → Vec d → Vec d} (h : ∀ j ∈ s, H01 U (f j) (F j)) :
-    H01 U (fun x => ∑ j ∈ s, f j x) (fun x => ∑ j ∈ s, F j x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using H01_zero U
-  | insert a s ha ih =>
-    have h1 := h a (Finset.mem_insert_self a s)
-    have h2 := ih fun j hj => h j (Finset.mem_insert_of_mem hj)
-    refine (h1.linearCombination h2 1 1).congr (fun x => ?_) (fun x => ?_)
-    · rw [Finset.sum_insert ha]; ring
-    · rw [Finset.sum_insert ha, one_smul, one_smul]
 
 theorem l2_sum_le {U : Set (Vec d)} {ι : Type*} (s : Finset ι) {f : ι → Vec d → ℝ}
     (hf : ∀ j ∈ s, MemLp (f j) 2 (volume.restrict U)) :

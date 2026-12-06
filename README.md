@@ -138,8 +138,7 @@ declaration and module. By chapter:
 
 **Not proved.**
 
-- **Chapter 1.** Proposition 1.11 is proved for `d ≠ 4` only (see [Corrections](#corrections)).
-  Lemma 1.16 and Theorem 1.17 are in progress.
+- **Chapter 1.** Lemma 1.16 and Theorem 1.17 are in progress.
 - **Chapter 3.** The dimension formula (3.42) of Theorem 3.8, and a single random scale for all `k`.
   Lemma 3.9, Corollary 3.10, Lemma 3.22 and all of Sections 3.5 (boundary regularity) and 3.6.
   For Lemma 3.17, the oscillation part of (3.85) and the gradient bound (3.86) hold with a common
@@ -154,8 +153,9 @@ declaration and module. By chapter:
   estimate uses one scale for all unit slopes. The sum in (3.85) and the gradient bound
   (3.86) hold jointly above one measurable scale. The corrector rate's decay coefficient
   and prefactor are chosen before `s`, and the same family satisfies (3.87) on that event.
-  The first-order approximation of Theorem 3.8(i)₁ holds above the same scale with a
-  prefactor that may depend on `s`. A scale shared with all orders of Theorem 3.8 remains open.
+  The first-order approximation of Theorem 3.8(i)₁ holds above the same scale with
+  prefactor one and a decay exponent that may depend on `s`. A scale shared with all
+  orders of Theorem 3.8 remains open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
   of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Definition 4.5, Lemmas 4.14 to
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.
@@ -216,8 +216,9 @@ every place where a Lean statement or proof departs from the book. The correctio
 following five statements.
 
 - **Proposition 1.11.** The proof bounds `Σ_{n ≤ m} 3^{n−m} 3^{−dn/4}` by `C 3^{−(d/4 ∧ 1)m}`, which
-  fails for `d = 4`, where the sum is `(m + 1) 3^{−m}`. So (1.41) is proved for `d ≠ 4`; the limit
-  `E[E(m)] → 0` is proved in every dimension.
+  fails for `d = 4`, where the sum is `(m + 1) 3^{−m}`. So (1.41) is proved as printed for `d ≠ 4`,
+  and for `d = 4` with `C (m + 1) 3^{−m}` in place of `C 3^{−m}`; the limit `E[E(m)] → 0` is proved
+  in every dimension.
 - **Proposition 1.15, (1.53).** The proved right side is `C (3^{-2m} + E(m))^{1/2}`.
   A layered coefficient field under an admissible law gives a lower bound of order `3^{-3m/2}`
   for the left side when the printed right side is of order `3^{-2m}`. See the construction
