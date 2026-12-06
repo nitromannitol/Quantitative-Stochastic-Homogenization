@@ -9,10 +9,10 @@ Chapter 10, Section 10.4, with (1.56)-(1.57) of Section 1.5.
 
 For `d ≥ 2`, the exponent `α` of `exists_correctors` and every `s ∈ (0, d)` there is `C` such
 that, for every law `P` with `GeneralLawHypotheses P`, every `ā` with `IsEffectiveMatrix P ā` and
-every `ε ∈ (0, 1]`, the random variable `Y = Y_m`, `m = m(ε)`, of `exists_correctors`
-(`Y = O₁(C 3^{m - ms})`, `Y ≥ 0`) is such that, for every field `a`, there are correctors
-`φ_k, Dφ_k ∈ H¹(□_m)` with `∇·(a(e_k + Dφ_k)) = 0` weakly in `□_m` and
-`E'(ε) ≤ C (3^{-2mα(d-s)} + (3^{-m} Y(a))²)`
+every `m`, the random variable `Y = Y_m` of `exists_correctors` (`Y = O₁(C 3^{m - ms})`,
+`Y ≥ 0`, one for each scale `m`) is such that, for every `ε ∈ (0, 1]` with `m(ε) = m` and every
+field `a`, there are correctors `φ_k, Dφ_k ∈ H¹(□_m)` with `∇·(a(e_k + Dφ_k)) = 0` weakly in
+`□_m` and `E'(ε) ≤ C (3^{-2mα(d-s)} + (3^{-m} Y(a))²)`
 (`exists_generalTwoScaleDeviation_le`). The proof is that of (1.57) (`twoScaleDeviation_le`):
 the normalized norms scale as `‖ε φ(·/ε)‖_{L̲²(ε□_m)} = ε ‖φ‖_{L̲²(□_m)}`
 (`scalarRms_rescaled`) and `‖f(·/ε)‖_{H̲⁻¹(ε□_m)} ≤ ε ‖f‖_{H̲⁻¹(□_m)}`
@@ -104,18 +104,18 @@ theorem inv_three_pow_mul_rpow_sub_eq (m : ℕ) (x : ℝ) :
 
 /-- **The bound of `E'(ε)` for the correctors of Section 10.4**, (1.57) with the homogenized matrix
 `ā` and the correctors of `exists_correctors` on `□_m`, `m = m(ε)`: for every `s ∈ (0, d)` there
-is `C` such that for every law `P`, every `ā` and every `ε ∈ (0, 1]` the random variable
-`Y = O₁(C 3^{m - ms})`, `Y ≥ 0`, of `exists_correctors` satisfies, for every field `a`, that there
-are correctors `φ_k, Dφ_k ∈ H¹(□_m)` with `∇·(a(e_k + Dφ_k)) = 0` weakly in `□_m` and
-`E'(ε) ≤ C (3^{-2mα(d-s)} + (3^{-m} Y(a))²)`. -/
+is `C` such that for every law `P`, every `ā` and every scale `m` there is a random variable
+`Y = O₁(C 3^{m - ms})`, `Y ≥ 0`, such that for every `ε ∈ (0, 1]` with `m(ε) = m` and every field
+`a` there are correctors `φ_k, Dφ_k ∈ H¹(□_m)` with `∇·(a(e_k + Dφ_k)) = 0` weakly in `□_m` and
+`E'(ε) ≤ C (3^{-2mα(d-s)} + (3^{-m} Y(a))²)`. The random variable depends on the scale only, so
+that countably many of them can be summed over the scales. -/
 theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
     ∃ α : ℝ, 0 < α ∧ α ≤ 1 / d ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
       ∀ P : Measure (GeneralCoefficientField d Λ), GeneralLawHypotheses P →
-      ∀ abar : Mat d, IsEffectiveMatrix P abar → ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∀ abar : Mat d, IsEffectiveMatrix P abar → ∀ m : ℕ,
       ∃ Y : GeneralCoefficientField d Λ → ℝ,
-        OsBound P Y 1 (C * (3 : ℝ) ^ ((triadicScale ε : ℝ) - triadicScale ε * s)) ∧
-        (∀ a, 0 ≤ Y a) ∧
-        ∀ a : GeneralCoefficientField d Λ,
+        OsBound P Y 1 (C * (3 : ℝ) ^ ((m : ℝ) - m * s)) ∧ (∀ a, 0 ≤ Y a) ∧
+        ∀ a : GeneralCoefficientField d Λ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → triadicScale ε = m →
           ∃ (φ : Fin d → Vec d → ℝ) (Dφ : Fin d → Vec d → Vec d),
             (∀ k, H1 (triadicCube d (triadicScale ε)) (φ k) (Dφ k)) ∧
             (∀ k, HasWeakDivergence (triadicCube d (triadicScale ε))
@@ -128,10 +128,11 @@ theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
   refine ⟨α, hα0, hα1, fun s hs hsd => ?_⟩
   obtain ⟨C₀, hC₀, h⟩ := hmain s hs hsd
   have hdC : (0 : ℝ) ≤ 72 * d * C₀ ^ 2 := by positivity
-  refine ⟨C₀ + 72 * d * C₀ ^ 2, by positivity, fun P hP abar hrep ε hε hε1 => ?_⟩
-  obtain ⟨Y, hY, hY0, hex⟩ := h P hP abar hrep (triadicScale ε)
+  refine ⟨C₀ + 72 * d * C₀ ^ 2, by positivity, fun P hP abar hrep m => ?_⟩
+  obtain ⟨Y, hY, hY0, hex⟩ := h P hP abar hrep m
   refine ⟨Y, hY.mono_scale (mul_le_mul_of_nonneg_right (by linarith) (by positivity)), hY0,
-    fun a => ?_⟩
+    fun a ε hε hε1 hεm => ?_⟩
+  subst hεm
   choose φ Dφ hH1 hdiv _ hflux hrms using hex a
   refine ⟨φ, Dφ, hH1, hdiv, ?_⟩
   obtain ⟨m, hm⟩ : ∃ m : ℕ, m = triadicScale ε := ⟨_, rfl⟩
