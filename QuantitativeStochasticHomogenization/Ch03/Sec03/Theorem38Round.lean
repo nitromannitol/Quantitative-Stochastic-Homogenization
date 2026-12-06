@@ -267,6 +267,7 @@ theorem theorem_3_8_ii_one_at (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ}
       (scalarRms_translate_ball v _ f).symm
     refine hround hu hp hδ0.le hC₀ hxv (by linarith) (by linarith) ?_
     rw [e1, e1 p]
-    convert h1 using 3 <;> simp
+    convert h1 using 3
+    simp
 
 end QSH
