@@ -89,7 +89,7 @@ declaration and module. By chapter:
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 13 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 8 | 1 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **109** | **22** |
+| | **Total** | **226** | **109** | **26** |
 
 **Proved.**
 

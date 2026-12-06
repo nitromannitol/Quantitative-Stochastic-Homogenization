@@ -799,6 +799,39 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   the book's Lemma 3.17. A scale shared with all orders of
   Theorem 3.8 remains open.
 
+## Section 6.2: Theorem 6.4 and Lemmas 6.7–6.9, statements (`Ch06/Sec02/Statements.lean`)
+
+- The four results are stated deterministically, as their proofs are: for a coefficient field `a`, a
+  symmetric matrix `ā` with `|ξ|² ≤ ξ·āξ ≤ Λ|ξ|²` (Theorem 6.4) and correctors and flux correctors given as
+  data (`QSH.CorrectorData a ā`: for each unit slope `e`, `φ_e ∈ H¹_loc` with `−∇·a(e + ∇φ_e) = 0`, and a
+  skew `S_e` with entries in `H¹_loc` and `∇·S_e = a(e + ∇φ_e) − āe`, the identity (6.6)). The link with
+  the random correctors (Lemma 6.1, Proposition 6.2) is a separate statement.
+- **Erratum (6.24), p. 252.** The right side is `C ε^α (1 + X_{ε,p}) ‖u‖_{W^{1+α,p}(ℝ^d)}`, not
+  `C ε^α X_{ε,p} ‖u‖`: the book's proof (AKM 16108–16140) bounds the term `(a^ε − ā)∇(u − ζ_ε ∗ u)` of (6.28)
+  by `C ε^α ‖u‖` with no factor `X_{ε,p}`. For the laminate `a = (1 + ½ sin(2πx₁/ℓ)) I` and
+  `u = λ^{1+α} cos(2πx₁/λ) χ`, `λ = ℓε`, the left side is of order `λ^α` while `X_{ε,p} = O(ℓ)`, so the printed
+  form fails for `α < 1` as `ℓ → 0`. Remark 6.5, (6.25)–(6.26), and the uses through (6.26) are unchanged,
+  since `X_{ε,p}` is of order one (`|log ε|^{1/2}` in `d = 2`). Direct later uses of (6.24): (6.56) in the
+  proof of Theorem 6.11 goes through the `O_s` bound and is unchanged; Proposition 7.17 generalizes (6.24)
+  with its own `Z_{ε,p,q}` and is to be checked in the same way.
+- (6.28) prints `a_{ij} − ā_{ij}` in the first term; it is read `a^ε_{ij} − ā_{ij}`, as in the proof of
+  Lemma 6.7 (`QSH.twoScaleFlux`).
+- (6.32) is stated for the seminorm `[ζ_ε ∗ g]_{W^{β,p}(U)}`: with the norm `‖ζ_ε ∗ g‖_{W^{β,p}(U)}` it fails
+  for a nonzero constant `g` (the left side is positive, the right side zero); Step 2 of the printed proof
+  treats the seminorm.
+- (6.23): `X_{ε,p}` (`QSH.twoScaleX`) is summed over `z ∈ εℤ^d ∩ (B₁ + ε□₀)` instead of `εℤ^d ∩ B₁`, as in
+  Lemma 6.9 applied with `U = B₁` (the cubes `z + ε□₀`, `z ∈ B₁`, do not cover `B₁`); this only enlarges
+  `X_{ε,p}`, so the statement is slightly weaker than the print. The norms of `S^ε_e` and `φ^ε_e` on the
+  cubes `z + 2ε□₀` are the normalized `L̲²` norms (scaling and Remark 6.5 require them), and the norm of a
+  matrix is the sum of the norms of its entries (equivalent up to `C(d)`).
+- Other choices: `u ∈ H¹_loc(ℝ^d)` in Lemma 6.7 (the print: `H¹(ℝ^d)`; Theorem 6.4 applies it to
+  `W^{1+α,p}(ℝ^d)`, `p > 2`, which is not inside `L²(ℝ^d)`), and its conclusion includes the existence of
+  the weak gradient of `w^ε`; `ε > 0` arbitrary in Lemmas 6.7–6.9 and `ε ∈ (0, 1/2]` in Theorem 6.4;
+  `p = ∞` allowed in Lemmas 6.8–6.9 (Theorem 6.4 uses it), with the exponent `2p/(p − 2)` read as `2`;
+  `[g]_{W^{α,p}}` is (B.2) for `0 < α < 1` (with its factor `1 − α`), the `L^p` norm for `α = 0` and the
+  `L^p` norm of the gradient for `α = 1` (`QSH.sobolevSeminorm`); the hypotheses of Lemmas 6.8–6.9 are
+  taken on `U + 3ε□₀`, where their right sides live; the `H⁻¹(B₁)` norm is the normalized one of (0.29).
+
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
 - Lean: `ae_exists_harmonicA1_correctedAffine` (corrected affine functions belong to `A₁`),

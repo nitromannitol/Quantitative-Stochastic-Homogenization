@@ -24,7 +24,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 13 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 8 | 1 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **109** | **22** |
+| | **Total** | **226** | **109** | **26** |
 
 ## Front matter
 
@@ -289,10 +289,10 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.4 | Quantitative two-scale expansion | not started |
-| Lemma 6.7 |  | not started |
-| Lemma 6.8 |  | not started |
-| Lemma 6.9 |  | not started |
+| Theorem 6.4 | Quantitative two-scale expansion | in progress (statement `theorem_6_4_statement`, module `Ch06/Sec02/Statements.lean`, deterministic, with the factor `1 + X_{ε,p}` (erratum); see CORRESPONDENCE.md) |
+| Lemma 6.7 |  | in progress (statement `lemma_6_7_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
+| Lemma 6.8 |  | in progress (statement `lemma_6_8_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
+| Lemma 6.9 |  | in progress (statement `lemma_6_9_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
 
 ### 6.3 Two-Scale Expansions for the Dirichlet Problem, module `Ch06/Sec03TwoScaleExpansionForDirichletProblem.lean`
 
