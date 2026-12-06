@@ -781,7 +781,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   enlarges that scale by a deterministic factor and halves the first-order
   approximation decay exponent to obtain prefactor one. The four corrector
   rates and both gradient bounds retain their constants. Lemma 3.17 uses
-  this first-order approximation. A scale shared with all orders of
+  this first-order approximation. It is a form for the library, not
+  the book's Lemma 3.17. A scale shared with all orders of
   Theorem 3.8 remains open.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁

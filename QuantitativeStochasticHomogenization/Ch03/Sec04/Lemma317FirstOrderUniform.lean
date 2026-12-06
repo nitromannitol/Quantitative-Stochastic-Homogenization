@@ -3,7 +3,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma317FirstOrderScale
 /-!
 # A uniform first-order approximation prefactor
 
-A deterministic enlargement of the common scale gives a unit approximation prefactor.
+A deterministic enlargement of the common scale gives a unit approximation prefactor. This is a
+form of `lemma_3_17_first_order_common_scale` for the library, not the book's Lemma 3.17.
 -/
 
 open MeasureTheory Set Filter
@@ -13,7 +14,8 @@ noncomputable section
 
 namespace QSH
 
-/-- The shared corrector and approximation scale has a unit approximation prefactor. -/
+/-- The shared corrector and approximation scale has a unit approximation prefactor: a
+corollary of `lemma_3_17_first_order_common_scale`, not the book's Lemma 3.17. -/
 theorem lemma_3_17_first_order_common_scale_uniform (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) :
     ∃ β C ε D : ℝ, 0 < β ∧ 0 < C ∧ 0 < ε ∧ 0 < D ∧ ∀ s : ℝ, 0 < s → s < d →
       ∃ δ Cs : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ 0 < Cs ∧
