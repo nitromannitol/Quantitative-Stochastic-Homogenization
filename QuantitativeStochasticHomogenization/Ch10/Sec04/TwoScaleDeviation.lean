@@ -92,7 +92,7 @@ theorem generalTwoScaleDeviation_term_le (hd : 0 < d) {a : GeneralCoefficientFie
         ring
 
 /-- `3^{-m} · 3^{m - mα(d-s)} = (3^{-m})^{α(d-s)}`. -/
-theorem inv_three_pow_mul_rpow_eq (m : ℕ) (x : ℝ) :
+theorem inv_three_pow_mul_rpow_sub_eq (m : ℕ) (x : ℝ) :
     ((3 : ℝ) ^ m)⁻¹ * (3 : ℝ) ^ ((m : ℝ) - m * x) = ((3 : ℝ) ^ m)⁻¹ ^ x := by
   have h1 : (3 : ℝ) ^ ((m : ℝ) - m * x) = (3 : ℝ) ^ (m : ℝ) / (3 : ℝ) ^ ((m : ℝ) * x) := by
     rw [← Real.rpow_sub (by norm_num)]
@@ -146,7 +146,7 @@ theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
     rw [← hm] at this
     rw [hq]; exact this.le
   have hqT : q * T = q ^ x := by
-    rw [hq, hT, hx, ← inv_three_pow_mul_rpow_eq m (α * ((d : ℝ) - s))]
+    rw [hq, hT, hx, ← inv_three_pow_mul_rpow_sub_eq m (α * ((d : ℝ) - s))]
     congr 2
     ring
   have hqT2 : (q * T) ^ 2 = q ^ (2 * α * ((d : ℝ) - s)) := by
