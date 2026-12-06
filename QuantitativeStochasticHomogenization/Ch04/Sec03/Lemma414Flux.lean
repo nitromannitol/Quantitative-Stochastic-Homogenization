@@ -73,7 +73,7 @@ theorem exists_euclideanHeatKernel_sub_le_of_euclideanSq_le {t : ℝ} (ht : 0 < 
         ring
 
 /-- `Φ(2t, z) ≤ 2^{d/2} Φ(4t, z)`. -/
-theorem euclideanHeatKernel_two_mul_le_four_mul {t : ℝ} (ht : 0 < t) (z : Vec d) :
+private theorem euclideanHeatKernel_two_mul_le_four_mul_self {t : ℝ} (ht : 0 < t) (z : Vec d) :
     euclideanHeatKernel (2 * t) z ≤
       (2 : ℝ) ^ ((d : ℝ) / 2) * euclideanHeatKernel (2 * (2 * t)) z := by
   have h := euclideanHeatKernel_le_mul (d := d) (by positivity : 0 < 2 * t)
@@ -297,7 +297,7 @@ end Flux
 
 /-- **The equation step of (4.46)**: for `u ∈ A₁` with Gaussian-integrable energy and
 `ψ ∈ H¹_c(ℝ^d)` with weak gradient `g`, `∫ ∇ψ(x) · ∫_{Φ_{x,r}} a∇u dx = 0`. -/
-theorem HarmonicA1.integral_dot_heatAverage_flux_eq_zero {d : ℕ} {Λ : ℝ}
+theorem HarmonicA1.integral_dot_heat_average_flux_eq_zero {d : ℕ} {Λ : ℝ}
     {a : CoefficientField d Λ}
     (u : HarmonicA1 a)
     (hE : ∀ (z : Vec d) (r : ℝ), 0 < r →
@@ -385,7 +385,7 @@ theorem HarmonicA1.integral_dot_heatAverage_flux_eq_zero {d : ℕ} {Λ : ℝ}
     contDiff_heat_convolution_of_hasCompactSupport t hψi.locallyIntegrable hψc
   have hgrad : ∀ y j, gradient η y j = ∫ x, euclideanHeatKernel t (y - x) * g x j :=
     fun y j => coordinateDerivative_heat_convolution_eq_of_hasWeakGradient ht hψi hgi hψg j y
-  have hdom := euclideanHeatKernel_two_mul_le_four_mul (d := d) ht
+  have hdom := euclideanHeatKernel_two_mul_le_four_mul_self (d := d) ht
   have hηb : ∀ y, |η y| ≤ ((C * ∫ x, |ψ x|) * (2 : ℝ) ^ ((d : ℝ) / 2)) *
       euclideanHeatKernel (2 * (2 * t)) (0 - y) := by
     intro y
