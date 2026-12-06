@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Chain
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Measurable
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Os
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414
 import QuantitativeStochasticHomogenization.Ch04.Sec03.CommutatorJointMeasurable
@@ -23,6 +24,7 @@ The error of (4.27) at `Φ_{z,R}` is `C R^{-μ}` above the minimal scale, at mos
 
 * `lemma_4_15_of_aemeasurable`: Lemma 4.15 (the approved statement of `lemma_4_15`), with the
   almost sure measurability of `X` as a hypothesis.
+* `lemma_4_15`: Lemma 4.15, the measurability of `X` coming from `aemeasurable_smoothingDefect`.
 -/
 
 open MeasureTheory Filter Set
@@ -230,6 +232,30 @@ theorem lemma_4_15_of_aemeasurable (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s �
         = Cbig * r ^ (-(2 * α)) := by rw [hCbig]; ring
       _ ≤ max Csmall Cbig * r ^ (-(2 * α)) :=
           mul_le_mul_of_nonneg_right (le_max_right _ _) hrpow.le
+
+/-- **Lemma 4.15**: under `Fluc(s, α)`, for every centre `z`, every `R` and `r ∈ [1, R/√2]`,
+`sup_{w ∈ A₁(Φ_{z,R})} inf_ξ ‖∇w ∗ Φ_r − ξ‖²_{L²(Φ_{z,√(R²−r²)})} ≤ O_{s/2}(C r^{-2α})` (4.47; the book prints
+`z = 0`). -/
+theorem lemma_4_15 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (z : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
+          AEOsBound P (fun a => smoothingDefect a z R r) (s / 2) (C * r ^ (-2 * α)) := by
+  obtain ⟨δ₁, μ₁, C₁, -, -, -, -, hex⟩ := exists_isMinimalScale hd hΛ one_pos
+    (by exact_mod_cast (show 1 < d by omega))
+  refine lemma_4_15_of_aemeasurable hd hΛ hs0 hs2 hα0 hα hCF fun P hP z R r hr hrR => ?_
+  obtain ⟨S, -⟩ := hex P hP
+  have hr0 : 0 < r := lt_of_lt_of_le one_pos hr
+  have h2 : 1 < Real.sqrt 2 := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hrR' : r < R := by
+    have h := (le_div_iff₀ (Real.sqrt_pos.2 two_pos)).1 hrR
+    nlinarith
+  exact aemeasurable_smoothingDefect S
+    (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S)
+    (hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S) z hr0 hrR'
 
 end QSH
 

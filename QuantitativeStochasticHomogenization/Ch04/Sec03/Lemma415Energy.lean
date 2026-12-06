@@ -202,7 +202,7 @@ theorem le_scalarRms_affine_sq (x g : Vec d) (k : ℝ) {t : ℝ} (ht : 0 < t) :
       have e2 : ∀ y, (-k + dot (-g) (y - x)) ^ 2 = (k + dot g (y - x)) ^ 2 := fun y => by
         rw [show -g = (-1 : ℝ) • g by simp]
         simp only [dot, Pi.smul_apply, smul_eq_mul, neg_mul, Finset.sum_neg_distrib]
-        ring
+        ring_nf
       simp only [e1, e2, neg_sq] at h
       exact h
   have hV := volume_real_ball_pos' x ht
