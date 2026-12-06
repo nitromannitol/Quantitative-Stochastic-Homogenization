@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.BallCaccioppoli
 import QuantitativeStochasticHomogenization.Ch03.Sec04.BallPoincareFromPDE
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38RoundIII
+import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Translate
 import QuantitativeStochasticHomogenization.Ch03.Sec03.LinearCoefficients
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Implication348
 import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeLocalization
@@ -798,20 +799,41 @@ theorem vectorRms_sq_le_gaussian {a : CoefficientField d Λ} (w : HarmonicA1 a) 
         field_simp
     _ = _ := by rw [hPV]
 
-/-- **(4.55)**: on `R ≥ Y`, where Theorem 3.8 `(i)₁` holds at `0` above `Y`,
-`‖∇w‖_{L̲²(B_t)} ≤ C ‖∇w‖_{L²(Φ_R)}` for every `t ≥ R`. With `R' = max(R, ρ₀)`, `c = (w)_{B_{R'}}`
+/-- The doubling estimate for `A_1` at the centre `z`: `scalarRms_growth_of_close` applied to
+`φ(z + ·)` and `q(z + ·)`, with `scalarRms_translate_ball`. -/
+theorem scalarRms_growth_at_centre {K : ℝ}
+    (hK : ∀ {a : CoefficientField d Λ} {A : Mat d} {φ q : Vec d → ℝ} {δ C₀ ρ s : ℝ},
+      φ ∈ solutionGrowthSpace a 1 → q ∈ harmonicPolys A 1 →
+      0 ≤ δ → 0 ≤ C₀ → C₀ * ρ ^ (-δ) ≤ 1 / 2 → 0 < ρ → ρ ≤ s →
+      (∀ t : ℝ, ρ ≤ t → scalarRms volume (ball 0 t) (fun y => φ y - q y) ≤
+        C₀ * t ^ (-δ) * scalarRms volume (ball 0 t) q) →
+      scalarRms volume (ball 0 s) φ ≤ K * (s / ρ) * scalarRms volume (ball 0 ρ) φ)
+    {a : CoefficientField d Λ} {A : Mat d} {z : Vec d} {φ q : Vec d → ℝ} {δ C₀ ρ s : ℝ}
+    (hφ : φ ∈ solutionGrowthSpace a 1) (hq : q ∈ harmonicPolys A 1)
+    (hδ : 0 ≤ δ) (hC₀ : 0 ≤ C₀) (hρ2 : C₀ * ρ ^ (-δ) ≤ 1 / 2) (hρ : 0 < ρ) (hρs : ρ ≤ s)
+    (hcl : ∀ t : ℝ, ρ ≤ t → scalarRms volume (ball z t) (fun y => φ y - q y) ≤
+      C₀ * t ^ (-δ) * scalarRms volume (ball z t) q) :
+    scalarRms volume (ball z s) φ ≤ K * (s / ρ) * scalarRms volume (ball z ρ) φ := by
+  have h := hK (a := translate z a) (comp_add_mem_solutionGrowthSpace hφ z)
+    (comp_add_mem_harmonicPolys hq z) hδ hC₀ hρ2 hρ hρs (fun t ht => by
+      rw [scalarRms_translate_ball z t (fun y => φ y - q y), scalarRms_translate_ball z t q]
+      exact hcl t ht)
+  rwa [scalarRms_translate_ball z s φ, scalarRms_translate_ball z ρ φ] at h
+
+/-- **(4.55) at the centre `z`**: on `R ≥ Y`, where Theorem 3.8 `(i)₁` holds at `z` above `Y`,
+`‖∇w‖_{L̲²(B_t(z))} ≤ C ‖∇w‖_{L²(Φ_{z,R})}` for every `t ≥ R`. With `R' = max(R, ρ₀)`, `c = (w)_{B_{R'}}`
 and `p` the affine function of `(i)₁` for `w - c`: Caccioppoli, the doubling estimate
-`scalarRms_growth_of_close` and Poincaré for `t ≥ R'`, the volume factor for `R ≤ t < R'`, and the
-lower bound of `Φ_R` on `B_{R'}`. -/
-theorem energy_growth_at_origin (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {C δ : ℝ} (hC : 0 ≤ C) (hδ : 0 < δ) :
-    ∃ C₅ : ℝ, 0 < C₅ ∧ ∀ (A : Mat d) (a : CoefficientField d Λ) (Y : ℝ), 1 ≤ Y →
+`scalarRms_growth_at_centre` and Poincaré for `t ≥ R'`, the volume factor for `R ≤ t < R'`, and the
+lower bound of `Φ_{z,R}` on `B_{R'}(z)`. -/
+theorem energy_growth_at_centre (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {C δ : ℝ} (hC : 0 ≤ C) (hδ : 0 < δ) :
+    ∃ C₅ : ℝ, 0 < C₅ ∧ ∀ (A : Mat d) (a : CoefficientField d Λ) (z : Vec d) (Y : ℝ), 1 ≤ Y →
       (∀ u ∈ solutionGrowthSpace a 1, ∃ p ∈ harmonicPolys A 1, ∀ R : ℝ, Y ≤ R →
-        scalarRms volume (ball 0 R) (fun y => u y - p y) ≤
-          C * R ^ (-δ) * scalarRms volume (ball 0 R) p) →
+        scalarRms volume (ball z R) (fun y => u y - p y) ≤
+          C * R ^ (-δ) * scalarRms volume (ball z R) p) →
       ∀ (w : HarmonicA1 a) (R : ℝ), Y ≤ R →
-        Integrable (fun y => heatKernel 0 R y * euclideanSq (w.grad y)) →
-        ∀ t : ℝ, R ≤ t → vectorRms volume (ball 0 t) w.grad ≤
-          C₅ * Real.sqrt (∫ y, heatKernel 0 R y * euclideanSq (w.grad y)) := by
+        Integrable (fun y => heatKernel z R y * euclideanSq (w.grad y)) →
+        ∀ t : ℝ, R ≤ t → vectorRms volume (ball z t) w.grad ≤
+          C₅ * Real.sqrt (∫ y, heatKernel z R y * euclideanSq (w.grad y)) := by
   obtain ⟨CP, hCP, hPo⟩ := poincare_rms (Λ := Λ) hd
   obtain ⟨K₀, hK₀, hgr⟩ := scalarRms_growth_of_close (d := d) (Λ := Λ)
   set L := caccioppoliRmsConstant d Λ with hL
@@ -837,8 +859,8 @@ theorem energy_growth_at_origin (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {C δ : ℝ} (hC
     exact le_mul_of_one_le_right (by linarith) (by linarith)
   have hD0 : 0 < D := by linarith
   refine ⟨D * Bg, mul_pos hD0 hBg0, ?_⟩
-  intro A a Y hY hi w R hYR hE t hRt
-  set E := ∫ y, heatKernel 0 R y * euclideanSq (w.grad y) with hEdef
+  intro A a z Y hY hi w R hYR hE t hRt
+  set E := ∫ y, heatKernel z R y * euclideanSq (w.grad y) with hEdef
   have hR1 : 1 ≤ R := hY.trans hYR
   have hR0 : 0 < R := by linarith
   have ht0 : 0 < t := by linarith
@@ -846,59 +868,123 @@ theorem energy_growth_at_origin (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {C δ : ℝ} (hC
   have hRR' : R ≤ R' := le_max_left _ _
   have hR'0 : 0 < R' := hR0.trans_le hRR'
   have hR'M : R' ≤ ρ₀ * R := max_le (by nlinarith) (by nlinarith)
-  have hG' : vectorRms volume (ball 0 R') w.grad ≤ Bg * Real.sqrt E := by
-    have h := vectorRms_sq_le_gaussian w 0 hR0 hRR' hR'M hE
+  have hG' : vectorRms volume (ball z R') w.grad ≤ Bg * Real.sqrt E := by
+    have h := vectorRms_sq_le_gaussian w z hR0 hRR' hR'M hE
     rw [hBg, ← Real.sqrt_mul (by positivity)]
-    calc vectorRms volume (ball 0 R') w.grad
-        = Real.sqrt (vectorRms volume (ball 0 R') w.grad ^ 2) :=
+    calc vectorRms volume (ball z R') w.grad
+        = Real.sqrt (vectorRms volume (ball z R') w.grad ^ 2) :=
           (Real.sqrt_sq (Real.sqrt_nonneg _)).symm
       _ ≤ _ := Real.sqrt_le_sqrt h
-  have hG'0 : 0 ≤ vectorRms volume (ball 0 R') w.grad := Real.sqrt_nonneg _
-  have hgo : vectorRms volume (ball 0 t) w.grad ≤ D * vectorRms volume (ball 0 R') w.grad := by
+  have hG'0 : 0 ≤ vectorRms volume (ball z R') w.grad := Real.sqrt_nonneg _
+  have hgo : vectorRms volume (ball z t) w.grad ≤ D * vectorRms volume (ball z R') w.grad := by
     rcases le_total R' t with h | h
-    · set c := ⨍ z in ball (0 : Vec d) R', w.potential z with hc
+    · set c := ⨍ y in ball z R', w.potential y with hc
       obtain ⟨p, hp, hpcl⟩ := hi _ (potential_sub_const_mem w c)
-      have hcac := caccioppoli_rms hΛ w 0 ht0 c
+      have hcac := caccioppoli_rms hΛ w z ht0 c
       have hhalf : C * R' ^ (-δ) ≤ 1 / 2 :=
         mul_rpow_neg_le_half' hC hδ ((le_max_right _ _).trans (le_max_right _ _)) hR'0
-      have hgrow := hgr (potential_sub_const_mem w c) hp hδ.le hC hhalf hR'0
+      have hgrow := scalarRms_growth_at_centre hgr (potential_sub_const_mem w c) hp hδ.le hC hhalf hR'0
         (by linarith : R' ≤ 2 * t) (fun t' ht' => hpcl t' (hYR.trans (hRR'.trans ht')))
-      have hP := hPo w 0 hR'0
+      have hP := hPo w z hR'0
       have hLt : 0 ≤ L / t := div_nonneg hL0 ht0.le
-      calc vectorRms volume (ball 0 t) w.grad
-          ≤ L / t * scalarRms volume (ball 0 (2 * t)) (fun y => w.potential y - c) := hcac
+      calc vectorRms volume (ball z t) w.grad
+          ≤ L / t * scalarRms volume (ball z (2 * t)) (fun y => w.potential y - c) := hcac
         _ ≤ L / t * (K₀ * (2 * t / R') *
-              scalarRms volume (ball 0 R') (fun y => w.potential y - c)) :=
+              scalarRms volume (ball z R') (fun y => w.potential y - c)) :=
             mul_le_mul_of_nonneg_left hgrow hLt
-        _ ≤ L / t * (K₀ * (2 * t / R') * (CP * R' * vectorRms volume (ball 0 R') w.grad)) := by
+        _ ≤ L / t * (K₀ * (2 * t / R') * (CP * R' * vectorRms volume (ball z R') w.grad)) := by
             gcongr
-        _ = (2 * L * K₀ * CP) * vectorRms volume (ball 0 R') w.grad := by
+        _ = (2 * L * K₀ * CP) * vectorRms volume (ball z R') w.grad := by
             field_simp
-        _ ≤ D * vectorRms volume (ball 0 R') w.grad := by
+        _ ≤ D * vectorRms volume (ball z R') w.grad := by
             gcongr
             rw [hD]
             have : 0 ≤ 2 * L * K₀ * CP := by positivity
             nlinarith
-    · have h1 := vectorRms_le_of_le w 0 ht0 h
+    · have h1 := vectorRms_le_of_le w z ht0 h
       have hratio : (R' / t) ^ d ≤ ρ₀ ^ d := by
         refine pow_le_pow_left₀ (div_nonneg hR'0.le ht0.le) ?_ d
         rw [div_le_iff₀ ht0]
         nlinarith
-      calc vectorRms volume (ball 0 t) w.grad
-          ≤ Real.sqrt ((R' / t) ^ d) * vectorRms volume (ball 0 R') w.grad := h1
-        _ ≤ Real.sqrt (ρ₀ ^ d) * vectorRms volume (ball 0 R') w.grad :=
+      calc vectorRms volume (ball z t) w.grad
+          ≤ Real.sqrt ((R' / t) ^ d) * vectorRms volume (ball z R') w.grad := h1
+        _ ≤ Real.sqrt (ρ₀ ^ d) * vectorRms volume (ball z R') w.grad :=
             mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hratio) hG'0
-        _ ≤ D * vectorRms volume (ball 0 R') w.grad := mul_le_mul_of_nonneg_right hD1 hG'0
-  calc vectorRms volume (ball 0 t) w.grad ≤ D * vectorRms volume (ball 0 R') w.grad := hgo
+        _ ≤ D * vectorRms volume (ball z R') w.grad := mul_le_mul_of_nonneg_right hD1 hG'0
+  calc vectorRms volume (ball z t) w.grad ≤ D * vectorRms volume (ball z R') w.grad := hgo
     _ ≤ D * (Bg * Real.sqrt E) := mul_le_mul_of_nonneg_left hG' hD0.le
     _ = D * Bg * Real.sqrt E := by ring
 
-/-- **(4.54), Step 3 of the proof of Lemma 4.15.** Suppose Theorem 3.8 `(i)₁` holds at `0` above
-`Y₀` and at `x` above `Y_x` (the field `thm38_i` of `IsMinimalScale`), `R ≥ Y₀`, and
-`‖∇w‖²_{L²(Φ_R)} < ∞`. Then `Φ_{x,r} |∇w|²` is integrable and
-`∫ Φ_{x,r} |∇w|² ≤ C (1 + (Y_x/r)^d) ‖∇w‖²_{L²(Φ_R)}`: (4.55) bounds `‖∇w‖_{L̲²(B_t(x))}` for large
+/-- **(4.55)** at the origin: `energy_growth_at_centre` with `z = 0`. -/
+theorem energy_growth_at_origin (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {C δ : ℝ} (hC : 0 ≤ C) (hδ : 0 < δ) :
+    ∃ C₅ : ℝ, 0 < C₅ ∧ ∀ (A : Mat d) (a : CoefficientField d Λ) (Y : ℝ), 1 ≤ Y →
+      (∀ u ∈ solutionGrowthSpace a 1, ∃ p ∈ harmonicPolys A 1, ∀ R : ℝ, Y ≤ R →
+        scalarRms volume (ball 0 R) (fun y => u y - p y) ≤
+          C * R ^ (-δ) * scalarRms volume (ball 0 R) p) →
+      ∀ (w : HarmonicA1 a) (R : ℝ), Y ≤ R →
+        Integrable (fun y => heatKernel 0 R y * euclideanSq (w.grad y)) →
+        ∀ t : ℝ, R ≤ t → vectorRms volume (ball 0 t) w.grad ≤
+          C₅ * Real.sqrt (∫ y, heatKernel 0 R y * euclideanSq (w.grad y)) := by
+  obtain ⟨C₅, hC₅, h⟩ := energy_growth_at_centre hd hΛ hC hδ
+  exact ⟨C₅, hC₅, fun A a Y hY hi => h A a 0 Y hY hi⟩
+
+/-- **(4.54) with the base centre `z`, Step 3 of the proof of Lemma 4.15.** Suppose Theorem 3.8 `(i)₁`
+holds at `z` above `Y₀` and at `x` above `Y_x` (the field `thm38_i` of `IsMinimalScale`), `R ≥ Y₀`, and
+`‖∇w‖²_{L²(Φ_{z,R})} < ∞`. Then `Φ_{x,r} |∇w|²` is integrable and
+`∫ Φ_{x,r} |∇w|² ≤ C (1 + (Y_x/r)^d) ‖∇w‖²_{L²(Φ_{z,R})}`: (4.55) at `z` bounds `‖∇w‖_{L̲²(B_t(x))}` for large
 `t`, the gradient estimate at `x` brings the bound down to every `ρ ≥ Y_x`, and
 `gaussian_energy_le_of_gradient_bound` concludes. -/
+theorem gaussian_energy_at_base_centre (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {C δ : ℝ} (hC : 0 ≤ C)
+    (hδ : 0 < δ) :
+    ∃ C₆ : ℝ, 0 < C₆ ∧ ∀ (A : Mat d) (a : CoefficientField d Λ) (z x : Vec d) (Y₀ Yx : ℝ),
+      1 ≤ Y₀ → 1 ≤ Yx →
+      (∀ u ∈ solutionGrowthSpace a 1, ∃ p ∈ harmonicPolys A 1, ∀ R : ℝ, Y₀ ≤ R →
+        scalarRms volume (ball z R) (fun y => u y - p y) ≤
+          C * R ^ (-δ) * scalarRms volume (ball z R) p) →
+      (∀ u ∈ solutionGrowthSpace a 1, ∃ p ∈ harmonicPolys A 1, ∀ R : ℝ, Yx ≤ R →
+        scalarRms volume (ball x R) (fun y => u y - p y) ≤
+          C * R ^ (-δ) * scalarRms volume (ball x R) p) →
+      ∀ (w : HarmonicA1 a) (R r : ℝ), Y₀ ≤ R → 0 < r →
+        Integrable (fun y => heatKernel z R y * euclideanSq (w.grad y)) →
+        Integrable (fun y => heatKernel x r y * euclideanSq (w.grad y)) ∧
+          ∫ y, heatKernel x r y * euclideanSq (w.grad y) ≤
+            C₆ * (1 + (Yx / r) ^ d) * ∫ y, heatKernel z R y * euclideanSq (w.grad y) := by
+  obtain ⟨C₅, hC₅, h455⟩ := energy_growth_at_centre hd hΛ hC hδ
+  obtain ⟨C', hC', h319⟩ := gradient_estimate_at_centre hd hΛ hC hδ
+  set S := heatShellConstant d 0 with hS
+  have hS0 : 0 < S := heatShellConstant_pos d 0
+  set C₆ := S * (C' * (Real.sqrt (2 ^ d) * C₅)) ^ 2 with hC₆
+  have h2d : 0 < Real.sqrt (2 ^ d) := Real.sqrt_pos.2 (by positivity)
+  refine ⟨C₆, by positivity, ?_⟩
+  intro A a z x Y₀ Yx hY₀ hYx h0 hx w R r hR hr hE
+  set E := ∫ y, heatKernel z R y * euclideanSq (w.grad y) with hEdef
+  have hE0 : 0 ≤ E := integral_nonneg fun y =>
+    mul_nonneg (heatKernel_nonneg z R y) (euclideanSq_nonneg _)
+  have hR0 : 0 < R := by linarith
+  set K := Real.sqrt (2 ^ d) * (C₅ * Real.sqrt E) with hK
+  have hKx : ∀ t : ℝ, max R (euclideanNorm (x - z)) ≤ t → vectorRms volume (ball x t) w.grad ≤ K := by
+    intro t ht
+    have htR : R ≤ t := (le_max_left _ _).trans ht
+    have htx : euclideanNorm (x - z) ≤ t := (le_max_right _ _).trans ht
+    have ht0 : 0 < t := hR0.trans_le htR
+    have hsub : ball x t ⊆ ball z (2 * t) :=
+      ball_subset_ball_of_add_le (by linarith)
+    have h1 := vectorRms_le_of_subset w ht0 (by linarith) hsub
+    have e : (2 * t / t) ^ d = 2 ^ d := by rw [mul_div_assoc, div_self ht0.ne', mul_one]
+    rw [e] at h1
+    exact h1.trans (mul_le_mul_of_nonneg_left (h455 A a z Y₀ hY₀ h0 w R hR hE (2 * t) (by linarith))
+      h2d.le)
+  have hb := h319 A a x Yx hYx hx w K (max R (euclideanNorm (x - z))) hKx
+  obtain ⟨hint, hbound⟩ := gaussian_energy_le_of_gradient_bound w hr (by linarith : 0 < Yx) hb
+  refine ⟨hint, hbound.trans (le_of_eq ?_)⟩
+  rw [hK, hC₆]
+  have : Real.sqrt E ^ 2 = E := Real.sq_sqrt hE0
+  calc S * ((1 + (Yx / r) ^ d) * (C' * (Real.sqrt (2 ^ d) * (C₅ * Real.sqrt E))) ^ 2)
+      = S * (C' * (Real.sqrt (2 ^ d) * C₅)) ^ 2 * (1 + (Yx / r) ^ d) * Real.sqrt E ^ 2 := by ring
+    _ = _ := by rw [this]
+
+/-- **(4.54), Step 3 of the proof of Lemma 4.15** with the base centre `0`:
+`gaussian_energy_at_base_centre` with `z = 0`. -/
 theorem gaussian_energy_at_centre (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {C δ : ℝ} (hC : 0 ≤ C)
     (hδ : 0 < δ) :
     ∃ C₆ : ℝ, 0 < C₆ ∧ ∀ (A : Mat d) (a : CoefficientField d Λ) (x : Vec d) (Y₀ Yx : ℝ),
@@ -914,39 +1000,8 @@ theorem gaussian_energy_at_centre (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {C δ : ℝ} (
         Integrable (fun y => heatKernel x r y * euclideanSq (w.grad y)) ∧
           ∫ y, heatKernel x r y * euclideanSq (w.grad y) ≤
             C₆ * (1 + (Yx / r) ^ d) * ∫ y, heatKernel 0 R y * euclideanSq (w.grad y) := by
-  obtain ⟨C₅, hC₅, h455⟩ := energy_growth_at_origin hd hΛ hC hδ
-  obtain ⟨C', hC', h319⟩ := gradient_estimate_at_centre hd hΛ hC hδ
-  set S := heatShellConstant d 0 with hS
-  have hS0 : 0 < S := heatShellConstant_pos d 0
-  set C₆ := S * (C' * (Real.sqrt (2 ^ d) * C₅)) ^ 2 with hC₆
-  have h2d : 0 < Real.sqrt (2 ^ d) := Real.sqrt_pos.2 (by positivity)
-  refine ⟨C₆, by positivity, ?_⟩
-  intro A a x Y₀ Yx hY₀ hYx h0 hx w R r hR hr hE
-  set E := ∫ y, heatKernel 0 R y * euclideanSq (w.grad y) with hEdef
-  have hE0 : 0 ≤ E := integral_nonneg fun y =>
-    mul_nonneg (heatKernel_nonneg 0 R y) (euclideanSq_nonneg _)
-  have hR0 : 0 < R := by linarith
-  set K := Real.sqrt (2 ^ d) * (C₅ * Real.sqrt E) with hK
-  have hKx : ∀ t : ℝ, max R (euclideanNorm x) ≤ t → vectorRms volume (ball x t) w.grad ≤ K := by
-    intro t ht
-    have htR : R ≤ t := (le_max_left _ _).trans ht
-    have htx : euclideanNorm x ≤ t := (le_max_right _ _).trans ht
-    have ht0 : 0 < t := hR0.trans_le htR
-    have hsub : ball x t ⊆ ball 0 (2 * t) :=
-      ball_subset_ball_of_add_le (by rw [sub_zero]; linarith)
-    have h1 := vectorRms_le_of_subset w ht0 (by linarith) hsub
-    have e : (2 * t / t) ^ d = 2 ^ d := by rw [mul_div_assoc, div_self ht0.ne', mul_one]
-    rw [e] at h1
-    exact h1.trans (mul_le_mul_of_nonneg_left (h455 A a Y₀ hY₀ h0 w R hR hE (2 * t) (by linarith))
-      h2d.le)
-  have hb := h319 A a x Yx hYx hx w K (max R (euclideanNorm x)) hKx
-  obtain ⟨hint, hbound⟩ := gaussian_energy_le_of_gradient_bound w hr (by linarith : 0 < Yx) hb
-  refine ⟨hint, hbound.trans (le_of_eq ?_)⟩
-  rw [hK, hC₆]
-  have : Real.sqrt E ^ 2 = E := Real.sq_sqrt hE0
-  calc S * ((1 + (Yx / r) ^ d) * (C' * (Real.sqrt (2 ^ d) * (C₅ * Real.sqrt E))) ^ 2)
-      = S * (C' * (Real.sqrt (2 ^ d) * C₅)) ^ 2 * (1 + (Yx / r) ^ d) * Real.sqrt E ^ 2 := by ring
-    _ = _ := by rw [this]
+  obtain ⟨C₆, hC₆, h⟩ := gaussian_energy_at_base_centre hd hΛ hC hδ
+  exact ⟨C₆, hC₆, fun A a x Y₀ Yx hY₀ hYx h0 hx => h A a 0 x Y₀ Yx hY₀ hYx h0 hx⟩
 
 end Lemma415Energy
 
