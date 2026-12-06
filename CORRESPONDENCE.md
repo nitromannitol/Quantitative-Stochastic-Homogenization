@@ -2443,6 +2443,25 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - Lemma 10.14 (`Ch10/Sec03/Lemma1014.lean`): one variance, as in the statement; the averages of `S` are
   `A*(□_m)⁻¹X* − X` by (10.43), and the proof is that of Lemma 2.13 (comparison with the subcube averages by Lemma 10.13,
   independence of opposite corner subcubes, the recursion `σ_{m+1} ≤ (1 − 9⁻ᵈ)σ_m + Cτ_m`).
+- Lemma 10.16 (`Ch10/Sec03/Lemma1016.lean`), with `X* = Ā_n X` as printed. The `Ĥ⁻¹` estimate of `S(·, □_{n+1})` used in its
+  proof (`hatNegativeEstimate_holds`, the analogue of Lemma 2.15) bounds the lower integral `∫⁻` of the squared `Ĥ⁻¹` norm,
+  through a measurable integrable majorant, so that no measurable choice of the maximizers is needed. `J(□_n, X, Ā_nX)`
+  is bounded by `⨍_{□_n}|S|²`, Lemma 10.8 on `□_{n+1}` and the comparison of `S(□_n)` with `S(□_{n+1})` by `τ_n`
+  (`Lemma1016Pieces.lean`).
+- The iteration after Lemma 10.16 (`expected_blockJ_decay_of_lemma_10_16`): `F_n = Σ_α ½ e_α·(E[A(□_n)] − Ā_n)e_α`
+  decreases by at least `cτ_n` and the recursion gives `E[J(□_n, X, ĀX)] ≤ C 3^{-nα}`. The passage from `Ā_n` to the
+  limit `Ā` uses `Ā_n ≤ Ā ≤ E[A(□_n)]` in the Loewner order (monotone limits).
+- Theorem 10.11 (`theorem_10_11`), (10.49) with `α = α₀/(2d + α₀)` independent of `s`. Lemma A.7 applies to the bounded,
+  stationary, `F(□_n)`-measurable and subadditive `J(□_n, e_α, Āe_α)`; the comparison of `J(□_n, X, X*)` with `J(X, X*)`
+  goes through the trace `Σ_α J(□_n, e_α, Āe_α)`, which bounds `sup_{X ∈ B₁} J(□_n, X, ĀX)`, and the tangent bound
+  `√W ≤ t + (W − t²)/(2t)`. Since `Ā` is only known to lie between `C⁻¹` and `C`, the comparison is applied with the
+  ellipticity constant `max(Λ, C)` (`relaxEllipticity`).
+- Lemma 10.17 (`lemma_10_17_holds`). (10.55) is printed as `|aξ| ≤ |ξ|`; the sentence says "there exists `C`", and the
+  proved bound is `|aξ| ≤ C|ξ|`. The lower bound `|ξ|² ≤ ξ·aξ` needs one more step than printed: an energy inequality for
+  `A(∇u, g)` with a parameter, averaged by Jensen, which passes to `Ā` in the limit. (10.60) is the book's argument: the
+  solution of the Dirichlet problem with affine data `p*·x` (`exists_affineDirichlet_solution`, by Lax–Milgram for the
+  field, which need not be symmetric) gives the pair `(∇u, a∇u)` in (10.16), and Proposition 10.3 gives
+  `μ*(□_n, q*, p*) ≥ q*·p*`. The limit `E[A*(□_n)⁻¹] → Ā⁻¹` is Theorem 10.11.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 

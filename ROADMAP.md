@@ -28,14 +28,14 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 11 | 0 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 14 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **107** | **19** |
+| | **Total** | **226** | **110** | **19** |
 
 ## Front matter
 
@@ -442,13 +442,13 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 10.11 |  | not started |
+| Theorem 10.11 |  | proved (`theorem_10_11`, module `Ch10/Sec03/Theorem1011.lean`), from the decay of `E[J(□_n, X, ĀX)]` (Lemma 10.16 and the iteration), Lemma A.7 for the subadditive, stationary, local `J(□_n, X, ĀX)`, and the comparison of `J` with its diagonal (`Ch10/Sec03/JComparison.lean`) |
 | Lemma 10.12 |  | proved, on bounded open convex domains, for the Frobenius norm of `2d×2d` matrices and the open unit ball of `ℝ^{2d}` (`lemma_10_12`, module `Ch10/Sec03/Lemma1012.lean`; see CORRESPONDENCE.md) |
 | Lemma 10.13 |  | proved, for partitions into bounded open convex domains up to a null set (`lemma_10_13`, module `Ch10/Sec03/Lemma1013.lean`) |
 | Lemma 10.14 |  | proved (`lemma_10_14_holds`, module `Ch10/Sec03/Lemma1014.lean`), with `κ = log₃(1 − 9⁻ᵈ)⁻¹`; the proof is that of Lemma 2.13 |
 | Definition 10.15 |  | defined (`QSH.averagedBlockMatrix`, `Ā_U = E[A*⁻¹(U)]⁻¹`, module `Ch10/Sec03/Setting.lean`; the book prints `E[A⁻¹(U)]⁻¹`, see CORRESPONDENCE.md); symmetry, bounds and (10.52) proved (`averagedBlockMatrix_holds`, module `Ch10/Sec03/AveragedBlockMatrix.lean`) |
-| Lemma 10.16 |  | not started |
-| Lemma 10.17 |  | not started |
+| Lemma 10.16 |  | proved (`lemma_10_16_holds`, module `Ch10/Sec03/Lemma1016.lean`), with `X* = Ā_n X`; the `Ĥ⁻¹` estimate of `S` (the analogue of Lemma 2.15) is `hatNegativeEstimate_holds` (`Ch10/Sec03/HatNegativeEstimate.lean`), and the iteration to `E[J(□_n, X, ĀX)] ≤ C 3^{-nα}` is `expected_blockJ_decay_of_lemma_10_16` (`Ch10/Sec03/ExpectedDecay.lean`); see CORRESPONDENCE.md |
+| Lemma 10.17 |  | proved (`lemma_10_17_holds`, module `Ch10/Sec03/Lemma1017.lean`), with the constant of (10.55) restored and the lower bound `|ξ|² ≤ ξ·aξ` by an energy argument (see CORRESPONDENCE.md); (10.60) by Proposition 10.3 and the Dirichlet problem (`exists_affineDirichlet_solution`, `Ch10/Sec02/DirichletProblem.lean`) |
 
 ### 10.4 Quantitative Homogenization of the Dirichlet Problem, module `Ch10/Sec04QuantitativeDirichletHomogenization.lean`
 
