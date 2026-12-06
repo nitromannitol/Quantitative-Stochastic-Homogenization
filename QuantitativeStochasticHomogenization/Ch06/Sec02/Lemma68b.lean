@@ -260,7 +260,7 @@ theorem ofReal_euclideanNorm_gradient_mollifierConv_le_of_cell {ε : ℝ} (hε :
         rw [← mul_assoc, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hMt]
 
 /-- The Euclidean length of the gradient of `ζ_ε ∗ g` is measurable on `U`. -/
-theorem aestronglyMeasurable_euclideanNorm_gradient_mollifierConv {U : Set (Vec d)}
+private theorem aestronglyMeasurable_euclideanNorm_gradient_mollifierConv {U : Set (Vec d)}
     (hU : IsOpen U) (hUb : Bornology.IsBounded U) {ε : ℝ} (hε : 0 < ε) {p : ℝ≥0∞} (hp : 1 ≤ p)
     {g : Vec d → ℝ} (hg : MemLp g p (volume.restrict (cubeThickening U (3 * ε)))) :
     AEStronglyMeasurable (fun x => euclideanNorm (gradient (mollifierConv ε g) x))
