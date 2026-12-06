@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.AppC.GlobalReverseHolderDual
+import QuantitativeStochasticHomogenization.AppC.TheoremC7
 
 /-!
 # Corollary C.9: the global representer of `h` and the restricted dual norm
@@ -131,5 +132,62 @@ theorem volume_real_ball_inter_ge_of_mem {U : Set (Vec d)} (hUo : IsOpen U) {c R
     rw [hz'half] at hdenI
     refine le_trans (le_of_eq ?_) (hdenI.trans h1)
     ring
+
+/-- **Corollary C.9 for large radii.** Let `U ⊆ B_R(0)` be open and `u ∈ H¹₀(U)` solve
+`∫_U a∇u·∇φ = h φ` with `h ∈ H^{-1}(U)`. If `U ⊆ B_{r/2}(z)` (so `B_r(z) ∩ U = U`), then the
+zero extension of `|∇u|` satisfies `‖∇u‖_{L̲²(B_{r/2}(z))} ≤ C ‖h‖_{H̲^{-1}(U)}`, by (C.17). -/
+theorem corollary_C_9_large_radius (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) (hU0 : volume U ≠ 0) {R : ℝ} (hR : 0 < R) (hUR : U ⊆ ball 0 R) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d)
+      (h : PDE.WeakTestFunction U →ₗ[ℝ] ℝ), H01 U u g → negativeSobolevNorm 2 U h ≠ ⊤ →
+      (∀ φ : PDE.WeakTestFunction U,
+        ∫ x in U, dot ((a x).mulVec (g x)) (gradient φ.toFun x) = h φ) →
+      ∀ (z : Vec d) (r : ℝ), U ⊆ ball z (r / 2) →
+        PDE.eLpMeanNormOn (ball z (r / 2)) 2 (fun x => euclideanNorm (U.indicator g x)) ≤
+          ENNReal.ofReal C * negativeSobolevNorm 2 U h := by
+  have hd0 : 0 < d := by omega
+  have hUb : Bornology.IsBounded U := (isBounded_ball (0 : Vec d) R).subset hUR
+  have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hUm : MeasurableSet U := hUo.measurableSet
+  have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
+  obtain ⟨C₀, hC₀, h17⟩ := lemma_C_8_energy (d := d) hΛ hUo hUb hU0
+  refine ⟨C₀, hC₀, fun a u g h hu hfin hdiv z r hUB => ?_⟩
+  obtain ⟨H, hHm, hrep⟩ :=
+    exists_representer_of_negativeSobolevNorm_ne_top hd0 hUo hU0 hR hUR h hfin
+  have hg2 : ∀ i, MemLp (fun x => g x i) 2 (volume.restrict U) := fun i => MemLp.eval hu.2.1 i
+  have hA : ∀ i, MemLp (fun x => (a x).mulVec (g x) i) 2 (volume.restrict U) := fun i =>
+    memLp_coefficient_mulVec_apply_of_coord (by linarith) a hg2 i
+  have hweak : HasWeakDivergence U (fun x => (a x).mulVec (g x) + H x)
+      (fun x => -(fun _ : Vec d => (0 : ℝ)) x) := by
+    refine ⟨fun i => ?_, locallyIntegrableOn_zero.neg, fun ψ hψ => ?_⟩
+    · have hi : IntegrableOn (fun x => ((a x).mulVec (g x) + H x) i) U :=
+        ((hA i).integrable one_le_two).add ((hHm i).integrable one_le_two)
+      exact hi.locallyIntegrableOn
+    · have iA := integrableOn_dot_gradient hUt one_le_two hA hψ
+      have iH := integrableOn_dot_gradient hUt one_le_two hHm hψ
+      have hadd : ∀ x, dot ((a x).mulVec (g x) + H x) (gradient ψ x) =
+          dot ((a x).mulVec (g x)) (gradient ψ x) + dot (H x) (gradient ψ x) := by
+        intro x
+        simp only [dot, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+      simp_rw [hadd]
+      rw [integral_add iA iH]
+      have e1 := hdiv ⟨ψ, hψ.1, hψ.2.1, hψ.2.2⟩
+      have e2 := hrep ⟨ψ, hψ.1, hψ.2.1, hψ.2.2⟩
+      simp only [neg_zero, zero_mul, integral_zero]
+      linarith
+  have hid : h ∘ₗ restrictTests (subset_refl U) = h := LinearMap.ext fun φ => rfl
+  have hnorm : negativeSobolevOneNorm 2 U (fun _ => 0) H = negativeSobolevNorm 2 U h := by
+    rw [← negativeSobolevNorm_restrict_eq (subset_refl U) hUm h hrep 2, hid]
+  have hB : MeasurableSet (ball z (r / 2)) := (isOpen_ball z _).measurableSet
+  calc PDE.eLpMeanNormOn (ball z (r / 2)) 2 (fun x => euclideanNorm (U.indicator g x))
+      ≤ PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (U.indicator g x)) :=
+        eLpMeanNormOn_le_of_eq_zero_off hUB hUm hB (volume_ball_ne_top' z _)
+          (fun x hx => euclideanNorm_indicator_of_notMem hx.2) 2
+    _ = ENNReal.ofReal (vectorRms volume U g) := by
+        rw [eLpMeanNormOn_indicator_eq subset_rfl hUm g 2]
+        exact eLpMeanNormOn_two_euclideanNorm_eq hU0 hg2
+    _ ≤ ENNReal.ofReal C₀ * negativeSobolevOneNorm 2 U (fun _ => 0) H :=
+        h17 a u g (fun _ => 0) H hu MemLp.zero hHm hweak
+    _ = ENNReal.ofReal C₀ * negativeSobolevNorm 2 U h := by rw [hnorm]
 
 end QSH
