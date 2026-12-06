@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma416Steps
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415
 import QuantitativeStochasticHomogenization.Ch04.Sec02.Theorem46Uniform
 import QuantitativeStochasticHomogenization.Ch04.Sec02.UniformBootstrap
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAverage
@@ -7,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAver
 # Lemma 4.16 from the conclusion of Lemma 4.15
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.3, the end of the proof of Lemma 4.16 (AKM.txt 9346-9396). For the corrector gradient
+Section 4.3, the end of the proof of Lemma 4.16. For the corrector gradient
 `g = ∇φ_ξ`, `|ξ| ≤ 1`, and `f = g ∗ Φ_r`, `f(y) = ∫ Φ_{y,r}(z) g(z) dz`:
 
 * at every centre `x'`, `∫ Φ_{x',2r} |f|² ≤ 2 ‖f - ξ_{x'}(r)‖²_{L²(Φ_{x',2r})} + 2 |ξ_{x'}(r)|²`
@@ -328,6 +329,19 @@ theorem lemma_4_16_of_smoothingDefect (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {
   rw [e1, e2] at hroot
   refine hroot.aeOsBound_of_ae_eq (Eventually.of_forall fun a => ?_)
   simp only [euclideanNorm_sq, Real.sqrt_eq_rpow, hTdef]
+
+/-- **Lemma 4.16**: under `Fluc(s, α)`, for every `ξ ∈ B₁`, `x ∈ ℝ^d`, `R ≥ √2` and `r ∈ [1, R/√2]`, the corrector
+gradient `∇φ_ξ` (zero mean; `(S.corrector ξ).grad`) satisfies
+`‖∇φ_ξ ∗ Φ_r‖_{L²(Φ_{x, √(R²−r²)})} = O_s(C r^{-α})`. (`R ≥ √2` follows from `1 ≤ r ≤ R/√2`.) -/
+theorem lemma_4_16 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ ξ : Vec d, euclideanNorm ξ ≤ 1 → ∀ (x : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
+          AEOsBound P (fun a => Real.sqrt (∫ y, heatKernel x (Real.sqrt (R ^ 2 - r ^ 2)) y *
+              euclideanNorm (∫ z, heatKernel y r z • (S.corrector ξ).grad a z) ^ 2))
+            s (C * r ^ (-α)) :=
+  lemma_4_16_of_smoothingDefect hd hΛ hs0 hs2 hα0 hα hCF (lemma_4_15 hd hΛ hs0 hs2 hα0 hα hCF)
 
 end QSH
 

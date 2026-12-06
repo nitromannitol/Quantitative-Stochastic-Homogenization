@@ -12,7 +12,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.HomogenizedFluxIdentifica
 # Lemma 4.16, first part: (4.58), the Cauchy step and `ξ(∞) = 0`, at a centre `x`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.3, the proof of Lemma 4.16 (AKM.txt 9355-9383), run at the centre `x` (Lemma 4.15 holds
+Section 4.3, the proof of Lemma 4.16, run at the centre `x` (Lemma 4.15 holds
 at every centre, so no stationarity is used). For a vector field `g` (the corrector gradient
 `∇φ_ξ`) and `r > 0`:
 
@@ -45,8 +45,8 @@ field `G_ξ` of the homogenization datum of the minimal scale):
 * `osBound_gaussianSmoothedMean_sub_corrector`, the Cauchy step: `|ξ_x(r) - ξ_x(2r)| ≤ O_s(C r^{-α})`;
 * `osBound_gaussianSmoothedMean_corrector`: `|ξ_x(r)| ≤ O_s(C r^{-α})`. The sequence `ξ_x(2ⁿ r)`
   tends to `0` almost surely by (3.101) of Proposition 3.21 at the centre `x`
-  (`|∫ Φ_{x,ρ} G_ξ - ξ| ≤ C ρ^{-μ}|ξ|` for `ρ ≥ 𝒴(x)`); this replaces the ergodic theorem of the book
-  (AKM.txt 9385-9387). The sum over the scales is Lemma A.4 on `ℕ` (`osBound_tsum_nat`).
+  (`|∫ Φ_{x,ρ} G_ξ - ξ| ≤ C ρ^{-μ}|ξ|` for `ρ ≥ 𝒴(x)`); this replaces the ergodic theorem of the book.
+  The sum over the scales is Lemma A.4 on `ℕ` (`osBound_tsum_nat`).
 
 The constants depend on `d, Λ, s, α` and the constant of the Lemma 4.15 hypothesis only.
 -/
@@ -258,7 +258,7 @@ theorem integral_heatKernel_mul_euclideanSq_sub_mean_le {T : ℝ} (hT : 0 < T) {
     exact euclideanSq_nonneg_l416 _
   linarith
 
-/-- **The Cauchy step, pathwise** (AKM.txt 9360-9372): for `r > 0`,
+/-- **The Cauchy step, pathwise**: for `r > 0`,
 `|ξ_x(r) - ξ_x(2r)| ≤ ‖g ∗ Φ_r - ξ_x(r)‖_{L²(Φ_{x,2r})} + 2^d ‖g ∗ Φ_{2r} - ξ_x(2r)‖_{L²(Φ_{x,4r})}`,
 from the triangle inequality, the semigroup `Φ_r ∗ Φ_{√3 r} = Φ_{2r}`, Jensen's inequality and
 `Φ_{x,r} ≤ 4^d Φ_{x,4r}`. -/
@@ -787,7 +787,7 @@ theorem osBound_gaussianSmoothedDefect_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {
     _ ≤ (1 + Real.sqrt K) * Real.sqrt (smoothingDefect a x R r) + Real.sqrt K * T := by
         nlinarith [hKT]
 
-/-- **The Cauchy step** (AKM.txt 9360-9372) at the centre `x`: under the conclusion of Lemma 4.15
+/-- **The Cauchy step** at the centre `x`: under the conclusion of Lemma 4.15
 at `(x, √5 r, r)` and `(x, √5·2r, 2r)`, `|ξ_x(r) - ξ_x(2r)| ≤ O_s(C r^{-α})` for `|ξ| ≤ 1`, `r ≥ 1`.
 Pathwise `|ξ_x(r) - ξ_x(2r)| ≤ D(r) + 2^d D(2r)` (`euclideanNorm_gaussianSmoothedMean_sub_le`), and
 (4.58) at `r` and `2r`. -/
@@ -834,7 +834,7 @@ theorem osBound_gaussianSmoothedMean_sub_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ)
       (measurable_const.prodMk measurable_id)).aestronglyMeasurable
   exact euclideanNorm_gaussianSmoothedMean_sub_le hgm hgood.2.2 hr0
 
-/-- **`|ξ_x(r)| ≤ O_s(C r^{-α})`** at the centre `x` (AKM.txt 9373-9383, with `ξ(∞) = 0` from
+/-- **`|ξ_x(r)| ≤ O_s(C r^{-α})`** at the centre `x` (with `ξ(∞) = 0` from
 Proposition 3.21): under the conclusion of Lemma 4.15 at `(x, √5 ρ, ρ)` for every `ρ ≥ 1`, for
 `|ξ| ≤ 1` and `r ≥ 1`. The increments `|ξ_x(2ⁿ r) - ξ_x(2ⁿ⁺¹ r)| ≤ O_s(C (2ⁿ r)^{-α})` are summed by
 Lemma A.4 on `ℕ` (`osBound_tsum_nat`), and `ξ_x(2ᴺ r) = ∫ Φ_{x,√5 2ᴺ r} G_ξ - ξ` tends to `0` almost
