@@ -16,7 +16,7 @@ noncomputable section
 
 namespace QSH
 
-private theorem sum_option (f : Option (Fin d) →₀ ℕ) :
+private theorem sum_option {d : ℕ} (f : Option (Fin d) →₀ ℕ) :
     f.sum (fun _ n => n) = f none + f.some.sum (fun _ n => n) := by
   exact f.sum_option_index (fun _ n => n) (fun _ => rfl) (fun _ _ _ => rfl)
 

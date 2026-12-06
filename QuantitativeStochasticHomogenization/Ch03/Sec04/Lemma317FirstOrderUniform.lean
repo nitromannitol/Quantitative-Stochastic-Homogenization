@@ -15,7 +15,7 @@ namespace QSH
 
 /-- The shared corrector and approximation scale has a unit approximation prefactor. -/
 theorem lemma_3_17_first_order_common_scale_uniform (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) :
-    ∃ β C ε D A : ℝ, 0 < β ∧ 0 < C ∧ 0 < ε ∧ 0 < D ∧ A = 1 ∧ ∀ s : ℝ, 0 < s → s < d →
+    ∃ β C ε D : ℝ, 0 < β ∧ 0 < C ∧ 0 < ε ∧ 0 < D ∧ ∀ s : ℝ, 0 < s → s < d →
       ∃ δ Cs : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ 0 < Cs ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ S : HomogenizationData P,
       ∃ R Y : CoefficientField d Λ → ℝ, Measurable R ∧ OsBound P R s Cs ∧
@@ -36,10 +36,10 @@ theorem lemma_3_17_first_order_common_scale_uniform (d : ℕ) (hd : 2 ≤ d) (Λ
             vectorRms volume (ball 0 1) ((S.linearize.corrector e).grad a) ≤ Y a) ∧
           ∀ u ∈ solutionGrowthSpace a 1, ∃ p ∈ harmonicPolys (homogenizedMatrix P) 1,
             ∀ r : ℝ, R a ≤ r → scalarRms volume (ball 0 r) (fun x => u x - p x) ≤
-              A * r ^ (-δ) * scalarRms volume (ball 0 r) p := by
+              r ^ (-δ) * scalarRms volume (ball 0 r) p := by
   obtain ⟨β, C, ε, D, hβ, hC, hε, hD, hcommon⟩ :=
     lemma_3_17_first_order_common_scale d hd Λ hΛ
-  refine ⟨β, C, ε, D, 1, hβ, hC, hε, hD, rfl, fun s hs hsd => ?_⟩
+  refine ⟨β, C, ε, D, hβ, hC, hε, hD, fun s hs hsd => ?_⟩
   obtain ⟨δ, A, Cs, hδ, hδhalf, hA, hCs, hcommon⟩ := hcommon s hs hsd
   let p := δ / 2
   have hp : 0 < p := by dsimp [p]; positivity
@@ -83,7 +83,6 @@ theorem lemma_3_17_first_order_common_scale_uniform (d : ℕ) (hd : 2 ≤ d) (Λ
   calc
     _ ≤ A * r ^ (-δ) * scalarRms volume (ball 0 r) q :=
       happrox r (hRR'.trans hr)
-    _ ≤ 1 * r ^ (-p) * scalarRms volume (ball 0 r) q := by
-      simpa only [one_mul] using mul_le_mul_of_nonneg_right hrate hnorm
+    _ ≤ r ^ (-p) * scalarRms volume (ball 0 r) q := mul_le_mul_of_nonneg_right hrate hnorm
 
 end QSH
