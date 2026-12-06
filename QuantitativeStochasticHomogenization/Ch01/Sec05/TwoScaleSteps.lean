@@ -412,7 +412,8 @@ theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
   -- the corrector part of the expansion
   have hW : H01 U (fun x => ∑ j, G j x * Φ j x)
       (fun x => ∑ j, (G j x • DΦ j x + Φ j x • gradient (G j) x)) :=
-    H01.finsetSum _ fun j _ => h01_cutoff_mul_of_isOpen hUo (hΦ j) (hDΦ j) (hΦw j) (hG j) (hGc j) (hGU j)
+    H01.finsetSum _ fun j _ =>
+      h01_cutoff_mul_of_isOpen hUo (hΦ j) (hDΦ j) (hΦw j) (hG j) (hGc j) (hGU j)
   -- Step 2
   have hv := hε.sub hW
   set h : Vec d → Vec d := fun x => gε x - g x - ∑ j, (G j x • DΦ j x + Φ j x • gradient (G j) x)

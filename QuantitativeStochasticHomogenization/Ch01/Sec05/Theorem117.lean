@@ -328,12 +328,41 @@ theorem rescaledCorrector_facts (a : CoefficientField d Λ) (A : Mat d) {ε : �
     exact h1.trans (mul_le_mul_of_nonneg_left (hs1 j) ht0.le)
 
 set_option maxHeartbeats 400000 in
-/-- **The estimates of the proof of Theorem 1.17** in real form: with
+/-- **The estimates of the proof of Theorem 1.17** in real form, from the Meyers estimate (1.62)
+and the multipliers on `U`: with
 `F_δ = ‖∇f‖_{L̲^{2+δ}(U)}` and `Y = F_δ (r^β + r^{-2-d/2} E'(ε)^{1/2})`, the three terms of (1.59)
 are at most `C Y`, `E'(ε)` and `F_δ` are finite, `u^ε, u ∈ H¹(U)` and
 `‖∇u^ε‖_{L̲²(U)} + ‖∇u‖_{L̲²(U)} ≤ 2 C_e F_δ`. -/
-theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUc : Convex ℝ U) (hUne : U.Nonempty) (hU : U ⊆ triadicCube d 0) {δ : ℝ} (hδ : 0 < δ) :
+theorem exists_twoScale_estimate_of_meyers (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) (hUne : U.Nonempty) (hU : U ⊆ triadicCube d 0) {δ : ℝ} (hδ : 0 < δ)
+    (hMeyers : ∃ δ₀ CM : ℝ, 0 < δ₀ ∧ 0 ≤ CM ∧ ∀ p : ℝ, 2 < p → ∀ A : Mat d, A.transpose = A →
+      (∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ)) →
+      (∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
+      ∀ (u w : Vec d → ℝ) (g G : Vec d → Vec d),
+      IsW1p U (ENNReal.ofReal p) w G →
+      H01 U (fun x => u x - w x) (fun x => g x - G x) →
+      HasWeakDivergence U (fun x => A.mulVec (g x)) (fun _ => 0) →
+      PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ₀) p)) (fun x => euclideanNorm (g x)) ≤
+        ENNReal.ofReal CM * PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ₀) p))
+          (fun x => euclideanNorm (G x)))
+    (hMultipliers : ∃ K L : ℝ, 0 ≤ K ∧ 0 ≤ L ∧ ∀ (A : Mat d), A.transpose = A →
+      (∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ)) →
+      (∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
+      ∀ (u : Vec d → ℝ) (g : Vec d → Vec d), MemLp u 2 (volume.restrict U) →
+      MemLp g 2 (volume.restrict U) → HasWeakGradient U u g →
+      HasWeakDivergence U (fun x => A.mulVec (g x)) (fun _ => 0) →
+      ∀ r : ℝ, 0 < r → r < 1 → ∃ (η : Vec d → ℝ) (G : Fin d → Vec d → ℝ),
+        Continuous η ∧ (∀ x, 0 ≤ η x ∧ η x ≤ 1) ∧
+        volume.real {x ∈ U | η x ≠ 1} ≤ L * r ∧
+        (∀ j, ContDiff ℝ (⊤ : ℕ∞) (G j)) ∧ (∀ j, HasCompactSupport (G j)) ∧
+        (∀ j, tsupport (G j) ⊆ U) ∧
+        (∀ᵐ x ∂(volume.restrict U), (fun j => G j x) = η x • g x) ∧
+        (∀ j x, |G j x| ≤ K * r⁻¹ ^ 2 * Real.sqrt (r⁻¹ ^ d) *
+          Real.sqrt (∫ x in U, euclideanSq (g x))) ∧
+        (∀ j i x, |coordinateDerivative i (G j) x| ≤ K * r⁻¹ ^ 2 * Real.sqrt (r⁻¹ ^ d) *
+          Real.sqrt (∫ x in U, euclideanSq (g x))) ∧
+        (∀ j i k x, |coordinateDerivative k (coordinateDerivative i (G j)) x| ≤
+          K * r⁻¹ ^ 2 * Real.sqrt (r⁻¹ ^ d) * Real.sqrt (∫ x in U, euclideanSq (g x)))) :
     ∃ β C Ce : ℝ, 0 < β ∧ 0 ≤ C ∧ 0 ≤ Ce ∧
       ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
       (∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ)) → (∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
@@ -379,11 +408,8 @@ theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d
   have : IsProbabilityMeasure (PDE.normalizedVolumeOn U) :=
     PDE.isProbabilityMeasure_normalizedVolumeOn_of_pos_of_lt_top (pos_iff_ne_zero.2 hU0)
       (lt_top_iff_ne_top.2 hUt)
-  obtain ⟨x₀, hx₀⟩ := hUne
-  obtain ⟨ρ, hρ, hball⟩ := exists_ball_subset_of_mem hUo hx₀
-  obtain ⟨δ₀, CM, hδ₀, hCM, hMey⟩ :=
-    meyers_constantCoefficient_of_convex hd hΛ hUo hUc hρ hball hUR
-  obtain ⟨K, hK, hmult⟩ := exists_multipliers hd0 hΛ hUo hUb hUc hρ (fun y hy => hball hy)
+  obtain ⟨δ₀, CM, hδ₀, hCM, hMey⟩ := hMeyers
+  obtain ⟨K, L, hK, hL, hmult⟩ := hMultipliers
   obtain ⟨c, hc, hsteps⟩ := exists_twoScale_steps hΛ hUo hUb hU0 hUcube
   obtain ⟨C8, hC8, h8⟩ := lemma_C_8_energy hΛ hUo hUb hU0
   have hΛ0 : 0 ≤ Λ := by linarith
@@ -402,11 +428,11 @@ theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d
   obtain ⟨P, hP⟩ : ∃ P : ℝ, P = (volume U ^ (1 / ENNReal.ofReal q).toReal).toReal := ⟨_, rfl⟩
   have hP0 : 0 ≤ P := by rw [hP]; exact ENNReal.toReal_nonneg
   obtain ⟨C1, hC1⟩ : ∃ C1 : ℝ,
-      C1 = d * (2 * Λ * (P * CM) * (d * (volume U).toReal) ^ β) := ⟨_, rfl⟩
+      C1 = d * (2 * Λ * (P * CM) * L ^ β) := ⟨_, rfl⟩
   have hC10 : 0 ≤ C1 := by
     rw [hC1]
     exact mul_nonneg (Nat.cast_nonneg d) (mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hΛ0)
-      (mul_nonneg hP0 hCM)) (Real.rpow_nonneg (mul_nonneg (Nat.cast_nonneg d) hvU.le) β))
+      (mul_nonneg hP0 hCM)) (Real.rpow_nonneg hL β))
   obtain ⟨T, hT⟩ : ∃ T : ℝ, T = ((3 : ℝ) ^ d) ^ (1 / 2 : ℝ) := ⟨_, rfl⟩
   obtain ⟨C2, hC2⟩ : ∃ C2 : ℝ, C2 = d * d * (Λ * d) + (1 + d) * (d * d) + d := ⟨_, rfl⟩
   have hd' : (0 : ℝ) ≤ d := Nat.cast_nonneg d
@@ -570,7 +596,7 @@ theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d
   -- the boundary layer term
   have hBL : ∀ k, l2 U (fun x => ((1 - η x) • ((rescaledCoefficientField a hεne x).mulVec (g x) -
       A.mulVec (g x))) k) ≤
-        2 * Λ * (P * (CM * Fr)) * ((d * (volume U).toReal) ^ β * r ^ β) := fun k => by
+        2 * Λ * (P * (CM * Fr)) * (L ^ β * r ^ β) := fun k => by
     have hgqm : MemLp (fun x => euclideanNorm (g x)) (ENNReal.ofReal q) (volume.restrict U) :=
       memLp_of_eLpMeanNormOn_ne_top hU0 hUt hgq_ne
     have h := l2_boundaryLayer_le hΛ hUt (rescaledCoefficientField a hεne) hAt
@@ -581,10 +607,8 @@ theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d
       (mul_nonneg (mul_nonneg zero_le_two hΛ0) (mul_nonneg hP0 (mul_nonneg hCM hFr0))))
     · rw [eLpNorm_restrict_eq_rpow_mul hU0 hUt, ENNReal.toReal_mul, ← hP]
       exact mul_le_mul_of_nonneg_left hgqr hP0
-    · rw [← Real.mul_rpow (mul_nonneg (Nat.cast_nonneg d) hvU.le) hr0.le]
-      refine Real.rpow_le_rpow measureReal_nonneg (hηvol.trans (le_of_eq ?_)) hβ0.le
-      rw [measureReal_def]
-      ring
+    · rw [← Real.mul_rpow hL hr0.le]
+      exact Real.rpow_le_rpow measureReal_nonneg hηvol hβ0.le
   -- the corrector terms
   have hT2 : ∀ j k, l2 U (fun x => (rescaledCoefficientField a hεne x).mulVec
       ((ε * φ j (ε⁻¹ • x)) • gradient (G j) x) k) ≤ Λ * (d * M) * (t * s) := fun j k => by
@@ -636,7 +660,7 @@ theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d
           A.mulVec (unitVector j)) i) 0).toReal) +
         M * ∑ j, l2 U ((fun j x => ε * φ j (ε⁻¹ • x)) j) ≤
       (C1 + KC) * (Fr * (r ^ β + r ^ (-(2 + (d : ℝ) / 2)) * s)) := by
-    have e1 : d * (2 * Λ * (P * (CM * Fr)) * ((d * (volume U).toReal) ^ β * r ^ β)) +
+    have e1 : d * (2 * Λ * (P * (CM * Fr)) * (L ^ β * r ^ β)) +
         M * t * s * (d * d * (Λ * d) + (1 + d) * (d * d) + d) =
           C1 * Fr * r ^ β + M * t * s * C2 := by
       rw [hC1, hC2]; ring
@@ -657,6 +681,61 @@ theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d
   exact ⟨hEne, hFp, ⟨huε2, hgε2, hugε⟩, ⟨hu2, hg2, hug⟩, hS1.trans hcX,
     hS2.trans (ENNReal.ofReal_le_ofReal hcX), hS3.trans (ENNReal.ofReal_le_ofReal hcX),
     hgεrms, hgrms'⟩
+
+
+/-- **The estimates of the proof of Theorem 1.17** in real form: with
+`F_δ = ‖∇f‖_{L̲^{2+δ}(U)}` and `Y = F_δ (r^β + r^{-2-d/2} E'(ε)^{1/2})`, the three terms of (1.59)
+are at most `C Y`, `E'(ε)` and `F_δ` are finite, `u^ε, u ∈ H¹(U)` and
+`‖∇u^ε‖_{L̲²(U)} + ‖∇u‖_{L̲²(U)} ≤ 2 C_e F_δ`. -/
+theorem exists_twoScale_estimate (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUc : Convex ℝ U) (hUne : U.Nonempty) (hU : U ⊆ triadicCube d 0) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ β C Ce : ℝ, 0 < β ∧ 0 ≤ C ∧ 0 ≤ Ce ∧
+      ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
+      (∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ)) → (∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∀ (φ : Fin d → Vec d → ℝ) (Dφ : Fin d → Vec d → Vec d),
+      (∀ k, IsDirichletMinimizer a (triadicCube d (triadicScale ε)) (unitVector k) (φ k) (Dφ k)) →
+      ∀ (f : Vec d → ℝ) (F : Vec d → Vec d), IsW1p U (ENNReal.ofReal (2 + δ)) f F →
+      ∀ (uε u : Vec d → ℝ) (gε g : Vec d → Vec d),
+      H01 U (fun x => uε x - f x) (fun x => gε x - F x) →
+      HasWeakDivergence U (fun x => (a (ε⁻¹ • x)).mulVec (gε x)) (fun _ => 0) →
+      H01 U (fun x => u x - f x) (fun x => g x - F x) →
+      HasWeakDivergence U (fun x => A.mulVec (g x)) (fun _ => 0) →
+      ∀ r : ℝ, 0 < r → r < 1 →
+      twoScaleDeviation a A ε φ Dφ ≠ ⊤ ∧
+      PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) ≠ ⊤ ∧
+      H1 U uε gε ∧ H1 U u g ∧
+      scalarRms volume U (fun x => uε x - u x) ≤
+        C * ((PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x))).toReal *
+          (r ^ β + r ^ (-(2 + (d : ℝ) / 2)) *
+            (twoScaleDeviation a A ε φ Dφ ^ (1 / 2 : ℝ)).toReal)) ∧
+      vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ≤
+        ENNReal.ofReal (C *
+          ((PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x))).toReal *
+          (r ^ β + r ^ (-(2 + (d : ℝ) / 2)) *
+            (twoScaleDeviation a A ε φ Dφ ^ (1 / 2 : ℝ)).toReal))) ∧
+      vectorHatNegativeSobolevNorm U (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - A.mulVec (g x)) ≤
+        ENNReal.ofReal (C *
+          ((PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x))).toReal *
+          (r ^ β + r ^ (-(2 + (d : ℝ) / 2)) *
+            (twoScaleDeviation a A ε φ Dφ ^ (1 / 2 : ℝ)).toReal))) ∧
+      vectorRms volume U gε ≤
+        Ce * (PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x))).toReal ∧
+      vectorRms volume U g ≤
+        Ce * (PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x))).toReal := by
+  have hd0 : 0 < d := by omega
+  have hUR := subset_ball_of_subset_triadicCube_zero hd0 hU
+  have hUb := isBounded_of_subset_ball hUR
+  obtain ⟨x₀, hx₀⟩ := hUne
+  obtain ⟨ρ, hρ, hball⟩ := exists_ball_subset_of_mem hUo hx₀
+  refine exists_twoScale_estimate_of_meyers hd hΛ hUo ⟨x₀, hx₀⟩ hU hδ
+    (meyers_constantCoefficient_of_convex hd hΛ hUo hUc hρ hball hUR) ?_
+  obtain ⟨K, hK, hmult⟩ := exists_multipliers hd0 hΛ hUo hUb hUc hρ (fun y hy => hball hy)
+  refine ⟨K, d * volume.real U, hK, by positivity,
+    fun A hAt hA1 hA2 u g hu hg hw hdiv r hr hr1 => ?_⟩
+  obtain ⟨η, G, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ :=
+    hmult A hAt hA1 hA2 u g hu hg hw hdiv r hr hr1
+  exact ⟨η, G, h1, h2, h3.trans_eq (by ring), h4, h5, h6, h7, h8, h9, h10⟩
 
 set_option maxHeartbeats 400000 in
 /-- **Theorem 1.17** for `d ≥ 2` and a bounded open convex domain `U ⊆ □_0`: for every `δ > 0`

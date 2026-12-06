@@ -234,7 +234,8 @@ theorem negativeSobolevOneNorm_le_of_abs_setIntegral_le {U : Set (Vec d)} (hU0 :
 
 /-- **The multiplier estimate on `Ĥ⁻¹(U)`.** -/
 theorem hatNegativeSobolevNorm_mul_le {U V : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hUV : U ⊆ V) (hV1 : 1 ≤ (volume V).toReal) (hVt : volume V ≠ ⊤) {χ : Vec d → ℝ}
+    (hUb : Bornology.IsBounded U) (hUV : U ⊆ V) (hV1 : 1 ≤ (volume V).toReal)
+    (hVt : volume V ≠ ⊤) {χ : Vec d → ℝ}
     (hχ : ContDiff ℝ (⊤ : ℕ∞) χ) (hχc : HasCompactSupport χ) (hχU : tsupport χ ⊆ U)
     {M₀ M₁ : ℝ} (hM₀ : 0 ≤ M₀) (hM₁ : 0 ≤ M₁) (hχ0 : ∀ x, |χ x| ≤ M₀)
     (hχ1 : ∀ k x, |coordinateDerivative k χ x| ≤ M₁) {F : Vec d → ℝ}
