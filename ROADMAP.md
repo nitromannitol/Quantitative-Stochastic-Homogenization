@@ -22,8 +22,8 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 12 | 3 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 9 | 1 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 13 | 3 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 1 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 7 | 2 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **102** | **21** |
+| | **Total** | **226** | **105** | **21** |
 
 ## Front matter
 
@@ -215,7 +215,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 4.23 |  | not started |
+| Lemma 4.23 |  | proved, in the form of Proposition 4.12 (`lemma_4_23`; see CORRESPONDENCE.md) |
 
 ### 4.6 Corrector Estimates in Weak Norms, module `Ch04/Sec06CorrectorEstimatesInWeakNorms.lean`
 
@@ -238,8 +238,8 @@ No numbered result.
 | --- | --- | --- |
 | Definition 5.1 | Scalar white noise | defined (`QSH.WhiteNoise.IsScalarWhiteNoise`, module `Ch05/Sec02/WhiteNoiseL2.lean`), with existence for every dimension and nonnegative variance, `QSH.WhiteNoise.exists_isScalarWhiteNoise`; see CORRESPONDENCE.md |
 | Lemma 5.2 | Cramér–Wold lemma | proved, for `ℝ^d`-valued random variables on possibly different probability spaces (`lemma_5_2_tendstoInDistribution`, `lemma_5_2_map_eq`, module `Ch05/Sec01/Lemma52.lean`), from Lévy's continuity theorem and the uniqueness of characteristic functions in Mathlib; see CORRESPONDENCE.md |
-| Definition 5.5 | Vector white noise | not started |
-| Definition 5.8 | Gradient GFF | not started |
+| Definition 5.5 | Vector white noise | defined (`WhiteNoise.IsVectorWhiteNoise`); existence for a nonnegative symmetric `Q` (Exercise 5.6) proved (`WhiteNoise.exists_isVectorWhiteNoise`) |
+| Definition 5.8 | Gradient GFF | defined (`WhiteNoise.IsGradientGFF`, with the projection `P_ā` of (5.11) as the relation `WhiteNoise.IsHelmholtzProjection`) |
 | Lemma 5.10 |  | proved (`lemma_5_10`, module `Ch05/Sec01/Lemma510.lean`), with the smoothness of line integrals of smooth compactly supported functions (`contDiff_setIntegral_add_smul`); see CORRESPONDENCE.md |
 
 ### 5.2 Explicit Constructions of Random Fields, module `Ch05/Sec02ExplicitConstructionsOfRandomFields.lean`

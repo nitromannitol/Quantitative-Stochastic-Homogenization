@@ -320,6 +320,20 @@ Lean: `QSH.fluctuationEstimatesFor_locFieldEstimate`
 - **Constants.** Lemma A.11 is used with equal scales and constant one
   (`centeredOsBound_sum_of_eq_scale`), which is the form needed at `β = d/2`.
 
+## Section 4.5: Lemma 4.23 (`Ch04/Sec05/Lemma423.lean`)
+
+- Lean: `QSH.lemma_4_23`, for `s ∈ (1, 2]`, `β ∈ (0, α ∧ d/2)` and
+  `δ ∈ (0, (α − β)(d − 2β)/(βd))`, in the form of Proposition 4.12
+  (`QSH.exists_flucEstimateAt_of_add_local`): a bounded jointly measurable `J`, unit range of
+  dependence, `AddEstimateAt P J s α CA` and `LocFieldEstimateAt P F J s δ α CL` give
+  `FlucEstimateAt P J s β CF` with `CF` chosen before the law.
+- The hypotheses `α > 0` and `d ≥ 1` of the book follow from `0 < β < α` and `β < d/2` and are not
+  separate hypotheses. The book writes `Loc(s, α, δ)` in Lemma 4.23 and `Loc(s, δ, α)` in
+  Definition 4.9 and Proposition 4.12; its proof of Lemma 4.23 uses `δ` as the localization
+  exponent, as in Definition 4.9, which is the order used here.
+- The proof: since `0 < d − 2β < d`, the range of `δ` gives `δ < (α − β)/β`, that is
+  `β(1 + δ) < α`, the hypothesis of Proposition 4.12.
+
 ## Section 5.4: Lemma 5.29
 
 Lean: (i) `QSH.exists_blockBound_all_scales`
@@ -1989,6 +2003,25 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `∫ g_{k+1}(x + s e_k) ds = ∫ g_k(x + s e_k) ds` (`integral_bumpLineSeq_succ`). The book observes
   `g_d = h(x₁)⋯h(x_d) ∫ f = 0`; here `g_d = c ∏ h(x_j)` (`bumpLineSeq_eq_prefix_mul`,
   `eq_of_invariant`) and `c = ∫ g_d = ∫ f - ∫ ∇·F = 0`.
+
+## Section 5.2: Definitions 5.5 and 5.8 (`Ch05/Sec02/VectorWhiteNoise.lean`, `Ch05/Sec02/GradientGFF.lean`)
+
+- Definition 5.5: `QSH.WhiteNoise.IsVectorWhiteNoise d n P Q W` for a family
+  `W : L²(ℝ^d; ℝ^n) → Ω → ℝ`, with the clauses of `QSH.WhiteNoise.IsScalarWhiteNoise`: each `W f`
+  is measurable, `W(λf + g) = λW(f) + W(g)` almost surely, and `W f` has the centered Gaussian law
+  of variance `∫ f · Qf`. The book's premise that `Q` is nonnegative and symmetric is a hypothesis
+  of the theorems that use the definition, not part of it.
+- Exercise 5.6 (existence): `QSH.WhiteNoise.exists_isVectorWhiteNoise` for `Q` positive
+  semidefinite. Writing `Q = BᵀB`, the family `W f = W₀(Bf)` with `W₀` a Gaussian family on
+  `L²(ℝ^d; ℝ^n)` of variance `‖·‖²` has the required law. The covariance of finitely many `W(f)`
+  and the decomposition (5.8) (Exercise 5.7) are not formalized.
+- Definition 5.8: `QSH.WhiteNoise.IsHelmholtzProjection ā f G` says that `G = ∇u` for some
+  `u ∈ H¹(ℝ^d)` with `∇ · (ā∇u − f) = 0` weakly in `ℝ^d`, the weak form of (5.11); then `G` is
+  `P_ā f`. `QSH.WhiteNoise.IsGradientGFF d P ā Q W` has the clauses of Definition 5.5, with the law
+  of `W f` the centered Gaussian of variance `∫ G · QG` for a `G` with
+  `IsHelmholtzProjection ā f G`. For `ā` positive definite, as in the book, `∇u` is unique in
+  `L²` and exists for every `f` (Lax–Milgram), so this is the variance `∫ P_ā f · Q P_ā f` of the
+  book. The premises on `ā` and `Q` are hypotheses of the theorems that use the definition.
 
 ## Section 5.2: Proposition 5.14 (`Ch05/Sec02/Existence.lean`)
 
