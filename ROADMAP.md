@@ -493,7 +493,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 11.13 | Quenched C^{0,1}-type estimate | not started |
+| Theorem 11.13 | Quenched C^{0,1}-type estimate | proved (`theorem_11_13`, module `Ch11/Sec05/Theorem1113.lean`; `X_s` is real valued with values in `[1, ∞)`, the estimate holds for almost every `L` and `r ∈ [X_s, R/2]`; the bound with the oscillation of `u` on the right of (11.100) uses dyadic levels of `M`, see CORRESPONDENCE.md) |
 | Proposition 11.14 | Harmonic approximation | proved (`proposition_11_14`, module `Ch11/Sec05/Proposition1114.lean`; `α` is chosen before `s`, `X_s` is real valued with values in `[1, ∞)`, the estimate holds for almost every `L` and the homogenized solution is given with its weak gradient, see CORRESPONDENCE.md) |
 
 ## Appendix A: The O_s Notation
