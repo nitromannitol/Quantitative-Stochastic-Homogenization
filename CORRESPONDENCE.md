@@ -1069,6 +1069,39 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   companions (`Ch05/Sec04/BlockEstimatesFromCorrectors.lean`) give Lemma 5.29 (i)–(iii) from
   Theorem 4.6 (i) with constants uniform over the laws.
 
+## Remark 3.13: Theorem 3.8 for `k = 1` on balls centred at other points (`Ch03/Sec03/Theorem38Translate.lean`, `Ch03/Sec03/Theorem38Lattice.lean`, `Ch03/Sec03/Theorem38Round.lean`, `Ch03/Sec03/Theorem38RoundIII.lean`)
+
+- Lean: `QSH.theorem_3_8_i_one_lattice`, `QSH.theorem_3_8_ii_one_lattice` and
+  `QSH.theorem_3_8_iii_one_lattice` are `theorem_3_8_i_one`, `theorem_3_8_ii_one` and
+  `theorem_3_8_iii_one` on balls centred at a lattice point `z`, above the scale `X ∘ T_z`, with
+  the same exponent and constants (the event depends on `z`).
+  `QSH.theorem_3_8_i_one_at`, `QSH.theorem_3_8_ii_one_at` and `QSH.theorem_3_8_iii_one_at` hold on
+  balls centred at every `x ∈ ℝ^d` above one jointly measurable scale `X(a, x) ≥ 1` with
+  `X(·, x) = O_s(C)` for every `x`, on one event for all `x`; the constants are chosen before the
+  law. This is the first paragraph of Remark 3.13 (AKM.txt 6827-6872).
+- Difference: the stationarity of the law is only under the shifts by `ℤ^d`, so the scale at `x`
+  is built from the nearest lattice point `v`: `X(a, x) = 2 max(X₀(T_v a), √d)` for (i)₁ and (ii)₁
+  and `4 max(X_i(T_v a), X_iii(T_v a), c₀)` for (iii)₁, and the estimates at `x` follow from those
+  at `v` by comparing `B_r(x)` with `B_{r±|x−v|}(v)` (`QSH.scalarRms_iii_round` for (iii)₁, with the
+  doubling estimate `QSH.scalarRms_growth_of_close`). This is the book's comparison
+  `X̃(x) ≤ 2 + √d + X_s(⌊x⌉)`. The scale is constant on the cells of the lattice rounding, so the
+  2-Lipschitz regularity (3.84), `|X(x) − X(y)| ≤ 2|x − y|`, is NOT part of these statements.
+  Before anything uses (3.84) (for example the minimal scale at AKM.txt 17239), the book's
+  infimum construction `inf_y (X(y) + 2|x − y|)` has to be added on top of this scale.
+
+## Section 4.1: the inclusions (4.25) (`Ch04/Sec01/MinimalScaleInclusions.lean`)
+
+- Lean: `QSH.gradA1Ball a z r` is `∇A₁(z, r) = {∇w : w ∈ A₁, ‖∇w‖_{L²(Φ_{z,r})} ≤ 1}`, with the
+  integrability of `Φ_{z,r}|∇w|²` as part of the condition (the Bochner integral of a
+  non-integrable function is `0`). `QSH.gradA1Ball_inclusions`: on the event of the Gaussian
+  average bounds (3.101)–(3.103) at `(z, r)` with `ε ≤ 1/4`, under (4.12)
+  (`GradientsOfA1AreCorrected`) and `I ≤ ā ≤ ΛI`, the corrected fields `ξ + ∇φ_ξ` with
+  `|ξ| ≤ 1/(Λ + 1)` lie in `∇A₁(z, r)`, and every element of `∇A₁(z, r)` is `ξ + ∇φ_ξ` almost
+  everywhere for some `|ξ| ≤ √(2Λ)`, which is (4.25).
+- Difference: the book obtains the first inclusion from (3.86) and (3.101); here both come from
+  the energy bound (3.103) and the ellipticity of `a` and `ā`. The bound (4.24) of the indicator
+  `1{𝒴ₛ ≥ r}` is `QSH.OsBound.indicator_le_of` (`AppA/OsNotation.lean`).
+
 ## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`)
 
 - Lean: `QSH.uniformGaussianCorrectorRate` (for `d ≥ 2`, `Λ > 1`: `C(τ), μ(τ) > 0` for

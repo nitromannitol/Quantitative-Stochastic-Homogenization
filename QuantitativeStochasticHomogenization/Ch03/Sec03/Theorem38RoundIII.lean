@@ -3,8 +3,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Round
 /-!
 # Theorem 3.8 `(iii)₁` at every centre
 
-The doubling estimate for the elements of `A_1` at centre `0` and the deterministic rounding step
-for `(iii)₁`.
+The doubling estimate for the elements of `A_1` at centre `0` (`scalarRms_growth_of_close`), the
+deterministic rounding step for `(iii)₁` (`scalarRms_iii_round`), and Theorem 3.8 `(iii)₁` on balls
+centred at every `x ∈ ℝ^d` (`theorem_3_8_iii_one_at`), as in the first paragraph of Remark 3.13.
 -/
 
 open MeasureTheory
