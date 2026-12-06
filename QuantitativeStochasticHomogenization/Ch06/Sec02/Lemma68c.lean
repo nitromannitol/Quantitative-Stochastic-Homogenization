@@ -274,4 +274,233 @@ theorem exists_fractionalSeminormOn_top_le {α β : ℝ} (hα0 : 0 < α) (hαβ 
     have h13 := abs_sub_le (mollifierConv ε g q.1) (g q.1) (g q.2)
     linarith
 
+/-! ## The case `p < ∞`: the near pairs -/
+
+/-- The kernel `|x - y|^{-(d + βp)}` as a function of the pair. -/
+theorem measurable_ofReal_euclideanNorm_rpow (e : ℝ) :
+    Measurable (fun q : Vec d × Vec d => ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ e)) :=
+  ((measurable_euclideanNorm.comp (measurable_fst.sub measurable_snd)).pow_const e).ennreal_ofReal
+
+/-- **The near estimate at one pair.** For `x` in the cell `z + (ε/4) □₀` the near integrand at
+`(x, y)` is at most `Λ^p (‖g - (g)_Q‖_{L^p(Q)} |Q|^{1-1/p})^p |x - y|^{p(1-β) - d}` if
+`0 < |x - y| < ε/4`, and vanishes otherwise. -/
+theorem near_integrand_le {ε L0 β : ℝ} (hε : 0 < ε)
+    (hL : ∀ a b : Vec d, |scaledMollifier ε a - scaledMollifier ε b| ≤
+      L0 * (ε ^ d)⁻¹ * ε⁻¹ * ‖a - b‖) (hL0 : 0 ≤ L0) {p : ℝ≥0∞} (hp : 1 ≤ p) (hpt : p ≠ ⊤)
+    {z x y : Vec d} (hx : x ∈ cube z (ε / 4)) {g : Vec d → ℝ}
+    (hg : MemLp g p (volume.restrict (cube z (11 * (ε / 4))))) :
+    {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 4}.indicator
+        (fun q => ‖mollifierConv ε g q.1 - mollifierConv ε g q.2‖ₑ ^ p.toReal *
+          ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) (x, y) ≤
+      ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal) *
+        ((eLpNorm (fun w => g w - ⨍ v in cube z (11 * (ε / 4)), g v) p
+            (volume.restrict (cube z (11 * (ε / 4)))) *
+          volume (cube z (11 * (ε / 4))) ^ (1 - 1 / p.toReal)) ^ p.toReal *
+        {y : Vec d | 0 < euclideanNorm (x - y) ∧ euclideanNorm (x - y) < ε / 4}.indicator
+          (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (p.toReal * (1 - β) - d))) y) := by
+  have hP : 0 < p.toReal := by
+    have := ENNReal.toReal_mono hpt hp
+    simp only [ENNReal.toReal_one] at this
+    linarith
+  have hr0 : 0 ≤ euclideanNorm (x - y) := Real.sqrt_nonneg _
+  have hΛ0 : 0 ≤ L0 * (ε ^ d)⁻¹ * ε⁻¹ := by positivity
+  rcases hr0.eq_or_lt with h0 | hpos
+  · have hxy := eq_of_euclideanNorm_sub_eq_zero h0.symm
+    subst hxy
+    refine (Set.indicator_apply_le' (fun _ => ?_) (fun _ => zero_le)).trans zero_le
+    show ‖mollifierConv ε g x - mollifierConv ε g x‖ₑ ^ p.toReal * _ ≤ 0
+    rw [sub_self, enorm_zero, ENNReal.zero_rpow_of_pos hP, zero_mul]
+  by_cases hlt : euclideanNorm (x - y) < ε / 4
+  · have hmem : (x, y) ∈ {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 4} := hlt
+    have hmem' : y ∈ {y : Vec d | 0 < euclideanNorm (x - y) ∧ euclideanNorm (x - y) < ε / 4} :=
+      ⟨hpos, hlt⟩
+    rw [Set.indicator_of_mem hmem, Set.indicator_of_mem hmem']
+    have h1 := enorm_mollifierConv_sub_le_near hε hL hL0 hp hx
+      (by rwa [euclideanNorm_sub_swap]) hg
+    have h2 := ENNReal.rpow_le_rpow h1 hP.le
+    rw [ENNReal.mul_rpow_of_nonneg _ _ hP.le, ENNReal.ofReal_rpow_of_nonneg
+      (mul_nonneg hΛ0 hr0) hP.le] at h2
+    have h3 : ENNReal.ofReal (euclideanNorm (x - y) ^ p.toReal) *
+        ENNReal.ofReal (euclideanNorm (x - y) ^ (-((d : ℝ) + β * p.toReal))) =
+        ENNReal.ofReal (euclideanNorm (x - y) ^ (p.toReal * (1 - β) - d)) := by
+      rw [← ENNReal.ofReal_mul (Real.rpow_nonneg hr0 _), ← Real.rpow_add hpos]
+      congr 2
+      ring
+    refine (mul_le_mul' h2 le_rfl).trans (le_of_eq ?_)
+    rw [Real.mul_rpow hΛ0 hr0, ENNReal.ofReal_mul (Real.rpow_nonneg hΛ0 _), ← h3]
+    ring
+  · rw [Set.indicator_of_notMem (show (x, y) ∉ {q : Vec d × Vec d |
+      euclideanNorm (q.1 - q.2) < ε / 4} from hlt)]
+    exact zero_le
+
+/-- The constants of the near part combine to `C ε^{p(α-β)}`. -/
+theorem near_const_eq {ε L0 CT c1 α β P : ℝ} (hε : 0 < ε) (hL0 : 0 ≤ L0) (hCT : 0 ≤ CT) :
+    (L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ P * ((11 * (ε / 4)) ^ d) ^ P * (c1 * (ε / 4) ^ (P * (1 - β))) *
+      (CT * (11 * (ε / 4)) ^ α) ^ P * 11 ^ d =
+    ((L0 * CT * (11 / 4) ^ d * (11 / 4) ^ α) ^ P * c1 * 4 ^ (-(P * (1 - β))) * 11 ^ d) *
+      ε ^ (P * (α - β)) := by
+  have hs : 11 * (ε / 4) = 11 / 4 * ε := by ring
+  have h1 : (L0 * (ε ^ d)⁻¹ * ε⁻¹) * (11 * (ε / 4)) ^ d * (CT * (11 * (ε / 4)) ^ α) =
+      (L0 * CT * (11 / 4) ^ d * (11 / 4) ^ α) * ε ^ (α - 1) := by
+    rw [hs, mul_pow, Real.mul_rpow (by norm_num) hε.le, Real.rpow_sub_one hε.ne']
+    field_simp
+  have h2 : (L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ P * ((11 * (ε / 4)) ^ d) ^ P * (CT * (11 * (ε / 4)) ^ α) ^ P =
+      (L0 * CT * (11 / 4) ^ d * (11 / 4) ^ α) ^ P * ε ^ (P * (α - 1)) := by
+    rw [← Real.mul_rpow (by positivity) (by positivity), ← Real.mul_rpow (by positivity)
+      (by positivity), h1, Real.mul_rpow (by positivity) (Real.rpow_nonneg hε.le _),
+      ← Real.rpow_mul hε.le, mul_comm (α - 1) P]
+  have h3 : (ε / 4) ^ (P * (1 - β)) = ε ^ (P * (1 - β)) * 4 ^ (-(P * (1 - β))) := by
+    rw [Real.div_rpow hε.le (by norm_num), Real.rpow_neg (by norm_num)]
+    ring
+  have h4 : ε ^ (P * (α - 1)) * ε ^ (P * (1 - β)) = ε ^ (P * (α - β)) := by
+    rw [← Real.rpow_add hε]
+    congr 1
+    ring
+  calc _ = ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ P * ((11 * (ε / 4)) ^ d) ^ P *
+        (CT * (11 * (ε / 4)) ^ α) ^ P) * (c1 * (ε / 4) ^ (P * (1 - β))) * 11 ^ d := by ring
+    _ = _ := by
+      rw [h2, h3, ← h4]
+      ring
+
+/-- **The near part, `p < ∞`**: the integral over the near pairs is at most
+`C ε^{p(α-β)} [g]_{W^{α,p}(U + 3ε □₀)}^p`. -/
+theorem exists_lintegral_near_le {α β : ℝ} {p : ℝ≥0∞} (hd : 0 < d) (hp : 1 ≤ p) (hpt : p ≠ ⊤)
+    (hα0 : 0 < α) (hαβ : α ≤ β) (hβ1 : β < 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (U : Set (Vec d)), IsOpen U → ∀ ε : ℝ, 0 < ε → ∀ g : Vec d → ℝ,
+      MemLp g p (volume.restrict (cubeThickening U (3 * ε))) →
+      ∫⁻ x in U, ∫⁻ y in U, {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 4}.indicator
+          (fun q => ‖mollifierConv ε g q.1 - mollifierConv ε g q.2‖ₑ ^ p.toReal *
+            ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) (x, y) ≤
+        ENNReal.ofReal (C * ε ^ (p.toReal * (α - β))) *
+          fractionalSeminormOn α p (cubeThickening U (3 * ε)) g ^ p.toReal := by
+  have hα1 : α < 1 := hαβ.trans_lt hβ1
+  have hP : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hpt hp
+  have hP0 : 0 < p.toReal := by linarith
+  obtain ⟨L0, hL0, hL⟩ := exists_abs_scaledMollifier_sub_le (d := d)
+  obtain ⟨CT, hCT0, hCT⟩ := tsum_eLpNorm_sub_setAverage_cube_rpow_le (d := d) (α := α) hp hpt
+    hα0.le hα1.le
+  obtain ⟨c1, hc1, hc1'⟩ := exists_lintegral_indicator_near_le hd (γ := p.toReal * (1 - β))
+    (mul_pos hP0 (by linarith))
+  refine ⟨(L0 * CT * (11 / 4) ^ d * (11 / 4) ^ α) ^ p.toReal * c1 *
+    4 ^ (-(p.toReal * (1 - β))) * 11 ^ d, by positivity, ?_⟩
+  intro U hU ε hε g hg
+  have hδ : 0 < ε / 4 := by positivity
+  have hs0 : 0 < 11 * (ε / 4) := by positivity
+  set I := fun (x : Vec d) => ∫⁻ y in U, {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 4}.indicator
+          (fun q => ‖mollifierConv ε g q.1 - mollifierConv ε g q.2‖ₑ ^ p.toReal *
+            ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) (x, y) with hI
+  set e : {n : LatticeIndex d // mollifierCellCenter ε n ∈ cubeThickening U (ε / 4)} → ℝ≥0∞ :=
+    fun n => eLpNorm (fun x => g x - ⨍ y in cube (mollifierCellCenter ε n.1) (11 * (ε / 4)), g y) p
+      (volume.restrict (cube (mollifierCellCenter ε n.1) (11 * (ε / 4)))) with he
+  have hvol : ∀ n : {n : LatticeIndex d // mollifierCellCenter ε n ∈ cubeThickening U (ε / 4)},
+      volume (cube (mollifierCellCenter ε n.1) (11 * (ε / 4))) =
+        ENNReal.ofReal ((11 * (ε / 4)) ^ d) := fun n => by
+    rw [volume_cube_eq_ofReal_pow, ENNReal.ofReal_pow hs0.le]
+  have hcell : ∀ n : {n : LatticeIndex d // mollifierCellCenter ε n ∈ cubeThickening U (ε / 4)},
+      ∀ x ∈ U ∩ cube (mollifierCellCenter ε n.1) (ε / 4),
+      I x ≤ ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal) *
+        ((e n * volume (cube (mollifierCellCenter ε n.1) (11 * (ε / 4))) ^ (1 - 1 / p.toReal)) ^
+          p.toReal * ENNReal.ofReal (c1 * (ε / 4) ^ (p.toReal * (1 - β)))) := by
+    intro n x hx
+    have hgQ := hg.mono_measure (Measure.restrict_mono
+      (cube_cell_subset_cubeThickening n.1 n.2) le_rfl)
+    have hf : Measurable (fun y : Vec d => ENNReal.ofReal (euclideanNorm (x - y) ^
+        (p.toReal * (1 - β) - d))) :=
+      ((measurable_euclideanNorm.comp (measurable_const.sub measurable_id)).pow_const _).ennreal_ofReal
+    have hm2 := hf.indicator (measurableSet_near x (ε / 4))
+    calc I x ≤ ∫⁻ y in U, ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal) *
+          ((e n * volume (cube (mollifierCellCenter ε n.1) (11 * (ε / 4))) ^ (1 - 1 / p.toReal)) ^
+            p.toReal * {y : Vec d | 0 < euclideanNorm (x - y) ∧ euclideanNorm (x - y) < ε / 4}.indicator
+              (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (p.toReal * (1 - β) - d))) y) :=
+          lintegral_mono fun y => near_integrand_le hε (hL ε hε) hL0.le hp hpt hx.2 hgQ
+      _ ≤ ∫⁻ y, ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal) *
+          ((e n * volume (cube (mollifierCellCenter ε n.1) (11 * (ε / 4))) ^ (1 - 1 / p.toReal)) ^
+            p.toReal * {y : Vec d | 0 < euclideanNorm (x - y) ∧ euclideanNorm (x - y) < ε / 4}.indicator
+              (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (p.toReal * (1 - β) - d))) y) :=
+          setLIntegral_le_lintegral _ _
+      _ = ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal) *
+          ((e n * volume (cube (mollifierCellCenter ε n.1) (11 * (ε / 4))) ^ (1 - 1 / p.toReal)) ^
+            p.toReal * ∫⁻ y, {y : Vec d | 0 < euclideanNorm (x - y) ∧ euclideanNorm (x - y) < ε / 4}.indicator
+              (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (p.toReal * (1 - β) - d))) y) := by
+          rw [lintegral_const_mul _ (hm2.const_mul _), lintegral_const_mul _ hm2]
+      _ ≤ _ := by
+          gcongr
+          exact hc1' _ hδ x
+  have h3 := hCT (ε / 4) 11 hδ (by norm_num)
+    {n : LatticeIndex d | mollifierCellCenter ε n ∈ cubeThickening U (ε / 4)}
+    (cubeThickening U (3 * ε)) (fun n => cube_cell_subset_cubeThickening n.1 n.2) g (fun _ => 0) hg
+    (fun h => absurd h hα1.ne)
+  have h5 : ⌈(11 : ℝ)⌉₊ = 11 := by norm_num
+  rw [h5, sobolevSeminorm_of_pos_of_lt_one hα0 hα1] at h3
+  have hA0 : ENNReal.ofReal ((11 * (ε / 4)) ^ d) ≠ 0 :=
+    (ENNReal.ofReal_pos.2 (by positivity)).ne'
+  have hkey : ∀ n : {n : LatticeIndex d // mollifierCellCenter ε n ∈ cubeThickening U (ε / 4)},
+      ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal) *
+        ((e n * volume (cube (mollifierCellCenter ε n.1) (11 * (ε / 4))) ^ (1 - 1 / p.toReal)) ^
+          p.toReal * ENNReal.ofReal (c1 * (ε / 4) ^ (p.toReal * (1 - β)))) *
+        ENNReal.ofReal ((11 * (ε / 4)) ^ d) =
+      ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal * ((11 * (ε / 4)) ^ d) ^ p.toReal *
+        (c1 * (ε / 4) ^ (p.toReal * (1 - β)))) * e n ^ p.toReal := by
+    intro n
+    have h1 : (ENNReal.ofReal ((11 * (ε / 4)) ^ d) ^ (1 - 1 / p.toReal)) ^ p.toReal *
+        ENNReal.ofReal ((11 * (ε / 4)) ^ d) = ENNReal.ofReal (((11 * (ε / 4)) ^ d) ^ p.toReal) := by
+      have h2 : ENNReal.ofReal ((11 * (ε / 4)) ^ d) ^ (p.toReal - 1) *
+          ENNReal.ofReal ((11 * (ε / 4)) ^ d) = ENNReal.ofReal ((11 * (ε / 4)) ^ d) ^ p.toReal := by
+        calc _ = ENNReal.ofReal ((11 * (ε / 4)) ^ d) ^ (p.toReal - 1) *
+              ENNReal.ofReal ((11 * (ε / 4)) ^ d) ^ (1 : ℝ) := by rw [ENNReal.rpow_one]
+          _ = ENNReal.ofReal ((11 * (ε / 4)) ^ d) ^ (p.toReal - 1 + 1) :=
+              (ENNReal.rpow_add _ _ hA0 ENNReal.ofReal_ne_top).symm
+          _ = _ := by rw [sub_add_cancel]
+      rw [← ENNReal.rpow_mul, show (1 - 1 / p.toReal) * p.toReal = p.toReal - 1 by field_simp, h2,
+        ENNReal.ofReal_rpow_of_nonneg (by positivity) hP0.le]
+    rw [hvol n, ENNReal.mul_rpow_of_nonneg _ _ hP0.le]
+    calc _ = ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal) *
+          ENNReal.ofReal (c1 * (ε / 4) ^ (p.toReal * (1 - β))) *
+          ((ENNReal.ofReal ((11 * (ε / 4)) ^ d) ^ (1 - 1 / p.toReal)) ^ p.toReal *
+            ENNReal.ofReal ((11 * (ε / 4)) ^ d)) * e n ^ p.toReal := by ring
+      _ = _ := by
+        rw [h1, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+        congr 2
+        ring
+  have hW : ∀ n : {n : LatticeIndex d // mollifierCellCenter ε n ∈ cubeThickening U (ε / 4)},
+      MeasurableSet (U ∩ cube (mollifierCellCenter ε n.1) (ε / 4)) := fun n =>
+    hU.measurableSet.inter (measurableSet_cube_eq _ _)
+  have hNr : ((11 ^ d : ℕ) : ℝ≥0∞) = ENNReal.ofReal ((11 : ℝ) ^ d) := by
+    rw [← ENNReal.ofReal_natCast]
+    push_cast
+    rfl
+  calc ∫⁻ x in U, I x
+      ≤ ∑' n : {n : LatticeIndex d // mollifierCellCenter ε n ∈ cubeThickening U (ε / 4)},
+          ∫⁻ x in U ∩ cube (mollifierCellCenter ε n.1) (ε / 4), I x :=
+        lintegral_le_tsum_lintegral_cubes hδ U I
+    _ ≤ ∑' n : {n : LatticeIndex d // mollifierCellCenter ε n ∈ cubeThickening U (ε / 4)},
+          ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal) *
+            ((e n * volume (cube (mollifierCellCenter ε n.1) (11 * (ε / 4))) ^ (1 - 1 / p.toReal)) ^
+              p.toReal * ENNReal.ofReal (c1 * (ε / 4) ^ (p.toReal * (1 - β)))) *
+            ENNReal.ofReal ((11 * (ε / 4)) ^ d) := by
+        refine ENNReal.tsum_le_tsum fun n => ?_
+        refine (setLIntegral_mono' (hW n) (hcell n)).trans ?_
+        rw [setLIntegral_const]
+        gcongr
+        rw [← hvol n]
+        exact measure_mono (Set.inter_subset_right.trans (cube_subset_cube_of_le _ (by linarith)))
+    _ = ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal * ((11 * (ε / 4)) ^ d) ^ p.toReal *
+          (c1 * (ε / 4) ^ (p.toReal * (1 - β)))) *
+        ∑' n : {n : LatticeIndex d // mollifierCellCenter ε n ∈ cubeThickening U (ε / 4)},
+          e n ^ p.toReal := by
+        rw [← ENNReal.tsum_mul_left]
+        exact tsum_congr hkey
+    _ ≤ ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal * ((11 * (ε / 4)) ^ d) ^ p.toReal *
+          (c1 * (ε / 4) ^ (p.toReal * (1 - β)))) *
+        (ENNReal.ofReal ((CT * (11 * (ε / 4)) ^ α) ^ p.toReal) * ((11 ^ d : ℕ) : ℝ≥0∞) *
+          fractionalSeminormOn α p (cubeThickening U (3 * ε)) g ^ p.toReal) := by
+        gcongr
+        exact h3
+    _ = ENNReal.ofReal ((L0 * (ε ^ d)⁻¹ * ε⁻¹) ^ p.toReal * ((11 * (ε / 4)) ^ d) ^ p.toReal *
+          (c1 * (ε / 4) ^ (p.toReal * (1 - β))) * (CT * (11 * (ε / 4)) ^ α) ^ p.toReal * 11 ^ d) *
+        fractionalSeminormOn α p (cubeThickening U (3 * ε)) g ^ p.toReal := by
+        rw [hNr, ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_mul (by positivity)]
+    _ = _ := by rw [near_const_eq hε hL0.le hCT0.le]
+
 end QSH

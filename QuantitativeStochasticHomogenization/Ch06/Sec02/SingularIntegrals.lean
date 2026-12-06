@@ -164,4 +164,49 @@ theorem exists_lintegral_rpow_ge_le (hd : 0 < d) {s : ℝ} (hs : 0 < s) :
   congr 1
   ring
 
+/-- The measurable set `{y | 0 < |x - y| < θ}`. -/
+theorem measurableSet_near (x : Vec d) (θ : ℝ) :
+    MeasurableSet {y : Vec d | 0 < euclideanNorm (x - y) ∧ euclideanNorm (x - y) < θ} :=
+  (measurableSet_lt measurable_const (measurable_euclideanNorm.comp (measurable_const.sub
+    measurable_id))).inter (measurableSet_lt (measurable_euclideanNorm.comp
+      (measurable_const.sub measurable_id)) measurable_const)
+
+/-- **The near kernel, centered at `x`**: `∫_{0 < |x - y| < θ} |x - y|^{γ - d} dy ≤ c θ^γ`. -/
+theorem exists_lintegral_indicator_near_le (hd : 0 < d) {γ : ℝ} (hγ : 0 < γ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ θ : ℝ, 0 < θ → ∀ x : Vec d,
+      ∫⁻ y, {y : Vec d | 0 < euclideanNorm (x - y) ∧ euclideanNorm (x - y) < θ}.indicator
+        (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (γ - d))) y ≤
+        ENNReal.ofReal (c * θ ^ γ) := by
+  obtain ⟨c, hc, h⟩ := exists_lintegral_rpow_lt_le hd hγ
+  refine ⟨c, hc, fun θ hθ x => ?_⟩
+  have h1 := lintegral_sub_left_eq_self (μ := (volume : Measure (Vec d)))
+    ({z : Vec d | 0 < euclideanNorm z ∧ euclideanNorm z < θ}.indicator
+      (fun z => ENNReal.ofReal (euclideanNorm z ^ (γ - d)))) x
+  rw [lintegral_indicator (by
+    exact (measurableSet_lt measurable_const measurable_euclideanNorm).inter
+      (measurableSet_lt measurable_euclideanNorm measurable_const))] at h1
+  refine le_trans (le_of_eq ?_) ((h θ hθ).trans' h1.le)
+  refine lintegral_congr fun y => ?_
+  simp only [indicator, mem_ofPred_eq]
+
+/-- The measurable set `{y | θ ≤ |x - y|}`. -/
+theorem measurableSet_far (x : Vec d) (θ : ℝ) :
+    MeasurableSet {y : Vec d | θ ≤ euclideanNorm (x - y)} :=
+  measurableSet_le measurable_const (measurable_euclideanNorm.comp (measurable_const.sub
+    measurable_id))
+
+/-- **The far kernel, centered at `x`**: `∫_{|x - y| ≥ θ} |x - y|^{-d-s} dy ≤ c θ^{-s}`. -/
+theorem exists_lintegral_indicator_far_le (hd : 0 < d) {s : ℝ} (hs : 0 < s) :
+    ∃ c : ℝ, 0 < c ∧ ∀ θ : ℝ, 0 < θ → ∀ x : Vec d,
+      ∫⁻ y, {y : Vec d | θ ≤ euclideanNorm (x - y)}.indicator
+        (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (-(d : ℝ) - s))) y ≤
+        ENNReal.ofReal (c * θ ^ (-s)) := by
+  obtain ⟨c, hc, h⟩ := exists_lintegral_rpow_ge_le hd hs
+  refine ⟨c, hc, fun θ hθ x => ?_⟩
+  have h1 := lintegral_sub_left_eq_self (μ := (volume : Measure (Vec d)))
+    ({z : Vec d | θ ≤ euclideanNorm z}.indicator
+      (fun z => ENNReal.ofReal (euclideanNorm z ^ (-(d : ℝ) - s)))) x
+  rw [lintegral_indicator (measurableSet_le measurable_const measurable_euclideanNorm)] at h1
+  exact (h θ hθ).trans' h1.le
+
 end QSH
