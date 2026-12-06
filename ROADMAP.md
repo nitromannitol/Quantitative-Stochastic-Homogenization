@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 114 of them are proved or defined and 23 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 115 of them are proved or defined and 23 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -22,7 +22,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 15 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 16 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **114** | **23** |
+| | **Total** | **226** | **115** | **23** |
 
 ## Front matter
 
@@ -198,7 +198,7 @@ No numbered result.
 | --- | --- | --- |
 | Lemma 4.13 |  | proved, from `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`, with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations` with Proposition 3.21 and the expectations (1)); and the printed form (4.34), the supremum `H_r(z)` over `A₁(Φ_{z,r})` of `|∫Φ_{z,r}(a − ā)∇u|`, `commutatorSup`, `lemma_4_13`, module `Ch04/Sec03/Lemma413Sup.lean`; see CORRESPONDENCE.md |
 | Lemma 4.14 |  | proved (`lemma_4_14`: (4.45), `0 ≤ H_r(x) ≤ C` for every coefficient field and `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `u ∈ A₁` and `ψ ∈ H¹` with compact support; modules `Ch04/Sec03/Lemma414.lean`, `Ch04/Sec03/Lemma414Bound.lean`, `Ch04/Sec03/Lemma414Flux.lean`, `Ch04/Sec03/Lemma414Gradient.lean`; see CORRESPONDENCE.md) |
-| Lemma 4.15 |  | not started |
+| Lemma 4.15 |  | proved (`lemma_4_15`: (4.47) at every centre `z` (the book prints `z = 0`), the left side `smoothingDefect a z R r` as an `AEOsBound` at the exponent `s/2`; module `Ch04/Sec03/Lemma415.lean`, steps in `Ch04/Sec03/Lemma415*.lean`, `Ch04/Sec03/CommutatorJointMeasurable.lean` and `Ch04/Sec01/MinimalScaleMaximizers.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.16 |  | not started |
 | Lemma 4.17 |  | not started |
 

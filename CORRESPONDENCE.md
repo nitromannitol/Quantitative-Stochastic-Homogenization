@@ -1168,6 +1168,42 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   and the measurability of `x ↦ H_r(x)` (`QSH.measurable_commutatorSup`, a supremum of continuous
   functions).
 
+## Section 4.3: Lemma 4.15 (`Ch04/Sec03/Lemma415.lean`, `Ch04/Sec03/Lemma415*.lean`, `Ch04/Sec03/CommutatorJointMeasurable.lean`, `Ch04/Sec01/MinimalScaleMaximizers.lean`)
+
+- Statement: `QSH.smoothingDefect a z R r` is the left side of (4.47), the supremum over `w ∈ A₁`
+  with `‖∇w‖_{L²(Φ_{z,R})} ≤ 1` of `inf_ξ ‖∇w ∗ Φ_r − ξ‖²_{L²(Φ_{z,√(R²−r²)})}`; `QSH.lemma_4_15`: under
+  `Fluc(s, α)` for a bounded jointly measurable version of `J₁`, it is `O_{s/2}(C r^{-2α})` for every
+  centre `z`, every `R` and `r ∈ [1, R/√2]`, with `C` chosen before the law.
+- Difference (stronger statement): the book states (4.47) at the centre `z = 0`; here it holds at every
+  centre `z` with the same constant. The proof is the book's, with every ball and mask centred at `z`.
+  Lemma 4.16 uses it at the centre `x` in place of the stationarity step.
+- Step 1: the first set of the step, printed `∇A₁(Φ_T)`, is read as `∇A₁(Φ_R)`: the supremum in (4.47)
+  is over `A₁(Φ_R)`, (4.27) is used at the radius `R`, and the bound `|q| ≤ C` needs the normalization
+  in `L²(Φ_R)` (`QSH.exists_isJ1Maximizer_grad_eq_heatKernel`, `QSH.smoothingDefect_le_sum_maximizers`).
+  (4.27) needs the error of Proposition 4.3 at `Φ_{z,R}` to be at most `1/(4Λ)`; above the minimal scale
+  it is `C R^{-μ}`, so for `R` below a constant `R₀` the bound `X ≤ 1 ≤ R₀^{2α} r^{-2α}` is used instead
+  (deterministic; the book does not discuss this case).
+- Step 2: `h_t` is `w + φ` with `φ ∈ H¹₀(B_t(z))` the solution of the Dirichlet problem for `ā` with
+  right side `∇w` (`QSH.HarmonicA1.lemma_4_15_harmonicApproximation`), and (4.50) holds with the
+  constant `1`; (4.46) is extended to `ψ ∈ H¹₀(B_t(z))` by density. (4.51) is
+  `QSH.gradient_regularity_homogenized`. The iteration (4.52)–(4.53) and the sum over
+  the shells of `Φ_T` are `QSH.Lemma415Iteration.gaussian_oscillation_le`, with the mean of `∇w` on
+  `B_t(z)` as the slope; `ω(t) → 0` comes from the growth bound (4.55).
+- Step 3: the gradient estimate (3.19) at a centre `x` is derived from the Theorem 3.8 (i) field of
+  `IsMinimalScale` (Caccioppoli and Poincaré, `QSH.Lemma415Energy.gradient_estimate_at_centre`), so
+  Definition 4.5 is unchanged; (4.55) and (4.54) are `QSH.Lemma415Energy.energy_growth_at_centre` and
+  `QSH.Lemma415Energy.gaussian_energy_at_base_centre`. Steps 1–3 at one coefficient field are
+  `QSH.smoothingDefect_le_weightedAverage`.
+- Steps 4–5: (4.56) and the averages over balls and scales by Lemma A.4 on each ball and on `ℕ`
+  (`Ch04/Sec03/Lemma415Os.lean`); the square roots of Step 5 are replaced by the Cauchy–Schwarz
+  inequality `(Σ wₙ √Eₙ)² ≤ (Σ wₙ)(Σ wₙ Eₙ)`.
+- Measurability: Step 5 integrates `H_r(x)` in `x`; a version of `H_r` jointly measurable in `(a, x)`
+  and equal to it almost surely at every `x` is a separate lemma
+  (`QSH.exists_measurable_commutatorSup_version_osBound`), and Lemma 4.14 is unchanged. The
+  measurability of `X` is only almost sure (`QSH.aemeasurable_smoothingDefect`: on the event (4.12), `X`
+  is a supremum over a dense sequence of slopes of an explicit quadratic form), so the bound is
+  `AEOsBound`, as in Remark 5.17.
+
 ## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`)
 
 - Lean: `QSH.uniformGaussianCorrectorRate` (for `d ≥ 2`, `Λ > 1`: `C(τ), μ(τ) > 0` for

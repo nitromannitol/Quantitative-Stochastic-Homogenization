@@ -87,7 +87,7 @@ declaration and module. By chapter:
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 15 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 16 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **114** | **23** |
+| | **Total** | **226** | **115** | **23** |
 
 **Proved.**
 
@@ -158,7 +158,7 @@ declaration and module. By chapter:
   prefactor one and a decay exponent that may depend on `s`. A scale shared with all
   orders of Theorem 3.8 remains open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
-  of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Lemmas 4.15 to
+  of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Lemmas 4.16,
   4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.
 - **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
   distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
