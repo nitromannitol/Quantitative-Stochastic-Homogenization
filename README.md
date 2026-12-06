@@ -89,7 +89,7 @@ declaration and module. By chapter:
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 15 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 2 | 4 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **114** | **23** |
+| | **Total** | **226** | **115** | **22** |
 
 **Proved.**
 
@@ -122,6 +122,7 @@ declaration and module. By chapter:
   vector white noise and its existence (Definition 5.5), the gradient Gaussian free field
   (Definition 5.8), Lemma 5.10, Definition 5.23, Lemma 5.24 and
   Lemmas 5.27 to 5.30.
+- **Chapter 6.** Lemma 6.1 and the two-scale identity of Lemma 6.7.
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
   10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
