@@ -842,6 +842,58 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   from the correctors and flux correctors of the `d` coordinate slopes by linearity
   (`homogenizedMatrix_hypotheses_and_ae_correctorData`, `Bridge.lean`).
 
+## Section 6.3: Theorems 6.11 and 6.15 and Lemmas 6.13 and 6.14, statements (`Ch06/Sec03/Statements.lean`)
+
+As in Section 6.2 the main statements are deterministic, for a coefficient field `a`, a symmetric `ā` with ellipticity
+`[1, Λ]` and corrector data `D : CorrectorData a ā`. The book's random variables are explicit functions of the corrector
+data (`dirichletTwoScaleX`, `boundaryLayerZ`, `neumannTwoScaleX`); their stochastic integrability ((6.25) on `U` and (6.47))
+is the separate statement `section_6_3_stochastic_input_statement`, and the printed random forms with the rates (6.37) and
+(6.44) are `theorem_6_11_random_statement`, `lemma_6_13_random_statement` and `theorem_6_15_random_statement`.
+
+- **(6.56), a mistake in the book** (AKM 16592–16612). The pairing of `a^ε∇w^ε − ā∇u` with `z^ε ∈ H¹₀(U)` is bounded by
+  the `H⁻¹(B₁)` norm, which needs `z^ε`, extended by `0`, to lie in `H¹₀(B₁)`, that is `U ⊆ B₁`. For `U = B₂` and `u`
+  supported in `B₂ \ B̄_{3/2}` the right side vanishes while `z^ε` does not. The minimal fix keeps the proof: `F^ε` of
+  (6.28) is bounded in `L²(U)` as in the proof of Theorem 6.4, with `X_{ε,p}` taken on `U` (`twoScaleXOn U`), and
+  `‖∇z^ε‖_{L²(U)} ≤ ‖F^ε‖_{L²(U)}` (`estimate_6_56_statement`).
+- **Erratum (6.24)** (Section 6.2 above): the factor `1 + X_{ε,p}` in `dirichletTwoScaleX`, `neumannTwoScaleX` and
+  `estimate_6_56_statement`. The rate (6.37) is unchanged, since `1 + X_{ε,p} ≤ O_s(C|log ε|^{1/2})` (`d = 2`) or
+  `O_{2+δ}(C)` (`d > 2`); Lemma 6.13 is not affected.
+- **`α ≤ 1`** (the print: `α ∈ (0, ∞)` in Theorem 6.11 and Lemmas 6.13, 6.14). The proof of Theorem 6.11 starts "without
+  loss of generality `α ≤ 1`" (AKM 16532), and every printed rate for `α ≥ 1` is the one at `α = 1`. Theorem 6.15 keeps the
+  printed `α ≤ 1/2`.
+- **Lemma 6.13 at `p = ∞`** (the print: `p ∈ (2, ∞)`): Theorem 6.11 uses it with `p ∈ (2, ∞]`. The exponent `γ ∈ [0, 1/p]`,
+  `γ < α`, is the book's `1/p ∧ (α − σ)`; at `p = ∞` it is `0`, and `1/p.toReal = 0` is the book's `1/∞`.
+- **(6.46)**: the lattice sums run over the open layer `{x ∈ U : dist(x, ∂U) < 3R(ε)}` (`boundaryLayer`), where `T_ε` and
+  `∇T_ε` live (the print: `U \ U_{3R}`, a larger set), with the normalized `L̲²` cube norms as in (6.23); the sum over `k`
+  is outside the power (a factor `C(d)` at most).
+- **Distances** are those of the supremum norm of `Vec d` (the library's convention for boundary layers), within a factor
+  `√d` of the Euclidean ones; the set `∂U + B_r` of Lemma 6.14 is the sup-norm thickening, a larger set, so the statement
+  is stronger.
+- **Lemma 6.14 is stated for `r ≤ 1`, as printed**; the proof of Lemma 6.13 applies it at radii `3R + 3ε√d/2`, which can
+  exceed `1`. For `r ∈ [1, r₀]` Hölder on the bounded set `∂U + B_{r₀}` gives the bound with `C(r₀)`; the proof of Lemma
+  6.13 writes that step.
+- **Lemma 6.14, Step 1, a gap in the book** (AKM 16484–16494): Proposition B.15 is applied on every level set
+  `{dist(·, ∂U) = t}` with one constant. This is true and not stated. The proof here follows the book and fills the gap:
+  for small `t` the level sets are locally Lipschitz graphs with the chart constants of `U` (the region on one side of a
+  Lipschitz graph is invariant under the cone, so its parallel sets are graphs with the same constant); for larger `t`
+  Hölder on the bounded set. The coarea step is used only as the inequality
+  `‖f‖^p_{L^p(∂U+B_r)} ≤ C ∫_0^r ‖f‖^p_{L^p({dist = t})} dt`, proved chart by chart.
+- **(6.37), `d = 2`, `α = 1/2`**: the interval brackets are not in the text source. The statement puts `α = 1/2` in the first
+  line, `ε^α |log ε|^{1/2}` (`dirichletTwoScaleRate`), which is what the proof gives (AKM 16572–16580: at `α = 1/2` the term
+  `ε^α X_{ε,p}` of (6.56) is `ε^{1/2}|log ε|^{1/2}` by (6.25)). If the print puts `α = 1/2` in the second line, the claimed
+  `ε^{1/2}|log ε|^{1/4}` at that one point does not follow from the proof.
+- **`Z_ε` of Lemma 6.13** is the explicit function of the correctors given by the proof (AKM 16297–16452), with a constant
+  `C(p, α, γ, U, d)` that does not depend on `Λ` (`Λ` does not enter `∇T_ε`).
+- **Theorem 6.11**: `ā` is a hypothesis (symmetric, ellipticity `[1, Λ]`), as in `theorem_6_4_statement`, and the bound
+  holds for every `u^ε` with `u^ε − u ∈ H¹₀(U)` and `∇·(a^ε∇u^ε − ā∇u) = 0` weakly in `U`; existence is not part of the
+  statement. The random form uses `homogenizedMatrix P`.
+- **Theorem 6.15**: the Neumann problem in weak form, `∫_U ∇ψ·(a^ε∇u^ε − ā∇u) = 0` for every `ψ ∈ H¹(U)`; the print has no
+  proof (Exercise 6.16), and `neumannTwoScaleX` is the random variable of the adaptation of the proof of Theorem 6.11.
+- **(6.41)**: `∂_{x_k}(u ∗ ζ_ε)` is written `ζ_ε ∗ ∂_k u` (equal for `u ∈ W^{1,p}`); **(6.40)**: the boundary condition
+  `v^ε = w^ε − u` on `∂U` is `v^ε − (w^ε − u) ∈ H¹₀(U)`.
+- **Norms**: `‖·‖_{H¹(U)}` is `w1pNorm U 2` (`‖·‖_{L²} + Σ_i ‖∂_i ·‖_{L²}`) and `‖f‖_{W^{α,p}(ℝ^d)}` is
+  `‖f‖_{L^p} + [f]_{W^{α,p}}` (`sobolevSeminorm`, (B.2)), equivalent to the book's up to `C(d)`.
+
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
 - Lean: `ae_exists_harmonicA1_correctedAffine` (corrected affine functions belong to `A₁`),
