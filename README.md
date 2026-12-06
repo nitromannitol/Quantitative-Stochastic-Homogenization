@@ -93,14 +93,14 @@ declaration and module. By chapter:
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 11 | 0 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 12 | 0 |
 | 11 | Nonlinear Equations | 12 | 9 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **95** | **25** |
+| | **Total** | **226** | **96** | **25** |
 
 **Proved.**
 
@@ -123,7 +123,7 @@ declaration and module. By chapter:
   Lemmas 5.27 to 5.30.
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
-  10.12, 10.13 and 10.14 and Definition 10.15.
+  10.12, 10.13, 10.14 and 10.16 and Definition 10.15.
 - **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
   equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
   convex sets), the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
@@ -203,7 +203,7 @@ declaration and module. By chapter:
   For a constant symmetric matrix `1 ≤ A ≤ Λ` the same holds on `Q_s`, `s ≤ r/(2√Λ)`, by the
   change of variables `A = M Mᵀ`. The affine improvement step on cylinders and the iteration
   of Lemma 3.4 then give Lemma 8.11 for `k = 1` and Lemma 8.9.
-  Chapter 10 has the eleven results above; Lemma 10.8 follows the book's periodic route; (10.42)–(10.43) of Lemma 10.10 hold as printed only
+  Chapter 10 has the twelve results above; Lemma 10.8 follows the book's periodic route; (10.42)–(10.43) of Lemma 10.10 hold as printed only
   for `X* = 0`, resp. `X = 0`, and are proved in that form and in general.
   Chapter 11 has all its sections.
 - **Lipschitz domains.** The extensions of Theorems 1.17 and 2.18 and the remaining
