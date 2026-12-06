@@ -93,14 +93,14 @@ declaration and module. By chapter:
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 9 | 0 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 9 | 1 |
 | 11 | Nonlinear Equations | 12 | 9 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 7 | 2 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **93** | **25** |
+| | **Total** | **226** | **93** | **26** |
 
 **Proved.**
 

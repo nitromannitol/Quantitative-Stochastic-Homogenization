@@ -2351,6 +2351,23 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   unit ball are bounded by `1 + 2Λ² + 2 max(Λ, 1)`. `Ch10/Sec03/JComparison.lean` compares
   `J(U, X, X*)` with the supremum of `J(U, X', ĀX')^{1/2}` over the unit ball, the step of the proof of
   Theorem 10.11 that reduces to the diagonal `X* = ĀX`.
+- Stationarity (`Ch10/Sec03/Translation.lean`): `T_y` moves the domain, `J(U, X, X*)(T_y a) = J(y + U, X, X*)(a)`,
+  and under the law the quantities on lattice translates of a cube have the same law (`identDistrib_blockJ_cube`).
+- (10.47)–(10.48) (`Ch10/Sec03/ExpectedSubadditivity.lean`): `E[J(□_n, X, X*)]` decreases by (10.44) and stationarity,
+  `E[A(□_n)]` decreases in the Loewner order and converges to the symmetric matrix `Ā` (`effectiveBlockMatrix_holds`);
+  `τ_n ≥ 0` and `τ_n` is bounded by the decrease of the expected quadratic forms on a basis.
+- (10.52) (`Ch10/Sec03/AveragedBlockMatrix.lean`): `Ā_U` is symmetric and bounded, and `Ā_U⁻¹X* = E ⨍_U S(·, U, 0, X*)`.
+
+## Section 10.2: Lemma 10.8, the periodic route (`Ch10/Sec02/Periodic*.lean`)
+
+- The book takes the mean-zero periodic solutions of (10.28)–(10.29) on a cube containing `U`. The cube is the cell
+  `□_{n+1}` itself, of side `R`; periodic functions are described by their Fourier coefficients
+  `cellCoeff R f k = ⨍_Q e^{-2πi k·x/R} f(x) dx`, transferred from Mathlib's Hilbert basis of `L²` of the unit torus
+  (`cellCoeff_parseval`, `exists_memLp_cellCoeff_eq`, `ae_eq_of_cellCoeff_eq`). Weak derivatives are the multipliers
+  `2πi k_l/R` (`cellCoeff_weakGradient`, `H1_of_cellCoeff_multiplier`), which replaces a periodic Sobolev space.
+- `periodicHodge` gives `h`, the skew `T` and the mean with (10.30) and the weak form of (10.28); the periodic dual
+  norm is the weighted `ℓ²` norm `periodicNegNorm`, and the bounds of `h`, `T` and the mean by it are (10.32), (10.34).
+  `isL2Sol0On_skew` shows that `∇·T` is solenoidal with zero normal flux, on Fourier coefficients.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 
