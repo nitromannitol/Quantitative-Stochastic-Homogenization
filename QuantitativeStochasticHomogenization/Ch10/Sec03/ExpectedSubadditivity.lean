@@ -62,7 +62,7 @@ theorem mem_blockUnitBall_iff {X : BlockVec d} : X ∈ blockUnitBall d ↔ block
     exact hX
 
 /-- The quadratic form of a block matrix as a double sum over the coordinates. -/
-theorem blockVecDot_blockMatVecMul_eq_sum (M : BlockMat d) (X : BlockVec d) :
+theorem blockVecDot_blockMatVecMul_self_eq_sum (M : BlockMat d) (X : BlockVec d) :
     blockVecDot X (blockMatVecMul M X) =
       ∑ α, ∑ β, toFullBlockVec X α * blockMatEntry M α β * toFullBlockVec X β := by
   rw [blockVecDot_blockMatVecMul_eq_toLinearMap₂', Matrix.toLinearMap₂'_apply]
@@ -76,7 +76,7 @@ theorem tendsto_blockVecDot_blockMatVecMul {M : ℕ → BlockMat d} {M' : BlockM
     (X : BlockVec d) :
     Tendsto (fun n => blockVecDot X (blockMatVecMul (M n) X)) atTop
       (𝓝 (blockVecDot X (blockMatVecMul M' X))) := by
-  simp only [blockVecDot_blockMatVecMul_eq_sum]
+  simp only [blockVecDot_blockMatVecMul_self_eq_sum]
   exact tendsto_finsetSum _ fun α _ => tendsto_finsetSum _ fun β _ =>
     ((h α β).const_mul _).mul_const _
 
@@ -100,7 +100,7 @@ theorem quad_le_sum_basis {M : BlockMat d} (hM : IsSymmetricBlockMat M)
   have hXX : blockVecDot X X = ∑ α, toFullBlockVec X α ^ 2 := by
     rw [← dotProduct_toFullBlockVec]
     simp only [dotProduct, sq]
-  rw [blockVecDot_blockMatVecMul_eq_sum, hXX]
+  rw [blockVecDot_blockMatVecMul_self_eq_sum, hXX]
   generalize toFullBlockVec X = x
   have e1 : ∑ α, |x α| ^ 2 = ∑ α, x α ^ 2 := Finset.sum_congr rfl fun α _ => sq_abs _
   have e2 : ∑ α, Real.sqrt (blockMatEntry M α α) ^ 2 = ∑ α, blockMatEntry M α α :=
@@ -220,7 +220,7 @@ theorem blockMatEntry_expectedBlockMat (M : GeneralCoefficientField d Λ → Blo
 theorem integrable_blockVecDot_blockMatVecMul {M : GeneralCoefficientField d Λ → BlockMat d}
     (hM : ∀ α β, Integrable (fun a => blockMatEntry (M a) α β) P) (X : BlockVec d) :
     Integrable (fun a => blockVecDot X (blockMatVecMul (M a) X)) P := by
-  simp only [blockVecDot_blockMatVecMul_eq_sum]
+  simp only [blockVecDot_blockMatVecMul_self_eq_sum]
   exact integrable_finsetSum _ fun α _ => integrable_finsetSum _ fun β _ =>
     ((hM α β).const_mul _).mul_const _
 
@@ -229,7 +229,7 @@ theorem blockVecDot_expectedBlockMat {M : GeneralCoefficientField d Λ → Block
     (hM : ∀ α β, Integrable (fun a => blockMatEntry (M a) α β) P) (X : BlockVec d) :
     blockVecDot X (blockMatVecMul (expectedBlockMat P M) X) =
       ∫ a, blockVecDot X (blockMatVecMul (M a) X) ∂P := by
-  simp only [blockVecDot_blockMatVecMul_eq_sum, blockMatEntry_expectedBlockMat]
+  simp only [blockVecDot_blockMatVecMul_self_eq_sum, blockMatEntry_expectedBlockMat]
   rw [integral_finsetSum _ fun α _ => integrable_finsetSum _ fun β _ =>
     ((hM α β).const_mul _).mul_const _]
   refine Finset.sum_congr rfl fun α _ => ?_
