@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 82 of them are proved or defined, in Appendix A, Section 1.2 (Lemma 1.1), Section 1.3 (Definition 1.2 and Propositions 1.7–1.8), Section 1.4 (Propositions 1.10 and 1.12, Lemma 1.13, Corollary 1.14 and Proposition 1.15), Section 2.1 (Lemmas 2.1, 2.2 and 2.7 and Theorem 2.4), Section 2.2 (Proposition 2.11, Lemmas 2.12, 2.13, 2.15 and 2.16 and Definition 2.14), Section 2.3 (Theorem 2.17), Section 3.1 (Proposition 3.2), Section 3.2 (Theorem 3.3 and Lemmas 3.4 and 3.6), Section 3.4 (Definitions 3.14 and 3.15, Lemma 3.16, Proposition 3.21 and Lemma 3.23), the opening of Chapter 4 (Theorem 4.1), Section 4.1 (Definition 4.2, Proposition 4.3 and Lemma 4.4), Section 4.2 (Definitions 4.7–4.9 and Propositions 4.10–4.12), Section 4.3 (Lemma 4.13), Section 4.4 (Lemma 4.21), Section 5.1 (Definition 5.1 and Lemmas 5.2 and 5.10), Section 5.3 (Definition 5.23 and Lemma 5.24), Section 5.4 (Lemmas 5.27–5.30), Section 8.1 (Lemma 8.1), Section 10.1 (Definition 10.2 and Proposition 10.3), Section 10.2 (Lemma 10.9), Section 11.1 (Lemma 11.1), Section 11.2 (Lemma 11.2), Section 11.3 (Theorem 11.4, Lemmas 11.5–11.7 and Proposition 11.8), Appendix B (Definition B.1), Appendix C (Theorem C.1, Lemmas C.2, C.4–C.6 and C.8 and Corollary C.3), Appendix D (Lemmas D.3 and D.4) and Appendix E (Lemma E.6), and 27 are in progress.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 120 of them are proved or defined and 20 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -22,20 +22,20 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 15 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 4 | 2 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 15 | 1 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **113** | **24** |
+| | **Total** | **226** | **119** | **20** |
 
 ## Front matter
 
@@ -198,9 +198,9 @@ No numbered result.
 | --- | --- | --- |
 | Lemma 4.13 |  | proved, from `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`, with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations` with Proposition 3.21 and the expectations (1)); and the printed form (4.34), the supremum `H_r(z)` over `A₁(Φ_{z,r})` of `|∫Φ_{z,r}(a − ā)∇u|`, `commutatorSup`, `lemma_4_13`, module `Ch04/Sec03/Lemma413Sup.lean`; see CORRESPONDENCE.md |
 | Lemma 4.14 |  | proved (`lemma_4_14`: (4.45), `0 ≤ H_r(x) ≤ C` for every coefficient field and `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `u ∈ A₁` and `ψ ∈ H¹` with compact support; modules `Ch04/Sec03/Lemma414.lean`, `Ch04/Sec03/Lemma414Bound.lean`, `Ch04/Sec03/Lemma414Flux.lean`, `Ch04/Sec03/Lemma414Gradient.lean`; see CORRESPONDENCE.md) |
-| Lemma 4.15 |  | not started |
-| Lemma 4.16 |  | not started |
-| Lemma 4.17 |  | not started |
+| Lemma 4.15 |  | proved (`lemma_4_15`: (4.47) at every centre `z` (the book prints `z = 0`), the left side `smoothingDefect a z R r` as an `AEOsBound` at the exponent `s/2`; module `Ch04/Sec03/Lemma415.lean`, steps in `Ch04/Sec03/Lemma415*.lean`, `Ch04/Sec03/CommutatorJointMeasurable.lean` and `Ch04/Sec01/MinimalScaleMaximizers.lean`; see CORRESPONDENCE.md) |
+| Lemma 4.16 |  | proved (`lemma_4_16`: for the corrector gradient, at every centre `x`, from `lemma_4_15`; `ξ(∞) = 0` from Proposition 3.21 at the centre instead of the ergodic theorem; module `Ch04/Sec03/Lemma416.lean`, steps in `Ch04/Sec03/Lemma416Steps.lean`; see CORRESPONDENCE.md) |
+| Lemma 4.17 |  | proved (`lemma_4_17`: at every centre `x`, for every almost-sure family of maximizers, from Lemma 4.16; the left side of (4.59) is almost surely measurable, `aemeasurable_lemma_4_17_lhs`; module `Ch04/Sec03/Lemma417.lean`, steps in `Ch04/Sec03/Lemma417Average.lean`, `Lemma417Fluctuation.lean`, `Lemma417Slope.lean`, `Lemma417Measurable.lean`; see CORRESPONDENCE.md) |
 
 ### 4.4 Localization Estimates, module `Ch04/Sec04LocalizationEstimates.lean`
 
@@ -289,10 +289,10 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.4 | Quantitative two-scale expansion | in progress (statement `theorem_6_4_statement`, module `Ch06/Sec02/Statements.lean`, deterministic, with the factor `1 + X_{ε,p}` (erratum); see CORRESPONDENCE.md) |
-| Lemma 6.7 |  | in progress (statement `lemma_6_7_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
-| Lemma 6.8 |  | in progress (statement `lemma_6_8_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
-| Lemma 6.9 |  | in progress (statement `lemma_6_9_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; see CORRESPONDENCE.md) |
+| Theorem 6.4 | Quantitative two-scale expansion | proved (`theorem_6_4`, module `Ch06/Sec02/Theorem64Final.lean`; statement `theorem_6_4_statement` in `Ch06/Sec02/Statements.lean`, deterministic, with the factor `1 + X_{ε,p}` (erratum); by the book's route from Lemmas 6.7, 6.8 (first bound) and 6.9, `Ch06/Sec02/Theorem64.lean`; for a law with the book's assumptions, almost every field has the corrector data, `Ch06/Sec02/Bridge.lean`; see CORRESPONDENCE.md) |
+| Lemma 6.7 |  | proved (`lemma_6_7`, module `Ch06/Sec02/Lemma67.lean`; statement `lemma_6_7_statement` in `Ch06/Sec02/Statements.lean`, deterministic; (6.29) with `C = 1`; the identity (6.27) by the book's route, the field written as the row divergences of the skew matrix field `Σ_k (ζ_ε ∗ ∂_k u) ε S^ε_{e_k}`, `Ch06/Sec02/Lemma67Identity.lean`; see CORRESPONDENCE.md) |
+| Lemma 6.8 |  | in progress (statement `lemma_6_8_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; (6.31) proved as `lemma_6_8_first`, `Ch06/Sec02/Lemma68a.lean`; (6.32) for `β = 1` as `exists_eLpNorm_gradient_mollifierConv_le`, `Ch06/Sec02/Lemma68b.lean`; see CORRESPONDENCE.md) |
+| Lemma 6.9 |  | proved (`lemma_6_9`, module `Ch06/Sec02/Lemma69.lean`; statement `lemma_6_9_statement` in `Ch06/Sec02/Statements.lean`, deterministic; by the book's route: Hölder on the lattice cubes of mesh `ε` and the bounds of `ζ_ε ∗ g` and its gradient on each cube; see CORRESPONDENCE.md) |
 
 ### 6.3 Two-Scale Expansions for the Dirichlet Problem, module `Ch06/Sec03TwoScaleExpansionForDirichletProblem.lean`
 
@@ -455,7 +455,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition 10.19 | Weak convergence of (S, AS) | proved (`proposition_10_19`, module `Ch10/Sec04/Proposition1019.lean`; statement `proposition_10_19_statement` in `Ch10/Sec04/Statements.lean`: (10.62) with `S(X, X*) = Ā⁻¹X* − X` (`effectiveMeanVec`) and the unsquared `Ĥ̲⁻¹(□_m)` norms, in the form of `theorem_2_17`; by the route of Theorem 2.17 with the entrywise rate of Theorem 10.11; see CORRESPONDENCE.md for the errata) |
-| Theorem 10.20 |  | in progress (statement `theorem_10_20_statement`, module `Ch10/Sec04/Statements.lean`, in the form of `theorem_2_18_of_isLipschitzDomain` with `ā` the matrix of Lemma 10.17; see CORRESPONDENCE.md) |
+| Theorem 10.20 |  | proved (`theorem_10_20`, module `Ch10/Sec04/Theorem1020.lean`; statement `theorem_10_20_statement` in `Ch10/Sec04/Statements.lean`, in the form of `theorem_2_18_of_isLipschitzDomain` with `ā` the matrix of Lemma 10.17; by the book's route: the proof of Theorem 1.17 for a nonsymmetric field and the correctors (10.63)-(10.70) from Proposition 10.19; see CORRESPONDENCE.md) |
 
 ## Chapter 11: Nonlinear Equations
 

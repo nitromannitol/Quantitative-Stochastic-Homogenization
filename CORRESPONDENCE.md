@@ -832,6 +832,16 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `L^p` norm of the gradient for `α = 1` (`QSH.sobolevSeminorm`); the hypotheses of Lemmas 6.8–6.9 are
   taken on `U + 3ε□₀`, where their right sides live; the `H⁻¹(B₁)` norm is the normalized one of (0.29).
 
+- Proofs (`Ch06/Sec02/`): Lemma 6.7 (`lemma_6_7`, `Lemma67.lean`) by the book's route, with the field `G` of (6.30)
+  written as the row divergences of the skew matrix field `Σ_k (ζ_ε ∗ ∂_k u) ε S^ε_{e_k}`, which is divergence free
+  (`Lemma67Identity.lean`), and (6.29) with `C = 1`; Lemma 6.9 (`lemma_6_9`, `Lemma69.lean`) by Hölder on the lattice
+  cubes; Theorem 6.4 (`theorem_6_4`, `Theorem64Final.lean`) from Lemmas 6.7, 6.8 (first bound, (6.31)) and 6.9
+  (`theorem_6_4_of_lemma_6_9`, `Theorem64.lean`): the term `(a^ε − ā)(∇u − ζ_ε ∗ ∇u)` is bounded by (6.31) without
+  `X_{ε,p}`, the corrector terms by (6.34). The stochastic link: for `d ≥ 2`, `Λ ≥ 1` and a law with `LawHypotheses`,
+  `homogenizedMatrix P` is symmetric with ellipticity `[1, Λ]` and almost every field has `CorrectorData` for it, built
+  from the correctors and flux correctors of the `d` coordinate slopes by linearity
+  (`homogenizedMatrix_hypotheses_and_ae_correctorData`, `Bridge.lean`).
+
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
 - Lean: `ae_exists_harmonicA1_correctedAffine` (corrected affine functions belong to `A₁`),
@@ -1167,6 +1177,96 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `|∫Φ_{x,r}(a − A)∇u| ≤ ‖∇u‖_{L²(Φ_{x,r})} H_r(x)` (`QSH.HarmonicA1.euclideanNorm_integral_sub_mulVec_le`),
   and the measurability of `x ↦ H_r(x)` (`QSH.measurable_commutatorSup`, a supremum of continuous
   functions).
+
+## Section 4.3: Lemma 4.15 (`Ch04/Sec03/Lemma415.lean`, `Ch04/Sec03/Lemma415*.lean`, `Ch04/Sec03/CommutatorJointMeasurable.lean`, `Ch04/Sec01/MinimalScaleMaximizers.lean`)
+
+- Statement: `QSH.smoothingDefect a z R r` is the left side of (4.47), the supremum over `w ∈ A₁`
+  with `‖∇w‖_{L²(Φ_{z,R})} ≤ 1` of `inf_ξ ‖∇w ∗ Φ_r − ξ‖²_{L²(Φ_{z,√(R²−r²)})}`; `QSH.lemma_4_15`: under
+  `Fluc(s, α)` for a bounded jointly measurable version of `J₁`, it is `O_{s/2}(C r^{-2α})` for every
+  centre `z`, every `R` and `r ∈ [1, R/√2]`, with `C` chosen before the law.
+- Difference (stronger statement): the book states (4.47) at the centre `z = 0`; here it holds at every
+  centre `z` with the same constant. The proof is the book's, with every ball and mask centred at `z`.
+  Lemma 4.16 uses it at the centre `x` in place of the stationarity step.
+- Step 1: the first set of the step, printed `∇A₁(Φ_T)`, is read as `∇A₁(Φ_R)`: the supremum in (4.47)
+  is over `A₁(Φ_R)`, (4.27) is used at the radius `R`, and the bound `|q| ≤ C` needs the normalization
+  in `L²(Φ_R)` (`QSH.exists_isJ1Maximizer_grad_eq_heatKernel`, `QSH.smoothingDefect_le_sum_maximizers`).
+  (4.27) needs the error of Proposition 4.3 at `Φ_{z,R}` to be at most `1/(4Λ)`; above the minimal scale
+  it is `C R^{-μ}`, so for `R` below a constant `R₀` the bound `X ≤ 1 ≤ R₀^{2α} r^{-2α}` is used instead
+  (deterministic; the book does not discuss this case).
+- Step 2: `h_t` is `w + φ` with `φ ∈ H¹₀(B_t(z))` the solution of the Dirichlet problem for `ā` with
+  right side `∇w` (`QSH.HarmonicA1.lemma_4_15_harmonicApproximation`), and (4.50) holds with the
+  constant `1`; (4.46) is extended to `ψ ∈ H¹₀(B_t(z))` by density. (4.51) is
+  `QSH.gradient_regularity_homogenized`. The iteration (4.52)–(4.53) and the sum over
+  the shells of `Φ_T` are `QSH.Lemma415Iteration.gaussian_oscillation_le`, with the mean of `∇w` on
+  `B_t(z)` as the slope; `ω(t) → 0` comes from the growth bound (4.55).
+- Step 3: the gradient estimate (3.19) at a centre `x` is derived from the Theorem 3.8 (i) field of
+  `IsMinimalScale` (Caccioppoli and Poincaré, `QSH.Lemma415Energy.gradient_estimate_at_centre`), so
+  Definition 4.5 is unchanged; (4.55) and (4.54) are `QSH.Lemma415Energy.energy_growth_at_centre` and
+  `QSH.Lemma415Energy.gaussian_energy_at_base_centre`. Steps 1–3 at one coefficient field are
+  `QSH.smoothingDefect_le_weightedAverage`.
+- Steps 4–5: (4.56) and the averages over balls and scales by Lemma A.4 on each ball and on `ℕ`
+  (`Ch04/Sec03/Lemma415Os.lean`); the square roots of Step 5 are replaced by the Cauchy–Schwarz
+  inequality `(Σ wₙ √Eₙ)² ≤ (Σ wₙ)(Σ wₙ Eₙ)`.
+- Measurability: Step 5 integrates `H_r(x)` in `x`; a version of `H_r` jointly measurable in `(a, x)`
+  and equal to it almost surely at every `x` is a separate lemma
+  (`QSH.exists_measurable_commutatorSup_version_osBound`), and Lemma 4.14 is unchanged. The
+  measurability of `X` is only almost sure (`QSH.aemeasurable_smoothingDefect`: on the event (4.12), `X`
+  is a supremum over a dense sequence of slopes of an explicit quadratic form), so the bound is
+  `AEOsBound`, as in Remark 5.17.
+
+## Section 4.3: Lemma 4.16 (`Ch04/Sec03/Lemma416.lean`, `Ch04/Sec03/Lemma416Steps.lean`)
+
+- Statement: `QSH.lemma_4_16`: under `Fluc(s, α)` for a bounded jointly measurable version of `J₁`, for every
+  homogenization datum `S`, `|ξ| ≤ 1`, every centre `x` and `1 ≤ r ≤ R/√2`,
+  `‖∇φ_ξ ∗ Φ_r‖_{L²(Φ_{x,√(R²−r²)})} = O_s(C r^{-α})`, with `C` chosen before the law. It is proved from `lemma_4_15`.
+- Difference (every centre): the book proves the bound at the origin and passes to every `x` by stationarity. Here
+  Lemma 4.15 holds at every centre (see above), so the book's argument runs at the centre `x` itself, with constants
+  independent of `x`; no rounding to the lattice is needed (the stationarity of the repository is under integer shifts).
+- Difference (one step of the proof): the book takes `ξ_x(∞) = 0` from the ergodic theorem, which is not in the
+  repository. Here it follows from (3.101) of Proposition 3.21 at the centre `x`: `ξ_x(2ⁿr) = ∫Φ_{x,√5·2ⁿr} G_ξ − ξ`
+  is at most `C (√5·2ⁿr)^{-μ}` above the minimal scale (`QSH.osBound_gaussianSmoothedMean_corrector`). The rest of
+  the book's argument is unchanged: (4.58) (`QSH.osBound_gaussianSmoothedDefect_corrector`, normalized with the
+  minimal scale at the exponent `sd/2`, which uses `α ≤ d/2`), the Cauchy step for `ξ_x(r) − ξ_x(2r)`
+  (`QSH.osBound_gaussianSmoothedMean_sub_corrector`) and the sum over the scales `2ⁿr` (Lemma A.4 on `ℕ`,
+  `QSH.osBound_tsum_nat`).
+- The last step writes `Φ_{x,T} ≤ (T'/T)^d Φ_{x,T'}` with `T' = √(T² + 4r²)` and `Φ_{x,T'} = ∫ Φ_{x,T}(x') Φ_{x',2r} dx'`,
+  which covers the book's two cases `T ≤ 2r` and `T > 2r` at once, then Lemma A.4 in `x'`.
+- The statement quantifies over every homogenization datum `S`; the proof compares its correctors with those of the
+  minimal scale's datum by the uniqueness of corrector gradients (`QSH.Corrector.ae_grad_eq`, in
+  `Ch06/Sec01/CorrectorFluxGaussianAverage.lean`, which `Lemma416.lean` imports; no module it imports depends on
+  Lemmas 4.15–4.16).
+
+## Section 4.3: Lemma 4.17 (`Ch04/Sec03/Lemma417.lean`, `Ch04/Sec03/Lemma417*.lean`)
+
+- Statement: `QSH.lemma_4_17`: under `Fluc(s, α)` for a bounded jointly measurable version of `J₁`, for every
+  homogenization datum `S`, every centre `x`, `r ≥ 1`, `p, q` in the open unit ball and every family `v` of maximizers of
+  `J₁(Φ_{x,r}, p, q)` (almost surely), `‖∇v − (ξ* + ∇φ_{ξ*})‖_{L²(Φ_{x,r})} = O_s(C r^{-α})` with
+  `ξ* = −p + ā⁻¹q` (`homogenizedSlope`) and `C` chosen before the law. The maximizer is unique up to gradients
+  (Lemma 4.4), so the bound is stated for every such family; it is an `AEOsBound` (as in Remark 5.17), and the
+  measurability of the left side is `QSH.aemeasurable_lemma_4_17_lhs` (`Lemma417Measurable.lean`), from the
+  measurability in the coefficient field of the slope `M⁻¹b` of the maximizers (`QSH.measurable_J1Slope`).
+- Step 1, (4.61) (`QSH.lemma_4_17_corrector_average`): Lemma 4.16 at `(R, r) = (r, r/√2)` with the semigroup property
+  and Jensen's inequality. (4.60) is used in the pathwise form of Step 2: above the minimal scale `𝒴_{sd/2}(x)`
+  (Definition 4.5), (4.12) gives `∇w = G_ξ` and (3.101) bounds `|ξ|` by `|(G_ξ)_{x,r}|` directly
+  (`QSH.sqrt_integral_correctedField_le_average_l417`), so the comparison with `∇φ_ξ` through (4.61) that the book
+  makes at this point is not needed for (4.60); (4.61) is used for the rate `r^{-α}` in (4.62).
+- Step 2, (4.63) (`QSH.lemma_4_17_fluctuation`): the polarization (4.16) with `Fluc(s, α)`, as in (4.38). The printed
+  identity uses `J₁(p, q + q')`, whose slope `q + q'` leaves the unit ball where `Fluc` is stated; by the homogeneity of
+  `J₁` it is written with `J₁(p/2, (q + eᵢ)/2)`, `J₁(p/2, q/2)` and `J₁(0, eᵢ/2)` (`QSH.polarizationVector`, the argument
+  of (4.38)). (4.62) (`QSH.lemma_4_17_near_average`): by (4.12), `∇v − G_L = G_{η−L}` for some `η`; on
+  `{𝒴(x) ≤ r}` this is (4.64) with (4.61) and (4.63); on `{r < 𝒴(x)}` the bound is (4.15) and (3.103) times
+  `1{r < 𝒴(x)} ≤ (𝒴(x)/r)^{d/2}`, as in the book.
+- Step 3, (4.65) (`QSH.lemma_4_17_slope`, `QSH.lemma_4_17_slope_bound`): pathwise, the functional at `G_{ξ*}` is at most
+  `J₁`, and `J₁` is at most the functional at `G_L` plus `(Λ/2) ∫Φ|∇v − G_L|²` (the second variation (4.19)); the
+  expectations are compared by Lemma 3.23; the energy term is bounded by the mean of the square of (4.62).
+- Step 4 as in the book, with `sup_{|e|=1} ‖G_e‖ = O_s(C)` from (3.103) and the minimal scale
+  (`QSH.lemma_4_17_corrected_energy`).
+- Small radii: for `1 ≤ r < r₀`, `r₀ = max(√2, (2C)^{1/μ})` with `C, μ` of the minimal scale at the exponent `sd/2`
+  (so `r₀` depends only on `d, Λ, s`), the bound is direct: `‖∇v‖ + ‖G_{ξ*}‖ ≤ C + O_s(C) ≤ O_s(C r₀^α r^{-α})`
+  by (4.15) and (3.103). This covers the range `[1, √2)`, where the book's use of Lemma 4.16 at `r/√2` does not
+  apply, and the bounded range below the threshold where (3.101) has error at most `1/2`.
+- The statement quantifies over every homogenization datum `S`; the proof compares its correctors with those of the
+  minimal scale's datum by `QSH.Corrector.ae_grad_eq` (as for Lemma 4.16).
 
 ## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`)
 
@@ -2557,6 +2657,20 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   dominate the `H̲⁻¹(U)` norms of the print). The matrix `ā` is quantified as every matrix represented by
   `½ (p, q)·Ā(p, q)` in the sense of Definition 10.2 (the conclusion of Lemma 10.17,
   `lemma_10_17_statement`); it exists (`lemma_10_17_holds`) and is unique.
+
+- Proof of Theorem 10.20 (`QSH.theorem_10_20`, `Ch10/Sec04/Theorem1020.lean`): the book's "the proof of
+  Theorem 1.17 makes no use of the symmetry". The two-scale estimate of Theorem 1.17 is restated for a
+  `GeneralCoefficientField`, a constant matrix with `|ξ|² ≤ ξ·Aξ`, `|Aξ| ≤ Λ|ξ|` and correctors given as data
+  (`exists_twoScale_estimate_general_of_isLipschitzDomain`, `Ch10/Sec04/Theorem117General.lean`,
+  `LipschitzTwoScaleGeneral.lean`), with the Meyers estimate and the multipliers applied to the symmetric part
+  of `ā` (`∇·ā∇u = ∇·(sym ā)∇u`, `SymmetricPart.lean`) and the energy estimate for nonsymmetric fields
+  (`lemma_C_8_energy_general`, `Energy.lean`). The correctors `φ_{e,n}` of (10.63)–(10.70) come from the
+  maximizers of `J(□_m, X_e/K, 0)`, `X_e = −(e, āe)`, by Lemma 10.9 and Proposition 10.19 (`exists_correctors`,
+  `Correctors.lean`, `CorrectorAlgebra.lean`); the correctors are built on `□_m` itself with mean zero there (the book: `u_{e,n}` on `□_{n+1}`, mean zero on `□_n`;
+  Proposition 10.19 holds on every `□_m`, so this changes only constants); their deviation `E'(ε)` is bounded by
+  `C (3^{−2mα(d−s)} + (3^{−m} Y_m)²)` with `Y_m ≤ O₁(C 3^{m−ms})` (`TwoScaleDeviation.lean`), and the rate follows
+  as in Theorem 2.18 (`DirichletBound.lean`). The field is relaxed to `Λ' = max(Λ, C₁₇)` (`relaxEllipticity`) so
+  that `|āξ| ≤ Λ'|ξ|`. As recorded above, `β` is chosen after `U`: it comes from the Meyers exponent of `U`.
 
 ## Section 10.2: Lemma 10.8, the periodic route (`Ch10/Sec02/Periodic*.lean`)
 

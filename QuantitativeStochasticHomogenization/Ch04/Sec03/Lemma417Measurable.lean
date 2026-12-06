@@ -18,7 +18,7 @@ Section 4.3, Lemma 4.17. The conclusion
   (4.8) are integrals of jointly measurable functions of the coefficient field and the space
   variable (the corrector gradients are jointly measurable, and `a(y)` agrees for almost every `y`
   with the jointly measurable version `coefficientVersion a y`), hence measurable in the
-  coefficient field (`measurable_J1Gram`, `measurable_J1Load`); so is the slope `M⁻¹ b` of the
+  coefficient field (`measurable_J1Gram_apply`, `measurable_J1Load_apply`); so is the slope `M⁻¹ b` of the
   maximizers (`measurable_J1Slope`), since the entries of `M⁻¹` are rational functions of those of
   `M`.
 * Almost surely the gradient of a maximizer is the corrected affine gradient of slope `M⁻¹ b`

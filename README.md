@@ -87,20 +87,20 @@ declaration and module. By chapter:
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 15 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 1 | 5 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 4 | 2 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 15 | 1 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **113** | **24** |
+| | **Total** | **226** | **119** | **20** |
 
 **Proved.**
 
@@ -122,9 +122,12 @@ declaration and module. By chapter:
   vector white noise and its existence (Definition 5.5), the gradient Gaussian free field
   (Definition 5.8), Lemma 5.10, Definition 5.23, Lemma 5.24 and
   Lemmas 5.27 to 5.30.
+- **Chapter 6.** Lemma 6.1, the quantitative two-scale expansion without boundaries (Theorem 6.4,
+  with the factor `1 + X_{ε,p}`), Lemma 6.7 (the weak gradient of the two-scale expansion, the
+  identity (6.27) and the bound (6.29)) and Lemma 6.9.
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
-  10.12, 10.13, 10.14, 10.16 and 10.17 and Definition 10.15.
+  10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
 - **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
   equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
   convex sets), the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
@@ -158,8 +161,8 @@ declaration and module. By chapter:
   prefactor one and a decay exponent that may depend on `s`. A scale shared with all
   orders of Theorem 3.8 remains open.
 - **Chapter 4.** Part (ii) of Theorem 4.6 is proved only under further hypotheses, and (4.4)–(4.7)
-  of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Lemmas 4.15 to
-  4.17, 4.19, 4.20, 4.23 and 4.25 and Proposition 4.27 are not started.
+  of Theorem 4.1 are not formalized. Lemma 4.22 is in progress. Lemmas 4.19, 4.20
+  and 4.25 and Proposition 4.27 are not started.
 - **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
   distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
   scale. The Haar family in (5.31) is orthonormal and spans the level-`n` dyadic
@@ -204,7 +207,7 @@ declaration and module. By chapter:
   For a constant symmetric matrix `1 ≤ A ≤ Λ` the same holds on `Q_s`, `s ≤ r/(2√Λ)`, by the
   change of variables `A = M Mᵀ`. The affine improvement step on cylinders and the iteration
   of Lemma 3.4 then give Lemma 8.11 for `k = 1` and Lemma 8.9.
-  Chapter 10 has the fourteen results above; Lemma 10.8 follows the book's periodic route; (10.42)–(10.43) of Lemma 10.10 hold as printed only
+  Chapter 10 has all its results; Lemma 10.8 follows the book's periodic route; (10.42)–(10.43) of Lemma 10.10 hold as printed only
   for `X* = 0`, resp. `X = 0`, and are proved in that form and in general.
   Chapter 11 has all its sections.
 - **Lipschitz domains.** Lemma 1.16 and Theorems 1.17 and 2.18 are proved on bounded Lipschitz
