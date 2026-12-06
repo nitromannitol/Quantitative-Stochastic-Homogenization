@@ -97,10 +97,10 @@ declaration and module. By chapter:
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
-| C | The Meyers `L^{2+δ}` Estimate | 9 | 8 | 1 |
+| C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **106** | **20** |
+| | **Total** | **226** | **107** | **19** |
 
 **Proved.**
 
@@ -136,7 +136,7 @@ declaration and module. By chapter:
 - **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
   the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
   the global Caccioppoli estimate (Lemma C.8), the global Meyers estimate on bounded Lipschitz
-  domains (Theorem C.7), and Lemmas D.3, D.4 and E.6.
+  domains (Theorem C.7), its reverse Hölder form (Corollary C.9), and Lemmas D.3, D.4 and E.6.
 
 **Not proved.**
 

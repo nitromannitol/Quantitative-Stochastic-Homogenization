@@ -1359,6 +1359,23 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `h(φ) = −⨍_U H · ∇φ` with `H ∈ L^p(U; ℝ^d)`; the norms of `h` and of `∇·H` agree at every
   exponent, and `QSH.theorem_C_7_isW1p_of_isLipschitzDomain` with the data `(0, H)` concludes.
 
+## Appendix C: Corollary C.9 for `h ∈ H^{-1}(U)` (`AppC/CorollaryC9.lean`, `AppC/ReverseHolderCoverDual.lean`)
+
+- Lean: `QSH.corollary_C_9`, for `d ≥ 2` and a bounded Lipschitz domain `U`, with `h` and its norm
+  as in Theorem C.7 at `p = 2` and `u ∈ H¹₀(U)` solving `∫_U a∇u · ∇φ = h(φ)`: there is `C(U, d, Λ)`
+  such that for every `z ∈ U` and `r > 0`, `‖1_U ∇u‖_{L̲²(B_{r/2}(z))}` is at most `C` times
+  `‖∇u‖_{L̲^{2_*}(B_r(z) ∩ U)}` plus the norm of the restriction of `h` to the test functions of
+  `B_r(z) ∩ U`, which is (C.19).
+- Proof: `h = ∇·H` on `U` (`QSH.exists_representer_of_negativeSobolevNorm_ne_top`), and the norm
+  of the restriction of `h` to a subset is the norm of `∇·H` there
+  (`QSH.negativeSobolevNorm_restrict_eq`).
+  If `U ⊆ B_{r/2}(z)`, (C.17) concludes (`QSH.corollary_C_9_large_radius`). Otherwise `r` is at most
+  four times the radius of a ball about `0` containing `U`; the step from `B_{ρ/8}(y)` to `B_ρ(y)`
+  with the dual norm (`QSH.reverseHolder_eighth_global_dual`) and a covering by balls centred in `U`
+  (`QSH.reverseHolder_half_of_eighth_dual`) conclude, the volume factors coming from the density
+  of `U` at its points (`QSH.volume_real_ball_inter_ge_of_mem`) and the comparison of the dual norms
+  on nested sets (`QSH.negativeSobolevOneNorm_le_of_subset`).
+
 ## Appendix C: Theorem C.7, Lemma C.8 and Corollary C.9 on domains with boundary density (`AppC/GlobalCaccioppoli.lean`, `AppC/GlobalCaccioppoliBoundary.lean`, `AppC/GlobalCaccioppoliLemma.lean`, `AppC/VanishingSobolevPoincare.lean`, `AppC/ReverseHolderRatio.lean`, `AppC/GlobalReverseHolder.lean`, `AppC/GlobalMeyers.lean`)
 
 - **Domains.** The book assumes that `U` is a bounded Lipschitz domain (Definition B.1). The Lean statements use the assumption that `U` is a bounded open set of positive
