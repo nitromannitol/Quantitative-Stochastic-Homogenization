@@ -137,13 +137,36 @@ theorem dirichlet_bound_real {C₁ C₅₇ r β₁ x M : ℝ} (hC₁ : 0 ≤ C�
     _ = _ := by ring
 
 set_option maxHeartbeats 400000 in
-/-- **The bound (2.73)** for every `r ∈ (0, 1)`: from Theorem 1.17, (1.57) and `E(m) ≤ C`, there
-are `β₁ ∈ (0, 1]` and `K₁, K₂` such that, with `m = m(ε)`, the left side of (2.72) is at most
-`‖∇f‖²_{L̲^{2+δ}(U)} (K₁ r^{β₁} + K₂ r^{-4-d} (3^{-2m} + E(m))^{1/2})`. The book's (2.73) has
-`r^{-6-d}`; `r^{-4-d}` is the square of the factor `r^{-2-d/2}` of (1.59) and is smaller for
-`r < 1`. -/
-theorem exists_dirichlet_bound (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUc : Convex ℝ U) (hUne : U.Nonempty) (hU : U ⊆ triadicCube d 0) {δ : ℝ} (hδ : 0 < δ) :
+/-- **The bound (2.73)** from the conclusion of Theorem 1.17 on `U`. -/
+theorem exists_dirichlet_bound_of_theorem_1_17 (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)} {δ : ℝ}
+    (h117 : ∃ β C : ℝ, 0 < β ∧ 0 ≤ C ∧
+      ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
+      (∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ)) → (∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∀ (φ : Fin d → Vec d → ℝ) (Dφ : Fin d → Vec d → Vec d),
+      (∀ k, IsDirichletMinimizer a (triadicCube d (triadicScale ε)) (unitVector k) (φ k) (Dφ k)) →
+      ∀ (f : Vec d → ℝ) (F : Vec d → Vec d), IsW1p U (ENNReal.ofReal (2 + δ)) f F →
+      ∀ (uε u : Vec d → ℝ) (gε g : Vec d → Vec d),
+      H01 U (fun x => uε x - f x) (fun x => gε x - F x) →
+      HasWeakDivergence U (fun x => (a (ε⁻¹ • x)).mulVec (gε x)) (fun _ => 0) →
+      H01 U (fun x => u x - f x) (fun x => g x - F x) →
+      HasWeakDivergence U (fun x => A.mulVec (g x)) (fun _ => 0) →
+      ∀ r : ℝ, 0 < r → r < 1 →
+      ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) +
+          vectorHatNegativeSobolevNorm U (fun x => gε x - g x) +
+          vectorHatNegativeSobolevNorm U
+            (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - A.mulVec (g x)) ≤
+        ENNReal.ofReal C *
+          PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) *
+          (ENNReal.ofReal (r ^ β) + ENNReal.ofReal (r ^ (-(2 + (d : ℝ) / 2))) *
+            TwoScale.twoScaleDeviation a A ε φ Dφ ^ (1 / 2 : ℝ)) ∧
+      negativeSobolevTwoNorm (ENNReal.ofReal 1) U (fun x =>
+          (1 / 2 : ℝ) * dot (gε x) ((a (ε⁻¹ • x)).mulVec (gε x)) -
+            (1 / 2 : ℝ) * dot (g x) (A.mulVec (g x))) ≤
+        ENNReal.ofReal C *
+          PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) ^ 2 *
+          (ENNReal.ofReal (r ^ β) + ENNReal.ofReal (r ^ (-(2 + (d : ℝ) / 2))) *
+            TwoScale.twoScaleDeviation a A ε φ Dφ ^ (1 / 2 : ℝ))) :
     ∃ β₁ K₁ K₂ : ℝ, 0 < β₁ ∧ β₁ ≤ 1 ∧ 0 ≤ K₁ ∧ 0 ≤ K₂ ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ (a : CoefficientField d Λ) (ε : ℝ), 0 < ε → ε ≤ 1 →
@@ -168,7 +191,7 @@ theorem exists_dirichlet_bound (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
   have hd0 : 0 < d := by omega
   have : NeZero d := ⟨hd0.ne'⟩
   have hΛ0 : 0 ≤ Λ := by linarith
-  obtain ⟨β, C₁, hβ, hC₁, h117⟩ := TwoScale.theorem_1_17 hd hΛ hUo hUc hUne hU hδ
+  obtain ⟨β, C₁, hβ, hC₁, h117⟩ := h117
   obtain ⟨C₅₇, hC₅₇, h57⟩ := TwoScale.twoScaleDeviation_le (d := d) (Λ := Λ) hd0
   obtain ⟨M, hM⟩ : ∃ M : ℝ, M = Real.sqrt (1 + 9 / 4 * structuralMatrixConst d Λ) := ⟨_, rfl⟩
   have hM0 : 0 ≤ M := by rw [hM]; exact Real.sqrt_nonneg _
@@ -239,6 +262,37 @@ theorem exists_dirichlet_bound (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
         refine mul_le_mul_right (ENNReal.ofReal_le_ofReal ?_) _
         rw [hY]
         exact dirichlet_bound_real hC₁ hC₅₇ hr0 hr1 hβ.le hxM
+
+/-- **The bound (2.73)** for every `r ∈ (0, 1)`: from Theorem 1.17, (1.57) and `E(m) ≤ C`, there
+are `β₁ ∈ (0, 1]` and `K₁, K₂` such that, with `m = m(ε)`, the left side of (2.72) is at most
+`‖∇f‖²_{L̲^{2+δ}(U)} (K₁ r^{β₁} + K₂ r^{-4-d} (3^{-2m} + E(m))^{1/2})`. The book's (2.73) has
+`r^{-6-d}`; `r^{-4-d}` is the square of the factor `r^{-2-d/2}` of (1.59) and is smaller for
+`r < 1`. -/
+theorem exists_dirichlet_bound (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUc : Convex ℝ U) (hUne : U.Nonempty) (hU : U ⊆ triadicCube d 0) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ β₁ K₁ K₂ : ℝ, 0 < β₁ ∧ β₁ ≤ 1 ∧ 0 ≤ K₁ ∧ 0 ≤ K₂ ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (a : CoefficientField d Λ) (ε : ℝ), 0 < ε → ε ≤ 1 →
+      ∀ (f : Vec d → ℝ) (F : Vec d → Vec d), IsW1p U (ENNReal.ofReal (2 + δ)) f F →
+      ∀ (uε u : Vec d → ℝ) (gε g : Vec d → Vec d),
+      H01 U (fun x => uε x - f x) (fun x => gε x - F x) →
+      HasWeakDivergence U (fun x => (a (ε⁻¹ • x)).mulVec (gε x)) (fun _ => 0) →
+      H01 U (fun x => u x - f x) (fun x => g x - F x) →
+      HasWeakDivergence U (fun x => (homogenizedMatrix P).mulVec (g x)) (fun _ => 0) →
+      ∀ r : ℝ, 0 < r → r < 1 →
+      ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) ^ 2 +
+          vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ^ 2 +
+          vectorHatNegativeSobolevNorm U
+            (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - (homogenizedMatrix P).mulVec (g x)) ^ 2 +
+          negativeSobolevTwoNorm (ENNReal.ofReal 1) U (fun x =>
+            (1 / 2 : ℝ) * dot (gε x) ((a (ε⁻¹ • x)).mulVec (gε x)) -
+              (1 / 2 : ℝ) * dot (g x) ((homogenizedMatrix P).mulVec (g x))) ≤
+        PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) ^ 2 *
+          ENNReal.ofReal (K₁ * r ^ β₁ + K₂ * r ^ (-(4 + (d : ℝ))) *
+            Real.sqrt (((3 : ℝ) ^ triadicScale ε)⁻¹ ^ 2 +
+              coarseDeviation P (triadicScale ε) a)) := by
+  exact exists_dirichlet_bound_of_theorem_1_17 hd hΛ
+    (TwoScale.theorem_1_17 hd hΛ hUo hUc hUne hU hδ)
 
 /-- Removing the negative part keeps the stochastic bound. -/
 theorem OsBound.max_zero_right {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}
@@ -487,6 +541,82 @@ theorem three_rpow_neg_triadicScale_le {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 
     ← Real.inv_rpow (by positivity)]
   exact Real.rpow_le_rpow (by positivity) h1 hp
 
+/-- **Theorem 2.18**, (2.72), from the conclusion of Theorem 1.17 on `U`. -/
+theorem theorem_2_18_of_theorem_1_17 (hd : 2 ≤ d) (hΛ : 1 < Λ) {U : Set (Vec d)} {δ : ℝ}
+    (h117 : ∃ β C : ℝ, 0 < β ∧ 0 ≤ C ∧
+      ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
+      (∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ)) → (∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∀ (φ : Fin d → Vec d → ℝ) (Dφ : Fin d → Vec d → Vec d),
+      (∀ k, IsDirichletMinimizer a (triadicCube d (triadicScale ε)) (unitVector k) (φ k) (Dφ k)) →
+      ∀ (f : Vec d → ℝ) (F : Vec d → Vec d), IsW1p U (ENNReal.ofReal (2 + δ)) f F →
+      ∀ (uε u : Vec d → ℝ) (gε g : Vec d → Vec d),
+      H01 U (fun x => uε x - f x) (fun x => gε x - F x) →
+      HasWeakDivergence U (fun x => (a (ε⁻¹ • x)).mulVec (gε x)) (fun _ => 0) →
+      H01 U (fun x => u x - f x) (fun x => g x - F x) →
+      HasWeakDivergence U (fun x => A.mulVec (g x)) (fun _ => 0) →
+      ∀ r : ℝ, 0 < r → r < 1 →
+      ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) +
+          vectorHatNegativeSobolevNorm U (fun x => gε x - g x) +
+          vectorHatNegativeSobolevNorm U
+            (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - A.mulVec (g x)) ≤
+        ENNReal.ofReal C *
+          PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) *
+          (ENNReal.ofReal (r ^ β) + ENNReal.ofReal (r ^ (-(2 + (d : ℝ) / 2))) *
+            TwoScale.twoScaleDeviation a A ε φ Dφ ^ (1 / 2 : ℝ)) ∧
+      negativeSobolevTwoNorm (ENNReal.ofReal 1) U (fun x =>
+          (1 / 2 : ℝ) * dot (gε x) ((a (ε⁻¹ • x)).mulVec (gε x)) -
+            (1 / 2 : ℝ) * dot (g x) (A.mulVec (g x))) ≤
+        ENNReal.ofReal C *
+          PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) ^ 2 *
+          (ENNReal.ofReal (r ^ β) + ENNReal.ofReal (r ^ (-(2 + (d : ℝ) / 2))) *
+            TwoScale.twoScaleDeviation a A ε φ Dφ ^ (1 / 2 : ℝ))) :
+    ∃ β : ℝ, 0 < β ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∃ X : CoefficientField d Λ → ℝ, OsBound P X 1 C ∧ (∀ a, 0 ≤ X a) ∧ ∀ᵐ a ∂P,
+        ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+        ∀ (f : Vec d → ℝ) (F : Vec d → Vec d), IsW1p U (ENNReal.ofReal (2 + δ)) f F →
+        ∀ (uε u : Vec d → ℝ) (gε g : Vec d → Vec d),
+        H01 U (fun x => uε x - f x) (fun x => gε x - F x) →
+        HasWeakDivergence U (fun x => (a (ε⁻¹ • x)).mulVec (gε x)) (fun _ => 0) →
+        H01 U (fun x => u x - f x) (fun x => g x - F x) →
+        HasWeakDivergence U (fun x => (homogenizedMatrix P).mulVec (g x)) (fun _ => 0) →
+        ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) ^ 2 +
+            vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ^ 2 +
+            vectorHatNegativeSobolevNorm U
+              (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - (homogenizedMatrix P).mulVec (g x)) ^ 2 +
+            negativeSobolevTwoNorm (ENNReal.ofReal 1) U (fun x =>
+              (1 / 2 : ℝ) * dot (gε x) ((a (ε⁻¹ • x)).mulVec (gε x)) -
+                (1 / 2 : ℝ) * dot (g x) ((homogenizedMatrix P).mulVec (g x))) ≤
+          ENNReal.ofReal C *
+            PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) ^ 2 *
+            ENNReal.ofReal (ε ^ (β * ((d : ℝ) - s)) + X a * ε ^ s) := by
+  obtain ⟨β₁, K₁, K₂, hβ₁, hβ₁1, hK₁, hK₂, hL2⟩ :=
+    exists_dirichlet_bound_of_theorem_1_17 hd hΛ.le h117
+  obtain ⟨β, hβ, hL3⟩ := exists_random_rate hd hΛ hβ₁ hβ₁1 hK₁ hK₂
+  refine ⟨β, hβ, fun s hs hsd => ?_⟩
+  obtain ⟨C, hC, hCs⟩ := hL3 s hs hsd
+  refine ⟨C, hC, fun P hP => ?_⟩
+  obtain ⟨X, hX, hX0, hae⟩ := hCs P hP
+  refine ⟨X, hX, hX0, ?_⟩
+  filter_upwards [hae] with a ha
+  intro ε hε hε1 f F hf uε u gε g h1 h2 h3 h4
+  obtain ⟨r, hr0, hr1, hrb⟩ := ha (triadicScale ε)
+  refine (hL2 P hP a ε hε hε1 f F hf uε u gε g h1 h2 h3 h4 r hr0 hr1).trans ?_
+  have hds : 0 ≤ β * ((d : ℝ) - s) := mul_nonneg hβ.le (by linarith)
+  have hb1 := three_rpow_neg_triadicScale_le hε hε1 hds
+  have hb2 := three_rpow_neg_triadicScale_le hε hε1 hs.le
+  have hK : K₁ * r ^ β₁ + K₂ * r ^ (-(4 + (d : ℝ))) *
+      Real.sqrt (((3 : ℝ) ^ triadicScale ε)⁻¹ ^ 2 +
+        coarseDeviation P (triadicScale ε) a) ≤
+      C * (ε ^ (β * ((d : ℝ) - s)) + X a * ε ^ s) := by
+    refine hrb.trans (mul_le_mul_of_nonneg_left (add_le_add hb1 ?_) hC.le)
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left hb2 (hX0 a)
+  refine le_of_le_of_eq (mul_le_mul_right (ENNReal.ofReal_le_ofReal hK) _) ?_
+  rw [ENNReal.ofReal_mul hC.le]
+  ring
+
 /-- **Theorem 2.18**, (2.72), for `d ≥ 2`, `Λ > 1` and a bounded open convex domain `U ⊆ □_0`:
 for every `δ > 0` there is `β > 0` (`β` depends on `U` through the Meyers exponent of `U` in
 Theorem 1.17) such that for every `s ∈ (0, d)` there is `C < ∞` with, for every law satisfying
@@ -517,30 +647,7 @@ theorem theorem_2_18 (hd : 2 ≤ d) (hΛ : 1 < Λ) {U : Set (Vec d)} (hUo : IsOp
           ENNReal.ofReal C *
             PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) ^ 2 *
             ENNReal.ofReal (ε ^ (β * ((d : ℝ) - s)) + X a * ε ^ s) := by
-  obtain ⟨β₁, K₁, K₂, hβ₁, hβ₁1, hK₁, hK₂, hL2⟩ :=
-    exists_dirichlet_bound hd hΛ.le hUo hUc hUne hU hδ
-  obtain ⟨β, hβ, hL3⟩ := exists_random_rate hd hΛ hβ₁ hβ₁1 hK₁ hK₂
-  refine ⟨β, hβ, fun s hs hsd => ?_⟩
-  obtain ⟨C, hC, hCs⟩ := hL3 s hs hsd
-  refine ⟨C, hC, fun P hP => ?_⟩
-  obtain ⟨X, hX, hX0, hae⟩ := hCs P hP
-  refine ⟨X, hX, hX0, ?_⟩
-  filter_upwards [hae] with a ha
-  intro ε hε hε1 f F hf uε u gε g h1 h2 h3 h4
-  obtain ⟨r, hr0, hr1, hrb⟩ := ha (triadicScale ε)
-  refine (hL2 P hP a ε hε hε1 f F hf uε u gε g h1 h2 h3 h4 r hr0 hr1).trans ?_
-  have hds : 0 ≤ β * ((d : ℝ) - s) := mul_nonneg hβ.le (by linarith)
-  have hb1 := three_rpow_neg_triadicScale_le hε hε1 hds
-  have hb2 := three_rpow_neg_triadicScale_le hε hε1 hs.le
-  have hK : K₁ * r ^ β₁ + K₂ * r ^ (-(4 + (d : ℝ))) *
-      Real.sqrt (((3 : ℝ) ^ triadicScale ε)⁻¹ ^ 2 +
-        coarseDeviation P (triadicScale ε) a) ≤
-      C * (ε ^ (β * ((d : ℝ) - s)) + X a * ε ^ s) := by
-    refine hrb.trans (mul_le_mul_of_nonneg_left (add_le_add hb1 ?_) hC.le)
-    rw [mul_comm]
-    exact mul_le_mul_of_nonneg_left hb2 (hX0 a)
-  refine le_of_le_of_eq (mul_le_mul_right (ENNReal.ofReal_le_ofReal hK) _) ?_
-  rw [ENNReal.ofReal_mul hC.le]
-  ring
+  exact theorem_2_18_of_theorem_1_17 hd hΛ
+    (TwoScale.theorem_1_17 hd hΛ.le hUo hUc hUne hU hδ)
 
 end QSH

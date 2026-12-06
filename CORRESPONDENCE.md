@@ -2444,6 +2444,29 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   normalized and unnormalized norms. Bounded Lipschitz domains (Definition B.1) and the fractional
   case (Definition B.3) are not done.
 
+## Appendix B: Proposition B.11 on bounded Lipschitz domains for `H¹` functions (`AppB/StarShapedRiesz.lean`, `AppB/RieszPotentialBound.lean`, `AppB/StarShapedSobolevPoincare.lean`, `AppB/LipschitzStarShapedCover.lean`, `AppB/SobolevPoincareGluing.lean`, `AppB/LipschitzSobolevPoincare.lean`)
+
+- Lean: `QSH.exists_sobolevPoincare_H1_of_isLipschitzDomain`: for `d ≥ 2`, `1 ≤ s < 2`, `s < d` and
+  a bounded Lipschitz domain `U`, `‖u − (u)_U‖_{L̲^{s*}(U)} ≤ C(U, s, d) ‖∇u‖_{L̲²(U)}` for
+  `u ∈ H¹(U)`, `s* = ds/(d − s)`: the exponents used in the proof of Lemma 1.16. The book cites
+  Proposition B.11 from the literature and gives no proof; the proof here has four steps.
+- Star-shaped pieces: on an open bounded `V` of diameter at most `D` with a convex open `S` such
+  that every segment from `V` to `S` lies in `V`, `|u(x) − (u)_S| ≤ D^d/(d|S|) ∫_V |x − y|^{1−d}
+  |∇u(y)| dy` for a.e. `x` (`ae_abs_sub_integralAverage_le_riesz_of_starShaped`), from the convex
+  case of the elliptic regularity library on the convex sets `conv(B_ρ(x) ∪ S) ⊆ V`.
+- The Riesz potential of order one maps `L²(V)` to `L^t(V)` for `2 ≤ t` and `1/2 − 1/d < 1/t`,
+  with a constant `C(d, t, D)` (`lintegral_rieszPotential_rpow_le`), by the three-factor Hölder
+  proof of Young's inequality; hence `‖u − (u)_S‖_{L^t(V)} ≤ C(d, t, D)|S|^{-1} ‖∇u‖_{L²(V)}`
+  (`exists_lintegral_sub_integralAverage_rpow_le_of_starShaped`).
+- A bounded Lipschitz domain is a finite union of such pieces, any two joined by a chain of pieces
+  with consecutive pieces intersecting (`exists_finite_starShaped_cover`): near a boundary point the
+  intersection of `U` with a box of the chart is star-shaped with respect to a ball above the graph
+  (`exists_starShaped_nhds_of_mem_frontier`); the chain property follows from the connectedness of
+  `U`.
+- Gluing: bounds `‖u − c_j‖_{L^p(V_j)} ≤ M` on such a chained cover give
+  `‖u − (u)_U‖_{L^p(U)} ≤ C M` (`exists_eLpNorm_sub_integralAverage_le_of_chain`). The exponent
+  `s* < 2` is reached from `max(s*, 2)` by Hölder on `U`.
+
 ## Section 1.4: Lemma 1.16 and Proposition 1.15 (`Ch01/Sec04/`, `AppB/NegativeSobolevTwo.lean`)
 
 - Definition B.4 for the order `2`, normalized as in (0.29): `QSH.negativeSobolevTwoNorm q U f` is the
@@ -2453,10 +2476,13 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   order two written as the pairs `i ≤ j`. The conventions are those of `negativeSobolevOneNorm`
   (Appendix C); `vectorNegativeSobolevOneNorm` is the sum of the norms of the components, and
   `IsL2Sol U g` is `g ∈ L²_sol(U)` of (0.34).
-- Lemma 1.16: `QSH.lemma_1_16`, for `d ≥ 2` (the book's standing assumption) and a bounded open
-  convex `U`, with the normalized norms and `C(U, q, d)`; for a fixed `U` they are comparable to the
-  unnormalized norms of the statement. The book does not specify `U`; its proof uses the
-  Sobolev–Poincaré inequality on `U` (Proposition B.11), proved here on convex domains.
+- Lemma 1.16: `QSH.lemma_1_16_of_isLipschitzDomain`, for `d ≥ 2` (the book's standing assumption)
+  and a bounded Lipschitz domain `U`, with the normalized norms and `C(U, q, d)`; for a fixed `U` they
+  are comparable to the unnormalized norms of the statement. `QSH.lemma_1_16` is the same statement
+  on bounded open convex domains. Both come from `QSH.lemma_1_16_of_sobolevPoincare`, the book's
+  proof for any bounded open `U` on which the Sobolev–Poincaré inequality (Proposition B.11) holds
+  for the exponents `s ∈ [1, 2)` of the proof. On bounded Lipschitz domains this inequality is
+  `QSH.exists_sobolevPoincare_H1_of_isLipschitzDomain` (Appendix B below); the book cites it.
   `QSH.lemma_1_16_quantitative` gives `C = C(q, d, κ) D` on domains of diameter at most `D` with
   `|U| ≥ κ D^d`, the form used on `□_m`. Proof: the book's, with Morrey's inequality for the test
   functions (Theorem B.10), the Sobolev–Poincaré inequality (Proposition B.11), the extension of the
@@ -2534,8 +2560,13 @@ side is $O(L^{-2})$.
   `E′(ε)` takes values in `[0, ∞]`. The `H̲⁻¹(ε□_m)` norm, whose test functions are normalized by the
   sum of the norms of their partial derivatives, is at most the book's, so the Lean statement is at least as
   strong. The theorem holds for every choice of the minimizers.
-- Lean: `QSH.TwoScale.theorem_1_17`, for `d ≥ 2` (the book's standing assumption) and a bounded open
-  convex `U ⊆ □_0` (the book: a bounded Lipschitz domain), `ε ∈ (0, 1]`, `r ∈ (0, 1)`,
+- Lean: `QSH.TwoScale.theorem_1_17_of_isLipschitzDomain`, for `d ≥ 2` (the book's standing
+  assumption) and a bounded Lipschitz domain `U ⊆ □_0`, and `QSH.TwoScale.theorem_1_17`, the same
+  statement for a bounded open convex `U ⊆ □_0`; both from `QSH.TwoScale.theorem_1_17_of_estimates`,
+  the book's proof with the two-scale estimate of its Steps 1–4 and Lemma 1.16 as inputs (on Lipschitz
+  domains `exists_twoScale_estimate_of_isLipschitzDomain`, with the Meyers estimate
+  `theorem_C_7_of_isLipschitzDomain`, the cutoff `η_r` of (1.60) and `|{η_r ≠ 1}| ≤ C r`, and
+  `lemma_1_16_of_isLipschitzDomain`). Hypotheses: `ε ∈ (0, 1]`, `r ∈ (0, 1)`,
   `f ∈ W^{1,2+δ}(U)` with gradient `F` (`IsW1p`), and `u^ε, u` with `u^ε - f, u - f ∈ H¹₀(U)` whose
   fluxes `a(·/ε)∇u^ε` and `ā∇u` are weakly divergence free in `U`. The differences with (1.59) and the
   energy estimate: (i) `β = 1/2 - 1/q` with `q = min(2 + δ₀, 2 + δ)` depends also on `U` through the
@@ -2573,9 +2604,10 @@ side is $O(L^{-2})$.
   (the form quoted in the proof of Theorem 2.18; the same as the printed (2.68),
   `E(m)^{1/2} ≤ 3^{-mα(d-s)/2} + O₁(C 3^{-ms})`, up to the choice of `α` and `C`),
   the bound used in the proof of Theorem 2.17, stated separately for Theorem 2.18 (`d ≥ 2`, `Λ > 1`).
-- Lean: `QSH.theorem_2_18`, for `d ≥ 2`, `Λ > 1` (the hypotheses of Theorem 2.4, on which (2.68)
-  rests) and a bounded open convex `U ⊆ □_0` (the book: a bounded Lipschitz domain `U ⊆ B₁`; Theorem
-  1.17 is stated for `U ⊆ □_0`). `∃ β > 0, ∀ s ∈ (0, d), ∃ C > 0`, for every law satisfying
+- Lean: `QSH.theorem_2_18_of_isLipschitzDomain`, for `d ≥ 2`, `Λ > 1` (the hypotheses of Theorem
+  2.4, on which (2.68) rests) and a bounded Lipschitz domain `U ⊆ □_0` (the book: `U ⊆ B₁`; Theorem
+  1.17 is stated for `U ⊆ □_0`), and `QSH.theorem_2_18`, the same for a bounded open convex
+  `U ⊆ □_0`; both from `QSH.theorem_2_18_of_theorem_1_17`. `∃ β > 0, ∀ s ∈ (0, d), ∃ C > 0`, for every law satisfying
   (0.10)–(0.11) there is a random variable `X ≥ 0` with `OsBound P X 1 C` such that, for almost every
   coefficient field, every `ε ∈ (0, 1]`, `f ∈ W^{1,2+δ}(U)` and `u^ε, u` as in Theorem 1.17 with `ā`
   the homogenized matrix, (2.72) holds with `C ‖∇f‖²_{L̲^{2+δ}(U)} (ε^{β(d-s)} + X ε^s)` on the right.
