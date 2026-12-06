@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec05.CorrectorScaling
 import QuantitativeStochasticHomogenization.Ch01.Sec05.HomogenizedInterior
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationData
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffTestIdentity
+import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffOpenSet
 
 /-!
 # The equation of the two-scale expansion
@@ -77,15 +78,6 @@ theorem mulVec_twoScaleGrad_eq (B A : Mat d) (gx : Vec d) (ηx : ℝ) (Gx Φx : 
   simp only [Matrix.mulVec_add, mulVec_finset_sum, Matrix.mulVec_smul, smul_sub, smul_add,
     Finset.sum_add_distrib, Finset.sum_sub_distrib, hB, hA]
   module
-
-theorem gradient_mul_of_differentiable {f h : Vec d → ℝ} (hf : Differentiable ℝ f)
-    (hh : Differentiable ℝ h) (x : Vec d) :
-    gradient (fun y => f y * h y) x = h x • gradient f x + f x • gradient h x := by
-  funext i
-  simp only [gradient, coordinateDerivative, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  rw [fderiv_fun_mul (hf x) (hh x)]
-  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-  ring
 
 /-! ## Integrability -/
 

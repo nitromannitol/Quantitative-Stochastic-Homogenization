@@ -1,7 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffTestIdentity
 import QuantitativeStochasticHomogenization.Ch01.Sec04.CubePoincare
-import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleSteps
-import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleIdentity
 import PDEFoundation.Sobolev.Ch4.Local
 
 /-!
@@ -16,6 +14,11 @@ The case of a bounded convex `U` is `h01_cutoff_mul`. For general open `U`, the 
 `(θₙ)` on `tsupport η` subordinate to these balls splits `η = Σₙ θₙ η`, and each `θₙ η u` is
 a convex-domain cutoff of `u` on a ball, which is then transferred to `U` because it vanishes
 outside a compact subset of the ball and of `U`.
+
+* `H01.of_forall_notMem_eq_zero`: an `H¹₀(Q)` function and gradient vanishing outside a compact
+  subset of `Q ∩ V` lie in `H¹₀(V)`, for open `Q` and `V`.
+* `exists_cutoff_of_isCompact`: a smooth cutoff equal to one near a compact subset of an open set.
+* `h01_cutoff_mul_of_isOpen`: the cutoff `η u` of an `H¹(U)` function lies in `H¹₀(U)`.
 -/
 
 open MeasureTheory Filter Set
@@ -39,10 +42,38 @@ private theorem gradient_eq_zero_of_notMem_tsupport_aux {φ : Vec d → ℝ} {x 
   funext l
   simp [gradient, coordinateDerivative, fderiv_of_notMem_tsupport ℝ hx]
 
+namespace TwoScale
+
+/-- **Product rule for the gradient** of a product of differentiable functions. -/
+theorem gradient_mul_of_differentiable {f h : Vec d → ℝ} (hf : Differentiable ℝ f)
+    (hh : Differentiable ℝ h) (x : Vec d) :
+    gradient (fun y => f y * h y) x = h x • gradient f x + f x • gradient h x := by
+  funext i
+  simp only [gradient, coordinateDerivative, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  rw [fderiv_fun_mul (hf x) (hh x)]
+  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
+  ring
+
+/-- **A finite sum of `H¹₀(U)` functions** is in `H¹₀(U)`, with the sum of the gradients. -/
+theorem H01.finsetSum {U : Set (Vec d)} {ι : Type*} (s : Finset ι) {f : ι → Vec d → ℝ}
+    {F : ι → Vec d → Vec d} (h : ∀ j ∈ s, H01 U (f j) (F j)) :
+    H01 U (fun x => ∑ j ∈ s, f j x) (fun x => ∑ j ∈ s, F j x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using H01_zero U
+  | insert a s ha ih =>
+    have h1 := h a (Finset.mem_insert_self a s)
+    have h2 := ih fun j hj => h j (Finset.mem_insert_of_mem hj)
+    refine (h1.linearCombination h2 1 1).congr (fun x => ?_) (fun x => ?_)
+    · rw [Finset.sum_insert ha]; ring
+    · rw [Finset.sum_insert ha, one_smul, one_smul]
+
+end TwoScale
+
 /-- **Cutoff equal to one near a compact set.** For `W` open and `K ⊆ W` compact there is a smooth
 compactly supported `χ` with values in `[0, 1]`, `tsupport χ ⊆ W`, and `χ = 1` in a neighbourhood
 of every point of `K`. -/
-private theorem exists_cutoff_near {W K : Set (Vec d)} (hW : IsOpen W) (hK : IsCompact K)
+theorem exists_cutoff_of_isCompact {W K : Set (Vec d)} (hW : IsOpen W) (hK : IsCompact K)
     (hKW : K ⊆ W) :
     ∃ χ : Vec d → ℝ, ContDiff ℝ (⊤ : ℕ∞) χ ∧ HasCompactSupport χ ∧ tsupport χ ⊆ W ∧
       (∀ x, 0 ≤ χ x ∧ χ x ≤ 1) ∧ ∀ x ∈ K, χ =ᶠ[𝓝 x] fun _ => 1 := by
@@ -101,13 +132,13 @@ private theorem continuous_euclideanSq_aux : Continuous (euclideanSq : Vec d →
 /-- **`H¹₀` data vanishing outside a compact set.** If `Q` and `V` are open, `f ∈ H¹₀(Q)` has
 weak gradient `G`, and `f` and `G` vanish outside a compact `K ⊆ Q ∩ V`, then `f ∈ H¹₀(V)` with
 weak gradient `G`. -/
-private theorem h01_of_forall_notMem_eq_zero {Q V K : Set (Vec d)} (hQ : IsOpen Q) (hV : IsOpen V)
+theorem H01.of_forall_notMem_eq_zero {Q V K : Set (Vec d)} (hQ : IsOpen Q) (hV : IsOpen V)
     (hK : IsCompact K) (hKQ : K ⊆ Q) (hKV : K ⊆ V) {f : Vec d → ℝ} {G : Vec d → Vec d}
     (hf0 : ∀ x, x ∉ K → f x = 0) (hG0 : ∀ x, x ∉ K → G x = 0) (h : H01 Q f G) :
     H01 V f G := by
   obtain ⟨hf2, hG2, hw, v, hv, hvf, hvG⟩ := h
   obtain ⟨χ, hχ, hχc, hχW, hχr, hχ1⟩ :=
-    exists_cutoff_near (hQ.inter hV) hK (subset_inter hKQ hKV)
+    exists_cutoff_of_isCompact (hQ.inter hV) hK (subset_inter hKQ hKV)
   have hχQ : tsupport χ ⊆ Q := hχW.trans inter_subset_left
   have hχV : tsupport χ ⊆ V := hχW.trans inter_subset_right
   have hχt : IsSpatialTest univ χ := ⟨hχ, hχc, subset_univ _⟩
@@ -310,7 +341,7 @@ theorem h01_cutoff_mul_of_isOpen {U : Set (Vec d)} {u : Vec d → ℝ} {g : Vec 
     have h' := h.mono (hQU j)
     have hc := h01_cutoff_mul hQ h'.1 (fun i => MemLp.eval h'.2.1 i) h'.2.2 (hθs j) (hθc j)
       (hθQ j)
-    refine h01_of_forall_notMem_eq_zero hQ.1 hU (hθc j).isCompact (hθQ j)
+    refine H01.of_forall_notMem_eq_zero hQ.1 hU (hθc j).isCompact (hθQ j)
       ((hθη j).trans hηU) (fun x hx => ?_) (fun x hx => ?_) hc
     · exact mul_eq_zero_of_left (image_eq_zero_of_notMem_tsupport hx) _
     · rw [image_eq_zero_of_notMem_tsupport hx, gradient_eq_zero_of_notMem_tsupport_aux hx]
