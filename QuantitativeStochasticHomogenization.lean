@@ -598,6 +598,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma67
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma67Identity
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma68b
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma69
+import QuantitativeStochasticHomogenization.Ch06.Sec02.Theorem64
+import QuantitativeStochasticHomogenization.Ch06.Sec02.Theorem64Final
 import QuantitativeStochasticHomogenization.Ch06.Sec02.CubeLattice
 import QuantitativeStochasticHomogenization.Ch06.Sec02.FracPoincare
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma67Bound

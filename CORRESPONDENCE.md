@@ -832,6 +832,16 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `L^p` norm of the gradient for `α = 1` (`QSH.sobolevSeminorm`); the hypotheses of Lemmas 6.8–6.9 are
   taken on `U + 3ε□₀`, where their right sides live; the `H⁻¹(B₁)` norm is the normalized one of (0.29).
 
+- Proofs (`Ch06/Sec02/`): Lemma 6.7 (`lemma_6_7`, `Lemma67.lean`) by the book's route, with the field `G` of (6.30)
+  written as the row divergences of the skew matrix field `Σ_k (ζ_ε ∗ ∂_k u) ε S^ε_{e_k}`, which is divergence free
+  (`Lemma67Identity.lean`), and (6.29) with `C = 1`; Lemma 6.9 (`lemma_6_9`, `Lemma69.lean`) by Hölder on the lattice
+  cubes; Theorem 6.4 (`theorem_6_4`, `Theorem64Final.lean`) from Lemmas 6.7, 6.8 (first bound, (6.31)) and 6.9
+  (`theorem_6_4_of_lemma_6_9`, `Theorem64.lean`): the term `(a^ε − ā)(∇u − ζ_ε ∗ ∇u)` is bounded by (6.31) without
+  `X_{ε,p}`, the corrector terms by (6.34). The stochastic link: for `d ≥ 2`, `Λ ≥ 1` and a law with `LawHypotheses`,
+  `homogenizedMatrix P` is symmetric with ellipticity `[1, Λ]` and almost every field has `CorrectorData` for it, built
+  from the correctors and flux correctors of the `d` coordinate slopes by linearity
+  (`homogenizedMatrix_hypotheses_and_ae_correctorData`, `Bridge.lean`).
+
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
 - Lean: `ae_exists_harmonicA1_correctedAffine` (corrected affine functions belong to `A₁`),
