@@ -2766,6 +2766,14 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   `k` with `X₀(T_k a) + 2|x − k| ≤ X(x)` carries the estimate by comparison of balls (`B_r(x) ⊆ B_{2r}(k)`, `B_{R/2}(k) ⊆ B_R(x)` for
   `r ≤ R/4`), with `CL = 4·2^d (C + 1)`. The book's `X_s(x) = 2 + inf_y(2|y − x| + X_s(y))` over all `y` is replaced by the lattice
   form, which is measurable and gives the same bounds.
+- **Lemma 7.6, Step 6** (`lemma_7_6`, `Ch07/Sec01/Lemma76.lean`): Lemma 7.2 (`lemma_7_2_ball_center`, `q = ∞`) on every ball
+  `B_{1/4}(z)`, `|z| ≤ 1/2`, with `f_{x,r} = f` when `ρ(x) ≥ 4r` ((7.21)) and the approximations of Steps 3-5 otherwise; a finite
+  cover of `B_{1/2}` by balls `B_{1/8}(z)`; then (7.20) to return to `M_ρ(1_{B_1}|∇u|²)`.
+- **Theorem 7.1, the inputs of the stochastic link** (`Ch07/Sec01/Theorem71Link.lean`): the Lipschitz estimate above `ρ` for `a`
+  gives it above `ερ(·/ε)` for `a(·/ε)` with the same constant (`LipschitzEstimateAbove.rescale`); the averaged form of Lemma A.4,
+  `(∫ Z(x)^m dμ(x))^{1/m} ≤ O_σ(C(σ, m) θ)` when `Z(x) ≤ O_σ(θ)` at every `x` and `μ` is a probability measure
+  (`exists_osBound_rpow_integral_rpow`); and with it the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}` of (7.5) is `O_{s/2}(C')`, `C'` depending
+  only on `(s, m, d, CX)` (`exists_osBound_normalizedLqNorm_rescaledScale`).
 - **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
   `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
   (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
