@@ -2716,7 +2716,7 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   - Lemma 7.6 at `p = 2`: the book's proof needs `p > 2` (Lemma 7.2); the example above does not contradict (7.18) (both
     sides are of order `log(1/ε)`), and whether it holds at `p = 2` is not decided here.
   - (7.5) at `p = 2` (so `q = 2`) follows from Fubini, `∫ ζ_ε ∗ f ≤ ∫ f`; it is not part of the statement, and is proved as a
-    remark (`theorem_7_1_mollified_two`, with `C = 2^d`, for every `ε > 0` and every `∇u ∈ L²(B_1)`).
+    remark (`theorem_7_1_mollified_two`, with `C = |B_1|/|B_{1/2}| = 2^d`, for every `ε > 0` and every `∇u ∈ L²(B_1)`).
 - **(7.5)**: the Hölder step of the proof (AKM 17859) gives the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `1/m = 2/q − 2/p`, in
   front of both terms, and `X ≤ O_{sd/2}(C)` makes it `O_{s/2}(C)` (Lemma A.4): the square of the print's `O_s` factor
   `Y_{ε,s}`. The statement has this form (a random factor `Y_ε ≤ O_{s/2}(C)` on both terms). The printed form, with a

@@ -128,7 +128,8 @@ declaration and module. By chapter:
   Lemma 6.14 (the `L^q` bound on the boundary layer, with the case of the trace theorem B.15 that it uses), and
   Proposition 6.18 (the Dirichlet boundary layer estimate, in deterministic form).
 - **Chapter 7.** Theorem 7.1 (the interior Calderón–Zygmund gradient estimates (7.4)-(7.5) for `a(·/ε)` above the minimal scale
-  `εX(·/ε)` of Remark 3.13, in the printed stochastic form and in the deterministic forms), Proposition 7.3 (the interior
+  `εX(·/ε)` of Remark 3.13, in the stochastic form of the print with the random factor `O_{s/2}` on both terms of (7.5) and
+  `p > 2`, and in the deterministic forms; see CORRESPONDENCE.md), Proposition 7.3 (the interior
   `W^{1,p}` estimate for coefficients close to a constant matrix) and Lemma 7.6 (the coarsened maximal function of `|∇u|²`
   above the minimal scale).
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
