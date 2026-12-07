@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 127 of them are proved or defined and 28 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 129 of them are proved or defined and 26 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -25,7 +25,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 1 | 3 |
+| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 3 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **127** | **28** |
+| | **Total** | **226** | **129** | **26** |
 
 ## Front matter
 
@@ -317,10 +317,10 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 7.1 | Gradient L^p-type estimates | in progress (statements `theorem_7_1_maximal_statement` (7.4) and `theorem_7_1_mollified_statement` (7.5), module `Ch07/Sec01/Statements.lean`, deterministic for a positive 2-Lipschitz scale `ρ` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`); the scale `X` of Remark 3.13 is `IsLipschitzScale`, its existence `lipschitzScale_exists_statement` is proved (`lipschitzScale_exists`, module `Ch07/Sec01/LipschitzScale.lean`), and the full form `theorem_7_1_statement`; `p ∈ (2, ∞)` ((7.4) fails at `p = 2`), and in (7.5) the random factor `O_{s/2}` multiplies both terms, the form the book's proof gives; see CORRESPONDENCE.md) |
+| Theorem 7.1 | Gradient L^p-type estimates | proved (`theorem_7_1`, module `Ch07/Sec01/Theorem71.lean`, the printed form `theorem_7_1_statement`; the deterministic forms `theorem_7_1_maximal` (7.4) and `theorem_7_1_mollified` (7.5), module `Ch07/Sec01/Theorem71Deterministic.lean`; statements `theorem_7_1_maximal_statement` (7.4) and `theorem_7_1_mollified_statement` (7.5), module `Ch07/Sec01/Statements.lean`, deterministic for a positive 2-Lipschitz scale `ρ` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`); the scale `X` of Remark 3.13 is `IsLipschitzScale`, its existence `lipschitzScale_exists_statement` is proved (`lipschitzScale_exists`, module `Ch07/Sec01/LipschitzScale.lean`), and the full form `theorem_7_1_statement`; `p ∈ (2, ∞)` ((7.4) fails at `p = 2`), and in (7.5) the random factor `O_{s/2}` multiplies both terms, the form the book's proof gives; see CORRESPONDENCE.md) |
 | Lemma 7.2 |  | in progress (`lemma_7_2_ball`: for every `R > 0`, with (7.6) and (7.7) on every ball `B_r(x)` with `r < R/2` and `B_{2r}(x) ⊆ B_R`, the conclusion (7.8) on `B_{R/2}`; `lemma_7_2`: under the printed hypotheses (centers in `B_{1/2}`, `r < 1/4`), the conclusion on `B_{1/4}`; the book's proof uses the hypotheses at centers outside `B_{1/2}`; see CORRESPONDENCE.md) |
 | Proposition 7.3 |  | proved (`proposition_7_3`, module `Ch07/Sec01/Proposition73.lean`; statement `proposition_7_3_statement` in `Ch07/Sec01/Statements.lean`; the book's route: Remark B.6, the frozen solutions (`Ch07/Sec01/Prop73Freeze.lean`), (7.17) by (3.7) after a change of variables (`Ch07/Sec01/ConstantGradientBound.lean`) and Lemma 7.2 with `q = ∞`; see CORRESPONDENCE.md) |
-| Lemma 7.6 |  | in progress (statement `lemma_7_6_statement`, module `Ch07/Sec01/Statements.lean`, deterministic for a positive 2-Lipschitz scale `ρ`, `p ∈ (2, ∞)`: the book's proof needs `p > 2`, and `p = 2` is not decided; see CORRESPONDENCE.md) |
+| Lemma 7.6 |  | proved (`lemma_7_6`, module `Ch07/Sec01/Lemma76.lean`; statement `lemma_7_6_statement` in `Ch07/Sec01/Statements.lean`, deterministic for a positive 2-Lipschitz scale `ρ`, `p ∈ (2, ∞)`: the book's proof needs `p > 2`, and `p = 2` is not decided; see CORRESPONDENCE.md) |
 
 ### 7.2 Global Calderón–Zygmund Estimates, module `Ch07/Sec02GlobalCalderonZygmund.lean`
 
@@ -533,7 +533,7 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Proposition B.15 | Sobolev trace theorem | in progress (the case used by Lemma 6.14, statements in `AppB/TraceStatements.lean`: the `L^p(∂V)` part of (B.10) for `p ∈ (1, ∞)`, `α ∈ (1/p, 1]` and continuous `f`, whose trace is its restriction, with a constant depending on the chart data only, `proposition_B_15_lp_uniform_statement`, and for a bounded Lipschitz domain with the `ℝ^d` norm, `proposition_B_15_lp_statement`; this case is proved: `proposition_B_15_lp_uniform`, module `AppB/PropositionB15.lean`, and `proposition_B_15_lp`, module `Ch06/Sec03/Lemma614.lean`; the Besov seminorm part of (B.10) and `α > 1` are not stated; see CORRESPONDENCE.md) |
 | Proposition B.16 |  | not started |
 | Lemma B.17 | Interior H² estimate | not started |
-| Proposition B.18 | Global H² estimate | in progress (statements `proposition_B_18_statement` (the print, `-Δ`) and `proposition_B_18_matrix_statement` (`-∇·A∇`, one constant for every symmetric `A` with ellipticity `[1, Λ]`, the form (6.77) uses), module `AppB/H2Statements.lean`, with `W^{2,p}` in `AppB/W2p.lean`; `proposition_B_18_of_matrix` reduces the first to the second; proofs by Grisvard 2.4.2.5 (`C^{1,1}`, flattening and tangential difference quotients) and 3.1.2.1 (convex, smooth convex approximation and Kadlec's inequality), `C^{1,1}` first; see CORRESPONDENCE.md) |
+| Proposition B.18 | Global H² estimate | in progress (statements `proposition_B_18_statement` (the print, `-Δ`) and `proposition_B_18_matrix_statement` (`-∇·A∇`, one constant for every symmetric `A` with ellipticity `[1, Λ]`, the form (6.77) uses), module `AppB/H2Statements.lean`, with `W^{2,p}` in `AppB/W2p.lean`; `proposition_B_18_of_matrix` reduces the first to the second; proofs by Grisvard 2.4.2.5 (`C^{1,1}`, flattening and tangential difference quotients) and 3.1.2.1 (convex, smooth convex approximation and Kadlec's inequality), `C^{1,1}` first; proved so far: the basic facts on `W^{2,p}` (`AppB/W2pBasic.lean`), uniqueness, the energy bound and localization for the `H¹₀` problem (`AppB/H2Energy.lean`), difference quotients in `H¹` and their converse (`AppB/DifferenceQuotientH1.lean`); see CORRESPONDENCE.md) |
 | Lemma B.19 |  | not started |
 
 ## Appendix C: The Meyers L^{2+δ} Estimate
