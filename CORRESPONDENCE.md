@@ -1550,7 +1550,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
-## Section 4.6: Theorem 4.1, Step 1, and the interpolation of Step 2 (`Ch05/Sec04/Theorem41*.lean`)
+## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
 - **What is proved.** (4.2) and (4.3) for every `s ∈ (0, 2)` (`theorem_4_1_gradient`, `theorem_4_1_flux`) and (4.4) for
   `s ∈ (0, 1)` (`theorem_4_1_energy`), for every homogenization datum `S`, `e ∈ B₁`, every centre `x` and `r ≥ 1`, with
@@ -1573,6 +1573,22 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `ℤ^d`-stationary; unit balls at lattice points do not cover `ℝ^d` for `d ≥ 5`. The same proof gives (3.87) on every
   ball of radius `ρ ≥ 1` (`exists_corrector_gradient_all_radii_bound`), which covers `ℝ^d` from lattice points once
   `ρ ≥ √d/2`.
+- **Step 2, (4.5)-(4.7).** (4.5) for `d ≥ 3` (`theorem_4_1_stationaryCorrector`), (4.6) in `d = 2`
+  (`theorem_4_1_oscillation_ball`) and (4.7) with `log` in place of `log^{1/2}` (`theorem_4_1_oscillation_log`), all
+  by the book's route: (4.131) is Lemma 4.19 at `σ = 1`; (4.133) comes from the heat calculus of the corrector
+  potential (`Corrector.ae_heatCalculus`, `Corrector.ae_abs_heatAverage_sub_le`); (4.136) and the large-scale limit
+  from Lemma A.4 for series (`theorem_4_1_heatAverage_doubling`, `theorem_4_1_largeScaleLimit`).
+  - The small scales of (4.134) use the scale-one energy bound of Lemma 4.17 (`lemma_4_17_corrected_energy`) in
+    `d = 2`, and (3.87) on lattice cells for (4.5) at `R = 1` (`theorem_4_1_localBoundAtOne`).
+  - In (4.148) the integral `∫_{r²}^{R²} t⁻¹ dt` is a finite sum over radii `ρ_k` with `ρ_{k+1}² ≤ 2ρ_k²`; each step
+    uses only (4.2), (4.133) and Lemma A.4.
+- **The normalization `(φ_e)_∞ = 0` in (4.5).** A corrector here fixes `φ_e` only through `∇φ_e`, so the potential
+  may carry an additive constant that depends on the field, and the limit `(φ_e)_∞` of `φ_e ∗ Φ_{2^n}(0)` need not be
+  measurable. The candidate `φ_e − (φ_e)_∞` does not see that constant: it is rebuilt from `∇φ_e` alone (heat
+  increments, ball averages and Lebesgue differentiation, `Corrector.stationaryPotential`), which makes it jointly
+  measurable; it is stationary because the limit is the same at every centre. It is then centred by its expected
+  mean on `□₀` (the reading `E ⨍_{□₀} φ_e = 0` of (4.5), as ruled), and it is unique by ergodicity
+  (`ae_eq_of_stationary_potential`).
 
 ## Section 4.4: Lemma 4.19 (`Ch04/Sec04/MultiscalePoincare*.lean`, `Ch04/Sec04/Lemma419.lean`)
 

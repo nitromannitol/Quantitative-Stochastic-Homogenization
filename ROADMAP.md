@@ -169,7 +169,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 4.1 |  | in progress ((4.2) and (4.3) for every `s ∈ (0, 2)`, every homogenization datum, constants chosen before the law (`theorem_4_1_gradient`, `theorem_4_1_flux`); (4.4) for `s ∈ (0, 1)` (`theorem_4_1_energy`; the book's argument does not reach `s ∈ [1, 2)`, which stays open, not shown false); the frozen statement E1 also follows from (4.2) (`averagedCorrectorGradient_of_theorem_4_1_gradient`). Not yet formalized: (4.5), (4.6), and (4.7) with `log` in place of `log^{1/2}` (statements approved, book's route); (4.7) as printed stays open, since its proof goes through Proposition 4.27; see CORRESPONDENCE.md) |
+| Theorem 4.1 |  | in progress ((4.2) and (4.3) for every `s ∈ (0, 2)`, every homogenization datum, constants chosen before the law (`theorem_4_1_gradient`, `theorem_4_1_flux`); (4.4) for `s ∈ (0, 1)` (`theorem_4_1_energy`); (4.5) for `d ≥ 3` (`theorem_4_1_stationaryCorrector`); (4.6) in `d = 2` (`theorem_4_1_oscillation_ball`); (4.7) with `log` in place of `log^{1/2}` (`theorem_4_1_oscillation_log`); the frozen statement E1 also follows from (4.2) (`averagedCorrectorGradient_of_theorem_4_1_gradient`). Open: (4.4) for `s ∈ [1, 2)`, which the book's argument does not reach (not shown false), and (4.7) with `log^{1/2}`, whose proof goes through Proposition 4.27; see CORRESPONDENCE.md) |
 
 ### 4.1 The Energy Quantity J₁ and Its Basic Properties, module `Ch04/Sec01EnergyQuantityJ1.lean`
 
