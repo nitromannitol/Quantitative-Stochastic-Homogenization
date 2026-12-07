@@ -2569,13 +2569,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   semidefinite. Writing `Q = BᵀB`, the family `W f = W₀(Bf)` with `W₀` a Gaussian family on
   `L²(ℝ^d; ℝ^n)` of variance `‖·‖²` has the required law. The covariance of finitely many `W(f)`
   and the decomposition (5.8) (Exercise 5.7) are not formalized.
-- Definition 5.8: `QSH.WhiteNoise.IsHelmholtzProjection ā f G` says that `G = ∇u` for some
-  `u ∈ H¹(ℝ^d)` with `∇ · (ā∇u − f) = 0` weakly in `ℝ^d`, the weak form of (5.11); then `G` is
-  `P_ā f`. `QSH.WhiteNoise.IsGradientGFF d P ā Q W` has the clauses of Definition 5.5, with the law
+- Definition 5.8: `QSH.WhiteNoise.IsHelmholtzProjection ā f G` says that `G ∈ L²(ℝ^d)` is the
+  weak gradient of a locally integrable `u` with `∇ · (ā∇u − f) = 0` weakly in `ℝ^d`, the weak form
+  of (5.11); then `G` is `P_ā f`. The book writes `u ∈ H¹(ℝ^d)`; read literally (`u ∈ L²`) this has no
+  solution for some `f ∈ L²`, in every dimension: `f = ā∇w` with `w = (1 + |x|²)^{−β/2}`,
+  `β = d/2 − 1/4`, has `f ∈ L²`, while its potentials `w + c` are not in `L²`; in `d = 2` already a
+  smooth compactly supported `f = χ e₁` gives `u = x₁/(2π|x|²)` outside a ball. The earlier form of
+  the definition asked `u ∈ L²(ℝ^d)` and so could not be satisfied by any family `W`; it was
+  corrected to the homogeneous space `Ḣ¹(ℝ^d)` the book means (ruled by lean-coord). `QSH.WhiteNoise.IsGradientGFF d P ā Q W` has the clauses of Definition 5.5, with the law
   of `W f` the centered Gaussian of variance `∫ G · QG` for a `G` with
-  `IsHelmholtzProjection ā f G`. For `ā` positive definite, as in the book, `∇u` is unique in
-  `L²` and exists for every `f` (Lax–Milgram), so this is the variance `∫ P_ā f · Q P_ā f` of the
-  book. The premises on `ā` and `Q` are hypotheses of the theorems that use the definition.
+  `IsHelmholtzProjection ā f G`. For `ā` positive definite, as in the book, `G` is unique in `L²`
+  (and `u` up to an additive constant) and exists for every `f` (Lax–Milgram on the closure in `L²`
+  of the gradients of test functions), so this is the variance `∫ P_ā f · Q P_ā f` of the book. The premises on `ā` and `Q` are hypotheses of the theorems that use the definition.
 
 ## Section 5.2: Proposition 5.14 (`Ch05/Sec02/Existence.lean`)
 
