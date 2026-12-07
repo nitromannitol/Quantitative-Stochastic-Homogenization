@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 129 of them are proved or defined and 26 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 129 of them are proved or defined and 29 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -25,7 +25,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 3 | 1 |
+| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 3 | 4 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **129** | **26** |
+| | **Total** | **226** | **129** | **29** |
 
 ## Front matter
 
@@ -326,9 +326,9 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 7.7 | Global gradient L^p-type estimates | not started |
-| Lemma 7.8 |  | not started |
-| Lemma 7.15 |  | not started |
+| Theorem 7.7 | Global gradient L^p-type estimates | in progress (statements, module `Ch07/Sec02/Statements.lean`: the deterministic (7.29) `theorem_7_7_maximal_statement` on bounded Lipschitz `U` for a positive 2-Lipschitz scale `ρ` above which the interior and the boundary Lipschitz estimates hold (`LipschitzEstimateAbove`, `BoundaryLipschitzEstimateAbove`), `p ∈ (2, ∞)` ((7.29) fails at `p = 2`); the global form on `U` for `u ∈ H¹₀(U)` `theorem_7_7_global_statement` (not numbered in the book; the form (7.56)-(7.57) of Section 7.3 use), proved first, by the book's Step 2 of Lemma 7.15 with `Ũ = U`; the printed form `theorem_7_7_statement` with the random scale of the interior and boundary estimates (`IsBoundaryLipschitzScale`, existence `boundaryLipschitzScale_exists_statement`, not a statement of the book), which needs Theorem 3.26 (Section 3.5, not started); the local forms are deferred (gaps E3, E4 in Step 2 of Lemma 7.15); see CORRESPONDENCE.md) |
+| Lemma 7.8 |  | in progress (statement `lemma_7_8_statement`, module `Ch07/Sec02/Statements.lean`, with the relative doubling (7.30) `IsRelativelyDoubling`; normalized form of (7.33), whose printed exponent of `|U|` is a print error (E1); see CORRESPONDENCE.md) |
+| Lemma 7.15 |  | in progress (statement `lemma_7_15_statement`, module `Ch07/Sec02/Statements.lean`, deterministic, on bounded Lipschitz `U`; deferred: Step 2 of the book applies Lemma 7.8 on `Ũ` with hypotheses checked only on `∂U` (E3), and `Ũ` need not be connected (E4); a local route comes to the coordinator before it is scheduled; see CORRESPONDENCE.md) |
 
 ### 7.3 W^{1,p}-Type Estimates for the Two-Scale Expansion Error, module `Ch07/Sec03W1pEstimatesForTwoScaleExpansionError.lean`
 

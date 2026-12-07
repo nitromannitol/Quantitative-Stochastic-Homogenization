@@ -2825,6 +2825,51 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 - **The coarsened maximal function** (`Ch07/Sec01/CoarsenedMaximal.lean`): lower semicontinuity for an upper semicontinuous
   scale, `M_0 = M`, monotonicity and the volume comparison `M_ε f ≤ (ρ/ε)^d M_ρ f` for `ε ≤ ρ`, and `ζ_ε ∗ f ≤ C(d) M_ε f`.
 
+## Section 7.2: Theorem 7.7 and Lemmas 7.8 and 7.15, statements (`Ch07/Sec02/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **Form.** As in Section 7.1 the statements are deterministic: a coefficient field `a`, a positive 2-Lipschitz scale `ρ`,
+  the interior Lipschitz estimate above `ρ` (`LipschitzEstimateAbove`, Theorem 3.3) and its boundary version for zero
+  Dirichlet data at every boundary point (`BoundaryLipschitzEstimateAbove`, (3.114) of Theorem 3.26 with `g = 0`). The
+  domains are bounded Lipschitz domains: `C^{1,γ}` enters only through the boundary estimate.
+- **The random scale (D1).** The print takes the scale `X` of Remark 3.13, which controls the interior estimates only. The
+  proof of Lemma 7.15 uses Theorem 3.26, whose random variable is another one, and for `a(·/ε)` the boundary scale at
+  `z ∈ ∂U` depends on `ε` through the translate of `a` by `z/ε`. The printed form `theorem_7_7_statement` is stated with a
+  scale `X_ε` controlling both (`IsBoundaryLipschitzScale`), for every `ε ∈ (0, 1/2]` and almost every `a` (the printed
+  order). Its existence `boundaryLipschitzScale_exists_statement` is not a statement of the book; it needs Theorem 3.26 at
+  every boundary point with one constant, and the infimum (3.84) over a field that dominates the boundary scales of the
+  nearby boundary points. Theorem 3.26 (Section 3.5) is not formalized.
+- **(7.29) at `p = 2`.** Stated for `p ∈ (2, ∞)`: the example of (7.4) at `p = 2` (Section 7.1) with `U = B_2` (so that
+  `B_1 ∩ ∂U = ∅`) gives a left side `≥ c log(1/(εK))` with a bounded right side.
+- **E1, (7.33): print error.** The exponent of `|U|` reads `-(p-2)/p` (17947, 18007-18008). Dilation of `U = B_t` with
+  `f = 1`, `g = 0` gives `|B_t|^{(p-2)/(2p)} ≤ C`, false as `t → ∞`; the exponent is `-(p-2)/(2p)`, which the proof gives.
+  Stated in the normalized form `‖f‖_{L̲^p(U)} ≤ C(‖g‖_{L̲^p(U)} + ‖f‖_{L̲²(U)})`.
+- **E2 (17994-18005).** The last displays drop the `g`-part of `λ₀` (7.34); Young's inequality bounds it. Harmless.
+- **E3, Step 2 of Lemma 7.15 (18194-18213): gap.** Lemma 7.8 is global on `Ũ`: its hypotheses are needed at every `x ∈ Ũ` and
+  every `r < 8 diam Ũ`. The text checks them at `x ∈ B_{1/2}` only and draws the local conclusion of Lemma 7.2. Near the
+  artificial boundary `∂Ũ \ ∂U`, inside `U`, `u_1 ∈ H¹₀(Ũ)` vanishes, and (7.31) needs the boundary Lipschitz estimate on
+  `∂Ũ`, which no hypothesis on `∂U` gives.
+- **E4, the choice of `Ũ` (18120-18124): gap.** `Ũ` is a `C^{1,γ}` domain, hence connected (Definition B.1), with
+  `B_{3/4} ∩ U ⊆ Ũ ⊆ B_1 ∩ U`. For a horseshoe-shaped `U` (`d = 2`: two strips `{|x_1 ∓ 1/2| < 1/8, -1 < x_2 < 2}` joined by a
+  bridge in `{2 < x_2 < 3}`, smoothed), `B_1 ∩ U` has two components and `B_{3/4} ∩ U` meets both, so no such `Ũ` exists. A
+  finite union of disjoint `C^{1,γ}` domains would do, since Lemma 7.8 does not need connectedness.
+- **E5, "completely analogous to Theorem 7.1" (18241): gap.** The step from (7.37) to (7.29) as in Theorem 7.1 compares
+  `M_ρ(1_V h)` with `ζ_ρ ∗ 1_V h` in `L̲^{p/2}(V)` on `V = B_1 ∩ U`. For `U = B_2 \ closedBall(e_1/2, 1/2)` the cap `V` has a
+  cusp at `e_1` with `|V ∩ B_R(e_1)| ≈ R^{d+1}`, and the comparison fails for `p ∈ (2, 2 + 2/d)` (ratio `ρ^{-(d+1-dp/2)}`)
+  and at `p = 2 + 2/d` (ratio `≈ log(1/ρ)`). Whether (7.29) itself holds on such a cusped cap is not verified (a margin
+  argument on `B_t ∩ U` with `∂U` transversal to `∂B_t` is plausible).
+- **Route.** The global form `theorem_7_7_global_statement` (not numbered in the book; what (7.56)-(7.57) of Section 7.3 use)
+  is proved first, by the book's Step 2 with `Ũ = U`, `u_1 = u`, where E3, E4 and E5 do not arise; on a bounded Lipschitz `U`
+  the comparison of `M_ρ` with `ζ_ρ ∗` holds by the lower density bound. The local forms (`lemma_7_15_statement`,
+  `theorem_7_7_maximal_statement`, `theorem_7_7_statement`) are deferred; a local route (a local Lemma 7.8 on `B_R(z) ∩ U`
+  with the pattern of Lemma 7.6) is to be ruled on before they are scheduled.
+- **Other deviations.** Lemma 7.8 on any bounded open `U` with (7.30) (connectedness not needed; a stronger statement), with
+  its hypotheses at radii up to `8 D` for a bound `D ≥ diam U`; the boundary estimate at radii `r ∈ [ρ(z), R]`, `R ≥ ρ(z)`
+  (the print: `r ∈ [εX, R/2]`, `R ≥ 2εX`; equivalent up to the constant by the boundary doubling); the Dirichlet condition
+  `u = 0` on `V ∩ ∂U` as `VanishesOnFrontierWithin` (the zero extension has the zero extension of the gradient as weak
+  gradient in `V`).
+
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
 - Definition 10.2: `QSH.VariationallyRepresents F φ`, with the convexity of `(p, q) ↦ F(p, q)` on
