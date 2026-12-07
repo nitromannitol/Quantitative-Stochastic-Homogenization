@@ -2779,6 +2779,10 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   (7.4) from Lemma 7.6 and the strong estimate `‖M_ρ(1_{B_1}|F|²)‖_{L̲^{p/2}(B_1)} ≤ C ‖ζ_ρ ∗ 1_{B_1}|F|²‖_{L̲^{p/2}(B_1)}`; (7.5) from the
   pointwise bound `ζ_ε ∗ f ≤ C M_ε f ≤ C (ρ/ε)^d M_ρ f` (`ε ≤ ρ`), Hölder on `B_{1/2}` with exponents `q/2`, `m`, `p/2`, Lemma 7.6, and
   `M_ρ ≤ M_ε` with the strong estimate at the constant scale `ε` for the right side.
+- **Theorem 7.1, the printed form** (`theorem_7_1`, `Ch07/Sec01/Theorem71.lean`): `CX`, `CL` from `lipschitzScale_exists` at the
+  exponent `s d/2`; (7.4) and (7.5) for `a(·/ε)` with `ρ = εX(·/ε)` from the deterministic forms and the rescaling; in (7.5)
+  `Y_ε = C ‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `m = pq/(2(p − q))`, which is `O_{s/2}(C')` by the averaged Lemma A.4 and finite for every `a`
+  and `ε` (`X(a, ·)` is 2-Lipschitz), so the almost sure set is that of the Lipschitz estimate and does not depend on `ε`.
 - **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
   `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
   (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
@@ -3130,7 +3134,9 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   of the dual regularity step needs it for `Ext ψ` and each `∂_k Ext ψ`). The printed class of domains (bounded Lipschitz) in the
   `H²` case and the `W^{1+α,p}` case of Remarks 6.6 and 6.12 are drafted in the same module and open. For `α > 2` the statement
   cannot be written with the library's definitions, which have no weak derivatives of order `≥ 3`.
-- Proofs, `C^{1,1}` case first (Grisvard 2.4.2.5's route). Difference quotients in `H¹` (`AppB/DifferenceQuotientH1.lean`):
+- Proofs, `C^{1,1}` case first (Grisvard 2.4.2.5's route). Basic facts on `W^{2,p}` (`AppB/W2pBasic.lean`); for the `H¹₀` problem
+  `-∇·(b∇ψ) = h` with a symmetric field `b` of ellipticity `[1, Λ]` on a bounded `U`: uniqueness, `‖ψ‖_{H¹(U)} ≤ C(U, d) ‖h‖_{L²(U)}`,
+  and the localized equation for `ζψ` (`AppB/H2Energy.lean`). Difference quotients in `H¹` (`AppB/DifferenceQuotientH1.lean`):
   `‖D_h^k u‖_{L²(V)} ≤ ‖∂_k u‖_{L²(U)}` when `V + t e_k ⊆ U` for `|t| ≤ |h|`, by duality with test functions (dense in `L²` of an open
   set); and the converse, bounded quotients give a weak derivative in `L²` with the same bound, by the Riesz representation of the
   limit functional.
