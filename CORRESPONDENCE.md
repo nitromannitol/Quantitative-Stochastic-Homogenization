@@ -3130,6 +3130,10 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   of the dual regularity step needs it for `Ext ψ` and each `∂_k Ext ψ`). The printed class of domains (bounded Lipschitz) in the
   `H²` case and the `W^{1+α,p}` case of Remarks 6.6 and 6.12 are drafted in the same module and open. For `α > 2` the statement
   cannot be written with the library's definitions, which have no weak derivatives of order `≥ 3`.
+- Proofs, `C^{1,1}` case first (Grisvard 2.4.2.5's route). Difference quotients in `H¹` (`AppB/DifferenceQuotientH1.lean`):
+  `‖D_h^k u‖_{L²(V)} ≤ ‖∂_k u‖_{L²(U)}` when `V + t e_k ⊆ U` for `|t| ≤ |h|`, by duality with test functions (dense in `L²` of an open
+  set); and the converse, bounded quotients give a weak derivative in `L²` with the same bound, by the Riesz representation of the
+  limit functional.
 - `dual_regularity_convexOrC11_statement`: the regularity (6.78) on bounded convex or `C^{1,1}` domains, from B.18 (matrix form),
   B.14 and the fractional embedding `H¹ ⊆ W^{3/4, p₁}`; with `proposition_6_19_of_dual_regularity` and
   `theorem_6_17_of_dual_regularity` it gives Proposition 6.19 and Theorem 6.17.
