@@ -239,7 +239,7 @@ No numbered result.
 | Definition 5.1 | Scalar white noise | defined (`QSH.WhiteNoise.IsScalarWhiteNoise`, module `Ch05/Sec02/WhiteNoiseL2.lean`), with existence for every dimension and nonnegative variance, `QSH.WhiteNoise.exists_isScalarWhiteNoise`; see CORRESPONDENCE.md |
 | Lemma 5.2 | Cramér–Wold lemma | proved, for `ℝ^d`-valued random variables on possibly different probability spaces (`lemma_5_2_tendstoInDistribution`, `lemma_5_2_map_eq`, module `Ch05/Sec01/Lemma52.lean`), from Lévy's continuity theorem and the uniqueness of characteristic functions in Mathlib; see CORRESPONDENCE.md |
 | Definition 5.5 | Vector white noise | defined (`WhiteNoise.IsVectorWhiteNoise`); existence for a nonnegative symmetric `Q` (Exercise 5.6) proved (`WhiteNoise.exists_isVectorWhiteNoise`) |
-| Definition 5.8 | Gradient GFF | defined (`WhiteNoise.IsGradientGFF`, with the projection `P_ā` of (5.11) as the relation `WhiteNoise.IsHelmholtzProjection`) |
+| Definition 5.8 | Gradient GFF | defined (`WhiteNoise.IsGradientGFF`, with the projection `P_ā` of (5.11) as the relation `WhiteNoise.IsHelmholtzProjection`, `u` in the homogeneous space `Ḣ¹(ℝ^d)`; an earlier form asked `u ∈ L²(ℝ^d)` and could not be satisfied; see CORRESPONDENCE.md) |
 | Lemma 5.10 |  | proved (`lemma_5_10`, module `Ch05/Sec01/Lemma510.lean`), with the smoothness of line integrals of smooth compactly supported functions (`contDiff_setIntegral_add_smul`); see CORRESPONDENCE.md |
 
 ### 5.2 Explicit Constructions of Random Fields, module `Ch05/Sec02ExplicitConstructionsOfRandomFields.lean`
