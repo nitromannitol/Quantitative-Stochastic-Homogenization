@@ -207,6 +207,17 @@ of each module names the source files and commits.
   (`uniformExpectationEstimates_holds`) give `|E J₁(Φ_{z,r}, p, q) − (½ p·āp + ½ q·ā⁻¹q − p·q)| ≤ C r^{-d}`
   for `r ≥ 1` and `p, q` in the open unit ball, as in the book. The integrability of `J₁(Φ_{z,r}, p, q)` is part
   of the statement (as for `UniformFluctuationJ1`), and `ā` is the homogenized matrix of any homogenization datum.
+- **Theorem 4.6 (iv)** (`QSH.UniformLocalizationJ1`, `QSH.uniformLocalizationJ1_holds`,
+  `Ch05/Sec04/Theorem46Localization.lean`): for `s ∈ (0, 2)`, `δ, ε > 0` and
+  `γ = (d/s ∧ (d/2 (1+δ) + δ)) − ε`, one function `J₁^{(δ)}` of the coefficient field, the same for every law,
+  `F(B_{r^{1+δ}}(z))`-measurable, with `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for `r ≥ 1` and
+  `p, q` in the open unit ball, `C` chosen before the law. `ε` is subtracted from the whole minimum, as in the open
+  range of (4.84); the text extraction loses the brackets, and the other reading would claim `γ = d/s` exactly,
+  which the proof does not give. The corner `s ≤ 1`, `γ ≥ d` (possible only when `δ > d/(d+2)`) is excluded by
+  a hypothesis: it needs Lemma 4.22 at `s ≤ 1`. Proof: `Fluc(s'', d/2)` for every law at an `s'' ∈ (1, 2)` with
+  `s'' ≥ s` and `s''γ < d` (such an `s''` exists exactly outside the corner), a construction exponent `α < d/2`
+  with `γ < α(1+δ) + δ`, the localization of Lemma 4.22's case, and `O_{s''} ⟹ O_s`; for `r ∈ [1, 2)` and
+  for `γ ≤ 0`, `J₁^{(δ)} = 0` and `J₁` is bounded on the unit ball.
 - **Lemma 4.22, a case** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`): `Fluc(s, β)` for a bounded jointly
   measurable version of `J₁` gives `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every localized
   family with the chosen constants, when the construction exponent `α` lies strictly below `β`, `β ≤ d/2`,
