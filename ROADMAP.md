@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 130 of them are proved or defined and 28 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 130 of them are proved or defined and 31 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -25,7 +25,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 4 | 3 |
+| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 4 | 6 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **130** | **28** |
+| | **Total** | **226** | **130** | **31** |
 
 ## Front matter
 
@@ -334,9 +334,9 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 7.16 | Two-scale expansion, L^p estimates | not started |
-| Proposition 7.17 | L^p-type estimates for the two-scale expansion | not started |
-| Lemma 7.18 |  | not started |
+| Theorem 7.16 | Two-scale expansion, L^p estimates | in progress (statements approved, `Ch07/Sec03/Statements.lean`: the printed form `theorem_7_16_random_statement` for `p ∈ (2, ∞)`, one choice of correctors for every `ε`; the deterministic library step `theorem_7_16_statement` with a scale `ρ ≥ ε` and the hypotheses of the global Theorem 7.7; the existence of the boundary scale needs Theorem 3.26) |
+| Proposition 7.17 | L^p-type estimates for the two-scale expansion | in progress (statements approved, `Ch07/Sec03/Statements.lean`: the printed form `proposition_7_17_random_statement`, checked correct; the deterministic library step `proposition_7_17_statement` with `ε^α (1 + X)`, as (6.24)) |
+| Lemma 7.18 |  | in progress (statements approved, `Ch07/Sec03/Statements.lean`: the printed form `lemma_7_18_random_statement` with the left side `‖ζ_ε ∗ 1_U |∇T_ε|²‖_{L^{p/2}(U)}`, at most the print's; the deterministic library step `lemma_7_18_statement`) |
 
 ## Chapter 8: Estimates for Parabolic Problems
 

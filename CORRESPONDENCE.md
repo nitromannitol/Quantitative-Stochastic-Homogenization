@@ -2869,12 +2869,66 @@ Statements approved by the coordinator after an independent review. Book lines a
   layer cake and the absorption with `f ∧ m`; its constants depend on `(p, q, A, C_U)` only. For the global form: bounded Lipschitz
   domains satisfy (7.30), with the lower bound `|B_r(x) ∩ U| ≥ c min(r, R₀)^d` on `closure U` (`Ch07/Sec02/RelativeDoubling.lean`); the
   comparison of `M_ρ(1_U h)` with `ζ_ρ ∗ 1_U h` in `L̲^q(U)`, `q > 1` (`Ch07/Sec02/MaximalMollifiedDomain.lean`); the replacement
-  `v_r` on `B_R(x) ∩ U`, by the Dirichlet solution of Section 6.3, and (7.25) on `U` (`Ch07/Sec02/GlobalReplacement.lean`).
+  `v_r` on `B_R(x) ∩ U`, by the Dirichlet solution of Section 6.3, and (7.25) on `U` (`Ch07/Sec02/GlobalReplacement.lean`); the
+  Lipschitz estimate for the zero extension at every centre of `U`, interior or at the nearest boundary point with the reabsorption
+  of (7.38) (Remark 3.28; `Ch07/Sec02/BoundaryNear.lean`).
 - **Other deviations.** Lemma 7.8 on any bounded open `U` with (7.30) (connectedness not needed; a stronger statement), with
   its hypotheses at radii up to `8 D` for a bound `D ≥ diam U`; the boundary estimate at radii `r ∈ [ρ(z), R]`, `R ≥ ρ(z)`
   (the print: `r ∈ [εX, R/2]`, `R ≥ 2εX`; equivalent up to the constant by the boundary doubling); the Dirichlet condition
   `u = 0` on `V ∩ ∂U` as `VanishesOnFrontierWithin` (the zero extension has the zero extension of the gradient as weak
   gradient in `V`).
+
+## Section 7.3: Theorem 7.16, Proposition 7.17 and Lemma 7.18, statements (`Ch07/Sec03/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **Form.** As in Sections 6.2-7.2 the main statements are deterministic: correctors and flux correctors as data
+  (`CorrectorData a aBar`), and for Theorem 7.16 a positive 2-Lipschitz scale `ρ ≥ ε` (the book's `ε X(·/ε)`, `X ≥ 1`)
+  above which the interior and boundary Lipschitz estimates hold for `a(·/ε)`, the hypotheses of
+  `theorem_7_7_global_statement`. The book's random variables are explicit functions of the corrector data
+  (`lpDirichletTwoScaleY`, `lpBoundaryLayerZ`), and the printed forms with the bounds (7.39), (7.42) and (7.47) are the
+  `_random_statement`s. The rows are proved only by the printed forms; the deterministic forms are library steps.
+- **Exponents.** `p'` with `1/p' = 1/2 - 1/p + 1/q` (`lpTwoScaleExponent`), so that the corrector norms are taken at the
+  Hölder exponent `pq/(q-p)` of `L^q × L^{pq/(q-p)} ⊆ L^p`. `α ≤ 1` (the library norm `sobolevOnePlusNorm`, as in
+  Lemma 6.13). The deterministic Lemma 7.18 and Theorem 7.16 also allow `q = ∞`.
+- **Proposition 7.17 (checked, printed form correct).** The deterministic form needs `ε^α (1 + X_{ε,p'})`, as (6.24): the
+  term `(a^ε - ā)∇(u - ζ_ε ∗ u)` carries no corrector factor, and a laminate with period `ℓε` (`a = (3/2 + ½ sin(2πx₁/(ℓε))) I`,
+  `u` oscillating at the same period) gives a left side `≥ c ℓ^α ε^α` against `ε^α X ≲ ε^α ℓ`. The printed (7.42)-(7.44)
+  need no correction: `Z` is existential, and `C(1 + X)` satisfies (7.42) since a constant is `O_s(C|log ε|^{1/2})` and
+  `O_{2+δ}(C)` for `C` large. `B_2` is the ball of the supremum norm of `Vec d`, a larger set than the Euclidean ball (as in
+  `theorem_7_7_statement`). The statement also asserts that `w^ε` has a weak gradient (the print takes `w^ε ∈ H¹_loc` for
+  granted).
+- **E2 (18350-18355), print slip.** The proof of Proposition 7.17 bounds `‖ζ_ε ∗ ∇u - ∇u‖_{L^p(B_2)}` by
+  `C ε^α ‖∇u‖_{W^{α,p}}` and then by `‖u‖_{W^{1+α,q}}`; `W^{α,q}` does not embed in `W^{α,p}` for fractional `α`. Read
+  `W^{α,q}`: Lemma 6.8 with the exponent `q` and Hölder on a bounded set give the same conclusion.
+- **Lemma 7.18 on `U`.** The left side is `‖ζ_ε ∗ 1_U |∇T_ε|²‖^{1/2}_{L^{p/2}(U)}`, at most the print's
+  `‖ζ_ε ∗ |∇T_ε|²‖^{1/2}_{L^{p/2}(U)}` of (7.48), and it is what the proof of Theorem 7.16 uses ((7.57) has
+  `ζ ∗ 1_U |a^ε ∇T_ε|²`). It uses `∇T_ε` in `U` only, so the layer norms are those of the inner layer of Section 6.3. The
+  passage (7.58) from the scale `ε X(·/ε)` to the scale `ε` (18625-18629, "from the properties of `X`") holds with norms on
+  `U`: a Lipschitz domain has interior density, `∫_U ζ_ε(z - y) dz ≥ c₀(U, d)` for `y ∈ U`, which with Fubini bounds
+  `ζ_ρ ∗ 1_U h` and `M_ρ(1_U h)` on `U` by the maximal function of `1_U · ζ_ε ∗ 1_U h` for `ρ ≥ ε`.
+- **E5 ((7.47), `d = 2`, `α ≤ 1/q`), minor.** The proof's (7.51) gives `R(ε)^β = ε^β |log ε|^{β/2}`, not `ε^β`. Since the
+  binding constraint is then the strict `β < 1/p + α - 1/q`, running the proof with some `β' ∈ (β, 1/p + α - 1/q)` absorbs
+  the logarithm, so (7.47) holds as printed. Where (7.46) allows `β ≤ 1/p - 1/q`, the exponent fed to Lemma 6.14 is
+  `≤ 0` and the trivial bound replaces it; the deterministic form takes `γ ∈ [0, 1/q]`.
+- **E4 ((7.39), `d = 2`, `α = 1/p`), ambiguity of the extracted text.** The brackets of (7.39) are lost in the extraction (as
+  those of (6.37)). The statement puts `α = 1/p` in the first line (`ε^α |log ε|^{1/2}`): the proof's term `ε^α X_{ε,p'}` is
+  of that order there, larger than the second line's `ε^{1/p} |log ε|^{1/(2p)}`. To be checked against the printed page.
+- **`p ∈ (2, ∞)` in Theorem 7.16.** The print has `p ∈ [2, ∞)`. The proof applies Theorem 7.7, which fails at `p = 2`
+  (`theorem_7_7_maximal_statement`); whether (7.41) itself holds at `p = 2` is not decided here.
+- **Theorem 7.16, the printed form.** One choice of correctors for every `ε` (as in Section 6.3); the interior and boundary
+  estimates above the scale `ε X_ε(·/ε)` are hypotheses at each `ε`, their almost sure validity being part of
+  `IsBoundaryLipschitzScale`. `Y_ε` does not depend on the scale. `1 < Λ` as in Theorem 7.7. The domain is a bounded
+  `C^{1,γ}` domain, entering through the boundary scale only, whose existence (`boundaryLipschitzScale_exists_statement`)
+  needs Theorem 3.26 (Section 3.5).
+- **The stochastic input.** `section_7_3_stochastic_input_statement` is not a statement of the book: Section 7.3 uses
+  (6.25) (18382, "as explained in Remark 6.5") on a neighbourhood of `U` and (6.47) on the layer of `U` at the exponent
+  `p'`, for the same correctors, while the Section 6.3 input gives one choice of correctors per set. It bounds
+  `X_{ε,p}(V)` on a bounded `V` and the corrector, flux and corrector-gradient layer norms of `U` for one choice of
+  correctors; `section_6_3_stochastic_input_statement` is its case `V = U`. Its proof is that of the Section 6.3 input.
+- **Other deviations.** `aBar` is a hypothesis of the deterministic forms (as in `theorem_6_11_statement`); the norms of
+  Proposition 7.17 and Lemma 7.18 are unnormalized, that of Theorem 7.16 normalized (as in Theorem 7.7); the domain of
+  Lemma 7.18, unnamed in the print, is a bounded Lipschitz domain; corrector norms are in the lattice form (6.23).
 
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
