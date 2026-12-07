@@ -169,7 +169,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 4.1 |  | in progress ((4.2) with `s = 1`, with a constant chosen before the law: the frozen statement E1 with no hypothesis (`averagedCorrectorGradient_holds`), from the estimate with compact tests (`compactTestFiniteBall`, `averagedCorrectorGradient_of_compactTests`) through the single-slope estimate on classes of laws (`averagedCorrectorGradient_of_linearSlope`) and the linear estimate (`averagedCorrectorGradient_of_linearAverage_uniform`); (4.2) and (4.3) for `s ≠ 1`, (4.4)-(4.7) not formalized yet. Statements approved for the book's route: (4.2), (4.3) for `s ∈ (0, 2)`, (4.4) for `s ∈ (0, 1)` (the book's argument does not reach `s ∈ [1, 2)`, which stays open, not shown false), (4.5), (4.6), and (4.7) with `log` in place of `log^{1/2}` as a proved case; (4.7) as printed stays open, since its proof goes through Proposition 4.27; see CORRESPONDENCE.md) |
+| Theorem 4.1 |  | in progress ((4.2) and (4.3) for every `s ∈ (0, 2)`, every homogenization datum, constants chosen before the law (`theorem_4_1_gradient`, `theorem_4_1_flux`); (4.4) for `s ∈ (0, 1)` (`theorem_4_1_energy`; the book's argument does not reach `s ∈ [1, 2)`, which stays open, not shown false); the frozen statement E1 also follows from (4.2) (`averagedCorrectorGradient_of_theorem_4_1_gradient`). Not yet formalized: (4.5), (4.6), and (4.7) with `log` in place of `log^{1/2}` (statements approved, book's route); (4.7) as printed stays open, since its proof goes through Proposition 4.27; see CORRESPONDENCE.md) |
 
 ### 4.1 The Energy Quantity J₁ and Its Basic Properties, module `Ch04/Sec01EnergyQuantityJ1.lean`
 
