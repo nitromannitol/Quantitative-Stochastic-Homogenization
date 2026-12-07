@@ -908,6 +908,11 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   and 2, the pointwise bound of `∇T_ε` on the layer, (6.33) and (6.34) of Lemma 6.9 on the layer, and Lemma 6.14 for
   `‖∇u‖` and `‖ζ_ε ∗ ∇²u‖` on the layer. For radii `r > 1` (the radius `3R + 3ε√d/2` can pass `1`) the norm on the layer is
   bounded by the norm on `ℝ^d` and `1 ≤ r^γ`; for `γ = 0` Lemma 6.14 is not used.
+- **Theorem 6.11 and (6.52), the proofs** (`theorem_6_11`, `estimate_6_52`, `Ch06/Sec03/Estimate652.lean`,
+  `Ch06/Sec03/Theorem611.lean`, `Ch06/Sec03/Theorem611Final.lean`): the book's Steps 1–3. (6.52): `v^ε − T_ε ∈ H¹₀(U)`, the
+  pairing of `a^ε∇v^ε` with it vanishes, so `‖∇v^ε‖ ≤ Λ‖∇T_ε‖`, then Lemma 6.13. Theorem 6.11: `v^ε` from the existence result
+  (`1 ≤ Λ` follows from the ellipticity of `a`), `z^ε = u^ε + v^ε − w^ε ∈ H¹₀(U)`, (6.52), (6.56) and the Poincaré inequality in
+  `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form waits on the stochastic input of Section 6.3.
 - **(6.37), `d = 2`, `α = 1/2`**: the interval brackets are not in the text source. The statement puts `α = 1/2` in the first
   line, `ε^α |log ε|^{1/2}` (`dirichletTwoScaleRate`), which is what the proof gives (AKM 16572–16580: at `α = 1/2` the term
   `ε^α X_{ε,p}` of (6.56) is `ε^{1/2}|log ε|^{1/2}` by (6.25)). If the print puts `α = 1/2` in the second line, the claimed
