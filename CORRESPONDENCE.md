@@ -3001,6 +3001,44 @@ Statements approved by the coordinator after an independent review. Book lines a
   applies `lemma_8_2_of_weakTimeDerivative` to `ρ_ε ⋆ₜ u` on `Q_{r_ε}`, `r_ε² = 4R² − ε`, bounds its
   energy by that of `u` (Jensen, `integral_euclideanSq_grad_mollify_le`), and lets `ε → 0`.
 
+## Section 8.2: Theorem 8.3 and Lemmas 8.4-8.6, statements (`Ch08/Sec02/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **Form.** Theorem 8.3 is the parabolic analogue of Theorem 2.18 (19040-19047), built with the infinite-volume correctors. As in
+  Section 6.3 the lemmas and (8.21) are deterministic, with correctors as data (`IsCoordinateCorrectorFamily`) and the quantity
+  `E(ε)` explicit (`cauchyDirichletCorrectorError`); the printed (8.13) is `theorem_8_3_random_statement`, and
+  `section_8_2_stochastic_input_statement` is its input from Lemma 3.17 ((3.85), 19474-19476). The parabolic spaces: `H¹_par` with
+  the norm (8.3) (`parH1Norm`), `H¹_par,⊔` as `H¹₀` slices with zero weak initial trace (`IsParabolicDirichletZero`), `W^{1,p}_par`
+  with `∂ₜf = ∇·G` and the norm (8.5) (`IsParabolicW1pData`, `parabolicSobolevNorm`), the residual norm in `L²(I; H⁻¹(U))` as an
+  infimum over representing fields (`parabolicResidualNorm`).
+- **E1, print error: the corrector in (8.14).** With `φ^ε` of (6.17), Lemmas 8.4-8.6 fail: for a layered field, `α(x₁)(1 + φ') ≡ 2`,
+  the correctors are `φ_{e₁} = (x₁ - 1/(2ε))₊` and `φ_{e_j} = 0`, so `E(ε) = 0` on `□₀`, while `εφ^ε ≡ -κ ≠ 0` on `□₀`; for
+  `f(x, t) = x₁` (then `u = f`) the expansion gives `w - u = -κη`, whose `L̲²(I × U)` norm tends to `κ` as `r → 0`, and the right
+  sides of (8.18) and (8.20) tend to `0`. The expansion (8.14) is stated with the corrector of mean zero on `□₀`
+  (`cubeNormalizedCorrector`). Theorem 8.3 is not affected.
+- **E2, gap: the norm in `E(ε)`.** The step (8.19), `‖εφ̃^ε‖_{L̲²(□₀)} ≤ C‖∇φ(·/ε)‖_{H̲⁻¹(□₀)}`, is the Nečas inequality on the cube:
+  Lemma 1.13 bounds the oscillation by the larger `Ĥ̲⁻¹(□₀)` norm, and for gradients the two norms are not comparable (a function
+  equal to `1` near one face and `0` elsewhere). The deterministic forms use the corrector term `‖εφ̃^ε_{e_k}‖_{L̲²(□₀)}` of `E'(ε)`
+  of Theorem 1.17; the printed term is at most `d` times it, and the converse is Nečas. The random (8.13) is unchanged. The
+  deterministic form with the printed `E(ε)` is open (it needs the Nečas inequality on the cube).
+- **E3, print slip ((8.16)).** The right side should be `‖f‖_{H¹_par(I × U)}`, not `‖∇f‖_{L²(I × U)}`: for `f = t - t₀`, `∇f = 0` while
+  `∇u ≢ 0`. The proofs of Lemmas 8.4 and 8.6 use the corrected form. No statement changes.
+- **E4 ((8.17)).** The global Meyers exponent depends on `U`: the deterministic forms carry `δ ≤ δ₀(U, d, Λ)`, and in (8.13) `β`
+  depends on `U`, as in `theorem_2_18`. The book cites (8.17) ([7, Prop. B.2]); it is used only for the constant-coefficient solution
+  `u` (Lemmas 8.4 and 8.6, 19303-19309 and 19446-19453).
+- **`U ⊆ □₀`** instead of the print's `U ⊆ B_{1/2}` (stronger, with the same proof; as Theorem 2.18).
+- **E5 (Hölder step of Lemmas 8.4 and 8.6, 19305 and 19450).** The set is `{η ≠ 1}`, not `{η = 1}` (possibly an extraction artifact).
+- **E6 (flux identity of Lemma 8.6, 19424).** The term is `(1 - η)(a^ε - ā)∇u`.
+- **E7 (Lemma 8.6, the `L²` bound of `w^ε - u`, 19398).** `‖w^ε - u‖_{L²} ≤ C‖∇w^ε - ∇u‖_{L²(I; H⁻¹(U))}` does not hold with `C`
+  independent of `r` (for `g ∈ H¹₀(U)`, `‖∇g‖_{H⁻¹(U)} ≤ √d‖g - (g)_U‖`, which is `O(r^{1/2})` for a cutoff); the proof bounds the
+  term directly.
+- **E9, minor.** Lemma 8.5's chain drops a sign; the first and third bounds of Lemma 8.4 are not sharp; the energy argument uses
+  `∫_I⟨∂ₜz, z⟩ = ½‖z(t₁)‖² ≥ 0` for `z ∈ H¹_par,⊔`, not said.
+- **E10.** The `1 + X` correction of (6.24) does not recur: the term `(1 - η)(a^ε - ā)∇u` is bounded separately by `r^{δ/(4+2δ)}`.
+- **E11.** The passage (8.21) → (8.13) ("the same argument as 1.17 → 2.18") needs a deterministic energy bound for the regime
+  `εX > 1`: for the infinite-volume correctors `E(ε)` has no deterministic bound.
+
 ## Section 8.3 and Lemma 8.9
 
 - `scalarRms_sub_average_parabolicCylinder_le` in `Ch08/Sec03/CylinderOscillation.lean` bounds

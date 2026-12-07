@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 130 of them are proved or defined and 31 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 130 of them are proved or defined and 35 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 4 | 6 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **130** | **31** |
+| | **Total** | **226** | **130** | **35** |
 
 ## Front matter
 
@@ -351,10 +351,10 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.3 |  | not started |
-| Lemma 8.4 |  | not started |
-| Lemma 8.5 |  | not started |
-| Lemma 8.6 |  | not started |
+| Theorem 8.3 |  | in progress (statements approved, `Ch08/Sec02/Statements.lean`: the printed (8.13) `theorem_8_3_random_statement` for `U ⊆ □₀` with `β` depending on `U`; the deterministic library step `theorem_8_3_statement` (8.21) with corrector data and `E(ε)` in the oscillation form; the deterministic form with the printed `E(ε)` is open: it needs the Nečas inequality on the cube (~600-900 lines); the global parabolic Meyers estimate (8.17) for constant coefficients is its own block) |
+| Lemma 8.4 |  | in progress (statement approved, `Ch08/Sec02/Statements.lean`, with the corrector of mean zero on `□₀` in (8.14) and `δ ≤ δ₀(U, d, Λ)`) |
+| Lemma 8.5 |  | in progress (statement approved, `Ch08/Sec02/Statements.lean`) |
+| Lemma 8.6 |  | in progress (statement approved, `Ch08/Sec02/Statements.lean`, with the corrector of mean zero on `□₀` in (8.14)) |
 
 ### 8.3 A Parabolic C^{0,1}-Type Estimate, module `Ch08/Sec03ParabolicLipschitzTypeEstimate.lean`
 
