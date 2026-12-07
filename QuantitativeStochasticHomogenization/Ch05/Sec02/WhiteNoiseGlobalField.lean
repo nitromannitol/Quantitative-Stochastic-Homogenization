@@ -14,7 +14,8 @@ the Haar functions of `D₀` contribute. This file assembles the cells `z + D₀
   sum of the Haar functions of (5.31) at level `n` in `z + D₀`, with the coefficients
   `ξ (n, p + 2^n z, m)`: the cell `dyadicCell n p` translated by `z` is `dyadicCell n (p + 2^n z)`.
 * **The cell limit.** Almost surely, for every test `f` (of any support), the cell pairings
-  converge, by the bound of the translated cell (W14c with radius `R`) and (5.34) at `ξ ∘ σ_z`.
+  converge, by the bound of the translated cell (`abs_integral_unitCubeHaarInitial_comp_sub_mul_le`
+  with radius `R`) and (5.34) at `ξ ∘ σ_z`.
 * **The global field.** `W(f) = ∑ᶠ_z W_z(f)`, a finite sum since `W_z(f) = 0` when `f` vanishes on
   `z + D₀`. On one null set (a countable intersection over `z ∈ ℤ^d`) the pairings `W_N(f)`
   converge to `W(f)` for every test, `W` is linear, and

@@ -4,8 +4,9 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.WhiteNoiseLimit
 # The Haar fields of the translated unit cells
 
 Step 1 of the proof of Proposition 5.14 builds `W_n` on all of `ℝ^d` from the cells `z + D₀`,
-`z ∈ ℤ^d`, with independent coefficients. Steps 2a–2e and W14d treat the unit cube `D₀`. This file
-moves those estimates to the cell `z + D₀`. There are two ingredients:
+`z ∈ ℤ^d`, with independent coefficients. Steps 2a–2e and the limit across Haar levels
+(`unitCubeWhiteNoise_limit`) treat the unit cube `D₀`. This file moves those estimates to the cell
+`z + D₀`. There are two ingredients:
 
 * **Translation.** The pairing of a translated field `u(· - z)` with a test supported in
   `{‖x‖ ≤ R}` obeys the endpoint duality bound with the same constant `C(d, α)`. Heat flow commutes
