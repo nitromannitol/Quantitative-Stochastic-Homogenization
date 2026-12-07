@@ -1291,6 +1291,38 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   `Ch06/Sec01/CorrectorFluxGaussianAverage.lean`, which `Lemma416.lean` imports; no module it imports depends on
   Lemmas 4.15–4.16).
 
+## Section 4.3: Lemma 4.17 (`Ch04/Sec03/Lemma417.lean`, `Ch04/Sec03/Lemma417*.lean`)
+
+- Statement: `QSH.lemma_4_17`: under `Fluc(s, α)` for a bounded jointly measurable version of `J₁`, for every
+  homogenization datum `S`, every centre `x`, `r ≥ 1`, `p, q` in the open unit ball and every family `v` of maximizers of
+  `J₁(Φ_{x,r}, p, q)` (almost surely), `‖∇v − (ξ* + ∇φ_{ξ*})‖_{L²(Φ_{x,r})} = O_s(C r^{-α})` with
+  `ξ* = −p + ā⁻¹q` (`homogenizedSlope`) and `C` chosen before the law. The maximizer is unique up to gradients
+  (Lemma 4.4), so the bound is stated for every such family; it is an `AEOsBound` (as in Remark 5.17), and the
+  measurability of the left side is `QSH.aemeasurable_lemma_4_17_lhs` (`Lemma417Measurable.lean`), from the
+  measurability in the coefficient field of the slope `M⁻¹b` of the maximizers (`QSH.measurable_J1Slope`).
+- Step 1, (4.61) (`QSH.lemma_4_17_corrector_average`): Lemma 4.16 at `(R, r) = (r, r/√2)` with the semigroup property
+  and Jensen's inequality. (4.60) is used in the pathwise form of Step 2: above the minimal scale `𝒴_{sd/2}(x)`
+  (Definition 4.5), (4.12) gives `∇w = G_ξ` and (3.101) bounds `|ξ|` by `|(G_ξ)_{x,r}|` directly
+  (`QSH.sqrt_integral_correctedField_le_average_l417`), so the comparison with `∇φ_ξ` through (4.61) that the book
+  makes at this point is not needed for (4.60); (4.61) is used for the rate `r^{-α}` in (4.62).
+- Step 2, (4.63) (`QSH.lemma_4_17_fluctuation`): the polarization (4.16) with `Fluc(s, α)`, as in (4.38). The printed
+  identity uses `J₁(p, q + q')`, whose slope `q + q'` leaves the unit ball where `Fluc` is stated; by the homogeneity of
+  `J₁` it is written with `J₁(p/2, (q + eᵢ)/2)`, `J₁(p/2, q/2)` and `J₁(0, eᵢ/2)` (`QSH.polarizationVector`, the argument
+  of (4.38)). (4.62) (`QSH.lemma_4_17_near_average`): by (4.12), `∇v − G_L = G_{η−L}` for some `η`; on
+  `{𝒴(x) ≤ r}` this is (4.64) with (4.61) and (4.63); on `{r < 𝒴(x)}` the bound is (4.15) and (3.103) times
+  `1{r < 𝒴(x)} ≤ (𝒴(x)/r)^{d/2}`, as in the book.
+- Step 3, (4.65) (`QSH.lemma_4_17_slope`, `QSH.lemma_4_17_slope_bound`): pathwise, the functional at `G_{ξ*}` is at most
+  `J₁`, and `J₁` is at most the functional at `G_L` plus `(Λ/2) ∫Φ|∇v − G_L|²` (the second variation (4.19)); the
+  expectations are compared by Lemma 3.23; the energy term is bounded by the mean of the square of (4.62).
+- Step 4 as in the book, with `sup_{|e|=1} ‖G_e‖ = O_s(C)` from (3.103) and the minimal scale
+  (`QSH.lemma_4_17_corrected_energy`).
+- Small radii: for `1 ≤ r < r₀`, `r₀ = max(√2, (2C)^{1/μ})` with `C, μ` of the minimal scale at the exponent `sd/2`
+  (so `r₀` depends only on `d, Λ, s`), the bound is direct: `‖∇v‖ + ‖G_{ξ*}‖ ≤ C + O_s(C) ≤ O_s(C r₀^α r^{-α})`
+  by (4.15) and (3.103). This covers the range `[1, √2)`, where the book's use of Lemma 4.16 at `r/√2` does not
+  apply, and the bounded range below the threshold where (3.101) has error at most `1/2`.
+- The statement quantifies over every homogenization datum `S`; the proof compares its correctors with those of the
+  minimal scale's datum by `QSH.Corrector.ae_grad_eq` (as for Lemma 4.16).
+
 ## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`)
 
 - Lean: `QSH.uniformGaussianCorrectorRate` (for `d ≥ 2`, `Λ > 1`: `C(τ), μ(τ) > 0` for
