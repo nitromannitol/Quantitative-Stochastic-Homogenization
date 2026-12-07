@@ -89,7 +89,7 @@ declaration and module. By chapter:
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 8 | 2 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 9 | 1 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **124** | **21** |
+| | **Total** | **226** | **125** | **20** |
 
 **Proved.**
 
@@ -123,7 +123,7 @@ declaration and module. By chapter:
   (Definition 5.8), Lemma 5.10, Definition 5.23, Lemma 5.24 and
   Lemmas 5.27 to 5.30.
 - **Chapter 6.** Lemma 6.1, the quantitative two-scale expansions without boundaries (Theorem 6.4,
-  with the factor `1 + X_{ε,p}`) and for the Dirichlet problem (Theorem 6.11, in deterministic form), Lemma 6.7 (the weak gradient of the two-scale expansion, the
+  with the factor `1 + X_{ε,p}`) and for the Dirichlet and Neumann problems (Theorems 6.11 and 6.15, in deterministic form), Lemma 6.7 (the weak gradient of the two-scale expansion, the
   identity (6.27) and the bound (6.29)), Lemma 6.8, Lemma 6.9, Lemma 6.13 (the boundary layer test function) and
   Lemma 6.14 (the `L^q` bound on the boundary layer, with the case of the trace theorem B.15 that it uses).
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,

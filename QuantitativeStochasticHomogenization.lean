@@ -648,6 +648,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec03.Lemma614
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Lemma613
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Lemma613Final
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Theorem615Energy
+import QuantitativeStochasticHomogenization.Ch06.Sec03.Theorem615Layer
+import QuantitativeStochasticHomogenization.Ch06.Sec03.Theorem615
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Estimate652
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Theorem611
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Theorem611Final
