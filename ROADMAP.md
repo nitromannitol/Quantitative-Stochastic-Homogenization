@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 127 of them are proved or defined and 26 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 127 of them are proved or defined and 28 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -31,11 +31,11 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
-| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 8 |
+| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 10 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **127** | **26** |
+| | **Total** | **226** | **127** | **28** |
 
 ## Front matter
 
@@ -529,11 +529,11 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Theorem B.10 | Morrey's inequality | in progress (the case `k = 1`, for `d ≥ 1`: (B.8), its zero-boundary form and (B.9), proved as `theorem_B_10_one`, module `AppB/TheoremB10.lean` (proofs in `AppB/ConvexMorreySmooth.lean` and `AppB/ConvexMorrey.lean`); `k ≥ 2` not proved); see CORRESPONDENCE.md |
 | Proposition B.11 | Sobolev–Poincaré–Wirtinger inequality | in progress (the case `α = 1` on bounded open convex domains, proved as `proposition_B_11_convex`, module `AppB/PropositionB11.lean`; on bounded Lipschitz domains for `u ∈ H¹(U)` and the exponents `p ∈ [1, 2)`, `p < d`, with `‖∇u‖` in `L̲²(U)`, `exists_sobolevPoincare_H1_of_isLipschitzDomain`, module `AppB/LipschitzSobolevPoincare.lean`; the other exponents on Lipschitz domains, and the case `α < 1` on cubes, not proved); see CORRESPONDENCE.md |
 | Proposition B.13 | Embedding between fractional Sobolev spaces | not started |
-| Proposition B.14 | Extension theorem | not started |
+| Proposition B.14 | Extension theorem | in progress (the case `α = 2`, `p = 2` on bounded convex or `C^{1,1}` domains: statement `proposition_B_14_H2_statement`, module `AppB/H2Statements.lean`, with a linear `Ext` and `Ext u`, its weak gradient and weak second derivatives vanishing outside a fixed ball; proof by reflection in `C^{1,1}` charts and by Stein's radial operator on convex domains, `C^{1,1}` first. Open (drafted in the same module, not approved targets): the `H²` case on bounded Lipschitz domains, `proposition_B_14_H2_lipschitz_statement`, and the `W^{1+α,p}` case, `proposition_B_14_onePlus_statement`. The case `α > 2` cannot be stated with the library's definitions; see CORRESPONDENCE.md) |
 | Proposition B.15 | Sobolev trace theorem | in progress (the case used by Lemma 6.14, statements in `AppB/TraceStatements.lean`: the `L^p(∂V)` part of (B.10) for `p ∈ (1, ∞)`, `α ∈ (1/p, 1]` and continuous `f`, whose trace is its restriction, with a constant depending on the chart data only, `proposition_B_15_lp_uniform_statement`, and for a bounded Lipschitz domain with the `ℝ^d` norm, `proposition_B_15_lp_statement`; this case is proved: `proposition_B_15_lp_uniform`, module `AppB/PropositionB15.lean`, and `proposition_B_15_lp`, module `Ch06/Sec03/Lemma614.lean`; the Besov seminorm part of (B.10) and `α > 1` are not stated; see CORRESPONDENCE.md) |
 | Proposition B.16 |  | not started |
 | Lemma B.17 | Interior H² estimate | not started |
-| Proposition B.18 | Global H² estimate | not started |
+| Proposition B.18 | Global H² estimate | in progress (statements `proposition_B_18_statement` (the print, `-Δ`) and `proposition_B_18_matrix_statement` (`-∇·A∇`, one constant for every symmetric `A` with ellipticity `[1, Λ]`, the form (6.77) uses), module `AppB/H2Statements.lean`, with `W^{2,p}` in `AppB/W2p.lean`; `proposition_B_18_of_matrix` reduces the first to the second; proofs by Grisvard 2.4.2.5 (`C^{1,1}`, flattening and tangential difference quotients) and 3.1.2.1 (convex, smooth convex approximation and Kadlec's inequality), `C^{1,1}` first; see CORRESPONDENCE.md) |
 | Lemma B.19 |  | not started |
 
 ## Appendix C: The Meyers L^{2+δ} Estimate

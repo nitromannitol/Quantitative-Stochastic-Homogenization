@@ -2724,6 +2724,10 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   measurability on `B_{7/8}`, (7.20) and (7.21). In (7.21) the print compares the radius `t` of `f(y)` with `t + 2r`, which need not
   lie in the range of `f(z)`; the proof uses `t + 4r` (for `t ≤ 1/16`, `r ≤ 1/64`) and the additive term `‖∇u‖_{L̲²(B_1)}` for the
   other radii.
+- **Lemma 7.6, Step 5 and the uniform `L²` bound of `f`** (`Ch07/Sec01/Lemma76Approx.lean`): the Sobolev–Poincaré inequality on
+  balls with exponent `2_* = max(1, 2d/(d+2))`, (7.27) with `M(1_{B_1}|∇w|^{2_*})` and the strong `(2/2_*)` estimate of Lemma D.4,
+  and (7.23) for any two `u, v ∈ H¹(B_1)`, pointwise and in `L̲²`. The uniform bound is `‖f‖_{L̲²(B_R(z))} ≤ C R^{-d/2} ‖∇u‖_{L̲²(B_1)}`,
+  with no term in `F`.
 - **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
   `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
   (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
@@ -3059,6 +3063,25 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   `z + 2^{-k}□₀` (continuity), the telescoping sum of the differences of averages is bounded by the Poincaré inequality on
   cubes, and Tonelli with the projection bound sums the terms in `L^p(dx')` (a geometric series since `α > 1/p`); then
   `μH[d−1]` on `∂V ∩ N_j` is compared with the graph parametrization (Lipschitz image) and the charts are summed.
+
+## Appendix B: Propositions B.14 and B.18, the cases used by the dual problem (`AppB/W2p.lean`, `AppB/H2Statements.lean`)
+
+- `W^{2,p}(U)` (Definition B.2, `k = 2`): `IsW2p U p u Du D2u`, with `D2u k = ∇(∂_k u)`; the norm `w2pNorm` counts each mixed
+  derivative twice (for `(j, k)` and `(k, j)`), so it is within a factor `2` of (B.1).
+- Proposition B.18 as printed is for `-Δ` (`proposition_B_18_statement`). In (6.77) it is used for `-∇·ā∇`, and the print leaves
+  the dependence of `C` on the operator implicit (AKM 16970–16977, 28576–28586). `proposition_B_18_matrix_statement` states it
+  for `-∇·A∇` with one `C(U, d, Λ)` for every symmetric `A` with ellipticity `[1, Λ]`: `ā` depends on the law and the constants
+  are chosen before the law. The print's `u ∈ H¹(U)`, `u = 0` on `∂U` is `H01 U u Du` (no trace on `H¹` is used), the equation is
+  weak, and `d ≥ 2`.
+- Proposition B.14 is stated in the case `α = 2`, `p = 2` on bounded convex or `C^{1,1}` domains (`proposition_B_14_H2_statement`),
+  the case (6.78) uses: `Ext` is linear on all functions, and `Ext u`, its weak gradient and its weak second derivatives vanish
+  outside a fixed ball (not printed; it holds for the construction, a cutoff equal to `1` near `Ū`, and the fractional embedding
+  of the dual regularity step needs it for `Ext ψ` and each `∂_k Ext ψ`). The printed class of domains (bounded Lipschitz) in the
+  `H²` case and the `W^{1+α,p}` case of Remarks 6.6 and 6.12 are drafted in the same module and open. For `α > 2` the statement
+  cannot be written with the library's definitions, which have no weak derivatives of order `≥ 3`.
+- `dual_regularity_convexOrC11_statement`: the regularity (6.78) on bounded convex or `C^{1,1}` domains, from B.18 (matrix form),
+  B.14 and the fractional embedding `H¹ ⊆ W^{3/4, p₁}`; with `proposition_6_19_of_dual_regularity` and
+  `theorem_6_17_of_dual_regularity` it gives Proposition 6.19 and Theorem 6.17.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 

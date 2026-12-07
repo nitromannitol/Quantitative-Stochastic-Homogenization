@@ -96,11 +96,11 @@ declaration and module. By chapter:
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
-| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 8 |
+| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 10 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **127** | **26** |
+| | **Total** | **226** | **127** | **28** |
 
 **Proved.**
 
