@@ -3290,7 +3290,13 @@ Statements approved by the coordinator after an independent review. Book lines a
   coefficient (`AppB/C11FlatteningH01.lean`) and `W^{2,2}` in both directions (`AppB/C11FlatteningH2.lean`), the last with the product
   rule for a Lipschitz factor, from Mathlib's Rademacher theorem and integration by parts (`AppB/LipschitzProduct.lean`). A finite
   cover of `∂U` by `C^{1,1}` chart balls with common constants, an interior piece and a smooth partition of unity
-  (`AppB/C11ChartCover.lean`). For B.14: the reflection `−3u(x', −x_i) + 4u(x', −x_i/2)` across a coordinate plane, in `H²` of the ball
+  (`AppB/C11ChartCover.lean`). The matrix form on bounded `C^{1,1}` domains (`proposition_B_18_matrix_c11`,
+  `AppB/PropositionB18C11.lean`): local `H²` bounds near every point of `Ū`, interior by the ball estimate and at a boundary point by
+  flattening a cutoff `ηψ` of the solution in a chart (the flattened coefficient scaled to coercivity 1) and the half-ball estimate
+  (`AppB/C11LocalH2.lean`); then a finite subcover of `Ū`, the second derivatives patched on overlaps (being a weak derivative is
+  local, by a smooth partition of unity of the support of the test function) and the energy bound of the `H¹₀` problem. The a-priori
+  bound is localized, not the solution (`ζ_jψ` would solve an equation with the extra term `ψA∇ζ_j`). The constant depends on
+  `U`, `d` and `Λ` only. For B.14: the reflection `−3u(x', −x_i) + 4u(x', −x_i/2)` across a coordinate plane, in `H²` of the ball
   with constant 15 (`AppB/HalfSpaceReflectionH2.lean`).
 - `dual_regularity_convexOrC11_statement`: the regularity (6.78) on bounded convex or `C^{1,1}` domains, from B.18 (matrix form),
   B.14 and the fractional embedding `H¹ ⊆ W^{3/4, p₁}`; with `proposition_6_19_of_dual_regularity` and
