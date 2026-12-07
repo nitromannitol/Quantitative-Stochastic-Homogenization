@@ -2632,8 +2632,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   bounded by a finite sum of these majorants on the common sample. The centered
   sum has exponent-2 scale `C(d,α) 2^(-(β/2)n)`, with `β=min(α-d/2,1)` and an
   extra `√(n+1)` factor in the deterministic center. The level-zero sum is empty.
-  The maximum-principle step for the time integral and convergence across
-  levels remain open.
+  The maximum-principle step, the time integral and the convergence across levels are below.
 - For (5.35), `QSH.osBound_gaussian_maximum` bounds the maximum of the absolute values of
   finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
   The proof bounds both tails and takes a union bound, so independence is unnecessary.
@@ -2642,12 +2641,33 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   For the finite sum in Step 2e, `QSH.WhiteNoise.heatScaleSum_le` uses decay
   `2^{-βn/2}` with `β = min (α-d/2) 1`. The smaller rate absorbs the number of terms,
   including when the geometric ratio is one.
-- Extension to compactly supported `W^{α,1}` tests, the local `W^{-α,∞}` regularity and the
-  estimate (5.20) remain open here. `QSH.WhiteNoise.SmoothUnitBallSobolevMajorant` states the
-  corrected smooth-test bound. It chooses `C` after `d` and `α` and uses a joint law of the
-  noise and a measurable real majorant, with the inequalities holding for all unit-norm
-  tests supported in the unit ball on one event of full probability. The norm is the
-  unnormalized norm of (B.1)–(B.3).
+- **The smooth-test form of (5.20) is proved** (`QSH.WhiteNoise.smoothUnitBallSobolevMajorant`,
+  `Ch05/Sec02/Proposition514.lean`). `QSH.WhiteNoise.SmoothUnitBallSobolevMajorant` states the corrected
+  smooth-test bound: `C` is chosen after `d` and `α`, the law is a joint law of the noise and a
+  measurable real majorant, and the inequalities hold for all unit-norm tests supported in the unit
+  ball on one event of full probability; the norm is the unnormalized norm of (B.1)–(B.3). The proof
+  is the book's construction:
+  - Step 2b, (5.36)-(5.37): the small times, by the maximum principle (`HeatHaarSmallTime.lean`);
+    `t ↦ ‖u_n(t)‖_∞` is nonincreasing, and the time integral (5.34) holds with the rate `2^{-βn/2}`
+    of the repository's Step 2e in place of the printed `2^{-βn}`; any summable rate is enough for the
+    Cauchy argument (`HeatHaarTimeIntegral.lean`).
+  - **A filled step** (ruled by lean-coord). The book's "by Propositions B.13 and D.1, it suffices to
+    show (5.34)" uses Proposition D.1 at `p = ∞`, which D.1 does not cover. The upper bound needed,
+    `|∫ u f| ≤ C (∫₀¹ t^{α/2-1} ‖Φ(t) ∗ u‖_∞ dt + ‖Φ(1) ∗ u‖_∞) ‖f‖_{W^{α,1}}` for tests supported in a
+    ball of any radius, is proved directly from the heat Taylor formula with `L¹` bounds on the test
+    side (`abs_integral_mul_le_heatTimeIntegral_of_norm_le`, `HeatDualityEndpoint.lean`).
+  - The limit across levels exists almost surely for every test on one event, and is bounded by an
+    `O₂` majorant (`unitCubeWhiteNoise_limit`, `WhiteNoiseLimit.lean`); translated copies on the
+    cells `z + [0,1)^d`, `z ∈ ℤ^d`, give the field on `ℝ^d` (`globalWhiteNoise_ae`).
+  - The law: `W(f)` is the almost sure limit of finite Gaussian sums whose variances converge to
+    `‖f‖²₂` by Parseval for the Haar system on test functions (`hasSum_inner_dyadicHaarGlobalFamily_sq`,
+    proved by approximation with dyadic step functions), so the characteristic function is that of
+    white noise (`integral_cexp_globalWhiteNoise`). The field is a distribution by
+    `TestFunction.mkCLM` and measurable for the evaluation sigma algebra (`exists_measurable_noiseSample`).
+  - The unit ball is covered by the `3^d` cells `z + [0,1)^d`, `z ∈ {-1,0,1}^d`; the bound holds for
+    all tests on one event through a countable family that is sequentially dense among the tests
+    supported in a compact set (`exists_countable_seq_dense`). Dimension zero is treated separately.
+- Open: the extension to compactly supported `W^{α,1}` tests and to every ball, i.e. `W ∈ W^{-α,∞}_loc`.
 
 
 - In (5.20), the constant must be $C(d,\alpha)$, as in the increment bound (5.33). To see why,
@@ -2663,8 +2683,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   supports. Their maximum exceeds any fixed threshold with probability tending to one.
   A uniform $\mathcal O_2(C(d))$ majorant would bound this probability by
   $2\exp(-(t/C(d))^2)$ at threshold $t$, a contradiction for sufficiently large fixed $t$.
-  The full Lean Sobolev estimate remains open. Its constant is to be quantified after $d$
-  and $\alpha$.
+  The smooth-test estimate is proved with a constant chosen after $d$ and $\alpha$ (above).
 
 ## Section 5.4: the notation (5.79) and Lemmas 5.27, 5.28 and 5.30 (`Ch05/Sec04/NearGaussian.lean`)
 
@@ -2748,7 +2767,8 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
     weak-type endpoint of Lemma D.4. The same example breaks (7.29) of Theorem 7.7 at `p = 2`.
   - Lemma 7.6 at `p = 2`: the book's proof needs `p > 2` (Lemma 7.2); the example above does not contradict (7.18) (both
     sides are of order `log(1/ε)`), and whether it holds at `p = 2` is not decided here.
-  - (7.5) at `p = 2` (so `q = 2`) follows from Fubini, `∫ ζ_ε ∗ f ≤ ∫ f`; it is not part of the statement.
+  - (7.5) at `p = 2` (so `q = 2`) follows from Fubini, `∫ ζ_ε ∗ f ≤ ∫ f`; it is not part of the statement, and is proved as a
+    remark (`theorem_7_1_mollified_two`, with `C = |B_1|/|B_{1/2}| = 2^d`, for every `ε > 0` and every `∇u ∈ L²(B_1)`).
 - **(7.5)**: the Hölder step of the proof (AKM 17859) gives the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `1/m = 2/q − 2/p`, in
   front of both terms, and `X ≤ O_{sd/2}(C)` makes it `O_{s/2}(C)` (Lemma A.4): the square of the print's `O_s` factor
   `Y_{ε,s}`. The statement has this form (a random factor `Y_ε ≤ O_{s/2}(C)` on both terms). The printed form, with a
@@ -2799,6 +2819,22 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   `k` with `X₀(T_k a) + 2|x − k| ≤ X(x)` carries the estimate by comparison of balls (`B_r(x) ⊆ B_{2r}(k)`, `B_{R/2}(k) ⊆ B_R(x)` for
   `r ≤ R/4`), with `CL = 4·2^d (C + 1)`. The book's `X_s(x) = 2 + inf_y(2|y − x| + X_s(y))` over all `y` is replaced by the lattice
   form, which is measurable and gives the same bounds.
+- **Lemma 7.6, Step 6** (`lemma_7_6`, `Ch07/Sec01/Lemma76.lean`): Lemma 7.2 (`lemma_7_2_ball_center`, `q = ∞`) on every ball
+  `B_{1/4}(z)`, `|z| ≤ 1/2`, with `f_{x,r} = f` when `ρ(x) ≥ 4r` ((7.21)) and the approximations of Steps 3-5 otherwise; a finite
+  cover of `B_{1/2}` by balls `B_{1/8}(z)`; then (7.20) to return to `M_ρ(1_{B_1}|∇u|²)`.
+- **Theorem 7.1, the inputs of the stochastic link** (`Ch07/Sec01/Theorem71Link.lean`): the Lipschitz estimate above `ρ` for `a`
+  gives it above `ερ(·/ε)` for `a(·/ε)` with the same constant (`LipschitzEstimateAbove.rescale`); the averaged form of Lemma A.4,
+  `(∫ Z(x)^m dμ(x))^{1/m} ≤ O_σ(C(σ, m) θ)` when `Z(x) ≤ O_σ(θ)` at every `x` and `μ` is a probability measure
+  (`exists_osBound_rpow_integral_rpow`); and with it the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}` of (7.5) is `O_{s/2}(C')`, `C'` depending
+  only on `(s, m, d, CX)` (`exists_osBound_normalizedLqNorm_rescaledScale`).
+- **Theorem 7.1, (7.4) and (7.5)** (`theorem_7_1_maximal`, `theorem_7_1_mollified`, `Ch07/Sec01/Theorem71Deterministic.lean`):
+  (7.4) from Lemma 7.6 and the strong estimate `‖M_ρ(1_{B_1}|F|²)‖_{L̲^{p/2}(B_1)} ≤ C ‖ζ_ρ ∗ 1_{B_1}|F|²‖_{L̲^{p/2}(B_1)}`; (7.5) from the
+  pointwise bound `ζ_ε ∗ f ≤ C M_ε f ≤ C (ρ/ε)^d M_ρ f` (`ε ≤ ρ`), Hölder on `B_{1/2}` with exponents `q/2`, `m`, `p/2`, Lemma 7.6, and
+  `M_ρ ≤ M_ε` with the strong estimate at the constant scale `ε` for the right side.
+- **Theorem 7.1, the printed form** (`theorem_7_1`, `Ch07/Sec01/Theorem71.lean`): `CX`, `CL` from `lipschitzScale_exists` at the
+  exponent `s d/2`; (7.4) and (7.5) for `a(·/ε)` with `ρ = εX(·/ε)` from the deterministic forms and the rescaling; in (7.5)
+  `Y_ε = C ‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `m = pq/(2(p − q))`, which is `O_{s/2}(C')` by the averaged Lemma A.4 and finite for every `a`
+  and `ε` (`X(a, ·)` is 2-Lipschitz), so the almost sure set is that of the Lipschitz estimate and does not depend on `ε`.
 - **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
   `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
   (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
@@ -3150,6 +3186,12 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   of the dual regularity step needs it for `Ext ψ` and each `∂_k Ext ψ`). The printed class of domains (bounded Lipschitz) in the
   `H²` case and the `W^{1+α,p}` case of Remarks 6.6 and 6.12 are drafted in the same module and open. For `α > 2` the statement
   cannot be written with the library's definitions, which have no weak derivatives of order `≥ 3`.
+- Proofs, `C^{1,1}` case first (Grisvard 2.4.2.5's route). Basic facts on `W^{2,p}` (`AppB/W2pBasic.lean`); for the `H¹₀` problem
+  `-∇·(b∇ψ) = h` with a symmetric field `b` of ellipticity `[1, Λ]` on a bounded `U`: uniqueness, `‖ψ‖_{H¹(U)} ≤ C(U, d) ‖h‖_{L²(U)}`,
+  and the localized equation for `ζψ` (`AppB/H2Energy.lean`). Difference quotients in `H¹` (`AppB/DifferenceQuotientH1.lean`):
+  `‖D_h^k u‖_{L²(V)} ≤ ‖∂_k u‖_{L²(U)}` when `V + t e_k ⊆ U` for `|t| ≤ |h|`, by duality with test functions (dense in `L²` of an open
+  set); and the converse, bounded quotients give a weak derivative in `L²` with the same bound, by the Riesz representation of the
+  limit functional.
 - `dual_regularity_convexOrC11_statement`: the regularity (6.78) on bounded convex or `C^{1,1}` domains, from B.18 (matrix form),
   B.14 and the fractional embedding `H¹ ⊆ W^{3/4, p₁}`; with `proposition_6_19_of_dual_regularity` and
   `theorem_6_17_of_dual_regularity` it gives Proposition 6.19 and Theorem 6.17.

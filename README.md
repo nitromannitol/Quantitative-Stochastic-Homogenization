@@ -90,7 +90,7 @@ declaration and module. By chapter:
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 1 | 3 |
+| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 3 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **127** | **28** |
+| | **Total** | **226** | **129** | **26** |
 
 **Proved.**
 
@@ -127,7 +127,11 @@ declaration and module. By chapter:
   identity (6.27) and the bound (6.29)), Lemma 6.8, Lemma 6.9, Lemma 6.13 (the boundary layer test function) and
   Lemma 6.14 (the `L^q` bound on the boundary layer, with the case of the trace theorem B.15 that it uses), and
   Proposition 6.18 (the Dirichlet boundary layer estimate, in deterministic form).
-- **Chapter 7.** Proposition 7.3 (the interior `W^{1,p}` estimate for coefficients close to a constant matrix).
+- **Chapter 7.** Theorem 7.1 (the interior Calderón–Zygmund gradient estimates (7.4)-(7.5) for `a(·/ε)` above the minimal scale
+  `εX(·/ε)` of Remark 3.13, in the stochastic form of the print with the random factor `O_{s/2}` on both terms of (7.5) and
+  `p > 2`, and in the deterministic forms; see CORRESPONDENCE.md), Proposition 7.3 (the interior
+  `W^{1,p}` estimate for coefficients close to a constant matrix) and Lemma 7.6 (the coarsened maximal function of `|∇u|²`
+  above the minimal scale).
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
   10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
@@ -174,17 +178,11 @@ declaration and module. By chapter:
   a variational form at `α = d`; for `α > d/2` the book's proof has a wrong step, (4.140), and the
   statement is expected to fail. Lemma 4.20 and Proposition 4.27 are not started; the book's
   proof of Proposition 4.27 uses the wrong step (4.140).
-- **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
-  distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
-  scale. The Haar family in (5.31) is orthonormal and spans the level-`n` dyadic
-  indicators. The finite unit-cube heat-Haar increments share one Gaussian space and satisfy
-  the pointwise sub-Gaussian estimate in (5.38) for `t ≥ 2^(-2n)`. Every spatial value is bounded
-  by a dyadic mesh value plus the exponent-2 error in (5.41)–(5.43) for `2^(-2n) ≤ t ≤ 1`.
-  A measurable majorant on the same Gaussian space bounds the spatial essential supremum in
-  (5.40) at each fixed time in this range. The finite weighted sum over the dyadic heat times
-  also has a centered exponent-2 bound with geometric decay in the level for `α > d/2`.
-  The time integral, convergence across levels, local Sobolev regularity and (5.20) remain open. The
-  central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
+- **Chapter 5.** Proposition 5.14 is in progress: the corrected smooth-test form of (5.20) is proved
+  by the book's construction from the Haar coefficients, a joint law of scalar white noise and an
+  `O₂(C(d, α))` majorant for every smooth test supported in the unit ball with `‖f‖_{W^{α,1}} ≤ 1`;
+  the extension to `W^{α,1}` tests and to every ball (`W ∈ W^{-α,∞}_loc`) remains open. Not yet
+  formalized: the central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
   bound (6.8) holds with one majorant per law. The Gaussian decay (6.9) holds for each
