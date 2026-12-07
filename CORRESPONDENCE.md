@@ -1022,10 +1022,21 @@ Proofs so far:
   overlap. The covering of the shells `U_{2r} \ U_{4r}` by balls and the dyadic sum over `r` are replaced by the average of
   these inequalities over all centres `c` with the weight `m(c)^{-d}` (Tonelli); the two volume bounds of that average play
   the role of the overlap count. The constant does not depend on `diam U` or on `ε`.
+- **Proposition 6.19 with the regularity (6.78) as a hypothesis** (`proposition_6_19_of_dual_regularity`,
+  `Ch06/Sec04/Proposition619.lean`): `DualRegularity U Λ C₀` says that for every symmetric `ā` of ellipticity `[1, Λ]` the
+  solution `ψ ∈ H¹₀(U)` of `−∇·ā∇ψ = h` has an extension `Ψ` with `‖Ψ‖_{W^{1+3/4, p₁}(ℝ^d)} ≤ C₀ ‖h‖_{L²(U)}`, `p₁ = 8d/(4d−1)`
+  (the fix P8). It follows from (6.77) (Proposition B.18 after the change of variables `x ↦ ā^{-1/2}x`), the `H²` extension
+  (B.14) and the embedding `H²(ℝ^d) ⊆ W^{1+3/4, p₁}(ℝ^d)`. The proof is the book's: duality with `h = v^ε`, (6.74)-(6.75),
+  Proposition 6.18 for `ψ` at `r = 3R(ε)` (the global energy bound if `3R(ε) > 1`, P6), Lemma 6.13; then Step 2 and (6.52).
+  `proposition_6_19_of_dual_regularity_convexOrC11` gives `proposition_6_19_statement` from the dual regularity on bounded
+  convex or `C^{1,1}` domains.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
   which is Lipschitz by convexity and a ball around `x₀` in `U`.
+- **`C^{1,α}` domains are Lipschitz domains** (`isLipschitzDomain_of_isCkAlphaDomain_one`, `AppB/C11Lipschitz.lean`): each chart
+  is restricted to a ball of horizontal coordinates on which the derivative of the graph is bounded (mean value inequality); with
+  the convex case, `isLipschitzDomain_of_isConvexOrC11Domain`.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
@@ -2689,6 +2700,14 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   in the argument needs `s ≥ 1`.
 - Routes: Proposition 7.3 and (7.17) by the book's (Lemma 7.2, and (3.7) after a change of variables), not through the
   Calderón-Zygmund or Schauder estimates of the elliptic regularity library.
+- **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
+  `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
+  (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
+- **The freezing step of Proposition 7.3** (`exists_frozen_solution`, `Ch07/Sec01/Prop73Freeze.lean`): the energy estimate
+  with absolute constants for `δ ≤ 1/2`; the ellipticity of `a₀`, `(1 − δ) ≤ a₀ ≤ Λ + δ`, is used on the left in place of the
+  book's absorption of `δ‖∇u_{x,r}‖` (E1, E3).
+- **The coarsened maximal function** (`Ch07/Sec01/CoarsenedMaximal.lean`): lower semicontinuity for an upper semicontinuous
+  scale, `M_0 = M`, monotonicity and the volume comparison `M_ε f ≤ (ρ/ε)^d M_ρ f` for `ε ≤ ρ`, and `ζ_ε ∗ f ≤ C(d) M_ε f`.
 
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
