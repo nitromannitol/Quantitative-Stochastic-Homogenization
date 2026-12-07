@@ -2864,6 +2864,12 @@ Statements approved by the coordinator after an independent review. Book lines a
   the comparison of `M_ρ` with `ζ_ρ ∗` holds by the lower density bound. The local forms (`lemma_7_15_statement`,
   `theorem_7_7_maximal_statement`, `theorem_7_7_statement`) are deferred; a local route (a local Lemma 7.8 on `B_R(z) ∩ U`
   with the pattern of Lemma 7.6) is to be ruled on before they are scheduled.
+- **Proofs.** Lemma 7.8 (`lemma_7_8`, `Ch07/Sec02/Lemma78.lean`) by the book's route: the good-λ inequality (7.35) for the
+  Lebesgue measure on `U` with (7.30) (`Ch07/Sec02/GoodLambdaDomain.lean`), with dyadic stopping radii as in Section 7.1, Vitali, the
+  layer cake and the absorption with `f ∧ m`; its constants depend on `(p, q, A, C_U)` only. For the global form: bounded Lipschitz
+  domains satisfy (7.30), with the lower bound `|B_r(x) ∩ U| ≥ c min(r, R₀)^d` on `closure U` (`Ch07/Sec02/RelativeDoubling.lean`); the
+  comparison of `M_ρ(1_U h)` with `ζ_ρ ∗ 1_U h` in `L̲^q(U)`, `q > 1` (`Ch07/Sec02/MaximalMollifiedDomain.lean`); the replacement
+  `v_r` on `B_R(x) ∩ U`, by the Dirichlet solution of Section 6.3, and (7.25) on `U` (`Ch07/Sec02/GlobalReplacement.lean`).
 - **Other deviations.** Lemma 7.8 on any bounded open `U` with (7.30) (connectedness not needed; a stronger statement), with
   its hypotheses at radii up to `8 D` for a bound `D ≥ diam U`; the boundary estimate at radii `r ∈ [ρ(z), R]`, `R ≥ ρ(z)`
   (the print: `r ∈ [εX, R/2]`, `R ≥ 2εX`; equivalent up to the constant by the boundary doubling); the Dirichlet condition
@@ -3217,7 +3223,17 @@ Statements approved by the coordinator after an independent review. Book lines a
   and the localized equation for `ζψ` (`AppB/H2Energy.lean`). Difference quotients in `H¹` (`AppB/DifferenceQuotientH1.lean`):
   `‖D_h^k u‖_{L²(V)} ≤ ‖∂_k u‖_{L²(U)}` when `V + t e_k ⊆ U` for `|t| ≤ |h|`, by duality with test functions (dense in `L²` of an open
   set); and the converse, bounded quotients give a weak derivative in `L²` with the same bound, by the Riesz representation of the
-  limit functional.
+  limit functional. The interior estimate (Lemma B.17's role) for a symmetric elliptic field with Lipschitz entries
+  (`AppB/InteriorH2.lean`), by difference quotients of the equation tested with `ζ² D_s^k u`. The half-ball estimate with zero data on
+  the flat part (`AppB/HalfBallH2.lean`, `AppB/HalfBallH2Normal.lean`): tangential quotients keep the boundary condition and bound
+  every second derivative with a tangential direction; the normal one comes from the equation, divided by `B_ii ≥ 1`. The flattening
+  `Φ(x) = Qx − γ((Qx)')e_i` of a `C^{1,1}` chart, measure preserving (`AppB/C11Flattening.lean`): weak gradients and the divergence
+  form equation (a Piola transform) are transported, and so are `H¹₀` and the ellipticity and Lipschitz bounds of the flattened
+  coefficient (`AppB/C11FlatteningH01.lean`) and `W^{2,2}` in both directions (`AppB/C11FlatteningH2.lean`), the last with the product
+  rule for a Lipschitz factor, from Mathlib's Rademacher theorem and integration by parts (`AppB/LipschitzProduct.lean`). A finite
+  cover of `∂U` by `C^{1,1}` chart balls with common constants, an interior piece and a smooth partition of unity
+  (`AppB/C11ChartCover.lean`). For B.14: the reflection `−3u(x', −x_i) + 4u(x', −x_i/2)` across a coordinate plane, in `H²` of the ball
+  with constant 15 (`AppB/HalfSpaceReflectionH2.lean`).
 - `dual_regularity_convexOrC11_statement`: the regularity (6.78) on bounded convex or `C^{1,1}` domains, from B.18 (matrix form),
   B.14 and the fractional embedding `H¹ ⊆ W^{3/4, p₁}`; with `proposition_6_19_of_dual_regularity` and
   `theorem_6_17_of_dual_regularity` it gives Proposition 6.19 and Theorem 6.17.
