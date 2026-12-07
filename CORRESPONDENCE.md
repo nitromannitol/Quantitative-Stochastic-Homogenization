@@ -1020,6 +1020,11 @@ Proofs so far:
   `ρ_U^ε ≤ C` on bounded `U` and Proposition 6.19; (6.60) from the Poincaré inequality in `H¹₀(U)`, Proposition 6.19 and
   `‖w^ε − u‖_{L²(U)} ≤ C ε^α X_{ε,p}(U) ‖u‖` (the first estimate of Lemma 6.9, P10). `theorem_6_17_of_dual_regularity_convexOrC11` gives
   `theorem_6_17_statement` from the dual regularity on bounded convex or `C^{1,1}` domains.
+- **The embedding `H¹ ⊆ W^{3/4, p₁}` for the dual problem** (`exists_eLpNorm_add_sobolevSeminorm_le_dualProblem`,
+  `AppB/FractionalEmbedding.lean`): for `g ∈ H¹(ℝ^d)` vanishing outside a ball, `‖g‖_{L^{p₁}} + [g]_{W^{3/4,p₁}} ≤ C ‖g‖_{H¹}`, from
+  the general case `α < 1 − d(1/2 − 1/p)`, `p ≥ 2` (`exists_eLpNorm_add_sobolevSeminorm_le`): the translation estimate
+  `‖g(·+h) − g‖_{L²} ≤ |h| ‖∇g‖_{L²}`, Sobolev (Theorem B.8, `k = 1`) on the ball, and Hölder interpolation in the `h` integral. With
+  Propositions B.18 and B.14 it gives the regularity (6.78) of the dual problem (applied to `Ψ` and to each `∂_kΨ`).
 - **Step 2 of Proposition 6.19** (`weighted_caccioppoli_infDist`, `weighted_caccioppoli_rescaled`,
   `Ch06/Sec04/WeightedCaccioppoli.lean`): `∫_U |∇v|² dist(·, Uᶜ)² ≤ C(d, Λ) ∫_U v²` for every `v ∈ H¹(U)` with
   `∇·(a∇v) = 0` weakly in `U`, and the form with the weight `ε ∨ dist(·, Uᶜ)` and the extra term `ε² ∫_U |∇v|²`. The book's
@@ -2709,6 +2714,12 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   Remark B.6 writes `∇·(a∇u) = ∇·H` with `‖H‖_{L̲^p(B_1)} ≤ C(d)‖∇·(a∇u)‖_{W̲^{-1,p}(B_1)}` (E2); on every `B_{2r}(x) ⊆ B_1` the
   frozen solution gives (7.6) with `q = ∞` by (7.17) and (7.7) with `δ` replaced by `3 · 2^d δ`; Lemma 7.2 (`lemma_7_2_ball`,
   `R = 1`) concludes. `δ₀ = min(1/2, δ_L/(3 · 2^d))`, with `δ_L` the constant of Lemma 7.2.
+- **Theorem 7.1, the coarsened maximal function against the variable mollification**
+  (`exists_coarsenedMaximalFunction_le_mul_maximalFunction_variableMollifierConv`,
+  `exists_normalizedLqNorm_coarsenedMaximalFunction_le`, `Ch07/Sec01/MaximalMollified.lean`): for a positive 2-Lipschitz `ρ`,
+  `M_ρ f ≤ C(d) M(ζ_ρ ∗ f)` pointwise, and `‖M_ρ f‖_{L̲^q(B_1)} ≤ C ‖ζ_ρ ∗ f‖_{L̲^q(B_1)}` for `q > 1` and `f ≥ 0` vanishing outside
+  `B_1`, by the covering of `B_r(x)` by balls `B_{ρ(y)/4}(y)` and Lemma D.4. `f` is assumed integrable (the mollification is a
+  Bochner integral); in Theorem 7.1 `f = 1_{B_1}|F|²` with `F ∈ L²(B_1)`.
 - **Lemma 7.6, Steps 1-2** (`Ch07/Sec01/Lemma76Setup.lean`): the function `f` with the radii `[ρ(x) ∧ 1/8, 1/8]` (E4), its
   measurability on `B_{7/8}`, (7.20) and (7.21). In (7.21) the print compares the radius `t` of `f(y)` with `t + 2r`, which need not
   lie in the range of `f(z)`; the proof uses `t + 4r` (for `t ≤ 1/16`, `r ≤ 1/64`) and the additive term `‖∇u‖_{L̲²(B_1)}` for the
