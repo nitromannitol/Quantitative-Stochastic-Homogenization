@@ -162,7 +162,7 @@ declaration and module. By chapter:
   prefactor one and a decay exponent that may depend on `s`. A scale shared with all
   orders of Theorem 3.8 remains open.
 - **Chapter 4.** Theorem 4.6 is in progress: parts (i)–(iii) are proved with constants chosen
-  before the law, and part (iv) for `s ∈ (1, 2)` in a window of exponents. (4.4)–(4.7) of
+  before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. (4.4)–(4.7) of
   Theorem 4.1 are not formalized. Lemma 4.22 is in progress: it is proved when the construction
   exponent lies below the exponent of the fluctuation estimate. Lemmas 4.19, 4.20
   and 4.25 and Proposition 4.27 are not started.
