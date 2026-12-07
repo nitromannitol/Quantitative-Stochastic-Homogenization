@@ -1445,6 +1445,21 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
+## Section 4.4: Lemma 4.19 (`Ch04/Sec04/MultiscalePoincare*.lean`, `Ch04/Sec04/Lemma419.lean`)
+
+- **What is stated.** (4.72) for the heat extension `w(t) = Φ(t) ∗ f` (`heatSmooth`) of every measurable `f` with
+  `∫ Ψ_R f² < ∞`, `Ψ_R = expMask d R` the weight (4.71), for every `R > 0` and `σ ∈ (0, 1]`, with `C = C(d)`
+  (`lemma_4_19`). The book states it for solutions of the heat equation in the growth class of (4.71). Every use in
+  the book is for a heat extension: Lemma 4.20, (4.5)-(4.6) in the proof of Theorem 4.1, and (6.15)-(6.16). The book's
+  solutions in that growth class are heat extensions by uniqueness for the heat equation, which is not formalized
+  here.
+- **Route.** The book's: `d/dt ∫ Ψ_R w²`, Young's inequality on the cross term, absorption of the supremum over
+  `(0, (σR)²]`. Filled steps: the integration by parts is done against a smooth weight comparable to `Ψ_R`
+  (`smoothExpMask`, `|∇ψ| ≤ ψ/R`, `e⁻¹ Ψ_R ≤ ψ ≤ Ψ_R`), first for smooth compactly supported `f`
+  (`lemma_4_19_smooth`, `C = 8e`); then `f ∈ L²(Ψ_R)` by density, with Fatou for the energy term
+  (`lemma_4_19_energy`, `∫₀^T ∫ Ψ_R |∇w|² ≤ 6e ∫ Ψ_R f²`). The comparison of the Gaussian with the exponential
+  weight is Jensen's inequality in `L²(Ψ_R)`.
+
 ## Section 4.4: Lemma 4.21 from the high-contrast excess decay (`Ch04/Sec04/`)
 
 - **The zoom of Lemma 4.21** (pp. 157-158). The book zooms from the intermediate radius `S` to
