@@ -2715,7 +2715,8 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
     weak-type endpoint of Lemma D.4. The same example breaks (7.29) of Theorem 7.7 at `p = 2`.
   - Lemma 7.6 at `p = 2`: the book's proof needs `p > 2` (Lemma 7.2); the example above does not contradict (7.18) (both
     sides are of order `log(1/ε)`), and whether it holds at `p = 2` is not decided here.
-  - (7.5) at `p = 2` (so `q = 2`) follows from Fubini, `∫ ζ_ε ∗ f ≤ ∫ f`; it is not part of the statement.
+  - (7.5) at `p = 2` (so `q = 2`) follows from Fubini, `∫ ζ_ε ∗ f ≤ ∫ f`; it is not part of the statement, and is proved as a
+    remark (`theorem_7_1_mollified_two`, with `C = 2^d`, for every `ε > 0` and every `∇u ∈ L²(B_1)`).
 - **(7.5)**: the Hölder step of the proof (AKM 17859) gives the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `1/m = 2/q − 2/p`, in
   front of both terms, and `X ≤ O_{sd/2}(C)` makes it `O_{s/2}(C)` (Lemma A.4): the square of the print's `O_s` factor
   `Y_{ε,s}`. The statement has this form (a random factor `Y_ε ≤ O_{s/2}(C)` on both terms). The printed form, with a
@@ -2774,6 +2775,10 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   `(∫ Z(x)^m dμ(x))^{1/m} ≤ O_σ(C(σ, m) θ)` when `Z(x) ≤ O_σ(θ)` at every `x` and `μ` is a probability measure
   (`exists_osBound_rpow_integral_rpow`); and with it the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}` of (7.5) is `O_{s/2}(C')`, `C'` depending
   only on `(s, m, d, CX)` (`exists_osBound_normalizedLqNorm_rescaledScale`).
+- **Theorem 7.1, (7.4) and (7.5)** (`theorem_7_1_maximal`, `theorem_7_1_mollified`, `Ch07/Sec01/Theorem71Deterministic.lean`):
+  (7.4) from Lemma 7.6 and the strong estimate `‖M_ρ(1_{B_1}|F|²)‖_{L̲^{p/2}(B_1)} ≤ C ‖ζ_ρ ∗ 1_{B_1}|F|²‖_{L̲^{p/2}(B_1)}`; (7.5) from the
+  pointwise bound `ζ_ε ∗ f ≤ C M_ε f ≤ C (ρ/ε)^d M_ρ f` (`ε ≤ ρ`), Hölder on `B_{1/2}` with exponents `q/2`, `m`, `p/2`, Lemma 7.6, and
+  `M_ρ ≤ M_ε` with the strong estimate at the constant scale `ε` for the right side.
 - **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
   `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
   (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
