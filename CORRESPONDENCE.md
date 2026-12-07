@@ -937,6 +937,9 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   line, `ε^α |log ε|^{1/2}` (`dirichletTwoScaleRate`), which is what the proof gives (AKM 16572–16580: at `α = 1/2` the term
   `ε^α X_{ε,p}` of (6.56) is `ε^{1/2}|log ε|^{1/2}` by (6.25)). If the print puts `α = 1/2` in the second line, the claimed
   `ε^{1/2}|log ε|^{1/4}` at that one point does not follow from the proof.
+  Section 6.4 gives evidence the other way: the printed proof of Proposition 6.19 in `d = 2` (AKM 16986–17013) works only if
+  (6.37) puts `α = 1/2` in its second line. So the book has a mistake either in that bracket or in that step; Section 6.4 avoids
+  the question (Proposition 6.19 at `α₁ = 3/4`, below).
 - **`Z_ε` of Lemma 6.13** is the explicit function of the correctors given by the proof (AKM 16297–16452), with a constant
   `C(p, α, γ, U, d)` that does not depend on `Λ` (`Λ` does not enter `∇T_ε`).
 - **Theorem 6.11**: `ā` is a hypothesis (symmetric, ellipticity `[1, Λ]`), as in `theorem_6_4_statement`, and the bound
@@ -948,6 +951,63 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   `v^ε = w^ε − u` on `∂U` is `v^ε − (w^ε − u) ∈ H¹₀(U)`.
 - **Norms**: `‖·‖_{H¹(U)}` is `w1pNorm U 2` (`‖·‖_{L²} + Σ_i ‖∂_i ·‖_{L²}`) and `‖f‖_{W^{α,p}(ℝ^d)}` is
   `‖f‖_{L^p} + [f]_{W^{α,p}}` (`sobolevSeminorm`, (B.2)), equivalent to the book's up to `C(d)`.
+
+## Section 6.4: Theorem 6.17 and Propositions 6.18 and 6.19, statements (`Ch06/Sec04/Statements.lean`)
+
+Deterministic forms, as in Section 6.3: a coefficient field `a`, a symmetric `ā` of ellipticity `[1, Λ]`, corrector data `D`
+and `u ∈ W^{1+α,p}(ℝ^d)`. The random variables are explicit functions of the corrector data (`dirichletLayerY`,
+`boundaryLayerSolutionX`, `optimalErrorX`); their integrability is `section_6_4_stochastic_input_statement`, and the printed
+forms are `proposition_6_18_random_statement`, `proposition_6_19_random_statement`, `theorem_6_17_random_statement`.
+Distances are those of the supremum norm. The coordinator's ruling: `plans/RULING-6-4.md` (team B).
+
+Print errors and gaps:
+- **P1, a mistake in the book** (Proposition 6.18, Step 4, AKM 16772–16786, 16881–16895): "`R(ε)^{-1/2} X_ε` has the
+  desired integrability, by (6.37)". (6.37) makes `X_ε` of size `ε^{α∧1/2}`, so for `α < 1/2` this quantity is of size
+  `ε^{α−1/2}`; example `a = ā = I`, `φ = S = 0`, where `X_ε ≥ ε^α`. The step only uses `r^{−1/2} ≤ r^{α−1/2} R(ε)^{−α}` for
+  `r ≥ R(ε)`, so `dirichletLayerY` has `R(ε)^{−(α∧1/2)}`. The random form then has the rate `|log ε|^{(1−α)/2}` for `d = 2`,
+  `α ≤ 1/2` (`dirichletLayerRate`): that case is proved in this form, and the printed `O_s(C)` there stays open (not shown
+  false). Nothing downstream uses that case.
+- **P2** (16818): "`U^r` is defined in (6.65)" refers to (0.19) (AKM 938), `U^r = {dist(·, U) < r}`.
+- **P3** ((6.68)): the Hölder step needs `|∇φ(·/ε)|² ∗ ζ_ε` (Jensen and Fubini), not a pointwise bound; the Lean form uses the
+  lattice form of (6.33) (Lemma 6.9) at the exponent `q = (p+2)/2` of the proof.
+- **P4** (Step 3, (6.69), "almost identical"): in `ε φ^ε ∇(∂_k u ∗ ζ_ε)` the gradient falls on `ζ_ε` and uses up the factor
+  `ε`; filled with (6.34), as in Lemma 6.13, at no cost in the rate.
+- **P5** (16878): `W^{1+α,p}(U)` is `W^{1+α,p}(ℝ^d)`.
+- **P6** ((6.75)–(6.80)): `Y_{R(ε),ε}` is `Y_{3R(ε),ε}`, the layer of (6.75); `3R(ε)` can exceed `1` (for `ε ∈ (1/3, 1/2]` if
+  `d > 2`, for `ε ≳ 0.305` if `d = 2`), where the global energy bound of the dual problem is used.
+- **P7** (16970–16987): Proposition B.18 is printed for `−Δ` and used for `−∇·ā∇` (a linear change of variables, which keeps
+  convexity and `C^{1,1}`), and the extension B.14 for `H²` is used implicitly.
+- **P8, a mistake in the book** (Proposition 6.19, Step 1, 16986–17013): in `d = 2`, Proposition 6.18 for the dual problem at
+  `α = 1/2` gives `R^{−1/2}X_ε = O_s(C|log ε|^{1/4})` (first line of (6.37), the reading of Section 6.3), so the printed `d = 2`
+  rates of 6.19, of 6.17 at `α = 1` and of (6.61) do not follow. The fix keeps the route (duality, embedding, 6.18) and
+  changes only the exponents: Proposition 6.18 at `α₁ = 3/4`, `p₁ = 8d/(4d−1)`, `γ₁ = 1/p₁` (`dualProblemExponent`), through
+  `H²(U) ⊆ W^{1+3/4, p₁}(U)` (`3/4 < 1 − d(1/2 − 1/p₁) = 7/8`, `dualProblem_exponents_admissible`); every printed rate is kept.
+- **P9**: the display in the proof of 6.19 has `|log ε|^{1/2}` where the statement has `|log ε|^{1/4}`; the statement's `1/4`
+  is what the argument gives.
+- **P10** ((6.81)): not sharp (`ε^α` where `ε` suffices), and the sum runs over `εℤ^d ∩ (U + ε□₀)` as in Lemma 6.9.
+- **P11** ((6.61)): garbled in the text source; read as `O_{1+δ}(Cε)`; its `d = 2` rate needs P8. Not stated separately.
+- **P12** ((6.64), (6.66), (6.68), (6.69)): the layer norms are normalized (the underline is lost in the text source); the Lean
+  form uses the plain norm with the power `r^{α∧1/2}`, equivalent since `cr ≤ |U \ U_r| ≤ Cr` for `r ≤ 1`.
+
+Deviations of the statements:
+- **D1**: Proposition 6.18 is stated for `α ∈ (0, 1]` with the power `r^{α∧1/2}` on the plain norm. For `α ≤ 1/2`, the book's
+  range, it equals the print; the extension to `α ∈ (1/2, 1]` is used by 6.19 (P8). For `α > 1/2` the printed power
+  `r^{α−1/2}` fails (`a = I`, `u` smooth with `∇u ≠ 0` on `∂U`).
+- **D2**: `Y_{r,ε}` is explicit: `dirichletLayerY = R^{−(α∧1/2)}X_ε + 1 + Y²_{2r} + ε^{α∧(1/2−1/p)}Y¹_{2r}`, with layer norms over
+  the open layer of width `2r` (it contains `U \ U_r`) and the normalized cube norms of Section 6.3.
+- **D3**: the rate of P1 in the random form of 6.18.
+- **D4**: no corrector choice in the almost sure clause of 6.18 (`u^ε` does not depend on `D`).
+- **D5**: in 6.19, `α ∈ (0, 1]` and `p ∈ (2, ∞]` (for `α ≥ 1` the printed rates are those of `α = 1`; Theorem 6.17 uses `p = ∞`).
+- **D6, D7**: the random variables of 6.19 and 6.17 are explicit: `boundaryLayerSolutionX = R(ε)^{1/2} Y_{3R(ε),ε}(α₁, p₁, γ₁) Z_ε`
+  and `optimalErrorX = ε^α (1 + X_{ε,p}(U)) + boundaryLayerSolutionX`.
+- **D8**: (6.60) without `w^ε`, and (6.59) for every weak gradient of `w^ε` in `U`.
+- **D9**: every solution, in weak form; `ā` a hypothesis in the deterministic forms, `homogenizedMatrix P` in the random forms.
+- **D10**: supremum-norm distances (factor `√d`).
+- **D11**: one stochastic input for all `p > 2`, `ε` and layer widths `ρ ≥ R(ε)`, with one choice of correctors.
+- **D12**: (6.62) is not stated (the book gives no proof, 16730–16735).
+
+Order of the proofs (ruling): Proposition 6.18, then Proposition 6.19 and Theorem 6.17 with the regularity (6.78) of the dual
+problem as a hypothesis; they stay in progress until Propositions B.18 and B.14 are proved.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
