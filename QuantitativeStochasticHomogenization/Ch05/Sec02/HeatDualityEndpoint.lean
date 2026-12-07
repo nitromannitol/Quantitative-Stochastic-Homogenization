@@ -497,13 +497,15 @@ theorem eLpNormEssSup_heatSmooth_antitone {p : ℝ} (hp : 1 ≤ p) {u : Vec d �
 
 /-- **The endpoint duality bound** (fill for "by Propositions B.13 and D.1" in the proof of
 Proposition 5.14): for `α ≥ 0` there is `C(d, α)` such that, for `u ∈ L^p(ℝ^d)`, `p ∈ (1, ∞)`,
-and a smooth test `f` supported in the unit ball,
+and a smooth test `f` supported in the ball `{‖z‖ ≤ R}`, `R ≥ 0`,
 `|∫ u f| ≤ C (∫_0^1 t^{α/2-1} ‖Φ(t) ∗ u‖_∞ dt + ‖Φ(1) ∗ u‖_∞) ‖f‖_{W^{α,1}}`, with the test norm
 of (5.20) (`smoothSobolevOneNorm`). The time integral is the left side of (5.34). This is the
-endpoint `p = ∞` of the first inequality of (D.2), which Proposition D.1 does not cover. -/
-theorem abs_integral_mul_le_heatTimeIntegral (α : ℝ≥0) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ {p : ℝ}, 1 < p → ∀ u : Vec d → ℝ, MemLp u (ENNReal.ofReal p) volume →
-      ∀ f : NoiseTest d, (∀ z ∈ tsupport (f : Vec d → ℝ), ‖z‖ ≤ 1) →
+endpoint `p = ∞` of the first inequality of (D.2), which Proposition D.1 does not cover. The
+constant does not depend on `R`: the support enters only through the Taylor formula. -/
+theorem abs_integral_mul_le_heatTimeIntegral_of_norm_le (α : ℝ≥0) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {R : ℝ}, 0 ≤ R → ∀ {p : ℝ}, 1 < p → ∀ u : Vec d → ℝ,
+      MemLp u (ENNReal.ofReal p) volume →
+      ∀ f : NoiseTest d, (∀ z ∈ tsupport (f : Vec d → ℝ), ‖z‖ ≤ R) →
         ENNReal.ofReal |∫ x, u x * f x| ≤ ENNReal.ofReal C *
           ((∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ ((α : ℝ) / 2 - 1)) *
               eLpNormEssSup (heatSmooth t u) volume) +
@@ -516,7 +518,7 @@ theorem abs_integral_mul_le_heatTimeIntegral (α : ℝ≥0) :
   set C₃ : ℝ := 1 / (K ! : ℝ) * C₂ * (2 : ℝ) ^ (-e) * (2 : ℝ) ^ ((α : ℝ) / 2) with hC₃def
   have hC₁ : 0 ≤ C₁ := Finset.sum_nonneg fun k _ => by positivity
   have hC₃ : 0 ≤ C₃ := by positivity
-  refine ⟨C₁ + C₃, add_nonneg hC₁ hC₃, fun {p} hp u hu f hsupp => ?_⟩
+  refine ⟨C₁ + C₃, add_nonneg hC₁ hC₃, fun {R} hR0 {p} hp u hu f hsupp => ?_⟩
   set g : Vec d → ℝ := ⇑f with hgdef
   have hg : ContDiff ℝ ∞ g := f.contDiff
   have hcg : HasCompactSupport g := f.hasCompactSupport
@@ -524,7 +526,7 @@ theorem abs_integral_mul_le_heatTimeIntegral (α : ℝ≥0) :
     eLpNormEssSup (heatSmooth t u) volume with hTdef
   set E := eLpNormEssSup (heatSmooth 1 u) volume with hEdef
   set F := smoothSobolevOneNorm α f with hFdef
-  rw [← Real.enorm_eq_ofReal_abs, integral_mul_heatTaylor hu.aestronglyMeasurable
+  rw [← Real.enorm_eq_ofReal_abs, integral_mul_heatTaylor_ball hR0 hu.aestronglyMeasurable
     (integrable_mul_exp_neg_norm_sq_of_memLp hp.le hu) hg hcg hsupp K]
   have hT : ∀ k ∈ Finset.range (K + 1),
       ‖(-1) ^ k / (k ! : ℝ) * ∫ x, u x * heatSmooth 1 (iterLaplacian k g) x‖ₑ ≤
@@ -633,6 +635,18 @@ theorem abs_integral_mul_le_heatTimeIntegral (α : ℝ≥0) :
       ≤ ENNReal.ofReal C₁ * (E * F) + ENNReal.ofReal C₃ * (T * F) +
           (ENNReal.ofReal C₁ * (T * F) + ENNReal.ofReal C₃ * (E * F)) := le_self_add
     _ = _ := by ring
+
+/-- **The endpoint duality bound** for tests supported in the unit ball (the case `R = 1` of
+`abs_integral_mul_le_heatTimeIntegral_of_norm_le`). -/
+theorem abs_integral_mul_le_heatTimeIntegral (α : ℝ≥0) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {p : ℝ}, 1 < p → ∀ u : Vec d → ℝ, MemLp u (ENNReal.ofReal p) volume →
+      ∀ f : NoiseTest d, (∀ z ∈ tsupport (f : Vec d → ℝ), ‖z‖ ≤ 1) →
+        ENNReal.ofReal |∫ x, u x * f x| ≤ ENNReal.ofReal C *
+          ((∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ ((α : ℝ) / 2 - 1)) *
+              eLpNormEssSup (heatSmooth t u) volume) +
+            eLpNormEssSup (heatSmooth 1 u) volume) * smoothSobolevOneNorm α f := by
+  obtain ⟨C, hC, h⟩ := abs_integral_mul_le_heatTimeIntegral_of_norm_le (d := d) α
+  exact ⟨C, hC, fun hp u hu f hf => h zero_le_one hp u hu f hf⟩
 
 /-! ## The Haar level of Proposition 5.14 -/
 
