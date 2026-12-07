@@ -902,7 +902,8 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   `(v, t) ↦ Qᵀ(v, γ_t(v))`. In it the outer integral `∫⁻ t` of `t ↦ ∫_{dist=t} F dμH[d−1]` is the lower Lebesgue integral:
   no measurability in `t` is claimed or used, the bound goes through a minorant measurable in `t` on each chart. Proposition
   B.15 on each level set (Appendix B below); Step 1 for continuous `f` is their composition; Step 2 and every
-  `f ∈ W^{α,p}` through `ζ_r ∗ f`, (6.31) and (6.32), with `σ` capped at `(1 − 1/p)/2` (`Ch06/Sec03/Lemma614StepTwo.lean`,
+  `f ∈ W^{α,p}` through `ζ_r ∗ f`, (6.31) and (6.32), with `σ` capped so that `σ + 1/p ≤ 1` (`β' = σ + 1/p` is taken in `[α, min(1, 1/q + α − β)]`, so the
+  exponent of `r` is at least `β`; `Ch06/Sec03/Lemma614StepTwo.lean`,
   `Ch06/Sec03/Lemma614Reduction.lean`).
 - **Lemma 6.13, the proof** (`lemma_6_13`, `Ch06/Sec03/Lemma613.lean`, `Ch06/Sec03/Lemma613Final.lean`): the book's Steps 1
   and 2, the pointwise bound of `∇T_ε` on the layer, (6.33) and (6.34) of Lemma 6.9 on the layer, and Lemma 6.14 for
@@ -913,6 +914,10 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   pairing of `a^ε∇v^ε` with it vanishes, so `‖∇v^ε‖ ≤ Λ‖∇T_ε‖`, then Lemma 6.13. Theorem 6.11: `v^ε` from the existence result
   (`1 ≤ Λ` follows from the ellipticity of `a`), `z^ε = u^ε + v^ε − w^ε ∈ H¹₀(U)`, (6.52), (6.56) and the Poincaré inequality in
   `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form waits on the stochastic input of Section 6.3.
+- **Theorem 6.15, the energy step** (`Ch06/Sec03/Theorem615Energy.lean`): with `z = u^ε − w^ε` tested in the weak form,
+  `a^ε∇w^ε − ā∇u = F^ε + rowDiv M` (the skew field `M` of `SkewFluxRepresentation.lean`), split by the cutoff `η` of (6.41);
+  the row divergence of the skew, compactly supported `(1 − η)M` pairs to `0` with `∇z`, so
+  `‖∇u^ε − ∇w^ε‖_{L²(U)} ≤ ‖F^ε‖_{L²(U)} + ‖η rowDiv M + M∇η‖_{L²(U)}`.
 - **(6.37), `d = 2`, `α = 1/2`**: the interval brackets are not in the text source. The statement puts `α = 1/2` in the first
   line, `ε^α |log ε|^{1/2}` (`dirichletTwoScaleRate`), which is what the proof gives (AKM 16572–16580: at `α = 1/2` the term
   `ε^α X_{ε,p}` of (6.56) is `ε^{1/2}|log ε|^{1/2}` by (6.25)). If the print puts `α = 1/2` in the second line, the claimed

@@ -141,7 +141,6 @@ theorem lemma_6_14_of_step_one (h1 : lemma_6_14_step_one_continuous_statement) :
     have hEN : eLpNorm f p volume ≤ N := le_self_add
     by_cases hrt : r ≤ t₀
     · -- small `r`: Step 2
-      obtain ⟨-, -⟩ : True ∧ True := ⟨trivial, trivial⟩
       calc eLpNorm f q (volume.restrict (Metric.thickening r (frontier U)))
           ≤ eLpNorm f p (volume.restrict (Metric.thickening r (frontier U))) *
               ENNReal.ofReal ((Cv * r) ^ s) :=
