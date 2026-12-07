@@ -2728,6 +2728,11 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   balls with exponent `2_* = max(1, 2d/(d+2))`, (7.27) with `M(1_{B_1}|∇w|^{2_*})` and the strong `(2/2_*)` estimate of Lemma D.4,
   and (7.23) for any two `u, v ∈ H¹(B_1)`, pointwise and in `L̲²`. The uniform bound is `‖f‖_{L̲²(B_R(z))} ≤ C R^{-d/2} ‖∇u‖_{L̲²(B_1)}`,
   with no term in `F`.
+- **Lemma 7.6, Steps 3-4** (`Ch07/Sec01/Lemma76Replacement.lean`): the replacement `v_r = u + w` with `w ∈ H¹₀(B_{2r}(x))` and
+  the energy bound (7.24) with constant `1`; (7.25) with `g = (M_ρ(1_{B_1}|F|²))^{1/2}`; (7.22); and the approximations `f_{x,r}` in
+  the form of the hypotheses of Lemma 7.2 (`exists_lemma76_approximation`, with no `δ`-term in (7.7)). In Step 4 the radii
+  `t ≥ r` are compared with `B_{t+7r}(z)`: since `ρ(z) < 8r` for `z ∈ B_{2r}(x)`, this is the smallest radius `t + kr` that lies
+  in the range of `f(z)` for every such `z` (the print's `t + 2r` need not).
 - **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
   `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
   (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
