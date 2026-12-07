@@ -163,8 +163,8 @@ declaration and module. By chapter:
   orders of Theorem 3.8 remains open.
 - **Chapter 4.** Theorem 4.6 is in progress: parts (i)–(iii) are proved with constants chosen
   before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. Theorem 4.1 is in progress:
-  (4.2) is proved with `s = 1`; its other estimates are approved for the book's route, with (4.4)
-  for `s < 1` and (4.7) with `log` in place of `log^{1/2}` as a proved case. Lemma 4.22 is in
+  (4.2) and (4.3) are proved for every `s < 2`, and (4.4) for `s < 1`; (4.5), (4.6) and (4.7) with
+  `log` in place of `log^{1/2}` are approved for the book's route. Lemma 4.22 is in
   progress: it is proved when the construction exponent lies below the exponent of the fluctuation
   estimate. Lemma 4.25 is in progress: it is proved for `α ≤ d/2`, with (4.138) for `s < 1`, and in
   a variational form at `α = d`; for `α > d/2` the book's proof has a wrong step, (4.140), and the

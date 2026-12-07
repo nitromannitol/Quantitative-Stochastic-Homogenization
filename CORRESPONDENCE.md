@@ -1445,6 +1445,30 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
+## Section 4.6: Theorem 4.1, Step 1, and the interpolation of Step 2 (`Ch05/Sec04/Theorem41*.lean`)
+
+- **What is proved.** (4.2) and (4.3) for every `s ∈ (0, 2)` (`theorem_4_1_gradient`, `theorem_4_1_flux`) and (4.4) for
+  `s ∈ (0, 1)` (`theorem_4_1_energy`), for every homogenization datum `S`, `e ∈ B₁`, every centre `x` and `r ≥ 1`, with
+  constants chosen before the law. The frozen statement E1 also follows from (4.2) at `s = 1`
+  (`averagedCorrectorGradient_of_theorem_4_1_gradient`); its earlier proof is kept.
+- **Route.** The book's Step 1: (4.127) from Theorem 4.6 (`J1Heat_sub_homogenizedJ1`), (4.128) from Lemma 4.17 at
+  `α = d/2` (`maximizer_distance_corrector_l41`), and the polarization identities with the corrected signs (see the
+  Lemma 4.25 section above for the erratum in (4.129), (4.130) and (4.164) and the check at `a = 1`). The identities are
+  proved for arbitrary `e, p, q` (`Theorem41Polarization.lean`); the slopes `−e`, `½e_k` and `½(½e_k − e)` stay in `B₁`,
+  and `J1Structure.J1_smul_smul` brings `p − e` back to `B₁`.
+- **(4.4) only for `s < 1`.** It is (4.127) at `(−e, 0)` together with the energy reading of Lemma 4.25, whose range is
+  `s < 1` by the book's argument (Lemma 4.25 section). `s ∈ [1, 2)` stays open.
+- **A slip in (4.132)** (ruled by lean-coord). The book interpolates (3.87), `O_{2+ε}(C)`, and (4.2), `O_{s₁}(C r^{-d/2})`
+  with `s₁ < 2`, by Lemma A.3 and states `|∫Φ_{x,r}∇φ_e| ≤ O_s(C r^{-d/s̄})` for every `s < s̄ = 2 + ε`. At the decay
+  `r^{-d/s̄}` Lemma A.3 forces the weight `t = 2/s̄` and gives only `s < s̄²/(2(s̄ − 1)) = 2 + ε²/(2 + 2ε)`, which is below
+  `s̄`; a direct tail computation gives the same threshold. The fix states (4.132) in that range (still above 2). The rest
+  of the proof needs only some `s > 2` and `d/s̄ > 1`, so the conclusions of Theorem 4.1 are unchanged. The interpolation
+  is `OsBound.interpolate` and `OsBound.interpolate_rpow_neg_div` (`Theorem41Interpolation.lean`).
+- **A filled step for (4.132) at every centre.** The book's (3.87) is on `B₁`, and the coefficient field is only
+  `ℤ^d`-stationary; unit balls at lattice points do not cover `ℝ^d` for `d ≥ 5`. The same proof gives (3.87) on every
+  ball of radius `ρ ≥ 1` (`exists_corrector_gradient_all_radii_bound`), which covers `ℝ^d` from lattice points once
+  `ρ ≥ √d/2`.
+
 ## Section 4.4: Lemma 4.19 (`Ch04/Sec04/MultiscalePoincare*.lean`, `Ch04/Sec04/Lemma419.lean`)
 
 - **What is stated.** (4.72) for the heat extension `w(t) = Φ(t) ∗ f` (`heatSmooth`) of every measurable `f` with
