@@ -965,8 +965,8 @@ Print errors and gaps:
   desired integrability, by (6.37)". (6.37) makes `X_ε` of size `ε^{α∧1/2}`, so for `α < 1/2` this quantity is of size
   `ε^{α−1/2}`; example `a = ā = I`, `φ = S = 0`, where `X_ε ≥ ε^α`. The step only uses `r^{−1/2} ≤ r^{α−1/2} R(ε)^{−α}` for
   `r ≥ R(ε)`, so `dirichletLayerY` has `R(ε)^{−(α∧1/2)}`. The random form then has the rate `|log ε|^{(1−α)/2}` for `d = 2`,
-  `α ≤ 1/2` (`dirichletLayerRate`): that case is proved in this form, and the printed `O_s(C)` there stays open (not shown
-  false). Nothing downstream uses that case.
+  `α ≤ 1/2` (`dirichletLayerRate`): that case is proved in this form, and the printed `O_s(C)` there stays open (it is
+  not disproved). Nothing downstream uses that case.
 - **P2** (16818): "`U^r` is defined in (6.65)" refers to (0.19) (AKM 938), `U^r = {dist(·, U) < r}`.
 - **P3** ((6.68)): the Hölder step needs `|∇φ(·/ε)|² ∗ ζ_ε` (Jensen and Fubini), not a pointwise bound; the Lean form uses the
   lattice form of (6.33) (Lemma 6.9) at the exponent `q = (p+2)/2` of the proof.
@@ -2658,7 +2658,7 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   front of both terms, and `X ≤ O_{sd/2}(C)` makes it `O_{s/2}(C)` (Lemma A.4): the square of the print's `O_s` factor
   `Y_{ε,s}`. The statement has this form (a random factor `Y_ε ≤ O_{s/2}(C)` on both terms). The printed form, with a
   deterministic `C` on `‖∇u^ε‖²_{L̲²(B_1)}`, is not proved; it is expected to fail on realizations where `X` is large (below
-  the minimal scale, `ε`-scale averages of `|∇u|²` are controlled deterministically only by Meyers), but it is not shown false.
+  the minimal scale, `ε`-scale averages of `|∇u|²` are controlled deterministically only by Meyers), but it is not disproved.
 - The dependence of the constants on `Λ` and on the constant `CL` of the Lipschitz estimate is explicit (the print: `C(d, p)`);
   `Λ > 1` and `d ≥ 2` in the statements with the scale (the hypotheses of Theorem 3.3 in the library).
 - (7.5): `ζ_ε ∗ |F|²` on `B_1` is read as `ζ_ε ∗ 1_{B_1}|F|²`, as in (7.4) and in the last display of the proof; the left side
