@@ -895,6 +895,15 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   Lipschitz graph is invariant under the cone, so its parallel sets are graphs with the same constant); for larger `t`
   Hölder on the bounded set. The coarea step is used only as the inequality
   `‖f‖^p_{L^p(∂U+B_r)} ≤ C ∫_0^r ‖f‖^p_{L^p({dist = t})} dt`, proved chart by chart.
+- **Lemma 6.14, the proof** (`lemma_6_14`, `Ch06/Sec03/Lemma614.lean`). Chart data of `U` (`exists_isLipschitzChartCover`,
+  `AppB/LipschitzChartCover.lean`); the cone argument for one chart (`AppB/LipschitzParallelSets.lean`) and the chart data of
+  the parallel sets for `t ≤ t₀`, with the same `J` and `L` (`levelSet_isLipschitzChartCover`, `AppB/LevelSetCharts.lean`); the
+  coarea inequality (`coarea_inequality`, `AppB/BoundaryCoarea.lean`), proved per chart and side through the Lipschitz map
+  `(v, t) ↦ Qᵀ(v, γ_t(v))`. In it the outer integral `∫⁻ t` of `t ↦ ∫_{dist=t} F dμH[d−1]` is the lower Lebesgue integral:
+  no measurability in `t` is claimed or used, the bound goes through a minorant measurable in `t` on each chart. Proposition
+  B.15 on each level set (Appendix B below); Step 1 for continuous `f` is their composition; Step 2 and every
+  `f ∈ W^{α,p}` through `ζ_r ∗ f`, (6.31) and (6.32), with `σ` capped at `(1 − 1/p)/2` (`Ch06/Sec03/Lemma614StepTwo.lean`,
+  `Ch06/Sec03/Lemma614Reduction.lean`).
 - **(6.37), `d = 2`, `α = 1/2`**: the interval brackets are not in the text source. The statement puts `α = 1/2` in the first
   line, `ε^α |log ε|^{1/2}` (`dirichletTwoScaleRate`), which is what the proof gives (AKM 16572–16580: at `α = 1/2` the term
   `ε^α X_{ε,p}` of (6.56) is `ε^{1/2}|log ε|^{1/2}` by (6.25)). If the print puts `α = 1/2` in the second line, the claimed
@@ -2792,6 +2801,11 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   one constant to the parallel sets `{x ∈ U : dist(x, ∂U) > t}` in Step 1 of Lemma 6.14 (Section 6.3 above).
 - The right side is the `W^{α,p}` norm on the two-sided neighborhood `∂V + B_1`; for a bounded Lipschitz domain the form
   with the norm on `ℝ^d` follows (`proposition_B_15_lp_statement`).
+- Proved: `proposition_B_15_lp_uniform` (`AppB/PropositionB15.lean`) and `proposition_B_15_lp` (`Ch06/Sec03/Lemma614.lean`).
+  Along one Lipschitz graph `x' ↦ Qᵀ(x', γ(x'))` (`AppB/TraceGraph.lean`): `f(z)` is the limit of its averages on the cubes
+  `z + 2^{-k}□₀` (continuity), the telescoping sum of the differences of averages is bounded by the Poincaré inequality on
+  cubes, and Tonelli with the projection bound sums the terms in `L^p(dx')` (a geometric series since `α > 1/p`); then
+  `μH[d−1]` on `∂V ∩ N_j` is compared with the graph parametrization (Lipschitz image) and the charts are summed.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 
