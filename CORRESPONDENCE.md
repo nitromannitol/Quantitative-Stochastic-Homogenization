@@ -2875,7 +2875,11 @@ Statements approved by the coordinator after an independent review. Book lines a
   Step 2 for `w = 1_U u` (all radii above the scale, no additive term), its measurability and `L²(U)` membership, and (7.38) on
   `U` by Lemma C.8 at a boundary point of `B_{2r}(x)`, with the reabsorption written as
   `∫_B w² ≤ (2 + 2/c) ∫_B |w - (w)_B|²` for `w = 0` off `U` and `|B \ U| ≥ c|B|` (the print's display of `{u = 0}` is garbled;
-  `Ch07/Sec02/GlobalSetup.lean`).
+  `Ch07/Sec02/GlobalSetup.lean`); the bound `‖f‖_{L̲²(U)} ≤ C(d)‖∇u‖_{L̲²(U)}` uniform in the scale, by Sobolev-Poincaré with `2_*` on
+  every ball and the strong maximal bound, and the pointwise bound (7.23) of `f_u - f_v` (`Ch07/Sec02/GlobalFBound.lean`); the
+  approximations `f_{x,r}` with (7.31)-(7.32) in the form of Lemma 7.8: `f_{x,r} = f` when `ρ(x) ≥ 4r`, otherwise `f` of `u + w` with
+  the replacement `w` of (7.25) on `U`, Step 4 on `U` with the interior and boundary Lipschitz estimates
+  (`Ch07/Sec02/GlobalApprox.lean`).
 - **Other deviations.** Lemma 7.8 on any bounded open `U` with (7.30) (connectedness not needed; a stronger statement), with
   its hypotheses at radii up to `8 D` for a bound `D ≥ diam U`; the boundary estimate at radii `r ∈ [ρ(z), R]`, `R ≥ ρ(z)`
   (the print: `r ∈ [εX, R/2]`, `R ≥ 2εX`; equivalent up to the constant by the boundary doubling); the Dirichlet condition
@@ -3335,7 +3339,11 @@ Statements approved by the coordinator after an independent review. Book lines a
   local, by a smooth partition of unity of the support of the test function) and the energy bound of the `H¹₀` problem. The a-priori
   bound is localized, not the solution (`ζ_jψ` would solve an equation with the extra term `ψA∇ζ_j`). The constant depends on
   `U`, `d` and `Λ` only. For B.14: the reflection `−3u(x', −x_i) + 4u(x', −x_i/2)` across a coordinate plane, in `H²` of the ball
-  with constant 15 (`AppB/HalfSpaceReflectionH2.lean`).
+  with constant 15 (`AppB/HalfSpaceReflectionH2.lean`). B.14 on bounded `C^{1,1}` domains (`proposition_B_14_H2_c11`,
+  `AppB/ExtensionH2C11.lean`): `Ext u = ζ₀u + Σ_j η_j · E((ζ_j u) ∘ Ψ_j) ∘ Φ_j`, linear in `u`, with `E` the reflection, `Φ_j` the
+  flattening of a chart and `η_j = 1` on the support of the partition function `ζ_j`; the chart sets are preimages of Euclidean balls
+  centred on the flat boundary (the reflection needs a Euclidean ball, while the chart balls of the cover are sup-norm cubes), each
+  chart with its own constants. The hypothesis `2 ≤ d` is not needed.
 - `dual_regularity_convexOrC11_statement`: the regularity (6.78) on bounded convex or `C^{1,1}` domains, from B.18 (matrix form),
   B.14 and the fractional embedding `H¹ ⊆ W^{3/4, p₁}`; with `proposition_6_19_of_dual_regularity` and
   `theorem_6_17_of_dual_regularity` it gives Proposition 6.19 and Theorem 6.17.
