@@ -24,8 +24,8 @@ namespace QSH
 variable {d : ℕ}
 
 /-- **The Gaussian estimate** of a random field `F` at the scale `ε` and the stochastic exponent
-`t`, through a jointly measurable version `F'` agreeing with `F` almost everywhere in space for every
-sample. -/
+`t`, through a jointly measurable version `F'` agreeing with `F` almost everywhere in space for
+every sample. -/
 def GaussianFieldEstimateAt {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (t : ℝ)
     (F : Ω → Vec d → ℝ) (C₁ C₂ ε : ℝ) : Prop :=
   ∃ F' : Ω → Vec d → ℝ, Measurable (Function.uncurry F') ∧ (∀ a, F' a =ᵐ[volume] F a) ∧

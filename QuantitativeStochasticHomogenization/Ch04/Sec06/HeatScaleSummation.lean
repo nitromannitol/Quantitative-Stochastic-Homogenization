@@ -30,10 +30,10 @@ theorem osBound_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProba
   norm_num
 
 /-- **The per-scale estimate** of order `n + 1` for a random field `F`, with the stochastic
-exponent `t`: measurable majorants `Q k w s` of `‖Y_{β_w,s}(F)‖_{L²(B_1)}` for the words `w` of length
-`k ≤ n + 1`, which are `O_t(c s^{-k/2 - d/4} ε^{d/2})` at every scale `s ∈ (0, 1]`, the majorization
-holding almost surely at each scale. The norms are jointly measurable in the scale and the sample (the
-scales `s ≤ 0` being replaced by `1`). -/
+exponent `t`: measurable majorants `Q k w s` of `‖Y_{β_w,s}(F)‖_{L²(B_1)}` for the words `w` of
+length `k ≤ n + 1`, which are `O_t(c s^{-k/2 - d/4} ε^{d/2})` at every scale `s ∈ (0, 1]`, the
+majorization holding almost surely at each scale. The norms are jointly measurable in the scale and
+the sample (the scales `s ≤ 0` being replaced by `1`). -/
 def HeatScaleEstimateAt {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (t : ℝ) (n : ℕ)
     (F : Ω → Vec d → ℝ) (c ε : ℝ) : Prop :=
   ∃ Q : ∀ k : ℕ, (Fin k → Fin d) → ℝ → Ω → ℝ,

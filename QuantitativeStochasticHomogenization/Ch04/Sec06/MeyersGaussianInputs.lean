@@ -8,6 +8,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAver
 import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianCorrectorBounds
 import QuantitativeStochasticHomogenization.Front.Assumptions.MeasurableVersion
 import QuantitativeStochasticHomogenization.AppD.HeatSmoothing
+import QuantitativeStochasticHomogenization.Ch06.Sec01.LocalCorrectorGradient
 
 /-!
 # Section 4.6: the Meyers inputs of (4.143)
@@ -18,7 +19,7 @@ in its place. Constants depend only on `d` and `Λ` and are chosen before the la
 holds for every `S : HomogenizationData P`.
 
 * `unitBallColumnEnergy_osBound`, `unitBall_gradient_osBound`: (3.87) on `B₁(z)` at every centre
-  (Meyers on `B_{1+d}` and the `ℤ^d`-stationarity of `∇φ_e`).
+  (`exists_corrector_gradient_all_radii_bound` on `B_{1+d}` and the `ℤ^d`-stationarity of `∇φ_e`).
 * `weightedEnergy_rescaled_osBound`: `∫ Ψ(x - x₀) |F_ε|² ≤ O_{(2+δ)/2}(C)`, `0 < ε < 1/2`
   (cover by unit balls at the scale of the correctors, Lemma A.4).
 * `heatSmooth_rescaled_osBound`: `|(Φ(t) ∗ F_ε)(x)| ≤ O_{2+δ}(C)` for `t ≥ ε²` (Jensen, Lemma A.4).
@@ -37,127 +38,6 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-! ## The Meyers estimate on the ball `B_ρ`, `ρ ≥ 1` -/
-
-/-- Restriction from `B_r` to `B_ρ`, `1 ≤ ρ ≤ r`, followed by the comparison of `L²` and `L^p` on
-the probability space `B_ρ`. -/
-theorem eLpMeanNormOn_ball_two_le {ρ r p : ℝ} (hρ : 1 ≤ ρ) (hρr : ρ ≤ r) (hp : 2 ≤ p)
-    (f : Vec d → ℝ) :
-    PDE.eLpMeanNormOn (ball 0 ρ) 2 f ≤
-      ENNReal.ofReal (r ^ ((d : ℝ) / p)) *
-        PDE.eLpMeanNormOn (ball 0 r) (ENNReal.ofReal p) f := by
-  have hr : 1 ≤ r := hρ.trans hρr
-  have hr0 : 0 < r := lt_of_lt_of_le zero_lt_one hr
-  have hρ0 : 0 < ρ := lt_of_lt_of_le zero_lt_one hρ
-  have hp0 : 0 < p := by linarith
-  have h10 : volume (ball (0 : Vec d) 1) ≠ 0 :=
-    (volume_ball_pos 0 zero_lt_one).ne'
-  have h1t : volume (ball (0 : Vec d) 1) ≠ ⊤ := (volume_ball_lt_top 0 1).ne
-  have hρ0' : volume (ball (0 : Vec d) ρ) ≠ 0 := (volume_ball_pos 0 hρ0).ne'
-  have hρt : volume (ball (0 : Vec d) ρ) ≠ ⊤ := (volume_ball_lt_top 0 ρ).ne
-  have hrt : volume (ball (0 : Vec d) r) ≠ ⊤ := (volume_ball_lt_top 0 r).ne
-  have hsub : ball (0 : Vec d) ρ ⊆ ball 0 r := fun _ hx => lt_of_lt_of_le hx hρr
-  have hsub1 : ball (0 : Vec d) 1 ⊆ ball 0 ρ := fun _ hx => lt_of_lt_of_le hx hρ
-  have hvol : volume (ball (0 : Vec d) r) =
-      ENNReal.ofReal (r ^ d) * volume (ball (0 : Vec d) 1) := by
-    have hs : r • ball (0 : Vec d) 1 = ball (0 : Vec d) r := by
-      rw [← Set.preimage_smul_inv₀ hr0.ne']
-      ext x
-      simp only [Set.mem_preimage, ball, Set.mem_ofPred_eq, sub_zero,
-        euclideanNorm_smul_of_zero_le _ (inv_nonneg.mpr hr0.le)]
-      rw [inv_mul_lt_iff₀ hr0, mul_one]
-    rw [← hs, Measure.addHaar_smul_of_nonneg volume hr0.le, Module.finrank_fin_fun]
-  have hratio : volume (ball (0 : Vec d) r) / volume (ball (0 : Vec d) 1) =
-      ENNReal.ofReal (r ^ d) := by
-    rw [hvol, div_eq_mul_inv, mul_assoc, ENNReal.mul_inv_cancel h10 h1t, mul_one]
-  have hrestrict : PDE.eLpMeanNormOn (ball (0 : Vec d) ρ) (ENNReal.ofReal p) f ≤
-      (volume (ball (0 : Vec d) r) / volume (ball (0 : Vec d) ρ)) ^
-        (1 / ENNReal.ofReal p).toReal *
-          PDE.eLpMeanNormOn (ball 0 r) (ENNReal.ofReal p) f := by
-    rw [PDE.eLpMeanNormOn_eq_volume_inv_rpow_mul_eLpNormOn hρt.lt_top,
-      PDE.eLpMeanNormOn_eq_volume_inv_rpow_mul_eLpNormOn hrt.lt_top, ← mul_assoc,
-      ← ENNReal.mul_rpow_of_nonneg _ _ ENNReal.toReal_nonneg]
-    have hrvol : volume (ball (0 : Vec d) r) ≠ 0 :=
-      fun h => hρ0' (measure_mono_null hsub h)
-    have e : volume (ball (0 : Vec d) r) / volume (ball (0 : Vec d) ρ) *
-        (volume (ball (0 : Vec d) r))⁻¹ = (volume (ball (0 : Vec d) ρ))⁻¹ := by
-      rw [div_eq_mul_inv, mul_comm (volume (ball (0 : Vec d) r)), mul_assoc,
-        ENNReal.mul_inv_cancel hrvol hrt, mul_one]
-    rw [e]
-    exact mul_le_mul_right (eLpNorm_mono_measure f (Measure.restrict_mono hsub le_rfl)) _
-  have hfactor : (volume (ball (0 : Vec d) r) / volume (ball (0 : Vec d) ρ)) ^
-      (1 / ENNReal.ofReal p).toReal ≤ ENNReal.ofReal (r ^ ((d : ℝ) / p)) := by
-    have hle : volume (ball (0 : Vec d) r) / volume (ball (0 : Vec d) ρ) ≤
-        volume (ball (0 : Vec d) r) / volume (ball (0 : Vec d) 1) :=
-      ENNReal.div_le_div_left (measure_mono hsub1) _
-    refine (ENNReal.rpow_le_rpow hle ENNReal.toReal_nonneg).trans (le_of_eq ?_)
-    rw [hratio, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofReal hp0.le,
-      ENNReal.ofReal_rpow_of_nonneg (pow_nonneg hr0.le _) (by positivity),
-      ← Real.rpow_natCast, ← Real.rpow_mul hr0.le]
-    congr 1
-    ring_nf
-  have : IsProbabilityMeasure (PDE.normalizedVolumeOn (ball (0 : Vec d) ρ)) :=
-    PDE.isProbabilityMeasure_normalizedVolumeOn_of_pos_of_lt_top (pos_iff_ne_zero.mpr hρ0')
-      hρt.lt_top
-  have hmono : PDE.eLpMeanNormOn (ball (0 : Vec d) ρ) 2 f ≤
-      PDE.eLpMeanNormOn (ball 0 ρ) (ENNReal.ofReal p) f := by
-    apply eLpNorm_le_eLpNorm_of_exponent_le
-    simpa only [ENNReal.ofReal_ofNat] using ENNReal.ofReal_le_ofReal hp
-  exact hmono.trans (hrestrict.trans (mul_le_mul_left hfactor _))
-
-/-- **The interior Meyers estimate on `B_ρ`**, `1 ≤ ρ ≤ r`: for an `a`-harmonic Sobolev function on
-`B_{2r}`, `‖g‖_{L̲²(B_ρ)} ≤ C r^{d/(2+δ)} ‖g‖_{L̲²(B_{2r})}`. -/
-theorem ball_gradient_meyers (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
-    ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ ∀ (ρ r : ℝ), 1 ≤ ρ → ρ ≤ r →
-      ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d),
-      MemLp u 2 (volume.restrict (ball 0 (2 * r))) →
-      (∀ i, MemLp (fun x => g x i) 2 (volume.restrict (ball 0 (2 * r)))) →
-      HasWeakGradient (ball 0 (2 * r)) u g →
-      HasWeakDivergence (ball 0 (2 * r)) (fun x => (a x).mulVec (g x)) (fun _ => 0) →
-      vectorRms volume (ball 0 ρ) g ≤
-        C * r ^ ((d : ℝ) / (2 + δ)) * vectorRms volume (ball 0 (2 * r)) g := by
-  obtain ⟨δ, C, hδ, _, hC, hM⟩ := theorem_C_1_divergence hd hΛ
-  refine ⟨δ, C + 1, hδ, by linarith, ?_⟩
-  intro ρ r hρ hρr a u g hu hg hw hdiv
-  have hr0 : 0 < r := lt_of_lt_of_le zero_lt_one (hρ.trans hρr)
-  have hρ0 : 0 < ρ := lt_of_lt_of_le zero_lt_one hρ
-  have hsub : ball (0 : Vec d) ρ ⊆ ball 0 (2 * r) := fun x hx => by
-    have hx' : euclideanNorm (x - (0 : Vec d)) < ρ := hx
-    change euclideanNorm (x - (0 : Vec d)) < 2 * r
-    linarith
-  have hg1 : ∀ i, MemLp (fun x => g x i) 2 (volume.restrict (ball 0 ρ)) := fun i =>
-    (hg i).mono_measure (Measure.restrict_mono hsub le_rfl)
-  have hzero : PDE.eLpMeanNormOn (ball (0 : Vec d) (2 * r))
-      (ENNReal.ofReal (2 + δ)) (fun _ => euclideanNorm (0 : Vec d)) = 0 := by
-    simp [PDE.eLpMeanNormOn, euclideanNorm, euclideanSq, dot]
-  have hdiv' : HasWeakDivergence (ball 0 (2 * r))
-      (fun x => (a x).mulVec (g x) + (0 : Vec d)) (fun _ => 0) := by
-    simpa only [add_zero] using hdiv
-  have hm := hM (3 + δ) (2 * r) (by linarith) (by positivity) a u g
-    (fun _ => 0) hu hg hw (fun _ => MemLp.zero) hdiv'
-  have hm' : PDE.eLpMeanNormOn (ball (0 : Vec d) r) (ENNReal.ofReal (2 + δ))
-      (fun x => euclideanNorm (g x)) ≤
-      ENNReal.ofReal C * PDE.eLpMeanNormOn (ball 0 (2 * r)) 2
-        (fun x => euclideanNorm (g x)) := by
-    simpa only [show (2 * r) / 2 = r by ring,
-      min_eq_left (show 2 + δ ≤ 3 + δ by linarith), hzero, add_zero] using hm
-  have hrestrict := eLpMeanNormOn_ball_two_le hρ hρr (show 2 ≤ 2 + δ by linarith)
-    (fun x => euclideanNorm (g x))
-  have hmain := hrestrict.trans (mul_le_mul_right hm' _)
-  rw [eLpMeanNormOn_two_euclideanNorm_eq (volume_ball_ne_zero' 0 hρ0) hg1,
-    eLpMeanNormOn_two_euclideanNorm_eq (volume_ball_ne_zero' 0 (by positivity)) hg] at hmain
-  have hC' : ENNReal.ofReal C ≤ ENNReal.ofReal (C + 1) :=
-    ENNReal.ofReal_le_ofReal (by linarith)
-  have hmain' : ENNReal.ofReal (vectorRms volume (ball (0 : Vec d) ρ) g) ≤
-      ENNReal.ofReal (r ^ ((d : ℝ) / (2 + δ))) *
-        (ENNReal.ofReal (C + 1) * ENNReal.ofReal (vectorRms volume (ball 0 (2 * r)) g)) :=
-    hmain.trans (mul_le_mul_right (mul_le_mul_left hC' _) _)
-  have hRg : 0 ≤ vectorRms volume (ball (0 : Vec d) (2 * r)) g := Real.sqrt_nonneg _
-  rw [← ENNReal.ofReal_mul (by positivity : 0 ≤ C + 1),
-    ← ENNReal.ofReal_mul (Real.rpow_nonneg hr0.le _),
-    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hmain'
-  nlinarith
-
 /-! ## (3.87) on `B_ρ` for the corrected coordinates -/
 
 section Coordinates
@@ -166,89 +46,44 @@ variable {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
 
 /-- **(3.87) on the ball `B_ρ`, `ρ ≥ 1`**: a common majorant `Y = O_{2+δ}(C)` of the normalized
 `L²(B_ρ)` norms of the corrected coordinates `eᵢ + ∇φ_{eᵢ}` of any homogenization data of any law,
-with `δ` depending only on `d` and `Λ` and `C` on `d`, `Λ` and `ρ`. -/
+with `δ` and `C` depending only on `d` and `Λ`: the bound of `∇φ_e` on every ball of radius at
+least one (`exists_corrector_gradient_all_radii_bound`) and `|eᵢ| = 1`. -/
 theorem correctorColumn_ball_meyers (hd : 2 ≤ d) (hΛ : 1 < Λ) {ρ : ℝ} (hρ : 1 ≤ ρ) :
     ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧
       ∀ (P : Measure (CoefficientField d Λ)), LawHypotheses P →
       ∀ S : HomogenizationData P, ∃ Y : CoefficientField d Λ → ℝ,
         OsBound P Y (2 + δ) C ∧ (∀ a, 0 ≤ Y a) ∧
         ∀ᵐ a ∂P, ∀ i : Fin d, vectorRms volume (ball 0 ρ) (correctorColumn S a i) ≤ Y a := by
-  obtain ⟨δ, M, hδ, hM, hMeyers⟩ := ball_gradient_meyers hd hΛ.le
-  have hdpos : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
+  obtain ⟨δ, C, hδ, hC, hY⟩ := exists_corrector_gradient_all_radii_bound d hd Λ hΛ
+  have hs : (0 : ℝ) < 2 + δ := by linarith
+  have hl : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hc : 0 < 1 / Real.log 2 ^ (2 + δ)⁻¹ := by positivity
+  refine ⟨δ, C + 1 / Real.log 2 ^ (2 + δ)⁻¹, hδ, by linarith, fun P hP S => ?_⟩
+  have := hP.1
+  obtain ⟨Y, hYo, hYa⟩ := hY P hP
+  have hone : OsBound P (fun _ => (1 : ℝ)) (2 + δ) (1 / Real.log 2 ^ (2 + δ)⁻¹) :=
+    osBound_of_le_const measurable_const hs one_pos (Eventually.of_forall fun _ => le_rfl)
+  refine ⟨fun a => max (Y a) 0 + 1, osBound_add hYo.max_zero hone (by linarith),
+    fun a => add_nonneg (le_max_right _ _) zero_le_one, ?_⟩
   have hρ0 : 0 < ρ := lt_of_lt_of_le zero_lt_one hρ
-  let q := (d : ℝ) / (2 + δ)
-  let s := q * (2 + δ / 2)
-  have hq : 0 < q := div_pos hdpos (by linarith)
-  have hs : 0 < s := mul_pos hq (by linarith)
-  have hsd : s < d := by
-    dsimp only [s, q]
-    rw [div_mul_eq_mul_div, div_lt_iff₀ (by linarith : 0 < 2 + δ)]
-    nlinarith [mul_pos hdpos hδ]
-  have hsdiv : s / q = 2 + δ / 2 := (div_eq_iff hq.ne').2 (by unfold s; ring)
-  obtain ⟨β, C₀, -, hC₀, hc⟩ := lemma_3_17_oscillation_gradient d hd Λ hΛ
-  obtain ⟨Cs, hCs, hc⟩ := hc s hs hsd
-  let A := M * (1 + C₀) * ρ ^ q
-  have hA : 0 < A := by dsimp [A]; positivity
-  refine ⟨δ / 2, A * Cs ^ q, by positivity, by positivity, ?_⟩
-  intro P hP S
-  obtain ⟨X, hXm, hX, hgood⟩ := hc P hP S
-  let R := fun a => max (X a) 1
-  have hRm : Measurable R := hXm.max measurable_const
-  have hR : OsBound P R s Cs := hX.of_le_ae hRm
-    (hgood.mono fun a ha => by dsimp [R]; simp [max_eq_left ha.1])
-  have hR0 : ∀ a, 0 ≤ R a := fun a => zero_le_one.trans (le_max_right _ _)
-  refine ⟨fun a => A * R a ^ q, ?_, fun a => mul_nonneg hA.le (Real.rpow_nonneg (hR0 a) _), ?_⟩
-  · rw [← hsdiv]
-    exact (hR.rpow hR0 hq).const_mul hA
-  filter_upwards [hgood,
-    ae_all_iff.mpr (fun i : Fin d => (S.corrector (unitVector i)).locally_square_integrable),
-    ae_all_iff.mpr (fun i : Fin d => (S.corrector (unitVector i)).weak_gradient),
-    ae_all_iff.mpr (fun i : Fin d => (S.corrector (unitVector i)).harmonic)]
-    with a ha hloc hweak hdiv
+  have hv : volume (ball (0 : Vec d) ρ) ≠ 0 := volume_ball_ne_zero' 0 hρ0
+  have hvt : volume (ball (0 : Vec d) ρ) ≠ ⊤ := (volume_ball_lt_top 0 _).ne
+  filter_upwards [ae_all_iff.mpr fun i : Fin d =>
+      hYa (unitVector i) (euclideanNorm_unitVector i) (S.corrector (unitVector i)),
+    ae_all_iff.mpr fun i : Fin d => (S.corrector (unitVector i)).locally_square_integrable]
+    with a hYa' hloc
   intro i
-  have hR1 : 1 ≤ R a := le_max_right _ _
-  set r := ρ * R a with hrdef
-  have hρr : ρ ≤ r := le_mul_of_one_le_right hρ0.le hR1
-  have hr0 : 0 < r := hρ0.trans_le hρr
-  have hXr : X a ≤ r := (le_max_left _ _ : X a ≤ R a).trans (le_mul_of_one_le_left (hR0 a) hρ)
-  have hX2r : X a ≤ 2 * r := hXr.trans (by linarith)
-  have hunit : euclideanNorm (unitVector i : Vec d) = 1 := by
-    change Real.sqrt (dotProduct (Pi.single i (1 : ℝ)) (Pi.single i 1)) = 1
-    rw [single_dotProduct, Pi.single_eq_same, one_mul, Real.sqrt_one]
-  have hv2 : volume (ball (0 : Vec d) (2 * r)) ≠ 0 := volume_ball_ne_zero' 0 (by positivity)
-  have hv2t : volume (ball (0 : Vec d) (2 * r)) ≠ ⊤ := (volume_ball_lt_top 0 _).ne
-  let e : Vec d := unitVector i
-  let φ := S.corrector e
-  let V := ball (0 : Vec d) (2 * r)
-  let G := fun x => e + φ.grad a x
-  have hV : 0 < 2 * r := by positivity
-  have hloc2 := hloc i (2 * r) hV
-  have hg2 : MemLp G 2 (volume.restrict V) := (memLp_const e).add hloc2.2
-  have hw2 : HasWeakGradient V (fun x => dot e x + φ.potential a x) G :=
-    hasWeakGradient_add (hasWeakGradient_mono (Set.subset_univ V) (hasWeakGradient_dot e))
-      (hasWeakGradient_mono (Set.subset_univ V) (hweak i))
-  have hdiv2 : HasWeakDivergence V (fun x => (a x).mulVec (G x)) (fun _ => 0) :=
-    (hdiv i).mono' (Set.subset_univ V)
-  have hφ2 : vectorRms volume V (φ.grad a) ≤ C₀ := by
-    have hh := (ha.2 (unitVector i) hunit (2 * r) hX2r).2
-    simpa only [vectorRms, HomogenizationData.linearize_grad_unitVector] using hh
-  have hconst : vectorRms volume V (fun _ => e) = 1 := by
-    rw [vectorRms, setAverage_const hv2 hv2t]
-    change euclideanNorm e = 1
-    exact hunit
-  have hG2 : vectorRms volume V G ≤ 1 + C₀ := by
-    have hh := Lemma415Iteration.vectorRms_add_le hv2 hv2t (memLp_const e) hloc2.2
-    rw [hconst] at hh
-    exact hh.trans (add_le_add (le_refl 1) hφ2)
-  have hG1 := hMeyers ρ r hρ hρr a (fun x => dot e x + φ.potential a x) G
-    ((memLp_dot_ball e (2 * r)).add hloc2.1) (fun i => hg2.eval i) hw2 hdiv2
-  have hcol : correctorColumn S a i = G := rfl
+  have hconst : vectorRms volume (ball (0 : Vec d) ρ) (fun _ => (unitVector i : Vec d)) = 1 := by
+    rw [vectorRms, setAverage_const hv hvt]
+    exact euclideanNorm_unitVector i
+  have hh := Lemma415Iteration.vectorRms_add_le hv hvt (memLp_const (unitVector i : Vec d))
+    (hloc i ρ hρ0).2
+  rw [hconst] at hh
+  have hcol : correctorColumn S a i =
+      fun x => (unitVector i : Vec d) + (S.corrector (unitVector i)).grad a x := rfl
   rw [hcol]
-  refine hG1.trans ?_
-  have hrq : r ^ q = ρ ^ q * R a ^ q := Real.mul_rpow hρ0.le (hR0 a)
-  have hmono := mul_le_mul_of_nonneg_left hG2 (by positivity : 0 ≤ M * r ^ q)
-  calc M * r ^ q * vectorRms volume V G ≤ M * r ^ q * (1 + C₀) := hmono
-    _ = A * R a ^ q := by rw [hrq]; dsimp only [A]; ring
+  refine hh.trans ?_
+  linarith [hYa' i ρ hρ, le_max_left (Y a) 0]
 
 end Coordinates
 
@@ -481,14 +316,6 @@ section Covering
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- `|B_R(c)| = |B_R|`. -/
-theorem volume_ball_eq_volume_ball_zero (c : Vec d) (R : ℝ) :
-    volume (ball c R) = volume (ball (0 : Vec d) R) := by
-  have h : ball c R = (fun x => x + -c) ⁻¹' ball (0 : Vec d) R := by
-    ext x
-    simp only [ball, Set.mem_ofPred_eq, Set.mem_preimage, sub_eq_add_neg, neg_zero, add_zero]
-  rw [h, measure_preimage_add_right]
-
 /-- **Lemma A.4 on unit balls**: if the energies `E(z) ≥ ∫_{B₁(z)} U` on the unit balls are
 `O_σ(C)` at every centre (`σ ≥ 1`), then `∫ w U ≤ O_σ(C ∫ W / |B₁|)` for every weight `w` dominated
 on unit balls by an integrable `W > 0`: `w(y) ≤ W(z)` for `|y - z| < 1`. -/
@@ -539,7 +366,7 @@ theorem osBound_lintegral_weight_of_unitBall [IsProbabilityMeasure P] {U : Ω �
     intro y
     calc ENNReal.ofReal B * (ENNReal.ofReal (w y) * f y)
         = ∫⁻ z in ball y 1, ENNReal.ofReal (w y) * f y := by
-          rw [setLIntegral_const, volume_ball_eq_volume_ball_zero, hV1, mul_comm]
+          rw [setLIntegral_const, volume_ball_eq_zero_center, hV1, mul_comm]
       _ = ∫⁻ z, (ball y 1).indicator (fun _ => ENNReal.ofReal (w y) * f y) z :=
           (lintegral_indicator (QSH.measurableSet_ball y 1) _).symm
       _ ≤ ∫⁻ z, G (y, z) := lintegral_mono fun z => by
@@ -648,14 +475,6 @@ theorem integral_expWeight_pos : 0 < ∫ x, expWeight (d := d) x := by
   rw [this]
   simpa using NeZero.ne (volume : Measure (Vec d))
 
-theorem euclideanSq_neg (v : Vec d) : euclideanSq (-v) = euclideanSq v := by
-  simp [euclideanSq, dot]
-
-theorem euclideanHeatKernel_sub_comm (t : ℝ) (x y : Vec d) :
-    euclideanHeatKernel t (x - y) = euclideanHeatKernel t (y - x) := by
-  unfold euclideanHeatKernel
-  rw [← neg_sub, euclideanSq_neg]
-
 theorem euclideanHeatKernel_pos {t : ℝ} (ht : 0 < t) (x : Vec d) : 0 < euclideanHeatKernel t x := by
   unfold euclideanHeatKernel
   have : 0 < 4 * Real.pi * t := by positivity
@@ -680,7 +499,7 @@ theorem euclideanHeatKernel_le_of_lt {t ε : ℝ} (ht0 : 0 < t) (ht : ε ^ 2 ≤
     nlinarith
   have hge := euclideanSq_sub_ge (z - c) (z - y)
   rw [sub_sub_sub_cancel_left] at hge
-  have hzy : euclideanSq (z - y) = euclideanSq (y - z) := by rw [← neg_sub, euclideanSq_neg]
+  have hzy : euclideanSq (z - y) = euclideanSq (y - z) := euclideanSq_sub_comm z y
   rw [hzy] at hge
   have hexp : -euclideanSq (y - c) / (4 * t) ≤ 1 / 4 + -euclideanSq (z - c) / (4 * (2 * t)) := by
     have key : -euclideanSq (y - c) / (4 * t) ≤ -(euclideanSq (z - c) / 2 - ε ^ 2) / (4 * t) := by
@@ -707,18 +526,12 @@ theorem euclideanHeatKernel_le_of_lt {t ε : ℝ} (ht0 : 0 < t) (ht : ε ^ 2 ≤
 
 section Heat
 
-theorem heatSmooth_apply (t : ℝ) (ψ : Vec d → ℝ) (x : Vec d) :
-    heatSmooth t ψ x = ∫ y, euclideanHeatKernel t y * ψ (x - y) := by
-  simp only [heatSmooth, convolution_def, ContinuousLinearMap.lsmul_apply, smul_eq_mul]
-
 theorem heatSmooth_eq_integral_kernel_sub (t : ℝ) (ψ : Vec d → ℝ) (x : Vec d) :
     heatSmooth t ψ x = ∫ y, euclideanHeatKernel t (y - x) * ψ y := by
-  rw [heatSmooth_apply, ← integral_sub_left_eq_self
+  rw [heatSmooth_eq_integral, ← integral_sub_left_eq_self
     (fun y => euclideanHeatKernel t (y - x) * ψ y) volume x]
   refine integral_congr_ae (Eventually.of_forall fun y => ?_)
-  simp only [sub_sub_cancel_left]
-  rw [show euclideanHeatKernel t (-y) = euclideanHeatKernel t y by
-    unfold euclideanHeatKernel; rw [euclideanSq_neg]]
+  simp only [sub_sub_cancel_left, euclideanHeatKernel_neg]
 
 theorem heatSmooth_congr_ae {t : ℝ} {F G : Vec d → ℝ} (h : F =ᵐ[volume] G) :
     heatSmooth t F = heatSmooth t G := by
@@ -735,36 +548,17 @@ theorem measurable_heatSmooth_uncurry {α : Type*} [MeasurableSpace α] {F : α 
     Measurable (fun p : α × ℝ × Vec d => heatSmooth p.2.1 (F p.1) p.2.2) := by
   have hf : StronglyMeasurable (Function.uncurry fun (p : α × ℝ × Vec d) (y : Vec d) =>
       euclideanHeatKernel p.2.1 y * F p.1 (p.2.2 - y)) := by
-    have hK : Measurable (fun q : ℝ × Vec d => euclideanHeatKernel q.1 q.2) := by
-      unfold euclideanHeatKernel euclideanSq dot
-      fun_prop
     refine Measurable.stronglyMeasurable ?_
-    exact (hK.comp
+    exact (measurable_euclideanHeatKernel_uncurry.comp
       ((measurable_fst.comp (measurable_snd.comp measurable_fst)).prodMk measurable_snd)).mul
       (hF.comp ((measurable_fst.comp measurable_fst).prodMk
         ((measurable_snd.comp (measurable_snd.comp measurable_fst)).sub measurable_snd)))
   have h := hf.integral_prod_right (ν := volume)
   have heq : (fun p : α × ℝ × Vec d => heatSmooth p.2.1 (F p.1) p.2.2) =
       fun p => ∫ y, euclideanHeatKernel p.2.1 y * F p.1 (p.2.2 - y) :=
-    funext fun p => heatSmooth_apply _ _ _
+    funext fun p => heatSmooth_eq_integral _ _ _
   rw [heq]
   exact h.measurable
-
-theorem measurable_heatSmooth_prod {F : Vec d → ℝ} (hF : Measurable F) :
-    Measurable (fun p : ℝ × Vec d => heatSmooth p.1 F p.2) := by
-  have hK : Measurable (fun q : ℝ × Vec d => euclideanHeatKernel q.1 q.2) := by
-    unfold euclideanHeatKernel euclideanSq dot
-    fun_prop
-  have hf : StronglyMeasurable (Function.uncurry fun (p : ℝ × Vec d) (y : Vec d) =>
-      euclideanHeatKernel p.1 y * F (p.2 - y)) := by
-    refine Measurable.stronglyMeasurable ?_
-    exact (hK.comp ((measurable_fst.comp measurable_fst).prodMk measurable_snd)).mul
-      (hF.comp ((measurable_snd.comp measurable_fst).sub measurable_snd))
-  have heq : (fun p : ℝ × Vec d => heatSmooth p.1 F p.2) =
-      fun p => ∫ y, euclideanHeatKernel p.1 y * F (p.2 - y) :=
-    funext fun p => heatSmooth_apply _ _ _
-  rw [heq]
-  exact (hf.integral_prod_right (ν := volume)).measurable
 
 /-- **Jensen's inequality for the heat smoothing**:
 `(Φ(t) ∗ F)(x)² ≤ ∫ Φ(t, y - x) F(y)² dy`. -/
@@ -859,7 +653,7 @@ theorem lintegral_expWeight_mul_heatKernel_le {t : ℝ} (ht : 0 < t) (y : Vec d)
     have h1 := expWeight_le_mul_exp y x
     have h2 := euclideanHeatKernel_mul_exp_norm_le ht (y - x)
     have hk := euclideanHeatKernel_nonneg ht.le (y - x)
-    rw [euclideanHeatKernel_sub_comm (2 * t) x y]
+    rw [← neg_sub y x, euclideanHeatKernel_neg]
     calc expWeight x * euclideanHeatKernel t (y - x)
         ≤ expWeight y * Real.exp (euclideanNorm (y - x)) * euclideanHeatKernel t (y - x) :=
           mul_le_mul_of_nonneg_right h1 hk
@@ -957,14 +751,13 @@ theorem lintegral_expWeight_smallScales_le {m : ℕ} (hm : 0 < m) {τ : ℝ} (h�
   simp only [hHeq, hIeq]
   set I := ∫⁻ y, ENNReal.ofReal (expWeight y) * ENNReal.ofReal (F' y ^ 2) with hI
   set K : ℝ := 2 ^ ((d : ℝ) / 2) * Real.exp 2 with hK
-  have hHm : Measurable fun p : ℝ × Vec d => heatSmooth p.1 F' p.2 :=
-    measurable_heatSmooth_prod hF'm
+  have hHm : Measurable fun p : Vec d × ℝ => heatSmooth p.2 F' p.1 :=
+    (stronglyMeasurable_heatSmooth_uncurry hF'm).measurable
   have hmeas : Measurable fun p : Vec d × ℝ => ENNReal.ofReal (expWeight p.1) *
       (ENNReal.ofReal (p.2 ^ (m - 1)) * ENNReal.ofReal (heatSmooth p.2 F' p.1 ^ 2)) :=
     (ENNReal.measurable_ofReal.comp (measurable_expWeight.comp measurable_fst)).mul
       ((ENNReal.measurable_ofReal.comp (measurable_snd.pow_const _)).mul
-        (ENNReal.measurable_ofReal.comp ((hHm.comp (measurable_snd.prodMk measurable_fst)).pow_const
-          2)))
+        (ENNReal.measurable_ofReal.comp (hHm.pow_const 2)))
   have hpow : ∫⁻ t in Ioc 0 τ, ENNReal.ofReal (t ^ (m - 1)) = ENNReal.ofReal (τ ^ m / m) := by
     have hint : IntegrableOn (fun t : ℝ => t ^ (m - 1)) (Ioc 0 τ) :=
       (continuous_pow (m - 1)).integrableOn_Ioc
@@ -1296,7 +1089,7 @@ of the unit-ball energies of the correctors (Lemma A.4). -/
 theorem heatSmooth_rescaled_osBound (hd : 2 ≤ d) (hΛ : 1 < Λ) :
     ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ S : HomogenizationData P,
-      ∀ e : Vec d, euclideanNorm e < 1 → ∀ ε : ℝ, 0 < ε → ε < 1 / 2 →
+      ∀ e : Vec d, euclideanNorm e < 1 → ∀ ε : ℝ, 0 < ε →
       ∀ t : ℝ, ε ^ 2 ≤ t → ∀ x : Vec d,
         ∃ Z : CoefficientField d Λ → ℝ, OsBound P Z (2 + δ) C ∧ (∀ a, 0 ≤ Z a) ∧
           ∀ᵐ a ∂P, ∀ j : Fin d,
@@ -1314,7 +1107,7 @@ theorem heatSmooth_rescaled_osBound (hd : 2 ≤ d) (hΛ : 1 < Λ) :
   have hl : 0 < Real.log 2 ^ ((2 + δ) / 2)⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
   set θ : ℝ := A * (1 / Real.log 2 ^ ((2 + δ) / 2)⁻¹ + CE * κ / B) with hθ
   have hθ0 : 0 < θ := by positivity
-  refine ⟨δ, θ ^ (1 / 2 : ℝ), hδ, by positivity, fun P hP S e he ε hε hε2 t ht x => ?_⟩
+  refine ⟨δ, θ ^ (1 / 2 : ℝ), hδ, by positivity, fun P hP S e he ε hε t ht x => ?_⟩
   have := hP.1
   have hε2' : 0 < ε ^ 2 := by positivity
   have ht0 : 0 < t := hε2'.trans_le ht
@@ -1378,8 +1171,9 @@ theorem heatSmooth_rescaled_osBound (hd : 2 ≤ d) (hΛ : 1 < Λ) :
       (∀ᵐ y ∂(volume : Measure (Vec d)), F y ^ 2 ≤ A * (1 + columnEnergy S a (ε⁻¹ • y))) →
       |heatSmooth t F x| ≤ (A * (1 + Z₀ a)) ^ (1 / 2 : ℝ) := by
     intro F hFm hF
-    have hs := (ofReal_heatSmooth_sq_le_lintegral ht0 hFm x).trans ((lintegral_mono_ae (hF.mono fun y hy =>
-      mul_le_mul_right (ENNReal.ofReal_le_ofReal hy) _)).trans hkey)
+    have hs := (ofReal_heatSmooth_sq_le_lintegral ht0 hFm x).trans
+      ((lintegral_mono_ae (hF.mono fun y hy =>
+        mul_le_mul_right (ENNReal.ofReal_le_ofReal hy) _)).trans hkey)
     rw [ENNReal.ofReal_le_ofReal_iff (hY0 a)] at hs
     rw [← Real.sqrt_eq_rpow, ← Real.sqrt_sq_eq_abs]
     exact Real.sqrt_le_sqrt hs
@@ -1426,7 +1220,7 @@ theorem unitBall_gradient_osBound (hd : 2 ≤ d) (hΛ : 1 < Λ) :
       A * (B + unitBallColumnEnergy S z a) := by
     rw [← Real.sqrt_eq_rpow, Real.sq_sqrt (hY0 a)]
   have hV1 : volume (ball z 1) = ENNReal.ofReal B := by
-    rw [volume_ball_eq_volume_ball_zero]
+    rw [volume_ball_eq_zero_center]
     exact (ENNReal.ofReal_toReal (volume_ball_lt_top 0 1).ne).symm
   rw [hsq]
   calc ∫⁻ y in ball z 1, ENNReal.ofReal (euclideanSq ((S.corrector e).grad a y))

@@ -5,19 +5,19 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Interpolation
 /-!
 # Theorem 4.24: the per-point bounds (4.142), with the Meyers bound in place of (4.143)
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 4.24 (AKM 11391-11530). The book estimates
+Armstrong–Kuusi–Mourrat, Section 4.6, proof of Theorem 4.24. The book estimates
 `|(f_ε ∗ Φ(t, ·))(x)|` for `t ≥ ε²` by Theorem 4.1, (4.142), and uses the bound
 `O_{2+δ}(C)` of (4.143) with Lemma A.3 (ii) to keep an exponent above `2` below the critical
 weight. Without the mollifier `ζ_ε`, the Meyers estimate gives (4.143) at the scales `√t ≥ ε`.
 Here both inputs are stated in unrescaled form, at a centre `z` and a radius `ρ ≥ 1` (that is
 `ρ = √t/ε`), for the components `X_j = |∫ Φ_{z,ρ} ∂ⱼφ_e|` and
-`X'_j = |∫ Φ_{z,ρ} (a(e + ∇φ_e) − āe)_j|`, the components of D2a's `rescaledGradient` and
+`X'_j = |∫ Φ_{z,ρ} (a(e + ∇φ_e) − āe)_j|`, the components of `rescaledGradient` and
 `rescaledFlux`.
 
 * `heatKernel_component_critical`: (4.2)–(4.3) for the components, `X_j, X'_j ≤ O_s(C ρ^{-d/2})`
   for every `s ∈ (0, 2)`.
-* `heatKernel_component_meyers`: the Meyers bound `X_j, X'_j ≤ Z = O_{2+δ}(C)`, by Jensen and
-  Lemma A.4 on unit balls (the case `ε = 1` of `heatSmooth_rescaled_osBound`).
+* `heatKernel_component_meyers`: the Meyers bound `X_j, X'_j ≤ Z = O_{2+δ}(C)`, the case `ε = 1`
+  of `heatSmooth_rescaled_osBound` (Jensen and Lemma A.4 on unit balls).
 * `heatKernel_component_below`: for `λ ∈ (0, 1)`, `X_j, X'_j ≤ O_σ(C ρ^{-λd/2})` with
   `σ = 4(2 + δ)/(4 + δ(1 + λ)) > 2` (`two_lt_pointwiseExponent`), by Lemma A.3 (ii) between
   (4.2) at `s₁ = 4λ(2 + δ)/(4λ + δ(1 + λ)) < 2` and the Meyers bound.
@@ -166,82 +166,12 @@ theorem heatKernel_component_meyers (hd : 2 ≤ d) (hΛ : 1 < Λ) :
             |∫ y, heatKernel z ρ y *
               ((a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e) j| ≤
               Z a := by
-  obtain ⟨δ, CE, hδ, hCE, hE⟩ := unitBallColumnEnergy_osBound hd hΛ
-  have hσ : 1 ≤ (2 + δ) / 2 := by linarith
-  have hσ0 : 0 < (2 + δ) / 2 := by linarith
-  set B : ℝ := volume.real (ball (0 : Vec d) 1) with hBdef
-  have hB : 0 < B := ball_volume_pos_finite d 1 one_pos
-  set A : ℝ := 2 * Λ ^ 2 with hAdef
-  have hA : 0 < A := by positivity
-  set κ : ℝ := Real.exp (1 / 4) * 2 ^ ((d : ℝ) / 2) with hκ
-  have hκ0 : 0 < κ := by positivity
-  have hl : 0 < Real.log 2 ^ ((2 + δ) / 2)⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
-  set θ : ℝ := A * (1 / Real.log 2 ^ ((2 + δ) / 2)⁻¹ + CE * κ / B) with hθ
-  have hθ0 : 0 < θ := by positivity
-  refine ⟨δ, θ ^ (1 / 2 : ℝ), hδ, by positivity, fun P hP S e he z ρ hρ => ?_⟩
-  have := hP.1
-  have ht : (1 : ℝ) ^ 2 ≤ ρ ^ 2 := by nlinarith
-  have ht0 : 0 < ρ ^ 2 := by nlinarith
-  obtain ⟨hEo, hEae⟩ := hE P hP S
-  let w : Vec d → ℝ := fun y => euclideanHeatKernel (ρ ^ 2) (y - z)
-  let W : Vec d → ℝ := fun y => κ * euclideanHeatKernel (2 * ρ ^ 2) (y - z)
-  have hWm : Measurable W := measurable_const.mul
-    ((contDiff_euclideanHeatKernel (2 * ρ ^ 2)).continuous.measurable.comp
-      (measurable_id.sub_const z))
-  have hW0 : ∀ y, 0 < W y := fun y =>
-    mul_pos hκ0 (euclideanHeatKernel_pos (by positivity) _)
-  have hWi : Integrable W :=
-    ((integrable_euclideanHeatKernel (d := d) (by positivity : 0 < 2 * ρ ^ 2)).comp_sub_right
-      z).const_mul κ
-  have hWint : ∫ y, W y = κ := by
-    change ∫ y, κ * euclideanHeatKernel (2 * ρ ^ 2) (y - z) = _
-    rw [integral_const_mul,
-      integral_sub_right_eq_self (fun y => euclideanHeatKernel (2 * ρ ^ 2) y) z,
-      integral_euclideanHeatKernel (by positivity), mul_one]
-  have hwW : ∀ y y', euclideanNorm (y - y') < 1 → w y ≤ W y' := fun y y' h =>
-    euclideanHeatKernel_le_of_lt ht0 ht z y y' h
-  obtain ⟨Z₀, hZ₀, hZ₀0, hZ₀ae⟩ := osBound_lintegral_weight_of_unitBall (P := P)
-    (U := columnEnergy S) (measurable_columnEnergy_apply S)
-    hσ (measurable_unitBallColumnEnergy S) (unitBallColumnEnergy_nonneg S) hEo
-    (hEae.mono fun a ha z => (ha z).le) hWm hW0 hWi hwW
-  rw [hWint] at hZ₀
-  have hconst : OsBound P (fun _ => (1 : ℝ)) ((2 + δ) / 2) (1 / Real.log 2 ^ ((2 + δ) / 2)⁻¹) :=
-    osBound_of_le_const measurable_const hσ0 one_pos (Eventually.of_forall fun _ => le_rfl)
-  have hY : OsBound P (fun a => A * (1 + Z₀ a)) ((2 + δ) / 2) θ :=
-    (osBound_add hconst hZ₀ hσ).const_mul hA
-  have hY0 : ∀ a, 0 ≤ A * (1 + Z₀ a) := fun a =>
-    mul_nonneg hA.le (add_nonneg zero_le_one (hZ₀0 a))
-  have hexp : (2 + δ) / 2 / (1 / 2) = 2 + δ := by ring
-  refine ⟨fun a => (A * (1 + Z₀ a)) ^ (1 / 2 : ℝ), ?_, fun a => Real.rpow_nonneg (hY0 a) _, ?_⟩
-  · have h := hY.rpow hY0 (by norm_num : (0 : ℝ) < 1 / 2)
-    rwa [hexp] at h
-  filter_upwards [hZ₀ae, ae_sq_le_columnEnergy hd hΛ hP S he] with a h1 h2 j
-  have hgm : Measurable fun y : Vec d => euclideanHeatKernel (ρ ^ 2) (y - z) :=
-    (contDiff_euclideanHeatKernel (ρ ^ 2)).continuous.measurable.comp (measurable_id.sub_const z)
-  have hrw := lintegral_weight_rescaled_eq hgm one_pos (columnEnergy_nonneg S a) hA.le
-  simp only [inv_one, one_smul, one_pow, one_mul] at hrw
-  have hkey : ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel (ρ ^ 2) (y - z)) *
-      ENNReal.ofReal (A * (1 + columnEnergy S a y)) ≤ ENNReal.ofReal (A * (1 + Z₀ a)) := by
-    rw [hrw, lintegral_euclideanHeatKernel_sub ht0 z, ENNReal.ofReal_mul hA.le,
-      ENNReal.ofReal_add zero_le_one (hZ₀0 a), ENNReal.ofReal_one]
-    exact mul_le_mul_right (add_le_add_right h1 _) _
-  have hbound : ∀ F : Vec d → ℝ, AEStronglyMeasurable F volume →
-      (∀ᵐ y ∂(volume : Measure (Vec d)), F y ^ 2 ≤ A * (1 + columnEnergy S a y)) →
-      |∫ y, heatKernel z ρ y * F y| ≤ (A * (1 + Z₀ a)) ^ (1 / 2 : ℝ) := by
-    intro F hFm hF
-    rw [integral_heatKernel_mul_eq_heatSmooth]
-    have hs := (ofReal_heatSmooth_sq_le_lintegral ht0 hFm z).trans
-      ((lintegral_mono_ae (hF.mono fun y hy =>
-        mul_le_mul_right (ENNReal.ofReal_le_ofReal hy) _)).trans hkey)
-    rw [ENNReal.ofReal_le_ofReal_iff (hY0 a)] at hs
-    rw [← Real.sqrt_eq_rpow, ← Real.sqrt_sq_eq_abs]
-    exact Real.sqrt_le_sqrt hs
-  have hgr := aestronglyMeasurable_rescaledGradient S e 1 j a
-  have hfl := aestronglyMeasurable_rescaledFlux S e one_pos j a
-  rw [rescaledGradient_one] at hgr
-  rw [rescaledFlux_one] at hfl
-  exact ⟨hbound _ hgr (h2.mono fun y hy => (hy.2 j).1),
-    hbound _ hfl (h2.mono fun y hy => (hy.2 j).2)⟩
+  obtain ⟨δ, C, hδ, hC, h⟩ := heatSmooth_rescaled_osBound hd hΛ
+  refine ⟨δ, C, hδ, hC, fun P hP S e he z ρ hρ => ?_⟩
+  obtain ⟨Z, hZ, hZ0, hZae⟩ := h P hP S e he 1 one_pos (ρ ^ 2) (by nlinarith) z
+  refine ⟨Z, hZ, hZ0, hZae.mono fun a ha j => ?_⟩
+  simpa only [integral_heatKernel_mul_eq_heatSmooth, rescaledGradient_one, rescaledFlux_one]
+    using ha j
 
 /-! ## Below the critical shape -/
 

@@ -7,10 +7,11 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.VectorWhiteNoise
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 5.1, equations (5.9)–(5.12) and Definition 5.8.
 
-For `f ∈ L²(ℝᵈ; ℝᵈ)` and a matrix `ā`, the function `u ∈ H¹(ℝᵈ)` solving `-∇·ā∇u = -∇·f` in
-`ℝᵈ` (5.11) gives `P_ā f = ∇u`. This is stated as a relation, `IsHelmholtzProjection ā f G`,
-which says that `G = ∇u` for an `H¹(ℝᵈ)` function `u` with `∇·(ā∇u - f) = 0` in the sense of
-distributions. A gradient Gaussian free field associated with `ā` and `Q` is a family of real
+For `f ∈ L²(ℝᵈ; ℝᵈ)` and a matrix `ā`, the function `u` with `∇u ∈ L²(ℝᵈ)` solving
+`-∇·ā∇u = -∇·f` in `ℝᵈ` (5.11) gives `P_ā f = ∇u`. This is stated as a relation,
+`IsHelmholtzProjection ā f G`, which says that `G ∈ L²` is the weak gradient of a locally
+integrable `u` with `∇·(ā∇u - f) = 0` in the sense of distributions. The space of (5.11) is the
+homogeneous one: `u` itself need not be in `L²(ℝᵈ)`, and for some `f ∈ L²` no solution is. A gradient Gaussian free field associated with `ā` and `Q` is a family of real
 random variables `∇(f)`, `f ∈ L²(ℝᵈ; ℝᵈ)`, linear almost surely, with `∇(f)` a centered Gaussian of
 variance `∫ (P_ā f) · Q (P_ā f)` (`IsGradientGFF`).
 -/
@@ -24,10 +25,12 @@ namespace QSH.WhiteNoise
 
 variable {d : ℕ}
 
-/-- `G = P_ā f` (equations (5.9)–(5.11)): there is `u ∈ H¹(ℝᵈ)` with `∇u = G` which solves
-`-∇·ā∇u = -∇·f` in `ℝᵈ`, that is, `∇·(ā∇u - f) = 0` in the sense of distributions. -/
+/-- `G = P_ā f` (equations (5.9)–(5.11)): `G ∈ L²(ℝᵈ)` is the weak gradient of a locally
+integrable `u` which solves `-∇·ā∇u = -∇·f` in `ℝᵈ`, that is, `∇·(ā∇u - f) = 0` in the sense of
+distributions. The function `u` is in the homogeneous space `Ḣ¹(ℝᵈ)`, not necessarily in
+`L²(ℝᵈ)`. -/
 def IsHelmholtzProjection (a : Mat d) (f G : Vec d → Vec d) : Prop :=
-  ∃ u : Vec d → ℝ, H1 Set.univ u G ∧
+  ∃ u : Vec d → ℝ, HasWeakGradient Set.univ u G ∧ MemLp G 2 volume ∧
     HasWeakDivergence Set.univ (fun x => a.mulVec (G x) - f x) (fun _ => 0)
 
 /-- A `d`-dimensional gradient Gaussian free field on `ℝᵈ` associated with `ā` and `Q`

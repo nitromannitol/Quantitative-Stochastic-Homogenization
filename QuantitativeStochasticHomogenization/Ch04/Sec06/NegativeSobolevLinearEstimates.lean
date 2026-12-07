@@ -245,7 +245,8 @@ theorem gradientAverages_linearize (S : HomogenizationData P) (hint : AveragesIn
         (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2))))
     {e : Vec d} (he : euclideanNorm e < 1) (z : Vec d) {r : ℝ} (hr : 1 ≤ r) :
     (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • (S.linearize.corrector e).grad a y)) ∧
-      OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • (S.linearize.corrector e).grad a y))
+      OsBound P
+        (fun a => euclideanNorm (∫ y, heatKernel z r y • (S.linearize.corrector e).grad a y))
         1 (2 * Cl * r ^ (-(d : ℝ) / 2)) :=
   gradientAverages_linearize_at S hint hCl hlin he z hr
 
@@ -386,11 +387,12 @@ theorem unitScaleEnergyConstant_pos (hd : 1 ≤ d) {C : ℝ} (hC : 0 < C) :
   exact Real.sqrt_pos.mpr (mul_pos (by positivity)
     (inv_pos.mpr (Real.rpow_pos_of_pos (by positivity) _)))
 
-/-- **The Gaussian energy of `e + ∇φ_e(ε⁻¹ ·)` at the unit scale** for `S.linearize`, from the energy
-bound below the scale at the exponent `t d/2`: its square root is at most `B X^{d/2}` with `X` the
-scale at the origin, which is `O_t(B C^{d/2})`. -/
+/-- **The Gaussian energy of `e + ∇φ_e(ε⁻¹ ·)` at the unit scale** for `S.linearize`, from the
+energy bound below the scale at the exponent `t d/2`: its square root is at most `B X^{d/2}` with
+`X` the scale at the origin, which is `O_t(B C^{d/2})`. -/
 theorem unitScaleEnergy_of_energyBound_at {t : ℝ} (hd : 1 ≤ d)
-    (S : HomogenizationData P) {CN : ℝ} (hN : GaussianEnergyBound P S (t * ((d : ℝ) / 2)) CN) {e : Vec d} (he : euclideanNorm e < 1)
+    (S : HomogenizationData P) {CN : ℝ} (hN : GaussianEnergyBound P S (t * ((d : ℝ) / 2)) CN)
+    {e : Vec d} (he : euclideanNorm e < 1)
     {ε : ℝ} (hε : 0 < ε) (hε2 : ε < 1 / 2) :
     ∃ R : CoefficientField d Λ → ℝ,
       OsBound P R t (unitScaleEnergyConstant d CN * CN ^ ((d : ℝ) / 2)) ∧
@@ -467,9 +469,9 @@ theorem unitScaleEnergy_of_energyBound_at {t : ℝ} (hd : 1 ≤ d)
         congr 2
         ring
 
-/-- **The Gaussian energy of `e + ∇φ_e(ε⁻¹ ·)` at the unit scale** for `S.linearize`, from the energy
-bound below the scale at the exponent `d/2`: its square root is at most `B X^{d/2}` with `X` the
-scale at the origin, which is `O_1(B C^{d/2})`. -/
+/-- **The Gaussian energy of `e + ∇φ_e(ε⁻¹ ·)` at the unit scale** for `S.linearize`, from the
+energy bound below the scale at the exponent `d/2`: its square root is at most `B X^{d/2}` with
+`X` the scale at the origin, which is `O_1(B C^{d/2})`. -/
 theorem unitScaleEnergy_of_energyBound (hd : 1 ≤ d) (S : HomogenizationData P) {CN : ℝ}
     (hN : GaussianEnergyBound P S ((d : ℝ) / 2) CN) {e : Vec d} (he : euclideanNorm e < 1)
     {ε : ℝ} (hε : 0 < ε) (hε2 : ε < 1 / 2) :

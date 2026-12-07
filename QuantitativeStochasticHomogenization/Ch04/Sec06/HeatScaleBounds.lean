@@ -233,8 +233,8 @@ theorem inv_sqrt_two_mul_pow_le {s : ℝ} (hs : 0 < s) (k : ℕ) :
 
 /-- **The per-scale estimate from the Gaussian energy and the Gaussian averages** at the stochastic
 exponent `t ∈ (0, 2)`: if the Gaussian `L²` norm of `F` is `O_t(C₁)` and the Gaussian averages
-`A_τ(F)(u)` are `O_t(C₂ ε^{d/2} τ^{-d/4})` at every center for `ε² ≤ τ ≤ 1/2`, then `F` satisfies the
-per-scale estimate. -/
+`A_τ(F)(u)` are `O_t(C₂ ε^{d/2} τ^{-d/4})` at every center for `ε² ≤ τ ≤ 1/2`, then `F` satisfies
+the per-scale estimate. -/
 theorem heatScaleEstimate_of_gaussian_at {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (hd : 1 ≤ d) {t : ℝ} (ht : 0 < t) (ht2 : t < 2) (n : ℕ)
     {F : Ω → Vec d → ℝ}
@@ -413,8 +413,9 @@ theorem heatScaleEstimate_of_gaussian_at {Ω : Type*} [MeasurableSpace Ω] {P : 
         (Real.rpow_nonneg (hV0 s a) _)
 
 /-- **The per-scale estimate from the Gaussian energy and the Gaussian averages**: if the Gaussian
-`L²` norm of `F` is `O_1(C₁)` and the Gaussian averages `A_t(F)(u)` are `O_1(C₂ ε^{d/2} t^{-d/4})` at
-every center for `ε² ≤ t ≤ 1/2`, then `F` satisfies the per-scale estimate. -/
+`L²` norm of `F` is `O_1(C₁)` and the Gaussian averages `A_t(F)(u)` are
+`O_1(C₂ ε^{d/2} t^{-d/4})` at every center for `ε² ≤ t ≤ 1/2`, then `F` satisfies the per-scale
+estimate. -/
 theorem heatScaleEstimate_of_gaussian {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (hd : 1 ≤ d) (n : ℕ) {F : Ω → Vec d → ℝ}
     (hFm : Measurable (Function.uncurry F)) {ε C₁ C₂ : ℝ} (hε : 0 < ε) (hC₁ : 0 < C₁)
@@ -425,7 +426,8 @@ theorem heatScaleEstimate_of_gaussian {Ω : Type*} [MeasurableSpace Ω] {P : Mea
     (hR : ∀ᵐ a ∂P, (∫⁻ x, ‖F a x‖ₑ ^ (2 : ℝ) *
       ENNReal.ofReal (Real.exp (-(‖x‖ ^ 2) / 32))) ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a))
     (hA : ∀ t : ℝ, ε ^ 2 ≤ t → t ≤ 1 / 2 → ∀ u,
-      OsBound P (fun a => |heatAverage t (F a) u|) 1 (C₂ * ε ^ ((d : ℝ) / 2) * t ^ (-(d : ℝ) / 4))) :
+      OsBound P (fun a => |heatAverage t (F a) u|) 1
+        (C₂ * ε ^ ((d : ℝ) / 2) * t ^ (-(d : ℝ) / 4))) :
     HeatScaleEstimate P n F
       (heatScaleCoefficient d n * ((C₁ + gaussSquareConstant d * C₂) * 2 ^ ((d : ℝ) / 4))) ε :=
   heatScaleEstimate_of_gaussian_at hd one_pos one_lt_two n hFm hε hC₁ hC₂ hFg hRo hR hA

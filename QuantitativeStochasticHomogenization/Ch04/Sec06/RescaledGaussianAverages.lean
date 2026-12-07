@@ -147,7 +147,8 @@ theorem negativeSobolevCorrector_of_averagesAt {t : ℝ} (ht : 1 ≤ t) (ht2 : t
   have hεi : ε⁻¹ ≠ 0 := inv_ne_zero hε.ne'
   constructor
   · refine ⟨fun a x => (S.corrector e).grad a (ε⁻¹ • x) j, ?_, fun a => ae_eq_refl _, hGe,
-      fun τ hτ _ u => osBound_abs_heatAverage_rescaled_at (S.corrector e).measurable_grad hE1 hε j hτ u⟩
+      fun τ hτ _ u =>
+        osBound_abs_heatAverage_rescaled_at (S.corrector e).measurable_grad hE1 hε j hτ u⟩
     exact (measurable_pi_apply j).comp ((S.corrector e).measurable_grad.comp
       (measurable_fst.prodMk (measurable_snd.const_smul ε⁻¹)))
   · refine ⟨fun a x => Fl a (ε⁻¹ • x) j, ?_, fun a => ?_, hFe,

@@ -90,17 +90,17 @@ declaration and module. By chapter:
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 4 |
+| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 1 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
-| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 8 |
+| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 10 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **126** | **27** |
+| | **Total** | **226** | **127** | **28** |
 
 **Proved.**
 
@@ -127,6 +127,7 @@ declaration and module. By chapter:
   identity (6.27) and the bound (6.29)), Lemma 6.8, Lemma 6.9, Lemma 6.13 (the boundary layer test function) and
   Lemma 6.14 (the `L^q` bound on the boundary layer, with the case of the trace theorem B.15 that it uses), and
   Proposition 6.18 (the Dirichlet boundary layer estimate, in deterministic form).
+- **Chapter 7.** Proposition 7.3 (the interior `W^{1,p}` estimate for coefficients close to a constant matrix).
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
   10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
@@ -164,8 +165,10 @@ declaration and module. By chapter:
   orders of Theorem 3.8 remains open.
 - **Chapter 4.** Theorem 4.6 is in progress: parts (i)–(iii) are proved with constants chosen
   before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. Theorem 4.1 is in progress:
-  (4.2) and (4.3) are proved for every `s < 2`, and (4.4) for `s < 1`; (4.5), (4.6) and (4.7) with
-  `log` in place of `log^{1/2}` are approved for the book's route. Lemma 4.22 is in
+  (4.2) and (4.3) are proved for every `s < 2`, (4.4) for `s < 1`, (4.5) for `d ≥ 3`, (4.6), and
+  (4.7) with `log` in place of `log^{1/2}`; (4.4) for `s ≥ 1` and (4.7) with `log^{1/2}` are open.
+  Theorem 4.24 is in progress: (4.126) with `p = 2` is proved for every integer order, at every
+  `s < 2` above `d/2`, with `O_{2+δ}` below `d/2`, and with `|log ε|^{1/2}` at `d/2`. Lemma 4.22 is in
   progress: it is proved when the construction exponent lies below the exponent of the fluctuation
   estimate. Lemma 4.25 is in progress: it is proved for `α ≤ d/2`, with (4.138) for `s < 1`, and in
   a variational form at `α = d`; for `α > d/2` the book's proof has a wrong step, (4.140), and the

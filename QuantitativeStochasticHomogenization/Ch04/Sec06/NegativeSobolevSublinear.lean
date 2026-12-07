@@ -364,7 +364,8 @@ end Fields
 /-! ## The frozen statement -/
 
 /-- **(4.126) from the commutator estimate (4.34) and the linear estimate** at the stochastic
-exponent `t ∈ [1, 2)` and the spatial exponent `d/2`, with constants depending only on `d` and `Λ`. -/
+exponent `t ∈ [1, 2)` and the spatial exponent `d/2`, with constants depending only on `d` and
+`Λ`. -/
 theorem negativeSobolevCorrector_of_commutator_linearAt {t : ℝ} (ht : 1 ≤ t) (ht2 : t < 2)
     (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ Cc Cl : ℝ, 0 < Cc ∧ 0 < Cl ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →

@@ -23,8 +23,9 @@ namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **(4.126) at every `s ∈ (0, 2)`**: the frozen statement `Frozen.negativeSobolevCorrector` with `OsBound P Z 1`
-replaced by `OsBound P Z s`; the datum `S` is chosen after the constant and the law, as in the frozen statement. -/
+/-- **(4.126) at every `s ∈ (0, 2)`**: the frozen statement `Frozen.negativeSobolevCorrector`
+with `OsBound P Z 1` replaced by `OsBound P Z s`; the datum `S` is chosen after the constant and
+the law, as in the frozen statement. -/
 def NegativeSobolevCorrectorAt : Prop :=
   ∀ (d : ℕ), 2 ≤ d → ∀ Λ s : ℝ, 1 < Λ → 0 < s → s < 2 → ∀ m : ℕ, (d : ℝ) / 2 < m →
     ∃ C : ℝ, 0 < C ∧
