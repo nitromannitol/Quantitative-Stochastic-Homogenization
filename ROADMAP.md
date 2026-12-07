@@ -298,7 +298,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.11 | Quantitative two-scale expansion for the Dirichlet problem | in progress (statement `theorem_6_11_statement`, module `Ch06/Sec03/Statements.lean`, deterministic, with `X_{ε,p}` on `U` and the factor `1 + X_{ε,p}` (erratum); random form `theorem_6_11_random_statement`; see CORRESPONDENCE.md) |
+| Theorem 6.11 | Quantitative two-scale expansion for the Dirichlet problem | in progress (statement `theorem_6_11_statement`, module `Ch06/Sec03/Statements.lean`, deterministic, with `X_{ε,p}` on `U` and the factor `1 + X_{ε,p}` (erratum); random form `theorem_6_11_random_statement`; proved so far: the existence of the boundary layer solution `v^ε` (`Ch06/Sec03/BoundaryLayerSolution.lean`) and (6.56) in the corrected form, `estimate_6_56` (`Ch06/Sec03/Estimate656.lean`); see CORRESPONDENCE.md) |
 | Lemma 6.13 |  | in progress (statement `lemma_6_13_statement`, module `Ch06/Sec03/Statements.lean`, deterministic, `Z_ε` the explicit function `boundaryLayerZ` of the correctors; random form `lemma_6_13_random_statement`; see CORRESPONDENCE.md) |
 | Lemma 6.14 |  | in progress (statement `lemma_6_14_statement`, module `Ch06/Sec03/Statements.lean`; see CORRESPONDENCE.md) |
 | Theorem 6.15 | Quantitative two-scale expansion for the Neumann problem | in progress (statement `theorem_6_15_statement`, module `Ch06/Sec03/Statements.lean`, deterministic, weak form; random form `theorem_6_15_random_statement`; see CORRESPONDENCE.md) |
