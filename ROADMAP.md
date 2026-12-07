@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 125 of them are proved or defined and 27 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 126 of them are proved or defined and 27 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -22,7 +22,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 17 | 5 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 4 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **125** | **27** |
+| | **Total** | **226** | **126** | **27** |
 
 ## Front matter
 
@@ -206,7 +206,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 4.19 | Multiscale Poincaré inequality, heat kernel version | not started |
+| Lemma 4.19 | Multiscale Poincaré inequality, heat kernel version | proved (`lemma_4_19`, (4.72) for the heat extension `w(t) = Φ(t) ∗ f` of every `f` with `∫ Ψ_R f² < ∞`, `Ch04/Sec04/Lemma419.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.20 |  | not started (for Lemma 4.21 it is replaced by the finite-ball observation (`finiteBallObservation_of_compactTests`) from the estimate with compact tests, a deterministic finite-ball estimate above a random radius with tests chosen for each law, which is proved from the first-order and flux correctors (`compactTestFiniteBall`); see CORRESPONDENCE.md) |
 | Lemma 4.21 |  | proved, on the classes of laws with the linear estimate at an exponent above the construction exponent, with constants chosen before the law (`uniformLinearSlopeEstimates_holds`), and (5.85): the frozen statement E6 with no hypothesis (`localizedEnergy_holds`); the single-slope estimate from the excess decay of one slope in high contrast (`ballExcessDecay`), the observation of the smoothed correctors (`smoothedCorrectorObservation_of_gaussianGradient`) and the finite-ball observation (`slopeEstimateOnClass_of_linear_finiteBall`), the finite-ball observation from the estimate with compact tests (`finiteBallObservation_of_compactTests`, `compactTestFiniteBall`), and (5.85) from the single-slope estimate (`localizedEnergy_of_linearSlope`, `localizedEnergy_of_compactTests`); see CORRESPONDENCE.md |
 | Lemma 4.22 |  | in progress: the deterministic form (`abs_J1Heat_sub_localizedJ1_le`, from the approximation property of Lemma 4.21 and (4.104)), and the stochastic bound as (5.85), the frozen statement E6 with no hypothesis (`localizedEnergy_holds`), for `s ∈ (1, 2)` and `d(1+δ)/2 < γ < d/s ∧ (d(1+δ)/2 + δ)`, with the construction exponent `α` chosen with the constants; the case where the construction exponent `α` lies strictly below the exponent `β` of `Fluc(s, β)`, with `β ≤ d/2`, `s ∈ (1, 2)` and `r ≥ 2`, for every localized family with the chosen constants and constants chosen before the law (`lemma_4_22`, module `Ch05/Sec04/Lemma422.lean`); the book's statement (`α = β`, every `s`) remains open; see CORRESPONDENCE.md |
