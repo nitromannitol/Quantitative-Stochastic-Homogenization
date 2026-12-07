@@ -230,6 +230,120 @@ theorem Lemma536Event.lemma536Pairing_eq (h : Lemma536Event S e a) (hr : 0 < r)
   unfold lemma536Pairing
   simp only [hv, hb]
 
+/-- **(5.131)–(5.134) on the event**: `|pairing| ≤ ∫ |∇ψ(x)| N(x) H_r(x) dx`, with the versions of
+`N` and `H_r`, if `(1 + ‖x‖)^{-(d+1)} N(x)` is integrable. -/
+theorem Lemma536Event.abs_lemma536Pairing_le (hΛ : 1 < Λ) (h : Lemma536Event S e a) (hr : 0 < r)
+    {ψ : Vec d → ℝ} (hψ : ContDiff ℝ 1 ψ) {K : ℝ} (hK : DecaysAtInfinity ψ K) {Cb : ℝ}
+    (hCb : ∀ x, coarseFluxDefect a S.homogenized x r ≤ Cb)
+    (hN : Integrable fun x => lemma536Weight x * lemma536NormVersion S e r x a) :
+    |lemma536Pairing S e r ψ a| ≤ ∫ x, euclideanNorm (gradient ψ x) *
+      (lemma536NormVersion S e r x a * coarseFluxDefectVersion S S.homogenized x r a) := by
+  have hΛ0 : 0 ≤ Λ := by linarith
+  obtain ⟨u, hu⟩ := h.corrected.2 e
+  have hint := fun x => fun i => h.energy i x r hr
+  rw [h.lemma536Pairing_eq hr ψ]
+  set A := S.homogenized with hA
+  -- the versions at every centre
+  have hFl : ∀ x, (∫ y, heatKernel x r y • (a y).mulVec (u.grad y)) =
+      lemma536FluxVersion S e r x a := fun x => by
+    rw [lemma536FluxVersion, ← integral_heatKernel_smul_flux_correctedField S x hr (hint x) e]
+    exact integral_congr_ae (hu.mono fun y hy => by simp only [hy])
+  have hAv : ∀ x, (∫ y, heatKernel x r y • u.grad y) = lemma536AverageVersion S e r x a :=
+    fun x => by
+      rw [lemma536AverageVersion, ← integral_heatKernel_smul_correctedField S x hr (hint x) e]
+      exact integral_congr_ae (hu.mono fun y hy => by simp only [hy])
+  have hEn : ∀ x, Real.sqrt (∫ y, heatKernel x r y * euclideanSq (u.grad y)) =
+      lemma536NormVersion S e r x a := fun x => by
+    rw [lemma536NormVersion,
+      ← integral_heatKernel_mul_euclideanSq_correctedField S x hr (hint x) e]
+    congr 1
+    exact integral_congr_ae (hu.mono fun y hy => by simp only [hy])
+  have hdef : ∀ x, euclideanNorm (lemma536FluxVersion S e r x a -
+      (A + coarsenedCoefficientVersion S A x r a).mulVec (lemma536AverageVersion S e r x a)) ≤
+      lemma536NormVersion S e r x a * coarseFluxDefectVersion S A x r a := fun x => by
+    have := u.euclideanNorm_flux_sub_le_coarseFluxDefect hΛ.le A x hr
+    rwa [hFl, hAv, hEn, coarsenedCoefficient_eq_version S A x hr (hint x) h.corrected,
+      h.coarseFluxDefect_eq hr A x] at this
+  have hFlb : ∀ x, euclideanNorm (lemma536FluxVersion S e r x a) ≤
+      Λ * lemma536NormVersion S e r x a := fun x => by
+    have h2 : Integrable fun y => heatKernel x r y * euclideanNorm (u.grad y) ^ 2 := by
+      simpa only [euclideanNorm_sq] using u.integrable_heatKernel_mul_euclideanSq_grad hΛ.le x hr
+    have := euclideanNorm_integral_heatKernel_smul_mulVec_le a hΛ0 x hr u.aemeasurable_grad h2
+    simp only [euclideanNorm_sq] at this
+    rwa [hFl, hEn] at this
+  -- measurability in the centre
+  have hFlm : Measurable fun x => lemma536FluxVersion S e r x a :=
+    by simpa only [Function.comp_def] using
+      (measurable_lemma536FluxVersion_uncurry S e r).comp (measurable_prodMk_left (x := a))
+  have hNm : Measurable fun x => lemma536NormVersion S e r x a :=
+    by simpa only [Function.comp_def] using
+      (measurable_lemma536NormVersion_uncurry S e r).comp (measurable_prodMk_left (x := a))
+  have hHm : Measurable fun x => coarseFluxDefectVersion S A x r a :=
+    by simpa only [Function.comp_def] using
+      (measurable_coarseFluxDefectVersion_uncurry S A r).comp (measurable_prodMk_left (x := a))
+  have hMm : Measurable fun x =>
+      (A + coarsenedCoefficientVersion S A x r a).mulVec (lemma536AverageVersion S e r x a) :=
+    by simpa only [Function.comp_def] using
+      (measurable_mulVec_version_uncurry S e r A).comp (measurable_prodMk_left (x := a))
+  have hgc := continuous_gradient_of_contDiff hψ
+  obtain ⟨B, hB0, hB⟩ := hK.exists_gradient_le hψ
+  -- (5.133)
+  have hF : Integrable fun x => lemma536Weight x *
+      euclideanNorm (∫ y, heatKernel x r y • (a y).mulVec (u.grad y)) := by
+    simp only [hFl]
+    refine (hN.const_mul Λ).mono' ?_ (Eventually.of_forall fun x => ?_)
+    · exact integrable_lemma536Weight.aestronglyMeasurable.mul
+        (continuous_euclideanNorm'.measurable.comp hFlm).aestronglyMeasurable
+    · have hw := lemma536Weight_pos x
+      have h0 : 0 ≤ lemma536Weight x * euclideanNorm (lemma536FluxVersion S e r x a) :=
+        mul_nonneg hw.le (Real.sqrt_nonneg _)
+      rw [Real.norm_eq_abs, abs_of_nonneg h0]
+      calc lemma536Weight x * euclideanNorm (lemma536FluxVersion S e r x a)
+          ≤ lemma536Weight x * (Λ * lemma536NormVersion S e r x a) :=
+            mul_le_mul_of_nonneg_left (hFlb x) hw.le
+        _ = Λ * (lemma536Weight x * lemma536NormVersion S e r x a) := by ring
+  obtain ⟨h1i, h10⟩ := u.integral_dot_gradient_heat_average_flux_eq_zero hΛ.le hr hψ hK hF
+  simp only [hFl] at h1i h10
+  -- the defect term
+  set D : Vec d → ℝ := fun x => dot (gradient ψ x) (lemma536FluxVersion S e r x a -
+    (A + coarsenedCoefficientVersion S A x r a).mulVec (lemma536AverageVersion S e r x a))
+    with hD
+  have hDb : ∀ x, |D x| ≤ euclideanNorm (gradient ψ x) *
+      (lemma536NormVersion S e r x a * coarseFluxDefectVersion S A x r a) := fun x =>
+    (abs_dot_le _ _).trans (mul_le_mul_of_nonneg_left (hdef x) (Real.sqrt_nonneg _))
+  have hR : Integrable fun x => euclideanNorm (gradient ψ x) *
+      (lemma536NormVersion S e r x a * coarseFluxDefectVersion S A x r a) := by
+    refine (hN.const_mul (B * Cb)).mono' ?_ (Eventually.of_forall fun x => ?_)
+    · exact (continuous_euclideanNorm'.comp hgc).aestronglyMeasurable.mul
+        (hNm.mul hHm).aestronglyMeasurable
+    · have hH0 := coarseFluxDefectVersion_nonneg S A x r a
+      have hHC : coarseFluxDefectVersion S A x r a ≤ Cb := by
+        rw [← h.coarseFluxDefect_eq hr A x]
+        exact hCb x
+      have hN0 : 0 ≤ lemma536NormVersion S e r x a := Real.sqrt_nonneg _
+      have hg0 : 0 ≤ euclideanNorm (gradient ψ x) := Real.sqrt_nonneg _
+      have hw := lemma536Weight_pos x
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hg0 (mul_nonneg hN0 hH0))]
+      calc euclideanNorm (gradient ψ x) *
+            (lemma536NormVersion S e r x a * coarseFluxDefectVersion S A x r a)
+          ≤ (B * lemma536Weight x) * (lemma536NormVersion S e r x a * Cb) :=
+            mul_le_mul (hB x) (mul_le_mul_of_nonneg_left hHC hN0) (by positivity)
+              (by positivity)
+        _ = B * Cb * (lemma536Weight x * lemma536NormVersion S e r x a) := by ring
+  have hDi : Integrable D :=
+    hR.mono' (aemeasurable_dot hgc.measurable.aemeasurable
+      (hFlm.sub hMm).aemeasurable).aestronglyMeasurable
+      (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact hDb x)
+  -- the split
+  have hsplit : ∀ x, dot (gradient ψ x)
+      ((A + coarsenedCoefficientVersion S A x r a).mulVec (lemma536AverageVersion S e r x a)) =
+      dot (gradient ψ x) (lemma536FluxVersion S e r x a) - D x := fun x => by
+    simp only [hD, dot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+    ring
+  simp only [hsplit]
+  rw [integral_sub h1i hDi, h10, zero_sub, abs_neg]
+  exact abs_integral_le_integral_abs.trans (integral_mono hDi.abs hR hDb)
+
 end Versions
 
 end QSH
