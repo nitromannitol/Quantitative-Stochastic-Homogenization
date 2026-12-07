@@ -8,8 +8,8 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 4.2, Theorem 4.6 (ii): `|E[J₁(Φ_{z,r}, p, q)] − (½ p·āp + ½ q·ā⁻¹q − p·q)| ≤ C r^{-d}`.
 
 The proof composes results proved elsewhere, as in the book: `Fluc(s, d/2)` with one constant for
-every law (`exists_uniform_flucEstimateAt_half_dim`, from Propositions 4.10–4.12 at the exponents of the
-bootstrap), and the expectation estimate (4.70) at the exponent `α = d/2`
+every law (`exists_uniform_flucEstimateAt_half_dim`, from Propositions 4.10–4.12 at the exponents of
+the bootstrap), and the expectation estimate (4.70) at the exponent `α = d/2`
 (`uniformExpectationEstimates_holds`), which gives the rate `r^{-2α} = r^{-d}`. The module lies in
 Chapter 5 because those inputs are assembled in `Ch05/Sec04/FrozenProved.lean`.
 -/
@@ -20,9 +20,10 @@ noncomputable section
 
 namespace QSH
 
-/-- **Theorem 4.6 (ii) with the constant chosen before the law**: for `d ≥ 2` and `Λ > 1` there is `C(d, Λ) > 0` such that
-for every law satisfying the assumptions, every homogenization datum `S`, `z`, `r ≥ 1` and `p, q` in the open unit ball,
-`J₁(Φ_{z,r}, p, q)` is integrable and `|E[J₁(Φ_{z,r}, p, q)] − (½ p·āp + ½ q·ā⁻¹q − p·q)| ≤ C r^{-d}`. -/
+/-- **Theorem 4.6 (ii) with the constant chosen before the law**: for `d ≥ 2` and `Λ > 1` there
+is `C(d, Λ) > 0` such that for every law satisfying the assumptions, every homogenization datum `S`,
+`z`, `r ≥ 1` and `p, q` in the open unit ball, `J₁(Φ_{z,r}, p, q)` is integrable and
+`|E[J₁(Φ_{z,r}, p, q)] − (½ p·āp + ½ q·ā⁻¹q − p·q)| ≤ C r^{-d}`. -/
 def UniformExpectationJ1 : Prop :=
   ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ C : ℝ, 0 < C ∧
     ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ S : HomogenizationData P,
@@ -40,7 +41,8 @@ theorem uniformExpectationJ1_holds : UniformExpectationJ1 := by
   obtain ⟨CF, hCF, hF⟩ := exists_uniform_flucEstimateAt_half_dim hd
     (hG.uniformBaseFluctuation hd hΛ) (uniformImprovementOfAdditivity_holds hd hΛ)
     (uniformLocalizationEstimates_holds hd hΛ) one_pos one_lt_two
-  obtain ⟨D, hD, hE⟩ := uniformExpectationEstimates_holds hd hΛ 1 ((d : ℝ) / 2) CF one_pos one_lt_two hb2 le_rfl hCF
+  obtain ⟨D, hD, hE⟩ := uniformExpectationEstimates_holds hd hΛ 1 ((d : ℝ) / 2) CF one_pos
+    one_lt_two hb2 le_rfl hCF
   refine ⟨D, hD, fun P hP S z r hr p q hp hq => ?_⟩
   have := hP.1
   obtain ⟨J, hJ⟩ := (hG.hasJointHeatVersion hd hΛ P hP).exists_isBoundedJointVersion (by omega)
