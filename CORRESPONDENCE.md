@@ -904,6 +904,10 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   B.15 on each level set (Appendix B below); Step 1 for continuous `f` is their composition; Step 2 and every
   `f ∈ W^{α,p}` through `ζ_r ∗ f`, (6.31) and (6.32), with `σ` capped at `(1 − 1/p)/2` (`Ch06/Sec03/Lemma614StepTwo.lean`,
   `Ch06/Sec03/Lemma614Reduction.lean`).
+- **Lemma 6.13, the proof** (`lemma_6_13`, `Ch06/Sec03/Lemma613.lean`, `Ch06/Sec03/Lemma613Final.lean`): the book's Steps 1
+  and 2, the pointwise bound of `∇T_ε` on the layer, (6.33) and (6.34) of Lemma 6.9 on the layer, and Lemma 6.14 for
+  `‖∇u‖` and `‖ζ_ε ∗ ∇²u‖` on the layer. For radii `r > 1` (the radius `3R + 3ε√d/2` can pass `1`) the norm on the layer is
+  bounded by the norm on `ℝ^d` and `1 ≤ r^γ`; for `γ = 0` Lemma 6.14 is not used.
 - **(6.37), `d = 2`, `α = 1/2`**: the interval brackets are not in the text source. The statement puts `α = 1/2` in the first
   line, `ε^α |log ε|^{1/2}` (`dirichletTwoScaleRate`), which is what the proof gives (AKM 16572–16580: at `α = 1/2` the term
   `ε^α X_{ε,p}` of (6.56) is `ε^{1/2}|log ε|^{1/2}` by (6.25)). If the print puts `α = 1/2` in the second line, the claimed

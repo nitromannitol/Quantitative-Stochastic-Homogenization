@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 122 of them are proved or defined and 23 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 123 of them are proved or defined and 22 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -24,7 +24,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 6 | 4 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 7 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **122** | **23** |
+| | **Total** | **226** | **123** | **22** |
 
 ## Front matter
 
@@ -299,7 +299,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 6.11 | Quantitative two-scale expansion for the Dirichlet problem | in progress (statement `theorem_6_11_statement`, module `Ch06/Sec03/Statements.lean`, deterministic, with `X_{ε,p}` on `U` and the factor `1 + X_{ε,p}` (erratum); random form `theorem_6_11_random_statement`; proved so far: the existence of the boundary layer solution `v^ε` (`Ch06/Sec03/BoundaryLayerSolution.lean`), the cutoff of (6.41) and `T_ε` with its weak gradient (`Ch06/Sec03/LayerCutoff.lean`), the bound of `F^ε` in `L²(U)` (`Ch06/Sec03/FluxBoundOn.lean`) and (6.56) in the corrected form, `estimate_6_56` (`Ch06/Sec03/Estimate656.lean`); see CORRESPONDENCE.md) |
-| Lemma 6.13 |  | in progress (statement `lemma_6_13_statement`, module `Ch06/Sec03/Statements.lean`, deterministic, `Z_ε` the explicit function `boundaryLayerZ` of the correctors; random form `lemma_6_13_random_statement`; proved so far: the geometry of the boundary layer (`Ch06/Sec03/LayerGeometry.lean`) and the cutoff (`Ch06/Sec03/LayerCutoff.lean`); see CORRESPONDENCE.md) |
+| Lemma 6.13 |  | proved (`lemma_6_13`, module `Ch06/Sec03/Lemma613Final.lean`, from `lemma_6_13_of_lemma_6_14` in `Ch06/Sec03/Lemma613.lean` and Lemma 6.14; statement `lemma_6_13_statement` in `Ch06/Sec03/Statements.lean`, deterministic, `Z_ε` the explicit function `boundaryLayerZ` of the correctors; random form `lemma_6_13_random_statement`; for radii above `1` the bound on the layer is the bound on `ℝ^d`; see CORRESPONDENCE.md) |
 | Lemma 6.14 |  | proved (`lemma_6_14`, module `Ch06/Sec03/Lemma614.lean`; statement `lemma_6_14_statement` in `Ch06/Sec03/Statements.lean`; the book's route, with the gap of Step 1 filled: the level sets near `∂U` are Lipschitz graphs with the chart constants of `U`, the coarea step as an inequality proved chart by chart, and the case of Proposition B.15 below; see CORRESPONDENCE.md) |
 | Theorem 6.15 | Quantitative two-scale expansion for the Neumann problem | in progress (statement `theorem_6_15_statement`, module `Ch06/Sec03/Statements.lean`, deterministic, weak form; random form `theorem_6_15_random_statement`; proved so far: the skew flux field and its row divergence (`Ch06/Sec03/SkewFluxRepresentation.lean`) and the bound of `F^ε` in `L²(U)` (`Ch06/Sec03/FluxBoundOn.lean`); see CORRESPONDENCE.md) |
 
