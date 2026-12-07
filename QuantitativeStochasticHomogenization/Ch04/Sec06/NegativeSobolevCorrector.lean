@@ -34,12 +34,12 @@ def HasGaussianMoment {d : ℕ} (F : Vec d → ℝ) : Prop :=
   AEStronglyMeasurable F volume ∧ Integrable (fun x => F x * Real.exp (-(‖x‖ ^ 2) / 16))
 
 /-- **The heat bracket estimate** of order `m` for the corrector of `S` in the direction `e` at the
-scale `ε`: the heat brackets of the components of `∇φ_e(·/ε)` and of
-`a(·/ε)(e + ∇φ_e(·/ε)) - ā e` have measurable majorants `O_1(C ε^{d/2})`. -/
-def HeatBracketEstimate {d : ℕ} {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
-    (S : HomogenizationData P) (m : ℕ) (C : ℝ) (e : Vec d) (ε : ℝ) : Prop :=
+scale `ε`, with the stochastic exponent `t`: the heat brackets of the components of `∇φ_e(·/ε)` and of
+`a(·/ε)(e + ∇φ_e(·/ε)) - ā e` have measurable majorants `O_t(C ε^{d/2})`. -/
+def HeatBracketEstimateAt {d : ℕ} {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    (S : HomogenizationData P) (t : ℝ) (m : ℕ) (C : ℝ) (e : Vec d) (ε : ℝ) : Prop :=
   ∀ j : Fin d, ∃ Z₁ Z₂ : CoefficientField d Λ → ℝ,
-    OsBound P Z₁ 1 (C * ε ^ ((d : ℝ) / 2)) ∧ OsBound P Z₂ 1 (C * ε ^ ((d : ℝ) / 2)) ∧
+    OsBound P Z₁ t (C * ε ^ ((d : ℝ) / 2)) ∧ OsBound P Z₂ t (C * ε ^ ((d : ℝ) / 2)) ∧
     ∀ᵐ a ∂P,
       (HasGaussianMoment (fun x => (S.corrector e).grad a (ε⁻¹ • x) j) ∧
         heatBracket (m - 1) (fun x => (S.corrector e).grad a (ε⁻¹ • x) j) ≤
@@ -50,13 +50,39 @@ def HeatBracketEstimate {d : ℕ} {Λ : ℝ} {P : Measure (CoefficientField d Λ
           (e + (S.corrector e).grad a (ε⁻¹ • x)) - S.homogenized.mulVec e) j) ≤
           ENNReal.ofReal (Z₂ a))
 
-/-- **(4.126) from the heat bracket estimate.** -/
-theorem negativeSobolevCorrector_of_heatBracket
+/-- The heat bracket estimate with the exponent `1` (`HeatBracketEstimateAt` at `t = 1`). -/
+abbrev HeatBracketEstimate {d : ℕ} {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    (S : HomogenizationData P) (m : ℕ) (C : ℝ) (e : Vec d) (ε : ℝ) : Prop :=
+  HeatBracketEstimateAt S 1 m C e ε
+
+/-- The statement of (4.126) with the stochastic exponent `t`: the frozen statement
+`QSH.Frozen.negativeSobolevCorrector` with `O_t` in place of `O_1` (the two agree at `t = 1`). -/
+def NegativeSobolevCorrectorOs (t : ℝ) : Prop :=
+  ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∀ m : ℕ, (d : ℝ) / 2 < m →
+    ∃ C : ℝ, 0 < C ∧
+    ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
+      ∀ ε : ℝ, 0 < ε → ε < 1 / 2 →
+        ∃ Z : CoefficientField d Λ → ℝ, Measurable Z ∧ OsBound P Z t (C * ε ^ ((d : ℝ) / 2)) ∧
+          ∀ᵐ a ∂P,
+            vectorNegativeIntegerSobolevNorm m (originBall d 1)
+              (fun x => (S.corrector e).grad a (ε⁻¹ • x)) +
+            vectorNegativeIntegerSobolevNorm m (originBall d 1)
+              (fun x => (a (ε⁻¹ • x)).mulVec (e + (S.corrector e).grad a (ε⁻¹ • x)) -
+                S.homogenized.mulVec e) ≤
+            ENNReal.ofReal (Z a)
+
+theorem negativeSobolevCorrectorOs_one :
+    NegativeSobolevCorrectorOs 1 ↔ QSH.Frozen.negativeSobolevCorrector := Iff.rfl
+
+/-- **(4.126) from the heat bracket estimate** at the stochastic exponent `t ≥ 1`; the constant
+`K * (2 * d * C)` does not depend on `t`. -/
+theorem negativeSobolevCorrector_of_heatBracketAt {t : ℝ} (ht : 1 ≤ t)
     (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∀ m : ℕ, (d : ℝ) / 2 < m →
       ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
         ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
-          ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → HeatBracketEstimate S m C e ε) :
-    QSH.Frozen.negativeSobolevCorrector := by
+          ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → HeatBracketEstimateAt S t m C e ε) :
+    NegativeSobolevCorrectorOs t := by
   intro d hd Λ hΛ m hm
   obtain ⟨C, hC, hP⟩ := h d hd Λ hΛ m hm
   have hd1 : 1 ≤ d := by omega
@@ -72,10 +98,10 @@ theorem negativeSobolevCorrector_of_heatBracket
   obtain ⟨S, hS⟩ := hP P hPl
   refine ⟨S, fun e he ε hε hε2 => ?_⟩
   choose Z₁ Z₂ hZ₁ hZ₂ hae using hS e he ε hε hε2
-  have hsum : OsBound P (fun a => ∑ j : Fin d, (max (Z₁ j a) 0 + max (Z₂ j a) 0)) 1
+  have hsum : OsBound P (fun a => ∑ j : Fin d, (max (Z₁ j a) 0 + max (Z₂ j a) 0)) t
       (∑ j : Fin d, (C * ε ^ ((d : ℝ) / 2) + C * ε ^ ((d : ℝ) / 2))) :=
-    osBound_finset_sum Finset.univ ⟨⟨0, by omega⟩, Finset.mem_univ _⟩ le_rfl fun j _ =>
-      osBound_add (hZ₁ j).max_zero (hZ₂ j).max_zero le_rfl
+    osBound_finset_sum Finset.univ ⟨⟨0, by omega⟩, Finset.mem_univ _⟩ ht fun j _ =>
+      osBound_add (hZ₁ j).max_zero (hZ₂ j).max_zero ht
   have hθ : K * ∑ j : Fin d, (C * ε ^ ((d : ℝ) / 2) + C * ε ^ ((d : ℝ) / 2)) =
       K * (2 * d * C) * ε ^ ((d : ℝ) / 2) := by
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -102,5 +128,14 @@ theorem negativeSobolevCorrector_of_heatBracket
   · refine (negativeIntegerSobolevNorm_le_heatBracket hd1 n hF.1 hF.2).trans ?_
     gcongr
     exact hFb.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))
+
+/-- **(4.126) from the heat bracket estimate.** -/
+theorem negativeSobolevCorrector_of_heatBracket
+    (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∀ m : ℕ, (d : ℝ) / 2 < m →
+      ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
+          ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → HeatBracketEstimate S m C e ε) :
+    QSH.Frozen.negativeSobolevCorrector :=
+  negativeSobolevCorrector_of_heatBracketAt le_rfl h
 
 end QSH

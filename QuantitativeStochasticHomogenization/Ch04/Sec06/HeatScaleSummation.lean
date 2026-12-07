@@ -29,12 +29,12 @@ theorem osBound_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProba
     lintegral_const, measure_univ, mul_one]
   norm_num
 
-/-- **The per-scale estimate** of order `n + 1` for a random field `F`: measurable majorants
-`Q k w s` of `‖Y_{β_w,s}(F)‖_{L²(B_1)}` for the words `w` of length `k ≤ n + 1`, which are
-`O_1(c s^{-k/2 - d/4} ε^{d/2})` at every scale `s ∈ (0, 1]`, the majorization holding almost surely
-at each scale. The norms are jointly measurable in the scale and the sample (the scales `s ≤ 0` being
-replaced by `1`). -/
-def HeatScaleEstimate {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (n : ℕ)
+/-- **The per-scale estimate** of order `n + 1` for a random field `F`, with the stochastic
+exponent `t`: measurable majorants `Q k w s` of `‖Y_{β_w,s}(F)‖_{L²(B_1)}` for the words `w` of length
+`k ≤ n + 1`, which are `O_t(c s^{-k/2 - d/4} ε^{d/2})` at every scale `s ∈ (0, 1]`, the majorization
+holding almost surely at each scale. The norms are jointly measurable in the scale and the sample (the
+scales `s ≤ 0` being replaced by `1`). -/
+def HeatScaleEstimateAt {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (t : ℝ) (n : ℕ)
     (F : Ω → Vec d → ℝ) (c ε : ℝ) : Prop :=
   ∃ Q : ∀ k : ℕ, (Fin k → Fin d) → ℝ → Ω → ℝ,
     (∀ k w, Measurable (Function.uncurry (Q k w))) ∧ (∀ k w s a, 0 ≤ Q k w s a) ∧
@@ -42,10 +42,15 @@ def HeatScaleEstimate {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (n : �
       eLpNorm (heatDerivativeAverage (countIndex w) (if p.1 ≤ 0 then 1 else p.1) (F p.2)) 2
         (volume.restrict (originBall d 1)))) ∧
     (∀ k (w : Fin k → Fin d), k ≤ n + 1 → ∀ s ∈ Ioc (0 : ℝ) 1,
-      OsBound P (Q k w s) 1 (c * s ^ (-(k : ℝ) / 2 - (d : ℝ) / 4) * ε ^ ((d : ℝ) / 2))) ∧
+      OsBound P (Q k w s) t (c * s ^ (-(k : ℝ) / 2 - (d : ℝ) / 4) * ε ^ ((d : ℝ) / 2))) ∧
     ∀ k (w : Fin k → Fin d), k ≤ n + 1 → ∀ s ∈ Ioc (0 : ℝ) 1, ∀ᵐ a ∂P,
       eLpNorm (heatDerivativeAverage (countIndex w) s (F a)) 2
         (volume.restrict (originBall d 1)) ≤ ENNReal.ofReal (Q k w s a)
+
+/-- The per-scale estimate with the exponent `1` (`HeatScaleEstimateAt` at `t = 1`). -/
+abbrev HeatScaleEstimate {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (n : ℕ)
+    (F : Ω → Vec d → ℝ) (c ε : ℝ) : Prop :=
+  HeatScaleEstimateAt P 1 n F c ε
 
 /-- The constant `c (∑_{k ≤ n} d^k + d^{n+1} / ((n + 1)/2 - d/4))`. -/
 def heatScaleConstant (d n : ℕ) (c : ℝ) : ℝ :=
@@ -66,11 +71,13 @@ theorem heatScaleConstant_pos {n : ℕ} (hn : (d : ℝ) / 2 < n + 1) {c : ℝ} (
     div_nonneg (pow_nonneg (Nat.cast_nonneg d) _) h1.le
   positivity
 
-/-- **Summation of the heat scales.** -/
-theorem HeatScaleEstimate.osBound_heatBracket {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (hd : 1 ≤ d) {n : ℕ} (hn : (d : ℝ) / 2 < n + 1)
-    {F : Ω → Vec d → ℝ} {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε) (h : HeatScaleEstimate P n F c ε) :
-    ∃ Z : Ω → ℝ, OsBound P Z 1 (heatScaleConstant d n c * ε ^ ((d : ℝ) / 2)) ∧
+/-- **Summation of the heat scales** at the stochastic exponent `t ≥ 1`; the constant
+`heatScaleConstant d n c` does not depend on `t`. -/
+theorem HeatScaleEstimateAt.osBound_heatBracket {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {t : ℝ} (ht : 1 ≤ t) (hd : 1 ≤ d) {n : ℕ}
+    (hn : (d : ℝ) / 2 < n + 1) {F : Ω → Vec d → ℝ} {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε)
+    (h : HeatScaleEstimateAt P t n F c ε) :
+    ∃ Z : Ω → ℝ, OsBound P Z t (heatScaleConstant d n c * ε ^ ((d : ℝ) / 2)) ∧
       ∀ᵐ a ∂P, heatBracket n (F a) ≤ ENNReal.ofReal (Z a) := by
   obtain ⟨Q, hQm, hQ0, hYm, hQ, hY⟩ := h
   have hY1 : ∀ᵐ a ∂P, ∀ k (w : Fin k → Fin d), k ≤ n + 1 →
@@ -125,9 +132,9 @@ theorem HeatScaleEstimate.osBound_heatBracket {Ω : Type*} [MeasurableSpace Ω] 
     Finset.univ_nonempty_iff.mpr ⟨fun _ => ⟨0, hd⟩⟩
   set Z₁ : Ω → ℝ := fun a => ∑ k ∈ Finset.range (n + 1), ∑ w : Fin k → Fin d, Q k w 1 a
     with hZ₁def
-  have hZ₁ : OsBound P Z₁ 1 (∑ k ∈ Finset.range (n + 1), ∑ _w : Fin k → Fin d, c * e) := by
-    refine osBound_finset_sum _ ⟨0, by simp⟩ le_rfl fun k hk => ?_
-    refine osBound_finset_sum _ (hne k) le_rfl fun w _ => ?_
+  have hZ₁ : OsBound P Z₁ t (∑ k ∈ Finset.range (n + 1), ∑ _w : Fin k → Fin d, c * e) := by
+    refine osBound_finset_sum _ ⟨0, by simp⟩ ht fun k hk => ?_
+    refine osBound_finset_sum _ (hne k) ht fun w _ => ?_
     have := hQ k w (by rw [Finset.mem_range] at hk; omega) 1 ⟨one_pos, le_rfl⟩
     simpa [Real.one_rpow] using this
   set X : ℝ → Ω → ℝ := fun s a => if s ∈ Ioc (0 : ℝ) 1 then
@@ -146,13 +153,13 @@ theorem HeatScaleEstimate.osBound_heatBracket {Ω : Type*} [MeasurableSpace Ω] 
   have hθm : Measurable θ := by
     refine Measurable.ite measurableSet_Ioc ?_ measurable_const
     fun_prop
-  have hXos : ∀ s, OsBound P (X s) 1 (θ s) := fun s => by
+  have hXos : ∀ s, OsBound P (X s) t (θ s) := fun s => by
     by_cases hs : s ∈ Ioc (0 : ℝ) 1
     · simp only [hXdef, hθdef, hs, ↓reduceIte]
-      exact (osBound_finset_sum _ (hne (n + 1)) le_rfl fun w _ =>
+      exact (osBound_finset_sum _ (hne (n + 1)) ht fun w _ =>
         hQ (n + 1) w le_rfl s hs).const_mul (pow_pos hs.1 n)
     · simp only [hXdef, hθdef, hs, ↓reduceIte]
-      exact osBound_zero one_pos one_pos
+      exact osBound_zero (one_pos.trans_le ht) one_pos
   have hθeq : ∀ s ∈ Ioc (0 : ℝ) 1, θ s = c * e * (d : ℝ) ^ (n + 1) * s ^ α := fun s hs => by
     simp only [hθdef, hs, ↓reduceIte, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
       Fintype.card_fin, nsmul_eq_mul]
@@ -177,10 +184,10 @@ theorem HeatScaleEstimate.osBound_heatBracket {Ω : Type*} [MeasurableSpace Ω] 
     have : 0 < α + 1 := by linarith
     have hdp : (0 : ℝ) < d := by exact_mod_cast hd
     positivity
-  obtain ⟨hXint, hZ₂⟩ := osBound_integral le_rfl hXm hX0 hθm hθi hθpos hXos
+  obtain ⟨hXint, hZ₂⟩ := osBound_integral ht hXm hX0 hθm hθi hθpos hXos
   rw [hθint] at hZ₂
   refine ⟨fun a => Z₁ a + ∫ s, X s a ∂(volume.restrict (Ioc (0 : ℝ) 1)), ?_, ?_⟩
-  · refine (osBound_add hZ₁ hZ₂ le_rfl).mono_scale (le_of_eq ?_)
+  · refine (osBound_add hZ₁ hZ₂ ht).mono_scale (le_of_eq ?_)
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
       nsmul_eq_mul]
     unfold heatScaleConstant
@@ -216,9 +223,17 @@ theorem HeatScaleEstimate.osBound_heatBracket {Ω : Type*} [MeasurableSpace Ω] 
           ENNReal.ofReal (∫ s, X s a ∂(volume.restrict (Ioc (0 : ℝ) 1))) := add_le_add hT1 hT2
       _ = _ := (ENNReal.ofReal_add hZ₁0 (integral_nonneg fun s => hX0 s a)).symm
 
-/-- **(4.126) from the per-scale estimates** for the components of `∇φ_e(·/ε)` and of
-`a(·/ε)(e + ∇φ_e(·/ε)) - ā e`, together with their Gaussian moments. -/
-theorem negativeSobolevCorrector_of_heatScale
+/-- **Summation of the heat scales.** -/
+theorem HeatScaleEstimate.osBound_heatBracket {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (hd : 1 ≤ d) {n : ℕ} (hn : (d : ℝ) / 2 < n + 1)
+    {F : Ω → Vec d → ℝ} {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε) (h : HeatScaleEstimate P n F c ε) :
+    ∃ Z : Ω → ℝ, OsBound P Z 1 (heatScaleConstant d n c * ε ^ ((d : ℝ) / 2)) ∧
+      ∀ᵐ a ∂P, heatBracket n (F a) ≤ ENNReal.ofReal (Z a) :=
+  HeatScaleEstimateAt.osBound_heatBracket le_rfl hd hn hc hε h
+
+/-- **(4.126) from the per-scale estimates** at the stochastic exponent `t ≥ 1`, for the components
+of `∇φ_e(·/ε)` and of `a(·/ε)(e + ∇φ_e(·/ε)) - ā e`, together with their Gaussian moments. -/
+theorem negativeSobolevCorrector_of_heatScaleAt {t : ℝ} (ht : 1 ≤ t)
     (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∀ m : ℕ, (d : ℝ) / 2 < m →
       ∃ c : ℝ, 0 < c ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
         ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
@@ -226,11 +241,11 @@ theorem negativeSobolevCorrector_of_heatScale
             (∀ᵐ a ∂P, HasGaussianMoment (fun x => (S.corrector e).grad a (ε⁻¹ • x) j) ∧
               HasGaussianMoment (fun x => ((a (ε⁻¹ • x)).mulVec
                 (e + (S.corrector e).grad a (ε⁻¹ • x)) - S.homogenized.mulVec e) j)) ∧
-            HeatScaleEstimate P (m - 1) (fun a x => (S.corrector e).grad a (ε⁻¹ • x) j) c ε ∧
-            HeatScaleEstimate P (m - 1) (fun a x => ((a (ε⁻¹ • x)).mulVec
+            HeatScaleEstimateAt P t (m - 1) (fun a x => (S.corrector e).grad a (ε⁻¹ • x) j) c ε ∧
+            HeatScaleEstimateAt P t (m - 1) (fun a x => ((a (ε⁻¹ • x)).mulVec
               (e + (S.corrector e).grad a (ε⁻¹ • x)) - S.homogenized.mulVec e) j) c ε) :
-    QSH.Frozen.negativeSobolevCorrector := by
-  refine negativeSobolevCorrector_of_heatBracket fun d hd Λ hΛ m hm => ?_
+    NegativeSobolevCorrectorOs t := by
+  refine negativeSobolevCorrector_of_heatBracketAt ht fun d hd Λ hΛ m hm => ?_
   obtain ⟨c, hc, hP⟩ := h d hd Λ hΛ m hm
   have hm0 : 1 ≤ m := by
     have h0 : (0 : ℝ) < m := lt_of_le_of_lt (by positivity) hm
@@ -244,10 +259,26 @@ theorem negativeSobolevCorrector_of_heatScale
   obtain ⟨S, hS⟩ := hP P hPl
   refine ⟨S, fun e he ε hε hε2 j => ?_⟩
   obtain ⟨hG, h1, h2⟩ := hS e he ε hε hε2 j
-  obtain ⟨Z₁, hZ₁, hb₁⟩ := h1.osBound_heatBracket (by omega) hm1 hc hε
-  obtain ⟨Z₂, hZ₂, hb₂⟩ := h2.osBound_heatBracket (by omega) hm1 hc hε
+  obtain ⟨Z₁, hZ₁, hb₁⟩ := h1.osBound_heatBracket ht (by omega) hm1 hc hε
+  obtain ⟨Z₂, hZ₂, hb₂⟩ := h2.osBound_heatBracket ht (by omega) hm1 hc hε
   refine ⟨Z₁, Z₂, hZ₁, hZ₂, ?_⟩
   filter_upwards [hG, hb₁, hb₂] with a ha h1 h2
   exact ⟨⟨ha.1, h1⟩, ⟨ha.2, h2⟩⟩
+
+/-- **(4.126) from the per-scale estimates** for the components of `∇φ_e(·/ε)` and of
+`a(·/ε)(e + ∇φ_e(·/ε)) - ā e`, together with their Gaussian moments. -/
+theorem negativeSobolevCorrector_of_heatScale
+    (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∀ m : ℕ, (d : ℝ) / 2 < m →
+      ∃ c : ℝ, 0 < c ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
+          ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∀ j : Fin d,
+            (∀ᵐ a ∂P, HasGaussianMoment (fun x => (S.corrector e).grad a (ε⁻¹ • x) j) ∧
+              HasGaussianMoment (fun x => ((a (ε⁻¹ • x)).mulVec
+                (e + (S.corrector e).grad a (ε⁻¹ • x)) - S.homogenized.mulVec e) j)) ∧
+            HeatScaleEstimate P (m - 1) (fun a x => (S.corrector e).grad a (ε⁻¹ • x) j) c ε ∧
+            HeatScaleEstimate P (m - 1) (fun a x => ((a (ε⁻¹ • x)).mulVec
+              (e + (S.corrector e).grad a (ε⁻¹ • x)) - S.homogenized.mulVec e) j) c ε) :
+    QSH.Frozen.negativeSobolevCorrector :=
+  negativeSobolevCorrector_of_heatScaleAt le_rfl h
 
 end QSH
