@@ -40,17 +40,20 @@ variable {d : ℕ}
 
 /-! ## Elementary inequalities -/
 
+/-- `2 ofReal Y + 2 ofReal Z = ofReal (2Y + 2Z)` for `Y, Z ≥ 0`. -/
 theorem two_mul_ofReal_add_two_mul_ofReal {Y Z : ℝ} (hY : 0 ≤ Y) (hZ : 0 ≤ Z) :
     2 * ENNReal.ofReal Y + 2 * ENNReal.ofReal Z = ENNReal.ofReal (2 * Y + 2 * Z) := by
   rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by norm_num),
     ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]
 
+/-- From `X ≤ 2Y + 2Z` to the same bound for `ofReal X`, `Y, Z ≥ 0`. -/
 theorem ofReal_le_two_mul_add_of_le {X Y Z : ℝ} (hY : 0 ≤ Y) (hZ : 0 ≤ Z)
     (h : X ≤ 2 * Y + 2 * Z) :
     ENNReal.ofReal X ≤ 2 * ENNReal.ofReal Y + 2 * ENNReal.ofReal Z := by
   rw [two_mul_ofReal_add_two_mul_ofReal hY hZ]
   exact ENNReal.ofReal_le_ofReal h
 
+/-- A pointwise bound `F ≤ 2G + 2H` integrates to a bound on lower integrals. -/
 theorem lintegral_le_two_mul_add {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {F G H : α → ℝ≥0∞} (hG : AEMeasurable G μ) (h : ∀ᵐ x ∂μ, F x ≤ 2 * G x + 2 * H x) :
     ∫⁻ x, F x ∂μ ≤ 2 * ∫⁻ x, G x ∂μ + 2 * ∫⁻ x, H x ∂μ := by
@@ -88,6 +91,7 @@ theorem lintegral_expMask_mul_sq_le_two_mul_add {R : ℝ} (hR : 0 < R) {u v w : 
   rw [huvw y]
   nlinarith [mul_nonneg hP (sq_nonneg (v y - w y))]
 
+/-- Symmetry: `∫ Ψ_R (f - g)²` is unchanged under swapping `f` and `g`. -/
 theorem lintegral_expMask_mul_sub_sq_comm (R : ℝ) (f g : Vec d → ℝ) :
     ∫⁻ y, ENNReal.ofReal (expMask d R y * (f - g) y ^ 2) =
       ∫⁻ y, ENNReal.ofReal (expMask d R y * (g - f) y ^ 2) := by
@@ -96,6 +100,7 @@ theorem lintegral_expMask_mul_sub_sq_comm (R : ℝ) (f g : Vec d → ℝ) :
   congr 1
   ring
 
+/-- If `f, g ∈ L²(Ψ_R)` then `∫ Ψ_R (f - g)²` is finite. -/
 theorem lintegral_expMask_mul_sub_sq_lt_top {R : ℝ} (hR : 0 < R) {f g : Vec d → ℝ}
     (hf : AEStronglyMeasurable f volume)
     (hffin : ∫⁻ y, ENNReal.ofReal (expMask d R y * f y ^ 2) < ⊤)
@@ -109,6 +114,7 @@ theorem lintegral_expMask_mul_sub_sq_lt_top {R : ℝ} (hR : 0 < R) {f g : Vec d 
 
 /-! ## The heat extension of `f ∈ L²(Ψ_R)` -/
 
+/-- For `g ∈ L²(Ψ_R)`, `y ↦ Φ(t, x - y) |g(y)|` is integrable. -/
 theorem integrable_euclideanHeatKernel_sub_mul_abs_of_expMask {t R : ℝ} (ht : 0 < t) (hR : 0 < R)
     {g : Vec d → ℝ} (hg : AEStronglyMeasurable g volume)
     (hgfin : ∫⁻ y, ENNReal.ofReal (expMask d R y * g y ^ 2) < ⊤) (x : Vec d) :
@@ -126,7 +132,8 @@ theorem differentiable_heatSmooth {t R : ℝ} (ht : 0 < t) (hR : 0 < R) {g : Vec
   rw [show heatSmooth t g = fun x => ∫ y, euclideanHeatKernel t (x - y) * g y from
     funext (heatSmooth_eq_integral_sub t g)]
   exact (hasFDerivAt_heat_convolution_of_gaussian ht hg
-    (integrable_euclideanHeatKernel_sub_mul_abs_of_expMask (by positivity) hR hg hgfin x)).1.differentiableAt
+    (integrable_euclideanHeatKernel_sub_mul_abs_of_expMask (by positivity) hR hg hgfin x)).1
+    |>.differentiableAt
 
 /-- **The gradient of the heat extension on `L²(Ψ_R)`**: for `t > 0` and `g ∈ L²(Ψ_R)`,
 `∂_j(Φ(t) ∗ g)(x) = ∫ ∂_jΦ(t, x - y) g(y) dy`. -/
@@ -176,11 +183,13 @@ theorem coordinateDerivative_heatSmooth_sub {t R : ℝ} (ht : 0 < t) (hR : 0 < R
 
 /-! ## Measurability of the weighted energy -/
 
+/-- The coordinate derivative of a function is measurable. -/
 theorem measurable_coordinateDerivative (j : Fin d) (h : Vec d → ℝ) :
     Measurable (coordinateDerivative j h) := by
   unfold coordinateDerivative
   exact measurable_fderiv_apply_const ℝ h (unitVector j)
 
+/-- The weighted squared gradient integrand is measurable. -/
 theorem measurable_expMask_mul_sum_sq (R t : ℝ) (g : Vec d → ℝ) :
     Measurable (fun y => ENNReal.ofReal
       (expMask d R y * ∑ j, coordinateDerivative j (heatSmooth t g) y ^ 2)) :=
@@ -507,8 +516,9 @@ theorem lemma_4_19_energy :
 
 /-! ## Lemma 4.19 -/
 
-/-- **Lemma 4.19** (multiscale Poincaré inequality, heat kernel version), (4.72): there is `C(d)` such that for every
-`R > 0`, `σ ∈ (0, 1]` and every measurable `f ∈ L²(Ψ_R)`, with `w(t) = Φ(t) ∗ f` the heat extension of `f`,
+/-- **Lemma 4.19** (multiscale Poincaré inequality, heat kernel version), (4.72): there is `C(d)`
+such that for every `R > 0`, `σ ∈ (0, 1]` and every measurable `f ∈ L²(Ψ_R)`, with
+`w(t) = Φ(t) ∗ f` the heat extension of `f`,
 `∫ Ψ_R f² ≤ C ∫ Ψ_R w((σR)²)² + C ∫₀^{(σR)²} ∫ Ψ_R |∇w(t)|² dt`. -/
 theorem lemma_4_19 :
     ∃ C : ℝ, 0 < C ∧ ∀ (R σ : ℝ), 0 < R → 0 < σ → σ ≤ 1 →

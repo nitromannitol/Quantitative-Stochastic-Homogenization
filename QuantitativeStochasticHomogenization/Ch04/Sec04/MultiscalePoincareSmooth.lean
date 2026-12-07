@@ -17,8 +17,8 @@ Proved here, with `E(t) = weightedHeatEnergy R t ψ`, `X(t) = weightedHeatCross 
   (`two_mul_abs_weightedHeatCross_le`);
 * the absorption, for abstract `W`, `E`, `X` satisfying the energy identity
   (`multiscalePoincare_absorption`);
-* for `0 < T ≤ R²`: `∫ Ψ̃_R ψ² ≤ 2 ∫ Ψ̃_R w(T)² + 8 ∫_0^T E` (`integral_smoothExpMask_mul_sq_le`) and
-  the weighted energy bound `∫_0^T E ≤ 3 ∫ Ψ̃_R ψ²` (`integral_weightedHeatEnergy_le`);
+* for `0 < T ≤ R²`: `∫ Ψ̃_R ψ² ≤ 2 ∫ Ψ̃_R w(T)² + 8 ∫_0^T E` (`integral_smoothExpMask_mul_sq_le`)
+  and the weighted energy bound `∫_0^T E ≤ 3 ∫ Ψ̃_R ψ²` (`integral_weightedHeatEnergy_le`);
 * both in the form of Lemma 4.19, with the weight `Ψ_R` of (4.71), lower integrals and the time set
   `(0, (σR)²]`: `lemma_4_19_smooth` (inequality (4.72) for smooth compactly supported data) and
   `lemma_4_19_smooth_energy` (the weighted energy bound).
@@ -113,9 +113,9 @@ end TestFunction
 /-- **The absorption** (proof of Lemma 4.19, Section 4.4), for abstract `W(t) = ∫ Ψ̃_R w(t)²`,
 `E(t) = ∫ Ψ̃_R |∇w(t)|²`, `X(t) = ∫ w(t) ∇Ψ̃_R · ∇w(t)` and `W₀ = ∫ Ψ̃_R w(0)²`, on `(0, T]` with
 `T ≤ R²`: if `E ≥ 0`, `W ≥ 0` is bounded, `2 |X| ≤ ε⁻¹ E + ε R⁻² W` for every `ε > 0`, and
-`W(t) = W(T) + 2 ∫_t^T (E + X)` for `t ∈ (0, T]` and for `t = 0` (with `W₀` in place of `W(0)`), then
-`W₀ ≤ 2 W(T) + 8 ∫_0^T E` and `∫_0^T E ≤ 3 W₀`. The supremum `S = sup_{(0,T]} W` is absorbed, as
-`ε R⁻² ∫ W ≤ ε S`. -/
+`W(t) = W(T) + 2 ∫_t^T (E + X)` for `t ∈ (0, T]` and for `t = 0` (with `W₀` in place of `W(0)`),
+then `W₀ ≤ 2 W(T) + 8 ∫_0^T E` and `∫_0^T E ≤ 3 W₀`. The supremum `S = sup_{(0,T]} W` is
+absorbed, as `ε R⁻² ∫ W ≤ ε S`. -/
 theorem multiscalePoincare_absorption {T R W₀ : ℝ} {W E X : ℝ → ℝ} (hT : 0 < T) (hR : 0 < R)
     (hTR : T ≤ R ^ 2) (hE0 : ∀ t ∈ Ioc 0 T, 0 ≤ E t) (hW0 : ∀ t ∈ Ioc 0 T, 0 ≤ W t)
     (hWB : BddAbove (W '' Ioc 0 T))
@@ -155,8 +155,9 @@ theorem multiscalePoincare_absorption {T R W₀ : ℝ} {W E X : ℝ → ℝ} (hT
           gcongr
           exact hWS s hs'
       _ = ε⁻¹ * (∫ s in a..b, E s) + ε * (1 / R ^ 2 * ((b - a) * S)) := by
-          rw [intervalIntegral.integral_add ((hII hEi ha hab hb).const_mul _) intervalIntegrable_const,
-            intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul]
+          rw [intervalIntegral.integral_add ((hII hEi ha hab hb).const_mul _)
+              intervalIntegrable_const, intervalIntegral.integral_const_mul,
+              intervalIntegral.integral_const, smul_eq_mul]
           ring
   -- `(b - a) S / R² ≤ S` on `[0, T]`
   have hTS : ∀ {a b : ℝ}, 0 ≤ a → b ≤ T → 1 / R ^ 2 * ((b - a) * S) ≤ S := by
@@ -306,7 +307,8 @@ theorem integral_smoothExpMask_mul_sq_le_and {R T : ℝ} (hR : 0 < R) (hT : 0 < 
           8 * (∫ t in (0 : ℝ)..T, weightedHeatEnergy R t ψ) ∧
       (∫ t in (0 : ℝ)..T, weightedHeatEnergy R t ψ) ≤ 3 * ∫ x, smoothExpMask d R x * ψ x ^ 2 := by
   obtain ⟨M, -, hM⟩ := exists_abs_heatSmooth_le (⟨hψ, hcψ⟩ : IsSmoothCompact ψ)
-  refine multiscalePoincare_absorption (W := fun t => ∫ x, smoothExpMask d R x * heatSmooth t ψ x ^ 2)
+  refine multiscalePoincare_absorption
+    (W := fun t => ∫ x, smoothExpMask d R x * heatSmooth t ψ x ^ 2)
     (X := fun t => weightedHeatCross R t ψ) hT hR hTR (fun t ht => ?_) (fun t ht => ?_) ?_
     (fun t ht ε hε => two_mul_abs_weightedHeatCross_le hψ hcψ hR ht.1 hε)
     (integrableOn_weightedHeatEnergy hψ hcψ hR le_rfl)

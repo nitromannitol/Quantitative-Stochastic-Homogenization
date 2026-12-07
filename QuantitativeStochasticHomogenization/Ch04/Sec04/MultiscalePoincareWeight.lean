@@ -1,4 +1,6 @@
 import QuantitativeStochasticHomogenization.AppD.HeatSmoothing
+import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanSqNonneg
+import QuantitativeStochasticHomogenization.Ch03.Sec04.HeatKernelConvolution
 import QuantitativeStochasticHomogenization.Ch03.Sec04.HeatTransferIdentity
 
 /-!
@@ -44,37 +46,32 @@ def expMask (d : ℕ) (R : ℝ) (x : Vec d) : ℝ := R ^ (-(d : ℝ)) * Real.exp
 def smoothExpMask (d : ℕ) (R : ℝ) (x : Vec d) : ℝ :=
   R ^ (-(d : ℝ)) * Real.exp (-Real.sqrt (R ^ 2 + euclideanSq x) / R)
 
-theorem euclideanSq_nonneg_weight (x : Vec d) : 0 ≤ euclideanSq x := by
-  unfold euclideanSq dot
-  exact Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
-
+/-- The Euclidean norm is continuous. -/
 theorem continuous_euclideanNorm_weight : Continuous (euclideanNorm (d := d)) := by
   unfold euclideanNorm euclideanSq dot
   fun_prop
 
+/-- Triangle inequality in the form `|x| ≤ |y| + |x - y|`. -/
 theorem euclideanNorm_le_add_euclideanNorm_sub (x y : Vec d) :
     euclideanNorm x ≤ euclideanNorm y + euclideanNorm (x - y) := by
   rw [euclideanNorm_eq_norm, euclideanNorm_eq_norm, euclideanNorm_eq_norm, WithLp.toLp_sub]
   exact norm_le_norm_add_norm_sub' _ _
 
+/-- The Euclidean norm of `x - y` equals that of `y - x`. -/
 theorem euclideanNorm_sub_comm_weight (x y : Vec d) :
     euclideanNorm (x - y) = euclideanNorm (y - x) := by
   rw [euclideanNorm_eq_norm, euclideanNorm_eq_norm, WithLp.toLp_sub, WithLp.toLp_sub]
   exact norm_sub_rev _ _
 
-theorem euclideanHeatKernel_sub_comm_weight (t : ℝ) (x y : Vec d) :
-    euclideanHeatKernel t (x - y) = euclideanHeatKernel t (y - x) := by
-  have h : euclideanSq (x - y) = euclideanSq (y - x) := by
-    simp only [euclideanSq, dot]
-    exact Finset.sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring
-  simp only [euclideanHeatKernel, h]
-
+/-- The weight `Ψ_R` is positive. -/
 theorem expMask_pos {R : ℝ} (hR : 0 < R) (x : Vec d) : 0 < expMask d R x :=
   mul_pos (Real.rpow_pos_of_pos hR _) (Real.exp_pos _)
 
+/-- The smooth weight `Ψ̃_R` is positive. -/
 theorem smoothExpMask_pos {R : ℝ} (hR : 0 < R) (x : Vec d) : 0 < smoothExpMask d R x :=
   mul_pos (Real.rpow_pos_of_pos hR _) (Real.exp_pos _)
 
+/-- The weight `Ψ_R` is continuous. -/
 theorem continuous_expMask (R : ℝ) : Continuous (expMask d R) := by
   have h := continuous_euclideanNorm_weight (d := d)
   unfold expMask
@@ -113,14 +110,16 @@ theorem one_le_expMask_mul {R : ℝ} (hR : 0 < R) (x y : Vec d) :
       rw [hRd, one_mul]
     _ = _ := by ring
 
+/-- `|x| ≤ √(R² + |x|²)`. -/
 theorem euclideanNorm_le_sqrt_weight (R : ℝ) (x : Vec d) :
     euclideanNorm x ≤ Real.sqrt (R ^ 2 + euclideanSq x) :=
   Real.sqrt_le_sqrt (by nlinarith [sq_nonneg R])
 
+/-- `√(R² + |x|²) ≤ R + |x|`. -/
 theorem sqrt_weight_le {R : ℝ} (hR : 0 ≤ R) (x : Vec d) :
     Real.sqrt (R ^ 2 + euclideanSq x) ≤ R + euclideanNorm x := by
   rw [Real.sqrt_le_left (by positivity [euclideanNorm_nonneg' x])]
-  have hn : euclideanNorm x ^ 2 = euclideanSq x := Real.sq_sqrt (euclideanSq_nonneg_weight x)
+  have hn : euclideanNorm x ^ 2 = euclideanSq x := Real.sq_sqrt (euclideanSq_nonneg x)
   nlinarith [euclideanNorm_nonneg' x]
 
 /-- `Ψ̃_R ≤ Ψ_R`. -/
@@ -142,6 +141,7 @@ theorem exp_neg_one_mul_expMask_le_smoothExpMask {R : ℝ} (hR : 0 < R) (x : Vec
   rw [e, div_le_div_iff_of_pos_right hR]
   linarith
 
+/-- The smooth weight `Ψ̃_R` is continuous. -/
 theorem continuous_smoothExpMask (R : ℝ) : Continuous (smoothExpMask d R) := by
   unfold smoothExpMask euclideanSq dot
   fun_prop
@@ -152,9 +152,10 @@ theorem contDiff_smoothExpMask {R : ℝ} (hR : 0 < R) : ContDiff ℝ ∞ (smooth
     unfold euclideanSq dot
     fun_prop
   have hne : ∀ x : Vec d, R ^ 2 + euclideanSq x ≠ 0 := fun x =>
-    (by positivity [euclideanSq_nonneg_weight x] : 0 < R ^ 2 + euclideanSq x).ne'
+    (by positivity [euclideanSq_nonneg x] : 0 < R ^ 2 + euclideanSq x).ne'
   exact contDiff_const.mul (((hsq.sqrt hne).neg.div_const R).exp)
 
+/-- The Fréchet derivative of `x ↦ |x|²`. -/
 theorem hasFDerivAt_euclideanSq_weight (x : Vec d) :
     HasFDerivAt (fun y : Vec d => euclideanSq y)
       (∑ j, (x j • (ContinuousLinearMap.proj j : Vec d →L[ℝ] ℝ) +
@@ -171,7 +172,7 @@ theorem hasFDerivAt_euclideanSq_weight (x : Vec d) :
 theorem coordinateDerivative_smoothExpMask {R : ℝ} (hR : 0 < R) (j : Fin d) (x : Vec d) :
     coordinateDerivative j (smoothExpMask d R) x =
       -(x j / (R * Real.sqrt (R ^ 2 + euclideanSq x))) * smoothExpMask d R x := by
-  have hpos : 0 < R ^ 2 + euclideanSq x := by positivity [euclideanSq_nonneg_weight x]
+  have hpos : 0 < R ^ 2 + euclideanSq x := by positivity [euclideanSq_nonneg x]
   have hsq : HasFDerivAt (fun y : Vec d => R ^ 2 + euclideanSq y)
       (∑ j, (x j • (ContinuousLinearMap.proj j : Vec d →L[ℝ] ℝ) +
         x j • (ContinuousLinearMap.proj j : Vec d →L[ℝ] ℝ))) x :=
@@ -196,7 +197,7 @@ theorem coordinateDerivative_smoothExpMask {R : ℝ} (hR : 0 < R) (j : Fin d) (x
 /-- `|∇Ψ̃_R| ≤ Ψ̃_R / R`: the gradient bound of the weight used in the proof of Lemma 4.19. -/
 theorem sum_sq_coordinateDerivative_smoothExpMask_le {R : ℝ} (hR : 0 < R) (x : Vec d) :
     ∑ j, coordinateDerivative j (smoothExpMask d R) x ^ 2 ≤ (smoothExpMask d R x / R) ^ 2 := by
-  have hpos : 0 < R ^ 2 + euclideanSq x := by positivity [euclideanSq_nonneg_weight x]
+  have hpos : 0 < R ^ 2 + euclideanSq x := by positivity [euclideanSq_nonneg x]
   have hs : 0 < Real.sqrt (R ^ 2 + euclideanSq x) := Real.sqrt_pos.mpr hpos
   have hss : Real.sqrt (R ^ 2 + euclideanSq x) ^ 2 = R ^ 2 + euclideanSq x := Real.sq_sqrt hpos.le
   simp only [coordinateDerivative_smoothExpMask hR]
@@ -231,7 +232,7 @@ theorem euclideanHeatKernel_mul_exp_le {t R : ℝ} (ht : 0 < t) (hR : 0 < R) (z 
     rw [show 4 * Real.pi * (2 * t) = 2 * (4 * Real.pi * t) by ring,
       Real.mul_rpow (by norm_num) hpos.le, ← mul_assoc, ← Real.rpow_add (by norm_num),
       show (d : ℝ) / 2 + -(d : ℝ) / 2 = 0 by ring, Real.rpow_zero, one_mul]
-  have hsq : euclideanNorm z ^ 2 = euclideanSq z := Real.sq_sqrt (euclideanSq_nonneg_weight z)
+  have hsq : euclideanNorm z ^ 2 = euclideanSq z := Real.sq_sqrt (euclideanSq_nonneg z)
   have hexp : -euclideanSq z / (4 * t) + euclideanNorm z / R ≤
       2 * t / R ^ 2 + -euclideanSq z / (4 * (2 * t)) := by
     rw [← hsq]
@@ -258,10 +259,12 @@ theorem euclideanHeatKernel_mul_exp_le {t R : ℝ} (ht : 0 < t) (hR : 0 < R) (z 
         mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp) hc
     _ = _ := by rw [Real.exp_add]; ring
 
+/-- The heat kernel `Φ(t)` is continuous. -/
 theorem continuous_euclideanHeatKernel_weight (t : ℝ) :
     Continuous (euclideanHeatKernel (d := d) t) :=
   (contDiff_euclideanHeatKernel t).continuous
 
+/-- The integrand `Φ(t, z) e^{|z|/R}` of the Gaussian moment is nonnegative. -/
 theorem euclideanHeatKernel_mul_exp_nonneg {t : ℝ} (ht : 0 < t) (R : ℝ) (z : Vec d) :
     0 ≤ euclideanHeatKernel t z * Real.exp (euclideanNorm z / R) :=
   mul_nonneg (euclideanHeatKernel_nonneg ht.le z) (Real.exp_pos _).le
@@ -440,11 +443,12 @@ theorem integrable_sub_mul_of_integrable_sq_mul_exp {R : ℝ} (hR : 0 < R) {k : 
   rw [e]
   linarith
 
+/-- The heat kernel is bounded by its prefactor: `Φ(t, z) ≤ (4πt)^{-d/2}`. -/
 theorem euclideanHeatKernel_le_prefactor {t : ℝ} (ht : 0 < t) (z : Vec d) :
     euclideanHeatKernel t z ≤ (4 * Real.pi * t) ^ (-(d : ℝ) / 2) := by
   unfold euclideanHeatKernel
   refine mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.mpr ?_)
-  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (euclideanSq_nonneg_weight z))
+  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (euclideanSq_nonneg z))
     (by positivity)
 
 /-- `Φ(t)² e^{|z|/R}` is integrable for `t > 0`. -/
@@ -490,7 +494,7 @@ theorem integrable_coordinateDerivative_euclideanHeatKernel_sq_mul_exp {t R : �
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     -- `z_j² ≤ |z|² ≤ 2 R² e^{|z|/R}`
     have hzj : z j ^ 2 ≤ n ^ 2 := by
-      rw [show n ^ 2 = euclideanSq z from Real.sq_sqrt (euclideanSq_nonneg_weight z),
+      rw [show n ^ 2 = euclideanSq z from Real.sq_sqrt (euclideanSq_nonneg z),
         euclideanSq, dot]
       rw [sq]
       exact Finset.single_le_sum (f := fun i => z i * z i) (fun i _ => mul_self_nonneg (z i))
@@ -620,7 +624,7 @@ theorem lintegral_expMask_mul_heatSmooth_sq_le {t R : ℝ} (ht : 0 < t) (hR : 0 
     have e : (fun x => ENNReal.ofReal (expMask d R x * euclideanHeatKernel t (x - y))) =
         fun x => ENNReal.ofReal (euclideanHeatKernel t (y - x) * expMask d R x) := by
       funext x
-      rw [euclideanHeatKernel_sub_comm_weight t x y, mul_comm]
+      rw [← neg_sub x y, euclideanHeatKernel_neg, mul_comm]
     rw [e, ← ofReal_integral_eq_lintegral_ofReal hint (Filter.Eventually.of_forall fun x =>
       mul_nonneg (euclideanHeatKernel_nonneg ht.le _) (expMask_pos hR x).le)]
     exact ENNReal.ofReal_le_ofReal (integral_euclideanHeatKernel_sub_mul_expMask_le ht hR htR y)

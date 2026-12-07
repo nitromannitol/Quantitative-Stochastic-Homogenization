@@ -119,6 +119,7 @@ theorem abs_coordinateDerivative_smoothExpMask_le {R : ℝ} (hR : 0 < R) (j : Fi
   exact Finset.single_le_sum (f := fun i => coordinateDerivative i (smoothExpMask d R) x ^ 2)
     (fun i _ => sq_nonneg _) (Finset.mem_univ j)
 
+/-- The partial derivatives of `Ψ̃_R` are continuous. -/
 theorem continuous_coordinateDerivative_smoothExpMask {R : ℝ} (hR : 0 < R) (j : Fin d) :
     Continuous (coordinateDerivative j (smoothExpMask d R)) :=
   (contDiff_coordinateDerivative (contDiff_smoothExpMask hR) j).continuous
@@ -139,6 +140,7 @@ theorem integrable_mul_of_bounded {f g : Vec d → ℝ} (hf : Integrable f) (hg 
   exact hf.mul_bdd hg.aestronglyMeasurable
     (Eventually.of_forall fun x => (Real.norm_eq_abs (g x)).trans_le (hM x))
 
+/-- The product of two bounded functions is bounded. -/
 theorem exists_abs_mul_le_of_bounded {f g : Vec d → ℝ} (hf : ∃ M, ∀ x, |f x| ≤ M)
     (hg : ∃ N, ∀ x, |g x| ≤ N) :
     ∃ K, ∀ x, |f x * g x| ≤ K := by
@@ -148,6 +150,7 @@ theorem exists_abs_mul_le_of_bounded {f g : Vec d → ℝ} (hf : ∃ M, ∀ x, |
     rw [abs_mul]
     exact mul_le_mul (hM x) (hN x) (abs_nonneg _) ((abs_nonneg _).trans (hM x))⟩
 
+/-- A finite sum of bounded functions is bounded. -/
 theorem exists_abs_sum_le_of_bounded {ι : Type*} [Fintype ι] {f : ι → Vec d → ℝ}
     (hf : ∀ i, ∃ M, ∀ x, |f i x| ≤ M) :
     ∃ K, ∀ x, |∑ i, f i x| ≤ K := by
@@ -155,6 +158,7 @@ theorem exists_abs_sum_le_of_bounded {ι : Type*} [Fintype ι] {f : ι → Vec d
   exact ⟨∑ i, M i, fun x =>
     (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => hM i x)⟩
 
+/-- A smooth compactly supported function is bounded. -/
 theorem exists_abs_le_of_isSmoothCompact {f : Vec d → ℝ} (hf : IsSmoothCompact f) :
     ∃ M, ∀ y, |f y| ≤ M := by
   obtain ⟨M, hM⟩ := hf.1.continuous.bounded_above_of_compact_support hf.2
