@@ -34,7 +34,7 @@ noncomputable section
 namespace QSH
 
 /-- The positive part keeps a stochastic bound. -/
-theorem OsBound.max_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}
+private theorem OsBound.max_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}
     {s θ : ℝ} (h : OsBound P X s θ) : OsBound P (fun ω => max (X ω) 0) s θ := by
   obtain ⟨hX, hs, hθ, hint⟩ := h
   exact ⟨hX.max measurable_const, hs, hθ, by simpa only [max_assoc, max_self] using hint⟩

@@ -120,7 +120,7 @@ theorem smoothUnitBall_of_sample {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
       rw [sub_zero] at h1
       change x ∈ Metric.closedBall (0 : Vec d) 1
       rw [Metric.mem_closedBall, dist_zero_right]
-      exact (sup_norm_le_euclideanNorm x).trans h1.le
+      exact (norm_le_euclideanNorm x).trans h1.le
     let g : ContDiffMapSupportedIn (Vec d) ℝ (⊤ : ℕ∞) K :=
       ContDiffMapSupportedIn.of_support_subset f.contDiff hsupp
     have hg : ι g = f := TestFunction.ext fun x => rfl
@@ -400,7 +400,7 @@ theorem smoothUnitBallSobolevMajorant_of_pos (hd : 0 < d) (α : ℝ) (hα : (d :
   have hsupp : ∀ y ∈ tsupport (f : Vec d → ℝ), ‖y‖ ≤ 1 := fun y hy => by
     have hy1 : euclideanNorm (y - 0) < 1 := hf hy
     rw [sub_zero] at hy1
-    exact (sup_norm_le_euclideanNorm y).trans hy1.le
+    exact (norm_le_euclideanNorm y).trans hy1.le
   have hfin : smoothSobolevOneNorm α' f ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hfn
   have h1' : (smoothSobolevOneNorm α' f).toReal ≤ 1 := by
     simpa using ENNReal.toReal_mono ENNReal.one_ne_top hfn

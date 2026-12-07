@@ -650,16 +650,6 @@ theorem abs_integral_mul_le_heatTimeIntegral (α : ℝ≥0) :
 
 /-! ## The Haar level of Proposition 5.14 -/
 
-/-- The sup norm is at most the Euclidean norm. -/
-theorem sup_norm_le_euclideanNorm (z : Vec d) : ‖z‖ ≤ euclideanNorm z := by
-  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
-  rw [Real.norm_eq_abs]
-  refine Real.abs_le_sqrt ?_
-  rw [sq]
-  unfold euclideanSq dot
-  exact Finset.single_le_sum (f := fun j => z j * z j) (fun j _ => mul_self_nonneg _)
-    (Finset.mem_univ i)
-
 /-- The level-`n` Haar field is in `L²(ℝ^d)`. -/
 theorem memLp_two_unitCubeHaarInitial (d n : ℕ) (ξ : DyadicHaarGlobalIndex d → ℝ) :
     MemLp (unitCubeHaarInitial d n ξ) (ENNReal.ofReal 2) volume := by
@@ -716,7 +706,7 @@ theorem abs_integral_unitCubeHaarInitial_mul_le {α : ℝ≥0} (hα : 0 < (α : 
   have hsupp : ∀ z ∈ tsupport (f : Vec d → ℝ), ‖z‖ ≤ 1 := fun z hz => by
     have h1 : euclideanNorm (z - 0) < 1 := hf hz
     rw [sub_zero] at h1
-    exact (sup_norm_le_euclideanNorm z).trans h1.le
+    exact (norm_le_euclideanNorm z).trans h1.le
   have hb := h (by norm_num : (1 : ℝ) < 2) _ (memLp_two_unitCubeHaarInitial d n ξ) f hsupp
   have hT : (∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ ((α : ℝ) / 2 - 1)) *
       eLpNormEssSup (heatSmooth t (unitCubeHaarInitial d n ξ)) volume) =
