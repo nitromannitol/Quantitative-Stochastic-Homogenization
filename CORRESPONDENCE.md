@@ -2632,8 +2632,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   bounded by a finite sum of these majorants on the common sample. The centered
   sum has exponent-2 scale `C(d,α) 2^(-(β/2)n)`, with `β=min(α-d/2,1)` and an
   extra `√(n+1)` factor in the deterministic center. The level-zero sum is empty.
-  The maximum-principle step for the time integral and convergence across
-  levels remain open.
+  The maximum-principle step, the time integral and the convergence across levels are below.
 - For (5.35), `QSH.osBound_gaussian_maximum` bounds the maximum of the absolute values of
   finitely many standard Gaussians, centered at `√(2 log (2N))` for a family of size `N`.
   The proof bounds both tails and takes a union bound, so independence is unnecessary.
@@ -2642,12 +2641,33 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   For the finite sum in Step 2e, `QSH.WhiteNoise.heatScaleSum_le` uses decay
   `2^{-βn/2}` with `β = min (α-d/2) 1`. The smaller rate absorbs the number of terms,
   including when the geometric ratio is one.
-- Extension to compactly supported `W^{α,1}` tests, the local `W^{-α,∞}` regularity and the
-  estimate (5.20) remain open here. `QSH.WhiteNoise.SmoothUnitBallSobolevMajorant` states the
-  corrected smooth-test bound. It chooses `C` after `d` and `α` and uses a joint law of the
-  noise and a measurable real majorant, with the inequalities holding for all unit-norm
-  tests supported in the unit ball on one event of full probability. The norm is the
-  unnormalized norm of (B.1)–(B.3).
+- **The smooth-test form of (5.20) is proved** (`QSH.WhiteNoise.smoothUnitBallSobolevMajorant`,
+  `Ch05/Sec02/Proposition514.lean`). `QSH.WhiteNoise.SmoothUnitBallSobolevMajorant` states the corrected
+  smooth-test bound: `C` is chosen after `d` and `α`, the law is a joint law of the noise and a
+  measurable real majorant, and the inequalities hold for all unit-norm tests supported in the unit
+  ball on one event of full probability; the norm is the unnormalized norm of (B.1)–(B.3). The proof
+  is the book's construction:
+  - Step 2b, (5.36)-(5.37): the small times, by the maximum principle (`HeatHaarSmallTime.lean`);
+    `t ↦ ‖u_n(t)‖_∞` is nonincreasing, and the time integral (5.34) holds with the rate `2^{-βn/2}`
+    of the repository's Step 2e in place of the printed `2^{-βn}`; any summable rate is enough for the
+    Cauchy argument (`HeatHaarTimeIntegral.lean`).
+  - **A filled step** (ruled by lean-coord). The book's "by Propositions B.13 and D.1, it suffices to
+    show (5.34)" uses Proposition D.1 at `p = ∞`, which D.1 does not cover. The upper bound needed,
+    `|∫ u f| ≤ C (∫₀¹ t^{α/2-1} ‖Φ(t) ∗ u‖_∞ dt + ‖Φ(1) ∗ u‖_∞) ‖f‖_{W^{α,1}}` for tests supported in a
+    ball of any radius, is proved directly from the heat Taylor formula with `L¹` bounds on the test
+    side (`abs_integral_mul_le_heatTimeIntegral_of_norm_le`, `HeatDualityEndpoint.lean`).
+  - The limit across levels exists almost surely for every test on one event, and is bounded by an
+    `O₂` majorant (`unitCubeWhiteNoise_limit`, `WhiteNoiseLimit.lean`); translated copies on the
+    cells `z + [0,1)^d`, `z ∈ ℤ^d`, give the field on `ℝ^d` (`globalWhiteNoise_ae`).
+  - The law: `W(f)` is the almost sure limit of finite Gaussian sums whose variances converge to
+    `‖f‖²₂` by Parseval for the Haar system on test functions (`hasSum_inner_dyadicHaarGlobalFamily_sq`,
+    proved by approximation with dyadic step functions), so the characteristic function is that of
+    white noise (`integral_cexp_globalWhiteNoise`). The field is a distribution by
+    `TestFunction.mkCLM` and measurable for the evaluation sigma algebra (`exists_measurable_noiseSample`).
+  - The unit ball is covered by the `3^d` cells `z + [0,1)^d`, `z ∈ {-1,0,1}^d`; the bound holds for
+    all tests on one event through a countable family that is sequentially dense among the tests
+    supported in a compact set (`exists_countable_seq_dense`). Dimension zero is treated separately.
+- Open: the extension to compactly supported `W^{α,1}` tests and to every ball, i.e. `W ∈ W^{-α,∞}_loc`.
 
 
 - In (5.20), the constant must be $C(d,\alpha)$, as in the increment bound (5.33). To see why,
@@ -2663,8 +2683,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   supports. Their maximum exceeds any fixed threshold with probability tending to one.
   A uniform $\mathcal O_2(C(d))$ majorant would bound this probability by
   $2\exp(-(t/C(d))^2)$ at threshold $t$, a contradiction for sufficiently large fixed $t$.
-  The full Lean Sobolev estimate remains open. Its constant is to be quantified after $d$
-  and $\alpha$.
+  The smooth-test estimate is proved with a constant chosen after $d$ and $\alpha$ (above).
 
 ## Section 5.4: the notation (5.79) and Lemmas 5.27, 5.28 and 5.30 (`Ch05/Sec04/NearGaussian.lean`)
 

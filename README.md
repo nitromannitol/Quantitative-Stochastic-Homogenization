@@ -174,17 +174,11 @@ declaration and module. By chapter:
   a variational form at `α = d`; for `α > d/2` the book's proof has a wrong step, (4.140), and the
   statement is expected to fail. Lemma 4.20 and Proposition 4.27 are not started; the book's
   proof of Proposition 4.27 uses the wrong step (4.140).
-- **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
-  distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
-  scale. The Haar family in (5.31) is orthonormal and spans the level-`n` dyadic
-  indicators. The finite unit-cube heat-Haar increments share one Gaussian space and satisfy
-  the pointwise sub-Gaussian estimate in (5.38) for `t ≥ 2^(-2n)`. Every spatial value is bounded
-  by a dyadic mesh value plus the exponent-2 error in (5.41)–(5.43) for `2^(-2n) ≤ t ≤ 1`.
-  A measurable majorant on the same Gaussian space bounds the spatial essential supremum in
-  (5.40) at each fixed time in this range. The finite weighted sum over the dyadic heat times
-  also has a centered exponent-2 bound with geometric decay in the level for `α > d/2`.
-  The time integral, convergence across levels, local Sobolev regularity and (5.20) remain open. The
-  central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
+- **Chapter 5.** Proposition 5.14 is in progress: the corrected smooth-test form of (5.20) is proved
+  by the book's construction from the Haar coefficients, a joint law of scalar white noise and an
+  `O₂(C(d, α))` majorant for every smooth test supported in the unit ball with `‖f‖_{W^{α,1}} ≤ 1`;
+  the extension to `W^{α,1}` tests and to every ball (`W ∈ W^{-α,∞}_loc`) remains open. Not yet
+  formalized: the central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
   bound (6.8) holds with one majorant per law. The Gaussian decay (6.9) holds for each
