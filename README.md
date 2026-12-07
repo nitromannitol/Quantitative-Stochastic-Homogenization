@@ -12,7 +12,7 @@ A Lean 4 formalization, in progress, of the book
 
 On large scales, solutions of elliptic equations with random coefficients approach solutions of constant-coefficient equations.
 The book quantifies this approximation and uses it to prove regularity and estimates on the correctors.
-The Lean formalization is in progress. It covers results in Chapters 1–5 and Appendices A–D. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
+The Lean formalization is in progress. It has proved results in Chapters 1–6, 8, 10 and 11 and in Appendices A–E. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
 
 ## The book
 
@@ -89,18 +89,18 @@ declaration and module. By chapter:
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 4 | 2 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 5 | 5 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
-| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
+| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 8 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **119** | **20** |
+| | **Total** | **226** | **121** | **24** |
 
 **Proved.**
 
@@ -124,7 +124,7 @@ declaration and module. By chapter:
   Lemmas 5.27 to 5.30.
 - **Chapter 6.** Lemma 6.1, the quantitative two-scale expansion without boundaries (Theorem 6.4,
   with the factor `1 + X_{ε,p}`), Lemma 6.7 (the weak gradient of the two-scale expansion, the
-  identity (6.27) and the bound (6.29)) and Lemma 6.9.
+  identity (6.27) and the bound (6.29)), Lemma 6.8 and Lemma 6.9.
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
   10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
