@@ -446,6 +446,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   continuity the supremum equals a supremum over a dense sequence. With it, Lemma 5.24 follows from
   (5.58), the measurability of `J₁`, (4.12) and the Gaussian energy of the corrected coordinates
   (`coarsenedCoefficientEstimates_of_corrected_energy`).
+- **Lemma 5.24 for every `s ∈ (0, 2)`** (`lemma_5_24`, `Ch05/Sec03/CoarsenedCoefficientEstimatesAll.lean`).
+  The same proof with the exponent as a parameter (`coarsenedCoefficient_aeOsBound_exponent`; the `s = 1`
+  statement `coarsenedCoefficient_aeOsBound` is its instance, unchanged). The flux defect of (5.64) is
+  also bounded by a deterministic constant, `H_r ≤ C(d, Λ)` (`coarseFluxDefect_le_const`), which is
+  the first half of (5.131).
 - Appendix A for almost surely measurable random variables (`AppA/AlmostSureOsBound.lean`):
   `AEOsBound P X s θ` holds if and only if `X` agrees almost surely with a measurable `Y ≤ O_s(θ)`.
 
@@ -2684,6 +2689,48 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   A uniform $\mathcal O_2(C(d))$ majorant would bound this probability by
   $2\exp(-(t/C(d))^2)$ at threshold $t$, a contradiction for sufficiently large fixed $t$.
   The smooth-test estimate is proved with a constant chosen after $d$ and $\alpha$ (above).
+
+## Section 5.2: Lemma 5.16 (`Ch05/Sec02/HolderTestNorm.lean`, `Ch05/Sec02/Lemma516.lean`)
+
+- `QSH.WhiteNoise.lemma_5_16` is the reading of Remark 5.17: for `α < d/2`, for almost every sample of a
+  scalar white noise, `sup {|W(f)| : f ∈ C_c^∞, supp f ⊆ B₁, ‖f‖_{W^{α,∞}} ≤ 1} = ∞`, with an exceptional
+  set measurable for the evaluation σ-algebra. The norm `smoothSobolevInftyNorm` is (B.3) at `p = ∞`
+  for smooth tests: all derivatives of order `≤ ⌊α⌋` in `L^∞` and, when `α` is not an integer, the
+  Hölder seminorms of order `α - ⌊α⌋` of the top derivatives.
+- **Print errors corrected** (ruled by lean-coord): the rescaled bumps `f_{ε,z} = ε^{d/2} f(ε⁻¹(· - z))`
+  have `‖f_{ε,z}‖₂² = ε^{2d}‖f‖₂²` (the book's scaling of the variance is off), and the threshold of the
+  Chebyshev step is the corresponding multiple of `‖f‖₂`; the conclusion is unchanged. (5.23) is
+  `exists_smoothSobolevInftyNorm_sum_scaledNoiseTest_le`.
+- The grid of centres has mesh `ε_K = 1/(2dK)` inside `[0, 1/2]^d`, so that all bumps lie in the
+  Euclidean `B₁` in every dimension (the book's `[-1/2, 1/2)^d` is not inside `B₁` when `d ≥ 4`).
+  Independence of the evaluations against disjointly supported tests follows from the factorization
+  of their joint characteristic function. The exceptional set is the `liminf` of the events of the
+  Chebyshev step, so no almost surely convergent subsequence is needed.
+
+## Section 5.5: Lemma 5.36 (`Ch05/Sec05/Lemma536*.lean`)
+
+- **The printed statement is false.** The book's (5.130) bounds the pairing by `O_s(C r^{-d/2-κ})` with
+  `C` independent of `ψ`, for every `ψ` with (5.129). Counterexample (checked by lean-coord):
+  `ψ_ε = c(|x|² + ε²)^{-d/2}` satisfies (5.129) once `c ≤ 1/(d+1)`; since `ψ_ε ≈ c|x|^{-d}` near 0, an
+  integration by parts leaves a term `c|S^{d-1}| log(1/ε) ∇·G(0)`, unbounded on `{∇·G(0) ≠ 0}`. The
+  printed form would also be too weak for Theorem 5.32.
+- **Corrected statement** (ruled by lean-coord): `QSH.lemma_5_36` is the `L¹`-weighted form the proof
+  gives, `O_s(C ‖∇ψ‖_{L¹} r^{-d/2-κ})`, with (5.129) only for `|x| ≥ 1` (`DecaysAtInfinity`) and `ψ`
+  not identically 0, for every `s < 2` with the book's `κ` (`lemma536Kappa`). `QSH.lemma_5_36_rescaled`
+  is its change of variables `ψ = h(·/r)`, the form used in the proof of Theorem 5.32.
+- The proof is the book's, (5.131)-(5.134), with these fills:
+  - **(5.134), a filled step** (ruled by lean-coord): the norm `‖e + ∇φ_e‖_{L²(Φ_{x,r})}` is bounded by
+    `√(2Λ)` plus the distance of the maximizer of `J₁(Φ_{x,r}, -e, 0)` to the corrected field, which is
+    `O_t(C r^{-d/2})` for every `t < 2` by (4.128) (`maximizer_distance_corrector_l41`); the product with
+    `H_r ≤ C ∧ O(r^{-d/2-κ})` is interpolated with `λ = (2-s)/(2+s)`. The book's quoted `r^{-d/2}` bound
+    on `‖∇φ_e‖_{L²(Φ_{x,r})}` is not available; (4.4) would reach only `s < 1`.
+  - (5.133): the cut-off `χ(·/R)ψ` and dominated convergence against the weight `(1 + |x|)^{-(d+1)}`.
+  - (5.64) keeps the repository's proof, without Lemma 4.25.
+  - Lemma A.4 against the measure `|∇ψ| dx` (`osBound_integral_lemmaA4`), with the almost sure
+    integrability of the weighted norm by Tonelli and the almost sure measurability of the pairing,
+    through jointly measurable versions of `b_r(x)` and `H_r(x)` (`coarsenedCoefficientVersion`,
+    `coarseFluxDefectVersion`), which agree with them at every centre on an almost sure event
+    (`Lemma536Event`).
 
 ## Section 5.4: the notation (5.79) and Lemmas 5.27, 5.28 and 5.30 (`Ch05/Sec04/NearGaussian.lean`)
 

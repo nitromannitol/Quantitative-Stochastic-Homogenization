@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 129 of them are proved or defined and 26 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 131 of them are proved or defined and 26 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -23,7 +23,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 3 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **129** | **26** |
+| | **Total** | **226** | **131** | **26** |
 
 ## Front matter
 
@@ -247,7 +247,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition 5.14 | Construction of white noise | in progress (the corrected smooth-test form of (5.20), `QSH.WhiteNoise.SmoothUnitBallSobolevMajorant`, is proved (`QSH.WhiteNoise.smoothUnitBallSobolevMajorant`): a joint law of scalar white noise and a measurable `O₂(C(d, α))` majorant bounding every smooth test supported in the unit ball with `‖f‖_{W^{α,1}} ≤ 1`, for every `α > d/2`, by the book's construction from the Haar coefficients (Steps 1-2, (5.29)-(5.38)); scalar white noise also exists by another construction (`QSH.WhiteNoise.whiteNoiseExistence`). Open: the extension to compactly supported `W^{α,1}` tests and to every ball, i.e. `W ∈ W^{-α,∞}_loc`); see CORRESPONDENCE.md |
-| Lemma 5.16 |  | not started |
+| Lemma 5.16 |  | proved, in the reading of Remark 5.17 (`QSH.WhiteNoise.lemma_5_16`, module `Ch05/Sec02/Lemma516.lean`): for `α < d/2`, almost every sample of scalar white noise is unbounded on the smooth tests supported in `B₁` with `‖f‖_{W^{α,∞}} ≤ 1` (`smoothSobolevInftyNorm`), with the printed scaling corrected (variance `ε^{2d}`); see CORRESPONDENCE.md |
 | Proposition 5.21 | Construction of gradient GFF | not started |
 
 ### 5.3 Heuristic Derivation of the Scaling Limit, module `Ch05/Sec03HeuristicScalingLimit.lean`
@@ -255,7 +255,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Definition 5.23 | Coarsened coefficients | defined (`coarsenedCoefficient`, by its entries `p = e_j`, `p' = e_k` in (5.62); (5.62) for all `p, p'` where `A₁` has the structure (4.12), `dot_coarsenedCoefficient_mulVec`; see CORRESPONDENCE.md) |
-| Lemma 5.24 |  | proved, (5.63)-(5.64) with `s = 1`: the frozen statement E5 with no hypothesis (`coarsenedCoefficientEstimates_holds`), from (5.58) with a constant chosen before the law (`uniformEnergyEstimate_holds`) and the first-order Liouville theorem (`coarsenedCoefficientEstimates_of_energyEstimate`, `coarsenedCoefficientEstimates_of_compactTests`); see CORRESPONDENCE.md |
+| Lemma 5.24 |  | proved, (5.63)-(5.64) for every `s ∈ (0, 2)` (`QSH.lemma_5_24`, module `Ch05/Sec03/CoarsenedCoefficientEstimatesAll.lean`), with the deterministic bound `H_r ≤ C` (`QSH.coarseFluxDefect_le_const`); the `s = 1` instance is the frozen statement E5 (`coarsenedCoefficientEstimates_holds`), from (5.58) with a constant chosen before the law (`uniformEnergyEstimate_holds`) and the first-order Liouville theorem; see CORRESPONDENCE.md |
 
 ### 5.4 A Central Limit Theorem for J₁, module `Ch05/Sec04CentralLimitTheoremForJ1.lean` (the notation (5.79) and Lemmas 5.27, 5.28 and 5.30 in `Ch05/Sec04/NearGaussian.lean`)
 
@@ -274,7 +274,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 5.32 | Scaling limit of the corrector | not started |
 | Lemma 5.35 |  | not started |
-| Lemma 5.36 |  | not started |
+| Lemma 5.36 |  | proved in corrected form (`QSH.lemma_5_36` and the rescaled `QSH.lemma_5_36_rescaled`, module `Ch05/Sec05/Lemma536.lean`): the bound `O_s(C ‖∇ψ‖_{L¹} r^{-d/2-κ})` with the `L¹` weight, (5.129) only for `\|x\| ≥ 1` and `ψ` not identically 0, for every `s < 2` with the book's `κ`; the printed form without the weight is false; see CORRESPONDENCE.md |
 
 ## Chapter 6: Quantitative Two-Scale Expansions
 
