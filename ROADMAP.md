@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 126 of them are proved or defined and 27 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 127 of them are proved or defined and 26 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -25,7 +25,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 4 |
+| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 1 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **126** | **27** |
+| | **Total** | **226** | **127** | **26** |
 
 ## Front matter
 
@@ -307,7 +307,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.17 | Optimal L² homogenization error estimate | in progress (statement `theorem_6_17_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains (`IsConvexOrC11Domain`), with the explicit random variable `optimalErrorX`; random form `theorem_6_17_random_statement`; it is proved first with the regularity (6.78) of the dual problem as a hypothesis, which needs Propositions B.18 and B.14; see CORRESPONDENCE.md) |
+| Theorem 6.17 | Optimal L² homogenization error estimate | in progress (statement `theorem_6_17_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains (`IsConvexOrC11Domain`), with the explicit random variable `optimalErrorX`; random form `theorem_6_17_random_statement`; proved with the regularity (6.78) of the dual problem as a hypothesis (`theorem_6_17_of_dual_regularity`, module `Ch06/Sec04/Theorem617.lean`); (6.78) needs Propositions B.18 and B.14; see CORRESPONDENCE.md) |
 | Proposition 6.18 | Dirichlet boundary layer estimate | proved (`proposition_6_18`, module `Ch06/Sec04/Proposition618.lean`; statement `proposition_6_18_statement` in `Ch06/Sec04/Statements.lean`, deterministic, with the explicit random variable `dirichletLayerY` and the corrected power `R(ε)^{-(α∧1/2)}` of its Step 4; the book's route (Theorem 6.11, Lemma 6.14, (6.33), (6.34)); random form `proposition_6_18_random_statement`, which waits on the stochastic input of Section 6.4, with the rate `|log ε|^{(1-α)/2}` for `d = 2`, `α ≤ 1/2`, where the printed `O_s(C)` stays open; see CORRESPONDENCE.md) |
 | Proposition 6.19 | Estimates for v^ε | in progress (statement `proposition_6_19_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains, with the explicit random variable `boundaryLayerSolutionX` and the dual problem at `α₁ = 3/4`, `p₁ = 8d/(4d-1)`; random form `proposition_6_19_random_statement`; proved with the regularity (6.78) of the dual problem as a hypothesis (`proposition_6_19_of_dual_regularity`, module `Ch06/Sec04/Proposition619.lean`); (6.78) needs Propositions B.18 and B.14; see CORRESPONDENCE.md) |
 
@@ -319,7 +319,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 7.1 | Gradient L^p-type estimates | in progress (statements `theorem_7_1_maximal_statement` (7.4) and `theorem_7_1_mollified_statement` (7.5), module `Ch07/Sec01/Statements.lean`, deterministic for a positive 2-Lipschitz scale `ρ` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`); the scale `X` of Remark 3.13 is `IsLipschitzScale`, its existence `lipschitzScale_exists_statement`, and the full form `theorem_7_1_statement`; `p ∈ (2, ∞)` ((7.4) fails at `p = 2`), and in (7.5) the random factor `O_{s/2}` multiplies both terms, the form the book's proof gives; see CORRESPONDENCE.md) |
 | Lemma 7.2 |  | in progress (`lemma_7_2_ball`: for every `R > 0`, with (7.6) and (7.7) on every ball `B_r(x)` with `r < R/2` and `B_{2r}(x) ⊆ B_R`, the conclusion (7.8) on `B_{R/2}`; `lemma_7_2`: under the printed hypotheses (centers in `B_{1/2}`, `r < 1/4`), the conclusion on `B_{1/4}`; the book's proof uses the hypotheses at centers outside `B_{1/2}`; see CORRESPONDENCE.md) |
-| Proposition 7.3 |  | in progress (statement `proposition_7_3_statement`, module `Ch07/Sec01/Statements.lean`; see CORRESPONDENCE.md) |
+| Proposition 7.3 |  | proved (`proposition_7_3`, module `Ch07/Sec01/Proposition73.lean`; statement `proposition_7_3_statement` in `Ch07/Sec01/Statements.lean`; the book's route: Remark B.6, the frozen solutions (`Ch07/Sec01/Prop73Freeze.lean`), (7.17) by (3.7) after a change of variables (`Ch07/Sec01/ConstantGradientBound.lean`) and Lemma 7.2 with `q = ∞`; see CORRESPONDENCE.md) |
 | Lemma 7.6 |  | in progress (statement `lemma_7_6_statement`, module `Ch07/Sec01/Statements.lean`, deterministic for a positive 2-Lipschitz scale `ρ`, `p ∈ (2, ∞)`: the book's proof needs `p > 2`, and `p = 2` is not decided; see CORRESPONDENCE.md) |
 
 ### 7.2 Global Calderón–Zygmund Estimates, module `Ch07/Sec02GlobalCalderonZygmund.lean`
