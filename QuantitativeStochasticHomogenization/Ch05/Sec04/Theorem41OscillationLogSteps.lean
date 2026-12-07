@@ -1,12 +1,13 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Gradient
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem46Localization
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectorHeatCalculus
+import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41LargeScale
 
 /-!
 # Theorem 4.1, (4.148): the corrector heat averages across scales in `O_s`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.7, the suboptimal estimate (4.148) (AKM 11660-11690), for the theorem
+Section 4.7, the suboptimal estimate (4.148) and the identity before it, for the theorem
 `theorem_4_1_oscillation_log` (`Theorem41OscillationLog.lean`).
 
 * One scale (`aeOsBound_abs_heatAverage_step`): for `ρ ≤ ρ' ≤ √2 ρ`, the semigroup
@@ -26,103 +27,14 @@ noncomputable section
 
 namespace QSH
 
-/-! ## The average of the smoothed gradient along a segment -/
-
-section Segment
-
-variable {d : ℕ}
-
-/-- The average of `|∇f ∗ Φ_ρ|` along the segment from `x` to `y`, the factor of `|y − x|` in
-(4.133). -/
-def segmentGradAverage (g : Vec d → Vec d) (ρ : ℝ) (x y : Vec d) : ℝ :=
-  ∫ τ in (0 : ℝ)..1, euclideanNorm (∫ z, heatKernel (τ • y + (1 - τ) • x) ρ z • g z)
-
-theorem segmentGradAverage_nonneg (g : Vec d → Vec d) (ρ : ℝ) (x y : Vec d) :
-    0 ≤ segmentGradAverage g ρ x y :=
-  intervalIntegral.integral_nonneg zero_le_one fun _ _ => euclideanNorm_nonneg' _
-
-variable {Ω : Type*} [MeasurableSpace Ω] {G : Ω → Vec d → Vec d}
-
-/-- `(p, ω) ↦ |∫ Φ_{p,ρ} G(ω)|` is measurable. -/
-theorem measurable_norm_integral_heatKernel_smul
-    (hG : Measurable (fun q : Ω × Vec d => G q.1 q.2)) (ρ : ℝ) :
-    Measurable (fun q : Vec d × Ω => euclideanNorm (∫ z, heatKernel q.1 ρ z • G q.2 z)) := by
-  have hk0 : Measurable (fun w : Vec d × Vec d => heatKernel w.1 ρ w.2) :=
-    (continuous_heatKernel_uncurry ρ).measurable
-  have hm : Measurable (fun q : (Vec d × Ω) × Vec d => (q.1.1, q.2)) :=
-    measurable_fst.fst.prodMk measurable_snd
-  have hk := hk0.comp hm
-  have hm' : Measurable (fun q : (Vec d × Ω) × Vec d => (q.1.2, q.2)) :=
-    measurable_fst.snd.prodMk measurable_snd
-  have hg := hG.comp hm'
-  have hf := (hk.smul hg).stronglyMeasurable
-  have hI := hf.integral_prod_right' (ν := (volume : Measure (Vec d)))
-  have h := measurable_euclideanNorm.comp hI.measurable
-  exact h
-
-/-- The segment map `(τ, y) ↦ τ y + (1 − τ) x` is measurable. -/
-theorem measurable_segmentPoint (x : Vec d) :
-    Measurable (fun p : ℝ × Vec d => p.1 • p.2 + (1 - p.1) • x) :=
-  ((continuous_fst.smul continuous_snd).add
-    ((continuous_const.sub continuous_fst).smul continuous_const)).measurable
-
-/-- `(z, ω) ↦ segmentGradAverage (G ω) ρ x (ψ z)` is measurable for `ψ` measurable. -/
-theorem measurable_segmentGradAverage (hG : Measurable (fun q : Ω × Vec d => G q.1 q.2))
-    (ρ : ℝ) (x : Vec d) {ψ : Vec d → Vec d} (hψ : Measurable ψ) :
-    Measurable (fun q : Vec d × Ω => segmentGradAverage (G q.2) ρ x (ψ q.1)) := by
-  have hψ' : Measurable (fun q : (Vec d × Ω) × ℝ => ψ q.1.1) := hψ.comp measurable_fst.fst
-  have hτ : Measurable (fun q : (Vec d × Ω) × ℝ => (q.2, ψ q.1.1)) := measurable_snd.prodMk hψ'
-  have hseg := (measurable_segmentPoint x).comp hτ
-  have hp := hseg.prodMk (measurable_fst.snd : Measurable (fun q : (Vec d × Ω) × ℝ => q.1.2))
-  have hF := (measurable_norm_integral_heatKernel_smul hG ρ).comp hp
-  have h := hF.stronglyMeasurable.integral_prod_right' (ν := volume.restrict (Ioc (0 : ℝ) 1))
-  have he : (fun q : Vec d × Ω => segmentGradAverage (G q.2) ρ x (ψ q.1)) = fun q =>
-      ∫ τ in Ioc (0 : ℝ) 1, euclideanNorm
-        (∫ z, heatKernel (τ • ψ q.1 + (1 - τ) • x) ρ z • G q.2 z) :=
-    funext fun q => intervalIntegral.integral_of_le zero_le_one
-  rw [he]
-  exact h.measurable
-
-/-- **Lemma A.4 along a segment**: if `|∫ Φ_{p,ρ} G| ≤ O_s(θ)` at every centre `p`, then the
-average along any segment is `O_s(θ)`. -/
-theorem osBound_segmentGradAverage {P : Measure Ω} [IsProbabilityMeasure P]
-    (hG : Measurable (fun q : Ω × Vec d => G q.1 q.2)) {s θ ρ : ℝ} (hs : 1 ≤ s)
-    (hb : ∀ p : Vec d, AEOsBound P (fun ω => euclideanNorm (∫ z, heatKernel p ρ z • G ω z)) s θ)
-    (x y : Vec d) :
-    OsBound P (fun ω => segmentGradAverage (G ω) ρ x y) s θ := by
-  have hm := measurable_norm_integral_heatKernel_smul hG ρ
-  have hθ : 0 < θ := (hb x).2.2.1
-  have hτ : Measurable (fun q : ℝ × Ω => (q.1, y)) := measurable_fst.prodMk measurable_const
-  have hseg0 := (measurable_segmentPoint x).comp hτ
-  have hseg := hseg0.prodMk (measurable_snd : Measurable (fun q : ℝ × Ω => q.2))
-  have hXm := hm.comp hseg
-  have hX : ∀ τ : ℝ, OsBound P (fun ω =>
-      euclideanNorm (∫ z, heatKernel (τ • y + (1 - τ) • x) ρ z • G ω z)) s θ := fun τ => by
-    have hω : Measurable (fun ω : Ω => (τ • y + (1 - τ) • x, ω)) :=
-      measurable_const.prodMk measurable_id
-    have h := hm.comp hω
-    exact (hb _).osBound_of_measurable h
-  have hvol : ∫ _ in Ioc (0 : ℝ) 1, θ = θ := by simp
-  obtain ⟨-, h⟩ := osBound_integral (μ := volume.restrict (Ioc (0 : ℝ) 1))
-    (X := fun τ ω => euclideanNorm (∫ z, heatKernel (τ • y + (1 - τ) • x) ρ z • G ω z))
-    (θ := fun _ => θ) hs (by exact hXm) (fun _ _ => euclideanNorm_nonneg' _) measurable_const
-    (integrable_const θ) (by rw [hvol]; exact hθ) hX
-  rw [hvol] at h
-  have he : (fun ω => segmentGradAverage (G ω) ρ x y) = fun ω =>
-      ∫ τ in Ioc (0 : ℝ) 1, euclideanNorm (∫ z, heatKernel (τ • y + (1 - τ) • x) ρ z • G ω z) :=
-    funext fun ω => intervalIntegral.integral_of_le zero_le_one
-  rw [he]
-  exact h
-
-end Segment
-
 /-! ## (4.148) over one scale -/
 
 section OneScale
 
 variable {d : ℕ}
 
-theorem euclideanHeatKernel_pos' {t : ℝ} (ht : 0 < t) (z : Vec d) : 0 < euclideanHeatKernel t z :=
+private theorem euclideanHeatKernel_pos' {t : ℝ} (ht : 0 < t) (z : Vec d) :
+    0 < euclideanHeatKernel t z :=
   mul_pos (Real.rpow_pos_of_pos (by positivity) _) (Real.exp_pos _)
 
 /-- `|z| ≤ ρ e^{|z|/ρ}`. -/
@@ -138,10 +50,10 @@ is the average of `|∇f ∗ Φ_ρ|` along `[x, y]`. -/
 theorem HeatCalculusData.abs_heatSmooth_add_sub_le {f : Vec d → ℝ} {g : Vec d → Vec d}
     (H : HeatCalculusData f g) {T ρ : ℝ} (hT : 0 < T) (hρ : 0 < ρ) (x : Vec d)
     (hi : Integrable (fun z => euclideanHeatKernel T z * (ρ * Real.exp (euclideanNorm z / ρ)) *
-      segmentGradAverage g ρ x (x - z))) :
+      ∫ τ in (0 : ℝ)..1, euclideanNorm (∫ w, heatKernel (τ • (x - z) + (1 - τ) • x) ρ w • g w))) :
     |heatSmooth (T + ρ ^ 2) f x - heatSmooth (ρ ^ 2) f x| ≤
-      ∫ z, euclideanHeatKernel T z * (ρ * Real.exp (euclideanNorm z / ρ)) *
-        segmentGradAverage g ρ x (x - z) := by
+      ∫ z, euclideanHeatKernel T z * (ρ * Real.exp (euclideanNorm z / ρ)) * ∫ τ in (0 : ℝ)..1,
+        euclideanNorm (∫ w, heatKernel (τ • (x - z) + (1 - τ) • x) ρ w • g w) := by
   have hρ2 : 0 < ρ ^ 2 := by positivity
   obtain ⟨hint, hsg⟩ := heatSmooth_add_eq_integral H.aestronglyMeasurable
     (fun s hs x => H.integrable_abs hs x) hT hρ2 x
@@ -168,7 +80,8 @@ theorem HeatCalculusData.abs_heatSmooth_add_sub_le {f : Vec d → ℝ} {g : Vec 
   have hseg := H.abs_heatAverage_sub_le hρ x (x - z)
   rw [integral_heatKernel_mul_eq_heatSmooth, integral_heatKernel_mul_eq_heatSmooth,
     sub_sub_cancel_left, BaseExponent.euclideanNorm_neg] at hseg
-  have hA := segmentGradAverage_nonneg g ρ x (x - z)
+  have hA := intervalIntegral.integral_nonneg (μ := volume) zero_le_one fun τ _ =>
+    euclideanNorm_nonneg' (∫ w, heatKernel (τ • (x - z) + (1 - τ) • x) ρ w • g w)
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hK0, mul_assoc]
   refine mul_le_mul_of_nonneg_left (hseg.trans ?_) hK0
   exact mul_le_mul_of_nonneg_right (euclideanNorm_le_mul_exp hρ z) hA
@@ -193,7 +106,7 @@ theorem aeOsBound_abs_heatAverage_step_of_lt [IsProbabilityMeasure P] (hΛ : 1 �
     rwa [mul_assoc, inv_mul_cancel₀ hρ.ne', mul_one] at this
   set E : Vec d → ℝ := fun z => Real.exp (euclideanNorm z / ρ) with hE
   set X : Vec d → CoefficientField d Λ → ℝ := fun z a => euclideanHeatKernel T z * (ρ * E z) *
-    segmentGradAverage (φ.grad a) ρ x (x - z) with hXdef
+    φ.segmentGrad ρ x (x - z) a with hXdef
   set θ : Vec d → ℝ := fun z => euclideanHeatKernel T z * E z * C₀ with hθdef
   have hcE : Continuous E := (continuous_euclideanNorm_weight.div_const ρ).rexp
   have hcK : Continuous (euclideanHeatKernel (d := d) T) := continuous_euclideanHeatKernel T
@@ -202,14 +115,16 @@ theorem aeOsBound_abs_heatAverage_step_of_lt [IsProbabilityMeasure P] (hΛ : 1 �
       hcK.mul (continuous_const.mul hcE)
     have h1 := h0.measurable
     have h2 := h1.comp (measurable_fst : Measurable (fun q : Vec d × CoefficientField d Λ => q.1))
-    have h3 := measurable_segmentGradAverage φ.measurable_grad ρ x
-      (measurable_const.sub measurable_id : Measurable (fun z : Vec d => x - z))
+    have h3 := (φ.measurable_segmentGrad ρ x).comp
+      ((measurable_const.sub measurable_fst).prodMk measurable_snd :
+        Measurable (fun q : Vec d × CoefficientField d Λ => (x - q.1, q.2)))
     have h4 := h2.mul h3
     exact h4
   have hX0 : ∀ z a, 0 ≤ X z a := fun z a =>
     mul_nonneg (mul_nonneg (euclideanHeatKernel_nonneg hT.le z)
-      (mul_nonneg hρ.le (Real.exp_pos _).le)) (segmentGradAverage_nonneg _ _ _ _)
-  have hseg := osBound_segmentGradAverage φ.measurable_grad hs hb
+      (mul_nonneg hρ.le (Real.exp_pos _).le)) (φ.segmentGrad_nonneg _ _ _ _)
+  have hseg := φ.osBound_segmentGrad hs fun p =>
+    (hb p).osBound_of_measurable (measurable_euclideanNorm_integral_heatKernel_grad φ p ρ)
   have hX : ∀ z, OsBound P (X z) s (θ z) := by
     intro z
     have hc : 0 < euclideanHeatKernel T z * (ρ * E z) :=

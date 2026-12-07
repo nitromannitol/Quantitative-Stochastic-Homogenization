@@ -213,10 +213,10 @@ def theorem_7_1_mollified_statement : Prop :=
 /-- **The scale of Remark 3.13 for Theorem 3.3, with (3.84)**: for `d ≥ 2`, `Λ > 1` (the hypothesis of
 Theorem 3.3) and `s ∈ (0, d)` there are constants `CX`, `CL` such that for every law satisfying
 (0.10)-(0.11) there is a jointly measurable scale `X(a, x) ≥ 1`, `O_s(CX)` at every `x`, 2-Lipschitz
-in `x`, above which Theorem 3.3 holds with constant `CL` on balls centred at every `x`. This is
-not in the library: Theorem 3.3 is for the centre `0` (`theorem_3_3`), the scale at every `x` of
-Remark 3.13 is not 2-Lipschitz (`theorem_3_8_i_one_at`), and the book's infimum construction
-`inf_y (X(y) + 2|x - y|)` with the comparison of balls `B_r(x) ⊆ B_{2r}(y)` is to be added. -/
+in `x`, above which Theorem 3.3 holds with constant `CL` on balls centred at every `x`. Proved as
+`lipschitzScale_exists` (`Ch07/Sec01/LipschitzScale.lean`), from Theorem 3.3 at the centre `0`
+(`theorem_3_3`) by translation to the lattice points and the book's infimum construction, taken
+over the lattice, with the comparison of balls `B_r(x) ⊆ B_{2r}(y)`. -/
 def lipschitzScale_exists_statement : Prop :=
   ∀ (d : ℕ) (Λ s : ℝ), 2 ≤ d → 1 < Λ → 0 < s → s < d →
   ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →

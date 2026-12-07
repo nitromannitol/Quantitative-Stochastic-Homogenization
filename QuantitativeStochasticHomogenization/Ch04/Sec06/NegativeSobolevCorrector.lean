@@ -34,8 +34,8 @@ def HasGaussianMoment {d : ℕ} (F : Vec d → ℝ) : Prop :=
   AEStronglyMeasurable F volume ∧ Integrable (fun x => F x * Real.exp (-(‖x‖ ^ 2) / 16))
 
 /-- **The heat bracket estimate** of order `m` for the corrector of `S` in the direction `e` at the
-scale `ε`, with the stochastic exponent `t`: the heat brackets of the components of `∇φ_e(·/ε)` and of
-`a(·/ε)(e + ∇φ_e(·/ε)) - ā e` have measurable majorants `O_t(C ε^{d/2})`. -/
+scale `ε`, with the stochastic exponent `t`: the heat brackets of the components of `∇φ_e(·/ε)`
+and of `a(·/ε)(e + ∇φ_e(·/ε)) - ā e` have measurable majorants `O_t(C ε^{d/2})`. -/
 def HeatBracketEstimateAt {d : ℕ} {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
     (S : HomogenizationData P) (t : ℝ) (m : ℕ) (C : ℝ) (e : Vec d) (ε : ℝ) : Prop :=
   ∀ j : Fin d, ∃ Z₁ Z₂ : CoefficientField d Λ → ℝ,

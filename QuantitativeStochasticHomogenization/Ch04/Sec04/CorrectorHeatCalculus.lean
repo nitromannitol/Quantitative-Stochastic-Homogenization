@@ -648,7 +648,7 @@ theorem measurable_gradHeatIncrement {Ω : Type*} [MeasurableSpace Ω] {G : Ω �
   unfold gradHeatIncrement
   exact (hm.integral_prod_right (ν := volume)).measurable
 
-/-- **Measurability (N1), the difference of heat averages**: for `r, R > 0` and `x, y`,
+/-- **Measurability of the difference of heat averages**: for `r, R > 0` and `x, y`,
 `a ↦ (φ_e ∗ Φ_r)(x) - (φ_e ∗ Φ_R)(y)` is almost everywhere measurable: almost surely it equals
 a difference of two increments `gradHeatIncrement (∇φ_e)`, a measurable function of `a`. -/
 theorem Corrector.aemeasurable_heatAverage_sub {Λ : ℝ} (hΛ : 1 ≤ Λ)
@@ -932,7 +932,7 @@ theorem tendsto_eLpNorm_heatSmooth_sub (H : HeatCalculusData f g) {ρ : ℝ} (h�
 
 end HeatCalculusData
 
-/-- **Measurability (N1), the oscillation on a ball**: for `r > 0`,
+/-- **Measurability of the oscillation on a ball**: for `r > 0`,
 `a ↦ ⨍_{B_r} (φ_e - (φ_e ∗ Φ_r)(0))²` is almost everywhere measurable. Almost surely it is the
 limit of `⨍_{B_r} (φ_e ∗ Φ(sₙ) - (φ_e ∗ Φ_r)(0))²`, `sₙ = r²/(n + 2) → 0` (`L²(B_r)`
 convergence), and these are measurable functions of `a` through the increments

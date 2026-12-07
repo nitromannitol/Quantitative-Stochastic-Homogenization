@@ -523,6 +523,18 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   equals the infimum over a countable subset dense among them in the separable space `L²(U)`,
   since `(G + W)·a(G + W) ≤ (1 + t) G·aG + (1 + t⁻¹) W·aW`, and the energy of each element of the
   subset is measurable once `a` is replaced by its jointly measurable version.
+- **(4.126) at every exponent and every integer order** (`Ch05/Sec04/NegativeSobolevCorrectorAt.lean`,
+  `Ch05/Sec04/NegativeSobolevCorrectorStageB.lean`). For integer `m > d/2` the steps above run at every `s ∈ (0, 2)`
+  (`negativeSobolevCorrectorAt_holds`; E7 is its case `s = 1`). Below and at the critical order, `0 < m ≤ d/2`, the
+  proof is the book's: the square-function bound (D.26)/(D.28) for `p = 2` and integer orders
+  (`vectorNegativeIntegerSobolevNorm_le_heatSquareFunction`), split at the time `ε²`; large times by (4.142), i.e.
+  Theorem 4.1 (4.2)-(4.3) at `m = d/2`, and for `m < d/2` Lemma A.3 between (4.2) and the Meyers bound with a decay
+  weight `λ ∈ (2m/d, 1)`, which keeps the exponent above 2; small times by (4.143).
+  - In (4.143) the book's mollified field `ζ_ε` is replaced by the Meyers estimate on balls
+    (`weightedEnergy_rescaled_osBound`, from (3.87) on balls of every radius), as the book indicates for (4.126).
+  - The statements take `ε < 1/2` where the book writes `ε ≤ 1/2`, the convention of E7.
+  - The rescaled form (4.149) is held: only Proposition 4.27 uses it, and that proposition rests on the step (4.140)
+    of Lemma 4.25, which is wrong for `α > d/2` (Lemma 4.25 section).
 
 ## Proposition 4.3, Proposition 4.10 and Theorem 4.6 (ii) (`Ch04/Sec01/`, `Ch04/Sec02/`, `Ch04/Sec03/`)
 
@@ -1015,6 +1027,17 @@ Proofs so far:
   two-scale expansion; `‖∇u‖_{L²(U\U_r)}` by Lemma 6.14 (`q = 2`); the `∇φ` term by the lattice form of (6.33) (Lemma 6.9) at
   `q = (p+2)/2` and Lemma 6.14 with `(p, q)` (P3); the `φ^ε` term by (6.34) (P4). Lemma 6.14 is used up to the radius `5r`; for
   radii above `1` it is Hölder on the bounded layer. `p = ∞` is covered (`q = ∞`, trivial bound).
+- **Theorem 6.17 with the regularity (6.78) as a hypothesis** (`theorem_6_17_of_dual_regularity`,
+  `Ch06/Sec04/Theorem617.lean`): the book's route, with `v^ε` the boundary layer solution of Section 6.3. (6.59) from (6.56),
+  `ρ_U^ε ≤ C` on bounded `U` and Proposition 6.19; (6.60) from the Poincaré inequality in `H¹₀(U)`, Proposition 6.19 and
+  `‖w^ε − u‖_{L²(U)} ≤ C ε^α X_{ε,p}(U) ‖u‖` (the first estimate of Lemma 6.9, P10). `theorem_6_17_of_dual_regularity_convexOrC11` gives
+  `theorem_6_17_statement` from `dual_regularity_convexOrC11_statement` (the dual regularity on bounded convex or `C^{1,1}`
+  domains, `d ≥ 2`).
+- **The embedding `H¹ ⊆ W^{3/4, p₁}` for the dual problem** (`exists_eLpNorm_add_sobolevSeminorm_le_dualProblem`,
+  `AppB/FractionalEmbedding.lean`): for `g ∈ H¹(ℝ^d)` vanishing outside a ball, `‖g‖_{L^{p₁}} + [g]_{W^{3/4,p₁}} ≤ C ‖g‖_{H¹}`, from
+  the general case `α < 1 − d(1/2 − 1/p)`, `p ≥ 2` (`exists_eLpNorm_add_sobolevSeminorm_le`): the translation estimate
+  `‖g(·+h) − g‖_{L²} ≤ |h| ‖∇g‖_{L²}`, Sobolev (Theorem B.8, `k = 1`) on the ball, and Hölder interpolation in the `h` integral. With
+  Propositions B.18 and B.14 it gives the regularity (6.78) of the dual problem (applied to `Ψ` and to each `∂_kΨ`).
 - **Step 2 of Proposition 6.19** (`weighted_caccioppoli_infDist`, `weighted_caccioppoli_rescaled`,
   `Ch06/Sec04/WeightedCaccioppoli.lean`): `∫_U |∇v|² dist(·, Uᶜ)² ≤ C(d, Λ) ∫_U v²` for every `v ∈ H¹(U)` with
   `∇·(a∇v) = 0` weakly in `U`, and the form with the weight `ε ∨ dist(·, Uᶜ)` and the extra term `ε² ∫_U |∇v|²`. The book's
@@ -1022,10 +1045,22 @@ Proofs so far:
   overlap. The covering of the shells `U_{2r} \ U_{4r}` by balls and the dyadic sum over `r` are replaced by the average of
   these inequalities over all centres `c` with the weight `m(c)^{-d}` (Tonelli); the two volume bounds of that average play
   the role of the overlap count. The constant does not depend on `diam U` or on `ε`.
+- **Proposition 6.19 with the regularity (6.78) as a hypothesis** (`proposition_6_19_of_dual_regularity`,
+  `Ch06/Sec04/Proposition619.lean`): `DualRegularity U Λ C₀` says that for every symmetric `ā` of ellipticity `[1, Λ]` the
+  solution `ψ ∈ H¹₀(U)` of `−∇·ā∇ψ = h` has an extension `Ψ` with `‖Ψ‖_{W^{1+3/4, p₁}(ℝ^d)} ≤ C₀ ‖h‖_{L²(U)}`, `p₁ = 8d/(4d−1)`
+  (the fix P8). It follows from (6.77) (Proposition B.18 after the change of variables `x ↦ ā^{-1/2}x`), the `H²` extension
+  (B.14) and the embedding `H²(ℝ^d) ⊆ W^{1+3/4, p₁}(ℝ^d)`. The proof is the book's: duality with `h = v^ε`, (6.74)-(6.75),
+  Proposition 6.18 for `ψ` at `r = 3R(ε)` (the global energy bound if `3R(ε) > 1`, P6), Lemma 6.13; then Step 2 and (6.52).
+  `proposition_6_19_of_dual_regularity_convexOrC11` gives `proposition_6_19_statement` from
+  `dual_regularity_convexOrC11_statement` (the dual regularity on bounded convex or `C^{1,1}` domains, `d ≥ 2`), with
+  `isLipschitzDomain_of_isConvexOrC11Domain` for the domains.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
   which is Lipschitz by convexity and a ball around `x₀` in `U`.
+- **`C^{1,α}` domains are Lipschitz domains** (`isLipschitzDomain_of_isCkAlphaDomain_one`, `AppB/C11Lipschitz.lean`): each chart
+  is restricted to a ball of horizontal coordinates on which the derivative of the graph is bounded (mean value inequality); with
+  the convex case, `isLipschitzDomain_of_isConvexOrC11Domain`.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
@@ -1527,7 +1562,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
-## Section 4.6: Theorem 4.1, Step 1, and the interpolation of Step 2 (`Ch05/Sec04/Theorem41*.lean`)
+## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
 - **What is proved.** (4.2) and (4.3) for every `s ∈ (0, 2)` (`theorem_4_1_gradient`, `theorem_4_1_flux`) and (4.4) for
   `s ∈ (0, 1)` (`theorem_4_1_energy`), for every homogenization datum `S`, `e ∈ B₁`, every centre `x` and `r ≥ 1`, with
@@ -1550,6 +1585,22 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `ℤ^d`-stationary; unit balls at lattice points do not cover `ℝ^d` for `d ≥ 5`. The same proof gives (3.87) on every
   ball of radius `ρ ≥ 1` (`exists_corrector_gradient_all_radii_bound`), which covers `ℝ^d` from lattice points once
   `ρ ≥ √d/2`.
+- **Step 2, (4.5)-(4.7).** (4.5) for `d ≥ 3` (`theorem_4_1_stationaryCorrector`), (4.6) in `d = 2`
+  (`theorem_4_1_oscillation_ball`) and (4.7) with `log` in place of `log^{1/2}` (`theorem_4_1_oscillation_log`), all
+  by the book's route: (4.131) is Lemma 4.19 at `σ = 1`; (4.133) comes from the heat calculus of the corrector
+  potential (`Corrector.ae_heatCalculus`, `Corrector.ae_abs_heatAverage_sub_le`); (4.136) and the large-scale limit
+  from Lemma A.4 for series (`theorem_4_1_heatAverage_doubling`, `theorem_4_1_largeScaleLimit`).
+  - The small scales of (4.134) use the scale-one energy bound of Lemma 4.17 (`lemma_4_17_corrected_energy`) in
+    `d = 2`, and (3.87) on lattice cells for (4.5) at `R = 1` (`theorem_4_1_localBoundAtOne`).
+  - In (4.148) the integral `∫_{r²}^{R²} t⁻¹ dt` is a finite sum over radii `ρ_k` with `ρ_{k+1}² ≤ 2ρ_k²`; each step
+    uses only (4.2), (4.133) and Lemma A.4.
+- **The normalization `(φ_e)_∞ = 0` in (4.5).** A corrector here fixes `φ_e` only through `∇φ_e`, so the potential
+  may carry an additive constant that depends on the field, and the limit `(φ_e)_∞` of `φ_e ∗ Φ_{2^n}(0)` need not be
+  measurable. The candidate `φ_e − (φ_e)_∞` does not see that constant: it is rebuilt from `∇φ_e` alone (heat
+  increments, ball averages and Lebesgue differentiation, `Corrector.stationaryPotential`), which makes it jointly
+  measurable; it is stationary because the limit is the same at every centre. It is then centred by its expected
+  mean on `□₀` (the reading `E ⨍_{□₀} φ_e = 0` of (4.5), as ruled), and it is unique by ergodicity
+  (`ae_eq_of_stationary_potential`).
 
 ## Section 4.4: Lemma 4.19 (`Ch04/Sec04/MultiscalePoincare*.lean`, `Ch04/Sec04/Lemma419.lean`)
 
@@ -2518,13 +2569,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   semidefinite. Writing `Q = BᵀB`, the family `W f = W₀(Bf)` with `W₀` a Gaussian family on
   `L²(ℝ^d; ℝ^n)` of variance `‖·‖²` has the required law. The covariance of finitely many `W(f)`
   and the decomposition (5.8) (Exercise 5.7) are not formalized.
-- Definition 5.8: `QSH.WhiteNoise.IsHelmholtzProjection ā f G` says that `G = ∇u` for some
-  `u ∈ H¹(ℝ^d)` with `∇ · (ā∇u − f) = 0` weakly in `ℝ^d`, the weak form of (5.11); then `G` is
-  `P_ā f`. `QSH.WhiteNoise.IsGradientGFF d P ā Q W` has the clauses of Definition 5.5, with the law
+- Definition 5.8: `QSH.WhiteNoise.IsHelmholtzProjection ā f G` says that `G ∈ L²(ℝ^d)` is the
+  weak gradient of a locally integrable `u` with `∇ · (ā∇u − f) = 0` weakly in `ℝ^d`, the weak form
+  of (5.11); then `G` is `P_ā f`. The book writes `u ∈ H¹(ℝ^d)`; read literally (`u ∈ L²`) this has no
+  solution for some `f ∈ L²`, in every dimension: `f = ā∇w` with `w = (1 + |x|²)^{−β/2}`,
+  `β = d/2 − 1/4`, has `f ∈ L²`, while its potentials `w + c` are not in `L²`; in `d = 2` already a
+  smooth compactly supported `f = χ e₁` gives `u = x₁/(2π|x|²)` outside a ball. The earlier form of
+  the definition asked `u ∈ L²(ℝ^d)` and so could not be satisfied by any family `W`; it was
+  corrected to the homogeneous space `Ḣ¹(ℝ^d)` the book means (ruled by lean-coord). `QSH.WhiteNoise.IsGradientGFF d P ā Q W` has the clauses of Definition 5.5, with the law
   of `W f` the centered Gaussian of variance `∫ G · QG` for a `G` with
-  `IsHelmholtzProjection ā f G`. For `ā` positive definite, as in the book, `∇u` is unique in
-  `L²` and exists for every `f` (Lax–Milgram), so this is the variance `∫ P_ā f · Q P_ā f` of the
-  book. The premises on `ā` and `Q` are hypotheses of the theorems that use the definition.
+  `IsHelmholtzProjection ā f G`. For `ā` positive definite, as in the book, `G` is unique in `L²`
+  (and `u` up to an additive constant) and exists for every `f` (Lax–Milgram on the closure in `L²`
+  of the gradients of test functions), so this is the variance `∫ P_ā f · Q P_ā f` of the book. The premises on `ā` and `Q` are hypotheses of the theorems that use the definition.
 
 ## Section 5.2: Proposition 5.14 (`Ch05/Sec02/Existence.lean`)
 
@@ -2713,6 +2769,44 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   in the argument needs `s ≥ 1`.
 - Routes: Proposition 7.3 and (7.17) by the book's (Lemma 7.2, and (3.7) after a change of variables), not through the
   Calderón-Zygmund or Schauder estimates of the elliptic regularity library.
+- **Proposition 7.3** (`proposition_7_3`, `Ch07/Sec01/Proposition73.lean`): the book's route. If the `W̲^{-1,p}` norm is finite,
+  Remark B.6 writes `∇·(a∇u) = ∇·H` with `‖H‖_{L̲^p(B_1)} ≤ C(d)‖∇·(a∇u)‖_{W̲^{-1,p}(B_1)}` (E2); on every `B_{2r}(x) ⊆ B_1` the
+  frozen solution gives (7.6) with `q = ∞` by (7.17) and (7.7) with `δ` replaced by `3 · 2^d δ`; Lemma 7.2 (`lemma_7_2_ball`,
+  `R = 1`) concludes. `δ₀ = min(1/2, δ_L/(3 · 2^d))`, with `δ_L` the constant of Lemma 7.2.
+- **Theorem 7.1, the coarsened maximal function against the variable mollification**
+  (`exists_coarsenedMaximalFunction_le_mul_maximalFunction_variableMollifierConv`,
+  `exists_normalizedLqNorm_coarsenedMaximalFunction_le`, `Ch07/Sec01/MaximalMollified.lean`): for a positive 2-Lipschitz `ρ`,
+  `M_ρ f ≤ C(d) M(ζ_ρ ∗ f)` pointwise, and `‖M_ρ f‖_{L̲^q(B_1)} ≤ C ‖ζ_ρ ∗ f‖_{L̲^q(B_1)}` for `q > 1` and `f ≥ 0` vanishing outside
+  `B_1`, by the covering of `B_r(x)` by balls `B_{ρ(y)/4}(y)` and Lemma D.4. `f` is assumed integrable (the mollification is a
+  Bochner integral); in Theorem 7.1 `f = 1_{B_1}|F|²` with `F ∈ L²(B_1)`.
+- **Lemma 7.6, Steps 1-2** (`Ch07/Sec01/Lemma76Setup.lean`): the function `f` with the radii `[ρ(x) ∧ 1/8, 1/8]` (E4), its
+  measurability on `B_{7/8}`, (7.20) and (7.21). In (7.21) the print compares the radius `t` of `f(y)` with `t + 2r`, which need not
+  lie in the range of `f(z)`; the proof uses `t + 4r` (for `t ≤ 1/16`, `r ≤ 1/64`) and the additive term `‖∇u‖_{L̲²(B_1)}` for the
+  other radii.
+- **Lemma 7.6, Step 5 and the uniform `L²` bound of `f`** (`Ch07/Sec01/Lemma76Approx.lean`): the Sobolev–Poincaré inequality on
+  balls with exponent `2_* = max(1, 2d/(d+2))`, (7.27) with `M(1_{B_1}|∇w|^{2_*})` and the strong `(2/2_*)` estimate of Lemma D.4,
+  and (7.23) for any two `u, v ∈ H¹(B_1)`, pointwise and in `L̲²`. The uniform bound is `‖f‖_{L̲²(B_R(z))} ≤ C R^{-d/2} ‖∇u‖_{L̲²(B_1)}`,
+  with no term in `F`.
+- **Lemma 7.6, Steps 3-4** (`Ch07/Sec01/Lemma76Replacement.lean`): the replacement `v_r = u + w` with `w ∈ H¹₀(B_{2r}(x))` and
+  the energy bound (7.24) with constant `1`; (7.25) with `g = (M_ρ(1_{B_1}|F|²))^{1/2}`; (7.22); and the approximations `f_{x,r}` in
+  the form of the hypotheses of Lemma 7.2 (`exists_lemma76_approximation`, with no `δ`-term in (7.7)). In Step 4 the radii
+  `t ≥ r` are compared with `B_{t+7r}(z)`: since `ρ(z) < 8r` for `z ∈ B_{2r}(x)`, this is the smallest radius `t + kr` that lies
+  in the range of `f(z)` for every such `z` (the print's `t + 2r` need not).
+- **The scale of Remark 3.13** (`lipschitzScale_exists`, `Ch07/Sec01/LipschitzScale.lean`): Theorem 3.3 gives the estimate at
+  the origin above `X₀`; by stationarity and translation it holds for almost every `a` at every lattice centre `k ∈ ℤ^d` above
+  `X₀(T_k a)`. The scale is the lattice infimum `X(x) = inf_k (3 + 2|x − k| + X₀(T_k a))`: a countable infimum, so jointly measurable,
+  `≥ 1`, 2-Lipschitz (3.84), and `X(x) ≤ 3 + 2√d + X₀(T_{⌊x⌉} a)` gives the `O_s` bound at every `x`. At a centre `x`, a lattice point
+  `k` with `X₀(T_k a) + 2|x − k| ≤ X(x)` carries the estimate by comparison of balls (`B_r(x) ⊆ B_{2r}(k)`, `B_{R/2}(k) ⊆ B_R(x)` for
+  `r ≤ R/4`), with `CL = 4·2^d (C + 1)`. The book's `X_s(x) = 2 + inf_y(2|y − x| + X_s(y))` over all `y` is replaced by the lattice
+  form, which is measurable and gives the same bounds.
+- **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
+  `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
+  (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
+- **The freezing step of Proposition 7.3** (`exists_frozen_solution`, `Ch07/Sec01/Prop73Freeze.lean`): the energy estimate
+  with absolute constants for `δ ≤ 1/2`; the ellipticity of `a₀`, `(1 − δ) ≤ a₀ ≤ Λ + δ`, is used on the left in place of the
+  book's absorption of `δ‖∇u_{x,r}‖` (E1, E3).
+- **The coarsened maximal function** (`Ch07/Sec01/CoarsenedMaximal.lean`): lower semicontinuity for an upper semicontinuous
+  scale, `M_0 = M`, monotonicity and the volume comparison `M_ε f ≤ (ρ/ε)^d M_ρ f` for `ε ≤ ρ`, and `ζ_ε ∗ f ≤ C(d) M_ε f`.
 
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
@@ -3040,6 +3134,25 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   `z + 2^{-k}□₀` (continuity), the telescoping sum of the differences of averages is bounded by the Poincaré inequality on
   cubes, and Tonelli with the projection bound sums the terms in `L^p(dx')` (a geometric series since `α > 1/p`); then
   `μH[d−1]` on `∂V ∩ N_j` is compared with the graph parametrization (Lipschitz image) and the charts are summed.
+
+## Appendix B: Propositions B.14 and B.18, the cases used by the dual problem (`AppB/W2p.lean`, `AppB/H2Statements.lean`)
+
+- `W^{2,p}(U)` (Definition B.2, `k = 2`): `IsW2p U p u Du D2u`, with `D2u k = ∇(∂_k u)`; the norm `w2pNorm` counts each mixed
+  derivative twice (for `(j, k)` and `(k, j)`), so it is within a factor `2` of (B.1).
+- Proposition B.18 as printed is for `-Δ` (`proposition_B_18_statement`). In (6.77) it is used for `-∇·ā∇`, and the print leaves
+  the dependence of `C` on the operator implicit (AKM 16970–16977, 28576–28586). `proposition_B_18_matrix_statement` states it
+  for `-∇·A∇` with one `C(U, d, Λ)` for every symmetric `A` with ellipticity `[1, Λ]`: `ā` depends on the law and the constants
+  are chosen before the law. The print's `u ∈ H¹(U)`, `u = 0` on `∂U` is `H01 U u Du` (no trace on `H¹` is used), the equation is
+  weak, and `d ≥ 2`.
+- Proposition B.14 is stated in the case `α = 2`, `p = 2` on bounded convex or `C^{1,1}` domains (`proposition_B_14_H2_statement`),
+  the case (6.78) uses: `Ext` is linear on all functions, and `Ext u`, its weak gradient and its weak second derivatives vanish
+  outside a fixed ball (not printed; it holds for the construction, a cutoff equal to `1` near `Ū`, and the fractional embedding
+  of the dual regularity step needs it for `Ext ψ` and each `∂_k Ext ψ`). The printed class of domains (bounded Lipschitz) in the
+  `H²` case and the `W^{1+α,p}` case of Remarks 6.6 and 6.12 are drafted in the same module and open. For `α > 2` the statement
+  cannot be written with the library's definitions, which have no weak derivatives of order `≥ 3`.
+- `dual_regularity_convexOrC11_statement`: the regularity (6.78) on bounded convex or `C^{1,1}` domains, from B.18 (matrix form),
+  B.14 and the fractional embedding `H¹ ⊆ W^{3/4, p₁}`; with `proposition_6_19_of_dual_regularity` and
+  `theorem_6_17_of_dual_regularity` it gives Proposition 6.19 and Theorem 6.17.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 

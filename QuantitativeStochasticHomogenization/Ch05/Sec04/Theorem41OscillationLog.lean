@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41OscillationLogSt
 # Theorem 4.1, (4.7) with `log` in place of `log^{1/2}`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.7: (4.148) and the reduction of (4.144) to it (AKM 11636-11690). In `d = 2`, for
+Section 4.7: (4.148) and the reduction of (4.144) to it by (4.146). In `d = 2`, for
 `s ∈ (0, 2)`, `e ∈ B₁`, `2 ≤ r ≤ R` and `x, y ∈ ℝ²`,
 `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ Φ_R)(y)| ≤ O_s(C log(2 + (R + |x − y|)/r))`
 (`theorem_4_1_oscillation_log`). The printed `log^{1/2}` rests on Proposition 4.27 and stays open.
@@ -26,18 +26,18 @@ namespace QSH
 
 variable {Λ : ℝ}
 
-theorem rpow_neg_two_div_two_eq_inv (ρ : ℝ) : ρ ^ (-((2 : ℕ) : ℝ) / 2) = ρ⁻¹ := by
+private theorem rpow_neg_two_div_two_eq_inv (ρ : ℝ) : ρ ^ (-((2 : ℕ) : ℝ) / 2) = ρ⁻¹ := by
   rw [show -((2 : ℕ) : ℝ) / 2 = -1 by norm_num, Real.rpow_neg_one]
 
 /-- `|a − b| ≤ |c − a| + |c − d| + |d − b|`. -/
-theorem abs_sub_le_three (a b c d : ℝ) : |a - b| ≤ |c - a| + |c - d| + |d - b| := by
+private theorem abs_sub_le_three (a b c d : ℝ) : |a - b| ≤ |c - a| + |c - d| + |d - b| := by
   have t1 := abs_sub_le a c b
   have t2 := abs_sub_le c d b
   rw [abs_sub_comm a c] at t1
   linarith
 
 /-- **Theorem 4.1, (4.7) with `log` in place of `log^{1/2}`** (`d = 2`), from (4.148) and the
-reduction of AKM 11636-11639: for `s ∈ (0, 2)`, `e ∈ B₁`, `2 ≤ r ≤ R` and `x, y ∈ ℝ²`,
+reduction of (4.144) by (4.146): for `s ∈ (0, 2)`, `e ∈ B₁`, `2 ≤ r ≤ R` and `x, y ∈ ℝ²`,
 `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ Φ_R)(y)| ≤ O_s(C log(2 + (R + |x − y|)/r))`. -/
 theorem theorem_4_1_oscillation_log (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
@@ -76,9 +76,9 @@ theorem theorem_4_1_oscillation_log (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 
   have hR'0 : 0 < R' := by linarith
   have B1 := aeOsBound_abs_heatAverage_sub_log hΛ.le φ hs₁1 hb (by linarith) (hrR.trans hRR') x
   have B3 := aeOsBound_abs_heatAverage_sub_log hΛ.le φ hs₁1 hb (by linarith) hRR' y
-  have B2 : AEOsBound P (fun a => R' * segmentGradAverage (φ.grad a) R' x y) (max s 1) C₀ := by
-    have h := (osBound_segmentGradAverage φ.measurable_grad hs₁1
-      (fun p => hb p R' (by linarith)) x y).const_mul hR'0
+  have B2 : AEOsBound P (fun a => R' * φ.segmentGrad R' x y a) (max s 1) C₀ := by
+    have h := (φ.osBound_segmentGrad hs₁1 (fun p => (hb p R' (by linarith)).osBound_of_measurable
+      (measurable_euclideanNorm_integral_heatKernel_grad φ p R')) x y).const_mul hR'0
     rw [show R' * (C₀ * R'⁻¹) = C₀ by field_simp [hR'0.ne']] at h
     exact ⟨h.1.aemeasurable, h.2⟩
   have hsum := (B1.add B2 hs₁1).add B3 hs₁1
@@ -87,14 +87,14 @@ theorem theorem_4_1_oscillation_log (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 
   have hle : ∀ᵐ a ∂P, |(∫ z, heatKernel x r z * φ.potential a z) -
       ∫ z, heatKernel y R z * φ.potential a z| ≤
       |(∫ z, heatKernel x R' z * φ.potential a z) - ∫ z, heatKernel x r z * φ.potential a z| +
-        R' * segmentGradAverage (φ.grad a) R' x y +
+        R' * φ.segmentGrad R' x y a +
         |(∫ z, heatKernel y R' z * φ.potential a z) - ∫ z, heatKernel y R z * φ.potential a z| := by
     filter_upwards [φ.ae_abs_heatAverage_sub_le hΛ.le] with a ha
-    have h2 : _ ≤ euclideanNorm (y - x) * segmentGradAverage (φ.grad a) R' x y := ha R' hR'0 x y
+    have h2 : _ ≤ euclideanNorm (y - x) * φ.segmentGrad R' x y a := ha R' hR'0 x y
     have hyx : euclideanNorm (y - x) ≤ R' := by
       rw [← neg_sub, BaseExponent.euclideanNorm_neg]
       linarith
-    have h2' := h2.trans (mul_le_mul_of_nonneg_right hyx (segmentGradAverage_nonneg _ _ _ _))
+    have h2' := h2.trans (mul_le_mul_of_nonneg_right hyx (φ.segmentGrad_nonneg _ _ _ _))
     rw [abs_sub_comm] at h2'
     have h3 := abs_sub_le_three (∫ z, heatKernel x r z * φ.potential a z)
       (∫ z, heatKernel y R z * φ.potential a z) (∫ z, heatKernel x R' z * φ.potential a z)

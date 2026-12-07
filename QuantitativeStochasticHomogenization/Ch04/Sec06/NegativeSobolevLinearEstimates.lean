@@ -108,12 +108,19 @@ theorem vectorGaussianEnergy_rescaled_le (hd : 1 ≤ d) (F : Vec d → Vec d)
   rw [hres] at h
   exact h
 
+/-- `X ≤ O_s(C)` with `X ≥ 0` gives `B X^u ≤ O_{s/u}(B C^u)`. -/
+theorem OsBound.const_mul_rpow_div {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {X : Ω → ℝ} {s u B C : ℝ} (h : OsBound P X s C)
+    (hn : ∀ a, 0 ≤ X a) (hu : 0 < u) (hB : 0 < B) :
+    OsBound P (fun a => B * X a ^ u) (s / u) (B * C ^ u) :=
+  (h.rpow hn hu).const_mul hB
+
 /-- `X ≤ O_t(C)` with `X ≥ 0` gives `B X^t ≤ O_1(B C^t)`. -/
 theorem OsBound.const_mul_rpow_self {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → ℝ} {t B C : ℝ} (h : OsBound P X t C)
     (hn : ∀ a, 0 ≤ X a) (ht : 0 < t) (hB : 0 < B) :
     OsBound P (fun a => B * X a ^ t) 1 (B * C ^ t) := by
-  simpa only [div_self ht.ne'] using (h.rpow hn ht).const_mul hB
+  simpa only [div_self ht.ne'] using h.const_mul_rpow_div hn ht hB
 
 /-! ## The corrected field of the linearized data -/
 
@@ -195,16 +202,17 @@ theorem euclideanNorm_mulVec_le_mul_of_bounds {A : Mat d} (hΛ : 0 ≤ Λ) (hsym
 
 /-! ## (4.2) from the linear estimate -/
 
-/-- **(4.2) for `S.linearize`** from the linear estimate at the exponent `d/2`. -/
-theorem gradientAverages_linearize (S : HomogenizationData P) (hint : AveragesIntegrable P S)
-    {Cl : ℝ} (hCl : 0 ≤ Cl)
+/-- **(4.2) for `S.linearize`** from the linear estimate at the exponent `d/2`, with the
+stochastic exponent `t`. -/
+theorem gradientAverages_linearize_at {t : ℝ} (S : HomogenizationData P)
+    (hint : AveragesIntegrable P S) {Cl : ℝ} (hCl : 0 ≤ Cl)
     (hlin : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ ξ : Vec d,
-      OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) - ξ)) 1
+      OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) - ξ)) t
         (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2))))
     {e : Vec d} (he : euclideanNorm e < 1) (z : Vec d) {r : ℝ} (hr : 1 ≤ r) :
     (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • (S.linearize.corrector e).grad a y)) ∧
       OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • (S.linearize.corrector e).grad a y))
-        1 (2 * Cl * r ^ (-(d : ℝ) / 2)) := by
+        t (2 * Cl * r ^ (-(d : ℝ) / 2)) := by
   have hr0 : 0 < r := by linarith
   have hconst : Integrable (fun y => heatKernel z r y • e) :=
     (integrable_heatKernel z hr0).smul_const _
@@ -228,6 +236,19 @@ theorem gradientAverages_linearize (S : HomogenizationData P) (hint : AveragesIn
         ≤ Cl * 2 * r ^ (-((d : ℝ) / 2)) :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h2 hCl) hrp
       _ = 2 * Cl * r ^ (-((d : ℝ) / 2)) := by ring
+
+/-- **(4.2) for `S.linearize`** from the linear estimate at the exponent `d/2`. -/
+theorem gradientAverages_linearize (S : HomogenizationData P) (hint : AveragesIntegrable P S)
+    {Cl : ℝ} (hCl : 0 ≤ Cl)
+    (hlin : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ ξ : Vec d,
+      OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) - ξ)) 1
+        (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2))))
+    {e : Vec d} (he : euclideanNorm e < 1) (z : Vec d) {r : ℝ} (hr : 1 ≤ r) :
+    (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • (S.linearize.corrector e).grad a y)) ∧
+      OsBound P
+        (fun a => euclideanNorm (∫ y, heatKernel z r y • (S.linearize.corrector e).grad a y))
+        1 (2 * Cl * r ^ (-(d : ℝ) / 2)) :=
+  gradientAverages_linearize_at S hint hCl hlin he z hr
 
 /-! ## (4.3) from the commutator estimate and the linear estimate -/
 
@@ -366,14 +387,15 @@ theorem unitScaleEnergyConstant_pos (hd : 1 ≤ d) {C : ℝ} (hC : 0 < C) :
   exact Real.sqrt_pos.mpr (mul_pos (by positivity)
     (inv_pos.mpr (Real.rpow_pos_of_pos (by positivity) _)))
 
-/-- **The Gaussian energy of `e + ∇φ_e(ε⁻¹ ·)` at the unit scale** for `S.linearize`, from the energy
-bound below the scale at the exponent `d/2`: its square root is at most `B X^{d/2}` with `X` the
-scale at the origin, which is `O_1(B C^{d/2})`. -/
-theorem unitScaleEnergy_of_energyBound (hd : 1 ≤ d) (S : HomogenizationData P) {CN : ℝ}
-    (hN : GaussianEnergyBound P S ((d : ℝ) / 2) CN) {e : Vec d} (he : euclideanNorm e < 1)
+/-- **The Gaussian energy of `e + ∇φ_e(ε⁻¹ ·)` at the unit scale** for `S.linearize`, from the
+energy bound below the scale at the exponent `t d/2`: its square root is at most `B X^{d/2}` with
+`X` the scale at the origin, which is `O_t(B C^{d/2})`. -/
+theorem unitScaleEnergy_of_energyBound_at {t : ℝ} (hd : 1 ≤ d)
+    (S : HomogenizationData P) {CN : ℝ} (hN : GaussianEnergyBound P S (t * ((d : ℝ) / 2)) CN)
+    {e : Vec d} (he : euclideanNorm e < 1)
     {ε : ℝ} (hε : 0 < ε) (hε2 : ε < 1 / 2) :
     ∃ R : CoefficientField d Λ → ℝ,
-      OsBound P R 1 (unitScaleEnergyConstant d CN * CN ^ ((d : ℝ) / 2)) ∧
+      OsBound P R t (unitScaleEnergyConstant d CN * CN ^ ((d : ℝ) / 2)) ∧
       ∀ᵐ a ∂P, vectorGaussianEnergy (fun x => e + (S.linearize.corrector e).grad a (ε⁻¹ • x)) ^
         (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a) := by
   obtain ⟨X, -, hX1, hXo, hXe⟩ := hN
@@ -382,7 +404,9 @@ theorem unitScaleEnergy_of_energyBound (hd : 1 ≤ d) (S : HomogenizationData P)
   have hB : 0 < B := unitScaleEnergyConstant_pos hd hCN
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   refine ⟨fun a => B * X a 0 ^ ((d : ℝ) / 2), ?_, ?_⟩
-  · exact (hXo 0).const_mul_rpow_self (fun a => zero_le_one.trans (hX1 a 0)) (by positivity) hB
+  · have h := (hXo 0).const_mul_rpow_div (fun a => zero_le_one.trans (hX1 a 0))
+      (by positivity : (0 : ℝ) < (d : ℝ) / 2) hB
+    rwa [mul_div_cancel_right₀ _ (by positivity : (d : ℝ) / 2 ≠ 0)] at h
   filter_upwards [hXe 0] with a ha
   set ρ : ℝ := ε⁻¹ * Real.sqrt (8 * d) with hρdef
   have hεi : 1 ≤ ε⁻¹ := (one_le_inv₀ hε).mpr (by linarith)
@@ -445,9 +469,57 @@ theorem unitScaleEnergy_of_energyBound (hd : 1 ≤ d) (S : HomogenizationData P)
         congr 2
         ring
 
+/-- **The Gaussian energy of `e + ∇φ_e(ε⁻¹ ·)` at the unit scale** for `S.linearize`, from the
+energy bound below the scale at the exponent `d/2`: its square root is at most `B X^{d/2}` with
+`X` the scale at the origin, which is `O_1(B C^{d/2})`. -/
+theorem unitScaleEnergy_of_energyBound (hd : 1 ≤ d) (S : HomogenizationData P) {CN : ℝ}
+    (hN : GaussianEnergyBound P S ((d : ℝ) / 2) CN) {e : Vec d} (he : euclideanNorm e < 1)
+    {ε : ℝ} (hε : 0 < ε) (hε2 : ε < 1 / 2) :
+    ∃ R : CoefficientField d Λ → ℝ,
+      OsBound P R 1 (unitScaleEnergyConstant d CN * CN ^ ((d : ℝ) / 2)) ∧
+      ∀ᵐ a ∂P, vectorGaussianEnergy (fun x => e + (S.linearize.corrector e).grad a (ε⁻¹ • x)) ^
+        (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a) := by
+  exact unitScaleEnergy_of_energyBound_at hd S (by simpa only [one_mul] using hN) he hε hε2
+
 end Linearize
 
 /-! ## The frozen statement -/
+
+/-- **(4.126) from the commutator estimate (4.34), the linear estimate and the energy bound below
+the scale**, at the stochastic exponent `t ∈ [1, 2)` and the spatial exponent `d/2`, with the bounds
+`1 ≤ ā ≤ Λ` and with constants depending only on `d` and `Λ`. -/
+theorem negativeSobolevCorrector_of_linear_estimatesAt {t : ℝ} (ht : 1 ≤ t) (ht2 : t < 2)
+    (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ Cc Cl CN : ℝ, 0 < Cc ∧ 0 < Cl ∧ 0 < CN ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ S : HomogenizationData P, HomogenizedMatrixBounds S.homogenized Λ ∧
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ j : Fin d,
+            OsBound P (fun a => euclideanNorm (fluxAverage S a z r (unitVector j) -
+              S.homogenized.mulVec (gradientAverage S a z r (unitVector j)))) t
+                (Cc * r ^ (-((d : ℝ) / 2)))) ∧
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ ξ : Vec d,
+            OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) -
+              ξ)) t (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2)))) ∧
+          GaussianEnergyBound P S (t * ((d : ℝ) / 2)) CN) :
+    NegativeSobolevCorrectorOs t := by
+  refine negativeSobolevCorrector_of_corrector_energy_boundsAt ht ht2 fun d hd Λ hΛ => ?_
+  obtain ⟨Cc, Cl, CN, hCc, hCl, hCN, hP⟩ := h d hd Λ hΛ
+  have hd1 : 1 ≤ d := by omega
+  have hΛ0 : 0 < Λ := by linarith
+  refine ⟨d * Cc + 2 * Λ * Cl, unitScaleEnergyConstant d CN * CN ^ ((d : ℝ) / 2),
+    by positivity, mul_pos (unitScaleEnergyConstant_pos hd1 hCN) (by positivity), fun P hPl => ?_⟩
+  obtain ⟨S, hA, hcom, hlin, hN⟩ := hP P hPl
+  have hint := averagesIntegrable_of_energyBound S hΛ0.le hN
+  refine ⟨S.linearize, hA, fun e he => ⟨fun z r hr => ?_, fun z r hr => ?_, fun ε hε hε2 => ?_⟩⟩
+  · obtain ⟨h1, h2⟩ := gradientAverages_linearize_at S hint hCl.le hlin he z hr
+    refine ⟨h1, h2.mono_scale ?_⟩
+    have hrp : 0 ≤ r ^ (-(d : ℝ) / 2) := Real.rpow_nonneg (by linarith) _
+    have : 2 * Cl ≤ d * Cc + 2 * Λ * Cl := by
+      have h1d : (1 : ℝ) ≤ d := by exact_mod_cast hd1
+      nlinarith
+    exact mul_le_mul_of_nonneg_right this hrp
+  · exact fluxAverages_linearize_of_exponent_ge_one hd1 S hΛ0 hA hint ht hCl.le hcom hlin he.le z
+      hr
+  · exact unitScaleEnergy_of_energyBound_at hd1 S hN he hε hε2
 
 /-- **(4.126) from the commutator estimate (4.34), the linear estimate and the energy bound below
 the scale**, at the stochastic exponent `1` and the spatial exponent `d/2`, with the bounds
@@ -464,25 +536,35 @@ theorem negativeSobolevCorrector_of_linear_estimates
             OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) -
               ξ)) 1 (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2)))) ∧
           GaussianEnergyBound P S ((d : ℝ) / 2) CN) :
-    QSH.Frozen.negativeSobolevCorrector := by
-  refine negativeSobolevCorrector_of_corrector_energy_bounds fun d hd Λ hΛ => ?_
+    QSH.Frozen.negativeSobolevCorrector :=
+  negativeSobolevCorrector_of_linear_estimatesAt (t := 1) le_rfl one_lt_two
+    (by simpa only [one_mul] using h)
+
+/-- **(4.126) from the commutator estimate (4.34), the linear estimate and the energy bound below
+the scale**, with the bounds of `ā` replaced by the measurability of the Dirichlet energies on the
+triadic cubes. -/
+theorem negativeSobolevCorrector_of_linear_estimates_measurableAt {t : ℝ} (ht : 1 ≤ t)
+    (ht2 : t < 2)
+    (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ Cc Cl CN : ℝ, 0 < Cc ∧ 0 < Cl ∧ 0 < CN ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        (∀ (n : ℕ) (ξ : Vec d), AEStronglyMeasurable
+          (fun a : CoefficientField d Λ => dirichletEnergy a (triadicCube d n) ξ) P) ∧
+        ∃ S : HomogenizationData P,
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ j : Fin d,
+            OsBound P (fun a => euclideanNorm (fluxAverage S a z r (unitVector j) -
+              S.homogenized.mulVec (gradientAverage S a z r (unitVector j)))) t
+                (Cc * r ^ (-((d : ℝ) / 2)))) ∧
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ ξ : Vec d,
+            OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) -
+              ξ)) t (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2)))) ∧
+          GaussianEnergyBound P S (t * ((d : ℝ) / 2)) CN) :
+    NegativeSobolevCorrectorOs t := by
+  refine negativeSobolevCorrector_of_linear_estimatesAt ht ht2 fun d hd Λ hΛ => ?_
   obtain ⟨Cc, Cl, CN, hCc, hCl, hCN, hP⟩ := h d hd Λ hΛ
-  have hd1 : 1 ≤ d := by omega
-  have hΛ0 : 0 < Λ := by linarith
-  refine ⟨d * Cc + 2 * Λ * Cl, unitScaleEnergyConstant d CN * CN ^ ((d : ℝ) / 2),
-    by positivity, mul_pos (unitScaleEnergyConstant_pos hd1 hCN) (by positivity), fun P hPl => ?_⟩
-  obtain ⟨S, hA, hcom, hlin, hN⟩ := hP P hPl
-  have hint := averagesIntegrable_of_energyBound S hΛ0.le hN
-  refine ⟨S.linearize, hA, fun e he => ⟨fun z r hr => ?_, fun z r hr => ?_, fun ε hε hε2 => ?_⟩⟩
-  · obtain ⟨h1, h2⟩ := gradientAverages_linearize S hint hCl.le hlin he z hr
-    refine ⟨h1, h2.mono_scale ?_⟩
-    have hrp : 0 ≤ r ^ (-(d : ℝ) / 2) := Real.rpow_nonneg (by linarith) _
-    have : 2 * Cl ≤ d * Cc + 2 * Λ * Cl := by
-      have h1d : (1 : ℝ) ≤ d := by exact_mod_cast hd1
-      nlinarith
-    exact mul_le_mul_of_nonneg_right this hrp
-  · exact fluxAverages_linearize hd1 S hΛ0 hA hint hCl.le hcom hlin he z hr
-  · exact unitScaleEnergy_of_energyBound hd1 S hN he hε hε2
+  refine ⟨Cc, Cl, CN, hCc, hCl, hCN, fun P hPl => ?_⟩
+  have := hPl.1
+  obtain ⟨hmeas, S, hS⟩ := hP P hPl
+  exact ⟨S, homogenizedMatrixBounds_of_aestronglyMeasurable S (by linarith) hmeas, hS⟩
 
 /-- **(4.126) from the commutator estimate (4.34), the linear estimate and the energy bound below
 the scale**, with the bounds of `ā` replaced by the measurability of the Dirichlet energies on the
@@ -501,13 +583,37 @@ theorem negativeSobolevCorrector_of_linear_estimates_measurable
             OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) -
               ξ)) 1 (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2)))) ∧
           GaussianEnergyBound P S ((d : ℝ) / 2) CN) :
-    QSH.Frozen.negativeSobolevCorrector := by
-  refine negativeSobolevCorrector_of_linear_estimates fun d hd Λ hΛ => ?_
-  obtain ⟨Cc, Cl, CN, hCc, hCl, hCN, hP⟩ := h d hd Λ hΛ
-  refine ⟨Cc, Cl, CN, hCc, hCl, hCN, fun P hPl => ?_⟩
+    QSH.Frozen.negativeSobolevCorrector :=
+  negativeSobolevCorrector_of_linear_estimates_measurableAt (t := 1) le_rfl one_lt_two
+    (by simpa only [one_mul] using h)
+
+/-- **(4.126) from (4.2), (4.3) and the Gaussian energy estimate of the corrected field**
+`e + ∇φ_e(·/ε)` at the unit scale, with the stochastic exponent `t ∈ [1, 2)`. -/
+theorem negativeSobolevCorrector_of_corrector_energy_estimatesAt {t : ℝ} (ht : 1 ≤ t)
+    (ht2 : t < 2)
+    (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ C C₁ : ℝ, 0 < C ∧ 0 < C₁ ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r →
+            (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • (S.corrector e).grad a y)) ∧
+            OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • (S.corrector e).grad a y))
+              t (C * r ^ (-(d : ℝ) / 2))) ∧
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r →
+            (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y •
+              ((a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e))) ∧
+            OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y •
+              ((a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e))) t
+                (C * r ^ (-(d : ℝ) / 2))) ∧
+          ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∃ R : CoefficientField d Λ → ℝ, OsBound P R t C₁ ∧
+            ∀ᵐ a ∂P, vectorGaussianEnergy (fun x => e + (S.corrector e).grad a (ε⁻¹ • x)) ^
+              (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a)) :
+    NegativeSobolevCorrectorOs t := by
+  refine negativeSobolevCorrector_of_corrector_energy_boundsAt ht ht2 fun d hd Λ hΛ => ?_
+  obtain ⟨C, C₁, hC, hC₁, hP⟩ := h d hd Λ hΛ
+  refine ⟨C, C₁, hC, hC₁, fun P hPl => ?_⟩
   have := hPl.1
-  obtain ⟨hmeas, S, hS⟩ := hP P hPl
-  exact ⟨S, homogenizedMatrixBounds_of_aestronglyMeasurable S (by linarith) hmeas, hS⟩
+  obtain ⟨S, hS⟩ := hP P hPl
+  exact ⟨S, S.homogenizedMatrixBounds (by linarith), hS⟩
 
 /-- **(4.126) from (4.2), (4.3) and the Gaussian energy estimate of the corrected field**
 `e + ∇φ_e(·/ε)` at the unit scale. -/
@@ -528,10 +634,28 @@ theorem negativeSobolevCorrector_of_corrector_energy_estimates
           ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∃ R : CoefficientField d Λ → ℝ, OsBound P R 1 C₁ ∧
             ∀ᵐ a ∂P, vectorGaussianEnergy (fun x => e + (S.corrector e).grad a (ε⁻¹ • x)) ^
               (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a)) :
-    QSH.Frozen.negativeSobolevCorrector := by
-  refine negativeSobolevCorrector_of_corrector_energy_bounds fun d hd Λ hΛ => ?_
-  obtain ⟨C, C₁, hC, hC₁, hP⟩ := h d hd Λ hΛ
-  refine ⟨C, C₁, hC, hC₁, fun P hPl => ?_⟩
+    QSH.Frozen.negativeSobolevCorrector :=
+  negativeSobolevCorrector_of_corrector_energy_estimatesAt le_rfl one_lt_two h
+
+/-- **(4.126) from the commutator estimate (4.34), the linear estimate and the energy bound below
+the scale**, at the stochastic exponent `t ∈ [1, 2)` and the spatial exponent `d/2`, with constants
+depending only on `d` and `Λ`. -/
+theorem negativeSobolevCorrector_of_commutator_linear_energyAt {t : ℝ} (ht : 1 ≤ t) (ht2 : t < 2)
+    (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ Cc Cl CN : ℝ, 0 < Cc ∧ 0 < Cl ∧ 0 < CN ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ S : HomogenizationData P,
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ j : Fin d,
+            OsBound P (fun a => euclideanNorm (fluxAverage S a z r (unitVector j) -
+              S.homogenized.mulVec (gradientAverage S a z r (unitVector j)))) t
+                (Cc * r ^ (-((d : ℝ) / 2)))) ∧
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ ξ : Vec d,
+            OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) -
+              ξ)) t (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2)))) ∧
+          GaussianEnergyBound P S (t * ((d : ℝ) / 2)) CN) :
+    NegativeSobolevCorrectorOs t := by
+  refine negativeSobolevCorrector_of_linear_estimatesAt ht ht2 fun d hd Λ hΛ => ?_
+  obtain ⟨Cc, Cl, CN, hCc, hCl, hCN, hP⟩ := h d hd Λ hΛ
+  refine ⟨Cc, Cl, CN, hCc, hCl, hCN, fun P hPl => ?_⟩
   have := hPl.1
   obtain ⟨S, hS⟩ := hP P hPl
   exact ⟨S, S.homogenizedMatrixBounds (by linarith), hS⟩
@@ -551,12 +675,8 @@ theorem negativeSobolevCorrector_of_commutator_linear_energy
             OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) -
               ξ)) 1 (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2)))) ∧
           GaussianEnergyBound P S ((d : ℝ) / 2) CN) :
-    QSH.Frozen.negativeSobolevCorrector := by
-  refine negativeSobolevCorrector_of_linear_estimates fun d hd Λ hΛ => ?_
-  obtain ⟨Cc, Cl, CN, hCc, hCl, hCN, hP⟩ := h d hd Λ hΛ
-  refine ⟨Cc, Cl, CN, hCc, hCl, hCN, fun P hPl => ?_⟩
-  have := hPl.1
-  obtain ⟨S, hS⟩ := hP P hPl
-  exact ⟨S, S.homogenizedMatrixBounds (by linarith), hS⟩
+    QSH.Frozen.negativeSobolevCorrector :=
+  negativeSobolevCorrector_of_commutator_linear_energyAt (t := 1) le_rfl one_lt_two
+    (by simpa only [one_mul] using h)
 
 end QSH

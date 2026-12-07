@@ -218,18 +218,20 @@ theorem averagesIntegrable_of_lawHypotheses (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : 
 
 /-- **The Gaussian energy of `e + ∇φ_e(ε⁻¹ ·)` at the unit scale** for the linearized correctors of
 any homogenization data of any law satisfying the assumptions, with a constant depending only on
-`d` and `Λ`, from the energy bound of Lemma 3.17 above the minimal scale. -/
-theorem unitScaleEnergy_of_sublinear (hd : 2 ≤ d) (hΛ : 1 < Λ) :
+`d` and `Λ`, from the energy bound of Lemma 3.17 above the minimal scale, with the stochastic
+exponent `t ∈ [1, 2)`: the scales of the coordinate correctors are `O_{t d/2}`. -/
+theorem unitScaleEnergy_of_sublinear_at {t : ℝ} (ht : 1 ≤ t) (ht2 : t < 2) (hd : 2 ≤ d)
+    (hΛ : 1 < Λ) :
     ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
-        ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∃ R : CoefficientField d Λ → ℝ, OsBound P R 1 C₁ ∧
+        ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∃ R : CoefficientField d Λ → ℝ, OsBound P R t C₁ ∧
           ∀ᵐ a ∂P, vectorGaussianEnergy (fun x => e + (S.linearize.corrector e).grad a (ε⁻¹ • x)) ^
             (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a) := by
   obtain ⟨β, C, hβ, hC, hE8⟩ := sublinearCorrectors d hd Λ hΛ
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hτ : (0 : ℝ) < (d : ℝ) / 2 := by positivity
-  obtain ⟨Cs, hCs, hE8s⟩ := hE8 ((d : ℝ) / 2) hτ (by linarith)
+  obtain ⟨Cs, hCs, hE8s⟩ := hE8 (t * ((d : ℝ) / 2)) (mul_pos (by linarith) hτ) (by nlinarith)
   set V₁ : ℝ := volume.real (ball (0 : Vec d) 1) with hV₁
   have hV₁0 : 0 < V₁ := ball_volume_pos_finite d 1 one_pos
   set M : ℝ := 2 * (1 + C ^ 2) * V₁ with hM
@@ -244,7 +246,7 @@ theorem unitScaleEnergy_of_sublinear (hd : 2 ≤ d) (hΛ : 1 < Λ) :
   have hunit : ∀ i : Fin d, euclideanNorm (unitVector i) = 1 := fun i => by
     rw [euclideanNorm, euclideanSq_unitVector, Real.sqrt_one]
   have hX : ∀ i : Fin d, ∃ X : CoefficientField d Λ → ℝ, Measurable X ∧
-      OsBound P X ((d : ℝ) / 2) Cs ∧ ∀ᵐ a ∂P, 1 ≤ X a ∧ ∀ r : ℝ, X a ≤ r →
+      OsBound P X (t * ((d : ℝ) / 2)) Cs ∧ ∀ᵐ a ∂P, 1 ≤ X a ∧ ∀ r : ℝ, X a ≤ r →
         Real.sqrt (⨍ x in ball 0 r, euclideanSq ((S.corrector (unitVector i)).grad a x)) ≤ C := by
     intro i
     obtain ⟨hne, hall⟩ := hE8s P hP (unitVector i) (hunit i) (S.corrector (unitVector i))
@@ -255,15 +257,15 @@ theorem unitScaleEnergy_of_sublinear (hd : 2 ≤ d) (hΛ : 1 < Λ) :
   choose X hXm hXo hXa using hX
   set Y : Fin d → CoefficientField d Λ → ℝ := fun i a => max (X i a) 1 with hYdef
   have hY0 : ∀ i a, 0 ≤ Y i a := fun i a => zero_le_one.trans (le_max_right _ _)
-  have hYo : ∀ i, OsBound P (fun a => Y i a ^ ((d : ℝ) / 2)) 1 (Cs ^ ((d : ℝ) / 2)) := by
+  have hYo : ∀ i, OsBound P (fun a => Y i a ^ ((d : ℝ) / 2)) t (Cs ^ ((d : ℝ) / 2)) := by
     intro i
     have h := ((hXo i).of_le_ae ((hXm i).max measurable_const) ?_).rpow (hY0 i) hτ
-    · simpa only [div_self hτ.ne'] using h
+    · rwa [mul_div_cancel_right₀ _ hτ.ne'] at h
     · filter_upwards [hXa i] with a ha
       exact max_le le_rfl ha.1
   have hne : (Finset.univ : Finset (Fin d)).Nonempty := ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
   refine ⟨fun a => B * ∑ i, Y i a ^ ((d : ℝ) / 2), ?_, ?_⟩
-  · have h := (osBound_finset_sum Finset.univ hne le_rfl fun i _ => hYo i).const_mul hB
+  · have h := (osBound_finset_sum Finset.univ hne ht fun i _ => hYo i).const_mul hB
     rwa [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
   filter_upwards [ae_all_iff.2 hXa,
     ae_all_iff.2 fun i => (S.corrector (unitVector i)).locally_square_integrable,
@@ -346,9 +348,57 @@ theorem unitScaleEnergy_of_sublinear (hd : 2 ≤ d) (hΛ : 1 < Λ) :
     _ = ENNReal.ofReal (B * ∑ i, Y i a ^ ((d : ℝ) / 2)) := by
         rw [← Real.sqrt_eq_rpow, Real.sqrt_sq hR0]
 
+/-- **The Gaussian energy of `e + ∇φ_e(ε⁻¹ ·)` at the unit scale** for the linearized correctors of
+any homogenization data of any law satisfying the assumptions, with a constant depending only on
+`d` and `Λ`, from the energy bound of Lemma 3.17 above the minimal scale. -/
+theorem unitScaleEnergy_of_sublinear (hd : 2 ≤ d) (hΛ : 1 < Λ) :
+    ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
+        ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∃ R : CoefficientField d Λ → ℝ, OsBound P R 1 C₁ ∧
+          ∀ᵐ a ∂P, vectorGaussianEnergy (fun x => e + (S.linearize.corrector e).grad a (ε⁻¹ • x)) ^
+            (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a) :=
+  unitScaleEnergy_of_sublinear_at le_rfl one_lt_two hd hΛ
+
 end Fields
 
 /-! ## The frozen statement -/
+
+/-- **(4.126) from the commutator estimate (4.34) and the linear estimate** at the stochastic
+exponent `t ∈ [1, 2)` and the spatial exponent `d/2`, with constants depending only on `d` and
+`Λ`. -/
+theorem negativeSobolevCorrector_of_commutator_linearAt {t : ℝ} (ht : 1 ≤ t) (ht2 : t < 2)
+    (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ Cc Cl : ℝ, 0 < Cc ∧ 0 < Cl ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ S : HomogenizationData P,
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ j : Fin d,
+            OsBound P (fun a => euclideanNorm (fluxAverage S a z r (unitVector j) -
+              S.homogenized.mulVec (gradientAverage S a z r (unitVector j)))) t
+                (Cc * r ^ (-((d : ℝ) / 2)))) ∧
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ ξ : Vec d,
+            OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) -
+              ξ)) t (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2))))) :
+    NegativeSobolevCorrectorOs t := by
+  refine negativeSobolevCorrector_of_corrector_energy_boundsAt ht ht2 fun d hd Λ hΛ => ?_
+  obtain ⟨Cc, Cl, hCc, hCl, hP⟩ := h d hd Λ hΛ
+  obtain ⟨C₁, hC₁, hE⟩ := unitScaleEnergy_of_sublinear_at ht ht2 hd hΛ
+  have hd1 : 1 ≤ d := by omega
+  have hΛ0 : 0 < Λ := by linarith
+  refine ⟨d * Cc + 2 * Λ * Cl, C₁, by positivity, hC₁, fun P hPl => ?_⟩
+  have := hPl.1
+  obtain ⟨S, hcom, hlin⟩ := hP P hPl
+  have hint := averagesIntegrable_of_lawHypotheses hd hΛ hPl S
+  have hA := S.homogenizedMatrixBounds hΛ0.le
+  refine ⟨S.linearize, hA, fun e he => ⟨fun z r hr => ?_, fun z r hr => ?_,
+    fun ε hε hε2 => hE P hPl S e he ε hε hε2⟩⟩
+  · obtain ⟨h1, h2⟩ := gradientAverages_linearize_at S hint hCl.le hlin he z hr
+    refine ⟨h1, h2.mono_scale ?_⟩
+    have hrp : 0 ≤ r ^ (-(d : ℝ) / 2) := Real.rpow_nonneg (by linarith) _
+    have : 2 * Cl ≤ d * Cc + 2 * Λ * Cl := by
+      have h1d : (1 : ℝ) ≤ d := by exact_mod_cast hd1
+      nlinarith
+    exact mul_le_mul_of_nonneg_right this hrp
+  · exact fluxAverages_linearize_of_exponent_ge_one hd1 S hΛ0 hA hint ht hCl.le hcom hlin he.le z
+      hr
 
 /-- **(4.126) from the commutator estimate (4.34) and the linear estimate** at the stochastic
 exponent `1` and the spatial exponent `d/2`, with constants depending only on `d` and `Λ`. -/
@@ -363,26 +413,7 @@ theorem negativeSobolevCorrector_of_commutator_linear
           (∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ ξ : Vec d,
             OsBound P (fun a => euclideanNorm ((∫ x, heatKernel z r x • correctedField S a ξ x) -
               ξ)) 1 (Cl * (1 + euclideanNorm ξ) * r ^ (-((d : ℝ) / 2))))) :
-    QSH.Frozen.negativeSobolevCorrector := by
-  refine negativeSobolevCorrector_of_corrector_energy_bounds fun d hd Λ hΛ => ?_
-  obtain ⟨Cc, Cl, hCc, hCl, hP⟩ := h d hd Λ hΛ
-  obtain ⟨C₁, hC₁, hE⟩ := unitScaleEnergy_of_sublinear hd hΛ
-  have hd1 : 1 ≤ d := by omega
-  have hΛ0 : 0 < Λ := by linarith
-  refine ⟨d * Cc + 2 * Λ * Cl, C₁, by positivity, hC₁, fun P hPl => ?_⟩
-  have := hPl.1
-  obtain ⟨S, hcom, hlin⟩ := hP P hPl
-  have hint := averagesIntegrable_of_lawHypotheses hd hΛ hPl S
-  have hA := S.homogenizedMatrixBounds hΛ0.le
-  refine ⟨S.linearize, hA, fun e he => ⟨fun z r hr => ?_, fun z r hr => ?_,
-    fun ε hε hε2 => hE P hPl S e he ε hε hε2⟩⟩
-  · obtain ⟨h1, h2⟩ := gradientAverages_linearize S hint hCl.le hlin he z hr
-    refine ⟨h1, h2.mono_scale ?_⟩
-    have hrp : 0 ≤ r ^ (-(d : ℝ) / 2) := Real.rpow_nonneg (by linarith) _
-    have : 2 * Cl ≤ d * Cc + 2 * Λ * Cl := by
-      have h1d : (1 : ℝ) ≤ d := by exact_mod_cast hd1
-      nlinarith
-    exact mul_le_mul_of_nonneg_right this hrp
-  · exact fluxAverages_linearize hd1 S hΛ0 hA hint hCl.le hcom hlin he z hr
+    QSH.Frozen.negativeSobolevCorrector :=
+  negativeSobolevCorrector_of_commutator_linearAt le_rfl one_lt_two h
 
 end QSH

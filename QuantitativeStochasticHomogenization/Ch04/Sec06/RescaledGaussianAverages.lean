@@ -36,15 +36,16 @@ theorem measurable_heatAverage_apply {Ω : Type*} [MeasurableSpace Ω] {F : Ω �
     (hFm.mul (hK.measurable.comp (measurable_snd.sub_const u))).stronglyMeasurable
   exact h.integral_prod_right'.measurable
 
-/-- **Gaussian averages of rescaled vector fields** from the estimate (4.2) at radii `r ≥ 1`. -/
-theorem osBound_abs_heatAverage_rescaled {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {G : Ω → Vec d → Vec d} (hGm : Measurable (fun p : Ω × Vec d => G p.1 p.2)) {C : ℝ}
+/-- **Gaussian averages of rescaled vector fields** from the estimate (4.2) at radii `r ≥ 1`, with
+the stochastic exponent `s`. -/
+theorem osBound_abs_heatAverage_rescaled_at {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {s : ℝ} {G : Ω → Vec d → Vec d} (hGm : Measurable (fun p : Ω × Vec d => G p.1 p.2)) {C : ℝ}
     (hE : ∀ (z : Vec d) (r : ℝ), 1 ≤ r →
       (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • G a y)) ∧
-      OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • G a y)) 1
+      OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • G a y)) s
         (C * r ^ (-(d : ℝ) / 2)))
     {ε : ℝ} (hε : 0 < ε) (j : Fin d) {t : ℝ} (ht : ε ^ 2 ≤ t) (u : Vec d) :
-    OsBound P (fun a => |heatAverage t (fun x => G a (ε⁻¹ • x) j) u|) 1
+    OsBound P (fun a => |heatAverage t (fun x => G a (ε⁻¹ • x) j) u|) s
       (C * ε ^ ((d : ℝ) / 2) * t ^ (-(d : ℝ) / 4)) := by
   have ht0 : 0 < t := lt_of_lt_of_le (by positivity) ht
   have hst : 0 < Real.sqrt t := Real.sqrt_pos.mpr ht0
@@ -89,12 +90,75 @@ theorem osBound_abs_heatAverage_rescaled {Ω : Type*} [MeasurableSpace Ω] {P : 
       show (1 : ℝ) / 2 * (-(d : ℝ) / 2) = -(d : ℝ) / 4 by ring]
     ring
 
-/-- **The Gaussian energy estimate** of a random field: a Gaussian `L²` norm `O_1(C₁)` at the unit
-scale. -/
-def GaussianEnergyEstimate {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (F : Ω → Vec d → ℝ)
-    (C₁ : ℝ) : Prop :=
-  ∃ R : Ω → ℝ, OsBound P R 1 C₁ ∧ ∀ᵐ a ∂P, (∫⁻ x, ‖F a x‖ₑ ^ (2 : ℝ) *
+/-- **Gaussian averages of rescaled vector fields** from the estimate (4.2) at radii `r ≥ 1`. -/
+theorem osBound_abs_heatAverage_rescaled {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {G : Ω → Vec d → Vec d} (hGm : Measurable (fun p : Ω × Vec d => G p.1 p.2)) {C : ℝ}
+    (hE : ∀ (z : Vec d) (r : ℝ), 1 ≤ r →
+      (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • G a y)) ∧
+      OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • G a y)) 1
+        (C * r ^ (-(d : ℝ) / 2)))
+    {ε : ℝ} (hε : 0 < ε) (j : Fin d) {t : ℝ} (ht : ε ^ 2 ≤ t) (u : Vec d) :
+    OsBound P (fun a => |heatAverage t (fun x => G a (ε⁻¹ • x) j) u|) 1
+      (C * ε ^ ((d : ℝ) / 2) * t ^ (-(d : ℝ) / 4)) :=
+  osBound_abs_heatAverage_rescaled_at hGm hE hε j ht u
+
+/-- **The Gaussian energy estimate** of a random field with the stochastic exponent `t`: a Gaussian
+`L²` norm `O_t(C₁)` at the unit scale. -/
+def GaussianEnergyEstimateAt {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (t : ℝ)
+    (F : Ω → Vec d → ℝ) (C₁ : ℝ) : Prop :=
+  ∃ R : Ω → ℝ, OsBound P R t C₁ ∧ ∀ᵐ a ∂P, (∫⁻ x, ‖F a x‖ₑ ^ (2 : ℝ) *
     ENNReal.ofReal (Real.exp (-(‖x‖ ^ 2) / 32))) ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a)
+
+/-- The Gaussian energy estimate with the exponent `1` (`GaussianEnergyEstimateAt` at `t = 1`). -/
+abbrev GaussianEnergyEstimate {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (F : Ω → Vec d → ℝ)
+    (C₁ : ℝ) : Prop :=
+  GaussianEnergyEstimateAt P 1 F C₁
+
+/-- **(4.126) from (4.2), (4.3) and the Gaussian energy estimates** of the rescaled corrector
+gradient and flux, (4.3) being stated for a jointly measurable version of the flux, at the
+stochastic exponent `t ∈ [1, 2)`. -/
+theorem negativeSobolevCorrector_of_averagesAt {t : ℝ} (ht : 1 ≤ t) (ht2 : t < 2)
+    (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ C C₁ : ℝ, 0 < C ∧ 0 < C₁ ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r →
+            (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • (S.corrector e).grad a y)) ∧
+            OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • (S.corrector e).grad a y))
+              t (C * r ^ (-(d : ℝ) / 2))) ∧
+          ∃ Fl : CoefficientField d Λ → Vec d → Vec d,
+            Measurable (fun p : CoefficientField d Λ × Vec d => Fl p.1 p.2) ∧
+            (∀ a, ∀ᵐ y ∂volume,
+              Fl a y = (a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e) ∧
+            (∀ (z : Vec d) (r : ℝ), 1 ≤ r →
+              (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • Fl a y)) ∧
+              OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • Fl a y)) t
+                (C * r ^ (-(d : ℝ) / 2))) ∧
+            ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∀ j : Fin d,
+              GaussianEnergyEstimateAt P t (fun a x => (S.corrector e).grad a (ε⁻¹ • x) j) C₁ ∧
+              GaussianEnergyEstimateAt P t (fun a x => Fl a (ε⁻¹ • x) j) C₁) :
+    NegativeSobolevCorrectorOs t := by
+  refine negativeSobolevCorrector_of_gaussianAt ht ht2 fun d hd Λ hΛ => ?_
+  obtain ⟨C, C₁, hC, hC₁, hP⟩ := h d hd Λ hΛ
+  refine ⟨C₁, C, hC₁, hC, fun P hPl => ?_⟩
+  obtain ⟨S, hS⟩ := hP P hPl
+  refine ⟨S, fun e he ε hε hε2 j => ?_⟩
+  obtain ⟨hE1, Fl, hFlm, hFl, hE3, hen⟩ := hS e he
+  obtain ⟨hGe, hFe⟩ := hen ε hε hε2 j
+  have hεi : ε⁻¹ ≠ 0 := inv_ne_zero hε.ne'
+  constructor
+  · refine ⟨fun a x => (S.corrector e).grad a (ε⁻¹ • x) j, ?_, fun a => ae_eq_refl _, hGe,
+      fun τ hτ _ u =>
+        osBound_abs_heatAverage_rescaled_at (S.corrector e).measurable_grad hE1 hε j hτ u⟩
+    exact (measurable_pi_apply j).comp ((S.corrector e).measurable_grad.comp
+      (measurable_fst.prodMk (measurable_snd.const_smul ε⁻¹)))
+  · refine ⟨fun a x => Fl a (ε⁻¹ • x) j, ?_, fun a => ?_, hFe,
+      fun τ hτ _ u => osBound_abs_heatAverage_rescaled_at hFlm hE3 hε j hτ u⟩
+    · exact (measurable_pi_apply j).comp (hFlm.comp
+        (measurable_fst.prodMk (measurable_snd.const_smul ε⁻¹)))
+    · have h1 := (Measure.quasiMeasurePreserving_smul (μ := (volume : Measure (Vec d))) hεi).ae
+        (hFl a)
+      filter_upwards [h1] with x hx
+      simp only [hx]
 
 /-- **(4.126) from (4.2), (4.3) and the Gaussian energy estimates** of the rescaled corrector
 gradient and flux, (4.3) being stated for a jointly measurable version of the flux. -/
@@ -117,51 +181,32 @@ theorem negativeSobolevCorrector_of_averages
             ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∀ j : Fin d,
               GaussianEnergyEstimate P (fun a x => (S.corrector e).grad a (ε⁻¹ • x) j) C₁ ∧
               GaussianEnergyEstimate P (fun a x => Fl a (ε⁻¹ • x) j) C₁) :
-    QSH.Frozen.negativeSobolevCorrector := by
-  refine negativeSobolevCorrector_of_gaussian fun d hd Λ hΛ => ?_
-  obtain ⟨C, C₁, hC, hC₁, hP⟩ := h d hd Λ hΛ
-  refine ⟨C₁, C, hC₁, hC, fun P hPl => ?_⟩
-  obtain ⟨S, hS⟩ := hP P hPl
-  refine ⟨S, fun e he ε hε hε2 j => ?_⟩
-  obtain ⟨hE1, Fl, hFlm, hFl, hE3, hen⟩ := hS e he
-  obtain ⟨hGe, hFe⟩ := hen ε hε hε2 j
-  have hεi : ε⁻¹ ≠ 0 := inv_ne_zero hε.ne'
-  constructor
-  · refine ⟨fun a x => (S.corrector e).grad a (ε⁻¹ • x) j, ?_, fun a => ae_eq_refl _, hGe,
-      fun t ht _ u => osBound_abs_heatAverage_rescaled (S.corrector e).measurable_grad hE1 hε j ht u⟩
-    exact (measurable_pi_apply j).comp ((S.corrector e).measurable_grad.comp
-      (measurable_fst.prodMk (measurable_snd.const_smul ε⁻¹)))
-  · refine ⟨fun a x => Fl a (ε⁻¹ • x) j, ?_, fun a => ?_, hFe,
-      fun t ht _ u => osBound_abs_heatAverage_rescaled hFlm hE3 hε j ht u⟩
-    · exact (measurable_pi_apply j).comp (hFlm.comp
-        (measurable_fst.prodMk (measurable_snd.const_smul ε⁻¹)))
-    · have h1 := (Measure.quasiMeasurePreserving_smul (μ := (volume : Measure (Vec d))) hεi).ae
-        (hFl a)
-      filter_upwards [h1] with x hx
-      simp only [hx]
+    QSH.Frozen.negativeSobolevCorrector :=
+  negativeSobolevCorrector_of_averagesAt le_rfl one_lt_two h
 
 /-- **(4.126) from (4.2), (4.3) and the Gaussian energy estimates** of the rescaled corrector
-gradient and flux, all stated for the corrector gradient and the flux themselves. -/
-theorem negativeSobolevCorrector_of_flux_averages
+gradient and flux, all stated for the corrector gradient and the flux themselves, at the
+stochastic exponent `t ∈ [1, 2)`. -/
+theorem negativeSobolevCorrector_of_flux_averagesAt {t : ℝ} (ht : 1 ≤ t) (ht2 : t < 2)
     (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ C C₁ : ℝ, 0 < C ∧ 0 < C₁ ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
         ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
           (∀ (z : Vec d) (r : ℝ), 1 ≤ r →
             (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • (S.corrector e).grad a y)) ∧
             OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • (S.corrector e).grad a y))
-              1 (C * r ^ (-(d : ℝ) / 2))) ∧
+              t (C * r ^ (-(d : ℝ) / 2))) ∧
           (∀ (z : Vec d) (r : ℝ), 1 ≤ r →
             (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y •
               ((a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e))) ∧
             OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y •
-              ((a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e))) 1
+              ((a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e))) t
                 (C * r ^ (-(d : ℝ) / 2))) ∧
           ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∀ j : Fin d,
-            GaussianEnergyEstimate P (fun a x => (S.corrector e).grad a (ε⁻¹ • x) j) C₁ ∧
-            GaussianEnergyEstimate P (fun a x => ((a (ε⁻¹ • x)).mulVec
+            GaussianEnergyEstimateAt P t (fun a x => (S.corrector e).grad a (ε⁻¹ • x) j) C₁ ∧
+            GaussianEnergyEstimateAt P t (fun a x => ((a (ε⁻¹ • x)).mulVec
               (e + (S.corrector e).grad a (ε⁻¹ • x)) - S.homogenized.mulVec e) j) C₁) :
-    QSH.Frozen.negativeSobolevCorrector := by
-  refine negativeSobolevCorrector_of_averages fun d hd Λ hΛ => ?_
+    NegativeSobolevCorrectorOs t := by
+  refine negativeSobolevCorrector_of_averagesAt ht ht2 fun d hd Λ hΛ => ?_
   obtain ⟨C, C₁, hC, hC₁, hP⟩ := h d hd Λ hΛ
   refine ⟨C, C₁, hC, hC₁, fun P hPl => ?_⟩
   obtain ⟨S, hS⟩ := hP P hPl
@@ -213,5 +258,28 @@ theorem negativeSobolevCorrector_of_flux_averages
       refine lintegral_congr_ae ?_
       filter_upwards [heq a] with x hx
       rw [hx]
+
+/-- **(4.126) from (4.2), (4.3) and the Gaussian energy estimates** of the rescaled corrector
+gradient and flux, all stated for the corrector gradient and the flux themselves. -/
+theorem negativeSobolevCorrector_of_flux_averages
+    (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ C C₁ : ℝ, 0 < C ∧ 0 < C₁ ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r →
+            (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y • (S.corrector e).grad a y)) ∧
+            OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y • (S.corrector e).grad a y))
+              1 (C * r ^ (-(d : ℝ) / 2))) ∧
+          (∀ (z : Vec d) (r : ℝ), 1 ≤ r →
+            (∀ᵐ a ∂P, Integrable (fun y => heatKernel z r y •
+              ((a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e))) ∧
+            OsBound P (fun a => euclideanNorm (∫ y, heatKernel z r y •
+              ((a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e))) 1
+                (C * r ^ (-(d : ℝ) / 2))) ∧
+          ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∀ j : Fin d,
+            GaussianEnergyEstimate P (fun a x => (S.corrector e).grad a (ε⁻¹ • x) j) C₁ ∧
+            GaussianEnergyEstimate P (fun a x => ((a (ε⁻¹ • x)).mulVec
+              (e + (S.corrector e).grad a (ε⁻¹ • x)) - S.homogenized.mulVec e) j) C₁) :
+    QSH.Frozen.negativeSobolevCorrector :=
+  negativeSobolevCorrector_of_flux_averagesAt le_rfl one_lt_two h
 
 end QSH
