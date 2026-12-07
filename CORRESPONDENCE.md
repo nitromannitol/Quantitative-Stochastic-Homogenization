@@ -2871,7 +2871,11 @@ Statements approved by the coordinator after an independent review. Book lines a
   comparison of `M_ρ(1_U h)` with `ζ_ρ ∗ 1_U h` in `L̲^q(U)`, `q > 1` (`Ch07/Sec02/MaximalMollifiedDomain.lean`); the replacement
   `v_r` on `B_R(x) ∩ U`, by the Dirichlet solution of Section 6.3, and (7.25) on `U` (`Ch07/Sec02/GlobalReplacement.lean`); the
   Lipschitz estimate for the zero extension at every centre of `U`, interior or at the nearest boundary point with the reabsorption
-  of (7.38) (Remark 3.28; `Ch07/Sec02/BoundaryNear.lean`).
+  of (7.38) (Remark 3.28; `Ch07/Sec02/BoundaryNear.lean`); the function `f(x) = sup_{r ≥ ρ(x)} r⁻¹ ‖w - (w)_{B_r(x)}‖_{L̲²(B_r(x))}` of
+  Step 2 for `w = 1_U u` (all radii above the scale, no additive term), its measurability and `L²(U)` membership, and (7.38) on
+  `U` by Lemma C.8 at a boundary point of `B_{2r}(x)`, with the reabsorption written as
+  `∫_B w² ≤ (2 + 2/c) ∫_B |w - (w)_B|²` for `w = 0` off `U` and `|B \ U| ≥ c|B|` (the print's display of `{u = 0}` is garbled;
+  `Ch07/Sec02/GlobalSetup.lean`).
 - **Other deviations.** Lemma 7.8 on any bounded open `U` with (7.30) (connectedness not needed; a stronger statement), with
   its hypotheses at radii up to `8 D` for a bound `D ≥ diam U`; the boundary estimate at radii `r ∈ [ρ(z), R]`, `R ≥ ρ(z)`
   (the print: `r ∈ [εX, R/2]`, `R ≥ 2εX`; equivalent up to the constant by the boundary doubling); the Dirichlet condition
