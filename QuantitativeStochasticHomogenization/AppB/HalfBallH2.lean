@@ -22,7 +22,8 @@ The boundary condition on the flat part is stated through cutoffs: `ηw ∈ H¹�
 * `exists_hasWeakPartialDerivative_halfBall_tangential`: testing the differenced equation with
   `ζ² D_s^k w` as in the interior estimate (`AppB/InteriorH2`) bounds `D_s^k ∇w` in `L²(V)`, so
   `∂_k ∂_j w ∈ L²(V)` for `k ≠ i` and every `j`.
-The normal derivative `∂_i ∂_i w`, from the equation, is the next step of Grisvard 2.4.2.5.
+The normal derivative `∂_i ∂_i w`, from the equation, is the next step of Grisvard 2.4.2.5
+(`AppB/HalfBallH2Normal`).
 -/
 
 open MeasureTheory Set Filter
@@ -50,7 +51,8 @@ private theorem hb2_euclideanSq_le_of_le {x : Vec d} {c : ℝ} (h : euclideanNor
   rw [← hb2_euclideanNorm_sq]
   exact pow_le_pow_left₀ (Real.sqrt_nonneg _) h 2
 
-private theorem hb2_euclideanSq_le_mul {x y : Vec d} {c : ℝ}
+/-- `|x| ≤ c |y|` gives `|x|² ≤ c² |y|²`. -/
+theorem euclideanSq_le_of_euclideanNorm_le_mul {x y : Vec d} {c : ℝ}
     (h : euclideanNorm x ≤ c * euclideanNorm y) : euclideanSq x ≤ c ^ 2 * euclideanSq y := by
   rw [← hb2_euclideanNorm_sq y, ← mul_pow]
   exact hb2_euclideanSq_le_of_le h
@@ -60,7 +62,8 @@ private theorem hb2_euclideanSq_smul (c : ℝ) (v : Vec d) :
   simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-private theorem hb2_euclideanNorm_smul_unitVector (s : ℝ) (k : Fin d) :
+/-- `|s e_k| = |s|`. -/
+theorem euclideanNorm_smul_unitVector_eq_abs (s : ℝ) (k : Fin d) :
     euclideanNorm (s • unitVector k) = |s| := by
   have h : euclideanSq (s • unitVector k) = s ^ 2 := by
     rw [hb2_euclideanSq_smul]
@@ -172,26 +175,32 @@ private theorem hb2_energy_pointwise {Λ L K z w : ℝ} {M : Mat d} {V E p g : V
 
 /-! ### `L²` facts -/
 
-private theorem hb2_eLpNorm_two {μ : Measure (Vec d)} {f : Vec d → ℝ} (hf : MemLp f 2 μ) :
+/-- The `L²` norm of a real function in `L²` is `(∫ f²)^{1/2}`. -/
+theorem eLpNorm_two_eq_ofReal_sqrt_integral_sq {μ : Measure (Vec d)} {f : Vec d → ℝ}
+    (hf : MemLp f 2 μ) :
     eLpNorm f 2 μ = ENNReal.ofReal (√(∫ x, f x ^ 2 ∂μ)) := by
   rw [hf.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
   congr 1
   simp only [ENNReal.toReal_ofNat, Real.norm_eq_abs, Real.rpow_two, sq_abs]
   rw [Real.sqrt_eq_rpow, one_div]
 
-private theorem hb2_eLpNorm_le_of_integral_le {μ : Measure (Vec d)} {f : Vec d → ℝ}
+/-- `∫ f² ≤ c` gives `‖f‖_{L²} ≤ √c`. -/
+theorem eLpNorm_two_le_of_integral_sq_le {μ : Measure (Vec d)} {f : Vec d → ℝ}
     (hf : MemLp f 2 μ) {c : ℝ} (h : ∫ x, f x ^ 2 ∂μ ≤ c) :
     eLpNorm f 2 μ ≤ ENNReal.ofReal √c := by
-  rw [hb2_eLpNorm_two hf]
+  rw [eLpNorm_two_eq_ofReal_sqrt_integral_sq hf]
   exact ENNReal.ofReal_le_ofReal (Real.sqrt_le_sqrt h)
 
-private theorem hb2_integral_le_of_eLpNorm_le {μ : Measure (Vec d)} {f : Vec d → ℝ}
+/-- `‖f‖_{L²} ≤ √c` with `c ≥ 0` gives `∫ f² ≤ c`. -/
+theorem integral_sq_le_of_eLpNorm_two_le {μ : Measure (Vec d)} {f : Vec d → ℝ}
     (hf : MemLp f 2 μ) {c : ℝ} (hc : 0 ≤ c) (h : eLpNorm f 2 μ ≤ ENNReal.ofReal √c) :
     ∫ x, f x ^ 2 ∂μ ≤ c := by
-  rw [hb2_eLpNorm_two hf] at h
+  rw [eLpNorm_two_eq_ofReal_sqrt_integral_sq hf] at h
   exact (Real.sqrt_le_sqrt_iff hc).1 ((ENNReal.ofReal_le_ofReal_iff (Real.sqrt_nonneg _)).1 h)
 
-private theorem hb2_memLp_shift {E : Type*} [NormedAddCommGroup E] {W W' : Set (Vec d)}
+/-- If `g ∈ L²(W)` and `W' + a ⊆ W`, then `g(· + a) ∈ L²(W')`. -/
+theorem memLp_comp_add_restrict_of_add_mem {E : Type*} [NormedAddCommGroup E]
+    {W W' : Set (Vec d)}
     {g : Vec d → E} (hg : MemLp g 2 (volume.restrict W)) {a : Vec d}
     (ha : ∀ x ∈ W', x + a ∈ W) : MemLp (fun x => g (x + a)) 2 (volume.restrict W') := by
   have h := memLp_comp_sub_restrict (U := W) (-a) hg
@@ -199,7 +208,7 @@ private theorem hb2_memLp_shift {E : Type*} [NormedAddCommGroup E] {W W' : Set (
   exact h.mono_measure (Measure.restrict_mono (fun x hx => ha x hx) le_rfl)
 
 /-- The flux `B∇u` of an equation in `W` is in `L²(W)`. -/
-private theorem hb2_memLp_flux {Λ : ℝ} {W : Set (Vec d)} (hWm : MeasurableSet W)
+theorem memLp_mulVec_of_euclideanNorm_le {Λ : ℝ} {W : Set (Vec d)} (hWm : MeasurableSet W)
     {B : Vec d → Mat d} {Du : Vec d → Vec d}
     (hbdd : ∀ x ∈ W, ∀ ξ, euclideanNorm (B x *ᵥ ξ) ≤ Λ * euclideanNorm ξ)
     (hDu : MemLp Du 2 (volume.restrict W))
@@ -212,7 +221,8 @@ private theorem hb2_memLp_flux {Λ : ℝ} {W : Set (Vec d)} (hWm : MeasurableSet
   refine ((integrable_dot_of_memLp_two hDu hDu).const_mul (Λ ^ 2)).mono' (hm.pow 2) ?_
   filter_upwards [ae_restrict_mem hWm] with x hx
   rw [Real.norm_of_nonneg (sq_nonneg _)]
-  exact (hb2_sq_le_euclideanSq _ i).trans (hb2_euclideanSq_le_mul (hbdd x hx (Du x)))
+  exact (hb2_sq_le_euclideanSq _ i).trans
+    (euclideanSq_le_of_euclideanNorm_le_mul (hbdd x hx (Du x)))
 
 /-- `H¹₀(U)` is unchanged when the function and the gradient change on null subsets of `U`. -/
 private theorem hb2_H01_congr_ae {U : Set (Vec d)} {u u' : Vec d → ℝ} {g g' : Vec d → Vec d}
@@ -278,7 +288,8 @@ private theorem hb2_abs_integral_dq_mul_le {W W' : Set (Vec d)} (hWm : Measurabl
     refine integral_congr_ae (Eventually.of_forall fun x => ?_)
     by_cases hx : x ∈ W <;> simp [hgdef, hx]
   have hb := eLpNorm_differenceQuotient_indicator_le hW'o hW'b hχ k (-s)
-  rw [hχi, hb2_eLpNorm_two hDχ, hb2_eLpNorm_two (hχ.2.1.eval k)] at hb
+  rw [hχi, eLpNorm_two_eq_ofReal_sqrt_integral_sq hDχ,
+    eLpNorm_two_eq_ofReal_sqrt_integral_sq (hχ.2.1.eval k)] at hb
   have hb' := (ENNReal.ofReal_le_ofReal_iff (Real.sqrt_nonneg _)).1 hb
   rw [hgsq] at hcs
   exact hcs.trans (mul_le_mul_of_nonneg_left hb' (Real.sqrt_nonneg _))
@@ -304,7 +315,7 @@ theorem h01_halfBall_cutoff_sq_differenceQuotient {i k : Fin d} (hki : k ≠ i) 
   obtain ⟨a, ha⟩ : ∃ a : Vec d, a = s • unitVector k := ⟨_, rfl⟩
   rw [← ha] at hζs ⊢
   have hai : a i = 0 := by rw [ha]; exact hb2_smul_unitVector_apply hki s
-  have hna : euclideanNorm a = |s| := by rw [ha, hb2_euclideanNorm_smul_unitVector]
+  have hna : euclideanNorm a = |s| := by rw [ha, euclideanNorm_smul_unitVector_eq_abs]
   have hHo : IsOpen {y : Vec d | 0 < y i} := isOpen_lt continuous_const (continuous_apply i)
   have hWo : IsOpen (ball z R ∩ {y | 0 < y i}) := (hb2_isOpen_ball z R).inter hHo
   have hWbo : IsOpen (ball z (R + |s|) ∩ {y | 0 < y i}) := (hb2_isOpen_ball z _).inter hHo
@@ -414,7 +425,7 @@ private theorem hb2_energy {Λ L K : ℝ} {W W' U : Set (Vec d)} (hW : IsOpen W)
   have hWm := hW.measurableSet
   have hζ2 : ∀ x, ζ x ^ 2 ≤ 1 := fun x => pow_le_one₀ (hζ01 x).1 (hζ01 x).2
   -- the flux and the differenced equation
-  have hF := hb2_memLp_flux hWm hbdd hu.2.1 heq.1
+  have hF := memLp_mulVec_of_euclideanNorm_le hWm hbdd hu.2.1 heq.1
   obtain ⟨G, hGdef⟩ : ∃ G : Vec d → Vec d,
       G = fun x => s⁻¹ • (B (x + a) *ᵥ Du (x + a) - B x *ᵥ Du x) := ⟨_, rfl⟩
   have hdiv := heq.comp_add_sub_smul hF (hh.neg : MemLp (fun x => -h x) 2 _) s
@@ -422,10 +433,10 @@ private theorem hb2_energy {Λ L K : ℝ} {W W' U : Set (Vec d)} (hW : IsOpen W)
   rw [← hGdef] at hdiv
   have hGm : MemLp G 2 (volume.restrict W') := by
     rw [hGdef]
-    exact ((hb2_memLp_shift hF hxaW).sub
+    exact ((memLp_comp_add_restrict_of_add_mem hF hxaW).sub
       (hF.mono_measure (Measure.restrict_mono hxW le_rfl))).const_smul s⁻¹
   have hfm : MemLp (fun x => s⁻¹ * (-h (x + a) - -h x)) 2 (volume.restrict W') :=
-    ((hb2_memLp_shift hh.neg hxaW).sub
+    ((memLp_comp_add_restrict_of_add_mem hh.neg hxaW).sub
       (hh.neg.mono_measure (Measure.restrict_mono hxW le_rfl))).const_mul s⁻¹
   have hw : H1 W' w Dw := by
     have h1 : H1 W' (fun x => u (x + a)) (fun x => Du (x + a)) :=
@@ -475,9 +486,9 @@ private theorem hb2_energy {Λ L K : ℝ} {W W' U : Set (Vec d)} (hW : IsOpen W)
     have hE : euclideanSq (s⁻¹ • ((B (x + a) - B x) *ᵥ Du x)) ≤ L ^ 2 * euclideanSq (Du x) := by
       rw [hb2_euclideanSq_smul]
       have h1 := hLip (x + a) (hxaW x hx) x (hxW x hx) (Du x)
-      have hn : euclideanNorm a = |s| := by rw [ha, hb2_euclideanNorm_smul_unitVector]
+      have hn : euclideanNorm a = |s| := by rw [ha, euclideanNorm_smul_unitVector_eq_abs]
       rw [add_sub_cancel_left, hn] at h1
-      have h2 := hb2_euclideanSq_le_mul (c := L * |s|) h1
+      have h2 := euclideanSq_le_of_euclideanNorm_le_mul (c := L * |s|) h1
       calc s⁻¹ ^ 2 * euclideanSq ((B (x + a) - B x) *ᵥ Du x) ≤
           s⁻¹ ^ 2 * ((L * |s|) ^ 2 * euclideanSq (Du x)) :=
             mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
@@ -486,7 +497,7 @@ private theorem hb2_energy {Λ L K : ℝ} {W W' U : Set (Vec d)} (hW : IsOpen W)
             field_simp
     rw [hGx, hDχx x]
     exact hb2_energy_pointwise (hζ01 x).1 (hζ01 x).2 (hcoer (x + a) (hxaW x hx) _)
-      (hb2_euclideanSq_le_mul (hbdd (x + a) (hxaW x hx) _)) hE
+      (euclideanSq_le_of_euclideanNorm_le_mul (hbdd (x + a) (hxaW x hx) _)) hE
       (hb2_euclideanSq_le_of_le (hζK x))
   have iw' : Integrable (fun x => (4 * Λ ^ 2 + 6) * K ^ 2 * w x ^ 2) (volume.restrict W') :=
     iw.const_mul _
@@ -538,7 +549,8 @@ private theorem hb2_energy {Λ L K : ℝ} {W W' U : Set (Vec d)} (hW : IsOpen W)
     have hdq : differenceQuotient k s u = w := by
       funext x
       simp only [hwdef, ha, differenceQuotient, div_eq_inv_mul]
-    rw [hdq, hb2_eLpNorm_two hw.1, hb2_eLpNorm_two (hu.2.1.eval k)] at hb
+    rw [hdq, eLpNorm_two_eq_ofReal_sqrt_integral_sq hw.1,
+      eLpNorm_two_eq_ofReal_sqrt_integral_sq (hu.2.1.eval k)] at hb
     have hb' := (ENNReal.ofReal_le_ofReal_iff (Real.sqrt_nonneg _)).1 hb
     refine ((Real.sqrt_le_sqrt_iff (integral_nonneg fun x => sq_nonneg _)).1 hb').trans ?_
     exact integral_mono (hu.2.1.eval k).integrable_sq (integrable_dot_of_memLp_two hu.2.1 hu.2.1)
@@ -582,10 +594,12 @@ private theorem hb2_energy {Λ L K : ℝ} {W W' U : Set (Vec d)} (hW : IsOpen W)
         hUW'.eventuallyLE
     _ ≤ _ := by rw [← hY, ← hH]; exact hXb
 
-private theorem hb2_shift_mem {i k : Fin d} (hki : k ≠ i) {z x : Vec d} {r R t : ℝ}
+/-- Shifts along a tangential direction `e_k`, `k ≠ i`, keep the half-ball
+`B_r(z) ∩ {y_i > 0}` inside `B_R(z) ∩ {y_i > 0}` when `r + |t| ≤ R`. -/
+theorem add_smul_unitVector_mem_halfBall {i k : Fin d} (hki : k ≠ i) {z x : Vec d} {r R t : ℝ}
     (hx : x ∈ ball z r ∩ {y | 0 < y i}) (h : r + |t| ≤ R) :
     x + t • unitVector k ∈ ball z R ∩ {y | 0 < y i} := by
-  refine ⟨hb2_ball_mono (by rw [hb2_euclideanNorm_smul_unitVector]; exact h)
+  refine ⟨hb2_ball_mono (by rw [euclideanNorm_smul_unitVector_eq_abs]; exact h)
     (hb2_mem_ball_add hx.1), ?_⟩
   show 0 < (x + t • unitVector k) i
   rw [Pi.add_apply, hb2_smul_unitVector_apply hki, add_zero]
@@ -593,8 +607,8 @@ private theorem hb2_shift_mem {i k : Fin d} (hki : k ≠ i) {z x : Vec d} {r R t
 
 /-- The tangential estimate on the half-ball: for `k ≠ i` and `0 < |s| < R/8`,
 `‖D_s^k ∇w‖²_{L²(V)} ≤ C₁ (‖∇w‖²_{L²(W)} + ‖h‖²_{L²(W)})`. -/
-private theorem hb2_tangential {Λ L : ℝ} {i k : Fin d} (hki : k ≠ i) {z : Vec d} {R : ℝ}
-    (hR : 0 < R) {B : Vec d → Mat d}
+theorem integral_euclideanSq_differenceQuotient_gradient_halfBall_le {Λ L : ℝ} {i k : Fin d}
+    (hki : k ≠ i) {z : Vec d} {R : ℝ} (hR : 0 < R) {B : Vec d → Mat d}
     (hcoer : ∀ x ∈ ball z R ∩ {y | 0 < y i}, ∀ ξ, euclideanSq ξ ≤ dot ξ (B x *ᵥ ξ))
     (hbdd : ∀ x ∈ ball z R ∩ {y | 0 < y i}, ∀ ξ,
       euclideanNorm (B x *ᵥ ξ) ≤ Λ * euclideanNorm ξ)
@@ -624,14 +638,14 @@ private theorem hb2_tangential {Λ L : ℝ} {i k : Fin d} (hki : k ≠ i) {z : V
     (hb2_isBounded_ball z _).subset inter_subset_left
   have hχ := h01_halfBall_cutoff_sq_differenceQuotient hki (ρ := 3 * R / 4) (s := s)
     (by linarith) hbc φ.smooth φ.hasCompactSupport (hφt.trans (hb2_ball_mono (by linarith)))
-    (fun x hx => hb2_ball_mono (by rw [hb2_euclideanNorm_smul_unitVector]; linarith)
+    (fun x hx => hb2_ball_mono (by rw [euclideanNorm_smul_unitVector_eq_abs]; linarith)
       (hb2_mem_ball_add (hφt hx)))
   exact hb2_energy (K := 32 / (5 * R / 8 - R / 2)) ((hb2_isOpen_ball z R).inter hHo)
     ((hb2_isOpen_ball z _).inter hHo) hW'b ((hb2_isOpen_ball z _).inter hHo)
     (fun x hx => ⟨hb2_ball_mono (by linarith) hx.1, hx.2⟩) hcoer hbdd hLip φ.smooth
     (fun x => ⟨φ.nonneg x, φ.le_one x⟩) (fun x => φ.gradient_bound x)
     (fun x hx => φ.eq_one_on_inner x (by rw [← ball_eq_euclideanBall z (by positivity)]; exact hx.1))
-    hw hh heq hs (fun t ht x hx => hb2_shift_mem hki hx (by linarith)) rfl rfl hχ
+    hw hh heq hs (fun t ht x hx => add_smul_unitVector_mem_halfBall hki hx (by linarith)) rfl rfl hχ
 
 /-- **Tangential second derivatives at a flat boundary.** Let `W = B_R(z) ∩ {y_i > 0}` and
 `V = B_{R/2}(z) ∩ {y_i > 0}`. Let `B` satisfy `|ξ|² ≤ ξ·B(x)ξ`, `|B(x)ξ| ≤ Λ|ξ|` and
@@ -681,20 +695,21 @@ theorem exists_hasWeakPartialDerivative_halfBall_tangential {Λ L : ℝ} {i k : 
       simpa using hV' 0 (by simp) x hx
     have hsh : ∀ x ∈ ball z (R / 2) ∩ {y | 0 < y i},
         x + s • unitVector k ∈ ball z R ∩ {y | 0 < y i} :=
-      fun x hx => hb2_shift_mem hki hx (by linarith)
+      fun x hx => add_smul_unitVector_mem_halfBall hki hx (by linarith)
     have hDwV := hw.2.1.mono_measure (Measure.restrict_mono hVW le_rfl)
     have hmem : MemLp (differenceQuotient k s fun x => Dw x j) 2
         (volume.restrict (ball z (R / 2) ∩ {y | 0 < y i})) := by
-      have h1 := hb2_memLp_shift (hw.2.1.eval j) hsh
+      have h1 := memLp_comp_add_restrict_of_add_mem (hw.2.1.eval j) hsh
       convert (h1.sub (hDwV.eval j)).mul_const s⁻¹ using 1
       funext x
       simp only [differenceQuotient, div_eq_mul_inv, Pi.sub_apply]
     have hG : MemLp (fun x => s⁻¹ • (Dw (x + s • unitVector k) - Dw x)) 2
         (volume.restrict (ball z (R / 2) ∩ {y | 0 < y i})) :=
-      ((hb2_memLp_shift hw.2.1 hsh).sub hDwV).const_smul s⁻¹
+      ((memLp_comp_add_restrict_of_add_mem hw.2.1 hsh).sub hDwV).const_smul s⁻¹
     refine (eLpNorm_mono_measure _ (Measure.restrict_mono hV'V le_rfl)).trans
-      (hb2_eLpNorm_le_of_integral_le hmem ?_)
-    refine le_trans ?_ (hb2_tangential hki hR hcoer hbdd hLip hw hbc hh heq hs0 hs)
+      (eLpNorm_two_le_of_integral_sq_le hmem ?_)
+    refine le_trans ?_ (integral_euclideanSq_differenceQuotient_gradient_halfBall_le hki hR hcoer
+      hbdd hLip hw hbc hh heq hs0 hs)
     refine integral_mono hmem.integrable_sq (integrable_dot_of_memLp_two hG hG) fun x => ?_
     have e : differenceQuotient k s (fun x => Dw x j) x =
         (s⁻¹ • (Dw (x + s • unitVector k) - Dw x)) j := by
@@ -707,6 +722,6 @@ theorem exists_hasWeakPartialDerivative_halfBall_tangential {Λ L : ℝ} {i k : 
   obtain ⟨g, hg, hgM, hgd⟩ := exists_hasWeakPartialDerivative_of_eLpNorm_differenceQuotient_le
     hVo ((hw.2.1.eval j).mono_measure (Measure.restrict_mono hVW le_rfl)) ENNReal.ofReal_ne_top
     (by positivity : (0 : ℝ) < R / 8) key
-  exact ⟨g, hg, hb2_integral_le_of_eLpNorm_le hg hC hgM, hgd⟩
+  exact ⟨g, hg, integral_sq_le_of_eLpNorm_two_le hg hC hgM, hgd⟩
 
 end QSH
