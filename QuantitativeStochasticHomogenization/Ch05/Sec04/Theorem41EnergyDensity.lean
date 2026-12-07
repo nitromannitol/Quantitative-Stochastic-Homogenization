@@ -54,7 +54,8 @@ theorem theorem_4_1_energy (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s)
       ∀ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
       ∀ (x : Vec d) (r : ℝ), 1 ≤ r →
         (∀ᵐ a ∂P, Integrable (fun y => heatKernel x r y *
-          dot (e + (S.corrector e).grad a y) ((a y).mulVec (e + (S.corrector e).grad a y))) volume) ∧
+          dot (e + (S.corrector e).grad a y)
+            ((a y).mulVec (e + (S.corrector e).grad a y))) volume) ∧
         AEOsBound P (fun a => |∫ y, heatKernel x r y *
             ((1 / 2 : ℝ) * dot (e + (S.corrector e).grad a y)
                 ((a y).mulVec (e + (S.corrector e).grad a y)) -
@@ -106,7 +107,8 @@ theorem theorem_4_1_energy (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s)
       filter_upwards [hint] with a ha
       obtain ⟨hK, hi, hK1⟩ := ha
       have hi' : Integrable (fun y => heatKernel x r y * ((1 / 2 : ℝ) *
-          dot (lemma425Field S (-e) 0 a y) ((a y).mulVec (lemma425Field S (-e) 0 a y)))) volume := by
+          dot (lemma425Field S (-e) 0 a y)
+            ((a y).mulVec (lemma425Field S (-e) 0 a y)))) volume := by
         simpa only [mul_left_comm _ (1 / 2 : ℝ)] using hi.const_mul (1 / 2 : ℝ)
       have hk' : Integrable (fun y => heatKernel x r y * c0) volume := hK.mul_const c0
       have hsplit : (∫ y, heatKernel x r y * ((1 / 2 : ℝ) *

@@ -56,7 +56,7 @@ theorem dot_smul_right_vec (c : ℝ) (q w : Vec d) : dot q (c • w) = c * dot q
   simp only [dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-theorem dot_sub_right_vec (q w w' : Vec d) : dot q (w - w') = dot q w - dot q w' := by
+theorem dot_sub_right_t41 (q w w' : Vec d) : dot q (w - w') = dot q w - dot q w' := by
   simp only [dot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
 
 section Polarization
@@ -158,7 +158,7 @@ theorem IsJ1Maximizer.dot_integral_grad_sub_eq {e : Vec d} {v : HarmonicA1 a}
         (J1 a Ψ 0 q - homogenizedJ1 S.homogenized 0 q) := by
   have h1 := hv.dot_integral_grad_eq hS hΨ q
   have h2 := homogenizedJ1_polarization_gradient S.homogenized e q
-  rw [dot_sub_right_vec, h1]
+  rw [dot_sub_right_t41, h1]
   linarith
 
 /-- **The flux difference of Step 1**:
@@ -171,7 +171,7 @@ theorem IsJ1Maximizer.dot_integral_flux_sub_eq {e : Vec d} {v : HarmonicA1 a}
         (J1 a Ψ p 0 - homogenizedJ1 S.homogenized p 0) := by
   have h1 := hv.dot_integral_flux_eq hS hΨ p
   have h2 := homogenizedJ1_polarization_flux S.symmetric e p
-  rw [dot_sub_right_vec, h1]
+  rw [dot_sub_right_t41, h1]
   linarith
 
 end Difference
