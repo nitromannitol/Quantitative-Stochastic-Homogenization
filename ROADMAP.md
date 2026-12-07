@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 121 of them are proved or defined and 24 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 120 of them are proved or defined and 26 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -22,7 +22,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 17 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 5 | 5 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **121** | **24** |
+| | **Total** | **226** | **120** | **26** |
 
 ## Front matter
 
@@ -169,7 +169,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 4.1 |  | proved, (4.2) with `s = 1`, with a constant chosen before the law: the frozen statement E1 with no hypothesis (`averagedCorrectorGradient_holds`), (4.4)-(4.7) and `s ≠ 1` not formalized; from the estimate with compact tests (`compactTestFiniteBall`, `averagedCorrectorGradient_of_compactTests`) through the single-slope estimate on classes of laws (`averagedCorrectorGradient_of_linearSlope`) and the linear estimate (`averagedCorrectorGradient_of_linearAverage_uniform`); see CORRESPONDENCE.md |
+| Theorem 4.1 |  | in progress ((4.2) with `s = 1`, with a constant chosen before the law: the frozen statement E1 with no hypothesis (`averagedCorrectorGradient_holds`), from the estimate with compact tests (`compactTestFiniteBall`, `averagedCorrectorGradient_of_compactTests`) through the single-slope estimate on classes of laws (`averagedCorrectorGradient_of_linearSlope`) and the linear estimate (`averagedCorrectorGradient_of_linearAverage_uniform`); (4.2) and (4.3) for `s ≠ 1`, (4.4)-(4.7) not formalized yet. Statements approved for the book's route: (4.2), (4.3) for `s ∈ (0, 2)`, (4.4) for `s ∈ (0, 1)` (the book's argument does not reach `s ∈ [1, 2)`, which stays open, not shown false), (4.5), (4.6), and (4.7) with `log` in place of `log^{1/2}` as a proved case; (4.7) as printed stays open, since its proof goes through Proposition 4.27; see CORRESPONDENCE.md) |
 
 ### 4.1 The Energy Quantity J₁ and Its Basic Properties, module `Ch04/Sec01EnergyQuantityJ1.lean`
 
@@ -222,13 +222,13 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 4.24 | Corrector estimates in W^{-α,p} | in progress ((4.126) with `p = 2`, integer `m > d/2` and `s = 1`: the frozen statement E7 with no hypothesis (`negativeSobolevCorrector_holds`), from the commutator and linear estimates with constants chosen before the law (`negativeSobolevCorrector_of_commutator_linear`, `negativeSobolevCorrector_of_compactTests`); see CORRESPONDENCE.md) |
-| Lemma 4.25 |  | not started |
+| Lemma 4.25 |  | in progress ((4.137) for `α ∈ (0, d/2]`, `s < 2` (`lemma_4_25`); the variational form at `α = d` (`lemma_4_25_variational`); (4.138) for `α ≤ d/2`, `s < 1` (`lemma_4_25_energy`). Open: (4.138) for `s ∈ [1, 2)`. The book's argument gives `s < 1`, and the bound is not shown false. For `α > d/2` the book's proof step (4.140) is wrong and the statement is expected to fail; see CORRESPONDENCE.md) |
 
 ### 4.7 Corrector Oscillation Estimates in Two Dimensions, module `Ch04/Sec07CorrectorOscillationInTwoDimensions.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 4.27 |  | not started |
+| Proposition 4.27 |  | not started (its step (4.165) uses Lemma 4.25 for `α > d/2`, whose proof step (4.140) is wrong, so the book's proof is incomplete; Theorem 4.1 (4.7) with `log^{1/2}` in `d = 2`, Remark 4.28 (4.169) and (6.16) rest on it; (4.148) gives `log` in place of `log^{1/2}`; see CORRESPONDENCE.md) |
 
 ## Chapter 5: Scaling Limits of First-Order Correctors
 

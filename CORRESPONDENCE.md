@@ -1375,6 +1375,53 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   stationarity, with the scale `X(a, z) = max(Y(T_k a), √d)^p`, `p = 2d/(d+τ)`, `O_τ(C)` by the
   tail `exp(-t^d)` of the high-contrast scale; the rate is `μ = θ (d − τ)/(2d)`.
 
+## Section 4.6: Lemma 4.25 (`Ch05/Sec04/Lemma425.lean`), and what it means for Proposition 4.27 and Theorem 4.1
+
+Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma425Field`), `v` the maximizer of
+`J₁(Φ, p, q)`, `∇v = G_η` with `η` its slope, `ζ = η - ξ`, `δ = ∇v - G_ξ`.
+
+- **A wrong step in the book.** Lemma 4.25 is stated for `α ∈ (0, d]`. Its proof reduces `α = d` to
+  (4.140), `|∫Φ(∇v - G_ξ)| ≤ O_{s/2}(C r^{-d})`, "by (4.2), (4.25) and (4.128)". But
+  `∫Φ(∇v - G_ξ) = ζ + ∫Φ∇φ_ζ`. The cited results bound `∫Φ∇φ_ζ` by `|ζ| O_s(r^{-d/2}) = O_{s/2}(r^{-d})`;
+  the main term `ζ` is only `O_s(r^{-d/2})` by (4.128). The step is wrong in every dimension.
+- **The statement is expected to fail for `α > d/2`.**
+  - A model computation in `d = 1`, outside the book's standing `d ≥ 2`. Take `a` i.i.d. on unit cells and not
+    constant, `ā = (E a⁻¹)⁻¹`. Then `G_η = āη/a`, `h_r := ∫Φ_r ā/a`, `J₁ = (q h_r - āp)²/(2ā h_r)`, and at `q = 0`
+    `J₁ - ½∫Φ(-p·aG_ξ + q·G_ξ) = -½āp²(h_r - 1)/h_r`. Since `Var(h_r) ≥ c r^{-1}`, (4.137) fails for every
+    `α > 1/2 = d/2`. Also `∫Φ(∇v - G_ξ) = p(h_r - 1)`, so (4.140) fails.
+  - In `d ≥ 2` the same algebra reduces (4.137) at `q = 0` to `∫Φ∇φ_p·aG_p = O(r^{-α})`. This quantity fluctuates at
+    `r^{-d/2}` for every law with a non-degenerate commutator (small-contrast i.i.d. laws; literature on the
+    fluctuations of the homogenization commutator). Within the book, (4.137) at `α = d` for every law would make the
+    Gaussian free field limit of Theorem 5.32 trivial for every law. Expected, not proved in Lean.
+- **The corrected statements** (approved). (4.137) and the energy reading of (4.138) hold for `α ∈ (0, d/2]`: this
+  is the book's first paragraph, Lemma 4.17 at `α = d/2` with (4.13) and (4.14) (`lemma_4_25`,
+  `lemma_4_25_energy`). At `α = d` only the variational form holds, which is what the book's "immediate consequence of
+  (4.19) and (4.128)" proves: `0 ≤ J₁ - ∫Φ(-½G_ξ·aG_ξ - p·aG_ξ + q·G_ξ) = ½∫Φ δ·aδ ≤ O_{s/2}(C r^{-d})`
+  (`lemma_4_25_variational`). In the `d = 1` model this is `½āp²(1 - h_r)²/h_r`, of order `r^{-1}`.
+- **(4.138) only for `s < 1`.** With (4.14), `J₁ - ½∫Φ G_ξ·aG_ξ = ∫Φ δ·a∇v - ½∫Φ δ·aδ`. The first term is
+  `O_s(C r^{-d/2})` for `s < 2`. The second is `≥ 0` and unbounded, bounded on `{Y > r}` only by `C(Y/r)^d` with
+  `Y = O_σ`, `σ < d`, which is `O_s(C r^{-d/2})` only for `s ≤ σ/d < 1`. So the book's "implies the lemma for such
+  `α` and `s`" does not give `s ∈ [1, 2)` for the quadratic term. That range stays open; it is not shown false.
+  The same point limits (4.4) of Theorem 4.1 to `s < 1` by the book's argument.
+- The constants are chosen before the law, and the statements hold for every `S : HomogenizationData P`. The
+  hypothesis `Fluc(s, d/2)` of Lemma 4.17 is discharged for every law (`exists_uniform_flucEstimateAt_half_dim`).
+- **Consequences.**
+  - Lemma 5.24 (5.64) does not need Lemma 4.25: by (4.16), `p·b_r p'` is the averaged commutator up to
+    `O_{s/2}(C r^{-d})`. The repository proves (5.64) without it (`coarsenedCoefficientEstimates_of`).
+  - Proposition 4.27, step (4.165), uses Lemma 4.25 with `α = 1 + δ₁ > d/2` in `d = 2`. Its left side equals
+    `-e_j·∫Φ(∇v(·, Φ, -e, 0) - G_e)`, which is (4.140), of order `T^{-1/2}`. So the book's proof of Proposition 4.27
+    is incomplete. So are the proofs of Theorem 4.1 (4.7) with `log^{1/2}` in `d = 2`, of Remark 4.28 (4.169) and of
+    (6.16), which rest on it. (4.148) gives (4.7) with `log` in place of `log^{1/2}`. Proposition 4.27 is not started.
+- **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
+  `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
+  `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and
+  `p·∫Φ a∇v = -J₁(Φ, p - e, 0) + J₁(Φ, -e, 0) + J₁(Φ, p, 0)` (printed (4.129): the opposite overall sign).
+  Check at `a = 1`: `A₁` is the affine functions, `∇v = q - p`, `J₁(Φ, p, q) = ½|q - p|²`, so the left sides are `q·e`
+  and `p·e`. The printed right sides give `½|q + e|² - ½|e|² + ½|q|² = q·e + |q|²` and
+  `½|p - e|² - ½|e|² - ½|p|² = -p·e`; the corrected ones give `q·e` and `p·e`. With the printed `+` in (4.130) the
+  deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
+  `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
+
 ## Section 4.4: Lemma 4.21 from the high-contrast excess decay (`Ch04/Sec04/`)
 
 - **The zoom of Lemma 4.21** (pp. 157-158). The book zooms from the intermediate radius `S` to

@@ -87,7 +87,7 @@ declaration and module. By chapter:
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 17 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 5 | 5 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **121** | **24** |
+| | **Total** | **226** | **120** | **26** |
 
 **Proved.**
 
@@ -161,10 +161,14 @@ declaration and module. By chapter:
   prefactor one and a decay exponent that may depend on `s`. A scale shared with all
   orders of Theorem 3.8 remains open.
 - **Chapter 4.** Theorem 4.6 is in progress: parts (i)–(iii) are proved with constants chosen
-  before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. (4.4)–(4.7) of
-  Theorem 4.1 are not formalized. Lemma 4.22 is in progress: it is proved when the construction
-  exponent lies below the exponent of the fluctuation estimate. Lemmas 4.19, 4.20
-  and 4.25 and Proposition 4.27 are not started.
+  before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. Theorem 4.1 is in progress:
+  (4.2) is proved with `s = 1`; its other estimates are approved for the book's route, with (4.4)
+  for `s < 1` and (4.7) with `log` in place of `log^{1/2}` as a proved case. Lemma 4.22 is in
+  progress: it is proved when the construction exponent lies below the exponent of the fluctuation
+  estimate. Lemma 4.25 is in progress: it is proved for `α ≤ d/2`, with (4.138) for `s < 1`, and in
+  a variational form at `α = d`; for `α > d/2` the book's proof has a wrong step, (4.140), and the
+  statement is expected to fail. Lemmas 4.19 and 4.20 and Proposition 4.27 are not started; the
+  book's proof of Proposition 4.27 uses the wrong step (4.140).
 - **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
   distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
   scale. The Haar family in (5.31) is orthonormal and spans the level-`n` dyadic
