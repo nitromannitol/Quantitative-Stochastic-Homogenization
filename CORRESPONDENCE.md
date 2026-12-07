@@ -2733,6 +2733,13 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   the form of the hypotheses of Lemma 7.2 (`exists_lemma76_approximation`, with no `δ`-term in (7.7)). In Step 4 the radii
   `t ≥ r` are compared with `B_{t+7r}(z)`: since `ρ(z) < 8r` for `z ∈ B_{2r}(x)`, this is the smallest radius `t + kr` that lies
   in the range of `f(z)` for every such `z` (the print's `t + 2r` need not).
+- **The scale of Remark 3.13** (`lipschitzScale_exists`, `Ch07/Sec01/LipschitzScale.lean`): Theorem 3.3 gives the estimate at
+  the origin above `X₀`; by stationarity and translation it holds for almost every `a` at every lattice centre `k ∈ ℤ^d` above
+  `X₀(T_k a)`. The scale is the lattice infimum `X(x) = inf_k (3 + 2|x − k| + X₀(T_k a))`: a countable infimum, so jointly measurable,
+  `≥ 1`, 2-Lipschitz (3.84), and `X(x) ≤ 3 + 2√d + X₀(T_{⌊x⌉} a)` gives the `O_s` bound at every `x`. At a centre `x`, a lattice point
+  `k` with `X₀(T_k a) + 2|x − k| ≤ X(x)` carries the estimate by comparison of balls (`B_r(x) ⊆ B_{2r}(k)`, `B_{R/2}(k) ⊆ B_R(x)` for
+  `r ≤ R/4`), with `CL = 4·2^d (C + 1)`. The book's `X_s(x) = 2 + inf_y(2|y − x| + X_s(y))` over all `y` is replaced by the lattice
+  form, which is measurable and gives the same bounds.
 - **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
   `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
   (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
