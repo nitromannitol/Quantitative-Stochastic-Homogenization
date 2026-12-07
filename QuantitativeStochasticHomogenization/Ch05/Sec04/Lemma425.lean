@@ -17,13 +17,14 @@ the statement is expected to fail there (exact in a `d = 1` model; see `CORRESPO
 Proved here: (4.137) and the energy reading of (4.138) for `α ∈ (0, d/2]`, and at `α = d` the
 variational form that (4.19) and (4.128) give.
 
-Range of the energy reading: (4.138) in the energy reading is proved here for `s ∈ (0, 1)` only. With (4.14),
-`J₁ - ½∫Φ G_ξ·aG_ξ = ∫Φ δ·a∇v - ½∫Φ δ·aδ`. The first term is linear in `δ` (and `∇v` is bounded), so it is
-`O_s(C r^{-d/2})` for every `s < 2` by (4.128). The second is `≥ 0`, it is not bounded, and it is only `O_{s/2}(C r^{-d})`,
-which is not `O_s(C r^{-α})` for `s ≥ 1` (its tail at large values is heavier). Since `|X| ≥ ½∫Φδ·aδ - C‖δ‖`, the energy
-reading at `s ≥ 1` needs a tail bound on `‖δ‖²` that the book does not prove. The same point limits (4.4) of Theorem 4.1
-to `s < 1` by the book's argument. (4.138) is used nowhere later in the book. This narrows the ruling's range s ∈ (0, 2) for
-the energy reading.
+Range of the energy reading: (4.138) in the energy reading is proved here for `s ∈ (0, 1)` only.
+With (4.14), `J₁ - ½∫Φ G_ξ·aG_ξ = ∫Φ δ·a∇v - ½∫Φ δ·aδ`. The first term is linear in `δ` (and
+`∇v` is bounded), so it is `O_s(C r^{-d/2})` for every `s < 2` by (4.128). The second is `≥ 0`,
+it is not bounded, and it is only `O_{s/2}(C r^{-d})`, which is not `O_s(C r^{-α})` for `s ≥ 1`
+(its tail at large values is heavier). Since `|X| ≥ ½∫Φδ·aδ - C‖δ‖`, the energy reading at
+`s ≥ 1` needs a tail bound on `‖δ‖²` that the book does not prove; that range stays open. The same
+point limits (4.4) of Theorem 4.1 to `s < 1` by the book's argument. (4.138) is used nowhere later
+in the book.
 
 Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma425Field`), `v` the maximizer of
 `J₁(Φ, p, q)` and `δ = ∇v - G_ξ`, `ℓ(g) = -p·ag + q·g`.
@@ -154,7 +155,8 @@ theorem J1_sub_bounds_l425 (hS : J1Structure S a) (hΨ : J1Mask S a Ψ) {p q : V
     rw [euclideanNorm_sq, euclideanSq_sub_comm_l425]
     exact (a.elliptic y _).1
   have iδ : Integrable fun y => Ψ y * euclideanNorm (v.grad y - w.grad y) ^ 2 := by
-    refine i1.mono' ((hΨm.mul ((hN.comp_aemeasurable (hvm.sub hwm)).pow_const 2)).aestronglyMeasurable)
+    refine i1.mono'
+      ((hΨm.mul ((hN.comp_aemeasurable (hvm.sub hwm)).pow_const 2)).aestronglyMeasurable)
       (Eventually.of_forall fun y => ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hΨ.nonneg y) (sq_nonneg _))]
     exact mul_le_mul_of_nonneg_left (hδ y) (hΨ.nonneg y)
@@ -405,9 +407,9 @@ private theorem measurable_objective_l425 (p q : Vec d) :
   fun_prop
 
 /-- **Lemma 4.25, (4.137)**, corrected range `α ∈ (0, d/2]`, `s ∈ (0, 2)`:
-`|J₁(Φ_{x,r}, p, q) - ½ ∫ Φ_{x,r} (-p·aG_ξ + q·G_ξ)| ≤ O_s(C r^{-α})`, with `ξ = -p + ā⁻¹ q`. The book states it for
-`α ∈ (0, d]`; its proof for `α > d/2` rests on the wrong step (4.140), and the statement is expected to fail there (see
-`CORRESPONDENCE.md`). -/
+`|J₁(Φ_{x,r}, p, q) - ½ ∫ Φ_{x,r} (-p·aG_ξ + q·G_ξ)| ≤ O_s(C r^{-α})`, with `ξ = -p + ā⁻¹ q`.
+The book states it for `α ∈ (0, d]`; its proof for `α > d/2` rests on the wrong step (4.140), and
+the statement is expected to fail there (see `CORRESPONDENCE.md`). -/
 theorem lemma_4_25 (hd : 2 ≤ d) (hΛ : 1 < Λ) {α s : ℝ} (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2)
     (hs0 : 0 < s) (hs2 : s < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
@@ -442,16 +444,20 @@ theorem lemma_4_25 (hd : 2 ≤ d) (hΛ : 1 < Λ) {α s : ℝ} (hα0 : 0 < α) (h
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow_of_exponent_le hr (by linarith)) hC₁.le) hK0.le
 
-/-- **Lemma 4.25 at `α = d`, variational form**: (4.19) with `w = G_ξ` and (4.128). For `s ∈ (0, 2)`,
+/-- **Lemma 4.25 at `α = d`, variational form**: (4.19) with `w = G_ξ` and (4.128).
+For `s ∈ (0, 2)`,
 `0 ≤ J₁(Φ_{x,r}, p, q) - j₁(G_ξ) ≤ O_{s/2}(C r^{-d})`, where
-`j₁(G_ξ) = ∫ Φ_{x,r} (-½ G_ξ·aG_ξ - p·aG_ξ + q·G_ξ)` (`j1Functional`); the difference is `½ ∫ Φ δ·aδ`. -/
+`j₁(G_ξ) = ∫ Φ_{x,r} (-½ G_ξ·aG_ξ - p·aG_ξ + q·G_ξ)` (`j1Functional`); the difference is
+`½ ∫ Φ δ·aδ`. -/
 theorem lemma_4_25_variational (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ S : HomogenizationData P, ∀ (x : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
         euclideanNorm p < 1 → euclideanNorm q < 1 →
-        (∀ᵐ a ∂P, 0 ≤ J1Heat a x r p q - j1Functional a (heatKernel x r) p q (lemma425Field S p q a)) ∧
+        (∀ᵐ a ∂P, 0 ≤ J1Heat a x r p q -
+          j1Functional a (heatKernel x r) p q (lemma425Field S p q a)) ∧
         AEOsBound P (fun a => J1Heat a x r p q -
-            j1Functional a (heatKernel x r) p q (lemma425Field S p q a)) (s / 2) (C * r ^ (-(d : ℝ))) := by
+            j1Functional a (heatKernel x r) p q (lemma425Field S p q a))
+          (s / 2) (C * r ^ (-(d : ℝ))) := by
   obtain ⟨C₁, hC₁, h1⟩ := lemma_4_25_maximizer_distance hd hΛ hs0 hs2
   have hΛ2 : 0 < Λ / 2 := by linarith
   refine ⟨Λ / 2 * C₁ ^ 2, by positivity, fun P hP S x r hr p q hp hq => ?_⟩
@@ -489,7 +495,8 @@ theorem lemma_4_25_variational (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 
   ring
 
 /-- **Lemma 4.25, (4.138)** (energy reading, as printed), for `α ∈ (0, d/2]` and `s ∈ (0, 1)`:
-`|J₁(Φ_{x,r}, p, q) - ½ ∫ Φ_{x,r} G_ξ·aG_ξ| ≤ O_s(C r^{-α})`. For the range of `s`, see the header. -/
+`|J₁(Φ_{x,r}, p, q) - ½ ∫ Φ_{x,r} G_ξ·aG_ξ| ≤ O_s(C r^{-α})`. For the range of `s`, see the
+header. -/
 theorem lemma_4_25_energy (hd : 2 ≤ d) (hΛ : 1 < Λ) {α s : ℝ} (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2)
     (hs0 : 0 < s) (hs1 : s < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →

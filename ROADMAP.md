@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 120 of them are proved or defined and 20 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 126 of them are proved or defined and 27 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -22,20 +22,20 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 4 | 2 |
-| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 1 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
+| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 0 | 4 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
-| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
+| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 8 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **119** | **20** |
+| | **Total** | **226** | **126** | **27** |
 
 ## Front matter
 
@@ -169,7 +169,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 4.1 |  | proved, (4.2) with `s = 1`, with a constant chosen before the law: the frozen statement E1 with no hypothesis (`averagedCorrectorGradient_holds`), (4.4)-(4.7) and `s ≠ 1` not formalized; from the estimate with compact tests (`compactTestFiniteBall`, `averagedCorrectorGradient_of_compactTests`) through the single-slope estimate on classes of laws (`averagedCorrectorGradient_of_linearSlope`) and the linear estimate (`averagedCorrectorGradient_of_linearAverage_uniform`); see CORRESPONDENCE.md |
+| Theorem 4.1 |  | in progress ((4.2) and (4.3) for every `s ∈ (0, 2)`, every homogenization datum, constants chosen before the law (`theorem_4_1_gradient`, `theorem_4_1_flux`); (4.4) for `s ∈ (0, 1)` (`theorem_4_1_energy`; the book's argument does not reach `s ∈ [1, 2)`, which stays open, not shown false); the frozen statement E1 also follows from (4.2) (`averagedCorrectorGradient_of_theorem_4_1_gradient`). Not yet formalized: (4.5), (4.6), and (4.7) with `log` in place of `log^{1/2}` (statements approved, book's route); (4.7) as printed stays open, since its proof goes through Proposition 4.27; see CORRESPONDENCE.md) |
 
 ### 4.1 The Energy Quantity J₁ and Its Basic Properties, module `Ch04/Sec01EnergyQuantityJ1.lean`
 
@@ -206,7 +206,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 4.19 | Multiscale Poincaré inequality, heat kernel version | not started |
+| Lemma 4.19 | Multiscale Poincaré inequality, heat kernel version | proved (`lemma_4_19`, (4.72) for the heat extension `w(t) = Φ(t) ∗ f` of every `f` with `∫ Ψ_R f² < ∞`, `Ch04/Sec04/Lemma419.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.20 |  | not started (for Lemma 4.21 it is replaced by the finite-ball observation (`finiteBallObservation_of_compactTests`) from the estimate with compact tests, a deterministic finite-ball estimate above a random radius with tests chosen for each law, which is proved from the first-order and flux correctors (`compactTestFiniteBall`); see CORRESPONDENCE.md) |
 | Lemma 4.21 |  | proved, on the classes of laws with the linear estimate at an exponent above the construction exponent, with constants chosen before the law (`uniformLinearSlopeEstimates_holds`), and (5.85): the frozen statement E6 with no hypothesis (`localizedEnergy_holds`); the single-slope estimate from the excess decay of one slope in high contrast (`ballExcessDecay`), the observation of the smoothed correctors (`smoothedCorrectorObservation_of_gaussianGradient`) and the finite-ball observation (`slopeEstimateOnClass_of_linear_finiteBall`), the finite-ball observation from the estimate with compact tests (`finiteBallObservation_of_compactTests`, `compactTestFiniteBall`), and (5.85) from the single-slope estimate (`localizedEnergy_of_linearSlope`, `localizedEnergy_of_compactTests`); see CORRESPONDENCE.md |
 | Lemma 4.22 |  | in progress: the deterministic form (`abs_J1Heat_sub_localizedJ1_le`, from the approximation property of Lemma 4.21 and (4.104)), and the stochastic bound as (5.85), the frozen statement E6 with no hypothesis (`localizedEnergy_holds`), for `s ∈ (1, 2)` and `d(1+δ)/2 < γ < d/s ∧ (d(1+δ)/2 + δ)`, with the construction exponent `α` chosen with the constants; the case where the construction exponent `α` lies strictly below the exponent `β` of `Fluc(s, β)`, with `β ≤ d/2`, `s ∈ (1, 2)` and `r ≥ 2`, for every localized family with the chosen constants and constants chosen before the law (`lemma_4_22`, module `Ch05/Sec04/Lemma422.lean`); the book's statement (`α = β`, every `s`) remains open; see CORRESPONDENCE.md |
@@ -222,13 +222,13 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 4.24 | Corrector estimates in W^{-α,p} | in progress ((4.126) with `p = 2`, integer `m > d/2` and `s = 1`: the frozen statement E7 with no hypothesis (`negativeSobolevCorrector_holds`), from the commutator and linear estimates with constants chosen before the law (`negativeSobolevCorrector_of_commutator_linear`, `negativeSobolevCorrector_of_compactTests`); see CORRESPONDENCE.md) |
-| Lemma 4.25 |  | not started |
+| Lemma 4.25 |  | in progress ((4.137) for `α ∈ (0, d/2]`, `s < 2` (`lemma_4_25`); the variational form at `α = d` (`lemma_4_25_variational`); (4.138) for `α ≤ d/2`, `s < 1` (`lemma_4_25_energy`). Open: (4.138) for `s ∈ [1, 2)`. The book's argument gives `s < 1`, and the bound is not shown false. For `α > d/2` the book's proof step (4.140) is wrong and the statement is expected to fail; see CORRESPONDENCE.md) |
 
 ### 4.7 Corrector Oscillation Estimates in Two Dimensions, module `Ch04/Sec07CorrectorOscillationInTwoDimensions.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 4.27 |  | not started |
+| Proposition 4.27 |  | not started (its step (4.165) uses Lemma 4.25 for `α > d/2`, whose proof step (4.140) is wrong, so the book's proof is incomplete; Theorem 4.1 (4.7) with `log^{1/2}` in `d = 2`, Remark 4.28 (4.169) and (6.16) rest on it; (4.148) gives `log` in place of `log^{1/2}`; see CORRESPONDENCE.md) |
 
 ## Chapter 5: Scaling Limits of First-Order Correctors
 
@@ -291,25 +291,25 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 6.4 | Quantitative two-scale expansion | proved (`theorem_6_4`, module `Ch06/Sec02/Theorem64Final.lean`; statement `theorem_6_4_statement` in `Ch06/Sec02/Statements.lean`, deterministic, with the factor `1 + X_{ε,p}` (erratum); by the book's route from Lemmas 6.7, 6.8 (first bound) and 6.9, `Ch06/Sec02/Theorem64.lean`; for a law with the book's assumptions, almost every field has the corrector data, `Ch06/Sec02/Bridge.lean`; see CORRESPONDENCE.md) |
 | Lemma 6.7 |  | proved (`lemma_6_7`, module `Ch06/Sec02/Lemma67.lean`; statement `lemma_6_7_statement` in `Ch06/Sec02/Statements.lean`, deterministic; (6.29) with `C = 1`; the identity (6.27) by the book's route, the field written as the row divergences of the skew matrix field `Σ_k (ζ_ε ∗ ∂_k u) ε S^ε_{e_k}`, `Ch06/Sec02/Lemma67Identity.lean`; see CORRESPONDENCE.md) |
-| Lemma 6.8 |  | in progress (statement `lemma_6_8_statement`, module `Ch06/Sec02/Statements.lean`, deterministic; (6.31) proved as `lemma_6_8_first`, `Ch06/Sec02/Lemma68a.lean`; (6.32) for `β = 1` as `exists_eLpNorm_gradient_mollifierConv_le`, `Ch06/Sec02/Lemma68b.lean`; see CORRESPONDENCE.md) |
+| Lemma 6.8 |  | proved (`lemma_6_8`, module `Ch06/Sec02/Lemma68.lean`; statement `lemma_6_8_statement` in `Ch06/Sec02/Statements.lean`, deterministic; (6.31) by the Poincaré inequality on the lattice cubes, `Lemma68a.lean`; (6.32) by the book's Step 2, near pairs by the Lipschitz bound of the kernel `ζ_ε` on cells of mesh `ε/4`, far pairs by the triangle inequality and (6.31), `Lemma68b.lean`, `Lemma68c.lean`, `Lemma68d.lean`, `SingularIntegrals.lean`; see CORRESPONDENCE.md) |
 | Lemma 6.9 |  | proved (`lemma_6_9`, module `Ch06/Sec02/Lemma69.lean`; statement `lemma_6_9_statement` in `Ch06/Sec02/Statements.lean`, deterministic; by the book's route: Hölder on the lattice cubes of mesh `ε` and the bounds of `ζ_ε ∗ g` and its gradient on each cube; see CORRESPONDENCE.md) |
 
 ### 6.3 Two-Scale Expansions for the Dirichlet Problem, module `Ch06/Sec03TwoScaleExpansionForDirichletProblem.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.11 | Quantitative two-scale expansion for the Dirichlet problem | not started |
-| Lemma 6.13 |  | not started |
-| Lemma 6.14 |  | not started |
-| Theorem 6.15 | Quantitative two-scale expansion for the Neumann problem | not started |
+| Theorem 6.11 | Quantitative two-scale expansion for the Dirichlet problem | proved (`theorem_6_11`, module `Ch06/Sec03/Theorem611Final.lean`; statement `theorem_6_11_statement` in `Ch06/Sec03/Statements.lean`, deterministic, with `X_{ε,p}` on `U` and the factor `1 + X_{ε,p}` (erratum); the book's proof: the boundary layer solution `v^ε` (`Ch06/Sec03/BoundaryLayerSolution.lean`), (6.52) (`estimate_6_52`, `Ch06/Sec03/Estimate652.lean`), (6.56) in the corrected form (`estimate_6_56`, `Ch06/Sec03/Estimate656.lean`) and the Poincaré inequality in `H¹₀(U)` (`Ch06/Sec03/Theorem611.lean`); the random form `theorem_6_11_random_statement` waits on the stochastic input of Section 6.3; see CORRESPONDENCE.md) |
+| Lemma 6.13 |  | proved (`lemma_6_13`, module `Ch06/Sec03/Lemma613Final.lean`, from `lemma_6_13_of_lemma_6_14` in `Ch06/Sec03/Lemma613.lean` and Lemma 6.14; statement `lemma_6_13_statement` in `Ch06/Sec03/Statements.lean`, deterministic, `Z_ε` the explicit function `boundaryLayerZ` of the correctors; random form `lemma_6_13_random_statement`; for radii above `1` the bound on the layer is the bound on `ℝ^d`; see CORRESPONDENCE.md) |
+| Lemma 6.14 |  | proved (`lemma_6_14`, module `Ch06/Sec03/Lemma614.lean`; statement `lemma_6_14_statement` in `Ch06/Sec03/Statements.lean`; the book's route, with the gap of Step 1 filled: the level sets near `∂U` are Lipschitz graphs with the chart constants of `U`, the coarea step as an inequality proved chart by chart, and the case of Proposition B.15 below; see CORRESPONDENCE.md) |
+| Theorem 6.15 | Quantitative two-scale expansion for the Neumann problem | proved (`theorem_6_15`, module `Ch06/Sec03/Theorem615.lean`; statement `theorem_6_15_statement` in `Ch06/Sec03/Statements.lean`, deterministic, weak form; the route of the plan (the print has no proof, Exercise 6.16): the skew flux field (`Ch06/Sec03/SkewFluxRepresentation.lean`), the energy step (`Ch06/Sec03/Theorem615Energy.lean`), the bound of `F^ε` in `L²(U)` (`Ch06/Sec03/FluxBoundOn.lean`) and the layer bound of the cut-off skew flux (`Ch06/Sec03/Theorem615Layer.lean`); the random form `theorem_6_15_random_statement` waits on the stochastic input of Section 6.3; see CORRESPONDENCE.md) |
 
 ### 6.4 Boundary Layer Estimates, module `Ch06/Sec04BoundaryLayerEstimates.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.17 | Optimal L² homogenization error estimate | not started |
-| Proposition 6.18 | Dirichlet boundary layer estimate | not started |
-| Proposition 6.19 | Estimates for v^ε | not started |
+| Theorem 6.17 | Optimal L² homogenization error estimate | in progress (statement `theorem_6_17_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains (`IsConvexOrC11Domain`), with the explicit random variable `optimalErrorX`; random form `theorem_6_17_random_statement`; it is proved first with the regularity (6.78) of the dual problem as a hypothesis, which needs Propositions B.18 and B.14; see CORRESPONDENCE.md) |
+| Proposition 6.18 | Dirichlet boundary layer estimate | proved (`proposition_6_18`, module `Ch06/Sec04/Proposition618.lean`; statement `proposition_6_18_statement` in `Ch06/Sec04/Statements.lean`, deterministic, with the explicit random variable `dirichletLayerY` and the corrected power `R(ε)^{-(α∧1/2)}` of its Step 4; the book's route (Theorem 6.11, Lemma 6.14, (6.33), (6.34)); random form `proposition_6_18_random_statement`, which waits on the stochastic input of Section 6.4, with the rate `|log ε|^{(1-α)/2}` for `d = 2`, `α ≤ 1/2`, where the printed `O_s(C)` stays open; see CORRESPONDENCE.md) |
+| Proposition 6.19 | Estimates for v^ε | in progress (statement `proposition_6_19_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains, with the explicit random variable `boundaryLayerSolutionX` and the dual problem at `α₁ = 3/4`, `p₁ = 8d/(4d-1)`; random form `proposition_6_19_random_statement`; it is proved first with the regularity (6.78) of the dual problem as a hypothesis, which needs Propositions B.18 and B.14; see CORRESPONDENCE.md) |
 
 ## Chapter 7: Calderón–Zygmund Gradient L^p Estimates
 
@@ -317,10 +317,10 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 7.1 | Gradient L^p-type estimates | not started |
+| Theorem 7.1 | Gradient L^p-type estimates | in progress (statements `theorem_7_1_maximal_statement` (7.4) and `theorem_7_1_mollified_statement` (7.5), module `Ch07/Sec01/Statements.lean`, deterministic for a positive 2-Lipschitz scale `ρ` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`); the scale `X` of Remark 3.13 is `IsLipschitzScale`, its existence `lipschitzScale_exists_statement`, and the full form `theorem_7_1_statement`; `p ∈ (2, ∞)` ((7.4) fails at `p = 2`), and in (7.5) the random factor `O_{s/2}` multiplies both terms, the form the book's proof gives; see CORRESPONDENCE.md) |
 | Lemma 7.2 |  | in progress (`lemma_7_2_ball`: for every `R > 0`, with (7.6) and (7.7) on every ball `B_r(x)` with `r < R/2` and `B_{2r}(x) ⊆ B_R`, the conclusion (7.8) on `B_{R/2}`; `lemma_7_2`: under the printed hypotheses (centers in `B_{1/2}`, `r < 1/4`), the conclusion on `B_{1/4}`; the book's proof uses the hypotheses at centers outside `B_{1/2}`; see CORRESPONDENCE.md) |
-| Proposition 7.3 |  | not started |
-| Lemma 7.6 |  | not started |
+| Proposition 7.3 |  | in progress (statement `proposition_7_3_statement`, module `Ch07/Sec01/Statements.lean`; see CORRESPONDENCE.md) |
+| Lemma 7.6 |  | in progress (statement `lemma_7_6_statement`, module `Ch07/Sec01/Statements.lean`, deterministic for a positive 2-Lipschitz scale `ρ`, `p ∈ (2, ∞)`: the book's proof needs `p > 2`, and `p = 2` is not decided; see CORRESPONDENCE.md) |
 
 ### 7.2 Global Calderón–Zygmund Estimates, module `Ch07/Sec02GlobalCalderonZygmund.lean`
 
@@ -530,7 +530,7 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Proposition B.11 | Sobolev–Poincaré–Wirtinger inequality | in progress (the case `α = 1` on bounded open convex domains, proved as `proposition_B_11_convex`, module `AppB/PropositionB11.lean`; on bounded Lipschitz domains for `u ∈ H¹(U)` and the exponents `p ∈ [1, 2)`, `p < d`, with `‖∇u‖` in `L̲²(U)`, `exists_sobolevPoincare_H1_of_isLipschitzDomain`, module `AppB/LipschitzSobolevPoincare.lean`; the other exponents on Lipschitz domains, and the case `α < 1` on cubes, not proved); see CORRESPONDENCE.md |
 | Proposition B.13 | Embedding between fractional Sobolev spaces | not started |
 | Proposition B.14 | Extension theorem | not started |
-| Proposition B.15 | Sobolev trace theorem | not started |
+| Proposition B.15 | Sobolev trace theorem | in progress (the case used by Lemma 6.14, statements in `AppB/TraceStatements.lean`: the `L^p(∂V)` part of (B.10) for `p ∈ (1, ∞)`, `α ∈ (1/p, 1]` and continuous `f`, whose trace is its restriction, with a constant depending on the chart data only, `proposition_B_15_lp_uniform_statement`, and for a bounded Lipschitz domain with the `ℝ^d` norm, `proposition_B_15_lp_statement`; this case is proved: `proposition_B_15_lp_uniform`, module `AppB/PropositionB15.lean`, and `proposition_B_15_lp`, module `Ch06/Sec03/Lemma614.lean`; the Besov seminorm part of (B.10) and `α > 1` are not stated; see CORRESPONDENCE.md) |
 | Proposition B.16 |  | not started |
 | Lemma B.17 | Interior H² estimate | not started |
 | Proposition B.18 | Global H² estimate | not started |

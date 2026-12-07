@@ -100,13 +100,13 @@ private theorem aestronglyMeasurable_comp_smul_aux {f : Vec d → ℝ}
     exact hf.smul_measure _
   exact hf'.comp_aemeasurable (measurable_const_smul c).aemeasurable
 
-private theorem aestronglyMeasurable_rescaledCorrector_aux {a : CoefficientField d Λ}
+theorem aestronglyMeasurable_rescaledCorrector_of_corrector_h1 {a : CoefficientField d Λ}
     {aBar : Mat d} (D : CorrectorData a aBar) {e : Vec d} (he : euclideanNorm e = 1) {ε : ℝ}
     (hε : 0 < ε) (i : Fin d) : AEStronglyMeasurable (rescaledCorrector ε (D.φ e)) volume :=
   (locallyIntegrableOn_univ.1
     ((hasWeakGradient_rescaledCorrector (D.corrector_h1 e he) hε i).1)).aestronglyMeasurable
 
-private theorem aestronglyMeasurable_rescaledFluxCorrector_aux {a : CoefficientField d Λ}
+theorem aestronglyMeasurable_rescaledFluxCorrector_of_flux_h1 {a : CoefficientField d Λ}
     {aBar : Mat d} (D : CorrectorData a aBar) {e : Vec d} (he : euclideanNorm e = 1) {ε : ℝ}
     (hε : 0 < ε) (i j : Fin d) :
     AEStronglyMeasurable (fun x => rescaledFluxCorrector ε (D.S e) x i j) volume := by
@@ -116,7 +116,7 @@ private theorem aestronglyMeasurable_rescaledFluxCorrector_aux {a : CoefficientF
   simpa only [inv_mul_cancel_left₀ hε.ne'] using h2
 
 /-- The Euclidean length of `F^ε` is measurable. -/
-private theorem aestronglyMeasurable_euclideanNorm_twoScaleFlux {a : CoefficientField d Λ}
+theorem aestronglyMeasurable_euclideanNorm_twoScaleFlux {a : CoefficientField d Λ}
     {aBar : Mat d} (D : CorrectorData a aBar) (hd : 0 < d) {ε : ℝ} (hε : 0 < ε)
     {u : Vec d → ℝ} {Du : Vec d → Vec d} (hu : HasWeakGradient Set.univ u Du)
     (hDu : ∀ j, AEStronglyMeasurable (fun x => Du x j) volume) :
@@ -136,10 +136,10 @@ private theorem aestronglyMeasurable_euclideanNorm_twoScaleFlux {a : Coefficient
     aestronglyMeasurable_comp_smul_aux (f := fun x => a x i j)
       (a.locally_integrable i j).aestronglyMeasurable (inv_pos.2 hε)
   have hφ : ∀ k, AEStronglyMeasurable (rescaledCorrector ε (D.φ (unitVector k))) volume :=
-    fun k => aestronglyMeasurable_rescaledCorrector_aux D (euclideanNorm_unitVector k) hε ⟨0, hd⟩
+    fun k => aestronglyMeasurable_rescaledCorrector_of_corrector_h1 D (euclideanNorm_unitVector k) hε ⟨0, hd⟩
   have hS : ∀ k i j, AEStronglyMeasurable
       (fun x => rescaledFluxCorrector ε (D.S (unitVector k)) x i j) volume := fun k i j =>
-    aestronglyMeasurable_rescaledFluxCorrector_aux D (euclideanNorm_unitVector k) hε i j
+    aestronglyMeasurable_rescaledFluxCorrector_of_flux_h1 D (euclideanNorm_unitVector k) hε i j
   have hFi : ∀ i, AEStronglyMeasurable
       (fun x => twoScaleFlux a aBar ε u Du D.φ D.S x i) volume := by
     intro i
@@ -158,7 +158,7 @@ private theorem aestronglyMeasurable_euclideanNorm_twoScaleFlux {a : Coefficient
 /-! ## The pointwise bound for `|F^ε|` -/
 
 /-- **Pointwise bound for `|F^ε|`**, with `|a^ε_{ij}| ≤ Λ` and `|ā_{ij}| ≤ Λ`. -/
-private theorem euclideanNorm_twoScaleFlux_le {a : CoefficientField d Λ} {aBar : Mat d}
+theorem euclideanNorm_twoScaleFlux_le {a : CoefficientField d Λ} {aBar : Mat d}
     (hbS : aBar.transpose = aBar)
     (hbE : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (aBar.mulVec ξ) ∧
       dot ξ (aBar.mulVec ξ) ≤ Λ * euclideanSq ξ)
@@ -258,7 +258,7 @@ private theorem dualExponent_pos {p : ℝ≥0∞} (hp : 2 < p) : 0 < dualExponen
       simpa using this
     exact div_pos (by linarith) (by linarith)
 
-private theorem latticeLqNorm_mono {ε : ℝ} {U : Set (Vec d)} {q : ℝ} (hq : 0 ≤ q)
+theorem latticeLqNorm_mono {ε : ℝ} {U : Set (Vec d)} {q : ℝ} (hq : 0 ≤ q)
     {A B : Vec d → ℝ≥0∞} (h : ∀ z, A z ≤ B z) :
     latticeLqNorm ε U q A ≤ latticeLqNorm ε U q B := by
   unfold latticeLqNorm
@@ -266,7 +266,7 @@ private theorem latticeLqNorm_mono {ε : ℝ} {U : Set (Vec d)} {q : ℝ} (hq : 
     (by positivity)
   exact ENNReal.rpow_le_rpow (h _) hq
 
-private theorem latticeLqNorm_const_mul {ε : ℝ} {U : Set (Vec d)} {q : ℝ} (hq : 0 < q)
+theorem latticeLqNorm_const_mul {ε : ℝ} {U : Set (Vec d)} {q : ℝ} (hq : 0 < q)
     (c : ℝ≥0∞) (A : Vec d → ℝ≥0∞) :
     latticeLqNorm ε U q (fun z => c * A z) = c * latticeLqNorm ε U q A := by
   simp only [latticeLqNorm]
@@ -275,14 +275,14 @@ private theorem latticeLqNorm_const_mul {ε : ℝ} {U : Set (Vec d)} {q : ℝ} (
     ENNReal.mul_rpow_of_nonneg _ _ (show (0 : ℝ) ≤ 1 / q by positivity),
     ← ENNReal.rpow_mul, mul_one_div_cancel hq.ne', ENNReal.rpow_one]
 
-private theorem eLpNorm_const_mul_eq {μ : Measure (Vec d)} {c : ℝ} (hc : 0 ≤ c)
+theorem eLpNorm_const_mul_eq {μ : Measure (Vec d)} {c : ℝ} (hc : 0 ≤ c)
     (f : Vec d → ℝ) (p : ℝ≥0∞) :
     eLpNorm (fun x => c * f x) p μ = ENNReal.ofReal c * eLpNorm f p μ := by
   have h := eLpNorm_const_smul c f p μ
   rw [Real.enorm_eq_ofReal hc] at h
   exact h
 
-private theorem eLpNorm_finset_sum_le' {ι : Type*} (s : Finset ι) (f : ι → Vec d → ℝ)
+theorem eLpNorm_finset_sum_le_sum_eLpNorm {ι : Type*} (s : Finset ι) (f : ι → Vec d → ℝ)
     {μ : Measure (Vec d)} {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (fun x => ∑ i ∈ s, f i x) p μ ≤ ∑ i ∈ s, eLpNorm (f i) p μ := by
   have h := eLpNorm_sum_le (μ := μ) (s := s) (f := f) hp
@@ -316,9 +316,9 @@ private theorem eLpNorm_sumNorm_le_mul {ν : Measure (Vec d)} (hΛ : 0 ≤ Λ) {
         ENNReal.ofReal ((d : ℝ) * d * Λ) * eLpNorm φ 2 ν := by
     calc eLpNorm (fun x => ∑ i, ∑ j, (‖S x i j‖ + Λ * ‖φ x‖)) 2 ν
         ≤ ∑ i, eLpNorm (fun x => ∑ j, (‖S x i j‖ + Λ * ‖φ x‖)) 2 ν :=
-          eLpNorm_finset_sum_le' _ _ one_le_two
+          eLpNorm_finset_sum_le_sum_eLpNorm _ _ one_le_two
       _ ≤ ∑ i, ∑ j, eLpNorm (fun x => ‖S x i j‖ + Λ * ‖φ x‖) 2 ν :=
-          Finset.sum_le_sum fun i _ => eLpNorm_finset_sum_le' _ _ one_le_two
+          Finset.sum_le_sum fun i _ => eLpNorm_finset_sum_le_sum_eLpNorm _ _ one_le_two
       _ ≤ ∑ i, ∑ j, (eLpNorm (fun x => S x i j) 2 ν + ENNReal.ofReal Λ * eLpNorm φ 2 ν) :=
           Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hij i j
       _ = (∑ i, ∑ j, eLpNorm (fun x => S x i j) 2 ν) +
@@ -339,7 +339,7 @@ private theorem eLpNorm_sumNorm_le_mul {ν : Measure (Vec d)} (hΛ : 0 ≤ Λ) {
     _ = (1 + c) * (M + P) := by ring
 
 /-- The normalized `L²(z + 2ε □₀)` norm of `∑_{ij} (|S_{ij}| + Λ |φ|)`. -/
-private theorem cubeMeanL2_sumNorm_le_mul {ε : ℝ} (z : Vec d) (hΛ : 0 ≤ Λ) {S : Vec d → Mat d}
+theorem cubeMeanL2_sumNorm_le_mul {ε : ℝ} (z : Vec d) (hΛ : 0 ≤ Λ) {S : Vec d → Mat d}
     {φ : Vec d → ℝ} (hS : ∀ i j, AEStronglyMeasurable (fun x => S x i j) volume)
     (hφ : AEStronglyMeasurable φ volume) :
     cubeMeanL2 ε (fun x => ∑ i, ∑ j, (‖S x i j‖ + Λ * ‖φ x‖)) z ≤
@@ -351,7 +351,7 @@ private theorem cubeMeanL2_sumNorm_le_mul {ε : ℝ} (z : Vec d) (hΛ : 0 ≤ Λ
 
 /-! ## The final bookkeeping -/
 
-private theorem final_algebra_ennreal (K a b c e m N X E1 ε' Eα : ℝ≥0∞) (hE : E1 * ε' = Eα) :
+theorem twoScaleFlux_bound_algebra_ennreal (K a b c e m N X E1 ε' Eα : ℝ≥0∞) (hE : E1 * ε' = Eα) :
     K * (a * (m * (b * Eα * N)) + ε' * (m * (c * E1 * (e * X) * N))) ≤
       K * (a * m * b + m * c * e) * Eα * (1 + X) * N := by
   subst hE
@@ -360,7 +360,7 @@ private theorem final_algebra_ennreal (K a b c e m N X E1 ε' Eα : ℝ≥0∞) 
         (K * a * m * b * (E1 * ε') * X * N + K * m * c * e * (E1 * ε') * N) := le_self_add
     _ = K * (a * m * b + m * c * e) * (E1 * ε') * (1 + X) * N := by ring
 
-private theorem final_algebra {k0 c1 C1 C9 c3 ε Eα Eα1 : ℝ} (m : ℕ) (N X : ℝ≥0∞)
+theorem twoScaleFlux_bound_algebra {k0 c1 C1 C9 c3 ε Eα Eα1 : ℝ} (m : ℕ) (N X : ℝ≥0∞)
     (hk0 : 0 ≤ k0) (hc1 : 0 ≤ c1) (hC1 : 0 ≤ C1) (hC9 : 0 ≤ C9) (hc3 : 0 ≤ c3)
     (hEα1 : 0 ≤ Eα1) (hE : Eα1 * ε = Eα) :
     ENNReal.ofReal k0 * (ENNReal.ofReal c1 * ((m : ℝ≥0∞) * (ENNReal.ofReal (C1 * Eα) * N)) +
@@ -380,7 +380,7 @@ private theorem final_algebra {k0 c1 C1 C9 c3 ε Eα Eα1 : ℝ} (m : ℕ) (N X 
       ENNReal.ofReal_mul hc1, ENNReal.ofReal_mul (mul_nonneg hm hC9), ENNReal.ofReal_mul hm,
       ENNReal.ofReal_natCast]
   rw [e1, ENNReal.ofReal_mul hC1, ENNReal.ofReal_mul hC9]
-  exact final_algebra_ennreal _ _ _ _ _ _ _ _ _ _ _ key
+  exact twoScaleFlux_bound_algebra_ennreal _ _ _ _ _ _ _ _ _ _ _ key
 
 /-! ## Theorem 6.4 -/
 
@@ -477,11 +477,11 @@ theorem theorem_6_4_of_lemma_6_9 (h69 : lemma_6_9_statement) : theorem_6_4_state
         cubeMeanL2Matrix ε (rescaledFluxCorrector ε (D.S e.1)) z +
           cubeMeanL2 ε (rescaledCorrector ε (D.φ e.1)) z) ⟨unitVector k, euclideanNorm_unitVector k⟩
   have hφ : ∀ k, AEStronglyMeasurable (rescaledCorrector ε (D.φ (unitVector k))) volume :=
-    fun k => aestronglyMeasurable_rescaledCorrector_aux D (euclideanNorm_unitVector k) hε
+    fun k => aestronglyMeasurable_rescaledCorrector_of_corrector_h1 D (euclideanNorm_unitVector k) hε
       ⟨0, hd0⟩
   have hS : ∀ k i j, AEStronglyMeasurable
       (fun x => rescaledFluxCorrector ε (D.S (unitVector k)) x i j) volume := fun k i j =>
-    aestronglyMeasurable_rescaledFluxCorrector_aux D (euclideanNorm_unitVector k) hε i j
+    aestronglyMeasurable_rescaledFluxCorrector_of_flux_h1 D (euclideanNorm_unitVector k) hε i j
   have hLQ : ∀ k, latticeLqNorm ε (cubeThickening (originBall d 1) ε) (dualExponent p)
       (cubeMeanL2 ε (fun x => ∑ i, ∑ j,
         (‖rescaledFluxCorrector ε (D.S (unitVector k)) x i j‖ +
@@ -550,7 +550,7 @@ theorem theorem_6_4_of_lemma_6_9 (h69 : lemma_6_9_statement) : theorem_6_4_state
         (ENNReal.ofReal (C1 * ε ^ α) * sobolevOnePlusNorm α p u Du D2u)) := by
     rw [eLpNorm_const_mul_eq (show (0 : ℝ) ≤ 2 * Λ * d by positivity)]
     refine mul_le_mul' le_rfl ?_
-    refine (eLpNorm_finset_sum_le' Finset.univ
+    refine (eLpNorm_finset_sum_le_sum_eLpNorm Finset.univ
       (fun j x => ‖Du x j - mollifierConv ε (fun y => Du y j) x‖) one_le_two).trans ?_
     refine (Finset.sum_le_card_nsmul _ _
       (ENNReal.ofReal (C1 * ε ^ α) * sobolevOnePlusNorm α p u Du D2u) fun j _ => ?_).trans ?_
@@ -566,7 +566,7 @@ theorem theorem_6_4_of_lemma_6_9 (h69 : lemma_6_9_statement) : theorem_6_4_state
           sobolevOnePlusNorm α p u Du D2u)) := by
     rw [eLpNorm_const_mul_eq hε.le]
     refine mul_le_mul' le_rfl ?_
-    refine (eLpNorm_finset_sum_le' Finset.univ (fun k x => (∑ i, ∑ j,
+    refine (eLpNorm_finset_sum_le_sum_eLpNorm Finset.univ (fun k x => (∑ i, ∑ j,
       (‖rescaledFluxCorrector ε (D.S (unitVector k)) x i j‖ +
         Λ * ‖rescaledCorrector ε (D.φ (unitVector k)) x‖)) *
       euclideanNorm (gradient (mollifierConv ε (fun y => Du y k)) x)) one_le_two).trans ?_
@@ -582,7 +582,7 @@ theorem theorem_6_4_of_lemma_6_9 (h69 : lemma_6_9_statement) : theorem_6_4_state
           (ENNReal.ofReal (1 + (d : ℝ) * d * Λ) * twoScaleX ε p D.φ D.S) *
             sobolevOnePlusNorm α p u Du D2u))) :=
         mul_le_mul' le_rfl (hE1.trans (hE2.trans (add_le_add hE3 hE4)))
-    _ ≤ _ := final_algebra d (sobolevOnePlusNorm α p u Du D2u) (twoScaleX ε p D.φ D.S) hk0.le
+    _ ≤ _ := twoScaleFlux_bound_algebra d (sobolevOnePlusNorm α p u Du D2u) (twoScaleX ε p D.φ D.S) hk0.le
         (by positivity) hC1.le hC9.le (by positivity) (Real.rpow_nonneg hε.le _) hrpow
 
 end QSH

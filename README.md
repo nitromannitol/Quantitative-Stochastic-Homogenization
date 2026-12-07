@@ -12,7 +12,7 @@ A Lean 4 formalization, in progress, of the book
 
 On large scales, solutions of elliptic equations with random coefficients approach solutions of constant-coefficient equations.
 The book quantifies this approximation and uses it to prove regularity and estimates on the correctors.
-The Lean formalization is in progress. It covers results in Chapters 1–5 and Appendices A–D. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
+The Lean formalization is in progress. It has proved results in Chapters 1–6, 8, 10 and 11 and in Appendices A–E. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
 
 ## The book
 
@@ -87,20 +87,20 @@ declaration and module. By chapter:
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 4 | 2 |
-| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 1 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
+| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 0 | 4 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
-| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 7 |
+| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 8 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **119** | **20** |
+| | **Total** | **226** | **126** | **27** |
 
 **Proved.**
 
@@ -115,16 +115,18 @@ declaration and module. By chapter:
   (Lemma 3.16), Proposition 3.21 and Lemma 3.23. Statements (i)–(iii) of Theorem 3.8, the higher
   regularity theory, hold for every `k`, with a random scale that depends on `k`.
 - **Chapter 4.** Theorem 4.1 in the form (4.2) with `s = 1`, Proposition 4.3, Lemma 4.4, Definitions
-  4.2 and 4.7 to 4.9, Propositions 4.10 to 4.12, Lemmas 4.13, 4.21 and 4.23. Parts (i) and (iii) of
+  4.2 and 4.7 to 4.9, Propositions 4.10 to 4.12, Lemmas 4.13, 4.19, 4.21 and 4.23. Parts (i) and (iii) of
   Theorem 4.6, its part (iv) in the form (5.85), and the estimate (4.126) of Theorem 4.24 with
   `p = 2` and `s = 1` are proved.
 - **Chapter 5.** Scalar white noise on `L²` (Definition 5.1), the Cramér–Wold lemma (Lemma 5.2),
   vector white noise and its existence (Definition 5.5), the gradient Gaussian free field
   (Definition 5.8), Lemma 5.10, Definition 5.23, Lemma 5.24 and
   Lemmas 5.27 to 5.30.
-- **Chapter 6.** Lemma 6.1, the quantitative two-scale expansion without boundaries (Theorem 6.4,
-  with the factor `1 + X_{ε,p}`), Lemma 6.7 (the weak gradient of the two-scale expansion, the
-  identity (6.27) and the bound (6.29)) and Lemma 6.9.
+- **Chapter 6.** Lemma 6.1, the quantitative two-scale expansions without boundaries (Theorem 6.4,
+  with the factor `1 + X_{ε,p}`) and for the Dirichlet and Neumann problems (Theorems 6.11 and 6.15, in deterministic form), Lemma 6.7 (the weak gradient of the two-scale expansion, the
+  identity (6.27) and the bound (6.29)), Lemma 6.8, Lemma 6.9, Lemma 6.13 (the boundary layer test function) and
+  Lemma 6.14 (the `L^q` bound on the boundary layer, with the case of the trace theorem B.15 that it uses), and
+  Proposition 6.18 (the Dirichlet boundary layer estimate, in deterministic form).
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
   10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
@@ -161,10 +163,14 @@ declaration and module. By chapter:
   prefactor one and a decay exponent that may depend on `s`. A scale shared with all
   orders of Theorem 3.8 remains open.
 - **Chapter 4.** Theorem 4.6 is in progress: parts (i)–(iii) are proved with constants chosen
-  before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. (4.4)–(4.7) of
-  Theorem 4.1 are not formalized. Lemma 4.22 is in progress: it is proved when the construction
-  exponent lies below the exponent of the fluctuation estimate. Lemmas 4.19, 4.20
-  and 4.25 and Proposition 4.27 are not started.
+  before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. Theorem 4.1 is in progress:
+  (4.2) and (4.3) are proved for every `s < 2`, and (4.4) for `s < 1`; (4.5), (4.6) and (4.7) with
+  `log` in place of `log^{1/2}` are approved for the book's route. Lemma 4.22 is in
+  progress: it is proved when the construction exponent lies below the exponent of the fluctuation
+  estimate. Lemma 4.25 is in progress: it is proved for `α ≤ d/2`, with (4.138) for `s < 1`, and in
+  a variational form at `α = d`; for `α > d/2` the book's proof has a wrong step, (4.140), and the
+  statement is expected to fail. Lemma 4.20 and Proposition 4.27 are not started; the book's
+  proof of Proposition 4.27 uses the wrong step (4.140).
 - **Chapter 5.** Proposition 5.14 is in progress. Scalar white noise is constructed as a random
   distribution on compact smooth tests. The dyadic projections have variance (5.29) at each
   scale. The Haar family in (5.31) is orthonormal and spans the level-`n` dyadic
