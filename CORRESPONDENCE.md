@@ -929,10 +929,17 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   `a^ε∇w^ε − ā∇u = F^ε + rowDiv M` (the skew field `M` of `SkewFluxRepresentation.lean`), split by the cutoff `η` of (6.41);
   the row divergence of the skew, compactly supported `(1 − η)M` pairs to `0` with `∇z`, so
   `‖∇u^ε − ∇w^ε‖_{L²(U)} ≤ ‖F^ε‖_{L²(U)} + ‖η rowDiv M + M∇η‖_{L²(U)}`.
+- **Theorem 6.15, the proof** (`theorem_6_15`, `Ch06/Sec03/Theorem615Layer.lean`, `Ch06/Sec03/Theorem615.lean`): the energy step
+  above, the bound of `F^ε` in `L²(U)` by `C ε^α (1 + X_{ε,p}(U))‖u‖`, and the layer bound of `η rowDiv M + M∇η` by
+  `boundaryLayerBound` of the flux layer norm and of `1 + X²_ε` (the computation of Lemma 6.13 with `φ` replaced by `S` and `|∇φ|`
+  by `1 + |∇φ|`, from (6.6) and `|ā| ≤ Λ`); the two summands of `neumannTwoScaleX`.
 - **(6.37), `d = 2`, `α = 1/2`**: the interval brackets are not in the text source. The statement puts `α = 1/2` in the first
   line, `ε^α |log ε|^{1/2}` (`dirichletTwoScaleRate`), which is what the proof gives (AKM 16572–16580: at `α = 1/2` the term
   `ε^α X_{ε,p}` of (6.56) is `ε^{1/2}|log ε|^{1/2}` by (6.25)). If the print puts `α = 1/2` in the second line, the claimed
   `ε^{1/2}|log ε|^{1/4}` at that one point does not follow from the proof.
+  Section 6.4 gives evidence the other way: the printed proof of Proposition 6.19 in `d = 2` (AKM 16986–17013) works only if
+  (6.37) puts `α = 1/2` in its second line. So the book has a mistake either in that bracket or in that step; Section 6.4 avoids
+  the question (Proposition 6.19 at `α₁ = 3/4`, below).
 - **`Z_ε` of Lemma 6.13** is the explicit function of the correctors given by the proof (AKM 16297–16452), with a constant
   `C(p, α, γ, U, d)` that does not depend on `Λ` (`Λ` does not enter `∇T_ε`).
 - **Theorem 6.11**: `ā` is a hypothesis (symmetric, ellipticity `[1, Λ]`), as in `theorem_6_4_statement`, and the bound
@@ -944,6 +951,81 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   `v^ε = w^ε − u` on `∂U` is `v^ε − (w^ε − u) ∈ H¹₀(U)`.
 - **Norms**: `‖·‖_{H¹(U)}` is `w1pNorm U 2` (`‖·‖_{L²} + Σ_i ‖∂_i ·‖_{L²}`) and `‖f‖_{W^{α,p}(ℝ^d)}` is
   `‖f‖_{L^p} + [f]_{W^{α,p}}` (`sobolevSeminorm`, (B.2)), equivalent to the book's up to `C(d)`.
+
+## Section 6.4: Theorem 6.17 and Propositions 6.18 and 6.19, statements (`Ch06/Sec04/Statements.lean`)
+
+Deterministic forms, as in Section 6.3: a coefficient field `a`, a symmetric `ā` of ellipticity `[1, Λ]`, corrector data `D`
+and `u ∈ W^{1+α,p}(ℝ^d)`. The random variables are explicit functions of the corrector data (`dirichletLayerY`,
+`boundaryLayerSolutionX`, `optimalErrorX`); their integrability is `section_6_4_stochastic_input_statement`, and the printed
+forms are `proposition_6_18_random_statement`, `proposition_6_19_random_statement`, `theorem_6_17_random_statement`.
+Distances are those of the supremum norm. The coordinator's ruling: `plans/RULING-6-4.md` (team B).
+
+Print errors and gaps:
+- **P1, a mistake in the book** (Proposition 6.18, Step 4, AKM 16772–16786, 16881–16895): "`R(ε)^{-1/2} X_ε` has the
+  desired integrability, by (6.37)". (6.37) makes `X_ε` of size `ε^{α∧1/2}`, so for `α < 1/2` this quantity is of size
+  `ε^{α−1/2}`; example `a = ā = I`, `φ = S = 0`, where `X_ε ≥ ε^α`. The step only uses `r^{−1/2} ≤ r^{α−1/2} R(ε)^{−α}` for
+  `r ≥ R(ε)`, so `dirichletLayerY` has `R(ε)^{−(α∧1/2)}`. The random form then has the rate `|log ε|^{(1−α)/2}` for `d = 2`,
+  `α ≤ 1/2` (`dirichletLayerRate`): that case is proved in this form, and the printed `O_s(C)` there stays open (it is
+  not disproved). Nothing downstream uses that case.
+- **P2** (16818): "`U^r` is defined in (6.65)" refers to (0.19) (AKM 938), `U^r = {dist(·, U) < r}`.
+- **P3** ((6.68)): the Hölder step needs `|∇φ(·/ε)|² ∗ ζ_ε` (Jensen and Fubini), not a pointwise bound; the Lean form uses the
+  lattice form of (6.33) (Lemma 6.9) at the exponent `q = (p+2)/2` of the proof.
+- **P4** (Step 3, (6.69), "almost identical"): in `ε φ^ε ∇(∂_k u ∗ ζ_ε)` the gradient falls on `ζ_ε` and uses up the factor
+  `ε`; filled with (6.34), as in Lemma 6.13, at no cost in the rate.
+- **P5** (16878): `W^{1+α,p}(U)` is `W^{1+α,p}(ℝ^d)`.
+- **P6** ((6.75)–(6.80)): `Y_{R(ε),ε}` is `Y_{3R(ε),ε}`, the layer of (6.75); `3R(ε)` can exceed `1` (for `ε ∈ (1/3, 1/2]` if
+  `d > 2`, for `ε ≳ 0.305` if `d = 2`), where the global energy bound of the dual problem is used.
+- **P7** (16970–16987): Proposition B.18 is printed for `−Δ` and used for `−∇·ā∇` (a linear change of variables, which keeps
+  convexity and `C^{1,1}`), and the extension B.14 for `H²` is used implicitly.
+- **P8, a mistake in the book** (Proposition 6.19, Step 1, 16986–17013): in `d = 2`, Proposition 6.18 for the dual problem at
+  `α = 1/2` gives `R^{−1/2}X_ε = O_s(C|log ε|^{1/4})` (first line of (6.37), the reading of Section 6.3), so the printed `d = 2`
+  rates of 6.19, of 6.17 at `α = 1` and of (6.61) do not follow. The fix keeps the route (duality, embedding, 6.18) and
+  changes only the exponents: Proposition 6.18 at `α₁ = 3/4`, `p₁ = 8d/(4d−1)`, `γ₁ = 1/p₁` (`dualProblemExponent`), through
+  `H²(U) ⊆ W^{1+3/4, p₁}(U)` (`3/4 < 1 − d(1/2 − 1/p₁) = 7/8`, `dualProblem_exponents_admissible`); every printed rate is kept.
+- **P9**: the display in the proof of 6.19 has `|log ε|^{1/2}` where the statement has `|log ε|^{1/4}`; the statement's `1/4`
+  is what the argument gives.
+- **P10** ((6.81)): not sharp (`ε^α` where `ε` suffices), and the sum runs over `εℤ^d ∩ (U + ε□₀)` as in Lemma 6.9.
+- **P11** ((6.61)): garbled in the text source; read as `O_{1+δ}(Cε)`; its `d = 2` rate needs P8. Not stated separately.
+- **P12** ((6.64), (6.66), (6.68), (6.69)): the layer norms are normalized (the underline is lost in the text source); the Lean
+  form uses the plain norm with the power `r^{α∧1/2}`, equivalent since `cr ≤ |U \ U_r| ≤ Cr` for `r ≤ 1`.
+
+Deviations of the statements:
+- **D1**: Proposition 6.18 is stated for `α ∈ (0, 1]` with the power `r^{α∧1/2}` on the plain norm. For `α ≤ 1/2`, the book's
+  range, it equals the print; the extension to `α ∈ (1/2, 1]` is used by 6.19 (P8). For `α > 1/2` the printed power
+  `r^{α−1/2}` fails (`a = I`, `u` smooth with `∇u ≠ 0` on `∂U`).
+- **D2**: `Y_{r,ε}` is explicit: `dirichletLayerY = R^{−(α∧1/2)}X_ε + 1 + Y²_{2r} + ε^{α∧(1/2−1/p)}Y¹_{2r}`, with layer norms over
+  the open layer of width `2r` (it contains `U \ U_r`) and the normalized cube norms of Section 6.3.
+- **D3**: the rate of P1 in the random form of 6.18.
+- **D4**: no corrector choice in the almost sure clause of 6.18 (`u^ε` does not depend on `D`).
+- **D5**: in 6.19, `α ∈ (0, 1]` and `p ∈ (2, ∞]` (for `α ≥ 1` the printed rates are those of `α = 1`; Theorem 6.17 uses `p = ∞`).
+- **D6, D7**: the random variables of 6.19 and 6.17 are explicit: `boundaryLayerSolutionX = R(ε)^{1/2} Y_{3R(ε),ε}(α₁, p₁, γ₁) Z_ε`
+  and `optimalErrorX = ε^α (1 + X_{ε,p}(U)) + boundaryLayerSolutionX`.
+- **D8**: (6.60) without `w^ε`, and (6.59) for every weak gradient of `w^ε` in `U`.
+- **D9**: every solution, in weak form; `ā` a hypothesis in the deterministic forms, `homogenizedMatrix P` in the random forms.
+- **D10**: supremum-norm distances (factor `√d`).
+- **D11**: one stochastic input for all `p > 2`, `ε` and layer widths `ρ ≥ R(ε)`, with one choice of correctors.
+- **D12**: (6.62) is not stated (the book gives no proof, 16730–16735).
+
+Order of the proofs (ruling): Proposition 6.18, then Proposition 6.19 and Theorem 6.17 with the regularity (6.78) of the dual
+problem as a hypothesis; they stay in progress until Propositions B.18 and B.14 are proved.
+
+Proofs so far:
+- **Proposition 6.18** (`proposition_6_18`, `Ch06/Sec04/Proposition618.lean`, `Ch06/Sec04/LayerFacts.lean`): the book's
+  route. `‖∇u^ε‖ ≤ ‖Dw‖_{L²(U\U_r)} + ‖∇u^ε − Dw‖_{L²(U)}`, the second term by Theorem 6.11; `Dw` the explicit gradient of the
+  two-scale expansion; `‖∇u‖_{L²(U\U_r)}` by Lemma 6.14 (`q = 2`); the `∇φ` term by the lattice form of (6.33) (Lemma 6.9) at
+  `q = (p+2)/2` and Lemma 6.14 with `(p, q)` (P3); the `φ^ε` term by (6.34) (P4). Lemma 6.14 is used up to the radius `5r`; for
+  radii above `1` it is Hölder on the bounded layer. `p = ∞` is covered (`q = ∞`, trivial bound).
+- **Step 2 of Proposition 6.19** (`weighted_caccioppoli_infDist`, `weighted_caccioppoli_rescaled`,
+  `Ch06/Sec04/WeightedCaccioppoli.lean`): `∫_U |∇v|² dist(·, Uᶜ)² ≤ C(d, Λ) ∫_U v²` for every `v ∈ H¹(U)` with
+  `∇·(a∇v) = 0` weakly in `U`, and the form with the weight `ε ∨ dist(·, Uᶜ)` and the extra term `ε² ∫_U |∇v|²`. The book's
+  ingredients: the Caccioppoli inequality on the balls `B_{m/4}(c) ⊆ B_{m/2}(c)`, `m = dist(c, Uᶜ)`, summed with bounded
+  overlap. The covering of the shells `U_{2r} \ U_{4r}` by balls and the dyadic sum over `r` are replaced by the average of
+  these inequalities over all centres `c` with the weight `m(c)^{-d}` (Tonelli); the two volume bounds of that average play
+  the role of the overlap count. The constant does not depend on `diam U` or on `ε`.
+- **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
+  through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
+  where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
+  which is Lipschitz by convexity and a ball around `x₀` in `U`.
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
@@ -2590,6 +2672,47 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `‖f_m‖^p_{L^p(B_s)}`; Lemma C.6 and the monotone convergence theorem in `m` conclude. For
   `q = ∞` the hypothesis (7.6) at a finite exponent `q' ∈ (p, ∞)` follows from the monotonicity of
   normalized norms.
+
+## Section 7.1: Theorem 7.1, Proposition 7.3 and Lemma 7.6, statements (`Ch07/Sec01/Statements.lean`)
+
+Deterministic forms, as in Chapter 6: a coefficient field `a` and a positive 2-Lipschitz scale function `ρ` above which the
+Lipschitz estimate (3.17)-(3.18) holds at every centre with a constant `CL` (`LipschitzEstimateAbove a ρ CL`); the book's
+scale is `ρ = ε X(·/ε)` for `a(·/ε)`. The scale `X` of Remark 3.13 is a function with the properties `IsLipschitzScale`
+(constants `CX`, `CL` fixed before the law and before `p`); its existence is `lipschitzScale_exists_statement`, and
+`theorem_7_1_statement` combines it with the deterministic parts. New objects: the coarsened maximal function `M_{ρ(·)}`
+(`coarsenedMaximalFunction`), the variable mollification `ζ_ρ ∗ f` (`variableMollifierConv`), the normalized `L^q` norm of a
+function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indicatorSqNorm`), and the weak form of (7.3)
+(`IsDivergenceFormSolution`). The coordinator's ruling: `plans/RULING-7-1.md` (team B).
+
+- **`p ∈ (2, ∞)`** in (7.4), (7.5), Lemma 7.6 and Theorem 7.1 (the print: `[2, ∞)`).
+  - (7.4) at `p = 2` is a **print error**: it does not hold with a constant independent of `ε`. Example (`d ≥ 2`): `a = I`,
+    `X ≡ K` constant, `ρ = εK`, `F = ε^{-d/2} 1_{B_ε} e_1` and `u` the Newtonian solution of `-Δu = ∇·F`. Then
+    `‖∇u‖_{L²(B_1)} ≤ C‖F‖_{L²} = C` and `‖ζ_ρ ∗ 1_{B_1}|F|²‖_{L¹} ≤ C`, while `∫_{B_ε}|∇u|² = κ_d > 0` by scaling, so
+    `M_ρ(1_{B_1}|∇u|²)(x) ≥ c|x|^{-d}` for `2εK ≤ |x| < 1/2` and the left side of (7.4) is `≳ log(1/(εK))`. This is the
+    weak-type endpoint of Lemma D.4. The same example breaks (7.29) of Theorem 7.7 at `p = 2`.
+  - Lemma 7.6 at `p = 2`: the book's proof needs `p > 2` (Lemma 7.2); the example above does not contradict (7.18) (both
+    sides are of order `log(1/ε)`), and whether it holds at `p = 2` is not decided here.
+  - (7.5) at `p = 2` (so `q = 2`) follows from Fubini, `∫ ζ_ε ∗ f ≤ ∫ f`; it is not part of the statement.
+- **(7.5)**: the Hölder step of the proof (AKM 17859) gives the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `1/m = 2/q − 2/p`, in
+  front of both terms, and `X ≤ O_{sd/2}(C)` makes it `O_{s/2}(C)` (Lemma A.4): the square of the print's `O_s` factor
+  `Y_{ε,s}`. The statement has this form (a random factor `Y_ε ≤ O_{s/2}(C)` on both terms). The printed form, with a
+  deterministic `C` on `‖∇u^ε‖²_{L̲²(B_1)}`, is not proved; it is expected to fail on realizations where `X` is large (below
+  the minimal scale, `ε`-scale averages of `|∇u|²` are controlled deterministically only by Meyers), but it is not disproved.
+- The dependence of the constants on `Λ` and on the constant `CL` of the Lipschitz estimate is explicit (the print: `C(d, p)`);
+  `Λ > 1` and `d ≥ 2` in the statements with the scale (the hypotheses of Theorem 3.3 in the library).
+- (7.5): `ζ_ε ∗ |F|²` on `B_1` is read as `ζ_ε ∗ 1_{B_1}|F|²`, as in (7.4) and in the last display of the proof; the left side
+  `ζ_ε ∗ 1_{B_1}|∇u|²` equals `ζ_ε ∗ |∇u|²` on `B_{1/2}` since `ε ≤ 1/2`.
+- (7.18): the text source loses the exponents; they are read as `L^{p/2}`, as in (7.4) and as the proof's `f, g ∈ L^p` needs.
+- Proposition 7.3: the matrix norm is the operator norm, the conclusion is an inequality in `[0, ∞]` (the print's
+  "`∇u ∈ L^p(B_{1/2})`" is its finiteness), and `W^{-1,p}` is the normalized norm of Definition B.4.
+- Print errors in the proofs, harmless: (E1, 17558) `½ Id ≤ a₀ ≤ 2 Id` holds only for `Λ ≤ 3/2`, so the constants depend on
+  `Λ`, as (7.17) does; (E2, 17550-17556) `‖F‖_{L^p} ≤ ‖∇·(a∇u)‖_{W^{-1,p}}` holds with a constant `C(d)` (Remark B.6); (E3,
+  17571-17582) the testing identity has the wrong sign on the `F` term; (E4) the proof of Lemma 7.6 applies Lemma 7.2 to `f`
+  defined on `B_{1/2}` only, with the hypotheses at centres in `B_{1/2}` (the gap of Lemma 7.2 above), filled by `lemma_7_2_ball`
+  on balls `B_{1/4}(z)` and a cover of `B_{1/2}`; (E5, 17830) "fix `s ∈ [1, 2)`" where the statement has `s ∈ (0, 2)`; nothing
+  in the argument needs `s ≥ 1`.
+- Routes: Proposition 7.3 and (7.17) by the book's (Lemma 7.2, and (3.7) after a change of variables), not through the
+  Calderón-Zygmund or Schauder estimates of the elliptic regularity library.
 
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
