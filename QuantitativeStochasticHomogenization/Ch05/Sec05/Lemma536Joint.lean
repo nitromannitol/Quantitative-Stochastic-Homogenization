@@ -124,11 +124,6 @@ theorem continuous_j1Poly (z : Vec d) (r : ℝ) (a : CoefficientField d Λ) (p q
 
 end Poly
 
-theorem integrable_dot_const_left {X : Type*} [MeasurableSpace X] {μ : Measure X}
-    (p : Vec d) {F : X → Vec d} (hF : Integrable F μ) : Integrable (fun x => dot p (F x)) μ := by
-  unfold dot
-  exact integrable_finsetSum _ fun k _ => (integrable_pi_iff.mp hF k).const_mul (p k)
-
 /-! ## `J₁` on the event of (4.12) -/
 
 section GoodEvent
@@ -239,9 +234,9 @@ theorem j1Functional_correctedField (p q ξ : Vec d) :
     hQ.const_mul _
   have h2 : Integrable
       (fun x => dot p (heatKernel z r x • (a x).mulVec (correctedField S a ξ x))) :=
-    integrable_dot_const_left p hFi
+    integrable_dot_left p hFi
   have h3 : Integrable (fun x => dot q (heatKernel z r x • correctedField S a ξ x)) :=
-    integrable_dot_const_left q hGi
+    integrable_dot_left q hGi
   have h12 : Integrable (fun x => -(1 / 2 : ℝ) * (∑ i, ∑ j, ξ i * ξ j * (heatKernel z r x *
       dot (correctedCoordinate S a i x) ((a x).mulVec (correctedCoordinate S a j x)))) -
       dot p (heatKernel z r x • (a x).mulVec (correctedField S a ξ x))) := h1.sub h2

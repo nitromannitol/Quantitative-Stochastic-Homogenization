@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec05.Lemma536Split
+import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevSquareFunction
 
 /-!
 # Lemma 5.36, corrected and rescaled
@@ -10,7 +11,7 @@ Chapter 5 (item 1, last section (b): the fill (4.128), `s < 2`, the book's `κ`)
 `(1 + ‖x‖)^{-(d+1)} N(x)` is integrable (almost surely, since `E N(x) ≤ C`),
 `|pairing| ≤ ∫ |∇ψ(x)| N(x) H_r(x) dx` (`Lemma536Event.abs_lemma536Pairing_le`); the integrand is
 `O_s(C r^{-d/2-κ})` at every centre (`lemma536_centre`), and Lemma A.4 with the measure
-`|∇ψ| dx` (`osBound_integral`, `osBound_integral_of_lt_one`) integrates the bound.
+`|∇ψ| dx` (`osBound_integral_lemmaA4`) integrates the bound.
 
 `lemma_5_36_rescaled`: `lemma_5_36` at the scale `r^η` for `ψ = h(·/r)`, with
 `∫ |∇ψ| = r^{d-1} ∫ |∇h|`.
@@ -27,32 +28,7 @@ variable {d : ℕ} {Λ : ℝ}
 
 open BaseExponent
 
-/-! ## Lemma A.4 for every exponent -/
-
-/-- The constant of Lemma A.4: `1` for `s ≥ 1`, `(1 + (1 - s)/(s log 2))^{1/s}` for `s < 1`. -/
-def lemma536IntegralConstant (s : ℝ) : ℝ :=
-  if 1 ≤ s then 1 else (1 + (1 - s) / (s * Real.log 2)) ^ s⁻¹
-
-theorem lemma536IntegralConstant_pos {s : ℝ} (hs0 : 0 < s) : 0 < lemma536IntegralConstant s := by
-  unfold lemma536IntegralConstant
-  split_ifs with hs1
-  · exact one_pos
-  · have : 0 < (1 - s) / (s * Real.log 2) :=
-      div_pos (by linarith) (mul_pos hs0 (Real.log_pos one_lt_two))
-    positivity
-
-/-- **Lemma A.4 for every `s > 0`.** -/
-theorem osBound_integral_lemma536 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {E : Type*} [MeasurableSpace E] {μ : Measure E} [SFinite μ]
-    {X : E → Ω → ℝ} {θ : E → ℝ} {s : ℝ} (hXm : Measurable (Function.uncurry X))
-    (hX0 : ∀ x ω, 0 ≤ X x ω) (hθm : Measurable θ) (hθi : Integrable θ μ)
-    (hθ : 0 < ∫ x, θ x ∂μ) (hX : ∀ x, OsBound P (X x) s (θ x)) :
-    OsBound P (fun ω => ∫ x, X x ω ∂μ) s (lemma536IntegralConstant s * ∫ x, θ x ∂μ) := by
-  unfold lemma536IntegralConstant
-  split_ifs with hs1
-  · rw [one_mul]
-    exact (osBound_integral hs1 hXm hX0 hθm hθi hθ hX).2
-  · exact (osBound_integral_of_lt_one (lt_of_not_ge hs1) hXm hX0 hθm hθi hθ hX).2
+/-! ## Lemma A.4 against `G dx` -/
 
 /-- **Lemma A.4 against the measure `G dx`**, `G ≥ 0` integrable with `∫ G > 0`:
 `∫ G(x) X(x) dx ≤ O_s(c_s θ ∫ G)` if `X(x) ≤ O_s(θ)` for every `x`. -/
@@ -61,7 +37,7 @@ theorem osBound_integral_mul_lemma536 {Ω : Type*} [MeasurableSpace Ω] {P : Mea
     (hGi : Integrable G) (hGp : 0 < ∫ x, G x) {X : Vec d → Ω → ℝ}
     (hXm : Measurable (Function.uncurry X)) (hX0 : ∀ x ω, 0 ≤ X x ω) {s θ : ℝ} (hθ : 0 < θ)
     (hX : ∀ x, OsBound P (X x) s θ) :
-    OsBound P (fun ω => ∫ x, G x * X x ω) s (lemma536IntegralConstant s * (θ * ∫ x, G x)) := by
+    OsBound P (fun ω => ∫ x, G x * X x ω) s (lemmaA4Const s * (θ * ∫ x, G x)) := by
   have hμuniv : (volume.withDensity fun x => ((G x).toNNReal : ℝ≥0∞)) Set.univ =
       ENNReal.ofReal (∫ x, G x) := by
     rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
@@ -77,7 +53,7 @@ theorem osBound_integral_mul_lemma536 {Ω : Type*} [MeasurableSpace Ω] {P : Mea
   have hθpos : 0 < ∫ _x, θ ∂(volume.withDensity fun x => ((G x).toNNReal : ℝ≥0∞)) := by
     rw [hθint]
     positivity
-  have h := osBound_integral_lemma536 hXm hX0 measurable_const (integrable_const _) hθpos hX
+  have h := (osBound_integral_lemmaA4 hXm hX0 measurable_const (integrable_const _) hθpos hX).2
   rw [hθint] at h
   have hXμ : ∀ ω, ∫ x, X x ω ∂(volume.withDensity fun x => ((G x).toNNReal : ℝ≥0∞)) =
       ∫ x, G x * X x ω := fun ω => by
@@ -180,8 +156,8 @@ theorem lemma_5_36 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : 
             r ^ (-(d : ℝ) / 2 - lemma536Kappa d s)) := by
   obtain ⟨C₂, hC₂, hcentre⟩ := lemma536_centre hd hΛ hs0 hs2
   obtain ⟨Cb, -, hb⟩ := coarseFluxDefect_le_const hd hΛ
-  have hcs := lemma536IntegralConstant_pos hs0
-  refine ⟨lemma536IntegralConstant s * C₂, mul_pos hcs hC₂,
+  have hcs : 0 < lemmaA4Const s := zero_lt_one.trans_le (one_le_lemmaA4Const hs0)
+  refine ⟨lemmaA4Const s * C₂, mul_pos hcs hC₂,
     fun P hP S e he r hr ψ hψ ⟨K, hK⟩ hψ0 => ?_⟩
   have := hP.1
   have hr0 : 0 < r := by linarith
