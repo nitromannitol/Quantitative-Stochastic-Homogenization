@@ -2569,6 +2569,47 @@ problem as a hypothesis; they stay in progress until Propositions B.18 and B.14 
   `q = ∞` the hypothesis (7.6) at a finite exponent `q' ∈ (p, ∞)` follows from the monotonicity of
   normalized norms.
 
+## Section 7.1: Theorem 7.1, Proposition 7.3 and Lemma 7.6, statements (`Ch07/Sec01/Statements.lean`)
+
+Deterministic forms, as in Chapter 6: a coefficient field `a` and a positive 2-Lipschitz scale function `ρ` above which the
+Lipschitz estimate (3.17)-(3.18) holds at every centre with a constant `CL` (`LipschitzEstimateAbove a ρ CL`); the book's
+scale is `ρ = ε X(·/ε)` for `a(·/ε)`. The scale `X` of Remark 3.13 is a function with the properties `IsLipschitzScale`
+(constants `CX`, `CL` fixed before the law and before `p`); its existence is `lipschitzScale_exists_statement`, and
+`theorem_7_1_statement` combines it with the deterministic parts. New objects: the coarsened maximal function `M_{ρ(·)}`
+(`coarsenedMaximalFunction`), the variable mollification `ζ_ρ ∗ f` (`variableMollifierConv`), the normalized `L^q` norm of a
+function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indicatorSqNorm`), and the weak form of (7.3)
+(`IsDivergenceFormSolution`). The coordinator's ruling: `plans/RULING-7-1.md` (team B).
+
+- **`p ∈ (2, ∞)`** in (7.4), (7.5), Lemma 7.6 and Theorem 7.1 (the print: `[2, ∞)`).
+  - (7.4) at `p = 2` is a **print error**: it does not hold with a constant independent of `ε`. Example (`d ≥ 2`): `a = I`,
+    `X ≡ K` constant, `ρ = εK`, `F = ε^{-d/2} 1_{B_ε} e_1` and `u` the Newtonian solution of `-Δu = ∇·F`. Then
+    `‖∇u‖_{L²(B_1)} ≤ C‖F‖_{L²} = C` and `‖ζ_ρ ∗ 1_{B_1}|F|²‖_{L¹} ≤ C`, while `∫_{B_ε}|∇u|² = κ_d > 0` by scaling, so
+    `M_ρ(1_{B_1}|∇u|²)(x) ≥ c|x|^{-d}` for `2εK ≤ |x| < 1/2` and the left side of (7.4) is `≳ log(1/(εK))`. This is the
+    weak-type endpoint of Lemma D.4. The same example breaks (7.29) of Theorem 7.7 at `p = 2`.
+  - Lemma 7.6 at `p = 2`: the book's proof needs `p > 2` (Lemma 7.2); the example above does not contradict (7.18) (both
+    sides are of order `log(1/ε)`), and whether it holds at `p = 2` is not decided here.
+  - (7.5) at `p = 2` (so `q = 2`) follows from Fubini, `∫ ζ_ε ∗ f ≤ ∫ f`; it is not part of the statement.
+- **(7.5)**: the Hölder step of the proof (AKM 17859) gives the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `1/m = 2/q − 2/p`, in
+  front of both terms, and `X ≤ O_{sd/2}(C)` makes it `O_{s/2}(C)` (Lemma A.4): the square of the print's `O_s` factor
+  `Y_{ε,s}`. The statement has this form (a random factor `Y_ε ≤ O_{s/2}(C)` on both terms). The printed form, with a
+  deterministic `C` on `‖∇u^ε‖²_{L̲²(B_1)}`, is not proved; it is expected to fail on realizations where `X` is large (below
+  the minimal scale, `ε`-scale averages of `|∇u|²` are controlled deterministically only by Meyers), but it is not shown false.
+- The dependence of the constants on `Λ` and on the constant `CL` of the Lipschitz estimate is explicit (the print: `C(d, p)`);
+  `Λ > 1` and `d ≥ 2` in the statements with the scale (the hypotheses of Theorem 3.3 in the library).
+- (7.5): `ζ_ε ∗ |F|²` on `B_1` is read as `ζ_ε ∗ 1_{B_1}|F|²`, as in (7.4) and in the last display of the proof; the left side
+  `ζ_ε ∗ 1_{B_1}|∇u|²` equals `ζ_ε ∗ |∇u|²` on `B_{1/2}` since `ε ≤ 1/2`.
+- (7.18): the text source loses the exponents; they are read as `L^{p/2}`, as in (7.4) and as the proof's `f, g ∈ L^p` needs.
+- Proposition 7.3: the matrix norm is the operator norm, the conclusion is an inequality in `[0, ∞]` (the print's
+  "`∇u ∈ L^p(B_{1/2})`" is its finiteness), and `W^{-1,p}` is the normalized norm of Definition B.4.
+- Print errors in the proofs, harmless: (E1, 17558) `½ Id ≤ a₀ ≤ 2 Id` holds only for `Λ ≤ 3/2`, so the constants depend on
+  `Λ`, as (7.17) does; (E2, 17550-17556) `‖F‖_{L^p} ≤ ‖∇·(a∇u)‖_{W^{-1,p}}` holds with a constant `C(d)` (Remark B.6); (E3,
+  17571-17582) the testing identity has the wrong sign on the `F` term; (E4) the proof of Lemma 7.6 applies Lemma 7.2 to `f`
+  defined on `B_{1/2}` only, with the hypotheses at centres in `B_{1/2}` (the gap of Lemma 7.2 above), filled by `lemma_7_2_ball`
+  on balls `B_{1/4}(z)` and a cover of `B_{1/2}`; (E5, 17830) "fix `s ∈ [1, 2)`" where the statement has `s ∈ (0, 2)`; nothing
+  in the argument needs `s ≥ 1`.
+- Routes: Proposition 7.3 and (7.17) by the book's (Lemma 7.2, and (3.7) after a change of variables), not through the
+  Calderón-Zygmund or Schauder estimates of the elliptic regularity library.
+
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
 - Definition 10.2: `QSH.VariationallyRepresents F φ`, with the convexity of `(p, q) ↦ F(p, q)` on
