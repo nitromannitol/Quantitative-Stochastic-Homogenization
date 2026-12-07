@@ -36,7 +36,7 @@ variable {d : ℕ}
 
 /-! ## The weights -/
 
-/-- The exponential weight `Ψ_R(x) = R^{-d} exp(-|x|/R)`, (4.71). -/
+/-- The exponential weight `Ψ_R(x) = R^{-d} exp(-|x|/R)` of (4.71). -/
 def expMask (d : ℕ) (R : ℝ) (x : Vec d) : ℝ := R ^ (-(d : ℝ)) * Real.exp (-(euclideanNorm x) / R)
 
 /-- The smooth exponential weight `Ψ̃_R(x) = R^{-d} exp(-√(R² + |x|²)/R)`, comparable to the weight
