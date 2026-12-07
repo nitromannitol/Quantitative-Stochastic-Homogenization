@@ -1019,7 +1019,8 @@ Proofs so far:
   `Ch06/Sec04/Theorem617.lean`): the book's route, with `v^ε` the boundary layer solution of Section 6.3. (6.59) from (6.56),
   `ρ_U^ε ≤ C` on bounded `U` and Proposition 6.19; (6.60) from the Poincaré inequality in `H¹₀(U)`, Proposition 6.19 and
   `‖w^ε − u‖_{L²(U)} ≤ C ε^α X_{ε,p}(U) ‖u‖` (the first estimate of Lemma 6.9, P10). `theorem_6_17_of_dual_regularity_convexOrC11` gives
-  `theorem_6_17_statement` from the dual regularity on bounded convex or `C^{1,1}` domains.
+  `theorem_6_17_statement` from `dual_regularity_convexOrC11_statement` (the dual regularity on bounded convex or `C^{1,1}`
+  domains, `d ≥ 2`).
 - **The embedding `H¹ ⊆ W^{3/4, p₁}` for the dual problem** (`exists_eLpNorm_add_sobolevSeminorm_le_dualProblem`,
   `AppB/FractionalEmbedding.lean`): for `g ∈ H¹(ℝ^d)` vanishing outside a ball, `‖g‖_{L^{p₁}} + [g]_{W^{3/4,p₁}} ≤ C ‖g‖_{H¹}`, from
   the general case `α < 1 − d(1/2 − 1/p)`, `p ≥ 2` (`exists_eLpNorm_add_sobolevSeminorm_le`): the translation estimate
@@ -1038,8 +1039,9 @@ Proofs so far:
   (the fix P8). It follows from (6.77) (Proposition B.18 after the change of variables `x ↦ ā^{-1/2}x`), the `H²` extension
   (B.14) and the embedding `H²(ℝ^d) ⊆ W^{1+3/4, p₁}(ℝ^d)`. The proof is the book's: duality with `h = v^ε`, (6.74)-(6.75),
   Proposition 6.18 for `ψ` at `r = 3R(ε)` (the global energy bound if `3R(ε) > 1`, P6), Lemma 6.13; then Step 2 and (6.52).
-  `proposition_6_19_of_dual_regularity_convexOrC11` gives `proposition_6_19_statement` from the dual regularity on bounded
-  convex or `C^{1,1}` domains.
+  `proposition_6_19_of_dual_regularity_convexOrC11` gives `proposition_6_19_statement` from
+  `dual_regularity_convexOrC11_statement` (the dual regularity on bounded convex or `C^{1,1}` domains, `d ≥ 2`), with
+  `isLipschitzDomain_of_isConvexOrC11Domain` for the domains.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,

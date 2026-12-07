@@ -346,14 +346,14 @@ theorem theorem_6_17_of_dual_regularity : theorem_6_17_of_dual_regularity_statem
 
 /-- **Theorem 6.17 on bounded convex or `C^{1,1}` domains**, in the shape of
 `theorem_6_17_statement`, from the regularity (6.78) of the dual problem on these domains
-(`hreg`) and the fact that a bounded convex or `C^{1,1}` domain is a Lipschitz domain
-(`isLipschitzDomain_of_isConvexOrC11Domain`). -/
+(`hreg`, the body of `dual_regularity_convexOrC11_statement`) and the fact that a bounded convex
+or `C^{1,1}` domain is a Lipschitz domain (`isLipschitzDomain_of_isConvexOrC11Domain`). -/
 theorem theorem_6_17_of_dual_regularity_convexOrC11
-    (hreg : ∀ (d : ℕ) (Λ : ℝ) (U : Set (Vec d)), Bornology.IsBounded U → IsConvexOrC11Domain U →
-      ∃ C₀ : ℝ, DualRegularity U Λ C₀) :
+    (hreg : ∀ (d : ℕ), 2 ≤ d → ∀ (Λ : ℝ) (U : Set (Vec d)), Bornology.IsBounded U →
+      IsConvexOrC11Domain U → ∃ C₀ : ℝ, DualRegularity U Λ C₀) :
     theorem_6_17_statement := by
   intro d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hUb hU
   exact theorem_6_17_of_dual_regularity d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hUb
-    (isLipschitzDomain_of_isConvexOrC11Domain hUb hU) (hreg d Λ U hUb hU)
+    (isLipschitzDomain_of_isConvexOrC11Domain hUb hU) (hreg d hd Λ U hUb hU)
 
 end QSH

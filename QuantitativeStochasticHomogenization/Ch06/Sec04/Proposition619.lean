@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec04.WeightedCaccioppoli
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Estimate652
 import QuantitativeStochasticHomogenization.Ch03.Sec03.KernelSmoothing
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectedGramLowerBound
-import QuantitativeStochasticHomogenization.AppB.ConvexLipschitz
+import QuantitativeStochasticHomogenization.AppB.C11Lipschitz
 
 /-!
 # Section 6.4: Proposition 6.19 with the regularity (6.78) of the dual problem as a hypothesis
@@ -659,20 +659,14 @@ theorem proposition_6_19_of_dual_regularity : proposition_6_19_of_dual_regularit
 
 /-- **Proposition 6.19 on bounded convex or `C^{1,1}` domains**, in the shape of
 `proposition_6_19_statement`, from the regularity (6.78) of the dual problem on these domains
-(`hreg`) and the fact that a bounded `C^{1,1}` domain is a Lipschitz domain (`hC11`; the convex case
-is `isLipschitzDomain_of_convex`). -/
+(`hreg`, the body of `dual_regularity_convexOrC11_statement`) and the fact that a bounded convex
+or `C^{1,1}` domain is a Lipschitz domain (`isLipschitzDomain_of_isConvexOrC11Domain`). -/
 theorem proposition_6_19_of_dual_regularity_convexOrC11
-    (hC11 : ∀ (d : ℕ) (U : Set (Vec d)), Bornology.IsBounded U → IsCkAlphaDomain 1 1 U →
-      IsLipschitzDomain U)
-    (hreg : ∀ (d : ℕ) (Λ : ℝ) (U : Set (Vec d)), Bornology.IsBounded U → IsConvexOrC11Domain U →
-      ∃ C₀ : ℝ, DualRegularity U Λ C₀) :
+    (hreg : ∀ (d : ℕ), 2 ≤ d → ∀ (Λ : ℝ) (U : Set (Vec d)), Bornology.IsBounded U →
+      IsConvexOrC11Domain U → ∃ C₀ : ℝ, DualRegularity U Λ C₀) :
     proposition_6_19_statement := by
   intro d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hUb hU
-  have hL : IsLipschitzDomain U := by
-    rcases hU with ⟨ho, hne, hc⟩ | h
-    · exact isLipschitzDomain_of_convex ho hne hc hUb
-    · exact hC11 d U hUb h
-  exact proposition_6_19_of_dual_regularity d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hUb hL
-    (hreg d Λ U hUb hU)
+  exact proposition_6_19_of_dual_regularity d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hUb
+    (isLipschitzDomain_of_isConvexOrC11Domain hUb hU) (hreg d hd Λ U hUb hU)
 
 end QSH
