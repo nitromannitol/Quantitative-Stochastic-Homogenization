@@ -171,7 +171,8 @@ declaration and module. By chapter:
   before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. Theorem 4.1 is in progress:
   (4.2) and (4.3) are proved for every `s < 2`, (4.4) for `s < 1`, (4.5) for `d ≥ 3`, (4.6), and
   (4.7) with `log` in place of `log^{1/2}`; (4.4) for `s ≥ 1` and (4.7) with `log^{1/2}` are open.
-  Lemma 4.22 is in
+  Theorem 4.24 is in progress: (4.126) with `p = 2` is proved for every integer order, at every
+  `s < 2` above `d/2`, with `O_{2+δ}` below `d/2`, and with `|log ε|^{1/2}` at `d/2`. Lemma 4.22 is in
   progress: it is proved when the construction exponent lies below the exponent of the fluctuation
   estimate. Lemma 4.25 is in progress: it is proved for `α ≤ d/2`, with (4.138) for `s < 1`, and in
   a variational form at `α = d`; for `α > d/2` the book's proof has a wrong step, (4.140), and the

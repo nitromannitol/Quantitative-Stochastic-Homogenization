@@ -523,6 +523,18 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   equals the infimum over a countable subset dense among them in the separable space `L²(U)`,
   since `(G + W)·a(G + W) ≤ (1 + t) G·aG + (1 + t⁻¹) W·aW`, and the energy of each element of the
   subset is measurable once `a` is replaced by its jointly measurable version.
+- **(4.126) at every exponent and every integer order** (`Ch05/Sec04/NegativeSobolevCorrectorAt.lean`,
+  `Ch05/Sec04/NegativeSobolevCorrectorStageB.lean`). For integer `m > d/2` the steps above run at every `s ∈ (0, 2)`
+  (`negativeSobolevCorrectorAt_holds`; E7 is its case `s = 1`). Below and at the critical order, `0 < m ≤ d/2`, the
+  proof is the book's: the square-function bound (D.26)/(D.28) for `p = 2` and integer orders
+  (`vectorNegativeIntegerSobolevNorm_le_heatSquareFunction`), split at the time `ε²`; large times by (4.142), i.e.
+  Theorem 4.1 (4.2)-(4.3) at `m = d/2`, and for `m < d/2` Lemma A.3 between (4.2) and the Meyers bound with a decay
+  weight `λ ∈ (2m/d, 1)`, which keeps the exponent above 2; small times by (4.143).
+  - In (4.143) the book's mollified field `ζ_ε` is replaced by the Meyers estimate on balls
+    (`weightedEnergy_rescaled_osBound`, from (3.87) on balls of every radius), as the book indicates for (4.126).
+  - The statements take `ε < 1/2` where the book writes `ε ≤ 1/2`, the convention of E7.
+  - The rescaled form (4.149) is held: only Proposition 4.27 uses it, and that proposition rests on the step (4.140)
+    of Lemma 4.25, which is wrong for `α > d/2` (Lemma 4.25 section).
 
 ## Proposition 4.3, Proposition 4.10 and Theorem 4.6 (ii) (`Ch04/Sec01/`, `Ch04/Sec02/`, `Ch04/Sec03/`)
 

@@ -231,27 +231,30 @@ theorem inv_sqrt_two_mul_pow_le {s : ℝ} (hs : 0 < s) (k : ℕ) :
   have h2 : 0 < Real.sqrt s := Real.sqrt_pos.mpr hs
   exact pow_le_pow_left₀ (inv_nonneg.mpr (Real.sqrt_nonneg _)) (inv_anti₀ h2 h1) k
 
-/-- **The per-scale estimate from the Gaussian energy and the Gaussian averages**: if the Gaussian
-`L²` norm of `F` is `O_1(C₁)` and the Gaussian averages `A_t(F)(u)` are `O_1(C₂ ε^{d/2} t^{-d/4})` at
-every center for `ε² ≤ t ≤ 1/2`, then `F` satisfies the per-scale estimate. -/
-theorem heatScaleEstimate_of_gaussian {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (hd : 1 ≤ d) (n : ℕ) {F : Ω → Vec d → ℝ}
+/-- **The per-scale estimate from the Gaussian energy and the Gaussian averages** at the stochastic
+exponent `t ∈ (0, 2)`: if the Gaussian `L²` norm of `F` is `O_t(C₁)` and the Gaussian averages
+`A_τ(F)(u)` are `O_t(C₂ ε^{d/2} τ^{-d/4})` at every center for `ε² ≤ τ ≤ 1/2`, then `F` satisfies
+the per-scale estimate. -/
+theorem heatScaleEstimate_of_gaussian_at {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (hd : 1 ≤ d) {t : ℝ} (ht : 0 < t) (ht2 : t < 2) (n : ℕ)
+    {F : Ω → Vec d → ℝ}
     (hFm : Measurable (Function.uncurry F)) {ε C₁ C₂ : ℝ} (hε : 0 < ε) (hC₁ : 0 < C₁)
     (hC₂ : 0 < C₂)
     (hFg : ∀ᵐ a ∂P, ∀ τ : ℝ, 0 < τ → τ ≤ 2 → ∀ y,
       Integrable (fun x => F a x * euclideanHeatKernel τ (x - y)))
-    {R : Ω → ℝ} (hRo : OsBound P R 1 C₁)
+    {R : Ω → ℝ} (hRo : OsBound P R t C₁)
     (hR : ∀ᵐ a ∂P, (∫⁻ x, ‖F a x‖ₑ ^ (2 : ℝ) *
       ENNReal.ofReal (Real.exp (-(‖x‖ ^ 2) / 32))) ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a))
-    (hA : ∀ t : ℝ, ε ^ 2 ≤ t → t ≤ 1 / 2 → ∀ u,
-      OsBound P (fun a => |heatAverage t (F a) u|) 1 (C₂ * ε ^ ((d : ℝ) / 2) * t ^ (-(d : ℝ) / 4))) :
-    HeatScaleEstimate P n F
-      (heatScaleCoefficient d n * ((C₁ + gaussSquareConstant d * C₂) * 2 ^ ((d : ℝ) / 4))) ε := by
+    (hA : ∀ τ : ℝ, ε ^ 2 ≤ τ → τ ≤ 1 / 2 → ∀ u,
+      OsBound P (fun a => |heatAverage τ (F a) u|) t
+        (C₂ * ε ^ ((d : ℝ) / 2) * τ ^ (-(d : ℝ) / 4))) :
+    HeatScaleEstimateAt P t n F
+      (heatScaleCoefficient d n *
+        ((C₁ + gaussSquareConstantAt d t * C₂) * 2 ^ ((d : ℝ) / 4))) ε := by
   set H := heatScaleCoefficient d n with hH
-  set K := gaussSquareConstant d with hKdef
+  set K := gaussSquareConstantAt d t with hKdef
   have hlog : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hK0 : 0 ≤ K := Real.rpow_nonneg (mul_nonneg (Real.rpow_nonneg (by positivity) _)
-    (integral_nonneg fun u => (gaussWeight_pos u).le)) _
+  have hK0 : 0 ≤ K := gaussSquareConstantAt_nonneg d ht ht2
   have hRm : Measurable R := hRo.1
   set V : ℝ → Ω → ℝ := fun s a => ∫ u, gaussWeight u * |heatAverage (s / 2) (F a) u| ^ (2 : ℝ)
     with hVdef
@@ -354,7 +357,7 @@ theorem heatScaleEstimate_of_gaussian {Ω : Type*} [MeasurableSpace Ω] {P : Mea
           heatAverage (s / 2) (F a) u) :=
         (measurable_heatAverage_uncurry hFm).comp
           ((measurable_const.prodMk measurable_snd).prodMk measurable_fst)
-      obtain ⟨-, hVo⟩ := osBound_rpow_integral_sq hd hX hθA
+      obtain ⟨-, hVo⟩ := osBound_rpow_integral_sq_at hd ht ht2 hX hθA
         (hA (s / 2) (by linarith) (by linarith [hs.2]))
       refine (hVo.const_mul hq).mono_scale ?_
       rw [hk', h2s, inv_sqrt_pow_eq hs0 k]
@@ -393,7 +396,7 @@ theorem heatScaleEstimate_of_gaussian {Ω : Type*} [MeasurableSpace Ω] {P : Mea
           heatAverage (s / 2) (F a) u) :=
         (measurable_heatAverage_uncurry hFm).comp
           ((measurable_const.prodMk measurable_snd).prodMk measurable_fst)
-      obtain ⟨hint, -⟩ := osBound_rpow_integral_sq hd hX hθA
+      obtain ⟨hint, -⟩ := osBound_rpow_integral_sq_at hd ht ht2 hX hθA
         (hA (s / 2) (by linarith) (by linarith [hs.2]))
       have hFg' : ∀ᵐ a ∂P, ∀ y, Integrable (fun x => F a x *
           euclideanHeatKernel (s / 2 + 2 * (s / 2)) (x - y)) := by
@@ -408,5 +411,25 @@ theorem heatScaleEstimate_of_gaussian {Ω : Type*} [MeasurableSpace Ω] {P : Mea
       have hq0 : 0 ≤ (Real.sqrt (2 * (s / 2)))⁻¹ ^ (∑ i, (countIndex w i).val) := by positivity
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle hq0)
         (Real.rpow_nonneg (hV0 s a) _)
+
+/-- **The per-scale estimate from the Gaussian energy and the Gaussian averages**: if the Gaussian
+`L²` norm of `F` is `O_1(C₁)` and the Gaussian averages `A_t(F)(u)` are
+`O_1(C₂ ε^{d/2} t^{-d/4})` at every center for `ε² ≤ t ≤ 1/2`, then `F` satisfies the per-scale
+estimate. -/
+theorem heatScaleEstimate_of_gaussian {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (hd : 1 ≤ d) (n : ℕ) {F : Ω → Vec d → ℝ}
+    (hFm : Measurable (Function.uncurry F)) {ε C₁ C₂ : ℝ} (hε : 0 < ε) (hC₁ : 0 < C₁)
+    (hC₂ : 0 < C₂)
+    (hFg : ∀ᵐ a ∂P, ∀ τ : ℝ, 0 < τ → τ ≤ 2 → ∀ y,
+      Integrable (fun x => F a x * euclideanHeatKernel τ (x - y)))
+    {R : Ω → ℝ} (hRo : OsBound P R 1 C₁)
+    (hR : ∀ᵐ a ∂P, (∫⁻ x, ‖F a x‖ₑ ^ (2 : ℝ) *
+      ENNReal.ofReal (Real.exp (-(‖x‖ ^ 2) / 32))) ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a))
+    (hA : ∀ t : ℝ, ε ^ 2 ≤ t → t ≤ 1 / 2 → ∀ u,
+      OsBound P (fun a => |heatAverage t (F a) u|) 1
+        (C₂ * ε ^ ((d : ℝ) / 2) * t ^ (-(d : ℝ) / 4))) :
+    HeatScaleEstimate P n F
+      (heatScaleCoefficient d n * ((C₁ + gaussSquareConstant d * C₂) * 2 ^ ((d : ℝ) / 4))) ε :=
+  heatScaleEstimate_of_gaussian_at hd one_pos one_lt_two n hFm hε hC₁ hC₂ hFg hRo hR hA
 
 end QSH

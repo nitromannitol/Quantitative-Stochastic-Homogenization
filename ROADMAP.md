@@ -221,7 +221,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 4.24 | Corrector estimates in W^{-α,p} | in progress ((4.126) with `p = 2`, integer `m > d/2` and `s = 1`: the frozen statement E7 with no hypothesis (`negativeSobolevCorrector_holds`), from the commutator and linear estimates with constants chosen before the law (`negativeSobolevCorrector_of_commutator_linear`, `negativeSobolevCorrector_of_compactTests`); see CORRESPONDENCE.md) |
+| Theorem 4.24 | Corrector estimates in W^{-α,p} | in progress ((4.126) with `p = 2`, constants chosen before the law: for integer `m > d/2` at every exponent `s ∈ (0, 2)` (`negativeSobolevCorrectorAt_holds`; at `s = 1` it is the frozen statement E7, `negativeSobolevCorrector_holds`); for integer `0 < m < d/2`, `O_{2+δ}(C ε^m)` (`negativeSobolevCorrectorBelow_holds`); at `m = d/2`, `O_s(C ε^{d/2} |log ε|^{1/2})` for `s ∈ (0, 2)` (`negativeSobolevCorrectorCritical_holds`). Open: `p ≠ 2`, non-integer orders, and the rescaled form (4.149), held because only Proposition 4.27 uses it; see CORRESPONDENCE.md) |
 | Lemma 4.25 |  | in progress ((4.137) for `α ∈ (0, d/2]`, `s < 2` (`lemma_4_25`); the variational form at `α = d` (`lemma_4_25_variational`); (4.138) for `α ≤ d/2`, `s < 1` (`lemma_4_25_energy`). Open: (4.138) for `s ∈ [1, 2)`. The book's argument gives `s < 1`, and the bound is not shown false. For `α > d/2` the book's proof step (4.140) is wrong and the statement is expected to fail; see CORRESPONDENCE.md) |
 
 ### 4.7 Corrector Oscillation Estimates in Two Dimensions, module `Ch04/Sec07CorrectorOscillationInTwoDimensions.lean`

@@ -64,15 +64,35 @@ theorem integral_gaussWeight_pos (hd : 1 ≤ d) : 0 < ∫ u, gaussWeight (d := d
       rw [h]
       exact isOpen_univ.measure_pos volume univ_nonempty)
 
-/-- **Gaussian square averages of `O_1` fields.** -/
-theorem osBound_rpow_integral_sq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (hd : 1 ≤ d) {X : Vec d → Ω → ℝ}
+/-- The constant `K_{d,s} = ((1 + (1 - s/2)/((s/2) log 2))^{2/s} ∫ e^{-‖u‖²/32} du)^{1/2}`
+of the Gaussian square averages of `O_s` fields, `0 < s < 2` (`K_{d,1} = K_d`). -/
+def gaussSquareConstantAt (d : ℕ) (s : ℝ) : ℝ :=
+  ((1 + (1 - s / 2) / (s / 2 * Real.log 2)) ^ (s / 2)⁻¹ * ∫ u, gaussWeight (d := d) u) ^
+    (1 / 2 : ℝ)
+
+theorem gaussSquareConstantAt_one (d : ℕ) : gaussSquareConstantAt d 1 = gaussSquareConstant d :=
+  rfl
+
+theorem gaussSquareConstantAt_nonneg (d : ℕ) {s : ℝ} (hs : 0 < s) (hs2 : s < 2) :
+    0 ≤ gaussSquareConstantAt d s := by
+  have hlog : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have h1 : 0 < (1 - s / 2) / (s / 2 * Real.log 2) :=
+    div_pos (by linarith) (by positivity)
+  exact Real.rpow_nonneg (mul_nonneg (Real.rpow_nonneg (by linarith) _)
+    (integral_nonneg fun u => (gaussWeight_pos u).le)) _
+
+/-- **Gaussian square averages of `O_s` fields**, `0 < s < 2`: the squares are `O_{s/2}(θ²)`
+(`OsBound.rpow`), their Gaussian average is `O_{s/2}` by the averaging property for exponents
+below `1` (`osBound_integral_of_lt_one`), and the square root is `O_s`. -/
+theorem osBound_rpow_integral_sq_at {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (hd : 1 ≤ d) {s : ℝ} (hs : 0 < s) (hs2 : s < 2)
+    {X : Vec d → Ω → ℝ}
     (hXm : Measurable (Function.uncurry X)) {θ : ℝ} (hθ : 0 < θ)
-    (hX : ∀ u, OsBound P (fun a => |X u a|) 1 θ) :
+    (hX : ∀ u, OsBound P (fun a => |X u a|) s θ) :
     (∀ᵐ a ∂P, Integrable (fun u => gaussWeight u * |X u a| ^ (2 : ℝ))) ∧
-      OsBound P (fun a => (∫ u, gaussWeight u * |X u a| ^ (2 : ℝ)) ^ (1 / 2 : ℝ)) 1
-        (gaussSquareConstant d * θ) := by
-  have hY : ∀ u, OsBound P (fun a => gaussWeight u * |X u a| ^ (2 : ℝ)) (1 / 2)
+      OsBound P (fun a => (∫ u, gaussWeight u * |X u a| ^ (2 : ℝ)) ^ (1 / 2 : ℝ)) s
+        (gaussSquareConstantAt d s * θ) := by
+  have hY : ∀ u, OsBound P (fun a => gaussWeight u * |X u a| ^ (2 : ℝ)) (s / 2)
       (gaussWeight u * θ ^ (2 : ℝ)) := fun u => by
     have h := (hX u).rpow (fun a => abs_nonneg _) (by norm_num : (0 : ℝ) < 2)
     exact h.const_mul (gaussWeight_pos u)
@@ -87,23 +107,35 @@ theorem osBound_rpow_integral_sq {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
   have hθpos : 0 < ∫ u, gaussWeight (d := d) u * θ ^ (2 : ℝ) := by
     rw [integral_mul_const]
     exact mul_pos (integral_gaussWeight_pos hd) (Real.rpow_pos_of_pos hθ _)
-  obtain ⟨hint, hV⟩ := osBound_integral_of_lt_one (by norm_num : (1 / 2 : ℝ) < 1) hYm hY0 hθm
+  obtain ⟨hint, hV⟩ := osBound_integral_of_lt_one (by linarith : s / 2 < 1) hYm hY0 hθm
     hθi hθpos hY
   refine ⟨hint, ?_⟩
   have hV0 : ∀ a, 0 ≤ ∫ u, gaussWeight u * |X u a| ^ (2 : ℝ) := fun a =>
     integral_nonneg fun u => hY0 u a
   have h := hV.rpow hV0 (by norm_num : (0 : ℝ) < 1 / 2)
-  have h1 : (1 / 2 : ℝ) / (1 / 2) = 1 := by norm_num
+  have h1 : s / 2 / (1 / 2 : ℝ) = s := by ring
   rw [h1] at h
   refine h.mono_scale (le_of_eq ?_)
   have hlog : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hK0 : 0 ≤ (1 + (1 - 1 / 2) / (1 / 2 * Real.log 2)) ^ (1 / 2 : ℝ)⁻¹ *
+  have hK0 : 0 ≤ (1 + (1 - s / 2) / (s / 2 * Real.log 2)) ^ (s / 2)⁻¹ *
       ∫ u, gaussWeight (d := d) u :=
-    mul_nonneg (Real.rpow_nonneg (by positivity) _)
+    mul_nonneg (Real.rpow_nonneg (by
+      have : 0 < (1 - s / 2) / (s / 2 * Real.log 2) := div_pos (by linarith) (by positivity)
+      linarith) _)
       (integral_nonneg fun u => (gaussWeight_pos u).le)
   rw [integral_mul_const, ← mul_assoc, Real.mul_rpow hK0 (Real.rpow_nonneg hθ.le _),
     ← Real.rpow_mul hθ.le]
-  unfold gaussSquareConstant
+  unfold gaussSquareConstantAt
   norm_num
+
+/-- **Gaussian square averages of `O_1` fields.** -/
+theorem osBound_rpow_integral_sq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (hd : 1 ≤ d) {X : Vec d → Ω → ℝ}
+    (hXm : Measurable (Function.uncurry X)) {θ : ℝ} (hθ : 0 < θ)
+    (hX : ∀ u, OsBound P (fun a => |X u a|) 1 θ) :
+    (∀ᵐ a ∂P, Integrable (fun u => gaussWeight u * |X u a| ^ (2 : ℝ))) ∧
+      OsBound P (fun a => (∫ u, gaussWeight u * |X u a| ^ (2 : ℝ)) ^ (1 / 2 : ℝ)) 1
+        (gaussSquareConstant d * θ) :=
+  osBound_rpow_integral_sq_at hd one_pos one_lt_two hXm hθ hX
 
 end QSH
