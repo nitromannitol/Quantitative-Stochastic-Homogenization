@@ -854,7 +854,8 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
 
 - **(6.56), a mistake in the book** (AKM 16592–16612). The pairing of `a^ε∇w^ε − ā∇u` with `z^ε ∈ H¹₀(U)` is bounded by
   the `H⁻¹(B₁)` norm, which needs `z^ε`, extended by `0`, to lie in `H¹₀(B₁)`, that is `U ⊆ B₁`. For `U = B₂` and `u`
-  supported in `B₂ \ B̄_{3/2}` the right side vanishes while `z^ε` does not. The minimal fix keeps the proof: `F^ε` of
+  supported in `B₂ \ B̄_{3/2}` the right side vanishes for small `ε` (then `w^ε`, built from `ζ_ε ∗ ∇u`, also vanishes on `B₁`)
+  while `z^ε` does not. The minimal fix keeps the proof: `F^ε` of
   (6.28) is bounded in `L²(U)` as in the proof of Theorem 6.4, with `X_{ε,p}` taken on `U` (`twoScaleXOn U`), and
   `‖∇z^ε‖_{L²(U)} ≤ ‖F^ε‖_{L²(U)}` (`estimate_6_56_statement`).
 - **Erratum (6.24)** (Section 6.2 above): the factor `1 + X_{ε,p}` in `dirichletTwoScaleX`, `neumannTwoScaleX` and

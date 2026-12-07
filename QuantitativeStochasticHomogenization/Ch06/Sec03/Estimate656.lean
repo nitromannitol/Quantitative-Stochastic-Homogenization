@@ -170,19 +170,6 @@ private theorem eLpNorm_le_of_weakDivergence_pairing (a : CoefficientField d Λ)
     linarith
   exact eLpNorm_euclideanNorm_two_le_of_integral_le hSh hSF hST
 
-/-! ## `W^{1,p}(ℝ^d) ⊆ H¹_loc(ℝ^d)` -/
-
-private theorem isH1Loc_of_isW1p_estimate656 {p : ℝ≥0∞} (hp : 2 ≤ p) {u : Vec d → ℝ}
-    {Du : Vec d → Vec d} (h : IsW1p Set.univ p u Du) : IsH1Loc u Du := by
-  refine ⟨fun R _ => ?_, h.2.2⟩
-  have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) R)) :=
-    isFiniteMeasure_restrict.mpr (measure_ball_zero_lt_top R).ne
-  have hu := h.1
-  have hD := h.2.1
-  rw [Measure.restrict_univ] at hu hD
-  exact ⟨(hu.mono_measure Measure.restrict_le_self).mono_exponent hp,
-    (hD.mono_measure Measure.restrict_le_self).mono_exponent hp⟩
-
 /-! ## The estimate (6.56) -/
 
 /-- **The estimate (6.56)** of the proof of Theorem 6.11. -/
@@ -196,7 +183,7 @@ theorem estimate_6_56 : estimate_6_56_statement := by
       (volume.restrict U) = ⊤
   · exact (le_top.trans hFtop.ge).trans hE0
   refine le_trans ?_ hE0
-  have hu : IsH1Loc u Du := isH1Loc_of_isW1p_estimate656 hp.le hW
+  have hu : IsH1Loc u Du := hW.isH1Loc hp.le
   -- the explicit weak gradient of `w^ε` agrees with `Dw` almost everywhere in `U`
   have hDw0 := hasWeakGradient_twoScaleExpansion D hε hu
   have hae : Dw =ᵐ[volume.restrict U] twoScaleExpansionGradient ε Du D.φ D.Dφ :=

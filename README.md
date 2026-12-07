@@ -12,7 +12,7 @@ A Lean 4 formalization, in progress, of the book
 
 On large scales, solutions of elliptic equations with random coefficients approach solutions of constant-coefficient equations.
 The book quantifies this approximation and uses it to prove regularity and estimates on the correctors.
-The Lean formalization is in progress. It covers results in Chapters 1–5 and Appendices A–D. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
+The Lean formalization is in progress. It has proved results in Chapters 1–6, 8, 10 and 11 and in Appendices A–E. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
 
 ## The book
 
