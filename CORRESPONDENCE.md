@@ -1707,10 +1707,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - **Lemma D.4** (`lemmaD4`). The maximal function `maximalFunction f` is the centered maximal
   function over the open Euclidean balls, with values in `[0, ∞]`; it is lower semicontinuous
   (`lowerSemicontinuous_maximalFunction`), so its `L^p` norm is that of a measurable function. For
-  `p < ∞` the bound is deduced from the strong estimate of the elliptic regularity library for the
-  uncentered maximal function, `PDE.eLpNorm_uncenteredBallMaximal_le`, with the constant
-  `2 (3^d p/(p - 1))^{1/p}` (a covering argument with the factor `3` in place of the factor `5` of
-  the Vitali covering Lemma C.5), which is at most the constant `2 (5^d p/(p - 1))^{1/p}` of (D.16).
+  `p < ∞` the proof is the printed one: (D.17) (`volume_lt_maximalFunction_le`) by (D.20)
+  (`volume_ball_le_upperPart`), the bound on the radii by Hölder's inequality
+  (`volume_ball_lt_of_lt_average`) and the Vitali covering Lemma C.5 (`lemma_C_5`); a FILL step,
+  `M f < ∞` a.e. by (D.17) (`ae_maximalFunction_ne_top`); (D.18) and (D.19) by the layer-cake formula
+  and Tonelli's theorem (`lintegral_rpow_maximalFunction_eq`, `lintegral_rpow_eq_tail`), combined in
+  `lintegral_rpow_maximalFunction_le` with the constant `2^p 5^d p/(p - 1)` of the book.
   For `p = ∞` the constant of (D.16) is read as its limit `2` (`maximalConstant`).
 - **Lemma D.3** (`lemmaD3`). `u ∈ H^α(ℝ^d)` is given with its weak derivatives `g l = ∂_{l₁} ⋯ ∂_{l_m} u`
   for the lists of coordinates `l` of length `m ≤ α`, each in `L²(ℝ^d)`, `g (i :: l)` being the weak
