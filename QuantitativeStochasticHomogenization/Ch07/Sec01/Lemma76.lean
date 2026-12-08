@@ -197,7 +197,9 @@ theorem lemma76_ball_estimate (hd : 1 ≤ d) {Λ CL p : ℝ} (hΛ : 1 ≤ Λ) (h
           exact zero_le)).2
   rwa [show (1 : ℝ) / 4 / 2 = 1 / 8 by norm_num] at key
 
-/-- **Lemma 7.6, (7.18).** For `p > 2` there is `C(p, d, Λ, CL)` such that, for `ρ` positive,
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 5, (7.27) with `2_* = 3/2` for `d = 2` and the maximal function `M_{εX}` (AKM 17784-17821) replaced by `2_* = 1` for `d = 2` and the plain maximal function `M`; the printed step is correct.
+
+**Lemma 7.6, (7.18).** For `p > 2` there is `C(p, d, Λ, CL)` such that, for `ρ` positive,
 2-Lipschitz, above which the Lipschitz estimate holds with constant `CL`, and for every solution
 `u ∈ H¹(B_1)` (gradient `g`) of `-∇·(a∇u) = ∇·F` in `B_1`,
 `‖M_ρ(1_{B_1}|∇u|²)‖_{L̲^{p/2}(B_{1/2})} ≤ C ‖∇u‖²_{L̲²(B_1)} + C ‖M_ρ(1_{B_1}|F|²)‖_{L̲^{p/2}(B_1)}`.

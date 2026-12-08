@@ -343,7 +343,9 @@ theorem doubleMuStar_eq_half_coarseStarInv (qs ps : Vec d) :
   simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.blockMatVecMul,
     _root_.Homogenization.vecDot, dot]
 
-/-- **Lemma 10.7, (10.22)**: `J(D, X, X*) = μ(D, X) + μ*(D, X*) - X·X*`. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the maximizer `S*` of (10.24) with its first variation and (10.25) for (10.23), then `S₀` and the identity (10.27) for (10.22) (AKM 24729-24770) replaced by the `A`-orthogonal correction into `S(U)` (`exists_isResponseField_add`) for (10.23) and Lemma 10.10 (`lemma_10_10_quadratic`) for (10.22); the printed step is correct.
+
+**Lemma 10.7, (10.22)**: `J(D, X, X*) = μ(D, X) + μ*(D, X*) - X·X*`. -/
 theorem lemma_10_7 (p q qs ps : Vec d) :
     a.doubleJ D p q qs ps =
       a.doubleMu D p q + a.doubleMuStar D qs ps - (dot p qs + dot q ps) := by

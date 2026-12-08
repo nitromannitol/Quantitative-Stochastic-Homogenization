@@ -381,7 +381,9 @@ theorem blockFrobeniusDist_add_le_of_doubleJ_le (a : GeneralCoefficientField d �
       ≤ 2 * d * (2 * c) + 2 * d * c := add_le_add hA' hB'
     _ = 6 * d * Real.sqrt (32 * C) * δ := by rw [hc]; ring
 
-/-- **Lemma 10.12.** Fix `Λ`. There is `C(Λ, d) < ∞` such that, for every symmetric matrix
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the minimization of `X ↦ J(U, X, X*)` for `|A(U) − Ā|² ≤ Cδ` (AKM 3906-3910) replaced by the bound of the nonnegative matrix `A(U) − A*(U)` by its diagonal and Cauchy-Schwarz; the printed step is correct.
+
+**Lemma 10.12.** Fix `Λ`. There is `C(Λ, d) < ∞` such that, for every symmetric matrix
 `Ā ∈ ℝ^{2d×2d}` with `Λ⁻¹ I ≤ Ā ≤ Λ I` and every domain `U`,
 `|A(U) - Ā| + |A*(U) - Ā| ≤ C sup_{X ∈ B₁} J(U, X, Ā X)^{1/2}` (10.50), the supremum of a set
 bounded above, for the Frobenius norm. -/

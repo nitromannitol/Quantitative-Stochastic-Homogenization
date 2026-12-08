@@ -523,7 +523,9 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
           PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + ε)) g) := by
         rw [← mul_add, ← mul_assoc, ENNReal.ofReal_mul (le_max_of_le_left zero_le_one)]
 
-/-- **Lemma 7.8** (7.33), in the normalized form `lemma_7_8_statement`: for `p ∈ [2, ∞)`,
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the exit radius `r_x` with `E(x, r_x) = λ` by continuity and the radii `r_x, 5r_x, 10r_x` (AKM 17955-17956, 17398-17418) replaced by the largest dyadic radius with `λ < E(x, r)` and `E(x, 16r) ≤ λ` (`exists_cz_stopping_radius_domain`); the printed step is correct.
+
+**Lemma 7.8** (7.33), in the normalized form `lemma_7_8_statement`: for `p ∈ [2, ∞)`,
 `q ∈ (p, ∞]`, `A ≥ 1` and `C_U ≥ 1` there are `δ₀(p, q, A, C_U, d) > 0` and
 `C(p, q, A, C_U, d) < ∞` such that for every `δ ∈ (0, δ₀]`, every open `U` with (7.30) and
 Euclidean diameter at most `D`, and every `f ∈ L²(U)`, `g ∈ L^p(U)` with (7.31)-(7.32) at every

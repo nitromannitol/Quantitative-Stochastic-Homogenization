@@ -47,7 +47,9 @@ theorem rpow_sq_eq_rpow_two_mul (b x : ℝ) (hb : 0 ≤ b) : (b ^ x) ^ 2 = b ^ (
   push_cast
   ring
 
-/-- **Theorem 10.20**, (10.71)-(10.73): quantitative homogenization of the Dirichlet problem for a
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the bookkeeping of Theorem 2.18 with `E(m) ≤ C(d, Λ)` (AKM 4967-4983) replaced by the linearization `min(x², c) ≤ √c·x` with an energy bound of the left side (`exists_dirichlet_bound_general`); the printed step is correct.
+
+**Theorem 10.20**, (10.71)-(10.73): quantitative homogenization of the Dirichlet problem for a
 nonsymmetric field, for `d ≥ 2`, a Lipschitz domain `U ⊆ □_0` and `δ > 0`; see
 `theorem_10_20_statement`. -/
 theorem theorem_10_20 (d : ℕ) (Λ : ℝ) : theorem_10_20_statement d Λ := by
