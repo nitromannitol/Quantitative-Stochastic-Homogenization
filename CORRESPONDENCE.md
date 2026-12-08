@@ -2915,7 +2915,7 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **(7.29) at `p = 2`.** Stated for `p ∈ (2, ∞)`: the example of (7.4) at `p = 2` (Section 7.1) with `U = B_2` (so that
   `B_1 ∩ ∂U = ∅`) gives a left side `≥ c log(1/(εK))` with a bounded right side.
 - **E1, (7.33): print error.** The exponent of `|U|` reads `-(p-2)/p` (17947, 18007-18008). Dilation of `U = B_t` with
-  `f = 1`, `g = 0` gives `|B_t|^{(p-2)/(2p)} ≤ C`, false as `t → ∞`; the exponent is `-(p-2)/(2p)`, which the proof gives.
+  `f = 1`, `g = 0` gives `|B_t|^{(p-2)/(2p)} ≤ C`, which fails as `t → ∞`; the exponent is `-(p-2)/(2p)`, which the proof gives.
   Stated in the normalized form `‖f‖_{L̲^p(U)} ≤ C(‖g‖_{L̲^p(U)} + ‖f‖_{L̲²(U)})`.
 - **E2 (17994-18005).** The last displays drop the `g`-part of `λ₀` (7.34); Young's inequality bounds it. Harmless.
 - **E3, Step 2 of Lemma 7.15 (18194-18213): gap.** Lemma 7.8 is global on `Ũ`: its hypotheses are needed at every `x ∈ Ũ` and
