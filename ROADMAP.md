@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 131 of them are proved or defined and 27 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 132 of them are proved or defined and 37 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -25,17 +25,17 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 3 | 1 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
+| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 4 | 6 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
-| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 10 |
+| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **131** | **27** |
+| | **Total** | **226** | **132** | **37** |
 
 ## Front matter
 
@@ -307,9 +307,9 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.17 | Optimal L² homogenization error estimate | in progress (statement `theorem_6_17_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains (`IsConvexOrC11Domain`), with the explicit random variable `optimalErrorX`; random form `theorem_6_17_random_statement`; proved with the regularity (6.78) of the dual problem as a hypothesis (`theorem_6_17_of_dual_regularity`, module `Ch06/Sec04/Theorem617.lean`); (6.78) needs Propositions B.18 and B.14; see CORRESPONDENCE.md) |
+| Theorem 6.17 | Optimal L² homogenization error estimate | in progress (statement `theorem_6_17_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains (`IsConvexOrC11Domain`), with the explicit random variable `optimalErrorX`; random form `theorem_6_17_random_statement`; proved with the regularity (6.78) of the dual problem as a hypothesis (`theorem_6_17_of_dual_regularity`, module `Ch06/Sec04/Theorem617.lean`); (6.78) needs Propositions B.18 and B.14; **proved on bounded `C^{1,1}` domains** (`theorem_6_17_c11`, module `Ch06/Sec04/DualRegularityC11.lean`, from (6.78) on `C^{1,1}` domains, `dualRegularity_c11`); the convex case remains; see CORRESPONDENCE.md) |
 | Proposition 6.18 | Dirichlet boundary layer estimate | proved (`proposition_6_18`, module `Ch06/Sec04/Proposition618.lean`; statement `proposition_6_18_statement` in `Ch06/Sec04/Statements.lean`, deterministic, with the explicit random variable `dirichletLayerY` and the corrected power `R(ε)^{-(α∧1/2)}` of its Step 4; the book's route (Theorem 6.11, Lemma 6.14, (6.33), (6.34)); random form `proposition_6_18_random_statement`, which waits on the stochastic input of Section 6.4, with the rate `|log ε|^{(1-α)/2}` for `d = 2`, `α ≤ 1/2`, where the printed `O_s(C)` stays open; see CORRESPONDENCE.md) |
-| Proposition 6.19 | Estimates for v^ε | in progress (statement `proposition_6_19_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains, with the explicit random variable `boundaryLayerSolutionX` and the dual problem at `α₁ = 3/4`, `p₁ = 8d/(4d-1)`; random form `proposition_6_19_random_statement`; proved with the regularity (6.78) of the dual problem as a hypothesis (`proposition_6_19_of_dual_regularity`, module `Ch06/Sec04/Proposition619.lean`); (6.78) needs Propositions B.18 and B.14; see CORRESPONDENCE.md) |
+| Proposition 6.19 | Estimates for v^ε | in progress (statement `proposition_6_19_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains, with the explicit random variable `boundaryLayerSolutionX` and the dual problem at `α₁ = 3/4`, `p₁ = 8d/(4d-1)`; random form `proposition_6_19_random_statement`; proved with the regularity (6.78) of the dual problem as a hypothesis (`proposition_6_19_of_dual_regularity`, module `Ch06/Sec04/Proposition619.lean`); (6.78) needs Propositions B.18 and B.14; **proved on bounded `C^{1,1}` domains** (`proposition_6_19_c11`, module `Ch06/Sec04/DualRegularityC11.lean`); the convex case remains; see CORRESPONDENCE.md) |
 
 ## Chapter 7: Calderón–Zygmund Gradient L^p Estimates
 
@@ -326,17 +326,17 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 7.7 | Global gradient L^p-type estimates | not started |
-| Lemma 7.8 |  | not started |
-| Lemma 7.15 |  | not started |
+| Theorem 7.7 | Global gradient L^p-type estimates | in progress (statements, module `Ch07/Sec02/Statements.lean`: the deterministic (7.29) `theorem_7_7_maximal_statement` on bounded Lipschitz `U` for a positive 2-Lipschitz scale `ρ` above which the interior and the boundary Lipschitz estimates hold (`LipschitzEstimateAbove`, `BoundaryLipschitzEstimateAbove`), `p ∈ (2, ∞)` ((7.29) fails at `p = 2`); the global form on `U` for `u ∈ H¹₀(U)` `theorem_7_7_global_statement` (not numbered in the book; the form (7.56)-(7.57) of Section 7.3 use), **proved** (`theorem_7_7_global`, with (7.37) on `U` `lemma_7_15_global`, module `Ch07/Sec02/TheoremGlobal.lean`), by the book's Step 2 of Lemma 7.15 with `Ũ = U`; the printed form `theorem_7_7_statement` with the random scale of the interior and boundary estimates (`IsBoundaryLipschitzScale`, existence `boundaryLipschitzScale_exists_statement`, not a statement of the book), which needs Theorem 3.26 (Section 3.5, not started); the local forms are deferred (gaps E3, E4 in Step 2 of Lemma 7.15); see CORRESPONDENCE.md) |
+| Lemma 7.8 |  | proved (`lemma_7_8`, module `Ch07/Sec02/Lemma78.lean`, by the good-λ inequality on `U` (`Ch07/Sec02/GoodLambdaDomain.lean`); statement `lemma_7_8_statement`, module `Ch07/Sec02/Statements.lean`, with the relative doubling (7.30) `IsRelativelyDoubling`; normalized form of (7.33), whose printed exponent of `|U|` is a print error (E1); see CORRESPONDENCE.md) |
+| Lemma 7.15 |  | in progress (statement `lemma_7_15_statement`, module `Ch07/Sec02/Statements.lean`, deterministic, on bounded Lipschitz `U`; deferred: Step 2 of the book applies Lemma 7.8 on `Ũ` with hypotheses checked only on `∂U` (E3), and `Ũ` need not be connected (E4); a local route comes to the coordinator before it is scheduled; see CORRESPONDENCE.md) |
 
 ### 7.3 W^{1,p}-Type Estimates for the Two-Scale Expansion Error, module `Ch07/Sec03W1pEstimatesForTwoScaleExpansionError.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 7.16 | Two-scale expansion, L^p estimates | not started |
-| Proposition 7.17 | L^p-type estimates for the two-scale expansion | not started |
-| Lemma 7.18 |  | not started |
+| Theorem 7.16 | Two-scale expansion, L^p estimates | in progress (statements approved, `Ch07/Sec03/Statements.lean`: the printed form `theorem_7_16_random_statement` for `p ∈ (2, ∞)`, one choice of correctors for every `ε`; the deterministic library step `theorem_7_16_statement` with a scale `ρ ≥ ε` and the hypotheses of the global Theorem 7.7; the existence of the boundary scale needs Theorem 3.26; proved so far: the passage from the scale `ρ ≥ ε` to the scale `ε` after (7.57), `exists_scaleComparison_of_isLipschitzDomain`, module `Ch07/Sec03/ScaleComparison.lean`) |
+| Proposition 7.17 | L^p-type estimates for the two-scale expansion | in progress (statements approved, `Ch07/Sec03/Statements.lean`: the printed form `proposition_7_17_random_statement`, checked correct; the deterministic library step `proposition_7_17_statement` with `ε^α (1 + X)`, as (6.24); proved so far: Lemma 6.9 in `L^{p/2}` form after a second mollification, module `Ch07/Sec03/LocalTwoScaleBounds.lean`) |
+| Lemma 7.18 |  | in progress (statements approved, `Ch07/Sec03/Statements.lean`: the printed form `lemma_7_18_random_statement` with the left side `‖ζ_ε ∗ 1_U |∇T_ε|²‖_{L^{p/2}(U)}`, at most the print's; the deterministic library step `lemma_7_18_statement`) |
 
 ## Chapter 8: Estimates for Parabolic Problems
 
@@ -351,10 +351,10 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.3 |  | not started |
-| Lemma 8.4 |  | not started |
-| Lemma 8.5 |  | not started |
-| Lemma 8.6 |  | not started |
+| Theorem 8.3 |  | in progress (statements approved, `Ch08/Sec02/Statements.lean`: the printed (8.13) `theorem_8_3_random_statement` for `U ⊆ □₀` with `β` depending on `U`; the deterministic library step `theorem_8_3_statement` (8.21) with corrector data and `E(ε)` in the oscillation form; the deterministic form with the printed `E(ε)` is open: it needs the Nečas inequality on the cube (~600-900 lines); the global parabolic Meyers estimate (8.17) for constant coefficients is its own block) |
+| Lemma 8.4 |  | in progress (statement approved, `Ch08/Sec02/Statements.lean`, with the corrector of mean zero on `□₀` in (8.14) and `δ ≤ δ₀(U, d, Λ)`) |
+| Lemma 8.5 |  | in progress (statement approved, `Ch08/Sec02/Statements.lean`) |
+| Lemma 8.6 |  | in progress (statement approved, `Ch08/Sec02/Statements.lean`, with the corrector of mean zero on `□₀` in (8.14)) |
 
 ### 8.3 A Parabolic C^{0,1}-Type Estimate, module `Ch08/Sec03ParabolicLipschitzTypeEstimate.lean`
 
@@ -529,11 +529,11 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Theorem B.10 | Morrey's inequality | in progress (the case `k = 1`, for `d ≥ 1`: (B.8), its zero-boundary form and (B.9), proved as `theorem_B_10_one`, module `AppB/TheoremB10.lean` (proofs in `AppB/ConvexMorreySmooth.lean` and `AppB/ConvexMorrey.lean`); `k ≥ 2` not proved); see CORRESPONDENCE.md |
 | Proposition B.11 | Sobolev–Poincaré–Wirtinger inequality | in progress (the case `α = 1` on bounded open convex domains, proved as `proposition_B_11_convex`, module `AppB/PropositionB11.lean`; on bounded Lipschitz domains for `u ∈ H¹(U)` and the exponents `p ∈ [1, 2)`, `p < d`, with `‖∇u‖` in `L̲²(U)`, `exists_sobolevPoincare_H1_of_isLipschitzDomain`, module `AppB/LipschitzSobolevPoincare.lean`; the other exponents on Lipschitz domains, and the case `α < 1` on cubes, not proved); see CORRESPONDENCE.md |
 | Proposition B.13 | Embedding between fractional Sobolev spaces | not started |
-| Proposition B.14 | Extension theorem | in progress (the case `α = 2`, `p = 2` on bounded convex or `C^{1,1}` domains: statement `proposition_B_14_H2_statement`, module `AppB/H2Statements.lean`, with a linear `Ext` and `Ext u`, its weak gradient and weak second derivatives vanishing outside a fixed ball; proof by reflection in `C^{1,1}` charts and by Stein's radial operator on convex domains, `C^{1,1}` first. Open (drafted in the same module, not approved targets): the `H²` case on bounded Lipschitz domains, `proposition_B_14_H2_lipschitz_statement`, and the `W^{1+α,p}` case, `proposition_B_14_onePlus_statement`. The case `α > 2` cannot be stated with the library's definitions; see CORRESPONDENCE.md) |
+| Proposition B.14 | Extension theorem | in progress (the case `α = 2`, `p = 2` on bounded convex or `C^{1,1}` domains: statement `proposition_B_14_H2_statement`, module `AppB/H2Statements.lean`, with a linear `Ext` and `Ext u`, its weak gradient and weak second derivatives vanishing outside a fixed ball; proof by reflection in `C^{1,1}` charts and by Stein's radial operator on convex domains, `C^{1,1}` first; proved so far: the higher-order reflection across a coordinate plane with its `H²` bound (`AppB/HalfSpaceReflectionH2.lean`), the flattening of `C^{1,1}` charts (see Proposition B.18), and **the case on bounded `C^{1,1}` domains** (`proposition_B_14_H2_c11`, module `AppB/ExtensionH2C11.lean`); the convex case remains. Open (drafted in the same module, not approved targets): the `H²` case on bounded Lipschitz domains, `proposition_B_14_H2_lipschitz_statement`, and the `W^{1+α,p}` case, `proposition_B_14_onePlus_statement`. The case `α > 2` cannot be stated with the library's definitions; see CORRESPONDENCE.md) |
 | Proposition B.15 | Sobolev trace theorem | in progress (the case used by Lemma 6.14, statements in `AppB/TraceStatements.lean`: the `L^p(∂V)` part of (B.10) for `p ∈ (1, ∞)`, `α ∈ (1/p, 1]` and continuous `f`, whose trace is its restriction, with a constant depending on the chart data only, `proposition_B_15_lp_uniform_statement`, and for a bounded Lipschitz domain with the `ℝ^d` norm, `proposition_B_15_lp_statement`; this case is proved: `proposition_B_15_lp_uniform`, module `AppB/PropositionB15.lean`, and `proposition_B_15_lp`, module `Ch06/Sec03/Lemma614.lean`; the Besov seminorm part of (B.10) and `α > 1` are not stated; see CORRESPONDENCE.md) |
 | Proposition B.16 |  | not started |
-| Lemma B.17 | Interior H² estimate | not started |
-| Proposition B.18 | Global H² estimate | in progress (statements `proposition_B_18_statement` (the print, `-Δ`) and `proposition_B_18_matrix_statement` (`-∇·A∇`, one constant for every symmetric `A` with ellipticity `[1, Λ]`, the form (6.77) uses), module `AppB/H2Statements.lean`, with `W^{2,p}` in `AppB/W2p.lean`; `proposition_B_18_of_matrix` reduces the first to the second; proofs by Grisvard 2.4.2.5 (`C^{1,1}`, flattening and tangential difference quotients) and 3.1.2.1 (convex, smooth convex approximation and Kadlec's inequality), `C^{1,1}` first; proved so far: the basic facts on `W^{2,p}` (`AppB/W2pBasic.lean`), uniqueness, the energy bound and localization for the `H¹₀` problem (`AppB/H2Energy.lean`), difference quotients in `H¹` and their converse (`AppB/DifferenceQuotientH1.lean`); see CORRESPONDENCE.md) |
+| Lemma B.17 | Interior H² estimate | in progress (the second derivatives for `-∇·(B∇u) = h` with `B` elliptic and Lipschitz on balls, bounded by `‖∇u‖_{L²(B_R)} + ‖h‖_{L²(B_R)}`: `exists_isW2p_ball_of_hasWeakDivergence`, module `AppB/InteriorH2.lean`; the printed (B.12), with `‖u‖_{H²(B_{1/2})}` bounded by `‖u‖_{L²(B_1)} + ‖f‖_{L²(B_1)}`, needs in addition the Caccioppoli estimate (Lemma C.2)) |
+| Proposition B.18 | Global H² estimate | in progress (statements `proposition_B_18_statement` (the print, `-Δ`) and `proposition_B_18_matrix_statement` (`-∇·A∇`, one constant for every symmetric `A` with ellipticity `[1, Λ]`, the form (6.77) uses), module `AppB/H2Statements.lean`, with `W^{2,p}` in `AppB/W2p.lean`; `proposition_B_18_of_matrix` reduces the first to the second; proofs by Grisvard 2.4.2.5 (`C^{1,1}`, flattening and tangential difference quotients) and 3.1.2.1 (convex, smooth convex approximation and Kadlec's inequality), `C^{1,1}` first; proved so far: the basic facts on `W^{2,p}` (`AppB/W2pBasic.lean`), uniqueness, the energy bound and localization for the `H¹₀` problem (`AppB/H2Energy.lean`), difference quotients in `H¹` and their converse (`AppB/DifferenceQuotientH1.lean`), the interior `H²` estimate for Lipschitz coefficients (`AppB/InteriorH2.lean`), the `H²` estimate on a half-ball with zero data on the flat part (`AppB/HalfBallH2.lean`, `AppB/HalfBallH2Normal.lean`), the flattening of a `C^{1,1}` chart and the transport of `H¹`, `H¹₀`, the equation and `W^{2,2}` (`AppB/C11Flattening.lean`, `AppB/C11FlatteningH01.lean`, `AppB/C11FlatteningH2.lean`, with weak gradients of Lipschitz functions `AppB/LipschitzProduct.lean`), a finite `C^{1,1}` chart cover with a partition of unity (`AppB/C11ChartCover.lean`), and **the matrix form on bounded `C^{1,1}` domains** (`proposition_B_18_matrix_c11`, module `AppB/PropositionB18C11.lean`, with the local step `AppB/C11LocalH2.lean`); the convex case remains; see CORRESPONDENCE.md) |
 | Lemma B.19 |  | not started |
 
 ## Appendix C: The Meyers L^{2+δ} Estimate

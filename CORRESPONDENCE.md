@@ -1059,6 +1059,12 @@ Proofs so far:
   `proposition_6_19_of_dual_regularity_convexOrC11` gives `proposition_6_19_statement` from
   `dual_regularity_convexOrC11_statement` (the dual regularity on bounded convex or `C^{1,1}` domains, `d ≥ 2`), with
   `isLipschitzDomain_of_isConvexOrC11Domain` for the domains.
+- **Proposition 6.19 and Theorem 6.17 on bounded `C^{1,1}` domains** (`dualRegularity_c11`, `proposition_6_19_c11`,
+  `theorem_6_17_c11`, `Ch06/Sec04/DualRegularityC11.lean`): (6.78) on a bounded `C^{1,1}` domain, `d ≥ 2`, by the book's route:
+  (6.77) from Proposition B.18 (matrix form, `proposition_B_18_matrix_c11`), the extension of Proposition B.14
+  (`proposition_B_14_H2_c11`) and the embedding `H¹ ⊆ W^{3/4, p₁}` applied to `Ψ` and to each `∂_kΨ`. The two results are
+  `proposition_6_19_statement` and `theorem_6_17_statement` with `IsCkAlphaDomain 1 1 U` in place of `IsConvexOrC11Domain U`;
+  the convex case needs Propositions B.18 and B.14 on convex domains.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
@@ -2891,6 +2897,128 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 - **The coarsened maximal function** (`Ch07/Sec01/CoarsenedMaximal.lean`): lower semicontinuity for an upper semicontinuous
   scale, `M_0 = M`, monotonicity and the volume comparison `M_ε f ≤ (ρ/ε)^d M_ρ f` for `ε ≤ ρ`, and `ζ_ε ∗ f ≤ C(d) M_ε f`.
 
+## Section 7.2: Theorem 7.7 and Lemmas 7.8 and 7.15, statements (`Ch07/Sec02/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **Form.** As in Section 7.1 the statements are deterministic: a coefficient field `a`, a positive 2-Lipschitz scale `ρ`,
+  the interior Lipschitz estimate above `ρ` (`LipschitzEstimateAbove`, Theorem 3.3) and its boundary version for zero
+  Dirichlet data at every boundary point (`BoundaryLipschitzEstimateAbove`, (3.114) of Theorem 3.26 with `g = 0`). The
+  domains are bounded Lipschitz domains: `C^{1,γ}` enters only through the boundary estimate.
+- **The random scale (D1).** The print takes the scale `X` of Remark 3.13, which controls the interior estimates only. The
+  proof of Lemma 7.15 uses Theorem 3.26, whose random variable is another one, and for `a(·/ε)` the boundary scale at
+  `z ∈ ∂U` depends on `ε` through the translate of `a` by `z/ε`. The printed form `theorem_7_7_statement` is stated with a
+  scale `X_ε` controlling both (`IsBoundaryLipschitzScale`), for every `ε ∈ (0, 1/2]` and almost every `a` (the printed
+  order). Its existence `boundaryLipschitzScale_exists_statement` is not a statement of the book; it needs Theorem 3.26 at
+  every boundary point with one constant, and the infimum (3.84) over a field that dominates the boundary scales of the
+  nearby boundary points. Theorem 3.26 (Section 3.5) is not formalized.
+- **(7.29) at `p = 2`.** Stated for `p ∈ (2, ∞)`: the example of (7.4) at `p = 2` (Section 7.1) with `U = B_2` (so that
+  `B_1 ∩ ∂U = ∅`) gives a left side `≥ c log(1/(εK))` with a bounded right side.
+- **E1, (7.33): print error.** The exponent of `|U|` reads `-(p-2)/p` (17947, 18007-18008). Dilation of `U = B_t` with
+  `f = 1`, `g = 0` gives `|B_t|^{(p-2)/(2p)} ≤ C`, which fails as `t → ∞`; the exponent is `-(p-2)/(2p)`, which the proof gives.
+  Stated in the normalized form `‖f‖_{L̲^p(U)} ≤ C(‖g‖_{L̲^p(U)} + ‖f‖_{L̲²(U)})`.
+- **E2 (17994-18005).** The last displays drop the `g`-part of `λ₀` (7.34); Young's inequality bounds it. Harmless.
+- **E3, Step 2 of Lemma 7.15 (18194-18213): gap.** Lemma 7.8 is global on `Ũ`: its hypotheses are needed at every `x ∈ Ũ` and
+  every `r < 8 diam Ũ`. The text checks them at `x ∈ B_{1/2}` only and draws the local conclusion of Lemma 7.2. Near the
+  artificial boundary `∂Ũ \ ∂U`, inside `U`, `u_1 ∈ H¹₀(Ũ)` vanishes, and (7.31) needs the boundary Lipschitz estimate on
+  `∂Ũ`, which no hypothesis on `∂U` gives.
+- **E4, the choice of `Ũ` (18120-18124): gap.** `Ũ` is a `C^{1,γ}` domain, hence connected (Definition B.1), with
+  `B_{3/4} ∩ U ⊆ Ũ ⊆ B_1 ∩ U`. For a horseshoe-shaped `U` (`d = 2`: two strips `{|x_1 ∓ 1/2| < 1/8, -1 < x_2 < 2}` joined by a
+  bridge in `{2 < x_2 < 3}`, smoothed), `B_1 ∩ U` has two components and `B_{3/4} ∩ U` meets both, so no such `Ũ` exists. A
+  finite union of disjoint `C^{1,γ}` domains would do, since Lemma 7.8 does not need connectedness.
+- **E5, "completely analogous to Theorem 7.1" (18241): gap.** The step from (7.37) to (7.29) as in Theorem 7.1 compares
+  `M_ρ(1_V h)` with `ζ_ρ ∗ 1_V h` in `L̲^{p/2}(V)` on `V = B_1 ∩ U`. For `U = B_2 \ closedBall(e_1/2, 1/2)` the cap `V` has a
+  cusp at `e_1` with `|V ∩ B_R(e_1)| ≈ R^{d+1}`, and the comparison fails for `p ∈ (2, 2 + 2/d)` (ratio `ρ^{-(d+1-dp/2)}`)
+  and at `p = 2 + 2/d` (ratio `≈ log(1/ρ)`). Whether (7.29) itself holds on such a cusped cap is not verified (a margin
+  argument on `B_t ∩ U` with `∂U` transversal to `∂B_t` is plausible).
+- **Route.** The global form `theorem_7_7_global_statement` (not numbered in the book; what (7.56)-(7.57) of Section 7.3 use)
+  is proved first, by the book's Step 2 with `Ũ = U`, `u_1 = u`, where E3, E4 and E5 do not arise; on a bounded Lipschitz `U`
+  the comparison of `M_ρ` with `ζ_ρ ∗` holds by the lower density bound. The local forms (`lemma_7_15_statement`,
+  `theorem_7_7_maximal_statement`, `theorem_7_7_statement`) are deferred; a local route (a local Lemma 7.8 on `B_R(z) ∩ U`
+  with the pattern of Lemma 7.6) is to be ruled on before they are scheduled.
+- **Proofs.** Lemma 7.8 (`lemma_7_8`, `Ch07/Sec02/Lemma78.lean`) by the book's route: the good-λ inequality (7.35) for the
+  Lebesgue measure on `U` with (7.30) (`Ch07/Sec02/GoodLambdaDomain.lean`), with dyadic stopping radii as in Section 7.1, Vitali, the
+  layer cake and the absorption with `f ∧ m`; its constants depend on `(d, p, q, A, C_U)` only. For the global form: bounded Lipschitz
+  domains satisfy (7.30), with the lower bound `|B_r(x) ∩ U| ≥ c min(r, R₀)^d` on `closure U` (`Ch07/Sec02/RelativeDoubling.lean`); the
+  comparison of `M_ρ(1_U h)` with `ζ_ρ ∗ 1_U h` in `L̲^q(U)`, `q > 1` (`Ch07/Sec02/MaximalMollifiedDomain.lean`); the replacement
+  `v_r` on `B_R(x) ∩ U`, by the Dirichlet solution of Section 6.3, and (7.25) on `U` (`Ch07/Sec02/GlobalReplacement.lean`); the
+  Lipschitz estimate for the zero extension at every centre of `U`, interior or at the nearest boundary point with the reabsorption
+  of (7.38) (Remark 3.28; `Ch07/Sec02/BoundaryNear.lean`); the function `f(x) = sup_{r ≥ ρ(x)} r⁻¹ ‖w - (w)_{B_r(x)}‖_{L̲²(B_r(x))}` of
+  Step 2 for `w = 1_U u` (all radii above the scale, no additive term), its measurability and `L²(U)` membership, and (7.38) on
+  `U` by Lemma C.8 at a boundary point of `B_{2r}(x)`, with the reabsorption written as
+  `∫_B w² ≤ (2 + 2/c) ∫_B |w - (w)_B|²` for `w = 0` off `U` and `|B \ U| ≥ c|B|` (the print's display of `{u = 0}` is garbled;
+  `Ch07/Sec02/GlobalSetup.lean`); the bound `‖f‖_{L̲²(U)} ≤ C(d)‖∇u‖_{L̲²(U)}` uniform in the scale, by Sobolev-Poincaré with `2_*` on
+  every ball and the strong maximal bound, and the pointwise bound (7.23) of `f_u - f_v` (`Ch07/Sec02/GlobalFBound.lean`); the
+  approximations `f_{x,r}` with (7.31)-(7.32) in the form of Lemma 7.8: `f_{x,r} = f` when `ρ(x) ≥ 4r`, otherwise `f` of `u + w` with
+  the replacement `w` of (7.25) on `U`, Step 4 on `U` with the interior and boundary Lipschitz estimates
+  (`Ch07/Sec02/GlobalApprox.lean`). With these, (7.37) on `U` (`lemma_7_15_global`) by Lemma 7.8 on `U` for `f` of `1_U u` and
+  `G = (M_ρ(1_U|F|²))^{1/2}`, the `L̲²` bound of `f` and (7.38); and the global form `theorem_7_7_global`
+  (`Ch07/Sec02/TheoremGlobal.lean`).
+- **Other deviations.** Lemma 7.8 on any bounded open `U` with (7.30) (connectedness not needed; a stronger statement), with
+  its hypotheses at radii up to `8 D` for a bound `D ≥ diam U`; the boundary estimate at radii `r ∈ [ρ(z), R]`, `R ≥ ρ(z)`
+  (the print: `r ∈ [εX, R/2]`, `R ≥ 2εX`; equivalent up to the constant by the boundary doubling); the Dirichlet condition
+  `u = 0` on `V ∩ ∂U` as `VanishesOnFrontierWithin` (the zero extension has the zero extension of the gradient as weak
+  gradient in `V`).
+
+## Section 7.3: Theorem 7.16, Proposition 7.17 and Lemma 7.18, statements (`Ch07/Sec03/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **Form.** As in Sections 6.2-7.2 the main statements are deterministic: correctors and flux correctors as data
+  (`CorrectorData a aBar`), and for Theorem 7.16 a positive 2-Lipschitz scale `ρ ≥ ε` (the book's `ε X(·/ε)`, `X ≥ 1`)
+  above which the interior and boundary Lipschitz estimates hold for `a(·/ε)`, the hypotheses of
+  `theorem_7_7_global_statement`. The book's random variables are explicit functions of the corrector data
+  (`lpDirichletTwoScaleY`, `lpBoundaryLayerZ`), and the printed forms with the bounds (7.39), (7.42) and (7.47) are the
+  `_random_statement`s. The rows are proved only by the printed forms; the deterministic forms are library steps.
+- **Exponents.** `p'` with `1/p' = 1/2 - 1/p + 1/q` (`lpTwoScaleExponent`), so that the corrector norms are taken at the
+  Hölder exponent `pq/(q-p)` of `L^q × L^{pq/(q-p)} ⊆ L^p`. `α ≤ 1` (the library norm `sobolevOnePlusNorm`, as in
+  Lemma 6.13). The deterministic Lemma 7.18 and Theorem 7.16 also allow `q = ∞`.
+- **Proposition 7.17 (checked, printed form correct).** The deterministic form needs `ε^α (1 + X_{ε,p'})`, as (6.24): the
+  term `(a^ε - ā)∇(u - ζ_ε ∗ u)` carries no corrector factor, and a laminate with period `ℓε` (`a = (3/2 + ½ sin(2πx₁/(ℓε))) I`,
+  `u` oscillating at the same period) gives a left side `≥ c ℓ^α ε^α` against `ε^α X ≲ ε^α ℓ`. The printed (7.42)-(7.44)
+  need no correction: `Z` is existential, and `C(1 + X)` satisfies (7.42) since a constant is `O_s(C|log ε|^{1/2})` and
+  `O_{2+δ}(C)` for `C` large. `B_2` is the ball of the supremum norm of `Vec d`, a larger set than the Euclidean ball (as in
+  `theorem_7_7_statement`). The statement also asserts that `w^ε` has a weak gradient (the print takes `w^ε ∈ H¹_loc` for
+  granted).
+- **E2 (18350-18355), print slip.** The proof of Proposition 7.17 bounds `‖ζ_ε ∗ ∇u - ∇u‖_{L^p(B_2)}` by
+  `C ε^α ‖∇u‖_{W^{α,p}}` and then by `‖u‖_{W^{1+α,q}}`; `W^{α,q}` does not embed in `W^{α,p}` for fractional `α`. Read
+  `W^{α,q}`: Lemma 6.8 with the exponent `q` and Hölder on a bounded set give the same conclusion.
+- **Lemma 7.18 on `U`.** The left side is `‖ζ_ε ∗ 1_U |∇T_ε|²‖^{1/2}_{L^{p/2}(U)}`, at most the print's
+  `‖ζ_ε ∗ |∇T_ε|²‖^{1/2}_{L^{p/2}(U)}` of (7.48), and it is what the proof of Theorem 7.16 uses ((7.57) has
+  `ζ ∗ 1_U |a^ε ∇T_ε|²`). It uses `∇T_ε` in `U` only, so the layer norms are those of the inner layer of Section 6.3. The
+  passage (7.58) from the scale `ε X(·/ε)` to the scale `ε` (18625-18629, "from the properties of `X`") holds with norms on
+  `U`: a Lipschitz domain has interior density, `∫_U ζ_ε(z - y) dz ≥ c₀(U, d)` for `y ∈ U`, which with Fubini bounds
+  `ζ_ρ ∗ 1_U h` and `M_ρ(1_U h)` on `U` by the maximal function of `1_U · ζ_ε ∗ 1_U h` for `ρ ≥ ε`.
+- **E5 ((7.47), `d = 2`, `α ≤ 1/q`), minor.** The proof's (7.51) gives `R(ε)^β = ε^β |log ε|^{β/2}`, not `ε^β`. Since the
+  binding constraint is then the strict `β < 1/p + α - 1/q`, running the proof with some `β' ∈ (β, 1/p + α - 1/q)` absorbs
+  the logarithm, so (7.47) holds as printed. Where (7.46) allows `β ≤ 1/p - 1/q`, the exponent fed to Lemma 6.14 is
+  `≤ 0` and the trivial bound replaces it; the deterministic form takes `γ ∈ [0, 1/q]`.
+- **E4 ((7.39), `d = 2`, `α = 1/p`), ambiguity of the extracted text.** The brackets of (7.39) are lost in the extraction (as
+  those of (6.37)). The statement puts `α = 1/p` in the first line (`ε^α |log ε|^{1/2}`): the proof's term `ε^α X_{ε,p'}` is
+  of that order there, larger than the second line's `ε^{1/p} |log ε|^{1/(2p)}`. To be checked against the printed page.
+- **`p ∈ (2, ∞)` in Theorem 7.16.** The print has `p ∈ [2, ∞)`. The proof applies Theorem 7.7, which fails at `p = 2`
+  (`theorem_7_7_maximal_statement`); whether (7.41) itself holds at `p = 2` is not decided here.
+- **Theorem 7.16, the printed form.** One choice of correctors for every `ε` (as in Section 6.3); the interior and boundary
+  estimates above the scale `ε X_ε(·/ε)` are hypotheses at each `ε`, their almost sure validity being part of
+  `IsBoundaryLipschitzScale`. `Y_ε` does not depend on the scale. `1 < Λ` as in Theorem 7.7. The domain is a bounded
+  `C^{1,γ}` domain, entering through the boundary scale only, whose existence (`boundaryLipschitzScale_exists_statement`)
+  needs Theorem 3.26 (Section 3.5).
+- **The stochastic input.** `section_7_3_stochastic_input_statement` is not a statement of the book: Section 7.3 uses
+  (6.25) (18382, "as explained in Remark 6.5") on a neighbourhood of `U` and (6.47) on the layer of `U` at the exponent
+  `p'`, for the same correctors, while the Section 6.3 input gives one choice of correctors per set. It bounds
+  `X_{ε,p}(V)` on a bounded `V` and the corrector, flux and corrector-gradient layer norms of `U` for one choice of
+  correctors; `section_6_3_stochastic_input_statement` is its case `V = U`. Its proof is that of the Section 6.3 input.
+- **Other deviations.** `aBar` is a hypothesis of the deterministic forms (as in `theorem_6_11_statement`); the norms of
+  Proposition 7.17 and Lemma 7.18 are unnormalized, that of Theorem 7.16 normalized (as in Theorem 7.7); the domain of
+  Lemma 7.18, unnamed in the print, is a bounded Lipschitz domain; corrector norms are in the lattice form (6.23).
+- **Proofs so far.** The step after (7.57) ("it is easy to see from the properties of `X`"), from the scale `ρ ≥ ε` to the
+  scale `ε` on `U` (`exists_scaleComparison_of_isLipschitzDomain`, `Ch07/Sec03/ScaleComparison.lean`): only `ρ ≥ ε` is used,
+  with the interior density of the Lipschitz domain `U` against the mollifier and Lemma D.4. Lemma 6.9 in `L^{p/2}` form after a
+  second mollification (`exists_eLpNorm_mollifierConv_indicator_sq_mul_mollifierConv_le`,
+  `exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le`, `Ch07/Sec03/LocalTwoScaleBounds.lean`): the norms
+  `‖ζ_ε ∗ (1_L |f ζ_ε ∗ g|²)‖_{L^{p/2}}` and `‖ζ_ε ∗ (1_L |f ∇(ζ_ε ∗ g)|²)‖_{L^{p/2}}` bounded with the lattice norm of `f` at
+  the exponent `qp/(q-p)`, by Lemma 6.9 on the pieces of mesh `ε/2`, Hölder over the pieces and bounded overlap.
+
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
 - Definition 10.2: `QSH.VariationallyRepresents F φ`, with the convexity of `(p, q) ↦ F(p, q)` on
@@ -2957,6 +3085,44 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   over `t` becomes an essential supremum, since `∇u` is defined up to null sets of `Q_{2R}`. The proof
   applies `lemma_8_2_of_weakTimeDerivative` to `ρ_ε ⋆ₜ u` on `Q_{r_ε}`, `r_ε² = 4R² − ε`, bounds its
   energy by that of `u` (Jensen, `integral_euclideanSq_grad_mollify_le`), and lets `ε → 0`.
+
+## Section 8.2: Theorem 8.3 and Lemmas 8.4-8.6, statements (`Ch08/Sec02/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **Form.** Theorem 8.3 is the parabolic analogue of Theorem 2.18 (19040-19047), built with the infinite-volume correctors. As in
+  Section 6.3 the lemmas and (8.21) are deterministic, with correctors as data (`IsCoordinateCorrectorFamily`) and the quantity
+  `E(ε)` explicit (`cauchyDirichletCorrectorError`); the printed (8.13) is `theorem_8_3_random_statement`, and
+  `section_8_2_stochastic_input_statement` is its input from Lemma 3.17 ((3.85), 19474-19476). The parabolic spaces: `H¹_par` with
+  the norm (8.3) (`parH1Norm`), `H¹_par,⊔` as `H¹₀` slices with zero weak initial trace (`IsParabolicDirichletZero`), `W^{1,p}_par`
+  with `∂ₜf = ∇·G` and the norm (8.5) (`IsParabolicW1pData`, `parabolicSobolevNorm`), the residual norm in `L²(I; H⁻¹(U))` as an
+  infimum over representing fields (`parabolicResidualNorm`).
+- **E1, print error: the corrector in (8.14).** With `φ^ε` of (6.17), Lemmas 8.4-8.6 fail: for a layered field, `α(x₁)(1 + φ') ≡ 2`,
+  the correctors are `φ_{e₁} = (x₁ - 1/(2ε))₊` and `φ_{e_j} = 0`, so `E(ε) = 0` on `□₀`, while `εφ^ε ≡ -κ ≠ 0` on `□₀`; for
+  `f(x, t) = x₁` (then `u = f`) the expansion gives `w - u = -κη`, whose `L̲²(I × U)` norm tends to `κ` as `r → 0`, and the right
+  sides of (8.18) and (8.20) tend to `0`. The expansion (8.14) is stated with the corrector of mean zero on `□₀`
+  (`cubeNormalizedCorrector`). Theorem 8.3 is not affected.
+- **E2, gap: the norm in `E(ε)`.** The step (8.19), `‖εφ̃^ε‖_{L̲²(□₀)} ≤ C‖∇φ(·/ε)‖_{H̲⁻¹(□₀)}`, is the Nečas inequality on the cube:
+  Lemma 1.13 bounds the oscillation by the larger `Ĥ̲⁻¹(□₀)` norm, and for gradients the two norms are not comparable (a function
+  equal to `1` near one face and `0` elsewhere). The deterministic forms use the corrector term `‖εφ̃^ε_{e_k}‖_{L̲²(□₀)}` of `E'(ε)`
+  of Theorem 1.17; the printed term is at most `d` times it, and the converse is Nečas. The random (8.13) is unchanged. The
+  deterministic form with the printed `E(ε)` is open (it needs the Nečas inequality on the cube).
+- **E3, print slip ((8.16)).** The right side should be `‖f‖_{H¹_par(I × U)}`, not `‖∇f‖_{L²(I × U)}`: for `f = t - t₀`, `∇f = 0` while
+  `∇u ≢ 0`. The proofs of Lemmas 8.4 and 8.6 use the corrected form. No statement changes.
+- **E4 ((8.17)).** The global Meyers exponent depends on `U`: the deterministic forms carry `δ ≤ δ₀(U, d, Λ)`, and in (8.13) `β`
+  depends on `U`, as in `theorem_2_18`. The book cites (8.17) ([7, Prop. B.2]); it is used only for the constant-coefficient solution
+  `u` (Lemmas 8.4 and 8.6, 19303-19309 and 19446-19453).
+- **`U ⊆ □₀`** instead of the print's `U ⊆ B_{1/2}` (stronger, with the same proof; as Theorem 2.18).
+- **E5 (Hölder step of Lemmas 8.4 and 8.6, 19305 and 19450).** The set is `{η ≠ 1}`, not `{η = 1}` (possibly an extraction artifact).
+- **E6 (flux identity of Lemma 8.6, 19424).** The term is `(1 - η)(a^ε - ā)∇u`.
+- **E7 (Lemma 8.6, the `L²` bound of `w^ε - u`, 19398).** `‖w^ε - u‖_{L²} ≤ C‖∇w^ε - ∇u‖_{L²(I; H⁻¹(U))}` does not hold with `C`
+  independent of `r` (for `g ∈ H¹₀(U)`, `‖∇g‖_{H⁻¹(U)} ≤ √d‖g - (g)_U‖`, which is `O(r^{1/2})` for a cutoff); the proof bounds the
+  term directly.
+- **E9, minor.** Lemma 8.5's chain drops a sign; the first and third bounds of Lemma 8.4 are not sharp; the energy argument uses
+  `∫_I⟨∂ₜz, z⟩ = ½‖z(t₁)‖² ≥ 0` for `z ∈ H¹_par,⊔`, not said.
+- **E10.** The `1 + X` correction of (6.24) does not recur: the term `(1 - η)(a^ε - ā)∇u` is bounded separately by `r^{δ/(4+2δ)}`.
+- **E11.** The passage (8.21) → (8.13) ("the same argument as 1.17 → 2.18") needs a deterministic energy bound for the regime
+  `εX > 1`: for the infinite-volume correctors `E(ε)` has no deterministic bound.
 
 ## Section 8.3 and Lemma 8.9
 
@@ -3238,7 +3404,27 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   and the localized equation for `ζψ` (`AppB/H2Energy.lean`). Difference quotients in `H¹` (`AppB/DifferenceQuotientH1.lean`):
   `‖D_h^k u‖_{L²(V)} ≤ ‖∂_k u‖_{L²(U)}` when `V + t e_k ⊆ U` for `|t| ≤ |h|`, by duality with test functions (dense in `L²` of an open
   set); and the converse, bounded quotients give a weak derivative in `L²` with the same bound, by the Riesz representation of the
-  limit functional.
+  limit functional. The interior estimate (Lemma B.17's role) for a symmetric elliptic field with Lipschitz entries
+  (`AppB/InteriorH2.lean`), by difference quotients of the equation tested with `ζ² D_s^k u`. The half-ball estimate with zero data on
+  the flat part (`AppB/HalfBallH2.lean`, `AppB/HalfBallH2Normal.lean`): tangential quotients keep the boundary condition and bound
+  every second derivative with a tangential direction; the normal one comes from the equation, divided by `B_ii ≥ 1`. The flattening
+  `Φ(x) = Qx − γ((Qx)')e_i` of a `C^{1,1}` chart, measure preserving (`AppB/C11Flattening.lean`): weak gradients and the divergence
+  form equation (a Piola transform) are transported, and so are `H¹₀` and the ellipticity and Lipschitz bounds of the flattened
+  coefficient (`AppB/C11FlatteningH01.lean`) and `W^{2,2}` in both directions (`AppB/C11FlatteningH2.lean`), the last with the product
+  rule for a Lipschitz factor, from Mathlib's Rademacher theorem and integration by parts (`AppB/LipschitzProduct.lean`). A finite
+  cover of `∂U` by `C^{1,1}` chart balls with common constants, an interior piece and a smooth partition of unity
+  (`AppB/C11ChartCover.lean`). The matrix form on bounded `C^{1,1}` domains (`proposition_B_18_matrix_c11`,
+  `AppB/PropositionB18C11.lean`): local `H²` bounds near every point of `Ū`, interior by the ball estimate and at a boundary point by
+  flattening a cutoff `ηψ` of the solution in a chart (the flattened coefficient scaled to coercivity 1) and the half-ball estimate
+  (`AppB/C11LocalH2.lean`); then a finite subcover of `Ū`, the second derivatives patched on overlaps (being a weak derivative is
+  local, by a smooth partition of unity of the support of the test function) and the energy bound of the `H¹₀` problem. The a-priori
+  bound is localized, not the solution (`ζ_jψ` would solve an equation with the extra term `ψA∇ζ_j`). The constant depends on
+  `U`, `d` and `Λ` only. For B.14: the reflection `−3u(x', −x_i) + 4u(x', −x_i/2)` across a coordinate plane, in `H²` of the ball
+  with constant 15 (`AppB/HalfSpaceReflectionH2.lean`). B.14 on bounded `C^{1,1}` domains (`proposition_B_14_H2_c11`,
+  `AppB/ExtensionH2C11.lean`): `Ext u = ζ₀u + Σ_j η_j · E((ζ_j u) ∘ Ψ_j) ∘ Φ_j`, linear in `u`, with `E` the reflection, `Φ_j` the
+  flattening of a chart and `η_j = 1` on the support of the partition function `ζ_j`; the chart sets are preimages of Euclidean balls
+  centred on the flat boundary (the reflection needs a Euclidean ball, while the chart balls of the cover are sup-norm cubes), each
+  chart with its own constants. The hypothesis `2 ≤ d` is not needed.
 - `dual_regularity_convexOrC11_statement`: the regularity (6.78) on bounded convex or `C^{1,1}` domains, from B.18 (matrix form),
   B.14 and the fractional embedding `H¹ ⊆ W^{3/4, p₁}`; with `proposition_6_19_of_dual_regularity` and
   `theorem_6_17_of_dual_regularity` it gives Proposition 6.19 and Theorem 6.17.

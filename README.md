@@ -90,17 +90,17 @@ declaration and module. By chapter:
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 3 | 1 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
+| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 4 | 6 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
-| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 10 |
+| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **131** | **26** |
+| | **Total** | **226** | **132** | **36** |
 
 **Proved.**
 
@@ -131,8 +131,8 @@ declaration and module. By chapter:
 - **Chapter 7.** Theorem 7.1 (the interior Calderón–Zygmund gradient estimates (7.4)-(7.5) for `a(·/ε)` above the minimal scale
   `εX(·/ε)` of Remark 3.13, in the stochastic form of the print with the random factor `O_{s/2}` on both terms of (7.5) and
   `p > 2`, and in the deterministic forms; see CORRESPONDENCE.md), Proposition 7.3 (the interior
-  `W^{1,p}` estimate for coefficients close to a constant matrix) and Lemma 7.6 (the coarsened maximal function of `|∇u|²`
-  above the minimal scale).
+  `W^{1,p}` estimate for coefficients close to a constant matrix), Lemma 7.6 (the coarsened maximal function of `|∇u|²`
+  above the minimal scale) and Lemma 7.8 (the global Calderón–Zygmund lemma on a domain with the doubling condition (7.30)).
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
   10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
