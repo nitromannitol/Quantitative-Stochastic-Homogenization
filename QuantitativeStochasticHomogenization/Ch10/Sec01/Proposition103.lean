@@ -277,7 +277,9 @@ theorem proposition_10_3_attained (U : Set (Vec d)) {u : Vec d → ℝ} {G : Vec
   · rintro E ⟨g, -, -, rfl⟩
     exact a.representativeDefect_nonneg U G g
 
-/-- **Proposition 10.3**: `u ∈ H¹(U)` solves `-∇·(a∇u) = u*` in `U` if and only if the set of
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the direct method (a minimizer `g` of (10.12)), then (10.10) and (10.11) at it (AKM 24474-24488) replaced by a minimizing sequence and a quantitative form of (10.11) converging to `a∇u` in `L²(U)`; the printed step is correct.
+
+**Proposition 10.3**: `u ∈ H¹(U)` solves `-∇·(a∇u) = u*` in `U` if and only if the set of
 (10.12) is nonempty and its infimum is `0`. In this case the infimum is attained at `g = a∇u`
 (`proposition_10_3_attained`). -/
 theorem proposition_10_3 (U : Set (Vec d)) {u : Vec d → ℝ} {G : Vec d → Vec d}

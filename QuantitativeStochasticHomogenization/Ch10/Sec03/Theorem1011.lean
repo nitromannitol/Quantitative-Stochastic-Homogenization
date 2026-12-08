@@ -627,7 +627,9 @@ theorem theorem_10_11_of_expected_decay (d : ℕ) (Λ : ℝ) :
     exact (hmain.of_le (measurable_abs_blockJ_sub_const n X Xs _
       (C * (3 : ℝ) ^ (-((n : ℝ) * α * η)))) (fun a => sub_le_sub_left hA _)).mono_scale hθ
 
-/-- **Theorem 10.11**, from Lemma 10.16 and the iteration that follows it. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the passage to the limit matrix: `τ_n ≤ C3^{-nα}`, (2.44) makes `Ā_n` converge to `Ã`, (2.46) and (2.56) give (2.63) for `Ã`, Lemma 10.12 identifies `Ã` (AKM 4759-4790, transposed) replaced by the Loewner sandwich `Ā_n ≤ Ā ≤ E[A(□_n)]` from the monotone limits and a completed square (`integral_blockJ_effective_le`); the printed step is correct.
+
+**Theorem 10.11**, from Lemma 10.16 and the iteration that follows it. -/
 theorem theorem_10_11 (d : ℕ) (Λ : ℝ) : theorem_10_11_statement d Λ :=
   theorem_10_11_of_expected_decay d Λ (expected_blockJ_decay_of_lemma_10_16 d Λ (lemma_10_16_holds d))
 

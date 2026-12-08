@@ -41,7 +41,9 @@ noncomputable def coarseStarInv : _root_.Homogenization.BlockMat d :=
 noncomputable def coarseStar : _root_.Homogenization.BlockMat d :=
   _root_.Homogenization.Book.Ch02.coarseStarredBlockMatrix D (a.toCGCoeffOn D)
 
-/-- **Lemma 10.10, (10.41)**: `J(D, X, X*) = ½ X·A(D)X + ½ X*·A*(D)⁻¹X* - X·X*`. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the proof of Lemma 2.2 carried over: (10.45) by `S + tT`, uniqueness from (10.46), linearity, `J = ⨍½S·AS` quadratic, (10.42)-(10.43) as (2.13)-(2.14), the bounds by the affine competitor and Young (AKM 3664-3767) replaced by citations of the coarse-graining library for (10.45), uniqueness and (10.41), perturbations in `X*` and `X` for the averages, and pointwise bounds; the printed step is correct.
+
+**Lemma 10.10, (10.41)**: `J(D, X, X*) = ½ X·A(D)X + ½ X*·A*(D)⁻¹X* - X·X*`. -/
 theorem lemma_10_10_quadratic (p q qs ps : Vec d) :
     a.doubleJ D p q qs ps =
       (1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (p, q)
