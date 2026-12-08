@@ -563,20 +563,29 @@ theorem integral_euclideanSq_gradient_constantCoefficientPotential_le {f : Vec d
     (hf : ContDiff ℝ (⊤ : ℕ∞) f) (hfc : HasCompactSupport f) :
     ∫ x, euclideanSq (gradient (constantCoefficientPotential a f) x) ≤
       ∫ x, euclideanSq (f x) := by
-  have hu := contDiff_constantCoefficientPotential hd hsym ha hf hfc
-  have hGk : ∀ k, Continuous fun x => gradient (constantCoefficientPotential a f) x k :=
+  set u : Vec d → ℝ := constantCoefficientPotential a f
+  set G : Vec d → Vec d := gradient u
+  have hu : ContDiff ℝ (⊤ : ℕ∞) u := contDiff_constantCoefficientPotential hd hsym ha hf hfc
+  have hGk : ∀ k, Continuous fun x => G x k :=
     fun k => continuous_coordinateDerivative (hu.of_le (by simp)) k
-  have hG2 : ∀ k, Integrable fun x => gradient (constantCoefficientPotential a f) x k ^ 2 :=
+  have hG2 : ∀ k, Integrable fun x => G x k ^ 2 :=
     integrable_sq_coordinateDerivative_constantCoefficientPotential hd hsym ha hf hfc
   have hfk : ∀ k, Continuous fun x => f x k := fun k => (contDiff_pi.1 hf k).continuous
-  have hf2 : ∀ k, Integrable fun x => f x k ^ 2 := fun k =>
-    ((hfk k).pow 2).integrable_of_hasCompactSupport
-      ((hasCompactSupport_apply_of hfc k).comp_left (g := fun r : ℝ => r ^ 2) (by simp))
+  have hf2 : ∀ k, Integrable fun x => f x k ^ 2 := fun k => by
+    have hc : HasCompactSupport fun x => f x k * f x k :=
+      (hasCompactSupport_apply_of hfc k).mul_left
+    have hI : Integrable fun x => f x k * f x k :=
+      ((hfk k).mul (hfk k)).integrable_of_hasCompactSupport hc
+    simpa only [sq] using hI
   obtain ⟨R, C₀, C₁, hR, hC₀, hC₁, hdec⟩ :=
     exists_decay_constantCoefficientPotential hd hsym ha hf hfc
-  exact integral_euclideanSq_le_of_integral_dot_flux_eq_zero ha hGk hfk hG2 hf2
-    (integral_dot_flux_eq_zero_of_decay hd hu hfk (integrable_dot_flux hGk hfk hG2 hf2)
-      (hasWeakDivergence_constantCoefficientPotential hd hsym ha hf hfc) hR hC₀ hC₁ hdec)
+  have hF : Integrable fun x => dot (a.mulVec (G x) - f x) (G x) :=
+    integrable_dot_flux hGk hfk hG2 hf2
+  have hJ : HasWeakDivergence Set.univ (fun x => a.mulVec (G x) - f x) (fun _ => 0) :=
+    hasWeakDivergence_constantCoefficientPotential hd hsym ha hf hfc
+  have hF0 : ∫ x, dot (a.mulVec (G x) - f x) (G x) = 0 :=
+    integral_dot_flux_eq_zero_of_decay (u := u) hd hu hfk hF hJ hR hC₀ hC₁ hdec
+  exact integral_euclideanSq_le_of_integral_dot_flux_eq_zero ha hGk hfk hG2 hf2 hF0
 
 end Energy
 
@@ -920,7 +929,8 @@ theorem integral_mul_coordinateDerivative_eq_zero_of_veryWeak {g : Vec d → ℝ
     simpa using this
   set T2 : ℝ → ℝ := fun ρ => K ^ 2 * 4 ^ d * ((ρ ^ d)⁻¹ * ρ⁻¹ ^ 2)
   have hT2 : Tendsto T2 atTop (𝓝 0) := by
-    have h1 := tendsto_inv_atTop_zero.comp (tendsto_pow_atTop hd.ne')
+    have h1 : Tendsto (fun ρ : ℝ => (ρ ^ d)⁻¹) atTop (𝓝 0) :=
+      tendsto_inv_atTop_zero.comp (tendsto_pow_atTop hd.ne')
     have h2 : Tendsto (fun ρ : ℝ => ρ⁻¹ ^ 2) atTop (𝓝 0) := by
       have := (tendsto_inv_atTop_zero : Tendsto (fun ρ : ℝ => ρ⁻¹) atTop (𝓝 0)).pow 2
       simpa using this
