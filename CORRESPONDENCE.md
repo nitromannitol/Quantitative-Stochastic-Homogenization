@@ -3893,3 +3893,16 @@ side is $O(L^{-2})$.
   constructed on smooth compactly supported fields; the extension to `L²` (by density, from (5.47)) is not done here. The decay
   `|u(x)| ≤ C|x|^{1-d}‖f‖₁`, `|∇u(x)| ≤ C|x|^{-d}‖f‖₁`, `|∇²u(x)| ≤ C|x|^{-d-1}‖f‖₁` for `|x| ≥ 2R` (`supp f ⊆ B_R`), with an extra
   factor `R|x|^{-1}` in the first two when `∫ f = 0`, `C = C(d, ā)`, is the form used in (5.140).
+
+## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
+
+- `lemma_3_17` reads the book's "X_s as in Theorem 3.8" as a scale for Theorem 3.8 (i)₁ that also dominates the scale of
+  Proposition 3.2 used in the proof of (3.89): the statement asserts, above `X_s`, the conclusion of `theorem_3_8_i_one` (exponent
+  `δ`, prefactor `A`) and (3.13) of `proposition_3_2`. The library has no single scale for all `k` of Theorem 3.8; the book's
+  wording follows once Theorem 3.8 is complete. The proof takes `X_s = max(R, X_{3.2})`, with `R` the common scale of
+  `lemma_3_17_first_order_common_scale`.
+- (3.85) is the sum of the four norms (the oscillation as `‖φ_e - (φ_e)_{B_r}‖_{L̲²(B_r)}`; the vector `Ĥ⁻¹` norm is the sum over
+  components, equivalent to the book's up to `C(d)`); (3.87) is a random variable `Y ≥ sup_e ‖∇φ_e‖_{L̲²(B₁)}` with
+  `Y ≤ O_{2+ε}(D)`. `β, C, ε, D` depend on `(d, Λ)` only; the prefactor `A` of (i)₁ depends on `s`, as in `theorem_3_8_i_one`.
+- As in the earlier forms, `X_s` is chosen after the corrector package `S : HomogenizationData P` (the correctors are those of
+  `S.linearize`, `φ_e = Σᵢ eᵢ φ_{eᵢ}`); the (i)₁ and (3.13) clauses do not involve `S`, and corrector gradients are a.s. unique.
