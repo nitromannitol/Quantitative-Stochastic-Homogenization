@@ -17,7 +17,10 @@ field `a`, there are correctors `φ_k, Dφ_k ∈ H¹(□_m)` with `∇·(a(e_k +
 the normalized norms scale as `‖ε φ(·/ε)‖_{L̲²(ε□_m)} = ε ‖φ‖_{L̲²(□_m)}`
 (`scalarRms_rescaled`) and `‖f(·/ε)‖_{H̲⁻¹(ε□_m)} ≤ ε ‖f‖_{H̲⁻¹(□_m)}`
 (`negativeSobolevOneNorm_comp_inv_smul_le`), the `H̲⁻¹` norm is at most the `Ĥ̲⁻¹` norm, and
-`ε ≤ 3 · 3^{-m}`.
+`ε ≤ 3 · 3^{-m}`. The same correctors also have `E'(ε) ≤ C(d, Λ)`, the analogue of the fact
+`E(m) ≤ C(d, Λ)` used in the proof of Theorem 2.18: the maximizer and its flux are bounded in
+`L̲²(□_m)` by `C J^{1/2} ≤ C`, so `‖φ_k‖_{L̲²(□_m)}` and the flux error in `Ĥ⁻¹(□_m)` are at most
+`C 3^m` (`exists_correctors`), and `ε 3^m ≤ 3`.
 -/
 
 open MeasureTheory Filter Set
@@ -110,7 +113,8 @@ is `C` such that for every law `P`, every `ā` and every scale `m` there is a ra
 `E'(ε) ≤ C (3^{-2mα(d-s)} + (3^{-m} Y(a))²)`. The random variable depends on the scale only, so
 that countably many of them can be summed over the scales. -/
 theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
-    ∃ α : ℝ, 0 < α ∧ α ≤ 1 / d ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
+    ∃ α : ℝ, 0 < α ∧ α ≤ 1 / d ∧ ∃ CE : ℝ, 0 ≤ CE ∧
+      ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
       ∀ P : Measure (GeneralCoefficientField d Λ), GeneralLawHypotheses P →
       ∀ abar : Mat d, IsEffectiveMatrix P abar → ∀ m : ℕ,
       ∃ Y : GeneralCoefficientField d Λ → ℝ,
@@ -122,10 +126,11 @@ theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
               (fun x => (a x).mulVec (unitVector k + Dφ k x)) (fun _ => 0)) ∧
             generalTwoScaleDeviation a abar ε φ Dφ ≤
               ENNReal.ofReal (C * (((3 : ℝ) ^ triadicScale ε)⁻¹ ^ (2 * α * ((d : ℝ) - s)) +
-                (((3 : ℝ) ^ triadicScale ε)⁻¹ * Y a) ^ 2)) := by
+                (((3 : ℝ) ^ triadicScale ε)⁻¹ * Y a) ^ 2)) ∧
+            generalTwoScaleDeviation a abar ε φ Dφ ≤ ENNReal.ofReal CE := by
   have hd0 : 0 < d := by omega
-  obtain ⟨α, hα0, hα1, hmain⟩ := exists_correctors (Λ := Λ) hd
-  refine ⟨α, hα0, hα1, fun s hs hsd => ?_⟩
+  obtain ⟨α, hα0, hα1, Cd, hCd, hmain⟩ := exists_correctors (Λ := Λ) hd
+  refine ⟨α, hα0, hα1, 36 * d * Cd ^ 2, by positivity, fun s hs hsd => ?_⟩
   obtain ⟨C₀, hC₀, h⟩ := hmain s hs hsd
   have hdC : (0 : ℝ) ≤ 72 * d * C₀ ^ 2 := by positivity
   refine ⟨C₀ + 72 * d * C₀ ^ 2, by positivity, fun P hP abar hrep m => ?_⟩
@@ -133,8 +138,44 @@ theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
   refine ⟨Y, hY.mono_scale (mul_le_mul_of_nonneg_right (by linarith) (by positivity)), hY0,
     fun a ε hε hε1 hεm => ?_⟩
   subst hεm
-  choose φ Dφ hH1 hdiv _ hflux hrms using hex a
-  refine ⟨φ, Dφ, hH1, hdiv, ?_⟩
+  choose φ Dφ hH1 hdiv _ hflux hrms hdetf hdetr using hex a
+  -- `E'(ε) ≤ C(d, Λ)`: `‖φ_k‖_{L̲²(□_m)}` and the flux error in `Ĥ⁻¹(□_m)` are at most
+  -- `C 3^m`, and `ε ≤ 3 · 3^{-m}`
+  have hε3 : ε * (3 : ℝ) ^ triadicScale ε ≤ 3 := by
+    have h3 : ((3 : ℝ) ^ triadicScale ε)⁻¹ * (3 : ℝ) ^ triadicScale ε = 1 :=
+      inv_mul_cancel₀ (by positivity)
+    calc ε * (3 : ℝ) ^ triadicScale ε
+        ≤ 3 * ((3 : ℝ) ^ triadicScale ε)⁻¹ * (3 : ℝ) ^ triadicScale ε :=
+          mul_le_mul_of_nonneg_right (three_pow_triadicScale_bounds hε hε1).2.le (by positivity)
+      _ = 3 := by rw [mul_assoc, h3, mul_one]
+  have hEc : generalTwoScaleDeviation a abar ε φ Dφ ≤ ENNReal.ofReal (36 * d * Cd ^ 2) := by
+    have hterm : ∀ k, (ENNReal.ofReal (scalarRms volume (ε • triadicCube d (triadicScale ε))
+          (fun x => ε * φ k (ε⁻¹ • x))) +
+        vectorNegativeSobolevOneNorm 2 (ε • triadicCube d (triadicScale ε))
+          (fun x => (a (ε⁻¹ • x)).mulVec (unitVector k + Dφ k (ε⁻¹ • x)) -
+            abar.mulVec (unitVector k))) ^ 2 ≤ ENNReal.ofReal (36 * Cd ^ 2) := fun k => by
+      have hB : (0 : ℝ) ≤ Cd * (3 : ℝ) ^ triadicScale ε := mul_nonneg hCd (by positivity)
+      refine (generalTwoScaleDeviation_term_le hd0 hε k hB (hdetr k)
+        (le_add_self.trans (hdetf k))).trans (ENNReal.ofReal_le_ofReal ?_)
+      have h0 : 0 ≤ 2 * ε * (Cd * (3 : ℝ) ^ triadicScale ε) :=
+        mul_nonneg (mul_nonneg zero_le_two hε.le) hB
+      have h6 : 2 * ε * (Cd * (3 : ℝ) ^ triadicScale ε) ≤ 6 * Cd := by
+        calc 2 * ε * (Cd * (3 : ℝ) ^ triadicScale ε)
+            = 2 * Cd * (ε * (3 : ℝ) ^ triadicScale ε) := by ring
+          _ ≤ 2 * Cd * 3 := mul_le_mul_of_nonneg_left hε3 (by linarith)
+          _ = 6 * Cd := by ring
+      calc (2 * ε * (Cd * (3 : ℝ) ^ triadicScale ε)) ^ 2 ≤ (6 * Cd) ^ 2 :=
+            pow_le_pow_left₀ h0 h6 2
+        _ = 36 * Cd ^ 2 := by ring
+    unfold generalTwoScaleDeviation
+    calc _ ≤ ∑ _k : Fin d, ENNReal.ofReal (36 * Cd ^ 2) :=
+          Finset.sum_le_sum fun k _ => hterm k
+      _ = ENNReal.ofReal (36 * d * Cd ^ 2) := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+            ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg d)]
+          congr 1
+          ring
+  refine ⟨φ, Dφ, hH1, hdiv, ?_, hEc⟩
   obtain ⟨m, hm⟩ : ∃ m : ℕ, m = triadicScale ε := ⟨_, rfl⟩
   rw [← hm] at hflux hrms ⊢
   obtain ⟨x, hx⟩ : ∃ x : ℝ, x = α * ((d : ℝ) - s) := ⟨_, rfl⟩

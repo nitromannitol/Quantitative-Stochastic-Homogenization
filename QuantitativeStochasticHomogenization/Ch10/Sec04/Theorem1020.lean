@@ -14,7 +14,9 @@ every law satisfying (0.10)-(0.11) and the matrix `ā` of Lemma 10.17, a random 
 
 The proof is that of Theorem 2.18 (`theorem_2_18_of_theorem_1_17`, `theorem_2_18_of_isLipschitzDomain`):
 the correctors of Section 10.4 for the scale `m(ε)` (`exists_generalTwoScaleDeviation_le`) bound
-`E'(ε)`; the deterministic bound of `exists_dirichlet_bound_general` holds for every `r ∈ (0, 1)`;
+`E'(ε)` by `C(ε^{α(d-s)} + (3^{-m}Y_m)²)` and by `C(d, Λ)`; with the latter, the analogue of the
+book's "`E(m) ≤ C(d, Λ)`", the deterministic bound (2.73) of `exists_dirichlet_bound_general`
+holds for every `r ∈ (0, 1)`;
 and the random variable `X` of `exists_random_rate_general`, built from the countably many random
 variables `3^{-m} Y_m`, gives `r` at each scale. There is no energy density term, so the div-curl
 lemma is not used.
@@ -67,9 +69,9 @@ theorem theorem_10_20 (d : ℕ) (Λ : ℝ) : theorem_10_20_statement d Λ := by
     · have h0 := h (unitVector ⟨0, by omega⟩)
       rw [euclideanSq_unitVector] at h0
       exact one_ne_zero h0
+  obtain ⟨α, hα, hα1, CE, hCE, h8⟩ := TwoScale.exists_generalTwoScaleDeviation_le (Λ := Λ) hd
   obtain ⟨β₁, K, hβ₁, hβ₁1, hK, hdet⟩ :=
-    TwoScale.exists_dirichlet_bound_general hd hΛ hUL hU hδ
-  obtain ⟨α, hα, hα1, h8⟩ := TwoScale.exists_generalTwoScaleDeviation_le (Λ := Λ) hd
+    TwoScale.exists_dirichlet_bound_general hd hΛ hUL hU hδ hCE
   obtain ⟨β, hβ, hrate⟩ := TwoScale.exists_random_rate_general (Λ := Λ) hd hα hα1 hβ₁ hβ₁1
   refine ⟨β, hβ, fun s hs hsd => ?_⟩
   have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
@@ -91,7 +93,7 @@ theorem theorem_10_20 (d : ℕ) (Λ : ℝ) : theorem_10_20_statement d Λ := by
   filter_upwards [hae] with a ha
   intro ε hε hε1 f F hf uε u gε g h1 h2 h3 h4
   obtain ⟨r, hr0, hr1, hrb⟩ := ha (triadicScale ε)
-  obtain ⟨φ, Dφ, hH1, hdiv, hE⟩ := hcor (triadicScale ε) a ε hε hε1 rfl
+  obtain ⟨φ, Dφ, hH1, hdiv, hE, hEC⟩ := hcor (triadicScale ε) a ε hε hε1 rfl
   -- the bound of `E'(ε)^{1/2}`
   obtain ⟨V, hV⟩ : ∃ V : ℝ, V = ((3 : ℝ) ^ triadicScale ε)⁻¹ * Y (triadicScale ε) a := ⟨_, rfl⟩
   have hV0' : 0 ≤ V := by rw [hV]; exact hV0 _ _
@@ -119,28 +121,23 @@ theorem theorem_10_20 (d : ℕ) (Λ : ℝ) : theorem_10_20_statement d Λ := by
                 rw [mul_pow, Real.sq_sqrt hC₈.le]
                 nlinarith [mul_nonneg hTm0 hV0']
             _ = _ := Real.sqrt_sq hw0
-  have hmain := hdet P hP abar hrep' a ε hε hε1 φ Dφ hH1 hdiv _ hw0 hEw f F hf uε u gε g h1 h2 h3
-    h4 r hr0 hr1
+  have hmain := hdet P hP abar hrep' a ε hε hε1 φ Dφ hH1 hdiv hEC _ hw0 hEw f F hf uε u gε g h1 h2
+    h3 h4 r hr0 hr1
   refine hmain.trans ?_
   -- the real inequality
   have hTm' : Tm = (3 : ℝ) ^ (-((triadicScale ε : ℝ) * (α * ((d : ℝ) - (s + d) / 2)))) := by
     rw [hTm, inv_three_pow_rpow_eq]
-  have hR : r ^ (-(2 + (d : ℝ) / 2)) ≤ r ^ (-(4 + (d : ℝ))) :=
-    Real.rpow_le_rpow_of_exponent_ge hr0 hr1.le (by linarith)
-  have hR0 : 0 ≤ r ^ (-(2 + (d : ℝ) / 2)) := Real.rpow_nonneg hr0.le _
   have hrb' : K * r ^ β₁ + K * Real.sqrt C₈ * r ^ (-(4 + (d : ℝ))) * (Tm + V) ≤
       C * ((3 : ℝ) ^ (-((triadicScale ε : ℝ) * (β * ((d : ℝ) - s)))) +
         (3 : ℝ) ^ (-((triadicScale ε : ℝ) * s)) * X a) := by
     rw [hTm', hV]
     exact hrb
-  have hK1 : K * (r ^ β₁ + r ^ (-(2 + (d : ℝ) / 2)) * (Real.sqrt C₈ * (Tm + V))) ≤
-      K * r ^ β₁ + K * Real.sqrt C₈ * r ^ (-(4 + (d : ℝ))) * (Tm + V) := by
-    have h0 : 0 ≤ K * Real.sqrt C₈ * (Tm + V) := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hR h0]
+  have hK1 : K * (r ^ β₁ + r ^ (-(4 + (d : ℝ))) * (Real.sqrt C₈ * (Tm + V))) ≤
+      K * r ^ β₁ + K * Real.sqrt C₈ * r ^ (-(4 + (d : ℝ))) * (Tm + V) := le_of_eq (by ring)
   have hds : 0 ≤ β * ((d : ℝ) - s) := mul_nonneg hβ.le (by linarith)
   have hb1 := three_rpow_neg_triadicScale_le hε hε1 hds
   have hb2 := three_rpow_neg_triadicScale_le hε hε1 hs.le
-  have hreal : K * (r ^ β₁ + r ^ (-(2 + (d : ℝ) / 2)) * (Real.sqrt C₈ * (Tm + V))) ≤
+  have hreal : K * (r ^ β₁ + r ^ (-(4 + (d : ℝ))) * (Real.sqrt C₈ * (Tm + V))) ≤
       C * (ε ^ (β * ((d : ℝ) - s)) + X a * ε ^ s) := by
     refine hK1.trans (hrb'.trans (mul_le_mul_of_nonneg_left (add_le_add hb1 ?_) hC.le))
     rw [mul_comm]
