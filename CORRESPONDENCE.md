@@ -3408,8 +3408,9 @@ Statements approved by the coordinator after an independent review. Book lines a
   `(∇(η²(u − ū)), ∑_j ∂_j(η²T_ij))` gives `lemma_10_8_scale`, the statement on triadic cubes used in Section 10.3.
 - Lemma 10.14 (`Ch10/Sec03/Lemma1014.lean`): one variance, as in the statement; the averages of `S` are
   `A*(□_m)⁻¹X* − X` by (10.43), and the proof is that of Lemma 2.13 (comparison with the subcube averages by Lemma 10.13,
-  independence of opposite corner subcubes, the recursion `σ_{m+1} ≤ (1 − 9⁻ᵈ)σ_m + Cτ_m`).
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  independence of opposite corner subcubes, then (2.40) as printed: the triangle inequality for `var^{1/2}` gives
+  `σ_{n+1} ≤ θσ_n + (2Cτ_n)^{1/2}` with `θ = (1 − 2·9⁻ᵈ)^{1/2}` (`sqrt_pairVariance_succ_le`, `n ≥ 1`), iterated from
+  `σ_1 ≤ C` (`le_of_sqrt_recursion`) and squared with Cauchy-Schwarz (`sq_sum_le_geom`); `3^{-κ} = θ`).
 - Lemma 10.16 (`Ch10/Sec03/Lemma1016.lean`), with `X* = Ā_n X` as printed. The `Ĥ⁻¹` estimate of `S(·, □_{n+1})` used in its
   proof (`hatNegativeEstimate_holds`, the analogue of Lemma 2.15) bounds the lower integral `∫⁻` of the squared `Ĥ⁻¹` norm,
   through a measurable integrable majorant, so that no measurable choice of the maximizers is needed. `J(□_n, X, Ā_nX)`
