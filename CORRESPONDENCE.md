@@ -3017,7 +3017,11 @@ Statements approved by the coordinator after an independent review. Book lines a
   second mollification (`exists_eLpNorm_mollifierConv_indicator_sq_mul_mollifierConv_le`,
   `exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le`, `Ch07/Sec03/LocalTwoScaleBounds.lean`): the norms
   `‖ζ_ε ∗ (1_L |f ζ_ε ∗ g|²)‖_{L^{p/2}}` and `‖ζ_ε ∗ (1_L |f ∇(ζ_ε ∗ g)|²)‖_{L^{p/2}}` bounded with the lattice norm of `f` at
-  the exponent `qp/(q-p)`, by Lemma 6.9 on the pieces of mesh `ε/2`, Hölder over the pieces and bounded overlap.
+  the exponent `qp/(q-p)`, by Lemma 6.9 on the pieces of mesh `ε/2`, Hölder over the pieces and bounded overlap. With these,
+  `proposition_7_17` (`Ch07/Sec03/Proposition717.lean`: the pointwise bound of `F^ε`, Young's inequality for the mollifier and Lemma 6.8
+  at the exponent `q` for the first term (E2), the second-mollification bound for the corrector term) and `lemma_7_18`
+  (`Ch07/Sec03/Lemma718.lean`: (7.50) squared on the inner layer, the second-mollification bounds on the layer, the layer norms at `p'`
+  and Lemma 6.14 with `β = γ`; `q = ∞` included).
 
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
