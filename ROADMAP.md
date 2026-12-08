@@ -574,6 +574,6 @@ Module `AppE/ParabolicGreenFunctions.lean` (proofs in `AppE/ReverseHolderImprove
 | Proposition E.3 |  | not started |
 | Lemma E.4 |  | not started |
 | Lemma E.5 |  | not started |
-| Lemma E.6 |  | proved (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
+| Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
 | Lemma E.7 |  | not started |
 | Lemma E.8 |  | not started |
