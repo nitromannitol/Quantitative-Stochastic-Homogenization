@@ -12,8 +12,12 @@ Section 2.1, Lemma 2.2, (2.11)–(2.17), for a bounded open convex nonempty set 
   `coarseDualMatrix a U = a*(U)`, its inverse. The book obtains the quadratic form (2.20) from (2.18)
   and (2.19); here the parallelogram identity of `μ*(U, ·) = J(U, 0, ·)` comes from the same two
   facts (`dualEnergy_parallelogram`).
-* (2.11): `Id ≤ a*(U) ≤ a(U) ≤ Λ Id` (`le_coarseDualMatrix`, `coarseDualMatrix_le_coarseMatrix`),
-  with the book's Step 3: the bound `μ*(U, q) ≤ ½|q|²` and (2.4) at `q = a*(U)p`.
+* (2.11), following the printed proof (Step 3): `a(U) ≤ Λ Id` is Lemma 1.1; `a*(U) ≤ a(U)` is (2.4)
+  and (2.12) at `q = a*(U)p` (`coarseDualMatrix_le_coarseMatrix`); for `Id ≤ a*(U)`
+  (`le_coarseDualMatrix`), (2.14) gives `q·a*⁻¹(U)q = ⨍_U q·∇v(·, U, 0, q)`, Young's inequality with
+  `a⁻¹` and (2.19) give `½ q·a*⁻¹(U)q ≤ ½ ⨍_U q·a⁻¹q ≤ ½|q|²`
+  (`dot_coarseDualInvMatrix_le_setAverage_inv`, `dot_coarseDualInvMatrix_le`). The average of
+  the matrix `a⁻¹` in the book, `q·(⨍_U a⁻¹)q`, is written as the average `⨍_U q·a⁻¹q`.
 * (2.12) `dualityDefect_eq_coarseMatrix`, (2.13) `coarseMatrix_mulVec_eq`, (2.14)
   `coarseDualInvMatrix_mulVec_eq`, (2.15) `dualityDefect_le_sum_of_partition`; (2.16) and (2.17)
   are in `DefectMaximizer.lean`.
@@ -111,6 +115,62 @@ theorem isDualMaximizer_zero (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo 
   simp only [euclideanSq, dot, Pi.zero_apply, mul_zero, Finset.sum_const_zero] at h
   exact le_antisymm (dualEnergy_nonneg a hU0 hU 0) h
 
+/-- **Young's inequality with `A⁻¹`** (Step 3 of Lemma 2.2): for a symmetric `A ≥ Id`,
+`q·g ≤ ½ q·A⁻¹q + ½ g·Ag`, and `0 ≤ q·A⁻¹q ≤ |q|²`. -/
+theorem dot_le_inv_young {A : Mat d} (hA : A.transpose = A)
+    (hA1 : ∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ)) (q g : Vec d) :
+    dot q g ≤ (1 / 2 : ℝ) * dot q (A⁻¹.mulVec q) + (1 / 2 : ℝ) * dot g (A.mulVec g) ∧
+      0 ≤ dot q (A⁻¹.mulVec q) ∧ dot q (A⁻¹.mulVec q) ≤ euclideanSq q := by
+  have hdet : IsUnit A.det := by
+    refine (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.mulVec_injective_iff_isUnit.mp ?_)
+    intro x y hxy
+    have h := hA1 (x - y)
+    rw [Matrix.mulVec_sub, hxy, sub_self] at h
+    simp only [dot, Pi.zero_apply, mul_zero, Finset.sum_const_zero] at h
+    exact sub_eq_zero.mp (_root_.Homogenization.vecNormSq_eq_zero
+      (le_antisymm h (euclideanSq_nonneg _)))
+  set s := A⁻¹.mulVec q
+  have hs : A.mulVec s = q := by
+    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
+  -- `s·Ag = g·As = g·q`
+  have hsym : dot s (A.mulVec g) = dot g q := by
+    rw [dot_mulVec_comm_of_symm hA s g, hs]
+  have h1 : 0 ≤ dot (s - g) (A.mulVec (s - g)) := (euclideanSq_nonneg _).trans (hA1 _)
+  have h2 := hA1 s
+  have h0 := euclideanSq_nonneg s
+  have h3 := euclideanSq_nonneg (q - s)
+  rw [hs] at h2
+  simp only [euclideanSq, dot_eq_dotProduct, Matrix.mulVec_sub, dotProduct_sub,
+    sub_dotProduct, hs] at h0 h1 h2 h3 hsym ⊢
+  have c1 : g ⬝ᵥ q = q ⬝ᵥ g := dotProduct_comm _ _
+  have c2 : s ⬝ᵥ q = q ⬝ᵥ s := dotProduct_comm _ _
+  refine ⟨by linarith, by linarith, by linarith⟩
+
+/-- `x ↦ q·a(x)⁻¹q` is integrable on a set of finite measure. -/
+theorem integrable_dot_inv_mulVec (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hU : volume U ≠ ⊤) (q : Vec d) :
+    Integrable (fun x => dot q ((a x)⁻¹.mulVec q)) (volume.restrict U) := by
+  have := isFiniteMeasure_restrict.mpr hU
+  -- `q·M⁻¹q = (det M)⁻¹ q·adj(M)q`, a measurable function of the entries
+  let F : (Fin d → Fin d → ℝ) → ℝ := fun m =>
+    (Matrix.det (Matrix.of m))⁻¹ * dot q ((Matrix.of m).adjugate.mulVec q)
+  have hA : Continuous fun m : Fin d → Fin d → ℝ => Matrix.of m := continuous_id
+  have hF : Measurable F :=
+    (hA.matrix_det.measurable.inv).mul
+      (continuous_const.dotProduct (hA.matrix_adjugate.matrix_mulVec continuous_const)).measurable
+  have hE : AEMeasurable (fun x => fun i j => a x i j) (volume.restrict U) :=
+    aemeasurable_pi_iff.mpr fun i => aemeasurable_pi_iff.mpr fun j =>
+      (a.locally_integrable i j).aestronglyMeasurable.restrict.aemeasurable
+  have hm : AEStronglyMeasurable (fun x => dot q ((a x)⁻¹.mulVec q)) (volume.restrict U) := by
+    refine (hF.comp_aemeasurable hE).aestronglyMeasurable.congr (Eventually.of_forall fun x => ?_)
+    show (Matrix.det (a x))⁻¹ * dot q ((a x).adjugate.mulVec q) = dot q ((a x)⁻¹.mulVec q)
+    simp only [dot_eq_dotProduct, Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_mulVec,
+      dotProduct_smul, smul_eq_mul]
+  refine (integrable_const (euclideanSq q)).mono' hm (Eventually.of_forall fun x => ?_)
+  obtain ⟨-, h0, h⟩ := dot_le_inv_young (a.symmetric x) (fun ξ => (a.elliptic x ξ).1) q 0
+  rw [Real.norm_eq_abs, abs_of_nonneg h0]
+  exact h
+
 section Matrices
 
 variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
@@ -130,14 +190,6 @@ theorem dualEnergy_eq_coarseDualInvMatrix (q : Vec d) :
     (M := 1 / 2) (by norm_num) (fun q => ?_) q
   rw [abs_of_nonneg (dualEnergy_nonneg a hU0 hU q)]
   exact dualEnergy_le a hU0 hU q
-
-theorem dot_coarseDualInvMatrix_le (q : Vec d) :
-    dot q ((coarseDualInvMatrix a U).mulVec q) ≤ euclideanSq q := by
-  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
-  have h := dualEnergy_le a hU0 hU q
-  rw [dualEnergy_eq_coarseDualInvMatrix a hUo hUb hUc hne] at h
-  linarith
 
 /-- `q·a*⁻¹(U)q ≥ Λ⁻¹|q|²`, from (2.4) at `p = Λ⁻¹q` and `μ(U, p) ≤ ½Λ|p|²`. -/
 theorem inv_mul_le_dot_coarseDualInvMatrix (q : Vec d) :
@@ -183,28 +235,6 @@ theorem coarseDualMatrix_transpose : (coarseDualMatrix a U).transpose = coarseDu
 
 theorem inv_coarseDualMatrix : (coarseDualMatrix a U)⁻¹ = coarseDualInvMatrix a U :=
   Matrix.nonsing_inv_nonsing_inv _ (isUnit_det_coarseDualInvMatrix a hUo hUb hUc hne)
-
-/-- **`Id ≤ a*(U)`**, (2.11). -/
-theorem le_coarseDualMatrix (p : Vec d) :
-    euclideanSq p ≤ dot p ((coarseDualMatrix a U).mulVec p) := by
-  have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
-  set M := coarseDualInvMatrix a U
-  set s := (coarseDualMatrix a U).mulVec p
-  have hMs : M.mulVec s = p := coarseDualInvMatrix_mulVec_coarseDualMatrix_mulVec a hUo hUb hUc hne p
-  have h0 := inv_mul_le_dot_coarseDualInvMatrix a hUo hUb hUc hne (p - s)
-  have hnn : 0 ≤ Λ⁻¹ * euclideanSq (p - s) :=
-    mul_nonneg (inv_nonneg.mpr hΛ.le) (euclideanSq_nonneg _)
-  have e : dot (p - s) (M.mulVec (p - s)) = dot p (M.mulVec p) - dot p (M.mulVec s) -
-      dot s (M.mulVec p) + dot s (M.mulVec s) := by
-    simp only [dot_eq_dotProduct, Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct]
-    ring
-  have hsym := dot_mulVec_comm_of_symm (coarseDualInvMatrix_transpose a hUo hUb hUc hne) s p
-  rw [e, hsym, hMs] at h0
-  have hle := dot_coarseDualInvMatrix_le a hUo hUb hUc hne p
-  have hc : dot s p = dot p s := dot_comm' s p
-  change dot p p ≤ dot p s
-  change dot p (M.mulVec p) ≤ dot p p at hle
-  linarith
 
 /-- **`a*(U) ≤ a(U)`**, (2.11): (2.4) at `q = a*(U)p`. -/
 theorem coarseDualMatrix_le_coarseMatrix (p : Vec d) :
@@ -282,6 +312,88 @@ theorem coarseDualInvMatrix_mulVec_eq {q : Vec d} {v : Vec d → ℝ} {g : Vec d
   have h2 : dot e (M.mulVec q) = ⨍ x in U, g x i := by linarith
   rw [← h2]
   exact (dot_unitVector_left i _).symm
+
+/-- **Step 3, the lower bound for `a*(U)`, following the printed proof**: by (2.14),
+`q·a*⁻¹(U)q = ⨍_U q·∇v(·, U, 0, q)`; by Young's inequality,
+`q·∇v ≤ ½ q·a⁻¹q + ½ ∇v·a∇v`; by (2.19), `⨍_U ½ ∇v·a∇v = J(U, 0, q) = μ*(U, q) = ½ q·a*⁻¹(U)q`.
+Hence `½ q·a*⁻¹(U)q ≤ ½ ⨍_U q·a⁻¹q` (the book's `½ q·(⨍_U a⁻¹)q`). -/
+theorem dot_coarseDualInvMatrix_le_setAverage_inv (q : Vec d) :
+    dot q ((coarseDualInvMatrix a U).mulVec q) ≤ ⨍ x in U, dot q ((a x)⁻¹.mulVec q) := by
+  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
+  have := isFiniteMeasure_restrict.mpr hU
+  obtain ⟨v, g, hmax⟩ := exists_isDefectMaximizer a hUo hUb hUc hne 0 q
+  have hg := hmax.1.1.2.1
+  have hgi : ∀ i, Integrable (fun x => g x i) (volume.restrict U) := fun i =>
+    (hg.eval i).integrable one_le_two
+  have hqg : Integrable (fun x => dot q (g x)) (volume.restrict U) := by
+    simp only [dot]
+    exact integrable_finsetSum _ fun i _ => (hgi i).const_mul (q i)
+  -- (2.14): `q·a*⁻¹(U)q = ⨍_U q·∇v(·, U, 0, q)`
+  have hX : dot q ((coarseDualInvMatrix a U).mulVec q) = ⨍ x in U, dot q (g x) := by
+    rw [coarseDualInvMatrix_mulVec_eq a hUo hUb hUc hne hmax]
+    simp only [dot, setAverage_eq, smul_eq_mul]
+    rw [integral_finsetSum _ fun i _ => (hgi i).const_mul (q i), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [integral_const_mul]
+    ring
+  -- (2.19): `⨍_U ½ ∇v·a∇v = J(U, 0, q) = μ*(U, q) = ½ q·a*⁻¹(U)q`
+  have h19 := hmax.dualityDefect_eq hUb hU0
+  rw [dualityDefect_zero_left a hU0 hU hΛ, dualEnergy_eq_coarseDualInvMatrix a hUo hUb hUc hne]
+    at h19
+  -- Young's inequality with `a⁻¹`
+  have hY : ∀ x, dot q (g x) ≤ (1 / 2 : ℝ) * dot q ((a x)⁻¹.mulVec q) +
+      (1 / 2 : ℝ) * dot (g x) ((a x).mulVec (g x)) := fun x =>
+    (dot_le_inv_young (a.symmetric x) (fun ξ => (a.elliptic x ξ).1) q (g x)).1
+  have hai := integrable_dot_inv_mulVec a hU q
+  have hgg := (integrable_dot_mulVec a U hg).const_mul (1 / 2 : ℝ)
+  have hint : ∫ x in U, dot q (g x) ≤ ∫ x in U, ((1 / 2 : ℝ) * dot q ((a x)⁻¹.mulVec q) +
+      (1 / 2 : ℝ) * dot (g x) ((a x).mulVec (g x))) :=
+    integral_mono hqg ((hai.const_mul (1 / 2 : ℝ)).add hgg) hY
+  rw [integral_add (hai.const_mul _) hgg, integral_const_mul] at hint
+  have hpos : 0 < (volume.real U)⁻¹ := inv_pos.mpr (ENNReal.toReal_pos hU0 hU)
+  have hm := mul_le_mul_of_nonneg_left hint hpos.le
+  simp only [setAverage_eq, smul_eq_mul] at hX h19 ⊢
+  rw [← hX] at hm
+  nlinarith
+
+/-- **`q·a*⁻¹(U)q ≤ |q|²`**, Step 3 as printed: `½ q·a*⁻¹(U)q ≤ ½ q·(⨍_U a⁻¹)q ≤ ½|q|²`, the
+last step by `a⁻¹ ≤ Id` (`dot_le_inv_young`). -/
+theorem dot_coarseDualInvMatrix_le (q : Vec d) :
+    dot q ((coarseDualInvMatrix a U).mulVec q) ≤ euclideanSq q := by
+  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have := isFiniteMeasure_restrict.mpr hU
+  refine (dot_coarseDualInvMatrix_le_setAverage_inv a hUo hUb hUc hne q).trans ?_
+  have hb := integral_mono (integrable_dot_inv_mulVec a hU q) (integrable_const (euclideanSq q))
+    fun x => (dot_le_inv_young (a.symmetric x) (fun ξ => (a.elliptic x ξ).1) q 0).2.2
+  rw [← setAverage_const hU0 hU (euclideanSq q)]
+  simp only [setAverage_eq, smul_eq_mul]
+  exact mul_le_mul_of_nonneg_left hb (inv_nonneg.mpr measureReal_nonneg)
+
+/-- **`Id ≤ a*(U)`**, (2.11): "which gives the desired lower bound for `a*(U)`", from
+`a*⁻¹(U) ≤ Id` (`dot_coarseDualInvMatrix_le`) and `a*⁻¹(U) > 0`. -/
+theorem le_coarseDualMatrix (p : Vec d) :
+    euclideanSq p ≤ dot p ((coarseDualMatrix a U).mulVec p) := by
+  have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
+  set M := coarseDualInvMatrix a U
+  set s := (coarseDualMatrix a U).mulVec p
+  have hMs : M.mulVec s = p := coarseDualInvMatrix_mulVec_coarseDualMatrix_mulVec a hUo hUb hUc hne p
+  have h0 := inv_mul_le_dot_coarseDualInvMatrix a hUo hUb hUc hne (p - s)
+  have hnn : 0 ≤ Λ⁻¹ * euclideanSq (p - s) :=
+    mul_nonneg (inv_nonneg.mpr hΛ.le) (euclideanSq_nonneg _)
+  have e : dot (p - s) (M.mulVec (p - s)) = dot p (M.mulVec p) - dot p (M.mulVec s) -
+      dot s (M.mulVec p) + dot s (M.mulVec s) := by
+    simp only [dot_eq_dotProduct, Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct]
+    ring
+  have hsym := dot_mulVec_comm_of_symm (coarseDualInvMatrix_transpose a hUo hUb hUc hne) s p
+  rw [e, hsym, hMs] at h0
+  have hle := dot_coarseDualInvMatrix_le a hUo hUb hUc hne p
+  have hc : dot s p = dot p s := dot_comm' s p
+  change dot p p ≤ dot p s
+  change dot p (M.mulVec p) ≤ dot p p at hle
+  linarith
 
 omit hUc in
 /-- **(2.13)**: `a(U)p = -⨍_U a∇v(·, U, p, 0)` for the maximizer `v(·, U, p, 0)` of (2.9), from
