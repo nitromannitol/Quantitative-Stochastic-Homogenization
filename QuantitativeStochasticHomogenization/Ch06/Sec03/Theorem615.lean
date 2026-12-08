@@ -31,7 +31,18 @@ noncomputable section
 
 namespace QSH
 
-/-- **Theorem 6.15** (6.57), deterministic form. -/
+/-- ROUTE DEVIATION (erratum E-a): Theorem 6.15 has no printed proof (Exercise 6.16, AKM 16647);
+the proof follows that of Theorem 6.11, whose Step 2 bounds the pairing
+`∫_U ∇z^ε·a^ε∇w^ε − ∫_U ∇z^ε·ā∇u` by `C ‖∇z^ε‖_{L²(U)} ‖∇·a^ε∇w^ε − ∇·ā∇u‖_{H⁻¹(B₁)}`
+(AKM 16591–16596), which needs `U ⊆ B₁`. Replacement: the energy step
+(`eLpNorm_gradient_sub_le_flux_add_skewFlux_of_isW1p`) pairs with `F^ε` in `L²(U)`, and `F^ε` is
+bounded by (6.35) on `U` (`eLpNorm_twoScaleFlux_le_twoScaleXOn`, `twoScaleXOn U`).
+
+ROUTE DEVIATION (erratum E-b): the bound of the flux term "by Theorem 6.4" (AKM 16603–16612) uses
+(6.24) with the factor `X_{ε,p}`; the bound proved is with the factor `1 + X_{ε,p}(U)` (erratum
+(6.24), see `theorem_6_4_statement`), which the first summand of `neumannTwoScaleX` carries.
+
+**Theorem 6.15** (6.57), deterministic form. -/
 theorem theorem_6_15 : theorem_6_15_statement := by
   intro d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hU hb
   have hα1' : α < 1 := by linarith

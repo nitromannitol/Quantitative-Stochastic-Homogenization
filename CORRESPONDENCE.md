@@ -957,6 +957,8 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   above, the bound of `F^ε` in `L²(U)` by `C ε^α (1 + X_{ε,p}(U))‖u‖`, and the layer bound of `η rowDiv M + M∇η` by
   `boundaryLayerBound` of the flux layer norm and of `1 + X²_ε` (the computation of Lemma 6.13 with `φ` replaced by `S` and `|∇φ|`
   by `1 + |∇φ|`, from (6.6) and `|ā| ≤ Λ`); the two summands of `neumannTwoScaleX`.
+  Route deviation, erratum E-a (the pairing through `‖F^ε‖_{L²(U)}`, not `H⁻¹(B₁)`) and route deviation, erratum E-b (the
+  factor `1 + X_{ε,p}` of (6.24)); `DEVIATIONS.md`.
 - **(6.37), `d = 2`, `α = 1/2`**: the interval brackets are not in the text source. The statement puts `α = 1/2` in the first
   line, `ε^α |log ε|^{1/2}` (`dirichletTwoScaleRate`), which is what the proof gives (AKM 16572–16580: at `α = 1/2` the term
   `ε^α X_{ε,p}` of (6.56) is `ε^{1/2}|log ε|^{1/2}` by (6.25)). If the print puts `α = 1/2` in the second line, the claimed
