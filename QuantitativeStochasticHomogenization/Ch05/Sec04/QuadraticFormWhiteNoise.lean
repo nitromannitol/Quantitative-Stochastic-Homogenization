@@ -29,7 +29,7 @@ is `∫ f(x) W(x, p, q) dx` of (5.76). We prove:
 -/
 
 open MeasureTheory ProbabilityTheory Filter Complex
-open scoped ENNReal NNReal InnerProductSpace RealInnerProductSpace
+open scoped ENNReal NNReal InnerProductSpace RealInnerProductSpace Matrix
 
 noncomputable section
 
@@ -82,21 +82,18 @@ theorem pairVec_add (p q p' q' : Vec d) :
     pairVec (p + p') (q + q') = pairVec p q + pairVec p' q' := by
   ext i
   refine Fin.addCases (fun i => ?_) (fun i => ?_) i <;>
-    simp only [pairVec, Fin.append_left, Fin.append_right, Pi.add_apply, Pi.sub_apply,
-      Pi.smul_apply]
+    simp only [pairVec, Fin.append_left, Fin.append_right, Pi.add_apply]
 
 theorem pairVec_sub (p q p' q' : Vec d) :
     pairVec (p - p') (q - q') = pairVec p q - pairVec p' q' := by
   ext i
   refine Fin.addCases (fun i => ?_) (fun i => ?_) i <;>
-    simp only [pairVec, Fin.append_left, Fin.append_right, Pi.add_apply, Pi.sub_apply,
-      Pi.smul_apply]
+    simp only [pairVec, Fin.append_left, Fin.append_right, Pi.sub_apply]
 
 theorem pairVec_smul (t : ℝ) (p q : Vec d) : pairVec (t • p) (t • q) = t • pairVec p q := by
   ext i
   refine Fin.addCases (fun i => ?_) (fun i => ?_) i <;>
-    simp only [pairVec, Fin.append_left, Fin.append_right, Pi.add_apply, Pi.sub_apply,
-      Pi.smul_apply]
+    simp only [pairVec, Fin.append_left, Fin.append_right, Pi.smul_apply]
 
 /-- `c(tp, tq) = t² c(p, q)` (5.75). -/
 theorem quadCoeff_smul_smul (t : ℝ) (p q : Vec d) :
@@ -154,7 +151,7 @@ variable {μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ)}
 theorem integrable_entry_mul_entry (hμ : IsGaussianQuadraticForm μ) (i j i' j' : Fin (d + d)) :
     Integrable (fun M : Fin (d + d) → Fin (d + d) → ℝ => M i j * M i' j')
       (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := by
-  haveI := hμ.1
+  have := hμ.1
   have h (a b : Fin (d + d)) : MemLp (fun M : Fin (d + d) → Fin (d + d) → ℝ => M a b) 2
       (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := by
     let L : StrongDual ℝ (Fin (d + d) → Fin (d + d) → ℝ) :=
@@ -181,7 +178,7 @@ theorem inner_toEuclideanLin_quadFormCovariance (hμ : IsGaussianQuadraticForm �
         M (quadIndex l).1 (quadIndex l).2) := by
     intro M
     simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, star_trivial,
-      WithLp.ofLp_toLp, Finset.sum_mul_sum]
+      Finset.sum_mul_sum]
     refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
     ring
   simp_rw [h]
@@ -206,7 +203,7 @@ theorem quadFormCovariance_posSemidef (hμ : IsGaussianQuadraticForm μ) :
   · have e : star x ⬝ᵥ (quadFormCovariance μ) *ᵥ x = ⟪WithLp.toLp 2 x,
         Matrix.toEuclideanLin (quadFormCovariance μ) (WithLp.toLp 2 x)⟫ := by
       rw [inner_toEuclideanLin_eq_sum]
-      simp only [dotProduct, Matrix.mulVec, star_trivial, Finset.mul_sum, WithLp.ofLp_toLp]
+      simp only [dotProduct, Matrix.mulVec, star_trivial, Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
       ring
     rw [e, inner_toEuclideanLin_quadFormCovariance hμ]
@@ -282,9 +279,8 @@ theorem integral_inner_toEuclideanLin_sum (K : Matrix (Fin n) (Fin n) ℝ) {ι :
   change ⟪∑ k, t k • g k, T.compLpₗ 2 volume (∑ l, t l • g l)⟫ = _
   simp only [map_sum, map_smul, sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right,
     ContinuousLinearMap.compLpₗ_apply]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun l _ => ?_
+  conv_lhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
   ring
 
 /-- The law of a finite linear combination `Σ t_k W(g_k)`: centred Gaussian with variance
@@ -300,12 +296,14 @@ theorem IsVectorWhiteNoise.map_sum (hW : IsVectorWhiteNoise d n P K W) {ι : Typ
 /-- For `K ≥ 0`, the covariance matrix `(∫ ⟪g_k, K g_l⟫)_{kl}` is positive semidefinite. -/
 theorem posSemidef_integral_inner_toEuclideanLin (hK : K.PosSemidef) {ι : Type*} [Fintype ι]
     (g : ι → Lp (EuclideanSpace ℝ (Fin n)) 2 (volume : Measure (Fin d → ℝ))) :
-    Matrix.PosSemidef fun k l => ∫ x, ⟪g k x, Matrix.toEuclideanLin K (g l x)⟫ := by
-  have hsymm := Matrix.isHermitian_iff_isSymmetric.1 hK.1
+    Matrix.PosSemidef
+      ((fun k l => ∫ x, ⟪g k x, Matrix.toEuclideanLin K (g l x)⟫) : Matrix ι ι ℝ) := by
+  have hsymm := Matrix.isSymmetric_toEuclideanLin_iff.2 hK.1
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun t => ?_
-  · ext k l
-    simp only [Matrix.conjTranspose_apply, star_trivial]
+  · refine Matrix.IsHermitian.ext fun k l => ?_
+    rw [star_trivial]
     refine integral_congr_ae (ae_of_all _ fun x => ?_)
+    dsimp only
     rw [← hsymm, real_inner_comm]
   · have h := integral_inner_toEuclideanLin_sum (d := d) K t g
     have hq : ∑ k, ∑ l, t k * t l * ∫ x, ⟪g k x, Matrix.toEuclideanLin K (g l x)⟫ =
@@ -341,19 +339,21 @@ theorem IsVectorWhiteNoise.integral_cexp_sum (hW : IsVectorWhiteNoise d n P K W)
 `K ≥ 0`: `(W(g_k))_k` is the centred Gaussian vector with covariance `(∫ ⟪g_k, K g_l⟫)_{kl}`
 (Definition 5.5). -/
 theorem IsVectorWhiteNoise.map_eq_multivariateGaussian (hW : IsVectorWhiteNoise d n P K W)
-    (hK : K.PosSemidef) {ι : Type*} [Fintype ι]
+    (hK : K.PosSemidef) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (g : ι → Lp (EuclideanSpace ℝ (Fin n)) 2 (volume : Measure (Fin d → ℝ))) :
     P.map (fun o => WithLp.toLp 2 fun k => W (g k) o) =
       multivariateGaussian 0 fun k l => ∫ x, ⟪g k x, Matrix.toEuclideanLin K (g l x)⟫ := by
   have hmeas : Measurable (fun o => WithLp.toLp 2 fun k => W (g k) o) :=
-    (WithLp.measurable_toLp 2 _).comp (measurable_pi_lambda _ fun k => hW.1 (g k))
+    (WithLp.measurable_toLp 2 _).comp (measurable_pi_iff.2 fun k => hW.1 (g k))
+  have hS := posSemidef_integral_inner_toEuclideanLin (d := d) hK g
+  set S : Matrix ι ι ℝ := fun k l => ∫ x, ⟪g k x, Matrix.toEuclideanLin K (g l x)⟫ with hSdef
+  have : IsProbabilityMeasure (multivariateGaussian (0 : EuclideanSpace ℝ ι) S) := inferInstance
   refine Measure.ext_of_charFun (funext fun t => ?_)
-  rw [charFun_multivariateGaussian (posSemidef_integral_inner_toEuclideanLin hK g),
+  rw [charFun_multivariateGaussian hS,
     charFun_apply, integral_map hmeas.aemeasurable (by fun_prop)]
   have e : ∀ o, ⟪WithLp.toLp 2 (fun k => W (g k) o), t⟫ = ∑ k, t.ofLp k * W (g k) o := by
     intro o
-    simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, star_trivial,
-      WithLp.ofLp_toLp]
+    simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, star_trivial]
   simp_rw [e]
   rw [hW.integral_cexp_sum hK t.ofLp g, inner_zero_right]
   congr 1
@@ -474,7 +474,7 @@ theorem integrable_entry {μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) �
     (hμ : IsGaussianQuadraticForm μ) (i j : Fin (d + d)) :
     Integrable (fun M : Fin (d + d) → Fin (d + d) → ℝ => M i j)
       (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := by
-  haveI := hμ.1
+  have := hμ.1
   let L : StrongDual ℝ (Fin (d + d) → Fin (d + d) → ℝ) :=
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (d + d) => ℝ) j).comp
       (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (d + d) => Fin (d + d) → ℝ) i)
@@ -489,14 +489,14 @@ theorem WhiteNoise.IsVectorWhiteNoise.map_quadNoiseTest_eq_map_quadFormValue
     (f : Lp ℝ 2 (volume : Measure (Vec d))) (p q : Vec d) :
     P.map (W (quadNoiseTest f p q)) =
       (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)).map fun M => ‖f‖ * quadFormValue M p q := by
-  haveI := hμ.1
+  have := hμ.1
   let L : StrongDual ℝ (Fin (d + d) → Fin (d + d) → ℝ) := LinearMap.toContinuousLinearMap
     { toFun := fun M => ‖f‖ * quadFormValue M p q
       map_add' := fun M N => by
         simp only [quadFormValue, Pi.add_apply, mul_add, add_mul, Finset.sum_add_distrib]
       map_smul' := fun a M => by
         simp only [quadFormValue, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, RingHom.id_apply]
-        refine congrArg _ (Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_)
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
         ring }
   have hL : (fun M => ‖f‖ * quadFormValue M p q) = ⇑L := rfl
   have hmean : ∫ M, L M ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) = 0 := by
@@ -523,7 +523,8 @@ vector with covariance `(∫ f_k f_l) E[Q(p_k, q_k) Q(p_l, q_l)]`. -/
 theorem WhiteNoise.IsVectorWhiteNoise.map_quadNoiseTest_eq_multivariateGaussian
     {μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ)} (hμ : IsGaussianQuadraticForm μ)
     (hW : WhiteNoise.IsVectorWhiteNoise d ((d + d) * (d + d)) P (quadFormCovariance μ) W)
-    {ι : Type*} [Fintype ι] (f : ι → Lp ℝ 2 (volume : Measure (Vec d))) (p q : ι → Vec d) :
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → Lp ℝ 2 (volume : Measure (Vec d)))
+    (p q : ι → Vec d) :
     P.map (fun o => WithLp.toLp 2 fun k => W (quadNoiseTest (f k) (p k) (q k)) o) =
       multivariateGaussian 0 fun k l => (∫ x, f k x * f l x) *
         ∫ M, quadFormValue M (p k) (q k) * quadFormValue M (p l) (q l)

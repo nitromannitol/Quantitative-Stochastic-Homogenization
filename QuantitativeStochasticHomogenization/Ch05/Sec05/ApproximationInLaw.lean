@@ -32,11 +32,11 @@ theorem abs_integral_sub_le_of_lipschitz {P : Measure Ω} [IsProbabilityMeasure 
     |∫ ω, F (X ω) ∂P - ∫ ω, F (X' ω) ∂P| ≤
       L * ε + C * P.real {ω | ε < dist (X ω) (X' ω)} := by
   rcases isEmpty_or_nonempty E with hE | ⟨⟨x₀⟩⟩
-  · haveI : IsEmpty Ω := ⟨fun ω => hE.elim (X ω)⟩
-    simp [Measure.eq_zero_of_isEmpty P] at *
+  · have : IsEmpty Ω := ⟨fun ω => hE.elim (X ω)⟩
+    exact (IsProbabilityMeasure.ne_zero P (Measure.eq_zero_of_isEmpty P)).elim
   have hC : 0 ≤ C := dist_nonneg.trans (hFC x₀ x₀)
   have hint {Y : Ω → E} (hY : AEMeasurable Y P) : Integrable (fun ω => F (Y ω)) P := by
-    refine Integrable.of_bound (hFL.continuous.comp_aemeasurable hY).aestronglyMeasurable
+    refine Integrable.of_bound (hFL.continuous.measurable.comp_aemeasurable hY).aestronglyMeasurable
       (‖F x₀‖ + C) (ae_of_all _ fun ω => ?_)
     have := hFC (Y ω) x₀
     rw [Real.dist_eq] at this
@@ -58,19 +58,19 @@ theorem abs_integral_sub_le_of_lipschitz {P : Measure Ω} [IsProbabilityMeasure 
       calc dist (F (X ω)) (F (X' ω)) ≤ L * dist (X ω) (X' ω) := hFL.dist_le_mul _ _
         _ ≤ L * ε := by gcongr
         _ ≤ L * ε + C * T.indicator 1 ω := le_add_of_nonneg_right h2
+  have hT1 : Integrable (fun ω => C * T.indicator 1 ω) P :=
+    ((integrable_const (1 : ℝ)).indicator (measurableSet_toMeasurable P S)).const_mul C
   have hT : Integrable (fun ω => (L : ℝ) * ε + C * T.indicator 1 ω) P :=
-    (integrable_const _).add ((integrable_const (1 : ℝ)).indicator
-      (measurableSet_toMeasurable P S) |>.const_mul C)
+    (integrable_const _).add hT1
   rw [← integral_sub (hint hX) (hint hX')]
   calc |∫ ω, F (X ω) - F (X' ω) ∂P|
       ≤ ∫ ω, |F (X ω) - F (X' ω)| ∂P := abs_integral_le_integral_abs
     _ ≤ ∫ ω, (L * ε + C * T.indicator 1 ω) ∂P :=
         integral_mono ((hint hX).sub (hint hX')).abs hT hbound
     _ = L * ε + C * P.real S := by
-        rw [integral_add (integrable_const _) (((integrable_const (1 : ℝ)).indicator
-          (measurableSet_toMeasurable P S)).const_mul C), integral_const_mul,
-          integral_indicator_one (measurableSet_toMeasurable P S), integral_const]
-        simp [T, measureReal_def, measure_toMeasurable]
+        rw [integral_add (integrable_const _) hT1, integral_const, integral_const_mul,
+          integral_indicator_one (measurableSet_toMeasurable P S)]
+        simp [measureReal_def, measure_toMeasurable]
 
 /-- **Approximation in law** ([26, Theorem 3.2], used for (5.144)-(5.145)): if
 `X_{r,m} → Y_m` in law as `r → ∞` for every `m`, `Y_m → Y` in law as `m → ∞`, and
@@ -85,12 +85,16 @@ theorem tendstoInDistribution_of_approx {l : Filter ι} [l.IsCountablyGenerated]
       atTop (𝓝 0)) :
     TendstoInDistribution Xr l Z (fun _ => P) ν' := by
   refine ⟨hXr, hY.aemeasurable_limit, ?_⟩
-  rw [tendsto_iff_forall_lipschitz_integral_tendsto]
+  suffices ∀ (F : E → ℝ) (_ : ∃ C : ℝ, ∀ x y, dist (F x) (F y) ≤ C) (_ : ∃ L, LipschitzWith L F),
+      Tendsto (fun r => ∫ x, F x ∂(P.map (Xr r))) l (𝓝 (∫ x, F x ∂(ν'.map Z))) by
+    exact tendsto_iff_forall_lipschitz_integral_tendsto.2 this
   rintro F ⟨C, hFC⟩ ⟨L, hFL⟩
-  have hYF := (tendsto_iff_forall_lipschitz_integral_tendsto.1 hY.tendsto) F ⟨C, hFC⟩ ⟨L, hFL⟩
-  have hXF m := (tendsto_iff_forall_lipschitz_integral_tendsto.1 (hX m).tendsto) F ⟨C, hFC⟩
-    ⟨L, hFL⟩
-  simp only [ProbabilityMeasure.coe_mk] at hYF hXF ⊢
+  have hYF : Tendsto (fun m => ∫ x, F x ∂((ν m).map (Y m))) atTop
+      (𝓝 (∫ x, F x ∂(ν'.map Z))) :=
+    (tendsto_iff_forall_lipschitz_integral_tendsto.1 hY.tendsto) F ⟨C, hFC⟩ ⟨L, hFL⟩
+  have hXF (m : ℕ) : Tendsto (fun r => ∫ x, F x ∂(P.map (X r m))) l
+      (𝓝 (∫ x, F x ∂((ν m).map (Y m)))) :=
+    (tendsto_iff_forall_lipschitz_integral_tendsto.1 (hX m).tendsto) F ⟨C, hFC⟩ ⟨L, hFL⟩
   rw [Metric.tendsto_nhds]
   intro η hη
   set ε := η / (4 * (L + 1))
