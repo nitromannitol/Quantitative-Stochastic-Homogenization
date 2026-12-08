@@ -217,12 +217,14 @@ u = ψ on ∂⊔(I × U). (E.12) Then we have, for every (t, x) ∈ I × U and r
 
 `I = (t₀, t₁)`. The boundary condition on the parabolic boundary
 `∂⊔(I × U) = ([t₀, t₁] × ∂U) ∪ ({t₀} × U)` is `u - ψ ∈ H¹_par,⊔(I × U)`
-(`IsParabolicDirichletZero`). The constant is chosen after `I` and `U` and before `β`, as printed
+(`IsParabolicDirichletZero`). `U` is bounded: (8.2), to which the statement refers for `H¹_par`,
+defines `H¹_par(I × U)` for a bounded Lipschitz domain `U` (AKM.txt 18748–18754). The constant is chosen after `I` and `U` and before `β`, as printed
 ("for each … I … and … U, a constant C(U, d, Λ)"). On the left, `u` is an a.e. class: its
 `L^∞` norm and Hölder seminorm are the essential ones (`essSupNorm`,
 `essParabolicHolderSeminorm`); `ψ ∈ C^{0,β}_par` is given at every point. -/
 def propositionE3_statement (d : ℕ) (Λ : ℝ) : Prop :=
   ∃ γ : ℝ, 0 < γ ∧ ∀ (t₀ t₁ : ℝ) (U : Set (Vec d)), t₀ < t₁ → IsLipschitzDomain U →
+    Bornology.IsBounded U →
     ∃ C : ℝ, ∀ β ∈ Ioc (0 : ℝ) 1, ∀ (a : CoefficientField d Λ)
       (ψ u : PDE.ParH1Function U (Ioo t₀ t₁)),
       IsParabolicHolder β (U ×ˢ Ioo t₀ t₁) ψ.toFun →
@@ -314,8 +316,11 @@ lim_{t→0} ∫_{Rd} u(t, x) f(x) dx = f(y). (E.33)"
 The `t > 0` fixed in the first sentence plays no role (the estimates hold for every `t > 0`). The
 exponent `β(d, Λ)` and the constant, a function `C : ℝ → ℝ` of `α`, are chosen before `a` and `y`.
 `u` has spatial gradient `Du`, which is the weak gradient of `u(t, ·)` at every `t > 0` (needed for
-(E.31) to be a statement at every `t`). In (E.28), `H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` is taken on the
-open set `ℝ^d \ B̄_ε(y)` (the sphere is a null set). In (E.32) `f ∈ L¹(ℝ^d)` is as printed (the
+(E.31) to be a statement at every `t`). In (E.28), the two `H¹_par` memberships on unbounded sets are
+local, as (8.2) defines `H¹_par(I × U)` only for bounded `U` (AKM.txt 18748–18754): on every
+`B_R(y) × [t₀, t₁]` with `ε² < t₀ < t₁`, and on every `(B_R(y) \ B̄_ε(y)) × (0, t₁]`, with the closed
+Euclidean ball `B̄_ε(y)` (the sphere is a null set). (A global membership would fail for `d ≤ 2`:
+`‖Φ(t)‖²_{L²} = (8πt)^{-d/2}` is not integrable at `t = ∞`.) In (E.32) `f ∈ L¹(ℝ^d)` is as printed (the
 weighted condition is then automatic); Proposition E.1 needs (E.33) for `f ∈ L¹_loc`. -/
 def lemmaE8_statement (d : ℕ) (Λ : ℝ) : Prop :=
   ∃ β ∈ Ioo (0 : ℝ) 1, ∃ C : ℝ → ℝ, ∀ (a : CoefficientField d Λ) (y : Vec d),
@@ -326,10 +331,13 @@ def lemmaE8_statement (d : ℕ) (Λ : ℝ) : Prop :=
       (∀ t : ℝ, 0 < t → HasWeakGradient univ (PDE.parSlice u t) (PDE.parSlice Du t)) ∧
       -- (E.28)
       (∀ ε : ℝ, 0 < ε →
-        (∃ v : PDE.ParH1Function (univ : Set (Vec d)) (Ioi (ε ^ 2)),
-          ∀ z ∈ (univ : Set (Vec d)) ×ˢ Ioi (ε ^ 2), v.toFun z = u z ∧ v.grad z = Du z) ∧
-        (∃ v : PDE.ParH1Function (Metric.closedBall y ε)ᶜ (Ioi 0),
-          ∀ z ∈ (Metric.closedBall y ε)ᶜ ×ˢ Ioi 0, v.toFun z = u z ∧ v.grad z = Du z) ∧
+        (∀ R : ℝ, 0 < R → ∀ t₀ t₁ : ℝ, ε ^ 2 < t₀ → t₀ < t₁ →
+          ∃ v : PDE.ParH1Function (ball y R) (Icc t₀ t₁),
+            ∀ z ∈ ball y R ×ˢ Icc t₀ t₁, v.toFun z = u z ∧ v.grad z = Du z) ∧
+        (∀ R : ℝ, 0 < R → ∀ t₁ : ℝ, 0 < t₁ →
+          ∃ v : PDE.ParH1Function (ball y R \ {x : Vec d | euclideanNorm (x - y) ≤ ε}) (Ioc 0 t₁),
+            ∀ z ∈ (ball y R \ {x : Vec d | euclideanNorm (x - y) ≤ ε}) ×ˢ Ioc 0 t₁,
+              v.toFun z = u z ∧ v.grad z = Du z) ∧
         IsParabolicHolder β ((univ ×ˢ Ioi 0) \ (ball y ε ×ˢ Ioo 0 (ε ^ 2))) u) ∧
       (∀ t : ℝ, 0 < t →
         -- (E.29)
