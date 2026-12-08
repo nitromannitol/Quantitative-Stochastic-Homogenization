@@ -2938,7 +2938,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   with the pattern of Lemma 7.6) is to be ruled on before they are scheduled.
 - **Proofs.** Lemma 7.8 (`lemma_7_8`, `Ch07/Sec02/Lemma78.lean`) by the book's route: the good-λ inequality (7.35) for the
   Lebesgue measure on `U` with (7.30) (`Ch07/Sec02/GoodLambdaDomain.lean`), with dyadic stopping radii as in Section 7.1, Vitali, the
-  layer cake and the absorption with `f ∧ m`; its constants depend on `(p, q, A, C_U)` only. For the global form: bounded Lipschitz
+  layer cake and the absorption with `f ∧ m`; its constants depend on `(d, p, q, A, C_U)` only. For the global form: bounded Lipschitz
   domains satisfy (7.30), with the lower bound `|B_r(x) ∩ U| ≥ c min(r, R₀)^d` on `closure U` (`Ch07/Sec02/RelativeDoubling.lean`); the
   comparison of `M_ρ(1_U h)` with `ζ_ρ ∗ 1_U h` in `L̲^q(U)`, `q > 1` (`Ch07/Sec02/MaximalMollifiedDomain.lean`); the replacement
   `v_r` on `B_R(x) ∩ U`, by the Dirichlet solution of Section 6.3, and (7.25) on `U` (`Ch07/Sec02/GlobalReplacement.lean`); the
