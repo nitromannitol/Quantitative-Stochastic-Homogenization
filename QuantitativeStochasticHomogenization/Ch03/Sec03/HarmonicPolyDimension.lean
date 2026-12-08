@@ -105,10 +105,6 @@ theorem polyDivGrad_eq_zero (A : Mat d) {k : ℕ} (hk : k ≤ 1) {P : MvPolynomi
     have := degree_le_of_mem hP hu
     omega
 
-private theorem apply_le_degree (v : Fin d →₀ ℕ) (i : Fin d) : v i ≤ v.degree :=
-  (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans_eq
-    (Finsupp.degree_eq_sum v).symm
-
 /-- Every monomial of degree at most `k` is `∇ · A∇` of a polynomial of degree at most `k + 2`:
 `∇ · A∇ x^{u + 2 e_{i₀}}` is `A i₀ i₀ (u i₀ + 2)(u i₀ + 1) x^u` plus monomials of the same degree
 with a larger exponent of `x_{i₀}`, handled by a downward induction on `u i₀`. -/
@@ -145,7 +141,7 @@ theorem monomial_mem_map_polyDivGrad {A : Mat d} {i₀ : Fin d} (hA : A i₀ i�
         rcases hij with hi | hj
         · simp only [hi, ite_false]; split_ifs <;> omega
         · simp only [hj, ite_false]; split_ifs <;> omega
-      have hle := apply_le_degree (t - Finsupp.single j 1 - Finsupp.single i 1) i₀
+      have hle := Finsupp.le_degree i₀ (t - Finsupp.single j 1 - Finsupp.single i 1)
       rw [monomial_eq_smul]
       exact Submodule.smul_mem _ _ (ih _ (by omega) _ rfl (by omega))
   have hmem : polyDivGrad A (monomial t 1) ∈ V :=
