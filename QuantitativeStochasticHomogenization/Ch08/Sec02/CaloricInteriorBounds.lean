@@ -102,7 +102,7 @@ theorem euclideanNorm_basisVec (i : Fin d) : euclideanNorm (PDE.basisVec i) = 1 
 there is `W`, equal to `w` almost everywhere on `Q_{ρ/2}(x₀, t₀)`, `C¹` together with its spatial
 derivatives on `B_{9ρ/16}(x₀) × (t₀ - 5ρ²/16, t₀ + ρ²/16)`, with
 `|W| ≤ C ρ^{-(d+2)} J`, `|∂_i W| ≤ C ρ^{-(d+3)} J`, `|∂_j ∂_i W| ≤ C ρ^{-(d+4)} J` and
-`|∂ₜ ∂_i W| ≤ C ρ^{-(d+5)} J` there, `J = ∫_{B_{√Λ ρ}(x₀) × (t₀ - ρ², t₀]} |w|`. -/
+`|∂ₜ ∂_i W| ≤ C ρ^{-(d+5)} J`, `|∂ₜ W| ≤ C ρ^{-(d+4)} J` there, `J = ∫_{B_{√Λ ρ}(x₀) × (t₀ - ρ², t₀]} |w|`. -/
 theorem exists_caloric_cylinder_representative (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     ∃ C : ℝ, 0 < C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
     ∀ (U : Set (Vec d)) (I : Set ℝ), MeasurableSet U → MeasurableSet I →
@@ -123,8 +123,10 @@ theorem exists_caloric_cylinder_representative (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤
         (∀ i j : Fin d, |fderiv ℝ (fun q => fderiv ℝ W q (PDE.basisVec i, 0)) q
             (PDE.basisVec j, 0)| ≤ C / ρ ^ (d + 4) *
             ∫ z in ball x₀ (Real.sqrt Λ * ρ) ×ˢ Ioc (t₀ - ρ ^ 2) t₀, |w.toFun z|) ∧
-        ∀ i : Fin d, |fderiv ℝ (fun q => fderiv ℝ W q (PDE.basisVec i, 0)) q (0, 1)| ≤
+        (∀ i : Fin d, |fderiv ℝ (fun q => fderiv ℝ W q (PDE.basisVec i, 0)) q (0, 1)| ≤
             C / ρ ^ (d + 5) *
+            ∫ z in ball x₀ (Real.sqrt Λ * ρ) ×ˢ Ioc (t₀ - ρ ^ 2) t₀, |w.toFun z|) ∧
+        |fderiv ℝ W q (0, 1)| ≤ C / ρ ^ (d + 4) *
             ∫ z in ball x₀ (Real.sqrt Λ * ρ) ×ˢ Ioc (t₀ - ρ ^ 2) t₀, |w.toFun z| := by
   obtain ⟨C₀, hC₀, hunit⟩ := exists_caloricUnitCommutatorIntegral_bounds d
   refine ⟨(d + 1) * C₀, by positivity, ?_⟩
@@ -376,7 +378,7 @@ theorem exists_caloric_cylinder_representative (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤
   · intro q hq
     have hΨq := hΨO q hq
     obtain ⟨b0, b1, -⟩ := hunit v₃.toFun hint3 (Ψ q) hΨq
-    refine ⟨?_, fun i => ?_, fun i j => ?_, fun i => ?_⟩
+    refine ⟨?_, fun i => ?_, fun i j => ?_, fun i => ?_, ?_⟩
     · calc |V (Ψ q)| ≤ 1 * C₀ * (Jw / ρ ^ (d + 2)) * (ρ⁻¹) ^ 0 := by
             rw [pow_zero, mul_one, one_mul]; exact b0.trans hCI
         _ ≤ _ := key 0 (d + 2) rfl 1 (by linarith)
@@ -417,6 +419,15 @@ theorem exists_caloric_cylinder_representative (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤
                   mul_le_mul_of_nonneg_right this (by positivity)
               _ = _ := by ring
         _ ≤ _ := key 3 (d + 5) (by ring) d (by linarith)
+    · rw [(hWd q hq).fderiv, ContinuousLinearMap.comp_apply]
+      have h1 := (fderiv ℝ V (Ψ q)).le_opNorm (Linv ((0 : Vec d), (1 : ℝ)))
+      rw [Real.norm_eq_abs] at h1
+      calc _ ≤ ‖fderiv ℝ V (Ψ q)‖ * ‖Linv ((0 : Vec d), (1 : ℝ))‖ := h1
+        _ ≤ (C₀ * Iv) * (ρ ^ 2)⁻¹ := mul_le_mul b1 hLt (norm_nonneg _) (by positivity)
+        _ ≤ 1 * C₀ * (Jw / ρ ^ (d + 2)) * (ρ⁻¹) ^ 2 := by
+            rw [one_mul, ← inv_pow]
+            exact mul_le_mul_of_nonneg_right hCI (by positivity)
+        _ ≤ _ := key 2 (d + 4) (by ring) 1 (by linarith)
 
 /-! ### Symmetry of the spatial second derivatives -/
 
