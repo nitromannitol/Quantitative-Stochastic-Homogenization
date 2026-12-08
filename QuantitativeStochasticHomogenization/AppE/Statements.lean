@@ -100,8 +100,8 @@ structure IsParabolicGreenFunction {Λ : ℝ} (a : CoefficientField d Λ)
   mass_snd : ∀ t : ℝ, 0 < t → ∀ x : Vec d, ∫⁻ y, ENNReal.ofReal |P t x y| = 1
 
 /-- **The parabolic Green function is unique**: two functions satisfying (E.1)–(E.4), nonnegative
-and continuous on `(0, ∞) × ℝ^d × ℝ^d`, agree at every `t > 0`. Not a numbered result of the book;
-it is the meaning of the definite article in AKM.txt 30134–30135, "The parabolic Green function
+and continuous on `(0, ∞) × ℝ^d × ℝ^d`, agree at every `t > 0`. Library statement, not a numbered result of
+the book: it is the meaning of the definite article in AKM.txt 30134–30135, "The parabolic Green function
 P : (0, ∞) × Rd × Rd → R is a nonnegative function that, for each t > 0 and x, y ∈ Rd , solves the
 equations". It follows from the uniqueness of nonnegative weak solutions of the Cauchy problem in
 `(0, ∞) × ℝ^d` with a given initial trace (Aronson) and the continuity of both functions. -/
@@ -218,14 +218,14 @@ u = ψ on ∂⊔(I × U). (E.12) Then we have, for every (t, x) ∈ I × U and r
 `I = (t₀, t₁)`. The boundary condition on the parabolic boundary
 `∂⊔(I × U) = ([t₀, t₁] × ∂U) ∪ ({t₀} × U)` is `u - ψ ∈ H¹_par,⊔(I × U)`
 (`IsParabolicDirichletZero`). `U` is bounded: (8.2), to which the statement refers for `H¹_par`,
-defines `H¹_par(I × U)` for a bounded Lipschitz domain `U` (AKM.txt 18748–18754). The constant is chosen after `I` and `U` and before `β`, as printed
-("for each … I … and … U, a constant C(U, d, Λ)"). On the left, `u` is an a.e. class: its
+defines `H¹_par(I × U)` for a bounded Lipschitz domain `U` (AKM.txt 18748–18754). The constant
+is chosen after `U` and before the interval `I`, by its printed dependence `C(U, d, Λ)` (it does
+not depend on `I`), and before `β`. On the left, `u` is an a.e. class: its
 `L^∞` norm and Hölder seminorm are the essential ones (`essSupNorm`,
 `essParabolicHolderSeminorm`); `ψ ∈ C^{0,β}_par` is given at every point. -/
 def propositionE3_statement (d : ℕ) (Λ : ℝ) : Prop :=
-  ∃ γ : ℝ, 0 < γ ∧ ∀ (t₀ t₁ : ℝ) (U : Set (Vec d)), t₀ < t₁ → IsLipschitzDomain U →
-    Bornology.IsBounded U →
-    ∃ C : ℝ, ∀ β ∈ Ioc (0 : ℝ) 1, ∀ (a : CoefficientField d Λ)
+  ∃ γ : ℝ, 0 < γ ∧ ∀ U : Set (Vec d), IsLipschitzDomain U → Bornology.IsBounded U →
+    ∃ C : ℝ, ∀ t₀ t₁ : ℝ, t₀ < t₁ → ∀ β ∈ Ioc (0 : ℝ) 1, ∀ (a : CoefficientField d Λ)
       (ψ u : PDE.ParH1Function U (Ioo t₀ t₁)),
       IsParabolicHolder β (U ×ˢ Ioo t₀ t₁) ψ.toFun →
       IsParabolicSolution a U (Ioo t₀ t₁) u (fun _ => 0) →
