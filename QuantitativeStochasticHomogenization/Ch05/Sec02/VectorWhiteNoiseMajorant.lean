@@ -81,16 +81,6 @@ def SmoothUnitBallVectorWhiteNoiseMajorant : Prop :=
 
 /-! ## Auxiliary facts -/
 
-/-- Finite sums of distributions are evaluated termwise. -/
-theorem noiseSample_finsetSum_apply {ι : Type*} (s : Finset ι) (Z : ι → NoiseSample d)
-    (f : NoiseTest d) : (∑ j ∈ s, Z j) f = ∑ j ∈ s, Z j f := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rfl
-  | insert j s hj ih =>
-    rw [Finset.sum_insert hj, Finset.sum_insert hj, ← ih]
-    rfl
-
 /-- A map into distributions is measurable as soon as its evaluations are. -/
 theorem measurable_noiseSample_of_eval {Ω : Type*} [MeasurableSpace Ω] {Y : Ω → NoiseSample d}
     (hY : ∀ f : NoiseTest d, Measurable fun ω => Y ω f) : Measurable Y := by
@@ -173,22 +163,17 @@ def mixNoise (B : Mat d) (Z : Fin d → NoiseSample d) : VecNoiseSample d :=
 
 theorem mixNoise_apply (B : Mat d) (Z : Fin d → NoiseSample d) (i : Fin d) (g : NoiseTest d) :
     mixNoise B Z i g = ∑ j, B i j * Z j g := by
-  rw [mixNoise, noiseSample_finsetSum_apply]
+  rw [mixNoise, sum_apply]
   rfl
 
 /-- The test `Σᵢ Bᵢⱼ fᵢ` paired with `Zⱼ`. -/
 def mixTest (B : Mat d) (f : Fin d → NoiseTest d) (j : Fin d) : NoiseTest d :=
   ∑ i, B i j • f i
 
+/-- `(Σᵢ Bᵢⱼ fᵢ)(y) = Σᵢ Bᵢⱼ fᵢ(y)`. -/
 theorem mixTest_apply (B : Mat d) (f : Fin d → NoiseTest d) (j : Fin d) (y : Vec d) :
     mixTest B f j y = ∑ i, B i j * f i y := by
-  classical
-  unfold mixTest
-  induction (Finset.univ : Finset (Fin d)) using Finset.induction_on with
-  | empty => rfl
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi, ← ih]
-    rfl
+  simp [mixTest]
 
 /-- `W(f) = Σⱼ Zⱼ(Σᵢ Bᵢⱼ fᵢ)`. -/
 theorem vecPairing_mixNoise (B : Mat d) (Z : Fin d → NoiseSample d) (f : Fin d → NoiseTest d) :
