@@ -26,10 +26,11 @@ the localization by measurable fields). Proposition 4.12 with constants chosen b
 `exists_flucEstimateAt_of_add_local`, applied with the local σ-algebras `F(U)` of (0.9).
 
 Proved here: `exists_uniform_flucEstimateAt_half_dim`, `Fluc(s, d/2)` with one constant for all
-laws and versions, from the bootstrap at the exponent `u = 1 + s/2` (`uniform_flucEstimate_half_dim`)
-and the conversion `O_u ⊂ O_s`; Theorem 4.6 (iii) uniform in the law, `uniformFluctuationJ1_of_bootstrap`;
-and Theorem 4.6 (i) uniform in the law, `uniformAdditivityJ1_of_bootstrap`, which is the statement
-`UniformAdditivityJ1` from the second conclusion of Proposition 4.10 at `α = d/2`.
+laws and versions, from the printed Steps 1–3 at the exponent `u = s` (`s > 1`) or `u = 3/2`
+(`uniform_flucEstimate_half_dim`) and the conversion `O_u ⊂ O_s` (erratum E-4.6-S1); Theorem 4.6
+(iii) uniform in the law, `uniformFluctuationJ1_of_bootstrap`; and Theorem 4.6 (i) uniform in the
+law, `uniformAdditivityJ1_of_bootstrap`, which is the statement `UniformAdditivityJ1` from the
+second conclusion of Proposition 4.10 at `α = d/2`.
 -/
 
 open MeasureTheory Filter
@@ -188,43 +189,54 @@ def UniformLocalizationEstimates (d : ℕ) (Λ : ℝ) : Prop :=
 
 /-! ## The bootstrap -/
 
-/-- **Theorem 4.6 (iii) for the versions, with one constant for all laws**: for `s ∈ (0, 2)`
-there is `C` with `Fluc(s, d/2)` with constant `C` for every bounded jointly measurable version of
-`J₁` under every law satisfying the assumptions. -/
+/-- ROUTE DEVIATION (erratum E-4.6-S1): Step 1 of the printed proof of Theorem 4.6 is stated for
+`s ∈ (0, 2)` but applies Proposition 4.12, which needs `s ∈ (1, 2]`. Replacement: Steps 1–3 are
+run at `u := s` if `s > 1` and at `u := 3/2` otherwise, and `Fluc(u, d/2)` is lowered to
+`Fluc(s, d/2)` by `O_u ⊂ O_s` (`FlucEstimateAt.mono_exponent_sharp`, Lemma A.4).
+
+**Theorem 4.6 (iii) for the versions, with one constant for all laws**: for `s ∈ (0, 2)` there is
+`C` with `Fluc(s, d/2)` with constant `C` for every bounded jointly measurable version of `J₁`
+under every law satisfying the assumptions. Following the printed proof: Proposition 4.3 at `u`
+(Step 2's base), Steps 1–3 (`uniform_flucEstimate_half_dim`, with erratum E-4.6-S3), with the
+constants of Propositions 4.10–4.12 chosen before the law. -/
 theorem exists_uniform_flucEstimateAt_half_dim (hd : 2 ≤ d)
     (hbase : UniformBaseFluctuation d Λ) (h410 : UniformImprovementOfAdditivity d Λ)
     (h411 : UniformLocalizationEstimates d Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s ((d : ℝ) / 2) C := by
-  set u : ℝ := 1 + s / 2 with hu
-  have hu1 : 1 < u := by linarith
-  have hu2 : u < 2 := by linarith
-  have hsu : s ≤ u := by linarith
+  set u : ℝ := if 1 < s then s else 3 / 2 with hu
+  have hu1 : 1 < u := by
+    rw [hu]
+    split_ifs with h
+    · exact h
+    · norm_num
+  have hu2 : u < 2 := by
+    rw [hu]
+    split_ifs
+    · exact hs2
+    · norm_num
+  have hsu : s ≤ u := by
+    rw [hu]
+    split_ifs with h
+    · exact le_rfl
+    · linarith [not_lt.1 h]
   have hd1 : 1 ≤ d := by omega
-  have hb2 : 0 < (d : ℝ) / 2 := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    linarith
-  have hcap : (d : ℝ) / 2 < (d : ℝ) / u := half_dim_lt_dim_div hd1 (by linarith) hu2
   let ι := {x : Measure (CoefficientField d Λ) ×
     (CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ) //
       LawHypotheses x.1 ∧ IsBoundedJointVersion x.1 x.2}
   have hprob : ∀ i : ι, IsProbabilityMeasure i.1.1 := fun i => i.2.1.1
-  obtain ⟨a₁, C₀, ha₁, hC₀, hb⟩ := hbase u hu1 hu2
+  obtain ⟨a₀, C₀, ha₀, hC₀, hb⟩ := hbase u hu1 hu2
   obtain ⟨ν, hν, hadd⟩ := h410 u (by linarith) hu2
-  have hδ : 0 < fluctuationBootstrapDelta ((d : ℝ) / 2) ν ((d : ℝ) / u) :=
-    fluctuationBootstrapDelta_pos hb2.le hν hcap
-  obtain ⟨C, hC, hF⟩ := uniform_flucEstimate_half_dim (ι := ι) (fun i => i.1.1) localSigma
-    (fun i => i.1.2) hd1 hu1 hu2 (lt_min ha₁ hb2) (min_le_right _ _) hν
-    ⟨C₀, hC₀, fun i => (hb i.1.1 i.2.1 i.1.2 i.2.2).mono_rate hC₀.le (min_le_left _ _)⟩
+  obtain ⟨C, hC, hF⟩ := uniform_flucEstimate_half_dim (ι := ι) (P := fun i => i.1.1)
+    (σ := localSigma) (J := fun i => i.1.2) hd1 hu1 hu2 hν ha₀
+    ⟨C₀, hC₀, fun i => hb i.1.1 i.2.1 i.1.2 i.2.2⟩
     (fun a C ha hab hC => by
       obtain ⟨D, hD, h⟩ := hadd a C ha hab hC
       exact ⟨D, hD, fun i hi => (h i.1.1 i.2.1 i.1.2 i.2.2 hi).1⟩)
-    (fun a C ha hab hC => by
-      obtain ⟨D, hD, h⟩ := h411 u a (fluctuationBootstrapDelta ((d : ℝ) / 2) ν ((d : ℝ) / u))
-        (fluctuationBootstrapDelta ((d : ℝ) / 2) ν ((d : ℝ) / u) / 4) C hu1 hu2 ha hab hδ
-        (by positivity) hC
+    (fun a δ η C ha hab hδ hη hC => by
+      obtain ⟨D, hD, h⟩ := h411 u a δ η C hu1 hu2 ha hab hδ hη hC
       exact ⟨D, hD, fun i hi => h i.1.1 i.2.1 i.1.2 i.2.2 hi⟩)
-    (fun β B C D hβ hβd hgap hC hD => by
+    (fun β B δ C D hβ hβd hδ hgap hC hD => by
       obtain ⟨K, hK, h⟩ := exists_flucEstimateAt_of_add_local (Ω := CoefficientField d Λ)
         (F := localSigma) (M := |Λ| + 1) hd1 localSigma_mono localSigma_le hC hD hu1 hu2.le hβ
         hβd hδ hgap
@@ -232,7 +244,8 @@ theorem exists_uniform_flucEstimateAt_half_dim (hd : 2 ≤ d)
         i.2.2.2.1 i.2.2.measurable_slice hA hL⟩)
   refine ⟨Real.log 2 ^ (u⁻¹ - s⁻¹) * C, mul_pos (Real.rpow_pos_of_pos
     (Real.log_pos one_lt_two) _) hC, fun P hP J hJ => ?_⟩
-  exact (hF ⟨(P, J), hP, hJ⟩).2 s hs0 hsu
+  have := hP.1
+  exact (hF ⟨(P, J), hP, hJ⟩).mono_exponent_sharp hs0 hsu
 
 /-- **Theorem 4.6 (iii) with constants chosen before the law**: for every `s ∈ (0, 2)` there is
 `C(s, d, Λ)` with `|J₁(Φ_{z,r}, p, q) - E[J₁(Φ_{z,r}, p, q)]| ≤ O_s(C r^{-d/2})` for every law
