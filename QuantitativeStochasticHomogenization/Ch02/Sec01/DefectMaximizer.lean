@@ -26,42 +26,6 @@ variable {d : ℕ} {Λ : ℝ}
 
 open BaseExponent
 
-/-! ## `A(U) ∩ H¹(U)` is a vector space -/
-
-theorem IsAHarmonic.of_H1 {a : CoefficientField d Λ} {U : Set (Vec d)} (hU : volume U ≠ ⊤)
-    {u : Vec d → ℝ} {g : Vec d → Vec d} (hH : H1 U u g)
-    (h0 : ∀ (w : Vec d → ℝ) (h : Vec d → Vec d), H01 U w h →
-      ∫ x in U, dot (h x) ((a x).mulVec (g x)) = 0) : IsAHarmonic a U u g :=
-  ⟨hH, hasWeakDivergence_of_setIntegral_dot_eq_zero a hU hH.2.1 h0⟩
-
-theorem dot_mulVec_linearCombination (A : Mat d) (h g₁ g₂ : Vec d) (c₁ c₂ : ℝ) :
-    dot h (A.mulVec (c₁ • g₁ + c₂ • g₂)) = c₁ * dot h (A.mulVec g₁) + c₂ * dot h (A.mulVec g₂) := by
-  simp only [dot_eq_dotProduct, Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add,
-    dotProduct_smul, smul_eq_mul]
-
-theorem IsAHarmonic.linearCombination {a : CoefficientField d Λ} {U : Set (Vec d)}
-    (hU : volume U ≠ ⊤) {u w : Vec d → ℝ} {g h : Vec d → Vec d} (hu : IsAHarmonic a U u g)
-    (hw : IsAHarmonic a U w h) (c₁ c₂ : ℝ) :
-    IsAHarmonic a U (fun x => c₁ * u x + c₂ * w x) (fun x => c₁ • g x + c₂ • h x) := by
-  refine IsAHarmonic.of_H1 hU (hu.1.linearCombination hw.1 c₁ c₂) fun w' h' hw' => ?_
-  have i1 := integrable_dot_mulVec_of_memLp a hw'.2.1 hu.1.2.1
-  have i2 := integrable_dot_mulVec_of_memLp a hw'.2.1 hw.1.2.1
-  simp only [dot_mulVec_linearCombination]
-  rw [integral_add (i1.const_mul c₁) (i2.const_mul c₂), integral_const_mul, integral_const_mul,
-    hu.setIntegral_dot_eq_zero hw', hw.setIntegral_dot_eq_zero hw']
-  ring
-
-theorem IsAHarmonic.add_smul {a : CoefficientField d Λ} {U : Set (Vec d)} (hU : volume U ≠ ⊤)
-    {u w : Vec d → ℝ} {g h : Vec d → Vec d} (hu : IsAHarmonic a U u g)
-    (hw : IsAHarmonic a U w h) (t : ℝ) :
-    IsAHarmonic a U (fun x => u x + t * w x) (fun x => g x + t • h x) := by
-  simpa only [one_mul, one_smul] using hu.linearCombination hU hw 1 t
-
-theorem IsAHarmonic.sub {a : CoefficientField d Λ} {U : Set (Vec d)} (hU : volume U ≠ ⊤)
-    {u w : Vec d → ℝ} {g h : Vec d → Vec d} (hu : IsAHarmonic a U u g)
-    (hw : IsAHarmonic a U w h) : IsAHarmonic a U (fun x => u x - w x) (fun x => g x - h x) := by
-  simpa only [neg_one_mul, neg_one_smul, ← sub_eq_add_neg] using hu.add_smul hU hw (-1)
-
 /-! ## The first variation (2.16) -/
 
 theorem integrable_dot_flux_add (a : CoefficientField d Λ) {U : Set (Vec d)} (hU : volume U ≠ ⊤)
