@@ -443,7 +443,9 @@ theorem dirichletEnergy_preimage_sub (a : CoefficientField d Λ) {U : Set (Vec d
 /-! ## Subadditivity -/
 
 /-- **Subadditivity (1.11)** for a partition of `W`, up to a null set, by pairwise disjoint open
-sets. -/
+sets, for any `W` of finite measure. For such `W` the minimizers need not exist, so tests within
+`δ` of `μ(Qₖ, e)` are glued and `δ → 0`. Lemma 1.1 itself uses the printed argument (gluing the
+minimizers), `dirichletEnergy_le_sum_of_partition_of_isBounded`. -/
 theorem dirichletEnergy_le_sum_of_partition (a : CoefficientField d Λ) {ι : Type*} [Fintype ι]
     {W : Set (Vec d)} {Q : ι → Set (Vec d)} (hW : volume W ≠ ⊤)
     (hQo : ∀ k, IsOpen (Q k)) (hdisj : Pairwise (Function.onFun Disjoint Q)) (hsub : ∀ k, Q k ⊆ W)
