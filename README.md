@@ -86,9 +86,9 @@ declaration and module. By chapter:
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 9 | 2 |
+| 3 | Regularity on Large Scales | 23 | 10 | 1 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 1 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 7 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **112** | **19** |
+| | **Total** | **226** | **136** | **33** |
 
 **Proved.**
 
