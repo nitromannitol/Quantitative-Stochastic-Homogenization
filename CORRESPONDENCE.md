@@ -3284,10 +3284,17 @@ Statements approved by the coordinator after an independent review. Book lines a
   response functional (`isResponseField_iff`, `doubleMu_eq`, `doubleJ_eq`).
 - Lemma 10.5 and Exercise 10.6: `lemma_10_5`, for a general field `a` equal a.e. on the domain to a
   symmetric field `b` (equivalently, `a` symmetric a.e. there): `μ(U, p, q)` and `μ*(U, q, p)` both equal
-  `μ(U, p) + μ*(U, q)` (`dirichletEnergy b U p + dualEnergy b U q`). The proof splits `A(p, q)` for a
-  symmetric matrix as `A(p, 0) + A(0, q)` and uses the first variations of the minimizer of (1.7) and
-  the maximizer of (2.1).
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  `μ(U, p) + μ*(U, q)` (`dirichletEnergy b U p + dualEnergy b U q`). First equality
+  (`doubleMu_eq_add_of_ae_eq`), by the printed route: (10.18) splits `A(p, q) = A(p, 0) + A(0, q)`; the
+  minimizer `h(·, U, q)` of the Neumann part (`exists_neumannPart_minimizer`, `Lemma105Neumann.lean`,
+  the library's Hilbert minimization) and its first variation; `L²_sol,0(U)^⊥ = ∇H¹(U)`
+  (`hodgeConverseCriterion_of_isOpenBoundedConvexDomain`), `h = a∇u`; the Neumann problem (2.2), (2.16)
+  at `p = 0` (`isDefectMaximizer_of_setIntegral_dot_eq`) and (2.19) (`dualityDefect_eq`). Dimension `0`
+  is computed directly (`doubleMu_eq_of_dim_zero`). Second equality (Exercise 10.6, no printed proof,
+  `doubleMuStar_eq_of_isOpen`): the first part of the split sup is `μ*(U, q)` by (2.1); the second part
+  is bounded by `μ(U, p)` with (10.10) and attained at `a(p + ∇v)`. This is not the mirror of the
+  printed route (maximizer of `sup_{g ∈ L²_sol}`, `L²_sol^⊥ = ∇H¹₀`); it awaits lc-coord's ruling
+  (rework rw03).
 - Lemma 10.7: `lemma_10_7` (`J(U, X, X*) = μ(U, X) + μ*(U, X*) − X·X*`), (10.23)
   (`doubleMuStar_eq_doubleJ`: `μ*(U, X*) = J(U, 0, X*)`), and `μ(U, X) = ½ X·A(U)X`,
   `μ*(U, X*) = ½ X*·A*(U)⁻¹X*` (`doubleMu_eq_half_coarseMatrix`, `doubleMuStar_eq_half_coarseStarInv`).
