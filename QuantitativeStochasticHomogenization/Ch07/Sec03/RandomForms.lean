@@ -231,7 +231,15 @@ private theorem lpBoundaryLayerBound_le_ofReal {ε p q α γ : ℝ} (hε : 0 < �
       ring
 
 /-- **The rate of Lemma 7.18**: for `β ≤ 1/p`, `β < 1/p + α - 1/q` there is an exponent `γ` of
-Lemma 6.14 with which the bound of the proof is `O(rate of (7.47))`; `1/q = 0` encodes `q = ∞`. -/
+Lemma 6.14 with which the bound of the proof is `O(rate of (7.47))`; `1/q = 0` encodes `q = ∞`.
+The exponent is the book's (18488-18491: "Lemma 6.14 implies that, for `β` as in (7.46),
+`‖∇u‖_{L^q(∂U+B_{6R(ε)})} ≤ C R(ε)^{β − 1/p + 1/q} ‖u‖_{W^{1+α,q}}`"), clamped at `0` (E5):
+
+* `d > 2`: Lemma 6.14 at `γ = β − 1/p + 1/q` (18488-18491), `R(ε) = ε`;
+* `d = 2`, `α ≤ 1/q`: at `β' − 1/p + 1/q` with `β' ∈ (β, 1/p + α − 1/q)`, the slack of the proof of
+  Lemma 6.13 (16425-16438) that 18571-18572 cites, absorbing the factor `|log ε|^{β/2}` of
+  `R(ε)^β` (E5);
+* `d = 2`, `α > 1/q`: at `β = 1/p`, as the proof of Lemma 6.13 fixes `σ = α − 1/p` (16402). -/
 private theorem exists_lpBoundaryLayer_rate {p q α β : ℝ} (hp : 2 < p) (hq0 : 0 ≤ 1 / q)
     (hα : 0 < α) (hβp : β ≤ 1 / p) (hβ : β < 1 / p + α - 1 / q) :
     ∃ γ : ℝ, 0 ≤ γ ∧ γ ≤ 1 / q ∧ γ < α ∧ ∃ K : ℝ, 0 < K ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
@@ -283,15 +291,30 @@ private theorem exists_lpBoundaryLayer_rate {p q α β : ℝ} (hp : 2 < p) (hq0 
     have := h₁ ε h0 h1
     have := h₂ ε h0 h1
     nlinarith
-  · -- the exponent `β' ∈ [β, 1/p] ∩ (β, 1/p + α - 1/q)` with which the proof is run
-    set β' := min ((β + (1 / p + α - 1 / q)) / 2) (1 / p) with hβ'
-    have hββ' : β ≤ β' := le_min (by linarith) hβp
-    have hβ'p : β' ≤ 1 / p := min_le_right _ _
-    have hβ'α : β' < 1 / p + α - 1 / q := (min_le_left _ _).trans_lt (by linarith)
+  · -- the exponent with which the proof is run: the book's `β` for `d > 2` (18488-18491); for
+    -- `d = 2` some `β' ∈ (β, 1/p] ∩ (β, 1/p + α - 1/q)`, the slack of Lemma 6.13 (16425-16438)
+    set β' := if d = 2 then min ((β + (1 / p + α - 1 / q)) / 2) (1 / p) else β with hβ'
+    have hββ' : β ≤ β' := by
+      rw [hβ']
+      split_ifs
+      · exact le_min (by linarith) hβp
+      · exact le_rfl
+    have hβ'p : β' ≤ 1 / p := by
+      rw [hβ']
+      split_ifs
+      · exact min_le_right _ _
+      · exact hβp
+    have hβ'α : β' < 1 / p + α - 1 / q := by
+      rw [hβ']
+      split_ifs
+      · exact (min_le_left _ _).trans_lt (by linarith)
+      · exact hβ
     have hd2 : d = 2 → β < β' := fun hd => by
       have hαq : α ≤ 1 / q := by
         by_contra h
         exact hA ⟨hd, lt_of_not_ge h⟩
+      rw [hβ']
+      split_ifs
       exact lt_min (by linarith) (by linarith)
     set γ := max 0 (β' - 1 / p + 1 / q) with hγ
     have hγβ : β' ≤ 1 / p + γ - 1 / q := by linarith [le_max_right 0 (β' - 1 / p + 1 / q)]

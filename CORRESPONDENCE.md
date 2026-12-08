@@ -2992,7 +2992,9 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **E5 ((7.47), `d = 2`, `α ≤ 1/q`), minor.** The proof's (7.51) gives `R(ε)^β = ε^β |log ε|^{β/2}`, not `ε^β`. Since the
   binding constraint is then the strict `β < 1/p + α - 1/q`, running the proof with some `β' ∈ (β, 1/p + α - 1/q)` absorbs
   the logarithm, so (7.47) holds as printed. Where (7.46) allows `β ≤ 1/p - 1/q`, the exponent fed to Lemma 6.14 is
-  `≤ 0` and the trivial bound replaces it; the deterministic form takes `γ ∈ [0, 1/q]`.
+  `≤ 0` and the trivial bound replaces it; the deterministic form takes `γ ∈ [0, 1/q]`. For `d > 2` the random form runs
+  Lemma 6.14 at the printed exponent `β − 1/p + 1/q` (18488-18491), clamped at `0`; the slack `β'` is used only for `d = 2`
+  (`exists_lpBoundaryLayer_rate`, `Ch07/Sec03/RandomForms.lean`).
 - **E4 ((7.39), `d = 2`, `α = 1/p`), ambiguity of the extracted text.** The brackets of (7.39) are lost in the extraction (as
   those of (6.37)). The statement puts `α = 1/p` in the first line (`ε^α |log ε|^{1/2}`): the proof's term `ε^α X_{ε,p'}` is
   of that order there, larger than the second line's `ε^{1/p} |log ε|^{1/(2p)}`. To be checked against the printed page.
