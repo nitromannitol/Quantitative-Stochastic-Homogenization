@@ -144,7 +144,15 @@ theorem maximalFunction_le_eLpNormEssSup (f : Vec d → ℝ) (x : Vec d) :
         rw [setLIntegral_const, mul_comm (eLpNormEssSup f volume), ← mul_assoc,
           ENNReal.inv_mul_cancel h0 htop, one_mul]
 
-/-- The estimate (D.16) for a finite exponent `q ∈ (1, ∞)`. -/
+/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29700-29756 ((D.17)-(D.20)). The printed
+proof proves `|{M f > 2λ}| ≤ 5^d/λ ∫_{|f|>λ} |f|` (D.17) for the centered maximal function from
+(D.20), the Hölder bound on the radii `r_x` and the Vitali covering Lemma C.5 (factor `5`), then
+(D.18) (layer cake at level `2λ`) and (D.19) (Tonelli). Main instead dominates `M f` by the
+uncentered ball maximal function and cites the strong estimate of the elliptic regularity library
+for it (a covering with factor `3`, constant `2 (3^d p/(p - 1))^{1/p}`, then enlarged to `5^d`). The
+printed step is correct; rework card rw02.
+
+The estimate (D.16) for a finite exponent `q ∈ (1, ∞)`. -/
 theorem eLpNorm_maximalFunction_le {q : ℝ} (hq : 1 < q) {f : Vec d → ℝ}
     (hf : MemLp f (ENNReal.ofReal q) volume) :
     eLpNorm (maximalFunction f) (ENNReal.ofReal q) volume ≤
@@ -169,7 +177,15 @@ theorem eLpNorm_maximalFunction_le {q : ℝ} (hq : 1 < q) {f : Vec d → ℝ}
         PDE.eLpNorm_uncenteredBallMaximal_le f hq hf
     _ ≤ _ := by gcongr
 
-/-- **Lemma D.4.** For `p ∈ (1, ∞]` and `f ∈ L^p(ℝ^d)`, the maximal function satisfies the strong
+/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29700-29756 ((D.17)-(D.20)). The printed
+proof proves `|{M f > 2λ}| ≤ 5^d/λ ∫_{|f|>λ} |f|` (D.17) for the centered maximal function from
+(D.20), the Hölder bound on the radii `r_x` and the Vitali covering Lemma C.5 (factor `5`), then
+(D.18) (layer cake at level `2λ`) and (D.19) (Tonelli). Main instead dominates `M f` by the
+uncentered ball maximal function and cites the strong estimate of the elliptic regularity library
+for it (a covering with factor `3`, constant `2 (3^d p/(p - 1))^{1/p}`, then enlarged to `5^d`). The
+printed step is correct; rework card rw02.
+
+**Lemma D.4.** For `p ∈ (1, ∞]` and `f ∈ L^p(ℝ^d)`, the maximal function satisfies the strong
 `(p, p)`-type estimate (D.16), `‖M f‖_{L^p(ℝ^d)} ≤ 2 (5^d p/(p - 1))^{1/p} ‖f‖_{L^p(ℝ^d)}`, with
 the constant read as `2` for `p = ∞`. -/
 theorem lemmaD4 {p : ℝ≥0∞} (hp : 1 < p) {f : Vec d → ℝ} (hf : MemLp f p volume) :
