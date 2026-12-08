@@ -1059,6 +1059,12 @@ Proofs so far:
   `proposition_6_19_of_dual_regularity_convexOrC11` gives `proposition_6_19_statement` from
   `dual_regularity_convexOrC11_statement` (the dual regularity on bounded convex or `C^{1,1}` domains, `d ≥ 2`), with
   `isLipschitzDomain_of_isConvexOrC11Domain` for the domains.
+- **Proposition 6.19 and Theorem 6.17 on bounded `C^{1,1}` domains** (`dualRegularity_c11`, `proposition_6_19_c11`,
+  `theorem_6_17_c11`, `Ch06/Sec04/DualRegularityC11.lean`): (6.78) on a bounded `C^{1,1}` domain, `d ≥ 2`, by the book's route:
+  (6.77) from Proposition B.18 (matrix form, `proposition_B_18_matrix_c11`), the extension of Proposition B.14
+  (`proposition_B_14_H2_c11`) and the embedding `H¹ ⊆ W^{3/4, p₁}` applied to `Ψ` and to each `∂_kΨ`. The two results are
+  `proposition_6_19_statement` and `theorem_6_17_statement` with `IsCkAlphaDomain 1 1 U` in place of `IsConvexOrC11Domain U`;
+  the convex case needs Propositions B.18 and B.14 on convex domains.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
@@ -2945,7 +2951,9 @@ Statements approved by the coordinator after an independent review. Book lines a
   every ball and the strong maximal bound, and the pointwise bound (7.23) of `f_u - f_v` (`Ch07/Sec02/GlobalFBound.lean`); the
   approximations `f_{x,r}` with (7.31)-(7.32) in the form of Lemma 7.8: `f_{x,r} = f` when `ρ(x) ≥ 4r`, otherwise `f` of `u + w` with
   the replacement `w` of (7.25) on `U`, Step 4 on `U` with the interior and boundary Lipschitz estimates
-  (`Ch07/Sec02/GlobalApprox.lean`).
+  (`Ch07/Sec02/GlobalApprox.lean`). With these, (7.37) on `U` (`lemma_7_15_global`) by Lemma 7.8 on `U` for `f` of `1_U u` and
+  `G = (M_ρ(1_U|F|²))^{1/2}`, the `L̲²` bound of `f` and (7.38); and the global form `theorem_7_7_global`
+  (`Ch07/Sec02/TheoremGlobal.lean`).
 - **Other deviations.** Lemma 7.8 on any bounded open `U` with (7.30) (connectedness not needed; a stronger statement), with
   its hypotheses at radii up to `8 D` for a bound `D ≥ diam U`; the boundary estimate at radii `r ∈ [ρ(z), R]`, `R ≥ ρ(z)`
   (the print: `r ∈ [εX, R/2]`, `R ≥ 2εX`; equivalent up to the constant by the boundary doubling); the Dirichlet condition
@@ -3003,6 +3011,13 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **Other deviations.** `aBar` is a hypothesis of the deterministic forms (as in `theorem_6_11_statement`); the norms of
   Proposition 7.17 and Lemma 7.18 are unnormalized, that of Theorem 7.16 normalized (as in Theorem 7.7); the domain of
   Lemma 7.18, unnamed in the print, is a bounded Lipschitz domain; corrector norms are in the lattice form (6.23).
+- **Proofs so far.** The step after (7.57) ("it is easy to see from the properties of `X`"), from the scale `ρ ≥ ε` to the
+  scale `ε` on `U` (`exists_scaleComparison_of_isLipschitzDomain`, `Ch07/Sec03/ScaleComparison.lean`): only `ρ ≥ ε` is used,
+  with the interior density of the Lipschitz domain `U` against the mollifier and Lemma D.4. Lemma 6.9 in `L^{p/2}` form after a
+  second mollification (`exists_eLpNorm_mollifierConv_indicator_sq_mul_mollifierConv_le`,
+  `exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le`, `Ch07/Sec03/LocalTwoScaleBounds.lean`): the norms
+  `‖ζ_ε ∗ (1_L |f ζ_ε ∗ g|²)‖_{L^{p/2}}` and `‖ζ_ε ∗ (1_L |f ∇(ζ_ε ∗ g)|²)‖_{L^{p/2}}` bounded with the lattice norm of `f` at
+  the exponent `qp/(q-p)`, by Lemma 6.9 on the pieces of mesh `ε/2`, Hölder over the pieces and bounded overlap.
 
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
