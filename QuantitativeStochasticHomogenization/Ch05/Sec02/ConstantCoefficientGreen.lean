@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.ConstantCoefficientGreenS
 # The constant-coefficient Helmholtz projection on smooth tests
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 5.1, (5.11), (5.45)–(5.47); used in Proposition 5.21 ((5.50)–(5.57)) and Theorem 5.32
-((5.138)–(5.140)).
+Sections 5.1 ((5.11)) and 5.2 ((5.45)–(5.47)); used in Proposition 5.21 ((5.50)–(5.57)) and
+Theorem 5.32 ((5.138)–(5.140)).
 
 Let `ā` be symmetric with (5.46) `|ξ|² ≤ ξ·āξ`, `0 < d`, `f ∈ C_c^∞(ℝᵈ;ℝᵈ)`, and
 `u = constantCoefficientPotential ā f`.
@@ -136,7 +136,7 @@ end Decay
 
 section Energy
 
-theorem exists_support_euclideanNorm_le {f : Vec d → Vec d} (hfc : HasCompactSupport f) :
+private theorem exists_support_euclideanNorm_le {f : Vec d → Vec d} (hfc : HasCompactSupport f) :
     ∃ R : ℝ, 0 < R ∧ ∀ y, f y ≠ 0 → euclideanNorm y ≤ R := by
   obtain ⟨r, hr⟩ := hfc.isCompact.isBounded.subset_closedBall 0
   refine ⟨(d + 1) * (|r| + 1), by positivity, fun y hy => ?_⟩
@@ -146,7 +146,7 @@ theorem exists_support_euclideanNorm_le {f : Vec d → Vec d} (hfc : HasCompactS
   linarith [le_abs_self r]
 
 /-- A continuous function with `|g(x)| ≤ A |x|^{-2d}` for `|x| ≥ 2R` is integrable. -/
-theorem integrable_of_abs_le_rpow (hd : 0 < d) {g : Vec d → ℝ} (hg : Continuous g) {R A : ℝ}
+private theorem integrable_of_abs_le_rpow (hd : 0 < d) {g : Vec d → ℝ} (hg : Continuous g) {R A : ℝ}
     (hR : 0 < R) (hdec : ∀ x, 2 * R ≤ euclideanNorm x →
       |g x| ≤ A * euclideanNorm x ^ (-(2 * d : ℝ))) : Integrable g := by
   set K : Set (Vec d) := {x | euclideanNorm x ≤ 2 * R}
@@ -154,7 +154,7 @@ theorem integrable_of_abs_le_rpow (hd : 0 < d) {g : Vec d → ℝ} (hg : Continu
     (isClosed_le continuous_euclideanNorm_on_vec continuous_const)
     ((Metric.isBounded_closedBall (x := (0 : Vec d)) (r := 2 * R)).subset fun x hx => by
       rw [Metric.mem_closedBall, dist_zero_right]
-      exact (norm_le_euclideanNorm_vec x).trans hx)
+      exact (norm_le_euclideanNorm' x).trans hx)
   have hK : IntegrableOn g K := hg.continuousOn.integrableOn_compact hKc
   set r0 : ℝ := 2 * R / (d + 1)
   have hr0 : 0 < r0 := by positivity
@@ -177,7 +177,7 @@ theorem integrable_of_abs_le_rpow (hd : 0 < d) {g : Vec d → ℝ} (hg : Continu
     rw [Real.norm_eq_abs]
     refine (hdec x hx'.le).trans ?_
     have h1 : euclideanNorm x ^ (-(2 * d : ℝ)) ≤ ‖x‖ ^ (-(2 * d : ℝ)) :=
-      Real.rpow_le_rpow_of_nonpos hxpos (norm_le_euclideanNorm_vec x) (by
+      Real.rpow_le_rpow_of_nonpos hxpos (norm_le_euclideanNorm' x) (by
         have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
         linarith)
     have h2 : ‖x‖ ^ (-(2 * d : ℝ)) ≤ ((1 + r0) / r0) ^ (2 * d : ℝ) *
@@ -204,24 +204,15 @@ theorem integrable_of_abs_le_rpow (hd : 0 < d) {g : Vec d → ℝ} (hg : Continu
   have := hK.union hKcpl
   rwa [Set.union_compl_self, integrableOn_univ] at this
 
-theorem integrable_mul_of_sq {g h : Vec d → ℝ} (hg : Continuous g) (hh : Continuous h)
-    (hg2 : Integrable fun x => g x ^ 2) (hh2 : Integrable fun x => h x ^ 2) :
-    Integrable fun x => g x * h x := by
-  refine Integrable.mono' ((hg2.add hh2).div_const 2) (hg.mul hh).aestronglyMeasurable
-    (Eventually.of_forall fun x => ?_)
-  rw [Real.norm_eq_abs, abs_mul]
-  show |g x| * |h x| ≤ (g x ^ 2 + h x ^ 2) / 2
-  nlinarith [sq_nonneg (|g x| - |h x|), sq_abs (g x), sq_abs (h x)]
-
-
-theorem rpow_one_sub_natCast_eq {ρ : ℝ} (hρ : 0 < ρ) : ρ ^ ((1 : ℝ) - d) = ρ * (ρ ^ d)⁻¹ := by
+private theorem rpow_one_sub_natCast_eq {ρ : ℝ} (hρ : 0 < ρ) :
+    ρ ^ ((1 : ℝ) - d) = ρ * (ρ ^ d)⁻¹ := by
   rw [sub_eq_add_neg, Real.rpow_add hρ, Real.rpow_one, Real.rpow_neg hρ.le, Real.rpow_natCast]
 
-theorem rpow_neg_natCast_eq {ρ : ℝ} (hρ : 0 < ρ) : ρ ^ (-(d : ℝ)) = (ρ ^ d)⁻¹ := by
+private theorem rpow_neg_natCast_eq {ρ : ℝ} (hρ : 0 < ρ) : ρ ^ (-(d : ℝ)) = (ρ ^ d)⁻¹ := by
   rw [Real.rpow_neg hρ.le, Real.rpow_natCast]
 
 /-- The flux pairing `(āG - f)·G` is integrable when `G, f ∈ L²` are continuous. -/
-theorem integrable_dot_flux {a : Mat d} {G f : Vec d → Vec d}
+private theorem integrable_dot_flux {a : Mat d} {G f : Vec d → Vec d}
     (hGk : ∀ k, Continuous fun x => G x k) (hfk : ∀ k, Continuous fun x => f x k)
     (hG2 : ∀ k, Integrable fun x => G x k ^ 2) (hf2 : ∀ k, Integrable fun x => f x k ^ 2) :
     Integrable fun x => dot (a.mulVec (G x) - f x) (G x) := by
@@ -232,15 +223,18 @@ theorem integrable_dot_flux {a : Mat d} {G f : Vec d → Vec d}
     refine Finset.sum_congr rfl fun k _ => ?_
     congr 1
     exact Finset.sum_congr rfl fun j _ => by ring
+  have hmul : ∀ {g h : Vec d → ℝ}, Continuous g → Continuous h → Integrable (fun x => g x ^ 2) →
+      Integrable (fun x => h x ^ 2) → Integrable fun x => g x * h x := fun hg hh hg2 hh2 =>
+    ((memLp_two_iff_integrable_sq hg.aestronglyMeasurable).2 hg2).integrable_mul
+      ((memLp_two_iff_integrable_sq hh.aestronglyMeasurable).2 hh2)
   rw [e]
   refine integrable_finsetSum _ fun k _ => Integrable.sub ?_ ?_
-  · exact integrable_finsetSum _ fun j _ =>
-      (integrable_mul_of_sq (hGk j) (hGk k) (hG2 j) (hG2 k)).const_mul _
-  · exact integrable_mul_of_sq (hfk k) (hGk k) (hf2 k) (hG2 k)
+  · exact integrable_finsetSum _ fun j _ => (hmul (hGk j) (hGk k) (hG2 j) (hG2 k)).const_mul _
+  · exact hmul (hfk k) (hGk k) (hf2 k) (hG2 k)
 
 /-- Testing `∇·(ā∇u - f) = 0` with `χ_ρ u`:
 `∫ χ_ρ (ā∇u - f)·∇u = -∫ u (ā∇u - f)·∇χ_ρ`. -/
-theorem integral_scaledCutoff_mul_dot_flux {a : Mat d} {u : Vec d → ℝ} {f : Vec d → Vec d}
+private theorem integral_scaledCutoff_mul_dot_flux {a : Mat d} {u : Vec d → ℝ} {f : Vec d → Vec d}
     (hu : ContDiff ℝ (⊤ : ℕ∞) u) (hfk : ∀ k, Continuous fun x => f x k)
     (hJ : HasWeakDivergence Set.univ (fun x => a.mulVec (gradient u x) - f x) (fun _ => 0))
     {ρ : ℝ} (hρ : 0 < ρ) :
@@ -277,7 +271,7 @@ theorem integral_scaledCutoff_mul_dot_flux {a : Mat d} {u : Vec d → ℝ} {f : 
       u x * dot (a.mulVec (gradient u x) - f x) (gradient (scaledCutoff ρ) x) := by
     refine HasCompactSupport.intro (isCompact_closedBall (0 : Vec d) (2 * ρ)) fun x hx => ?_
     rw [Metric.mem_closedBall, dist_zero_right, not_le] at hx
-    simp [dot, gradient, coordinateDerivative_scaledCutoff_eq_zero' hρ hx]
+    simp [dot, gradient, coordinateDerivative_scaledCutoff_eq_zero_of_two_mul_lt hρ hx]
   have hFc : Continuous fun x => dot (a.mulVec (gradient u x) - f x) (gradient u x) :=
     continuous_finsetSum _ fun k _ => (hJk k).mul (hGk k)
   have hI1 : Integrable fun x =>
@@ -317,8 +311,8 @@ theorem integral_dot_flux_eq_zero_of_decay {a : Mat d} {u : Vec d → ℝ} {f : 
     have hpt : ∀ x, ‖u x * dot (a.mulVec (gradient u x) - f x) (gradient (scaledCutoff ρ) x)‖ ≤
         (Metric.closedBall (0 : Vec d) (2 * ρ)).indicator (fun _ => K') x := fun x => by
       by_cases hx2 : 2 * ρ < ‖x‖
-      · simp only [dot, gradient, coordinateDerivative_scaledCutoff_eq_zero' hρ hx2, mul_zero,
-          Finset.sum_const_zero, norm_zero]
+      · simp only [dot, gradient, coordinateDerivative_scaledCutoff_eq_zero_of_two_mul_lt hρ hx2,
+          mul_zero, Finset.sum_const_zero, norm_zero]
         exact Set.indicator_nonneg (fun _ _ => hK') x
       by_cases hx1 : ‖x‖ < ρ
       · simp only [dot, gradient, coordinateDerivative_scaledCutoff_eq_zero hρ hx1, mul_zero,
@@ -539,7 +533,7 @@ theorem exists_decay_constantCoefficientPotential {f : Vec d → Vec d}
   refine ⟨2 * R, C₀ * ∫ y, euclideanNorm (f y), C₁ * ∫ y, euclideanNorm (f y), by linarith,
     mul_nonneg hC₀ hF1, mul_nonneg hC₁ hF1, fun ρ hρR x hx => ?_⟩
   have hρ : 0 < ρ := by linarith
-  have hxE : ρ ≤ euclideanNorm x := hx.trans (norm_le_euclideanNorm_vec x)
+  have hxE : ρ ≤ euclideanNorm x := hx.trans (norm_le_euclideanNorm' x)
   have hx2R : 2 * R ≤ euclideanNorm x := hρR.trans hxE
   refine ⟨?_, ?_, fun j => ?_⟩
   · by_contra h
@@ -610,7 +604,7 @@ theorem isSpatialTest_constCoeffOperator (a : Mat d) {ψ : Vec d → ℝ}
 
 /-- **Very weak `ā`-harmonicity of the components of `G`**: if `G` is the weak gradient of `w`
 and `∫ āG·∇ψ = 0` for all tests, then `∫ Gᵢ Lψ = 0` for all tests. -/
-theorem integral_mul_constCoeffOperator_eq_zero {a : Mat d} (hsym : a.IsSymm)
+private theorem integral_mul_constCoeffOperator_eq_zero {a : Mat d} (hsym : a.IsSymm)
     {w : Vec d → ℝ} {G : Vec d → Vec d} (hw : HasWeakGradient Set.univ w G)
     (hG : ∀ ψ, IsSpatialTest Set.univ ψ → ∫ x, dot (a.mulVec (G x)) (gradient ψ x) = 0)
     (i : Fin d) {ψ : Vec d → ℝ} (hψ : IsSpatialTest Set.univ ψ) :
@@ -703,8 +697,8 @@ theorem integral_mul_constCoeffOperator_eq_zero {a : Mat d} (hsym : a.IsSymm)
   rw [h2, h3, neg_zero] at h1
   linarith
 
-theorem coordinateDerivative_fun_mul_of_contDiff {φ ψ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ)
-    (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (k : Fin d) :
+private theorem coordinateDerivative_fun_mul_of_contDiff {φ ψ : Vec d → ℝ}
+    (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (k : Fin d) :
     coordinateDerivative k (fun x => φ x * ψ x) =
       fun x => coordinateDerivative k φ x * ψ x + φ x * coordinateDerivative k ψ x := by
   funext x
@@ -714,7 +708,7 @@ theorem coordinateDerivative_fun_mul_of_contDiff {φ ψ : Vec d → ℝ} (hφ : 
   ring
 
 /-- `L(φψ) = φ Lψ + ψ Lφ + ∑ⱼₖ āⱼₖ (∂ₖφ ∂ⱼψ + ∂ⱼφ ∂ₖψ)`. -/
-theorem constCoeffOperator_mul (a : Mat d) {φ ψ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ)
+private theorem constCoeffOperator_mul (a : Mat d) {φ ψ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ)
     (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (x : Vec d) :
     constCoeffOperator a (fun x => φ x * ψ x) x =
       φ x * constCoeffOperator a ψ x + (ψ x * constCoeffOperator a φ x +
@@ -744,7 +738,8 @@ theorem constCoeffOperator_mul (a : Mat d) {φ ψ : Vec d → ℝ} (hφ : ContDi
   simp_rw [e, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => by ring
 
-theorem not_isFiniteMeasure_volume (hd : 0 < d) : ¬ IsFiniteMeasure (volume : Measure (Vec d)) := by
+private theorem not_isFiniteMeasure_volume (hd : 0 < d) :
+    ¬ IsFiniteMeasure (volume : Measure (Vec d)) := by
   intro h
   have hlt := measure_lt_top (volume : Measure (Vec d)) Set.univ
   set T := (volume (Set.univ : Set (Vec d))).toReal
@@ -827,7 +822,7 @@ theorem integral_mul_coordinateDerivative_eq_zero_of_veryWeak {g : Vec d → ℝ
             exact hx (coordinateDerivative_eq_zero_of_notMem_tsupport h m)
           have hxR := tsupport_subset_of_forall hχR hxs
           simp only [Set.mem_ofPred_eq] at hxR
-          rw [scaledCutoff_eq_one hρ ((norm_le_euclideanNorm_vec x).trans (by linarith)), one_mul]
+          rw [scaledCutoff_eq_one hρ ((norm_le_euclideanNorm' x).trans (by linarith)), one_mul]
       rw [h1]
     have hIL : Integrable fun x =>
         g x * constCoeffOperator a (fun x => scaledCutoff ρ x * v x) x := by
@@ -845,7 +840,7 @@ theorem integral_mul_coordinateDerivative_eq_zero_of_veryWeak {g : Vec d → ℝ
     fun ρ hρ x hx => by
       have hD : ∀ k, coordinateDerivative k (scaledCutoff ρ) x = 0 := fun k =>
         hx.elim (fun h => coordinateDerivative_scaledCutoff_eq_zero hρ h k)
-          (fun h => coordinateDerivative_scaledCutoff_eq_zero' hρ h k)
+          (fun h => coordinateDerivative_scaledCutoff_eq_zero_of_two_mul_lt hρ h k)
       have hDD : ∀ j k, coordinateDerivative j (coordinateDerivative k (scaledCutoff ρ)) x = 0 :=
         fun j k => by
           have hev : coordinateDerivative k (scaledCutoff (d := d) ρ) =ᶠ[𝓝 x] fun _ => 0 := by
@@ -853,7 +848,7 @@ theorem integral_mul_coordinateDerivative_eq_zero_of_veryWeak {g : Vec d → ℝ
             · filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds h] with y hy
               exact coordinateDerivative_scaledCutoff_eq_zero hρ hy k
             · filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds h] with y hy
-              exact coordinateDerivative_scaledCutoff_eq_zero' hρ hy k
+              exact coordinateDerivative_scaledCutoff_eq_zero_of_two_mul_lt hρ hy k
           show fderiv ℝ (coordinateDerivative k (scaledCutoff ρ)) x (unitVector j) = 0
           rw [hev.fderiv_eq]
           simp
@@ -864,7 +859,7 @@ theorem integral_mul_coordinateDerivative_eq_zero_of_veryWeak {g : Vec d → ℝ
       by_cases hx1 : ‖x‖ < ρ
       · rw [hE0 ρ hρ x (Or.inl hx1), abs_zero]; positivity
       push Not at hx1
-      have hxE : ρ ≤ euclideanNorm x := hx1.trans (norm_le_euclideanNorm_vec x)
+      have hxE : ρ ≤ euclideanNorm x := hx1.trans (norm_le_euclideanNorm' x)
       have hx2R : 2 * R ≤ euclideanNorm x := hρR.trans hxE
       have hv1 : |v x| ≤ C₀ * F1 * (ρ * (ρ ^ d)⁻¹) := by
         refine (hC0 F hF.continuous hFc R hR hFR x hx2R).trans ?_

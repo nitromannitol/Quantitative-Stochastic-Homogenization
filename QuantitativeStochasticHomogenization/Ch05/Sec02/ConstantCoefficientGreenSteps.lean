@@ -12,7 +12,7 @@ import PDEFoundation.Analysis.Newtonian.Potential.Decay
 # Constant-coefficient Green kernel: preliminary steps
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 5.1, (5.11) and (5.45)–(5.47); used in Proposition 5.21 ((5.50)–(5.57)) and
+Sections 5.1 ((5.11)) and 5.2 ((5.45)–(5.47)); used in Proposition 5.21 ((5.50)–(5.57)) and
 Theorem 5.32 ((5.138)–(5.140)).
 
 `ā` is a symmetric matrix with (5.46) `|ξ|² ≤ ξ·āξ`. The Newtonian library also asks for an
@@ -46,15 +46,6 @@ section Kernel
 theorem continuous_euclideanNorm_on_vec : Continuous (euclideanNorm : Vec d → ℝ) :=
   PDE.continuous_vecEuclideanNorm
 
-theorem norm_le_euclideanNorm_vec (v : Vec d) : ‖v‖ ≤ euclideanNorm v := by
-  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
-  rw [Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
-  refine Real.sqrt_le_sqrt ?_
-  unfold euclideanSq dot
-  rw [sq]
-  exact Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg _)
-    (Finset.mem_univ i)
-
 theorem euclideanNorm_le_succ_mul_norm (v : Vec d) : euclideanNorm v ≤ (d + 1) * ‖v‖ := by
   have hv : 0 ≤ ‖v‖ := norm_nonneg v
   rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ (d + 1) * ‖v‖)]
@@ -67,17 +58,14 @@ theorem euclideanNorm_le_succ_mul_norm (v : Vec d) : euclideanNorm v ≤ (d + 1)
     _ = d * ‖v‖ ^ 2 := by simp
     _ ≤ ((d + 1) * ‖v‖) ^ 2 := by nlinarith [sq_nonneg ‖v‖]
 
-theorem euclideanNorm_sub_ge (x y : Vec d) :
+private theorem euclideanNorm_sub_ge (x y : Vec d) :
     euclideanNorm x - euclideanNorm y ≤ euclideanNorm (x - y) := by
   have h := PDE.vecEuclideanNorm_add_le (x - y) y
   rw [sub_add_cancel] at h
   change euclideanNorm x ≤ euclideanNorm (x - y) + euclideanNorm y at h
   linarith
 
-theorem euclideanNorm_smul' (t : ℝ) (v : Vec d) : euclideanNorm (t • v) = |t| * euclideanNorm v :=
-  PDE.vecEuclideanNorm_smul t v
-
-theorem euclideanNorm_pos' {v : Vec d} (hv : v ≠ 0) : 0 < euclideanNorm v :=
+private theorem euclideanNorm_pos' {v : Vec d} (hv : v ≠ 0) : 0 < euclideanNorm v :=
   PDE.vecEuclideanNorm_pos_iff.mpr hv
 
 /-- **A homogeneous function is bounded by a power of `|z|`**: if `K` is continuous away from the
@@ -93,7 +81,7 @@ theorem exists_abs_le_rpow_of_homogeneous {K : Vec d → ℝ} {α : ℝ}
       (isClosed_eq continuous_euclideanNorm_on_vec continuous_const) ?_
     refine (Metric.isBounded_closedBall (x := (0 : Vec d)) (r := 1)).subset fun w hw => ?_
     rw [Metric.mem_closedBall, dist_zero_right]
-    exact (norm_le_euclideanNorm_vec w).trans (le_of_eq hw)
+    exact (norm_le_euclideanNorm' w).trans (le_of_eq hw)
   have hS0 : S ⊆ {0}ᶜ := fun w hw h0 => by
     simp only [Set.mem_singleton_iff] at h0
     have : euclideanNorm w = 1 := hw
@@ -105,7 +93,7 @@ theorem exists_abs_le_rpow_of_homogeneous {K : Vec d → ℝ} {α : ℝ}
   have ht : 0 < t := euclideanNorm_pos' hz
   have hw : t⁻¹ • z ∈ S := by
     change euclideanNorm (t⁻¹ • z) = 1
-    rw [euclideanNorm_smul', abs_of_pos (inv_pos.2 ht), inv_mul_cancel₀ ht.ne']
+    rw [euclideanNorm_smul_abs, abs_of_pos (inv_pos.2 ht), inv_mul_cancel₀ ht.ne']
   have hw0 : t⁻¹ • z ≠ 0 := hS0 hw
   have hz' : z = t • (t⁻¹ • z) := by rw [smul_smul, mul_inv_cancel₀ ht.ne', one_smul]
   rw [hz', hhom _ hw0 t ht, abs_mul, abs_of_pos (Real.rpow_pos_of_pos ht α), mul_comm]
@@ -114,15 +102,15 @@ theorem exists_abs_le_rpow_of_homogeneous {K : Vec d → ℝ} {α : ℝ}
   exact mul_le_mul_of_nonneg_right (this.trans (le_max_left _ _))
     (Real.rpow_pos_of_pos ht α).le
 
-theorem euclideanNorm_zero_vec : euclideanNorm (0 : Vec d) = 0 := by
+private theorem euclideanNorm_zero_vec : euclideanNorm (0 : Vec d) = 0 := by
   simp [euclideanNorm, euclideanSq, dot]
 
-theorem contDiffOn_coordinateDerivative_off {K : Vec d → ℝ}
+private theorem contDiffOn_coordinateDerivative_off {K : Vec d → ℝ}
     (hK : ContDiffOn ℝ (⊤ : ℕ∞) K {0}ᶜ) (k : Fin d) :
     ContDiffOn ℝ (⊤ : ℕ∞) (coordinateDerivative k K) {0}ᶜ :=
   (hK.fderiv_of_isOpen isOpen_compl_singleton (by simp)).clm_apply contDiffOn_const
 
-theorem differentiableAt_of_contDiffOn_off {K : Vec d → ℝ}
+private theorem differentiableAt_of_contDiffOn_off {K : Vec d → ℝ}
     (hK : ContDiffOn ℝ (⊤ : ℕ∞) K {0}ᶜ) {z : Vec d} (hz : z ≠ 0) : DifferentiableAt ℝ K z :=
   (hK.differentiableOn (by simp)).differentiableAt (isOpen_compl_singleton.mem_nhds hz)
 
@@ -168,7 +156,7 @@ theorem exists_norm_fderiv_le_of_homogeneous {K : Vec d → ℝ} {α : ℝ}
 
 /-- `y ↦ g(y) K(x - y)` is continuous when `K` is continuous away from the origin and `x` is
 outside the support of `g`. -/
-theorem continuous_smul_kernel_sub {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+private theorem continuous_smul_kernel_sub {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K : Vec d → E} (hK : ContinuousOn K {0}ᶜ) {g : Vec d → ℝ} (hg : Continuous g) {x : Vec d}
     (hx : x ∉ tsupport g) : Continuous fun y => g y • K (x - y) := by
   refine continuous_iff_continuousAt.2 fun y => ?_
@@ -187,7 +175,7 @@ theorem tsupport_subset_of_forall {g : Vec d → ℝ} {R : ℝ}
   closure_minimal (fun y hy => hgR y hy)
     (isClosed_le continuous_euclideanNorm_on_vec continuous_const)
 
-theorem notMem_tsupport_of_lt {g : Vec d → ℝ} {R : ℝ}
+private theorem notMem_tsupport_of_lt {g : Vec d → ℝ} {R : ℝ}
     (hgR : ∀ y, g y ≠ 0 → euclideanNorm y ≤ R) {x : Vec d} (hx : R < euclideanNorm x) :
     x ∉ tsupport g := fun h => by
   have := tsupport_subset_of_forall hgR h
@@ -212,7 +200,7 @@ theorem hasFDerivAt_integral_kernel {K : Vec d → ℝ} (hK : ContDiffOn ℝ (�
     intro x hx
     have hsymm : euclideanNorm (x₀ - x) = euclideanNorm (x - x₀) := by
       rw [← neg_sub, show euclideanNorm (-(x - x₀)) = euclideanNorm (x - x₀) by
-        rw [← neg_one_smul ℝ, euclideanNorm_smul']; simp]
+        rw [← neg_one_smul ℝ, euclideanNorm_smul_abs]; simp]
     rw [hsymm]
     refine (euclideanNorm_le_succ_mul_norm _).trans ?_
     have : ‖x - x₀‖ < ε := by rwa [← dist_eq_norm]
@@ -283,20 +271,20 @@ theorem IsHomogeneousKernel.coordinateDerivative {K : Vec d → ℝ} {α : ℝ}
 def kernelPotential (K : Fin d → Vec d → ℝ) (f : Vec d → Vec d) (x : Vec d) : ℝ :=
   ∑ i, ∫ y, f y i * K i (x - y)
 
-theorem continuous_apply_of_continuous {f : Vec d → Vec d} (hf : Continuous f) (i : Fin d) :
+private theorem continuous_apply_of_continuous {f : Vec d → Vec d} (hf : Continuous f) (i : Fin d) :
     Continuous fun y => f y i := (continuous_apply i).comp hf
 
 theorem hasCompactSupport_apply_of {f : Vec d → Vec d} (hfc : HasCompactSupport f) (i : Fin d) :
     HasCompactSupport fun y => f y i :=
   hfc.comp_left (g := fun v : Vec d => v i) rfl
 
-theorem apply_ne_zero_support {f : Vec d → Vec d} {R : ℝ}
+private theorem apply_ne_zero_support {f : Vec d → Vec d} {R : ℝ}
     (hfR : ∀ y, f y ≠ 0 → euclideanNorm y ≤ R) (i : Fin d) :
     ∀ y, f y i ≠ 0 → euclideanNorm y ≤ R := fun y hy =>
   hfR y fun h => hy (by rw [h]; rfl)
 
-theorem abs_apply_le_euclideanNorm_vec (v : Vec d) (i : Fin d) : |v i| ≤ euclideanNorm v :=
-  ((Real.norm_eq_abs (v i)) ▸ norm_le_pi_norm v i).trans (norm_le_euclideanNorm_vec v)
+private theorem abs_apply_le_euclideanNorm_vec (v : Vec d) (i : Fin d) : |v i| ≤ euclideanNorm v :=
+  ((Real.norm_eq_abs (v i)) ▸ norm_le_pi_norm v i).trans (norm_le_euclideanNorm' v)
 
 /-- **Derivatives of a kernel potential** away from the support: `∂ₖ (∑ᵢ ∫ fᵢ Kᵢ(· - y)) =
 ∑ᵢ ∫ fᵢ (∂ₖKᵢ)(· - y)` at every `|x| > R`, for homogeneous kernels of degree `α ≤ 1`. -/
@@ -408,7 +396,7 @@ theorem abs_kernelPotential_le_of_integral_eq_zero {K : Fin d → Vec d → ℝ}
         rw [segment_eq_image'] at hw
         obtain ⟨θ, hθ, rfl⟩ := hw
         have h1 := euclideanNorm_sub_ge x (θ • y)
-        rw [euclideanNorm_smul', abs_of_nonneg hθ.1] at h1
+        rw [euclideanNorm_smul_abs, abs_of_nonneg hθ.1] at h1
         have h2 : θ * euclideanNorm y ≤ R :=
           (mul_le_of_le_one_left (PDE.vecEuclideanNorm_nonneg y) hθ.2).trans hyR
         show euclideanNorm x / 2 ≤ euclideanNorm (x + θ • (x - y - x))
@@ -425,7 +413,7 @@ theorem abs_kernelPotential_le_of_integral_eq_zero {K : Fin d → Vec d → ℝ}
           (Real.rpow_le_rpow_of_nonpos hx2 (hseg w hw) hβ1) hC))
         (left_mem_segment ℝ x (x - y)) (right_mem_segment ℝ x (x - y))
       rw [show x - y - x = -y by abel, norm_neg] at hmv
-      have hyn : ‖y‖ ≤ R := (norm_le_euclideanNorm_vec y).trans hyR
+      have hyn : ‖y‖ ≤ R := (norm_le_euclideanNorm' y).trans hyR
       rw [norm_mul, Real.norm_eq_abs, mul_comm (C * _ * R)]
       refine mul_le_mul (abs_apply_le_euclideanNorm_vec _ _) (hmv.trans ?_) (norm_nonneg _)
         (PDE.vecEuclideanNorm_nonneg _)
@@ -446,14 +434,14 @@ theorem one_le_matrixUpperBound (a : Mat d) : 1 ≤ matrixUpperBound a := by
   unfold matrixUpperBound
   linarith
 
-theorem sq_apply_le_euclideanSq_vec (ξ : Vec d) (i : Fin d) : ξ i ^ 2 ≤ euclideanSq ξ := by
+private theorem sq_apply_le_euclideanSq_vec (ξ : Vec d) (i : Fin d) : ξ i ^ 2 ≤ euclideanSq ξ := by
   unfold euclideanSq dot
   rw [sq]
   exact Finset.single_le_sum (f := fun j => ξ j * ξ j) (fun j _ => mul_self_nonneg _)
     (Finset.mem_univ i)
 
 /-- The two-sided ellipticity of `ā` in the form used by the Newtonian potential library. -/
-theorem pde_ellipticity {a : Mat d} (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
+private theorem pde_ellipticity {a : Mat d} (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
     (ξ : Vec d) :
     (matrixUpperBound a)⁻¹ * PDE.vecNormSq ξ ≤ PDE.vecDot ξ (PDE.matVecMul a ξ) ∧
       PDE.vecDot ξ (PDE.matVecMul a ξ) ≤ matrixUpperBound a * PDE.vecNormSq ξ := by
@@ -489,8 +477,9 @@ theorem pde_ellipticity {a : Mat d} (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot
           nlinarith
 
 /-- The potential `u(x) = ∫ ∇Γ_ā(x - y) · f(y) dy` of the field `f`, where `Γ_ā` is the
-fundamental solution of `-∇·ā∇`: `∇Γ_ā(z) = ā⁻¹z / (d |B₁| √(det ā) (z·ā⁻¹z)^{d/2})`. For
-`f ∈ C_c^∞`, it solves `∇·ā∇u = ∇·f` (`div_mulVec_gradient_constantCoefficientPotential`), so that
+fundamental solution of `∇·ā∇` (`∇·ā∇Γ_ā = δ`):
+`∇Γ_ā(z) = ā⁻¹z / (d |B₁| √(det ā) (z·ā⁻¹z)^{d/2})`. For `f ∈ C_c^∞`, it solves
+`∇·ā∇u = ∇·f` (`div_mulVec_gradient_constantCoefficientPotential`), so that
 `∇u = P_ā f` in (5.11) and (5.47). -/
 def constantCoefficientPotential (a : Mat d) (f : Vec d → Vec d) : Vec d → ℝ :=
   PDE.newtonPotentialMat a f
@@ -511,7 +500,7 @@ theorem contDiff_coordDerivField {f : Vec d → Vec d} (hf : ContDiff ℝ (⊤ :
   contDiff_pi.2 fun i => contDiff_coordinateDerivative (contDiff_pi.1 hf i) k
 
 omit hd hsym ha in
-theorem tsupport_apply_subset_tsupport (f : Vec d → Vec d) (i : Fin d) :
+private theorem tsupport_apply_subset_tsupport (f : Vec d → Vec d) (i : Fin d) :
     tsupport (fun z => f z i) ⊆ tsupport f :=
   closure_mono fun z hz h => hz (by simp only [h]; rfl)
 
@@ -719,7 +708,7 @@ end Potential
 
 section Uniform
 
-theorem exists_uniform_abs_le {K : Fin d → Vec d → ℝ} {α : ℝ}
+private theorem exists_uniform_abs_le {K : Fin d → Vec d → ℝ} {α : ℝ}
     (hK : ∀ i, IsHomogeneousKernel (K i) α) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ i, ∀ z : Vec d, z ≠ 0 → |K i z| ≤ C * euclideanNorm z ^ α := by
   have h := fun i => exists_abs_le_rpow_of_homogeneous (hK i).1.continuousOn (hK i).2
@@ -728,7 +717,7 @@ theorem exists_uniform_abs_le {K : Fin d → Vec d → ℝ} {α : ℝ}
   exact mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun j _ => hC0 j) (Finset.mem_univ i))
     (Real.rpow_nonneg (PDE.vecEuclideanNorm_nonneg z) _)
 
-theorem exists_uniform_norm_fderiv_le {K : Fin d → Vec d → ℝ} {α : ℝ}
+private theorem exists_uniform_norm_fderiv_le {K : Fin d → Vec d → ℝ} {α : ℝ}
     (hK : ∀ i, IsHomogeneousKernel (K i) α) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ i, ∀ z : Vec d, z ≠ 0 →
       ‖fderiv ℝ (K i) z‖ ≤ C * euclideanNorm z ^ (α - 1) := by
@@ -776,7 +765,7 @@ variable {a : Mat d} (hd : 0 < d) (hsym : a.IsSymm)
   (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
 include hd hsym ha
 
-/-- The components `∂ᵢΓ_ā` of the gradient of the fundamental solution. -/
+/-- The components `∂ᵢΓ_ā` of the gradient of the fundamental solution `Γ_ā` of `∇·ā∇`. -/
 def greenGradientKernel (a : Mat d) (i : Fin d) (z : Vec d) : ℝ := PDE.newtonKernelMat a z i
 
 /-- `∂ᵢΓ_ā` is smooth away from the origin and homogeneous of degree `1 - d`. -/
@@ -943,7 +932,7 @@ theorem hasCompactSupport_scaledCutoff {ρ : ℝ} (hρ : 0 < ρ) :
   rw [Metric.mem_closedBall, dist_zero_right, not_le] at hx
   exact scaledCutoff_eq_zero hρ hx.le
 
-theorem coordinateDerivative_comp_smul_eq {φ : Vec d → ℝ} (hφ : Differentiable ℝ φ) (c : ℝ)
+private theorem coordinateDerivative_comp_smul_eq {φ : Vec d → ℝ} (hφ : Differentiable ℝ φ) (c : ℝ)
     (k : Fin d) :
     coordinateDerivative k (fun x => φ (c • x)) =
       fun x => c * coordinateDerivative k φ (c • x) := by
@@ -1013,7 +1002,8 @@ theorem coordinateDerivative_scaledCutoff_eq_zero {ρ : ℝ} (hρ : 0 < ρ) {x :
   rw [h.fderiv_eq]
   simp
 
-theorem coordinateDerivative_scaledCutoff_eq_zero' {ρ : ℝ} (hρ : 0 < ρ) {x : Vec d}
+/-- The derivatives of `χ_ρ` vanish on `‖x‖ > 2ρ`. -/
+theorem coordinateDerivative_scaledCutoff_eq_zero_of_two_mul_lt {ρ : ℝ} (hρ : 0 < ρ) {x : Vec d}
     (hx : 2 * ρ < ‖x‖) (k : Fin d) : coordinateDerivative k (scaledCutoff ρ) x = 0 := by
   have h : scaledCutoff ρ =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
     filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds hx] with y hy
