@@ -65,7 +65,13 @@ end LipschitzChart
 
 open LipschitzChart
 
-/-- **Lemma C.8 (global Caccioppoli estimate)** on a bounded Lipschitz domain. There is
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+C.8, the printed route ((C.18): the H¹₀ Poincaré inequality on V = B_r(z) ∩ U, the volume ratio
+|V|/|W| controlled by κ_U (C.13)) is replaced by: the term |V|^{-1/d}||φ² u|| is kept and
+bounded with the interior density |V| ≥ c|B_r|, which also controls |V|/|W|; the printed step is
+correct.
+
+**Lemma C.8 (global Caccioppoli estimate)** on a bounded Lipschitz domain. There is
 `C(U, d, Λ)` such that for `h = f + ∇·F ∈ H^{-1}(U)` with `f ∈ L²(U)`, `F ∈ L²(U; ℝ^d)` and
 `u ∈ H¹₀(U)` solving `-∇·(a∇u) = h` in `U`, `‖∇u‖_{L̲²(U)} ≤ C ‖h‖_{H̲^{-1}(U)}` (C.17) and, for
 every `z ∈ ∂U` and `r > 0`,

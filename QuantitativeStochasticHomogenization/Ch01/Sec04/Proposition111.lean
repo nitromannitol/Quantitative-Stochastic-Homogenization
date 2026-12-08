@@ -293,7 +293,11 @@ theorem proposition_1_11_four [NeZero d] (hd : d = 4) :
   rw [hsum]
   ring
 
-/-- **The limit in (1.28)**: `ω(n) → 0`. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): (1.28) is used in the
+proof of Proposition 1.11 through the diagonal entries of the nonnegative matrix `E[a(□_n)] −
+ā`; here through all entries, by polarization; the printed step is correct.
+
+**The limit in (1.28)**: `ω(n) → 0`. -/
 theorem tendsto_omegaModulus {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
     (hΛ : 0 ≤ Λ) : Tendsto (omegaModulus P) atTop (𝓝 0) := by
   set M : ℕ → Mat d := fun n =>
@@ -384,7 +388,13 @@ theorem tendsto_weighted_sum {s : ℕ → ℝ} (hs : Tendsto s atTop (𝓝 0)) {
     · rw [norm_zero]
       exact mul_nonneg ((abs_nonneg (s 0)).trans (hS 0)) (by positivity)
 
-/-- **Proposition 1.11, the limit**: `E[E(m)] → 0`. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 1.11, the printed route (the limit E[E(m)] → 0: ω nonincreasing, the sum split at n
+= m/2, then (1.28) (bounded through the diagonal entries of the nonnegative E[a(□_n)] - ā)) is
+replaced by: dominated convergence for series (`tendsto_weighted_sum`), no monotonicity of ω;
+(1.28) through all entries by polarization; the printed step is correct.
+
+**Proposition 1.11, the limit**: `E[E(m)] → 0`. -/
 theorem tendsto_integral_coarseDeviation [NeZero d] {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) : Tendsto (fun m => ∫ a, coarseDeviation P m a ∂P) atTop (𝓝 0) := by
   have := hP.1

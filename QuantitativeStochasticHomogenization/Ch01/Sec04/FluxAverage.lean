@@ -102,7 +102,12 @@ theorem memLp_coefficient_mulVec_apply (a : CoefficientField d Λ) {U : Set (Vec
     _ ≤ |Λ| * euclideanNorm (h x) := e2
     _ ≤ |Λ| * ∑ j, |h x j| := mul_le_mul_of_nonneg_left e3 (abs_nonneg _)
 
-/-- **(1.49)**: the average flux of the minimizer `v(·, U, p) = ℓ_p + u`,
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 1.10, the printed route (Step 1, (1.49): polarization of a(U) through the average of
+∇v(., U, q)·a ∇v(., U, p) and the first variation tested with v(., U, q) - l_q) is replaced by:
+a one-parameter energy comparison and a discriminant; the printed step is correct.
+
+**(1.49)**: the average flux of the minimizer `v(·, U, p) = ℓ_p + u`,
 `⨍_U q·a(p + g) = q·a(U)p` for every `q ∈ ℝ^d`. -/
 theorem IsDirichletMinimizer.setAverage_flux_eq [NeZero d] {a : CoefficientField d Λ}
     {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤) {e : Vec d} {u : Vec d → ℝ}

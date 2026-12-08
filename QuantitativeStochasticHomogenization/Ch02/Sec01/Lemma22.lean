@@ -131,6 +131,11 @@ theorem dualEnergy_eq_coarseDualInvMatrix (q : Vec d) :
   rw [abs_of_nonneg (dualEnergy_nonneg a hU0 hU q)]
   exact dualEnergy_le a hU0 hU q
 
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+2.2, the printed route (Step 3, the lower bound Id ≤ a*(U): μ*(U, q) = q·(average of ∇v(., U, 0,
+q))/2 by (2.14), Young with a^{-1} and (2.19), giving a*^{-1}(U) ≤ average of a^{-1} ≤ Id) is
+replaced by: every trial function of (2.1) is bounded pointwise by Young with a ≥ Id, then the
+supremum (`dualEnergy_le`); (2.14) and (2.19) are not used; the printed step is correct. -/
 theorem dot_coarseDualInvMatrix_le (q : Vec d) :
     dot q ((coarseDualInvMatrix a U).mulVec q) ≤ euclideanSq q := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
@@ -353,7 +358,13 @@ theorem dualityDefect_le_sum_of_partition [NeZero d] (a : CoefficientField d Λ)
 
 /-! ## Lemma 2.2 -/
 
-/-- **Lemma 2.2 (Basic properties of `J`).** For a bounded open convex nonempty set `U ⊆ ℝ^d`:
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+2.2, the printed route (Step 3, the lower bound Id ≤ a*(U): μ*(U, q) = q·(average of ∇v(., U, 0,
+q))/2 by (2.14), Young with a^{-1} and (2.19), giving a*^{-1}(U) ≤ average of a^{-1} ≤ Id) is
+replaced by: every trial function of (2.1) is bounded pointwise by Young with a ≥ Id, then the
+supremum (`dualEnergy_le`); (2.14) and (2.19) are not used; the printed step is correct.
+
+**Lemma 2.2 (Basic properties of `J`).** For a bounded open convex nonempty set `U ⊆ ℝ^d`:
 
 * *representation as a quadratic form*: `a*(U)` is symmetric with inverse `a*⁻¹(U)`,
   `Id ≤ a*(U) ≤ a(U) ≤ Λ Id` (2.11), `J(U, p, q) = ½ p·a(U)p + ½ q·a*⁻¹(U)q - p·q` (2.12),

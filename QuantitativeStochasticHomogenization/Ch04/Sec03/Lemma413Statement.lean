@@ -100,7 +100,14 @@ theorem measureReal_le_of_osBound [IsProbabilityMeasure P] {X : CoefficientField
   rw [← div_eq_mul_inv, le_div_iff₀ hr, mul_comm]
   exact hmk.trans hXm
 
-/-- **Lemma 4.13 with the constant chosen before the law**: for the exponents and the constants
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+4.13, the printed route (Step 1 a_{x,r} from (4.28), (4.20) with (4.36); Steps 2-3 (4.40)
+against a_{x,r} via (4.37)-(4.41), (4.27), (4.24); Step 4 (4.42) by Lemma 3.23, (3.86)-(3.87),
+Lemma A.3, (4.44)) is replaced by: a matching matrix D_0 from the bounds of Proposition 3.21;
+the analogue of Step 4 for the corrected coordinates first (expectations of averages by Poisson
+summation); then the supremum over A_1 by (4.25) against ā; the printed step is correct.
+
+**Lemma 4.13 with the constant chosen before the law**: for the exponents and the constants
 `C_F` of `Fluc(s, α)`, `C_R, μ` of Proposition 3.21 at `τ`, `C_N` of the energy bound and `C_E` of
 the expectations, there is `C` such that for every law, homogenization data and jointly measurable
 field `J` equal to `J₁` almost surely at all parameters, these estimates with those constants give

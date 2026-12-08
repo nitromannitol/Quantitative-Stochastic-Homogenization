@@ -45,7 +45,14 @@ theorem exists_isDefectMaximizer [NeZero d] (a : CoefficientField d Λ) {U : Set
   obtain ⟨u, g, hD⟩ := exists_isDirichletMinimizer a hUb hU0 p
   exact ⟨_, _, hN.isDefectMaximizer_sub hUb hU0 hD⟩
 
-/-- **Lemma 2.1.** For a bounded open convex nonempty set `U ⊆ ℝ^d` and `p, q ∈ ℝ^d`:
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+2.1, the printed route (the proof of (2.9): fix the minimizer v of μ(U, p), prove (2.10) for u
+in A(U), take the supremum with (2.3) and the change of variable u → u - v) is replaced by: an
+identity for an arbitrary competitor l_p + u with μ(U, p) recovered as an infimum (inequality
+≤), and evaluation at the single function u_* - v (inequality ≥); (2.3) is not used; the printed
+step is correct.
+
+**Lemma 2.1.** For a bounded open convex nonempty set `U ⊆ ℝ^d` and `p, q ∈ ℝ^d`:
 
 * (2.9): `J(U, p, q) = sup_{w ∈ A(U)} ⨍_U (-½ ∇w·a∇w - p·a∇w + q·∇w)`, a supremum of a set
   bounded above;

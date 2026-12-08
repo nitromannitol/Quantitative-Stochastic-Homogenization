@@ -146,7 +146,13 @@ theorem h10MulCutoff_grad {U V : Set (Vec d)} (u : PDE.H10Function U) (hVo : IsO
       θ x • u.toH1Function.grad x + u.toH1Function x • PDE.classicalGradient θ x := by
   exact (congrFun (PDE.H1Function.mulContDiffHasCompactSupport_grad _ hθ hθc) x).trans rfl
 
-/-- **The Caccioppoli computation of Lemma C.2 on a general set.** Let `V` have finite measure and
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+C.8, the printed route ((C.18): the H¹₀ Poincaré inequality on V = B_r(z) ∩ U, the volume ratio
+|V|/|W| controlled by κ_U (C.13)) is replaced by: the term |V|^{-1/d}||φ² u|| is kept and
+bounded with the interior density |V| ≥ c|B_r|, which also controls |V|/|W|; the printed step is
+correct.
+
+**The Caccioppoli computation of Lemma C.2 on a general set.** Let `V` have finite measure and
 `W ⊆ V` positive measure, let `u ∈ H¹(V)` solve `-∇·(a∇u) = f + ∇·F` in `V`, let `φ` be smooth with
 `0 ≤ φ ≤ 1`, `φ = 1` on `W` and `|∇φ| ≤ 64/r`, and let `v = φ² (u - c) ∈ H¹₀(V)`. Then
 `‖∇u‖_{L̲²(W)} ≤ C (r^{-1} ‖u - c‖_{L̲²(V)} + ‖f + ∇·F‖_{H̲^{-1}(V)})` with
