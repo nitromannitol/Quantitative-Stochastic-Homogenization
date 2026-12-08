@@ -90,17 +90,17 @@ declaration and module. By chapter:
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 3 | 1 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
+| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 4 | 6 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
-| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 10 |
+| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **131** | **26** |
+| | **Total** | **226** | **132** | **36** |
 
 **Proved.**
 
@@ -112,7 +112,8 @@ declaration and module. By chapter:
   (Theorem 2.17), and Lemmas 2.1, 2.2, 2.7, 2.12, 2.13, 2.15 and 2.16, with Definition 2.14.
 - **Chapter 3.** Harmonic approximation (Proposition 3.2), the large-scale `C^{0,1}`-type estimate
   (Theorem 3.3), Lemmas 3.4 and 3.6, Definitions 3.14 and 3.15, the existence of correctors
-  (Lemma 3.16), Proposition 3.21 and Lemma 3.23. Statements (i)–(iii) of Theorem 3.8, the higher
+  (Lemma 3.16), Lemma 3.17 (with `X_s` a scale for (i)₁ of Theorem 3.8 that also dominates the scale of
+  Proposition 3.2), Proposition 3.21 and Lemma 3.23. Statements (i)–(iii) of Theorem 3.8, the higher
   regularity theory, hold for every `k`, with a random scale that depends on `k`.
 - **Chapter 4.** Theorem 4.1 in the form (4.2) with `s = 1`, Proposition 4.3, Lemma 4.4, Definitions
   4.2 and 4.7 to 4.9, Propositions 4.10 to 4.12, Lemmas 4.13, 4.19, 4.21 and 4.23. Parts (i) and (iii) of
@@ -131,8 +132,8 @@ declaration and module. By chapter:
 - **Chapter 7.** Theorem 7.1 (the interior Calderón–Zygmund gradient estimates (7.4)-(7.5) for `a(·/ε)` above the minimal scale
   `εX(·/ε)` of Remark 3.13, in the stochastic form of the print with the random factor `O_{s/2}` on both terms of (7.5) and
   `p > 2`, and in the deterministic forms; see CORRESPONDENCE.md), Proposition 7.3 (the interior
-  `W^{1,p}` estimate for coefficients close to a constant matrix) and Lemma 7.6 (the coarsened maximal function of `|∇u|²`
-  above the minimal scale).
+  `W^{1,p}` estimate for coefficients close to a constant matrix), Lemma 7.6 (the coarsened maximal function of `|∇u|²`
+  above the minimal scale) and Lemma 7.8 (the global Calderón–Zygmund lemma on a domain with the doubling condition (7.30)).
 - **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
   Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
   10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
@@ -153,21 +154,7 @@ declaration and module. By chapter:
 
 - **Chapter 3.** The dimension formula (3.42) of Theorem 3.8, and a single random scale for all `k`.
   Lemma 3.9, Corollary 3.10, Lemma 3.22 and all of Sections 3.5 (boundary regularity) and 3.6.
-  For Lemma 3.17, the oscillation part of (3.85) and the gradient bound (3.86) hold with a common
-  scale for all unit slopes of the linearized correctors. For `d ≥ 2` and `Λ > 1`, each
-  admissible law admits a corrector family satisfying the common unit-ball gradient bound
-  (3.87). In the same dimension and ellipticity range, the four-term affine Dirichlet
-  estimate (3.89) holds on physical balls above a common scale for solutions with
-  the stated affine data and weak equation. The quantitative half-ball comparison (3.90)
-  holds above one random scale on one event for every unit slope of the linearized
-  family. Affine Dirichlet solutions exist at each eligible radius and slope. The half-ball
-  bounds in (3.91) hold for the corrector gradient, flux and `W^{-2,1}` energy error. Each
-  estimate uses one scale for all unit slopes. The sum in (3.85) and the gradient bound
-  (3.86) hold jointly above one measurable scale. The corrector rate's decay coefficient
-  and prefactor are chosen before `s`, and the same family satisfies (3.87) on that event.
-  The first-order approximation of Theorem 3.8(i)₁ holds above the same scale with
-  prefactor one and a decay exponent that may depend on `s`. A scale shared with all
-  orders of Theorem 3.8 remains open.
+  A scale for Lemma 3.17 shared with all orders of Theorem 3.8 remains open.
 - **Chapter 4.** Theorem 4.6 is in progress: parts (i)–(iii) are proved with constants chosen
   before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. Theorem 4.1 is in progress:
   (4.2) and (4.3) are proved for every `s < 2`, (4.4) for `s < 1`, (4.5) for `d ≥ 3`, (4.6), and
@@ -182,7 +169,10 @@ declaration and module. By chapter:
 - **Chapter 5.** Proposition 5.14 is in progress: the corrected smooth-test form of (5.20) is proved
   by the book's construction from the Haar coefficients, a joint law of scalar white noise and an
   `O₂(C(d, α))` majorant for every smooth test supported in the unit ball with `‖f‖_{W^{α,1}} ≤ 1`;
-  the extension to `W^{α,1}` tests and to every ball (`W ∈ W^{-α,∞}_loc`) remains open. Not yet
+  the extension to `W^{α,1}` tests and to every ball (`W ∈ W^{-α,∞}_loc`) remains open.
+  Proposition 5.21 is in progress: vector white noise with the majorant (5.44) on smooth tests
+  (Exercise 5.20) and the projection `P_ā` on smooth compactly supported fields with (5.47) are
+  proved. Not yet
   formalized: the central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
