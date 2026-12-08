@@ -2843,9 +2843,9 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 - (7.18): the text source loses the exponents; they are read as `L^{p/2}`, as in (7.4) and as the proof's `f, g ∈ L^p` needs.
 - Proposition 7.3: the matrix norm is the operator norm, the conclusion is an inequality in `[0, ∞]` (the print's
   "`∇u ∈ L^p(B_{1/2})`" is its finiteness), and `W^{-1,p}` is the normalized norm of Definition B.4.
-- Print errors in the proofs, harmless: (E1, 17558) `½ Id ≤ a₀ ≤ 2 Id` holds only for `Λ ≤ 3/2`, so the constants depend on
-  `Λ`, as (7.17) does; (E2, 17550-17556) `‖F‖_{L^p} ≤ ‖∇·(a∇u)‖_{W^{-1,p}}` holds with a constant `C(d)` (Remark B.6); (E3,
-  17571-17582) the testing identity has the wrong sign on the `F` term; (E4) the proof of Lemma 7.6 applies Lemma 7.2 to `f`
+- Print errors in the proofs, harmless: (E1, 17558) not an error: the text source loses the letter `Λ`, and the print reads
+  `½ Id ≤ a₀ ≤ 2Λ Id`, true for `δ₀ ≤ 1/2` and `Λ ≥ 1` (`a₀ ≤ (Λ + ½) Id`); (E2, 17550-17556) `‖F‖_{L^p} ≤ ‖∇·(a∇u)‖_{W^{-1,p}}` holds with a constant `C(d)` (Remark B.6); (E3,
+  17571-17582) the testing identity has the wrong sign on the `F` term (corrected in the freezing step); (E4) the proof of Lemma 7.6 applies Lemma 7.2 to `f`
   defined on `B_{1/2}` only, with the hypotheses at centres in `B_{1/2}` (the gap of Lemma 7.2 above), filled by `lemma_7_2_ball`
   on balls `B_{1/4}(z)` and a cover of `B_{1/2}`; (E5, 17830) "fix `s ∈ [1, 2)`" where the statement has `s ∈ (0, 2)`; nothing
   in the argument needs `s ≥ 1`.
@@ -2854,8 +2854,8 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 - **Proposition 7.3** (`proposition_7_3`, `Ch07/Sec01/Proposition73.lean`): the book's route. If the `W̲^{-1,p}` norm is finite,
   Remark B.6 writes `∇·(a∇u) = ∇·H` with `‖H‖_{L̲^p(B_1)} ≤ C(d)‖∇·(a∇u)‖_{W̲^{-1,p}(B_1)}` (E2); on every `B_{2r}(x) ⊆ B_1` the
   frozen solution gives (7.6) with `q = ∞` by (7.17) and (7.7) with `δ` replaced by `3 · 2^d δ`; Lemma 7.2 (`lemma_7_2_ball`,
-  `R = 1`) concludes. `δ₀ = min(1/2, δ_L/(3 · 2^d))`, with `δ_L` the constant of Lemma 7.2.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  `R = 1`) concludes, applied to the scalar functions `f = |∇u|`, `f_{x,r} = |∇u_{x,r}|`, `g = |H|` (the book: the vector
+  fields; the hypotheses for the vector fields imply those for their lengths by `||ξ| - |η|| ≤ |ξ - η|`). `δ₀ = min(1/2, δ_L/(3 · 2^d))`, with `δ_L` the constant of Lemma 7.2.
 - **Theorem 7.1, the coarsened maximal function against the variable mollification**
   (`exists_coarsenedMaximalFunction_le_mul_maximalFunction_variableMollifierConv`,
   `exists_normalizedLqNorm_coarsenedMaximalFunction_le`, `Ch07/Sec01/MaximalMollified.lean`): for a positive 2-Lipschitz `ρ`,
@@ -2902,9 +2902,12 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 - **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
   `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
   (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
-- **The freezing step of Proposition 7.3** (`exists_frozen_solution`, `Ch07/Sec01/Prop73Freeze.lean`): the energy estimate
-  with absolute constants for `δ ≤ 1/2`; the ellipticity of `a₀`, `(1 − δ) ≤ a₀ ≤ Λ + δ`, is used on the left in place of the
-  book's absorption of `δ‖∇u_{x,r}‖` (E1, E3).
+- **The freezing step of Proposition 7.3** (`exists_frozen_solution`, `Ch07/Sec01/Prop73Freeze.lean`): the book's route
+  (17571-17599). Testing the two equations with `u − u_{x,r}` and subtracting gives the identity with `a` on the left (sign of
+  the `F` term corrected, E3), bounded below by the ellipticity of `a`; Young's inequality gives
+  `‖∇u − ∇u_{x,r}‖ ≤ δ‖∇u_{x,r}‖ + ‖F‖`; the triangle inequality and the reabsorption of `δ‖∇u_{x,r}‖` for `δ ≤ 1/2` give
+  `‖∇u_{x,r}‖ ≤ 2(‖∇u‖ + ‖F‖)` and `‖∇u − ∇u_{x,r}‖ ≤ 2δ‖∇u‖ + 2‖F‖` (exported with the constants 4 and 3). The ellipticity of
+  `a₀`, `(1 − δ) ≤ a₀ ≤ Λ + δ`, is used where the book uses it: for the existence of `u_{x,r}` (and in (7.17)).
 - **The coarsened maximal function** (`Ch07/Sec01/CoarsenedMaximal.lean`): lower semicontinuity for an upper semicontinuous
   scale, `M_0 = M`, monotonicity and the volume comparison `M_ε f ≤ (ρ/ε)^d M_ρ f` for `ε ≤ ρ`, and `ζ_ε ∗ f ≤ C(d) M_ε f`.
 

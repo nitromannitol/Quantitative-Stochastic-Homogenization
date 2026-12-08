@@ -115,9 +115,7 @@ private theorem eLpMeanNormOn_ball_le_two_pow_prop73 (x : Vec d) {r : ℝ} (hr :
 
 /-! ## Proposition 7.3 -/
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the freezing step: testing with `u − u_{x,r}`, ellipticity of `a`, Young against `∇u_{x,r}` and reabsorption of `δ‖∇u_{x,r}‖` (AKM 17571-17599) replaced by the identity with `a₀` on the left, Young with `δ` against `∇u` and absorption of the Young term (`Prop73Freeze.lean`); the printed step is correct.
-
-**Proposition 7.3** (7.16), in the form of `proposition_7_3_statement`. -/
+/-- **Proposition 7.3** (7.16), in the form of `proposition_7_3_statement`. -/
 theorem proposition_7_3 : proposition_7_3_statement := by
   intro d Λ p hd hΛ hp
   have hd0 : 0 < d := Nat.lt_of_lt_of_le zero_lt_one hd
