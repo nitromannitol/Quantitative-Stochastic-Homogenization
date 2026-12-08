@@ -410,7 +410,9 @@ private theorem lintegral_expMask_le_ballMass {r D : ℝ} (hr : 0 < r) (hD : 1 �
   simpa using h
 
 /-- **Step 1, Caccioppoli and the layer-cake formula**:
-`r² ∫ Ψ_r |∇v|² ≤ (1 + e) K D 2^N ∫ Ψ_r v²`. -/
+`r² ∫ Ψ_r |∇v|² ≤ (1 + e) K D 2^N ∫ Ψ_r v²`. The book's bound
+`∫_{B_R} |∇v|² ≤ C r^{-2} ∫_{B_R} v²` is for `R ≥ r`; in the layer-cake integral the balls with
+`t < r` are bounded by `B_r` (the term `I r`, at most `e r^d ∫ Ψ_r v²`). -/
 private theorem lintegral_expMask_mul_euclideanSq_le {r K D : ℝ} (hr : 0 < r) (hK : 0 ≤ K)
     (hD : 1 ≤ D) {N : ℕ} {v : Vec d → ℝ} {G : Vec d → Vec d} (hv : AEStronglyMeasurable v volume)
     (hG : HasWeakGradient Set.univ v G)
@@ -554,11 +556,12 @@ private theorem lintegral_heat_gradient_le {r T : ℝ} (hr : 0 < r) (hT : 0 < T)
         rw [ENNReal.ofReal_mul hT.le]
         ring
 
-/-- ROUTE DEVIATION (erratum pending, L420-4.82): AKM Section 4.4, proof of Lemma 4.20, (4.82)
-(AKM.txt lines 10000-10010) bounds `∫_{ℝ^d \ B_{r/θ}} Ψ_r |Φ_{σr} ∗ v|²` by an integral over
+/-- ROUTE DEVIATION (erratum L420-4.82): AKM Section 4.4, proof of Lemma 4.20, (4.82)
+(AKM.txt lines 9997-10012) bounds `∫_{ℝ^d \ B_{r/θ}} Ψ_r |Φ_{σr} ∗ v|²` by an integral over
 `z ∈ ℝ^d \ B_{r/θ}` only; the triangle and Hölder inequalities give the integral over all `z`
-(the heat average at `|y| ≥ r/θ` sees `v` on `B_{r/θ}`). Replacement: split `z` at `|z| = r/(2θ)`;
-the far part is the tail (4.83), the near part gains `e^{-r/(2θ r)}` from `|y - z| ≥ r/(2θ)`.
+(the heat average at `|y| ≥ r/θ` sees `v` on `B_{r/θ}`). Replacement (approved): split `z` at
+`|z| = r/(2θ)`; the far part is the tail (4.83) at `r/(2θ)`, the near part gains `e^{-r/(2θ r)}`
+from `|y - z| ≥ r/(2θ)`. The subscripts `y, cr` and `y, δr` of the print read `y, σr`.
 
 **Step 2, (4.82)**: for `0 < T ≤ r²` and `ρ > 0`, with `C₂ = 2^{d/2} e⁸`,
 `∫_{ℝ^d \ B_ρ} Ψ_r (Φ(T) ∗ v)² ≤ C₂ (∫_{ℝ^d \ B_{ρ/2}} Ψ_r v² + e^{-ρ/(2r)} ∫ Ψ_r v²)`. Jensen's
