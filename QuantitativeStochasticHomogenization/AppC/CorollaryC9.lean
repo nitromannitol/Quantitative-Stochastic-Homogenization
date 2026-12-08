@@ -213,7 +213,18 @@ theorem exists_ball_zero_subset_of_isBounded {U : Set (Vec d)} (hUb : Bornology.
   have : (d : ℝ) * ‖x‖ ≤ d * max R 0 := mul_le_mul_of_nonneg_left hx' (Nat.cast_nonneg d)
   linarith
 
-/-- **Corollary C.9** (C.19). For `d ≥ 2` and a bounded Lipschitz domain `U` there is
+/-- ROUTE DEVIATION (erratum E-C.9): printed step AKM Appendix C, proof of Corollary C.9
+(after (C.19)): "If `B_r(z) ⊄ U`, then we can find a point `z' ∈ ∂U ∩ B_r(z)`, which implies that
+`B_r(z) ⊆ B_{2r}(z')`. We may then apply the result of Lemma C.8 in the ball `B_{4r}(z')` and
+follow the rest of the proof" (there "of Corollary C.9" means Corollary C.3); this fails because
+(C.18) on `B_{4r}(z')` bounds the left side by norms on `B_{4r}(z') ∩ U ⊆ B_{5r}(z) ∩ U`, not on
+`B_r(z) ∩ U`, and no single application of Lemma C.8 at a boundary point `z' ≠ z` keeps both
+sides inside `B_r(z)`; the replacement proves the step from `B_{ρ/8}(y)` to `B_ρ(y)` for every
+`y` (Corollary C.3 if `B_{ρ/4}(y) ⊆ U`, else Lemma C.8 on `B_{3ρ/4}(z')`, `z' ∈ ∂U ∩ B_{ρ/4}(y)`,
+and the Sobolev–Poincaré inequality for functions vanishing on a set of positive measure), then
+covers `B_{r/2}(z)` by such balls (Vitali).
+
+**Corollary C.9** (C.19). For `d ≥ 2` and a bounded Lipschitz domain `U` there is
 `C(U, d, Λ)` such that every `u ∈ H¹₀(U)` with `∫_U a∇u · ∇φ = h φ`, `h ∈ H^{-1}(U)`, satisfies,
 for every `z ∈ U` and `r > 0`, with `u` extended by zero,
 `‖∇u‖_{L̲²(B_{r/2}(z))} ≤ C (‖∇u‖_{L̲^{2_*}(B_r(z) ∩ U)} + ‖h‖_{H̲^{-1}(B_r(z) ∩ U)})`,
