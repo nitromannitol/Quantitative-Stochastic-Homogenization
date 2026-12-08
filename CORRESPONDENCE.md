@@ -3245,10 +3245,10 @@ Statements approved by the coordinator after an independent review. Book lines a
   `proposition_10_3` has, on its right-hand side, that this set is nonempty and has infimum `0`;
   `proposition_10_3_of_nonempty` is the printed equivalence for `u*` in the range of `-∇·` on `L²(U)`
   (every `u* ∈ H⁻¹(U)` on a bounded domain), and `proposition_10_3_attained` is the last sentence
-  (the infimum is attained at `g = a∇u`). The book's direct method is replaced by a minimizing
-  sequence: the integrand is `½ (a∇u - g)·s⁻¹(a∇u - g) ≥ (2 max(Λ,1))⁻¹ |a∇u - g|²`, so the
-  minimizing sequence converges to `a∇u` in `L²(U)`.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  (the infimum is attained at `g = a∇u`). The proof is the printed one (24487-24488): the direct method gives a `g`
+  realizing the infimum in (10.12) (`exists_representativeDefect_eq_sInf`: a minimizing sequence is Cauchy in `L²(U)` by
+  the uniform convexity of `g ↦ ∫ ½ (a∇u - g)·s⁻¹(a∇u - g)`, and its limit is admissible and realizes the infimum), then
+  (10.10) makes the integrand vanish a.e. at it and (10.11) gives `g = a∇u` a.e.
 
 ## Section 10.2: Lemmas 10.5, 10.7, 10.9 and 10.10 (`Ch10/Sec02/`)
 
