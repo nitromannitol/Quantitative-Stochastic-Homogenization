@@ -1098,6 +1098,8 @@ import QuantitativeStochasticHomogenization.Frozen.BlockCLT
 import QuantitativeStochasticHomogenization.Frozen.CoarsenedCoefficientEstimates
 import QuantitativeStochasticHomogenization.Frozen.LocalizedEnergy
 import QuantitativeStochasticHomogenization.Frozen.NegativeSobolevCorrector
+import QuantitativeStochasticHomogenization.AppD.HeatSquareMaximal
+import QuantitativeStochasticHomogenization.AppD.HeatSquareLow
 
 /-!
 # Quantitative Stochastic Homogenization and Large-Scale Regularity
