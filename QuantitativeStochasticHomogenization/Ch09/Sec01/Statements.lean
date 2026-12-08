@@ -60,7 +60,10 @@ def semigroupSolution (g : CoefficientField d Λ → Vec d → Vec d)
 /-- **The hypotheses of Theorem 9.1, in force throughout Section 9.1** (AKM.txt 21652–21660,
 21665–21666): `P` satisfies (0.10)–(0.11); `g` is an `ℝ^d`-valued `ℤ^d`-stationary random field
 (Definition 3.14) with `‖g‖_{L^∞(ℝ^d)} ≤ 1` and `g(x)` `F(B₁(x))`-measurable for every `x`; and
-`G` is, for every `a`, the parabolic Green function of `a`, with gradients `DxG`, `DyG`. -/
+`G` is, for every `a`, the parabolic Green function of `a`, with gradients `DxG`, `DyG`, which
+are, for every `a` and `t > 0`, the weak gradients of `G a t x ·` and of `G a t · y` in `ℝ^d`
+(`sliceGradY`, `sliceGradX`; this pins `∇_yP(t, x, ·)` and `∇ₓP(t, ·, y)` at every time `t`, as
+the book uses them pointwise in `t` in (9.2) and in Lemmas 9.3–9.10). -/
 structure IsSemigroupDecayData (P : Measure (CoefficientField d Λ))
     (g : CoefficientField d Λ → Vec d → Vec d)
     (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -70,6 +73,9 @@ structure IsSemigroupDecayData (P : Measure (CoefficientField d Λ))
   bounded : ∀ a, ∀ᵐ x ∂(volume : Measure (Vec d)), euclideanNorm (g a x) ≤ 1
   localDependence : ∀ x : Vec d, Measurable[localSigma (ball x 1)] (fun a => g a x)
   green : ∀ a, IsParabolicGreenFunction a (G a) (DxG a) (DyG a)
+  sliceGradY : ∀ a, ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G a t x) (DyG a t x)
+  sliceGradX : ∀ a, ∀ t : ℝ, 0 < t → ∀ y : Vec d,
+    HasWeakGradient univ (fun z => G a t z y) (fun z => DxG a t z y)
 
 /-- **`Du` is the spatial gradient of `u`**: for every `a`, `(x, t) ↦ Du a t x` is measurable and,
 for every `t > 0`, `Du a t` is the weak gradient of `u(a, t, ·)` in `ℝ^d`. -/
@@ -170,13 +176,17 @@ for every t ∈ (0, r²] and x, y ∈ Rd, the following statements: Pr(t, x, y) 
 ‖∇P(t, x, ·) − ∇Pr(t, x, ·)‖_{L̲²(B√t(y))} ⩽ Ct^{−1/2−d/2} exp(−(r² + |x − y|²)/(Ct)). (9.14)"
 
 The coefficient field is deterministic here: no law. `Pr` is chosen after the Green function
-family (which is unique). See `IsLocalizedGreenFunction` for the reading of "random element" and
-of (9.10). -/
+family (which is unique); the Green function gradients are its weak gradients at every time
+`t > 0`, as in `IsSemigroupDecayData`. See `IsLocalizedGreenFunction` for the reading of "random
+element" and of (9.10). -/
 def lemma_9_3_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ C : ℝ,
     ∀ (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
       (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
       (∀ a, IsParabolicGreenFunction a (G a) (DxG a) (DyG a)) →
+      (∀ a, ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G a t x) (DyG a t x)) →
+      (∀ a, ∀ t : ℝ, 0 < t → ∀ y : Vec d,
+        HasWeakGradient univ (fun z => G a t z y) (fun z => DxG a t z y)) →
       ∀ r : ℝ, 2 ≤ r → ∃ (Pr : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
         (DPr : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
         IsLocalizedGreenFunction C r G DyG Pr DPr
@@ -185,8 +195,8 @@ def lemma_9_3_statement : Prop :=
 
 /-- **Lemma 9.4 (Localization of u)**, AKM.txt 21977–21994, with the definition (9.22):
 
-"For each r ∈ [2, ∞), t ∈ (0, r²] and x ∈ Rd, we define u′(r, t, x) := −∫_{Rd} g(y) · ∇y Pr(t, x, y) dy,
-(9.22) where Pr(t, x, y) is the function given by Lemma 9.3. Lemma 9.4 (Localization of u) There
+"For each r ∈ [2, ∞), t ∈ (0, r²] and x ∈ Rd, we define
+u′(r, t, x) := −∫_{Rd} g(y) · ∇y Pr(t, x, y) dy, (9.22) where Pr(t, x, y) is the function given by Lemma 9.3. Lemma 9.4 (Localization of u) There
 exists a constant C(d, Λ) < ∞ such that for every r ∈ [2, ∞), t ∈ (0, r²] and x ∈ Rd, the random
 variable u′(r, t, x) is F(Br(x))-measurable and satisfies the estimates
 |u(t, x) − u′(r, t, x)| ⩽ Ct^{−1/2} exp(−r²/(Ct)) (9.23) and
@@ -296,7 +306,9 @@ def lemma_9_7_statement : Prop :=
 ∫_{Rd} u(t2, y)P̄(s, x − y) dy = ∫_{Rd} u(t1, y)P̄(s + t2 − t1, x − y) dy
 + ∫_{t1}^{t2} ∫_{Rd} (ā − a(y))∇u(t, y) · ∇P̄(s + t2 − t, x − y) dy dt. (9.38)"
 
-An identity for every coefficient field `a`; `∇P̄(τ, ·)` is the gradient of `P̄(τ, ·)`. -/
+An identity for every coefficient field `a`; `∇P̄(s + t₂ − t, x − y)` is the gradient in `y` of
+`y ↦ P̄(s + t₂ − t, x − y)`, the reading under which the book's proof (AKM.txt 22383–22405,
+`∫ ∂ₜu P̄ = −∫ a∇u · ∇_y[P̄(·, x − y)]`) is consistent. -/
 def lemma_9_8_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ →
     ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
@@ -310,7 +322,8 @@ def lemma_9_8_statement : Prop :=
           ∫ y, semigroupSolution g DyG a t₁ y *
               homogenizedHeatKernel (homogenizedMatrix P) (s + t₂ - t₁) (x - y) +
             ∫ t in t₁..t₂, ∫ y, dot ((homogenizedMatrix P - a y).mulVec (Du a t y))
-              (gradient (homogenizedHeatKernel (homogenizedMatrix P) (s + t₂ - t)) (x - y))
+              (gradient
+                (fun y' => homogenizedHeatKernel (homogenizedMatrix P) (s + t₂ - t) (x - y')) y)
 
 /-! ## Lemma 9.9 -/
 
@@ -323,7 +336,9 @@ such that for every x, y ∈ Rd, t ⩾ 1 ∨ Yσ²(y) and s ⩾ 1 ∨ Yσ²(x), 
 ⩽ Ct^{−δ(d−σ)−1/2} s^{−1/2} (t + s)^{−d/2} exp(−α|x − y|²/(4(t + s)))." (9.40)
 
 The exponent `δ(d, Λ)` is chosen before `σ` and `α`, as its dependence says; the random variables
-`Y_σ(x)` after the law (they are random variables of the law). `∇ₓP(t, z, y)` is the gradient of
+`Y_σ(x)` after the law (they are random variables of the law), and (9.40) holds for almost every
+`a` under the law (the proof takes `Y_σ` from Lemma 3.17, Proposition 6.2 and Theorem 8.20, which
+are almost sure statements). `∇ₓP(t, z, y)` is the gradient of
 `P(t, ·, y)` at `z`. -/
 def lemma_9_9_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ δ : ℝ, 0 < δ ∧
@@ -333,7 +348,7 @@ def lemma_9_9_statement : Prop :=
       (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
       IsSemigroupDecayData P g G DxG DyG →
       ∃ Y : Vec d → CoefficientField d Λ → ℝ, (∀ x : Vec d, OsBound P (Y x) σ C) ∧
-        ∀ (a : CoefficientField d Λ) (x y : Vec d) (t s : ℝ),
+        ∀ᵐ a ∂P, ∀ (x y : Vec d) (t s : ℝ),
           max 1 (Y y a ^ 2) ≤ t → max 1 (Y x a ^ 2) ≤ s →
           |∫ z, dot ((a z - homogenizedMatrix P).mulVec (DxG a t z y))
               (gradient (homogenizedHeatKernel (homogenizedMatrix P) s) (x - z))| ≤
