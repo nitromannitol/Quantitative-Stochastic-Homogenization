@@ -18,9 +18,15 @@ Chapter 6, Section 6.3, the estimate (6.56) in the proof of Theorem 6.11.
 (weak gradient `gε + gv - Dw`), the field
 `a^ε (gε + gv - Dw) + F^ε` is the combination `(a^ε gε - ā ∇u) + a^ε gv - (a^ε Dw - ā ∇u - F^ε)`
 of three weakly divergence free fields in `U` (the equations of `u^ε` and `v^ε`, and (6.27) of
-Lemma 6.7 restricted to `U`). Pairing with `z^ε ∈ H¹₀(U)`, ellipticity and Young's inequality give
-`‖∇z^ε‖_{L²(U)} ≤ ‖F^ε‖_{L²(U)}` (`eLpNorm_le_of_weakDivergence_pairing`), and the bound (6.35) on
-`U` (`eLpNorm_twoScaleFlux_le_twoScaleXOn`) finishes the proof.
+Lemma 6.7 restricted to `U`). This is the book's Step 2: testing with `z^ε ∈ H¹₀(U)`, ellipticity
+and the Cauchy–Schwarz inequality give `‖∇z^ε‖²_{L²(U)} ≤ ∫_U ∇z^ε·a^ε∇z^ε ≤ ‖∇z^ε‖_{L²(U)} ‖F^ε‖_{L²(U)}`,
+and division by `‖∇z^ε‖_{L²(U)}` (the case `‖∇z^ε‖_{L²(U)} = 0` separately) gives
+`‖∇z^ε‖_{L²(U)} ≤ ‖F^ε‖_{L²(U)}` (`eLpNorm_le_of_weakDivergence_pairing`). The bound (6.35) on `U`
+(`eLpNorm_twoScaleFlux_le_twoScaleXOn`) finishes the proof.
+
+Two printed steps are replaced (errata E-a and E-b, see `estimate_6_56` and `DEVIATIONS.md`): the
+pairing is bounded through `‖F^ε‖_{L²(U)}` instead of the `H⁻¹(B₁)` norm, and the factor of (6.24)
+is `1 + X_{ε,p}`.
 -/
 
 open MeasureTheory
@@ -126,8 +132,22 @@ private theorem eLpNorm_euclideanNorm_two_le_of_integral_le {μ : Measure (Vec d
 
 /-! ## The pairing -/
 
-/-- **The energy estimate of (6.56)**: if `z ∈ H¹₀(U)` has weak gradient `h`, `F ∈ L²(U)` and the
-field `a^ε h + F` is weakly divergence free in `U`, then `‖h‖_{L²(U)} ≤ ‖F‖_{L²(U)}`. -/
+/-- The pointwise Cauchy–Schwarz inequality `-F·h ≤ |F| |h|`. -/
+private theorem neg_dot_le_euclideanNorm_mul (F h : Vec d) :
+    -dot F h ≤ euclideanNorm F * euclideanNorm h := by
+  have hcs := Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun i => -F i) h
+  have e1 : -dot F h = ∑ i, (-F i) * h i := by
+    simp only [dot, neg_mul, Finset.sum_neg_distrib]
+  have e2 : ∀ v : Vec d, euclideanNorm v = Real.sqrt (∑ i, v i ^ 2) := fun v => by
+    simp only [euclideanNorm, euclideanSq, dot, sq]
+  rw [e1, e2, e2]
+  simpa only [neg_sq] using hcs
+
+/-- **The energy estimate of (6.56)** (the book's Step 2): if `z ∈ H¹₀(U)` has weak gradient `h`,
+`F ∈ L²(U)` and the field `a^ε h + F` is weakly divergence free in `U`, then testing with `z`,
+ellipticity and the Cauchy–Schwarz inequality give
+`‖h‖²_{L²(U)} ≤ ∫_U h·a^ε h = -∫_U F·h ≤ ‖h‖_{L²(U)} ‖F‖_{L²(U)}`, and division by
+`‖h‖_{L²(U)}` (the case `‖h‖_{L²(U)} = 0` being immediate) gives `‖h‖_{L²(U)} ≤ ‖F‖_{L²(U)}`. -/
 private theorem eLpNorm_le_of_weakDivergence_pairing (a : CoefficientField d Λ) {ε : ℝ}
     (hε : 0 < ε) {U : Set (Vec d)} {z : Vec d → ℝ} {h F : Vec d → Vec d} (hz : H01 U z h)
     (hF : MemLp F 2 (volume.restrict U))
@@ -147,32 +167,64 @@ private theorem eLpNorm_le_of_weakDivergence_pairing (a : CoefficientField d Λ)
     rw [← integral_add i1 i2]
     refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
     simp only [dot, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+  -- ellipticity: `‖h‖² ≤ ∫_U h·a^ε h`
   have p1 : ∀ x, euclideanSq (h x) ≤ dot ((a (ε⁻¹ • x)).mulVec (h x)) (h x) := fun x => by
     have hc : dot ((a (ε⁻¹ • x)).mulVec (h x)) (h x) = dot (h x) ((a (ε⁻¹ • x)).mulVec (h x)) :=
       Finset.sum_congr rfl fun i _ => mul_comm _ _
     rw [hc]
     exact (a.elliptic (ε⁻¹ • x) (h x)).1
-  have p2 : ∀ x, -dot (F x) (h x) ≤ 1 / 2 * euclideanSq (h x) + 1 / 2 * euclideanSq (F x) :=
-    fun x => by
-      have hs := Finset.sum_le_sum (s := Finset.univ)
-        (fun i _ => (show -(F x i * h x i) ≤ 1 / 2 * (h x i * h x i) + 1 / 2 * (F x i * F x i) by
-          nlinarith [sq_nonneg (F x i + h x i)]))
-      simp only [dot, euclideanSq]
-      simpa only [Finset.sum_neg_distrib, Finset.sum_add_distrib, ← Finset.mul_sum] using hs
   have c1 : ∫ x in U, euclideanSq (h x) ≤
       ∫ x in U, dot ((a (ε⁻¹ • x)).mulVec (h x)) (h x) := integral_mono hSh i1 p1
+  -- Cauchy–Schwarz: `-∫_U F·h ≤ ‖F‖ ‖h‖`
+  have hnF := memLp_two_euclideanNorm hF
+  have hnh := memLp_two_euclideanNorm hh
+  have iFh : Integrable (fun x => euclideanNorm (F x) * euclideanNorm (h x))
+      (volume.restrict U) := hnF.integrable_mul hnh
   have c2 : ∫ x in U, -dot (F x) (h x) ≤
-      ∫ x in U, (1 / 2 * euclideanSq (h x) + 1 / 2 * euclideanSq (F x)) :=
-    integral_mono i2.neg ((hSh.const_mul _).add (hSF.const_mul _)) p2
-  rw [integral_neg, integral_add (hSh.const_mul _) (hSF.const_mul _), integral_const_mul,
-    integral_const_mul] at c2
-  have hST : ∫ x in U, euclideanSq (h x) ≤ ∫ x in U, euclideanSq (F x) := by
+      ∫ x in U, euclideanNorm (F x) * euclideanNorm (h x) :=
+    integral_mono i2.neg iFh fun x => neg_dot_le_euclideanNorm_mul (F x) (h x)
+  rw [integral_neg] at c2
+  have hsq : ∀ k : Vec d → Vec d, ∫ x in U, euclideanNorm (k x) ^ 2 =
+      ∫ x in U, euclideanSq (k x) := fun k =>
+    integral_congr_ae (Filter.Eventually.of_forall fun x => Real.sq_sqrt (euclideanSq_nonneg _))
+  have c3 : ∫ x in U, euclideanNorm (F x) * euclideanNorm (h x) ≤
+      Real.sqrt (∫ x in U, euclideanNorm (F x) ^ 2) *
+        Real.sqrt (∫ x in U, euclideanNorm (h x) ^ 2) :=
+    (le_abs_self _).trans (abs_integral_mul_le_sqrt_mul_sqrt hnF hnh)
+  rw [hsq F, hsq h] at c3
+  have hA0 : 0 ≤ ∫ x in U, euclideanSq (h x) := integral_nonneg fun x => euclideanSq_nonneg _
+  have hB0 : 0 ≤ ∫ x in U, euclideanSq (F x) := integral_nonneg fun x => euclideanSq_nonneg _
+  have hAB : ∫ x in U, euclideanSq (h x) ≤
+      Real.sqrt (∫ x in U, euclideanSq (F x)) * Real.sqrt (∫ x in U, euclideanSq (h x)) := by
     linarith
+  -- division by `‖h‖`
+  have hST : ∫ x in U, euclideanSq (h x) ≤ ∫ x in U, euclideanSq (F x) := by
+    rcases hA0.eq_or_lt with h0 | hpos
+    · rw [← h0]
+      exact hB0
+    · have hdiv : Real.sqrt (∫ x in U, euclideanSq (h x)) ≤
+          Real.sqrt (∫ x in U, euclideanSq (F x)) := by
+        refine le_of_mul_le_mul_right ?_ (Real.sqrt_pos.2 hpos)
+        rw [Real.mul_self_sqrt hA0]
+        exact hAB
+      have hm := mul_self_le_mul_self (Real.sqrt_nonneg _) hdiv
+      rwa [Real.mul_self_sqrt hA0, Real.mul_self_sqrt hB0] at hm
   exact eLpNorm_euclideanNorm_two_le_of_integral_le hSh hSF hST
 
 /-! ## The estimate (6.56) -/
 
-/-- **The estimate (6.56)** of the proof of Theorem 6.11. -/
+/-- ROUTE DEVIATION (erratum E-a): AKM 16591–16596 bound the pairing
+`∫_U ∇z^ε·a^ε∇w^ε − ∫_U ∇z^ε·ā∇u` by `C ‖∇z^ε‖_{L²(U)} ‖∇·a^ε∇w^ε − ∇·ā∇u‖_{H⁻¹(B₁)}`. That needs
+`z^ε`, extended by `0`, in `H¹₀(B₁)`, that is `U ⊆ B₁`: for `U = B₂` and `u` supported in
+`B₂ \ B̄_{3/2}` the right side is `0` for small `ε` while the left side need not be. Replacement: the
+pairing is `∫_U ∇z^ε·F^ε` by (6.27) of Lemma 6.7 in `U`, bounded by
+`‖∇z^ε‖_{L²(U)} ‖F^ε‖_{L²(U)}`, with `F^ε` bounded in `L²(U)` by (6.35) on `U` (`twoScaleXOn U`).
+
+ROUTE DEVIATION (erratum E-b): the step "by Theorem 6.4" (AKM 16603–16612) uses (6.24) with the
+factor `X_{ε,p}`; the bound proved is with the factor `1 + X_{ε,p}` (erratum (6.24), see
+`theorem_6_4_statement`), which `estimate_6_56_statement` carries.
+
+**The estimate (6.56)** of the proof of Theorem 6.11. -/
 theorem estimate_6_56 : estimate_6_56_statement := by
   intro d Λ α p hd hα hα1 hp U hUo hUb
   obtain ⟨C, hC, hmain⟩ := eLpNorm_twoScaleFlux_le_twoScaleXOn Λ α p hd hα hα1 hp U hUo hUb

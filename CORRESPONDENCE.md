@@ -849,7 +849,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   data (`QSH.CorrectorData a ā`: for each unit slope `e`, `φ_e ∈ H¹_loc` with `−∇·a(e + ∇φ_e) = 0`, and a
   skew `S_e` with entries in `H¹_loc` and `∇·S_e = a(e + ∇φ_e) − āe`, the identity (6.6)). The link with
   the random correctors (Lemma 6.1, Proposition 6.2) is a separate statement.
-- **Erratum (6.24), p. 252.** The right side is `C ε^α (1 + X_{ε,p}) ‖u‖_{W^{1+α,p}(ℝ^d)}`, not
+- **Erratum (6.24), p. 252** (route deviation, erratum E-b; `DEVIATIONS.md`). The right side is `C ε^α (1 + X_{ε,p}) ‖u‖_{W^{1+α,p}(ℝ^d)}`, not
   `C ε^α X_{ε,p} ‖u‖`: the book's proof (AKM 16108–16140) bounds the term `(a^ε − ā)∇(u − ζ_ε ∗ u)` of (6.28)
   by `C ε^α ‖u‖` with no factor `X_{ε,p}`. For the laminate `a = (1 + ½ sin(2πx₁/ℓ)) I` and
   `u = λ^{1+α} cos(2πx₁/λ) χ`, `λ = ℓε`, the left side is of order `λ^α` while `X_{ε,p} = O(ℓ)`, so the printed
@@ -896,13 +896,13 @@ data (`dirichletTwoScaleX`, `boundaryLayerZ`, `neumannTwoScaleX`); their stochas
 is the separate statement `section_6_3_stochastic_input_statement`, and the printed random forms with the rates (6.37) and
 (6.44) are `theorem_6_11_random_statement`, `lemma_6_13_random_statement` and `theorem_6_15_random_statement`.
 
-- **(6.56), a mistake in the book** (AKM 16592–16612). The pairing of `a^ε∇w^ε − ā∇u` with `z^ε ∈ H¹₀(U)` is bounded by
+- **(6.56), a mistake in the book** (AKM 16592–16612; route deviation, erratum E-a; `DEVIATIONS.md`). The pairing of `a^ε∇w^ε − ā∇u` with `z^ε ∈ H¹₀(U)` is bounded by
   the `H⁻¹(B₁)` norm, which needs `z^ε`, extended by `0`, to lie in `H¹₀(B₁)`, that is `U ⊆ B₁`. For `U = B₂` and `u`
   supported in `B₂ \ B̄_{3/2}` the right side vanishes for small `ε` (then `w^ε`, built from `ζ_ε ∗ ∇u`, also vanishes on `B₁`)
   while `z^ε` does not. The minimal fix keeps the proof: `F^ε` of
   (6.28) is bounded in `L²(U)` as in the proof of Theorem 6.4, with `X_{ε,p}` taken on `U` (`twoScaleXOn U`), and
   `‖∇z^ε‖_{L²(U)} ≤ ‖F^ε‖_{L²(U)}` (`estimate_6_56_statement`).
-- **Erratum (6.24)** (Section 6.2 above): the factor `1 + X_{ε,p}` in `dirichletTwoScaleX`, `neumannTwoScaleX` and
+- **Erratum (6.24)** (Section 6.2 above; route deviation, erratum E-b; `DEVIATIONS.md`): the factor `1 + X_{ε,p}` in `dirichletTwoScaleX`, `neumannTwoScaleX` and
   `estimate_6_56_statement`. The rate (6.37) is unchanged, since `1 + X_{ε,p} ≤ O_s(C|log ε|^{1/2})` (`d = 2`) or
   `O_{2+δ}(C)` (`d > 2`); Lemma 6.13 is not affected.
 - **`α ≤ 1`** (the print: `α ∈ (0, ∞)` in Theorem 6.11 and Lemmas 6.13, 6.14). The proof of Theorem 6.11 starts "without
@@ -940,11 +940,15 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   `‖∇u‖` and `‖ζ_ε ∗ ∇²u‖` on the layer. For radii `r > 1` (the radius `3R + 3ε√d/2` can pass `1`) the norm on the layer is
   bounded by the norm on `ℝ^d` and `1 ≤ r^γ`; for `γ = 0` Lemma 6.14 is not used.
 - **Theorem 6.11 and (6.52), the proofs** (`theorem_6_11`, `estimate_6_52`, `Ch06/Sec03/Estimate652.lean`,
-  `Ch06/Sec03/Theorem611.lean`, `Ch06/Sec03/Theorem611Final.lean`): the book's Steps 1–3. (6.52): `v^ε − T_ε ∈ H¹₀(U)`, the
-  pairing of `a^ε∇v^ε` with it vanishes, so `‖∇v^ε‖ ≤ Λ‖∇T_ε‖`, then Lemma 6.13. Theorem 6.11: `v^ε` from the existence result
-  (`1 ≤ Λ` follows from the ellipticity of `a`), `z^ε = u^ε + v^ε − w^ε ∈ H¹₀(U)`, (6.52), (6.56) and the Poincaré inequality in
-  `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form waits on the stochastic input of Section 6.3.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  `Ch06/Sec03/Estimate656.lean`, `Ch06/Sec03/Theorem611.lean`, `Ch06/Sec03/Theorem611Final.lean`): the book's Steps 1–3.
+  (6.52), the book's Step 1 (variational formulation): `T_ε ∈ (w^ε − u) + H¹₀(U)`, and the variational principle
+  `‖∇v^ε‖² ≤ ∫∇v^ε·a^ε∇v^ε ≤ ∫∇T_ε·a^ε∇T_ε ≤ Λ‖∇T_ε‖²` (the energy expanded by the symmetry of `a`, the pairing of
+  `a^ε∇v^ε` with `∇v^ε − ∇T_ε` vanishing, ellipticity), so `‖∇v^ε‖ ≤ Λ^{1/2}‖∇T_ε‖ ≤ Λ‖∇T_ε‖`, then Lemma 6.13. (6.56), the
+  book's Step 2: testing with `z^ε = u^ε + v^ε − w^ε ∈ H¹₀(U)`, ellipticity, Cauchy–Schwarz and division by `‖∇z^ε‖`; route
+  deviation, errata E-a (the pairing through `‖F^ε‖_{L²(U)}`, not `H⁻¹(B₁)`) and E-b (the factor `1 + X_{ε,p}`), see
+  `DEVIATIONS.md`. Theorem 6.11: `v^ε` from the existence result (`1 ≤ Λ` follows from the ellipticity of `a`), (6.52), (6.56)
+  and the Poincaré inequality in `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form waits on the stochastic input of
+  Section 6.3.
 - **Theorem 6.15, the energy step** (`Ch06/Sec03/Theorem615Energy.lean`): with `z = u^ε − w^ε` tested in the weak form,
   `a^ε∇w^ε − ā∇u = F^ε + rowDiv M` (the skew field `M` of `SkewFluxRepresentation.lean`), split by the cutoff `η` of (6.41);
   the row divergence of the skew, compactly supported `(1 − η)M` pairs to `0` with `∇z`, so

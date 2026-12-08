@@ -17,9 +17,7 @@ namespace QSH
 theorem estimate_6_52 : estimate_6_52_statement :=
   estimate_6_52_of_lemma_6_13 lemma_6_13
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 1, (6.53), the variational formulation `‖∇v‖² ≤ ∫∇v·a∇v ≤ ∫∇T·a∇T ≤ Λ‖∇T‖²` (AKM 16549-16557) replaced by the orthogonality of the pairing and Young's inequality with absorption (`Estimate652.lean`); the printed step is correct.
-
-**Theorem 6.11** (quantitative two-scale expansion for the Dirichlet problem), in the
+/-- **Theorem 6.11** (quantitative two-scale expansion for the Dirichlet problem), in the
 deterministic form `theorem_6_11_statement`. -/
 theorem theorem_6_11 : theorem_6_11_statement :=
   theorem_6_11_of_lemma_6_13 lemma_6_13
