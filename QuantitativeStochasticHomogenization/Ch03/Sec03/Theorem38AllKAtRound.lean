@@ -176,34 +176,21 @@ private theorem four_pow_succ_facts (k : ℕ) :
   refine ⟨by rw [← mul_pow]; norm_num, one_le_pow₀ (by norm_num), ?_⟩
   exact pow_le_pow_right₀ (by norm_num) (Nat.le_succ k)
 
-/-- **Comparison of centres for `(iii)_k`.** Let `|x - v| ≤ c`, `ρ = R - c`, and let `u` solve the
-equation in `B_R(x)`. Suppose `φ ∈ A_k(T_v a)` approximates `u(v + ·)` on the balls `B_t`,
-`X₃ ≤ t ≤ ρ`, as in `(iii)_k`, and is `(i)_k`-close to some `q ∈ Ā_k` on all `B_t`, `t ≥ ρ`, with
-`C₀ ρ^{-δ} ≤ 1/2`. Then `φ(-v + ·)` approximates `u` on the balls `B_r(x)`, `max(X₃, 4c) ≤ r ≤ R`.
-If `r + c ≤ ρ`, then `B_r(x) ⊆ B_{r+c}(v)` and the estimate at `v` applies; otherwise `r ≥ R/2` and
-the triangle inequality with the doubling estimate `scalarRms_growth_of_close_of_deg` suffices. -/
-theorem scalarRms_iii_round_of_deg (k : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {a : CoefficientField d Λ}
-    {A : Mat d} {u φ q : Vec d → ℝ} {x v : Vec d} {c R r δ C₀ C₃ X₃ : ℝ},
-    IsSolutionBallAt a x R u → φ ∈ solutionGrowthSpace (translate v a) k →
-    q ∈ harmonicPolys A k → 0 ≤ δ → 0 ≤ C₀ → 0 ≤ C₃ → C₀ * (R - c) ^ (-δ) ≤ 1 / 2 →
-    0 < c → euclideanNorm (x - v) ≤ c → 4 * c ≤ r → r ≤ R → X₃ ≤ r → X₃ ≤ R - c →
-    (∀ t : ℝ, R - c ≤ t → scalarRms volume (ball 0 t) (fun y => φ y - q y) ≤
-      C₀ * t ^ (-δ) * scalarRms volume (ball 0 t) q) →
-    (∀ t : ℝ, X₃ ≤ t → t ≤ R - c →
+/-- The case `r + c ≤ R - c` of `scalarRms_iii_round_of_deg`: the estimate at the centre `v`. -/
+private theorem scalarRms_iii_round_near {k : ℕ} {K₀ : ℝ} (hK₀ : 0 ≤ K₀) {a : CoefficientField d Λ}
+    {u φ : Vec d → ℝ} {x v : Vec d} {c R r C₃ X₃ : ℝ} (hu : IsSolutionBallAt a x R u)
+    (hφ : φ ∈ solutionGrowthSpace (translate v a) k) (hC₃ : 0 ≤ C₃) (hc : 0 < c)
+    (hxv : euclideanNorm (x - v) ≤ c) (h4c : 4 * c ≤ r)
+    (hiii : ∀ t : ℝ, X₃ ≤ t → t ≤ R - c →
       scalarRms volume (ball 0 t) (fun y => u (v + y) - φ y) ≤
-        C₃ * (t / (R - c)) ^ (k + 1) * scalarRms volume (ball 0 (R - c)) (fun y => u (v + y))) →
+        C₃ * (t / (R - c)) ^ (k + 1) * scalarRms volume (ball 0 (R - c)) (fun y => u (v + y)))
+    (hX₃r : X₃ ≤ r) (h1 : r + c ≤ R - c) :
     scalarRms volume (ball x r) (fun y => u y - φ (-v + y)) ≤
-      K * (1 + C₃) * (r / R) ^ (k + 1) * scalarRms volume (ball x R) u := by
-  obtain ⟨K₀, hK₀, hgrowth⟩ := scalarRms_growth_of_close_of_deg (d := d) (Λ := Λ) k
-  obtain ⟨h4, hF1, hGF⟩ := four_pow_succ_facts k
-  obtain ⟨F, hFdef⟩ : ∃ F : ℝ, F = 2 ^ (k + 1) := ⟨_, rfl⟩
-  rw [← hFdef] at h4 hF1 hGF
-  refine ⟨2 ^ d * 4 ^ (k + 1) * (1 + K₀), by positivity, ?_⟩
-  intro a A u φ q x v c R r δ C₀ C₃ X₃ hu hφ hq hδ hC₀ hC₃ hsmall hc hxv h4c hrR hX₃r hX₃ρ
-    hcl hiii
+      2 ^ d * 4 ^ (k + 1) * (1 + K₀) * (1 + C₃) * (r / R) ^ (k + 1) *
+        scalarRms volume (ball x R) u := by
   have hsubρ : ball v (R - c) ⊆ ball x R := ball_sub_subset_ball_of_euclideanNorm_le hxv
   obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = R - c := ⟨_, rfl⟩
-  rw [← hρdef] at hsmall hX₃ρ hcl hiii hsubρ
+  rw [← hρdef] at hiii hsubρ h1
   have hr0 : 0 < r := by linarith
   have hR0 : 0 < R := by linarith
   have hρ0 : 0 < ρ := by linarith
@@ -230,114 +217,189 @@ theorem scalarRms_iii_round_of_deg (k : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {a :
     fun B _ hB => by
       have := mul_le_mul_of_nonneg_right hB (by positivity : (0 : ℝ) ≤ 2 ^ d * (E * N))
       linarith
-  by_cases h1 : r + c ≤ ρ
-  · have eT : scalarRms volume (ball 0 (r + c)) (fun y => u (v + y) - φ y) =
-        scalarRms volume (ball v (r + c)) (fun y => u y - φ (-v + y)) := by
-      rw [← scalarRms_translate_ball v (r + c)]
-      congr 1
-      funext y
-      simp
-    have hmem : MemLp (fun y => u y - φ (-v + y)) 2 (volume.restrict (ball v (r + c))) :=
-      ((hu.mono ((ball_subset_ball_of_le_k h1).trans hsubρ)).1).sub
-        (memLp_ball_of_mem_solutionGrowthSpace hψ v _)
-    have S1 := scalarRms_ball_le_of_subset hr0 hsub hmem
-    have I := hiii (r + c) (by linarith) h1
-    rw [eT] at I
-    have a1 : Real.sqrt ((r + c) ^ d / r ^ d) ≤ Real.sqrt (2 ^ d) :=
-      sqrt_pow_div_le_two_k hr0 (by linarith) (by linarith)
-    have a2 : ((r + c) / ρ) ^ (k + 1) ≤ 4 ^ (k + 1) * E := by
-      have h0 : 0 ≤ (r + c) / ρ := div_nonneg (by linarith) hρ0.le
-      have h3 : (r + c) / ρ ≤ 4 * (r / R) := by
-        have e : 4 * (r / R) * ρ = 4 * r * ρ / R := by ring
-        rw [div_le_iff₀ hρ0, e, le_div_iff₀ hR0]
-        nlinarith
-      have := pow_le_pow_left₀ h0 h3 (k + 1)
-      rwa [mul_pow] at this
-    have b2 : C₃ * ((r + c) / ρ) ^ (k + 1) * scalarRms volume (ball 0 ρ) (fun y => u (v + y)) ≤
-        C₃ * (4 ^ (k + 1) * E) * (Real.sqrt (2 ^ d) * N) :=
-      mul_le_mul (mul_le_mul_of_nonneg_left a2 hC₃) hUρ hM0 (by positivity)
-    calc scalarRms volume (ball x r) (fun y => u y - φ (-v + y))
-        ≤ Real.sqrt (2 ^ d) * (C₃ * (4 ^ (k + 1) * E) * (Real.sqrt (2 ^ d) * N)) :=
-          S1.trans (mul_le_mul a1 (I.trans b2) (scalarRms_nonneg _ _) hS0)
-      _ = (4 ^ (k + 1) * C₃) * (2 ^ d * (E * N)) := by
-          linear_combination (4 ^ (k + 1) * C₃ * E * N) * hSS
-      _ ≤ _ := by
-          refine hfin _ (by positivity) ?_
-          have hC' : C₃ ≤ (1 + K₀) * (1 + C₃) := by
-            nlinarith [mul_nonneg hK₀ (by linarith : (0 : ℝ) ≤ 1 + C₃)]
-          have := mul_le_mul_of_nonneg_left hC' (pow_pos (by norm_num : (0 : ℝ) < 4) (k + 1)).le
+  have eT : scalarRms volume (ball 0 (r + c)) (fun y => u (v + y) - φ y) =
+      scalarRms volume (ball v (r + c)) (fun y => u y - φ (-v + y)) := by
+    rw [← scalarRms_translate_ball v (r + c)]
+    congr 1
+    funext y
+    simp
+  have hmem : MemLp (fun y => u y - φ (-v + y)) 2 (volume.restrict (ball v (r + c))) :=
+    ((hu.mono ((ball_subset_ball_of_le_k h1).trans hsubρ)).1).sub
+      (memLp_ball_of_mem_solutionGrowthSpace hψ v _)
+  have S1 := scalarRms_ball_le_of_subset hr0 hsub hmem
+  have I := hiii (r + c) (by linarith [hX₃r]) h1
+  rw [eT] at I
+  have a1 : Real.sqrt ((r + c) ^ d / r ^ d) ≤ Real.sqrt (2 ^ d) :=
+    sqrt_pow_div_le_two_k hr0 (by linarith) (by linarith)
+  have a2 : ((r + c) / ρ) ^ (k + 1) ≤ 4 ^ (k + 1) * E := by
+    have h0 : 0 ≤ (r + c) / ρ := div_nonneg (by linarith) hρ0.le
+    have h3 : (r + c) / ρ ≤ 4 * (r / R) := by
+      have e : 4 * (r / R) * ρ = 4 * r * ρ / R := by ring
+      rw [div_le_iff₀ hρ0, e, le_div_iff₀ hR0]
+      nlinarith
+    have := pow_le_pow_left₀ h0 h3 (k + 1)
+    rwa [mul_pow] at this
+  have b2 : C₃ * ((r + c) / ρ) ^ (k + 1) * scalarRms volume (ball 0 ρ) (fun y => u (v + y)) ≤
+      C₃ * (4 ^ (k + 1) * E) * (Real.sqrt (2 ^ d) * N) :=
+    mul_le_mul (mul_le_mul_of_nonneg_left a2 hC₃) hUρ hM0 (by positivity)
+  calc scalarRms volume (ball x r) (fun y => u y - φ (-v + y))
+      ≤ Real.sqrt (2 ^ d) * (C₃ * (4 ^ (k + 1) * E) * (Real.sqrt (2 ^ d) * N)) :=
+        S1.trans (mul_le_mul a1 (I.trans b2) (scalarRms_nonneg _ _) hS0)
+    _ = (4 ^ (k + 1) * C₃) * (2 ^ d * (E * N)) := by
+        linear_combination (4 ^ (k + 1) * C₃ * E * N) * hSS
+    _ ≤ _ := by
+        refine hfin _ (by positivity) ?_
+        have hC' : C₃ ≤ (1 + K₀) * (1 + C₃) := by
+          nlinarith [mul_nonneg hK₀ (by linarith : (0 : ℝ) ≤ 1 + C₃)]
+        have := mul_le_mul_of_nonneg_left hC' (pow_pos (by norm_num : (0 : ℝ) < 4) (k + 1)).le
+        linarith
+
+/-- The case `r + c > R - c` of `scalarRms_iii_round_of_deg`: `r ≥ R/2`, the triangle inequality
+and the doubling estimate. -/
+private theorem scalarRms_iii_round_far {k : ℕ} {K₀ : ℝ} (hK₀ : 0 ≤ K₀) {a : CoefficientField d Λ}
+    {u φ : Vec d → ℝ} {x v : Vec d} {c R r C₃ X₃ : ℝ} (hu : IsSolutionBallAt a x R u)
+    (hφ : φ ∈ solutionGrowthSpace (translate v a) k) (hC₃ : 0 ≤ C₃) (hc : 0 < c)
+    (hxv : euclideanNorm (x - v) ≤ c) (h4c : 4 * c ≤ r) (hrR : r ≤ R)
+    (hX₃ρ : X₃ ≤ R - c)
+    (hiii : ∀ t : ℝ, X₃ ≤ t → t ≤ R - c →
+      scalarRms volume (ball 0 t) (fun y => u (v + y) - φ y) ≤
+        C₃ * (t / (R - c)) ^ (k + 1) * scalarRms volume (ball 0 (R - c)) (fun y => u (v + y)))
+    (h1 : R - c < r + c)
+    (G : scalarRms volume (ball 0 (r + c)) φ ≤
+      K₀ * ((r + c) / (R - c)) ^ k * scalarRms volume (ball 0 (R - c)) φ) :
+    scalarRms volume (ball x r) (fun y => u y - φ (-v + y)) ≤
+      2 ^ d * 4 ^ (k + 1) * (1 + K₀) * (1 + C₃) * (r / R) ^ (k + 1) *
+        scalarRms volume (ball x R) u := by
+  obtain ⟨h4, hF1, hGF⟩ := four_pow_succ_facts k
+  obtain ⟨F, hFdef⟩ : ∃ F : ℝ, F = 2 ^ (k + 1) := ⟨_, rfl⟩
+  rw [← hFdef] at h4 hF1 hGF
+  have hsubρ : ball v (R - c) ⊆ ball x R := ball_sub_subset_ball_of_euclideanNorm_le hxv
+  obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = R - c := ⟨_, rfl⟩
+  rw [← hρdef] at hX₃ρ hiii hsubρ h1 G
+  have hr0 : 0 < r := by linarith
+  have hR0 : 0 < R := by linarith
+  have hρ0 : 0 < ρ := by linarith
+  have hRρ : R ≤ 2 * ρ := by linarith
+  have huR : MemLp u 2 (volume.restrict (ball x R)) := hu.1
+  set N := scalarRms volume (ball x R) u with hNdef
+  have hN0 : 0 ≤ N := scalarRms_nonneg _ _
+  set E := (r / R) ^ (k + 1) with hEdef
+  have hE0 : 0 ≤ E := pow_nonneg (div_nonneg hr0.le hR0.le) _
+  have h2d : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ (by norm_num)
+  have hS0 : 0 ≤ Real.sqrt (2 ^ d) := Real.sqrt_nonneg _
+  have hSS : Real.sqrt (2 ^ d) * Real.sqrt (2 ^ d) = 2 ^ d := Real.mul_self_sqrt (by linarith)
+  have hS1 : 1 ≤ Real.sqrt (2 ^ d) := by nlinarith
+  have hUρ : scalarRms volume (ball 0 ρ) (fun y => u (v + y)) ≤ Real.sqrt (2 ^ d) * N := by
+    rw [scalarRms_translate_ball]
+    exact (scalarRms_ball_le_of_subset hρ0 hsubρ huR).trans
+      (mul_le_mul_of_nonneg_right (sqrt_pow_div_le_two_k hρ0 hR0.le hRρ) hN0)
+  have hM0 : 0 ≤ scalarRms volume (ball 0 ρ) (fun y => u (v + y)) := scalarRms_nonneg _ _
+  have hψ : (fun y => φ (-v + y)) ∈ solutionGrowthSpace a k :=
+    comp_neg_add_mem_solutionGrowthSpace_translate hφ
+  have hsub : ball x r ⊆ ball v (r + c) := ball_subset_ball_add_of_euclideanNorm_le hxv
+  have hfin : ∀ B : ℝ, 0 ≤ B → B ≤ 4 ^ (k + 1) * (1 + K₀) * (1 + C₃) →
+      B * (2 ^ d * (E * N)) ≤ 2 ^ d * 4 ^ (k + 1) * (1 + K₀) * (1 + C₃) * E * N :=
+    fun B _ hB => by
+      have := mul_le_mul_of_nonneg_right hB (by positivity : (0 : ℝ) ≤ 2 ^ d * (E * N))
+      linarith
+  have hr2 : R ≤ 2 * r := by linarith
+  have hsubR : ball x r ⊆ ball x R := ball_subset_ball_of_le_k hrR
+  have T := scalarRms_sub_le ((hu.mono hsubR).1) (memLp_ball_of_mem_solutionGrowthSpace hψ x r)
+  have A1 : scalarRms volume (ball x r) u ≤ Real.sqrt (2 ^ d) * N :=
+    (scalarRms_ball_le_of_subset hr0 hsubR huR).trans
+      (mul_le_mul_of_nonneg_right (sqrt_pow_div_le_two_k hr0 hR0.le hr2) hN0)
+  have eφ : scalarRms volume (ball v (r + c)) (fun y => φ (-v + y)) =
+      scalarRms volume (ball 0 (r + c)) φ := by
+    rw [← scalarRms_translate_ball v (r + c)]
+    congr 1
+    funext y
+    simp
+  have A2 : scalarRms volume (ball x r) (fun y => φ (-v + y)) ≤
+      Real.sqrt (2 ^ d) * scalarRms volume (ball 0 (r + c)) φ := by
+    rw [← eφ]
+    exact (scalarRms_ball_le_of_subset hr0 hsub
+      (memLp_ball_of_mem_solutionGrowthSpace hψ v _)).trans
+      (mul_le_mul_of_nonneg_right (sqrt_pow_div_le_two_k hr0 (by linarith) (by linarith))
+        (scalarRms_nonneg _ _))
+  have a3 : ((r + c) / ρ) ^ k ≤ 2 ^ k :=
+    pow_le_pow_left₀ (div_nonneg (by linarith) hρ0.le) ((div_le_iff₀ hρ0).2 (by linarith)) k
+  have hmU : MemLp (fun y => u (v + y)) 2 (volume.restrict (ball 0 ρ)) :=
+    ((isSolutionBall_translate_iff a v ρ u).2 (hu.mono hsubρ)).1
+  have hmD : MemLp (fun y => u (v + y) - φ y) 2 (volume.restrict (ball 0 ρ)) :=
+    hmU.sub (memLp_ball_of_mem_solutionGrowthSpace hφ 0 ρ)
+  have B := scalarRms_sub_le hmU hmD
+  have e : (fun y => u (v + y) - (u (v + y) - φ y)) = φ := funext fun y => by ring
+  rw [e] at B
+  have I := hiii ρ hX₃ρ le_rfl
+  rw [div_self hρ0.ne', one_pow, mul_one] at I
+  have B' : scalarRms volume (ball 0 ρ) φ ≤
+      (1 + C₃) * scalarRms volume (ball 0 ρ) (fun y => u (v + y)) := by linarith
+  have hΦ := scalarRms_nonneg (ball (0 : Vec d) ρ) φ
+  have hφ2 : scalarRms volume (ball 0 (r + c)) φ ≤
+      K₀ * 2 ^ k * ((1 + C₃) * (Real.sqrt (2 ^ d) * N)) :=
+    G.trans (mul_le_mul (mul_le_mul_of_nonneg_left a3 hK₀)
+      (B'.trans (mul_le_mul_of_nonneg_left hUρ (by linarith))) hΦ (by positivity))
+  have hS2 : Real.sqrt (2 ^ d) ≤ 2 ^ d := by nlinarith
+  have hrq : 1 ≤ F * E := by
+    have hh : 1 / 2 ≤ r / R := by rw [le_div_iff₀ hR0]; linarith
+    have := pow_le_pow_left₀ (by norm_num) hh (k + 1)
+    rw [hFdef, hEdef, ← mul_pow]
+    calc (1 : ℝ) = (2 * (1 / 2)) ^ (k + 1) := by norm_num
+      _ ≤ _ := pow_le_pow_left₀ (by norm_num) (by linarith) _
+  have hP0 : 0 ≤ (1 + K₀ * 2 ^ k * (1 + C₃)) * (2 ^ d * N) := by positivity
+  calc scalarRms volume (ball x r) (fun y => u y - φ (-v + y))
+      ≤ scalarRms volume (ball x r) u + scalarRms volume (ball x r) (fun y => φ (-v + y)) := T
+    _ ≤ Real.sqrt (2 ^ d) * N + Real.sqrt (2 ^ d) *
+          (K₀ * 2 ^ k * ((1 + C₃) * (Real.sqrt (2 ^ d) * N))) :=
+        add_le_add A1 (A2.trans (mul_le_mul_of_nonneg_left hφ2 hS0))
+    _ = Real.sqrt (2 ^ d) * N + K₀ * 2 ^ k * (1 + C₃) * (2 ^ d * N) := by
+        linear_combination (K₀ * 2 ^ k * (1 + C₃) * N) * hSS
+    _ ≤ 2 ^ d * N + K₀ * 2 ^ k * (1 + C₃) * (2 ^ d * N) := by gcongr
+    _ = (1 + K₀ * 2 ^ k * (1 + C₃)) * (2 ^ d * N) := by ring
+    _ ≤ (F * E) * ((1 + K₀ * 2 ^ k * (1 + C₃)) * (2 ^ d * N)) := le_mul_of_one_le_left hP0 hrq
+    _ = (F * (1 + K₀ * 2 ^ k * (1 + C₃))) * (2 ^ d * (E * N)) := by ring
+    _ ≤ _ := by
+        have hC1 : 0 ≤ 1 + C₃ := by linarith
+        have hB0 : 0 ≤ F * (1 + K₀ * 2 ^ k * (1 + C₃)) :=
+          mul_nonneg (by linarith) (by positivity)
+        have hB : F * (1 + K₀ * 2 ^ k * (1 + C₃)) ≤ 4 ^ (k + 1) * (1 + K₀) * (1 + C₃) := by
+          rw [h4]
+          have e1a : F ≤ F * F := le_mul_of_one_le_right (by linarith) hF1
+          have e1 : F * F ≤ F * F * (1 + C₃) :=
+            le_mul_of_one_le_right (mul_nonneg (by linarith) (by linarith)) (by linarith)
+          have e2 : F * (K₀ * 2 ^ k * (1 + C₃)) ≤ F * (K₀ * F * (1 + C₃)) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hGF hK₀) hC1) (by linarith)
           linarith
-  · replace h1 : ρ < r + c := not_le.mp h1
-    have hr2 : R ≤ 2 * r := by linarith
-    have hsubR : ball x r ⊆ ball x R := ball_subset_ball_of_le_k hrR
-    have T := scalarRms_sub_le ((hu.mono hsubR).1) (memLp_ball_of_mem_solutionGrowthSpace hψ x r)
-    have A1 : scalarRms volume (ball x r) u ≤ Real.sqrt (2 ^ d) * N :=
-      (scalarRms_ball_le_of_subset hr0 hsubR huR).trans
-        (mul_le_mul_of_nonneg_right (sqrt_pow_div_le_two_k hr0 hR0.le hr2) hN0)
-    have eφ : scalarRms volume (ball v (r + c)) (fun y => φ (-v + y)) =
-        scalarRms volume (ball 0 (r + c)) φ := by
-      rw [← scalarRms_translate_ball v (r + c)]
-      congr 1
-      funext y
-      simp
-    have A2 : scalarRms volume (ball x r) (fun y => φ (-v + y)) ≤
-        Real.sqrt (2 ^ d) * scalarRms volume (ball 0 (r + c)) φ := by
-      rw [← eφ]
-      exact (scalarRms_ball_le_of_subset hr0 hsub
-        (memLp_ball_of_mem_solutionGrowthSpace hψ v _)).trans
-        (mul_le_mul_of_nonneg_right (sqrt_pow_div_le_two_k hr0 (by linarith) (by linarith))
-          (scalarRms_nonneg _ _))
-    have G := hgrowth hφ hq hδ hC₀ hsmall hρ0 h1.le hcl
-    have a3 : ((r + c) / ρ) ^ k ≤ 2 ^ k :=
-      pow_le_pow_left₀ (div_nonneg (by linarith) hρ0.le) ((div_le_iff₀ hρ0).2 (by linarith)) k
-    have hmU : MemLp (fun y => u (v + y)) 2 (volume.restrict (ball 0 ρ)) :=
-      ((isSolutionBall_translate_iff a v ρ u).2 (hu.mono hsubρ)).1
-    have hmD : MemLp (fun y => u (v + y) - φ y) 2 (volume.restrict (ball 0 ρ)) :=
-      hmU.sub (memLp_ball_of_mem_solutionGrowthSpace hφ 0 ρ)
-    have B := scalarRms_sub_le hmU hmD
-    have e : (fun y => u (v + y) - (u (v + y) - φ y)) = φ := funext fun y => by ring
-    rw [e] at B
-    have I := hiii ρ hX₃ρ le_rfl
-    rw [div_self hρ0.ne', one_pow, mul_one] at I
-    have B' : scalarRms volume (ball 0 ρ) φ ≤
-        (1 + C₃) * scalarRms volume (ball 0 ρ) (fun y => u (v + y)) := by linarith
-    have hΦ := scalarRms_nonneg (ball (0 : Vec d) ρ) φ
-    have hφ2 : scalarRms volume (ball 0 (r + c)) φ ≤
-        K₀ * 2 ^ k * ((1 + C₃) * (Real.sqrt (2 ^ d) * N)) :=
-      G.trans (mul_le_mul (mul_le_mul_of_nonneg_left a3 hK₀)
-        (B'.trans (mul_le_mul_of_nonneg_left hUρ (by linarith))) hΦ (by positivity))
-    have hS2 : Real.sqrt (2 ^ d) ≤ 2 ^ d := by nlinarith
-    have hrq : 1 ≤ F * E := by
-      have hh : 1 / 2 ≤ r / R := by rw [le_div_iff₀ hR0]; linarith
-      have := pow_le_pow_left₀ (by norm_num) hh (k + 1)
-      rw [hFdef, hEdef, ← mul_pow]
-      calc (1 : ℝ) = (2 * (1 / 2)) ^ (k + 1) := by norm_num
-        _ ≤ _ := pow_le_pow_left₀ (by norm_num) (by linarith) _
-    have hP0 : 0 ≤ (1 + K₀ * 2 ^ k * (1 + C₃)) * (2 ^ d * N) := by positivity
-    calc scalarRms volume (ball x r) (fun y => u y - φ (-v + y))
-        ≤ scalarRms volume (ball x r) u + scalarRms volume (ball x r) (fun y => φ (-v + y)) := T
-      _ ≤ Real.sqrt (2 ^ d) * N + Real.sqrt (2 ^ d) *
-            (K₀ * 2 ^ k * ((1 + C₃) * (Real.sqrt (2 ^ d) * N))) :=
-          add_le_add A1 (A2.trans (mul_le_mul_of_nonneg_left hφ2 hS0))
-      _ = Real.sqrt (2 ^ d) * N + K₀ * 2 ^ k * (1 + C₃) * (2 ^ d * N) := by
-          linear_combination (K₀ * 2 ^ k * (1 + C₃) * N) * hSS
-      _ ≤ 2 ^ d * N + K₀ * 2 ^ k * (1 + C₃) * (2 ^ d * N) := by gcongr
-      _ = (1 + K₀ * 2 ^ k * (1 + C₃)) * (2 ^ d * N) := by ring
-      _ ≤ (F * E) * ((1 + K₀ * 2 ^ k * (1 + C₃)) * (2 ^ d * N)) := le_mul_of_one_le_left hP0 hrq
-      _ = (F * (1 + K₀ * 2 ^ k * (1 + C₃))) * (2 ^ d * (E * N)) := by ring
-      _ ≤ _ := by
-          have hC1 : 0 ≤ 1 + C₃ := by linarith
-          have hB0 : 0 ≤ F * (1 + K₀ * 2 ^ k * (1 + C₃)) :=
-            mul_nonneg (by linarith) (by positivity)
-          have hB : F * (1 + K₀ * 2 ^ k * (1 + C₃)) ≤ 4 ^ (k + 1) * (1 + K₀) * (1 + C₃) := by
-            rw [h4]
-            have e1a : F ≤ F * F := le_mul_of_one_le_right (by linarith) hF1
-            have e1 : F * F ≤ F * F * (1 + C₃) :=
-              le_mul_of_one_le_right (by nlinarith) (by linarith)
-            have e2 : F * (K₀ * 2 ^ k * (1 + C₃)) ≤ F * (K₀ * F * (1 + C₃)) :=
-              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
-                (mul_le_mul_of_nonneg_left hGF hK₀) hC1) (by linarith)
-            linarith
-          exact hfin _ hB0 hB
+        exact hfin _ hB0 hB
+
+/-- **Comparison of centres for `(iii)_k`.** Let `|x - v| ≤ c`, `ρ = R - c`, and let `u` solve the
+equation in `B_R(x)`. Suppose `φ ∈ A_k(T_v a)` approximates `u(v + ·)` on the balls `B_t`,
+`X₃ ≤ t ≤ ρ`, as in `(iii)_k`, and is `(i)_k`-close to some `q ∈ Ā_k` on all `B_t`, `t ≥ ρ`, with
+`C₀ ρ^{-δ} ≤ 1/2`. Then `φ(-v + ·)` approximates `u` on the balls `B_r(x)`, `max(X₃, 4c) ≤ r ≤ R`.
+If `r + c ≤ ρ`, then `B_r(x) ⊆ B_{r+c}(v)` and the estimate at `v` applies; otherwise `r ≥ R/2` and
+the triangle inequality with the doubling estimate `scalarRms_growth_of_close_of_deg` suffices. -/
+theorem scalarRms_iii_round_of_deg (k : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {a : CoefficientField d Λ}
+    {A : Mat d} {u φ q : Vec d → ℝ} {x v : Vec d} {c R r δ C₀ C₃ X₃ : ℝ},
+    IsSolutionBallAt a x R u → φ ∈ solutionGrowthSpace (translate v a) k →
+    q ∈ harmonicPolys A k → 0 ≤ δ → 0 ≤ C₀ → 0 ≤ C₃ → C₀ * (R - c) ^ (-δ) ≤ 1 / 2 →
+    0 < c → euclideanNorm (x - v) ≤ c → 4 * c ≤ r → r ≤ R → X₃ ≤ r → X₃ ≤ R - c →
+    (∀ t : ℝ, R - c ≤ t → scalarRms volume (ball 0 t) (fun y => φ y - q y) ≤
+      C₀ * t ^ (-δ) * scalarRms volume (ball 0 t) q) →
+    (∀ t : ℝ, X₃ ≤ t → t ≤ R - c →
+      scalarRms volume (ball 0 t) (fun y => u (v + y) - φ y) ≤
+        C₃ * (t / (R - c)) ^ (k + 1) * scalarRms volume (ball 0 (R - c)) (fun y => u (v + y))) →
+    scalarRms volume (ball x r) (fun y => u y - φ (-v + y)) ≤
+      K * (1 + C₃) * (r / R) ^ (k + 1) * scalarRms volume (ball x R) u := by
+  obtain ⟨K₀, hK₀, hgrowth⟩ := scalarRms_growth_of_close_of_deg (d := d) (Λ := Λ) k
+  refine ⟨2 ^ d * 4 ^ (k + 1) * (1 + K₀), by positivity, ?_⟩
+  intro a A u φ q x v c R r δ C₀ C₃ X₃ hu hφ hq hδ hC₀ hC₃ hsmall hc hxv h4c hrR hX₃r hX₃ρ
+    hcl hiii
+  by_cases h1 : r + c ≤ R - c
+  · exact scalarRms_iii_round_near hK₀ hu hφ hC₃ hc hxv h4c hiii hX₃r h1
+  · have h1' : R - c < r + c := not_le.mp h1
+    have hρ0 : 0 < R - c := by linarith
+    exact scalarRms_iii_round_far hK₀ hu hφ hC₃ hc hxv h4c hrR hX₃ρ hiii h1'
+      (hgrowth hφ hq hδ hC₀ hsmall hρ0 h1'.le hcl)
 
 end QSH
