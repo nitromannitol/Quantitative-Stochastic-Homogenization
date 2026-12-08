@@ -88,7 +88,7 @@ declaration and module. By chapter:
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 9 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 11 | 1 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 3 | 1 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 1 |
@@ -100,7 +100,7 @@ declaration and module. By chapter:
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **129** | **26** |
+| | **Total** | **226** | **131** | **26** |
 
 **Proved.**
 
@@ -120,8 +120,9 @@ declaration and module. By chapter:
   `p = 2` and `s = 1` are proved.
 - **Chapter 5.** Scalar white noise on `L²` (Definition 5.1), the Cramér–Wold lemma (Lemma 5.2),
   vector white noise and its existence (Definition 5.5), the gradient Gaussian free field
-  (Definition 5.8), Lemma 5.10, Definition 5.23, Lemma 5.24 and
-  Lemmas 5.27 to 5.30.
+  (Definition 5.8), Lemma 5.10, Lemma 5.16 (in the reading of Remark 5.17), Definition 5.23,
+  Lemma 5.24 for every `s ∈ (0, 2)`, Lemmas 5.27 to 5.30, and Lemma 5.36 in corrected form (with the
+  `L¹` weight `‖∇ψ‖_{L¹}`; the printed form is false).
 - **Chapter 6.** Lemma 6.1, the quantitative two-scale expansions without boundaries (Theorem 6.4,
   with the factor `1 + X_{ε,p}`) and for the Dirichlet and Neumann problems (Theorems 6.11 and 6.15, in deterministic form), Lemma 6.7 (the weak gradient of the two-scale expansion, the
   identity (6.27) and the bound (6.29)), Lemma 6.8, Lemma 6.9, Lemma 6.13 (the boundary layer test function) and
