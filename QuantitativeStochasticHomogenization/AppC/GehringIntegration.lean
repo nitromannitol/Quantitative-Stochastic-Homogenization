@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 proof of Lemma C.4: the layer cake formula turns the level set estimate (C.10) into an
 inequality between the truncated integrals `Ψ(σ) = ∫_{B_{σR}} f² (|f| ∧ m)^ε`:
-`Ψ(σ) ≤ λ₀^ε ∫_{B_{σR}} f² + 8^d (8K)^{2+ε} ε/(2 + ε - q) Ψ(τ) + 8^d (8K)^{2+ε} ∫_{B_{τR}} |g|^{2+ε}`.
+`Ψ(σ) ≤ λ₀^ε ∫_{B_{σR}} f² + 5^d (8K)^{2+ε} ε/(2 + ε - q) Ψ(τ) + 5^d (8K)^{2+ε} ∫_{B_{τR}} |g|^{2+ε}`.
 
 As in the standard proofs (and correcting the display after (C.10) in the book, where the
 truncation is applied to `‖f_m‖_{L^{2+ε}}` instead of `∫ f² f_m^ε`), the truncated quantity is
@@ -191,25 +191,25 @@ theorem ofReal_mul_add_mul_ofReal {a b b' c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   ring
 
 /-- **The integrated level set estimate.** With `Ψ(σ) = ∫_{B_{σR}} f² (|f| ∧ m)^ε` and
-`λ₀ = (160/(τ - σ))^{d/2} (‖f‖_{L̲²(B_R)} + ‖g‖_{L̲²(B_R)})`,
-`Ψ(σ) ≤ λ₀^ε ∫_{B_{σR}} f² + 8^d (8K)^{2+ε} ε/(2+ε-q) Ψ(τ) + 8^d (8K)^{2+ε} ∫_{B_{τR}} |g|^{2+ε}`. -/
+`λ₀ = (20/(τ - σ))^{d/2} (‖f‖_{L̲²(B_R)} + ‖g‖_{L̲²(B_R)})`,
+`Ψ(σ) ≤ λ₀^ε ∫_{B_{σR}} f² + 5^d (8K)^{2+ε} ε/(2+ε-q) Ψ(τ) + 5^d (8K)^{2+ε} ∫_{B_{τR}} |g|^{2+ε}`. -/
 theorem gehring_step {R σ τ K q ε m : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ : σ < τ) (hτ : τ ≤ 1)
     (hK : 1 ≤ K) (hq1 : 1 ≤ q) (hq2 : q < 2) (hε : 0 < ε) (hm : 0 < m) {f g : Vec d → ℝ}
     (hfm : Measurable f) (hgm : Measurable g) (hfint : IntegrableOn f (ball 0 R))
     (hRH : ∀ (z : Vec d) (r : ℝ), 0 < r → ball z r ⊆ ball 0 R →
       PDE.eLpMeanNormOn (ball z (r / 2)) 2 f ≤ ENNReal.ofReal K *
         (PDE.eLpMeanNormOn (ball z r) (ENNReal.ofReal q) f + PDE.eLpMeanNormOn (ball z r) 2 g))
-    (hfin : ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) *
+    (hfin : ENNReal.ofReal ((20 / (τ - σ)) ^ ((d : ℝ) / 2)) *
         (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 g) ≠ ⊤) :
     ∫⁻ x in ball 0 (σ * R), ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε) ≤
       (∫⁻ x in ball 0 (σ * R), ‖f x‖ₑ ^ (2 : ℝ)) *
-          ENNReal.ofReal ((ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) *
+          ENNReal.ofReal ((ENNReal.ofReal ((20 / (τ - σ)) ^ ((d : ℝ) / 2)) *
             (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 g)).toReal ^ ε) +
-        ENNReal.ofReal (ε / (2 + ε - q) * (8 ^ d * (8 * K) ^ q * (8 * K) ^ (2 + ε - q))) *
+        ENNReal.ofReal (ε / (2 + ε - q) * (5 ^ d * (8 * K) ^ q * (8 * K) ^ (2 + ε - q))) *
           (∫⁻ x in ball 0 (τ * R), ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε)) +
-        ENNReal.ofReal (8 ^ d * (8 * K) ^ 2 * (8 * K) ^ ε) *
+        ENNReal.ofReal (5 ^ d * (8 * K) ^ 2 * (8 * K) ^ ε) *
           ∫⁻ x in ball 0 (τ * R), ‖g x‖ₑ ^ (2 + ε) := by
-  set lam₀ := ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) *
+  set lam₀ := ENNReal.ofReal ((20 / (τ - σ)) ^ ((d : ℝ) / 2)) *
     (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 g) with hlam₀
   set L₀ := lam₀.toReal with hL₀def
   have hL₀ : 0 ≤ L₀ := ENNReal.toReal_nonneg
@@ -237,8 +237,8 @@ theorem gehring_step {R σ τ K q ε m : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ
           ring
       _ = V * ENNReal.ofReal (L₀ ^ ε) := by rw [ofReal_mul_lintegral_Ioc_rpow hε hL₀]
   -- the levels above `λ₀`
-  set c₂ : ℝ := 8 ^ d * (8 * K) ^ q with hc₂
-  set c₃ : ℝ := 8 ^ d * (8 * K) ^ 2 with hc₃
+  set c₂ : ℝ := 5 ^ d * (8 * K) ^ q with hc₂
+  set c₃ : ℝ := 5 ^ d * (8 * K) ^ 2 with hc₃
   have hpt : ∀ t ∈ Ioi L₀,
       (∫⁻ x in ball 0 (σ * R) ∩ {x | t < min |f x| m}, ‖f x‖ₑ ^ (2 : ℝ)) *
         ENNReal.ofReal (t ^ (ε - 1)) ≤
@@ -268,23 +268,23 @@ theorem gehring_step {R σ τ K q ε m : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ
       rw [hset]
       set X := ∫⁻ x in ball 0 (τ * R) ∩ {x | t < min (8 * K * |f x|) m}, ‖f x‖ₑ ^ q
       set Y := ∫⁻ x in ball 0 (τ * R) ∩ {x | t < 8 * K * |g x|}, ‖g x‖ₑ ^ (2 : ℝ)
-      have e1 : 8 ^ d * t ^ 2 * (8 * K / t) ^ q * t ^ (ε - 1) = c₂ * t ^ (2 + ε - q - 1) := by
+      have e1 : 5 ^ d * t ^ 2 * (8 * K / t) ^ q * t ^ (ε - 1) = c₂ * t ^ (2 + ε - q - 1) := by
         have h1 : t ^ (2 + ε - q - 1) = t ^ (2 : ℝ) * t ^ (ε - 1) * (t ^ q)⁻¹ := by
           rw [show (2 : ℝ) + ε - q - 1 = 2 + (ε - 1) + (-q) by ring, Real.rpow_add htpos,
             Real.rpow_add htpos, Real.rpow_neg htpos.le]
         rw [h1, hc₂, Real.div_rpow h8K.le htpos.le, Real.rpow_two]
         have : t ^ q ≠ 0 := (Real.rpow_pos_of_pos htpos q).ne'
         field_simp
-      have e2 : 8 ^ d * t ^ 2 * (8 * K / t) ^ (2 : ℝ) * t ^ (ε - 1) = c₃ * t ^ (ε - 1) := by
+      have e2 : 5 ^ d * t ^ 2 * (8 * K / t) ^ (2 : ℝ) * t ^ (ε - 1) = c₃ * t ^ (ε - 1) := by
         rw [hc₃, Real.rpow_two, div_pow]
         field_simp
       calc (∫⁻ x in ball 0 (σ * R) ∩ {x | t < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) *
             ENNReal.ofReal (t ^ (ε - 1))
-          ≤ (ENNReal.ofReal (8 ^ d * t ^ 2) * (ENNReal.ofReal ((8 * K / t) ^ q) * X +
+          ≤ (ENNReal.ofReal (5 ^ d * t ^ 2) * (ENNReal.ofReal ((8 * K / t) ^ q) * X +
               ENNReal.ofReal ((8 * K / t) ^ (2 : ℝ)) * Y)) * ENNReal.ofReal (t ^ (ε - 1)) := by
             gcongr
-        _ = ENNReal.ofReal (8 ^ d * t ^ 2 * (8 * K / t) ^ q * t ^ (ε - 1)) * X +
-              ENNReal.ofReal (8 ^ d * t ^ 2 * (8 * K / t) ^ (2 : ℝ) * t ^ (ε - 1)) * Y :=
+        _ = ENNReal.ofReal (5 ^ d * t ^ 2 * (8 * K / t) ^ q * t ^ (ε - 1)) * X +
+              ENNReal.ofReal (5 ^ d * t ^ 2 * (8 * K / t) ^ (2 : ℝ) * t ^ (ε - 1)) * Y :=
             ofReal_mul_add_mul_ofReal (by positivity) (by positivity) (by positivity) X Y
         _ = ENNReal.ofReal c₂ * (X * ENNReal.ofReal (t ^ (2 + ε - q - 1))) +
               ENNReal.ofReal c₃ * (Y * ENNReal.ofReal (t ^ (ε - 1))) := by

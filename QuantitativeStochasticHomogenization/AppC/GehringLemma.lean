@@ -13,8 +13,8 @@ and `C(q, K, d) < ∞`.
 
 The proof is the book's. With `ε = δ ∧ (p - 2)`, the integrated level set estimate
 (`gehring_step`) gives, for `ρ(s) = |B_R|^{-1} ∫_{B_{sR}} f² (|f| ∧ m)^ε` and `1/2 ≤ s < t < 1`,
-`ρ(s) ≤ ρ(t)/2 + (t - s)^{-dε/2} A` with `A = 160^{dε/2} ‖f‖²_{L̲²(B_R)} (‖f‖_{L̲²} + ‖g‖_{L̲²})^ε
-  + 8^d (8K)^3 ‖g‖^{2+ε}_{L̲^{2+ε}(B_R)}`, because `δ = (1/2) ∧ (2 - q)/(2 · 8^d (8K)^3)` makes the
+`ρ(s) ≤ ρ(t)/2 + (t - s)^{-dε/2} A` with `A = 20^{dε/2} ‖f‖²_{L̲²(B_R)} (‖f‖_{L̲²} + ‖g‖_{L̲²})^ε
+  + 5^d (8K)^3 ‖g‖^{2+ε}_{L̲^{2+ε}(B_R)}`, because `δ = (1/2) ∧ (2 - q)/(2 · 5^d (8K)^3)` makes the
 factor of `ρ(t)` at most `1/2`. Lemma C.6 (with a constant uniform in `dε/2 ∈ [0, d/2]`) bounds
 `ρ(1/2)`, and the monotone convergence theorem removes the truncation `m`.
 -/
@@ -54,14 +54,14 @@ theorem gehring_measurable {q K : ℝ} (hq1 : 1 < q) (hq2 : q < 2) (hK : 1 ≤ K
         ENNReal.ofReal C * (PDE.eLpMeanNormOn (ball 0 R) 2 f +
           PDE.eLpMeanNormOn (ball 0 R) (ENNReal.ofReal (min (2 + δ) p)) g) := by
   have h8K : 1 ≤ 8 * K := by linarith
-  set c₀ : ℝ := 8 ^ d * (8 * K) ^ (3 : ℝ) with hc₀
+  set c₀ : ℝ := 5 ^ d * (8 * K) ^ (3 : ℝ) with hc₀
   have hc₀pos : 0 < c₀ := by positivity
   set δ : ℝ := min (1 / 2) ((2 - q) / (2 * c₀)) with hδdef
   have hδ0 : 0 < δ := lt_min (by norm_num) (div_pos (by linarith) (by positivity))
   have hδ1 : δ ≤ 1 / 2 := min_le_left _ _
   obtain ⟨C₆, hC₆⟩ := lemma_C_6_uniform ((d : ℝ) / 2)
   set C₆' := max C₆ 0 with hC₆'
-  set CA : ℝ := (160 : ℝ) ^ ((d : ℝ) / 2) + c₀ with hCA
+  set CA : ℝ := (20 : ℝ) ^ ((d : ℝ) / 2) + c₀ with hCA
   set C : ℝ := max 1 (2 ^ d * C₆' * CA) with hCdef
   refine ⟨δ, C, hδ0, by linarith, le_max_of_le_left zero_le_one, ?_⟩
   intro p R hp hR f g hfm hgm hf hg hRH
@@ -125,7 +125,7 @@ theorem gehring_measurable {q K : ℝ} (hq1 : 1 < q) (hq2 : q < 2) (hK : 1 ≤ K
     rw [hξ]
     have : (d : ℝ) * ε ≤ d * 1 := mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg d)
     linarith
-  set A : ℝ := (160 : ℝ) ^ ξ * nf ^ 2 * (nf + ng) ^ ε + c₀ * nge ^ (2 + ε) with hA
+  set A : ℝ := (20 : ℝ) ^ ξ * nf ^ 2 * (nf + ng) ^ ε + c₀ * nge ^ (2 + ε) with hA
   have hA0 : 0 ≤ A := by positivity
   -- the conclusion for each truncation level
   have hmain : ∀ m : ℝ, 0 < m →
@@ -190,8 +190,8 @@ theorem gehring_measurable {q K : ℝ} (hq1 : 1 < q) (hq2 : q < 2) (hK : 1 ≤ K
         refine (lintegral_mono_set (hsubR t (by linarith) ht.le)).trans (le_of_eq ?_)
         rw [lintegral_ball_rpow_eq hR (by linarith) hgm.aestronglyMeasurable, hvR_eq, hNge_eq,
           ENNReal.ofReal_rpow_of_nonneg hnge0 (by linarith), ← ENNReal.ofReal_mul hvRr.le]
-      set L := (160 / (t - s)) ^ ((d : ℝ) / 2) * (nf + ng) with hL
-      have hLeq : (ENNReal.ofReal ((160 / (t - s)) ^ ((d : ℝ) / 2)) *
+      set L := (20 / (t - s)) ^ ((d : ℝ) / 2) * (nf + ng) with hL
+      have hLeq : (ENNReal.ofReal ((20 / (t - s)) ^ ((d : ℝ) / 2)) *
           (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 g)).toReal = L := by
         rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
           ENNReal.toReal_add hNf_ne hNg_ne, ← hnf, ← hng]
@@ -199,7 +199,7 @@ theorem gehring_measurable {q K : ℝ} (hq1 : 1 < q) (hq2 : q < 2) (hK : 1 ≤ K
       have hpow : (8 * K) ^ q * (8 * K) ^ (2 + ε - q) ≤ (8 * K) ^ (3 : ℝ) := by
         rw [← Real.rpow_add h8Kpos, show q + (2 + ε - q) = 2 + ε by ring]
         exact Real.rpow_le_rpow_of_exponent_le h8K (by linarith)
-      have hθ : ε / (2 + ε - q) * (8 ^ d * (8 * K) ^ q * (8 * K) ^ (2 + ε - q)) ≤ 1 / 2 := by
+      have hθ : ε / (2 + ε - q) * (5 ^ d * (8 * K) ^ q * (8 * K) ^ (2 + ε - q)) ≤ 1 / 2 := by
         have h1 : ε / (2 + ε - q) ≤ 1 / (2 * c₀) := by
           calc ε / (2 + ε - q) ≤ δ / (2 - q) :=
                 div_le_div₀ hδ0.le hεδ (by linarith) (by linarith)
@@ -208,13 +208,13 @@ theorem gehring_measurable {q K : ℝ} (hq1 : 1 < q) (hq2 : q < 2) (hK : 1 ≤ K
             _ = 1 / (2 * c₀) := by
                 have hq' : (2 : ℝ) - q ≠ 0 := by linarith
                 field_simp
-        have h2 : 8 ^ d * (8 * K) ^ q * (8 * K) ^ (2 + ε - q) ≤ c₀ := by
+        have h2 : 5 ^ d * (8 * K) ^ q * (8 * K) ^ (2 + ε - q) ≤ c₀ := by
           rw [hc₀, mul_assoc]
           exact mul_le_mul_of_nonneg_left hpow (by positivity)
-        calc ε / (2 + ε - q) * (8 ^ d * (8 * K) ^ q * (8 * K) ^ (2 + ε - q))
+        calc ε / (2 + ε - q) * (5 ^ d * (8 * K) ^ q * (8 * K) ^ (2 + ε - q))
             ≤ 1 / (2 * c₀) * c₀ := mul_le_mul h1 h2 (by positivity) (by positivity)
           _ = 1 / 2 := by field_simp
-      have hcg : 8 ^ d * (8 * K) ^ 2 * (8 * K) ^ ε ≤ c₀ := by
+      have hcg : 5 ^ d * (8 * K) ^ 2 * (8 * K) ^ ε ≤ c₀ := by
         rw [hc₀, mul_assoc]
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
         rw [← Real.rpow_natCast, ← Real.rpow_add h8Kpos]
@@ -237,7 +237,7 @@ theorem gehring_measurable {q K : ℝ} (hq1 : 1 < q) (hq2 : q < 2) (hK : 1 ≤ K
                 ← ENNReal.ofReal_mul hc₀pos.le, ← ENNReal.ofReal_add (by positivity)
                   (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
       have hψ := ENNReal.toReal_le_of_le_ofReal (by positivity) hbig
-      have hLε : L ^ ε = (t - s) ^ (-ξ) * ((160 : ℝ) ^ ξ * (nf + ng) ^ ε) := by
+      have hLε : L ^ ε = (t - s) ^ (-ξ) * ((20 : ℝ) ^ ξ * (nf + ng) ^ ε) := by
         rw [hL, Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul (by positivity),
           Real.div_rpow (by norm_num) hts.le, Real.rpow_neg hts.le, hξ]
         rw [show (d : ℝ) / 2 * ε = d * ε / 2 by ring]
@@ -254,8 +254,8 @@ theorem gehring_measurable {q K : ℝ} (hq1 : 1 < q) (hq2 : q < 2) (hK : 1 ≤ K
       rw [hLε] at hρs
       have hc0nge : c₀ * nge ^ (2 + ε) ≤ (t - s) ^ (-ξ) * (c₀ * nge ^ (2 + ε)) :=
         le_mul_of_one_le_left (by positivity) hone
-      have e : nf ^ 2 * ((t - s) ^ (-ξ) * ((160 : ℝ) ^ ξ * (nf + ng) ^ ε)) =
-          (t - s) ^ (-ξ) * ((160 : ℝ) ^ ξ * nf ^ 2 * (nf + ng) ^ ε) := by ring
+      have e : nf ^ 2 * ((t - s) ^ (-ξ) * ((20 : ℝ) ^ ξ * (nf + ng) ^ ε)) =
+          (t - s) ^ (-ξ) * ((20 : ℝ) ^ ξ * nf ^ 2 * (nf + ng) ^ ε) := by ring
       rw [hA, mul_add]
       linarith
     have hρhalf := hC₆ ξ hξ0 hξd A hA0 ρ hρ0 hρbdd hiter
@@ -307,7 +307,7 @@ theorem gehring_measurable {q K : ℝ} (hq1 : 1 < q) (hq2 : q < 2) (hK : 1 ≤ K
   set S : ℝ := nf + nge with hS
   have hS0 : 0 ≤ S := by positivity
   have hAS : A ≤ CA * S ^ (2 + ε) := by
-    have h160 : (160 : ℝ) ^ ξ ≤ 160 ^ ((d : ℝ) / 2) :=
+    have h20 : (20 : ℝ) ^ ξ ≤ 20 ^ ((d : ℝ) / 2) :=
       Real.rpow_le_rpow_of_exponent_le (by norm_num) hξd
     have hnfS : nf ≤ S := by linarith
     have hsS : nf + ng ≤ S := by linarith
@@ -318,7 +318,7 @@ theorem gehring_measurable {q K : ℝ} (hq1 : 1 < q) (hq2 : q < 2) (hK : 1 ≤ K
     have h2 : nge ^ (2 + ε) ≤ S ^ (2 + ε) :=
       Real.rpow_le_rpow hnge0 (by linarith) (by linarith)
     rw [hA, hCA]
-    have h3 := mul_le_mul h160 h1 (by positivity) (by positivity)
+    have h3 := mul_le_mul h20 h1 (by positivity) (by positivity)
     have h4 := mul_le_mul_of_nonneg_left h2 hc₀pos.le
     nlinarith [h3, h4]
   have hvol2 : volume (ball (0 : Vec d) R) =

@@ -6,18 +6,21 @@ import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 proof of Lemma C.4, estimate (C.10). Fix `R > 0`, `0 < σ < τ ≤ 1`, and functions `f, g` satisfying
 the reverse Hölder inequality (C.7) on every ball `B_r(z) ⊆ B_R`. With
-`λ₀ = (160/(τ - σ))^{d/2} (‖f‖_{L̲²(B_R)} + ‖g‖_{L̲²(B_R)})`, every `λ > λ₀` satisfies
-`∫_{B_{σR} ∩ {|f| > λ}} f² ≤ 8^d (8K)^q λ^{2-q} ∫_{B_{τR} ∩ {|f| > λ/(8K)}} |f|^q
-  + 8^d (8K)² ∫_{B_{τR} ∩ {|g| > λ/(8K)}} g²`.
+`λ₀ = (20/(τ - σ))^{d/2} (‖f‖_{L̲²(B_R)} + ‖g‖_{L̲²(B_R)})`, every `λ > λ₀` satisfies
+`∫_{B_{σR} ∩ {|f| > λ}} f² ≤ 5^d (8K)^q λ^{2-q} ∫_{B_{τR} ∩ {|f| > λ/(8K)}} |f|^q
+  + 5^d (8K)² ∫_{B_{τR} ∩ {|g| > λ/(8K)}} g²`.
 
 The proof is the book's: at almost every point `z ∈ B_{σR}` with `|f(z)| > λ` (Lebesgue
 differentiation on balls) a stopping radius `r_z ≤ (τ - σ)R/10` has
-`λ < E(z, r_z) := ‖f‖_{L̲²(B_{r_z/2}(z))} + ‖g‖_{L̲²(B_{r_z}(z))}` and
-`∫_{B_{5 r_z}(z)} f² ≤ 8^d λ² |B_{r_z}|`; the reverse Hölder inequality bounds `|B_{r_z}|` by the
+`λ < E(z, r_z) := ‖f‖_{L̲²(B_{r_z/2}(z))} + ‖g‖_{L̲²(B_{r_z}(z))}` and `E(z, r) ≤ λ` for
+`10 r_z ≤ r ≤ (τ - σ)R/10` ((C.8); `r_z` is taken within a factor `10` of the supremum of the
+radii with `λ < E(z, r)`, in place of the continuity of `r ↦ E(z, r)`). Then
+`∫_{B_{5 r_z}(z)} f² ≤ 5^d λ² |B_{r_z}|` with the book's `5^d` and `λ₀`: by (C.8) at `10 r_z` when
+`r_z ≤ (τ - σ)R/100`, and otherwise because `B_{5 r_z}(z) ⊆ B_R` and
+`‖f‖_{L̲²(B_{5 r_z}(z))} ≤ (20/(τ - σ))^{d/2} ‖f‖_{L̲²(B_R)} ≤ λ₀ < λ` (the second case, which
+"by (C.8)" leaves to the reader). The reverse Hölder inequality bounds `|B_{r_z}|` by the
 integrals over the level sets, and the Vitali covering lemma (Lemma C.5) sums these bounds over
-a countable disjoint subfamily. The stopping radius is taken among the dyadic radii
-`(τ - σ)R/(10 · 2^k)`, and the factor `160` (instead of the book's `20`) in `λ₀` makes the first
-four dyadic radii admissible, which gives the constant `8^d` in place of the book's `5^d`.
+a countable disjoint subfamily.
 -/
 
 open MeasureTheory Filter Topology
@@ -90,103 +93,71 @@ theorem eLpMeanNormOn_ball_le {z : Vec d} {ρ R : ℝ} (hρ : 0 < ρ) (hR : 0 < 
   convert hroot using 3
   ring_nf
 
-/-- The admissible dyadic radii: on the first four dyadic radii `ρ₁/2^j`, `j ≤ 3`, the quantity
-`E(z, ρ₁/2^j)` is at most `λ₀`. -/
-theorem E_le_lambda0 {R σ τ : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ : σ < τ) (hτ : τ ≤ 1)
-    {f g : Vec d → ℝ} (hfm : Measurable f) (hgm : Measurable g) {z : Vec d}
-    (hz : z ∈ ball 0 (σ * R)) {j : ℕ} (hj : j ≤ 3) :
-    PDE.eLpMeanNormOn (ball z ((τ - σ) * R / 10 / 2 ^ j / 2)) 2 f +
-        PDE.eLpMeanNormOn (ball z ((τ - σ) * R / 10 / 2 ^ j)) 2 g ≤
-      ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) *
-        (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 g) := by
+/-- The second case after (C.8): if `(τ - σ)R/10 < 10 r`, `r ≤ (τ - σ)R/10` and `z ∈ B_{σR}`, then
+`‖f‖_{L̲²(B_{5r}(z))} ≤ (20/(τ - σ))^{d/2} ‖f‖_{L̲²(B_R)}`. -/
+theorem eLpMeanNormOn_five_le_lambda0 {R σ τ : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ : σ < τ)
+    (hτ : τ ≤ 1) {f : Vec d → ℝ} (hfm : Measurable f) {z : Vec d} (hz : z ∈ ball 0 (σ * R))
+    {r : ℝ} (hr : r ≤ (τ - σ) * R / 10) (hr' : (τ - σ) * R / 10 < 10 * r) :
+    PDE.eLpMeanNormOn (ball z (5 * r)) 2 f ≤
+      ENNReal.ofReal ((20 / (τ - σ)) ^ ((d : ℝ) / 2)) * PDE.eLpMeanNormOn (ball 0 R) 2 f := by
   have hts : 0 < τ - σ := by linarith
-  set ρ := (τ - σ) * R / 10 / 2 ^ j with hρdef
-  have h2j : (2 : ℝ) ^ j ≤ 8 := by
-    calc (2 : ℝ) ^ j ≤ 2 ^ 3 := pow_le_pow_right₀ (by norm_num) hj
-      _ = 8 := by norm_num
-  have hρ : 0 < ρ := by positivity
-  have hρle : ρ ≤ (τ - σ) * R / 10 := div_le_self (by positivity) (one_le_pow₀ (by norm_num))
-  have hρge : (τ - σ) * R / 80 ≤ ρ := by
-    rw [hρdef, div_div, le_div_iff₀ (by positivity)]
-    nlinarith [mul_pos hts hR]
+  have hr0 : 0 < r := by nlinarith [mul_pos hts hR]
   have hzn : euclideanNorm (z - 0) < σ * R := hz
-  have hsub1 : ball z ρ ⊆ ball 0 R := ball_subset_ball_of_norm (by nlinarith)
-  have hsub2 : ball z (ρ / 2) ⊆ ball 0 R := ball_subset_ball_of_norm (by nlinarith)
-  have h1 := eLpMeanNormOn_ball_le (half_pos hρ) hR hsub2 hfm
-  have h2 := eLpMeanNormOn_ball_le hρ hR hsub1 hgm
-  have hd0 : (0 : ℝ) ≤ (d : ℝ) / 2 := by positivity
-  have hc1 : ENNReal.ofReal ((R / (ρ / 2)) ^ ((d : ℝ) / 2)) ≤
-      ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) := by
-    refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) ?_ hd0)
-    rw [div_le_div_iff₀ (by positivity) hts]
-    nlinarith
-  have hc2 : ENNReal.ofReal ((R / ρ) ^ ((d : ℝ) / 2)) ≤
-      ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) := by
-    refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) ?_ hd0)
-    rw [div_le_div_iff₀ hρ hts]
-    nlinarith
-  calc PDE.eLpMeanNormOn (ball z (ρ / 2)) 2 f + PDE.eLpMeanNormOn (ball z ρ) 2 g
-      ≤ ENNReal.ofReal ((R / (ρ / 2)) ^ ((d : ℝ) / 2)) * PDE.eLpMeanNormOn (ball 0 R) 2 f +
-          ENNReal.ofReal ((R / ρ) ^ ((d : ℝ) / 2)) * PDE.eLpMeanNormOn (ball 0 R) 2 g :=
-        add_le_add h1 h2
-    _ ≤ ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) * PDE.eLpMeanNormOn (ball 0 R) 2 f +
-          ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) * PDE.eLpMeanNormOn (ball 0 R) 2 g := by
-        gcongr
-    _ = _ := (mul_add _ _ _).symm
+  have hσR : 0 < σ * R := mul_pos hσ hR
+  have hsub : ball z (5 * r) ⊆ ball 0 R := ball_subset_ball_of_norm (by nlinarith)
+  refine (eLpMeanNormOn_ball_le (by positivity) hR hsub hfm).trans ?_
+  refine mul_le_mul_left ?_ _
+  refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) ?_ (by positivity))
+  rw [div_le_div_iff₀ (by positivity) hts]
+  nlinarith
 
-/-- **The stopping radius.** If `λ > λ₀` and `λ < E(z, ρ₁/2^k)` for some `k`, with
-`ρ₁ = (τ - σ)R/10`, then some `r ∈ (0, ρ₁]` has `λ < E(z, r)` and
-`∫_{B_{5r}(z)} f² ≤ 8^d λ² |B_r(z)|`. -/
+/-- **The stopping radius (C.8).** If `λ > λ₀` and `λ < E(z, r)` for some `r ∈ (0, ρ₁]`, with
+`ρ₁ = (τ - σ)R/10`, then some `r ∈ (0, ρ₁]` has `λ < E(z, r)`, `E(z, 10 r) ≤ λ` if `10 r ≤ ρ₁`,
+and so `∫_{B_{5r}(z)} f² ≤ 5^d λ² |B_r(z)|`. -/
 theorem exists_stopping_radius {R σ τ : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ : σ < τ)
-    (hτ : τ ≤ 1) {f g : Vec d → ℝ} (hfm : Measurable f) (hgm : Measurable g) {l : ℝ}
-    (hl : 0 < l)
-    (hl₀ : ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) *
+    (hτ : τ ≤ 1) {f g : Vec d → ℝ} (hfm : Measurable f) {l : ℝ} (hl : 0 < l)
+    (hl₀ : ENNReal.ofReal ((20 / (τ - σ)) ^ ((d : ℝ) / 2)) *
         (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 g) < ENNReal.ofReal l)
     {z : Vec d} (hz : z ∈ ball 0 (σ * R))
-    (hk : ∃ k : ℕ, ENNReal.ofReal l <
-      PDE.eLpMeanNormOn (ball z ((τ - σ) * R / 10 / 2 ^ k / 2)) 2 f +
-        PDE.eLpMeanNormOn (ball z ((τ - σ) * R / 10 / 2 ^ k)) 2 g) :
+    (hk : ∃ r : ℝ, 0 < r ∧ r ≤ (τ - σ) * R / 10 ∧ ENNReal.ofReal l <
+      PDE.eLpMeanNormOn (ball z (r / 2)) 2 f + PDE.eLpMeanNormOn (ball z r) 2 g) :
     ∃ r : ℝ, 0 < r ∧ r ≤ (τ - σ) * R / 10 ∧
       ENNReal.ofReal l < PDE.eLpMeanNormOn (ball z (r / 2)) 2 f +
         PDE.eLpMeanNormOn (ball z r) 2 g ∧
       ∫⁻ x in ball z (5 * r), ‖f x‖ₑ ^ (2 : ℝ) ≤
-        ENNReal.ofReal (8 ^ d * l ^ 2) * volume (ball z r) := by
-  classical
-  have hts : 0 < τ - σ := by linarith
+        ENNReal.ofReal (5 ^ d * l ^ 2) * volume (ball z r) := by
   set ρ₁ := (τ - σ) * R / 10 with hρ₁
-  have hρ₁0 : 0 < ρ₁ := by positivity
-  set k₀ := Nat.find hk with hk₀
-  have hspec := Nat.find_spec hk
-  have h4 : 4 ≤ k₀ := by
-    by_contra hlt
-    have hle : k₀ ≤ 3 := by omega
-    have := E_le_lambda0 hR hσ hστ hτ hfm hgm hz hle
-    exact absurd (hspec.trans_le this) (not_lt.mpr hl₀.le)
-  set r := ρ₁ / 2 ^ k₀ with hrdef
-  have hr : 0 < r := by positivity
-  refine ⟨r, hr, div_le_self hρ₁0.le (one_le_pow₀ (by norm_num)), hspec, ?_⟩
-  have hmin := Nat.find_min hk (show k₀ - 4 < k₀ by omega)
-  push Not at hmin
-  have h16 : ρ₁ / 2 ^ (k₀ - 4) / 2 = 8 * r := by
-    have e : (2 : ℝ) ^ k₀ = 2 ^ (k₀ - 4) * 16 := by
-      rw [show (16 : ℝ) = 2 ^ 4 by norm_num, ← pow_add, Nat.sub_add_cancel h4]
-    rw [hrdef, e]
-    field_simp
-    ring
-  rw [h16] at hmin
-  have hN : PDE.eLpMeanNormOn (ball z (8 * r)) 2 f ≤ ENNReal.ofReal l := le_self_add.trans hmin
-  have h8r : 0 < 8 * r := by positivity
-  calc ∫⁻ x in ball z (5 * r), ‖f x‖ₑ ^ (2 : ℝ) ≤ ∫⁻ x in ball z (8 * r), ‖f x‖ₑ ^ (2 : ℝ) := by
-        refine lintegral_mono_set fun x hx => ?_
-        have hx' : euclideanNorm (x - z) < 5 * r := hx
-        change euclideanNorm (x - z) < 8 * r
+  set S : Set ℝ := {r | 0 < r ∧ r ≤ ρ₁ ∧ ENNReal.ofReal l <
+      PDE.eLpMeanNormOn (ball z (r / 2)) 2 f + PDE.eLpMeanNormOn (ball z r) 2 g} with hS
+  have hne : S.Nonempty := hk
+  have hbdd : BddAbove S := ⟨ρ₁, fun r hr => hr.2.1⟩
+  obtain ⟨r₀, hr₀⟩ := hk
+  have hsup : 0 < sSup S := hr₀.1.trans_le (le_csSup hbdd hr₀)
+  obtain ⟨r, hrS, hrlt⟩ := exists_lt_of_lt_csSup hne (by linarith : sSup S / 10 < sSup S)
+  obtain ⟨hr, hrρ, hrE⟩ := hrS
+  refine ⟨r, hr, hrρ, hrE, ?_⟩
+  -- `‖f‖_{L̲²(B_{5r}(z))} ≤ λ` in both cases
+  have hN : PDE.eLpMeanNormOn (ball z (5 * r)) 2 f ≤ ENNReal.ofReal l := by
+    rcases le_or_gt (10 * r) ρ₁ with h10 | h10
+    · have hnot : 10 * r ∉ S := fun h => by
+        have := le_csSup hbdd h
         linarith
-    _ = volume (ball z (8 * r)) * PDE.eLpMeanNormOn (ball z (8 * r)) 2 f ^ (2 : ℝ) :=
-        lintegral_ball_eq_volume_mul z h8r hfm.aestronglyMeasurable
-    _ ≤ volume (ball z (8 * r)) * ENNReal.ofReal l ^ (2 : ℝ) := by
+      have hE : ¬ ENNReal.ofReal l < PDE.eLpMeanNormOn (ball z (10 * r / 2)) 2 f +
+          PDE.eLpMeanNormOn (ball z (10 * r)) 2 g := fun h => hnot ⟨by positivity, h10, h⟩
+      rw [not_lt, show 10 * r / 2 = 5 * r by ring] at hE
+      exact le_self_add.trans hE
+    · refine (eLpMeanNormOn_five_le_lambda0 hR hσ hστ hτ hfm hz hrρ h10).trans
+        (le_trans ?_ hl₀.le)
+      gcongr
+      exact le_self_add
+  have h5r : 0 < 5 * r := by positivity
+  calc ∫⁻ x in ball z (5 * r), ‖f x‖ₑ ^ (2 : ℝ)
+      = volume (ball z (5 * r)) * PDE.eLpMeanNormOn (ball z (5 * r)) 2 f ^ (2 : ℝ) :=
+        lintegral_ball_eq_volume_mul z h5r hfm.aestronglyMeasurable
+    _ ≤ volume (ball z (5 * r)) * ENNReal.ofReal l ^ (2 : ℝ) := by
         gcongr
-    _ = ENNReal.ofReal (8 ^ d * l ^ 2) * volume (ball z r) := by
-        rw [volume_ball_mul z (by norm_num : (0 : ℝ) < 8) hr,
+    _ = ENNReal.ofReal (5 ^ d * l ^ 2) * volume (ball z r) := by
+        rw [volume_ball_mul z (by norm_num : (0 : ℝ) < 5) hr,
           ENNReal.ofReal_rpow_of_nonneg hl.le (by norm_num), Real.rpow_two,
           ENNReal.ofReal_mul (by positivity)]
         ring
@@ -253,7 +224,7 @@ theorem volume_ball_le_levelSets {K q l : ℝ} (hK : 1 ≤ K) (hq : 1 ≤ q) (hl
     exact hv.trans le_add_self
 
 /-- **The level set estimate (C.10).** For `λ > λ₀`,
-`∫_{B_{σR} ∩ {|f| > λ}} f² ≤ 8^d λ² ((8K/λ)^q ∫_{B_{τR} ∩ {|f| > λ/(8K)}} |f|^q
+`∫_{B_{σR} ∩ {|f| > λ}} f² ≤ 5^d λ² ((8K/λ)^q ∫_{B_{τR} ∩ {|f| > λ/(8K)}} |f|^q
   + (8K/λ)² ∫_{B_{τR} ∩ {|g| > λ/(8K)}} g²)`. -/
 theorem levelSet_estimate {R σ τ K q l : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ : σ < τ)
     (hτ : τ ≤ 1) (hK : 1 ≤ K) (hq : 1 ≤ q) (hl : 0 < l) {f g : Vec d → ℝ} (hfm : Measurable f)
@@ -261,10 +232,10 @@ theorem levelSet_estimate {R σ τ K q l : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hσ
     (hRH : ∀ (z : Vec d) (r : ℝ), 0 < r → ball z r ⊆ ball 0 R →
       PDE.eLpMeanNormOn (ball z (r / 2)) 2 f ≤ ENNReal.ofReal K *
         (PDE.eLpMeanNormOn (ball z r) (ENNReal.ofReal q) f + PDE.eLpMeanNormOn (ball z r) 2 g))
-    (hl₀ : ENNReal.ofReal ((160 / (τ - σ)) ^ ((d : ℝ) / 2)) *
+    (hl₀ : ENNReal.ofReal ((20 / (τ - σ)) ^ ((d : ℝ) / 2)) *
         (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 g) < ENNReal.ofReal l) :
     ∫⁻ x in ball 0 (σ * R) ∩ {x | l < |f x|}, ‖f x‖ₑ ^ (2 : ℝ) ≤
-      ENNReal.ofReal (8 ^ d * l ^ 2) *
+      ENNReal.ofReal (5 ^ d * l ^ 2) *
         (ENNReal.ofReal ((8 * K / l) ^ q) *
             (∫⁻ x in ball 0 (τ * R) ∩ {x | l / (8 * K) < |f x|}, ‖f x‖ₑ ^ q) +
           ENNReal.ofReal ((8 * K / l) ^ (2 : ℝ)) *
@@ -329,8 +300,10 @@ theorem levelSet_estimate {R σ τ K q l : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hσ
       ENNReal.ofReal l < PDE.eLpMeanNormOn (ball z.1 (r / 2)) 2 f +
         PDE.eLpMeanNormOn (ball z.1 r) 2 g ∧
       ∫⁻ x in ball z.1 (5 * r), ‖f x‖ₑ ^ (2 : ℝ) ≤
-        ENNReal.ofReal (8 ^ d * l ^ 2) * volume (ball z.1 r) := fun z =>
-    exists_stopping_radius hR hσ hστ hτ hfm hgm hl hl₀ z.2.1 z.2.2.2
+        ENNReal.ofReal (5 ^ d * l ^ 2) * volume (ball z.1 r) := fun z => by
+    obtain ⟨k, hk⟩ := z.2.2.2
+    exact exists_stopping_radius hR hσ hστ hτ hfm hl hl₀ z.2.1
+      ⟨ρ₁ / 2 ^ k, by positivity, div_le_self hρ₁0.le (one_le_pow₀ (by norm_num)), hk⟩
   choose r hr using hstop
   obtain ⟨J, hJc, hJd, hJcov⟩ := lemma_C_5 (fun z : Z => z.1) r ρ₁ fun z => (hr z).2.1
   have : Countable J := hJc.to_subtype
@@ -373,21 +346,21 @@ theorem levelSet_estimate {R σ τ K q l : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hσ
         rw [setLIntegral_measure_zero _ _ hnull, add_zero]
     _ ≤ ∫⁻ x in ⋃ β : J, ball β.1.1 (5 * r β.1), ‖f x‖ₑ ^ (2 : ℝ) := lintegral_mono_set hZcov
     _ ≤ ∑' β : J, ∫⁻ x in ball β.1.1 (5 * r β.1), ‖f x‖ₑ ^ (2 : ℝ) := lintegral_iUnion_le _ _
-    _ ≤ ∑' β : J, ENNReal.ofReal (8 ^ d * l ^ 2) * volume (ball β.1.1 (r β.1)) :=
+    _ ≤ ∑' β : J, ENNReal.ofReal (5 ^ d * l ^ 2) * volume (ball β.1.1 (r β.1)) :=
         ENNReal.tsum_le_tsum fun β => (hr β.1).2.2.2
-    _ ≤ ∑' β : J, ENNReal.ofReal (8 ^ d * l ^ 2) *
+    _ ≤ ∑' β : J, ENNReal.ofReal (5 ^ d * l ^ 2) *
           (A * (∫⁻ x in ball β.1.1 (r β.1) ∩ Sf, ‖f x‖ₑ ^ q) +
             B * ∫⁻ x in ball β.1.1 (r β.1) ∩ Sg, ‖g x‖ₑ ^ (2 : ℝ)) := by
         refine ENNReal.tsum_le_tsum fun β => ?_
         gcongr
         exact volume_ball_le_levelSets hK hq hl hfm hgm
           (hRH β.1.1 (r β.1) (hr β.1).1 (hsubR β.1.1 β.1.2.1 _ (hr β.1).2.1)) (hr β.1).2.2.1
-    _ = ENNReal.ofReal (8 ^ d * l ^ 2) *
+    _ = ENNReal.ofReal (5 ^ d * l ^ 2) *
           (A * (∑' β : J, ∫⁻ x in ball β.1.1 (r β.1) ∩ Sf, ‖f x‖ₑ ^ q) +
             B * ∑' β : J, ∫⁻ x in ball β.1.1 (r β.1) ∩ Sg, ‖g x‖ₑ ^ (2 : ℝ)) := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_add, ENNReal.tsum_mul_left,
           ENNReal.tsum_mul_left]
-    _ ≤ ENNReal.ofReal (8 ^ d * l ^ 2) *
+    _ ≤ ENNReal.ofReal (5 ^ d * l ^ 2) *
           (A * (∫⁻ x in ball 0 (τ * R) ∩ Sf, ‖f x‖ₑ ^ q) +
             B * ∫⁻ x in ball 0 (τ * R) ∩ Sg, ‖g x‖ₑ ^ (2 : ℝ)) := by
         gcongr
