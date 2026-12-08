@@ -3022,7 +3022,9 @@ Statements approved by the coordinator after an independent review. Book lines a
   at the exponent `q` for the first term (E2), the second-mollification bound for the corrector term) and `lemma_7_18`
   (`Ch07/Sec03/Lemma718.lean`: (7.50) squared on the inner layer, the second-mollification bounds on the layer, the layer norms at `p'`
   and Lemma 6.14 with `β = γ`; `q = ∞` included). Theorem 7.16 (`theorem_7_16_of_proposition_7_17_lemma_7_18`,
-  `Ch07/Sec03/Theorem716.lean`; `theorem_7_16`, `Theorem716Final.lean`) by the book's proof; two points the print leaves tacit:
+  `Ch07/Sec03/Theorem716.lean`; `theorem_7_16`, `Theorem716Final.lean`) by the book's proof, with (7.58)-(7.60) a route deviation,
+  erratum 7.16-(7.58)-(7.59) (`exists_maximal_le_t716`: (7.58'), (7.59'), (7.60') in the printed grouping with the energy terms
+  `‖F^ε‖²_{L̲²(U)}`, `‖∇T^ε‖²_{L̲²(U)}` kept, then all terms to the scale `ε`; see DEVIATIONS.md); two points the print leaves tacit:
   `F^ε ∈ L²(U + B_1)` (needed for Theorem 7.7 and for the mollification on `U`) follows from (6.35) at the exponent `q` when the right
   side of (7.41) is finite, and Proposition 7.17 is applied with `V = U` (its corrector norm on `U + B_1` is at most the one on `U + B_2`
   in `Y_ε`).

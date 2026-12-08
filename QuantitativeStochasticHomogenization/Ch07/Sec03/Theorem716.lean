@@ -28,9 +28,12 @@ Chapter 7, Section 7.3, the proof of Theorem 7.16.
 * (7.56), (7.57): the global Theorem 7.7 (`theorem_7_7_global`) for `z^ε` and `v^ε - T_ε`;
 * the energy bounds `∫_U |∇z^ε|² ≤ ∫_U |F^ε|²` and `∫_U |∇(v^ε - T_ε)|² ≤ Λ² ∫_U |DT|²` (testing
   the equations with the solutions);
-* (7.58): the passage from the scale `ρ ≥ ε` to the scale `ε`, with norms on `U`
-  (`exists_scaleComparison_of_isLipschitzDomain`);
-* (7.60): `∇(u^ε - w^ε) = ∇z^ε - ∇(v^ε - T_ε) - DT` and the sublinearity of `M_ρ`;
+* (7.58'), (7.59'), (7.60') in the printed grouping with the two energy terms kept (ROUTE DEVIATION,
+  erratum 7.16-(7.58)-(7.59), see `exists_maximal_le_t716`): (7.58') from (7.56) and the energy
+  bound; (7.59') for `∇v^ε = ∇(v^ε - T_ε) + DT` from (7.57), the energy bound and `ζ_ρ ∗ f ≤ C M_ρ f`;
+  (7.60') by the split `∇(u^ε - w^ε) = ∇z^ε - ∇v^ε`;
+* then the passage from the scale `ρ ≥ ε` to the scale `ε`, with norms on `U`
+  (`exists_scaleComparison_of_isLipschitzDomain`), for all four terms;
 * Proposition 7.17 on `V = U` (its corrector norms on `U + B_1` are at most those on `U + B_2`)
   and Lemma 7.18.
 
@@ -163,38 +166,42 @@ private theorem eLpMeanNormOn_sq_t716 {U : Set (Vec d)} {g : Vec d → Vec d}
 
 /-! ## Sublinearity of the maximal function and of the normalized norm -/
 
-private theorem euclideanSq_sub_sub_le_t716 (a b c : Vec d) :
-    euclideanSq (a - b - c) ≤ 3 * (euclideanSq a + euclideanSq b + euclideanSq c) := by
+private theorem euclideanSq_add_le_t716 (a b : Vec d) :
+    euclideanSq (a + b) ≤ 2 * (euclideanSq a + euclideanSq b) := by
   unfold euclideanSq dot
-  rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, Finset.mul_sum]
+  rw [← Finset.sum_add_distrib, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => ?_
+  simp only [Pi.add_apply]
+  nlinarith [sq_nonneg (a i - b i)]
+
+private theorem euclideanSq_sub_le_t716 (a b : Vec d) :
+    euclideanSq (a - b) ≤ 2 * (euclideanSq a + euclideanSq b) := by
+  unfold euclideanSq dot
+  rw [← Finset.sum_add_distrib, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_
   simp only [Pi.sub_apply]
-  nlinarith [sq_nonneg (a i + b i), sq_nonneg (a i + c i), sq_nonneg (b i - c i)]
+  nlinarith [sq_nonneg (a i + b i)]
 
-private theorem coarsenedMaximalFunction_le_three_t716 (δ : Vec d → ℝ) {f f₁ f₂ f₃ : Vec d → ℝ}
-    (h₁ : AEMeasurable f₁ volume) (h₂ : AEMeasurable f₂ volume)
-    (hf : ∀ y, ‖f y‖ₑ ≤ 3 * (‖f₁ y‖ₑ + ‖f₂ y‖ₑ + ‖f₃ y‖ₑ)) (x : Vec d) :
-    coarsenedMaximalFunction δ f x ≤ 3 * (coarsenedMaximalFunction δ f₁ x +
-      coarsenedMaximalFunction δ f₂ x + coarsenedMaximalFunction δ f₃ x) := by
+private theorem coarsenedMaximalFunction_le_two_t716 (δ : Vec d → ℝ) {f f₁ f₂ : Vec d → ℝ}
+    (h₁ : AEMeasurable f₁ volume) (hf : ∀ y, ‖f y‖ₑ ≤ 2 * (‖f₁ y‖ₑ + ‖f₂ y‖ₑ)) (x : Vec d) :
+    coarsenedMaximalFunction δ f x ≤
+      2 * (coarsenedMaximalFunction δ f₁ x + coarsenedMaximalFunction δ f₂ x) := by
   refine iSup₂_le fun r hr => ?_
-  have hint : ∫⁻ y in ball x r, ‖f y‖ₑ ≤ 3 * ((∫⁻ y in ball x r, ‖f₁ y‖ₑ) +
-      (∫⁻ y in ball x r, ‖f₂ y‖ₑ) + ∫⁻ y in ball x r, ‖f₃ y‖ₑ) := by
+  have hint : ∫⁻ y in ball x r, ‖f y‖ₑ ≤
+      2 * ((∫⁻ y in ball x r, ‖f₁ y‖ₑ) + ∫⁻ y in ball x r, ‖f₂ y‖ₑ) := by
     calc ∫⁻ y in ball x r, ‖f y‖ₑ
-        ≤ ∫⁻ y in ball x r, 3 * (‖f₁ y‖ₑ + ‖f₂ y‖ₑ + ‖f₃ y‖ₑ) := lintegral_mono hf
+        ≤ ∫⁻ y in ball x r, 2 * (‖f₁ y‖ₑ + ‖f₂ y‖ₑ) := lintegral_mono hf
       _ = _ := by
         rw [lintegral_const_mul' _ _ (by norm_num),
-          lintegral_add_left' (f := fun y => ‖f₁ y‖ₑ + ‖f₂ y‖ₑ) (h₁.enorm.add h₂.enorm).restrict,
           lintegral_add_left' (f := fun y => ‖f₁ y‖ₑ) h₁.enorm.restrict]
   have a₁ := average_ball_le_coarsenedMaximalFunction δ f₁ x hr.1 hr.2
   have a₂ := average_ball_le_coarsenedMaximalFunction δ f₂ x hr.1 hr.2
-  have a₃ := average_ball_le_coarsenedMaximalFunction δ f₃ x hr.1 hr.2
   calc (volume (ball x r))⁻¹ * ∫⁻ y in ball x r, ‖f y‖ₑ
-      ≤ (volume (ball x r))⁻¹ * (3 * ((∫⁻ y in ball x r, ‖f₁ y‖ₑ) +
-        (∫⁻ y in ball x r, ‖f₂ y‖ₑ) + ∫⁻ y in ball x r, ‖f₃ y‖ₑ)) := mul_le_mul' le_rfl hint
-    _ = 3 * ((volume (ball x r))⁻¹ * (∫⁻ y in ball x r, ‖f₁ y‖ₑ) +
-        (volume (ball x r))⁻¹ * (∫⁻ y in ball x r, ‖f₂ y‖ₑ) +
-        (volume (ball x r))⁻¹ * ∫⁻ y in ball x r, ‖f₃ y‖ₑ) := by ring
-    _ ≤ _ := mul_le_mul' le_rfl (add_le_add (add_le_add a₁ a₂) a₃)
+      ≤ (volume (ball x r))⁻¹ * (2 * ((∫⁻ y in ball x r, ‖f₁ y‖ₑ) +
+        ∫⁻ y in ball x r, ‖f₂ y‖ₑ)) := mul_le_mul' le_rfl hint
+    _ = 2 * ((volume (ball x r))⁻¹ * (∫⁻ y in ball x r, ‖f₁ y‖ₑ) +
+        (volume (ball x r))⁻¹ * ∫⁻ y in ball x r, ‖f₂ y‖ₑ) := by ring
+    _ ≤ _ := mul_le_mul' le_rfl (add_le_add a₁ a₂)
 
 private theorem normalizedLqNorm_add_le_t716 {U : Set (Vec d)} {s : ℝ} (hs : 1 ≤ s)
     {h k : Vec d → ℝ≥0∞} (hh : AEMeasurable h (volume.restrict U))
@@ -205,6 +212,44 @@ private theorem normalizedLqNorm_add_le_t716 {U : Set (Vec d)} {s : ℝ} (hs : 1
   rw [ENNReal.mul_rpow_of_nonneg _ _ hs0, ENNReal.mul_rpow_of_nonneg _ _ hs0,
     ENNReal.mul_rpow_of_nonneg _ _ hs0, ← mul_add]
   exact mul_le_mul' le_rfl (ENNReal.lintegral_Lp_add_le hh hk hs)
+
+/-- The splitting of a maximal function: if `|G|² ≤ 2(|G₁|² + |G₂|²)` pointwise, then
+`‖M_ρ(1_U|G|²)‖_{L̲^s(U)} ≤ 2(‖M_ρ(1_U|G₁|²)‖_{L̲^s(U)} + ‖M_ρ(1_U|G₂|²)‖_{L̲^s(U)})`. -/
+private theorem normalizedLqNorm_maximal_split_t716 {U : Set (Vec d)} (hUm : MeasurableSet U)
+    {ρ : Vec d → ℝ} (hcont : Continuous ρ) {s : ℝ} (hs1 : 1 ≤ s) {G G₁ G₂ : Vec d → Vec d}
+    (hG₁ : MemLp G₁ 2 (volume.restrict U))
+    (hG : ∀ y, euclideanSq (G y) ≤ 2 * (euclideanSq (G₁ y) + euclideanSq (G₂ y))) :
+    normalizedLqNorm U s (coarsenedMaximalFunction ρ (indicatorSqNorm U G)) ≤
+      2 * (normalizedLqNorm U s (coarsenedMaximalFunction ρ (indicatorSqNorm U G₁)) +
+        normalizedLqNorm U s (coarsenedMaximalFunction ρ (indicatorSqNorm U G₂))) := by
+  have hs0 : 0 < s := by linarith
+  have hpt : ∀ y, ‖indicatorSqNorm U G y‖ₑ ≤
+      2 * (‖indicatorSqNorm U G₁ y‖ₑ + ‖indicatorSqNorm U G₂ y‖ₑ) := by
+    intro y
+    have h1 := indicatorSqNorm_nonneg U G₁ y
+    have h2 := indicatorSqNorm_nonneg U G₂ y
+    have hreal : indicatorSqNorm U G y ≤
+        2 * (indicatorSqNorm U G₁ y + indicatorSqNorm U G₂ y) := by
+      unfold indicatorSqNorm
+      by_cases hy : y ∈ U
+      · simp only [Set.indicator_of_mem hy]
+        exact hG y
+      · simp only [Set.indicator_of_notMem hy]
+        norm_num
+    calc ‖indicatorSqNorm U G y‖ₑ = ENNReal.ofReal (indicatorSqNorm U G y) :=
+          Real.enorm_of_nonneg (indicatorSqNorm_nonneg U G y)
+      _ ≤ ENNReal.ofReal (2 * (indicatorSqNorm U G₁ y + indicatorSqNorm U G₂ y)) :=
+          ENNReal.ofReal_le_ofReal hreal
+      _ = _ := by
+          rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_add h1 h2, Real.enorm_of_nonneg h1,
+            Real.enorm_of_nonneg h2, ENNReal.ofReal_ofNat]
+  have hM := coarsenedMaximalFunction_le_two_t716 ρ
+    (aesm_indicatorSqNorm_t716 hUm hG₁).aemeasurable hpt
+  have hmeas : ∀ f : Vec d → ℝ, AEMeasurable (coarsenedMaximalFunction ρ f) (volume.restrict U) :=
+    fun f => (measurable_coarsenedMaximalFunction hcont f).aemeasurable
+  refine (normalizedLqNorm_mono hs0 hM).trans ?_
+  rw [normalizedLqNorm_const_mul hs0 (by norm_num)]
+  exact mul_le_mul' le_rfl (normalizedLqNorm_add_le_t716 hs1 (hmeas _) (hmeas _))
 
 /-! ## Mollification -/
 
@@ -357,9 +402,24 @@ private theorem dualExponent_le_t716 {p : ℝ} (hp : 2 < p) {q : ℝ≥0∞}
 
 /-! ## The core estimate: (7.56)-(7.60) -/
 
-/-- **(7.56)-(7.60)** with norms on `U`: if `z ∈ H¹₀(U)` (gradient `gz`) solves
-`-∇·(b ∇z) = ∇·F` in `U`, `v ∈ H¹₀(U)` (gradient `hv`) solves `-∇·(b ∇v) = ∇·(b DT)` in `U` and
-`gw = gz - hv - DT`, then `‖M_ρ(1_U |gw|²)‖_{L̲^{p/2}(U)}` is at most
+/-- ROUTE DEVIATION (erratum 7.16-(7.58)-(7.59)): AKM 18614-18650. The print derives (7.58) and
+(7.59) by "combining" (7.56), (7.57), the energy bounds and the passage from `ζ_{εX(·/ε)}` to `ζ_ε`;
+this needs `‖F^ε‖²_{L²(U)} ≤ C ‖ζ_{εX(·/ε)} ∗ 1_U |F^ε|²‖_{L^{p/2}(U)}` and
+`‖∇T^ε‖²_{L²(U)} ≤ C ‖M_{εX(·/ε)} |∇T^ε|²‖_{L^{p/2}(U)}`, which fail when `εX ≫ diam U` (for
+`ρ ≡ R ≥ diam U` the ratio grows like `R^d`). Replacement (lc-coord ruling, 8 Dec): the two energy
+terms are kept in the printed grouping,
+* (7.58'): `‖M_ρ|∇z|²‖ ≤ C (‖F‖²_{L̲²(U)} + ‖ζ_ρ ∗ 1_U|F|²‖)` ((7.56) and the energy bound);
+* (7.59'): `‖M_ρ|∇v^ε|²‖ ≤ C (‖DT‖²_{L̲²(U)} + ‖M_ρ(1_U|DT|²)‖)` ((7.57), the energy bound,
+  `ζ_ρ ∗ f ≤ C M_ρ f` and `∇v^ε = ∇(v^ε - T_ε) + DT`);
+* (7.60'): the split `∇(u^ε - w^ε) = ∇z - ∇v^ε` with (7.58') and (7.59');
+
+and all four terms are sent to the scale `ε` at the end (`exists_scaleComparison_of_isLipschitzDomain`:
+its first conjunct for `M_ρ(1_U|DT|²)`, its second for `ζ_ρ ∗ 1_U|F|²`, its third for the two energy
+terms), as needed by Proposition 7.17 and Lemma 7.18.
+
+Here `z ∈ H¹₀(U)` (gradient `gz`) solves `-∇·(b ∇z) = ∇·F` in `U`, `v ∈ H¹₀(U)` (gradient `hv`, the
+book's `v^ε - T_ε`) solves `-∇·(b ∇v) = ∇·(b DT)` in `U` and `gw = gz - hv - DT`; then
+`‖M_ρ(1_U |gw|²)‖_{L̲^{p/2}(U)}` is at most
 `κ (‖ζ_ε ∗ 1_U|F|²‖_{L^{p/2}(U)} + ‖ζ_ε ∗ 1_U|DT|²‖_{L^{p/2}(U)})`. -/
 private theorem exists_maximal_le_t716 {Λ CL p : ℝ} (hd : 1 ≤ d) (hΛ : 1 ≤ Λ) (hCL : 0 < CL)
     (hp : 2 < p) {U : Set (Vec d)} (hUl : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
@@ -379,14 +439,11 @@ private theorem exists_maximal_le_t716 {Λ CL p : ℝ} (hd : 1 ≤ d) (hΛ : 1 �
   have hUo : IsOpen U := hUl.1
   have hUm : MeasurableSet U := hUo.measurableSet
   obtain ⟨C₇, -, h77⟩ := theorem_7_7_global d Λ CL p U hd hΛ hCL hp hUl hUb
+  obtain ⟨CM, -, hζM⟩ := exists_ofReal_variableMollifierConv_le_coarsenedMaximalFunction (d := d)
   obtain ⟨Cs, -, hsc⟩ := exists_scaleComparison_of_isLipschitzDomain hUl hUb hp
-  refine ⟨3 * (2 * ENNReal.ofReal C₇ * ENNReal.ofReal Cs +
-    2 * ENNReal.ofReal C₇ * ENNReal.ofReal Cs * ENNReal.ofReal (Λ ^ 2) + ENNReal.ofReal Cs),
-    ENNReal.mul_ne_top ENNReal.ofNat_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.add_ne_top.2
-      ⟨ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top ENNReal.ofReal_ne_top)
-        ENNReal.ofReal_ne_top, ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top
-          ENNReal.ofNat_ne_top ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top)
-            ENNReal.ofReal_ne_top⟩, ENNReal.ofReal_ne_top⟩), ?_⟩
+  refine ⟨4 * ENNReal.ofReal C₇ * ENNReal.ofReal Cs + (4 * ENNReal.ofReal C₇ *
+    ENNReal.ofReal (Λ ^ 2) * ENNReal.ofReal Cs + 4 * ENNReal.ofReal C₇ * ENNReal.ofReal (Λ ^ 2) *
+      ENNReal.ofReal CM * ENNReal.ofReal Cs + 4 * ENNReal.ofReal Cs), by finiteness, ?_⟩
   intro b ρ ε hε hε2 hρε hρL hLip hBLip z v gz hv DT F gw hz hvH hF2 hDT2 hdz hdv hgw
   have hs0 : 0 < p / 2 := by linarith
   have hs1 : 1 ≤ p / 2 := by linarith
@@ -399,22 +456,14 @@ private theorem exists_maximal_le_t716 {Λ CL p : ℝ} (hd : 1 ≤ d) (hΛ : 1 �
     ⟨⟨hz.1, hz.2.1, hz.2.2.1⟩, fun i => hF2.eval i, hdz⟩ hz
   have hMv := h77 b ρ hρpos hρL hLip hBLip v hv (fun x => (b x).mulVec (DT x))
     ⟨⟨hvH.1, hvH.2.1, hvH.2.2.1⟩, fun i => hG2.eval i, hdv⟩ hvH
-  -- the scale comparisons (7.58)
-  have hscF := hsc ε hε hε2 ρ (fun x => euclideanSq (F x)) (fun x _ => hρε x)
-    (fun y _ => euclideanSq_nonneg _) (integrable_euclideanSq_of_memLp hF2)
-  have hscG := hsc ε hε hε2 ρ (fun x => euclideanSq ((b x).mulVec (DT x))) (fun x _ => hρε x)
-    (fun y _ => euclideanSq_nonneg _) (integrable_euclideanSq_of_memLp hG2)
-  have hscT := hsc ε hε hε2 ρ (fun x => euclideanSq (DT x)) (fun x _ => hρε x)
-    (fun y _ => euclideanSq_nonneg _) (integrable_euclideanSq_of_memLp hDT2)
-  -- the energy bounds
+  -- the energy bounds, from testing (7.55) and (7.54)
   have hEz : PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (gz x)) ^ 2 ≤
-      ENNReal.ofReal Cs * eLpNorm (mollifierConv ε (indicatorSqNorm U F))
-        (ENNReal.ofReal (p / 2)) (volume.restrict U) := by
+      (volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (F x)) := by
     rw [eLpMeanNormOn_sq_t716 hz.2.1]
-    exact (mul_le_mul' le_rfl (lintegral_sq_le_of_pairing_t716 b hz hF2 hdz)).trans hscF.2.2
+    exact mul_le_mul' le_rfl (lintegral_sq_le_of_pairing_t716 b hz hF2 hdz)
   have hEv : PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (hv x)) ^ 2 ≤
-      ENNReal.ofReal (Λ ^ 2) * (ENNReal.ofReal Cs * eLpNorm (mollifierConv ε
-        (indicatorSqNorm U DT)) (ENNReal.ofReal (p / 2)) (volume.restrict U)) := by
+      ENNReal.ofReal (Λ ^ 2) *
+        ((volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (DT x))) := by
     rw [eLpMeanNormOn_sq_t716 hvH.2.1]
     calc (volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (hv x))
         ≤ (volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq ((b x).mulVec (DT x))) :=
@@ -423,12 +472,16 @@ private theorem exists_maximal_le_t716 {Λ CL p : ℝ} (hd : 1 ≤ d) (hΛ : 1 �
           refine mul_le_mul' le_rfl (lintegral_mono fun x => ?_)
           rw [← ENNReal.ofReal_mul (sq_nonneg Λ)]
           exact ENNReal.ofReal_le_ofReal (euclideanSq_coefficient_mulVec_le_sq b x (DT x))
-      _ = ENNReal.ofReal (Λ ^ 2) *
-          ((volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (DT x))) := by
+      _ = _ := by
           rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
           ring
-      _ ≤ _ := mul_le_mul' le_rfl hscT.2.2
-  -- `ζ_ε ∗ 1_U |b DT|² ≤ Λ² ζ_ε ∗ 1_U |DT|²`
+  -- (7.58'): the energy term of (7.56) is kept
+  have h758 : normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U gz)) ≤
+      ENNReal.ofReal C₇ * (((volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (F x))) +
+        normalizedLqNorm U (p / 2)
+          (fun x => ENNReal.ofReal (variableMollifierConv ρ (indicatorSqNorm U F) x))) :=
+    hMz.trans (mul_le_mul' le_rfl (add_le_add hEz le_rfl))
+  -- the mollified term of (7.57): `ζ_ρ ∗ 1_U |b DT|² ≤ Λ² ζ_ρ ∗ 1_U |DT|² ≤ Λ² C M_ρ(1_U |DT|²)`
   have hDTi : Integrable (indicatorSqNorm U DT) :=
     IntegrableOn.integrable_indicator (integrable_euclideanSq_of_memLp hDT2) hUm
   have hptG : ∀ y, indicatorSqNorm U (fun x => (b x).mulVec (DT x)) y ≤
@@ -438,11 +491,12 @@ private theorem exists_maximal_le_t716 {Λ CL p : ℝ} (hd : 1 ≤ d) (hΛ : 1 �
     · rw [Set.indicator_of_mem hy, Set.indicator_of_mem hy]
       exact euclideanSq_coefficient_mulVec_le_sq b y (DT y)
     · rw [Set.indicator_of_notMem hy, Set.indicator_of_notMem hy, mul_zero]
-  have hGT : ∀ x, mollifierConv ε (indicatorSqNorm U fun y => (b y).mulVec (DT y)) x ≤
-      Λ ^ 2 * mollifierConv ε (indicatorSqNorm U DT) x := by
+  have hGT : ∀ x, variableMollifierConv ρ (indicatorSqNorm U fun y => (b y).mulVec (DT y)) x ≤
+      Λ ^ 2 * variableMollifierConv ρ (indicatorSqNorm U DT) x := by
     intro x
-    calc _ ≤ mollifierConv ε (fun y => Λ ^ 2 * indicatorSqNorm U DT y) x :=
-          mollifierConv_le_t716 hε (indicatorSqNorm_nonneg U _) hptG x
+    unfold variableMollifierConv
+    calc _ ≤ mollifierConv (ρ x) (fun y => Λ ^ 2 * indicatorSqNorm U DT y) x :=
+          mollifierConv_le_t716 (hρpos x) (indicatorSqNorm_nonneg U _) hptG x
             (hDTi.const_mul (Λ ^ 2)).integrableOn
       _ = _ := by
           unfold mollifierConv
@@ -450,102 +504,94 @@ private theorem exists_maximal_le_t716 {Λ CL p : ℝ} (hd : 1 ≤ d) (hΛ : 1 �
           congr 1
           funext y
           ring
-  have hPG : eLpNorm (mollifierConv ε (indicatorSqNorm U fun y => (b y).mulVec (DT y)))
-      (ENNReal.ofReal (p / 2)) (volume.restrict U) ≤ ENNReal.ofReal (Λ ^ 2) *
-        eLpNorm (mollifierConv ε (indicatorSqNorm U DT)) (ENNReal.ofReal (p / 2))
-          (volume.restrict U) := by
-    rw [← eLpNorm_const_mul_eq (sq_nonneg Λ)]
-    refine eLpNorm_mono (aestronglyMeasurable_mollifierConv_of_aestronglyMeasurable
-      (aesm_indicatorSqNorm_t716 hUm hG2)).restrict fun x => ?_
-    have h0 := mollifierConv_nonneg_t716 hε (indicatorSqNorm_nonneg U
-      (fun y => (b y).mulVec (DT y))) x
-    rw [Real.norm_of_nonneg h0, Real.norm_of_nonneg (h0.trans (hGT x))]
-    exact hGT x
-  have hBz : normalizedLqNorm U (p / 2)
+  have hζT : normalizedLqNorm U (p / 2) (fun x => ENNReal.ofReal (variableMollifierConv ρ
+      (indicatorSqNorm U fun y => (b y).mulVec (DT y)) x)) ≤
+      ENNReal.ofReal (Λ ^ 2) * (ENNReal.ofReal CM *
+        normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT))) := by
+    refine (normalizedLqNorm_mono hs0 fun x => ?_).trans_eq (by
+      rw [normalizedLqNorm_const_mul hs0 ENNReal.ofReal_ne_top,
+        normalizedLqNorm_const_mul hs0 ENNReal.ofReal_ne_top])
+    calc ENNReal.ofReal (variableMollifierConv ρ
+          (indicatorSqNorm U fun y => (b y).mulVec (DT y)) x)
+        ≤ ENNReal.ofReal (Λ ^ 2 * variableMollifierConv ρ (indicatorSqNorm U DT) x) :=
+          ENNReal.ofReal_le_ofReal (hGT x)
+      _ = ENNReal.ofReal (Λ ^ 2) * ENNReal.ofReal (variableMollifierConv ρ (indicatorSqNorm U DT) x) :=
+          ENNReal.ofReal_mul (sq_nonneg Λ)
+      _ ≤ ENNReal.ofReal (Λ ^ 2) * (ENNReal.ofReal CM *
+          coarsenedMaximalFunction ρ (indicatorSqNorm U DT) x) :=
+          mul_le_mul' le_rfl (hζM ρ _ (indicatorSqNorm_nonneg U DT) x (hρpos x))
+  -- (7.59'): `∇v^ε = ∇(v^ε - T_ε) + DT`, the energy term of (7.57) is kept
+  have h757 : normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U hv)) ≤
+      ENNReal.ofReal C₇ * (ENNReal.ofReal (Λ ^ 2) *
+        ((volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (DT x))) +
+        ENNReal.ofReal (Λ ^ 2) * (ENNReal.ofReal CM *
+          normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT)))) :=
+    hMv.trans (mul_le_mul' le_rfl (add_le_add hEv hζT))
+  have h759 : normalizedLqNorm U (p / 2)
+      (coarsenedMaximalFunction ρ (indicatorSqNorm U fun x => hv x + DT x)) ≤
+      2 * (ENNReal.ofReal C₇ * (ENNReal.ofReal (Λ ^ 2) *
+        ((volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (DT x))) +
+        ENNReal.ofReal (Λ ^ 2) * (ENNReal.ofReal CM *
+          normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT)))) +
+        normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT))) :=
+    (normalizedLqNorm_maximal_split_t716 hUm hcont hs1 hvH.2.1
+      fun y => euclideanSq_add_le_t716 (hv y) (DT y)).trans
+      (mul_le_mul' le_rfl (add_le_add h757 le_rfl))
+  -- (7.60'): `∇(u^ε - w^ε) = ∇z - ∇v^ε`
+  have h760 : normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U gw)) ≤
+      2 * (ENNReal.ofReal C₇ * (((volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (F x))) +
+        normalizedLqNorm U (p / 2)
+          (fun x => ENNReal.ofReal (variableMollifierConv ρ (indicatorSqNorm U F) x))) +
+      2 * (ENNReal.ofReal C₇ * (ENNReal.ofReal (Λ ^ 2) *
+        ((volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (DT x))) +
+        ENNReal.ofReal (Λ ^ 2) * (ENNReal.ofReal CM *
+          normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT)))) +
+        normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT)))) :=
+    (normalizedLqNorm_maximal_split_t716 (G₂ := fun x => hv x + DT x) hUm hcont hs1 hz.2.1
+      fun y => by
+        rw [hgw y, sub_sub]
+        exact euclideanSq_sub_le_t716 (gz y) (hv y + DT y)).trans
+      (mul_le_mul' le_rfl (add_le_add h758 h759))
+  -- the passage to the scale `ε` (the scale comparison), then the algebra
+  have hscF := hsc ε hε hε2 ρ (fun x => euclideanSq (F x)) (fun x _ => hρε x)
+    (fun y _ => euclideanSq_nonneg _) (integrable_euclideanSq_of_memLp hF2)
+  have hscT := hsc ε hε hε2 ρ (fun x => euclideanSq (DT x)) (fun x _ => hρε x)
+    (fun y _ => euclideanSq_nonneg _) (integrable_euclideanSq_of_memLp hDT2)
+  have hEF : (volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (F x)) ≤
+      ENNReal.ofReal Cs * eLpNorm (mollifierConv ε (indicatorSqNorm U F))
+        (ENNReal.ofReal (p / 2)) (volume.restrict U) := hscF.2.2
+  have hZF : normalizedLqNorm U (p / 2)
       (fun x => ENNReal.ofReal (variableMollifierConv ρ (indicatorSqNorm U F) x)) ≤
       ENNReal.ofReal Cs * eLpNorm (mollifierConv ε (indicatorSqNorm U F))
         (ENNReal.ofReal (p / 2)) (volume.restrict U) := hscF.2.1
-  have hBv : normalizedLqNorm U (p / 2) (fun x => ENNReal.ofReal (variableMollifierConv ρ
-      (indicatorSqNorm U fun y => (b y).mulVec (DT y)) x)) ≤
-      ENNReal.ofReal Cs * (ENNReal.ofReal (Λ ^ 2) * eLpNorm (mollifierConv ε
-        (indicatorSqNorm U DT)) (ENNReal.ofReal (p / 2)) (volume.restrict U)) :=
-    hscG.2.1.trans (mul_le_mul' le_rfl hPG)
-  have hzb : normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U gz)) ≤
-      ENNReal.ofReal C₇ * (ENNReal.ofReal Cs * eLpNorm (mollifierConv ε (indicatorSqNorm U F))
-        (ENNReal.ofReal (p / 2)) (volume.restrict U) + ENNReal.ofReal Cs *
-          eLpNorm (mollifierConv ε (indicatorSqNorm U F)) (ENNReal.ofReal (p / 2))
-            (volume.restrict U)) :=
-    hMz.trans (mul_le_mul' le_rfl (add_le_add hEz hBz))
-  have hvb : normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U hv)) ≤
-      ENNReal.ofReal C₇ * (ENNReal.ofReal (Λ ^ 2) * (ENNReal.ofReal Cs * eLpNorm (mollifierConv ε
-        (indicatorSqNorm U DT)) (ENNReal.ofReal (p / 2)) (volume.restrict U)) +
-        ENNReal.ofReal Cs * (ENNReal.ofReal (Λ ^ 2) * eLpNorm (mollifierConv ε
-          (indicatorSqNorm U DT)) (ENNReal.ofReal (p / 2)) (volume.restrict U))) :=
-    hMv.trans (mul_le_mul' le_rfl (add_le_add hEv hBv))
-  have hTb : normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT)) ≤
+  have hET : (volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (DT x)) ≤
+      ENNReal.ofReal Cs * eLpNorm (mollifierConv ε (indicatorSqNorm U DT))
+        (ENNReal.ofReal (p / 2)) (volume.restrict U) := hscT.2.2
+  have hMT : normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT)) ≤
       ENNReal.ofReal Cs * eLpNorm (mollifierConv ε (indicatorSqNorm U DT))
         (ENNReal.ofReal (p / 2)) (volume.restrict U) := hscT.1
-  -- (7.60): the splitting `gw = gz - hv - DT`
-  have hpt : ∀ y, ‖indicatorSqNorm U gw y‖ₑ ≤ 3 * (‖indicatorSqNorm U gz y‖ₑ +
-      ‖indicatorSqNorm U hv y‖ₑ + ‖indicatorSqNorm U DT y‖ₑ) := by
-    intro y
-    have h1 := indicatorSqNorm_nonneg U gz y
-    have h2 := indicatorSqNorm_nonneg U hv y
-    have h3 := indicatorSqNorm_nonneg U DT y
-    have hreal : indicatorSqNorm U gw y ≤ 3 * (indicatorSqNorm U gz y + indicatorSqNorm U hv y +
-        indicatorSqNorm U DT y) := by
-      unfold indicatorSqNorm
-      by_cases hy : y ∈ U
-      · simp only [Set.indicator_of_mem hy]
-        rw [hgw y]
-        exact euclideanSq_sub_sub_le_t716 _ _ _
-      · simp only [Set.indicator_of_notMem hy]
-        norm_num
-    calc ‖indicatorSqNorm U gw y‖ₑ = ENNReal.ofReal (indicatorSqNorm U gw y) :=
-          Real.enorm_of_nonneg (indicatorSqNorm_nonneg U gw y)
-      _ ≤ ENNReal.ofReal (3 * (indicatorSqNorm U gz y + indicatorSqNorm U hv y +
-          indicatorSqNorm U DT y)) := ENNReal.ofReal_le_ofReal hreal
-      _ = _ := by
-          rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_add (add_nonneg h1 h2) h3,
-            ENNReal.ofReal_add h1 h2, Real.enorm_of_nonneg h1, Real.enorm_of_nonneg h2,
-            Real.enorm_of_nonneg h3, ENNReal.ofReal_ofNat]
-  have hMpt := coarsenedMaximalFunction_le_three_t716 ρ
-    (aesm_indicatorSqNorm_t716 hUm hz.2.1).aemeasurable
-    (aesm_indicatorSqNorm_t716 hUm hvH.2.1).aemeasurable hpt
-  have hmeas : ∀ f : Vec d → ℝ, AEMeasurable (coarsenedMaximalFunction ρ f) (volume.restrict U) :=
-    fun f => (measurable_coarsenedMaximalFunction hcont f).aemeasurable
-  have hsplit : normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U gw)) ≤
-      3 * (normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U gz)) +
-        normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U hv)) +
-        normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT))) := by
-    refine (normalizedLqNorm_mono hs0 hMpt).trans ?_
-    rw [normalizedLqNorm_const_mul hs0 (by norm_num)]
-    refine mul_le_mul' le_rfl ?_
-    refine (normalizedLqNorm_add_le_t716 hs1 ((hmeas _).add (hmeas _)) (hmeas _)).trans ?_
-    exact add_le_add (normalizedLqNorm_add_le_t716 hs1 (hmeas _) (hmeas _)) le_rfl
-  -- the algebra
-  refine hsplit.trans ?_
+  refine h760.trans ?_
+  generalize (volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (F x)) = EF at hEF ⊢
+  generalize normalizedLqNorm U (p / 2)
+    (fun x => ENNReal.ofReal (variableMollifierConv ρ (indicatorSqNorm U F) x)) = ZF at hZF ⊢
+  generalize (volume U)⁻¹ * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (DT x)) = ET at hET ⊢
+  generalize normalizedLqNorm U (p / 2)
+    (coarsenedMaximalFunction ρ (indicatorSqNorm U DT)) = MT at hMT ⊢
   generalize eLpNorm (mollifierConv ε (indicatorSqNorm U F)) (ENNReal.ofReal (p / 2))
-    (volume.restrict U) = P at hzb ⊢
+    (volume.restrict U) = P at hEF hZF ⊢
   generalize eLpNorm (mollifierConv ε (indicatorSqNorm U DT)) (ENNReal.ofReal (p / 2))
-    (volume.restrict U) = PT at hvb hTb ⊢
-  generalize ENNReal.ofReal C₇ = c7 at hzb hvb ⊢
-  generalize ENNReal.ofReal Cs = cs at hzb hvb hTb ⊢
-  generalize ENNReal.ofReal (Λ ^ 2) = l at hvb ⊢
-  have ha : 2 * c7 * cs ≤ 2 * c7 * cs + 2 * c7 * cs * l + cs := le_self_add.trans le_self_add
-  have hb : 2 * c7 * cs * l + cs ≤ 2 * c7 * cs + 2 * c7 * cs * l + cs := by
-    rw [add_assoc]
-    exact le_add_self
-  calc 3 * (normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U gz)) +
-        normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U hv)) +
-        normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U DT)))
-      ≤ 3 * (c7 * (cs * P + cs * P) + c7 * (l * (cs * PT) + cs * (l * PT)) + cs * PT) :=
-        mul_le_mul' le_rfl (add_le_add (add_le_add hzb hvb) hTb)
-    _ = 3 * (2 * c7 * cs) * P + 3 * (2 * c7 * cs * l + cs) * PT := by ring
-    _ ≤ 3 * (2 * c7 * cs + 2 * c7 * cs * l + cs) * P +
-        3 * (2 * c7 * cs + 2 * c7 * cs * l + cs) * PT :=
-        add_le_add (mul_le_mul' (mul_le_mul' le_rfl ha) le_rfl)
-          (mul_le_mul' (mul_le_mul' le_rfl hb) le_rfl)
+    (volume.restrict U) = PT at hET hMT ⊢
+  generalize ENNReal.ofReal C₇ = c7
+  generalize ENNReal.ofReal Cs = cs at hEF hZF hET hMT ⊢
+  generalize ENNReal.ofReal (Λ ^ 2) = l
+  generalize ENNReal.ofReal CM = cm
+  calc 2 * (c7 * (EF + ZF) + 2 * (c7 * (l * ET + l * (cm * MT)) + MT))
+      ≤ 2 * (c7 * (cs * P + cs * P) + 2 * (c7 * (l * (cs * PT) + l * (cm * (cs * PT))) +
+        cs * PT)) := by gcongr
+    _ = 4 * c7 * cs * P + (4 * c7 * l * cs + 4 * c7 * l * cm * cs + 4 * cs) * PT := by ring
+    _ ≤ (4 * c7 * cs + (4 * c7 * l * cs + 4 * c7 * l * cm * cs + 4 * cs)) * P +
+        (4 * c7 * cs + (4 * c7 * l * cs + 4 * c7 * l * cm * cs + 4 * cs)) * PT :=
+        add_le_add (mul_le_mul' le_self_add le_rfl) (mul_le_mul' le_add_self le_rfl)
     _ = _ := (mul_add _ _ _).symm
 
 /-! ## The final algebra -/
@@ -583,8 +629,8 @@ private theorem final_le_t716 {κ L P P' PT X1 X2 Z N : ℝ≥0∞} {C₁ C₂ e
 
 /-- **Theorem 7.16** (7.41) from Proposition 7.17 and Lemma 7.18: the boundary layer solution
 `v^ε`, the equations (7.54)-(7.55), the global Theorem 7.7 for `u^ε - w^ε + v^ε` and `v^ε - T_ε`,
-the energy bounds, the passage (7.58) to the scale `ε` on `U`, then Proposition 7.17 on `U` and
-Lemma 7.18. -/
+the energy bounds, (7.58')-(7.60') (erratum 7.16-(7.58)-(7.59)), the passage to the scale `ε` on
+`U`, then Proposition 7.17 on `U` and Lemma 7.18. -/
 theorem theorem_7_16_of_proposition_7_17_lemma_7_18 (h717 : proposition_7_17_statement)
     (h718 : lemma_7_18_statement) : theorem_7_16_statement := by
   intro d Λ CL α γ p q hd hΛ hCL hα hα1 hp hpq hγ0 hγq hγα U hUl hUb
