@@ -115,7 +115,12 @@ private theorem eLpMeanNormOn_ball_le_two_pow_prop73 (x : Vec d) {r : ℝ} (hr :
 
 /-! ## Proposition 7.3 -/
 
-/-- **Proposition 7.3** (7.16), in the form of `proposition_7_3_statement`. -/
+/-- ROUTE DEVIATION (erratum E2): AKM 17555 prints `‖F‖_{L^p(B_1)} ⩽ ‖∇·(a∇u)‖_{W^{-1,p}(B_1)}` with
+constant 1, citing Remark B.6; Remark B.6 gives only a constant `C(U, d)`, since the norm of Definition B.4
+includes the zero-order term. Here `remark_B_6` gives `C₁(d)` (`U = B_1`), absorbed in the constant of (7.16),
+whose dependence on `d, Λ, p` is unchanged.
+
+**Proposition 7.3** (7.16), in the form of `proposition_7_3_statement`. -/
 theorem proposition_7_3 : proposition_7_3_statement := by
   intro d Λ p hd hΛ hp
   have hd0 : 0 < d := Nat.lt_of_lt_of_le zero_lt_one hd

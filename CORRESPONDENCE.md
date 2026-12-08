@@ -2852,7 +2852,7 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 - Routes: Proposition 7.3 and (7.17) by the book's (Lemma 7.2, and (3.7) after a change of variables), not through the
   Calderón-Zygmund or Schauder estimates of the elliptic regularity library.
 - **Proposition 7.3** (`proposition_7_3`, `Ch07/Sec01/Proposition73.lean`): the book's route. If the `W̲^{-1,p}` norm is finite,
-  Remark B.6 writes `∇·(a∇u) = ∇·H` with `‖H‖_{L̲^p(B_1)} ≤ C(d)‖∇·(a∇u)‖_{W̲^{-1,p}(B_1)}` (E2); on every `B_{2r}(x) ⊆ B_1` the
+  Remark B.6 writes `∇·(a∇u) = ∇·H` with `‖H‖_{L̲^p(B_1)} ≤ C(d)‖∇·(a∇u)‖_{W̲^{-1,p}(B_1)}` (route deviation, erratum E2: the book prints the constant 1, Remark B.6 gives `C(U, d)`; see DEVIATIONS.md); on every `B_{2r}(x) ⊆ B_1` the
   frozen solution gives (7.6) with `q = ∞` by (7.17) and (7.7) with `δ` replaced by `3 · 2^d δ`; Lemma 7.2 (`lemma_7_2_ball`,
   `R = 1`) concludes, applied to the scalar functions `f = |∇u|`, `f_{x,r} = |∇u_{x,r}|`, `g = |H|` (the book: the vector
   fields; the hypotheses for the vector fields imply those for their lengths by `||ξ| - |η|| ≤ |ξ - η|`). `δ₀ = min(1/2, δ_L/(3 · 2^d))`, with `δ_L` the constant of Lemma 7.2.
