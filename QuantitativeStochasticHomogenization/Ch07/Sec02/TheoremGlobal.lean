@@ -205,7 +205,9 @@ theorem lemma_7_15_global (hd : 1 ≤ d) {Λ CL p : ℝ} (hΛ : 1 ≤ Λ) (hCL :
           mul_one_div_cancel hs0.ne', ENNReal.rpow_one]
     _ ≤ ENNReal.ofReal C * W := mul_le_mul' hκC le_rfl
 
-/-- **Theorem 7.7 in the global form on `U`** (`theorem_7_7_global_statement`): for `d ≥ 1`,
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): (7.38): the triangle inequality for the mean, Hölder on `{w ≠ 0} ⊆ B ∩ U` and the reabsorption (AKM 18152-18186) replaced by `∫_B w² ≤ (2 + 2/c) ∫_B |w − (w)_B|²` by another estimate (`integral_sq_le_of_volume_diff_ge`, `scalarRms_indicator_le_of_volume_diff`); the printed step is correct.
+
+**Theorem 7.7 in the global form on `U`** (`theorem_7_7_global_statement`): for `d ≥ 1`,
 `Λ ≥ 1`, `CL > 0`, `p > 2` and a bounded Lipschitz domain `U`,
 `‖M_ρ(1_U|∇u|²)‖_{L̲^{p/2}(U)} ≤ C ‖∇u‖²_{L̲²(U)} + C ‖ζ_ρ ∗ 1_U|F|²‖_{L̲^{p/2}(U)}` for every
 `u ∈ H¹₀(U)` solving `-∇·(a∇u) = ∇·F` in `U`. Proof: `lemma_7_15_global` and the strong estimate

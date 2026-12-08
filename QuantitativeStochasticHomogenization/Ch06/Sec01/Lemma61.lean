@@ -12,7 +12,9 @@ noncomputable section
 
 namespace QSH
 
-/-- **Lemma 6.1** of Armstrong–Kuusi–Mourrat, for every ellipticity ratio `K ≥ 1`.
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 1 for `t > 1` by (6.11) and Lemma A.4 (AKM 15426-15440), the near part of Step 2 by the Green representation (AKM 15462-15548) and the large-time endpoint of (6.6) by the zero mean of `g_e` (AKM 15561-15574) replaced by time windows with the high-contrast pairing radius, a heat-semigroup difference bound, and the large-time limit as the high-contrast constant identified with `ā`; the printed step is correct.
+
+**Lemma 6.1** of Armstrong–Kuusi–Mourrat, for every ellipticity ratio `K ≥ 1`.
 
 The five conjuncts are:
 1. the normalized unit-ball estimate (6.8), with `δ, C` depending only on `d, K`;

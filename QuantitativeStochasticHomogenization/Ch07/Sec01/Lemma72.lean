@@ -685,7 +685,9 @@ theorem ball_subset_ball_two_mul (x : Vec d) {r : ℝ} (hr : 0 < r) :
     rw [sub_self, show euclideanNorm (0 : Vec d) = 0 by simp [euclideanNorm, euclideanSq, dot]]
     linarith)
 
-/-- **Lemma 7.2** on the balls `B_r(x)` with `r < R/2` and `B_{2r}(x) ⊆ B_R`. For `p ∈ (2, ∞)`,
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 1, the stopping radius (7.11) with `E(x, r_x) = λ` by the intermediate value theorem and the balls `B_{5r_x}(x)` (AKM 17398-17418) replaced by the largest dyadic radius with `λ < E(x, r)` and `E(x, 16r) ≤ λ` (`exists_cz_stopping_radius`) and the hypotheses at radius `8r`; the printed step is correct.
+
+**Lemma 7.2** on the balls `B_r(x)` with `r < R/2` and `B_{2r}(x) ⊆ B_R`. For `p ∈ (2, ∞)`,
 `q ∈ (p, ∞]` and `A ≥ 1` there are `δ₀ > 0` and `C < ∞` such that, for every `δ ∈ (0, δ₀]` and `R > 0`, if
 `f ∈ L²(B_R)`, `g ∈ L^p(B_R)` and every such ball `B_r(x)` carries some
 `f_{x,r} ∈ L^q(B_r(x))` with (7.6) and (7.7), then `f ∈ L^p(B_{R/2})` and (7.8) holds:
