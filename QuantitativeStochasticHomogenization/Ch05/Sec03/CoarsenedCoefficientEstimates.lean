@@ -15,6 +15,9 @@ Section 5.3, Lemma 5.24, (5.63)–(5.64), with `s = 1`, in the form of
 
 The matrix `ā` enters through its symmetry only: the bound `|ā| ≤ 2Λd²` is a consequence of (5.58)
 and of `0 ≤ J₁(Φ, p, 0) ≤ Λ|p|²` (`norm_toEuclideanCLM_le_of_energyEstimate`).
+
+The same proof runs at every exponent `s ≥ 1` of the estimate of `J₁`
+(`coarsenedCoefficient_aeOsBound_exponent`); `coarsenedCoefficient_aeOsBound` is its case `s = 1`.
 -/
 
 open MeasureTheory Filter
@@ -194,27 +197,50 @@ theorem lemma524Constant_pos {d : ℕ} (hd : 0 < d) {Λ C₀ : ℝ} (hΛ : 0 ≤
   unfold lemma524Constant
   positivity
 
-/-- **Lemma 5.24, (5.63)–(5.64), with `s = 1`**, for one law and one symmetric matrix `A`
-satisfying (5.58). -/
-theorem coarsenedCoefficient_aeOsBound (hd : 2 ≤ d) (hΛ : 1 < Λ)
+/-- `X ≥ 0` and `X ≤ O_s(θ)` give `X² ≤ O_{s/2}(θ²)`. -/
+private theorem aeOsBound_sq_of_nonneg {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {X : Ω → ℝ} {s θ : ℝ} (h : AEOsBound P X s θ) (hX0 : ∀ ω, 0 ≤ X ω) :
+    AEOsBound P (fun ω => X ω ^ 2) (s / 2) (θ ^ 2) := by
+  obtain ⟨Y, hXY, hY⟩ := h.exists_osBound
+  have hY' : OsBound P (fun ω => max (Y ω) 0) s θ := by
+    refine ⟨hY.1.max measurable_const, hY.2.1, hY.2.2.1, ?_⟩
+    calc (∫⁻ ω, ENNReal.ofReal (Real.exp ((θ⁻¹ * max (max (Y ω) 0) 0) ^ s)) ∂P)
+        = ∫⁻ ω, ENNReal.ofReal (Real.exp ((θ⁻¹ * max (Y ω) 0) ^ s)) ∂P := by
+          simp only [max_eq_left (le_max_right _ (0 : ℝ))]
+      _ ≤ 2 := hY.2.2.2
+  have h2 := hY'.rpow (fun ω => le_max_right _ _) (t := 2) two_pos
+  rw [Real.rpow_two] at h2
+  refine h2.aeOsBound_of_ae_eq ?_
+  filter_upwards [hXY] with ω h1
+  rw [← h1, max_eq_left (hX0 ω), Real.rpow_two]
+
+/-- **Lemma 5.24, (5.63)–(5.64), at an exponent `s ≥ 1`**, for one law and one symmetric matrix
+`A` satisfying (5.58): the estimate of `J₁` at the exponent `s` with the constant `C₁` gives
+`|b_r(z)| ≤ O_s(C r^{-d/2})` and the flux defect `O_{s/2}(C r^{-d})`. The bound `|A| ≤ 2Λd²`
+comes from (5.58) with `s = 1`. -/
+theorem coarsenedCoefficient_aeOsBound_exponent (hd : 2 ≤ d) (hΛ : 1 < Λ)
     {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] {A : Mat d}
-    (hA : A.transpose = A) {C₀ : ℝ} (hC₀ : 0 < C₀) (h558 : EnergyEstimate P A C₀)
+    (hA : A.transpose = A) {C₀ : ℝ} (h558 : EnergyEstimate P A C₀) {s C₁ : ℝ} (hs : 1 ≤ s)
+    (hC₁ : 0 < C₁)
+    (hE : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d, euclideanNorm p < 1 →
+      euclideanNorm q < 1 →
+      AEOsBound P (fun a => |J1Heat a z r p q - homogenizedJ1 A p q|) s (C₁ * r ^ (-(d : ℝ) / 2)))
     (hJm : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
       AEMeasurable (fun a => J1Heat a z r p q) P)
     (hdim : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ᵐ a ∂P, LinearA1Gradients a (heatKernel z r))
     (hDm : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → AEMeasurable (fun a => coarseFluxDefect a A z r) P)
     (z : Vec d) (r : ℝ) (hr : 1 ≤ r) :
-    AEOsBound P (fun a => matrixSize (coarsenedCoefficient a A z r)) 1
-        (lemma524Constant d Λ C₀ * r ^ (-(d : ℝ) / 2)) ∧
-      AEOsBound P (fun a => coarseFluxDefect a A z r) (1 / 2)
-        (lemma524Constant d Λ C₀ * r ^ (-(d : ℝ))) := by
+    AEOsBound P (fun a => matrixSize (coarsenedCoefficient a A z r)) s
+        (lemma524Constant d Λ C₁ * r ^ (-(d : ℝ) / 2)) ∧
+      AEOsBound P (fun a => coarseFluxDefect a A z r) (s / 2)
+        (lemma524Constant d Λ C₁ * r ^ (-(d : ℝ))) := by
   have hd0 : 0 < d := by omega
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd0
   have hΛ0 : 0 ≤ Λ := by linarith
   have hr0 : 0 < r := by linarith
   set δ := lemma524Delta d Λ with hδdef
   set t := lemma524Scale d Λ with htdef
-  set θ := C₀ * r ^ (-(d : ℝ) / 2) with hθdef
+  set θ := C₁ * r ^ (-(d : ℝ) / 2) with hθdef
   have hδ : ‖Matrix.toEuclideanCLM (𝕜 := ℝ) A‖ ≤ δ :=
     norm_toEuclideanCLM_le_of_energyEstimate hd0 hΛ0 hA h558
   have hδ0 : 0 ≤ δ := (norm_nonneg _).trans hδ
@@ -245,24 +271,24 @@ theorem coarsenedCoefficient_aeOsBound (hd : 2 ≤ d) (hΛ : 1 < Λ)
   have he : ∀ k : Fin d, t * euclideanNorm (unitVector k) < 1 := fun k => by
     rw [euclideanNorm_unitVector_eq_one]; linarith
   have h0 : euclideanNorm (0 : Vec d) < 1 := by simp [euclideanNorm, euclideanSq, dot]
-  -- the sum `Y` of the errors is `O_1(5 d² C₀ r^{-d/2})`
+  -- the sum `Y` of the errors is `O_s(5 d² C₁ r^{-d/2})`
   have hterm : ∀ j k : Fin d,
-      AEOsBound P (fun a => polarizationTerm a A z r t j k) 1 (5 * θ) := fun j k => by
-    have e1 := h558 z r hr _ _ (hball t ht0.le _ (hsum2 j k)) (hball t ht0.le _ (hAj j))
-    have e2 := h558 z r hr _ _ (hball t ht0.le _ (hdiff2 j k)) (hball t ht0.le _ (hAj j))
-    have e3 := h558 z r hr _ _ (hball t ht0.le _ (he k)) (hball t ht0.le _ (he j))
-    have e4 := h558 z r hr _ _ (hball t ht0.le _ (he k)) h0
-    have e5 := h558 z r hr _ _ h0 (hball t ht0.le _ (he j))
-    have hs := ((((e1.add e2 le_rfl).add e3 le_rfl).add e4 le_rfl).add e5 le_rfl)
+      AEOsBound P (fun a => polarizationTerm a A z r t j k) s (5 * θ) := fun j k => by
+    have e1 := hE z r hr _ _ (hball t ht0.le _ (hsum2 j k)) (hball t ht0.le _ (hAj j))
+    have e2 := hE z r hr _ _ (hball t ht0.le _ (hdiff2 j k)) (hball t ht0.le _ (hAj j))
+    have e3 := hE z r hr _ _ (hball t ht0.le _ (he k)) (hball t ht0.le _ (he j))
+    have e4 := hE z r hr _ _ (hball t ht0.le _ (he k)) h0
+    have e5 := hE z r hr _ _ h0 (hball t ht0.le _ (he j))
+    have hs := ((((e1.add e2 hs).add e3 hs).add e4 hs).add e5 hs)
     exact hs.mono_scale (le_of_eq (by ring))
-  have hY : AEOsBound P (fun a => polarizationError a A z r t) 1 (5 * d ^ 2 * C₀ *
+  have hY : AEOsBound P (fun a => polarizationError a A z r t) s (5 * d ^ 2 * C₁ *
       r ^ (-(d : ℝ) / 2)) := by
     have hne : (Finset.univ : Finset (Fin d)).Nonempty := Finset.univ_nonempty_iff.mpr ⟨⟨0, hd0⟩⟩
     have hinner : ∀ j ∈ (Finset.univ : Finset (Fin d)),
-        AEOsBound P (fun a => ∑ k ∈ Finset.univ, polarizationTerm a A z r t j k) 1
+        AEOsBound P (fun a => ∑ k ∈ Finset.univ, polarizationTerm a A z r t j k) s
           (∑ _k ∈ (Finset.univ : Finset (Fin d)), 5 * θ) := fun j _ =>
-      aeOsBound_finset_sum _ hne le_rfl fun k _ => hterm j k
-    have houter := aeOsBound_finset_sum _ hne le_rfl hinner
+      aeOsBound_finset_sum _ hne hs fun k _ => hterm j k
+    have houter := aeOsBound_finset_sum _ hne hs hinner
     refine houter.mono_scale (le_of_eq ?_)
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hθdef]
     ring
@@ -285,13 +311,13 @@ theorem coarsenedCoefficient_aeOsBound (hd : 2 ≤ d) (hΛ : 1 < Λ)
   have hrpow : (r ^ (-(d : ℝ) / 2)) ^ 2 = r ^ (-(d : ℝ)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hr0.le]
     norm_num
-  have hC1 : (t ^ 2)⁻¹ * (5 * d ^ 2 * C₀) ≤ lemma524Constant d Λ C₀ := by
-    have hK : 0 ≤ lemma524Quadratic d Λ * (5 * d ^ 2 * C₀) ^ 2 := by
+  have hC1 : (t ^ 2)⁻¹ * (5 * d ^ 2 * C₁) ≤ lemma524Constant d Λ C₁ := by
+    have hK : 0 ≤ lemma524Quadratic d Λ * (5 * d ^ 2 * C₁) ^ 2 := by
       unfold lemma524Quadratic; positivity
     rw [lemma524Constant, ← htdef]
     linarith
-  have hC2 : lemma524Quadratic d Λ * (5 * d ^ 2 * C₀) ^ 2 ≤ lemma524Constant d Λ C₀ := by
-    have hK : 0 ≤ (t ^ 2)⁻¹ * (5 * d ^ 2 * C₀) := by positivity
+  have hC2 : lemma524Quadratic d Λ * (5 * d ^ 2 * C₁) ^ 2 ≤ lemma524Constant d Λ C₁ := by
+    have hK : 0 ≤ (t ^ 2)⁻¹ * (5 * d ^ 2 * C₁) := by positivity
     rw [lemma524Constant, ← htdef]
     linarith
   have hrp : 0 ≤ r ^ (-(d : ℝ) / 2) := Real.rpow_nonneg hr0.le _
@@ -300,22 +326,38 @@ theorem coarsenedCoefficient_aeOsBound (hd : 2 ≤ d) (hΛ : 1 < Λ)
   · have h1 := (hY.const_mul (inv_pos.mpr (pow_pos ht0 2))).of_le_ae hsize
       (hdet.mono fun a ha => ha.1)
     refine h1.mono_scale ?_
-    calc (t ^ 2)⁻¹ * (5 * d ^ 2 * C₀ * r ^ (-(d : ℝ) / 2))
-        = (t ^ 2)⁻¹ * (5 * d ^ 2 * C₀) * r ^ (-(d : ℝ) / 2) := by ring
-      _ ≤ lemma524Constant d Λ C₀ * r ^ (-(d : ℝ) / 2) :=
+    calc (t ^ 2)⁻¹ * (5 * d ^ 2 * C₁ * r ^ (-(d : ℝ) / 2))
+        = (t ^ 2)⁻¹ * (5 * d ^ 2 * C₁) * r ^ (-(d : ℝ) / 2) := by ring
+      _ ≤ lemma524Constant d Λ C₁ * r ^ (-(d : ℝ) / 2) :=
           mul_le_mul_of_nonneg_right hC1 hrp
   · have hK0 : 0 < lemma524Quadratic d Λ := by
       unfold lemma524Quadratic
       have : 0 < Real.sqrt Λ := Real.sqrt_pos.mpr (by linarith)
       have : 0 < lemma524Scale d Λ := ht0
       positivity
-    have h2 := ((hY.sq (Eventually.of_forall hY0)).const_mul hK0).of_le_ae (hDm z r hr)
+    have h2 := ((aeOsBound_sq_of_nonneg hY hY0).const_mul hK0).of_le_ae (hDm z r hr)
       (hdet.mono fun a ha => ha.2)
     refine h2.mono_scale ?_
-    calc lemma524Quadratic d Λ * (5 * d ^ 2 * C₀ * r ^ (-(d : ℝ) / 2)) ^ 2
-        = lemma524Quadratic d Λ * (5 * d ^ 2 * C₀) ^ 2 * (r ^ (-(d : ℝ) / 2)) ^ 2 := by ring
-      _ = lemma524Quadratic d Λ * (5 * d ^ 2 * C₀) ^ 2 * r ^ (-(d : ℝ)) := by rw [hrpow]
-      _ ≤ lemma524Constant d Λ C₀ * r ^ (-(d : ℝ)) := mul_le_mul_of_nonneg_right hC2 hrp'
+    calc lemma524Quadratic d Λ * (5 * d ^ 2 * C₁ * r ^ (-(d : ℝ) / 2)) ^ 2
+        = lemma524Quadratic d Λ * (5 * d ^ 2 * C₁) ^ 2 * (r ^ (-(d : ℝ) / 2)) ^ 2 := by ring
+      _ = lemma524Quadratic d Λ * (5 * d ^ 2 * C₁) ^ 2 * r ^ (-(d : ℝ)) := by rw [hrpow]
+      _ ≤ lemma524Constant d Λ C₁ * r ^ (-(d : ℝ)) := mul_le_mul_of_nonneg_right hC2 hrp'
+
+/-- **Lemma 5.24, (5.63)–(5.64), with `s = 1`**, for one law and one symmetric matrix `A`
+satisfying (5.58). -/
+theorem coarsenedCoefficient_aeOsBound (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] {A : Mat d}
+    (hA : A.transpose = A) {C₀ : ℝ} (hC₀ : 0 < C₀) (h558 : EnergyEstimate P A C₀)
+    (hJm : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
+      AEMeasurable (fun a => J1Heat a z r p q) P)
+    (hdim : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ᵐ a ∂P, LinearA1Gradients a (heatKernel z r))
+    (hDm : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → AEMeasurable (fun a => coarseFluxDefect a A z r) P)
+    (z : Vec d) (r : ℝ) (hr : 1 ≤ r) :
+    AEOsBound P (fun a => matrixSize (coarsenedCoefficient a A z r)) 1
+        (lemma524Constant d Λ C₀ * r ^ (-(d : ℝ) / 2)) ∧
+      AEOsBound P (fun a => coarseFluxDefect a A z r) (1 / 2)
+        (lemma524Constant d Λ C₀ * r ^ (-(d : ℝ))) :=
+  coarsenedCoefficient_aeOsBound_exponent hd hΛ hA h558 le_rfl hC₀ h558 hJm hdim hDm z r hr
 
 /-- **`QSH.Frozen.coarsenedCoefficientEstimates`** (Lemma 5.24 with `s = 1`) from (5.58) with a
 constant `C₀(d, Λ)`, the structure (4.12) of `A₁` against the masks `Φ_{z,r}`, and the almost sure
