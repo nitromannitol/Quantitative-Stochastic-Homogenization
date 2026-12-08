@@ -2774,6 +2774,21 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   arithmetic-geometric mean inequality (`mul_rpow_mul_rpow_le_half_add`), with the constant
   `h (2(1 - h))^{(1-h)/h} A^{1/h}` and exponent `a/h`.
 
+## Appendix E: statements of Propositions E.1, E.3 and Lemmas E.5, E.7, E.8 (`AppE/Statements.lean`)
+
+- The parabolic Green function is the predicate `QSH.IsParabolicGreenFunction a P DxP DyP`: `P` continuous and
+  nonnegative on `(0, ∞) × ℝ^d × ℝ^d`; (E.1) and (E.2) as weak solutions in `H¹_par` on every bounded cylinder
+  `B_R × [t₀, t₁]`, `0 < t₀` (`IsHalfSpaceParabolicSolution`), with initial value `δ_y` (resp. `δ_x`) as the limit
+  `t → 0` against continuous functions of compact support (`HasInitialDirac`); (E.3); (E.4). The book's definite
+  article is the library statement `parabolicGreenFunction_unique_statement` (not a numbered result).
+- `propositionE3_statement`: `U` a bounded Lipschitz domain, as in (8.2), which defines `H¹_par(I × U)` for bounded
+  `U`; `C(U, d, Λ)` is chosen before the interval `I`.
+- `lemmaE5_statement`, `lemmaE7_statement`: the carriers `(-εr², 0]` and `[0, ∞)` include the end time, so that
+  `u(0, ·)` is the weakly continuous representative.
+- `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
+  locally (on every `B_R(y) × [t₀, t₁]`, `ε² < t₀`, and every `(B_R(y) \ B̄_ε(y)) × (0, t₁]`), since (8.2) defines
+  `H¹_par(I × U)` only for bounded `U`; the global reading fails for `d ≤ 2` (`‖Φ(t)‖²_{L²} = (8πt)^{-d/2}`).
+
 ## Section 7.1: Lemma 7.2 (`Ch07/Sec01/GoodLambda.lean`, `Ch07/Sec01/Lemma72.lean`)
 
 - Norms are normalized (`PDE.eLpMeanNormOn`, the book's `L̲^p`). `f_{x,r} ∈ L^q(B_r(x))` is
