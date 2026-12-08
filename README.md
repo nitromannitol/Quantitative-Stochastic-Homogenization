@@ -182,7 +182,10 @@ declaration and module. By chapter:
 - **Chapter 5.** Proposition 5.14 is in progress: the corrected smooth-test form of (5.20) is proved
   by the book's construction from the Haar coefficients, a joint law of scalar white noise and an
   `O₂(C(d, α))` majorant for every smooth test supported in the unit ball with `‖f‖_{W^{α,1}} ≤ 1`;
-  the extension to `W^{α,1}` tests and to every ball (`W ∈ W^{-α,∞}_loc`) remains open. Not yet
+  the extension to `W^{α,1}` tests and to every ball (`W ∈ W^{-α,∞}_loc`) remains open.
+  Proposition 5.21 is in progress: vector white noise with the majorant (5.44) on smooth tests
+  (Exercise 5.20) and the projection `P_ā` on smooth compactly supported fields with (5.47) are
+  proved. Not yet
   formalized: the central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
   convergence of the correctors to a Gaussian free field (Theorem 5.32).
 - **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
