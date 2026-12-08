@@ -15,34 +15,47 @@ Here `a₁^{-1/2}` followed by the rotation of the sector onto `{0 < θ < θ*}` 
 factor, the real-linear map `w(y) = (5y₁ - 3y₂) + 4i y₂`, and `v = Im w^α` (principal power). The
 two reflections are `x ↦ (|x₁|, |x₂|)` with the sign of `x₂`.
 
-The book checks the equation in each quadrant and leaves the weak equation across the axes to
-"symmetry". Here it is proved through the stream function `ψ` (`-2 Re w^α`, a harmonic conjugate,
-reflected oddly across `{x₁ = 0}`): `ψ` is continuous on `ℝ²` because of the Neumann condition, and
-`ã∇u = (∂₂ψ, -∂₁ψ)` off the axes (Cauchy–Riemann, with `a₁ ↔ a₂` under the reflections). Then
+The steps of the printed proof are done as printed: the change of variables `v(x) = u(a₁^{1/2}x)`
+turns (3.154) into (3.155) (`constDivFlux_a1_comp`: `∇·(a₁∇(v ∘ a₁^{-1/2})) = (Δv) ∘ a₁^{-1/2}`,
+since `a₁^{-1/2} a₁ a₁^{-1/2} = I`; `conormal0_a1_comp` for the condition on `{x₁ = 0}`); `v` is
+harmonic by computing its Laplacian in polar coordinates (`laplacian_polarFun_sin`); hence `u`
+solves (3.154) in `Q` (`constDivFlux_checkerboardSolution`, `checkerboardSolution_of_x1_eq_zero`,
+`conormal0_checkerboardSectorHarmonic`).
+
+The book leaves the weak equation across the axes to "symmetry"; that step is a fill. It is
+proved through the stream function `ψ` (`-2 Re w^α`, a harmonic conjugate, reflected oddly across
+`{x₁ = 0}`): `ψ` is continuous on `ℝ²` because of the Neumann condition, and `ã∇u = (∂₂ψ, -∂₁ψ)`
+off the axes (Cauchy–Riemann, with `a₁ ↔ a₂` under the reflections). Then
 `∫ ã∇u·∇φ = ∫ ψ (∂₁∂₂φ - ∂₂∂₁φ) = 0`, by integration by parts on almost every coordinate line
 (Fubini), which uses only that `u`, `ψ` are continuous and differentiable off the axes with
 `|∇u|, |∇ψ| ≲ |x|^{α-1}` (locally integrable, and square integrable since `α > 0`).
 
 ## Route (book step | here)
 * reduction to (3.154) by symmetry | `fold`, the sign of `x₂` in `checkerboardSolution`;
-* change of variables `x ↦ a₁^{1/2} x`, sector `S`, (3.155) | `checkerboardSectorMap`;
-* `θ* = arccos(-3/5)` | `arg_m3p4`; rotation and `v = r^α sin(αθ)`, `α = π/2θ*` | `sectorPow`,
-  `arccos_mul_exponent` (harmonicity of `v`: holomorphy of `w^α`);
-* Dirichlet condition on `{x₂ = 0}` | `sectorPow_im_of_x1`; Neumann condition on `{x₁ = 0}` |
-  `sectorPow_re_of_x0` (the conjugate `Re w^α` vanishes there);
-* the reflections give a solution in `ℝ²` (no proof printed) | `checkerboard_flux`,
-  `hasWeakDivergence_checkerboardSolution`. DIFFERENCE OF FORM, pending lc-coord's ruling: the
-  equation in `Q`, the boundary conditions and the reflection are checked together through the
-  stream function, not as separate statements (3.154) ⇔ (3.155) and a reflection principle.
+* change of variables `x ↦ a₁^{1/2} x`, (3.154) ⇔ (3.155) | `mat2Map (3/4) (-1/4) (-1/4) (3/4)`
+  (`= a₁^{-1/2}`), `constDivFlux_a1_comp`, `conormal0_a1_comp`;
+* `θ* = arccos(-3/5)`, `v = r^α sin(πθ/(2θ*))` | `checkerboardSectorHarmonic`, `arg_m3p4`;
+* boundary conditions of `v` | `checkerboardSectorHarmonic_dirichlet`,
+  `checkerboardSectorHarmonic_neumann`;
+* `v` harmonic iff `α = π/(2θ*)`, "by an easy computation" | `laplacian_polarFun` (the Laplacian
+  in polar form), `laplacian_polarFun_sin`, `laplacian2_checkerboardSectorHarmonic`;
+* `u` solves (3.154) | `checkerboardSolution_eq_sectorHarmonic`,
+  `constDivFlux_checkerboardSolution`, `checkerboardSolution_of_x1_eq_zero`,
+  `conormal0_checkerboardSectorHarmonic`;
+* the reflections give a solution in `ℝ²` (no proof printed) | fill: `checkerboard_flux`,
+  `hasWeakDivergence_checkerboardSolution`.
 
 ## Main results
 * `checkerboardSolution`, `checkerboardExponent` (`α = π / (2 arccos(-3/5))`), `checkerboardMatrix`;
+* `constDivFlux_checkerboardSolution`: (3.154) in `Q`, via (3.155) for `checkerboardSectorHarmonic`;
 * `hasWeakGradient_checkerboardSolution`, `memLp_gradient_checkerboardSolution`,
   `hasWeakDivergence_checkerboardSolution`: `u ∈ H¹_loc` and `-∇·(ã∇u) = 0` weakly;
 * `checkerboardSolution_smul`: `u(λx) = λ^α u(x)`; `checkerboardSolution_not_ae_zero`.
 -/
 
 open MeasureTheory Set
+open Filter (eventually_of_mem)
+open scoped Topology
 
 noncomputable section
 
@@ -351,6 +364,548 @@ theorem continuous_checkerboardStream : Continuous checkerboardStream := by
   have := sectorPow_re_of_x0 hx.symm
   simp [this]
 
+/-! ## Polar coordinates in the upper half-plane and the Laplacian of `r^c g(θ)` -/
+
+/-- The polar radius `r = |y|` of `y ∈ ℝ²`. -/
+def polarRadius (y : Vec 2) : ℝ := Real.sqrt (y 0 ^ 2 + y 1 ^ 2)
+
+/-- The polar angle `θ = arccos(y₁/r)`, the angle of `y` on the upper half-plane `{y₂ > 0}`. -/
+def polarAngle (y : Vec 2) : ℝ := Real.arccos (y 0 / polarRadius y)
+
+/-- A function `r^c g(θ)` in polar coordinates. -/
+def polarFun (c : ℝ) (g : ℝ → ℝ) (y : Vec 2) : ℝ := polarRadius y ^ c * g (polarAngle y)
+
+/-- The Laplacian `Δv = ∂₁∂₁v + ∂₂∂₂v`. -/
+def laplacian2 (v : Vec 2 → ℝ) (y : Vec 2) : ℝ :=
+  coordinateDerivative 0 (coordinateDerivative 0 v) y +
+    coordinateDerivative 1 (coordinateDerivative 1 v) y
+
+section Polar
+
+/-- The coordinate projection `y ↦ yᵢ` as a continuous linear map. -/
+private abbrev pr (i : Fin 2) : Vec 2 →L[ℝ] ℝ := ContinuousLinearMap.proj i
+
+variable {y : Vec 2}
+
+theorem polarRadius_pos (h : 0 < y 1) : 0 < polarRadius y :=
+  Real.sqrt_pos.2 (by positivity)
+
+theorem sq_polarRadius (y : Vec 2) : polarRadius y ^ 2 = y 0 ^ 2 + y 1 ^ 2 :=
+  Real.sq_sqrt (by positivity)
+
+private theorem abs_div_polarRadius_lt (h : 0 < y 1) : |y 0 / polarRadius y| < 1 := by
+  have hr := polarRadius_pos h
+  rw [abs_div, abs_of_pos hr, div_lt_one hr]
+  refine lt_of_pow_lt_pow_left₀ 2 hr.le ?_
+  rw [sq_abs, sq_polarRadius]
+  nlinarith
+
+theorem cos_polarAngle (h : 0 < y 1) : Real.cos (polarAngle y) = y 0 / polarRadius y := by
+  have := abs_lt.1 (abs_div_polarRadius_lt h)
+  exact Real.cos_arccos this.1.le this.2.le
+
+theorem sin_polarAngle (h : 0 < y 1) : Real.sin (polarAngle y) = y 1 / polarRadius y := by
+  have hr := polarRadius_pos h
+  rw [polarAngle, Real.sin_arccos]
+  have e : 1 - (y 0 / polarRadius y) ^ 2 = (y 1 / polarRadius y) ^ 2 := by
+    rw [div_pow, div_pow, eq_div_iff (by positivity), sub_mul, one_mul,
+      div_mul_cancel₀ _ (by positivity), sq_polarRadius]
+    ring
+  rw [e, Real.sqrt_sq (by positivity)]
+
+private theorem hasFDerivAt_sumSq (y : Vec 2) :
+    HasFDerivAt (fun z : Vec 2 => z 0 ^ 2 + z 1 ^ 2)
+      ((2 * y 0) • pr 0 + (2 * y 1) • pr 1) y := by
+  have h0 := (hasFDerivAt_apply (𝕜 := ℝ) (F' := fun _ : Fin 2 => ℝ) 0 y).pow 2
+  have h1 := (hasFDerivAt_apply (𝕜 := ℝ) (F' := fun _ : Fin 2 => ℝ) 1 y).pow 2
+  convert h0.add h1 using 1
+  ext v
+  simp [pr]
+
+theorem hasFDerivAt_polarRadius (h : 0 < y 1) :
+    HasFDerivAt polarRadius ((Real.cos (polarAngle y)) • pr 0 +
+      (Real.sin (polarAngle y)) • pr 1) y := by
+  have hr := polarRadius_pos h
+  have hq : (fun z : Vec 2 => z 0 ^ 2 + z 1 ^ 2) y ≠ 0 := by
+    have := sq_polarRadius y
+    simp only
+    nlinarith
+  have hs := (hasFDerivAt_sumSq y).sqrt hq
+  rw [cos_polarAngle h, sin_polarAngle h]
+  refine hs.congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
+  have e : Real.sqrt (y 0 ^ 2 + y 1 ^ 2) = polarRadius y := rfl
+  simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, pr,
+    ContinuousLinearMap.proj_apply]
+  rw [e]
+  field_simp
+
+theorem hasFDerivAt_polarAngle (h : 0 < y 1) :
+    HasFDerivAt polarAngle ((-Real.sin (polarAngle y) / polarRadius y) • pr 0
+      + (Real.cos (polarAngle y) / polarRadius y) • pr 1) y := by
+  have hr := polarRadius_pos h
+  have hlt := abs_lt.1 (abs_div_polarRadius_lt h)
+  have hinv := (hasDerivAt_inv hr.ne').comp_hasFDerivAt y (hasFDerivAt_polarRadius h)
+  have hq := (hasFDerivAt_apply (𝕜 := ℝ) (F' := fun _ : Fin 2 => ℝ) 0 y).mul hinv
+  have ha := (Real.hasDerivAt_arccos hlt.1.ne' hlt.2.ne).comp_hasFDerivAt y hq
+  have hsq : Real.sqrt (1 - (y 0 / polarRadius y) ^ 2) = y 1 / polarRadius y := by
+    rw [← sin_polarAngle h, polarAngle, Real.sin_arccos]
+  have e : polarAngle =ᶠ[𝓝 y] fun z => Real.arccos (z 0 * (polarRadius z)⁻¹) :=
+    Filter.Eventually.of_forall fun z => by simp only [polarAngle, div_eq_mul_inv]
+  have ha' : HasFDerivAt (fun z => Real.arccos (z 0 * (polarRadius z)⁻¹)) _ y := ha
+  refine (ha'.congr_of_eventuallyEq e).congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
+  have hy1 : y 1 ≠ 0 := h.ne'
+  have h2 := sq_polarRadius y
+  simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Function.comp_apply,
+    smul_eq_mul, pr, ContinuousLinearMap.proj_apply]
+  rw [hsq, cos_polarAngle h, sin_polarAngle h]
+  field_simp
+  linear_combination (-v 0) * h2
+
+/-- **The polar form of the gradient**: `∂₁(r^c g(θ)) = r^{c-1}(c cos θ g(θ) - sin θ g'(θ))` and
+`∂₂(r^c g(θ)) = r^{c-1}(c sin θ g(θ) + cos θ g'(θ))` on `{y₂ > 0}`. -/
+theorem hasFDerivAt_polarFun {g g' : ℝ → ℝ} (hg : ∀ t, HasDerivAt g (g' t) t) (c : ℝ)
+    (h : 0 < y 1) :
+    HasFDerivAt (polarFun c g) (polarRadius y ^ (c - 1) •
+      ((c * Real.cos (polarAngle y) * g (polarAngle y) -
+          Real.sin (polarAngle y) * g' (polarAngle y)) • pr 0 +
+        (c * Real.sin (polarAngle y) * g (polarAngle y) +
+          Real.cos (polarAngle y) * g' (polarAngle y)) • pr 1)) y := by
+  have hr := polarRadius_pos h
+  have h1 := (hasFDerivAt_polarRadius h).rpow_const (p := c) (Or.inl hr.ne')
+  have h2 := (hg (polarAngle y)).comp_hasFDerivAt y (hasFDerivAt_polarAngle h)
+  refine (h1.mul h2).congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
+  have e : polarRadius y ^ c = polarRadius y ^ (c - 1) * polarRadius y := by
+    rw [← Real.rpow_add_one hr.ne']
+    ring_nf
+  simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Function.comp_apply,
+    smul_eq_mul, pr, ContinuousLinearMap.proj_apply]
+  rw [e]
+  field_simp
+  ring
+
+theorem coordinateDerivative_zero_polarFun {g g' : ℝ → ℝ} (hg : ∀ t, HasDerivAt g (g' t) t)
+    (c : ℝ) (h : 0 < y 1) :
+    coordinateDerivative 0 (polarFun c g) y =
+      polarFun (c - 1) (fun t => c * Real.cos t * g t - Real.sin t * g' t) y := by
+  rw [coordinateDerivative, (hasFDerivAt_polarFun hg c h).fderiv, polarFun]
+  simp [pr, unitVector]
+
+theorem coordinateDerivative_one_polarFun {g g' : ℝ → ℝ} (hg : ∀ t, HasDerivAt g (g' t) t)
+    (c : ℝ) (h : 0 < y 1) :
+    coordinateDerivative 1 (polarFun c g) y =
+      polarFun (c - 1) (fun t => c * Real.sin t * g t + Real.cos t * g' t) y := by
+  rw [coordinateDerivative, (hasFDerivAt_polarFun hg c h).fderiv, polarFun]
+  simp [pr, unitVector]
+
+private theorem isOpen_upper : IsOpen {z : Vec 2 | 0 < z 1} :=
+  isOpen_lt continuous_const (continuous_apply 1)
+
+private theorem hasDerivAt_polarCoeff0 {g g' g'' : ℝ → ℝ} (hg : ∀ t, HasDerivAt g (g' t) t)
+    (hg' : ∀ t, HasDerivAt g' (g'' t) t) (c : ℝ) :
+    ∀ t, HasDerivAt (fun t => c * Real.cos t * g t - Real.sin t * g' t)
+      (c * (-Real.sin t) * g t + c * Real.cos t * g' t -
+        (Real.cos t * g' t + Real.sin t * g'' t)) t := fun t =>
+  ((((Real.hasDerivAt_cos t).const_mul c).mul (hg t)).sub
+    ((Real.hasDerivAt_sin t).mul (hg' t)))
+
+private theorem hasDerivAt_polarCoeff1 {g g' g'' : ℝ → ℝ} (hg : ∀ t, HasDerivAt g (g' t) t)
+    (hg' : ∀ t, HasDerivAt g' (g'' t) t) (c : ℝ) :
+    ∀ t, HasDerivAt (fun t => c * Real.sin t * g t + Real.cos t * g' t)
+      (c * Real.cos t * g t + c * Real.sin t * g' t +
+        (-Real.sin t * g' t + Real.cos t * g'' t)) t := fun t =>
+  ((((Real.hasDerivAt_sin t).const_mul c).mul (hg t)).add
+    ((Real.hasDerivAt_cos t).mul (hg' t)))
+
+/-- `r^c g(θ)` is twice differentiable on `{y₂ > 0}`, in the form used by the chain rule. -/
+theorem polarFun_regular {g g' g'' : ℝ → ℝ} (hg : ∀ t, HasDerivAt g (g' t) t)
+    (hg' : ∀ t, HasDerivAt g' (g'' t) t) (c : ℝ) (h : 0 < y 1) :
+    (∀ᶠ z in 𝓝 y, DifferentiableAt ℝ (polarFun c g) z) ∧
+      ∀ k, DifferentiableAt ℝ (coordinateDerivative k (polarFun c g)) y := by
+  have hU := isOpen_upper.mem_nhds h
+  refine ⟨eventually_of_mem hU fun z hz => (hasFDerivAt_polarFun hg c hz).differentiableAt,
+    fun k => ?_⟩
+  fin_cases k
+  · exact (hasFDerivAt_polarFun (hasDerivAt_polarCoeff0 hg hg' c) (c - 1) h).differentiableAt
+      |>.congr_of_eventuallyEq (eventually_of_mem hU fun z hz =>
+        coordinateDerivative_zero_polarFun hg c hz)
+  · exact (hasFDerivAt_polarFun (hasDerivAt_polarCoeff1 hg hg' c) (c - 1) h).differentiableAt
+      |>.congr_of_eventuallyEq (eventually_of_mem hU fun z hz =>
+        coordinateDerivative_one_polarFun hg c hz)
+
+/-- **The Laplacian in polar form**: `Δ(r^c g(θ)) = r^{c-2}(c² g(θ) + g''(θ))` on `{y₂ > 0}`. -/
+theorem laplacian_polarFun {g g' g'' : ℝ → ℝ} (hg : ∀ t, HasDerivAt g (g' t) t)
+    (hg' : ∀ t, HasDerivAt g' (g'' t) t) (c : ℝ) (h : 0 < y 1) :
+    laplacian2 (polarFun c g) y =
+      polarRadius y ^ (c - 2) * (c ^ 2 * g (polarAngle y) + g'' (polarAngle y)) := by
+  have hev : ∀ i : Fin 2, ∀ k : ℝ → ℝ, (∀ z, 0 < z 1 → coordinateDerivative i (polarFun c g) z =
+      polarFun (c - 1) k z) → coordinateDerivative i (coordinateDerivative i (polarFun c g)) y =
+        coordinateDerivative i (polarFun (c - 1) k) y := fun i k hk => by
+    have : coordinateDerivative i (polarFun c g) =ᶠ[𝓝 y] polarFun (c - 1) k :=
+      eventually_of_mem (isOpen_upper.mem_nhds h) fun z hz => hk z hz
+    simp only [coordinateDerivative]
+    rw [this.fderiv_eq]
+  have hk0 := hasDerivAt_polarCoeff0 hg hg' c
+  have hk1 := hasDerivAt_polarCoeff1 hg hg' c
+  rw [laplacian2, hev 0 _ fun z hz => coordinateDerivative_zero_polarFun hg c hz,
+    hev 1 _ fun z hz => coordinateDerivative_one_polarFun hg c hz,
+    coordinateDerivative_zero_polarFun hk0 (c - 1) h,
+    coordinateDerivative_one_polarFun hk1 (c - 1) h]
+  simp only [polarFun]
+  have hc : c - 1 - 1 = c - 2 := by ring
+  rw [hc]
+  have hsc := Real.sin_sq_add_cos_sq (polarAngle y)
+  linear_combination polarRadius y ^ (c - 2) *
+    (c ^ 2 * g (polarAngle y) + g'' (polarAngle y)) * hsc
+
+/-- **`v = r^α sin(πθ/(2θ*))` is harmonic** when `α = π/(2θ*)` ("by an easy computation"):
+`Δ(r^a sin(bθ)) = (a² - b²) r^{a-2} sin(bθ)`. -/
+theorem laplacian_polarFun_sin (a b : ℝ) (h : 0 < y 1) :
+    laplacian2 (polarFun a fun t => Real.sin (b * t)) y =
+      (a ^ 2 - b ^ 2) * polarRadius y ^ (a - 2) * Real.sin (b * polarAngle y) := by
+  have hg : ∀ t, HasDerivAt (fun t => Real.sin (b * t)) (Real.cos (b * t) * b) t := fun t =>
+    (Real.hasDerivAt_sin (b * t)).comp t ((hasDerivAt_id t).const_mul b |>.congr_deriv
+      (by simp))
+  have hg' : ∀ t, HasDerivAt (fun t => Real.cos (b * t) * b) (-Real.sin (b * t) * b * b) t :=
+    fun t => ((Real.hasDerivAt_cos (b * t)).comp t ((hasDerivAt_id t).const_mul b |>.congr_deriv
+      (by simp))).mul_const b
+  rw [laplacian_polarFun hg hg' a h]
+  ring
+
+end Polar
+
+/-! ## Linear changes of variables in `ℝ²` -/
+
+/-- The linear map of the matrix `[[p, q], [r, s]]`. -/
+def mat2Map (p q r s : ℝ) : Vec 2 →L[ℝ] Vec 2 :=
+  ContinuousLinearMap.pi fun i =>
+    ![p • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 0 +
+        q • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 1,
+      r • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 0 +
+        s • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 1] i
+
+@[simp] theorem mat2Map_apply_zero (p q r s : ℝ) (z : Vec 2) :
+    mat2Map p q r s z 0 = p * z 0 + q * z 1 := by
+  simp [mat2Map]
+
+@[simp] theorem mat2Map_apply_one (p q r s : ℝ) (z : Vec 2) :
+    mat2Map p q r s z 1 = r * z 0 + s * z 1 := by
+  simp [mat2Map]
+
+/-- The columns of `[[p, q], [r, s]]`: `T eᵢ = (colCoeff i 0, colCoeff i 1)`. -/
+def colCoeff (p q r s : ℝ) : Fin 2 → Fin 2 → ℝ := ![![p, r], ![q, s]]
+
+private theorem mat2Map_unitVector (p q r s : ℝ) (i k : Fin 2) :
+    mat2Map p q r s (unitVector i) k = colCoeff p q r s i k := by
+  fin_cases i <;> fin_cases k <;> simp [colCoeff, unitVector]
+
+private theorem clm_two (L : Vec 2 →L[ℝ] ℝ) (v : Vec 2) :
+    L v = v 0 * L (unitVector 0) + v 1 * L (unitVector 1) := by
+  have hv : v = v 0 • unitVector 0 + v 1 • unitVector 1 := by
+    funext j
+    fin_cases j <;> simp [unitVector]
+  conv_lhs => rw [hv]
+  rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+
+/-- The chain rule for `f(Tz)`: `∂ᵢ(f ∘ T) = ∑ₖ Tₖᵢ (∂ₖf) ∘ T`. -/
+theorem coordinateDerivative_comp_mat2 {f : Vec 2 → ℝ} {p q r s : ℝ} {z : Vec 2}
+    (hf : DifferentiableAt ℝ f (mat2Map p q r s z)) (i : Fin 2) :
+    coordinateDerivative i (fun y => f (mat2Map p q r s y)) z =
+      colCoeff p q r s i 0 * coordinateDerivative 0 f (mat2Map p q r s z) +
+        colCoeff p q r s i 1 * coordinateDerivative 1 f (mat2Map p q r s z) := by
+  have hd : HasFDerivAt (fun y => f (mat2Map p q r s y))
+      ((fderiv ℝ f (mat2Map p q r s z)).comp (mat2Map p q r s)) z :=
+    hf.hasFDerivAt.comp z (mat2Map p q r s).hasFDerivAt
+  rw [coordinateDerivative, hd.fderiv, ContinuousLinearMap.comp_apply,
+    clm_two (fderiv ℝ f (mat2Map p q r s z)), mat2Map_unitVector, mat2Map_unitVector]
+  rfl
+
+private theorem eventually_coordinateDerivative_comp_mat2 {f : Vec 2 → ℝ} {p q r s : ℝ}
+    {z : Vec 2} (hf : ∀ᶠ y in 𝓝 (mat2Map p q r s z), DifferentiableAt ℝ f y) (i : Fin 2) :
+    coordinateDerivative i (fun y => f (mat2Map p q r s y)) =ᶠ[𝓝 z] fun y =>
+      colCoeff p q r s i 0 * coordinateDerivative 0 f (mat2Map p q r s y) +
+        colCoeff p q r s i 1 * coordinateDerivative 1 f (mat2Map p q r s y) := by
+  filter_upwards [((mat2Map p q r s).continuous.tendsto z).eventually hf] with y hy
+  exact coordinateDerivative_comp_mat2 hy i
+
+private theorem hasFDerivAt_comb_mat2 {f : Vec 2 → ℝ} {p q r s : ℝ} {z : Vec 2}
+    (hf' : ∀ k, DifferentiableAt ℝ (coordinateDerivative k f) (mat2Map p q r s z)) (i : Fin 2) :
+    HasFDerivAt (fun y => colCoeff p q r s i 0 * coordinateDerivative 0 f (mat2Map p q r s y) +
+        colCoeff p q r s i 1 * coordinateDerivative 1 f (mat2Map p q r s y))
+      (colCoeff p q r s i 0 •
+          (fderiv ℝ (coordinateDerivative 0 f) (mat2Map p q r s z)).comp (mat2Map p q r s) +
+        colCoeff p q r s i 1 •
+          (fderiv ℝ (coordinateDerivative 1 f) (mat2Map p q r s z)).comp (mat2Map p q r s)) z :=
+  (((hf' 0).hasFDerivAt.comp z (mat2Map p q r s).hasFDerivAt).const_mul _).add
+    (((hf' 1).hasFDerivAt.comp z (mat2Map p q r s).hasFDerivAt).const_mul _)
+
+/-- Regularity of `f ∘ T` from that of `f`. -/
+theorem differentiableAt_coordinateDerivative_comp_mat2 {f : Vec 2 → ℝ} {p q r s : ℝ}
+    {z : Vec 2} (hf : ∀ᶠ y in 𝓝 (mat2Map p q r s z), DifferentiableAt ℝ f y)
+    (hf' : ∀ k, DifferentiableAt ℝ (coordinateDerivative k f) (mat2Map p q r s z)) (i : Fin 2) :
+    DifferentiableAt ℝ (coordinateDerivative i fun y => f (mat2Map p q r s y)) z :=
+  (hasFDerivAt_comb_mat2 hf' i).differentiableAt.congr_of_eventuallyEq
+    (eventually_coordinateDerivative_comp_mat2 hf i)
+
+theorem eventually_differentiableAt_comp_mat2 {f : Vec 2 → ℝ} {p q r s : ℝ}
+    {z : Vec 2} (hf : ∀ᶠ y in 𝓝 (mat2Map p q r s z), DifferentiableAt ℝ f y) :
+    ∀ᶠ y in 𝓝 z, DifferentiableAt ℝ (fun y => f (mat2Map p q r s y)) y := by
+  filter_upwards [((mat2Map p q r s).continuous.tendsto z).eventually hf] with y hy
+  exact hy.comp y (mat2Map p q r s).differentiableAt
+
+/-- The second-order chain rule: `∂ⱼ∂ᵢ(f ∘ T) = ∑ₖₗ Tₖᵢ Tₗⱼ (∂ₗ∂ₖf) ∘ T`. -/
+theorem coordinateDerivative_coordinateDerivative_comp_mat2 {f : Vec 2 → ℝ} {p q r s : ℝ}
+    {z : Vec 2} (hf : ∀ᶠ y in 𝓝 (mat2Map p q r s z), DifferentiableAt ℝ f y)
+    (hf' : ∀ k, DifferentiableAt ℝ (coordinateDerivative k f) (mat2Map p q r s z))
+    (i j : Fin 2) :
+    coordinateDerivative j (coordinateDerivative i fun y => f (mat2Map p q r s y)) z =
+      ∑ k, ∑ l, colCoeff p q r s i k * colCoeff p q r s j l *
+        coordinateDerivative l (coordinateDerivative k f) (mat2Map p q r s z) := by
+  rw [coordinateDerivative, (eventually_coordinateDerivative_comp_mat2 hf i).fderiv_eq,
+    (hasFDerivAt_comb_mat2 hf' i).fderiv]
+  simp only [add_apply, smul_apply,
+    ContinuousLinearMap.comp_apply, smul_eq_mul]
+  rw [clm_two (fderiv ℝ (coordinateDerivative 0 f) (mat2Map p q r s z)),
+    clm_two (fderiv ℝ (coordinateDerivative 1 f) (mat2Map p q r s z))]
+  simp only [mat2Map_unitVector, Fin.sum_univ_two]
+  simp only [coordinateDerivative]
+  ring
+
+/-- `∇·(A∇u)` for a constant matrix `A`: `∑ᵢⱼ Aᵢⱼ ∂ᵢ∂ⱼu`. -/
+def constDivFlux (A : Mat 2) (u : Vec 2 → ℝ) (x : Vec 2) : ℝ :=
+  ∑ i, ∑ j, A i j * coordinateDerivative i (coordinateDerivative j u) x
+
+/-- The conormal derivative `e₁ · A∇u` on `{x₁ = 0}`. -/
+def conormal0 (A : Mat 2) (u : Vec 2 → ℝ) (x : Vec 2) : ℝ :=
+  ∑ j, A 0 j * coordinateDerivative j u x
+
+/-! ## The change of variables `x ↦ a₁^{1/2} x`: (3.154) ⇔ (3.155) -/
+
+/-- **(3.154) ⇔ (3.155), the interior equation**: with `M = a₁^{-1/2} = ¼[[3, -1], [-1, 3]]`
+and `u(x) = v(Mx)` (that is, `v(x) = u(a₁^{1/2} x)`), `∇·(a₁∇u)(x) = Δv(Mx)`, because
+`M a₁ M = I`. -/
+theorem constDivFlux_a1_comp {v : Vec 2 → ℝ} {x : Vec 2}
+    (hv : ∀ᶠ y in 𝓝 (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x), DifferentiableAt ℝ v y)
+    (hv' : ∀ k, DifferentiableAt ℝ (coordinateDerivative k v)
+      (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x)) :
+    constDivFlux checkerboardA1 (fun y => v (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) y)) x =
+      laplacian2 v (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x) := by
+  simp only [constDivFlux, laplacian2, Fin.sum_univ_two,
+    coordinateDerivative_coordinateDerivative_comp_mat2 hv hv']
+  simp [checkerboardA1, colCoeff]
+  ring
+
+/-- **(3.154) ⇔ (3.155), the boundary condition on `{x₁ = 0}`**: `e₁ · a₁∇u(x) = ½ n · ∇v(Mx)`
+with `n = (3, 1)` (`a₁^{1/2} e₁ = n/2`), normal to the ray `M{x₁ = 0}` of direction `(-1, 3)`. -/
+theorem conormal0_a1_comp {v : Vec 2 → ℝ} {x : Vec 2}
+    (hv : DifferentiableAt ℝ v (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x)) :
+    conormal0 checkerboardA1 (fun y => v (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) y)) x =
+      (3 * coordinateDerivative 0 v (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x) +
+        coordinateDerivative 1 v (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x)) / 2 := by
+  simp only [conormal0, Fin.sum_univ_two, coordinateDerivative_comp_mat2 hv]
+  simp [checkerboardA1, colCoeff]
+  ring
+
+/-- The rotation-dilation `[[6, -2], [2, 6]]` preserves harmonicity: `Δ(f ∘ S) = 40 (Δf) ∘ S`. -/
+theorem laplacian2_comp_rot {f : Vec 2 → ℝ} {y : Vec 2}
+    (hf : ∀ᶠ z in 𝓝 (mat2Map 6 (-2) 2 6 y), DifferentiableAt ℝ f z)
+    (hf' : ∀ k, DifferentiableAt ℝ (coordinateDerivative k f) (mat2Map 6 (-2) 2 6 y)) :
+    laplacian2 (fun z => f (mat2Map 6 (-2) 2 6 z)) y =
+      40 * laplacian2 f (mat2Map 6 (-2) 2 6 y) := by
+  simp only [laplacian2, Fin.sum_univ_two,
+    coordinateDerivative_coordinateDerivative_comp_mat2 hf hf']
+  simp [colCoeff]
+  ring
+
+/-! ## The sector `S`, the harmonic function `v` and (3.154) in `Q` -/
+
+private theorem hasDerivAt_sin_mul (b : ℝ) :
+    ∀ t, HasDerivAt (fun t => Real.sin (b * t)) (Real.cos (b * t) * b) t := fun t =>
+  (Real.hasDerivAt_sin (b * t)).comp t ((hasDerivAt_id t).const_mul b |>.congr_deriv (by simp))
+
+private theorem hasDerivAt_cos_mul (b : ℝ) :
+    ∀ t, HasDerivAt (fun t => Real.cos (b * t) * b) (-Real.sin (b * t) * b * b) t := fun t =>
+  ((Real.hasDerivAt_cos (b * t)).comp t ((hasDerivAt_id t).const_mul b |>.congr_deriv
+    (by simp))).mul_const b
+
+/-- **The harmonic function `v` of (3.155)** on the sector `S = a₁^{-1/2} Q`: `v(y) = ρ^α sin(αθ)`,
+`(ρ, θ)` the polar coordinates of `Ty`, `T = [[6, -2], [2, 6]]` (`2√10` times the rotation taking
+the ray `a₁^{-1/2}{x₂ = 0}` onto the positive axis). So `θ ∈ (0, θ*)` on `S`, and `v` is the
+book's `r^α sin(πθ/(2θ*))` (`α = π/(2θ*)`) times `(2√10)^α`. -/
+def checkerboardSectorHarmonic (y : Vec 2) : ℝ :=
+  polarFun checkerboardExponent (fun t => Real.sin (checkerboardExponent * t))
+    (mat2Map 6 (-2) 2 6 y)
+
+private theorem checkerboardSectorHarmonic_regular {y : Vec 2} (hy : 0 < y 0 + 3 * y 1) :
+    (∀ᶠ z in 𝓝 y, DifferentiableAt ℝ checkerboardSectorHarmonic z) ∧
+      ∀ k, DifferentiableAt ℝ (coordinateDerivative k checkerboardSectorHarmonic) y := by
+  have hY : 0 < mat2Map 6 (-2) 2 6 y 1 := by
+    rw [mat2Map_apply_one]
+    linarith
+  obtain ⟨h1, h2⟩ := polarFun_regular (hasDerivAt_sin_mul checkerboardExponent)
+    (hasDerivAt_cos_mul checkerboardExponent) checkerboardExponent hY
+  exact ⟨eventually_differentiableAt_comp_mat2 h1,
+    differentiableAt_coordinateDerivative_comp_mat2 h1 h2⟩
+
+/-- **(3.155), the equation**: `Δv = 0` in `S` ("by an easy computation", the Laplacian in polar
+coordinates, `Δ(r^α sin(bθ)) = (α² - b²) r^{α-2} sin(bθ)` with `b = π/(2θ*) = α`). It holds on
+the half-plane `{y₁ + 3y₂ > 0}` containing `S`. -/
+theorem laplacian2_checkerboardSectorHarmonic {y : Vec 2} (hy : 0 < y 0 + 3 * y 1) :
+    laplacian2 checkerboardSectorHarmonic y = 0 := by
+  have hY : 0 < mat2Map 6 (-2) 2 6 y 1 := by
+    rw [mat2Map_apply_one]
+    linarith
+  obtain ⟨h1, h2⟩ := polarFun_regular (hasDerivAt_sin_mul checkerboardExponent)
+    (hasDerivAt_cos_mul checkerboardExponent) checkerboardExponent hY
+  change laplacian2 (fun z => polarFun checkerboardExponent
+    (fun t => Real.sin (checkerboardExponent * t)) (mat2Map 6 (-2) 2 6 z)) y = 0
+  rw [laplacian2_comp_rot h1 h2, laplacian_polarFun_sin _ _ hY]
+  ring
+
+/-- **(3.155), the Dirichlet condition**: `v = 0` on the ray `a₁^{-1/2}{x₂ = 0}` of `(3, -1)`
+(`θ = 0`). -/
+theorem checkerboardSectorHarmonic_dirichlet {t : ℝ} (ht : 0 < t) :
+    checkerboardSectorHarmonic ![3 * t, -t] = 0 := by
+  have e0 : mat2Map 6 (-2) 2 6 ![3 * t, -t] 0 = 20 * t := by
+    simp only [mat2Map_apply_zero, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring
+  have e1 : mat2Map 6 (-2) 2 6 ![3 * t, -t] 1 = 0 := by
+    simp only [mat2Map_apply_one, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring
+  simp only [checkerboardSectorHarmonic, polarFun, polarAngle, polarRadius, e0, e1]
+  rw [show (20 * t) ^ 2 + (0 : ℝ) ^ 2 = (20 * t) ^ 2 by ring, Real.sqrt_sq (by positivity),
+    div_self (by positivity), Real.arccos_one]
+  simp
+
+/-- **(3.155), the Neumann condition**: `n · ∇v = 0` on the ray `a₁^{-1/2}{x₁ = 0}` of `(-1, 3)`
+(`θ = θ*`), `n = (3, 1)` normal to it: there `∂_θ sin(αθ) = α cos(αθ*) = α cos(π/2) = 0`. -/
+theorem checkerboardSectorHarmonic_neumann {t : ℝ} (ht : 0 < t) :
+    3 * coordinateDerivative 0 checkerboardSectorHarmonic ![-t, 3 * t] +
+      coordinateDerivative 1 checkerboardSectorHarmonic ![-t, 3 * t] = 0 := by
+  set Y := mat2Map 6 (-2) 2 6 ![-t, 3 * t] with hYdef
+  have e0 : Y 0 = -12 * t := by
+    simp only [hYdef, mat2Map_apply_zero, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring
+  have e1 : Y 1 = 16 * t := by
+    simp only [hYdef, mat2Map_apply_one, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring
+  have hY : 0 < Y 1 := by rw [e1]; positivity
+  have hr : polarRadius Y = 20 * t := by
+    rw [polarRadius, e0, e1, show (-12 * t) ^ 2 + (16 * t) ^ 2 = (20 * t) ^ 2 by ring,
+      Real.sqrt_sq (by positivity)]
+  have hθ : polarAngle Y = Real.arccos (-(3 / 5)) := by
+    rw [polarAngle, hr, e0]
+    congr 1
+    rw [div_eq_iff (by positivity)]
+    ring
+  have hc : Real.cos (checkerboardExponent * polarAngle Y) = 0 := by
+    rw [hθ, mul_comm, arccos_mul_exponent, Real.cos_pi_div_two]
+  have hcos := cos_polarAngle hY
+  have hsin := sin_polarAngle hY
+  rw [hr, e0] at hcos
+  rw [hr, e1] at hsin
+  have hd := ((hasFDerivAt_polarFun (hasDerivAt_sin_mul checkerboardExponent)
+    checkerboardExponent hY).differentiableAt)
+  change 3 * coordinateDerivative 0 (fun z => polarFun checkerboardExponent
+      (fun t => Real.sin (checkerboardExponent * t)) (mat2Map 6 (-2) 2 6 z)) ![-t, 3 * t] +
+    coordinateDerivative 1 (fun z => polarFun checkerboardExponent
+      (fun t => Real.sin (checkerboardExponent * t)) (mat2Map 6 (-2) 2 6 z)) ![-t, 3 * t] = 0
+  rw [coordinateDerivative_comp_mat2 hd 0, coordinateDerivative_comp_mat2 hd 1, ← hYdef,
+    coordinateDerivative_zero_polarFun (hasDerivAt_sin_mul checkerboardExponent) _ hY,
+    coordinateDerivative_one_polarFun (hasDerivAt_sin_mul checkerboardExponent) _ hY]
+  simp only [polarFun, colCoeff, Matrix.cons_val_zero, Matrix.cons_val_one,
+    hc, hcos, hsin]
+  field_simp
+  ring
+
+/-- `u = v ∘ a₁^{-1/2}` on the first quadrant (with its boundary ray `{x₁ = 0}`): the change of
+variables `v(x) = u(a₁^{1/2} x)` of the proof. Here `T a₁^{-1/2} x = (5x₁ - 3x₂, 4x₂)` is
+`checkerboardSectorMap`, and `Im w^α = |w|^α sin(α arg w)`. -/
+theorem checkerboardSolution_eq_sectorHarmonic {x : Vec 2} (h0 : 0 ≤ x 0) (h1 : 0 < x 1) :
+    checkerboardSolution x =
+      checkerboardSectorHarmonic (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x) := by
+  have hf : fold x = x := by
+    funext i
+    fin_cases i
+    exacts [abs_of_nonneg h0, abs_of_pos h1]
+  set Y := mat2Map 6 (-2) 2 6 (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x) with hYdef
+  have e0 : Y 0 = (checkerboardSectorMap x).re := by
+    rw [checkerboardSectorMap_re]
+    simp only [hYdef, mat2Map_apply_zero, mat2Map_apply_one]
+    ring
+  have e1 : Y 1 = (checkerboardSectorMap x).im := by
+    rw [checkerboardSectorMap_im]
+    simp only [hYdef, mat2Map_apply_zero, mat2Map_apply_one]
+    ring
+  have hw : 0 < (checkerboardSectorMap x).im := by
+    rw [checkerboardSectorMap_im]
+    linarith
+  have hn : ‖checkerboardSectorMap x‖ = polarRadius Y := by
+    rw [Complex.norm_def, Complex.normSq_apply, polarRadius, e0, e1]
+    congr 1
+    ring
+  have harg : Complex.arg (checkerboardSectorMap x) = polarAngle Y := by
+    rw [Complex.arg_of_im_pos hw, polarAngle, ← hn, e0]
+  simp only [checkerboardSolution, h1.le, ↓reduceIte, sectorPow, hf, Complex.cpow_ofReal_im]
+  rw [hn, harg, mul_comm (polarAngle Y)]
+  rfl
+
+private theorem coordinateDerivative_congr {f g : Vec 2 → ℝ} {x : Vec 2} (h : f =ᶠ[𝓝 x] g)
+    (i j : Fin 2) :
+    coordinateDerivative i (coordinateDerivative j f) x =
+      coordinateDerivative i (coordinateDerivative j g) x := by
+  have hj : coordinateDerivative j f =ᶠ[𝓝 x] coordinateDerivative j g := by
+    filter_upwards [Filter.EventuallyEq.fderiv (𝕜 := ℝ) h] with y hy
+    simp only [coordinateDerivative, hy]
+  rw [coordinateDerivative, coordinateDerivative, hj.fderiv_eq]
+
+/-- **(3.154), the equation**: `-∇·(a₁∇u) = 0` in `Q`, from `Δv = 0` in `S` by the change of
+variables. -/
+theorem constDivFlux_checkerboardSolution {x : Vec 2} (h0 : 0 < x 0) (h1 : 0 < x 1) :
+    constDivFlux checkerboardA1 checkerboardSolution x = 0 := by
+  have hU : {y : Vec 2 | 0 < y 0 ∧ 0 < y 1} ∈ 𝓝 x :=
+    ((isOpen_lt continuous_const (continuous_apply 0)).inter
+      (isOpen_lt continuous_const (continuous_apply 1))).mem_nhds ⟨h0, h1⟩
+  have hev : checkerboardSolution =ᶠ[𝓝 x] fun y =>
+      checkerboardSectorHarmonic (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) y) := by
+    filter_upwards [hU] with y hy
+    exact checkerboardSolution_eq_sectorHarmonic hy.1.le hy.2
+  have hM : 0 < mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x 0 +
+      3 * mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x 1 := by
+    rw [mat2Map_apply_zero, mat2Map_apply_one]
+    linarith
+  obtain ⟨hv, hv'⟩ := checkerboardSectorHarmonic_regular hM
+  have hc : constDivFlux checkerboardA1 checkerboardSolution x = constDivFlux checkerboardA1
+      (fun y => checkerboardSectorHarmonic (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) y)) x := by
+    simp only [constDivFlux, coordinateDerivative_congr hev]
+  rw [hc, constDivFlux_a1_comp hv hv', laplacian2_checkerboardSectorHarmonic hM]
+
+/-- **(3.154), the Dirichlet condition**: `u = 0` on `{x₂ = 0}`. -/
+theorem checkerboardSolution_of_x1_eq_zero {x : Vec 2} (h : x 1 = 0) :
+    checkerboardSolution x = 0 := by
+  simp [checkerboardSolution, sectorPow_im_of_x1 h]
+
+/-- **(3.154), the Neumann condition**: `e₁ · a₁∇u = 0` on `{x₁ = 0}`, for `u` on the closed
+quadrant (that is, for `v ∘ a₁^{-1/2}`, equal to `u` there), from `n · ∇v = 0` by the change of
+variables. -/
+theorem conormal0_checkerboardSectorHarmonic {t : ℝ} (ht : 0 < t) :
+    conormal0 checkerboardA1
+      (fun y => checkerboardSectorHarmonic (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) y))
+      ![0, t] = 0 := by
+  have hMx : mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) ![0, t] = ![-(t / 4), 3 * (t / 4)] := by
+    funext i
+    fin_cases i
+    · simp only [Fin.zero_eta, mat2Map_apply_zero, Matrix.cons_val_zero, Matrix.cons_val_one]
+      ring
+    · simp only [Fin.mk_one, mat2Map_apply_one, Matrix.cons_val_zero, Matrix.cons_val_one]
+      ring
+  have hM : 0 < mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) ![0, t] 0 +
+      3 * mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) ![0, t] 1 := by
+    rw [hMx]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    linarith
+  rw [conormal0_a1_comp (checkerboardSectorHarmonic_regular hM).1.self_of_nhds, hMx,
+    checkerboardSectorHarmonic_neumann (by positivity), zero_div]
+
 /-! ## Derivatives off the axes -/
 
 /-- The sign `±1` (with `+1` at `0`). -/
@@ -433,9 +988,9 @@ private theorem gradient_checkerboardStream {x : Vec 2} (h0 : x 0 ≠ 0) (h1 : x
   rw [(hasFDerivAt_checkerboardStream h0 h1).fderiv]
   simp
 
-/-- **The flux identity** `ã∇u = (∂₂ψ, -∂₁ψ)` off the axes: in each quadrant this is the
-Cauchy–Riemann equation for `w^α` after the change of variables, and the reflections conjugate
-`a₁` to `a₂`. -/
+/-- **The flux identity** `ã∇u = (∂₂ψ, -∂₁ψ)` off the axes, a step of the fill for the weak
+equation across the axes (the book: "symmetry"): in each quadrant this is the Cauchy–Riemann
+equation for `w^α` after the change of variables, and the reflections conjugate `a₁` to `a₂`. -/
 theorem checkerboard_flux {x : Vec 2} (h0 : x 0 ≠ 0) (h1 : x 1 ≠ 0) :
     (checkerboardMatrix x).mulVec (gradient checkerboardSolution x) =
       ![gradient checkerboardStream x 1, -gradient checkerboardStream x 0] := by
@@ -588,7 +1143,8 @@ theorem hasWeakGradient_checkerboardSolution (U : Set (Vec 2)) :
     (fun _ h0 h1 => (differentiableAt_checkerboardSolution h0 h1).differentiableAt)
     locallyIntegrable_gradient_checkerboardSolution
 
-/-- **`-∇·(ã∇u) = 0` weakly** in every `U`, across the axes. -/
+/-- **`-∇·(ã∇u) = 0` weakly** in every `U`, across the axes: a fill (the book: "symmetry"), by the
+stream function, `checkerboard_flux` and integration by parts off the axes. -/
 theorem hasWeakDivergence_checkerboardSolution (U : Set (Vec 2)) :
     HasWeakDivergence U (fun x => (checkerboardMatrix x).mulVec (gradient checkerboardSolution x))
       (fun _ => 0) := by
