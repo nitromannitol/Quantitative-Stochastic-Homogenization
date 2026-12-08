@@ -20,6 +20,9 @@ Section 4.4, proof of Lemma 4.20.
   `∫_{B_S} v² ≤ D (S/R)^N ∫_{B_R} v²` for `r ≤ R ≤ S` (4.74), Steps 1 and 2 of the proof give
   `∫ Ψ_r v² ≤ C r^{-d} ∫_{B_{r/θ}} (Φ((σr)²) ∗ v)²` for `σ ≤ σ₀`, with `σ₀`, `C`, `θ` depending on
   `d`, `K`, `D` and `N` only.
+
+Route deviation (erratum L420-4.82): in Step 2 the inner variable of (4.82) is split at
+`|z| = r/(2θ)` (`lintegral_compl_ball_expMask_heatSmooth_le`).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -554,34 +557,72 @@ private theorem lintegral_heat_gradient_le {r T : ℝ} (hr : 0 < r) (hT : 0 < T)
         rw [ENNReal.ofReal_mul hT.le]
         ring
 
-/-- ROUTE DEVIATION (erratum pending, L420-4.82): AKM Section 4.4, proof of Lemma 4.20, (4.82)
-(AKM.txt lines 10000-10010) bounds `∫_{ℝ^d \ B_{r/θ}} Ψ_r |Φ_{σr} ∗ v|²` by an integral over
-`z ∈ ℝ^d \ B_{r/θ}` only; the triangle and Hölder inequalities give the integral over all `z`
-(the heat average at `|y| ≥ r/θ` sees `v` on `B_{r/θ}`). Replacement: split `z` at `|z| = r/(2θ)`;
-the far part is the tail (4.83), the near part gains `e^{-r/(2θ r)}` from `|y - z| ≥ r/(2θ)`.
+/-- `(1 + 1/(2θ))^N e^{-1/(32θ²)} ≤ (N+1)! 32^{N+1} θ` for `θ ∈ (0, 1/2]`. -/
+private theorem pow_mul_exp_neg_le {θ : ℝ} (hθ0 : 0 < θ) (hθ : θ ≤ 1 / 2) (N : ℕ) :
+    (1 + 1 / (2 * θ)) ^ N * Real.exp (-(1 / (32 * θ ^ 2))) ≤
+      ((N + 1).factorial : ℝ) * 32 ^ (N + 1) * θ := by
+  obtain ⟨w, hw⟩ : ∃ w : ℝ, w = 1 / θ := ⟨_, rfl⟩
+  have hw2 : 2 ≤ w := by rw [hw, le_div_iff₀ hθ0]; linarith
+  have hθw : θ * w = 1 := by rw [hw, mul_one_div_cancel hθ0.ne']
+  have hx : 1 / (32 * θ ^ 2) = w ^ 2 / 32 := by rw [hw]; ring
+  have h2θ : 1 / (2 * θ) = w / 2 := by rw [hw]; ring
+  have hF : 0 < ((N + 1).factorial : ℝ) := by positivity
+  have hE := Real.pow_div_factorial_le_exp (w ^ 2 / 32) (by positivity) (N + 1)
+  rw [div_le_iff₀ hF, div_pow, div_le_iff₀ (by positivity), ← pow_mul] at hE
+  have h1 : (1 + 1 / (2 * θ)) ^ N ≤ w ^ N := by
+    rw [h2θ]
+    exact pow_le_pow_left₀ (by positivity) (by linarith) N
+  have h2 : w ^ (N + 1) ≤ w ^ (2 * (N + 1)) := pow_le_pow_right₀ (by linarith) (by omega)
+  have h3 : w ^ N = θ * w ^ (N + 1) := by
+    rw [pow_succ, ← mul_assoc, mul_comm θ, mul_assoc, hθw, mul_one]
+  rw [hx, Real.exp_neg, mul_inv_le_iff₀ (Real.exp_pos _)]
+  calc (1 + 1 / (2 * θ)) ^ N ≤ w ^ N := h1
+    _ = θ * w ^ (N + 1) := h3
+    _ ≤ θ * (Real.exp (w ^ 2 / 32) * ((N + 1).factorial : ℝ) * 32 ^ (N + 1)) := by
+        gcongr
+        exact h2.trans hE
+    _ = _ := by ring
+
+/-- ROUTE DEVIATION (erratum L420-4.82): AKM Section 4.4, proof of Lemma 4.20, (4.82) (AKM.txt
+lines 9997-10012) bounds `∫_{ℝ^d \ B_{r/θ}} Ψ_r (Φ_{σr} ∗ v)²` by `C ∫_{ℝ^d \ B_{r/θ}} Ψ_r v²`,
+with the inner variable `z` restricted to `ℝ^d \ B_{r/θ}`. After the triangle and Hölder
+inequalities `z` ranges over all of `ℝ^d` (the heat average at `|y| ≥ r/θ` sees `v` on `B_{r/θ}`;
+`v = 1_{B_{r/(2θ)}}` makes the printed right side `0` and the left side positive). Replacement:
+split `z` at `|z| = r/(2θ)`. For `|z| ≥ r/(2θ)` the printed bound `Ψ_r(y) ≤ Ψ_r(z) e^{|y-z|/r}`
+gives `C ∫_{ℝ^d \ B_{r/(2θ)}} Ψ_r v²`, which (4.83) bounds at `r/(2θ)`. For `|z| < r/(2θ)` the
+distance `|y - z| ≥ r/(2θ)` and the Gaussian tail of the heat kernel (Chebyshev's bound from the
+moment `∫ Φ(T) e^{|x|/a} ≤ 2^{d/2} e^{2T/a²}` at `a = 8T/ρ`) give
+`2^{d/2} e^{-ρ²/(32T)} r^{-d} ∫_{B_{ρ/2}} v²`, which (4.74) and (4.79) bound by a multiple of
+`∫ Ψ_r v²`. The subscripts `y,cr` (4.82) and `y,δr` (after (4.83)) are read as `y,σr`.
 
 **Step 2, (4.82)**: for `0 < T ≤ r²` and `ρ > 0`, with `C₂ = 2^{d/2} e⁸`,
-`∫_{ℝ^d \ B_ρ} Ψ_r (Φ(T) ∗ v)² ≤ C₂ (∫_{ℝ^d \ B_{ρ/2}} Ψ_r v² + e^{-ρ/(2r)} ∫ Ψ_r v²)`. Jensen's
-inequality, then `Ψ_r(y) ≤ Ψ_r(z) e^{|y - z|/r}`; for `|z| < ρ/2 ≤ |y| - ρ/2` also
-`|y - z| ≥ ρ/2`. -/
+`∫_{ℝ^d \ B_ρ} Ψ_r (Φ(T) ∗ v)² ≤ C₂ ∫_{ℝ^d \ B_{ρ/2}} Ψ_r v² + 2^{d/2} e^{-ρ²/(32T)} r^{-d}
+∫_{B_{ρ/2}} v²`. -/
 private theorem lintegral_compl_ball_expMask_heatSmooth_le {r T ρ : ℝ} (hr : 0 < r)
-    (hT : 0 < T) (hTr : T ≤ r ^ 2) {v : Vec d → ℝ}
+    (hT : 0 < T) (hTr : T ≤ r ^ 2) (hρ : 0 < ρ) {v : Vec d → ℝ}
     (hv : AEStronglyMeasurable v volume)
     (hvfin : ∫⁻ y, ENNReal.ofReal (expMask d r y * v y ^ 2) < ⊤) :
     ∫⁻ y in (ball 0 ρ)ᶜ, ENNReal.ofReal (expMask d r y * heatSmooth T v y ^ 2) ≤
       ENNReal.ofReal (2 ^ ((d : ℝ) / 2) * Real.exp 8) *
-        ((∫⁻ z in (ball 0 (ρ / 2))ᶜ, ENNReal.ofReal (expMask d r z * v z ^ 2)) +
-          ENNReal.ofReal (Real.exp (-ρ / (2 * r))) *
-            ∫⁻ z, ENNReal.ofReal (expMask d r z * v z ^ 2)) := by
+          (∫⁻ z in (ball 0 (ρ / 2))ᶜ, ENNReal.ofReal (expMask d r z * v z ^ 2)) +
+        ENNReal.ofReal (2 ^ ((d : ℝ) / 2) * Real.exp (-(ρ ^ 2 / (32 * T))) * r ^ (-(d : ℝ))) *
+          ∫⁻ z in ball 0 (ρ / 2), ENNReal.ofReal (v z ^ 2) := by
   set C₂ : ℝ := 2 ^ ((d : ℝ) / 2) * Real.exp 8 with hC₂
-  set c : ℝ := Real.exp (-ρ / (2 * r)) with hc
+  set a : ℝ := 8 * T / ρ with ha
+  have ha0 : 0 < a := by rw [ha]; positivity
+  set C₃ : ℝ := 2 ^ ((d : ℝ) / 2) * Real.exp (2 * T / a ^ 2) with hC₃
+  set c' : ℝ := r ^ (-(d : ℝ)) * Real.exp (-(ρ ^ 2 / (16 * T))) with hc'
+  have hc'0 : 0 ≤ c' := by rw [hc']; positivity
   set f : Vec d → ℝ≥0∞ := fun z => ENNReal.ofReal (expMask d r z * v z ^ 2) with hf
+  set g : Vec d → ℝ≥0∞ := fun z => ENNReal.ofReal (c' * v z ^ 2) with hg
   set H : Vec d → Vec d → ℝ≥0∞ := fun y z =>
     ENNReal.ofReal (expMask d r y * (euclideanHeatKernel T (y - z) * v z ^ 2)) with hH
   set k : Vec d → ℝ := fun x => euclideanHeatKernel T x * Real.exp (euclideanNorm x / (r / 2))
     with hk
+  set k' : Vec d → ℝ := fun x => euclideanHeatKernel T x * Real.exp (euclideanNorm x / a)
+    with hk'
   have hr2 : 0 < r / 2 := by positivity
-  -- the Gaussian moment
+  -- the exponential moments of the heat kernel
   have hmom : ∀ z : Vec d, ∫⁻ y, ENNReal.ofReal (k (y - z)) ≤ ENNReal.ofReal C₂ := by
     intro z
     rw [lintegral_sub_right_eq_self (fun x => ENNReal.ofReal (k x)) z,
@@ -592,61 +633,65 @@ private theorem lintegral_compl_ball_expMask_heatSmooth_le {r T ρ : ℝ} (hr : 
     gcongr
     rw [div_le_iff₀ (by positivity)]
     nlinarith
-  -- the pointwise kernel bound
+  have hmom' : ∀ z : Vec d, ∫⁻ y, ENNReal.ofReal (k' (y - z)) ≤ ENNReal.ofReal C₃ := by
+    intro z
+    rw [lintegral_sub_right_eq_self (fun x => ENNReal.ofReal (k' x)) z,
+      ← ofReal_integral_eq_lintegral_ofReal (integrable_euclideanHeatKernel_mul_exp hT ha0)
+        (Eventually.of_forall fun x => euclideanHeatKernel_mul_exp_nonneg hT _ x)]
+    exact ENNReal.ofReal_le_ofReal (integral_euclideanHeatKernel_mul_exp_le hT ha0)
+  -- the pointwise kernel bound, split at `|z| = ρ/2`
   have hpt : ∀ y ∈ (ball (0 : Vec d) ρ)ᶜ, ∀ z, H y z ≤
-      ((ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z + ENNReal.ofReal c * f z) *
-        ENNReal.ofReal (k (y - z)) := by
+      (ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z * ENNReal.ofReal (k (y - z)) +
+        (ball (0 : Vec d) (ρ / 2)).indicator g z * ENNReal.ofReal (k' (y - z)) := by
     intro y hy z
     have hy' : ρ ≤ euclideanNorm y := not_lt.mp fun h => hy (mem_ball_zero_iff'.mpr h)
     have hK := euclideanHeatKernel_nonneg hT.le (y - z)
-    have hΨ := expMask_le_mul_exp hr z y
-    rw [euclideanNorm_sub_comm_weight z y] at hΨ
-    have ha : 0 ≤ euclideanNorm (y - z) := euclideanNorm_nonneg' _
-    have hΨz := (expMask_pos hr z).le
+    have ha' : 0 ≤ euclideanNorm (y - z) := euclideanNorm_nonneg' _
     have hv2 := sq_nonneg (v z)
-    have he2 : Real.exp (euclideanNorm (y - z) / (r / 2)) =
-        Real.exp (2 * euclideanNorm (y - z) / r) := by
-      congr 1
-      field_simp
     by_cases hz : z ∈ (ball (0 : Vec d) (ρ / 2))ᶜ
-    · rw [indicator_of_mem hz]
-      calc H y z ≤ f z * ENNReal.ofReal (k (y - z)) := by
-            rw [hH, hf, hk, ← ENNReal.ofReal_mul (by positivity)]
-            refine ENNReal.ofReal_le_ofReal ?_
-            have he : Real.exp (euclideanNorm (y - z) / r) ≤
-                Real.exp (euclideanNorm (y - z) / (r / 2)) := by
-              rw [he2]
-              exact Real.exp_le_exp.mpr (by rw [div_le_div_iff_of_pos_right hr]; linarith)
-            calc expMask d r y * (euclideanHeatKernel T (y - z) * v z ^ 2)
-                ≤ expMask d r z * Real.exp (euclideanNorm (y - z) / r) *
-                    (euclideanHeatKernel T (y - z) * v z ^ 2) := by gcongr
-              _ ≤ expMask d r z * Real.exp (euclideanNorm (y - z) / (r / 2)) *
-                    (euclideanHeatKernel T (y - z) * v z ^ 2) := by gcongr
-              _ = _ := by ring
-        _ ≤ _ := by gcongr; exact le_self_add
-    · rw [indicator_of_notMem hz, zero_add]
-      have hz' : euclideanNorm z < ρ / 2 := mem_ball_zero_iff'.mp (not_not.mp hz)
-      have hya : ρ / 2 ≤ euclideanNorm (y - z) := by
-        have := euclideanNorm_le_add_euclideanNorm_sub y z
-        linarith
-      rw [hH, hf, hk, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+    · rw [indicator_of_mem hz, indicator_of_notMem (fun h => hz h), zero_mul, add_zero]
+      have hΨ := expMask_le_mul_exp hr z y
+      rw [euclideanNorm_sub_comm_weight z y] at hΨ
+      have hΨz := (expMask_pos hr z).le
+      rw [hH, hf, hk, ← ENNReal.ofReal_mul (by positivity)]
       refine ENNReal.ofReal_le_ofReal ?_
       have he : Real.exp (euclideanNorm (y - z) / r) ≤
-          c * Real.exp (euclideanNorm (y - z) / (r / 2)) := by
-        rw [he2, hc, ← Real.exp_add]
+          Real.exp (euclideanNorm (y - z) / (r / 2)) := by
         refine Real.exp_le_exp.mpr ?_
-        have h1 : ρ / (2 * r) ≤ euclideanNorm (y - z) / r := by
-          rw [div_le_div_iff₀ (by positivity) hr]
-          nlinarith
-        have e : 2 * euclideanNorm (y - z) / r = 2 * (euclideanNorm (y - z) / r) := by ring
-        rw [e, neg_div]
+        rw [div_div_eq_mul_div]
+        rw [div_le_div_iff_of_pos_right hr]
         linarith
       calc expMask d r y * (euclideanHeatKernel T (y - z) * v z ^ 2)
           ≤ expMask d r z * Real.exp (euclideanNorm (y - z) / r) *
               (euclideanHeatKernel T (y - z) * v z ^ 2) := by gcongr
-        _ ≤ expMask d r z * (c * Real.exp (euclideanNorm (y - z) / (r / 2))) *
+        _ ≤ expMask d r z * Real.exp (euclideanNorm (y - z) / (r / 2)) *
               (euclideanHeatKernel T (y - z) * v z ^ 2) := by gcongr
         _ = _ := by ring
+    · have hz' : z ∈ ball (0 : Vec d) (ρ / 2) := not_not.mp hz
+      rw [indicator_of_notMem hz, indicator_of_mem hz', zero_mul, zero_add]
+      have hzn : euclideanNorm z < ρ / 2 := mem_ball_zero_iff'.mp hz'
+      have hya : ρ / 2 ≤ euclideanNorm (y - z) := by
+        have := euclideanNorm_le_add_euclideanNorm_sub y z
+        linarith
+      have hexp1 : 1 ≤ Real.exp (-(ρ ^ 2 / (16 * T))) *
+          Real.exp (euclideanNorm (y - z) / a) := by
+        rw [← Real.exp_add]
+        refine Real.one_le_exp ?_
+        have h1 : ρ ^ 2 / (16 * T) ≤ euclideanNorm (y - z) / a := by
+          rw [ha, div_div_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
+          nlinarith [mul_pos hT hρ]
+        linarith
+      rw [hH, hg, hk', ← ENNReal.ofReal_mul (mul_nonneg hc'0 hv2)]
+      refine ENNReal.ofReal_le_ofReal ?_
+      have hP : 0 ≤ r ^ (-(d : ℝ)) * (euclideanHeatKernel T (y - z) * v z ^ 2) :=
+        mul_nonneg (by positivity) (mul_nonneg hK hv2)
+      calc expMask d r y * (euclideanHeatKernel T (y - z) * v z ^ 2)
+          ≤ r ^ (-(d : ℝ)) * (euclideanHeatKernel T (y - z) * v z ^ 2) :=
+            mul_le_mul_of_nonneg_right (expMask_le_rpow hr y) (mul_nonneg hK hv2)
+        _ ≤ r ^ (-(d : ℝ)) * (euclideanHeatKernel T (y - z) * v z ^ 2) *
+              (Real.exp (-(ρ ^ 2 / (16 * T))) * Real.exp (euclideanNorm (y - z) / a)) :=
+            le_mul_of_one_le_right hP hexp1
+        _ = _ := by rw [hc']; ring
   -- Jensen's inequality
   have hJ : ∀ y, ENNReal.ofReal (expMask d r y * heatSmooth T v y ^ 2) ≤ ∫⁻ z, H y z := by
     intro y
@@ -673,30 +718,62 @@ private theorem lintegral_compl_ball_expMask_heatSmooth_le {r T ρ : ℝ} (hr : 
     (((continuous_expMask r).aemeasurable.mul
       (hv.aemeasurable.pow_const 2)).ennreal_ofReal).indicator
       (measurableSet_ball' 0 _).compl
+  have hind' : AEMeasurable ((ball (0 : Vec d) (ρ / 2)).indicator g) volume :=
+    (((hv.aemeasurable.pow_const 2).const_mul c').ennreal_ofReal).indicator
+      (measurableSet_ball' 0 _)
   have hkm : ∀ z : Vec d, Measurable fun y => ENNReal.ofReal (k (y - z)) := fun z =>
     (((continuous_euclideanHeatKernel_weight T).mul
       (continuous_euclideanNorm_weight.div_const _).rexp).comp
         (continuous_id.sub continuous_const)).measurable.ennreal_ofReal
+  have hkm' : ∀ z : Vec d, Measurable fun y => ENNReal.ofReal (k' (y - z)) := fun z =>
+    (((continuous_euclideanHeatKernel_weight T).mul
+      (continuous_euclideanNorm_weight.div_const _).rexp).comp
+        (continuous_id.sub continuous_const)).measurable.ennreal_ofReal
+  have hcC : c' * C₃ = 2 ^ ((d : ℝ) / 2) * Real.exp (-(ρ ^ 2 / (32 * T))) * r ^ (-(d : ℝ)) := by
+    have he : Real.exp (-(ρ ^ 2 / (16 * T))) * Real.exp (2 * T / a ^ 2) =
+        Real.exp (-(ρ ^ 2 / (32 * T))) := by
+      rw [← Real.exp_add]
+      congr 1
+      rw [ha]
+      field_simp
+      ring
+    calc c' * C₃ = 2 ^ ((d : ℝ) / 2) *
+          (Real.exp (-(ρ ^ 2 / (16 * T))) * Real.exp (2 * T / a ^ 2)) * r ^ (-(d : ℝ)) := by
+          rw [hc', hC₃]; ring
+      _ = _ := by rw [he]
   calc ∫⁻ y in (ball 0 ρ)ᶜ, ENNReal.ofReal (expMask d r y * heatSmooth T v y ^ 2)
       ≤ ∫⁻ y in (ball 0 ρ)ᶜ, ∫⁻ z, H y z := lintegral_mono fun y => hJ y
     _ = ∫⁻ z, ∫⁻ y in (ball 0 ρ)ᶜ, H y z := lintegral_lintegral_swap hHm
-    _ ≤ ∫⁻ z, ((ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z + ENNReal.ofReal c * f z) *
-          ENNReal.ofReal C₂ := by
+    _ ≤ ∫⁻ z, ((ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z * ENNReal.ofReal C₂ +
+          (ball (0 : Vec d) (ρ / 2)).indicator g z * ENNReal.ofReal C₃) := by
         refine lintegral_mono fun z => ?_
         calc ∫⁻ y in (ball 0 ρ)ᶜ, H y z
-            ≤ ∫⁻ y in (ball 0 ρ)ᶜ, ((ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z +
-                ENNReal.ofReal c * f z) * ENNReal.ofReal (k (y - z)) :=
+            ≤ ∫⁻ y in (ball 0 ρ)ᶜ,
+                ((ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z * ENNReal.ofReal (k (y - z)) +
+                  (ball (0 : Vec d) (ρ / 2)).indicator g z * ENNReal.ofReal (k' (y - z))) :=
               setLIntegral_mono' (measurableSet_ball' 0 ρ).compl fun y hy => hpt y hy z
-          _ ≤ ∫⁻ y, ((ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z +
-                ENNReal.ofReal c * f z) * ENNReal.ofReal (k (y - z)) :=
+          _ ≤ ∫⁻ y, ((ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z * ENNReal.ofReal (k (y - z)) +
+                (ball (0 : Vec d) (ρ / 2)).indicator g z * ENNReal.ofReal (k' (y - z))) :=
               setLIntegral_le_lintegral _ _
-          _ = ((ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z + ENNReal.ofReal c * f z) *
-                ∫⁻ y, ENNReal.ofReal (k (y - z)) := lintegral_const_mul _ (hkm z)
-          _ ≤ _ := by gcongr; exact hmom z
-    _ = ENNReal.ofReal C₂ * ((∫⁻ z in (ball 0 (ρ / 2))ᶜ, f z) + ENNReal.ofReal c * ∫⁻ z, f z) := by
-        rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, lintegral_add_left' hind,
-          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-          lintegral_indicator (measurableSet_ball' 0 _).compl, mul_comm]
+          _ = (ball (0 : Vec d) (ρ / 2))ᶜ.indicator f z * (∫⁻ y, ENNReal.ofReal (k (y - z))) +
+                (ball (0 : Vec d) (ρ / 2)).indicator g z * ∫⁻ y, ENNReal.ofReal (k' (y - z)) := by
+              rw [lintegral_add_left ((hkm z).const_mul _), lintegral_const_mul _ (hkm z),
+                lintegral_const_mul _ (hkm' z)]
+          _ ≤ _ := add_le_add (mul_le_mul_right (hmom z) _) (mul_le_mul_right (hmom' z) _)
+    _ = ENNReal.ofReal C₂ * (∫⁻ z in (ball 0 (ρ / 2))ᶜ, f z) +
+          ENNReal.ofReal C₃ * ∫⁻ z in ball 0 (ρ / 2), g z := by
+        rw [lintegral_add_left' (hind.mul_const _), lintegral_mul_const' _ _ ENNReal.ofReal_ne_top,
+          lintegral_mul_const' _ _ ENNReal.ofReal_ne_top,
+          lintegral_indicator (measurableSet_ball' 0 _).compl,
+          lintegral_indicator (measurableSet_ball' 0 _), mul_comm _ (ENNReal.ofReal C₂),
+          mul_comm _ (ENNReal.ofReal C₃)]
+    _ = _ := by
+        congr 1
+        rw [hg]
+        have hC₃0 : 0 ≤ C₃ := by rw [hC₃]; positivity
+        simp_rw [ENNReal.ofReal_mul hc'0]
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← mul_assoc,
+          ← ENNReal.ofReal_mul hC₃0, mul_comm C₃, hcC]
 
 /-! ## Lemma 4.20, deterministic form -/
 
@@ -726,17 +803,21 @@ theorem lemma_4_20_of_doubling (K D : ℝ) (hK : 0 ≤ K) (hD : 1 ≤ D) (N : �
   set K' : ℝ := (1 + Real.exp 1) * K * D * 2 ^ N with hK'
   set Q : ℝ := 2 ^ (N + 1) * (N.factorial : ℝ) * Real.exp (1 / 2) with hQ
   obtain ⟨C₂, hC₂⟩ : ∃ c : ℝ, c = 2 ^ ((d : ℝ) / 2) * Real.exp 8 := ⟨_, rfl⟩
-  set B : ℝ := C₂ * (D * Q * Real.exp 1 + 1) with hB
+  set Pg : ℝ := 2 ^ ((d : ℝ) / 2) * D * Real.exp 1 * (((N + 1).factorial : ℝ) * 32 ^ (N + 1))
+    with hPg
+  set B : ℝ := 4 * C₂ * D * Q * Real.exp 1 + Pg with hB
   have hCJ0 : 0 ≤ CJ := by positivity
   have hK'0 : 0 ≤ K' := by positivity
   have hQ0 : 0 ≤ Q := by positivity
   have hC₂0 : 0 < C₂ := by rw [hC₂]; positivity
-  have hB0 : 0 < B := mul_pos hC₂0 (by positivity)
+  have hB0 : 0 < B := by
+    have : 0 < D := by linarith
+    positivity
   have hC₂0' : 0 ≤ C₂ := hC₂0.le
   set X : ℝ := CL * CJ * K' with hX
   have hX0 : 0 ≤ X := by positivity
   set σ₀ : ℝ := min (1 / 2) (1 / (2 * (X + 1))) with hσ₀
-  set θ : ℝ := min (1 / 2) (1 / (16 * CL * B)) with hθ
+  set θ : ℝ := min (1 / 2) (1 / (4 * CL * B)) with hθ
   have hσ₀0 : 0 < σ₀ := lt_min (by norm_num) (by positivity)
   have hθ0 : 0 < θ := lt_min (by norm_num) (by positivity)
   refine ⟨σ₀, 4 * CL, θ, hσ₀0, min_le_left _ _, by positivity, hθ0, min_le_left _ _, ?_⟩
@@ -791,34 +872,53 @@ theorem lemma_4_20_of_doubling (K D : ℝ) (hK : 0 ≤ K) (hD : 1 ≤ D) (N : �
     rw [inv_le_comm₀ (Real.exp_pos _) (by positivity)]
     calc (4 * θ)⁻¹ = 1 / (4 * θ) := by rw [one_div]
       _ ≤ _ := by linarith
-  have hexp2 : Real.exp (-(r / θ) / (2 * r)) ≤ Real.exp (-(r / θ / 2) / (2 * r)) := by
-    refine Real.exp_le_exp.mpr ?_
-    rw [neg_div, neg_div, neg_le_neg_iff]
-    exact (div_le_div_iff_of_pos_right (by positivity)).mpr (by linarith)
-  have htail_u := lintegral_compl_ball_expMask_heatSmooth_le hr hT hTr hv hM' (ρ := r / θ)
+  have hgauss : Real.exp (-((r / θ) ^ 2 / (32 * (σ * r) ^ 2))) ≤
+      Real.exp (-(1 / (32 * θ ^ 2))) := by
+    refine Real.exp_le_exp.mpr (neg_le_neg ?_)
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    have e : (r / θ) ^ 2 * (32 * θ ^ 2) = 32 * (r / θ * θ) ^ 2 := by ring
+    rw [e, div_mul_cancel₀ r hθ0.ne']
+    nlinarith
+  have hq : 1 + r / θ / 2 / r = 1 + 1 / (2 * θ) := by
+    field_simp
+  have htail_u := lintegral_compl_ball_expMask_heatSmooth_le hr hT hTr
+    (show 0 < r / θ by positivity) hv hM'
   rw [← hC₂] at htail_u
   have htail_v := lintegral_compl_ball_expMask_le hr hD hv hdbl hρ2 (N := N)
+  have hgrow := ballMass_le_growth hr hD hdbl hρ2 (v := v) (N := N)
   have hIrM := ballMass_le_expMask hr v
-  have hsmall : C₂ * (r ^ (-(d : ℝ)) * D * Q * Real.exp (-(r / θ / 2) / (2 * r)) *
-      (Real.exp 1 * r ^ (d : ℝ)) + Real.exp (-(r / θ) / (2 * r))) ≤ 1 / (4 * CL) := by
+  set e₁ : ℝ := Real.exp (-(r / θ / 2) / (2 * r)) with he₁
+  set e₂ : ℝ := Real.exp (-((r / θ) ^ 2 / (32 * (σ * r) ^ 2))) with he₂
+  have hsmall : C₂ * (r ^ (-(d : ℝ)) * D * Q * e₁) * (Real.exp 1 * r ^ (d : ℝ)) +
+      2 ^ ((d : ℝ) / 2) * e₂ * r ^ (-(d : ℝ)) * (D * (1 + r / θ / 2 / r) ^ N) *
+        (Real.exp 1 * r ^ (d : ℝ)) ≤ 1 / (4 * CL) := by
     have hrr : r ^ (-(d : ℝ)) * r ^ (d : ℝ) = 1 := by
       rw [← Real.rpow_add hr, neg_add_cancel, Real.rpow_zero]
-    have e : r ^ (-(d : ℝ)) * D * Q * Real.exp (-(r / θ / 2) / (2 * r)) *
-        (Real.exp 1 * r ^ (d : ℝ)) =
-        D * Q * Real.exp 1 * Real.exp (-(r / θ / 2) / (2 * r)) := by
-      calc _ = (r ^ (-(d : ℝ)) * r ^ (d : ℝ)) *
-            (D * Q * Real.exp 1 * Real.exp (-(r / θ / 2) / (2 * r))) := by ring
+    have e : C₂ * (r ^ (-(d : ℝ)) * D * Q * e₁) * (Real.exp 1 * r ^ (d : ℝ)) +
+        2 ^ ((d : ℝ) / 2) * e₂ * r ^ (-(d : ℝ)) * (D * (1 + r / θ / 2 / r) ^ N) *
+          (Real.exp 1 * r ^ (d : ℝ)) =
+        C₂ * D * Q * Real.exp 1 * e₁ +
+          2 ^ ((d : ℝ) / 2) * D * Real.exp 1 * ((1 + 1 / (2 * θ)) ^ N * e₂) := by
+      rw [hq]
+      calc _ = (r ^ (-(d : ℝ)) * r ^ (d : ℝ)) * (C₂ * D * Q * Real.exp 1 * e₁ +
+            2 ^ ((d : ℝ) / 2) * D * Real.exp 1 * ((1 + 1 / (2 * θ)) ^ N * e₂)) := by ring
         _ = _ := by rw [hrr, one_mul]
     rw [e]
-    have hθ' : θ ≤ 1 / (16 * CL * B) := min_le_right _ _
-    calc C₂ * (D * Q * Real.exp 1 * Real.exp (-(r / θ / 2) / (2 * r)) +
-          Real.exp (-(r / θ) / (2 * r)))
-        ≤ C₂ * (D * Q * Real.exp 1 * Real.exp (-(r / θ / 2) / (2 * r)) +
-          Real.exp (-(r / θ / 2) / (2 * r))) := by gcongr
-      _ = B * Real.exp (-(r / θ / 2) / (2 * r)) := by rw [hB]; ring
-      _ ≤ B * (4 * θ) := by gcongr
-      _ ≤ B * (4 * (1 / (16 * CL * B))) := by gcongr
-      _ = 1 / (4 * CL) := by field_simp; ring
+    have hθ' : θ ≤ 1 / (4 * CL * B) := min_le_right _ _
+    have hpw : (1 + 1 / (2 * θ)) ^ N * e₂ ≤ ((N + 1).factorial : ℝ) * 32 ^ (N + 1) * θ :=
+      (mul_le_mul_of_nonneg_left hgauss (by positivity)).trans
+        (pow_mul_exp_neg_le hθ0 hθ2 N)
+    calc C₂ * D * Q * Real.exp 1 * e₁ +
+          2 ^ ((d : ℝ) / 2) * D * Real.exp 1 * ((1 + 1 / (2 * θ)) ^ N * e₂)
+        ≤ C₂ * D * Q * Real.exp 1 * (4 * θ) +
+          2 ^ ((d : ℝ) / 2) * D * Real.exp 1 * (((N + 1).factorial : ℝ) * 32 ^ (N + 1) * θ) :=
+          add_le_add (mul_le_mul_of_nonneg_left hexp (by positivity))
+            (mul_le_mul_of_nonneg_left hpw (by positivity))
+      _ = B * θ := by rw [hB, hPg]; ring
+      _ ≤ B * (1 / (4 * CL * B)) := by gcongr
+      _ = 1 / (4 * CL) := by
+          rw [mul_one_div, div_eq_div_iff (by positivity) (by positivity)]
+          ring
   have hH : ∫⁻ y, ENNReal.ofReal (expMask d r y * heatSmooth ((σ * r) ^ 2) v y ^ 2) ≤
       ENNReal.ofReal (r ^ (-(d : ℝ))) *
           (∫⁻ y in ball 0 (r / θ), ENNReal.ofReal (heatSmooth ((σ * r) ^ 2) v y ^ 2)) +
@@ -832,20 +932,25 @@ theorem lemma_4_20_of_doubling (K D : ℝ) (hK : 0 ≤ K) (hD : 1 ≤ D) (N : �
         (mul_le_mul_of_nonneg_right (expMask_le_rpow hr y) (sq_nonneg _))
     · refine htail_u.trans ?_
       calc ENNReal.ofReal C₂ *
-            ((∫⁻ z in (ball 0 (r / θ / 2))ᶜ, ENNReal.ofReal (expMask d r z * v z ^ 2)) +
-              ENNReal.ofReal (Real.exp (-(r / θ) / (2 * r))) * M)
-          ≤ ENNReal.ofReal C₂ * (ENNReal.ofReal
-              (r ^ (-(d : ℝ)) * D * Q * Real.exp (-(r / θ / 2) / (2 * r))) *
-              (ENNReal.ofReal (Real.exp 1 * r ^ (d : ℝ)) * M) +
-              ENNReal.ofReal (Real.exp (-(r / θ) / (2 * r))) * M) := by
-            gcongr
-            exact htail_v.trans (mul_le_mul_right hIrM _)
-        _ = ENNReal.ofReal (C₂ * (r ^ (-(d : ℝ)) * D * Q * Real.exp (-(r / θ / 2) / (2 * r)) *
-              (Real.exp 1 * r ^ (d : ℝ)) + Real.exp (-(r / θ) / (2 * r)))) * M := by
-            rw [ENNReal.ofReal_mul (p := C₂) hC₂0.le,
-              ENNReal.ofReal_add (by positivity) (by positivity),
-              ENNReal.ofReal_mul (p := r ^ (-(d : ℝ)) * D * Q *
-                Real.exp (-(r / θ / 2) / (2 * r))) (by positivity)]
+              (∫⁻ z in (ball 0 (r / θ / 2))ᶜ, ENNReal.ofReal (expMask d r z * v z ^ 2)) +
+            ENNReal.ofReal (2 ^ ((d : ℝ) / 2) * e₂ * r ^ (-(d : ℝ))) *
+              ∫⁻ z in ball 0 (r / θ / 2), ENNReal.ofReal (v z ^ 2)
+          ≤ ENNReal.ofReal C₂ * (ENNReal.ofReal (r ^ (-(d : ℝ)) * D * Q * e₁) *
+              (ENNReal.ofReal (Real.exp 1 * r ^ (d : ℝ)) * M)) +
+            ENNReal.ofReal (2 ^ ((d : ℝ) / 2) * e₂ * r ^ (-(d : ℝ))) *
+              (ENNReal.ofReal (D * (1 + r / θ / 2 / r) ^ N) *
+                (ENNReal.ofReal (Real.exp 1 * r ^ (d : ℝ)) * M)) :=
+            add_le_add (mul_le_mul_right (htail_v.trans (mul_le_mul_right hIrM _)) _)
+              (mul_le_mul_right (hgrow.trans (mul_le_mul_right hIrM _)) _)
+        _ = ENNReal.ofReal (C₂ * (r ^ (-(d : ℝ)) * D * Q * e₁) * (Real.exp 1 * r ^ (d : ℝ)) +
+              2 ^ ((d : ℝ) / 2) * e₂ * r ^ (-(d : ℝ)) * (D * (1 + r / θ / 2 / r) ^ N) *
+                (Real.exp 1 * r ^ (d : ℝ))) * M := by
+            rw [ENNReal.ofReal_add (by positivity) (by positivity),
+              ENNReal.ofReal_mul (p := C₂ * (r ^ (-(d : ℝ)) * D * Q * e₁)) (by positivity),
+              ENNReal.ofReal_mul (p := C₂) hC₂0.le,
+              ENNReal.ofReal_mul (p := 2 ^ ((d : ℝ) / 2) * e₂ * r ^ (-(d : ℝ)) *
+                (D * (1 + r / θ / 2 / r) ^ N)) (by positivity),
+              ENNReal.ofReal_mul (p := 2 ^ ((d : ℝ) / 2) * e₂ * r ^ (-(d : ℝ))) (by positivity)]
             ring
         _ ≤ _ := by gcongr
   set U := ∫⁻ y in ball 0 (r / θ), ENNReal.ofReal (heatSmooth ((σ * r) ^ 2) v y ^ 2) with hU
