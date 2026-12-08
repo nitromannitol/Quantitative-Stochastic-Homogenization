@@ -574,6 +574,6 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 | Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires) |
 | Lemma E.4 |  | not started |
 | Lemma E.5 |  | in progress (statement approved, `lemmaE5_statement`, `AppE/Statements.lean`) |
-| Lemma E.6 |  | proved (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
+| Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
 | Lemma E.7 |  | in progress (statement approved, `lemmaE7_statement`, `AppE/Statements.lean`) |
 | Lemma E.8 |  | in progress (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`) |

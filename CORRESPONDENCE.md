@@ -2768,7 +2768,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `[2/3, 1)`.
 - `QSH.reverseHolder_improvement` is the same statement on any measurable space; it does not use the
   measurability of `U` and of the sets `S σ`.
-- Proof: the book's. Hölder's inequality `‖f‖_q ≤ ‖f‖_p^h ‖f‖_r^{1-h}` for
+- Status: route deviation, erratum E.6-Young (`DEVIATIONS.md`): the printed Young step (AKM.txt
+  30433-30450) has the power `1/(1-h)` twice; the proof uses `1/h` and Lemma C.6 with exponent `a/h`.
+- Proof: the book's, except for that power. Hölder's inequality `‖f‖_q ≤ ‖f‖_p^h ‖f‖_r^{1-h}` for
   `1/q = h/p + (1 - h)/r` is `eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow` (Mathlib's generalized
   Hölder inequality for `‖f‖^h · ‖f‖^{1-h}`), and Young's inequality is the weighted
   arithmetic-geometric mean inequality (`mul_rpow_mul_rpow_le_half_add`), with the constant
