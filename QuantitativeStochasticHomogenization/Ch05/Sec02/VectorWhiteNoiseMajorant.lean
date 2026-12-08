@@ -13,9 +13,9 @@ covariance `Q`, here with `n = d` components (the vector samples of Proposition 
 
 * `IsVectorWhiteNoiseLaw Q P`: the characteristic functional of the pairing
   `W(f) = Σᵢ Wᵢ(fᵢ)`, `E exp(i r W(f)) = exp(-r² ∫ f·Qf / 2)`, the parallel of `IsWhiteNoiseLaw`.
-  On smooth tests it is the third clause of `IsVectorWhiteNoise` (Definition 5.5), which asks the
-  same Gaussian law for `f ∈ L²` (`map_vecPairing_eq_gaussianReal`); the `L²`-indexed family is the
-  continuous extension, not part of this file.
+  On smooth tests it gives the third clause of `IsVectorWhiteNoise` (Definition 5.5), which asks
+  the same Gaussian law for `f ∈ L²` (`IsVectorWhiteNoiseLaw.map_vecPairing`); the `L²`-indexed
+  family is the continuous extension, not part of this file.
 * `smoothUnitBallVectorWhiteNoiseMajorant`: (5.44) on smooth tests, with the majorant bounded by
   `O₂(θ)` for every `θ > C|Q|^{1/2}`.
 
