@@ -3036,9 +3036,13 @@ Statements approved by the coordinator after an independent review. Book lines a
   second mollification (`exists_eLpNorm_mollifierConv_indicator_sq_mul_mollifierConv_le`,
   `exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le`, `Ch07/Sec03/LocalTwoScaleBounds.lean`): the norms
   `‖ζ_ε ∗ (1_L |f ζ_ε ∗ g|²)‖_{L^{p/2}}` and `‖ζ_ε ∗ (1_L |f ∇(ζ_ε ∗ g)|²)‖_{L^{p/2}}` bounded with the lattice norm of `f` at
-  the exponent `qp/(q-p)`, by Lemma 6.9 on the pieces of mesh `ε/2`, Hölder over the pieces and bounded overlap. With these,
+  the exponent `qp/(q-p)`, by the print's route: Lemma 6.9 on `B_{κε}(z) ∩ L` at every centre `z` (`κ = 2` for 7.17, `κ = 1`
+  for 7.18), Hölder's inequality over the centres and Jensen's inequality for the local norms (Fubini over the centres);
+  difference of form: the integral over the centres of the local lattice norms is compared with the lattice norm `X_{ε,p'}`
+  of the approved statements (`DEVIATIONS.md`). With these,
   `proposition_7_17` (`Ch07/Sec03/Proposition717.lean`: the pointwise bound of `F^ε`, Young's inequality for the mollifier and Lemma 6.8
-  at the exponent `q` for the first term (E2), the second-mollification bound for the corrector term) and `lemma_7_18`
+  at the exponent `q` for the first term (print slip E2: `W^{α,q}` for the printed `W^{α,p}`; form: steps (7.45), (6.25) and
+  `Z` of the deterministic statement, `DEVIATIONS.md`), the second-mollification bound for the corrector term) and `lemma_7_18`
   (`Ch07/Sec03/Lemma718.lean`: (7.50) squared on the inner layer, the second-mollification bounds on the layer, the layer norms at `p'`
   and Lemma 6.14 with `β = γ`; `q = ∞` included). Theorem 7.16 (`theorem_7_16_of_proposition_7_17_lemma_7_18`,
   `Ch07/Sec03/Theorem716.lean`; `theorem_7_16`, `Theorem716Final.lean`) by the book's proof, with (7.58)-(7.60) a route deviation,

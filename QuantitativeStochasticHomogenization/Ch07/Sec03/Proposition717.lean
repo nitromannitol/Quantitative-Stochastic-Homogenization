@@ -24,10 +24,23 @@ The proof is the print's:
   (locally integrable) terms;
 * the first term: Young's inequality `‖ζ_ε ∗ h‖_{L^{p/2}} ≤ ‖h‖_{L^{p/2}}`
   (`eLpNorm_mollifierConv_le_eLpNorm`), then Lemma 6.8 with exponent `q` and the factor
-  `|L|^{1/p - 1/q}` (the reading `W^{α,q}` of the print's `W^{α,p}`, E2 of the plan);
-* the second term: Lemma 6.9 after a second mollification, in `L^{p/2}`
-  (`exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le`), and the lattice norm of `f_k` is at
-  most `(1 + d²Λ) X_{ε,p'}(L)`.
+  `|L|^{1/p - 1/q}` (the reading `W^{α,q}` of the print's `W^{α,p}`, print slip E2 below);
+* the second term: Lemma 6.9 "with `U = B_{2ε}(z)`" at every centre `z`, Hölder's inequality over the
+  centres and Jensen's inequality for the local norms of `∇u`
+  (`exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le` with `κ = 2`), and the lattice norm of
+  `f_k` is at most `(1 + d²Λ) X_{ε,p'}(L)`.
+
+Print slip (E2, AKM 18351-18354): the display "`‖ζ_ε ∗ ∇u − ∇u‖_{L^p(B_2)} ⩽ Cε^α‖∇u‖_{W^{α,p}(R^d)}`"
+has `W^{α,p}(ℝ^d)` for `W^{α,q}(ℝ^d)`; the proof concludes with `‖u‖_{W^{1+α,q}(ℝ^d)}`.
+
+Form (deterministic statement, AKM 18333-18337, 18380-18390, 18396-18397): (7.45) by Lemma 6.7 is not
+used (`F^ε` of (6.28) is bounded directly), the corrector norm is kept as `X_{ε,p'}(L)` in place of its
+`O_s` bound (6.25), and the conclusion is `C ε^α (1 + X_{ε,p'})` in place of `Z`.
+
+Difference of form (AKM 18380-18390): the print measures the correctors by the continuous norm
+`‖‖S^ε + φ^ε‖_{L̲²(·+3ε□₀)}‖_{L^{qp/(q−p)}(B_3)}`; the approved statement measures them by the lattice norm
+`X_{ε,p'}` of (6.23), which forces a comparison of the continuous and the lattice sums
+(`lintegral_localLatticeMajorant_eq`, `LocalTwoScaleBounds.lean`).
 -/
 
 open MeasureTheory Filter
@@ -242,7 +255,8 @@ private theorem rpow_half_sq_add_sq_le (x y : ℝ≥0∞) : (x ^ 2 + y ^ 2) ^ (1
         rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
         norm_num
 
-/-- **Proposition 7.17** (7.44), deterministic form. -/
+/-- **Proposition 7.17** (7.44), deterministic form.
+Print slip E2: the first term by Lemma 6.8 with `W^{α,q}(ℝ^d)` for the printed `W^{α,p}(ℝ^d)`. -/
 theorem proposition_7_17 : proposition_7_17_statement := by
   classical
   intro d Λ α p q hd hα hα1 hp hq V hVo hVb
@@ -276,6 +290,7 @@ theorem proposition_7_17 : proposition_7_17_statement := by
   obtain ⟨C8, hC8, h8⟩ := lemma_6_8_first d q α α hd0 hq1 hα le_rfl hα1
   obtain ⟨C3, hC3, h3⟩ :=
     exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le hd0 hp hq hα.le hα1
+      (κ := 2) (by norm_num)
   set K1 : ℝ := C8 * (volume L).toReal ^ (1 / p - 1 / q.toReal) with hK1_def
   have hK1 : 0 ≤ K1 := mul_nonneg hC8.le (Real.rpow_nonneg ENNReal.toReal_nonneg _)
   set cx : ℝ := 3 * |Λ| * d * d * K1 with hcx_def

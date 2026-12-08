@@ -25,11 +25,16 @@ The proof is the print's.
 * The mollification is monotone and linear on these terms, which are integrable: the correctors
   and the gradients of the correctors are locally square integrable, and `ζ_ε ∗ ∂_k u` and its
   gradient are continuous.
-* Each of the `3d` terms is bounded by Lemma 6.9 after a second mollification on the layer
-  (`exists_eLpNorm_mollifierConv_indicator_sq_mul_mollifierConv_le`,
-  `exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le`, Hölder with the exponents `q` and
-  `qp/(q-p)`), the lattice norm of the layer being `R^{1/p - 1/q}` times the layer norms `X¹_ε`,
-  `X²_ε` of (6.46) at the exponent `p'` of `lpTwoScaleExponent`.
+* Each of the `3d` terms is bounded by Lemma 6.9 "with `U = B_ε(z)`" at every centre `z` of the
+  layer, Hölder's inequality over the centres with the exponents `q` and `qp/(q-p)` and Jensen's
+  inequality for the local norms (`exists_eLpNorm_mollifierConv_indicator_sq_mul_mollifierConv_le`,
+  `exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le`, with `κ = 1`), the lattice norm of the
+  layer being `R^{1/p - 1/q}` times the layer norms `X¹_ε`, `X²_ε` of (6.46) at the exponent `p'` of
+  `lpTwoScaleExponent`.
+
+Difference of form (AKM 18451-18487): as in Proposition 7.17, the print integrates the local norms of the
+correctors over the centres, and the approved statement measures them by the lattice norms of (6.46), which
+forces a comparison of the continuous and the lattice sums (`lintegral_localLatticeMajorant_eq`).
 * `‖∂_k u‖_{L^q(L + 3ε □₀)} ≤ C R^γ ‖∂_k u‖_{W^{α,q}}` is Lemma 6.14 with `β = γ`
   (`exists_eLpNorm_cubeThickening_boundaryLayer_le`); for `γ = 0`, in particular for `q = ∞`, it is
   the trivial bound.
@@ -256,8 +261,10 @@ theorem lemma_7_18 : lemma_7_18_statement := by
     exact sq_nonneg _
   -- the constants
   obtain ⟨C1, hC1, hT1⟩ := exists_eLpNorm_mollifierConv_indicator_sq_mul_mollifierConv_le hd0 hp hq
+    (κ := 1) le_rfl
   obtain ⟨C2, hC2, hT2⟩ :=
     exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le hd0 hp hq hα0.le hα1
+      (κ := 1) le_rfl
   obtain ⟨CL, hCL, hL14⟩ := exists_eLpNorm_cubeThickening_boundaryLayer_le lemma_6_14 hU hb hq2
     hα0 hα1 hγ0 hγq hγα
   obtain ⟨Cη, hCη, hCηb⟩ := exists_abs_coordinateDerivative_boundaryLayerCutoff_le (d := d)
