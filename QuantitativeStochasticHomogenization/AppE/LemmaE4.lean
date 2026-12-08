@@ -458,11 +458,13 @@ Proof (the book's): test the equation with `uψ²` (E.14), apply Young's inequal
 and integrate over `B_r`, the divergence term vanishing since `uψ = 0` on `∂B_r`.
 FILL (lc-coord ruling, 8 Dec): the book computes "formally". Here the testing is the energy
 identity `fluxEnergyIdentity` for the cutoff `θ ζ_δ ψ`, with `θ` a time cutoff equal to `1` near
-`[s, t]` and `ζ_δ` the cutoff of `B_{r-2δ}` in `B_{r-δ}`; the extra term
-`2ζψ²u ∇ζ_δ·a∇u` vanishes as `δ → 0` by the boundary-layer bound
-`∫_{B_r} (uψ)² |∇ζ_δ|² → 0` for `uψ ∈ H¹₀(B_r)` (`EnergyE4.tendsto_integral_sq_mul_layer`,
-from the Hardy-type bound `EnergyE4.hardy_test`); this is the integration over `B_r` with
-`uψ = 0` on `∂B_r`. -/
+`[s, t]` and `ζ_δ` the cutoff of `B_{r-2δ}` in `B_{r-δ}`. The extra cross term
+`-2ζ_δψ²u ∇ζ_δ·a∇u` is bounded by a second Young split with a parameter `κ > 0`
+(`EnergyE4.neg_cross_le`): it is at most `Λκ² ζ_δ²ψ²|∇u|² + Λ/κ² (uψ)²|∇ζ_δ|²`. As `δ → 0` the
+second part tends to `0` by the boundary-layer bound `∫_{B_r} (uψ)² |∇ζ_δ|² → 0` for
+`uψ ∈ H¹₀(B_r)` (`EnergyE4.tendsto_integral_sq_mul_layer`, from the Hardy-type bound
+`EnergyE4.hardy_test`), leaving `Λκ² ∫∫ ψ²|∇u|²`; then `κ → 0` removes it. This is the
+integration over `B_r` with `uψ = 0` on `∂B_r`. -/
 theorem lemma_E_4 (d : ℕ) (Λ : ℝ) :
     ∀ (a : CoefficientField d Λ) (r t₁ t₂ : ℝ)
       (u : PDE.ParH1Function (ball (0 : Vec d) r) (Ioo t₁ t₂)) (ψ : Vec d × ℝ → ℝ)
