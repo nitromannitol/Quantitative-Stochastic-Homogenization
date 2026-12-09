@@ -1,5 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Step4
-import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Inputs
 
 /-!
 # Lemma 4.13 by the printed Steps 1-4
@@ -19,7 +19,8 @@ that the constant is chosen before the law.
   of (4.28) in `exists_scale_expected_J_ge`).
 * `lemma_4_13_at_law_l413`: for one law and `r ≥ r₀`, the supremum is at most `Z + C r^{-α}` with
   `Z = O_s(C r^{-α})`.
-* `lemma_4_13_printed`: (4.34), with the statement of `lemma_4_13`.
+* `lemma_4_13_printed`: (4.34);
+* `lemma_4_13`: Lemma 4.13, proved by `lemma_4_13_printed`.
 -/
 
 open MeasureTheory Filter
@@ -426,5 +427,20 @@ theorem lemma_4_13_printed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : �
     show commutatorSup a S.homogenized z r ≤ Z a + δ * r ^ (-α)
     rw [hδ]
     exact ha.trans (le_of_eq (by ring))
+
+/-- **Lemma 4.13**, (4.34): under `Fluc(s, α)` (for a bounded jointly measurable version of `J₁`,
+with constant `C_F`), for every `z` and `r ≥ 1`,
+`sup_{u ∈ A₁(z,r)} |∫_{Φ_{z,r}} (a − ā)∇u| = O_s(C r^{-α})`, with `C` chosen before the law.
+
+The proof is the printed one, Steps 1-4 (`lemma_4_13_printed`): for `r ≥ r₀`, (4.40) against the
+matrix `a_{z,r}` of Step 1 and (4.42) `|a_{z,r} − ā| ≤ C r^{-α}`; for `r ∈ [1, r₀)`, the
+deterministic bound (4.15). -/
+theorem lemma_4_13 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (z : Vec d) (r : ℝ), 1 ≤ r →
+          AEOsBound P (fun a => commutatorSup a (homogenizedMatrix P) z r) s (C * r ^ (-α)) :=
+  lemma_4_13_printed hd hΛ hs0 hs2 hα0 hα hCF
 
 end QSH

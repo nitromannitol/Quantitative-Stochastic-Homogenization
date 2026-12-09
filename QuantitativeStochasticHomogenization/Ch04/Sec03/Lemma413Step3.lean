@@ -1,6 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Step2
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Sup
-import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Fluctuation
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Inputs
 import QuantitativeStochasticHomogenization.Ch04.Sec01.MinimalScaleMaximizers
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Polarization
 
@@ -239,7 +239,10 @@ variable {P : Measure (CoefficientField d Λ)}
 for `r ≥ r₀` large enough that the error of Proposition 4.3 is at most `1/(4Λ)`, there is `Z` with
 `Z = O_s(C r^{-α})` and `|∫ Φ_{z,r} (a - a_{z,r})∇w| ≤ Z` for every `w ∈ A₁(z, r)`, almost surely.
 On `{X(z) ≤ r}` this is (4.41); on `{r < X(z)}` it is the bound `Λ + K₀` times
-`1{r ≤ X(z)} = O_s(C_X^α r^{-α})` ((4.24)). -/
+`1{r ≤ X(z)} = O_s(C_X^α r^{-α})` ((4.24)).
+
+(4.40) is stated as domination by an `O_s` variable: the measurability of the supremum is not
+needed in Step 4, and the library proves it only against symmetric matrices. -/
 theorem lemma_4_13_step_3 [IsProbabilityMeasure P] (S : HomogenizationData P)
     (hSa : ∀ᵐ a ∂P, J1Structure S a)
     (hMa : ∀ᵐ a ∂P, ∀ (z : Vec d) (r : ℝ), 0 < r → J1Mask S a (heatKernel z r))

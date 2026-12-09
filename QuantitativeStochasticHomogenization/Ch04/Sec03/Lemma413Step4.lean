@@ -56,7 +56,11 @@ theorem correctedField_smul_l413 {P : Measure (CoefficientField d Λ)} (S : Homo
     correctedField S a (t • ξ) x = t • correctedField S a ξ x := by
   simp only [correctedField, Finset.smul_sum, Pi.smul_apply, smul_eq_mul, mul_smul]
 
-/-- **`‖e + ∇φ_e‖_{L²(Φ_{z,r})} ≤ C` above the scale** (the bound of (3.86) used in Step 4), read off
+/-- ROUTE DEVIATION (replaced citation, rework pending: lc-chk3 qa-225e RQ1): the print reads this
+bound off Lemma 3.17, (3.86), at the scale `𝒴(x)` (AKM 8957-8960); here it is read off Proposition
+3.21.
+
+**`‖e + ∇φ_e‖_{L²(Φ_{z,r})} ≤ C` above the scale** (the bound of (3.86) used in Step 4), read off
 the energy bound of Proposition 3.21 at `(z, r)` with `ε ≤ 1/4`:
 `∫ Φ |φ_e|² ≤ ∫ Φ φ_e·aφ_e ≤ e·āe + 2ε ≤ Λ + 1/2` for `|e| = 1`. -/
 theorem integral_heatKernel_mul_sq_correctedField_le_l413 {P : Measure (CoefficientField d Λ)}
@@ -268,7 +272,13 @@ theorem norm_expected_commutator_le_l413 [IsProbabilityMeasure P] (S : Homogeniz
 /-- **Lemma 4.13, Step 4, (4.42)** (AKM 8944-8991): if (4.44) holds in every direction `eᵢ` with
 constant `κ`, then `|(a_{z,r} - ā) v| ≤ √d ((K₀ + 1) C_E + κ) r^{-α} |v|`, by the triangle inequality
 and the expectations of Lemma 3.23 ((4.43), (3.106), in the form `ExpectedAveragesEstimateAt` at the
-rate `r^{-d} ≤ r^{-α}`, `α ≤ d`). -/
+rate `r^{-d} ≤ r^{-α}`, `α ≤ d`).
+
+FORM (checked lc-chk3, qa-225e RQ2): (4.43) is Lemma 3.23 for the correctors; the library's
+`lemma_3_23` carries its own homogenization data (`∃ S`), so it is used in the form
+`ExpectedAveragesEstimateAt P S d C_E` at the `S` of `UniformGaussianInputs` (same periodization
+argument, polynomial error `r^{-d}` in place of `exp(-cr²)`); the print uses it only as
+`≤ C r^{-α}`, AKM 8978-8985. -/
 theorem lemma_4_13_step_4 (S : HomogenizationData P) {CE : ℝ} (hCE : 0 ≤ CE)
     (hEA : ExpectedAveragesEstimateAt P S d CE) {α : ℝ} (hαd : α ≤ d) (z : Vec d) {r : ℝ}
     (hr : 1 ≤ r) {M : Mat d} {K₀ κ : ℝ} (hK₀ : 0 ≤ K₀) (hκ : 0 ≤ κ)
