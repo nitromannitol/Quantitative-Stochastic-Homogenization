@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17
+import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17Ext
 
 /-!
 # Proposition 1.11: the expectation of the random variable `E(m)`

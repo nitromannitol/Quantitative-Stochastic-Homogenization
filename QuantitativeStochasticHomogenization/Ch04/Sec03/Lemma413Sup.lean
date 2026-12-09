@@ -5,6 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Opening.Theorem41Energy
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarseFluxDefectMeasurability
 import QuantitativeStochasticHomogenization.AppA.AlmostSureOsBound
 import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17
+import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17Ext
 
 /-!
 # Lemma 4.13 in the printed form (4.34): the supremum over `A₁(z, r)`

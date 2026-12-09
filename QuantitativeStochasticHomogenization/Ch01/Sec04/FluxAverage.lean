@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.CubePoincare
+import QuantitativeStochasticHomogenization.Ch01.Sec03.MinimizerOscillation
 
 /-!
 # The average flux of the minimizer
