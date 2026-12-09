@@ -1126,6 +1126,11 @@ import QuantitativeStochasticHomogenization.Frozen.BlockCLT
 import QuantitativeStochasticHomogenization.Frozen.CoarsenedCoefficientEstimates
 import QuantitativeStochasticHomogenization.Frozen.LocalizedEnergy
 import QuantitativeStochasticHomogenization.Frozen.NegativeSobolevCorrector
+import QuantitativeStochasticHomogenization.Ch08.Sec02.CaloricInteriorBounds
+import QuantitativeStochasticHomogenization.Ch08.Sec02.CaloricInteriorGrad
+import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricPolynomials
+import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricUnitHigherDerivative
+import QuantitativeStochasticHomogenization.Ch08.Sec03.Lemma811
 
 /-!
 # Quantitative Stochastic Homogenization and Large-Scale Regularity
