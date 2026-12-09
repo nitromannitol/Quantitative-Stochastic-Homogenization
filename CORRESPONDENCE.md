@@ -3871,3 +3871,38 @@ side is $O(L^{-2})$.
   so the maximum is `O_s(C (K^{1/s} + M^{1/s}))` uniformly in the number of levels
   (`osBound_sup'_range_geometric`); for a solution of oscillation `o` the first level
   `K 2^i ≥ o` is at most `2 (o + K)`.
+
+## Section 5.2: Exercise 5.20 and the projection `P_ā` on smooth tests (`Ch05/Sec02/VectorWhiteNoiseMajorant.lean`, `Ch05/Sec02/ConstantCoefficientGreenSteps.lean`, `Ch05/Sec02/ConstantCoefficientGreen.lean`)
+
+- **Exercise 5.20, (5.44).** `QSH.WhiteNoise.SmoothUnitBallVectorWhiteNoiseMajorant` is the vector form of the smooth-test
+  statement of (5.20) proved for Proposition 5.14, with `n = d` components (the case used in Proposition 5.21; the book
+  allows every `n`). For every `α > d/2` there is `C(d, α)` such that for every nonnegative symmetric `Q` there is a joint law
+  of a sample `W = (W₁, …, W_d)` and a real `X` with: `W(f) = Σᵢ Wᵢ(fᵢ)` centred Gaussian of variance `∫ f·Qf` for every
+  smooth compactly supported `f` (`IsVectorWhiteNoiseLaw`); `X ≤ O₂(θ)` for every `θ > C|Q|^{1/2}`, with `|Q|` the Frobenius
+  norm (`matrixSize`), equivalent to the operator norm up to a factor `C(d)`; and, on one event, `|W(f)| ≤ X` for every smooth
+  `f` with each `tsupport fᵢ` in the Euclidean unit ball and `Σᵢ ‖fᵢ‖_{W^{α,1}} ≤ 1`. The construction is `W = B Z` with
+  `Q = B Bᵀ` and `Z` made of `d` independent copies of the scalar law of Proposition 5.14 (`smoothUnitBallVectorWhiteNoiseMajorant`).
+  `IsVectorWhiteNoiseLaw.map_vecPairing` gives clause 3 of Definition 5.5 on smooth tests; the extension to `L²` tests is not
+  done here.
+- **(5.11), (5.45)–(5.47).** For `0 < d`, `ā` symmetric with (5.46), and `f` smooth with compact support,
+  `u = constantCoefficientPotential ā f` (the convolution of `f` with the gradient of the fundamental solution of `∇·ā∇`) is
+  smooth, solves `∇·ā∇u = ∇·f`, has `∇u ∈ L²`, and `∇u` is the Helmholtz projection in the sense of
+  `WhiteNoise.IsHelmholtzProjection` (`isHelmholtzProjection_gradient_constantCoefficientPotential`). The projection is unique
+  almost everywhere among `L²` gradient fields (`ae_eq_of_isHelmholtzProjection`), and (5.47) is proved in squared form,
+  `∫|∇u|² ≤ ∫|f|²` (`integral_euclideanSq_gradient_constantCoefficientPotential_le`). The book's `P_ā` acts on `L²`; here it is
+  constructed on smooth compactly supported fields; the extension to `L²` (by density, from (5.47)) is not done here. The decay
+  `|u(x)| ≤ C|x|^{1-d}‖f‖₁`, `|∇u(x)| ≤ C|x|^{-d}‖f‖₁`, `|∇²u(x)| ≤ C|x|^{-d-1}‖f‖₁` for `|x| ≥ 2R` (`supp f ⊆ B_R`), with an extra
+  factor `R|x|^{-1}` in the first two when `∫ f = 0`, `C = C(d, ā)`, is the form used in (5.140).
+
+## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
+
+- `lemma_3_17` reads the book's "X_s as in Theorem 3.8" as a scale for Theorem 3.8 (i)₁ that also dominates the scale of
+  Proposition 3.2 used in the proof of (3.89): the statement asserts, above `X_s`, the conclusion of `theorem_3_8_i_one` (exponent
+  `δ`, prefactor `A`) and (3.13) of `proposition_3_2`. The library has no single scale for all `k` of Theorem 3.8; the book's
+  wording follows once Theorem 3.8 is complete. The proof takes `X_s = max(R, X_{3.2})`, with `R` the common scale of
+  `lemma_3_17_first_order_common_scale`.
+- (3.85) is the sum of the four norms (the oscillation as `‖φ_e - (φ_e)_{B_r}‖_{L̲²(B_r)}`; the vector `Ĥ⁻¹` norm is the sum over
+  components, equivalent to the book's up to `C(d)`); (3.87) is a random variable `Y ≥ sup_e ‖∇φ_e‖_{L̲²(B₁)}` with
+  `Y ≤ O_{2+ε}(D)`. `β, C, ε, D` depend on `(d, Λ)` only; the prefactor `A` of (i)₁ depends on `s`, as in `theorem_3_8_i_one`.
+- As in the earlier forms, `X_s` is chosen after the corrector package `S : HomogenizationData P` (the correctors are those of
+  `S.linearize`, `φ_e = Σᵢ eᵢ φ_{eᵢ}`); the (i)₁ and (3.13) clauses do not involve `S`, and corrector gradients are a.s. unique.
