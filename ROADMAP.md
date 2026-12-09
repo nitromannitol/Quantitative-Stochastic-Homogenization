@@ -21,7 +21,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 10 | 2 |
+| 3 | Regularity on Large Scales | 23 | 11 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 5 |
-| | **Total** | **226** | **137** | **39** |
+| | **Total** | **226** | **138** | **39** |
 
 ## Front matter
 
@@ -161,7 +161,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 3.40 |  | not started |
+| Lemma 3.40 |  | proved (`lemma_3_40`, modules `Ch03/Sec06/Lemma340.lean`, `Ch03/Sec06/CheckerboardSolution.lean`; α = π/(2 arccos(−3/5)); see CORRESPONDENCE.md) |
 
 ## Chapter 4: Quantitative Description of First-Order Correctors
 

@@ -4170,3 +4170,14 @@ side is $O(L^{-2})$.
   parts of `Ā_k`. The formula for `dim Ā_k` (the book cites [6, Cor. 2.1.4]) is `finrank_span_harmonicPolys`. The case `k = 0`
   (value 1) is stated too, which is stronger than printed (the book's ℕ starts at 1).
   Status: printed route (qa-176b; review and route audit qa-233 PASS).
+
+## Section 3.6: Lemma 3.40 (`Ch03/Sec06/Lemma340.lean`, `Ch03/Sec06/CheckerboardSolution.lean`)
+
+- Lemma 3.40: `QSH.lemma_3_40` (Ch03/Sec06/Lemma340.lean; the solution is `checkerboardSolution` in
+  Ch03/Sec06/CheckerboardSolution.lean).
+  - Status: printed route (reworks qa-0r11, qa-211; route audit qa-231).
+  - The change of variables to (3.155), the separable harmonic v = r^α sin(πθ/(2θ*)) and (3.154) in Q are as printed.
+  - The reflections giving a weak solution in ℝ² are a fill from (3.154): the interior equation in each quadrant, the
+    conormal condition on {x₁ = 0}, and the Dirichlet condition with the odd reflection on {x₂ = 0}, with integration by
+    parts on coordinate lines.
+  - The statement adds that u is not a.e. zero.
