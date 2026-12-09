@@ -2963,6 +2963,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - The final step `t → 0` of (E.15) uses the weak continuity of `u` (`ParH1Function.weakCont`) with
   the test `1_K u(·, 0)`, `K` the closed ball of radius `r/2`.
 
+## Appendix E: Lemma E.7 (`AppE/LemmaE7Steps.lean`, `AppE/LemmaE7Tools.lean`, `AppE/LemmaE7Early.lean`, `AppE/LemmaE7Late.lean`, `AppE/LemmaE7Every.lean`, `AppE/LemmaE7.lean`)
+
+- **Lemma E.7** (AKM.txt 30457-30599), `QSH.lemma_E_7`, the approved statement `lemmaE7_statement` (`AppE/Statements.lean`).
+- Route (the book's): the weight ψ of (E.21) and the weighted energy inequality (E.23) from the initial time; (E.25) and (E.26) on
+  `B_{1/δ}`; Lemma E.5 for (E.24); for `t ∈ (0, cδ⁻²)` the integration of (E.23) gives (E.22).
+- ROUTE DEVIATION, erratum E7-1 (approved by lc-coord 2026-12-09, with lc-chk's corrections): for `t ⩾ cδ⁻²` the printed
+  decay from (E.25) leaves a factor `δ^{−d}`; the Lean proof starts the Poincaré decay at `t₀ = cδ⁻²/2` from (E.22) itself
+  (`E7.late_step`, `E7.E22_ae`). Marked in the docstrings of `late_step` and `QSH.lemma_E_7` and in DEVIATIONS.md.
+- FORM (forced; lc-coord2 2026-12-09T17:39Z): (E.25) is proved by the testing of Lemma E.4 itself from `t = 0`
+  (`E7.E25_ball`), since the library's Lemma E.4 has no initial term. The time integration of (E.23) reaches the initial
+  term by `s ↓ 0` along good times (`E7.E23_zero`, filled gap). `d = 0` is the separate case `QSH.E7.lemma_E_7_zero`.
+
 ## Section 7.1: Lemma 7.2 (`Ch07/Sec01/GoodLambda.lean`, `Ch07/Sec01/Lemma72.lean`)
 
 - Norms are normalized (`PDE.eLpMeanNormOn`, the book's `L̲^p`). `f_{x,r} ∈ L^q(B_r(x))` is
