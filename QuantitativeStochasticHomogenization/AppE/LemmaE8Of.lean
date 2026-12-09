@@ -549,11 +549,11 @@ theorem uDelta_dirichletZero_eta (hδ1 : δ < 1) {T : ℝ} {η : ℝ → ℝ} (h
     funext x
     ring
 
+omit hδ in
 /-- **Proposition E.3 (ball case) for `u_δ` after a time `s > 0`**: with the datum
 `ψ = η_s(t)γ_δ(x)` (`etaCut`), which vanishes at times `⩾ s`, so on `Q_{2r}(t, x)` when
 `t - 4r² ⩾ s`, the `L^∞` and Hölder norms of `u_δ` on `Q_r(t, x)` are bounded by its mean `L²`
 norm on `Q_{2r}(t, x)` (intersected with `B_{1/δ} × (0, t + 4r²)`), with `C(d, Λ)`. -/
-omit hδ in
 theorem uDelta_E3_bound {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) :
     ∃ γ₃ : ℝ, 0 < γ₃ ∧ ∃ C : ℝ, ∀ δ (hδ : 0 < δ), δ < 1 → ∀ (a : CoefficientField d Λ)
       (u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)),
@@ -611,6 +611,74 @@ theorem uDelta_E3_bound {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) :
       rw [hzero z hz, hzero w hw]; simp) bot_le
   rw [hsup0, hhol0, mul_zero, add_zero, add_zero] at hbound
   exact hbound
+
+omit hδ in
+/-- `∫⁻ g² = ‖g‖²_{L²}`. -/
+theorem lintegral_ofReal_sq_eq {α : Type*} [MeasurableSpace α] (μ : Measure α) {g : α → ℝ}
+    (hg : AEStronglyMeasurable g μ) :
+    ∫⁻ x, ENNReal.ofReal (g x ^ 2) ∂μ = eLpNorm g 2 μ ^ 2 := by
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) ENNReal.ofNat_ne_top hg,
+    ← ENNReal.rpow_natCast,
+    ← ENNReal.rpow_mul]
+  norm_num
+  refine lintegral_congr fun x => ?_
+  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+
+omit hδ in
+/-- **The slices of `u_δ` from (E.35)**: since `ψ_{α,δ} ⩾ (t + δ²)^{d/2}`,
+`∫_{B_{1/δ}} u_δ(t, ·)² ⩽ (2C)² t^{-d/2}`, uniformly in `δ`. -/
+theorem slice_lintegral_le {α C t : ℝ} (hα : 0 ≤ α) (ht : 0 < t) {u : Vec d × ℝ → ℝ}
+    {S : Set (Vec d)}
+    (hE : eLpNorm (fun x => u (x, t) * greenWeight d α δ t x) 2 (volume.restrict S) ≤
+      ENNReal.ofReal (C * 2 * (t + δ ^ 2) ^ ((d : ℝ) / 4))) :
+    ∫⁻ x in S, ENNReal.ofReal (u (x, t) ^ 2) ≤
+      ENNReal.ofReal ((C * 2) ^ 2 * t ^ (-(d : ℝ) / 2)) := by
+  have hσ : 0 < t + δ ^ 2 := by positivity
+  set c : ℝ := (t + δ ^ 2) ^ ((d : ℝ) / 2) with hc
+  have hc0 : 0 < c := Real.rpow_pos_of_pos hσ _
+  have hw : ∀ x, c ≤ greenWeight d α δ t x := fun x => by
+    unfold greenWeight
+    refine le_mul_of_one_le_right hc0.le (Real.one_le_exp ?_)
+    have := euclideanSq_nonneg' x
+    positivity
+  have hpt : ∀ x, ENNReal.ofReal (u (x, t) ^ 2) ≤
+      ENNReal.ofReal ((c ^ 2)⁻¹) * ENNReal.ofReal ((u (x, t) * greenWeight d α δ t x) ^ 2) := by
+    intro x
+    rw [← ENNReal.ofReal_mul (by positivity)]
+    apply ENNReal.ofReal_le_ofReal
+    have hw2 : c ^ 2 ≤ greenWeight d α δ t x ^ 2 := pow_le_pow_left₀ hc0.le (hw x) 2
+    calc u (x, t) ^ 2 = (c ^ 2)⁻¹ * (u (x, t) ^ 2 * c ^ 2) := by field_simp
+      _ ≤ (c ^ 2)⁻¹ * (u (x, t) ^ 2 * greenWeight d α δ t x ^ 2) := by gcongr
+      _ = (c ^ 2)⁻¹ * (u (x, t) * greenWeight d α δ t x) ^ 2 := by ring
+  calc ∫⁻ x in S, ENNReal.ofReal (u (x, t) ^ 2)
+      ≤ ∫⁻ x in S, ENNReal.ofReal ((c ^ 2)⁻¹) *
+          ENNReal.ofReal ((u (x, t) * greenWeight d α δ t x) ^ 2) := lintegral_mono hpt
+    _ = ENNReal.ofReal ((c ^ 2)⁻¹) *
+          eLpNorm (fun x => u (x, t) * greenWeight d α δ t x) 2 (volume.restrict S) ^ 2 := by
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_ofReal_sq_eq _
+          (aestronglyMeasurable_of_eLpNorm_ne_top (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hE))]
+    _ ≤ ENNReal.ofReal ((c ^ 2)⁻¹) * ENNReal.ofReal (C * 2 * (t + δ ^ 2) ^ ((d : ℝ) / 4)) ^ 2 := by
+        gcongr
+    _ ≤ ENNReal.ofReal ((C * 2) ^ 2 * (t + δ ^ 2) ^ (-(d : ℝ) / 2)) := by
+        by_cases hC : 0 ≤ C * 2 * (t + δ ^ 2) ^ ((d : ℝ) / 4)
+        · apply le_of_eq
+          rw [← ENNReal.ofReal_pow hC, ← ENNReal.ofReal_mul (by positivity)]
+          congr 1
+          have h1 : ((t + δ ^ 2) ^ ((d : ℝ) / 4)) ^ 2 = (t + δ ^ 2) ^ ((d : ℝ) / 2) := by
+            rw [← Real.rpow_natCast, ← Real.rpow_mul hσ.le]; norm_num; ring_nf
+          have h2 : (c ^ 2)⁻¹ = (t + δ ^ 2) ^ (-(d : ℝ) / 2) * ((t + δ ^ 2) ^ ((d : ℝ) / 2))⁻¹ := by
+            rw [hc, neg_div, Real.rpow_neg hσ.le]; ring
+          rw [mul_pow, mul_pow, h1, h2]
+          field_simp
+        · rw [ENNReal.ofReal_of_nonpos (not_le.1 hC).le]
+          simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero]
+          exact zero_le
+    _ ≤ ENNReal.ofReal ((C * 2) ^ 2 * t ^ (-(d : ℝ) / 2)) := by
+        apply ENNReal.ofReal_le_ofReal
+        apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
+        exact Real.rpow_le_rpow_of_nonpos ht (by nlinarith) (by
+          have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+          linarith)
 
 end E8
 
