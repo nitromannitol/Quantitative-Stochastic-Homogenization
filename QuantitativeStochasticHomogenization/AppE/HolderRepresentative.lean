@@ -10,7 +10,10 @@ parabolic Hölder seminorm of a weak solution (`essParabolicHolderSeminorm`), an
 means that the a.e. class has a continuous representative.
 
 The representative is canonical: `holderRep u z` is the limit of the averages of `u` over the
-balls `B_{1/(n+1)}(z)` of `ℝ^d × ℝ` (`avgSeq`). If `W` is open, `u` is integrable on `W` and
+neighbourhoods `Metric.ball z (1/(n+1))` of `ℝ^d × ℝ` (`avgSeq`). These are the balls of the sup
+norm of `Vec d × ℝ` (cubes), not the Euclidean balls `QSH.ball` of the book: they are only a
+device to define the representative (any shrinking neighbourhoods would do), and no statement of
+the book refers to them. If `W` is open, `u` is integrable on `W` and
 `[u]_{C^{0,β}_par(W)}` (essential) is finite, `β > 0`, then on `W` the representative
 * is Hölder with the same constant (`abs_holderRep_sub_le`), hence continuous (`continuousOn_holderRep`);
 * equals `u` almost everywhere (`holderRep_ae_eq`).
@@ -183,7 +186,7 @@ theorem abs_setAverage_sub_setAverage_le
 
 /-! ## The representative -/
 
-/-- The averages of `u` over the balls `B_{1/(n+1)}(z)` of `ℝ^d × ℝ`. -/
+/-- The averages of `u` over the sup-norm balls (cubes) `Metric.ball z (1/(n+1))` of `ℝ^d × ℝ`. -/
 def avgSeq (u : Vec d × ℝ → ℝ) (z : Vec d × ℝ) (n : ℕ) : ℝ :=
   ⨍ w in Metric.ball z (1 / ((n : ℝ) + 1)), u w
 
