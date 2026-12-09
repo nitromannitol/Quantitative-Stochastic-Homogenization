@@ -3329,16 +3329,20 @@ Statements approved by the coordinator after an independent review. Book lines a
   every `X`, `X*`; they hold for `X* = 0` and `X = 0` respectively (as (2.13) and (2.14) in Lemma 2.2),
   since in general the average of `S(·, U, X, X*)` is `A*(U)⁻¹X* - X`.
   Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
-- Lemma 10.10, (10.45) and (10.46): the characterization of the maximizer is
-  `isResponseMaximizer_iff_firstVariation` (an element of `S(U)` is a maximizer if and only if it
-  satisfies (10.45)), and with `isResponseMaximizer_unique` it is the unique such element up to null
-  sets. The quadratic response (10.46) is `lemma_10_10_quadraticResponse`. Both rest on the symmetry
-  of the bilinear form `X'·A X` (`representativePairing_comm`) and on `X·A X ≥ 0`.
+- Lemma 10.10, (10.45) and (10.46): as in Lemma 2.2 Step 1 (AKM 3664-3708). (10.45)
+  (`lemma_10_10_firstVariation`): `S + tT ∈ S(U)` (`isResponseField_add_smul`) is a competitor, its value
+  is that of `S` plus `t ⨍(−T·AS − X·AT + X*·T) − ½t² ⨍T·AT`, so the linear coefficient vanishes. The
+  converse and (10.46) are `isResponseMaximizer_iff_firstVariation` and
+  `lemma_10_10_quadraticResponse`; uniqueness up to null sets (`isResponseMaximizer_unique`) is (10.46)
+  with `T` a second maximizer and the coercivity `|p|² + |q|² ≤ C X·A(x)X`. Linearity (2.18):
+  `isResponseMaximizer_add_smul`; (2.19) `J = ⨍½S·AS`: `doubleJ_eq_half_average`; `J` quadratic:
+  `doubleJ_add_smul`. Existence of the maximizer is taken from the coarse-graining library (filled gap).
 - Lemma 10.10, (10.40): `lemma_10_10_bounds`, with `C = 1 + 2Λ² + 2 max(Λ, 1)` and the matrices compared
-  as quadratic forms on `ℝ^{2d}`. The book's proof follows Lemma 2.2: `J ≥ 0` at `X* = A*(U)X` gives
-  `A*(U) ≤ A(U)` (`lemma_10_10_star_le`), `X* = 0` gives the upper bound (`lemma_10_10_le`), and `X = 0`
-  with the pointwise coercivity of `X·A X` bounds `A*(U)⁻¹` above, hence `A*(U)` below
-  (`lemma_10_10_lower`).
+  as quadratic forms on `ℝ^{2d}`. As in Lemma 2.2 Step 3: `J ≥ 0` at `X* = A*(U)X` gives
+  `A*(U) ≤ A(U)` (`lemma_10_10_star_le`); the affine competitor `(p, q)` in `μ(U, X)` (Lemma 1.1) and
+  `μ(U, X) = ½X·A(U)X` give the upper bound (`lemma_10_10_le`); for `S = S(·, U, 0, X*)`,
+  `⨍S·AS = ⨍X*·S` ((10.45) with `T = S`), Young's inequality and (2.19) give
+  `X*·A*(U)⁻¹X* ≤ C|X*|²`, hence the lower bound of `A*(U)` (`lemma_10_10_lower`).
 - Lemma 10.10, (10.44): `lemma_10_10_subadditive`, for a domain partitioned, up to a null set, into
   finitely many pairwise disjoint domains of the library (bounded open convex sets, which include the
   cubes of Section 10.3) in place of the book's Lipschitz subdomains. The maximizer of `U` restricts
@@ -3349,9 +3353,13 @@ Statements approved by the coordinator after an independent review. Book lines a
   `Y = (p', q')`: `-⨍_U Y·A S = Y·A(U)X`) and `lemma_10_10_average` (at `X = 0`, componentwise:
   `⨍_U S = A*(U)⁻¹X*`). For general `(X, X*)`, `lemma_10_10_average_fst_general`,
   `lemma_10_10_average_snd_general` and `lemma_10_10_fluxAverage_general` give `A*(U)⁻¹X* − X` and
-  `A(U)X − X*`. The proof perturbs `X*`, resp. `X`, by `t` times a constant: the maximizer at the
-  unperturbed data is a competitor, both sides are quadratic in `t` by (10.41), and the linear term
-  vanishes.
+  `A(U)X − X*`, proved by perturbing `X*`, resp. `X`, by `t` times a constant. (10.43) at `X = 0` is
+  proved as (2.14) (`average_dot_eq_of_isResponseMaximizer_zero`): (2.18)-(2.19) and (10.41) give
+  `⨍S(0, X*)·AS(0, E) = E·A*(U)⁻¹X*`, and (10.45) for `S(0, E)` tested with `S(0, X*)` gives
+  `⨍E·S(0, X*)`. Erratum 10.42-10.43 (approved, lc-coord, 8 Dec 21:03Z): the printed identities are
+  stated for every `X, X*`; they hold at `X* = 0` and `X = 0`. (10.42) at `X* = 0` still comes from the
+  general form; the printed (2.13), from (1.49) and Lemma 2.1, is pending.
+  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
 - Lemma 10.13: `lemma_10_13`, for the same partitions as (10.44), with weights `|Uᵢ|/|U|`; it is
   (10.46) applied on each cell to the restriction of the maximizer of `U`.
 - Lemma 10.12, (10.50): `lemma_10_12`, with `|·|` the Frobenius norm of `2d×2d` matrices
