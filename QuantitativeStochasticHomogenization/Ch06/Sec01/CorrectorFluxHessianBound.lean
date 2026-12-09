@@ -151,6 +151,30 @@ theorem heatHessianConv_eq_rescale {t : ℝ} (ht : 0 < t) (i j : Fin d) (f : Vec
 
 end HeatHessianScaling
 
+section LatticeCentre
+
+variable {d : ℕ}
+
+/-- **The lattice point next to a centre** (the one stationarity shift of step 2 of (6.11)): every
+`x ∈ ℝ^d` lies within `√d` of a point of `ℤ^d`, namely `⌊x⌋` taken coordinatewise. -/
+theorem exists_latticeShift_euclideanNorm_sub_le (x : Vec d) :
+    ∃ k : LatticeIndex d, euclideanNorm (x - latticeShift k) ≤ Real.sqrt d := by
+  refine ⟨fun i => ⌊x i⌋, ?_⟩
+  unfold euclideanNorm
+  apply Real.sqrt_le_sqrt
+  have h : ∀ i : Fin d, (x i - (⌊x i⌋ : ℝ)) * (x i - (⌊x i⌋ : ℝ)) ≤ 1 := by
+    intro i
+    have h0 := Int.floor_le (x i)
+    have h1 := Int.lt_floor_add_one (x i)
+    nlinarith
+  calc euclideanSq (x - latticeShift fun i => ⌊x i⌋)
+      = ∑ i : Fin d, (x i - (⌊x i⌋ : ℝ)) * (x i - (⌊x i⌋ : ℝ)) := by
+        simp only [euclideanSq, dot, latticeShift, Pi.sub_apply]
+    _ ≤ ∑ _i : Fin d, (1 : ℝ) := Finset.sum_le_sum fun i _ => h i
+    _ = d := by simp
+
+end LatticeCentre
+
 /-- The large-time part of (6.11) for each scalar component of the given centered flux. -/
 theorem exists_corrector_flux_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
     (K s : ℝ) (hK : 1 < K) (hs : 0 < s) (hs₂ : s < 2) :
