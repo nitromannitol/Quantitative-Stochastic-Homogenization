@@ -1,0 +1,282 @@
+import QuantitativeStochasticHomogenization.Ch08.Sec02.Lemma84Identity
+import QuantitativeStochasticHomogenization.Ch08.Sec02.Lemma84Multipliers
+import QuantitativeStochasticHomogenization.Ch08.Sec02.ParabolicResidual
+import QuantitativeStochasticHomogenization.Ch08.Sec02.Cutoff
+import QuantitativeStochasticHomogenization.AppB.DivergenceRepresentation
+
+/-!
+# Section 8.2: Lemma 8.4
+
+Armstrong–Kuusi–Mourrat, Section 8.2, Lemma 8.4 (AKM 19164-19318), from the identity of the proof
+(`Lemma84Identity.lean`), the multipliers `η ∂_{x_k} u` ((8.15), (8.16): `Lemma84Multipliers.lean`)
+and the global Meyers estimate (8.17) as a hypothesis.
+
+The proof in the book's order:
+
+1. the identity `(∂ₜ - ∇·a^ε∇)w^ε = g + ∇·F` (`lemma84_weak_identity`) gives
+   `‖(∂ₜ - ∇·a^ε∇)w^ε‖_{L̲²(I; H̲⁻¹(U))} ≤ (⨍_I ‖g(·, t) + ∇·F(·, t)‖²_{H̲⁻¹(U)} dt)^{1/2}`
+   (`parabolicResidualNorm_lemma84_le`), with the source `g` and the field `F` integrable on
+   `U × I`;
+2. the four terms of the right side are bounded with (8.15), (8.16), (8.17) and the definition of
+   `E(ε)`.
+-/
+
+open MeasureTheory Set Filter
+open scoped Topology ENNReal
+
+noncomputable section
+
+namespace QSH
+
+variable {d : ℕ}
+
+/-! ## Integrability on `U × I` -/
+
+/-- A bounded measurable factor preserves integrability. -/
+private theorem integrable_bdd_mul_l84b {μ : Measure (Vec d × ℝ)} {c g : Vec d × ℝ → ℝ}
+    (hg : Integrable g μ) (hc : AEStronglyMeasurable c μ) {M : ℝ} (hM : ∀ᵐ z ∂μ, |c z| ≤ M) :
+    Integrable (fun z => c z * g z) μ :=
+  (hg.norm.const_mul M).mono' (hc.mul hg.aestronglyMeasurable) (hM.mono fun z hz => by
+    rw [Real.norm_eq_abs, abs_mul]
+    exact mul_le_mul_of_nonneg_right hz (abs_nonneg _))
+
+private theorem restrict_prod_l84b (U : Set (Vec d)) (t₀ t₁ : ℝ) :
+    volume.restrict (U ×ˢ Ioo t₀ t₁) =
+      (volume.restrict U).prod (volume.restrict (Ioo t₀ t₁)) := by
+  rw [Measure.volume_eq_prod, Measure.prod_restrict]
+
+/-- `f(x)` is integrable on `U × I` for `f ∈ L¹_loc(ℝ^d)` and `U` bounded. -/
+private theorem integrableOn_fst_l84b {U : Set (Vec d)} (hUb : Bornology.IsBounded U)
+    (t₀ t₁ : ℝ) {f : Vec d → ℝ} (hf : LocallyIntegrable f volume) :
+    IntegrableOn (fun z : Vec d × ℝ => f z.1) (U ×ˢ Ioo t₀ t₁) := by
+  have hfU : IntegrableOn f U :=
+    (hf.integrableOn_isCompact hUb.isCompact_closure).mono_set subset_closure
+  have : IsFiniteMeasure (volume.restrict (Ioo t₀ t₁)) :=
+    isFiniteMeasure_restrict.mpr (by simp)
+  show Integrable _ _
+  rw [restrict_prod_l84b]
+  exact hfU.comp_fst _
+
+/-- `f(x) m(x, t)` is integrable on `U × I` for `f ∈ L¹_loc(ℝ^d)` and `m` bounded and measurable
+on `U × I`. -/
+private theorem integrableOn_fst_mul_l84b {U : Set (Vec d)} (hUb : Bornology.IsBounded U)
+    (hUm : MeasurableSet U) {t₀ t₁ : ℝ} {f : Vec d → ℝ} (hf : LocallyIntegrable f volume)
+    {m : Vec d × ℝ → ℝ} (hm : AEStronglyMeasurable m (volume.restrict (U ×ˢ Ioo t₀ t₁)))
+    {M : ℝ} (hM : ∀ z ∈ U ×ˢ Ioo t₀ t₁, |m z| ≤ M) :
+    IntegrableOn (fun z => f z.1 * m z) (U ×ˢ Ioo t₀ t₁) := by
+  have h := integrable_bdd_mul_l84b (integrableOn_fst_l84b hUb t₀ t₁ hf) hm (M := M)
+    ((ae_restrict_mem (hUm.prod measurableSet_Ioo)).mono fun z hz => hM z hz)
+  exact h.congr (ae_of_all _ fun z => mul_comm _ _)
+
+/-- Composition with `x ↦ ε⁻¹ x` preserves local integrability on `ℝ^d`. -/
+private theorem locallyIntegrable_comp_inv_smul_l84b {f : Vec d → ℝ}
+    (hf : LocallyIntegrable f volume) {ε : ℝ} (hε : 0 < ε) :
+    LocallyIntegrable (fun x => f (ε⁻¹ • x)) volume := by
+  have h := LocallyIntegrableOn.comp_smul_preimage (inv_pos.2 hε)
+    (hf.locallyIntegrableOn Set.univ)
+  rw [← locallyIntegrableOn_univ]
+  simpa using h
+
+/-- The corrector term `Φ_k = ε φ̃^ε_{e_k}` is locally integrable. -/
+private theorem locallyIntegrable_lemma84Corrector_l84b (hd : 0 < d) {Λ : ℝ}
+    {a : CoefficientField d Λ} {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d}
+    (hφ : IsCoordinateCorrectorFamily a φ Dφ) {ε : ℝ} (hε : 0 < ε) (k : Fin d) :
+    LocallyIntegrable (lemma84Corrector ε φ k) volume := by
+  have h1 : LocallyIntegrable (φ (unitVector k)) volume :=
+    locallyIntegrableOn_univ.mp ((hφ k).1.2 ⟨0, hd⟩).1
+  have h2 := (locallyIntegrable_comp_inv_smul_l84b h1 hε).sub
+    (locallyIntegrable_const (⨍ y in triadicCube d 0, φ (unitVector k) (ε⁻¹ • y)))
+  unfold lemma84Corrector cubeNormalizedCorrector
+  exact h2.smul ε
+
+/-- The entries of `a(·/ε)` are measurable on `U × I`. -/
+private theorem aestronglyMeasurable_entry_l84b {Λ : ℝ} (a : CoefficientField d Λ) {ε : ℝ}
+    (hε : 0 < ε) {U : Set (Vec d)} (hUb : Bornology.IsBounded U) (t₀ t₁ : ℝ) (i j : Fin d) :
+    AEStronglyMeasurable (fun z : Vec d × ℝ => a (ε⁻¹ • z.1) i j)
+      (volume.restrict (U ×ˢ Ioo t₀ t₁)) :=
+  (integrableOn_fst_l84b hUb t₀ t₁
+    (locallyIntegrable_comp_inv_smul_l84b (a.locally_integrable i j) hε)).aestronglyMeasurable
+
+/-- The derivatives of a `C¹` function on the open `U × I` are measurable there. -/
+private theorem aestronglyMeasurable_fderiv_apply_l84b {U : Set (Vec d)} (hU : IsOpen U)
+    {t₀ t₁ : ℝ} {Ψ : Vec d × ℝ → ℝ} (hΨ : ContDiffOn ℝ 1 Ψ (U ×ˢ Ioo t₀ t₁)) (v : Vec d × ℝ) :
+    AEStronglyMeasurable (fun z => fderiv ℝ Ψ z v) (volume.restrict (U ×ˢ Ioo t₀ t₁)) :=
+  ((hΨ.continuousOn_fderiv_of_isOpen (hU.prod isOpen_Ioo) le_rfl).clm_apply
+    continuousOn_const).aestronglyMeasurable (hU.measurableSet.prod measurableSet_Ioo)
+
+/-- `|(A v)_i| ≤ ∑_j |A_{ij}| |v_j|`, bounded by `d Λ M` when `|A_{ij}| ≤ Λ` and `|v_j| ≤ M`. -/
+private theorem abs_mulVec_apply_le_l84b {A : Mat d} {v : Vec d} {Λ M : ℝ}
+    (hA : ∀ i j, |A i j| ≤ Λ) (hv : ∀ j, |v j| ≤ M) (i : Fin d) :
+    |A.mulVec v i| ≤ d * (Λ * M) := by
+  simp only [Matrix.mulVec, dotProduct]
+  calc |∑ j, A i j * v j| ≤ ∑ j, |A i j * v j| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _j : Fin d, Λ * M := Finset.sum_le_sum fun j _ => by
+        rw [abs_mul]
+        exact mul_le_mul (hA i j) (hv j) (abs_nonneg _) ((abs_nonneg _).trans (hA i j))
+    _ = d * (Λ * M) := by simp
+
+/-! ## The triangle inequality for the `H̲⁻¹(U)` norm -/
+
+/-- `‖(f₁ + f₂) + ∇·(F₁ + F₂)‖ ≤ ‖f₁ + ∇·F₁‖ + ‖f₂ + ∇·F₂‖` for the normalized `W^{-1,s}(U)`
+norm, with integrable data. -/
+theorem negativeSobolevOneNorm_add_add_le {U : Set (Vec d)} {s : ℝ} {f₁ f₂ : Vec d → ℝ}
+    {F₁ F₂ : Vec d → Vec d} (hf₁ : IntegrableOn f₁ U) (hf₂ : IntegrableOn f₂ U)
+    (hF₁ : ∀ i, IntegrableOn (fun x => F₁ x i) U) (hF₂ : ∀ i, IntegrableOn (fun x => F₂ x i) U) :
+    negativeSobolevOneNorm s U (fun x => f₁ x + f₂ x) (fun x => F₁ x + F₂ x) ≤
+      negativeSobolevOneNorm s U f₁ F₁ + negativeSobolevOneNorm s U f₂ F₂ := by
+  refine iSup_le fun ψ => ?_
+  obtain ⟨ψ, htest, hT⟩ := ψ
+  let φ : PDE.WeakTestFunction U := ⟨ψ, htest.1, htest.2.1, htest.2.2⟩
+  have h1 := integrableOn_distributionPairing_integrand hf₁ hF₁ φ
+  have h2 := integrableOn_distributionPairing_integrand hf₂ hF₂ φ
+  have hsplit : distributionPairing U (fun x => f₁ x + f₂ x) (fun x => F₁ x + F₂ x) ψ =
+      distributionPairing U f₁ F₁ ψ + distributionPairing U f₂ F₂ ψ := by
+    simp only [distributionPairing, setAverage_eq, smul_eq_mul]
+    rw [← mul_add, ← integral_add h1 h2]
+    congr 1
+    refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+    change (f₁ x + f₂ x) * ψ x - dot (F₁ x + F₂ x) (gradient ψ x) =
+      (f₁ x * ψ x - dot (F₁ x) (gradient ψ x)) + (f₂ x * ψ x - dot (F₂ x) (gradient ψ x))
+    simp only [dot, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+    ring
+  rw [hsplit]
+  calc ENNReal.ofReal |distributionPairing U f₁ F₁ ψ + distributionPairing U f₂ F₂ ψ|
+      ≤ ENNReal.ofReal |distributionPairing U f₁ F₁ ψ| +
+          ENNReal.ofReal |distributionPairing U f₂ F₂ ψ| := by
+        rw [← ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _)]
+        exact ENNReal.ofReal_le_ofReal (abs_add_le _ _)
+    _ ≤ negativeSobolevOneNorm s U f₁ F₁ + negativeSobolevOneNorm s U f₂ F₂ :=
+        add_le_add
+          (le_iSup (fun ψ : {ψ : Vec d → ℝ // IsSpatialTest U ψ ∧
+            sobolevOneTestNorm (ENNReal.ofReal (s / (s - 1))) U ψ ≤ 1} =>
+              ENNReal.ofReal |distributionPairing U f₁ F₁ ψ.1|) ⟨ψ, htest, hT⟩)
+          (le_iSup (fun ψ : {ψ : Vec d → ℝ // IsSpatialTest U ψ ∧
+            sobolevOneTestNorm (ENNReal.ofReal (s / (s - 1))) U ψ ≤ 1} =>
+              ENNReal.ofReal |distributionPairing U f₂ F₂ ψ.1|) ⟨ψ, htest, hT⟩)
+
+/-- The triangle inequality for finite sums: `‖∑_j (f_j + ∇·F_j)‖ ≤ ∑_j ‖f_j + ∇·F_j‖` for the
+normalized `W^{-1,s}(U)` norm, with integrable data. -/
+theorem negativeSobolevOneNorm_sum_le {ι : Type*} (S : Finset ι) {U : Set (Vec d)} {s : ℝ}
+    {f : ι → Vec d → ℝ} {F : ι → Vec d → Vec d} (hf : ∀ j ∈ S, IntegrableOn (f j) U)
+    (hF : ∀ j ∈ S, ∀ i, IntegrableOn (fun x => F j x i) U) :
+    negativeSobolevOneNorm s U (fun x => ∑ j ∈ S, f j x) (fun x => ∑ j ∈ S, F j x) ≤
+      ∑ j ∈ S, negativeSobolevOneNorm s U (f j) (F j) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    refine iSup_le fun ψ => ?_
+    simp [distributionPairing, dot]
+  | insert a S ha ih =>
+    simp only [Finset.sum_insert ha]
+    have hS : ∀ j ∈ S, IntegrableOn (f j) U := fun j hj => hf j (Finset.mem_insert_of_mem hj)
+    have hFS : ∀ j ∈ S, ∀ i, IntegrableOn (fun x => F j x i) U := fun j hj =>
+      hF j (Finset.mem_insert_of_mem hj)
+    refine (negativeSobolevOneNorm_add_add_le (hf a (Finset.mem_insert_self a S))
+      (integrable_finsetSum S hS) (hF a (Finset.mem_insert_self a S)) fun i => ?_).trans
+        (add_le_add le_rfl (ih hS hFS))
+    refine (integrable_finsetSum S fun j hj => hFS j hj i).congr (ae_of_all _ fun x => ?_)
+    exact (Finset.sum_apply i S fun j => F j x).symm
+
+/-! ## Terms 1 and 3: a bounded multiplier -/
+
+/-- `‖Φ m‖_{L̲²(U)} ≤ B ‖Φ‖_{L̲²(U)}` for `|m| ≤ B` on `U`. -/
+theorem eLpMeanNormOn_mul_le_of_abs_le {U : Set (Vec d)} (hUm : MeasurableSet U)
+    {Φ m : Vec d → ℝ} (hΦ : AEStronglyMeasurable Φ (volume.restrict U))
+    (hm : AEStronglyMeasurable m (volume.restrict U)) {B : ℝ} (hB : ∀ x ∈ U, |m x| ≤ B) :
+    PDE.eLpMeanNormOn U 2 (fun x => Φ x * m x) ≤ ENNReal.ofReal B * PDE.eLpMeanNormOn U 2 Φ := by
+  rw [PDE.eLpMeanNormOn, PDE.eLpMeanNormOn, PDE.normalizedVolumeOn]
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul ((hΦ.mul hm).smul_measure _)
+    (Measure.ae_smul_measure ((ae_restrict_mem hUm).mono fun x hx => ?_) _) 2
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, Pi.mul_apply, abs_mul, mul_comm B]
+  exact mul_le_mul_of_nonneg_left (hB x hx) (abs_nonneg _)
+
+/-! ## Step 1: the residual through the identity -/
+
+/-- **Step 1 of the proof of Lemma 8.4.** With multipliers `ψ_k` which are `C¹` on `U × I`, equal
+to `η ∂_k u` almost everywhere, with bounded first derivatives, the identity of the proof gives
+`‖(∂ₜ - ∇·a^ε∇)w‖_{L̲²(I; H̲⁻¹(U))} ≤ (⨍_I ‖g(·, t) + ∇·F(·, t)‖²_{H̲⁻¹(U)} dt)^{1/2}` with the source
+`g = lemma84Source` and the field `F = lemma84Field`. -/
+theorem parabolicResidualNorm_lemma84_le (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ}
+    {aBar : Mat d} {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d}
+    (hφ : IsCoordinateCorrectorFamily a φ Dφ) {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)}
+    (hU : IsOpen U) (hUb : Bornology.IsBounded U) (hUsub : U ⊆ triadicCube d 0)
+    {t₀ t₁ r K : ℝ} {η : Vec d × ℝ → ℝ} (hη : IsCauchyDirichletCutoff U t₀ t₁ r K η)
+    {ψ : Fin d → Vec d × ℝ → ℝ} (hψ : ∀ k, ContDiffOn ℝ 1 (ψ k) (U ×ˢ Ioo t₀ t₁))
+    (hψb : ∀ k, ∃ M, ∀ z ∈ U ×ˢ Ioo t₀ t₁,
+      |PDE.parTimeDeriv (ψ k) z| ≤ M ∧ ∀ i, |PDE.parSpaceGrad (ψ k) z i| ≤ M)
+    (u w : PDE.ParH1Function U (Ioo t₀ t₁))
+    (hu : IsParabolicFluxSolution U (Ioo t₀ t₁) u (fun z => aBar.mulVec (u.grad z)))
+    (hψu : ∀ k, ∀ᵐ z ∂(volume.restrict (U ×ˢ Ioo t₀ t₁)), ψ k z = η z * u.grad z k)
+    (hw : ∀ᵐ z ∂(volume.restrict (U ×ˢ Ioo t₀ t₁)),
+      w.toFun z = parabolicTwoScaleExpansion ε η u.toFun u.grad φ z) :
+    parabolicResidualNorm U (Ioo t₀ t₁) w.toFun (fun z => (a (ε⁻¹ • z.1)).mulVec (w.grad z)) ≤
+      timeMeanL2 (Ioo t₀ t₁) (fun t => negativeSobolevOneNorm 2 U
+        (fun x => lemma84Source a aBar ε φ Dφ ψ (x, t))
+        (fun x => lemma84Field a aBar ε φ η ψ u.grad (x, t))) := by
+  set V := U ×ˢ Ioo t₀ t₁ with hV
+  have hUm : MeasurableSet U := hU.measurableSet
+  have hVm : MeasurableSet V := hUm.prod measurableSet_Ioo
+  have hVt : volume V ≠ ⊤ := by
+    rw [hV, Measure.volume_eq_prod, Measure.prod_prod]
+    exact ENNReal.mul_ne_top hUb.measure_lt_top.ne (by simp)
+  have : IsFiniteMeasure (volume.restrict V) := isFiniteMeasure_restrict.mpr hVt
+  have hΛ : ∀ x i j, |a x i j| ≤ Λ := fun x i j => abs_coefficient_entry_le a x i j
+  choose M hM using hψb
+  have hdt : ∀ k, AEStronglyMeasurable (fun z => PDE.parTimeDeriv (ψ k) z) (volume.restrict V) :=
+    fun k => aestronglyMeasurable_fderiv_apply_l84b hU (hψ k) (0, 1)
+  have hds : ∀ k i, AEStronglyMeasurable (fun z => PDE.parSpaceGrad (ψ k) z i)
+      (volume.restrict V) :=
+    fun k i => aestronglyMeasurable_fderiv_apply_l84b hU (hψ k) (PDE.basisVec i, 0)
+  -- the source
+  have hg : IntegrableOn (lemma84Source a aBar ε φ Dφ ψ) V := by
+    show Integrable (fun z => ∑ k : Fin d, (lemma84Corrector ε φ k z.1 * PDE.parTimeDeriv (ψ k) z -
+      dot (lemma84Flux a aBar ε Dφ k z.1) (PDE.parSpaceGrad (ψ k) z))) _
+    refine integrable_finsetSum _ fun k _ => Integrable.sub ?_ ?_
+    · exact integrableOn_fst_mul_l84b hUb hUm (locallyIntegrable_lemma84Corrector_l84b hd hφ hε k)
+        (hdt k) (fun z hz => (hM k z hz).1)
+    · show Integrable (fun z => ∑ i, lemma84Flux a aBar ε Dφ k z.1 i *
+        PDE.parSpaceGrad (ψ k) z i) _
+      refine integrable_finsetSum _ fun i _ => ?_
+      exact integrableOn_fst_mul_l84b hUb hUm
+        (locallyIntegrableOn_univ.mp ((hasWeakDivergence_lemma84Flux aBar hφ hε k).1 i))
+        (hds k i) (fun z hz => (hM k z hz).2 i)
+  -- the field
+  have hF : ∀ i, IntegrableOn (fun z => lemma84Field a aBar ε φ η ψ u.grad z i) V := by
+    intro i
+    have hgrad : ∀ j, Integrable (fun z => u.grad z j) (volume.restrict V) := fun j =>
+      (u.gradMemL2 j).integrable one_le_two
+    have hA : Integrable (fun z => (a (ε⁻¹ • z.1)).mulVec (u.grad z) i -
+        aBar.mulVec (u.grad z) i) (volume.restrict V) := by
+      simp only [Matrix.mulVec, dotProduct]
+      refine (integrable_finsetSum _ fun j _ => ?_).sub
+        (integrable_finsetSum _ fun j _ => (hgrad j).const_mul _)
+      exact integrable_bdd_mul_l84b (hgrad j) (aestronglyMeasurable_entry_l84b a hε hUb t₀ t₁ i j)
+        (ae_of_all _ fun z => hΛ _ i j)
+    have hη1 : ∀ z, |1 - η z| ≤ 1 := fun z =>
+      abs_le.mpr ⟨by linarith [(hη.2.1 z).2], by linarith [(hη.2.1 z).1]⟩
+    have hηm : AEStronglyMeasurable (fun z => 1 - η z) (volume.restrict V) :=
+      (continuous_const.sub (hη.1.continuous)).aestronglyMeasurable
+    have h1 := integrable_bdd_mul_l84b hA hηm (ae_of_all _ hη1)
+    have h2 : Integrable (fun z => ∑ k : Fin d, lemma84Corrector ε φ k z.1 *
+        (a (ε⁻¹ • z.1)).mulVec (PDE.parSpaceGrad (ψ k) z) i) (volume.restrict V) := by
+      refine integrable_finsetSum _ fun k _ => ?_
+      refine integrableOn_fst_mul_l84b hUb hUm (locallyIntegrable_lemma84Corrector_l84b hd hφ hε k)
+        ?_ (M := d * (Λ * M k)) (fun z hz => abs_mulVec_apply_le_l84b (fun i j => hΛ _ i j)
+          (fun j => (hM k z hz).2 j) i)
+      simp only [Matrix.mulVec, dotProduct]
+      exact Finset.aestronglyMeasurable_fun_sum _ fun j _ =>
+        (aestronglyMeasurable_entry_l84b a hε hUb t₀ t₁ i j).mul (hds k j)
+    have he : (fun z => lemma84Field a aBar ε φ η ψ u.grad z i) = fun z =>
+        -((1 - η z) * ((a (ε⁻¹ • z.1)).mulVec (u.grad z) i - aBar.mulVec (u.grad z) i)) -
+          ∑ k : Fin d, lemma84Corrector ε φ k z.1 *
+            (a (ε⁻¹ • z.1)).mulVec (PDE.parSpaceGrad (ψ k) z) i := by
+      funext z
+      simp only [lemma84Field, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul,
+        Finset.sum_apply]
+    rw [he]
+    exact h1.neg.sub h2
+  exact parabolicResidualNorm_le_of_source hd hUm hUsub measurableSet_Ioo hg hF fun ζ =>
+    lemma84_weak_identity hφ hε hU hψ u w hu hψu hw ζ
+
+end QSH
