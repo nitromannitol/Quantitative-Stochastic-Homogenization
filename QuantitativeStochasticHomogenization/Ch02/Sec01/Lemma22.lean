@@ -289,13 +289,12 @@ Lemma 2.1 (it is minus the minimizer of `μ(U, p)`) and (1.49). -/
 theorem coarseMatrix_mulVec_eq {p : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
     (hmax : IsDefectMaximizer a U p 0 v g) :
     (coarseMatrix a U).mulVec p = fun i => -⨍ x in U, (a x).mulVec (g x) i := by
-  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
   obtain ⟨u, gD, hD⟩ := exists_isDirichletMinimizer a hUb hU0 p
   have hM := (isDualMaximizer_zero a hUo hUb hne).isDefectMaximizer_sub hUb hU0 hD
   have hae := hmax.ae_eq hUb hU0 hM
   funext i
-  have hflux := hD.setAverage_flux_eq hU0 hU (unitVector i)
+  have hflux := hD.setAverage_flux_eq_of_isBounded hUb hU0 (unitVector i)
   rw [dot_unitVector_left] at hflux
   rw [← hflux]
   have hc : ⨍ x in U, (a x).mulVec (g x) i = ⨍ x in U, -dot (unitVector i) ((a x).mulVec (p + gD x)) := by
