@@ -1024,7 +1024,7 @@ and a union bound over them. The scale is `X' = √2 max(Z, 1)^{τ/s}` with
 `Z = sup_m X(m)/(1 + |m|)^γ`, `γ = (1 − s/τ)/2`; the rate is `μ = min(μ₀, 1)`. -/
 theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ)
     {C₀ μ₀ τ s : ℝ} (hC₀ : 0 < C₀) (hμ₀ : 0 < μ₀) (hs : 0 < s) (hsτ : s < τ) :
-    ∃ C μ Cs : ℝ, 0 < C ∧ 0 < μ ∧ 0 < Cs ∧
+    ∃ C μ Cs : ℝ, 0 < C ∧ 0 < μ ∧ μ = min μ₀ 1 ∧ 0 < Cs ∧
       ∀ (P : Measure (CoefficientField d Λ)), LawHypotheses P → ∀ S : HomogenizationData P,
         GaussianCorrectorRate P S τ C₀ μ₀ →
         ∃ X : CoefficientField d Λ → ℝ, OsBound P X s Cs ∧ ∀ᵐ a ∂P, 1 ≤ X a ∧
@@ -1067,7 +1067,7 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
   have hθm : 0 < θm := mul_pos (by positivity)
     (lt_max_of_lt_left (latticeSupScale_pos d hC₀))
   refine ⟨(2 : ℝ) ^ ((d : ℝ) / 2) * 4 * 2 * (Ag + Ab * W * E), μ, Real.sqrt 2 * θm ^ q,
-    by positivity, hμ0, by positivity, ?_⟩
+    by positivity, hμ0, rfl, by positivity, ?_⟩
   intro P hP S hrate
   have : IsProbabilityMeasure P := hP.1
   obtain ⟨X, -, hX⟩ := hrate
@@ -1319,7 +1319,10 @@ theorem exists_heatHessian_correctedFlux_rate (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ
                 C * t ^ (-(1 + μ / 2)) := by
     intro s hs hsd
     obtain ⟨hC, hμ⟩ := hCμ ((s + d) / 2) (by linarith) (by linarith)
-    exact heatHessian_correctedFlux_rate_of_gaussianRate hd (by linarith) hC hμ hs (by linarith)
+    obtain ⟨C, μ, Cs, h1, h2, -, h3, h4⟩ :=
+      heatHessian_correctedFlux_rate_of_gaussianRate (Λ := Λ) (τ := (s + d) / 2) hd
+        (by linarith) hC hμ hs (by linarith)
+    exact ⟨C, μ, Cs, h1, h2, h3, h4⟩
   choose! C μ Cs hC hμ hCs hmain using hfix
   refine ⟨C, μ, Cs, fun s hs hsd => ⟨hC s hs hsd, hμ s hs hsd, hCs s hs hsd⟩, fun P hP => ?_⟩
   obtain ⟨S, hS⟩ := hrate P hP
