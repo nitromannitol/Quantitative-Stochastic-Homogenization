@@ -384,7 +384,13 @@ theorem twoScaleFlux_bound_algebra {k0 c1 C1 C9 c3 ε Eα Eα1 : ℝ} (m : ℕ) 
 
 /-! ## Theorem 6.4 -/
 
-/-- **Theorem 6.4** (6.24), from Lemma 6.7 (6.27)-(6.29), the first bound (6.31) of Lemma 6.8 and
+/-- ROUTE DEVIATION (erratum E-b): (6.24) (AKM 15713) prints the right side
+`C ε^α X_{ε,p} ‖u‖_{W^{1+α,p}(ℝ^d)}`, but the proof (AKM 16108–16140) bounds the term
+`(a^ε − ā)∇(u − ζ_ε ∗ u)` of (6.28) by `C ε^α ‖u‖` with no factor `X_{ε,p}`; for a laminate with small
+period `X_{ε,p}` tends to `0` while this term does not (CORRESPONDENCE, Section 6.2). Replacement: the
+factor `1 + X_{ε,p}`, which is what the printed proof gives.
+
+**Theorem 6.4** (6.24), from Lemma 6.7 (6.27)-(6.29), the first bound (6.31) of Lemma 6.8 and
 Lemma 6.9 (6.34). -/
 theorem theorem_6_4_of_lemma_6_9 (h69 : lemma_6_9_statement) : theorem_6_4_statement := by
   classical

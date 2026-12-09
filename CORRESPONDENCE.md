@@ -856,7 +856,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   data (`QSH.CorrectorData a ā`: for each unit slope `e`, `φ_e ∈ H¹_loc` with `−∇·a(e + ∇φ_e) = 0`, and a
   skew `S_e` with entries in `H¹_loc` and `∇·S_e = a(e + ∇φ_e) − āe`, the identity (6.6)). The link with
   the random correctors (Lemma 6.1, Proposition 6.2) is a separate statement.
-- **Erratum (6.24), p. 252.** The right side is `C ε^α (1 + X_{ε,p}) ‖u‖_{W^{1+α,p}(ℝ^d)}`, not
+- **Erratum (6.24), p. 252** (route deviation, erratum E-b; `DEVIATIONS.md`). The right side is `C ε^α (1 + X_{ε,p}) ‖u‖_{W^{1+α,p}(ℝ^d)}`, not
   `C ε^α X_{ε,p} ‖u‖`: the book's proof (AKM 16108–16140) bounds the term `(a^ε − ā)∇(u − ζ_ε ∗ u)` of (6.28)
   by `C ε^α ‖u‖` with no factor `X_{ε,p}`. For the laminate `a = (1 + ½ sin(2πx₁/ℓ)) I` and
   `u = λ^{1+α} cos(2πx₁/λ) χ`, `λ = ℓε`, the left side is of order `λ^α` while `X_{ε,p} = O(ℓ)`, so the printed
@@ -903,13 +903,13 @@ data (`dirichletTwoScaleX`, `boundaryLayerZ`, `neumannTwoScaleX`); their stochas
 is the separate statement `section_6_3_stochastic_input_statement`, and the printed random forms with the rates (6.37) and
 (6.44) are `theorem_6_11_random_statement`, `lemma_6_13_random_statement` and `theorem_6_15_random_statement`.
 
-- **(6.56), a mistake in the book** (AKM 16592–16612). The pairing of `a^ε∇w^ε − ā∇u` with `z^ε ∈ H¹₀(U)` is bounded by
+- **(6.56), a mistake in the book** (AKM 16592–16612; route deviation, erratum E-a; `DEVIATIONS.md`). The pairing of `a^ε∇w^ε − ā∇u` with `z^ε ∈ H¹₀(U)` is bounded by
   the `H⁻¹(B₁)` norm, which needs `z^ε`, extended by `0`, to lie in `H¹₀(B₁)`, that is `U ⊆ B₁`. For `U = B₂` and `u`
   supported in `B₂ \ B̄_{3/2}` the right side vanishes for small `ε` (then `w^ε`, built from `ζ_ε ∗ ∇u`, also vanishes on `B₁`)
   while `z^ε` does not. The minimal fix keeps the proof: `F^ε` of
   (6.28) is bounded in `L²(U)` as in the proof of Theorem 6.4, with `X_{ε,p}` taken on `U` (`twoScaleXOn U`), and
   `‖∇z^ε‖_{L²(U)} ≤ ‖F^ε‖_{L²(U)}` (`estimate_6_56_statement`).
-- **Erratum (6.24)** (Section 6.2 above): the factor `1 + X_{ε,p}` in `dirichletTwoScaleX`, `neumannTwoScaleX` and
+- **Erratum (6.24)** (Section 6.2 above; route deviation, erratum E-b; `DEVIATIONS.md`): the factor `1 + X_{ε,p}` in `dirichletTwoScaleX`, `neumannTwoScaleX` and
   `estimate_6_56_statement`. The rate (6.37) is unchanged, since `1 + X_{ε,p} ≤ O_s(C|log ε|^{1/2})` (`d = 2`) or
   `O_{2+δ}(C)` (`d > 2`); Lemma 6.13 is not affected.
 - **`α ≤ 1`** (the print: `α ∈ (0, ∞)` in Theorem 6.11 and Lemmas 6.13, 6.14). The proof of Theorem 6.11 starts "without
@@ -947,11 +947,15 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   `‖∇u‖` and `‖ζ_ε ∗ ∇²u‖` on the layer. For radii `r > 1` (the radius `3R + 3ε√d/2` can pass `1`) the norm on the layer is
   bounded by the norm on `ℝ^d` and `1 ≤ r^γ`; for `γ = 0` Lemma 6.14 is not used.
 - **Theorem 6.11 and (6.52), the proofs** (`theorem_6_11`, `estimate_6_52`, `Ch06/Sec03/Estimate652.lean`,
-  `Ch06/Sec03/Theorem611.lean`, `Ch06/Sec03/Theorem611Final.lean`): the book's Steps 1–3. (6.52): `v^ε − T_ε ∈ H¹₀(U)`, the
-  pairing of `a^ε∇v^ε` with it vanishes, so `‖∇v^ε‖ ≤ Λ‖∇T_ε‖`, then Lemma 6.13. Theorem 6.11: `v^ε` from the existence result
-  (`1 ≤ Λ` follows from the ellipticity of `a`), `z^ε = u^ε + v^ε − w^ε ∈ H¹₀(U)`, (6.52), (6.56) and the Poincaré inequality in
-  `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form waits on the stochastic input of Section 6.3.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  `Ch06/Sec03/Estimate656.lean`, `Ch06/Sec03/Theorem611.lean`, `Ch06/Sec03/Theorem611Final.lean`): the book's Steps 1–3.
+  (6.52), the book's Step 1 (variational formulation): `T_ε ∈ (w^ε − u) + H¹₀(U)`, and the variational principle
+  `‖∇v^ε‖² ≤ ∫∇v^ε·a^ε∇v^ε ≤ ∫∇T_ε·a^ε∇T_ε ≤ Λ‖∇T_ε‖²` (the energy expanded by the symmetry of `a`, the pairing of
+  `a^ε∇v^ε` with `∇v^ε − ∇T_ε` vanishing, ellipticity), so `‖∇v^ε‖ ≤ Λ^{1/2}‖∇T_ε‖ ≤ Λ‖∇T_ε‖`, then Lemma 6.13. (6.56), the
+  book's Step 2: testing with `z^ε = u^ε + v^ε − w^ε ∈ H¹₀(U)`, ellipticity, Cauchy–Schwarz and division by `‖∇z^ε‖`; route
+  deviation, errata E-a (the pairing through `‖F^ε‖_{L²(U)}`, not `H⁻¹(B₁)`) and E-b (the factor `1 + X_{ε,p}`), see
+  `DEVIATIONS.md`. Theorem 6.11: `v^ε` from the existence result (`1 ≤ Λ` follows from the ellipticity of `a`), (6.52), (6.56)
+  and the Poincaré inequality in `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form waits on the stochastic input of
+  Section 6.3.
 - **Theorem 6.15, the energy step** (`Ch06/Sec03/Theorem615Energy.lean`): with `z = u^ε − w^ε` tested in the weak form,
   `a^ε∇w^ε − ā∇u = F^ε + rowDiv M` (the skew field `M` of `SkewFluxRepresentation.lean`), split by the cutoff `η` of (6.41);
   the row divergence of the skew, compactly supported `(1 − η)M` pairs to `0` with `∇z`, so
@@ -960,6 +964,8 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   above, the bound of `F^ε` in `L²(U)` by `C ε^α (1 + X_{ε,p}(U))‖u‖`, and the layer bound of `η rowDiv M + M∇η` by
   `boundaryLayerBound` of the flux layer norm and of `1 + X²_ε` (the computation of Lemma 6.13 with `φ` replaced by `S` and `|∇φ|`
   by `1 + |∇φ|`, from (6.6) and `|ā| ≤ Λ`); the two summands of `neumannTwoScaleX`.
+  Route deviation, erratum E-a (the pairing through `‖F^ε‖_{L²(U)}`, not `H⁻¹(B₁)`) and route deviation, erratum E-b (the
+  factor `1 + X_{ε,p}` of (6.24)); `DEVIATIONS.md`.
 - **(6.37), `d = 2`, `α = 1/2`**: the interval brackets are not in the text source. The statement puts `α = 1/2` in the first
   line, `ε^α |log ε|^{1/2}` (`dirichletTwoScaleRate`), which is what the proof gives (AKM 16572–16580: at `α = 1/2` the term
   `ε^α X_{ε,p}` of (6.56) is `ε^{1/2}|log ε|^{1/2}` by (6.25)). If the print puts `α = 1/2` in the second line, the claimed
@@ -1710,6 +1716,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   the markers of the frozen files, since each frozen file is imported by the modules of its proof.
 
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
+
+- **Remark D.6, local statements** (`AppD/RemarkD6Statements.lean`; approved by lc-coord, batch b8). `sobolevNormOn` and
+  `negativeSobolevNormBall` are the norms (B.3)/(B.4) on `B₁`, unnormalized, summed over multi-indices (a factor `C(α, d)` from
+  the book's sum over words). The class of `u` in (D.26)-(D.28) is narrower than all distributions in `W^{-α,p}(B₁)`: `u` is a
+  function in `L^p(Ψ)` (it covers the functions `f_ε` of Section 4.6, which is the use). (D.28) is stated for every `α > 0`, as
+  printed. (D.27) takes `C` after `α`, as printed.
 
 - **Lemma D.4** (`lemmaD4`). The maximal function `maximalFunction f` is the centered maximal
   function over the open Euclidean balls, with values in `[0, ∞]`; it is lower semicontinuous
@@ -2935,19 +2947,19 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 - (7.18): the text source loses the exponents; they are read as `L^{p/2}`, as in (7.4) and as the proof's `f, g ∈ L^p` needs.
 - Proposition 7.3: the matrix norm is the operator norm, the conclusion is an inequality in `[0, ∞]` (the print's
   "`∇u ∈ L^p(B_{1/2})`" is its finiteness), and `W^{-1,p}` is the normalized norm of Definition B.4.
-- Print errors in the proofs, harmless: (E1, 17558) `½ Id ≤ a₀ ≤ 2 Id` holds only for `Λ ≤ 3/2`, so the constants depend on
-  `Λ`, as (7.17) does; (E2, 17550-17556) `‖F‖_{L^p} ≤ ‖∇·(a∇u)‖_{W^{-1,p}}` holds with a constant `C(d)` (Remark B.6); (E3,
-  17571-17582) the testing identity has the wrong sign on the `F` term; (E4) the proof of Lemma 7.6 applies Lemma 7.2 to `f`
+- Print errors in the proofs, harmless: (E1, 17558) not an error: the text source loses the letter `Λ`, and the print reads
+  `½ Id ≤ a₀ ≤ 2Λ Id`, true for `δ₀ ≤ 1/2` and `Λ ≥ 1` (`a₀ ≤ (Λ + ½) Id`); (E2, 17550-17556) `‖F‖_{L^p} ≤ ‖∇·(a∇u)‖_{W^{-1,p}}` holds with a constant `C(d)` (Remark B.6); (E3,
+  17571-17582) the testing identity has the wrong sign on the `F` term (corrected in the freezing step); (E4) the proof of Lemma 7.6 applies Lemma 7.2 to `f`
   defined on `B_{1/2}` only, with the hypotheses at centres in `B_{1/2}` (the gap of Lemma 7.2 above), filled by `lemma_7_2_ball`
   on balls `B_{1/4}(z)` and a cover of `B_{1/2}`; (E5, 17830) "fix `s ∈ [1, 2)`" where the statement has `s ∈ (0, 2)`; nothing
   in the argument needs `s ≥ 1`.
 - Routes: Proposition 7.3 and (7.17) by the book's (Lemma 7.2, and (3.7) after a change of variables), not through the
   Calderón-Zygmund or Schauder estimates of the elliptic regularity library.
 - **Proposition 7.3** (`proposition_7_3`, `Ch07/Sec01/Proposition73.lean`): the book's route. If the `W̲^{-1,p}` norm is finite,
-  Remark B.6 writes `∇·(a∇u) = ∇·H` with `‖H‖_{L̲^p(B_1)} ≤ C(d)‖∇·(a∇u)‖_{W̲^{-1,p}(B_1)}` (E2); on every `B_{2r}(x) ⊆ B_1` the
+  Remark B.6 writes `∇·(a∇u) = ∇·H` with `‖H‖_{L̲^p(B_1)} ≤ C(d)‖∇·(a∇u)‖_{W̲^{-1,p}(B_1)}` (route deviation, erratum E2: the book prints the constant 1, Remark B.6 gives `C(U, d)`; see DEVIATIONS.md); on every `B_{2r}(x) ⊆ B_1` the
   frozen solution gives (7.6) with `q = ∞` by (7.17) and (7.7) with `δ` replaced by `3 · 2^d δ`; Lemma 7.2 (`lemma_7_2_ball`,
-  `R = 1`) concludes. `δ₀ = min(1/2, δ_L/(3 · 2^d))`, with `δ_L` the constant of Lemma 7.2.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  `R = 1`) concludes, applied to the scalar functions `f = |∇u|`, `f_{x,r} = |∇u_{x,r}|`, `g = |H|` (the book: the vector
+  fields; the hypotheses for the vector fields imply those for their lengths by `||ξ| - |η|| ≤ |ξ - η|`). `δ₀ = min(1/2, δ_L/(3 · 2^d))`, with `δ_L` the constant of Lemma 7.2.
 - **Theorem 7.1, the coarsened maximal function against the variable mollification**
   (`exists_coarsenedMaximalFunction_le_mul_maximalFunction_variableMollifierConv`,
   `exists_normalizedLqNorm_coarsenedMaximalFunction_le`, `Ch07/Sec01/MaximalMollified.lean`): for a positive 2-Lipschitz `ρ`,
@@ -2994,9 +3006,12 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 - **(7.17)** (`constantCoefficient_gradient_bound`, `constantCoefficient_gradient_bound_half`,
   `Ch07/Sec01/ConstantGradientBound.lean`): with `M Mᵀ = a₀`, the function `v ∘ M` is weakly harmonic and the pointwise bound
   (3.7) for `k = 1` applies on the ellipsoids `M B_{r/(2√Λ)}`, which cover `B_r(x)` inside `B_{2r}(x)`.
-- **The freezing step of Proposition 7.3** (`exists_frozen_solution`, `Ch07/Sec01/Prop73Freeze.lean`): the energy estimate
-  with absolute constants for `δ ≤ 1/2`; the ellipticity of `a₀`, `(1 − δ) ≤ a₀ ≤ Λ + δ`, is used on the left in place of the
-  book's absorption of `δ‖∇u_{x,r}‖` (E1, E3).
+- **The freezing step of Proposition 7.3** (`exists_frozen_solution`, `Ch07/Sec01/Prop73Freeze.lean`): the book's route
+  (17571-17599). Testing the two equations with `u − u_{x,r}` and subtracting gives the identity with `a` on the left (sign of
+  the `F` term corrected, E3), bounded below by the ellipticity of `a`; Young's inequality gives
+  `‖∇u − ∇u_{x,r}‖ ≤ δ‖∇u_{x,r}‖ + ‖F‖`; the triangle inequality and the reabsorption of `δ‖∇u_{x,r}‖` for `δ ≤ 1/2` give
+  `‖∇u_{x,r}‖ ≤ 2(‖∇u‖ + ‖F‖)` and `‖∇u − ∇u_{x,r}‖ ≤ 2δ‖∇u‖ + 2‖F‖` (exported with the constants 4 and 3). The ellipticity of
+  `a₀`, `(1 − δ) ≤ a₀ ≤ Λ + δ`, is used where the book uses it: for the existence of `u_{x,r}` (and in (7.17)).
 - **The coarsened maximal function** (`Ch07/Sec01/CoarsenedMaximal.lean`): lower semicontinuity for an upper semicontinuous
   scale, `M_0 = M`, monotonicity and the volume comparison `M_ε f ≤ (ρ/ε)^d M_ρ f` for `ε ≤ ρ`, and `ζ_ε ∗ f ≤ C(d) M_ε f`.
 
@@ -3096,7 +3111,9 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **E5 ((7.47), `d = 2`, `α ≤ 1/q`), minor.** The proof's (7.51) gives `R(ε)^β = ε^β |log ε|^{β/2}`, not `ε^β`. Since the
   binding constraint is then the strict `β < 1/p + α - 1/q`, running the proof with some `β' ∈ (β, 1/p + α - 1/q)` absorbs
   the logarithm, so (7.47) holds as printed. Where (7.46) allows `β ≤ 1/p - 1/q`, the exponent fed to Lemma 6.14 is
-  `≤ 0` and the trivial bound replaces it; the deterministic form takes `γ ∈ [0, 1/q]`.
+  `≤ 0` and the trivial bound replaces it; the deterministic form takes `γ ∈ [0, 1/q]`. For `d > 2` the random form runs
+  Lemma 6.14 at the printed exponent `β − 1/p + 1/q` (18488-18491), clamped at `0`; the slack `β'` is used only for `d = 2`
+  (`exists_lpBoundaryLayer_rate`, `Ch07/Sec03/RandomForms.lean`).
 - **E4 ((7.39), `d = 2`, `α = 1/p`), ambiguity of the extracted text.** The brackets of (7.39) are lost in the extraction (as
   those of (6.37)). The statement puts `α = 1/p` in the first line (`ε^α |log ε|^{1/2}`): the proof's term `ε^α X_{ε,p'}` is
   of that order there, larger than the second line's `ε^{1/p} |log ε|^{1/(2p)}`. To be checked against the printed page.
@@ -3121,7 +3138,23 @@ Statements approved by the coordinator after an independent review. Book lines a
   second mollification (`exists_eLpNorm_mollifierConv_indicator_sq_mul_mollifierConv_le`,
   `exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le`, `Ch07/Sec03/LocalTwoScaleBounds.lean`): the norms
   `‖ζ_ε ∗ (1_L |f ζ_ε ∗ g|²)‖_{L^{p/2}}` and `‖ζ_ε ∗ (1_L |f ∇(ζ_ε ∗ g)|²)‖_{L^{p/2}}` bounded with the lattice norm of `f` at
-  the exponent `qp/(q-p)`, by Lemma 6.9 on the pieces of mesh `ε/2`, Hölder over the pieces and bounded overlap.
+  the exponent `qp/(q-p)`, by the print's route: Lemma 6.9 on `B_{κε}(z) ∩ L` at every centre `z` (`κ = 2` for 7.17, `κ = 1`
+  for 7.18), Hölder's inequality over the centres and Jensen's inequality for the local norms (Fubini over the centres);
+  difference of form: the integral over the centres of the local lattice norms is compared with the lattice norm `X_{ε,p'}`
+  of the approved statements (`DEVIATIONS.md`). With these,
+  `proposition_7_17` (`Ch07/Sec03/Proposition717.lean`: the pointwise bound of `F^ε`, Young's inequality for the mollifier and Lemma 6.8
+  at the exponent `q` for the first term (print slip E2: `W^{α,q}` for the printed `W^{α,p}`; form: steps (7.45), (6.25) and
+  `Z` of the deterministic statement, `DEVIATIONS.md`), the second-mollification bound for the corrector term) and `lemma_7_18`
+  (`Ch07/Sec03/Lemma718.lean`: (7.50) squared on the inner layer, the second-mollification bounds on the layer, the layer norms at `p'`
+  and Lemma 6.14 with `β = γ`; `q = ∞` included). Theorem 7.16 (`theorem_7_16_of_proposition_7_17_lemma_7_18`,
+  `Ch07/Sec03/Theorem716.lean`; `theorem_7_16`, `Theorem716Final.lean`) by the book's proof, with (7.58)-(7.60) a route deviation,
+  erratum 7.16-(7.58)-(7.59) (`exists_maximal_le_t716`: (7.58'), (7.59'), (7.60') in the printed grouping with the energy terms
+  `‖F^ε‖²_{L̲²(U)}`, `‖∇T^ε‖²_{L̲²(U)}` kept, then all terms to the scale `ε`; see DEVIATIONS.md); two points the print leaves tacit:
+  `F^ε ∈ L²(U + B_1)` (needed for Theorem 7.7 and for the mollification on `U`) follows from (6.35) at the exponent `q` when the right
+  side of (7.41) is finite, and Proposition 7.17 is applied with `V = U` (its corrector norm on `U + B_1` is at most the one on `U + B_2`
+  in `Y_ε`).
+  Differences of form (lc-chk3, 8 Dec, ra01 items 1 and 3; DEVIATIONS.md): Theorem 7.7 cited in its global deterministic form, as
+  quoted at 18593; Proposition 7.17 applied on `V = U` in place of the printed `B_2`.
 
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
@@ -3219,6 +3252,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   `u` (Lemmas 8.4 and 8.6, 19303-19309 and 19446-19453).
 - **`U ⊆ □₀`** instead of the print's `U ⊆ B_{1/2}` (stronger, with the same proof; as Theorem 2.18).
 - **E5 (Hölder step of Lemmas 8.4 and 8.6, 19305 and 19450).** The set is `{η ≠ 1}`, not `{η = 1}` (possibly an extraction artifact).
+- **The constant of the Hölder step (lc-chk3, 8 Dec, ra04 F9).** The printed `C(δ, d, Λ)` of Lemmas 8.4 and 8.6 must depend on `U`
+  (and `I`) through `|{η ≠ 1}| ≤ |I||U \ U_{2r}| + 4r²|U|`; difference of form (DEVIATIONS.md).
 - **E6 (flux identity of Lemma 8.6, 19424).** The term is `(1 - η)(a^ε - ā)∇u`.
 - **E7 (Lemma 8.6, the `L²` bound of `w^ε - u`, 19398).** `‖w^ε - u‖_{L²} ≤ C‖∇w^ε - ∇u‖_{L²(I; H⁻¹(U))}` does not hold with `C`
   independent of `r` (for `g ∈ H¹₀(U)`, `‖∇g‖_{H⁻¹(U)} ≤ √d‖g - (g)_U‖`, which is `O(r^{1/2})` for a cutoff); the proof bounds the

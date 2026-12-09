@@ -635,7 +635,7 @@ theorem lintegral_ofReal_mul_sq_le {w a b : Vec d → ℝ} (hw : Measurable w) (
           ← ENNReal.rpow_mul]
         norm_num
 
-theorem lintegral_ofReal_euclideanHeatKernel {t : ℝ} (ht : 0 < t) :
+theorem lintegral_ofReal_euclideanHeatKernel_appD {t : ℝ} (ht : 0 < t) :
     ∫⁻ z : Vec d, ENNReal.ofReal (euclideanHeatKernel t z) = 1 := by
   rw [← lintegral_enorm_euclideanHeatKernel ht]
   refine lintegral_congr fun z => ?_
@@ -645,7 +645,7 @@ theorem lintegral_ofReal_euclideanHeatKernel {t : ℝ} (ht : 0 < t) :
 theorem lintegral_ofReal_euclideanHeatKernel_sub {t : ℝ} (ht : 0 < t) (x : Vec d) :
     ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel t (x - y)) = 1 := by
   rw [lintegral_sub_left_eq_self (fun z => ENNReal.ofReal (euclideanHeatKernel t z)) x,
-    lintegral_ofReal_euclideanHeatKernel ht]
+    lintegral_ofReal_euclideanHeatKernel_appD ht]
 
 /-- **The pointwise bound of Step 2, before (D.9)**:
 `t^k |∇^{k+1} v(t, x)|² ≤ C (g_k(t, ·) ∗ a_ε)(x) (Φ(t, ·) ∗ W_ε(t/2))(x)` with
@@ -697,7 +697,7 @@ theorem heatGradSq_succ_pointwise_le (m : ℕ) :
     intro j u
     have hlist : List.ofFn (Fin.cons j u : Fin (m + 1) → Fin d) = j :: List.ofFn u := by
       simp [List.ofFn_succ]
-    rw [hlist, kconv_heatKernelDeriv_cons hψ hcψ ht j (List.ofFn u) x]
+    rw [hlist, kconv_heatKernelDeriv_cons_heatSmooth hψ hcψ ht j (List.ofFn u) x]
     have htm : t ^ m = (Real.sqrt t ^ m) ^ 2 := by
       rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt ht.le]
     rw [htm, ← mul_pow, ofReal_sq_eq_enorm_sq, ← integral_const_mul]
@@ -1046,7 +1046,7 @@ theorem lintegral_heatDissipationTotal_le {ψ : Vec d → ℝ} (hψ : ContDiff �
         simp_rw [ENNReal.ofReal_mul (euclideanHeatKernel_nonneg ht.le _)]
         rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top,
           lintegral_sub_right_eq_self (fun z => ENNReal.ofReal (euclideanHeatKernel t z)) y,
-          lintegral_ofReal_euclideanHeatKernel ht, one_mul]
+          lintegral_ofReal_euclideanHeatKernel_appD ht, one_mul]
     _ = 2 * ∫⁻ s in Ioi 0, ∫⁻ y, ENNReal.ofReal (dissipation q ε s ψ y) :=
         lintegral_Ioi_comp_half fun s => ∫⁻ y, ENNReal.ofReal (dissipation q ε s ψ y)
     _ ≤ 2 * ∫⁻ x, ‖ψ x‖ₑ ^ q := by
@@ -1054,7 +1054,7 @@ theorem lintegral_heatDissipationTotal_le {ψ : Vec d → ℝ} (hψ : ContDiff �
         exact lintegral_dissipation_le hψ hcψ hε hq1 hq2
 
 /-- **Lemma D.4** in the form `∫ (C₀ M f)^q ≤ C₀^q c^q ∫ |f|^q`. -/
-theorem lintegral_maximalFunction_rpow_le {ψ : Vec d → ℝ} {q : ℝ} (hq1 : 1 < q)
+theorem lintegral_maximalFunction_rpow_le_appD {ψ : Vec d → ℝ} {q : ℝ} (hq1 : 1 < q)
     (hψq : MemLp ψ (ENNReal.ofReal q) volume) {C₀ : ℝ} (hC₀ : 0 ≤ C₀) :
     ∫⁻ x, (ENNReal.ofReal C₀ * maximalFunction ψ x) ^ q ≤
       ENNReal.ofReal (C₀ ^ q * maximalConstant d (ENNReal.ofReal q) ^ q) * ∫⁻ x, ‖ψ x‖ₑ ^ q := by
@@ -1240,7 +1240,7 @@ theorem lintegral_heatSquare_rpow_le_of_le_two (m : ℕ) {q : ℝ} (hq1 : 1 < q)
       have hM1 : ∫⁻ x in Metric.ball (0 : Vec d) n, (ENNReal.ofReal C₀ * maximalFunction ψ x) ^ q ≤
           ENNReal.ofReal L * I :=
         (setLIntegral_le_lintegral _ _).trans
-          (hLdef ▸ hIdef ▸ lintegral_maximalFunction_rpow_le hq1 hψq hC₀0)
+          (hLdef ▸ hIdef ▸ lintegral_maximalFunction_rpow_le_appD hq1 hψq hC₀0)
       have hH1 := lintegral_rpow_mul_rpow_le (volume.restrict (Metric.ball (0 : Vec d) n)) hq0 hq2
         (hMxm.pow_const q).aemeasurable hBm.aemeasurable
       have hH2 := lintegral_rpow_mul_rpow_le (volume.restrict (Metric.ball (0 : Vec d) n)) hq0 hq2

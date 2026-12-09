@@ -115,7 +115,10 @@ private theorem eLpMeanNormOn_ball_le_two_pow_prop73 (x : Vec d) {r : ℝ} (hr :
 
 /-! ## Proposition 7.3 -/
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the freezing step: testing with `u − u_{x,r}`, ellipticity of `a`, Young against `∇u_{x,r}` and reabsorption of `δ‖∇u_{x,r}‖` (AKM 17571-17599) replaced by the identity with `a₀` on the left, Young with `δ` against `∇u` and absorption of the Young term (`Prop73Freeze.lean`); the printed step is correct.
+/-- ROUTE DEVIATION (erratum E2): AKM 17555 prints `‖F‖_{L^p(B_1)} ⩽ ‖∇·(a∇u)‖_{W^{-1,p}(B_1)}` with
+constant 1, citing Remark B.6; Remark B.6 gives only a constant `C(U, d)`, since the norm of Definition B.4
+includes the zero-order term. Here `remark_B_6` gives `C₁(d)` (`U = B_1`), absorbed in the constant of (7.16),
+whose dependence on `d, Λ, p` is unchanged.
 
 **Proposition 7.3** (7.16), in the form of `proposition_7_3_statement`. -/
 theorem proposition_7_3 : proposition_7_3_statement := by
