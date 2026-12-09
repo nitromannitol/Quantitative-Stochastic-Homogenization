@@ -169,7 +169,7 @@ theorem propIter_mat_limit {M : ℕ → Mat d} {b : ℕ → ℝ} (hb : Tendsto b
       simp only [Matrix.mulVec_smul, Matrix.sub_mulVec, smul_sub]
     rw [hv, euclideanSq_smul] at h2
     have h3 := sq_apply_le_euclideanSq' ((M m - M n).mulVec (unitVector j)) i
-    rw [mulVec_unitVector_apply, Matrix.sub_apply] at h3
+    rw [mulVec_unitVector_apply_entry, Matrix.sub_apply] at h3
     linarith
   have hcauchy : ∀ i j : Fin d, CauchySeq fun m => M m i j := by
     intro i j

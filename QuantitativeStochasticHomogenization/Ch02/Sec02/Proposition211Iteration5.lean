@@ -85,7 +85,7 @@ theorem propIter_eq_of_dot_eq {A B : Mat d} (hA : A.transpose = A) (hB : B.trans
   have h2 := h (unitVector i)
   have h3 := h (unitVector j)
   simp only [hdot, Matrix.mulVec_add, add_dotProduct, dotProduct_add, hdu,
-    mulVec_unitVector_apply] at h1 h2 h3
+    mulVec_unitVector_apply_entry] at h1 h2 h3
   have sA := congrFun (congrFun hA i) j
   have sB := congrFun (congrFun hB i) j
   rw [Matrix.transpose_apply] at sA sB
@@ -110,7 +110,7 @@ theorem propIter_limit_entries {M : ℕ → Mat d} {L : Mat d} {b : ℕ → ℝ}
     simp only [Matrix.mulVec_smul, Matrix.sub_mulVec, smul_sub]
   rw [hv, euclideanSq_smul] at h2
   have h3 := sq_apply_le_euclideanSq' ((L - M n).mulVec (unitVector j)) i
-  rw [mulVec_unitVector_apply, Matrix.sub_apply] at h3
+  rw [mulVec_unitVector_apply_entry, Matrix.sub_apply] at h3
   have h4 := hN n hn
   rw [Real.dist_eq, abs_sub_comm]
   exact abs_lt_of_sq_lt_sq (by linarith) hε.le
