@@ -10,11 +10,9 @@ Section 8.2, the energy argument in the proof of Lemma 8.5. Let `I = (t₀, t₁
 let `∂ₜz = ∇·G` weakly with `G ∈ L²(U × I; ℝ^d)`.
 
 * `parabolicDirichletZero_flux_pairing_nonpos_statement`: `∫_{U × I} G · ∇z ≤ 0`, the weak form of
-  `∫_I ⟨∂ₜz, z⟩ = ½ ‖z(t₁)‖²_{L²(U)} ≥ 0`;
-* `integral_euclideanSq_grad_le_of_flux_pairing_nonpos`: the first lines of the printed proof of
-  Lemma 8.5: if moreover `|∇z|² ≤ (G - F) · ∇z` almost everywhere (the case `G = a∇z + F` with
-  `a ≥ Id`), then `∫_{U × I} |∇z|² ≤ -∫_{U × I} F · ∇z`; the bound by the `L²(I; H⁻¹(U))` norm and
-  the Poincaré inequality are the next lines of that proof;
+  `∫_I ⟨∂ₜz, z⟩ = ½ ‖z(t₁)‖²_{L²(U)} ≥ 0`, proved in `Ch08/Sec02/FluxPairingSign.lean`
+  (`parabolicDirichletZero_flux_pairing_nonpos`, by Steklov averages), where the first lines of
+  the printed proof of Lemma 8.5 (`integral_euclideanSq_grad_le_of_flux_pairing_nonpos`) also are;
 * `integral_slice_mul_eq_neg_integral_flux`: for `ζ ∈ C¹_c(U)` and `t ∈ I`,
   `∫_U z(t) ζ = -∫_{t₀}^t ∫_U G · ∇ζ`, the weak slice identity of Section 8.1 from the initial
   time, through the zero initial trace.
@@ -30,7 +28,9 @@ namespace QSH
 variable {d : ℕ}
 
 /-- **The sign of `∫_I ⟨∂ₜz, z⟩`** for `z ∈ H¹_par,⊔(I × U)`: if `∂ₜz = ∇·G` weakly with
-`G ∈ L²`, then `∫_{U × I} G · ∇z ≤ 0`. This is the weak form of `∫_I ⟨∂ₜz, z⟩ ≥ 0`. -/
+`G ∈ L²`, then `∫_{U × I} G · ∇z ≤ 0`. This is the weak form of `∫_I ⟨∂ₜz, z⟩ ≥ 0`; the integral
+exists, `G` and `∇z` being in `L²(U × I)`. Proved as `parabolicDirichletZero_flux_pairing_nonpos`
+in `Ch08/Sec02/FluxPairingSign.lean`. -/
 def parabolicDirichletZero_flux_pairing_nonpos_statement : Prop :=
   ∀ (d : ℕ) (U : Set (Vec d)), IsOpen U → ∀ t₀ t₁ : ℝ, t₀ < t₁ →
   ∀ (z : PDE.ParH1Function U (Ioo t₀ t₁)) (G : Vec d × ℝ → Vec d),
@@ -45,44 +45,6 @@ private theorem integrable_dot_of_memLp {α : Type*} [MeasurableSpace α] {μ : 
     Integrable (fun w => dot (f w) (g w)) μ := by
   unfold dot
   exact integrable_finsetSum _ fun i _ => (hf i).integrable_mul (hg i)
-
-/-- **The first lines of the proof of Lemma 8.5** (AKM, Section 8.2): for `z ∈ H¹_par,⊔(I × U)`
-with `∂ₜz - ∇·a∇z = ∇·F` weakly, written `∂ₜz = ∇·G` with `G = a∇z + F`, and `a ≥ Id`, written
-`|∇z|² ≤ (G - F) · ∇z` almost everywhere,
-`∫ |∇z|² ≤ ∫ ∇z · a∇z ≤ ∫ z (∂ₜ - ∇·a∇) z = -∫ F · ∇z`, in weak form. The middle inequality is
-`∫_I ⟨∂ₜz, z⟩ ≥ 0`, the hypothesis `hsign`. -/
-theorem integral_euclideanSq_grad_le_of_flux_pairing_nonpos
-    (hsign : parabolicDirichletZero_flux_pairing_nonpos_statement) {U : Set (Vec d)}
-    (hU : IsOpen U) {t₀ t₁ : ℝ} (ht : t₀ < t₁) (z : PDE.ParH1Function U (Ioo t₀ t₁))
-    {G F : Vec d × ℝ → Vec d}
-    (hG : ∀ i, MemLp (fun w => G w i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)))
-    (hF : ∀ i, MemLp (fun w => F w i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)))
-    (hz : IsParabolicDirichletZero U t₀ t₁ z.toFun z.grad)
-    (hsol : IsParabolicFluxSolution U (Ioo t₀ t₁) z G)
-    (hell : ∀ᵐ w ∂(volume.restrict (U ×ˢ Ioo t₀ t₁)),
-      euclideanSq (z.grad w) ≤ dot (G w - F w) (z.grad w)) :
-    ∫ w in U ×ˢ Ioo t₀ t₁, euclideanSq (z.grad w) ≤
-      -∫ w in U ×ˢ Ioo t₀ t₁, dot (F w) (z.grad w) := by
-  have h0 := hsign d U hU t₀ t₁ ht z G hG hz hsol
-  have hiG := integrable_dot_of_memLp hG z.gradMemL2
-  have hiF := integrable_dot_of_memLp hF z.gradMemL2
-  have hiz : Integrable (fun w => euclideanSq (z.grad w))
-      (volume.restrict (U ×ˢ Ioo t₀ t₁)) :=
-    integrable_dot_of_memLp z.gradMemL2 z.gradMemL2
-  have hpt : ∀ᵐ w ∂(volume.restrict (U ×ˢ Ioo t₀ t₁)),
-      euclideanSq (z.grad w) ≤ dot (G w) (z.grad w) - dot (F w) (z.grad w) := by
-    filter_upwards [hell] with w hw
-    have e1 : dot (G w - F w) (z.grad w) = dot (G w) (z.grad w) - dot (F w) (z.grad w) := by
-      unfold dot
-      rw [← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring
-    rw [e1] at hw
-    exact hw
-  have hint : ∫ w in U ×ˢ Ioo t₀ t₁, euclideanSq (z.grad w) ≤
-      ∫ w in U ×ˢ Ioo t₀ t₁, (dot (G w) (z.grad w) - dot (F w) (z.grad w)) :=
-    integral_mono_ae hiz (hiG.sub hiF) hpt
-  rw [integral_sub hiG hiF] at hint
-  linarith
 
 /-- **The weak slice identity from the initial time** for `z ∈ H¹_par,⊔(I × U)` with
 `∂ₜz = ∇·G`: for `ζ ∈ C¹_c(U)` and `t ∈ I`, `∫_U z(t) ζ = -∫_{t₀}^t ∫_U G · ∇ζ`. -/
