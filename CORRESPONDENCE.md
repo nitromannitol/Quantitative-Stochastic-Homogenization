@@ -3447,7 +3447,16 @@ Statements approved by the coordinator after an independent review. Book lines a
   (`coarseMatrix`, `coarseStar`, `coarseStarInv`). The identities (10.42) and (10.43) are printed for
   every `X`, `X*`; they hold for `X* = 0` and `X = 0` respectively (as (2.13) and (2.14) in Lemma 2.2),
   since in general the average of `S(·, U, X, X*)` is `A*(U)⁻¹X* - X`.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+- Lemma 10.10, (10.41): as in Lemma 2.2 Step 2 (AKM 3709-3729). `J` is quadratic (`doubleJ_add_smul`);
+  by (2.6), i.e. Lemma 10.7, `μ = J(·, 0)` and `μ* = J(0, ·)` (`doubleMu_eq_doubleJ`,
+  `doubleMuStar_eq_doubleJ`) are quadratic, and `A(U)`, `A*(U)⁻¹` are defined as the symmetric matrices
+  with `μ(U, X) = ½X·A(U)X` and `μ*(U, X*) = ½X*·A*(U)⁻¹X*`: their polarizations (`polarBlockMat`,
+  `doubleMu_eq_half_coarseMatrix`, `doubleMuStar_eq_half_coarseStarInv`); `A*(U)` is the inverse of
+  `A*(U)⁻¹`. (10.41) (`lemma_10_10_quadratic`) is then (2.6). The matrices equal those of the
+  coarse-graining library (`coarseMatrix_eq_coarseBlockMatrix`,
+  `coarseStarInv_eq_coarseStarredBlockMatrixInv`, `coarseStar_eq_coarseStarredBlockMatrix`), from
+  which their positive definiteness is taken (`lemma_10_10_posDef`). Lemma 10.7 precedes Lemma 10.10
+  in the import order.
 - Lemma 10.10, (10.45) and (10.46): as in Lemma 2.2 Step 1 (AKM 3664-3708). (10.45)
   (`lemma_10_10_firstVariation`): `S + tT ∈ S(U)` (`isResponseField_add_smul`) is a competitor, its value
   is that of `S` plus `t ⨍(−T·AS − X·AT + X*·T) − ½t² ⨍T·AT`, so the linear coefficient vanishes. The
@@ -3476,9 +3485,13 @@ Statements approved by the coordinator after an independent review. Book lines a
   proved as (2.14) (`average_dot_eq_of_isResponseMaximizer_zero`): (2.18)-(2.19) and (10.41) give
   `⨍S(0, X*)·AS(0, E) = E·A*(U)⁻¹X*`, and (10.45) for `S(0, E)` tested with `S(0, X*)` gives
   `⨍E·S(0, X*)`. Erratum 10.42-10.43 (approved, lc-coord, 8 Dec 21:03Z): the printed identities are
-  stated for every `X, X*`; they hold at `X* = 0` and `X = 0`. (10.42) at `X* = 0` still comes from the
-  general form; the printed (2.13), from (1.49) and Lemma 2.1, is pending.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  stated for every `X, X*`; they hold at `X* = 0` and `X = 0`. (10.42) at `X* = 0` is proved as (2.13)
+  (AKM 3744-3745), from (1.49) and Lemma 2.1: `S(·, U, X, 0) = −S₀` for the minimizer `S₀` of
+  `μ(U, X)` (`isResponseMaximizer_zero_sub_of_isMuMinimizer`: Lemma 10.7, second statement, with the
+  maximizer `0` of `μ*(U, 0)`, then uniqueness), and (1.49) `⨍_U Y·AS₀ = Y·A(U)X`
+  (`average_pairing_eq_of_isMuMinimizer`: polarization `Y·A(U)X = ⨍S₀(Y)·AS₀(X)`
+  (`blockVecDot_coarseMatrix_eq_average`) and the first variation of `S₀(X)` tested with `S₀(Y) − Y`,
+  as in Step 1 of the proof of Proposition 1.10).
 - Lemma 10.13: `lemma_10_13`, for the same partitions as (10.44), with weights `|Uᵢ|/|U|`; it is
   (10.46) applied on each cell to the restriction of the maximizer of `U`.
 - Lemma 10.12, (10.50): `lemma_10_12`, with `|·|` the Frobenius norm of `2d×2d` matrices
