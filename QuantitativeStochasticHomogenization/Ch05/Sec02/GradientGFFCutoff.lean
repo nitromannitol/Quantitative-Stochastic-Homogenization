@@ -1,5 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec02.ConstantCoefficientGreenSteps
 import QuantitativeStochasticHomogenization.Ch05.Sec02.VectorWhiteNoiseMajorant
+import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
+import QuantitativeStochasticHomogenization.Ch03.Sec04.CoordinateNormBound
 
 /-!
 # Proposition 5.21: the cut-off projection `χ_r P_ā` on tests
@@ -17,6 +19,8 @@ makes `f ↦ χ_r P_ā f` a continuous linear map of vector tests and `∇_r` a 
   `‖x‖ ≤ S`, from the local integrability of the kernel `∇Γ_ā`.
   These three are the "standard estimates for the Poisson equation" behind
   `f ∈ C_c^∞ ⟹ P_ā f ∈ C^∞`.
+* `euclideanCutoff r = χ_r`: the Euclidean cutoff (`χ ≡ 1` on `B₁`, `χ ≡ 0` outside `B₂`,
+  Euclidean balls), from Mathlib's `ContDiffBump` on `EuclideanSpace ℝ (Fin d)`.
 * `cutoffPotentialGradCLM`: `g ↦ χ_r ∂_i u_{g e_j}` as a continuous linear map of tests;
   `cutoffProjection`: `f ↦ χ_r P_ā f` on vector tests (`cutoffProjection_apply`);
   `cutoffGradientField w f = W(χ_r P_ā f)`, the field `∇_r`, and
@@ -31,6 +35,71 @@ noncomputable section
 namespace QSH.WhiteNoise
 
 variable {d : ℕ}
+
+/-! ## The Euclidean cutoff `χ` -/
+
+/-- Mathlib's smooth bump on `EuclideanSpace ℝ (Fin d)`, equal to `1` on the Euclidean ball of
+radius `1` and to `0` outside the Euclidean ball of radius `2`. -/
+def euclideanCutoffBump (d : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin d)) :=
+  ⟨1, 2, one_pos, one_lt_two⟩
+
+/-- **The cutoff of the proof of Proposition 5.21**: `χ ∈ C_c^∞(ℝ^d)`, `0 ≤ χ ≤ 1`, `χ ≡ 1` on
+`B₁`, `χ ≡ 0` outside `B₂` (Euclidean balls), and `χ_r = χ(r⁻¹ ·)`. -/
+def euclideanCutoff (r : ℝ) (x : Vec d) : ℝ :=
+  euclideanCutoffBump d ((EuclideanSpace.equiv (Fin d) ℝ).symm (r⁻¹ • x))
+
+private theorem norm_equiv_symm_eq (x : Vec d) :
+    ‖(EuclideanSpace.equiv (Fin d) ℝ).symm x‖ = euclideanNorm x := by
+  rw [euclideanNorm_eq_norm_toLp]
+  rfl
+
+private theorem norm_le_euclideanNorm' (v : Vec d) : ‖v‖ ≤ euclideanNorm v :=
+  (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => by
+    rw [Real.norm_eq_abs]
+    exact coordinate_abs_le_euclideanNorm v i
+
+theorem contDiff_euclideanCutoff (r : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (euclideanCutoff (d := d) r) :=
+  (euclideanCutoffBump d).contDiff.comp
+    ((EuclideanSpace.equiv (Fin d) ℝ).symm.contDiff.comp (contDiff_const_smul r⁻¹))
+
+theorem euclideanCutoff_nonneg (r : ℝ) (x : Vec d) : 0 ≤ euclideanCutoff r x :=
+  (euclideanCutoffBump d).nonneg
+
+theorem euclideanCutoff_le_one (r : ℝ) (x : Vec d) : euclideanCutoff r x ≤ 1 :=
+  (euclideanCutoffBump d).le_one
+
+private theorem norm_equiv_symm_smul {r : ℝ} (hr : 0 < r) (x : Vec d) :
+    ‖(EuclideanSpace.equiv (Fin d) ℝ).symm (r⁻¹ • x)‖ = r⁻¹ * euclideanNorm x := by
+  rw [map_smul, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hr), norm_equiv_symm_eq]
+
+/-- `χ_r ≡ 1` on the Euclidean ball `|x| ≤ r`. -/
+theorem euclideanCutoff_eq_one {r : ℝ} (hr : 0 < r) {x : Vec d} (hx : euclideanNorm x ≤ r) :
+    euclideanCutoff r x = 1 := by
+  refine (euclideanCutoffBump d).one_of_mem_closedBall ?_
+  rw [Metric.mem_closedBall, dist_zero_right, norm_equiv_symm_smul hr]
+  change r⁻¹ * euclideanNorm x ≤ 1
+  rw [inv_mul_le_iff₀ hr, mul_one]
+  exact hx
+
+/-- `χ_r ≡ 0` outside the Euclidean ball `|x| < 2r`. -/
+theorem euclideanCutoff_eq_zero {r : ℝ} (hr : 0 < r) {x : Vec d} (hx : 2 * r ≤ euclideanNorm x) :
+    euclideanCutoff r x = 0 := by
+  refine (euclideanCutoffBump d).zero_of_le_dist ?_
+  rw [dist_zero_right, norm_equiv_symm_smul hr]
+  change 2 ≤ r⁻¹ * euclideanNorm x
+  rw [le_inv_mul_iff₀ hr]
+  linarith
+
+/-- `χ_r ≡ 0` where `‖x‖ ≥ 2r` for the sup norm of `Vec d`, since `‖x‖ ≤ |x|`. -/
+theorem euclideanCutoff_eq_zero_of_norm {r : ℝ} (hr : 0 < r) {x : Vec d} (hx : 2 * r ≤ ‖x‖) :
+    euclideanCutoff r x = 0 :=
+  euclideanCutoff_eq_zero hr (hx.trans (norm_le_euclideanNorm' x))
+
+theorem hasCompactSupport_euclideanCutoff {r : ℝ} (hr : 0 < r) :
+    HasCompactSupport (euclideanCutoff (d := d) r) := by
+  refine HasCompactSupport.intro (isCompact_closedBall (0 : Vec d) (2 * r)) fun x hx => ?_
+  rw [Metric.mem_closedBall, dist_zero_right, not_le] at hx
+  exact euclideanCutoff_eq_zero_of_norm hr hx.le
 
 /-! ## Iterated coordinate derivatives (fill) -/
 
@@ -246,7 +315,7 @@ theorem exists_abs_constantCoefficientPotential_le_near (R S : ℝ) :
 omit hd hsym ha in
 /-- `χ_r ∂_i u_{g e_j}`. -/
 def cutoffPotentialGrad (a : Mat d) (r : ℝ) (i j : Fin d) (g : Vec d → ℝ) : Vec d → ℝ :=
-  fun x => scaledCutoff r x *
+  fun x => euclideanCutoff r x *
     coordinateDerivative i (constantCoefficientPotential a fun y => g y • unitVector j) x
 
 omit hd hsym ha in
@@ -262,7 +331,7 @@ theorem hasCompactSupport_smul_unitVector {g : Vec d → ℝ} (hgc : HasCompactS
 theorem contDiff_cutoffPotentialGrad (r : ℝ) (i j : Fin d) {g : Vec d → ℝ}
     (hg : ContDiff ℝ (⊤ : ℕ∞) g) (hgc : HasCompactSupport g) :
     ContDiff ℝ (⊤ : ℕ∞) (cutoffPotentialGrad a r i j g) :=
-  (contDiff_scaledCutoff r).mul (contDiff_coordinateDerivative
+  (contDiff_euclideanCutoff r).mul (contDiff_coordinateDerivative
     (contDiff_constantCoefficientPotential hd hsym ha (contDiff_smul_unitVector hg j)
       (hasCompactSupport_smul_unitVector hgc j)) i)
 
@@ -271,7 +340,7 @@ theorem cutoffPotentialGrad_eq_zero {r : ℝ} (hr : 0 < r) (i j : Fin d) (g : Ve
     {x : Vec d} (hx : x ∉ Metric.closedBall (0 : Vec d) (2 * r)) :
     cutoffPotentialGrad a r i j g x = 0 := by
   rw [Metric.mem_closedBall, dist_zero_right, not_le] at hx
-  simp [cutoffPotentialGrad, scaledCutoff_eq_zero hr hx.le]
+  simp [cutoffPotentialGrad, euclideanCutoff_eq_zero_of_norm hr hx.le]
 
 theorem cutoffPotentialGrad_add (r : ℝ) (i j : Fin d) {f g : Vec d → ℝ}
     (hf : ContDiff ℝ (⊤ : ℕ∞) f) (hfc : HasCompactSupport f)
@@ -319,10 +388,10 @@ theorem exists_norm_iteratedFDeriv_cutoffPotentialGrad_le {r : ℝ} (hr : 0 < r)
         ∀ x : Vec d, ‖x‖ ≤ 2 * r →
           ‖iteratedFDeriv ℝ k (cutoffPotentialGrad a r i j g) x‖ ≤ C * B := by
   obtain ⟨c, hc0, hc⟩ := exists_abs_constantCoefficientPotential_le_near hd hsym ha R (2 * r)
-  have hχb : ∀ l : ℕ, ∃ b, ∀ x, ‖iteratedFDeriv ℝ l (scaledCutoff (d := d) r) x‖ ≤ b :=
-    fun l => ((contDiff_scaledCutoff r).continuous_iteratedFDeriv
+  have hχb : ∀ l : ℕ, ∃ b, ∀ x, ‖iteratedFDeriv ℝ l (euclideanCutoff (d := d) r) x‖ ≤ b :=
+    fun l => ((contDiff_euclideanCutoff r).continuous_iteratedFDeriv
       (by exact_mod_cast le_top)).bounded_above_of_compact_support
-        ((hasCompactSupport_scaledCutoff hr).iteratedFDeriv l)
+        ((hasCompactSupport_euclideanCutoff hr).iteratedFDeriv l)
   choose b hb using hχb
   refine ⟨∑ l ∈ Finset.range (k + 1), (k.choose l : ℝ) * |b l| * ((d : ℝ) ^ (k - l) * c),
     Finset.sum_nonneg fun l _ => by positivity, ?_⟩
@@ -373,10 +442,10 @@ theorem exists_norm_iteratedFDeriv_cutoffPotentialGrad_le {r : ℝ} (hr : 0 < r)
         ring
   calc ‖iteratedFDeriv ℝ k (cutoffPotentialGrad a r i j g) x‖
       ≤ ∑ l ∈ Finset.range (k + 1), (k.choose l : ℝ) *
-          ‖iteratedFDeriv ℝ l (scaledCutoff (d := d) r) x‖ * ‖iteratedFDeriv ℝ (k - l)
+          ‖iteratedFDeriv ℝ l (euclideanCutoff (d := d) r) x‖ * ‖iteratedFDeriv ℝ (k - l)
             (coordinateDerivative i (constantCoefficientPotential a fun y => g y • unitVector j))
               x‖ :=
-        norm_iteratedFDeriv_mul_le (contDiff_scaledCutoff r) hD x (by exact_mod_cast le_top)
+        norm_iteratedFDeriv_mul_le (contDiff_euclideanCutoff r) hD x (by exact_mod_cast le_top)
     _ ≤ ∑ l ∈ Finset.range (k + 1), (k.choose l : ℝ) * |b l| * ((d : ℝ) ^ (k - l) * c * B) :=
         Finset.sum_le_sum fun l _ => mul_le_mul (mul_le_mul_of_nonneg_left
           ((hb l x).trans (le_abs_self _)) (Nat.cast_nonneg _)) (hDb (k - l) (by omega))
@@ -467,7 +536,7 @@ private theorem testFunction_finsetSum_apply {ι : Type*} (s : Finset ι) (φ : 
 
 theorem cutoffProjection_apply {r : ℝ} (hr : 0 < r) (f : Fin d → NoiseTest d) (i : Fin d)
     (x : Vec d) :
-    cutoffProjection hd hsym ha hr f i x = scaledCutoff r x *
+    cutoffProjection hd hsym ha hr f i x = euclideanCutoff r x *
       coordinateDerivative i (constantCoefficientPotential a fun y k => f k y) x := by
   have hF : ∀ j, ContDiff ℝ (⊤ : ℕ∞) fun y => f j y • unitVector (d := d) j := fun j =>
     contDiff_smul_unitVector (f j).contDiff j
