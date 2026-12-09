@@ -74,4 +74,56 @@ theorem exists_eLpNorm_heatSelectedGradient_unitBall_le (d : ℕ) :
   rw [heq]
   exact (eLpNorm_sub_le (by norm_num)).trans (add_le_add hfirst hsecond)
 
+/-- **Step 1 of Lemma 6.1 for a heat-selected gradient** (AKM 15426-15440): every component of a
+heat-selected gradient is bounded on `B₁` by the small-time bounds and the `L²(B₁)` norms of the
+time integrals over `t > 1` of `|∂_k∂ᵢΦ_t * g_j|` and `|∂_k∂ⱼΦ_t * g_i|`. The heat formula is split
+at `t = 1` only. -/
+theorem exists_eLpNorm_heatSelectedGradient_unitBall_le_largeTime (d : ℕ) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧
+      ∀ {g : Vec d → Vec d} {G : Fin d → Fin d → Vec d → Vec d},
+        HeatFormulaHypotheses g → IsHeatSelectedFluxGradient g G →
+        ∀ {M : ℝ}, 0 ≤ M →
+          (∀ k x, euclideanNorm x ≤ 1 →
+            Integrable (fun y => euclideanHeatKernel 4 (x - y) * |g y k|) ∧
+              ∫ y, euclideanHeatKernel 4 (x - y) * |g y k| ≤ M) →
+          ∀ i j k : Fin d,
+            eLpNorm (fun x => G i j x k) 2 (volume.restrict (ball 0 1)) ≤
+              (2 * eLpNorm (fun y => g y j) 2 (volume.restrict (ball 0 2)) +
+                ENNReal.ofReal (C₀ * M) * volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) +
+                eLpNorm (fun x => ∫⁻ t in Ioi 1,
+                  ‖heatHessianConv t i k (fun y => g y j) x‖ₑ) 2
+                  (volume.restrict (ball 0 1))) +
+              (2 * eLpNorm (fun y => g y i) 2 (volume.restrict (ball 0 2)) +
+                ENNReal.ofReal (C₀ * M) * volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) +
+                eLpNorm (fun x => ∫⁻ t in Ioi 1,
+                  ‖heatHessianConv t j k (fun y => g y i) x‖ₑ) 2
+                  (volume.restrict (ball 0 1))) := by
+  obtain ⟨C₀, hC₀, hwin⟩ := exists_eLpNorm_heatHessianWindow_le_add_largeTime d
+  refine ⟨C₀, hC₀, ?_⟩
+  intro g G hg hG M hM hgauss i j k
+  let μ : Measure (Vec d) := volume.restrict (ball 0 1)
+  have hdiag : Tendsto (fun n : ℕ => (n, n)) atTop (atTop : Filter (ℕ × ℕ)) :=
+    tendsto_atTop_diagonal
+  have hconv := ((hG i j k 0).2.2.2).comp hdiag
+  have hmeasure : TendstoInMeasure μ
+      (fun n x => iteratedHeatGradientTruncation g n n i j k x) atTop
+      (fun x => G i j x k) := by
+    apply tendstoInMeasure_of_tendsto_eLpNorm_of_ne_top (p := 2) (by norm_num) (by norm_num)
+    simpa [μ, Pi.sub_def, Function.comp_def] using hconv
+  apply eLpNorm_le_of_tendstoInMeasure ?_ hmeasure
+    (fun n => by simpa [μ] using ((hG i j k 0).2.1 n n).aestronglyMeasurable)
+  filter_upwards with n
+  have hT : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := one_le_natCast_succ n
+  have hfirst := hwin (hg.measurable j) (hg.memLp_ball j 2) (hg.moments j) hM (hgauss j)
+    (natCast_succ_inv_pos n) (natCast_succ_inv_le_one n) hT i k
+  have hsecond := hwin (hg.measurable i) (hg.memLp_ball i 2) (hg.moments i) hM (hgauss i)
+    (natCast_succ_inv_pos n) (natCast_succ_inv_le_one n) hT j k
+  have heq : (fun x => iteratedHeatGradientTruncation g n n i j k x) =
+      heatHessianTruncation n n i k (fun y => g y j) -
+        heatHessianTruncation n n j k (fun y => g y i) := by
+    funext x
+    exact hg.truncation_eq n n i j k x
+  rw [heq]
+  exact (eLpNorm_sub_le (by norm_num)).trans (add_le_add hfirst hsecond)
+
 end QSH

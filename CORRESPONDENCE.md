@@ -1161,8 +1161,16 @@ Proofs so far:
   determines the majorant before the unit slope and the given first-order and flux
   correctors. For each such choice, one almost-sure event bounds the normalized
   unit-ball `L²` norm of every entry gradient of the given flux corrector. The proof
-  combines a local flux bound, Gaussian averaging and the pairing estimate beyond the
-  random radius.
+  follows Step 1 as printed (AKM 15426-15440): the heat formula (6.7) is split at `t = 1`
+  only. The times `t < 1` are bounded by the local flux bound. The times `t ≥ 1` are bounded
+  by `∫_{t>1} |∂ᵢ∂ⱼΦ_t * g_k| dt ≤ O_{2+δ}(C)`, from the `O_{2+δ}` branch of (6.11) and
+  Lemma A.4 in time (`exists_osBound_eLpNorm_heatHessian_largeTime`), then Lemma A.4 over
+  `B₁` for the square. The majorant precedes the slope and the correctors: it is built from
+  the correctors of the basis slopes, and for a unit slope `e` the flux `a(e + ∇φ_e)` is
+  almost surely the combination `Σ_m e_m a(e_m + ∇φ_{e_m})`, by the uniqueness of the
+  corrector gradient (`Corrector.ae_grad_eq`) (filled gap, forced by the order of the
+  quantifiers in the statement). Assembly:
+  `exists_fluxCorrector_gradient_component_bound_largeTime`.
 - Lemma 6.1, (6.9). For `d ≥ 2`, `Λ > 1`, and `0 < s < 2`,
   `QSH.exists_fluxCorrector_gradient_gaussian_decay` bounds the Euclidean norm of the
   radius-`r` Gaussian convolution of each entry gradient by `O_s(C r^{-d/2})`. The
