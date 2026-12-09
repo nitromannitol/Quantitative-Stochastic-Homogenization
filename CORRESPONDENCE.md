@@ -3478,6 +3478,10 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   exchanged, `‖∇_x G(·, x)‖_{L̲²(B_r(y))} ≤ C|y − x|^{1−d}`, which is what "by symmetry" proves. It is not rewritten as
   `∇_y G(x, ·)`, because `G` of (8.50) is not symmetric in `d = 2`. In (8.57) the print's `B_r(y) × B_{r'}(y)` is read
   as `B_r(x) × B_{r'}(y)`.
+- **Proof of (8.61)-(8.62)** (`Ch08/Sec05/HeatKernelLayerCake.lean`, `heatKernel_layerCake`, commit `945c4f86`): as
+  printed (Lemma 8.19, Step 1, AKM 20376-20423). The steps are the layer cake, the change of variables
+  `λ = exp(−βr²/4)`, Fubini, and the bound of the integral over `r ∈ [0, 1]` by the one over `[1, 2]`. The constants are
+  `C(β, d)` and `C'(β, d) = (1 + e^β)C`.
 
 ## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
 
@@ -3511,6 +3515,18 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - `HasHeatAverage` for the heat averages of the correctors;
   - `Integrable` for the Duhamel integrands of `Q` and `v`;
   - `MemLp` with every `L̲²` bound.
+- **The facts on `P̄`** (`Ch08/Sec06/HomogenizedHeatKernel.lean`): filled gap (direct computation). The print states
+  (8.45)-(8.46) without proof ("Note that", AKM 19869-19881). In the proof of Lemma 8.24 it asserts the display
+  `max_{k ≤ 3} t^k|∇^kP̄|² exp(α|x|²/2t) ≤ C t^{−d} exp(−(Λ⁻¹ − α)|x|²/4t)` with "C(α, d, Λ)" (AKM 20942-20953). The
+  module's parts:
+  - the calculus of `Ch09/HomogenizedKernel.lean`;
+  - the third derivatives `∂_i∂_j∂_kP̄`;
+  - the coordinate bounds `t^{k/2}|∂^kP̄| ≤ C t^{−d/2} exp(−α'|x|²/4t)` at `α' = (Λ⁻¹ + α)/2`, then squared.
+
+  The constants depend on `(α, d, Λ)` only and are chosen before the matrix (`∃ C, ∀ A, …`). Their source is the
+  explicit constant `(4π)^{−d/2} m!/ε^m`, `ε = (Λ⁻¹ − α)/4`, of the Gaussian absorption. This was a rework after
+  audit ra81. Form: `|∇^kP̄|` is stated per coordinate (equivalent up to `d^{k/2}`), and the display at `x` stands
+  for the print's `x − y`.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
