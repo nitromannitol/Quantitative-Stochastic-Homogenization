@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectedAffine
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorLinearCombination
 
 /-!
-# Lemma 3.17: the steps (3.88) and (3.86)
+# Lemma 3.17: the steps of (3.88)
 
 The deterministic steps of the proof of (3.88) from statement `(i)₁` of Theorem 3.8. Fix `r` and
 apply `(i)₁` to `u := ℓ_e + φ_e - (φ_e)_{B_r} ∈ A₁`, which gives `p = c + q·x ∈ Ā₁` with
@@ -27,7 +27,12 @@ open Lemma415Energy
 
 /-- **The slope in `(i)₁` for the corrected affine function.** If `φ` has sublinear oscillation
 and `‖ℓ_e + φ - m - (c + q·x)‖_{L̲²(B_R)} ≤ A R^{-δ} ‖c + q·x‖_{L̲²(B_R)}` for every `R ≥ X`, then
-`q = e`. -/
+`q = e`.
+
+FORM (checked lc-chk3, qa-0r24b): the book defines `φ_e` through the bijection of Lemma 3.16
+(AKM 6937-6946), so there `p = ℓ_e + c` by definition; the library's `Corrector` carries the
+characterization (membership in `A₁`, sublinearity) instead, and `q = e` is derived here by the
+book's uniqueness argument for that bijection. -/
 theorem slope_eq_of_approx {φ : Vec d → ℝ}
     (hφ : ∀ R : ℝ, 0 < R → MemLp φ 2 (volume.restrict (ball 0 R)))
     (hsub : Tendsto (fun R : ℝ => R⁻¹ * Real.sqrt (ballOscillation φ R)) atTop (𝓝 0))
@@ -121,7 +126,10 @@ theorem slope_eq_of_approx {φ : Vec d → ℝ}
 
 /-- **(3.88) at one radius.** If `|e| = 1`, `m = (φ)_{B_r}`, `A r^{-δ} ≤ ½` and
 `‖ℓ_e + φ - m - (c + e·x)‖_{L̲²(B_r)} ≤ A r^{-δ} ‖c + e·x‖_{L̲²(B_r)}`, then
-`‖φ - (φ)_{B_r}‖_{L̲²(B_r)} ≤ 2 A r^{-δ} r`. -/
+`‖φ - (φ)_{B_r}‖_{L̲²(B_r)} ≤ 2 A r^{-δ} r`.
+
+The bound `|c| ≤ ‖u - p‖` and the absorption once `A r^{-δ} ≤ ½` are a fill of the printed
+one-line step, as the print's `H` in (3.43). -/
 theorem sqrt_ballOscillation_le_of_approx {φ : Vec d → ℝ} {e : Vec d} {r m c A δ : ℝ}
     (he : euclideanNorm e = 1) (hr : 0 < r) (hφ : MemLp φ 2 (volume.restrict (ball 0 r)))
     (hm : m = ⨍ y in ball 0 r, φ y) (hA : 0 ≤ A) (hε : A * r ^ (-δ) ≤ 1 / 2)

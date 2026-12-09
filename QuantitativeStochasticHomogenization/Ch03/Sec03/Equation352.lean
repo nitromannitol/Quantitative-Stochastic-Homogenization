@@ -361,7 +361,8 @@ theorem dirichletApproximation (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
 Proposition 3.2, chosen before `s`) such that, for every `s ∈ (0, d)`, above a random
 scale `X ≤ O_s(C)`, for almost every coefficient field, every `k`, every `r ≥ X` and every
 `q ∈ Ā_k`, there is a weak solution `u` of `-∇·(a∇u) = 0` in `B_r` with
-`‖u - q‖_{L̲²(B_r)} ≤ C_k r^{-α(d - s)} ‖q‖_{L̲²(B_r)}`. -/
+`‖u - q‖_{L̲²(B_r)} ≤ C_k r^{-α(d - s)} ‖q‖_{L̲²(B_r)}`. This is a stronger form of (3.52): the
+exponent is the explicit `α(d - s)`, with `α` chosen before `s`; `equation_3_52` follows from it. -/
 theorem equation_3_52_exponent (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
     ∃ α : ℝ, 0 < α ∧ ∀ s : ℝ, 0 < s → s < d →
       ∃ (C : ℕ → ℝ) (CX : ℝ), 0 < CX ∧ (∀ k, 0 ≤ C k) ∧
