@@ -2893,6 +2893,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - (9.73): "`T, C ≥ C̄`" is read as both `T ≥ C̄` and `C ≥ C̄`, as its proof uses. Lemma 9.14 includes the
   differentiability of `t ↦ m(t, y)`, which "`∂_t m`" presupposes. Definition 9.16 takes `T ∈ [1, ∞]`.
 - Lemma 9.19: `(∂_t − ∇·a∇)K` is paired with `P` in weak form (the correctors are only `H¹_loc`).
+- Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved; inputs open ((9.73), Lemma 9.15, (9.66),
+  (9.70), Proposition E.1, `parabolicGreenFunction_unique_statement`, b19 `measurableCorrectors_statement`). The proof is the end of
+  the printed one (AKM.txt 24197-24204): base case `S(T₀, C)` (FILL: the book cites Nash–Aronson (E.7) for `P` only; `K` is bounded
+  by (9.70) for `Q` and Lemma 9.15 for `K − Q`), induction by (9.73) to `S(∞, C)`, then (9.62) with the triangle inequality, (9.66)
+  and (9.71). The statement of Theorem 9.12 has no corrector; b19 supplies `φ_{e_k}` with jointly measurable potentials
+  (`theorem_9_12_of_correctors` takes them as a parameter).
 - Lemma 9.17: `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement` (`Ch09/Sec02/Lemma917Of.lean`),
   printed step proved; inputs open (Lemma 9.15), so Lemma 9.17 is not complete until Lemma 9.15 is. The proof is the
   printed one (AKM.txt 23396-23507): (9.76) from `∫P = 1` and (9.60)-(9.61); Taylor's theorem for `P̄(s, · − x)` at

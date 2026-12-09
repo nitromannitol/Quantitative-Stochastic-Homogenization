@@ -410,7 +410,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`) |
+| Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `theorem_9_12_of`, `Ch09/Sec02/Theorem912Of.lean`; inputs open: (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1, uniqueness of the parabolic Green function, and the library statement b19 `measurableCorrectors_statement`; not complete until they are) |
 | Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; `d = 2` restated by erratum C913-d2: the random additive constant `c(y)`, `greenConstant2`) |
 | Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`) |
 | Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`) |

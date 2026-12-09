@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma917Of
 import QuantitativeStochasticHomogenization.AppE.Statements
+import QuantitativeStochasticHomogenization.Ch09.Sec02.MeasurableCorrectors
 
 /-!
 # Theorem 9.12 from the induction step (9.73): the end of the printed proof
@@ -17,6 +18,7 @@ the estimates (9.66) and (9.71) and the validity of S(∞, C, σ, α)."
 (`lemma_9_15_statement`, which is (9.71)), (9.66), (9.70), the Nash–Aronson estimate (E.7)
 (`propositionE1_statement`) and the uniqueness of the parabolic Green function give the bound (9.51)
 for every law and every family of first-order correctors `φ_{e_k}` with measurable potentials.
+`theorem_9_12_of`: with correctors from `measurableCorrectors_statement` (batch b19), Theorem 9.12.
 Printed step proved; inputs open.
 -/
 
@@ -300,5 +302,22 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
       _ ≤ _ * (dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
             Real.exp (-α * euclideanSq (x - y) / (4 * t))) := mul_le_mul_of_nonneg_right hcoef hW
       _ = _ := by ring
+
+/-- **Theorem 9.12** (AKM.txt 22920-22936; proof AKM.txt 24197-24204): printed step proved; inputs
+open: (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1, the uniqueness of the parabolic Green
+function, and the correctors with jointly measurable potentials of batch b19, which supply the
+`φ_{e_k}` of `S(T, C, σ, α)` and (9.59) (`theorem_9_12_of_correctors`). -/
+theorem theorem_9_12_of (h973 : induction_9_73_statement)
+    (h915 : lemma_9_15_statement) (h966 : estimate_9_66_statement)
+    (h970 : estimate_9_70_statement) (hE1 : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ →
+      propositionE1_statement d Λ)
+    (huniq : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → parabolicGreenFunction_unique_statement d Λ)
+    (hcorr : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → measurableCorrectors_statement d Λ) :
+    theorem_9_12_statement := by
+  intro d hd Λ hΛ σ hσ α hα
+  obtain ⟨C, hC⟩ := theorem_9_12_of_correctors h973 h915 h966 h970 hE1 huniq d hd Λ hΛ σ hσ α hα
+  refine ⟨C, fun P G DxG DyG hdata t ht x y => ?_⟩
+  obtain ⟨φ, hφ⟩ := hcorr d hd Λ hΛ P hdata.law
+  exact hC P G DxG DyG φ hdata hφ t ht x y
 
 end QSH
