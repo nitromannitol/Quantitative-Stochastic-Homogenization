@@ -8,9 +8,9 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem46Localization
 # Theorem 9.1 from Lemmas 9.2, 9.5, 9.7, 9.8 and 9.10
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 9.1, AKM.txt 22829–22891. The printed proof is written out step by step;
-its inputs are open: Lemmas 9.2, 9.5, 9.7, 9.8 and 9.10 (`lemma_9_2_statement`, …) and the
-regularity of the solution of (9.1) (`semigroupSolution_regular_statement`, batch b16).
+proof of Theorem 9.1, AKM.txt 22829–22891. Printed step proved; inputs open (b16:
+`semigroupSolution_regular_statement`, the regularity of the solution of (9.1), obligation card
+c54; Lemmas 9.2, 9.5, 9.7, 9.8 and 9.10, `lemma_9_2_statement`, …).
 
 ## ROUTE TABLE
 
@@ -20,7 +20,7 @@ regularity of the solution of (9.1) (`semigroupSolution_regular_statement`, batc
 | (9.49) from Lemma 9.5 (22840–22845) | `step48`, `h95` | same |
 | (9.50) from Lemma 9.2 (22846–22850) | `abs_le_of_essSup_le`, `step48` | same; the `L^∞` bound at every `x` by continuity (b16) |
 | Lemma 9.8 at `t₁ = t`, `t₂ = 2t` (22853–22860) | `step48`, `h98` | same |
-| Lemma 9.10 at each `t′ ∈ (t, 2t)` (22861–22866) | `step48`, `h910`, `gradient_heatKernel_comp_sub` | same |
+| Lemma 9.10 at each `t′ ∈ (t, 2t)` (22861–22866) | `step48`, `h910`, `gradient_comp_sub` | same |
 | the `t′`-integral, Lemma A.4 (22861–22866) | `osBound_integral` | same |
 | `S(T, K, σ)` for the first term, (9.48) (22867–22875) | `step48` | same |
 | Step 2: base from Lemma 9.7, induction on (9.48), Lemma 9.5 (22876–22891) | `theorem_9_1_of` | difference of form: base at `T = 4` |

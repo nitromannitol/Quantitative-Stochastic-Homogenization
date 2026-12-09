@@ -2882,6 +2882,19 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
 
+## Section 9.1: Theorem 9.1 and Lemma 9.5 from their inputs (`Ch09/Sec01/Theorem91Of.lean`, `Ch09/Sec01/Lemma95Of.lean`)
+
+- `theorem_9_1_of`: printed step proved; inputs open: `semigroupSolution_regular_statement` (b16, obligation card c54),
+  `lemma_9_2_statement`, `lemma_9_5_statement`, `lemma_9_7_statement`, `lemma_9_8_statement`, `lemma_9_10_statement`.
+  Step 1 is (9.48) (`step48`, Lemma A.4 as `osBound_integral` over the window `[t, 2t]`); Step 2 starts the recursion at
+  `T = 4` from Lemma 9.7 instead of `T = 1` (difference of form: Step 1 needs `t ≥ 1` and `t′/2 ≥ 1`); exponents
+  `σ ≤ 1` come from `σ = 3/2` by `AEOsBound.mono_exponent`.
+- `lemma_9_5_of`: printed step proved; inputs open: `semigroupSolution_regular_statement` (b16, obligation card c54),
+  `propositionE1_statement` (Proposition E.1), `lemma_9_2_statement`, `lemma_9_6_statement`. The first equality of
+  (9.29), `u(2t, x) = ∫ u(t, y) P(t, x, y) dy` (AKM.txt 22091–22100), is stated without proof in the book: filled gap,
+  `SemigroupRegularity.semigroupSolution_semigroup` (from Proposition E.1). The `L^∞` bound of Lemma 9.2 is used at
+  every point through the continuity in b16 (`abs_le_of_essSup_le`).
+
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 
 - The elliptic Green function is defined by (8.49) for `d > 2` and (8.50) for `d = 2` from the parabolic Green function
