@@ -644,7 +644,9 @@ def lemma_10_14_statement (d : ℕ) : Prop :=
           C * (3 : ℝ) ^ (-(κ * m)) + C * ∑ n ∈ Finset.range (m + 1),
             (3 : ℝ) ^ (-(κ * ((m : ℝ) - n))) * blockSubadditivityDefect P n
 
-/-- **Lemma 10.14**: `lemma_10_14_statement`. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the recursion `σ_{n+1} ≤ θσ_n + Cτ_n^{1/2}` for the standard deviation, iterated and squared with Cauchy-Schwarz (AKM 4207-4241) replaced by the linear recursion `σ²_{n+1} ≤ (1 − 9^{-d})σ²_n + Kτ_n` for the variance (`le_of_recursion`); the printed step is correct.
+
+**Lemma 10.14**: `lemma_10_14_statement`. -/
 theorem lemma_10_14_holds (d : ℕ) : lemma_10_14_statement d := by
   unfold lemma_10_14_statement
   rcases Nat.eq_zero_or_pos d with rfl | hd

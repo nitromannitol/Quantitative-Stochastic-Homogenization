@@ -466,7 +466,9 @@ private theorem slice_bound_mollified {Λ : ℝ} (a : CoefficientField d Λ) (C�
   rw [← hcongr]
   exact h1
 
-/-- **Lemma 8.2 (`L²` gradient estimate in time slices).** There is `C(d, Λ)` such that for every
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the printed proof: time integration, Lemma 8.1 for `∂ₜu`, (8.12), the test with `η∂ₜu`, the covering and Lemma C.6 (AKM 18954-19038) replaced by the slice estimate of the parabolic regularity library (`PDE.Parabolic.slice_estimate`) with time mollification; the printed step is correct.
+
+**Lemma 8.2 (`L²` gradient estimate in time slices).** There is `C(d, Λ)` such that for every
 time-independent coefficient field `a`, every `R > 0` and every `u ∈ H¹_par(Q_{2R})` with
 `∂ₜu - ∇·(a∇u) = 0` in `Q_{2R}`, (8.10) holds:
 `‖∇u(t, ·)‖_{L̲²(B_R)} ≤ C ‖∇u‖_{L̲²(Q_{2R})}` for almost every `t ∈ (-R², 0]`. The supremum

@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 133 of them are proved or defined and 36 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 133 of them are proved or defined and 41 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -34,8 +34,8 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
-| Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **133** | **36** |
+| Appendix E | Parabolic Green Functions | 7 | 1 | 5 |
+| | **Total** | **226** | **133** | **41** |
 
 ## Front matter
 
@@ -559,21 +559,21 @@ Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition D.1 |  | in progress (the first inequality of (D.2), `α ∉ ℕ`, every `p ∈ (1, ∞)`, for `u ∈ L^p(ℝ^d)`: `propositionD1_fractional`; for the derivatives `∂^l u` of `u ∈ L^p(ℝ^d)`: `propositionD1_fractional_foldr`; the second inequality of (D.2), (D.1) for `α ∈ ℕ` and the other distributions of `W^{-α,p}(ℝ^d)` not proved; a variant of the first inequality of (D.1) for `p = 2` and integer orders, with the normalized norm of `H^{-m}(B_1)`, is used for (4.126): `negativeIntegerSobolevNorm_le_heatBracket`; see CORRESPONDENCE.md) |
-| Proposition D.2 |  | in progress ((D.4), `α ∉ ℕ`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`: `propositionD2_fractional`, with a constant depending also on `q`; (D.3) for `q = 2`, `α ∈ ℕ`: `propositionD2_two`, which is Lemma D.3; (D.3) for `q ≠ 2` not proved; see CORRESPONDENCE.md) |
-| Lemma D.3 |  | proved (`lemmaD3`; see CORRESPONDENCE.md) |
-| Lemma D.4 |  | proved (`lemmaD4`; see CORRESPONDENCE.md) |
+| Proposition D.2 |  | in progress ((D.4), `α ∉ ℕ`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`: `propositionD2_fractional`, with a constant depending also on `q`, route deviation, rework pending (sweep-rework); (D.3) for `q = 2`, `α ∈ ℕ`: `propositionD2_two`, which is Lemma D.3; (D.3) for `q ≠ 2` not proved; see CORRESPONDENCE.md) |
+| Lemma D.3 |  | proved (`lemmaD3`; see CORRESPONDENCE.md); route deviation, rework pending (sweep-rework) |
+| Lemma D.4 |  | proved (`lemmaD4`; see CORRESPONDENCE.md); route deviation, rework pending (sweep-rework) |
 | Proposition D.5 |  | in progress (`α ∉ ℕ`: `propositionD5_fractional_of_lifting`, from the observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α-k,q}}` of the book's proof, which the book does not prove, taken as a hypothesis; the first inequality of (D.2) for `∇^k u`: `propositionD1_fractional_foldr`; `α ∈ ℕ` not proved; see CORRESPONDENCE.md) |
 
 ## Appendix E: Parabolic Green Functions
 
-Module `AppE/ParabolicGreenFunctions.lean` (proofs in `AppE/ReverseHolderImprovement.lean`).
+Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`, with the parabolic Green function `IsParabolicGreenFunction`; proofs in `AppE/ReverseHolderImprovement.lean`).
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition E.1 |  | not started |
-| Proposition E.3 |  | not started |
+| Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`) |
+| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires) |
 | Lemma E.4 |  | not started |
-| Lemma E.5 |  | not started |
-| Lemma E.6 |  | proved (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
-| Lemma E.7 |  | not started |
-| Lemma E.8 |  | not started |
+| Lemma E.5 |  | in progress (statement approved, `lemmaE5_statement`, `AppE/Statements.lean`) |
+| Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
+| Lemma E.7 |  | in progress (statement approved, `lemmaE7_statement`, `AppE/Statements.lean`) |
+| Lemma E.8 |  | in progress (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`) |

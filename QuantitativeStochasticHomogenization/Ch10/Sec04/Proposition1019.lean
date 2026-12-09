@@ -35,7 +35,9 @@ open _root_.Homogenization
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **Proposition 10.19**, (10.62): see `proposition_10_19_statement`. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the bound (2.67) by the proof of Theorem 2.17, the split through `S(·, Ā⁻¹X*, X*)` and the `J^{1/2}` bound of that piece (AKM 4848-4890) replaced by `blockHat_responseMaximizer_le` from the block multiscale Poincaré inequality and the defect bound, without the split; the printed step is correct.
+
+**Proposition 10.19**, (10.62): see `proposition_10_19_statement`. -/
 theorem proposition_10_19 (d : ℕ) (Λ : ℝ) : proposition_10_19_statement d Λ := by
   intro hd
   have h3 : (0 : ℝ) < 3 := by norm_num

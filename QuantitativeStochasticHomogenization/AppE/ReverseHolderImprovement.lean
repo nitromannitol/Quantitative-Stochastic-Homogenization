@@ -12,7 +12,9 @@ Appendix E, Lemma E.6: let `0 < p < q < r ≤ ∞` and `A, a > 0`. If `μ` is a 
 satisfies `‖f‖_{L^r(σ'U; μ)} ≤ A (σ - σ')^{-a} ‖f‖_{L^q(σU; μ)}` for all `1/2 ≤ σ' < σ ≤ 1`, then
 `‖f‖_{L^r(⅔U; μ)} ≤ C ‖f‖_{L^p(U; μ)}` with `C(a, A, p, q, r)`.
 
-The proof is the book's. With `h ∈ (0, 1)` defined by `1/q = h/p + (1 - h)/r`, Hölder's
+The proof is the book's except for the power in Young's inequality (erratum E.6-Young: the book's
+power `1/(1 - h)` is replaced by `1/h`, and Lemma C.6 is applied with the exponent `a/h`). With
+`h ∈ (0, 1)` defined by `1/q = h/p + (1 - h)/r`, Hölder's
 inequality gives `‖f‖_{L^q} ≤ ‖f‖_{L^p}^h ‖f‖_{L^r}^{1-h}`
 (`eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow`), and Young's inequality, here the weighted
 arithmetic-geometric mean inequality (`mul_rpow_mul_rpow_le_half_add`), turns the hypothesis into
@@ -93,7 +95,15 @@ theorem mul_rpow_mul_rpow_le_half_add {h B X Y : ℝ} (h0 : 0 < h) (h1 : h < 1) 
   rw [lhs, rhs] at hamgm
   exact hamgm
 
-/-- **Lemma E.6 on a measurable space**: a reverse Hölder inequality between `L^q` and `L^r` on a
+/-- ROUTE DEVIATION (erratum E.6-Young): Appendix E, Lemma E.6, proof, AKM.txt 30433-30450. The
+printed Young step
+`A(σ - σ')^a ‖f‖_{L^q(σU)} ≤ ½‖f‖_{L^r(σU)} + 2^{h/(1-h)} A(σ - σ')^{a/(1-h)} ‖f‖_{L^p(U)}` and the display after it carry the power `1/(1 - h)` (twice), which is wrong (with weight `h` on
+`‖f‖_{L^p}` Young's inequality gives the power `1/h`; e.g. `p = 1`, `q = 4`, `r = ∞`, `U = [0, 1]`,
+`f = 1_{[0, 1/256]}`, `A(σ - σ')^{-a} = 4`: left side `1`, printed right side `≈ 0.53`). Replaced by
+`B X^h Y^{1-h} ≤ ½Y + h(2(1 - h))^{(1-h)/h} B^{1/h} X` (power `1/h`) and Lemma C.6 with the
+exponent `a/h`.
+
+**Lemma E.6 on a measurable space**: a reverse Hölder inequality between `L^q` and `L^r` on a
 family of subsets `σU`, `σ ∈ [1/2, 1]`, of `U` gives `‖f‖_{L^r(⅔U)} ≤ C ‖f‖_{L^p(U)}` for
 `0 < p < q < r ≤ ∞`, with `C(a, A, p, q, r)`. -/
 theorem reverseHolder_improvement {p q r : ℝ≥0∞} (hp : 0 < p) (hpq : p < q) (hqr : q < r)
@@ -227,7 +237,15 @@ theorem reverseHolder_improvement {p q r : ℝ≥0∞} (hp : 0 < p) (hpq : p < q
         ENNReal.ofReal_mul hc0
     _ = _ := by rw [hXdef, ENNReal.ofReal_toReal hfp.eLpNorm_ne_top]; rfl
 
-/-- **Lemma E.6.** Fix `0 < p < q < r ≤ ∞` and `A, a > 0`. There is `C(a, A, p, q, r) < ∞` such
+/-- ROUTE DEVIATION (erratum E.6-Young): Appendix E, Lemma E.6, proof, AKM.txt 30433-30450. The
+printed Young step
+`A(σ - σ')^a ‖f‖_{L^q(σU)} ≤ ½‖f‖_{L^r(σU)} + 2^{h/(1-h)} A(σ - σ')^{a/(1-h)} ‖f‖_{L^p(U)}` and the display after it carry the power `1/(1 - h)` (twice), which is wrong (with weight `h` on
+`‖f‖_{L^p}` Young's inequality gives the power `1/h`; e.g. `p = 1`, `q = 4`, `r = ∞`, `U = [0, 1]`,
+`f = 1_{[0, 1/256]}`, `A(σ - σ')^{-a} = 4`: left side `1`, printed right side `≈ 0.53`). Replaced by
+`B X^h Y^{1-h} ≤ ½Y + h(2(1 - h))^{(1-h)/h} B^{1/h} X` (power `1/h`) and Lemma C.6 with the
+exponent `a/h`.
+
+**Lemma E.6.** Fix `0 < p < q < r ≤ ∞` and `A, a > 0`. There is `C(a, A, p, q, r) < ∞` such
 that, for every Borel measure `μ` on `ℝⁿ`, every Borel set `U`, every family `{σU}_{σ ∈ (0, 1]}`
 of Borel subsets of `U` and every `f ∈ L^p(U; μ) ∩ L^r(U; μ)` with the reverse Hölder inequality
 `‖f‖_{L^r(σ'U; μ)} ≤ A (σ - σ')^{-a} ‖f‖_{L^q(σU; μ)}` for all `σ' < σ` in `[1/2, 1]` (E.18),

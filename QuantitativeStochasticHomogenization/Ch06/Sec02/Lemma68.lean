@@ -49,7 +49,9 @@ private theorem exists_sobolevSeminorm_mollifierConv_le (d : ℕ) (p : ℝ≥0�
         sobolevSeminorm_of_pos_of_lt_one hα hα1]
       exact h U hU hUb ε hε g hg
 
-/-- **Lemma 6.8** (6.31)-(6.32). -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 1 by Young's convolution inequality (AKM 15906-15910), Step 2 by the mean value bound for `g∗ζ_ε` and `β = 1` by `∇(g∗ζ_ε) = (g − c)∗∇ζ_ε` (AKM 15935-15946) replaced by a pointwise kernel bound with Hölder, and the Lipschitz bound of the kernel `ζ_ε` with the gradient as a limit; the printed step is correct.
+
+**Lemma 6.8** (6.31)-(6.32). -/
 theorem lemma_6_8 : lemma_6_8_statement := by
   intro d p α β hd hp hα hαβ hβ
   obtain ⟨C1, hC1, h1⟩ := lemma_6_8_first d p α β hd hp hα hαβ hβ

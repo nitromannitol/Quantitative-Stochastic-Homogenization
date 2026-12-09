@@ -268,7 +268,14 @@ theorem heatGradSq_add_eq {α : ℕ} {u : Vec d → ℝ} {g : List (Fin d) → V
   change kconv (heatKernelDeriv t (List.ofFn (Fin.append v w))) u x ^ 2 = _
   rw [hperm, h]
 
-/-- **Lemma D.3.** For `α, k ∈ ℕ` with `α < k` there is `C(α, k, d)` such that for every
+/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29179-29192 (proof of Lemma D.3, the
+reduction in `k`). The printed step puts one derivative on the `L¹` kernel, `‖∇^k Φ(t) ∗ u‖ ≤
+‖∇Φ(t/2)‖_{L¹} ‖∇^{k-1} Φ(t/2) ∗ u‖ ≤ C t^{-1/2} ‖∇^{k-1} Φ(t/2) ∗ u‖`, and reduces `k → k - 1` by
+induction down to (D.6). Main instead puts the `k - 1` derivatives on the `L¹` kernel (`‖∂^l
+Φ(t/2)‖_{L¹} ~ t^{-(k-1)/2}`) and reduces `k → 1` in one step (`lintegral_heatGradSq_le_of_smooth`).
+The printed step is correct; rework card rw01.
+
+**Lemma D.3.** For `α, k ∈ ℕ` with `α < k` there is `C(α, k, d)` such that for every
 `u ∈ H^α(ℝ^d)`, `(∫_0^∞ t^{k-α} ‖∇^k Φ(t, ·) ∗ u‖²_{L²(ℝ^d)} dt/t)^{1/2} ≤ C [u]_{H^α(ℝ^d)}` (D.5),
 where `[u]²_{H^α(ℝ^d)} = ∫ ∑_{|l| = α} |∂^l u|²`. -/
 theorem lemmaD3 (α k : ℕ) (hαk : α < k) :
