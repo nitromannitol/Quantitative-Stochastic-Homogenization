@@ -420,7 +420,12 @@ terms), as needed by Proposition 7.17 and Lemma 7.18.
 Here `z ∈ H¹₀(U)` (gradient `gz`) solves `-∇·(b ∇z) = ∇·F` in `U`, `v ∈ H¹₀(U)` (gradient `hv`, the
 book's `v^ε - T_ε`) solves `-∇·(b ∇v) = ∇·(b DT)` in `U` and `gw = gz - hv - DT`; then
 `‖M_ρ(1_U |gw|²)‖_{L̲^{p/2}(U)}` is at most
-`κ (‖ζ_ε ∗ 1_U|F|²‖_{L^{p/2}(U)} + ‖ζ_ε ∗ 1_U|DT|²‖_{L^{p/2}(U)})`. -/
+`κ (‖ζ_ε ∗ 1_U|F|²‖_{L^{p/2}(U)} + ‖ζ_ε ∗ 1_U|DT|²‖_{L^{p/2}(U)})`.
+
+Difference of form (lc-chk3, 8 Dec, ra01 item 1): AKM 18593-18613 applies "the global Calderón–Zygmund
+estimate, Theorem 7.7" to (7.55) and (7.54), a global form printed nowhere (the printed (7.29) is local); Theorem
+7.7 is cited in its global deterministic form, as quoted at 18593 (`theorem_7_7_global`, scale `ρ`), twice, in the
+printed order, giving (7.56) and (7.57). -/
 private theorem exists_maximal_le_t716 {Λ CL p : ℝ} (hd : 1 ≤ d) (hΛ : 1 ≤ Λ) (hCL : 0 < CL)
     (hp : 2 < p) {U : Set (Vec d)} (hUl : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
     ∃ κ : ℝ≥0∞, κ ≠ ⊤ ∧ ∀ (b : CoefficientField d Λ) (ρ : Vec d → ℝ) (ε : ℝ), 0 < ε → ε ≤ 2 →
@@ -630,7 +635,12 @@ private theorem final_le_t716 {κ L P P' PT X1 X2 Z N : ℝ≥0∞} {C₁ C₂ e
 /-- **Theorem 7.16** (7.41) from Proposition 7.17 and Lemma 7.18: the boundary layer solution
 `v^ε`, the equations (7.54)-(7.55), the global Theorem 7.7 for `u^ε - w^ε + v^ε` and `v^ε - T_ε`,
 the energy bounds, (7.58')-(7.60') (erratum 7.16-(7.58)-(7.59)), the passage to the scale `ε` on
-`U`, then Proposition 7.17 on `U` and Lemma 7.18. -/
+`U`, then Proposition 7.17 on `U` and Lemma 7.18.
+
+Difference of form (lc-chk3, 8 Dec, ra01 item 3): AKM 18651-18652 "apply Proposition 7.17 and Lemma 7.18",
+where the printed Proposition 7.17 bounds `‖|F^ε|² ∗ ζ_ε‖_{L^{p/2}(B_2)}` and (7.60) needs the norm on `U`; the
+approved Proposition 7.17 (any bounded open `V`) is applied with `V = U` in place of the printed `B_2`, after
+`ζ_ε ∗ 1_U|F|² ≤ ζ_ε ∗ |F|²` on `U` (`hPP`) and `X(U + B_1) ≤ X(U + B_2)` (`hX`). -/
 theorem theorem_7_16_of_proposition_7_17_lemma_7_18 (h717 : proposition_7_17_statement)
     (h718 : lemma_7_18_statement) : theorem_7_16_statement := by
   intro d Λ CL α γ p q hd hΛ hCL hα hα1 hp hpq hγ0 hγq hγα U hUl hUb

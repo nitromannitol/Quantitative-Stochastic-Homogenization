@@ -3051,6 +3051,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   `F^ε ∈ L²(U + B_1)` (needed for Theorem 7.7 and for the mollification on `U`) follows from (6.35) at the exponent `q` when the right
   side of (7.41) is finite, and Proposition 7.17 is applied with `V = U` (its corrector norm on `U + B_1` is at most the one on `U + B_2`
   in `Y_ε`).
+  Differences of form (lc-chk3, 8 Dec, ra01 items 1 and 3; DEVIATIONS.md): Theorem 7.7 cited in its global deterministic form, as
+  quoted at 18593; Proposition 7.17 applied on `V = U` in place of the printed `B_2`.
 
 ## Section 10.1: Definition 10.2 (`Ch10/Sec01/VariationalRepresentation.lean`)
 
@@ -3148,6 +3150,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   `u` (Lemmas 8.4 and 8.6, 19303-19309 and 19446-19453).
 - **`U ⊆ □₀`** instead of the print's `U ⊆ B_{1/2}` (stronger, with the same proof; as Theorem 2.18).
 - **E5 (Hölder step of Lemmas 8.4 and 8.6, 19305 and 19450).** The set is `{η ≠ 1}`, not `{η = 1}` (possibly an extraction artifact).
+- **The constant of the Hölder step (lc-chk3, 8 Dec, ra04 F9).** The printed `C(δ, d, Λ)` of Lemmas 8.4 and 8.6 must depend on `U`
+  (and `I`) through `|{η ≠ 1}| ≤ |I||U \ U_{2r}| + 4r²|U|`; difference of form (DEVIATIONS.md).
 - **E6 (flux identity of Lemma 8.6, 19424).** The term is `(1 - η)(a^ε - ā)∇u`.
 - **E7 (Lemma 8.6, the `L²` bound of `w^ε - u`, 19398).** `‖w^ε - u‖_{L²} ≤ C‖∇w^ε - ∇u‖_{L²(I; H⁻¹(U))}` does not hold with `C`
   independent of `r` (for `g ∈ H¹₀(U)`, `‖∇g‖_{H⁻¹(U)} ≤ √d‖g - (g)_U‖`, which is `O(r^{1/2})` for a cutoff); the proof bounds the

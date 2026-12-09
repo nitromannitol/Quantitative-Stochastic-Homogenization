@@ -239,7 +239,11 @@ The exponent is the book's (18488-18491: "Lemma 6.14 implies that, for `β` as i
 * `d = 2`, `α ≤ 1/q`: at `β' − 1/p + 1/q` with `β' ∈ (β, 1/p + α − 1/q)`, the slack of the proof of
   Lemma 6.13 (16425-16438) that 18571-18572 cites, absorbing the factor `|log ε|^{β/2}` of
   `R(ε)^β` (E5);
-* `d = 2`, `α > 1/q`: at `β = 1/p`, as the proof of Lemma 6.13 fixes `σ = α − 1/p` (16402). -/
+* `d = 2`, `α > 1/q`: at `β = 1/p`, as the proof of Lemma 6.13 fixes `σ = α − 1/p` (16402).
+
+Difference of form (lc-chk3, 8 Dec, ra18 F3): Lemma 6.14 at the exponent `β − 1/p + 1/q` (18488-18491), which
+can be `≤ 0` under (7.46) where Lemma 6.14 does not apply; the exponent is `max 0 (β' − 1/p + 1/q)`, with the
+trivial bound at `γ = 0` (E5). -/
 private theorem exists_lpBoundaryLayer_rate {p q α β : ℝ} (hp : 2 < p) (hq0 : 0 ≤ 1 / q)
     (hα : 0 < α) (hβp : β ≤ 1 / p) (hβ : β < 1 / p + α - 1 / q) :
     ∃ γ : ℝ, 0 ≤ γ ∧ γ ≤ 1 / q ∧ γ < α ∧ ∃ K : ℝ, 0 < K ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
@@ -547,7 +551,11 @@ private theorem twoScaleIntegrabilityExponent_le {s δ : ℝ} (hs : s < 2) (hδ 
   split_ifs <;> linarith
 
 /-- `1 + X₊ ≤ O_s(K C |log ε|^{1/2})` (`d = 2`) or `O_s(K C)` (`d > 2`) for `X ≤ O_s(C ...)`,
-with `K` depending on `s`. -/
+with `K` depending on `s`.
+
+Difference of form (lc-chk3, 8 Dec, ra18 F4): the printed random variables are nonnegative and `q ∈ (p, ∞)`;
+the input gives real `X_ε, Y_ε`, used through their positive parts (`osBound_posPart`, `1 + X₊`), and `q`
+enters the random forms as `ENNReal.ofReal q`. -/
 private theorem osBound_one_add_posPart {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Ω → ℝ} {s C ε : ℝ} (hs : 0 < s) (hε : 0 < ε)
     (hε2 : ε ≤ 1 / 2) (h : OsBound P X s (C * correctorSizeFactor d ε)) :
@@ -574,7 +582,11 @@ private theorem osBound_one_add_posPart {Ω : Type*} [MeasurableSpace Ω] {P : M
 /-! ## The printed forms -/
 
 /-- **Proposition 7.17**, the printed form (7.42)-(7.44), from the deterministic form and the
-stochastic input: `Z_ε = C (1 + X_{ε,p'}(B_2 + B_1))`, `F = F^ε`, and (7.43) is Lemma 6.7. -/
+stochastic input: `Z_ε = C (1 + X_{ε,p'}(B_2 + B_1))`, `F = F^ε`, and (7.43) is Lemma 6.7.
+
+Difference of form (lc-chk3, 8 Dec, ra18 F1): (6.25) "as explained in Remark 6.5" (18380) and (7.52) "as
+in the proof of Lemma 6.13" (18538) bound the correctors of `a`; (6.25)/(7.52) from the joint input: correctors
+are data in the model, so the bound comes with an a.s. choice (D3) (`section_7_3_stochastic_input_statement`). -/
 theorem proposition_7_17_random_of (h : proposition_7_17_statement)
     (hs : section_7_3_stochastic_input_statement) : proposition_7_17_random_statement := by
   intro d Λ hd hΛ
@@ -638,7 +650,11 @@ theorem proposition_7_17_random_of (h : proposition_7_17_statement)
 
 /-- **Lemma 7.18**, the printed form (7.46)-(7.48), from the deterministic form and the
 stochastic input: `Z_ε` is `C` times the bound of the proof with the layer norms `X¹_ε`, `X²_ε`
-of the input, for the exponent `γ` of Lemma 6.14 given by `exists_lpBoundaryLayer_rate`. -/
+of the input, for the exponent `γ` of Lemma 6.14 given by `exists_lpBoundaryLayer_rate`.
+
+Difference of form (lc-chk3, 8 Dec, ra18 F1): (6.25) "as explained in Remark 6.5" (18380) and (7.52) "as
+in the proof of Lemma 6.13" (18538) bound the correctors of `a`; (6.25)/(7.52) from the joint input: correctors
+are data in the model, so the bound comes with an a.s. choice (D3) (`section_7_3_stochastic_input_statement`). -/
 theorem lemma_7_18_random_of (h : lemma_7_18_statement)
     (hs : section_7_3_stochastic_input_statement) : lemma_7_18_random_statement := by
   intro d Λ hd hΛ
@@ -709,7 +725,11 @@ theorem lemma_7_18_random_of (h : lemma_7_18_statement)
 
 /-- **Theorem 7.16**, the printed form (7.39)-(7.41), from the deterministic form, the stochastic
 input and the existence of the scale: `Y_ε` is `C` times `ε^α (1 + X_{ε,p'}(U + B_2)) + Z_ε`, with
-the bound of Lemma 7.18 run with `β = α ∧ 1/p`. -/
+the bound of Lemma 7.18 run with `β = α ∧ 1/p`.
+
+Difference of form (lc-chk3, 8 Dec, ra18 F2): AKM 18652 "apply Proposition 7.17 and Lemma 7.18"; the two
+printed random forms each give their own a.s. choice of correctors and the deterministic Theorem 7.16 needs one,
+so the two printed random bounds are run on one choice `D` of the input and summed. -/
 theorem theorem_7_16_random_of (h : theorem_7_16_statement)
     (hs : section_7_3_stochastic_input_statement)
     (hscale : boundaryLipschitzScale_exists_statement) : theorem_7_16_random_statement := by
