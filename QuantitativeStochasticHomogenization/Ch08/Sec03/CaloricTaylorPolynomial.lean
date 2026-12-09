@@ -344,6 +344,67 @@ theorem spaceLaplacian_timeDerivIter_of_caloric (hN : IsOpen N) {F : Vec d × �
   rw [spaceLaplacian_timeDerivIter hN m hF hz]
   exact timeDerivIter_eqOn hN m (fun w hw => (hcal w hw).symm) hz
 
+/-! ## The parabolic Taylor polynomial -/
+
+/-- The `m`-th time derivative at time `0`, `g_m = ∂ₜᵐ v(·, 0)`. -/
+def timeCoeff (v : Vec d × ℝ → ℝ) (m : ℕ) : Vec d → ℝ :=
+  fun y => timeDerivIter m v (y, 0)
+
+/-- The spatial Taylor polynomial `π_{k-2m} g_m` of degree `k - 2m` at `0`. -/
+def spaceCoeffPoly (v : Vec d × ℝ → ℝ) (k m : ℕ) : MvPolynomial (Fin d) ℝ :=
+  PDE.taylorPoly (timeCoeff v m) (k - 2 * m)
+
+/-- **The parabolic Taylor polynomial** `P(x, t) = ∑_{2m ≤ k} (tᵐ/m!) π_{k-2m} g_m(x)`, the
+variable `none` being time. -/
+def parabolicTaylorPoly (v : Vec d × ℝ → ℝ) (k : ℕ) : MvPolynomial (Option (Fin d)) ℝ :=
+  ∑ m ∈ Finset.range (k / 2 + 1), MvPolynomial.C ((m.factorial : ℝ)⁻¹) *
+    MvPolynomial.X none ^ m * MvPolynomial.rename some (spaceCoeffPoly v k m)
+
+theorem eval_parabolicTaylorPoly (v : Vec d × ℝ → ℝ) (k : ℕ) (x : Vec d) (t : ℝ) :
+    MvPolynomial.eval (fun i => i.elim t x) (parabolicTaylorPoly v k) =
+      ∑ m ∈ Finset.range (k / 2 + 1),
+        (m.factorial : ℝ)⁻¹ * t ^ m * MvPolynomial.eval x (spaceCoeffPoly v k m) := by
+  unfold parabolicTaylorPoly
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [map_mul, map_mul, map_pow, MvPolynomial.eval_C, MvPolynomial.eval_X,
+    MvPolynomial.eval_rename]
+  rfl
+
+/-- The parabolic degree of `P` is at most `k`. -/
+theorem parabolicTaylorPoly_degree_le (v : Vec d × ℝ → ℝ) (k : ℕ) :
+    (MvPolynomial.bind₁ (fun i : Option (Fin d) => i.elim
+      (MvPolynomial.X none ^ 2 : MvPolynomial (Option (Fin d)) ℝ)
+      fun j => MvPolynomial.X (some j))
+      (parabolicTaylorPoly v k)).totalDegree ≤ k := by
+  unfold parabolicTaylorPoly
+  rw [map_sum]
+  refine MvPolynomial.totalDegree_finsetSum_le fun m hm => ?_
+  have hm' : 2 * m ≤ k := by have := Finset.mem_range.mp hm; omega
+  rw [map_mul, map_mul, map_pow, MvPolynomial.bind₁_C_right, MvPolynomial.bind₁_X_right,
+    MvPolynomial.bind₁_rename]
+  have hr : MvPolynomial.bind₁ ((fun i : Option (Fin d) => i.elim
+      (MvPolynomial.X none ^ 2 : MvPolynomial (Option (Fin d)) ℝ)
+      fun j => MvPolynomial.X (some j)) ∘ some)
+      (spaceCoeffPoly v k m) =
+      MvPolynomial.rename some (spaceCoeffPoly v k m) := by
+    have he : ((fun i : Option (Fin d) => i.elim
+        (MvPolynomial.X none ^ 2 : MvPolynomial (Option (Fin d)) ℝ)
+        fun j => MvPolynomial.X (some j)) ∘ some) = MvPolynomial.X ∘ some :=
+      funext fun _ => rfl
+    rw [he, ← MvPolynomial.bind₁_rename, MvPolynomial.bind₁_X_left, AlgHom.id_apply]
+  rw [hr]
+  have h1 : (MvPolynomial.C ((m.factorial : ℝ)⁻¹) *
+      ((MvPolynomial.X none ^ 2 : MvPolynomial (Option (Fin d)) ℝ)) ^ m).totalDegree ≤ 2 * m := by
+    refine (MvPolynomial.totalDegree_mul _ _).trans ?_
+    rw [MvPolynomial.totalDegree_C, zero_add, ← pow_mul, MvPolynomial.totalDegree_X_pow]
+  have h2 := (MvPolynomial.totalDegree_rename_le some (spaceCoeffPoly v k m)).trans
+    (PDE.taylorPoly_totalDegree_le (timeCoeff v m) (k - 2 * m))
+  have h3 := MvPolynomial.totalDegree_mul (MvPolynomial.C ((m.factorial : ℝ)⁻¹) *
+      ((MvPolynomial.X none ^ 2 : MvPolynomial (Option (Fin d)) ℝ)) ^ m)
+    (MvPolynomial.rename some (spaceCoeffPoly v k m))
+  exact h3.trans (by omega)
+
 end CaloricTaylor
 
 end QSH
