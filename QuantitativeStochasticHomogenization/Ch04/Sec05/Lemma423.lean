@@ -24,7 +24,7 @@ The proof follows the printed proof:
   (`pointBound_base`);
 * the induction step (4.110) (`exists_centeredOsBound_field_step`): for `R ∈ (R₁, 2R₁]`, with
   `r := R^{β/α}` (4.111), the additivity (4.112), the decomposition of the heat average over the
-  cells `y + [0, r^{1+δ})^d`, `y ∈ r^{1+δ} ℤ^d`, the induction hypothesis at the scale `r`,
+  cells `z + r^{1+δ}(k + [-1/2, 1/2)^d)`, `k ∈ ℤ^d`, the induction hypothesis at the scale `r`,
   Lemma A.10 for each cell (`centeredOsBound_integral_indicator_heatKernel`) and Lemma A.12 for
   their sum over all the cells (colouring by residues modulo `8`; the countable family by finite
   subsets and Fatou's lemma, as in `OsNotationCountable.lean`), the bound
@@ -190,7 +190,7 @@ colouring modulo `8`). -/
 noncomputable def lemma423CellConst (d : ℕ) : ℝ :=
   Real.sqrt (2 * 8 ^ d * (2 * Real.pi) ^ (-(d : ℝ) / 2))
 
-/-- **The induction step (4.110)**: if `A(R₁, C)` holds, then for `R ∈ (1, 2R₁]` with
+/-- **The induction step (4.110)**: if `A(R₁, C)` holds, then for `R ∈ [1, 2R₁]` with
 `R^{1-β/α} ≥ 2` and every `z`, with `r = R^{β/α}`,
 `J₁^{(δ)}(z, R) = 𝒪_s(A R^{-β} + K₁ C R^{-β-ε})`. The integral of (4.112) is decomposed over all
 the cells `z + r^{1+δ}(k + [-1/2, 1/2)^d)`, `k ∈ ℤ^d`, as printed; Lemma A.12 for this countable
@@ -198,7 +198,12 @@ family is applied as in `OsNotationCountable.lean`: Lemma A.11 (with the colouri
 `centeredOsBound_sum_of_colouring`) on the finite families of the cells of index `|k| ≤ N`, and
 the passage `N → ∞` by Fatou's lemma (`centeredOsBound_of_ae_tendsto`; fill: A.11 applied to
 possibly infinite classes, by finite subsets and Fatou). For each `a`, the partial sums converge
-to the integral by dominated convergence (`|J₁^{(δ)}| ≤ B`). -/
+to the integral by dominated convergence (`|J₁^{(δ)}| ≤ B`). The countable form
+`exists_l2Sum_centeredOsBound_lattice` is not called: the printed A.12 asks `X(x)` to be
+`F(□_{2R}(x))`-measurable with `x ∈ RZ^d`, while the cell integral is measurable for the
+`r^{1+δ}`-neighbourhood of its cell (half-width `3L/2` around the centre, `L = r^{1+δ}`), so no
+`R` fits both the lattice `LZ^d` and the dependence sets; the proof of A.12 is run with the
+colouring modulo `8` instead of `3` (fill). -/
 theorem exists_centeredOsBound_field_step {β : ℝ} (hβ0 : 0 ≤ β) (P : Measure Ω)
     [IsProbabilityMeasure P] (hF : HasUnitRange P F) (hmono : Monotone F)
     (X : CenteredLocalFields P F s δ α B A) (R₁ C R : ℝ) (hA : PointBound X β R₁ C) (hC : 0 < C)
