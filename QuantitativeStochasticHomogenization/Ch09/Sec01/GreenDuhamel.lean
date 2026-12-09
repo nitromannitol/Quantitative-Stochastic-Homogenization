@@ -1,12 +1,14 @@
 import QuantitativeStochasticHomogenization.AppE.TwoFieldDuality
 import QuantitativeStochasticHomogenization.AppE.GreenBoundsOfE1
+import QuantitativeStochasticHomogenization.Ch09.Sec01.GreenDuhamelStatement
 
 /-!
-# The Duhamel identity for the Green functions of two coefficient fields: the steps
+# The Duhamel identity (9.16) for the Green functions of two coefficient fields
 
-Library FILL behind (9.16) (AKM.txt 21739-21748, batch b17, limit form). For the parabolic Green
-functions `P` of `a` and `Q` of `b`, `t > 0` and `x, y ∈ ℝ^d`, with the integrand
-`I(s, z) = ∇_z P(t − s, y, z) · (b(z) − a(z)) ∇_z Q(s, x, z)` (`duhamelIntegrand`):
+Proof of `greenDuhamel_statement` (batch b17, limit form; library FILL behind (9.16), AKM.txt
+21739-21748): `greenDuhamel`. For the parabolic Green functions `P` of `a` and `Q` of `b`, `t > 0`
+and `x, y ∈ ℝ^d`, with the integrand `I(s, z) = ∇_z P(t − s, y, z) · (b(z) − a(z)) ∇_z Q(s, x, z)`
+(`greenDuhamelIntegrand`):
 
 * `duhamel_truncated` (`d > 0`): for `0 < ε < t − ε`, `I` is integrable on `(ε, t − ε) × ℝ^d` and
   `∫_{(ε, t−ε) × ℝ^d} I = ∫ Q(ε, z, x) P(t − ε, z, y) dz − ∫ P(ε, z, y) Q(t − ε, z, x) dz`.
@@ -29,11 +31,6 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ}
-
-/-- The integrand of (9.16): `∇_z P(t − s, y, z) · (b(z) − a(z)) ∇_z Q(s, x, z)` at `p = (s, z)`. -/
-def duhamelIntegrand {Λ : ℝ} (a b : CoefficientField d Λ) (DyP DyQ : ℝ → Vec d → Vec d → Vec d)
-    (t : ℝ) (x y : Vec d) (p : ℝ × Vec d) : ℝ :=
-  dot (DyP (t - p.1) y p.2) ((b.field p.2 - a.field p.2).mulVec (DyQ p.1 x p.2))
 
 /-- The gradients of two solutions in `(0, ∞) × ℝ^d` with the same values agree almost everywhere
 on `ℝ^d × [ε, T]` (`ae_eq_grad_of_isHalfSpaceParabolicSolution` on the balls `B_{n+1}`). -/
@@ -88,8 +85,8 @@ variable {Λ : ℝ} {a b : CoefficientField d Λ} {P Q : ℝ → Vec d → Vec d
 theorem duhamel_truncated (hd : 0 < d) (hP : IsParabolicGreenFunction a P DxP DyP)
     (hQ : IsParabolicGreenFunction b Q DxQ DyQ) {t ε : ℝ} (hε : 0 < ε) (hεt : ε < t - ε)
     (x y : Vec d) :
-    IntegrableOn (duhamelIntegrand a b DyP DyQ t x y) (Ioo ε (t - ε) ×ˢ univ) ∧
-      ∫ p in Ioo ε (t - ε) ×ˢ univ, duhamelIntegrand a b DyP DyQ t x y p =
+    IntegrableOn (greenDuhamelIntegrand a b DyP DyQ t x y) (Ioo ε (t - ε) ×ˢ univ) ∧
+      ∫ p in Ioo ε (t - ε) ×ˢ univ, greenDuhamelIntegrand a b DyP DyQ t x y p =
         (∫ z, Q ε z x * P (t - ε) z y) - ∫ z, P ε z y * Q (t - ε) z x := by
   set T := t - ε with hT
   have hsT : ∀ τ : ℝ, ε + T - τ = t - τ := fun τ => by rw [hT]; ring
@@ -104,7 +101,7 @@ theorem duhamel_truncated (hd : 0 < d) (hP : IsParabolicGreenFunction a P DxP Dy
   obtain ⟨-, -, hrem, hid⟩ := TwoFieldDuality.duality hεt hb ha (fun z => Q ε z x)
     (fun z => P ε z y) (memLp_green_slice hd hQ hε x) (memLp_green_slice hd hP hε y) _ hu _ hw
   -- the remainder is the integrand, read in the order (space, time)
-  let J : Vec d × ℝ → ℝ := fun z => duhamelIntegrand a b DyP DyQ t x y (z.2, z.1)
+  let J : Vec d × ℝ → ℝ := fun z => greenDuhamelIntegrand a b DyP DyQ t x y (z.2, z.1)
   have hQg : (fun z : Vec d × ℝ => DxQ z.2 z.1 x) =ᵐ[volume.restrict (univ ×ˢ Icc ε T)]
       fun z => DyQ z.2 x z.1 :=
     ae_eq_grad_univ (hQ.solves_fst x) (hQ.solves_snd x) (fun z hz => hQ.symm z.2 hz z.1 x) hε hεt
@@ -123,7 +120,7 @@ theorem duhamel_truncated (hd : 0 < d) (hP : IsParabolicGreenFunction a P DxP Dy
     filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hQg,
       ae_restrict_of_ae_restrict_of_subset hsub hPg'] with z h1 h2
     rw [remainder_coefficientField_eq]
-    simp only [J, duhamelIntegrand, greenColumnParH1]
+    simp only [J, greenDuhamelIntegrand, greenColumnParH1]
     rw [h1, h2, hsT]
   have hJint : IntegrableOn J (univ ×ˢ Ioc ε T) := hrem.congr_fun_ae hJ
   -- from (space, time) to (time, space)
@@ -134,7 +131,7 @@ theorem duhamel_truncated (hd : 0 < d) (hP : IsParabolicGreenFunction a P DxP Dy
     MeasurableEquiv.prodComm.measurableEmbedding
   have hpre : (Prod.swap : Vec d × ℝ → ℝ × Vec d) ⁻¹' (Ioc ε T ×ˢ univ) = univ ×ˢ Ioc ε T :=
     preimage_swap_prod _ _
-  have hIoc : IntegrableOn (duhamelIntegrand a b DyP DyQ t x y) (Ioc ε T ×ˢ univ) := by
+  have hIoc : IntegrableOn (greenDuhamelIntegrand a b DyP DyQ t x y) (Ioc ε T ×ˢ univ) := by
     rw [← hswap.integrableOn_comp_preimage hemb, hpre]
     exact hJint
   have hsets := Ioo_prod_ae_eq_Ioc_prod (d := d) ε T
@@ -308,7 +305,7 @@ theorem tendsto_green_pairing (hd : 0 < d) (hP : IsParabolicGreenFunction a P Dx
 /-- **(9.16) in limit form, `d > 0`.** -/
 theorem tendsto_duhamel_pos (hd : 0 < d) (hP : IsParabolicGreenFunction a P DxP DyP)
     (hQ : IsParabolicGreenFunction b Q DxQ DyQ) {t : ℝ} (ht : 0 < t) (x y : Vec d) :
-    Tendsto (fun ε => ∫ p in Ioo ε (t - ε) ×ˢ univ, duhamelIntegrand a b DyP DyQ t x y p)
+    Tendsto (fun ε => ∫ p in Ioo ε (t - ε) ×ˢ univ, greenDuhamelIntegrand a b DyP DyQ t x y p)
       (𝓝[>] 0) (𝓝 (P t x y - Q t x y)) := by
   have h1 := tendsto_green_pairing hd hP hQ ht x y
   have h2 := tendsto_green_pairing hd hQ hP ht y x
@@ -320,27 +317,32 @@ theorem tendsto_duhamel_pos (hd : 0 < d) (hP : IsParabolicGreenFunction a P DxP 
   exact ((duhamel_truncated hd hP hQ hε0 (by linarith) x y).2).symm
 
 /-- In dimension `0` the integrand vanishes. -/
-theorem duhamelIntegrand_dim_zero {a b : CoefficientField 0 Λ}
+theorem greenDuhamelIntegrand_dim_zero {a b : CoefficientField 0 Λ}
     {DyP DyQ : ℝ → Vec 0 → Vec 0 → Vec 0} (t : ℝ) (x y : Vec 0) (p : ℝ × Vec 0) :
-    duhamelIntegrand a b DyP DyQ t x y p = 0 := by
-  simp [duhamelIntegrand, dot]
+    greenDuhamelIntegrand a b DyP DyQ t x y p = 0 := by
+  simp [greenDuhamelIntegrand, dot]
 
 /-- **(9.16) in limit form, every `d`**: the truncated integrals are integrable and converge to
 `P(t, x, y) − Q(t, x, y)`. -/
 theorem duhamel_limit (hP : IsParabolicGreenFunction a P DxP DyP)
     (hQ : IsParabolicGreenFunction b Q DxQ DyQ) {t : ℝ} (ht : 0 < t) (x y : Vec d) :
     (∀ ε ∈ Ioo 0 (t / 2),
-        IntegrableOn (duhamelIntegrand a b DyP DyQ t x y) (Ioo ε (t - ε) ×ˢ univ)) ∧
-      Tendsto (fun ε => ∫ p in Ioo ε (t - ε) ×ˢ univ, duhamelIntegrand a b DyP DyQ t x y p)
+        IntegrableOn (greenDuhamelIntegrand a b DyP DyQ t x y) (Ioo ε (t - ε) ×ˢ univ)) ∧
+      Tendsto (fun ε => ∫ p in Ioo ε (t - ε) ×ˢ univ, greenDuhamelIntegrand a b DyP DyQ t x y p)
         (𝓝[>] 0) (𝓝 (P t x y - Q t x y)) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have hz : duhamelIntegrand a b DyP DyQ t x y = fun _ => 0 :=
-      funext (duhamelIntegrand_dim_zero t x y)
+  · have hz : greenDuhamelIntegrand a b DyP DyQ t x y = fun _ => 0 :=
+      funext (greenDuhamelIntegrand_dim_zero t x y)
     rw [hz, green_eq_one_of_dim_zero hP ht x y, green_eq_one_of_dim_zero hQ ht x y, sub_self]
     exact ⟨fun ε _ => integrableOn_zero, by simp⟩
   · exact ⟨fun ε hε => (duhamel_truncated hd hP hQ hε.1 (by linarith [hε.2]) x y).1,
       tendsto_duhamel_pos hd hP hQ ht x y⟩
 
 end Limit
+
+/-- **The Duhamel identity (9.16) for two coefficient fields**, batch b17 in limit form (library
+FILL behind AKM.txt 21739-21748): `duhamel_limit`. -/
+theorem greenDuhamel (d : ℕ) (Λ : ℝ) : greenDuhamel_statement d Λ :=
+  fun _ _ _ _ _ _ _ _ hP hQ _ ht x y => duhamel_limit hP hQ ht x y
 
 end QSH
