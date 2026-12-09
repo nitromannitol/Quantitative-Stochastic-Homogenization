@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec05.Proposition412
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Lemma529Boundary
 import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatSemigroupAverages
+import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizationObjectivePair
 
 /-!
 # Lemma 4.23: a weaker form of the fluctuation estimates
@@ -42,16 +43,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {F : Set (Vec d) →
 
 /-! ### Heat kernel masses of cells -/
 
-theorem heatKernel_le_peak (z : Vec d) {ρ : ℝ} (hρ : 0 < ρ) (y : Vec d) :
-    heatKernel z ρ y ≤ (4 * Real.pi * ρ ^ 2) ^ (-(d : ℝ) / 2) := by
-  unfold heatKernel euclideanHeatKernel
-  have hsq : 0 ≤ euclideanSq (y - z) := by
-    rw [euclideanSq_eq_sum_sq]
-    exact Finset.sum_nonneg fun i _ => sq_nonneg _
-  refine mul_le_of_le_one_right (Real.rpow_nonneg (by positivity) _) ?_
-  rw [Real.exp_le_one_iff]
-  exact div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)
-
+/-- The cell `cellAt z L k` as a product of half-open intervals. -/
 theorem cellAt_eq_pi (z : Vec d) (L : ℝ) (k : LatticeIndex d) :
     cellAt z L k =
       Set.univ.pi fun i => Set.Ico (z i + L * k i - L / 2) (z i + L * k i + L / 2) := by
@@ -63,6 +55,7 @@ theorem cellAt_eq_pi (z : Vec d) (L : ℝ) (k : LatticeIndex d) :
   · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
   · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
 
+/-- A cell of positive side has positive volume. -/
 theorem volume_cellAt_ne_zero (z : Vec d) {L : ℝ} (hL : 0 < L) (k : LatticeIndex d) :
     volume (cellAt z L k) ≠ 0 := by
   rw [cellAt_eq_pi, Real.volume_pi_Ico, Finset.prod_ne_zero_iff]
@@ -70,6 +63,7 @@ theorem volume_cellAt_ne_zero (z : Vec d) {L : ℝ} (hL : 0 < L) (k : LatticeInd
   rw [Ne, ENNReal.ofReal_eq_zero, not_le]
   linarith
 
+/-- A cell of side `L` has volume at most `L^d`. -/
 theorem volume_real_cellAt_le (z : Vec d) {L : ℝ} (hL : 0 ≤ L) (k : LatticeIndex d) :
     volume.real (cellAt z L k) ≤ L ^ d := by
   rw [← volume_real_closedCube (z + L • latticeShift k) hL]
@@ -116,6 +110,7 @@ theorem centeredOsBound_integral_indicator_heatKernel [IsProbabilityMeasure P]
   convert h using 2 with a
   exact (e1 (D a)).symm
 
+/-- `∫_S Φ_{z,ρ} ≤ (4πρ²)^{-d/2} |S|`: the heat kernel is at most its peak. -/
 theorem integral_indicator_heatKernel_le (z : Vec d) {ρ : ℝ} (hρ : 0 < ρ) {S : Set (Vec d)}
     (hS : MeasurableSet S) (hSt : volume S ≠ ⊤) :
     ∫ y, S.indicator (heatKernel z ρ) y ≤
@@ -123,9 +118,10 @@ theorem integral_indicator_heatKernel_le (z : Vec d) {ρ : ℝ} (hρ : 0 < ρ) {
   rw [integral_indicator hS]
   calc ∫ y in S, heatKernel z ρ y ≤ ∫ _y in S, (4 * Real.pi * ρ ^ 2) ^ (-(d : ℝ) / 2) :=
         setIntegral_mono_on (integrable_heatKernel z hρ).integrableOn (integrableOn_const hSt)
-          hS fun y _ => heatKernel_le_peak z hρ y
+          hS fun y _ => heatKernel_le_peak z hρ.ne' y
     _ = _ := by rw [setIntegral_const, smul_eq_mul, mul_comm]
 
+/-- `∫_S Φ_{z,ρ} ≥ 0`. -/
 theorem integral_indicator_heatKernel_nonneg (z : Vec d) (ρ : ℝ) (S : Set (Vec d)) :
     0 ≤ ∫ y, S.indicator (heatKernel z ρ) y :=
   integral_nonneg fun y => Set.indicator_nonneg (fun y _ => heatKernel_nonneg z ρ y) y
