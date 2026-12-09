@@ -775,7 +775,9 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   the checked scale `C(1 + log r)` at exponent `s/2`. On `B_r` the Gaussian is
   at least `(4πr²)⁻¹ e^{-1/4}`, which bounds the normalized ball norm. At
   `Λ = 1` the flux gradient vanishes and so does the oscillation.
-  (6.16) remains open in Lean.
+  (6.16) remains open in Lean and is not stated: the print obtains it by mirroring the proof of (4.7) through Section 4.7
+  and Proposition 4.27 (AKM 15612-15615), whose Step 6 has a gap (step (4.165) uses Lemma 4.25 for `α > d/2`, see
+  Proposition 4.27 below); it is not weakened to `log` (lc-coord, 9 Dec).
 - Earlier supporting modules in `Ch03/Sec04/` and `Ch06/Sec01/` were ported from
   einstein-relation-lean at `c97689e`. Each port names its source file. The fixed-slope
   Poisson and simultaneous flux-oscillation modules were developed in this repository.
