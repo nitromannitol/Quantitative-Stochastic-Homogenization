@@ -7,10 +7,12 @@ import QuantitativeStochasticHomogenization.AppA.OsNotation
 # Comparison of centred Gaussian vectors
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 5.21, Step 1. The constant of (5.48) does not depend on `ā`: by (5.47) and
-(5.46), the covariance of `(∇Ψ(f_k))_k` on finitely many tests is at most that of a white noise
-of covariance `|Q| I` on the same tests, and a Gaussian vector is dominated, in every convex
-moment, by a Gaussian vector of larger covariance.
+proof of Proposition 5.21, the step giving (5.48) uniformly in `ā` (not Steps 1-3, which are
+done as printed). This is the tool of 'ROUTE DEVIATION (erratum E-5.21-U)', approved for (5.48)
+only; the marker goes on the theorem that uses it. The constant of (5.48) does not depend on
+`ā`: by (5.47) and (5.46), the covariance of `(∇Ψ(f_k))_k` on finitely many tests is at most
+that of a white noise of covariance `|Q| I` on the same tests, and a Gaussian vector is
+dominated, in every convex moment, by a Gaussian vector of larger covariance.
 
 * `multivariateGaussian_conv`: `N(0, S) ∗ N(0, T) = N(0, S + T)`.
 * `lintegral_multivariateGaussian_le`: for `S ⪯ T` and a convex continuous `g ≥ 0`,
@@ -18,9 +20,9 @@ moment, by a Gaussian vector of larger covariance.
   inequality in the second variable).
 * `map_eq_multivariateGaussian`: a random vector whose linear forms are centred Gaussians of
   variance `t·St` has the law `N(0, S)`.
-* `lintegral_exp_sup_le_of_covariance_le`: the moment `E exp((θ⁻¹ maxᵢ |Xᵢ|)²)` of (A.1) is
+* `lintegral_exp_sq_le_of_covariance_le`: the moment `E exp((θ⁻¹ maxᵢ |Xᵢ|)²)` of (A.1) is
   monotone in the covariance.
-* `exists_osBound_iSup_of_forall_lintegral_le`: finite maxima with `O₂(θ)` moments give a
+* `exists_osBound_majorant_of_forall_lintegral_le`: finite maxima with `O₂(θ)` moments give a
   majorant `X ≤ O₂(θ)` of the whole sequence (monotone convergence).
 -/
 

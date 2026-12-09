@@ -53,11 +53,6 @@ private theorem norm_equiv_symm_eq (x : Vec d) :
   rw [euclideanNorm_eq_norm_toLp]
   rfl
 
-private theorem norm_le_euclideanNorm' (v : Vec d) : ‖v‖ ≤ euclideanNorm v :=
-  (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => by
-    rw [Real.norm_eq_abs]
-    exact coordinate_abs_le_euclideanNorm v i
-
 theorem contDiff_euclideanCutoff (r : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (euclideanCutoff (d := d) r) :=
   (euclideanCutoffBump d).contDiff.comp
     ((EuclideanSpace.equiv (Fin d) ℝ).symm.contDiff.comp (contDiff_const_smul r⁻¹))
