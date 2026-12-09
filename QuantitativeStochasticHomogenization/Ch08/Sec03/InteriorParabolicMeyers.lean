@@ -31,15 +31,16 @@ weak solution `u ∈ H¹_par(Q_r)` of `∂ₜu - ∇·(a∇u) = ∇·F` in `Q_r`
 `‖∇u‖_{L̲^{(2+δ)∧p}(Q_{r/2})} ≤ C (‖∇u‖_{L̲²(Q_r)} + ‖F‖_{L̲^{(2+δ)∧p}(Q_r)})`.
 
 The norms are extended-real valued and `∇u ∈ L²(Q_r)` is part of `u : PDE.ParH1Function`, so the
-right side is finite and the left side is the norm of an almost everywhere measurable function. -/
-def interior_parabolic_meyers_statement (d : ℕ) (Λ : ℝ) : Prop :=
+right side is finite and the left side is the norm of an almost everywhere measurable function.
+The solution is taken on the open time interval `(-r², 0)`. -/
+def interior_parabolic_meyers_divergence_statement (d : ℕ) (Λ : ℝ) : Prop :=
   1 ≤ d → 1 ≤ Λ →
   ∃ δ C : ℝ, 0 < δ ∧ δ < 1 ∧ 0 ≤ C ∧ ∀ (p r : ℝ), 2 < p → 0 < r →
     ∀ (a : CoefficientField d Λ)
-      (u : PDE.ParH1Function (ball (0 : Vec d) r) (Ioc (-r ^ 2) 0)) (F : Vec d × ℝ → Vec d),
+      (u : PDE.ParH1Function (ball (0 : Vec d) r) (Ioo (-r ^ 2) 0)) (F : Vec d × ℝ → Vec d),
     (∀ i, MemLp (fun z => F z i) (ENNReal.ofReal p)
       (volume.restrict (parabolicCylinder d r))) →
-    IsParabolicSolution a (ball 0 r) (Ioc (-r ^ 2) 0) u F →
+    IsParabolicSolution a (ball 0 r) (Ioo (-r ^ 2) 0) u F →
     spaceTimeMeanLpNorm (parabolicCylinder d (r / 2)) (ENNReal.ofReal (min (2 + δ) p))
         (fun z => euclideanNorm (u.grad z)) ≤
       ENNReal.ofReal C *
