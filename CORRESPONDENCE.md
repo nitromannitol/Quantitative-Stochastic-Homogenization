@@ -4142,3 +4142,13 @@ side is $O(L^{-2})$.
   t ∈ [2^m, 2^{m+1}). The shell B₂∖B₁ (t = 1) is a fill (limit t ↓ 1 of (3.104)). ROUTE DEVIATION (erratum E-3.22-C): the
   constant is C(d, k, β), not the printed C(d).
   Status: partial form; printed route (route audit qa-216 PASS).
+
+## Section 3.3: (3.42) and (3.76) for every k (`Ch03/Sec03/Theorem38DimensionInduction.lean`)
+
+- (3.42) and (3.76) (`equation_3_42`, `equation_3_76`, module `Ch03/Sec03/Theorem38DimensionInduction.lean`): the book's
+  induction. `dim` is the dimension of the span modulo almost-everywhere equality (`classSpan`), and `A_k` is asserted
+  finite-dimensional. The canonical isomorphism `A_k/A_{k−1} ≅ Ā_k/Ā_{k−1}` is `u ↦ p_k`, the degree-`k` part of the polynomial
+  of (i)_k. It is well defined by (3.27) and homogeneity, its kernel is `A_{k−1}`, and by (ii)_k its range is the degree-`k`
+  parts of `Ā_k`. The formula for `dim Ā_k` (the book cites [6, Cor. 2.1.4]) is `finrank_span_harmonicPolys`. The case `k = 0`
+  (value 1) is stated too, which is stronger than printed (the book's ℕ starts at 1).
+  Status: printed route (qa-176b; review and route audit qa-233 PASS).
