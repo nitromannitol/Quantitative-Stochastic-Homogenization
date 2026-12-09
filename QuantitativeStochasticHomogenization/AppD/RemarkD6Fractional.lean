@@ -176,7 +176,8 @@ theorem integrable_expWeight_rpow_heatSmooth {a : ℝ} (ha : 0 < a) (ha1 : a ≤
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hFi)
 
 /-- **(D.22) for `F ∈ L^p(Ψ)`** (AKM.txt 29816-29832):
-`∫ F (Φ(a + b) ∗ χ) = ∫ (Φ(a) ∗ F) (Φ(b) ∗ χ)` for `0 < a ≤ 1`, `b > 0`. As `integral_mul_heatSmooth_add_eq` (AppD/RemarkD6Integer.lean), with the
+`∫ F (Φ(a + b) ∗ χ) = ∫ (Φ(a) ∗ F) (Φ(b) ∗ χ)` for `0 < a ≤ 1`, `b > 0`.
+As `integral_mul_heatSmooth_add_eq` (AppD/RemarkD6Integer.lean), with the
 Gaussian moments of `L^p(Ψ)` in place of those of `L²(Ψ)` (the class of (D.27) is `L^p(Ψ)`,
 `p ∈ (1, ∞)`). -/
 theorem integral_mul_heatSmooth_add_eq_Lp {p : ℝ} (hp : 1 < p) {F : Vec d → ℝ}
@@ -457,7 +458,8 @@ theorem lintegral_remainder_test_fractional_le (m K : ℕ) (hmK : m < 2 * K) {β
 /-! ## The zero extension from `B₁` -/
 
 /-- **The zero extension bound for `βq > 1`**, worded as
-`fractionalSeminorm_rpow_le_of_test_of_lt_one` (AppD/FractionalHardy.lean): for `β ∈ (0, 1)`, `q > 1`, `βq > 1` there is `C < ∞` with
+`fractionalSeminorm_rpow_le_of_test_of_lt_one` (AppD/FractionalHardy.lean):
+for `β ∈ (0, 1)`, `q > 1`, `βq > 1` there is `C < ∞` with
 `[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for every `h ∈ C_c^∞(B₁)`.
 
 Filled gap (AKM.txt 30096-30097): the zero extension bound behind "localize in (D.22)", proved for
