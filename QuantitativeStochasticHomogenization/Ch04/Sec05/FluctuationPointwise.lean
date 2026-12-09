@@ -91,7 +91,12 @@ theorem sum_indicator_cellAt_add (z : Vec d) {L : ℝ} (hL : 0 < L) (N : ℕ) (h
     rw [Set.indicator_of_mem (show y ∈ (boxAt z L N)ᶜ from hb), zero_add]
 
 /-- **Step 3 of the proof of Proposition 4.12, (4.115)**: under the hypotheses of (4.117), the
-fields themselves are `𝒪_s(C R^{-β})` at every point. -/
+fields themselves are `𝒪_s(C R^{-β})` at every point.
+
+ROUTE DEVIATION (erratum E-4.12-S3): Proposition 4.12, Step 3, AKM.txt 11000-11004. The printed
+"We fix r := ½R^{η₁} and apply (4.116)" is followed by (4.124), which holds only for
+`r ∈ [R^{η₁}, R^{η₂}]`, and `½R^{η₁} < R^{η₁}`. Replaced by `r := R^{η₁}` (then
+`r^{-α} = R^{-η₁α} ≤ R^{-β}` as printed). -/
 theorem exists_centeredOsBound_field (hd : 1 ≤ d)
     (hmono : Monotone F) (hs1 : 1 < s) (hs2 : s ≤ 2)
     (hB0 : 0 < B) (hA0 : 0 < A) {η₁ η₂ β : ℝ} (hβ0 : 0 < β) (hβ : β ≤ (d : ℝ) / 2)

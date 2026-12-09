@@ -10,9 +10,8 @@ and the rest of space, which lies outside `□_{R+R'}` and is bounded by (4.123)
 the splitting of the weight `g` (`heat_weight_decomposition`) and the bound of the block under
 explicit conditions on the scales (`centeredOsBound_block_step`).
 
-The inner scale is `r₁ = (R/2)^{η₁}`. The book takes `r₁ = R^{η₁}/2`, which lies below
-`(R/2)^{η₁}`, the smallest scale allowed by the induction hypothesis at the side `R/2`; with
-`r₁ = (R/2)^{η₁}` all the other constraints of the proof still hold for `R` large.
+The inner scale is the printed `r₁ = (R/2)^{η₁}` of (4.120) (AKM.txt 10812-10816; the text
+extraction loses the parentheses around `R/2`).
 -/
 
 open MeasureTheory ProbabilityTheory
