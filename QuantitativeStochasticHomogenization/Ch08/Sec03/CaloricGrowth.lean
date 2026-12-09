@@ -962,16 +962,118 @@ private theorem sum_some_le_cg {P : MvPolynomial (Option (Fin d)) ℝ} {k : ℕ}
   rw [h, Fintype.sum_option]
   omega
 
-/-- **(8.32), converse inclusion** (AKM.txt 19701–19719). Let `w` be a heat polynomial of
-parabolic degree at most `k` and write its datum at time `-T`, `T = 1`, as `∑_β c_β x^β`,
-`|β| ≤ k`. The solution of the heat equation with datum `x^β` at time `-T` is
-`β! ∏ⱼ v_{βⱼ}(t + T, xⱼ)`: this is the heat-kernel formula (`heatKernel_monomial_eq`,
-`integral_heatKernel_monomial`, with the Gaussian moments `integral_pow_mul_exp_neg_sq_div_four`),
-and it is a heat polynomial with that datum (`heatPolynomialProduct_mem_caloricPolys`,
-`v_n(0, s) = sⁿ/n!`). So `w` coincides with `∑_β c_β β! ∏ⱼ v_{βⱼ}(t + T, xⱼ)` (filled gap:
-uniqueness for polynomials, `eq_zero_of_mem_caloricPolys_of_slice`), which lies in the span of
-the products (filled gap: `v_n(t + T, s) = ∑_b T^b/b! v_{n-2b}(t, s)`,
-`heatPolynomialProduct_shift_mem_span`). -/
+private theorem integrable_add_sqrt_mul_pow_mul_exp_cg (n : ℕ) (a s : ℝ) :
+    Integrable fun u : ℝ => (a + √s * u) ^ n * Real.exp (-(u ^ 2) / 4) := by
+  have hexp : (fun u : ℝ => (a + √s * u) ^ n * Real.exp (-(u ^ 2) / 4)) = fun u =>
+      ∑ i ∈ Finset.range (n + 1), ((n.choose i : ℝ) * a ^ (n - i) * √s ^ i) *
+        (u ^ i * Real.exp (-(u ^ 2) / 4)) := by
+    funext u
+    rw [add_comm, add_pow, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    ring
+  rw [hexp]
+  exact integrable_finsetSum _ fun i _ => (integrable_pow_mul_exp_cg i).const_mul _
+
+private theorem integrable_heatKernel_monomial_cg (β : Fin d → ℕ) (x : Vec d) (s : ℝ) :
+    Integrable fun y : Vec d =>
+      (∏ j, (x j + √s * y j) ^ β j) * Real.exp (-(∑ j, y j ^ 2) / 4) := by
+  have h : (fun y : Vec d => (∏ j, (x j + √s * y j) ^ β j) * Real.exp (-(∑ j, y j ^ 2) / 4)) =
+      fun y => ∏ j, ((x j + √s * y j) ^ β j * Real.exp (-(y j ^ 2) / 4)) := by
+    funext y
+    have hs : ∑ j, -(y j ^ 2) / 4 = -(∑ j, y j ^ 2) / 4 := by
+      rw [← Finset.sum_div, Finset.sum_neg_distrib]
+    rw [Finset.prod_mul_distrib, ← Real.exp_sum, hs]
+  rw [h]
+  exact Integrable.fintype_prod (f := fun j u => (x j + √s * u) ^ β j * Real.exp (-(u ^ 2) / 4))
+    fun j => integrable_add_sqrt_mul_pow_mul_exp_cg (β j) (x j) s
+
+/-- The datum at time `-1`: `p(x, -1) = ∑_m a_m ∏ⱼ xⱼ^{m_j}` with `a_m = P_m (-1)^{m_t}`. -/
+private theorem evalSpaceTime_neg_one_cg (P : MvPolynomial (Option (Fin d)) ℝ) (x : Vec d) :
+    evalSpaceTime P (x, -1) = ∑ m ∈ P.support,
+      P.coeff m * (-1) ^ (m none) * ∏ j, x j ^ m (some j) := by
+  rw [evalSpaceTime, MvPolynomial.eval_eq']
+  refine Finset.sum_congr rfl fun m _ => ?_
+  simp only [Fintype.prod_option, Option.elim_none, Option.elim_some]
+  ring
+
+/-- **The solution of the heat equation with a polynomial datum, in Gaussian form**
+(AKM.txt 19675–19715). Write the datum of `p = evalSpaceTime P` at time `-1` as
+`p(·, -1) = ∑_m a_m x^{β_m}`. For `s ≥ 0`, by the binomial formula and the Gaussian moments
+(`integral_heatKernel_monomial`),
+`∫ p(x + √s y, -1) exp(-|y|²/4) dy = (4π)^{d/2} ∑_m a_m β_m! ∏ⱼ v_{β_m,j}(s, xⱼ)`.
+For `s > 0` the left side is the heat-kernel solution (`heatKernel_evalSpaceTime_neg_one_eq`);
+at `s = 0` it is `(4π)^{d/2} p(x, -1)`. -/
+theorem integral_evalSpaceTime_neg_one_mul_exp (P : MvPolynomial (Option (Fin d)) ℝ) (x : Vec d)
+    {s : ℝ} (hs : 0 ≤ s) :
+    ∫ y : Vec d, evalSpaceTime P (x + √s • y, -1) * Real.exp (-(∑ j, y j ^ 2) / 4) =
+      √(4 * Real.pi) ^ d * ∑ m ∈ P.support, P.coeff m * (-1) ^ (m none) *
+        (∏ j, ((m (some j)).factorial : ℝ)) *
+          heatPolynomialProduct (fun j => m (some j)) (x, s) := by
+  have hpt : ∀ y : Vec d,
+      evalSpaceTime P (x + √s • y, -1) * Real.exp (-(∑ j, y j ^ 2) / 4) =
+        ∑ m ∈ P.support, P.coeff m * (-1) ^ (m none) *
+          ((∏ j, (x j + √s * y j) ^ m (some j)) * Real.exp (-(∑ j, y j ^ 2) / 4)) := by
+    intro y
+    rw [evalSpaceTime_neg_one_cg, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  simp_rw [hpt]
+  rw [integral_finsetSum _ fun m _ =>
+    (integrable_heatKernel_monomial_cg (fun j => m (some j)) x s).const_mul _, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [integral_const_mul, integral_heatKernel_monomial _ x hs]
+  ring
+
+/-- **The heat-kernel solution of a polynomial datum** (AKM.txt 19675–19715). For `s > 0`, the
+heat kernel applied to the datum `p(·, -1) = ∑_m a_m x^{β_m}` of `p = evalSpaceTime P` is
+`(4π)^{d/2} ∑_m a_m β_m! ∏ⱼ v_{β_m,j}(s, xⱼ)` (the print omits the constant): the change of
+variables `y ↦ x + √s y` of `heatKernel_monomial_eq`, then
+`integral_evalSpaceTime_neg_one_mul_exp`. -/
+theorem heatKernel_evalSpaceTime_neg_one_eq (P : MvPolynomial (Option (Fin d)) ℝ) (x : Vec d)
+    {s : ℝ} (hs : 0 < s) :
+    (√s ^ d)⁻¹ * ∫ y : Vec d,
+        evalSpaceTime P (y, -1) * Real.exp (-(∑ j, (x j - y j) ^ 2) / (4 * s)) =
+      √(4 * Real.pi) ^ d * ∑ m ∈ P.support, P.coeff m * (-1) ^ (m none) *
+        (∏ j, ((m (some j)).factorial : ℝ)) *
+          heatPolynomialProduct (fun j => m (some j)) (x, s) := by
+  rw [← integral_evalSpaceTime_neg_one_mul_exp P x hs.le]
+  set g : Vec d → ℝ := fun y =>
+    evalSpaceTime P (y, -1) * Real.exp (-(∑ j, (x j - y j) ^ 2) / (4 * s)) with hg
+  have h1 : ∫ y, g y = ∫ y, g (x + y) := (integral_add_left_eq_self g x).symm
+  have h2 : ∫ y : Vec d, g (x + √s • y) = (√s ^ d)⁻¹ * ∫ y, g (x + y) := by
+    have := Measure.integral_comp_smul_of_nonneg (volume : Measure (Vec d))
+      (fun y => g (x + y)) (√s)
+      (hR := Real.sqrt_nonneg s)
+    rw [Module.finrank_fin_fun] at this
+    simpa only [smul_eq_mul] using this
+  have hst : √s ^ 2 = s := Real.sq_sqrt hs.le
+  have h3 : ∀ y : Vec d, g (x + √s • y) =
+      evalSpaceTime P (x + √s • y, -1) * Real.exp (-(∑ j, y j ^ 2) / 4) := by
+    intro y
+    have hsum : -(∑ j, (x j - (x + √s • y) j) ^ 2) / (4 * s) = -(∑ j, y j ^ 2) / 4 := by
+      have hj : ∀ j, (x j - (x + √s • y) j) ^ 2 = s * y j ^ 2 := fun j => by
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        rw [show (x j - (x j + √s * y j)) ^ 2 = √s ^ 2 * y j ^ 2 by ring, hst]
+      simp_rw [hj]
+      rw [← Finset.mul_sum]
+      field_simp
+    simp only [hg]
+    rw [hsum]
+  simp_rw [h3] at h2
+  rw [h1, ← h2]
+
+/-- **(8.32), converse inclusion** (AKM.txt 19675–19719), as printed. Let `w` be a heat
+polynomial of parabolic degree at most `k` and write its datum at time `-T`, `T = 1`, as
+`∑_β c_β x^β`, `|β| ≤ k`.
+1. The solution of the heat equation with this datum is, by the heat-kernel formula,
+   `∑_β c_β β! ∏ⱼ v_{βⱼ}(t + T, xⱼ)` (`heatKernel_evalSpaceTime_neg_one_eq`, in the Gaussian form
+   `integral_evalSpaceTime_neg_one_mul_exp`, whose value at `t = -T` is the datum).
+2. `w` coincides with it (filled gap: uniqueness for polynomials,
+   `eq_zero_of_mem_caloricPolys_of_slice`; the expression of 1 is a heat polynomial by
+   `heatPolynomialProduct_mem_caloricPolys` and the time shift).
+3. It lies in the span of the products (filled gap: `v_n(t + T, s) = ∑_b T^b/b! v_{n-2b}(t, s)`,
+   `heatPolynomialProduct_shift_mem_span`). -/
 theorem caloricPolys_subset_heatSpan (d k : ℕ) :
     caloricPolys (1 : Mat d) k ⊆
       ((Submodule.span ℝ {f : Vec d × ℝ → ℝ | ∃ β : Fin d → ℕ, ∑ j, β j ≤ k ∧
@@ -980,25 +1082,31 @@ theorem caloricPolys_subset_heatSpan (d k : ℕ) :
   obtain ⟨P, hP, hPe⟩ := hp.1
   set c : (Option (Fin d) →₀ ℕ) → ℝ := fun m =>
     P.coeff m * (-1) ^ (m none) * ∏ j, ((m (some j)).factorial : ℝ) with hc
+  -- step 1: the solution with the datum `p(·, -1)`, by the heat-kernel formula
   set h : Vec d × ℝ → ℝ := ∑ m ∈ P.support,
     c m • fun z => heatPolynomialProduct (fun j => m (some j)) (z.1, z.2 + 1) with hh
+  have hgauss : ∫ y : Vec d, Real.exp (-(∑ j, y j ^ 2) / 4) = √(4 * Real.pi) ^ d := by
+    have h0 := integral_heatKernel_monomial (fun _ => 0) (0 : Vec d) (le_refl (0 : ℝ))
+    simpa [heatPolynomialProduct, heatPolynomialOneDim] using h0
+  have hdat : ∀ x : Vec d, p (x, -1) - h (x, -1) = 0 := by
+    intro x
+    have h0 := integral_evalSpaceTime_neg_one_mul_exp P x (le_refl (0 : ℝ))
+    simp only [Real.sqrt_zero, zero_smul, add_zero] at h0
+    rw [integral_const_mul, hgauss] at h0
+    have hπ : √(4 * Real.pi) ^ d ≠ 0 := by positivity
+    have hp1 := mul_left_cancel₀ hπ ((mul_comm _ _).trans h0)
+    rw [sub_eq_zero, hPe, hp1, hh, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    simp only [Pi.smul_apply, smul_eq_mul, hc, neg_add_cancel]
+  -- step 2: `w` coincides with it
   have hhS : h ∈ Submodule.span ℝ {f : Vec d × ℝ → ℝ | ∃ β : Fin d → ℕ, ∑ j, β j ≤ k ∧
       f = heatPolynomialProduct β} :=
     sum_mem fun m hm => Submodule.smul_mem _ _
       (heatPolynomialProduct_shift_mem_span _ (sum_some_le_cg hP hm) 1)
   have hhC : h ∈ caloricPolys (1 : Mat d) k := heatSpan_subset_caloricPolys d k hhS
-  have hdat : ∀ x : Vec d, p (x, -1) - h (x, -1) = 0 := by
-    intro x
-    rw [sub_eq_zero, hPe, evalSpaceTime, MvPolynomial.eval_eq', hh, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    simp only [Pi.smul_apply, smul_eq_mul, hc, neg_add_cancel, heatPolynomialProduct,
-      heatPolynomialOneDim_zero_time_cg, Fintype.prod_option, Option.elim_none, Option.elim_some]
-    rw [mul_assoc, mul_assoc, ← Finset.prod_mul_distrib]
-    congr 2
-    refine Finset.prod_congr rfl fun j _ => ?_
-    field_simp
   have hzero := eq_zero_of_mem_caloricPolys_of_slice (sub_mem_caloricPolys hp hhC) hdat
   have hph : p = h := funext fun z => sub_eq_zero.mp (hzero z)
+  -- step 3: the span
   rw [hph]
   exact hhS
 
