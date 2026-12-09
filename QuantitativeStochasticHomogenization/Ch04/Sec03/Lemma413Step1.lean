@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec01.BaseExponent
+import QuantitativeStochasticHomogenization.Ch04.Sec02.Theorem46Uniform
 
 /-!
 # Lemma 4.13, Step 1: the expectation of `J₁` above the deterministic scale `r₀`
@@ -11,6 +12,9 @@ complement, where `0 ≤ J₁ ≤ Λ|p|² + |q|²` (`J1Heat_nonneg_le`).
 
 * `abs_integral_sub_le_of_good`: `|E[Y] - h| ≤ ε + M P(Gᶜ)` when `|Y - h| ≤ ε` on `G` and
   `|Y - h| ≤ M` everywhere. This is the splitting used for (4.28) and (4.36).
+* `abs_integral_J_sub_homogenizedJ1_le`: for a bounded jointly measurable version `J` of `J₁`,
+  `|E[J(·, z, r, p, q)] - (½ p·Ap + ½ q·A⁻¹q - p·q)| ≤ ε + (|Λ| + 1 + K) P(r < X)` when Proposition
+  4.3 gives the error `ε` above the random scale `X`.
 -/
 
 open MeasureTheory
@@ -50,5 +54,37 @@ theorem abs_integral_sub_le_of_good {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     _ ≤ ∫ ω, g ω ∂P := integral_mono_ae hYh.abs hgi hle
     _ = ε * P.real G + M * P.real Gᶜ := hint
     _ ≤ ε + M * P.real Gᶜ := by nlinarith
+
+/-- **The expectation of `J₁` near the homogenized energy** (the source of (4.28) and (4.36)):
+for `|p|, |q| < 1`, if almost surely `|J₁(Φ_{z,r}, p, q) - (½ p·Ap + ½ q·A⁻¹q - p·q)| ≤ ε` once
+`X ≤ r` (Proposition 4.3, `proposition43`), then the expectation is within
+`ε + (|Λ| + 1 + K) P(r < X)` of the homogenized energy, `K` bounding the latter. -/
+theorem abs_integral_J_sub_homogenizedJ1_le {d : ℕ} {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    [IsProbabilityMeasure P] {J : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ}
+    (hJ : IsBoundedJointVersion P J) {A : Mat d} {X : CoefficientField d Λ → ℝ}
+    (hXm : Measurable X) {z : Vec d} {r ε K : ℝ} {p q : Vec d} (hp : euclideanNorm p < 1)
+    (hq : euclideanNorm q < 1) (hε : 0 ≤ ε) (hK : |homogenizedJ1 A p q| ≤ K)
+    (hgood : ∀ᵐ a ∂P, X a ≤ r → |J1Heat a z r p q - homogenizedJ1 A p q| ≤ ε) :
+    |∫ a, J a z r p q ∂P - homogenizedJ1 A p q| ≤
+      ε + (|Λ| + 1 + K) * P.real {a | r < X a} := by
+  have hg : Measurable fun a : CoefficientField d Λ =>
+      ((a, (z, r, p, q)) : CoefficientField d Λ × HeatObservationIndex d) :=
+    measurable_id.prodMk measurable_const
+  have hm : Measurable fun a => J a z r p q := hJ.1.comp hg
+  have hb : ∀ a, |J a z r p q| ≤ |Λ| + 1 := fun a => hJ.2.1 a z r p q hp hq
+  have hY : Integrable (fun a => J a z r p q) P :=
+    Integrable.of_bound hm.aestronglyMeasurable (|Λ| + 1)
+      (Filter.Eventually.of_forall fun a => by rw [Real.norm_eq_abs]; exact hb a)
+  have hc : {a : CoefficientField d Λ | X a ≤ r}ᶜ = {a | r < X a} := by
+    ext a
+    simp
+  rw [← hc]
+  refine abs_integral_sub_le_of_good hY (measurableSet_le hXm measurable_const) hε ?_ fun a => ?_
+  · filter_upwards [hgood, hJ.2.2] with a ha hJa hmem
+    rw [hJa]
+    exact ha hmem
+  · calc |J a z r p q - homogenizedJ1 A p q| ≤ |J a z r p q| + |homogenizedJ1 A p q| :=
+          abs_sub _ _
+      _ ≤ |Λ| + 1 + K := add_le_add (hb a) hK
 
 end QSH
