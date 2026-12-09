@@ -7,22 +7,26 @@ Armstrong–Kuusi–Mourrat, Lemma 9.18 (AKM.txt 23508-23632): printed step prov
 
 `lemma_9_18_of` proves `lemma_9_18_statement` from
 * `greenScale_8_76`: the bound (8.76) of Theorem 8.20 above the random scale `Y_τ` of Theorem 8.20
-  and Remark 8.14, in the form it takes for the data of Section 9.2 (a hypothesis of this file; by
-  the ruling of lc-team-c, 9 Dec, it is to be derived from `theorem_8_20_statement` in a later card);
+  and Remark 8.14, in the form it takes for the data of Section 9.2 (a hypothesis of this file;
+  by the ruling of lc-team-c, 9 Dec, it is to be derived from `theorem_8_20_statement` in a later
+  card, see its docstring);
 * `lemma_9_15_statement` (with `(σ + 2)/2` in place of `σ`), `estimate_9_70_statement` (the bound of
   `Q`), and the Nash–Aronson estimate (E.7) (`propositionE1_statement` with
   `parabolicGreenFunction_unique_statement`, as in `Theorem912Of.lean`).
 
 ## Route table (AKM.txt 23520-23632)
 
-| printed step | here |
-|---|---|
-| `τ := d(2 + σ)/4 < d`, `Y_τ(y) ⩽ O_τ(C)` (9.78), continuity (Remark 8.14) | `greenScale_8_76` at `τ` |
-| (9.79): on `{Y_τ(z) ⩽ √s}`, Theorem 8.20, `S(T, C, σ, α)` and Lemma A.4 | the first term of `X`; `(8.76)` at `(s, x, z)` |
-| `1{Y_τ(z) ⩾ √s} ⩽ (Y_τ(z)²/s)^{τ/(2σ)} ⩽ O_σ(C s^{−1/2−δ})`, `δ = (2 − σ)/(4σ)` | `one_le_rpow_of_sqrt_lt`, `OsBound.rpow` with exponent `p = τ/σ` |
-| (9.80): Nash–Aronson, (9.63) (through (9.70)) and Lemma A.4 for `P − Q` | the second term of `X` |
-| Lemma 9.15 with `(σ + 2)/2`, `1{Y_τ ⩾ √s} ⩽ O_q(C s^{−τ/(2q)})`, Lemma A.3, `q` large | the third term of `X`; `OsBound.mul` with `q = τ/m`, `m = τ(2 − σ)/(σ(σ + 2))` (so that the exponent is exactly `σ`) |
-| (9.81) triangle inequality, then (9.79) + (9.81) give (9.77) | `pointwise_9_18`, one application of Lemma A.4 to the sum, `scale_J` |
+* `τ := d(2 + σ)/4 < d`, `Y_τ(y) ⩽ O_τ(C)` (9.78), continuity (Remark 8.14): `greenScale_8_76`
+  at `τ`.
+* (9.79): on `{Y_τ(z) ⩽ √s}`, Theorem 8.20, `S(T, C, σ, α)` and Lemma A.4: the first term of the
+  sum; (8.76) at `(s, x, z)`.
+* `1{Y_τ(z) ⩾ √s} ⩽ (Y_τ(z)²/s)^{τ/(2σ)} ⩽ O_σ(C s^{−1/2−δ})`, `δ = (2 − σ)/(4σ)`:
+  `one_le_rpow_of_sqrt_lt`, `OsBound.rpow` with the exponent `p = τ/σ`.
+* (9.80): Nash–Aronson, (9.63) (through (9.70)) and Lemma A.4 for `P − Q`: the second term.
+* Lemma 9.15 with `(σ + 2)/2`, `1{Y_τ ⩾ √s} ⩽ O_q(C s^{−τ/(2q)})`, Lemma A.3, `q` large: the third
+  term; `OsBound.mul` with `q = τ/m`, `m = τ(2 − σ)/(σ(σ + 2))` (so that the exponent is `σ`).
+* (9.81) triangle inequality, then (9.79) + (9.81) give (9.77): `pointwise_9_18`, one application
+  of Lemma A.4 to the sum (`core_A4`), `final_scale`, `scale_J`.
 
 FILL (not written in the book): the Gaussian integral `∫ e_t(z − y) e_s(x − z) dz` (`gauss_prod`),
 the absorption of `log^{1/2}(1 + t)` (d = 2) into `s^{−δ}` by halving `δ` (`dimLog_le_rpow`), the
@@ -39,11 +43,15 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **(8.76) for the data of Section 9.2** (AKM.txt 20707-20713, with the random scale of Theorem 8.20
-and Remark 8.14): the form (8.76) takes for Section 9.2 data; derived from `theorem_8_20_statement` in
-a later card (ruling lc-team-c, 9 Dec; not a named input). For every `τ ∈ (0, d)` there is a random
-field `Y` with `Y(y) ⩽ O_τ(C₀)`, jointly measurable and continuous in `y`, such that, for
-`√t ⩾ Y(x) ∧ Y(y)`, `|P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−δ(d−τ)} t^{−d/2} exp(−α|x − y|²/(4t))`. -/
+/-- **(8.76) for the data of Section 9.2** (AKM.txt 20707-20713, with the random scale of
+Theorem 8.20 and Remark 8.14): the form (8.76) takes for Section 9.2 data; derived from
+`theorem_8_20_statement` in a later card, together with Proposition E.1 and uniqueness (the
+Nash–Aronson constant `CA` of 8.20 is fixed as the E.1 constant), the existence of homogenization
+data with a.s. continuous corrector potentials, and, for `Λ = 1` (8.20 assumes `1 < Λ`), a separate
+argument (`a = Id`) (ruling lc-team-c, 9 Dec; not a named input). For every `τ ∈ (0, d)` there
+is a random field `Y` with `Y(y) ⩽ O_τ(C₀)`, jointly measurable and continuous in `y`, such that,
+for `√t ⩾ Y(x) ∧ Y(y)`,
+`|P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−δ(d−τ)} t^{−d/2} exp(−α|x − y|²/(4t))`. -/
 def greenScale_8_76 : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ δ : ℝ, 0 < δ ∧ ∀ τ ∈ Ioo (0 : ℝ) d,
     ∃ C₀ : ℝ, 0 < C₀ ∧ ∃ C : ℝ → ℝ, (∀ α, 0 < C α) ∧
@@ -63,7 +71,8 @@ namespace Lemma918
 
 open Lemma917
 
-/-- `|z − y|²/t + |x − z|²/s = |x − y|²/(t + s) + |z − c|²/(ts/(t + s))`, `c = (sy + tx)/(t + s)`. -/
+/-- `|z − y|²/t + |x − z|²/s = |x − y|²/(t + s) + |z − c|²/(ts/(t + s))`,
+`c = (sy + tx)/(t + s)`. -/
 theorem gauss_exponent_identity {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (x y z : Vec d) :
     euclideanSq (z - y) / t + euclideanSq (x - z) / s =
       euclideanSq (x - y) / (t + s) +
@@ -277,7 +286,8 @@ theorem osBound_three {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {U W Yv
 theorem abs_kernel_le {Λ α : ℝ} {A : Mat d} (hsymm : A.transpose = A)
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) {s : ℝ}
     (hs : 0 < s) (w : Vec d) :
-    |homogenizedHeatKernel A s w| ≤ s ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq w / (4 * s)) := by
+    |homogenizedHeatKernel A s w| ≤
+      s ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq w / (4 * s)) := by
   obtain ⟨Q, lam, hQ', hlam, hdet, _⟩ := exists_inverse_eigenframe hsymm hA
   rw [abs_of_nonneg (homogenizedHeatKernel_nonneg
     (by linarith [one_le_det_of_frame hlam hdet]) hs _)]
@@ -565,7 +575,8 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
   have hLs : dimLog d (1 + t) ≤ cL * s ^ (ε / 2) := dimLog_le_rpow hε0 ht1 hs
   -- the Nash–Aronson estimate (E.7) for `G a`, by uniqueness
   have hG : ∀ a, ∀ r : ℝ, 0 < r → ∀ u v : Vec d,
-      |G a r u v| ≤ CE α * (r ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (u - v) / (4 * r))) := by
+      |G a r u v| ≤
+        CE α * (r ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (u - v) / (4 * r))) := by
     intro a r hr u v
     obtain ⟨Pa, DxPa, DyPa, hPa, ⟨_, _, hb⟩, _⟩ := hCE a
     rw [huniq d hd Λ hΛ a (G a) Pa (DxG a) (DyG a) DxPa DyPa (hdata.family.green a) hPa r hr u v,
@@ -581,7 +592,8 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
     exact add_nonneg (add_nonneg (mul_nonneg hr.le (abs_nonneg _))
       (mul_nonneg hr.le (Real.sqrt_nonneg _)))
       (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-  -- `|P(s, x, z) − P̄(s, x − z)| ⩽ N s^{−d/2} e_s(x − z)` and `|P − Q|(t, z, y) ⩽ G_q t^{−d/2} e_t(z − y)`
+  -- `|P(s, x, z) − P̄(s, x − z)| ⩽ N s^{−d/2} e_s(x − z)` and
+  -- `|P − Q|(t, z, y) ⩽ G_q t^{−d/2} e_t(z − y)`
   have hN : ∀ a z, |G a s x z - homogenizedHeatKernel (homogenizedMatrix P) s (x - z)| ≤
       Nc * (s ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (x - z) / (4 * s))) := fun a z =>
     abs_sub_le_of_le (hG a s hs0 x z)
@@ -691,7 +703,8 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
     (U := fun z a => |G a t z y - twoScaleFirstMoment (homogenizedMatrix P) (G a)
         (fun k => (φ k).potential a) t z y|)
     (W := fun z a => |twoScaleFirstMoment (homogenizedMatrix P) (G a)
-        (fun k => (φ k).potential a) t z y - firstMomentHeatKernel (homogenizedMatrix P) (G a) t z y|)
+        (fun k => (φ k).potential a) t z y -
+          firstMomentHeatKernel (homogenizedMatrix P) (G a) t z y|)
     (Yv := Y)
     (θ1 := fun z => Cs * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
         Real.exp (-α * euclideanSq (z - y) / (4 * t)))
@@ -700,7 +713,8 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
     (c1 := fun z => C8 α * s ^ (-ε₁) * s ^ (-(d : ℝ) / 2) *
         Real.exp (-α * euclideanSq (x - z) / (4 * s)))
     (c2 := fun z => Gq * Nc * t ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2) * s ^ (-(p / 2)) *
-        Real.exp (-α * euclideanSq (z - y) / (4 * t)) * Real.exp (-α * euclideanSq (x - z) / (4 * s)))
+        Real.exp (-α * euclideanSq (z - y) / (4 * t)) *
+          Real.exp (-α * euclideanSq (x - z) / (4 * s)))
     (c3 := fun z => Nc * s ^ (-(d : ℝ) / 2) * s ^ (-(m / 2)) *
         Real.exp (-α * euclideanSq (x - z) / (4 * s)))
     (g := fun z => Real.exp (-α * euclideanSq (z - y) / (4 * t)) *
