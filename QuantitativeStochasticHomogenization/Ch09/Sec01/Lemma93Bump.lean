@@ -3,6 +3,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.CubeLattice
 import QuantitativeStochasticHomogenization.Ch03.Sec03.TestMollification
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalCoefficientRepresentative
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Lemma614StepTwo
+import QuantitativeStochasticHomogenization.Ch07.Sec01.Statements
+import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
 
 /-!
 # Lemma 9.3 for `t` comparable to `r²`: a deterministic bump
@@ -22,6 +24,7 @@ of Step 3: smooth, nonnegative, of unit mass, supported in `10s□₀`, bounded 
 -/
 
 open MeasureTheory Set
+open scoped ENNReal
 
 noncomputable section
 
@@ -335,5 +338,67 @@ theorem abs_sub_bumpKernel_le {r t c C₀ : ℝ} (hr : 2 ≤ r) (hc : 0 < c) (hC
           (5 * (d + 1) / 4) ^ d * Real.exp (2 / (c * M)) * T * E := by
         rw [abs_of_nonneg h0]; exact add_le_add h1 h2
     _ = _ := by ring
+
+/-! ## (9.14) for the kernel -/
+
+/-- `|u − v|² ⩽ 2|u|² + 2|v|²`. -/
+theorem euclideanNorm_sub_sq_le (u v : Vec d) :
+    euclideanNorm (u - v) ^ 2 ≤ 2 * euclideanSq u + 2 * euclideanSq v := by
+  rw [euclideanNorm, Real.sq_sqrt (show 0 ≤ euclideanSq (u - v) from
+    Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg ((u - v) i))]
+  simp only [euclideanSq, dot, Pi.sub_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (u i + v i)]
+
+/-- A normalized `L²` bound from a bound of the integral of the square. -/
+theorem normalizedLqNorm_two_le_of_lintegral_le {U : Set (Vec d)} (hU0 : volume U ≠ 0)
+    (hUt : volume U ≠ ⊤) {h : Vec d → ℝ≥0∞} {b : ℝ} (hb : 0 ≤ b)
+    (hI : ∫⁻ x in U, h x ^ (2 : ℝ) ≤ volume U * ENNReal.ofReal (b ^ 2)) :
+    normalizedLqNorm U 2 h ≤ ENNReal.ofReal b := by
+  unfold normalizedLqNorm
+  calc ((volume U)⁻¹ * ∫⁻ x in U, h x ^ (2 : ℝ)) ^ (1 / (2 : ℝ))
+      ≤ ((volume U)⁻¹ * (volume U * ENNReal.ofReal (b ^ 2))) ^ (1 / (2 : ℝ)) :=
+        ENNReal.rpow_le_rpow (mul_le_mul' le_rfl hI) (by norm_num)
+    _ = ENNReal.ofReal b := by
+        rw [← mul_assoc, ENNReal.inv_mul_cancel hU0 hUt, one_mul,
+          ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num), ← Real.sqrt_eq_rpow,
+          Real.sqrt_sq hb]
+
+/-- The gradient of `φ(x − ·)` vanishes outside the closed cube `{|x_i − y_i| ⩽ 5s}`; in particular
+`|x − y|² ⩽ r²` where it does not vanish. -/
+theorem euclideanSq_le_of_gradient_bumpKernel_ne_zero {r : ℝ} (hr : 1 < r) {x y : Vec d}
+    (h : gradient (bumpKernel d r x) y ≠ 0) : euclideanSq (x - y) ≤ r ^ 2 := by
+  set s := bumpScale d r
+  have hs := bumpScale_pos (d := d) hr
+  have hfd : fderiv ℝ (bumpKernel d r x) y ≠ 0 := by
+    intro h0; apply h; funext i; simp [gradient, coordinateDerivative, h0]
+  have hmem := support_fderiv_subset (𝕜 := ℝ) hfd
+  have hcl : tsupport (bumpKernel d r x) ⊆ {y' : Vec d | ∀ i, |x i - y' i| ≤ 5 * s} := by
+    refine closure_minimal (fun y' hy' i => ?_) ?_
+    · by_contra hlt
+      apply hy'
+      refine bumpProfile_eq_zero hs fun hc => hlt ?_
+      have := hc i
+      simp only [Pi.zero_apply, sub_zero, Pi.sub_apply] at this
+      linarith
+    · simp only [ofPred_forall]
+      exact isClosed_iInter fun i =>
+        isClosed_le ((continuous_const.sub (continuous_apply i)).abs) continuous_const
+  have hy := hcl hmem
+  have hnorm : ‖x - y‖ ≤ 5 * s := (pi_norm_le_iff_of_nonneg (by linarith)).2 fun i => by
+    rw [Real.norm_eq_abs]; exact hy i
+  have hlt : euclideanNorm (x - y) < r - 1 := by
+    have hd : (0 : ℝ) < d + 1 := by positivity
+    calc euclideanNorm (x - y) ≤ d * ‖x - y‖ := euclideanNorm_le_mul_norm _
+      _ ≤ d * (5 * s) := mul_le_mul_of_nonneg_left hnorm (Nat.cast_nonneg d)
+      _ < r - 1 := by
+          simp only [s, bumpScale]
+          rw [mul_div_assoc', mul_div_assoc', div_lt_iff₀ (by positivity)]
+          nlinarith
+  have hsq : euclideanSq (x - y) = euclideanNorm (x - y) ^ 2 := by
+    rw [euclideanNorm, Real.sq_sqrt (show 0 ≤ euclideanSq (x - y) from
+      Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg ((x - y) i))]
+  rw [hsq]
+  have h0 : 0 ≤ euclideanNorm (x - y) := Real.sqrt_nonneg _
+  nlinarith
 
 end QSH
