@@ -3171,7 +3171,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   inequality give `∇u · a∇(η_r² u) ≥ -C |∇u|² - (32 r²)⁻¹ η_r² u²` (`parabolic_flux_lower_grad`,
   `parabolicCaccioppoli_identity_grad`), and `(32 r²)⁻¹ ∫_{Q_{2r}} η_r² u² ≤ (3/32) sup_t ∫ η_r² u²(t)`;
   the time-derivative term `C r⁻² ∫ u²` and the pairing term as for (8.8) are kept; then the
-  supremum over `τ` and the absorption (`parabolicCaccioppoli_energy_sup`) and normalization.
+  supremum over `τ` (`parabolicCaccioppoli_energy_step` at each `τ`, the Fubini bound
+  `setIntegral_prod_Ioc_le`) and the absorption (`parabolicCaccioppoli_energy_sup`) and normalization.
   Young's inequality is applied pointwise, which gives the printed integral bound
   `C ‖∇η_r ∇u‖ ‖u η_r‖ ≤ C ‖∇u‖² + (16 r²)⁻¹ ∫ η_r² u²` after integration.
 

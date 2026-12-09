@@ -9,7 +9,8 @@ Section 8.1, Lemma 8.1. For `u ∈ H¹_par(Q_{2r})` and `u* ∈ L²(I_{2r}; H⁻
 
 * (8.8) `‖∇u‖_{L̲²(Q_r)} ≤ C r⁻¹ ‖u‖_{L̲²(Q_{2r})} + C ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`;
 * (8.9), erratum 8.1-(8.9): for every `s ∈ I_r`,
-  `‖u(s, ·)‖_{L̲²(B_r)} ≤ C r ‖∇u‖_{L̲²(Q_{2r})} + C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`.
+  `‖u(s, ·)‖_{L̲²(B_r)} ≤ C r ‖∇u‖_{L̲²(Q_{2r})} + C ‖u‖_{L̲²(Q_{2r})}
+  + C r ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`.
 
 The printed (8.9) has no term in `‖u‖_{L²(Q_{2r})}` and fails for `u = 1`, `u* = 0`; its proof
 drops the terms `C r⁻² ∫_{Q_{2r}} u²` in the step "we get" (AKM 18923-18935). The proof here is the
@@ -223,7 +224,7 @@ theorem parabolic_flux_lower_grad {Λ : ℝ} {A : Mat d} (hA : PDE.IsEllipticMat
     rw [hP, hG, hN]; exact PDE.sq_vecDot_le_vecNormSq_mul_vecNormSq g _
   have hPG : P ≤ Λ * G := by
     by_contra h
-    push_neg at h
+    push Not at h
     have hpos : 0 < P := lt_of_le_of_lt (mul_nonneg hΛ.le hG0) h
     have h1 : G * N ≤ G * (Λ * P) := mul_le_mul_of_nonneg_left hNP hG0
     nlinarith
@@ -376,9 +377,15 @@ theorem parabolicCaccioppoli_identity_grad {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coef
       1 / (32 * r ^ 2) * (∫ z in U ×ˢ J, η z ^ 2 * u.toFun z ^ 2) ≤ ∫ z in U ×ˢ J, b₁ z := by
     have h := integral_mono ((hgsq.const_mul (131072 * Λ ^ 2)).neg.sub
       (hPint.const_mul (1 / (32 * r ^ 2)))) hB1int hlowpt
-    simp only [Pi.sub_apply, Pi.neg_apply] at h
-    rwa [integral_sub (hgsq.const_mul _).neg (hPint.const_mul _), integral_neg,
-      integral_const_mul, integral_const_mul] at h
+    have e : ∫ z in U ×ˢ J, (-(131072 * Λ ^ 2 * PDE.vecNormSq (u.grad z)) -
+        1 / (32 * r ^ 2) * (η z ^ 2 * u.toFun z ^ 2)) =
+        -(131072 * Λ ^ 2 * ∫ z in U ×ˢ J, PDE.vecNormSq (u.grad z)) -
+        1 / (32 * r ^ 2) * (∫ z in U ×ˢ J, η z ^ 2 * u.toFun z ^ 2) := by
+      rw [integral_sub, integral_neg, integral_const_mul, integral_const_mul]
+      · exact (hgsq.const_mul _).neg
+      · exact hPint.const_mul _
+    rw [← e]
+    exact h
   -- the bound of the time-derivative term
   have hApt : ∀ z, u.toFun z ^ 2 * η z * PDE.parTimeDeriv η z ≤
       M / (2 * r ^ 2) * u.toFun z ^ 2 := by
@@ -415,28 +422,33 @@ theorem parabolicCaccioppoli_identity_grad {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coef
   rw [← hE', ← hB₂]
   linarith only [hid, hlow, hA, neg_le_abs B₂]
 
-/-- **The energy step of (8.9)** (AKM 18904-18936, with the dropped terms restored, erratum
-8.1-(8.9)). For a weak solution of `∂ₜu - ∇·(a∇u) = ∇·F` in `Q_{2r}`, every `s ∈ (-r², 0]` has
-`∫_{B_r} u(s)² ≤ C ∫_{Q_{2r}} |∇u|² + C r⁻² ∫_{Q_{2r}} u² + C |B_{2r}| ∫_{I_{2r}} ‖∇·F‖²_{H̲⁻¹(B_{2r})}`
-with `C(d, Λ)`. The test function `η_r² u 1_{t<τ}` at every `τ` (`parabolicCaccioppoli_identity_grad`),
-the elliptic part estimated "differently", the time-derivative term `C r⁻² ∫ u²` and the pairing
-term (`parabolicCaccioppoli_rhs`) give
-`½ ∫ η_r²u²(τ) ≤ C ‖∇u‖² + C r⁻² ‖u‖² + C ‖u*‖² + ¼ sup_t ∫ η_r²u²(t)`; the supremum over `τ`
-and the absorption conclude. -/
-theorem parabolicCaccioppoli_energy_sup {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (r : ℝ), 0 < r →
-      ∀ (u : PDE.ParH1Function (ball (0 : Vec d) (2 * r)) (Ioc (-(2 * r) ^ 2) 0))
+/-- **The energy step of (8.9) at one time** (AKM 18904-18935, with the dropped terms restored,
+erratum 8.1-(8.9)). For a weak solution of `∂ₜu - ∇·(a∇u) = ∇·F` in `Q_{2r}` and
+`τ ∈ (-3r², 0]`, the
+test function `η_r² u 1_{t<τ}` (`parabolicCaccioppoli_identity_grad`: the elliptic part estimated
+"differently" and the time-derivative term `C r⁻² ∫ u²`) and the pairing term
+(`parabolicCaccioppoli_rhs`) give
+`½ ∫_U η_r²u²(τ) ≤ C ∫_{Q_{2r}} |∇u|² + C r⁻² ∫_{Q_{2r}} u² + 4d² |B_{2r}| L + (32 r²)⁻¹ ∫∫ η_r²u²`,
+the last integral over `B_{2r} × (-3r², 0]`, which is at most `3r² sup_t ∫ η_r²u²(t)`. -/
+theorem parabolicCaccioppoli_energy_step {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ (a : CoefficientField d Λ) (r : ℝ) (hr : 0 < r)
+      (u : PDE.ParH1Function (ball (0 : Vec d) (2 * r)) (Ioc (-(2 * r) ^ 2) 0))
       (F : Vec d × ℝ → Vec d),
       (∀ i, MemLp (fun z => F z i) 2 (volume.restrict (parabolicCylinder d (2 * r)))) →
       IsParabolicSolution a (ball 0 (2 * r)) (Ioc (-(2 * r) ^ 2) 0) u F →
       ∀ Lr : ℝ, 0 ≤ Lr → (∫⁻ τ in Ioc (-(2 * r) ^ 2) 0,
           negativeSobolevOneNorm 2 (ball (0 : Vec d) (2 * r)) (fun _ => 0)
             (fun x => F (x, τ)) ^ 2) = ENNReal.ofReal Lr →
-      ∀ s ∈ Ioc (-r ^ 2) (0 : ℝ),
-        ∫ x in ball (0 : Vec d) r, u.toFun (x, s) ^ 2 ≤
-          C * (∫ z in parabolicCylinder d (2 * r), euclideanSq (u.grad z)) +
-            C * (r ^ 2)⁻¹ * (∫ z in parabolicCylinder d (2 * r), u.toFun z ^ 2) +
-            C * volume.real (ball (0 : Vec d) (2 * r)) * Lr := by
+      ∀ τ ∈ Ioc (-3 * r ^ 2) (0 : ℝ),
+        1 / 2 * (∫ x in ball (0 : Vec d) (2 * r),
+            (parabolicCutoff hr).toFun (x, τ) ^ 2 * u.toFun (x, τ) ^ 2) ≤
+          (131072 * Λ ^ 2 + 1 / 8) * (∫ z in ball (0 : Vec d) (2 * r) ×ˢ Ioc (-(2 * r) ^ 2) 0,
+              PDE.vecNormSq (u.grad z)) +
+            C₀ * (r ^ 2)⁻¹ *
+              (∫ z in ball (0 : Vec d) (2 * r) ×ˢ Ioc (-(2 * r) ^ 2) 0, u.toFun z ^ 2) +
+            4 * d ^ 2 * volume.real (ball (0 : Vec d) (2 * r)) * Lr +
+            1 / (32 * r ^ 2) * (∫ z in ball (0 : Vec d) (2 * r) ×ˢ Ioc (-3 * r ^ 2) 0,
+              (parabolicCutoff hr).toFun z ^ 2 * u.toFun z ^ 2) := by
   obtain ⟨M, hM0, hM⟩ := exists_rampDeriv_bound
   obtain ⟨ω, hωdef⟩ : ∃ ω, ω = (volume (PDE.euclideanBall (0 : Vec d) 1)).toReal := ⟨_, rfl⟩
   have hω : 0 < ω := hωdef ▸ PDE.volume_euclideanBall_toReal_pos 0 one_pos
@@ -446,18 +458,15 @@ theorem parabolicCaccioppoli_energy_sup {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d)
   have hΛ0 : 0 < Λ := by linarith
   obtain ⟨C₀, hC₀def⟩ : ∃ C₀ : ℝ, C₀ = M / 2 + (c₁ / 2 + 128 * d) ^ 2 / (8 * d ^ 2) := ⟨_, rfl⟩
   have hC₀ : 0 ≤ C₀ := by rw [hC₀def]; positivity
-  obtain ⟨K₁, hK₁def⟩ : ∃ K₁ : ℝ, K₁ = 131072 * Λ ^ 2 + 1 / 8 := ⟨_, rfl⟩
-  have hK₁ : 0 ≤ K₁ := by rw [hK₁def]; positivity
   have hd2 : 0 < (d : ℝ) ^ 2 := pow_pos hdR 2
-  refine ⟨3 * K₁ + 3 * C₀ + 12 * d ^ 2, by linarith, ?_⟩
+  refine ⟨C₀, hC₀, ?_⟩
   intro a r hr
   have h2r : 0 < 2 * r := by linarith
   have hr2 : 0 < r ^ 2 := pow_pos hr 2
   set U := ball (0 : Vec d) (2 * r) with hUdef
   set I := Ioc (-(2 * r) ^ 2) (0 : ℝ) with hIdef
-  intro u F hF hu Lr hLr0 hLr s hs
+  intro u F hF hu Lr hLr0 hLr τ hτ
   have hUe : U = PDE.euclideanBall 0 (2 * r) := ball_eq_euclideanBall 0 h2r
-  have hUo : IsOpen U := by rw [hUe]; exact PDE.isOpen_euclideanBall 0 (2 * r)
   have hUvol : (volume U).toReal = (2 * r) ^ d * ω := by
     rw [hUe, hωdef]; exact PDE.volume_euclideanBall_toReal_eq_unit_mul_of_pos 0 h2r
   have hρ : (volume U).toReal ^ (-(1 : ℝ) / d) = c₁ / (2 * r) := by
@@ -472,7 +481,6 @@ theorem parabolicCaccioppoli_energy_sup {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d)
   have hη1 : ∀ z, η z ≤ 1 := hη ▸ parabolicCutoff_le_one hr
   have hηc : Continuous η := (hη ▸ (parabolicCutoff (d := d) hr).contDiff).continuous
   have hη21 : ∀ z, η z ^ 2 ≤ 1 := fun z => pow_le_one₀ (hη0 z) (hη1 z)
-  -- the quantities on `U × I` and on `U × J₀`, `J₀ = (-3r², 0]`
   have hSint : IntegrableOn (fun z => u.toFun z ^ 2) (U ×ˢ I) :=
     (u.memL2 : MemLp u.toFun 2 (volume.restrict (U ×ˢ I))).integrable_sq
   have hgsq : IntegrableOn (fun z => PDE.vecNormSq (u.grad z)) (U ×ˢ I) := by
@@ -488,87 +496,165 @@ theorem parabolicCaccioppoli_energy_sup {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d)
       (Eventually.of_forall fun z => ?_)
     rw [Real.norm_of_nonneg (sq_nonneg _)]
     exact hη21 z
+  set J₀ := Ioc (-3 * r ^ 2) (0 : ℝ) with hJ₀def
+  have hJ₀I : J₀ ⊆ I := Ioc_subset_Ioc (by nlinarith) le_rfl
+  have hU0 : 0 ≤ volume.real U := measureReal_nonneg
+  have hmono : ∀ {f : Vec d × ℝ → ℝ} {J : Set ℝ}, J ⊆ I → IntegrableOn f (U ×ˢ I) →
+      (∀ z, 0 ≤ f z) → ∫ z in U ×ˢ J, f z ≤ ∫ z in U ×ˢ I, f z := fun hJ hf hf0 =>
+    setIntegral_mono_set hf (Eventually.of_forall hf0)
+      (Eventually.of_forall (prod_mono subset_rfl hJ))
+  rw [← hη]
+  obtain ⟨G, hGdef⟩ : ∃ G, G = ∫ z in U ×ˢ I, PDE.vecNormSq (u.grad z) := ⟨_, rfl⟩
+  obtain ⟨S, hSdef⟩ : ∃ S, S = ∫ z in U ×ˢ I, u.toFun z ^ 2 := ⟨_, rfl⟩
+  obtain ⟨P₀, hP₀def⟩ : ∃ P₀, P₀ = ∫ z in U ×ˢ J₀, η z ^ 2 * u.toFun z ^ 2 := ⟨_, rfl⟩
+  obtain ⟨Eτ, hEτ⟩ : ∃ Eτ, Eτ = ∫ x in U, η (x, τ) ^ 2 * u.toFun (x, τ) ^ 2 := ⟨_, rfl⟩
+  rw [← hGdef, ← hSdef, ← hP₀def, ← hEτ]
+  have hid := parabolicCaccioppoli_identity_grad hΛ a hr hM rfl rfl u hF' hu hτ
+  have hJI : Ioc (-3 * r ^ 2) τ ⊆ I := Ioc_subset_Ioc (by nlinarith) hτ.2
+  have hJJ₀ : Ioc (-3 * r ^ 2) τ ⊆ J₀ := Ioc_subset_Ioc le_rfl hτ.2
+  have hrhs := parabolicCaccioppoli_rhs hd hr rfl u hF' hJI
+  rw [← hη] at hid hrhs
+  rw [hρ, hLr] at hrhs
+  obtain ⟨β, hβdef⟩ : ∃ β : ℝ, β = (c₁ / (2 * r) + 2 * d * (64 / r)) ^ 2 / (8 * d ^ 2) :=
+    ⟨_, rfl⟩
+  have hβ0 : 0 ≤ β := by rw [hβdef]; positivity
+  rw [← hβdef] at hrhs
+  obtain ⟨S', hS'⟩ : ∃ S', S' = ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, u.toFun z ^ 2 := ⟨_, rfl⟩
+  obtain ⟨G', hG'⟩ : ∃ G', G' = ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, PDE.vecNormSq (u.grad z) :=
+    ⟨_, rfl⟩
+  obtain ⟨D', hD'⟩ : ∃ D', D' =
+      ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, η z ^ 2 * PDE.vecNormSq (u.grad z) := ⟨_, rfl⟩
+  obtain ⟨P', hP'⟩ : ∃ P', P' = ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, η z ^ 2 * u.toFun z ^ 2 :=
+    ⟨_, rfl⟩
+  obtain ⟨B₂, hB₂⟩ : ∃ B₂, B₂ = ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, ∑ i, F z i *
+      (η z ^ 2 * u.grad z i + 2 * η z * u.toFun z * PDE.parSpaceGrad η z i) := ⟨_, rfl⟩
+  rw [← hEτ, ← hS', ← hG', ← hP', ← hB₂] at hid
+  rw [← hS', ← hD', ← hB₂] at hrhs
+  have hS'0 : 0 ≤ S' := hS' ▸ integral_nonneg fun z => sq_nonneg _
+  have hD'0 : 0 ≤ D' := hD' ▸ integral_nonneg fun z =>
+    mul_nonneg (sq_nonneg _) (PDE.vecNormSq_nonneg _)
+  have hc0 : 0 ≤ 4 * (d : ℝ) ^ 2 * volume.real U := mul_nonneg (by positivity) hU0
+  have hc1 : 0 ≤ 4 * (d : ℝ) ^ 2 * volume.real U * Lr := mul_nonneg hc0 hLr0
+  have hc2 : 0 ≤ β * S' + 1 / 8 * D' :=
+    add_nonneg (mul_nonneg hβ0 hS'0) (mul_nonneg (by norm_num) hD'0)
+  rw [← ENNReal.ofReal_mul hc0, ← ENNReal.ofReal_add hc1 hc2] at hrhs
+  have hB : |B₂| ≤ 4 * d ^ 2 * volume.real U * Lr + (β * S' + 1 / 8 * D') :=
+    (ENNReal.ofReal_le_ofReal_iff (add_nonneg hc1 hc2)).1 hrhs
+  have hSS : S' ≤ S := by rw [hS', hSdef]; exact hmono hJI hSint fun z => sq_nonneg _
+  have hGG : G' ≤ G := by
+    rw [hG', hGdef]; exact hmono hJI hgsq fun z => PDE.vecNormSq_nonneg _
+  have hDG : D' ≤ G := by
+    have h1 : D' ≤ ∫ z in U ×ˢ I, η z ^ 2 * PDE.vecNormSq (u.grad z) := by
+      rw [hD']
+      exact hmono hJI hDint fun z => mul_nonneg (sq_nonneg _) (PDE.vecNormSq_nonneg _)
+    refine h1.trans ?_
+    rw [hGdef]
+    exact integral_mono hDint hgsq fun z =>
+      mul_le_of_le_one_left (PDE.vecNormSq_nonneg _) (hη21 z)
+  have hPP : P' ≤ P₀ := by
+    rw [hP', hP₀def]
+    exact setIntegral_mono_set (hPint.mono_set (prod_mono subset_rfl hJ₀I))
+      (Eventually.of_forall fun z => mul_nonneg (sq_nonneg _) (sq_nonneg _))
+      (Eventually.of_forall (prod_mono subset_rfl hJJ₀))
+  have hγ : M / (2 * r ^ 2) + β = C₀ * (r ^ 2)⁻¹ := by
+    rw [hβdef, hC₀def]
+    field_simp
+    ring
+  have e1 := mul_le_mul_of_nonneg_left hGG (by positivity : (0 : ℝ) ≤ 131072 * Λ ^ 2)
+  have e2 := mul_le_mul_of_nonneg_left hPP (by positivity : (0 : ℝ) ≤ 1 / (32 * r ^ 2))
+  have e3 := mul_le_mul_of_nonneg_left hSS
+    (by positivity : (0 : ℝ) ≤ M / (2 * r ^ 2) + β)
+  have e4 : (M / (2 * r ^ 2) + β) * S = C₀ * (r ^ 2)⁻¹ * S := by rw [hγ]
+  linarith [hid, hB, e1, e2, e3, e4, hDG]
+
+/-- The Fubini bound of the absorption step: if `∫_U f(·, τ) ≤ m` for every `τ ∈ (a, b]`, then
+`∫_{U × (a, b]} f ≤ (b - a) m`. -/
+theorem setIntegral_prod_Ioc_le {U : Set (Vec d)} {a b : ℝ} (hab : a ≤ b)
+    {f : Vec d × ℝ → ℝ} (hf : IntegrableOn f (U ×ˢ Ioc a b)) {m : ℝ}
+    (h : ∀ τ ∈ Ioc a b, ∫ x in U, f (x, τ) ≤ m) :
+    ∫ z in U ×ˢ Ioc a b, f z ≤ (b - a) * m := by
+  have hmeas : (volume.restrict U).prod (volume.restrict (Ioc a b)) =
+      (volume : Measure (Vec d × ℝ)).restrict (U ×ˢ Ioc a b) := by
+    rw [Measure.volume_eq_prod, Measure.prod_restrict]
+  have hint : Integrable f ((volume.restrict U).prod (volume.restrict (Ioc a b))) := by
+    rw [hmeas]
+    exact hf
+  rw [← hmeas, integral_prod_symm _ hint]
+  calc ∫ τ in Ioc a b, ∫ x in U, f (x, τ) ≤ ∫ τ in Ioc a b, m :=
+        setIntegral_mono_on hint.integral_prod_right
+          (integrableOn_const measure_Ioc_lt_top.ne) measurableSet_Ioc h
+    _ = (b - a) * m := by
+        rw [setIntegral_const, smul_eq_mul, measureReal_def, Real.volume_Ioc,
+          ENNReal.toReal_ofReal (by linarith)]
+
+/-- **The energy step of (8.9)** (AKM 18904-18936, with the dropped terms restored, erratum
+8.1-(8.9)). For a weak solution of `∂ₜu - ∇·(a∇u) = ∇·F` in `Q_{2r}`, every `s ∈ (-r², 0]` has
+`∫_{B_r} u(s)² ≤ C ∫_{Q_{2r}} |∇u|² + C r⁻² ∫_{Q_{2r}} u²
++ C |B_{2r}| ∫_{I_{2r}} ‖∇·F‖²_{H̲⁻¹(B_{2r})}` with `C(d, Λ)`. The test function `η_r² u 1_{t<τ}` at
+every `τ` (`parabolicCaccioppoli_energy_step`, `parabolicCaccioppoli_identity_grad`), the elliptic
+part estimated "differently", the time-derivative term `C r⁻² ∫ u²` and the pairing term
+(`parabolicCaccioppoli_rhs`) give
+`½ ∫ η_r²u²(τ) ≤ C ‖∇u‖² + C r⁻² ‖u‖² + C ‖u*‖² + (32 r²)⁻¹ ∫∫ η_r²u²`, and the last term is at most
+`(3/32) sup_t ∫ η_r²u²(t)` by Fubini (`setIntegral_prod_Ioc_le`); the supremum over `τ` and the
+absorption conclude. -/
+theorem parabolicCaccioppoli_energy_sup {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (r : ℝ), 0 < r →
+      ∀ (u : PDE.ParH1Function (ball (0 : Vec d) (2 * r)) (Ioc (-(2 * r) ^ 2) 0))
+      (F : Vec d × ℝ → Vec d),
+      (∀ i, MemLp (fun z => F z i) 2 (volume.restrict (parabolicCylinder d (2 * r)))) →
+      IsParabolicSolution a (ball 0 (2 * r)) (Ioc (-(2 * r) ^ 2) 0) u F →
+      ∀ Lr : ℝ, 0 ≤ Lr → (∫⁻ τ in Ioc (-(2 * r) ^ 2) 0,
+          negativeSobolevOneNorm 2 (ball (0 : Vec d) (2 * r)) (fun _ => 0)
+            (fun x => F (x, τ)) ^ 2) = ENNReal.ofReal Lr →
+      ∀ s ∈ Ioc (-r ^ 2) (0 : ℝ),
+        ∫ x in ball (0 : Vec d) r, u.toFun (x, s) ^ 2 ≤
+          C * (∫ z in parabolicCylinder d (2 * r), euclideanSq (u.grad z)) +
+            C * (r ^ 2)⁻¹ * (∫ z in parabolicCylinder d (2 * r), u.toFun z ^ 2) +
+            C * volume.real (ball (0 : Vec d) (2 * r)) * Lr := by
+  obtain ⟨C₀, hC₀, hstep₀⟩ := parabolicCaccioppoli_energy_step (d := d) hΛ hd
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
+  obtain ⟨K₁, hK₁def⟩ : ∃ K₁ : ℝ, K₁ = 131072 * Λ ^ 2 + 1 / 8 := ⟨_, rfl⟩
+  have hK₁ : 0 ≤ K₁ := by rw [hK₁def]; positivity
+  have hd2 : 0 < (d : ℝ) ^ 2 := pow_pos hdR 2
+  refine ⟨3 * K₁ + 3 * C₀ + 12 * d ^ 2, by linarith, ?_⟩
+  intro a r hr
+  have h2r : 0 < 2 * r := by linarith
+  have hr2 : 0 < r ^ 2 := pow_pos hr 2
+  set U := ball (0 : Vec d) (2 * r) with hUdef
+  set I := Ioc (-(2 * r) ^ 2) (0 : ℝ) with hIdef
+  intro u F hF hu Lr hLr0 hLr s hs
+  have hUe : U = PDE.euclideanBall 0 (2 * r) := ball_eq_euclideanBall 0 h2r
+  have hUo : IsOpen U := by rw [hUe]; exact PDE.isOpen_euclideanBall 0 (2 * r)
+  obtain ⟨η, hη⟩ : ∃ η : Vec d × ℝ → ℝ, η = (parabolicCutoff (d := d) hr).toFun := ⟨_, rfl⟩
+  have hη0 : ∀ z, 0 ≤ η z := hη ▸ parabolicCutoff_nonneg hr
+  have hη1 : ∀ z, η z ≤ 1 := hη ▸ parabolicCutoff_le_one hr
+  have hηc : Continuous η := (hη ▸ (parabolicCutoff (d := d) hr).contDiff).continuous
+  have hη21 : ∀ z, η z ^ 2 ≤ 1 := fun z => pow_le_one₀ (hη0 z) (hη1 z)
+  have hSint : IntegrableOn (fun z => u.toFun z ^ 2) (U ×ˢ I) :=
+    (u.memL2 : MemLp u.toFun 2 (volume.restrict (U ×ˢ I))).integrable_sq
+  have hPint : IntegrableOn (fun z => η z ^ 2 * u.toFun z ^ 2) (U ×ˢ I) := by
+    refine hSint.bdd_mul (c := 1) (hηc.pow 2).aestronglyMeasurable
+      (Eventually.of_forall fun z => ?_)
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    exact hη21 z
   obtain ⟨G, hGdef⟩ : ∃ G, G = ∫ z in U ×ˢ I, PDE.vecNormSq (u.grad z) := ⟨_, rfl⟩
   obtain ⟨S, hSdef⟩ : ∃ S, S = ∫ z in U ×ˢ I, u.toFun z ^ 2 := ⟨_, rfl⟩
   set J₀ := Ioc (-3 * r ^ 2) (0 : ℝ) with hJ₀def
   have hJ₀I : J₀ ⊆ I := Ioc_subset_Ioc (by nlinarith) le_rfl
   obtain ⟨P₀, hP₀def⟩ : ∃ P₀, P₀ = ∫ z in U ×ˢ J₀, η z ^ 2 * u.toFun z ^ 2 := ⟨_, rfl⟩
   set E : ℝ → ℝ := fun τ => ∫ x in U, η (x, τ) ^ 2 * u.toFun (x, τ) ^ 2 with hEdef
-  have hE0 : ∀ τ, 0 ≤ E τ := fun τ => integral_nonneg fun x => mul_nonneg (sq_nonneg _)
-    (sq_nonneg _)
   have hG0 : 0 ≤ G := hGdef ▸ integral_nonneg fun z => PDE.vecNormSq_nonneg _
   have hS0 : 0 ≤ S := hSdef ▸ integral_nonneg fun z => sq_nonneg _
   have hU0 : 0 ≤ volume.real U := measureReal_nonneg
   obtain ⟨Y, hYdef⟩ : ∃ Y, Y = K₁ * G + C₀ * (r ^ 2)⁻¹ * S + 4 * d ^ 2 * volume.real U * Lr :=
     ⟨_, rfl⟩
-  have hY0 : 0 ≤ Y := by rw [hYdef]; positivity
-  -- the integrals over a sub-slab `U × J`, `J ⊆ I`, are bounded by those over `U × I`
-  have hmono : ∀ {f : Vec d × ℝ → ℝ} {J : Set ℝ}, J ⊆ I → IntegrableOn f (U ×ˢ I) →
-      (∀ z, 0 ≤ f z) → ∫ z in U ×ˢ J, f z ≤ ∫ z in U ×ˢ I, f z := fun hJ hf hf0 =>
-    setIntegral_mono_set hf (Eventually.of_forall hf0)
-      (Eventually.of_forall (prod_mono subset_rfl hJ))
-  -- the estimate at every `τ ∈ J₀`
+  -- the estimate at every `τ ∈ J₀` (`parabolicCaccioppoli_energy_step`)
   have hstep : ∀ τ ∈ J₀, 1 / 2 * E τ ≤ Y + 1 / (32 * r ^ 2) * P₀ := by
     intro τ hτ
-    have hid := parabolicCaccioppoli_identity_grad hΛ a hr hM rfl rfl u hF' hu hτ
-    have hJI : Ioc (-3 * r ^ 2) τ ⊆ I := Ioc_subset_Ioc (by nlinarith) hτ.2
-    have hJJ₀ : Ioc (-3 * r ^ 2) τ ⊆ J₀ := Ioc_subset_Ioc le_rfl hτ.2
-    have hrhs := parabolicCaccioppoli_rhs hd hr rfl u hF' hJI
-    rw [← hη] at hid hrhs
-    rw [hρ, hLr] at hrhs
-    obtain ⟨β, hβdef⟩ : ∃ β : ℝ, β = (c₁ / (2 * r) + 2 * d * (64 / r)) ^ 2 / (8 * d ^ 2) :=
-      ⟨_, rfl⟩
-    have hβ0 : 0 ≤ β := by rw [hβdef]; positivity
-    rw [← hβdef] at hrhs
-    obtain ⟨S', hS'⟩ : ∃ S', S' = ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, u.toFun z ^ 2 := ⟨_, rfl⟩
-    obtain ⟨G', hG'⟩ : ∃ G', G' = ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, PDE.vecNormSq (u.grad z) :=
-      ⟨_, rfl⟩
-    obtain ⟨D', hD'⟩ : ∃ D', D' =
-        ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, η z ^ 2 * PDE.vecNormSq (u.grad z) := ⟨_, rfl⟩
-    obtain ⟨P', hP'⟩ : ∃ P', P' = ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, η z ^ 2 * u.toFun z ^ 2 :=
-      ⟨_, rfl⟩
-    obtain ⟨B₂, hB₂⟩ : ∃ B₂, B₂ = ∫ z in U ×ˢ Ioc (-3 * r ^ 2) τ, ∑ i, F z i *
-        (η z ^ 2 * u.grad z i + 2 * η z * u.toFun z * PDE.parSpaceGrad η z i) := ⟨_, rfl⟩
-    have hEτ : E τ = ∫ x in U, η (x, τ) ^ 2 * u.toFun (x, τ) ^ 2 := rfl
-    rw [← hEτ, ← hS', ← hG', ← hP', ← hB₂] at hid
-    rw [← hS', ← hD', ← hB₂] at hrhs
-    have hS'0 : 0 ≤ S' := hS' ▸ integral_nonneg fun z => sq_nonneg _
-    have hD'0 : 0 ≤ D' := hD' ▸ integral_nonneg fun z =>
-      mul_nonneg (sq_nonneg _) (PDE.vecNormSq_nonneg _)
-    have hc0 : 0 ≤ 4 * (d : ℝ) ^ 2 * volume.real U := mul_nonneg (by positivity) hU0
-    have hc1 : 0 ≤ 4 * (d : ℝ) ^ 2 * volume.real U * Lr := mul_nonneg hc0 hLr0
-    have hc2 : 0 ≤ β * S' + 1 / 8 * D' :=
-      add_nonneg (mul_nonneg hβ0 hS'0) (mul_nonneg (by norm_num) hD'0)
-    rw [← ENNReal.ofReal_mul hc0, ← ENNReal.ofReal_add hc1 hc2] at hrhs
-    have hB : |B₂| ≤ 4 * d ^ 2 * volume.real U * Lr + (β * S' + 1 / 8 * D') :=
-      (ENNReal.ofReal_le_ofReal_iff (add_nonneg hc1 hc2)).1 hrhs
-    have hSS : S' ≤ S := by rw [hS', hSdef]; exact hmono hJI hSint fun z => sq_nonneg _
-    have hGG : G' ≤ G := by
-      rw [hG', hGdef]; exact hmono hJI hgsq fun z => PDE.vecNormSq_nonneg _
-    have hDG : D' ≤ G := by
-      have h1 : D' ≤ ∫ z in U ×ˢ I, η z ^ 2 * PDE.vecNormSq (u.grad z) := by
-        rw [hD']
-        exact hmono hJI hDint fun z => mul_nonneg (sq_nonneg _) (PDE.vecNormSq_nonneg _)
-      refine h1.trans ?_
-      rw [hGdef]
-      exact integral_mono hDint hgsq fun z =>
-        mul_le_of_le_one_left (PDE.vecNormSq_nonneg _) (hη21 z)
-    have hPP : P' ≤ P₀ := by
-      rw [hP', hP₀def]
-      exact setIntegral_mono_set (hPint.mono_set (prod_mono subset_rfl hJ₀I))
-        (Eventually.of_forall fun z => mul_nonneg (sq_nonneg _) (sq_nonneg _))
-        (Eventually.of_forall (prod_mono subset_rfl hJJ₀))
-    have hγ : M / (2 * r ^ 2) + β = C₀ * (r ^ 2)⁻¹ := by
-      rw [hβdef, hC₀def]
-      field_simp
-      ring
-    have e1 := mul_le_mul_of_nonneg_left hGG (by positivity : (0 : ℝ) ≤ 131072 * Λ ^ 2)
-    have e2 := mul_le_mul_of_nonneg_left hPP (by positivity : (0 : ℝ) ≤ 1 / (32 * r ^ 2))
-    have e3 := mul_le_mul_of_nonneg_left hSS
-      (by positivity : (0 : ℝ) ≤ M / (2 * r ^ 2) + β)
-    have e4 : (M / (2 * r ^ 2) + β) * S = C₀ * (r ^ 2)⁻¹ * S := by rw [hγ]
-    rw [hYdef, hK₁def]
-    linarith [hid, hB, e1, e2, e3, e4, hDG]
+    have h := hstep₀ a r hr u F hF hu Lr hLr0 hLr τ hτ
+    rw [← hη] at h
+    rw [hYdef, hK₁def, hGdef, hSdef, hP₀def]
+    exact h
   -- the supremum over `τ ∈ J₀` and the absorption
   have hbdd : BddAbove (E '' J₀) := by
     refine ⟨2 * Y + 1 / (16 * r ^ 2) * P₀, ?_⟩
@@ -580,23 +666,11 @@ theorem parabolicCaccioppoli_energy_sup {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d)
   have hESmax : ∀ τ ∈ J₀, E τ ≤ Smax := fun τ hτ => by
     rw [hSmaxdef]; exact le_csSup hbdd ⟨τ, hτ, rfl⟩
   have hP₀Smax : P₀ ≤ 3 * r ^ 2 * Smax := by
-    have hmeas : (volume.restrict U).prod (volume.restrict J₀) =
-        (volume : Measure (Vec d × ℝ)).restrict (U ×ˢ J₀) := by
-      rw [Measure.volume_eq_prod, Measure.prod_restrict]
-    have hint : Integrable (fun z => η z ^ 2 * u.toFun z ^ 2)
-        ((volume.restrict U).prod (volume.restrict J₀)) := by
-      rw [hmeas]
-      exact hPint.mono_set (prod_mono subset_rfl hJ₀I)
-    have h1 : P₀ = ∫ τ in J₀, E τ := by
-      rw [hP₀def, ← hmeas, integral_prod_symm _ hint]
-    rw [h1]
-    calc ∫ τ in J₀, E τ ≤ ∫ τ in J₀, Smax :=
-          setIntegral_mono_on hint.integral_prod_right
-            (integrableOn_const measure_Ioc_lt_top.ne) measurableSet_Ioc hESmax
-      _ = 3 * r ^ 2 * Smax := by
-          rw [setIntegral_const, smul_eq_mul, measureReal_def, hJ₀def, Real.volume_Ioc,
-            ENNReal.toReal_ofReal (by nlinarith)]
-          ring
+    have h := setIntegral_prod_Ioc_le (U := U) (show -3 * r ^ 2 ≤ (0 : ℝ) by nlinarith)
+      (hPint.mono_set (prod_mono subset_rfl hJ₀I)) hESmax
+    rw [hP₀def]
+    refine h.trans (le_of_eq ?_)
+    ring
   have hSmax : Smax ≤ 2 * Y + 3 / 16 * Smax := by
     rw [hSmaxdef]
     refine csSup_le ⟨E 0, 0, ⟨by nlinarith, le_rfl⟩, rfl⟩ ?_
@@ -633,6 +707,12 @@ theorem parabolicCaccioppoli_energy_sup {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d)
     rw [hSdef]
     rfl
   rw [hGeq, hSeq]
+  have hY0 : 0 ≤ Y := by
+    have h1 := mul_nonneg hK₁ hG0
+    have h2 := mul_nonneg (mul_nonneg hC₀ (inv_nonneg.2 hr2.le)) hS0
+    have h3 := mul_nonneg (mul_nonneg (by positivity : (0 : ℝ) ≤ 4 * d ^ 2) hU0) hLr0
+    rw [hYdef]
+    linarith
   have hfin : E s ≤ 3 * Y := by
     have := hESmax s hsJ₀
     linarith
@@ -663,18 +743,22 @@ theorem sqrt_mul_add_sq_three_le {K x y z : ℝ} (hK : 0 ≤ K) (hx : 0 ≤ x) (
     _ = x + y + z := Real.sqrt_sq (by linarith)
 
 /-- ROUTE DEVIATION (erratum 8.1-(8.9)): the printed (8.9),
-`sup_{s ∈ I_r} ‖u(s, ·)‖_{L²(B_r)} ≤ C ‖∇u‖_{L²(Q_{2r})} + C ‖u*‖_{L²(I_{2r}; H⁻¹(B_{2r}))}`, fails for
+`sup_{s ∈ I_r} ‖u(s, ·)‖_{L²(B_r)} ≤ C ‖∇u‖_{L²(Q_{2r})} + C ‖u*‖_{L²(I_{2r}; H⁻¹(B_{2r}))}`,
+fails for
 `u ≡ 1`, `u* = 0`; the step "we get" (AKM 18923-18935) drops the terms `C r⁻² ∫_{Q_{2r}} u²` of the
 estimate it repeats. With them restored (the printed steps 18904-18936 otherwise), (8.9) reads
-`sup_{s ∈ I_r} ‖u(s, ·)‖_{L²(B_r)} ≤ C ‖∇u‖_{L²(Q_{2r})} + C r⁻¹ ‖u‖_{L²(Q_{2r})} + C ‖u*‖`, which in
+`sup_{s ∈ I_r} ‖u(s, ·)‖_{L²(B_r)} ≤ C ‖∇u‖_{L²(Q_{2r})} + C r⁻¹ ‖u‖_{L²(Q_{2r})} + C ‖u*‖`,
+which in
 normalized norms is the second conjunct below.
 
 **Lemma 8.1 (parabolic Caccioppoli inequality).** There is `C(d, Λ)` such that for every
 `r > 0`, `u ∈ H¹_par(Q_{2r})` and `u* = ∇·F ∈ L²(I_{2r}; H⁻¹(B_{2r}))` with
 `∂ₜu - ∇·(a∇u) = u*` in `Q_{2r}`:
-(8.8) `‖∇u‖_{L̲²(Q_r)} ≤ C r⁻¹ ‖u‖_{L̲²(Q_{2r})} + C ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`, and (8.9) for
+(8.8) `‖∇u‖_{L̲²(Q_r)} ≤ C r⁻¹ ‖u‖_{L̲²(Q_{2r})} + C ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`, and (8.9)
+for
 every `s ∈ I_r`,
-`‖u(s, ·)‖_{L̲²(B_r)} ≤ C r ‖∇u‖_{L̲²(Q_{2r})} + C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`. -/
+`‖u(s, ·)‖_{L̲²(B_r)} ≤ C r ‖∇u‖_{L̲²(Q_{2r})} + C ‖u‖_{L̲²(Q_{2r})}
++ C r ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`. -/
 theorem lemma_8_1 {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (r : ℝ), 0 < r →
       ∀ (u : PDE.ParH1Function (ball (0 : Vec d) (2 * r)) (Ioc (-(2 * r) ^ 2) 0))
