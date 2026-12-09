@@ -413,7 +413,9 @@ private theorem lintegral_expMask_le_ballMass {r D : ℝ} (hr : 0 < r) (hD : 1 �
   simpa using h
 
 /-- **Step 1, Caccioppoli and the layer-cake formula**:
-`r² ∫ Ψ_r |∇v|² ≤ (1 + e) K D 2^N ∫ Ψ_r v²`. -/
+`r² ∫ Ψ_r |∇v|² ≤ (1 + e) K D 2^N ∫ Ψ_r v²`. The book's bound
+`∫_{B_R} |∇v|² ≤ C r^{-2} ∫_{B_R} v²` is for `R ≥ r`; in the layer-cake integral the balls with
+`t < r` are bounded by `B_r` (the term `I r`, at most `e r^d ∫ Ψ_r v²`). -/
 private theorem lintegral_expMask_mul_euclideanSq_le {r K D : ℝ} (hr : 0 < r) (hK : 0 ≤ K)
     (hD : 1 ≤ D) {N : ℕ} {v : Vec d → ℝ} {G : Vec d → Vec d} (hv : AEStronglyMeasurable v volume)
     (hG : HasWeakGradient Set.univ v G)
