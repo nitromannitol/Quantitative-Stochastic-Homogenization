@@ -579,7 +579,7 @@ theorem lintegral_hardy_weight_le (hd : 1 ≤ d) {β q : ℝ} (hβ : 0 < β) (hq
       ((measurable_euclideanNorm_fh.comp (measurable_fst.sub measurable_snd)).pow_const _)
   -- split `B = N ∪ (B \ N)`
   have hsplit : I = (∫⁻ x in N, Φ x) + ∫⁻ x in B \ N, Φ x := by
-    rw [hIdef, ← lintegral_inter_add_diff _ B hNm, inter_eq_right.2 hNB]
+    rw [hIdef, ← lintegral_inter_add_sdiff _ B hNm, inter_eq_right.2 hNB]
   -- far from the boundary
   have hfar : ∫⁻ x in B \ N, Φ x ≤ cf * H := by
     calc ∫⁻ x in B \ N, Φ x ≤ ∫⁻ x in B \ N, cf * ENNReal.ofReal (|h x| ^ q) := by
@@ -668,5 +668,99 @@ theorem lintegral_hardy_weight_le (hd : 1 ≤ d) {β q : ℝ} (hβ : 0 < β) (hq
         · exact le_self_add
         · exact le_add_self
     _ = 2 * (A * c1 + cf) * (H + G) := by ring
+
+
+/-- For a test `h ∈ C_c^∞(B₁)` the weighted integral `∫_{B₁} |h|^q (1 - |x|)^{-s}` is finite
+(`|h| ≤ M` and `|x| ≤ r < 1` on `tsupport h`). -/
+theorem lintegral_hardy_weight_ne_top_of_test {h : Vec d → ℝ}
+    (hh : IsSpatialTest (originBall d 1) h) {q s : ℝ} (hq : 0 < q) (hs : 0 ≤ s) :
+    ∫⁻ x in originBall d 1, ENNReal.ofReal (|h x| ^ q) *
+        ENNReal.ofReal ((1 - euclideanNorm x) ^ (-s)) ≠ ⊤ := by
+  obtain ⟨M, hM⟩ := hh.1.continuous.bounded_above_of_compact_support hh.2.1
+  have hK : IsCompact (tsupport h) := hh.2.1
+  have hcont : Continuous (euclideanNorm : Vec d → ℝ) := by
+    unfold euclideanNorm euclideanSq dot
+    fun_prop
+  have hBfin : volume (originBall d 1) ≠ ⊤ := by
+    refine ne_top_of_le_ne_top volume_ball_ne_top_fh (measure_mono fun x hx => ?_)
+    show euclideanNorm (x - 0) < 1
+    rw [sub_zero]
+    exact hx
+  rcases (tsupport h).eq_empty_or_nonempty with he | hne
+  · have h0 : ∀ x, h x = 0 := fun x =>
+      image_eq_zero_of_notMem_tsupport (by rw [he]; exact notMem_empty x)
+    simp only [h0, abs_zero, Real.zero_rpow hq.ne', ENNReal.ofReal_zero, zero_mul,
+      lintegral_zero]
+    exact ENNReal.zero_ne_top
+  obtain ⟨x0, hx0, hmax⟩ := hK.exists_isMaxOn hne hcont.continuousOn
+  set r := euclideanNorm x0 with hr
+  have hr1 : r < 1 := hh.2.2 hx0
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM x0)
+  have hpt : ∀ x, ENNReal.ofReal (|h x| ^ q) * ENNReal.ofReal ((1 - euclideanNorm x) ^ (-s)) ≤
+      ENNReal.ofReal (M ^ q * (1 - r) ^ (-s)) := by
+    intro x
+    by_cases hx : x ∈ tsupport h
+    · have hxr : euclideanNorm x ≤ r := hmax hx
+      rw [← ENNReal.ofReal_mul (by positivity)]
+      refine ENNReal.ofReal_le_ofReal (mul_le_mul ?_ ?_ (by
+        have : 0 < 1 - euclideanNorm x := by linarith
+        positivity) (by positivity))
+      · exact Real.rpow_le_rpow (abs_nonneg _) (by simpa [Real.norm_eq_abs] using hM x) hq.le
+      · exact Real.rpow_le_rpow_of_nonpos (by linarith) (by linarith) (by linarith)
+    · rw [image_eq_zero_of_notMem_tsupport hx, abs_zero, Real.zero_rpow hq.ne',
+        ENNReal.ofReal_zero, zero_mul]
+      exact bot_le
+  refine ne_top_of_le_ne_top ?_ (setLIntegral_mono measurable_const fun x _ => hpt x)
+  rw [setLIntegral_const]
+  exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hBfin
+
+/-- **The zero extension from `B₁` for `βq < 1`** (card c52, part (i); library FILL for Remark D.6,
+D6-frac repair (i)): for `β ∈ (0, 1)`, `q > 1`, `βq < 1` there is `C(d, β, q) < ∞` with
+`[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for every `h ∈ C_c^∞(B₁)`.
+Proof: `fractionalSeminorm_rpow_le_of_support` (c52a) and `lintegral_hardy_weight_le`. -/
+theorem fractionalSeminorm_rpow_le_of_test_of_lt_one (hd : 1 ≤ d) {β q : ℝ} (hβ0 : 0 < β)
+    (hβ1 : β < 1) (hq : 1 < q) (hβq : β * q < 1) :
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ h : Vec d → ℝ, IsSpatialTest (originBall d 1) h →
+      fractionalSeminorm β q h ^ q ≤
+        C * ((∫⁻ x in originBall d 1, ENNReal.ofReal (|h x| ^ q)) +
+          fractionalSeminormOn β (ENNReal.ofReal q) (originBall d 1) h ^ q) := by
+  have hq0 : 0 < q := by linarith
+  obtain ⟨C0, hC0, hHardy⟩ := lintegral_hardy_weight_le hd hβ0 hq hβq
+  set c : ℝ≥0∞ := volume (ball (0 : Vec d) 1) *
+    ENNReal.ofReal (2 * 2 ^ d / (1 - (2 : ℝ) ^ (-(β * q)))) with hc
+  set e : ℝ≥0∞ := (ENNReal.ofReal (1 - β))⁻¹ with he
+  have hct : c ≠ ⊤ := ENNReal.mul_ne_top volume_ball_ne_top_fh ENNReal.ofReal_ne_top
+  have he0 : ENNReal.ofReal (1 - β) ≠ 0 := by
+    rw [Ne, ENNReal.ofReal_eq_zero, not_le]; linarith
+  have het : e ≠ ⊤ := ENNReal.inv_ne_top.2 he0
+  refine ⟨1 + c * C0 * (1 + e), ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top,
+    ENNReal.mul_ne_top (ENNReal.mul_ne_top hct hC0) (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, het⟩)⟩,
+    fun h hh => ?_⟩
+  have hhm : Measurable h := hh.1.continuous.measurable
+  have h0 : ∀ x ∉ originBall d 1, h x = 0 := fun x hx =>
+    image_eq_zero_of_notMem_tsupport fun hx' => hx (hh.2.2 hx')
+  set B := originBall d 1 with hB
+  set H := ∫⁻ x in B, ENNReal.ofReal (|h x| ^ q) with hH
+  set S := fractionalSeminormOn β (ENNReal.ofReal q) B h ^ q with hS
+  set G := ∫⁻ x in B, ∫⁻ y in B,
+    ENNReal.ofReal (|h x - h y| ^ q / euclideanNorm (x - y) ^ ((d : ℝ) + β * q)) with hG
+  have hSG : S = ENNReal.ofReal (1 - β) * G := by
+    rw [hS, fractionalSeminormOn, ite_eq_right ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hq0.le,
+      one_div, ENNReal.rpow_inv_rpow hq0.ne']
+  have hGS : G = e * S := by
+    rw [hSG, he, ← mul_assoc, ENNReal.inv_mul_cancel he0 ENNReal.ofReal_ne_top, one_mul]
+  have hI := hHardy h hhm (lintegral_hardy_weight_ne_top_of_test hh hq0 (by positivity))
+  calc fractionalSeminorm β q h ^ q
+      ≤ S + c * ∫⁻ x in B, ENNReal.ofReal (|h x| ^ q) *
+          ENNReal.ofReal ((1 - euclideanNorm x) ^ (-(β * q))) := by
+        have := fractionalSeminorm_rpow_le_of_support hβ0 hq hhm h0
+        rwa [← hc] at this
+    _ ≤ S + c * (C0 * (H + G)) := by gcongr
+    _ = S + c * C0 * (H + e * S) := by rw [hGS]; ring
+    _ ≤ (1 + c * C0 * (1 + e)) * (H + S) := by
+        have : (1 + c * C0 * (1 + e)) * (H + S) =
+            (S + c * C0 * (H + e * S)) + (H + c * C0 * S + c * C0 * e * H) := by ring
+        rw [this]
+        exact le_self_add
 
 end QSH
