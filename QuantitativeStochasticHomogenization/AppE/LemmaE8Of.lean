@@ -483,6 +483,72 @@ theorem uDelta_continuous {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) 
   · rw [hcover, Filter.EventuallyEq, ae_restrict_iUnion_iff]
     exact fun n => HolderRep.holderRep_ae_eq (hWo n) hβ' (hWint n) (hess n)
 
+/-! ## Step 1: the bounds uniform in `δ` ("by Lemma E.4 and Proposition E.3") -/
+
+omit hδ in
+/-- The time cutoff `η_s`: `1` on `(-∞, s/2]`, `0` on `[s, ∞)`. -/
+def etaCut (s t : ℝ) : ℝ := 1 - Real.smoothTransition ((t - s / 2) / (s / 2))
+
+omit hδ in
+theorem etaCut_contDiff (s : ℝ) : ContDiff ℝ ∞ (etaCut s) := by
+  unfold etaCut
+  exact contDiff_const.sub (Real.smoothTransition.contDiff.comp
+    ((contDiff_id.sub contDiff_const).div_const _))
+
+omit hδ in
+theorem etaCut_zero {s : ℝ} (hs : 0 < s) : etaCut s 0 = 1 := by
+  unfold etaCut
+  rw [Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith)
+    (by linarith)), sub_zero]
+
+omit hδ in
+theorem etaCut_eq_zero {s t : ℝ} (hs : 0 < s) (ht : s ≤ t) : etaCut s t = 0 := by
+  unfold etaCut
+  rw [Real.smoothTransition.one_of_one_le (by rw [le_div_iff₀ (by linarith)]; linarith), sub_self]
+
+/-- `u_δ - η(t)γ_δ ∈ H¹_par,⊔((0, T) × B_{1/δ})` for a continuous `η` with `η(0) = 1`. -/
+theorem uDelta_dirichletZero_eta (hδ1 : δ < 1) {T : ℝ} {η : ℝ → ℝ} (hη : Continuous η)
+    (hη0 : η 0 = 1) {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)}
+    (hH01 : ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))),
+      H01 (ball (0 : Vec d) (1 / δ)) (PDE.parSlice u.toFun t) (PDE.parSlice u.grad t))
+    (hinit : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) (1 / δ))),
+      u.toFun (x, 0) = gammaDelta hδ x) :
+    IsParabolicDirichletZero (ball (0 : Vec d) (1 / δ)) 0 T
+      (fun z => u.toFun z - η z.2 * gammaDelta hδ z.1)
+      (fun z => u.grad z - gradient (fun x' => η z.2 * gammaDelta hδ x') z.1) := by
+  have hUo : IsOpen (ball (0 : Vec d) (1 / δ)) := MaximumPrinciple.isOpen_ball_zero _
+  refine ⟨?_, fun ψ hψ => ?_⟩
+  · filter_upwards [ae_restrict_of_ae_restrict_of_subset Ioo_subset_Ioi_self hH01] with t ht
+    have hγ : H01 (ball (0 : Vec d) (1 / δ)) (fun x => η t * gammaDelta hδ x)
+        (gradient (fun x => η t * gammaDelta hδ x)) :=
+      CauchyDirichlet.H01_of_contDiff_one hUo (MaximumPrinciple.volume_ball_zero_lt_top _).ne
+        (contDiff_const.mul ((gammaDelta_contDiff hδ).of_le (by norm_num)))
+        (hasCompactSupport_gammaDelta hδ).mul_left
+        ((tsupport_mul_subset_right (f := fun _ => η t)).trans
+          (tsupport_gammaDelta_subset_ball hδ hδ1))
+    exact ht.sub hγ
+  · have hc := u.weakCont ψ hψ
+    have h0 : Tendsto (fun t => ∫ x in ball (0 : Vec d) (1 / δ), u.toFun (x, t) * ψ x)
+        (𝓝[>] 0) (𝓝 (∫ x in ball (0 : Vec d) (1 / δ), u.toFun (x, 0) * ψ x)) :=
+      ((hc 0 self_mem_Ici).tendsto).mono_left (nhdsWithin_mono _ Ioi_subset_Ici_self)
+    have hval : ∫ x in ball (0 : Vec d) (1 / δ), u.toFun (x, 0) * ψ x =
+        ∫ x in ball (0 : Vec d) (1 / δ), gammaDelta hδ x * ψ x :=
+      integral_congr_ae (hinit.mono fun x hx => by simp only [hx])
+    have hγi : Integrable (fun x => gammaDelta hδ x * ψ x)
+        (volume.restrict (ball (0 : Vec d) (1 / δ))) :=
+      (memLp_gammaDelta hδ 2 _).integrable_mul hψ.1
+    have hη' : Tendsto η (𝓝[>] 0) (𝓝 1) := by
+      rw [← hη0]; exact hη.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    have h1 := h0.sub (hη'.mul_const (∫ x in ball (0 : Vec d) (1 / δ), gammaDelta hδ x * ψ x))
+    rw [hval, one_mul, sub_self] at h1
+    refine h1.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    rw [← integral_const_mul, ← integral_sub
+      (integrable_parSlice_mul_of_isL2c u (mem_Ici.2 (le_of_lt ht)) hψ) (hγi.const_mul (η t))]
+    congr 1
+    funext x
+    ring
+
 end E8
 
 end QSH
