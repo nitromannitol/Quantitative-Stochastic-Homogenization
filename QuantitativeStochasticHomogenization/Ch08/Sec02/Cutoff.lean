@@ -193,7 +193,11 @@ private theorem measureReal_prod_cutoff (A : Set (Vec d)) (B : Set ℝ) :
 
 /-- **The measure of `{η ≠ 1}`** (the Hölder steps of Lemmas 8.4 and 8.6, with the set `η ≠ 1`):
 for a bounded Lipschitz domain `U` and `t₀ ≤ t₁` there is `C` such that every cutoff (8.15) with
-`0 < r ≤ 1` differs from `1` on a subset of `U × (t₀, t₁)` of measure at most `C r`. -/
+`0 < r ≤ 1` differs from `1` on a subset of `U × (t₀, t₁)` of measure at most `C r`.
+
+Difference of form (lc-chk3, 8 Dec, ra04 F9): `|{η ≠ 1}|^{δ/(4+2δ)} ≤ Cr^{δ/(4+2δ)}` inside Lemmas 8.4 and 8.6
+with `C(δ, d, Λ)`, `r ∈ [ε, 1)`; `|{η ≠ 1}| ≤ |I||U \ U_{2r}| + 4r²|U|` depends on `U` and `I`, so here
+`|{η ≠ 1}| ≤ C(U, I) r` for `r ≤ 1`. -/
 theorem exists_volume_cauchyDirichletCutoff_ne_one_le [NeZero d] {U : Set (Vec d)}
     (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁) :
     ∃ C : ℝ, 0 < C ∧ ∀ (r K : ℝ) (η : Vec d × ℝ → ℝ), 0 < r → r ≤ 1 →

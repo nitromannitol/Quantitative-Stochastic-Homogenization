@@ -256,7 +256,11 @@ private theorem rpow_half_sq_add_sq_le (x y : ℝ≥0∞) : (x ^ 2 + y ^ 2) ^ (1
         norm_num
 
 /-- **Proposition 7.17** (7.44), deterministic form.
-Print slip E2: the first term by Lemma 6.8 with `W^{α,q}(ℝ^d)` for the printed `W^{α,p}(ℝ^d)`. -/
+Print slip E2: the first term by Lemma 6.8 with `W^{α,q}(ℝ^d)` for the printed `W^{α,p}(ℝ^d)`.
+
+Difference of form (lc-chk3, 8 Dec, ra24 F-a; AKM 18355-18379): the norm on `V` is passed to `ζ_ε∗(1_L ·)` on `ℝ^d`,
+`L = V + B_1`, and Lemma 6.9 is applied on `B_{2ε}(z) ∩ L` at every centre; for `z ∈ V`, `ε ⩽ 1/2` this is the printed
+`U = B_{2ε}(z)`; the extra centres only enlarge the right side, as the print's `B_2 → B_3`. -/
 theorem proposition_7_17 : proposition_7_17_statement := by
   classical
   intro d Λ α p q hd hα hα1 hp hq V hVo hVb

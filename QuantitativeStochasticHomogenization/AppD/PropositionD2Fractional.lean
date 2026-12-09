@@ -591,7 +591,18 @@ theorem lintegral_heatGradSq_le_fractional {k : ℕ} (hk : 0 < k) {β q : ℝ} (
         simp_rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         rw [← mul_assoc, ← ENNReal.ofReal_mul hA0]
 
-/-- **Proposition D.2, (D.4), for `α ∈ (0, 1)`**: for `k ∈ ℕ ∩ (α, ∞)` and `q ∈ (1, ∞)` there is
+/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29216-29285 (proof of (D.4) for `α ∉
+ℕ`). The printed proof reduces `k` by the semigroup property and Young's inequality (29216-29226,
+`‖∇^k Φ(t) ∗ u‖_q ≤ C t^{-1/2} ‖∇^{k-1} Φ(t/2) ∗ u‖_q`) and proves (D.7) for `k = 1` by the explicit
+`∇Φ`, the annular decomposition, Jensen's inequality, the `s`-integral, the change of variable `t =
+s^{-2} r²` and Fubini in `r` (29235-29277). Main instead treats every `k ≥ 1` directly by the
+Gaussian majorant `|∂^w Φ(t, z)| ≤ C (2t)^{-k/2} Φ(2t, z)`, Jensen's inequality for the density
+`Φ(2t, x - ·)` and the exact time integral `∫_0^∞ t^{-a-1} Φ(2t, z) dt = K |z|^{-d-2a}`
+(`lintegral_heatGradSq_le_fractional`, `lintegral_heatKernel_two_mul_eq`). The printed step is
+correct (the constant slip at 29238-29248 reported by the route audit ra03 goes to an erratum
+question); rework card rw03.
+
+**Proposition D.2, (D.4), for `α ∈ (0, 1)`**: for `k ∈ ℕ ∩ (α, ∞)` and `q ∈ (1, ∞)` there is
 `C(k, α, q, d)` such that, for every `u ∈ L^q(ℝ^d)`,
 `(∫_0^∞ (t^{(k-α)/2} ‖∇^k Φ(t, ·) ∗ u‖_{L^q(ℝ^d)})^q dt/t)^{1/q} ≤ C [u]_{W^{α,q}(ℝ^d)}`. -/
 theorem propositionD2_fractional_lt_one {α q : ℝ} (hα : 0 < α) (hα1 : α < 1) {k : ℕ}
@@ -719,7 +730,18 @@ theorem sqrt_sum_le_sum_sqrt {ι : Type*} (s : Finset ι) {h : ι → ℝ} (hh :
         exact Finset.sum_congr rfl fun i hi => (Real.sq_sqrt (hh i hi)).symm
     _ ≤ _ := h1
 
-/-- **Proposition D.2, (D.4)**: for `α = m + β` with `m ∈ ℕ` and `β ∈ (0, 1)`, `k ∈ ℕ ∩ (α, ∞)` and
+/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29216-29285 (proof of (D.4) for `α ∉
+ℕ`). The printed proof reduces `k` by the semigroup property and Young's inequality (29216-29226,
+`‖∇^k Φ(t) ∗ u‖_q ≤ C t^{-1/2} ‖∇^{k-1} Φ(t/2) ∗ u‖_q`) and proves (D.7) for `k = 1` by the explicit
+`∇Φ`, the annular decomposition, Jensen's inequality, the `s`-integral, the change of variable `t =
+s^{-2} r²` and Fubini in `r` (29235-29277). Main instead treats every `k ≥ 1` directly by the
+Gaussian majorant `|∂^w Φ(t, z)| ≤ C (2t)^{-k/2} Φ(2t, z)`, Jensen's inequality for the density
+`Φ(2t, x - ·)` and the exact time integral `∫_0^∞ t^{-a-1} Φ(2t, z) dt = K |z|^{-d-2a}`
+(`lintegral_heatGradSq_le_fractional`, `lintegral_heatKernel_two_mul_eq`). The printed step is
+correct (the constant slip at 29238-29248 reported by the route audit ra03 goes to an erratum
+question); rework card rw03.
+
+**Proposition D.2, (D.4)**: for `α = m + β` with `m ∈ ℕ` and `β ∈ (0, 1)`, `k ∈ ℕ ∩ (α, ∞)` and
 `q ∈ (1, ∞)`, there is `C(k, α, q, d)` such that, for every `u ∈ W^{α,q}(ℝ^d)` (here `u ∈ W^{m,q}(ℝ^d)`
 with its weak derivatives `g`; the right-hand side is infinite otherwise),
 `(∫_0^∞ (t^{(k-α)/2} ‖∇^k Φ(t, ·) ∗ u‖_{L^q(ℝ^d)})^q dt/t)^{1/q} ≤ C [u]_{W^{α,q}(ℝ^d)}`. -/

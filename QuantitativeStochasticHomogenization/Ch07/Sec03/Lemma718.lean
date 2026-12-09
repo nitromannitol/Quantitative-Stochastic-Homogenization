@@ -244,7 +244,11 @@ theorem latticeLqNorm_boundaryLayer_eq_lpTwoScaleExponent {U : Set (Vec d)} {ε 
 /-! ## Lemma 7.18 -/
 
 
-/-- **Lemma 7.18** (7.48), deterministic form. -/
+/-- **Lemma 7.18** (7.48), deterministic form.
+
+Difference of form (lc-chk3, 8 Dec, ra24 F-a; AKM 18451-18487): the norm on the layer is passed to `ζ_ε∗(1_L ·)` on
+`ℝ^d` with `κ = 1`, and Lemma 6.9 is applied on `B_ε(z) ∩ L` at every centre; for centres in the layer this is the
+printed `U = B_ε(z)`; the extra centres only enlarge the right side. -/
 theorem lemma_7_18 : lemma_7_18_statement := by
   intro d p α γ q hd hp hq hα0 hα1 hγ0 hγq hγα U hU hb
   have : NeZero d := ⟨by omega⟩

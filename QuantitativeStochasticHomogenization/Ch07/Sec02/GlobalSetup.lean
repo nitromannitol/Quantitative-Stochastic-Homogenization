@@ -2,6 +2,8 @@ import QuantitativeStochasticHomogenization.Ch07.Sec01.Lemma76Setup
 import QuantitativeStochasticHomogenization.Ch07.Sec02.RelativeDoubling
 import QuantitativeStochasticHomogenization.AppC.LipschitzCaccioppoli
 import QuantitativeStochasticHomogenization.Ch03.Sec04.ZeroBoundaryExtension
+import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
+import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletEnergyBounds
 
 /-!
 # Lemma 7.15, Step 2 on `U`: the function `f` and the pointwise bound (7.38)
@@ -28,10 +30,11 @@ stated for a general `w`, so that the same definition gives the functions `f_{x,
   `M_ρ(1_U|∇u|²)(x) ≤ C f(x)² + C M_ρ(1_U|F|²)(x)` with `f = lemma715F ρ (1_U u)`. A radius `r`
   is treated by the interior Caccioppoli inequality if `B_{2r}(x) ⊆ U`, by the global
   Caccioppoli inequality (Lemma C.8) at a boundary point `z ∈ B_{2r}(x)` otherwise, and by the
-  global energy estimate (the first part of Lemma C.8) if `B_r(x) ⊇ U`. The reabsorption of the
-  print (E7 of the plan) is `integral_sq_le_of_volume_diff_ge`: since `1_U u` vanishes on
-  `B \ U`, `|B \ U| (1_U u)_B² ≤ ∫_B |1_U u - (1_U u)_B|²`, and the exterior density of `U` gives
-  `|B \ U| ≥ c |B|` (`exists_volume_real_ball_diff_ge_of_isLipschitzDomain`);
+  global energy estimate (the first part of Lemma C.8) if `B_r(x) ⊇ U`. The reabsorption is the
+  printed one (`scalarRms_le_of_volume_inter_le`, `integral_sq_le_of_volume_diff_ge`): the triangle
+  inequality `‖w‖_{L̲²(B)} ≤ ‖w - (w)_B‖_{L̲²(B)} + |(w)_B|`, Hölder's inequality on
+  `{w ≠ 0} ⊆ B ∩ U` with `|B ∩ U| ≤ (1 - c)|B|`, where the exterior density of `U` gives
+  `|B \ U| ≥ c |B|` (`exists_volume_real_ball_diff_ge_of_isLipschitzDomain`), and the reabsorption;
 * `lemma715F_le_mul_lemma715F`: if `ρ(x) ≥ 4r`, then `f(y) ≤ C f(z)` for `y, z ∈ B_r(x)`, and
   `lemma715F_le_mul_scalarRms`: `f(y) ≤ C ‖f‖_{L̲²(S)}` for every `S ⊆ B_r(x)` of positive measure.
   These give (7.31)-(7.32) of Lemma 7.8 for the radii below the scale with `f_{x,r} = f` (a
@@ -276,42 +279,138 @@ theorem memLp_lemma715F {ρ : Vec d → ℝ} (hρc : Continuous ρ) (hρpos : �
 
 /-! ## The reabsorption (E7) -/
 
-/-- **The reabsorption of (7.38)**: if `w` vanishes outside `U` and `|B \ U| ≥ c |B|`, then
-`∫_B w² ≤ (2 + 2/c) ∫_B |w - (w)_B|²`. Indeed `|B \ U| (w)_B² = ∫_{B \ U} |w - (w)_B|²`. -/
-theorem integral_sq_le_of_volume_diff_ge {B U : Set (Vec d)} (hBm : MeasurableSet B)
+/-- The factor `(1 - θ^{1/2})⁻¹` of the reabsorption in (7.38), for `|B ∩ U| ≤ θ |B|`. -/
+def meanAbsorptionFactor (θ : ℝ) : ℝ := (1 - Real.sqrt θ)⁻¹
+
+theorem meanAbsorptionFactor_pos {θ : ℝ} (hθ : θ < 1) : 0 < meanAbsorptionFactor θ := by
+  unfold meanAbsorptionFactor
+  have : Real.sqrt θ < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow]
+    exact hθ
+  exact inv_pos.2 (by linarith)
+
+theorem one_le_meanAbsorptionFactor {θ : ℝ} (hθ : θ < 1) : 1 ≤ meanAbsorptionFactor θ := by
+  unfold meanAbsorptionFactor
+  have h1 : Real.sqrt θ < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow]
+    exact hθ
+  rw [one_le_inv₀ (by linarith)]
+  linarith [Real.sqrt_nonneg θ]
+
+/-- **The reabsorption of (7.38)**, as printed (AKM 18156-18186): if `w` vanishes outside `U` and
+`|B ∩ U| ≤ θ |B|` with `θ < 1`, then `‖w‖_{L̲²(B)} ≤ (1 - θ^{1/2})⁻¹ ‖w - (w)_B‖_{L̲²(B)}`. The
+triangle inequality gives `‖w‖_{L̲²(B)} ≤ ‖w - (w)_B‖_{L̲²(B)} + |(w)_B|`; Hölder's inequality on
+`{w ≠ 0} ⊆ B ∩ U` gives `|(w)_B| ≤ (|B ∩ U|/|B|)^{1/2} ‖w‖_{L̲²(B)} ≤ θ^{1/2} ‖w‖_{L̲²(B)}`; the
+last term is reabsorbed. -/
+theorem scalarRms_le_of_volume_inter_le {B U : Set (Vec d)}
+    (hUm : MeasurableSet U) (hB0 : volume B ≠ 0) (hBt : volume B ≠ ⊤) {w : Vec d → ℝ}
+    (hw : MemLp w 2 (volume.restrict B)) (hw0 : ∀ y, y ∉ U → w y = 0) {θ : ℝ} (hθ1 : θ < 1)
+    (hθ : volume.real (B ∩ U) ≤ θ * volume.real B) :
+    scalarRms volume B w ≤
+      meanAbsorptionFactor θ * scalarRms volume B (fun x => w x - ⨍ y in B, w y) := by
+  have hfin : IsFiniteMeasure (volume.restrict B) := isFiniteMeasure_restrict.2 hBt
+  have hV : 0 < volume.real B := ENNReal.toReal_pos hB0 hBt
+  set m : ℝ := ⨍ y in B, w y with hm
+  set N := scalarRms volume B w with hN
+  set D := scalarRms volume B (fun x => w x - m) with hD
+  have hN0 : 0 ≤ N := Real.sqrt_nonneg _
+  -- the triangle inequality for the mean
+  have hc : MemLp (fun _ : Vec d => m) 2 (volume.restrict B) := memLp_const m
+  have hfm : MemLp (fun x => w x - m) 2 (volume.restrict B) := hw.sub hc
+  have hconst : scalarRms volume B (fun _ => m) = |m| := by
+    show Real.sqrt (⨍ _ in B, m ^ 2) = |m|
+    rw [setAverage_const hB0 hBt, Real.sqrt_sq_eq_abs]
+  have htri : N ≤ D + |m| := by
+    have hadd := scalarRms_add_le hfm hc
+    rw [hconst] at hadd
+    have e : (fun x => (w x - m) + m) = w := funext fun x => by ring
+    rw [e] at hadd
+    exact hadd
+  -- Hölder's inequality on `{w ≠ 0} ⊆ B ∩ U`
+  have hwU : ∀ y, U.indicator w y = w y := fun y => by
+    by_cases hy : y ∈ U
+    · rw [Set.indicator_of_mem hy]
+    · rw [Set.indicator_of_notMem hy, hw0 y hy]
+  have hI : ∫ y in B, w y = ∫ y in B ∩ U, w y := by
+    rw [← setIntegral_indicator hUm]
+    exact integral_congr_ae (Filter.Eventually.of_forall fun y => (hwU y).symm)
+  have hw2 : Integrable (fun y => w y ^ 2) (volume.restrict B) := hw.integrable_sq
+  have hBUt : volume (B ∩ U) ≠ ⊤ := ((measure_mono inter_subset_left).trans_lt hBt.lt_top).ne
+  have hCS : (∫ y in B ∩ U, w y) ^ 2 ≤ volume.real (B ∩ U) * ∫ y in B, w y ^ 2 := by
+    have hsub : ∫ y in B ∩ U, w y ^ 2 ≤ ∫ y in B, w y ^ 2 :=
+      setIntegral_mono_set hw2 (Filter.Eventually.of_forall fun y => sq_nonneg _)
+        (Filter.Eventually.of_forall fun y hy => hy.1)
+    by_cases hS0 : volume (B ∩ U) = 0
+    · rw [Measure.restrict_eq_zero.2 hS0, integral_zero_measure, sq, zero_mul]
+      exact mul_nonneg measureReal_nonneg (integral_nonneg fun y => sq_nonneg _)
+    · have hS : 0 < volume.real (B ∩ U) := ENNReal.toReal_pos hS0 hBUt
+      have hJ := sq_setAverage_le hS0 hBUt
+        ((show IntegrableOn w B volume from hw.integrable one_le_two).mono_set inter_subset_left)
+        ((show IntegrableOn (fun y => w y ^ 2) B volume from hw2).mono_set inter_subset_left)
+      rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul] at hJ
+      have h1 : (∫ y in B ∩ U, w y) ^ 2 ≤ volume.real (B ∩ U) * ∫ y in B ∩ U, w y ^ 2 := by
+        have e1 : (∫ y in B ∩ U, w y) ^ 2 = volume.real (B ∩ U) ^ 2 *
+            ((volume.real (B ∩ U))⁻¹ * ∫ y in B ∩ U, w y) ^ 2 := by
+          field_simp
+        have e2 : volume.real (B ∩ U) * ∫ y in B ∩ U, w y ^ 2 = volume.real (B ∩ U) ^ 2 *
+            ((volume.real (B ∩ U))⁻¹ * ∫ y in B ∩ U, w y ^ 2) := by
+          field_simp
+        rw [e1, e2]
+        exact mul_le_mul_of_nonneg_left hJ (sq_nonneg _)
+      exact h1.trans (mul_le_mul_of_nonneg_left hsub hS.le)
+  have hm2 : m ^ 2 ≤ θ * N ^ 2 := by
+    have hN2 : N ^ 2 = (volume.real B)⁻¹ * ∫ y in B, w y ^ 2 := scalarRms_sq_gs B w
+    have hmI : m = (volume.real B)⁻¹ * ∫ y in B ∩ U, w y := by
+      rw [hm, setAverage_eq, smul_eq_mul, hI]
+    rw [hN2, hmI, mul_pow]
+    have hint0 : 0 ≤ ∫ y in B, w y ^ 2 := integral_nonneg fun y => sq_nonneg _
+    calc (volume.real B)⁻¹ ^ 2 * (∫ y in B ∩ U, w y) ^ 2
+        ≤ (volume.real B)⁻¹ ^ 2 * (volume.real (B ∩ U) * ∫ y in B, w y ^ 2) :=
+          mul_le_mul_of_nonneg_left hCS (sq_nonneg _)
+      _ ≤ (volume.real B)⁻¹ ^ 2 * (θ * volume.real B * ∫ y in B, w y ^ 2) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hθ hint0) (sq_nonneg _)
+      _ = θ * ((volume.real B)⁻¹ * ∫ y in B, w y ^ 2) := by
+          field_simp
+  have hmN : |m| ≤ Real.sqrt θ * N := by
+    rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq hN0, ← Real.sqrt_mul' θ (sq_nonneg N)]
+    exact Real.sqrt_le_sqrt hm2
+  -- the reabsorption
+  have hs1 : Real.sqrt θ < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow]
+    exact hθ1
+  have hpos : 0 < 1 - Real.sqrt θ := by linarith
+  have key : (1 - Real.sqrt θ) * N ≤ D := by linarith
+  unfold meanAbsorptionFactor
+  rw [← div_eq_inv_mul, le_div_iff₀' hpos]
+  exact key
+
+/-- **The reabsorption of (7.38)** in squared form: if `w` vanishes outside `U` and
+`|B \ U| ≥ c |B|`, then `|B ∩ U| ≤ (1 - c) |B|` and, by `scalarRms_le_of_volume_inter_le`,
+`∫_B w² ≤ (1 - (1 - c)^{1/2})⁻² ∫_B |w - (w)_B|²`. -/
+theorem integral_sq_le_of_volume_diff_ge {B U : Set (Vec d)}
     (hBt : volume B ≠ ⊤) (hUm : MeasurableSet U) {w : Vec d → ℝ}
     (hw : MemLp w 2 (volume.restrict B)) (hw0 : ∀ y, y ∉ U → w y = 0) {c : ℝ} (hc : 0 < c)
     (hden : c * volume.real B ≤ volume.real (B \ U)) :
-    ∫ y in B, w y ^ 2 ≤ (2 + 2 / c) * ∫ y in B, (w y - ⨍ z in B, w z) ^ 2 := by
-  have : IsFiniteMeasure (volume.restrict B) := isFiniteMeasure_restrict.2 hBt
-  obtain ⟨m, hmdef⟩ : ∃ m, m = ⨍ z in B, w z := ⟨_, rfl⟩
-  rw [← hmdef]
-  have hI1 : Integrable (fun y => (w y - m) ^ 2) (volume.restrict B) :=
-    (hw.sub (memLp_const m)).integrable_sq
-  have hI0 : Integrable (fun y => w y ^ 2) (volume.restrict B) := hw.integrable_sq
-  set I1 := ∫ y in B, (w y - m) ^ 2 with hI1def
-  -- the part of `B` outside `U`
-  have hout : volume.real (B \ U) * m ^ 2 ≤ I1 := by
-    have e : ∫ y in B \ U, (w y - m) ^ 2 = volume.real (B \ U) * m ^ 2 := by
-      rw [setIntegral_congr_fun (g := fun _ => m ^ 2) (hBm.diff hUm) (fun y hy => by
-        simp only [hw0 y hy.2, zero_sub, neg_sq]), setIntegral_const, smul_eq_mul]
-    rw [← e]
-    exact setIntegral_mono_set hI1 (Filter.Eventually.of_forall fun y => sq_nonneg _)
-      (Filter.Eventually.of_forall fun y hy => hy.1)
-  have hBm2 : volume.real B * m ^ 2 ≤ c⁻¹ * I1 := by
-    rw [le_inv_mul_iff₀ hc]
-    calc c * (volume.real B * m ^ 2) = (c * volume.real B) * m ^ 2 := by ring
-      _ ≤ volume.real (B \ U) * m ^ 2 := mul_le_mul_of_nonneg_right hden (sq_nonneg _)
-      _ ≤ I1 := hout
-  have hpt : ∫ y in B, w y ^ 2 ≤ ∫ y in B, (2 * (w y - m) ^ 2 + 2 * m ^ 2) :=
-    integral_mono hI0 ((hI1.const_mul 2).add (integrable_const _)) fun y => by
-      nlinarith [sq_nonneg (w y - 2 * m)]
-  rw [integral_add (hI1.const_mul 2) (integrable_const _), integral_const_mul, setIntegral_const,
-    smul_eq_mul] at hpt
-  have hpt' : ∫ y in B, w y ^ 2 ≤ 2 * I1 + volume.real B * (2 * m ^ 2) := hpt
-  have : (2 + 2 / c) * I1 = 2 * I1 + 2 * (c⁻¹ * I1) := by ring
-  rw [this]
-  linarith
+    ∫ y in B, w y ^ 2 ≤
+      meanAbsorptionFactor (1 - c) ^ 2 * ∫ y in B, (w y - ⨍ z in B, w z) ^ 2 := by
+  by_cases hB0 : volume B = 0
+  · rw [Measure.restrict_eq_zero.2 hB0, integral_zero_measure, integral_zero_measure, mul_zero]
+  have hV : 0 < volume.real B := ENNReal.toReal_pos hB0 hBt
+  have hθ : volume.real (B ∩ U) ≤ (1 - c) * volume.real B := by
+    have e := measureReal_inter_add_sdiff (μ := volume) (s := B) hUm hBt
+    linarith
+  have h := scalarRms_le_of_volume_inter_le hUm hB0 hBt hw hw0 (by linarith) hθ
+  have h2 := pow_le_pow_left₀ (scalarRms_nonneg B w) h 2
+  rw [mul_pow, scalarRms_sq_gs, scalarRms_sq_gs] at h2
+  have h3 := mul_le_mul_of_nonneg_left h2 hV.le
+  have e1 : volume.real B * ((volume.real B)⁻¹ * ∫ y in B, w y ^ 2) = ∫ y in B, w y ^ 2 := by
+    rw [← mul_assoc, mul_inv_cancel₀ hV.ne', one_mul]
+  have e2 : volume.real B * (meanAbsorptionFactor (1 - c) ^ 2 * ((volume.real B)⁻¹ *
+      ∫ y in B, (w y - ⨍ z in B, w z) ^ 2)) =
+      meanAbsorptionFactor (1 - c) ^ 2 * ∫ y in B, (w y - ⨍ z in B, w z) ^ 2 := by
+    field_simp
+  rw [e1, e2] at h3
+  exact h3
 
 /-! ## (7.38): the pointwise bound for the maximal function -/
 
@@ -444,7 +543,7 @@ private theorem boundary_Fterm_gs {U : Set (Vec d)} {F : Vec d → Vec d}
     _ = _ := by rw [mul_assoc]
 
 /-- Balls meeting `∂U`, the `u` term with the reabsorption (E7):
-`((6r)⁻¹ ‖u‖_{L̲²(B_{6r}(z) ∩ U)})² ≤ (16/9) κ (2 + 2/c) ((8r)⁻¹ ‖1_U u - (1_U u)_{B_{8r}(x)}‖_{L̲²(B_{8r}(x))})²`. -/
+`((6r)⁻¹ ‖u‖_{L̲²(B_{6r}(z) ∩ U)})² ≤ (16/9) κ (1 - (1 - c)^{1/2})⁻² ((8r)⁻¹ ‖1_U u - (1_U u)_{B_{8r}(x)}‖_{L̲²(B_{8r}(x))})²`. -/
 private theorem boundary_uterm_gs {U : Set (Vec d)} (hUm : MeasurableSet U) {u : Vec d → ℝ}
     (hu : MemLp u 2 (volume.restrict U)) {x z : Vec d} {r κ c : ℝ} (hr0 : 0 < r) (hc : 0 < c)
     (hκ0 : 0 < κ) (hB68 : ball z (6 * r) ⊆ ball x (8 * r))
@@ -452,7 +551,7 @@ private theorem boundary_uterm_gs {U : Set (Vec d)} (hUm : MeasurableSet U) {u :
     (hinvκ : (volume.real (ball z (6 * r) ∩ U))⁻¹ ≤ κ * (volume.real (ball x (8 * r)))⁻¹)
     (hext : c * volume.real (ball x (8 * r)) ≤ volume.real (ball x (8 * r) \ U)) :
     ((6 * r)⁻¹ * scalarRms volume (ball z (6 * r) ∩ U) u) ^ 2 ≤
-      16 / 9 * (κ * (2 + 2 / c)) * scaledOscillation (U.indicator u) x (8 * r) ^ 2 := by
+      16 / 9 * (κ * meanAbsorptionFactor (1 - c) ^ 2) * scaledOscillation (U.indicator u) x (8 * r) ^ 2 := by
   have h8r : 0 < 8 * r := by linarith
   have hwL : MemLp (U.indicator u) 2 volume := (memLp_indicator_iff_restrict hUm).2 hu
   have hui : IntegrableOn (fun y => u y ^ 2) U := hu.integrable_sq
@@ -462,7 +561,7 @@ private theorem boundary_uterm_gs {U : Set (Vec d)} (hUm : MeasurableSet U) {u :
     exact setIntegral_mono_set (hui.mono_set inter_subset_right)
       (Filter.Eventually.of_forall fun y => sq_nonneg _)
       (inter_subset_inter_left U hB68).eventuallyLE
-  have hre := integral_sq_le_of_volume_diff_ge (measurableSet_ball' x (8 * r))
+  have hre := integral_sq_le_of_volume_diff_ge
     (volume_ball_ne_top' x _) hUm (hwL.restrict _) (fun y hy => indicator_of_notMem hy u) hc hext
   have hosc : (volume.real (ball x (8 * r)))⁻¹ * ∫ y in ball x (8 * r),
       (U.indicator u y - ⨍ z in ball x (8 * r), U.indicator u z) ^ 2 =
@@ -471,7 +570,7 @@ private theorem boundary_uterm_gs {U : Set (Vec d)} (hUm : MeasurableSet U) {u :
     unfold scaledOscillation
     rw [← mul_assoc, mul_inv_cancel₀ h8r.ne', one_mul]
   have hsR : scalarRms volume (ball z (6 * r) ∩ U) u ^ 2 ≤
-      κ * (2 + 2 / c) * (8 * r * scaledOscillation (U.indicator u) x (8 * r)) ^ 2 := by
+      κ * meanAbsorptionFactor (1 - c) ^ 2 * (8 * r * scaledOscillation (U.indicator u) x (8 * r)) ^ 2 := by
     rw [scalarRms_sq_gs, ← hosc]
     calc (volume.real (ball z (6 * r) ∩ U))⁻¹ * ∫ y in ball z (6 * r) ∩ U, u y ^ 2
         ≤ (volume.real (ball z (6 * r) ∩ U))⁻¹ *
@@ -480,7 +579,7 @@ private theorem boundary_uterm_gs {U : Set (Vec d)} (hUm : MeasurableSet U) {u :
       _ ≤ κ * (volume.real (ball x (8 * r)))⁻¹ *
             ∫ y in ball x (8 * r), (U.indicator u y) ^ 2 :=
           mul_le_mul_of_nonneg_right hinvκ (integral_nonneg fun y => sq_nonneg _)
-      _ ≤ κ * (volume.real (ball x (8 * r)))⁻¹ * ((2 + 2 / c) * ∫ y in ball x (8 * r),
+      _ ≤ κ * (volume.real (ball x (8 * r)))⁻¹ * (meanAbsorptionFactor (1 - c) ^ 2 * ∫ y in ball x (8 * r),
             (U.indicator u y - ⨍ z in ball x (8 * r), U.indicator u z) ^ 2) :=
           mul_le_mul_of_nonneg_left hre
             (mul_nonneg hκ0.le (inv_nonneg.2 measureReal_nonneg))
@@ -488,21 +587,21 @@ private theorem boundary_uterm_gs {U : Set (Vec d)} (hUm : MeasurableSet U) {u :
   have hr' : r ≠ 0 := hr0.ne'
   calc ((6 * r)⁻¹ * scalarRms volume (ball z (6 * r) ∩ U) u) ^ 2
       = (6 * r)⁻¹ ^ 2 * scalarRms volume (ball z (6 * r) ∩ U) u ^ 2 := mul_pow _ _ _
-    _ ≤ (6 * r)⁻¹ ^ 2 * (κ * (2 + 2 / c) *
+    _ ≤ (6 * r)⁻¹ ^ 2 * (κ * meanAbsorptionFactor (1 - c) ^ 2 *
           (8 * r * scaledOscillation (U.indicator u) x (8 * r)) ^ 2) :=
         mul_le_mul_of_nonneg_left hsR (sq_nonneg _)
-    _ = 16 / 9 * (κ * (2 + 2 / c)) * scaledOscillation (U.indicator u) x (8 * r) ^ 2 := by
+    _ = 16 / 9 * (κ * meanAbsorptionFactor (1 - c) ^ 2) * scaledOscillation (U.indicator u) x (8 * r) ^ 2 := by
         field_simp
         ring
 
 /-- The arithmetic of the boundary case. -/
 private theorem boundary_combine_gs {L A P N osc J Cg κ c : ℝ} (hc : 0 < c) (hκ0 : 0 ≤ κ)
     (hA0 : 0 ≤ A) (hJ : 0 ≤ J) (hL : L ≤ 3 ^ d * A ^ 2)
-    (hA : A ≤ Cg * (P + N)) (hP : P ^ 2 ≤ 16 / 9 * (κ * (2 + 2 / c)) * osc ^ 2)
+    (hA : A ≤ Cg * (P + N)) (hP : P ^ 2 ≤ 16 / 9 * (κ * meanAbsorptionFactor (1 - c) ^ 2) * osc ^ 2)
     (hN : N ^ 2 ≤ κ * J) :
-    L ≤ 3 ^ d * Cg ^ 2 * κ * (8 + 8 / c) * (osc ^ 2 + J) := by
-  have hc2 : 0 ≤ κ * (2 + 2 / c) := by positivity
-  have hP2 : P ^ 2 ≤ 2 * (κ * (2 + 2 / c)) * osc ^ 2 :=
+    L ≤ 3 ^ d * Cg ^ 2 * κ * (4 * meanAbsorptionFactor (1 - c) ^ 2) * (osc ^ 2 + J) := by
+  have hc2 : 0 ≤ κ * meanAbsorptionFactor (1 - c) ^ 2 := by positivity
+  have hP2 : P ^ 2 ≤ 2 * (κ * meanAbsorptionFactor (1 - c) ^ 2) * osc ^ 2 :=
     hP.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by norm_num) hc2)
       (sq_nonneg _))
   have hA2 : A ^ 2 ≤ 2 * Cg ^ 2 * (P ^ 2 + N ^ 2) := by
@@ -511,18 +610,18 @@ private theorem boundary_combine_gs {L A P N osc J Cg κ c : ℝ} (hc : 0 < c) (
       _ ≤ Cg ^ 2 * (2 * (P ^ 2 + N ^ 2)) :=
           mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg (P - N)]) (sq_nonneg _)
       _ = 2 * Cg ^ 2 * (P ^ 2 + N ^ 2) := by ring
-  have h8c : (2 : ℝ) ≤ 8 + 8 / c := by
-    have : 0 ≤ 8 / c := by positivity
-    linarith
+  have h8c : (2 : ℝ) ≤ 4 * meanAbsorptionFactor (1 - c) ^ 2 := by
+    have h1 := one_le_meanAbsorptionFactor (θ := 1 - c) (by linarith)
+    nlinarith
   have hX : 0 ≤ 3 ^ d * Cg ^ 2 * κ := by positivity
   calc L ≤ 3 ^ d * A ^ 2 := hL
-    _ ≤ 3 ^ d * (2 * Cg ^ 2 * (2 * (κ * (2 + 2 / c)) * osc ^ 2 + κ * J)) := by
+    _ ≤ 3 ^ d * (2 * Cg ^ 2 * (2 * (κ * meanAbsorptionFactor (1 - c) ^ 2) * osc ^ 2 + κ * J)) := by
         refine mul_le_mul_of_nonneg_left (hA2.trans (mul_le_mul_of_nonneg_left
           (add_le_add hP2 hN) (by positivity))) (by positivity)
-    _ = 3 ^ d * Cg ^ 2 * κ * ((8 + 8 / c) * osc ^ 2 + 2 * J) := by ring
-    _ ≤ 3 ^ d * Cg ^ 2 * κ * ((8 + 8 / c) * osc ^ 2 + (8 + 8 / c) * J) :=
+    _ = 3 ^ d * Cg ^ 2 * κ * ((4 * meanAbsorptionFactor (1 - c) ^ 2) * osc ^ 2 + 2 * J) := by ring
+    _ ≤ 3 ^ d * Cg ^ 2 * κ * ((4 * meanAbsorptionFactor (1 - c) ^ 2) * osc ^ 2 + (4 * meanAbsorptionFactor (1 - c) ^ 2) * J) :=
         mul_le_mul_of_nonneg_left (add_le_add le_rfl (mul_le_mul_of_nonneg_right h8c hJ)) hX
-    _ = 3 ^ d * Cg ^ 2 * κ * (8 + 8 / c) * (osc ^ 2 + J) := by ring
+    _ = 3 ^ d * Cg ^ 2 * κ * (4 * meanAbsorptionFactor (1 - c) ^ 2) * (osc ^ 2 + J) := by ring
 
 /-- Radii `r < D` with `B_{2r}(x) ⊄ U`: Lemma C.8 at a point `z ∈ ∂U ∩ B_{2r}(x)` on
 `B_{6r}(z) ⊆ B_{8r}(x)`, the lower density of `U` at `z` and the reabsorption on `B_{8r}(x)`. -/
@@ -545,7 +644,7 @@ private theorem boundary_radius_gs {U : Set (Vec d)} (hUo : IsOpen U) {u : Vec d
     {x : Vec d} (hx : x ∈ U) {r : ℝ} (hr0 : 0 < r) (hrD : r < D)
     (hsub2 : ¬ ball x (2 * r) ⊆ U) :
     (volume.real (ball x r))⁻¹ * ∫ y in ball x r ∩ U, euclideanSq (g y) ≤
-      3 ^ d * Cg ^ 2 * ((4 / 3) ^ d / c₂) * (8 + 8 / c₁) *
+      3 ^ d * Cg ^ 2 * ((4 / 3) ^ d / c₂) * (4 * meanAbsorptionFactor (1 - c₁) ^ 2) *
         (scaledOscillation (U.indicator u) x (8 * r) ^ 2 +
           (volume.real (ball x (8 * r)))⁻¹ * ∫ y in ball x (8 * r) ∩ U, euclideanSq (F y)) := by
   have hUm : MeasurableSet U := hUo.measurableSet
@@ -639,8 +738,9 @@ theorem coarsenedMaximalFunction_le_lemma715F {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : S
   obtain ⟨c₁, hc₁, -, hext⟩ := exists_volume_real_ball_diff_ge_of_isLipschitzDomain hU hUb (4 * D)
   obtain ⟨c₂, hc₂, -, hlow⟩ :=
     exists_volume_real_ball_inter_ge_of_isLipschitzDomain hU hUb (R₀ := 6 * D) (by positivity)
-  obtain ⟨KC, hKCdef⟩ : ∃ KC : ℝ, KC = 3 ^ d * Cg ^ 2 * ((4 / 3) ^ d / c₂) * (8 + 8 / c₁) :=
+  obtain ⟨KC, hKCdef⟩ : ∃ KC : ℝ, KC = 3 ^ d * Cg ^ 2 * ((4 / 3) ^ d / c₂) * (4 * meanAbsorptionFactor (1 - c₁) ^ 2) :=
     ⟨_, rfl⟩
+  have hKf := meanAbsorptionFactor_pos (θ := 1 - c₁) (by linarith)
   have hKC0 : 0 < KC := by rw [hKCdef]; positivity
   refine ⟨Cg ^ 2 + 2 * Cc ^ 2 + KC, by positivity, ?_⟩
   intro a ρ u g F hsol hH0 x hx hρ
