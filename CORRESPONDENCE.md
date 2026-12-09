@@ -3183,6 +3183,30 @@ Statements approved by the coordinator after an independent review. Book lines a
   over `Q_r`. The proof is that of Lemma 3.4 (`lemma_3_4_aux` mirrored as `lemma_8_9_aux`),
   with the generic iteration lemmas of `Ch03/Sec02/Lemma34.lean` reused.
 
+## Section 8.4: Theorem 8.12, statements (`Ch08/Sec04/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **`Ā_k(Q_∞)`, (8.31).** The `ā`-caloric polynomials of parabolic degree at most `k`, `caloricPolys (homogenizedMatrix P) k`
+  of `Ch08/Sec03/CaloricPolynomials.lean`: the polynomial side of (8.31) is the definition.
+- **`A(Q_R)`, `A_k(Q_∞)` (19768-19780).** `IsCaloricCylinder a R u`: `u` agrees almost everywhere on `Q_R` with a weak solution
+  `w ∈ H¹_par(Q_R)` of `∂ₜw - ∇·(a∇w) = 0` (`IsParabolicSolution` with `F = 0`), as `IsSolutionBall`. `caloricGrowthSpace a k`:
+  `u ∈ A(Q_R)` for every `R > 0` and `r^{-(k+1)} ‖u‖_{L̲²(Q_r)} → 0`, with normalized norms. Print slip: read literally,
+  `A(Q_∞)` with `w ∈ H¹_par(Q_∞)` gives `A_k(Q_∞) = {0}` (a caloric `w ∈ L²(Q_∞)` has `‖w(t, ·)‖_{L²}` nonincreasing, so it
+  vanishes), against (8.39); the statement uses `H¹_par,loc(Q_∞)`, as in Section 8.3 (19632-19640).
+- **Theorem 8.12 per `k`.** `parabolicStatementI`, `parabolicStatementII`, `parabolicStatementIII` are `(i)_k`, `(ii)_k`,
+  `(iii)_k` with an exponent, a constant and a random scale depending on `k`, word for word the library's `StatementI`–`III` of
+  Theorem 3.8 with balls replaced by parabolic cylinders, as the printed proof says (19812-19814). These are the proof targets.
+- **Theorem 8.12 as printed.** `theorem_8_12_statement`: one `δ(s, d, Λ) ∈ (0, ½]` and one scale `X_s ≤ O_s(C_X)` for every `k`,
+  on one event of full probability for all `k`, with constants `C k`. Erratum qa-145: the print has `C(k, d, Λ)`; the
+  constants are chosen after `s`, because the printed proof of Theorem 8.12 is that of Theorem 3.8 (19812-19814), which takes
+  them from `r₀ := H ∨ X_s` (3.43) and the prefactor `H^{d/2}`, with `H` depending on `s, k, d, Λ` (5974-5984). One scale for
+  every `k` is open, as for Theorem 3.8.
+- **(8.39) (19806-19809).** `caloricPolys_finrank_statement`: `finrank (span (caloricPolys A k)) = (d + k choose d)` for every
+  matrix `A`. `caloricGrowthSpace_dimension_statement`: almost surely, for every `k`, a family of `(d + k choose d)` elements
+  of `A_k(Q_∞)`, independent modulo almost-everywhere equality on `Q_∞`, spanning `A_k(Q_∞)` modulo that equality.
+- `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
+
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
 - The set Ω of (10.2) is `QSH.GeneralCoefficientField d Λ`: fields `a : ℝ^d → ℝ^{d×d}` with a.e.
