@@ -24,6 +24,10 @@ field `y ↦ a(x + 2r y)` and the right side `2r F ∘ Φ`), the constant is sub
 (`subConstParH1`), Lemma 8.1 is applied at radius `1/2`, the `H⁻¹` norm of the right side is
 bounded by its `L²` norm (`negativeSobolevOneNorm_two_zero_le`), and the integrals are carried
 back by the change of variables `Φ`.
+
+`parabolicCaccioppoli_energy_cylinderIoc` is the same inequality on `B_r(x) × (t₁, t₂]` with
+`r² ≤ t₂ - t₁ ≤ 2r²` and right side on `B_{2r}(x) × (t₁ - 3r², t₂]`: the form for the cylinders
+`C_ρ(z) ∩ {t ≤ 0}`, closed at the top, from two backward cylinders.
 -/
 
 open MeasureTheory Set Filter
@@ -476,5 +480,130 @@ theorem parabolicCaccioppoli_energy_cylinderAt {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd :
                   C₀ * ((ρ ^ 2)⁻¹ * (ρ ^ 2 * SF₀))) := by ring
             _ = _ := by rw [this]
   exact le_of_mul_le_mul_left hfin hk
+
+/-! ## Cylinders `B_r(x) × (t₁, t₂]` with `r² ≤ t₂ - t₁ ≤ 2r²` -/
+
+/-- **Lemma 8.1 on the cylinders `B_r(x) × (t₁, t₂]` with `r² ≤ t₂ - t₁ ≤ 2r²`**, for `u - c`
+and the heterogeneous field `a`: for every `s ∈ (t₁, t₂]`,
+`∫_{B_r(x)} (u(s) - c)² + ∫_{t₁}^s ∫_{B_r(x)} |∇u|² ≤ C r⁻² ∫_D (u - c)² + C ∫_D |F|²` with
+`D = B_{2r}(x) × (t₁ - 3r², t₂]` and `C(d, Λ)`.
+
+This is the form used on the cylinders `C_ρ(z) ∩ {t ≤ 0}`, which are closed at the top and
+whose height lies in `[ρ², 2ρ²]`. With `C_ρ(z) = B_ρ(x₀) × (t₀ - ρ², t₀ + ρ²)` and
+`t₂ = min(t₀ + ρ², 0)`, the region `D` lies in `C_{2ρ}(z) ∩ {t ≤ 0}`. Proof:
+`parabolicCaccioppoli_energy_cylinderAt` on the two backward cylinders `Q_{2r}(x, t₁ + r²)` and
+`Q_{2r}(x, t₂)`, both inside `D`, whose inner cylinders cover `B_r(x) × (t₁, t₂]`. -/
+theorem parabolicCaccioppoli_energy_cylinderIoc {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (U : Set (Vec d)) (I : Set ℝ),
+      MeasurableSet I → ∀ (u : PDE.ParH1Function U I) (F : Vec d × ℝ → Vec d),
+      IsParabolicSolution a U I u F →
+      ∀ (x : Vec d) (r t₁ t₂ : ℝ), 0 < r → r ^ 2 ≤ t₂ - t₁ → t₂ - t₁ ≤ 2 * r ^ 2 →
+      ball x (2 * r) ⊆ U → Ioc (t₁ - 3 * r ^ 2) t₂ ⊆ I →
+      (∀ i, MemLp (fun z => F z i) 2
+        (volume.restrict (ball x (2 * r) ×ˢ Ioc (t₁ - 3 * r ^ 2) t₂))) →
+      ∀ (c : ℝ), ∀ s ∈ Ioc t₁ t₂,
+        IntegrableOn (fun y => (u.toFun (y, s) - c) ^ 2) (ball x r) ∧
+        IntegrableOn (fun z => euclideanSq (u.grad z)) (ball x r ×ˢ Ioc t₁ s) ∧
+        IntegrableOn (fun z => (u.toFun z - c) ^ 2) (ball x (2 * r) ×ˢ Ioc (t₁ - 3 * r ^ 2) t₂) ∧
+        IntegrableOn (fun z => euclideanSq (F z)) (ball x (2 * r) ×ˢ Ioc (t₁ - 3 * r ^ 2) t₂) ∧
+        (∫ y in ball x r, (u.toFun (y, s) - c) ^ 2) +
+            ∫ z in ball x r ×ˢ Ioc t₁ s, euclideanSq (u.grad z) ≤
+          C * (r ^ 2)⁻¹ *
+              (∫ z in ball x (2 * r) ×ˢ Ioc (t₁ - 3 * r ^ 2) t₂, (u.toFun z - c) ^ 2) +
+            C * ∫ z in ball x (2 * r) ×ˢ Ioc (t₁ - 3 * r ^ 2) t₂, euclideanSq (F z) := by
+  obtain ⟨C₀, hC₀, hmain⟩ := parabolicCaccioppoli_energy_cylinderAt (d := d) hΛ hd
+  refine ⟨2 * C₀, by positivity, ?_⟩
+  intro a U I hIm u F hu x r t₁ t₂ hr hL₁ hL₂ hU hIt hF c s hs
+  set D := ball x (2 * r) ×ˢ Ioc (t₁ - 3 * r ^ 2) t₂ with hD
+  set τ := t₁ + r ^ 2 with hτ
+  have h4 : (2 * r) ^ 2 = 4 * r ^ 2 := by ring
+  have hr2 : 0 < r ^ 2 := by positivity
+  -- the two backward cylinders and their inclusions in `D`
+  have hQ₁D : parabolicCylinderAt x τ (2 * r) ⊆ D := by
+    unfold parabolicCylinderAt
+    exact prod_mono subset_rfl (Ioc_subset_Ioc (by rw [h4]; linarith) (by linarith))
+  have hQ₂D : parabolicCylinderAt x t₂ (2 * r) ⊆ D := by
+    unfold parabolicCylinderAt
+    exact prod_mono subset_rfl (Ioc_subset_Ioc (by rw [h4]; linarith) le_rfl)
+  have hDQ : D ⊆ parabolicCylinderAt x τ (2 * r) ∪ parabolicCylinderAt x t₂ (2 * r) := by
+    rintro ⟨y, σ⟩ ⟨hy, hσ₁, hσ₂⟩
+    unfold parabolicCylinderAt
+    rcases le_or_gt σ τ with h | h
+    · exact Or.inl ⟨hy, by rw [h4]; linarith, h⟩
+    · exact Or.inr ⟨hy, by rw [h4]; linarith, hσ₂⟩
+  have hI₁ : Ioc (τ - (2 * r) ^ 2) τ ⊆ I :=
+    (Ioc_subset_Ioc (by rw [h4]; linarith) (by linarith)).trans hIt
+  have hI₂ : Ioc (t₂ - (2 * r) ^ 2) t₂ ⊆ I :=
+    (Ioc_subset_Ioc (by rw [h4]; linarith) le_rfl).trans hIt
+  have hF₁ : ∀ i, MemLp (fun z => F z i) 2 (volume.restrict (parabolicCylinderAt x τ (2 * r))) :=
+    fun i => (hF i).mono_measure (Measure.restrict_mono hQ₁D le_rfl)
+  have hF₂ : ∀ i, MemLp (fun z => F z i) 2 (volume.restrict (parabolicCylinderAt x t₂ (2 * r))) :=
+    fun i => (hF i).mono_measure (Measure.restrict_mono hQ₂D le_rfl)
+  have hτmem : τ ∈ Ioc (τ - r ^ 2) τ := ⟨by linarith, le_rfl⟩
+  obtain ⟨-, hg₁, hS₁, hSF₁, hb₁⟩ := hmain a U I hIm u F hu x τ r hr hU hI₁ hF₁ c τ hτmem
+  have hτr : τ - r ^ 2 = t₁ := by rw [hτ]; ring
+  rw [hτr] at hg₁ hb₁
+  -- integrability on `D`
+  have hSD : IntegrableOn (fun z => (u.toFun z - c) ^ 2) D := by
+    have hs₂ : t₂ ∈ Ioc (t₂ - r ^ 2) t₂ := ⟨by linarith, le_rfl⟩
+    obtain ⟨-, -, hS₂, -, -⟩ := hmain a U I hIm u F hu x t₂ r hr hU hI₂ hF₂ c t₂ hs₂
+    exact (hS₁.union hS₂).mono_set hDQ
+  have hSFD : IntegrableOn (fun z => euclideanSq (F z)) D := by
+    have hs₂ : t₂ ∈ Ioc (t₂ - r ^ 2) t₂ := ⟨by linarith, le_rfl⟩
+    obtain ⟨-, -, -, hSF₂, -⟩ := hmain a U I hIm u F hu x t₂ r hr hU hI₂ hF₂ c t₂ hs₂
+    exact (hSF₁.union hSF₂).mono_set hDQ
+  -- monotonicity of the right side in the domain
+  have hmonoS : ∀ Q ⊆ D, ∫ z in Q, (u.toFun z - c) ^ 2 ≤ ∫ z in D, (u.toFun z - c) ^ 2 :=
+    fun Q hQ => setIntegral_mono_set hSD (Eventually.of_forall fun _ => sq_nonneg _)
+      hQ.eventuallyLE
+  have hmonoF : ∀ Q ⊆ D, ∫ z in Q, euclideanSq (F z) ≤ ∫ z in D, euclideanSq (F z) :=
+    fun Q hQ => setIntegral_mono_set hSFD (Eventually.of_forall fun _ => euclideanSq_nonneg _)
+      hQ.eventuallyLE
+  have hrinv : 0 ≤ C₀ * (r ^ 2)⁻¹ := by positivity
+  have hSD0 : 0 ≤ ∫ z in D, (u.toFun z - c) ^ 2 := integral_nonneg fun _ => sq_nonneg _
+  have hSFD0 : 0 ≤ ∫ z in D, euclideanSq (F z) := integral_nonneg fun _ => euclideanSq_nonneg _
+  have hslice0 : 0 ≤ ∫ y in ball x r, (u.toFun (y, τ) - c) ^ 2 :=
+    integral_nonneg fun _ => sq_nonneg _
+  have hb₁' : ∫ z in ball x r ×ˢ Ioc t₁ τ, euclideanSq (u.grad z) ≤
+      C₀ * (r ^ 2)⁻¹ * (∫ z in D, (u.toFun z - c) ^ 2) + C₀ * ∫ z in D, euclideanSq (F z) := by
+    have h1 := hmonoS _ hQ₁D
+    have h2 := hmonoF _ hQ₁D
+    linarith [hb₁, hslice0, mul_le_mul_of_nonneg_left h1 hrinv,
+      mul_le_mul_of_nonneg_left h2 hC₀.le]
+  rcases le_or_gt s τ with hsτ | hsτ
+  · -- `s ≤ t₁ + r²`: the first cylinder
+    have hsm : s ∈ Ioc (τ - r ^ 2) τ := ⟨by rw [hτr]; exact hs.1, hsτ⟩
+    obtain ⟨hsl, hg, -, -, hb⟩ := hmain a U I hIm u F hu x τ r hr hU hI₁ hF₁ c s hsm
+    rw [hτr] at hg hb
+    refine ⟨hsl, hg, hSD, hSFD, ?_⟩
+    have h1 := hmonoS _ hQ₁D
+    have h2 := hmonoF _ hQ₁D
+    linarith [hb, mul_nonneg hrinv hSD0, mul_nonneg hC₀.le hSFD0,
+      mul_le_mul_of_nonneg_left h1 hrinv, mul_le_mul_of_nonneg_left h2 hC₀.le]
+  · -- `s > t₁ + r²`: the second cylinder, and the first one up to its top time
+    have hsm : s ∈ Ioc (t₂ - r ^ 2) t₂ := ⟨by linarith, hs.2⟩
+    obtain ⟨hsl, hg₂, -, -, hb₂⟩ := hmain a U I hIm u F hu x t₂ r hr hU hI₂ hF₂ c s hsm
+    have hsplit : ball x r ×ˢ Ioc t₁ s = ball x r ×ˢ Ioc t₁ τ ∪ ball x r ×ˢ Ioc τ s := by
+      rw [← prod_union, Ioc_union_Ioc_eq_Ioc (by linarith) hsτ.le]
+    have hsub : ball x r ×ˢ Ioc τ s ⊆ ball x r ×ˢ Ioc (t₂ - r ^ 2) s :=
+      prod_mono subset_rfl (Ioc_subset_Ioc (by linarith) le_rfl)
+    have hdisj : Disjoint (ball x r ×ˢ Ioc t₁ τ) (ball x r ×ˢ Ioc τ s) :=
+      Set.disjoint_prod.mpr (Or.inr (Set.disjoint_left.mpr fun σ h₁ h₂ =>
+        absurd h₁.2 (not_le.mpr h₂.1)))
+    have hmeas : MeasurableSet (ball x r ×ˢ Ioc τ s) :=
+      (measurableSet_ball' x r).prod measurableSet_Ioc
+    have hg : IntegrableOn (fun z => euclideanSq (u.grad z)) (ball x r ×ˢ Ioc t₁ s) := by
+      rw [hsplit]; exact hg₁.union (hg₂.mono_set hsub)
+    refine ⟨hsl, hg, hSD, hSFD, ?_⟩
+    have hgrad : ∫ z in ball x r ×ˢ Ioc t₁ s, euclideanSq (u.grad z) ≤
+        (∫ z in ball x r ×ˢ Ioc t₁ τ, euclideanSq (u.grad z)) +
+          ∫ z in ball x r ×ˢ Ioc (t₂ - r ^ 2) s, euclideanSq (u.grad z) := by
+      rw [hsplit, setIntegral_union hdisj hmeas hg₁ (hg₂.mono_set hsub)]
+      exact add_le_add le_rfl (setIntegral_mono_set hg₂
+        (Eventually.of_forall fun _ => euclideanSq_nonneg _) hsub.eventuallyLE)
+    have h1 := hmonoS _ hQ₂D
+    have h2 := hmonoF _ hQ₂D
+    linarith [hgrad, hb₂, hb₁', mul_le_mul_of_nonneg_left h1 hrinv,
+      mul_le_mul_of_nonneg_left h2 hC₀.le]
 
 end QSH
