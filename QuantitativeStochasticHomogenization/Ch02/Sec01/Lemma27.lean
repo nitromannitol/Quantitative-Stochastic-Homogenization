@@ -102,6 +102,7 @@ theorem isUnit_det_coarseMatrix [NeZero d] (a : CoefficientField d Λ) {U : Set 
   exact sub_eq_zero.mp
     (_root_.Homogenization.vecNormSq_eq_zero (le_antisymm h (euclideanSq_nonneg _)))
 
+/-- `a(U) (a(U)⁻¹ q) = q`: the minimizer `p̂ = a(U)⁻¹q` of `p ↦ J(U, p, q)`. -/
 theorem coarseMatrix_mulVec_inv_mulVec [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤) (q : Vec d) :
     (coarseMatrix a U).mulVec ((coarseMatrix a U)⁻¹.mulVec q) = q := by
