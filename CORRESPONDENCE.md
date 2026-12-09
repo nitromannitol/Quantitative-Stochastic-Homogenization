@@ -3291,8 +3291,13 @@ Statements approved by the coordinator after an independent review. Book lines a
   `μ*(U, X*) = ½ X*·A*(U)⁻¹X*` (`doubleMu_eq_half_coarseMatrix`, `doubleMuStar_eq_half_coarseStarInv`).
   The maximizer of (10.16) and the minimizer of (10.15) are `IsMuStarMaximizer` and `IsMuMinimizer`;
   their difference is `S(·, U, X, X*)` (`lemma_10_7_maximizer`), and a maximizer of (10.16) exists
-  (`exists_isMuStarMaximizer`).
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  (`exists_isMuStarMaximizer`). The proof follows the printed route: (10.24); (10.25); the maximizer
+  `S*` of (10.24) by uniform concavity on the closed subspace `L²_pot(U) × L²_sol(U)` (Lax–Milgram on
+  an orthogonal complement, with the Hodge converse on convex domains); its first variation with
+  (10.25) gives `S* ∈ S(U)`, hence (10.23); the minimizer `S₀` of (10.26) and the identity (10.27)
+  (`responseValue_sub_minimizer_eq`, private), from which (10.22) and the second statement follow by
+  comparison with (10.23) and (10.20). `doubleMuStar_eq_half_coarseStarInv` is a corollary of (10.23)
+  and Lemma 10.10.
 - Lemma 10.9: `A(U)` and `A*(U)` are `IsSolutionOn (fun x => a x) U` and
   `IsSolutionOn (fun x => (a x)ᵀ) U` (tested on `H¹₀(U)`), and (10.37) is stated with a.e. equalities,
   the elements of `S(U)` being fields up to null sets.
