@@ -216,7 +216,11 @@ private theorem abs_timeMollify_sub_le {κ : ℝ → ℝ} {ε δ θ : ℝ} (hk :
   · rw [hsupp s hs]; simp
 
 
-private theorem tendsto_lintegral_timeMollify_sub {f : Vec d × ℝ → ℝ} (hf : MemLp f 2 volume)
+/-- **Time mollifications converge in `L²` on sets of finite measure**: for `f ∈ L²(ℝ^d × ℝ)`, a set
+`E` of finite measure and continuous nonnegative kernels `κ_n` of integral one supported in
+`[0, ε_n]` with `ε_n → 0`, `∫_E |κ_n ∗ₜ f - f|² → 0`, where `∗ₜ` is the backward convolution in
+time (`timeMollify`). -/
+theorem tendsto_lintegral_timeMollify_sub {f : Vec d × ℝ → ℝ} (hf : MemLp f 2 volume)
     {E : Set (Vec d × ℝ)} (hE : volume E ≠ ⊤) {κ : ℕ → ℝ → ℝ} {ε : ℕ → ℝ}
     (hκ : ∀ n, IsSupportedTimeKernel (κ n) (ε n)) (hε : Tendsto ε atTop (𝓝 0)) :
     Tendsto (fun n => ∫⁻ z in E, ‖timeMollify (κ n) f z - f z‖ₑ ^ 2) atTop (𝓝 0) := by
