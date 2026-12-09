@@ -21,6 +21,9 @@ Taylor polynomial of degree `j` at `0` (`PDE.taylorPoly`).
   `PDE.iteratedCoordDeriv_comp_perm`), and `Δ π_{j+2} g = π_j Δg`
   (`laplacian_eval_taylorPoly_add_two`, the computation of `TaylorHarmonic` without the harmonic
   hypothesis).
+* **Time derivatives.** `∂ₜ` commutes with the spatial Laplacian on an open set where the function
+  is smooth (`parTimeDeriv_spaceLaplacian`), so for a caloric function `Δ ∂ₜᵐ v = ∂ₜᵐ⁺¹ v`
+  (`spaceLaplacian_timeDerivIter_of_caloric`), that is `Δ g_m = g_{m+1}`.
 -/
 
 open Set Filter Topology
@@ -160,6 +163,186 @@ theorem laplacian_eval_taylorPoly_add_two {U : Set (Vec d)} (hU : IsOpen U) {g :
   have hi : (i.factorial : ℝ) ≠ 0 := by positivity
   field_simp
   ring
+
+theorem taylorPoly_congr {f g : Vec d → ℝ} (h : f =ᶠ[𝓝 0] g) (k : ℕ) :
+    PDE.taylorPoly f k = PDE.taylorPoly g k := by
+  unfold PDE.taylorPoly
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [(h.iteratedFDeriv ℝ j).eq_of_nhds]
+
+/-! ## Time derivatives and the spatial Laplacian of space-time functions -/
+
+/-- The spatial Laplacian `∑ᵢ ∂ᵢᵢ F(·, t)` of a space-time function. -/
+def spaceLaplacian (F : Vec d × ℝ → ℝ) (z : Vec d × ℝ) : ℝ :=
+  ∑ i : Fin d, PDE.euclideanCoordSecondDeriv i i (fun y => F (y, z.2)) z.1
+
+/-- The `m`-th time derivative `∂ₜᵐ F`. -/
+def timeDerivIter (m : ℕ) (F : Vec d × ℝ → ℝ) : Vec d × ℝ → ℝ :=
+  PDE.parTimeDeriv^[m] F
+
+/-- The spatial basis vector `(eᵢ, 0)`. -/
+abbrev spaceBasis (i : Fin d) : Vec d × ℝ := (PDE.basisVec i, 0)
+
+variable {N : Set (Vec d × ℝ)}
+
+theorem contDiffOn_parTimeDeriv (hN : IsOpen N) {F : Vec d × ℝ → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F N) : ContDiffOn ℝ (⊤ : ℕ∞) (PDE.parTimeDeriv F) N := by
+  have h := ((contDiffOn_infty_iff_fderiv_of_isOpen hN).mp hF).2
+  show ContDiffOn ℝ (⊤ : ℕ∞) (fun z => fderiv ℝ F z (0, 1)) N
+  exact h.clm_apply contDiffOn_const
+
+theorem contDiffOn_timeDerivIter (hN : IsOpen N) (m : ℕ) :
+    ∀ {F : Vec d × ℝ → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) F N →
+      ContDiffOn ℝ (⊤ : ℕ∞) (timeDerivIter m F) N := by
+  induction m with
+  | zero => exact fun hF => hF
+  | succ m ih => exact fun hF => ih (contDiffOn_parTimeDeriv hN hF)
+
+theorem parTimeDeriv_eqOn (hN : IsOpen N) {F G : Vec d × ℝ → ℝ} (h : EqOn F G N) :
+    EqOn (PDE.parTimeDeriv F) (PDE.parTimeDeriv G) N := by
+  intro z hz
+  have hl : F =ᶠ[𝓝 z] G := Filter.eventuallyEq_of_mem (hN.mem_nhds hz) h
+  simp only [PDE.parTimeDeriv, hl.fderiv_eq]
+
+theorem timeDerivIter_eqOn (hN : IsOpen N) (m : ℕ) :
+    ∀ {F G : Vec d × ℝ → ℝ}, EqOn F G N → EqOn (timeDerivIter m F) (timeDerivIter m G) N := by
+  induction m with
+  | zero => exact fun h => h
+  | succ m ih => exact fun h => ih (parTimeDeriv_eqOn hN h)
+
+/-- The derivative of a slice `x ↦ F(x, t)`. -/
+theorem fderiv_slice {F : Vec d × ℝ → ℝ} {y : Vec d} {t : ℝ} (hF : DifferentiableAt ℝ F (y, t)) :
+    fderiv ℝ (fun x => F (x, t)) y =
+      (fderiv ℝ F (y, t)).comp (ContinuousLinearMap.inl ℝ (Vec d) ℝ) := by
+  have hj : HasFDerivAt (fun x : Vec d => (x, t)) (ContinuousLinearMap.inl ℝ (Vec d) ℝ) y :=
+    (hasFDerivAt_id y).prodMk (hasFDerivAt_const t y)
+  exact (hF.hasFDerivAt.comp y hj).fderiv
+
+/-- `w ↦ H w a` has derivative `c ↦ H' c a`. -/
+theorem fderiv_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {H : E → E →L[ℝ] ℝ} {z : E} (hH : DifferentiableAt ℝ H z) (a c : E) :
+    fderiv ℝ (fun w => H w a) z c = fderiv ℝ H z c a := by
+  rw [fderiv_clm_apply hH (differentiableAt_const a)]
+  simp
+
+/-- `w ↦ G w a b` has derivative `c ↦ G' c a b`. -/
+theorem fderiv_apply_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {G : E → E →L[ℝ] E →L[ℝ] ℝ} {z : E} (hG : DifferentiableAt ℝ G z) (a b c : E) :
+    fderiv ℝ (fun w => G w a b) z c = fderiv ℝ G z c a b := by
+  have h1 : DifferentiableAt ℝ (fun w => G w a) z := hG.clm_apply (differentiableAt_const a)
+  rw [fderiv_clm_apply h1 (differentiableAt_const b)]
+  have h2 : fderiv ℝ (fun w => G w a) z c = fderiv ℝ G z c a := by
+    rw [fderiv_clm_apply hG (differentiableAt_const a)]
+    simp
+  simp [h2]
+
+/-- The second spatial derivatives of a slice are second derivatives in the space-time sense. -/
+theorem euclideanCoordSecondDeriv_slice (hN : IsOpen N) {F : Vec d × ℝ → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F N) {z : Vec d × ℝ} (hz : z ∈ N) (i : Fin d) :
+    PDE.euclideanCoordSecondDeriv i i (fun y => F (y, z.2)) z.1 =
+      fderiv ℝ (fderiv ℝ F) z (spaceBasis i) (spaceBasis i) := by
+  obtain ⟨x, t⟩ := z
+  have hnear : ∀ᶠ y in 𝓝 x, (y, t) ∈ N :=
+    (continuous_id.prodMk continuous_const).continuousAt.preimage_mem_nhds (hN.mem_nhds hz)
+  have hD : PDE.euclideanCoordDeriv i (fun y => F (y, t)) =ᶠ[𝓝 x]
+      fun y => fderiv ℝ F (y, t) (spaceBasis i) := by
+    filter_upwards [hnear] with y hy
+    have hdiff : DifferentiableAt ℝ F (y, t) :=
+      (hF.contDiffAt (hN.mem_nhds hy)).differentiableAt (by simp)
+    simp only [PDE.euclideanCoordDeriv, fderiv_slice hdiff]
+    rfl
+  have hF1 : ContDiffAt ℝ (⊤ : ℕ∞) (fderiv ℝ F) (x, t) :=
+    (hF.contDiffAt (hN.mem_nhds hz)).fderiv_right (m := (⊤ : ℕ∞)) (by simp)
+  have hG : DifferentiableAt ℝ (fun w => fderiv ℝ F w (spaceBasis i)) (x, t) :=
+    (hF1.differentiableAt (by simp)).clm_apply (differentiableAt_const _)
+  show fderiv ℝ (PDE.euclideanCoordDeriv i (fun y => F (y, t))) x (PDE.basisVec i) = _
+  rw [hD.fderiv_eq, fderiv_slice hG]
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, ContinuousLinearMap.inl_apply]
+  exact fderiv_apply (hF1.differentiableAt (by simp)) _ _
+
+theorem spaceLaplacian_eq (hN : IsOpen N) {F : Vec d × ℝ → ℝ} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F N)
+    {z : Vec d × ℝ} (hz : z ∈ N) :
+    spaceLaplacian F z = ∑ i, fderiv ℝ (fderiv ℝ F) z (spaceBasis i) (spaceBasis i) :=
+  Finset.sum_congr rfl fun i _ => euclideanCoordSecondDeriv_slice hN hF hz i
+
+/-- **`∂ₜ` commutes with the spatial Laplacian** for a smooth function on an open set. -/
+theorem parTimeDeriv_spaceLaplacian (hN : IsOpen N) {F : Vec d × ℝ → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F N) {z : Vec d × ℝ} (hz : z ∈ N) :
+    PDE.parTimeDeriv (spaceLaplacian F) z = spaceLaplacian (PDE.parTimeDeriv F) z := by
+  have hFz : ContDiffAt ℝ (⊤ : ℕ∞) F z := hF.contDiffAt (hN.mem_nhds hz)
+  have hF1 : ContDiffAt ℝ (⊤ : ℕ∞) (fderiv ℝ F) z := hFz.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
+  have hF2 : ContDiffAt ℝ (⊤ : ℕ∞) (fderiv ℝ (fderiv ℝ F)) z :=
+    hF1.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
+  have hd2 : ∀ w ∈ N, DifferentiableAt ℝ (fderiv ℝ (fderiv ℝ F)) w := fun w hw =>
+    (((hF.contDiffAt (hN.mem_nhds hw)).fderiv_right (m := (⊤ : ℕ∞)) (by simp)).fderiv_right
+      (m := (⊤ : ℕ∞)) (by simp)).differentiableAt (by simp)
+  have hd1 : ∀ w ∈ N, DifferentiableAt ℝ (fderiv ℝ F) w := fun w hw =>
+    ((hF.contDiffAt (hN.mem_nhds hw)).fderiv_right (m := (⊤ : ℕ∞)) (by simp)).differentiableAt
+      (by simp)
+  set e₀ : Vec d × ℝ := (0, 1)
+  -- the third derivative is symmetric in its first two and in its last two arguments
+  have hsym1 : ∀ a b, fderiv ℝ (fderiv ℝ (fderiv ℝ F)) z a b =
+      fderiv ℝ (fderiv ℝ (fderiv ℝ F)) z b a := fun a b =>
+    hF1.isSymmSndFDerivAt (by simp) a b
+  have hsym2 : ∀ a b c, fderiv ℝ (fderiv ℝ (fderiv ℝ F)) z c a b =
+      fderiv ℝ (fderiv ℝ (fderiv ℝ F)) z c b a := by
+    intro a b c
+    have hl : (fun w => fderiv ℝ (fderiv ℝ F) w a b) =ᶠ[𝓝 z]
+        fun w => fderiv ℝ (fderiv ℝ F) w b a := by
+      filter_upwards [hN.mem_nhds hz] with w hw
+      exact (hF.contDiffAt (hN.mem_nhds hw)).isSymmSndFDerivAt (by simp) a b
+    rw [← fderiv_apply_apply (hd2 z hz), ← fderiv_apply_apply (hd2 z hz), hl.fderiv_eq]
+  -- the left side
+  have hL : spaceLaplacian F =ᶠ[𝓝 z]
+      fun w => ∑ i, fderiv ℝ (fderiv ℝ F) w (spaceBasis i) (spaceBasis i) := by
+    filter_upwards [hN.mem_nhds hz] with w hw
+    exact spaceLaplacian_eq hN hF hw
+  have hlhs : PDE.parTimeDeriv (spaceLaplacian F) z =
+      ∑ i, fderiv ℝ (fderiv ℝ (fderiv ℝ F)) z e₀ (spaceBasis i) (spaceBasis i) := by
+    have hdi : ∀ i ∈ (Finset.univ : Finset (Fin d)), DifferentiableAt ℝ
+        (fun w => fderiv ℝ (fderiv ℝ F) w (spaceBasis i) (spaceBasis i)) z := fun i _ =>
+      ((hd2 z hz).clm_apply (differentiableAt_const _)).clm_apply (differentiableAt_const _)
+    show fderiv ℝ (spaceLaplacian F) z e₀ = _
+    rw [hL.fderiv_eq, fderiv_fun_sum hdi, _root_.sum_apply]
+    exact Finset.sum_congr rfl fun i _ => fderiv_apply_apply (hd2 z hz) _ _ _
+  -- the right side
+  have hT : ContDiffOn ℝ (⊤ : ℕ∞) (PDE.parTimeDeriv F) N := contDiffOn_parTimeDeriv hN hF
+  have hrhs : spaceLaplacian (PDE.parTimeDeriv F) z =
+      ∑ i, fderiv ℝ (fderiv ℝ (fderiv ℝ F)) z (spaceBasis i) (spaceBasis i) e₀ := by
+    rw [spaceLaplacian_eq hN hT hz]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have hT1 : DifferentiableAt ℝ (fderiv ℝ (PDE.parTimeDeriv F)) z :=
+      ((hT.contDiffAt (hN.mem_nhds hz)).fderiv_right (m := (⊤ : ℕ∞)) (by simp)).differentiableAt
+        (by simp)
+    have hl : (fun w => fderiv ℝ (PDE.parTimeDeriv F) w (spaceBasis i)) =ᶠ[𝓝 z]
+        fun w => fderiv ℝ (fderiv ℝ F) w (spaceBasis i) e₀ := by
+      filter_upwards [hN.mem_nhds hz] with w hw
+      exact fderiv_apply (hd1 w hw) e₀ (spaceBasis i)
+    rw [← fderiv_apply hT1, hl.fderiv_eq, fderiv_apply_apply (hd2 z hz)]
+  rw [hlhs, hrhs]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [hsym1 e₀ (spaceBasis i), hsym2]
+
+/-- `Δ ∂ₜᵐ F = ∂ₜᵐ ΔF` on an open set where `F` is smooth. -/
+theorem spaceLaplacian_timeDerivIter (hN : IsOpen N) (m : ℕ) :
+    ∀ {F : Vec d × ℝ → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) F N →
+      EqOn (spaceLaplacian (timeDerivIter m F)) (timeDerivIter m (spaceLaplacian F)) N := by
+  induction m with
+  | zero => exact fun _ _ _ => rfl
+  | succ m ih =>
+    intro F hF z hz
+    show spaceLaplacian (timeDerivIter m (PDE.parTimeDeriv F)) z =
+      timeDerivIter m (PDE.parTimeDeriv (spaceLaplacian F)) z
+    rw [ih (contDiffOn_parTimeDeriv hN hF) hz]
+    exact timeDerivIter_eqOn hN m (fun w hw => (parTimeDeriv_spaceLaplacian hN hF hw).symm) hz
+
+/-- **For a caloric function, `Δ ∂ₜᵐ v = ∂ₜᵐ⁺¹ v`.** -/
+theorem spaceLaplacian_timeDerivIter_of_caloric (hN : IsOpen N) {F : Vec d × ℝ → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F N) (hcal : ∀ z ∈ N, PDE.parTimeDeriv F z = spaceLaplacian F z)
+    (m : ℕ) : EqOn (spaceLaplacian (timeDerivIter m F)) (timeDerivIter (m + 1) F) N := by
+  intro z hz
+  rw [spaceLaplacian_timeDerivIter hN m hF hz]
+  exact timeDerivIter_eqOn hN m (fun w hw => (hcal w hw).symm) hz
 
 end CaloricTaylor
 
