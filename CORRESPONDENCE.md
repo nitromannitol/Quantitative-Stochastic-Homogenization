@@ -2195,7 +2195,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `C = 16` and `C = 16 Λ`. Every integral in the statement comes with the integrability of its
   integrand. The derivatives are Fréchet derivatives (`HasFDerivAt`) represented by the vectors
   `-∫ Ψ a∇v` and `∫ Ψ ∇v`, taken componentwise.
-  Status: route deviation, rework pending (RW-4.4, DEVIATIONS.md).
+  - Proof: follows the printed proof. Existence of the maximizer comes from ∇A₁ being d-dimensional in L²(Ψ)
+    (a.s. A₁ = corrected affine functions, `QSH.ae_j1Structure`; invertible Gram matrix, `J1Mask`).
+    - (4.13): test (4.8) with v + tu, divide by t, let t → 0 (`isJ1Maximizer_iff_firstVariation`).
+    - (4.19): from the same display at t = 1 (`secondVariation`); this also gives the characterization and uniqueness.
+    - Linearity and (4.14) from (4.13); (4.15) from (4.14) and (4.22) (`J1_le`); (4.16) through (4.23).
+    - (4.20)–(4.21) from (4.16) and (4.22); (4.17)–(4.18) from (4.23) at p₁, p₂ with p' = ∓½(p₁−p₂), linearity, (4.9)
+      (`J1_midpoint`).
+  ROUTE DEVIATION (erratum E-4.15-half): the left inequality of (4.15) is `½‖∇v‖²_{L²(Ψ)} ≤ J₁` (the printed one lacks the ½).
+  Status: printed route (rework qa-0r23, route audit qa-206 PASS); erratum E-4.15-half.
 - Proof: almost surely `A₁` consists of the corrected affine functions (`QSH.ae_j1Structure`, from
   `firstOrderLiouville` and `ae_exists_harmonicA1_correctedAffine`), and the objective at slope `c`
   is `b·c - ½ c·Mc` with the load `bᵢ = ∫ Ψ (-p·a Wᵢ + q·Wᵢ)`. The maximizers are the elements of
