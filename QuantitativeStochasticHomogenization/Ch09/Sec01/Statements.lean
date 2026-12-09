@@ -123,7 +123,14 @@ The bound is deterministic (for every `a`). The book's `u` is "the solution of (
 21516-21526: (9.1) and the formula (9.2)), and its proof (AKM.txt 21667-21678) uses `∇u` without
 constructing it. So the gradient is given data, as in Lemma 9.8: `Du` with
 `IsSolutionGradient (semigroupSolution g DyG) Du` is a hypothesis (FILL of the book's implicit
-setting, batch b13), and the bound is for that `Du`. -/
+setting, batch b13), and the bound is for that `Du`.
+
+FILL (batch b14, lc-coord2 2026-12-09T18:55Z): the book's u is the solution of (9.1)
+(AKM.txt 21516-21526); Lemma 8.2 is applied to it in the proof (21667-21678). So, for every `a`,
+`u = semigroupSolution g DyG a` solves (9.1) weakly in `H¹_par,loc((0, ∞) × ℝ^d)` with spatial
+gradient `Du a` (`IsHalfSpaceParabolicSolution`: on every bounded cylinder `B_R × [t₀, t₁]`,
+`0 < t₀ < t₁`, a `PDE.ParH1Function` that is a weak solution, `IsParabolicSolution` with `F = 0`,
+the form Lemma 8.2 (`lemma_8_2`) consumes). -/
 def lemma_9_2_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
@@ -131,6 +138,8 @@ def lemma_9_2_statement : Prop :=
       (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
       (Du : CoefficientField d Λ → ℝ → Vec d → Vec d),
       IsSemigroupDecayData P g G DxG DyG → IsSolutionGradient (semigroupSolution g DyG) Du →
+      (∀ a : CoefficientField d Λ, IsHalfSpaceParabolicSolution a
+        (fun z => semigroupSolution g DyG a z.2 z.1) (fun z => Du a z.2 z.1)) →
       ∀ (a : CoefficientField d Λ) (t : ℝ), 0 < t →
         essSup (fun x => ENNReal.ofReal |semigroupSolution g DyG a t x|) volume +
             ENNReal.ofReal (t ^ (1 / 2 : ℝ)) *
