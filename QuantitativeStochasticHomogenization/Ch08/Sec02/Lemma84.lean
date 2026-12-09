@@ -271,6 +271,49 @@ theorem negativeSobolevOneNorm_four_le {U : Set (Vec d)} {s : ℝ} {f₁ : Fin d
           negativeSobolevOneNorm s U (fun _ => 0) H) := add_le_add hA hB
     _ = _ := by ring
 
+/-- **Step 2 of the proof of Lemma 8.4**, at a time `t`: the `H̲⁻¹(U)` norm of the source and the
+field of the identity is at most the sum of the four terms of the printed bound,
+`∑_k ‖εφ̃_k ∂ₜψ_k‖`, `∑_k ‖∇ψ_k · (a^ε(e_k + ∇φ_{e_k}(·/ε)) - aBar e_k)‖_{H̲⁻¹}`,
+`∑_k ‖εφ̃_k a^ε∇ψ_k‖` and `‖(1 - η)(a^ε - aBar)∇u‖`. -/
+theorem negativeSobolevOneNorm_lemma84Slice_le {Λ : ℝ} (a : CoefficientField d Λ) (aBar : Mat d)
+    (ε : ℝ) (φ : Vec d → Vec d → ℝ) (Dφ : Vec d → Vec d → Vec d) (η : Vec d × ℝ → ℝ)
+    (ψ : Fin d → Vec d × ℝ → ℝ) (Du : Vec d × ℝ → Vec d) (t : ℝ) {U : Set (Vec d)} {s : ℝ}
+    (h₁ : ∀ k, IntegrableOn (fun x => lemma84Corrector ε φ k x * PDE.parTimeDeriv (ψ k) (x, t)) U)
+    (h₂ : ∀ k i, IntegrableOn
+      (fun x => -PDE.parSpaceGrad (ψ k) (x, t) i * lemma84Flux a aBar ε Dφ k x i) U)
+    (h₃ : ∀ k i, IntegrableOn (fun x =>
+      (-(lemma84Corrector ε φ k x • (a (ε⁻¹ • x)).mulVec (PDE.parSpaceGrad (ψ k) (x, t)))) i) U)
+    (h₄ : ∀ i, IntegrableOn (fun x => (-((1 - η (x, t)) •
+      ((a (ε⁻¹ • x)).mulVec (Du (x, t)) - aBar.mulVec (Du (x, t))))) i) U) :
+    negativeSobolevOneNorm s U (fun x => lemma84Source a aBar ε φ Dφ ψ (x, t))
+        (fun x => lemma84Field a aBar ε φ η ψ Du (x, t)) ≤
+      ∑ k, negativeSobolevOneNorm s U
+          (fun x => lemma84Corrector ε φ k x * PDE.parTimeDeriv (ψ k) (x, t)) 0 +
+        ∑ k, ∑ i, negativeSobolevOneNorm s U
+          (fun x => -PDE.parSpaceGrad (ψ k) (x, t) i * lemma84Flux a aBar ε Dφ k x i) 0 +
+        ∑ k, negativeSobolevOneNorm s U (fun _ => 0) (fun x =>
+          -(lemma84Corrector ε φ k x • (a (ε⁻¹ • x)).mulVec (PDE.parSpaceGrad (ψ k) (x, t)))) +
+        negativeSobolevOneNorm s U (fun _ => 0) (fun x => -((1 - η (x, t)) •
+          ((a (ε⁻¹ • x)).mulVec (Du (x, t)) - aBar.mulVec (Du (x, t))))) := by
+  have e₁ : (fun x => lemma84Source a aBar ε φ Dφ ψ (x, t)) = fun x =>
+      ∑ k, (lemma84Corrector ε φ k x * PDE.parTimeDeriv (ψ k) (x, t) +
+        ∑ i, -PDE.parSpaceGrad (ψ k) (x, t) i * lemma84Flux a aBar ε Dφ k x i) := by
+    funext x
+    simp only [lemma84Source, dot]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ => ?_
+    ring
+  have e₂ : (fun x => lemma84Field a aBar ε φ η ψ Du (x, t)) = fun x =>
+      -((1 - η (x, t)) • ((a (ε⁻¹ • x)).mulVec (Du (x, t)) - aBar.mulVec (Du (x, t)))) +
+        ∑ k, -(lemma84Corrector ε φ k x • (a (ε⁻¹ • x)).mulVec (PDE.parSpaceGrad (ψ k) (x, t))) := by
+    funext x
+    rw [Finset.sum_neg_distrib, ← sub_eq_add_neg]
+    rfl
+  rw [e₁, e₂]
+  exact negativeSobolevOneNorm_four_le h₁ h₂ h₃ h₄
+
 /-! ## Terms 1 and 3: a bounded multiplier -/
 
 /-- `‖Φ m‖_{L̲²(U)} ≤ B ‖Φ‖_{L̲²(U)}` for `|m| ≤ B` on `U`. -/
