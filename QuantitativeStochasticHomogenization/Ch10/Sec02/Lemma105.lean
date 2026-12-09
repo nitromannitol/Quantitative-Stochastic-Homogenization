@@ -876,9 +876,7 @@ theorem doubleMuStar_eq_add_of_ae_eq (D : _root_.Homogenization.Book.Ch02.Domain
 
 end GeneralCoefficientField
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the minimizer `h` of the Neumann part over `q + L²_sol,0(U)`, `L²_sol,0(U)^⊥ = ∇H¹(U)`, the Neumann problem (2.2), (2.16) at `p = 0` and (2.19) (AKM 24625-24645) replaced by the maximizer of (2.1) and its first variation, with a lower bound by Young's inequality (10.10); the printed step is correct.
-
-**Lemma 10.5** (AKM): `μ(U, p, q) = μ(U, p) + μ*(U, q) = μ*(U, q, p)`, (10.17), on a domain
+/-- **Lemma 10.5** (AKM): `μ(U, p, q) = μ(U, p) + μ*(U, q) = μ*(U, q, p)`, (10.17), on a domain
 `D` of the coarse-graining library (a nonempty bounded open convex set), for a field `a` of (10.2)
 which is symmetric a.e. in `D`. The single-variable quantities `μ(D, p)` (1.7) and `μ*(D, q)` (2.1)
 are defined for symmetric fields only, so the symmetry of `a` a.e. in `D` is expressed through a
