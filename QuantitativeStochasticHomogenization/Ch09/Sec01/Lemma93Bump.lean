@@ -1,14 +1,16 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Partition
 import QuantitativeStochasticHomogenization.Ch06.Sec02.CubeLattice
+import QuantitativeStochasticHomogenization.Ch03.Sec03.TestMollification
 
 /-!
 # Lemma 9.3 for `t` comparable to `r²`: a deterministic bump
 
-ROUTE DEVIATION (erratum L93-norm, pending). The proof of Lemma 9.3 (AKM.txt 21852-21858,
-21940-21958) divides by the normalizer `N = ∫ P̃_r(t, x', y) dx'` and shows
+ROUTE DEVIATION (erratum L93-norm, approved by lc-coord2 2026-12-09T22:19Z). The proof of
+Lemma 9.3 (AKM.txt 21852-21858, 21940-21958) divides by the normalizer
+`N = ∫ P̃_r(t, x', y) dx'` and shows
 `|N − 1| ⩽ C exp(−r²/(Ct))`; this keeps `N` away from `0` only for `t ⩽ c r²`, and the reindexing
 of `r` (AKM.txt 21712-21716) needs the estimates for `t` up to a fixed multiple of the
-construction scale squared. For `t ∈ (c r², r²]` the proposed repair takes the deterministic kernel
+construction scale squared. For `t ∈ (c r², r²]` the repair takes the deterministic kernel
 `P_r(t, x, y) = φ(x − y)`, `φ` a fixed smooth bump of unit mass supported in `B_{r−1}`; (9.13) and
 (9.14) then follow from (E.7) and the slice bound (9.9), since `r^{-d} ⩽ C t^{-d/2}` and
 `exp(−r²/(Ct))` is bounded below there.
@@ -99,5 +101,63 @@ theorem bumpProfile_eq_zero {s : ℝ} (hs : 0 < s) {z : Vec d} (hz : z ∉ cube 
 
 theorem contDiff_bumpProfile (s : ℝ) {n : ℕ∞} : ContDiff ℝ n (bumpProfile (d := d) s) :=
   (contDiff_latticeCutoff s).div_const _
+
+/-- `ζ_s(z) = ζ_1(s⁻¹ z)`. -/
+theorem latticeCutoff_eq_comp {s : ℝ} (hs : s ≠ 0) :
+    latticeCutoff (d := d) s = fun z => latticeCutoff 1 (s⁻¹ • z) := by
+  funext z
+  unfold latticeCutoff
+  refine Finset.prod_congr rfl fun i _ => ?_
+  congr 1
+  simp only [Pi.smul_apply, smul_eq_mul, div_one]
+  field_simp
+
+/-- `∂_i ζ_s(z) = s⁻¹ (∂_i ζ_1)(s⁻¹ z)`. -/
+theorem coordinateDerivative_latticeCutoff {s : ℝ} (hs : s ≠ 0) (i : Fin d) (z : Vec d) :
+    coordinateDerivative i (latticeCutoff s) z =
+      s⁻¹ * coordinateDerivative i (latticeCutoff 1) (s⁻¹ • z) := by
+  have hf : DifferentiableAt ℝ (latticeCutoff (d := d) 1) (s⁻¹ • z) :=
+    ((contDiff_latticeCutoff 1 (n := 1)).differentiable one_ne_zero) _
+  have hd : HasFDerivAt (fun z : Vec d => latticeCutoff 1 (s⁻¹ • z))
+      ((fderiv ℝ (latticeCutoff 1) (s⁻¹ • z)).comp (s⁻¹ • ContinuousLinearMap.id ℝ (Vec d))) z :=
+    hf.hasFDerivAt.comp z ((hasFDerivAt_id z).const_smul s⁻¹)
+  unfold coordinateDerivative
+  rw [latticeCutoff_eq_comp hs, hd.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, smul_apply,
+    ContinuousLinearMap.id_apply, map_smul, smul_eq_mul]
+
+/-- **`|∇φ_s| ⩽ K s⁻¹ (8s)^{-d}`** coordinatewise, with `K` independent of `s`. -/
+theorem exists_abs_coordinateDerivative_bumpProfile_le :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ s : ℝ, 0 < s → ∀ (i : Fin d) (z : Vec d),
+      |coordinateDerivative i (bumpProfile s) z| ≤ K * s⁻¹ * ((8 * s) ^ d)⁻¹ := by
+  have hb : ∀ i : Fin d, ∃ C, ∀ z : Vec d, ‖coordinateDerivative i (latticeCutoff 1) z‖ ≤ C := by
+    intro i
+    refine (continuous_coordinateDerivative (contDiff_latticeCutoff 1) i
+      ).bounded_above_of_compact_support ?_
+    exact ((hasCompactSupport_latticeCutoff one_pos).fderiv (𝕜 := ℝ)).comp_left
+      (g := fun L : Vec d →L[ℝ] ℝ => L (unitVector i)) (by simp)
+  choose C hC using hb
+  refine ⟨∑ i, |C i|, Finset.sum_nonneg fun i _ => abs_nonneg _, fun s hs i z => ?_⟩
+  have hdiff : DifferentiableAt ℝ (latticeCutoff (d := d) s) z :=
+    ((contDiff_latticeCutoff s (n := 1)).differentiable one_ne_zero) _
+  have hdiv : coordinateDerivative i (bumpProfile s) z =
+      (bumpMass d s)⁻¹ * coordinateDerivative i (latticeCutoff s) z := by
+    unfold coordinateDerivative bumpProfile
+    simp_rw [div_eq_mul_inv]
+    rw [fderiv_mul_const hdiff, smul_apply, smul_eq_mul]
+  have hM := bumpMass_pos (d := d) hs
+  have hCi : |coordinateDerivative i (latticeCutoff 1) (s⁻¹ • z)| ≤ ∑ j, |C j| := by
+    have h1 := hC i (s⁻¹ • z)
+    rw [Real.norm_eq_abs] at h1
+    exact h1.trans ((le_abs_self _).trans (Finset.single_le_sum (f := fun j => |C j|)
+      (fun j _ => abs_nonneg _) (Finset.mem_univ i)))
+  rw [hdiv, coordinateDerivative_latticeCutoff hs.ne', abs_mul, abs_mul,
+    abs_of_pos (inv_pos.2 hM), abs_of_pos (inv_pos.2 hs)]
+  have hinv : (bumpMass d s)⁻¹ ≤ ((8 * s) ^ d)⁻¹ :=
+    inv_anti₀ (pow_pos (by linarith) d) (pow_le_bumpMass hs)
+  calc (bumpMass d s)⁻¹ * (s⁻¹ * |coordinateDerivative i (latticeCutoff 1) (s⁻¹ • z)|)
+      ≤ ((8 * s) ^ d)⁻¹ * (s⁻¹ * ∑ j, |C j|) := by
+        gcongr
+    _ = (∑ j, |C j|) * s⁻¹ * ((8 * s) ^ d)⁻¹ := by ring
 
 end QSH

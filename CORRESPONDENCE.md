@@ -2875,9 +2875,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - `X = O_σ(θ)` is `AEOsBound P |X| σ θ`; "`|X| ≤ A ∧ O_σ(B)`" in (9.26) and (9.44) is "a.s. `|X| ≤ A`, and `O_σ(B)`".
 - Lemma 9.3: the localized Green function is locally bounded for each `a`, and `Pr` and `∇_y Pr` are jointly
   `F(B_r(x)) ⊗ Borel`-measurable: the form that the proof of Lemma 9.4 uses.
-  Proof (in progress, `Ch09/Sec01/Lemma93*.lean`): the identity (9.16) is the library statement
-  `greenDuhamel_statement` (batch b17), route deviation, erratum 9.16-t (the book's `∇_z P(s, y, z)` is
-  `∇_z P(t − s, y, z)`; limit form).
+  Proof (in progress, `Ch09/Sec01/Lemma93*.lean`): route deviation, errata 9.16-t and L93-norm, filled gap
+  L93-gap (pending check). 9.16-t: the identity (9.16) is the library statement `greenDuhamel_statement`
+  (batch b17), the book's `∇_z P(s, y, z)` is `∇_z P(t − s, y, z)`, limit form. L93-norm: the normalized
+  construction for `t ⩽ c r²`, a deterministic unit-mass bump `φ(x − y)` for `t > c r²`. L93-gap: the bound
+  after (9.16) near `s = t` uses the interior Hölder estimate (Proposition E.3 on balls).
 - Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
   random variable" (accepted by lc-coord, 2026-12-08).
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
