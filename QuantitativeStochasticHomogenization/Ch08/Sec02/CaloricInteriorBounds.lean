@@ -16,9 +16,10 @@ and 8.6: a weak solution `u` of `∂ₜu - ∇·(aBar ∇u) = 0` with a constant
 representative whose derivatives `∇^k ∂ₜ^l u`, `k ≥ 1`, `k + 2l ≤ 3`, are bounded at the top
 center by `C r^{-(k + 2l) + 1}` times the normalized `L²(Q_r)` norm of `∇u`.
 
-The book cites the classical interior estimates. Here they come from the commutator-integral
-representation of Section 8.3 (`caloricUnitCommutatorIntegral`), which gives one spatial and one
-mixed derivative on the unit cylinder, after the linear change of variables `aBar = M Mᵀ` and the
+The book cites the classical interior estimates ([53, Thm 9 §2.3], AKM 19135-19148). Here they
+come from the commutator-integral representation of Section 8.3
+(`caloricUnitCommutatorIntegral`), which gives one spatial and one mixed derivative on the unit
+cylinder, after the linear change of variables `aBar = M Mᵀ` and the
 parabolic rescaling. The higher derivatives come from applying the same bounds to `∂_j u`, which is
 again a weak solution (by difference quotients moved onto the test function), so that the right
 side is `‖∇u‖` and no parabolic Poincaré inequality is needed.

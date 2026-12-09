@@ -3218,6 +3218,9 @@ Statements approved by the coordinator after an independent review. Book lines a
   equal to `1` near one face and `0` elsewhere). The deterministic forms use the corrector term `‖εφ̃^ε_{e_k}‖_{L̲²(□₀)}` of `E'(ε)`
   of Theorem 1.17; the printed term is at most `d` times it, and the converse is Nečas. The random (8.13) is unchanged. The
   deterministic form with the printed `E(ε)` is open (it needs the Nečas inequality on the cube).
+- **(8.16), the interior bounds** (`CaloricInteriorBounds.lean`, `CaloricInteriorGrad.lean`). [53, Thm 9 §2.3] (bound by `u`)
+  applied to the caloric `∂_j u` + Jensen gives the printed bound by `‖∇u‖` (gap in the print); the cited theorem is proved by
+  the Sec 8.3 cutoff/heat-kernel representation (`caloricUnitCommutatorIntegral`). Ruling: coord-check-q25b-form (lc-chk3).
 - **E3, print slip ((8.16)).** The right side should be `‖f‖_{H¹_par(I × U)}`, not `‖∇f‖_{L²(I × U)}`: for `f = t - t₀`, `∇f = 0` while
   `∇u ≢ 0`. The proofs of Lemmas 8.4 and 8.6 use the corrected form. No statement changes.
 - **E4 ((8.17)).** The global Meyers exponent depends on `U`: the deterministic forms carry `δ ≤ δ₀(U, d, Λ)`, and in (8.13) `β`

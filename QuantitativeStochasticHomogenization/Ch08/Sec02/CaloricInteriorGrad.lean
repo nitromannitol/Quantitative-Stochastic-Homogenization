@@ -11,10 +11,10 @@ with `∇W` and `∇²W`, and whose derivatives satisfy, on every `Q_r(x, t) ⊆
 `|∇^k ∂ₜ^l W(x, t)| ≤ C r^{-(k + 2l) + 1} ‖∇u‖_{L̲²(Q_r(x, t))}` for
 `(k, l) ∈ {(1, 0), (2, 0), (3, 0), (1, 1)}`.
 
-The route is the one of the book: the interior estimate for caloric functions (here
-`exists_caloric_cylinder_representative`) is applied to `∂_j u`, which is again a solution of the
-same equation, and its right side `∫ |∂_j u|` over the cylinder is bounded by Jensen's inequality
-by `‖∇u‖_{L̲²(Q_r)}`.
+The route is the one of the book (AKM 19135-19148): the interior estimate for caloric functions
+([53, Thm 9 §2.3]; here `exists_caloric_cylinder_representative`) is applied to `∂_j u`, which is
+again a solution of the same equation, and its right side `∫ |∂_j u|` over the cylinder is bounded
+by Jensen's inequality by `‖∇u‖_{L̲²(Q_r)}`.
 
 Main results:
 
@@ -22,7 +22,7 @@ Main results:
   the representatives on small cylinders, with `∂_j W` a weak solution there.
 * `exists_caloric_top_bounds`: the bounds at the top center of `Q_r(x, t)` for a `C¹` weak
   solution, by its `L¹(Q_r)` norm.
-* `exists_caloric_interior_gradient_bounds`: (8.16).
+* `exists_caloric_interior_gradient_bounds`: the pointwise estimate before (8.16) (AKM 19138-19140).
 -/
 
 open MeasureTheory Set Filter
@@ -702,7 +702,8 @@ private theorem setIntegral_abs_le_mul_scalarRms {X : Type*} [MeasurableSpace X]
   rw [hav]
   exact mul_le_mul_of_nonneg_left ((le_abs_self _).trans hj) hp.le
 
-/-- **(8.16).** There is `C(d, Λ)` such that every weak solution `u` of `∂ₜu - ∇·(aBar ∇u) = 0` in
+/-- **The pointwise estimate before (8.16)** (AKM 19138-19140). There is `C(d, Λ)` such that
+every weak solution `u` of `∂ₜu - ∇·(aBar ∇u) = 0` in
 `U × (t₀, t₁)`, `U` open, `aBar` constant symmetric with `1 ≤ aBar ≤ Λ`, has a representative `W`
 (equal to `u`, with `∇W = ∇u`, almost everywhere) which is `C¹` together with `∇W` and `∇²W` on
 `U × (t₀, t₁)`, and on every cylinder `Q_r(x, t) = B_r(x) × (t - r², t] ⊆ U × (t₀, t₁)`:
