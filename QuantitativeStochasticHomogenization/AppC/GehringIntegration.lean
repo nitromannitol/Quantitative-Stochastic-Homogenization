@@ -8,7 +8,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 proof of Lemma C.4: the layer cake formula turns the level set estimate (C.10) into an
 inequality between the truncated integrals `Ψ(σ) = ∫_{B_{σR}} f² (|f| ∧ m)^ε`:
-`Ψ(σ) ≤ λ₀^ε ∫_{B_{σR}} f² + 5^d (8K)^{2+ε} ε/(2 + ε - q) Ψ(τ) + 5^d (8K)^{2+ε} ∫_{B_{τR}} |g|^{2+ε}`.
+`Ψ(σ) ≤ λ₀^ε ∫_{B_{σR}} f² + 5^d (8K)^{2+ε} ε/(2 + ε - q) Ψ(τ)
+  + 5^d (8K)^{2+ε} ∫_{B_{τR}} |g|^{2+ε}`.
 
 As in the standard proofs (and correcting the display after (C.10) in the book, where the
 truncation is applied to `‖f_m‖_{L^{2+ε}}` instead of `∫ f² f_m^ε`), the truncated quantity is
@@ -121,7 +122,8 @@ theorem gehring_fterm {B : Set (Vec d)} {K q ε m c : ℝ} (hK : 1 ≤ K) (hq0 :
   have hmeasT : Measurable fun t : ℝ =>
       (∫⁻ x in B ∩ {x | t < min (8 * K * |f x|) m}, ‖f x‖ₑ ^ q) *
         ENNReal.ofReal (t ^ (2 + ε - q - 1)) :=
-    measurable_setLIntegral_levelSet.mul (ENNReal.measurable_ofReal.comp (measurable_id.pow_const _))
+    measurable_setLIntegral_levelSet.mul
+      (ENNReal.measurable_ofReal.comp (measurable_id.pow_const _))
   rw [lintegral_const_mul _ hmeasT]
   have hcoef : ENNReal.ofReal ε * ENNReal.ofReal c =
       ENNReal.ofReal (ε / (2 + ε - q) * c) * ENNReal.ofReal (2 + ε - q) := by
@@ -164,7 +166,8 @@ theorem gehring_gterm {B : Set (Vec d)} {K ε c : ℝ} (hK : 1 ≤ K) (hε : 0 <
     (fun x => by have := abs_nonneg (g x); positivity) hε
   have hmeasT : Measurable fun t : ℝ =>
       (∫⁻ x in B ∩ {x | t < 8 * K * |g x|}, ‖g x‖ₑ ^ (2 : ℝ)) * ENNReal.ofReal (t ^ (ε - 1)) :=
-    measurable_setLIntegral_levelSet.mul (ENNReal.measurable_ofReal.comp (measurable_id.pow_const _))
+    measurable_setLIntegral_levelSet.mul
+      (ENNReal.measurable_ofReal.comp (measurable_id.pow_const _))
   rw [lintegral_const_mul _ hmeasT, mul_left_comm, ← hlc]
   have hpt : ∀ x, ‖g x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal ((8 * K * |g x|) ^ ε) ≤
       ENNReal.ofReal ((8 * K) ^ ε) * ‖g x‖ₑ ^ (2 + ε) := by
@@ -192,7 +195,8 @@ theorem ofReal_mul_add_mul_ofReal {a b b' c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
 
 /-- **The integrated level set estimate.** With `Ψ(σ) = ∫_{B_{σR}} f² (|f| ∧ m)^ε` and
 `λ₀ = (20/(τ - σ))^{d/2} (‖f‖_{L̲²(B_R)} + ‖g‖_{L̲²(B_R)})`,
-`Ψ(σ) ≤ λ₀^ε ∫_{B_{σR}} f² + 5^d (8K)^{2+ε} ε/(2+ε-q) Ψ(τ) + 5^d (8K)^{2+ε} ∫_{B_{τR}} |g|^{2+ε}`. -/
+`Ψ(σ) ≤ λ₀^ε ∫_{B_{σR}} f² + 5^d (8K)^{2+ε} ε/(2+ε-q) Ψ(τ)
+  + 5^d (8K)^{2+ε} ∫_{B_{τR}} |g|^{2+ε}`. -/
 theorem gehring_step {R σ τ K q ε m : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ : σ < τ) (hτ : τ ≤ 1)
     (hK : 1 ≤ K) (hq1 : 1 ≤ q) (hq2 : q < 2) (hε : 0 < ε) (hm : 0 < m) {f g : Vec d → ℝ}
     (hfm : Measurable f) (hgm : Measurable g) (hfint : IntegrableOn f (ball 0 R))

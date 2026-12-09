@@ -8,8 +8,8 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix C, Lemma C.4: fix `p ∈ (2, ∞)`, `q ∈ (1, 2)`, `K ≥ 1` and `R > 0`. If `f ∈ L²(B_R)`,
 `g ∈ L^p(B_R)` and
 `‖f‖_{L̲²(B_{r/2}(z))} ≤ K (‖f‖_{L̲^q(B_r(z))} + ‖g‖_{L̲²(B_r(z))})` whenever `B_r(z) ⊆ B_R`, then
-`‖f‖_{L̲^{(2+δ)∧p}(B_{R/2})} ≤ C (‖f‖_{L̲²(B_R)} + ‖g‖_{L̲^{(2+δ)∧p}(B_R)})` with `δ(q, K, d) ∈ (0, 1)`
-and `C(q, K, d) < ∞`.
+`‖f‖_{L̲^{(2+δ)∧p}(B_{R/2})} ≤ C (‖f‖_{L̲²(B_R)} + ‖g‖_{L̲^{(2+δ)∧p}(B_R)})` with
+`δ(q, K, d) ∈ (0, 1)` and `C(q, K, d) < ∞`.
 
 The proof is the book's. With `ε = δ ∧ (p - 2)`, the integrated level set estimate
 (`gehring_step`) gives, for `ρ(s) = |B_R|^{-1} ∫_{B_{sR}} f² (|f| ∧ m)^ε` and `1/2 ≤ s < t < 1`,
