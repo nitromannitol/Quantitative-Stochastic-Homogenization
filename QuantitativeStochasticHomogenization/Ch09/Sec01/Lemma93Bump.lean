@@ -401,4 +401,81 @@ theorem euclideanSq_le_of_gradient_bumpKernel_ne_zero {r : ℝ} (hr : 1 < r) {x 
   have h0 : 0 ≤ euclideanNorm (x - y) := Real.sqrt_nonneg _
   nlinarith
 
+/-- `s⁻¹ ⩽ 10(d+1) t^{-1/2}` for `s = bumpScale d r`, `r ⩾ 2`, `t ⩽ r²`. -/
+theorem inv_bumpScale_le {r t : ℝ} (hr : 2 ≤ r) (ht : 0 < t) (htr : t ≤ r ^ 2) :
+    (bumpScale d r)⁻¹ ≤ 10 * (d + 1) * t ^ (-(1 / 2 : ℝ)) := by
+  have hs := bumpScale_pos (d := d) (by linarith : (1 : ℝ) < r)
+  have hd : (0 : ℝ) < d + 1 := by positivity
+  have hsqrt : Real.sqrt t ≤ r := Real.sqrt_le_iff.2 ⟨by linarith, htr⟩
+  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hneg : t ^ (-(1 / 2 : ℝ)) = (Real.sqrt t)⁻¹ := by
+    rw [Real.rpow_neg ht.le, Real.sqrt_eq_rpow]
+  rw [hneg]
+  have h1 : Real.sqrt t / (10 * (d + 1)) ≤ bumpScale d r := by
+    unfold bumpScale
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  calc (bumpScale d r)⁻¹ ≤ (Real.sqrt t / (10 * (d + 1)))⁻¹ := inv_anti₀ (by positivity) h1
+    _ = 10 * (d + 1) * (Real.sqrt t)⁻¹ := by rw [inv_div]; ring
+
+/-- **The gradient of the kernel**: `|∇_y φ(x − y)|² ⩽ d (β t^{-1/2-d/2})²` for `t ⩽ r²`. -/
+theorem exists_euclideanSq_gradient_bumpKernel_le :
+    ∃ β : ℝ, 0 ≤ β ∧ ∀ r t : ℝ, 2 ≤ r → 0 < t → t ≤ r ^ 2 → ∀ x y : Vec d,
+      euclideanSq (gradient (bumpKernel d r x) y) ≤
+        d * (β * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2)) ^ 2 := by
+  obtain ⟨K, hK, hKb⟩ := exists_abs_coordinateDerivative_bumpProfile_le (d := d)
+  refine ⟨K * (10 * (d + 1)) * (5 * (d + 1) / 4) ^ d, by positivity, fun r t hr ht htr x y => ?_⟩
+  have hs := bumpScale_pos (d := d) (by linarith : (1 : ℝ) < r)
+  have hT : t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) = t ^ (-(1 / 2 : ℝ)) * t ^ (-(d : ℝ) / 2) := by
+    rw [← Real.rpow_add ht]; congr 1; ring
+  have h8 : ((8 * bumpScale d r) ^ d)⁻¹ ≤ (5 * (d + 1) / 4) ^ d * t ^ (-(d : ℝ) / 2) := by
+    have hd : (0 : ℝ) < d + 1 := by positivity
+    have hrpos : 0 < r := by linarith
+    have h8s : 4 * r / (5 * (d + 1)) ≤ 8 * bumpScale d r := by
+      unfold bumpScale
+      rw [div_le_iff₀ (by positivity)]
+      field_simp
+      nlinarith
+    have hpow : (4 * r / (5 * (d + 1))) ^ d ≤ (8 * bumpScale d r) ^ d :=
+      pow_le_pow_left₀ (by positivity) h8s d
+    have htr' : t ^ ((d : ℝ) / 2) ≤ r ^ d := by
+      calc t ^ ((d : ℝ) / 2) ≤ (r ^ 2) ^ ((d : ℝ) / 2) :=
+            Real.rpow_le_rpow ht.le htr (by positivity)
+        _ = r ^ d := by
+            rw [show (r ^ 2 : ℝ) = r ^ (2 : ℝ) by norm_cast, ← Real.rpow_mul hrpos.le,
+              show (2 : ℝ) * (d / 2) = d by ring, Real.rpow_natCast]
+    have htpos : 0 < t ^ ((d : ℝ) / 2) := Real.rpow_pos_of_pos ht _
+    have hneg : t ^ (-(d : ℝ) / 2) = (t ^ ((d : ℝ) / 2))⁻¹ := by
+      rw [neg_div, Real.rpow_neg ht.le]
+    calc ((8 * bumpScale d r) ^ d)⁻¹ ≤ ((4 * r / (5 * (d + 1))) ^ d)⁻¹ :=
+          inv_anti₀ (by positivity) hpow
+      _ = (5 * (d + 1) / 4) ^ d * (r ^ d)⁻¹ := by
+          rw [← inv_pow, inv_div, div_pow, div_pow, mul_pow, mul_pow]
+          field_simp
+      _ ≤ (5 * (d + 1) / 4) ^ d * t ^ (-(d : ℝ) / 2) := by
+          rw [hneg]
+          exact mul_le_mul_of_nonneg_left (inv_anti₀ htpos htr') (by positivity)
+  have hi : ∀ i, |gradient (bumpKernel d r x) y i| ≤
+      K * (10 * (d + 1)) * (5 * (d + 1) / 4) ^ d * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) := by
+    intro i
+    show |coordinateDerivative i (bumpKernel d r x) y| ≤ _
+    rw [coordinateDerivative_bumpKernel, abs_neg, hT]
+    refine (hKb _ hs i (x - y)).trans ?_
+    have h1 := inv_bumpScale_le (d := d) hr ht htr
+    calc K * (bumpScale d r)⁻¹ * ((8 * bumpScale d r) ^ d)⁻¹
+        ≤ K * (10 * (d + 1) * t ^ (-(1 / 2 : ℝ))) *
+            ((5 * (d + 1) / 4) ^ d * t ^ (-(d : ℝ) / 2)) := by
+          gcongr
+      _ = _ := by ring
+  set B := K * (10 * (d + 1)) * (5 * (d + 1) / 4) ^ d * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2)
+  have hsum : euclideanSq (gradient (bumpKernel d r x) y) ≤ ∑ _i : Fin d, B ^ 2 := by
+    show ∑ i, gradient (bumpKernel d r x) y i * gradient (bumpKernel d r x) y i ≤ _
+    refine Finset.sum_le_sum fun i _ => ?_
+    have := hi i
+    rw [← abs_mul_abs_self]
+    have h0 := abs_nonneg (gradient (bumpKernel d r x) y i)
+    nlinarith
+  refine hsum.trans (le_of_eq ?_)
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
 end QSH
