@@ -5,8 +5,9 @@ import QuantitativeStochasticHomogenization.Ch04.Sec02.Theorem46Uniform
 # Lemma 4.13, Step 1: the expectation of `J₁` above the deterministic scale `r₀`
 
 Armstrong–Kuusi–Mourrat, Section 4.1, (4.28), used in Step 1 of the proof of Lemma 4.13: by
-Proposition 4.3 there is `r₀(d, Λ)` above which the quadratic function `(p, q) ↦ E[J₁(Φ_{x,r}, p, q)]`
-is close to `½ p·āp + ½ q·ā⁻¹q - p·q`. Proposition 4.3 (`proposition43`) gives this pathwise above a
+Proposition 4.3 there is `r₀(d, Λ)` above which the quadratic function
+`(p, q) ↦ E[J₁(Φ_{x,r}, p, q)]` is close to `½ p·āp + ½ q·ā⁻¹q - p·q`. Proposition 4.3
+(`proposition43`) gives this pathwise above a
 random scale `X = O_τ(C)`. The expectation splits into the good event `{X ≤ r}` and its
 complement, where `0 ≤ J₁ ≤ Λ|p|² + |q|²` (`J1Heat_nonneg_le`).
 
