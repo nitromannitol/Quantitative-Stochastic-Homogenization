@@ -204,7 +204,7 @@ theorem OsBound.of_mem_Icc_of_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
   · exact h.of_mem_Icc hX0 hX1 hlt
   · rwa [div_self h.2.1.ne', Real.rpow_one]
 
-/-- ROUTE DEVIATION (erratum 2.23-E1): the middle step of (2.23), "X ≤ ρ + ρ^{1−r}X^r ≤ ρ + ρ^{1−r}ε +
+/-- ROUTE DEVIATION (erratum 2-23-E1): the middle step of (2.23), "X ≤ ρ + ρ^{1−r}X^r ≤ ρ + ρ^{1−r}ε +
 O₁(ρ^{1−r}θ^r)" (AKM 3843-3847), needs `X^r ≤ ε + O₁(θ^r)`, which drops the `2^{r−1}` of
 `(ε + V)^r ≤ 2^{r−1}(ε^r + V^r)` (`r = 2`, `ε = 1/2`, `V ≡ 1/2`, `θ = (1/2)/√(ln 2)`: `X² − ε = 1/2` is not
 `≤ O₁(θ²)`). Replacement: Young's inequality on `V` (`V ≤ ρ + ρ^{1−r}V^r`) and `ε ≤ ρ^{1−r}ε` for `ρ ≤ 1`; the

@@ -3411,7 +3411,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   `blockJ_le_of_blockMatVecMul_effective`). The block coarse deviation `E₁₀(m)` (`CoarseDeviation.lean`) replaces
   (1.39); its bound follows the printed order: Lemma A.4, Lemma A.3 with `s = 2`, `s' = d`, Lemma A.4 over the
   scales, the square (2.69) (`blockCoarseDeviation_le_os`), (2.23)-(2.24) of Remark 2.6 with `r = d/2`
-  (`le_add_rpow_mul_os`; route deviation, erratum 2.23-E1: the middle step of (2.23) drops a factor `2^{r−1}`;
+  (`le_add_rpow_mul_os`; route deviation, erratum 2-23-E1: the middle step of (2.23) drops a factor `2^{r−1}`;
   Young on `V` and `ε ≤ ρ^{1−r}ε` for `ρ ≤ 1`, the conclusion as printed), then (2.65) (`sqrt_blockCoarseDeviation_le_os`). The exponents are
   `ρ = 3^{−mβ(d−s)}`, `β = min(α₀/(2d), 1/d²)` and `α = min(α₀/8, β/2)` with `α₀` of Theorem 10.11.
 - Lean: `QSH.theorem_10_20_statement` in the form of `QSH.theorem_2_18_of_isLipschitzDomain`: a bounded
