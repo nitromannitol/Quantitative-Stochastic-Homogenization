@@ -514,6 +514,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.HomogeneousHarmonic
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Bound353
 import QuantitativeStochasticHomogenization.Ch03.Sec03.SolutionLimit
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Implication346
+import QuantitativeStochasticHomogenization.Ch03.Sec03.Lemma39
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38IIOne
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38IIIPrimeOne
 import QuantitativeStochasticHomogenization.Ch03.Sec03.LinearCoefficients
