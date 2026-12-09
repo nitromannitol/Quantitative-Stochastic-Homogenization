@@ -16,14 +16,21 @@ which has no printed proof) and the solvability of the Cauchy–Dirichlet proble
 
 This file is written step by step, in the order of the printed proof.
 
-## Step 1 (AKM.txt 30656-30676)
+## Step 1 (AKM.txt 30657-30677)
 "For each δ ∈ (0, ½], let u_δ solve the equation (E.34) where γδ is a smooth function with unit
 mass supported in Bδ such that 0 ⩽ γδ ⩽ 2|Bδ|⁻¹. Extend u_δ to be zero on
 (0, ∞) × (Rd \ B1/δ(y)). By the maximum principle, 0 ⩽ u_δ ⩽ 2|Bδ|⁻¹, and, by Proposition E.3,
 u_δ is continuous on [0, ∞) × Rd. Lemma E.7 then yields that, for every t > 0, (E.35)."
 
 * `gammaDelta`: the function `γ_δ`, a normalized smooth bump (`ContDiffBump.normed`) with outer
-  radius `δ` and inner radius `δ / 2^{1/(d+1)}`, so that `0 ⩽ γ_δ ⩽ 2|B_δ|⁻¹`.
+  radius `δ` and inner radius `δ / 2^{1/(d+1)}`, so that `0 ⩽ γ_δ ⩽ 2|B_δ|⁻¹` (AKM.txt 30665-30666).
+* `exists_uDelta`: the solution `u_δ` of (E.34), extended by zero (AKM.txt 30656-30667).
+* `uDelta_bounds`: by the maximum principle, `0 ⩽ u_δ ⩽ 2|B_δ|⁻¹` (AKM.txt 30666-30667).
+* `uDelta_E35`: (E.35) by Lemma E.7 (AKM.txt 30668-30670).
+* `uDelta_dirichletZero`: `u_δ - γ_δ ∈ H¹_par,⊔((0, T) × B_{1/δ})`, the boundary condition used by
+  Proposition E.3 (AKM.txt 30667).
+* `uDelta_continuous`: by Proposition E.3, `u_δ` has a continuous representative on
+  `(0, ∞) × B_{1/δ}` (AKM.txt 30667; DEVIATION: interior only, see its docstring).
 -/
 
 open MeasureTheory Set Filter Module
@@ -68,7 +75,7 @@ def bumpDelta {δ : ℝ} (hδ : 0 < δ) : ContDiffBump (0 : EVec d) where
   rIn_lt_rOut := div_lt_self hδ one_lt_bumpRatio
 
 /-- **The datum `γ_δ` of (E.34)**: "a smooth function with unit mass supported in Bδ such that
-0 ⩽ γδ ⩽ 2|Bδ|⁻¹" (AKM.txt 30663-30664), centred at `0`: the normalized bump of `bumpDelta`
+0 ⩽ γδ ⩽ 2|Bδ|⁻¹" (AKM.txt 30665-30666), centred at `0`: the normalized bump of `bumpDelta`
 read through `toLp 2 : Vec d → EuclideanSpace ℝ (Fin d)`, so that it is supported in the Euclidean
 ball `B_δ`. -/
 def gammaDelta {δ : ℝ} (hδ : 0 < δ) (x : Vec d) : ℝ :=
@@ -95,7 +102,8 @@ variable {δ : ℝ} (hδ : 0 < δ)
 include hδ
 
 theorem gammaDelta_contDiff : ContDiff ℝ ∞ (gammaDelta (d := d) hδ) :=
-  (bumpDelta hδ).contDiff_normed.comp (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin d => ℝ)).symm.contDiff
+  (bumpDelta hδ).contDiff_normed.comp
+    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin d => ℝ)).symm.contDiff
 
 theorem gammaDelta_nonneg (x : Vec d) : 0 ≤ gammaDelta hδ x :=
   (bumpDelta hδ).nonneg_normed _
@@ -148,7 +156,8 @@ theorem gammaDelta_le (x : Vec d) :
   rw [hballr _ f.rIn_pos, hrIn, div_pow] at h2
   have hδd : 0 < δ ^ d := pow_pos hδ d
   have hKd : 0 < bumpRatio d ^ d := pow_pos hK d
-  calc gammaDelta hδ x ≤ 1 / (δ ^ d / bumpRatio d ^ d * (volume (Metric.ball (0 : EVec d) 1)).toReal) := h2
+  calc gammaDelta hδ x
+      ≤ 1 / (δ ^ d / bumpRatio d ^ d * (volume (Metric.ball (0 : EVec d) 1)).toReal) := h2
     _ = bumpRatio d ^ d * (δ ^ d * (volume (Metric.ball (0 : EVec d) 1)).toReal)⁻¹ := by
         field_simp
     _ ≤ 2 * (δ ^ d * (volume (Metric.ball (0 : EVec d) 1)).toReal)⁻¹ := by
@@ -197,7 +206,7 @@ theorem uDelta_init_bounds {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (I
   rw [hx]
   exact ⟨gammaDelta_nonneg hδ x, gammaDelta_le hδ x⟩
 
-/-- **"By the maximum principle, 0 ⩽ u_δ ⩽ 2|B_δ|⁻¹"** (AKM.txt 30666): at every time `t ⩾ 0`,
+/-- **"By the maximum principle, 0 ⩽ u_δ ⩽ 2|B_δ|⁻¹"** (AKM.txt 30666-30667): at every time `t ⩾ 0`,
 almost everywhere in `B_{1/δ}`. The maximum and minimum principles on `[0, T] × B_{1/δ}`,
 `T = t + 1`, applied to the restriction of `u_δ`. -/
 theorem uDelta_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
@@ -232,7 +241,8 @@ theorem uDelta_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
 
 omit hδ in
 /-- **(E.35)**: "Lemma E.7 then yields that, for every t > 0,
-‖ψα,δ ∇u_δ‖_{L²((0,t)×B1/δ)} + ‖u_δ(t, ·)ψα,δ(t, ·)‖_{L²(B1/δ)} ⩽ C(t + δ²)^{d/4}" (AKM.txt 30668-30670),
+‖ψα,δ ∇u_δ‖_{L²((0,t)×B1/δ)} + ‖u_δ(t, ·)ψα,δ(t, ·)‖_{L²(B1/δ)} ⩽ C(t + δ²)^{d/4}"
+(AKM.txt 30668-30670),
 for `δ ⩽ δ₀(d, Λ)` and `α ∈ (0, Λ⁻¹)`; Lemma E.7 with `M = 2`. -/
 theorem uDelta_E35 {Λ : ℝ} :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ, ∀ δ (hδ : 0 < δ), δ ≤ δ₀ →
@@ -352,7 +362,10 @@ theorem parabolicHolderSeminorm_gammaDelta_lt_top (V : Set (Vec d × ℝ)) :
     unfold parabolicDist
     linarith [Real.sqrt_nonneg |z.2 - w.2|]
 
-/-- **"By Proposition E.3, u_δ is continuous"** (AKM.txt 30666-30667), on `(0, ∞) × B_{1/δ}`:
+/-- **"By Proposition E.3, u_δ is continuous"** (AKM.txt 30667), on `(0, ∞) × B_{1/δ}`:
+DEVIATION: the book says continuous on [0, ∞) × ℝ^d; only the interior (0, ∞) × B_{1/δ} is
+proved (no boundary or initial-time regularity), which is what the limit δ → 0 on
+(0, ∞) × ℝ^d (E.28) uses.
 the canonical representative `HolderRep.holderRep u_δ` is continuous there and equals `u_δ`
 almost everywhere. Proposition E.3 (ball case) is applied with `ψ = γ_δ(x)` on `(0, t₁) × B_{1/δ}`
 at the point `(n + 4/δ², 0)` with `r = 2/δ`; the cylinder `Q_r ∩ (0, t₁) × B_{1/δ}` is
@@ -370,7 +383,8 @@ theorem uDelta_continuous {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) 
   obtain ⟨γ, hγ, C, hC⟩ := hE3
   have hR : 0 < 1 / δ := one_div_pos.2 hδ
   have hR1 : 1 < 1 / δ := by rw [lt_div_iff₀ hδ]; linarith
-  set W : ℕ → Set (Vec d × ℝ) := fun n => ball (0 : Vec d) (1 / δ) ×ˢ Ioo (n : ℝ) (n + 4 * (1 / δ) ^ 2)
+  set W : ℕ → Set (Vec d × ℝ) := fun n =>
+    ball (0 : Vec d) (1 / δ) ×ˢ Ioo (n : ℝ) (n + 4 * (1 / δ) ^ 2)
   have hUo : IsOpen (ball (0 : Vec d) (1 / δ)) := MaximumPrinciple.isOpen_ball_zero _
   have hWo : ∀ n, IsOpen (W n) := fun n => hUo.prod isOpen_Ioo
   have hWsub : ∀ n, W n ⊆ ball (0 : Vec d) (1 / δ) ×ˢ Ici 0 := fun n =>

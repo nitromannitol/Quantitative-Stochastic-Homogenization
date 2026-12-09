@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 /-!
 # Appendix E: the continuous representative of a parabolic Hölder class
 
-Library lemma (no book statement), behind AKM.txt 30666-30667 of the proof of Lemma E.8
+Library lemma (no book statement), behind AKM.txt 30667 of the proof of Lemma E.8
 ("by Proposition E.3, u_δ is continuous on [0, ∞) × ℝ^d"): Proposition E.3 bounds the *essential*
 parabolic Hölder seminorm of a weak solution (`essParabolicHolderSeminorm`), and "continuous"
 means that the a.e. class has a continuous representative.
@@ -15,7 +15,8 @@ norm of `Vec d × ℝ` (cubes), not the Euclidean balls `QSH.ball` of the book: 
 device to define the representative (any shrinking neighbourhoods would do), and no statement of
 the book refers to them. If `W` is open, `u` is integrable on `W` and
 `[u]_{C^{0,β}_par(W)}` (essential) is finite, `β > 0`, then on `W` the representative
-* is Hölder with the same constant (`abs_holderRep_sub_le`), hence continuous (`continuousOn_holderRep`);
+* is Hölder with the same constant (`abs_holderRep_sub_le`), hence continuous
+  (`continuousOn_holderRep`);
 * equals `u` almost everywhere (`holderRep_ae_eq`).
 Since the definition does not depend on `W`, the representatives on different open sets agree.
 No Lebesgue differentiation is needed: the a.e. pair bound on `W × W` is averaged directly.
@@ -307,7 +308,8 @@ theorem abs_holderRep_sub_le {z w : Vec d × ℝ} (hz : z ∈ W) (hw : w ∈ W) 
   have hr := ((Real.continuousAt_rpow_const _ β (Or.inr hβ.le)).tendsto.comp hg).const_mul A
   refine le_of_tendsto_of_tendsto hlim hr ?_
   filter_upwards [eventually_ge_atTop (max N N')] with n hn
-  exact abs_avgSeq_sub_le hW hβ.le hA hu (hN n (le_of_max_le_left hn)) (hN' n (le_of_max_le_right hn))
+  exact abs_avgSeq_sub_le hW hβ.le hA hu (hN n (le_of_max_le_left hn))
+    (hN' n (le_of_max_le_right hn))
 
 /-- **The representative is continuous on `W`.** -/
 theorem continuousOn_holderRep : ContinuousOn (holderRep u) W := by
