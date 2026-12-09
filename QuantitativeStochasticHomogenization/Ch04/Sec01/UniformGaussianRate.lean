@@ -238,7 +238,13 @@ def rateScaleConst (d : ℕ) (A τ : ℝ) : ℝ :=
   (2 : ℝ) ^ τ⁻¹ * max ((8 : ℝ) ^ τ⁻¹ * A ^ ratePower d τ)
     (Real.sqrt d ^ ratePower d τ / Real.log 2 ^ τ⁻¹)
 
-/-- **Proposition 3.21 with constants chosen before the law.** -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 3.21, the printed route (Lemma 3.17 (3.85) fed into Lemma 3.22) is replaced by:
+correctors, homogenized matrix and minimal scale from the Armstrong–Kuusi–Loher high-contrast
+theorem; (3.101)-(3.103) by integration by parts, a flux pairing bound and a test identity, with
+the identification `homogenized_eq_of_basisBounds`; the printed step is correct.
+
+**Proposition 3.21 with constants chosen before the law.** -/
 theorem uniformGaussianCorrectorRate (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) :
     ∃ C μ : ℝ → ℝ, (∀ τ : ℝ, 0 < τ → τ < d → 0 < C τ ∧ 0 < μ τ) ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∃ S : HomogenizationData P,

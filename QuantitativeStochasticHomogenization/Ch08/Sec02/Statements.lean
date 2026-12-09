@@ -100,7 +100,11 @@ def timeVectorNegativeSobolevNorm (I : Set ℝ) (U : Set (Vec d)) (G : Vec d × 
 /-- **`v ∈ H¹_par,⊔(I × U)`**, `I = (t₀, t₁)`, with spatial gradient `Dv`: at almost every time the
 slice is in `H¹₀(U)`, and the initial trace vanishes, `∫_U v(x, t) ψ(x) dx → 0` as `t ↓ t₀` for
 every `ψ ∈ L²_c(U)`. For `v ∈ H¹_par(I × U)` (which is in `C(Ī; L²(U))`) this is the closure of the
-smooth functions vanishing on the parabolic boundary `({t₀} × U) ∪ (I × ∂U)`. -/
+smooth functions vanishing on the parabolic boundary `({t₀} × U) ∪ (I × ∂U)`.
+
+Difference of form (lc-chk3, 8 Dec, ra04 F5): `H¹_par,⊔` is printed as a closure of smooth functions vanishing
+on `∂_⊔`, "in other words" zero trace on `I × ∂U` and on `{I₋} × U` (18762-18768); the approved definition
+(RULING-8-2 item 1) is that description: `H¹₀(U)` slices and a zero weak initial trace. -/
 def IsParabolicDirichletZero (U : Set (Vec d)) (t₀ t₁ : ℝ) (v : Vec d × ℝ → ℝ)
     (Dv : Vec d × ℝ → Vec d) : Prop :=
   (∀ᵐ t ∂(volume.restrict (Ioo t₀ t₁)), H01 U (PDE.parSlice v t) (PDE.parSlice Dv t)) ∧
@@ -140,7 +144,10 @@ def IsCoordinateCorrectorFamily {Λ : ℝ} (a : CoefficientField d Λ) (φ : Vec
 /-- **The rescaled corrector with mean zero on `□₀`**: `φ(x/ε) - ⨍_{□₀} φ(·/ε)`. It replaces the
 rescaled corrector `φ^ε` of (6.17) in (8.14): the bound (8.19) `‖ε φ̃^ε‖_{L̲²(□₀)} ≤ E(ε)` holds for
 it by the definition of `E(ε)` (`cauchyDirichletCorrectorError`), and fails for `φ^ε` (see
-`lemma_8_6_statement`). -/
+`lemma_8_6_statement`).
+
+Difference of form (lc-chk3, 8 Dec, ra04 F2): `φ^ε` of (6.17) in (8.14); with the approved E1 fix (RULING-8-2
+item 2) the corrector with mean zero on `□₀` is its only counterpart. -/
 def cubeNormalizedCorrector (ε : ℝ) (φ : Vec d → ℝ) (x : Vec d) : ℝ :=
   φ (ε⁻¹ • x) - ⨍ y in triadicCube d 0, φ (ε⁻¹ • y)
 
@@ -151,7 +158,11 @@ with `φ̃^ε_{e_k} = φ_{e_k}(·/ε) - ⨍_{□₀} φ_{e_k}(·/ε)` (`cubeNorm
 `‖∇φ_{e_k}(·/ε)‖_{H̲⁻¹(□₀)}` as the first term. It is at most `d` times the first term here
 (integration by parts against the test functions of `□₀`); the converse bound, up to `C(d)`, is
 the Nečas inequality on `□₀`, which the printed (8.19) needs (Lemma 1.13 bounds the oscillation
-by the larger `Ĥ̲⁻¹(□₀)` norm). -/
+by the larger `Ĥ̲⁻¹(□₀)` norm).
+
+Difference of form (lc-chk3, 8 Dec, ra04 F4): the `H⁻¹(□₀)` norm of the vector fields in `E(ε)` is the sum of
+the normalized norms of the components (`vectorNegativeSobolevOneNorm`), equivalent up to `C(d)`; on `□₀` the
+normalized and unnormalized norms coincide. -/
 def cauchyDirichletCorrectorError {Λ : ℝ} (a : CoefficientField d Λ) (aBar : Mat d) (ε : ℝ)
     (φ : Vec d → Vec d → ℝ) (Dφ : Vec d → Vec d → Vec d) : ℝ≥0∞ :=
   ∑ k : Fin d,
@@ -165,7 +176,15 @@ def cauchyDirichletCorrectorError {Λ : ℝ} (a : CoefficientField d Λ) (aBar :
 `0 ≤ η ≤ 1`, `η = 1` on `U_{2r} × I_{2r}`, `η = 0` on `(U × I) \ (U_r × I_r)`, with
 `I_s = (t₀ + s², t₁)` and `U_s = innerParallelSet U s`, and
 `|∂ₜη| ≤ K r⁻²`, `|∂_iη| ≤ K r⁻¹`, `|∂_i∂_jη| ≤ K r⁻²`. These are the derivatives of (8.15) used
-by the proofs of Lemmas 8.4 and 8.6 (the print: `C^∞` and every `∇^k ∂ₜ^l η`). -/
+by the proofs of Lemmas 8.4 and 8.6 (the print: `C^∞` and every `∇^k ∂ₜ^l η`).
+
+Difference of form (lc-chk3, 8 Dec, ra04 F7): (8.15) asks `η ∈ C^∞` with `|∇^k∂_t^lη| ≤ C_{k+2l}r^{−(k+2l)}`
+for all `k, l`; here `η ∈ C²` with the bounds on `∂ₜη, ∇η, ∇²η` and one `K`, every order the proofs use
+(`exists_cauchyDirichletCutoff` supplies such an `η`).
+
+Difference of form (lc-chk3, 8 Dec, ra04 F8): `U_s = {x ∈ U : dist(x, ∂U) > s}` in the Euclidean distance;
+`innerParallelSet` uses the sup distance of `Vec d`, with `U^{sup}_s ⊆ U^{eucl}_s ⊆ U^{sup}_{s/√d}`, which changes
+only `C(d)`. -/
 def IsCauchyDirichletCutoff (U : Set (Vec d)) (t₀ t₁ r K : ℝ) (η : Vec d × ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 η ∧ (∀ z, 0 ≤ η z ∧ η z ≤ 1) ∧
     (∀ z ∈ innerParallelSet U (2 * r) ×ˢ Ioo (t₀ + (2 * r) ^ 2) t₁, η z = 1) ∧

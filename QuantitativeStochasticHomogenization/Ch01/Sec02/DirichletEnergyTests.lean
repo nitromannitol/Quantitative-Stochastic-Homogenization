@@ -442,7 +442,11 @@ theorem dirichletEnergy_preimage_sub (a : CoefficientField d Λ) {U : Set (Vec d
 
 /-! ## Subadditivity -/
 
-/-- **Subadditivity (1.11)** for a partition of `W`, up to a null set, by pairwise disjoint open
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): the proof of (1.11) in
+Lemma 1.1 glues the minimizers `v(·, U_i, p)` and gets equality of the energies; here `δ`-almost
+minimizing tests of the pieces are glued and `δ → 0`; the printed step is correct.
+
+**Subadditivity (1.11)** for a partition of `W`, up to a null set, by pairwise disjoint open
 sets. -/
 theorem dirichletEnergy_le_sum_of_partition (a : CoefficientField d Λ) {ι : Type*} [Fintype ι]
     {W : Set (Vec d)} {Q : ι → Set (Vec d)} (hW : volume W ≠ ⊤)

@@ -1,6 +1,8 @@
 import QuantitativeStochasticHomogenization.Ch11.Sec02.Quantities
 import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizer
+import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizerExt
 import QuantitativeStochasticHomogenization.Ch01.Sec04.CubePoincare
+import QuantitativeStochasticHomogenization.Ch01.Sec03.MinimizerOscillation
 
 /-!
 # Subadditivity of `μ` and `μ*`

@@ -8,7 +8,9 @@ Chapter 6, Section 6.2, Lemma 6.8: for `0 < α ≤ β ≤ 1` and `1 ≤ q ≤ p 
 `‖g - ζ_ε ∗ g‖_{L^q(U)} ≤ C |U|^{1/q - 1/p} ε^α [g]_{W^{α,p}(U + 3ε □₀)}` (6.31) and
 `[ζ_ε ∗ g]_{W^{β,p}(U)} ≤ C ε^{α-β} [g]_{W^{α,p}(U + 3ε □₀)}` (6.32).
 
-The first bound is `lemma_6_8_first`.  The second one is `exists_eLpNorm_gradient_mollifierConv_le`
+The first bound is `lemma_6_8_first` (Step 1: Young's inequality on the cubes of the mesh `ε/2`).
+The second one (Step 2: the mean value inequality, the gradient bound and the Poincaré inequality on the
+centred cubes `x + 3ε □₀`, and the Fubini step) is `exists_eLpNorm_gradient_mollifierConv_le`
 for `β = 1`, and for `β < 1` (so `α < 1`) the bound of the fractional seminorms, with `p = ∞` in
 `exists_fractionalSeminormOn_top_le` and `p < ∞` in `exists_fractionalSeminormOn_le_of_ne_top`.
 -/
@@ -49,7 +51,18 @@ private theorem exists_sobolevSeminorm_mollifierConv_le (d : ℕ) (p : ℝ≥0�
         sobolevSeminorm_of_pos_of_lt_one hα hα1]
       exact h U hU hUb ε hε g hg
 
-/-- **Lemma 6.8** (6.31)-(6.32). -/
+/-- ROUTE DEVIATION (erratum E-h): Step 1 (AKM 15898-15910) cuts `U` with the mesh `ε/2` into the cubes
+`z + (5/2)ε □₀`, since the printed cubes `z + 2ε □₀` do not contain the balls `B_ε(x)`, `x ∈ z + ε □₀`; the
+printed bound with Young's inequality and the constant `2` then holds on them.
+
+ROUTE DEVIATION (erratum E-i): Step 2 (AKM 15935-15946) takes the near pairs `|x - y| < ε/2` and the centred
+cube `x + 3ε □₀ ⊆ U + 3ε □₀`, since the printed cube `x + 2ε □₀` does not contain the balls `B_ε(z)`,
+`z ∈ B_ε(x)`; the far pairs are `|x - y| ≥ ε/2`.
+
+ROUTE DEVIATION (erratum (6.32)): the left side of (6.32) (AKM 15896) is the seminorm
+`[ζ_ε ∗ g]_{W^{β,p}(U)}`; for a nonzero constant `g` the printed norm is positive and the right side is zero.
+
+**Lemma 6.8** (6.31)-(6.32). -/
 theorem lemma_6_8 : lemma_6_8_statement := by
   intro d p α β hd hp hα hαβ hβ
   obtain ⟨C1, hC1, h1⟩ := lemma_6_8_first d p α β hd hp hα hαβ hβ

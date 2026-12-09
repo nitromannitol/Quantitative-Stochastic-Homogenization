@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec04.Lemma116
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Lemma113
 import QuantitativeStochasticHomogenization.Ch02.Sec01.DualEnergy
 import QuantitativeStochasticHomogenization.AppC.ReverseHolder
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110
 
 /-!
 # Proposition 1.15: weak convergence of the energy densities

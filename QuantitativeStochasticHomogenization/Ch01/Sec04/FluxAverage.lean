@@ -1,16 +1,22 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.CubePoincare
+import QuantitativeStochasticHomogenization.Ch01.Sec03.MinimizerOscillation
 
 /-!
 # The average flux of the minimizer
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 1.4, Step 1 of the proof of Proposition 1.10, (1.49): for the minimizer
-`v(·, U, p) = ℓ_p + u` of (1.8), `⨍_U a∇v(·, U, p) = a(U) p`, tested against every `q ∈ ℝ^d`
-(`IsDirichletMinimizer.setAverage_flux_eq`). The book polarizes
-`⨍_U ∇v(·, U, q)·a∇v(·, U, p) = q·a(U)p` and uses the first variation. Here the gradient `g` of the
-minimizer for `p` is a trial gradient for `p + tq`, so
-`μ(U, p + tq) ≤ μ(U, p) + t ⨍_U q·a(p + g) + t² ⨍_U ½ q·aq` for every `t ∈ ℝ`; comparing with
-`μ(U, p + tq) = ½ (p + tq)·a(U)(p + tq)` and letting `t → 0` gives the claim.
+`v(·, U, p) = ℓ_p + u` of (1.8) in a bounded `U`, `⨍_U a∇v(·, U, p) = a(U) p`, tested against every
+`q ∈ ℝ^d` (`IsDirichletMinimizer.setAverage_flux_eq_of_isBounded`). It follows the printed proof:
+1. (1.10) gives `⨍_U ∇v(·, U, p)·a∇v(·, U, p) = p·a(U)p`, for the minimizer of every slope.
+2. By the linearity (1.15), `v(·, U, p ± q) = v(·, U, p) ± v(·, U, q)` (from the characterization
+   (1.12)). Polarization then gives `q·a(U)p = ⨍_U ∇v(·, U, q)·a∇v(·, U, p)`.
+3. The first variation of `v(·, U, p)`, tested with `v(·, U, q) - ℓ_q ∈ H¹₀(U)`, gives
+   `q·a(U)p = ⨍_U q·a∇v(·, U, p)`.
+
+`IsDirichletMinimizer.setAverage_flux_eq` is a library variant for any `U` of finite positive
+measure, with a minimizer for the one slope `p` only. It is NOT the printed route: it compares
+energies in `p + tq` and uses a discriminant. The book's results do not use it.
 
 Also: `|a(x)ξ| ≤ Λ|ξ|` (`euclideanSq_coefficient_mulVec_le_sq`), from the Cauchy–Schwarz inequality for
 the form `ξ·a(x)η`, and the flux of an `L²` field is in `L²` (`memLp_coefficient_mulVec_apply`).
@@ -102,8 +108,11 @@ theorem memLp_coefficient_mulVec_apply (a : CoefficientField d Λ) {U : Set (Vec
     _ ≤ |Λ| * euclideanNorm (h x) := e2
     _ ≤ |Λ| * ∑ j, |h x j| := mul_le_mul_of_nonneg_left e3 (abs_nonneg _)
 
-/-- **(1.49)**: the average flux of the minimizer `v(·, U, p) = ℓ_p + u`,
-`⨍_U q·a(p + g) = q·a(U)p` for every `q ∈ ℝ^d`. -/
+/-- The average flux of the minimizer `v(·, U, p) = ℓ_p + u`, `⨍_U q·a(p + g) = q·a(U)p` for
+every `q ∈ ℝ^d`, for `U` of finite positive measure. This is a library variant of (1.49), NOT by
+the printed route: the gradient `g` is a trial gradient for `p + tq`, and the energies are
+compared for every `t` (a discriminant). The book's results use
+`setAverage_flux_eq_of_isBounded`. -/
 theorem IsDirichletMinimizer.setAverage_flux_eq [NeZero d] {a : CoefficientField d Λ}
     {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤) {e : Vec d} {u : Vec d → ℝ}
     {g : Vec d → Vec d} (hmin : IsDirichletMinimizer a U e u g) (q : Vec d) :
@@ -163,5 +172,107 @@ theorem IsDirichletMinimizer.setAverage_flux_eq [NeZero d] {a : CoefficientField
     nlinarith [sq_nonneg ((∫ x in U, dot q ((a x).mulVec (e + g x))) -
       volume.real U * dot q ((coarseMatrix a U).mulVec e))]
   rw [setAverage_eq, smul_eq_mul, sub_eq_zero.mp hz, inv_mul_cancel_left₀ hV.ne']
+
+/-- **(1.49), by the printed proof** (Step 1 of the proof of Proposition 1.10), for a bounded `U`:
+`⨍_U q·a(p + g) = q·a(U)p` for every `q`.
+1. (1.10) gives `⨍_U ∇v(·, U, p)·a∇v(·, U, p) = p·a(U)p`.
+2. The minimizers for `p + tq` are `v(·, U, p) + t v(·, U, q)` (linearity (1.15), from the
+   characterization (1.12)). Polarization at `t = ±1` then gives
+   `q·a(U)p = ⨍_U ∇v(·, U, q)·a∇v(·, U, p)`.
+3. The first variation of `v(·, U, p)`, tested with `v(·, U, q) - ℓ_q ∈ H¹₀(U)`, gives
+   `q·a(U)p = ⨍_U q·a∇v(·, U, p)`. -/
+theorem IsDirichletMinimizer.setAverage_flux_eq_of_isBounded [NeZero d]
+    {a : CoefficientField d Λ} {U : Set (Vec d)} (hUb : Bornology.IsBounded U)
+    (hU0 : volume U ≠ 0) {e : Vec d} {u : Vec d → ℝ} {g : Vec d → Vec d}
+    (hmin : IsDirichletMinimizer a U e u g) (q : Vec d) :
+    ⨍ x in U, dot q ((a x).mulVec (e + g x)) = dot q ((coarseMatrix a U).mulVec e) := by
+  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
+  have := isFiniteMeasure_restrict.mpr hU
+  have hV : 0 < volume.real U := ENNReal.toReal_pos hU0 hU
+  have hAs : (coarseMatrix a U).transpose = coarseMatrix a U := coarseMatrix_transpose a hU
+  -- (1.10): `⨍_U ∇v(·, U, p)·a∇v(·, U, p) = p·a(U)p` for the minimizer of every slope
+  have h110 : ∀ (p : Vec d) (w : Vec d → ℝ) (h : Vec d → Vec d), IsDirichletMinimizer a U p w h →
+      ∫ x in U, (1 / 2 : ℝ) * dot (p + h x) ((a x).mulVec (p + h x)) =
+        volume.real U * ((1 / 2 : ℝ) * dot p ((coarseMatrix a U).mulVec p)) := by
+    intro p w h hm
+    have h2 := hm.2
+    rw [trialEnergy_eq, dirichletEnergy_eq_coarseMatrix a hU0 hU hΛ p] at h2
+    rw [← h2, mul_inv_cancel_left₀ hV.ne']
+  -- the minimizer `v(·, U, q) = ℓ_q + u_q`
+  obtain ⟨uq, gq, hq⟩ := exists_isDirichletMinimizer a hUb hU0 q
+  have hg2 := hmin.1.2.1
+  have hQ2 : MemLp (fun x => q + gq x) 2 (volume.restrict U) := (memLp_const q).add hq.1.2.1
+  have hE2 : MemLp (fun x => e + g x) 2 (volume.restrict U) := (memLp_const e).add hg2
+  -- (1.15): `v(·, U, p + tq) = v(·, U, p) + t v(·, U, q)`, from the characterization (1.12)
+  have hlin : ∀ t : ℝ, IsDirichletMinimizer a U (e + t • q) (fun x => u x + t * uq x)
+      (fun x => g x + t • gq x) := by
+    intro t
+    refine (isDirichletMinimizer_iff_solvesDirichletProblem a hU _ _ _).2
+      ⟨hmin.1.add_smul hq.1 t, fun w h hw => ?_⟩
+    have i1 := integrable_dot_mulVec_of_memLp a hw.2.1 hE2
+    have i2 := (integrable_dot_mulVec_of_memLp a hw.2.1 hQ2).const_mul t
+    calc ∫ x in U, dot (h x) ((a x).mulVec (e + t • q + (g x + t • gq x)))
+        = ∫ x in U, (dot (h x) ((a x).mulVec (e + g x)) +
+            t * dot (h x) ((a x).mulVec (q + gq x))) := by
+          refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+          dsimp only
+          rw [show e + t • q + (g x + t • gq x) = (e + g x) + t • (q + gq x) by
+            rw [smul_add]; abel]
+          simp only [Matrix.mulVec_add, Matrix.mulVec_smul, dot_eq_dotProduct, dotProduct_add,
+            dotProduct_smul, smul_eq_mul]
+      _ = 0 := by
+          rw [integral_add i1 i2, integral_const_mul, hmin.integral_dot_eq_zero hU hw,
+            hq.integral_dot_eq_zero hU hw, mul_zero, add_zero]
+  -- polarization: the energies of `v(·, U, p ± q)` expanded around `v(·, U, p)`
+  obtain ⟨B, hB⟩ : ∃ B : ℝ, B = ∫ x in U, dot (q + gq x) ((a x).mulVec (e + g x)) := ⟨_, rfl⟩
+  obtain ⟨Qd, hQd⟩ : ∃ Qd : ℝ,
+      Qd = ∫ x in U, (1 / 2 : ℝ) * dot (q + gq x) ((a x).mulVec (q + gq x)) := ⟨_, rfl⟩
+  have hexp : ∀ t : ℝ, volume.real U *
+      ((1 / 2 : ℝ) * dot (e + t • q) ((coarseMatrix a U).mulVec (e + t • q))) =
+      volume.real U * ((1 / 2 : ℝ) * dot e ((coarseMatrix a U).mulVec e)) + t * B + t * t * Qd := by
+    intro t
+    have hL : ∫ x in U, (1 / 2 : ℝ) * dot (e + (g x + t • (q + gq x)))
+        ((a x).mulVec (e + (g x + t • (q + gq x)))) = volume.real U *
+          ((1 / 2 : ℝ) * dot (e + t • q) ((coarseMatrix a U).mulVec (e + t • q))) := by
+      rw [← h110 _ _ _ (hlin t)]
+      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      dsimp only
+      rw [show e + t • q + (g x + t • gq x) = e + (g x + t • (q + gq x)) by rw [smul_add]; abel]
+    have hlinB : ∫ x in U, dot (t • (q + gq x)) ((a x).mulVec (e + g x)) = t * B := by
+      rw [hB, ← integral_const_mul]
+      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      simp only [dot_eq_dotProduct, smul_dotProduct, smul_eq_mul]
+    have hquad : ∫ x in U, (1 / 2 : ℝ) * dot (t • (q + gq x)) ((a x).mulVec (t • (q + gq x))) =
+        t * t * Qd := by
+      rw [hQd, ← integral_const_mul]
+      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      simp only [dot_eq_dotProduct, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul,
+        smul_eq_mul]
+      ring
+    have hD : MemLp (fun x => t • (q + gq x)) 2 (volume.restrict U) := hQ2.const_smul t
+    rw [← hL, integral_energy_add a hU e hg2 hD, h110 _ _ _ hmin, hlinB, hquad]
+  have hpol : ∀ t : ℝ, dot (e + t • q) ((coarseMatrix a U).mulVec (e + t • q)) =
+      dot e ((coarseMatrix a U).mulVec e) + 2 * t * dot q ((coarseMatrix a U).mulVec e) +
+        t * t * dot q ((coarseMatrix a U).mulVec q) := by
+    intro t
+    rw [dot_add_mulVec_add_eq hAs e (t • q)]
+    simp only [dot_eq_dotProduct, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul,
+      smul_eq_mul]
+    ring
+  have h1 := hexp 1
+  have h2 := hexp (-1)
+  rw [hpol] at h1 h2
+  have hBV : B = volume.real U * dot q ((coarseMatrix a U).mulVec e) := by linarith
+  -- the first variation, tested with `v(·, U, q) - ℓ_q = u_q ∈ H¹₀(U)`
+  have hfv := hmin.integral_dot_eq_zero hU hq.1
+  have hsplit : B = (∫ x in U, dot q ((a x).mulVec (e + g x))) +
+      ∫ x in U, dot (gq x) ((a x).mulVec (e + g x)) := by
+    rw [hB, ← integral_add (integrable_dot_mulVec_of_memLp a (memLp_const q) hE2)
+      (integrable_dot_mulVec_of_memLp a hq.1.2.1 hE2)]
+    refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+    simp only [dot_eq_dotProduct, add_dotProduct]
+  rw [hfv, add_zero, hBV] at hsplit
+  rw [setAverage_eq, smul_eq_mul, ← hsplit, inv_mul_cancel_left₀ hV.ne']
 
 end QSH

@@ -125,7 +125,14 @@ theorem lintegral_ofReal_sq_eq_eLpNorm_sq {g : Vec d → ℝ} (hg : AEStronglyMe
   simp_rw [ofReal_sq_eq_enorm_sq]
   rw [eLpNorm_two_eq hg, rpow_half_sq]
 
-/-- **Lemma D.3 for `α = 0`**: for `g ∈ L²(ℝ^d)` and `k = m + 1 ≥ 1`,
+/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29179-29192 (proof of Lemma D.3, the
+reduction in `k`). The printed step puts one derivative on the `L¹` kernel, `‖∇^k Φ(t) ∗ u‖ ≤
+‖∇Φ(t/2)‖_{L¹} ‖∇^{k-1} Φ(t/2) ∗ u‖ ≤ C t^{-1/2} ‖∇^{k-1} Φ(t/2) ∗ u‖`, and reduces `k → k - 1` by
+induction down to (D.6). Main instead puts the `k - 1` derivatives on the `L¹` kernel (`‖∂^l
+Φ(t/2)‖_{L¹} ~ t^{-(k-1)/2}`) and reduces `k → 1` in one step (`lintegral_heatGradSq_le_of_smooth`).
+The printed step is correct; rework card rw01.
+
+**Lemma D.3 for `α = 0`**: for `g ∈ L²(ℝ^d)` and `k = m + 1 ≥ 1`,
 `∫_0^∞ t^m ‖∇^k Φ(t, ·) ∗ g‖²_{L²} dt ≤ C ‖g‖²_{L²}`. -/
 theorem lintegral_heatGradSq_le (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ g : Vec d → ℝ, MemLp g 2 volume →
