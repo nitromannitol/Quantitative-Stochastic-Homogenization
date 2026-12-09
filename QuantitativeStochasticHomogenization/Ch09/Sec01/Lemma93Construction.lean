@@ -92,4 +92,51 @@ theorem measurable_preLocalizedGreen (hΛ : 1 ≤ Λ)
     (measurable_modifiedField_comp hΛ (measurableSet_localizationBox r k)
       (localizationBox_subset_ball hr hk) hG t x)
 
+/-- **`P̃_r(t, x, ·)` is supported in `x + 12r□₀`** (inside the book's `x + 15r□₀`,
+AKM.txt 21857-21858):
+`ψ(x − z) ≠ 0` forces `|x_i − z_i| < 3r/4` and `ζ(y − z) ≠ 0` forces `|y_i − z_i| < 5r`. -/
+theorem preLocalizedGreen_eq_zero (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    {r : ℝ} (hr : 0 < r) (a : CoefficientField d Λ) (t : ℝ) {x y : Vec d}
+    (hy : y ∉ cube x (12 * r)) : preLocalizedGreen hΛ G r a t x y = 0 := by
+  unfold preLocalizedGreen
+  refine (tsum_congr fun k => ?_).trans tsum_zero
+  by_cases hψ : ∃ i, 3 * r / 4 ≤ |(x - r • latticeShift k) i|
+  · obtain ⟨i, hi⟩ := hψ
+    rw [latticePartition_eq_zero hr hi, zero_mul, zero_mul]
+  · push Not at hψ
+    simp only [cube, mem_ofPred_eq, not_forall, not_lt] at hy
+    obtain ⟨i, hi⟩ := hy
+    have h1 := hψ i
+    simp only [Pi.sub_apply] at h1
+    have h2 : 5 * r ≤ |(y - r • latticeShift k) i| := by
+      simp only [Pi.sub_apply]
+      have := abs_sub_abs_le_abs_sub (y i - x i) ((r • latticeShift k) i - x i)
+      have h3 : |(r • latticeShift k) i - x i| < 3 * r / 4 := by rw [abs_sub_comm]; exact h1
+      have h4 : y i - x i - ((r • latticeShift k) i - x i) = y i - (r • latticeShift k) i := by ring
+      rw [h4] at this
+      linarith
+    rw [latticeCutoff_eq_zero hr h2, mul_zero, zero_mul]
+
+/-- **The localized Green function `P_r`**, AKM.txt 21852-21855: `P̃_r` normalized in `x` to unit
+mass,
+`P_r(t, x, y) = (∫ P̃_r(t, x', y) dx')⁻¹ P̃_r(t, x, y)`. -/
+def localizedGreen (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) (r : ℝ)
+    (a : CoefficientField d Λ) (t : ℝ) (x y : Vec d) : ℝ :=
+  (∫ x', preLocalizedGreen hΛ G r a t x' y)⁻¹ * preLocalizedGreen hΛ G r a t x y
+
+/-- The support of `P_r(t, x, ·)` is that of `P̃_r(t, x, ·)`: in `x + 12r□₀`. -/
+theorem localizedGreen_eq_zero (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    {r : ℝ} (hr : 0 < r) (a : CoefficientField d Λ) (t : ℝ) {x y : Vec d}
+    (hy : y ∉ cube x (12 * r)) : localizedGreen hΛ G r a t x y = 0 := by
+  rw [localizedGreen, preLocalizedGreen_eq_zero hΛ G hr a t hy, mul_zero]
+
+/-- **(9.12)**: `∫ P_r(t, x', y) dx' = 1` whenever the normalizer `∫ P̃_r(t, x', y) dx'` is
+nonzero. -/
+theorem integral_localizedGreen (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (r : ℝ) (a : CoefficientField d Λ) (t : ℝ) (y : Vec d)
+    (hN : ∫ x', preLocalizedGreen hΛ G r a t x' y ≠ 0) :
+    ∫ x', localizedGreen hΛ G r a t x' y = 1 := by
+  simp only [localizedGreen]
+  rw [integral_const_mul, inv_mul_cancel₀ hN]
+
 end QSH
