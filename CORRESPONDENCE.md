@@ -1265,8 +1265,9 @@ Proofs so far:
   independent when their indices differ by at least `3` in one coordinate (distance at least `2`),
   and each subcube has at most `5^d` other ones (`card_near_le`). Step 2 uses
   `E|μ(□_m, p) - μ̄(p)| ≤ 2 E[(μ(□_m, p) - E μ(□_n, p))₊] + 2ω(n)`, from the same facts as the
-  book's `… + ω(m) + 2ω(n)`.
-  Status: route deviation, rework pending (RW-1.7, DEVIATIONS.md).
+  book's `… + ω(m) + 2ω(n)`. Step 1 as printed: for neighbouring subcubes, Hölder's inequality,
+  stationarity and (1.14) give `cov ≤ var[μ(□_n, p)] ≤ (½Λ|p|²)²` (`integral_sq_posPart_le`).
+  Status: printed route (rework qa-224, route audit qa-239 PASS).
 - Proposition 1.8. The minimizer is `v(·, □_m, p) = ℓ_p + u a` for any family of minimizers
   `a ↦ (u a, g a)` (unique up to null sets by Lemma 1.1). The book does not discuss the
   measurability of `a ↦ ⨍_{□_m} |v - ℓ_p|²`; it is proved (`measurable_setIntegral_sq_minimizer`):

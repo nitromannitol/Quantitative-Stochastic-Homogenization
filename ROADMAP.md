@@ -58,7 +58,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Definition 1.2 | Homogenized coefficients | defined (the limit (1.22) exists and equals `½ e·āe` with `ā` symmetric, `exists_homogenizedMatrix`; the bounds (1.25) for homogenization data, `HomogenizationData.homogenizedMatrixBounds`; see CORRESPONDENCE.md) |
-| Proposition 1.7 |  | proved (`proposition_1_7`, for the Frobenius norm of matrices, with `C(d, Λ)` chosen before the law; `homogenizedMatrix`, and the modulus `ω` of (1.27), `omegaModulus`; the measurability (1.29), `measurable_dirichletEnergy_localSigma`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Proposition 1.7 |  | proved (`proposition_1_7`, for the Frobenius norm of matrices, with `C(d, Λ)` chosen before the law; `homogenizedMatrix`, and the modulus `ω` of (1.27), `omegaModulus`; the measurability (1.29), `measurable_dirichletEnergy_localSigma`); see CORRESPONDENCE.md |
 | Proposition 1.8 |  | proved (`proposition_1_8`, for every choice of the minimizers, with `C(d, Λ)` chosen before the law; the estimate (1.35), `minimizer_setAverage_sq_le`); see CORRESPONDENCE.md |
 
 ### 1.4 Weak Convergence of Gradients and Fluxes, module `Ch01/Sec04WeakConvergenceOfGradientsAndFluxes.lean` (proofs in `Ch01/Sec04/Proposition111.lean`, `Ch01/Sec04/HatNegativeSobolev.lean`, `Ch01/Sec04/CubePoincare.lean`, `Ch01/Sec04/TriadicChildren.lean`, `Ch01/Sec04/Proposition112.lean`, `Ch01/Sec04/FluxAverage.lean`, `Ch01/Sec04/SubcubeAverages.lean`, `Ch01/Sec04/Proposition110.lean`, `Ch01/Sec04/Lemma113.lean`, `Ch01/Sec04/Corollary114.lean` and `Ch01/Sec04/Proposition115.lean`)
