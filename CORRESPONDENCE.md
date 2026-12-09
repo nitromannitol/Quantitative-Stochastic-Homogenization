@@ -999,17 +999,21 @@ forms are `proposition_6_18_random_statement`, `proposition_6_19_random_statemen
 Distances are those of the supremum norm. The coordinator's ruling: `plans/RULING-6-4.md` (team B).
 
 Print errors and gaps:
-- **P1, a mistake in the book** (Proposition 6.18, Step 4, AKM 16772–16786, 16881–16895): "`R(ε)^{-1/2} X_ε` has the
+- **P1, a mistake in the book, erratum E-c** (Proposition 6.18, Step 4, AKM 16772–16786, 16881–16895): "`R(ε)^{-1/2} X_ε` has the
   desired integrability, by (6.37)". (6.37) makes `X_ε` of size `ε^{α∧1/2}`, so for `α < 1/2` this quantity is of size
   `ε^{α−1/2}`; example `a = ā = I`, `φ = S = 0`, where `X_ε ≥ ε^α`. The step only uses `r^{−1/2} ≤ r^{α−1/2} R(ε)^{−α}` for
   `r ≥ R(ε)`, so `dirichletLayerY` has `R(ε)^{−(α∧1/2)}`. The random form then has the rate `|log ε|^{(1−α)/2}` for `d = 2`,
   `α ≤ 1/2` (`dirichletLayerRate`): that case is proved in this form, and the printed `O_s(C)` there stays open (it is
   not disproved). Nothing downstream uses that case.
 - **P2** (16818): "`U^r` is defined in (6.65)" refers to (0.19) (AKM 938), `U^r = {dist(·, U) < r}`.
-- **P3** ((6.68)): the Hölder step needs `|∇φ(·/ε)|² ∗ ζ_ε` (Jensen and Fubini), not a pointwise bound; the Lean form uses the
-  lattice form of (6.33) (Lemma 6.9) at the exponent `q = (p+2)/2` of the proof.
-- **P4** (Step 3, (6.69), "almost identical"): in `ε φ^ε ∇(∂_k u ∗ ζ_ε)` the gradient falls on `ζ_ε` and uses up the factor
-  `ε`; filled with (6.34), as in Lemma 6.13, at no cost in the rate.
+- **P3, erratum E-d** ((6.68), AKM 16837–16856): the printed pointwise bound `‖(∂_k u ∗ ζ_ε)∇φ^ε‖ ≤ ‖|∇u|(∇φ^ε ∗ ζ_ε)‖`
+  does not hold (`g = 1_{B_ε}`, `h = 1_{B_δ}`, `δ ≪ ε`). Lean: Jensen `(g∗ζ_ε)² ≤ g²∗ζ_ε` and Fubini,
+  `‖(g∗ζ_ε)h‖²_{L²(L)} ≤ ∫ g² (1_L h² ∗ ζ_ε)`, then the printed Hölder with `‖∇u‖²_{L^q}` ((6.66)) and
+  `‖1_L|∇φ^ε|² ∗ ζ_ε‖_{L^{q/(q−2)}}` at `q = (p+2)/2` (`exists_eLpNorm_mul_mollifierConv_le_holder`, `LayerHolder.lean`).
+  Difference of form: that norm is bounded by `C` times the square of the lattice layer norm of the statement (a cube
+  majorant of `1_L|∇φ^ε|² ∗ ζ_ε`).
+- **P4, erratum E-e** (Step 3, (6.69), "almost identical", AKM 16857–16869): in `ε φ^ε ∇(∂_k u ∗ ζ_ε)` the gradient falls on
+  `ζ_ε` and uses up the factor `ε`; replaced by (6.34), as in Lemma 6.13, at no cost in the rate.
 - **P5** (16878): `W^{1+α,p}(U)` is `W^{1+α,p}(ℝ^d)`.
 - **P6** ((6.75)–(6.80)): `Y_{R(ε),ε}` is `Y_{3R(ε),ε}`, the layer of (6.75); `3R(ε)` can exceed `1` (for `ε ∈ (1/3, 1/2]` if
   `d > 2`, for `ε ≳ 0.305` if `d = 2`), where the global energy bound of the dual problem is used.
@@ -1048,10 +1052,11 @@ Order of the proofs (ruling): Proposition 6.18, then Proposition 6.19 and Theore
 problem as a hypothesis; they stay in progress until Propositions B.18 and B.14 are proved.
 
 Proofs so far:
-- **Proposition 6.18** (`proposition_6_18`, `Ch06/Sec04/Proposition618.lean`, `Ch06/Sec04/LayerFacts.lean`): the book's
+- **Proposition 6.18** (`proposition_6_18`, `Ch06/Sec04/Proposition618.lean`, `Ch06/Sec04/LayerFacts.lean`, `Ch06/Sec04/LayerHolder.lean`): the book's
   route. `‖∇u^ε‖ ≤ ‖Dw‖_{L²(U\U_r)} + ‖∇u^ε − Dw‖_{L²(U)}`, the second term by Theorem 6.11; `Dw` the explicit gradient of the
-  two-scale expansion; `‖∇u‖_{L²(U\U_r)}` by Lemma 6.14 (`q = 2`); the `∇φ` term by the lattice form of (6.33) (Lemma 6.9) at
-  `q = (p+2)/2` and Lemma 6.14 with `(p, q)` (P3); the `φ^ε` term by (6.34) (P4). Lemma 6.14 is used up to the radius `5r`; for
+  two-scale expansion; `‖∇u‖_{L²(U\U_r)}` by Lemma 6.14 (`q = 2`); the `∇φ` term by Jensen, Fubini and the printed Hölder
+  at `q = (p+2)/2` with Lemma 6.14 with `(p, q)` (P3, E-d); the `φ^ε` term by (6.34) (P4, E-e); `R(ε)^{−(α∧1/2)}X_ε` (P1, E-c).
+  The errata are marked in the docstrings and in DEVIATIONS.md. Lemma 6.14 is used up to the radius `5r`; for
   radii above `1` it is Hölder on the bounded layer. `p = ∞` is covered (`q = ∞`, trivial bound).
 - **Theorem 6.17 with the regularity (6.78) as a hypothesis** (`theorem_6_17_of_dual_regularity`,
   `Ch06/Sec04/Theorem617.lean`): the book's route, with `v^ε` the boundary layer solution of Section 6.3. (6.59) from (6.56),

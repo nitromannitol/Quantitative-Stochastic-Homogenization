@@ -699,6 +699,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec04.Statements
 import QuantitativeStochasticHomogenization.Ch06.Sec04.DualProblem
 import QuantitativeStochasticHomogenization.Ch06.Sec04.WeightedCaccioppoli
 import QuantitativeStochasticHomogenization.Ch06.Sec04.LayerFacts
+import QuantitativeStochasticHomogenization.Ch06.Sec04.LayerHolder
 import QuantitativeStochasticHomogenization.Ch06.Sec04.Proposition618
 import QuantitativeStochasticHomogenization.Ch06.Sec04.Proposition619
 import QuantitativeStochasticHomogenization.Ch06.Sec04.Theorem617
