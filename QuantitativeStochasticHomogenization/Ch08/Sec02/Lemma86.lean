@@ -102,7 +102,11 @@ theorem negativeSobolevOneNorm_lemma86GradSlice_le {U : Set (Vec d)} (hU0 : volu
 /-- **The `H̲⁻¹` norm of the corrector gradient**, the term `‖∇φ_{e_k}(·/ε)‖_{H⁻¹}` of step 1 bounded
 as in (8.19) by the definition of `E(ε)` (ruling 3 of the section plan: the printed term is at most
 the oscillation term of `E(ε)`): `∂_iφ_{e_k}(·/ε)` is the weak derivative of `Φ_k = εφ̃^ε_k`
-(`hasWeakGradient_lemma84Corrector`), so `‖∂_iφ_{e_k}(·/ε)‖_{H̲⁻¹(V)} ≤ ‖Φ_k‖_{L̲²(V)}`. -/
+(`hasWeakGradient_lemma84Corrector`), so `‖∂_iφ_{e_k}(·/ε)‖_{H̲⁻¹(V)} ≤ ‖Φ_k‖_{L̲²(V)}`.
+
+FORM (checked lc-chk3, ra73-1): "the definition of E(ε)" (AKM 19376, 19383) with the approved `E(ε)`
+of RULING-8-2 item 3 (oscillation term): the printed `‖∇φ_{e_k}(·/ε)‖_{H⁻¹}` is bounded by
+`‖εφ̃^ε_k‖_{L̲²}`, the weak derivative bound. -/
 theorem negativeSobolevOneNorm_correctorGrad_le {Λ : ℝ} {a : CoefficientField d Λ}
     {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
     {ε : ℝ} (hε : 0 < ε) (k i : Fin d) {V : Set (Vec d)} (hV0 : volume V ≠ 0)
