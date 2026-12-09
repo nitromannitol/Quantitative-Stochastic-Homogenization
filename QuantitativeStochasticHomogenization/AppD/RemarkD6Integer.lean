@@ -3,6 +3,9 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianTestPairing
 import QuantitativeStochasticHomogenization.AppD.HeatGradientL2
 import QuantitativeStochasticHomogenization.AppD.HeatFlowLp
 import QuantitativeStochasticHomogenization.AppD.HeatKernelMajorant
+import QuantitativeStochasticHomogenization.AppD.LemmaD3
+import QuantitativeStochasticHomogenization.AppD.PropositionD1Fractional
+import QuantitativeStochasticHomogenization.Ch04.Sec06.MeyersGaussianInputs
 
 /-!
 # Appendix D, Remark D.6: the local square-function bound of `H^{-m}(B_1)`, `p = 2`
@@ -14,16 +17,28 @@ Remark D.6, (D.26) and (D.28) for `p = 2` and an integer order `m = n + 1 ≥ 1`
 (`negativeIntegerSobolevNorm_le_heatSquareFunction`), where `Φ(t, x) = (4πt)^{-d/2} exp(-|x|²/4t)`
 is the heat kernel of `heatSmooth`.
 
-The proof is the one of (D.1)/(D.22), localized because the test function `ψ` is supported in `B_1`:
-the Taylor formula of the heat semigroup (`integral_mul_heatTaylor`) writes `∫ F ψ` as boundary
-terms `∫ F Φ(1) ∗ Δ^k ψ`, `k ≤ n`, and the remainder `∫₀¹ s^n/n! ∫ F Φ(s) ∗ Δ^m ψ ds`. The semigroup
-property splits `∫ F Φ(a + b) ∗ χ = ∫ (Φ(a) ∗ F) (Φ(b) ∗ χ)` (`integral_mul_heatSmooth_add_eq`); the
-Cauchy–Schwarz inequality in `(t, x)` with the weights `exp(∓|x|)` leaves on the side of `ψ`
-* `∫₀¹ s^n ‖Φ(s/2) ∗ Δ^m ψ‖²_{L²(exp|x|)} ds`, bounded near `B_2` by Lemma D.3
-  (`lintegral_heatGradSq_le`) and away from `B_2` by the Gaussian decay of the kernel, because
-  `ψ` is supported in `B_1` (`lintegral_remainder_test_le`);
-* for the boundary terms, averaged over the splitting time `t ∈ (1/2, 3/4]`, the norms
-  `‖Φ(1 - t) ∗ Δ^k ψ‖²_{L²(exp|x|)}`, bounded by Young's inequality (`lintegral_boundary_test_le`).
+The proof is the book's proof of (D.1) for `α ∈ ℕ`, Step 2 (AKM.txt 29794-29915), localized as
+Remark D.6 says (AKM.txt 30094-30117), with `u = F`, `g = ψ` a test of `B_1` and
+`ρ(t) = ∫ F (Φ(t) ∗ ψ)`:
+* (D.21): Taylor's formula of the printed order `k` with `k - 1 ≤ α/2 < k` (AKM.txt 29806 prints
+  the fraction `α/2` as `2α`, as it prints `t/2` as `2t` in (D.22)), here `k = ⌊m/2⌋ + 1`
+  (`integral_mul_heatTaylor` with `⌊m/2⌋`);
+* (D.22): `ρ^{(j)}(t) = ∫ (Φ(t/2) ∗ F) (Φ(t/2) ∗ Δ^j ψ)` (`integral_mul_heatSmooth_add_eq`);
+* (D.23): Hölder's inequality in `(t, x)` with the weights `t^{α}` and `t^{2k-α}` against `dt/t`
+  (`lintegral_mul_le_weighted`, `lintegral_remainder_le`); the side of `ψ` by (D.3) for `q = 2`,
+  which is Lemma D.3 with `2k` derivatives (`lintegral_remainder_near_le`);
+* the boundary terms `ρ^{(j)}(1)`, `j < k` ((D.24)): the same computation at `t = 1`, with all the
+  derivatives on the kernel, `‖Φ(1/2) ∗ Δ^j ψ‖ ≤ ‖Δ^j Φ(1/2)‖_{L¹} ‖ψ‖`
+  (`lintegral_boundary_near_le`, `enorm_integral_mul_heatSmooth_one_le_weighted`); a time
+  `τ ∈ (1/4, 1/2)` at which `‖Φ(τ) ∗ F‖` is bounded by the square function
+  (`exists_mem_Ioo_le_heatSquareFunction`); and the contraction of the heat kernel from `τ` to `1/2` (`lintegral_heatSmooth_half_le`).
+The localization of Remark D.6: the norms `L²(ℝ^d)` of the book are the norms `L²(Ψ^{∓1})`,
+`Ψ = exp(-|x|)`, the side of `ψ` being bounded away from `B_2` by the Gaussian decay of the kernel,
+because `ψ` is supported in `B_1` (`abs_heatSmooth_iterLaplacian_le_far`, AKM.txt 30098-30110).
+FILL: the contraction in the weighted norm, `∫ Ψ |Φ(s) ∗ G|² ≤ 2^{d/2} e² ∫ Ψ |G|²` for `s ≤ 1`
+(Jensen's inequality and `Φ(s) ∗ Ψ ≤ 2^{d/2} e² Ψ`, `lintegral_expWeight_heatSmooth_sq_le`), is the
+form the book's "the heat kernel contracts `L^p`-norms" takes with the weight of Remark D.6, whose
+details the book leaves to the reader.
 -/
 
 open MeasureTheory Filter Set
@@ -371,16 +386,6 @@ theorem lintegral_enorm_multiIndexDerivative_le (hd : 1 ≤ d) {m : ℕ} {ψ : V
     _ = _ := by rw [← ENNReal.ofReal_mul (unitBallTestConstant_pos d m).le, mul_comm]
   exact hm
 
-/-- `Φ(s) ∗ Δ^k χ = ∑_w ∂^{β_w} Φ(s) ∗ ∂^{β_w} χ`, with the kernels of `heatGradSq`. -/
-theorem heatSmooth_iterLaplacian_eq_sum_kconv (s : ℝ) {χ : Vec d → ℝ} (hχ : ContDiff ℝ ∞ χ)
-    (hcχ : HasCompactSupport χ) (k : ℕ) (x : Vec d) :
-    heatSmooth s (iterLaplacian k χ) x = ∑ w : Fin k → Fin d,
-      kconv (heatKernelDeriv s (List.ofFn w)) (multiIndexDerivative (countIndex w) χ) x := by
-  rw [heatSmooth_iterLaplacian s hχ hcχ k x]
-  refine Finset.sum_congr rfl fun w _ => ?_
-  rw [heatKernelDeriv_ofFn_eq]
-  rfl
-
 /-- `u^N exp(-u/16) ≤ 16^N N!`. -/
 theorem pow_mul_exp_neg_div_le (N : ℕ) {u : ℝ} (hu : 0 ≤ u) :
     u ^ N * Real.exp (-(u / 16)) ≤ 16 ^ N * N ! := by
@@ -448,61 +453,122 @@ theorem abs_multiIndexDerivative_euclideanHeatKernel_le_far {k : ℕ} (β : Fin 
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (pow_mul_exp_neg_div_le N hu0.le)
           (by positivity)) (Real.exp_pos _).le
 
-/-- **Away from `B_2`**: `|Φ(τ) ∗ Δ^k ψ (x)| ≤ D exp(-|x|²/32)` for `|x| ≥ 2` and `τ ≤ 1`, uniformly
-over the tests in the unit ball of `H^m(B_1)`, `k ≤ m`. -/
-theorem abs_heatSmooth_iterLaplacian_le_far (hd : 1 ≤ d) (m k : ℕ) (hk : k ≤ m) :
+/-- **All the derivatives on the kernel**: `Φ(s) ∗ Δ^k χ = ∑_w (∂^{L_w} Φ(s)) ∗ χ`, where `L_w` is
+the reversed doubled list of `w`, of length `2k`. -/
+theorem heatSmooth_iterLaplacian_eq_sum_kernel (s : ℝ) {χ : Vec d → ℝ} (hχ : ContDiff ℝ ∞ χ)
+    (hcχ : HasCompactSupport χ) (k : ℕ) (x : Vec d) :
+    heatSmooth s (iterLaplacian k χ) x =
+      ∑ w : Fin k → Fin d, kconv (heatKernelDeriv s (doubledList w).reverse) χ x := by
+  rw [iterLaplacian_eq_sum hχ k]
+  have hsm : ∀ w : Fin k → Fin d, ContDiff ℝ ∞ ((doubledList w).foldr coordinateDerivative χ) ∧
+      HasCompactSupport ((doubledList w).foldr coordinateDerivative χ) := fun w =>
+    foldr_coordinateDerivative_smooth hχ hcχ _
+  rw [heatSmooth_finsetSum Finset.univ (fun w _ => ⟨(hsm w).1.continuous, (hsm w).2⟩) x]
+  refine Finset.sum_congr rfl fun w _ => ?_
+  rw [kconv_heatKernelDeriv_eq_heatSmooth hχ hcχ s, List.reverse_reverse]
+
+/-- The multi-index of the empty word is `0`: `∂^0 ψ = ψ`. -/
+theorem multiIndexDerivative_countIndex_elim0 {ψ : Vec d → ℝ} (hψ : ContDiff ℝ ∞ ψ) :
+    multiIndexDerivative (countIndex (Fin.elim0 : Fin 0 → Fin d)) ψ = ψ :=
+  (foldr_coordinateDerivative_eq_multiIndexDerivative hψ _ (l := [])
+    (fun i => by simp [countIndex])).symm
+
+/-- `‖ψ‖_{L²(ℝ^d)} ≤ C` for a test in the unit ball of `H^m(B_1)`. -/
+theorem eLpNorm_test_le (hd : 1 ≤ d) {m : ℕ} {ψ : Vec d → ℝ}
+    (hψ : IsSpatialTest (originBall d 1) ψ)
+    (hψn : integerSobolevTestNorm m (originBall d 1) ψ ≤ 1) :
+    eLpNorm ψ 2 volume ≤ ENNReal.ofReal (unitBallTestConstant d m) := by
+  have h := eLpNorm_multiIndexDerivative_le_global hd hψ hψn
+    (countIndex (Fin.elim0 : Fin 0 → Fin d)) ((sum_countIndex _).trans_le (Nat.zero_le m))
+  rwa [multiIndexDerivative_countIndex_elim0 hψ.1] at h
+
+/-- `‖ψ‖_{L¹(ℝ^d)} ≤ |B_1|^{1/2} C` for a test in the unit ball of `H^m(B_1)`. -/
+theorem lintegral_enorm_test_le (hd : 1 ≤ d) {m : ℕ} {ψ : Vec d → ℝ}
+    (hψ : IsSpatialTest (originBall d 1) ψ)
+    (hψn : integerSobolevTestNorm m (originBall d 1) ψ ≤ 1) :
+    ∫⁻ x, ‖ψ x‖ₑ ≤
+      ENNReal.ofReal (Real.sqrt (volume (originBall d 1)).toReal * unitBallTestConstant d m) := by
+  have h := lintegral_enorm_multiIndexDerivative_le hd hψ hψn
+    (countIndex (Fin.elim0 : Fin 0 → Fin d)) ((sum_countIndex _).trans_le (Nat.zero_le m))
+  rwa [multiIndexDerivative_countIndex_elim0 hψ.1] at h
+
+/-- A smooth compactly supported function with its classical derivatives is in `H^m(ℝ^d)`. -/
+theorem isSobolevFamily_of_smooth (m : ℕ) {g : Vec d → ℝ} (hg : ContDiff ℝ ∞ g)
+    (hcg : HasCompactSupport g) :
+    IsSobolevFamily m g (fun l => l.foldr coordinateDerivative g) where
+  nil := rfl
+  memLp := fun l _ =>
+    (foldr_coordinateDerivative_smooth hg hcg l).1.continuous.memLp_of_hasCompactSupport
+      (foldr_coordinateDerivative_smooth hg hcg l).2
+  weak := fun l i _ => by
+    have hv : IsSpatialTest univ (l.foldr coordinateDerivative g) :=
+      ⟨(foldr_coordinateDerivative_smooth hg hcg l).1,
+        (foldr_coordinateDerivative_smooth hg hcg l).2, subset_univ _⟩
+    refine ⟨hv.1.continuous.locallyIntegrable.locallyIntegrableOn _,
+      (contDiff_coordinateDerivative hv.1 i).continuous.locallyIntegrable.locallyIntegrableOn _,
+      fun ψ hψ => ?_⟩
+    exact IsSpatialTest.integral_mul_coordinateDerivative hv hψ i
+
+/-- `∂^l Φ(τ) = ∂^{β_l} Φ(τ)` with `β_l` the counts of the coordinates of `l`. -/
+theorem heatKernelDeriv_eq_multiIndexDerivative (τ : ℝ) (l : List (Fin d)) :
+    heatKernelDeriv τ l =
+      multiIndexDerivative (countIndex l.get) (euclideanHeatKernel (d := d) τ) := by
+  conv_lhs => rw [← List.ofFn_get l]
+  exact heatKernelDeriv_ofFn_eq τ _
+
+/-- **Away from `B_2`** (AKM.txt 30098-30110): `|Φ(τ) ∗ Δ^k ψ (x)| ≤ D exp(-|x|²/32)` for `|x| ≥ 2`
+and `τ ≤ 1`, uniformly over the tests in the unit ball of `H^m(B_1)`; all the derivatives are on the
+kernel. -/
+theorem abs_heatSmooth_iterLaplacian_le_far (hd : 1 ≤ d) (m k : ℕ) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ ψ : Vec d → ℝ, IsSpatialTest (originBall d 1) ψ →
       integerSobolevTestNorm m (originBall d 1) ψ ≤ 1 → ∀ τ : ℝ, 0 < τ → τ ≤ 1 →
       ∀ x : Vec d, 4 ≤ euclideanSq x →
         |heatSmooth τ (iterLaplacian k ψ) x| ≤ D * Real.exp (-(euclideanSq x) / 32) := by
+  set L : (Fin k → Fin d) → List (Fin d) := fun w => (doubledList w).reverse with hL
   have hC := fun w : Fin k → Fin d =>
-    abs_multiIndexDerivative_euclideanHeatKernel_le_far (d := d) (countIndex w)
+    abs_multiIndexDerivative_euclideanHeatKernel_le_far (d := d) (countIndex (L w).get)
   choose C hC0 hCb using hC
   set V := Real.sqrt (volume (originBall d 1)).toReal * unitBallTestConstant d m with hV
   have hV0 : 0 ≤ V := mul_nonneg (Real.sqrt_nonneg _) (unitBallTestConstant_pos d m).le
   refine ⟨∑ w, C w * Real.exp (1 / 16) * V,
     Finset.sum_nonneg fun w _ => by have := hC0 w; positivity,
     fun ψ hψ hψn τ hτ hτ1 x hx => ?_⟩
-  rw [heatSmooth_iterLaplacian_eq_sum_kconv τ hψ.1 hψ.2.1 k x, Finset.sum_mul]
+  rw [heatSmooth_iterLaplacian_eq_sum_kernel τ hψ.1 hψ.2.1 k x, Finset.sum_mul]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun w _ => ?_)
-  have hsm := multiIndexDerivative_smooth hψ.1 hψ.2.1 (countIndex w)
-  set g := multiIndexDerivative (countIndex w) ψ with hg
-  have hgI : Integrable g := hsm.1.continuous.integrable_of_hasCompactSupport hsm.2
+  have hψI : Integrable ψ := hψ.1.continuous.integrable_of_hasCompactSupport hψ.2.1
   have hCw := hC0 w
-  have hbound : ∀ y, ‖heatKernelDeriv τ (List.ofFn w) (x - y) * g y‖ ≤
-      C w * Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32) * |g y| := fun y => by
+  have hbound : ∀ y, ‖heatKernelDeriv τ (L w) (x - y) * ψ y‖ ≤
+      C w * Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32) * |ψ y| := fun y => by
     rw [Real.norm_eq_abs, abs_mul]
-    by_cases hy : g y = 0
+    by_cases hy : ψ y = 0
     · rw [hy]
       simp
     · have hyB : euclideanNorm y < 1 :=
-        support_multiIndexDerivative_subset_originBall hψ _ (Function.mem_support.mpr hy)
+        hψ.2.2 (subset_tsupport _ (Function.mem_support.mpr hy))
       have hy1 : euclideanSq y < 1 := by
         rw [← sq_euclideanNorm]
         nlinarith [euclideanNorm_nonneg y]
       have hxy := euclideanSq_sub_ge x y
       have h1 : 1 ≤ euclideanSq (x - y) := by linarith
       have h2 := hCb w τ hτ hτ1 (x - y) h1
-      rw [← heatKernelDeriv_ofFn_eq] at h2
+      rw [← heatKernelDeriv_eq_multiIndexDerivative] at h2
       have h3 : Real.exp (-(euclideanSq (x - y)) / 16) ≤
           Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32) := by
         rw [← Real.exp_add]
         refine Real.exp_le_exp.mpr ?_
         linarith
-      calc |heatKernelDeriv τ (List.ofFn w) (x - y)| * |g y|
-          ≤ C w * Real.exp (-(euclideanSq (x - y)) / 16) * |g y| := by gcongr
-        _ ≤ C w * (Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32)) * |g y| := by gcongr
+      calc |heatKernelDeriv τ (L w) (x - y)| * |ψ y|
+          ≤ C w * Real.exp (-(euclideanSq (x - y)) / 16) * |ψ y| := by gcongr
+        _ ≤ C w * (Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32)) * |ψ y| := by gcongr
         _ = _ := by ring
-  have hL1 := lintegral_enorm_multiIndexDerivative_le hd hψ hψn (countIndex w)
-    ((sum_countIndex w).trans_le hk)
-  rw [← hg, ← ofReal_integral_norm_eq_lintegral_enorm hgI,
-    ENNReal.ofReal_le_ofReal_iff hV0] at hL1
+  have hL1 := lintegral_enorm_test_le hd hψ hψn
+  rw [← ofReal_integral_norm_eq_lintegral_enorm hψI, ENNReal.ofReal_le_ofReal_iff hV0] at hL1
   rw [kconv_apply]
-  calc |∫ y, heatKernelDeriv τ (List.ofFn w) (x - y) * g y|
-      ≤ ∫ y, C w * Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32) * |g y| := by
+  calc |∫ y, heatKernelDeriv τ (L w) (x - y) * ψ y|
+      ≤ ∫ y, C w * Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32) * |ψ y| := by
         rw [← Real.norm_eq_abs]
-        exact norm_integral_le_of_norm_le (hgI.abs.const_mul _) (Eventually.of_forall hbound)
-    _ = C w * Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32) * ∫ y, ‖g y‖ := by
+        exact norm_integral_le_of_norm_le (hψI.abs.const_mul _) (Eventually.of_forall hbound)
+    _ = C w * Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32) * ∫ y, ‖ψ y‖ := by
         rw [integral_const_mul]
         simp only [Real.norm_eq_abs]
     _ ≤ C w * Real.exp (1 / 16) * Real.exp (-(euclideanSq x) / 32) * V := by gcongr
@@ -568,93 +634,6 @@ theorem measurable_heatGradSq_uncurry (k : ℕ) {g : Vec d → ℝ} (hg : ContDi
   exact (stronglyMeasurable_heatSmooth_uncurry hχ.continuous.measurable).measurable.comp
     measurable_swap
 
-/-- **Lemma D.3 for the remainder**: `∫_0^∞ s^n ‖Φ(s/2) ∗ Δ^{n+1} ψ‖²_{L²} ds ≤ C` over the tests in
-the unit ball of `H^{n+1}(B_1)`. -/
-theorem lintegral_remainder_near_le (hd : 1 ≤ d) (n : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ ψ : Vec d → ℝ, IsSpatialTest (originBall d 1) ψ →
-      integerSobolevTestNorm (n + 1) (originBall d 1) ψ ≤ 1 →
-      ∫⁻ s in Ioi 0, ENNReal.ofReal (s ^ n) *
-        ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2 ≤ ENNReal.ofReal C := by
-  obtain ⟨C3, hC3, hD3⟩ := lintegral_heatGradSq_le (d := d) n
-  set T := unitBallTestConstant d (n + 1) with hT
-  set Q : ℝ := 2 ^ n * 2 * (C3 * T ^ 2) with hQ
-  have hQ0 : 0 ≤ Q := by positivity
-  refine ⟨Fintype.card (Fin (n + 1) → Fin d) * (Fintype.card (Fin (n + 1) → Fin d) * Q),
-    by positivity, fun ψ hψ hψn => ?_⟩
-  have hgs : ∀ w : Fin (n + 1) → Fin d, ContDiff ℝ ∞ (multiIndexDerivative (countIndex w) ψ) ∧
-      HasCompactSupport (multiIndexDerivative (countIndex w) ψ) := fun w =>
-    multiIndexDerivative_smooth hψ.1 hψ.2.1 _
-  have hmeasw : ∀ w : Fin (n + 1) → Fin d, Measurable (fun p : ℝ × Vec d =>
-      ENNReal.ofReal (heatGradSq (n + 1) p.1 (multiIndexDerivative (countIndex w) ψ) p.2)) :=
-    fun w => (measurable_heatGradSq_uncurry (n + 1) (hgs w).1 (hgs w).2).ennreal_ofReal
-  have hImeas : ∀ w : Fin (n + 1) → Fin d, Measurable (fun t : ℝ =>
-      ∫⁻ x, ENNReal.ofReal (heatGradSq (n + 1) t (multiIndexDerivative (countIndex w) ψ) x)) :=
-    fun w => (hmeasw w).lintegral_prod_right'
-  have hpt : ∀ t : ℝ, ∫⁻ x, ‖heatSmooth t (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2 ≤
-      (Fintype.card (Fin (n + 1) → Fin d) : ℝ≥0∞) * ∑ w : Fin (n + 1) → Fin d,
-        ∫⁻ x, ENNReal.ofReal (heatGradSq (n + 1) t (multiIndexDerivative (countIndex w) ψ) x) :=
-      fun t => by
-    have hx : ∀ x, ‖heatSmooth t (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2 ≤
-        (Fintype.card (Fin (n + 1) → Fin d) : ℝ≥0∞) * ∑ w : Fin (n + 1) → Fin d,
-          ENNReal.ofReal (heatGradSq (n + 1) t (multiIndexDerivative (countIndex w) ψ) x) :=
-        fun x => by
-      rw [heatSmooth_iterLaplacian_eq_sum_kconv t hψ.1 hψ.2.1 (n + 1) x, ← ofReal_sq_eq_enorm_sq,
-        ← ENNReal.ofReal_sum_of_nonneg (fun w _ => heatGradSq_nonneg _ _ _ _),
-        ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
-      refine ENNReal.ofReal_le_ofReal ?_
-      have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun w : Fin (n + 1) → Fin d =>
-        kconv (heatKernelDeriv t (List.ofFn w)) (multiIndexDerivative (countIndex w) ψ) x)
-      rw [Finset.card_univ] at h
-      refine h.trans ?_
-      gcongr with w
-      unfold heatGradSq
-      exact Finset.single_le_sum (f := fun w' : Fin (n + 1) → Fin d =>
-        kconv (heatKernelDeriv t (List.ofFn w')) (multiIndexDerivative (countIndex w) ψ) x ^ 2)
-        (fun w' _ => sq_nonneg _) (Finset.mem_univ w)
-    refine (lintegral_mono hx).trans_eq ?_
-    rw [lintegral_const_mul' _ _ (ENNReal.natCast_ne_top _), lintegral_finsetSum' _ fun w _ => ?_]
-    exact ((hmeasw w).comp (measurable_const.prodMk measurable_id)).aemeasurable
-  have h2n : (2 : ℝ≥0∞) ^ n ≠ ⊤ := ENNReal.pow_ne_top ENNReal.ofNat_ne_top
-  calc ∫⁻ s in Ioi 0, ENNReal.ofReal (s ^ n) *
-        ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2
-      ≤ ∫⁻ s in Ioi 0, ∑ w : Fin (n + 1) → Fin d,
-          (Fintype.card (Fin (n + 1) → Fin d) : ℝ≥0∞) * (2 ^ n * (ENNReal.ofReal ((s / 2) ^ n) *
-            ∫⁻ x, ENNReal.ofReal
-              (heatGradSq (n + 1) (s / 2) (multiIndexDerivative (countIndex w) ψ) x))) := by
-        refine lintegral_mono fun s => ?_
-        refine (mul_le_mul' le_rfl (hpt (s / 2))).trans_eq ?_
-        rw [Finset.mul_sum, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun w _ => ?_
-        rw [show s ^ n = 2 ^ n * (s / 2) ^ n by rw [← mul_pow]; congr 1; ring,
-          ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num : (0 : ℝ) ≤ 2),
-          ENNReal.ofReal_ofNat]
-        ring
-    _ = ∑ w : Fin (n + 1) → Fin d, (Fintype.card (Fin (n + 1) → Fin d) : ℝ≥0∞) * (2 ^ n * (2 *
-          ∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ n) * ∫⁻ x, ENNReal.ofReal
-            (heatGradSq (n + 1) t (multiIndexDerivative (countIndex w) ψ) x))) := by
-        rw [lintegral_finsetSum' _ fun w _ => ?_]
-        · refine Finset.sum_congr rfl fun w _ => ?_
-          rw [lintegral_const_mul' _ _ (ENNReal.natCast_ne_top _), lintegral_const_mul' _ _ h2n]
-          have h := lintegral_Ioi_comp_half (fun t => ENNReal.ofReal (t ^ n) * ∫⁻ x, ENNReal.ofReal
-            (heatGradSq (n + 1) t (multiIndexDerivative (countIndex w) ψ) x))
-          rw [h]
-        · exact ((((measurable_id.div_const 2).pow_const n).ennreal_ofReal.mul
-            ((hImeas w).comp (measurable_id.div_const 2))).const_mul _ |>.const_mul _).aemeasurable
-    _ ≤ ∑ w : Fin (n + 1) → Fin d, (Fintype.card (Fin (n + 1) → Fin d) : ℝ≥0∞) *
-          (2 ^ n * (2 * (ENNReal.ofReal C3 * ENNReal.ofReal (T ^ 2)))) := by
-        gcongr with w
-        refine (hD3 _ ((hgs w).1.continuous.memLp_of_hasCompactSupport (hgs w).2)).trans ?_
-        gcongr
-        exact lintegral_sq_multiIndexDerivative_le hd hψ hψn (countIndex w) (sum_countIndex w).le
-    _ = ENNReal.ofReal (Fintype.card (Fin (n + 1) → Fin d) *
-          (Fintype.card (Fin (n + 1) → Fin d) * Q)) := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hQ,
-          ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
-          ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
-          ENNReal.ofReal_mul hC3, ENNReal.ofReal_natCast,
-          ENNReal.ofReal_pow (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
-        ring
-
 /-- `τ^{-k/2} ≤ 2^k` for `τ ≥ 1/4`. -/
 theorem rpow_neg_half_le_two_pow {τ : ℝ} (hτ : 1 / 4 ≤ τ) (k : ℕ) :
     τ ^ (-(k : ℝ) / 2) ≤ 2 ^ k := by
@@ -673,75 +652,74 @@ theorem rpow_neg_half_le_two_pow {τ : ℝ} (hτ : 1 / 4 ≤ τ) (k : ℕ) :
         inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hsq k)
     _ = 2 ^ k := by rw [one_div, inv_pow, inv_inv]
 
-/-- **Young's inequality for the boundary terms**: `‖Φ(τ) ∗ Δ^k ψ‖²_{L²} ≤ C` for `τ ≥ 1/4`. -/
-theorem lintegral_boundary_near_le (hd : 1 ≤ d) (m k : ℕ) (hk : k ≤ m) :
+/-- `‖∂^l Φ(τ)‖_{L¹} ≤ c_l 2^{|l|}` for `τ ≥ 1/4`. -/
+theorem lintegral_enorm_heatKernelDeriv_le {τ : ℝ} (hτ : 1 / 4 ≤ τ) (l : List (Fin d)) :
+    ∫⁻ z, ‖heatKernelDeriv τ l z‖ₑ ≤
+      ENNReal.ofReal ((∏ i, heatDerivConst (countIndex l.get i).val) * 2 ^ l.length) := by
+  have hτ0 : 0 < τ := by linarith
+  conv_lhs => rw [← List.ofFn_get l]
+  rw [lintegral_enorm_heatKernelDeriv hτ0]
+  exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (rpow_neg_half_le_two_pow hτ _)
+    (Finset.prod_nonneg fun i _ => heatDerivConst_nonneg _))
+
+/-- **Young's inequality for the boundary terms** (AKM.txt 29866-29870, "a similar computation for
+`j < k`"): all the derivatives on the kernel,
+`‖Φ(τ) ∗ Δ^k ψ‖_{L²} ≤ ∑_w ‖∂^{L_w} Φ(τ)‖_{L¹} ‖ψ‖_{L²}`, so `‖Φ(τ) ∗ Δ^k ψ‖²_{L²} ≤ C` for
+`τ ≥ 1/4`. -/
+theorem lintegral_boundary_near_le (hd : 1 ≤ d) (m k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ψ : Vec d → ℝ, IsSpatialTest (originBall d 1) ψ →
       integerSobolevTestNorm m (originBall d 1) ψ ≤ 1 → ∀ τ : ℝ, 1 / 4 ≤ τ →
       ∫⁻ x, ‖heatSmooth τ (iterLaplacian k ψ) x‖ₑ ^ 2 ≤ ENNReal.ofReal C := by
   set T := unitBallTestConstant d m with hT
   have hT0 : 0 ≤ T := (unitBallTestConstant_pos d m).le
-  set c : (Fin k → Fin d) → ℝ := fun w => (∏ i, heatDerivConst (countIndex w i).val) * 2 ^ k
-    with hc
+  set L : (Fin k → Fin d) → List (Fin d) := fun w => (doubledList w).reverse with hL
+  set c : (Fin k → Fin d) → ℝ := fun w =>
+    (∏ i, heatDerivConst (countIndex (L w).get i).val) * 2 ^ (L w).length with hc
   have hc0 : ∀ w, 0 ≤ c w := fun w =>
     mul_nonneg (Finset.prod_nonneg fun i _ => heatDerivConst_nonneg _) (by positivity)
   refine ⟨Fintype.card (Fin k → Fin d) * ∑ w, (c w * T) ^ 2, by positivity,
     fun ψ hψ hψn τ hτ => ?_⟩
   have hτ0 : 0 < τ := by linarith
-  have hgs : ∀ w : Fin k → Fin d, ContDiff ℝ ∞ (multiIndexDerivative (countIndex w) ψ) ∧
-      HasCompactSupport (multiIndexDerivative (countIndex w) ψ) := fun w =>
-    multiIndexDerivative_smooth hψ.1 hψ.2.1 _
   have hx : ∀ x, ‖heatSmooth τ (iterLaplacian k ψ) x‖ₑ ^ 2 ≤
       (Fintype.card (Fin k → Fin d) : ℝ≥0∞) * ∑ w : Fin k → Fin d,
-        ‖kconv (heatKernelDeriv τ (List.ofFn w)) (multiIndexDerivative (countIndex w) ψ) x‖ₑ ^ 2 :=
-      fun x => by
-    rw [heatSmooth_iterLaplacian_eq_sum_kconv τ hψ.1 hψ.2.1 k x]
+        ‖kconv (heatKernelDeriv τ (L w)) ψ x‖ₑ ^ 2 := fun x => by
+    rw [heatSmooth_iterLaplacian_eq_sum_kernel τ hψ.1 hψ.2.1 k x]
     simp_rw [← ofReal_sq_eq_enorm_sq]
     rw [← ENNReal.ofReal_sum_of_nonneg (fun w _ => sq_nonneg _), ← ENNReal.ofReal_natCast,
       ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
     refine ENNReal.ofReal_le_ofReal ?_
     have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun w : Fin k → Fin d =>
-      kconv (heatKernelDeriv τ (List.ofFn w)) (multiIndexDerivative (countIndex w) ψ) x)
+      kconv (heatKernelDeriv τ (L w)) ψ x)
     rwa [Finset.card_univ] at h
-  have hw : ∀ w : Fin k → Fin d, ∫⁻ x, ‖kconv (heatKernelDeriv τ (List.ofFn w))
-      (multiIndexDerivative (countIndex w) ψ) x‖ₑ ^ 2 ≤ ENNReal.ofReal ((c w * T) ^ 2) :=
-      fun w => by
-    have hg2 : MemLp (multiIndexDerivative (countIndex w) ψ) (ENNReal.ofReal 2) volume := by
-      rw [ENNReal.ofReal_ofNat]
-      exact (hgs w).1.continuous.memLp_of_hasCompactSupport (hgs w).2
-    obtain ⟨hmem, hY⟩ := memLp_kconv_of_memLp (K := heatKernelDeriv τ (List.ofFn w)) (q := 2)
+  have hψ2 : MemLp ψ (ENNReal.ofReal 2) volume := by
+    rw [ENNReal.ofReal_ofNat]
+    exact hψ.1.continuous.memLp_of_hasCompactSupport hψ.2.1
+  have hψT := eLpNorm_test_le hd hψ hψn
+  have hw : ∀ w : Fin k → Fin d, ∫⁻ x, ‖kconv (heatKernelDeriv τ (L w)) ψ x‖ₑ ^ 2 ≤
+      ENNReal.ofReal ((c w * T) ^ 2) := fun w => by
+    obtain ⟨hmem, hY⟩ := memLp_kconv_of_memLp (K := heatKernelDeriv τ (L w)) (q := 2)
       (by norm_num) (integrable_heatKernelDeriv hτ0 _) (continuous_heatKernelDeriv _ _).measurable
-      hg2
+      hψ2
     rw [ENNReal.ofReal_ofNat] at hmem hY
-    rw [lintegral_enorm_heatKernelDeriv hτ0] at hY
-    have hK : (∏ i, heatDerivConst (countIndex w i).val) * τ ^ (-(k : ℝ) / 2) ≤ c w :=
-      mul_le_mul_of_nonneg_left (rpow_neg_half_le_two_pow hτ k)
-        (Finset.prod_nonneg fun i _ => heatDerivConst_nonneg _)
-    have hgT := eLpNorm_multiIndexDerivative_le_global hd hψ hψn (countIndex w)
-      ((sum_countIndex w).trans_le hk)
-    calc ∫⁻ x, ‖kconv (heatKernelDeriv τ (List.ofFn w))
-          (multiIndexDerivative (countIndex w) ψ) x‖ₑ ^ 2
-        = eLpNorm (kconv (heatKernelDeriv τ (List.ofFn w))
-            (multiIndexDerivative (countIndex w) ψ)) 2 volume ^ 2 := by
+    calc ∫⁻ x, ‖kconv (heatKernelDeriv τ (L w)) ψ x‖ₑ ^ 2
+        = eLpNorm (kconv (heatKernelDeriv τ (L w)) ψ) 2 volume ^ 2 := by
           rw [← lintegral_ofReal_sq_eq_eLpNorm_sq hmem.aestronglyMeasurable]
           simp_rw [ofReal_sq_eq_enorm_sq]
       _ ≤ (ENNReal.ofReal (c w) * ENNReal.ofReal T) ^ 2 := by
           gcongr
-          refine hY.trans ?_
-          gcongr
+          exact hY.trans (mul_le_mul' (lintegral_enorm_heatKernelDeriv_le hτ (L w)) hψT)
       _ = ENNReal.ofReal ((c w * T) ^ 2) := by
           rw [← ENNReal.ofReal_mul (hc0 w), ENNReal.ofReal_pow (mul_nonneg (hc0 w) hT0)]
   calc ∫⁻ x, ‖heatSmooth τ (iterLaplacian k ψ) x‖ₑ ^ 2
       ≤ ∫⁻ x, (Fintype.card (Fin k → Fin d) : ℝ≥0∞) * ∑ w : Fin k → Fin d,
-          ‖kconv (heatKernelDeriv τ (List.ofFn w))
-            (multiIndexDerivative (countIndex w) ψ) x‖ₑ ^ 2 :=
+          ‖kconv (heatKernelDeriv τ (L w)) ψ x‖ₑ ^ 2 :=
         lintegral_mono hx
     _ = (Fintype.card (Fin k → Fin d) : ℝ≥0∞) * ∑ w : Fin k → Fin d,
-          ∫⁻ x, ‖kconv (heatKernelDeriv τ (List.ofFn w))
-            (multiIndexDerivative (countIndex w) ψ) x‖ₑ ^ 2 := by
+          ∫⁻ x, ‖kconv (heatKernelDeriv τ (L w)) ψ x‖ₑ ^ 2 := by
         rw [lintegral_const_mul' _ _ (ENNReal.natCast_ne_top _),
           lintegral_finsetSum' _ fun w _ => ((continuous_kconv_of_hasCompactSupport
-            (continuous_heatKernelDeriv _ _) (hgs w).1.continuous
-            (hgs w).2).measurable.enorm.pow_const 2).aemeasurable]
+            (continuous_heatKernelDeriv _ _) hψ.1.continuous
+            hψ.2.1).measurable.enorm.pow_const 2).aemeasurable]
     _ ≤ (Fintype.card (Fin k → Fin d) : ℝ≥0∞) * ∑ w : Fin k → Fin d,
           ENNReal.ofReal ((c w * T) ^ 2) := by
         gcongr with w
@@ -749,6 +727,113 @@ theorem lintegral_boundary_near_le (hd : 1 ≤ d) (m k : ℕ) (hk : k ≤ m) :
     _ = _ := by
         rw [← ENNReal.ofReal_sum_of_nonneg (fun w _ => sq_nonneg _), ← ENNReal.ofReal_natCast,
           ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+
+/-- **(D.3) for the test function** (AKM.txt 29903-29913, `q = 2`: Lemma D.3 with `α = m` and the
+order `2K`): `∫_0^∞ s^e ‖Φ(s/2) ∗ Δ^K ψ‖²_{L²} ds ≤ C`, `e = 2K - m - 1`, over the tests in the
+unit ball of `H^m(B_1)`. -/
+theorem lintegral_remainder_near_le (hd : 1 ≤ d) (m K e : ℕ) (he : e + m + 1 = 2 * K) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ψ : Vec d → ℝ, IsSpatialTest (originBall d 1) ψ →
+      integerSobolevTestNorm m (originBall d 1) ψ ≤ 1 →
+      ∫⁻ s in Ioi 0, ENNReal.ofReal (s ^ e) *
+        ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2 ≤ ENNReal.ofReal C := by
+  obtain ⟨C3, hC3, hD3⟩ := lemmaD3 (d := d) m (2 * K) (by omega)
+  set N : ℕ := Fintype.card (Fin K → Fin d) with hN
+  set Nm : ℕ := Fintype.card (Fin m → Fin d) with hNm
+  set T := unitBallTestConstant d m with hT
+  have he1 : 2 * K - m = e + 1 := by omega
+  refine ⟨(N : ℝ) * N * (2 ^ e * 2) * (C3 ^ 2 * (Nm * T ^ 2)), by positivity,
+    fun ψ hψ hψn => ?_⟩
+  set g : List (Fin d) → Vec d → ℝ := fun l => l.foldr coordinateDerivative ψ with hg
+  have hS : IsSobolevFamily m ψ g := isSobolevFamily_of_smooth m hψ.1 hψ.2.1
+  set H : ℝ → ℝ≥0∞ := fun t => ∫⁻ x, ENNReal.ofReal (heatGradSq (2 * K) t ψ x) with hH
+  -- `|Φ(t) ∗ Δ^K ψ|² ≤ N² |∇^{2K} Φ(t) ∗ ψ|²`
+  have hpt : ∀ t : ℝ, ∫⁻ x, ‖heatSmooth t (iterLaplacian K ψ) x‖ₑ ^ 2 ≤
+      ENNReal.ofReal ((N : ℝ) * N) * H t := fun t => by
+    rw [hH, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine lintegral_mono fun x => ?_
+    rw [heatSmooth_iterLaplacian_eq_sum_kernel t hψ.1 hψ.2.1 K x, ← ofReal_sq_eq_enorm_sq,
+      ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun w : Fin K → Fin d =>
+      kconv (heatKernelDeriv t (doubledList w).reverse) ψ x)
+    rw [Finset.card_univ] at h
+    refine h.trans ?_
+    rw [mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+    calc ∑ w : Fin K → Fin d, kconv (heatKernelDeriv t (doubledList w).reverse) ψ x ^ 2
+        ≤ ∑ _w : Fin K → Fin d, heatGradSq (2 * K) t ψ x := Finset.sum_le_sum fun w _ => by
+          have h1 := sq_kconv_heatKernelDeriv_le_heatGradSq t ψ (doubledList w).reverse x
+          rwa [List.length_reverse, length_doubledList] at h1
+      _ = N * heatGradSq (2 * K) t ψ x := by
+          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  -- Lemma D.3, squared
+  have hsq : ∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ (2 * K - m) / t) * H t ≤
+      ENNReal.ofReal C3 ^ 2 *
+        ∫⁻ x, ENNReal.ofReal (∑ v : Fin m → Fin d, g (List.ofFn v) x ^ 2) := by
+    have h2 := ENNReal.rpow_le_rpow (hD3 ψ g hS) (by norm_num : (0 : ℝ) ≤ 2)
+    rw [← ENNReal.rpow_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2),
+      ← ENNReal.rpow_mul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one,
+      ENNReal.rpow_one, ENNReal.rpow_two] at h2
+    exact h2
+  -- the derivatives of order `m` of `ψ`
+  have hg2 : ∫⁻ x, ENNReal.ofReal (∑ v : Fin m → Fin d, g (List.ofFn v) x ^ 2) ≤
+      ENNReal.ofReal (Nm * T ^ 2) := by
+    have hgv : ∀ v : Fin m → Fin d, g (List.ofFn v) = multiIndexDerivative (countIndex v) ψ :=
+      fun v => foldr_coordinateDerivative_eq_multiIndexDerivative hψ.1 (countIndex v)
+        (fun i => rfl)
+    have hgm : ∀ v : Fin m → Fin d, Measurable fun x => ENNReal.ofReal (g (List.ofFn v) x ^ 2) :=
+      fun v => by
+        rw [hgv v]
+        exact ((multiIndexDerivative_smooth hψ.1 hψ.2.1
+          (countIndex v)).1.continuous.measurable.pow_const 2).ennreal_ofReal
+    calc ∫⁻ x, ENNReal.ofReal (∑ v : Fin m → Fin d, g (List.ofFn v) x ^ 2)
+        = ∑ v : Fin m → Fin d, ∫⁻ x, ENNReal.ofReal (g (List.ofFn v) x ^ 2) := by
+          simp_rw [ENNReal.ofReal_sum_of_nonneg (fun v _ => sq_nonneg _)]
+          exact lintegral_finsetSum' _ fun v _ => (hgm v).aemeasurable
+      _ ≤ ∑ _v : Fin m → Fin d, ENNReal.ofReal (T ^ 2) := Finset.sum_le_sum fun v _ => by
+          rw [hgv v]
+          exact lintegral_sq_multiIndexDerivative_le hd hψ hψn (countIndex v)
+            (sum_countIndex v).le
+      _ = ENNReal.ofReal (Nm * T ^ 2) := by
+          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+            ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
+  have hweight : ∀ t ∈ Ioi (0 : ℝ), ENNReal.ofReal (t ^ e) * H t =
+      ENNReal.ofReal (t ^ (2 * K - m) / t) * H t := fun t ht => by
+    have ht0 : (t : ℝ) ≠ 0 := (ne_of_gt ht)
+    rw [he1, pow_succ, mul_div_cancel_right₀ _ ht0]
+  have hHm : Measurable H := by
+    rw [hH]
+    have h := measurable_heatGradSq_uncurry (2 * K) hψ.1 hψ.2.1
+    exact h.ennreal_ofReal.lintegral_prod_right'
+  calc ∫⁻ s in Ioi 0, ENNReal.ofReal (s ^ e) *
+        ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2
+      ≤ ∫⁻ s in Ioi 0, ENNReal.ofReal ((N : ℝ) * N) * (2 ^ e * (ENNReal.ofReal ((s / 2) ^ e) *
+          H (s / 2))) := by
+        refine lintegral_mono fun s => ?_
+        refine (mul_le_mul' le_rfl (hpt (s / 2))).trans_eq ?_
+        rw [show s ^ e = 2 ^ e * (s / 2) ^ e by rw [← mul_pow]; congr 1; ring,
+          ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num : (0 : ℝ) ≤ 2),
+          ENNReal.ofReal_ofNat]
+        ring
+    _ = ENNReal.ofReal ((N : ℝ) * N) *
+          (2 ^ e * (2 * ∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ e) * H t)) := by
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+          lintegral_const_mul' _ _ (ENNReal.pow_ne_top ENNReal.ofNat_ne_top),
+          lintegral_Ioi_comp_half (fun t => ENNReal.ofReal (t ^ e) * H t)]
+    _ = ENNReal.ofReal ((N : ℝ) * N) * (2 ^ e * (2 * ∫⁻ t in Ioi 0,
+          ENNReal.ofReal (t ^ (2 * K - m) / t) * H t)) := by
+        rw [setLIntegral_congr_fun measurableSet_Ioi hweight]
+    _ ≤ ENNReal.ofReal ((N : ℝ) * N) * (2 ^ e * (2 * (ENNReal.ofReal C3 ^ 2 *
+          ENNReal.ofReal (Nm * T ^ 2)))) := by
+        gcongr
+        exact hsq.trans (mul_le_mul' le_rfl hg2)
+    _ = _ := by
+        rw [← ENNReal.ofReal_pow hC3, ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_pow (by norm_num : (0 : ℝ) ≤ 2),
+          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_mul (by positivity)]
+        congr 1
+        ring
 
 /-! ## The test side with the weight `exp(|x|)` -/
 
@@ -771,59 +856,60 @@ theorem lintegral_far_weight (D : ℝ) :
   simp_rw [ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ D ^ 2 * Real.exp 8)]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_exp_neg_euclideanSq_32]
 
-/-- **The test side of the remainder**: `∫₀¹ s^n ‖Φ(s/2) ∗ Δ^{n+1} ψ‖²_{L²(exp|x|)} ds ≤ C` over the
-tests in the unit ball of `H^{n+1}(B_1)`. -/
-theorem lintegral_remainder_test_le (hd : 1 ≤ d) (n : ℕ) :
+/-- **The test side of the remainder** (AKM.txt 29903-29913 and 30098-30110):
+`∫₀¹ s^e ‖Φ(s/2) ∗ Δ^K ψ‖²_{L²(exp|x|)} ds ≤ C`, `e = 2K - m - 1`, over the tests in the unit ball
+of `H^m(B_1)`: (D.3) near `B_2`, the Gaussian decay of the kernel away from `B_2`. -/
+theorem lintegral_remainder_test_le (hd : 1 ≤ d) (m K e : ℕ) (he : e + m + 1 = 2 * K) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ψ : Vec d → ℝ, IsSpatialTest (originBall d 1) ψ →
-      integerSobolevTestNorm (n + 1) (originBall d 1) ψ ≤ 1 →
-      ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x, ENNReal.ofReal (s ^ n) *
+      integerSobolevTestNorm m (originBall d 1) ψ ≤ 1 →
+      ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x, ENNReal.ofReal (s ^ e) *
         (ENNReal.ofReal (Real.exp (euclideanNorm x)) *
-          ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2) ≤ ENNReal.ofReal C := by
-  obtain ⟨Cn, hCn, hnear⟩ := lintegral_remainder_near_le hd n
-  obtain ⟨D, hD, hfar⟩ := abs_heatSmooth_iterLaplacian_le_far hd (n + 1) (n + 1) le_rfl
+          ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2) ≤ ENNReal.ofReal C := by
+  obtain ⟨Cn, hCn, hnear⟩ := lintegral_remainder_near_le hd m K e he
+  obtain ⟨D, hD, hfar⟩ := abs_heatSmooth_iterLaplacian_le_far hd m K
   set E := ∫ x : Vec d, Real.exp (-(euclideanSq x) / 32) with hE
   have hE0 : 0 ≤ E := integral_nonneg fun x => (Real.exp_pos _).le
   refine ⟨Real.exp 2 * Cn + D ^ 2 * Real.exp 8 * E, by positivity, fun ψ hψ hψn => ?_⟩
-  calc ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x, ENNReal.ofReal (s ^ n) *
+  calc ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x, ENNReal.ofReal (s ^ e) *
         (ENNReal.ofReal (Real.exp (euclideanNorm x)) *
-          ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2)
-      ≤ ∫⁻ s in Ioc (0 : ℝ) 1, (ENNReal.ofReal (Real.exp 2) * (ENNReal.ofReal (s ^ n) *
-          ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2) +
+          ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2)
+      ≤ ∫⁻ s in Ioc (0 : ℝ) 1, (ENNReal.ofReal (Real.exp 2) * (ENNReal.ofReal (s ^ e) *
+          ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2) +
           ENNReal.ofReal (D ^ 2 * Real.exp 8 * E)) := by
         refine setLIntegral_mono' measurableSet_Ioc fun s hs => ?_
-        have hs1 : ENNReal.ofReal (s ^ n) ≤ 1 :=
+        have hs1 : ENNReal.ofReal (s ^ e) ≤ 1 :=
           ENNReal.ofReal_le_one.mpr (pow_le_one₀ hs.1.le hs.2)
-        calc ∫⁻ x, ENNReal.ofReal (s ^ n) * (ENNReal.ofReal (Real.exp (euclideanNorm x)) *
-              ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2)
-            ≤ ∫⁻ x, (ENNReal.ofReal (Real.exp 2) * (ENNReal.ofReal (s ^ n) *
-                ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2) +
+        calc ∫⁻ x, ENNReal.ofReal (s ^ e) * (ENNReal.ofReal (Real.exp (euclideanNorm x)) *
+              ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2)
+            ≤ ∫⁻ x, (ENNReal.ofReal (Real.exp 2) * (ENNReal.ofReal (s ^ e) *
+                ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2) +
                 ENNReal.ofReal (D ^ 2 * Real.exp 8 * Real.exp (-(euclideanSq x) / 32))) := by
               refine lintegral_mono fun x => ?_
               have h := ofReal_exp_mul_enorm_sq_le
                 (hfar ψ hψ hψn (s / 2) (by linarith [hs.1]) (by linarith [hs.2]) x)
-              calc ENNReal.ofReal (s ^ n) * (ENNReal.ofReal (Real.exp (euclideanNorm x)) *
-                    ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2)
-                  ≤ ENNReal.ofReal (s ^ n) * (ENNReal.ofReal (Real.exp 2) *
-                      ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2 +
+              calc ENNReal.ofReal (s ^ e) * (ENNReal.ofReal (Real.exp (euclideanNorm x)) *
+                    ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2)
+                  ≤ ENNReal.ofReal (s ^ e) * (ENNReal.ofReal (Real.exp 2) *
+                      ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2 +
                       ENNReal.ofReal (D ^ 2 * Real.exp 8 * Real.exp (-(euclideanSq x) / 32))) := by
                     gcongr
                 _ ≤ _ := by
                     rw [mul_add]
                     gcongr ?_ + ?_
                     · exact le_of_eq (mul_left_comm _ _ _)
-                    · calc ENNReal.ofReal (s ^ n) *
+                    · calc ENNReal.ofReal (s ^ e) *
                             ENNReal.ofReal (D ^ 2 * Real.exp 8 * Real.exp (-(euclideanSq x) / 32))
                           ≤ 1 * ENNReal.ofReal
                             (D ^ 2 * Real.exp 8 * Real.exp (-(euclideanSq x) / 32)) := by gcongr
                         _ = _ := one_mul _
-          _ = ENNReal.ofReal (Real.exp 2) * (ENNReal.ofReal (s ^ n) *
-                ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2) +
+          _ = ENNReal.ofReal (Real.exp 2) * (ENNReal.ofReal (s ^ e) *
+                ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2) +
                 ENNReal.ofReal (D ^ 2 * Real.exp 8 * E) := by
               rw [lintegral_add_right _ (measurable_far_weight D),
                 lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
                 lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_far_weight]
-    _ = ENNReal.ofReal (Real.exp 2) * (∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ n) *
-          ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian (n + 1) ψ) x‖ₑ ^ 2) +
+    _ = ENNReal.ofReal (Real.exp 2) * (∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ e) *
+          ∫⁻ x, ‖heatSmooth (s / 2) (iterLaplacian K ψ) x‖ₑ ^ 2) +
           ENNReal.ofReal (D ^ 2 * Real.exp 8 * E) := by
         rw [lintegral_add_right _ measurable_const, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
           setLIntegral_const, Real.volume_Ioc, sub_zero, ENNReal.ofReal_one, mul_one]
@@ -836,14 +922,14 @@ theorem lintegral_remainder_test_le (hd : 1 ≤ d) (n : ℕ) :
           ← ENNReal.ofReal_add (by positivity) (by positivity)]
 
 /-- **The test side of the boundary terms**: `‖Φ(τ) ∗ Δ^k ψ‖²_{L²(exp|x|)} ≤ C` for
-`1/4 ≤ τ ≤ 1` over the tests in the unit ball of `H^m(B_1)`, `k ≤ m`. -/
-theorem lintegral_boundary_test_le (hd : 1 ≤ d) (m k : ℕ) (hk : k ≤ m) :
+`1/4 ≤ τ ≤ 1` over the tests in the unit ball of `H^m(B_1)`. -/
+theorem lintegral_boundary_test_le (hd : 1 ≤ d) (m k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ψ : Vec d → ℝ, IsSpatialTest (originBall d 1) ψ →
       integerSobolevTestNorm m (originBall d 1) ψ ≤ 1 → ∀ τ : ℝ, 1 / 4 ≤ τ → τ ≤ 1 →
       ∫⁻ x, ENNReal.ofReal (Real.exp (euclideanNorm x)) *
         ‖heatSmooth τ (iterLaplacian k ψ) x‖ₑ ^ 2 ≤ ENNReal.ofReal C := by
-  obtain ⟨Cy, hCy, hnear⟩ := lintegral_boundary_near_le hd m k hk
-  obtain ⟨D, hD, hfar⟩ := abs_heatSmooth_iterLaplacian_le_far hd m k hk
+  obtain ⟨Cy, hCy, hnear⟩ := lintegral_boundary_near_le hd m k
+  obtain ⟨D, hD, hfar⟩ := abs_heatSmooth_iterLaplacian_le_far hd m k
   set E := ∫ x : Vec d, Real.exp (-(euclideanSq x) / 32) with hE
   have hE0 : 0 ≤ E := integral_nonneg fun x => (Real.exp_pos _).le
   refine ⟨Real.exp 2 * Cy + D ^ 2 * Real.exp 8 * E, by positivity,
@@ -866,6 +952,7 @@ theorem lintegral_boundary_test_le (hd : 1 ≤ d) (m k : ℕ) (hk : k ≤ m) :
         rw [← ENNReal.ofReal_mul (Real.exp_pos _).le,
           ← ENNReal.ofReal_add (by positivity) (by positivity)]
 
+
 /-! ## The Cauchy–Schwarz inequality in `(t, x)` with the weights `exp(∓|x|)` -/
 
 theorem measurable_heatSmooth_comp {f : Vec d → ℝ} (hf : Measurable f) {tf : ℝ → ℝ}
@@ -880,15 +967,17 @@ theorem measurable_heatSmooth_comp {f : Vec d → ℝ} (hf : Measurable f) {tf :
   exact (stronglyMeasurable_heatSmooth_uncurry hf).measurable.comp
     (measurable_snd.prodMk (htf.comp measurable_fst))
 
-/-- **The Cauchy–Schwarz inequality in `(t, x)`**:
-`∫∫ ρ |G| |H| ≤ (∫∫ ρ exp(-|x|) G²)^{1/2} (∫∫ ρ exp(|x|) H²)^{1/2}`. -/
-theorem lintegral_mul_le_weighted {μ : Measure ℝ} [SFinite μ] {ρ : ℝ → ℝ≥0∞} (hρ : Measurable ρ)
+/-- **The Cauchy–Schwarz inequality in `(t, x)`** with the weights `ρ₁ exp(-|x|)` and
+`ρ₂ exp(|x|)`: `∫∫ ρ₁^{1/2} ρ₂^{1/2} |G| |H| ≤ (∫∫ ρ₁ exp(-|x|) G²)^{1/2} (∫∫ ρ₂ exp(|x|) H²)^{1/2}`
+(the Hölder inequality of (D.23)). -/
+theorem lintegral_mul_le_weighted {μ : Measure ℝ} [SFinite μ] {ρ₁ ρ₂ : ℝ → ℝ≥0∞}
+    (hρ₁ : Measurable ρ₁) (hρ₂ : Measurable ρ₂)
     {G H : ℝ → Vec d → ℝ} (hG : Measurable (Function.uncurry G))
     (hH : Measurable (Function.uncurry H)) :
-    ∫⁻ t, (∫⁻ x, ρ t * (‖G t x‖ₑ * ‖H t x‖ₑ)) ∂μ ≤
-      (∫⁻ t, (∫⁻ x, ρ t * (ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖G t x‖ₑ ^ 2)) ∂μ) ^
+    ∫⁻ t, (∫⁻ x, ρ₁ t ^ (1 / 2 : ℝ) * ρ₂ t ^ (1 / 2 : ℝ) * (‖G t x‖ₑ * ‖H t x‖ₑ)) ∂μ ≤
+      (∫⁻ t, (∫⁻ x, ρ₁ t * (ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖G t x‖ₑ ^ 2)) ∂μ) ^
           (1 / 2 : ℝ) *
-        (∫⁻ t, (∫⁻ x, ρ t * (ENNReal.ofReal (Real.exp (euclideanNorm x)) * ‖H t x‖ₑ ^ 2)) ∂μ) ^
+        (∫⁻ t, (∫⁻ x, ρ₂ t * (ENNReal.ofReal (Real.exp (euclideanNorm x)) * ‖H t x‖ₑ ^ 2)) ∂μ) ^
           (1 / 2 : ℝ) := by
   have hw : Measurable fun x : Vec d => ENNReal.ofReal (Real.exp (-euclideanNorm x / 2)) :=
     (Real.continuous_exp.comp
@@ -896,38 +985,37 @@ theorem lintegral_mul_le_weighted {μ : Measure ℝ} [SFinite μ] {ρ : ℝ → 
   have hw' : Measurable fun x : Vec d => ENNReal.ofReal (Real.exp (euclideanNorm x / 2)) :=
     (Real.continuous_exp.comp
       (continuous_euclideanNorm.div_const 2)).measurable.ennreal_ofReal
-  set f : ℝ × Vec d → ℝ≥0∞ := fun p => ρ p.1 ^ (1 / 2 : ℝ) *
+  set f : ℝ × Vec d → ℝ≥0∞ := fun p => ρ₁ p.1 ^ (1 / 2 : ℝ) *
     (ENNReal.ofReal (Real.exp (-euclideanNorm p.2 / 2)) * ‖G p.1 p.2‖ₑ) with hfdef
-  set g : ℝ × Vec d → ℝ≥0∞ := fun p => ρ p.1 ^ (1 / 2 : ℝ) *
+  set g : ℝ × Vec d → ℝ≥0∞ := fun p => ρ₂ p.1 ^ (1 / 2 : ℝ) *
     (ENNReal.ofReal (Real.exp (euclideanNorm p.2 / 2)) * ‖H p.1 p.2‖ₑ) with hgdef
   have hf : Measurable f :=
-    ((hρ.comp measurable_fst).pow_const _).mul ((hw.comp measurable_snd).mul hG.enorm)
+    ((hρ₁.comp measurable_fst).pow_const _).mul ((hw.comp measurable_snd).mul hG.enorm)
   have hg : Measurable g :=
-    ((hρ.comp measurable_fst).pow_const _).mul ((hw'.comp measurable_snd).mul hH.enorm)
-  have hρ2 : ∀ t, ρ t ^ (1 / 2 : ℝ) * ρ t ^ (1 / 2 : ℝ) = ρ t := fun t => by
-    rw [← sq, rpow_half_sq]
+    ((hρ₂.comp measurable_fst).pow_const _).mul ((hw'.comp measurable_snd).mul hH.enorm)
   have he2 : ∀ r : ℝ, ENNReal.ofReal (Real.exp (r / 2)) ^ 2 = ENNReal.ofReal (Real.exp r) :=
     fun r => by
       rw [← ENNReal.ofReal_pow (Real.exp_pos _).le, sq, ← Real.exp_add, add_halves]
-  have hfg : ∀ t x, (f * g) (t, x) = ρ t * (‖G t x‖ₑ * ‖H t x‖ₑ) := fun t x => by
+  have hfg : ∀ t x, (f * g) (t, x) =
+      ρ₁ t ^ (1 / 2 : ℝ) * ρ₂ t ^ (1 / 2 : ℝ) * (‖G t x‖ₑ * ‖H t x‖ₑ) := fun t x => by
     simp only [Pi.mul_apply, hfdef, hgdef]
     have h1 : ENNReal.ofReal (Real.exp (-euclideanNorm x / 2)) *
         ENNReal.ofReal (Real.exp (euclideanNorm x / 2)) = 1 := by
       rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add,
         show -euclideanNorm x / 2 + euclideanNorm x / 2 = 0 by ring, Real.exp_zero,
         ENNReal.ofReal_one]
-    calc ρ t ^ (1 / 2 : ℝ) * (ENNReal.ofReal (Real.exp (-euclideanNorm x / 2)) * ‖G t x‖ₑ) *
-          (ρ t ^ (1 / 2 : ℝ) * (ENNReal.ofReal (Real.exp (euclideanNorm x / 2)) * ‖H t x‖ₑ))
-        = (ρ t ^ (1 / 2 : ℝ) * ρ t ^ (1 / 2 : ℝ)) *
+    calc ρ₁ t ^ (1 / 2 : ℝ) * (ENNReal.ofReal (Real.exp (-euclideanNorm x / 2)) * ‖G t x‖ₑ) *
+          (ρ₂ t ^ (1 / 2 : ℝ) * (ENNReal.ofReal (Real.exp (euclideanNorm x / 2)) * ‖H t x‖ₑ))
+        = ρ₁ t ^ (1 / 2 : ℝ) * ρ₂ t ^ (1 / 2 : ℝ) *
             (ENNReal.ofReal (Real.exp (-euclideanNorm x / 2)) *
               ENNReal.ofReal (Real.exp (euclideanNorm x / 2))) * (‖G t x‖ₑ * ‖H t x‖ₑ) := by ring
-      _ = _ := by rw [hρ2, h1, mul_one]
+      _ = _ := by rw [h1, mul_one]
   have hf2 : ∀ t x, f (t, x) ^ (2 : ℝ) =
-      ρ t * (ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖G t x‖ₑ ^ 2) := fun t x => by
+      ρ₁ t * (ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖G t x‖ₑ ^ 2) := fun t x => by
     simp only [hfdef]
     rw [ENNReal.rpow_two, mul_pow, mul_pow, rpow_half_sq, he2]
   have hg2 : ∀ t x, g (t, x) ^ (2 : ℝ) =
-      ρ t * (ENNReal.ofReal (Real.exp (euclideanNorm x)) * ‖H t x‖ₑ ^ 2) := fun t x => by
+      ρ₂ t * (ENNReal.ofReal (Real.exp (euclideanNorm x)) * ‖H t x‖ₑ ^ 2) := fun t x => by
     simp only [hgdef]
     rw [ENNReal.rpow_two, mul_pow, mul_pow, rpow_half_sq, he2]
   have hcs := ENNReal.lintegral_mul_le_Lp_mul_Lq (μ.prod volume) Real.HolderConjugate.two_two
@@ -967,29 +1055,6 @@ theorem heatSquareFunction_eq_swap {F : Vec d → ℝ} (hFm : Measurable F) (n :
         refine lintegral_lintegral_swap (Measurable.aemeasurable ?_)
         exact (measurable_snd.pow_const n).ennreal_ofReal.mul
           ((hw.comp measurable_fst).mul (hmeas.enorm.pow_const 2))
-
-theorem lintegral_boundary_field_le {F : Vec d → ℝ} (hFm : Measurable F) (n : ℕ) :
-    ∫⁻ t in Ioc (1 / 2 : ℝ) (3 / 4), ∫⁻ x, ENNReal.ofReal (Real.exp (-euclideanNorm x)) *
-      ‖heatSmooth t F x‖ₑ ^ 2 ≤ ENNReal.ofReal (2 ^ n) * heatSquareFunction n F := by
-  rw [heatSquareFunction_eq_swap hFm, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  calc ∫⁻ t in Ioc (1 / 2 : ℝ) (3 / 4), ∫⁻ x, ENNReal.ofReal (Real.exp (-euclideanNorm x)) *
-        ‖heatSmooth t F x‖ₑ ^ 2
-      ≤ ∫⁻ t in Ioc (1 / 2 : ℝ) (3 / 4), ENNReal.ofReal (2 ^ n) * ∫⁻ x, ENNReal.ofReal (t ^ n) *
-          (ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖heatSmooth t F x‖ₑ ^ 2) := by
-        refine setLIntegral_mono' measurableSet_Ioc fun t ht => ?_
-        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        refine lintegral_mono fun x => ?_
-        have h1 : 1 ≤ ENNReal.ofReal (2 ^ n) * ENNReal.ofReal (t ^ n) := by
-          rw [← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-          exact ENNReal.one_le_ofReal.mpr (one_le_pow₀ (by linarith [ht.1]))
-        calc ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖heatSmooth t F x‖ₑ ^ 2
-            = 1 * (ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖heatSmooth t F x‖ₑ ^ 2) :=
-              (one_mul _).symm
-          _ ≤ (ENNReal.ofReal (2 ^ n) * ENNReal.ofReal (t ^ n)) *
-                (ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖heatSmooth t F x‖ₑ ^ 2) := by
-              gcongr
-          _ = _ := by ring
-    _ ≤ _ := lintegral_mono_set (Ioc_subset_Ioc (by norm_num) (by norm_num))
 
 theorem lintegral_remainder_field_le {F : Vec d → ℝ} (hFm : Measurable F) (n : ℕ) :
     ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x, ENNReal.ofReal (s ^ n) *
@@ -1031,89 +1096,154 @@ theorem rpow_half_mul_ofReal {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (X : ℝ�
 
 /-! ## The boundary terms and the remainder -/
 
-/-- **The boundary terms**: `|∫ F Φ(1) ∗ χ| ≤ 4 (2^n C)^{1/2} (square function)^{1/2}` when
-`‖Φ(τ) ∗ χ‖²_{L²(exp|x|)} ≤ C` for `1/4 ≤ τ ≤ 1`; the splitting time `t` of
-`Φ(1) = Φ(t) ∗ Φ(1 - t)` is averaged over `(1/2, 3/4]`. -/
+/-- **A time `τ ∈ (1/4, 1/2)` at which `‖Φ(τ) ∗ F‖` is bounded by the square function** (AKM.txt
+29872-29880): `‖Φ(τ) ∗ F‖²_{L²(exp(-|x|))} ≤ 4 ∫_{1/4}^{1/2} ‖Φ(t) ∗ F‖² dt ≤ 4^{n+1}` times the
+square function. -/
+theorem exists_mem_Ioo_le_heatSquareFunction {F : Vec d → ℝ} (hFm : Measurable F) (n : ℕ) :
+    ∃ τ ∈ Ioo (1 / 4 : ℝ) (1 / 2), ∫⁻ x, ENNReal.ofReal (Real.exp (-euclideanNorm x)) *
+      ‖heatSmooth τ F x‖ₑ ^ 2 ≤ ENNReal.ofReal (4 ^ (n + 1)) * heatSquareFunction n F := by
+  set J := Ioo (1 / 4 : ℝ) (1 / 2) with hJ
+  set A : ℝ → ℝ≥0∞ := fun t => ∫⁻ x, ENNReal.ofReal (Real.exp (-euclideanNorm x)) *
+    ‖heatSmooth t F x‖ₑ ^ 2 with hA
+  have hw : Measurable fun x : Vec d => ENNReal.ofReal (Real.exp (-euclideanNorm x)) :=
+    (Real.continuous_exp.comp continuous_euclideanNorm.neg).measurable.ennreal_ofReal
+  have hG := measurable_heatSmooth_comp hFm (tf := fun t : ℝ => t) measurable_id
+  have hAm : Measurable A :=
+    ((hw.comp measurable_snd).mul (hG.enorm.pow_const 2)).lintegral_prod_right'
+  have hvol : (volume.restrict J) univ = ENNReal.ofReal (1 / 4) := by
+    rw [Measure.restrict_apply_univ, hJ, Real.volume_Ioo]
+    norm_num
+  have hμ : volume.restrict J ≠ 0 := fun h => by
+    have h1 := Measure.measure_univ_eq_zero.mpr h
+    rw [hvol] at h1
+    norm_num at h1
+  have hN : (volume.restrict J) Jᶜ = 0 := by
+    rw [Measure.restrict_apply measurableSet_Ioo.compl, compl_inter_self, measure_empty]
+  obtain ⟨τ, hτJ, hτ⟩ := exists_notMem_null_le_laverage hμ hAm.aemeasurable hN
+  have hτJ' : τ ∈ J := by simpa using hτJ
+  refine ⟨τ, hτJ', hτ.trans ?_⟩
+  rw [laverage_eq, hvol, ENNReal.div_eq_inv_mul, ← ENNReal.ofReal_inv_of_pos (by norm_num),
+    show (1 / 4 : ℝ)⁻¹ = 4 by norm_num, heatSquareFunction_eq_swap hFm, pow_succ',
+    ENNReal.ofReal_mul (by norm_num), mul_assoc]
+  gcongr
+  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  calc ∫⁻ t in J, A t
+      ≤ ∫⁻ t in J, ENNReal.ofReal (4 ^ n) * ∫⁻ x, ENNReal.ofReal (t ^ n) *
+          (ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖heatSmooth t F x‖ₑ ^ 2) := by
+        refine setLIntegral_mono' measurableSet_Ioo fun t ht => ?_
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← mul_assoc,
+          ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
+        refine le_mul_of_one_le_left zero_le (ENNReal.one_le_ofReal.mpr
+          (one_le_pow₀ (by linarith [ht.1])))
+    _ ≤ _ := lintegral_mono_set (show J ⊆ Ioc (0 : ℝ) 1 from
+          fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
+
+/-- **The heat kernel contracts the norms** (AKM.txt 29882-29890), from `τ` to `1/2`:
+`‖Φ(1/2) ∗ F‖²_{L²(exp(-|x|))} = ‖Φ(1/2 - τ) ∗ (Φ(τ) ∗ F)‖² ≤ 2^{d/2} e² ‖Φ(τ) ∗ F‖²`.
+FILL: the contraction in the weighted norm of Remark D.6 is Jensen's inequality with
+`Φ(s) ∗ exp(-|·|) ≤ 2^{d/2} e² exp(-|·|)` (`lintegral_expWeight_heatSmooth_sq_le`). -/
+theorem lintegral_heatSmooth_half_le {F : Vec d → ℝ} (hFm : Measurable F)
+    (hF : Integrable (fun x => Real.exp (-euclideanNorm x) * F x ^ 2)) {τ : ℝ}
+    (hτ : τ ∈ Ioo (1 / 4 : ℝ) (1 / 2)) :
+    ∫⁻ x, ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖heatSmooth (1 / 2) F x‖ₑ ^ 2 ≤
+      ENNReal.ofReal (2 ^ ((d : ℝ) / 2) * Real.exp 2) *
+        ∫⁻ x, ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖heatSmooth τ F x‖ₑ ^ 2 := by
+  have hτ0 : 0 < τ := by linarith [hτ.1]
+  have hs0 : 0 < 1 / 2 - τ := by linarith [hτ.2]
+  have hsplit : ∀ x, heatSmooth (1 / 2) F x = heatSmooth (1 / 2 - τ) (heatSmooth τ F) x :=
+    fun x => by
+      have h := heatSmooth_add_of_integrable hs0 hτ0 hFm.aestronglyMeasurable x
+        (by rw [show 1 / 2 - τ + τ = 1 / 2 by ring]
+            exact integrable_euclideanHeatKernel_mul_of_weighted hFm.aestronglyMeasurable hF
+              (by norm_num) x)
+      rwa [show 1 / 2 - τ + τ = 1 / 2 by ring] at h
+  have h := lintegral_expWeight_heatSmooth_sq_le hs0 (by linarith [hτ.1])
+    (stronglyMeasurable_heatSmooth hFm τ).aestronglyMeasurable
+  simp only [expWeight, ofReal_sq_eq_enorm_sq] at h
+  simp_rw [hsplit]
+  exact h
+
+/-- **The boundary terms** (AKM.txt 29866-29899, (D.24)): `ρ^{(j)}(1) = ∫ (Φ(1/2) ∗ F) (Φ(1/2) ∗ χ)`
+(`integral_mul_heatSmooth_add_eq`), Hölder's inequality at `t = 1`, and
+`‖Φ(1/2) ∗ F‖ ≤ ‖Φ(τ) ∗ F‖ ≤ C (square function)^{1/2}`: with
+`‖Φ(1/2) ∗ χ‖²_{L²(exp|x|)} ≤ C`,
+`|∫ F Φ(1) ∗ χ| ≤ (2^{d/2} e² 4^{n+1} C)^{1/2} (square function)^{1/2}`. -/
 theorem enorm_integral_mul_heatSmooth_one_le_weighted {F : Vec d → ℝ} (hFm : Measurable F)
     (hF : Integrable (fun x => Real.exp (-euclideanNorm x) * F x ^ 2)) (n : ℕ) {χ : Vec d → ℝ}
     (hχ : Continuous χ) (hcχ : HasCompactSupport χ) {C : ℝ} (hC0 : 0 ≤ C)
-    (hC : ∀ τ : ℝ, 1 / 4 ≤ τ → τ ≤ 1 →
-      ∫⁻ x, ENNReal.ofReal (Real.exp (euclideanNorm x)) * ‖heatSmooth τ χ x‖ₑ ^ 2 ≤
-        ENNReal.ofReal C) :
+    (hC : ∫⁻ x, ENNReal.ofReal (Real.exp (euclideanNorm x)) * ‖heatSmooth (1 / 2) χ x‖ₑ ^ 2 ≤
+      ENNReal.ofReal C) :
     ‖∫ x, F x * heatSmooth 1 χ x‖ₑ ≤
-      ENNReal.ofReal (4 * Real.sqrt (2 ^ n * C)) * heatSquareFunction n F ^ (1 / 2 : ℝ) := by
-  set A := ∫ x, F x * heatSmooth 1 χ x with hA
-  set J := Ioc (1 / 2 : ℝ) (3 / 4) with hJ
-  have hsplit : ∀ t ∈ J, A = ∫ x, heatSmooth t F x * heatSmooth (1 - t) χ x := fun t ht => by
-    have h := integral_mul_heatSmooth_add_eq hFm hF (a := t) (b := 1 - t) (by linarith [ht.1])
-      (by linarith [ht.2]) hχ hcχ
-    rwa [show t + (1 - t) = 1 by ring] at h
-  have hvol : volume J = ENNReal.ofReal (1 / 4) := by
-    rw [hJ, Real.volume_Ioc]
-    norm_num
+      ENNReal.ofReal (Real.sqrt (2 ^ ((d : ℝ) / 2) * Real.exp 2 * 4 ^ (n + 1) * C)) *
+        heatSquareFunction n F ^ (1 / 2 : ℝ) := by
+  have hsplit : ∫ x, F x * heatSmooth 1 χ x =
+      ∫ x, heatSmooth (1 / 2) F x * heatSmooth (1 / 2) χ x := by
+    have h := integral_mul_heatSmooth_add_eq hFm hF (a := 1 / 2) (b := 1 / 2) (by norm_num)
+      (by norm_num) hχ hcχ
+    rwa [show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num] at h
+  obtain ⟨τ, hτ, hτA⟩ := exists_mem_Ioo_le_heatSquareFunction hFm n
+  have hfield := (lintegral_heatSmooth_half_le hFm hF hτ).trans (mul_le_mul' le_rfl hτA)
+  rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)] at hfield
   have hρ : Measurable fun _ : ℝ => (1 : ℝ≥0∞) := measurable_const
   have hG := measurable_heatSmooth_comp hFm (tf := fun t : ℝ => t) measurable_id
-  have hH := measurable_heatSmooth_comp hχ.measurable (tf := fun t : ℝ => 1 - t)
-    (measurable_const.sub measurable_id)
-  have hcs := lintegral_mul_le_weighted (μ := volume.restrict J) hρ hG hH
-  simp only [one_mul] at hcs
-  have hψside : ∫⁻ t in J, ∫⁻ x, ENNReal.ofReal (Real.exp (euclideanNorm x)) *
-      ‖heatSmooth (1 - t) χ x‖ₑ ^ 2 ≤ ENNReal.ofReal C := by
-    calc ∫⁻ t in J, ∫⁻ x, ENNReal.ofReal (Real.exp (euclideanNorm x)) *
-          ‖heatSmooth (1 - t) χ x‖ₑ ^ 2
-        ≤ ∫⁻ t in J, ENNReal.ofReal C :=
-          setLIntegral_mono' measurableSet_Ioc fun t ht =>
-            hC (1 - t) (by linarith [ht.2]) (by linarith [ht.1])
-      _ = ENNReal.ofReal C * ENNReal.ofReal (1 / 4) := by rw [setLIntegral_const, hvol]
-      _ ≤ ENNReal.ofReal C * 1 := by gcongr; exact ENNReal.ofReal_le_one.mpr (by norm_num)
-      _ = ENNReal.ofReal C := mul_one _
-  calc ‖A‖ₑ = 4 * ∫⁻ t in J, ‖A‖ₑ := by
-        rw [setLIntegral_const, hvol, mul_comm, mul_assoc, ← ENNReal.ofReal_ofNat 4,
-          ← ENNReal.ofReal_mul (by norm_num), show (1 / 4 : ℝ) * 4 = 1 by norm_num,
-          ENNReal.ofReal_one, mul_one]
-    _ = 4 * ∫⁻ t in J, ‖∫ x, heatSmooth t F x * heatSmooth (1 - t) χ x‖ₑ := by
-        congr 1
-        exact setLIntegral_congr_fun measurableSet_Ioc fun t ht => by rw [← hsplit t ht]
-    _ ≤ 4 * ∫⁻ t in J, ∫⁻ x, ‖heatSmooth t F x‖ₑ * ‖heatSmooth (1 - t) χ x‖ₑ := by
-        gcongr with t
+  have hH := measurable_heatSmooth_comp hχ.measurable (tf := fun t : ℝ => t) measurable_id
+  have hcs := lintegral_mul_le_weighted (μ := Measure.dirac (1 / 2 : ℝ)) hρ hρ hG hH
+  simp only [ENNReal.one_rpow, one_mul, lintegral_dirac] at hcs
+  calc ‖∫ x, F x * heatSmooth 1 χ x‖ₑ
+      ≤ ∫⁻ x, ‖heatSmooth (1 / 2) F x‖ₑ * ‖heatSmooth (1 / 2) χ x‖ₑ := by
+        rw [hsplit]
         refine (enorm_integral_le_lintegral_enorm _).trans_eq ?_
         simp_rw [enorm_mul]
-    _ ≤ 4 * ((ENNReal.ofReal (2 ^ n) * heatSquareFunction n F) ^ (1 / 2 : ℝ) *
-          ENNReal.ofReal C ^ (1 / 2 : ℝ)) := by
-        gcongr
+    _ ≤ (ENNReal.ofReal (2 ^ ((d : ℝ) / 2) * Real.exp 2 * 4 ^ (n + 1)) *
+          heatSquareFunction n F) ^ (1 / 2 : ℝ) * ENNReal.ofReal C ^ (1 / 2 : ℝ) := by
         refine hcs.trans ?_
         gcongr
-        exact lintegral_boundary_field_le hFm n
-    _ = _ := by
-        rw [rpow_half_mul_ofReal (by positivity) hC0, ← mul_assoc, ← ENNReal.ofReal_ofNat 4,
-          ← ENNReal.ofReal_mul (by norm_num)]
+    _ = _ := by rw [rpow_half_mul_ofReal (by positivity) hC0]
 
-/-- **The remainder**: `∫₀¹ s^n |∫ F Φ(s) ∗ χ| ds ≤ (2^{n+1} C)^{1/2} (square function)^{1/2}` when
-`∫₀¹ s^n ‖Φ(s/2) ∗ χ‖²_{L²(exp|x|)} ds ≤ C`, by `Φ(s) = Φ(s/2) ∗ Φ(s/2)`. -/
+/-- `s^p = (s^n)^{1/2} (s^e)^{1/2}` for `n + e = 2p`: the weights of (D.23). -/
+theorem ofReal_pow_eq_rpow_half_mul {s : ℝ} (hs : 0 ≤ s) {n e p : ℕ} (hp : n + e = 2 * p) :
+    ENNReal.ofReal (s ^ p) =
+      ENNReal.ofReal (s ^ n) ^ (1 / 2 : ℝ) * ENNReal.ofReal (s ^ e) ^ (1 / 2 : ℝ) := by
+  rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num),
+    ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num), ← Real.sqrt_eq_rpow,
+    ← Real.sqrt_eq_rpow, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _), ← Real.sqrt_mul (by positivity),
+    ← pow_add, hp, pow_mul', Real.sqrt_sq (by positivity)]
+
+/-- **The remainder** (AKM.txt 29820-29864, (D.23)): `ρ^{(k)}(s) = ∫ (Φ(s/2) ∗ F) (Φ(s/2) ∗ χ)` and
+Hölder's inequality in `(s, x)` with the weights `s^n` and `s^e`, `n + e = 2p`:
+`∫₀¹ s^p |∫ F Φ(s) ∗ χ| ds ≤ (2^{n+1} C)^{1/2} (square function)^{1/2}` when
+`∫₀¹ s^e ‖Φ(s/2) ∗ χ‖²_{L²(exp|x|)} ds ≤ C`. -/
 theorem lintegral_remainder_le {F : Vec d → ℝ} (hFm : Measurable F)
-    (hF : Integrable (fun x => Real.exp (-euclideanNorm x) * F x ^ 2)) (n : ℕ) {χ : Vec d → ℝ}
+    (hF : Integrable (fun x => Real.exp (-euclideanNorm x) * F x ^ 2)) {n e p : ℕ}
+    (hp : n + e = 2 * p) {χ : Vec d → ℝ}
     (hχ : Continuous χ) (hcχ : HasCompactSupport χ) {C : ℝ} (hC0 : 0 ≤ C)
-    (hC : ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x, ENNReal.ofReal (s ^ n) *
+    (hC : ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x, ENNReal.ofReal (s ^ e) *
       (ENNReal.ofReal (Real.exp (euclideanNorm x)) * ‖heatSmooth (s / 2) χ x‖ₑ ^ 2) ≤
         ENNReal.ofReal C) :
-    ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ n) * ‖∫ x, F x * heatSmooth s χ x‖ₑ ≤
+    ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ p) * ‖∫ x, F x * heatSmooth s χ x‖ₑ ≤
       ENNReal.ofReal (Real.sqrt (2 ^ n * 2 * C)) * heatSquareFunction n F ^ (1 / 2 : ℝ) := by
-  have hρ : Measurable fun s : ℝ => ENNReal.ofReal (s ^ n) :=
+  have hρ₁ : Measurable fun s : ℝ => ENNReal.ofReal (s ^ n) :=
     (measurable_id.pow_const n).ennreal_ofReal
+  have hρ₂ : Measurable fun s : ℝ => ENNReal.ofReal (s ^ e) :=
+    (measurable_id.pow_const e).ennreal_ofReal
   have hG := measurable_heatSmooth_comp hFm (tf := fun s : ℝ => s / 2) (measurable_id.div_const 2)
   have hH := measurable_heatSmooth_comp hχ.measurable (tf := fun s : ℝ => s / 2)
     (measurable_id.div_const 2)
-  have hcs := lintegral_mul_le_weighted (μ := volume.restrict (Ioc (0 : ℝ) 1)) hρ hG hH
-  calc ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ n) * ‖∫ x, F x * heatSmooth s χ x‖ₑ
-      = ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ n) *
+  have hcs := lintegral_mul_le_weighted (μ := volume.restrict (Ioc (0 : ℝ) 1)) hρ₁ hρ₂ hG hH
+  calc ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ p) * ‖∫ x, F x * heatSmooth s χ x‖ₑ
+      = ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ n) ^ (1 / 2 : ℝ) *
+          ENNReal.ofReal (s ^ e) ^ (1 / 2 : ℝ) *
           ‖∫ x, heatSmooth (s / 2) F x * heatSmooth (s / 2) χ x‖ₑ := by
         refine setLIntegral_congr_fun measurableSet_Ioc fun s hs => ?_
         rw [← integral_mul_heatSmooth_add_eq hFm hF (half_pos hs.1) (half_pos hs.1) hχ hcχ,
-          add_halves]
-    _ ≤ ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x, ENNReal.ofReal (s ^ n) *
+          add_halves, ofReal_pow_eq_rpow_half_mul hs.1.le hp]
+    _ ≤ ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ x, ENNReal.ofReal (s ^ n) ^ (1 / 2 : ℝ) *
+          ENNReal.ofReal (s ^ e) ^ (1 / 2 : ℝ) *
           (‖heatSmooth (s / 2) F x‖ₑ * ‖heatSmooth (s / 2) χ x‖ₑ) := by
         gcongr with s
-        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top
+          (ENNReal.rpow_ne_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top)
+          (ENNReal.rpow_ne_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top))]
         gcongr
         refine (enorm_integral_le_lintegral_enorm _).trans_eq ?_
         simp_rw [enorm_mul]
@@ -1126,8 +1256,11 @@ theorem lintegral_remainder_le {F : Vec d → ℝ} (hFm : Measurable F)
 
 /-! ## Remark D.6, (D.26)/(D.28) for `p = 2` and integer orders -/
 
-/-- **The pathwise bound of the pairing**: for a test `ψ` in the unit ball of `H^{n+1}(B_1)`,
-`|∫ F ψ| ≤ C (∫ exp(-|x|) ∫₀¹ t^n (Φ(t) ∗ F)(x)² dt dx)^{1/2}`. -/
+/-- **The pathwise bound of the pairing** (the proof of (D.1), Step 2, localized as in Remark D.6):
+for a test `ψ` in the unit ball of `H^{n+1}(B_1)`,
+`|∫ F ψ| ≤ C (∫ exp(-|x|) ∫₀¹ t^n (Φ(t) ∗ F)(x)² dt dx)^{1/2}`. The Taylor formula (D.21) is of the
+printed order `k` with `k - 1 ≤ α/2 < k`, `α = n + 1` (AKM.txt 29806 prints the fraction `α/2` as
+`2α`, as it prints `t/2` as `2t` in (D.22)), so `k = ⌊(n + 1)/2⌋ + 1`. -/
 theorem ofReal_abs_integral_mul_le_heatSquareFunction (hd : 1 ≤ d) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ F : Vec d → ℝ, Measurable F →
       Integrable (fun x => Real.exp (-euclideanNorm x) * F x ^ 2) →
@@ -1135,32 +1268,26 @@ theorem ofReal_abs_integral_mul_le_heatSquareFunction (hd : 1 ≤ d) (n : ℕ) :
       integerSobolevTestNorm (n + 1) (originBall d 1) ψ ≤ 1 →
       ENNReal.ofReal |∫ x, F x * ψ x| ≤
         ENNReal.ofReal C * heatSquareFunction n F ^ (1 / 2 : ℝ) := by
-  obtain ⟨CR, hCR, hR⟩ := lintegral_remainder_test_le hd n
-  have hB : ∀ k : ℕ, ∃ C : ℝ, 0 ≤ C ∧ (k ≤ n + 1 → ∀ ψ : Vec d → ℝ,
-      IsSpatialTest (originBall d 1) ψ → integerSobolevTestNorm (n + 1) (originBall d 1) ψ ≤ 1 →
-      ∀ τ : ℝ, 1 / 4 ≤ τ → τ ≤ 1 →
-      ∫⁻ x, ENNReal.ofReal (Real.exp (euclideanNorm x)) *
-        ‖heatSmooth τ (iterLaplacian k ψ) x‖ₑ ^ 2 ≤ ENNReal.ofReal C) := fun k => by
-    by_cases hk : k ≤ n + 1
-    · obtain ⟨C, hC0, hC⟩ := lintegral_boundary_test_le hd (n + 1) k hk
-      exact ⟨C, hC0, fun _ => hC⟩
-    · exact ⟨0, le_rfl, fun h => absurd h hk⟩
+  set p := (n + 1) / 2 with hpdef
+  set e := 2 * p - n with hedef
+  have hp : n + e = 2 * p := by omega
+  have he : e + (n + 1) + 1 = 2 * (p + 1) := by omega
+  obtain ⟨CR, hCR, hR⟩ := lintegral_remainder_test_le hd (n + 1) (p + 1) e he
+  have hB := fun k : ℕ => lintegral_boundary_test_le hd (n + 1) k
   choose CB hCB0 hCB using hB
-  refine ⟨(∑ k ∈ Finset.range (n + 1), 4 * Real.sqrt (2 ^ n * CB k)) +
+  set K := 2 ^ ((d : ℝ) / 2) * Real.exp 2 * 4 ^ (n + 1) with hK
+  refine ⟨(∑ k ∈ Finset.range (p + 1), Real.sqrt (K * CB k)) +
     Real.sqrt (2 ^ n * 2 * CR), by positivity, fun F hFm hF ψ hψ hψn => ?_⟩
   have hsupp : ∀ z ∈ tsupport ψ, ‖z‖ ≤ 1 := fun z hz =>
     (norm_lt_one_of_mem_originBall (hψ.2.2 hz)).le
   have hsm := iterLaplacian_smooth hψ.1 hψ.2.1
   rw [integral_mul_heatTaylor hFm.aestronglyMeasurable
-    (integrable_mul_exp_norm_sq_of_weighted hd hFm.aestronglyMeasurable hF) hψ.1 hψ.2.1 hsupp n,
+    (integrable_mul_exp_norm_sq_of_weighted hd hFm.aestronglyMeasurable hF) hψ.1 hψ.2.1 hsupp p,
     ← Real.enorm_eq_ofReal_abs, ENNReal.ofReal_add (by positivity) (by positivity), add_mul]
   refine enorm_sub_le.trans (add_le_add ?_ ?_)
   · refine (enorm_sum_le _ _).trans ?_
     rw [ENNReal.ofReal_sum_of_nonneg (fun k _ => by positivity), Finset.sum_mul]
-    refine Finset.sum_le_sum fun k hk => ?_
-    have hk' : k ≤ n + 1 := by
-      rw [Finset.mem_range] at hk
-      omega
+    refine Finset.sum_le_sum fun k _ => ?_
     rw [enorm_mul]
     have hcoef : ‖(-1 : ℝ) ^ k / (k ! : ℝ)‖ₑ ≤ 1 := by
       rw [Real.enorm_eq_ofReal_abs, abs_div, abs_pow, abs_neg, abs_one, one_pow,
@@ -1168,39 +1295,31 @@ theorem ofReal_abs_integral_mul_le_heatSquareFunction (hd : 1 ≤ d) (n : ℕ) :
       exact div_le_one_of_le₀
         (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero k)) (by positivity)
     calc ‖(-1 : ℝ) ^ k / (k ! : ℝ)‖ₑ * ‖∫ x, F x * heatSmooth 1 (iterLaplacian k ψ) x‖ₑ
-        ≤ 1 * (ENNReal.ofReal (4 * Real.sqrt (2 ^ n * CB k)) *
+        ≤ 1 * (ENNReal.ofReal (Real.sqrt (K * CB k)) *
             heatSquareFunction n F ^ (1 / 2 : ℝ)) :=
           mul_le_mul' hcoef (enorm_integral_mul_heatSmooth_one_le_weighted hFm hF n
-            (hsm k).1.continuous (hsm k).2 (hCB0 k) (hCB k hk' ψ hψ hψn))
+            (hsm k).1.continuous (hsm k).2 (hCB0 k)
+            (hCB k ψ hψ hψn (1 / 2) (by norm_num) (by norm_num)))
       _ = _ := one_mul _
   · rw [intervalIntegral.integral_of_le zero_le_one]
     refine (enorm_integral_le_lintegral_enorm _).trans ?_
-    calc ∫⁻ s in Ioc (0 : ℝ) 1, ‖(-s) ^ n / (n ! : ℝ) *
-          ∫ x, F x * heatSmooth s (iterLaplacian (n + 1) ψ) x‖ₑ
-        ≤ ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ n) *
-            ‖∫ x, F x * heatSmooth s (iterLaplacian (n + 1) ψ) x‖ₑ := by
+    calc ∫⁻ s in Ioc (0 : ℝ) 1, ‖(-s) ^ p / (p ! : ℝ) *
+          ∫ x, F x * heatSmooth s (iterLaplacian (p + 1) ψ) x‖ₑ
+        ≤ ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ p) *
+            ‖∫ x, F x * heatSmooth s (iterLaplacian (p + 1) ψ) x‖ₑ := by
           refine setLIntegral_mono' measurableSet_Ioc fun s hs => ?_
           rw [enorm_mul]
           gcongr
           rw [Real.enorm_eq_ofReal_abs]
           refine ENNReal.ofReal_le_ofReal ?_
           rw [abs_div, abs_pow, abs_neg, abs_of_pos hs.1,
-            abs_of_pos (by positivity : (0 : ℝ) < n !)]
+            abs_of_pos (by positivity : (0 : ℝ) < p !)]
           exact div_le_self (by have := hs.1; positivity)
-            (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero n))
-      _ ≤ _ := lintegral_remainder_le hFm hF n (hsm (n + 1)).1.continuous (hsm (n + 1)).2 hCR
+            (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero p))
+      _ ≤ _ := lintegral_remainder_le hFm hF hp (hsm (p + 1)).1.continuous (hsm (p + 1)).2 hCR
           (hR ψ hψ hψn)
 
-/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29800-29915 (Step 2 of the proof of
-Proposition D.1, which Remark D.6, 30074-30117, follows). The printed proof expands `ρ(t) = ∫ u Φ(t)
-∗ g` by Taylor's formula to the order `k` with `k - 1 ≤ 2α < k` (29806, (D.21)), and bounds the
-boundary terms `ρ^{(j)}(1)` by choosing `τ ∈ [1/4, 1/2]` with `‖u ∗ Φ(τ)‖` at most `C` times the
-square function, the contraction `‖u ∗ Φ(1)‖ ≤ ‖u ∗ Φ(τ)‖` and Young's inequality on the test side
-(D.24). Main instead expands to the order `n + 1` of the norm (`integral_mul_heatTaylor`) and
-averages the split time over `(1/2, 3/4]`, keeping `Φ(1 - t)` on the test side, with no choice of
-`τ` and no contraction. The printed step is correct; rework card rw04.
-
-**Remark D.6, (D.26)/(D.28) for `p = 2` and the integer order `m = n + 1`**: for a field `F`
+/-- **Remark D.6, (D.26)/(D.28) for `p = 2` and the integer order `m = n + 1`**: for a field `F`
 with `∫ exp(-|x|) F(x)² dx < ∞`,
 `‖F‖_{H^{-(n+1)}(B_1)} ≤ C(d, n) (∫ exp(-|x|) ∫₀¹ t^n (Φ(t) ∗ F)(x)² dt dx)^{1/2}`, the norm being
 the normalized one of (0.29). -/
@@ -1237,16 +1356,7 @@ theorem negativeIntegerSobolevNorm_le_heatSquareFunction (hd : 1 ≤ d) (n : ℕ
   gcongr
   exact hC F' hF'm hF' ψ.1 ψ.2.1 ψ.2.2
 
-/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29800-29915 (Step 2 of the proof of
-Proposition D.1, which Remark D.6, 30074-30117, follows). The printed proof expands `ρ(t) = ∫ u Φ(t)
-∗ g` by Taylor's formula to the order `k` with `k - 1 ≤ 2α < k` (29806, (D.21)), and bounds the
-boundary terms `ρ^{(j)}(1)` by choosing `τ ∈ [1/4, 1/2]` with `‖u ∗ Φ(τ)‖` at most `C` times the
-square function, the contraction `‖u ∗ Φ(1)‖ ≤ ‖u ∗ Φ(τ)‖` and Young's inequality on the test side
-(D.24). Main instead expands to the order `n + 1` of the norm (`integral_mul_heatTaylor`) and
-averages the split time over `(1/2, 3/4]`, keeping `Φ(1 - t)` on the test side, with no choice of
-`τ` and no contraction. The printed step is correct; rework card rw04.
-
-**The vector version**: the sum over the components of the `H^{-(n+1)}(B_1)` norms is bounded by
+/-- **The vector version**: the sum over the components of the `H^{-(n+1)}(B_1)` norms is bounded by
 `C ∑_j (∫ exp(-|x|) ∫₀¹ t^n (Φ(t) ∗ G_j)(x)² dt dx)^{1/2}`. -/
 theorem vectorNegativeIntegerSobolevNorm_le_heatSquareFunction (hd : 1 ≤ d) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ G : Vec d → Vec d,
@@ -1261,3 +1371,4 @@ theorem vectorNegativeIntegerSobolevNorm_le_heatSquareFunction (hd : 1 ≤ d) (n
   exact Finset.sum_le_sum fun j _ => hC _ (hGm j) (hG j)
 
 end QSH
+

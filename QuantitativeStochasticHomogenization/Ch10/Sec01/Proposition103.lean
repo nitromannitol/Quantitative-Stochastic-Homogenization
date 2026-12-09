@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch10.Sec01.GeneralCoefficients
 import QuantitativeStochasticHomogenization.Ch01.Sec02SubadditiveQuantity
 import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletEnergyBounds
 import QuantitativeStochasticHomogenization.Ch01.Sec04.HatNegativeSobolev
+import Homogenization.Sobolev.L2Ambient
 
 /-!
 # Proposition 10.3: the variational formulation of a nonsymmetric equation
@@ -19,9 +20,12 @@ form `-∇·g` with `g ∈ L²`, which holds for every `u* ∈ H⁻¹(U)` on a b
 `proposition_10_3` states the equivalence with this nonemptiness as part of the right-hand side;
 `proposition_10_3_of_nonempty` is the printed form, for `u*` in the range of `-∇·` on `L²(U)`.
 
-The proof is the printed one, (10.10)–(10.11), with the direct method replaced by a minimizing
-sequence: the integrand equals `½ (a∇u - g)·s⁻¹(a∇u - g) ≥ (2 max(Λ,1))⁻¹ |a∇u - g|²`, so a
-minimizing sequence `g_n` converges to `a∇u` in `L²(U)` and the equation passes to the limit.
+The proof is the printed one (24487-24488). By the direct method there is a `g` realizing the
+infimum in (10.12) (`exists_representativeDefect_eq_sInf`): the integrand is the quadratic form
+`½ (a∇u - g)·s⁻¹(a∇u - g)`, uniformly convex in `g`, so a minimizing sequence is Cauchy in `L²(U)`;
+its limit is admissible (the constraint `-∇·g = u*` is closed) and realizes the infimum (the
+functional is continuous). The equivalence is then immediate from (10.10) and (10.11): if the
+infimum is `0`, the integrand vanishes a.e. at the minimizer by (10.10), so `g = a∇u` a.e. by (10.11).
 -/
 
 open MeasureTheory Matrix Filter
@@ -178,86 +182,270 @@ theorem representativeDefect_flux (U : Set (Vec d)) (G : Vec d → Vec d) :
   unfold representativeDefect
   simp only [a.linearRepresentative_mulVec_sub_dot, integral_zero]
 
-/-- The `L²` distance to the flux is controlled by the functional:
-`‖a∇u - g‖²_{L²(U)} ≤ 2 max(Λ,1) ∫_U (A(∇u, g, ·) - g·∇u)`. -/
-theorem integral_euclideanSq_le_representativeDefect {U : Set (Vec d)} {G g : Vec d → Vec d}
-    (hG : MemLp G 2 (volume.restrict U)) (hg : MemLp g 2 (volume.restrict U)) :
-    ∫ x in U, euclideanSq ((a x).mulVec (G x) - g x) ≤
-      2 * max Λ 1 * a.representativeDefect U G g := by
-  have hm : 0 < max Λ 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
-  have hh : MemLp (fun x => (a x).mulVec (G x) - g x) 2 (volume.restrict U) :=
-    (a.memLp_mulVec hG).sub hg
-  have hint := a.integrable_linearRepresentative_sub_dot hG hg
-  have hpt : ∀ x, euclideanSq ((a x).mulVec (G x) - g x) ≤
-      2 * max Λ 1 * (linearRepresentative (a x) (G x) (g x) - dot (g x) (G x)) := by
-    intro x
-    have h := a.euclideanSq_le_linearRepresentative_sub_dot x (G x) (g x)
-    have h2 : 0 < 2 * max Λ 1 := by positivity
-    rw [inv_mul_le_iff₀ h2] at h
-    exact h
-  unfold representativeDefect
-  rw [← integral_const_mul]
-  exact integral_mono (integrable_euclideanSq_of_memLp hh) (hint.const_mul _) hpt
+/-- (10.11), the converse half: the integrand vanishes only at `q = a(x) p`. -/
+theorem eq_mulVec_of_linearRepresentative_sub_dot_eq_zero (x p q : Vec d)
+    (h : linearRepresentative (a x) p q - dot q p = 0) : q = (a x).mulVec p := by
+  have h1 := a.euclideanSq_le_linearRepresentative_sub_dot x p q
+  rw [h, ← mul_zero (2 * max Λ 1)⁻¹] at h1
+  have hm : 0 < (2 * max Λ 1)⁻¹ :=
+    inv_pos.2 (mul_pos two_pos (lt_of_lt_of_le one_pos (le_max_right _ _)))
+  have h0 := le_of_mul_le_mul_left h1 hm
+  have hv : (a x).mulVec p - q = 0 := by
+    by_contra hne
+    exact absurd h0 (not_le.2 (euclideanSq_pos_of_ne_zero hne))
+  exact (sub_eq_zero.1 hv).symm
 
-/-- A field `g` with `-∇·g = u*` which is close to the flux in `L²` gives the equation up to an
-error: `|∫_U ∇φ·a∇u - u*(φ)| ≤ (t/2) ∫|∇φ|² + (2t)⁻¹ ‖a∇u - g‖²`. -/
-theorem abs_setIntegral_dot_flux_sub_le {U : Set (Vec d)} {G g Φ : Vec d → Vec d}
+private theorem dot_mulVec_smul_add_smul (M : Mat d) (v w : Vec d) (α β : ℝ) :
+    dot (α • v + β • w) (M.mulVec (α • v + β • w)) =
+      α ^ 2 * dot v (M.mulVec v) + α * β * (dot v (M.mulVec w) + dot w (M.mulVec v)) +
+        β ^ 2 * dot w (M.mulVec w) := by
+  simp only [dot, Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    mul_add, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- The uniform convexity of the integrand of (10.12) in `q` (the parallelogram identity for the
+quadratic form `v ↦ ½ v·s⁻¹v` with its lower bound):
+`(8 max(Λ,1))⁻¹ |q₁ - q₂|² + I(p, (q₁+q₂)/2) ≤ ½ I(p, q₁) + ½ I(p, q₂)`. -/
+theorem linearRepresentative_sub_dot_midpoint (x p q₁ q₂ : Vec d) :
+    (8 * max Λ 1)⁻¹ * euclideanSq (q₁ - q₂) +
+        (linearRepresentative (a x) p ((1 / 2 : ℝ) • (q₁ + q₂)) -
+          dot ((1 / 2 : ℝ) • (q₁ + q₂)) p) ≤
+      (1 / 2) * (linearRepresentative (a x) p q₁ - dot q₁ p) +
+        (1 / 2) * (linearRepresentative (a x) p q₂ - dot q₂ p) := by
+  simp only [a.linearRepresentative_sub_dot_eq]
+  set S := (symmetricPart (a x))⁻¹
+  set v₁ := (a x).mulVec p - q₁
+  set v₂ := (a x).mulVec p - q₂
+  set w : Vec d := (1 / 2 : ℝ) • v₁ + (-(1 / 2) : ℝ) • v₂
+  have hm : (a x).mulVec p - (1 / 2 : ℝ) • (q₁ + q₂) = (1 / 2 : ℝ) • v₁ + (1 / 2 : ℝ) • v₂ := by
+    funext i
+    simp only [v₁, v₂, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  have hE : euclideanSq (q₁ - q₂) = 4 * euclideanSq w := by
+    simp only [euclideanSq, dot, w, v₁, v₂, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  have hw := (a.dot_inv_symmetricPart_bounds x w).1
+  have e1 := dot_mulVec_smul_add_smul S v₁ v₂ (1 / 2) (1 / 2)
+  have e2 := dot_mulVec_smul_add_smul S v₁ v₂ (1 / 2) (-(1 / 2))
+  rw [hm, e1]
+  rw [show w = (1 / 2 : ℝ) • v₁ + (-(1 / 2) : ℝ) • v₂ from rfl, e2] at hw
+  have hk : (8 * max Λ 1)⁻¹ * euclideanSq (q₁ - q₂) = (1 / 2) * ((max Λ 1)⁻¹ * euclideanSq w) := by
+    rw [hE, mul_inv]
+    ring
+  rw [hk]
+  nlinarith [hw]
+
+/-- The continuity of the integrand of (10.12) in `q`, in the form used for the limit of a
+minimizing sequence: `I(p, q) ≤ (1 + t) I(p, q') + (1 + t⁻¹) ½ |q' - q|²` for `t > 0`. -/
+theorem linearRepresentative_sub_dot_le_add (x p q q' : Vec d) {t : ℝ} (ht : 0 < t) :
+    linearRepresentative (a x) p q - dot q p ≤
+      (1 + t) * (linearRepresentative (a x) p q' - dot q' p) +
+        (1 + t⁻¹) * ((1 / 2) * euclideanSq (q' - q)) := by
+  simp only [a.linearRepresentative_sub_dot_eq]
+  set S := (symmetricPart (a x))⁻¹
+  set v := (a x).mulVec p - q'
+  set y := q' - q
+  have hv : (a x).mulVec p - q = (1 : ℝ) • v + (1 : ℝ) • y := by
+    funext i
+    simp only [v, y, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  have e1 := dot_mulVec_smul_add_smul S v y 1 1
+  have e2 := dot_mulVec_smul_add_smul S v y t (-1)
+  have hnn : 0 ≤ dot (t • v + (-1 : ℝ) • y) (S.mulVec (t • v + (-1 : ℝ) • y)) :=
+    le_trans (mul_nonneg (inv_nonneg.2 (le_trans zero_le_one (le_max_right _ _)))
+      (euclideanSq_nonneg _)) (a.dot_inv_symmetricPart_bounds x _).1
+  have hy := (a.dot_inv_symmetricPart_bounds x y).2
+  rw [e2] at hnn
+  rw [hv, e1]
+  have htt : t * (1 + t⁻¹) = t + 1 := by field_simp
+  have key : t * (1 * dot v (S.mulVec v) + (dot v (S.mulVec y) + dot y (S.mulVec v)) +
+      dot y (S.mulVec y)) ≤ t * ((1 + t) * dot v (S.mulVec v) + (1 + t⁻¹) * dot y (S.mulVec y)) := by
+    have : t * ((1 + t) * dot v (S.mulVec v) + (1 + t⁻¹) * dot y (S.mulVec y)) -
+        t * (1 * dot v (S.mulVec v) + (dot v (S.mulVec y) + dot y (S.mulVec v)) +
+          dot y (S.mulVec y)) =
+        t ^ 2 * dot v (S.mulVec v) + t * (-1) * (dot v (S.mulVec y) + dot y (S.mulVec v)) +
+          (-1) ^ 2 * dot y (S.mulVec y) := by
+      rw [mul_add t, ← mul_assoc t (1 + t⁻¹), htt]
+      ring
+    linarith
+  have key' := le_of_mul_le_mul_left key ht
+  have hti : 0 ≤ 1 + t⁻¹ := by positivity
+  have := mul_le_mul_of_nonneg_left hy hti
+  simp only [one_pow, one_mul, mul_one] at key' ⊢
+  nlinarith [key', this]
+
+/-- The midpoint estimate of the integrand, integrated: for `g₁, g₂ ∈ L²(U)`,
+`(8 max(Λ,1))⁻¹ ‖g₁ - g₂‖² + F((g₁+g₂)/2) ≤ ½ F(g₁) + ½ F(g₂)`. -/
+theorem representativeDefect_midpoint {U : Set (Vec d)} {G g₁ g₂ : Vec d → Vec d}
+    (hG : MemLp G 2 (volume.restrict U)) (hg₁ : MemLp g₁ 2 (volume.restrict U))
+    (hg₂ : MemLp g₂ 2 (volume.restrict U)) :
+    (8 * max Λ 1)⁻¹ * (∫ x in U, euclideanSq (g₁ x - g₂ x)) +
+        a.representativeDefect U G (fun x => (1 / 2 : ℝ) • (g₁ x + g₂ x)) ≤
+      (1 / 2) * a.representativeDefect U G g₁ + (1 / 2) * a.representativeDefect U G g₂ := by
+  have hm : MemLp (fun x => (1 / 2 : ℝ) • (g₁ x + g₂ x)) 2 (volume.restrict U) := by
+    have h := (hg₁.add hg₂).const_smul (1 / 2 : ℝ)
+    exact h
+  have i1 : Integrable (fun x => (8 * max Λ 1)⁻¹ * euclideanSq (g₁ x - g₂ x)) (volume.restrict U) :=
+    (integrable_euclideanSq_of_memLp (hg₁.sub hg₂)).const_mul _
+  have i2 := a.integrable_linearRepresentative_sub_dot hG hm
+  have i3 := (a.integrable_linearRepresentative_sub_dot hG hg₁).const_mul (1 / 2 : ℝ)
+  have i4 := (a.integrable_linearRepresentative_sub_dot hG hg₂).const_mul (1 / 2 : ℝ)
+  unfold representativeDefect
+  rw [← integral_const_mul, ← integral_const_mul, ← integral_const_mul, ← integral_add i1 i2,
+    ← integral_add i3 i4]
+  exact integral_mono (i1.add i2) (i3.add i4) fun x =>
+    a.linearRepresentative_sub_dot_midpoint x (G x) (g₁ x) (g₂ x)
+
+/-- The continuity estimate of the integrand, integrated: for `g, g' ∈ L²(U)` and `t > 0`,
+`F(g) ≤ (1 + t) F(g') + (1 + t⁻¹) ½ ‖g' - g‖²`. -/
+theorem representativeDefect_le_add {U : Set (Vec d)} {G g g' : Vec d → Vec d}
     (hG : MemLp G 2 (volume.restrict U)) (hg : MemLp g 2 (volume.restrict U))
-    (hΦ : MemLp Φ 2 (volume.restrict U)) {t : ℝ} (ht : 0 < t) :
-    |(∫ x in U, dot (Φ x) ((a x).mulVec (G x))) - ∫ x in U, dot (Φ x) (g x)| ≤
-      t / 2 * (∫ x in U, euclideanSq (Φ x)) +
-        (2 * t)⁻¹ * ∫ x in U, euclideanSq ((a x).mulVec (G x) - g x) := by
-  have hF := a.memLp_mulVec hG
-  have hh : MemLp (fun x => (a x).mulVec (G x) - g x) 2 (volume.restrict U) := hF.sub hg
-  have i1 : Integrable (fun x => dot (Φ x) ((a x).mulVec (G x))) (volume.restrict U) :=
-    integrable_finsetSum _ fun i _ => (hΦ.eval i).integrable_mul (hF.eval i)
-  have i2 : Integrable (fun x => dot (Φ x) (g x)) (volume.restrict U) :=
+    (hg' : MemLp g' 2 (volume.restrict U)) {t : ℝ} (ht : 0 < t) :
+    a.representativeDefect U G g ≤
+      (1 + t) * a.representativeDefect U G g' +
+        (1 + t⁻¹) * ((1 / 2) * ∫ x in U, euclideanSq (g' x - g x)) := by
+  have i1 := a.integrable_linearRepresentative_sub_dot hG hg
+  have i2 := (a.integrable_linearRepresentative_sub_dot hG hg').const_mul (1 + t)
+  have i3 : Integrable (fun x => (1 + t⁻¹) * ((1 / 2) * euclideanSq (g' x - g x)))
+      (volume.restrict U) :=
+    ((integrable_euclideanSq_of_memLp (hg'.sub hg)).const_mul _).const_mul _
+  unfold representativeDefect
+  rw [← integral_const_mul, ← integral_const_mul, ← integral_const_mul, ← integral_add i2 i3]
+  exact integral_mono i1 (i2.add i3) fun x =>
+    a.linearRepresentative_sub_dot_le_add x (G x) (g x) (g' x) ht
+
+/-- `-∇·g = u*` is preserved by the midpoint of two admissible fields. -/
+theorem isNegDivergenceOn_midpoint {U : Set (Vec d)} {g₁ g₂ : Vec d → Vec d}
+    {ustar : (Vec d → ℝ) → (Vec d → Vec d) → ℝ}
+    (hg₁ : MemLp g₁ 2 (volume.restrict U)) (hg₂ : MemLp g₂ 2 (volume.restrict U))
+    (hd₁ : IsNegDivergenceOn U g₁ ustar) (hd₂ : IsNegDivergenceOn U g₂ ustar) :
+    IsNegDivergenceOn U (fun x => (1 / 2 : ℝ) • (g₁ x + g₂ x)) ustar := by
+  intro φ Φ hφ
+  have hΦ : MemLp Φ 2 (volume.restrict U) := hφ.2.1
+  have hint : ∀ g : Vec d → Vec d, MemLp g 2 (volume.restrict U) →
+      Integrable (fun x => dot (Φ x) (g x)) (volume.restrict U) := fun g hg =>
     integrable_finsetSum _ fun i _ => (hΦ.eval i).integrable_mul (hg.eval i)
-  have i3 : Integrable (fun x => dot (Φ x) ((a x).mulVec (G x) - g x)) (volume.restrict U) :=
-    integrable_finsetSum _ fun i _ => (hΦ.eval i).integrable_mul (hh.eval i)
-  have hsub : (∫ x in U, dot (Φ x) ((a x).mulVec (G x))) - ∫ x in U, dot (Φ x) (g x) =
-      ∫ x in U, dot (Φ x) ((a x).mulVec (G x) - g x) := by
-    rw [← integral_sub i1 i2]
-    congr 1
+  have e : (fun x => dot (Φ x) ((1 / 2 : ℝ) • (g₁ x + g₂ x))) =
+      fun x => (1 / 2 : ℝ) * dot (Φ x) (g₁ x) + (1 / 2 : ℝ) * dot (Φ x) (g₂ x) := by
     funext x
-    simp only [dot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-  rw [hsub]
-  have hyoung : ∀ x, |dot (Φ x) ((a x).mulVec (G x) - g x)| ≤
-      t / 2 * euclideanSq (Φ x) + (2 * t)⁻¹ * euclideanSq ((a x).mulVec (G x) - g x) := by
-    intro x
-    set v := Φ x
-    set w := (a x).mulVec (G x) - g x
-    have hcs := dot_le_euclideanNorm_mul v w
-    have hcs' := dot_le_euclideanNorm_mul (-v) w
-    have hneg : dot (-v) w = -dot v w := by simp [dot]
-    rw [hneg] at hcs'
-    have hnv : euclideanNorm (-v) = euclideanNorm v := by
-      simp [euclideanNorm, euclideanSq, dot]
-    rw [hnv] at hcs'
-    have hprod : euclideanNorm v * euclideanNorm w ≤ t / 2 * euclideanSq v + (2 * t)⁻¹ * euclideanSq w := by
-      rw [← euclideanNorm_mul_self v, ← euclideanNorm_mul_self w]
-      have hnv0 := euclideanNorm_nonneg v
-      have hnw0 := euclideanNorm_nonneg w
-      have key : 0 ≤ (t * euclideanNorm v - euclideanNorm w) ^ 2 := sq_nonneg _
-      have h2t : 0 < 2 * t := by positivity
-      rw [show t / 2 * (euclideanNorm v * euclideanNorm v) + (2 * t)⁻¹ * (euclideanNorm w * euclideanNorm w)
-          = ((t * euclideanNorm v) ^ 2 + euclideanNorm w ^ 2) / (2 * t) by field_simp]
-      rw [le_div_iff₀ h2t]
-      nlinarith
-    rw [abs_le]
-    constructor <;> linarith
-  calc |∫ x in U, dot (Φ x) ((a x).mulVec (G x) - g x)|
-      ≤ ∫ x in U, |dot (Φ x) ((a x).mulVec (G x) - g x)| := abs_integral_le_integral_abs
-    _ ≤ ∫ x in U, (t / 2 * euclideanSq (Φ x) +
-          (2 * t)⁻¹ * euclideanSq ((a x).mulVec (G x) - g x)) :=
-        integral_mono i3.abs
-          (((integrable_euclideanSq_of_memLp hΦ).const_mul _).add
-            ((integrable_euclideanSq_of_memLp hh).const_mul _)) hyoung
-    _ = t / 2 * (∫ x in U, euclideanSq (Φ x)) +
-          (2 * t)⁻¹ * ∫ x in U, euclideanSq ((a x).mulVec (G x) - g x) := by
-        rw [integral_add ((integrable_euclideanSq_of_memLp hΦ).const_mul _)
-          ((integrable_euclideanSq_of_memLp hh).const_mul _), integral_const_mul,
-          integral_const_mul]
+    simp only [dot, Pi.smul_apply, Pi.add_apply, smul_eq_mul, Finset.mul_sum,
+      ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  show ∫ x in U, dot (Φ x) ((1 / 2 : ℝ) • (g₁ x + g₂ x)) = ustar φ Φ
+  rw [e, integral_add ((hint g₁ hg₁).const_mul _) ((hint g₂ hg₂).const_mul _), integral_const_mul,
+    integral_const_mul, hd₁ φ Φ hφ, hd₂ φ Φ hφ]
+  ring
+
+/-- **The direct method** (24487): "there exists a `g` realizing the infimum in (10.12)". If the
+set of (10.12) is nonempty, a minimizing sequence is Cauchy in `L²(U)` by the uniform convexity of
+the functional (`representativeDefect_midpoint`); its limit `g` in the complete space `L²(U)` is
+admissible, since `g ↦ ∫_U ∇φ·g` is continuous, and realizes the infimum, since the functional is
+continuous on `L²(U)` (`representativeDefect_le_add`). -/
+theorem exists_representativeDefect_eq_sInf {U : Set (Vec d)} {G : Vec d → Vec d}
+    (hG : MemLp G 2 (volume.restrict U)) (ustar : (Vec d → ℝ) → (Vec d → Vec d) → ℝ)
+    (hne : (a.representativeDefectSet U G ustar).Nonempty) :
+    ∃ g : Vec d → Vec d, MemLp g 2 (volume.restrict U) ∧ IsNegDivergenceOn U g ustar ∧
+      a.representativeDefect U G g = sInf (a.representativeDefectSet U G ustar) := by
+  set m := sInf (a.representativeDefectSet U G ustar) with hm
+  have hbdd : BddBelow (a.representativeDefectSet U G ustar) := by
+    refine ⟨0, ?_⟩
+    rintro E ⟨g, -, -, rfl⟩
+    exact a.representativeDefect_nonneg U G g
+  have hm0 : 0 ≤ m := le_csInf hne (by
+    rintro E ⟨g, -, -, rfl⟩
+    exact a.representativeDefect_nonneg U G g)
+  have hle : ∀ g : Vec d → Vec d, MemLp g 2 (volume.restrict U) → IsNegDivergenceOn U g ustar →
+      m ≤ a.representativeDefect U G g := fun g hg hd => csInf_le hbdd ⟨g, hg, hd, rfl⟩
+  have hM : 0 < max Λ 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+  -- a minimizing sequence
+  have hseq : ∀ n : ℕ, ∃ g : Vec d → Vec d, MemLp g 2 (volume.restrict U) ∧
+      IsNegDivergenceOn U g ustar ∧ a.representativeDefect U G g < m + 1 / ((n : ℝ) + 1) := by
+    intro n
+    have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    obtain ⟨E, ⟨g, hg, hd, rfl⟩, hE⟩ := exists_lt_of_csInf_lt hne (by linarith : m < m + 1 / ((n : ℝ) + 1))
+    exact ⟨g, hg, hd, hE⟩
+  choose g hg hd hgm using hseq
+  -- the sequence in the Hilbert space `L²(U; ℝ^d)`
+  let X : ℕ → _root_.Homogenization.HilbertVectorL2 U := fun n => _root_.Homogenization.toHilbertVectorL2OfVecField (hg n)
+  have hXn : ∀ n, X n = _root_.Homogenization.toHilbertVectorL2OfVecField (hg n) := fun n => rfl
+  have hnorm : ∀ {f : Vec d → Vec d} (hf : MemLp f 2 (volume.restrict U)),
+      ‖_root_.Homogenization.toHilbertVectorL2OfVecField hf‖ ^ 2 = ∫ x in U, euclideanSq (f x) := by
+    intro f hf
+    rw [← real_inner_self_eq_norm_sq, _root_.Homogenization.inner_toHilbertVectorL2OfVecField_eq_integral]
+    rfl
+  -- it is Cauchy, by the uniform convexity
+  have hcau : CauchySeq X := by
+    refine cauchySeq_of_le_tendsto_0 (fun N : ℕ => Real.sqrt (8 * max Λ 1 * (1 / ((N : ℝ) + 1))))
+      (fun n k N hn hk => ?_) ?_
+    · have h1 := a.representativeDefect_midpoint hG (hg n) (hg k)
+      have h2 := hle (fun x => (1 / 2 : ℝ) • (g n x + g k x))
+        (by have h := ((hg n).add (hg k)).const_smul (1 / 2 : ℝ); exact h)
+        (isNegDivergenceOn_midpoint (hg n) (hg k) (hd n) (hd k))
+      have hN : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+      have hn' : 1 / ((n : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) :=
+        one_div_le_one_div_of_le hN (by have := (Nat.cast_le (α := ℝ)).2 hn; linarith)
+      have hk' : 1 / ((k : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) :=
+        one_div_le_one_div_of_le hN (by have := (Nat.cast_le (α := ℝ)).2 hk; linarith)
+      have h3 : (8 * max Λ 1)⁻¹ * (∫ x in U, euclideanSq (g n x - g k x)) ≤ 1 / ((N : ℝ) + 1) := by
+        linarith [hgm n, hgm k]
+      rw [inv_mul_le_iff₀ (by positivity)] at h3
+      have h4 : ‖X n - X k‖ ^ 2 = ∫ x in U, euclideanSq (g n x - g k x) := by
+        rw [hXn, hXn, ← _root_.Homogenization.toHilbertVectorL2OfVecField_sub (hg n) (hg k), hnorm]
+        rfl
+      rw [dist_eq_norm]
+      exact (le_abs_self _).trans (Real.abs_le_sqrt (by rw [h4]; exact h3))
+    · have := (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (8 * max Λ 1)).sqrt
+      simpa using this
+  -- its limit `L` and a representative `f` of `L`
+  obtain ⟨L, hL⟩ := cauchySeq_tendsto_of_complete hcau
+  set f : Vec d → Vec d := ⇑(_root_.Homogenization.hilbertVectorL2ToVectorL2 L) with hfdef
+  have hf : MemLp f 2 (volume.restrict U) := Lp.memLp _
+  have hfL : _root_.Homogenization.toHilbertVectorL2OfVecField hf = L := by
+    rw [← _root_.Homogenization.vectorL2ToHilbertVectorL2_toVectorL2 hf]
+    have : _root_.Homogenization.toVectorL2 hf = _root_.Homogenization.hilbertVectorL2ToVectorL2 L := Lp.toLp_coeFn _ hf
+    rw [this, _root_.Homogenization.vectorL2ToHilbertVectorL2_hilbertVectorL2ToVectorL2]
+  have hconv : Tendsto (fun n => ‖X n - L‖) atTop (𝓝 0) := tendsto_iff_norm_sub_tendsto_zero.1 hL
+  have hsqn : ∀ n, ∫ x in U, euclideanSq (g n x - f x) = ‖X n - L‖ ^ 2 := by
+    intro n
+    rw [← hfL, hXn, ← _root_.Homogenization.toHilbertVectorL2OfVecField_sub (hg n) hf, hnorm]
+    rfl
+  -- the limit is admissible: `g ↦ ∫_U ∇φ·g` is continuous on `L²(U)`
+  have hdf : IsNegDivergenceOn U f ustar := by
+    intro φ Φ hφ
+    have hΦ : MemLp Φ 2 (volume.restrict U) := hφ.2.1
+    have h1 : ∀ n, inner ℝ (_root_.Homogenization.toHilbertVectorL2OfVecField hΦ) (X n) = ustar φ Φ := by
+      intro n
+      rw [hXn, _root_.Homogenization.inner_toHilbertVectorL2OfVecField_eq_integral]
+      exact hd n φ Φ hφ
+    have h2 : Tendsto (fun n => inner ℝ (_root_.Homogenization.toHilbertVectorL2OfVecField hΦ) (X n)) atTop
+        (𝓝 (inner ℝ (_root_.Homogenization.toHilbertVectorL2OfVecField hΦ) L)) := tendsto_const_nhds.inner hL
+    simp only [h1] at h2
+    have h3 := tendsto_nhds_unique h2 tendsto_const_nhds
+    rw [← hfL, _root_.Homogenization.inner_toHilbertVectorL2OfVecField_eq_integral] at h3
+    exact h3
+  -- the limit realizes the infimum: the functional is continuous on `L²(U)`
+  have hup : ∀ t : ℝ, 0 < t → a.representativeDefect U G f ≤ (1 + t) * m := by
+    intro t ht
+    have hT : Tendsto (fun n : ℕ => (1 + t) * (m + 1 / ((n : ℝ) + 1)) +
+        (1 + t⁻¹) * ((1 / 2) * ‖X n - L‖ ^ 2)) atTop
+        (𝓝 ((1 + t) * (m + 0) + (1 + t⁻¹) * ((1 / 2) * 0 ^ 2))) :=
+      ((tendsto_const_nhds.add tendsto_one_div_add_atTop_nhds_zero_nat).const_mul _).add
+        (((hconv.pow 2).const_mul _).const_mul _)
+    rw [show (1 + t) * (m + 0) + (1 + t⁻¹) * ((1 / 2) * (0 : ℝ) ^ 2) = (1 + t) * m by ring] at hT
+    refine ge_of_tendsto' hT fun n => ?_
+    have h := a.representativeDefect_le_add hG hf (hg n) ht
+    rw [hsqn n] at h
+    exact h.trans (add_le_add (mul_le_mul_of_nonneg_left (hgm n).le (by linarith : (0 : ℝ) ≤ 1 + t)) le_rfl)
+  refine ⟨f, hf, hdf, le_antisymm ?_ (hle f hf hdf)⟩
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  have ht : 0 < ε / (m + 1) := by positivity
+  have htm : ε / (m + 1) * m ≤ ε := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    nlinarith
+  calc a.representativeDefect U G f ≤ (1 + ε / (m + 1)) * m := hup _ ht
+    _ = m + ε / (m + 1) * m := by ring
+    _ ≤ m + ε := by linarith
 
 /-- **Proposition 10.3, attainment**: if `u` solves `-∇·(a∇u) = u*`, then `g = a∇u` is admissible
 in (10.12), the functional vanishes there, and this value is the infimum. -/
@@ -277,9 +465,7 @@ theorem proposition_10_3_attained (U : Set (Vec d)) {u : Vec d → ℝ} {G : Vec
   · rintro E ⟨g, -, -, rfl⟩
     exact a.representativeDefect_nonneg U G g
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the direct method (a minimizer `g` of (10.12)), then (10.10) and (10.11) at it (AKM 24474-24488) replaced by a minimizing sequence and a quantitative form of (10.11) converging to `a∇u` in `L²(U)`; the printed step is correct.
-
-**Proposition 10.3**: `u ∈ H¹(U)` solves `-∇·(a∇u) = u*` in `U` if and only if the set of
+/-- **Proposition 10.3**: `u ∈ H¹(U)` solves `-∇·(a∇u) = u*` in `U` if and only if the set of
 (10.12) is nonempty and its infimum is `0`. In this case the infimum is attained at `g = a∇u`
 (`proposition_10_3_attained`). -/
 theorem proposition_10_3 (U : Set (Vec d)) {u : Vec d → ℝ} {G : Vec d → Vec d}
@@ -292,55 +478,21 @@ theorem proposition_10_3 (U : Set (Vec d)) {u : Vec d → ℝ} {G : Vec d → Ve
     obtain ⟨hmem, -, hinf⟩ := a.proposition_10_3_attained U hu ustar hsol
     exact ⟨⟨0, hmem⟩, hinf⟩
   · rintro ⟨hne, hinf⟩ φ Φ hφ
+    -- the direct method: a `g` realizing the infimum in (10.12) (24487)
+    obtain ⟨g, hg, hdiv, hgmin⟩ := a.exists_representativeDefect_eq_sInf hu.2.1 ustar hne
+    rw [hinf] at hgmin
+    -- (10.10): the integrand is nonnegative and its integral is `0`, so it vanishes a.e.
+    have hae : (fun x => linearRepresentative (a x) (G x) (g x) - dot (g x) (G x))
+        =ᵐ[volume.restrict U] 0 :=
+      (integral_eq_zero_iff_of_nonneg
+        (fun x => a.linearRepresentative_sub_dot_nonneg x (G x) (g x))
+        (a.integrable_linearRepresentative_sub_dot hu.2.1 hg)).1 hgmin
+    -- (10.11): so `g = a∇u` a.e. in `U`, and `-∇·(a∇u) = -∇·g = u*`
+    have hgeq : ∀ᵐ x ∂(volume.restrict U), g x = (a x).mulVec (G x) :=
+      hae.mono fun x hx => a.eq_mulVec_of_linearRepresentative_sub_dot_eq_zero x (G x) (g x) hx
     show ∫ x in U, dot (Φ x) ((a x).mulVec (G x)) = ustar φ Φ
-    have hG := hu.2.1
-    have hΦ := hφ.2.1
-    have hm : 0 < max Λ 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
-    have hbdd : BddBelow (a.representativeDefectSet U G ustar) := by
-      refine ⟨0, ?_⟩
-      rintro E ⟨g, -, -, rfl⟩
-      exact a.representativeDefect_nonneg U G g
-    obtain ⟨K, hKdef⟩ : ∃ K, K = ∫ x in U, euclideanSq (Φ x) := ⟨_, rfl⟩
-    have hK : 0 ≤ K := by
-      rw [hKdef]
-      exact setIntegral_nonneg_of_ae_restrict (Eventually.of_forall fun x => euclideanSq_nonneg _)
-    -- for every `t > 0` the defect of the equation is at most `t (K/2 + max(Λ,1))`
-    have hsmall : ∀ t : ℝ, 0 < t →
-        |(∫ x in U, dot (Φ x) ((a x).mulVec (G x))) - ustar φ Φ| ≤ t * (K / 2 + max Λ 1) := by
-      intro t ht
-      have hlt : sInf (a.representativeDefectSet U G ustar) < t ^ 2 := by
-        rw [hinf]; positivity
-      obtain ⟨E, ⟨g, hg, hdiv, rfl⟩, hE⟩ := exists_lt_of_csInf_lt hne hlt
-      have hdist := a.integral_euclideanSq_le_representativeDefect hG hg
-      have herr := a.abs_setIntegral_dot_flux_sub_le hG hg hΦ ht
-      rw [hdiv φ Φ hφ, ← hKdef] at herr
-      have h2t : 0 < 2 * t := by positivity
-      have hbound : (2 * t)⁻¹ * ∫ x in U, euclideanSq ((a x).mulVec (G x) - g x) ≤
-          t * max Λ 1 := by
-        have hdef := a.representativeDefect_nonneg U G g
-        calc (2 * t)⁻¹ * ∫ x in U, euclideanSq ((a x).mulVec (G x) - g x)
-            ≤ (2 * t)⁻¹ * (2 * max Λ 1 * a.representativeDefect U G g) :=
-              mul_le_mul_of_nonneg_left hdist (inv_nonneg.2 h2t.le)
-          _ ≤ (2 * t)⁻¹ * (2 * max Λ 1 * t ^ 2) := by
-              apply mul_le_mul_of_nonneg_left _ (inv_nonneg.2 h2t.le)
-              exact mul_le_mul_of_nonneg_left hE.le (by positivity)
-          _ = t * max Λ 1 := by field_simp
-      calc |(∫ x in U, dot (Φ x) ((a x).mulVec (G x))) - ustar φ Φ|
-          ≤ t / 2 * K + (2 * t)⁻¹ * ∫ x in U, euclideanSq ((a x).mulVec (G x) - g x) := herr
-        _ ≤ t / 2 * K + t * max Λ 1 := by linarith
-        _ = t * (K / 2 + max Λ 1) := by ring
-    have hC : 0 < K / 2 + max Λ 1 := by positivity
-    have habs : |(∫ x in U, dot (Φ x) ((a x).mulVec (G x))) - ustar φ Φ| = 0 := by
-      refine le_antisymm ?_ (abs_nonneg _)
-      by_contra hpos
-      have hpos := not_le.mp hpos
-      have h := hsmall (|(∫ x in U, dot (Φ x) ((a x).mulVec (G x))) - ustar φ Φ| /
-        (2 * (K / 2 + max Λ 1))) (by positivity)
-      have : |(∫ x in U, dot (Φ x) ((a x).mulVec (G x))) - ustar φ Φ| / (2 * (K / 2 + max Λ 1)) *
-          (K / 2 + max Λ 1) = |(∫ x in U, dot (Φ x) ((a x).mulVec (G x))) - ustar φ Φ| / 2 := by
-        field_simp
-      linarith
-    linarith [abs_eq_zero.mp habs]
+    rw [← hdiv φ Φ hφ]
+    exact integral_congr_ae (hgeq.mono fun x hx => congrArg (dot (Φ x)) hx.symm)
 
 /-- **Proposition 10.3, as printed**: when the set of (10.12) is nonempty (that is, `u* = -∇·g₀`
 for some `g₀ ∈ L²(U)`, as for every `u* ∈ H⁻¹(U)` on a bounded domain), `u ∈ H¹(U)` solves

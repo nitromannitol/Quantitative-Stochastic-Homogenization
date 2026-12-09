@@ -86,21 +86,21 @@ declaration and module. By chapter:
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 10 | 1 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
+| 3 | Regularity on Large Scales | 23 | 10 | 2 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 7 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
-| 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
+| 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | A | The `O_s` Notation | 10 | 10 | 0 |
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
-| E | Parabolic Green Functions | 7 | 1 | 5 |
-| | **Total** | **226** | **136** | **38** |
+| E | Parabolic Green Functions | 7 | 4 | 3 |
+| | **Total** | **226** | **141** | **54** |
 
 **Proved.**
 

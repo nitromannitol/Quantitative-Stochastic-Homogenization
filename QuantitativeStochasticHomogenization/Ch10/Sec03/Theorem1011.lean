@@ -21,7 +21,7 @@ Chapter 10, Section 10.3, proof of Theorem 10.11: the decay `E J(□_n, X, ĀX) 
   `Σ_α J(□_n, e_α, Ā e_α)` (`exists_abs_blockJ_sub_effectiveBlockJ_le`): the comparison of
   `JComparison.lean` for the ellipticity constant `max Λ C`, the field being viewed as a field with
   that constant (`relaxEllipticity`), and the trace bound for the nonnegative quadratic form
-  `X ↦ J(U, X, Ā X)` (`blockJ_effective_le_sum_basis`).
+  `X ↦ J(U, X, Ā X)` (`blockJ_effective_le_sum_basis`); these two are in `ExpectedDecay.lean`.
 * Concentration (Lemma A.7): the subadditivity of `J` along the triadic partition of a cube
   (`blockJ_cube_le_sum`) and `osBound_blockJ_triadicCube_sub_two`:
   `J(□_{n+m+1}, X, X*) ≤ 2 E J(□_n, X, X*) + O_1(K 3^{-md})`.
@@ -58,21 +58,6 @@ def theorem_10_11_statement (d : ℕ) (Λ : ℝ) : Prop :=
         OsBound P (fun a => |a.blockJ (triadicCube d n) X Xs - effectiveBlockJ P X Xs| -
           C * (3 : ℝ) ^ (-((n : ℝ) * α * ((d : ℝ) - s)))) 1 (C * (3 : ℝ) ^ (-((n : ℝ) * s)))
 
-/-! ## Fields with a larger ellipticity constant -/
-
-/-- A field of `Ω(Λ)` is a field of `Ω(Λ')` for `Λ ≤ Λ'`: the same coefficients. -/
-def GeneralCoefficientField.relaxEllipticity {Λ' : ℝ} (h : Λ ≤ Λ')
-    (a : GeneralCoefficientField d Λ) : GeneralCoefficientField d Λ' where
-  field := a.field
-  aestronglyMeasurable := a.aestronglyMeasurable
-  elliptic := fun x ξ => ⟨(a.elliptic x ξ).1,
-    (a.elliptic x ξ).2.trans (mul_le_mul_of_nonneg_right h (Real.sqrt_nonneg _))⟩
-
-theorem GeneralCoefficientField.relaxEllipticity_doubleJ {Λ' : ℝ} (h : Λ ≤ Λ')
-    (a : GeneralCoefficientField d Λ) (U : Set (Vec d)) (p q qs ps : Vec d) :
-    (a.relaxEllipticity h).doubleJ U p q qs ps = a.doubleJ U p q qs ps :=
-  rfl
-
 /-! ## The quadratic form `X ↦ J(U, X, ĀX)` -/
 
 theorem GeneralCoefficientField.blockJ_smul_smul (a : GeneralCoefficientField d Λ) (D : Domain d)
@@ -81,63 +66,6 @@ theorem GeneralCoefficientField.blockJ_smul_smul (a : GeneralCoefficientField d 
   rw [a.blockJ_eq_blockQuad D, a.blockJ_eq_blockQuad D, blockQuad_smul, blockQuad_smul,
     blockVecDot_smul_left, blockVecDot_smul_right]
   ring
-
-/-- **The trace bound**: for a symmetric `Ā`, the nonnegative quadratic form `X ↦ J(D, X, ĀX)`
-satisfies `J(D, X, ĀX) ≤ |X|² Σ_α J(D, e_α, Ā e_α)`. -/
-theorem GeneralCoefficientField.blockJ_effective_le_sum_basis (a : GeneralCoefficientField d Λ)
-    (D : Domain d) {Ab : BlockMat d} (hAb : IsSymmetricBlockMat Ab) {X : BlockVec d}
-    (hX : blockVecDot X X ≤ 1) :
-    a.blockJ (D : Set (Vec d)) X (blockMatVecMul Ab X) ≤
-      ∑ α, a.blockJ (D : Set (Vec d)) (blockBasis α) (blockMatVecMul Ab (blockBasis α)) := by
-  have hA := isSymm_toFullBlockMat_of_isSymmetricBlockMat (a.isSymmetricBlockMat_coarseMatrix D)
-  have hB := isSymm_toFullBlockMat_of_isSymmetricBlockMat (a.isSymmetricBlockMat_coarseStarInv D)
-  have hC := isSymm_toFullBlockMat_of_isSymmetricBlockMat hAb
-  have hCBC :
-      (toFullBlockMat Ab * toFullBlockMat (a.coarseStarInv D) * toFullBlockMat Ab).IsSymm := by
-    unfold Matrix.IsSymm
-    rw [Matrix.transpose_mul, Matrix.transpose_mul, hC.eq, hB.eq, Matrix.mul_assoc]
-  have hdot : ∀ y w : BlockCoord d → ℝ,
-      dotProduct y (Matrix.mulVec (toFullBlockMat Ab) w) =
-        dotProduct (Matrix.mulVec (toFullBlockMat Ab) y) w := by
-    intro y w
-    have h := Matrix.vecMul_transpose (toFullBlockMat Ab) y
-    rw [hC.eq] at h
-    rw [Matrix.dotProduct_mulVec, h]
-  have hquad : ∀ (N : BlockMat d) (Y : BlockVec d), blockVecDot Y (blockMatVecMul N Y) =
-      dotProduct (toFullBlockVec Y) (Matrix.mulVec (toFullBlockMat N) (toFullBlockVec Y)) := by
-    intro N Y
-    rw [← dotProduct_toFullBlockVec, toFullBlockVec_blockMatVecMul]
-  obtain ⟨M, hMdef⟩ : ∃ M : BlockMat d, M = ofFullBlockMat ((1 / 2 : ℝ) •
-      toFullBlockMat (a.coarseMatrix D) + (1 / 2 : ℝ) • (toFullBlockMat Ab *
-        toFullBlockMat (a.coarseStarInv D) * toFullBlockMat Ab) - toFullBlockMat Ab) := ⟨_, rfl⟩
-  have hMf : toFullBlockMat M = (1 / 2 : ℝ) • toFullBlockMat (a.coarseMatrix D) +
-      (1 / 2 : ℝ) • (toFullBlockMat Ab * toFullBlockMat (a.coarseStarInv D) * toFullBlockMat Ab) -
-        toFullBlockMat Ab := by
-    rw [hMdef, toFullBlockMat_ofFullBlockMat]
-  have hMsym : IsSymmetricBlockMat M := by
-    rw [hMdef]
-    exact isSymmetricBlockMat_of_isSymm (((hA.smul _).add (hCBC.smul _)).sub hC)
-  have hq : ∀ Y : BlockVec d,
-      blockVecDot Y (blockMatVecMul M Y) = a.blockJ (D : Set (Vec d)) Y (blockMatVecMul Ab Y) := by
-    intro Y
-    rw [a.blockJ_eq_blockQuad D, hquad M Y, hquad (a.coarseMatrix D) Y,
-      hquad (a.coarseStarInv D) (blockMatVecMul Ab Y),
-      ← dotProduct_toFullBlockVec Y (blockMatVecMul Ab Y), toFullBlockVec_blockMatVecMul Ab Y,
-      hMf]
-    simp only [Matrix.sub_mulVec, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_sub,
-      dotProduct_add, dotProduct_smul, smul_eq_mul, ← Matrix.mulVec_mulVec]
-    rw [hdot (toFullBlockVec Y)
-      (Matrix.mulVec (toFullBlockMat (a.coarseStarInv D))
-        (Matrix.mulVec (toFullBlockMat Ab) (toFullBlockVec Y)))]
-  have h0 : ∀ Y : BlockVec d, 0 ≤ blockVecDot Y (blockMatVecMul M Y) := fun Y => by
-    rw [hq Y]
-    exact a.blockJ_nonneg D Y _
-  have h := quad_le_sum_basis hMsym h0 X
-  simp only [hq] at h
-  have hS : 0 ≤ ∑ α, a.blockJ (D : Set (Vec d)) (blockBasis α)
-      (blockMatVecMul Ab (blockBasis α)) :=
-    Finset.sum_nonneg fun α _ => a.blockJ_nonneg D _ _
-  exact h.trans (mul_le_of_le_one_left hS hX)
 
 /-- The trace `Σ_α J(□_n, e_α, Ā e_α)` over the basis of `ℝ^{2d}`. -/
 def blockTraceJ (P : Measure (GeneralCoefficientField d Λ)) (a : GeneralCoefficientField d Λ)
@@ -627,9 +555,7 @@ theorem theorem_10_11_of_expected_decay (d : ℕ) (Λ : ℝ) :
     exact (hmain.of_le (measurable_abs_blockJ_sub_const n X Xs _
       (C * (3 : ℝ) ^ (-((n : ℝ) * α * η)))) (fun a => sub_le_sub_left hA _)).mono_scale hθ
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the passage to the limit matrix: `τ_n ≤ C3^{-nα}`, (2.44) makes `Ā_n` converge to `Ã`, (2.46) and (2.56) give (2.63) for `Ã`, Lemma 10.12 identifies `Ã` (AKM 4759-4790, transposed) replaced by the Loewner sandwich `Ā_n ≤ Ā ≤ E[A(□_n)]` from the monotone limits and a completed square (`integral_blockJ_effective_le`); the printed step is correct.
-
-**Theorem 10.11**, from Lemma 10.16 and the iteration that follows it. -/
+/-- **Theorem 10.11**, from Lemma 10.16 and the iteration that follows it. -/
 theorem theorem_10_11 (d : ℕ) (Λ : ℝ) : theorem_10_11_statement d Λ :=
   theorem_10_11_of_expected_decay d Λ (expected_blockJ_decay_of_lemma_10_16 d Λ (lemma_10_16_holds d))
 

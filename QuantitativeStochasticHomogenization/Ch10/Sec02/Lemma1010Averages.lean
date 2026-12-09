@@ -12,8 +12,11 @@ perturbed data, with equality at the base point) yields, for general `(X, X*)`,
   `⨍_D S₁ = (A*(D)⁻¹ X*)₁ - p` and `⨍_D S₂ = (A*(D)⁻¹ X*)₂ - q`;
 * `-⨍_D Y·A S = Y·A(D) X - Y·X*` for every constant `Y = (p', q')`.
 
-The relations (10.42) and (10.43) as printed (`A(D) X = -⨍_D A S` and `A*(D)⁻¹ X* = ⨍_D S`) are the
-special cases `X* = 0` and `X = 0` respectively.
+The relations (10.42) and (10.43) as printed (`A(D) X = -⨍_D A S` and `A*(D)⁻¹ X* = ⨍_D S`) hold at
+`X* = 0` and `X = 0` respectively (erratum 10.42-10.43); (10.43) at `X = 0` is proved as (2.14)
+(`average_dot_eq_of_isResponseMaximizer_zero`), from (2.18)-(2.19), (10.41) and (10.45); (10.42) at
+`X* = 0` is proved as (2.13) (`lemma_10_10_fluxAverage`), from (1.49)
+(`average_pairing_eq_of_isMuMinimizer`) and Lemma 2.1 (`isResponseMaximizer_zero_sub_of_isMuMinimizer`).
 -/
 
 open MeasureTheory
@@ -230,16 +233,64 @@ theorem lemma_10_10_average_snd_general {p q qs ps : Vec d} {S₁ S₂ : Vec d �
   rw [h, hb, avg_dot_single_right, avg_dot_zero_right]
   ring
 
-/-- **Lemma 10.10, (10.43)**: for the maximizer `S = S(·, D, 0, X*)`, `⨍_D S = A*(D)⁻¹ X*`. This is
-the general relation `⨍_D S = A*(D)⁻¹ X* - X` at `X = 0`. -/
+/-- **Lemma 10.10, (10.43) as (2.14)** (AKM 3730-3743, Lemma 2.2 Step 2 carried over): for
+`S = S(·, D, 0, X*)` and constants `E = (e₁, e₂)`, `⨍_D E·S = E·A*(D)⁻¹X*`. With
+`S' = S(·, D, 0, E)`, (2.19) and (2.18) (`doubleJ_add_smul`) and (10.41) give
+`⨍_D S·AS' = E·A*(D)⁻¹X*`, and (10.45) for `S'` tested with `T = S` gives
+`⨍_D S·AS' = ⨍_D E·S`. -/
+theorem average_dot_eq_of_isResponseMaximizer_zero {qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D 0 0 qs ps S₁ S₂) (e₁ e₂ : Vec d) :
+    ⨍ x in (D : Set (Vec d)), (dot e₁ (S₁ x) + dot e₂ (S₂ x)) =
+      _root_.Homogenization.blockVecDot (e₁, e₂)
+        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)) := by
+  obtain ⟨S₁', S₂', hS'⟩ := a.exists_isResponseMaximizer D 0 0 e₁ e₂
+  have hv := a.lemma_10_10_firstVariation D hS' hS.1
+  have hz : ∀ x, representativePairing (a x) 0 0 (S₁ x) (S₂ x) = 0 := fun x => by
+    unfold representativePairing
+    simp [dot]
+  simp only [hz, neg_zero, zero_add] at hv
+  have hJ := a.doubleJ_add_smul D hS hS' 1
+  simp only [smul_zero, add_zero, one_smul, one_mul, one_pow] at hJ
+  have hq : ∀ qs' ps' : Vec d, a.doubleJ D 0 0 qs' ps' =
+      (1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (qs', ps')
+        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs', ps')) := fun qs' ps' => by
+    rw [a.lemma_10_10_quadratic D 0 0 qs' ps']
+    simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.blockMatVecMul,
+      _root_.Homogenization.vecDot, dot]
+  rw [hq, hq, hq] at hJ
+  have hW : ((qs + e₁, ps + e₂) : Vec d × Vec d) = (qs, ps) + (1 : ℝ) • (e₁, e₂) := by simp
+  rw [hW, blockQuadratic_add_smul (a.isSymmetricBlockMat_coarseStarInv D)] at hJ
+  linarith
+
+/-- ROUTE DEVIATION (erratum 10.42-10.43): printed "for every `X, X*`" (AKM 25036-25045); by the
+general form `⨍_D S = A*(D)⁻¹X* - X` (`lemma_10_10_average_fst_general`) the printed identity
+fails at `X* = 0`, `X ≠ 0`, so (10.43) is stated at `X = 0`, as (2.14).
+
+**Lemma 10.10, (10.43)**: for the maximizer `S = S(·, D, 0, X*)`, `⨍_D S = A*(D)⁻¹ X*`, by
+(2.14) carried over (`average_dot_eq_of_isResponseMaximizer_zero`). -/
 theorem lemma_10_10_average {qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
     (hS : a.IsResponseMaximizer D 0 0 qs ps S₁ S₂) :
     (∀ i, ⨍ x in (D : Set (Vec d)), S₁ x i =
         (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).1 i) ∧
       ∀ i, ⨍ x in (D : Set (Vec d)), S₂ x i =
-        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).2 i :=
-  ⟨fun i => by rw [a.lemma_10_10_average_fst_general D hS i, Pi.zero_apply, sub_zero],
-    fun i => by rw [a.lemma_10_10_average_snd_general D hS i, Pi.zero_apply, sub_zero]⟩
+        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).2 i := by
+  refine ⟨fun i => ?_, fun i => ?_⟩
+  · have h := a.average_dot_eq_of_isResponseMaximizer_zero D hS (Pi.single i 1) 0
+    have hf : (fun x => dot (Pi.single i (1 : ℝ)) (S₁ x) + dot (0 : Vec d) (S₂ x)) =
+        fun x => S₁ x i := by
+      funext x
+      rw [avg_dot_single_left, avg_dot_zero_left, add_zero]
+    rw [hf] at h
+    rw [h]
+    simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.vecDot, Pi.single_apply]
+  · have h := a.average_dot_eq_of_isResponseMaximizer_zero D hS 0 (Pi.single i 1)
+    have hf : (fun x => dot (0 : Vec d) (S₁ x) + dot (Pi.single i (1 : ℝ)) (S₂ x)) =
+        fun x => S₂ x i := by
+      funext x
+      rw [avg_dot_single_left, avg_dot_zero_left, zero_add]
+    rw [hf] at h
+    rw [h]
+    simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.vecDot, Pi.single_apply]
 
 /-- **Lemma 10.10, (10.42) in general form**: for the maximizer `S = S(·, D, X, X*)` and every constant
 `Y = (p', q')`, `-⨍_D Y·A S = Y·A(D) X - Y·X*`. -/
@@ -299,15 +350,121 @@ theorem lemma_10_10_fluxAverage_general {p q qs ps : Vec d} {S₁ S₂ : Vec d �
     linarith
   linarith
 
-/-- **Lemma 10.10, (10.42)**: for the maximizer `S = S(·, D, X, 0)`, `A(D) X = -⨍_D A S`, tested
-against every constant `Y = (p', q')`. This is the general relation at `X* = 0`. -/
+/-! ## (10.42) at `X* = 0` as (2.13), from (1.49) and Lemma 2.1 (AKM 3744-3745) -/
+
+private theorem representativePairing_zero_sub_right (m : Mat d) (p' q' p q : Vec d) :
+    representativePairing m p' q' (0 - p) (0 - q) = -representativePairing m p' q' p q := by
+  have h0 := representativePairing_add_smul_right m 1 p' q' 0 0 0 0
+  have h1 := representativePairing_add_smul_right m (-1) p' q' 0 0 p q
+  simp only [smul_zero, add_zero, one_mul] at h0
+  have e1 : (0 : Vec d) + (-1 : ℝ) • p = 0 - p := by rw [neg_one_smul, zero_add, zero_sub]
+  have e2 : (0 : Vec d) + (-1 : ℝ) • q = 0 - q := by rw [neg_one_smul, zero_add, zero_sub]
+  rw [e1, e2] at h1
+  rw [h1]
+  linarith
+
+/-- `S = 0` is a maximizer of `μ*(D, 0)` in (10.16): its value `0` dominates `⨍_D -½ S·AS`. -/
+theorem isMuStarMaximizer_zero :
+    a.IsMuStarMaximizer (D : Set (Vec d)) 0 0 (fun _ => 0) (fun _ => 0) := by
+  refine ⟨GeneralCoefficientField.isL2PotOn_const D 0,
+    GeneralCoefficientField.isL2SolOn_const D 0, fun V g _ _ => ?_⟩
+  have h0 : ∀ x, linearRepresentative (a x) (0 : Vec d) 0 = 0 := fun x => by
+    rw [linearRepresentative_eq_half_representativePairing]
+    have h := representativePairing_add_smul_right (a x) 1 0 0 0 0 0 0
+    simp only [smul_zero, add_zero, one_mul] at h
+    linarith
+  simp only [avg_dot_zero_left, h0, zero_add, sub_zero, zero_sub]
+  rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul, integral_zero, mul_zero]
+  refine mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr measureReal_nonneg)
+    (integral_nonpos fun x => ?_)
+  change _ ≤ (0 : ℝ)
+  rw [linearRepresentative_eq_half_representativePairing]
+  have := a.representativePairing_self_nonneg x (V x) (g x)
+  linarith
+
+/-- **Lemma 2.1 carried over** (Lemma 10.7, second statement, with the maximizer `0` of
+`μ*(D, 0)`): `S(·, D, X, 0) = -S₀` for the minimizer `S₀` of `μ(D, X)` in (10.15). -/
+theorem isResponseMaximizer_zero_sub_of_isMuMinimizer {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂) :
+    a.IsResponseMaximizer D p q 0 0 (fun x => 0 - S₁ x) (fun x => 0 - S₂ x) :=
+  a.lemma_10_7_maximizer D p q 0 0 (a.isMuStarMaximizer_zero D) hS
+
+/-- **(1.49) carried over**: for the minimizer `S₀` of `μ(D, X)` and every constant `Y = (p', q')`,
+`⨍_D Y·AS₀ = Y·A(D)X`. As in Step 1 of the proof of Proposition 1.10 (AKM 2676-2700): by
+polarization, `Y·A(D)X = ⨍_D S₀(Y)·AS₀(X)` (`blockVecDot_coarseMatrix_eq_average`, with
+`S(·, D, X, 0) = -S₀(X)`), and the first variation of `S₀(X)` tested with
+`S₀(Y) - Y ∈ L²_pot,0(D) × L²_sol,0(D)` gives `⨍_D (S₀(Y) - Y)·AS₀(X) = 0`. -/
+theorem average_pairing_eq_of_isMuMinimizer {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂) (p' q' : Vec d) :
+    ⨍ x in (D : Set (Vec d)), representativePairing (a x) p' q' (S₁ x) (S₂ x) =
+      _root_.Homogenization.blockVecDot (p', q')
+        (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p, q)) := by
+  obtain ⟨R₁, R₂, hR⟩ := a.exists_isMuMinimizer D p' q'
+  have hpol := a.blockVecDot_coarseMatrix_eq_average D
+    (a.isResponseMaximizer_zero_sub_of_isMuMinimizer D hS)
+    (a.isResponseMaximizer_zero_sub_of_isMuMinimizer D hR)
+  have hvar := a.integral_pairing_eq_zero_of_isMuMinimizer D hS hR.1 hR.2.1
+  have hS₁ : MemLp S₁ 2 (volume.restrict (D : Set (Vec d))) :=
+    (a.isResponseField_of_isMuMinimizer D hS).1.1
+  have hS₂ : MemLp S₂ 2 (volume.restrict (D : Set (Vec d))) :=
+    (a.isResponseField_of_isMuMinimizer D hS).2.1.1
+  have hR₁ : MemLp R₁ 2 (volume.restrict (D : Set (Vec d))) :=
+    (a.isResponseField_of_isMuMinimizer D hR).1.1
+  have hR₂ : MemLp R₂ 2 (volume.restrict (D : Set (Vec d))) :=
+    (a.isResponseField_of_isMuMinimizer D hR).2.1.1
+  have iRS := a.integrable_representativePairing hR₁ hR₂ hS₁ hS₂
+  have iYS := a.integrable_representativePairing (memLp_const p') (memLp_const q') hS₁ hS₂
+  -- `R·AS = (R - Y)·AS + Y·AS` pointwise
+  have hpt : ∀ x, representativePairing (a x) (R₁ x) (R₂ x) (S₁ x) (S₂ x) =
+      representativePairing (a x) (R₁ x - p') (R₂ x - q') (S₁ x) (S₂ x) +
+        representativePairing (a x) p' q' (S₁ x) (S₂ x) := fun x => by
+    have h := representativePairing_add_smul_right (a x) 1 (S₁ x) (S₂ x) (R₁ x - p') (R₂ x - q')
+      p' q'
+    rw [one_smul, one_smul, sub_add_cancel, sub_add_cancel, one_mul] at h
+    rw [representativePairing_comm (a x) (R₁ x), h, representativePairing_comm (a x) (S₁ x),
+      representativePairing_comm (a x) (S₁ x)]
+  have hneg : (⨍ x in (D : Set (Vec d)), representativePairing (a x) (0 - R₁ x) (0 - R₂ x)
+      (0 - S₁ x) (0 - S₂ x)) =
+      ⨍ x in (D : Set (Vec d)), representativePairing (a x) (R₁ x) (R₂ x) (S₁ x) (S₂ x) := by
+    congr 1
+    funext x
+    rw [representativePairing_zero_sub_right, representativePairing_comm (a x) (0 - R₁ x),
+      representativePairing_zero_sub_right, representativePairing_comm (a x) (S₁ x), neg_neg]
+  rw [hpol, hneg, setAverage_eq, setAverage_eq, integral_congr_ae
+    (Filter.Eventually.of_forall hpt), integral_add
+    ((iRS.sub iYS).congr (Filter.Eventually.of_forall fun x => by
+      simp only [Pi.sub_apply]
+      rw [hpt x]
+      ring)) iYS, hvar, zero_add]
+
+/-- ROUTE DEVIATION (erratum 10.42-10.43): printed "for every `X, X*`" (AKM 25036-25045); by the
+general form `-⨍_D Y·AS = Y·A(D)X - Y·X*` (`lemma_10_10_fluxAverage_general`) the printed identity
+fails at `X = 0`, `X* ≠ 0`, so (10.42) is stated at `X* = 0`, as (2.13).
+
+**Lemma 10.10, (10.42)**: for the maximizer `S = S(·, D, X, 0)`, `A(D) X = -⨍_D A S`, tested
+against every constant `Y = (p', q')`. As (2.13) is proved (AKM 3744-3745), from (1.49) and
+Lemma 2.1: `S = -S₀` for the minimizer `S₀` of `μ(D, X)` (Lemma 10.7, second statement,
+`isResponseMaximizer_zero_sub_of_isMuMinimizer`, and uniqueness), and `⨍_D Y·AS₀ = Y·A(D)X`
+(`average_pairing_eq_of_isMuMinimizer`). -/
 theorem lemma_10_10_fluxAverage {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
     (hS : a.IsResponseMaximizer D p q 0 0 S₁ S₂) (p' q' : Vec d) :
     -⨍ x in (D : Set (Vec d)), representativePairing (a x) p' q' (S₁ x) (S₂ x) =
       _root_.Homogenization.blockVecDot (p', q')
         (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p, q)) := by
-  rw [a.lemma_10_10_fluxAverage_general D hS, avg_dot_zero_right, avg_dot_zero_right]
-  ring
+  obtain ⟨R₁, R₂, hR⟩ := a.exists_isMuMinimizer D p q
+  obtain ⟨u1, u2⟩ := a.isResponseMaximizer_unique D hS
+    (a.isResponseMaximizer_zero_sub_of_isMuMinimizer D hR)
+  have e : (⨍ x in (D : Set (Vec d)), representativePairing (a x) p' q' (S₁ x) (S₂ x)) =
+      ⨍ x in (D : Set (Vec d)), -representativePairing (a x) p' q' (R₁ x) (R₂ x) := by
+    rw [setAverage_eq, setAverage_eq]
+    congr 1
+    refine integral_congr_ae ?_
+    filter_upwards [u1, u2] with x h1 h2
+    rw [h1, h2]
+    exact representativePairing_zero_sub_right _ _ _ _ _
+  rw [e, ← a.average_pairing_eq_of_isMuMinimizer D hR p' q', setAverage_eq, setAverage_eq,
+    integral_neg, smul_neg, neg_neg]
+
 
 end GeneralCoefficientField
 

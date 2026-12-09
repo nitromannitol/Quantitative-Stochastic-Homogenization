@@ -9,12 +9,16 @@ with `Id ≤ ā ≤ Λ Id` and every `U`,
 `|a(U) - ā| + |a*(U) - ā| ≤ C sup_{p ∈ B₁} J(U, p, ā p)^{1/2}` (`lemma_2_7`), for the Frobenius
 norm and a bounded open convex nonempty `U` (see `lemma_2_1`).
 
-The proof is the book's. By (2.12), `J(U, p, q) = ½ p·(a(U) - a*(U))p + ½ (q - a*(U)p)·a*⁻¹(U)(q - a*(U)p)`
-(`dualityDefect_eq_completedSquare`), and both terms are nonnegative by (2.11). With `q = ā p` and
-`a*⁻¹(U) ≥ Λ⁻¹`, the second term bounds `|(ā - a*(U))p|²`; the first bounds the diagonal of the
-nonnegative matrix `a(U) - a*(U)`, whose entries are then bounded by the Cauchy–Schwarz
-inequality and the bound `a(U) - a*(U) ≤ Λ`. The book's minimization in `p` for `a(U)` is replaced by
-this bound of `a(U) - a*(U)`. The bound uses no property of the matrix in `J(U, p, A p)`
+The proof follows the printed proof. By (2.12), for fixed `p` the function `q ↦ J(U, p, q)` is
+minimal at `q̂ = a*(U)p` and `J(U, p, q) = ½ p·(a(U) - a*(U))p + ½ (q - q̂)·a*⁻¹(U)(q - q̂)`
+(`dualityDefect_eq_completedSquare`), the first term nonnegative by (2.11); with `q = ā p` and
+`a*⁻¹(U) ≥ Λ⁻¹` this gives `|(a*(U) - ā)p|² ≤ C J(U, p, ā p)`. The similar argument for `a(U)`:
+for fixed `q`, `p ↦ J(U, p, q)` is minimal at `p̂ = a(U)⁻¹q` and
+`J(U, p, q) = ½ (p - p̂)·a(U)(p - p̂) + ½ (q·a*⁻¹(U)q - q·a(U)⁻¹q)`
+(`dualityDefect_eq_completedSquare_left`), the second term nonnegative by (2.11)
+(`dot_inv_coarseMatrix_le`); with `q = ā p` and `a(U) ≤ Λ` this gives
+`|(a(U) - ā)p|² ≤ C J(U, p, ā p)` (`euclideanSq_coarseMatrix_sub_le_dualityDefect`). The test
+vectors are `p = ¼ e_k ∈ B₁`. The bound uses no property of the matrix in `J(U, p, A p)`
 (`frobeniusNorm_sub_add_le_of_dualityDefect_le`); the bounds of `ā` only give the bound of `J`
 (`dualityDefect_le_of_bounds`).
 -/
@@ -30,7 +34,8 @@ variable {d : ℕ} {Λ : ℝ}
 
 open BaseExponent
 
-/-- **The completed square**: `J(U, p, q) = ½ p·(a(U) - a*(U))p + ½ (q - a*(U)p)·a*⁻¹(U)(q - a*(U)p)`. -/
+/-- **The completed square** in `q`:
+`J(U, p, q) = ½ p·(a(U) - a*(U))p + ½ (q - a*(U)p)·a*⁻¹(U)(q - a*(U)p)`. -/
 theorem dualityDefect_eq_completedSquare [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
     (p q : Vec d) :
@@ -85,6 +90,117 @@ theorem euclideanSq_sub_le_dualityDefect [NeZero d] (a : CoefficientField d Λ) 
     field_simp
   nlinarith
 
+/-- `a(U)` is invertible: `|v|² ≤ v·a(U)v` (Lemma 1.1). -/
+theorem isUnit_det_coarseMatrix [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤) : IsUnit (coarseMatrix a U).det := by
+  have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
+  refine (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.mulVec_injective_iff_isUnit.mp ?_)
+  intro x y hxy
+  have h := (coarseMatrix_bounds a hU0 hU hΛ (x - y)).1
+  rw [Matrix.mulVec_sub, hxy, sub_self] at h
+  simp only [dot, Pi.zero_apply, mul_zero, Finset.sum_const_zero] at h
+  exact sub_eq_zero.mp
+    (_root_.Homogenization.vecNormSq_eq_zero (le_antisymm h (euclideanSq_nonneg _)))
+
+/-- `a(U) (a(U)⁻¹ q) = q`: the minimizer `p̂ = a(U)⁻¹q` of `p ↦ J(U, p, q)`. -/
+theorem coarseMatrix_mulVec_inv_mulVec [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤) (q : Vec d) :
+    (coarseMatrix a U).mulVec ((coarseMatrix a U)⁻¹.mulVec q) = q := by
+  rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_det_coarseMatrix a hU0 hU),
+    Matrix.one_mulVec]
+
+/-- **The completed square in `p`**: `p ↦ J(U, p, q)` is minimal at `p̂ = a(U)⁻¹q`, and
+`J(U, p, q) = ½ (p - p̂)·a(U)(p - p̂) + ½ (q·a*⁻¹(U)q - q·a(U)⁻¹q)`, by (2.12). -/
+theorem dualityDefect_eq_completedSquare_left [NeZero d] (a : CoefficientField d Λ)
+    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
+    (hne : U.Nonempty) (p q : Vec d) :
+    dualityDefect a U p q = (1 / 2 : ℝ) * dot (p - (coarseMatrix a U)⁻¹.mulVec q)
+        ((coarseMatrix a U).mulVec (p - (coarseMatrix a U)⁻¹.mulVec q)) +
+      (1 / 2 : ℝ) * (dot q ((coarseDualInvMatrix a U).mulVec q) -
+        dot q ((coarseMatrix a U)⁻¹.mulVec q)) := by
+  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  set A := coarseMatrix a U
+  set N := A⁻¹
+  have hAN : A.mulVec (N.mulVec q) = q := coarseMatrix_mulVec_inv_mulVec a hU0 hU q
+  have hAt : A.transpose = A := coarseMatrix_transpose a hU
+  have h1 : dot p (A.mulVec (N.mulVec q)) = dot p q := by rw [hAN]
+  have h2 : dot (N.mulVec q) (A.mulVec p) = dot p q := by
+    rw [dot_mulVec_comm_of_symm hAt, hAN]
+  have h3 : dot (N.mulVec q) (A.mulVec (N.mulVec q)) = dot q (N.mulVec q) := by
+    rw [hAN, dot_comm']
+  have e : dot (p - N.mulVec q) (A.mulVec (p - N.mulVec q)) = dot p (A.mulVec p) -
+      dot p (A.mulVec (N.mulVec q)) - dot (N.mulVec q) (A.mulVec p) +
+        dot (N.mulVec q) (A.mulVec (N.mulVec q)) := by
+    simp only [dot_eq_dotProduct, Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct]
+    ring
+  rw [dualityDefect_eq_coarseMatrix a hUo hUb hUc hne, e, h1, h2, h3]
+  ring
+
+/-- `q·a(U)⁻¹q ≤ q·a*⁻¹(U)q`, from `a*(U) ≤ a(U)` (2.11): the minimum of `p ↦ J(U, p, q)` is
+nonnegative. -/
+theorem dot_inv_coarseMatrix_le [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    (q : Vec d) :
+    dot q ((coarseMatrix a U)⁻¹.mulVec q) ≤ dot q ((coarseDualInvMatrix a U).mulVec q) := by
+  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  set A := coarseMatrix a U
+  set B := coarseDualMatrix a U
+  set M := coarseDualInvMatrix a U
+  set x := A⁻¹.mulVec q
+  set y := M.mulVec q
+  have hAx : A.mulVec x = q := coarseMatrix_mulVec_inv_mulVec a hU0 hU q
+  have hBM : B * M = 1 :=
+    Matrix.nonsing_inv_mul _ (isUnit_det_coarseDualInvMatrix a hUo hUb hUc hne)
+  have hBy : B.mulVec y = q := by rw [Matrix.mulVec_mulVec, hBM, Matrix.one_mulVec]
+  have hBt : B.transpose = B := coarseDualMatrix_transpose a hUo hUb hUc hne
+  have h0 := le_coarseDualMatrix a hUo hUb hUc hne (x - y)
+  have hxB := coarseDualMatrix_le_coarseMatrix a hUo hUb hUc hne x
+  have hs : dot y (B.mulVec x) = dot x q := by rw [dot_mulVec_comm_of_symm hBt, hBy]
+  have e : dot (x - y) (B.mulVec (x - y)) = dot x (B.mulVec x) - dot x (B.mulVec y) -
+      dot y (B.mulVec x) + dot y (B.mulVec y) := by
+    simp only [dot_eq_dotProduct, Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct]
+    ring
+  rw [e, hBy, hs] at h0
+  rw [hAx] at hxB
+  have hn := euclideanSq_nonneg (x - y)
+  rw [dot_comm' q x, dot_comm' q y]
+  linarith
+
+/-- `|a(U)p - q|² ≤ 2Λ J(U, p, q)`: the first term of the completed square in `p`, with
+`a(U) ≤ Λ`. -/
+theorem euclideanSq_coarseMatrix_sub_le_dualityDefect [NeZero d] (a : CoefficientField d Λ)
+    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
+    (hne : U.Nonempty) (p q : Vec d) :
+    euclideanSq ((coarseMatrix a U).mulVec p - q) ≤ 2 * Λ * dualityDefect a U p q := by
+  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
+  have hJ := dualityDefect_eq_completedSquare_left a hUo hUb hUc hne p q
+  have hb := dot_inv_coarseMatrix_le a hUo hUb hUc hne q
+  set A := coarseMatrix a U
+  set x := p - A⁻¹.mulVec q
+  have hAx : A.mulVec x = A.mulVec p - q := by
+    rw [Matrix.mulVec_sub, coarseMatrix_mulVec_inv_mulVec a hU0 hU q]
+  have hAt : A.transpose = A := coarseMatrix_transpose a hU
+  have hA0 : ∀ v : Vec d, 0 ≤ dot v (A.mulVec v) := fun v =>
+    (euclideanSq_nonneg v).trans (coarseMatrix_bounds a hU0 hU hΛ.le v).1
+  have hcs := sq_dot_mulVec_le hAt hA0 x (A.mulVec x)
+  have hΛb := (coarseMatrix_bounds a hU0 hU hΛ.le (A.mulVec x)).2
+  have hS : dot (A.mulVec x) (A.mulVec x) = euclideanSq (A.mulVec x) := rfl
+  rw [hS] at hcs
+  have hT := hA0 x
+  have hS0 := euclideanSq_nonneg (A.mulVec x)
+  have key : euclideanSq (A.mulVec x) ≤ Λ * dot x (A.mulVec x) := by
+    rcases hS0.lt_or_eq with hpos | hzero
+    · have h := hcs.trans (mul_le_mul_of_nonneg_right hΛb hT)
+      nlinarith
+    · rw [← hzero]
+      positivity
+  rw [← hAx]
+  nlinarith
+
 theorem abs_le_of_sq_le {x c : ℝ} (hc : 0 ≤ c) (h : x ^ 2 ≤ c ^ 2) : |x| ≤ c := by
   have := Real.abs_le_sqrt h
   rwa [Real.sqrt_sq hc] at this
@@ -129,37 +245,6 @@ theorem frobeniusNorm_sub_add_le_of_dualityDefect_le [NeZero d] (a : Coefficient
   -- the test vectors `¼ e_k`
   have hmem : ∀ k : Fin d, (1 / 4 : ℝ) • unitVector k ∈ originBall d 1 := fun k => by
     simpa using mem_originBall_quarter k k 0 (by simp)
-  -- the matrix `a(U) - a*(U)`
-  have hD0 : ∀ v : Vec d, 0 ≤ dot v ((coarseMatrix a U - coarseDualMatrix a U).mulVec v) :=
-    fun v => by
-      rw [Matrix.sub_mulVec, dot_sub_right_eq]
-      linarith [coarseDualMatrix_le_coarseMatrix a hUo hUb hUc hne v]
-  have hDt : (coarseMatrix a U - coarseDualMatrix a U).transpose =
-      coarseMatrix a U - coarseDualMatrix a U := by
-    rw [Matrix.transpose_sub, coarseMatrix_transpose a hU,
-      coarseDualMatrix_transpose a hUo hUb hUc hne]
-  have hDdiag : ∀ k : Fin d,
-      dot (unitVector k) ((coarseMatrix a U - coarseDualMatrix a U).mulVec (unitVector k)) ≤
-        32 * δ ^ 2 ∧
-      dot (unitVector k) ((coarseMatrix a U - coarseDualMatrix a U).mulVec (unitVector k)) ≤ Λ :=
-    fun k => by
-      have h := dot_sub_mulVec_le_dualityDefect a hUo hUb hUc hne ((1 / 4 : ℝ) • unitVector k)
-        (A.mulVec ((1 / 4 : ℝ) • unitVector k))
-      have hδk := hδJ _ (hmem k)
-      have hp : dot ((1 / 4 : ℝ) • unitVector k)
-          ((coarseMatrix a U - coarseDualMatrix a U).mulVec ((1 / 4 : ℝ) • unitVector k)) =
-          (1 / 16 : ℝ) *
-            dot (unitVector k) ((coarseMatrix a U - coarseDualMatrix a U).mulVec (unitVector k)) := by
-        simp only [dot_eq_dotProduct, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul,
-          smul_eq_mul]
-        ring
-      rw [hp] at h
-      refine ⟨by linarith, ?_⟩
-      have h1 := (coarseMatrix_bounds a hU0 hU hΛ.le (unitVector k)).2
-      have h2 := le_coarseDualMatrix a hUo hUb hUc hne (unitVector k)
-      rw [Matrix.sub_mulVec, dot_sub_right_eq]
-      rw [euclideanSq_unitVector] at h1 h2
-      linarith
   have hAB : ∀ k : Fin d,
       euclideanSq ((A - coarseDualMatrix a U).mulVec (unitVector k)) ≤ 32 * Λ * δ ^ 2 := fun k => by
     have h := euclideanSq_sub_le_dualityDefect a hUo hUb hUc hne ((1 / 4 : ℝ) • unitVector k)
@@ -185,27 +270,24 @@ theorem frobeniusNorm_sub_add_le_of_dualityDefect_le [NeZero d] (a : Coefficient
       ring
     rw [e, hcsq]
     exact h.trans (hAB j)
-  have hentry2 : ∀ i j : Fin d, |(coarseMatrix a U - coarseDualMatrix a U) i j| ≤ c := fun i j => by
-    refine abs_le_of_sq_le hc0 ?_
-    have hcs := sq_dot_mulVec_le hDt hD0 (unitVector j) (unitVector i)
-    rw [dot_unitVector_left, mulVec_unitVector_apply] at hcs
-    have hi := hDdiag i
-    have hj := hDdiag j
-    have hj0 := hD0 (unitVector j)
-    rw [hcsq]
-    calc (coarseMatrix a U - coarseDualMatrix a U) i j ^ 2
-        ≤ dot (unitVector i) ((coarseMatrix a U - coarseDualMatrix a U).mulVec (unitVector i)) *
-          dot (unitVector j) ((coarseMatrix a U - coarseDualMatrix a U).mulVec (unitVector j)) :=
-          hcs
-      _ ≤ (32 * δ ^ 2) * Λ := mul_le_mul hi.1 hj.2 hj0 (by positivity)
-      _ = 32 * Λ * δ ^ 2 := by ring
+  -- the `a(U)` half: the completed square in `p`, with `q = A p`
+  have hAĀ : ∀ k : Fin d,
+      euclideanSq ((coarseMatrix a U - A).mulVec (unitVector k)) ≤ 32 * Λ * δ ^ 2 := fun k => by
+    have h := euclideanSq_coarseMatrix_sub_le_dualityDefect a hUo hUb hUc hne
+      ((1 / 4 : ℝ) • unitVector k) (A.mulVec ((1 / 4 : ℝ) • unitVector k))
+    have hδk := hδJ _ (hmem k)
+    have hv : (coarseMatrix a U).mulVec ((1 / 4 : ℝ) • unitVector k) -
+        A.mulVec ((1 / 4 : ℝ) • unitVector k) =
+        (1 / 4 : ℝ) • (coarseMatrix a U - A).mulVec (unitVector k) := by
+      simp only [Matrix.mulVec_smul, Matrix.sub_mulVec, smul_sub]
+    rw [hv, euclideanSq_smul_eq] at h
+    nlinarith
   have hentry3 : ∀ i j : Fin d, |(coarseMatrix a U - A) i j| ≤ 2 * c := fun i j => by
-    have e : (coarseMatrix a U - A) i j =
-        (coarseMatrix a U - coarseDualMatrix a U) i j + (coarseDualMatrix a U - A) i j := by
-      simp only [Matrix.sub_apply]
-      ring
-    rw [e]
-    exact (abs_add_le _ _).trans (by linarith [hentry1 i j, hentry2 i j])
+    refine (abs_le_of_sq_le hc0 ?_).trans (by linarith)
+    have h := sq_apply_le_euclideanSq ((coarseMatrix a U - A).mulVec (unitVector j)) i
+    rw [mulVec_unitVector_apply] at h
+    rw [hcsq]
+    exact h.trans (hAĀ j)
   have hsum : ∀ (N : Mat d) (b : ℝ), (∀ i j, |N i j| ≤ b) → frobeniusNorm N ≤ (d : ℝ) ^ 2 * b :=
     fun N b hN => (frobeniusNorm_le_sum_abs N).trans (by
       calc ∑ i, ∑ j, |N i j| ≤ ∑ _i : Fin d, ∑ _j : Fin d, b :=
@@ -231,7 +313,8 @@ theorem lemma_2_7 [NeZero d] :
         BddAbove ((fun p => Real.sqrt (dualityDefect a U p (A.mulVec p))) '' originBall d 1) ∧
         frobeniusNorm (coarseMatrix a U - A) + frobeniusNorm (coarseDualMatrix a U - A) ≤
           C * sSup ((fun p => Real.sqrt (dualityDefect a U p (A.mulVec p))) '' originBall d 1) := by
-  refine ⟨3 * (d : ℝ) ^ 2 * Real.sqrt (32 * Λ), by positivity, fun A hAt hA a U hUo hUb hUc hne => ?_⟩
+  refine ⟨3 * (d : ℝ) ^ 2 * Real.sqrt (32 * Λ), by positivity,
+    fun A hAt hA a U hUo hUb hUc hne => ?_⟩
   have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
   have hA0 : ∀ v : Vec d, 0 ≤ dot v (A.mulVec v) := fun v =>
     (euclideanSq_nonneg v).trans (hA v).1
@@ -239,7 +322,8 @@ theorem lemma_2_7 [NeZero d] :
     have := dot_le_dirichletEnergy_add_dualEnergy a hUb hU0 p (A.mulVec p)
     unfold dualityDefect
     linarith
-  have hbdd : BddAbove ((fun p => Real.sqrt (dualityDefect a U p (A.mulVec p))) '' originBall d 1) := by
+  have hbdd :
+      BddAbove ((fun p => Real.sqrt (dualityDefect a U p (A.mulVec p))) '' originBall d 1) := by
     refine ⟨Real.sqrt ((1 / 2 : ℝ) * Λ + (1 / 2 : ℝ) * Λ ^ 2), ?_⟩
     rintro _ ⟨p, hp, rfl⟩
     exact Real.sqrt_le_sqrt

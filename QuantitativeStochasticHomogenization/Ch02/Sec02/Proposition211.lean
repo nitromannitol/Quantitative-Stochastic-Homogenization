@@ -111,7 +111,12 @@ theorem dualityDefect_homogenizedMatrix_le [NeZero d] {P : Measure (CoefficientF
   have hC0 := structuralMatrixConst_nonneg d Λ
   nlinarith
 
-/-- **Proposition 2.11**, (2.29): for `d ≥ 2` and `Λ > 1` there are `α(d, Λ) ∈ (0, ½]` and
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 2.11, the printed route (E_n, F_n with ā_n (2.56)-(2.58), (2.59), the contraction
+(2.61) from Lemma 2.16, the iteration, (2.44), (2.63) and Lemma 2.7) is replaced by: derived
+from Theorem 2.4 at s = d/2 and (2.12); the printed step is correct.
+
+**Proposition 2.11**, (2.29): for `d ≥ 2` and `Λ > 1` there are `α(d, Λ) ∈ (0, ½]` and
 `C(d, Λ) < ∞` such that, for every law satisfying (0.10)–(0.11) and every `n ∈ ℕ`,
 `sup_{p ∈ B₁} E[J(□_n, p, ā p)] ≤ C 3^{-nα}`, the supremum of a set bounded above of
 expectations of integrable variables. -/

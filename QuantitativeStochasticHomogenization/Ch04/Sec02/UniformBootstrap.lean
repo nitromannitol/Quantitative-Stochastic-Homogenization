@@ -17,18 +17,13 @@ Proved here:
 * `OsBound.mono_exponent_sharp`: `X ≤ O_u(θ)` implies `X ≤ O_s((log 2)^{1/u - 1/s} θ)` for
   `0 < s ≤ u`, by the weighted arithmetic–geometric mean inequality and the convexity of the
   exponential;
-* `fluctuation_endpoint_of_steps`: a fixed positive increment reaches the endpoint `d/2` in
-  finitely many steps;
-* `uniform_flucEstimate_half_dim`: for a family of laws and fields with a common initial
-  constant, and the three implications with output constants chosen before the member of the
-  family, one constant `C` gives `Fluc(u, d/2)` for every member, and `Fluc(s, d/2)` with the
-  constant `(log 2)^{1/u - 1/s} C` for every `0 < s ≤ u`.
-
-The localization parameter is the same at every step of the induction,
-`δ = min(ν, d/u - d/2)/(1 + d/2)`, with the loss `δ/4` in Proposition 4.11. The exponents are
-`a_n = min(d/2, a₀ + n h)` with `h = δ/(2(1+δ))`, and Proposition 4.12 is applied at the rate
-`a_n (1+δ) + 3δ/4`; this also covers the last step, where the book's choice
-`α = (d - δ)/(2(1+δ))` does not satisfy the hypothesis `α(1+δ) + δ > d/2 (1+δ)` of Proposition 4.12.
+* `fluctuation_endpoint_of_steps`: a fixed positive increment reaches an endpoint in finitely
+  many steps;
+* following the printed proof, for a family of laws and fields with the implications of
+  Propositions 4.10, 4.11 and 4.12 with output constants chosen before the member of the family,
+  at a fixed exponent `u ∈ (1, 2)`: Step 1 (`uniform_flucEstimate_step`), Step 2
+  (`uniform_flucEstimate_lt_half_dim`, (4.30)) and Step 3 (`uniform_flucEstimate_half_dim`, (4.31),
+  with the corrected `α` and `δ` of erratum E-4.6-S3).
 -/
 
 open MeasureTheory
@@ -198,78 +193,165 @@ theorem fluctuation_endpoint_of_steps (F : ℝ → Prop) {a₀ b h : ℝ}
     linarith
   simpa only [a, min_eq_left hend] using hind n
 
-/-- The localization parameter `min(ν, cap - b)/(1 + b)` used at every step of the induction. -/
-def fluctuationBootstrapDelta (b ν cap : ℝ) : ℝ := min ν (cap - b) / (1 + b)
+/-! ## Steps 1–3 of the proof of Theorem 4.6, uniformly in a family of laws
 
-theorem fluctuationBootstrapDelta_pos {b ν cap : ℝ} (hb : 0 ≤ b) (hν : 0 < ν) (hcap : b < cap) :
-    0 < fluctuationBootstrapDelta b ν cap :=
-  div_pos (lt_min hν (sub_pos.mpr hcap)) (by linarith)
+Throughout, `u ∈ (1, 2)` is fixed (the stochastic exponent at which Proposition 4.12 applies), and
+the three implications of Propositions 4.10, 4.11 and 4.12 are given with output constants chosen
+before the member `i` of the family. -/
 
-/-- **The bootstrap of Theorem 4.6 with constants chosen before the law.** For a family of laws
-`P i` and fields `J i`, a common constant in `Fluc(u, a₀)`, and the implications of
-Propositions 4.10, 4.11 and 4.12 with output constants chosen before `i`, there is one constant
-`C` with `Fluc(u, d/2)` for every `i`, and `Fluc(s, d/2)` with constant `(log 2)^{1/u - 1/s} C`
-for every `0 < s ≤ u`. The localization parameter is
-`δ = fluctuationBootstrapDelta (d/2) ν (d/u)` with the loss `δ/4`. -/
-theorem uniform_flucEstimate_half_dim {ι Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
-    (P : ι → Measure Ω) [∀ i, IsProbabilityMeasure (P i)]
-    (σ : Set (Vec d) → MeasurableSpace Ω) (J : ι → Ω → Vec d → ℝ → Vec d → Vec d → ℝ)
-    {u a₀ ν : ℝ} (hd : 1 ≤ d) (hu₁ : 1 < u) (hu₂ : u < 2)
-    (ha₀ : 0 < a₀) (hab : a₀ ≤ (d : ℝ) / 2) (hν : 0 < ν)
+section Steps
+
+variable {ι Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : ι → Measure Ω)
+  (σ : Set (Vec d) → MeasurableSpace Ω) (J : ι → Ω → Vec d → ℝ → Vec d → Vec d → ℝ)
+
+/-- Proposition 4.10 (first conclusion) at the exponent `u`, with the improvement `ν`. -/
+def UniformAddStep (u ν : ℝ) : Prop :=
+  ∀ a C, 0 < a → a ≤ (d : ℝ) / 2 → 0 < C → ∃ D > 0,
+    ∀ i, FlucEstimateAt (P i) (J i) u a C → AddEstimateAt (P i) (J i) u (a + ν) D
+
+/-- Proposition 4.11 at the exponent `u`: `Fluc(u, a) ⟹ Loc(u, δ, (a(1+δ) + δ) ∧ d/u - η)`. -/
+def UniformLocStep (u : ℝ) : Prop :=
+  ∀ a δ η C, 0 < a → a ≤ (d : ℝ) / 2 → 0 < δ → 0 < η → 0 < C → ∃ D > 0,
+    ∀ i, FlucEstimateAt (P i) (J i) u a C →
+      LocFieldEstimateAt (P i) σ (J i) u δ (min (a * (1 + δ) + δ) ((d : ℝ) / u) - η) D
+
+/-- Proposition 4.12 at the exponent `u`: `Add(u, B)` and `Loc(u, δ, B)` imply `Fluc(u, β)` when
+`β (1 + δ) < B`. -/
+def UniformFlucStep (u : ℝ) : Prop :=
+  ∀ β B δ C D, 0 < β → β ≤ (d : ℝ) / 2 → 0 < δ → β * (1 + δ) < B → 0 < C → 0 < D →
+    ∃ K > 0, ∀ i, AddEstimateAt (P i) (J i) u B C → LocFieldEstimateAt (P i) σ (J i) u δ B D →
+      FlucEstimateAt (P i) (J i) u β K
+
+variable {P σ J}
+
+/-- **Step 1 of the proof of Theorem 4.6**, uniformly in the family: for `ε > 0` there is
+`τ > 0` such that `Fluc(u, α) ⟹ Fluc(u, α + τ)` for `α ∈ (0, d/2 - ε]`. As printed:
+`η ≤ ε/2` from Proposition 4.10, `δ := η/(1 + d/2)`, Propositions 4.10 and 4.11 give `Add` and
+`Loc` at `α(1+δ) + δ/2`, and Proposition 4.12 with `τ := δ/(4 + 4δ)`. Run at `u ∈ (1, 2)`
+(erratum E-4.6-S1, see `exists_uniform_flucEstimateAt_half_dim`). -/
+theorem uniform_flucEstimate_step {u ν ε : ℝ} (hd : 1 ≤ d) (hu₁ : 1 < u) (hu₂ : u < 2)
+    (hν : 0 < ν) (hε : 0 < ε) (hadd : UniformAddStep P J u ν) (hloc : UniformLocStep P σ J u)
+    (hfluc : UniformFlucStep P σ J u) :
+    ∃ τ > 0, ∀ α C, 0 < α → α ≤ (d : ℝ) / 2 - ε → 0 < C → ∃ K > 0,
+      ∀ i, FlucEstimateAt (P i) (J i) u α C → FlucEstimateAt (P i) (J i) u (α + τ) K := by
+  have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  set η : ℝ := min ν (ε / 2) with hηdef
+  have hη : 0 < η := lt_min hν (by linarith)
+  have hην : η ≤ ν := min_le_left _ _
+  have hηε : η ≤ ε / 2 := min_le_right _ _
+  set δ : ℝ := η / (1 + (d : ℝ) / 2) with hδdef
+  have hδ : 0 < δ := div_pos hη (by positivity)
+  have hδη : δ * (1 + (d : ℝ) / 2) = η := by
+    rw [hδdef]
+    field_simp
+  have hδle : δ ≤ η := by
+    rw [hδdef]
+    exact div_le_self hη.le (by linarith [div_nonneg hd0 (by norm_num : (0 : ℝ) ≤ 2)])
+  set τ : ℝ := δ / (4 + 4 * δ) with hτdef
+  have hτ : 0 < τ := div_pos hδ (by positivity)
+  have hτδ : τ * (1 + δ) = δ / 4 := by
+    rw [hτdef]
+    field_simp
+  have hτle : τ ≤ δ / 4 := by
+    rw [hτdef]
+    exact div_le_div_of_nonneg_left hδ.le (by norm_num) (by linarith)
+  refine ⟨τ, hτ, fun α C hα hαle hC => ?_⟩
+  have hαd : α ≤ (d : ℝ) / 2 := by linarith
+  have key : α * (1 + δ) + δ ≤ α + η := by
+    have : δ * (α + 1) ≤ δ * ((d : ℝ) / 2 + 1) := mul_le_mul_of_nonneg_left (by linarith) hδ.le
+    nlinarith [hδη]
+  have hlt : α * (1 + δ) + δ ≤ (d : ℝ) / u := by
+    have := half_dim_lt_dim_div hd (by linarith) hu₂
+    linarith
+  obtain ⟨DA, hDA, hA⟩ := hadd α C hα hαd hC
+  obtain ⟨DL, hDL, hL⟩ := hloc α δ (δ / 2) C hα hαd hδ (by linarith) hC
+  obtain ⟨K, hK, hF⟩ := hfluc (α + τ) (α * (1 + δ) + δ / 2) δ DA DL (by linarith) (by linarith)
+    hδ (by nlinarith [hτδ]) hDA hDL
+  refine ⟨K, hK, fun i hi => hF i ((hA i hi).mono_rate hDA.le (by linarith)) ?_⟩
+  have hrate : min (α * (1 + δ) + δ) ((d : ℝ) / u) - δ / 2 = α * (1 + δ) + δ / 2 := by
+    rw [min_eq_left hlt]
+    ring
+  exact hrate ▸ hL i hi
+
+/-- **Step 2 of the proof of Theorem 4.6**, uniformly in the family: from `Fluc(u, a₀)`
+(Proposition 4.3), `Fluc(u, α)` holds for every `α < d/2` (4.30), by Step 1. -/
+theorem uniform_flucEstimate_lt_half_dim {u ν a₀ α : ℝ} (hd : 1 ≤ d) (hu₁ : 1 < u)
+    (hu₂ : u < 2) (hν : 0 < ν) (ha₀ : 0 < a₀) (hα : α < (d : ℝ) / 2)
     (hbase : ∃ C > 0, ∀ i, FlucEstimateAt (P i) (J i) u a₀ C)
-    (hadd : ∀ a C, 0 < a → a ≤ (d : ℝ) / 2 → 0 < C → ∃ D > 0,
-      ∀ i, FlucEstimateAt (P i) (J i) u a C → AddEstimateAt (P i) (J i) u (a + ν) D)
-    (hloc : ∀ a C, 0 < a → a ≤ (d : ℝ) / 2 → 0 < C → ∃ D > 0, ∀ i,
-      FlucEstimateAt (P i) (J i) u a C →
-        LocFieldEstimateAt (P i) σ (J i) u (fluctuationBootstrapDelta ((d : ℝ) / 2) ν ((d : ℝ) / u))
-          (min (a * (1 + fluctuationBootstrapDelta ((d : ℝ) / 2) ν ((d : ℝ) / u)) +
-              fluctuationBootstrapDelta ((d : ℝ) / 2) ν ((d : ℝ) / u)) ((d : ℝ) / u) -
-            fluctuationBootstrapDelta ((d : ℝ) / 2) ν ((d : ℝ) / u) / 4) D)
-    (hfluc : ∀ β B C D, 0 < β → β ≤ (d : ℝ) / 2 →
-      β * (1 + fluctuationBootstrapDelta ((d : ℝ) / 2) ν ((d : ℝ) / u)) < B → 0 < C → 0 < D →
-        ∃ K > 0, ∀ i, AddEstimateAt (P i) (J i) u B C →
-          LocFieldEstimateAt (P i) σ (J i) u (fluctuationBootstrapDelta ((d : ℝ) / 2) ν ((d : ℝ) / u))
-            B D → FlucEstimateAt (P i) (J i) u β K) :
-    ∃ C > 0, ∀ i, FlucEstimateAt (P i) (J i) u ((d : ℝ) / 2) C ∧
-      ∀ s, 0 < s → s ≤ u →
-        FlucEstimateAt (P i) (J i) s ((d : ℝ) / 2) ((Real.log 2) ^ (u⁻¹ - s⁻¹) * C) := by
-  set b : ℝ := (d : ℝ) / 2 with hbdef
-  set cap : ℝ := (d : ℝ) / u with hcapdef
-  set δ : ℝ := fluctuationBootstrapDelta b ν cap with hδdef
-  let w := min ν (cap - b)
-  have hb : 0 < b := ha₀.trans_le hab
-  have hcap : b < cap := half_dim_lt_dim_div hd (zero_lt_one.trans hu₁) hu₂
-  have hw : 0 < w := lt_min hν (sub_pos.mpr hcap)
-  have hδ : 0 < δ := div_pos hw (by linarith)
-  have hwδ : (1 + b) * δ = w := mul_div_cancel₀ _ (by linarith : 1 + b ≠ 0)
-  let h := δ / (2 * (1 + δ))
-  have hh : 0 < h := div_pos hδ (by positivity)
-  have hhδ : h * (1 + δ) = δ / 2 := by dsimp [h]; field_simp
-  let F a := ∃ C > 0, ∀ i, FlucEstimateAt (P i) (J i) u a C
-  have hend : F b := by
-    apply fluctuation_endpoint_of_steps F ha₀ hab hh hbase
-    rintro a β ha haβ hβb hinc ⟨C, hC, hF⟩
-    let B := a * (1 + δ) + 3 * δ / 4
-    have hab' : a ≤ b := haβ.trans hβb
-    have hslack := mul_le_mul_of_nonneg_right hab' hδ.le
-    have hA : B ≤ a + ν := by
-      dsimp only [B]
-      nlinarith only [hslack, hwδ, hδ, show w ≤ ν from min_le_left _ _]
-    have hcap' : a * (1 + δ) + δ ≤ cap := by
-      nlinarith only [hab', hslack, hwδ, show w ≤ cap - b from min_le_right _ _]
-    have hgap : β * (1 + δ) < B := by
-      dsimp [B]
-      nlinarith [mul_le_mul_of_nonneg_right hinc (by positivity : 0 ≤ 1 + δ)]
-    obtain ⟨CA, hCA, hAdd⟩ := hadd a C ha hab' hC
-    obtain ⟨CL, hCL, hLoc⟩ := hloc a C ha hab' hC
-    obtain ⟨K, hK, hFluc⟩ := hfluc β B CA CL (ha.trans_le haβ) hβb hgap hCA hCL
-    refine ⟨K, hK, fun i => hFluc i ((hAdd i (hF i)).mono_rate hCA.le hA) ?_⟩
-    have hrate : min (a * (1 + δ) + δ) cap - δ / 4 = B := by
-      rw [min_eq_left hcap']
-      dsimp [B]
-      ring
-    exact hrate ▸ hLoc i (hF i)
-  obtain ⟨C, hC, hF⟩ := hend
-  exact ⟨C, hC, fun i => ⟨hF i, fun _ hs hsu => (hF i).mono_exponent_sharp hs hsu⟩⟩
+    (hadd : UniformAddStep P J u ν) (hloc : UniformLocStep P σ J u)
+    (hfluc : UniformFlucStep P σ J u) :
+    ∃ C > 0, ∀ i, FlucEstimateAt (P i) (J i) u α C := by
+  obtain ⟨C₀, hC₀, hF₀⟩ := hbase
+  rcases le_or_gt α 0 with hα0 | hα0
+  · exact ⟨C₀, hC₀, fun i => (hF₀ i).mono_rate hC₀.le (by linarith)⟩
+  set ε : ℝ := (d : ℝ) / 2 - α with hεdef
+  have hε : 0 < ε := by linarith
+  obtain ⟨τ, hτ, hstep⟩ := uniform_flucEstimate_step hd hu₁ hu₂ hν hε hadd hloc hfluc
+  have hb0 : 0 < min a₀ α := lt_min ha₀ hα0
+  refine fluctuation_endpoint_of_steps (fun a => ∃ C > 0, ∀ i, FlucEstimateAt (P i) (J i) u a C)
+    hb0 (min_le_right _ _) hτ
+    ⟨C₀, hC₀, fun i => (hF₀ i).mono_rate hC₀.le (min_le_left _ _)⟩ ?_
+  rintro a β ha haβ hβα hinc ⟨C, hC, hF⟩
+  obtain ⟨K, hK, hK'⟩ := hstep a C ha (by linarith) hC
+  exact ⟨K, hK, fun i => (hK' i (hF i)).mono_rate hK.le hinc⟩
+
+/-- ROUTE DEVIATION (erratum E-4.6-S3): the printed Step 3 (proof of Theorem 4.6, (4.31)) takes
+`δ := η/(d+1) ∧ d(2-s)/(2s) ∧ ½` and `α := (d - δ)/(2(1+δ))`; then `α(1+δ) + δ = d/2 + δ/2`, so
+Proposition 4.11 gives `Loc` only below `d/2 + δ/2`, while Proposition 4.12 with `β = d/2` needs
+an exponent above `d/2 (1+δ)`; and `d(2-s)/(2s)` does not keep `α(1+δ) + δ` below the cap `d/s`
+for `d ≥ 2`. Replacement: `α := d/2 - δ/(2(1+δ))` (so that `α(1+δ) + δ = d/2 (1+δ) + δ/2`) and
+`δ := η/(d+1) ∧ (2-s)/(2s) ∧ ½`; Proposition 4.11 is applied with the loss `δ/4`.
+
+**Step 3 of the proof of Theorem 4.6**, uniformly in the family: `Fluc(u, d/2)` (4.31), from
+`Fluc(u, α)` (Step 2), `Add` and `Loc` at `d/2 (1+δ) + δ/4` (Propositions 4.10 and 4.11) and
+Proposition 4.12. -/
+theorem uniform_flucEstimate_half_dim {u ν a₀ : ℝ} (hd : 1 ≤ d) (hu₁ : 1 < u) (hu₂ : u < 2)
+    (hν : 0 < ν) (ha₀ : 0 < a₀) (hbase : ∃ C > 0, ∀ i, FlucEstimateAt (P i) (J i) u a₀ C)
+    (hadd : UniformAddStep P J u ν) (hloc : UniformLocStep P σ J u)
+    (hfluc : UniformFlucStep P σ J u) :
+    ∃ C > 0, ∀ i, FlucEstimateAt (P i) (J i) u ((d : ℝ) / 2) C := by
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hu0 : 0 < u := by linarith
+  set δ : ℝ := min (min (ν / ((d : ℝ) + 1)) ((2 - u) / (2 * u))) (1 / 2) with hδdef
+  have hδ : 0 < δ := lt_min (lt_min (by positivity) (div_pos (by linarith) (by positivity)))
+    (by norm_num)
+  have hδν : δ * ((d : ℝ) + 1) ≤ ν := by
+    have h : δ ≤ ν / ((d : ℝ) + 1) := (min_le_left _ _).trans (min_le_left _ _)
+    rwa [le_div_iff₀ (by linarith)] at h
+  have hδu : δ * (2 * u) ≤ 2 - u := by
+    have h : δ ≤ (2 - u) / (2 * u) := (min_le_left _ _).trans (min_le_right _ _)
+    rwa [le_div_iff₀ (by positivity)] at h
+  set α : ℝ := (d : ℝ) / 2 - δ / (2 * (1 + δ)) with hαdef
+  have hq : 0 < δ / (2 * (1 + δ)) := div_pos hδ (by positivity)
+  have hq' : δ / (2 * (1 + δ)) ≤ δ / 2 :=
+    div_le_div_of_nonneg_left hδ.le (by norm_num) (by linarith)
+  have hq'' : δ / (2 * (1 + δ)) < 1 / 2 := by
+    rw [div_lt_iff₀ (by positivity)]
+    linarith
+  have hα0 : 0 < α := by linarith
+  have hαlt : α < (d : ℝ) / 2 := by linarith
+  obtain ⟨C, hC, hF⟩ := uniform_flucEstimate_lt_half_dim hd hu₁ hu₂ hν ha₀ hαlt hbase hadd hloc
+    hfluc
+  set B : ℝ := (d : ℝ) / 2 * (1 + δ) + δ / 2 with hBdef
+  have hαB : α * (1 + δ) + δ = B := by
+    rw [hαdef, hBdef]
+    field_simp
+    ring
+  have hBν : B ≤ α + ν := by
+    rw [hBdef, hαdef]
+    nlinarith
+  have hBu : B ≤ (d : ℝ) / u := by
+    rw [hBdef, le_div_iff₀ hu0]
+    nlinarith
+  obtain ⟨DA, hDA, hA⟩ := hadd α C hα0 hαlt.le hC
+  obtain ⟨DL, hDL, hL⟩ := hloc α δ (δ / 4) C hα0 hαlt.le hδ (by positivity) hC
+  obtain ⟨K, hK, hK'⟩ := hfluc ((d : ℝ) / 2) (B - δ / 4) δ DA DL (by positivity) le_rfl hδ
+    (by rw [hBdef]; linarith) hDA hDL
+  refine ⟨K, hK, fun i => hK' i ((hA i (hF i)).mono_rate hDA.le (by linarith)) ?_⟩
+  have hrate : min (α * (1 + δ) + δ) ((d : ℝ) / u) - δ / 4 = B - δ / 4 := by
+    rw [hαB, min_eq_left hBu]
+  exact hrate ▸ hL i (hF i)
+
+end Steps
 
 end QSH
