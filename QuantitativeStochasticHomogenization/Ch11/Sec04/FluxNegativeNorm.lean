@@ -4,6 +4,7 @@ import QuantitativeStochasticHomogenization.Ch11.Sec02.MuDerivative
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition112
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Corollary114
 import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110
 
 /-!
 # The negative norm of the flux of the minimizer
