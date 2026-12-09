@@ -2,6 +2,9 @@ import QuantitativeStochasticHomogenization.AppE.CauchyDirichletBallStatement
 import QuantitativeStochasticHomogenization.AppE.PropositionE3Balls
 import QuantitativeStochasticHomogenization.AppE.LemmaE7
 import QuantitativeStochasticHomogenization.AppE.LemmaE4
+import QuantitativeStochasticHomogenization.AppE.HolderRepresentative
+import QuantitativeStochasticHomogenization.AppE.CauchyDirichletSlices
+import QuantitativeStochasticHomogenization.Ch08.Sec02.DirichletZero
 
 /-!
 # Appendix E: Lemma E.8 from Proposition E.3 (the printed proof; inputs open)
@@ -253,6 +256,70 @@ theorem uDelta_E35 {Λ : ℝ} :
   refine ⟨C, fun δ hδ hδδ₀ a u hu hH01 hinit hext t ht => ?_⟩
   exact hC δ ⟨hδ, hδδ₀⟩ a u hu hH01 (uDelta_init_zero hδ hinit hext) 2 (by norm_num)
     (uDelta_init_bounds hδ hinit) t ht
+
+/-! ## Step 1: "by Proposition E.3, u_δ is continuous" -/
+
+omit hδ in
+theorem norm_le_euclideanNorm (v : Vec d) : ‖v‖ ≤ euclideanNorm v := by
+  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
+  rw [Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
+  refine Real.sqrt_le_sqrt ?_
+  unfold euclideanSq dot
+  rw [sq]
+  exact Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg (v j))
+    (Finset.mem_univ i)
+
+/-- `γ_δ` vanishes outside the closed Euclidean ball `{|x| ⩽ δ}`. -/
+theorem tsupport_gammaDelta_subset :
+    tsupport (gammaDelta (d := d) hδ) ⊆ {x : Vec d | euclideanNorm (x - 0) ≤ δ} := by
+  refine closure_minimal (fun x hx => ?_) (isClosed_le
+    (MaximumPrinciple.continuous_euclideanNorm.comp (continuous_id.sub continuous_const))
+    continuous_const)
+  by_contra h
+  exact hx (gammaDelta_eq_zero hδ fun hb => h (show euclideanNorm (x - 0) ≤ δ from le_of_lt hb))
+
+theorem tsupport_gammaDelta_subset_ball (hδ1 : δ < 1) :
+    tsupport (gammaDelta (d := d) hδ) ⊆ ball (0 : Vec d) (1 / δ) := by
+  refine (tsupport_gammaDelta_subset hδ).trans fun x hx => ?_
+  have : δ < 1 / δ := by rw [lt_div_iff₀ hδ]; nlinarith
+  exact lt_of_le_of_lt hx this
+
+/-- `u_δ - γ_δ ∈ H¹_par,⊔((0, T) × B_{1/δ})`: zero lateral values and `u_δ(0, ·) = γ_δ`. -/
+theorem uDelta_dirichletZero (hδ1 : δ < 1) {T : ℝ}
+    {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)}
+    (hH01 : ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))),
+      H01 (ball (0 : Vec d) (1 / δ)) (PDE.parSlice u.toFun t) (PDE.parSlice u.grad t))
+    (hinit : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) (1 / δ))),
+      u.toFun (x, 0) = gammaDelta hδ x) :
+    IsParabolicDirichletZero (ball (0 : Vec d) (1 / δ)) 0 T
+      (fun z => u.toFun z - gammaDelta hδ z.1)
+      (fun z => u.grad z - gradient (fun x' => gammaDelta hδ x') z.1) := by
+  have hUo : IsOpen (ball (0 : Vec d) (1 / δ)) := MaximumPrinciple.isOpen_ball_zero _
+  refine ⟨?_, fun ψ hψ => ?_⟩
+  · have hγ : H01 (ball (0 : Vec d) (1 / δ)) (gammaDelta hδ) (gradient (gammaDelta hδ)) :=
+      CauchyDirichlet.H01_of_contDiff_one hUo (MaximumPrinciple.volume_ball_zero_lt_top _).ne
+        ((gammaDelta_contDiff hδ).of_le (by norm_num)) (hasCompactSupport_gammaDelta hδ)
+        (tsupport_gammaDelta_subset_ball hδ hδ1)
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset Ioo_subset_Ioi_self hH01] with t ht
+    exact ht.sub hγ
+  · have hc := u.weakCont ψ hψ
+    have h0 : Tendsto (fun t => ∫ x in ball (0 : Vec d) (1 / δ), u.toFun (x, t) * ψ x)
+        (𝓝[>] 0) (𝓝 (∫ x in ball (0 : Vec d) (1 / δ), u.toFun (x, 0) * ψ x)) :=
+      ((hc 0 self_mem_Ici).tendsto).mono_left (nhdsWithin_mono _ Ioi_subset_Ici_self)
+    have hval : ∫ x in ball (0 : Vec d) (1 / δ), u.toFun (x, 0) * ψ x =
+        ∫ x in ball (0 : Vec d) (1 / δ), gammaDelta hδ x * ψ x :=
+      integral_congr_ae (hinit.mono fun x hx => by simp only [hx])
+    have hγi : Integrable (fun x => gammaDelta hδ x * ψ x)
+        (volume.restrict (ball (0 : Vec d) (1 / δ))) :=
+      (memLp_gammaDelta hδ 2 _).integrable_mul hψ.1
+    have h1 := h0.sub_const (∫ x in ball (0 : Vec d) (1 / δ), gammaDelta hδ x * ψ x)
+    rw [hval, sub_self] at h1
+    refine h1.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    rw [← integral_sub (integrable_parSlice_mul_of_isL2c u (mem_Ici.2 (le_of_lt ht)) hψ) hγi]
+    congr 1
+    funext x
+    ring
 
 end E8
 
