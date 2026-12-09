@@ -200,6 +200,53 @@ theorem kconv_heatKernelDeriv_cons {t : ℝ} (ht : 0 < t) (j : Fin d) (l : List 
   rw [← integral_mul_const]
   exact integral_congr_ae (Eventually.of_forall fun y => by ring)
 
+/-- The semigroup property with all derivatives but the first on the first factor and the first
+on the test function (the form used in the proof of Proposition D.2, Steps 1-2):
+`∂_j ∂^l Φ(t) ∗ ψ = ∂^l Φ(t/2) ∗ (Φ(t/2) ∗ ∂_j ψ)`. -/
+theorem kconv_heatKernelDeriv_cons_heatSmooth {t : ℝ} (ht : 0 < t) (j : Fin d) (l : List (Fin d))
+    (x : Vec d) :
+    kconv (heatKernelDeriv t (j :: l)) ψ x =
+      ∫ y, heatKernelDeriv (t / 2) l (x - y) * heatSmooth (t / 2) (coordinateDerivative j ψ) y := by
+  have hχ : ContDiff ℝ ∞ (coordinateDerivative j ψ) := contDiff_coordinateDerivative hψ j
+  have hcχ := hasCompactSupport_coordinateDerivative hcψ j
+  have h1 : kconv (heatKernelDeriv t (j :: l)) ψ =
+      kconv (heatKernelDeriv t l) (coordinateDerivative j ψ) := by
+    have h := convolution_foldr_coordinateDerivative hψ hcψ [j] (contDiff_heatKernelDeriv t l)
+    simp only [List.foldr_cons, List.foldr_nil, List.reverse_singleton] at h
+    exact h.symm
+  rw [h1, kconv_apply]
+  have h2 : ∀ z, heatKernelDeriv t l (x - z) =
+      ∫ y, heatKernelDeriv (t / 2) l (x - y) * euclideanHeatKernel (t / 2) (y - z) := fun z => by
+    have h := foldr_euclideanHeatKernel_semigroup (half_pos ht) (half_pos ht) l x z
+    rwa [add_halves] at h
+  simp_rw [h2]
+  obtain ⟨CA, -, hCA⟩ := abs_foldr_euclideanHeatKernel_le (d := d) (half_pos ht) l
+  have hχi : Integrable (coordinateDerivative j ψ) :=
+    hχ.continuous.integrable_of_hasCompactSupport hcχ
+  have hΦi := integrable_euclideanHeatKernel (d := d) (half_pos ht)
+  have hG : Integrable (fun p : Vec d × Vec d =>
+      coordinateDerivative j ψ p.2 * euclideanHeatKernel (t / 2) (p.1 - p.2))
+      (volume.prod volume) := by
+    have h := hχi.convolution_integrand (ContinuousLinearMap.lsmul ℝ ℝ) hΦi
+    simpa only [ContinuousLinearMap.lsmul_apply, smul_eq_mul] using h
+  have hF : Integrable (fun p : Vec d × Vec d => heatKernelDeriv (t / 2) l (x - p.1) *
+      (coordinateDerivative j ψ p.2 * euclideanHeatKernel (t / 2) (p.1 - p.2)))
+      (volume.prod volume) :=
+    hG.bdd_mul ((continuous_heatKernelDeriv _ l).comp
+      (continuous_const.sub continuous_fst)).aestronglyMeasurable
+      (Eventually.of_forall fun p => by rw [Real.norm_eq_abs]; exact hCA _)
+  have hrhs : ∀ y, heatSmooth (t / 2) (coordinateDerivative j ψ) y =
+      ∫ z, coordinateDerivative j ψ z * euclideanHeatKernel (t / 2) (y - z) := fun y => by
+    rw [heatSmooth_eq_kconv, kconv_apply]
+    exact integral_congr_ae (Eventually.of_forall fun z => mul_comm _ _)
+  simp_rw [hrhs, ← integral_const_mul]
+  rw [integral_integral_swap hF]
+  refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+  dsimp only
+  rw [← integral_mul_const]
+  exact integral_congr_ae (Eventually.of_forall fun y => by ring)
+
+
 /-- **Young's inequality for convolutions** in the book's display:
 `‖∂_j ∂^l Φ(t) ∗ ψ‖²_{L²} ≤ ‖∂_j Φ(t/2)‖²_{L¹} ‖∂^l Φ(t/2) ∗ ψ‖²_{L²}`. -/
 theorem lintegral_enorm_kconv_heatKernelDeriv_cons_le {t : ℝ} (ht : 0 < t) (j : Fin d)

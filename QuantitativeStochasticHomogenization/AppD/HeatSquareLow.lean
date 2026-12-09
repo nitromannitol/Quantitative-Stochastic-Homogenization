@@ -697,7 +697,7 @@ theorem heatGradSq_succ_pointwise_le (m : ℕ) :
     intro j u
     have hlist : List.ofFn (Fin.cons j u : Fin (m + 1) → Fin d) = j :: List.ofFn u := by
       simp [List.ofFn_succ]
-    rw [hlist, kconv_heatKernelDeriv_cons hψ hcψ ht j (List.ofFn u) x]
+    rw [hlist, kconv_heatKernelDeriv_cons_heatSmooth hψ hcψ ht j (List.ofFn u) x]
     have htm : t ^ m = (Real.sqrt t ^ m) ^ 2 := by
       rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt ht.le]
     rw [htm, ← mul_pow, ofReal_sq_eq_enorm_sq, ← integral_const_mul]
