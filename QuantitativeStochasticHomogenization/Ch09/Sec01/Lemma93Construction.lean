@@ -139,4 +139,129 @@ theorem integral_localizedGreen (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → 
   simp only [localizedGreen]
   rw [integral_const_mul, inv_mul_cancel₀ hN]
 
+/-- `∑_{k ∈ window} ψ(x − rk) = 1`. -/
+theorem sum_latticeWindowVec_latticePartition {r : ℝ} (hr : 0 < r) (x : Vec d) :
+    ∑ k ∈ latticeWindowVec r x, latticePartition r (x - r • latticeShift k) = 1 :=
+  (hasSum_sum_of_ne_finset_zero fun _ hk => latticePartition_sub_eq_zero hr.ne' hk).unique
+    (hasSum_latticePartition hr x)
+
+/-- `ψ(x − rk) ≠ 0` forces `|x_i − r k_i| < 3r/4`. -/
+theorem abs_sub_lt_of_latticePartition_ne_zero {r : ℝ} (hr : 0 < r) {x : Vec d}
+    {k : LatticeIndex d} (hk : latticePartition r (x - r • latticeShift k) ≠ 0) (i : Fin d) :
+    |(x - r • latticeShift k) i| < 3 * r / 4 := by
+  by_contra h
+  exact hk (latticePartition_eq_zero hr (not_lt.1 h))
+
+/-- **(9.18), pointwise part** (AKM.txt 21860-21866): from (E.7) for `P` and (9.15) for each
+`P_{z,6r}` with `ψ(x − z) ≠ 0`, `|P(t, x, y) − P̃_r(t, x, y)| ⩽ C t^{-d/2} exp(−(r² + |x − y|²)/(Ct))`.
+Since `∑_z ψ(x − z) = 1`, `P − P̃_r = ∑_z ψ(x − z)((1 − ζ(y − z)) P + ζ(y − z)(P − P_{z,6r}))`; the
+first term vanishes unless `|x − y| ⩾ 13r/4`, where (E.7) gives the factor `exp(−r²/(Ct))`. -/
+theorem abs_green_sub_preLocalizedGreen_le (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) {r : ℝ} (hr : 0 < r)
+    (a : CoefficientField d Λ) {t : ℝ} (ht : 0 < t) {x y : Vec d} {C₀ C₁ : ℝ} (hC₀ : 0 < C₀)
+    (hC₁ : 0 < C₁)
+    (hE7 : |G a t x y| ≤ C₀ * t ^ (-(d : ℝ) / 2) * Real.exp (-euclideanSq (x - y) / (C₀ * t)))
+    (h915 : ∀ k ∈ latticeWindowVec r x, latticePartition r (x - r • latticeShift k) ≠ 0 →
+      |G a t x y - G (modifiedField hΛ (measurableSet_localizationBox r k) a) t x y| ≤
+        C₁ * t ^ (-(d : ℝ) / 2) * Real.exp (-(r ^ 2 + euclideanSq (x - y)) / (C₁ * t))) :
+    |G a t x y - preLocalizedGreen hΛ G r a t x y| ≤
+      (C₀ + C₁) * t ^ (-(d : ℝ) / 2) *
+        Real.exp (-(r ^ 2 + euclideanSq (x - y)) / (max (2 * C₀) C₁ * t)) := by
+  set M := max (2 * C₀) C₁ with hM
+  set T := t ^ (-(d : ℝ) / 2)
+  set A := r ^ 2 + euclideanSq (x - y)
+  set E := Real.exp (-A / (M * t))
+  have hT : 0 ≤ T := Real.rpow_nonneg ht.le _
+  have hsq : 0 ≤ euclideanSq (x - y) :=
+    Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg ((x - y) i)
+  have hA : 0 ≤ A := by positivity
+  have hMpos : 0 < M := lt_of_lt_of_le hC₁ (le_max_right _ _)
+  -- exponents
+  have hE1 : Real.exp (-A / (C₁ * t)) ≤ E := by
+    refine Real.exp_le_exp.2 ?_
+    rw [neg_div, neg_div, neg_le_neg_iff]
+    exact div_le_div_of_nonneg_left hA (by positivity)
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) ht.le)
+  set W := latticeWindowVec r x
+  set ψ : LatticeIndex d → ℝ := fun k => latticePartition r (x - r • latticeShift k)
+  set ζ : LatticeIndex d → ℝ := fun k => latticeCutoff r (y - r • latticeShift k)
+  set Gk : LatticeIndex d → ℝ := fun k =>
+    G (modifiedField hΛ (measurableSet_localizationBox r k) a) t x y
+  have hP : preLocalizedGreen hΛ G r a t x y = ∑ k ∈ W, ψ k * ζ k * Gk k :=
+    preLocalizedGreen_eq_sum hΛ G hr.ne' a t x y
+  have hdiff : G a t x y - preLocalizedGreen hΛ G r a t x y =
+      ∑ k ∈ W, ψ k * (G a t x y - ζ k * Gk k) := by
+    rw [hP]
+    have h1 : G a t x y = ∑ k ∈ W, ψ k * G a t x y := by
+      rw [← Finset.sum_mul, sum_latticeWindowVec_latticePartition hr x, one_mul]
+    conv_lhs => rw [h1]
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun k _ => by ring
+  have hterm : ∀ k ∈ W, |ψ k * (G a t x y - ζ k * Gk k)| ≤ ψ k * ((C₀ + C₁) * T * E) := by
+    intro k hk
+    have hψ0 : 0 ≤ ψ k := latticePartition_nonneg _ _
+    rw [abs_mul, abs_of_nonneg hψ0]
+    by_cases hψ : ψ k = 0
+    · rw [hψ, zero_mul, zero_mul]
+    refine mul_le_mul_of_nonneg_left ?_ hψ0
+    have hζ0 : 0 ≤ ζ k := latticeCutoff_nonneg _ _
+    have hζ1 : ζ k ≤ 1 := latticeCutoff_le_one _ _
+    have hsplit : G a t x y - ζ k * Gk k = (1 - ζ k) * G a t x y + ζ k * (G a t x y - Gk k) := by
+      ring
+    have hB : |G a t x y - Gk k| ≤ C₁ * T * E :=
+      (h915 k hk hψ).trans (mul_le_mul_of_nonneg_left hE1 (by positivity))
+    have hfar : (1 - ζ k) * |G a t x y| ≤ C₀ * T * E := by
+      by_cases hζ : ζ k = 1
+      · rw [hζ, sub_self, zero_mul]; positivity
+      have hnot : y - r • latticeShift k ∉ cube 0 (8 * r) := fun hin =>
+        hζ (latticeCutoff_eq_one hr hin)
+      simp only [cube, mem_ofPred_eq, not_forall, not_lt, Pi.zero_apply, sub_zero] at hnot
+      obtain ⟨i, hi⟩ := hnot
+      have hxi := abs_sub_lt_of_latticePartition_ne_zero hr hψ i
+      have hfi : 13 * r / 4 ≤ |(x - y) i| := by
+        simp only [Pi.sub_apply] at hi hxi ⊢
+        have := abs_sub_abs_le_abs_sub (y i - (r • latticeShift k) i)
+          (x i - (r • latticeShift k) i)
+        have h4 : y i - (r • latticeShift k) i - (x i - (r • latticeShift k) i) = -(x i - y i) := by
+          ring
+        rw [h4, abs_neg] at this
+        linarith
+      have hr2 : r ^ 2 ≤ euclideanSq (x - y) := by
+        have h1 : (x - y) i * (x - y) i ≤ euclideanSq (x - y) :=
+          show _ ≤ ∑ j, (x - y) j * (x - y) j from Finset.single_le_sum (f := fun j => (x - y) j * (x - y) j)
+            (fun j _ => mul_self_nonneg _) (Finset.mem_univ i)
+        have h2 : r ^ 2 ≤ (x - y) i * (x - y) i := by
+          rw [← abs_mul_abs_self]; nlinarith [abs_nonneg ((x - y) i)]
+        linarith
+      have hexp : Real.exp (-euclideanSq (x - y) / (C₀ * t)) ≤ E := by
+        refine Real.exp_le_exp.2 ?_
+        rw [neg_div, neg_div, neg_le_neg_iff, div_le_div_iff₀ (by positivity) (by positivity)]
+        have hM2 : 2 * C₀ ≤ M := le_max_left _ _
+        have : A ≤ 2 * euclideanSq (x - y) := by simp only [A]; linarith
+        calc A * (C₀ * t) ≤ 2 * euclideanSq (x - y) * (C₀ * t) :=
+              mul_le_mul_of_nonneg_right this (by positivity)
+          _ = euclideanSq (x - y) * (2 * C₀ * t) := by ring
+          _ ≤ euclideanSq (x - y) * (M * t) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hM2 ht.le) hsq
+      calc (1 - ζ k) * |G a t x y| ≤ 1 * |G a t x y| :=
+            mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)
+        _ ≤ C₀ * T * E := by
+            rw [one_mul]
+            exact hE7.trans (mul_le_mul_of_nonneg_left hexp (by positivity))
+    calc |G a t x y - ζ k * Gk k|
+        ≤ |(1 - ζ k) * G a t x y| + |ζ k * (G a t x y - Gk k)| := by
+          rw [hsplit]; exact abs_add_le _ _
+      _ = (1 - ζ k) * |G a t x y| + ζ k * |G a t x y - Gk k| := by
+          rw [abs_mul, abs_mul, abs_of_nonneg (by linarith : (0 : ℝ) ≤ 1 - ζ k),
+            abs_of_nonneg hζ0]
+      _ ≤ C₀ * T * E + 1 * (C₁ * T * E) := by
+          gcongr
+      _ = (C₀ + C₁) * T * E := by ring
+  rw [hdiff]
+  calc |∑ k ∈ W, ψ k * (G a t x y - ζ k * Gk k)|
+      ≤ ∑ k ∈ W, |ψ k * (G a t x y - ζ k * Gk k)| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ k ∈ W, ψ k * ((C₀ + C₁) * T * E) := Finset.sum_le_sum hterm
+    _ = (C₀ + C₁) * T * E := by
+        rw [← Finset.sum_mul, sum_latticeWindowVec_latticePartition hr x, one_mul]
+
 end QSH
