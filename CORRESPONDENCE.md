@@ -1711,6 +1711,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
 
+- **Remark D.6, local statements** (`AppD/RemarkD6Statements.lean`; approved by lc-coord, batch b8). `sobolevNormOn` and
+  `negativeSobolevNormBall` are the norms (B.3)/(B.4) on `B₁`, unnormalized, summed over multi-indices (a factor `C(α, d)` from
+  the book's sum over words). The class of `u` in (D.26)-(D.28) is narrower than all distributions in `W^{-α,p}(B₁)`: `u` is a
+  function in `L^p(Ψ)` (it covers the functions `f_ε` of Section 4.6, which is the use). (D.28) is stated for every `α > 0`, as
+  printed. (D.27) takes `C` after `α`, as printed.
+
 - **Lemma D.4** (`lemmaD4`). The maximal function `maximalFunction f` is the centered maximal
   function over the open Euclidean balls, with values in `[0, ∞]`; it is lower semicontinuous
   (`lowerSemicontinuous_maximalFunction`), so its `L^p` norm is that of a measurable function. For
