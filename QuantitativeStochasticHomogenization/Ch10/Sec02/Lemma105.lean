@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch10.Sec02.Lemma109
 import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizer
+import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizerExt
 import QuantitativeStochasticHomogenization.Ch02.Sec01.DefectTrials
 import QuantitativeStochasticHomogenization.Ch02.Sec01.Lemma22
 import QuantitativeStochasticHomogenization.Ch10.Sec02.Lemma105Neumann

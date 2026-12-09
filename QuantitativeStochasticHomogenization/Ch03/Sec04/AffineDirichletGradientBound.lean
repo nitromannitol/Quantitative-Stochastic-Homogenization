@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizer
+import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizerExt
 
 /-!
 # Energy bound for the gradient of an affine Dirichlet minimizer

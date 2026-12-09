@@ -1334,8 +1334,9 @@ Proofs so far:
 - Corollary 1.14. The sum runs over `n = 0, …, m`, with the Euclidean norm of the vector averages
   `(∇u)_{y+□_n}` (`vectorAverage`), as in (1.46). The same estimate in the conventions of the
   coarse-graining library is `QSH.exists_originCube_multiscalePoincare`
-  (`Ch03/Sec04/MultiscalePoincareVector.lean`).
-  Status: route deviation, rework pending (RW-1.14, DEVIATIONS.md).
+  (`Ch03/Sec04/MultiscalePoincareVector.lean`): `corollary_1_14` (from Proposition 1.12 and Lemma 1.13 (1.44), constant C(d))
+  with the cubes, norms and the order of the scales translated to the coarse-graining library, same constant.
+  Status: printed route (rework qa-0r17c, qa-201; route audit qa-227).
 
 ## Section 1.3 and Lemma 3.16: the homogenized matrix and the first-order correctors
 
