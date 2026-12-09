@@ -534,9 +534,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   proof is the book's: the square-function bound (D.26)/(D.28) for `p = 2` and integer orders
   (`vectorNegativeIntegerSobolevNorm_le_heatSquareFunction`), split at the time `ε²`; large times by (4.142), i.e.
   Theorem 4.1 (4.2)-(4.3) at `m = d/2`, and for `m < d/2` Lemma A.3 between (4.2) and the Meyers bound with a decay
-  weight `λ ∈ (2m/d, 1)`, which keeps the exponent above 2; small times by (4.143). The square-function bound
-  (`negativeIntegerSobolevNorm_le_heatSquareFunction`, vector form): route deviation, rework pending (sweep-rework);
-  see DEVIATIONS.md, row `rework-remark-D6-integer`.
+  weight `λ ∈ (2m/d, 1)`, which keeps the exponent above 2; small times by (4.143).
+  - (D.26)/(D.28) for `p = 2` and integer orders (`AppD/RemarkD6Integer.lean`) is proved by the book's Step 2 of
+    the proof of (D.1), localized as Remark D.6 says: Taylor's formula (D.21) of the printed order `k`,
+    `k - 1 ≤ α/2 < k` (the text file writes the fraction `α/2` as `2α`), (D.22), Hölder in `(t, x)` and (D.3) by
+    Lemma D.3 for (D.23), and for the boundary terms (D.24) the split at `1/2`, a time `τ ∈ (1/4, 1/2)` chosen by
+    the mean value of the square function, and the contraction from `τ` to `1/2`. FILL: in the weight
+    `Ψ = exp(-|x|)` of Remark D.6, "the heat kernel contracts `L^p`-norms" is
+    `∫ Ψ |Φ(s) ∗ G|² ≤ 2^{d/2} e² ∫ Ψ |G|²` for `s ≤ 1` (Jensen's inequality and `Φ(s) ∗ Ψ ≤ 2^{d/2} e² Ψ`).
   - In (4.143) the book's mollified field `ζ_ε` is replaced by the Meyers estimate on balls
     (`weightedEnergy_rescaled_osBound`, from (3.87) on balls of every radius), as the book indicates for (4.126).
   - The statements take `ε < 1/2` where the book writes `ε ≤ 1/2`, the convention of E7.
