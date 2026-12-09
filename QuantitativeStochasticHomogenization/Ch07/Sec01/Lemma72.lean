@@ -368,7 +368,12 @@ theorem cz_printed_lambda0_le {R s t : ℝ} (hR : 0 < R) (hst : s < t) (ht2 : 1 
         rw [h128, ← mul_add, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
 
 set_option maxHeartbeats 400000 in
-/-- **Lemma 7.2** for measurable `f`, `g` and approximants, with `q < ∞`. -/
+/-- ROUTE DEVIATION (erratum 7.2-N1): (7.9) and the display before "combining these yields (7.9)" (AKM 17282-17284,
+17374-17382) print the factor `C(t−s)^{−d/2}`; with the printed `λ₀ = 8^d(t−s)^{−d/2}(…)` (17301) the term `λ₀^{p−2}`
+carries `(t−s)^{−d(p−2)/2}`, larger for `p > 3` (`p = 4`, `t − s = 1/4`, `f`, `g` constant). Replacement: the factor
+`(t−s)^{−d(p−2)/2}` (here `ξ = d(p−2)/2`), which Lemma C.6 accepts; the statement is unchanged.
+
+**Lemma 7.2** for measurable `f`, `g` and approximants, with `q < ∞`. -/
 theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 ≤ A) :
     ∃ δ₀ C : ℝ, 0 < δ₀ ∧ 0 ≤ C ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ → ∀ R : ℝ, 0 < R →
       ∀ f g : Vec d → ℝ, Measurable f → Measurable g →

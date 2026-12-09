@@ -2841,7 +2841,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `‖f_m‖^p_{L^p(B_s)}`; Lemma C.6 and the monotone convergence theorem in `m` conclude. Forms
   (FORCED): for `q = ∞` the hypothesis (7.6) at a finite exponent `q' ∈ (p, ∞)` follows from the
   monotonicity of normalized norms; the translated statement `QSH.lemma_7_2_ball_center`; the
-  deterministic `LipschitzEstimateAbove` in the users of Lemma 7.2. See DEVIATIONS.md.
+  deterministic `LipschitzEstimateAbove` in the users of Lemma 7.2. Erratum 7.2-N1 ((7.9), approved 9 Dec): route deviation, erratum 7.2-N1:
+  the factor of (7.9) is `(t−s)^{−d(p−2)/2}`, not the printed `(t−s)^{−d/2}` (`QSH.lemma_7_2_measurable`, Lemma C.6 with
+  `ξ = d(p−2)/2`); the statement is unchanged. See DEVIATIONS.md.
 
 ## Section 7.1: Theorem 7.1, Proposition 7.3 and Lemma 7.6, statements (`Ch07/Sec01/Statements.lean`)
 
