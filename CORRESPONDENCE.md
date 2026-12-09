@@ -477,7 +477,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 
 - **(4.126), `p = 2`, integer `m > d/2`, `s = 1`** (`negativeSobolevCorrector_of_corrector_energy_bounds`).
   The book bounds negative Sobolev norms through the fractional heat-flow characterization of
-  Appendix D and the full family of norms of Theorem 4.24. Here only integer orders on the unit
+  Appendix D and the full family of norms of Theorem 4.24. Non-integer orders at the critical exponent (α − ⌊α⌋)·p/(p−1) = 1 are excluded (statement erratum D6-frac; lc-coord ruling 2026-12-09T04:00Z for Theorem 4.24, option (a)). Here only integer orders on the unit
   ball are needed, and the argument has three steps.
   1. *Pathwise bound.* For a test `ψ` of the unit ball of `H^{n+1}(B_1)` the Taylor formula of the
      heat semigroup `ψ = ∑_{k ≤ n} (-1)^k/k! Φ(1) ∗ Δ^k ψ - ∫₀¹ (-s)^n/n! Φ(s) ∗ Δ^{n+1} ψ ds`
@@ -1754,7 +1754,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `negativeSobolevNormBall` are the norms (B.3)/(B.4) on `B₁`, unnormalized, summed over multi-indices (a factor `C(α, d)` from
   the book's sum over words). The class of `u` in (D.26)-(D.28) is narrower than all distributions in `W^{-α,p}(B₁)`: `u` is a
   function in `L^p(Ψ)` (it covers the functions `f_ε` of Section 4.6, which is the use). (D.28) is stated for every `α > 0`, as
-  printed. (D.27) takes `C` after `α`, as printed.
+  printed. (D.27) takes `C` after `α`, as printed. STATEMENT ERRATUM D6-frac (lc-coord 2026-12-09T03:57Z, repair (i); the b8
+  approval of (D.27)/(D.28) withdrawn): (D.27) excludes `(α − ⌊α⌋)·p/(p−1) = 1` and (D.28) excludes `α − ⌊α⌋ = 1/2`, the critical
+  exponent at which the zero extension bound behind "localize in (D.22)" (AKM.txt 30094) fails (`H^{1/2}_{00}(B₁) ⊊ H^{1/2}_0(B₁)`);
+  the (B.4) norm on `B₁` of the tests is kept; the constant may depend on `|(α − ⌊α⌋)q − 1|`. Restated statements: batch b12, approved by lc-coord 2026-12-09T04:31Z (replaces b8 for (D.27)/(D.28)).
 
 - **Lemma D.4** (`lemmaD4`). The maximal function `maximalFunction f` is the centered maximal
   function over the open Euclidean balls, with values in `[0, ∞]`; it is lower semicontinuous
@@ -2883,8 +2886,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - The elliptic Green function is defined by (8.49) for `d > 2` and (8.50) for `d = 2` from the parabolic Green function
   (`ellipticGreenOf`); `Ḡ` is the same formula with `P̄`. It is the repository's one definition of the elliptic Green function.
 - Corollary 9.13 keeps the printed "for every `t ∈ [1, ∞)`", although `t` does not occur in (9.52).
-  The statement is approved for `d > 2`; for `d = 2` it is under an erratum question (with `G` and `Ḡ` normalized by
-  (8.50), `G(x, y) − Ḡ(x − y)` contains a random constant `c(y)` that does not depend on `x`).
+  For `d = 2` the statement is restated by erratum C913-d2 (approved by lc-coord, 2026-12-09). With `G` and `Ḡ` normalized
+  by (8.50), `G(x, y) − Ḡ(x − y)` contains the random constant `c(y) = ∫_0^∞ (((P − P̄)(t, ·, y)) ∗ Φ(1, ·))(0) dt`
+  (`greenConstant2`), which does not depend on `x`. So the `d = 2` branch bounds `G(x, y) − Ḡ(x − y) + c(y)`. The
+  `d > 2` branch is the printed one.
 - (9.73): "`T, C ≥ C̄`" is read as both `T ≥ C̄` and `C ≥ C̄`, as its proof uses. Lemma 9.14 includes the
   differentiability of `t ↦ m(t, y)`, which "`∂_t m`" presupposes. Definition 9.16 takes `T ∈ [1, ∞]`.
 - Lemma 9.19: `(∂_t − ∇·a∇)K` is paired with `P` in weak form (the correctors are only `H¹_loc`).
@@ -2938,6 +2943,25 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `≤ Λκ² ζ_δ²ψ²|∇u|² + Λ/κ² (uψ)²|∇ζ_δ|²`; the limit `δ → 0` of the second part by the
   boundary-layer bound (`EnergyE4.tendsto_integral_sq_mul_layer`, from the Hardy-type bound
   `EnergyE4.hardy_test`, used only there); then `κ → 0`. No erratum, no deviation.
+
+## Appendix E: Lemma E.5 (`AppE/LemmaE5Steps.lean`, `AppE/LemmaE5.lean`)
+
+- **Lemma E.5, (E.15)** (AKM.txt 30352-30418), `QSH.lemma_E_5`, the approved statement
+  `lemmaE5_statement` (normalized norms; `V = B_r × (-εr², 0)`, `u ∈ H¹_par` on `B_r × (-εr², 0]`).
+- Route (the book's, `d ≥ 1`): (E.17) from Lemma E.4 with the cutoff `η` and Young's `ε = 1/4`
+  (`E5.energy_E17`); Hölder's and Sobolev's inequalities with `2_*` on each slice
+  (`E5.holder_sobolev_slice`, Sobolev for `H¹₀(B_R)` in `E5.sobolev_H01`, from Mathlib's
+  Gagliardo–Nirenberg–Sobolev inequality for `d ≥ 3` and `d = 2` and a one-dimensional bound for
+  `d = 1`, with the Poincaré inequality for tests), integrated in time (`E5.E16_raw`); (E.16) with
+  `p(d) = 4 - 4/2_*` and the factor `(σ - σ')⁻¹` in `L^p(·; |V|⁻¹dxdt)` (`E5.E16`); Lemma E.6
+  (`E5.E6_step`); (E.15) by Lemma E.4 (`E5.E15_of_L2`).
+- Errata (lc-coord 2026-12-08): E5-1, Lemma E.6 on `U = (9/10)V` with the family
+  `φ(σ)V`, `φ(σ) = 1/2 + (σ - 1/2)(4/5)`, conclusion on `(19/30)V`; E5-2, the cutoff bound
+  `C₀ max(1, 1/ε)/(r²(σ - σ')²)` with the library cutoff's `C₀ = 1024 + 2B`. FILL: `q = 2` directly.
+- FORM (forced): `d = 0` is a separate case (`E5.lemma_E_5_zero`), by Lemma E.4 with `ψ = 1` and
+  weak continuity at `t = 0`, with `C = 1`.
+- The final step `t → 0` of (E.15) uses the weak continuity of `u` (`ParH1Function.weakCont`) with
+  the test `1_K u(·, 0)`, `K` the closed ball of radius `r/2`.
 
 ## Section 7.1: Lemma 7.2 (`Ch07/Sec01/GoodLambda.lean`, `Ch07/Sec01/Lemma72.lean`)
 

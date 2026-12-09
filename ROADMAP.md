@@ -221,7 +221,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 4.24 | Corrector estimates in W^{-α,p} | in progress ((4.126) with `p = 2`, constants chosen before the law: for integer `m > d/2` at every exponent `s ∈ (0, 2)` (`negativeSobolevCorrectorAt_holds`; at `s = 1` it is the frozen statement E7, `negativeSobolevCorrector_holds`); for integer `0 < m < d/2`, `O_{2+δ}(C ε^m)` (`negativeSobolevCorrectorBelow_holds`); at `m = d/2`, `O_s(C ε^{d/2} |log ε|^{1/2})` for `s ∈ (0, 2)` (`negativeSobolevCorrectorCritical_holds`). Open: `p ≠ 2`, non-integer orders, and the rescaled form (4.149), held because only Proposition 4.27 uses it; see CORRESPONDENCE.md) |
+| Theorem 4.24 | Corrector estimates in W^{-α,p} | in progress ((4.126) with `p = 2`, constants chosen before the law: for integer `m > d/2` at every exponent `s ∈ (0, 2)` (`negativeSobolevCorrectorAt_holds`; at `s = 1` it is the frozen statement E7, `negativeSobolevCorrector_holds`); for integer `0 < m < d/2`, `O_{2+δ}(C ε^m)` (`negativeSobolevCorrectorBelow_holds`); at `m = d/2`, `O_s(C ε^{d/2} |log ε|^{1/2})` for `s ∈ (0, 2)` (`negativeSobolevCorrectorCritical_holds`). Open: `p ≠ 2`, non-integer orders, and the rescaled form (4.149), held because only Proposition 4.27 uses it; see CORRESPONDENCE.md. Non-integer orders at the critical exponent (α − ⌊α⌋)·p/(p−1) = 1 are excluded (statement erratum D6-frac; lc-coord ruling 2026-12-09T04:00Z for Theorem 4.24, option (a)).) |
 | Lemma 4.25 |  | in progress ((4.137) for `α ∈ (0, d/2]`, `s < 2` (`lemma_4_25`); the variational form at `α = d` (`lemma_4_25_variational`); (4.138) for `α ≤ d/2`, `s < 1` (`lemma_4_25_energy`). Open: (4.138) for `s ∈ [1, 2)`. The book's argument gives `s < 1`, and the bound is not shown false. For `α > d/2` the book's proof step (4.140) is wrong and the statement is expected to fail; see CORRESPONDENCE.md) |
 
 ### 4.7 Corrector Oscillation Estimates in Two Dimensions, module `Ch04/Sec07CorrectorOscillationInTwoDimensions.lean`
@@ -411,7 +411,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`) |
-| Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved for `d > 2`, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; the case `d = 2` is under an erratum question: with the normalization (8.50) the difference has a random additive constant) |
+| Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; `d = 2` restated by erratum C913-d2: the random additive constant `c(y)`, `greenConstant2`) |
 | Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`) |
 | Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`) |
 | Definition 9.16 |  | defined (`greenExpansionBound`, `Ch09/Sec02/Statements.lean`) |
@@ -563,7 +563,7 @@ Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean
 | Lemma D.3 |  | proved (`lemmaD3`; see CORRESPONDENCE.md) |
 | Lemma D.4 |  | proved (`lemmaD4`; see CORRESPONDENCE.md) |
 | Proposition D.5 |  | in progress (`α ∉ ℕ`: `propositionD5_fractional_of_lifting`, from the observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α-k,q}}` of the book's proof, which the book does not prove, taken as a hypothesis; the first inequality of (D.2) for `∇^k u`: `propositionD1_fractional_foldr`; `α ∈ ℕ` not proved; see CORRESPONDENCE.md) |
-| Remark D.6 |  | in progress (the local statements approved: (D.26) for `p > 2` `remarkD6_D26_statement`, (D.27) `remarkD6_D27_statement`, (D.28) for every `α > 0` `remarkD6_D28_statement`, with the norm of `W^{-α,p}(B₁)` `negativeSobolevNormBall`, `AppD/RemarkD6Statements.lean`; the integer case of (D.26) at `p = 2` is proved, `negativeIntegerSobolevNorm_le_heatSquareFunction`) |
+| Remark D.6 |  | in progress (the local statements approved: (D.26) for `p > 2` `remarkD6_D26_statement`, (D.27) `remarkD6_D27_statement` and (D.28) `remarkD6_D28_statement` restated under STATEMENT ERRATUM D6-frac (critical exponent `(α − ⌊α⌋)p/(p−1) = 1`, resp. `α − ⌊α⌋ = 1/2`, excluded; b8 approval withdrawn, batch b12, approved by lc-coord 2026-12-09T04:31Z (replaces b8 for (D.27)/(D.28))), with the norm of `W^{-α,p}(B₁)` `negativeSobolevNormBall`, `AppD/RemarkD6Statements.lean`; the integer case of (D.26) at `p = 2` is proved, `negativeIntegerSobolevNorm_le_heatSquareFunction`) |
 
 ## Appendix E: Parabolic Green Functions
 
@@ -574,7 +574,7 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 | Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`) |
 | Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires) |
 | Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
-| Lemma E.5 |  | in progress (statement approved, `lemmaE5_statement`, `AppE/Statements.lean`) |
+| Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
 | Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
 | Lemma E.7 |  | in progress (statement approved, `lemmaE7_statement`, `AppE/Statements.lean`) |
 | Lemma E.8 |  | in progress (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`) |
