@@ -2992,18 +2992,21 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Proposition 7.3 supplies the hypotheses on every ball `B_{2r}(x) ⊆ B_1`, which is the form of
   `lemma_7_2_ball` with `R = 1`.
 - Proof: the book's, through the good-λ inequality (7.10) (`QSH.cz_goodLambda`), with
-  `G = ε⁻¹ g`, `η = εA + δ`, `E(x, r) = ‖f‖_{L̲²(B_r(x))} + ‖G‖_{L̲²(B_r(x))}` and the printed
+  `G = ε⁻¹ g`, `η = εA + δ`, `E(x, r) = (‖f‖²_{L̲²(B_r(x))} + ‖G‖²_{L̲²(B_r(x))})^{1/2}` (route
+  deviation, erratum E-b) and the printed
   `λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_t)} + ‖G‖_{L̲²(B_t)})`. Step 1 as printed: `r ↦ E(x, r)` is
-  continuous (`QSH.continuousAt_scalarRms_ball`, the spheres are null), `E(x, r) → |f(x)| + |G(x)|`
+  continuous (`QSH.continuousAt_scalarRms_ball`, the spheres are null), `E(x, r)² → f(x)² + G(x)²`
   on the set `G` of Lebesgue points (`QSH.ae_tendsto_scalarRms_ball`), and `E(x, ·) ≤ λ₀ < λ` on
   `[(t - s)/64, t - s)`, so the exit radius `r_x = sup{r : E(x, r) > λ}` (`QSH.exists_exit_radius`,
   `QSH.exists_cz_stopping_radius`) has `E(x, r_x) = λ` and `E(x, r) ≤ λ` for `r ∈ (r_x, t - s)` (7.11).
   Steps 2-4 at the printed radii: (7.12) on `B_{r_x}(x)`, the hypotheses at `5r_x` with
   `E(x, 10r_x) ≤ λ`, (7.15) on `B_{5r_x}(x)`, and Vitali (Lemma C.5) on `{B_{r_x}(x)}`.
-  Erratum E-b ((7.12), approved): the first equality of (7.12) treats `E` as a sum of squares; the
-  Lean (7.12) is `λ²|B| ≤ 16 (μ_f({|f| > λ/4} ∩ B) + μ_G({|G| > λ/4} ∩ B))`
-  (`QSH.volume_mul_sq_le_levelSets`), so the thresholds of (7.10) and (7.15) are `λ/4` and the constant
-  of (7.10) is `16 · 5^d ≤ 16 · 8^d`. Erratum E-c / E-f (after (7.9), approved): the absorbed quantity is
+  Route deviation, erratum E-b ((7.12); lc-coord2 ruling, 9 Dec 19:00Z, minimal fix): the printed
+  equality of (7.12) holds for the ℓ² combination of the two norms, and `E` is defined as such; the
+  Lean (7.12) is `λ²|B| ≤ 2 (μ_f({|f| > λ/2} ∩ B) + μ_G({|G| > λ/2} ∩ B))` as printed
+  (`QSH.volume_mul_sq_le_levelSets`), the thresholds of (7.10) and (7.15) are the printed `λ/2`, the
+  constant of (7.10) is `2 · 5^d ≤ 2 · 8^d`, and `E(x, 10r_x) ≤ λ` bounds the sum of the two norms on
+  `B_{10r_x}(x)` by `2λ` in (7.13) and (7.14). Erratum E-c / E-f (after (7.9), approved): the absorbed quantity is
   `Ψ = ∫_{B_s} f² (|f| ∧ m)^{p-2}` (`QSH.cz_step`), which the display after (7.9) writes as
   `‖f_m‖^p_{L^p(B_s)}`; Lemma C.6 and the monotone convergence theorem in `m` conclude. Forms
   (FORCED): for `q = ∞` the hypothesis (7.6) at a finite exponent `q' ∈ (p, ∞)` follows from the
@@ -3034,7 +3037,7 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
     sides are of order `log(1/ε)`), and whether it holds at `p = 2` is not decided here.
   - (7.5) at `p = 2` (so `q = 2`) follows from Fubini, `∫ ζ_ε ∗ f ≤ ∫ f`; it is not part of the statement, and is proved as a
     remark (`theorem_7_1_mollified_two`, with `C = |B_1|/|B_{1/2}| = 2^d`, for every `ε > 0` and every `∇u ∈ L²(B_1)`).
-- **(7.5)** (route deviation, erratum E-g, approved, lc-coord, 8 Dec; marked in `theorem_7_1_mollified`, `theorem_7_1`; see
+- **(7.5)** (route deviation, erratum E-g, APPROVED, lc-coord2, 9 Dec 19:00Z; approved, lc-coord, 8 Dec; marked in `theorem_7_1_mollified`, `theorem_7_1`; see
   DEVIATIONS.md): the Hölder step of the proof (AKM 17859) gives the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `1/m = 2/q − 2/p`, in
   front of both terms, and `X ≤ O_{sd/2}(C)` makes it `O_{s/2}(C)` (Lemma A.4): the square of the print's `O_s` factor
   `Y_{ε,s}`. The statement has this form (a random factor `Y_ε ≤ O_{s/2}(C)` on both terms). The printed form, with a
@@ -3145,7 +3148,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   nearby boundary points. Theorem 3.26 (Section 3.5) is not formalized.
 - **(7.29) at `p = 2`.** Stated for `p ∈ (2, ∞)`: the example of (7.4) at `p = 2` (Section 7.1) with `U = B_2` (so that
   `B_1 ∩ ∂U = ∅`) gives a left side `≥ c log(1/(εK))` with a bounded right side.
-- **E1, (7.33): erratum of the statement (approved).** The exponent of `|U|` reads `-(p-2)/p` (17947, 18007-18008; quoted from the text extraction, to be compared with the printed page). Dilation of `U = B_t` with
+- **E1, (7.33): erratum of the statement (approved, lc-coord2, 9 Dec 19:00Z).** The exponent of `|U|` reads `-(p-2)/p` (17939-17940, 18007-18008; the printed page (p. 288) agrees). Dilation of `U = B_t` with
   `f = 1`, `g = 0` gives `|B_t|^{(p-2)/(2p)} ≤ C`, which fails as `t → ∞`; the exponent is `-(p-2)/(2p)`, which the proof gives.
   Stated in the normalized form `‖f‖_{L̲^p(U)} ≤ C(‖g‖_{L̲^p(U)} + ‖f‖_{L̲²(U)})`.
 - **E2 (17994-18005).** The last displays drop the `g`-part of `λ₀` (7.34); Young's inequality bounds it. Harmless.
@@ -3173,7 +3176,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   `QSH.exists_cz_stopping_radius_domain`), `λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})`, the bound of (7.34) with `R = diam U`,
   the radii `r_x, 5r_x, 10r_x` with (7.30) for `|B_{5r_x}(x) ∩ U| ≤ C_U³ |B_{r_x}(x) ∩ U|`, Vitali, the
   layer cake and the absorption of `Ψ = ∫_U f² (|f| ∧ m)^{p-2}` (erratum E-f, approved, as E-c in Lemma 7.2; the print absorbs
-  `‖f_m‖^p_{L^p(U)}`), thresholds `λ/4` (erratum E-b); its constants depend on `(d, p, q, A, C_U)` only. For the global form: bounded Lipschitz
+  `‖f_m‖^p_{L^p(U)}`), the ℓ² combination `E` and the printed thresholds `λ/2` (route deviation, erratum E-b); its constants depend on `(d, p, q, A, C_U)` only. For the global form: bounded Lipschitz
   domains satisfy (7.30), with the lower bound `|B_r(x) ∩ U| ≥ c min(r, R₀)^d` on `closure U` (`Ch07/Sec02/RelativeDoubling.lean`); the
   comparison of `M_ρ(1_U h)` with `ζ_ρ ∗ 1_U h` in `L̲^q(U)`, `q > 1` (`Ch07/Sec02/MaximalMollifiedDomain.lean`); the replacement
   `v_r` on `B_R(x) ∩ U`, by the Dirichlet solution of Section 6.3, and (7.25) on `U` (`Ch07/Sec02/GlobalReplacement.lean`); the

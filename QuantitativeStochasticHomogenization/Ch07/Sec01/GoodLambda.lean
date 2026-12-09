@@ -11,21 +11,24 @@ proof of Lemma 7.2, the good-λ inequality (7.10). The function `G` stands for `
 `‖f - h‖_{L̲²(B_ρ(z))} ≤ η (‖G‖_{L̲²(B_{2ρ}(z))} + ‖f‖_{L̲²(B_{2ρ}(z))})` for some `h`.
 With the printed `λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})`, every
 `λ > λ₀` and `M ≥ 1` give
-`∫_{B_{sR} ∩ {|f| > Mλ}} f² ≤ 16 · 8^d (2 (M/2)^{2-q} A^q + 6 η²)
-  (∫_{B_{tR} ∩ {|f| > λ/4}} f² + ∫_{B_{tR} ∩ {|G| > λ/4}} G²)`.
+`∫_{B_{sR} ∩ {|f| > Mλ}} f² ≤ 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)
+  (∫_{B_{tR} ∩ {|f| > λ/2}} f² + ∫_{B_{tR} ∩ {|G| > λ/2}} G²)`.
 
-The proof is the book's, with `E(z, ρ) = ‖f‖_{L̲²(B_ρ(z))} + ‖G‖_{L̲²(B_ρ(z))}`. The map
-`ρ ↦ E(z, ρ)` is continuous on `(0, ∞)` (`continuousAt_scalarRms_ball`: the spheres are null), and
-at almost every point `E(z, ρ) → |f(z)| + |G(z)|` as `ρ → 0` (`ae_tendsto_scalarRms_ball`, the
-set `G` of the book). Step 1: at such a point `z ∈ B_{sR}` with `|f(z)| > Mλ`, since
-`E(z, ·) ≤ λ₀ < λ` on `[(t - s)R/64, (t - s)R)`, the exit radius `r_z = sup{ρ : E(z, ρ) > λ}`
-(`exists_exit_radius`) has `E(z, r_z) = λ` and `E(z, ρ) ≤ λ` for `ρ ∈ (r_z, (t - s)R)` (7.11)
-(`exists_cz_stopping_radius`). Step 2: `E(z, r_z) = λ` bounds `λ² |B_{r_z}(z)|` by the level set
-integrals (7.12) (`volume_mul_sq_le_levelSets`, erratum E-b: factor `16`, thresholds `λ/4`).
-Step 3: the hypotheses at the radius `5r_z`, with `E(z, 10r_z) ≤ λ`, bound the level set of `f` on
-`B_{5r_z}(z)` (7.15) (`setLIntegral_levelSet_le_of_approx`). Step 4: the Vitali covering lemma
-(Lemma C.5) on `{B_{r_z}(z)}` sums these bounds over a countable disjoint subfamily; the constant
-`16 · 5^d` is bounded by `16 · 8^d`.
+The proof is the book's, with the `ℓ²` combination
+`E(z, ρ) = (‖f‖²_{L̲²(B_ρ(z))} + ‖G‖²_{L̲²(B_ρ(z))})^{1/2}` (erratum E-b: the printed equality of
+(7.12) holds for this `E`). The map `ρ ↦ E(z, ρ)²` is continuous on `(0, ∞)`
+(`continuousAt_scalarRms_ball`: the spheres are null), and at almost every point
+`E(z, ρ)² → f(z)² + G(z)²` as `ρ → 0` (`ae_tendsto_scalarRms_ball`, the set `G` of the book).
+Step 1: at such a point `z ∈ B_{sR}` with `|f(z)| > Mλ`, since
+`E(z, ·) ≤ ‖f‖_{L̲²} + ‖G‖_{L̲²} ≤ λ₀ < λ` on `[(t - s)R/64, (t - s)R)`, the exit radius
+`r_z = sup{ρ : E(z, ρ) > λ}` (`exists_exit_radius`) has `E(z, r_z) = λ` and `E(z, ρ) ≤ λ` for
+`ρ ∈ (r_z, (t - s)R)` (7.11) (`exists_cz_stopping_radius`). Step 2: `E(z, r_z) = λ` bounds
+`λ² |B_{r_z}(z)|` by the level set integrals (7.12) with the printed factor `2` and thresholds
+`λ/2` (`volume_mul_sq_le_levelSets`). Step 3: the hypotheses at the radius `5r_z`, with
+`E(z, 10r_z) ≤ λ` and hence `‖f‖_{L̲²(B_{10r_z}(z))} + ‖G‖_{L̲²(B_{10r_z}(z))} ≤ 2λ`, bound the
+level set of `f` on `B_{5r_z}(z)` (7.15) (`setLIntegral_levelSet_le_of_approx`, with `2A` and
+`2η`). Step 4: the Vitali covering lemma (Lemma C.5) on `{B_{r_z}(z)}` sums these bounds over a
+countable disjoint subfamily; the constant `2 · 5^d` is bounded by `2 · 8^d`.
 -/
 
 open MeasureTheory Filter Topology Set
@@ -163,59 +166,97 @@ theorem setLIntegral_levelSet_le_of_approx {B : Set (Vec d)} (hBm : MeasurableSe
         norm_num
         ring
 
-/-- ROUTE DEVIATION (erratum E-b): AKM 17436-17441 prints
-`λ²|B_{r_x}| = μ_f(B_{r_x}(x)) + ε⁻²μ_g(B_{r_x}(x))
-  ⩽ μ_f({|f| > λ/2} ∩ B) + ε⁻²μ_g({|g| > ελ/2} ∩ B) + ½λ²|B|`;
-since `E` is a sum of normalized norms, the first equality fails, and (7.12) with the
-thresholds `λ/2` fails (`f ≡ 0.45λ`, `G ≡ 0.55λ` on `B`). Replaced by the thresholds `λ/4` and the factor `16`.
+/-- `a² + b² ≤ (a + b)²` in `ℝ≥0∞`. -/
+theorem sq_add_sq_le_add_sq_ennreal (a b : ℝ≥0∞) : a ^ 2 + b ^ 2 ≤ (a + b) ^ 2 := by
+  rw [add_sq]
+  have h : a ^ 2 ≤ a ^ 2 + 2 * a * b := le_self_add
+  exact add_le_add h le_rfl
 
-**The stopping-time bound (7.12).** If `λ ≤ ‖f‖_{L̲²(B)} + ‖G‖_{L̲²(B)}` (at the stopping radius
-`E(x, r_x) = λ`), then `λ² |B| ≤ 16 (∫_{B ∩ {|f| > λ/4}} f² + ∫_{B ∩ {|G| > λ/4}} G²)`. -/
-theorem volume_mul_sq_le_levelSets {B : Set (Vec d)} (hBt : volume B ≠ ⊤) {f G : Vec d → ℝ}
-    (hfm : Measurable f) (hGm : Measurable G) {l : ℝ} (hl : 0 < l)
-    (hE : ENNReal.ofReal l ≤ PDE.eLpMeanNormOn B 2 f + PDE.eLpMeanNormOn B 2 G) :
-    ENNReal.ofReal (l ^ 2) * volume B ≤
-      ENNReal.ofReal 16 * ((∫⁻ x in B ∩ {x | l / 4 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
-        ∫⁻ x in B ∩ {x | l / 4 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) := by
-  have hcase : ENNReal.ofReal (3 / 2 * (l / 4)) < PDE.eLpMeanNormOn B (ENNReal.ofReal 2) f ∨
-      ENNReal.ofReal (3 / 2 * (l / 4)) < PDE.eLpMeanNormOn B (ENNReal.ofReal 2) G := by
-    rw [ENNReal.ofReal_ofNat]
+/-- `ofReal (a² + b²) = (ofReal a)² + (ofReal b)²` for `a, b ≥ 0`. -/
+theorem ofReal_sq_add_sq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    ENNReal.ofReal (a ^ 2 + b ^ 2) = ENNReal.ofReal a ^ 2 + ENNReal.ofReal b ^ 2 := by
+  rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_pow ha,
+    ENNReal.ofReal_pow hb]
+
+/-- `a + b ≤ 2λ` when `a² + b² ≤ λ²`: the sum of the two norms is at most twice the `ℓ²`
+combination `E`. -/
+theorem add_le_ofReal_two_mul_of_sq_add_sq_le {a b : ℝ≥0∞} {l : ℝ} (hl : 0 ≤ l)
+    (h : a ^ 2 + b ^ 2 ≤ ENNReal.ofReal (l ^ 2)) : a + b ≤ ENNReal.ofReal (2 * l) := by
+  have key : ∀ c : ℝ≥0∞, c ^ 2 ≤ ENNReal.ofReal (l ^ 2) → c ≤ ENNReal.ofReal l := by
+    intro c hc
     by_contra hcon
     push Not at hcon
-    have : PDE.eLpMeanNormOn B 2 f + PDE.eLpMeanNormOn B 2 G ≤ ENNReal.ofReal (3 / 4 * l) := by
-      calc _ ≤ ENNReal.ofReal (3 / 2 * (l / 4)) + ENNReal.ofReal (3 / 2 * (l / 4)) :=
-            add_le_add hcon.1 hcon.2
-        _ = ENNReal.ofReal (3 / 4 * l) := by
-            rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-            congr 1
-            ring
-    have h2 : ENNReal.ofReal (3 / 4 * l) < ENNReal.ofReal l :=
-      (ENNReal.ofReal_lt_ofReal_iff hl).mpr (by linarith)
-    exact absurd ((hE.trans this).trans_lt h2) (lt_irrefl _)
-  have hc : (2 : ℝ) ≤ (3 / 2) ^ (2 : ℝ) := by
-    rw [Real.rpow_two]
-    norm_num
-  have hkey : ENNReal.ofReal (l ^ 2) * ENNReal.ofReal ((l / 4)⁻¹ ^ (2 : ℝ)) =
-      ENNReal.ofReal 16 := by
-    rw [← ENNReal.ofReal_mul (by positivity), Real.rpow_two, inv_div]
-    congr 1
-    field_simp
-    norm_num
-  rcases hcase with h | h
-  · have hv := volume_le_of_lt_eLpMeanNormOn hBt hfm two_pos (by positivity) (by norm_num) hc h
+    have h2 := (ENNReal.pow_lt_pow_left_iff two_ne_zero).mpr hcon
+    rw [← ENNReal.ofReal_pow hl] at h2
+    exact absurd (h2.trans_le hc) (lt_irrefl _)
+  rw [two_mul, ENNReal.ofReal_add hl hl]
+  exact add_le_add (key a (le_self_add.trans h)) (key b (le_add_self.trans h))
+
+/-- ROUTE DEVIATION (erratum E-b): AKM 17436-17441 prints
+`λ²|B_{r_x}| = μ_f(B_{r_x}(x)) + ε⁻²μ_g(B_{r_x}(x))
+  ⩽ μ_f({|f| > λ/2} ∩ B) + ε⁻²μ_g({|g| > ελ/2} ∩ B) + ½λ²|B|`
+with `E` the sum of the two normalized norms; the printed equality of (7.12) holds for the `ℓ²`
+combination `E = (‖f‖²_{L̲²} + ‖G‖²_{L̲²})^{1/2}`; `E` is defined as such (minimal fix), with the
+printed thresholds `λ/2` and factor `2`. Since `E ≤ ‖f‖_{L̲²} + ‖G‖_{L̲²} ≤ 2E`, the bound
+`E(x, 10r_x) ≤ λ` gives (7.13) and (7.14) with `2Aλ` and `2ηλ`, and the printed `λ₀` still
+bounds `E`.
+
+**The stopping-time bound (7.12).** If `λ² ≤ ‖f‖²_{L̲²(B)} + ‖G‖²_{L̲²(B)}` (at the stopping
+radius `E(x, r_x) = λ`), then `λ² |B| ≤ 2 (∫_{B ∩ {|f| > λ/2}} f² + ∫_{B ∩ {|G| > λ/2}} G²)`. -/
+theorem volume_mul_sq_le_levelSets {B : Set (Vec d)} (hBt : volume B ≠ ⊤) {f G : Vec d → ℝ}
+    (hfm : Measurable f) (hGm : Measurable G) {l : ℝ} (hl : 0 < l)
+    (hE : ENNReal.ofReal (l ^ 2) ≤
+      PDE.eLpMeanNormOn B 2 f ^ 2 + PDE.eLpMeanNormOn B 2 G ^ 2) :
+    ENNReal.ofReal (l ^ 2) * volume B ≤
+      ENNReal.ofReal 2 * ((∫⁻ x in B ∩ {x | l / 2 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
+        ∫⁻ x in B ∩ {x | l / 2 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) := by
+  by_cases hB0 : volume B = 0
+  · rw [hB0, mul_zero]
+    exact zero_le
+  -- `∫_B w² ≤ ∫_{B ∩ {|w| > λ/2}} w² + (λ/2)² |B|`
+  have hsplit : ∀ w : Vec d → ℝ, Measurable w →
+      volume B * PDE.eLpMeanNormOn B 2 w ^ 2 ≤
+        (∫⁻ x in B ∩ {x | l / 2 < |w x|}, ‖w x‖ₑ ^ (2 : ℝ)) +
+          ENNReal.ofReal ((l / 2) ^ 2) * volume B := by
+    intro w hw
+    have e := setLIntegral_enorm_rpow_eq hB0 hBt hw two_pos
+    rw [ENNReal.ofReal_ofNat, ENNReal.rpow_two] at e
+    rw [← e, ← lintegral_inter_add_sdiff _ B (measurableSet_lt measurable_const hw.abs)]
+    gcongr
+    calc ∫⁻ x in B \ {x | l / 2 < |w x|}, ‖w x‖ₑ ^ (2 : ℝ)
+        ≤ ∫⁻ x in B \ {x | l / 2 < |w x|}, ENNReal.ofReal ((l / 2) ^ 2) :=
+          setLIntegral_mono measurable_const fun x hx => by
+            have hx' : |w x| ≤ l / 2 := not_lt.mp hx.2
+            rw [enorm_rpow_eq_ofReal _ zero_le_two, Real.rpow_two]
+            exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (abs_nonneg _) hx' 2)
+      _ ≤ ENNReal.ofReal ((l / 2) ^ 2) * volume B := by
+          rw [setLIntegral_const]
+          gcongr
+          exact sdiff_subset
+  set S := (∫⁻ x in B ∩ {x | l / 2 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
+    ∫⁻ x in B ∩ {x | l / 2 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ) with hS
+  set b := ENNReal.ofReal (l ^ 2 / 2) * volume B with hb
+  have hbne : b ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hBt
+  have hab : ENNReal.ofReal ((l / 2) ^ 2) * volume B +
+      ENNReal.ofReal ((l / 2) ^ 2) * volume B = b := by
+    rw [hb, ← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+    congr 2
+    ring
+  have hbb : ENNReal.ofReal (l ^ 2) * volume B = b + b := by
+    rw [hb, ← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+    congr 2
+    ring
+  have h1 : b + b ≤ S + b := by
+    rw [← hbb, ← hab]
     calc ENNReal.ofReal (l ^ 2) * volume B
-        ≤ ENNReal.ofReal (l ^ 2) * (ENNReal.ofReal ((l / 4)⁻¹ ^ (2 : ℝ)) *
-            ∫⁻ x in B ∩ {x | l / 4 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) := by gcongr
-      _ = ENNReal.ofReal 16 * ∫⁻ x in B ∩ {x | l / 4 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ) := by
-          rw [← mul_assoc, hkey]
-      _ ≤ _ := by gcongr; exact le_self_add
-  · have hv := volume_le_of_lt_eLpMeanNormOn hBt hGm two_pos (by positivity) (by norm_num) hc h
-    calc ENNReal.ofReal (l ^ 2) * volume B
-        ≤ ENNReal.ofReal (l ^ 2) * (ENNReal.ofReal ((l / 4)⁻¹ ^ (2 : ℝ)) *
-            ∫⁻ x in B ∩ {x | l / 4 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) := by gcongr
-      _ = ENNReal.ofReal 16 * ∫⁻ x in B ∩ {x | l / 4 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ) := by
-          rw [← mul_assoc, hkey]
-      _ ≤ _ := by gcongr; exact le_add_self
+        ≤ (PDE.eLpMeanNormOn B 2 f ^ 2 + PDE.eLpMeanNormOn B 2 G ^ 2) * volume B := by gcongr
+      _ = volume B * PDE.eLpMeanNormOn B 2 f ^ 2 + volume B * PDE.eLpMeanNormOn B 2 G ^ 2 := by
+          ring
+      _ ≤ _ := add_le_add (hsplit f hfm) (hsplit G hGm)
+      _ = _ := by rw [hS]; ring
+  have h2 : b ≤ S := ENNReal.le_of_add_le_add_right hbne h1
+  rw [hbb, ENNReal.ofReal_ofNat, two_mul]
+  exact add_le_add h2 h2
 
 /-! ### Continuity of `r ↦ E(x, r)` and the set `G` of the proof -/
 
@@ -421,10 +462,11 @@ theorem sixtyFour_div_rpow_eq {a : ℝ} (ha : 0 < a) :
 
 /-- **Step 1 of the proof of Lemma 7.2, (7.11).** Let `ρ₁ = (t - s)R` and
 `λ > λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})`. At a point `z ∈ B_{sR}` with
-`|f(z)| > λ` where `E(z, r) = ‖f‖_{L̲²(B_r(z))} + ‖G‖_{L̲²(B_r(z))} → |f(z)| + |G(z)|` as `r → 0`
-(the set `G` of the proof), there is `r_z ∈ (0, ρ₁/64)` with `E(z, r_z) = λ` and `E(z, r) ≤ λ` for
-`r ∈ (r_z, ρ₁)`: `r ↦ E(z, r)` is continuous, `E(z, r) ≤ λ₀ < λ` for `r ∈ [ρ₁/64, ρ₁)`, and the
-intermediate value theorem applies (`exists_exit_radius`). -/
+`|f(z)| > λ` where `E(z, r)² = ‖f‖²_{L̲²(B_r(z))} + ‖G‖²_{L̲²(B_r(z))} → f(z)² + G(z)²` as `r → 0`
+(the set `G` of the proof; `E` is the `ℓ²` combination of erratum E-b), there is
+`r_z ∈ (0, ρ₁/64)` with `E(z, r_z) = λ` and `E(z, r) ≤ λ` for `r ∈ (r_z, ρ₁)`: `r ↦ E(z, r)²` is
+continuous, `E(z, r) ≤ ‖f‖_{L̲²(B_r(z))} + ‖G‖_{L̲²(B_r(z))} ≤ λ₀ < λ` for `r ∈ [ρ₁/64, ρ₁)`,
+and the intermediate value theorem applies to `E²` and `λ²` (`exists_exit_radius`). -/
 theorem exists_cz_stopping_radius {R s t : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s < t)
     (ht : t ≤ 1) {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
     (hf2 : MemLp f 2 (volume.restrict (ball 0 (t * R))))
@@ -433,12 +475,15 @@ theorem exists_cz_stopping_radius {R s t : ℝ} (hR : 0 < R) (hs : 0 < s) (hst :
         (PDE.eLpMeanNormOn (ball 0 (t * R)) 2 f + PDE.eLpMeanNormOn (ball 0 (t * R)) 2 G) <
       ENNReal.ofReal l)
     {z : Vec d} (hz : z ∈ ball 0 (s * R)) (hzl : l < |f z|)
-    (hlim : Tendsto (fun r => PDE.eLpMeanNormOn (ball z r) 2 f + PDE.eLpMeanNormOn (ball z r) 2 G)
-      (𝓝[>] 0) (𝓝 (ENNReal.ofReal |f z| + ENNReal.ofReal |G z|))) :
+    (hlim : Tendsto (fun r =>
+        PDE.eLpMeanNormOn (ball z r) 2 f ^ 2 + PDE.eLpMeanNormOn (ball z r) 2 G ^ 2)
+      (𝓝[>] 0) (𝓝 (ENNReal.ofReal (f z ^ 2 + G z ^ 2)))) :
     ∃ r : ℝ, 0 < r ∧ r < (t - s) * R / 64 ∧
-      PDE.eLpMeanNormOn (ball z r) 2 f + PDE.eLpMeanNormOn (ball z r) 2 G = ENNReal.ofReal l ∧
+      PDE.eLpMeanNormOn (ball z r) 2 f ^ 2 + PDE.eLpMeanNormOn (ball z r) 2 G ^ 2 =
+        ENNReal.ofReal (l ^ 2) ∧
       ∀ ρ, r < ρ → ρ < (t - s) * R →
-        PDE.eLpMeanNormOn (ball z ρ) 2 f + PDE.eLpMeanNormOn (ball z ρ) 2 G ≤ ENNReal.ofReal l := by
+        PDE.eLpMeanNormOn (ball z ρ) 2 f ^ 2 + PDE.eLpMeanNormOn (ball z ρ) 2 G ^ 2 ≤
+          ENNReal.ofReal (l ^ 2) := by
   have hts : 0 < t - s := by linarith
   set ρ₁ := (t - s) * R with hρ₁
   have hρ₁0 : 0 < ρ₁ := by positivity
@@ -450,19 +495,20 @@ theorem exists_cz_stopping_radius {R s t : ℝ} (hR : 0 < R) (hs : 0 < s) (hst :
     hf2.mono_measure (Measure.restrict_mono (hsub r hr) le_rfl)
   have hmemG : ∀ r, r ≤ ρ₁ → MemLp G 2 (volume.restrict (ball z r)) := fun r hr =>
     hG2.mono_measure (Measure.restrict_mono (hsub r hr) le_rfl)
-  set e : ℝ → ℝ := fun r => scalarRms volume (ball z r) f + scalarRms volume (ball z r) G with he
+  set e : ℝ → ℝ := fun r =>
+    scalarRms volume (ball z r) f ^ 2 + scalarRms volume (ball z r) G ^ 2 with he
   have hEe : ∀ r, 0 < r → r ≤ ρ₁ →
-      PDE.eLpMeanNormOn (ball z r) 2 f + PDE.eLpMeanNormOn (ball z r) 2 G =
+      PDE.eLpMeanNormOn (ball z r) 2 f ^ 2 + PDE.eLpMeanNormOn (ball z r) 2 G ^ 2 =
         ENNReal.ofReal (e r) := by
     intro r hr hrρ
     rw [eLpMeanNormOn_two_eq_ofReal_scalarRms (volume_ball_ne_zero' z hr) (hmemf r hrρ),
       eLpMeanNormOn_two_eq_ofReal_scalarRms (volume_ball_ne_zero' z hr) (hmemG r hrρ),
-      ← ENNReal.ofReal_add (by unfold scalarRms; positivity) (by unfold scalarRms; positivity)]
+      ← ofReal_sq_add_sq (by unfold scalarRms; positivity) (by unfold scalarRms; positivity)]
   have hcont : ∀ r ∈ Ioo 0 ρ₁, ContinuousAt e r := fun r hr =>
-    (continuousAt_scalarRms_ball (hmemf ρ₁ le_rfl) hr.1 hr.2).add
-      (continuousAt_scalarRms_ball (hmemG ρ₁ le_rfl) hr.1 hr.2)
+    ((continuousAt_scalarRms_ball (hmemf ρ₁ le_rfl) hr.1 hr.2).pow 2).add
+      ((continuousAt_scalarRms_ball (hmemG ρ₁ le_rfl) hr.1 hr.2).pow 2)
   -- `E(z, r) ≤ λ₀ < λ` for `r ∈ [ρ₁/64, ρ₁)`
-  have hup : ∀ r ∈ Ico (ρ₁ / 64) ρ₁, e r < l := by
+  have hup : ∀ r ∈ Ico (ρ₁ / 64) ρ₁, e r < l ^ 2 := by
     intro r hr
     have hr0 : 0 < r := lt_of_lt_of_le (by positivity) hr.1
     have hfac : (t * R / r) ^ ((d : ℝ) / 2) ≤ 8 ^ d * (t - s) ^ (-((d : ℝ) / 2)) := by
@@ -483,13 +529,18 @@ theorem exists_cz_stopping_radius {R s t : ℝ} (hR : 0 < R) (hs : 0 < s) (hst :
       gcongr
       · exact h1.trans (by gcongr)
       · exact h2.trans (by gcongr)
-    have h3 := hE.trans_lt hl₀
-    rw [hEe r hr0 hr.2.le] at h3
-    exact (ENNReal.ofReal_lt_ofReal_iff hl).mp h3
+    have h3 := (sq_add_sq_le_add_sq_ennreal _ _).trans_lt
+      ((ENNReal.pow_lt_pow_left_iff two_ne_zero).mpr (hE.trans_lt hl₀))
+    rw [hEe r hr0 hr.2.le, ← ENNReal.ofReal_pow hl.le] at h3
+    exact (ENNReal.ofReal_lt_ofReal_iff (pow_pos hl 2)).mp h3
   -- `E(z, r) > λ` for small `r`, since `z ∈ G` and `|f(z)| > λ`
-  have hlow : ∃ r ∈ Ioo 0 (ρ₁ / 64), l < e r := by
-    have hgt : ENNReal.ofReal l < ENNReal.ofReal |f z| + ENNReal.ofReal |G z| :=
-      ((ENNReal.ofReal_lt_ofReal_iff (hl.trans hzl)).mpr hzl).trans_le le_self_add
+  have hlow : ∃ r ∈ Ioo 0 (ρ₁ / 64), l ^ 2 < e r := by
+    have hgt : ENNReal.ofReal (l ^ 2) < ENNReal.ofReal (f z ^ 2 + G z ^ 2) := by
+      refine (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)).mpr ?_
+      have h2 : l ^ 2 < f z ^ 2 := by
+        rw [← sq_abs (f z)]
+        exact pow_lt_pow_left₀ hzl hl.le two_ne_zero
+      nlinarith [sq_nonneg (G z)]
     have hev := hlim.eventually (lt_mem_nhds hgt)
     obtain ⟨r, hrl, hr0, hr64⟩ := (hev.and (eventually_mem_nhdsWithin.and
       (nhdsWithin_le_nhds (Iio_mem_nhds (show (0 : ℝ) < ρ₁ / 64 by positivity))))).exists
@@ -497,23 +548,24 @@ theorem exists_cz_stopping_radius {R s t : ℝ} (hR : 0 < R) (hs : 0 < s) (hst :
     have hr64' : r < ρ₁ / 64 := hr64
     refine ⟨r, ⟨hr0', hr64'⟩, ?_⟩
     rw [hEe r hr0' (by linarith)] at hrl
-    exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg hl.le).mp hrl
+    exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)).mp hrl
   obtain ⟨rx, ⟨hrx0, hrx64⟩, hex, hexle⟩ := exists_exit_radius hρ₁0 hcont hup hlow
   refine ⟨rx, hrx0, hrx64, ?_, fun ρ hρ hρ₁' => ?_⟩
   · rw [hEe rx hrx0 (by linarith), hex]
   · rw [hEe ρ (hrx0.trans hρ) hρ₁'.le]
     exact ENNReal.ofReal_le_ofReal (hexle ρ ⟨hρ, hρ₁'⟩)
 
-/-- **The good-λ inequality (7.10)**, Steps 1-4 of the proof of Lemma 7.2, with the thresholds
-`λ/4` of erratum E-b. For `λ > λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})`
-and `M ≥ 1`,
-`∫_{B_{sR} ∩ {|f| > Mλ}} f² ≤ 16 · 8^d (2 (M/2)^{2-q} A^q + 6 η²)
-  (∫_{B_{tR} ∩ {|f| > λ/4}} f² + ∫_{B_{tR} ∩ {|G| > λ/4}} G²)`.
+/-- **The good-λ inequality (7.10)**, Steps 1-4 of the proof of Lemma 7.2, with the `ℓ²`
+combination `E` of erratum E-b. For
+`λ > λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})` and `M ≥ 1`,
+`∫_{B_{sR} ∩ {|f| > Mλ}} f² ≤ 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)
+  (∫_{B_{tR} ∩ {|f| > λ/2}} f² + ∫_{B_{tR} ∩ {|G| > λ/2}} G²)`.
 At every `x ∈ {|f| > Mλ} ∩ G` the stopping radius `r_x` of (7.11) gives (7.12) on `B_{r_x}(x)`;
-(7.13) and (7.14) are the hypotheses at the radius `5r_x`, since `E(x, 10r_x) ≤ λ`; (7.15) is
-`setLIntegral_levelSet_le_of_approx` on `B_{5r_x}(x)`; the Vitali covering lemma (Lemma C.5) on
-`{B_{r_x}(x)}` sums (7.15) over a countable disjoint subfamily (Step 4). The constant
-`C(d) = 16 · 8^d` bounds the factor `16 · 5^d` of the ball `B_{5r_x}`. -/
+(7.13) and (7.14) are the hypotheses at the radius `5r_x`, since `E(x, 10r_x) ≤ λ` gives
+`‖f‖_{L̲²(B_{10r_x}(x))} + ‖G‖_{L̲²(B_{10r_x}(x))} ≤ 2λ`; (7.15) is
+`setLIntegral_levelSet_le_of_approx` on `B_{5r_x}(x)` with `2A` and `2η`; the Vitali covering
+lemma (Lemma C.5) on `{B_{r_x}(x)}` sums (7.15) over a countable disjoint subfamily (Step 4). The
+constant `C(d) = 2 · 8^d` bounds the factor `2 · 5^d` of the ball `B_{5r_x}`. -/
 theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s < t)
     (ht : t ≤ 1) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η) (hM : 1 ≤ M) (hl : 0 < l)
     {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
@@ -529,15 +581,15 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
         (PDE.eLpMeanNormOn (ball 0 (t * R)) 2 f + PDE.eLpMeanNormOn (ball 0 (t * R)) 2 G) <
       ENNReal.ofReal l) :
     ∫⁻ x in ball 0 (s * R) ∩ {x | M * l < |f x|}, ‖f x‖ₑ ^ (2 : ℝ) ≤
-      ENNReal.ofReal (16 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2)) *
-        ((∫⁻ x in ball 0 (t * R) ∩ {x | l / 4 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
-          ∫⁻ x in ball 0 (t * R) ∩ {x | l / 4 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) := by
+      ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2)) *
+        ((∫⁻ x in ball 0 (t * R) ∩ {x | l / 2 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
+          ∫⁻ x in ball 0 (t * R) ∩ {x | l / 2 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) := by
   classical
   have hts : 0 < t - s := by linarith
   set ρ₁ := (t - s) * R with hρ₁
   have hρ₁0 : 0 < ρ₁ := by positivity
   have hρ₁R : ρ₁ ≤ R := by rw [hρ₁]; nlinarith
-  set c₀ : ℝ := 2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2 with hc₀
+  set c₀ : ℝ := 2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2 with hc₀
   have hc₀0 : 0 ≤ c₀ := by positivity
   have hsubR : ∀ z ∈ ball (0 : Vec d) (s * R), ∀ ρ, ρ ≤ ρ₁ → ball z ρ ⊆ ball 0 (t * R) := by
     intro z hz ρ hρ
@@ -549,8 +601,9 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
   set S := {x | M * l < |f x|} with hS
   -- the points of `{|f| > Mλ} ∩ G`
   set Z : Set (Vec d) := {z | z ∈ ball 0 (s * R) ∧ M * l < |f z| ∧
-      Tendsto (fun r => PDE.eLpMeanNormOn (ball z r) 2 f + PDE.eLpMeanNormOn (ball z r) 2 G)
-        (𝓝[>] 0) (𝓝 (ENNReal.ofReal |f z| + ENNReal.ofReal |G z|))} with hZ
+      Tendsto (fun r =>
+        PDE.eLpMeanNormOn (ball z r) 2 f ^ 2 + PDE.eLpMeanNormOn (ball z r) 2 G ^ 2)
+        (𝓝[>] 0) (𝓝 (ENNReal.ofReal (f z ^ 2 + G z ^ 2)))} with hZ
   -- `|B_{sR} \ G| = 0` (Lebesgue differentiation)
   have hnull : volume ((ball 0 (s * R) ∩ S) \ Z) = 0 := by
     have hU : IsOpen (ball (0 : Vec d) (t * R)) := isOpen_ball 0 _
@@ -561,7 +614,8 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
     apply hxZ
     have hxt : x ∈ ball (0 : Vec d) (t * R) := hsubR x hxs ρ₁ le_rfl (mem_ball_self x hρ₁0)
     refine ⟨hxs, hxl, ?_⟩
-    have h1 := (ENNReal.tendsto_ofReal (hP.1 hxt)).add (ENNReal.tendsto_ofReal (hP.2 hxt))
+    have h1 := ENNReal.tendsto_ofReal (((hP.1 hxt).pow 2).add ((hP.2 hxt).pow 2))
+    rw [sq_abs, sq_abs] at h1
     refine h1.congr' ?_
     filter_upwards [self_mem_nhdsWithin,
       nhdsWithin_le_nhds (Iio_mem_nhds hρ₁0)] with r (hr : 0 < r) (hrρ : r < ρ₁)
@@ -569,13 +623,14 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
     rw [eLpMeanNormOn_two_eq_ofReal_scalarRms (volume_ball_ne_zero' x hr)
         (hf2.mono_measure (Measure.restrict_mono hsub le_rfl)),
       eLpMeanNormOn_two_eq_ofReal_scalarRms (volume_ball_ne_zero' x hr)
-        (hG2.mono_measure (Measure.restrict_mono hsub le_rfl))]
+        (hG2.mono_measure (Measure.restrict_mono hsub le_rfl)),
+      ofReal_sq_add_sq (by unfold scalarRms; positivity) (by unfold scalarRms; positivity)]
   -- Steps 1-3 at every point of `Z`
   have hstop : ∀ z : Z, ∃ r : ℝ, 0 < r ∧ r ≤ ρ₁ ∧
       ∫⁻ x in ball z.1 (5 * r) ∩ S, ‖f x‖ₑ ^ (2 : ℝ) ≤
-        ENNReal.ofReal (16 * 8 ^ d * c₀) *
-          ((∫⁻ x in ball z.1 r ∩ {x | l / 4 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
-            ∫⁻ x in ball z.1 r ∩ {x | l / 4 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) := by
+        ENNReal.ofReal (2 * 8 ^ d * c₀) *
+          ((∫⁻ x in ball z.1 r ∩ {x | l / 2 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
+            ∫⁻ x in ball z.1 r ∩ {x | l / 2 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) := by
     intro z
     have hzl : l < |f z.1| := lt_of_le_of_lt (le_mul_of_one_le_left hl.le hM) z.2.2.1
     -- Step 1: the stopping radius (7.11)
@@ -589,22 +644,23 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
     obtain ⟨h, hhm, hhq, hfh⟩ := happrox z.1 (5 * r) h5 (by linarith) hsub
     have e10 : 2 * (5 * r) = 10 * r := by ring
     rw [e10] at hhq hfh
-    -- Step 2: `E(x, 10 r_x) ≤ λ`, (7.13) and (7.14)
+    -- Step 2: `E(x, 10 r_x) ≤ λ`, so the sum of the two norms is at most `2λ`: (7.13), (7.14)
     have hup' : PDE.eLpMeanNormOn (ball z.1 (10 * r)) 2 G +
-        PDE.eLpMeanNormOn (ball z.1 (10 * r)) 2 f ≤ ENNReal.ofReal l := by
+        PDE.eLpMeanNormOn (ball z.1 (10 * r)) 2 f ≤ ENNReal.ofReal (2 * l) := by
       rw [add_comm]
-      exact hup (10 * r) (by linarith) h10
+      exact add_le_ofReal_two_mul_of_sq_add_sq_le hl.le (hup (10 * r) (by linarith) h10)
     have hhq' : PDE.eLpMeanNormOn (ball z.1 (5 * r)) (ENNReal.ofReal q) h ≤
-        ENNReal.ofReal (A * l) := by
-      rw [ENNReal.ofReal_mul hA]
+        ENNReal.ofReal (2 * A * l) := by
+      rw [show 2 * A * l = A * (2 * l) by ring, ENNReal.ofReal_mul hA]
       exact hhq.trans (by gcongr)
-    have hfh' : PDE.eLpMeanNormOn (ball z.1 (5 * r)) 2 (f - h) ≤ ENNReal.ofReal (η * l) := by
-      rw [ENNReal.ofReal_mul hη]
+    have hfh' : PDE.eLpMeanNormOn (ball z.1 (5 * r)) 2 (f - h) ≤
+        ENNReal.ofReal (2 * η * l) := by
+      rw [show 2 * η * l = η * (2 * l) by ring, ENNReal.ofReal_mul hη]
       exact hfh.trans (by gcongr)
     -- Step 3: (7.15) on `B_{5r_x}(x)`, with (7.12) on `B_{r_x}(x)`
     have hball := setLIntegral_levelSet_le_of_approx (isOpen_ball z.1 (5 * r)).measurableSet
-      (volume_ball_ne_zero' z.1 h5) (volume_ball_ne_top' z.1 _) hfm hhm (M := M) hq hA hη
-      (by linarith) hl hhq' hfh'
+      (volume_ball_ne_zero' z.1 h5) (volume_ball_ne_top' z.1 _) hfm hhm (M := M) hq
+      (by positivity) (by positivity) (by linarith) hl hhq' hfh'
     have hvol := volume_mul_sq_le_levelSets (volume_ball_ne_top' z.1 r) hfm hGm hl heq.ge
     have h58 : ENNReal.ofReal (c₀ * 5 ^ d) ≤ ENNReal.ofReal (c₀ * 8 ^ d) :=
       ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
@@ -615,9 +671,9 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
           rw [volume_ball_mul z.1 (by norm_num : (0 : ℝ) < 5) hr,
             ENNReal.ofReal_mul hc₀0, ENNReal.ofReal_mul hc₀0]
           ring
-      _ ≤ ENNReal.ofReal (c₀ * 8 ^ d) * (ENNReal.ofReal 16 *
-            ((∫⁻ x in ball z.1 r ∩ {x | l / 4 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
-              ∫⁻ x in ball z.1 r ∩ {x | l / 4 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ))) :=
+      _ ≤ ENNReal.ofReal (c₀ * 8 ^ d) * (ENNReal.ofReal 2 *
+            ((∫⁻ x in ball z.1 r ∩ {x | l / 2 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
+              ∫⁻ x in ball z.1 r ∩ {x | l / 2 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ))) :=
           mul_le_mul' h58 hvol
       _ = _ := by
           rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
@@ -635,8 +691,8 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
     rw [Set.biUnion_eq_iUnion] at h2
     obtain ⟨β, hβ⟩ := Set.mem_iUnion.mp h2
     exact Set.mem_iUnion.mpr ⟨β, hβ, hz.2.1⟩
-  set Sf := {x | l / 4 < |f x|} with hSf
-  set SG := {x | l / 4 < |G x|} with hSG
+  set Sf := {x | l / 2 < |f x|} with hSf
+  set SG := {x | l / 2 < |G x|} with hSG
   have hSfm : MeasurableSet Sf := measurableSet_lt measurable_const hfm.abs
   have hSGm : MeasurableSet SG := measurableSet_lt measurable_const hGm.abs
   have hdisj : ∀ T : Set (Vec d), Pairwise (Function.onFun Disjoint
@@ -667,11 +723,11 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
         lintegral_mono_set hZcov
     _ ≤ ∑' β : J, ∫⁻ x in ball β.1.1 (5 * r β.1) ∩ S, ‖f x‖ₑ ^ (2 : ℝ) :=
         lintegral_iUnion_le _ _
-    _ ≤ ∑' β : J, ENNReal.ofReal (16 * 8 ^ d * c₀) *
+    _ ≤ ∑' β : J, ENNReal.ofReal (2 * 8 ^ d * c₀) *
           ((∫⁻ x in ball β.1.1 (r β.1) ∩ Sf, ‖f x‖ₑ ^ (2 : ℝ)) +
             ∫⁻ x in ball β.1.1 (r β.1) ∩ SG, ‖G x‖ₑ ^ (2 : ℝ)) :=
         ENNReal.tsum_le_tsum fun β => (hr β.1).2.2
-    _ = ENNReal.ofReal (16 * 8 ^ d * c₀) *
+    _ = ENNReal.ofReal (2 * 8 ^ d * c₀) *
           ((∑' β : J, ∫⁻ x in ball β.1.1 (r β.1) ∩ Sf, ‖f x‖ₑ ^ (2 : ℝ)) +
             ∑' β : J, ∫⁻ x in ball β.1.1 (r β.1) ∩ SG, ‖G x‖ₑ ^ (2 : ℝ)) := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_add]

@@ -17,12 +17,12 @@ in place of the balls. With `G = ε⁻¹ g`, `η = εA + δ` and `ε = p - 2`:
 
 * the good-λ inequality (7.35) (`cz_goodLambda_domain`) and the layer cake formula give, for the
   truncated quantity `Ψ = ∫_U f² (|f| ∧ m)^ε`,
-  `Ψ ≤ (M λ₀)^ε ∫_U f² + K (4M)^ε (Ψ + ∫_U |G|^p)` with
+  `Ψ ≤ (M λ₀)^ε ∫_U f² + K (2M)^ε (Ψ + ∫_U |G|^p)` with
   `λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (7.34)
-  and `K = 16 C_U³ (2 (M/2)^{2-q} A^q + 6 η²)` (`cz_step_domain`);
-* the choice of `M` (large, as `p < q`) and then of `ε` and `δ₀` (small) makes `K (4M)^ε ≤ 1/2`;
+  and `K = 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)` (`cz_step_domain`);
+* the choice of `M` (large, as `p < q`) and then of `ε` and `δ₀` (small) makes `K (2M)^ε ≤ 1/2`;
   the constants of Lemma 7.2 are reused (`cz_constant_le_half`), with `8^k ≥ C_U³` in place of
-  `8^d`. Since `Ψ ≤ m^ε ∫_U f² < ∞`, the term `K (4M)^ε Ψ` is absorbed directly: there is no
+  `8^d`. Since `Ψ ≤ m^ε ∫_U f² < ∞`, the term `K (2M)^ε Ψ` is absorbed directly: there is no
   Lemma C.6 iteration, since the estimate is global on `U`. The monotone convergence theorem
   removes the truncation `m` (`setLIntegral_rpow_le_of_goodLambda_domain`). The book absorbs
   `‖f_m‖^p_{L^p(U)}`, `f_m = |f| ∧ m`, which does not bound the `λ`-integral (erratum E-f);
@@ -31,8 +31,8 @@ in place of the balls. With `G = ε⁻¹ g`, `η = εA + δ` and `ε = p - 2`:
   `a² b^ε ≤ (a + b)^{2+ε}`.
 
 This gives `‖f‖_{L̲^p(U)} ≤ C (‖f‖_{L̲²(U)} + ‖g‖_{L̲^p(U)})` with normalized norms, that is
-`‖f‖_{L^p(U)} ≤ C ‖g‖_{L^p(U)} + C |U|^{-(p-2)/(2p)} ‖f‖_{L²(U)}` (the exponent of the extracted
-text, `-(p-2)/p`, is not invariant under dilations). The hypotheses are used only at radii
+`‖f‖_{L^p(U)} ≤ C ‖g‖_{L^p(U)} + C |U|^{-(p-2)/(2p)} ‖f‖_{L²(U)}` (erratum E1: the exponent
+`-(p-2)/p` of (7.33), the printed page (p. 288) agrees, is not invariant under dilations). The hypotheses are used only at radii
 `r ≤ D`, `D` the bound of the Euclidean diameter. As in `lemma_7_2_ball`, the functions are
 replaced by measurable representatives. The case `p = 2` holds with `C = 1`, and a null `U` (in
 particular `U = ∅`) is treated separately (all the norms on `U` vanish).
@@ -98,7 +98,7 @@ theorem setLIntegral_enorm_rpow_le_of_min {U : Set (Vec d)} {f : Vec d → ℝ} 
 
 **The integrated good-λ inequality on `U` before absorption.** With
 `Ψ = ∫_U f² (|f| ∧ m)^ε` and `λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (7.34),
-`Ψ ≤ (M λ₀)^ε ∫_U f² + K (4M)^ε (Ψ + ∫_U |G|^{2+ε})`, `K = 16 C_U³ (2 (M/2)^{2-q} A^q + 6 η²)`.
+`Ψ ≤ (M λ₀)^ε ∫_U f² + K (2M)^ε (Ψ + ∫_U |G|^{2+ε})`, `K = 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)`.
 This is `cz_step` with `U` in place of the balls `B_{sR}` and `B_{tR}`. -/
 theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : ℝ} (hD : 0 < D)
     (hdiam : ∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D) (hCU : 1 ≤ CU)
@@ -119,15 +119,15 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
       (∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ)) *
           ENNReal.ofReal ((M * (ENNReal.ofReal (8 ^ d * CU ^ 4) *
             (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G)).toReal) ^ ε) +
-        ENNReal.ofReal (16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
-            (4 * M) ^ ε) *
+        ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+            (2 * M) ^ ε) *
           (∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε)) +
-        ENNReal.ofReal (16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
-            (4 * M) ^ ε) *
+        ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+            (2 * M) ^ ε) *
           ∫⁻ x in U, ‖G x‖ₑ ^ (2 + ε) := by
   set lam₀ := ENNReal.ofReal (8 ^ d * CU ^ 4) *
     (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) with hlam₀
-  set K : ℝ := 16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) with hK
+  set K : ℝ := 2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) with hK
   have hK0 : 0 ≤ K := by positivity
   have hM0 : 0 < M := by linarith
   set L₀ := M * lam₀.toReal with hL₀def
@@ -158,9 +158,9 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
   have hpt : ∀ τ ∈ Ioi L₀,
       (∫⁻ x in U ∩ {x | τ < min |f x| m}, ‖f x‖ₑ ^ (2 : ℝ)) *
         ENNReal.ofReal (τ ^ (ε - 1)) ≤
-      ENNReal.ofReal K * ((∫⁻ x in U ∩ {x | τ < min (4 * M * |f x|) m},
+      ENNReal.ofReal K * ((∫⁻ x in U ∩ {x | τ < min (2 * M * |f x|) m},
           ‖f x‖ₑ ^ (2 : ℝ)) * ENNReal.ofReal (τ ^ (ε - 1))) +
-        ENNReal.ofReal K * ((∫⁻ x in U ∩ {x | τ < 4 * M * |G x|},
+        ENNReal.ofReal K * ((∫⁻ x in U ∩ {x | τ < 2 * M * |G x|},
           ‖G x‖ₑ ^ (2 : ℝ)) * ENNReal.ofReal (τ ^ (ε - 1))) := by
     intro τ hτ
     have hτpos : 0 < τ := lt_of_le_of_lt hL₀ hτ
@@ -172,17 +172,17 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
         ext x
         simp only [mem_ofPred_eq, lt_min_iff, hMl]
         exact ⟨fun h => h.1, fun h => ⟨h, hτm⟩⟩
-      have hset2 : {x | l / 4 < |f x|} = {x | τ < min (4 * M * |f x|) m} := by
+      have hset2 : {x | l / 2 < |f x|} = {x | τ < min (2 * M * |f x|) m} := by
         ext x
-        simp only [mem_ofPred_eq, lt_min_iff, hl, div_div, div_lt_iff₀ (by positivity : 0 < M * 4)]
+        simp only [mem_ofPred_eq, lt_min_iff, hl, div_div, div_lt_iff₀ (by positivity : 0 < M * 2)]
         constructor
         · intro h
           exact ⟨by linarith, hτm⟩
         · intro h
           linarith [h.1]
-      have hset3 : {x | l / 4 < |G x|} = {x | τ < 4 * M * |G x|} := by
+      have hset3 : {x | l / 2 < |G x|} = {x | τ < 2 * M * |G x|} := by
         ext x
-        simp only [mem_ofPred_eq, hl, div_div, div_lt_iff₀ (by positivity : 0 < M * 4)]
+        simp only [mem_ofPred_eq, hl, div_div, div_lt_iff₀ (by positivity : 0 < M * 2)]
         constructor <;> intro h <;> linarith
       have hl₀ : lam₀ < ENNReal.ofReal l := by
         rw [hlam₀eq]
@@ -197,8 +197,8 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
       calc (∫⁻ x in U ∩ {x | M * l < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) *
             ENNReal.ofReal (τ ^ (ε - 1))
           ≤ (ENNReal.ofReal K *
-              ((∫⁻ x in U ∩ {x | τ < min (4 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) +
-                ∫⁻ x in U ∩ {x | τ < 4 * M * |G x|}, ‖G x‖ₑ ^ (2 : ℝ))) *
+              ((∫⁻ x in U ∩ {x | τ < min (2 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) +
+                ∫⁻ x in U ∩ {x | τ < 2 * M * |G x|}, ‖G x‖ₑ ^ (2 : ℝ))) *
               ENNReal.ofReal (τ ^ (ε - 1)) := by gcongr
         _ = _ := by ring
     · have hempty : U ∩ {x | τ < min |f x| m} = ∅ := by
@@ -209,7 +209,7 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
       rw [hempty, Measure.restrict_empty, lintegral_zero_measure, zero_mul]
       exact bot_le
   have hmeas2 : Measurable fun τ : ℝ => ENNReal.ofReal K *
-      ((∫⁻ x in U ∩ {x | τ < min (4 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) *
+      ((∫⁻ x in U ∩ {x | τ < min (2 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) *
         ENNReal.ofReal (τ ^ (ε - 1))) :=
     measurable_const.mul (measurable_setLIntegral_levelSet.mul
       (ENNReal.measurable_ofReal.comp (measurable_id.pow_const _)))
@@ -217,41 +217,41 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
       (∫⁻ x in U ∩ {x | τ < min |f x| m}, ‖f x‖ₑ ^ (2 : ℝ)) *
         ENNReal.ofReal (τ ^ (ε - 1)) ≤
       (∫⁻ τ in Ioi 0, ENNReal.ofReal K *
-          ((∫⁻ x in U ∩ {x | τ < min (4 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) *
+          ((∫⁻ x in U ∩ {x | τ < min (2 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) *
             ENNReal.ofReal (τ ^ (ε - 1)))) +
         ∫⁻ τ in Ioi 0, ENNReal.ofReal K *
-          ((∫⁻ x in U ∩ {x | τ < 4 * M * |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) *
+          ((∫⁻ x in U ∩ {x | τ < 2 * M * |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) *
             ENNReal.ofReal (τ ^ (ε - 1))) := by
     rw [← lintegral_add_left hmeas2]
     exact (setLIntegral_mono' measurableSet_Ioi hpt).trans
       (lintegral_mono_set (Ioi_subset_Ioi hL₀))
-  have hf2 := cz_fterm (B := U) (N := 4 * M) (m := m) (c := K) (by linarith) hε hm.le hK0 hfm
-  have hg2 := cz_gterm (B := U) (N := 4 * M) (c := K) (by linarith) hε hK0 hGm
+  have hf2 := cz_fterm (B := U) (N := 2 * M) (m := m) (c := K) (by linarith) hε hm.le hK0 hfm
+  have hg2 := cz_gterm (B := U) (N := 2 * M) (c := K) (by linarith) hε hK0 hGm
   have hfin2 : ENNReal.ofReal ε * ∫⁻ τ in Ioi L₀,
       (∫⁻ x in U ∩ {x | τ < min |f x| m}, ‖f x‖ₑ ^ (2 : ℝ)) *
         ENNReal.ofReal (τ ^ (ε - 1)) ≤
       ENNReal.ofReal ε * (∫⁻ τ in Ioi 0, ENNReal.ofReal K *
-          ((∫⁻ x in U ∩ {x | τ < min (4 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) *
+          ((∫⁻ x in U ∩ {x | τ < min (2 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) *
             ENNReal.ofReal (τ ^ (ε - 1)))) +
         ENNReal.ofReal ε * ∫⁻ τ in Ioi 0, ENNReal.ofReal K *
-          ((∫⁻ x in U ∩ {x | τ < 4 * M * |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) *
+          ((∫⁻ x in U ∩ {x | τ < 2 * M * |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) *
             ENNReal.ofReal (τ ^ (ε - 1))) := by
     rw [← mul_add]
     exact mul_le_mul_of_nonneg_left hP2 bot_le
   calc _ ≤ V * ENNReal.ofReal (L₀ ^ ε) + (ENNReal.ofReal ε * (∫⁻ τ in Ioi 0, ENNReal.ofReal K *
-          ((∫⁻ x in U ∩ {x | τ < min (4 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) *
+          ((∫⁻ x in U ∩ {x | τ < min (2 * M * |f x|) m}, ‖f x‖ₑ ^ (2 : ℝ)) *
             ENNReal.ofReal (τ ^ (ε - 1)))) +
         ENNReal.ofReal ε * ∫⁻ τ in Ioi 0, ENNReal.ofReal K *
-          ((∫⁻ x in U ∩ {x | τ < 4 * M * |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) *
+          ((∫⁻ x in U ∩ {x | τ < 2 * M * |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) *
             ENNReal.ofReal (τ ^ (ε - 1)))) := add_le_add hP1 hfin2
     _ ≤ V * ENNReal.ofReal (L₀ ^ ε) +
-        (ENNReal.ofReal (K * (4 * M) ^ ε) *
+        (ENNReal.ofReal (K * (2 * M) ^ ε) *
             (∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε)) +
-          ENNReal.ofReal (K * (4 * M) ^ ε) * ∫⁻ x in U, ‖G x‖ₑ ^ (2 + ε)) :=
+          ENNReal.ofReal (K * (2 * M) ^ ε) * ∫⁻ x in U, ‖G x‖ₑ ^ (2 + ε)) :=
         add_le_add le_rfl (add_le_add hf2 hg2)
     _ = _ := by rw [add_assoc]
 
-/-- **The absorbed estimate on `U`.** If the factor `K (4M)^ε` of `cz_step_domain` is at most
+/-- **The absorbed estimate on `U`.** If the factor `K (2M)^ε` of `cz_step_domain` is at most
 `1/2`, then `∫_U |f|^{2+ε} ≤ 2 (M λ₀)^ε ∫_U f² + ∫_U |G|^{2+ε}`: the truncated quantity
 `Ψ = ∫_U f² (|f| ∧ m)^ε` is finite, so it is absorbed, and the monotone convergence theorem
 removes the truncation. -/
@@ -259,7 +259,7 @@ theorem setLIntegral_rpow_le_of_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen
     {D CU q A η M ε : ℝ} (hD : 0 < D) (hdiam : ∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D)
     (hCU : 1 ≤ CU) (hdoub : IsRelativelyDoubling U CU) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η)
     (hM : 1 ≤ M) (hε : 0 < ε)
-    (hθ : 16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) * (4 * M) ^ ε ≤ 1 / 2)
+    (hθ : 2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) * (2 * M) ^ ε ≤ 1 / 2)
     {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
     (hfL2 : MemLp f 2 (volume.restrict U)) (hGL2 : MemLp G 2 (volume.restrict U))
     (hf2 : ∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ) ≠ ⊤)
@@ -290,8 +290,8 @@ theorem setLIntegral_rpow_le_of_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen
       _ = _ := lintegral_mul_const _ (hfm.enorm.pow_const _)
   have hstep := cz_step_domain hU hD hdiam hCU hdoub hq hA hη hM hε hm hfm hGm hfL2 hGL2 happrox
     hfin
-  have hc : ENNReal.ofReal (16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
-      (4 * M) ^ ε) ≤ 2⁻¹ := by
+  have hc : ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+      (2 * M) ^ ε) ≤ 2⁻¹ := by
     calc _ ≤ ENNReal.ofReal (1 / 2) := ENNReal.ofReal_le_ofReal hθ
       _ = 2⁻¹ := by rw [one_div, ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
   calc ∫⁻ x in U, ENNReal.ofReal (min |f x| m ^ (2 + ε)) ≤ Ψ := by
@@ -335,42 +335,43 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
     have h0 : (0 : ℝ) ≤ (Nat.ceil (CU ^ 3) : ℝ) := Nat.cast_nonneg _
     rw [show (1 + 7 : ℝ) = 8 by norm_num] at h1
     linarith
-  set N₀ : ℝ := max 1 ((8 * (16 * 8 ^ k) * A ^ q * 8 ^ ε) ^ (1 / (q - (2 + ε)))) with hN₀
+  set N₀ : ℝ := max 1 ((8 * (2 * 8 ^ k) * (2 * A) ^ q * 4 ^ ε) ^ (1 / (q - (2 + ε)))) with hN₀
   have hN₀1 : 1 ≤ N₀ := le_max_left _ _
   have hqp : 0 < q - (2 + ε) := by linarith
-  have hX : 8 * (16 * 8 ^ k) * A ^ q * 8 ^ ε ≤ N₀ ^ (q - (2 + ε)) := by
-    have h0 : (0 : ℝ) ≤ 8 * (16 * 8 ^ k) * A ^ q * 8 ^ ε := by positivity
-    calc 8 * (16 * 8 ^ k) * A ^ q * 8 ^ ε
-        = ((8 * (16 * 8 ^ k) * A ^ q * 8 ^ ε) ^ (1 / (q - (2 + ε)))) ^ (q - (2 + ε)) := by
+  have hX : 8 * (2 * 8 ^ k) * (2 * A) ^ q * 4 ^ ε ≤ N₀ ^ (q - (2 + ε)) := by
+    have h0 : (0 : ℝ) ≤ 8 * (2 * 8 ^ k) * (2 * A) ^ q * 4 ^ ε := by positivity
+    calc 8 * (2 * 8 ^ k) * (2 * A) ^ q * 4 ^ ε
+        = ((8 * (2 * 8 ^ k) * (2 * A) ^ q * 4 ^ ε) ^ (1 / (q - (2 + ε)))) ^ (q - (2 + ε)) := by
           rw [← Real.rpow_mul h0, one_div_mul_cancel hqp.ne', Real.rpow_one]
       _ ≤ N₀ ^ (q - (2 + ε)) :=
           Real.rpow_le_rpow (by positivity) (le_max_right _ _) hqp.le
   set M : ℝ := 2 * N₀ with hMdef
   have hM : 1 ≤ M := by linarith
   have hM0 : 0 < M := by linarith
-  set η₀ : ℝ := min 1 (1 / (24 * (16 * 8 ^ k) * (4 * M) ^ ε)) with hη₀
+  set η₀ : ℝ := min 1 (1 / (24 * (2 * 8 ^ k) * (2 * M) ^ ε)) with hη₀
   have hη₀0 : 0 < η₀ := lt_min one_pos (by positivity)
   have hη₀1 : η₀ ≤ 1 := min_le_left _ _
-  set e : ℝ := η₀ / (2 * A) with he
+  set e : ℝ := η₀ / (4 * A) with he
   have he0 : 0 < e := by positivity
   have he1 : e ≤ 1 := by
     rw [he, div_le_one (by positivity)]
     linarith
-  have heA : e * A = η₀ / 2 := by
+  have heA : e * A = η₀ / 4 := by
     rw [he]
     field_simp
   set CA : ℝ := 2 * (M * (8 ^ d * CU ^ 4)) ^ ε + 1 with hCA
   have hCA0 : 0 ≤ CA := by positivity
   set C₁ : ℝ := max 1 CA with hC₁
-  refine ⟨η₀ / 2, C₁ * e⁻¹, by positivity, by positivity, ?_⟩
+  refine ⟨η₀ / 4, C₁ * e⁻¹, by positivity, by positivity, ?_⟩
   intro δ hδ hδ₀ U D hU hD hdoub hdiam hU0 f g hfm hgm hf hg hhyp
   set η : ℝ := e * A + δ with hη
   have hη0 : 0 ≤ η := by positivity
-  have hηη₀ : η ≤ η₀ := by linarith
-  have hθ' : 16 * 8 ^ k * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) * (4 * M) ^ ε ≤ 1 / 2 :=
-    cz_constant_le_half (d := k) hA0 hN₀1 hX hη0 (hηη₀.trans hη₀1)
+  have hηη₀ : 2 * η ≤ η₀ := by linarith
+  have hθ' : 2 * 8 ^ k * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) * (2 * M) ^ ε ≤ 1 / 2 :=
+    cz_constant_le_half (d := k) (A := 2 * A) (η := 2 * η) (by positivity) hN₀1 hX
+      (by positivity) (hηη₀.trans hη₀1)
       (hηη₀.trans (min_le_right _ _))
-  have hθ : 16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) * (4 * M) ^ ε ≤ 1 / 2 :=
+  have hθ : 2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) * (2 * M) ^ ε ≤ 1 / 2 :=
     le_trans (by gcongr) hθ'
   -- the function `G = e⁻¹ g`
   set G : Vec d → ℝ := e⁻¹ • g with hG
@@ -529,11 +530,13 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
         rw [← mul_add, ← mul_assoc, ENNReal.ofReal_mul (le_max_of_le_left zero_le_one)]
 
 /-- ROUTE DEVIATION (erratum E1): (7.33) in the normalized form; the factor `|U|^{-(p-2)/p}` of
-AKM 17947, 18007-18008 (quoted from the text file, to be compared with the printed page) fails
+AKM 17939-17940, 18007-18008 (the printed page (p. 288) agrees) fails
 under dilation, the proof gives `|U|^{-(p-2)/(2p)}` (`lemma_7_8_statement`).
 ROUTE DEVIATION (erratum E-f): the absorbed quantity is `Ψ = ∫_U f² (|f| ∧ m)^{p-2}`
 (`cz_step_domain`), not `‖f_m‖^p_{L^p(U)}` (AKM 17975-18012).
-ROUTE DEVIATION (erratum E-b): the thresholds `λ/4` of (7.35) (`cz_goodLambda_domain`).
+ROUTE DEVIATION (erratum E-b): the printed equality of (7.12) holds for the `ℓ²` combination
+`E = (‖f‖²_{L̲²} + ‖G‖²_{L̲²})^{1/2}`; `E` is defined as such (minimal fix), with the printed
+thresholds `λ/2` in (7.35) (`cz_goodLambda_domain`).
 
 **Lemma 7.8** (7.33), in the normalized form `lemma_7_8_statement`: for `p ∈ [2, ∞)`,
 `q ∈ (p, ∞]`, `A ≥ 1` and `C_U ≥ 1` there are `δ₀(p, q, A, C_U, d) > 0` and
