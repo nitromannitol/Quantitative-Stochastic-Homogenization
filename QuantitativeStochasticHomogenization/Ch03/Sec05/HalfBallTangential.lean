@@ -224,55 +224,54 @@ private theorem setIntegral_indicator_mul {B : Set (Vec d)} (i : Fin d) (f ψ : 
   simp_rw [← Set.indicator_mul_left]
   exact setIntegral_indicator (measurableSet_halfSpace i)
 
-/-- **The tangential derivatives solve the same problem** (the proof of Lemma 3.30: "each
-component of `u_m := (∇')^m u` solves the same equation as `u` and `u_m = 0` on `E⁰_R`"), one
-derivative at a time: for `k ≠ i`, `∂_k u = g_k` is a `HalfBallZeroSolution` on `E_{R/2}`, with a
-weak gradient `G ∈ L²(E_{R/2})`. -/
-theorem HalfBallZeroSolution.tangential {A : Mat d} {Λ : ℝ}
-    (hcoer : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (A.mulVec ξ))
-    (hbdd : ∀ ξ : Vec d, euclideanNorm (A.mulVec ξ) ≤ Λ * euclideanNorm ξ)
-    {i k : Fin d} (hki : k ≠ i) {R : ℝ} (hR : 0 < R) {u : Vec d → ℝ} {g : Vec d → Vec d}
-    (h : HalfBallZeroSolution A i R u g) :
-    ∃ G : Vec d → Vec d, HalfBallZeroSolution A i (R / 2) (fun x => g x k) G := by
-  obtain ⟨hu, hg, hgrad, hdiv, hext⟩ := h
-  set E := ball (0 : Vec d) R ∩ {x | 0 < x i} with hEdef
-  set E' := ball (0 : Vec d) (R / 2) ∩ {x | 0 < x i} with hE'def
-  have hB'B : ball (0 : Vec d) (R / 2) ⊆ ball 0 R := fun x hx =>
-    (show euclideanNorm (x - 0) < R from lt_of_lt_of_le hx (by linarith))
-  have hE'E : E' ⊆ E := inter_subset_inter_left _ hB'B
-  have : IsFiniteMeasure (volume.restrict E') :=
-    isFiniteMeasure_restrict.mpr (volume_halfBall_lt_top (half_pos hR) i).ne
-  have hint' : ∀ {f : Vec d → ℝ}, MemLp f 2 (volume.restrict E') → IntegrableOn f E' :=
-    fun hf => hf.integrable one_le_two
-  have hg' : ∀ j, MemLp (fun x => g x j) 2 (volume.restrict E') := fun j =>
-    (hg j).mono_measure (Measure.restrict_mono hE'E le_rfl)
-  -- the cutoff form of the zero data (first step)
+/-- The zero data in cutoff form on a smaller half ball `B_ρ(c) ∩ {x_i > 0} ⊆ E_R` (first step,
+`h01_halfBall_cutoff_of_zeroExtension`, at the center `c`). -/
+theorem HalfBallZeroSolution.h01_cutoff {A : Mat d} {i : Fin d} {R : ℝ} {u : Vec d → ℝ}
+    {g : Vec d → Vec d} (h : HalfBallZeroSolution A i R u g) {c : Vec d} {ρ : ℝ} (hρ : 0 < ρ)
+    (hcB : ball c ρ ⊆ ball 0 R) {η : Vec d → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η)
+    (hηc : HasCompactSupport η) (hηB : tsupport η ⊆ ball c ρ) :
+    H01 (ball c ρ ∩ {x | 0 < x i}) (fun x => η x * u x)
+      (fun x => η x • g x + u x • gradient η x) := by
+  obtain ⟨hu, hg, -, -, hext⟩ := h
   have hne : (unitVector i : Vec d) ≠ 0 := by
     intro h0
     have := congrFun h0 i
     simp [unitVector] at this
-  have hbc : ∀ η : Vec d → ℝ, ContDiff ℝ (⊤ : ℕ∞) η → HasCompactSupport η →
-      tsupport η ⊆ ball 0 R →
-      H01 E (fun x => η x * u x) (fun x => η x • g x + u x • gradient η x) := by
-    intro η hη hηc hηB
-    have := h01_halfBall_cutoff_of_zeroExtension hne hR (u := u) (g := g)
-      (by rw [halfSpace_unitVector]; exact hu) (by rw [halfSpace_unitVector]; exact hg)
-      (by rw [halfSpace_unitVector]; exact hext) hη hηc hηB
-    rwa [halfSpace_unitVector] at this
-  have hH1 : H1 E u g := ⟨hu, memLp_pi_iff.2 hg, hgrad⟩
-  have hdiv' : HasWeakDivergence E (fun x => Matrix.mulVec ((fun _ : Vec d => A) x) (g x))
-      (fun x => -(fun _ : Vec d => (0 : ℝ)) x) := by
-    have e : (fun x : Vec d => -(fun _ : Vec d => (0 : ℝ)) x) = fun _ => 0 := by
-      funext x; simp
-    rw [e]; exact hdiv
-  have hfor := fun j => exists_hasWeakPartialDerivative_halfBall_tangential (Λ := Λ) (L := 0)
-    hki (z := 0) hR (B := fun _ => A) (fun x _ ξ => hcoer ξ) (fun x _ ξ => hbdd ξ)
-    (fun x _ y _ ξ => by
-      rw [sub_self, Matrix.zero_mulVec, zero_mul, zero_mul]
-      exact le_of_eq (by simp [euclideanNorm, euclideanSq, dot]))
-    hH1 hbc MemLp.zero' hdiv' j
-  choose G hGL2 _ hGd using hfor
-  refine ⟨fun x j => G j x, hg' k, hGL2, ?_, ?_, ?_⟩
+  have hsub : ball c ρ ∩ {x | 0 < x i} ⊆ ball 0 R ∩ {x | 0 < x i} := inter_subset_inter_left _ hcB
+  have := h01_halfBall_cutoff_of_zeroExtension (c := c) hne hρ (u := u) (g := g)
+    (by rw [halfSpace_unitVector]; exact hu.mono_measure (Measure.restrict_mono hsub le_rfl))
+    (by rw [halfSpace_unitVector]; exact fun j =>
+      (hg j).mono_measure (Measure.restrict_mono hsub le_rfl))
+    (by rw [halfSpace_unitVector]; exact hasWeakGradient_mono hcB hext) hη hηc hηB
+  rwa [halfSpace_unitVector] at this
+
+/-- **The tangential derivatives solve the same problem** (the proof of Lemma 3.30: "each
+component of `u_m := (∇')^m u` solves the same equation as `u` and `u_m = 0` on `E⁰_R`"), one
+derivative at a time: for `k ≠ i`, if the components `g_j` of `∇u` have weak derivatives
+`∂_k g_j = G_j ∈ L²(E_{R'})` on a smaller half ball, then `∂_k u = g_k` is a
+`HalfBallZeroSolution` on `E_{R'}` with gradient `G`: `∇∂_k u = ∂_k ∇u` by the symmetry of second
+weak derivatives, the equation is the one of `u` tested with `∂_k φ`, and the zero data follow by
+tangential integration by parts up to the flat part. -/
+theorem HalfBallZeroSolution.of_tangentialDerivative {A : Mat d} {i k : Fin d} (hki : k ≠ i)
+    {R : ℝ} {u : Vec d → ℝ} {g : Vec d → Vec d} (h : HalfBallZeroSolution A i R u g) {R' : ℝ}
+    (hR' : 0 < R') (hR'R : R' ≤ R) {G : Vec d → Vec d}
+    (hGL2 : ∀ j, MemLp (fun x => G x j) 2 (volume.restrict (ball 0 R' ∩ {x | 0 < x i})))
+    (hGd : ∀ j, HasWeakPartialDerivative (ball 0 R' ∩ {x | 0 < x i}) k (fun x => g x j)
+      (fun x => G x j)) :
+    HalfBallZeroSolution A i R' (fun x => g x k) G := by
+  obtain ⟨hu, hg, hgrad, hdiv, hext⟩ := h
+  set E := ball (0 : Vec d) R ∩ {x | 0 < x i} with hEdef
+  set E' := ball (0 : Vec d) R' ∩ {x | 0 < x i} with hE'def
+  have hB'B : ball (0 : Vec d) R' ⊆ ball 0 R := fun x hx =>
+    (show euclideanNorm (x - 0) < R from lt_of_lt_of_le hx hR'R)
+  have hE'E : E' ⊆ E := inter_subset_inter_left _ hB'B
+  have : IsFiniteMeasure (volume.restrict E') :=
+    isFiniteMeasure_restrict.mpr (volume_halfBall_lt_top hR' i).ne
+  have hint' : ∀ {f : Vec d → ℝ}, MemLp f 2 (volume.restrict E') → IntegrableOn f E' :=
+    fun hf => hf.integrable one_le_two
+  have hg' : ∀ j, MemLp (fun x => g x j) 2 (volume.restrict E') := fun j =>
+    (hg j).mono_measure (Measure.restrict_mono hE'E le_rfl)
+  refine ⟨hg' k, hGL2, ?_, ?_, ?_⟩
   · -- `∇ ∂_k u = (∂_k ∂_j u)_j`: the symmetry of the second weak derivatives
     intro j
     refine ⟨(hint' (hg' k)).locallyIntegrableOn, (hint' (hGL2 j)).locallyIntegrableOn,
@@ -286,15 +285,15 @@ theorem HalfBallZeroSolution.tangential {A : Mat d} {Λ : ℝ}
     linarith
   · -- the equation for `∂_k u`: the one of `u` tested with `∂_k φ`
     refine ⟨fun l => ?_, hdiv.2.1.mono_set hE'E, fun φ hφ => ?_⟩
-    · have e : (fun x => (A.mulVec fun j => G j x) l) = fun x => ∑ m, A l m * G m x := by
+    · have e : (fun x => (A.mulVec fun j => G x j) l) = fun x => ∑ m, A l m * G x m := by
         funext x; simp [Matrix.mulVec, dotProduct]
       rw [e]
       exact IntegrableOn.locallyIntegrableOn (s := E')
         (integrable_finsetSum _ fun m _ => (hint' (hGL2 m)).const_mul _)
-    · rw [integral_dot_mulVec_gradient A (v := fun x j => G j x) (fun m => hint' (hGL2 m))
+    · rw [integral_dot_mulVec_gradient A (v := G) (fun m => hint' (hGL2 m))
         hφ.1 hφ.2.1]
       simp only [zero_mul, integral_zero, neg_zero]
-      have hrep : ∀ l m, (∫ x in E', G m x * coordinateDerivative l φ x) =
+      have hrep : ∀ l m, (∫ x in E', G x m * coordinateDerivative l φ x) =
           -∫ x in E', g x m * coordinateDerivative l (coordinateDerivative k φ) x := by
         intro l m
         have := (hGd m).2.2 _ (isSpatialTest_coordinateDerivative hφ l)
@@ -308,13 +307,13 @@ theorem HalfBallZeroSolution.tangential {A : Mat d} {Λ : ℝ}
       simp only [hrep, mul_neg, Finset.sum_neg_distrib, heqn, neg_zero]
   · -- the zero data of `∂_k u`: tangential integration by parts up to the flat part
     intro j
-    have hloc : IntegrableOn (fun x => G j x) {x | 0 < x i} (volume.restrict (ball 0 (R / 2))) := by
+    have hloc : IntegrableOn (fun x => G x j) {x | 0 < x i} (volume.restrict (ball 0 R')) := by
       rw [IntegrableOn, Measure.restrict_restrict (measurableSet_halfSpace i), inter_comm]
       exact hint' (hGL2 j)
     refine ⟨?_, ?_, fun φ hφ => ?_⟩
     · have := ((hext k).2.1).mono_set hB'B
       simpa only [indicator_apply_apply] using this
-    · have := IntegrableOn.locallyIntegrableOn (s := ball (0 : Vec d) (R / 2))
+    · have := IntegrableOn.locallyIntegrableOn (s := ball (0 : Vec d) R')
         (hloc.integrable_indicator (measurableSet_halfSpace i))
       simpa only [indicator_apply_apply] using this
     have hext' := hasWeakGradient_mono hB'B hext
@@ -326,5 +325,54 @@ theorem HalfBallZeroSolution.tangential {A : Mat d} {Λ : ℝ}
     simp only [indicator_apply_apply, setIntegral_indicator_mul] at e1 e2 ⊢
     beta_reduce at e1 e2 e4 ⊢
     linarith
+
+
+/-- **The tangential second derivatives** on a half ball `B_ρ(c) ∩ {x_i > 0} ⊆ E_R` centered on
+the flat part: for `k ≠ i` the weak derivatives `∂_k g_j ∈ L²` exist on `B_{ρ/2}(c) ∩ {x_i > 0}`,
+from the tangential difference quotients (`exists_hasWeakPartialDerivative_halfBall_tangential`). -/
+theorem HalfBallZeroSolution.exists_tangentialDerivative {A : Mat d} {Λ : ℝ}
+    (hcoer : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (A.mulVec ξ))
+    (hbdd : ∀ ξ : Vec d, euclideanNorm (A.mulVec ξ) ≤ Λ * euclideanNorm ξ)
+    {i k : Fin d} (hki : k ≠ i) {R : ℝ} {u : Vec d → ℝ} {g : Vec d → Vec d}
+    (h : HalfBallZeroSolution A i R u g) {c : Vec d} {ρ : ℝ} (hρ : 0 < ρ)
+    (hcB : ball c ρ ⊆ ball 0 R) :
+    ∃ G : Vec d → Vec d,
+      (∀ j, MemLp (fun x => G x j) 2 (volume.restrict (ball c (ρ / 2) ∩ {x | 0 < x i}))) ∧
+      ∀ j, HasWeakPartialDerivative (ball c (ρ / 2) ∩ {x | 0 < x i}) k (fun x => g x j)
+        (fun x => G x j) := by
+  have hsub : ball c ρ ∩ {x | 0 < x i} ⊆ ball 0 R ∩ {x | 0 < x i} := inter_subset_inter_left _ hcB
+  have hbc := fun η hη hηc hηB => h.h01_cutoff (η := η) hρ hcB hη hηc hηB
+  obtain ⟨hu, hg, hgrad, hdiv, -⟩ := h
+  have hH1 : H1 (ball c ρ ∩ {x | 0 < x i}) u g :=
+    ⟨hu.mono_measure (Measure.restrict_mono hsub le_rfl),
+      memLp_pi_iff.2 fun j => (hg j).mono_measure (Measure.restrict_mono hsub le_rfl),
+      hasWeakGradient_mono hsub hgrad⟩
+  have hdiv' : HasWeakDivergence (ball c ρ ∩ {x | 0 < x i})
+      (fun x => Matrix.mulVec ((fun _ : Vec d => A) x) (g x))
+      (fun x => -(fun _ : Vec d => (0 : ℝ)) x) := by
+    have e : (fun x : Vec d => -(fun _ : Vec d => (0 : ℝ)) x) = fun _ => 0 := by
+      funext x; simp
+    rw [e]; exact hdiv.mono' hsub
+  have hfor := fun j => exists_hasWeakPartialDerivative_halfBall_tangential (Λ := Λ) (L := 0)
+    hki (z := c) hρ (B := fun _ => A) (fun x _ ξ => hcoer ξ) (fun x _ ξ => hbdd ξ)
+    (fun x _ y _ ξ => by
+      rw [sub_self, Matrix.zero_mulVec, zero_mul, zero_mul]
+      exact le_of_eq (by simp [euclideanNorm, euclideanSq, dot]))
+    hH1 hbc MemLp.zero' hdiv' j
+  choose G hGL2 _ hGd using hfor
+  exact ⟨fun x j => G j x, hGL2, hGd⟩
+
+/-- The tangential step on `E_{R/2}`: for `k ≠ i`, `∂_k u = g_k` is a `HalfBallZeroSolution` on
+`E_{R/2}`, the weak derivatives `∂_k ∂_j u ∈ L²(E_{R/2})` coming from the tangential difference
+quotients (`exists_hasWeakPartialDerivative_halfBall_tangential`). -/
+theorem HalfBallZeroSolution.tangential {A : Mat d} {Λ : ℝ}
+    (hcoer : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (A.mulVec ξ))
+    (hbdd : ∀ ξ : Vec d, euclideanNorm (A.mulVec ξ) ≤ Λ * euclideanNorm ξ)
+    {i k : Fin d} (hki : k ≠ i) {R : ℝ} (hR : 0 < R) {u : Vec d → ℝ} {g : Vec d → Vec d}
+    (h : HalfBallZeroSolution A i R u g) :
+    ∃ G : Vec d → Vec d, HalfBallZeroSolution A i (R / 2) (fun x => g x k) G := by
+  obtain ⟨G, hGL2, hGd⟩ := h.exists_tangentialDerivative hcoer hbdd hki (c := 0) (ρ := R) hR
+    subset_rfl
+  exact ⟨G, h.of_tangentialDerivative hki (half_pos hR) (by linarith) hGL2 hGd⟩
 
 end QSH

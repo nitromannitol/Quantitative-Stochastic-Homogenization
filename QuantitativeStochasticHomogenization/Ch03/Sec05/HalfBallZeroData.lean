@@ -47,33 +47,34 @@ private theorem tendsto_setIntegral_sq_translate {f : Vec d → ℝ} (hf : MemLp
   exact lintegral_congr fun z => by rw [Real.rpow_two, sq_abs]
 
 /-- **The zero boundary condition on the flat part, in cutoff form.** Let `E_R = B_R ∩ H_e`,
-`H_e = {x · e > 0}`, and let `u ∈ L²(E_R)` with `g ∈ L²(E_R)` be such that the zero extensions
+`H_e = {x · e > 0}`, `B_R = B_R(c)` any ball, and let `u ∈ L²(E_R)` with `g ∈ L²(E_R)` be such
+that the zero extensions
 `1_{H_e} u`, `1_{H_e} g` form a weak (function, gradient) pair in `B_R` (this is `u = 0` on
 `E⁰_R = B_R ∩ ∂H_e`). Then `η u ∈ H¹₀(E_R)`, with gradient `η g + u ∇η`, for every smooth `η` with
 compact support in `B_R`. The proof shifts `η 1_{H_e} u ∈ H¹₀(B_R)` inward along `e` (its support
 then lies at positive distance from `∂E_R`) and lets the shift tend to zero, by the continuity of
 translations in `L²`. -/
-theorem h01_halfBall_cutoff_of_zeroExtension {e : Vec d} (he : e ≠ 0) {R : ℝ} (hR : 0 < R)
+theorem h01_halfBall_cutoff_of_zeroExtension {c e : Vec d} (he : e ≠ 0) {R : ℝ} (hR : 0 < R)
     {u : Vec d → ℝ} {g : Vec d → Vec d}
-    (hu : MemLp u 2 (volume.restrict (ball 0 R ∩ {x | 0 < dot x e})))
-    (hg : ∀ i, MemLp (fun x => g x i) 2 (volume.restrict (ball 0 R ∩ {x | 0 < dot x e})))
-    (hext : HasWeakGradient (ball 0 R) ({x | 0 < dot x e}.indicator u)
+    (hu : MemLp u 2 (volume.restrict (ball c R ∩ {x | 0 < dot x e})))
+    (hg : ∀ i, MemLp (fun x => g x i) 2 (volume.restrict (ball c R ∩ {x | 0 < dot x e})))
+    (hext : HasWeakGradient (ball c R) ({x | 0 < dot x e}.indicator u)
       ({x | 0 < dot x e}.indicator g))
     {η : Vec d → ℝ} (hη : ContDiff ℝ (⊤ : ℕ∞) η) (hηc : HasCompactSupport η)
-    (hηB : tsupport η ⊆ ball 0 R) :
-    H01 (ball 0 R ∩ {x | 0 < dot x e}) (fun x => η x * u x)
+    (hηB : tsupport η ⊆ ball c R) :
+    H01 (ball c R ∩ {x | 0 < dot x e}) (fun x => η x * u x)
       (fun x => η x • g x + u x • gradient η x) := by
   classical
-  set B : Set (Vec d) := ball 0 R with hBdef
+  set B : Set (Vec d) := ball c R with hBdef
   set H : Set (Vec d) := {x | 0 < dot x e} with hHdef
-  have hBo : IsOpen B := (isOpenBoundedConvexDomain_ball 0 hR).1
+  have hBo : IsOpen B := (isOpenBoundedConvexDomain_ball c hR).1
   have hHc : Continuous fun x : Vec d => dot x e := by unfold dot; fun_prop
   have hHo : IsOpen H := isOpen_lt continuous_const hHc
   have hEo : IsOpen (B ∩ H) := hBo.inter hHo
   have hEm : MeasurableSet (B ∩ H) := hEo.measurableSet
   have hBt : volume B ≠ ⊤ := by
-    rw [hBdef, ball_eq_euclideanBall 0 hR]
-    exact PDE.volume_euclideanBall_ne_top 0 hR.le
+    rw [hBdef, ball_eq_euclideanBall c hR]
+    exact PDE.volume_euclideanBall_ne_top c hR.le
   have hEt : volume (B ∩ H) ≠ ⊤ := ne_top_of_le_ne_top hBt (measure_mono inter_subset_left)
   have hee : 0 < dot e e := by
     have h0 : dot e e ≠ 0 := fun h => he (_root_.Homogenization.vecNormSq_eq_zero h)
@@ -130,16 +131,14 @@ theorem h01_halfBall_cutoff_of_zeroExtension {e : Vec d} (he : e ≠ 0) {R : ℝ
       z + v ∈ B := by
     rcases (tsupport η).eq_empty_or_nonempty with h | h
     · exact ⟨1, one_pos, fun z hz => by simp [h] at hz⟩
-    obtain ⟨z0, hz0, hmax⟩ :=
-      hηc.isCompact.exists_isMaxOn h continuous_euclideanNorm_vec.continuousOn
-    have hz0B : euclideanNorm z0 < R := by
-      have h1 : euclideanNorm (z0 - 0) < R := hηB hz0
-      rwa [sub_zero] at h1
-    refine ⟨R - euclideanNorm z0, by linarith, fun z hz v hv => ?_⟩
-    have h1 := euclideanNorm_add_le' z v
-    have h2 : euclideanNorm z ≤ euclideanNorm z0 := hmax hz
-    show euclideanNorm (z + v - 0) < R
-    rw [sub_zero]
+    obtain ⟨z0, hz0, hmax⟩ := hηc.isCompact.exists_isMaxOn h
+      (continuous_euclideanNorm_vec.comp (continuous_id.sub continuous_const)).continuousOn
+    have hz0B : euclideanNorm (z0 - c) < R := hηB hz0
+    refine ⟨R - euclideanNorm (z0 - c), by linarith, fun z hz v hv => ?_⟩
+    have h1 := euclideanNorm_add_le' (z - c) v
+    have h2 : euclideanNorm (z - c) ≤ euclideanNorm (z0 - c) := hmax hz
+    show euclideanNorm (z + v - c) < R
+    rw [show z + v - c = (z - c) + v by abel]
     linarith
   -- the inward shifts `t_n e`, `t_n → 0`
   have hne : 0 ≤ euclideanNorm e := Real.sqrt_nonneg _

@@ -6,6 +6,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakProduct
 import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevLinearEstimates
 import QuantitativeStochasticHomogenization.Ch04.Sec03.TrialGapCore
 import QuantitativeStochasticHomogenization.AppB.ExtensionH2C11
+import QuantitativeStochasticHomogenization.AppA.OsNotation
 
 /-!
 # Lemma 3.30, third step: the iteration (3.123)
@@ -18,13 +19,18 @@ Lemma C.8) then implies that, for `r ∈ (0, R)` and `σ ∈ [½, 1)`,
 * `hasWeakGradient_gradient_of_contDiffOn`, `ae_eq_gradient_of_contDiffOn`: on an open set the
   weak gradient of a function that agrees a.e. with a smooth `v` is `∇v` a.e.; this identifies the
   weak tangential derivatives with the derivatives of the smooth representative.
-* `HalfBallZeroSolution.caccioppoli`: the Caccioppoli estimate of the first step for the constant
-  matrix `A` and `e = e_i`.
-* `halfBall_tangential_iterate`, `halfBall_gradient_tangentialDeriv_le` ((3.123)): for a list `ks`
-  of `m` tangential directions, `∂_{ks} v` with `v` the smooth representative satisfies
-  `‖∇ ∂_{ks} v‖_{L̲²(E_{R/2^{m+1}})} ≤ C(m, d, Λ) R^{-(m+1)} ‖u‖_{L̲²(E_R)}`. The radii halve at each
-  derivative (the tangential second derivatives are taken on `E_{R/2}`), with `σ = ½` in the
-  Caccioppoli estimate; the constant depends on `m`, as printed.
+* `HalfBallZeroSolution.exists_caccioppoli`: the Caccioppoli estimate of the first step for the
+  constant matrix `A` and `e = e_i`.
+* `HalfBallZeroSolution.congr_ae`, `coordinateDerivative_comm_of_contDiffOn`: a.e. congruence and
+  the symmetry of second derivatives on open sets.
+* `memLp_halfBall_of_local`, `HalfBallZeroSolution.tangential_sigma`: for a smooth `w` with
+  `(w, ∇w)` a `HalfBallZeroSolution` on `E_R`, `k ≠ i` and `σ ∈ (0, 1)`, `(∂_k w, ∇∂_k w)` is one
+  on `E_{σR}`. Near the flat part the square integrability of `∇∂_k w` comes from the tangential
+  difference quotients on half balls `B_{(1-σ)R}(c) ∩ {x_i > 0}` centered on the flat part, away
+  from it from the continuity of the smooth `w`; finitely many such half balls cover.
+* `halfBall_tangential_iterate` ((3.123)): `N` steps of size `R/(4N)`, i.e. `σ = r'/r ∈ [½, 1)`
+  with `(1 - σ) r = R/(4N)`; for `|ks| ≤ N` tangential directions,
+  `‖∂_{ks} w‖_{L̲²(E_{R(1-|ks|/(4N))})} ≤ C^{|ks|} R^{-|ks|} ‖w‖_{L̲²(E_R)}`, `C = C(N, d, Λ)`.
 -/
 
 open MeasureTheory Filter Set Topology
@@ -87,7 +93,8 @@ theorem hasWeakGradient_gradient_of_contDiffOn {U : Set (Vec d)} (hU : IsOpen U)
       simp [coordinateDerivative, h1, h2, h3]
   have hφj := isSpatialTest_coordinateDerivative hφ j
   have hI1 : Integrable (fun x => f x * coordinateDerivative j φ x) :=
-    (integrableOn_mul_spatialTest (hfc.locallyIntegrableOn hU.measurableSet) hφj).integrable_of_forall_notMem_eq_zero
+    (integrableOn_mul_spatialTest (hfc.locallyIntegrableOn hU.measurableSet)
+      hφj).integrable_of_forall_notMem_eq_zero
       fun x hx => by rw [image_eq_zero_of_notMem_tsupport fun h => hx (hφj.2.2 h), mul_zero]
   have hI2 : Integrable (fun x => coordinateDerivative j f x * φ x) :=
     (integrableOn_mul_spatialTest (hdf.continuousOn.locallyIntegrableOn hU.measurableSet)
@@ -165,111 +172,308 @@ theorem halfBall_subset {R R' : ℝ} (h : R' ≤ R) (i : Fin d) :
     ball (0 : Vec d) R' ∩ {x | 0 < x i} ⊆ ball 0 R ∩ {x | 0 < x i} := fun x hx =>
   ⟨(show euclideanNorm (x - 0) < R from lt_of_lt_of_le hx.1 h), hx.2⟩
 
-/-- **The iteration**: the tangential derivatives `∂_{ks} v` (`|ks| = m`) of the smooth
-representative are, on `E_{R/2^m}`, again `HalfBallZeroSolution`s (with a weak gradient equal
-a.e. to their classical gradient), and `‖∂_{ks} v‖_{L̲²(E_{R/2^m})} ≤ C(m, d, Λ) R^{-m}
-‖u‖_{L̲²(E_R)}`. -/
-theorem halfBall_tangential_iterate {Λ : ℝ} (hΛ : 1 ≤ Λ) (m : ℕ) :
+/-! ## Congruence -/
+
+theorem HasWeakGradient.congr_grad_ae {U : Set (Vec d)} {w : Vec d → ℝ} {g g' : Vec d → Vec d}
+    (h : HasWeakGradient U w g) (hgg : ∀ᵐ x ∂(volume.restrict U), g x = g' x) :
+    HasWeakGradient U w g' := fun j =>
+  ⟨(h j).1, (h j).2.1.congr (by filter_upwards [hgg] with x hx; rw [hx]), fun φ hφ => by
+    rw [(h j).2.2 φ hφ]
+    congr 1
+    refine integral_congr_ae ?_
+    filter_upwards [hgg] with x hx
+    rw [hx]⟩
+
+private theorem ae_indicator_congr {R : ℝ} {i : Fin d} {f f' : Vec d → ℝ}
+    (h : ∀ᵐ x ∂(volume.restrict (ball 0 R ∩ {x | 0 < x i})), f x = f' x) :
+    ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) R)),
+      {x : Vec d | 0 < x i}.indicator f x = {x : Vec d | 0 < x i}.indicator f' x := by
+  have h' := (ae_restrict_iff' (isOpen_halfBall R i).measurableSet).1 h
+  rw [ae_restrict_iff' (isOpen_ball_vitali 0 R).measurableSet]
+  filter_upwards [h'] with x hx hxB
+  by_cases hxH : x ∈ {x : Vec d | 0 < x i}
+  · simp [indicator_of_mem hxH, hx ⟨hxB, hxH⟩]
+  · simp [indicator_of_notMem hxH]
+
+/-- `HalfBallZeroSolution` only depends on the a.e. classes on `E_R`. -/
+theorem HalfBallZeroSolution.congr_ae {A : Mat d} {i : Fin d} {R : ℝ} {u u' : Vec d → ℝ}
+    {g g' : Vec d → Vec d} (h : HalfBallZeroSolution A i R u g)
+    (hu : ∀ᵐ x ∂(volume.restrict (ball 0 R ∩ {x | 0 < x i})), u x = u' x)
+    (hg : ∀ᵐ x ∂(volume.restrict (ball 0 R ∩ {x | 0 < x i})), g x = g' x) :
+    HalfBallZeroSolution A i R u' g' := by
+  obtain ⟨hu2, hg2, hw, hdiv, hext⟩ := h
+  have hgj : ∀ j, ∀ᵐ x ∂(volume.restrict (ball 0 R ∩ {x | 0 < x i})), g x j = g' x j :=
+    fun j => by filter_upwards [hg] with x hx; rw [hx]
+  refine ⟨hu2.ae_eq hu, fun j => (hg2 j).ae_eq (hgj j),
+    (hw.congr_fun_ae hu).congr_grad_ae hg, ⟨fun l => (hdiv.1 l).congr ?_, hdiv.2.1,
+      fun φ hφ => ?_⟩, ?_⟩
+  · filter_upwards [hg] with x hx; rw [hx]
+  · rw [← hdiv.2.2 φ hφ]
+    refine integral_congr_ae ?_
+    filter_upwards [hg] with x hx
+    rw [hx]
+  · refine (hext.congr_fun_ae (ae_indicator_congr hu)).congr_grad_ae ?_
+    have := fun j => ae_indicator_congr (R := R) (hgj j)
+    filter_upwards [ae_all_iff.2 this] with x hx
+    funext j
+    have := hx j
+    by_cases hxH : x ∈ {x : Vec d | 0 < x i}
+    · simpa [indicator_of_mem hxH] using this
+    · simp [indicator_of_notMem hxH]
+
+/-! ## Symmetry of second derivatives on open sets -/
+
+theorem coordinateDerivative_comm_of_contDiffOn {U : Set (Vec d)} (hU : IsOpen U)
+    {f : Vec d → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) {x : Vec d} (hx : x ∈ U) (j k : Fin d) :
+    coordinateDerivative j (coordinateDerivative k f) x =
+      coordinateDerivative k (coordinateDerivative j f) x := by
+  have hfx : ContDiffAt ℝ (⊤ : ℕ∞) f x := hf.contDiffAt (hU.mem_nhds hx)
+  have hc : DifferentiableAt ℝ (fderiv ℝ f) x :=
+    (hfx.fderiv_right (m := 1) (by simp)).differentiableAt (by simp)
+  have e : ∀ a b : Fin d, coordinateDerivative a (coordinateDerivative b f) x =
+      fderiv ℝ (fderiv ℝ f) x (unitVector a) (unitVector b) := by
+    intro a b
+    unfold coordinateDerivative
+    rw [fderiv_clm_apply hc (differentiableAt_const _)]
+    simp
+  rw [e, e]
+  exact (hfx.isSymmSndFDerivAt (by simp)) _ _
+
+/-! ## Square integrability near the flat part from local pieces -/
+
+private theorem euclideanNorm_update_le (x : Vec d) (i : Fin d) :
+    euclideanNorm (Function.update x i 0) ≤ euclideanNorm x := by
+  refine Real.sqrt_le_sqrt ?_
+  unfold euclideanSq dot
+  refine Finset.sum_le_sum fun j _ => ?_
+  by_cases hj : j = i
+  · subst hj; simp [mul_self_nonneg]
+  · simp [Function.update_of_ne hj]
+
+private theorem euclideanNorm_sub_update (x : Vec d) (i : Fin d) :
+    euclideanNorm (x - Function.update x i 0) = |x i| := by
+  have : x - Function.update x i 0 = x i • unitVector i := by
+    funext j
+    by_cases hj : j = i
+    · subst hj; simp [unitVector]
+    · simp [unitVector, hj]
+  rw [this, euclideanNorm_smul_unitVector_eq_abs]
+
+/-- A function continuous on `E_R` and square integrable on every half ball
+`B_{(1-σ)R/2}(c) ∩ {x_i > 0}` centered on the flat part, `|c| ≤ σR`, is square integrable on
+`E_{σR}`: these half balls and a compact part of `E_R` away from the flat part cover `E_{σR}`. -/
+theorem memLp_halfBall_of_local {R σ : ℝ} (hR : 0 < R) (hσ0 : 0 < σ) (hσ1 : σ < 1)
+    {i : Fin d} {F : Vec d → ℝ} (hF : ContinuousOn F (ball 0 R ∩ {x | 0 < x i}))
+    (hloc : ∀ c : Vec d, c i = 0 → euclideanNorm c ≤ σ * R →
+      MemLp F 2 (volume.restrict (ball c ((1 - σ) * R / 2) ∩ {x | 0 < x i}))) :
+    MemLp F 2 (volume.restrict (ball 0 (σ * R) ∩ {x | 0 < x i})) := by
+  set ρ := (1 - σ) * R with hρdef
+  have hρ : 0 < ρ := mul_pos (by linarith) hR
+  have hσR : σ * R < R := by nlinarith
+  set K : Set (Vec d) := {c | c i = 0 ∧ euclideanNorm c ≤ σ * R} with hKdef
+  have hKc : IsCompact K := by
+    refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
+    · exact (isClosed_eq (continuous_apply i) continuous_const).inter
+        (isClosed_le continuous_euclideanNorm_vec continuous_const)
+    · refine (Metric.isBounded_iff_subset_closedBall 0).2 ⟨σ * R, fun c hc => ?_⟩
+      rw [mem_closedBall_zero_iff]
+      refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun j => ?_
+      rw [Real.norm_eq_abs]
+      exact (abs_apply_le_euclideanNorm c j).trans hc.2
+  obtain ⟨t, htK, hcover⟩ := hKc.elim_nhds_subcover (fun c => ball c (ρ / 4))
+    fun c _ => (isOpen_ball_vitali c _).mem_nhds
+      (show euclideanNorm (c - c) < ρ / 4 by simp [euclideanNorm, euclideanSq, dot]; positivity)
+  set T' : Set (Vec d) := {x | euclideanNorm x ≤ σ * R ∧ ρ / 4 ≤ x i} with hT'def
+  have hT'c : IsCompact T' := by
+    refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
+    · exact (isClosed_le continuous_euclideanNorm_vec continuous_const).inter
+        (isClosed_le continuous_const (continuous_apply i))
+    · refine (Metric.isBounded_iff_subset_closedBall 0).2 ⟨σ * R, fun c hc => ?_⟩
+      rw [mem_closedBall_zero_iff]
+      refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun j => ?_
+      rw [Real.norm_eq_abs]
+      exact (abs_apply_le_euclideanNorm c j).trans hc.1
+  have hT'E : T' ⊆ ball 0 R ∩ {x | 0 < x i} := fun x hx =>
+    ⟨(show euclideanNorm (x - 0) < R by rw [sub_zero]; linarith [hx.1]),
+      (show 0 < x i by linarith [hx.2, show 0 < ρ / 4 by positivity])⟩
+  have hF2 : ContinuousOn (fun x => F x ^ 2) (ball 0 R ∩ {x | 0 < x i}) := hF.pow 2
+  have hIT : IntegrableOn (fun x => F x ^ 2) T' := (hF2.mono hT'E).integrableOn_compact hT'c
+  have hIloc : IntegrableOn (fun x => F x ^ 2)
+      (⋃ c ∈ t, ball c (ρ / 2) ∩ {x | 0 < x i}) :=
+    integrableOn_finset_iUnion.2 fun c hc => (hloc c (htK c hc).1 (htK c hc).2).integrable_sq
+  have hsub : ball 0 (σ * R) ∩ {x | 0 < x i} ⊆
+      T' ∪ ⋃ c ∈ t, ball c (ρ / 2) ∩ {x | 0 < x i} := by
+    intro x hx
+    have hxn : euclideanNorm x < σ * R := by
+      have : euclideanNorm (x - 0) < σ * R := hx.1
+      rwa [sub_zero] at this
+    by_cases hxi : ρ / 4 ≤ x i
+    · exact Or.inl ⟨hxn.le, hxi⟩
+    · refine Or.inr ?_
+      set x' := Function.update x i 0 with hx'def
+      have hx'K : x' ∈ K := ⟨by simp [hx'def], (euclideanNorm_update_le x i).trans hxn.le⟩
+      obtain ⟨c, hct, hc⟩ := mem_iUnion₂.1 (hcover hx'K)
+      refine mem_iUnion₂.2 ⟨c, hct, ?_, hx.2⟩
+      have h1 : euclideanNorm (x - x') < ρ / 4 := by
+        rw [euclideanNorm_sub_update, abs_of_pos hx.2]
+        linarith
+      have h2 : euclideanNorm (x' - c) < ρ / 4 := hc
+      show euclideanNorm (x - c) < ρ / 2
+      calc euclideanNorm (x - c) = euclideanNorm ((x - x') + (x' - c)) := by
+            congr 1; abel
+        _ ≤ euclideanNorm (x - x') + euclideanNorm (x' - c) := euclideanNorm_add_le' _ _
+        _ < ρ / 2 := by linarith
+  have hmeas : AEStronglyMeasurable F (volume.restrict (ball 0 (σ * R) ∩ {x | 0 < x i})) :=
+    (hF.mono (halfBall_subset hσR.le i)).aestronglyMeasurable
+      (isOpen_halfBall (σ * R) i).measurableSet
+  refine (memLp_two_iff_integrable_sq hmeas).2 ?_
+  exact (hIT.union hIloc).mono_set hsub
+
+/-! ## The tangential step on `E_{σR}` -/
+
+/-- **The tangential step**: if `w` is smooth on `E_R` and `(w, ∇w)` is a `HalfBallZeroSolution`
+on `E_R`, then for `k ≠ i` and `σ ∈ (0, 1)`, `(∂_k w, ∇∂_k w)` is one on `E_{σR}`. The square
+integrability of `∇ ∂_k w` up to the flat part comes from the tangential difference quotients on
+the half balls `B_{(1-σ)R}(c) ∩ {x_i > 0}`, `c` on the flat part. -/
+theorem HalfBallZeroSolution.tangential_sigma {A : Mat d} {Λ : ℝ}
+    (hcoer : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (A.mulVec ξ))
+    (hbdd : ∀ ξ : Vec d, euclideanNorm (A.mulVec ξ) ≤ Λ * euclideanNorm ξ)
+    {i k : Fin d} (hki : k ≠ i) {R σ : ℝ} (hR : 0 < R) (hσ0 : 0 < σ) (hσ1 : σ < 1)
+    {w : Vec d → ℝ} (hw : ContDiffOn ℝ (⊤ : ℕ∞) w (ball 0 R ∩ {x | 0 < x i}))
+    (h : HalfBallZeroSolution A i R w (gradient w)) :
+    HalfBallZeroSolution A i (σ * R) (coordinateDerivative k w)
+      (gradient (coordinateDerivative k w)) := by
+  have hE := isOpen_halfBall R i
+  have hσR : σ * R ≤ R := by nlinarith
+  have hsub := halfBall_subset (d := d) hσR i
+  have hE' := isOpen_halfBall (σ * R) i
+  set G : Vec d → Vec d := fun x j => coordinateDerivative k (coordinateDerivative j w) x
+    with hGdef
+  have hwj : ∀ j, ContDiffOn ℝ (⊤ : ℕ∞) (coordinateDerivative j w) (ball 0 R ∩ {x | 0 < x i}) :=
+    fun j => contDiffOn_coordinateDerivative hE hw j
+  -- `∂_k ∂_j w` is the weak derivative of `∂_j w` on every open subset of `E_R`
+  have hGd : ∀ (V : Set (Vec d)), IsOpen V → V ⊆ ball 0 R ∩ {x | 0 < x i} → ∀ j,
+      HasWeakPartialDerivative V k (fun x => gradient w x j) (fun x => G x j) :=
+    fun V hV hVE j => hasWeakGradient_gradient_of_contDiffOn hV ((hwj j).mono hVE) k
+  -- square integrability on `E_{σR}`
+  have hGL2 : ∀ j, MemLp (fun x => G x j) 2 (volume.restrict (ball 0 (σ * R) ∩ {x | 0 < x i})) := by
+    intro j
+    refine memLp_halfBall_of_local hR hσ0 hσ1
+      ((contDiffOn_coordinateDerivative hE (hwj j) k).continuousOn) fun c hci hcn => ?_
+    have hρ : 0 < (1 - σ) * R := mul_pos (by linarith) hR
+    have hcB : ball c ((1 - σ) * R) ⊆ ball 0 R := fun y hy => by
+      have h1 : euclideanNorm (y - c) < (1 - σ) * R := hy
+      show euclideanNorm (y - 0) < R
+      calc euclideanNorm (y - 0) = euclideanNorm ((y - c) + c) := by congr 1; abel
+        _ ≤ euclideanNorm (y - c) + euclideanNorm c := euclideanNorm_add_le' _ _
+        _ < R := by nlinarith
+    obtain ⟨G', hG'L2, hG'd⟩ := h.exists_tangentialDerivative hcoer hbdd hki hρ hcB
+    have hV : IsOpen (ball c ((1 - σ) * R / 2) ∩ {x | 0 < x i}) :=
+      (isOpen_ball_vitali c _).inter (isOpen_lt continuous_const (continuous_apply i))
+    have hVE : ball c ((1 - σ) * R / 2) ∩ {x | 0 < x i} ⊆ ball 0 R ∩ {x | 0 < x i} :=
+      inter_subset_inter_left _ fun y hy => hcB (show euclideanNorm (y - c) < (1 - σ) * R from
+        lt_of_lt_of_le hy (by linarith))
+    have hae := (hG'd j).ae_eq hV (hGd _ hV hVE j)
+    refine (hG'L2 j).ae_eq ?_
+    exact (ae_restrict_iff' hV.measurableSet).2 hae
+  have hstep := h.of_tangentialDerivative hki (mul_pos hσ0 hR) hσR hGL2
+    (hGd _ hE' hsub)
+  refine hstep.congr_ae (Eventually.of_forall fun x => rfl) ?_
+  refine (ae_restrict_iff' hE'.measurableSet).2 (Eventually.of_forall fun x hx => ?_)
+  funext j
+  exact coordinateDerivative_comm_of_contDiffOn hE hw (hsub hx) k j
+
+/-! ## The iteration -/
+
+/-- **The iteration (3.123)**: with `N` steps of size `R/(4N)`, for a list `ks` of at most `N`
+tangential directions, `(∂_{ks} w, ∇ ∂_{ks} w)` is a `HalfBallZeroSolution` on
+`E_{R(1 - |ks|/(4N))}` and
+`‖∂_{ks} w‖_{L̲²(E_{R(1-|ks|/(4N))})} ≤ C^{|ks|} R^{-|ks|} ‖w‖_{L̲²(E_R)}`,
+`C = C(N, d, Λ)`: each step is the Caccioppoli estimate `‖∇w'‖_{L̲²(E_{σr})} ≤
+C₀ ((1-σ) r)⁻¹ ‖w'‖_{L̲²(E_r)}` with `(1 - σ) r = R/(4N)`. -/
+theorem halfBall_tangential_iterate {Λ : ℝ} (hΛ : 1 ≤ Λ) (N : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (A : Mat d), A.transpose = A → HomogenizedMatrixBounds A Λ →
-      ∀ (i : Fin d) (R : ℝ), 0 < R → ∀ (u : Vec d → ℝ) (g : Vec d → Vec d) (v : Vec d → ℝ),
-      HalfBallZeroSolution A i R u g → ContDiffOn ℝ (⊤ : ℕ∞) v (ball 0 R ∩ {x | 0 < x i}) →
-      (∀ᵐ x ∂(volume.restrict (ball 0 R ∩ {x | 0 < x i})), u x = v x) →
-      ∀ ks : List (Fin d), ks.length = m → (∀ k ∈ ks, k ≠ i) →
-        ∃ Dw : Vec d → Vec d,
-          HalfBallZeroSolution A i (R / 2 ^ m) (tangentialDeriv ks v) Dw ∧
-          (∀ᵐ x ∂(volume.restrict (ball 0 (R / 2 ^ m) ∩ {x | 0 < x i})),
-            Dw x = gradient (tangentialDeriv ks v) x) ∧
-          scalarRms volume (ball 0 (R / 2 ^ m) ∩ {x | 0 < x i}) (tangentialDeriv ks v) ≤
-            C * (R ^ m)⁻¹ * scalarRms volume (ball 0 R ∩ {x | 0 < x i}) u := by
+      ∀ (i : Fin d) (R : ℝ), 0 < R → ∀ w : Vec d → ℝ,
+      ContDiffOn ℝ (⊤ : ℕ∞) w (ball 0 R ∩ {x | 0 < x i}) →
+      HalfBallZeroSolution A i R w (gradient w) →
+      ∀ ks : List (Fin d), ks.length ≤ N → (∀ k ∈ ks, k ≠ i) →
+        HalfBallZeroSolution A i (R * (1 - ks.length / (4 * N)))
+            (tangentialDeriv ks w) (gradient (tangentialDeriv ks w)) ∧
+          scalarRms volume (ball 0 (R * (1 - ks.length / (4 * N))) ∩ {x | 0 < x i})
+              (tangentialDeriv ks w) ≤
+            C ^ ks.length * (R ^ ks.length)⁻¹ *
+              scalarRms volume (ball 0 R ∩ {x | 0 < x i}) w := by
   obtain ⟨C₀, hC₀, hcac⟩ := HalfBallZeroSolution.exists_caccioppoli (d := d) hΛ
-  induction m with
-  | zero =>
-    refine ⟨1, zero_le_one, fun A hAt hA i R hR u g v hs hv huv ks hks hki => ?_⟩
-    have hks0 : ks = [] := List.length_eq_zero_iff.1 hks
-    subst hks0
-    obtain ⟨hu, hg, hw, hdiv, hext⟩ := hs
-    have hE := isOpen_halfBall R i
-    simp only [pow_zero, div_one, tangentialDeriv_nil, inv_one, mul_one, one_mul]
-    refine ⟨g, ⟨?_, hg, hw.congr_fun_ae huv, hdiv, ?_⟩, ae_eq_gradient_of_contDiffOn hE hw huv hv,
-      (scalarRms_congr_ae huv).ge⟩
-    · exact hu.ae_eq huv
-    · refine hext.congr_fun_ae ?_
-      have : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) R)), x ∈ {x : Vec d | 0 < x i} →
-          u x = v x := by
-        rw [ae_restrict_iff' (isOpen_ball_vitali 0 R).measurableSet]
-        have h' := (ae_restrict_iff' hE.measurableSet).1 huv
-        filter_upwards [h'] with x hx hxB hxH using hx ⟨hxB, hxH⟩
-      filter_upwards [this] with x hx
-      by_cases hxH : x ∈ {x : Vec d | 0 < x i}
-      · simp [indicator_of_mem hxH, hx hxH]
-      · simp [indicator_of_notMem hxH]
-  | succ m ih =>
-    obtain ⟨C, hC, hiter⟩ := ih
-    refine ⟨C₀ * 2 ^ (m + 1) * C, by positivity,
-      fun A hAt hA i R hR u g v hs hv huv ks hks hki => ?_⟩
-    obtain ⟨k, ks', rfl⟩ : ∃ k ks', ks = k :: ks' := by
-      cases ks with
-      | nil => simp at hks
-      | cons k ks' => exact ⟨k, ks', rfl⟩
-    simp only [List.length_cons, add_left_inj] at hks
-    have hki' : ∀ k' ∈ ks', k' ≠ i := fun k' hk' => hki k' (List.mem_cons_of_mem k hk')
+  refine ⟨4 * N * C₀, by positivity, fun A hAt hA i R hR w hw hs => ?_⟩
+  have hbdd : ∀ ξ : Vec d, euclideanNorm (A.mulVec ξ) ≤ Λ * euclideanNorm ξ :=
+    euclideanNorm_mulVec_le_mul_of_bounds (by linarith) hAt hA
+  have hE := isOpen_halfBall R i
+  intro ks
+  induction ks with
+  | nil =>
+    intro _ _
+    simp only [List.length_nil, CharP.cast_eq_zero, zero_div, sub_zero, mul_one, pow_zero,
+      inv_one, tangentialDeriv_nil, one_mul, le_refl, and_true]
+    exact hs
+  | cons k ks ih =>
+    intro hlen hki
+    simp only [List.length_cons] at hlen ⊢
     have hk : k ≠ i := hki k List.mem_cons_self
-    obtain ⟨Dw, hsol, hDw, hbd⟩ := hiter A hAt hA i R hR u g v hs hv huv ks' hks hki'
-    have hbdd : ∀ ξ : Vec d, euclideanNorm (A.mulVec ξ) ≤ Λ * euclideanNorm ξ :=
-      euclideanNorm_mulVec_le_mul_of_bounds (by linarith) hAt hA
-    have hRm : 0 < R / 2 ^ m := by positivity
-    obtain ⟨G, hG⟩ := hsol.tangential (fun ξ => (hA ξ).1) hbdd hk hRm
-    rw [div_div, ← pow_succ] at hG
-    have hRm1 : 0 < R / 2 ^ (m + 1) := by positivity
-    have hsub := halfBall_subset (d := d) (show R / 2 ^ (m + 1) ≤ R / 2 ^ m from
-      div_le_div_of_nonneg_left hR.le (by positivity) (pow_le_pow_right₀ (by norm_num)
-        (Nat.le_succ m))) i
-    -- the component `k` of `Dw` is `∂_k ∂_{ks'} v` a.e.
-    have hcomp : ∀ᵐ x ∂(volume.restrict (ball 0 (R / 2 ^ (m + 1)) ∩ {x | 0 < x i})),
-        Dw x k = tangentialDeriv (k :: ks') v x := by
-      filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hDw] with x hx
-      rw [hx]; rfl
-    have hvk : ContDiffOn ℝ (⊤ : ℕ∞) (tangentialDeriv (k :: ks') v)
-        (ball 0 (R / 2 ^ (m + 1)) ∩ {x | 0 < x i}) :=
-      (contDiffOn_tangentialDeriv (isOpen_halfBall R i) hv _).mono
-        (halfBall_subset (div_le_self hR.le (one_le_pow₀ (by norm_num))) i)
-    obtain ⟨hu', hg', hw', hdiv', hext'⟩ := hG
-    have hE' := isOpen_halfBall (R / 2 ^ (m + 1)) i
-    refine ⟨G, ⟨hu'.ae_eq hcomp, hg', hw'.congr_fun_ae hcomp, hdiv', ?_⟩,
-      ae_eq_gradient_of_contDiffOn hE' hw' hcomp hvk, ?_⟩
-    · refine hext'.congr_fun_ae ?_
-      have : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) (R / 2 ^ (m + 1)))),
-          x ∈ {x : Vec d | 0 < x i} → Dw x k = tangentialDeriv (k :: ks') v x := by
-        rw [ae_restrict_iff' (isOpen_ball_vitali 0 _).measurableSet]
-        have h' := (ae_restrict_iff' hE'.measurableSet).1 hcomp
-        filter_upwards [h'] with x hx hxB hxH using hx ⟨hxB, hxH⟩
-      filter_upwards [this] with x hx
-      by_cases hxH : x ∈ {x : Vec d | 0 < x i}
-      · simp [indicator_of_mem hxH, hx hxH]
-      · simp [indicator_of_notMem hxH]
-    · -- `‖∂_k w‖ ≤ ‖∇w‖ ≤ C₀ (R/2^{m+1})⁻¹ ‖w‖` on `E_{R/2^{m+1}} ⊆ E_{R/2^m}`
-      have hcac' := hcac A hAt hA i (R / 2 ^ m) (tangentialDeriv ks' v) Dw hsol (R / 2 ^ m)
-        (1 / 2) hRm le_rfl le_rfl (by norm_num)
-      have hhalf : 1 / 2 * (R / 2 ^ m) = R / 2 ^ (m + 1) := by rw [pow_succ]; field_simp
-      rw [hhalf] at hcac'
-      have hc1 : scalarRms volume (ball 0 (R / 2 ^ (m + 1)) ∩ {x | 0 < x i})
-          (tangentialDeriv (k :: ks') v) ≤
-          vectorRms volume (ball 0 (R / 2 ^ (m + 1)) ∩ {x | 0 < x i}) Dw := by
-        rw [← scalarRms_congr_ae hcomp]
-        exact scalarRms_coord_le_vectorRms (fun j => (hsol.2.1 j).mono_measure
-          (Measure.restrict_mono hsub le_rfl)) k
-      have hinv : ((1 - 1 / 2) * (R / 2 ^ m))⁻¹ = 2 ^ (m + 1) * (R ^ (m + 1))⁻¹ * R ^ m := by
-        field_simp; ring
-      calc scalarRms volume (ball 0 (R / 2 ^ (m + 1)) ∩ {x | 0 < x i})
-            (tangentialDeriv (k :: ks') v)
-          ≤ C₀ * ((1 - 1 / 2) * (R / 2 ^ m))⁻¹ *
-            scalarRms volume (ball 0 (R / 2 ^ m) ∩ {x | 0 < x i}) (tangentialDeriv ks' v) :=
-            hc1.trans hcac'
-        _ ≤ C₀ * ((1 - 1 / 2) * (R / 2 ^ m))⁻¹ *
-            (C * (R ^ m)⁻¹ * scalarRms volume (ball 0 R ∩ {x | 0 < x i}) u) :=
-            mul_le_mul_of_nonneg_left hbd (by positivity)
-        _ = C₀ * 2 ^ (m + 1) * C * (R ^ (m + 1))⁻¹ *
-            scalarRms volume (ball 0 R ∩ {x | 0 < x i}) u := by
-            rw [hinv]; field_simp
+    obtain ⟨hsol, hbd⟩ := ih (by omega) fun k' hk' => hki k' (List.mem_cons_of_mem k hk')
+    set m := ks.length with hm
+    have hN : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+    have hmN : (m : ℝ) + 1 ≤ N := by exact_mod_cast hlen
+    set r := R * (1 - m / (4 * N)) with hr
+    set r' := R * (1 - ((m + 1 : ℕ) : ℝ) / (4 * N)) with hr'
+    have hrpos : 0 < r := by
+      rw [hr]; refine mul_pos hR ?_
+      rw [sub_pos, div_lt_one (by positivity)]; linarith
+    have hr'pos : 0 < r' := by
+      rw [hr']; refine mul_pos hR ?_
+      rw [sub_pos, div_lt_one (by positivity)]; push_cast; linarith
+    have hrr' : r - r' = R / (4 * N) := by rw [hr, hr']; push_cast; field_simp; ring
+    have hrR : r ≤ R := by
+      rw [hr]; refine mul_le_of_le_one_right hR.le ?_
+      have : 0 ≤ (m : ℝ) / (4 * N) := by positivity
+      linarith
+    set σ := r' / r with hσ
+    have hσr : σ * r = r' := by rw [hσ]; field_simp
+    have hσ1 : σ < 1 := by rw [hσ, div_lt_one hrpos]; linarith [show 0 < R / (4 * N) by positivity]
+    have hσ0 : 0 < σ := div_pos hr'pos hrpos
+    have hσ2 : 1 / 2 ≤ σ := by
+      rw [hσ, le_div_iff₀ hrpos]
+      have h1 : R * (3 / 4) ≤ r' := by
+        have : ((m + 1 : ℕ) : ℝ) / (4 * N) ≤ 1 / 4 := by
+          rw [div_le_iff₀ (by positivity)]; push_cast; linarith
+        rw [hr']; nlinarith
+      nlinarith
+    have hwr : ContDiffOn ℝ (⊤ : ℕ∞) (tangentialDeriv ks w) (ball 0 r ∩ {x | 0 < x i}) :=
+      (contDiffOn_tangentialDeriv hE hw ks).mono (halfBall_subset hrR i)
+    have hnext := hsol.tangential_sigma (fun ξ => (hA ξ).1) hbdd hk hrpos hσ0 hσ1 hwr
+    rw [hσr] at hnext
+    have hr'eq : R * (1 - ((ks.length + 1 : ℕ) : ℝ) / (4 * N)) = r' := rfl
+    refine ⟨by rw [tangentialDeriv_cons]; exact hnext, ?_⟩
+    rw [tangentialDeriv_cons]
+    -- `‖∂_k w'‖ ≤ ‖∇w'‖ ≤ C₀ (R/(4N))⁻¹ ‖w'‖`
+    have hcac' := hcac A hAt hA i r (tangentialDeriv ks w) (gradient (tangentialDeriv ks w)) hsol r
+      σ hrpos le_rfl hσ2 hσ1
+    rw [hσr, show (1 - σ) * r = R / (4 * N) by rw [sub_mul, one_mul, hσr, hrr']] at hcac'
+    have hsub' := halfBall_subset (d := d)
+      (show r' ≤ r by linarith [show 0 < R / (4 * N) by positivity]) i
+    have hc1 : scalarRms volume (ball 0 r' ∩ {x | 0 < x i})
+        (coordinateDerivative k (tangentialDeriv ks w)) ≤
+        vectorRms volume (ball 0 r' ∩ {x | 0 < x i}) (gradient (tangentialDeriv ks w)) :=
+      scalarRms_coord_le_vectorRms (fun j => (hsol.2.1 j).mono_measure
+        (Measure.restrict_mono hsub' le_rfl)) k
+    calc scalarRms volume (ball 0 r' ∩ {x | 0 < x i})
+          (coordinateDerivative k (tangentialDeriv ks w))
+        ≤ C₀ * (R / (4 * N))⁻¹ * scalarRms volume (ball 0 r ∩ {x | 0 < x i})
+            (tangentialDeriv ks w) := hc1.trans hcac'
+      _ ≤ C₀ * (R / (4 * N))⁻¹ * ((4 * N * C₀) ^ m * (R ^ m)⁻¹ *
+            scalarRms volume (ball 0 R ∩ {x | 0 < x i}) w) :=
+          mul_le_mul_of_nonneg_left hbd (by positivity)
+      _ = (4 * N * C₀) ^ (m + 1) * (R ^ (m + 1))⁻¹ *
+            scalarRms volume (ball 0 R ∩ {x | 0 < x i}) w := by
+          field_simp; ring
 
 end QSH
