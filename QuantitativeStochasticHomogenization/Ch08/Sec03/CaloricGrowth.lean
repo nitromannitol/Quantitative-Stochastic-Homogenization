@@ -31,7 +31,12 @@ Proved here:
   `∂ₜᵐ p = Lᵐ p = 0` at `t = -T` (`eq_zero_of_mem_caloricPolys_of_slice`). The shifted products
   `∏ⱼ v_{βⱼ}(t + T, xⱼ)` lie in the span (`heatPolynomialProduct_shift_mem_span`, from
   `v_n(t + T, s) = ∑_b T^b/b! v_{n-2b}(t, s)`), and the exponents of the datum have
-  `β₁ + … + β_d ≤ k`, the parabolic degree..
+  `β₁ + … + β_d ≤ k`, the parabolic degree.;
+* the caloric polynomials of degree at most `k` lie in the growth space `A_k(Q_∞)` of
+  `Ch08/Sec04/Statements.lean` (`caloricPolys_subset_caloricGrowthSpace`): they solve the equation
+  on every cylinder (the input `caloricPolys_weakSolution_statement`, row T3, taken as a
+  hypothesis) and `|p| ≤ C r^k` on `Q_r` for `r ≥ 1` (`abs_evalSpaceTime_le`,
+  `tendsto_caloricPolys_growth`).
 -/
 
 open MeasureTheory Set Filter
@@ -1003,5 +1008,128 @@ theorem caloricPolys_heatSpan (d k : ℕ) : caloricPolys_heatSpan_statement d k 
   Set.Subset.antisymm (caloricPolys_subset_heatSpan d k) (heatSpan_subset_caloricPolys d k)
 
 end Converse
+
+/-! ### The caloric polynomials belong to `A_k(Q_∞)` -/
+
+section Growth
+
+/-- A space-time polynomial of parabolic degree at most `k` is bounded by `C r^k` on `Q_r`,
+`r ≥ 1`, with `C` the sum of the absolute values of its coefficients. -/
+theorem abs_evalSpaceTime_le {P : MvPolynomial (Option (Fin d)) ℝ} {k : ℕ}
+    (hP : parabolicDegree P ≤ k) {r : ℝ} (hr : 1 ≤ r) {z : Vec d × ℝ}
+    (hz : z ∈ parabolicCylinder d r) :
+    |evalSpaceTime P z| ≤ (∑ s ∈ P.support, |P.coeff s|) * r ^ k := by
+  have hx : ∀ j, |z.1 j| ≤ r := fun j => by
+    have hz1 : euclideanNorm z.1 < r := by simpa [ball] using hz.1
+    have h : z.1 j ^ 2 ≤ euclideanSq z.1 := by
+      rw [euclideanSq, dot, sq]
+      exact Finset.single_le_sum (f := fun j => z.1 j * z.1 j) (fun j _ => mul_self_nonneg _)
+        (Finset.mem_univ j)
+    exact (Real.abs_le_sqrt h).trans hz1.le
+  have ht : |z.2| ≤ r ^ 2 := by
+    rw [abs_le]
+    constructor <;> linarith [hz.2.1, hz.2.2, sq_nonneg r]
+  rw [evalSpaceTime, MvPolynomial.eval_eq', Finset.sum_mul]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun s hs => ?_)
+  rw [abs_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+  rw [Finset.abs_prod, Fintype.prod_option]
+  simp only [Option.elim_none, Option.elim_some, abs_pow]
+  have hdeg := sum_add_le_parabolicDegree_cg hs
+  have hsum : (s.sum fun _ e => e) = s none + ∑ j, s (some j) := by
+    rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fintype.sum_option]
+  rw [hsum] at hdeg
+  calc |z.2| ^ s none * ∏ j, |z.1 j| ^ s (some j) ≤ (r ^ 2) ^ s none * ∏ j, r ^ s (some j) := by
+        gcongr with j
+        exact hx j
+    _ = r ^ (2 * s none + ∑ j, s (some j)) := by
+        rw [Finset.prod_pow_eq_pow_sum, ← pow_mul, ← pow_add]
+    _ ≤ r ^ k := pow_le_pow_right₀ hr (by omega)
+
+/-- A caloric polynomial of parabolic degree at most `k` satisfies
+`r^{-(k+1)} ‖p‖_{L̲²(Q_r)} → 0`. -/
+theorem tendsto_caloricPolys_growth {A : Mat d} {k : ℕ} {p : Vec d × ℝ → ℝ}
+    (hp : p ∈ caloricPolys A k) :
+    Tendsto (fun r : ℝ => (r ^ (k + 1))⁻¹ * scalarRms volume (parabolicCylinder d r) p) atTop
+      (𝓝 0) := by
+  obtain ⟨P, hP, hPe⟩ := hp.1
+  obtain ⟨S, hS⟩ : ∃ S : ℝ, S = ∑ s ∈ P.support, |P.coeff s| := ⟨_, rfl⟩
+  have hS0 : 0 ≤ S := by
+    rw [hS]
+    exact Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hcont : Continuous p := by
+    rw [show p = evalSpaceTime P from funext hPe]
+    exact (contDiff_evalSpaceTime P (n := 0)).continuous
+  have hle : ∀ r : ℝ, 1 ≤ r →
+      (r ^ (k + 1))⁻¹ * scalarRms volume (parabolicCylinder d r) p ≤ S * r⁻¹ := by
+    intro r hr
+    have hr0 : 0 < r := by linarith
+    have hpt : ∀ z ∈ parabolicCylinder d r, |p z| ≤ S * r ^ k := fun z hz => by
+      rw [hPe z, hS]
+      exact abs_evalSpaceTime_le hP hr hz
+    have hvol : 0 < volume.real (parabolicCylinder d r) := volume_real_parabolicCylinder_pos hr0
+    have hfin : volume (parabolicCylinder d r) ≠ ⊤ := (ENNReal.toReal_pos_iff.mp hvol).2.ne
+    have hmeas : MeasurableSet (parabolicCylinder d r) :=
+      (measurableSet_ball' 0 r).prod measurableSet_Ioc
+    have hint : IntegrableOn (fun z => p z ^ 2) (parabolicCylinder d r) :=
+      Measure.integrableOn_of_bounded (M := (S * r ^ k) ^ 2) hfin
+        (hcont.pow 2).aestronglyMeasurable (by
+          filter_upwards [ae_restrict_mem hmeas] with z hz
+          show ‖p z ^ 2‖ ≤ (S * r ^ k) ^ 2
+          rw [Real.norm_eq_abs, abs_pow]
+          exact pow_le_pow_left₀ (abs_nonneg _) (hpt z hz) 2)
+    have hrms : scalarRms volume (parabolicCylinder d r) p ≤ S * r ^ k := by
+      unfold scalarRms
+      rw [setAverage_eq, smul_eq_mul]
+      calc Real.sqrt ((volume.real (parabolicCylinder d r))⁻¹ *
+            ∫ z in parabolicCylinder d r, p z ^ 2) ≤ Real.sqrt ((S * r ^ k) ^ 2) := by
+            refine Real.sqrt_le_sqrt ?_
+            calc (volume.real (parabolicCylinder d r))⁻¹ * ∫ z in parabolicCylinder d r, p z ^ 2
+                ≤ (volume.real (parabolicCylinder d r))⁻¹ *
+                    ∫ z in parabolicCylinder d r, (S * r ^ k) ^ 2 := by
+                  refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hvol.le)
+                  exact setIntegral_mono_on hint (integrableOn_const hfin) hmeas fun z hz => by
+                    rw [← sq_abs]
+                    exact pow_le_pow_left₀ (abs_nonneg _) (hpt z hz) 2
+              _ = (S * r ^ k) ^ 2 := by
+                  rw [setIntegral_const, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hvol.ne',
+                    one_mul]
+        _ = S * r ^ k := Real.sqrt_sq (by positivity)
+    calc (r ^ (k + 1))⁻¹ * scalarRms volume (parabolicCylinder d r) p ≤
+          (r ^ (k + 1))⁻¹ * (S * r ^ k) := mul_le_mul_of_nonneg_left hrms (by positivity)
+      _ = S * r⁻¹ := by
+          rw [pow_succ]
+          field_simp
+  have hup : Tendsto (fun r : ℝ => S * r⁻¹) atTop (𝓝 0) := by
+    simpa using tendsto_inv_atTop_zero.const_mul S
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hup ?_ ?_
+  · filter_upwards [eventually_gt_atTop 0] with r hr
+    exact mul_nonneg (by positivity) (Real.sqrt_nonneg _)
+  · filter_upwards [eventually_ge_atTop 1] with r hr
+    exact hle r hr
+
+/-- **`Ā_k ⊆ A_k(Q_∞)`** for the constant coefficient field `A` (AKM.txt 19775–19780, (8.31)): a
+caloric polynomial of parabolic degree at most `k` is a weak solution on every cylinder `Q_R`
+(the input `caloricPolys_weakSolution_statement`, row T3) and grows like `r^k`. -/
+theorem caloricPolys_subset_caloricGrowthSpace (hT3 : caloricPolys_weakSolution_statement d)
+    {Λ : ℝ} (A : Mat d) (hA : A.transpose = A) (hA0 : ∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ))
+    (hA1 : ∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) (k : ℕ) :
+    caloricPolys A k ⊆
+      caloricGrowthSpace (constantCoefficientField (Λ := Λ) A hA hA0 hA1) k := by
+  intro p hp
+  refine ⟨fun R hR => ?_, tendsto_caloricPolys_growth hp⟩
+  obtain ⟨w, hw, hws⟩ := hT3 A k p hp R hR
+  refine ⟨w, fun φ => ?_, Eventually.of_forall fun z => hw z⟩
+  obtain ⟨hint, hzero⟩ := hws φ
+  have hfun : PDE.parWeakIntegrand (fun _ => A) w φ.toFun =
+      fun z => -(w.toFun z * PDE.parTimeDeriv φ.toFun z) +
+        dot ((A.mulVec (w.grad z)) + (fun _ => (0 : Vec d)) z) (PDE.parSpaceGrad φ.toFun z) := by
+    funext z
+    simp only [PDE.parWeakIntegrand, add_zero]
+    rfl
+  rw [hfun] at hint hzero
+  exact ⟨hint, hzero⟩
+
+end Growth
 
 end QSH
