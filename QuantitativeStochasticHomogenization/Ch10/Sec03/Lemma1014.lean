@@ -796,7 +796,10 @@ def lemma_10_14_statement (d : ℕ) : Prop :=
 the recursion (2.40) `σ_{n+1} ≤ θσ_n + (2Cτ_n)^{1/2}` for the standard deviation
 (`sqrt_pairVariance_succ_le`, `n ≥ 1`), its iteration `σ_m ≤ θ^m S + c Σ θ^{m-n} τ_n^{1/2}`
 (`le_of_sqrt_recursion`, from `σ_1 ≤ C`), and the square with Cauchy-Schwarz
-(`sq_sum_le_geom`), with `3^{-κ} = θ`. -/
+(`sq_sum_le_geom`), with `3^{-κ} = θ`.
+
+Print slip (lc-coord, 8 Dec): the print sets `κ := log θ/log 3` (AKM 4236-4241, 25184), negative for
+`θ ∈ (0,1)`; read `κ := −log θ/log 3`, `3^{−κ} = θ`. -/
 theorem lemma_10_14_holds (d : ℕ) : lemma_10_14_statement d := by
   unfold lemma_10_14_statement
   rcases Nat.eq_zero_or_pos d with rfl | hd
