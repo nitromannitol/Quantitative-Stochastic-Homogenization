@@ -3666,6 +3666,9 @@ side is $O(L^{-2})$.
 
 ## Section 2.3: Theorem 2.17 (`Ch02/Sec03/`)
 
+- Status: route deviation, erratum 2-23-E1 (Remark 2.6, the middle step of (2.23)). In the claim (2.68), `sqrt_coarseDeviation_le_os`
+  applies Young (`le_add_rpow_mul_rpow`) to the O_{2d} part alone. The deterministic term C 3^{-mγ/2} stays outside, so the claim holds
+  for every ρ > 0 and the conclusion of (2.68) is unchanged.
 - Lean: `QSH.theorem_2_17`, for `d ≥ 2` (the book's standing assumption) and `Λ > 1` (the book:
   `Λ ≥ 1`), the hypotheses of Theorem 2.4 on which the proof rests. `∃ α ∈ (0, 1/d], ∀ s ∈ (0, d),
   ∃ C > 0`, for every law satisfying (0.10)–(0.11) and every `m`, there is a random variable `Y` with
