@@ -1,6 +1,8 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Localization
 import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Partition
 import QuantitativeStochasticHomogenization.Ch01.Sec02.TestPoincare
+import QuantitativeStochasticHomogenization.Ch04.Sec04.HeatKernelMass
+import QuantitativeStochasticHomogenization.AppE.Statements
 
 /-!
 # Lemma 9.3, Step 3: the construction of `P̃_r`
@@ -265,5 +267,81 @@ theorem abs_green_sub_preLocalizedGreen_le (hΛ : 1 ≤ Λ)
     _ ≤ ∑ k ∈ W, ψ k * ((C₀ + C₁) * T * E) := Finset.sum_le_sum hterm
     _ = (C₀ + C₁) * T * E := by
         rw [← Finset.sum_mul, sum_latticeWindowVec_latticePartition hr x, one_mul]
+
+/-- `∫ P(t, x', y) dx' = 1` for a parabolic Green function (from (E.4), `P ⩾ 0`). -/
+theorem integral_green_fst {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
+    {DxP DyP : ℝ → Vec d → Vec d → Vec d} (hP : IsParabolicGreenFunction a P DxP DyP) {t : ℝ}
+    (ht : 0 < t) (y : Vec d) : ∫ x', P t x' y = 1 := by
+  have hcont : Continuous fun x' => P t x' y := by
+    refine continuous_iff_continuousAt.2 fun x' => ?_
+    have h := hP.continuousOn (t, x', y) ⟨ht, mem_univ _⟩
+    have hmem : ∀ z : Vec d, ((t, z, y) : ℝ × Vec d × Vec d) ∈ Ioi (0 : ℝ) ×ˢ (univ : Set _) :=
+      fun _ => ⟨ht, mem_univ _⟩
+    exact (h.continuousAt (prod_mem_nhds (Ioi_mem_nhds ht) Filter.univ_mem)).comp
+      (f := fun z : Vec d => ((t, z, y) : ℝ × Vec d × Vec d))
+      (by fun_prop)
+  rw [integral_eq_lintegral_of_nonneg_ae
+    (Filter.Eventually.of_forall fun x' => hP.nonneg t ht x' y) hcont.aestronglyMeasurable]
+  have h := hP.mass_fst t ht y
+  have : (fun x' => ENNReal.ofReal (P t x' y)) = fun x' => ENNReal.ofReal |P t x' y| := by
+    funext x'; rw [abs_of_nonneg (hP.nonneg t ht x' y)]
+  rw [this, h, ENNReal.toReal_one]
+
+/-- **The normalizer is close to one** (AKM.txt 21945-21958): if `|P − P̃_r| ⩽ B t^{-d/2}
+exp(−(r² + |x' − y|²)/(Mt))` for every `x'`, then
+`|∫ P̃_r(t, x', y) dx' − 1| ⩽ B (πM)^{d/2} exp(−r²/(Mt))`. -/
+theorem abs_integral_preLocalizedGreen_sub_one_le (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) (r : ℝ) (a : CoefficientField d Λ)
+    {DxP DyP : ℝ → Vec d → Vec d → Vec d} (hP : IsParabolicGreenFunction a (G a) DxP DyP) {t : ℝ}
+    (ht : 0 < t) (y : Vec d) {B M : ℝ} (hM : 0 < M)
+    (hint : Integrable fun x' => preLocalizedGreen hΛ G r a t x' y)
+    (hbound : ∀ x', |G a t x' y - preLocalizedGreen hΛ G r a t x' y| ≤
+      B * t ^ (-(d : ℝ) / 2) * Real.exp (-(r ^ 2 + euclideanSq (x' - y)) / (M * t))) :
+    |(∫ x', preLocalizedGreen hΛ G r a t x' y) - 1| ≤
+      B * (Real.pi * M) ^ ((d : ℝ) / 2) * Real.exp (-r ^ 2 / (M * t)) := by
+  have hb : 0 < 1 / (M * t) := by positivity
+  have hgauss : Integrable fun x' : Vec d =>
+      B * t ^ (-(d : ℝ) / 2) * Real.exp (-(r ^ 2 + euclideanSq (x' - y)) / (M * t)) := by
+    have h1 := (integrable_exp_neg_mul_euclideanSq (d := d) hb).comp_sub_right y
+    refine (h1.const_mul (B * t ^ (-(d : ℝ) / 2) * Real.exp (-r ^ 2 / (M * t)))).congr
+      (Filter.Eventually.of_forall fun x' => ?_)
+    dsimp only
+    rw [show Real.exp (-(r ^ 2 + euclideanSq (x' - y)) / (M * t)) =
+        Real.exp (-r ^ 2 / (M * t)) * Real.exp (-(1 / (M * t)) * euclideanSq (x' - y)) by
+          rw [← Real.exp_add]; congr 1; ring]
+    ring
+  have hG1 := integral_green_fst hP ht y
+  have hGint : Integrable fun x' => G a t x' y := by
+    refine Integrable.of_integral_ne_zero ?_
+    rw [hG1]; exact one_ne_zero
+  calc |(∫ x', preLocalizedGreen hΛ G r a t x' y) - 1|
+      = |∫ x', (G a t x' y - preLocalizedGreen hΛ G r a t x' y)| := by
+        rw [integral_sub hGint hint, hG1, abs_sub_comm]
+    _ ≤ ∫ x', |G a t x' y - preLocalizedGreen hΛ G r a t x' y| := abs_integral_le_integral_abs
+    _ ≤ ∫ x', B * t ^ (-(d : ℝ) / 2) * Real.exp (-(r ^ 2 + euclideanSq (x' - y)) / (M * t)) :=
+        integral_mono (hGint.sub hint).abs hgauss hbound
+    _ = B * t ^ (-(d : ℝ) / 2) * Real.exp (-r ^ 2 / (M * t)) *
+          ∫ x' : Vec d, Real.exp (-(1 / (M * t)) * euclideanSq (x' - y)) := by
+        rw [← integral_const_mul]
+        refine integral_congr_ae (Filter.Eventually.of_forall fun x' => ?_)
+        dsimp only
+        rw [show Real.exp (-(r ^ 2 + euclideanSq (x' - y)) / (M * t)) =
+            Real.exp (-r ^ 2 / (M * t)) * Real.exp (-(1 / (M * t)) * euclideanSq (x' - y)) by
+          rw [← Real.exp_add]; congr 1; ring]
+        ring
+    _ = B * (Real.pi * M) ^ ((d : ℝ) / 2) * Real.exp (-r ^ 2 / (M * t)) := by
+        rw [integral_sub_right_eq_self (fun x' : Vec d =>
+          Real.exp (-(1 / (M * t)) * euclideanSq x')) y, integral_exp_neg_mul_euclideanSq hb]
+        have hpt : (Real.pi / (1 / (M * t))) ^ ((d : ℝ) / 2) =
+            (Real.pi * M) ^ ((d : ℝ) / 2) * t ^ ((d : ℝ) / 2) := by
+          rw [one_div, div_inv_eq_mul, ← mul_assoc, Real.mul_rpow (by positivity) ht.le]
+        rw [hpt]
+        have htt : t ^ (-(d : ℝ) / 2) * t ^ ((d : ℝ) / 2) = 1 := by
+          rw [← Real.rpow_add ht, show -(d : ℝ) / 2 + d / 2 = 0 by ring, Real.rpow_zero]
+        calc B * t ^ (-(d : ℝ) / 2) * Real.exp (-r ^ 2 / (M * t)) *
+              ((Real.pi * M) ^ ((d : ℝ) / 2) * t ^ ((d : ℝ) / 2))
+            = B * (Real.pi * M) ^ ((d : ℝ) / 2) * Real.exp (-r ^ 2 / (M * t)) *
+                (t ^ (-(d : ℝ) / 2) * t ^ ((d : ℝ) / 2)) := by ring
+          _ = _ := by rw [htt, mul_one]
 
 end QSH
