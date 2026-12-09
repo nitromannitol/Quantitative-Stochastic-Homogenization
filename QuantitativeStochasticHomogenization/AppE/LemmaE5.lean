@@ -51,7 +51,8 @@ private theorem H01_vec0' {U : Set (Vec 0)} (hU : U = univ) (f : Vec 0 → ℝ) 
   subst hU
   exact H01_vec0 f g
 
-private theorem setIntegral_vec0 {U : Set (Vec 0)} (hU : U = univ) (f : Vec 0 → ℝ) :
+/-- On `Vec 0`, the set integral over the whole space is the value at `0`. Used by Lemma E.7. -/
+theorem setIntegral_vec0 {U : Set (Vec 0)} (hU : U = univ) (f : Vec 0 → ℝ) :
     ∫ x in U, f x = f 0 := by
   subst hU
   rw [Measure.restrict_univ, integral_vec0]

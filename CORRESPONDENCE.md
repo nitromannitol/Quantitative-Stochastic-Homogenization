@@ -750,28 +750,26 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   extension to all slopes, using invariance under adding a spatial constant to the flux. The scale has the stated stretched-exponential
   bound.
   Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
-- Proposition 6.2, stationary flux potential. For `d ≥ 3` and `Λ > 1`,
-  `exists_centered_fullHeatRepresentative_cell_tail` applies to each fixed unit
-  slope and its supplied flux corrector. The positive-time heat integral
-  gives a lattice-stationary potential. Local absolute space-time
-  integrability identifies it with the supplied potential up to spatial
-  constants, and subtraction of the expected unit-cell integral gives an
-  integrable signed cell mean with expectation zero. The representative keeps
-  the supplied gradient. Each entry is almost surely square-integrable on the
-  unit cell, and its unsquared spatial `L²` norm has a stretched-exponential
-  exponent above two, with constants depending only on `d, Λ`. Short-time
-  local energy and long-time heat decay give the bound.
-  `exists_centered_fullHeatRepresentative_matrix_cell_tail` assembles the
-  entries into the unsquared normalized Frobenius cell `L²` norm at the same
-  exponent. `proposition_6_2_stationary` adds the uniqueness of the book: a
-  lattice-stationary flux corrector of the same corrector with zero expected
-  unit-cell mean agrees with this representative almost surely and almost
-  everywhere. Two such potentials have the same heat-selected gradient, so
-  they differ by a random spatial constant. That constant is lattice
-  invariant, hence almost surely constant because a law with unit range of
-  dependence is ergodic under lattice translations
-  (`LawHypotheses.ae_eq_const_of_lattice_invariant`), and the zero means make
-  it vanish.
+- Proposition 6.2, stationary flux potential (restated as printed, lc-coord 9 Dec 01:51Z). For
+  `d ≥ 3` and `Λ > 1`, `proposition_6_2_stationary` states the book's form: for each unit slope and
+  each flux corrector `S` there exists a flux corrector `T` with the same gradient, a potential that
+  is lattice stationary, an integrable unit-cell mean with expectation zero, an almost surely
+  square-integrable Frobenius norm on the unit cell, and an unsquared cell `L²` norm `O_s(C)` with
+  `s > 2` and `C` depending only on `d, Λ`; and every lattice-stationary flux corrector of the same
+  corrector with zero expected unit-cell mean agrees with `T` almost surely and almost everywhere.
+  Existence follows the proof of (4.5) (AKM 15612-15615) entrywise. (6.9) with (6.8) gives
+  `|∫ Φ_{x,r} ∇S_{e,ij}| ≤ O_s(C r^{-3d/8})`, so the dyadic heat averages converge to a limit
+  `(S_{e,ij})_∞` at every centre (`heatDyadic_largeScaleLimit`, (4.136)); Lemma 4.19 at `R = 1` with
+  (6.9) and the Gaussian energy bound from (6.8) gives the local bound
+  (`exists_unitCell_heatOscillation_osBound`, (4.131)-(4.135)). The translation constants of
+  `S_{e,ij}` pass to the limit (`ae_heatDyadicLimit_translate`), so `S_e - (S_e)_∞` is stationary;
+  its lattice-cell form (`latticeCellRepresentative`) is stationary at every point, and subtracting
+  the expected cell integral gives the normalization of AKM 11285-11290
+  (`exists_stationary_fluxCorrector_cell_bound`). Uniqueness: two such potentials have the same
+  heat-selected gradient, so they differ by a random spatial constant. That constant is lattice
+  invariant, hence almost surely constant because a law with unit range of dependence is ergodic
+  under lattice translations (`LawHypotheses.ae_eq_const_of_lattice_invariant`), and the zero means
+  make it vanish (`FluxCorrector.ae_potential_eq_of_stationary`).
 - **Erratum (6.14), p. 250.** Use the unsquared normalized cell `L²` norm
   of `S_e` with bound `O_{2+δ}(C)`. The cited proof of (4.5) gives this
   estimate from (6.8), (6.9) and Lemma 4.19. Squaring halves the
@@ -2983,6 +2981,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - The final step `t → 0` of (E.15) uses the weak continuity of `u` (`ParH1Function.weakCont`) with
   the test `1_K u(·, 0)`, `K` the closed ball of radius `r/2`.
 
+## Appendix E: Lemma E.7 (`AppE/LemmaE7Steps.lean`, `AppE/LemmaE7Tools.lean`, `AppE/LemmaE7Early.lean`, `AppE/LemmaE7Late.lean`, `AppE/LemmaE7Every.lean`, `AppE/LemmaE7.lean`)
+
+- **Lemma E.7** (AKM.txt 30457-30599), `QSH.lemma_E_7`, the approved statement `lemmaE7_statement` (`AppE/Statements.lean`).
+- Route (the book's): the weight ψ of (E.21) and the weighted energy inequality (E.23) from the initial time; (E.25) and (E.26) on
+  `B_{1/δ}`; Lemma E.5 for (E.24); for `t ∈ (0, cδ⁻²)` the integration of (E.23) gives (E.22).
+- ROUTE DEVIATION, erratum E7-1 (approved by lc-coord 2026-12-09, with lc-chk's corrections): for `t ⩾ cδ⁻²` the printed
+  decay from (E.25) leaves a factor `δ^{−d}`; the Lean proof starts the Poincaré decay at `t₀ = cδ⁻²/2` from (E.22) itself
+  (`E7.late_step`, `E7.E22_ae`). Marked in the docstrings of `late_step` and `QSH.lemma_E_7` and in DEVIATIONS.md.
+- FORM (forced; lc-coord2 2026-12-09T17:39Z): (E.25) is proved by the testing of Lemma E.4 itself from `t = 0`
+  (`E7.E25_ball`), since the library's Lemma E.4 has no initial term. The time integration of (E.23) reaches the initial
+  term by `s ↓ 0` along good times (`E7.E23_zero`, filled gap). `d = 0` is the separate case `QSH.E7.lemma_E_7_zero`.
+
 ## Section 7.1: Lemma 7.2 (`Ch07/Sec01/GoodLambda.lean`, `Ch07/Sec01/Lemma72.lean`)
 
 - Norms are normalized (`PDE.eLpMeanNormOn`, the book's `L̲^p`). `f_{x,r} ∈ L^q(B_r(x))` is
@@ -3402,8 +3412,8 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **E9, minor.** Lemma 8.5's chain drops a sign; the first and third bounds of Lemma 8.4 are not sharp; the energy argument uses
   `∫_I⟨∂ₜz, z⟩ = ½‖z(t₁)‖² ≥ 0` for `z ∈ H¹_par,⊔`, not said.
 - **E10.** The `1 + X` correction of (6.24) does not recur: the term `(1 - η)(a^ε - ā)∇u` is bounded separately by `r^{δ/(4+2δ)}`.
-- **E11.** The passage (8.21) → (8.13) ("the same argument as 1.17 → 2.18") needs a deterministic energy bound for the regime
-  `εX > 1`: for the infinite-volume correctors `E(ε)` has no deterministic bound.
+- **E11.** Not an erratum (lc-coord 9 Dec 01:21Z); the regime εX_s > 1 is filled by (3.86), the volume ratio and the Poincaré
+  inequality on □_{1/ε} (`section_8_2_stochastic_input_two_regimes`, used by `theorem_8_3_random_of`).
 
 ## Section 8.3 and Lemma 8.9
 
@@ -3523,7 +3533,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   (10.25) gives `S* ∈ S(U)`, hence (10.23); the minimizer `S₀` of (10.26) and the identity (10.27)
   (`responseValue_sub_minimizer_eq`, private), from which (10.22) and the second statement follow by
   comparison with (10.23) and (10.20). `doubleMuStar_eq_half_coarseStarInv` is a corollary of (10.23)
-  and Lemma 10.10.
+  and Lemma 10.10; it lives in `Ch10/Sec02/Lemma1010.lean`, which imports `Lemma107.lean`.
 - Lemma 10.9: `A(U)` and `A*(U)` are `IsSolutionOn (fun x => a x) U` and
   `IsSolutionOn (fun x => (a x)ᵀ) U` (tested on `H¹₀(U)`), and (10.37) is stated with a.e. equalities,
   the elements of `S(U)` being fields up to null sets.
@@ -3531,7 +3541,16 @@ Statements approved by the coordinator after an independent review. Book lines a
   (`coarseMatrix`, `coarseStar`, `coarseStarInv`). The identities (10.42) and (10.43) are printed for
   every `X`, `X*`; they hold for `X* = 0` and `X = 0` respectively (as (2.13) and (2.14) in Lemma 2.2),
   since in general the average of `S(·, U, X, X*)` is `A*(U)⁻¹X* - X`.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+- Lemma 10.10, (10.41): as in Lemma 2.2 Step 2 (AKM 3709-3729). `J` is quadratic (`doubleJ_add_smul`);
+  by (2.6), i.e. Lemma 10.7, `μ = J(·, 0)` and `μ* = J(0, ·)` (`doubleMu_eq_doubleJ`,
+  `doubleMuStar_eq_doubleJ`) are quadratic, and `A(U)`, `A*(U)⁻¹` are defined as the symmetric matrices
+  with `μ(U, X) = ½X·A(U)X` and `μ*(U, X*) = ½X*·A*(U)⁻¹X*`: their polarizations (`polarBlockMat`,
+  `doubleMu_eq_half_coarseMatrix`, `doubleMuStar_eq_half_coarseStarInv`); `A*(U)` is the inverse of
+  `A*(U)⁻¹`. (10.41) (`lemma_10_10_quadratic`) is then (2.6). The matrices equal those of the
+  coarse-graining library (`coarseMatrix_eq_coarseBlockMatrix`,
+  `coarseStarInv_eq_coarseStarredBlockMatrixInv`, `coarseStar_eq_coarseStarredBlockMatrix`), from
+  which their positive definiteness is taken (`lemma_10_10_posDef`). Lemma 10.7 precedes Lemma 10.10
+  in the import order.
 - Lemma 10.10, (10.45) and (10.46): as in Lemma 2.2 Step 1 (AKM 3664-3708). (10.45)
   (`lemma_10_10_firstVariation`): `S + tT ∈ S(U)` (`isResponseField_add_smul`) is a competitor, its value
   is that of `S` plus `t ⨍(−T·AS − X·AT + X*·T) − ½t² ⨍T·AT`, so the linear coefficient vanishes. The
@@ -3560,9 +3579,13 @@ Statements approved by the coordinator after an independent review. Book lines a
   proved as (2.14) (`average_dot_eq_of_isResponseMaximizer_zero`): (2.18)-(2.19) and (10.41) give
   `⨍S(0, X*)·AS(0, E) = E·A*(U)⁻¹X*`, and (10.45) for `S(0, E)` tested with `S(0, X*)` gives
   `⨍E·S(0, X*)`. Erratum 10.42-10.43 (approved, lc-coord, 8 Dec 21:03Z): the printed identities are
-  stated for every `X, X*`; they hold at `X* = 0` and `X = 0`. (10.42) at `X* = 0` still comes from the
-  general form; the printed (2.13), from (1.49) and Lemma 2.1, is pending.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  stated for every `X, X*`; they hold at `X* = 0` and `X = 0`. (10.42) at `X* = 0` is proved as (2.13)
+  (AKM 3744-3745), from (1.49) and Lemma 2.1: `S(·, U, X, 0) = −S₀` for the minimizer `S₀` of
+  `μ(U, X)` (`isResponseMaximizer_zero_sub_of_isMuMinimizer`: Lemma 10.7, second statement, with the
+  maximizer `0` of `μ*(U, 0)`, then uniqueness), and (1.49) `⨍_U Y·AS₀ = Y·A(U)X`
+  (`average_pairing_eq_of_isMuMinimizer`: polarization `Y·A(U)X = ⨍S₀(Y)·AS₀(X)`
+  (`blockVecDot_coarseMatrix_eq_average`) and the first variation of `S₀(X)` tested with `S₀(Y) − Y`,
+  as in Step 1 of the proof of Proposition 1.10).
 - Lemma 10.13: `lemma_10_13`, for the same partitions as (10.44), with weights `|Uᵢ|/|U|`; it is
   (10.46) applied on each cell to the restriction of the maximizer of `U`.
 - Lemma 10.12, (10.50): `lemma_10_12`, with `|·|` the Frobenius norm of `2d×2d` matrices
