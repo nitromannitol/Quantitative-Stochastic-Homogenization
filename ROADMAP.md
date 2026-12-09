@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 141 of them are proved or defined and 54 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 141 of them are proved or defined and 63 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 14 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **141** | **54** |
+| | **Total** | **226** | **141** | **63** |
 
 ## Front matter
 
@@ -374,20 +374,20 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.15 | Parabolic Green function decay bounds | not started |
-| Theorem 8.16 | Elliptic Green function decay bounds | not started |
-| Lemma 8.19 |  | not started |
+| Theorem 8.15 | Parabolic Green function decay bounds | in progress (statements approved, `Ch08/Sec05/Statements.lean`: the deterministic (8.51)-(8.53) `theorem_8_15_statement` above a scale `X` at which (8.24) holds, with the Nash–Aronson bound as a hypothesis; the printed random (8.54) `theorem_8_15_random_statement`) |
+| Theorem 8.16 | Elliptic Green function decay bounds | in progress (statement approved, `Ch08/Sec05/Statements.lean` (`theorem_8_16_statement`), with `G = ellipticGreenOf P` of (8.49)/(8.50) and (8.56) as (8.55) with `x` and `y` exchanged, erratum 8.5-a; see [CORRESPONDENCE.md](CORRESPONDENCE.md)) |
+| Lemma 8.19 |  | in progress (statement approved, `Ch08/Sec05/Statements.lean` (`lemma_8_19_statement`), deterministic form; the layer-cake step (8.61)-(8.62) is `heatKernel_layerCake_statement`) |
 
 ### 8.6 Homogenization of the Green Functions, module `Ch08/Sec06HomogenizationOfGreenFunctions.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.20 | Homogenization of the parabolic Green function | not started |
-| Corollary 8.21 | Homogenization of the elliptic Green function | not started |
-| Lemma 8.22 |  | not started |
-| Lemma 8.23 |  | not started |
-| Lemma 8.24 |  | not started |
-| Lemma 8.25 |  | not started |
+| Theorem 8.20 | Homogenization of the parabolic Green function | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`theorem_8_20_statement`), printed random form with (8.76)) |
+| Corollary 8.21 | Homogenization of the elliptic Green function | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`corollary_8_21_statement`), together with Theorem 8.20 under one random scale `Y`; in d = 2, (8.74) up to a constant `c(y)`, erratum E3; `δ` chosen after `σ`; see [CORRESPONDENCE.md](CORRESPONDENCE.md)) |
+| Lemma 8.22 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_22_statement`), deterministic form) |
+| Lemma 8.23 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_23_statement`), deterministic form) |
+| Lemma 8.24 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_24_statement`), deterministic form) |
+| Lemma 8.25 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_25_statement`), deterministic form) |
 
 ## Chapter 9: Decay of the Parabolic Semigroup
 
