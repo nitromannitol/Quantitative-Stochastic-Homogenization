@@ -478,4 +478,144 @@ theorem exists_euclideanSq_gradient_bumpKernel_le :
   refine hsum.trans (le_of_eq ?_)
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
+theorem measurableSet_ball_bump (y : Vec d) (ρ : ℝ) : MeasurableSet (ball y ρ) := by
+  have hc : Continuous fun y' : Vec d => euclideanNorm (y' - y) := by
+    unfold euclideanNorm euclideanSq dot; fun_prop
+  exact measurableSet_lt hc.measurable measurable_const
+
+theorem euclideanSq_sub_comm (u v : Vec d) : euclideanSq (u - v) = euclideanSq (v - u) := by
+  simp only [euclideanSq, dot, Pi.sub_apply]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- **(9.14) for `t ∈ (c r², r²]`** (erratum L93-norm): from a bound on the slice gradient of `P`
+on `B_√t(y)` (from (9.9)), the deterministic kernel satisfies (9.14), with
+`M = max K 1`. -/
+theorem exists_normalizedLqNorm_sub_gradient_bumpKernel_le :
+    ∃ β : ℝ, 0 ≤ β ∧ ∀ (r t c K : ℝ), 2 ≤ r → 0 < c → 0 < K → c * r ^ 2 < t → t ≤ r ^ 2 →
+      ∀ (x y : Vec d) (D : Vec d → Vec d),
+      ∫⁻ y' in ball y (Real.sqrt t), ENNReal.ofReal (euclideanSq (D y')) ≤
+        volume (ball y (Real.sqrt t)) * ENNReal.ofReal ((K * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
+          Real.exp (-euclideanSq (x - y) / (K * t))) ^ 2) →
+      normalizedLqNorm (ball y (Real.sqrt t)) 2
+          (fun y' => ENNReal.ofReal (euclideanNorm (D y' - gradient (bumpKernel d r x) y'))) ≤
+        ENNReal.ofReal (2 * (K * Real.exp (1 / (c * max K 1)) +
+            (d + 1) * β * Real.exp (5 / (c * max K 1))) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
+          Real.exp (-(r ^ 2 + euclideanSq (x - y)) / (max K 1 * t))) := by
+  obtain ⟨β, hβ, hg⟩ := exists_euclideanSq_gradient_bumpKernel_le (d := d)
+  refine ⟨β, hβ, fun r t c K hr hc hK hct htr x y D hD => ?_⟩
+  set M := max K 1
+  set X := euclideanSq (x - y)
+  set T := t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2)
+  set E := Real.exp (-(r ^ 2 + X) / (M * t))
+  set g := gradient (bumpKernel d r x)
+  have ht : 0 < t := lt_of_le_of_lt (by positivity) hct
+  have hM : 0 < M := lt_of_lt_of_le one_pos (le_max_right _ _)
+  have hX : 0 ≤ X := Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg ((x - y) i)
+  have hT : 0 ≤ T := Real.rpow_nonneg ht.le _
+  have hE : 0 ≤ E := (Real.exp_pos _).le
+  have hrt : r ^ 2 / (M * t) ≤ 1 / (c * M) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  set A := K * Real.exp (1 / (c * M)) * T * E
+  set B := (d + 1) * β * Real.exp (5 / (c * M)) * T * E
+  have hA0 : 0 ≤ A := by positivity
+  have hB0 : 0 ≤ B := by positivity
+  -- the Green function term
+  have hA : K * T * Real.exp (-X / (K * t)) ≤ A := by
+    have : Real.exp (-X / (K * t)) ≤ Real.exp (1 / (c * M)) * E := by
+      rw [← Real.exp_add]
+      refine Real.exp_le_exp.2 ?_
+      have hX1 : -X / (K * t) ≤ -X / (M * t) := by
+        rw [neg_div, neg_div, neg_le_neg_iff]
+        exact div_le_div_of_nonneg_left hX (by positivity)
+          (mul_le_mul_of_nonneg_right (le_max_left _ _) ht.le)
+      have : -(r ^ 2 + X) / (M * t) = -(r ^ 2 / (M * t)) + -X / (M * t) := by ring
+      linarith
+    calc K * T * Real.exp (-X / (K * t)) ≤ K * T * (Real.exp (1 / (c * M)) * E) :=
+          mul_le_mul_of_nonneg_left this (by positivity)
+      _ = A := by ring
+  -- the kernel term
+  have hB : ∀ y' ∈ ball y (Real.sqrt t), euclideanSq (g y') ≤ B ^ 2 := by
+    intro y' hy'
+    by_cases h0 : g y' = 0
+    · rw [h0, show euclideanSq (0 : Vec d) = 0 by simp [euclideanSq, dot]]; positivity
+    have hxy' := euclideanSq_le_of_gradient_bumpKernel_ne_zero (by linarith) h0
+    have hyy' : euclideanSq (y - y') < t := by
+      have h := hy'
+      simp only [ball, mem_ofPred_eq] at h
+      have hn : 0 ≤ euclideanNorm (y' - y) := Real.sqrt_nonneg _
+      have hsq : euclideanNorm (y' - y) ^ 2 = euclideanSq (y - y') := by
+        rw [euclideanNorm, Real.sq_sqrt (show 0 ≤ euclideanSq (y' - y) from
+          Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg ((y' - y) i)),
+          euclideanSq_sub_comm]
+      have hst : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
+      rw [← hsq, ← hst]
+      exact pow_lt_pow_left₀ h hn two_ne_zero
+    have hX4 : X ≤ 4 * r ^ 2 := by
+      have h := euclideanNorm_sub_sq_le (x - y') (y - y')
+      rw [sub_sub_sub_cancel_right, euclideanNorm, Real.sq_sqrt (show 0 ≤ euclideanSq (x - y) from
+        hX)] at h
+      nlinarith
+    have hE1 : 1 ≤ Real.exp (5 / (c * M)) * E := by
+      rw [← Real.exp_add, ← Real.exp_zero]
+      refine Real.exp_le_exp.2 ?_
+      have h5 : (r ^ 2 + X) / (M * t) ≤ 5 * (r ^ 2 / (M * t)) := by
+        rw [mul_div_assoc', div_le_div_iff_of_pos_right (by positivity)]; linarith
+      have h55 : 5 / (c * M) = 5 * (1 / (c * M)) := by ring
+      have : -(r ^ 2 + X) / (M * t) = -((r ^ 2 + X) / (M * t)) := by ring
+      linarith
+    have hgy := hg r t hr ht htr x y'
+    have hd : (d : ℝ) ≤ (d + 1) ^ 2 := by nlinarith
+    calc euclideanSq (g y') ≤ d * (β * T) ^ 2 := hgy
+      _ ≤ ((d + 1) * β * T) ^ 2 := by
+          rw [mul_pow, mul_pow, mul_pow]
+          exact mul_le_mul_of_nonneg_right hd (by positivity) |>.trans_eq (by ring)
+      _ ≤ ((d + 1) * β * T * (Real.exp (5 / (c * M)) * E)) ^ 2 := by
+          refine pow_le_pow_left₀ (by positivity) (le_mul_of_one_le_right (by positivity) hE1) 2
+      _ = B ^ 2 := by ring
+  -- integrate
+  have hball := measurableSet_ball_bump y (Real.sqrt t)
+  have hpt : ∀ y' ∈ ball y (Real.sqrt t),
+      ENNReal.ofReal (euclideanNorm (D y' - g y')) ^ (2 : ℝ) ≤
+        ENNReal.ofReal 2 * ENNReal.ofReal (euclideanSq (D y')) + ENNReal.ofReal (2 * B ^ 2) := by
+    intro y' hy'
+    rw [ENNReal.ofReal_rpow_of_nonneg (x := euclideanNorm (D y' - g y')) (Real.sqrt_nonneg _)
+      (by norm_num), Real.rpow_two,
+      ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_add (by
+        have : 0 ≤ euclideanSq (D y') := Finset.sum_nonneg (s := Finset.univ)
+          fun i _ => mul_self_nonneg (D y' i)
+        positivity) (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have := euclideanNorm_sub_sq_le (D y') (g y')
+    have := hB y' hy'
+    linarith
+  have hvol : volume (ball y (Real.sqrt t)) ≠ ⊤ := volume_ball_ne_top' y _
+  have hvol0 : volume (ball y (Real.sqrt t)) ≠ 0 := volume_ball_ne_zero' y (Real.sqrt_pos.2 ht)
+  refine normalizedLqNorm_two_le_of_lintegral_le hvol0 hvol (by positivity) ?_
+  calc ∫⁻ y' in ball y (Real.sqrt t), ENNReal.ofReal (euclideanNorm (D y' - g y')) ^ (2 : ℝ)
+      ≤ ∫⁻ y' in ball y (Real.sqrt t), (ENNReal.ofReal 2 * ENNReal.ofReal (euclideanSq (D y')) +
+          ENNReal.ofReal (2 * B ^ 2)) := setLIntegral_mono' hball hpt
+    _ = ENNReal.ofReal 2 * (∫⁻ y' in ball y (Real.sqrt t), ENNReal.ofReal (euclideanSq (D y'))) +
+          ENNReal.ofReal (2 * B ^ 2) * volume (ball y (Real.sqrt t)) := by
+        rw [lintegral_add_right _ measurable_const, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+          setLIntegral_const]
+    _ ≤ ENNReal.ofReal 2 * (volume (ball y (Real.sqrt t)) *
+            ENNReal.ofReal ((K * T * Real.exp (-X / (K * t))) ^ 2)) +
+          ENNReal.ofReal (2 * B ^ 2) * volume (ball y (Real.sqrt t)) := by
+        gcongr
+    _ = volume (ball y (Real.sqrt t)) * ENNReal.ofReal
+          (2 * (K * T * Real.exp (-X / (K * t))) ^ 2 + 2 * B ^ 2) := by
+        rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by norm_num),
+          ENNReal.ofReal_mul (p := 2) (by norm_num)]
+        ring
+    _ ≤ volume (ball y (Real.sqrt t)) * ENNReal.ofReal
+          ((2 * (K * Real.exp (1 / (c * M)) + (d + 1) * β * Real.exp (5 / (c * M))) * T * E) ^ 2) :=
+          by
+        gcongr
+        have hA' : 0 ≤ K * T * Real.exp (-X / (K * t)) := by positivity
+        have : (2 * (K * Real.exp (1 / (c * M)) + (d + 1) * β * Real.exp (5 / (c * M))) * T * E) =
+            2 * (A + B) := by ring
+        rw [this]
+        nlinarith
+
 end QSH
