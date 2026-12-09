@@ -554,12 +554,12 @@ Module `AppC/MeyersEstimate.lean` (proofs in `AppC/VitaliCovering.lean`, `AppC/I
 
 ## Appendix D: Sobolev Norms and Heat Flow
 
-Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean`, `AppD/HeatEnergyIdentity.lean`, `AppD/HeatGradientKernel.lean`, `AppD/HeatGradientL2.lean`, `AppD/LemmaD3.lean`, `AppD/PropositionD2.lean`, `AppD/PropositionD2Fractional.lean`, `AppD/HeatFlowLp.lean`, `AppD/PropositionD1Fractional.lean` and `AppD/PropositionD5Fractional.lean`).
+Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean`, `AppD/HeatEnergyIdentity.lean`, `AppD/HeatGradientKernel.lean`, `AppD/HeatGradientL2.lean`, `AppD/LemmaD3.lean`, `AppD/PropositionD2.lean`, `AppD/PropositionD2Fractional.lean`, `AppD/HeatFlowLp.lean`, `AppD/PropositionD1Fractional.lean` and `AppD/PropositionD5Fractional.lean`, `AppD/HeatSquareHighSteps.lean` and `AppD/HeatSquareHigh.lean`).
 
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition D.1 |  | in progress (the first inequality of (D.2), `α ∉ ℕ`, every `p ∈ (1, ∞)`, for `u ∈ L^p(ℝ^d)`: `propositionD1_fractional`; for the derivatives `∂^l u` of `u ∈ L^p(ℝ^d)`: `propositionD1_fractional_foldr`; the second inequality of (D.2), (D.1) for `α ∈ ℕ` and the other distributions of `W^{-α,p}(ℝ^d)` not proved; a variant of the first inequality of (D.1) for `p = 2` and integer orders, with the normalized norm of `H^{-m}(B_1)`, is used for (4.126): `negativeIntegerSobolevNorm_le_heatBracket`; see CORRESPONDENCE.md) |
-| Proposition D.2 |  | in progress ((D.4), `α ∉ ℕ`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`: `propositionD2_fractional`, with a constant depending also on `q`; (D.3) for `q = 2`, `α ∈ ℕ`: `propositionD2_two`, which is Lemma D.3; (D.3) for `q ≠ 2` not proved; see CORRESPONDENCE.md) |
+| Proposition D.2 |  | in progress ((D.4), `α ∉ ℕ`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`: `propositionD2_fractional`, with a constant depending also on `q`; (D.3) for `q = 2`, `α ∈ ℕ`: `propositionD2_two`, which is Lemma D.3; (D.3) for `q ≠ 2` not proved; (D.8) for `q ∈ [4, ∞)` on smooth compactly supported `f`: `heatSquareFunction_lq_le_of_four_le`, route deviation, erratum D2-reverse; see CORRESPONDENCE.md) |
 | Lemma D.3 |  | proved (`lemmaD3`; see CORRESPONDENCE.md) |
 | Lemma D.4 |  | proved (`lemmaD4`; see CORRESPONDENCE.md) |
 | Proposition D.5 |  | in progress (`α ∉ ℕ`: `propositionD5_fractional_of_lifting`, from the observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α-k,q}}` of the book's proof, which the book does not prove, taken as a hypothesis; the first inequality of (D.2) for `∇^k u`: `propositionD1_fractional_foldr`; `α ∈ ℕ` not proved; see CORRESPONDENCE.md) |

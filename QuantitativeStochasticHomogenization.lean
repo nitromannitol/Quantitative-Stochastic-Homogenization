@@ -1100,6 +1100,8 @@ import QuantitativeStochasticHomogenization.Frozen.LocalizedEnergy
 import QuantitativeStochasticHomogenization.Frozen.NegativeSobolevCorrector
 import QuantitativeStochasticHomogenization.AppD.HeatSquareMaximal
 import QuantitativeStochasticHomogenization.AppD.HeatSquareLow
+import QuantitativeStochasticHomogenization.AppD.HeatSquareHighSteps
+import QuantitativeStochasticHomogenization.AppD.HeatSquareHigh
 
 /-!
 # Quantitative Stochastic Homogenization and Large-Scale Regularity
