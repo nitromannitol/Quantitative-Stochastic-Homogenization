@@ -39,7 +39,9 @@ theorem cutoffTest_eq_of_tsupport_subset {f : NoiseTest d}
   refine TestFunction.ext fun x => ?_
   rw [cutoffTest_apply]
   by_cases hx : x ∈ tsupport (f : Vec d → ℝ)
-  · rw [euclideanCutoff_eq_one one_pos (mem_ball_zero_iff'.1 (hf hx)).le, one_mul]
+  · have hx1 : euclideanNorm (x - 0) < 1 := hf hx
+    rw [sub_zero] at hx1
+    rw [euclideanCutoff_eq_one one_pos hx1.le, one_mul]
   · rw [image_eq_zero_of_notMem_tsupport hx, mul_zero]
 
 section Localization
