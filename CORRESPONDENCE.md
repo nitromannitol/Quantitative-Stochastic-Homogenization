@@ -1725,9 +1725,25 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   regularity library (`integral_mul_coordinateDerivative_of_hasWeakPartialDerivative`). The book
   reduces to `α = 0` by considering `∇^α u` in place of `u`, which is this step.
 - **Proposition D.2** (`propositionD2_two`) is proved in the case `q = 2`, `α ∈ ℕ` of (D.3), in which,
-  as the book remarks, its left-hand side is that of (D.5) by Tonelli's theorem. The case `q ≠ 2`
-  of (D.3) (Stein's argument with the maximal function and the Marcinkiewicz interpolation theorem)
-  is not formalized.
+  as the book remarks, its left-hand side is that of (D.5) by Tonelli's theorem.
+- **Proposition D.2, (D.3), `α ∈ ℕ`, every `q ∈ (1, ∞)`** (`propositionD2_integer`, statement
+  `propositionD2_integer_statement`, `AppD/PropositionD2Integer.lean`; book AKM.txt 29121-29130, proof
+  29316-29680). `u ∈ W^{α,q}(ℝ^d)` is given with its weak derivatives (`IsSobolevFamilyLp`) and
+  `[u]_{W^{α,q}} = ‖∇^α u‖_{L^q}` is `sobolevSeminormLp`. The route is the book's:
+  reduction to `α = 0` (29321; `heatSquare_lq_le_of_sobolev`, constant `d^α C(k - α, q, d)`);
+  (D.8) for `q ∈ (1, 2]` by Steps 1-2 (`heatSquareFunction_lq_le_of_le_two`, `AppD/HeatSquareLow.lean`),
+  for `q ∈ [4, ∞)` by Step 3 (`heatSquareFunction_lq_le_of_four_le`, see the next item and erratum
+  D2-reverse), for `q ∈ [2, 4]` by Step 4 (29666-29680; `heatSquareFunction_lq_le_of_interpolation`):
+  the operator `T f = (∫_0^∞ t^k |∇^k(Φ(t, ·) ∗ f)|² dt/t)^{1/2}` (`heatSquareOp`) is sublinear
+  (`heatSquareOp_add_le`: linearity of the convolutions on `L^{3/2} + L^5`, the triangle inequality in
+  `ℝ^{d^k}` and Minkowski's inequality in `L²(dt/t)`), bounded on `L^{3/2}` (Step 2) and on `L^5`
+  (Step 3), and the Marcinkiewicz interpolation theorem with `p₀ = 3/2`, `p₁ = 5`
+  (`marcinkiewicz_interpolation_strong`, `AppD/MarcinkiewiczInterpolation.lean`) gives `L^q`. FILL:
+  Steps 2-3 are proved for smooth compactly supported `f` and the interpolation splits `f` into
+  functions of `L^{3/2}` and `L^5`; the bounds are extended to all of `L^p` by density and Fatou's
+  lemma (`heatSquare_lq_le_of_smooth`, used in `eLpNorm_heatSquareOp_le`), which is the book's "`T`
+  can be extended to a bounded operator on `L^q`"; the same extension gives (D.8) on `L^q` for
+  `q ∈ (1, 2]` and `[4, ∞)` (`heatSquareFunction_lq_le`).
 - **Proposition D.2, (D.8) for `q ∈ [4, ∞)`, Step 3** (`heatSquareFunction_lq_le_of_four_le`,
   `AppD/HeatSquareHigh.lean`, `AppD/HeatSquareHighSteps.lean`), for smooth compactly supported `f`
   and `k ≥ 1`. Status: route deviation, erratum D2-reverse. The proof follows the book's Step 3:
