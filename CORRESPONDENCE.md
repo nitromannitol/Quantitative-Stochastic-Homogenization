@@ -2043,12 +2043,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   every minimizer `ℓ_p + u` of (1.7), as the pair `(u_* - ℓ_p - u, g_* - (p + g))`; the gradient of
   the maximizer of (2.9) is unique up to null sets (the book: unique up to additive constants).
   Status: printed route (rework qa-0r03, route audit qa-170 PASS; the BddAbove of the (2.9) set is the printed comparison, lc-chk3 02:07Z).
-- Lemma 2.2. The quadratic form (2.20) of `μ*(U, ·) = J(U, 0, ·)` is obtained from its parallelogram
-  identity, which follows from the linearity (2.18) and the identity (2.19), and `a*⁻¹(U)` is its
-  polarization matrix, as for `a(U)` in Lemma 1.1. The first variation (2.16) and the quadratic
-  response (2.17) are stated with averages over `U`, the test functions ranging over
+- Lemma 2.2. Step 2 as printed: by (2.18) the maximizer
+  `v(·, U, 0, q)` is `Σᵢ qᵢ v(·, U, 0, eᵢ)`, so by (2.6) and (2.19) `μ*(U, q) = ½ q·Bq` with
+  `B_{ij} = ⨍_U ∇v(·, U, 0, eᵢ)·a∇v(·, U, 0, eⱼ)` (2.20), and `a*⁻¹(U) = B` (`coarseDualInvMatrix`, the
+  symmetric matrix of the form); then `p·a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, p)·a∇v(·, U, 0, q)` and (2.14) by (2.16).
+  Fill: the book defines `a*(U)` through `a*⁻¹(U)` (AKM 3723-3728) without showing that the matrix of
+  `μ*(U, ·)` is invertible; `Λ⁻¹ Id ≤ a*⁻¹(U)` by (2.4) and Lemma 1.1. The first variation (2.16) and the
+  quadratic response (2.17) are stated with averages over `U`, the test functions ranging over
   `A(U) ∩ H¹(U)`; (2.13) and (2.14) are stated for every maximizer, componentwise.
-  Status: route deviation, rework pending (RW-2.2, DEVIATIONS.md).
+  Status: printed route (reworks qa-0r04, qa-221, route audit qa-238 PASS).
 - Lemma 2.7 (`lemma_2_7`, Ch02/Sec01/Lemma27.lean): for the Frobenius norm, with the supremum over the open ball `B₁` of
   `J(U, p, āp)^{1/2}` (a set bounded above, which the statement includes; (2.25) prints this supremum of `J^{1/2}`). The proof
   follows the printed proof: the a*(U) half minimizes `q ↦ J(U,p,q)` at `q̂ = a*(U)p` (`dualityDefect_eq_completedSquare`); the
