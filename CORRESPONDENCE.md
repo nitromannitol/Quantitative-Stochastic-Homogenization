@@ -1722,14 +1722,20 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   The integrals are lower Lebesgue integrals, and the time integral is over `(0, ∞)`. The proof is
   the book's: (D.6) is proved for smooth compactly supported functions from the energy identity
   `∫ w(a)² - ∫ w(b)² = 2 ∫_a^b ‖∇w‖²` (`integral_heatSmooth_sq_sub_eq`), integrated in time at every
-  point and exchanged with the space integral by Fubini's theorem; the reduction to `k = 1` uses the
-  semigroup property and Young's inequality (`lintegral_heatGradSq_le_of_smooth`); the case `α = 0`
+  point and exchanged with the space integral by Fubini's theorem; the reduction to `k = 1` is the
+  book's display: `‖∇^k Φ(t) ∗ u‖ = ‖∇Φ(t/2) ∗ ∇^{k-1}Φ(t/2) ∗ u‖ ≤ ‖∇Φ(t/2)‖_{L¹} ‖∇^{k-1}Φ(t/2) ∗ u‖
+  ≤ C t^{-1/2} ‖∇^{k-1}Φ(t/2) ∗ u‖` (semigroup `kconv_heatKernelDeriv_cons`, Young
+  `lintegral_enorm_kconv_heatKernelDeriv_cons_le`), giving `k → k - 1` with `t = 2s`
+  (`lintegral_heatGradSq_succ_le`), iterated by induction on `k` down to (D.6)
+  (`lintegral_heatGradSq_le_of_smooth`); the case `α = 0`
   for `u ∈ L²` follows by density and Fatou's lemma (`lintegral_heatGradSq_le`); for `α ≥ 1` the
   `α` derivatives are moved from the heat kernel onto the weak derivatives of `u`
   (`kconv_heatKernelDeriv_append_eq`), the weak derivative identity being extended from compactly
   supported tests to the derivatives of the heat kernel by the dilated cutoffs of the elliptic
   regularity library (`integral_mul_coordinateDerivative_of_hasWeakPartialDerivative`). The book
-  reduces to `α = 0` by considering `∇^α u` in place of `u`, which is this step. Status: route deviation, rework pending (sweep-rework); see DEVIATIONS.md, row `rework-lemma-D3`.
+  reduces to `α = 0` by considering `∇^α u` in place of `u`, which is this step. Route: the printed proof (route audit
+  2026-12-08); FILL: the chain is proved for test functions and extended to `L²` once at the end by density and Fatou's
+  lemma (accepted by lc-coord).
 - **Proposition D.2** (`propositionD2_two`) is proved in the case `q = 2`, `α ∈ ℕ` of (D.3), in which,
   as the book remarks, its left-hand side is that of (D.5) by Tonelli's theorem. The case `q ≠ 2`
   of (D.3) (Stein's argument with the maximal function and the Marcinkiewicz interpolation theorem)
