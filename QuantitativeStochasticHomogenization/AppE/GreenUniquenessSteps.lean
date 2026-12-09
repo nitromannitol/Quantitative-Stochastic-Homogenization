@@ -70,7 +70,7 @@ private theorem essInf_le_inv_mul_setLIntegral {f : Vec d → ℝ≥0∞} {B : S
   exact h1
 
 /-- `x ↦ P(τ, x, y)` is continuous for `τ > 0`. -/
-private theorem continuous_green_slice {Λ : ℝ} {a : CoefficientField d Λ}
+theorem continuous_green_slice {Λ : ℝ} {a : CoefficientField d Λ}
     {P : ℝ → Vec d → Vec d → ℝ} {DxP DyP : ℝ → Vec d → Vec d → Vec d}
     (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ} (hτ : 0 < τ) (y : Vec d) :
     Continuous (fun x => P τ x y) :=
@@ -81,7 +81,7 @@ private theorem continuous_green_slice {Λ : ℝ} {a : CoefficientField d Λ}
 /-- **Step A: the Green function is bounded at positive times.** For `τ ≥ τ₀ > 0`,
 `P(τ, x, y) ≤ M(τ₀)`: the slice Harnack inequality of the library at `(x, τ)` and
 `(x, τ + τ/2)`, and the mass `∫ P(τ + τ/2, ·, y) = 1` (E.4). -/
-private theorem exists_green_le (hd : 0 < d) {Λ : ℝ} (a : CoefficientField d Λ)
+theorem exists_green_le (hd : 0 < d) {Λ : ℝ} (a : CoefficientField d Λ)
     {P : ℝ → Vec d → Vec d → ℝ} {DxP DyP : ℝ → Vec d → Vec d → Vec d}
     (hP : IsParabolicGreenFunction a P DxP DyP) {τ₀ : ℝ} (hτ₀ : 0 < τ₀) :
     ∃ M : ℝ, ∀ τ : ℝ, τ₀ ≤ τ → ∀ x y : Vec d, P τ x y ≤ M := by
@@ -193,7 +193,7 @@ variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d →
   {DxP DyP : ℝ → Vec d → Vec d → Vec d}
 
 /-- `x ↦ P(τ, x, y)` is integrable, with integral `1` (E.4). -/
-private theorem integrable_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
+theorem integrable_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
     (hτ : 0 < τ) (y : Vec d) : Integrable (fun x => P τ x y) := by
   refine ⟨(continuous_green_slice hP hτ y).aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun x => hP.nonneg τ hτ x y)]
@@ -202,7 +202,7 @@ private theorem integrable_green_slice (hP : IsParabolicGreenFunction a P DxP Dy
   rw [h]
   exact ENNReal.one_lt_top
 
-private theorem lintegral_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
+theorem lintegral_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
     (hτ : 0 < τ) (y : Vec d) : ∫⁻ x, ENNReal.ofReal (P τ x y) = 1 := by
   have h := hP.mass_fst τ hτ y
   simp_rw [abs_of_nonneg (hP.nonneg τ hτ _ y)] at h
@@ -228,7 +228,7 @@ end Slices
 mass `1` and `∫ v(t, ·) φ → φ(y)` for every continuous compactly supported `φ`, then the same
 holds for every bounded continuous `h`: with a bump `φ` equal to `1` at `y`,
 `|∫ v h (1 - φ)| ≤ K ∫ v (1 - φ) = K (1 - ∫ v φ) → 0`. -/
-private theorem tendsto_integral_mul_of_hasInitialDirac {v : Vec d × ℝ → ℝ} {y : Vec d}
+theorem tendsto_integral_mul_of_hasInitialDirac {v : Vec d × ℝ → ℝ} {y : Vec d}
     (hD : HasInitialDirac v y) (hnn : ∀ t : ℝ, 0 < t → ∀ x, 0 ≤ v (x, t))
     (hcont : ∀ t : ℝ, 0 < t → Continuous (fun x => v (x, t)))
     (hmass : ∀ t : ℝ, 0 < t → ∫⁻ x, ENNReal.ofReal (v (x, t)) = 1)
@@ -662,7 +662,7 @@ private theorem lintegral_green_prod {a : CoefficientField d Λ}
   simp
 
 /-- `P(ε, ·, y) ∈ L²(ℝ^d)`. -/
-private theorem memLp_green_slice (hd : 0 < d) {a : CoefficientField d Λ}
+theorem memLp_green_slice (hd : 0 < d) {a : CoefficientField d Λ}
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε : ℝ} (hε : 0 < ε) (y : Vec d) :
     MemLp (fun x => P ε x y) 2 volume := by
   obtain ⟨M, hM⟩ := exists_green_le hd a hP hε
@@ -781,7 +781,7 @@ private theorem ae_hasWeakGradientOn_green_column (a : CoefficientField d Λ)
   exact h1
 
 /-- **Step B: `P(·, ·, y)` on `ℝ^d × [ε, T]` as a function of `H¹_par`.** -/
-private def greenColumnParH1 (hd : 0 < d) (a : CoefficientField d Λ)
+def greenColumnParH1 (hd : 0 < d) (a : CoefficientField d Λ)
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε T : ℝ} (hε : 0 < ε) (hεT : ε < T)
     (y : Vec d) : PDE.ParH1Function (univ : Set (Vec d)) (Icc ε T) where
   toFun z := P z.2 z.1 y
@@ -827,7 +827,7 @@ private def greenColumnParH1 (hd : 0 < d) (a : CoefficientField d Λ)
 /-- **Step B: `P(·, ·, y)` solves the Cauchy problem on `ℝ^d × [ε, T]` with datum
 `P(ε, ·, y)`**: a test function is supported in some `B_{n+1} × (ε, T)`, where the piece of
 (E.1) is a weak solution. -/
-private theorem isCauchySolution_greenColumn (hd : 0 < d) (a : CoefficientField d Λ)
+theorem isCauchySolution_greenColumn (hd : 0 < d) (a : CoefficientField d Λ)
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε T : ℝ} (hε : 0 < ε) (hεT : ε < T)
     (y : Vec d) :
     PDE.IsCauchySolution (fun z : Vec d × ℝ => a z.1) ε T (fun x => P ε x y)
