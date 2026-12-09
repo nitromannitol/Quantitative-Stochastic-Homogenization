@@ -1878,8 +1878,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - **Lemma C.5** (`lemma_C_5`). The family is indexed by a type, the subfamily is a countable set of
   indices on which the balls are pairwise disjoint; the proof is Mathlib's Vitali selection
   `Vitali.exists_disjoint_subfamily_covering_enlargement` with factor `2`.
-- **Lemma C.6** (`lemma_C_6`) holds for every real `ξ`; the ratio is `θ = (2/3)^{1/max(ξ,1)}` in
-  place of the book's `(2/3)^{1/ξ}`, which also covers `ξ = 0`.
+- **Lemma C.6** (`lemma_C_6`) holds for every real `ξ`. It follows the printed proof with `δ = 1 − (2/3)^{1/ξ}` for `ξ > 0`.
+  Status: route deviation, erratum E-C.6: at `ξ = 0` the printed `δ` is undefined and `δ = ½` is taken (also for `ξ < 0`,
+  outside the book). `lemma_C_6_uniform` (for Lemma C.4) gives the constant `2^{ξ₀}·4·(1 − (2/3)^{1/ξ₀})^{−ξ₀}`, uniform in
+  `ξ ∈ [0, ξ₀]`.
 - **Theorem C.1.** For `d ≥ 2`, `theorem_C_1_divergence` is the case `h = ∇·H`, `H ∈ L^p`, of the
   book's proof, with `‖H‖_{L̲^{(2+δ)∧p}(B_r)}` on the right-hand side, from Corollary C.3 on every
   ball `B_ρ(z) ⊆ B_r`, the bound `‖∇·H‖_{H̲^{-1}} ≤ ‖H‖_{L̲²}` and Lemma C.4. The book applies Lemma C.4
@@ -2510,6 +2512,14 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`QSH.theorem_3_8_ii_two`) and `(iii')₂` (`QSH.theorem_3_8_iii_prime_two`). Departures: the scale is
   `X₁ ∨ X₂ ∨ X₃ ∨ H`; as in Theorem 3.3, `X` is real valued, the estimate holds for almost every
   coefficient field and `Λ > 1`; the constant depends on `s`.
+
+## Section 3.3: Theorem 3.8 with one exponent and one random scale (`Ch03/Sec03/Theorem38UniformScale.lean`)
+
+- Lean: `QSH.theorem_3_8_uniform` (approved at ea36f80, lc-chk and lc-coord, 8 Dec): Theorem 3.8 with one exponent `δ` and
+  one random scale for every `k`. The proof follows the printed route. Status: route deviation, erratum E-T38c-enlarge
+  (AKM 5984-5988) in the enlargement below `H`: factors `H^{d/2+k}` for `(i)_k`, `(ii)_k` and `H^{d/2+k+1}` for `(iii)_k`.
+  The printed proof gives `C(s, k, d, Λ)` through `H` (AKM 5987) while the statement prints `C(k, d, Λ)`; the Lean constants
+  are `C(s, k, d, Λ)`; `theorem_3_8` keeps `C` after `s`.
 
 ## Section 3.3: Theorem 3.8 for every `k` (`Ch03/Sec03/Theorem38AllK.lean`)
 
@@ -3977,6 +3987,9 @@ side is $O(L^{-2})$.
   constructed on smooth compactly supported fields; the extension to `L²` (by density, from (5.47)) is not done here. The decay
   `|u(x)| ≤ C|x|^{1-d}‖f‖₁`, `|∇u(x)| ≤ C|x|^{-d}‖f‖₁`, `|∇²u(x)| ≤ C|x|^{-d-1}‖f‖₁` for `|x| ≥ 2R` (`supp f ⊆ B_R`), with an extra
   factor `R|x|^{-1}` in the first two when `∫ f = 0`, `C = C(d, ā)`, is the form used in (5.140).
+- **(5.140)** (`Ch05/Sec05/HelmholtzDecay.lean`). Status: route deviation, erratum T32a-5.140 (citation): the printed proof
+  cites Lemma 5.27 (a random-variable criterion) for the decay; the Lean uses the Green dipole decay with zero mean from the
+  two library lemmas named in the docstring (approved erratum, lc-coord, 8 Dec).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
