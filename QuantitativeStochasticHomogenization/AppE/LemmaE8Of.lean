@@ -321,6 +321,168 @@ theorem uDelta_dirichletZero (hδ1 : δ < 1) {T : ℝ}
     funext x
     ring
 
+omit hδ in
+/-- The cylinders `B_R × (n, n + 4R²)` cover `B_R × (0, ∞)` when `R > 1`. -/
+theorem exists_cyl_index {R t : ℝ} (hR : 1 < R) (ht : 0 < t) :
+    ∃ n : ℕ, (n : ℝ) < t ∧ t < n + 4 * R ^ 2 := by
+  have hc : 1 ≤ ⌈t⌉₊ := Nat.one_le_iff_ne_zero.2 (by positivity)
+  refine ⟨⌈t⌉₊ - 1, ?_, ?_⟩
+  · rw [Nat.cast_sub hc, Nat.cast_one]
+    linarith [Nat.ceil_lt_add_one ht.le]
+  · rw [Nat.cast_sub hc, Nat.cast_one]
+    nlinarith [Nat.le_ceil t]
+
+/-- The parabolic Hölder seminorm (exponent `1`) of `γ_δ(x)`, read on space-time, is finite. -/
+theorem parabolicHolderSeminorm_gammaDelta_lt_top (V : Set (Vec d × ℝ)) :
+    parabolicHolderSeminorm 1 V (fun z => gammaDelta hδ z.1) < ⊤ := by
+  obtain ⟨L, hL⟩ := (gammaDelta_contDiff (d := d) hδ).lipschitzWith_of_hasCompactSupport
+    (hasCompactSupport_gammaDelta hδ) (by simp)
+  refine lt_of_le_of_lt (b := ENNReal.ofReal (L : ℝ))
+    (iSup₂_le fun z _ => iSup₂_le fun w _ => ?_) ENNReal.ofReal_lt_top
+  apply ENNReal.ofReal_le_ofReal
+  rw [Real.rpow_one]
+  rcases (HolderRep.parabolicDist_nonneg z w).eq_or_lt with h0 | hpos
+  · rw [← h0, div_zero]
+    exact L.2
+  · rw [div_le_iff₀ hpos]
+    have h1 := hL.dist_le_mul z.1 w.1
+    rw [Real.dist_eq, dist_eq_norm] at h1
+    refine h1.trans (mul_le_mul_of_nonneg_left ?_ L.2)
+    refine (norm_le_euclideanNorm _).trans ?_
+    unfold parabolicDist
+    linarith [Real.sqrt_nonneg |z.2 - w.2|]
+
+/-- **"By Proposition E.3, u_δ is continuous"** (AKM.txt 30666-30667), on `(0, ∞) × B_{1/δ}`:
+the canonical representative `HolderRep.holderRep u_δ` is continuous there and equals `u_δ`
+almost everywhere. Proposition E.3 (ball case) is applied with `ψ = γ_δ(x)` on `(0, t₁) × B_{1/δ}`
+at the point `(n + 4/δ², 0)` with `r = 2/δ`; the cylinder `Q_r ∩ (0, t₁) × B_{1/δ}` is
+`(n, n + 4/δ²) × B_{1/δ}`, on which the essential Hölder seminorm is therefore finite. -/
+theorem uDelta_continuous {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) (hδ1 : δ < 1)
+    (a : CoefficientField d Λ) {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)}
+    (hu : IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ici 0) u (fun _ => 0))
+    (hH01 : ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))),
+      H01 (ball (0 : Vec d) (1 / δ)) (PDE.parSlice u.toFun t) (PDE.parSlice u.grad t))
+    (hinit : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) (1 / δ))),
+      u.toFun (x, 0) = gammaDelta hδ x) :
+    ContinuousOn (HolderRep.holderRep u.toFun) (ball (0 : Vec d) (1 / δ) ×ˢ Ioi 0) ∧
+      HolderRep.holderRep u.toFun =ᵐ[volume.restrict (ball (0 : Vec d) (1 / δ) ×ˢ Ioi 0)]
+        u.toFun := by
+  obtain ⟨γ, hγ, C, hC⟩ := hE3
+  have hR : 0 < 1 / δ := one_div_pos.2 hδ
+  have hR1 : 1 < 1 / δ := by rw [lt_div_iff₀ hδ]; linarith
+  set W : ℕ → Set (Vec d × ℝ) := fun n => ball (0 : Vec d) (1 / δ) ×ˢ Ioo (n : ℝ) (n + 4 * (1 / δ) ^ 2)
+  have hUo : IsOpen (ball (0 : Vec d) (1 / δ)) := MaximumPrinciple.isOpen_ball_zero _
+  have hWo : ∀ n, IsOpen (W n) := fun n => hUo.prod isOpen_Ioo
+  have hWsub : ∀ n, W n ⊆ ball (0 : Vec d) (1 / δ) ×ˢ Ici 0 := fun n =>
+    prod_mono subset_rfl fun t ht => mem_Ici.2 ((Nat.cast_nonneg n).trans ht.1.le)
+  have hWfin : ∀ n, volume (W n) ≠ ⊤ := fun n => by
+    refine ne_of_lt (lt_of_le_of_lt (measure_mono (prod_mono subset_rfl
+      (Ioo_subset_Icc_self))) ?_)
+    rw [Measure.volume_eq_prod, Measure.prod_prod]
+    exact ENNReal.mul_lt_top (MaximumPrinciple.volume_ball_zero_lt_top _) measure_Icc_lt_top
+  have hWint : ∀ n, IntegrableOn u.toFun (W n) := fun n => by
+    have h2 : MemLp u.toFun 2 (volume.restrict (W n)) :=
+      u.memL2.mono_measure (Measure.restrict_mono (hWsub n) le_rfl)
+    have : IsFiniteMeasure (volume.restrict (W n)) := isFiniteMeasure_restrict.2 (hWfin n)
+    exact h2.integrable one_le_two
+  set β' : ℝ := min γ 1
+  have hβ' : 0 < β' := lt_min hγ one_pos
+  -- the essential seminorm on each cylinder is finite
+  have hess : ∀ n, essParabolicHolderSeminorm β' (W n) u.toFun ≠ ⊤ := by
+    intro n
+    set t₁ : ℝ := n + 4 * (1 / δ) ^ 2 + 1
+    have ht₁ : 0 < t₁ := by positivity
+    have hsub : Ioo (0 : ℝ) t₁ ⊆ Ici 0 := fun t ht => mem_Ici.2 ht.1.le
+    set v := PDE.Parabolic.NashLower.restrictParH1 subset_rfl hsub u
+    have hv : IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ioo 0 t₁) v (fun _ => 0) :=
+      E7.isParabolicSolution_restrict subset_rfl hsub hu
+    have hK : ∃ K : Set (Vec d), IsCompact K ∧ K ⊆ ball (0 : Vec d) (1 / δ) ∧
+        ∀ z : Vec d × ℝ, z.1 ∉ K → (fun z : Vec d × ℝ => gammaDelta hδ z.1) z = 0 :=
+      ⟨tsupport (gammaDelta hδ), hasCompactSupport_gammaDelta hδ,
+        tsupport_gammaDelta_subset_ball hδ hδ1, fun z hz => image_eq_zero_of_notMem_tsupport hz⟩
+    have hx0 : (0 : Vec d) ∈ ball (0 : Vec d) (1 / δ) := by
+      show euclideanNorm ((0 : Vec d) - 0) < 1 / δ
+      simp [euclideanNorm, euclideanSq, dot, hδ]
+    have htmem : (n : ℝ) + 4 * (1 / δ) ^ 2 ∈ Ioo (0 : ℝ) t₁ :=
+      ⟨by nlinarith [Nat.cast_nonneg (α := ℝ) n, sq_pos_of_pos hR], by simp only [t₁]; linarith⟩
+    have hr : 2 * (1 / δ) ≤ min (2 * (1 / δ)) (Real.sqrt (t₁ - 0)) := by
+      refine le_min le_rfl ?_
+      rw [sub_zero]
+      refine Real.le_sqrt_of_sq_le ?_
+      simp only [t₁]
+      nlinarith [Nat.cast_nonneg (α := ℝ) n]
+    have hbound := hC 0 (1 / δ) hR 0 t₁ ht₁ 1 ⟨one_pos, le_rfl⟩ a
+      (fun z => gammaDelta hδ z.1) ((gammaDelta_contDiff hδ).comp contDiff_fst) hK v hv
+      (uDelta_dirichletZero hδ hδ1 hH01 hinit) 0 hx0 _ htmem (2 * (1 / δ)) (mul_pos two_pos hR) hr
+    have hset : backwardCylinder (0 : Vec d) ((n : ℝ) + 4 * (1 / δ) ^ 2) (2 * (1 / δ)) ∩
+        ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t₁ = W n := by
+      simp only [backwardCylinder, W, prod_inter_prod]
+      congr 1
+      · exact inter_eq_right.2 fun x (hx : euclideanNorm (x - 0) < 1 / δ) =>
+          show euclideanNorm (x - 0) < 2 * (1 / δ) from lt_trans hx (by linarith [hR])
+      · ext t
+        simp only [mem_inter_iff, mem_Ioo, t₁]
+        constructor
+        · rintro ⟨⟨h1, h2⟩, _, _⟩
+          exact ⟨by nlinarith, h2⟩
+        · rintro ⟨h1, h2⟩
+          exact ⟨⟨by nlinarith, h2⟩, (Nat.cast_nonneg n).trans_lt h1, by linarith⟩
+    have hset2 : backwardCylinder (0 : Vec d) ((n : ℝ) + 4 * (1 / δ) ^ 2) (2 * (2 * (1 / δ))) ∩
+        ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t₁ ⊆ ball (0 : Vec d) (1 / δ) ×ˢ Ici 0 :=
+      fun z hz => ⟨hz.2.1, mem_Ici.2 hz.2.2.1.le⟩
+    rw [hset] at hbound
+    -- the right-hand side is finite
+    set V2 := backwardCylinder (0 : Vec d) ((n : ℝ) + 4 * (1 / δ) ^ 2) (2 * (2 * (1 / δ))) ∩
+        ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t₁
+    have hV2fin : volume V2 ≠ ⊤ := by
+      refine ne_of_lt (lt_of_le_of_lt (measure_mono (inter_subset_right)) ?_)
+      rw [Measure.volume_eq_prod, Measure.prod_prod]
+      exact ENNReal.mul_lt_top (MaximumPrinciple.volume_ball_zero_lt_top _) measure_Ioo_lt_top
+    have hL2 : spaceTimeMeanLpNorm V2 2 v.toFun < ⊤ := by
+      unfold spaceTimeMeanLpNorm
+      have h2 : MemLp u.toFun 2 (volume.restrict V2) :=
+        u.memL2.mono_measure (Measure.restrict_mono hset2 le_rfl)
+      by_cases h0 : volume V2 = 0
+      · rw [Measure.restrict_eq_zero.2 h0, smul_zero, eLpNorm_measure_zero]
+        exact ENNReal.zero_lt_top
+      · exact (h2.smul_measure (ENNReal.inv_ne_top.2 h0)).eLpNorm_lt_top
+    have hsup : (⨆ z ∈ V2, ENNReal.ofReal |gammaDelta hδ z.1|) < ⊤ :=
+      lt_of_le_of_lt (iSup₂_le fun z _ => ENNReal.ofReal_le_ofReal
+        (by rw [abs_of_nonneg (gammaDelta_nonneg hδ _)]; exact gammaDelta_le hδ z.1))
+        ENNReal.ofReal_lt_top
+    have hrhs : ENNReal.ofReal C * (spaceTimeMeanLpNorm V2 2 v.toFun +
+        ((⨆ z ∈ V2, ENNReal.ofReal |gammaDelta hδ z.1|) +
+          ENNReal.ofReal ((1 / δ) ^ (1 : ℝ)) *
+            parabolicHolderSeminorm 1 V2 (fun z => gammaDelta hδ z.1))) < ⊤ :=
+      ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.add_lt_top.2 ⟨hL2,
+      ENNReal.add_lt_top.2 ⟨hsup, ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+        (parabolicHolderSeminorm_gammaDelta_lt_top hδ V2)⟩⟩)
+    have hlhs : ENNReal.ofReal ((2 * (1 / δ)) ^ min γ 1) *
+        essParabolicHolderSeminorm (min γ 1) (W n) u.toFun < ⊤ :=
+      lt_of_le_of_lt (le_add_left le_rfl) (lt_of_le_of_lt hbound hrhs)
+    intro htop
+    have hpos : ENNReal.ofReal ((2 * (1 / δ)) ^ min γ 1) ≠ 0 :=
+      (ENNReal.ofReal_pos.2 (Real.rpow_pos_of_pos (mul_pos two_pos hR) _)).ne'
+    rw [htop, ENNReal.mul_top hpos] at hlhs
+    exact lt_irrefl _ hlhs
+  have hcover : ball (0 : Vec d) (1 / δ) ×ˢ Ioi 0 = ⋃ n, W n := by
+    ext z
+    simp only [mem_prod, mem_Ioi, mem_iUnion, W, mem_Ioo]
+    constructor
+    · rintro ⟨hz, ht⟩
+      obtain ⟨n, h1, h2⟩ := exists_cyl_index hR1 ht
+      exact ⟨n, hz, h1, h2⟩
+    · rintro ⟨n, hz, h1, _⟩
+      exact ⟨hz, (Nat.cast_nonneg n).trans_lt h1⟩
+  refine ⟨?_, ?_⟩
+  · rw [hcover]
+    intro z hz
+    obtain ⟨n, hn⟩ := mem_iUnion.1 hz
+    exact ((HolderRep.continuousOn_holderRep (hWo n) hβ' (hWint n) (hess n)).continuousAt
+      ((hWo n).mem_nhds hn)).continuousWithinAt
+  · rw [hcover, Filter.EventuallyEq, ae_restrict_iUnion_iff]
+    exact fun n => HolderRep.holderRep_ae_eq (hWo n) hβ' (hWint n) (hess n)
+
 end E8
 
 end QSH
