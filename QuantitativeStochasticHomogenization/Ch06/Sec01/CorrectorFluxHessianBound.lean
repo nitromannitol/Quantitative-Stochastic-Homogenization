@@ -4,6 +4,9 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorDivergencePr
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianSmoothL2
 import QuantitativeStochasticHomogenization.AppC.NegativeSobolevPairing
 import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
+import QuantitativeStochasticHomogenization.Ch03.Sec04.HeatKernelConvolution
+import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleDeviationBound
+import QuantitativeStochasticHomogenization.AppD.HeatSmoothing
 
 /-!
 # Heat Hessian decay for the actual corrector flux
@@ -87,6 +90,36 @@ theorem ofReal_abs_setAverage_mul_le_negativeIntegerSobolevNorm (m : ℕ) {U : S
     _ ≤ negativeIntegerSobolevNorm m U f * ENNReal.ofReal N := by gcongr
 
 end NegativeSobolevDuality
+
+section HeatHessianScaling
+
+variable {d : ℕ}
+
+/-- **Parabolic scaling of the heat Hessian** (step 1 of (6.11), the rescaling `ε = t^{-1/2}`):
+`∂_j∂_iΦ(t, y) = t^{-d/2} t^{-1} (∂_j∂_iΦ)(1, t^{-1/2} y)`, written with `√t`. -/
+theorem coordinateDerivative_heatKernel_rescale {t : ℝ} (ht : 0 < t) (i j : Fin d) (y : Vec d) :
+    coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel t)) y =
+      (Real.sqrt t ^ d)⁻¹ * (Real.sqrt t)⁻¹ ^ 2 *
+        coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel 1))
+          ((Real.sqrt t)⁻¹ • y) := by
+  set s := Real.sqrt t with hsdef
+  have hs : 0 < s := Real.sqrt_pos.2 ht
+  have h0 : euclideanHeatKernel (d := d) t =
+      fun y => (s ^ d)⁻¹ * euclideanHeatKernel 1 (s⁻¹ • y) := by
+    funext y
+    rw [hsdef, ← euclideanHeatKernel_sqrt_smul ht, ← hsdef, smul_inv_smul₀ hs.ne']
+  have hΦ : ContDiff ℝ (⊤ : ℕ∞) (euclideanHeatKernel (d := d) 1) :=
+    contDiff_euclideanHeatKernel 1
+  have h1 : coordinateDerivative i (euclideanHeatKernel (d := d) t) =
+      fun y => ((s ^ d)⁻¹ * s⁻¹) * coordinateDerivative i (euclideanHeatKernel 1) (s⁻¹ • y) := by
+    funext y
+    rw [h0, TwoScale.coordinateDerivative_const_mul_comp_smul (hΦ.differentiable (by simp))]
+    ring
+  rw [h1, TwoScale.coordinateDerivative_const_mul_comp_smul
+    ((contDiff_coordinateDerivative_top hΦ i).differentiable (by simp))]
+  ring
+
+end HeatHessianScaling
 
 /-- The large-time part of (6.11) for each scalar component of the given centered flux. -/
 theorem exists_corrector_flux_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
