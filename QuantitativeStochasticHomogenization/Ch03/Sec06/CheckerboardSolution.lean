@@ -22,13 +22,16 @@ harmonic by computing its Laplacian in polar coordinates (`laplacian_polarFun_si
 solves (3.154) in `Q` (`constDivFlux_checkerboardSolution`, `checkerboardSolution_of_x1_eq_zero`,
 `conormal0_checkerboardSectorHarmonic`).
 
-The book leaves the weak equation across the axes to "symmetry"; that step is a fill. It is
-proved through the stream function `ψ` (`-2 Re w^α`, a harmonic conjugate, reflected oddly across
-`{x₁ = 0}`): `ψ` is continuous on `ℝ²` because of the Neumann condition, and `ã∇u = (∂₂ψ, -∂₁ψ)`
-off the axes (Cauchy–Riemann, with `a₁ ↔ a₂` under the reflections). Then
-`∫ ã∇u·∇φ = ∫ ψ (∂₁∂₂φ - ∂₂∂₁φ) = 0`, by integration by parts on almost every coordinate line
-(Fubini), which uses only that `u`, `ψ` are continuous and differentiable off the axes with
-`|∇u|, |∇ψ| ≲ |x|^{α-1}` (locally integrable, and square integrable since `α > 0`).
+The book leaves the weak equation across the axes to "symmetry" (no argument printed); it is
+proved from (3.154) as follows. On almost every coordinate line (Fubini), integrate `ã∇u · ∇φ` by
+parts on each side of the axis the line crosses. The interior term is `∇·(ã∇u) = 0` in each
+quadrant: in `Q` it is `constDivFlux_checkerboardSolution`, in the others the same equation
+transported by `x ↦ (±x₁, ±x₂)`, which conjugates `a₂` to `a₁` (`constDivFlux_checkerboardMatrix`).
+On `{x₁ = 0}` the conormal flux `e₁·ã∇u` vanishes from both sides, by the conormal condition of
+(3.154) (`conormal0_checkerboardSectorHarmonic`) and the even reflection. On `{x₂ = 0}` the normal
+flux `e₂·ã∇u` is continuous, by the odd reflection, and `u` is continuous, by the Dirichlet
+condition. So the boundary terms cancel. The terms are integrable because
+`|∇u| ≲ |x|^{α-1}` and `|∇(ã∇u)| ≲ |x|^{α-2}` with `α > 0`.
 
 ## Route (book step | here)
 * reduction to (3.154) by symmetry | `fold`, the sign of `x₂` in `checkerboardSolution`;
@@ -42,12 +45,14 @@ off the axes (Cauchy–Riemann, with `a₁ ↔ a₂` under the reflections). The
 * `u` solves (3.154) | `checkerboardSolution_eq_sectorHarmonic`,
   `constDivFlux_checkerboardSolution`, `checkerboardSolution_of_x1_eq_zero`,
   `conormal0_checkerboardSectorHarmonic`;
-* the reflections give a solution in `ℝ²` (no proof printed) | fill: `checkerboard_flux`,
+* the reflections give a solution in `ℝ²` (no proof printed) | fill, from (3.154):
+  `constDivFlux_checkerboardMatrix`, the line integrations by parts, and
   `hasWeakDivergence_checkerboardSolution`.
 
 ## Main results
 * `checkerboardSolution`, `checkerboardExponent` (`α = π / (2 arccos(-3/5))`), `checkerboardMatrix`;
 * `constDivFlux_checkerboardSolution`: (3.154) in `Q`, via (3.155) for `checkerboardSectorHarmonic`;
+* `constDivFlux_checkerboardMatrix`: `∇·(ã∇u) = 0` in each quadrant;
 * `hasWeakGradient_checkerboardSolution`, `memLp_gradient_checkerboardSolution`,
   `hasWeakDivergence_checkerboardSolution`: `u ∈ H¹_loc` and `-∇·(ã∇u) = 0` weakly;
 * `checkerboardSolution_smul`: `u(λx) = λ^α u(x)`; `checkerboardSolution_not_ae_zero`.
@@ -61,13 +66,13 @@ noncomputable section
 
 namespace QSH
 
-/-- One line of the slicing: `∫ (f ∂ᵢφ + ∂ᵢf φ) = 0` along a coordinate line which meets the
-axes only at `t = 0`. -/
-private theorem integral_line_off_axes {f φ : Vec 2 → ℝ} (hf : Continuous f)
-    (hfd : ∀ x : Vec 2, x 0 ≠ 0 → x 1 ≠ 0 → DifferentiableAt ℝ f x)
-    (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφc : HasCompactSupport φ) (i : Fin 2) {γ : ℝ → Vec 2}
+/-- One line of the slicing: `∫ (f ∂ᵢφ + ∂ᵢf φ) = 0` along a coordinate line on which `f` is
+continuous and, off `t = 0`, differentiable (on each side of the axis it crosses at `t = 0`,
+integration by parts; the boundary terms at `t = 0` cancel by continuity). -/
+private theorem integral_line_off_axes {f φ : Vec 2 → ℝ} {γ : ℝ → Vec 2}
+    (hfc : Continuous fun t => f (γ t)) (hfd : ∀ t, t ≠ 0 → DifferentiableAt ℝ f (γ t))
+    (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφc : HasCompactSupport φ) (i : Fin 2)
     (hγ : ∀ t, HasDerivAt γ (unitVector i) t) (hγn : ∀ t, |t| ≤ ‖γ t‖)
-    (hγ0 : ∀ t, t ≠ 0 → γ t 0 ≠ 0 ∧ γ t 1 ≠ 0)
     (hint : Integrable fun t => gradient f (γ t) i * φ (γ t)) :
     ∫ t, (gradient f (γ t) i * φ (γ t) + f (γ t) * coordinateDerivative i φ (γ t)) = 0 := by
   obtain ⟨R, hR⟩ := hφc.isCompact.isBounded.subset_closedBall 0
@@ -87,17 +92,13 @@ private theorem integral_line_off_axes {f φ : Vec 2 → ℝ} (hf : Continuous f
   have hderiv : ∀ t ∈ Ioo (-R') R' \ ({0} : Set ℝ), HasDerivAt (fun t => f (γ t) * φ (γ t))
       (gradient f (γ t) i * φ (γ t) + f (γ t) * coordinateDerivative i φ (γ t)) t := by
     intro t ht
-    have ht0 : t ≠ 0 := ht.2
-    obtain ⟨h0, h1⟩ := hγ0 t ht0
-    have hF := (hfd (γ t) h0 h1).hasFDerivAt.comp_hasDerivAt t (hγ t)
+    have hF := (hfd t ht.2).hasFDerivAt.comp_hasDerivAt t (hγ t)
     have hP := (hφd (γ t)).comp_hasDerivAt t (hγ t)
     exact hF.mul hP
-  have hcont : Continuous fun t => f (γ t) * φ (γ t) := by
-    have hγc : Continuous γ := continuous_iff_continuousAt.2 fun t => (hγ t).continuousAt
-    exact (hf.comp hγc).mul (hφ.continuous.comp hγc)
   have hγc : Continuous γ := continuous_iff_continuousAt.2 fun t => (hγ t).continuousAt
+  have hcont : Continuous fun t => f (γ t) * φ (γ t) := hfc.mul (hφ.continuous.comp hγc)
   have hdc : Continuous fun t => f (γ t) * coordinateDerivative i φ (γ t) :=
-    (hf.comp hγc).mul (((hφ.continuous_fderiv (by simp)).clm_apply continuous_const).comp hγc)
+    hfc.mul (((hφ.continuous_fderiv (by simp)).clm_apply continuous_const).comp hγc)
   have hR'0 : 0 ≤ R' := by positivity
   have hle : -R' ≤ R' := by linarith
   have hFTC := integral_eq_of_hasDerivAt_off_countable_of_le _ _ hle (countable_singleton 0)
@@ -137,27 +138,40 @@ private theorem hasDerivAt_line1 (a t : ℝ) :
   · simpa [unitVector] using hasDerivAt_const t a
   · simpa [unitVector] using hasDerivAt_id' t
 
-/-- **Integration by parts off the axes**: `∫ f ∂ᵢφ = -∫ ∂ᵢf φ` for `f` continuous on `ℝ²`,
-differentiable off the coordinate axes, with a locally integrable gradient. -/
-theorem integral_mul_coordinateDerivative_off_axes {f φ : Vec 2 → ℝ} (hf : Continuous f)
+/-- The coordinate line `t ↦ t eᵢ + c eⱼ` (`j ≠ i`). -/
+private def coordLine (i : Fin 2) (c t : ℝ) : Vec 2 := fun k => if k = i then t else c
+
+private theorem continuous_coordLine (i : Fin 2) (c : ℝ) : Continuous (coordLine i c) :=
+  continuous_pi fun k => by
+    unfold coordLine
+    split_ifs
+    exacts [continuous_id, continuous_const]
+
+/-- **Integration by parts on coordinate lines**: `∫ f ∂ᵢφ = -∫ ∂ᵢf φ` for a locally integrable
+`f`, continuous on every line parallel to `eᵢ` off the other axis, differentiable off the axes,
+with a locally integrable `∂ᵢf`. -/
+private theorem integral_mul_coordinateDerivative_of_lines {f φ : Vec 2 → ℝ} (i : Fin 2)
+    (hf : LocallyIntegrable f) (hfc : ∀ c : ℝ, c ≠ 0 → Continuous fun t => f (coordLine i c t))
     (hfd : ∀ x : Vec 2, x 0 ≠ 0 → x 1 ≠ 0 → DifferentiableAt ℝ f x)
-    (hg : ∀ i, LocallyIntegrable (fun x => gradient f x i))
-    (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφc : HasCompactSupport φ) (i : Fin 2) :
-    ∫ x, f x * coordinateDerivative i φ x = -∫ x, gradient f x i * φ x := by
-  have h2 : Integrable fun x => gradient f x i * φ x :=
-    (hg i).integrable_smul_right_of_hasCompactSupport hφ.continuous hφc
+    (hg : LocallyIntegrable (fun x => coordinateDerivative i f x))
+    (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφc : HasCompactSupport φ) :
+    ∫ x, f x * coordinateDerivative i φ x = -∫ x, coordinateDerivative i f x * φ x := by
+  have h2 : Integrable fun x => coordinateDerivative i f x * φ x :=
+    hg.integrable_smul_right_of_hasCompactSupport hφ.continuous hφc
   have hcd : Continuous (coordinateDerivative i φ) :=
     (hφ.continuous_fderiv (by simp)).clm_apply continuous_const
   have hcs : HasCompactSupport (coordinateDerivative i φ) :=
     (hφc.fderiv ℝ).comp_left (g := fun L : Vec 2 →L[ℝ] ℝ => L (unitVector i)) (by simp)
   have h1 : Integrable fun x => f x * coordinateDerivative i φ x :=
-    (hf.mul hcd).integrable_of_hasCompactSupport hcs.mul_left
-  set H : Vec 2 → ℝ := fun x => gradient f x i * φ x + f x * coordinateDerivative i φ x
+    hf.integrable_smul_right_of_hasCompactSupport hcd hcs
+  set H : Vec 2 → ℝ := fun x => coordinateDerivative i f x * φ x +
+    f x * coordinateDerivative i φ x
   have hmp := (volume_preserving_finTwoArrow ℝ).symm MeasurableEquiv.finTwoArrow
   have hH : ∫ x, H x = 0 := by
     rw [← hmp.integral_comp' H]
-    have h2' : Integrable (fun p : ℝ × ℝ => gradient f (MeasurableEquiv.finTwoArrow.symm p) i *
-        φ (MeasurableEquiv.finTwoArrow.symm p)) (volume.prod volume) :=
+    have h2' : Integrable (fun p : ℝ × ℝ =>
+        coordinateDerivative i f (MeasurableEquiv.finTwoArrow.symm p) *
+          φ (MeasurableEquiv.finTwoArrow.symm p)) (volume.prod volume) :=
       (hmp.integrable_comp_emb MeasurableEquiv.finTwoArrow.symm.measurableEmbedding).2 h2
     have hHi : Integrable (fun p : ℝ × ℝ => H (MeasurableEquiv.finTwoArrow.symm p))
         (volume.prod volume) :=
@@ -169,43 +183,39 @@ theorem integral_mul_coordinateDerivative_off_axes {f φ : Vec 2 → ℝ} (hf : 
     · rw [Measure.volume_eq_prod, integral_prod_symm _ hHi]
       refine integral_eq_zero_of_ae ?_
       filter_upwards [h2'.prod_left_ae, hne] with b hb hb0
-      refine integral_line_off_axes hf hfd hφ hφc 0 (hasDerivAt_line0 b) (fun t => ?_)
-        (fun t ht => ?_) hb
+      have hl : ∀ t, (MeasurableEquiv.finTwoArrow.symm (t, b) : Vec 2) = coordLine 0 b t := by
+        intro t
+        funext k
+        fin_cases k <;> simp [coordLine]
+      refine integral_line_off_axes (by simp only [hl]; exact hfc b hb0) (fun t ht => hfd _ ?_ ?_)
+        hφ hφc 0 (hasDerivAt_line0 b) (fun t => ?_) hb
+      · simpa using ht
+      · simpa using hb0
       · simpa using norm_le_pi_norm (MeasurableEquiv.finTwoArrow.symm (t, b) : Vec 2) 0
-      · simp [ht, hb0]
     · rw [Measure.volume_eq_prod, integral_prod _ hHi]
       refine integral_eq_zero_of_ae ?_
       filter_upwards [h2'.prod_right_ae, hne] with a ha ha0
-      refine integral_line_off_axes hf hfd hφ hφc 1 (hasDerivAt_line1 a) (fun t => ?_)
-        (fun t ht => ?_) ha
+      have hl : ∀ t, (MeasurableEquiv.finTwoArrow.symm (a, t) : Vec 2) = coordLine 1 a t := by
+        intro t
+        funext k
+        fin_cases k <;> simp [coordLine]
+      refine integral_line_off_axes (by simp only [hl]; exact hfc a ha0) (fun t ht => hfd _ ?_ ?_)
+        hφ hφc 1 (hasDerivAt_line1 a) (fun t => ?_) ha
+      · simpa using ha0
+      · simpa using ht
       · simpa using norm_le_pi_norm (MeasurableEquiv.finTwoArrow.symm (a, t) : Vec 2) 1
-      · simp [ht, ha0]
   rw [integral_add h2 h1] at hH
   linarith
 
-
-/-- `∫ (∂₂ψ ∂₁φ - ∂₁ψ ∂₂φ) = 0`: the rotated gradient of `ψ` is weakly divergence-free. -/
-theorem integral_rotGradient_off_axes {ψ φ : Vec 2 → ℝ} (hψ : Continuous ψ)
-    (hψd : ∀ x : Vec 2, x 0 ≠ 0 → x 1 ≠ 0 → DifferentiableAt ℝ ψ x)
-    (hg : ∀ i, LocallyIntegrable (fun x => gradient ψ x i))
-    (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφc : HasCompactSupport φ) :
-    ∫ x, (gradient ψ x 1 * coordinateDerivative 0 φ x -
-      gradient ψ x 0 * coordinateDerivative 1 φ x) = 0 := by
-  have hT : IsSpatialTest univ φ := ⟨hφ, hφc, subset_univ _⟩
-  have h0 := isSpatialTest_coordinateDerivative hT 0
-  have h1 := isSpatialTest_coordinateDerivative hT 1
-  have e1 := integral_mul_coordinateDerivative_off_axes hψ hψd hg h0.1 h0.2.1 1
-  have e0 := integral_mul_coordinateDerivative_off_axes hψ hψd hg h1.1 h1.2.1 0
-  have hcomm : ∀ x, coordinateDerivative 1 (coordinateDerivative 0 φ) x =
-      coordinateDerivative 0 (coordinateDerivative 1 φ) x :=
-    coordinateDerivative_comm_of_contDiff_two (hφ.of_le (by simp)) 1 0
-  simp_rw [hcomm] at e1
-  have i1 : Integrable fun x => gradient ψ x 1 * coordinateDerivative 0 φ x :=
-    (hg 1).integrable_smul_right_of_hasCompactSupport h0.1.continuous h0.2.1
-  have i0 : Integrable fun x => gradient ψ x 0 * coordinateDerivative 1 φ x :=
-    (hg 0).integrable_smul_right_of_hasCompactSupport h1.1.continuous h1.2.1
-  rw [integral_sub i1 i0]
-  linarith
+/-- **Integration by parts off the axes**: `∫ f ∂ᵢφ = -∫ ∂ᵢf φ` for `f` continuous on `ℝ²`,
+differentiable off the coordinate axes, with a locally integrable gradient. -/
+theorem integral_mul_coordinateDerivative_off_axes {f φ : Vec 2 → ℝ} (hf : Continuous f)
+    (hfd : ∀ x : Vec 2, x 0 ≠ 0 → x 1 ≠ 0 → DifferentiableAt ℝ f x)
+    (hg : ∀ i, LocallyIntegrable (fun x => gradient f x i))
+    (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφc : HasCompactSupport φ) (i : Fin 2) :
+    ∫ x, f x * coordinateDerivative i φ x = -∫ x, gradient f x i * φ x :=
+  integral_mul_coordinateDerivative_of_lines i hf.locallyIntegrable
+    (fun c _ => hf.comp (continuous_coordLine i c)) hfd (hg i) hφ hφc
 
 /-- A continuous `f`, differentiable off the axes with a locally integrable gradient, has the
 weak gradient `∇f` in every `U`. -/
@@ -305,11 +315,6 @@ across `{x₂ = 0}`. -/
 def checkerboardSolution (x : Vec 2) : ℝ :=
   if 0 ≤ x 1 then (sectorPow x).im else -(sectorPow x).im
 
-/-- The stream function of the flux `ã∇u`: `ã∇u = (∂₂ψ, -∂₁ψ)` off the axes. In the sector it is
-`-2 r^α cos(αθ)` (a harmonic conjugate), extended oddly across `{x₁ = 0}`. -/
-def checkerboardStream (x : Vec 2) : ℝ :=
-  if 0 ≤ x 0 then -2 * (sectorPow x).re else 2 * (sectorPow x).re
-
 private theorem norm_m3p4 : ‖(⟨-3, 4⟩ : ℂ)‖ = 5 := by
   rw [Complex.norm_def, Complex.normSq_mk,
     show (-3 : ℝ) * -3 + 4 * 4 = 5 ^ 2 by norm_num]
@@ -325,16 +330,6 @@ private theorem sectorPow_im_of_x1 {x : Vec 2} (h : x 1 = 0) : (sectorPow x).im 
     apply Complex.ext <;> simp [fold, h]
   rw [sectorPow, hw, Complex.cpow_ofReal_im, Complex.arg_ofReal_of_nonneg (by positivity)]
   simp
-
-private theorem sectorPow_re_of_x0 {x : Vec 2} (h : x 0 = 0) : (sectorPow x).re = 0 := by
-  have hw : checkerboardSectorMap (fold x) = ((|x 1| : ℝ) : ℂ) * (⟨-3, 4⟩ : ℂ) := by
-    apply Complex.ext <;> simp [fold, h] <;> ring
-  rw [sectorPow, hw, Complex.cpow_ofReal_re]
-  rcases eq_or_lt_of_le (abs_nonneg (x 1)) with h1 | h1
-  · rw [← h1]
-    simp [Real.zero_rpow checkerboardExponent_pos.ne']
-  · rw [Complex.arg_real_mul _ h1, arg_m3p4, arccos_mul_exponent, Real.cos_pi_div_two]
-    simp
 
 private theorem continuous_fold : Continuous fold :=
   continuous_pi fun i => continuous_abs.comp (continuous_apply i)
@@ -355,13 +350,6 @@ theorem continuous_checkerboardSolution : Continuous checkerboardSolution := by
   have hc := Complex.continuous_im.comp continuous_sectorPow
   refine Continuous.if_le hc hc.neg continuous_const (continuous_apply 1) fun x hx => ?_
   have := sectorPow_im_of_x1 hx.symm
-  simp [this]
-
-theorem continuous_checkerboardStream : Continuous checkerboardStream := by
-  have hc := Complex.continuous_re.comp continuous_sectorPow
-  refine Continuous.if_le (continuous_const.mul hc) (continuous_const.mul hc) continuous_const
-    (continuous_apply 0) fun x hx => ?_
-  have := sectorPow_re_of_x0 hx.symm
   simp [this]
 
 /-! ## Polar coordinates in the upper half-plane and the Laplacian of `r^c g(θ)` -/
@@ -858,17 +846,21 @@ private theorem coordinateDerivative_congr {f g : Vec 2 → ℝ} {x : Vec 2} (h 
     simp only [coordinateDerivative, hy]
   rw [coordinateDerivative, coordinateDerivative, hj.fderiv_eq]
 
+/-- `u = v ∘ a₁^{-1/2}` near every point of the open quadrant `Q`. -/
+private theorem checkerboardSolution_eventuallyEq {x : Vec 2} (h0 : 0 < x 0) (h1 : 0 < x 1) :
+    checkerboardSolution =ᶠ[𝓝 x] fun y =>
+      checkerboardSectorHarmonic (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) y) := by
+  have hU : {y : Vec 2 | 0 < y 0 ∧ 0 < y 1} ∈ 𝓝 x :=
+    ((isOpen_lt continuous_const (continuous_apply 0)).inter
+      (isOpen_lt continuous_const (continuous_apply 1))).mem_nhds ⟨h0, h1⟩
+  filter_upwards [hU] with y hy
+  exact checkerboardSolution_eq_sectorHarmonic hy.1.le hy.2
+
 /-- **(3.154), the equation**: `-∇·(a₁∇u) = 0` in `Q`, from `Δv = 0` in `S` by the change of
 variables. -/
 theorem constDivFlux_checkerboardSolution {x : Vec 2} (h0 : 0 < x 0) (h1 : 0 < x 1) :
     constDivFlux checkerboardA1 checkerboardSolution x = 0 := by
-  have hU : {y : Vec 2 | 0 < y 0 ∧ 0 < y 1} ∈ 𝓝 x :=
-    ((isOpen_lt continuous_const (continuous_apply 0)).inter
-      (isOpen_lt continuous_const (continuous_apply 1))).mem_nhds ⟨h0, h1⟩
-  have hev : checkerboardSolution =ᶠ[𝓝 x] fun y =>
-      checkerboardSectorHarmonic (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) y) := by
-    filter_upwards [hU] with y hy
-    exact checkerboardSolution_eq_sectorHarmonic hy.1.le hy.2
+  have hev := checkerboardSolution_eventuallyEq h0 h1
   have hM : 0 < mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x 0 +
       3 * mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) x 1 := by
     rw [mat2Map_apply_zero, mat2Map_apply_one]
@@ -963,17 +955,6 @@ private theorem differentiableAt_checkerboardSolution {x : Vec 2} (h0 : x 0 ≠ 
   · simp [checkerboardSolution, sgn, h.not_gt, h.le, hy.2]
 
 
-private theorem hasFDerivAt_checkerboardStream {x : Vec 2} (h0 : x 0 ≠ 0) (h1 : x 1 ≠ 0) :
-    HasFDerivAt checkerboardStream ((-2 * sgn (x 0)) •
-      Complex.reCLM.comp (kappa x • checkerboardSectorMap.comp (signDiag x))) x := by
-  have hx : ∀ i, x i ≠ 0 := by intro i; fin_cases i <;> assumption
-  refine ((Complex.reCLM.hasFDerivAt.comp x (hasFDerivAt_sectorPow hx)).const_mul
-    (-2 * sgn (x 0))).congr_of_eventuallyEq ?_
-  filter_upwards [eventually_sign hx 0] with y hy
-  rcases lt_or_gt_of_ne h0 with h | h
-  · simp [checkerboardStream, sgn, h, h.not_ge, hy.2]
-  · simp [checkerboardStream, sgn, h.not_gt, h.le, hy.2]
-
 private theorem gradient_checkerboardSolution {x : Vec 2} (h0 : x 0 ≠ 0) (h1 : x 1 ≠ 0)
     (i : Fin 2) : gradient checkerboardSolution x i =
       sgn (x 1) * (kappa x * checkerboardSectorMap (signDiag x (unitVector i))).im := by
@@ -981,39 +962,7 @@ private theorem gradient_checkerboardSolution {x : Vec 2} (h0 : x 0 ≠ 0) (h1 :
   rw [(differentiableAt_checkerboardSolution h0 h1).fderiv]
   simp
 
-private theorem gradient_checkerboardStream {x : Vec 2} (h0 : x 0 ≠ 0) (h1 : x 1 ≠ 0)
-    (i : Fin 2) : gradient checkerboardStream x i =
-      -2 * sgn (x 0) * (kappa x * checkerboardSectorMap (signDiag x (unitVector i))).re := by
-  change fderiv ℝ checkerboardStream x (unitVector i) = _
-  rw [(hasFDerivAt_checkerboardStream h0 h1).fderiv]
-  simp
-
-/-- **The flux identity** `ã∇u = (∂₂ψ, -∂₁ψ)` off the axes, a step of the fill for the weak
-equation across the axes (the book: "symmetry"): in each quadrant this is the Cauchy–Riemann
-equation for `w^α` after the change of variables, and the reflections conjugate `a₁` to `a₂`. -/
-theorem checkerboard_flux {x : Vec 2} (h0 : x 0 ≠ 0) (h1 : x 1 ≠ 0) :
-    (checkerboardMatrix x).mulVec (gradient checkerboardSolution x) =
-      ![gradient checkerboardStream x 1, -gradient checkerboardStream x 0] := by
-  have hu := gradient_checkerboardSolution h0 h1
-  have hψ := gradient_checkerboardStream h0 h1
-  funext k
-  fin_cases k <;>
-  · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hu, hψ]
-    rcases lt_or_gt_of_ne h0 with a | a <;> rcases lt_or_gt_of_ne h1 with b | b
-    · simp [checkerboardMatrix, checkerboardA1, (mul_pos_of_neg_of_neg a b).not_gt, sgn, a, b,
-        signDiag_apply, unitVector, Complex.mul_re, Complex.mul_im]
-      all_goals ring
-    · simp [checkerboardMatrix, checkerboardA2, mul_neg_of_neg_of_pos a b, sgn, a, b.not_gt,
-        signDiag_apply, unitVector, Complex.mul_re, Complex.mul_im]
-      all_goals ring
-    · simp [checkerboardMatrix, checkerboardA2, mul_neg_of_pos_of_neg a b, sgn, a.not_gt, b,
-        signDiag_apply, unitVector, Complex.mul_re, Complex.mul_im]
-      all_goals ring
-    · simp [checkerboardMatrix, checkerboardA1, (mul_pos a b).not_gt, sgn, a.not_gt, b.not_gt,
-        signDiag_apply, unitVector, Complex.mul_re, Complex.mul_im]
-      all_goals ring
-
-/-! ## The bound `|∇u|, |∇ψ| ≤ C|x|^{α-1}` -/
+/-! ## The bound `|∇u| ≤ C|x|^{α-1}` -/
 
 private theorem norm_le_norm_sectorMap (x : Vec 2) : ‖x‖ ≤ ‖checkerboardSectorMap (fold x)‖ := by
   refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i => ?_
@@ -1052,21 +1001,15 @@ private theorem norm_sectorMap_signDiag (x : Vec 2) (i : Fin 2) :
 
 private theorem abs_gradient_le {x : Vec 2} (h0 : x 0 ≠ 0) (h1 : x 1 ≠ 0) (i : Fin 2) :
     |gradient checkerboardSolution x i| ≤
-        10 * checkerboardExponent * ‖x‖ ^ (checkerboardExponent - 1) ∧
-      |gradient checkerboardStream x i| ≤
-        10 * checkerboardExponent * ‖x‖ ^ (checkerboardExponent - 1) := by
+      10 * checkerboardExponent * ‖x‖ ^ (checkerboardExponent - 1) := by
   have hx : x ≠ 0 := fun h => h0 (by simp [h])
   have hk := norm_kappa_le hx
   set z := kappa x * checkerboardSectorMap (signDiag x (unitVector i))
   have hz : ‖z‖ = ‖kappa x‖ * 5 := by rw [norm_mul, norm_sectorMap_signDiag]
   have hn := norm_nonneg (kappa x)
-  constructor
-  · rw [gradient_checkerboardSolution h0 h1, abs_mul, abs_sgn]
-    have := Complex.abs_im_le_norm z
-    nlinarith
-  · rw [gradient_checkerboardStream h0 h1, abs_mul, abs_mul, abs_sgn, abs_neg, abs_two]
-    have := Complex.abs_re_le_norm z
-    linarith
+  rw [gradient_checkerboardSolution h0 h1, abs_mul, abs_sgn]
+  have := Complex.abs_im_le_norm z
+  nlinarith
 
 private theorem norm_le_euclideanNorm_two (y : Vec 2) : ‖y‖ ≤ euclideanNorm y := by
   refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
@@ -1075,21 +1018,25 @@ private theorem norm_le_euclideanNorm_two (y : Vec 2) : ‖y‖ ≤ euclideanNor
   fin_cases i <;> simp [euclideanSq, dot, Fin.sum_univ_two] <;>
     nlinarith [sq_nonneg (y 0), sq_nonneg (y 1)]
 
-private theorem locallyIntegrable_of_bound {g : Vec 2 → ℝ} (hm : Measurable g)
-    (hb : ∀ x : Vec 2, x 0 ≠ 0 → x 1 ≠ 0 →
-      |g x| ≤ 10 * checkerboardExponent * ‖x‖ ^ (checkerboardExponent - 1)) :
+private theorem locallyIntegrable_of_rpow_bound {g : Vec 2 → ℝ} (hm : AEStronglyMeasurable g)
+    {C β : ℝ} (hβ : β < 2) (hb : ∀ x : Vec 2, x 0 ≠ 0 → x 1 ≠ 0 → |g x| ≤ C * ‖x‖ ^ (-β)) :
     LocallyIntegrable g := by
   rw [locallyIntegrable_iff]
   intro K hK
   obtain ⟨r, hr⟩ := hK.isBounded.subset_ball 0
   refine IntegrableOn.mono_set ?_ hr
-  refine integrableOn_ball_of_norm_le_rpow (by simp) (α := 1 - checkerboardExponent)
-    (C := 10 * checkerboardExponent) ?_ ?_ hm.aestronglyMeasurable
-  · simp
-    linarith [checkerboardExponent_pos]
+  refine integrableOn_ball_of_norm_le_rpow (by simp) (α := β) (C := C) ?_ ?_ hm
+  · simpa using hβ
   · filter_upwards [ae_restrict_of_ae ae_off_axes] with x hx
-    rw [Real.norm_eq_abs, neg_sub]
+    rw [Real.norm_eq_abs]
     exact hb x hx.1 hx.2
+
+private theorem locallyIntegrable_of_bound {g : Vec 2 → ℝ} (hm : Measurable g)
+    (hb : ∀ x : Vec 2, x 0 ≠ 0 → x 1 ≠ 0 →
+      |g x| ≤ 10 * checkerboardExponent * ‖x‖ ^ (checkerboardExponent - 1)) :
+    LocallyIntegrable g :=
+  locallyIntegrable_of_rpow_bound hm.aestronglyMeasurable (β := 1 - checkerboardExponent)
+    (by linarith [checkerboardExponent_pos]) fun x h0 h1 => by rw [neg_sub]; exact hb x h0 h1
 
 private theorem memLp_two_of_bound {g : Vec 2 → ℝ} (hm : Measurable g)
     (hb : ∀ x : Vec 2, x 0 ≠ 0 → x 1 ≠ 0 →
@@ -1121,18 +1068,431 @@ private theorem memLp_two_of_bound {g : Vec 2 → ℝ} (hm : Measurable g)
 theorem locallyIntegrable_gradient_checkerboardSolution (i : Fin 2) :
     LocallyIntegrable fun x => gradient checkerboardSolution x i :=
   locallyIntegrable_of_bound (measurable_fderiv_apply_const ℝ _ _)
-    fun _ h0 h1 => (abs_gradient_le h0 h1 i).1
-
-theorem locallyIntegrable_gradient_checkerboardStream (i : Fin 2) :
-    LocallyIntegrable fun x => gradient checkerboardStream x i :=
-  locallyIntegrable_of_bound (measurable_fderiv_apply_const ℝ _ _)
-    fun _ h0 h1 => (abs_gradient_le h0 h1 i).2
+    fun _ h0 h1 => abs_gradient_le h0 h1 i
 
 /-- `∇u ∈ L²(B_R)`: `|∇u| ≲ |x|^{α-1}` and `2(α - 1) > -2`. -/
 theorem memLp_gradient_checkerboardSolution (R : ℝ) (i : Fin 2) :
     MemLp (fun x => gradient checkerboardSolution x i) 2 (volume.restrict (ball 0 R)) :=
   memLp_two_of_bound (measurable_fderiv_apply_const ℝ _ _)
-    (fun _ h0 h1 => (abs_gradient_le h0 h1 i).1) R
+    (fun _ h0 h1 => abs_gradient_le h0 h1 i) R
+
+/-! ## (3.154) in every quadrant: the second derivatives off the axes -/
+
+/-- `α(α-1) w^{α-2}` at the folded point. -/
+private def kappa' (x : Vec 2) : ℂ :=
+  (checkerboardExponent : ℂ) * (((checkerboardExponent : ℂ) - 1) *
+    checkerboardSectorMap (fold x) ^ ((checkerboardExponent : ℂ) - 1 - 1))
+
+private theorem fold_fold (x : Vec 2) : fold (fold x) = fold x := by
+  funext i
+  simp [fold]
+
+private theorem kappa_fold (x : Vec 2) : kappa (fold x) = kappa x := by
+  simp only [kappa, fold_fold]
+
+private theorem kappa'_fold (x : Vec 2) : kappa' (fold x) = kappa' x := by
+  simp only [kappa', fold_fold]
+
+private theorem signDiag_fold (x v : Vec 2) : signDiag (fold x) v = v := by
+  funext j
+  simp [signDiag_apply, sgn, fold, (abs_nonneg (x j)).not_gt]
+
+private theorem signDiag_unitVector (x : Vec 2) (k : Fin 2) :
+    signDiag x (unitVector k) = sgn (x k) • unitVector k := by
+  funext j
+  by_cases h : j = k
+  · subst h
+    simp [signDiag_apply, unitVector]
+  · simp [signDiag_apply, unitVector, h]
+
+private theorem sgn_eq_of_iff {s t : ℝ} (h : 0 ≤ s ↔ 0 ≤ t) : sgn s = sgn t := by
+  simp only [sgn, ← not_le, h]
+
+private theorem eventually_off_axes {x : Vec 2} (hx : ∀ i, x i ≠ 0) :
+    ∀ᶠ y in 𝓝 x, y 0 ≠ 0 ∧ y 1 ≠ 0 :=
+  ((continuous_apply 0).continuousAt.eventually_ne (hx 0)).and
+    ((continuous_apply 1).continuousAt.eventually_ne (hx 1))
+
+private theorem hasFDerivAt_kappa {x : Vec 2} (hx : ∀ i, x i ≠ 0) :
+    HasFDerivAt kappa (kappa' x • checkerboardSectorMap.comp (signDiag x)) x := by
+  have hev : ∀ᶠ y in nhds x, fold y = signDiag x y := by
+    filter_upwards [eventually_sign hx 0, eventually_sign hx 1] with y h0 h1
+    funext j
+    fin_cases j
+    · simp [fold, signDiag_apply, h0.1]
+    · simp [fold, signDiag_apply, h1.1]
+  have hfx : fold x = signDiag x x := hev.self_of_nhds
+  have hslit : checkerboardSectorMap (signDiag x x) ∈ Complex.slitPlane := by
+    rw [← hfx, Complex.mem_slitPlane_iff]
+    right
+    simp [fold, hx 1]
+  have hK := (checkerboardSectorMap.comp (signDiag x)).hasFDerivAt (x := x)
+  have := ((Complex.hasStrictDerivAt_cpow_const (c := (checkerboardExponent : ℂ) - 1)
+    hslit).hasDerivAt.comp_hasFDerivAt x hK).const_mul (checkerboardExponent : ℂ)
+  rw [kappa', hfx, mul_smul]
+  refine this.congr_of_eventuallyEq ?_
+  filter_upwards [hev] with y hy
+  simp [kappa, hy]
+
+/-- `∂ₖu = s₂ Im(α w^{α-1} w(sₖeₖ))` near a point off the axes (`s = (sgn x₁, sgn x₂)`). -/
+private theorem eventually_gradient {x : Vec 2} (hx : ∀ i, x i ≠ 0) (k : Fin 2) :
+    coordinateDerivative k checkerboardSolution =ᶠ[𝓝 x] fun y =>
+      sgn (x 1) * (kappa y * checkerboardSectorMap (signDiag x (unitVector k))).im := by
+  filter_upwards [eventually_off_axes hx, eventually_sign hx 0, eventually_sign hx 1]
+    with y hy h0 h1
+  have hs : ∀ i, sgn (y i) = sgn (x i) := by
+    intro i
+    fin_cases i
+    exacts [sgn_eq_of_iff h0.2, sgn_eq_of_iff h1.2]
+  have hsd : signDiag y = signDiag x :=
+    ContinuousLinearMap.ext fun v => funext fun j => by simp only [signDiag_apply, hs]
+  change gradient checkerboardSolution y k = _
+  rw [gradient_checkerboardSolution hy.1 hy.2, hsd, hs 1]
+
+private theorem hasFDerivAt_coordinateDerivative {x : Vec 2} (hx : ∀ i, x i ≠ 0) (k : Fin 2) :
+    HasFDerivAt (coordinateDerivative k checkerboardSolution)
+      (sgn (x 1) • Complex.imCLM.comp (checkerboardSectorMap (signDiag x (unitVector k)) •
+        (kappa' x • checkerboardSectorMap.comp (signDiag x)))) x :=
+  ((Complex.imCLM.hasFDerivAt.comp x ((hasFDerivAt_kappa hx).mul_const _)).const_mul
+    (sgn (x 1))).congr_of_eventuallyEq (eventually_gradient hx k)
+
+/-- The second derivatives off the axes: `∂ᵢ∂ⱼu = s₂sᵢsⱼ Im(α(α-1) w^{α-2} w(eⱼ) w(eᵢ))`. -/
+private theorem hessian_checkerboardSolution {x : Vec 2} (hx : ∀ i, x i ≠ 0) (i j : Fin 2) :
+    coordinateDerivative i (coordinateDerivative j checkerboardSolution) x =
+      sgn (x 1) * sgn (x i) * sgn (x j) * (checkerboardSectorMap (unitVector j) *
+        (kappa' x * checkerboardSectorMap (unitVector i))).im := by
+  rw [coordinateDerivative, (hasFDerivAt_coordinateDerivative hx j).fderiv]
+  simp only [smul_apply, ContinuousLinearMap.comp_apply, smul_eq_mul,
+    signDiag_unitVector, map_smul, Complex.real_smul, Complex.imCLM_apply]
+  rw [show (sgn (x j) : ℂ) * checkerboardSectorMap (unitVector j) *
+      (kappa' x * ((sgn (x i) : ℂ) * checkerboardSectorMap (unitVector i))) =
+      ((sgn (x i) * sgn (x j) : ℝ) : ℂ) * (checkerboardSectorMap (unitVector j) *
+        (kappa' x * checkerboardSectorMap (unitVector i))) by push_cast; ring,
+    Complex.im_ofReal_mul]
+  ring
+
+/-- **(3.154) in every quadrant**: `∇·(ã∇u) = 0` off the axes. In `Q` this is
+`constDivFlux_checkerboardSolution`; in the other quadrants it is the same equation transported by
+the reflection `x ↦ (±x₁, ±x₂)` onto `Q`, which multiplies `∂ᵢ∂ⱼu` by `±sᵢsⱼ` and conjugates `a₂`
+to `a₁`. -/
+theorem constDivFlux_checkerboardMatrix {x : Vec 2} (h0 : x 0 ≠ 0) (h1 : x 1 ≠ 0) :
+    constDivFlux (checkerboardMatrix x) checkerboardSolution x = 0 := by
+  have hx : ∀ i, x i ≠ 0 := by intro i; fin_cases i <;> assumption
+  have hf : ∀ i, fold x i ≠ 0 := fun i => abs_ne_zero.2 (hx i)
+  have hQ := constDivFlux_checkerboardSolution (x := fold x) (abs_pos.2 h0) (abs_pos.2 h1)
+  have hs : ∀ i, sgn (fold x i) = 1 := fun i => by
+    simp [sgn, fold, (abs_nonneg (x i)).not_gt]
+  simp only [constDivFlux, Fin.sum_univ_two, hessian_checkerboardSolution hf, hs,
+    kappa'_fold, one_mul] at hQ
+  simp only [constDivFlux, Fin.sum_univ_two, hessian_checkerboardSolution hx]
+  set h00 := (checkerboardSectorMap (unitVector 0) *
+    (kappa' x * checkerboardSectorMap (unitVector 0))).im
+  set h01 := (checkerboardSectorMap (unitVector 1) *
+    (kappa' x * checkerboardSectorMap (unitVector 0))).im
+  set h10 := (checkerboardSectorMap (unitVector 0) *
+    (kappa' x * checkerboardSectorMap (unitVector 1))).im
+  set h11 := (checkerboardSectorMap (unitVector 1) *
+    (kappa' x * checkerboardSectorMap (unitVector 1))).im
+  rcases lt_or_gt_of_ne h0 with a | a <;> rcases lt_or_gt_of_ne h1 with b | b
+  · simp only [checkerboardMatrix, (mul_pos_of_neg_of_neg a b).not_gt, ite_false, sgn, a, b,
+      ite_true] at hQ ⊢
+    norm_num [checkerboardA1] at hQ ⊢
+    linear_combination -hQ
+  · simp only [checkerboardMatrix, mul_neg_of_neg_of_pos a b, ite_true, sgn, a, b.not_gt,
+      ite_false] at hQ ⊢
+    norm_num [checkerboardA1, checkerboardA2] at hQ ⊢
+    linear_combination hQ
+  · simp only [checkerboardMatrix, mul_neg_of_pos_of_neg a b, ite_true, sgn, a.not_gt, b,
+      ite_false] at hQ ⊢
+    norm_num [checkerboardA1, checkerboardA2] at hQ ⊢
+    linear_combination -hQ
+  · simp only [checkerboardMatrix, (mul_pos a b).not_gt, ite_false, sgn, a.not_gt, b.not_gt]
+      at hQ ⊢
+    norm_num [checkerboardA1] at hQ ⊢
+    linear_combination hQ
+
+private theorem norm_kappa'_le {x : Vec 2} (hx : x ≠ 0) :
+    ‖kappa' x‖ ≤ checkerboardExponent * ‖x‖ ^ (checkerboardExponent - 2) := by
+  have hα := checkerboardExponent_pos
+  have hα1 := checkerboardExponent_lt_one
+  rw [kappa', norm_mul, norm_mul,
+    show (checkerboardExponent : ℂ) - 1 - 1 = ((checkerboardExponent - 2 : ℝ) : ℂ) by
+      push_cast; ring,
+    show (checkerboardExponent : ℂ) - 1 = ((checkerboardExponent - 1 : ℝ) : ℂ) by push_cast; ring,
+    Complex.norm_cpow_real, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+    Real.norm_eq_abs, abs_of_pos hα, abs_of_neg (by linarith : checkerboardExponent - 1 < 0)]
+  have h1 : ‖checkerboardSectorMap (fold x)‖ ^ (checkerboardExponent - 2) ≤
+      ‖x‖ ^ (checkerboardExponent - 2) :=
+    Real.rpow_le_rpow_of_nonpos (norm_pos_iff.2 hx) (norm_le_norm_sectorMap x) (by linarith)
+  have h2 : 0 ≤ ‖checkerboardSectorMap (fold x)‖ ^ (checkerboardExponent - 2) := by positivity
+  nlinarith [mul_nonneg (mul_nonneg hα.le hα.le) h2, mul_le_mul_of_nonneg_left h1 hα.le]
+
+/-- `|∇²u| ≲ |x|^{α-2}` off the axes. -/
+private theorem abs_hessian_le {x : Vec 2} (hx : ∀ i, x i ≠ 0) (i j : Fin 2) :
+    |coordinateDerivative i (coordinateDerivative j checkerboardSolution) x| ≤
+      25 * checkerboardExponent * ‖x‖ ^ (checkerboardExponent - 2) := by
+  have hx0 : x ≠ 0 := fun h => hx 0 (by simp [h])
+  have hk := norm_kappa'_le hx0
+  have hW : ∀ k, ‖checkerboardSectorMap (unitVector k)‖ = 5 := fun k => by
+    simpa [signDiag_fold] using norm_sectorMap_signDiag (fold x) k
+  rw [hessian_checkerboardSolution hx, abs_mul, abs_mul, abs_mul, abs_sgn, abs_sgn, abs_sgn]
+  have := Complex.abs_im_le_norm (checkerboardSectorMap (unitVector j) *
+    (kappa' x * checkerboardSectorMap (unitVector i)))
+  rw [norm_mul, norm_mul, hW, hW] at this
+  nlinarith [norm_nonneg (kappa' x)]
+
+/-! ## The flux `ã∇u` across the axes -/
+
+private theorem eventually_checkerboardMatrix {x : Vec 2} (hx : ∀ i, x i ≠ 0) :
+    ∀ᶠ y in 𝓝 x, checkerboardMatrix y = checkerboardMatrix x := by
+  have hc : Continuous fun y : Vec 2 => y 0 * y 1 := (continuous_apply 0).mul (continuous_apply 1)
+  rcases lt_or_gt_of_ne (mul_ne_zero (hx 0) (hx 1)) with h | h
+  · filter_upwards [hc.continuousAt.eventually (gt_mem_nhds h)] with y hy
+    simp [checkerboardMatrix, h, hy]
+  · filter_upwards [hc.continuousAt.eventually (lt_mem_nhds h)] with y hy
+    simp [checkerboardMatrix, h.not_gt, hy.not_gt]
+
+/-- The conormal flux `e₁·ã∇u`, written through the reflections: `s₁s₂ (e₁·a₁∇v(a₁^{-1/2}·))` at
+the folded point. By the even reflection across `{x₁ = 0}` and the conormal condition of (3.154)
+it vanishes on `{x₁ = 0}` (`flux0_eq`, `continuous_flux0_line`). -/
+private def flux0 (y : Vec 2) : ℝ :=
+  sgn (y 0) * sgn (y 1) * conormal0 checkerboardA1
+    (fun z => checkerboardSectorHarmonic (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) z)) (fold y)
+
+/-- The normal flux `e₂·ã∇u = 10 Re(α w^{α-1})` at the folded point: by the odd reflection across
+`{x₂ = 0}` it has the same expression on both sides, so it is continuous across `{x₂ = 0}`. -/
+private def flux1 (y : Vec 2) : ℝ := 10 * (kappa y).re
+
+private theorem gradient_fold {y : Vec 2} (h0 : y 0 ≠ 0) (h1 : y 1 ≠ 0) (k : Fin 2) :
+    gradient checkerboardSolution (fold y) k =
+      (kappa y * checkerboardSectorMap (unitVector k)).im := by
+  rw [gradient_checkerboardSolution (abs_ne_zero.2 h0) (abs_ne_zero.2 h1), kappa_fold,
+    signDiag_fold]
+  simp [sgn, fold, (abs_nonneg (y 1)).not_gt]
+
+private theorem flux0_eq {y : Vec 2} (h0 : y 0 ≠ 0) (h1 : y 1 ≠ 0) :
+    (checkerboardMatrix y).mulVec (gradient checkerboardSolution y) 0 = flux0 y := by
+  have hU : ∀ k, coordinateDerivative k (fun z => checkerboardSectorHarmonic
+      (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) z)) (fold y) =
+      (kappa y * checkerboardSectorMap (unitVector k)).im := by
+    intro k
+    rw [coordinateDerivative,
+      ← (checkerboardSolution_eventuallyEq (abs_pos.2 h0) (abs_pos.2 h1)).fderiv_eq]
+    exact gradient_fold h0 h1 k
+  have hu := gradient_checkerboardSolution h0 h1
+  simp only [flux0, conormal0, Fin.sum_univ_two, hU, Matrix.mulVec, dotProduct, hu]
+  rcases lt_or_gt_of_ne h0 with a | a <;> rcases lt_or_gt_of_ne h1 with b | b
+  · simp [checkerboardMatrix, checkerboardA1, (mul_pos_of_neg_of_neg a b).not_gt, sgn, a, b,
+      signDiag_apply, unitVector, Complex.mul_im]
+    all_goals ring
+  · simp [checkerboardMatrix, checkerboardA1, checkerboardA2, mul_neg_of_neg_of_pos a b, sgn, a,
+      b.not_gt, signDiag_apply, unitVector, Complex.mul_im]
+    all_goals ring
+  · simp [checkerboardMatrix, checkerboardA1, checkerboardA2, mul_neg_of_pos_of_neg a b, sgn,
+      a.not_gt, b, signDiag_apply, unitVector, Complex.mul_im]
+    all_goals ring
+  · simp [checkerboardMatrix, checkerboardA1, (mul_pos a b).not_gt, sgn, a.not_gt, b.not_gt,
+      signDiag_apply, unitVector, Complex.mul_im]
+
+private theorem flux1_eq {y : Vec 2} (h0 : y 0 ≠ 0) (h1 : y 1 ≠ 0) :
+    (checkerboardMatrix y).mulVec (gradient checkerboardSolution y) 1 = flux1 y := by
+  have hu := gradient_checkerboardSolution h0 h1
+  simp only [flux1, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hu]
+  rcases lt_or_gt_of_ne h0 with a | a <;> rcases lt_or_gt_of_ne h1 with b | b
+  · simp [checkerboardMatrix, checkerboardA1, (mul_pos_of_neg_of_neg a b).not_gt, sgn, a, b,
+      signDiag_apply, unitVector, Complex.mul_im]
+    all_goals ring
+  · simp [checkerboardMatrix, checkerboardA2, mul_neg_of_neg_of_pos a b, sgn, a,
+      b.not_gt, signDiag_apply, unitVector, Complex.mul_im]
+    all_goals ring
+  · simp [checkerboardMatrix, checkerboardA2, mul_neg_of_pos_of_neg a b, sgn,
+      a.not_gt, b, signDiag_apply, unitVector, Complex.mul_im]
+    all_goals ring
+  · simp [checkerboardMatrix, checkerboardA1, (mul_pos a b).not_gt, sgn, a.not_gt, b.not_gt,
+      signDiag_apply, unitVector, Complex.mul_im]
+    all_goals ring
+
+private theorem hasFDerivAt_flux {x : Vec 2} (hx : ∀ i, x i ≠ 0) {G : Vec 2 → ℝ} (j : Fin 2)
+    (hG : ∀ y : Vec 2, y 0 ≠ 0 → y 1 ≠ 0 →
+      G y = (checkerboardMatrix y).mulVec (gradient checkerboardSolution y) j) :
+    HasFDerivAt G
+      (checkerboardMatrix x j 0 • fderiv ℝ (coordinateDerivative 0 checkerboardSolution) x +
+        checkerboardMatrix x j 1 • fderiv ℝ (coordinateDerivative 1 checkerboardSolution) x) x := by
+  have hd := fun k => (hasFDerivAt_coordinateDerivative hx k).differentiableAt.hasFDerivAt
+  refine (((hd 0).const_mul _).add ((hd 1).const_mul _)).congr_of_eventuallyEq ?_
+  filter_upwards [eventually_off_axes hx, eventually_checkerboardMatrix hx] with y hy hm
+  rw [hG y hy.1 hy.2, hm]
+  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, gradient]
+
+private theorem coordinateDerivative_flux {x : Vec 2} (hx : ∀ i, x i ≠ 0) {G : Vec 2 → ℝ}
+    (j : Fin 2) (hG : ∀ y : Vec 2, y 0 ≠ 0 → y 1 ≠ 0 →
+      G y = (checkerboardMatrix y).mulVec (gradient checkerboardSolution y) j) :
+    coordinateDerivative j G x =
+      checkerboardMatrix x j 0 *
+          coordinateDerivative j (coordinateDerivative 0 checkerboardSolution) x +
+        checkerboardMatrix x j 1 *
+          coordinateDerivative j (coordinateDerivative 1 checkerboardSolution) x := by
+  rw [coordinateDerivative, (hasFDerivAt_flux hx j hG).fderiv]
+  simp [coordinateDerivative]
+
+/-- The interior term: `∂₁(e₁·ã∇u) + ∂₂(e₂·ã∇u) = ∇·(ã∇u) = 0` off the axes. -/
+private theorem divergence_flux {x : Vec 2} (h0 : x 0 ≠ 0) (h1 : x 1 ≠ 0) :
+    coordinateDerivative 0 flux0 x + coordinateDerivative 1 flux1 x = 0 := by
+  have hx : ∀ i, x i ≠ 0 := by intro i; fin_cases i <;> assumption
+  rw [coordinateDerivative_flux hx 0 fun y h0 h1 => (flux0_eq h0 h1).symm,
+    coordinateDerivative_flux hx 1 fun y h0 h1 => (flux1_eq h0 h1).symm]
+  have := constDivFlux_checkerboardMatrix h0 h1
+  simp only [constDivFlux, Fin.sum_univ_two] at this
+  linarith
+
+private theorem continuousAt_kappa {x : Vec 2} (hx : x ≠ 0) : ContinuousAt kappa x := by
+  have hc : Continuous fun y => checkerboardSectorMap (fold y) :=
+    checkerboardSectorMap.continuous.comp continuous_fold
+  have hslit : checkerboardSectorMap (fold x) ∈ Complex.slitPlane := by
+    rw [Complex.mem_slitPlane_iff]
+    by_cases h : x 1 = 0
+    · left
+      have h0 : x 0 ≠ 0 := fun h0 => hx (by funext i; fin_cases i <;> simp [h0, h])
+      simp only [checkerboardSectorMap_re, fold, h, abs_zero]
+      linarith [abs_pos.2 h0]
+    · right
+      simp only [checkerboardSectorMap_im, fold]
+      exact mul_ne_zero (by norm_num) (abs_ne_zero.2 h)
+  exact continuousAt_const.mul ((continuousAt_cpow_const hslit).comp
+    (f := fun y => checkerboardSectorMap (fold y)) hc.continuousAt)
+
+private theorem continuousAt_conormal0 {y : Vec 2} (hy : 0 < y 1) :
+    ContinuousAt (conormal0 checkerboardA1
+      (fun z => checkerboardSectorHarmonic (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) z))) y := by
+  have hM : 0 < mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) y 0 +
+      3 * mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) y 1 := by
+    rw [mat2Map_apply_zero, mat2Map_apply_one]
+    linarith
+  obtain ⟨hv, hv'⟩ := checkerboardSectorHarmonic_regular hM
+  have hd := fun j => (differentiableAt_coordinateDerivative_comp_mat2 hv hv' j).continuousAt
+  unfold conormal0
+  simp only [Fin.sum_univ_two]
+  exact ((hd 0).const_mul _).add ((hd 1).const_mul _)
+
+private theorem continuous_sgn_mul {h : ℝ → ℝ} (hh : Continuous h) (h0 : h 0 = 0) :
+    Continuous fun t => sgn t * h t := by
+  refine continuous_iff_continuousAt.2 fun t => ?_
+  rcases lt_trichotomy t 0 with ht | rfl | ht
+  · have hev : (fun s => -h s) =ᶠ[𝓝 t] fun s => sgn s * h s := by
+      filter_upwards [gt_mem_nhds ht] with s hs
+      simp [sgn, hs]
+    exact hh.neg.continuousAt.congr hev
+  · rw [ContinuousAt, show sgn 0 * h 0 = 0 by simp [h0]]
+    refine squeeze_zero_norm (a := fun s => ‖h s‖) (fun s => ?_) ?_
+    · rw [norm_mul, Real.norm_eq_abs (sgn s), abs_sgn, one_mul]
+    · simpa [h0] using (hh.tendsto 0).norm
+  · have hev : h =ᶠ[𝓝 t] fun s => sgn s * h s := by
+      filter_upwards [lt_mem_nhds ht] with s hs
+      simp [sgn, hs.not_gt]
+    exact hh.continuousAt.congr hev
+
+/-- On every line `{x₂ = b}`, `b ≠ 0`, the conormal flux is continuous: it vanishes from both
+sides at `{x₁ = 0}`, by the conormal condition of (3.154) (`conormal0_checkerboardSectorHarmonic`)
+and the even reflection. -/
+private theorem continuous_flux0_line {b : ℝ} (hb : b ≠ 0) :
+    Continuous fun t => flux0 (coordLine 0 b t) := by
+  have hfl : Continuous fun t => fold (coordLine 0 b t) :=
+    continuous_fold.comp (continuous_coordLine 0 b)
+  have hc : Continuous fun t => conormal0 checkerboardA1 (fun z => checkerboardSectorHarmonic
+      (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) z)) (fold (coordLine 0 b t)) := by
+    refine continuous_iff_continuousAt.2 fun t => ?_
+    refine ContinuousAt.comp (g := conormal0 checkerboardA1 (fun z => checkerboardSectorHarmonic
+      (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) z))) ?_ hfl.continuousAt
+    exact continuousAt_conormal0 (by simpa [fold, coordLine] using hb)
+  have hz : fold (coordLine 0 b 0) = ![0, |b|] := by
+    funext k
+    fin_cases k <;> simp [fold, coordLine]
+  have e0 : ∀ t, coordLine 0 b t 0 = t := fun t => by simp [coordLine]
+  have e1 : ∀ t, coordLine 0 b t 1 = b := fun t => by simp [coordLine]
+  have heq : (fun t => flux0 (coordLine 0 b t)) = fun t => sgn t * (sgn b *
+      conormal0 checkerboardA1 (fun z => checkerboardSectorHarmonic
+        (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) z)) (fold (coordLine 0 b t))) := by
+    funext t
+    simp only [flux0, e0, e1]
+    ring
+  rw [heq]
+  refine continuous_sgn_mul (continuous_const.mul hc) ?_
+  simp only [hz, conormal0_checkerboardSectorHarmonic (abs_pos.2 hb), mul_zero]
+
+/-- On every line `{x₁ = a}`, `a ≠ 0`, the normal flux is continuous (odd reflection). -/
+private theorem continuous_flux1_line {a : ℝ} (ha : a ≠ 0) :
+    Continuous fun t => flux1 (coordLine 1 a t) := by
+  refine continuous_iff_continuousAt.2 fun t => ?_
+  have hne : coordLine 1 a t ≠ 0 := fun h => ha (by simpa [coordLine] using congrFun h 0)
+  refine ContinuousAt.comp (g := flux1) ?_ (continuous_coordLine 1 a).continuousAt
+  unfold flux1
+  exact continuousAt_const.mul (Complex.continuous_re.continuousAt.comp (continuousAt_kappa hne))
+
+private theorem measurable_sgn : Measurable sgn := by
+  unfold sgn
+  exact Measurable.ite measurableSet_Iio measurable_const measurable_const
+
+private theorem measurable_flux0 : Measurable flux0 := by
+  have hc : ∀ j, Measurable fun y : Vec 2 => coordinateDerivative j (fun z =>
+      checkerboardSectorHarmonic (mat2Map (3 / 4) (-1 / 4) (-1 / 4) (3 / 4) z)) (fold y) :=
+    fun j => (measurable_fderiv_apply_const ℝ _ _).comp continuous_fold.measurable
+  unfold flux0 conormal0
+  simp only [Fin.sum_univ_two]
+  exact ((measurable_sgn.comp (measurable_pi_apply 0)).mul
+    (measurable_sgn.comp (measurable_pi_apply 1))).mul
+    (((hc 0).const_mul _).add ((hc 1).const_mul _))
+
+private theorem measurable_flux1 : Measurable flux1 := by
+  unfold flux1 kappa
+  exact measurable_const.mul (Complex.measurable_re.comp (measurable_const.mul
+    ((checkerboardSectorMap.continuous.comp continuous_fold).measurable.pow_const _)))
+
+private theorem abs_checkerboardMatrix_le (x : Vec 2) (j k : Fin 2) :
+    |checkerboardMatrix x j k| ≤ 5 / 2 := by
+  unfold checkerboardMatrix
+  split_ifs <;> fin_cases j <;> fin_cases k <;> norm_num [checkerboardA1, checkerboardA2, abs_le]
+
+private theorem abs_matrix_comb_le (x : Vec 2) (j : Fin 2) {a b B : ℝ} (ha : |a| ≤ B)
+    (hb : |b| ≤ B) :
+    |checkerboardMatrix x j 0 * a + checkerboardMatrix x j 1 * b| ≤ 5 * B := by
+  have h0 := abs_checkerboardMatrix_le x j 0
+  have h1 := abs_checkerboardMatrix_le x j 1
+  calc _ ≤ |checkerboardMatrix x j 0 * a| + |checkerboardMatrix x j 1 * b| := abs_add_le _ _
+    _ = |checkerboardMatrix x j 0| * |a| + |checkerboardMatrix x j 1| * |b| := by
+        rw [abs_mul, abs_mul]
+    _ ≤ 5 / 2 * B + 5 / 2 * B :=
+        add_le_add (mul_le_mul h0 ha (abs_nonneg _) (by norm_num))
+          (mul_le_mul h1 hb (abs_nonneg _) (by norm_num))
+    _ = 5 * B := by ring
+
+private theorem locallyIntegrable_flux0 : LocallyIntegrable flux0 :=
+  locallyIntegrable_of_rpow_bound measurable_flux0.aestronglyMeasurable
+    (C := 5 * (10 * checkerboardExponent)) (β := 1 - checkerboardExponent)
+    (by linarith [checkerboardExponent_pos]) fun x h0 h1 => by
+      rw [← flux0_eq h0 h1, neg_sub, mul_assoc 5]
+      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, gradient] using
+        abs_matrix_comb_le x 0 (abs_gradient_le h0 h1 0) (abs_gradient_le h0 h1 1)
+
+private theorem locallyIntegrable_flux1 : LocallyIntegrable flux1 :=
+  locallyIntegrable_of_rpow_bound measurable_flux1.aestronglyMeasurable
+    (C := 10 * checkerboardExponent) (β := 1 - checkerboardExponent)
+    (by linarith [checkerboardExponent_pos]) fun x h0 h1 => by
+      have hx : x ≠ 0 := fun h => h0 (by simp [h])
+      have := norm_kappa_le hx
+      have := Complex.abs_re_le_norm (kappa x)
+      rw [neg_sub, flux1, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 10)]
+      nlinarith
+
+private theorem locallyIntegrable_coordinateDerivative_flux {G : Vec 2 → ℝ} (j : Fin 2)
+    (hG : ∀ y : Vec 2, y 0 ≠ 0 → y 1 ≠ 0 →
+      G y = (checkerboardMatrix y).mulVec (gradient checkerboardSolution y) j) :
+    LocallyIntegrable fun x => coordinateDerivative j G x :=
+  locallyIntegrable_of_rpow_bound (measurable_fderiv_apply_const ℝ _ _).aestronglyMeasurable
+    (C := 5 * (25 * checkerboardExponent)) (β := 2 - checkerboardExponent)
+    (by linarith [checkerboardExponent_pos]) fun x h0 h1 => by
+      have hx : ∀ i, x i ≠ 0 := by intro i; fin_cases i <;> assumption
+      rw [coordinateDerivative_flux hx j hG, neg_sub, mul_assoc 5]
+      exact abs_matrix_comb_le x j (abs_hessian_le hx j 0) (abs_hessian_le hx j 1)
 
 /-! ## The weak equation -/
 
@@ -1143,22 +1503,41 @@ theorem hasWeakGradient_checkerboardSolution (U : Set (Vec 2)) :
     (fun _ h0 h1 => (differentiableAt_checkerboardSolution h0 h1).differentiableAt)
     locallyIntegrable_gradient_checkerboardSolution
 
-/-- **`-∇·(ã∇u) = 0` weakly** in every `U`, across the axes: a fill (the book: "symmetry"), by the
-stream function, `checkerboard_flux` and integration by parts off the axes. -/
+/-- **`-∇·(ã∇u) = 0` weakly** in every `U`, across the axes (the book: "by symmetry"). On almost
+every coordinate line, integration by parts on each side of the axis it crosses: the interior
+term is `∇·(ã∇u) = 0` (`constDivFlux_checkerboardMatrix`, (3.154) in each quadrant); on
+`{x₁ = 0}` the conormal flux vanishes from both sides (the conormal condition of (3.154) and the
+even reflection, `continuous_flux0_line`); on `{x₂ = 0}` the normal flux is continuous (the odd
+reflection, `continuous_flux1_line`), so the boundary terms cancel. `u` itself is continuous (the
+Dirichlet condition of (3.154)), which gives its weak gradient. The terms are integrable since
+`|ã∇u| ≲ |x|^{α-1}` and `|∇(ã∇u)| ≲ |x|^{α-2}`, `α > 0`. -/
 theorem hasWeakDivergence_checkerboardSolution (U : Set (Vec 2)) :
     HasWeakDivergence U (fun x => (checkerboardMatrix x).mulVec (gradient checkerboardSolution x))
       (fun _ => 0) := by
-  have hψg := locallyIntegrable_gradient_checkerboardStream
-  have hflux : ∀ᵐ x : Vec 2, (checkerboardMatrix x).mulVec (gradient checkerboardSolution x) =
-      ![gradient checkerboardStream x 1, -gradient checkerboardStream x 0] := by
-    filter_upwards [ae_off_axes] with x hx using checkerboard_flux hx.1 hx.2
+  have hF : ∀ᵐ x : Vec 2, (checkerboardMatrix x).mulVec (gradient checkerboardSolution x) =
+      ![flux0 x, flux1 x] := by
+    filter_upwards [ae_off_axes] with x hx
+    funext j
+    fin_cases j
+    · simpa using flux0_eq hx.1 hx.2
+    · simpa using flux1_eq hx.1 hx.2
+  have hG0 : ∀ y : Vec 2, y 0 ≠ 0 → y 1 ≠ 0 →
+      flux0 y = (checkerboardMatrix y).mulVec (gradient checkerboardSolution y) 0 :=
+    fun _ h0 h1 => (flux0_eq h0 h1).symm
+  have hG1 : ∀ y : Vec 2, y 0 ≠ 0 → y 1 ≠ 0 →
+      flux1 y = (checkerboardMatrix y).mulVec (gradient checkerboardSolution y) 1 :=
+    fun _ h0 h1 => (flux1_eq h0 h1).symm
+  have hdiff : ∀ {G : Vec 2 → ℝ} (j : Fin 2), (∀ y : Vec 2, y 0 ≠ 0 → y 1 ≠ 0 →
+      G y = (checkerboardMatrix y).mulVec (gradient checkerboardSolution y) j) →
+      ∀ x : Vec 2, x 0 ≠ 0 → x 1 ≠ 0 → DifferentiableAt ℝ G x := fun j hG x h0 h1 =>
+    (hasFDerivAt_flux (x := x) (by intro i; fin_cases i <;> assumption) j hG).differentiableAt
   refine ⟨fun i => ?_, (locallyIntegrable_const 0).locallyIntegrableOn U, fun φ hφ => ?_⟩
   · fin_cases i
-    · refine ((hψg 1).congr ?_).locallyIntegrableOn U
-      filter_upwards [hflux] with x hx
+    · refine (locallyIntegrable_flux0.congr ?_).locallyIntegrableOn U
+      filter_upwards [hF] with x hx
       simp [hx]
-    · refine ((hψg 0).neg.congr ?_).locallyIntegrableOn U
-      filter_upwards [hflux] with x hx
+    · refine (locallyIntegrable_flux1.congr ?_).locallyIntegrableOn U
+      filter_upwards [hF] with x hx
       simp [hx]
   · have hz : ∀ x ∉ U, dot ((checkerboardMatrix x).mulVec (gradient checkerboardSolution x))
         (gradient φ x) = 0 := by
@@ -1167,14 +1546,33 @@ theorem hasWeakDivergence_checkerboardSolution (U : Set (Vec 2)) :
       simp [dot, gradient, coordinateDerivative, fderiv_of_notMem_tsupport (𝕜 := ℝ) this]
     rw [setIntegral_eq_integral_of_forall_compl_eq_zero hz]
     simp only [zero_mul, integral_zero, neg_zero]
-    rw [integral_congr_ae (g := fun x => gradient checkerboardStream x 1 *
-      coordinateDerivative 0 φ x - gradient checkerboardStream x 0 * coordinateDerivative 1 φ x)]
-    · exact integral_rotGradient_off_axes continuous_checkerboardStream
-        (fun _ h0 h1 => (hasFDerivAt_checkerboardStream h0 h1).differentiableAt) hψg hφ.1 hφ.2.1
-    · filter_upwards [hflux] with x hx
+    have hT : IsSpatialTest univ φ := ⟨hφ.1, hφ.2.1, subset_univ _⟩
+    have d0 := isSpatialTest_coordinateDerivative hT 0
+    have d1 := isSpatialTest_coordinateDerivative hT 1
+    have i0 : Integrable fun x => flux0 x * coordinateDerivative 0 φ x :=
+      locallyIntegrable_flux0.integrable_smul_right_of_hasCompactSupport d0.1.continuous d0.2.1
+    have i1 : Integrable fun x => flux1 x * coordinateDerivative 1 φ x :=
+      locallyIntegrable_flux1.integrable_smul_right_of_hasCompactSupport d1.1.continuous d1.2.1
+    have l0 := locallyIntegrable_coordinateDerivative_flux 0 hG0
+    have l1 := locallyIntegrable_coordinateDerivative_flux 1 hG1
+    have j0 : Integrable fun x => coordinateDerivative 0 flux0 x * φ x :=
+      l0.integrable_smul_right_of_hasCompactSupport hφ.1.continuous hφ.2.1
+    have j1 : Integrable fun x => coordinateDerivative 1 flux1 x * φ x :=
+      l1.integrable_smul_right_of_hasCompactSupport hφ.1.continuous hφ.2.1
+    rw [integral_congr_ae (g := fun x => flux0 x * coordinateDerivative 0 φ x +
+      flux1 x * coordinateDerivative 1 φ x)]
+    · rw [integral_add i0 i1,
+        integral_mul_coordinateDerivative_of_lines 0 locallyIntegrable_flux0
+          (fun _ hc => continuous_flux0_line hc) (hdiff 0 hG0) l0 hφ.1 hφ.2.1,
+        integral_mul_coordinateDerivative_of_lines 1 locallyIntegrable_flux1
+          (fun _ hc => continuous_flux1_line hc) (hdiff 1 hG1) l1 hφ.1 hφ.2.1,
+        ← neg_add, ← integral_add j0 j1, neg_eq_zero]
+      refine integral_eq_zero_of_ae ?_
+      filter_upwards [ae_off_axes] with x hx
+      rw [Pi.zero_apply, ← add_mul, divergence_flux hx.1 hx.2, zero_mul]
+    · filter_upwards [hF] with x hx
       rw [hx]
       simp [dot, Fin.sum_univ_two, gradient]
-      ring
 
 /-! ## Homogeneity and nontriviality -/
 
