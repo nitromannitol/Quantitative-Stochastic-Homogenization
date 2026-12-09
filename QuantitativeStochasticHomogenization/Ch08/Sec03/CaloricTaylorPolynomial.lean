@@ -24,14 +24,20 @@ Taylor polynomial of degree `j` at `0` (`PDE.taylorPoly`).
   (`laplacian_eval_taylorPoly_add_two`, the computation of `TaylorHarmonic` without the harmonic
   hypothesis).
 * **Time derivatives.** `∂ₜ` commutes with the spatial Laplacian on an open set where the function
-  is smooth (`parTimeDeriv_spaceLaplacian`), so for a caloric function `Δ ∂ₜᵐ v = ∂ₜᵐ⁺¹ v`
-  (`spaceLaplacian_timeDerivIter_of_caloric`), that is `Δ g_m = g_{m+1}`.
+  is smooth (`parTimeDeriv_spaceLaplacian`, `spaceLaplacian_timeDerivIter`).
 * **The polynomial.** `parabolicTaylorPoly v k` is `P`, with the variable `none` as time; its
   parabolic degree is at most `k` (`parabolicTaylorPoly_degree_le`).
-* **Caloricity.** `∂ₜP = ∑_{m} (tᵐ/m!) π_{k-2m-2} g_{m+1} = ΔP`, by
-  `Δ π_{k-2m} g_m = π_{k-2m-2} g_{m+1}` when `2(m + 1) ≤ k` and `Δ π_{k-2m} g_m = 0` for the last term (`parabolicTaylorPoly_caloric`).
 * **The remainder.** Taylor's formula in time to order `⌊k/2⌋` with the Lagrange remainder, then in
   space to order `k - 2m` for each `g_m` (`abs_sub_parabolicTaylorPoly_le`).
+* **Caloricity, by the blow-up of the hint of Exercise 8.10** (AKM 19733-19735: "Take p to be the
+  kth (parabolic) order Taylor polynomial to w at (0, 0) and use a blow-up argument to show that p
+  is a-caloric"). The derivatives of `P = P_k(v)` are the parabolic Taylor polynomials of the
+  derivatives, `∂ₜP_k(v) = P_{k-2}(∂ₜv)` and `ΔP_k(v) = P_{k-2}(Δv)` (filled gap), so the remainder
+  applied to `∂ₜv` and `Δv` and the equation `∂ₜv = Δv` give `|(∂ₜ - Δ)P| ≤ C s^{k-1}` on `Q_s`.
+  `(∂ₜ - Δ)P` is a polynomial of parabolic degree at most `k - 2`; rescaled by
+  `(x, t) ↦ (λx, λ²t)`, its homogeneous parts are `O(λ^{k-1})`, so they vanish as `λ → 0`
+  (`polynomial_eq_zero_of_abs_eval_le`, `parabolicForm_eq_zero_of_nonpos`), and `P` is caloric
+  (`parabolicTaylorPoly_caloric`). For `k ≤ 1`, `P` is affine in space and constant in time.
 -/
 
 open Set Filter Topology
@@ -151,8 +157,8 @@ theorem laplacian_diag_iteratedFDeriv_add_two {U : Set (Vec d)} (hU : IsOpen U) 
       secondDeriv_diag _ (isSymm_iteratedFDeriv_of_contDiffOn hU hg h0 (i + 2)) x a,
     ← Finset.mul_sum, ← Finset.mul_sum, sum_iteratedFDeriv_snoc_snoc_eq hU hg h0 i x]
 
-/-- **`Δ π_{j+2} g = π_j Δg`**: the Laplacian of the Taylor polynomial of degree `j + 2` of a function
-smooth near `0` is the Taylor polynomial of degree `j` of its Laplacian. -/
+/-- **`Δ π_{j+2} g = π_j Δg`**: the Laplacian of the Taylor polynomial of degree `j + 2` of a
+function smooth near `0` is the Taylor polynomial of degree `j` of its Laplacian. -/
 theorem laplacian_eval_taylorPoly_add_two {U : Set (Vec d)} (hU : IsOpen U) {g : Vec d → ℝ}
     (hg : ContDiffOn ℝ (⊤ : ℕ∞) g U) (h0 : (0 : Vec d) ∈ U) (j : ℕ) (x : Vec d) :
     PDE.euclideanCoordLaplacian (fun y => MvPolynomial.eval y (PDE.taylorPoly g (j + 2))) x =
@@ -344,14 +350,6 @@ theorem spaceLaplacian_timeDerivIter (hN : IsOpen N) (m : ℕ) :
     rw [ih (contDiffOn_parTimeDeriv hN hF) hz]
     exact timeDerivIter_eqOn hN m (fun w hw => (parTimeDeriv_spaceLaplacian hN hF hw).symm) hz
 
-/-- **For a caloric function, `Δ ∂ₜᵐ v = ∂ₜᵐ⁺¹ v`.** -/
-theorem spaceLaplacian_timeDerivIter_of_caloric (hN : IsOpen N) {F : Vec d × ℝ → ℝ}
-    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F N) (hcal : ∀ z ∈ N, PDE.parTimeDeriv F z = spaceLaplacian F z)
-    (m : ℕ) : EqOn (spaceLaplacian (timeDerivIter m F)) (timeDerivIter (m + 1) F) N := by
-  intro z hz
-  rw [spaceLaplacian_timeDerivIter hN m hF hz]
-  exact timeDerivIter_eqOn hN m (fun w hw => (hcal w hw).symm) hz
-
 /-! ## The parabolic Taylor polynomial -/
 
 /-- The `m`-th time derivative at time `0`, `g_m = ∂ₜᵐ v(·, 0)`. -/
@@ -413,7 +411,7 @@ theorem parabolicTaylorPoly_degree_le (v : Vec d × ℝ → ℝ) (k : ℕ) :
     (MvPolynomial.rename some (spaceCoeffPoly v k m))
   exact h3.trans (by omega)
 
-/-! ## Caloricity of the parabolic Taylor polynomial -/
+/-! ## Helpers for the spatial Taylor polynomials -/
 
 /-- The Laplacian of a Taylor polynomial of degree at most `1` vanishes. -/
 theorem laplacian_eval_taylorPoly_of_le_one {U : Set (Vec d)} (hU : IsOpen U) {g : Vec d → ℝ}
@@ -447,24 +445,6 @@ theorem zero_mem_ball_nine_sixteenths : (0 : Vec d) ∈ ball (0 : Vec d) (9 / 16
   unfold euclideanNorm euclideanSq dot
   simp
 
-/-- **`Δ π_{k-2m} g_m = π_{k-2m-2} g_{m+1}`** for a caloric function, when `2(m + 1) ≤ k`. -/
-theorem laplacian_eval_spaceCoeffPoly {v : Vec d × ℝ → ℝ}
-    (hv : ContDiffOn ℝ (⊤ : ℕ∞) v (caloricUnitCutoffNeighborhood d))
-    (hcal : ∀ z ∈ caloricUnitCutoffNeighborhood d, PDE.parTimeDeriv v z = spaceLaplacian v z)
-    {k m : ℕ} (hm : 2 * (m + 1) ≤ k) (x : Vec d) :
-    PDE.euclideanCoordLaplacian (fun y => MvPolynomial.eval y (spaceCoeffPoly v k m)) x =
-      MvPolynomial.eval x (spaceCoeffPoly v k (m + 1)) := by
-  have hk : k - 2 * m = k - 2 * (m + 1) + 2 := by omega
-  have hL : PDE.euclideanCoordLaplacian (timeCoeff v m) =ᶠ[𝓝 0] timeCoeff v (m + 1) := by
-    filter_upwards [(isOpen_centredBall (9 / 16 : ℝ)).mem_nhds zero_mem_ball_nine_sixteenths]
-      with y hy
-    have hyN : (y, (0 : ℝ)) ∈ caloricUnitCutoffNeighborhood d := ⟨hy, by norm_num, by norm_num⟩
-    exact spaceLaplacian_timeDerivIter_of_caloric (isOpen_caloricUnitCutoffNeighborhood d) hv
-      hcal m hyN
-  unfold spaceCoeffPoly
-  rw [hk, laplacian_eval_taylorPoly_add_two (isOpen_centredBall _) (timeCoeff_contDiffOn hv m)
-    zero_mem_ball_nine_sixteenths, taylorPoly_congr hL]
-
 /-- **`Δ π_{k-2m} g_m = 0`** when `k ≤ 2m + 1`. -/
 theorem laplacian_eval_spaceCoeffPoly_top {v : Vec d × ℝ → ℝ}
     (hv : ContDiffOn ℝ (⊤ : ℕ∞) v (caloricUnitCutoffNeighborhood d)) {k m : ℕ}
@@ -479,49 +459,6 @@ theorem parTimeDeriv_eq_deriv_slice {F : Vec d × ℝ → ℝ} (hF : ContDiff �
   have hpath : HasDerivAt (fun r : ℝ => (z.1, r)) (0, 1) z.2 :=
     (hasDerivAt_const z.2 z.1).prodMk (hasDerivAt_id z.2)
   exact ((hF.differentiable (by norm_num) z).hasFDerivAt.comp_hasDerivAt z.2 hpath).deriv.symm
-
-/-- **The parabolic Taylor polynomial of a caloric function is caloric.** -/
-theorem parabolicTaylorPoly_caloric {v : Vec d × ℝ → ℝ}
-    (hv : ContDiffOn ℝ (⊤ : ℕ∞) v (caloricUnitCutoffNeighborhood d))
-    (hcal : ∀ z ∈ caloricUnitCutoffNeighborhood d, PDE.parTimeDeriv v z = spaceLaplacian v z)
-    (k : ℕ) (z : Vec d × ℝ) :
-    PDE.parTimeDeriv (fun w => MvPolynomial.eval (fun i => i.elim w.2 w.1)
-        (parabolicTaylorPoly v k)) z =
-      ∑ i, PDE.euclideanCoordSecondDeriv i i
-        (fun y => MvPolynomial.eval (fun i => i.elim z.2 y) (parabolicTaylorPoly v k)) z.1 := by
-  set n := k / 2 with hn
-  set Q : ℕ → Vec d → ℝ := fun m y => MvPolynomial.eval y (spaceCoeffPoly v k m) with hQ
-  have hF : (fun w : Vec d × ℝ => MvPolynomial.eval (fun i => i.elim w.2 w.1)
-      (parabolicTaylorPoly v k)) =
-      fun w => ∑ m ∈ Finset.range (n + 1), (m.factorial : ℝ)⁻¹ * w.2 ^ m * Q m w.1 :=
-    funext fun w => eval_parabolicTaylorPoly v k w.1 w.2
-  have hFc : ContDiff ℝ 1
-      (fun w : Vec d × ℝ => ∑ m ∈ Finset.range (n + 1), (m.factorial : ℝ)⁻¹ * w.2 ^ m * Q m w.1) :=
-    ContDiff.sum fun m _ => (contDiff_const.mul (contDiff_snd.pow m)).mul
-      ((PDE.contDiff_eval_mvPolynomial _).comp contDiff_fst)
-  have hG : (fun y => MvPolynomial.eval (fun i => i.elim z.2 y) (parabolicTaylorPoly v k)) =
-      fun y => ∑ m ∈ Finset.range (n + 1), ((m.factorial : ℝ)⁻¹ * z.2 ^ m) * Q m y :=
-    funext fun y => eval_parabolicTaylorPoly v k y z.2
-  have hd : HasDerivAt (fun r : ℝ => ∑ m ∈ Finset.range (n + 1),
-      (m.factorial : ℝ)⁻¹ * r ^ m * Q m z.1)
-      (∑ m ∈ Finset.range (n + 1), (m.factorial : ℝ)⁻¹ * ((m : ℝ) * z.2 ^ (m - 1)) * Q m z.1)
-      z.2 :=
-    HasDerivAt.fun_sum fun m _ => ((hasDerivAt_pow m z.2).const_mul _).mul_const _
-  change _ = PDE.euclideanCoordLaplacian
-    (fun y => MvPolynomial.eval (fun i => i.elim z.2 y) (parabolicTaylorPoly v k)) z.1
-  rw [hF, parTimeDeriv_eq_deriv_slice hFc z, hG,
-    laplacian_sum_const_mul _ _ (fun m => PDE.contDiff_eval_mvPolynomial _) z.1]
-  refine hd.deriv.trans ?_
-  rw [Finset.sum_range_succ', Finset.sum_range_succ,
-    laplacian_eval_spaceCoeffPoly_top hv (by omega) z.1]
-  simp only [Nat.cast_zero, zero_mul, mul_zero, add_zero]
-  refine Finset.sum_congr rfl fun m hm => ?_
-  have hm' : 2 * (m + 1) ≤ k := by have := Finset.mem_range.mp hm; omega
-  rw [laplacian_eval_spaceCoeffPoly hv hcal hm' z.1, Nat.add_sub_cancel, Nat.factorial_succ]
-  have hf : (m.factorial : ℝ) ≠ 0 := by positivity
-  push_cast
-  field_simp
-  rfl
 
 /-! ## The remainder -/
 
@@ -713,6 +650,390 @@ theorem abs_sub_parabolicTaylorPoly_le {k : ℕ} {M : ℝ} {v : Vec d × ℝ →
   have hsum := (abs_add_le _ _).trans (add_le_add (htime.trans hA) hC)
   nlinarith
 
+/-! ## Caloricity of the parabolic Taylor polynomial, by blow-up -/
+
+/-- The spatial Laplacian of a smooth function is smooth. -/
+theorem contDiffOn_spaceLaplacian (hN : IsOpen N) {F : Vec d × ℝ → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F N) : ContDiffOn ℝ (⊤ : ℕ∞) (spaceLaplacian F) N := by
+  have h2 : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ (fderiv ℝ F)) N :=
+    ((contDiffOn_infty_iff_fderiv_of_isOpen hN).mp
+      ((contDiffOn_infty_iff_fderiv_of_isOpen hN).mp hF).2).2
+  have hS : ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ∑ i : Fin d,
+      fderiv ℝ (fderiv ℝ F) z (spaceBasis i) (spaceBasis i)) N :=
+    ContDiffOn.sum fun i _ => (h2.clm_apply contDiffOn_const).clm_apply contDiffOn_const
+  exact hS.congr fun z hz => spaceLaplacian_eq hN hF hz
+
+private theorem norm_basisVec_le_one (i : Fin d) : ‖(PDE.basisVec i : Vec d)‖ ≤ 1 :=
+  (pi_norm_le_iff_of_nonneg zero_le_one).2 fun j => by
+    rw [PDE.basisVec_apply]
+    split_ifs <;> simp
+
+/-- `‖Dʲ(Δg)(y)‖ ≤ d ‖Dʲ⁺² g(y)‖` for `g` smooth near `y`. -/
+theorem norm_iteratedFDeriv_laplacian_le {U : Set (Vec d)} (hU : IsOpen U) {g : Vec d → ℝ}
+    (hg : ContDiffOn ℝ (⊤ : ℕ∞) g U) {y : Vec d} (hy : y ∈ U) (j : ℕ) :
+    ‖iteratedFDeriv ℝ j (PDE.euclideanCoordLaplacian g) y‖ ≤
+      (d : ℝ) * ‖iteratedFDeriv ℝ (j + 2) g y‖ := by
+  obtain ⟨L, hL⟩ : ∃ L : (Vec d →L[ℝ] Vec d →L[ℝ] ℝ) →L[ℝ] ℝ,
+      L = ∑ i : Fin d, (ContinuousLinearMap.apply ℝ ℝ (PDE.basisVec i)).comp
+        (ContinuousLinearMap.apply ℝ (Vec d →L[ℝ] ℝ) (PDE.basisVec i)) := ⟨_, rfl⟩
+  have hLapp : ∀ T : Vec d →L[ℝ] Vec d →L[ℝ] ℝ,
+      L T = ∑ i : Fin d, T (PDE.basisVec i) (PDE.basisVec i) := fun T => by
+    rw [hL]; simp
+  have hgy : ContDiffAt ℝ (⊤ : ℕ∞) g y := hg.contDiffAt (hU.mem_nhds hy)
+  have hf2 : ContDiffAt ℝ (⊤ : ℕ∞) (fderiv ℝ (fderiv ℝ g)) y :=
+    (hgy.fderiv_right (m := (⊤ : ℕ∞)) (by simp)).fderiv_right (m := (⊤ : ℕ∞)) (by simp)
+  have hcomp : iteratedFDeriv ℝ j (⇑L ∘ fderiv ℝ (fderiv ℝ g)) y =
+      L.compContinuousMultilinearMap (iteratedFDeriv ℝ j (fderiv ℝ (fderiv ℝ g)) y) :=
+    L.iteratedFDeriv_comp_left hf2 (i := j) (by exact_mod_cast le_top)
+  have hLf : (⇑L ∘ fderiv ℝ (fderiv ℝ g)) =ᶠ[𝓝 y] PDE.euclideanCoordLaplacian g := by
+    filter_upwards [hU.mem_nhds hy] with w hw
+    rw [Function.comp_apply, hLapp, PDE.euclideanCoordLaplacian]
+    exact Finset.sum_congr rfl fun i _ =>
+      (secondDeriv_eq_fderiv_fderiv_of_contDiffAt (hg.contDiffAt (hU.mem_nhds hw)) i).symm
+  rw [← (hLf.iteratedFDeriv ℝ j).eq_of_nhds, hcomp]
+  set A := iteratedFDeriv ℝ j (fderiv ℝ (fderiv ℝ g)) y with hAdef
+  have hAn : ‖A‖ = ‖iteratedFDeriv ℝ (j + 2) g y‖ := by
+    rw [hAdef, norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_fderiv]
+  rw [← hAn]
+  refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun u => ?_
+  rw [ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply, hLapp]
+  calc ‖∑ i : Fin d, A u (PDE.basisVec i) (PDE.basisVec i)‖
+      ≤ ∑ i : Fin d, ‖A u (PDE.basisVec i) (PDE.basisVec i)‖ := norm_sum_le _ _
+    _ ≤ ∑ _i : Fin d, ‖A u‖ := Finset.sum_le_sum fun i _ => by
+        have hb := norm_basisVec_le_one (d := d) i
+        calc ‖A u (PDE.basisVec i) (PDE.basisVec i)‖
+            ≤ ‖A u (PDE.basisVec i)‖ * ‖(PDE.basisVec i : Vec d)‖ := (A u _).le_opNorm _
+          _ ≤ ‖A u‖ * ‖(PDE.basisVec i : Vec d)‖ * ‖(PDE.basisVec i : Vec d)‖ :=
+              mul_le_mul_of_nonneg_right ((A u).le_opNorm _) (norm_nonneg _)
+          _ ≤ ‖A u‖ * 1 * 1 := by gcongr
+          _ = ‖A u‖ := by ring
+    _ = d * ‖A u‖ := by simp
+    _ ≤ d * (‖A‖ * ∏ k, ‖u k‖) := mul_le_mul_of_nonneg_left (A.le_opNorm u) (Nat.cast_nonneg d)
+    _ = d * ‖A‖ * ∏ k, ‖u k‖ := by ring
+
+/-- The time derivative of `P_k(v)`, term by term. -/
+theorem parTimeDeriv_eval_parabolicTaylorPoly_eq_sum (v : Vec d × ℝ → ℝ) (k : ℕ)
+    (z : Vec d × ℝ) :
+    PDE.parTimeDeriv (fun w => MvPolynomial.eval (fun i => i.elim w.2 w.1)
+        (parabolicTaylorPoly v k)) z =
+      ∑ m ∈ Finset.range (k / 2), (m.factorial : ℝ)⁻¹ * z.2 ^ m *
+        MvPolynomial.eval z.1 (spaceCoeffPoly v k (m + 1)) := by
+  have hF : (fun w : Vec d × ℝ => MvPolynomial.eval (fun i => i.elim w.2 w.1)
+      (parabolicTaylorPoly v k)) =
+      fun w => ∑ m ∈ Finset.range (k / 2 + 1), (m.factorial : ℝ)⁻¹ * w.2 ^ m *
+        MvPolynomial.eval w.1 (spaceCoeffPoly v k m) :=
+    funext fun w => eval_parabolicTaylorPoly v k w.1 w.2
+  have hFc : ContDiff ℝ 1 (fun w : Vec d × ℝ => ∑ m ∈ Finset.range (k / 2 + 1),
+      (m.factorial : ℝ)⁻¹ * w.2 ^ m * MvPolynomial.eval w.1 (spaceCoeffPoly v k m)) :=
+    ContDiff.sum fun m _ => (contDiff_const.mul (contDiff_snd.pow m)).mul
+      ((PDE.contDiff_eval_mvPolynomial _).comp contDiff_fst)
+  have hd : HasDerivAt (fun r : ℝ => ∑ m ∈ Finset.range (k / 2 + 1),
+      (m.factorial : ℝ)⁻¹ * r ^ m * MvPolynomial.eval z.1 (spaceCoeffPoly v k m))
+      (∑ m ∈ Finset.range (k / 2 + 1), (m.factorial : ℝ)⁻¹ * ((m : ℝ) * z.2 ^ (m - 1)) *
+        MvPolynomial.eval z.1 (spaceCoeffPoly v k m)) z.2 :=
+    HasDerivAt.fun_sum fun m _ => ((hasDerivAt_pow m z.2).const_mul _).mul_const _
+  rw [hF, parTimeDeriv_eq_deriv_slice hFc z]
+  refine hd.deriv.trans ?_
+  rw [Finset.sum_range_succ']
+  simp only [Nat.cast_zero, zero_mul, mul_zero, add_zero]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
+  have hf : (m.factorial : ℝ) ≠ 0 := by positivity
+  field_simp
+
+/-- **`∂ₜ P_{K+2}(v) = P_K(∂ₜ v)`**: the time derivative of the parabolic Taylor polynomial is the
+parabolic Taylor polynomial of the time derivative. -/
+theorem parTimeDeriv_eval_parabolicTaylorPoly (v : Vec d × ℝ → ℝ) (K : ℕ) (z : Vec d × ℝ) :
+    PDE.parTimeDeriv (fun w => MvPolynomial.eval (fun i => i.elim w.2 w.1)
+        (parabolicTaylorPoly v (K + 2))) z =
+      MvPolynomial.eval (fun i => i.elim z.2 z.1)
+        (parabolicTaylorPoly (PDE.parTimeDeriv v) K) := by
+  rw [parTimeDeriv_eval_parabolicTaylorPoly_eq_sum, eval_parabolicTaylorPoly,
+    show (K + 2) / 2 = K / 2 + 1 by omega]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  congr 2
+  unfold spaceCoeffPoly
+  rw [show K + 2 - 2 * (m + 1) = K - 2 * m by omega]
+  rfl
+
+/-- **`Δ P_{K+2}(v) = P_K(Δv)`**: the spatial Laplacian of the parabolic Taylor polynomial is the
+parabolic Taylor polynomial of the spatial Laplacian. -/
+theorem laplacian_eval_parabolicTaylorPoly {v : Vec d × ℝ → ℝ}
+    (hv : ContDiffOn ℝ (⊤ : ℕ∞) v (caloricUnitCutoffNeighborhood d)) (K : ℕ) (z : Vec d × ℝ) :
+    ∑ i, PDE.euclideanCoordSecondDeriv i i
+        (fun y => MvPolynomial.eval (fun i => i.elim z.2 y) (parabolicTaylorPoly v (K + 2))) z.1 =
+      MvPolynomial.eval (fun i => i.elim z.2 z.1)
+        (parabolicTaylorPoly (spaceLaplacian v) K) := by
+  have hG : (fun y => MvPolynomial.eval (fun i => i.elim z.2 y)
+      (parabolicTaylorPoly v (K + 2))) =
+      fun y => ∑ m ∈ Finset.range ((K + 2) / 2 + 1), ((m.factorial : ℝ)⁻¹ * z.2 ^ m) *
+        MvPolynomial.eval y (spaceCoeffPoly v (K + 2) m) :=
+    funext fun y => eval_parabolicTaylorPoly v (K + 2) y z.2
+  change PDE.euclideanCoordLaplacian
+    (fun y => MvPolynomial.eval (fun i => i.elim z.2 y) (parabolicTaylorPoly v (K + 2))) z.1 = _
+  rw [hG, laplacian_sum_const_mul _ _ (fun m => PDE.contDiff_eval_mvPolynomial _) z.1,
+    Finset.sum_range_succ, laplacian_eval_spaceCoeffPoly_top hv (by omega) z.1, mul_zero,
+    add_zero, eval_parabolicTaylorPoly, show (K + 2) / 2 = K / 2 + 1 by omega]
+  refine Finset.sum_congr rfl fun m hm => ?_
+  have hm' : 2 * m ≤ K := by have := Finset.mem_range.mp hm; omega
+  congr 1
+  have hL : PDE.euclideanCoordLaplacian (timeCoeff v m) =ᶠ[𝓝 0]
+      timeCoeff (spaceLaplacian v) m := by
+    filter_upwards [(isOpen_centredBall (9 / 16 : ℝ)).mem_nhds zero_mem_ball_nine_sixteenths]
+      with y hy
+    have hyN : (y, (0 : ℝ)) ∈ caloricUnitCutoffNeighborhood d := ⟨hy, by norm_num, by norm_num⟩
+    exact spaceLaplacian_timeDerivIter (isOpen_caloricUnitCutoffNeighborhood d) m hv hyN
+  unfold spaceCoeffPoly
+  rw [show K + 2 - 2 * m = K - 2 * m + 2 by omega, laplacian_eval_taylorPoly_add_two
+    (isOpen_centredBall _) (timeCoeff_contDiffOn hv m) zero_mem_ball_nine_sixteenths,
+    taylorPoly_congr hL]
+
+private theorem eval_zero_eq_zero_of_abs_le {p : Polynomial ℝ} {n : ℕ} {ε₀ C : ℝ}
+    (hε₀ : 0 < ε₀) (h : ∀ ε ∈ Ioc 0 ε₀, |p.eval ε| ≤ C * ε ^ (n + 1)) : p.eval 0 = 0 := by
+  have h1 : Tendsto (fun ε => |p.eval ε|) (𝓝[>] 0) (𝓝 |p.eval 0|) :=
+    ((continuous_abs.comp p.continuous).tendsto 0).mono_left nhdsWithin_le_nhds
+  have h2 : Tendsto (fun ε : ℝ => C * ε ^ (n + 1)) (𝓝[>] 0) (𝓝 0) := by
+    have h := (continuous_const.mul (continuous_pow (n + 1))).tendsto (0 : ℝ) (f := fun ε : ℝ =>
+      C * ε ^ (n + 1))
+    rw [zero_pow (Nat.succ_ne_zero n), mul_zero] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), |p.eval ε| ≤ C * ε ^ (n + 1) := by
+    filter_upwards [Ioo_mem_nhdsGT hε₀] with ε hε using h ε ⟨hε.1, hε.2.le⟩
+  exact abs_eq_zero.mp (le_antisymm (le_of_tendsto_of_tendsto h1 h2 hev) (abs_nonneg _))
+
+/-- **Blow-up in one variable**: a polynomial of degree at most `J` that is `O(ε^{J+1})` as
+`ε → 0⁺` is zero. -/
+theorem polynomial_eq_zero_of_abs_eval_le : ∀ (J : ℕ) {p : Polynomial ℝ}, p.natDegree ≤ J →
+    ∀ {ε₀ C : ℝ}, 0 < ε₀ → (∀ ε ∈ Ioc 0 ε₀, |p.eval ε| ≤ C * ε ^ (J + 1)) → p = 0
+  | 0, p, hp, ε₀, C, hε₀, h => by
+    have h0 : p.coeff 0 = 0 := by
+      rw [Polynomial.coeff_zero_eq_eval_zero]
+      exact eval_zero_eq_zero_of_abs_le hε₀ h
+    rw [Polynomial.eq_C_of_natDegree_le_zero hp, h0, map_zero]
+  | J + 1, p, hp, ε₀, C, hε₀, h => by
+    have h0 : p.coeff 0 = 0 := by
+      rw [Polynomial.coeff_zero_eq_eval_zero]
+      exact eval_zero_eq_zero_of_abs_le hε₀ h
+    obtain ⟨q, rfl⟩ := Polynomial.X_dvd_iff.mpr h0
+    by_cases hq : q = 0
+    · rw [hq, mul_zero]
+    have hdeg : q.natDegree ≤ J := by
+      rw [Polynomial.natDegree_X_mul hq] at hp
+      omega
+    refine absurd (polynomial_eq_zero_of_abs_eval_le J hdeg hε₀ (C := C) fun ε hε => ?_) hq
+    have h' := h ε hε
+    rw [Polynomial.eval_mul, Polynomial.eval_X, abs_mul, abs_of_pos hε.1] at h'
+    refine le_of_mul_le_mul_right ?_ hε.1
+    calc |q.eval ε| * ε = ε * |q.eval ε| := mul_comm _ _
+      _ ≤ C * ε ^ (J + 1 + 1) := h'
+      _ = C * ε ^ (J + 1) * ε := by ring
+
+/-- `Φ_A(x, t) = ∑_{2m + n ≤ K} tᵐ Aₘₙ(x, …, x)`, a polynomial of parabolic degree at most `K`
+written by its parts `tᵐ Aₘₙ(x, …, x)` of parabolic degree `2m + n`. -/
+def parabolicForm (A : (m n : ℕ) → ContinuousMultilinearMap ℝ (fun _ : Fin n => Vec d) ℝ)
+    (K : ℕ) (x : Vec d) (t : ℝ) : ℝ :=
+  ∑ m ∈ Finset.range (K / 2 + 1), ∑ n ∈ Finset.range (K - 2 * m + 1), t ^ m * A m n fun _ => x
+
+private theorem multilinear_diag_smul {n : ℕ}
+    (B : ContinuousMultilinearMap ℝ (fun _ : Fin n => Vec d) ℝ) (c : ℝ) (x : Vec d) :
+    (B fun _ => c • x) = c ^ n * B fun _ => x := by
+  have h := B.map_smul_univ (fun _ => c) (fun _ => x)
+  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at h
+  exact h
+
+/-- **The blow-up**: if `Φ_A(λx, λ²t) = O(λ^{K+1})` as `λ → 0⁺`, then `Φ_A(x, t) = 0`, because
+`Φ_A(λx, λ²t)` is a polynomial in `λ` of degree at most `K`. -/
+theorem parabolicForm_eq_zero_of_nonpos
+    {A : (m n : ℕ) → ContinuousMultilinearMap ℝ (fun _ : Fin n => Vec d) ℝ} {K : ℕ}
+    {x : Vec d} {t ε₀ C : ℝ} (hε₀ : 0 < ε₀)
+    (h : ∀ ε ∈ Ioc 0 ε₀, |parabolicForm A K (ε • x) (ε ^ 2 * t)| ≤ C * ε ^ (K + 1)) :
+    parabolicForm A K x t = 0 := by
+  set p : Polynomial ℝ := ∑ m ∈ Finset.range (K / 2 + 1), ∑ n ∈ Finset.range (K - 2 * m + 1),
+    Polynomial.C (t ^ m * A m n fun _ => x) * Polynomial.X ^ (2 * m + n) with hp
+  have heval : ∀ ε : ℝ, p.eval ε = parabolicForm A K (ε • x) (ε ^ 2 * t) := by
+    intro ε
+    simp only [hp, parabolicForm, Polynomial.eval_finsetSum, Polynomial.eval_mul,
+      Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, multilinear_diag_smul]
+    refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun n _ => ?_
+    ring
+  have hdeg : p.natDegree ≤ K := by
+    refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun m hm => ?_
+    refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun n hn => ?_
+    have hm' := Finset.mem_range.mp hm
+    have hn' := Finset.mem_range.mp hn
+    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega)
+  have h0 := polynomial_eq_zero_of_abs_eval_le K hdeg hε₀ fun ε hε => by
+    rw [heval]
+    exact h ε hε
+  have h1 := heval 1
+  rw [h0, Polynomial.eval_zero, one_smul, one_pow, one_mul] at h1
+  exact h1.symm
+
+/-- A form `Φ_A` that vanishes for `t ≤ 0` vanishes everywhere (a polynomial in `t`). -/
+theorem parabolicForm_eq_zero
+    {A : (m n : ℕ) → ContinuousMultilinearMap ℝ (fun _ : Fin n => Vec d) ℝ} {K : ℕ}
+    (h : ∀ x t, t ≤ 0 → parabolicForm A K x t = 0) (x : Vec d) (t : ℝ) :
+    parabolicForm A K x t = 0 := by
+  set r : Polynomial ℝ := ∑ m ∈ Finset.range (K / 2 + 1),
+    Polynomial.C (∑ n ∈ Finset.range (K - 2 * m + 1), A m n fun _ => x) * Polynomial.X ^ m
+    with hr
+  have heval : ∀ τ : ℝ, r.eval τ = parabolicForm A K x τ := by
+    intro τ
+    simp only [hr, parabolicForm, Polynomial.eval_finsetSum, Polynomial.eval_mul,
+      Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun n _ => ?_
+    ring
+  have hr0 : r = 0 := Polynomial.eq_zero_of_infinite_isRoot r
+    ((Set.Iic_infinite (0 : ℝ)).mono fun τ hτ => by
+      show r.IsRoot τ
+      rw [Polynomial.IsRoot.def, heval]
+      exact h x τ hτ)
+  rw [← heval, hr0, Polynomial.eval_zero]
+
+/-- The difference of two parabolic Taylor polynomials of order `K` is a form `Φ_A`. -/
+theorem eval_sub_eval_parabolicTaylorPoly (F G : Vec d × ℝ → ℝ) (K : ℕ) (x : Vec d) (t : ℝ) :
+    MvPolynomial.eval (fun i => i.elim t x) (parabolicTaylorPoly F K) -
+        MvPolynomial.eval (fun i => i.elim t x) (parabolicTaylorPoly G K) =
+      parabolicForm (fun m n => (((m.factorial : ℝ)⁻¹ * (n.factorial : ℝ)⁻¹) •
+        (iteratedFDeriv ℝ n (timeCoeff F m) 0 - iteratedFDeriv ℝ n (timeCoeff G m) 0))) K x t := by
+  rw [eval_parabolicTaylorPoly, eval_parabolicTaylorPoly, ← Finset.sum_sub_distrib]
+  unfold parabolicForm
+  refine Finset.sum_congr rfl fun m _ => ?_
+  simp only [spaceCoeffPoly, PDE.eval_taylorPoly]
+  rw [← mul_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  simp only [smul_apply, sub_apply, smul_eq_mul]
+  ring
+
+/-- **The parabolic Taylor polynomial of a caloric function is caloric**, by the blow-up of the
+hint of Exercise 8.10 (AKM 19733-19735). For `k ≥ 2`, `q = (∂ₜ - Δ)P` is
+`P_{k-2}(∂ₜv) - P_{k-2}(Δv)`, a polynomial of parabolic degree at most `k - 2`; the remainder
+applied to `∂ₜv` and `Δv` with `∂ₜv = Δv` gives `|q| ≤ C s^{k-1}` on `Q_s`, so the rescaled
+`q(λx, λ²t)` is `O(λ^{k-1})` and `q = 0`. For `k ≤ 1`, `P` is affine in space and constant in
+time. -/
+theorem parabolicTaylorPoly_caloric {k : ℕ} {M : ℝ} {v : Vec d × ℝ → ℝ}
+    (hv : ContDiffOn ℝ (⊤ : ℕ∞) v (caloricUnitCutoffNeighborhood d))
+    (hcal : ∀ z ∈ caloricUnitCutoffNeighborhood d, PDE.parTimeDeriv v z = spaceLaplacian v z)
+    (hM : ∀ m j : ℕ, 2 * m + j ≤ k + 2 → ∀ z ∈ caloricUnitCutoffNeighborhood d,
+      ‖iteratedFDeriv ℝ j (fun y => timeDerivIter m v (y, z.2)) z.1‖ ≤ M)
+    (z : Vec d × ℝ) :
+    PDE.parTimeDeriv (fun w => MvPolynomial.eval (fun i => i.elim w.2 w.1)
+        (parabolicTaylorPoly v k)) z =
+      ∑ i, PDE.euclideanCoordSecondDeriv i i
+        (fun y => MvPolynomial.eval (fun i => i.elim z.2 y) (parabolicTaylorPoly v k)) z.1 := by
+  rcases lt_or_ge k 2 with hk | hk
+  · -- `k ≤ 1`
+    rw [parTimeDeriv_eval_parabolicTaylorPoly_eq_sum, show k / 2 = 0 by omega,
+      Finset.sum_range_zero]
+    have hG : (fun y => MvPolynomial.eval (fun i => i.elim z.2 y) (parabolicTaylorPoly v k)) =
+        fun y => ∑ m ∈ Finset.range (k / 2 + 1), ((m.factorial : ℝ)⁻¹ * z.2 ^ m) *
+          MvPolynomial.eval y (spaceCoeffPoly v k m) :=
+      funext fun y => eval_parabolicTaylorPoly v k y z.2
+    change _ = PDE.euclideanCoordLaplacian
+      (fun y => MvPolynomial.eval (fun i => i.elim z.2 y) (parabolicTaylorPoly v k)) z.1
+    rw [hG, laplacian_sum_const_mul _ _ (fun m => PDE.contDiff_eval_mvPolynomial _) z.1,
+      show k / 2 = 0 by omega, Finset.sum_range_one,
+      laplacian_eval_spaceCoeffPoly_top hv (by omega) z.1, mul_zero]
+  obtain ⟨K, rfl⟩ : ∃ K, k = K + 2 := ⟨k - 2, by omega⟩
+  have hN := isOpen_caloricUnitCutoffNeighborhood d
+  have hvt : ContDiffOn ℝ (⊤ : ℕ∞) (PDE.parTimeDeriv v) (caloricUnitCutoffNeighborhood d) :=
+    contDiffOn_parTimeDeriv hN hv
+  have hvl : ContDiffOn ℝ (⊤ : ℕ∞) (spaceLaplacian v) (caloricUnitCutoffNeighborhood d) :=
+    contDiffOn_spaceLaplacian hN hv
+  have hMt : ∀ m j : ℕ, 2 * m + j ≤ K + 2 → ∀ w ∈ caloricUnitCutoffNeighborhood d,
+      ‖iteratedFDeriv ℝ j (fun y => timeDerivIter m (PDE.parTimeDeriv v) (y, w.2)) w.1‖ ≤ M :=
+    fun m j hmj w hw => hM (m + 1) j (by omega) w hw
+  have hMl : ∀ m j : ℕ, 2 * m + j ≤ K + 2 → ∀ w ∈ caloricUnitCutoffNeighborhood d,
+      ‖iteratedFDeriv ℝ j (fun y => timeDerivIter m (spaceLaplacian v) (y, w.2)) w.1‖ ≤
+        (d : ℝ) * M := fun m j hmj w hw => by
+    have hU : IsOpen {y : Vec d | (y, w.2) ∈ caloricUnitCutoffNeighborhood d} :=
+      hN.preimage (continuous_id.prodMk continuous_const)
+    have hwU : w.1 ∈ {y : Vec d | (y, w.2) ∈ caloricUnitCutoffNeighborhood d} := hw
+    have hg : ContDiffOn ℝ (⊤ : ℕ∞) (fun y => timeDerivIter m v (y, w.2))
+        {y : Vec d | (y, w.2) ∈ caloricUnitCutoffNeighborhood d} :=
+      (contDiffOn_timeDerivIter hN m hv).comp (contDiff_id.prodMk contDiff_const).contDiffOn
+        fun _ hy => hy
+    have heq : (fun y => timeDerivIter m (spaceLaplacian v) (y, w.2)) =ᶠ[𝓝 w.1]
+        PDE.euclideanCoordLaplacian (fun y => timeDerivIter m v (y, w.2)) := by
+      filter_upwards [hU.mem_nhds hwU] with y hy
+      exact (spaceLaplacian_timeDerivIter hN m hv hy).symm
+    rw [(heq.iteratedFDeriv ℝ j).eq_of_nhds]
+    exact (norm_iteratedFDeriv_laplacian_le hU hg hwU j).trans
+      (mul_le_mul_of_nonneg_left (hM m (j + 2) (by omega) w hw) (Nat.cast_nonneg d))
+  set A : (m n : ℕ) → ContinuousMultilinearMap ℝ (fun _ : Fin n => Vec d) ℝ :=
+    fun m n => ((m.factorial : ℝ)⁻¹ * (n.factorial : ℝ)⁻¹) •
+      (iteratedFDeriv ℝ n (timeCoeff (PDE.parTimeDeriv v) m) 0 -
+        iteratedFDeriv ℝ n (timeCoeff (spaceLaplacian v) m) 0) with hA
+  -- `(∂ₜ - Δ)P = P_K(∂ₜv) - P_K(Δv)` is the form `Φ_A`
+  have hq : ∀ w : Vec d × ℝ, PDE.parTimeDeriv (fun w' => MvPolynomial.eval
+      (fun i => i.elim w'.2 w'.1) (parabolicTaylorPoly v (K + 2))) w -
+      ∑ i, PDE.euclideanCoordSecondDeriv i i (fun y => MvPolynomial.eval
+        (fun i => i.elim w.2 y) (parabolicTaylorPoly v (K + 2))) w.1 =
+      parabolicForm A K w.1 w.2 := fun w => by
+    rw [parTimeDeriv_eval_parabolicTaylorPoly, laplacian_eval_parabolicTaylorPoly hv]
+    exact eval_sub_eval_parabolicTaylorPoly _ _ K w.1 w.2
+  -- the bound on `Q_s`, from the remainder of `∂ₜv` and `Δv` and the equation
+  set B : ℝ := ((K : ℝ) + 2) * M + ((K : ℝ) + 2) * ((d : ℝ) * M) with hB
+  have hbound : ∀ s, 0 < s → s ≤ 1 / 2 → ∀ w ∈ parabolicCylinder d s,
+      |parabolicForm A K w.1 w.2| ≤ B * s ^ (K + 1) := by
+    intro s hs hs2 w hw
+    have hwN : w ∈ caloricUnitCutoffNeighborhood d := by
+      obtain ⟨x, t⟩ := w
+      have hx : euclideanNorm (x - 0) < s := hw.1
+      have ht : t ∈ Ioc (-s ^ 2) 0 := hw.2
+      refine mem_caloricUnitCutoffNeighborhood ?_ ⟨?_, ht.2⟩
+      · show euclideanNorm (x - 0) < 1 / 2
+        linarith
+      · nlinarith [ht.1]
+    rw [← hq w, parTimeDeriv_eval_parabolicTaylorPoly, laplacian_eval_parabolicTaylorPoly hv]
+    have h1 := abs_sub_parabolicTaylorPoly_le hvt hMt hs hs2 hw
+    have h2 := abs_sub_parabolicTaylorPoly_le hvl hMl hs hs2 hw
+    have hc := hcal w hwN
+    set a := MvPolynomial.eval (fun i => i.elim w.2 w.1)
+      (parabolicTaylorPoly (PDE.parTimeDeriv v) K)
+    set b := MvPolynomial.eval (fun i => i.elim w.2 w.1) (parabolicTaylorPoly (spaceLaplacian v) K)
+    calc |a - b| = |(PDE.parTimeDeriv v w - a) - (spaceLaplacian v w - b)| := by
+          rw [hc, abs_sub_comm]
+          ring_nf
+      _ ≤ |PDE.parTimeDeriv v w - a| + |spaceLaplacian v w - b| := abs_sub _ _
+      _ ≤ ((K : ℝ) + 2) * M * s ^ (K + 1) + ((K : ℝ) + 2) * ((d : ℝ) * M) * s ^ (K + 1) :=
+          add_le_add h1 h2
+      _ = B * s ^ (K + 1) := by rw [hB]; ring
+  -- the blow-up at every point with `t ≤ 0`
+  have hzero : ∀ x t, t ≤ 0 → parabolicForm A K x t = 0 := by
+    intro x t ht
+    set R : ℝ := euclideanNorm x + Real.sqrt (-t) + 1 with hR
+    have hx0 : 0 ≤ euclideanNorm x := Real.sqrt_nonneg _
+    have hst := Real.sqrt_nonneg (-t)
+    have hR0 : 0 < R := by linarith
+    have hRx : euclideanNorm x < R := by linarith
+    have hRt : -t < R ^ 2 := by
+      have h2 := Real.sq_sqrt (show 0 ≤ -t by linarith)
+      nlinarith
+    refine parabolicForm_eq_zero_of_nonpos (ε₀ := 1 / (2 * R)) (C := B * R ^ (K + 1))
+      (by positivity) fun ε hε => ?_
+    have hε0 := hε.1
+    have hs : 0 < ε * R := mul_pos hε0 hR0
+    have hs2 : ε * R ≤ 1 / 2 := by
+      have h := hε.2
+      rw [le_div_iff₀ (by positivity)] at h
+      linarith
+    have hmem : (ε • x, ε ^ 2 * t) ∈ parabolicCylinder d (ε * R) := by
+      refine ⟨?_, ?_, ?_⟩
+      · show euclideanNorm (ε • x - 0) < ε * R
+        rw [sub_zero, euclideanNorm_smul_abs, abs_of_pos hε0]
+        exact mul_lt_mul_of_pos_left hRx hε0
+      · show -(ε * R) ^ 2 < ε ^ 2 * t
+        nlinarith [mul_pos (pow_pos hε0 2) (show 0 < R ^ 2 + t by linarith)]
+      · show ε ^ 2 * t ≤ 0
+        nlinarith [sq_nonneg ε]
+    calc |parabolicForm A K (ε • x) (ε ^ 2 * t)| ≤ B * (ε * R) ^ (K + 1) :=
+          hbound (ε * R) hs hs2 (ε • x, ε ^ 2 * t) hmem
+      _ = B * R ^ (K + 1) * ε ^ (K + 1) := by ring
+  have h := hq z
+  rw [parabolicForm_eq_zero hzero z.1 z.2] at h
+  exact sub_eq_zero.mp h
+
 /-- **Lemma 8.11, T5 (Exercise 8.10 at unit scale, for the identity coefficient).** A smooth
 caloric function `v` near `Q_{1/2}` whose parabolic derivatives `D_x^j ∂ₜ^m v`, `2m + j ≤ k + 2`,
 are bounded by `M` is approximated on `Q_s`, `s ≤ 1/2`, by the caloric polynomial
@@ -733,7 +1054,7 @@ theorem exists_caloricTaylorPolynomial {k : ℕ} {M : ℝ} {v : Vec d × ℝ →
       ∀ s, 0 < s → s ≤ 1 / 2 → ∀ z ∈ parabolicCylinder d s,
         |v z - MvPolynomial.eval (fun i => i.elim z.2 z.1) P| ≤ ((k : ℝ) + 2) * M * s ^ (k + 1) :=
   ⟨parabolicTaylorPoly v k, parabolicTaylorPoly_degree_le v k,
-    parabolicTaylorPoly_caloric hv hcal k,
+    parabolicTaylorPoly_caloric hv hcal hM,
     fun _ hs hs2 _ hz => abs_sub_parabolicTaylorPoly_le hv hM hs hs2 hz⟩
 
 end CaloricTaylor
