@@ -44,7 +44,9 @@ variable {d : ℕ}
 /-- **The norm (B.3) of `W^{α,q}(U)`** (AKM.txt 28251-28291), for `α > 0` and `q ∈ [1, ∞)`, of a
 smooth `g`. With `k = ⌊α⌋` and the derivatives along lists `w` of coordinates:
 `∑_{j ≤ k} ∑_{|w| = j} ‖∂_w g‖_{L^q(U)} + ∑_{|w| = k} [∂_w g]_{W^{α-k,q}(U)}`. The seminorm term
-is absent when `α ∈ ℕ`, so the norm is then (B.1). -/
+is absent when `α ∈ ℕ`, so the norm is then (B.1). A list `w` of length `j` and its permutations give
+the same derivative, so each multi-index `β` of (B.1)/(B.3) is counted with a multiplicity at most
+`j!`; this changes the norm by a factor `C(α, d)` only. -/
 def sobolevNormOn (α q : ℝ) (U : Set (Vec d)) (g : Vec d → ℝ) : ℝ≥0∞ :=
   (∑ j ∈ Finset.range (⌊α⌋₊ + 1), ∑ w : Fin j → Fin d,
       eLpNorm ((List.ofFn w).foldr coordinateDerivative g) (ENNReal.ofReal q)
@@ -64,7 +66,7 @@ def negativeSobolevNormBall (α p : ℝ) (u : Vec d → ℝ) : ℝ≥0∞ :=
 
 /-- **Remark D.6, (D.26)** (AKM.txt 30078-30082): "In particular, for `α ∈ ℕ` and `p ∈ (2, ∞)`
 we have `‖u‖_{W^{-α,p}(B₁)} ≤ C (∫_{ℝ^d} exp(-|x|) (∫_0^1 (t^{α/2} |u ∗ Φ(t, ·)(x)|)² dt/t)^{p/2}
-dx)^{1/p}`." Here `α = m ≥ 1`, and `(t^{m/2} |·|)² / t = t^m/t |·|²`. Constant: `C(m, p, d)`. -/
+dx)^{1/p}`." Here `α = m ≥ 1` (Proposition D.1 has `α ∈ (0, ∞)`, so `α ∈ ℕ` means `m ≥ 1`), and `(t^{m/2} |·|)² / t = t^m/t |·|²`. Constant: `C(m, p, d)`. -/
 def remarkD6_D26_statement (d : ℕ) : Prop :=
   ∀ m : ℕ, 1 ≤ m → ∀ p : ℝ, 2 < p →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : Vec d → ℝ, AEStronglyMeasurable u volume →
@@ -92,12 +94,14 @@ def remarkD6_D27_statement (d : ℕ) : Prop :=
 
 /-- **Remark D.6, (D.28) for `α ∉ ℕ`** (AKM.txt 30088-30092): "and, finally, for `p = 2` and
 `α ∈ (0, ∞)`, `‖u‖_{H^{-α}(B₁)} ≤ C (∫_0^1 t^α ‖u ∗ Φ(t, ·)‖²_{L²(Ψ)} dt/t)^{1/2}`". Constant:
-`C(α, d)`.
-The case `α ∈ ℕ` is (D.26) at `p = 2`, by Tonelli; on main, with the normalized norm (0.29), it is
-`negativeIntegerSobolevNorm_le_heatSquareFunction`. For `α ∉ ℕ` this is (D.27) at `p = 2`: there
-`t^{2α/2}/t = t^α/t`, and since `C` may depend on `α`, the factor `1/|α - [α]|` goes into `C`. -/
+`C(α, d)`. The statement is for every `α > 0`, as printed.
+For `α ∉ ℕ` this is (D.27) at `p = 2`: there `t^{2α/2}/t = t^α/t`, and since `C` may depend on `α`,
+the factor `1/|α - [α]|` goes into `C`. For `α ∈ ℕ` it is not a case of (D.26), which requires
+`2 < p`; it is the `p = 2` case of the local Proposition D.1 for the unnormalized norm (B.1). On
+main, `negativeIntegerSobolevNorm_le_heatSquareFunction` states it for the normalized norm (0.29),
+a different left side. -/
 def remarkD6_D28_statement (d : ℕ) : Prop :=
-  ∀ α : ℝ, 0 < α → (∀ n : ℕ, α ≠ n) →
+  ∀ α : ℝ, 0 < α →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : Vec d → ℝ, AEStronglyMeasurable u volume →
       Integrable (fun x => Real.exp (-euclideanNorm x) * |u x| ^ (2 : ℝ)) →
       negativeSobolevNormBall α 2 u ≤
