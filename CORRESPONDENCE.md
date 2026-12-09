@@ -2145,10 +2145,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (2.42) comes from `Λ⁻¹ Id ≤ a*⁻¹(U) ≤ Id` and the bounds of the inverse of a symmetric positive
   definite matrix (`inv_mulVec_bounds`).
 
-## Section 2.1: Theorem 2.4, and Section 2.2: Proposition 2.11 (`Ch02/Sec01/CubeCorrectorDefect.lean`, `Ch02/Sec01/Theorem24.lean`, `Ch02/Sec02/Proposition211.lean`)
+## Section 2.1: Theorem 2.4 (`Ch02/Sec01/CubeCorrectorDefect.lean`, `Ch02/Sec01/Theorem24.lean`)
 
-- Lean: `QSH.theorem_2_4` and `QSH.proposition_2_11`, for `d ≥ 2` and `Λ > 1` (the book: `Λ ≥ 1`;
-  `Λ > 1` as in the frozen statements), with the Frobenius norm of matrices as in Lemma 2.7.
+- Lean: `QSH.theorem_2_4`, for `d ≥ 2` and `Λ > 1` (the book: `Λ ≥ 1`; `Λ > 1` as in the frozen
+  statements), with the Frobenius norm of matrices as in Lemma 2.7.
 - Theorem 2.4, (2.21): `∃ α ∈ (0, ½], ∀ s ∈ (0, d), ∃ C > 0`, for every law satisfying (0.10)–(0.11)
   and every `n`, `OsBound P (X - C 3^{-nα(d-s)}) 1 (C 3^{-ns})` with
   `X = |a(□_n) - ā| + |a*(□_n) - ā|`: the inequality `X ≤ A + O₁(θ)` of (0.42) is `X - A ≤ O₁(θ)`.
@@ -2170,13 +2170,56 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   constant `C(d, Λ)` (`frobeniusNorm_sub_homogenizedMatrix_add_le`) and
   `1{R ≥ 3ⁿ} ≤ (R/3ⁿ)^s = O₁((C_s/3ⁿ)^s)` (`OsBound.indicator_le_of`). The exponent is
   `α = min(β/3, ½)`.
-- Proposition 2.11, (2.29): `∃ α ∈ (0, ½], C ≥ 0`, for every law and every `n`, the expectations
-  `E[J(□_n, p, ā p)]`, `p ∈ B₁`, are of integrable variables, their set is bounded above and its
-  supremum is at most `C 3^{-nα}`. Proof: from Theorem 2.4 at `s = d/2` (the book's order is the
-  reverse): by the completed square (2.12), `0 ≤ J(□_n, p, ā p) ≤ ½(1 + C)X` for `p ∈ B₁`
-  (`dualityDefect_homogenizedMatrix_le`), and `X ≤ A + O₁(θ)` gives `E[X] ≤ A + 2θ`
-  (`OsBound.integral_le_add_two_mul`).
-  Status: route deviation, rework pending (RW-2.11, DEVIATIONS.md).
+
+## Section 2.2: Proposition 2.11 (`Ch02/Sec02/Proposition211Iteration.lean`, `Ch02/Sec02/Proposition211Iteration2.lean`, `Ch02/Sec02/Proposition211Iteration3.lean`, `Ch02/Sec02/Proposition211Iteration4.lean`, `Ch02/Sec02/Proposition211Iteration5.lean`, `Ch02/Sec02/DualityDefectMeasurable.lean`, `Ch02/Sec02/Proposition211.lean`)
+
+- Lean: `QSH.proposition_2_11`, for `d ≥ 2` and `Λ > 1` (the book: `Λ ≥ 1`; `Λ > 1` as in the
+  frozen statements). (2.29): `∃ α ∈ (0, ½], C ≥ 0`, for every law satisfying (0.10)–(0.11) and
+  every `n`, the expectations `E[J(□_n, p, ā p)]`, `p ∈ B₁`, are of integrable variables, their set
+  is bounded above and its supremum is at most `C 3^{-nα}`. The constants are chosen before the
+  law. The steps of the iteration hold for `Λ ≥ 1`.
+- Proof: the book's iteration (AKM 4594-4788).
+  - The quantities `E_n`, `F_n` of (2.57) and `F̃_n` (`propIterE`, `propIterF`, `propIterFTilde`),
+    with `ā_n` the matrix of Definition 2.14.
+  - (2.45)-(2.46): `integral_dualityDefect_eq`, `integral_dualityDefect_bounds`. The integrability
+    of `J(□_n, p, q)` for all `p, q` is added; the book does not discuss it.
+  - (2.58): `propIterE_le_and_propIterF_le`.
+  - (2.59) through (2.60) and (2.42): `additivityDefect_le_two_pow_mul_propIterF_sub`, with
+    `c = 2^{-d}`.
+  - `F_0 ≤ C` and the lower bound of `F̃_n − F̃_{n+1}`: `propIterF_le_const`,
+    `propIterFTilde_sub_succ_ge`.
+  - Lemma 2.16 summed over the `eᵢ`: `propIterF_le_four_mul_of_forall`. The `eᵢ` are not in the
+    open ball `B₁`, so Lemma 2.16 is used at `eᵢ/2` and transported by 2-homogeneity.
+  - The double sum (2.62): `propIter_tilde_le`, `propIterFTilde_le`.
+  - (2.61) with `θ ∈ [½, 1)`: `propIterFTilde_succ_le`. `θ` is raised through `max c₁ 1`, using
+    `F̃_n ≥ 0`.
+  - The iteration `F̃_n ≤ C θ^n` and (2.56) `E_n ≤ C 3^{-nα}`: `propIter_iterate`,
+    `propIter_sum_pow_le`, `estimate_2_56`.
+  - `τ_n ≤ C 3^{-nα}`: `propIter_estimate_tau`.
+  - (2.44) and `|ā_n − ā_m|² ≤ C 3^{-nα}`: `propIter_averagedDualMatrix_sub_le`. (2.44) is stated
+    for `ā⁻¹` and is moved to `ā` by (2.42).
+  - The matrix `â` as a limit: `propIter_mat_limit`, `propIter_limit_matrix`.
+  - (2.63): `propIter_estimate_2_63`.
+  - Lemma 2.7 for `â`: `propIter_limit_symm_bounds`, `propIter_estimate_lemma_2_7`. Lean proves
+    `E|a(□_n) − â| ≤ C 3^{-nα/2}`; the `a*`-part of the printed display is kept pointwise, and its
+    expectation is not formed, since it is not used afterwards.
+  - `â = ā` by Definition 1.2, and (2.63) gives (2.29): `propIter_tendsto_expectedDirichletEnergy`,
+    `propIter_eq_of_dot_eq`, `propIter_estimate_2_29`. `α` is replaced by `α ∧ ½`, as (2.29) asks
+    `α ≤ ½`.
+  - The measurability of `J(U, p, q)` (`measurable_dualityDefect`) is in
+    `DualityDefectMeasurable.lean`, a module below the additivity defect.
+- Erratum E-2.62a (AKM 4699): the display (2.62) opens with `F̃_{n+1} ⩽ F̃_n`, which the cited
+  facts do not give (`F̃_{n+1} = 3^{-κ/2} F̃_n + F_{n+1}`).
+  - Lean uses `F̃_{n+1} ≤ 2 F̃_n` (`propIterFTilde_succ_le_two_mul`), from `F_{n+1} ≤ F_n` ((2.59)
+    and `τ_n ≥ 0`) and `F_n ≤ F̃_n`.
+  - The constant of the comparison (AKM 4726-4729) doubles; (2.61) is unchanged.
+- Erratum E-2.56-alpha (AKM 4757): "α := log 3/|log θ| so that θ = 3^{-α}" has the quotient
+  inverted. `3^{-log 3/|log θ|} ≠ θ`, and for `θ ∈ (1/3, 1)` the printed `α` does not give
+  `F̃_n ≤ C 3^{-nα}`.
+  - Lean takes `α := |log θ'|/log 3` (`estimate_2_56`), i.e. the stated property `θ' = 3^{-α}`.
+  - Compare AKM 4236, `κ := log θ/log 3` (E-2.13-kappa).
+- Status: printed route (qa-226, qa-226b-g, audit qa-241); errata E-2.62a and E-2.56-alpha
+  (DEVIATIONS.md).
 
 ## Section 2.2: Lemma 2.13 (`Ch02/Sec02/AdditivityDefect.lean`, `Ch02/Sec02/MaximizerAverage.lean`, `Ch02/Sec02/DualEnergyLocal.lean`, `Ch02/Sec02/DualEnergyTranslation.lean`, `Ch02/Sec02/SubcubeMeanGradient.lean`, `Ch02/Sec02/SubcubeVariance.lean`, `Ch02/Sec02/Lemma213.lean`)
 
