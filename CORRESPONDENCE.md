@@ -3398,15 +3398,22 @@ Statements approved by the coordinator after an independent review. Book lines a
   `AS(·, □_m, X, X*)` is `A(x)S(x)` with `A(x)` the block matrix of (10.19) (`blockMatrixField`), and the
   norm of an `ℝ^{2d}`-valued field is the sum of the norms of its two blocks (`hatNegativeBlockNorm`).
 - Proof of Proposition 10.19 (`QSH.proposition_10_19`, `Ch10/Sec04/Proposition1019.lean`): the book's
-  "see the proof of Theorem 2.17", line by line. The entrywise rate of the coarse matrices
+  "see the proof of Theorem 2.17", in block form. The entrywise rate of the coarse matrices
   `|A(□_n) − Ā| + |A*(□_n)⁻¹ − Ā⁻¹| ≤ C 3^{−nα(d−s)} + O₁(C 3^{−ns})` comes from Theorem 10.11 by polarization of
-  `J` (`coarseMatrix_entrywise_rate`, `EntrywiseRate.lean`) and replaces Theorem 2.4; the block coarse deviation
-  `E₁₀(m)` and its `O₁` bound (`CoarseDeviation.lean`) replace (1.39) and its bound; the deterministic bound
-  (2.67) becomes `blockHat_responseMaximizer_le` (`MaximizerHatBound.lean`), from the block multiscale Poincaré
-  inequality (`hatNegativeBlockNorm_sq_le`) and the cell averages of `S` and of the flux `AS`
-  (`FluxCellAverages.lean`). The exponent is `α = min(α₀/4, 1/(2(2d − 1)))` with `α₀` of Theorem 10.11, as in
-  Theorem 2.17.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  `J` (`coarseMatrix_entrywise_rate`, `EntrywiseRate.lean`) and replaces Theorem 2.4. The deterministic bound
+  (2.67) is `blockHat_responseMaximizer_le` (`MaximizerHatBound.lean`): the block Proposition 1.10 for
+  `S(·, □_m, Y, 0)` (block multiscale Poincaré inequality, cell averages of Lemma 10.10 for `S` and `AS`
+  (`FluxCellAverages.lean`), the defect bound through (10.41)), the block (2.18)
+  `S(·, X, X*) = S(·, X, 0) + S(·, Ā⁻¹X*, X*) − S(·, Ā⁻¹X*, 0)` by linearity of the maximizer
+  (`responseMaximizer_ae_eq_split`; the last two maximizers are taken at `k⁻¹(Ā⁻¹X*, X*)` with `k = C + 1`, since
+  `Ā⁻¹X*` need not lie in `B₁`), and the block (2.19) `3^{−m}‖S(·, Ā⁻¹X*, X*)‖_{Ĥ̲⁻¹} ≤ C J(□_m, Ā⁻¹X*, X*)^{1/2}`
+  with `J(□_m, Ā⁻¹X*, X*) ≤ ½ |A(□_m) − Ā| + ½ |A*(□_m)⁻¹ − Ā⁻¹|` by (10.41) (`hatNegativeBlockNorm_zero_le`,
+  `blockJ_le_of_blockMatVecMul_effective`). The block coarse deviation `E₁₀(m)` (`CoarseDeviation.lean`) replaces
+  (1.39); its bound follows the printed order: Lemma A.4, Lemma A.3 with `s = 2`, `s' = d`, Lemma A.4 over the
+  scales, the square (2.69) (`blockCoarseDeviation_le_os`), (2.23)-(2.24) of Remark 2.6 with `r = d/2`
+  (`le_add_rpow_mul_os`; route deviation, erratum 2.23-E1: the middle step of (2.23) drops a factor `2^{r−1}`;
+  Young on `V` and `ε ≤ ρ^{1−r}ε` for `ρ ≤ 1`, the conclusion as printed), then (2.65) (`sqrt_blockCoarseDeviation_le_os`). The exponents are
+  `ρ = 3^{−mβ(d−s)}`, `β = min(α₀/(2d), 1/d²)` and `α = min(α₀/8, β/2)` with `α₀` of Theorem 10.11.
 - Lean: `QSH.theorem_10_20_statement` in the form of `QSH.theorem_2_18_of_isLipschitzDomain`: a bounded
   Lipschitz domain `U ⊆ □_0` instead of `U ⊆ B₁` (equivalent up to constants by the scaling `x ↦ x/2`,
   `ε ↦ ε/2`), `β` chosen after `U` and `δ` (the book: `β(δ, d, Λ)`), the solutions given as hypotheses,
