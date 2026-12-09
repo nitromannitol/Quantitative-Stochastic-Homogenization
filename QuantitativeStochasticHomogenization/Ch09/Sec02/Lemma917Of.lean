@@ -84,7 +84,9 @@ theorem differentiable_coordinateDerivative {f : Vec d → ℝ} (hf : ContDiff �
   exact h.differentiable one_ne_zero
 
 /-- Taylor's theorem with remainder at order two, in the form used: the remainder is bounded by
-a bound of the second derivative on `[0, 1]` (two applications of the mean value theorem). -/
+a bound of the second derivative on `[0, 1]` (two applications of the mean value theorem).
+FILL: the book writes the remainder as `∫₀¹∫₀¹ θ₁ ∇²P̄(s, y − x + θ₁θ₂(z − y)) dθ₁ dθ₂ (z − y)^{⊗2}`
+(AKM.txt 23405-23407) and bounds it by the size of `∇²P̄` on the segment; this is that bound. -/
 theorem abs_taylor_two_le {g k k2 : ℝ → ℝ} {M : ℝ}
     (hg : ∀ τ, HasDerivAt g (k τ) τ) (hk : ∀ τ, HasDerivAt k (k2 τ) τ)
     (hM : ∀ τ ∈ Icc (0 : ℝ) 1, |k2 τ| ≤ M) : |g 1 - g 0 - k 0| ≤ M := by
@@ -507,7 +509,8 @@ theorem abs_integral_sub_mul_kernel_le {Λ : ℝ} {A : Mat d} (hsymm : A.transpo
     simp only [hQf, firstMomentHeatKernel, dot, gradient]
     refine Measurable.sub (hc.continuous.measurable.comp (measurable_id.sub_const y))
       (Finset.measurable_sum _ fun i _ => ?_)
-    exact measurable_const.mul ((continuous_coordinateDerivative (hc.of_le le_top) i).measurable.comp
+    exact measurable_const.mul
+      ((continuous_coordinateDerivative (hc.of_le le_top) i).measurable.comp
       (measurable_id.sub_const y))
   set F : Vec d → ℝ := fun z => Gf t z y - Qf z with hF
   have hFm : Measurable F := hGm.sub hQm
@@ -560,20 +563,23 @@ theorem abs_integral_sub_mul_kernel_le {Λ : ℝ} {A : Mat d} (hsymm : A.transpo
       ∑ j, m j * coordinateDerivative j (homogenizedHeatKernel A t) (z - y) := fun z => rfl
   have hQi : Integrable Qf := by
     refine (((integrable_homogenizedHeatKernel hsymm hAb ht0).comp_sub_right y).sub
-      (integrable_finsetSum Finset.univ fun j _ => ((hMo j j).1.const_mul (m j)).comp_sub_right y)).congr
+      (integrable_finsetSum Finset.univ fun j _ =>
+        ((hMo j j).1.const_mul (m j)).comp_sub_right y)).congr
       (Eventually.of_forall fun z => ?_)
     rw [hQeq]
-    simp only [Pi.sub_apply, Finset.sum_apply]
+    simp only [Pi.sub_apply]
   have hQmom : ∀ i, Integrable (fun z => Qf z * (z - y) i) := by
     intro i
     refine (((hMo i i).2.1.comp_sub_right y).sub (integrable_finsetSum Finset.univ fun j _ =>
       ((hMo j i).2.2.const_mul (m j)).comp_sub_right y)).congr
       (Eventually.of_forall fun z => ?_)
-    rw [hQeq, sub_mul, Finset.sum_mul]
-    simp only [Pi.sub_apply, Finset.sum_apply]
-    congr 1
-    · ring
-    · exact Finset.sum_congr rfl fun j _ => by ring
+    simp only [Pi.sub_apply, hQeq]
+    have e : (∑ j, m j * coordinateDerivative j (homogenizedHeatKernel A t) (z - y)) *
+        (z i - y i) =
+        ∑ j, m j * ((z i - y i) * coordinateDerivative j (homogenizedHeatKernel A t) (z - y)) := by
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun j _ => by ring
+    linear_combination e
   have hGi : Integrable (fun z => Gf t z y) :=
     (hFi.add hQi).congr (Eventually.of_forall fun z => by simp only [hF, Pi.add_apply]; ring)
   have hGmom : ∀ i, Integrable (fun z => Gf t z y * (z - y) i) := fun i =>
@@ -631,7 +637,8 @@ theorem abs_integral_sub_mul_kernel_le {Λ : ℝ} {A : Mat d} (hsymm : A.transpo
       _ = _ := mul_one _
   have hFP : Integrable (fun z => F z * homogenizedHeatKernel A s (x - z)) := by
     refine (hFi.norm.mul_const ((4 * Real.pi) ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2))).mono'
-      (hFm.mul (hcs.continuous.measurable.comp (measurable_const.sub measurable_id))).aestronglyMeasurable
+      (hFm.mul (hcs.continuous.measurable.comp
+        (measurable_const.sub measurable_id))).aestronglyMeasurable
       (Eventually.of_forall fun z => ?_)
     rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_left (hPb z) (abs_nonneg _)
@@ -653,7 +660,7 @@ theorem abs_integral_sub_mul_kernel_le {Λ : ℝ} {A : Mat d} (hsymm : A.transpo
       integrable_finsetSum Finset.univ fun i _ => (hmom i).const_mul _
     rw [integral_sub hI1 hI2,
       integral_sub hFP (hFi.const_mul _),
-      integral_finset_sum _ fun i _ => (hmom i).const_mul _]
+      integral_finsetSum _ fun i _ => (hmom i).const_mul _]
     simp only [integral_const_mul, h976a, h976b, mul_zero, Finset.sum_const_zero, sub_zero]
   calc |∫ z, (Gf t z y - firstMomentHeatKernel A Gf t z y) *
         homogenizedHeatKernel A s (x - z)| = |∫ z, F z * R z| := by rw [← hFR]
@@ -667,10 +674,91 @@ theorem abs_integral_sub_mul_kernel_le {Λ : ℝ} {A : Mat d} (hsymm : A.transpo
           _ ≤ c * X z := mul_le_mul_of_nonneg_left (hFX z) hc0
     _ = c * ∫ z, X z := integral_const_mul c _
 
+/-- FILL: the joint measurability in `(a, z)` of `P(t, z, y)`, `Q(t, z, y)` and `K(t, z, y)`, not
+discussed in the book, from the measurability hypotheses on `G` and on the correctors; used by
+Lemma A.4 (AKM.txt 23466-23468) and for the measurability of the conclusion. -/
+theorem measurable_green_Q_K {Λ : ℝ} {P : Measure (CoefficientField d Λ)} (A : Mat d)
+    {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+    (hG : Measurable
+      (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d => G p.1 p.2.1 p.2.2.1 p.2.2.2))
+    {φ : (k : Fin d) → Corrector P (unitVector k)}
+    (hφ : ∀ k, Measurable (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2))
+    (t : ℝ) (y : Vec d) :
+    Measurable (fun p : CoefficientField d Λ × Vec d => G p.1 t p.2 y) ∧
+      Measurable (fun p : CoefficientField d Λ × Vec d =>
+        firstMomentHeatKernel A (G p.1) t p.2 y) ∧
+      Measurable (fun p : CoefficientField d Λ × Vec d =>
+        twoScaleFirstMoment A (G p.1) (fun k => (φ k).potential p.1) t p.2 y) := by
+  have hc := contDiff_homogenizedHeatKernel A t
+  have hGm : Measurable (fun p : CoefficientField d Λ × Vec d => G p.1 t p.2 y) :=
+    hG.comp (measurable_fst.prodMk
+      (measurable_const.prodMk (measurable_snd.prodMk measurable_const)))
+  have hmm : Measurable (fun a => greenFirstMoment (G a) t y) := by
+    unfold greenFirstMoment
+    exact ((hGm.smul (measurable_snd.sub_const y)).stronglyMeasurable.integral_prod_right'
+      (ν := (volume : Measure (Vec d)))).measurable
+  have hQm : Measurable (fun p : CoefficientField d Λ × Vec d =>
+      firstMomentHeatKernel A (G p.1) t p.2 y) := by
+    simp only [firstMomentHeatKernel, dot, gradient]
+    refine Measurable.sub (hc.continuous.measurable.comp (measurable_snd.sub_const y))
+      (Finset.measurable_sum _ fun i _ => ?_)
+    exact ((measurable_pi_apply i).comp (hmm.comp measurable_fst)).mul
+      ((continuous_coordinateDerivative (hc.of_le le_top) i).measurable.comp
+        (measurable_snd.sub_const y))
+  have hQd : ∀ a, Differentiable ℝ (fun z => firstMomentHeatKernel A (G a) t z y) := fun a => by
+    simp only [firstMomentHeatKernel, dot, gradient]
+    refine ((hc.differentiable (by simp)).comp (differentiable_id.sub_const y)).sub
+      (Differentiable.fun_sum fun i _ => ?_)
+    exact (differentiable_const _).mul
+      ((differentiable_coordinateDerivative hc i).comp (differentiable_id.sub_const y))
+  have hav : ∀ k, Measurable (fun a => correctorHeatAverage ((φ k).potential a) t y) := by
+    intro k
+    unfold correctorHeatAverage
+    exact (((hφ k).mul ((continuous_euclideanHeatKernel t).measurable.comp
+      (measurable_const.sub measurable_snd))).stronglyMeasurable.integral_prod_right'
+      (ν := (volume : Measure (Vec d)))).measurable
+  refine ⟨hGm, hQm, ?_⟩
+  simp only [twoScaleFirstMoment]
+  exact hQm.add (Finset.measurable_sum _ fun k _ =>
+    ((hφ k).sub ((hav k).comp measurable_fst)).mul (measurable_coordinateDerivative_of hQm hQd k))
+
+/-- **The choice of `M`** (AKM.txt 23503-23505): if `s ⩾ ((4B)² + 1) t`, then `B (t/s)^{1/2} ⩽ 1/4`,
+and the bound of the previous display is at most `(1/4) C L E`. -/
+theorem choice_of_M_le {CR cA cS cG C₁ Cs L E t s B r : ℝ}
+    (hB : B = (CR + 1) * cA * cS * cG * (1 + |C₁|)) (hCR : 0 ≤ CR) (hcA : 0 < cA)
+    (hcS0 : 0 < cS) (hcG0 : 0 < cG) (hCs : 1 ≤ Cs) (hL : 0 ≤ L) (hE0 : 0 < E) (ht0 : 0 < t)
+    (hs0 : 0 < s) (hsB : ((4 * B) ^ 2 + 1) * t ≤ s) (hr : r = 1) :
+    (CR + 1) * Real.sqrt (t / s) * E * (cA * (cS * (Cs + C₁) * L * cG)) * r ≤
+      1 / 4 * (Cs * L * E) := by
+  rw [hr, mul_one]
+  have hB0 : 0 ≤ B := by rw [hB]; positivity
+  have hr0 := Real.sqrt_nonneg (t / s)
+  have hsq : B * Real.sqrt (t / s) ≤ 1 / 4 := by
+    have hts : 16 * (B ^ 2 * t) ≤ s := by nlinarith
+    have hrr := Real.sq_sqrt (div_nonneg ht0.le hs0.le)
+    have h2 : (B * Real.sqrt (t / s)) ^ 2 ≤ (1 / 4) ^ 2 := by
+      rw [mul_pow, hrr, show B ^ 2 * (t / s) = (B ^ 2 * t) / s by ring, div_le_iff₀ hs0]
+      nlinarith
+    nlinarith [mul_nonneg hB0 hr0]
+  have hCC : Cs + C₁ ≤ (1 + |C₁|) * Cs := by nlinarith [le_abs_self C₁, abs_nonneg C₁]
+  have hk0 : 0 ≤ (CR + 1) * cA * cS * cG := by positivity
+  have hLE : 0 ≤ L * E * Real.sqrt (t / s) := by positivity
+  calc (CR + 1) * Real.sqrt (t / s) * E * (cA * (cS * (Cs + C₁) * L * cG))
+      = ((CR + 1) * cA * cS * cG) * (Cs + C₁) * (L * E * Real.sqrt (t / s)) := by ring
+    _ ≤ ((CR + 1) * cA * cS * cG) * ((1 + |C₁|) * Cs) * (L * E * Real.sqrt (t / s)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hCC hk0) hLE
+    _ = (B * Real.sqrt (t / s)) * (Cs * L * E) := by rw [hB]; ring
+    _ ≤ 1 / 4 * (Cs * L * E) := mul_le_mul_of_nonneg_right hsq (by positivity)
+
 end Lemma917
 
 open Lemma917 in
-/-- **Lemma 9.15 implies Lemma 9.17** (AKM.txt 23375-23507): printed step proved; inputs open. -/
+/-- **Lemma 9.15 implies Lemma 9.17** (AKM.txt 23375-23507): printed step proved; inputs open
+(Lemma 9.15). The printed proof, in its order: (9.76) and Taylor's theorem for `P̄(s, · − x)` at `y`
+with the estimate of the remainder (`exists_taylor_remainder_le`, `abs_integral_sub_mul_kernel_le`);
+Lemmas 9.15 and A.4 with `S(T, C, σ, α)` (`osBound_integral`, `osBound_integral_of_lt_one`, the
+triangle inequality `AEOsBound.add_le_sum`); `M` enlarged so that `C (t/s)^{1/2} ⩽ 1/4`
+(`choice_of_M_le`). FILL: the measurability in `(a, z)` (`measurable_green_Q_K`). -/
 theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   intro d hd Λ hΛ σ hσ α hα
   obtain ⟨C₁, h915'⟩ := h915 d hd Λ hΛ σ hσ α hα
@@ -689,7 +777,6 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   set cS : ℝ := 2 * (2 : ℝ) ^ σ⁻¹ with hcS
   set cG : ℝ := (4 * Real.pi * (1 / (α / 2))) ^ ((d : ℝ) / 2) with hcG
   set B : ℝ := (CR + 1) * cA * cS * cG * (1 + |C₁|) with hB
-  have hB0 : 0 ≤ B := by positivity
   refine ⟨max M₀ ((4 * B) ^ 2 + 1), ?_⟩
   intro P G DxG DyG φ hdata hφ Cs T hCs hT hS x y t ht s hs
   have : IsProbabilityMeasure P := hdata.law.1
@@ -720,43 +807,20 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   set X : Vec d → CoefficientField d Λ → ℝ :=
     fun z a => w z * (|G a t z y - Kf a z| + |Kf a z - Qf a z|) with hX
   -- measurability
-  have hc := contDiff_homogenizedHeatKernel A t
-  have hGm : Measurable (fun p : CoefficientField d Λ × Vec d => G p.1 t p.2 y) :=
-    hdata.family.measurable_green.comp
-      (measurable_fst.prodMk (measurable_const.prodMk (measurable_snd.prodMk measurable_const)))
-  have hmm : Measurable (fun a => greenFirstMoment (G a) t y) := by
-    unfold greenFirstMoment
-    exact ((hGm.smul (measurable_snd.sub_const y)).stronglyMeasurable.integral_prod_right'
-      (ν := (volume : Measure (Vec d)))).measurable
-  have hQm : Measurable (fun p : CoefficientField d Λ × Vec d => Qf p.1 p.2) := by
-    simp only [hQf, firstMomentHeatKernel, dot, gradient]
-    refine Measurable.sub (hc.continuous.measurable.comp (measurable_snd.sub_const y))
-      (Finset.measurable_sum _ fun i _ => ?_)
-    exact ((measurable_pi_apply i).comp (hmm.comp measurable_fst)).mul
-      ((continuous_coordinateDerivative (hc.of_le le_top) i).measurable.comp (measurable_snd.sub_const y))
-  have hQd : ∀ a, Differentiable ℝ (Qf a) := fun a => by
-    simp only [hQf, firstMomentHeatKernel, dot, gradient]
-    refine ((hc.differentiable (by simp)).comp (differentiable_id.sub_const y)).sub
-      (Differentiable.fun_sum fun i _ => ?_)
-    exact (differentiable_const _).mul
-      ((differentiable_coordinateDerivative hc i).comp (differentiable_id.sub_const y))
-  have hav : ∀ k, Measurable (fun a => correctorHeatAverage ((φ k).potential a) t y) := by
-    intro k
-    unfold correctorHeatAverage
-    exact (((hφ k).mul ((continuous_euclideanHeatKernel t).measurable.comp
-      (measurable_const.sub measurable_snd))).stronglyMeasurable.integral_prod_right'
-      (ν := (volume : Measure (Vec d)))).measurable
-  have hKm : Measurable (fun p : CoefficientField d Λ × Vec d => Kf p.1 p.2) := by
-    simp only [hKf, twoScaleFirstMoment]
-    exact hQm.add (Finset.measurable_sum _ fun k _ =>
-      ((hφ k).sub ((hav k).comp measurable_fst)).mul (measurable_coordinateDerivative_of hQm hQd k))
+  obtain ⟨hGm, hQm, hKm⟩ := measurable_green_Q_K A hdata.family.measurable_green hφ t y
   have hwc : Continuous w := by
     simp only [hw]; unfold euclideanSq dot; fun_prop
   have hXm' : Measurable (fun p : CoefficientField d Λ × Vec d => X p.2 p.1) := by
-    simp only [hX]
+    simp only [hX, hKf, hQf]
     exact (hwc.measurable.comp measurable_snd).mul
       (((hGm.sub hKm).abs).add ((hKm.sub hQm).abs))
-  have hXm : Measurable (Function.uncurry X) := hXm'.comp measurable_swap
+  have hXm : Measurable (Function.uncurry X) := by
+    have e : Function.uncurry X =
+        (fun p : CoefficientField d Λ × Vec d => X p.2 p.1) ∘ Prod.swap := by
+      funext ⟨z, a⟩
+      rfl
+    rw [e]
+    exact hXm'.comp measurable_swap
   -- the bounds `S(T)` and Lemma 9.15 at every `z`, summed (Lemma A.4's input)
   set θ : Vec d → ℝ := fun z => w z * (cS * (Cs * L * t ^ q *
       Real.exp (-α * euclideanSq (z - y) / (4 * t)) + C₁ * L * t ^ q *
@@ -766,7 +830,15 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
     have h1 := hS t ht1 (ENNReal.ofReal_le_ofReal ht.2) z y
     have h2 := h915' P G DxG DyG φ hdata hφ z y t ht1
     have h3 := (h1.add_le_sum h2).const_mul (Real.exp_pos (α / 2 * euclideanSq (y - z) / (4 * t)))
-    exact h3.osBound_of_measurable (hXm'.comp (measurable_id.prodMk measurable_const))
+    have hXzm : Measurable (X z) := by
+      have e : X z = (fun p : CoefficientField d Λ × Vec d => X p.2 p.1) ∘ fun a => (a, z) := by
+        funext a
+        rfl
+      rw [e]
+      exact hXm'.comp (measurable_id.prodMk measurable_const)
+    refine AEOsBound.osBound_of_measurable ?_ hXzm
+    rw [hX, hθ, hw, hKf, hQf]
+    simpa only [hAdef, hLdef, hq, hcS] using h3
   have hX0 : ∀ z a, 0 ≤ X z a := fun z a =>
     mul_nonneg (by linarith [hw1 z]) (add_nonneg (abs_nonneg _) (abs_nonneg _))
   -- `θ` and its integral
@@ -784,7 +856,8 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   have hgc : Continuous g := by simp only [hg]; unfold euclideanSq dot; fun_prop
   have hθm : Measurable θ := by rw [hθeq]; exact (continuous_const.mul hgc).measurable
   have hθi : Integrable θ := by rw [hθeq]; exact hgi.const_mul _
-  have hθint : ∫ z, θ z = cS * (Cs + C₁) * L * t ^ q * (4 * Real.pi * (t / (α / 2))) ^ ((d : ℝ) / 2) := by
+  have hθint : ∫ z, θ z =
+      cS * (Cs + C₁) * L * t ^ q * (4 * Real.pi * (t / (α / 2))) ^ ((d : ℝ) / 2) := by
     rw [hθeq, integral_const_mul, hgint]
   have hKpos : 0 < cS * (Cs + C₁) * L * t ^ q := by
     have h := (hXz y).2.2.1
@@ -795,9 +868,9 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   have hA4 : (∀ᵐ a ∂P, Integrable (fun z => X z a)) ∧
       OsBound P (fun a => ∫ z, X z a) σ (cA * ∫ z, θ z) := by
     rw [hcAdef]
-    by_cases h : σ < 1
-    · rw [if_pos h]; exact osBound_integral_of_lt_one h hXm hX0 hθm hθi hθpos hXz
-    · rw [if_neg h, one_mul]; exact osBound_integral (not_lt.1 h) hXm hX0 hθm hθi hθpos hXz
+    split_ifs with h
+    · exact osBound_integral_of_lt_one h hXm hX0 hθm hθi hθpos hXz
+    · rw [one_mul]; exact osBound_integral (not_lt.1 h) hXm hX0 hθm hθi hθpos hXz
   -- the deterministic estimate, for every `a` at which `z ↦ X z a` is integrable
   set c := (CR + 1) * Real.sqrt (t / s) * Real.sqrt t * E with hc_def
   have hcpos : 0 < c := by
@@ -833,7 +906,8 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   have hLm : Measurable (fun a => |∫ z, (G a t z y - firstMomentHeatKernel A (G a) t z y) *
       homogenizedHeatKernel A s (x - z)|) :=
     continuous_abs.measurable.comp ((((hGm.sub hQm).mul
-      (hcs.continuous.measurable.comp (measurable_const.sub measurable_snd))).stronglyMeasurable.integral_prod_right'
+      (hcs.continuous.measurable.comp
+        (measurable_const.sub measurable_snd))).stronglyMeasurable.integral_prod_right'
         (ν := (volume : Measure (Vec d)))).measurable)
   refine (hAE.of_le_ae hLm.aemeasurable hpt).mono_scale ?_
   -- the choice of `M`
@@ -845,28 +919,13 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   have hcGt : (4 * Real.pi * (t / (α / 2))) ^ ((d : ℝ) / 2) = cG * t ^ ((d : ℝ) / 2) := by
     rw [hcG, ← Real.mul_rpow (by positivity) ht0.le]; congr 1; ring
   rw [hcGt]
-  have hr0 := Real.sqrt_nonneg (t / s)
-  have hsq : B * Real.sqrt (t / s) ≤ 1 / 4 := by
-    have hts : 16 * (B ^ 2 * t) ≤ s := by nlinarith
-    have hr := Real.sq_sqrt (div_nonneg ht0.le hs0.le)
-    have h2 : (B * Real.sqrt (t / s)) ^ 2 ≤ (1 / 4) ^ 2 := by
-      rw [mul_pow, hr, show B ^ 2 * (t / s) = (B ^ 2 * t) / s by ring, div_le_iff₀ hs0]
-      nlinarith
-    nlinarith [mul_nonneg hB0 hr0]
-  have hCC : Cs + C₁ ≤ (1 + |C₁|) * Cs := by nlinarith [le_abs_self C₁, abs_nonneg C₁]
   have hcS0 : 0 < cS := by rw [hcS]; positivity
   have hcG0 : 0 < cG := by rw [hcG]; positivity
-  have hk0 : 0 ≤ (CR + 1) * cA * cS * cG := by positivity
-  have hLE : 0 ≤ L * E * Real.sqrt (t / s) := by positivity
   calc c * (cA * (cS * (Cs + C₁) * L * t ^ q * (cG * t ^ ((d : ℝ) / 2))))
-      = ((CR + 1) * cA * cS * cG) * (Cs + C₁) * (L * E * Real.sqrt (t / s)) *
+      = (CR + 1) * Real.sqrt (t / s) * E * (cA * (cS * (Cs + C₁) * L * cG)) *
           (Real.sqrt t * t ^ q * t ^ ((d : ℝ) / 2)) := by rw [hc_def]; ring
-    _ = ((CR + 1) * cA * cS * cG) * (Cs + C₁) * (L * E * Real.sqrt (t / s)) := by
-        rw [ht12, mul_one]
-    _ ≤ ((CR + 1) * cA * cS * cG) * ((1 + |C₁|) * Cs) * (L * E * Real.sqrt (t / s)) := by
-        gcongr
-    _ = (B * Real.sqrt (t / s)) * (Cs * L * E) := by rw [hB]; ring
-    _ ≤ 1 / 4 * (Cs * L * E) := mul_le_mul_of_nonneg_right hsq (by positivity)
+    _ ≤ 1 / 4 * (Cs * L * E) :=
+        choice_of_M_le hB hCR hcA hcS0 hcG0 hCs hL hE0 ht0 hs0 hsB ht12
     _ = _ := by rw [hE]; ring
 
 end QSH
