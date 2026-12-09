@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 141 of them are proved or defined and 54 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 141 of them are proved or defined and 55 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 6 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **141** | **54** |
+| | **Total** | **226** | **141** | **55** |
 
 ## Front matter
 
@@ -368,7 +368,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.12 | Parabolic higher regularity theory | not started |
+| Theorem 8.12 | Parabolic higher regularity theory | in progress (statements approved, `Ch08/Sec04/Statements.lean`: the printed form `theorem_8_12_statement` with one exponent `δ(s, d, Λ)` and one scale `X_s` for every `k` and constants `C(k, s, d, Λ)` (erratum qa-145: the printed proof, that of Theorem 3.8, takes its constants from `H(s, k, d, Λ)`, AKM 19812-19814 and 5974-5984); the per-`k` forms `parabolicStatementI`–`III` (the form of `theorem_3_8`); (8.39) as `caloricPolys_finrank_statement` and `caloricGrowthSpace_dimension_statement`; `A_k(Q_∞)` is `caloricGrowthSpace`, with `H¹_par,loc(Q_∞)` in place of the printed `H¹_par(Q_∞)`) |
 
 ### 8.5 Decay of the Green Functions and Their Gradients, module `Ch08/Sec05DecayOfGreenFunctions.lean`
 
