@@ -1191,7 +1191,16 @@ theorem ofReal_abs_integral_mul_le_heatSquareFunction (hd : 1 ≤ d) (n : ℕ) :
       _ ≤ _ := lintegral_remainder_le hFm hF n (hsm (n + 1)).1.continuous (hsm (n + 1)).2 hCR
           (hR ψ hψ hψn)
 
-/-- **Remark D.6, (D.26)/(D.28) for `p = 2` and the integer order `m = n + 1`**: for a field `F`
+/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29800-29915 (Step 2 of the proof of
+Proposition D.1, which Remark D.6, 30074-30117, follows). The printed proof expands `ρ(t) = ∫ u Φ(t)
+∗ g` by Taylor's formula to the order `k` with `k - 1 ≤ 2α < k` (29806, (D.21)), and bounds the
+boundary terms `ρ^{(j)}(1)` by choosing `τ ∈ [1/4, 1/2]` with `‖u ∗ Φ(τ)‖` at most `C` times the
+square function, the contraction `‖u ∗ Φ(1)‖ ≤ ‖u ∗ Φ(τ)‖` and Young's inequality on the test side
+(D.24). Main instead expands to the order `n + 1` of the norm (`integral_mul_heatTaylor`) and
+averages the split time over `(1/2, 3/4]`, keeping `Φ(1 - t)` on the test side, with no choice of
+`τ` and no contraction. The printed step is correct; rework card rw04.
+
+**Remark D.6, (D.26)/(D.28) for `p = 2` and the integer order `m = n + 1`**: for a field `F`
 with `∫ exp(-|x|) F(x)² dx < ∞`,
 `‖F‖_{H^{-(n+1)}(B_1)} ≤ C(d, n) (∫ exp(-|x|) ∫₀¹ t^n (Φ(t) ∗ F)(x)² dt dx)^{1/2}`, the norm being
 the normalized one of (0.29). -/
@@ -1228,7 +1237,16 @@ theorem negativeIntegerSobolevNorm_le_heatSquareFunction (hd : 1 ≤ d) (n : ℕ
   gcongr
   exact hC F' hF'm hF' ψ.1 ψ.2.1 ψ.2.2
 
-/-- **The vector version**: the sum over the components of the `H^{-(n+1)}(B_1)` norms is bounded by
+/-- ROUTE DEVIATION (rework pending, sweep-rework): AKM.txt 29800-29915 (Step 2 of the proof of
+Proposition D.1, which Remark D.6, 30074-30117, follows). The printed proof expands `ρ(t) = ∫ u Φ(t)
+∗ g` by Taylor's formula to the order `k` with `k - 1 ≤ 2α < k` (29806, (D.21)), and bounds the
+boundary terms `ρ^{(j)}(1)` by choosing `τ ∈ [1/4, 1/2]` with `‖u ∗ Φ(τ)‖` at most `C` times the
+square function, the contraction `‖u ∗ Φ(1)‖ ≤ ‖u ∗ Φ(τ)‖` and Young's inequality on the test side
+(D.24). Main instead expands to the order `n + 1` of the norm (`integral_mul_heatTaylor`) and
+averages the split time over `(1/2, 3/4]`, keeping `Φ(1 - t)` on the test side, with no choice of
+`τ` and no contraction. The printed step is correct; rework card rw04.
+
+**The vector version**: the sum over the components of the `H^{-(n+1)}(B_1)` norms is bounded by
 `C ∑_j (∫ exp(-|x|) ∫₀¹ t^n (Φ(t) ∗ G_j)(x)² dt dx)^{1/2}`. -/
 theorem vectorNegativeIntegerSobolevNorm_le_heatSquareFunction (hd : 1 ≤ d) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ G : Vec d → Vec d,

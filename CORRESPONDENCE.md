@@ -534,7 +534,9 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   proof is the book's: the square-function bound (D.26)/(D.28) for `p = 2` and integer orders
   (`vectorNegativeIntegerSobolevNorm_le_heatSquareFunction`), split at the time `ε²`; large times by (4.142), i.e.
   Theorem 4.1 (4.2)-(4.3) at `m = d/2`, and for `m < d/2` Lemma A.3 between (4.2) and the Meyers bound with a decay
-  weight `λ ∈ (2m/d, 1)`, which keeps the exponent above 2; small times by (4.143).
+  weight `λ ∈ (2m/d, 1)`, which keeps the exponent above 2; small times by (4.143). The square-function bound
+  (`negativeIntegerSobolevNorm_le_heatSquareFunction`, vector form): route deviation, rework pending (sweep-rework);
+  see DEVIATIONS.md, row `rework-remark-D6-integer`.
   - In (4.143) the book's mollified field `ζ_ε` is replaced by the Meyers estimate on balls
     (`weightedEnergy_rescaled_osBound`, from (3.87) on balls of every radius), as the book indicates for (4.126).
   - The statements take `ε < 1/2` where the book writes `ε ≤ 1/2`, the convention of E7.
@@ -1717,7 +1719,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   uncentered maximal function, `PDE.eLpNorm_uncenteredBallMaximal_le`, with the constant
   `2 (3^d p/(p - 1))^{1/p}` (a covering argument with the factor `3` in place of the factor `5` of
   the Vitali covering Lemma C.5), which is at most the constant `2 (5^d p/(p - 1))^{1/p}` of (D.16).
-  For `p = ∞` the constant of (D.16) is read as its limit `2` (`maximalConstant`).
+  For `p = ∞` the constant of (D.16) is read as its limit `2` (`maximalConstant`). Status: route deviation, rework pending (sweep-rework); see DEVIATIONS.md, row `rework-lemma-D4`.
 - **Lemma D.3** (`lemmaD3`). `u ∈ H^α(ℝ^d)` is given with its weak derivatives `g l = ∂_{l₁} ⋯ ∂_{l_m} u`
   for the lists of coordinates `l` of length `m ≤ α`, each in `L²(ℝ^d)`, `g (i :: l)` being the weak
   `i`-th derivative of `g l` (`IsSobolevFamily`); `[u]²_{H^α} = ∫ ∑_{|l| = α} |g l|²` is the square of
@@ -1733,7 +1735,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`kconv_heatKernelDeriv_append_eq`), the weak derivative identity being extended from compactly
   supported tests to the derivatives of the heat kernel by the dilated cutoffs of the elliptic
   regularity library (`integral_mul_coordinateDerivative_of_hasWeakPartialDerivative`). The book
-  reduces to `α = 0` by considering `∇^α u` in place of `u`, which is this step.
+  reduces to `α = 0` by considering `∇^α u` in place of `u`, which is this step. Status: route deviation, rework pending (sweep-rework); see DEVIATIONS.md, row `rework-lemma-D3`.
 - **Proposition D.2** (`propositionD2_two`) is proved in the case `q = 2`, `α ∈ ℕ` of (D.3), in which,
   as the book remarks, its left-hand side is that of (D.5) by Tonelli's theorem. The case `q ≠ 2`
   of (D.3) (Stein's argument with the maximal function and the Marcinkiewicz interpolation theorem)
@@ -1753,7 +1755,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`abs_multiIndexDerivative_euclideanHeatKernel_le`) and `∫ ∂^w Φ(t, ·) = 0`, then Jensen's
   inequality for the probability density `Φ(2t, x - ·)` in place of the annular decomposition, and
   the time integral `∫_0^∞ t^{-a-1} Φ(2t, z) dt = K |z|^{-d-2a}` (a Gamma integral). The reduction
-  from `α` to `α - m` moves the `m` derivatives onto `u` as in the book.
+  from `α` to `α - m` moves the `m` derivatives onto `u` as in the book. Status: route deviation, rework pending (sweep-rework); see DEVIATIONS.md, row `rework-prop-D2-fractional`.
 - **Proposition D.1, the first inequality of (D.2)** (`propositionD1_fractional`,
   `AppD/PropositionD1Fractional.lean`) is proved for `α = m + β`, `m ∈ ℕ`, `β ∈ (0, 1)`, every
   `p ∈ (1, ∞)`, and `u ∈ L^p(ℝ^d)`; a distribution of `W^{-α,p}(ℝ^d)` that is not a function is covered
@@ -2778,11 +2780,28 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `[2/3, 1)`.
 - `QSH.reverseHolder_improvement` is the same statement on any measurable space; it does not use the
   measurability of `U` and of the sets `S σ`.
-- Proof: the book's. Hölder's inequality `‖f‖_q ≤ ‖f‖_p^h ‖f‖_r^{1-h}` for
+- Status: route deviation, erratum E.6-Young (`DEVIATIONS.md`): the printed Young step (AKM.txt
+  30433-30450) has the power `1/(1-h)` twice; the proof uses `1/h` and Lemma C.6 with exponent `a/h`.
+- Proof: the book's, except for that power. Hölder's inequality `‖f‖_q ≤ ‖f‖_p^h ‖f‖_r^{1-h}` for
   `1/q = h/p + (1 - h)/r` is `eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow` (Mathlib's generalized
   Hölder inequality for `‖f‖^h · ‖f‖^{1-h}`), and Young's inequality is the weighted
   arithmetic-geometric mean inequality (`mul_rpow_mul_rpow_le_half_add`), with the constant
   `h (2(1 - h))^{(1-h)/h} A^{1/h}` and exponent `a/h`.
+
+## Appendix E: statements of Propositions E.1, E.3 and Lemmas E.5, E.7, E.8 (`AppE/Statements.lean`)
+
+- The parabolic Green function is the predicate `QSH.IsParabolicGreenFunction a P DxP DyP`: `P` continuous and
+  nonnegative on `(0, ∞) × ℝ^d × ℝ^d`; (E.1) and (E.2) as weak solutions in `H¹_par` on every bounded cylinder
+  `B_R × [t₀, t₁]`, `0 < t₀` (`IsHalfSpaceParabolicSolution`), with initial value `δ_y` (resp. `δ_x`) as the limit
+  `t → 0` against continuous functions of compact support (`HasInitialDirac`); (E.3); (E.4). The book's definite
+  article is the library statement `parabolicGreenFunction_unique_statement` (not a numbered result).
+- `propositionE3_statement`: `U` a bounded Lipschitz domain, as in (8.2), which defines `H¹_par(I × U)` for bounded
+  `U`; `C(U, d, Λ)` is chosen before the interval `I`.
+- `lemmaE5_statement`, `lemmaE7_statement`: the carriers `(-εr², 0]` and `[0, ∞)` include the end time, so that
+  `u(0, ·)` is the weakly continuous representative.
+- `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
+  locally (on every `B_R(y) × [t₀, t₁]`, `ε² < t₀`, and every `(B_R(y) \ B̄_ε(y)) × (0, t₁]`), since (8.2) defines
+  `H¹_par(I × U)` only for bounded `U`; the global reading fails for `d ≤ 2` (`‖Φ(t)‖²_{L²} = (8πt)^{-d/2}`).
 
 ## Section 7.1: Lemma 7.2 (`Ch07/Sec01/GoodLambda.lean`, `Ch07/Sec01/Lemma72.lean`)
 

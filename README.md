@@ -12,7 +12,7 @@ A Lean 4 formalization, in progress, of the book
 
 On large scales, solutions of elliptic equations with random coefficients approach solutions of constant-coefficient equations.
 The book quantifies this approximation and uses it to prove regularity and estimates on the correctors.
-The Lean formalization is in progress. It has proved results in Chapters 1–6, 8, 10 and 11 and in Appendices A–E. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
+The Lean formalization is in progress. It has proved results in Chapters 1–8, 10 and 11 and in Appendices A–E. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
 
 ## The book
 
@@ -99,8 +99,8 @@ declaration and module. By chapter:
 | B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
 | C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
 | D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
-| E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **136** | **33** |
+| E | Parabolic Green Functions | 7 | 1 | 5 |
+| | **Total** | **226** | **136** | **38** |
 
 **Proved.**
 
