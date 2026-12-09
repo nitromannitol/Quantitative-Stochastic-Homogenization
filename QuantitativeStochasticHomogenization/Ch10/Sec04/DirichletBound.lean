@@ -13,12 +13,13 @@ Chapter 10, Section 10.4, the proof of Theorem 10.20 (the proof of Theorem 2.18 
   From the estimates of the proof of Theorem 1.17 for a general field
   (`exists_twoScale_estimate_general_of_isLipschitzDomain`, applied to the field relaxed to
   `Λ' = max Λ C₁₇` and to `A = ā`, for which `|ξ|² ≤ ξ·āξ` and `|āξ| ≤ C₁₇ |ξ|`) the three terms
-  of (10.73) are at most `C ‖∇f‖ (r^β + r^{-2-d/2} E'(ε)^{1/2})`. Together with the energy
-  bounds `‖∇u^ε‖_{L̲²(U)}, ‖∇u‖_{L̲²(U)} ≤ C ‖∇f‖` and the Poincaré inequality, the sum of the
-  three squared terms is also at most `C ‖∇f‖²`; as `min(x², c) ≤ √c x`, it follows that the sum
-  is at most `‖∇f‖²_{L̲^{2+δ}(U)} K (r^β + r^{-2-d/2} w)` for every `w` with
-  `E'(ε)^{1/2} ≤ w`. This linear form is what the random variables of scale `m` need: `E'(ε)` is
-  bounded only by the square of a quantity of order `O₁`.
+  of (10.73) are at most `C ‖∇f‖ (r^β + r^{-2-d/2} E'(ε)^{1/2})`. As in (2.73), the book's
+  "fact that `E(m) ≤ C(d, Λ)`" is used: for correctors with `E'(ε) ≤ c₀` (those of Section 10.4
+  have `E'(ε) ≤ C(d, Λ)`, `exists_generalTwoScaleDeviation_le`), the squared bound
+  `3 C² ‖∇f‖² (r^β + r^{-2-d/2} E'(ε)^{1/2})²` is at most
+  `‖∇f‖²_{L̲^{2+δ}(U)} K (r^{β∧1} + r^{-4-d} w)` for every `w ≥ E'(ε)^{1/2}`
+  (`dirichlet_bound_general_real`). This linear form in `E'(ε)^{1/2}` is what the random
+  variables of scale `m` need.
 * `exists_random_rate_general`: from (2.68) in the form of random variables `V_m = O₁(C 3^{-m s'})`,
   `s' = (s + d)/2`, and Lemma A.4 for the counting measure on `ℕ`, one random variable
   `0 ≤ X ≤ O₁(C)` such that almost surely, for every `m`, some `r ∈ (0, 1)` has
@@ -38,186 +39,57 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-! ## The deterministic bound -/
 
-/-- If `|G|² ≤ c₁ |h₁|² + c₂ |h₂|²` pointwise, then `‖G‖²_{L̲²(U)} ≤ c₁ ‖h₁‖²_{L̲²(U)} +
-c₂ ‖h₂‖²_{L̲²(U)}` (the left side is trivially bounded when `|G|²` is not integrable). -/
-theorem vectorRms_sq_le_of_pointwise {U : Set (Vec d)} (hUt : volume U ≠ ⊤)
-    {G h₁ h₂ : Vec d → Vec d} (hh₁ : ∀ i, MemLp (fun x => h₁ x i) 2 (volume.restrict U))
-    (hh₂ : ∀ i, MemLp (fun x => h₂ x i) 2 (volume.restrict U)) {c₁ c₂ : ℝ} (hc₁ : 0 ≤ c₁)
-    (hc₂ : 0 ≤ c₂)
-    (hpt : ∀ x, euclideanSq (G x) ≤ c₁ * euclideanSq (h₁ x) + c₂ * euclideanSq (h₂ x)) :
-    vectorRms volume U G ^ 2 ≤
-      c₁ * vectorRms volume U h₁ ^ 2 + c₂ * vectorRms volume U h₂ ^ 2 := by
-  have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
-  have hint : ∀ {Q : Vec d → Vec d}, (∀ i, MemLp (fun x => Q x i) 2 (volume.restrict U)) →
-      Integrable (fun x => euclideanSq (Q x)) (volume.restrict U) := fun {Q} hQ => by
-    have h' : Integrable (fun x => ∑ i, Q x i ^ 2) (volume.restrict U) :=
-      integrable_finsetSum _ fun i _ => (hQ i).integrable_sq
-    refine h'.congr (Eventually.of_forall fun x => ?_)
-    simp [euclideanSq, dot, sq]
-  have hnn : ∀ Q : Vec d → Vec d, 0 ≤ ⨍ x in U, euclideanSq (Q x) ∂volume := fun Q => by
-    rw [setAverage_eq, smul_eq_mul]
-    exact mul_nonneg (inv_nonneg.2 measureReal_nonneg)
-      (integral_nonneg fun x => euclideanSq_nonneg _)
-  unfold vectorRms
-  rw [Real.sq_sqrt (hnn G), Real.sq_sqrt (hnn h₁), Real.sq_sqrt (hnn h₂), setAverage_eq,
-    setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul, smul_eq_mul]
-  have hmono : ∫ x in U, euclideanSq (G x) ≤
-      ∫ x in U, (c₁ * euclideanSq (h₁ x) + c₂ * euclideanSq (h₂ x)) := by
-    by_cases hG : Integrable (fun x => euclideanSq (G x)) (volume.restrict U)
-    · exact integral_mono hG (((hint hh₁).const_mul c₁).add ((hint hh₂).const_mul c₂)) hpt
-    · rw [integral_undef hG]
-      exact integral_nonneg fun x => add_nonneg (mul_nonneg hc₁ (euclideanSq_nonneg _))
-        (mul_nonneg hc₂ (euclideanSq_nonneg _))
-  rw [integral_add ((hint hh₁).const_mul c₁) ((hint hh₂).const_mul c₂), integral_const_mul,
-    integral_const_mul] at hmono
-  have h := mul_le_mul_of_nonneg_left hmono (inv_nonneg.2 (measureReal_nonneg (μ := volume) (s := U)))
-  nlinarith [h]
+/-- **The real inequality behind (2.73)**: with `e ≤ c` (the bound `E'(ε) ≤ c²`) and `e ≤ w`,
+`3 (C F (r^β + r^{-2-d/2} e))² ≤ F² · 6 C² (1 + c) (r^{β∧1} + r^{-4-d} w)`, since
+`(x + y)² ≤ 2x² + 2y²`, `r^{2β} ≤ r^{β∧1}`, `(r^{-2-d/2})² = r^{-4-d}` and `e² ≤ c e ≤ c w`. -/
+theorem dirichlet_bound_general_real {C F r β e c w : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (hβ : 0 ≤ β) (he0 : 0 ≤ e) (hec : e ≤ c) (hew : e ≤ w) :
+    3 * (C * (F * (r ^ β + r ^ (-(2 + (d : ℝ) / 2)) * e))) ^ 2 ≤
+      F ^ 2 * (6 * C ^ 2 * (1 + c) * (r ^ (min β 1) + r ^ (-(4 + (d : ℝ))) * w)) := by
+  obtain ⟨A, hA⟩ : ∃ A : ℝ, A = r ^ β := ⟨_, rfl⟩
+  obtain ⟨R, hR⟩ : ∃ R : ℝ, R = r ^ (-(2 + (d : ℝ) / 2)) := ⟨_, rfl⟩
+  obtain ⟨R₂, hR₂⟩ : ∃ R₂ : ℝ, R₂ = r ^ (-(4 + (d : ℝ))) := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b : ℝ, b = r ^ (min β 1) := ⟨_, rfl⟩
+  rw [← hA, ← hR, ← hR₂, ← hb]
+  have hA0 : 0 ≤ A := by rw [hA]; exact Real.rpow_nonneg hr0.le _
+  have hAb : A ≤ b := by
+    rw [hA, hb]; exact Real.rpow_le_rpow_of_exponent_ge hr0 hr1.le (min_le_left _ _)
+  have hb1 : b ≤ 1 := by
+    rw [hb]; exact Real.rpow_le_one hr0.le hr1.le (le_min hβ zero_le_one)
+  have hRR : R ^ 2 = R₂ := by
+    rw [hR, hR₂, ← Real.rpow_natCast, ← Real.rpow_mul hr0.le]
+    congr 1
+    push_cast
+    ring
+  have hR₂0 : 0 ≤ R₂ := by rw [← hRR]; positivity
+  have hc0 : 0 ≤ c := he0.trans hec
+  have hw0 : 0 ≤ w := he0.trans hew
+  have hb0 : 0 ≤ b := hA0.trans hAb
+  have hA2 : A ^ 2 ≤ b := by nlinarith [mul_le_mul_of_nonneg_left (hAb.trans hb1) hA0]
+  have he2 : e ^ 2 ≤ c * w := by nlinarith [mul_le_mul hec hew he0 hc0]
+  have hsq : (A + R * e) ^ 2 ≤ 2 * A ^ 2 + 2 * (R ^ 2 * e ^ 2) := by
+    nlinarith [sq_nonneg (A - R * e)]
+  have hRe : R ^ 2 * e ^ 2 ≤ R₂ * (c * w) := by
+    rw [hRR]; exact mul_le_mul_of_nonneg_left he2 hR₂0
+  have hY : (A + R * e) ^ 2 ≤ 2 * (1 + c) * (b + R₂ * w) := by
+    nlinarith [mul_nonneg hc0 hb0, mul_nonneg hR₂0 hw0]
+  calc 3 * (C * (F * (A + R * e))) ^ 2 = 3 * C ^ 2 * F ^ 2 * (A + R * e) ^ 2 := by ring
+    _ ≤ 3 * C ^ 2 * F ^ 2 * (2 * (1 + c) * (b + R₂ * w)) :=
+        mul_le_mul_of_nonneg_left hY (by positivity)
+    _ = F ^ 2 * (6 * C ^ 2 * (1 + c) * (b + R₂ * w)) := by ring
 
-/-- The vector `Ĥ⁻¹(U)` norm is at most `d |U|^{1/d}` times the normalized `L²(U)` norm. -/
-theorem vectorHatNegativeSobolevNorm_le_dim_mul_rms {U : Set (Vec d)} (hU0 : volume U ≠ 0)
-    (hUt : volume U ≠ ⊤) {F : Vec d → Vec d}
-    (hF : ∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) :
-    vectorHatNegativeSobolevNorm U F ≤
-      ENNReal.ofReal (d * (volume U).toReal ^ ((1 : ℝ) / d) * vectorRms volume U F) := by
-  have hV : 0 ≤ (volume U).toReal ^ ((1 : ℝ) / d) := Real.rpow_nonneg ENNReal.toReal_nonneg _
-  unfold vectorHatNegativeSobolevNorm
-  calc ∑ j : Fin d, hatNegativeSobolevNorm U (fun x => F x j)
-      ≤ ∑ _j : Fin d, ENNReal.ofReal ((volume U).toReal ^ ((1 : ℝ) / d) *
-          vectorRms volume U F) := Finset.sum_le_sum fun j _ =>
-        (hatNegativeSobolevNorm_le_rms hU0 hUt (hF j)).trans
-          (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
-            (scalarRms_apply_le_vectorRms hUt hU0 hF j) hV))
-    _ = _ := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-          ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg d)]
-        congr 1
-        ring
-
-/-- **The energy bound for the sum of the three squared terms of (10.73)**: for `u^ε - u` in
-`H¹₀(U)`, `U ⊆ □_0`, and gradients and fluxes bounded by `|b ξ| ≤ Λ |ξ|`, `|A ξ| ≤ Λ |ξ|`, the
-sum of the three squared terms is at most `M B²` if `‖∇u^ε‖_{L̲²(U)}, ‖∇u‖_{L̲²(U)} ≤ B`, with
-`M = 4 C_P + 4 (d |U|^{1/d})² (1 + Λ²)`. -/
-theorem sum_sq_le_of_energy_bound [NeZero d] {U : Set (Vec d)} (hU0 : volume U ≠ 0)
-    (hUt : volume U ≠ ⊤) (hUcube : U ⊆ cube 0 1) (b : GeneralCoefficientField d Λ) (A : Mat d)
-    (hA : ∀ ξ, euclideanNorm (A.mulVec ξ) ≤ Λ * euclideanNorm ξ) {uε u : Vec d → ℝ}
-    {gε g : Vec d → Vec d} (hε : H1 U uε gε) (h : H1 U u g)
-    (hdiff : H01 U (fun x => uε x - u x) (fun x => gε x - g x)) {B : ℝ}
-    (hgε : vectorRms volume U gε ≤ B) (hg : vectorRms volume U g ≤ B) :
-    ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) ^ 2 +
-        vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ^ 2 +
-        vectorHatNegativeSobolevNorm U (fun x => (b x).mulVec (gε x) - A.mulVec (g x)) ^ 2 ≤
-      ENNReal.ofReal ((4 * testPoincareConstant d +
-        4 * ((d : ℝ) * (volume U).toReal ^ ((1 : ℝ) / d)) ^ 2 * (1 + Λ ^ 2)) * B ^ 2) := by
-  have hgε2 : ∀ i, MemLp (fun x => gε x i) 2 (volume.restrict U) := fun i => hε.2.1.eval i
-  have hg2 : ∀ i, MemLp (fun x => g x i) 2 (volume.restrict U) := fun i => h.2.1.eval i
-  have hdf2 : ∀ i, MemLp (fun x => (gε x - g x) i) 2 (volume.restrict U) := fun i =>
-    hdiff.2.1.eval i
-  have hAg : ∀ i, MemLp (fun x => (A.mulVec (g x)) i) 2 (volume.restrict U) := fun i => by
-    have e : (fun x => (A.mulVec (g x)) i) = fun x => ∑ j, A i j * g x j := by
-      funext x
-      simp [Matrix.mulVec, dotProduct]
-    rw [e]
-    exact memLp_finsetSum _ fun j _ => (hg2 j).const_mul (A i j)
-  have hfl2 : ∀ i, MemLp (fun x => ((b x).mulVec (gε x) - A.mulVec (g x)) i) 2
-      (volume.restrict U) := fun i =>
-    (memLp_generalCoefficient_mulVec_apply b hε.2.1 i).sub (hAg i)
-  have hB0 : 0 ≤ B := (Real.sqrt_nonneg _).trans hgε
-  have hgε' : vectorRms volume U gε ^ 2 ≤ B ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) hgε 2
-  have hg' : vectorRms volume U g ^ 2 ≤ B ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) hg 2
-  -- the difference of the gradients
-  have hR1 : vectorRms volume U (fun x => gε x - g x) ^ 2 ≤ 4 * B ^ 2 := by
-    have := vectorRms_sq_le_of_pointwise hUt hgε2 hg2 (c₁ := 2) (c₂ := 2) (by norm_num)
-      (by norm_num) (G := fun x => gε x - g x) fun x => euclideanSq_sub_le_two_mul_add _ _
-    linarith
-  -- the difference of the fluxes
-  have hR2 : vectorRms volume U (fun x => (b x).mulVec (gε x) - A.mulVec (g x)) ^ 2 ≤
-      4 * Λ ^ 2 * B ^ 2 := by
-    have hpt : ∀ x, euclideanSq ((b x).mulVec (gε x) - A.mulVec (g x)) ≤
-        (2 * Λ ^ 2) * euclideanSq (gε x) + (2 * Λ ^ 2) * euclideanSq (g x) := fun x => by
-      have h1 := euclideanSq_sub_le_two_mul_add ((b x).mulVec (gε x)) (A.mulVec (g x))
-      have h2 := b.euclideanSq_mulVec_le x (gε x)
-      have h3 : euclideanSq (A.mulVec (g x)) ≤ Λ ^ 2 * euclideanSq (g x) := by
-        rw [← euclideanNorm_mul_self, ← euclideanNorm_mul_self (g x)]
-        calc euclideanNorm (A.mulVec (g x)) * euclideanNorm (A.mulVec (g x))
-            ≤ (Λ * euclideanNorm (g x)) * (Λ * euclideanNorm (g x)) :=
-              mul_self_le_mul_self (euclideanNorm_nonneg _) (hA _)
-          _ = Λ ^ 2 * (euclideanNorm (g x) * euclideanNorm (g x)) := by ring
-      linarith
-    have := vectorRms_sq_le_of_pointwise hUt hgε2 hg2 (by positivity) (by positivity)
-      (G := fun x => (b x).mulVec (gε x) - A.mulVec (g x)) hpt
-    have h2Λ : 0 ≤ 2 * Λ ^ 2 := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hgε' h2Λ, mul_le_mul_of_nonneg_left hg' h2Λ]
-  -- the three terms
-  have hCP0 : 0 ≤ testPoincareConstant d := testPoincareConstant_nonneg d
-  have hP := setIntegral_sq_le_of_H01 (0 : Vec d) one_pos hUcube hdiff
-  rw [one_pow, mul_one] at hP
-  have hT1 := scalarRms_le_of_setIntegral_sq_le hCP0 hP
-  have hT1' : scalarRms volume U (fun x => uε x - u x) ^ 2 ≤
-      testPoincareConstant d * (4 * B ^ 2) := by
-    calc scalarRms volume U (fun x => uε x - u x) ^ 2
-        ≤ (Real.sqrt (testPoincareConstant d) *
-            vectorRms volume U (fun x => gε x - g x)) ^ 2 :=
-          pow_le_pow_left₀ (Real.sqrt_nonneg _) hT1 2
-      _ = testPoincareConstant d * vectorRms volume U (fun x => gε x - g x) ^ 2 := by
-          rw [mul_pow, Real.sq_sqrt hCP0]
-      _ ≤ _ := mul_le_mul_of_nonneg_left hR1 hCP0
-  obtain ⟨D, hD⟩ : ∃ D : ℝ, D = (d : ℝ) * (volume U).toReal ^ ((1 : ℝ) / d) := ⟨_, rfl⟩
-  have hD0 : 0 ≤ D := by rw [hD]; exact mul_nonneg (Nat.cast_nonneg d) (Real.rpow_nonneg
-    ENNReal.toReal_nonneg _)
-  have hT2 : vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ^ 2 ≤
-      ENNReal.ofReal (D ^ 2 * (4 * B ^ 2)) := by
-    have h := vectorHatNegativeSobolevNorm_le_dim_mul_rms hU0 hUt hdf2
-    rw [← hD] at h
-    calc _ ≤ ENNReal.ofReal (D * vectorRms volume U (fun x => gε x - g x)) ^ 2 :=
-          pow_le_pow_left₀ zero_le h 2
-      _ = ENNReal.ofReal ((D * vectorRms volume U (fun x => gε x - g x)) ^ 2) :=
-          (ENNReal.ofReal_pow (mul_nonneg hD0 (Real.sqrt_nonneg _)) 2).symm
-      _ ≤ _ := ENNReal.ofReal_le_ofReal (by
-          rw [mul_pow]; exact mul_le_mul_of_nonneg_left hR1 (sq_nonneg D))
-  have hT3 : vectorHatNegativeSobolevNorm U (fun x => (b x).mulVec (gε x) - A.mulVec (g x)) ^ 2 ≤
-      ENNReal.ofReal (D ^ 2 * (4 * Λ ^ 2 * B ^ 2)) := by
-    have h := vectorHatNegativeSobolevNorm_le_dim_mul_rms hU0 hUt hfl2
-    rw [← hD] at h
-    calc _ ≤ ENNReal.ofReal (D * vectorRms volume U
-          (fun x => (b x).mulVec (gε x) - A.mulVec (g x))) ^ 2 :=
-          pow_le_pow_left₀ zero_le h 2
-      _ = ENNReal.ofReal ((D * vectorRms volume U
-          (fun x => (b x).mulVec (gε x) - A.mulVec (g x))) ^ 2) :=
-          (ENNReal.ofReal_pow (mul_nonneg hD0 (Real.sqrt_nonneg _)) 2).symm
-      _ ≤ _ := ENNReal.ofReal_le_ofReal (by
-          rw [mul_pow]; exact mul_le_mul_of_nonneg_left hR2 (sq_nonneg D))
-  have hT1e : ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) ^ 2 ≤
-      ENNReal.ofReal (testPoincareConstant d * (4 * B ^ 2)) := by
-    rw [← ENNReal.ofReal_pow (show 0 ≤ scalarRms volume U (fun x => uε x - u x) from
-      Real.sqrt_nonneg _)]
-    exact ENNReal.ofReal_le_ofReal hT1'
-  calc _ ≤ ENNReal.ofReal (testPoincareConstant d * (4 * B ^ 2)) +
-        ENNReal.ofReal (D ^ 2 * (4 * B ^ 2)) + ENNReal.ofReal (D ^ 2 * (4 * Λ ^ 2 * B ^ 2)) :=
-        add_le_add (add_le_add hT1e hT2) hT3
-    _ = ENNReal.ofReal (testPoincareConstant d * (4 * B ^ 2) + D ^ 2 * (4 * B ^ 2) +
-          D ^ 2 * (4 * Λ ^ 2 * B ^ 2)) := by
-        rw [ENNReal.ofReal_add (by positivity) (by positivity),
-          ENNReal.ofReal_add (by positivity) (by positivity)]
-    _ = _ := by
-        rw [hD]
-        congr 1
-        ring
-
-/-- `min(x, y) ≤ √(x y)` for `x, y ≥ 0`, in the form: if `z ≥ 0` and `√(x y) ≤ z` then one of
-`x, y` is at most `z`. -/
-theorem le_sqrt_mul_of_le_left {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) : x ≤ Real.sqrt (x * y) := by
-  calc x = Real.sqrt (x ^ 2) := (Real.sqrt_sq hx).symm
-    _ ≤ Real.sqrt (x * y) := Real.sqrt_le_sqrt (by nlinarith)
-
-/-- **The deterministic Dirichlet bound of Theorem 10.20**: for `d ≥ 2`, a Lipschitz domain
-`U ⊆ □_0` and `δ > 0` there are `β₁ ∈ (0, 1]` and `K ≥ 0` such that for every law, every matrix
-`ā` of Lemma 10.17, every field `a`, every `ε ∈ (0, 1]`, every choice of correctors
-`φ_k, Dφ_k ∈ H¹(□_{m(ε)})` with `∇·(a(e_k + Dφ_k)) = 0` weakly, every `w ≥ 0` with
-`E'(ε)^{1/2} ≤ w`, every `f ∈ W^{1,2+δ}(U)`, every pair of solutions `u^ε, u ∈ f + H¹₀(U)` and
-every `r ∈ (0, 1)`, the sum of the three squared terms of (10.73) is at most
-`‖∇f‖²_{L̲^{2+δ}(U)} K (r^{β₁} + r^{-2-d/2} w)`. -/
+/-- **The deterministic Dirichlet bound of Theorem 10.20**, (2.73) in the proof of Theorem 2.18:
+for `d ≥ 2`, a Lipschitz domain `U ⊆ □_0`, `δ > 0` and `c₀ ≥ 0` there are `β₁ ∈ (0, 1]` and
+`K ≥ 0` such that for every law, every matrix `ā` of Lemma 10.17, every field `a`, every
+`ε ∈ (0, 1]`, every choice of correctors `φ_k, Dφ_k ∈ H¹(□_{m(ε)})` with
+`∇·(a(e_k + Dφ_k)) = 0` weakly and `E'(ε) ≤ c₀` (the analogue of `E(m) ≤ C(d, Λ)`), every
+`w ≥ 0` with `E'(ε)^{1/2} ≤ w`, every `f ∈ W^{1,2+δ}(U)`, every pair of solutions
+`u^ε, u ∈ f + H¹₀(U)` and every `r ∈ (0, 1)`, the sum of the three squared terms of (10.73) is at
+most `‖∇f‖²_{L̲^{2+δ}(U)} K (r^{β₁} + r^{-4-d} w)`. The proof is the book's: Theorem 1.17 for
+the general field (each term at most `C ‖∇f‖ (r^β + r^{-2-d/2} E'(ε)^{1/2})`), squared, and
+`E'(ε) ≤ c₀` turns `E'(ε)` into `c₀^{1/2} E'(ε)^{1/2}` (`dirichlet_bound_general_real`). -/
 theorem exists_dirichlet_bound_general (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
-    (hUL : IsLipschitzDomain U) (hU : U ⊆ triadicCube d 0) {δ : ℝ} (hδ : 0 < δ) :
+    (hUL : IsLipschitzDomain U) (hU : U ⊆ triadicCube d 0) {δ : ℝ} (hδ : 0 < δ) {c₀ : ℝ}
+    (hc₀ : 0 ≤ c₀) :
     ∃ β₁ K : ℝ, 0 < β₁ ∧ β₁ ≤ 1 ∧ 0 ≤ K ∧
       ∀ P : Measure (GeneralCoefficientField d Λ), GeneralLawHypotheses P →
       ∀ abar : Mat d, IsEffectiveMatrix P abar →
@@ -226,6 +98,7 @@ theorem exists_dirichlet_bound_general (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set 
       (∀ k, H1 (triadicCube d (triadicScale ε)) (φ k) (Dφ k)) →
       (∀ k, HasWeakDivergence (triadicCube d (triadicScale ε))
         (fun x => (a x).mulVec (unitVector k + Dφ k x)) (fun _ => 0)) →
+      generalTwoScaleDeviation a abar ε φ Dφ ≤ ENNReal.ofReal c₀ →
       ∀ w : ℝ, 0 ≤ w → generalTwoScaleDeviation a abar ε φ Dφ ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal w →
       ∀ (f : Vec d → ℝ) (F : Vec d → Vec d), IsW1p U (ENNReal.ofReal (2 + δ)) f F →
       ∀ (uε u : Vec d → ℝ) (gε g : Vec d → Vec d),
@@ -239,7 +112,7 @@ theorem exists_dirichlet_bound_general (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set 
           vectorHatNegativeSobolevNorm U
             (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - abar.mulVec (g x)) ^ 2 ≤
         PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) ^ 2 *
-          ENNReal.ofReal (K * (r ^ β₁ + r ^ (-(2 + (d : ℝ) / 2)) * w)) := by
+          ENNReal.ofReal (K * (r ^ β₁ + r ^ (-(4 + (d : ℝ))) * w)) := by
   have hd0 : 0 < d := by omega
   have : NeZero d := ⟨hd0.ne'⟩
   obtain ⟨C₁₇, hC₁₇, hbd⟩ := exists_effectiveMatrix_bounds d Λ
@@ -247,41 +120,20 @@ theorem exists_dirichlet_bound_general (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set 
   have hΛΛ' : Λ ≤ Λ' := hΛ' ▸ le_max_left _ _
   have hC₁₇Λ' : C₁₇ ≤ Λ' := hΛ' ▸ le_max_right _ _
   have hΛ'1 : 1 ≤ Λ' := hΛ.trans hΛΛ'
-  obtain ⟨β, C, Ce, hβ, hC, hCe, h117⟩ :=
+  obtain ⟨β, C, _, hβ, hC, _, h117⟩ :=
     exists_twoScale_estimate_general_of_isLipschitzDomain hd hΛ'1 hUL hU hδ
-  have hU0 : volume U ≠ 0 := hUL.1.measure_ne_zero volume hUL.2.1.nonempty
-  have hUt : volume U ≠ ⊤ :=
-    ne_top_of_le_ne_top (volume_triadicCube_ne_top d 0) (measure_mono hU)
-  have hUcube := subset_cube_of_subset_triadicCube_zero hU
-  obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (4 * testPoincareConstant d +
-      4 * ((d : ℝ) * (volume U).toReal ^ ((1 : ℝ) / d)) ^ 2 * (1 + Λ' ^ 2)) * Ce ^ 2 := ⟨_, rfl⟩
-  have hM0 : 0 ≤ M := by
-    rw [hM]
-    have := testPoincareConstant_nonneg d
-    positivity
-  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = C * Real.sqrt (3 * M) := ⟨_, rfl⟩
-  have hK0 : 0 ≤ K := by rw [hK]; exact mul_nonneg hC (Real.sqrt_nonneg _)
-  have hK2 : K ^ 2 = C ^ 2 * (3 * M) := by
-    rw [hK, mul_pow, Real.sq_sqrt (by positivity)]
-  refine ⟨min β 1, K, lt_min hβ one_pos, min_le_right _ _, hK0, ?_⟩
-  intro P hP abar hrep a ε hε hε1 φ Dφ hH1 hdiv w hw hE f F hf uε u gε g h1 h2 h3 h4 r hr0 hr1
+  refine ⟨min β 1, 6 * C ^ 2 * (1 + Real.sqrt c₀), lt_min hβ one_pos, min_le_right _ _,
+    by positivity, ?_⟩
+  intro P hP abar hrep a ε hε hε1 φ Dφ hH1 hdiv hEc w hw hE f F hf uε u gε g h1 h2 h3 h4 r hr0 hr1
   obtain ⟨hA, hB⟩ := hbd P hP abar hrep
   have hAΛ : ∀ ξ, euclideanNorm (abar.mulVec ξ) ≤ Λ' * euclideanNorm ξ := fun ξ =>
     (hB ξ).trans (mul_le_mul_of_nonneg_right hC₁₇Λ' (euclideanNorm_nonneg ξ))
-  have hεne : ε ≠ 0 := hε.ne'
-  obtain ⟨-, hF0, hH1ε, hH1u, hS1, hS2, hS3, hRε, hRu⟩ :=
+  obtain ⟨-, hF0, -, -, hS1, hS2, hS3, -, -⟩ :=
     h117 (a.relaxEllipticity hΛΛ') abar hA hAΛ ε hε hε1 φ Dφ hH1 hdiv f F hf uε u gε g h1 h2 h3 h4
       r hr0 hr1
   have hEeq : generalTwoScaleDeviation (a.relaxEllipticity hΛΛ') abar ε φ Dφ =
       generalTwoScaleDeviation a abar ε φ Dφ := rfl
   rw [hEeq] at hS1 hS2 hS3
-  have hdiff : H01 U (fun x => uε x - u x) (fun x => gε x - g x) :=
-    (h1.sub h3).congr (fun x => sub_sub_sub_cancel_right _ _ _)
-      (fun x => sub_sub_sub_cancel_right _ _ _)
-  -- the deterministic bound
-  have hdet := sum_sq_le_of_energy_bound hU0 hUt hUcube
-    (rescaledGeneralCoefficientField (a.relaxEllipticity hΛΛ') hεne) abar hAΛ hH1ε hH1u hdiff hRε
-    hRu
   -- the norm of `∇f`
   obtain ⟨Fq, hFq⟩ : ∃ Fq : ℝ,
       Fq = (PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x))).toReal :=
@@ -290,30 +142,29 @@ theorem exists_dirichlet_bound_general (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set 
   have hFe : PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + δ)) (fun x => euclideanNorm (F x)) =
       ENNReal.ofReal Fq := by
     rw [hFq, ENNReal.ofReal_toReal hF0]
-  rw [← hFq] at hS1 hS2 hS3 hRε hRu
+  rw [← hFq] at hS1 hS2 hS3
   rw [hFe]
-  -- `E'^{1/2} ≤ w`
-  have hw' : (generalTwoScaleDeviation a abar ε φ Dφ ^ (1 / 2 : ℝ)).toReal ≤ w :=
-    ENNReal.toReal_le_of_le_ofReal hw hE
-  have hR0 : 0 ≤ r ^ (-(2 + (d : ℝ) / 2)) := Real.rpow_nonneg hr0.le _
-  have hrβ0 : 0 ≤ r ^ β := Real.rpow_nonneg hr0.le _
-  obtain ⟨Z, hZ⟩ : ∃ Z : ℝ, Z = r ^ β + r ^ (-(2 + (d : ℝ) / 2)) * w := ⟨_, rfl⟩
-  have hZ0 : 0 ≤ Z := by rw [hZ]; positivity
-  have hZ' : r ^ β + r ^ (-(2 + (d : ℝ) / 2)) *
-      (generalTwoScaleDeviation a abar ε φ Dφ ^ (1 / 2 : ℝ)).toReal ≤ Z := by
-    rw [hZ]
-    exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hw' hR0)
-  have hQ : ∀ t : ℝ, t ≤ C * (Fq * (r ^ β + r ^ (-(2 + (d : ℝ) / 2)) *
-      (generalTwoScaleDeviation a abar ε φ Dφ ^ (1 / 2 : ℝ)).toReal)) → t ≤ C * (Fq * Z) :=
-    fun t ht => ht.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hZ' hFq0) hC)
-  have hQ0 : 0 ≤ C * (Fq * Z) := by positivity
-  have hT1 : ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) ≤
-      ENNReal.ofReal (C * (Fq * Z)) := ENNReal.ofReal_le_ofReal (hQ _ hS1)
-  have hT2 := hS2.trans (ENNReal.ofReal_le_ofReal (hQ _ le_rfl))
-  have hT3 := hS3.trans (ENNReal.ofReal_le_ofReal (hQ _ le_rfl))
-  obtain ⟨Q, hQdef⟩ : ∃ Q : ℝ, Q = C * (Fq * Z) := ⟨_, rfl⟩
-  rw [← hQdef] at hT1 hT2 hT3 hQ0
-  -- the bound by the two-scale estimate
+  -- `E'(ε)^{1/2} ≤ c₀^{1/2}` (from `E'(ε) ≤ c₀`) and `E'(ε)^{1/2} ≤ w`
+  obtain ⟨e, he⟩ : ∃ e : ℝ, e = (generalTwoScaleDeviation a abar ε φ Dφ ^ (1 / 2 : ℝ)).toReal :=
+    ⟨_, rfl⟩
+  have he0 : 0 ≤ e := by rw [he]; exact ENNReal.toReal_nonneg
+  have hew : e ≤ w := by rw [he]; exact ENNReal.toReal_le_of_le_ofReal hw hE
+  have hec : e ≤ Real.sqrt c₀ := by
+    rw [he]
+    refine ENNReal.toReal_le_of_le_ofReal (Real.sqrt_nonneg _) ?_
+    refine (ENNReal.rpow_le_rpow hEc (by norm_num)).trans (le_of_eq ?_)
+    rw [ENNReal.ofReal_rpow_of_nonneg hc₀ (by norm_num), Real.sqrt_eq_rpow]
+  rw [← he] at hS1 hS2 hS3
+  -- each of the three terms is at most `Q = C ‖∇f‖ (r^β + r^{-2-d/2} E'(ε)^{1/2})`
+  obtain ⟨Q, hQdef⟩ : ∃ Q : ℝ, Q = C * (Fq * (r ^ β + r ^ (-(2 + (d : ℝ) / 2)) * e)) :=
+    ⟨_, rfl⟩
+  have hQ0 : 0 ≤ Q := by
+    rw [hQdef]
+    exact mul_nonneg hC (mul_nonneg hFq0
+      (add_nonneg (Real.rpow_nonneg hr0.le _) (mul_nonneg (Real.rpow_nonneg hr0.le _) he0)))
+  rw [← hQdef] at hS1 hS2 hS3
+  have hT1 : ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) ≤ ENNReal.ofReal Q :=
+    ENNReal.ofReal_le_ofReal hS1
   have h3Q : ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) ^ 2 +
         vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ^ 2 +
         vectorHatNegativeSobolevNorm U
@@ -321,51 +172,17 @@ theorem exists_dirichlet_bound_general (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set 
       ENNReal.ofReal (3 * Q ^ 2) := by
     calc _ ≤ ENNReal.ofReal Q ^ 2 + ENNReal.ofReal Q ^ 2 + ENNReal.ofReal Q ^ 2 :=
           add_le_add (add_le_add (pow_le_pow_left₀ zero_le hT1 2)
-            (pow_le_pow_left₀ zero_le hT2 2)) (pow_le_pow_left₀ zero_le hT3 2)
+            (pow_le_pow_left₀ zero_le hS2 2)) (pow_le_pow_left₀ zero_le hS3 2)
       _ = ENNReal.ofReal (3 * Q ^ 2) := by
           rw [← ENNReal.ofReal_pow hQ0, ← ENNReal.ofReal_add (by positivity) (by positivity),
             ← ENNReal.ofReal_add (by positivity) (by positivity)]
           congr 1
           ring
-  -- the bound by the energy estimates
-  have hdet' : ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) ^ 2 +
-        vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ^ 2 +
-        vectorHatNegativeSobolevNorm U
-          (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - abar.mulVec (g x)) ^ 2 ≤
-      ENNReal.ofReal (M * Fq ^ 2) := by
-    refine hdet.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
-    rw [hM, hFq]
-    ring
-  have hxy : 3 * Q ^ 2 * (M * Fq ^ 2) = (K * Z * Fq ^ 2) ^ 2 := by
-    calc 3 * Q ^ 2 * (M * Fq ^ 2) = C ^ 2 * (3 * M) * Z ^ 2 * (Fq ^ 2) ^ 2 := by
-          rw [hQdef]; ring
-      _ = (K * Z * Fq ^ 2) ^ 2 := by rw [← hK2]; ring
-  have hsq : Real.sqrt (3 * Q ^ 2 * (M * Fq ^ 2)) = K * Z * Fq ^ 2 := by
-    rw [hxy]
-    exact Real.sqrt_sq (by positivity)
-  have hsq' : Real.sqrt ((M * Fq ^ 2) * (3 * Q ^ 2)) = K * Z * Fq ^ 2 := by
-    rw [mul_comm (M * Fq ^ 2) (3 * Q ^ 2)]
-    exact hsq
-  have hfinal : ENNReal.ofReal (scalarRms volume U (fun x => uε x - u x)) ^ 2 +
-        vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ^ 2 +
-        vectorHatNegativeSobolevNorm U
-          (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - abar.mulVec (g x)) ^ 2 ≤
-      ENNReal.ofReal (K * Z * Fq ^ 2) := by
-    by_cases hxy' : 3 * Q ^ 2 ≤ M * Fq ^ 2
-    · refine h3Q.trans (ENNReal.ofReal_le_ofReal ?_)
-      rw [← hsq]
-      exact le_sqrt_mul_of_le_left (by positivity) hxy'
-    · refine hdet'.trans (ENNReal.ofReal_le_ofReal ?_)
-      rw [← hsq']
-      exact le_sqrt_mul_of_le_left (by positivity) (not_le.1 hxy').le
+  -- the squared bound, with `E'(ε) ≤ c₀`
   rw [← ENNReal.ofReal_pow hFq0, ← ENNReal.ofReal_mul (sq_nonneg Fq)]
-  refine hfinal.trans (ENNReal.ofReal_le_ofReal ?_)
-  have hrb : r ^ β ≤ r ^ (min β 1) :=
-    Real.rpow_le_rpow_of_exponent_ge hr0 hr1.le (min_le_left _ _)
-  calc K * Z * Fq ^ 2 = Fq ^ 2 * (K * Z) := by ring
-    _ ≤ Fq ^ 2 * (K * (r ^ (min β 1) + r ^ (-(2 + (d : ℝ) / 2)) * w)) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by rw [hZ]; linarith) hK0)
-          (sq_nonneg _)
+  refine h3Q.trans (ENNReal.ofReal_le_ofReal ?_)
+  rw [hQdef]
+  exact dirichlet_bound_general_real hr0 hr1 hβ.le he0 hec hew
 
 /-! ## The random rate -/
 

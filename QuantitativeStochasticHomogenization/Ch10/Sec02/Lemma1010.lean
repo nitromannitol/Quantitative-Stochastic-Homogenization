@@ -10,9 +10,17 @@ block-matrix theory of the coarse-graining library (Armstrong and Kuusi,
 * the representation as a quadratic form (10.41), with the matrices `A(D)` (`coarseMatrix`) and
   `A*(D)⁻¹` (`coarseStarInv`), both positive definite, `A*(D)⁻¹` the inverse of `A*(D)`
   (`coarseStar`);
-* existence and uniqueness (a.e.) of the maximizer `S(·, D, X, X*)`;
-* the first variation (10.45) of the maximizer, its converse (an element of `S(D)` satisfying (10.45)
-  is the maximizer), and the quadratic response (10.46).
+* existence of the maximizer `S(·, D, X, X*)` (from the library);
+
+and, by the proof of Lemma 2.2 carried over (AKM 3664-3767):
+
+* the first variation (10.45) by the competitor `S + tT` (`lemma_10_10_firstVariation`), its converse
+  (an element of `S(D)` satisfying (10.45) is the maximizer) and the quadratic response (10.46);
+* uniqueness (a.e.) from (10.46) (`isResponseMaximizer_unique`);
+* linearity (2.18) of `(X, X*) ↦ S` (`isResponseMaximizer_add_smul`), `J = ⨍ ½ S·AS` (2.19)
+  (`doubleJ_eq_half_average`) and the quadratic expansion of `J` (`doubleJ_add_smul`);
+* the bounds (10.40): the upper bound by the affine competitor in `μ` (Lemma 1.1, `lemma_10_10_le`),
+  `A* ≤ A` from `J ≥ 0`, and the lower bound by Young's inequality and (2.19).
 
 The matrices are 2×2 block matrices of `d×d` matrices (`Homogenization.BlockMat d`), that is,
 `2d×2d` matrices, and `X = (p, q)`, `X* = (q*, p*)` as in (10.21).
@@ -41,7 +49,7 @@ noncomputable def coarseStarInv : _root_.Homogenization.BlockMat d :=
 noncomputable def coarseStar : _root_.Homogenization.BlockMat d :=
   _root_.Homogenization.Book.Ch02.coarseStarredBlockMatrix D (a.toCGCoeffOn D)
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the proof of Lemma 2.2 carried over: (10.45) by `S + tT`, uniqueness from (10.46), linearity, `J = ⨍½S·AS` quadratic, (10.42)-(10.43) as (2.13)-(2.14), the bounds by the affine competitor and Young (AKM 3664-3767) replaced by citations of the coarse-graining library for (10.45), uniqueness and (10.41), perturbations in `X*` and `X` for the averages, and pointwise bounds; the printed step is correct.
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): (10.41) from (2.6), i.e. Lemma 10.7, with `A(U)` and `A*(U)` defined from `μ` and `μ*` as in Lemma 2.2 Step 2 (AKM 3716-3729) replaced by the citation of the coarse-graining library (`doubled_response_splitting`) and its matrices; the printed step is correct. Lemma 10.7 (`lemma_10_7`) is itself proved from this theorem, so the printed order needs the rework of Lemma 10.7 first.
 
 **Lemma 10.10, (10.41)**: `J(D, X, X*) = ½ X·A(D)X + ½ X*·A*(D)⁻¹X* - X·X*`. -/
 theorem lemma_10_10_quadratic (p q qs ps : Vec d) :
@@ -77,33 +85,6 @@ theorem exists_isResponseMaximizer (p q qs ps : Vec d) :
     (_root_.Homogenization.Book.Ch02.doubledResponseTheory D (a.toCGCoeffOn D)).maximizer_exists
       (p, q) (qs, ps)
   exact ⟨X.potential, X.flux, (a.isResponseMaximizer_iff D _ _ _ _ _ _).2 hX⟩
-
-/-- **Lemma 10.10**: the maximizer of (10.20) is unique up to null sets. -/
-theorem isResponseMaximizer_unique {p q qs ps : Vec d} {S₁ S₂ T₁ T₂ : Vec d → Vec d}
-    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂) (hT : a.IsResponseMaximizer D p q qs ps T₁ T₂) :
-    S₁ =ᵐ[volume.restrict D] T₁ ∧ S₂ =ᵐ[volume.restrict D] T₂ :=
-  (_root_.Homogenization.Book.Ch02.doubledResponseTheory D (a.toCGCoeffOn D)).maximizer_unique_ae
-    (p, q) (qs, ps) ⟨S₁, S₂⟩ ⟨T₁, T₂⟩ ((a.isResponseMaximizer_iff D _ _ _ _ _ _).1 hS)
-    ((a.isResponseMaximizer_iff D _ _ _ _ _ _).1 hT)
-
-/-- **Lemma 10.10, first variation (10.45)**: for the maximizer `S = S(·, D, X, X*)` and every
-`T ∈ S(D)`, `⨍_D T·AS = ⨍_D (-X·AT + X*·T)`. -/
-theorem lemma_10_10_firstVariation {p q qs ps : Vec d} {S₁ S₂ T₁ T₂ : Vec d → Vec d}
-    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂) (hT : a.IsResponseField D T₁ T₂) :
-    ⨍ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) =
-      ⨍ x in (D : Set (Vec d)), (-representativePairing (a x) p q (T₁ x) (T₂ x) +
-        (dot qs (T₁ x) + dot ps (T₂ x))) := by
-  have h := (_root_.Homogenization.Book.Ch02.doubledResponseTheory D
-    (a.toCGCoeffOn D)).first_variation (p, q) (qs, ps) ⟨S₁, S₂⟩ ⟨T₁, T₂⟩
-    ((a.isResponseMaximizer_iff D _ _ _ _ _ _).1 hS) ((a.isResponseField_iff D _ _).1 hT)
-  rw [cgAverage_eq_setAverage, cgAverage_eq_setAverage] at h
-  simp only [_root_.Homogenization.Book.Ch02.DoubledField.eval, blockVecDot_blockMatrixField a] at h
-  rw [← h]
-  congr 1
-  funext x
-  simp only [_root_.Homogenization.blockVecDot]
-  unfold _root_.Homogenization.vecDot dot
-  ring
 
 end GeneralCoefficientField
 
@@ -354,6 +335,141 @@ private theorem integrable_linear (qs ps : Vec d) {T₁ T₂ : Vec d → Vec d}
     Integrable (fun x => dot qs (T₁ x) + dot ps (T₂ x)) (volume.restrict (D : Set (Vec d))) :=
   (integrable_dot_const D qs (a.memLp_fst D hT)).add
     (integrable_dot_const D ps (a.memLp_snd D hT))
+
+/-- `X'·A X` is linear in `X`. -/
+theorem representativePairing_add_smul_right (m : Mat d) (t : ℝ) (p' q' p₁ q₁ p₂ q₂ : Vec d) :
+    representativePairing m p' q' (p₁ + t • p₂) (q₁ + t • q₂) =
+      representativePairing m p' q' p₁ q₁ + t * representativePairing m p' q' p₂ q₂ := by
+  have hu : (q₁ + t • q₂) - (antisymmetricPart m) *ᵥ (p₁ + t • p₂) =
+      (q₁ - (antisymmetricPart m) *ᵥ p₁) + t • (q₂ - (antisymmetricPart m) *ᵥ p₂) := by
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, smul_sub]
+    abel
+  unfold representativePairing
+  rw [hu]
+  simp only [dot_eq_dp, Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add, dotProduct_smul,
+    smul_eq_mul]
+  ring
+
+private theorem dot_add_smul_right' (x u v : Vec d) (t : ℝ) :
+    dot x (u + t • v) = dot x u + t * dot x v := by
+  simp only [dot_eq_dp, dotProduct_add, dotProduct_smul, smul_eq_mul]
+
+/-- If `t c - t² b ≤ 0` for every `t`, then `c = 0`. -/
+private theorem eq_zero_of_forall_mul_sub_sq_mul_nonpos {c b : ℝ}
+    (h : ∀ t : ℝ, t * c - t ^ 2 * b ≤ 0) : c = 0 := by
+  have hk0 : 0 < 1 + |b| := by positivity
+  have hbk : b ≤ 1 + |b| := (le_abs_self b).trans (by linarith)
+  obtain ⟨u, hu⟩ : ∃ u : ℝ, c = 2 * (1 + |b|) * u := ⟨c / (2 * (1 + |b|)), by field_simp⟩
+  have h1 := h u
+  have h2 := mul_le_mul_of_nonneg_left hbk (sq_nonneg u)
+  rw [hu] at h1
+  have h3 : (1 + |b|) * u ^ 2 ≤ 0 := by nlinarith
+  have h4 : u ^ 2 ≤ 0 := le_of_mul_le_mul_left (by rwa [mul_zero]) hk0
+  have h5 : u = 0 := (pow_eq_zero_iff two_ne_zero).mp (le_antisymm h4 (sq_nonneg u))
+  rw [hu, h5, mul_zero]
+
+private theorem isL2PotOn_add_smul' {V T : Vec d → Vec d} (hV : IsL2PotOn D V)
+    (hT : IsL2PotOn D T) (t : ℝ) : IsL2PotOn D (fun x => V x + t • T x) :=
+  _root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
+    (_root_.Homogenization.isPotentialOn_add
+      (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialOn_of_potentialFieldOn hV)
+      (_root_.Homogenization.isPotentialOn_smul
+        (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialOn_of_potentialFieldOn hT) t))
+
+private theorem isL2SolOn_add_smul' {V T : Vec d → Vec d} (hV : IsL2SolOn D V)
+    (hT : IsL2SolOn D T) (t : ℝ) : IsL2SolOn D (fun x => V x + t • T x) :=
+  _root_.Homogenization.Internal.Ch02.BookCh02.solenoidalFieldOn_of_isSolenoidalOn
+    (hV.1.add (hT.1.const_smul t))
+    (_root_.Homogenization.isSolenoidalOn_add_of_memVectorL2 hV.1 (hT.1.const_smul t) hV.2
+      (_root_.Homogenization.isSolenoidalOn_smul hT.2 t))
+
+private theorem memLp_of_isL2Pot0On {f : Vec d → Vec d} (h : IsL2Pot0On D f) :
+    MemLp f 2 (volume.restrict (D : Set (Vec d))) :=
+  (_root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
+    (_root_.Homogenization.IsPotentialZeroTraceOn.isPotentialOn
+      (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialZeroTraceOn_of_potentialZeroTraceFieldOn
+        h)) : IsL2PotOn D f).1
+
+/-- **`S(D)` is a linear space**: `S + tT ∈ S(D)` for `S, T ∈ S(D)`. -/
+theorem isResponseField_add_smul {S₁ S₂ T₁ T₂ : Vec d → Vec d}
+    (hS : a.IsResponseField D S₁ S₂) (hT : a.IsResponseField D T₁ T₂) (t : ℝ) :
+    a.IsResponseField D (fun x => S₁ x + t • T₁ x) (fun x => S₂ x + t • T₂ x) := by
+  refine ⟨isL2PotOn_add_smul' D hS.1 hT.1 t, isL2SolOn_add_smul' D hS.2.1 hT.2.1 t,
+    fun U₁ U₂ hU₁ hU₂ => ?_⟩
+  have hU₁m := memLp_of_isL2Pot0On D hU₁
+  have hU₂m : MemLp U₂ 2 (volume.restrict (D : Set (Vec d))) := hU₂.1
+  have iUS := a.integrable_representativePairing hU₁m hU₂m (a.memLp_fst D hS) (a.memLp_snd D hS)
+  have iUT := a.integrable_representativePairing hU₁m hU₂m (a.memLp_fst D hT) (a.memLp_snd D hT)
+  simp only [representativePairing_add_smul_right]
+  rw [integral_add iUS (iUT.const_mul t), integral_const_mul, hS.2.2 U₁ U₂ hU₁ hU₂,
+    hT.2.2 U₁ U₂ hU₁ hU₂, mul_zero, add_zero]
+
+/-- **Lemma 10.10, first variation (10.45)** (AKM 3664-3698, Lemma 2.2 Step 1 carried over): for
+the maximizer `S = S(·, D, X, X*)` and every `T ∈ S(D)`, `⨍_D T·AS = ⨍_D (-X·AT + X*·T)`. The
+competitor `S + tT ∈ S(D)` has the value
+`⨍(-½S·AS - X·AS + X*·S) + t ⨍(-T·AS - X·AT + X*·T) - ½t² ⨍T·AT`, at most that of `S` for every
+`t`, so the coefficient of `t` vanishes. -/
+theorem lemma_10_10_firstVariation {p q qs ps : Vec d} {S₁ S₂ T₁ T₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂) (hT : a.IsResponseField D T₁ T₂) :
+    ⨍ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) =
+      ⨍ x in (D : Set (Vec d)), (-representativePairing (a x) p q (T₁ x) (T₂ x) +
+        (dot qs (T₁ x) + dot ps (T₂ x))) := by
+  have iSS := a.integrable_pairing D hS.1 hS.1
+  have iTS := a.integrable_pairing D hT hS.1
+  have iTT := a.integrable_pairing D hT hT
+  have gS := a.integrable_pairing_const D p q hS.1
+  have gT := a.integrable_pairing_const D p q hT
+  have lS := a.integrable_linear D qs ps hS.1
+  have lT := a.integrable_linear D qs ps hT
+  have iF : Integrable (fun x => -(1 / 2 : ℝ) *
+      representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
+      representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x)))
+      (volume.restrict (D : Set (Vec d))) := ((iSS.const_mul _).sub gS).add lS
+  have lR : Integrable (fun x => -representativePairing (a x) p q (T₁ x) (T₂ x) +
+      (dot qs (T₁ x) + dot ps (T₂ x))) (volume.restrict (D : Set (Vec d))) := gT.neg.add lT
+  have iG : Integrable (fun x => -representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) +
+      (-representativePairing (a x) p q (T₁ x) (T₂ x) + (dot qs (T₁ x) + dot ps (T₂ x))))
+      (volume.restrict (D : Set (Vec d))) := iTS.neg.add lR
+  have hexp : ∀ t : ℝ, a.responseValue D p q qs ps (fun x => S₁ x + t • T₁ x)
+      (fun x => S₂ x + t • T₂ x) =
+      a.responseValue D p q qs ps S₁ S₂ +
+        t * (⨍ x in (D : Set (Vec d)), (-representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) +
+          (-representativePairing (a x) p q (T₁ x) (T₂ x) + (dot qs (T₁ x) + dot ps (T₂ x))))) +
+        (-(t ^ 2 / 2)) * (⨍ x in (D : Set (Vec d)),
+          representativePairing (a x) (T₁ x) (T₂ x) (T₁ x) (T₂ x)) := by
+    intro t
+    have h := average_lin3 iF iG iTT 1 t (-(t ^ 2 / 2))
+    rw [one_mul] at h
+    unfold responseValue
+    rw [← h]
+    congr 1
+    funext x
+    beta_reduce
+    rw [representativePairing_add_smul, representativePairing_add_smul_right,
+      dot_add_smul_right', dot_add_smul_right',
+      representativePairing_comm (a x) (S₁ x) (S₂ x) (T₁ x) (T₂ x)]
+    ring
+  have hle : ∀ t : ℝ, t * (⨍ x in (D : Set (Vec d)),
+      (-representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) +
+        (-representativePairing (a x) p q (T₁ x) (T₂ x) + (dot qs (T₁ x) + dot ps (T₂ x))))) -
+      t ^ 2 * ((⨍ x in (D : Set (Vec d)),
+        representativePairing (a x) (T₁ x) (T₂ x) (T₁ x) (T₂ x)) / 2) ≤ 0 := by
+    intro t
+    have h1 := hS.2 _ _ (a.isResponseField_add_smul D hS.1 hT t)
+    rw [hexp t] at h1
+    linarith
+  have hG0 := eq_zero_of_forall_mul_sub_sq_mul_nonpos hle
+  have hsplit : (⨍ x in (D : Set (Vec d)),
+      (-representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) +
+        (-representativePairing (a x) p q (T₁ x) (T₂ x) + (dot qs (T₁ x) + dot ps (T₂ x))))) =
+      -1 * (⨍ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x)) +
+        1 * (⨍ x in (D : Set (Vec d)), (-representativePairing (a x) p q (T₁ x) (T₂ x) +
+          (dot qs (T₁ x) + dot ps (T₂ x)))) := by
+    rw [← average_lin2 iTS lR]
+    congr 1
+    funext x
+    ring
+  linarith
 
 /-- The difference of the response values of `S` and `T`, once the first variation (10.45)
 holds at `T` and at `S`, is `⨍_D ½ (T - S)·A(T - S)`. -/
@@ -618,6 +734,161 @@ theorem euclideanSq_add_le_mul_representativePairing (x p q : Vec d) :
   have hK1 : 0 ≤ 1 + 2 * Λ ^ 2 := by positivity
   nlinarith [mul_le_mul_of_nonneg_left h1 hK1, mul_nonneg hM.le hP, mul_nonneg hK1 hW]
 
+private theorem dot_add_smul_left' (u v x : Vec d) (t : ℝ) :
+    dot (u + t • v) x = dot u x + t * dot v x := by
+  simp only [dot_eq_dp, add_dotProduct, smul_dotProduct, smul_eq_mul]
+
+private theorem eq_zero_of_euclideanSq_eq_zero' {x : Vec d} (h : euclideanSq x = 0) : x = 0 := by
+  simp only [euclideanSq, dot] at h
+  funext i
+  exact mul_self_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg fun j _ => mul_self_nonneg (x j)).mp
+    h i (Finset.mem_univ i))
+
+/-- **Lemma 10.10, uniqueness** (AKM 3705): by (10.46) with `T` a second maximizer,
+`⨍_D ½ (T - S)·A(T - S) = J(D, X, X*) - J(D, X, X*) = 0`, and
+`|p|² + |q|² ≤ C (p, q)·A(x)(p, q)`. -/
+theorem isResponseMaximizer_unique {p q qs ps : Vec d} {S₁ S₂ T₁ T₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂) (hT : a.IsResponseMaximizer D p q qs ps T₁ T₂) :
+    S₁ =ᵐ[volume.restrict D] T₁ ∧ S₂ =ᵐ[volume.restrict D] T₂ := by
+  have h46 := a.lemma_10_10_quadraticResponse D hS hT.1
+  rw [← a.doubleJ_eq_responseValue D hT, sub_self, setAverage_eq, smul_eq_mul] at h46
+  have hvol : 0 < volume.real (D : Set (Vec d)) := by
+    rw [measureReal_def]
+    exact _root_.Homogenization.Internal.Ch02.BookCh02.domain_volume_pos D
+  have hint0 : ∫ x in (D : Set (Vec d)), (1 / 2 : ℝ) *
+      representativePairing (a x) (T₁ x - S₁ x) (T₂ x - S₂ x) (T₁ x - S₁ x) (T₂ x - S₂ x) = 0 := by
+    rcases mul_eq_zero.mp h46 with h | h
+    · exact absurd h (inv_ne_zero hvol.ne')
+    · exact h
+  have h1 : MemLp (fun x => T₁ x - S₁ x) 2 (volume.restrict (D : Set (Vec d))) :=
+    (a.memLp_fst D hT.1).sub (a.memLp_fst D hS.1)
+  have h2 : MemLp (fun x => T₂ x - S₂ x) 2 (volume.restrict (D : Set (Vec d))) :=
+    (a.memLp_snd D hT.1).sub (a.memLp_snd D hS.1)
+  have hFi := (a.integrable_representativePairing h1 h2 h1 h2).const_mul (1 / 2 : ℝ)
+  have hae := (integral_eq_zero_iff_of_nonneg (fun x => mul_nonneg (by norm_num)
+    (a.representativePairing_self_nonneg x _ _)) hFi).mp hint0
+  have hpt : ∀ᵐ x ∂(volume.restrict (D : Set (Vec d))),
+      euclideanSq (T₁ x - S₁ x) = 0 ∧ euclideanSq (T₂ x - S₂ x) = 0 := by
+    filter_upwards [hae] with x hx
+    have hx' : representativePairing (a x) (T₁ x - S₁ x) (T₂ x - S₂ x) (T₁ x - S₁ x)
+        (T₂ x - S₂ x) = 0 := by
+      have := hx
+      simp only [Pi.zero_apply] at this
+      linarith
+    have hb := a.euclideanSq_add_le_mul_representativePairing x (T₁ x - S₁ x) (T₂ x - S₂ x)
+    rw [hx', mul_zero] at hb
+    have e1 := euclideanSq_nonneg (T₁ x - S₁ x)
+    have e2 := euclideanSq_nonneg (T₂ x - S₂ x)
+    exact ⟨by linarith, by linarith⟩
+  constructor
+  · filter_upwards [hpt] with x hx
+    exact (sub_eq_zero.mp (eq_zero_of_euclideanSq_eq_zero' hx.1)).symm
+  · filter_upwards [hpt] with x hx
+    exact (sub_eq_zero.mp (eq_zero_of_euclideanSq_eq_zero' hx.2)).symm
+
+/-- **Lemma 10.10, linearity (2.18)** (AKM 3705-3708): if `S` is the maximizer for `(X, X*)` and
+`S'` for `(Y, Y*)`, then `S + tS'` is the maximizer for `(X + tY, X* + tY*)`: it lies in `S(D)` and
+satisfies (10.45), which characterizes the maximizer. -/
+theorem isResponseMaximizer_add_smul {p q qs ps p' q' qs' ps' : Vec d}
+    {S₁ S₂ S₁' S₂' : Vec d → Vec d} (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂)
+    (hS' : a.IsResponseMaximizer D p' q' qs' ps' S₁' S₂') (t : ℝ) :
+    a.IsResponseMaximizer D (p + t • p') (q + t • q') (qs + t • qs') (ps + t • ps')
+      (fun x => S₁ x + t • S₁' x) (fun x => S₂ x + t • S₂' x) := by
+  refine a.isResponseMaximizer_of_firstVariation D (a.isResponseField_add_smul D hS.1 hS'.1 t)
+    fun T₁ T₂ hT => ?_
+  have h1 := a.lemma_10_10_firstVariation D hS hT
+  have h2 := a.lemma_10_10_firstVariation D hS' hT
+  have iTS := a.integrable_pairing D hT hS.1
+  have iTS' := a.integrable_pairing D hT hS'.1
+  have lR : Integrable (fun x => -representativePairing (a x) p q (T₁ x) (T₂ x) +
+      (dot qs (T₁ x) + dot ps (T₂ x))) (volume.restrict (D : Set (Vec d))) :=
+    (a.integrable_pairing_const D p q hT).neg.add (a.integrable_linear D qs ps hT)
+  have lR' : Integrable (fun x => -representativePairing (a x) p' q' (T₁ x) (T₂ x) +
+      (dot qs' (T₁ x) + dot ps' (T₂ x))) (volume.restrict (D : Set (Vec d))) :=
+    (a.integrable_pairing_const D p' q' hT).neg.add (a.integrable_linear D qs' ps' hT)
+  calc ⨍ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x)
+        (S₁ x + t • S₁' x) (S₂ x + t • S₂' x)
+      = 1 * (⨍ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x)) +
+          t * (⨍ x in (D : Set (Vec d)),
+            representativePairing (a x) (T₁ x) (T₂ x) (S₁' x) (S₂' x)) := by
+        rw [← average_lin2 iTS iTS']
+        congr 1
+        funext x
+        rw [representativePairing_add_smul_right]
+        ring
+    _ = 1 * (⨍ x in (D : Set (Vec d)), (-representativePairing (a x) p q (T₁ x) (T₂ x) +
+          (dot qs (T₁ x) + dot ps (T₂ x)))) +
+        t * (⨍ x in (D : Set (Vec d)), (-representativePairing (a x) p' q' (T₁ x) (T₂ x) +
+          (dot qs' (T₁ x) + dot ps' (T₂ x)))) := by rw [h1, h2]
+    _ = _ := by
+        rw [← average_lin2 lR lR']
+        congr 1
+        funext x
+        rw [representativePairing_comm (a x) (p + t • p') (q + t • q'),
+          representativePairing_add_smul_right, representativePairing_comm (a x) (T₁ x) (T₂ x) p q,
+          representativePairing_comm (a x) (T₁ x) (T₂ x) p' q', dot_add_smul_left',
+          dot_add_smul_left']
+        ring
+
+/-- **Lemma 10.10, (2.19)** (AKM 3709-3715): `J(D, X, X*) = ⨍_D ½ S·AS` for the maximizer `S`,
+by (10.45) with `T = S`. -/
+theorem doubleJ_eq_half_average {p q qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂) :
+    a.doubleJ D p q qs ps =
+      ⨍ x in (D : Set (Vec d)), (1 / 2 : ℝ) *
+        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) := by
+  rw [a.doubleJ_eq_responseValue D hS]
+  have h := a.lemma_10_10_firstVariation D hS hS.1
+  have iSS := a.integrable_pairing D hS.1 hS.1
+  have lR : Integrable (fun x => -representativePairing (a x) p q (S₁ x) (S₂ x) +
+      (dot qs (S₁ x) + dot ps (S₂ x))) (volume.restrict (D : Set (Vec d))) :=
+    (a.integrable_pairing_const D p q hS.1).neg.add (a.integrable_linear D qs ps hS.1)
+  have e1 : a.responseValue D p q qs ps S₁ S₂ =
+      -(1 / 2 : ℝ) * (⨍ x in (D : Set (Vec d)),
+        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) +
+      1 * (⨍ x in (D : Set (Vec d)), (-representativePairing (a x) p q (S₁ x) (S₂ x) +
+        (dot qs (S₁ x) + dot ps (S₂ x)))) := by
+    rw [← average_lin2 iSS lR]
+    unfold responseValue
+    congr 1
+    funext x
+    ring
+  have e2 : (⨍ x in (D : Set (Vec d)), (1 / 2 : ℝ) *
+      representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) =
+      (1 / 2 : ℝ) * (⨍ x in (D : Set (Vec d)),
+        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) +
+      0 * (⨍ x in (D : Set (Vec d)), representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) := by
+    rw [← average_lin2 iSS iSS]
+    congr 1
+    funext x
+    ring
+  rw [e1, e2, h]
+  ring
+
+/-- **Lemma 10.10, `J` is quadratic** (AKM 3709-3715, from (2.18)-(2.19)): with the maximizers
+`S` of `(X, X*)` and `S'` of `(Y, Y*)`,
+`J(D, X + tY, X* + tY*) = J(D, X, X*) + t ⨍_D S·AS' + t² J(D, Y, Y*)`. -/
+theorem doubleJ_add_smul {p q qs ps p' q' qs' ps' : Vec d} {S₁ S₂ S₁' S₂' : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D p q qs ps S₁ S₂)
+    (hS' : a.IsResponseMaximizer D p' q' qs' ps' S₁' S₂') (t : ℝ) :
+    a.doubleJ D (p + t • p') (q + t • q') (qs + t • qs') (ps + t • ps') =
+      a.doubleJ D p q qs ps +
+        t * (⨍ x in (D : Set (Vec d)),
+          representativePairing (a x) (S₁ x) (S₂ x) (S₁' x) (S₂' x)) +
+        t ^ 2 * a.doubleJ D p' q' qs' ps' := by
+  rw [a.doubleJ_eq_half_average D (a.isResponseMaximizer_add_smul D hS hS' t),
+    a.doubleJ_eq_half_average D hS, a.doubleJ_eq_half_average D hS']
+  have iSS := (a.integrable_pairing D hS.1 hS.1).const_mul (1 / 2 : ℝ)
+  have iSS' := a.integrable_pairing D hS.1 hS'.1
+  have iS'S' := (a.integrable_pairing D hS'.1 hS'.1).const_mul (1 / 2 : ℝ)
+  have h := average_lin3 iSS iSS' iS'S' 1 t (t ^ 2)
+  rw [one_mul] at h
+  rw [← h]
+  congr 1
+  funext x
+  rw [representativePairing_add_smul]
+  ring
+
 /-- `J(D, X, X*) ≥ 0`. -/
 theorem doubleJ_nonneg (p q qs ps : Vec d) : 0 ≤ a.doubleJ D p q qs ps := by
   rw [a.doubleJ_eq D]
@@ -646,38 +917,64 @@ theorem lemma_10_10_star_le (p q : Vec d) :
         (_root_.Homogenization.blockMatVecMul (a.coarseStar D) (p, q)) := rfl
   linarith
 
-private theorem integrable_response_integrand (p q qs ps : Vec d) {S₁ S₂ : Vec d → Vec d}
-    (hS : a.IsResponseField D S₁ S₂) :
-    Integrable (fun x => -(1 / 2 : ℝ) * representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
-      representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x)))
-      (volume.restrict (D : Set (Vec d))) :=
-  (((a.integrable_pairing D hS hS).const_mul _).sub (a.integrable_pairing_const D p q hS)).add
-    (a.integrable_linear D qs ps hS)
+/-- `μ(D, X) = ½ X·A(D)X`, the defining property of `A(D)` (`doubleMu_eq_half_coarseMatrix` in
+`Lemma107.lean`, needed here before it). -/
+private theorem doubleMu_eq_half_coarseMatrix' (p q : Vec d) :
+    a.doubleMu D p q =
+      (1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (p, q)
+        (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p, q)) := by
+  rw [a.doubleMu_eq D]
+  exact (_root_.Homogenization.Book.Ch02.doubledMuTheory D (a.toCGCoeffOn D)).doubledMu_eq_coarseBlockMatrix
+    (p, q)
 
-/-- **Lemma 10.10, (10.40)**: `X·A(D)X ≤ (1 + 2Λ²)|p|² + 3|q|²`. -/
+/-- **Lemma 10.10, (10.40)**: `X·A(D)X ≤ (1 + 2Λ²)|p|² + 3|q|²`. As in Lemma 1.1 (AKM 3746-3747),
+the affine competitor `(∇v, h) = (p, q)` in (10.15) gives
+`μ(D, X) ≤ ⨍_D A(p, q, ·) = ⨍_D ½ X·A(x)X ≤ ½ ((1 + 2Λ²)|p|² + 3|q|²)`, and
+`μ(D, X) = ½ X·A(D)X`. -/
 theorem lemma_10_10_le (p q : Vec d) :
     _root_.Homogenization.blockVecDot (p, q)
         (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p, q)) ≤
       (1 + 2 * Λ ^ 2) * euclideanSq p + 3 * euclideanSq q := by
-  obtain ⟨S₁, S₂, hS⟩ := a.exists_isResponseMaximizer D p q 0 0
-  have hJ := a.doubleJ_eq_responseValue D hS
-  have hq := a.lemma_10_10_quadratic D p q 0 0
-  rw [blockVecDot_zero_pair] at hq
-  have hz : ∀ v : Vec d, dot (0 : Vec d) v = 0 := fun v => by simp [dot]
-  have hz' : dot p (0 : Vec d) = 0 := by simp [dot]
-  have hz'' : dot q (0 : Vec d) = 0 := by simp [dot]
-  have hbound : a.responseValue D p q 0 0 S₁ S₂ ≤
-      (1 / 2 : ℝ) * ((1 + 2 * Λ ^ 2) * euclideanSq p + 3 * euclideanSq q) := by
-    unfold responseValue
-    refine setAverage_le_const D (a.integrable_response_integrand D p q 0 0 hS.1) fun x => ?_
-    have hadd := a.representativePairing_self_nonneg x (p + (1 : ℝ) • S₁ x) (q + (1 : ℝ) • S₂ x)
-    rw [representativePairing_add_smul] at hadd
-    have hXX := a.representativePairing_self_le x p q
-    rw [hz, hz]
+  have hlin : ∀ x (V h : Vec d), linearRepresentative (a x) V h =
+      (1 / 2 : ℝ) * representativePairing (a x) V h V h := fun x V h =>
+    linearRepresentative_eq_half_representativePairing (a x) V h
+  have hpot : IsL2Pot0On (D : Set (Vec d)) (fun x => (fun _ => p) x - p) := by
+    simp only [sub_self]
+    obtain ⟨u, hu⟩ := _root_.Homogenization.isPotentialZeroTraceOn_zero
+      (U := (D : Set (Vec d))) (d := d)
+    exact ⟨MemLp.zero', u, Filter.EventuallyEq.of_eq (by rw [hu]; rfl)⟩
+  have hsol : IsL2Sol0On (D : Set (Vec d)) (fun x => (fun _ => q) x - q) := by
+    simp only [sub_self]
+    exact ⟨MemLp.zero', fun φ => _root_.Homogenization.isSolenoidalZeroNormalTraceOn_zero φ⟩
+  have hbdd : BddBelow {E : ℝ | ∃ V h : Vec d → Vec d,
+      IsL2Pot0On (D : Set (Vec d)) (fun x => V x - p) ∧
+      IsL2Sol0On (D : Set (Vec d)) (fun x => h x - q) ∧
+      E = ⨍ x in (D : Set (Vec d)), linearRepresentative (a x) (V x) (h x)} := by
+    refine ⟨0, ?_⟩
+    rintro _ ⟨V, h, -, -, rfl⟩
+    rw [setAverage_eq, smul_eq_mul]
+    refine mul_nonneg (inv_nonneg.mpr measureReal_nonneg) (integral_nonneg fun x => ?_)
+    rw [hlin]
+    exact mul_nonneg (by norm_num) (a.representativePairing_self_nonneg x _ _)
+  have hint : Integrable (fun x => linearRepresentative (a x) p q)
+      (volume.restrict (D : Set (Vec d))) := by
+    simp only [hlin]
+    exact (a.integrable_representativePairing (memLp_const p) (memLp_const q) (memLp_const p)
+      (memLp_const q)).const_mul _
+  have hmu : a.doubleMu D p q ≤ (1 / 2 : ℝ) * ((1 + 2 * Λ ^ 2) * euclideanSq p + 3 * euclideanSq q) := by
+    unfold doubleMu
+    refine csInf_le_of_le hbdd ⟨fun _ => p, fun _ => q, hpot, hsol, rfl⟩ ?_
+    refine setAverage_le_const D hint fun x => ?_
+    rw [hlin]
+    have := a.representativePairing_self_le x p q
     linarith
-  rw [hq, hz', hz''] at hJ
+  rw [a.doubleMu_eq_half_coarseMatrix' D] at hmu
   linarith
 
+/-- `X*·A*(D)⁻¹X* ≤ C |X*|²`, as in Lemma 2.2 Step 3 (AKM 3748-3767): for `S = S(·, D, 0, X*)`,
+`J = ⨍ ½ S·AS` (2.19) and `⨍ S·AS = ⨍ X*·S` ((10.45) with `T = S`); Young's inequality
+`X*·S ≤ ½K|X*|² + ½K⁻¹|S|² ≤ ½K|X*|² + ½ S·AS` gives `J ≤ ½K|X*|²`, and
+`J(D, 0, X*) = ½ X*·A*(D)⁻¹X*` (10.41). -/
 private theorem blockVecDot_blockMatVecMul_starInv_le (qs ps : Vec d) :
     _root_.Homogenization.blockVecDot (qs, ps)
         (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)) ≤
@@ -686,13 +983,38 @@ private theorem blockVecDot_blockMatVecMul_starInv_le (qs ps : Vec d) :
   have hK : 0 < 1 + 2 * Λ ^ 2 + 2 * max Λ 1 := by positivity
   set K := 1 + 2 * Λ ^ 2 + 2 * max Λ 1 with hKdef
   obtain ⟨S₁, S₂, hS⟩ := a.exists_isResponseMaximizer D 0 0 qs ps
-  have hJ := a.doubleJ_eq_responseValue D hS
+  have hJ := a.doubleJ_eq_half_average D hS
+  have hv := a.lemma_10_10_firstVariation D hS hS.1
   have hq := a.lemma_10_10_quadratic D 0 0 qs ps
   rw [blockVecDot_zero_pair] at hq
   have hz : ∀ v : Vec d, dot (0 : Vec d) v = 0 := fun v => by simp [dot]
-  have hbound : a.responseValue D 0 0 qs ps S₁ S₂ ≤ (1 / 2 : ℝ) * (K * (euclideanSq qs + euclideanSq ps)) := by
-    unfold responseValue
-    refine setAverage_le_const D (a.integrable_response_integrand D 0 0 qs ps hS.1) fun x => ?_
+  rw [hz, hz] at hq
+  have iSS := a.integrable_pairing D hS.1 hS.1
+  have lR : Integrable (fun x => -representativePairing (a x) 0 0 (S₁ x) (S₂ x) +
+      (dot qs (S₁ x) + dot ps (S₂ x))) (volume.restrict (D : Set (Vec d))) :=
+    (a.integrable_pairing_const D 0 0 hS.1).neg.add (a.integrable_linear D qs ps hS.1)
+  have eJ : (⨍ x in (D : Set (Vec d)), (1 / 2 : ℝ) *
+      representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) =
+      (1 / 2 : ℝ) * (⨍ x in (D : Set (Vec d)),
+        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) +
+      0 * (⨍ x in (D : Set (Vec d)), representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) := by
+    rw [← average_lin2 iSS iSS]
+    congr 1
+    funext x
+    ring
+  have eY : (⨍ x in (D : Set (Vec d)), (1 * (-representativePairing (a x) 0 0 (S₁ x) (S₂ x) +
+      (dot qs (S₁ x) + dot ps (S₂ x))) + (-(1 / 2 : ℝ)) *
+        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x))) =
+      1 * (⨍ x in (D : Set (Vec d)), (-representativePairing (a x) 0 0 (S₁ x) (S₂ x) +
+        (dot qs (S₁ x) + dot ps (S₂ x)))) +
+      (-(1 / 2 : ℝ)) * (⨍ x in (D : Set (Vec d)),
+        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) :=
+    average_lin2 lR iSS 1 (-(1 / 2 : ℝ))
+  have hY : (⨍ x in (D : Set (Vec d)), (1 * (-representativePairing (a x) 0 0 (S₁ x) (S₂ x) +
+      (dot qs (S₁ x) + dot ps (S₂ x))) + (-(1 / 2 : ℝ)) *
+        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x))) ≤
+      (K / 2) * (euclideanSq qs + euclideanSq ps) := by
+    refine setAverage_le_const D ((lR.const_mul 1).add (iSS.const_mul _)) fun x => ?_
     have hlow := a.euclideanSq_add_le_mul_representativePairing x (S₁ x) (S₂ x)
     have h1 := dot_le_half_add hK qs (S₁ x)
     have h2 := dot_le_half_add hK ps (S₂ x)
@@ -703,7 +1025,8 @@ private theorem blockVecDot_blockMatVecMul_starInv_le (qs ps : Vec d) :
       field_simp
     rw [representativePairing_zero_left]
     nlinarith
-  rw [hq, hz, hz] at hJ
+  rw [eY, ← hv] at hY
+  rw [eJ] at hJ
   linarith
 
 /-- **Lemma 10.10, (10.40)**: `X·A*(D)X ≥ (1 + 2Λ² + 2 max(Λ, 1))⁻¹ |X|²`. -/

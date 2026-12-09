@@ -12,8 +12,9 @@ perturbed data, with equality at the base point) yields, for general `(X, X*)`,
   `⨍_D S₁ = (A*(D)⁻¹ X*)₁ - p` and `⨍_D S₂ = (A*(D)⁻¹ X*)₂ - q`;
 * `-⨍_D Y·A S = Y·A(D) X - Y·X*` for every constant `Y = (p', q')`.
 
-The relations (10.42) and (10.43) as printed (`A(D) X = -⨍_D A S` and `A*(D)⁻¹ X* = ⨍_D S`) are the
-special cases `X* = 0` and `X = 0` respectively.
+The relations (10.42) and (10.43) as printed (`A(D) X = -⨍_D A S` and `A*(D)⁻¹ X* = ⨍_D S`) hold at
+`X* = 0` and `X = 0` respectively (erratum 10.42-10.43); (10.43) at `X = 0` is proved as (2.14)
+(`average_dot_eq_of_isResponseMaximizer_zero`), from (2.18)-(2.19), (10.41) and (10.45).
 -/
 
 open MeasureTheory
@@ -230,16 +231,64 @@ theorem lemma_10_10_average_snd_general {p q qs ps : Vec d} {S₁ S₂ : Vec d �
   rw [h, hb, avg_dot_single_right, avg_dot_zero_right]
   ring
 
-/-- **Lemma 10.10, (10.43)**: for the maximizer `S = S(·, D, 0, X*)`, `⨍_D S = A*(D)⁻¹ X*`. This is
-the general relation `⨍_D S = A*(D)⁻¹ X* - X` at `X = 0`. -/
+/-- **Lemma 10.10, (10.43) as (2.14)** (AKM 3730-3743, Lemma 2.2 Step 2 carried over): for
+`S = S(·, D, 0, X*)` and constants `E = (e₁, e₂)`, `⨍_D E·S = E·A*(D)⁻¹X*`. With
+`S' = S(·, D, 0, E)`, (2.19) and (2.18) (`doubleJ_add_smul`) and (10.41) give
+`⨍_D S·AS' = E·A*(D)⁻¹X*`, and (10.45) for `S'` tested with `T = S` gives
+`⨍_D S·AS' = ⨍_D E·S`. -/
+theorem average_dot_eq_of_isResponseMaximizer_zero {qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D 0 0 qs ps S₁ S₂) (e₁ e₂ : Vec d) :
+    ⨍ x in (D : Set (Vec d)), (dot e₁ (S₁ x) + dot e₂ (S₂ x)) =
+      _root_.Homogenization.blockVecDot (e₁, e₂)
+        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)) := by
+  obtain ⟨S₁', S₂', hS'⟩ := a.exists_isResponseMaximizer D 0 0 e₁ e₂
+  have hv := a.lemma_10_10_firstVariation D hS' hS.1
+  have hz : ∀ x, representativePairing (a x) 0 0 (S₁ x) (S₂ x) = 0 := fun x => by
+    unfold representativePairing
+    simp [dot]
+  simp only [hz, neg_zero, zero_add] at hv
+  have hJ := a.doubleJ_add_smul D hS hS' 1
+  simp only [smul_zero, add_zero, one_smul, one_mul, one_pow] at hJ
+  have hq : ∀ qs' ps' : Vec d, a.doubleJ D 0 0 qs' ps' =
+      (1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (qs', ps')
+        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs', ps')) := fun qs' ps' => by
+    rw [a.lemma_10_10_quadratic D 0 0 qs' ps']
+    simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.blockMatVecMul,
+      _root_.Homogenization.vecDot, dot]
+  rw [hq, hq, hq] at hJ
+  have hW : ((qs + e₁, ps + e₂) : Vec d × Vec d) = (qs, ps) + (1 : ℝ) • (e₁, e₂) := by simp
+  rw [hW, blockQuadratic_add_smul (a.isSymmetricBlockMat_coarseStarInv D)] at hJ
+  linarith
+
+/-- ROUTE DEVIATION (erratum 10.42-10.43): printed "for every `X, X*`" (AKM 25036-25045); by the
+general form `⨍_D S = A*(D)⁻¹X* - X` (`lemma_10_10_average_fst_general`) the printed identity
+fails at `X* = 0`, `X ≠ 0`, so (10.43) is stated at `X = 0`, as (2.14).
+
+**Lemma 10.10, (10.43)**: for the maximizer `S = S(·, D, 0, X*)`, `⨍_D S = A*(D)⁻¹ X*`, by
+(2.14) carried over (`average_dot_eq_of_isResponseMaximizer_zero`). -/
 theorem lemma_10_10_average {qs ps : Vec d} {S₁ S₂ : Vec d → Vec d}
     (hS : a.IsResponseMaximizer D 0 0 qs ps S₁ S₂) :
     (∀ i, ⨍ x in (D : Set (Vec d)), S₁ x i =
         (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).1 i) ∧
       ∀ i, ⨍ x in (D : Set (Vec d)), S₂ x i =
-        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).2 i :=
-  ⟨fun i => by rw [a.lemma_10_10_average_fst_general D hS i, Pi.zero_apply, sub_zero],
-    fun i => by rw [a.lemma_10_10_average_snd_general D hS i, Pi.zero_apply, sub_zero]⟩
+        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)).2 i := by
+  refine ⟨fun i => ?_, fun i => ?_⟩
+  · have h := a.average_dot_eq_of_isResponseMaximizer_zero D hS (Pi.single i 1) 0
+    have hf : (fun x => dot (Pi.single i (1 : ℝ)) (S₁ x) + dot (0 : Vec d) (S₂ x)) =
+        fun x => S₁ x i := by
+      funext x
+      rw [avg_dot_single_left, avg_dot_zero_left, add_zero]
+    rw [hf] at h
+    rw [h]
+    simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.vecDot, Pi.single_apply]
+  · have h := a.average_dot_eq_of_isResponseMaximizer_zero D hS 0 (Pi.single i 1)
+    have hf : (fun x => dot (0 : Vec d) (S₁ x) + dot (Pi.single i (1 : ℝ)) (S₂ x)) =
+        fun x => S₂ x i := by
+      funext x
+      rw [avg_dot_single_left, avg_dot_zero_left, zero_add]
+    rw [hf] at h
+    rw [h]
+    simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.vecDot, Pi.single_apply]
 
 /-- **Lemma 10.10, (10.42) in general form**: for the maximizer `S = S(·, D, X, X*)` and every constant
 `Y = (p', q')`, `-⨍_D Y·A S = Y·A(D) X - Y·X*`. -/
@@ -299,7 +348,12 @@ theorem lemma_10_10_fluxAverage_general {p q qs ps : Vec d} {S₁ S₂ : Vec d �
     linarith
   linarith
 
-/-- **Lemma 10.10, (10.42)**: for the maximizer `S = S(·, D, X, 0)`, `A(D) X = -⨍_D A S`, tested
+/-- ROUTE DEVIATION (erratum 10.42-10.43): printed "for every `X, X*`" (AKM 25036-25045); by the
+general form `-⨍_D Y·AS = Y·A(D)X - Y·X*` (`lemma_10_10_fluxAverage_general`) the printed identity
+fails at `X = 0`, `X* ≠ 0`, so (10.42) is stated at `X* = 0`, as (2.13).
+ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): (2.13) from (1.49) and Lemma 2.1 (here Lemma 10.7) (AKM 3744) replaced by the perturbation of `X` in the general form; the printed step is correct.
+
+**Lemma 10.10, (10.42)**: for the maximizer `S = S(·, D, X, 0)`, `A(D) X = -⨍_D A S`, tested
 against every constant `Y = (p', q')`. This is the general relation at `X* = 0`. -/
 theorem lemma_10_10_fluxAverage {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
     (hS : a.IsResponseMaximizer D p q 0 0 S₁ S₂) (p' q' : Vec d) :

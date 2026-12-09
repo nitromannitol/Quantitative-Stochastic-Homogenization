@@ -457,8 +457,185 @@ theorem expectedCoarseStarInv_loewner_le {P : Measure (GeneralCoefficientField d
   | base => exact _root_.Homogenization.BlockMatLoewnerLE.refl _
   | succ m _ ih => exact (expectedCoarseStarInv_loewner_succ_le hP m).trans ih
 
-/-- **The analogue of (2.44)**: for `k ≤ n` and `X* ∈ B₁`,
-`|(Ā_k⁻¹ - Ā_n⁻¹) X*|² ≤ 2 C Σ_{j=k}^{n-1} τ_j`, with `C = blockBoundConst Λ`. -/
+/-- **Stationarity of the averages on the cells**: the expectation of the average of the
+maximizer on a cell `z + □_k` of the partition of `□_{k+r}` is the expectation of its average on
+`□_k`. -/
+theorem integral_starMeanSide_partitionDomain {P : Measure (GeneralCoefficientField d Λ)}
+    (hP : GeneralLawHypotheses P) (k r : ℕ) (z : Fin d → Fin (3 ^ r)) (X Xs : BlockVec d)
+    (b : Bool) (i : Fin d) :
+    ∫ a, starMeanSide a (partitionDomain d k r z) X Xs b i ∂P =
+      ∫ a, starMeanSide a (triadicCubeDomain d k) X Xs b i ∂P := by
+  have h := (identDistrib_comp_translate hP
+    (measurable_starMeanSide_apply (triadicCubeDomain d k) X Xs b i)
+    (partitionCenter k r z)).integral_eq
+  rw [← h]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun a => ?_)
+  exact (congrFun (starMeanSide_translate a (latticeShift (partitionCenter k r z))
+    (triadicCubeDomain d k) X Xs b) i).symm
+
+/-- Jensen's inequality for the uniform average over the cells of the partition, for vectors:
+if `v_i = Σ_z w Y_z,i` with `w = 3^{-dr}`, then `|v|² ≤ Σ_z w |Y_z|²`. -/
+theorem euclideanSq_le_sum_weight_of_apply {r : ℕ} {w : ℝ} (hw : w = 1 / ((3 : ℝ) ^ r) ^ d)
+    {v : Vec d} {Y : (Fin d → Fin (3 ^ r)) → Vec d} (hv : ∀ i, v i = ∑ z, w * Y z i) :
+    euclideanSq v ≤ ∑ z, w * euclideanSq (Y z) := by
+  unfold euclideanSq dot
+  calc ∑ i, v i * v i = ∑ i, (∑ z, w * Y z i) ^ 2 :=
+        Finset.sum_congr rfl fun i _ => by rw [hv i, sq]
+    _ ≤ ∑ i, ∑ z, w * Y z i ^ 2 := Finset.sum_le_sum fun i _ => by
+        subst hw
+        exact sq_sum_partition_le r (fun z => Y z i)
+    _ = ∑ z, w * ∑ i, Y z i * Y z i := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun z _ => ?_
+        rw [Finset.mul_sum]
+        simp only [sq]
+
+/-- **The second and third lines of (2.44) on the partition of `□_{k+r}`**, for blocks: with
+`w = 3^{-dr}` and `M(D) = A*(D)⁻¹X* - X` the average of the maximizer `S(·, D, X, X*)` on `D`
+(Lemma 10.10), `|M(□_{k+r}) - w Σ_z M(z + □_k)|² ≤ w Σ_z |⨍_{z+□_k} (S(·, □_{k+r}) - S(·, z + □_k))|²`
+(Jensen's inequality over the cells) `≤ 2 C (w Σ_z J(z + □_k) - J(□_{k+r}))` (Jensen's inequality on
+each cell, the coercivity of the representative pairing and Lemma 10.13), summed over the two
+blocks. -/
+theorem euclideanSq_starMeanSide_sub_le_partition (a : GeneralCoefficientField d Λ) (k r : ℕ)
+    (X Xs : BlockVec d) :
+    euclideanSq (starMeanSide a (triadicCubeDomain d (k + r)) X Xs true -
+        ∑ z : Fin d → Fin (3 ^ r), (1 / ((3 : ℝ) ^ r) ^ d) •
+          starMeanSide a (partitionDomain d k r z) X Xs true) +
+      euclideanSq (starMeanSide a (triadicCubeDomain d (k + r)) X Xs false -
+        ∑ z : Fin d → Fin (3 ^ r), (1 / ((3 : ℝ) ^ r) ^ d) •
+          starMeanSide a (partitionDomain d k r z) X Xs false) ≤
+      2 * blockBoundConst Λ * (∑ z : Fin d → Fin (3 ^ r), 1 / ((3 : ℝ) ^ r) ^ d *
+          a.blockJ (partitionCube k r z) X Xs - a.blockJ (triadicCube d (k + r)) X Xs) := by
+  obtain ⟨w, hw⟩ : ∃ w : ℝ, w = 1 / ((3 : ℝ) ^ r) ^ d := ⟨_, rfl⟩
+  rw [← hw]
+  have hw0 : 0 ≤ w := by rw [hw]; positivity
+  have hUfin : volume (triadicCube d (k + r)) ≠ ⊤ := volume_triadicCube_ne_top d (k + r)
+  have : IsFiniteMeasure (volume.restrict (triadicCube d (k + r))) :=
+    isFiniteMeasure_restrict.mpr hUfin
+  -- the maximizers on `□_{k+r}` and on the cells
+  obtain ⟨S₁, S₂, hS⟩ :=
+    a.exists_isResponseMaximizer (triadicCubeDomain d (k + r)) X.1 X.2 Xs.1 Xs.2
+  have hSU : a.IsResponseMaximizer (triadicCube d (k + r)) X.1 X.2 Xs.1 Xs.2 S₁ S₂ := hS
+  choose T₁ T₂ hT using fun z : Fin d → Fin (3 ^ r) =>
+    a.exists_isResponseMaximizer (partitionDomain d k r z) X.1 X.2 Xs.1 Xs.2
+  have hT' : ∀ z, a.IsResponseMaximizer (partitionCube k r z) X.1 X.2 Xs.1 Xs.2 (T₁ z) (T₂ z) :=
+    fun z => by
+      have h := hT z
+      rwa [coe_partitionDomain] at h
+  -- Lemma 10.13 on the partition
+  have hdisj : Pairwise (Function.onFun Disjoint fun z : Fin d → Fin (3 ^ r) =>
+      ((partitionDomain d k r z : Domain d) : Set (Vec d))) := by
+    intro z z' hzz'
+    have h := pairwise_disjoint_partitionCube (d := d) k r hzz'
+    simpa only [Function.onFun, coe_partitionDomain] using h
+  have hsub : ∀ z : Fin d → Fin (3 ^ r), ((partitionDomain d k r z : Domain d) : Set (Vec d)) ⊆
+      ((triadicCubeDomain d (k + r) : Domain d) : Set (Vec d)) := fun z => by
+    rw [coe_partitionDomain, coe_triadicCubeDomain]
+    exact partitionCube_subset k r z
+  have hcover : volume (((triadicCubeDomain d (k + r) : Domain d) : Set (Vec d)) \
+      ⋃ z : Fin d → Fin (3 ^ r), ((partitionDomain d k r z : Domain d) : Set (Vec d))) = 0 := by
+    simp only [coe_partitionDomain, coe_triadicCubeDomain]
+    exact volume_triadicCube_diff_partitionCube k r
+  have h13 := a.lemma_10_13 (triadicCubeDomain d (k + r)) (partitionDomain d k r) hdisj hsub
+    hcover hS hT
+  simp only [coe_partitionDomain, coe_triadicCubeDomain, volumeReal_partitionCube_div] at h13
+  rw [← hw] at h13
+  have hJ13 : ∑ z : Fin d → Fin (3 ^ r), w * ⨍ x in partitionCube k r z, (1 / 2 : ℝ) *
+      representativePairing (a x) (S₁ x - T₁ z x) (S₂ x - T₂ z x) (S₁ x - T₁ z x)
+        (S₂ x - T₂ z x) =
+      ∑ z : Fin d → Fin (3 ^ r), w * (a.blockJ (partitionCube k r z) X Xs -
+        a.blockJ (triadicCube d (k + r)) X Xs) := h13
+  -- integrability on the cells
+  have hQfin : ∀ z : Fin d → Fin (3 ^ r), volume (partitionCube k r z) ≠ ⊤ := fun z =>
+    ne_top_of_le_ne_top hUfin (measure_mono (partitionCube_subset k r z))
+  have hQ0 : ∀ z : Fin d → Fin (3 ^ r), volume (partitionCube k r z) ≠ 0 := fun z =>
+    ((isOpen_partitionCube k r z).measure_pos volume (partitionCube_nonempty k r z)).ne'
+  have hS₁ : MemLp S₁ 2 (volume.restrict (triadicCube d (k + r))) := hSU.1.1.1
+  have hS₂ : MemLp S₂ 2 (volume.restrict (triadicCube d (k + r))) := hSU.1.2.1.1
+  have hSk₁ : ∀ z : Fin d → Fin (3 ^ r), MemLp S₁ 2 (volume.restrict (partitionCube k r z)) :=
+    fun z => hS₁.mono_measure (Measure.restrict_mono (partitionCube_subset k r z) le_rfl)
+  have hSk₂ : ∀ z : Fin d → Fin (3 ^ r), MemLp S₂ 2 (volume.restrict (partitionCube k r z)) :=
+    fun z => hS₂.mono_measure (Measure.restrict_mono (partitionCube_subset k r z) le_rfl)
+  have hT₁ : ∀ z : Fin d → Fin (3 ^ r), MemLp (T₁ z) 2 (volume.restrict (partitionCube k r z)) :=
+    fun z => (hT' z).1.1.1
+  have hT₂ : ∀ z : Fin d → Fin (3 ^ r), MemLp (T₂ z) 2 (volume.restrict (partitionCube k r z)) :=
+    fun z => (hT' z).1.2.1.1
+  -- the average over `□_{k+r}` is the weighted sum of the averages over the cells
+  have hcoord : ∀ (G : Vec d → Vec d) (K : (Fin d → Fin (3 ^ r)) → Vec d → Vec d)
+      (b : Bool), MemLp G 2 (volume.restrict (triadicCube d (k + r))) →
+      (∀ z, MemLp (K z) 2 (volume.restrict (partitionCube k r z))) →
+      (∀ i, ⨍ x in triadicCube d (k + r), G x i =
+        starMeanSide a (triadicCubeDomain d (k + r)) X Xs b i) →
+      (∀ z i, ⨍ x in partitionCube k r z, K z x i =
+        starMeanSide a (partitionDomain d k r z) X Xs b i) →
+      ∀ i, (starMeanSide a (triadicCubeDomain d (k + r)) X Xs b -
+          ∑ z : Fin d → Fin (3 ^ r), w • starMeanSide a (partitionDomain d k r z) X Xs b) i =
+        ∑ z : Fin d → Fin (3 ^ r), w * (fun i => ⨍ x in partitionCube k r z, (G x i - K z x i)) i := by
+    intro G K b hG hK hGa hKa i
+    have hGi : IntegrableOn (fun x => G x i) (triadicCube d (k + r)) volume :=
+      (hG.eval i).integrable one_le_two
+    rw [Pi.sub_apply, Finset.sum_apply, ← hGa i,
+      setAverage_eq_sum_of_partition hUfin (isOpen_partitionCube k r)
+        (pairwise_disjoint_partitionCube k r) (partitionCube_subset k r)
+        (volume_triadicCube_diff_partitionCube k r) hGi, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    have : IsFiniteMeasure (volume.restrict (partitionCube k r z)) :=
+      isFiniteMeasure_restrict.mpr (hQfin z)
+    have hGz : Integrable (fun x => G x i) (volume.restrict (partitionCube k r z)) :=
+      ((hG.mono_measure (Measure.restrict_mono (partitionCube_subset k r z) le_rfl)).eval i).integrable
+        one_le_two
+    have hKz : Integrable (fun x => K z x i) (volume.restrict (partitionCube k r z)) :=
+      ((hK z).eval i).integrable one_le_two
+    rw [volumeReal_partitionCube_div, ← hw, Pi.smul_apply, smul_eq_mul, ← hKa z i, ← mul_sub]
+    congr 1
+    show (⨍ x in partitionCube k r z, G x i) - (⨍ x in partitionCube k r z, K z x i) =
+      ⨍ x in partitionCube k r z, (G x i - K z x i)
+    rw [setAverage_eq, setAverage_eq, setAverage_eq, integral_sub hGz hKz, smul_sub]
+  have h1 := euclideanSq_le_sum_weight_of_apply hw (hcoord S₁ T₁ true hS₁ hT₁
+    (fun i => setAverage_fst_eq a (triadicCubeDomain d (k + r)) (U := triadicCube d (k + r)) rfl X Xs
+      hSU i)
+    (fun z i => setAverage_fst_eq a (partitionDomain d k r z) (U := partitionCube k r z)
+      (coe_partitionDomain k r z) X Xs (hT' z) i))
+  have h2 := euclideanSq_le_sum_weight_of_apply hw (hcoord S₂ T₂ false hS₂ hT₂
+    (fun i => setAverage_snd_eq a (triadicCubeDomain d (k + r)) (U := triadicCube d (k + r)) rfl X Xs
+      hSU i)
+    (fun z i => setAverage_snd_eq a (partitionDomain d k r z) (U := partitionCube k r z)
+      (coe_partitionDomain k r z) X Xs (hT' z) i))
+  -- Jensen on each cell, coercivity and Lemma 10.13
+  have hpair : ∀ z : Fin d → Fin (3 ^ r),
+      euclideanSq (fun i => ⨍ x in partitionCube k r z, (S₁ x i - T₁ z x i)) +
+        euclideanSq (fun i => ⨍ x in partitionCube k r z, (S₂ x i - T₂ z x i)) ≤
+      2 * blockBoundConst Λ * ⨍ x in partitionCube k r z, (1 / 2 : ℝ) *
+        representativePairing (a x) (S₁ x - T₁ z x) (S₂ x - T₂ z x) (S₁ x - T₁ z x)
+          (S₂ x - T₂ z x) := fun z =>
+    euclideanSq_setAverage_pair_le a (hQ0 z) (hQfin z) (hSk₁ z) (hSk₂ z) (hT₁ z) (hT₂ z)
+  have hsum : ∑ z : Fin d → Fin (3 ^ r),
+      w * euclideanSq (fun i => ⨍ x in partitionCube k r z, (S₁ x i - T₁ z x i)) +
+      ∑ z : Fin d → Fin (3 ^ r),
+        w * euclideanSq (fun i => ⨍ x in partitionCube k r z, (S₂ x i - T₂ z x i)) ≤
+      2 * blockBoundConst Λ * ∑ z : Fin d → Fin (3 ^ r), w * (a.blockJ (partitionCube k r z) X Xs -
+        a.blockJ (triadicCube d (k + r)) X Xs) := by
+    rw [← Finset.sum_add_distrib, ← hJ13, Finset.mul_sum]
+    refine Finset.sum_le_sum fun z _ => ?_
+    rw [← mul_add, mul_left_comm]
+    exact mul_le_mul_of_nonneg_left (hpair z) hw0
+  have hJw : ∑ z : Fin d → Fin (3 ^ r), w * (a.blockJ (partitionCube k r z) X Xs -
+      a.blockJ (triadicCube d (k + r)) X Xs) =
+      ∑ z : Fin d → Fin (3 ^ r), w * a.blockJ (partitionCube k r z) X Xs -
+        a.blockJ (triadicCube d (k + r)) X Xs := by
+    simp only [mul_sub, Finset.sum_sub_distrib]
+    rw [sum_weight_mul_const hw]
+  rw [hJw] at hsum
+  linarith [h1, h2, hsum]
+
+/-- **The analogue of (2.44)** (AKM 4282-4300, carried over to Section 10.3): for `k ≤ n` and
+`X* ∈ B₁`, `|(Ā_k⁻¹ - Ā_n⁻¹) X*|² ≤ 2 C Σ_{j=k}^{n-1} τ_j`, with `C = blockBoundConst Λ`. The printed
+proof: by stationarity, `Ā_n⁻¹X* - Ā_k⁻¹X*` is the expectation of
+`M(□_n) - 3^{-d(n-k)} Σ_z M(z + □_k)`, `M(D) = A*(D)⁻¹X*` the average of the maximizer
+`S(·, D, 0, X*)` (Lemma 10.10); Jensen's inequality and Lemma 10.13
+(`euclideanSq_starMeanSide_sub_le_partition`) bound its square by
+`2 C (E[3^{-d(n-k)} Σ_z J(z + □_k)] - E[J(□_n)]) = 2 C (E[J(□_k)] - E[J(□_n)])` (stationarity), and
+the telescoping in `τ_j` concludes. -/
 theorem blockVecDot_meanVec_sub_le {P : Measure (GeneralCoefficientField d Λ)}
     (hP : GeneralLawHypotheses P) {k n : ℕ} (hkn : k ≤ n) (X : BlockVec d) {Xs : BlockVec d}
     (hXs : Xs ∈ blockUnitBall d) :
@@ -466,77 +643,98 @@ theorem blockVecDot_meanVec_sub_le {P : Measure (GeneralCoefficientField d Λ)}
         (meanVec P (triadicCubeDomain d k) X Xs - meanVec P (triadicCubeDomain d n) X Xs) ≤
       2 * blockBoundConst Λ * ∑ j ∈ Finset.Ico k n, blockSubadditivityDefect P j := by
   have : IsProbabilityMeasure P := hP.1
-  obtain ⟨Dm, hDm⟩ : ∃ Dm : BlockMat d, Dm = ofFullBlockMat
-      (toFullBlockMat (expectedCoarseStarInv P k) - toFullBlockMat (expectedCoarseStarInv P n)) :=
-    ⟨_, rfl⟩
-  have hsym : IsSymmetricBlockMat Dm := by
-    rw [hDm]
-    exact _root_.Homogenization.isSymmetricBlockMat_ofFullBlockMat_sub
-      (isSymmetricBlockMat_expectedCoarseStarInv (P := P) k)
-      (isSymmetricBlockMat_expectedCoarseStarInv (P := P) n)
-  have hDX : ∀ Y : BlockVec d, blockMatVecMul Dm Y =
-      blockMatVecMul (expectedCoarseStarInv P k) Y - blockMatVecMul (expectedCoarseStarInv P n) Y :=
-    fun Y => by
-      rw [hDm]
-      exact _root_.Homogenization.blockMatVecMul_ofFullBlockMat_sub _ _ Y
-  have hq : ∀ Y : BlockVec d, blockVecDot Y (blockMatVecMul Dm Y) =
-      blockVecDot Y (blockMatVecMul (expectedCoarseStarInv P k) Y) -
-        blockVecDot Y (blockMatVecMul (expectedCoarseStarInv P n) Y) := fun Y => by
-    rw [hDX, _root_.Homogenization.blockVecDot_sub_right]
-  have hloew := expectedCoarseStarInv_loewner_le hP hkn
-  have hpos : ∀ Y : BlockVec d, 0 ≤ blockVecDot Y (blockMatVecMul Dm Y) := fun Y => by
-    rw [hq]
-    have := hloew Y
-    linarith
-  have hupper : ∀ Y : BlockVec d,
-      blockVecDot Y (blockMatVecMul Dm Y) ≤ blockBoundConst Λ * blockVecDot Y Y := fun Y => by
-    rw [hq]
-    have h1 : blockVecDot Y (blockMatVecMul (expectedCoarseStarInv P k) Y) ≤
-        blockBoundConst Λ * blockVecDot Y Y :=
-      (expectedBlockMat_coarseStarInv_quad_bounds (P := P) (triadicCubeDomain d k) Y).2
-    have h2 : (blockBoundConst Λ)⁻¹ * blockVecDot Y Y ≤
-        blockVecDot Y (blockMatVecMul (expectedCoarseStarInv P n) Y) :=
-      (expectedBlockMat_coarseStarInv_quad_bounds (P := P) (triadicCubeDomain d n) Y).1
-    have h3 : 0 ≤ (blockBoundConst Λ)⁻¹ * blockVecDot Y Y :=
-      mul_nonneg (inv_nonneg.mpr (blockBoundConst_pos Λ).le) (blockVecDot_nonneg Y)
-    linarith
-  have hz : meanVec P (triadicCubeDomain d k) X Xs - meanVec P (triadicCubeDomain d n) X Xs =
-      blockMatVecMul Dm Xs := by
-    rw [hDX Xs]
-    unfold meanVec
-    exact sub_sub_sub_cancel_right _ _ _
-  rw [hz]
-  have hcs := sq_blockVecDot_blockMatVecMul_le hsym hpos Xs (blockMatVecMul Dm Xs)
-  have hZ2 := hupper (blockMatVecMul Dm Xs)
-  have hXD := hpos Xs
-  have hZZ0 := blockVecDot_nonneg (blockMatVecMul Dm Xs)
-  have key : blockVecDot (blockMatVecMul Dm Xs) (blockMatVecMul Dm Xs) ≤
-      blockBoundConst Λ * blockVecDot Xs (blockMatVecMul Dm Xs) := by
-    rcases hZZ0.eq_or_lt with h0 | hlt
-    · rw [← h0]
-      exact mul_nonneg (blockBoundConst_pos Λ).le hXD
-    · have h4 := mul_le_mul_of_nonneg_right hZ2 hXD
-      have h3 : blockVecDot (blockMatVecMul Dm Xs) (blockMatVecMul Dm Xs) *
-          blockVecDot (blockMatVecMul Dm Xs) (blockMatVecMul Dm Xs) ≤
-          blockVecDot (blockMatVecMul Dm Xs) (blockMatVecMul Dm Xs) *
-            (blockBoundConst Λ * blockVecDot Xs (blockMatVecMul Dm Xs)) := by
-        nlinarith [hcs, h4]
-      exact le_of_mul_le_mul_left h3 hlt
   have h0 : (0 : BlockVec d) ∈ blockUnitBall d :=
     mem_blockUnitBall_iff.mpr (by rw [blockVecDot_zero_left]; exact one_pos)
-  have htel := integral_blockJ_sub_le_sum hP h0 hXs k (n - k)
-  rw [show k + (n - k) = n by omega] at htel
-  have eJk := integral_blockJ_triadicCube_zero_left (P := P) k Xs
-  have eJn := integral_blockJ_triadicCube_zero_left (P := P) n Xs
-  have hQ : blockVecDot Xs (blockMatVecMul Dm Xs) ≤
-      2 * ∑ j ∈ Finset.Ico k n, blockSubadditivityDefect P j := by
-    rw [hq Xs]
-    linarith
-  calc blockVecDot (blockMatVecMul Dm Xs) (blockMatVecMul Dm Xs)
-      ≤ blockBoundConst Λ * blockVecDot Xs (blockMatVecMul Dm Xs) := key
-    _ ≤ blockBoundConst Λ * (2 * ∑ j ∈ Finset.Ico k n, blockSubadditivityDefect P j) :=
-        mul_le_mul_of_nonneg_left hQ (blockBoundConst_pos Λ).le
-    _ = 2 * blockBoundConst Λ * ∑ j ∈ Finset.Ico k n, blockSubadditivityDefect P j := by ring
+  obtain ⟨r, rfl⟩ : ∃ r, n = k + r := ⟨n - k, by omega⟩
+  obtain ⟨w, hw⟩ : ∃ w : ℝ, w = 1 / ((3 : ℝ) ^ r) ^ d := ⟨_, rfl⟩
+  -- the difference does not depend on `X`; the print takes `X = 0`
+  have hX0 : meanVec P (triadicCubeDomain d k) X Xs - meanVec P (triadicCubeDomain d (k + r)) X Xs =
+      meanVec P (triadicCubeDomain d k) 0 Xs - meanVec P (triadicCubeDomain d (k + r)) 0 Xs := by
+    unfold meanVec
+    abel
+  rw [hX0, blockVecDot_self_eq_euclideanSq, Prod.fst_sub, Prod.snd_sub]
+  -- `V_b = M(□_{k+r}) - w Σ_z M(z + □_k)` in the block `b`
+  set V : Bool → GeneralCoefficientField d Λ → Vec d := fun b a =>
+    starMeanSide a (triadicCubeDomain d (k + r)) 0 Xs b -
+      ∑ z : Fin d → Fin (3 ^ r), w • starMeanSide a (partitionDomain d k r z) 0 Xs b with hV
+  have hVapp : ∀ b a i, V b a i = starMeanSide a (triadicCubeDomain d (k + r)) 0 Xs b i -
+      ∑ z : Fin d → Fin (3 ^ r), w * starMeanSide a (partitionDomain d k r z) 0 Xs b i :=
+    fun b a i => by simp only [hV, Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  have hVi : ∀ b i, MemLp (fun a => V b a i) 2 P := fun b i => by
+    simp only [hVapp]
+    exact (memLp_starMeanSide (P := P) _ h0 hXs b i).sub
+      (memLp_finsetSum _ fun z _ => (memLp_starMeanSide (P := P) _ h0 hXs b i).const_mul w)
+  -- stationarity: `E V_b = M̄(□_{k+r}) - M̄(□_k)`
+  have hEV : ∀ (b : Bool) (mk mn : Vec d),
+      (∀ i, ∫ a, starMeanSide a (triadicCubeDomain d k) 0 Xs b i ∂P = mk i) →
+      (∀ i, ∫ a, starMeanSide a (triadicCubeDomain d (k + r)) 0 Xs b i ∂P = mn i) →
+      euclideanSq (mk - mn) ≤ ∫ a, euclideanSq (V b a) ∂P := by
+    intro b mk mn hmk hmn
+    have hint : ∀ (D : Domain d) i, Integrable (fun a => starMeanSide a D 0 Xs b i) P :=
+      fun D i => (memLp_starMeanSide (P := P) D h0 hXs b i).integrable one_le_two
+    have hE : ∀ i, ∫ a, V b a i ∂P = -(mk - mn) i := fun i => by
+      simp only [hVapp]
+      rw [integral_sub (hint _ i) (integrable_finsetSum _ fun z _ => (hint _ i).const_mul w),
+        integral_finsetSum _ fun z _ => (hint _ i).const_mul w]
+      simp only [integral_const_mul, integral_starMeanSide_partitionDomain hP k r _ 0 Xs b i, hmk i,
+        hmn i]
+      rw [sum_weight_mul_const hw, Pi.sub_apply]
+      ring
+    have e : ∫ a, euclideanSq (V b a) ∂P = ∑ i, ∫ a, V b a i ^ 2 ∂P := by
+      simp only [euclideanSq, dot, ← sq]
+      exact integral_finsetSum _ fun i _ => (hVi b i).integrable_sq
+    rw [e]
+    simp only [euclideanSq, dot, ← sq]
+    refine Finset.sum_le_sum fun i _ => ?_
+    have hsq := sq_integral_le_integral_sq ((hVi b i).integrable one_le_two) (hVi b i).integrable_sq
+    rw [hE i, neg_sq] at hsq
+    exact hsq
+  have hT := hEV true _ _ (integral_starMeanSide_true (P := P) (triadicCubeDomain d k) h0 hXs)
+    (integral_starMeanSide_true (P := P) (triadicCubeDomain d (k + r)) h0 hXs)
+  have hF := hEV false _ _ (integral_starMeanSide_false (P := P) (triadicCubeDomain d k) h0 hXs)
+    (integral_starMeanSide_false (P := P) (triadicCubeDomain d (k + r)) h0 hXs)
+  -- Jensen and Lemma 10.13, pointwise
+  have hJQ : ∀ z : Fin d → Fin (3 ^ r), Integrable (fun a : GeneralCoefficientField d Λ =>
+      a.blockJ (partitionCube k r z) 0 Xs) P := fun z => by
+    simpa only [coe_partitionDomain] using
+      integrable_blockJ (P := P) (partitionDomain d k r z) 0 Xs
+  have hJU : Integrable (fun a : GeneralCoefficientField d Λ =>
+      a.blockJ (triadicCube d (k + r)) 0 Xs) P :=
+    integrable_blockJ (triadicCubeDomain d (k + r)) 0 Xs
+  have hR : Integrable (fun a : GeneralCoefficientField d Λ => 2 * blockBoundConst Λ *
+      (∑ z : Fin d → Fin (3 ^ r), w * a.blockJ (partitionCube k r z) 0 Xs -
+        a.blockJ (triadicCube d (k + r)) 0 Xs)) P :=
+    ((integrable_finsetSum _ fun z _ => (hJQ z).const_mul w).sub hJU).const_mul _
+  have hVsq : ∀ b, Integrable (fun a => euclideanSq (V b a)) P := fun b => by
+    simp only [euclideanSq, dot, ← sq]
+    exact integrable_finsetSum _ fun i _ => (hVi b i).integrable_sq
+  have hstep : ∫ a, euclideanSq (V true a) ∂P + ∫ a, euclideanSq (V false a) ∂P ≤
+      ∫ a, 2 * blockBoundConst Λ * (∑ z : Fin d → Fin (3 ^ r), w *
+        a.blockJ (partitionCube k r z) 0 Xs - a.blockJ (triadicCube d (k + r)) 0 Xs) ∂P := by
+    rw [← integral_add (hVsq true) (hVsq false)]
+    refine integral_mono ((hVsq true).add (hVsq false)) hR fun a => ?_
+    have h := euclideanSq_starMeanSide_sub_le_partition a k r 0 Xs
+    rw [← hw] at h
+    exact h
+  -- stationarity of `J` and the telescoping in `τ_j`
+  have hJz : ∀ z : Fin d → Fin (3 ^ r), ∫ a, a.blockJ (partitionCube k r z) 0 Xs ∂P =
+      ∫ a, a.blockJ (triadicCube d k) 0 Xs ∂P := fun z => by
+    have h := integral_blockJ_shiftDomain (P := P) (triadicCubeDomain d k) hP
+      (partitionCenter k r z) 0 Xs
+    rw [← coe_partitionDomain k r z]
+    exact h
+  have hEJ : ∫ a, 2 * blockBoundConst Λ * (∑ z : Fin d → Fin (3 ^ r), w *
+      a.blockJ (partitionCube k r z) 0 Xs - a.blockJ (triadicCube d (k + r)) 0 Xs) ∂P =
+      2 * blockBoundConst Λ * (∫ a, a.blockJ (triadicCube d k) 0 Xs ∂P -
+        ∫ a, a.blockJ (triadicCube d (k + r)) 0 Xs ∂P) := by
+    rw [integral_const_mul, integral_sub (integrable_finsetSum _ fun z _ => (hJQ z).const_mul w) hJU,
+      integral_finsetSum _ fun z _ => (hJQ z).const_mul w]
+    simp only [integral_const_mul, hJz]
+    rw [sum_weight_mul_const hw]
+  have htel := integral_blockJ_sub_le_sum hP h0 hXs k r
+  have hCb := blockBoundConst_pos Λ
+  have h2 := mul_le_mul_of_nonneg_left htel (by positivity : (0 : ℝ) ≤ 2 * blockBoundConst Λ)
+  linarith [hT, hF, hstep, hEJ]
 
 theorem sum_weight_eq_one {r : ℕ} {w : ℝ} (hw : w = 1 / ((3 : ℝ) ^ r) ^ d) :
     ∑ _z : Fin d → Fin (3 ^ r), w = 1 := by

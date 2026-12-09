@@ -9,16 +9,15 @@ domain `U`, `|A*(U) - Ā| + |A(U) - Ā| ≤ C sup_{X ∈ B₁} J(U, X, Ā X)^{1/
 Frobenius norm `blockFrobeniusDist` of a block matrix and the open unit ball `blockUnitBall` of
 `ℝ^{2d}`.
 
-The proof is that of Lemma 2.7. By (10.41), with `S = A*(U)` and `R = Ā X - S X`, and since
-`A*(U)⁻¹ S X = X`,
-`J(U, X, Ā X) = ½ X·(A(U) - S)X + ½ R·A*(U)⁻¹R`
-(`blockQuad_completedSquare`), and both terms are nonnegative by (10.40). The matrix `A*(U)⁻¹` is the
-reflection of `A(U)`, so it satisfies the bounds (10.40) of `A(U)`, and the second term bounds
-`|R|²`. The first bounds the diagonal of the nonnegative symmetric matrix `A(U) - A*(U)`, whose
-entries are then bounded by the Cauchy–Schwarz inequality and the bound `A(U) - A*(U) ≤ C`. The
-book's minimization in `X` for `A(U)` is replaced by this bound of `A(U) - A*(U)`. The bound uses
-no property of the matrix in `J(U, X, A X)` (`blockFrobeniusDist_add_le_of_doubleJ_le`); the bounds
-of `Ā` only give the bound of `J` (`doubleJ_le_of_bounds`).
+The proof is that of Lemma 2.7 (AKM 3879-3910). By (10.41), for fixed `X`, the minimum of
+`X* ↦ J(U, X, X*)` is at `A*(U)X` and
+`J(U, X, X*) = ½ X·(A(U) - A*(U))X + ½ (X* - A*X)·A*(U)⁻¹(X* - A*X)`
+(`doubleJ_eq_completedSquare`); for fixed `X*`, the minimum of `X ↦ J(U, X, X*)` is at
+`A(U)⁻¹X*` and `J(U, X, X*) = ½ X*·(A*(U)⁻¹ - A(U)⁻¹)X* + ½ (X - A⁻¹X*)·A(U)(X - A⁻¹X*)`
+(`doubleJ_eq_completedSquare_left`). The first terms are nonnegative by `A* ≤ A` (10.40). Choosing
+`X* = ĀX` and `X ∈ B₁` gives `|A*(U) - Ā|² ≤ Cδ` and `|A(U) - Ā|² ≤ Cδ`
+(`blockFrobeniusDist_add_le_of_doubleJ_le`, which uses no property of `Ā`); the bounds of `Ā` only
+give the bound of `J` (`lemma_10_12`).
 -/
 
 namespace QSH
@@ -219,9 +218,95 @@ theorem doubleJ_eq_completedSquare (X Y : BlockVec d) :
 
 end GeneralCoefficientField
 
+/-- A symmetric block matrix with `0 ≤ X·MX ≤ c|X|²` satisfies `|Mv|² ≤ c v·Mv`; for an invertible
+`M` this is the lower bound `c⁻¹|Mv|² ≤ (Mv)·M⁻¹(Mv)` of `M⁻¹`. -/
+theorem blockNormSq_blockMatVecMul_le_mul_quad {M : BlockMat d} (hM : IsSymmetricBlockMat M)
+    {c : ℝ} (hc : 0 ≤ c) (h0 : ∀ X : BlockVec d, 0 ≤ blockVecDot X (blockMatVecMul M X))
+    (h1 : ∀ X : BlockVec d, blockVecDot X (blockMatVecMul M X) ≤ c * blockVecDot X X)
+    (v : BlockVec d) :
+    blockVecDot (blockMatVecMul M v) (blockMatVecMul M v) ≤
+      c * blockVecDot v (blockMatVecMul M v) := by
+  have hcs := sq_blockVecDot_blockMatVecMul_le hM h0 v (blockMatVecMul M v)
+  have h2 := h1 (blockMatVecMul M v)
+  have h4 := h0 v
+  have hS : 0 ≤ blockVecDot (blockMatVecMul M v) (blockMatVecMul M v) := blockVecDot_nonneg _
+  rcases hS.eq_or_lt with h7 | h7
+  · rw [← h7]
+    exact mul_nonneg hc h4
+  · have h5 := mul_le_mul_of_nonneg_right h2 h4
+    have h8 : blockVecDot (blockMatVecMul M v) (blockMatVecMul M v) *
+        blockVecDot (blockMatVecMul M v) (blockMatVecMul M v) ≤
+        (c * blockVecDot v (blockMatVecMul M v)) *
+          blockVecDot (blockMatVecMul M v) (blockMatVecMul M v) := by
+      nlinarith
+    exact le_of_mul_le_mul_right h8 h7
+
+/-- A block matrix with `c|X|² ≤ X·MX`, `0 < c`, is invertible. -/
+private theorem isUnit_det_toFullBlockMat_of_le {M : BlockMat d} {c : ℝ} (hc : 0 < c)
+    (h : ∀ X : BlockVec d, c * blockVecDot X X ≤ blockVecDot X (blockMatVecMul M X)) :
+    IsUnit (toFullBlockMat M).det := by
+  refine (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.mulVec_injective_iff_isUnit.mp ?_)
+  intro x y hxy
+  have hX := h (ofFullBlockVec (x - y))
+  have e : blockVecDot (ofFullBlockVec (x - y))
+      (blockMatVecMul M (ofFullBlockVec (x - y))) = 0 := by
+    rw [← dotProduct_toFullBlockVec, toFullBlockVec_blockMatVecMul, toFullBlockVec_ofFullBlockVec,
+      Matrix.mulVec_sub, hxy, sub_self, dotProduct_zero]
+  rw [e] at hX
+  have hn := blockVecDot_nonneg (ofFullBlockVec (x - y))
+  have h0 : blockVecDot (ofFullBlockVec (x - y)) (ofFullBlockVec (x - y)) = 0 :=
+    le_antisymm (by nlinarith) hn
+  rw [← dotProduct_toFullBlockVec, toFullBlockVec_ofFullBlockVec] at h0
+  exact sub_eq_zero.mp (dotProduct_self_eq_zero.mp h0)
+
+/-- `M (M⁻¹ X) = X` for an invertible block matrix. -/
+private theorem blockMatVecMul_blockMatInv_apply {M : BlockMat d}
+    (hdet : IsUnit (toFullBlockMat M).det) (X : BlockVec d) :
+    blockMatVecMul M (blockMatVecMul (Book.Ch02.blockMatInv M) X) = X := by
+  have h : toFullBlockVec (blockMatVecMul M (blockMatVecMul (Book.Ch02.blockMatInv M) X)) =
+      toFullBlockVec X := by
+    rw [toFullBlockVec_blockMatVecMul, toFullBlockVec_blockMatVecMul]
+    unfold Book.Ch02.blockMatInv
+    rw [toFullBlockMat_ofFullBlockMat, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet,
+      Matrix.one_mulVec]
+  have h' := congrArg ofFullBlockVec h
+  rwa [ofFullBlockVec_toFullBlockVec, ofFullBlockVec_toFullBlockVec] at h'
+
+namespace GeneralCoefficientField
+
+/-- **The completed square in `X`** (the step "fixing `X*` and minimizing `X ↦ J(U, X, X*)`" of the
+proof of Lemma 2.7, AKM 3906-3910): if `A(U)` is invertible, the minimum of `X ↦ J(U, X, Y)` is
+attained at `X̂ = A(U)⁻¹Y`, and
+`J(U, X, Y) = ½ Y·(A*(U)⁻¹ - A(U)⁻¹)Y + ½ (X - X̂)·A(U)(X - X̂)`. -/
+theorem doubleJ_eq_completedSquare_left (a : GeneralCoefficientField d Λ) (D : Book.Ch02.Domain d)
+    (hdet : IsUnit (toFullBlockMat (a.coarseMatrix D)).det) (X Y : BlockVec d) :
+    a.doubleJ D X.1 X.2 Y.1 Y.2 =
+      (1 / 2 : ℝ) * (blockVecDot Y (blockMatVecMul (a.coarseStarInv D) Y) -
+          blockVecDot Y (blockMatVecMul (Book.Ch02.blockMatInv (a.coarseMatrix D)) Y)) +
+        (1 / 2 : ℝ) * blockVecDot (X - blockMatVecMul (Book.Ch02.blockMatInv (a.coarseMatrix D)) Y)
+          (blockMatVecMul (a.coarseMatrix D)
+            (X - blockMatVecMul (Book.Ch02.blockMatInv (a.coarseMatrix D)) Y)) := by
+  rw [a.doubleJ_eq_blockQuad D X Y]
+  have h := blockQuad_completedSquare (A := a.coarseStarInv D)
+    (S := Book.Ch02.blockMatInv (a.coarseMatrix D)) (a.isSymmetricBlockMat_coarseMatrix D)
+    (blockMatVecMul_blockMatInv_apply hdet) Y X
+  have hc := blockVecDot_comm X Y
+  linarith
+
+end GeneralCoefficientField
+
 /-- **The bound of the proof of Lemma 10.12, for any matrix `Ā`**: if `J(U, X, Ā X) ≤ δ²` for every
 `X ∈ B₁`, then `|A(U) - Ā| + |A*(U) - Ā| ≤ 6 d √(32 C) δ`, where `C` bounds `A(U)`, `A*(U)` as in
-(10.40). This bound uses no property of `Ā`. -/
+(10.40). This bound uses no property of `Ā`.
+
+The proof of Lemma 2.7 (AKM 3879-3910). For fixed `X* = Ā X`, the minimum of `J(U, X, ·)` is at
+`A*(U)X` and the completed square (`doubleJ_eq_completedSquare`) gives
+`½ (ĀX - A*X)·A*(U)⁻¹(ĀX - A*X) ≤ J(U, X, ĀX)`, the other term being nonnegative by `A* ≤ A`
+(10.40). For fixed `X*`, the minimum of `X ↦ J(U, X, X*)` is at `X̂ = A(U)⁻¹X*`, and the completed
+square in `X` (`doubleJ_eq_completedSquare_left`) gives, with `X* = ĀX`,
+`½ (A - Ā)X·A(U)⁻¹(A - Ā)X ≤ J(U, X, ĀX)`, the other term `½ X*·(A*⁻¹ - A⁻¹)X*` being the value
+`J(U, X̂, X*) ≥ 0`, again by `A* ≤ A`. The lower bounds `C⁻¹` of `A*(U)⁻¹` and `A(U)⁻¹` then bound
+`|(A* - Ā)X|²` and `|(A - Ā)X|²` by `2Cδ²` on `B₁`, hence the entries and the Frobenius norms. -/
 theorem blockFrobeniusDist_add_le_of_doubleJ_le (a : GeneralCoefficientField d Λ)
     (D : Book.Ch02.Domain d) {C : ℝ} (hC1 : 1 ≤ C)
     (hC : ∀ p q : Vec d,
@@ -250,24 +335,29 @@ theorem blockFrobeniusDist_add_le_of_doubleJ_le (a : GeneralCoefficientField d �
     rw [a.coarseStarInv_eq_blockReflect D]
     exact blockQuad_blockReflect_bounds fun X => ⟨(hB X).1.trans (hB X).2.1, (hB X).2.2⟩
   have hAsym := a.isSymmetricBlockMat_coarseMatrix D
-  have hBsym := a.isSymmetricBlockMat_coarseStar D
-  -- the two terms of the completed square, for `X ∈ B₁`
-  have key : ∀ X ∈ blockUnitBall d,
-      blockVecDot X (blockMatVecMul (a.coarseMatrix D) X) -
-          blockVecDot X (blockMatVecMul (a.coarseStar D) X) ≤ 2 * δ ^ 2 ∧
-        blockVecDot (blockMatVecMul Abar X - blockMatVecMul (a.coarseStar D) X)
-          (blockMatVecMul Abar X - blockMatVecMul (a.coarseStar D) X) ≤ 2 * C * δ ^ 2 := by
+  have hAlow : ∀ X : BlockVec d,
+      C⁻¹ * blockVecDot X X ≤ blockVecDot X (blockMatVecMul (a.coarseMatrix D) X) :=
+    fun X => (hB X).1.trans (hB X).2.1
+  have hA0 : ∀ X : BlockVec d, 0 ≤ blockVecDot X (blockMatVecMul (a.coarseMatrix D) X) :=
+    fun X => (mul_nonneg hCi (blockVecDot_nonneg X)).trans (hAlow X)
+  have hdet := isUnit_det_toFullBlockMat_of_le (inv_pos.mpr hC0) hAlow
+  -- `J(U, X, X*) ≥ 0`, from the completed square in `X*` and `A* ≤ A` (10.40)
+  have hJ0 : ∀ X Y : BlockVec d, 0 ≤ a.doubleJ D X.1 X.2 Y.1 Y.2 := fun X Y => by
+    rw [a.doubleJ_eq_completedSquare D X Y]
+    have h1 := (hB X).2.1
+    have h2 := (hBi (Y - blockMatVecMul (a.coarseStar D) X)).1
+    have h3 := mul_nonneg hCi (blockVecDot_nonneg (Y - blockMatVecMul (a.coarseStar D) X))
+    linarith
+  -- the step for `A*(U)`: fix `X` and minimize `X* ↦ J(U, X, X*)`, then `X* = ĀX`
+  have keyS : ∀ X ∈ blockUnitBall d,
+      blockVecDot (blockMatVecMul Abar X - blockMatVecMul (a.coarseStar D) X)
+        (blockMatVecMul Abar X - blockMatVecMul (a.coarseStar D) X) ≤ 2 * C * δ ^ 2 := by
     intro X hX
     have hJ := a.doubleJ_eq_completedSquare D X (blockMatVecMul Abar X)
     have hδ := hδJ X hX
     rw [hJ] at hδ
     have hd0 := (hB X).2.1
     have hR := (hBi (blockMatVecMul Abar X - blockMatVecMul (a.coarseStar D) X)).1
-    have hR0 : 0 ≤ blockVecDot (blockMatVecMul Abar X - blockMatVecMul (a.coarseStar D) X)
-        (blockMatVecMul (a.coarseStarInv D)
-          (blockMatVecMul Abar X - blockMatVecMul (a.coarseStar D) X)) :=
-      le_trans (mul_nonneg hCi (blockVecDot_nonneg _)) hR
-    refine ⟨by linarith, ?_⟩
     have h1 := (inv_mul_le_iff₀ hC0).mp hR
     have h2 : blockVecDot (blockMatVecMul Abar X - blockMatVecMul (a.coarseStar D) X)
         (blockMatVecMul (a.coarseStarInv D)
@@ -276,46 +366,60 @@ theorem blockFrobeniusDist_add_le_of_doubleJ_le (a : GeneralCoefficientField d �
     calc _ ≤ _ := h1
       _ ≤ C * (2 * δ ^ 2) := mul_le_mul_of_nonneg_left h2 hC0.le
       _ = 2 * C * δ ^ 2 := by ring
-  -- the test vectors `¼ e_α`
-  have hdV : ∀ α : BlockCoord d,
-      blockVecDot (blockBasis α) (blockMatVecMul (a.coarseMatrix D) (blockBasis α)) -
-          blockVecDot (blockBasis α) (blockMatVecMul (a.coarseStar D) (blockBasis α)) ≤
-            32 * δ ^ 2 ∧
-        blockVecDot (blockMatVecMul Abar (blockBasis α) -
-            blockMatVecMul (a.coarseStar D) (blockBasis α))
-          (blockMatVecMul Abar (blockBasis α) -
-            blockMatVecMul (a.coarseStar D) (blockBasis α)) ≤ 32 * C * δ ^ 2 := fun α => by
-    have hmem : (1 / 4 : ℝ) • blockBasis α ∈ blockUnitBall d := by
-      show blockVecDot ((1 / 4 : ℝ) • blockBasis α) ((1 / 4 : ℝ) • blockBasis α) < 1
+  -- the step for `A(U)`: fix `X*` and minimize `X ↦ J(U, X, X*)`, at `X̂ = A(U)⁻¹X*`
+  have hmin : ∀ Y : BlockVec d,
+      0 ≤ blockVecDot Y (blockMatVecMul (a.coarseStarInv D) Y) -
+        blockVecDot Y (blockMatVecMul (Book.Ch02.blockMatInv (a.coarseMatrix D)) Y) := fun Y => by
+    have h := a.doubleJ_eq_completedSquare_left D hdet
+      (blockMatVecMul (Book.Ch02.blockMatInv (a.coarseMatrix D)) Y) Y
+    rw [sub_self] at h
+    have e : blockVecDot (0 : BlockVec d) (blockMatVecMul (a.coarseMatrix D) 0) = 0 := by
+      simp [blockVecDot, vecDot_zero_left]
+    rw [e] at h
+    have := hJ0 (blockMatVecMul (Book.Ch02.blockMatInv (a.coarseMatrix D)) Y) Y
+    linarith
+  have keyA : ∀ X ∈ blockUnitBall d,
+      blockVecDot (blockMatVecMul (a.coarseMatrix D) X - blockMatVecMul Abar X)
+        (blockMatVecMul (a.coarseMatrix D) X - blockMatVecMul Abar X) ≤ 2 * C * δ ^ 2 := by
+    intro X hX
+    have hJ := a.doubleJ_eq_completedSquare_left D hdet X (blockMatVecMul Abar X)
+    have hδ := hδJ X hX
+    rw [hJ] at hδ
+    have hm := hmin (blockMatVecMul Abar X)
+    obtain ⟨W, hW⟩ : ∃ W, W = X - blockMatVecMul (Book.Ch02.blockMatInv (a.coarseMatrix D))
+        (blockMatVecMul Abar X) := ⟨_, rfl⟩
+    rw [← hW] at hδ
+    have hAW : blockMatVecMul (a.coarseMatrix D) W =
+        blockMatVecMul (a.coarseMatrix D) X - blockMatVecMul Abar X := by
+      rw [hW, blockMatVecMul_sub_blockVec, blockMatVecMul_blockMatInv_apply hdet]
+    have hq : blockVecDot W (blockMatVecMul (a.coarseMatrix D) W) ≤ 2 * δ ^ 2 := by linarith
+    have h1 := blockNormSq_blockMatVecMul_le_mul_quad hAsym hC0.le hA0 (fun X => (hB X).2.2) W
+    rw [← hAW]
+    calc _ ≤ _ := h1
+      _ ≤ C * (2 * δ ^ 2) := mul_le_mul_of_nonneg_left hq hC0.le
+      _ = 2 * C * δ ^ 2 := by ring
+  -- the test vectors `¼ e_β`
+  have hdV : ∀ β : BlockCoord d,
+      blockVecDot (blockMatVecMul Abar (blockBasis β) -
+            blockMatVecMul (a.coarseStar D) (blockBasis β))
+          (blockMatVecMul Abar (blockBasis β) -
+            blockMatVecMul (a.coarseStar D) (blockBasis β)) ≤ 32 * C * δ ^ 2 ∧
+        blockVecDot (blockMatVecMul (a.coarseMatrix D) (blockBasis β) -
+            blockMatVecMul Abar (blockBasis β))
+          (blockMatVecMul (a.coarseMatrix D) (blockBasis β) -
+            blockMatVecMul Abar (blockBasis β)) ≤ 32 * C * δ ^ 2 := fun β => by
+    have hmem : (1 / 4 : ℝ) • blockBasis β ∈ blockUnitBall d := by
+      show blockVecDot ((1 / 4 : ℝ) • blockBasis β) ((1 / 4 : ℝ) • blockBasis β) < 1
       rw [blockNormSq_smul, blockVecDot_blockBasis_self]
       norm_num
-    obtain ⟨h1, h2⟩ := key _ hmem
-    have e1 : blockVecDot ((1 / 4 : ℝ) • blockBasis α)
-          (blockMatVecMul (a.coarseMatrix D) ((1 / 4 : ℝ) • blockBasis α)) -
-        blockVecDot ((1 / 4 : ℝ) • blockBasis α)
-          (blockMatVecMul (a.coarseStar D) ((1 / 4 : ℝ) • blockBasis α)) =
-        (1 / 16 : ℝ) * (blockVecDot (blockBasis α) (blockMatVecMul (a.coarseMatrix D) (blockBasis α)) -
-          blockVecDot (blockBasis α) (blockMatVecMul (a.coarseStar D) (blockBasis α))) := by
-      rw [blockQuad_smul, blockQuad_smul]
-      ring
-    have e2 : blockMatVecMul Abar ((1 / 4 : ℝ) • blockBasis α) -
-        blockMatVecMul (a.coarseStar D) ((1 / 4 : ℝ) • blockBasis α) =
-        (1 / 4 : ℝ) • (blockMatVecMul Abar (blockBasis α) -
-          blockMatVecMul (a.coarseStar D) (blockBasis α)) := by
-      rw [blockMatVecMul_smul, blockMatVecMul_smul, smul_sub]
-    rw [e1] at h1
-    rw [e2, blockNormSq_smul] at h2
+    have h1 := keyS _ hmem
+    have h2 := keyA _ hmem
+    have e1 : ∀ M N : BlockMat d, blockMatVecMul M ((1 / 4 : ℝ) • blockBasis β) -
+        blockMatVecMul N ((1 / 4 : ℝ) • blockBasis β) =
+        (1 / 4 : ℝ) • (blockMatVecMul M (blockBasis β) - blockMatVecMul N (blockBasis β)) :=
+      fun M N => by rw [blockMatVecMul_smul, blockMatVecMul_smul, smul_sub]
+    rw [e1, blockNormSq_smul] at h1 h2
     constructor <;> linarith
-  -- bounds of the diagonal of `A(U) - A*(U)`
-  have hdiag : ∀ α : BlockCoord d,
-      0 ≤ blockVecDot (blockBasis α) (blockMatVecMul (a.coarseMatrix D) (blockBasis α)) -
-          blockVecDot (blockBasis α) (blockMatVecMul (a.coarseStar D) (blockBasis α)) ∧
-        blockVecDot (blockBasis α) (blockMatVecMul (a.coarseMatrix D) (blockBasis α)) -
-          blockVecDot (blockBasis α) (blockMatVecMul (a.coarseStar D) (blockBasis α)) ≤ C := fun α => by
-    have h := hB (blockBasis α)
-    rw [blockVecDot_blockBasis_self] at h
-    have : 0 ≤ C⁻¹ * 1 := by positivity
-    constructor <;> linarith [h.1, h.2.1, h.2.2]
   -- the entries
   obtain ⟨c, hc⟩ : ∃ c, c = Real.sqrt (32 * C) * δ := ⟨_, rfl⟩
   have hc0 : 0 ≤ c := hc ▸ mul_nonneg (Real.sqrt_nonneg _) hδ0
@@ -334,56 +438,24 @@ theorem blockFrobeniusDist_add_le_of_doubleJ_le (a : GeneralCoefficientField d �
           blockVecDot (blockBasis α) (blockMatVecMul (a.coarseStar D) (blockBasis β))) := by
       ring
     rw [e, neg_sq]
-    exact hcs.trans (hdV β).2
-  -- the matrix `A(U) - A*(U)` is symmetric and nonnegative
-  have hNsym : IsSymmetricBlockMat
-      (ofFullBlockMat (toFullBlockMat (a.coarseMatrix D) - toFullBlockMat (a.coarseStar D))) :=
-    isSymmetricBlockMat_ofFullBlockMat_sub hAsym hBsym
-  have hNq : ∀ X : BlockVec d,
-      blockVecDot X (blockMatVecMul
-        (ofFullBlockMat (toFullBlockMat (a.coarseMatrix D) - toFullBlockMat (a.coarseStar D))) X) =
-      blockVecDot X (blockMatVecMul (a.coarseMatrix D) X) -
-        blockVecDot X (blockMatVecMul (a.coarseStar D) X) :=
-    blockVecDot_blockMatVecMul_ofFullBlockMat_sub _ _
-  have hNpos : ∀ X : BlockVec d, 0 ≤ blockVecDot X (blockMatVecMul
-      (ofFullBlockMat (toFullBlockMat (a.coarseMatrix D) - toFullBlockMat (a.coarseStar D))) X) :=
-    fun X => by rw [hNq]; linarith [(hB X).2.1]
-  have hNentry : ∀ α β : BlockCoord d,
-      blockMatEntry
-        (ofFullBlockMat (toFullBlockMat (a.coarseMatrix D) - toFullBlockMat (a.coarseStar D)))
-          α β = blockMatEntry (a.coarseMatrix D) α β - blockMatEntry (a.coarseStar D) α β :=
-    fun α β => by
-      rw [blockMatEntry_ofFullBlockMat, Matrix.sub_apply, toFullBlockMat_apply_eq,
-        toFullBlockMat_apply_eq]
+    exact hcs.trans (hdV β).1
   have hentry2 : ∀ α β : BlockCoord d,
-      |blockMatEntry (a.coarseMatrix D) α β - blockMatEntry (a.coarseStar D) α β| ≤ c :=
-    fun α β => by
+      |blockMatEntry (a.coarseMatrix D) α β - blockMatEntry Abar α β| ≤ c := fun α β => by
     refine abs_le.mpr (abs_le_of_sq_le_sq' ?_ hc0)
-    have hcs := sq_blockVecDot_blockMatVecMul_le hNsym hNpos (blockBasis β) (blockBasis α)
-    rw [blockBasis_pairing, hNentry, hNq, hNq] at hcs
-    rw [hcsq]
-    have hα := hdiag α
-    have hβ := hdiag β
-    have hα2 := (hdV α).1
-    calc _ ≤ _ := hcs
-      _ ≤ (32 * δ ^ 2) * C := mul_le_mul hα2 hβ.2 hβ.1 (by positivity)
-      _ = 32 * C * δ ^ 2 := by ring
-  have hentry3 : ∀ α β : BlockCoord d,
-      |blockMatEntry (a.coarseMatrix D) α β - blockMatEntry Abar α β| ≤ 2 * c := fun α β => by
-    have e : blockMatEntry (a.coarseMatrix D) α β - blockMatEntry Abar α β =
-        (blockMatEntry (a.coarseMatrix D) α β - blockMatEntry (a.coarseStar D) α β) +
-          (blockMatEntry (a.coarseStar D) α β - blockMatEntry Abar α β) := by ring
-    rw [e]
-    exact (abs_add_le _ _).trans (by linarith [hentry1 α β, hentry2 α β])
+    rw [← blockBasis_pairing (a.coarseMatrix D), ← blockBasis_pairing Abar, hcsq]
+    have hcs := sq_blockVecDot_le_blockVecDot_mul_blockVecDot (blockBasis α)
+      (blockMatVecMul (a.coarseMatrix D) (blockBasis β) - blockMatVecMul Abar (blockBasis β))
+    rw [blockVecDot_sub_right, blockVecDot_blockBasis_self, one_mul] at hcs
+    exact hcs.trans (hdV β).2
   have hB' := blockFrobeniusDist_le_of_abs_sub_le hc0 hentry1
-  have hA' := blockFrobeniusDist_le_of_abs_sub_le (by linarith) hentry3
+  have hA' := blockFrobeniusDist_le_of_abs_sub_le hc0 hentry2
+  have hdc : 0 ≤ (d : ℝ) * c := mul_nonneg (Nat.cast_nonneg d) hc0
   calc blockFrobeniusDist (a.coarseMatrix D) Abar + blockFrobeniusDist (a.coarseStar D) Abar
-      ≤ 2 * d * (2 * c) + 2 * d * c := add_le_add hA' hB'
+      ≤ 2 * d * c + 2 * d * c := add_le_add hA' hB'
+    _ ≤ 6 * d * c := by nlinarith
     _ = 6 * d * Real.sqrt (32 * C) * δ := by rw [hc]; ring
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the minimization of `X ↦ J(U, X, X*)` for `|A(U) − Ā|² ≤ Cδ` (AKM 3906-3910) replaced by the bound of the nonnegative matrix `A(U) − A*(U)` by its diagonal and Cauchy-Schwarz; the printed step is correct.
-
-**Lemma 10.12.** Fix `Λ`. There is `C(Λ, d) < ∞` such that, for every symmetric matrix
+/-- **Lemma 10.12.** Fix `Λ`. There is `C(Λ, d) < ∞` such that, for every symmetric matrix
 `Ā ∈ ℝ^{2d×2d}` with `Λ⁻¹ I ≤ Ā ≤ Λ I` and every domain `U`,
 `|A(U) - Ā| + |A*(U) - Ā| ≤ C sup_{X ∈ B₁} J(U, X, Ā X)^{1/2}` (10.50), the supremum of a set
 bounded above, for the Frobenius norm. -/
