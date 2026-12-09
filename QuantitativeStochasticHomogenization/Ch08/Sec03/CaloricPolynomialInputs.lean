@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricPolynomialEstimate
 import QuantitativeStochasticHomogenization.Ch04.Sec04.SmoothedObservationBound
+import QuantitativeStochasticHomogenization.Ch08.Sec02.CaloricInteriorBounds
 
 /-!
 # Lemma 8.11, row T6: the inputs of `caloricPolyApproximation`
@@ -7,11 +8,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.SmoothedObservationBound
 Armstrong–Kuusi–Mourrat, Section 8.3, proof of Lemma 8.11: the passage from the unit-cylinder
 estimate (8.33) to `Q_r` uses two standard facts, which the book does not prove.
 
-* **The interior bound (8.30) with `k = l = 0`** (`caloricInteriorBound_statement`). It follows
-  from the representative and the bounds at the top of a cylinder of Section 8.2, row M5
-  (`exists_caloric_representative_on_open`, `exists_caloric_top_bounds`); see the comment in the
-  section `InteriorBound` below. Those theorems are on another branch, so the derivation is
-  recorded there rather than repeated here.
+* **The interior bound (8.30) with `k = l = 0`** (`caloricInteriorBound`). It is the pointwise
+  interior estimate before (8.16) (AKM 19136-19148, [53, Thm 9 §2.3]; here
+  `exists_caloric_cylinder_representative` of Section 8.2), applied on the cylinders
+  `Q_ρ(x₀, t₀) ⊆ Q_r`, `(x₀, t₀) ∈ Q_{r/2}`, `ρ = r / (2 √Λ)`, with Jensen's inequality for
+  `∫_{Q_r} |w|`.
 * **The equivalence of norms on the polynomials of parabolic degree at most `k`**, with parabolic
   scaling (`parabolicPolyNormEquiv`): the finite-dimensional equivalence of norms (a filled gap).
   - The parabolic rescaling `P(r x, r² t)` keeps the parabolic degree
@@ -37,18 +38,222 @@ variable {d : ℕ}
 
 section InteriorBound
 
-/- `caloricInteriorBound_statement d Λ` (for `1 ≤ Λ`) from Section 8.2, row M5, on the branch
-`lc/qsh-b-25b` (`Ch08/Sec02/CaloricInteriorGrad.lean`).
+/-- The triangle inequality for the Euclidean norm, in the form `|y| ≤ |y - x| + |x|`
+(Cauchy–Schwarz). -/
+private theorem euclideanNorm_le_sub_add (y x : Vec d) :
+    euclideanNorm y ≤ euclideanNorm (y - x) + euclideanNorm x := by
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin d))
+    (fun i => (y - x) i) (fun i => x i)
+  have ea : euclideanSq (y - x) = ∑ i, (y - x) i ^ 2 := by
+    unfold euclideanSq dot
+    exact Finset.sum_congr rfl fun i _ => (sq _).symm
+  have eb : euclideanSq x = ∑ i, x i ^ 2 := by
+    unfold euclideanSq dot
+    exact Finset.sum_congr rfl fun i _ => (sq _).symm
+  have ey : euclideanSq y =
+      (∑ i, (y - x) i ^ 2) + 2 * (∑ i, (y - x) i * x i) + ∑ i, x i ^ 2 := by
+    unfold euclideanSq dot
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp only [Pi.sub_apply]
+    ring
+  have ha0 : 0 ≤ euclideanSq (y - x) := by rw [ea]; positivity
+  have hb0 : 0 ≤ euclideanSq x := by rw [eb]; positivity
+  have hα : Real.sqrt (euclideanSq (y - x)) ^ 2 = euclideanSq (y - x) := Real.sq_sqrt ha0
+  have hβ : Real.sqrt (euclideanSq x) ^ 2 = euclideanSq x := Real.sq_sqrt hb0
+  have hP : ∑ i, (y - x) i * x i ≤
+      Real.sqrt (euclideanSq (y - x)) * Real.sqrt (euclideanSq x) := by
+    refine (abs_le_of_sq_le_sq' ?_ (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))).2
+    rw [mul_pow, hα, hβ, ea, eb]
+    exact hcs
+  unfold euclideanNorm
+  rw [Real.sqrt_le_iff]
+  refine ⟨add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), ?_⟩
+  rw [ey, ← ea, ← eb]
+  nlinarith [hα, hβ, hP]
 
-Let `1 ≤ Λ` and let `w` be a weak solution in `Q_r = B_r × (-r², 0]`; it restricts to a weak
-solution on `B_r × (-r², 0)`, because the tests have compact support there.
-`exists_caloric_representative_on_open` on `B_r × (-r², 0)` gives `W` with `W = w` and
-`∇W = ∇w` a.e., `W` and its spatial derivatives `C¹`. Since `W = w` and `∇W = ∇w` a.e., `W`
-satisfies the weak equation of `w` against the `C¹` tests of `exists_caloric_top_bounds`, and
-`W` is integrable on bounded subcylinders. For a.e. `z = (x, t) ∈ Q_{r/2}` we have `t < 0`, so
-`Q_{r/2}(x, t) ⊆ B_r × (-r², 0)`, and `exists_caloric_top_bounds` gives
-`|w(z)| = |W(z)| ≤ C (r/2)^{-(d+2)} ∫_{Q_{r/2}(z)} |W| ≤ C 2^{d+2} r^{-(d+2)} |Q_r| ‖w‖_{L̲²(Q_r)}`.
-The constant `C 2^{d+2} |Q_1|` depends only on `(d, Λ)`. -/
+/-- The bounds `1 ≤ A ≤ Λ` persist when `Λ` is increased. -/
+private theorem homogenizedMatrixBounds_mono {A : Mat d} {Λ Λ' : ℝ}
+    (hb : HomogenizedMatrixBounds A Λ) (h : Λ ≤ Λ') : HomogenizedMatrixBounds A Λ' := by
+  intro ξ
+  refine ⟨(hb ξ).1, (hb ξ).2.trans (mul_le_mul_of_nonneg_right h ?_)⟩
+  unfold euclideanSq dot
+  exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+
+/-- `∫_{Q_r} |f| ≤ |Q_r| ‖f‖_{L̲²(Q_r)}` (Jensen's inequality). -/
+private theorem setIntegral_abs_le_volume_mul_scalarRms'' {r : ℝ} (hr : 0 < r)
+    {f : Vec d × ℝ → ℝ} (hf : MemLp f 2 (volume.restrict (parabolicCylinder d r))) :
+    ∫ z in parabolicCylinder d r, |f z| ≤
+      volume.real (parabolicCylinder d r) * scalarRms volume (parabolicCylinder d r) f := by
+  have hp := volume_real_parabolicCylinder_pos (d := d) hr
+  have ht : volume (parabolicCylinder d r) ≠ ⊤ := by
+    intro h; simp [measureReal_def, h] at hp
+  have : IsFiniteMeasure (volume.restrict (parabolicCylinder d r)) :=
+    isFiniteMeasure_restrict.mpr ht
+  have hμ : (volume.restrict (parabolicCylinder d r)).real univ ≠ 0 := by
+    rw [measureReal_def, Measure.restrict_apply_univ, ← measureReal_def]; exact hp.ne'
+  have hfa : MemLp (fun z => |f z|) 2 (volume.restrict (parabolicCylinder d r)) := hf.abs
+  have h0 : 0 ≤ ⨍ z in parabolicCylinder d r, (|f z| - ⨍ y in parabolicCylinder d r, |f y|) ^ 2 :=
+    average_nonneg fun z => sq_nonneg _
+  rw [average_sq_sub_const _ hμ hfa] at h0
+  have hj : ⨍ z in parabolicCylinder d r, |f z| ≤ scalarRms volume (parabolicCylinder d r) f := by
+    unfold scalarRms
+    refine Real.le_sqrt_of_sq_le ?_
+    simp only [sq_abs] at h0 ⊢
+    linarith
+  have hav : ∫ z in parabolicCylinder d r, |f z| =
+      volume.real (parabolicCylinder d r) * ⨍ z in parabolicCylinder d r, |f z| := by
+    rw [setAverage_eq, smul_eq_mul]; field_simp
+  rw [hav]
+  exact mul_le_mul_of_nonneg_left hj hp.le
+
+/-- **The interior estimate on a small cylinder inside `Q_r`** (AKM 19136-19145, the pointwise
+estimate of [53, Thm 9 §2.3] with `k = l = 0`; here `exists_caloric_cylinder_representative`).
+For `1 ≤ Λ`, `(x₀, t₀) ∈ Q_{r/2}` and `ρ = r / (2 √Λ)`, a weak solution `w` in `Q_r` satisfies
+`|w| ≤ C ‖w‖_{L̲²(Q_r)}` almost everywhere on `Q_{ρ/2}(x₀, t₀)`: there `w` is equal to the
+representative on `Q_ρ(x₀, t₀)`, which is bounded by `C ρ^{-(d+2)} ∫_{Q_r} |w|`, and
+`∫_{Q_r} |w| ≤ |Q_r| ‖w‖_{L̲²(Q_r)}`, `|Q_r| = r^{d+2} |Q_1|`. -/
+private theorem exists_caloric_small_cylinder_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+    ∀ r : ℝ, 0 < r → ∀ w : PDE.ParH1Function (ball (0 : Vec d) r) (Ioc (-(r ^ 2)) 0),
+    PDE.IsParabolicWeakSolution (fun _ => A) (ball (0 : Vec d) r) (Ioc (-(r ^ 2)) 0) w →
+    ∀ x₀ ∈ ball (0 : Vec d) (r / 2), ∀ t₀ ∈ Ioc (-((r / 2) ^ 2)) 0,
+    ∀ᵐ z ∂(volume.restrict (ball x₀ (r / (2 * Real.sqrt Λ) / 2) ×ˢ
+        Ioc (t₀ - (r / (2 * Real.sqrt Λ) / 2) ^ 2) t₀)),
+      |w.toFun z| ≤ C * scalarRms volume (parabolicCylinder d r) w.toFun := by
+  obtain ⟨C₀, hC₀, hrep⟩ := exists_caloric_cylinder_representative d hΛ
+  have hV1 := volume_real_parabolicCylinder_pos (d := d) (r := 1) one_pos
+  have hs1 : 1 ≤ Real.sqrt Λ := by simpa using Real.sqrt_le_sqrt hΛ
+  have hLpos : 0 < 2 * Real.sqrt Λ := by linarith
+  refine ⟨C₀ * (2 * Real.sqrt Λ) ^ (d + 2) * volume.real (parabolicCylinder d 1),
+    by positivity, ?_⟩
+  intro A hAs hb r hr w hw x₀ hx₀ t₀ ht₀
+  set ρ : ℝ := r / (2 * Real.sqrt Λ) with hρdef
+  have hρ : 0 < ρ := div_pos hr hLpos
+  have hsρ : Real.sqrt Λ * ρ = r / 2 := by rw [hρdef]; field_simp
+  have hρ2 : ρ ^ 2 ≤ r ^ 2 / 4 := by
+    rw [hρdef, div_pow]
+    exact div_le_div_of_nonneg_left (by positivity) (by norm_num) (by nlinarith)
+  have hr2 : 0 < r ^ 2 := pow_pos hr 2
+  have hρsq : 0 < ρ ^ 2 := pow_pos hρ 2
+  have hq : (ρ / 2) ^ 2 = ρ ^ 2 / 4 := by ring
+  have hqr : (r / 2) ^ 2 = r ^ 2 / 4 := by ring
+  have hball : ball x₀ (Real.sqrt Λ * ρ) ⊆ ball (0 : Vec d) r :=
+    fun y (hy : euclideanNorm (y - x₀) < Real.sqrt Λ * ρ) => by
+      show euclideanNorm (y - 0) < r
+      have hx : euclideanNorm (x₀ - 0) < r / 2 := hx₀
+      rw [sub_zero] at hx ⊢
+      have htri := euclideanNorm_le_sub_add y x₀
+      rw [hsρ] at hy
+      linarith
+  have hIoc : Ioc (t₀ - ρ ^ 2) t₀ ⊆ Ioc (-(r ^ 2)) 0 := fun τ hτ =>
+    ⟨by linarith [hτ.1, ht₀.1], hτ.2.trans ht₀.2⟩
+  obtain ⟨W, hWw, -, -, hWb⟩ := hrep A hAs hb (ball (0 : Vec d) r) (Ioc (-(r ^ 2)) 0)
+    (measurableSet_ball' 0 r) measurableSet_Ioc w hw x₀ t₀ ρ hρ hball hIoc
+  have hw2 : MemLp w.toFun 2 (volume.restrict (parabolicCylinder d r)) := w.memL2
+  have hJ : ∫ z in ball x₀ (Real.sqrt Λ * ρ) ×ˢ Ioc (t₀ - ρ ^ 2) t₀, |w.toFun z| ≤
+      volume.real (parabolicCylinder d r) *
+        scalarRms volume (parabolicCylinder d r) w.toFun := by
+    have hsub : ball x₀ (Real.sqrt Λ * ρ) ×ˢ Ioc (t₀ - ρ ^ 2) t₀ ⊆ parabolicCylinder d r :=
+      prod_mono hball hIoc
+    have hp := volume_real_parabolicCylinder_pos (d := d) hr
+    have ht : volume (parabolicCylinder d r) ≠ ⊤ := by
+      intro h; simp [measureReal_def, h] at hp
+    have : IsFiniteMeasure (volume.restrict (parabolicCylinder d r)) :=
+      isFiniteMeasure_restrict.mpr ht
+    have hwint : IntegrableOn w.toFun (parabolicCylinder d r) := hw2.integrable one_le_two
+    exact (setIntegral_mono_set hwint.abs (ae_of_all _ fun z => abs_nonneg (w.toFun z))
+      (ae_of_all _ hsub)).trans (setIntegral_abs_le_volume_mul_scalarRms'' hr hw2)
+  have hvol : volume.real (parabolicCylinder d r) =
+      r ^ (d + 2) * volume.real (parabolicCylinder d 1) := by
+    have := volume_real_parabolicCylinder_mul (d := d) (L := r) (r := 1) hr
+    rwa [mul_one] at this
+  have hkey : C₀ / ρ ^ (d + 2) * r ^ (d + 2) = C₀ * (2 * Real.sqrt Λ) ^ (d + 2) := by
+    rw [hρdef, div_pow, div_div_eq_mul_div, div_mul_cancel₀ _ (pow_pos hr _).ne']
+  have hsmall : ball x₀ (ρ / 2) ×ˢ Ioc (t₀ - (ρ / 2) ^ 2) t₀ ⊆
+      ball x₀ (9 / 16 * ρ) ×ˢ Ioo (t₀ - 5 / 16 * ρ ^ 2) (t₀ + ρ ^ 2 / 16) :=
+    prod_mono (fun y (hy : euclideanNorm (y - x₀) < ρ / 2) =>
+      show euclideanNorm (y - x₀) < 9 / 16 * ρ by linarith)
+      fun τ hτ => ⟨by linarith [hτ.1], by linarith [hτ.2]⟩
+  filter_upwards [hWw, ae_restrict_mem ((measurableSet_ball' x₀ (ρ / 2)).prod
+    (measurableSet_Ioc (a := t₀ - (ρ / 2) ^ 2) (b := t₀)))] with z hz hzS
+  rw [← hz]
+  obtain ⟨b0, -⟩ := hWb z (hsmall hzS)
+  calc |W z| ≤ C₀ / ρ ^ (d + 2) *
+        ∫ z in ball x₀ (Real.sqrt Λ * ρ) ×ˢ Ioc (t₀ - ρ ^ 2) t₀, |w.toFun z| := b0
+    _ ≤ C₀ / ρ ^ (d + 2) * (volume.real (parabolicCylinder d r) *
+        scalarRms volume (parabolicCylinder d r) w.toFun) :=
+        mul_le_mul_of_nonneg_left hJ (by positivity)
+    _ = C₀ * (2 * Real.sqrt Λ) ^ (d + 2) * volume.real (parabolicCylinder d 1) *
+        scalarRms volume (parabolicCylinder d r) w.toFun := by
+        rw [hvol, ← hkey]; ring
+
+/-- **(8.30) with `k = l = 0` for a constant symmetric matrix**
+(`caloricInteriorBound_statement`; AKM 19136-19148, the pointwise estimate before (8.16), used
+in Exercise 8.10, AKM 19735): a weak solution of `∂ₜ w - ∇·(A∇w) = 0` in `Q_r` is bounded on
+`Q_{r/2}` by `C ‖w‖_{L̲²(Q_r)}`, `C = C(d, Λ)`.
+
+The estimate at each point is `exists_caloric_small_cylinder_bound`, the interior estimate
+[53, Thm 9 §2.3] of the book on a cylinder `Q_ρ(x₀, t₀) ⊆ Q_r`, `ρ = r / (2 √Λ')`.
+The interior estimate asks for `1 ≤ Λ`; it is applied with `Λ' = max Λ 1`, for which the bounds
+`1 ≤ A ≤ Λ'` hold as well, so the constant depends on `(d, Λ)` only.
+
+Filled gap: (AKM 19138-19140) the book states the estimate at each point; the solution is a
+class of functions, so the estimate is needed almost everywhere on `Q_{r/2}`. The open
+cylinders `B_{ρ/2}(x) × (τ - ρ²/4, τ)`, `τ = min (t/2) (t + ρ²/8)`, over the points
+`(x, t) ∈ Q_{r/2}` with `t < 0`, cover `Q_{r/2}` up to the null set `{t = 0}`; countably many
+of them suffice, and on each the estimate holds almost everywhere. -/
+theorem caloricInteriorBound (d : ℕ) (Λ : ℝ) : caloricInteriorBound_statement d Λ := by
+  have hΛ' : (1 : ℝ) ≤ max Λ 1 := le_max_right _ _
+  obtain ⟨C, hC, hloc⟩ := exists_caloric_small_cylinder_bound (d := d) hΛ'
+  refine ⟨C, hC, fun A hAs hb r hr w hw => ?_⟩
+  have hb' := homogenizedMatrixBounds_mono hb (le_max_left Λ 1)
+  have hs1 : 1 ≤ Real.sqrt (max Λ 1) := by simp
+  set ρ : ℝ := r / (2 * Real.sqrt (max Λ 1)) with hρdef
+  have hρ : 0 < ρ := div_pos hr (by linarith)
+  have hρsq : 0 < ρ ^ 2 := pow_pos hρ 2
+  have hq : (ρ / 2) ^ 2 = ρ ^ 2 / 4 := by ring
+  set Q' : Set (Vec d × ℝ) := ball (0 : Vec d) (r / 2) ×ˢ Ioo (-((r / 2) ^ 2)) 0 with hQ'
+  set τ : ℝ → ℝ := fun t => min (t / 2) (t + ρ ^ 2 / 8) with hτ
+  set P : Vec d × ℝ → Set (Vec d × ℝ) := fun z =>
+    ball z.1 (ρ / 2) ×ˢ Ioo (τ z.2 - (ρ / 2) ^ 2) (τ z.2) with hP
+  have hPo : ∀ z, IsOpen (P z) := fun z => (isOpen_ball _ _).prod isOpen_Ioo
+  have hτlt : ∀ t : ℝ, t < 0 → t < τ t := fun t ht => lt_min (by linarith) (by linarith)
+  have hτle : ∀ t : ℝ, τ t ≤ t + ρ ^ 2 / 8 := fun t => min_le_right _ _
+  have hzP : ∀ z : Vec d × ℝ, z.2 < 0 → z ∈ P z := fun z hz =>
+    ⟨show euclideanNorm (z.1 - z.1) < ρ / 2 by
+        simpa [euclideanNorm, euclideanSq, dot] using hρ,
+      by linarith [hτle z.2], hτlt z.2 hz⟩
+  have hPae : ∀ z ∈ Q', ∀ᵐ q ∂(volume.restrict (P z)),
+      |w.toFun q| ≤ C * scalarRms volume (parabolicCylinder d r) w.toFun := by
+    intro z hz
+    have h := hloc A hAs hb' r hr w hw z.1 hz.1 (τ z.2)
+      ⟨(hz.2.1).trans (hτlt z.2 hz.2.2), (min_le_left _ _).trans (by linarith [hz.2.2])⟩
+    exact ae_restrict_of_ae_restrict_of_subset (prod_mono subset_rfl Ioo_subset_Ioc_self) h
+  obtain ⟨T, hTc, hTU⟩ :=
+    TopologicalSpace.isOpen_iUnion_countable (fun z : Q' => P z) fun z => hPo z
+  have hcov : Q' ⊆ ⋃ z ∈ T, P (z : Vec d × ℝ) := by
+    rw [hTU]
+    intro q hq
+    exact mem_iUnion.2 ⟨⟨q, hq⟩, hzP q hq.2.2⟩
+  have hU : ∀ᵐ q ∂(volume.restrict (⋃ z ∈ T, P (z : Vec d × ℝ))),
+      |w.toFun q| ≤ C * scalarRms volume (parabolicCylinder d r) w.toFun := by
+    rw [ae_restrict_biUnion_iff _ hTc]
+    intro z _
+    exact hPae z z.2
+  have hnull : volume ((univ : Set (Vec d)) ×ˢ ({0} : Set ℝ)) = 0 := by
+    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_singleton, mul_zero]
+  have hN : ∀ᵐ q ∂(volume.restrict ((univ : Set (Vec d)) ×ˢ ({0} : Set ℝ))),
+      |w.toFun q| ≤ C * scalarRms volume (parabolicCylinder d r) w.toFun := by
+    rw [Measure.restrict_eq_zero.2 hnull]
+    simp
+  have hsub : parabolicCylinder d (r / 2) ⊆ Q' ∪ (univ : Set (Vec d)) ×ˢ ({0} : Set ℝ) := by
+    rintro ⟨x, t⟩ ⟨hx, ht1, ht2⟩
+    rcases ht2.lt_or_eq with h | h
+    · exact Or.inl ⟨hx, ht1, h⟩
+    · exact Or.inr ⟨mem_univ _, h⟩
+  exact ae_restrict_of_ae_restrict_of_subset hsub
+    ((ae_restrict_union_iff _ _ _).2 ⟨ae_restrict_of_ae_restrict_of_subset hcov hU, hN⟩)
 
 end InteriorBound
 
@@ -284,7 +489,8 @@ theorem scalarRms_comp_parabolicRescale {r : ℝ} (hr : 0 < r) {s : ℝ} (hs : 0
     have h := PDE.Parabolic.Rescale.integral_comp_of_map_eq_smul hFe hmap (fun y => g y ^ 2)
     simp only [hF, smul_eq_mul] at h
     exact h
-  have hV : volume.real (parabolicCylinder d s) = k * volume.real (parabolicCylinder d (r * s)) := by
+  have hV :
+      volume.real (parabolicCylinder d s) = k * volume.real (parabolicCylinder d (r * s)) := by
     have h := PDE.Parabolic.Rescale.integral_comp_of_map_eq_smul hFe hmap (fun _ => (1 : ℝ))
     simp only [integral_const, smul_eq_mul, mul_one, measureReal_restrict_apply_univ] at h
     exact h
@@ -526,5 +732,20 @@ theorem parabolicPolyNormEquiv (d k : ℕ) : parabolicPolyNormEquiv_statement d 
   rwa [hval, hrms] at h
 
 end NormEquiv
+
+/-! ## (8.33) from the unit-cylinder estimate -/
+
+section Approximation
+
+/-- **(8.33) for every `k`, as printed** (`caloricPolyApproximation_statement`, AKM 19725-19735),
+from the unit-cylinder estimate alone: the interior bound (8.30) at order zero is
+`caloricInteriorBound` and the equivalence of norms on the polynomials of parabolic degree at
+most `k` is `parabolicPolyNormEquiv`. -/
+theorem caloricPolyApproximation_of_unit {Λ : ℝ} (hΛ : 1 ≤ Λ) {k : ℕ}
+    (hunit : caloricPolyUnitEstimate_statement d k) :
+    caloricPolyApproximation_statement d Λ k :=
+  caloricPolyApproximation hΛ hunit (caloricInteriorBound d Λ) (parabolicPolyNormEquiv d k)
+
+end Approximation
 
 end QSH
