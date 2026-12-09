@@ -1,6 +1,9 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAverage
 import QuantitativeStochasticHomogenization.Ch06.Sec01.StochasticHeatHessianBound
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorDivergenceProof
+import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianSmoothL2
+import QuantitativeStochasticHomogenization.AppC.NegativeSobolevPairing
+import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
 
 /-!
 # Heat Hessian decay for the actual corrector flux
@@ -14,6 +17,76 @@ open MeasureTheory Filter
 noncomputable section
 
 namespace QSH
+
+section NegativeSobolevDuality
+
+variable {d : ℕ}
+
+/-- Iterated coordinate derivatives of a smooth function are smooth. -/
+theorem contDiff_foldr_coordinateDerivative (L : List (Fin d)) {ψ : Vec d → ℝ}
+    (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) : ContDiff ℝ (⊤ : ℕ∞) (L.foldr coordinateDerivative ψ) := by
+  induction L with
+  | nil => simpa using hψ
+  | cons i L ih => simpa only [List.foldr_cons] using contDiff_coordinateDerivative_top ih i
+
+/-- Iterated coordinate derivatives commute with multiplication by a constant. -/
+theorem foldr_coordinateDerivative_const_mul (L : List (Fin d)) {ψ : Vec d → ℝ}
+    (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (c : ℝ) :
+    L.foldr coordinateDerivative (fun x => c * ψ x) =
+      fun x => c * L.foldr coordinateDerivative ψ x := by
+  induction L with
+  | nil => rfl
+  | cons i L ih =>
+    simp only [List.foldr_cons]
+    rw [ih]
+    exact coordinateDerivative_const_mul (contDiff_foldr_coordinateDerivative L hψ) c i
+
+/-- The normalized `H^m(U)` norm (0.26) is positively homogeneous. -/
+theorem integerSobolevTestNorm_const_mul (m : ℕ) (U : Set (Vec d)) {ψ : Vec d → ℝ}
+    (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) {c : ℝ} (hc : 0 ≤ c) :
+    integerSobolevTestNorm m U (fun x => c * ψ x) = c * integerSobolevTestNorm m U ψ := by
+  simp only [integerSobolevTestNorm, multiIndexDerivative,
+    foldr_coordinateDerivative_const_mul _ hψ c, scalarRms_const_mul, abs_of_nonneg hc,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun β _ => ?_
+  split_ifs <;> ring
+
+/-- **The defining bound of the normalized `H^{-m}(U)` norm (0.29)** for a test function of any
+size: `|⨍_U f ψ| ≤ ‖f‖_{H̲^{-m}(U)} N` whenever `ψ` is a test function in `U` with
+`‖ψ‖_{H̲^m(U)} ≤ N`, `N > 0` (the supremum in (0.29) is over tests with norm at most one). -/
+theorem ofReal_abs_setAverage_mul_le_negativeIntegerSobolevNorm (m : ℕ) {U : Set (Vec d)}
+    (f : Vec d → ℝ) {ψ : Vec d → ℝ} (hψ : IsSpatialTest U ψ) {N : ℝ} (hN : 0 < N)
+    (hψN : integerSobolevTestNorm m U ψ ≤ N) :
+    ENNReal.ofReal |⨍ x in U, f x * ψ x ∂volume| ≤
+      negativeIntegerSobolevNorm m U f * ENNReal.ofReal N := by
+  have hNi : 0 ≤ N⁻¹ := inv_nonneg.mpr hN.le
+  have htest : IsSpatialTest U (fun x => N⁻¹ * ψ x) ∧
+      integerSobolevTestNorm m U (fun x => N⁻¹ * ψ x) ≤ 1 := by
+    refine ⟨isSpatialTest_const_mul hψ _, ?_⟩
+    rw [integerSobolevTestNorm_const_mul m U hψ.1 hNi]
+    calc N⁻¹ * integerSobolevTestNorm m U ψ ≤ N⁻¹ * N := mul_le_mul_of_nonneg_left hψN hNi
+      _ = 1 := inv_mul_cancel₀ hN.ne'
+  have hle := le_iSup (fun ψ' : {ψ' : Vec d → ℝ //
+      IsSpatialTest U ψ' ∧ integerSobolevTestNorm m U ψ' ≤ 1} =>
+        ENNReal.ofReal |⨍ x in U, f x * ψ'.1 x ∂volume|) ⟨_, htest⟩
+  have hav : (⨍ x in U, f x * (N⁻¹ * ψ x) ∂volume) = N⁻¹ * ⨍ x in U, f x * ψ x ∂volume := by
+    have e : (fun x => f x * (N⁻¹ * ψ x)) = fun x => N⁻¹ * (f x * ψ x) :=
+      funext fun x => by ring
+    rw [e, setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul, integral_const_mul]
+    ring
+  have h1 : ENNReal.ofReal (N⁻¹ * |⨍ x in U, f x * ψ x ∂volume|) ≤
+      negativeIntegerSobolevNorm m U f := by
+    have := hle
+    simp only [hav, abs_mul, abs_of_nonneg hNi] at this
+    exact this
+  calc ENNReal.ofReal |⨍ x in U, f x * ψ x ∂volume|
+      = ENNReal.ofReal (N⁻¹ * |⨍ x in U, f x * ψ x ∂volume|) * ENNReal.ofReal N := by
+        rw [← ENNReal.ofReal_mul (mul_nonneg hNi (abs_nonneg _))]
+        congr 1
+        field_simp
+    _ ≤ negativeIntegerSobolevNorm m U f * ENNReal.ofReal N := by gcongr
+
+end NegativeSobolevDuality
 
 /-- The large-time part of (6.11) for each scalar component of the given centered flux. -/
 theorem exists_corrector_flux_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
