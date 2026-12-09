@@ -1196,6 +1196,10 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricTaylorBridge
 import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricTaylorPolynomial
 import QuantitativeStochasticHomogenization.Ch08.Sec03.EndpointContinuity
 import QuantitativeStochasticHomogenization.Ch08.Sec04.Statements
+import QuantitativeStochasticHomogenization.Ch08.Sec03.Statements
+import QuantitativeStochasticHomogenization.Ch08.Sec03.Equation827
+import QuantitativeStochasticHomogenization.Ch08.Sec03.Equation826
+import QuantitativeStochasticHomogenization.Ch08.Sec03.Remark88
 
 /-!
 # Quantitative Stochastic Homogenization and Large-Scale Regularity
