@@ -549,6 +549,69 @@ theorem uDelta_dirichletZero_eta (hδ1 : δ < 1) {T : ℝ} {η : ℝ → ℝ} (h
     funext x
     ring
 
+/-- **Proposition E.3 (ball case) for `u_δ` after a time `s > 0`**: with the datum
+`ψ = η_s(t)γ_δ(x)` (`etaCut`), which vanishes at times `⩾ s`, so on `Q_{2r}(t, x)` when
+`t - 4r² ⩾ s`, the `L^∞` and Hölder norms of `u_δ` on `Q_r(t, x)` are bounded by its mean `L²`
+norm on `Q_{2r}(t, x)` (intersected with `B_{1/δ} × (0, t + 4r²)`), with `C(d, Λ)`. -/
+omit hδ in
+theorem uDelta_E3_bound {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) :
+    ∃ γ₃ : ℝ, 0 < γ₃ ∧ ∃ C : ℝ, ∀ δ (hδ : 0 < δ), δ < 1 → ∀ (a : CoefficientField d Λ)
+      (u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)),
+      IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ici 0) u (fun _ => 0) →
+      (∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))),
+        H01 (ball (0 : Vec d) (1 / δ)) (PDE.parSlice u.toFun t) (PDE.parSlice u.grad t)) →
+      (∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) (1 / δ))), u.toFun (x, 0) = gammaDelta hδ x) →
+      ∀ s : ℝ, 0 < s → ∀ x ∈ ball (0 : Vec d) (1 / δ), ∀ t r : ℝ, 0 < r → r ≤ 1 / δ →
+        s ≤ t - 4 * r ^ 2 →
+        essSupNorm (backwardCylinder x t r ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 (t + 4 * r ^ 2))
+            u.toFun +
+          ENNReal.ofReal (r ^ min γ₃ 1) * essParabolicHolderSeminorm (min γ₃ 1)
+            (backwardCylinder x t r ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 (t + 4 * r ^ 2)) u.toFun ≤
+        ENNReal.ofReal C * spaceTimeMeanLpNorm
+          (backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 (t + 4 * r ^ 2)) 2
+          u.toFun := by
+  obtain ⟨γ₃, hγ₃, C, hC⟩ := hE3
+  refine ⟨γ₃, hγ₃, C, fun δ hδ hδ1 a u hu hH01 hinit s hs x hx t r hr hrR hst => ?_⟩
+  have hR : 0 < 1 / δ := one_div_pos.2 hδ
+  set t₁ : ℝ := t + 4 * r ^ 2
+  have ht₁ : 0 < t₁ := by simp only [t₁]; nlinarith
+  have hsub : Ioo (0 : ℝ) t₁ ⊆ Ici 0 := fun τ hτ => mem_Ici.2 hτ.1.le
+  set v := PDE.Parabolic.NashLower.restrictParH1 subset_rfl hsub u
+  have hv : IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ioo 0 t₁) v (fun _ => 0) :=
+    E7.isParabolicSolution_restrict subset_rfl hsub hu
+  set ψ : Vec d × ℝ → ℝ := fun z => etaCut s z.2 * gammaDelta hδ z.1 with hψ
+  have hψc : ContDiff ℝ ∞ ψ :=
+    ((etaCut_contDiff s).comp contDiff_snd).mul ((gammaDelta_contDiff hδ).comp contDiff_fst)
+  have hK : ∃ K : Set (Vec d), IsCompact K ∧ K ⊆ ball (0 : Vec d) (1 / δ) ∧
+      ∀ z : Vec d × ℝ, z.1 ∉ K → ψ z = 0 :=
+    ⟨tsupport (gammaDelta hδ), hasCompactSupport_gammaDelta hδ,
+      tsupport_gammaDelta_subset_ball hδ hδ1, fun z hz => by
+        simp only [hψ, image_eq_zero_of_notMem_tsupport hz, mul_zero]⟩
+  have htmem : t ∈ Ioo (0 : ℝ) t₁ := ⟨by nlinarith, by simp only [t₁]; nlinarith⟩
+  have hr' : r ≤ min (2 * (1 / δ)) (Real.sqrt (t₁ - 0)) := by
+    refine le_min (by linarith) ?_
+    rw [sub_zero]
+    refine Real.le_sqrt_of_sq_le ?_
+    simp only [t₁]
+    nlinarith
+  have hbound := hC 0 (1 / δ) hR 0 t₁ ht₁ 1 ⟨one_pos, le_rfl⟩ a ψ hψc hK v hv
+    (uDelta_dirichletZero_eta hδ hδ1 (etaCut_contDiff s).continuous (etaCut_zero hs) hH01 hinit)
+    x hx t htmem r hr hr'
+  have hzero : ∀ z ∈ backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t₁,
+      ψ z = 0 := by
+    intro z hz
+    have h1 : t - (2 * r) ^ 2 < z.2 := hz.1.2.1
+    simp only [hψ, etaCut_eq_zero hs (by nlinarith), zero_mul]
+  have hsup0 : (⨆ z ∈ backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t₁,
+      ENNReal.ofReal |ψ z|) = 0 :=
+    le_antisymm (iSup₂_le fun z hz => by rw [hzero z hz]; simp) bot_le
+  have hhol0 : parabolicHolderSeminorm 1
+      (backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t₁) ψ = 0 :=
+    le_antisymm (iSup₂_le fun z hz => iSup₂_le fun w hw => by
+      rw [hzero z hz, hzero w hw]; simp) bot_le
+  rw [hsup0, hhol0, mul_zero, add_zero, add_zero] at hbound
+  exact hbound
+
 end E8
 
 end QSH
