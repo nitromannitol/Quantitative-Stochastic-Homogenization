@@ -812,8 +812,9 @@ private theorem ofReal_mul' {a b : ℝ} (ha : 0 ≤ a) :
 /-- ROUTE DEVIATION (erratum E-3.22-C): the printed C(d) (AKM 7207-7221) depends also on k and
 beta (Leibniz step and dyadic sum); the constant is C(d,k,beta).
 
-**Lemma 3.22.** Under (3.104), `|∫ f r^{-d} ψ(·/r)| ≤ C A r^{-k} ∫₁^∞ t^{d-β-k}
-‖f‖_{W̲^{-k,p}(B_{tr})} dt/t`, with `C(d, k, β)`. Following the printed proof: the decomposition
+**Lemma 3.22**, partial form of Lemma 3.22: psi smooth (the printed W^{k,p'}_loc open). Under
+(3.104), `|∫ f r^{-d} ψ(·/r)| ≤ C A r^{-k} ∫₁^∞ t^{d-β-k} ‖f‖_{W̲^{-k,p}(B_{tr})} dt/t`, with
+`C(d, k, β)`. Following the printed proof: the decomposition
 (3.105) `ψ = ∑_{m ≥ 0} ψ (η_m - η_{m-1})`, each term `m` paired against `f` in `B_{2^m r}` and
 bounded by (3.104) and `‖η₀‖_{W^{k,∞}}`, then the sum over `m`, written as an integral over
 `t ∈ [2^m, 2^{m+1})`. The shell `B₂ ∖ B₁` (`t = 1`, used by the terms `m = 1, 2`) is a fill: it
