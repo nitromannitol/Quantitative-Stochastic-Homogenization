@@ -181,7 +181,12 @@ theorem compl_partitionCube_nonempty [NeZero d] (n r : ℕ) (k : Fin d → Fin (
   rw [abs_of_pos hpos] at h
   linarith
 
-/-- **(1.31)**: `E[(μ(□_{n+r}, p) - E μ(□_n, p))₊²] ≤ 5^d (½Λ|p|²)² 3^{-dr}`. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 1.7, the printed route (Step 1, covariance of neighbouring subcubes: Hölder,
+stationarity and (1.14), cov ≤ var[μ(□_n, p)] ≤ C) is replaced by: E[Y_k Y_l] ≤ B^2 from the
+pointwise bound |Y_k| ≤ B = Λ|p|^2/2 (0 ≤ μ ≤ Λ|p|^2/2); the printed step is correct.
+
+**(1.31)**: `E[(μ(□_{n+r}, p) - E μ(□_n, p))₊²] ≤ 5^d (½Λ|p|²)² 3^{-dr}`. -/
 theorem integral_sq_posPart_le [NeZero d] {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) (hΛ : 0 ≤ Λ) (n r : ℕ) (e : Vec d) :
     ∫ a, (max (dirichletEnergy a (triadicCube d (n + r)) e - expectedDirichletEnergy P n e) 0) ^ 2
@@ -547,7 +552,12 @@ theorem sqrt_inv_three_pow_le (d m : ℕ) :
   have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   nlinarith
 
-/-- **Proposition 1.7**, (1.30): there is `C(d, Λ)` such that for every law satisfying
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 1.7, the printed route (Step 1, covariance of neighbouring subcubes: Hölder,
+stationarity and (1.14), cov ≤ var[μ(□_n, p)] ≤ C) is replaced by: E[Y_k Y_l] ≤ B^2 from the
+pointwise bound |Y_k| ≤ B = Λ|p|^2/2 (0 ≤ μ ≤ Λ|p|^2/2); the printed step is correct.
+
+**Proposition 1.7**, (1.30): there is `C(d, Λ)` such that for every law satisfying
 (0.10)–(0.11) and every `m`, `E|a(□_m) - ā| ≤ C 3^{-dm/4} + C ω(⌈m/2⌉)`, with
 `⌈m/2⌉ = (m + 1)/2` and the Frobenius norm of matrices. -/
 theorem proposition_1_7 [NeZero d] :

@@ -343,7 +343,14 @@ def correctorOfMeasurableVersion (hd : 2 ≤ d) (hκ : 0 < κ) (hC : 0 ≤ C) (h
 
 end Package
 
-/-- **Existence of homogenization data**, given the joint measurability of the corrector
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+3.16, the printed route (the correctors defined by the bijection A_1 ↔ Ā₁ of Theorem 3.8 (i)_1,
+(ii)_1, with their sublinearity and uniqueness) is replaced by: correctors, sublinearity and
+uniqueness from the high-contrast homogenization theorem of Armstrong–Kuusi–Loher (external);
+∇A_1 = {e + ∇φ_e} by a first-order Liouville theorem; only the stationarity argument is the
+book's; the printed step is correct.
+
+**Existence of homogenization data**, given the joint measurability of the corrector
 gradients: Lemma 3.16 (correctors in every direction) and Definition 1.2 (the homogenized matrix
 with the limit (1.22)). -/
 theorem homogenizationDataExists_of_measurable (hM : HighContrastCorrectorMeasurable) :

@@ -37,11 +37,24 @@ theorem finiteBallObservation_holds {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1
       FiniteBallObservation d Λ σ θ k :=
   finiteBallObservation_of_uniformCompactTests uniformCompactTestFiniteBall hd hΛ
 
-/-- **The single-slope estimate on the classes `LinearLaw`**. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+4.21, the printed route (Steps 1-6: (4.93); Step 2 with v_j, Poincaré, Fluc(s, α), Lemmas
+4.16-4.17; Steps 3 and 5 with (4.90), Lemma 4.20, Theorem 3.8 at order m; Step 4 with Theorem
+3.8 (iii)_1 and Caccioppoli) is replaced by: corrected-coordinate competitor and the linear
+estimate (Step 2), compact tests (Steps 3, 5), Theorem C of Armstrong–Kuusi–Loher (Step 4), no
+Step 1; on the classes `LinearLaw`; the printed step is correct.
+
+**The single-slope estimate on the classes `LinearLaw`**. -/
 theorem uniformLinearSlopeEstimates_holds : UniformLinearSlopeEstimates :=
   uniformLinearSlopeEstimates_of_compactTests uniformCompactTestFiniteBall
 
-/-- **Proposition 4.11 at the exponents of the bootstrap, with constants chosen before the law**. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 4.11, the printed route (Fluc(s, α) (4.85) feeds Lemma 4.21 directly (Step 2: Lemma
+4.17, (4.63)), V_r^δ built at the same α) is replaced by: Fluc(s, α) ⇒ linear estimate at (s,
+α), Lemma 4.21 on `LinearLaw` with the corrected coordinate as Step 2 competitor, V_r^δ built at
+α_c < α; the printed step is correct.
+
+**Proposition 4.11 at the exponents of the bootstrap, with constants chosen before the law**. -/
 theorem uniformLocalizationEstimates_holds {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
     UniformLocalizationEstimates d Λ :=
   uniformLocalizationEstimates_of_linearSlope uniformLinearSlopeEstimates_holds hd hΛ
@@ -85,7 +98,14 @@ theorem blockCLT_holds : QSH.Frozen.blockCLT :=
 theorem coarsenedCoefficientEstimates_holds : QSH.Frozen.coarsenedCoefficientEstimates :=
   coarsenedCoefficientEstimates_of_compactTests uniformCompactTestFiniteBall
 
-/-- **E6, (5.85)** (`QSH.Frozen.localizedEnergy`). -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+4.21, the printed route (Steps 1-6: (4.93); Step 2 with v_j, Poincaré, Fluc(s, α), Lemmas
+4.16-4.17; Steps 3 and 5 with (4.90), Lemma 4.20, Theorem 3.8 at order m; Step 4 with Theorem
+3.8 (iii)_1 and Caccioppoli) is replaced by: corrected-coordinate competitor and the linear
+estimate (Step 2), compact tests (Steps 3, 5), Theorem C of Armstrong–Kuusi–Loher (Step 4), no
+Step 1; on the classes `LinearLaw`; the printed step is correct.
+
+**E6, (5.85)** (`QSH.Frozen.localizedEnergy`). -/
 theorem localizedEnergy_holds : QSH.Frozen.localizedEnergy :=
   localizedEnergy_of_compactTests uniformCompactTestFiniteBall
 

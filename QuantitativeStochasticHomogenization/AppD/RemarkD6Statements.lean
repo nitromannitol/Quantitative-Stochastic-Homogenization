@@ -14,7 +14,8 @@ Remark D.6, AKM.txt 30074-30117. Statements only, no proofs.
 * `negativeSobolevNormBall α p u`: the norm (B.4) of `W^{-α,p}(B₁)` (AKM.txt 28336), the supremum
   of `|∫_{B₁} u g|` over `g ∈ C_c^∞(B₁)` with `‖g‖_{W^{α,p'}(B₁)} ≤ 1`, `p' = p/(p-1)`; these are
   the tests of the proof of Remark D.6 ("now `g ∈ W₀^{α,q}(B₁)`", AKM.txt 30094).
-* `remarkD6_D26_statement`, `remarkD6_D27_statement`, `remarkD6_D28_statement`.
+* `remarkD6_D26_statement`, `remarkD6_D27_statement`, `remarkD6_D28_statement`; the last two with
+  the critical exponent `(α - ⌊α⌋) p/(p-1) = 1` excluded (STATEMENT ERRATUM D6-frac).
 
 The weight is `Ψ(x) = exp(-|x|)` and `Φ(t) ∗ u = heatSmooth t u`.
 
@@ -82,9 +83,19 @@ def remarkD6_D26_statement (d : ℕ) : Prop :=
 have `‖u‖_{W^{-α,p}(B₁)} ≤ C/|α - [α]| (∫_0^1 (t^{α/2} ‖u ∗ Φ(t, ·)‖_{L^p(Ψ)})^p dt/t)^{1/p}`",
 with `‖f‖^p_{L^p(Ψ)} = ∫ exp(-|x|) |f(x)|^p dx` and `[α] = ⌊α⌋`. The range `p ∈ (1, ∞)` is
 Proposition D.1's (AKM.txt 29087), which the Remark modifies. Constant: `C(α, p, d)`, as printed,
-so the factor `1/|α - [α]|` is decoration. -/
+so the factor `1/|α - [α]|` is decoration; it may also depend on the distance `|(α - [α]) q - 1|`,
+`q = p/(p-1)`, which is a function of `α` and `p`.
+
+STATEMENT ERRATUM (D6-frac): the exponents with `(α - [α]) q = 1`, `q = p/(p-1)`, are excluded
+(Remark D.6, AKM.txt 30074-30117). The proof localizes (D.22) because the tests are in
+`W₀^{α,q}(B₁)` (AKM.txt 30094), and this needs `[∂_w g]_{W^{β,q}(ℝ^d)} ≤ C ‖g‖_{W^{α,q}(B₁)}` for
+`g ∈ C_c^∞(B₁)`, `|w| = [α]`, `β = α - [α]` (zero extension), a fractional Hardy inequality on `B₁`.
+It holds for `βq ≠ 1` and fails at `βq = 1`, where `H^{1/2}_{00}(B₁) ⊊ H^{1/2}_0(B₁)`
+(Lions–Magenes): for `p = 2`, `α = 1/2` there are `g_n ∈ C_c^∞(B₁)` bounded in `H^{1/2}(B₁)` with
+`∫ g_n² / dist(·, ∂B₁) → ∞`. The repair (lc-coord, 9 Dec 03:57Z): the hypothesis
+`(α - ⌊α⌋) · (p/(p-1)) ≠ 1`, the norm (B.4) on `B₁` of the tests kept. -/
 def remarkD6_D27_statement (d : ℕ) : Prop :=
-  ∀ α : ℝ, 0 < α → (∀ n : ℕ, α ≠ n) → ∀ p : ℝ, 1 < p →
+  ∀ α : ℝ, 0 < α → (∀ n : ℕ, α ≠ n) → ∀ p : ℝ, 1 < p → (α - ⌊α⌋) * (p / (p - 1)) ≠ 1 →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : Vec d → ℝ, AEStronglyMeasurable u volume →
       Integrable (fun x => Real.exp (-euclideanNorm x) * |u x| ^ p) →
       negativeSobolevNormBall α p u ≤
@@ -93,16 +104,24 @@ def remarkD6_D27_statement (d : ℕ) : Prop :=
             ∫⁻ x, ENNReal.ofReal (Real.exp (-euclideanNorm x)) *
               ‖heatSmooth t u x‖ₑ ^ p) ^ (1 / p)
 
-/-- **Remark D.6, (D.28) for every `α > 0`** (AKM.txt 30088-30092): "and, finally, for `p = 2` and
+/-- **Remark D.6, (D.28)** (AKM.txt 30088-30092): "and, finally, for `p = 2` and
 `α ∈ (0, ∞)`, `‖u‖_{H^{-α}(B₁)} ≤ C (∫_0^1 t^α ‖u ∗ Φ(t, ·)‖²_{L²(Ψ)} dt/t)^{1/2}`". Constant:
-`C(α, d)`. The statement is for every `α > 0`, as printed.
+`C(α, d)`; it may also depend on the distance `|2(α - [α]) - 1|`, a function of `α`.
 For `α ∉ ℕ` this is (D.27) at `p = 2`: there `t^{2α/2}/t = t^α/t`, and since `C` may depend on `α`,
 the factor `1/|α - [α]|` goes into `C`. For `α ∈ ℕ` it is not a case of (D.26), which requires
 `2 < p`; it is the `p = 2` case of the local Proposition D.1 for the unnormalized norm (B.1). On
 main, `negativeIntegerSobolevNorm_le_heatSquareFunction` states it for the normalized norm (0.29),
-a different left side. -/
+a different left side.
+
+STATEMENT ERRATUM (D6-frac): the orders with `α - [α] = 1/2` are excluded (Remark D.6, AKM.txt
+30074-30117). This is the critical exponent `(α - [α]) q = 1` of (D.27) at `p = q = 2`: the
+localization of (D.22) (AKM.txt 30094) needs the zero extension bound
+`[∂_w g]_{W^{1/2,2}(ℝ^d)} ≤ C ‖g‖_{W^{α,2}(B₁)}` for `g ∈ C_c^∞(B₁)`, which fails since
+`H^{1/2}_{00}(B₁) ⊊ H^{1/2}_0(B₁)` (Lions–Magenes). The repair (lc-coord, 9 Dec 03:57Z): the
+hypothesis `α - ⌊α⌋ ≠ 1/2`, the norm (B.4) on `B₁` of the tests kept. Integer orders are not
+affected (`α - ⌊α⌋ = 0`). -/
 def remarkD6_D28_statement (d : ℕ) : Prop :=
-  ∀ α : ℝ, 0 < α →
+  ∀ α : ℝ, 0 < α → α - ⌊α⌋ ≠ 1 / 2 →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : Vec d → ℝ, AEStronglyMeasurable u volume →
       Integrable (fun x => Real.exp (-euclideanNorm x) * |u x| ^ (2 : ℝ)) →
       negativeSobolevNormBall α 2 u ≤

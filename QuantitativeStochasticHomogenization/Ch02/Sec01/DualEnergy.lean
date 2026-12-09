@@ -489,7 +489,14 @@ theorem dualTrialEnergy_add_eq (a : CoefficientField d Λ) {U : Set (Vec d)} (hU
   field_simp
   ring
 
-/-- **The inequality `≤` of (2.9)**: every `w ∈ A(U) ∩ H¹(U)` has
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+2.1, the printed route (the proof of (2.9): fix the minimizer v of μ(U, p), prove (2.10) for u
+in A(U), take the supremum with (2.3) and the change of variable u → u - v) is replaced by: an
+identity for an arbitrary competitor l_p + u with μ(U, p) recovered as an infimum (inequality
+≤), and evaluation at the single function u_* - v (inequality ≥); (2.3) is not used; the printed
+step is correct.
+
+**The inequality `≤` of (2.9)**: every `w ∈ A(U) ∩ H¹(U)` has
 `⨍_U (-½ ∇w·a∇w - p·a∇w + q·∇w) ≤ J(U, p, q)`. -/
 theorem defectTrialEnergy_le_dualityDefect (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) {w : Vec d → ℝ} {h : Vec d → Vec d}

@@ -294,7 +294,8 @@ theorem subcube_averages_le_add [NeZero d] (a : CoefficientField d Λ) (n r : �
           ⨍ x in partitionCube n r k, (a x).mulVec (g x - gradient (w k) x) i := by
         simp_rw [hpt]
         rw [setAverage_add_of_integrableOn h12 h3, setAverage_add_of_integrableOn h1 h2]
-      have h149 := (hmk k).setAverage_flux_eq (hQ0 k) (hQt k) (unitVector i)
+      have h149 := (hmk k).setAverage_flux_eq_of_isBounded
+        ((isBounded_triadicCube (n + r)).subset (hQW k)) (hQ0 k) (unitVector i)
       simp only [dot_unitVector_left_eq_apply] at h149
       simp only [vectorAverage, Pi.sub_apply, Pi.add_apply, Matrix.sub_mulVec]
       rw [hsplit, h149]

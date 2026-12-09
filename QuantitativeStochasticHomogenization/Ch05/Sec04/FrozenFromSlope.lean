@@ -51,7 +51,15 @@ versions of `J₁`. -/
 theorem uniformBaseFluctuation_holds (hd : 2 ≤ d) (hΛ : 1 < Λ) : UniformBaseFluctuation d Λ :=
   (uniformGaussianInputs_holds hd hΛ).uniformBaseFluctuation hd hΛ
 
-/-- **Proposition 4.10 with constants chosen before the law** for the bounded jointly measurable
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 4.10, the printed route (Add(s/2, 2 α) from Lemma 4.17 (4.59), the triangle
+inequality (4.66) and quadratic response (4.67); interpolation with Proposition 4.3 by
+(4.68)-(4.69) and Lemma A.3(i); (4.70) from Lemma 4.17 and Lemma 3.23) is replaced by: no Lemma
+4.17: Lemma 4.13 and the heat identity give a linear estimate, the trial gap at the
+deterministic slope c* and the squeeze 0 ≤ Δ ≤ (trial gap)_+; min(a, b) ≤ √(ab) for Lemma
+A.3(i); (4.70) by Poisson summation; the printed step is correct.
+
+**Proposition 4.10 with constants chosen before the law** for the bounded jointly measurable
 versions of `J₁`. -/
 theorem uniformImprovementOfAdditivity_holds (hd : 2 ≤ d) (hΛ : 1 < Λ) :
     UniformImprovementOfAdditivity d Λ :=
@@ -89,7 +97,13 @@ theorem exists_uniform_commutator_linear_of_fluctuations (hd : 2 ≤ d) (hΛ : 1
   exact ⟨S, fun J hJ hF => h P hP S J hJ.measurable_slice hJ.2.2 hF (hr τ hτ0 hτ2)
     (hE.mono hCE.le (by linarith)) hH⟩
 
-/-- **Proposition 4.11 at the exponents of the bootstrap with constants chosen before the law**
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 4.11, the printed route (Fluc(s, α) (4.85) feeds Lemma 4.21 directly (Step 2: Lemma
+4.17, (4.63)), V_r^δ built at the same α) is replaced by: Fluc(s, α) ⇒ linear estimate at (s,
+α), Lemma 4.21 on `LinearLaw` with the corrected coordinate as Step 2 competitor, V_r^δ built at
+α_c < α; the printed step is correct.
+
+**Proposition 4.11 at the exponents of the bootstrap with constants chosen before the law**
 from the single-slope estimate on the classes of laws with the linear estimate. -/
 theorem uniformLocalizationEstimates_of_linearSlope (hS : UniformLinearSlopeEstimates)
     (hd : 2 ≤ d) (hΛ : 1 < Λ) : UniformLocalizationEstimates d Λ :=

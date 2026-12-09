@@ -36,7 +36,7 @@ variable {d : ℕ}
 /-! ## The eigenframe of `A` -/
 
 /-- `Q x · Q y = x · y` for orthogonal `Q`. -/
-theorem dot_mulVec_of_orthogonal {Q : Mat d} (hQ : Q.transpose * Q = 1) (x y : Vec d) :
+private theorem dot_mulVec_of_orthogonal {Q : Mat d} (hQ : Q.transpose * Q = 1) (x y : Vec d) :
     dot (Q *ᵥ x) (Q *ᵥ y) = dot x y := by
   unfold dot
   change (Q *ᵥ x) ⬝ᵥ (Q *ᵥ y) = x ⬝ᵥ y
@@ -110,7 +110,7 @@ theorem homogenizedHeatKernel_eq_anisoKernel {A Q : Mat d} {lam : Fin d → ℝ}
 /-! ## Derivatives -/
 
 /-- The coordinate derivative is the derivative along the coordinate line. -/
-theorem coordinateDerivative_eq_of_hasDerivAt_line {f : Vec d → ℝ} {x : Vec d} {i : Fin d}
+private theorem coordinateDerivative_eq_of_hasDerivAt_line {f : Vec d → ℝ} {x : Vec d} {i : Fin d}
     {D : ℝ} (hf : DifferentiableAt ℝ f x)
     (h : HasDerivAt (fun s : ℝ => f (x + s • unitVector i)) D 0) :
     coordinateDerivative i f x = D := by
@@ -122,7 +122,7 @@ theorem coordinateDerivative_eq_of_hasDerivAt_line {f : Vec d → ℝ} {x : Vec 
   exact (hf'.comp_hasDerivAt (0 : ℝ) hl).unique h
 
 /-- The derivative of `(B γ(r))_a` along a path. -/
-theorem hasDerivAt_mulVec_apply (B : Mat d) {γ : ℝ → Vec d} {v : Vec d} {s : ℝ}
+private theorem hasDerivAt_mulVec_apply (B : Mat d) {γ : ℝ → Vec d} {v : Vec d} {s : ℝ}
     (hγ : HasDerivAt γ v s) (a : Fin d) :
     HasDerivAt (fun r => (B *ᵥ γ r) a) ((B *ᵥ v) a) s := by
   simp only [Matrix.mulVec, dotProduct]
@@ -138,16 +138,16 @@ theorem hasDerivAt_dot_mulVec (B : Mat d) {γ : ℝ → Vec d} {v : Vec d} {s : 
   convert h using 1
   rw [← Finset.sum_add_distrib]
 
-theorem dot_mulVec_unitVector (B : Mat d) (x : Vec d) (i : Fin d) :
+private theorem dot_mulVec_unitVector (B : Mat d) (x : Vec d) (i : Fin d) :
     dot x (B *ᵥ unitVector i) = (B.transpose *ᵥ x) i := by
   simp [dot, unitVector, Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.transpose_apply,
     mul_comm]
 
-theorem mulVec_unitVector_apply (B : Mat d) (i j : Fin d) : (B *ᵥ unitVector i) j = B j i := by
+private theorem mulVec_unitVector_apply (B : Mat d) (i j : Fin d) : (B *ᵥ unitVector i) j = B j i := by
   simp [unitVector, Matrix.mulVec, dotProduct, Pi.single_apply]
 
 /-- `A⁻¹` is symmetric. -/
-theorem transpose_inv_of_symm {A : Mat d} (hsymm : A.transpose = A) :
+private theorem transpose_inv_of_symm {A : Mat d} (hsymm : A.transpose = A) :
     (A⁻¹).transpose = A⁻¹ := by
   rw [Matrix.transpose_nonsing_inv, hsymm]
 
@@ -303,17 +303,17 @@ theorem hasDerivAt_homogenizedHeatKernel_heat {A : Mat d} (hsymm : A.transpose =
 
 /-! ## Gaussian bounds -/
 
-theorem euclideanSq_nonneg_hk (v : Vec d) : 0 ≤ euclideanSq v := by
+private theorem euclideanSq_nonneg_hk (v : Vec d) : 0 ≤ euclideanSq v := by
   unfold euclideanSq dot
   exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
 
-theorem sq_apply_le_euclideanSq_hk (v : Vec d) (i : Fin d) : v i ^ 2 ≤ euclideanSq v := by
+private theorem sq_apply_le_euclideanSq_hk (v : Vec d) (i : Fin d) : v i ^ 2 ≤ euclideanSq v := by
   unfold euclideanSq dot
   rw [sq]
   exact Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg _)
     (Finset.mem_univ i)
 
-theorem euclideanNorm_sq_hk (v : Vec d) : euclideanNorm v ^ 2 = euclideanSq v :=
+private theorem euclideanNorm_sq_hk (v : Vec d) : euclideanNorm v ^ 2 = euclideanSq v :=
   Real.sq_sqrt (euclideanSq_nonneg_hk v)
 
 /-- **The frame bounds**: `|x|²/Λ ≤ x·A⁻¹x ≤ |x|²` and `|A⁻¹x|² ≤ |x|²`. -/
@@ -371,7 +371,7 @@ theorem homogenizedHeatKernel_nonneg {A : Mat d} (hdet : 0 ≤ A.det) {t : ℝ} 
     (Real.exp_pos _).le
 
 /-- `r^m e^{-εr} ≤ m!/ε^m`. -/
-theorem pow_mul_exp_neg_le (m : ℕ) {ε r : ℝ} (hε : 0 < ε) (hr : 0 ≤ r) :
+private theorem pow_mul_exp_neg_le (m : ℕ) {ε r : ℝ} (hε : 0 < ε) (hr : 0 ≤ r) :
     r ^ m * Real.exp (-(ε * r)) ≤ m.factorial / ε ^ m := by
   have h := Real.pow_div_factorial_le_exp (ε * r) (mul_nonneg hε.le hr) m
   have hf : (0 : ℝ) < m.factorial := by exact_mod_cast Nat.factorial_pos m
@@ -462,7 +462,7 @@ theorem exists_poly_mul_homogenizedHeatKernel_le {A : Mat d} (hsymm : A.transpos
 
 /-! ## The derivative bounds -/
 
-theorem euclideanNorm_smul_hk (c : ℝ) (v : Vec d) :
+private theorem euclideanNorm_smul_hk (c : ℝ) (v : Vec d) :
     euclideanNorm (c • v) = |c| * euclideanNorm v := by
   unfold euclideanNorm euclideanSq dot
   have h : ∑ i, (c • v) i * (c • v) i = c ^ 2 * ∑ i, v i * v i := by
@@ -676,7 +676,7 @@ theorem exists_deriv_time_coordinateDerivative_homogenizedHeatKernel_le {A : Mat
 /-! ## Integrals -/
 
 /-- `exp(-α|x|²/(4t))` is integrable. -/
-theorem integrable_exp_neg_euclideanSq {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
+private theorem integrable_exp_neg_euclideanSq {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     Integrable (fun x : Vec d => Real.exp (-α * euclideanSq x / (4 * t))) := by
   have hs : 0 < t / α := div_pos ht hα
   refine ((integrable_euclideanHeatKernel hs).const_mul

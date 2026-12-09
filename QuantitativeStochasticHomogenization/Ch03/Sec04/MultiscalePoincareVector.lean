@@ -20,7 +20,13 @@ open _root_.Homogenization
 
 namespace QSH
 
-/-- A dimension-only multiscale Poincaré bound on triadic origin cubes, with
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Corollary 1.14, the printed route (Corollary 1.14 is an immediate corollary of Proposition 1.12
+and Lemma 1.13 (`corollary_1_14` follows it)) is replaced by: the origin-cube form used in
+Chapter 3 is proved from the external CoarseGraining disjoint-Besov Poincaré estimate and a
+scale truncation; the printed step is correct.
+
+A dimension-only multiscale Poincaré bound on triadic origin cubes, with
 all block-average integrability and the Euclidean gradient `L²` fact included. -/
 theorem exists_originCube_multiscalePoincare (d : ℕ) [NeZero d] :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (n : ℕ) (u : H1Function (openCubeSet (originCube d (n : ℤ)))),
