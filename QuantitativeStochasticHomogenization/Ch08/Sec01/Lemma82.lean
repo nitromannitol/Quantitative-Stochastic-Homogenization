@@ -18,8 +18,10 @@ The supremum over `t` is an essential supremum, written as an estimate for almos
 * the backward time mollification `u_ε` of `u` by `ε = 1 / (n + 1)` on `Q_{r_ε}`,
   `r_ε² = 4R² - ε`, which is an energy function, a solution, and has a weak time derivative that is
   an energy function (`exists_mollify_pair`);
-* the estimate for solutions whose time derivative is an energy function
-  (`lemma_8_2_of_weakTimeDerivative`), on the ball of radius `3 r_ε / 4 ≥ R`;
+* the estimate for solutions whose time derivative is an energy function solving the same equation,
+  with the time derivative of `κ_ε ⋆ₜ ∇u` given by `κ_ε' ⋆ₜ ∇u` (`timeMollify_hasDerivAt_ae`), by the
+  printed proof of Lemma 8.2 (`lemma_8_2_of_weakTimeDerivative`), on the ball of radius
+  `3 r_ε / 4 ≥ R`;
 * the contraction of the time mollification in `L²` (Jensen), which bounds the gradient energy of
   `u_ε` on `Q_{r_ε}` by that of `u` on `Q_{2R}` (`integral_euclideanSq_grad_mollify_le`);
 * the passage to the limit `ε → 0` in time slices (`timeMollify_slice_limit`).
@@ -27,8 +29,8 @@ The supremum over `t` is an essential supremum, written as an estimate for almos
 The main result is `lemma_8_2`.
 -/
 
-open MeasureTheory Set Filter
-open scoped ENNReal
+open MeasureTheory Set Filter Topology
+open scoped ENNReal Convolution
 
 noncomputable section
 
@@ -380,6 +382,75 @@ private theorem slice_bound_from_energy {C₂ R r' : ℝ} (hC₂ : 0 ≤ C₂) (
 
 /-! ### The mollified solution and its time derivative -/
 
+private theorem norm_le_euclideanNorm_chain (x : Vec d) : ‖x‖ ≤ euclideanNorm x := by
+  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
+  rw [Real.norm_eq_abs]
+  unfold euclideanSq dot
+  apply Real.abs_le_sqrt
+  calc x i ^ 2 = x i * x i := sq _
+    _ ≤ ∑ j, x j * x j :=
+      Finset.single_le_sum (f := fun j => x j * x j) (fun j _ => mul_self_nonneg _)
+        (Finset.mem_univ i)
+
+private theorem volume_ball_zero_lt_top_chain (R : ℝ) : volume (ball (0 : Vec d) R) < ⊤ := by
+  refine lt_of_le_of_lt (measure_mono fun x hx => ?_)
+    (measure_closedBall_lt_top (x := (0 : Vec d)) (r := R))
+  have hx' : euclideanNorm (x - 0) < R := hx
+  rw [sub_zero] at hx'
+  rw [Metric.mem_closedBall, dist_zero_right]
+  exact (norm_le_euclideanNorm_chain x).trans hx'.le
+
+/-- For almost every `x`, the time mollification `κ ⋆ₜ ∇u(x, ·)` is differentiable in time with
+derivative `κ' ⋆ₜ ∇u(x, ·)`, which is continuous, at every time of the shortened interval. -/
+private theorem timeMollify_hasDerivAt_ae (r r' α β ε : ℝ) (κ : ℝ → ℝ) (hr'r : r' ≤ r)
+    (hκ : ContDiff ℝ 2 κ) (hκs : tsupport κ ⊆ Icc 0 ε)
+    (u : PDE.ParH1Function (ball (0 : Vec d) r) (Ioc α β)) :
+    ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) r')), ∀ τ ∈ Ioo (α + ε) β, ∀ i,
+      HasDerivAt (fun σ => timeMollifyVec κ u.grad (x, σ) i)
+          (timeMollifyVec (deriv κ) u.grad (x, τ) i) τ ∧
+        ContinuousAt (fun σ => timeMollifyVec (deriv κ) u.grad (x, σ) i) τ := by
+  have hκ1 : ContDiff ℝ 1 κ := hκ.of_le (by norm_num)
+  have hκc : HasCompactSupport κ :=
+    IsCompact.of_isClosed_subset isCompact_Icc (isClosed_tsupport _) hκs
+  have hκ's : tsupport (deriv κ) ⊆ Icc 0 ε := (tsupport_deriv_subset).trans hκs
+  have hκ'c : Continuous (deriv κ) := hκ.continuous_deriv (by norm_num)
+  have hfin : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) r ×ˢ Ioc α β)) :=
+    ⟨by
+      rw [Measure.restrict_apply_univ, Measure.volume_eq_prod, Measure.prod_prod]
+      exact ENNReal.mul_lt_top (volume_ball_zero_lt_top_chain r) (by simp)⟩
+  have hae : ∀ i, ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) r)),
+      Integrable (fun τ => u.grad (x, τ) i) (volume.restrict (Ioc α β)) := by
+    intro i
+    have h : Integrable (fun z => u.grad z i)
+        ((volume.restrict (ball (0 : Vec d) r)).prod (volume.restrict (Ioc α β))) := by
+      rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
+      exact (u.gradMemL2 i).integrable one_le_two
+    exact h.prod_right_ae
+  have hball : ball (0 : Vec d) r' ⊆ ball (0 : Vec d) r := fun _ hx => lt_of_lt_of_le hx hr'r
+  filter_upwards [ae_restrict_of_ae_restrict_of_subset hball (ae_all_iff.2 hae)] with x hx τ hτ i
+  have hf : Integrable ((Ioc α β).indicator (fun σ => u.grad (x, σ) i)) :=
+    (integrable_indicator_iff measurableSet_Ioc).2 (hx i)
+  have hopen : Ioo (α + ε) β ∈ 𝓝 τ := isOpen_Ioo.mem_nhds hτ
+  have e0 : (fun σ => timeMollifyVec κ u.grad (x, σ) i) =ᶠ[𝓝 τ]
+      (κ ⋆[ContinuousLinearMap.lsmul ℝ ℝ] (Ioc α β).indicator (fun σ => u.grad (x, σ) i)) := by
+    filter_upwards [hopen] with σ hσ
+    exact timeMollify_eq_convolution κ (fun w => u.grad w i) α β ε hκs x hσ
+  have e1 : (fun σ => timeMollifyVec (deriv κ) u.grad (x, σ) i) =ᶠ[𝓝 τ]
+      (deriv κ ⋆[ContinuousLinearMap.lsmul ℝ ℝ]
+        (Ioc α β).indicator (fun σ => u.grad (x, σ) i)) := by
+    filter_upwards [hopen] with σ hσ
+    exact timeMollify_eq_convolution (deriv κ) (fun w => u.grad w i) α β ε hκ's x hσ
+  have hd := HasCompactSupport.hasDerivAt_convolution_left (ContinuousLinearMap.lsmul ℝ ℝ) hκc hκ1
+    hf.locallyIntegrable τ
+  have hcont : Continuous (deriv κ ⋆[ContinuousLinearMap.lsmul ℝ ℝ]
+      (Ioc α β).indicator (fun σ => u.grad (x, σ) i)) :=
+    hκc.deriv.continuous_convolution_left (ContinuousLinearMap.lsmul ℝ ℝ) hκ'c
+      hf.locallyIntegrable
+  refine ⟨?_, ?_⟩
+  · rw [e1.eq_of_nhds]
+    exact hd.congr_of_eventuallyEq e0
+  · exact hcont.continuousAt.congr e1.symm
+
 private theorem exists_mollify_pair {Λ : ℝ} (a : CoefficientField d Λ) (r r' ε : ℝ) (κ : ℝ → ℝ)
     (hr'r : r' ≤ r) (hκ : ContDiff ℝ 2 κ) (hκs : tsupport κ ⊆ Icc 0 ε)
     (hε : -r ^ 2 + ε = -r' ^ 2)
@@ -389,23 +460,40 @@ private theorem exists_mollify_pair {Λ : ℝ} (a : CoefficientField d Λ) (r r'
       (∀ᵐ z ∂(volume.restrict (ball (0 : Vec d) r' ×ˢ Ioc (-r' ^ 2) 0)),
         w.grad z = timeMollifyVec κ u.grad z) ∧
       IsParabolicSolution a (ball 0 r') (Ioc (-r' ^ 2) 0) w (fun _ => 0) ∧
-      IsWeakTimeDerivative (ball (0 : Vec d) r') (Ioc (-r' ^ 2) 0) w v := by
+      IsWeakTimeDerivative (ball (0 : Vec d) r') (Ioc (-r' ^ 2) 0) w v ∧
+      IsParabolicSolution a (ball 0 r') (Ioc (-r' ^ 2) 0) v (fun _ => 0) ∧
+      (∀ᵐ z ∂(volume.restrict (ball (0 : Vec d) r' ×ˢ Ioc (-r' ^ 2) 0)),
+        v.grad z = timeMollifyVec (deriv κ) u.grad z) ∧
+      (∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) r')), ∀ τ ∈ Ioo (-r' ^ 2) 0, ∀ i,
+        HasDerivAt (fun σ => timeMollifyVec κ u.grad (x, σ) i)
+            (timeMollifyVec (deriv κ) u.grad (x, τ) i) τ ∧
+          ContinuousAt (fun σ => timeMollifyVec (deriv κ) u.grad (x, σ) i) τ) := by
   suffices h : ∀ J : ℝ, -r ^ 2 + ε = J →
       ∃ w v : PDE.ParH1Function (ball (0 : Vec d) r') (Ioc J 0),
         (∀ᵐ z ∂(volume.restrict (ball (0 : Vec d) r' ×ˢ Ioc J 0)),
           w.grad z = timeMollifyVec κ u.grad z) ∧
         IsParabolicSolution a (ball 0 r') (Ioc J 0) w (fun _ => 0) ∧
-        IsWeakTimeDerivative (ball (0 : Vec d) r') (Ioc J 0) w v from h _ hε
+        IsWeakTimeDerivative (ball (0 : Vec d) r') (Ioc J 0) w v ∧
+        IsParabolicSolution a (ball 0 r') (Ioc J 0) v (fun _ => 0) ∧
+        (∀ᵐ z ∂(volume.restrict (ball (0 : Vec d) r' ×ˢ Ioc J 0)),
+          v.grad z = timeMollifyVec (deriv κ) u.grad z) ∧
+        (∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) r')), ∀ τ ∈ Ioo J 0, ∀ i,
+          HasDerivAt (fun σ => timeMollifyVec κ u.grad (x, σ) i)
+              (timeMollifyVec (deriv κ) u.grad (x, τ) i) τ ∧
+            ContinuousAt (fun σ => timeMollifyVec (deriv κ) u.grad (x, σ) i) τ) from h _ hε
   intro J hJ
   subst hJ
   have hκ1 : ContDiff ℝ 1 κ := hκ.of_le (by norm_num)
   have hκ' : ContDiff ℝ (1 + 1) κ := by rw [one_add_one_eq_two]; exact hκ
   obtain ⟨w, hw, hwg⟩ := exists_timeMollify_parH1 r r' (-r ^ 2) 0 ε κ hr'r hκ1 hκs u
-  obtain ⟨v, hv, -⟩ := exists_timeMollify_parH1 r r' (-r ^ 2) 0 ε (deriv κ) hr'r hκ'.deriv'
+  obtain ⟨v, hv, hvg⟩ := exists_timeMollify_parH1 r r' (-r ^ 2) 0 ε (deriv κ) hr'r hκ'.deriv'
     (tsupport_deriv_subset.trans hκs) u
   exact ⟨w, v, hwg,
     timeMollify_isParabolicSolution a r r' (-r ^ 2) 0 ε κ hr'r hκ1 hκs u w hw hwg hu,
-    timeMollify_isWeakTimeDerivative r r' (-r ^ 2) 0 ε κ hr'r hκ hκs u w v hw hv⟩
+    timeMollify_isWeakTimeDerivative r r' (-r ^ 2) 0 ε κ hr'r hκ hκs u w v hw hv,
+    timeMollify_isParabolicSolution a r r' (-r ^ 2) 0 ε (deriv κ) hr'r hκ'.deriv'
+      (tsupport_deriv_subset.trans hκs) u v hv hvg hu,
+    hvg, timeMollify_hasDerivAt_ae r r' (-r ^ 2) 0 ε κ hr'r hκ hκs u⟩
 
 /-- The slice bound for the time mollification `u_ε` of a solution, with a constant independent of
 `ε`: for `ε < R²`, almost every time slice of `κ_ε ⋆ₜ ∇u` over `B_R`, `t ∈ (-R², 0]`, is bounded
@@ -414,6 +502,13 @@ private theorem slice_bound_mollified {Λ : ℝ} (a : CoefficientField d Λ) (C�
     (hT2 : ∀ r' : ℝ, 0 < r' → ∀ w v : PDE.ParH1Function (ball (0 : Vec d) r') (Ioc (-r' ^ 2) 0),
       IsParabolicSolution a (ball 0 r') (Ioc (-r' ^ 2) 0) w (fun _ => 0) →
       IsWeakTimeDerivative (ball (0 : Vec d) r') (Ioc (-r' ^ 2) 0) w v →
+      IsParabolicSolution a (ball 0 r') (Ioc (-r' ^ 2) 0) v (fun _ => 0) →
+      ∀ G H : Vec d × ℝ → Vec d,
+      (∀ᵐ z ∂(volume.restrict (ball (0 : Vec d) r' ×ˢ Ioc (-r' ^ 2) 0)), G z = w.grad z) →
+      (∀ᵐ z ∂(volume.restrict (ball (0 : Vec d) r' ×ˢ Ioc (-r' ^ 2) 0)), H z = v.grad z) →
+      (∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) r')), ∀ τ ∈ Ioo (-r' ^ 2) 0, ∀ i,
+        HasDerivAt (fun σ => G (x, σ) i) (H (x, τ) i) τ ∧
+          ContinuousAt (fun σ => H (x, σ) i) τ) →
         ∀ᵐ t ∂(volume.restrict (Ioc (-(3 * r' / 4) ^ 2) (0 : ℝ))),
           vectorRms volume (ball (0 : Vec d) (3 * r' / 4)) (fun x => w.grad (x, t)) ≤
             C₂ * vectorRms volume (parabolicCylinder d r') w.grad)
@@ -445,9 +540,10 @@ private theorem slice_bound_mollified {Λ : ℝ} (a : CoefficientField d Λ) (C�
     replace h := not_le.1 h
     nlinarith [mul_pos (sub_pos.2 h) (by linarith : 0 < r' + 4 * R / 3), sq_pos_of_pos hR]
   have hε : -(2 * R) ^ 2 + ε = -r' ^ 2 := by rw [hsq]; ring
-  obtain ⟨w, v, hwg, hws, hwv⟩ :=
+  obtain ⟨w, v, hwg, hws, hwv, hvs, hvg, hchain⟩ :=
     exists_mollify_pair a (2 * R) r' ε _ hhi hκ2 hκs hε u hu
-  have hslice := hT2 r' hr' w v hws hwv
+  have hslice := hT2 r' hr' w v hws hwv hvs _ _ (hwg.mono fun z hz => hz.symm)
+    (hvg.mono fun z hz => hz.symm) hchain
   have hW := integral_euclideanSq_grad_mollify_le hk hε hhi u w hwg
   have hIsub : Ioc (-R ^ 2) (0 : ℝ) ⊆ Ioc (-r' ^ 2) 0 :=
     Ioc_subset_Ioc_left (by nlinarith [sq_pos_of_pos hR])
@@ -466,9 +562,7 @@ private theorem slice_bound_mollified {Λ : ℝ} (a : CoefficientField d Λ) (C�
   rw [← hcongr]
   exact h1
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the printed proof: time integration, Lemma 8.1 for `∂ₜu`, (8.12), the test with `η∂ₜu`, the covering and Lemma C.6 (AKM 18954-19038) replaced by the slice estimate of the parabolic regularity library (`PDE.Parabolic.slice_estimate`) with time mollification; the printed step is correct.
-
-**Lemma 8.2 (`L²` gradient estimate in time slices).** There is `C(d, Λ)` such that for every
+/-- **Lemma 8.2 (`L²` gradient estimate in time slices).** There is `C(d, Λ)` such that for every
 time-independent coefficient field `a`, every `R > 0` and every `u ∈ H¹_par(Q_{2R})` with
 `∂ₜu - ∇·(a∇u) = 0` in `Q_{2R}`, (8.10) holds:
 `‖∇u(t, ·)‖_{L̲²(B_R)} ≤ C ‖∇u‖_{L̲²(Q_{2R})}` for almost every `t ∈ (-R², 0]`. The supremum
