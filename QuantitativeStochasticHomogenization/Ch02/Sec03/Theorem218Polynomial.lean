@@ -24,13 +24,15 @@ scale exactly as for `theorem_2_18` (`exists_random_rate`).
 Route. The book leaves this version to the reader ("the required modifications are
 straightforward"); the steps here are those of the printed proofs of Theorem 1.17 (Steps 1–4,
 `exists_twoScale_steps`) and Theorem 2.18 ((2.73), (2.74), `exists_random_rate`), in that order.
-Two steps of Theorem 1.17 take a different form because `u` is not `ā`-harmonic, and await a
-ruling: the interior estimates (1.61) for `∇^k u` are replaced by the bound `M` of the statement,
-and the Meyers estimate (1.62) in the boundary layer term (1.63) by `|∇u| ≤ d M`.
+Two steps of Theorem 1.17 take a different form because `u` is not `ā`-harmonic (differences
+of form):
+* (1.61) for `ā`-harmonic `u` does not apply (`u` has the source `-∇·ā∇u`); its only use, the
+  bound of `∇^k u` in (1.65), is the hypothesis `M`;
+* (1.63) is the printed Hölder step with exponent `∞` (`∇u` bounded), in place of Meyers (1.62).
 
 Departures from the book: the energy densities are not estimated (Lemma 3.9 uses only the
-`L²` term); the datum norm `‖∇f‖_{L̲^{2+δ}(U)}` is replaced by `M`; `β` depends only on `(d, Λ)`;
-`U ⊆ □_0` is a Lipschitz domain and `Λ > 1`, as in `theorem_2_18_of_isLipschitzDomain`.
+`L²` term); the datum norm `‖∇f‖_{L̲^{2+δ}(U)}` is replaced by `M`; `β > 0` depends on `U`, `d`
+and `Λ`; `U ⊆ □_0` is a Lipschitz domain and `Λ > 1`, as in `theorem_2_18_of_isLipschitzDomain`.
 -/
 
 open MeasureTheory Filter Set
@@ -932,10 +934,10 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-- **Theorem 2.18 with a smooth homogenized solution** (the version with right sides used in
 the proof of Lemma 3.9), for `d ≥ 2`, `Λ > 1` and a Lipschitz domain `U ⊆ □_0`: there is
-`β(d, Λ) > 0` such that for every `s ∈ (0, d)` there is `C < ∞` with, for every law satisfying
-(0.10)–(0.11), a random variable `0 ≤ X ≤ O₁(C)` (so `X = O₁(C)`, (2.70)) such that, for almost
-every coefficient field `a`, every `ε ∈ (0, 1]`, every smooth `u` whose first three derivatives
-are at most `M` on `U` and every solution `u^ε ∈ u + H¹₀(U)` of
+`β > 0` (depending on `U`, `d` and `Λ`) such that for every `s ∈ (0, d)` there is `C < ∞` with,
+for every law satisfying (0.10)–(0.11), a random variable `0 ≤ X ≤ O₁(C)` (so `X = O₁(C)`,
+(2.70)) such that, for almost every coefficient field `a`, every `ε ∈ (0, 1]`, every smooth `u`
+whose first three derivatives are at most `M` on `U` and every solution `u^ε ∈ u + H¹₀(U)` of
 `-∇·(a(·/ε)∇u^ε) = -∇·(ā∇u)` in `U`,
 `‖u^ε - u‖²_{L̲²(U)} + ‖∇u^ε - ∇u‖²_{Ĥ̲⁻¹(U)} + ‖a(·/ε)∇u^ε - ā∇u‖²_{Ĥ̲⁻¹(U)}
 ≤ C M² (ε^{β(d-s)} + X ε^s)`. For a polynomial `u = p` the right side `-∇·(ā∇p)` is a
