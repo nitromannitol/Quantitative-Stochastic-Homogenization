@@ -23,7 +23,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 11 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 14 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **142** | **54** |
+| | **Total** | **226** | **143** | **54** |
 
 ## Front matter
 
@@ -261,7 +261,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 5.25 |  | not started |
+| Proposition 5.25 |  | proved (`proposition_5_25`, module `Ch05/Sec04/Proposition525.lean`, with the trimmed blocks of `Ch05/Sec04/TrimmedBlocks.lean`; see CORRESPONDENCE.md) |
 | Theorem 5.26 |  | not started |
 | Lemma 5.27 |  | proved (`lemma_5_27`, for the notation (5.79), `IsNearGaussian`; see CORRESPONDENCE.md) |
 | Lemma 5.28 |  | proved (`lemma_5_28`, for independent `X : Fin k → Ω → ℝ`; see CORRESPONDENCE.md) |

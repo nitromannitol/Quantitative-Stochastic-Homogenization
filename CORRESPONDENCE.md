@@ -365,6 +365,27 @@ Lean: `QSH.fluctuationEstimatesFor_locFieldEstimate`
   Definition 4.9 and Proposition 4.12; its proof of Lemma 4.23 uses `δ` as the localization
   exponent, as in Definition 4.9, which is the order used here.
 
+## Section 5.4: Proposition 5.25 (`Ch05/Sec04/Proposition525.lean`, `Ch05/Sec04/Proposition525Steps.lean`, `Ch05/Sec04/Proposition525Induction*.lean`, `Ch05/Sec04/TrimmedBlocks.lean`)
+
+- Lean: `QSH.proposition_5_25`: there is `η₁(d) ∈ (1/2, 1)` such that for every `Λ > 1`, every law
+  with `LawHypotheses` and every homogenization datum `S` there is a Gaussian quadratic form `Q`
+  (`IsGaussianQuadraticForm`, of law `μ` on matrices) with `Q(p, āp) = 0` almost surely (5.71)
+  and (5.72) jointly over finitely many `(p, q)` (`IsJ1QuadraticLimit`). (5.71):
+  `QSH.negligible_j1CubeFluctuation_homogenized`, from Lemma 4.17 and (4.14)
+  (`QSH.exists_aeOsBound_J1Heat_homogenized`). (5.72): `QSH.tendstoInDistribution_j1CubeFluctuation`,
+  from (5.85), Lemma 5.29 (iii) and the induction (5.106)-(5.115)
+  (`QSH.exists_tendstoInDistribution_polarBlocks`); `Q` is Gaussian by
+  `QSH.isGaussianQuadraticForm_map_polarMatrix`.
+- (5.72): the matrix entries from the printed bilinear form
+  ¼[J(p+p′,q+q′) − J(p−p′,q−q′)] at p, q, p′, q′ ∈ B₀, i.e. at (v, v′) = fᵢ ± fⱼ ∈ B₁² (`polarPoint`, `polarMatrix`,
+  symmetrized in (i, j)). FILL: J₁^{(δ)}(·, v, v′) = 9 J₁^{(δ)}(·, v/3, v′/3) (`localizedJ1_smul`), through which (5.85),
+  Lemma 5.29 and (5.106) are used at the points of B₁², stated for the unit ball (coord-check qa-116 FORM verdict).
+- Independence of the trimmed blocks, (5.112) and (5.125) (`Ch05/Sec04/TrimmedBlocks.lean`):
+  `QSH.iIndepFun_trimmedBlock`, from `QSH.separatedByUnit_trimmedCube` and
+  `QSH.iIndepFun_of_localSigma`. Each side of `□_{r₀}(z)` is moved in by `2ρ + 2` (`trimWidth`,
+  as ruled: ruling R3, item 2) instead of the printed `□_{r₀ − ρ}(z)`, so that the
+  `ρ`-neighbourhoods of distinct trimmed cubes are separated; only the exponents change.
+
 ## Section 5.4: Lemma 5.29
 
 Lean: (i) `QSH.exists_blockBound_all_scales`
