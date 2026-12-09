@@ -2,7 +2,7 @@ import QuantitativeStochasticHomogenization.Front.Notation
 import QuantitativeStochasticHomogenization.Ch03.Sec03.PolynomialDimension
 
 /-!
-# Dimension of the `ā`-harmonic polynomials, toward (3.42)
+# Dimension of the `ā`-harmonic polynomials: a partial form of (3.42)
 
 On the algebraic space of real polynomials in `d` variables, the operator
 `∇ · A∇ = ∑ᵢⱼ Aᵢⱼ ∂ᵢ∂ⱼ` (`polyDivGrad A`) maps polynomials of degree at most `k + 2` onto the
@@ -11,8 +11,12 @@ polynomials of degree at most `k` as soon as some diagonal entry `A i₀ i₀` i
 plus monomials of the same degree with a larger exponent of `x_{i₀}`, so the monomials of degree at
 most `k` are reached by a downward induction on that exponent. The kernel on degree at most `k` is
 the space `Ā_k` of `A`-harmonic polynomials (`harmonicPolySpace A k`), so for `A` positive definite,
-`dim Ā_{k+2} + C(d+k, k) = C(d+k+2, k+2)` and, by Pascal's rule, the printed form of (3.42)
+`dim Ā_{k+2} + C(d+k, k) = C(d+k+2, k+2)` and, by Pascal's rule,
 `dim Ā_k = C(d+k-1, k) + C(d+k-2, k-1)` for `k ≥ 1` (`finrank_harmonicPolySpace_eq_choose_add`).
+
+This is a PARTIAL form of (3.42): only its `ā` half (`dim Ā_k` equals the printed count), on the
+algebraic space of polynomials. The link to the functions `harmonicPolys` and the equality
+`dim A_k = dim Ā_k` are not part of this module.
 -/
 
 open MvPolynomial Module
@@ -28,8 +32,8 @@ def polyDivGrad (A : Mat d) : MvPolynomial (Fin d) ℝ →ₗ[ℝ] MvPolynomial 
   ∑ i, ∑ j, A i j •
     ((MvPolynomial.pderiv i).toLinearMap ∘ₗ (MvPolynomial.pderiv j).toLinearMap)
 
-/-- The `A`-harmonic polynomials of degree at most `k`: the space `Ā_k` of (3.42), on the algebraic
-space of polynomials. -/
+/-- The `A`-harmonic polynomials of degree at most `k`: the space `Ā_k` (the `ā` half of (3.42)),
+on the algebraic space of polynomials. -/
 def harmonicPolySpace (A : Mat d) (k : ℕ) : Submodule ℝ (MvPolynomial (Fin d) ℝ) :=
   restrictTotalDegree (Fin d) ℝ k ⊓ LinearMap.ker (polyDivGrad A)
 
@@ -204,8 +208,9 @@ theorem finrank_harmonicPolySpace_eq_choose_sub {A : Mat d} (hA : A.PosDef) (hd 
     show d + (j + 2) = d + j + 2 by omega]
   omega
 
-/-- **(3.42)**, the dimension count: `dim Ā_k = C(d+k-1, k) + C(d+k-2, k-1)` for `k ≥ 1` and
-`A` positive definite. -/
+/-- **A partial form of (3.42)**, its `ā` half on the algebraic polynomials: the dimension count
+`dim Ā_k = C(d+k-1, k) + C(d+k-2, k-1)` for `k ≥ 1` and `A` positive definite. The link to
+`harmonicPolys` and `dim A_k = dim Ā_k` are not stated here. -/
 theorem finrank_harmonicPolySpace_eq_choose_add {A : Mat d} (hA : A.PosDef) (hd : 0 < d) {k : ℕ}
     (hk : 1 ≤ k) :
     finrank ℝ (harmonicPolySpace A k) = (d + k - 1).choose k + (d + k - 2).choose (k - 1) := by
