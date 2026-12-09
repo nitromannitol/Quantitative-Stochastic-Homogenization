@@ -598,4 +598,148 @@ theorem memLp_lemma84Slices (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ} 
       (ae_of_all _ fun x => ?_)
     simp only [Pi.neg_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
 
+/-! ## Items 2-4: the terms 1, 2 and 3 at a time -/
+
+/-- `U ⊆ □₀` of positive measure has `0 < |U| ≤ 1`. -/
+private theorem volume_facts_l84c {U : Set (Vec d)} (hU0 : volume U ≠ 0)
+    (hUsub : U ⊆ triadicCube d 0) :
+    volume U ≠ ⊤ ∧ 0 < volume.real U ∧ volume.real U ≤ 1 ∧ volume (triadicCube d 0) = 1 := by
+  have hQvol : volume (triadicCube d 0) = 1 := by rw [volume_triadicCube]; simp
+  have hUle : volume U ≤ 1 := (measure_mono hUsub).trans_eq hQvol
+  have hUt : volume U ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hUle
+  refine ⟨hUt, ENNReal.toReal_pos hU0 hUt, ?_, hQvol⟩
+  rw [measureReal_def]
+  exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using hUle)
+
+/-- **(8.19) on `U`.** For `U ⊆ □₀` and `|m| ≤ B` on `U`,
+`‖Φ_k m‖_{L̲²(U)} ≤ B |U|⁻¹ ‖Φ_k‖_{L̲²(□₀)}`, with `‖Φ_k‖_{L̲²(□₀)}` the corrector term of `E(ε)`. -/
+theorem eLpMeanNormOn_lemma84Corrector_mul_le (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ}
+    {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
+    {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)} (hUm : MeasurableSet U) (hU0 : volume U ≠ 0)
+    (hUsub : U ⊆ triadicCube d 0) (k : Fin d) {m : Vec d → ℝ}
+    (hm : AEStronglyMeasurable m (volume.restrict U)) {B : ℝ} (hB : ∀ x ∈ U, |m x| ≤ B) :
+    PDE.eLpMeanNormOn U 2 (fun x => lemma84Corrector ε φ k x * m x) ≤
+      ENNReal.ofReal (B * (volume.real U)⁻¹) *
+        ENNReal.ofReal (scalarRms volume (triadicCube d 0) (lemma84Corrector ε φ k)) := by
+  obtain ⟨hUt, hUr, hUr1, hQvol⟩ := volume_facts_l84c hU0 hUsub
+  have hQ := memLp_lemma84Corrector hd hφ hε k
+  obtain ⟨x₀, hx₀⟩ := nonempty_of_measure_ne_zero hU0
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB x₀ hx₀)
+  have hvol : volume (triadicCube d 0) ≤ ENNReal.ofReal ((volume.real U)⁻¹) * volume U := by
+    rw [hQvol, ← ENNReal.ofReal_toReal hUt, ← ENNReal.ofReal_mul (inv_nonneg.2 hUr.le),
+      ← measureReal_def, inv_mul_cancel₀ hUr.ne', ENNReal.ofReal_one]
+  calc PDE.eLpMeanNormOn U 2 (fun x => lemma84Corrector ε φ k x * m x)
+      ≤ ENNReal.ofReal B * PDE.eLpMeanNormOn U 2 (lemma84Corrector ε φ k) :=
+        eLpMeanNormOn_mul_le_of_abs_le hUm
+          (hQ.mono_measure (Measure.restrict_mono hUsub le_rfl)).aestronglyMeasurable hm hB
+    _ ≤ ENNReal.ofReal B * (ENNReal.ofReal ((volume.real U)⁻¹) *
+          PDE.eLpMeanNormOn (triadicCube d 0) 2 (lemma84Corrector ε φ k)) := by
+        gcongr
+        exact eLpMeanNormOn_le_of_volume_le hUsub hU0 (by rw [hQvol]; exact ENNReal.one_ne_top)
+          ((one_le_inv₀ hUr).2 hUr1) hvol one_le_two _
+    _ = _ := by
+        rw [eLpMeanNormOn_two_eq_ofReal_scalarRms (by rw [hQvol]; exact one_ne_zero) hQ,
+          ENNReal.ofReal_mul hB0, mul_assoc]
+
+/-- **Term 1 at a time** (AKM 19270-19283). For `U ⊆ □₀` and `|m| ≤ B` on `U`,
+`‖Φ_k m‖_{H̲⁻¹(U)} ≤ B |U|⁻¹ ‖Φ_k‖_{L̲²(□₀)}`; with `m = ∂ₜψ_k(·, t)` this is the bound of
+`‖εφ^ε_{e_k} ∂ₜ(η∂_{x_k}u)‖` by `‖∂ₜ(η∂_{x_k}u)‖_{L^∞}` and (8.19). -/
+theorem negativeSobolevOneNorm_lemma84Term1_le (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ}
+    {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
+    {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)} (hUm : MeasurableSet U) (hU0 : volume U ≠ 0)
+    (hUsub : U ⊆ triadicCube d 0) (k : Fin d) {m : Vec d → ℝ}
+    (hm : AEStronglyMeasurable m (volume.restrict U)) {B : ℝ} (hB : ∀ x ∈ U, |m x| ≤ B) :
+    negativeSobolevOneNorm 2 U (fun x => lemma84Corrector ε φ k x * m x) 0 ≤
+      ENNReal.ofReal (B * (volume.real U)⁻¹) *
+        ENNReal.ofReal (scalarRms volume (triadicCube d 0) (lemma84Corrector ε φ k)) := by
+  obtain ⟨hUt, -, -, -⟩ := volume_facts_l84c hU0 hUsub
+  have hΦ : MemLp (lemma84Corrector ε φ k) 2 (volume.restrict U) :=
+    (memLp_lemma84Corrector hd hφ hε k).mono_measure (Measure.restrict_mono hUsub le_rfl)
+  have hΦm : MemLp (fun x => lemma84Corrector ε φ k x * m x) 2 (volume.restrict U) :=
+    (memLp_bdd_mul_l84c hΦ hm (M := B) ((ae_restrict_mem hUm).mono fun x hx => hB x hx)).ae_eq
+      (ae_of_all _ fun x => mul_comm _ _)
+  refine (negativeSobolevOneNorm_two_le hU0 hUt hΦm).trans
+    (le_trans ?_ (eLpMeanNormOn_lemma84Corrector_mul_le hd hφ hε hUm hU0 hUsub k hm hB))
+  have hU1 : (volume U).toReal ≤ 1 := by
+    rw [← measureReal_def]; exact (volume_facts_l84c hU0 hUsub).2.2.1
+  have h1 : (volume U).toReal ^ ((1 : ℝ) / d) ≤ 1 :=
+    Real.rpow_le_one ENNReal.toReal_nonneg hU1 (by positivity)
+  calc ENNReal.ofReal ((volume U).toReal ^ ((1 : ℝ) / d) *
+        (PDE.eLpMeanNormOn U 2 (fun x => lemma84Corrector ε φ k x * m x)).toReal)
+      ≤ ENNReal.ofReal
+          (PDE.eLpMeanNormOn U 2 (fun x => lemma84Corrector ε φ k x * m x)).toReal :=
+        ENNReal.ofReal_le_ofReal (mul_le_of_le_one_left ENNReal.toReal_nonneg h1)
+    _ ≤ _ := ENNReal.ofReal_toReal_le
+
+/-- **Term 2 at a time** (AKM 19290-19296). For `U ⊆ □₀` and a `C¹` function `g` with `|g| ≤ M₀`
+and `|∂_j g| ≤ M₁` on `U`,
+`‖g (a^ε(e_k + ∇φ_{e_k}(·/ε)) - aBar e_k)_i‖_{H̲⁻¹(U)} ≤ |U|^{-1/2} (2M₀ + dM₁)
+‖(a^ε(e_k + ∇φ_{e_k}(·/ε)) - aBar e_k)_i‖_{H̲⁻¹(□₀)}`: the print's bound by
+`‖∇(η∂_{x_k}u)‖_{L^∞(I; W^{1,∞}(U))}`, with `g = -∂_iψ_k(·, t)`. -/
+theorem negativeSobolevOneNorm_lemma84Term2_le (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ}
+    (aBar : Mat d) {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d}
+    (hφ : IsCoordinateCorrectorFamily a φ Dφ) {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)}
+    (hU0 : volume U ≠ 0) (hUsub : U ⊆ triadicCube d 0) (k i : Fin d) {g : Vec d → ℝ}
+    (hg : ContDiff ℝ 1 g) {M₀ M₁ : ℝ} (hM₀ : ∀ x ∈ U, |g x| ≤ M₀)
+    (hM₁ : ∀ x ∈ U, ∀ j, |coordinateDerivative j g x| ≤ M₁) :
+    negativeSobolevOneNorm 2 U (fun x => -g x * lemma84Flux a aBar ε Dφ k x i) 0 ≤
+      ENNReal.ofReal (volume.real U ^ (-(1 / 2 : ℝ)) * (2 * M₀ + d * M₁)) *
+        negativeSobolevOneNorm 2 (triadicCube d 0) (fun x => lemma84Flux a aBar ε Dφ k x i) 0 :=
+  negativeSobolevOneNorm_mul_le_cube hU0 hUsub hg.neg
+    (fun x hx => by rw [abs_neg]; exact hM₀ x hx)
+    (fun x hx j => by
+      show |fderiv ℝ (fun y => -g y) x (unitVector j)| ≤ M₁
+      rw [fderiv_fun_neg, neg_apply, abs_neg]
+      exact hM₁ x hx j)
+    (memLp_lemma84Flux hd aBar hφ hε k i)
+
+/-- `|v| ≤ d B` when every coordinate of `v` is at most `B` in absolute value. -/
+private theorem euclideanNorm_le_of_abs_le_l84c {v : Vec d} {B : ℝ} (hv : ∀ i, |v i| ≤ B) :
+    euclideanNorm v ≤ d * B :=
+  (euclideanNorm_le_sum_abs_apply v).trans ((Finset.sum_le_sum fun i _ => hv i).trans_eq
+    (by simp))
+
+/-- The Euclidean norm of a field with measurable coordinates is measurable. -/
+private theorem aestronglyMeasurable_euclideanNorm_l84c {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {G : α → Vec d} (hG : ∀ i, AEStronglyMeasurable (fun z => G z i) μ) :
+    AEStronglyMeasurable (fun z => euclideanNorm (G z)) μ :=
+  Real.continuous_sqrt.comp_aestronglyMeasurable
+    (Finset.aestronglyMeasurable_fun_sum (f := fun i z => G z i * G z i) Finset.univ
+      fun i _ => (hG i).mul (hG i))
+
+/-- **Term 3 at a time** (AKM 19298-19303). For `U ⊆ □₀` and a field `w` with `|w_i| ≤ B` on `U`,
+`‖∇·(Φ_k w)‖_{H̲⁻¹(U)} ≤ d B |U|⁻¹ ‖Φ_k‖_{L̲²(□₀)}`; with `w = a^ε∇ψ_k(·, t)` this is the bound of
+`‖εφ^ε_{e_k} ∇(η∂_{x_k}u)‖` by `‖∇(η∂_{x_k}u)‖_{L^∞}` and (8.19). -/
+theorem negativeSobolevOneNorm_lemma84Term3_le (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ}
+    {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
+    {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)} (hUm : MeasurableSet U) (hU0 : volume U ≠ 0)
+    (hUsub : U ⊆ triadicCube d 0) (k : Fin d) {w : Vec d → Vec d}
+    (hw : ∀ i, AEStronglyMeasurable (fun x => w x i) (volume.restrict U)) {B : ℝ}
+    (hB : ∀ x ∈ U, ∀ i, |w x i| ≤ B) :
+    negativeSobolevOneNorm 2 U (fun _ => 0) (fun x => -(lemma84Corrector ε φ k x • w x)) ≤
+      ENNReal.ofReal (d * B * (volume.real U)⁻¹) *
+        ENNReal.ofReal (scalarRms volume (triadicCube d 0) (lemma84Corrector ε φ k)) := by
+  have hΦ : MemLp (lemma84Corrector ε φ k) 2 (volume.restrict U) :=
+    (memLp_lemma84Corrector hd hφ hε k).mono_measure (Measure.restrict_mono hUsub le_rfl)
+  have hUmem : ∀ᵐ x ∂(volume.restrict U), x ∈ U := ae_restrict_mem hUm
+  have hF : ∀ i, MemLp (fun x => (-(lemma84Corrector ε φ k x • w x)) i) 2 (volume.restrict U) :=
+    fun i => (memLp_bdd_mul_l84c hΦ (hw i) (hUmem.mono fun x hx => hB x hx i)).neg.ae_eq
+      (ae_of_all _ fun x => by
+        simp only [Pi.neg_apply, Pi.smul_apply, smul_eq_mul]
+        ring)
+  refine (negativeSobolevOneNorm_two_zero_le hU0 hF).trans ?_
+  have hle : PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (-(lemma84Corrector ε φ k x • w x))) ≤
+      PDE.eLpMeanNormOn U 2 (fun x => lemma84Corrector ε φ k x * euclideanNorm (w x)) := by
+    rw [PDE.eLpMeanNormOn, PDE.eLpMeanNormOn, PDE.normalizedVolumeOn]
+    refine eLpNorm_mono ((aestronglyMeasurable_euclideanNorm_l84c
+      (G := fun x => -(lemma84Corrector ε φ k x • w x))
+        fun i => (hF i).aestronglyMeasurable).smul_measure _) fun x => le_of_eq ?_
+    rw [← neg_smul, euclideanNorm_smul, abs_neg, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul,
+      abs_mul, abs_abs]
+  refine hle.trans ?_
+  exact eLpMeanNormOn_lemma84Corrector_mul_le hd hφ hε hUm hU0 hUsub k
+    (aestronglyMeasurable_euclideanNorm_l84c hw) fun x hx => by
+      rw [abs_of_nonneg (euclideanNorm_nonneg _)]
+      exact euclideanNorm_le_of_abs_le_l84c (hB x hx)
+
 end QSH
