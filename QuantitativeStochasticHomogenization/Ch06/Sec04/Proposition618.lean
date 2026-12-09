@@ -4,6 +4,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec03.Lemma613Final
 import QuantitativeStochasticHomogenization.Ch06.Sec03.LayerCutoff
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma69
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma67Identity
+import QuantitativeStochasticHomogenization.Ch06.Sec04.LayerHolder
 
 /-!
 # Section 6.4: Proposition 6.18 (Dirichlet boundary layer estimate)
@@ -24,8 +25,11 @@ holds everywhere, and the four groups of terms are bounded on `U \ U_r ⊆ L = {
 
 * the last one by Theorem 6.11, `‖∇u^ε - Dw‖_{L²(U)} ≤ C X_ε ‖u‖ ≤ C r^m R^{-m} X_ε ‖u‖`;
 * `‖∇u‖_{L²(U \ U_r)} ≤ C r^m ‖u‖` by Lemma 6.14 (`q = 2`, `β = m`);
-* the term with `∇φ` by Lemma 6.9 with the exponent `q`, and Lemma 6.14 with `(p, q)` and
-  `β = α ∧ 1/q` (for `p = ∞`, `q = ∞` and the trivial bound): `r^{1/2 - 1/q + β} ≤ r^m`;
+* the term with `∇φ` (Step 2, (6.68) as corrected, erratum E-d) by Jensen
+  `(ζ_ε ∗ g)² ≤ ζ_ε ∗ g²`, Fubini and Hölder with `‖g‖²_{L^q}` and
+  `‖ζ_ε ∗ (1_L |∇φ(·/ε)|²)‖_{L^{q/(q-2)}}` (`LayerHolder.lean`), the last norm compared with the
+  lattice norm of the statement, and Lemma 6.14 with `(p, q)` and `β = α ∧ 1/q` (for `p = ∞`,
+  `q = ∞` and the trivial bound): `r^{1/2 - 1/q + β} ≤ r^m`;
 * the term with `φ^ε` by (6.34) of Lemma 6.9 with the exponent `p`:
   `ε^α r^{1/2 - 1/p} ≤ 2 ε^{α ∧ (1/2 - 1/p)} r^m`, since `ε ≤ 2R ≤ 2r`.
 
@@ -68,6 +72,14 @@ theorem two_lt_half_add_two {p : ℝ≥0∞} (hp : 2 < p) : 2 < (p + 2) / 2 := b
     have h2 : (2 : ℝ≥0∞) = ENNReal.ofReal 2 := by simp
     rw [h2, ENNReal.ofReal_lt_ofReal_iff (by linarith)]
     linarith
+
+/-- `p > 2` gives `(p + 2)/2 ≤ p`. -/
+theorem half_add_two_le {p : ℝ≥0∞} (hp : 2 < p) : (p + 2) / 2 ≤ p := by
+  by_cases hpt : p = ⊤
+  · subst hpt
+    rw [top_add_two_div_two]
+  · rw [half_add_two_eq_ofReal hpt, ENNReal.ofReal_le_iff_le_toReal hpt]
+    linarith [two_lt_toReal hp hpt]
 
 /-- `p > 2` gives `1/p < 1/2` (with `1/∞ = 0`). -/
 theorem one_div_toReal_lt_half {p : ℝ≥0∞} (hp : 2 < p) : 1 / p.toReal < 1 / 2 := by
@@ -147,7 +159,18 @@ theorem exists_eLpNorm_cubeThickening_layer_le_pow (h14 : lemma_6_14_statement) 
 
 /-- **The term with `∇φ`** (Step 2 of the proof): for `f` (the length of `(∇φ_{e_k})(·/ε)`) and
 `g = ∂_k u`, `‖f |ζ_ε ∗ g|‖_{L²(L)} ≤ C r^{α ∧ 1/2} Y²_{2r} ‖g‖_{W^{α,p}}`, `L` the open layer of
-width `2r` and `Y²_{2r}` the layer norm with the exponent `q = (p + 2)/2`. -/
+width `2r` and `Y²_{2r}` the layer norm with the exponent `q = (p + 2)/2`.
+
+ROUTE DEVIATION (erratum E-d): (6.68) (AKM 16837-16856) is printed as
+`‖(∂_k u ∗ ζ_ε)∇φ^ε‖_{L²} ≤ ‖|∇u|(∇φ^ε ∗ ζ_ε)‖_{L²}`, then Hölder; no bound
+`‖(g ∗ ζ_ε)h‖_{L²} ≤ C‖g(|h| ∗ ζ_ε)‖_{L²}` holds (`g = 1_{B_ε}`, `h = 1_{B_δ}`, `δ ≪ ε`). Replaced
+by Jensen `(g ∗ ζ_ε)² ≤ g² ∗ ζ_ε` and Fubini, `‖(g ∗ ζ_ε)h‖²_{L²(L)} ≤ ∫ g² (1_L h² ∗ ζ_ε)`, then
+the printed Hölder with `‖∇u‖²_{L^q}` ((6.66), Lemma 6.14) and `‖1_L |∇φ^ε|² ∗ ζ_ε‖_{L^{q/(q-2)}}`
+(`exists_eLpNorm_mul_mollifierConv_le_holder`).
+
+Difference of form: the norm `‖1_L |∇φ^ε|² ∗ ζ_ε‖_{L^{q/(q-2)}}` is bounded by `C` times the square
+of the lattice norm `Y²_{2r}` of the approved statement (the cube majorant of
+`lintegral_scaledMollifier_mul_indicator_le`). -/
 theorem exists_eLpNorm_mul_mollifierConv_layer_le (h14 : lemma_6_14_statement) [NeZero d]
     {U : Set (Vec d)} (hU : IsLipschitzDomain U) (hb : Bornology.IsBounded U) {α : ℝ}
     {p : ℝ≥0∞} (hp : 2 < p) (hα0 : 0 < α) (hα1 : α ≤ 1) :
@@ -162,12 +185,19 @@ theorem exists_eLpNorm_mul_mollifierConv_layer_le (h14 : lemma_6_14_statement) [
   obtain ⟨Cq, β, hCq, hβ0, hβm, hq⟩ :=
     exists_eLpNorm_cubeThickening_layer_le_pow h14 hU hb hp hα0 hα1
   have hq2 : 2 < (p + 2) / 2 := two_lt_half_add_two hp
-  obtain ⟨C69, hC69, h69⟩ :=
-    lemma_6_9 d ((p + 2) / 2) 0 (Nat.pos_of_ne_zero (NeZero.ne d)) hq2 le_rfl zero_le_one
+  obtain ⟨C69, hC69, h69⟩ := exists_eLpNorm_mul_mollifierConv_le_holder (d := d) hq2
   refine ⟨C69 * 2 * Cq, by positivity, fun f g Dg hg hDg ε r hε hr hr1 hεr => ?_⟩
   have hLo : IsOpen (boundaryLayer U (2 * r)) := isOpen_boundaryLayer hU.1 _
   have hLb : Bornology.IsBounded (boundaryLayer U (2 * r)) := hb.subset fun x hx => hx.1
-  have h1 := (h69 _ hLo hLb ε hε f g Dg).1
+  have hgT : MemLp g ((p + 2) / 2)
+      (volume.restrict (cubeThickening (boundaryLayer U (2 * r)) (3 * ε))) := by
+    have : IsFiniteMeasure
+        (volume.restrict (cubeThickening (boundaryLayer U (2 * r)) (3 * ε))) :=
+      ⟨by
+        rw [Measure.restrict_apply_univ]
+        exact (isBounded_cubeThickening hLb _).measure_lt_top⟩
+    exact (hg.restrict _).mono_exponent (half_add_two_le hp)
+  have h1 := h69 _ hLo hLb ε hε f g hg.aestronglyMeasurable hgT
   rw [latticeLqNorm_eq_ofReal_rpow_mul_layerLatticeNorm (U := U) (ρ := 2 * r) ε
     (by positivity)] at h1
   have hgq := hq g Dg hg hDg ε r hε hr hr1 hεr
@@ -242,7 +272,13 @@ theorem rpow_mul_rpow_le_two_mul {α θ ε r : ℝ} (hα1 : α ≤ 1) (hθ0 : 0 
 
 /-- **The term with `φ^ε`** (Step 3 of the proof, with (6.34)): for `f` (the corrector `φ^ε_{e_k}`)
 and `g = ∂_k u`, `ε ‖f |∇(ζ_ε ∗ g)|‖_{L²(L)} ≤ C ε^{α ∧ (1/2 - 1/p)} r^{α ∧ 1/2} Y¹_{2r}
-[g]_{W^{α,p}}`, with `Y¹_{2r}` the layer norm with the exponent `p`. -/
+[g]_{W^{α,p}}`, with `Y¹_{2r}` the layer norm with the exponent `p`.
+
+ROUTE DEVIATION (erratum E-e): (6.69) (AKM 16857-16869) is printed as "almost identical" to (6.68),
+`‖εφ^ε∇(∂_k u ∗ ζ_ε)‖_{L²(U\U_r)} ≤ Cr^{α-1/2}‖u‖ ε‖φ^ε ∗ ζ_ε‖_{L^{q/(q-2)}}`; the analogue of (6.66)
+would need `‖∇(∂_k u ∗ ζ_ε)‖_{L^q} ≤ Cr^{α-1/2}‖u‖_{W^{1+α,p}}`, of order `ε^{α-1}` for `α < 1`.
+Replaced by (6.34) of Lemma 6.9, as in Lemma 6.13: the gradient falls on `ζ_ε` and uses up the
+factor `ε`, with the rate `ε^{α ∧ (1/2 - 1/p)} r^{α ∧ 1/2}`. -/
 theorem exists_eLpNorm_mul_gradient_mollifierConv_layer_le [NeZero d] {U : Set (Vec d)}
     (hUo : IsOpen U) (hb : Bornology.IsBounded U) {α : ℝ} {p : ℝ≥0∞} (hp : 2 < p)
     (hα0 : 0 < α) (hα1 : α ≤ 1) :
@@ -381,7 +417,14 @@ theorem aestronglyMeasurable_euclideanNorm_of_vec {μ : Measure (Vec d)} {G : Ve
   exact Real.continuous_sqrt.comp_aestronglyMeasurable hsq
 
 /-- **Proposition 6.18** (Dirichlet boundary layer estimate), in the deterministic form
-`proposition_6_18_statement`. -/
+`proposition_6_18_statement`.
+
+ROUTE DEVIATION (erratum E-c): Step 4 (AKM 16772-16786) says that `R(ε)^{-1/2} X_ε` has the desired
+integrability by (6.37); for `α < 1/2`, (6.37) gives `X_ε` of size `ε^α`, so this is of size
+`ε^{α-1/2}` (`a = ā = I`, `φ = S = 0`). Replaced by `r^{-1/2} ≤ r^{α-1/2} R(ε)^{-α}` for `r ≥ R(ε)`:
+the term of Theorem 6.11 is bounded by `r^{α ∧ 1/2} R(ε)^{-(α ∧ 1/2)} X_ε`, the first term of
+`dirichletLayerY`. The terms with `∇φ` and `φ^ε` carry the errata E-d and E-e
+(`exists_eLpNorm_mul_mollifierConv_layer_le`, `exists_eLpNorm_mul_gradient_mollifierConv_layer_le`). -/
 theorem proposition_6_18 : proposition_6_18_statement := by
   intro d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hU hb
   have : NeZero d := ⟨by omega⟩
