@@ -15,7 +15,8 @@ hypothesis `|a(□_n) - ā| + |a*(□_n) - ā| ≤ c 3^{-nγ} + O₁(θ 3^{-nσ}
   most `O₂`, they are bounded, so by Lemma A.3 by `O_{2d}(C 3^{-nσ/(2d)})` (the book uses `O_d`;
   `2d > 2` lets Lemma A.3 apply also for `d = 2`); the weighted sum over `n` is
   `O_{2d}(C 3^{-mσ/(2d)})` by the triangle inequality, and Young's inequality (2.23) of Remark 2.6
-  turns `O_{2d}` into `ρ + O₁`;
+  turns `O_{2d}` into `ρ + O₁` (erratum 2-23-E1: Young is applied to the `O_{2d}` part alone, the
+  deterministic term `C 3^{-mγ/2}` stays outside);
 * `sqrt_le_two_mul_sqrt_add_os`, the inequality (2.65) in the form used for `J(□_m, ā⁻¹q, q)`:
   `X^{1/2} ≤ 2 c^{1/2} + c^{-1/2} (X - c)₊` with `c^{-1/2} (X - c)₊ ≤ O₁(c^{-1/2} θ)`.
 -/
@@ -59,7 +60,10 @@ theorem sum_inv_three_pow_mul_rpow_le {γ : ℝ} (hγ1 : γ < 1) (m : ℕ) :
   rw [← Finset.range_eq_Ico, pow_zero, one_div] at hg
   exact mul_le_mul_of_nonneg_right hg (by positivity)
 
-/-- **Young's inequality (2.23)** of Remark 2.6: `Z ≤ ρ + ρ^{1-r} Z^r` for `Z ≥ 0`, `ρ > 0`,
+/-- ROUTE DEVIATION (erratum 2-23-E1): the printed middle step of (2.23) applies Young to
+`ε + O_r(θ)` and fails; Young is applied to the `O_r` part alone (lc-coord, 9 Dec 2026).
+
+**Young's inequality (2.23)** of Remark 2.6: `Z ≤ ρ + ρ^{1-r} Z^r` for `Z ≥ 0`, `ρ > 0`,
 `r ≥ 1`. -/
 theorem le_add_rpow_mul_rpow {Z ρ r : ℝ} (hZ : 0 ≤ Z) (hρ : 0 < ρ) (hr : 1 ≤ r) :
     Z ≤ ρ + ρ ^ (1 - r) * Z ^ r := by
