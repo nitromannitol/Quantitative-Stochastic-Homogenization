@@ -15,12 +15,23 @@ Proved here:
 
 * the derivatives of a space-time polynomial are the polynomials of its partial derivatives, so
   the caloric residual of a polynomial is the polynomial `∂ₜP - ∑ᵢⱼ Aᵢⱼ ∂ⱼ∂ᵢP`
-  (`caloricResidual_evalSpaceTime`);
+  (`parTimeDeriv_evalSpaceTime`, `euclideanCoordSecondDeriv_evalSpaceTime`);
 * the first inclusion of (8.32), "not difficult to verify" in the print: every product
   `∏ⱼ v_{βⱼ}(t, xⱼ)` with `β₁ + … + β_d ≤ k` is a heat polynomial of parabolic degree at most `k`
   (`heatPolynomialProduct_mem_caloricPolys`), hence so is their span
   (`heatSpan_subset_caloricPolys`). The one-dimensional identities are `∂ₛ v_{n+1} = v_n` and
-  `∂ₜ v_{n+2} = v_n`, so `∂ₜ v_n = ∂ₛ² v_n`.
+  `∂ₜ v_{n+2} = v_n`, so `∂ₜ v_n = ∂ₛ² v_n`;
+* the second inclusion of (8.32) by the printed route (`caloricPolys_subset_heatSpan`, and with the
+  first `caloricPolys_heatSpan`). The heat-kernel formula with the Gaussian moments
+  `∫ y^{2k} e^{-y²/4} dy = √(4π) (2k)!/k!` gives, for the datum `x^β` at time `-T`, the solution
+  `β! ∏ⱼ v_{βⱼ}(t + T, xⱼ)` (`integral_pow_mul_exp_neg_sq_div_four`,
+  `integral_add_sqrt_mul_pow_mul_exp`, `integral_heatKernel_monomial`, `heatKernel_monomial_eq`).
+  A heat polynomial coincides over `[-T, 0]` with the combination of these with the same datum:
+  the step the print only asserts is the uniqueness for polynomials with zero datum, here
+  `∂ₜᵐ p = Lᵐ p = 0` at `t = -T` (`eq_zero_of_mem_caloricPolys_of_slice`). The shifted products
+  `∏ⱼ v_{βⱼ}(t + T, xⱼ)` lie in the span (`heatPolynomialProduct_shift_mem_span`, from
+  `v_n(t + T, s) = ∑_b T^b/b! v_{n-2b}(t, s)`), and the exponents of the datum have
+  `β₁ + … + β_d ≤ k`, the parabolic degree..
 -/
 
 open MeasureTheory Set Filter
@@ -247,7 +258,8 @@ private theorem pderiv_heatPolyMv_time_cg {σ : Type*} {a b : σ} (hab : a ≠ b
     show n + 2 - 2 * (m + 1) = n - 2 * m by omega]
   by_cases h2 : 2 * m ≤ n
   · have hc : heatCoeff_cg (n + 2) (m + 1) * ((m + 1 : ℕ) : ℝ) = heatCoeff_cg n m := by
-      rw [heatCoeff_cg, heatCoeff_cg, ite_eq_left (show 2 * (m + 1) ≤ n + 2 by omega), ite_eq_left h2,
+      rw [heatCoeff_cg, heatCoeff_cg, ite_eq_left (show 2 * (m + 1) ≤ n + 2 by omega),
+        ite_eq_left h2,
         show n + 2 - 2 * (m + 1) = n - 2 * m by omega, Nat.factorial_succ]
       push_cast
       field_simp
@@ -419,5 +431,577 @@ theorem heatSpan_subset_caloricPolys (d k : ℕ) :
   | add f g _ _ hf hg => exact add_mem_caloricPolys hf hg
   | smul c f _ hf => exact const_mul_mem_caloricPolys hf c
 
+/-! ### Uniqueness for caloric polynomials -/
+
+section Uniqueness
+
+private theorem optionEquivLeft_pderiv_none_cg (Q : MvPolynomial (Option (Fin d)) ℝ) :
+    MvPolynomial.optionEquivLeft ℝ (Fin d) (MvPolynomial.pderiv none Q) =
+      Polynomial.derivative (MvPolynomial.optionEquivLeft ℝ (Fin d) Q) := by
+  induction Q using MvPolynomial.induction_on with
+  | C a => simp
+  | add P Q hP hQ => simp only [map_add, hP, hQ]
+  | mul_X P k hP =>
+    rw [MvPolynomial.pderiv_mul, map_add, map_mul, map_mul, hP, map_mul,
+      Polynomial.derivative_mul]
+    congr 1
+    cases k with
+    | none => simp
+    | some j => simp
+
+private theorem coeff_optionEquivLeft_pderiv_some_cg (Q : MvPolynomial (Option (Fin d)) ℝ)
+    (i : Fin d) (n : ℕ) :
+    (MvPolynomial.optionEquivLeft ℝ (Fin d) (MvPolynomial.pderiv (some i) Q)).coeff n =
+      MvPolynomial.pderiv i ((MvPolynomial.optionEquivLeft ℝ (Fin d) Q).coeff n) := by
+  induction Q using MvPolynomial.induction_on generalizing n with
+  | C a =>
+    rw [MvPolynomial.pderiv_C, map_zero, Polynomial.coeff_zero, MvPolynomial.optionEquivLeft_C,
+      Polynomial.coeff_C]
+    split_ifs <;> simp
+  | add P Q hP hQ => simp only [map_add, Polynomial.coeff_add, hP, hQ]
+  | mul_X P k hP =>
+    simp only [MvPolynomial.pderiv_mul, map_add, map_mul, Polynomial.coeff_add]
+    cases k with
+    | none =>
+      simp only [MvPolynomial.pderiv_X_of_ne (show (none : Option (Fin d)) ≠ some i by simp),
+        map_zero, mul_zero, Polynomial.coeff_zero, add_zero, MvPolynomial.optionEquivLeft_X_none]
+      cases n with
+      | zero => simp
+      | succ n => rw [Polynomial.coeff_mul_X, Polynomial.coeff_mul_X, hP]
+    | some j =>
+      simp only [MvPolynomial.optionEquivLeft_X_some, Polynomial.coeff_mul_C, hP,
+        MvPolynomial.pderiv_mul]
+      by_cases h : j = i
+      · subst h
+        simp
+      · rw [MvPolynomial.pderiv_X_of_ne (show (some j : Option (Fin d)) ≠ some i by simpa using h),
+          MvPolynomial.pderiv_X_of_ne h]
+        simp
+
+private theorem eval_coeff_zero_optionEquivLeft_cg (Q : MvPolynomial (Option (Fin d)) ℝ)
+    (x : Vec d) :
+    MvPolynomial.eval x ((MvPolynomial.optionEquivLeft ℝ (Fin d) Q).coeff 0) =
+      evalSpaceTime Q (x, 0) := by
+  induction Q using MvPolynomial.induction_on with
+  | C a => simp [evalSpaceTime]
+  | add P Q hP hQ =>
+    rw [map_add, Polynomial.coeff_add, map_add, hP, hQ]
+    simp [evalSpaceTime]
+  | mul_X P k hP =>
+    cases k with
+    | none => simp [evalSpaceTime]
+    | some j =>
+      rw [map_mul, MvPolynomial.optionEquivLeft_X_some, Polynomial.coeff_mul_C, map_mul, hP]
+      simp [evalSpaceTime]
+
+/-- A polynomial solution with zero datum at time `0` vanishes: with `F_n` the coefficient of
+`tⁿ`, `(n+1) F_{n+1} = ∑ᵢⱼ Aᵢⱼ ∂ⱼ∂ᵢ F_n` and `F_0 = 0`. -/
+private theorem eq_zero_of_caloricOpPoly_cg {A : Mat d} {Q : MvPolynomial (Option (Fin d)) ℝ}
+    (hQ : caloricOpPoly_cg A Q = 0) (h0 : ∀ x, evalSpaceTime Q (x, 0) = 0) : Q = 0 := by
+  set F := MvPolynomial.optionEquivLeft ℝ (Fin d) Q with hF
+  have hrec : ∀ n : ℕ, F.coeff (n + 1) * ((n : MvPolynomial (Fin d) ℝ) + 1) =
+      ∑ i, ∑ j, MvPolynomial.C (A i j) *
+        MvPolynomial.pderiv j (MvPolynomial.pderiv i (F.coeff n)) := by
+    intro n
+    have h := congrArg (fun P => (MvPolynomial.optionEquivLeft ℝ (Fin d) P).coeff n) hQ
+    simp only [caloricOpPoly_cg, map_sub, map_sum, map_mul, MvPolynomial.optionEquivLeft_C,
+      Polynomial.coeff_sub, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
+      optionEquivLeft_pderiv_none_cg, Polynomial.coeff_derivative,
+      coeff_optionEquivLeft_pderiv_some_cg, map_zero, Polynomial.coeff_zero] at h
+    exact sub_eq_zero.mp h
+  have hzero : F.coeff 0 = 0 := MvPolynomial.funext fun x => by
+    rw [hF, eval_coeff_zero_optionEquivLeft_cg, h0, map_zero]
+  have hall : ∀ n, F.coeff n = 0 := by
+    intro n
+    induction n with
+    | zero => exact hzero
+    | succ n ih =>
+      have h := hrec n
+      rw [ih] at h
+      simp only [map_zero, mul_zero, Finset.sum_const_zero] at h
+      exact (mul_eq_zero.mp h).resolve_right (Nat.cast_add_one_ne_zero n)
+  have hF0 : F = 0 := Polynomial.ext fun n => by rw [hall n, Polynomial.coeff_zero]
+  exact (MvPolynomial.optionEquivLeft ℝ (Fin d)).injective (by rw [← hF, hF0, map_zero])
+
+/-- The translation `t ↦ t + s` of the time variable. -/
+private def timeShift_cg (s : ℝ) : Option (Fin d) → MvPolynomial (Option (Fin d)) ℝ
+  | none => MvPolynomial.X none + MvPolynomial.C s
+  | some j => MvPolynomial.X (some j)
+
+private theorem evalSpaceTime_bind₁_timeShift_cg (s : ℝ) (P : MvPolynomial (Option (Fin d)) ℝ)
+    (z : Vec d × ℝ) :
+    evalSpaceTime (MvPolynomial.bind₁ (timeShift_cg s) P) z = evalSpaceTime P (z.1, z.2 + s) := by
+  show MvPolynomial.eval₂Hom (RingHom.id ℝ) _ (MvPolynomial.bind₁ (timeShift_cg s) P) =
+    MvPolynomial.eval₂Hom (RingHom.id ℝ) _ P
+  rw [MvPolynomial.eval₂Hom_bind₁]
+  congr 2
+  funext i
+  cases i <;> simp [timeShift_cg]
+
+/-- The caloric residual commutes with the translations in time. -/
+private theorem caloricResidual_shift_cg (A : Mat d) (p : Vec d × ℝ → ℝ) (s : ℝ)
+    (z : Vec d × ℝ) :
+    caloricResidual A (fun z => p (z.1, z.2 + s)) z = caloricResidual A p (z.1, z.2 + s) := by
+  have h : (fun z : Vec d × ℝ => p (z.1, z.2 + s)) = fun z => p (z + ((0 : Vec d), s)) := by
+    funext z
+    congr 1
+    ext <;> simp
+  have ht : fderiv ℝ (fun z : Vec d × ℝ => p (z.1, z.2 + s)) z = fderiv ℝ p (z.1, z.2 + s) := by
+    rw [h, fderiv_comp_add_right]
+    congr 1
+    ext <;> simp
+  unfold caloricResidual PDE.parTimeDeriv
+  rw [ht]
+
+private theorem caloricOpPoly_bind₁_timeShift_cg {A : Mat d}
+    {P : MvPolynomial (Option (Fin d)) ℝ} (hP : caloricOpPoly_cg A P = 0) (s : ℝ) :
+    caloricOpPoly_cg A (MvPolynomial.bind₁ (timeShift_cg s) P) = 0 := by
+  refine eq_zero_of_evalSpaceTime_cg fun z => ?_
+  rw [← caloricResidual_evalSpaceTime_cg]
+  have hf : evalSpaceTime (MvPolynomial.bind₁ (timeShift_cg s) P) =
+      fun z => evalSpaceTime P (z.1, z.2 + s) :=
+    funext fun z => evalSpaceTime_bind₁_timeShift_cg s P z
+  rw [hf, caloricResidual_shift_cg, caloricResidual_evalSpaceTime_cg, hP]
+  simp [evalSpaceTime]
+
+/-- **Uniqueness for caloric polynomials** (the filled gap of the proof of (8.32)): an
+`A`-caloric polynomial which vanishes at one time `s` vanishes everywhere. For a polynomial `p`,
+`∂ₜᵐ p = (∑ᵢⱼ Aᵢⱼ ∂ᵢⱼ)ᵐ p = 0` at `t = s` for every `m`, and `p` is a polynomial in `t`. -/
+theorem eq_zero_of_mem_caloricPolys_of_slice {A : Mat d} {k : ℕ} {p : Vec d × ℝ → ℝ}
+    (hp : p ∈ caloricPolys A k) {s : ℝ} (h0 : ∀ x, p (x, s) = 0) (z : Vec d × ℝ) : p z = 0 := by
+  obtain ⟨P, -, hPe⟩ := hp.1
+  have hpe : p = evalSpaceTime P := funext hPe
+  subst hpe
+  have hc : caloricOpPoly_cg A P = 0 := caloricOpPoly_eq_zero_cg hp
+  have hQ : MvPolynomial.bind₁ (timeShift_cg s) P = 0 :=
+    eq_zero_of_caloricOpPoly_cg (caloricOpPoly_bind₁_timeShift_cg hc s) fun x => by
+      rw [evalSpaceTime_bind₁_timeShift_cg, zero_add]
+      exact h0 x
+  have h := evalSpaceTime_bind₁_timeShift_cg s P (z.1, z.2 - s)
+  simp only [hQ, sub_add_cancel] at h
+  rw [show evalSpaceTime P z = evalSpaceTime P (z.1, z.2) from rfl, ← h]
+  simp [evalSpaceTime]
+
+end Uniqueness
+
+/-! ### The heat-kernel formula: Gaussian moments -/
+
+section HeatKernel
+
+private theorem gamma_nat_add_half_cg (k : ℕ) :
+    Real.Gamma (k + 1 / 2) = (2 * k).factorial * √Real.pi / (4 ^ k * k.factorial) := by
+  induction k with
+  | zero => simpa using Real.Gamma_one_half_eq
+  | succ k ih =>
+    rw [show ((k + 1 : ℕ) : ℝ) + 1 / 2 = (k + 1 / 2) + 1 by push_cast; ring,
+      Real.Gamma_add_one (show (k : ℝ) + 1 / 2 ≠ 0 by positivity), ih,
+      show 2 * (k + 1) = (2 * k + 1) + 1 by ring,
+      Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ]
+    push_cast
+    field_simp
+    ring
+
+private theorem integrable_pow_mul_exp_cg (n : ℕ) :
+    Integrable fun y : ℝ => y ^ n * Real.exp (-(y ^ 2) / 4) := by
+  have h := integrable_rpow_mul_exp_neg_mul_sq (b := 1 / 4) (by norm_num) (s := n)
+    (by have := n.cast_nonneg (α := ℝ); linarith)
+  refine h.congr (Eventually.of_forall fun y => ?_)
+  simp only [Real.rpow_natCast]
+  rw [show -(1 / 4 : ℝ) * y ^ 2 = -(y ^ 2) / 4 by ring]
+
+/-- **Gaussian moments** (AKM.txt 19714–19716): `∫ y^{2k} exp(-y²/4) dy = √(4π) (2k)!/k!`. -/
+theorem integral_pow_mul_exp_neg_sq_div_four (k : ℕ) :
+    ∫ y : ℝ, y ^ (2 * k) * Real.exp (-(y ^ 2) / 4) =
+      √(4 * Real.pi) * (2 * k).factorial / k.factorial := by
+  have h1 : ∫ y : ℝ, y ^ (2 * k) * Real.exp (-(y ^ 2) / 4) =
+      2 * ∫ x in Ioi (0 : ℝ), x ^ (2 * k) * Real.exp (-(x ^ 2) / 4) := by
+    rw [← integral_comp_abs (f := fun x : ℝ => x ^ (2 * k) * Real.exp (-(x ^ 2) / 4))]
+    congr 1
+    funext y
+    simp only [pow_mul, sq_abs]
+  rw [h1]
+  have h2 : ∫ x in Ioi (0 : ℝ), x ^ (2 * k) * Real.exp (-(x ^ 2) / 4) =
+      ∫ x in Ioi (0 : ℝ), x ^ ((2 * k : ℕ) : ℝ) * Real.exp (-(1 / 4) * x ^ (2 : ℝ)) :=
+    setIntegral_congr_fun measurableSet_Ioi fun x _ => by
+      rw [Real.rpow_natCast, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast,
+        show -(1 / 4 : ℝ) * x ^ 2 = -(x ^ 2) / 4 by ring]
+  rw [h2, integral_rpow_mul_exp_neg_mul_rpow (p := 2) (q := ((2 * k : ℕ) : ℝ)) (b := 1 / 4)
+      (by norm_num) (by have : (0 : ℝ) ≤ ((2 * k : ℕ) : ℝ) := Nat.cast_nonneg _; linarith)
+      (by norm_num),
+    show (((2 * k : ℕ) : ℝ) + 1) / 2 = (k : ℝ) + 1 / 2 by push_cast; ring,
+    gamma_nat_add_half_cg]
+  have hs4 : √(4 : ℝ) = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num]
+    exact Real.sqrt_sq (by norm_num)
+  have h4 : (1 / 4 : ℝ) ^ (-(((2 * k : ℕ) : ℝ) + 1) / 2) = 4 ^ k * 2 := by
+    rw [one_div, Real.inv_rpow (show (0 : ℝ) ≤ 4 by norm_num),
+      ← Real.rpow_neg (show (0 : ℝ) ≤ 4 by norm_num),
+      show -(-(((2 * k : ℕ) : ℝ) + 1) / 2) = (k : ℝ) + 1 / 2 by push_cast; ring,
+      Real.rpow_add (show (0 : ℝ) < 4 by norm_num), Real.rpow_natCast, ← Real.sqrt_eq_rpow, hs4]
+  have h5 : √(4 * Real.pi) = 2 * √Real.pi := by
+    rw [Real.sqrt_mul (show (0 : ℝ) ≤ 4 by norm_num), hs4]
+  rw [h4, h5]
+  field_simp
+
+/-- The odd Gaussian moments vanish (the "symmetry" of AKM.txt 19702). -/
+theorem integral_pow_odd_mul_exp_neg_sq_div_four (k : ℕ) :
+    ∫ y : ℝ, y ^ (2 * k + 1) * Real.exp (-(y ^ 2) / 4) = 0 := by
+  have h := integral_neg_eq_self (fun y : ℝ => y ^ (2 * k + 1) * Real.exp (-(y ^ 2) / 4)) volume
+  simp only [neg_sq, (show Odd (2 * k + 1) from ⟨k, rfl⟩).neg_pow, neg_mul, integral_neg] at h
+  linarith
+
+/-- **The heat-kernel formula in one variable** (AKM.txt 19703–19713):
+`∫ (s + √t y)ⁿ exp(-y²/4) dy = √(4π) n! v_n(t, s)` for `t ≥ 0`, by the binomial formula and the
+Gaussian moments. -/
+theorem integral_add_sqrt_mul_pow_mul_exp (n : ℕ) (s : ℝ) {t : ℝ} (ht : 0 ≤ t) :
+    ∫ y : ℝ, (s + √t * y) ^ n * Real.exp (-(y ^ 2) / 4) =
+      √(4 * Real.pi) * n.factorial * heatPolynomialOneDim n t s := by
+  have hexp : ∀ y : ℝ, (s + √t * y) ^ n * Real.exp (-(y ^ 2) / 4) =
+      ∑ i ∈ Finset.range (n + 1), ((n.choose i : ℝ) * s ^ (n - i) * √t ^ i) *
+        (y ^ i * Real.exp (-(y ^ 2) / 4)) := by
+    intro y
+    rw [add_comm, add_pow, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    ring
+  simp_rw [hexp]
+  rw [integral_finsetSum]
+  swap
+  · intro i _
+    exact (integrable_pow_mul_exp_cg i).const_mul _
+  simp_rw [integral_const_mul]
+  have himg : (Finset.range (n / 2 + 1)).image (fun m => 2 * m) ⊆ Finset.range (n + 1) := by
+    intro i hi
+    simp only [Finset.mem_image, Finset.mem_range] at hi ⊢
+    omega
+  have hinj : ∀ a ∈ Finset.range (n / 2 + 1), ∀ b ∈ Finset.range (n / 2 + 1),
+      2 * a = 2 * b → a = b := fun a _ b _ h => by omega
+  refine (Finset.sum_subset himg (fun i hi hni => ?_)).symm.trans ?_
+  swap
+  · rw [Finset.sum_image hinj]
+    unfold heatPolynomialOneDim
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m hm => ?_
+    rw [Finset.mem_range] at hm
+    have hm2 : 2 * m ≤ n := by omega
+    rw [integral_pow_mul_exp_neg_sq_div_four, pow_mul, Real.sq_sqrt ht]
+    have hC : ((n.choose (2 * m) : ℕ) : ℝ) * ((2 * m).factorial : ℝ) * ((n - 2 * m).factorial : ℝ) =
+        n.factorial := by exact_mod_cast Nat.choose_mul_factorial_mul_factorial hm2
+    field_simp
+    rw [← hC]
+    ring
+  · simp only [Finset.mem_image, Finset.mem_range, not_exists, not_and] at hi hni
+    have hodd : i = 2 * (i / 2) + 1 := by
+      have := hni (i / 2) (by omega)
+      omega
+    rw [hodd, integral_pow_odd_mul_exp_neg_sq_div_four, mul_zero]
+
+/-- **The heat-kernel formula** (AKM.txt 19703–19713): for `t ≥ 0`,
+`∫ ∏ⱼ (xⱼ + √t yⱼ)^{βⱼ} exp(-|y|²/4) dy = (4π)^{d/2} β! ∏ⱼ v_{βⱼ}(t, xⱼ)`. -/
+theorem integral_heatKernel_monomial (β : Fin d → ℕ) (x : Vec d) {t : ℝ} (ht : 0 ≤ t) :
+    ∫ y : Vec d, (∏ j, (x j + √t * y j) ^ β j) * Real.exp (-(∑ j, y j ^ 2) / 4) =
+      √(4 * Real.pi) ^ d * (∏ j, ((β j).factorial : ℝ)) * heatPolynomialProduct β (x, t) := by
+  have h : ∀ y : Vec d, (∏ j, (x j + √t * y j) ^ β j) * Real.exp (-(∑ j, y j ^ 2) / 4) =
+      ∏ j, ((x j + √t * y j) ^ β j * Real.exp (-(y j ^ 2) / 4)) := by
+    intro y
+    have hs : ∑ j, -(y j ^ 2) / 4 = -(∑ j, y j ^ 2) / 4 := by
+      rw [← Finset.sum_div, Finset.sum_neg_distrib]
+    rw [Finset.prod_mul_distrib, ← Real.exp_sum, hs]
+  simp_rw [h]
+  have hfub : ∫ y : Vec d, ∏ j, ((x j + √t * y j) ^ β j * Real.exp (-(y j ^ 2) / 4)) =
+      ∏ j, ∫ u : ℝ, (x j + √t * u) ^ β j * Real.exp (-(u ^ 2) / 4) :=
+    integral_fintype_prod_eq_prod (fun j u => (x j + √t * u) ^ β j * Real.exp (-(u ^ 2) / 4))
+  rw [hfub]
+  simp_rw [integral_add_sqrt_mul_pow_mul_exp _ _ ht]
+  rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+    Fintype.card_fin]
+  rfl
+
+/-- **The heat kernel applied to a monomial** (AKM.txt 19703–19706): for `t > 0`, the change of
+variables `y ↦ x + √t y` gives
+`t^{-d/2} ∫ y^β exp(-|x - y|²/(4t)) dy = ∫ (x + √t y)^β exp(-|y|²/4) dy`. -/
+theorem heatKernel_monomial_eq (β : Fin d → ℕ) (x : Vec d) {t : ℝ} (ht : 0 < t) :
+    (√t ^ d)⁻¹ * ∫ y : Vec d, (∏ j, y j ^ β j) * Real.exp (-(∑ j, (x j - y j) ^ 2) / (4 * t)) =
+      ∫ y : Vec d, (∏ j, (x j + √t * y j) ^ β j) * Real.exp (-(∑ j, y j ^ 2) / 4) := by
+  set g : Vec d → ℝ := fun y => (∏ j, y j ^ β j) *
+    Real.exp (-(∑ j, (x j - y j) ^ 2) / (4 * t)) with hg
+  have h1 : ∫ y, g y = ∫ y, g (x + y) := (integral_add_left_eq_self g x).symm
+  have h2 : ∫ y : Vec d, g (x + √t • y) = (√t ^ d)⁻¹ * ∫ y, g (x + y) := by
+    have := Measure.integral_comp_smul_of_nonneg (volume : Measure (Vec d))
+      (fun y => g (x + y)) (√t)
+      (hR := Real.sqrt_nonneg t)
+    rw [Module.finrank_fin_fun] at this
+    simpa only [smul_eq_mul] using this
+  have hst : √t ^ 2 = t := Real.sq_sqrt ht.le
+  have h3 : ∀ y : Vec d, g (x + √t • y) =
+      (∏ j, (x j + √t * y j) ^ β j) * Real.exp (-(∑ j, y j ^ 2) / 4) := by
+    intro y
+    have hsum : -(∑ j, (x j - (x j + √t * y j)) ^ 2) / (4 * t) = -(∑ j, y j ^ 2) / 4 := by
+      have hj : ∀ j, (x j - (x j + √t * y j)) ^ 2 = t * y j ^ 2 := fun j => by
+        rw [show (x j - (x j + √t * y j)) ^ 2 = √t ^ 2 * y j ^ 2 by ring, hst]
+      simp_rw [hj]
+      rw [← Finset.mul_sum]
+      field_simp
+    simp only [hg, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    rw [hsum]
+  simp_rw [h3] at h2
+  rw [h1, ← h2]
+
+end HeatKernel
+
+/-! ### Translations in time of the heat polynomials -/
+
+section Shift
+
+private theorem heatPolynomialOneDim_zero_time_cg (n : ℕ) (s : ℝ) :
+    heatPolynomialOneDim n 0 s = s ^ n / n.factorial := by
+  unfold heatPolynomialOneDim
+  rw [Finset.sum_eq_single 0]
+  · simp
+  · intro m _ hm
+    simp [zero_pow hm]
+  · simp
+
+/-- `v_n(t + T, s) = ∑_{b ≤ n/2} T^b/b! v_{n-2b}(t, s)`. -/
+private theorem heatPolynomialOneDim_shift_cg (n : ℕ) (t T s : ℝ) :
+    heatPolynomialOneDim n (t + T) s =
+      ∑ b ∈ Finset.range (n / 2 + 1),
+        T ^ b / b.factorial * heatPolynomialOneDim (n - 2 * b) t s := by
+  simp_rw [heatPolynomialOneDim_eq_padded_cg]
+  have hL : ∀ m, heatCoeff_cg n m * s ^ (n - 2 * m) * (t + T) ^ m =
+      ∑ b ∈ Finset.range (m + 1),
+        heatCoeff_cg n m * s ^ (n - 2 * m) * (T ^ b * t ^ (m - b) * (m.choose b : ℝ)) := by
+    intro m
+    rw [add_comm t T, add_pow, Finset.mul_sum]
+  simp_rw [hL]
+  rw [Finset.sum_comm' (s := Finset.range (n + 1)) (t := fun m => Finset.range (m + 1))
+    (t' := Finset.range (n + 1)) (s' := fun b => Finset.Ico b (n + 1))
+    (fun m b => by simp only [Finset.mem_range, Finset.mem_Ico]; omega)]
+  simp_rw [Finset.sum_Ico_eq_sum_range]
+  refine (Finset.sum_subset (Finset.range_subset_range.mpr (by omega : n / 2 + 1 ≤ n + 1))
+    (fun b hb hnb => ?_)).symm.trans (Finset.sum_congr rfl fun b hb => ?_)
+  swap
+  · rw [Finset.mem_range] at hb
+    rw [Finset.mul_sum]
+    refine (Finset.sum_subset
+      (Finset.range_subset_range.mpr (by omega : n - 2 * b + 1 ≤ n + 1 - b))
+      (fun a ha hna => ?_)).symm.trans (Finset.sum_congr rfl fun a ha => ?_)
+    swap
+    · rw [Finset.mem_range] at ha
+      rw [Nat.add_sub_cancel_left, show n - 2 * (b + a) = n - 2 * b - 2 * a by omega]
+      unfold heatCoeff_cg
+      by_cases h2 : 2 * (b + a) ≤ n
+      · rw [ite_eq_left h2, ite_eq_left (show 2 * a ≤ n - 2 * b by omega),
+          show n - 2 * b - 2 * a = n - 2 * (b + a) by omega]
+        have hC : ((b + a).choose b : ℝ) * (b.factorial : ℝ) * (a.factorial : ℝ) =
+            (b + a).factorial := by
+          have := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right b a)
+          rw [Nat.add_sub_cancel_left] at this
+          exact_mod_cast this
+        field_simp
+        rw [← hC]
+        ring
+      · rw [ite_eq_right h2, ite_eq_right (show ¬ 2 * a ≤ n - 2 * b by omega)]
+        ring
+    · simp only [Finset.mem_range, not_lt] at ha hna
+      rw [heatCoeff_cg_eq_zero (n := n) (m := b + a) (by omega)]
+      ring
+  · simp only [Finset.mem_range, not_lt] at hb hnb
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rw [heatCoeff_cg_eq_zero (n := n) (m := b + a) (by omega)]
+    ring
+
+private theorem heatPolynomialProduct_shift_cg (β : Fin d → ℕ) (T : ℝ) (z : Vec d × ℝ) :
+    heatPolynomialProduct β (z.1, z.2 + T) =
+      ∑ b ∈ Fintype.piFinset (fun j => Finset.range (β j / 2 + 1)),
+        (∏ j, T ^ b j / (b j).factorial) * heatPolynomialProduct (fun j => β j - 2 * b j) z := by
+  unfold heatPolynomialProduct
+  simp_rw [heatPolynomialOneDim_shift_cg]
+  rw [Finset.prod_univ_sum]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [← Finset.prod_mul_distrib]
+
+/-- The translates in time of a product `∏ⱼ v_{βⱼ}(t, xⱼ)`, `β₁ + … + β_d ≤ k`, lie in the span of
+these products. -/
+theorem heatPolynomialProduct_shift_mem_span {k : ℕ} (β : Fin d → ℕ) (hβ : ∑ j, β j ≤ k)
+    (T : ℝ) :
+    (fun z : Vec d × ℝ => heatPolynomialProduct β (z.1, z.2 + T)) ∈
+      Submodule.span ℝ {f : Vec d × ℝ → ℝ | ∃ β : Fin d → ℕ, ∑ j, β j ≤ k ∧
+        f = heatPolynomialProduct β} := by
+  have h : (fun z : Vec d × ℝ => heatPolynomialProduct β (z.1, z.2 + T)) =
+      ∑ b ∈ Fintype.piFinset (fun j => Finset.range (β j / 2 + 1)),
+        (∏ j, T ^ b j / (b j).factorial) • heatPolynomialProduct (fun j => β j - 2 * b j) := by
+    funext z
+    rw [Finset.sum_apply]
+    simp only [Pi.smul_apply, smul_eq_mul]
+    exact heatPolynomialProduct_shift_cg β T z
+  rw [h]
+  refine sum_mem fun b _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, ?_, rfl⟩)
+  exact (Finset.sum_le_sum fun j _ => Nat.sub_le _ _).trans hβ
+
+end Shift
+
+/-! ### The converse inclusion of (8.32) -/
+
+section Converse
+
+/-- The exponent of the image of the monomial `tᵃ xᵝ` under `t ↦ t²`: the time exponent doubled. -/
+private def doubleTimeExponent_cg (m : Option (Fin d) →₀ ℕ) : Option (Fin d) →₀ ℕ :=
+  m + Finsupp.single none (m none)
+
+private theorem doubleTimeExponent_apply_none_cg (m : Option (Fin d) →₀ ℕ) :
+    doubleTimeExponent_cg m none = m none + m none := by
+  simp [doubleTimeExponent_cg]
+
+private theorem doubleTimeExponent_apply_some_cg (m : Option (Fin d) →₀ ℕ) (j : Fin d) :
+    doubleTimeExponent_cg m (some j) = m (some j) := by
+  simp [doubleTimeExponent_cg]
+
+private theorem doubleTimeExponent_injective_cg :
+    Function.Injective (doubleTimeExponent_cg (d := d)) := by
+  intro m n h
+  have hn : m none = n none := by
+    have h' := congrArg (fun e => e none) h
+    simp only [doubleTimeExponent_apply_none_cg] at h'
+    omega
+  ext i
+  cases i with
+  | none => exact hn
+  | some j =>
+    have h' := congrArg (fun e => e (some j)) h
+    simpa only [doubleTimeExponent_apply_some_cg] using h'
+
+private theorem doubleTimeExponent_add_cg (m n : Option (Fin d) →₀ ℕ) :
+    doubleTimeExponent_cg (m + n) = doubleTimeExponent_cg m + doubleTimeExponent_cg n := by
+  ext i
+  rcases i with _ | j
+  · simp only [Finsupp.add_apply, doubleTimeExponent_apply_none_cg]
+    omega
+  · simp only [Finsupp.add_apply, doubleTimeExponent_apply_some_cg]
+
+private theorem bind₁_parabolicSubstitution_monomial_cg (m : Option (Fin d) →₀ ℕ) (c : ℝ) :
+    MvPolynomial.bind₁ (parabolicSubstitution d) (MvPolynomial.monomial m c) =
+      MvPolynomial.monomial (doubleTimeExponent_cg m) c := by
+  induction m using Finsupp.induction generalizing c with
+  | zero =>
+    have h0 : doubleTimeExponent_cg (0 : Option (Fin d) →₀ ℕ) = 0 := by
+      ext i
+      cases i <;> simp [doubleTimeExponent_apply_none_cg, doubleTimeExponent_apply_some_cg]
+    rw [h0, ← MvPolynomial.C_apply, MvPolynomial.bind₁_C_right]
+  | single_add a b f _ _ ih =>
+    have hsplit : MvPolynomial.monomial (Finsupp.single a b + f) c =
+        MvPolynomial.X a ^ b * MvPolynomial.monomial f c := by
+      rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.monomial_mul_monomial, one_mul]
+    have hsingle : parabolicSubstitution d a ^ b =
+        MvPolynomial.monomial (doubleTimeExponent_cg (Finsupp.single a b)) (1 : ℝ) := by
+      cases a with
+      | none =>
+        have he : doubleTimeExponent_cg (Finsupp.single (none : Option (Fin d)) b) =
+            Finsupp.single none (2 * b) := by
+          ext i
+          rcases i with _ | j
+          · rw [doubleTimeExponent_apply_none_cg]
+            simp only [Finsupp.single_eq_same]
+            omega
+          · rw [doubleTimeExponent_apply_some_cg]
+            simp
+        rw [show parabolicSubstitution d none = MvPolynomial.X none ^ 2 from rfl, ← pow_mul,
+          MvPolynomial.X_pow_eq_monomial, he]
+      | some j =>
+        have he : doubleTimeExponent_cg (Finsupp.single (some j) b) =
+            Finsupp.single (some j) b := by
+          ext i
+          rcases i with _ | l
+          · rw [doubleTimeExponent_apply_none_cg]
+            simp
+          · rw [doubleTimeExponent_apply_some_cg]
+        rw [show parabolicSubstitution d (some j) = MvPolynomial.X (some j) from rfl,
+          MvPolynomial.X_pow_eq_monomial, he]
+    rw [hsplit, map_mul, map_pow, MvPolynomial.bind₁_X_right, ih, doubleTimeExponent_add_cg,
+      hsingle, MvPolynomial.monomial_mul_monomial, one_mul]
+
+private theorem coeff_bind₁_parabolicSubstitution_cg (P : MvPolynomial (Option (Fin d)) ℝ)
+    (m : Option (Fin d) →₀ ℕ) :
+    (MvPolynomial.bind₁ (parabolicSubstitution d) P).coeff (doubleTimeExponent_cg m) =
+      P.coeff m := by
+  classical
+  conv_lhs => rw [P.as_sum]
+  rw [map_sum, MvPolynomial.coeff_sum]
+  simp_rw [bind₁_parabolicSubstitution_monomial_cg, MvPolynomial.coeff_monomial,
+    doubleTimeExponent_injective_cg.eq_iff]
+  rw [Finset.sum_ite_eq']
+  split_ifs with h
+  · rfl
+  · exact (MvPolynomial.notMem_support_iff.mp h).symm
+
+/-- A monomial `tᵃ xᵝ` of a polynomial has `|β| + 2a ≤` its parabolic degree. -/
+private theorem sum_add_le_parabolicDegree_cg {P : MvPolynomial (Option (Fin d)) ℝ}
+    {m : Option (Fin d) →₀ ℕ} (hm : m ∈ P.support) :
+    (m.sum fun _ e => e) + m none ≤ parabolicDegree P := by
+  have hmem : doubleTimeExponent_cg m ∈
+      (MvPolynomial.bind₁ (parabolicSubstitution d) P).support := by
+    rw [MvPolynomial.mem_support_iff, coeff_bind₁_parabolicSubstitution_cg]
+    exact MvPolynomial.mem_support_iff.mp hm
+  have hs : ((doubleTimeExponent_cg m).sum fun _ e => e) = (m.sum fun _ e => e) + m none := by
+    unfold doubleTimeExponent_cg
+    rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl]
+  rw [← hs]
+  exact MvPolynomial.le_totalDegree hmem
+
+
+/-- A monomial `tᵃ xᵝ` of a polynomial of parabolic degree at most `k` has `|β| ≤ k`. -/
+private theorem sum_some_le_cg {P : MvPolynomial (Option (Fin d)) ℝ} {k : ℕ}
+    (hP : parabolicDegree P ≤ k) {m : Option (Fin d) →₀ ℕ} (hm : m ∈ P.support) :
+    ∑ j, m (some j) ≤ k := by
+  refine le_trans ?_ ((sum_add_le_parabolicDegree_cg hm).trans hP)
+  have h : (m.sum fun _ e => e) = ∑ i, m i := Finsupp.sum_fintype _ _ (fun _ => rfl)
+  rw [h, Fintype.sum_option]
+  omega
+
+/-- **(8.32), converse inclusion** (AKM.txt 19701–19719). Let `w` be a heat polynomial of
+parabolic degree at most `k` and write its datum at time `-T`, `T = 1`, as `∑_β c_β x^β`,
+`|β| ≤ k`. The solution of the heat equation with datum `x^β` at time `-T` is
+`β! ∏ⱼ v_{βⱼ}(t + T, xⱼ)`: this is the heat-kernel formula (`heatKernel_monomial_eq`,
+`integral_heatKernel_monomial`, with the Gaussian moments `integral_pow_mul_exp_neg_sq_div_four`),
+and it is a heat polynomial with that datum (`heatPolynomialProduct_mem_caloricPolys`,
+`v_n(0, s) = sⁿ/n!`). So `w` coincides with `∑_β c_β β! ∏ⱼ v_{βⱼ}(t + T, xⱼ)` (filled gap:
+uniqueness for polynomials, `eq_zero_of_mem_caloricPolys_of_slice`), which lies in the span of
+the products (filled gap: `v_n(t + T, s) = ∑_b T^b/b! v_{n-2b}(t, s)`,
+`heatPolynomialProduct_shift_mem_span`). -/
+theorem caloricPolys_subset_heatSpan (d k : ℕ) :
+    caloricPolys (1 : Mat d) k ⊆
+      ((Submodule.span ℝ {f : Vec d × ℝ → ℝ | ∃ β : Fin d → ℕ, ∑ j, β j ≤ k ∧
+        f = heatPolynomialProduct β}) : Set (Vec d × ℝ → ℝ)) := by
+  intro p hp
+  obtain ⟨P, hP, hPe⟩ := hp.1
+  set c : (Option (Fin d) →₀ ℕ) → ℝ := fun m =>
+    P.coeff m * (-1) ^ (m none) * ∏ j, ((m (some j)).factorial : ℝ) with hc
+  set h : Vec d × ℝ → ℝ := ∑ m ∈ P.support,
+    c m • fun z => heatPolynomialProduct (fun j => m (some j)) (z.1, z.2 + 1) with hh
+  have hhS : h ∈ Submodule.span ℝ {f : Vec d × ℝ → ℝ | ∃ β : Fin d → ℕ, ∑ j, β j ≤ k ∧
+      f = heatPolynomialProduct β} :=
+    sum_mem fun m hm => Submodule.smul_mem _ _
+      (heatPolynomialProduct_shift_mem_span _ (sum_some_le_cg hP hm) 1)
+  have hhC : h ∈ caloricPolys (1 : Mat d) k := heatSpan_subset_caloricPolys d k hhS
+  have hdat : ∀ x : Vec d, p (x, -1) - h (x, -1) = 0 := by
+    intro x
+    rw [sub_eq_zero, hPe, evalSpaceTime, MvPolynomial.eval_eq', hh, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    simp only [Pi.smul_apply, smul_eq_mul, hc, neg_add_cancel, heatPolynomialProduct,
+      heatPolynomialOneDim_zero_time_cg, Fintype.prod_option, Option.elim_none, Option.elim_some]
+    rw [mul_assoc, mul_assoc, ← Finset.prod_mul_distrib]
+    congr 2
+    refine Finset.prod_congr rfl fun j _ => ?_
+    field_simp
+  have hzero := eq_zero_of_mem_caloricPolys_of_slice (sub_mem_caloricPolys hp hhC) hdat
+  have hph : p = h := funext fun z => sub_eq_zero.mp (hzero z)
+  rw [hph]
+  exact hhS
+
+/-- **(8.32)**: the heat polynomials of parabolic degree at most `k` are the span of the products
+`∏ⱼ v_{βⱼ}(t, xⱼ)`, `β₁ + … + β_d ≤ k`. -/
+theorem caloricPolys_heatSpan (d k : ℕ) : caloricPolys_heatSpan_statement d k :=
+  Set.Subset.antisymm (caloricPolys_subset_heatSpan d k) (heatSpan_subset_caloricPolys d k)
+
+end Converse
 
 end QSH
