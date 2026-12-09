@@ -5,6 +5,7 @@ import PDEFoundation.Sobolev.H1.ZeroBoundaryCutoff
 import PDEFoundation.Sobolev.H1.Product
 import PDEFoundation.Sobolev.Cutoff.Ball
 import PDEFoundation.Measure.BallVolume
+import PDEFoundation.Sobolev.Inequalities.ZeroBoundaryBall
 
 /-!
 # The interior Caccioppoli inequality
@@ -15,11 +16,13 @@ Appendix C, Lemma C.2: if `h ∈ H^{-1}(B_r)` and `u ∈ H¹(B_r)` solve `-∇·
 
 The right-hand side is `h = f + ∇·F` with `f ∈ L²(B_r)`, `F ∈ L²(B_r; ℝ^d)` (every element of
 `H^{-1}(B_r)` has this form), the equation is `∇·(a∇u + F) = -f` weakly, and `‖h‖_{H̲^{-1}(B_r)}` is
-`negativeSobolevOneNorm 2`. The proof is the book's: test the equation with `φ² (u - (u)_{B_r})`
-for a cutoff `φ` of `B_{r/2}` in `B_r` with `|∇φ| ≤ 64/r`, bound the cross term by Young's
-inequality, the pairing with `h` by `‖h‖_{H̲^{-1}} ‖φ² (u - (u)_{B_r})‖_{H̲¹}`
-(`abs_integral_pairing_le_of_h10`), and absorb. The theorem is stated for balls with an arbitrary
-center; `lemma_C_2` is the book's case of the centered ball `B_r`.
+`negativeSobolevOneNorm 2`. The proof follows the printed proof: test the equation with
+`φ² (u - (u)_{B_r})` for a cutoff `φ` of `B_{r/2}` in `B_r` with `|∇φ| ≤ 64/r`, bound the pairing
+with `h` by `‖h‖_{H̲^{-1}} ‖φ² (u - (u)_{B_r})‖_{H̲¹}` (`abs_integral_pairing_le_of_h10`), the
+`H̲¹` norm by `C ‖∇(φ² (u - (u)_{B_r}))‖_{L̲²}` by the Poincaré inequality in `H¹₀(B_r)`
+(`eLpMeanNormOn_le_of_h10_ball`) and then by `(C/r) ‖u - (u)_{B_r}‖_{L̲²} + C ‖φ∇u‖_{L̲²}` by
+(C.5), bound the cross term by Young's inequality, and absorb. The theorem is stated for balls
+with an arbitrary center; `lemma_C_2` is the book's case of the centered ball `B_r`.
 -/
 
 open MeasureTheory Filter
@@ -109,6 +112,60 @@ theorem sq_apply_le_vecNormSq (v : Vec d) (i : Fin d) : v i ^ 2 ≤ PDE.vecNormS
   exact Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg _)
     (Finset.mem_univ i)
 
+/-- The normalized `L²` norm of an `L²(U)` function: `‖ψ‖_{L̲²(U)} = (⨍_U ψ²)^{1/2}`. -/
+theorem eLpMeanNormOn_two_eq_ofReal_sqrt {U : Set (Vec d)} (hU0 : volume U ≠ 0)
+    {ψ : Vec d → ℝ} (hψ : MemLp ψ 2 (volume.restrict U)) :
+    PDE.eLpMeanNormOn U 2 ψ = ENNReal.ofReal (Real.sqrt (⨍ x in U, ψ x ^ 2 ∂volume)) := by
+  set μ := PDE.normalizedVolumeOn U with hμ
+  have hac : μ ≪ volume.restrict U := Measure.smul_absolutelyContinuous
+  have hGμ : Integrable (fun x => ψ x ^ 2) μ :=
+    PDE.integrable_normalizedVolumeOn_of_integrableOn hψ.integrable_sq (pos_iff_ne_zero.mpr hU0)
+  have hmem : MemLp ψ 2 μ :=
+    (memLp_two_iff_integrable_sq (hψ.aestronglyMeasurable.mono_ac hac)).2 hGμ
+  have havg : ⨍ x in U, ψ x ^ 2 ∂volume = ∫ x, ψ x ^ 2 ∂μ := by
+    rw [hμ, PDE.integral_normalizedVolumeOn_eq_integralAverage, PDE.integralAverage,
+      setAverage_eq, smul_eq_mul, measureReal_def]
+  rw [PDE.eLpMeanNormOn, ← hμ, hmem.eLpNorm_eq_integral_rpow_norm two_ne_zero
+    ENNReal.ofNat_ne_top]
+  have hnorm : (fun x => ‖ψ x‖ ^ (ENNReal.toReal 2)) = fun x => ψ x ^ 2 := by
+    funext x
+    rw [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs]
+  rw [havg, Real.sqrt_eq_rpow, hnorm, ENNReal.toReal_ofNat]
+  try simp only [one_div]
+
+/-- The Poincaré inequality in `H¹₀(B_r(z))` (the elliptic library's zero-boundary Poincaré
+inequality on balls), for a set given as the ball. -/
+private theorem setIntegral_sq_le_of_h10_ball {z : Vec d} {r : ℝ} (hr : 0 < r) {U : Set (Vec d)}
+    (hU : U = PDE.euclideanBall z r) (v : PDE.H10Function U) (i : Fin d) :
+    ∫ x in U, v.toH1Function.toFun x ^ 2 ≤
+      (2 * r) ^ 2 * ∫ x in U, v.toH1Function.grad x i ^ 2 := by
+  subst hU
+  exact PDE.h10_setIntegral_sq_le_four_mul_radius_sq_setIntegral_sq_grad_coord_on_euclideanBall
+    hr v i
+
+/-- **The Poincaré inequality in `H¹₀(B_r(z))`, normalized**:
+`‖v‖_{L̲²(B_r(z))} ≤ 2r ‖∂ᵢv‖_{L̲²(B_r(z))}`. -/
+theorem eLpMeanNormOn_le_of_h10_ball {z : Vec d} {r : ℝ} (hr : 0 < r)
+    (v : PDE.H10Function (ball z r)) (i : Fin d) :
+    (PDE.eLpMeanNormOn (ball z r) 2 v.toH1Function.toFun).toReal ≤
+      2 * r * (PDE.eLpMeanNormOn (ball z r) 2 (fun x => v.toH1Function.grad x i)).toReal := by
+  have hU0 : volume (ball z r) ≠ 0 := by
+    rw [ball_eq_euclideanBall z hr]
+    exact (PDE.volume_euclideanBall_pos z hr).ne'
+  have hP := setIntegral_sq_le_of_h10_ball hr (ball_eq_euclideanBall z hr) v i
+  rw [eLpMeanNormOn_two_eq_ofReal_sqrt hU0 v.toH1Function.memL2,
+    eLpMeanNormOn_two_eq_ofReal_sqrt hU0 (v.toH1Function.gradMemL2 i),
+    ENNReal.toReal_ofReal (Real.sqrt_nonneg _), ENNReal.toReal_ofReal (Real.sqrt_nonneg _)]
+  calc Real.sqrt (⨍ x in ball z r, v.toH1Function.toFun x ^ 2 ∂volume)
+      ≤ Real.sqrt ((2 * r) ^ 2 * ⨍ x in ball z r, v.toH1Function.grad x i ^ 2 ∂volume) := by
+        refine Real.sqrt_le_sqrt ?_
+        rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul]
+        have := mul_le_mul_of_nonneg_left hP (inv_nonneg.mpr (measureReal_nonneg (μ := volume)
+          (s := ball z r)))
+        linarith
+    _ = 2 * r * Real.sqrt (⨍ x in ball z r, v.toH1Function.grad x i ^ 2 ∂volume) := by
+        rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
+
 /-- The test function `φ (φ (u - c)) ∈ H¹₀(U)` of the Caccioppoli inequality and its gradient. -/
 theorem exists_h10_cutoff_sq_test {U : Set (Vec d)} (hU : PDE.IsOpenBoundedConvexDomain U)
     (u : PDE.H1Function U) (c : ℝ) {φ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ)
@@ -189,7 +246,8 @@ theorem interiorCaccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   have hω : 0 < ω := hωdef ▸ PDE.volume_euclideanBall_toReal_pos 0 one_pos
   obtain ⟨c₁, hc₁def⟩ : ∃ c₁, c₁ = ω ^ (-(1 : ℝ) / d) := ⟨_, rfl⟩
   have hc₁ : 0 ≤ c₁ := hc₁def ▸ Real.rpow_nonneg hω.le _
-  obtain ⟨M, hMdef⟩ : ∃ M, M = 2 * c₁ + 256 * d + 2 * d ^ 2 + 16384 * Λ := ⟨_, rfl⟩
+  obtain ⟨M, hMdef⟩ : ∃ M, M = 2 * 0 + 256 * (2 * c₁ + d) + 2 * (2 * c₁ + d) ^ 2 + 16384 * Λ :=
+    ⟨_, rfl⟩
   have hM : 0 < M := by rw [hMdef]; positivity
   have hCpos : 0 < Real.sqrt (2 ^ d * (2 * M)) := Real.sqrt_pos.mpr (by positivity)
   refine ⟨Real.sqrt (2 ^ d * (2 * M)), hCpos, ?_⟩
@@ -365,19 +423,10 @@ theorem interiorCaccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   have hxx2 : xx ^ 2 = (volume.real (ball z r))⁻¹ * I := by
     rw [hxxdef]
     exact Real.sq_sqrt (mul_nonneg (inv_nonneg.mpr measureReal_nonneg) hI0)
-  have hvmeas : AEStronglyMeasurable (fun x => v.toH1Function x) (volume.restrict (ball z r)) :=
-    v.toH1Function.memL2.aestronglyMeasurable
-  -- the H¹ norm of the test
-  have hT0 : (PDE.eLpMeanNormOn (ball z r) 2 v.toH1Function.toFun).toReal ≤ y := by
-    have hpt0 : ∀ x, (v.toH1Function x) ^ 2 ≤ (u x - c) ^ 2 := by
-      intro x
-      rw [hvfun x, show φ x * (φ x * (u x - c)) = (φ x * φ x) * (u x - c) by ring, mul_pow]
-      have h2 : (φ x * φ x) ^ 2 ≤ 1 :=
-        pow_le_one₀ (mul_nonneg (hφ0 x) (hφ0 x)) ((mul_le_of_le_one_left (hφ0 x) (hφ1 x)).trans (hφ1 x))
-      exact mul_le_of_le_one_left (sq_nonneg _) h2
-    have h := eLpMeanNormOn_two_le_ofReal_sqrt hU0 hvmeas hw_int (Eventually.of_forall hpt0)
-    rw [show Real.sqrt (⨍ x in ball z r, (u x - c) ^ 2 ∂volume) = y from hydef.symm] at h
-    exact ENNReal.toReal_le_of_le_ofReal hy0 h
+  -- the `H̲¹` norm of the test: the Poincaré inequality, then (C.5)
+  have hT0 : (PDE.eLpMeanNormOn (ball z r) 2 v.toH1Function.toFun).toReal ≤
+      2 * r * (PDE.eLpMeanNormOn (ball z r) 2 (fun x => v.toH1Function.grad x ⟨0, hd⟩)).toReal :=
+    eLpMeanNormOn_le_of_h10_ball hr v ⟨0, hd⟩
   have hTi : ∀ i : Fin d,
       (PDE.eLpMeanNormOn (ball z r) 2 (fun x => v.toH1Function.grad x i)).toReal ≤
         xx + 2 * K * y := by
@@ -432,13 +481,18 @@ theorem interiorCaccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
       exact (eLpNorm_add_le (by norm_num)).trans (add_le_add h1 h2)
     rw [← ENNReal.ofReal_add hxx0 (by positivity)] at hsum
     exact ENNReal.toReal_le_of_le_ofReal (by positivity) hsum
-  have hT : h10TestNorm (ball z r) v ≤ c₁ / r * y + d * (xx + 2 * K * y) := by
+  have hT : h10TestNorm (ball z r) v ≤ 0 / r * y + (2 * c₁ + d) * (xx + 2 * K * y) := by
     unfold h10TestNorm
     rw [hρ]
     have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hTi i
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
     have hc₁r : 0 ≤ c₁ / r := by positivity
-    have := mul_le_mul_of_nonneg_left hT0 hc₁r
+    have h0 := mul_le_mul_of_nonneg_left (hT0.trans
+      (mul_le_mul_of_nonneg_left (hTi ⟨0, hd⟩) (by positivity))) hc₁r
+    have e : c₁ / r * (2 * r * (xx + 2 * K * y)) = 2 * c₁ * (xx + 2 * K * y) := by
+      field_simp
+    rw [e] at h0
+    rw [zero_div, zero_mul, zero_add]
     linarith
   -- the normalized energy bound
   obtain ⟨Y, hYdef⟩ : ∃ Y, Y = r⁻¹ * y := ⟨_, rfl⟩
@@ -456,7 +510,7 @@ theorem interiorCaccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     rw [hy2]
     have := mul_le_mul_of_nonneg_left hJW (inv_nonneg.mpr hUpos.le)
     linarith
-  have hi := caccioppoli_absorb hr hH0 hY0 hc₁ (by linarith) (Nat.cast_nonneg d) hK hyY
+  have hi := caccioppoli_absorb hr hH0 hY0 le_rfl (by linarith) (by positivity) hK hyY
     hmain hj hT
   rw [← hMdef] at hi
   -- from `B_{r/2}(z)` to the weighted energy on `B_r(z)`
@@ -507,7 +561,8 @@ C.2, the printed route (the H¹ norm of φ² u by the Poincaré inequality (φ²
 
 **Lemma C.2 (interior Caccioppoli inequality).** Fix `r > 0`. If `h = f + ∇·F ∈ H^{-1}(B_r)`
 and `u ∈ H¹(B_r)` satisfy `-∇·(a∇u) = h` in `B_r`, then
-`‖∇u‖_{L̲²(B_{r/2})} ≤ C (r^{-1} ‖u - (u)_{B_r}‖_{L̲²(B_r)} + ‖h‖_{H̲^{-1}(B_r)})` with `C(d, Λ)`. -/
+`‖∇u‖_{L̲²(B_{r/2})} ≤ C (r^{-1} ‖u - (u)_{B_r}‖_{L̲²(B_r)} + ‖h‖_{H̲^{-1}(B_r)})`
+with `C(d, Λ)`. -/
 theorem lemma_C_2 {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (r : ℝ), 0 < r → ∀ (a : CoefficientField d Λ)
       (u : Vec d → ℝ) (g : Vec d → Vec d) (f : Vec d → ℝ) (F : Vec d → Vec d),
