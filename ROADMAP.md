@@ -51,7 +51,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 1.1 | Basic properties of μ | proved for bounded sets of positive measure (`lemma_1_1`: the matrix `a(U)` of (1.9)–(1.10), `coarseMatrix`; the subadditivity (1.11) for partitions by disjoint open sets; the existence, uniqueness and first variation (1.12) of the minimizer; the quadratic response (1.13)); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 1.1 | Basic properties of μ | proved for bounded sets of positive measure (`lemma_1_1`: the matrix `a(U)` of (1.9)–(1.10), `coarseMatrix`; the subadditivity (1.11) for partitions by disjoint open sets; the existence, uniqueness and first variation (1.12) of the minimizer; the quadratic response (1.13)); see CORRESPONDENCE.md — printed route; FORM F-1.1-aU (DEVIATIONS.md) |
 
 ### 1.3 Convergence of the Subadditive Quantity, module `Ch01/Sec03ConvergenceOfSubadditiveQuantity.lean` (proofs in `Ch01/Sec03/ParallelogramQuadratic.lean`, `Ch01/Sec03/SubadditiveLimit.lean`, `Ch01/Sec03/DirichletEnergyCorrectorBounds.lean`, `Ch01/Sec03/LocalMeasurability.lean`, `Ch01/Sec03/TriadicPartition.lean`, `Ch01/Sec03/Proposition17.lean`, `Ch01/Sec03/MinimizerOscillation.lean` and `Ch01/Sec03/Proposition18.lean`)
 
