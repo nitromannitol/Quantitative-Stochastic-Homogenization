@@ -21,8 +21,9 @@ For the solution `u(t, x) = -∫ g(y) · ∇_yP(t, x, y) dy` of (9.1) (`semigrou
 Library pieces: `hasWeakGradient_superposition_local` (weak gradient of a superposition, with
 integrability on compact sets only; Fubini against each test function),
 `lintegral_gradY_fst_lt_top` (from (E.8): `∫_z ∫_{x ∈ S} |∇_yP(s, z, x)| dx dz < ∞` for compact
-`S`), `hasWeakGradient_green_superposition`, `measurable_semigroupSolution` (joint measurability
-of `u` in `(a, t, x)`; `g` is jointly measurable in `(a, y)` as a stationary random field).
+`S`), `hasWeakGradient_green_superposition`, `measurable_semigroupSolution_joint` (joint
+measurability of `u` in `(a, t, x)`; `g` is jointly measurable in `(a, y)` as a stationary
+random field).
 -/
 
 open MeasureTheory Set Filter
@@ -338,7 +339,7 @@ private theorem measurable_dot {X : Type*} [MeasurableSpace X] {f h : X → Vec 
 
 /-- **`u` is measurable in `(a, t, x)`**: `g` is jointly measurable in `(a, y)` (a stationary
 random field) and `∇_yP` in `(a, t, x, y)`. -/
-theorem measurable_semigroupSolution {P : Measure (CoefficientField d Λ)}
+theorem measurable_semigroupSolution_joint {P : Measure (CoefficientField d Λ)}
     {g : CoefficientField d Λ → Vec d → Vec d} {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
     {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
     (hD : IsSemigroupDecayData P g G DxG DyG) :
@@ -361,7 +362,7 @@ theorem measurable_semigroupGradient {P : Measure (CoefficientField d Λ)}
     (hD : IsSemigroupDecayData P g G DxG DyG) :
     Measurable (fun p : CoefficientField d Λ × ℝ × Vec d =>
       semigroupGradient g DyG p.1 p.2.1 p.2.2) := by
-  have hu := measurable_semigroupSolution hD
+  have hu := measurable_semigroupSolution_joint hD
   refine measurable_pi_iff.2 fun i => ?_
   have hU : Measurable (fun q : (CoefficientField d Λ × ℝ × Vec d) × Vec d =>
       semigroupSolution g DyG q.1.1 (q.1.2.1 / 2) q.2) :=
@@ -394,7 +395,7 @@ theorem isSolutionGradient_semigroupGradient (hE1 : propositionE1_statement d Λ
       semigroupSolution g DyG a t x = ∫ z, G a (t - s) x z * semigroupSolution g DyG a s z) :
     IsSolutionGradient (semigroupSolution g DyG) (semigroupGradient g DyG) := by
   have hDm := measurable_semigroupGradient hD
-  have hum := measurable_semigroupSolution hD
+  have hum := measurable_semigroupSolution_joint hD
   refine ⟨fun a => ⟨hDm.comp (measurable_const.prodMk (measurable_snd.prodMk measurable_fst)),
     fun t ht => ?_⟩, hDm⟩
   rcases Nat.eq_zero_or_pos d with rfl | hd
