@@ -1728,6 +1728,21 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   as the book remarks, its left-hand side is that of (D.5) by Tonelli's theorem. The case `q ≠ 2`
   of (D.3) (Stein's argument with the maximal function and the Marcinkiewicz interpolation theorem)
   is not formalized.
+- **Proposition D.2, (D.8) for `q ∈ [4, ∞)`, Step 3** (`heatSquareFunction_lq_le_of_four_le`,
+  `AppD/HeatSquareHigh.lean`, `AppD/HeatSquareHighSteps.lean`), for smooth compactly supported `f`
+  and `k ≥ 1`. Status: route deviation, erratum D2-reverse. The proof follows the book's Step 3:
+  the comparison step (D.15) (`|∇^k v|²` is a smooth subsolution; comparison with the backward heat
+  kernel from `t/2`: `heatGradSq_le_half_average`), (D.13) by Fubini and `t = 2s`
+  (`lintegral_heatSquare_mul_le`), (D.14) by duality and density (`lintegral_rpow_le_of_dual`,
+  FILL), the energy identity for `t^k |∇w|² u` (`lintegral_energy_sum`), Hölder with
+  `1/q + 1/q + 1/p = 1`, `sup_t t^{k/2}|∇^k v| ≤ C Mf` by (D.9) and Lemma D.4, (D.8) at `p ∈ (1, 2]`
+  from Step 2 (`lintegral_heatCross_le`), (D.12) (`heatSquareFn_succ_sq_le`), Young's inequality
+  and induction on `k` (`heatSquareFn_succ_le`); the finiteness of the left side of (D.12) before
+  the absorption is a FILL (`lintegral_heatSquareFn_rpow_ne_top`). Erratum D2-reverse (approved by
+  lc-coord): the "reverse inequality" closing (D.13) (AKM.txt 29586–29597) is not given by the
+  printed reason (Young's inequality), since `Φ(t) ∗ g` depends on `t`; it is replaced by
+  `Φ(t) ∗ g ≤ C(d) Mg` ((D.9)), Hölder and Lemma D.4 (`lintegral_heatSmooth_mul_heatGradSq_le`),
+  so the second constant of (D.13) is `C(d, q) 2^k` and the factor of (D.12) changes accordingly.
 - **Proposition D.2, (D.4)** (`propositionD2_fractional`, `AppD/PropositionD2Fractional.lean`) is
   proved for `α = m + β`, `m ∈ ℕ`, `β ∈ (0, 1)`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`. The space
   `W^{α,q}(ℝ^d)` is given as `u ∈ W^{m,q}(ℝ^d)` with its weak derivatives `g l` along lists of

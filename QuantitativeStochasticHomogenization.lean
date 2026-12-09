@@ -1106,6 +1106,8 @@ import QuantitativeStochasticHomogenization.Frozen.NegativeSobolevCorrector
 import QuantitativeStochasticHomogenization.AppD.HeatSquareMaximal
 import QuantitativeStochasticHomogenization.AppD.HeatSquareLow
 import QuantitativeStochasticHomogenization.AppD.MarcinkiewiczInterpolation
+import QuantitativeStochasticHomogenization.AppD.HeatSquareHighSteps
+import QuantitativeStochasticHomogenization.AppD.HeatSquareHigh
 import QuantitativeStochasticHomogenization.AppD.PropositionD2Integer
 
 /-!
