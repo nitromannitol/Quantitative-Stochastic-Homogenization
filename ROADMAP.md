@@ -22,7 +22,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 10 | 1 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 5 |
-| | **Total** | **226** | **136** | **38** |
+| | **Total** | **226** | **137** | **38** |
 
 ## Front matter
 
@@ -88,7 +88,7 @@ No numbered result.
 | Lemma 2.1 |  | proved for bounded open convex sets (`lemma_2_1`: (2.9) with `dualityDefect`, the quantity `J` of (2.6), and `dualEnergy`, the quantity `μ*` of (2.1); the maximizer of (2.1) exists, `exists_isDualMaximizer`, and the maximizer of (2.9) is its difference with the minimizer of (1.7)); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 2.2 | Basic properties of J | proved for bounded open convex sets (`lemma_2_2`: the matrices `coarseDualMatrix` `a*(U)` and `coarseDualInvMatrix` `a*⁻¹(U)`, (2.11)–(2.17)); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
 | Theorem 2.4 |  | proved for `Λ > 1` and the Frobenius norm (`theorem_2_4`; the proof uses the first-order and flux correctors above a random scale, not Proposition 2.11, which the book uses; `X ≤ A + O₁(θ)` is `OsBound P (X - A) 1 θ`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
-| Lemma 2.7 |  | proved for bounded open convex sets (`lemma_2_7`, for the Frobenius norm); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 2.7 |  | proved for bounded open convex sets (`lemma_2_7`, for the Frobenius norm); see CORRESPONDENCE.md |
 
 ### 2.2 Quantitative Convergence of the Subadditive Quantities, module `Ch02/Sec02QuantitativeConvergence.lean` (proofs in `Ch02/Sec02/Proposition211.lean`, `Ch02/Sec02/Lemma212.lean`, `Ch02/Sec02/Definition214.lean`, `Ch02/Sec02/MaximizerAverage.lean`, `Ch02/Sec02/DualEnergyLocal.lean`, `Ch02/Sec02/DualEnergyTranslation.lean`, `Ch02/Sec02/AdditivityDefect.lean`, `Ch02/Sec02/SubcubeMeanGradient.lean`, `Ch02/Sec02/SubcubeVariance.lean`, `Ch02/Sec02/Lemma213.lean`, `Ch02/Sec02/MaximizerMeasurability.lean`, `Ch02/Sec02/PartitionMeanGradient.lean`, `Ch02/Sec02/SubcubeDeviation.lean`, `Ch02/Sec02/Lemma215.lean`, `Ch02/Sec02/CubeCaccioppoli.lean` and `Ch02/Sec02/Lemma216.lean`)
 
@@ -207,7 +207,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Lemma 4.19 | Multiscale Poincaré inequality, heat kernel version | proved (`lemma_4_19`, (4.72) for the heat extension `w(t) = Φ(t) ∗ f` of every `f` with `∫ Ψ_R f² < ∞`, `Ch04/Sec04/Lemma419.lean`; see CORRESPONDENCE.md) |
-| Lemma 4.20 |  | not started (for Lemma 4.21 it is replaced by the finite-ball observation (`finiteBallObservation_of_compactTests`) from the estimate with compact tests, a deterministic finite-ball estimate above a random radius with tests chosen for each law, which is proved from the first-order and flux correctors (`compactTestFiniteBall`); see CORRESPONDENCE.md) |
+| Lemma 4.20 |  | proved at the origin (`lemma_4_20`, modules `Ch04/Sec04/Lemma420.lean`, `Ch04/Sec04/Lemma420Steps.lean`; route deviations, errata L420-4.82 and E-4.20-scale; for Lemma 4.21 the finite-ball observation `finiteBallObservation_of_compactTests` remains the form used; see CORRESPONDENCE.md) |
 | Lemma 4.21 |  | proved, on the classes of laws with the linear estimate at an exponent above the construction exponent, with constants chosen before the law (`uniformLinearSlopeEstimates_holds`), and (5.85): the frozen statement E6 with no hypothesis (`localizedEnergy_holds`); the single-slope estimate from the excess decay of one slope in high contrast (`ballExcessDecay`), the observation of the smoothed correctors (`smoothedCorrectorObservation_of_gaussianGradient`) and the finite-ball observation (`slopeEstimateOnClass_of_linear_finiteBall`), the finite-ball observation from the estimate with compact tests (`finiteBallObservation_of_compactTests`, `compactTestFiniteBall`), and (5.85) from the single-slope estimate (`localizedEnergy_of_linearSlope`, `localizedEnergy_of_compactTests`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 4.22 |  | in progress: the deterministic form (`abs_J1Heat_sub_localizedJ1_le`, from the approximation property of Lemma 4.21 and (4.104)), and the stochastic bound as (5.85), the frozen statement E6 with no hypothesis (`localizedEnergy_holds`), for `s ∈ (1, 2)` and `d(1+δ)/2 < γ < d/s ∧ (d(1+δ)/2 + δ)`, with the construction exponent `α` chosen with the constants; the case where the construction exponent `α` lies strictly below the exponent `β` of `Fluc(s, β)`, with `β ≤ d/2`, `s ∈ (1, 2)` and `r ≥ 2`, for every localized family with the chosen constants and constants chosen before the law (`lemma_4_22`, module `Ch05/Sec04/Lemma422.lean`); the book's statement (`α = β`, every `s`) remains open; see CORRESPONDENCE.md |
 

@@ -1687,6 +1687,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 ## Lemma 4.21: the estimate with compact tests and the frozen statements (`Ch04/Sec04/CompactTest*.lean`, `Ch05/Sec04/FrozenProved.lean`)
 
 - Status: route deviation, rework pending (RW-4.21, DEVIATIONS.md).
+- **Lemma 4.20** (`Ch04/Sec04/Lemma420.lean`, `Lemma420Steps.lean`): `lemma_4_20`, at the origin, by the book's route (approved
+  in full, batch qa-142, 9 Dec 00:00Z; route audit qa-142 PASS). Route deviation, erratum L420-4.82: in (4.82) the inner variable
+  is split at `|z| = r/(2θ)`, the inner part bounded by the Gaussian tail of the heat kernel with (4.74), (4.79). The subscripts
+  `y,cr` and `y,δr` in (4.81)-(4.83) are typos for `y,σr`. Route deviation, erratum E-4.20-scale: the statement holds for
+  `r ≥ max(X_s, H(s, k, d, Λ))`; consumers fix `k` first. (4.73) is stated with `r^{-d}` on the right (implies the print for
+  `r ≥ 1`); `C`, `θ` independent of `σ`. The finite-ball observation below remains the form used by Lemma 4.21.
 - **Lemma 4.20 is replaced.** The proof of Lemma 4.20 in the book controls a solution on the
   intermediate ball by its truncated Gaussian observation through the higher-order Liouville theorem
   (Theorem 3.8 at order `k`), which is not formalized. The Lean proof uses instead the estimate with
@@ -2031,13 +2037,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   response (2.17) are stated with averages over `U`, the test functions ranging over
   `A(U) ∩ H¹(U)`; (2.13) and (2.14) are stated for every maximizer, componentwise.
   Status: route deviation, rework pending (RW-2.2, DEVIATIONS.md).
-- Lemma 2.7: for the Frobenius norm, with the supremum over the open ball `B₁` of
-  `J(U, p, āp)^{1/2}` (a set bounded above, which the statement includes) and `C = 3d²(32Λ)^{1/2}`.
-  The proof uses the completed square `J = ½ p·(a(U) - a*(U))p + ½ (q - a*(U)p)·a*⁻¹(U)(q - a*(U)p)`
-  at the points `¼eₖ` and, for `a(U)`, the bound of the entries of the nonnegative matrix
-  `a(U) - a*(U)` by the Cauchy–Schwarz inequality and `a(U) - a*(U) ≤ Λ`, in place of the book's
-  minimization in `p`.
-  Status: route deviation, rework pending (RW-2.7, DEVIATIONS.md).
+- Lemma 2.7 (`lemma_2_7`, Ch02/Sec01/Lemma27.lean): for the Frobenius norm, with the supremum over the open ball `B₁` of
+  `J(U, p, āp)^{1/2}` (a set bounded above, which the statement includes; (2.25) prints this supremum of `J^{1/2}`). The proof
+  follows the printed proof: the a*(U) half minimizes `q ↦ J(U,p,q)` at `q̂ = a*(U)p` (`dualityDefect_eq_completedSquare`); the
+  a(U) half minimizes `p ↦ J(U,p,q)` at `p̂ = a(U)⁻¹q` (`dualityDefect_eq_completedSquare_left`), its remainder `≥ 0` by (2.11)
+  (`dot_inv_coarseMatrix_le`).
+  Status: printed route (rework qa-0r18, route audit qa-204 PASS).
 
 ## Section 2.2: Lemma 2.12 and Definition 2.14, and the measurability of μ* (`Ch02/Sec02/Lemma212.lean`, `Ch02/Sec02/Definition214.lean`, `Ch02/Sec01/DualEnergyMeasurability.lean`)
 

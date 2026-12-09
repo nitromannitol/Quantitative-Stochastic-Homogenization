@@ -230,13 +230,7 @@ theorem dualityDefect_le_of_bounds [NeZero d] (a : CoefficientField d Λ) {U : S
   rw [hJ]
   nlinarith
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-2.7, the printed route (the a(U) half: the p-completed square J = (p - a(U)^{-1}q)·a(U)(p -
-a(U)^{-1}q)/2 + q·(a*^{-1} - a^{-1})q/2 at q = ā p) is replaced by: the diagonal of a(U) - a*(U)
-by the q-completed square, the off-diagonal entries by Cauchy–Schwarz for a nonnegative matrix,
-and a(U) - ā by the triangle inequality with the a* bound; the printed step is correct.
-
-**The matrices `a(U)` and `a*(U)` from `J(U, p, A p)`**, for any matrix `A`: if
+/-- **The matrices `a(U)` and `a*(U)` from `J(U, p, A p)`**, for any matrix `A`: if
 `J(U, p, A p) ≤ δ²` for every `p ∈ B₁`, then `|a(U) - A| + |a*(U) - A| ≤ 3 d² √(32 Λ) δ`, for the
 Frobenius norm. This is the bound of the proof of Lemma 2.7, which uses no property of `A`. -/
 theorem frobeniusNorm_sub_add_le_of_dualityDefect_le [NeZero d] (a : CoefficientField d Λ)
@@ -307,13 +301,7 @@ theorem frobeniusNorm_sub_add_le_of_dualityDefect_le [NeZero d] (a : Coefficient
       ≤ (d : ℝ) ^ 2 * (2 * c) + (d : ℝ) ^ 2 * c := add_le_add hĀ hB
     _ = 3 * (d : ℝ) ^ 2 * Real.sqrt (32 * Λ) * δ := by rw [hc]; ring
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-2.7, the printed route (the a(U) half: the p-completed square J = (p - a(U)^{-1}q)·a(U)(p -
-a(U)^{-1}q)/2 + q·(a*^{-1} - a^{-1})q/2 at q = ā p) is replaced by: the diagonal of a(U) - a*(U)
-by the q-completed square, the off-diagonal entries by Cauchy–Schwarz for a nonnegative matrix,
-and a(U) - ā by the triangle inequality with the a* bound; the printed step is correct.
-
-**Lemma 2.7.** There is `C(d, Λ) < ∞` such that, for every symmetric matrix `ā` with
+/-- **Lemma 2.7.** There is `C(d, Λ) < ∞` such that, for every symmetric matrix `ā` with
 `Id ≤ ā ≤ Λ Id` and every bounded open convex nonempty `U ⊆ ℝ^d`,
 `|a(U) - ā| + |a*(U) - ā| ≤ C sup_{p ∈ B₁} J(U, p, ā p)^{1/2}` (2.25), the supremum of a set bounded
 above, for the Frobenius norm. -/
