@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec05.Proposition412
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Lemma529Boundary
 import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatSemigroupAverages
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizationObjectivePair
+import QuantitativeStochasticHomogenization.AppA.OsNotationCountable
 
 /-!
 # Lemma 4.23: a weaker form of the fluctuation estimates
@@ -25,15 +26,16 @@ The proof follows the printed proof:
   `r := R^{β/α}` (4.111), the additivity (4.112), the decomposition of the heat average over the
   cells `y + [0, r^{1+δ})^d`, `y ∈ r^{1+δ} ℤ^d`, the induction hypothesis at the scale `r`,
   Lemma A.10 for each cell (`centeredOsBound_integral_indicator_heatKernel`) and Lemma A.12 for
-  their sum (colouring by residues modulo `8`), the bound
+  their sum over all the cells (colouring by residues modulo `8`; the countable family by finite
+  subsets and Fatou's lemma, as in `OsNotationCountable.lean`), the bound
   `∑ (∫ Φ 1_{cell})² ≤ C r^{d(1+δ)} R^{-d}`, and the exponent
   `r^{-β + d(1+δ)/2} R^{-d/2} = R^{-β-ε}` with `ε > 0` exactly when
-  `δ < (α - β)(d - 2β)/(β d)` (`lemma423Exponent`). The cells are those of a finite box; the
-  heat kernel mass outside the box is a Gaussian tail of size `O(R^{-β})`.
+  `δ < (α - β)(d - 2β)/(β d)` (`lemma423Exponent`).
 * the iteration of the step along `2^n R₀` (`exists_centeredOsBound_field_of_induction`).
 -/
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Filter
+open scoped Topology
 
 namespace QSH
 
@@ -190,22 +192,21 @@ noncomputable def lemma423CellConst (d : ℕ) : ℝ :=
 
 /-- **The induction step (4.110)**: if `A(R₁, C)` holds, then for `R ∈ (1, 2R₁]` with
 `R^{1-β/α} ≥ 2` and every `z`, with `r = R^{β/α}`,
-`J₁^{(δ)}(z, R) = 𝒪_s(A R^{-β} + K R^{-β} + K₁ C R^{-β-ε})`, where `K` does not depend on `C`. -/
-theorem exists_centeredOsBound_field_step (hs1 : 1 < s) (hs2 : s ≤ 2) (hB0 : 0 < B) {β : ℝ}
-    (hβ0 : 0 ≤ β) :
-    ∃ K : ℝ, 0 < K ∧ ∀ (P : Measure Ω) [IsProbabilityMeasure P], HasUnitRange P F →
-      Monotone F → ∀ (X : CenteredLocalFields P F s δ α B A) (R₁ C R : ℝ),
-      PointBound X β R₁ C → 0 < C → 0 < α → 0 < δ → β < α → R ≤ 2 * R₁ → 1 ≤ R →
-      2 ≤ R ^ (1 - β / α) → ∀ z : Vec d,
-      CenteredOsBound P (fun a => X.field R a z) s
-        (A * R ^ (-β) + K * R ^ (-β) +
-          lemma423CellConst d * C * R ^ (-β - lemma423Exponent d α β δ)) := by
+`J₁^{(δ)}(z, R) = 𝒪_s(A R^{-β} + K₁ C R^{-β-ε})`. The integral of (4.112) is decomposed over all
+the cells `z + r^{1+δ}(k + [-1/2, 1/2)^d)`, `k ∈ ℤ^d`, as printed; Lemma A.12 for this countable
+family is applied as in `OsNotationCountable.lean`: Lemma A.11 (with the colouring modulo `8`,
+`centeredOsBound_sum_of_colouring`) on the finite families of the cells of index `|k| ≤ N`, and
+the passage `N → ∞` by Fatou's lemma (`centeredOsBound_of_ae_tendsto`; fill: A.11 applied to
+possibly infinite classes, by finite subsets and Fatou). For each `a`, the partial sums converge
+to the integral by dominated convergence (`|J₁^{(δ)}| ≤ B`). -/
+theorem exists_centeredOsBound_field_step {β : ℝ} (hβ0 : 0 ≤ β) (P : Measure Ω)
+    [IsProbabilityMeasure P] (hF : HasUnitRange P F) (hmono : Monotone F)
+    (X : CenteredLocalFields P F s δ α B A) (R₁ C R : ℝ) (hA : PointBound X β R₁ C) (hC : 0 < C)
+    (hα0 : 0 < α) (hδ0 : 0 < δ) (hRR₁ : R ≤ 2 * R₁) (hR : 1 ≤ R)
+    (hR2 : 2 ≤ R ^ (1 - β / α)) (z : Vec d) :
+    CenteredOsBound P (fun a => X.field R a z) s
+      (A * R ^ (-β) + lemma423CellConst d * C * R ^ (-β - lemma423Exponent d α β δ)) := by
   classical
-  obtain ⟨C₀, hC₀, h₀⟩ := exists_centeredOsBound_of_abs_le hs1 hs2
-  obtain ⟨Ce, hCe, hexp⟩ := exists_exp_neg_rpow_le (c := 1 / 8) (κ := 2) (by norm_num)
-    (by norm_num) β
-  refine ⟨C₀ * (B * 2 ^ ((d : ℝ) / 2) * Ce), by positivity, ?_⟩
-  intro P _ hF hmono X R₁ C R hA hC hα0 hδ0 hβα hRR₁ hR hR2 z
   set κ : ℝ := β / α with hκdef
   set ε : ℝ := lemma423Exponent d α β δ with hεdef
   have hκ0 : 0 ≤ κ := div_nonneg hβ0 hα0.le
@@ -233,193 +234,188 @@ theorem exists_centeredOsBound_field_step (hs1 : 1 < s) (hs2 : s ≤ 2) (hB0 : 0
   have hL0 : 0 < L := by linarith
   -- the additivity (4.112)
   have hadd := X.additive r R hr1 hrR z
-  -- the cells of a box `|k| ≤ N` with `N L ≥ R²`
-  set N : ℕ := ⌈R ^ 2 / L⌉₊ with hNdef
-  have hNL : R ^ 2 ≤ N * L := by
-    have := Nat.le_ceil (R ^ 2 / L)
-    rwa [div_le_iff₀ hL0] at this
-  set T : Finset (LatticeIndex d) := latticeBox d N with hTdef
-  have hT : T.Nonempty := ⟨0, mem_latticeBox.mpr fun i => by simp⟩
   set m : LatticeIndex d → ℝ := fun k => ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y
     with hmdef
   set θ : ℝ := C * r ^ (-β) with hθdef
-  -- Lemma A.10 on each cell, from the induction hypothesis at the scale `r`
-  have hpiece : ∀ k, CenteredOsBound P (fun a => ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y *
-      X.field r a y) s (m k * θ) := fun k =>
-    centeredOsBound_integral_indicator_heatKernel (X.measurable r) (fun x => hA r hr1 hrR₁ x) z
-      hρ (measurableSet_cellAt z L k) (volume_cellAt_ne_zero z hL0 k)
-  -- Lemma A.12: the cells coloured by their residues modulo `8`
-  set U : LatticeIndex d → Set (Vec d) :=
-    fun k => euclideanThickening (r ^ (1 + δ)) (closedCube (z + L • latticeShift k) L) with hUdef
-  have hwm : ∀ k, Measurable ((cellAt z L k).indicator (heatKernel z ρ)) := fun k =>
-    (measurable_heatKernel_right z ρ).indicator (measurableSet_cellAt z L k)
-  have hwz : ∀ k y, y ∉ closedCube (z + L • latticeShift k) L →
-      (cellAt z L k).indicator (heatKernel z ρ) y = 0 := fun k y hy =>
-    Set.indicator_of_notMem (fun h => hy (cellAt_subset_closedCube z L k h)) _
-  have hloc : ∀ k, Measurable[F (U k)] (fun a => ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y *
-      X.field r a y) := fun k =>
-    measurable_integral_mul_local (X.isLocal r hr1 _ (measurableSet_closedCube _ _)) (hwm k)
-      (hwz k)
-  have : Nonempty T := hT.coe_sort
-  have hsum := centeredOsBound_sum_of_colouring hF hmono (ι := T) (κ := Fin d → ZMod 8)
-    (fun k => latticeResidue8 k.1) (U := fun k => U k.1)
-    (fun k => measurableSet_euclideanThickening _ _)
-    (fun k k' hkk hres => separatedByUnit_of_latticeResidue8 hL1 le_rfl
-      (fun h => hkk (Subtype.ext h)) hres)
-    (X := fun k a => ∫ y, (cellAt z L k.1).indicator (heatKernel z ρ) y * X.field r a y)
-    (θ := fun k => m k.1 * θ) (fun k => hloc k.1) (fun k => hpiece k.1)
-  have hcard : (Fintype.card (Fin d → ZMod 8) : ℝ) = 8 ^ d := by
-    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
-    push_cast
-    ring
-  have e : (fun a => ∑ k : T, ∫ y, (cellAt z L k.1).indicator (heatKernel z ρ) y *
-      X.field r a y) = fun a => ∑ k ∈ T, ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y *
-      X.field r a y :=
-    funext fun a => Finset.sum_coe_sort T
-      (fun k => ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y * X.field r a y)
-  have eθ : ∑ k : T, (m k.1 * θ) ^ 2 = ∑ k ∈ T, (m k * θ) ^ 2 :=
-    Finset.sum_coe_sort T (fun k => (m k * θ) ^ 2)
-  rw [hcard, e, eθ] at hsum
-  -- `∑ (∫ Φ 1_{cell})² ≤ C r^{d(1+δ)} R^{-d}`
-  set Mx : ℝ := (4 * Real.pi * ρ ^ 2) ^ (-(d : ℝ) / 2) with hMxdef
-  have hMx0 : 0 ≤ Mx := Real.rpow_nonneg (by positivity) _
-  have hm0 : ∀ k, 0 ≤ m k := fun k => integral_indicator_heatKernel_nonneg z ρ _
-  have hmle : ∀ k, m k ≤ Mx * L ^ d := by
-    intro k
-    have hct : volume (cellAt z L k) ≠ ⊤ :=
-      ne_top_of_le_ne_top (by rw [volume_closedCube _ hL0.le]; exact ENNReal.ofReal_ne_top)
-        (measure_mono (cellAt_subset_closedCube z L k))
-    exact (integral_indicator_heatKernel_le z hρ (measurableSet_cellAt z L k) hct).trans
-      (mul_le_mul_of_nonneg_left (volume_real_cellAt_le z hL0.le k) hMx0)
-  have hmsq : ∑ k ∈ T, m k ^ 2 ≤ Mx * L ^ d := by
-    calc ∑ k ∈ T, m k ^ 2 ≤ ∑ k ∈ T, Mx * L ^ d * m k :=
-          Finset.sum_le_sum fun k _ => by
-            rw [sq]; exact mul_le_mul_of_nonneg_right (hmle k) (hm0 k)
-      _ = Mx * L ^ d * ∑ k ∈ T, m k := by rw [Finset.mul_sum]
-      _ ≤ Mx * L ^ d * 1 := mul_le_mul_of_nonneg_left
-          (sum_integral_indicator_cellAt_le_one z hL0 hρ N) (by positivity)
-      _ = Mx * L ^ d := mul_one _
-  have hMxR : Mx ≤ (2 * Real.pi) ^ (-(d : ℝ) / 2) * R ^ (-(d : ℝ)) := by
-    have h2 : Mx ≤ (2 * Real.pi * R ^ 2) ^ (-(d : ℝ) / 2) :=
-      Real.rpow_le_rpow_of_nonpos (by positivity) (by nlinarith [Real.pi_pos])
-        (by have := Nat.cast_nonneg (α := ℝ) d; linarith)
-    have h3 : (2 * Real.pi * R ^ 2) ^ (-(d : ℝ) / 2) =
-        (2 * Real.pi) ^ (-(d : ℝ) / 2) * R ^ (-(d : ℝ)) := by
-      rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast R 2,
-        ← Real.rpow_mul hR0.le]
-      congr 2
-      push_cast
-      ring
-    rwa [h3] at h2
-  -- the exponent: `r^{-2β} L^d R^{-d} = (R^{-β-ε})²`
-  have hexpo : (r ^ (-β)) ^ 2 * L ^ d * R ^ (-(d : ℝ)) = (R ^ (-β - ε)) ^ 2 := by
-    have e1 : r ^ (-β) = R ^ (κ * -β) := by rw [hrdef, ← Real.rpow_mul hR0.le]
-    have e2 : L ^ d = R ^ (κ * (1 + δ) * d) := by
-      rw [hLdef, hrdef, ← Real.rpow_mul hR0.le, ← Real.rpow_natCast, ← Real.rpow_mul hR0.le]
-    rw [e1, e2, ← Real.rpow_natCast (R ^ (κ * -β)) 2, ← Real.rpow_natCast (R ^ (-β - ε)) 2,
-      ← Real.rpow_mul hR0.le, ← Real.rpow_mul hR0.le, ← Real.rpow_add hR0,
-      ← Real.rpow_add hR0]
-    congr 1
-    rw [hεdef, lemma423Exponent, ← hκdef]
-    push_cast
-    ring
   set K₁ : ℝ := lemma423CellConst d with hK₁def
   have hK₁0 : 0 ≤ K₁ := Real.sqrt_nonneg _
-  have hcells : Real.sqrt (2 * 8 ^ d) * Real.sqrt (∑ k ∈ T, (m k * θ) ^ 2) ≤
-      K₁ * C * R ^ (-β - ε) := by
-    rw [← Real.sqrt_mul (by positivity)]
-    have hθ2 : ∑ k ∈ T, (m k * θ) ^ 2 = θ ^ 2 * ∑ k ∈ T, m k ^ 2 := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun k _ => by ring
-    have hb : 2 * 8 ^ d * ∑ k ∈ T, (m k * θ) ^ 2 ≤ (K₁ * C * R ^ (-β - ε)) ^ 2 := by
-      have hK : K₁ ^ 2 = 2 * 8 ^ d * (2 * Real.pi) ^ (-(d : ℝ) / 2) := by
-        rw [hK₁def, lemma423CellConst, Real.sq_sqrt (by positivity)]
-      have hL : 0 ≤ L ^ d := by positivity
-      rw [hθ2, hθdef]
-      calc 2 * 8 ^ d * ((C * r ^ (-β)) ^ 2 * ∑ k ∈ T, m k ^ 2)
-          ≤ 2 * 8 ^ d * ((C * r ^ (-β)) ^ 2 *
-            ((2 * Real.pi) ^ (-(d : ℝ) / 2) * R ^ (-(d : ℝ)) * L ^ d)) := by
-            gcongr
-            exact hmsq.trans (mul_le_mul_of_nonneg_right hMxR hL)
-        _ = 2 * 8 ^ d * (2 * Real.pi) ^ (-(d : ℝ) / 2) * C ^ 2 *
-            ((r ^ (-β)) ^ 2 * L ^ d * R ^ (-(d : ℝ))) := by ring
-        _ = (K₁ * C * R ^ (-β - ε)) ^ 2 := by rw [hexpo, mul_pow, mul_pow, hK]
-    calc Real.sqrt (2 * 8 ^ d * ∑ k ∈ T, (m k * θ) ^ 2)
-        ≤ Real.sqrt ((K₁ * C * R ^ (-β - ε)) ^ 2) := Real.sqrt_le_sqrt hb
-      _ = K₁ * C * R ^ (-β - ε) :=
-          Real.sqrt_sq (mul_nonneg (mul_nonneg hK₁0 hC.le) (Real.rpow_nonneg hR0.le _))
-  have hcellsum := hsum.mono_scale hcells
-  -- the Gaussian tail outside the box
-  set S : Set (Vec d) := (boxAt z L N)ᶜ with hSdef
-  have hSm : MeasurableSet S := (measurableSet_boxAt z hL0 N).compl
-  have hfarS : ∀ y ∈ S, (N : ℝ) * L ≤ euclideanNorm (y - z) := by
-    intro y hy
-    obtain ⟨i, hi⟩ := exists_le_abs_of_cellIndex_notMem hL0 hy
-    have h1 : |(y - z) i| ≤ euclideanNorm (y - z) := abs_apply_le_euclideanNorm' (y - z) i
-    nlinarith
-  have hΦi : Integrable (S.indicator (heatKernel z ρ)) :=
-    (integrable_heatKernel z hρ).indicator hSm
-  have hΦm : Measurable (S.indicator (heatKernel z ρ)) :=
-    (measurable_heatKernel_right z ρ).indicator hSm
-  set b : ℝ := B * (2 ^ ((d : ℝ) / 2) * Real.exp (-(((N : ℝ) * L) ^ 2 / (8 * ρ ^ 2))))
-    with hbdef
-  have hb : 0 < b := by positivity
-  have hfarB : ∀ a, |∫ y, S.indicator (heatKernel z ρ) y * X.field r a y| ≤ b := by
+  -- the partial sums over the cells `|k| ≤ N`: Lemmas A.10 and A.12 (finite form)
+  have hpartial : ∀ N : ℕ, CenteredOsBound P (fun a => ∑ k ∈ latticeBox d N,
+      ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y * X.field r a y) s
+      (K₁ * C * R ^ (-β - ε)) := by
+    intro N
+    set T : Finset (LatticeIndex d) := latticeBox d N with hTdef
+    have hT : T.Nonempty := ⟨0, mem_latticeBox.mpr fun i => by simp⟩
+    -- Lemma A.10 on each cell, from the induction hypothesis at the scale `r`
+    have hpiece : ∀ k, CenteredOsBound P
+        (fun a => ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y *
+        X.field r a y) s (m k * θ) := fun k =>
+      centeredOsBound_integral_indicator_heatKernel (X.measurable r) (fun x => hA r hr1 hrR₁ x) z
+        hρ (measurableSet_cellAt z L k) (volume_cellAt_ne_zero z hL0 k)
+    -- Lemma A.12: the cells coloured by their residues modulo `8`
+    set U : LatticeIndex d → Set (Vec d) :=
+      fun k => euclideanThickening (r ^ (1 + δ)) (closedCube (z + L • latticeShift k) L) with hUdef
+    have hwm : ∀ k, Measurable ((cellAt z L k).indicator (heatKernel z ρ)) := fun k =>
+      (measurable_heatKernel_right z ρ).indicator (measurableSet_cellAt z L k)
+    have hwz : ∀ k y, y ∉ closedCube (z + L • latticeShift k) L →
+        (cellAt z L k).indicator (heatKernel z ρ) y = 0 := fun k y hy =>
+      Set.indicator_of_notMem (fun h => hy (cellAt_subset_closedCube z L k h)) _
+    have hloc : ∀ k, Measurable[F (U k)]
+        (fun a => ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y *
+        X.field r a y) := fun k =>
+      measurable_integral_mul_local (X.isLocal r hr1 _ (measurableSet_closedCube _ _)) (hwm k)
+        (hwz k)
+    have : Nonempty T := hT.coe_sort
+    have hsum := centeredOsBound_sum_of_colouring hF hmono (ι := T) (κ := Fin d → ZMod 8)
+      (fun k => latticeResidue8 k.1) (U := fun k => U k.1)
+      (fun k => measurableSet_euclideanThickening _ _)
+      (fun k k' hkk hres => separatedByUnit_of_latticeResidue8 hL1 le_rfl
+        (fun h => hkk (Subtype.ext h)) hres)
+      (X := fun k a => ∫ y, (cellAt z L k.1).indicator (heatKernel z ρ) y * X.field r a y)
+      (θ := fun k => m k.1 * θ) (fun k => hloc k.1) (fun k => hpiece k.1)
+    have hcard : (Fintype.card (Fin d → ZMod 8) : ℝ) = 8 ^ d := by
+      rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
+      push_cast
+      ring
+    have e : (fun a => ∑ k : T, ∫ y, (cellAt z L k.1).indicator (heatKernel z ρ) y *
+        X.field r a y) = fun a => ∑ k ∈ T, ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y *
+        X.field r a y :=
+      funext fun a => Finset.sum_coe_sort T
+        (fun k => ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y * X.field r a y)
+    have eθ : ∑ k : T, (m k.1 * θ) ^ 2 = ∑ k ∈ T, (m k * θ) ^ 2 :=
+      Finset.sum_coe_sort T (fun k => (m k * θ) ^ 2)
+    rw [hcard, e, eθ] at hsum
+    -- `∑ (∫ Φ 1_{cell})² ≤ C r^{d(1+δ)} R^{-d}`
+    set Mx : ℝ := (4 * Real.pi * ρ ^ 2) ^ (-(d : ℝ) / 2) with hMxdef
+    have hMx0 : 0 ≤ Mx := Real.rpow_nonneg (by positivity) _
+    have hm0 : ∀ k, 0 ≤ m k := fun k => integral_indicator_heatKernel_nonneg z ρ _
+    have hmle : ∀ k, m k ≤ Mx * L ^ d := by
+      intro k
+      have hct : volume (cellAt z L k) ≠ ⊤ :=
+        ne_top_of_le_ne_top (by rw [volume_closedCube _ hL0.le]; exact ENNReal.ofReal_ne_top)
+          (measure_mono (cellAt_subset_closedCube z L k))
+      exact (integral_indicator_heatKernel_le z hρ (measurableSet_cellAt z L k) hct).trans
+        (mul_le_mul_of_nonneg_left (volume_real_cellAt_le z hL0.le k) hMx0)
+    have hmsq : ∑ k ∈ T, m k ^ 2 ≤ Mx * L ^ d := by
+      calc ∑ k ∈ T, m k ^ 2 ≤ ∑ k ∈ T, Mx * L ^ d * m k :=
+            Finset.sum_le_sum fun k _ => by
+              rw [sq]; exact mul_le_mul_of_nonneg_right (hmle k) (hm0 k)
+        _ = Mx * L ^ d * ∑ k ∈ T, m k := by rw [Finset.mul_sum]
+        _ ≤ Mx * L ^ d * 1 := mul_le_mul_of_nonneg_left
+            (sum_integral_indicator_cellAt_le_one z hL0 hρ N) (by positivity)
+        _ = Mx * L ^ d := mul_one _
+    have hMxR : Mx ≤ (2 * Real.pi) ^ (-(d : ℝ) / 2) * R ^ (-(d : ℝ)) := by
+      have h2 : Mx ≤ (2 * Real.pi * R ^ 2) ^ (-(d : ℝ) / 2) :=
+        Real.rpow_le_rpow_of_nonpos (by positivity) (by nlinarith [Real.pi_pos])
+          (by have := Nat.cast_nonneg (α := ℝ) d; linarith)
+      have h3 : (2 * Real.pi * R ^ 2) ^ (-(d : ℝ) / 2) =
+          (2 * Real.pi) ^ (-(d : ℝ) / 2) * R ^ (-(d : ℝ)) := by
+        rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast R 2,
+          ← Real.rpow_mul hR0.le]
+        congr 2
+        push_cast
+        ring
+      rwa [h3] at h2
+    -- the exponent: `r^{-2β} L^d R^{-d} = (R^{-β-ε})²`
+    have hexpo : (r ^ (-β)) ^ 2 * L ^ d * R ^ (-(d : ℝ)) = (R ^ (-β - ε)) ^ 2 := by
+      have e1 : r ^ (-β) = R ^ (κ * -β) := by rw [hrdef, ← Real.rpow_mul hR0.le]
+      have e2 : L ^ d = R ^ (κ * (1 + δ) * d) := by
+        rw [hLdef, hrdef, ← Real.rpow_mul hR0.le, ← Real.rpow_natCast, ← Real.rpow_mul hR0.le]
+      rw [e1, e2, ← Real.rpow_natCast (R ^ (κ * -β)) 2, ← Real.rpow_natCast (R ^ (-β - ε)) 2,
+        ← Real.rpow_mul hR0.le, ← Real.rpow_mul hR0.le, ← Real.rpow_add hR0,
+        ← Real.rpow_add hR0]
+      congr 1
+      rw [hεdef, lemma423Exponent, ← hκdef]
+      push_cast
+      ring
+    have hcells : Real.sqrt (2 * 8 ^ d) * Real.sqrt (∑ k ∈ T, (m k * θ) ^ 2) ≤
+        K₁ * C * R ^ (-β - ε) := by
+      rw [← Real.sqrt_mul (by positivity)]
+      have hθ2 : ∑ k ∈ T, (m k * θ) ^ 2 = θ ^ 2 * ∑ k ∈ T, m k ^ 2 := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun k _ => by ring
+      have hb : 2 * 8 ^ d * ∑ k ∈ T, (m k * θ) ^ 2 ≤ (K₁ * C * R ^ (-β - ε)) ^ 2 := by
+        have hK : K₁ ^ 2 = 2 * 8 ^ d * (2 * Real.pi) ^ (-(d : ℝ) / 2) := by
+          rw [hK₁def, lemma423CellConst, Real.sq_sqrt (by positivity)]
+        have hL : 0 ≤ L ^ d := by positivity
+        rw [hθ2, hθdef]
+        calc 2 * 8 ^ d * ((C * r ^ (-β)) ^ 2 * ∑ k ∈ T, m k ^ 2)
+            ≤ 2 * 8 ^ d * ((C * r ^ (-β)) ^ 2 *
+              ((2 * Real.pi) ^ (-(d : ℝ) / 2) * R ^ (-(d : ℝ)) * L ^ d)) := by
+              gcongr
+              exact hmsq.trans (mul_le_mul_of_nonneg_right hMxR hL)
+          _ = 2 * 8 ^ d * (2 * Real.pi) ^ (-(d : ℝ) / 2) * C ^ 2 *
+              ((r ^ (-β)) ^ 2 * L ^ d * R ^ (-(d : ℝ))) := by ring
+          _ = (K₁ * C * R ^ (-β - ε)) ^ 2 := by rw [hexpo, mul_pow, mul_pow, hK]
+      calc Real.sqrt (2 * 8 ^ d * ∑ k ∈ T, (m k * θ) ^ 2)
+          ≤ Real.sqrt ((K₁ * C * R ^ (-β - ε)) ^ 2) := Real.sqrt_le_sqrt hb
+        _ = K₁ * C * R ^ (-β - ε) :=
+            Real.sqrt_sq (mul_nonneg (mul_nonneg hK₁0 hC.le) (Real.rpow_nonneg hR0.le _))
+    exact hsum.mono_scale hcells
+  -- all the cells: the partial sums converge to the integral, and Fatou's lemma
+  have hint : ∀ a, Tendsto (fun N : ℕ => ∑ k ∈ latticeBox d N,
+      ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y * X.field r a y) atTop
+      (𝓝 (∫ y, heatKernel z ρ y * X.field r a y)) := by
     intro a
-    refine (abs_integral_mul_le (X.abs_le r) hΦi a).trans ?_
-    refine mul_le_mul_of_nonneg_left ?_ hB0.le
-    have e : (fun y => |S.indicator (heatKernel z ρ) y|) = S.indicator (heatKernel z ρ) := by
-      funext y
-      by_cases hy : y ∈ S
-      · rw [Set.indicator_of_mem hy, abs_of_nonneg (heatKernel_nonneg z ρ y)]
-      · rw [Set.indicator_of_notMem hy, abs_zero]
-    rw [e, integral_indicator hSm]
-    exact setIntegral_heatKernel_le_of_far z hρ (by positivity) hSm hfarS
-  have hfar := h₀ P _ b (measurable_integral_mul hΦm (X.measurable r)) hb hfarB
-    (integral_integral_mul_eq_zero (X.measurable r) (X.abs_le r) (X.centered r) hΦi)
-  have hble : C₀ * b ≤ C₀ * (B * 2 ^ ((d : ℝ) / 2) * Ce) * R ^ (-β) := by
-    have h1 : Real.exp (-(((N : ℝ) * L) ^ 2 / (8 * ρ ^ 2))) ≤
-        Real.exp (-(1 / 8 * R ^ (2 : ℝ))) := by
-      refine Real.exp_le_exp.mpr (neg_le_neg ?_)
-      rw [Real.rpow_two, le_div_iff₀ (by positivity)]
-      have hρ2 : ρ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ hρ.le hρR 2
-      have h3 : (R ^ 2) ^ 2 ≤ ((N : ℝ) * L) ^ 2 := pow_le_pow_left₀ (by positivity) hNL 2
-      have h4 : R ^ 2 * ρ ^ 2 ≤ R ^ 2 * R ^ 2 := mul_le_mul_of_nonneg_left hρ2 (sq_nonneg R)
-      have e1 : 1 / 8 * R ^ 2 * (8 * ρ ^ 2) = R ^ 2 * ρ ^ 2 := by ring
-      have e2 : R ^ 2 * R ^ 2 = (R ^ 2) ^ 2 := by ring
-      rw [e1]
-      linarith
-    have h2 := hexp R hR
-    have hB' : 0 ≤ C₀ * (B * 2 ^ ((d : ℝ) / 2)) := by positivity
-    calc C₀ * b = C₀ * (B * 2 ^ ((d : ℝ) / 2)) *
-          Real.exp (-(((N : ℝ) * L) ^ 2 / (8 * ρ ^ 2))) := by rw [hbdef]; ring
-      _ ≤ C₀ * (B * 2 ^ ((d : ℝ) / 2)) * (Ce * R ^ (-β)) :=
-          mul_le_mul_of_nonneg_left (h1.trans h2) hB'
-      _ = C₀ * (B * 2 ^ ((d : ℝ) / 2) * Ce) * R ^ (-β) := by ring
-  -- assembling (4.112) with the cells and the tail
-  have hall := (hadd.add hcellsum).add hfar
-  refine hall.congr_ae ((X.measurable R).comp (measurable_id.prodMk measurable_const))
-    (Filter.Eventually.of_forall fun a => ?_) |>.mono_scale ?_
-  · have hpt : (fun y => heatKernel z ρ y * X.field r a y) = fun y =>
-        (∑ k ∈ T, (cellAt z L k).indicator (heatKernel z ρ) y * X.field r a y) +
-          S.indicator (heatKernel z ρ) y * X.field r a y := by
-      funext y
-      rw [← Finset.sum_mul, ← add_mul, sum_indicator_cellAt_add z hL0 N]
     have hik : ∀ k, Integrable fun y => (cellAt z L k).indicator (heatKernel z ρ) y *
         X.field r a y := fun k =>
       X.integrable_mul r a ((integrable_heatKernel z hρ).indicator (measurableSet_cellAt z L k))
-    have hiS : Integrable fun y => S.indicator (heatKernel z ρ) y * X.field r a y :=
-      X.integrable_mul r a hΦi
-    have hA1 : Integrable fun y => ∑ k ∈ T,
-        (cellAt z L k).indicator (heatKernel z ρ) y * X.field r a y :=
-      integrable_finsetSum _ fun k _ => hik k
-    have hint : ∫ y, heatKernel z ρ y * X.field r a y =
-        (∑ k ∈ T, ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y * X.field r a y) +
-          ∫ y, S.indicator (heatKernel z ρ) y * X.field r a y := by
-      rw [hpt, integral_add hA1 hiS, integral_finsetSum _ fun k _ => hik k]
-    show _ = X.field R a z
+    have hiS : ∀ N : ℕ, Integrable fun y => (boxAt z L N)ᶜ.indicator (heatKernel z ρ) y *
+        X.field r a y := fun N =>
+      X.integrable_mul r a ((integrable_heatKernel z hρ).indicator
+        (measurableSet_boxAt z hL0 N).compl)
+    have hsplit : ∀ N : ℕ, ∑ k ∈ latticeBox d N,
+        ∫ y, (cellAt z L k).indicator (heatKernel z ρ) y * X.field r a y =
+        (∫ y, heatKernel z ρ y * X.field r a y) -
+          ∫ y, (boxAt z L N)ᶜ.indicator (heatKernel z ρ) y * X.field r a y := by
+      intro N
+      have hpt : (fun y => heatKernel z ρ y * X.field r a y) = fun y =>
+          (∑ k ∈ latticeBox d N, (cellAt z L k).indicator (heatKernel z ρ) y * X.field r a y) +
+            (boxAt z L N)ᶜ.indicator (heatKernel z ρ) y * X.field r a y := by
+        funext y
+        rw [← Finset.sum_mul, ← add_mul, sum_indicator_cellAt_add z hL0 N]
+      rw [hpt, integral_add (integrable_finsetSum _ fun k _ => hik k) (hiS N),
+        integral_finsetSum _ fun k _ => hik k]
+      ring
+    have htail : Tendsto (fun N : ℕ =>
+        ∫ y, (boxAt z L N)ᶜ.indicator (heatKernel z ρ) y * X.field r a y) atTop (𝓝 0) := by
+      have h := tendsto_integral_of_dominated_convergence (f := fun _ => (0 : ℝ))
+        (fun y => B * heatKernel z ρ y)
+        (fun N => (hiS N).aestronglyMeasurable)
+        ((integrable_heatKernel z hρ).const_mul B)
+        (fun N => Filter.Eventually.of_forall fun y => ?_)
+        (Filter.Eventually.of_forall fun y => ?_)
+      · simpa using h
+      · rw [Real.norm_eq_abs, abs_mul]
+        by_cases hy : y ∈ (boxAt z L N)ᶜ
+        · rw [Set.indicator_of_mem hy, abs_of_nonneg (heatKernel_nonneg z ρ y), mul_comm]
+          exact mul_le_mul_of_nonneg_right (X.abs_le r a y) (heatKernel_nonneg z ρ y)
+        · rw [Set.indicator_of_notMem hy, abs_zero, zero_mul]
+          exact mul_nonneg (le_trans (abs_nonneg _) (X.abs_le r a y)) (heatKernel_nonneg z ρ y)
+      · set c := cellIndex L (y - z) with hc
+        refine tendsto_const_nhds.congr' ?_
+        rw [Filter.EventuallyEq, Filter.eventually_atTop]
+        refine ⟨Finset.univ.sup fun i => (c i).natAbs, fun N hN => ?_⟩
+        have hy : y ∈ boxAt z L N := by
+          show c ∈ latticeBox d N
+          refine mem_latticeBox.mpr fun i => ?_
+          have h1 : (c i).natAbs ≤ N :=
+            (Finset.le_sup (f := fun i => (c i).natAbs) (Finset.mem_univ i)).trans hN
+          rw [Int.abs_eq_natAbs]
+          exact_mod_cast h1
+        rw [Set.indicator_of_notMem (Set.notMem_compl_iff.mpr hy), zero_mul]
+    have h := (tendsto_const_nhds (x := ∫ y, heatKernel z ρ y * X.field r a y)).sub htail
+    rw [sub_zero] at h
+    exact h.congr fun N => (hsplit N).symm
+  have hfull : CenteredOsBound P (fun a => ∫ y, heatKernel z ρ y * X.field r a y) s
+      (K₁ * C * R ^ (-β - ε)) :=
+    centeredOsBound_of_ae_tendsto (measurable_integral_mul (measurable_heatKernel_right z ρ)
+      (X.measurable r)) hpartial (Filter.Eventually.of_forall hint)
+  -- assembling (4.112) with the sum over the cells
+  refine (hadd.add hfull).congr_ae ((X.measurable R).comp (measurable_id.prodMk measurable_const))
+    (Filter.Eventually.of_forall fun a => ?_) |>.mono_scale ?_
+  · show _ = X.field R a z
     beta_reduce
-    rw [hint]
     ring
   · have hr : A * r ^ (-α) ≤ A * R ^ (-β) := by
       have e : r ^ (-α) = R ^ (-β) := by
@@ -427,10 +423,7 @@ theorem exists_centeredOsBound_field_step (hs1 : 1 < s) (hs2 : s ≤ 2) (hB0 : 0
         congr 1
         field_simp
       rw [e]
-    calc A * r ^ (-α) + K₁ * C * R ^ (-β - ε) + C₀ * b
-        ≤ A * R ^ (-β) + K₁ * C * R ^ (-β - ε) +
-          C₀ * (B * 2 ^ ((d : ℝ) / 2) * Ce) * R ^ (-β) := by gcongr
-      _ = _ := by ring
+    linarith
 
 /-! ### The iteration -/
 
@@ -444,8 +437,6 @@ theorem exists_centeredOsBound_field_of_induction (hmono : Monotone F) (hs1 : 1 
     ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure Ω) [IsProbabilityMeasure P], HasUnitRange P F →
       ∀ (X : CenteredLocalFields P F s δ α B A) (R : ℝ), 1 ≤ R → ∀ z : Vec d,
       CenteredOsBound P (fun a => X.field R a z) s (C * R ^ (-β)) := by
-  obtain ⟨K, hK, hstep⟩ := exists_centeredOsBound_field_step (Ω := Ω) (F := F) (δ := δ)
-    (α := α) (A := A) hs1 hs2 hB0 hβ0.le
   obtain ⟨C₀, hC₀, hbase⟩ := pointBound_base (Ω := Ω) (F := F) (δ := δ) (α := α) (A := A) hs1 hs2
     hB0
   have hα0 : 0 < α := hβ0.trans hβα
@@ -457,7 +448,7 @@ theorem exists_centeredOsBound_field_of_induction (hmono : Monotone F) (hs1 : 1 
   set R₀ : ℝ := max 2 (max ((2 : ℝ) ^ (1 - κ)⁻¹) ((2 * K₁) ^ ε⁻¹)) with hR₀def
   have hR₀2 : 2 ≤ R₀ := le_max_left _ _
   have hR₀ : 0 < R₀ := by linarith
-  set C : ℝ := max (2 * (A + K)) (C₀ * B * R₀ ^ β) with hCdef
+  set C : ℝ := max (2 * A) (C₀ * B * R₀ ^ β) with hCdef
   have hC : 0 < C := lt_max_of_lt_left (by positivity)
   refine ⟨C, hC, fun P _ hF X => ?_⟩
   -- the step at a scale `R ≥ R₀` keeps the constant `C`
@@ -470,7 +461,8 @@ theorem exists_centeredOsBound_field_of_induction (hmono : Monotone F) (hs1 : 1 
       ((le_max_left _ _).trans ((le_max_right _ _).trans hR))
     have hRε : 2 * K₁ ≤ R ^ ε := le_rpow_of_rpow_inv_le (by positivity) hε
       ((le_max_right _ _).trans ((le_max_right _ _).trans hR))
-    have h := hstep P hF hmono X R₁ C R hA hC hα0 hδ0 hβα hRR₁ hR1 hR2 z
+    have h := exists_centeredOsBound_field_step hβ0.le P hF hmono X R₁ C R hA hC hα0 hδ0 hRR₁
+      hR1 hR2 z
     refine h.mono_scale ?_
     have hRβ : 0 ≤ R ^ (-β) := Real.rpow_nonneg hR0.le _
     have hsplit : R ^ (-β - ε) = R ^ (-β) * R ^ (-ε) := by
@@ -478,10 +470,10 @@ theorem exists_centeredOsBound_field_of_induction (hmono : Monotone F) (hs1 : 1 
     have hKε : K₁ * R ^ (-ε) ≤ 1 / 2 := by
       rw [Real.rpow_neg hR0.le, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
       linarith
-    have hAK : A + K ≤ C / 2 := by have := le_max_left (2 * (A + K)) (C₀ * B * R₀ ^ β); linarith
+    have hAK : A ≤ C / 2 := by have := le_max_left (2 * A) (C₀ * B * R₀ ^ β); linarith
     rw [hsplit]
-    calc A * R ^ (-β) + K * R ^ (-β) + K₁ * C * (R ^ (-β) * R ^ (-ε))
-        = (A + K + C * (K₁ * R ^ (-ε))) * R ^ (-β) := by ring
+    calc A * R ^ (-β) + K₁ * C * (R ^ (-β) * R ^ (-ε))
+        = (A + C * (K₁ * R ^ (-ε))) * R ^ (-β) := by ring
       _ ≤ (C / 2 + C * (1 / 2)) * R ^ (-β) := by gcongr
       _ = C * R ^ (-β) := by ring
   -- `A(2^n R₀, C)` for every `n`
