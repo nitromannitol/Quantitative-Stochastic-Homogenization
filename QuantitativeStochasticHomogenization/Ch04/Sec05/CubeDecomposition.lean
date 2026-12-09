@@ -4,18 +4,19 @@ import QuantitativeStochasticHomogenization.Front.Notation
 # Cube decompositions for the fluctuation estimates
 
 The proof of Proposition 4.12 of Armstrong, Kuusi and Mourrat, *Quantitative Stochastic
-Homogenization and Large-Scale Regularity*, Section 4.5, Step 2, cuts a neighbourhood of the cube
-`□_R` into `2^d` cubes of side `R/2` at mutual distance `R'`, and cells of side `R'` covering the
-rest. This file provides that decomposition in the form used there:
+Homogenization and Large-Scale Regularity*, Section 4.5, Step 2, cuts the cube `□_{R+R'}` into
+`2^d` cubes of side `R/2` at mutual distance `R'` and the grid cubes of side `R'` centred on
+`R' ℤ^d` that partition the rest (up to null sets), (4.122). This file provides that
+decomposition in the form used there:
 
 * closed cubes `closedCube z R` and half-open lattice cells `latticeCell L k`, which partition
   `ℝ^d` (`mem_latticeCell_iff`, `sum_indicator_latticeCell`);
 * the `2^d` closed cubes `bigCube R R' σ` of side `R/2` centered at `±(R/4 + R'/2)` in each
   coordinate, at mutual coordinate distance at least `R'` (`exists_le_abs_sub_of_mem_bigCube`);
-* every cell `latticeCell R' k` with `1 ≤ |kᵢ| ≤ n` for all `i`, where `n R' ≤ R/2`, lies in one of
-  these cubes (`latticeCell_subset_bigCube`), so only the cells of the frame `latticeFrame`
-  meet the complement, and there are at most `5 d (2N+1)^{d-1}` of them for `N = n + 2`
-  (`card_latticeFrame_le`);
+* the grid cubes of side `R'` centred on `R' ℤ^d` with a coordinate index `0` (`latticeCross`)
+  tile the cross `⋃ᵢ {|xᵢ| < R'/2}`, which is the rest of `□_{R+R'}` (`cellIndex_apply_eq_zero`,
+  `abs_cellIndex_apply_le`); at most `d (2N+1)^{d-1}` of them meet the box `|k| ≤ N`
+  (`card_latticeCross_le`), (4.122);
 * Euclidean neighbourhoods of separated sets are separated (`le_euclideanNorm_sub_of_near`).
 -/
 
@@ -221,42 +222,41 @@ theorem bigCube_disjoint {R R' : ℝ} (hR' : 0 < R') {σ σ' : Fin d → Bool} (
   simp at hi
   linarith
 
-/-- A cell with `1 ≤ |kᵢ| ≤ n` in every coordinate, where `n R' ≤ R/2`, lies in the large cube
-with the signs of `k`. -/
-theorem latticeCell_subset_bigCube {R R' : ℝ} {n : ℕ} (hn : (n : ℝ) * R' ≤ R / 2)
-    (hR' : 0 < R') {k : LatticeIndex d} (hk : ∀ i, k i ≠ 0 ∧ |k i| ≤ n) :
-    latticeCell R' k ⊆ bigCube R R' (fun i => decide (0 < k i)) := by
-  intro x hx i
-  obtain ⟨h1, h2⟩ := hx i
-  obtain ⟨hk0, hkn⟩ := hk i
-  have hkn' : |(k i : ℝ)| ≤ n := by exact_mod_cast hkn
-  simp only [bigCubeCenter]
+/-! ### The grid cubes of the cross -/
+
+/-- A point with `|xᵢ| < L/2` lies in a cell with `kᵢ = 0`. -/
+theorem cellIndex_apply_eq_zero {L : ℝ} (hL : 0 < L) {x : Vec d} {i : Fin d}
+    (hx : |x i| < L / 2) : cellIndex L x i = 0 := by
+  obtain ⟨h1, h2⟩ := abs_lt.mp hx
+  have h3 : -(1 / 2 : ℝ) < x i / L := by rw [lt_div_iff₀ hL]; linarith
+  have h4 : x i / L < 1 / 2 := by rw [div_lt_iff₀ hL]; linarith
+  simp only [cellIndex]
+  rw [Int.floor_eq_iff]
+  push_cast
+  constructor <;> linarith
+
+/-- A point with `|xᵢ| < (N + 1/2) L` lies in a cell with `|kᵢ| ≤ N`. -/
+theorem abs_cellIndex_apply_le {L : ℝ} (hL : 0 < L) {N : ℕ} {x : Vec d} {i : Fin d}
+    (hx : |x i| < ((N : ℝ) + 1 / 2) * L) : |cellIndex L x i| ≤ N := by
+  obtain ⟨h1, h2⟩ := abs_lt.mp hx
+  have h3 : -((N : ℝ) + 1 / 2) < x i / L := by rw [lt_div_iff₀ hL]; linarith
+  have h4 : x i / L < (N : ℝ) + 1 / 2 := by rw [div_lt_iff₀ hL]; linarith
+  simp only [cellIndex]
   rw [abs_le]
-  rcases lt_or_gt_of_ne hk0 with hneg | hpos
-  · have hd : decide (0 < k i) = false := by simp; omega
-    have hk1 : (k i : ℝ) ≤ -1 := by exact_mod_cast (show k i ≤ -1 by omega)
-    have hkn'' : -(n : ℝ) ≤ k i := (abs_le.mp hkn').1
-    simp only [hd, Bool.false_eq_true, ite_false, neg_mul, one_mul]
-    constructor <;> nlinarith
-  · have hd : decide (0 < k i) = true := by simp; omega
-    have hk1 : (1 : ℝ) ≤ k i := by exact_mod_cast (show 1 ≤ k i by omega)
-    have hkn'' : (k i : ℝ) ≤ n := (abs_le.mp hkn').2
-    simp only [hd, ite_true, one_mul]
-    constructor <;> nlinarith
+  constructor
+  · rw [Int.le_floor]
+    push_cast
+    linarith
+  · have : ⌊x i / L + 1 / 2⌋ < (N : ℤ) + 1 := by
+      rw [Int.floor_lt]
+      push_cast
+      linarith
+    omega
 
-/-! ### The frame -/
-
-/-- The cells of the box `|k| ≤ N` having a coordinate `0` or of modulus larger than `n`. -/
-def latticeFrame (d N n : ℕ) : Finset (LatticeIndex d) :=
-  (latticeBox d N).filter fun k => ∃ i, k i = 0 ∨ (n : ℤ) < |k i|
-
-theorem latticeCell_subset_bigCube_of_notMem_frame {R R' : ℝ} {N n : ℕ}
-    (hn : (n : ℝ) * R' ≤ R / 2) (hR' : 0 < R') {k : LatticeIndex d} (hk : k ∈ latticeBox d N)
-    (hkf : k ∉ latticeFrame d N n) :
-    latticeCell R' k ⊆ bigCube R R' (fun i => decide (0 < k i)) := by
-  refine latticeCell_subset_bigCube hn hR' fun i => ?_
-  simp only [latticeFrame, Finset.mem_filter, hk, true_and, not_exists, not_or, not_lt] at hkf
-  exact hkf i
+/-- The cells of the box `|k| ≤ N` with a coordinate `0`: the grid cubes of side `L` centred on
+`L ℤ^d` that tile the cross `⋃ᵢ {|xᵢ| < L/2}` (Step 2 of the proof of Proposition 4.12, (4.122)). -/
+def latticeCross (d N : ℕ) : Finset (LatticeIndex d) :=
+  (latticeBox d N).filter fun k => ∃ i, k i = 0
 
 theorem card_filter_coord_le {N : ℕ} (B : Finset ℤ) (i : Fin d) :
     ((latticeBox d N).filter fun k => k i ∈ B).card ≤ B.card * (2 * N + 1) ^ (d - 1) := by
@@ -284,33 +284,24 @@ theorem card_filter_coord_le {N : ℕ} (B : Finset ℤ) (i : Fin d) :
       omega
   rw [hrest]
 
-/-- **The number of frame cells**: for `N = n + 2`, at most `5 d (2N+1)^{d-1}`. -/
-theorem card_latticeFrame_le (n : ℕ) :
-    (latticeFrame d (n + 2) n).card ≤ 5 * d * (2 * (n + 2) + 1) ^ (d - 1) := by
+/-- **The number of grid cubes** (4.122): at most `d (2N+1)^{d-1}`. -/
+theorem card_latticeCross_le (N : ℕ) :
+    (latticeCross d N).card ≤ d * (2 * N + 1) ^ (d - 1) := by
   classical
-  set B : Finset ℤ := ([0, (n : ℤ) + 1, n + 2, -((n : ℤ) + 1), -((n : ℤ) + 2)] : List ℤ).toFinset
-  have hB : B.card ≤ 5 := List.toFinset_card_le _
-  have hsub : latticeFrame d (n + 2) n ⊆
-      Finset.univ.biUnion fun i => (latticeBox d (n + 2)).filter fun k => k i ∈ B := by
+  have hsub : latticeCross d N ⊆
+      Finset.univ.biUnion fun i => (latticeBox d N).filter fun k => k i ∈ ({0} : Finset ℤ) := by
     intro k hk
-    simp only [latticeFrame, Finset.mem_filter] at hk
+    simp only [latticeCross, Finset.mem_filter] at hk
     obtain ⟨hkb, i, hi⟩ := hk
-    have hki : |k i| ≤ ((n + 2 : ℕ) : ℤ) := mem_latticeBox.mp hkb i
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter]
-    refine ⟨i, hkb, ?_⟩
-    simp only [B, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false]
-    push_cast at hki
-    rcases hi with h | h
-    · exact Or.inl h
-    · rcases abs_le.mp hki with ⟨h1, h2⟩
-      rcases lt_abs.mp h with h3 | h3 <;> omega
+    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter,
+      Finset.mem_singleton]
+    exact ⟨i, hkb, hi⟩
   refine (Finset.card_le_card hsub).trans ((Finset.card_biUnion_le).trans ?_)
-  calc ∑ i : Fin d, ((latticeBox d (n + 2)).filter fun k => k i ∈ B).card
-      ≤ ∑ _i : Fin d, B.card * (2 * (n + 2) + 1) ^ (d - 1) :=
-        Finset.sum_le_sum fun i _ => card_filter_coord_le B i
-    _ = d * (B.card * (2 * (n + 2) + 1) ^ (d - 1)) := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-    _ ≤ d * (5 * (2 * (n + 2) + 1) ^ (d - 1)) := by gcongr
-    _ = 5 * d * (2 * (n + 2) + 1) ^ (d - 1) := by ring
+  calc ∑ i : Fin d, ((latticeBox d N).filter fun k => k i ∈ ({0} : Finset ℤ)).card
+      ≤ ∑ _i : Fin d, ({0} : Finset ℤ).card * (2 * N + 1) ^ (d - 1) :=
+        Finset.sum_le_sum fun i _ => card_filter_coord_le {0} i
+    _ = d * (2 * N + 1) ^ (d - 1) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
+          Finset.card_singleton, one_mul]
 
 end QSH
