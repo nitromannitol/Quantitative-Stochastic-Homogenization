@@ -197,7 +197,21 @@ theorem lemma76_ball_estimate (hd : 1 ≤ d) {Λ CL p : ℝ} (hΛ : 1 ≤ Λ) (h
           exact zero_le)).2
   rwa [show (1 : ℝ) / 4 / 2 = 1 / 8 by norm_num] at key
 
-/-- **Lemma 7.6, (7.18).** For `p > 2` there is `C(p, d, Λ, CL)` such that, for `ρ` positive,
+/-- ROUTE DEVIATION (erratum E-d): Steps 1 and 6 (AKM 17664-17670, 17822-17827) define `f(x)` for
+`x ∈ B_{1/2}` with the radii up to `1/2` and apply Lemma 7.2 to `f`. For `x ≠ 0` and `r = 1/2`,
+`B_r(x) ⊄ B_1`, where `u` is not defined; and Lemma 7.2 (on `B_1`) needs `f` on `B_1`, while `f` lives
+on `B_{1/2}` only. Here the radii are at most `1/8` and `x ∈ B_{7/8}` (`lemma76F`), the radii above
+`1/8` are covered by the additive term `‖∇u‖_{L̲²(B_1)}`, and Lemma 7.2 is applied on the balls
+`B_{1/4}(z)`, `|z| ≤ 1/2` (`lemma_7_2_ball_center`), with a finite cover of `B_{1/2}`.
+
+ROUTE DEVIATION (erratum E-f): AKM 17648 prints `p ∈ [2, ∞)`; Step 6 applies Lemma 7.2, which needs
+`p > 2`. Here `p ∈ (2, ∞)`.
+
+Difference of form (forced): the deterministic form of the approved statement, with a positive
+2-Lipschitz scale `ρ` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`) in place of
+the random scale `εX(·/ε)` and Theorem 3.3; the case `d = 1`, outside the book, is included.
+
+**Lemma 7.6, (7.18).** For `p > 2` there is `C(p, d, Λ, CL)` such that, for `ρ` positive,
 2-Lipschitz, above which the Lipschitz estimate holds with constant `CL`, and for every solution
 `u ∈ H¹(B_1)` (gradient `g`) of `-∇·(a∇u) = ∇·F` in `B_1`,
 `‖M_ρ(1_{B_1}|∇u|²)‖_{L̲^{p/2}(B_{1/2})} ≤ C ‖∇u‖²_{L̲²(B_1)} + C ‖M_ρ(1_{B_1}|F|²)‖_{L̲^{p/2}(B_1)}`.

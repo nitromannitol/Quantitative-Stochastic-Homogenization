@@ -48,7 +48,8 @@ open _root_.Homogenization (BlockVec BlockMat BlockCoord toFullBlockMat blockVec
   blockVecDot_nonneg)
 
 /-- **Lemma 10.17**: there is `C(d, Λ) < ∞` such that for every law satisfying (0.10)-(0.11) there
-is a matrix `a` with `|ξ|² ≤ ξ·aξ` and `|aξ| ≤ C|ξ|` (10.55) such that
+is a matrix `a` with `|ξ|² ≤ ξ·aξ` and `|aξ| ≤ C|ξ|` (10.55; printed `|aξ| ≤ Λ|ξ|`, proved with
+`C(d, Λ)`: erratum E-10.17, see `lemma_10_17_holds`) such that
 `(p, q) ↦ ½ (p, q)·Ā (p, q)` (10.56) is a variational representative of `p ↦ a p`
 (Definition 10.2). -/
 def lemma_10_17_statement (d : ℕ) (Λ : ℝ) : Prop :=
@@ -708,7 +709,24 @@ theorem convexOn_blockQuad {A : BlockMat d} (hA : IsSymmetricBlockMat A)
 
 /-! ## Lemma 10.17 -/
 
-/-- **Lemma 10.17**: the effective matrix `Ā` is a variational representative of a matrix `a`,
+/-- ROUTE DEVIATION (erratum E-10.17): the printed step "The bounds (10.55) follow from (10.48)"
+(AKM 25330), with (10.55) read as `|ξ|² ⩽ ξ·aξ` and `|aξ| ⩽ Λ|ξ|` (AKM 25302), fails: (10.48),
+`C⁻¹I ⩽ Ā ⩽ CI` with `C(d, Λ)`, gives neither bound. For `a = sI` (`s > 0`) the representative is
+`Ā = diag(sI, s⁻¹I)`, which satisfies (10.48) with `C = max(s, s⁻¹)`; for `s < 1` it has
+`ξ·aξ = s|ξ|² < |ξ|²`, and for `s > Λ` it has `|aξ| > Λ|ξ|`. Replacement:
+* upper bound: printed `Λ`, proved `C(d, Λ)`: `|aξ| ⩽ 2K|ξ|` from (10.48), the printed step, with the
+  constant `C(d, Λ)` of the statement (AKM 25300);
+* lower bound: the printed constant `1`, by the energy form of (10.10),
+  `μ(□_n, p, q) ⩾ p·q + (η / max(Λ, 1)) ((1 − η/2)|p|² − p·q)` for `0 < η ⩽ 2`
+  (`doubleMu_ge_dot_add`), passed to `Ā` by (10.47) (`effective_two_mul_dot_add_le`), then
+  `q = aξ` and `η → 0`.
+The bound `|aξ| ⩽ Λ|ξ|` is not attempted: for the two-phase laminate in `d = 2` with phases
+`I ± tJ` (`J` the rotation by `π/2`) in equal proportion, `Λ = (1 + t²)^{1/2}` and the laminate
+formula gives `ā = diag(1, 1 + t²)`, so `|āe₂| = Λ² > Λ|e₂|` for `t ≠ 0`. That laminate has no unit
+range of dependence in the transverse direction, so it is outside the hypotheses here, but nothing
+in the book proves the bound with `Λ` (the general bound for nonsymmetric fields is `Λ²|ξ|`).
+
+**Lemma 10.17**: the effective matrix `Ā` is a variational representative of a matrix `a`,
 (10.55)-(10.56). -/
 theorem lemma_10_17_holds (d : ℕ) (Λ : ℝ) : lemma_10_17_statement d Λ := by
   obtain ⟨K, hK1, hKP⟩ := effectiveBlockMatrix_holds d Λ

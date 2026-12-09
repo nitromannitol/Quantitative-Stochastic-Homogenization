@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 135 of them are proved or defined and 34 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 138 of them are proved or defined and 55 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -21,21 +21,21 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 9 | 2 |
+| 3 | Regularity on Large Scales | 23 | 10 | 1 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 1 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 6 |
-| 9 | Decay of the Parabolic Semigroup | 18 | 0 | 0 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
+| 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
-| Appendix E | Parabolic Green Functions | 7 | 1 | 0 |
-| | **Total** | **226** | **135** | **34** |
+| Appendix E | Parabolic Green Functions | 7 | 2 | 5 |
+| | **Total** | **226** | **138** | **55** |
 
 ## Front matter
 
@@ -139,7 +139,7 @@ No numbered result.
 | Definition 3.14 | Stationary random field | defined (`IsStationaryRandomField`, module `Ch03/Sec04/StationaryFields.lean`; the gradient of a corrector is one, `Corrector.isStationaryPotentialField_grad`) |
 | Definition 3.15 | Stationary random potential field | defined (`IsStationaryPotentialField`, module `Ch03/Sec04/StationaryFields.lean`, with `H¹_loc(ℝ^d)` as a weak gradient on `ℝ^d` square integrable on balls together with its potential; the gradients of the correctors belong to `L²_pot`, `Corrector.isStationaryPotentialField_grad`) |
 | Lemma 3.16 |  | proved (every law satisfying (0.10)–(0.11) has correctors with jointly measurable stationary gradients and homogenization data, `homogenizationDataExists`; the gradients of `A₁` are the corrected fields for all homogenization data, `ae_gradientsOfA1AreCorrected_of_liouville` with `firstOrderLiouville`; see CORRESPONDENCE.md) |
-| Lemma 3.17 |  | in progress (oscillation in (3.85) and the gradient bound (3.86) with one scale for all unit slopes of the linearized correctors, `lemma_3_17_oscillation_gradient`; the common unit-ball gradient bound (3.87) with a corrector family for each admissible law, `lemma_3_17_unit_gradient_of_law`; the affine comparison (3.89) on physical balls, `affine_dirichlet_physical_scale`, for `d ≥ 2`, `Λ > 1` and solutions with the affine residual and weak equation; the quantitative half-ball comparison (3.90) for all unit slopes of the linearized family on one event above a common scale, with affine solution existence, `lemma_3_17_dirichlet_comparison`; the half-ball gradient and flux rates and the `W^{-2,1}` energy rate in (3.91), `lemma_3_17_corrector_vector_rates` and `corrector_energy_rate_scale`, each on one scale for all unit slopes; the four bounds in (3.85) and the gradient bound (3.86) on one measurable scale with prefactor uniform in `s`, together with (3.87) on the same event, `lemma_3_17_joint_rates_unit_gradient`; the sum in (3.85), (3.86) and (3.87) on a scale shared with the first-order approximation of Theorem 3.8(i)₁ with prefactor one and an `s`-dependent decay exponent, `lemma_3_17_first_order_common_scale_uniform`; a scale shared with all orders of Theorem 3.8 remains open); see CORRESPONDENCE.md |
+| Lemma 3.17 |  | proved (`lemma_3_17`, module `Ch03/Sec04/Lemma317.lean`): (3.85), (3.86) and (3.87) on one scale `X_s ≤ O_s(C(s, d, Λ))` above which Theorem 3.8 (i)₁ and the harmonic approximation (3.13) of Proposition 3.2 hold; the book's "X_s as in Theorem 3.8" is read as a scale for (i)₁ that also dominates the scale of Proposition 3.2; the earlier forms `lemma_3_17_*` remain; see CORRESPONDENCE.md |
 | Proposition 3.21 |  | proved, with constants chosen before the law and at every center (`uniformGaussianCorrectorRate`), from the homogenization theorem at a polynomial scale in high contrast; the identification of the homogenized matrix of the homogenization data with the matrix of the bounds, `homogenized_eq_of_basisBounds`, is not in the book (see CORRESPONDENCE.md) |
 | Lemma 3.22 |  | not started |
 | Lemma 3.23 |  | proved (`lemma_3_23`, (3.106)–(3.108) with the rate `C exp(-c r²)`, `c = 4π²`, and constants chosen before the law, for the homogenization data of Proposition 3.21, from the periodized heat kernel bound `periodizationError_le_exp` and `expectedAveragesBounds_of_energy_and_rate`; see CORRESPONDENCE.md) |
@@ -248,7 +248,7 @@ No numbered result.
 | --- | --- | --- |
 | Proposition 5.14 | Construction of white noise | in progress (the corrected smooth-test form of (5.20), `QSH.WhiteNoise.SmoothUnitBallSobolevMajorant`, is proved (`QSH.WhiteNoise.smoothUnitBallSobolevMajorant`): a joint law of scalar white noise and a measurable `O₂(C(d, α))` majorant bounding every smooth test supported in the unit ball with `‖f‖_{W^{α,1}} ≤ 1`, for every `α > d/2`, by the book's construction from the Haar coefficients (Steps 1-2, (5.29)-(5.38)); scalar white noise also exists by another construction (`QSH.WhiteNoise.whiteNoiseExistence`). Open: the extension to compactly supported `W^{α,1}` tests and to every ball, i.e. `W ∈ W^{-α,∞}_loc`); see CORRESPONDENCE.md |
 | Lemma 5.16 |  | proved, in the reading of Remark 5.17 (`QSH.WhiteNoise.lemma_5_16`, module `Ch05/Sec02/Lemma516.lean`): for `α < d/2`, almost every sample of scalar white noise is unbounded on the smooth tests supported in `B₁` with `‖f‖_{W^{α,∞}} ≤ 1` (`smoothSobolevInftyNorm`), with the printed scaling corrected (variance `ε^{2d}`); see CORRESPONDENCE.md |
-| Proposition 5.21 | Construction of gradient GFF | not started |
+| Proposition 5.21 | Construction of gradient GFF | in progress (inputs proved: Exercise 5.20 with (5.44) on smooth tests, vector white noise of covariance `Q` with an `O₂(θ)` majorant for every `θ > C(d, α)|Q|^{1/2}` (`QSH.WhiteNoise.smoothUnitBallVectorWhiteNoiseMajorant`, module `Ch05/Sec02/VectorWhiteNoiseMajorant.lean`, for `n = d` components); the Helmholtz projection `P_ā` of (5.11) on smooth compactly supported fields, its existence, uniqueness among `L²` gradients and (5.47) (`isHelmholtzProjection_gradient_constantCoefficientPotential`, `ae_eq_of_isHelmholtzProjection`, `integral_euclideanSq_gradient_constantCoefficientPotential_le`), with the decay used in (5.140) (module `Ch05/Sec02/ConstantCoefficientGreen.lean`); see CORRESPONDENCE.md) |
 
 ### 5.3 Heuristic Derivation of the Scaling Limit, module `Ch05/Sec03HeuristicScalingLimit.lean`
 
@@ -368,7 +368,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.12 | Parabolic higher regularity theory | in progress (statements approved, `Ch08/Sec04/Statements.lean`: the printed form `theorem_8_12_statement` with one exponent `δ(s, d, Λ)` and one scale `X_s` for every `k` and constants `C(k, s, d, Λ)` (erratum qa-145: the printed proof, that of Theorem 3.8, takes its constants from `H(s, k, d, Λ)`, AKM 19812-19814 and 5974-5984); the per-`k` forms `parabolicStatementI`–`III` (the form of `theorem_3_8`); (8.39) as `caloricPolys_finrank_statement` and `caloricGrowthSpace_dimension_statement`; `A_k(Q_∞)` is `caloricGrowthSpace`, with `H¹_par,loc(Q_∞)` in place of the printed `H¹_par(Q_∞)`) |
+| Theorem 8.12 | Parabolic higher regularity theory | not started |
 
 ### 8.5 Decay of the Green Functions and Their Gradients, module `Ch08/Sec05DecayOfGreenFunctions.lean`
 
@@ -395,29 +395,29 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 9.1 | Optimal decay of the parabolic semigroup | not started |
-| Lemma 9.2 |  | not started |
-| Lemma 9.3 | Localization of P | not started |
-| Lemma 9.4 | Localization of u | not started |
-| Lemma 9.5 |  | not started |
-| Lemma 9.6 |  | not started |
-| Lemma 9.7 |  | not started |
-| Lemma 9.8 |  | not started |
-| Lemma 9.9 |  | not started |
-| Lemma 9.10 |  | not started |
+| Theorem 9.1 | Optimal decay of the parabolic semigroup | in progress (statement approved, `theorem_9_1_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.2 |  | in progress (statement approved, `lemma_9_2_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.3 | Localization of P | in progress (statement approved, `lemma_9_3_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.4 | Localization of u | in progress (statement approved, `lemma_9_4_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.5 |  | in progress (statement approved, `lemma_9_5_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.6 |  | in progress (statement approved, `lemma_9_6_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.7 |  | in progress (statement approved, `lemma_9_7_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.8 |  | in progress (statement approved, `lemma_9_8_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.9 |  | in progress (statement approved, `lemma_9_9_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.10 |  | in progress (statement approved, `lemma_9_10_statement`, `Ch09/Sec01/Statements.lean`) |
 
 ### 9.2 Homogenization of the Green Functions: Optimal Scaling, module `Ch09/Sec02OptimalScalingOfGreenFunctions.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 9.12 | Optimal convergence of the parabolic Green function | not started |
-| Corollary 9.13 | Optimal convergence of the elliptic Green function | not started |
-| Lemma 9.14 |  | not started |
-| Lemma 9.15 |  | not started |
-| Definition 9.16 |  | not started |
-| Lemma 9.17 |  | not started |
-| Lemma 9.18 |  | not started |
-| Lemma 9.19 |  | not started |
+| Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`) |
+| Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved for `d > 2`, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; the case `d = 2` is under an erratum question: with the normalization (8.50) the difference has a random additive constant) |
+| Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`) |
+| Definition 9.16 |  | defined (`greenExpansionBound`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.18 |  | in progress (statement approved, `lemma_9_18_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.19 |  | in progress (statement approved, `lemma_9_19_statement`, `Ch09/Sec02/Statements.lean`) |
 
 ## Chapter 10: Linear Equations with Nonsymmetric Coefficients
 
@@ -554,26 +554,27 @@ Module `AppC/MeyersEstimate.lean` (proofs in `AppC/VitaliCovering.lean`, `AppC/I
 
 ## Appendix D: Sobolev Norms and Heat Flow
 
-Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean`, `AppD/HeatEnergyIdentity.lean`, `AppD/HeatGradientKernel.lean`, `AppD/HeatGradientL2.lean`, `AppD/LemmaD3.lean`, `AppD/PropositionD2.lean`, `AppD/PropositionD2Fractional.lean`, `AppD/HeatFlowLp.lean`, `AppD/PropositionD1Fractional.lean` and `AppD/PropositionD5Fractional.lean`).
+Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean`, `AppD/HeatEnergyIdentity.lean`, `AppD/HeatGradientKernel.lean`, `AppD/HeatGradientL2.lean`, `AppD/LemmaD3.lean`, `AppD/PropositionD2.lean`, `AppD/PropositionD2Fractional.lean`, `AppD/HeatFlowLp.lean`, `AppD/PropositionD1Fractional.lean` and `AppD/PropositionD5Fractional.lean`, `AppD/HeatSquareHighSteps.lean` and `AppD/HeatSquareHigh.lean`).
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition D.1 |  | in progress (the first inequality of (D.2), `α ∉ ℕ`, every `p ∈ (1, ∞)`, for `u ∈ L^p(ℝ^d)`: `propositionD1_fractional`; for the derivatives `∂^l u` of `u ∈ L^p(ℝ^d)`: `propositionD1_fractional_foldr`; the second inequality of (D.2), (D.1) for `α ∈ ℕ` and the other distributions of `W^{-α,p}(ℝ^d)` not proved; a variant of the first inequality of (D.1) for `p = 2` and integer orders, with the normalized norm of `H^{-m}(B_1)`, is used for (4.126): `negativeIntegerSobolevNorm_le_heatBracket`; see CORRESPONDENCE.md) |
-| Proposition D.2 |  | in progress ((D.4), `α ∉ ℕ`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`: `propositionD2_fractional`, with a constant depending also on `q`; (D.3) for `q = 2`, `α ∈ ℕ`: `propositionD2_two`, which is Lemma D.3; (D.3) for `q ≠ 2` not proved; see CORRESPONDENCE.md) |
+| Proposition D.1 |  | in progress (the first inequality of (D.2), `α ∉ ℕ`, every `p ∈ (1, ∞)`, on the class of Remark B.6 (`∑ ∂^l f_l`, `f_l ∈ L^p(ℝ^d)`): `propositionD1_distribution`, with the cases `u ∈ L^p` (`propositionD1_fractional`) and `∂^l u` (`propositionD1_fractional_foldr`); the second inequality of (D.2) and (D.1) for `α ∈ ℕ` not proved; a variant of the first inequality of (D.1) for `p = 2` and integer orders, with the normalized norm of `H^{-m}(B_1)`, is used for (4.126): `negativeIntegerSobolevNorm_le_heatBracket`; see CORRESPONDENCE.md) |
+| Proposition D.2 |  | in progress ((D.4), `α ∉ ℕ`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`: `propositionD2_fractional`, with a constant depending also on `q`, route deviation, rework pending (sweep-rework); (D.3), `α ∈ ℕ`, every `q ∈ (1, ∞)`: `propositionD2_integer` (Step 4 by the Marcinkiewicz interpolation theorem, `marcinkiewicz_interpolation_strong`), route deviation, erratum D2-reverse in Step 3; (D.3) for `q = 2` is also `propositionD2_two`, which is Lemma D.3; see CORRESPONDENCE.md) |
 | Lemma D.3 |  | proved (`lemmaD3`; see CORRESPONDENCE.md) |
 | Lemma D.4 |  | proved (`lemmaD4`; see CORRESPONDENCE.md) |
 | Proposition D.5 |  | in progress (`α ∉ ℕ`: `propositionD5_fractional_of_lifting`, from the observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α-k,q}}` of the book's proof, which the book does not prove, taken as a hypothesis; the first inequality of (D.2) for `∇^k u`: `propositionD1_fractional_foldr`; `α ∈ ℕ` not proved; see CORRESPONDENCE.md) |
+| Remark D.6 |  | in progress (the local statements approved: (D.26) for `p > 2` `remarkD6_D26_statement`, (D.27) `remarkD6_D27_statement`, (D.28) for every `α > 0` `remarkD6_D28_statement`, with the norm of `W^{-α,p}(B₁)` `negativeSobolevNormBall`, `AppD/RemarkD6Statements.lean`; the integer case of (D.26) at `p = 2` is proved, `negativeIntegerSobolevNorm_le_heatSquareFunction`) |
 
 ## Appendix E: Parabolic Green Functions
 
-Module `AppE/ParabolicGreenFunctions.lean` (proofs in `AppE/ReverseHolderImprovement.lean`).
+Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`, with the parabolic Green function `IsParabolicGreenFunction`; proofs in `AppE/ReverseHolderImprovement.lean`).
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition E.1 |  | not started |
-| Proposition E.3 |  | not started |
-| Lemma E.4 |  | not started |
-| Lemma E.5 |  | not started |
-| Lemma E.6 |  | proved (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
-| Lemma E.7 |  | not started |
-| Lemma E.8 |  | not started |
+| Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`) |
+| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires) |
+| Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
+| Lemma E.5 |  | in progress (statement approved, `lemmaE5_statement`, `AppE/Statements.lean`) |
+| Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
+| Lemma E.7 |  | in progress (statement approved, `lemmaE7_statement`, `AppE/Statements.lean`) |
+| Lemma E.8 |  | in progress (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`) |

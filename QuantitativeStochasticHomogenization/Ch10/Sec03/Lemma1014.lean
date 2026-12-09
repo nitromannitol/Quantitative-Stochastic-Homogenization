@@ -21,8 +21,10 @@ The proof is that of Lemma 2.13.
   (`integral_meanDiff_le`).
 * (iii) The components of the averages over the two opposite corner subcubes of `□_{n+1}` are
   independent for `n ≥ 1` (`indepFun_meanCoord_corner`).
-* (iv) The recursion `σ_{n+1} ≤ (1 - 9^{-d}) σ_n + K τ_n` (`variance_succ_le`) is iterated by
-  `le_of_recursion`, with `3^{-κ} = 1 - 9^{-d}`.
+* (iv) (2.40): the triangle inequality for `var^{1/2}` (`sqrt_vecVariance_add_le`) gives the
+  recursion `σ_{n+1} ≤ θ σ_n + (2 C τ_n)^{1/2}` for the standard deviation, `θ = (1 - 2·9^{-d})^{1/2}`
+  (`sqrt_pairVariance_succ_le`); it is iterated (`le_of_sqrt_recursion`) and squared with
+  Cauchy-Schwarz (`sq_sum_le_geom`), with `3^{-κ} = θ`.
 -/
 
 open MeasureTheory Filter
@@ -253,17 +255,61 @@ theorem integrable_euclideanSq_of_components {Ω : Type*} [MeasurableSpace Ω] {
   simp only [euclideanSq, dot, ← sq]
   exact integrable_finsetSum _ fun i _ => (hX i).integrable_sq
 
-/-- **The contraction step**: if `M` differs from the mean `3^{-d} Σ_k Z_k` of `3^d` random
+/-- **The triangle inequality for the standard deviation**:
+`var[X + Y]^{1/2} ≤ var[X]^{1/2} + var[Y]^{1/2}`, since `var^{1/2}` is a seminorm on `L²(P)`. It is
+the minimum over `t > 0` of the bound `var[X + Y] ≤ (1 + t) var[Y] + (1 + t⁻¹) var[X]`. -/
+theorem sqrt_vecVariance_add_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X Y : Ω → Vec d} (hX : ∀ i, MemLp (fun ω => X ω i) 2 P)
+    (hY : ∀ i, MemLp (fun ω => Y ω i) 2 P) :
+    Real.sqrt (vecVariance P (fun ω => X ω + Y ω)) ≤
+      Real.sqrt (vecVariance P X) + Real.sqrt (vecVariance P Y) := by
+  have ha : 0 ≤ vecVariance P X := vecVariance_nonneg _
+  have hb : 0 ≤ vecVariance P Y := vecVariance_nonneg _
+  set sa := Real.sqrt (vecVariance P X) with hsadef
+  set sb := Real.sqrt (vecVariance P Y) with hsbdef
+  have hsa : 0 ≤ sa := Real.sqrt_nonneg _
+  have hsb : 0 ≤ sb := Real.sqrt_nonneg _
+  have ha2 : vecVariance P X = sa ^ 2 := (Real.sq_sqrt ha).symm
+  have hb2 : vecVariance P Y = sb ^ 2 := (Real.sq_sqrt hb).symm
+  have hbound : ∀ δ, 0 < δ →
+      vecVariance P (fun ω => X ω + Y ω) ≤ (sa + sb) ^ 2 + δ * (sa + sb) := by
+    intro δ hδ
+    have hA : 0 < sa + δ := by positivity
+    have hB : 0 < sb + δ := by positivity
+    have htp : 0 < (sa + δ) / (sb + δ) := div_pos hA hB
+    have h1 := vecVariance_add_le hX hY htp
+    rw [ha2, hb2] at h1
+    have e1 : (sa + δ) / (sb + δ) * sb ^ 2 ≤ (sa + δ) * sb := by
+      rw [div_mul_eq_mul_div, div_le_iff₀ hB]
+      nlinarith [mul_nonneg (mul_nonneg hA.le hsb) hδ.le]
+    have e2 : ((sa + δ) / (sb + δ))⁻¹ * sa ^ 2 ≤ (sb + δ) * sa := by
+      rw [inv_div, div_mul_eq_mul_div, div_le_iff₀ hA]
+      nlinarith [mul_nonneg (mul_nonneg hB.le hsa) hδ.le]
+    nlinarith [h1, e1, e2]
+  have key : vecVariance P (fun ω => X ω + Y ω) ≤ (sa + sb) ^ 2 := by
+    refine le_of_forall_pos_le_add fun ε hε => ?_
+    have hpos : 0 < sa + sb + 1 := by positivity
+    refine (hbound _ (div_pos hε hpos)).trans ?_
+    have : ε / (sa + sb + 1) * (sa + sb) ≤ ε := by
+      rw [div_mul_eq_mul_div, div_le_iff₀ hpos]
+      nlinarith
+    linarith
+  calc Real.sqrt (vecVariance P (fun ω => X ω + Y ω)) ≤ Real.sqrt ((sa + sb) ^ 2) :=
+        Real.sqrt_le_sqrt key
+    _ = sa + sb := Real.sqrt_sq (by positivity)
+
+/-- **(2.40) for one decomposition**: if `M` differs from the mean `3^{-d} Σ_k Z_k` of `3^d` random
 vectors of variance `σ²`, two of which have independent components, by a vector of variance at
-most `δ`, then `var[M] ≤ (1 - 9^{-d}) σ² + (1 + 9^d) δ`. -/
-theorem vecVariance_succ_le_of_decomposition {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+most `δ`, then `var[M]^{1/2} ≤ θ σ + δ^{1/2}` with `θ = (1 - 2·9^{-d})^{1/2}`: the triangle
+inequality for `var^{1/2}` and (2.39). -/
+theorem sqrt_vecVariance_le_of_decomposition {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {M : Ω → Vec d} {Z : (Fin d → Fin 3) → Ω → Vec d} {σ2 δ : ℝ}
     (hM : ∀ i, MemLp (fun ω => M ω i) 2 P) (hZm : ∀ k i, Measurable fun ω => Z k ω i)
     (hZ : ∀ k i, MemLp (fun ω => Z k ω i) 2 P) (hvar : ∀ k, vecVariance P (Z k) = σ2)
     {k₀ k₁ : Fin d → Fin 3} (hk : k₀ ≠ k₁)
     (hind : ∀ i, ProbabilityTheory.IndepFun (fun ω => Z k₀ ω i) (fun ω => Z k₁ ω i) P)
     (hδ : vecVariance P (fun ω => M ω - (1 / 3 ^ d : ℝ) • ∑ k, Z k ω) ≤ δ) :
-    vecVariance P M ≤ (1 - 1 / 9 ^ d) * σ2 + (1 + 9 ^ d) * δ := by
+    Real.sqrt (vecVariance P M) ≤ Real.sqrt (1 - 2 / 9 ^ d) * Real.sqrt σ2 + Real.sqrt δ := by
   set w : ℝ := 1 / 3 ^ d with hw
   set Y : Ω → Vec d := fun ω => w • ∑ k, Z k ω
   set X : Ω → Vec d := fun ω => M ω - Y ω
@@ -283,25 +329,17 @@ theorem vecVariance_succ_le_of_decomposition {Ω : Type*} [MeasurableSpace Ω] {
     rw [h9]
     field_simp
   have hδ' : vecVariance P X ≤ δ := hδ
-  have ht : (0 : ℝ) < 1 / 9 ^ d := by positivity
-  have hsplit : M = fun ω => X ω + Y ω := funext fun ω => (sub_add_cancel _ _).symm
-  have e : vecVariance P M = vecVariance P (fun ω => X ω + Y ω) := congrArg (vecVariance P) hsplit
-  rw [e]
-  refine (vecVariance_add_le hX hY ht).trans ?_
   have hσ0 : 0 ≤ σ2 := by
     rw [← hvar k₀]
     exact vecVariance_nonneg _
-  have hinv : (1 / 9 ^ d : ℝ)⁻¹ = 9 ^ d := by rw [one_div, inv_inv]
-  rw [hinv]
-  have e1 : (1 + 1 / 9 ^ d) * (1 - 2 / 9 ^ d) ≤ (1 - 1 / 9 ^ d : ℝ) := by
-    have h0 : 0 < (9 : ℝ) ^ d := by positivity
-    simp only [div_eq_mul_inv]
-    have hi : 0 < ((9 : ℝ) ^ d)⁻¹ := inv_pos.mpr h0
-    nlinarith [mul_pos hi hi]
-  have e2 := mul_le_mul_of_nonneg_left hY' (by positivity : (0 : ℝ) ≤ 1 + 1 / 9 ^ d)
-  have e3 := mul_le_mul_of_nonneg_left hδ' (by positivity : (0 : ℝ) ≤ 1 + 9 ^ d)
-  have e4 := mul_le_mul_of_nonneg_right e1 hσ0
-  nlinarith
+  have hsplit : M = fun ω => X ω + Y ω := funext fun ω => (sub_add_cancel _ _).symm
+  rw [hsplit]
+  refine (sqrt_vecVariance_add_le hX hY).trans ?_
+  have h1 : Real.sqrt (vecVariance P X) ≤ Real.sqrt δ := Real.sqrt_le_sqrt hδ'
+  have h2 : Real.sqrt (vecVariance P Y) ≤ Real.sqrt (1 - 2 / 9 ^ d) * Real.sqrt σ2 := by
+    rw [← Real.sqrt_mul' _ hσ0]
+    exact Real.sqrt_le_sqrt hY'
+  linarith
 
 /-! ## Step 1: the difference of the averages across one scale -/
 
@@ -576,14 +614,17 @@ theorem integral_meanDiff_le {P : Measure (GeneralCoefficientField d Λ)}
   exact mul_le_mul_of_nonneg_left hτ
     (mul_nonneg (by norm_num) (blockBoundConst_pos Λ).le)
 
-/-! ## The recursion for the variance -/
+/-! ## The recursion for the standard deviation -/
 
-theorem variance_succ_le_side [NeZero d] {P : Measure (GeneralCoefficientField d Λ)}
+/-- (2.40) for one block of the average: `var[M_{n+1}]^{1/2} ≤ θ var[M_n]^{1/2} + E[|M_{n+1} - 3^{-d}Σ_k M(z_k + □_n)|²]^{1/2}`
+for `n ≥ 1`. -/
+theorem sqrt_variance_succ_le_side [NeZero d] {P : Measure (GeneralCoefficientField d Λ)}
     (hP : GeneralLawHypotheses P) {X Xs : BlockVec d} (hX : X ∈ blockUnitBall d)
     (hXs : Xs ∈ blockUnitBall d) {n : ℕ} (hn : 1 ≤ n) (b : Bool) :
-    vecVariance P (fun a => starMeanSide a (triadicCubeDomain d (n + 1)) X Xs b) ≤
-      (1 - 1 / 9 ^ d) * vecVariance P (fun a => starMeanSide a (triadicCubeDomain d n) X Xs b) +
-        (1 + 9 ^ d) * ∫ a, euclideanSq (meanDiff a n X Xs b) ∂P := by
+    Real.sqrt (vecVariance P (fun a => starMeanSide a (triadicCubeDomain d (n + 1)) X Xs b)) ≤
+      Real.sqrt (1 - 2 / 9 ^ d) *
+          Real.sqrt (vecVariance P (fun a => starMeanSide a (triadicCubeDomain d n) X Xs b)) +
+        Real.sqrt (∫ a, euclideanSq (meanDiff a n X Xs b) ∂P) := by
   have : IsProbabilityMeasure P := hP.1
   have hvar : ∀ k : Fin d → Fin 3,
       vecVariance P (fun a => starMeanSide a (subcubeDomain d n k) X Xs b) =
@@ -600,7 +641,7 @@ theorem variance_succ_le_side [NeZero d] {P : Measure (GeneralCoefficientField d
   have hk : (fun _ : Fin d => (0 : Fin 3)) ≠ fun _ => 2 := fun h => by
     have h0 := congrFun h 0
     exact absurd h0 (by decide)
-  exact vecVariance_succ_le_of_decomposition
+  exact sqrt_vecVariance_le_of_decomposition
     (M := fun a => starMeanSide a (triadicCubeDomain d (n + 1)) X Xs b)
     (Z := fun k a => starMeanSide a (subcubeDomain d n k) X Xs b)
     (fun i => memLp_starMeanSide _ hX hXs b i)
@@ -609,19 +650,126 @@ theorem variance_succ_le_side [NeZero d] {P : Measure (GeneralCoefficientField d
     (fun i => indepFun_starMeanSide_corner hP hn X Xs b i)
     (vecVariance_le_integral_euclideanSq fun i => memLp_meanDiff hX hXs b i)
 
-/-- **The recursion** `σ²_{n+1} ≤ (1 - 9^{-d}) σ²_n + (1 + 9^d) 2 C τ_n` for `n ≥ 1`. -/
-theorem variance_succ_le [NeZero d] {P : Measure (GeneralCoefficientField d Λ)}
+/-- The triangle inequality in `ℝ²`. -/
+private theorem sqrt_sq_add_sq_le_l1014 (a₁ a₂ b₁ b₂ : ℝ) :
+    Real.sqrt ((a₁ + b₁) ^ 2 + (a₂ + b₂) ^ 2) ≤
+      Real.sqrt (a₁ ^ 2 + a₂ ^ 2) + Real.sqrt (b₁ ^ 2 + b₂ ^ 2) := by
+  have hA2 : Real.sqrt (a₁ ^ 2 + a₂ ^ 2) ^ 2 = a₁ ^ 2 + a₂ ^ 2 := Real.sq_sqrt (by positivity)
+  have hB2 : Real.sqrt (b₁ ^ 2 + b₂ ^ 2) ^ 2 = b₁ ^ 2 + b₂ ^ 2 := Real.sq_sqrt (by positivity)
+  have hAB : a₁ * b₁ + a₂ * b₂ ≤ Real.sqrt (a₁ ^ 2 + a₂ ^ 2) * Real.sqrt (b₁ ^ 2 + b₂ ^ 2) := by
+    rw [← Real.sqrt_mul (by positivity)]
+    exact (le_abs_self _).trans (Real.abs_le_sqrt (by nlinarith [sq_nonneg (a₁ * b₂ - a₂ * b₁)]))
+  calc Real.sqrt ((a₁ + b₁) ^ 2 + (a₂ + b₂) ^ 2) ≤
+        Real.sqrt ((Real.sqrt (a₁ ^ 2 + a₂ ^ 2) + Real.sqrt (b₁ ^ 2 + b₂ ^ 2)) ^ 2) :=
+        Real.sqrt_le_sqrt (by nlinarith [hA2, hB2, hAB])
+    _ = _ := Real.sqrt_sq (by positivity)
+
+/-- **The recursion (2.40)** `σ_{n+1} ≤ θ σ_n + (2 C τ_n)^{1/2}` for the standard deviation
+`σ_n = var[⨍_{□_n} S]^{1/2}` and `n ≥ 1`, with `θ = (1 - 2·9^{-d})^{1/2}`: the triangle inequality
+for `var^{1/2}` applied to (2.36) and (2.39). -/
+theorem sqrt_pairVariance_succ_le [NeZero d] {P : Measure (GeneralCoefficientField d Λ)}
     (hP : GeneralLawHypotheses P) {X Xs : BlockVec d} (hX : X ∈ blockUnitBall d)
     (hXs : Xs ∈ blockUnitBall d) {n : ℕ} (hn : 1 ≤ n) :
-    pairVariance P (triadicCubeDomain d (n + 1)) X Xs ≤
-      (1 - 1 / 9 ^ d) * pairVariance P (triadicCubeDomain d n) X Xs +
-        (1 + 9 ^ d) * (2 * blockBoundConst Λ) * blockSubadditivityDefect P n := by
-  have h1 := variance_succ_le_side hP hX hXs hn true
-  have h2 := variance_succ_le_side hP hX hXs hn false
+    Real.sqrt (pairVariance P (triadicCubeDomain d (n + 1)) X Xs) ≤
+      Real.sqrt (1 - 2 / 9 ^ d) * Real.sqrt (pairVariance P (triadicCubeDomain d n) X Xs) +
+        Real.sqrt (2 * blockBoundConst Λ * blockSubadditivityDefect P n) := by
+  have : IsProbabilityMeasure P := hP.1
+  have h1 := sqrt_variance_succ_le_side hP hX hXs hn true
+  have h2 := sqrt_variance_succ_le_side hP hX hXs hn false
   have h3 := integral_meanDiff_le hP n hX hXs
-  have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 1 + 9 ^ d)
+  have hIt : 0 ≤ ∫ a, euclideanSq (meanDiff a n X Xs true) ∂P :=
+    (vecVariance_nonneg _).trans (vecVariance_le_integral_euclideanSq fun i =>
+      memLp_meanDiff hX hXs true i)
+  have hIf : 0 ≤ ∫ a, euclideanSq (meanDiff a n X Xs false) ∂P :=
+    (vecVariance_nonneg _).trans (vecVariance_le_integral_euclideanSq fun i =>
+      memLp_meanDiff hX hXs false i)
   unfold pairVariance
-  nlinarith [h1, h2, h4]
+  set θ := Real.sqrt (1 - 2 / 9 ^ d) with hθ
+  set vt := vecVariance P (fun a => starMeanSide a (triadicCubeDomain d (n + 1)) X Xs true)
+  set vf := vecVariance P (fun a => starMeanSide a (triadicCubeDomain d (n + 1)) X Xs false)
+  set ut := vecVariance P (fun a => starMeanSide a (triadicCubeDomain d n) X Xs true)
+  set uf := vecVariance P (fun a => starMeanSide a (triadicCubeDomain d n) X Xs false)
+  set It := ∫ a, euclideanSq (meanDiff a n X Xs true) ∂P
+  set If := ∫ a, euclideanSq (meanDiff a n X Xs false) ∂P
+  have hvt : 0 ≤ vt := vecVariance_nonneg _
+  have hvf : 0 ≤ vf := vecVariance_nonneg _
+  have hut : 0 ≤ ut := vecVariance_nonneg _
+  have huf : 0 ≤ uf := vecVariance_nonneg _
+  have hθ0 : 0 ≤ θ := Real.sqrt_nonneg _
+  have step1 : Real.sqrt (vt + vf) ≤ Real.sqrt ((θ * Real.sqrt ut + Real.sqrt It) ^ 2 +
+      (θ * Real.sqrt uf + Real.sqrt If) ^ 2) := by
+    apply Real.sqrt_le_sqrt
+    have g1 := pow_le_pow_left₀ (Real.sqrt_nonneg vt) h1 2
+    have g2 := pow_le_pow_left₀ (Real.sqrt_nonneg vf) h2 2
+    rw [Real.sq_sqrt hvt] at g1
+    rw [Real.sq_sqrt hvf] at g2
+    linarith
+  have step2 := sqrt_sq_add_sq_le_l1014 (θ * Real.sqrt ut) (θ * Real.sqrt uf) (Real.sqrt It)
+    (Real.sqrt If)
+  have e1 : Real.sqrt ((θ * Real.sqrt ut) ^ 2 + (θ * Real.sqrt uf) ^ 2) =
+      θ * Real.sqrt (ut + uf) := by
+    rw [mul_pow, mul_pow, Real.sq_sqrt hut, Real.sq_sqrt huf, ← mul_add,
+      Real.sqrt_mul (sq_nonneg θ), Real.sqrt_sq hθ0]
+  have e2 : Real.sqrt (Real.sqrt It ^ 2 + Real.sqrt If ^ 2) = Real.sqrt (It + If) := by
+    rw [Real.sq_sqrt hIt, Real.sq_sqrt hIf]
+  have step3 : Real.sqrt (It + If) ≤
+      Real.sqrt (2 * blockBoundConst Λ * blockSubadditivityDefect P n) := Real.sqrt_le_sqrt h3
+  rw [e1, e2] at step2
+  linarith
+
+/-- **The iteration** of the recursion `s_{n+1} ≤ θ s_n + θ c t_n` (`n ≥ 1`), for `s_n ≤ θ S`:
+`s_m ≤ θ^m S + c Σ_{n<m} θ^{m-n} t_n`. -/
+theorem le_of_sqrt_recursion {s t : ℕ → ℝ} {θ S c : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
+    (hS : 0 ≤ S) (hc : 0 ≤ c) (ht : ∀ n, 0 ≤ t n) (hsS : ∀ n, s n ≤ θ * S)
+    (hrec : ∀ n, 1 ≤ n → s (n + 1) ≤ θ * s n + θ * c * t n) (m : ℕ) :
+    s m ≤ θ ^ m * S + c * ∑ n ∈ Finset.range m, θ ^ (m - n) * t n := by
+  have hsum0 : ∀ j, 0 ≤ ∑ n ∈ Finset.range j, θ ^ (j - n) * t n := fun j =>
+    Finset.sum_nonneg fun n _ => mul_nonneg (pow_nonneg hθ0.le _) (ht n)
+  induction m with
+  | zero =>
+    simp only [pow_zero, one_mul, Finset.range_zero, Finset.sum_empty, mul_zero, add_zero]
+    nlinarith [hsS 0]
+  | succ m ih =>
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp only [zero_add, pow_one]
+      nlinarith [hsS 1, mul_nonneg hc (hsum0 1)]
+    · have h := hrec m hm
+      have hsplit : ∑ n ∈ Finset.range (m + 1), θ ^ (m + 1 - n) * t n =
+          θ * ∑ n ∈ Finset.range m, θ ^ (m - n) * t n + θ * t m := by
+        rw [Finset.sum_range_succ, Finset.mul_sum, Nat.add_sub_cancel_left, pow_one]
+        congr 1
+        refine Finset.sum_congr rfl fun n hn => ?_
+        have hnm : n ≤ m := (Finset.mem_range.mp hn).le
+        rw [Nat.sub_add_comm hnm, pow_succ]
+        ring
+      rw [hsplit, pow_succ]
+      have := mul_le_mul_of_nonneg_left ih hθ0.le
+      nlinarith [this, h]
+
+/-- **Squaring with Cauchy-Schwarz**: `(Σ_{n<m} θ^{m-n} t_n)² ≤ (1 - θ)⁻¹ Σ_{n<m} θ^{m-n} t_n²`. -/
+theorem sq_sum_le_geom {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (t : ℕ → ℝ) (m : ℕ) :
+    (∑ n ∈ Finset.range m, θ ^ (m - n) * t n) ^ 2 ≤
+      (1 - θ)⁻¹ * ∑ n ∈ Finset.range m, θ ^ (m - n) * t n ^ 2 := by
+  have hp : ∀ n, 0 ≤ θ ^ (m - n) := fun n => pow_nonneg hθ0 _
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.range m)
+    (fun n => Real.sqrt (θ ^ (m - n))) (fun n => Real.sqrt (θ ^ (m - n)) * t n)
+  have e1 : ∀ n, Real.sqrt (θ ^ (m - n)) * (Real.sqrt (θ ^ (m - n)) * t n) =
+      θ ^ (m - n) * t n := fun n => by rw [← mul_assoc, Real.mul_self_sqrt (hp n)]
+  have e2 : ∀ n, Real.sqrt (θ ^ (m - n)) ^ 2 = θ ^ (m - n) := fun n => Real.sq_sqrt (hp n)
+  have e3 : ∀ n, (Real.sqrt (θ ^ (m - n)) * t n) ^ 2 = θ ^ (m - n) * t n ^ 2 := fun n => by
+    rw [mul_pow, e2]
+  simp only [e1, e2, e3] at hcs
+  have hgeom : ∑ n ∈ Finset.range m, θ ^ (m - n) ≤ (1 - θ)⁻¹ := by
+    calc ∑ n ∈ Finset.range m, θ ^ (m - n) ≤ ∑ n ∈ Finset.range m, θ ^ (m - 1 - n) :=
+          Finset.sum_le_sum fun n _ => pow_le_pow_of_le_one hθ0 hθ1.le (by omega)
+      _ = ∑ j ∈ Finset.range m, θ ^ j := Finset.sum_range_reflect (fun j => θ ^ j) m
+      _ ≤ θ ^ 0 / (1 - θ) := by
+          rw [Finset.range_eq_Ico]
+          exact geom_sum_Ico_le_of_lt_one hθ0 hθ1
+      _ = (1 - θ)⁻¹ := by rw [pow_zero, one_div]
+  have hS0 : 0 ≤ ∑ n ∈ Finset.range m, θ ^ (m - n) * t n ^ 2 :=
+    Finset.sum_nonneg fun n _ => mul_nonneg (hp n) (sq_nonneg _)
+  exact hcs.trans (mul_le_mul_of_nonneg_right hgeom hS0)
 
 /-! ## Lemma 10.14 -/
 
@@ -644,7 +792,14 @@ def lemma_10_14_statement (d : ℕ) : Prop :=
           C * (3 : ℝ) ^ (-(κ * m)) + C * ∑ n ∈ Finset.range (m + 1),
             (3 : ℝ) ^ (-(κ * ((m : ℝ) - n))) * blockSubadditivityDefect P n
 
-/-- **Lemma 10.14**: `lemma_10_14_statement`. -/
+/-- **Lemma 10.14**: `lemma_10_14_statement`. The proof is that of Lemma 2.13 (AKM 4085-4241):
+the recursion (2.40) `σ_{n+1} ≤ θσ_n + (2Cτ_n)^{1/2}` for the standard deviation
+(`sqrt_pairVariance_succ_le`, `n ≥ 1`), its iteration `σ_m ≤ θ^m S + c Σ θ^{m-n} τ_n^{1/2}`
+(`le_of_sqrt_recursion`, from `σ_1 ≤ C`), and the square with Cauchy-Schwarz
+(`sq_sum_le_geom`), with `3^{-κ} = θ`.
+
+Print slip (lc-coord, 8 Dec): the print sets `κ := log θ/log 3` (AKM 4236-4241, 25184), negative for
+`θ ∈ (0,1)`; read `κ := −log θ/log 3`, `3^{−κ} = θ`. -/
 theorem lemma_10_14_holds (d : ℕ) : lemma_10_14_statement d := by
   unfold lemma_10_14_statement
   rcases Nat.eq_zero_or_pos d with rfl | hd
@@ -652,34 +807,42 @@ theorem lemma_10_14_holds (d : ℕ) : lemma_10_14_statement d := by
       ⟨fun i => i.elim0, fun i => i.elim0, ?_⟩⟩⟩
     simp [vecVariance]
   have : NeZero d := ⟨hd.ne'⟩
-  set ρ : ℝ := 1 - 1 / 9 ^ d with hρdef
-  have h9 : (1 : ℝ) < 9 ^ d := one_lt_pow₀ (by norm_num) (NeZero.ne d)
-  have hρ0 : 0 < ρ := by
-    rw [hρdef, sub_pos, div_lt_one (by positivity)]
-    exact h9
-  have hρ1 : ρ < 1 := by
-    rw [hρdef]
-    have : (0 : ℝ) < 1 / 9 ^ d := by positivity
+  have h9 : (9 : ℝ) ≤ 9 ^ d := by
+    simpa using pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 9) (Nat.one_le_iff_ne_zero.2 hd.ne')
+  have hq0 : (0 : ℝ) < 1 - 2 / 9 ^ d := by
+    have : 2 / (9 : ℝ) ^ d ≤ 2 / 9 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) h9
     linarith
-  set κ : ℝ := Real.logb 3 ρ⁻¹ with hκdef
-  have hκ : 0 < κ := Real.logb_pos (by norm_num) (one_lt_inv₀ hρ0 |>.mpr hρ1)
-  have h3κ : (3 : ℝ) ^ (-κ) = ρ := by
+  have hq1 : (1 : ℝ) - 2 / 9 ^ d < 1 := by
+    have : (0 : ℝ) < 2 / 9 ^ d := by positivity
+    linarith
+  set θ : ℝ := Real.sqrt (1 - 2 / 9 ^ d) with hθdef
+  have hθ0 : 0 < θ := Real.sqrt_pos.2 hq0
+  have hθ1 : θ < 1 := by
+    rw [hθdef, Real.sqrt_lt' one_pos, one_pow]
+    exact hq1
+  set κ : ℝ := Real.logb 3 θ⁻¹ with hκdef
+  have hκ : 0 < κ := Real.logb_pos (by norm_num) (one_lt_inv₀ hθ0 |>.mpr hθ1)
+  have h3κ : (3 : ℝ) ^ (-κ) = θ := by
     rw [Real.rpow_neg (by norm_num), hκdef, Real.rpow_logb (by norm_num) (by norm_num)
-      (inv_pos.mpr hρ0), inv_inv]
-  have hpowκ : ∀ k : ℕ, (3 : ℝ) ^ (-(κ * k)) = ρ ^ k := fun k => by
+      (inv_pos.mpr hθ0), inv_inv]
+  have hpowκ : ∀ k : ℕ, (3 : ℝ) ^ (-(κ * k)) = θ ^ k := fun k => by
     rw [← h3κ, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
     congr 1
     ring
   refine ⟨κ, hκ, fun Λ => ?_⟩
   set B : ℝ := 2 * (d * starMeanBound d Λ ^ 2) with hBdef
-  set K : ℝ := (1 + 9 ^ d) * (2 * blockBoundConst Λ) with hKdef
+  set C₀ : ℝ := 2 * blockBoundConst Λ with hC₀def
   have hB0 : 0 ≤ B := by
     rw [hBdef]
     positivity
-  have hK0 : 0 ≤ K := by
-    rw [hKdef]
-    exact mul_nonneg (by positivity) (mul_nonneg (by norm_num) (blockBoundConst_pos Λ).le)
-  refine ⟨max (B / ρ) (K / ρ), le_max_of_le_left (div_nonneg hB0 hρ0.le), ?_⟩
+  have hC₀0 : 0 ≤ C₀ := mul_nonneg (by norm_num) (blockBoundConst_pos Λ).le
+  set S : ℝ := Real.sqrt B / θ with hSdef
+  set c : ℝ := Real.sqrt C₀ / θ with hcdef
+  have hS0 : 0 ≤ S := div_nonneg (Real.sqrt_nonneg _) hθ0.le
+  have hc0 : 0 ≤ c := div_nonneg (Real.sqrt_nonneg _) hθ0.le
+  have hinv : 0 ≤ (1 - θ)⁻¹ := inv_nonneg.2 (by linarith)
+  set Cf : ℝ := max (2 * S ^ 2) (2 * c ^ 2 * (1 - θ)⁻¹) with hCfdef
+  refine ⟨Cf, le_max_of_le_left (by positivity), ?_⟩
   intro P hP X hX Xs hXs m S₁ S₂ hS
   have : IsProbabilityMeasure P := hP.1
   have e1 : (fun a i => ⨍ x in triadicCube d m, S₁ a x i) =
@@ -700,30 +863,68 @@ theorem lemma_10_14_holds (d : ℕ) : lemma_10_14_statement d := by
     rw [e]
     exact (memLp_starMeanSide (triadicCubeDomain d m) hX hXs false i).integrable one_le_two
   rw [e1, e2]
-  have hrec := le_of_recursion (σ := fun n => pairVariance P (triadicCubeDomain d n) X Xs)
-    (τ := blockSubadditivityDefect P) (ρ := ρ) (B := B) (K := K) hρ0 hρ1.le hB0 hK0
-    (fun n => blockSubadditivityDefect_nonneg hP n)
-    (fun n => pairVariance_le (triadicCubeDomain d n) hX hXs)
-    (fun _ hn => variance_succ_le hP hX hXs hn) m
-  refine hrec.trans ?_
-  have hC1 : B / ρ ≤ max (B / ρ) (K / ρ) := le_max_left _ _
-  have hC2 : K / ρ ≤ max (B / ρ) (K / ρ) := le_max_right _ _
-  have hpm : (3 : ℝ) ^ (-(κ * m)) = ρ ^ m := hpowκ m
+  show pairVariance P (triadicCubeDomain d m) X Xs ≤ _
+  -- the standard deviations `σ_n` and the recursion (2.40)
+  set σ : ℕ → ℝ := fun n => Real.sqrt (pairVariance P (triadicCubeDomain d n) X Xs) with hσdef
+  set τ : ℕ → ℝ := blockSubadditivityDefect P with hτdef
+  have hτ : ∀ n, 0 ≤ τ n := fun n => blockSubadditivityDefect_nonneg hP n
+  have hθS : θ * S = Real.sqrt B := by
+    rw [hSdef]
+    field_simp
+  have hθc : θ * c = Real.sqrt C₀ := by
+    rw [hcdef]
+    field_simp
+  have hσS : ∀ n, σ n ≤ θ * S := fun n => by
+    rw [hθS]
+    exact Real.sqrt_le_sqrt (pairVariance_le (triadicCubeDomain d n) hX hXs)
+  have hrec : ∀ n, 1 ≤ n → σ (n + 1) ≤ θ * σ n + θ * c * Real.sqrt (τ n) := fun n hn => by
+    have h := sqrt_pairVariance_succ_le hP hX hXs hn
+    rw [hθc, ← Real.sqrt_mul hC₀0]
+    exact h
+  -- the iteration
+  have hit := le_of_sqrt_recursion hθ0 hθ1.le hS0 hc0 (fun n => Real.sqrt_nonneg (τ n)) hσS
+    hrec m
+  -- the square, with Cauchy-Schwarz
+  have hpv : pairVariance P (triadicCubeDomain d m) X Xs = σ m ^ 2 :=
+    (Real.sq_sqrt (add_nonneg (vecVariance_nonneg _) (vecVariance_nonneg _))).symm
+  set T := ∑ n ∈ Finset.range m, θ ^ (m - n) * Real.sqrt (τ n) with hTdef
+  have hsq1 : σ m ^ 2 ≤ (θ ^ m * S + c * T) ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) hit 2
+  have hsq2 : (θ ^ m * S + c * T) ^ 2 ≤ 2 * (θ ^ m * S) ^ 2 + 2 * (c * T) ^ 2 := by
+    nlinarith [sq_nonneg (θ ^ m * S - c * T)]
+  have hCS : T ^ 2 ≤ (1 - θ)⁻¹ * ∑ n ∈ Finset.range m, θ ^ (m - n) * τ n := by
+    have h := sq_sum_le_geom hθ0.le hθ1 (fun n => Real.sqrt (τ n)) m
+    have e : ∑ n ∈ Finset.range m, θ ^ (m - n) * Real.sqrt (τ n) ^ 2 =
+        ∑ n ∈ Finset.range m, θ ^ (m - n) * τ n :=
+      Finset.sum_congr rfl fun n _ => by rw [Real.sq_sqrt (hτ n)]
+    rw [e] at h
+    exact h
+  set R := ∑ n ∈ Finset.range (m + 1), θ ^ (m - n) * τ n with hRdef
+  have hR0 : 0 ≤ R := Finset.sum_nonneg fun n _ => mul_nonneg (pow_nonneg hθ0.le _) (hτ n)
+  have hRle : ∑ n ∈ Finset.range m, θ ^ (m - n) * τ n ≤ R := by
+    rw [hRdef, Finset.sum_range_succ]
+    have := mul_nonneg (pow_nonneg hθ0.le (m - m)) (hτ m)
+    linarith
+  have hθm : (θ ^ m) ^ 2 ≤ θ ^ m := by
+    rw [← pow_mul]
+    exact pow_le_pow_of_le_one hθ0.le hθ1.le (by omega)
+  have k1 : 2 * (θ ^ m * S) ^ 2 ≤ 2 * S ^ 2 * θ ^ m := by
+    have := mul_le_mul_of_nonneg_left hθm (sq_nonneg S)
+    nlinarith [this]
+  have k2 : 2 * (c * T) ^ 2 ≤ 2 * c ^ 2 * (1 - θ)⁻¹ * R := by
+    have h := mul_le_mul_of_nonneg_left (hCS.trans (mul_le_mul_of_nonneg_left hRle hinv))
+      (sq_nonneg c)
+    nlinarith [h]
+  have k3 : 2 * S ^ 2 * θ ^ m ≤ Cf * θ ^ m :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_nonneg hθ0.le _)
+  have k4 : 2 * c ^ 2 * (1 - θ)⁻¹ * R ≤ Cf * R := mul_le_mul_of_nonneg_right (le_max_right _ _) hR0
   have hterm : ∀ n ∈ Finset.range (m + 1),
-      (3 : ℝ) ^ (-(κ * ((m : ℝ) - n))) = ρ ^ (m - n) := fun n hn => by
+      (3 : ℝ) ^ (-(κ * ((m : ℝ) - n))) = θ ^ (m - n) := fun n hn => by
     have hnm : n ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)
     rw [← hpowκ (m - n), Nat.cast_sub hnm]
   have hsum_eq : ∑ n ∈ Finset.range (m + 1),
-      (3 : ℝ) ^ (-(κ * ((m : ℝ) - n))) * blockSubadditivityDefect P n =
-      ∑ n ∈ Finset.range (m + 1), ρ ^ (m - n) * blockSubadditivityDefect P n :=
+      (3 : ℝ) ^ (-(κ * ((m : ℝ) - n))) * blockSubadditivityDefect P n = R :=
     Finset.sum_congr rfl fun n hn => by rw [hterm n hn]
-  rw [hpm, hsum_eq]
-  have hs0 : 0 ≤ ∑ n ∈ Finset.range (m + 1), ρ ^ (m - n) * blockSubadditivityDefect P n :=
-    Finset.sum_nonneg fun n _ =>
-      mul_nonneg (pow_nonneg hρ0.le _) (blockSubadditivityDefect_nonneg hP n)
-  have hρm : 0 ≤ ρ ^ m := pow_nonneg hρ0.le m
-  have h5 := mul_le_mul_of_nonneg_right hC1 hρm
-  have h6 := mul_le_mul_of_nonneg_right hC2 hs0
+  rw [hpowκ m, hsum_eq, hpv]
   linarith
 
 end QSH

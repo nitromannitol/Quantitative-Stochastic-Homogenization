@@ -83,7 +83,11 @@ theorem volume_real_ball_le_inv_smul_triadicCube_zero (hd : 1 ≤ d) {ε : ℝ} 
 
 /-- **The corrector term of `E(ε)`**: for `φ ∈ L²(B_{√d/ε})`,
 `‖ε φ̃^ε‖_{L̲²(□₀)} ≤ ε (2√d)^{d/2} (⨍_{B_{√d/ε}} |φ - (φ)_{B_{√d/ε}}|²)^{1/2}`, with
-`φ̃^ε = φ(·/ε) - ⨍_{□₀} φ(·/ε)` (`cubeNormalizedCorrector`). -/
+`φ̃^ε = φ(·/ε) - ⨍_{□₀} φ(·/ε)` (`cubeNormalizedCorrector`).
+
+Difference of form (lc-chk3, 8 Dec, ra04 F1): `E(ε)` has `‖∇φ_{e_k}(·/ε)‖_{H⁻¹(□₀)}` (19141-19144), "estimate
+it using Lemma 3.17" (19474); the approved `E(ε)` (RULING-8-2 item 3) has `‖εφ̃^ε_{e_k}‖_{L̲²(□₀)}`, bounded
+here by the first term of (3.85), `‖φ − (φ)_{B_r}‖_{L̲²(B_r)}`, rescaled. -/
 theorem scalarRms_cubeNormalizedCorrector_le (hd : 1 ≤ d) {ε : ℝ} (hε : 0 < ε) {φ : Vec d → ℝ}
     (hφ : MemLp φ 2 (volume.restrict (ball 0 (Real.sqrt d / ε)))) :
     scalarRms volume (triadicCube d 0) (fun x => ε * cubeNormalizedCorrector ε φ x) ≤
@@ -185,7 +189,11 @@ theorem mul_rpow_sqrt_div_le {ε γ : ℝ} (hd : 1 ≤ d) (hε : 0 < ε) (hγ : 
 
 /-- **The stochastic input of Section 8.2**, `section_8_2_stochastic_input_statement`: from
 Lemma 3.17 (`lemma_3_17_joint_rates`) with the correctors of `homogenizationDataExists`, the
-bounds (3.85) on `B_r`, `r = √d/ε ≥ X`, rescaled to `□₀`. -/
+bounds (3.85) on `B_r`, `r = √d/ε ≥ X`, rescaled to `□₀`.
+
+Difference of form (lc-chk3, 8 Dec, ra04 F3): "define `X_s` in terms of `E(ε)` and estimate it using Lemma
+3.17" (19474), with no statement printed; the library statement `1 ≤ X = O_s(C)` and `E(ε) ≤ Cε^{β(d−s)}` when
+`εX ≤ 1` carries it, in the minimal-scale shape of Lemma 3.17. -/
 theorem section_8_2_stochastic_input : section_8_2_stochastic_input_statement := by
   intro d Λ hd hΛ
   have hd1 : 1 ≤ d := by omega

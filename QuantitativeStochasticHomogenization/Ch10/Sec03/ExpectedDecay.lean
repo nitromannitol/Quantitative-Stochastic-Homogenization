@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch10.Sec03.Lemma1014
 import QuantitativeStochasticHomogenization.Ch10.Sec03.Lemma1012
+import QuantitativeStochasticHomogenization.Ch10.Sec03.HatNegativeEstimate
 
 /-!
 # Section 10.3: the decay of `E J(□_n, X, ĀX)`
@@ -16,12 +17,17 @@ the implication `lemma_10_16_statement d → expected_blockJ_decay_statement d �
   then `F_n ≤ B θ^n` with `θ < 1` depending only on `r, c, C`: the weighted sequence
   `F̃_n = Σ_{m ≤ n} r^{n-m} F_m` satisfies `F̃_{n+1} ≤ θ₀ F̃_n + C r^n`.
 * Linear algebra of the quadratic forms `X·A_nX`, `X·B_nX`, `X·Ā_nX` (`A_n = E[A(□_n)]`,
-  `B_n = E[A*(□_n)⁻¹]`, `Ā_n = B_n⁻¹`): `Ā_n ≤ Ā ≤ A_n`, the completed square and the trace
-  comparison used for (2.59).
-* The sequence `F_n = Σ_α ½ e_α·(A_n - Ā_n)e_α` over the basis of `ℝ^{2d}`: it dominates
-  `E J(□_n, X, ĀX)` up to the factor `1 + C²` (`integral_blockJ_effective_le_blockExcessSum`), is
-  controlled by Lemma 10.16 (`blockExcessSum_le_of_integral_bound`), and satisfies (2.59)
-  (`blockExcessSum_defect_le`).
+  `B_n = E[A*(□_n)⁻¹]`, `Ā_n = B_n⁻¹`): the completed square and the trace comparison used for (2.59).
+* The sequence `F_n = Σ_α ½ e_α·(A_n - Ā_n)e_α` over the basis of `ℝ^{2d}`: it is controlled by
+  Lemma 10.16 (`blockExcessSum_le_of_integral_bound`), satisfies (2.59) (`blockExcessSum_defect_le`)
+  and dominates `½ X·(A_n - Ā_n)X` for `|X| ≤ 1` (`half_quad_sub_le_blockExcessSum`).
+* The passage to the limit matrix as printed (AKM 4759-4790, transposed): `τ_n ≤ c⁻¹ F_n`
+  (`blockSubadditivityDefect_le_blockExcessSum`); (2.44) for `Ā_n` (`blockNormSq_averaged_sub_le`,
+  from `blockVecDot_meanVec_sub_le`); the limit `Ã` of `Ā_n` (`exists_blockMat_limit`); (2.63) for `Ã`
+  from (2.46) and (2.56) (`integral_blockJ_le_of_blockNormSq_sub_le`); Lemma 10.12 in expectation and
+  the identification `Ã = Ā` by (10.47) (`effectiveBlockMatrix_eq_of_integral_blockJ_le`), with the
+  field viewed in `Ω(max(Λ, C))` (`relaxEllipticity`) and the trace bound for the supremum over `B₁`
+  (`blockJ_effective_le_sum_basis`).
 -/
 
 open MeasureTheory Filter
@@ -650,29 +656,6 @@ theorem effective_quad_tendsto (hP : GeneralLawHypotheses P) (X : BlockVec d) :
       (𝓝 (blockVecDot X (blockMatVecMul (effectiveBlockMatrix P) X))) :=
   tendsto_blockVecDot_blockMatVecMul (tendsto_blockMatEntry_effectiveBlockMatrix hP) X
 
-/-- `Ā ≤ A_n`. -/
-theorem effective_quad_le (hP : GeneralLawHypotheses P) (n : ℕ) (X : BlockVec d) :
-    blockVecDot X (blockMatVecMul (effectiveBlockMatrix P) X) ≤
-      blockVecDot X (blockMatVecMul (expectedCoarseMatrix P n) X) :=
-  le_of_tendsto (effective_quad_tendsto hP X)
-    (eventually_atTop.2 ⟨n, fun _ hm => quad_expectedCoarseMatrix_antitone hP X hm⟩)
-
-/-- `Ā_n ≤ Ā`. -/
-theorem averaged_quad_le_effective (hP : GeneralLawHypotheses P) (n : ℕ) (X : BlockVec d) :
-    blockVecDot X (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X) ≤
-      blockVecDot X (blockMatVecMul (effectiveBlockMatrix P) X) :=
-  ge_of_tendsto (effective_quad_tendsto hP X)
-    (eventually_atTop.2 ⟨n, fun m hm => (quad_averaged_monotone hP X hm).trans
-      (averaged_quad_le hP m X)⟩)
-
-/-- `X·ĀX ≤ C|X|²`. -/
-theorem effective_quad_le_const (hP : GeneralLawHypotheses P) (X : BlockVec d) :
-    blockVecDot X (blockMatVecMul (effectiveBlockMatrix P) X) ≤
-      blockBoundConst Λ * blockVecDot X X := by
-  have : IsProbabilityMeasure P := hP.1
-  exact le_of_tendsto (effective_quad_tendsto hP X)
-    (Eventually.of_forall fun n => (expectedCoarseMatrix_quad_bounds n X).2)
-
 theorem isSymmetricBlockMat_effective (hP : GeneralLawHypotheses P) :
     IsSymmetricBlockMat (effectiveBlockMatrix P) := by
   obtain ⟨_, _, h⟩ := effectiveBlockMatrix_holds d Λ
@@ -762,66 +745,21 @@ theorem blockExcessSum_defect_le (hP : GeneralLawHypotheses P) (n : ℕ) :
   unfold excessContraction at hc ⊢
   exact (mul_le_mul_of_nonneg_left hτ' hc).trans hgen
 
-/-- `E J(□_n, X, ĀX) ≤ ½ (1 + C²) X·(A_n - Ā_n)X`: the completed square in the second variable
-and the comparison `Ā_n ≤ Ā ≤ A_n`. -/
-theorem integral_blockJ_effective_le (hP : GeneralLawHypotheses P) (n : ℕ) (X : BlockVec d) :
-    ∫ a, a.blockJ (triadicCube d n) X (blockMatVecMul (effectiveBlockMatrix P) X) ∂P ≤
-      (1 / 2 : ℝ) * (1 + blockBoundConst Λ ^ 2) *
-        (blockVecDot X (blockMatVecMul (expectedCoarseMatrix P n) X) -
-          blockVecDot X (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X)) := by
+/-- `½ X·(A_n - Ā_n)X ≤ F_n` for `|X| ≤ 1` ((2.58)). -/
+theorem half_quad_sub_le_blockExcessSum (hP : GeneralLawHypotheses P) (n : ℕ) {X : BlockVec d}
+    (hX : blockVecDot X X ≤ 1) :
+    (1 / 2 : ℝ) * (blockVecDot X (blockMatVecMul (expectedCoarseMatrix P n) X) -
+        blockVecDot X (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X)) ≤
+      blockExcessSum P n := by
   have : IsProbabilityMeasure P := hP.1
-  have hGsym := (averaged_facts hP n).2.1
-  have hBsym := isSymmetricBlockMat_expectedCoarseStarInv (P := P) n
-  have hK0 : 0 ≤ blockBoundConst Λ := (blockBoundConst_pos Λ).le
-  obtain ⟨N, hNsym, hNq, hNv⟩ : ∃ N : BlockMat d, IsSymmetricBlockMat N ∧
-      (∀ Y : BlockVec d, blockVecDot Y (blockMatVecMul N Y) =
-        blockVecDot Y (blockMatVecMul (effectiveBlockMatrix P) Y) -
-          blockVecDot Y (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) Y)) ∧
-      (∀ Y : BlockVec d, blockMatVecMul N Y = blockMatVecMul (effectiveBlockMatrix P) Y -
-        blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) Y) :=
-    ⟨ofFullBlockMat (toFullBlockMat (effectiveBlockMatrix P) -
-        toFullBlockMat (averagedBlockMatrix P (triadicCubeDomain d n))),
-      isSymmetricBlockMat_ofFullBlockMat_sub (isSymmetricBlockMat_effective hP) hGsym,
-      fun Y => blockVecDot_blockMatVecMul_ofFullBlockMat_sub _ _ Y,
-      fun Y => blockMatVecMul_ofFullBlockMat_sub _ _ Y⟩
-  have hN0 : ∀ Y : BlockVec d, 0 ≤ blockVecDot Y (blockMatVecMul N Y) := fun Y => by
-    rw [hNq]; linarith [averaged_quad_le_effective hP n Y]
-  have hN1 : ∀ Y : BlockVec d,
-      blockVecDot Y (blockMatVecMul N Y) ≤ blockBoundConst Λ * blockVecDot Y Y := fun Y => by
-    rw [hNq]; linarith [effective_quad_le_const hP Y, averaged_quad_nonneg hP n Y]
-  have h1 := blockNormSq_le_mul_quad hNsym hK0 hN0 hN1 X
-  have hq := blockQuad_completedSquare (A := expectedCoarseMatrix P n) hBsym
-    (blockMatVecMul_expectedCoarseStarInv_averaged hP n) X (blockMatVecMul (effectiveBlockMatrix P) X)
-  rw [← hNv X] at hq
-  have hB1 := (expectedCoarseStarInv_quad_bounds (P := P) n (blockMatVecMul N X)).2
-  have hX3 : blockVecDot X (blockMatVecMul N X) ≤
-      blockVecDot X (blockMatVecMul (expectedCoarseMatrix P n) X) -
-        blockVecDot X (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X) := by
-    rw [hNq]; linarith [effective_quad_le hP n X]
-  rw [integral_blockJ_triadicCube_eq]
-  have e1 : blockVecDot (blockMatVecMul N X) (blockMatVecMul (expectedCoarseStarInv P n)
-      (blockMatVecMul N X)) ≤ blockBoundConst Λ * (blockBoundConst Λ *
-        blockVecDot X (blockMatVecMul N X)) :=
-    hB1.trans (mul_le_mul_of_nonneg_left h1 hK0)
-  have e2 := mul_le_mul_of_nonneg_left hX3 (mul_nonneg hK0 hK0)
-  nlinarith [hq, e1, e2]
-
-/-- `E J(□_n, X, ĀX) ≤ (1 + C²) F_n` for `X ∈ B₁`. -/
-theorem integral_blockJ_effective_le_blockExcessSum (hP : GeneralLawHypotheses P) (n : ℕ)
-    {X : BlockVec d} (hX : X ∈ blockUnitBall d) :
-    ∫ a, a.blockJ (triadicCube d n) X (blockMatVecMul (effectiveBlockMatrix P) X) ∂P ≤
-      (1 + blockBoundConst Λ ^ 2) * blockExcessSum P n := by
-  have : IsProbabilityMeasure P := hP.1
-  have h := integral_blockJ_effective_le hP n X
   have hq := quad_sub_le_sum_basis (isSymmetricBlockMat_expectedCoarseMatrix (P := P) n)
     (averaged_facts hP n).2.1 (fun Y => averaged_quad_le hP n Y) X
-  have hX1 : blockVecDot X X ≤ 1 := (mem_blockUnitBall_iff.1 hX).le
   have hS : 0 ≤ ∑ α : BlockCoord d,
       (blockVecDot (blockBasis α) (blockMatVecMul (expectedCoarseMatrix P n) (blockBasis α)) -
         blockVecDot (blockBasis α)
           (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) (blockBasis α))) :=
     Finset.sum_nonneg fun α _ => sub_nonneg.2 (averaged_quad_le hP n _)
-  have hE := hq.trans (mul_le_of_le_one_left hS hX1)
+  have hE := hq.trans (mul_le_of_le_one_left hS hX)
   have hF : blockExcessSum P n = (1 / 2 : ℝ) * ∑ α : BlockCoord d,
       (blockVecDot (blockBasis α) (blockMatVecMul (expectedCoarseMatrix P n) (blockBasis α)) -
         blockVecDot (blockBasis α)
@@ -829,14 +767,7 @@ theorem integral_blockJ_effective_le_blockExcessSum (hP : GeneralLawHypotheses P
     unfold blockExcessSum
     rw [Finset.mul_sum]
   rw [hF]
-  have hc : 0 ≤ (1 / 2 : ℝ) * (1 + blockBoundConst Λ ^ 2) := by positivity
-  calc _ ≤ _ := h
-    _ ≤ (1 / 2 : ℝ) * (1 + blockBoundConst Λ ^ 2) * ∑ α : BlockCoord d,
-        (blockVecDot (blockBasis α) (blockMatVecMul (expectedCoarseMatrix P n) (blockBasis α)) -
-          blockVecDot (blockBasis α)
-            (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) (blockBasis α))) :=
-        mul_le_mul_of_nonneg_left hE hc
-    _ = _ := by ring
+  linarith
 
 /-- **Lemma 10.16 controls `F_n`**: if `E J(□_n, ½ e_α, Ā_n (½ e_α)) ≤ R` for every `α`, then
 `F_n ≤ 2d · 4R`. -/
@@ -859,6 +790,443 @@ theorem blockExcessSum_le_of_integral_bound (hP : GeneralLawHypotheses P) (n : �
 
 end Excess
 
+/-! ## Fields with a larger ellipticity constant, and the trace bound -/
+
+section Trace
+
+open _root_.Homogenization
+
+variable {d : ℕ} {Λ : ℝ}
+
+/-- A field of `Ω(Λ)` is a field of `Ω(Λ')` for `Λ ≤ Λ'`: the same coefficients. -/
+def GeneralCoefficientField.relaxEllipticity {Λ' : ℝ} (h : Λ ≤ Λ')
+    (a : GeneralCoefficientField d Λ) : GeneralCoefficientField d Λ' where
+  field := a.field
+  aestronglyMeasurable := a.aestronglyMeasurable
+  elliptic := fun x ξ => ⟨(a.elliptic x ξ).1,
+    (a.elliptic x ξ).2.trans (mul_le_mul_of_nonneg_right h (Real.sqrt_nonneg _))⟩
+
+theorem GeneralCoefficientField.relaxEllipticity_doubleJ {Λ' : ℝ} (h : Λ ≤ Λ')
+    (a : GeneralCoefficientField d Λ) (U : Set (Vec d)) (p q qs ps : Vec d) :
+    (a.relaxEllipticity h).doubleJ U p q qs ps = a.doubleJ U p q qs ps :=
+  rfl
+
+/-- **The trace bound**: for a symmetric `Ā`, the nonnegative quadratic form `X ↦ J(D, X, ĀX)`
+satisfies `J(D, X, ĀX) ≤ |X|² Σ_α J(D, e_α, Ā e_α)`. -/
+theorem GeneralCoefficientField.blockJ_effective_le_sum_basis (a : GeneralCoefficientField d Λ)
+    (D : _root_.Homogenization.Book.Ch02.Domain d) {Ab : BlockMat d} (hAb : IsSymmetricBlockMat Ab) {X : BlockVec d}
+    (hX : blockVecDot X X ≤ 1) :
+    a.blockJ (D : Set (Vec d)) X (blockMatVecMul Ab X) ≤
+      ∑ α, a.blockJ (D : Set (Vec d)) (blockBasis α) (blockMatVecMul Ab (blockBasis α)) := by
+  have hA := isSymm_toFullBlockMat_of_isSymmetricBlockMat (a.isSymmetricBlockMat_coarseMatrix D)
+  have hB := isSymm_toFullBlockMat_of_isSymmetricBlockMat (a.isSymmetricBlockMat_coarseStarInv D)
+  have hC := isSymm_toFullBlockMat_of_isSymmetricBlockMat hAb
+  have hCBC :
+      (toFullBlockMat Ab * toFullBlockMat (a.coarseStarInv D) * toFullBlockMat Ab).IsSymm := by
+    unfold Matrix.IsSymm
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, hC.eq, hB.eq, Matrix.mul_assoc]
+  have hdot : ∀ y w : BlockCoord d → ℝ,
+      dotProduct y (Matrix.mulVec (toFullBlockMat Ab) w) =
+        dotProduct (Matrix.mulVec (toFullBlockMat Ab) y) w := by
+    intro y w
+    have h := Matrix.vecMul_transpose (toFullBlockMat Ab) y
+    rw [hC.eq] at h
+    rw [Matrix.dotProduct_mulVec, h]
+  have hquad : ∀ (N : BlockMat d) (Y : BlockVec d), blockVecDot Y (blockMatVecMul N Y) =
+      dotProduct (toFullBlockVec Y) (Matrix.mulVec (toFullBlockMat N) (toFullBlockVec Y)) := by
+    intro N Y
+    rw [← dotProduct_toFullBlockVec, toFullBlockVec_blockMatVecMul]
+  obtain ⟨M, hMdef⟩ : ∃ M : BlockMat d, M = ofFullBlockMat ((1 / 2 : ℝ) •
+      toFullBlockMat (a.coarseMatrix D) + (1 / 2 : ℝ) • (toFullBlockMat Ab *
+        toFullBlockMat (a.coarseStarInv D) * toFullBlockMat Ab) - toFullBlockMat Ab) := ⟨_, rfl⟩
+  have hMf : toFullBlockMat M = (1 / 2 : ℝ) • toFullBlockMat (a.coarseMatrix D) +
+      (1 / 2 : ℝ) • (toFullBlockMat Ab * toFullBlockMat (a.coarseStarInv D) * toFullBlockMat Ab) -
+        toFullBlockMat Ab := by
+    rw [hMdef, toFullBlockMat_ofFullBlockMat]
+  have hMsym : IsSymmetricBlockMat M := by
+    rw [hMdef]
+    exact isSymmetricBlockMat_of_isSymm (((hA.smul _).add (hCBC.smul _)).sub hC)
+  have hq : ∀ Y : BlockVec d,
+      blockVecDot Y (blockMatVecMul M Y) = a.blockJ (D : Set (Vec d)) Y (blockMatVecMul Ab Y) := by
+    intro Y
+    rw [a.blockJ_eq_blockQuad D, hquad M Y, hquad (a.coarseMatrix D) Y,
+      hquad (a.coarseStarInv D) (blockMatVecMul Ab Y),
+      ← dotProduct_toFullBlockVec Y (blockMatVecMul Ab Y), toFullBlockVec_blockMatVecMul Ab Y,
+      hMf]
+    simp only [Matrix.sub_mulVec, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_sub,
+      dotProduct_add, dotProduct_smul, smul_eq_mul, ← Matrix.mulVec_mulVec]
+    rw [hdot (toFullBlockVec Y)
+      (Matrix.mulVec (toFullBlockMat (a.coarseStarInv D))
+        (Matrix.mulVec (toFullBlockMat Ab) (toFullBlockVec Y)))]
+  have h0 : ∀ Y : BlockVec d, 0 ≤ blockVecDot Y (blockMatVecMul M Y) := fun Y => by
+    rw [hq Y]
+    exact a.blockJ_nonneg D Y _
+  have h := quad_le_sum_basis hMsym h0 X
+  simp only [hq] at h
+  have hS : 0 ≤ ∑ α, a.blockJ (D : Set (Vec d)) (blockBasis α)
+      (blockMatVecMul Ab (blockBasis α)) :=
+    Finset.sum_nonneg fun α _ => a.blockJ_nonneg D _ _
+  exact h.trans (mul_le_of_le_one_left hS hX)
+
+end Trace
+
+/-! ## The passage to the limit matrix -/
+
+section Limit
+
+open _root_.Homogenization
+
+variable {d : ℕ} {Λ : ℝ} {P : Measure (GeneralCoefficientField d Λ)}
+
+/-- `τ_n ≤ c⁻¹ F_n`, from (2.59) and `F_{n+1} ≥ 0`. -/
+theorem blockSubadditivityDefect_le_blockExcessSum (hP : GeneralLawHypotheses P) (n : ℕ) :
+    excessContraction d Λ * blockSubadditivityDefect P n ≤ blockExcessSum P n := by
+  linarith [blockExcessSum_defect_le hP n, blockExcessSum_nonneg hP (n + 1)]
+
+/-- `|Ā_n Y|² ≤ C² |Y|²`. -/
+theorem blockNormSq_averaged_le (hP : GeneralLawHypotheses P) (n : ℕ) (Y : BlockVec d) :
+    blockVecDot (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) Y)
+        (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) Y) ≤
+      blockBoundConst Λ ^ 2 * blockVecDot Y Y :=
+  blockNormSq_blockMatVecMul_le (averaged_facts hP n).2.1 (averaged_quad_nonneg hP n)
+    (fun X => ((averaged_facts hP n).2.2 X).2) Y
+
+/-- **(2.44) for `Ā_n`**: for `k ≤ n` and `|X| ≤ 1`,
+`|Ā_n X - Ā_k X|² ≤ 8 C⁵ Σ_{j=k}^{n-1} τ_j`, from (2.44) for `Ā_n⁻¹ = E[A*(□_n)⁻¹]`
+(`blockVecDot_meanVec_sub_le`) and `Ā_n - Ā_k = Ā_k (Ā_k⁻¹ - Ā_n⁻¹) Ā_n`. -/
+theorem blockNormSq_averaged_sub_le (hP : GeneralLawHypotheses P) {k n : ℕ} (hkn : k ≤ n)
+    {X : BlockVec d} (hX : blockVecDot X X ≤ 1) :
+    blockVecDot (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X -
+        blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d k)) X)
+      (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X -
+        blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d k)) X) ≤
+      8 * blockBoundConst Λ ^ 5 * ∑ j ∈ Finset.Ico k n, blockSubadditivityDefect P j := by
+  have : IsProbabilityMeasure P := hP.1
+  have hK0 : 0 < blockBoundConst Λ := blockBoundConst_pos Λ
+  have h2K : (2 * blockBoundConst Λ) ≠ 0 := by positivity
+  obtain ⟨W, hW⟩ : ∃ W : BlockVec d,
+      W = blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X := ⟨_, rfl⟩
+  obtain ⟨Y, hY⟩ : ∃ Y : BlockVec d, Y = (2 * blockBoundConst Λ)⁻¹ • W := ⟨_, rfl⟩
+  have hWY : W = (2 * blockBoundConst Λ) • Y := by
+    rw [hY, smul_smul, mul_inv_cancel₀ h2K, one_smul]
+  have hWW : blockVecDot W W ≤ blockBoundConst Λ ^ 2 := by
+    have h1 := blockNormSq_averaged_le hP n X
+    rw [← hW] at h1
+    exact h1.trans (mul_le_of_le_one_right (sq_nonneg _) hX)
+  have hYB : Y ∈ blockUnitBall d := by
+    rw [mem_blockUnitBall_iff, hY, blockNormSq_smul]
+    have h1 : ((2 * blockBoundConst Λ)⁻¹) ^ 2 * blockVecDot W W ≤
+        ((2 * blockBoundConst Λ)⁻¹) ^ 2 * blockBoundConst Λ ^ 2 :=
+      mul_le_mul_of_nonneg_left hWW (sq_nonneg _)
+    have h2 : (2 * blockBoundConst Λ)⁻¹ * blockBoundConst Λ = 1 / 2 := by
+      rw [mul_inv, mul_assoc, inv_mul_cancel₀ hK0.ne', mul_one]
+      norm_num
+    have h3 : ((2 * blockBoundConst Λ)⁻¹) ^ 2 * blockBoundConst Λ ^ 2 = 1 / 4 := by
+      rw [← mul_pow, h2]
+      norm_num
+    linarith
+  -- (2.44) for `E[A*(□_·)⁻¹]` at `Y`
+  have h44 := blockVecDot_meanVec_sub_le hP hkn 0 hYB
+  have hmv : meanVec P (triadicCubeDomain d k) 0 Y - meanVec P (triadicCubeDomain d n) 0 Y =
+      blockMatVecMul (expectedCoarseStarInv P k) Y -
+        blockMatVecMul (expectedCoarseStarInv P n) Y := by
+    unfold meanVec expectedCoarseStarInv
+    simp only [sub_zero]
+  rw [hmv] at h44
+  -- `Ā_n X - Ā_k X = Ā_k (E[A*(□_k)⁻¹] - E[A*(□_n)⁻¹]) Ā_n X`
+  have hdiff : blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X -
+      blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d k)) X =
+      blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d k))
+        ((2 * blockBoundConst Λ) • (blockMatVecMul (expectedCoarseStarInv P k) Y -
+          blockMatVecMul (expectedCoarseStarInv P n) Y)) := by
+    rw [smul_sub, ← blockMatVecMul_smul, ← blockMatVecMul_smul, ← hWY,
+      blockMatVecMul_sub_blockVec, blockMatVecMul_averaged_expectedCoarseStarInv hP k W, hW,
+      blockMatVecMul_expectedCoarseStarInv_averaged hP n X]
+  rw [hdiff]
+  have h1 := blockNormSq_averaged_le hP k ((2 * blockBoundConst Λ) •
+    (blockMatVecMul (expectedCoarseStarInv P k) Y - blockMatVecMul (expectedCoarseStarInv P n) Y))
+  rw [blockNormSq_smul] at h1
+  calc _ ≤ _ := h1
+    _ ≤ blockBoundConst Λ ^ 2 * ((2 * blockBoundConst Λ) ^ 2 *
+        (2 * blockBoundConst Λ * ∑ j ∈ Finset.Ico k n, blockSubadditivityDefect P j)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h44 (sq_nonneg _)) (sq_nonneg _)
+    _ = _ := by ring
+
+/-- `(e_α·V)² ≤ |V|²`. -/
+theorem sq_blockVecDot_blockBasis_le (α : BlockCoord d) (V : BlockVec d) :
+    blockVecDot (blockBasis α) V ^ 2 ≤ blockVecDot V V := by
+  have h1 : ∀ x : Vec d, 0 ≤ vecDot x x := fun x =>
+    Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
+  have h2 : ∀ (x : Vec d) (i : Fin d), x i ^ 2 ≤ vecDot x x := fun x i => by
+    rw [sq]
+    exact Finset.single_le_sum (f := fun j => x j * x j) (fun j _ => mul_self_nonneg (x j))
+      (Finset.mem_univ i)
+  cases α with
+  | inl i =>
+    simp only [blockBasis, blockVecDot, vecDot_single_left, vecDot_zero_left, add_zero]
+    linarith [h2 V.1 i, h1 V.2]
+  | inr i =>
+    simp only [blockBasis, blockVecDot, vecDot_single_left, vecDot_zero_left, zero_add]
+    linarith [h2 V.2 i, h1 V.1]
+
+/-- `|AX - Y|²` in terms of the entries of `A`. -/
+theorem blockNormSq_blockMatVecMul_sub_eq (A : BlockMat d) (X Y : BlockVec d) :
+    blockVecDot (blockMatVecMul A X - Y) (blockMatVecMul A X - Y) =
+      ∑ i, (∑ j, blockMatEntry A (Sum.inl i) (Sum.inl j) * X.1 j +
+          ∑ j, blockMatEntry A (Sum.inl i) (Sum.inr j) * X.2 j - Y.1 i) ^ 2 +
+        ∑ i, (∑ j, blockMatEntry A (Sum.inr i) (Sum.inl j) * X.1 j +
+          ∑ j, blockMatEntry A (Sum.inr i) (Sum.inr j) * X.2 j - Y.2 i) ^ 2 := by
+  simp only [blockVecDot, vecDot, blockMatVecMul, matVecMul, blockMatEntry, Prod.fst_sub,
+    Prod.snd_sub, Pi.sub_apply, Pi.add_apply, sq]
+
+/-- A block matrix from its entries. -/
+theorem ofFullBlockMat_of_blockMatEntry (A : BlockMat d) :
+    ofFullBlockMat (Matrix.of fun α β => blockMatEntry A α β) = A := by
+  have h : (Matrix.of fun α β => blockMatEntry A α β) = toFullBlockMat A := by
+    ext α β
+    cases α <;> cases β <;> rfl
+  rw [h, ofFullBlockMat_toFullBlockMat]
+
+/-- **The limit matrix**: if `|G_m X - G_n X|² ≤ M r^n` for `n ≤ m` and `|X| ≤ 1`, with
+`0 ≤ r < 1`, the entries of `G_n` converge to those of a block matrix `G̃`, and
+`|G̃X - G_nX|² ≤ M r^n`. -/
+theorem exists_blockMat_limit {G : ℕ → BlockMat d} {M r : ℝ} (hM : 0 ≤ M) (hr0 : 0 ≤ r)
+    (hr1 : r < 1)
+    (h : ∀ n m : ℕ, n ≤ m → ∀ X : BlockVec d, blockVecDot X X ≤ 1 →
+      blockVecDot (blockMatVecMul (G m) X - blockMatVecMul (G n) X)
+        (blockMatVecMul (G m) X - blockMatVecMul (G n) X) ≤ M * r ^ n) :
+    ∃ Gt : BlockMat d, (∀ α β : BlockCoord d,
+        Tendsto (fun n => blockMatEntry (G n) α β) atTop (𝓝 (blockMatEntry Gt α β))) ∧
+      ∀ (n : ℕ) (X : BlockVec d), blockVecDot X X ≤ 1 →
+        blockVecDot (blockMatVecMul Gt X - blockMatVecMul (G n) X)
+          (blockMatVecMul Gt X - blockMatVecMul (G n) X) ≤ M * r ^ n := by
+  have hsr : Real.sqrt r < 1 := (Real.sqrt_lt_sqrt hr0 hr1).trans_eq Real.sqrt_one
+  have hent : ∀ α β : BlockCoord d, ∃ L : ℝ,
+      Tendsto (fun n => blockMatEntry (G n) α β) atTop (𝓝 L) := by
+    intro α β
+    have hd : ∀ n : ℕ, dist (blockMatEntry (G n) α β) (blockMatEntry (G (n + 1)) α β) ≤
+        Real.sqrt M * Real.sqrt r ^ n := by
+      intro n
+      have h1 := h n (n + 1) (Nat.le_succ n) (blockBasis β) (blockVecDot_blockBasis_self β).le
+      have h2 : (blockMatEntry (G (n + 1)) α β - blockMatEntry (G n) α β) ^ 2 ≤
+          blockVecDot (blockMatVecMul (G (n + 1)) (blockBasis β) -
+              blockMatVecMul (G n) (blockBasis β))
+            (blockMatVecMul (G (n + 1)) (blockBasis β) - blockMatVecMul (G n) (blockBasis β)) := by
+        have h3 := sq_blockVecDot_blockBasis_le α (blockMatVecMul (G (n + 1)) (blockBasis β) -
+          blockMatVecMul (G n) (blockBasis β))
+        rwa [blockVecDot_sub_right (blockBasis α), blockBasis_pairing, blockBasis_pairing] at h3
+      have hrn : Real.sqrt (r ^ n) = Real.sqrt r ^ n := by
+        rw [show r ^ n = (Real.sqrt r ^ n) ^ 2 by
+            rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt hr0],
+          Real.sqrt_sq (pow_nonneg (Real.sqrt_nonneg r) n)]
+      rw [Real.dist_eq, abs_sub_comm, ← Real.sqrt_sq_eq_abs]
+      calc Real.sqrt ((blockMatEntry (G (n + 1)) α β - blockMatEntry (G n) α β) ^ 2)
+          ≤ Real.sqrt (M * r ^ n) := Real.sqrt_le_sqrt (h2.trans h1)
+        _ = Real.sqrt M * Real.sqrt r ^ n := by rw [Real.sqrt_mul hM, hrn]
+    exact cauchySeq_tendsto_of_complete (cauchySeq_of_le_geometric _ _ hsr hd)
+  choose L hL using hent
+  have hent' : ∀ α β : BlockCoord d, Tendsto (fun n => blockMatEntry (G n) α β) atTop
+      (𝓝 (blockMatEntry (ofFullBlockMat (Matrix.of L)) α β)) := fun α β => by
+    rw [blockMatEntry_ofFullBlockMat, Matrix.of_apply]
+    exact hL α β
+  refine ⟨ofFullBlockMat (Matrix.of L), hent', fun n X hX => ?_⟩
+  have hT : Tendsto (fun m => blockVecDot (blockMatVecMul (G m) X - blockMatVecMul (G n) X)
+      (blockMatVecMul (G m) X - blockMatVecMul (G n) X)) atTop
+      (𝓝 (blockVecDot (blockMatVecMul (ofFullBlockMat (Matrix.of L)) X -
+          blockMatVecMul (G n) X)
+        (blockMatVecMul (ofFullBlockMat (Matrix.of L)) X - blockMatVecMul (G n) X))) := by
+    simp only [blockNormSq_blockMatVecMul_sub_eq _ X (blockMatVecMul (G n) X)]
+    refine (tendsto_finsetSum _ fun i _ => ?_).add (tendsto_finsetSum _ fun i _ => ?_) <;>
+      exact (((tendsto_finsetSum _ fun j _ => (hent' _ _).mul_const _).add
+        (tendsto_finsetSum _ fun j _ => (hent' _ _).mul_const _)).sub_const _).pow 2
+  exact le_of_tendsto hT (eventually_atTop.2 ⟨n, fun m hm => h n m hm X hX⟩)
+
+/-- **(2.63) from (2.46) and (2.56)**: if `|ÃX - Ā_nX|² ≤ δ`, then
+`E J(□_n, X, ÃX) ≤ ½ X·(A_n - Ā_n)X + ½ C δ` (the completed square in the second variable). -/
+theorem integral_blockJ_le_of_blockNormSq_sub_le (hP : GeneralLawHypotheses P) (n : ℕ)
+    (X : BlockVec d) (At : BlockMat d) {δ : ℝ}
+    (hδ : blockVecDot (blockMatVecMul At X -
+        blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X)
+      (blockMatVecMul At X - blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X) ≤
+        δ) :
+    ∫ a, a.blockJ (triadicCube d n) X (blockMatVecMul At X) ∂P ≤
+      (1 / 2 : ℝ) * (blockVecDot X (blockMatVecMul (expectedCoarseMatrix P n) X) -
+        blockVecDot X (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X)) +
+      (1 / 2 : ℝ) * (blockBoundConst Λ * δ) := by
+  have : IsProbabilityMeasure P := hP.1
+  have hq := blockQuad_completedSquare (A := expectedCoarseMatrix P n)
+    (isSymmetricBlockMat_expectedCoarseStarInv (P := P) n)
+    (blockMatVecMul_expectedCoarseStarInv_averaged hP n) X (blockMatVecMul At X)
+  have hB := (expectedCoarseStarInv_quad_bounds (P := P) n (blockMatVecMul At X -
+    blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d n)) X)).2
+  have hKδ := mul_le_mul_of_nonneg_left hδ (blockBoundConst_pos Λ).le
+  rw [integral_blockJ_triadicCube_eq, hq]
+  linarith
+
+/-- **Lemma 10.12 in expectation, and the identification of the limit** (Definition 1.2 is (10.47)
+here): if `Ã` is symmetric, `C⁻¹|X|² ≤ X·ÃX ≤ C|X|²` and `Σ_α E J(□_n, e_α, Ãe_α) ≤ M ρ^{2n}` with
+`0 < ρ < 1`, then `|E[A(□_n)] - Ã| ≤ C ρ^n` (Lemma 10.12 at every sample, the trace bound for the
+supremum over `B₁`, and `√T ≤ T/(2t) + t/2` at `t = ρ^n`), hence `Ã = Ā`. -/
+theorem effectiveBlockMatrix_eq_of_integral_blockJ_le (hP : GeneralLawHypotheses P)
+    {At : BlockMat d} (hsym : IsSymmetricBlockMat At)
+    (hbd : ∀ X : BlockVec d, (blockBoundConst Λ)⁻¹ * blockVecDot X X ≤
+        blockVecDot X (blockMatVecMul At X) ∧
+      blockVecDot X (blockMatVecMul At X) ≤ blockBoundConst Λ * blockVecDot X X)
+    {M ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    (hJ : ∀ n : ℕ, ∑ α : BlockCoord d, ∫ a, a.blockJ (triadicCube d n) (blockBasis α)
+        (blockMatVecMul At (blockBasis α)) ∂P ≤ M * (ρ ^ n) ^ 2) :
+    effectiveBlockMatrix P = At := by
+  have : IsProbabilityMeasure P := hP.1
+  have hK0 : 0 < blockBoundConst Λ := blockBoundConst_pos Λ
+  obtain ⟨C₆, hC₆, h12⟩ := lemma_10_12 (d := d) (Λ := max Λ (blockBoundConst Λ))
+  have hell : ∀ Y : BlockVec d,
+      (max Λ (blockBoundConst Λ))⁻¹ * (euclideanSq Y.1 + euclideanSq Y.2) ≤
+          blockVecDot Y (blockMatVecMul At Y) ∧
+        blockVecDot Y (blockMatVecMul At Y) ≤
+          max Λ (blockBoundConst Λ) * (euclideanSq Y.1 + euclideanSq Y.2) := fun Y => by
+    rw [← blockVecDot_self_eq_euclideanSq]
+    have hnn := blockVecDot_nonneg Y
+    exact ⟨le_trans (mul_le_mul_of_nonneg_right (inv_anti₀ hK0 (le_max_right _ _)) hnn) (hbd Y).1,
+      le_trans (hbd Y).2 (mul_le_mul_of_nonneg_right (le_max_right _ _) hnn)⟩
+  have h0 : (0 : BlockVec d) ∈ blockUnitBall d :=
+    mem_blockUnitBall_iff.mpr (by rw [blockVecDot_zero_left]; exact one_pos)
+  -- Lemma 10.12 at every sample, with the trace bound
+  have hsample : ∀ (a : GeneralCoefficientField d Λ) (n : ℕ) (α β : BlockCoord d),
+      |blockMatEntry (a.coarseMatrix (triadicCubeDomain d n)) α β - blockMatEntry At α β| ≤
+        C₆ * Real.sqrt (∑ γ : BlockCoord d, a.blockJ (triadicCube d n) (blockBasis γ)
+          (blockMatVecMul At (blockBasis γ))) := by
+    intro a n α β
+    have h := (h12 At hsym hell (a.relaxEllipticity (le_max_left Λ (blockBoundConst Λ)))
+      (triadicCubeDomain d n)).2
+    have hsup : sSup ((fun X : BlockVec d => Real.sqrt
+        ((a.relaxEllipticity (le_max_left Λ (blockBoundConst Λ))).doubleJ (triadicCubeDomain d n)
+          X.1 X.2 (blockMatVecMul At X).1 (blockMatVecMul At X).2)) '' blockUnitBall d) ≤
+        Real.sqrt (∑ γ : BlockCoord d, a.blockJ (triadicCube d n) (blockBasis γ)
+          (blockMatVecMul At (blockBasis γ))) := by
+      refine csSup_le ⟨_, 0, h0, rfl⟩ ?_
+      rintro _ ⟨X, hX, rfl⟩
+      exact Real.sqrt_le_sqrt (a.blockJ_effective_le_sum_basis (triadicCubeDomain d n) hsym
+        (mem_blockUnitBall_iff.1 hX).le)
+    have hfro : |blockMatEntry (a.coarseMatrix (triadicCubeDomain d n)) α β -
+        blockMatEntry At α β| ≤ blockFrobeniusDist (a.coarseMatrix (triadicCubeDomain d n)) At := by
+      unfold blockFrobeniusDist
+      refine Real.abs_le_sqrt ?_
+      have h1 := Finset.single_le_sum (f := fun β' =>
+        (blockMatEntry (a.coarseMatrix (triadicCubeDomain d n)) α β' - blockMatEntry At α β') ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ β)
+      have h2 := Finset.single_le_sum (f := fun α' => ∑ β',
+        (blockMatEntry (a.coarseMatrix (triadicCubeDomain d n)) α' β' -
+          blockMatEntry At α' β') ^ 2)
+        (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_univ α)
+      exact h1.trans h2
+    calc _ ≤ blockFrobeniusDist (a.coarseMatrix (triadicCubeDomain d n)) At := hfro
+      _ ≤ blockFrobeniusDist ((a.relaxEllipticity (le_max_left Λ (blockBoundConst Λ))).coarseMatrix
+            (triadicCubeDomain d n)) At +
+          blockFrobeniusDist ((a.relaxEllipticity (le_max_left Λ (blockBoundConst Λ))).coarseStar
+            (triadicCubeDomain d n)) At := le_add_of_nonneg_right (Real.sqrt_nonneg _)
+      _ ≤ _ := h
+      _ ≤ _ := mul_le_mul_of_nonneg_left hsup hC₆
+  -- in expectation: `|E[A(□_n)] - Ã| ≤ C₆ ((M + 1) / 2) ρ^n`
+  have hb : ∀ (n : ℕ) (α β : BlockCoord d),
+      |blockMatEntry (expectedCoarseMatrix P n) α β - blockMatEntry At α β| ≤
+        C₆ * ((M + 1) / 2) * ρ ^ n := by
+    intro n α β
+    have ht0 : 0 < ρ ^ n := pow_pos hρ0 n
+    have htne : ρ ^ n ≠ 0 := ht0.ne'
+    have h2t : 0 < 2 * ρ ^ n := by positivity
+    have hf : Integrable (fun a : GeneralCoefficientField d Λ =>
+        blockMatEntry (a.coarseMatrix (triadicCubeDomain d n)) α β) P :=
+      integrable_blockMatEntry_coarseMatrix _ α β
+    have hTi : Integrable (fun a : GeneralCoefficientField d Λ => ∑ γ : BlockCoord d,
+        a.blockJ (triadicCube d n) (blockBasis γ) (blockMatVecMul At (blockBasis γ))) P :=
+      integrable_finsetSum _ fun γ _ => integrable_blockJ (triadicCubeDomain d n) _ _
+    have hg : Integrable (fun a : GeneralCoefficientField d Λ => C₆ * ((2 * ρ ^ n)⁻¹ *
+        ∑ γ : BlockCoord d, a.blockJ (triadicCube d n) (blockBasis γ)
+          (blockMatVecMul At (blockBasis γ)) + ρ ^ n / 2)) P :=
+      ((hTi.const_mul _).add (integrable_const _)).const_mul _
+    have hfg : ∀ a : GeneralCoefficientField d Λ,
+        |blockMatEntry (a.coarseMatrix (triadicCubeDomain d n)) α β - blockMatEntry At α β| ≤
+          C₆ * ((2 * ρ ^ n)⁻¹ * ∑ γ : BlockCoord d, a.blockJ (triadicCube d n) (blockBasis γ)
+            (blockMatVecMul At (blockBasis γ)) + ρ ^ n / 2) := by
+      intro a
+      refine (hsample a n α β).trans (mul_le_mul_of_nonneg_left ?_ hC₆)
+      have hT0 : 0 ≤ ∑ γ : BlockCoord d, a.blockJ (triadicCube d n) (blockBasis γ)
+          (blockMatVecMul At (blockBasis γ)) :=
+        Finset.sum_nonneg fun γ _ => a.blockJ_triadicCube_nonneg n _ _
+      have hs := sq_nonneg (Real.sqrt (∑ γ : BlockCoord d, a.blockJ (triadicCube d n)
+        (blockBasis γ) (blockMatVecMul At (blockBasis γ))) - ρ ^ n)
+      have hsq := Real.sq_sqrt hT0
+      have key : 2 * ρ ^ n * Real.sqrt (∑ γ : BlockCoord d, a.blockJ (triadicCube d n)
+          (blockBasis γ) (blockMatVecMul At (blockBasis γ))) ≤
+          ∑ γ : BlockCoord d, a.blockJ (triadicCube d n) (blockBasis γ)
+            (blockMatVecMul At (blockBasis γ)) + (ρ ^ n) ^ 2 := by
+        nlinarith [hs, hsq]
+      have e1 : (2 * ρ ^ n)⁻¹ * (ρ ^ n) ^ 2 = ρ ^ n / 2 := by
+        field_simp
+      calc Real.sqrt (∑ γ : BlockCoord d, a.blockJ (triadicCube d n) (blockBasis γ)
+            (blockMatVecMul At (blockBasis γ)))
+          = (2 * ρ ^ n)⁻¹ * (2 * ρ ^ n * Real.sqrt (∑ γ : BlockCoord d,
+              a.blockJ (triadicCube d n) (blockBasis γ) (blockMatVecMul At (blockBasis γ)))) := by
+            rw [← mul_assoc, inv_mul_cancel₀ h2t.ne', one_mul]
+        _ ≤ (2 * ρ ^ n)⁻¹ * (∑ γ : BlockCoord d, a.blockJ (triadicCube d n) (blockBasis γ)
+              (blockMatVecMul At (blockBasis γ)) + (ρ ^ n) ^ 2) :=
+            mul_le_mul_of_nonneg_left key (inv_nonneg.2 h2t.le)
+        _ = _ := by rw [mul_add, e1]
+    have hEf : blockMatEntry (expectedCoarseMatrix P n) α β =
+        ∫ a, blockMatEntry (a.coarseMatrix (triadicCubeDomain d n)) α β ∂P := by
+      simp only [expectedCoarseMatrix, expectedBlockMat, blockMatEntry_ofFullBlockMat,
+        Matrix.of_apply]
+    have hc : ∫ _a : GeneralCoefficientField d Λ, blockMatEntry At α β ∂P =
+        blockMatEntry At α β := by simp
+    have hc2 : ∫ _a : GeneralCoefficientField d Λ, ρ ^ n / 2 ∂P = ρ ^ n / 2 := by simp
+    have h1 : ∫ a, blockMatEntry (a.coarseMatrix (triadicCubeDomain d n)) α β ∂P -
+        blockMatEntry At α β =
+        ∫ a, (blockMatEntry (a.coarseMatrix (triadicCubeDomain d n)) α β -
+          blockMatEntry At α β) ∂P := by
+      rw [integral_sub hf (integrable_const _), hc]
+    have hint := integral_mono_of_nonneg (Eventually.of_forall fun a => abs_nonneg _) hg
+      (Eventually.of_forall hfg)
+    have hgI : ∫ a, C₆ * ((2 * ρ ^ n)⁻¹ * ∑ γ : BlockCoord d, a.blockJ (triadicCube d n)
+        (blockBasis γ) (blockMatVecMul At (blockBasis γ)) + ρ ^ n / 2) ∂P =
+        C₆ * ((2 * ρ ^ n)⁻¹ * ∑ γ : BlockCoord d, ∫ a, a.blockJ (triadicCube d n)
+          (blockBasis γ) (blockMatVecMul At (blockBasis γ)) ∂P + ρ ^ n / 2) := by
+      have hsum : ∫ a, ∑ γ : BlockCoord d, a.blockJ (triadicCube d n) (blockBasis γ)
+          (blockMatVecMul At (blockBasis γ)) ∂P = ∑ γ : BlockCoord d, ∫ a,
+            a.blockJ (triadicCube d n) (blockBasis γ) (blockMatVecMul At (blockBasis γ)) ∂P :=
+        integral_finsetSum _ fun γ _ => integrable_blockJ (triadicCubeDomain d n) _ _
+      rw [integral_const_mul, integral_add (hTi.const_mul _) (integrable_const _),
+        integral_const_mul, hc2, hsum]
+    have hJn := hJ n
+    rw [hEf, h1]
+    calc _ ≤ _ := abs_integral_le_integral_abs
+      _ ≤ _ := hint
+      _ = _ := hgI
+      _ ≤ C₆ * ((2 * ρ ^ n)⁻¹ * (M * (ρ ^ n) ^ 2) + ρ ^ n / 2) :=
+          mul_le_mul_of_nonneg_left (add_le_add
+            (mul_le_mul_of_nonneg_left hJn (inv_nonneg.2 h2t.le)) le_rfl) hC₆
+      _ = C₆ * ((M + 1) / 2) * ρ ^ n := by
+          field_simp
+  -- the limit of `E[A(□_n)]` is `Ã`, and also `Ā` by (10.47)
+  have hconv : ∀ α β : BlockCoord d, Tendsto
+      (fun n : ℕ => blockMatEntry (expectedCoarseMatrix P n) α β) atTop
+      (𝓝 (blockMatEntry At α β)) := by
+    intro α β
+    have hlim0 : Tendsto (fun n : ℕ => C₆ * ((M + 1) / 2) * ρ ^ n) atTop (𝓝 0) := by
+      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hρ0.le hρ1).const_mul
+        (C₆ * ((M + 1) / 2))
+    exact tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun n => norm_nonneg _)
+      (fun n => by rw [Real.norm_eq_abs]; exact hb n α β) hlim0)
+  have heq : ∀ α β : BlockCoord d,
+      blockMatEntry (effectiveBlockMatrix P) α β = blockMatEntry At α β := fun α β =>
+    tendsto_nhds_unique (tendsto_blockMatEntry_effectiveBlockMatrix hP α β) (hconv α β)
+  calc effectiveBlockMatrix P
+      = ofFullBlockMat (Matrix.of fun α β => blockMatEntry (effectiveBlockMatrix P) α β) :=
+        (ofFullBlockMat_of_blockMatEntry _).symm
+    _ = ofFullBlockMat (Matrix.of fun α β => blockMatEntry At α β) := by simp only [heq]
+    _ = At := ofFullBlockMat_of_blockMatEntry At
+
+end Limit
+
 /-! ## The iteration -/
 
 section Main
@@ -868,14 +1236,17 @@ open _root_.Homogenization
 /-- **The decay of `E J(□_n, X, ĀX)`**: Lemma 10.16, iterated as in the proof of Proposition 2.11,
 gives `E[J(□_n, X, ĀX)] ≤ C 3^{-nα}`. The sequence `F_n` (`blockExcessSum`) satisfies `F_n ≥ 0`,
 `F_n - F_{n+1} ≥ c τ_n` (2.59), `F_n ≤ C (3^{-κn} + Σ_m 3^{-κ(n-m)} τ_m)` (Lemma 10.16 on the basis)
-and `F_0 ≤ C`, hence decays geometrically (`exists_geometric_decay_of_recursion`), and
-`E J(□_n, X, ĀX) ≤ (1 + C²) F_n`. -/
+and `F_0 ≤ C`, hence `F_n ≤ C θ^n` (`exists_geometric_decay_of_recursion`). Then, as printed:
+`τ_n ≤ C θ^n` by (2.59); by (2.44), `|Ā_m X - Ā_n X|² ≤ C θ^n` for `m ≥ n`, so `Ā_n` converges to a
+matrix `Ã` with `|ÃX - Ā_n X|² ≤ C θ^n` (`exists_blockMat_limit`); this, (2.46) and (2.56) give
+(2.63) `E J(□_n, X, ÃX) ≤ C θ^n`; Lemma 10.12 then gives `|E[A(□_n)] - Ã| ≤ C θ^{n/2}`, so `Ã = Ā` by
+(10.47) (`effectiveBlockMatrix_eq_of_integral_blockJ_le`), and (2.63) is the claim. -/
 theorem expected_blockJ_decay_of_lemma_10_16 (d : ℕ) (Λ : ℝ) :
     lemma_10_16_statement d → expected_blockJ_decay_statement d Λ := by
   intro h16
   obtain ⟨κ, hκ, hall⟩ := h16
   obtain ⟨C₁, hC₁, h16P⟩ := hall Λ
-  have hK1 : 1 ≤ blockBoundConst Λ := one_le_blockBoundConst Λ
+  have hK0 : 0 < blockBoundConst Λ := blockBoundConst_pos Λ
   have hN0 : (0 : ℝ) ≤ (Fintype.card (BlockCoord d) : ℝ) := Nat.cast_nonneg _
   have hρ0 : (0 : ℝ) < (3 : ℝ) ^ (-κ) := Real.rpow_pos_of_pos (by norm_num) _
   have hρ1 : (3 : ℝ) ^ (-κ) < 1 :=
@@ -887,11 +1258,19 @@ theorem expected_blockJ_decay_of_lemma_10_16 (d : ℕ) (Λ : ℝ) :
   have hr2 : r ^ 2 = (3 : ℝ) ^ (-κ) := by rw [hr]; exact Real.sq_sqrt hρ0.le
   have hC₂ : (0 : ℝ) < 4 * ((Fintype.card (BlockCoord d) : ℝ) + 1) * (C₁ + 1) := by positivity
   have hC₃ : (0 : ℝ) ≤ (Fintype.card (BlockCoord d) : ℝ) * blockBoundConst Λ :=
-    mul_nonneg hN0 (blockBoundConst_pos Λ).le
+    mul_nonneg hN0 hK0.le
   obtain ⟨θ, B, hθ0, hθ1, hB0, hdec⟩ := exists_geometric_decay_of_recursion hr0 hr1
     (excessContraction_pos d Λ) hC₂ hC₃
   obtain ⟨α, hα0, hα2, hθα⟩ := exists_rpow_decay_of_lt_one hθ0 hθ1
-  refine ⟨α, (1 + blockBoundConst Λ ^ 2) * B, hα0, hα2, by positivity, ?_⟩
+  have hc0 : 0 < excessContraction d Λ := excessContraction_pos d Λ
+  -- the constant of (2.44) along the sequence
+  obtain ⟨M₁, hM₁⟩ : ∃ M₁ : ℝ, M₁ = 8 * blockBoundConst Λ ^ 5 *
+      ((excessContraction d Λ)⁻¹ * B) / (1 - θ) := ⟨_, rfl⟩
+  have hM₁0 : 0 ≤ M₁ := by
+    rw [hM₁]
+    have : 0 < 1 - θ := by linarith
+    positivity
+  refine ⟨α, B + blockBoundConst Λ * M₁, hα0, hα2, by positivity, ?_⟩
   intro P hP n X hX
   have hprob : IsProbabilityMeasure P := hP.1
   refine ⟨integrable_blockJ (triadicCubeDomain d n) X _, ?_⟩
@@ -911,18 +1290,91 @@ theorem expected_blockJ_decay_of_lemma_10_16 (d : ℕ) (Λ : ℝ) :
         (geomWeightedSum_nonneg (sq_nonneg r) (blockSubadditivityDefect_nonneg hP) m)
     have hpos : 0 ≤ 4 * ((Fintype.card (BlockCoord d) : ℝ) + C₁ + 1) := by positivity
     nlinarith [mul_nonneg hpos hnn, hbd]
-  have hF := hdec (blockExcessSum P) (blockSubadditivityDefect P) (blockExcessSum_nonneg hP)
-    (blockSubadditivityDefect_nonneg hP) (blockExcessSum_defect_le hP) h2
-    (blockExcessSum_zero_le hP) n
-  calc ∫ a, a.blockJ (triadicCube d n) X
-        (blockMatVecMul (effectiveBlockMatrix P) X) ∂P
-      ≤ (1 + blockBoundConst Λ ^ 2) * blockExcessSum P n :=
-        integral_blockJ_effective_le_blockExcessSum hP n hX
-    _ ≤ (1 + blockBoundConst Λ ^ 2) * (B * θ ^ n) :=
-        mul_le_mul_of_nonneg_left hF (by positivity)
-    _ ≤ (1 + blockBoundConst Λ ^ 2) * (B * (3 : ℝ) ^ (-((n : ℝ) * α))) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hθα n) hB0) (by positivity)
-    _ = (1 + blockBoundConst Λ ^ 2) * B * (3 : ℝ) ^ (-((n : ℝ) * α)) := by ring
+  have hF : ∀ m : ℕ, blockExcessSum P m ≤ B * θ ^ m :=
+    hdec (blockExcessSum P) (blockSubadditivityDefect P) (blockExcessSum_nonneg hP)
+      (blockSubadditivityDefect_nonneg hP) (blockExcessSum_defect_le hP) h2
+      (blockExcessSum_zero_le hP)
+  -- `τ_m ≤ c⁻¹ B θ^m`, from (2.56), (2.58) and (2.59)
+  have hτ : ∀ j : ℕ, blockSubadditivityDefect P j ≤ (excessContraction d Λ)⁻¹ * B * θ ^ j := by
+    intro j
+    have h := (blockSubadditivityDefect_le_blockExcessSum hP j).trans (hF j)
+    calc blockSubadditivityDefect P j
+        = (excessContraction d Λ)⁻¹ * (excessContraction d Λ * blockSubadditivityDefect P j) := by
+          rw [← mul_assoc, inv_mul_cancel₀ hc0.ne', one_mul]
+      _ ≤ (excessContraction d Λ)⁻¹ * (B * θ ^ j) :=
+          mul_le_mul_of_nonneg_left h (inv_nonneg.2 hc0.le)
+      _ = _ := by ring
+  -- (2.44): `|Ā_m Y - Ā_k Y|² ≤ M₁ θ^k` for `k ≤ m`
+  have h44 : ∀ k m : ℕ, k ≤ m → ∀ Y : BlockVec d, blockVecDot Y Y ≤ 1 →
+      blockVecDot (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d m)) Y -
+          blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d k)) Y)
+        (blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d m)) Y -
+          blockMatVecMul (averagedBlockMatrix P (triadicCubeDomain d k)) Y) ≤ M₁ * θ ^ k := by
+    intro k m hkm Y hY
+    refine (blockNormSq_averaged_sub_le hP hkm hY).trans ?_
+    have hs : ∑ j ∈ Finset.Ico k m, blockSubadditivityDefect P j ≤
+        (excessContraction d Λ)⁻¹ * B * (θ ^ k / (1 - θ)) := by
+      refine (Finset.sum_le_sum fun j _ => hτ j).trans ?_
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left (geom_sum_Ico_le_of_lt_one hθ0.le hθ1)
+        (mul_nonneg (inv_nonneg.2 hc0.le) hB0)
+    calc _ ≤ 8 * blockBoundConst Λ ^ 5 *
+          ((excessContraction d Λ)⁻¹ * B * (θ ^ k / (1 - θ))) :=
+          mul_le_mul_of_nonneg_left hs (by positivity)
+      _ = M₁ * θ ^ k := by
+          rw [hM₁]
+          ring
+  -- the limit `Ã` of `Ā_m`
+  obtain ⟨At, hAt, hAtX⟩ := exists_blockMat_limit
+    (G := fun m => averagedBlockMatrix P (triadicCubeDomain d m)) hM₁0 hθ0.le hθ1 h44
+  -- (2.63) for `Ã`
+  have h63 : ∀ (m : ℕ) (Y : BlockVec d), blockVecDot Y Y ≤ 1 →
+      ∫ a, a.blockJ (triadicCube d m) Y (blockMatVecMul At Y) ∂P ≤
+        (B + blockBoundConst Λ * M₁) * θ ^ m := by
+    intro m Y hY
+    refine (integral_blockJ_le_of_blockNormSq_sub_le hP m Y At (hAtX m Y hY)).trans ?_
+    have h1 := (half_quad_sub_le_blockExcessSum hP m hY).trans (hF m)
+    have h3 : (1 / 2 : ℝ) * (blockBoundConst Λ * (M₁ * θ ^ m)) ≤
+        blockBoundConst Λ * M₁ * θ ^ m := by
+      have : 0 ≤ blockBoundConst Λ * M₁ * θ ^ m := by positivity
+      linarith
+    nlinarith [h1, h3]
+  -- `Ã` is symmetric, with the bounds of `Ā_m`
+  have hsymAt : IsSymmetricBlockMat At := fun α β =>
+    tendsto_nhds_unique (hAt α β)
+      ((hAt β α).congr fun m => ((averaged_facts hP m).2.1 β α))
+  have hbdAt : ∀ Y : BlockVec d, (blockBoundConst Λ)⁻¹ * blockVecDot Y Y ≤
+        blockVecDot Y (blockMatVecMul At Y) ∧
+      blockVecDot Y (blockMatVecMul At Y) ≤ blockBoundConst Λ * blockVecDot Y Y := fun Y => by
+    have hq := tendsto_blockVecDot_blockMatVecMul
+      (M := fun m => averagedBlockMatrix P (triadicCubeDomain d m)) hAt Y
+    exact ⟨ge_of_tendsto hq (Eventually.of_forall fun m => ((averaged_facts hP m).2.2 Y).1),
+      le_of_tendsto hq (Eventually.of_forall fun m => ((averaged_facts hP m).2.2 Y).2)⟩
+  -- Lemma 10.12 identifies `Ã` with `Ā`
+  have hJ : ∀ m : ℕ, ∑ γ : BlockCoord d, ∫ a, a.blockJ (triadicCube d m) (blockBasis γ)
+      (blockMatVecMul At (blockBasis γ)) ∂P ≤
+      ((Fintype.card (BlockCoord d) : ℝ) * (B + blockBoundConst Λ * M₁)) *
+        (Real.sqrt θ ^ m) ^ 2 := by
+    intro m
+    have hθm : (Real.sqrt θ ^ m) ^ 2 = θ ^ m := by
+      rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt hθ0.le]
+    rw [hθm]
+    calc ∑ γ : BlockCoord d, ∫ a, a.blockJ (triadicCube d m) (blockBasis γ)
+          (blockMatVecMul At (blockBasis γ)) ∂P
+        ≤ ∑ _γ : BlockCoord d, (B + blockBoundConst Λ * M₁) * θ ^ m :=
+          Finset.sum_le_sum fun γ _ => h63 m _ (blockVecDot_blockBasis_self γ).le
+      _ = _ := by
+          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+          ring
+  have hsθ0 : 0 < Real.sqrt θ := Real.sqrt_pos.2 hθ0
+  have hsθ1 : Real.sqrt θ < 1 := (Real.sqrt_lt_sqrt hθ0.le hθ1).trans_eq Real.sqrt_one
+  have hid := effectiveBlockMatrix_eq_of_integral_blockJ_le hP hsymAt hbdAt hsθ0 hsθ1 hJ
+  -- (2.63) is the claim
+  rw [hid]
+  calc ∫ a, a.blockJ (triadicCube d n) X (blockMatVecMul At X) ∂P
+      ≤ (B + blockBoundConst Λ * M₁) * θ ^ n := h63 n X (mem_blockUnitBall_iff.1 hX).le
+    _ ≤ (B + blockBoundConst Λ * M₁) * (3 : ℝ) ^ (-((n : ℝ) * α)) :=
+        mul_le_mul_of_nonneg_left (hθα n) (by positivity)
 
 end Main
 

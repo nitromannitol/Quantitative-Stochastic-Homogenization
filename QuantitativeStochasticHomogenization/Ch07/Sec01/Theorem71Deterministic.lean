@@ -108,7 +108,16 @@ private theorem normalizedLqNorm_maximal_indicatorSqNorm_le {q : ℝ} (hq : 1 < 
 
 /-! ## (7.4) -/
 
-/-- **Theorem 7.1, (7.4)**, deterministic form: Lemma 7.6 and the strong `(p/2, p/2)` estimate
+/-- ROUTE DEVIATION (erratum E-f): AKM 17209 prints `p ∈ [2, ∞)`; (7.4) at `p = 2` does not hold
+with a constant independent of the scale (the example `a = I`, `F = ε^{-d/2} 1_{B_ε} e_1` in
+CORRESPONDENCE.md, Section 7.1), and the proof goes through Lemma 7.6, which needs `p > 2`. Here
+`p ∈ (2, ∞)`.
+
+Difference of form (forced): the deterministic form of the approved statement, with a positive
+2-Lipschitz scale `ρ` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`) in place of
+the random scale `εX(·/ε)` and Theorem 3.3.
+
+**Theorem 7.1, (7.4)**, deterministic form: Lemma 7.6 and the strong `(p/2, p/2)` estimate
 `‖M_ρ(1_{B_1}|F|²)‖_{L̲^{p/2}(B_1)} ≤ C ‖ζ_ρ ∗ 1_{B_1}|F|²‖_{L̲^{p/2}(B_1)}` (Lemma D.4). -/
 theorem theorem_7_1_maximal : theorem_7_1_maximal_statement := by
   intro d Λ CL p hd hΛ hCL hp
@@ -134,7 +143,16 @@ theorem theorem_7_1_maximal : theorem_7_1_maximal_statement := by
 
 /-! ## (7.5) -/
 
-/-- **Theorem 7.1, (7.5)**, deterministic form, with the factor
+/-- ROUTE DEVIATION (erratum E-g): (7.5) (AKM 17227-17234) is printed with the constant `C` on
+`‖∇u^ε‖²_{L̲²(B_1)}` and the random factor on the second term only; the Hölder display of the proof
+(AKM 17859-17865) puts the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}` on the whole right side of (7.18),
+including `‖∇u^ε‖²`. Here the factor `Z = ‖(ρ/ε)^d‖_{L̲^m(B_{1/2})}` multiplies both terms.
+
+Difference of form (forced): the deterministic form of the approved statement, with a positive
+2-Lipschitz scale `ρ ≥ ε` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`) in
+place of the random scale `εX(·/ε)` and Theorem 3.3.
+
+**Theorem 7.1, (7.5)**, deterministic form, with the factor
 `Z = ‖(ρ/ε)^d‖_{L̲^m(B_{1/2})}`, `1/m = 2/q - 2/p`, on both terms. The book's proof: the pointwise
 bound `ζ_ε ∗ f ≤ C M_ε f ≤ C (ρ/ε)^d M_ρ f` for `f = 1_{B_1}|∇u|²` and `ε ≤ ρ`, Hölder's inequality on
 `B_{1/2}` with the exponents `q/2`, `m`, `p/2`, Lemma 7.6, then `M_ρ ≤ M_ε` and the strong estimate
