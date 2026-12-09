@@ -1162,7 +1162,16 @@ Proofs so far:
   correctors. For each such choice, one almost-sure event bounds the normalized
   unit-ball `L²` norm of every entry gradient of the given flux corrector. The proof
   combines a local flux bound, Gaussian averaging and the pairing estimate beyond the
-  random radius.
+  random radius. In the near part of Step 2 (AKM 15462-15548), the small-time window
+  `∫_{ε₁}^{ε₂} ∂ᵢ∂ⱼΦ_t * (1_{B2} g) dt` is `∂ᵢ∂ⱼG * (Φ_{ε₂} − Φ_{ε₁}) * (1_{B2} g)`; it is
+  bounded in `L²` by Plancherel's formula, as in (6.12), since the Fourier multiplier
+  `ξᵢξⱼ/|ξ|²` of `∂ᵢ∂ⱼG` is bounded by one (`integral_heatHessianWindow_sq_le_of_smooth`,
+  `Ch06/Sec01/HeatHessianSmoothL2.lean`, for smooth compactly supported inputs, then
+  `eLpNorm_heatHessianWindow_le` in `Ch06/Sec01/HeatHessianCauchy.lean` by density), and
+  `‖Φ_{ε₂} * f − Φ_{ε₁} * f‖₂ ≤ 2‖f‖₂` bounds the second term
+  (`exists_eLpNorm_heatHessianWindow_smallTime_ball_le`,
+  `Ch06/Sec01/HeatFormulaSmallTimeBound.lean`). The bound is on all of `ℝ^d`, without the
+  `B3` localization and its residual `R`.
 - Lemma 6.1, (6.9). For `d ≥ 2`, `Λ > 1`, and `0 < s < 2`,
   `QSH.exists_fluxCorrector_gradient_gaussian_decay` bounds the Euclidean norm of the
   radius-`r` Gaussian convolution of each entry gradient by `O_s(C r^{-d/2})`. The
