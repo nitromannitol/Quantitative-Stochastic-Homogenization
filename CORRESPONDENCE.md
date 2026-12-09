@@ -3003,16 +3003,16 @@ Statements approved by the coordinator after an independent review. Book lines a
   Lipschitz estimate for the zero extension at every centre of `U`, interior or at the nearest boundary point with the reabsorption
   of (7.38) (Remark 3.28; `Ch07/Sec02/BoundaryNear.lean`); the function `f(x) = sup_{r ≥ ρ(x)} r⁻¹ ‖w - (w)_{B_r(x)}‖_{L̲²(B_r(x))}` of
   Step 2 for `w = 1_U u` (all radii above the scale, no additive term), its measurability and `L²(U)` membership, and (7.38) on
-  `U` by Lemma C.8 at a boundary point of `B_{2r}(x)`, with the reabsorption written as
-  `∫_B w² ≤ (2 + 2/c) ∫_B |w - (w)_B|²` for `w = 0` off `U` and `|B \ U| ≥ c|B|` (the print's display of `{u = 0}` is garbled;
-  `Ch07/Sec02/GlobalSetup.lean`); the bound `‖f‖_{L̲²(U)} ≤ C(d)‖∇u‖_{L̲²(U)}` uniform in the scale, by Sobolev-Poincaré with `2_*` on
+  `U` by Lemma C.8 at a boundary point of `B_{2r}(x)`, with the reabsorption as printed (18156-18186): the triangle inequality
+  `‖w‖_{L̲²(B)} ≤ ‖w - (w)_B‖_{L̲²(B)} + |(w)_B|`, Hölder's inequality on `{w ≠ 0} ⊆ B ∩ U` with `|B ∩ U| ≤ (1 - c)|B|`, and the
+  reabsorption, `‖w‖_{L̲²(B)} ≤ (1 - (1 - c)^{1/2})⁻¹ ‖w - (w)_B‖_{L̲²(B)}` for `w = 0` off `U` and `|B \ U| ≥ c|B|` (the print's
+  display of `{u = 0}` is garbled; `scalarRms_le_of_volume_inter_le`, `Ch07/Sec02/GlobalSetup.lean`); the bound `‖f‖_{L̲²(U)} ≤ C(d)‖∇u‖_{L̲²(U)}` uniform in the scale, by Sobolev-Poincaré with `2_*` on
   every ball and the strong maximal bound, and the pointwise bound (7.23) of `f_u - f_v` (`Ch07/Sec02/GlobalFBound.lean`); the
   approximations `f_{x,r}` with (7.31)-(7.32) in the form of Lemma 7.8: `f_{x,r} = f` when `ρ(x) ≥ 4r`, otherwise `f` of `u + w` with
   the replacement `w` of (7.25) on `U`, Step 4 on `U` with the interior and boundary Lipschitz estimates
   (`Ch07/Sec02/GlobalApprox.lean`). With these, (7.37) on `U` (`lemma_7_15_global`) by Lemma 7.8 on `U` for `f` of `1_U u` and
   `G = (M_ρ(1_U|F|²))^{1/2}`, the `L̲²` bound of `f` and (7.38); and the global form `theorem_7_7_global`
   (`Ch07/Sec02/TheoremGlobal.lean`).
-  Route (Theorem 7.7 global form): rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
 - **Other deviations.** Lemma 7.8 on any bounded open `U` with (7.30) (connectedness not needed; a stronger statement), with
   its hypotheses at radii up to `8 D` for a bound `D ≥ diam U`; the boundary estimate at radii `r ∈ [ρ(z), R]`, `R ≥ ρ(z)`
   (the print: `r ∈ [εX, R/2]`, `R ≥ 2εX`; equivalent up to the constant by the boundary doubling); the Dirichlet condition

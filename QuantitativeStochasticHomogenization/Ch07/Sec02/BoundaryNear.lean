@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.AppC.GlobalReverseHolder
 import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoliLemma
 import QuantitativeStochasticHomogenization.Ch03.Sec02.HarmonicGrowth
 import QuantitativeStochasticHomogenization.Ch01.Sec04.CubePoincare
+import QuantitativeStochasticHomogenization.Ch07.Sec02.GlobalSetup
 
 /-!
 # Lemma 7.15, Step 2 on `U`: the Lipschitz estimate at every centre of `U`
@@ -18,8 +19,9 @@ Theorem 3.26 of Remark 3.28), in the form used by Step 4 of the proof of Lemma 7
 (`exists_lemma76F_replacement_le`, the radii `t ∈ [ρ(y), r)`).
 
 * `scalarRms_indicator_le_inter`: `‖1_U v‖_{L̲²(B)} ≤ ‖v‖_{L̲²(B ∩ U)}`.
-* `scalarRms_indicator_le_of_volume_diff`: the reabsorption of the proof of (7.38),
-  `‖1_U v‖_{L̲²(B)} ≤ (1 + κ^{1/2}) ‖1_U v - (1_U v)_B‖_{L̲²(B)}` when `|B| ≤ κ |B \ U|`.
+* `scalarRms_indicator_le_of_volume_diff`: the reabsorption of the proof of (7.38), as printed
+  (`scalarRms_le_of_volume_inter_le`), `‖1_U v‖_{L̲²(B)} ≤ (1 - (1 - κ⁻¹)^{1/2})⁻¹ ‖1_U v - (1_U v)_B‖_{L̲²(B)}`
+  when `|B| ≤ κ |B \ U|`.
 * `scalarRms_indicator_le_near_frontier`: for a ball `B_τ(y)` whose centre is at distance
   `< τ` from a boundary point `z`, `τ ≥ ρ(y)`, `6τ ≤ R`, the boundary estimate (3.114) at `z`
   between the radii `3τ` and `R/2`, the interior density of `U` at `z` and the reabsorption with the
@@ -148,49 +150,35 @@ theorem scalarRms_indicator_le_inter {B U : Set (Vec d)} (hU : MeasurableSet U)
     exact mul_le_mul_of_nonneg_right (inv_anti₀ hpos hle) hI
 
 /-- **The reabsorption in the proof of (7.38)**: if `1_U v` vanishes on the part `B \ U` of `B`
-and `|B| ≤ κ |B \ U|`, then `‖1_U v‖_{L̲²(B)} ≤ (1 + κ^{1/2}) ‖1_U v - (1_U v)_B‖_{L̲²(B)}`. The mean
-`m = (1_U v)_B` satisfies `|m| = ‖1_U v - m‖_{L̲²(B \ U)} ≤ κ^{1/2} ‖1_U v - m‖_{L̲²(B)}`. -/
-theorem scalarRms_indicator_le_of_volume_diff {B U : Set (Vec d)} (hBm : MeasurableSet B)
+and `|B| ≤ κ |B \ U|`, then `|B ∩ U| ≤ (1 - κ⁻¹) |B|` and, by the printed triangle inequality,
+Hölder step and reabsorption (`scalarRms_le_of_volume_inter_le`),
+`‖1_U v‖_{L̲²(B)} ≤ (1 - (1 - κ⁻¹)^{1/2})⁻¹ ‖1_U v - (1_U v)_B‖_{L̲²(B)}`. -/
+theorem scalarRms_indicator_le_of_volume_diff {B U : Set (Vec d)}
     (hU : MeasurableSet U) (hB0 : volume B ≠ 0) (hBt : volume B ≠ ⊤) {v : Vec d → ℝ}
     (hv : MemLp (U.indicator v) 2 (volume.restrict B)) {κ : ℝ} (hκ0 : 0 ≤ κ)
     (hD0 : volume (B \ U) ≠ 0) (hκ : volume.real B ≤ κ * volume.real (B \ U)) :
     scalarRms volume B (U.indicator v) ≤
-      (1 + Real.sqrt κ) *
+      meanAbsorptionFactor (1 - κ⁻¹) *
         scalarRms volume B (fun x => U.indicator v x - ⨍ y in B, U.indicator v y) := by
-  have hfin : IsFiniteMeasure (volume.restrict B) := isFiniteMeasure_restrict.2 hBt
-  set m : ℝ := ⨍ y in B, U.indicator v y with hm
-  have hc : MemLp (fun _ : Vec d => m) 2 (volume.restrict B) := memLp_const m
-  have hfm : MemLp (fun x => U.indicator v x - m) 2 (volume.restrict B) := hv.sub hc
-  have hDt : volume (B \ U) ≠ ⊤ := ((measure_mono Set.sdiff_subset).trans_lt hBt.lt_top).ne
-  have hconst : ∀ (S : Set (Vec d)) (c : ℝ), volume S ≠ 0 → volume S ≠ ⊤ →
-      scalarRms volume S (fun _ => c) = |c| := by
-    intro S c h0 ht
-    show Real.sqrt (⨍ _ in S, c ^ 2) = |c|
-    rw [setAverage_const h0 ht, Real.sqrt_sq_eq_abs]
-  have hmD : |m| = scalarRms volume (B \ U) (fun x => U.indicator v x - m) := by
-    have hae : ∀ᵐ x ∂(volume.restrict (B \ U)), U.indicator v x - m = -m := by
-      refine (ae_restrict_iff' (hBm.diff hU)).2 (Filter.Eventually.of_forall fun x hx => ?_)
-      rw [Set.indicator_of_notMem hx.2, zero_sub]
-    rw [scalarRms_congr_ae hae, hconst _ _ hD0 hDt, abs_neg]
-  have hsub := scalarRms_le_sqrt_mul_of_subset Set.sdiff_subset hD0 hBt hκ hκ0
-    (g := fun x => U.indicator v x - m) hfm.integrable_sq
-  have hdec : scalarRms volume B (U.indicator v) =
-      scalarRms volume B (fun x => (U.indicator v x - m) + m) := by
-    congr 1
-    funext x
-    ring
-  have hadd : scalarRms volume B (fun x => (U.indicator v x - m) + m) ≤
-      scalarRms volume B (fun x => U.indicator v x - m) + scalarRms volume B (fun _ => m) :=
-    scalarRms_add_le hfm hc
-  rw [hconst B m hB0 hBt] at hadd
-  rw [hdec]
-  calc scalarRms volume B (fun x => (U.indicator v x - m) + m)
-      ≤ scalarRms volume B (fun x => U.indicator v x - m) + |m| := hadd
-    _ ≤ scalarRms volume B (fun x => U.indicator v x - m) +
-          Real.sqrt κ * scalarRms volume B (fun x => U.indicator v x - m) := by
-        rw [hmD]
-        exact add_le_add le_rfl hsub
-    _ = (1 + Real.sqrt κ) * scalarRms volume B (fun x => U.indicator v x - m) := by ring
+  have hV : 0 < volume.real B := ENNReal.toReal_pos hB0 hBt
+  have hκpos : 0 < κ := hκ0.lt_of_ne fun h => by
+    rw [← h, zero_mul] at hκ
+    linarith
+  have hθ : volume.real (B ∩ U) ≤ (1 - κ⁻¹) * volume.real B := by
+    have e := measureReal_inter_add_sdiff (μ := volume) (s := B) hU hBt
+    have h1 : κ⁻¹ * volume.real B ≤ volume.real (B \ U) := by
+      rw [inv_mul_le_iff₀ hκpos]
+      exact hκ
+    have e2 : (1 - κ⁻¹) * volume.real B = volume.real B - κ⁻¹ * volume.real B := by ring
+    rw [e2]
+    have hD : 0 < volume.real (B \ U) := ENNReal.toReal_pos hD0
+      ((measure_mono Set.sdiff_subset).trans_lt hBt.lt_top).ne
+    linarith
+  have hθ1 : 1 - κ⁻¹ < 1 := by
+    have := inv_pos.2 hκpos
+    linarith
+  exact scalarRms_le_of_volume_inter_le hU hB0 hBt hv
+    (fun y hy => Set.indicator_of_notMem hy v) hθ1 hθ
 
 /-! ## Balls near the boundary -/
 
@@ -199,7 +187,7 @@ be 2-Lipschitz, with the boundary estimate on `U` above `ρ` (constant `CL`) and
 `c` up to the radius `R₀`. Let `z ∈ ∂U`, `|y - z| < τ`, `ρ(y) ≤ τ`, `6τ ≤ R ≤ 2R₀`, and let
 `v ∈ H¹(B_R(y) ∩ U)` vanish on `B_R(y) ∩ ∂U` and solve `-∇·(a∇v) = 0` in `B_R(y) ∩ U`. Then, with
 `ṽ = 1_U v`, `τ⁻¹ ‖ṽ‖_{L̲²(B_τ(y))} ≤ C R⁻¹ ‖ṽ - (ṽ)_{B_R(y)}‖_{L̲²(B_R(y))}`,
-`C = 6 CL 3^{d/2} κ^{1/2} (1 + κ^{1/2})`, `κ = 2^d / c`. -/
+`C = 6 CL 3^{d/2} κ^{1/2} (1 - (1 - κ⁻¹)^{1/2})⁻¹`, `κ = 2^d / c`. -/
 theorem scalarRms_indicator_le_near_frontier {a : Vec d → Mat d} {ρ : Vec d → ℝ}
     {U : Set (Vec d)} {CL c R₀ : ℝ} (hCL : 0 < CL) (hc : 0 < c) (hUo : IsOpen U)
     (hρ : ∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y))
@@ -209,7 +197,7 @@ theorem scalarRms_indicator_le_near_frontier {a : Vec d → Mat d} {ρ : Vec d �
     (hH : H1 (ball y R ∩ U) v gv) (hV : VanishesOnFrontierWithin (ball y R) U v gv)
     (hdiv : HasWeakDivergence (ball y R ∩ U) (fun p => (a p).mulVec (gv p)) (fun _ => 0)) :
     τ⁻¹ * scalarRms volume (ball y τ) (U.indicator v) ≤
-      6 * CL * Real.sqrt (3 ^ d) * Real.sqrt (2 ^ d / c) * (1 + Real.sqrt (2 ^ d / c)) *
+      6 * CL * Real.sqrt (3 ^ d) * Real.sqrt (2 ^ d / c) * meanAbsorptionFactor (1 - (2 ^ d / c)⁻¹) *
         scaledOscillation (U.indicator v) y R := by
   have hτ0 : 0 < τ := lt_of_le_of_lt (Real.sqrt_nonneg _) hyz
   have hR : 0 < R := by linarith
@@ -276,7 +264,7 @@ theorem scalarRms_indicator_le_near_frontier {a : Vec d → Mat d} {ρ : Vec d �
   have hpos2 : 0 < volume.real (ball y R \ U) := lt_of_lt_of_le (mul_pos hc hVz) hext
   have hE0 : volume (ball y R \ U) ≠ 0 := fun h0 => by
     simp [measureReal_def, h0] at hpos2
-  have hE := scalarRms_indicator_le_of_volume_diff (measurableSet_ball' y R) hUm
+  have hE := scalarRms_indicator_le_of_volume_diff hUm
     (volume_ball_ne_zero' y hR) (volume_ball_ne_top' y R) hfR hκ0 hE0 (hκz _ hext)
   have hF : scalarRms volume (ball y R)
       (fun x => U.indicator v x - ⨍ p in ball y R, U.indicator v p) =
@@ -296,11 +284,11 @@ theorem scalarRms_indicator_le_near_frontier {a : Vec d → Mat d} {ρ : Vec d �
     _ ≤ 3 * Real.sqrt (3 ^ d) * (CL / (R / 2) * scalarRms volume (ball z (R / 2) ∩ U) v) :=
         mul_le_mul_of_nonneg_left hBz (by positivity)
     _ ≤ 3 * Real.sqrt (3 ^ d) * (CL / (R / 2) *
-          (Real.sqrt κ * ((1 + Real.sqrt κ) * (R * scaledOscillation (U.indicator v) y R)))) := by
+          (Real.sqrt κ * (meanAbsorptionFactor (1 - κ⁻¹) * (R * scaledOscillation (U.indicator v) y R)))) := by
         refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hCR) (by positivity)
         rw [← hF]
         exact hD.trans (mul_le_mul_of_nonneg_left hE hsκ)
-    _ = 6 * CL * Real.sqrt (3 ^ d) * Real.sqrt κ * (1 + Real.sqrt κ) *
+    _ = 6 * CL * Real.sqrt (3 ^ d) * Real.sqrt κ * meanAbsorptionFactor (1 - κ⁻¹) *
           scaledOscillation (U.indicator v) y R := by
         field_simp
         ring
@@ -324,10 +312,13 @@ theorem exists_scaledOscillation_indicator_le {CL c : ℝ} (hCL : 0 < CL) (hc : 
       HasWeakDivergence (ball y R ∩ U) (fun p => (a p).mulVec (gv p)) (fun _ => 0) →
       ∀ t : ℝ, ρ y ≤ t → t ≤ R →
         scaledOscillation (U.indicator v) y t ≤ C * scaledOscillation (U.indicator v) y R := by
-  set KB : ℝ := 6 * CL * Real.sqrt (3 ^ d) * Real.sqrt (2 ^ d / c) * (1 + Real.sqrt (2 ^ d / c))
+  set KB : ℝ := 6 * CL * Real.sqrt (3 ^ d) * Real.sqrt (2 ^ d / c) * meanAbsorptionFactor (1 - (2 ^ d / c)⁻¹)
     with hKB
   set A : ℝ := 12 * Real.sqrt (12 ^ d) with hA
   set B2 : ℝ := 2 * Real.sqrt (2 ^ d) * KB with hB2
+  have hKf : 0 < meanAbsorptionFactor (1 - (2 ^ d / c)⁻¹) := meanAbsorptionFactor_pos (by
+    have : 0 < (2 ^ d / c)⁻¹ := by positivity
+    linarith)
   have hKB0 : 0 ≤ KB := by rw [hKB]; positivity
   have hA0 : 0 < A := by rw [hA]; positivity
   have hB20 : 0 ≤ B2 := by rw [hB2]; positivity
