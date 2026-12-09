@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 138 of them are proved or defined and 55 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 141 of them are proved or defined and 54 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -34,8 +34,8 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
-| Appendix E | Parabolic Green Functions | 7 | 2 | 5 |
-| | **Total** | **226** | **140** | **56** |
+| Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
+| | **Total** | **226** | **142** | **54** |
 
 ## Front matter
 
@@ -283,7 +283,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Lemma 6.1 |  | proved for `d ≥ 2` and every `Λ ≥ 1` (`lemma_6_1`, module `Ch06/Sec01/Lemma61.lean`): `∇S_{e,ij} ∈ L²_pot` for every `e`, (6.8) with one majorant per law for all unit slopes, (6.9) for `0 < s < 2`, the weak identity (6.10) with the corrected sign, (6.5) up to a spatial constant, and (6.6) for the pointwise skew representative with the same gradient; assembled from `exists_fluxCorrector_gradient_unitBall_tail`, `exists_fluxCorrector_gradient_gaussian_decay`, `FluxCorrector.isStationaryPotentialField_grad`, `FluxCorrector.ae_weakPoisson_all_slopes`, `FluxCorrector.ae_add_transpose_eq_const` and `FluxCorrector.ae_hasWeakDivergence_homogenized_all_slopes` and their unit-ellipticity forms. The vector Hessian estimates (6.11) of the proof are `exists_corrector_flux_heatHessian_vector_bounds`. See CORRESPONDENCE.md |
-| Proposition 6.2 | Flux corrector estimates | in progress (for `d ≥ 2` and `Λ > 1`, the simultaneous all-unit-slope bound (6.13) for the selected family in `proposition_6_2_oscillation`, on an event with `X ≥ 1`. For `d ≥ 3` and `Λ > 1`, `exists_centered_fullHeatRepresentative_cell_tail` gives a stationary representative with the supplied unit-slope gradient, zero expected unit-cell mean, and an exponent above two for the unsquared cell `L²` norm of each entry. The matrix assembly in `exists_centered_fullHeatRepresentative_matrix_cell_tail` gives the corrected unsquared (6.14) bound in this scope. `proposition_6_2_stationary` adds uniqueness: every lattice-stationary flux corrector of the same corrector with zero expected unit-cell mean agrees with this representative almost surely and almost everywhere (`FluxCorrector.ae_potential_eq_of_stationary`, from the lattice ergodicity of the law). For `d = 2`, every `Λ ≥ 1` and `0 < s < 2`, `proposition_6_2_planar_oscillation` gives the corrected (6.15): for every unit slope and `r ≥ 1`, the unsquared normalized `L²(B_r)` Frobenius norm of the supplied flux corrector minus its Gaussian average at scale `r` is `O_s(C sqrt(log(1+r)))`. (6.16) remains open. See CORRESPONDENCE.md for the errata.) |
+| Proposition 6.2 | Flux corrector estimates | in progress (for `d ≥ 2` and `Λ > 1`, the simultaneous all-unit-slope bound (6.13) for the selected family in `proposition_6_2_oscillation`, on an event with `X ≥ 1`. For `d ≥ 3` and `Λ > 1`, (6.14) restated as printed (lc-coord 9 Dec 01:51Z) and proved by the printed route in `proposition_6_2_stationary`: a lattice-stationary flux corrector with the supplied unit-slope gradient and zero expected unit-cell mean exists, with the corrected unsquared cell `L²` bound at an exponent above two, by the proof of (4.5) run entrywise (`exists_stationary_fluxCorrector_cell_bound`, modules `Ch06/Sec01/Proposition62Stationary*.lean`), and it is unique almost surely and almost everywhere (`FluxCorrector.ae_potential_eq_of_stationary`, from the lattice ergodicity of the law). For `d = 2`, every `Λ ≥ 1` and `0 < s < 2`, `proposition_6_2_planar_oscillation` gives the corrected (6.15): for every unit slope and `r ≥ 1`, the unsquared normalized `L²(B_r)` Frobenius norm of the supplied flux corrector minus its Gaussian average at scale `r` is `O_s(C sqrt(log(1+r)))`. (6.16) remains open. See CORRESPONDENCE.md for the errata.) |
 
 ### 6.2 Quantitative Two-Scale Expansions Without Boundaries, module `Ch06/Sec02TwoScaleExpansionWithoutBoundaries.lean`
 
@@ -576,5 +576,5 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 | Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
 | Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
 | Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
-| Lemma E.7 |  | in progress (statement approved, `lemmaE7_statement`, `AppE/Statements.lean`) |
+| Lemma E.7 | `AppE/LemmaE7.lean`, `AppE/LemmaE7Steps.lean`, `AppE/LemmaE7Tools.lean`, `AppE/LemmaE7Early.lean`, `AppE/LemmaE7Late.lean`, `AppE/LemmaE7Every.lean` | proved (`lemma_E_7`; route deviation erratum E7-1 for t ⩾ cδ⁻², approved by lc-coord 2026-12-09; (E.25) filled gap, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
 | Lemma E.8 |  | in progress (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`) |

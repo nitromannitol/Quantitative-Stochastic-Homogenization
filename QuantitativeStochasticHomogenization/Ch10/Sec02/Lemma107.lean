@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch10.Sec02.Lemma1010
+import QuantitativeStochasticHomogenization.Ch10.Sec02.QuantitiesBridge
 
 /-!
 # Lemma 10.7: `J(U, X, X*) = μ(U, X) + μ*(U, X*) - X·X*`
@@ -18,8 +18,10 @@ follows the printed one.
   `μ(D, X) + ⨍_D (X*·S - ½ S·AS) - X·X*` is the value of `S - S₀` in (10.20).
 * `lemma_10_7` (10.22): the supremum over `S(D)`, compared with (10.23) and (10.20).
 * `lemma_10_7_maximizer`: the second statement, by the same comparison.
-* `doubleMu_eq_half_coarseMatrix`, `doubleMuStar_eq_half_coarseStarInv`: `μ(D, X) = ½ X·A(D)X` and
-  `μ*(D, X*) = ½ X*·A*(D)⁻¹X*` (the latter from (10.23) and Lemma 10.10).
+
+The pointwise algebra of the bilinear form `X'·A X` of (10.7) (`representativePairing_comm`,
+`representativePairing_add_smul`, `representativePairing_self_nonneg`,
+`integrable_representativePairing`, …) is in this file; Lemma 10.10 uses it after Lemma 10.7.
 
 The decomposition `exists_isResponseField_add` (every `(V, g) ∈ L²_pot(D) × L²_sol(D)` is `S - T`
 with `S ∈ S(D)` and `T ∈ L²_pot,0(D) × L²_sol,0(D)`) and `average_le_responseValue` are used in the
@@ -27,10 +29,199 @@ proof of Lemma 10.17; they are not used in the proof of Lemma 10.7.
 -/
 
 open MeasureTheory
+open scoped Matrix
 
 namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
+
+/-! ## The bilinear form `X'·A X` pointwise -/
+
+private theorem dot_eq_dp (x y : Vec d) : dot x y = x ⬝ᵥ y := rfl
+
+theorem inv_symmetricPart_transpose (m : Mat d) :
+    ((symmetricPart m)⁻¹).transpose = (symmetricPart m)⁻¹ := by
+  rw [Matrix.transpose_nonsing_inv, symmetricPart_transpose]
+
+/-- The bilinear form `X'·A X` of (10.7) is symmetric. -/
+theorem representativePairing_comm (m : Mat d) (p' q' p q : Vec d) :
+    representativePairing m p' q' p q = representativePairing m p q p' q' := by
+  have hS : ∀ v w : Vec d, v ⬝ᵥ ((symmetricPart m) *ᵥ w) = w ⬝ᵥ ((symmetricPart m) *ᵥ v) :=
+    dot_mulVec_comm_of_symm (symmetricPart_transpose m)
+  have hSi : ∀ v w : Vec d, v ⬝ᵥ ((symmetricPart m)⁻¹ *ᵥ w) =
+      w ⬝ᵥ ((symmetricPart m)⁻¹ *ᵥ v) :=
+    dot_mulVec_comm_of_symm (inv_symmetricPart_transpose m)
+  unfold representativePairing
+  simp only [dot_eq_dp, Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct]
+  have h1 := hS p' p
+  have h2 := hSi q' q
+  have h3 := hSi q' ((antisymmetricPart m) *ᵥ p)
+  have h4 := hSi ((antisymmetricPart m) *ᵥ p') q
+  have h5 := hSi ((antisymmetricPart m) *ᵥ p') ((antisymmetricPart m) *ᵥ p)
+  linarith
+
+/-- The quadratic form `X·A X` along a line `X + t Y`. -/
+theorem representativePairing_add_smul (m : Mat d) (t : ℝ) (p₁ q₁ p₂ q₂ : Vec d) :
+    representativePairing m (p₁ + t • p₂) (q₁ + t • q₂) (p₁ + t • p₂) (q₁ + t • q₂) =
+      representativePairing m p₁ q₁ p₁ q₁ + 2 * t * representativePairing m p₁ q₁ p₂ q₂ +
+        t ^ 2 * representativePairing m p₂ q₂ p₂ q₂ := by
+  have hS : ∀ v w : Vec d, v ⬝ᵥ ((symmetricPart m) *ᵥ w) = w ⬝ᵥ ((symmetricPart m) *ᵥ v) :=
+    dot_mulVec_comm_of_symm (symmetricPart_transpose m)
+  have hSi : ∀ v w : Vec d, v ⬝ᵥ ((symmetricPart m)⁻¹ *ᵥ w) =
+      w ⬝ᵥ ((symmetricPart m)⁻¹ *ᵥ v) :=
+    dot_mulVec_comm_of_symm (inv_symmetricPart_transpose m)
+  have hu : ∀ (p q p' q' : Vec d),
+      (q + t • q') - (antisymmetricPart m) *ᵥ (p + t • p') =
+        (q - (antisymmetricPart m) *ᵥ p) + t • (q' - (antisymmetricPart m) *ᵥ p') := by
+    intro p q p' q'
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, smul_sub]
+    abel
+  unfold representativePairing
+  rw [hu]
+  simp only [dot_eq_dp, Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add, add_dotProduct,
+    dotProduct_smul, smul_dotProduct, smul_eq_mul]
+  rw [hS p₂ p₁, hSi (q₂ - (antisymmetricPart m) *ᵥ p₂) (q₁ - (antisymmetricPart m) *ᵥ p₁)]
+  ring
+
+/-- `X'·A X'` for the difference of two elements. -/
+theorem representativePairing_sub_self (m : Mat d) (p₁ q₁ p₂ q₂ : Vec d) :
+    representativePairing m (p₁ - p₂) (q₁ - q₂) (p₁ - p₂) (q₁ - q₂) =
+      representativePairing m p₁ q₁ p₁ q₁ - 2 * representativePairing m p₁ q₁ p₂ q₂ +
+        representativePairing m p₂ q₂ p₂ q₂ := by
+  have h := representativePairing_add_smul m (-1) p₁ q₁ p₂ q₂
+  simp only [neg_smul, one_smul, ← sub_eq_add_neg] at h
+  rw [h]
+  ring
+
+namespace GeneralCoefficientField
+
+variable (a : GeneralCoefficientField d Λ)
+
+/-- `X·A(x) X ≥ 0`. -/
+theorem representativePairing_self_nonneg (x : Vec d) (p q : Vec d) :
+    0 ≤ representativePairing (a x) p q p q := by
+  unfold representativePairing
+  have h1 := (euclideanSq_nonneg p).trans (a.euclideanSq_le_dot_symmetricPart x p)
+  have h2 := (a.dot_inv_symmetricPart_bounds x
+    (q - (antisymmetricPart (a x)).mulVec p)).1
+  have h3 : 0 ≤ (max Λ 1)⁻¹ * euclideanSq (q - (antisymmetricPart (a x)).mulVec p) :=
+    mul_nonneg (inv_nonneg.mpr (le_trans zero_le_one (le_max_right _ _))) (euclideanSq_nonneg _)
+  exact add_nonneg h1 (h3.trans h2)
+
+private theorem two_dot_le (u v : Vec d) : 2 * dot u v ≤ euclideanSq u + euclideanSq v := by
+  simp only [euclideanSq, dot]
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (u i - v i)]
+
+private theorem euclideanSq_sub_le' (u v : Vec d) :
+    euclideanSq (u - v) ≤ 2 * euclideanSq u + 2 * euclideanSq v := by
+  simp only [euclideanSq, dot]
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun i _ => by
+    simp only [Pi.sub_apply]
+    nlinarith [sq_nonneg (u i + v i)]
+
+/-- `X·A(x) X ≤ (1 + 2Λ²)|p|² + 3|q|²`. -/
+theorem representativePairing_self_le (x : Vec d) (p q : Vec d) :
+    representativePairing (a x) p q p q ≤
+      (1 + 2 * Λ ^ 2) * euclideanSq p + 3 * euclideanSq q := by
+  have hpos : ∀ ξ : Vec d, ξ ≠ 0 → 0 < dot ξ ((a x).mulVec ξ) := fun ξ hξ =>
+    (euclideanSq_pos_of_ne_zero hξ).trans_le (a.elliptic x ξ).1
+  have h1 := linearRepresentative_sub_dot hpos p q
+  rw [linearRepresentative_eq_half_representativePairing] at h1
+  have h2 := (a.dot_inv_symmetricPart_bounds x ((a x).mulVec p - q)).2
+  have h3 := a.euclideanSq_mulVec_le x p
+  have h4 := euclideanSq_sub_le' ((a x).mulVec p) q
+  have h5 := two_dot_le p q
+  linarith
+
+end GeneralCoefficientField
+
+/-! ## Integrability of `S'·A S` for `L²` fields -/
+
+private theorem aestronglyMeasurable_mulVec_apply {μ : Measure (Vec d)} {M : Vec d → Mat d}
+    {v : Vec d → Vec d} (hM : ∀ i j, AEStronglyMeasurable (fun x => M x i j) μ)
+    (hv : ∀ i, AEStronglyMeasurable (fun x => v x i) μ) (i : Fin d) :
+    AEStronglyMeasurable (fun x => (M x).mulVec (v x) i) μ := by
+  simp only [Matrix.mulVec, dotProduct]
+  exact Finset.aestronglyMeasurable_fun_sum _ fun j _ => (hM i j).mul (hv j)
+
+private theorem aestronglyMeasurable_dot {μ : Measure (Vec d)} {v w : Vec d → Vec d}
+    (hv : ∀ i, AEStronglyMeasurable (fun x => v x i) μ)
+    (hw : ∀ i, AEStronglyMeasurable (fun x => w x i) μ) :
+    AEStronglyMeasurable (fun x => dot (v x) (w x)) μ := by
+  unfold dot
+  exact Finset.aestronglyMeasurable_fun_sum _ fun j _ => (hv j).mul (hw j)
+
+private theorem integrable_euclideanSq {U : Set (Vec d)} {f : Vec d → Vec d}
+    (hf : MemLp f 2 (volume.restrict U)) :
+    Integrable (fun x => euclideanSq (f x)) (volume.restrict U) := by
+  simp only [euclideanSq, dot]
+  exact integrable_finsetSum _ fun i _ =>
+    (_root_.Homogenization.memScalarL2_coord_of_memVectorL2 hf i).integrable_mul
+      (_root_.Homogenization.memScalarL2_coord_of_memVectorL2 hf i)
+
+namespace GeneralCoefficientField
+
+variable (a : GeneralCoefficientField d Λ)
+
+theorem aestronglyMeasurable_representativePairing {μ : Measure (Vec d)} (hμ : μ ≪ volume)
+    {T₁ T₂ S₁ S₂ : Vec d → Vec d}
+    (hT₁ : ∀ i, AEStronglyMeasurable (fun x => T₁ x i) μ)
+    (hT₂ : ∀ i, AEStronglyMeasurable (fun x => T₂ x i) μ)
+    (hS₁ : ∀ i, AEStronglyMeasurable (fun x => S₁ x i) μ)
+    (hS₂ : ∀ i, AEStronglyMeasurable (fun x => S₂ x i) μ) :
+    AEStronglyMeasurable
+      (fun x => representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x)) μ := by
+  have hs := a.aestronglyMeasurable_symmetricPart_apply hμ
+  have hm := a.aestronglyMeasurable_antisymmetricPart_apply hμ
+  have hsi := a.aestronglyMeasurable_inv_symmetricPart_apply hμ
+  unfold representativePairing
+  refine (aestronglyMeasurable_dot hT₁ (aestronglyMeasurable_mulVec_apply
+    (M := fun x => symmetricPart (a x)) hs hS₁)).add ?_
+  exact aestronglyMeasurable_dot
+    (v := fun x => T₂ x - (antisymmetricPart (a x)).mulVec (T₁ x))
+    (fun i => (hT₂ i).sub (aestronglyMeasurable_mulVec_apply
+      (M := fun x => antisymmetricPart (a x)) hm hT₁ i))
+    (aestronglyMeasurable_mulVec_apply (M := fun x => (symmetricPart (a x))⁻¹)
+      (v := fun x => S₂ x - (antisymmetricPart (a x)).mulVec (S₁ x)) hsi
+      (fun i => (hS₂ i).sub (aestronglyMeasurable_mulVec_apply
+        (M := fun x => antisymmetricPart (a x)) hm hS₁ i)))
+
+/-- For `L²(U)` fields `T = (T₁, T₂)` and `S = (S₁, S₂)`, the function `T·A S` is integrable
+on `U`. -/
+theorem integrable_representativePairing {U : Set (Vec d)} {T₁ T₂ S₁ S₂ : Vec d → Vec d}
+    (hT₁ : MemLp T₁ 2 (volume.restrict U)) (hT₂ : MemLp T₂ 2 (volume.restrict U))
+    (hS₁ : MemLp S₁ 2 (volume.restrict U)) (hS₂ : MemLp S₂ 2 (volume.restrict U)) :
+    Integrable (fun x => representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x))
+      (volume.restrict U) := by
+  have hμ : volume.restrict U ≪ volume := Measure.restrict_le_self.absolutelyContinuous
+  have hcoord : ∀ {f : Vec d → Vec d}, MemLp f 2 (volume.restrict U) →
+      ∀ i, AEStronglyMeasurable (fun x => f x i) (volume.restrict U) := fun hf i =>
+    (_root_.Homogenization.memScalarL2_coord_of_memVectorL2 hf i).aestronglyMeasurable
+  have hg : Integrable (fun x => (4 + 2 * Λ ^ 2) *
+      (euclideanSq (T₁ x) + euclideanSq (T₂ x) + euclideanSq (S₁ x) + euclideanSq (S₂ x)))
+      (volume.restrict U) :=
+    (((integrable_euclideanSq hT₁).add (integrable_euclideanSq hT₂)).add
+      (integrable_euclideanSq hS₁) |>.add (integrable_euclideanSq hS₂)).const_mul _
+  refine hg.mono' (a.aestronglyMeasurable_representativePairing hμ (hcoord hT₁) (hcoord hT₂)
+    (hcoord hS₁) (hcoord hS₂)) (Filter.Eventually.of_forall fun x => ?_)
+  have hsub := a.representativePairing_self_nonneg x (T₁ x - S₁ x) (T₂ x - S₂ x)
+  rw [representativePairing_sub_self] at hsub
+  have hadd := a.representativePairing_self_nonneg x (T₁ x + (1 : ℝ) • S₁ x)
+    (T₂ x + (1 : ℝ) • S₂ x)
+  rw [representativePairing_add_smul] at hadd
+  have hTT := a.representativePairing_self_le x (T₁ x) (T₂ x)
+  have hSS := a.representativePairing_self_le x (S₁ x) (S₂ x)
+  have e1 := euclideanSq_nonneg (T₁ x)
+  have e2 := euclideanSq_nonneg (T₂ x)
+  have e3 := euclideanSq_nonneg (S₁ x)
+  have e4 := euclideanSq_nonneg (S₂ x)
+  have hΛ : 0 ≤ Λ ^ 2 := sq_nonneg Λ
+  rw [Real.norm_eq_abs, abs_le]
+  constructor <;> nlinarith [mul_nonneg hΛ e1, mul_nonneg hΛ e3]
+
+end GeneralCoefficientField
 
 theorem toHilbertBlockL2OfBlockField_blockField {U : Set (Vec d)} {f g : Vec d → Vec d}
     (hf : _root_.Homogenization.MemVectorL2 U f) (hg : _root_.Homogenization.MemVectorL2 U g) :
@@ -917,29 +1108,11 @@ theorem doubleMuStar_eq_doubleJ (qs ps : Vec d) :
   rw [a.responseValue_zero_eq D qs ps T₁ T₂]
   exact hM.2.2 T₁ T₂ hT.1 hT.2.1
 
-/-- **`μ(D, X) = ½ X·A(D)X`.** -/
-theorem doubleMu_eq_half_coarseMatrix (p q : Vec d) :
-    a.doubleMu D p q =
-      (1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (p, q)
-        (_root_.Homogenization.blockMatVecMul (a.coarseMatrix D) (p, q)) := by
-  rw [a.doubleMu_eq D]
-  exact (_root_.Homogenization.Book.Ch02.doubledMuTheory D (a.toCGCoeffOn D)).doubledMu_eq_coarseBlockMatrix
-    (p, q)
-
-/-- **`μ*(D, X*) = ½ X*·A*(D)⁻¹X*`**, from (10.23) and Lemma 10.10. -/
-theorem doubleMuStar_eq_half_coarseStarInv (qs ps : Vec d) :
-    a.doubleMuStar D qs ps =
-      (1 / 2 : ℝ) * _root_.Homogenization.blockVecDot (qs, ps)
-        (_root_.Homogenization.blockMatVecMul (a.coarseStarInv D) (qs, ps)) := by
-  rw [a.doubleMuStar_eq_doubleJ D, a.lemma_10_10_quadratic D 0 0 qs ps]
-  simp [_root_.Homogenization.blockVecDot, _root_.Homogenization.blockMatVecMul,
-    _root_.Homogenization.vecDot, dot]
-
 /-! ## (10.26): the minimizer `S₀` of `μ(D, X)` -/
 
 /-- **(10.26)**: the minimizing pair `S₀ ∈ X + L²_pot,0(D) × L²_sol,0(D)` of (10.15) exists
 (Chapter 2 of the coarse-graining library). -/
-private theorem exists_isMuMinimizer (p q : Vec d) :
+theorem exists_isMuMinimizer (p q : Vec d) :
     ∃ S₁ S₂ : Vec d → Vec d, a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂ := by
   obtain ⟨X, hX⟩ := (_root_.Homogenization.Book.Ch02.doubledMuTheory D
     (a.toCGCoeffOn D)).minimizer_exists (p, q)
@@ -976,7 +1149,7 @@ private theorem isL2SolOn_of_isMuMinimizer {p q : Vec d} {S₁ S₂ : Vec d → 
   exact e ▸ h
 
 /-- `S₀ ∈ S(D)`: the first variation of (10.15). -/
-private theorem isResponseField_of_isMuMinimizer {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
+theorem isResponseField_of_isMuMinimizer {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
     (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂) : a.IsResponseField D S₁ S₂ :=
   ⟨a.isL2PotOn_of_isMuMinimizer D hS, a.isL2SolOn_of_isMuMinimizer D hS,
     fun _ _ hT₁ hT₂ => a.integral_pairing_eq_zero_of_isMuMinimizer D hS hT₁ hT₂⟩
