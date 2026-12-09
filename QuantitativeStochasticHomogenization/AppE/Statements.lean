@@ -222,7 +222,13 @@ defines `H¹_par(I × U)` for a bounded Lipschitz domain `U` (AKM.txt 18748–18
 is chosen after `U` and before the interval `I`, by its printed dependence `C(U, d, Λ)` (it does
 not depend on `I`), and before `β`. On the left, `u` is an a.e. class: its
 `L^∞` norm and Hölder seminorm are the essential ones (`essSupNorm`,
-`essParabolicHolderSeminorm`); `ψ ∈ C^{0,β}_par` is given at every point. -/
+`essParabolicHolderSeminorm`); `ψ ∈ C^{0,β}_par` is given at every point.
+
+STATEMENT ERRATUM (erratum E3-r): the printed "for every (t, x) ∈ I × U and r > 0" fails for large
+`r`. Take `a = Id`, `u = ψ = x₁`: once `Q_r` and `Q_{2r}` contain `I × U` up to time `t`, the
+right side is constant in `r` and the left side grows like `r^{γ∧β}`. So `r` ranges over
+`(0, diam U ∧ |I|^{1/2}]`, with the Euclidean diameter `sup_{x, y ∈ U} |x - y|` and
+`|I| = t₁ - t₀`; `C(U, d, Λ)` is unchanged (approved by lc-coord, 2026-12-09). -/
 def propositionE3_statement (d : ℕ) (Λ : ℝ) : Prop :=
   ∃ γ : ℝ, 0 < γ ∧ ∀ U : Set (Vec d), IsLipschitzDomain U → Bornology.IsBounded U →
     ∃ C : ℝ, ∀ t₀ t₁ : ℝ, t₀ < t₁ → ∀ β ∈ Ioc (0 : ℝ) 1, ∀ (a : CoefficientField d Λ)
@@ -232,6 +238,8 @@ def propositionE3_statement (d : ℕ) (Λ : ℝ) : Prop :=
       IsParabolicDirichletZero U t₀ t₁ (fun z => u.toFun z - ψ.toFun z)
         (fun z => u.grad z - ψ.grad z) →
       ∀ x ∈ U, ∀ t ∈ Ioo t₀ t₁, ∀ r : ℝ, 0 < r →
+        r ≤ min (sSup ((fun p : Vec d × Vec d => euclideanNorm (p.1 - p.2)) '' (U ×ˢ U)))
+          (Real.sqrt (t₁ - t₀)) →
         essSupNorm (backwardCylinder x t r ∩ U ×ˢ Ioo t₀ t₁) u.toFun +
             ENNReal.ofReal (r ^ min γ β) *
               essParabolicHolderSeminorm (min γ β) (backwardCylinder x t r ∩ U ×ˢ Ioo t₀ t₁)
