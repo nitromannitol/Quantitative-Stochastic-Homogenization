@@ -3388,7 +3388,16 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **E6 (flux identity of Lemma 8.6, 19424).** The term is `(1 - η)(a^ε - ā)∇u`.
 - **E7 (Lemma 8.6, the `L²` bound of `w^ε - u`, 19398).** `‖w^ε - u‖_{L²} ≤ C‖∇w^ε - ∇u‖_{L²(I; H⁻¹(U))}` does not hold with `C`
   independent of `r` (for `g ∈ H¹₀(U)`, `‖∇g‖_{H⁻¹(U)} ≤ √d‖g - (g)_U‖`, which is `O(r^{1/2})` for a cutoff); the proof bounds the
-  term directly.
+  term directly. Route deviation, erratum E7: `w^ε - u = ∑_k (η∂_{x_k}u) εφ̃^ε_k` (`parabolicTwoScaleExpansion_sub`) and
+  `‖∑_k ψ_k Φ_k‖_{L̲²} ≤ ∑_k ‖ψ_k‖_{L^∞} ‖Φ_k‖_{L̲²}` (`spaceTimeMeanLpNorm_sum_mul_le`, docstring `ROUTE DEVIATION (erratum E7)`),
+  with (8.19) on `U`: `‖w^ε - u‖_{L̲²(I × U)} ≤ M |U|⁻¹ E(ε)` (`ofReal_scalarRms_lemma86_le`, same marking),
+  `Ch08/Sec02/Lemma86.lean`.
+- **Lemma 8.6, proof** (`Ch08/Sec02/Lemma86.lean`). `lemma_8_6_of_inputs : meyers_8_17_statement → lemma_8_6_statement`, as
+  `lemma_8_4_of_inputs`: multipliers `ψ_k = η∂_{x_k}u` with (8.16) (`exists_lemma84_multipliers_slices`); step 1
+  (`timeVectorNegativeSobolevNorm_lemma86Grad_le`, 19372-19385); step 2 by E7; the fluxes (19389-19453): identity
+  `ae_flux_sub_eq_lemma86` (E6), terms 1-2 (`negativeSobolevOneNorm_lemma86Flux_le`), term 3 by Hölder with `|{η ≠ 1}| ≤ Cr` (E5)
+  and (8.17) (`timeMeanL2_lemma84Term4_le`); `‖∇u‖_{L̲²}` by the energy estimate (E3). All multiplier bounds are taken at the
+  largest power `r^{-2-(2+d)/2}` (`r < 1`).
 - **E9, minor.** Lemma 8.5's chain drops a sign; the first and third bounds of Lemma 8.4 are not sharp; the energy argument uses
   `∫_I⟨∂ₜz, z⟩ = ½‖z(t₁)‖² ≥ 0` for `z ∈ H¹_par,⊔`, not said.
 - **E10.** The `1 + X` correction of (6.24) does not recur: the term `(1 - η)(a^ε - ā)∇u` is bounded separately by `r^{δ/(4+2δ)}`.
