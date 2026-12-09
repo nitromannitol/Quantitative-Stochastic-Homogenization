@@ -319,8 +319,8 @@ def lemma_9_8_statement : Prop :=
       ∀ (a : CoefficientField d Λ) (t₁ s t₂ : ℝ), 1 ≤ t₁ → 1 ≤ s → t₁ ≤ t₂ → ∀ x : Vec d,
         ∫ y, semigroupSolution g DyG a t₂ y *
             homogenizedHeatKernel (homogenizedMatrix P) s (x - y) =
-          ∫ y, semigroupSolution g DyG a t₁ y *
-              homogenizedHeatKernel (homogenizedMatrix P) (s + t₂ - t₁) (x - y) +
+          (∫ y, semigroupSolution g DyG a t₁ y *
+              homogenizedHeatKernel (homogenizedMatrix P) (s + t₂ - t₁) (x - y)) +
             ∫ t in t₁..t₂, ∫ y, dot ((homogenizedMatrix P - a y).mulVec (Du a t y))
               (gradient
                 (fun y' => homogenizedHeatKernel (homogenizedMatrix P) (s + t₂ - t) (x - y')) y)

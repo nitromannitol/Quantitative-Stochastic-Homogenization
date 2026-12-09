@@ -98,7 +98,7 @@ theorem lintegral_Ioi_ite_le_rpow {r a : ℝ} (hr : 0 < r) (ha : a < -1) :
   field_simp
 
 /-- `‖x‖ₑ ^ p = ofReal (‖x‖ ^ p)` for `p ≥ 0`. -/
-theorem enorm_rpow_eq_ofReal {E : Type*} [NormedAddCommGroup E] (x : E) {p : ℝ} (hp : 0 ≤ p) :
+theorem enorm_rpow_eq_ofReal_norm {E : Type*} [NormedAddCommGroup E] (x : E) {p : ℝ} (hp : 0 ≤ p) :
     ‖x‖ₑ ^ p = ENNReal.ofReal (‖x‖ ^ p) := by
   rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp]
 
@@ -126,8 +126,8 @@ theorem memLp_indicator_of_rpow_le {E : Type*} [NormedAddCommGroup E] {f : α �
   calc ∫⁻ x, ‖s.indicator f x‖ₑ ^ p ∂μ ≤ ∫⁻ x, ENNReal.ofReal c * ‖f x‖ₑ ^ q ∂μ := by
         refine lintegral_mono fun x => ?_
         by_cases hx : x ∈ s
-        · rw [Set.indicator_of_mem hx, enorm_rpow_eq_ofReal _ hp.le,
-            enorm_rpow_eq_ofReal _ hq.le, ← ENNReal.ofReal_mul hc]
+        · rw [Set.indicator_of_mem hx, enorm_rpow_eq_ofReal_norm _ hp.le,
+            enorm_rpow_eq_ofReal_norm _ hq.le, ← ENNReal.ofReal_mul hc]
           exact ENNReal.ofReal_le_ofReal (h x hx)
         · rw [Set.indicator_of_notMem hx, enorm_zero, ENNReal.zero_rpow_of_pos hp]
           exact zero_le
@@ -154,7 +154,7 @@ theorem meas_le_mul_rpow_of_strongType {E : Type*} [NormedAddCommGroup E] {S : �
       _ = C ^ p * eLpNorm h (ENNReal.ofReal p) μ ^ p := ENNReal.mul_rpow_of_nonneg _ _ hp.le
       _ = C ^ p * ∫⁻ x, ENNReal.ofReal (‖h x‖ ^ p) ∂μ := by
         rw [eLpNorm_ofReal_rpow_eq hh hp]
-        simp_rw [enorm_rpow_eq_ofReal _ hp.le]
+        simp_rw [enorm_rpow_eq_ofReal_norm _ hp.le]
   have hfac : (ENNReal.ofReal (t / 2))⁻¹ ^ p * ENNReal.ofReal (t ^ (q - 1)) =
       ENNReal.ofReal (2 ^ p) * ENNReal.ofReal (t ^ (q - p - 1)) := by
     have ht2 : 0 < t / 2 := by positivity
@@ -388,7 +388,7 @@ theorem marcinkiewicz_interpolation_strong [SFinite μ] {E : Type*} [NormedAddCo
     simp only [enorm_eq_self]
   have hF : eLpNorm f (ENNReal.ofReal q) μ ^ q = ∫⁻ x, ENNReal.ofReal (‖f x‖ ^ q) ∂μ := by
     rw [eLpNorm_ofReal_rpow_eq hf.aestronglyMeasurable hq]
-    simp_rw [enorm_rpow_eq_ofReal _ hq.le]
+    simp_rw [enorm_rpow_eq_ofReal_norm _ hq.le]
   rw [← hT, ← hF] at h
   have hq' : 0 ≤ q⁻¹ := inv_nonneg.2 hq.le
   calc eLpNorm (T f) (ENNReal.ofReal q) μ
