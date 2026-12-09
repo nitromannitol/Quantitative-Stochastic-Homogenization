@@ -12,7 +12,7 @@ noncomputable section
 
 namespace QSH
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 1 for `t > 1` by (6.11) and Lemma A.4 (AKM 15426-15440) and the near part of Step 2 by the Green representation (AKM 15462-15548) replaced by time windows with the high-contrast pairing radius and a heat-semigroup difference bound; the printed step is correct.
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the `B3` localization of the near part of Step 2 with its boundary residual `R` (AKM 15462-15548) replaced by the near part on all of `ℝ^d`, its singular integral `∂ᵢ∂ⱼG * (Φ_{ε₂} − Φ_{ε₁}) * (1_{B2} g)` bounded in `L²` by Plancherel's formula, (6.12), as printed; the printed step is correct.
 ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): waits for Theorem 4.24 at α = 1/2 — the `O_{2+δ}` branch of (6.11) (AKM 15426-15433) by an interpolation through the high-contrast energy bound.
 
 **Lemma 6.1** of Armstrong–Kuusi–Mourrat, for every ellipticity ratio `K ≥ 1`.
