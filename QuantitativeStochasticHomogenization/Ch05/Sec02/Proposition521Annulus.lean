@@ -42,10 +42,12 @@ whose integer translates sum to one. -/
 def latticeBump (t : ℝ) : ℝ :=
   Real.smoothTransition (2 * t + 3 / 2) - Real.smoothTransition (2 * t - 1 / 2)
 
+/-- The one-dimensional bump `θ₁` is smooth. -/
 theorem contDiff_latticeBump : ContDiff ℝ ∞ latticeBump :=
   (Real.smoothTransition.contDiff.comp ((contDiff_const.mul contDiff_id).add contDiff_const)).sub
     (Real.smoothTransition.contDiff.comp ((contDiff_const.mul contDiff_id).sub contDiff_const))
 
+/-- `θ₁(t) = 0` for `|t| ≥ 3/4`. -/
 theorem latticeBump_eq_zero {t : ℝ} (ht : 3 / 4 ≤ |t|) : latticeBump t = 0 := by
   unfold latticeBump
   rcases le_abs'.mp ht with h | h
@@ -74,14 +76,17 @@ theorem sum_latticeBump_Icc (t : ℝ) :
 /-- The partition of unity `θ(x) = ∏ᵢ η(xᵢ)` of Step 2. -/
 def latticePartition (d : ℕ) (x : Vec d) : ℝ := ∏ i, latticeBump (x i)
 
+/-- The partition function `θ = ∏ᵢ θ₁(xᵢ)` is smooth. -/
 theorem contDiff_latticePartition : ContDiff ℝ ∞ (latticePartition d) :=
   contDiff_prod fun i _ => contDiff_latticeBump.comp (contDiff_apply ℝ ℝ i)
 
+/-- `θ(x) = 0` when some `|xᵢ| ≥ 3/4`. -/
 theorem latticePartition_eq_zero {x : Vec d} (hx : ∃ i, 3 / 4 ≤ |x i|) :
     latticePartition d x = 0 := by
   obtain ⟨i, hi⟩ := hx
   exact Finset.prod_eq_zero (Finset.mem_univ i) (latticeBump_eq_zero hi)
 
+/-- The support of `θ` lies in `[-3/4, 3/4]^d`. -/
 theorem tsupport_latticePartition_subset :
     tsupport (latticePartition d) ⊆ Metric.closedBall 0 (3 / 4) := by
   refine closure_minimal (fun x hx => ?_) Metric.isClosed_closedBall
@@ -90,6 +95,7 @@ theorem tsupport_latticePartition_subset :
   by_contra h
   exact hx (latticePartition_eq_zero ⟨i, (Real.norm_eq_abs _ ▸ (not_le.mp h)).le⟩)
 
+/-- `θ` has compact support. -/
 theorem hasCompactSupport_latticePartition : HasCompactSupport (latticePartition d) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall 0 (3 / 4))
     (subset_tsupport _ |>.trans tsupport_latticePartition_subset)
@@ -98,11 +104,13 @@ theorem hasCompactSupport_latticePartition : HasCompactSupport (latticePartition
 def nearCells (x : Vec d) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun i => Finset.Icc (⌊x i⌋ - 1) (⌊x i⌋ + 1)
 
+/-- There are `3^d` cells near a point. -/
 theorem card_nearCells (x : Vec d) : (nearCells x).card = 3 ^ d := by
   rw [nearCells, Fintype.card_piFinset, Finset.prod_congr rfl fun i _ =>
     (by rw [Int.card_Icc]; omega : (Finset.Icc (⌊x i⌋ - 1) (⌊x i⌋ + 1)).card = 3)]
   simp
 
+/-- A cell whose translate of `θ` can be nonzero at `x` is a near cell of `x`. -/
 theorem mem_nearCells {x : Vec d} {z : Fin d → ℤ} (h : x - intVec z ∈ Metric.closedBall 0 1) :
     z ∈ nearCells x := by
   rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg zero_le_one] at h
@@ -128,11 +136,13 @@ theorem sum_nearCells_latticePartition (x : Vec d) :
 
 /-! ## The Leibniz rule for list derivatives -/
 
+/-- Derivatives commute with translations. -/
 theorem coordinateDerivative_comp_sub_const {f : Vec d → ℝ} (c : Vec d) (j : Fin d) :
     coordinateDerivative j (fun y => f (y - c)) = fun y => coordinateDerivative j f (y - c) := by
   funext y
   simp only [coordinateDerivative, fderiv_comp_sub]
 
+/-- Iterated derivatives commute with translations. -/
 theorem foldr_coordinateDerivative_comp_sub_const {f : Vec d → ℝ} (c : Vec d) (l : List (Fin d)) :
     l.foldr coordinateDerivative (fun y => f (y - c)) =
       fun y => l.foldr coordinateDerivative f (y - c) := by
@@ -201,9 +211,11 @@ def latticePartitionTest (z : Fin d → ℤ) (f : NoiseTest d) : NoiseTest d :=
     (contDiff_latticePartition.comp (contDiff_id.sub contDiff_const)).mul f.contDiff,
     f.hasCompactSupport.mul_left, by simp⟩
 
+/-- `(f θ(· - z))(x) = f(x) θ(x - z)`. -/
 theorem latticePartitionTest_apply (z : Fin d → ℤ) (f : NoiseTest d) (x : Vec d) :
     latticePartitionTest z f x = latticePartition d (x - intVec z) * f x := rfl
 
+/-- The localized test `f θ(· - z)` is supported in the cell of `z`. -/
 theorem tsupport_latticePartitionTest (z : Fin d → ℤ) (f : NoiseTest d) :
     tsupport (latticePartitionTest z f : Vec d → ℝ) ⊆ Metric.ball (intVec z) 1 := by
   refine (tsupport_mul_subset_left (f := fun x => latticePartition d (x - intVec z))).trans ?_
@@ -246,6 +258,7 @@ theorem sum_latticePartitionTest {f : NoiseTest d} {R : ℝ}
     exact hz (mem_nearCells (Metric.closedBall_subset_closedBall (by norm_num : (3 / 4 : ℝ) ≤ 1)
       (tsupport_latticePartition_subset (subset_tsupport _ h))))
 
+/-- The `W^{k,1}` norm at a natural exponent, as a sum over multi-indices. -/
 theorem smoothSobolevOneNorm_natCast_eq (k : ℕ) (f : NoiseTest d) :
     smoothSobolevOneNorm (k : ℝ≥0) f = ∑ w : Fin d → Fin (⌊((k : ℝ≥0) : ℝ)⌋₊ + 1),
       if ∑ j, (w j).val ≤ ⌊((k : ℝ≥0) : ℝ)⌋₊ then
@@ -258,6 +271,7 @@ theorem smoothSobolevOneNorm_natCast_eq (k : ℕ) (f : NoiseTest d) :
     exact (foldr_coordinateDerivative_contDiff f.contDiff _).continuous.aestronglyMeasurable
   · rfl
 
+/-- `smoothSobolevOneNorm_natCast_eq` with the floor of the exponent named. -/
 theorem smoothSobolevOneNorm_natCast_eq' (k m : ℕ) (hm : ⌊((k : ℝ≥0) : ℝ)⌋₊ = m)
     (f : NoiseTest d) :
     smoothSobolevOneNorm (k : ℝ≥0) f = ∑ w : Fin d → Fin (m + 1),
