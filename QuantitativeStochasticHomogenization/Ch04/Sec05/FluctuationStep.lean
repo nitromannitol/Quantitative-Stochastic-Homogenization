@@ -5,13 +5,13 @@ import QuantitativeStochasticHomogenization.Ch04.Sec05.FluctuationCubes
 
 Armstrong, Kuusi and Mourrat, *Quantitative Stochastic Homogenization and Large-Scale
 Regularity*, Section 4.5, (4.118)–(4.119). For `R ∈ (R₁, 2R₁]` the block
-`R^{-d} ∫ f X(r)` is split, after Step 1, into the `2^d` large cubes, the cells of the frame and
-the far part. This file proves the splitting of the weight `g` (`heat_weight_decomposition`) and
-the bound of the block under explicit conditions on the scales (`centeredOsBound_block_step`).
+`R^{-d} ∫ f X(r)` is split, after Step 1, into the `2^d` large cubes, the grid cubes of (4.122)
+and the rest of space, which lies outside `□_{R+R'}` and is bounded by (4.123). This file proves
+the splitting of the weight `g` (`heat_weight_decomposition`) and the bound of the block under
+explicit conditions on the scales (`centeredOsBound_block_step`).
 
-The inner scale is `r₁ = (R/2)^{η₁}`. The book takes `r₁ = R^{η₁}/2`, which lies below
-`(R/2)^{η₁}`, the smallest scale allowed by the induction hypothesis at the side `R/2`; with
-`r₁ = (R/2)^{η₁}` all the other constraints of the proof still hold for `R` large.
+The inner scale is the printed `r₁ = (R/2)^{η₁}` of (4.120) (AKM.txt 10812-10816; the text
+extraction loses the parentheses around `R/2`).
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -47,37 +47,65 @@ theorem measurableSet_boxAt (z : Vec d) {L : ℝ} (hL : 0 < L) (N : ℕ) :
   rw [e]
   exact Finset.measurableSet_biUnion _ fun k _ => measurableSet_cellAt z L k
 
+/-- The union of the grid cubes `cellAt z L k`, `k ∈ latticeCross d N`. -/
+def crossAt (z : Vec d) (L : ℝ) (N : ℕ) : Set (Vec d) :=
+  {y | cellIndex L (y - z) ∈ latticeCross d N}
+
+theorem measurableSet_crossAt (z : Vec d) {L : ℝ} (hL : 0 < L) (N : ℕ) :
+    MeasurableSet (crossAt z L N) := by
+  have e : crossAt z L N = ⋃ k ∈ latticeCross d N, cellAt z L k := by
+    ext y
+    simp only [crossAt, cellAt, Set.mem_ofPred_eq, Set.mem_iUnion, mem_latticeCell_iff hL,
+      exists_prop, exists_eq_right']
+  rw [e]
+  exact Finset.measurableSet_biUnion _ fun k _ => measurableSet_cellAt z L k
+
 /-- The union of the large cubes. -/
 def bigCubesAt (z : Vec d) (R R' : ℝ) : Set (Vec d) := ⋃ σ, bigCubeAt z R R' σ
 
 theorem measurableSet_bigCubesAt (z : Vec d) (R R' : ℝ) : MeasurableSet (bigCubesAt z R R') :=
   MeasurableSet.iUnion fun _ => measurableSet_closedCube _ _
 
-theorem bigCubeAt_subset_boxAt {z : Vec d} {R R' : ℝ} (hR' : 0 < R') {n : ℕ}
-    (hn : R / 2 < ((n : ℝ) + 1) * R') (σ : Fin d → Bool) :
-    bigCubeAt z R R' σ ⊆ boxAt z R' (n + 2) := by
-  intro y hy
-  by_contra h
-  obtain ⟨i, hi⟩ := exists_le_abs_of_cellIndex_notMem hR' h
-  have hc := bigCube_coord (sub_mem_bigCube_of_mem_bigCubeAt hy) i
-  have hb : |(y - z) i| ≤ R / 2 + R' / 2 := by
+/-- **The rest of space lies outside `□_{R+R'}`** (Step 2, before (4.123)): for
+`R/2 < (n+1) R'`, a point in no large cube and in no grid cube of the cross has a coordinate with
+`|yᵢ - zᵢ| ≥ R/2 + R'/2`. -/
+theorem exists_le_abs_of_notMem_bigCubesAt_crossAt {z : Vec d} {R R' : ℝ} (hR' : 0 < R')
+    {n : ℕ} (hn' : R / 2 < ((n : ℝ) + 1) * R') {y : Vec d} (hU : y ∉ bigCubesAt z R R')
+    (hC : y ∉ crossAt z R' (n + 1)) : ∃ i, R / 2 + R' / 2 ≤ |y i - z i| := by
+  by_contra hcon
+  push Not at hcon
+  by_cases h0 : ∃ i, |y i - z i| < R' / 2
+  · obtain ⟨i, hi⟩ := h0
+    refine hC (Finset.mem_filter.mpr ⟨mem_latticeBox.mpr fun j => ?_, i, ?_⟩)
+    · have hj : |(y - z) j| < (((n + 1 : ℕ) : ℝ) + 1 / 2) * R' := by
+        simp only [Pi.sub_apply]
+        push_cast
+        nlinarith [hcon j]
+      exact abs_cellIndex_apply_le hR' hj
+    · exact cellIndex_apply_eq_zero hR' (by simpa only [Pi.sub_apply] using hi)
+  · push Not at h0
+    refine hU (Set.mem_iUnion.mpr ⟨fun i => decide (0 < y i - z i), ?_⟩)
+    simp only [bigCubeAt, closedCube, Set.mem_ofPred_eq, Pi.add_apply, bigCubeCenter]
+    intro i
+    have h1 := h0 i
+    have h2 := abs_lt.mp (hcon i)
     rw [abs_le]
-    cases hσ : σ i
-    · obtain ⟨h1, h2⟩ := hc.2 hσ
+    by_cases hp : 0 < y i - z i
+    · simp only [decide_eq_true_eq, hp, ite_true, one_mul]
+      rw [abs_of_pos hp] at h1
       constructor <;> linarith
-    · obtain ⟨h1, h2⟩ := hc.1 hσ
+    · simp only [decide_eq_true_eq, hp, ite_false, neg_mul, one_mul]
+      rw [abs_of_nonpos (not_lt.mp hp)] at h1
       constructor <;> linarith
-  push_cast at hi
-  nlinarith
 
-/-- **The decomposition of the weight** in Step 2: for `n R' ≤ R/2 < (n+1) R'` and `N = n + 2`,
-every function is the sum of its restrictions to the `2^d` large cubes, to the frame cells outside
-them, and to the complement of the box of cells. -/
-theorem heat_weight_decomposition {z : Vec d} {R R' : ℝ} (hR' : 0 < R') {n : ℕ}
-    (hn : (n : ℝ) * R' ≤ R / 2) (hn' : R / 2 < ((n : ℝ) + 1) * R') (g : Vec d → ℝ) (y : Vec d) :
+/-- **The decomposition of the weight** in Step 2, (4.122): every function is the sum of its
+restrictions to the `2^d` large cubes, to the grid cubes of the cross (without their faces on the
+large cubes, a null set) and to the rest of space. -/
+theorem heat_weight_decomposition {z : Vec d} {R R' : ℝ} (hR' : 0 < R') (n : ℕ)
+    (g : Vec d → ℝ) (y : Vec d) :
     g y = ∑ σ : Fin d → Bool, (bigCubeAt z R R' σ).indicator g y +
-      ∑ k ∈ latticeFrame d (n + 2) n, (cellAt z R' k \ bigCubesAt z R R').indicator g y +
-      (boxAt z R' (n + 2))ᶜ.indicator g y := by
+      ∑ k ∈ latticeCross d (n + 1), (cellAt z R' k \ bigCubesAt z R R').indicator g y +
+      (bigCubesAt z R R' ∪ crossAt z R' (n + 1))ᶜ.indicator g y := by
   classical
   by_cases hU : y ∈ bigCubesAt z R R'
   · obtain ⟨σ₀, hσ₀⟩ := Set.mem_iUnion.mp hU
@@ -90,18 +118,18 @@ theorem heat_weight_decomposition {z : Vec d} {R R' : ℝ} (hR' : 0 < R') {n : �
           (sub_mem_bigCube_of_mem_bigCubeAt hσ₀)
       · intro h
         exact absurd (Finset.mem_univ σ₀) h
-    have h2 : ∑ k ∈ latticeFrame d (n + 2) n,
+    have h2 : ∑ k ∈ latticeCross d (n + 1),
         (cellAt z R' k \ bigCubesAt z R R').indicator g y = 0 :=
       Finset.sum_eq_zero fun k _ => Set.indicator_of_notMem (fun hy => hy.2 hU) _
-    have h3 : (boxAt z R' (n + 2))ᶜ.indicator g y = 0 :=
-      Set.indicator_of_notMem (Set.notMem_compl_iff.mpr (bigCubeAt_subset_boxAt hR' hn' σ₀ hσ₀)) _
+    have h3 : (bigCubesAt z R R' ∪ crossAt z R' (n + 1))ᶜ.indicator g y = 0 :=
+      Set.indicator_of_notMem (Set.notMem_compl_iff.mpr (Set.mem_union_left _ hU)) _
     rw [h1, h2, h3, add_zero, add_zero]
   · have h1 : ∑ σ : Fin d → Bool, (bigCubeAt z R R' σ).indicator g y = 0 :=
       Finset.sum_eq_zero fun σ _ =>
         Set.indicator_of_notMem (fun hy => hU (Set.mem_iUnion.mpr ⟨σ, hy⟩)) _
-    have h2 : ∑ k ∈ latticeFrame d (n + 2) n,
+    have h2 : ∑ k ∈ latticeCross d (n + 1),
         (cellAt z R' k \ bigCubesAt z R R').indicator g y =
-        if cellIndex R' (y - z) ∈ latticeFrame d (n + 2) n then g y else 0 := by
+        if cellIndex R' (y - z) ∈ latticeCross d (n + 1) then g y else 0 := by
       have e : ∀ k, (cellAt z R' k \ bigCubesAt z R R').indicator g y =
           if cellIndex R' (y - z) = k then g y else 0 := by
         intro k
@@ -110,24 +138,15 @@ theorem heat_weight_decomposition {z : Vec d} {R R' : ℝ} (hR' : 0 < R') {n : �
       simp only [e]
       exact Finset.sum_ite_eq _ _ _
     rw [h1, h2, zero_add]
-    by_cases hD : y ∈ boxAt z R' (n + 2)
-    · have hfr : cellIndex R' (y - z) ∈ latticeFrame d (n + 2) n := by
-        by_contra hk
-        have hsub := latticeCell_subset_bigCube_of_notMem_frame (R := R) hn hR' hD hk
-        have hmem : y - z ∈ latticeCell R' (cellIndex R' (y - z)) := (mem_latticeCell_iff hR').2 rfl
-        refine hU (Set.mem_iUnion.mpr ⟨fun i => decide (0 < cellIndex R' (y - z) i), ?_⟩)
-        have h := hsub hmem
-        intro i
-        have := h i
-        simp only [Pi.sub_apply, Pi.add_apply] at this ⊢
-        rwa [show y i - (z i + bigCubeCenter R R' (fun i => decide (0 < cellIndex R' (y - z) i)) i)
-          = y i - z i - bigCubeCenter R R' (fun i => decide (0 < cellIndex R' (y - z) i)) i by ring]
-      simp only [hfr, ↓reduceIte]
-      rw [Set.indicator_of_notMem (Set.notMem_compl_iff.mpr hD), add_zero]
-    · have hfr : cellIndex R' (y - z) ∉ latticeFrame d (n + 2) n := fun h =>
-        hD (Finset.mem_filter.mp h).1
-      simp only [hfr, ↓reduceIte]
-      rw [Set.indicator_of_mem hD, zero_add]
+    by_cases hC : y ∈ crossAt z R' (n + 1)
+    · have hC' : cellIndex R' (y - z) ∈ latticeCross d (n + 1) := hC
+      simp only [hC', ↓reduceIte]
+      rw [Set.indicator_of_notMem (Set.notMem_compl_iff.mpr (Set.mem_union_right _ hC)),
+        add_zero]
+    · have hC' : cellIndex R' (y - z) ∉ latticeCross d (n + 1) := hC
+      simp only [hC', ↓reduceIte]
+      rw [Set.indicator_of_mem (show y ∈ (bigCubesAt z R R' ∪ crossAt z R' (n + 1))ᶜ from
+        fun h => h.elim hU hC), zero_add]
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {F : Set (Vec d) → MeasurableSpace Ω}
   {s δ α B A : ℝ}
@@ -153,7 +172,7 @@ theorem CenteredLocalFields.abs_heatAverage_le (X : CenteredLocalFields P F s δ
 `R'` with `n R' ≤ R/2 < (n+1) R'`, and the conditions on `r₁` and `R'` that make the induction
 hypothesis applicable at the sides `R/2` and `R'` and the neighbourhoods of radius `r₁^{1+δ}` of
 the large cubes separated. The scale is the sum of the four contributions: Step 1, the large
-cubes, the frame cells and the far part. -/
+cubes, the grid cubes (4.122) and the rest of space, at distance `R'/2` from `□_R` (4.123). -/
 theorem centeredOsBound_block_step [IsProbabilityMeasure P] (hd : 1 ≤ d) (hF : HasUnitRange P F)
     (hmono : Monotone F) (X : CenteredLocalFields P F s δ α B A) {η₁ η₂ β R₁ C : ℝ}
     (hA : BlockBound X η₁ η₂ β R₁ C) (hβ : β ≤ (d : ℝ) / 2) (hC : 0 ≤ C) {C₀ : ℝ}
@@ -168,15 +187,15 @@ theorem centeredOsBound_block_step [IsProbabilityMeasure P] (hd : 1 ≤ d) (hF :
     (hr₁r : r₁ < r) (hr₁lo : (R / 2) ^ η₁ ≤ r₁) (hr₁hi : r₁ ≤ (R / 2) ^ η₂)
     (hsep : 1 < R' - 2 * r₁ ^ (1 + δ)) (hR'1 : 1 ≤ R') (hR'R₁ : R' ≤ R₁)
     (hr₁lo' : R' ^ η₁ ≤ r₁) (hr₁hi' : r₁ ≤ R' ^ η₂) (hρ₁ : r₁ ^ (1 + δ) ≤ R' / 2)
-    (hn : (n : ℝ) * R' ≤ R / 2) (hn' : R / 2 < ((n : ℝ) + 1) * R') (z : Vec d)
+    (hn' : R / 2 < ((n : ℝ) + 1) * R') (z : Vec d)
     {f : Vec d → ℝ} (hf : Measurable f) (hf1 : ∀ x, |f x| ≤ 1)
     (hfz : ∀ x ∉ closedCube z R, f x = 0) :
     CenteredOsBound P (fun a => R ^ (-(d : ℝ)) * ∫ x, f x * X.field r a x) s
       (A * r₁ ^ (-α) + C * R ^ (-β) +
-        R ^ (-(d : ℝ)) * (Real.sqrt (2 * 4 ^ d) * (Real.sqrt (latticeFrame d (n + 2) n).card *
+        R ^ (-(d : ℝ)) * (Real.sqrt (2 * 4 ^ d) * (Real.sqrt (latticeCross d (n + 1)).card *
           (R' ^ d * (C * R' ^ (-β))))) +
         C₀ * (B * 2 ^ ((d : ℝ) / 2) *
-          Real.exp (-(R' ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2))))) := by
+          Real.exp (-((R' / 2) ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2))))) := by
   classical
   have hR0 : 0 < R := by linarith
   have hR'0 : 0 < R' := zero_lt_one.trans_le hR'1
@@ -188,12 +207,13 @@ theorem centeredOsBound_block_step [IsProbabilityMeasure P] (hd : 1 ≤ d) (hF :
   have hgi : Integrable g := integrable_heatSmooth hfi hf hρ
   have hg1 : ∀ y, |g y| ≤ 1 := abs_heatSmooth_le_one hf1 hρ
   set U : Set (Vec d) := bigCubesAt z R R' with hUdef
-  set T : Finset (LatticeIndex d) := latticeFrame d (n + 2) n with hTdef
-  set S : Set (Vec d) := (boxAt z R' (n + 2))ᶜ with hSdef
-  have hSm : MeasurableSet S := (measurableSet_boxAt z hR'0 _).compl
+  set T : Finset (LatticeIndex d) := latticeCross d (n + 1) with hTdef
+  set S : Set (Vec d) := (U ∪ crossAt z R' (n + 1))ᶜ with hSdef
+  have hSm : MeasurableSet S :=
+    ((measurableSet_bigCubesAt z R R').union (measurableSet_crossAt z hR'0 _)).compl
   have hT : T.Nonempty :=
     ⟨0, Finset.mem_filter.mpr ⟨mem_latticeBox.mpr fun i => by
-      simp only [Pi.zero_apply, abs_zero]; positivity, ⟨0, hd⟩, Or.inl rfl⟩⟩
+      simp only [Pi.zero_apply, abs_zero]; positivity, ⟨0, hd⟩, rfl⟩⟩
   have hT1 := centeredOsBound_block_additivity_defect X hr₁ hr₁r hR0 hf hf1 hfz
   have hT2 := centeredOsBound_sum_bigCubes hF hmono X hA hβ hC hR2 hRR₁ hr₁ hr₁lo hr₁hi hsep z
     hgm hg1
@@ -209,19 +229,19 @@ theorem centeredOsBound_block_step [IsProbabilityMeasure P] (hd : 1 ≤ d) (hF :
     Set.indicator_of_notMem (fun h => hy (cellAt_subset_closedCube z R' k h.1)) _
   have hT3 := (centeredOsBound_sum_cells hF hmono X hA hC hR'1 hR'R₁ hr₁ hr₁lo' hr₁hi' hρ₁ z T
     hT hcm hc1 hcz).const_mul (Real.rpow_pos_of_pos hR0 (-(d : ℝ)))
-  have hfarS : ∀ x ∈ closedCube z R, ∀ y ∈ S, R' ≤ euclideanNorm (y - x) := by
+  have hfarS : ∀ x ∈ closedCube z R, ∀ y ∈ S, R' / 2 ≤ euclideanNorm (y - x) := by
     intro x hx y hy
-    obtain ⟨i, hi⟩ := exists_le_abs_of_cellIndex_notMem hR'0 hy
+    have hy' : y ∉ U ∪ crossAt z R' (n + 1) := hy
+    obtain ⟨i, hi⟩ := exists_le_abs_of_notMem_bigCubesAt_crossAt hR'0 hn'
+      (fun h => hy' (Or.inl h)) (fun h => hy' (Or.inr h))
     have hxi := hx i
     have h1 : |y i - x i| ≤ euclideanNorm (y - x) := by
       simpa using abs_apply_le_euclideanNorm' (y - x) i
-    have h2 : |(y - z) i| ≤ |y i - x i| + |x i - z i| := by
-      simp only [Pi.sub_apply]
+    have h2 : |y i - z i| ≤ |y i - x i| + |x i - z i| := by
       calc |y i - z i| = |(y i - x i) + (x i - z i)| := by ring_nf
         _ ≤ |y i - x i| + |x i - z i| := abs_add_le _ _
-    push_cast at hi
-    nlinarith
-  have hT4 := hfar r₁ hR0 hρ hR'0.le hf hf1 hfz hSm hfarS
+    linarith
+  have hT4 := hfar r₁ hR0 hρ (by positivity) hf hf1 hfz hSm hfarS
   rw [← hgdef] at hT4
   have hsum := ((hT1.add hT2).add hT3).add hT4
   refine hsum.congr_ae (measurable_block X r hf _) (Filter.Eventually.of_forall fun a => ?_)
@@ -255,7 +275,7 @@ theorem centeredOsBound_block_step [IsProbabilityMeasure P] (hd : 1 ≤ d) (hF :
       (∑ k ∈ T, (cellAt z R' k \ U).indicator g y * X.field r₁ a y) +
       S.indicator g y * X.field r₁ a y := by
     funext y
-    rw [heat_weight_decomposition hR'0 hn hn' g y, add_mul, add_mul, Finset.sum_mul,
+    rw [heat_weight_decomposition hR'0 n g y, add_mul, add_mul, Finset.sum_mul,
       Finset.sum_mul]
   have hiσ : ∀ σ, Integrable fun y => (bigCubeAt z R R' σ).indicator g y * X.field r₁ a y :=
     fun σ => X.integrable_mul r₁ a (hgi.indicator (measurableSet_closedCube _ _))

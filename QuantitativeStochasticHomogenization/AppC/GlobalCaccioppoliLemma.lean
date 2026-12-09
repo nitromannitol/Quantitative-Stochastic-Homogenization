@@ -1,20 +1,20 @@
 import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoliBoundary
 
 /-!
-# Lemma C.8 on domains with boundary density
+# Lemma C.8, the estimate (C.18): the volume factor
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix C, Lemma C.8: for a bounded Lipschitz domain `U` there is `C(U, d, Λ)` such that every
-solution `u ∈ H¹₀(U)` of `-∇·(a∇u) = h` satisfies (C.17) and, for every `z ∈ ∂U` and `r > 0`,
-(C.18).
+Appendix C, Lemma C.8 and its proof (lines 29044-29047 of the text): "The proof of (C.18) is
+similar to that of Lemma C.2. Note that we have control on the volume factor
+`|B_r(z) ∩ U|/|B_{r/2}(z) ∩ U|` by `κ_U < ∞` since `U` is Lipschitz."
 
-The constant of (C.18) depends on the volume factor `|B_r(z) ∩ U| / |B_{r/2}(z) ∩ U|` (the book
-controls it by `κ_U`) and, through the normalized `H̲^{-1}(B_r(z) ∩ U)` norm, on
-`r |B_r(z) ∩ U|^{-1/d}`. Both are bounded when `U` has boundary density: `|B_r(z) ∩ U| ≥ c |B_r|`
-for `z ∈ ∂U` and `0 < r ≤ R₀` (`HasBoundaryDensity`, which bounded Lipschitz domains have, with
-the exterior density `|B_r(z) \ U| ≥ c |B_r|` used for Corollary C.9). For `r/2 > R₀`, with
-`U ⊆ B_{R₀}(z)`, (C.18) is (C.17). `lemma_C_8_of_boundaryDensity` is Lemma C.8 under these
-hypotheses.
+`boundaryCaccioppoli` gives (C.18) with the constant `C² = (|V|/|W|) · 2 (256 D + 2 D² + 16384 Λ)`,
+`V = B_r(z) ∩ U`, `W = B_{r/2}(z) ∩ U`. This file bounds the volume factor:
+* `volume_ball_inter_le_kappa_sq`: by `κ_U` of (C.13), `|B_r(z) ∩ U| ≤ κ_U² |B_{r/2}(z) ∩ U|`
+  for `z ∈ ∂U` (two doubling steps at a point of `U` near `z`), and
+  `boundaryCaccioppoli_of_kappa` is (C.18) with the constant `C(d, Λ, κ_U)`, as printed;
+* `boundaryCaccioppoli_of_density`: by the interior density `|B_r(z) ∩ U| ≥ c |B_r|`
+  (`HasBoundaryDensity`), the form used by the global reverse Hölder inequality.
 -/
 
 open MeasureTheory Filter Set
@@ -33,19 +33,16 @@ def HasBoundaryDensity (U : Set (Vec d)) (c R₀ : ℝ) : Prop :=
     c * volume.real (ball z r) ≤ volume.real (ball z r ∩ U) ∧
       c * volume.real (ball z r) ≤ volume.real (ball z r \ U)
 
-/-- The constant `(2^d/c · 2 (4 (c |B_1|)^{-1/d} + 256 d + 2 d² + 16384 Λ))^{1/2}` of (C.18) on a
-domain with boundary density `c`. -/
+/-- The constant `(2^d/c · 2 (256 D + 2 D² + 16384 Λ))^{1/2}` of (C.18) on a domain with boundary
+density `c`, `D = caccioppoliTestConstant d`. -/
 def boundaryCaccioppoliConstant (d : ℕ) (Λ c : ℝ) : ℝ :=
-  Real.sqrt (2 ^ d / c * (2 * (2 * (2 * (c * (volume (PDE.euclideanBall (0 : Vec d) 1)).toReal) ^
-    (-(1 : ℝ) / d)) + 256 * d + 2 * d ^ 2 + 16384 * Λ)))
+  Real.sqrt (2 ^ d / c * (2 * (256 * caccioppoliTestConstant d +
+    2 * caccioppoliTestConstant d ^ 2 + 16384 * Λ)))
 
 /-- The constant of (C.18) is positive. -/
 theorem boundaryCaccioppoliConstant_pos (d : ℕ) {Λ c : ℝ} (hΛ : 1 ≤ Λ) (hc : 0 < c) :
     0 < boundaryCaccioppoliConstant d Λ c := by
-  have hω : 0 < (volume (PDE.euclideanBall (0 : Vec d) 1)).toReal :=
-    PDE.volume_euclideanBall_toReal_pos 0 one_pos
-  have : 0 ≤ (c * (volume (PDE.euclideanBall (0 : Vec d) 1)).toReal) ^ (-(1 : ℝ) / d) :=
-    Real.rpow_nonneg (by positivity) _
+  have := caccioppoliTestConstant_nonneg d
   exact Real.sqrt_pos.mpr (by positivity)
 
 /-- **(C.18) on a domain with boundary density.** If `U` has boundary density `c` up to `R₀`,
@@ -66,9 +63,11 @@ theorem boundaryCaccioppoli_of_density (hd : 0 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) 
       volume (ball z (r / 2) ∩ U) ≠ 0 := by
   set ω := (volume (PDE.euclideanBall (0 : Vec d) 1)).toReal with hωdef
   have hω : 0 < ω := PDE.volume_euclideanBall_toReal_pos 0 one_pos
-  set B₁ := 2 * (2 * (2 * (c * ω) ^ (-(1 : ℝ) / d)) + 256 * d + 2 * d ^ 2 + 16384 * Λ) with hB₁
+  have hD := caccioppoliTestConstant_nonneg d
+  set B₁ := 2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 +
+    16384 * Λ) with hB₁
   have hr2 : 0 < r / 2 := by linarith
-  rw [boundaryCaccioppoliConstant, ← hωdef, ← hB₁]
+  rw [boundaryCaccioppoliConstant, ← hB₁]
   have hdz := (hden z hz (r / 2) hr2 hrR).1
   have hBpos : 0 < volume.real (ball z (r / 2)) := by
     rw [volume_real_ball_eq_unit z hr2]
@@ -101,81 +100,95 @@ theorem boundaryCaccioppoli_of_density (hd : 0 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) 
           rw [volume_real_ball_eq_unit z hr, volume_real_ball_eq_unit z hr2,
             div_eq_div_iff (by positivity) hc.ne']
           linear_combination (-(c * ω)) * e
-  have hnorm : r * (volume (ball z r ∩ U)).toReal ^ (-(1 : ℝ) / d) ≤
-      2 * (c * ω) ^ (-(1 : ℝ) / d) := by
-    have hexp : -(1 : ℝ) / d ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by norm_num)
-      (Nat.cast_nonneg d)
-    have h1 : (volume (ball z r ∩ U)).toReal ^ (-(1 : ℝ) / d) ≤
-        (c * volume.real (ball z (r / 2))) ^ (-(1 : ℝ) / d) :=
-      Real.rpow_le_rpow_of_nonpos (by positivity) (hdz.trans hWV) hexp
-    have h2 : (c * volume.real (ball z (r / 2))) ^ (-(1 : ℝ) / d) =
-        (r / 2)⁻¹ * (c * ω) ^ (-(1 : ℝ) / d) := by
-      rw [volume_real_ball_eq_unit z hr2, ← hωdef,
-        show c * ((r / 2) ^ d * ω) = (r / 2) ^ d * (c * ω) by ring,
-        Real.mul_rpow (pow_nonneg hr2.le d) (by positivity), neg_div,
-        Real.rpow_neg (pow_nonneg hr2.le d), one_div,
-        Real.pow_rpow_inv_natCast hr2.le (by omega)]
-    calc r * (volume (ball z r ∩ U)).toReal ^ (-(1 : ℝ) / d)
-        ≤ r * ((r / 2)⁻¹ * (c * ω) ^ (-(1 : ℝ) / d)) := by
-          rw [← h2]
-          exact mul_le_mul_of_nonneg_left h1 hr.le
-      _ = 2 * (c * ω) ^ (-(1 : ℝ) / d) := by
-          field_simp
-  have h := boundaryCaccioppoli hΛ hUo a hu hf hF hdiv z hr hW0
+  have h := boundaryCaccioppoli (by omega) hΛ hUo a hu hf hF hdiv z hr hW0
   refine ⟨h.trans ?_, hW0⟩
   gcongr ENNReal.ofReal ?_ * _
-  refine Real.sqrt_le_sqrt ?_
-  have hn0 : 0 ≤ r * (volume (ball z r ∩ U)).toReal ^ (-(1 : ℝ) / d) :=
-    mul_nonneg hr.le (Real.rpow_nonneg ENNReal.toReal_nonneg _)
-  refine mul_le_mul hratio ?_ (by positivity) (by positivity)
-  rw [hB₁]
-  linarith
+  exact Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_right hratio (by positivity))
 
-/-- **Lemma C.8 (global Caccioppoli estimate)** for a bounded open set `U` of positive measure
-with boundary density `c > 0` up to the scale `R₀`, where `U ⊆ B_{R₀}(z)` for every `z ∈ ∂U`:
-there is `C(U, d, Λ)` such that for `h = f + ∇·F ∈ H^{-1}(U)` with `f ∈ L²(U)`,
-`F ∈ L²(U; ℝ^d)` and `u ∈ H¹₀(U)` solving `-∇·(a∇u) = h` in `U`,
-`‖∇u‖_{L̲²(U)} ≤ C ‖h‖_{H̲^{-1}(U)}` (C.17) and, for `z ∈ ∂U` and `r > 0`,
-`‖∇u‖_{L̲²(B_{r/2}(z) ∩ U)} ≤ C (r^{-1} ‖u‖_{L̲²(B_r(z) ∩ U)} + ‖h‖_{H̲^{-1}(B_r(z) ∩ U)})`
-(C.18). -/
-theorem lemma_C_8_of_boundaryDensity {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) {c R₀ : ℝ} (hc : 0 < c)
-    (hden : HasBoundaryDensity U c R₀) (hUR : ∀ z ∈ frontier U, U ⊆ ball z R₀) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d)
-      (f : Vec d → ℝ) (F : Vec d → Vec d), H01 U u g →
-      MemLp f 2 (volume.restrict U) →
-      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
-      HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
-      ENNReal.ofReal (vectorRms volume U g) ≤
-          ENNReal.ofReal C * negativeSobolevOneNorm 2 U f F ∧
-        ∀ z ∈ frontier U, ∀ r : ℝ, 0 < r →
-          ENNReal.ofReal (vectorRms volume (ball z (r / 2) ∩ U) g) ≤
-            ENNReal.ofReal C * (ENNReal.ofReal (r⁻¹ * scalarRms volume (ball z r ∩ U) u) +
-              negativeSobolevOneNorm 2 (ball z r ∩ U) f F) := by
-  obtain ⟨C₀, hC₀, h17⟩ := lemma_C_8_energy hΛ hUo hUb hU0
-  set C₁ := boundaryCaccioppoliConstant d Λ c with hC₁
-  refine ⟨max C₀ C₁, lt_max_of_lt_left hC₀, fun a u g f F hu hf hF hdiv => ⟨?_, ?_⟩⟩
-  · exact (h17 a u g f F hu hf hF hdiv).trans (by gcongr; exact le_max_left _ _)
-  intro z hz r hr
-  rcases Nat.eq_zero_or_pos d with hd0 | hd
-  · exfalso
-    subst hd0
-    obtain ⟨y, hy⟩ := nonempty_of_measure_ne_zero hU0
-    have huniv : U = univ := eq_univ_of_forall fun x => by rwa [Subsingleton.elim x y]
-    rw [huniv, frontier_univ] at hz
-    exact hz
+/-- **The volume factor by `κ_U`** (proof of Lemma C.8): if `κ_U < ∞`, then for `z ∈ ∂U` and
+`r > 0`, `|B_r(z) ∩ U| ≤ κ_U² |B_{r/2}(z) ∩ U|`. With `y ∈ U`, `|y - z| < r/5`, and
+`s = r + |y - z|`: `B_r(z) ⊆ B_s(y)`, two doubling steps of (C.13) at `y`, and
+`B_{s/4}(y) ⊆ B_{r/2}(z)`. -/
+theorem volume_ball_inter_le_kappa_sq {U : Set (Vec d)} (hUo : IsOpen U)
+    {z : Vec d} (hz : z ∈ frontier U) {r : ℝ} (hr : 0 < r) :
+    volume (ball z r ∩ U) ≤ kappaConstant U ^ 2 * volume (ball z (r / 2) ∩ U) := by
+  obtain ⟨y, hyB, hy⟩ := mem_closure_iff.mp (frontier_subset_closure hz) (ball z (r / 5))
+    (isOpen_ball z _) (QSH.mem_ball_self z (by positivity))
+  set δ := euclideanNorm (y - z) with hδ
+  have hδr : δ < r / 5 := hyB
+  have hδ0 : 0 ≤ δ := Real.sqrt_nonneg _
+  set s := r + δ with hs
+  have hs0 : 0 < s := by positivity
+  -- one doubling step of (C.13) at `y ∈ U`
+  have hstep : ∀ t : ℝ, 0 < t →
+      volume (ball y t ∩ U) ≤ kappaConstant U * volume (ball y (t / 2) ∩ U) := by
+    intro t ht
+    have h0 : volume (ball y (t / 2) ∩ U) ≠ 0 :=
+      (((isOpen_ball y _).inter hUo).measure_pos volume
+        ⟨y, QSH.mem_ball_self y (by positivity), hy⟩).ne'
+    have ht' : volume (ball y (t / 2) ∩ U) ≠ ⊤ :=
+      ne_top_of_le_ne_top (volume_ball_ne_top' y _) (measure_mono inter_subset_left)
+    have hle : volume (ball y t ∩ U) / volume (ball y (t / 2) ∩ U) ≤ kappaConstant U := by
+      unfold kappaConstant
+      refine le_trans ?_ le_self_add
+      exact le_iSup₂_of_le (f := fun z (_ : z ∈ U) => ⨆ (r : ℝ) (_ : 0 < r),
+        volume (ball z r ∩ U) / volume (ball z (r / 2) ∩ U)) y hy
+        (le_iSup₂_of_le (f := fun r (_ : 0 < r) =>
+          volume (ball y r ∩ U) / volume (ball y (r / 2) ∩ U)) t ht le_rfl)
+    exact (ENNReal.div_le_iff h0 ht').mp hle
+  have h1 : ball z r ⊆ ball y s := fun x hx => by
+    have hx' : euclideanNorm (x - z) < r := hx
+    change euclideanNorm (x - y) < s
+    have := euclideanNorm_sub_le_sub_add x y z
+    rw [euclideanNorm_sub_comm z y] at this
+    linarith
+  have h4 : ball y (s / 2 / 2) ⊆ ball z (r / 2) := fun x hx => by
+    have hx' : euclideanNorm (x - y) < s / 2 / 2 := hx
+    change euclideanNorm (x - z) < r / 2
+    have := euclideanNorm_sub_le_sub_add x z y
+    linarith
+  calc volume (ball z r ∩ U) ≤ volume (ball y s ∩ U) :=
+        measure_mono (inter_subset_inter_left U h1)
+    _ ≤ kappaConstant U * volume (ball y (s / 2) ∩ U) := hstep s hs0
+    _ ≤ kappaConstant U * (kappaConstant U * volume (ball y (s / 2 / 2) ∩ U)) :=
+        mul_le_mul_right (hstep (s / 2) (by positivity)) _
+    _ ≤ kappaConstant U * (kappaConstant U * volume (ball z (r / 2) ∩ U)) :=
+        mul_le_mul_right (mul_le_mul_right (measure_mono (inter_subset_inter_left U h4)) _) _
+    _ = kappaConstant U ^ 2 * volume (ball z (r / 2) ∩ U) := by ring
+
+/-- **(C.18) with the volume factor controlled by `κ_U`**, as in the proof of Lemma C.8: for an
+open set `U` with `κ_U < ∞`, `u ∈ H¹₀(U)` solving `-∇·(a∇u) = f + ∇·F` in `U`, `z ∈ ∂U` and
+`r > 0`, `‖∇u‖_{L̲²(B_{r/2}(z) ∩ U)} ≤ C (r^{-1} ‖u‖_{L̲²(B_r(z) ∩ U)} + ‖h‖_{H̲^{-1}(B_r(z) ∩ U)})`
+with `C² = κ_U² · 2 (256 D + 2 D² + 16384 Λ)`, `D = caccioppoliTestConstant d`. -/
+theorem boundaryCaccioppoli_of_kappa (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) (hκ : kappaConstant U ≠ ⊤) (a : CoefficientField d Λ) {u : Vec d → ℝ}
+    {g : Vec d → Vec d} {f : Vec d → ℝ} {F : Vec d → Vec d} (hu : H01 U u g)
+    (hf : MemLp f 2 (volume.restrict U)) (hF : ∀ i, MemLp (fun x => F x i) 2 (volume.restrict U))
+    (hdiv : HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x))
+    {z : Vec d} (hz : z ∈ frontier U) {r : ℝ} (hr : 0 < r) :
+    ENNReal.ofReal (vectorRms volume (ball z (r / 2) ∩ U) g) ≤
+      ENNReal.ofReal (Real.sqrt ((kappaConstant U).toReal ^ 2 *
+        (2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 +
+          16384 * Λ)))) *
+        (ENNReal.ofReal (r⁻¹ * scalarRms volume (ball z r ∩ U) u) +
+          negativeSobolevOneNorm 2 (ball z r ∩ U) f F) := by
+  have hD := caccioppoliTestConstant_nonneg d
   have hr2 : 0 < r / 2 := by linarith
-  by_cases hrR : r / 2 ≤ R₀
-  · exact (boundaryCaccioppoli_of_density hd hΛ hUo a hu hf hF hdiv hc hden hz hr hrR).1.trans
-      (by gcongr; exact le_max_right _ _)
-  · rw [not_le] at hrR
-    have h1 : U ⊆ ball z (r / 2) := (hUR z hz).trans fun x hx => by
-      have hx' : euclideanNorm (x - z) < R₀ := hx
-      change euclideanNorm (x - z) < r / 2
-      linarith
-    have h2 : U ⊆ ball z r := h1.trans (ball_half_subset z)
-    rw [inter_eq_right.mpr h1, inter_eq_right.mpr h2]
-    refine (h17 a u g f F hu hf hF hdiv).trans ?_
-    gcongr
-    · exact le_max_left _ _
-    · exact le_add_self
+  obtain ⟨y, hyB, hy⟩ := mem_closure_iff.mp (frontier_subset_closure hz) (ball z (r / 2))
+    (isOpen_ball z _) (QSH.mem_ball_self z hr2)
+  have hW0 : volume (ball z (r / 2) ∩ U) ≠ 0 :=
+    (((isOpen_ball z _).inter hUo).measure_pos volume ⟨y, hyB, hy⟩).ne'
+  have hWt : volume (ball z (r / 2) ∩ U) ≠ ⊤ :=
+    ne_top_of_le_ne_top (volume_ball_ne_top' z _) (measure_mono inter_subset_left)
+  have hWpos : 0 < volume.real (ball z (r / 2) ∩ U) := ENNReal.toReal_pos hW0 hWt
+  have hratio : volume.real (ball z r ∩ U) / volume.real (ball z (r / 2) ∩ U) ≤
+      (kappaConstant U).toReal ^ 2 := by
+    rw [div_le_iff₀ hWpos, measureReal_def, measureReal_def]
+    have h := ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.pow_ne_top hκ) hWt)
+      (volume_ball_inter_le_kappa_sq hUo hz hr)
+    rwa [ENNReal.toReal_mul, ENNReal.toReal_pow] at h
+  refine (boundaryCaccioppoli hd hΛ hUo a hu hf hF hdiv z hr hW0).trans ?_
+  gcongr ENNReal.ofReal ?_ * _
+  exact Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_right hratio (by positivity))
+
+end QSH

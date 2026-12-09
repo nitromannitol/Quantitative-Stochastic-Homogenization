@@ -352,7 +352,10 @@ theorem le_of_recursion {σ τ : ℕ → ℝ} {ρ B K : ℝ} (hρ0 : 0 < ρ) (h�
 /-- **Lemma 2.13**, (2.34): there are `κ(d) > 0` and `C(d) < ∞` such that, for every law
 satisfying (0.10)–(0.11), every `p, q ∈ B₁`, every `m ∈ ℕ` and every choice of the maximizers
 `v(·, □_m, p, q)` of (2.9), the spatial averages `⨍_{□_m} ∇v(·, □_m, p, q)` are integrable and
-`var[⨍_{□_m} ∇v(·, □_m, p, q)] ≤ C 3^{-mκ} + C Σ_{n=0}^m 3^{-κ(m-n)} τ_n`. -/
+`var[⨍_{□_m} ∇v(·, □_m, p, q)] ≤ C 3^{-mκ} + C Σ_{n=0}^m 3^{-κ(m-n)} τ_n`.
+
+ROUTE DEVIATION (erratum E-2.13-kappa): print slip in the sign of κ; κ := −log θ / log 3, so
+3^{−κ} = θ (display kept verbatim). -/
 theorem lemma_2_13 [NeZero d] :
     ∃ κ C : ℝ, 0 < κ ∧ 0 ≤ C ∧ ∀ (Λ : ℝ) (P : Measure (CoefficientField d Λ)), LawHypotheses P →
       ∀ p ∈ originBall d 1, ∀ q ∈ originBall d 1, ∀ m : ℕ,
