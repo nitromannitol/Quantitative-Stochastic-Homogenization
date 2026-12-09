@@ -1,6 +1,8 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Partition
 import QuantitativeStochasticHomogenization.Ch06.Sec02.CubeLattice
 import QuantitativeStochasticHomogenization.Ch03.Sec03.TestMollification
+import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalCoefficientRepresentative
+import QuantitativeStochasticHomogenization.Ch06.Sec03.Lemma614StepTwo
 
 /-!
 # Lemma 9.3 for `t` comparable to `r²`: a deterministic bump
@@ -159,5 +161,75 @@ theorem exists_abs_coordinateDerivative_bumpProfile_le :
       ≤ ((8 * s) ^ d)⁻¹ * (s⁻¹ * ∑ j, |C j|) := by
         gcongr
     _ = (∑ j, |C j|) * s⁻¹ * ((8 * s) ^ d)⁻¹ := by ring
+
+/-! ## The kernel `φ(x − y)` -/
+
+/-- The scale `s = (r − 1)/(5(d + 1))` of the bump, so that `10s□₀ ⊆ B_{r−1}`. -/
+def bumpScale (d : ℕ) (r : ℝ) : ℝ := (r - 1) / (5 * (d + 1))
+
+theorem bumpScale_pos {r : ℝ} (hr : 1 < r) : 0 < bumpScale d r := by
+  unfold bumpScale; have : (0 : ℝ) < 5 * (d + 1) := by positivity
+  exact div_pos (by linarith) this
+
+/-- `10s□₀ ⊆ B_{r−1}(0)` for `s = bumpScale d r`. -/
+theorem cube_bumpScale_subset_ball {r : ℝ} (hr : 1 < r) :
+    cube (0 : Vec d) (10 * bumpScale d r) ⊆ ball 0 (r - 1) := by
+  intro z hz
+  have hs := bumpScale_pos (d := d) hr
+  have hnorm : ‖z‖ ≤ 5 * bumpScale d r :=
+    (pi_norm_le_iff_of_nonneg (by linarith)).2 fun i => by
+      have := hz i
+      simp only [Pi.zero_apply, sub_zero] at this
+      rw [Real.norm_eq_abs]; linarith
+  show euclideanNorm (z - 0) < r - 1
+  rw [sub_zero]
+  have hd : (0 : ℝ) < d + 1 := by positivity
+  calc euclideanNorm z ≤ d * ‖z‖ := euclideanNorm_le_mul_norm z
+    _ ≤ d * (5 * bumpScale d r) := mul_le_mul_of_nonneg_left hnorm (Nat.cast_nonneg d)
+    _ < r - 1 := by
+        unfold bumpScale
+        rw [mul_div_assoc', mul_div_assoc', div_lt_iff₀ (by positivity)]
+        nlinarith
+
+/-- **The deterministic kernel** `P_r(t, x, y) = φ(x − y)` of the case `t > c r²`. -/
+def bumpKernel (d : ℕ) (r : ℝ) (x y : Vec d) : ℝ := bumpProfile (bumpScale d r) (x - y)
+
+/-- (9.11) for the kernel: `φ(x − ·) ≡ 0` outside `B_{r−1}(x)`. -/
+theorem bumpKernel_eq_zero {r : ℝ} (hr : 1 < r) {x y : Vec d} (hy : y ∉ ball x (r - 1)) :
+    bumpKernel d r x y = 0 := by
+  refine bumpProfile_eq_zero (bumpScale_pos hr) fun h => hy ?_
+  have := cube_bumpScale_subset_ball (d := d) hr h
+  simp only [ball, mem_ofPred_eq, sub_zero] at this ⊢
+  rwa [← neg_sub, show euclideanNorm (-(y - x)) = euclideanNorm (y - x) from by
+    simp only [euclideanNorm, euclideanSq, dot, Pi.neg_apply, neg_mul_neg]] at this
+
+/-- (9.12) for the kernel: `∫ φ(x' − y) dx' = 1`. -/
+theorem integral_bumpKernel {r : ℝ} (hr : 1 < r) (y : Vec d) :
+    ∫ x', bumpKernel d r x' y = 1 := by
+  unfold bumpKernel
+  rw [integral_sub_right_eq_self (fun z => bumpProfile (bumpScale d r) z) y]
+  exact integral_bumpProfile (bumpScale_pos hr)
+
+theorem contDiff_bumpKernel (r : ℝ) (x : Vec d) {n : ℕ∞} : ContDiff ℝ n (bumpKernel d r x) :=
+  (contDiff_bumpProfile _).comp (contDiff_const.sub contDiff_id)
+
+/-- The kernel has the weak gradient `∇_y φ(x − y)` (its classical gradient). -/
+theorem hasWeakGradient_bumpKernel (r : ℝ) (x : Vec d) :
+    HasWeakGradient univ (bumpKernel d r x) (gradient (bumpKernel d r x)) :=
+  hasWeakGradient_gradient_of_contDiff (contDiff_bumpKernel r x) univ
+
+/-- `∂_{y_i} φ(x − y) = −(∂_i φ)(x − y)`. -/
+theorem coordinateDerivative_bumpKernel (r : ℝ) (x : Vec d) (i : Fin d) (y : Vec d) :
+    coordinateDerivative i (bumpKernel d r x) y =
+      -coordinateDerivative i (bumpProfile (bumpScale d r)) (x - y) := by
+  have hf : DifferentiableAt ℝ (bumpProfile (d := d) (bumpScale d r)) (x - y) :=
+    ((contDiff_bumpProfile _ (n := 1)).differentiable one_ne_zero) _
+  have hd : HasFDerivAt (bumpKernel d r x)
+      ((fderiv ℝ (bumpProfile (bumpScale d r)) (x - y)).comp (-ContinuousLinearMap.id ℝ (Vec d)))
+      y :=
+    hf.hasFDerivAt.comp y ((hasFDerivAt_id y).const_sub x)
+  unfold coordinateDerivative
+  rw [hd.fderiv]
+  simp
 
 end QSH
