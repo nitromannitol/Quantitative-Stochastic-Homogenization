@@ -1968,21 +1968,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   whose second term is the exterior density. The two suprema are finite on bounded Lipschitz
   domains in positive dimension (`QSH.kappaConstant_lt_top_of_isLipschitzDomain`,
   `AppC/LipschitzKappa.lean`). The proof uses density at bounded scales and ball-volume growth
-  at large radii. The Lean proof of (C.18) bounds the term
-  `|B_r(z) ∩ U|^{-1/d} ‖φ²u‖_{L̲²}` of the normalized test norm by
-  `r^{-1} (r |B_r(z) ∩ U|^{-1/d}) ‖u‖_{L̲²}` and so uses the interior density
-  `|B_r(z) ∩ U| ≥ c |B_r|`, which does not follow from `κ_U < ∞` (an outward cusp) but holds on
-  bounded Lipschitz domains; the book's argument does not need it, since the Poincaré inequality
-  `‖w‖_{L̲²(V)} ≤ C(d) |V|^{1/d} ‖∇w‖_{L̲²(V)}` in `H¹₀(V)` bounds the test norm by
-  `C ‖∇(φ²u)‖_{L̲²(V)}` as in the proof of Lemma C.2. The exterior density is the measure bound of
+  at large radii. Lemma C.8 (C.18) follows the printed proof with `κ_U` (below). The exterior density is the measure bound of
   the Sobolev–Poincaré inequality in the proof of Corollary C.9.
 - **Lemma C.8.** (C.17) holds on every bounded open set of positive measure (`lemma_C_8_energy`), by
   testing the equation with `u` (`H01.toH10Function`). (C.18) is the computation of Lemma C.2 with
   the test `θ² u ∈ H¹₀(B_r(z) ∩ U)` (`h10MulCutoff`, `caccioppoli_of_cutoff`): on every ball with
-  `|B_{r/2}(z) ∩ U| > 0`, with a constant explicit in the volume ratio and in `r |B_r(z) ∩ U|^{-1/d}`
-  (`boundaryCaccioppoli`), and with a constant `C(d, Λ, c)` for `r/2 ≤ R₀` on domains with boundary
-  density (`boundaryCaccioppoli_of_density`). `lemma_C_8_of_boundaryDensity` states (C.17) and (C.18)
-  for `U ⊆ B_{R₀}(z)` for every `z ∈ ∂U`; for `r/2 > R₀`, (C.18) follows from (C.17).
+  `|B_{r/2}(z) ∩ U| > 0`, as printed: the Poincaré inequality in `H¹₀(V)` with constant `C(d)|V|^{1/d}` for the test norm
+  (`h10_volume_poincare`, a fill, from the sharp `p = 1` Sobolev inequality), and the volume factor
+  `|B_r(z)∩U|/|B_{r/2}(z)∩U| ≤ κ_U²` from (C.13) (`volume_ball_inter_le_kappa_sq`, `boundaryCaccioppoli_of_kappa`), `κ_U < ∞` on
+  bounded Lipschitz domains (`kappaConstant_lt_top_of_isLipschitzDomain`). `boundaryCaccioppoli_of_density` (the volume factor by
+  interior density) remains for the global reverse Hölder inequality.
   `QSH.lemma_C_8` applies this result on bounded Lipschitz domains and gives both estimates
   with one constant for every boundary center and every positive radius. Its source is represented
   as `h = f + ∇·F` with `f` and `F` square-integrable.
@@ -1992,7 +1987,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   smooth tests supported in the subdomain (`QSH.zeroBoundaryDualLocalNorm`). These
   evaluations agree with the restricted representation, so both inequalities use the
   same dual element.
-  Status: route deviation, rework pending (RW-C.8, DEVIATIONS.md).
+  Status: printed route (rework qa-0r21b, route audit qa-207 PASS).
 - **Corollary C.9** (`reverseHolder_eighth_global`) is proved for `d ≥ 2` and `h = ∇·H` with
   `H ∈ L²(U; ℝ^d)`, the form that Theorem C.7 uses after Remark B.6, for the zero extensions of `|∇u|`
   and `|H|`, from `B_{ρ/8}(y)` to `B_ρ(y)` for every `y ∈ ℝ^d` and `ρ ≤ R₀`:
@@ -2045,7 +2040,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma 2.1 and its maximizer: the maximizer is stated for every maximizer `(u_*, g_*)` of (2.1) and
   every minimizer `ℓ_p + u` of (1.7), as the pair `(u_* - ℓ_p - u, g_* - (p + g))`; the gradient of
   the maximizer of (2.9) is unique up to null sets (the book: unique up to additive constants).
-  Status: route deviation, rework pending (RW-2.1, DEVIATIONS.md).
+  Status: printed route (rework qa-0r03, route audit qa-170 PASS; the BddAbove of the (2.9) set is the printed comparison, lc-chk3 02:07Z).
 - Lemma 2.2. The quadratic form (2.20) of `μ*(U, ·) = J(U, 0, ·)` is obtained from its parallelogram
   identity, which follows from the linearity (2.18) and the identity (2.19), and `a*⁻¹(U)` is its
   polarization matrix, as for `a(U)` in Lemma 1.1. The first variation (2.16) and the quadratic
