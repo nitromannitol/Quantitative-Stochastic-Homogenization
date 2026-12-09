@@ -12,15 +12,17 @@ The proof is the book's: Lemma 2.15 with `q = ā_n p` (for which `ā_n⁻¹ q - 
 inequality on `□_n ⊆ □_{n+1}` (`caccioppoli_triadicCube`), and (2.55),
 `E[J(□_n, p, q)] ≤ C E ⨍_{□_n} |∇v(·, □_{n+1}, p, q)|² + C τ_n`, from
 `J(□_n) = ⨍_{□_n} ½ ∇w·a∇w + ⨍_{□_n} ½ (∇v - ∇w)·a(∇v + ∇w)`, `v = v(·, □_n)`, `w = v(·, □_{n+1})`,
-as printed (AKM.txt 4541-4577): Hölder's inequality in `L̲²(□_n)` for the second term
+as printed: Hölder's inequality in `L̲²(□_n)` for the second term
 (`dualityDefect_triadicCube_le_holder`), the bounds `‖∇v - ∇w‖² ≤ C D` (Lemma 2.12 on the centre
 subcube, `E[D] ≤ Λ²τ_n`), `‖∇v‖² ≤ 2J(□_n)`, `‖∇w‖²_{□_n} ≤ 2·3^d J(□_{n+1})`, the Cauchy–Schwarz
 inequality in expectation (`integral_sqrt_mul_sqrt_le`), `E J(□_{n+1}) ≤ E J(□_n)` (since
 `E[D] = E J(□_n) - E J(□_{n+1}) ≥ 0`), and Young's inequality, then rearranging. The three bounds
 on the norms are applied for each coefficient field before the expectation, since the maximizers
-are chosen field by field. Since `|ā_n p| ≤ Λ`, Lemma 2.15 and the
-definition of `τ_n` (over `B₁ × B₁`) are used at `(p/Λ, q/Λ)` and scaled: `J` and `v` are
-homogeneous of degrees two and one in `(p, q)`.
+are chosen field by field (difference of form (ruling coord-check-qa-0r19-form): the
+per-field bounds by `J` and the defect are applied before the Cauchy–Schwarz inequality in `P`,
+since the norms of the field-wise maximizers carry no measurability in `a`). Since `|ā_n p| ≤ Λ`,
+Lemma 2.15 and the definition of `τ_n` (over `B₁ × B₁`) are used at `(p/Λ, q/Λ)` and scaled:
+`J` and `v` are homogeneous of degrees two and one in `(p, q)`.
 -/
 
 open MeasureTheory Filter Set
@@ -94,7 +96,7 @@ theorem triadicSubcube_one (n : ℕ) : triadicSubcube (d := d) n (fun _ => 1) = 
 
 /-- The scalar step of the Cauchy–Schwarz inequality: `x ≤ (t a + b / t) / 2` for every `t > 0`
 gives `x ≤ √a √b`. -/
-theorem le_sqrt_mul_sqrt_of_forall {x a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+private theorem le_sqrt_mul_sqrt_of_forall {x a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : ∀ t : ℝ, 0 < t → x ≤ (t * a + b / t) / 2) : x ≤ √a * √b := by
   have hs0 : 0 ≤ √a := Real.sqrt_nonneg a
   have hr0 : 0 ≤ √b := Real.sqrt_nonneg b
@@ -153,19 +155,20 @@ theorem integral_sqrt_mul_sqrt_le {α : Type*} [MeasurableSpace α] {μ : Measur
     integral_div]
 
 /-- The Cauchy–Schwarz inequality in `ℝ^d`: `u·w ≤ |u| |w|`. -/
-theorem dot_le_sqrt_mul_sqrt (u w : Vec d) : dot u w ≤ √(euclideanSq u) * √(euclideanSq w) := by
+private theorem dot_le_sqrt_mul_sqrt (u w : Vec d) :
+    dot u w ≤ √(euclideanSq u) * √(euclideanSq w) := by
   simp only [euclideanSq, dot, ← sq]
   exact Real.sum_mul_le_sqrt_mul_sqrt Finset.univ u w
 
 /-- The mean is monotone on integrable functions. -/
-theorem setAverage_mono_of_integrable {U : Set (Vec d)} {f g : Vec d → ℝ}
+private theorem setAverage_mono_of_integrable {U : Set (Vec d)} {f g : Vec d → ℝ}
     (hf : Integrable f (volume.restrict U)) (hg : Integrable g (volume.restrict U))
     (h : ∀ x, f x ≤ g x) : ⨍ x in U, f x ≤ ⨍ x in U, g x := by
   rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul]
   exact mul_le_mul_of_nonneg_left (integral_mono hf hg h) (inv_nonneg.mpr measureReal_nonneg)
 
 /-- The mean of `c₁ f + c₂ g`. -/
-theorem setAverage_const_mul_add {U : Set (Vec d)} {f g : Vec d → ℝ}
+private theorem setAverage_const_mul_add {U : Set (Vec d)} {f g : Vec d → ℝ}
     (hf : Integrable f (volume.restrict U)) (hg : Integrable g (volume.restrict U)) (c₁ c₂ : ℝ) :
     ⨍ x in U, (c₁ * f x + c₂ * g x) = c₁ * (⨍ x in U, f x) + c₂ * ⨍ x in U, g x := by
   simp only [setAverage_eq, smul_eq_mul]
@@ -173,7 +176,7 @@ theorem setAverage_const_mul_add {U : Set (Vec d)} {f g : Vec d → ℝ}
   ring
 
 /-- **Hölder's inequality** in `L̲²(U)` for means: `⨍ √A √B ≤ √(⨍ A) √(⨍ B)`. -/
-theorem setAverage_sqrt_mul_sqrt_le {U : Set (Vec d)} {A B : Vec d → ℝ} (hA0 : ∀ x, 0 ≤ A x)
+private theorem setAverage_sqrt_mul_sqrt_le {U : Set (Vec d)} {A B : Vec d → ℝ} (hA0 : ∀ x, 0 ≤ A x)
     (hB0 : ∀ x, 0 ≤ B x) (hA : Integrable A (volume.restrict U))
     (hB : Integrable B (volume.restrict U)) :
     Integrable (fun x => √(A x) * √(B x)) (volume.restrict U) ∧
@@ -191,7 +194,7 @@ theorem setAverage_sqrt_mul_sqrt_le {U : Set (Vec d)} {A B : Vec d → ℝ} (hA0
 
 /-! ## (2.55): the splitting (2.19) and Hölder's inequality, for one coefficient field -/
 
-/-- **(2.19) and Hölder's inequality** in `L̲²(□_n)` (AKM.txt 4541-4557), for one coefficient
+/-- **(2.19) and Hölder's inequality** in `L̲²(□_n)`, for one coefficient
 field. With `g` the gradient of the maximizer `v` of `J(□_n, p, q)` and `h` that of the maximizer
 `w` of `J(□_{n+1}, p, q)`, `J(□_n) = ⨍ ½ h·ah + ⨍ ½ (g - h)·a(g + h)` and
 `⨍ ½ (g - h)·a(g + h) ≤ ½Λ ‖g - h‖_{L̲²(□_n)} ‖g + h‖_{L̲²(□_n)}`. The three norms are then bounded
@@ -199,7 +202,10 @@ as in the book: `‖g - h‖² ≤ 2·3^d D` by Lemma 2.12 on the centre subcube
 `D = 3^{-d} Σ_z J(z + □_n) - J(□_{n+1})` is the defect whose expectation is at most `Λ²τ_n`;
 `‖g‖² ≤ 2J(□_n)`; and `‖h‖²_{L̲²(□_n)} ≤ 3^d ‖h‖²_{L̲²(□_{n+1})} ≤ 2·3^d J(□_{n+1})`. These
 bounds are taken for each coefficient field before the expectation, because the maximizers are
-chosen field by field. The conclusion also records `J(□_n), J(□_{n+1}), D ≥ 0`. -/
+chosen field by field (difference of form (ruling coord-check-qa-0r19-form): the per-field bounds
+by `J` and the defect are applied before the Cauchy–Schwarz inequality in `P`, since the norms of
+the field-wise maximizers carry no measurability in `a`).
+The conclusion also records `J(□_n), J(□_{n+1}), D ≥ 0`. -/
 theorem dualityDefect_triadicCube_le_holder [NeZero d] (a : CoefficientField d Λ) (hΛ : 1 ≤ Λ)
     (n : ℕ) (p q : Vec d) {w : Vec d → ℝ} {h : Vec d → Vec d}
     (hw : IsDefectMaximizer a (triadicCube d (n + 1)) p q w h) :
