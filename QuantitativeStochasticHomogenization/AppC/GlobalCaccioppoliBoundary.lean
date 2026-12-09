@@ -156,6 +156,7 @@ theorem h10MulCutoff_grad {U V : Set (Vec d)} (u : PDE.H10Function U) (hVo : IsO
 `L̲²(V)` norms of the `d` components of its gradient, `C_P` that of `h10_volume_poincare`. -/
 def caccioppoliTestConstant (d : ℕ) : ℝ := (h10VolumePoincareConstant d + 1) * d
 
+/-- `D ≥ 0`. -/
 theorem caccioppoliTestConstant_nonneg (d : ℕ) : 0 ≤ caccioppoliTestConstant d :=
   mul_nonneg (add_nonneg (h10VolumePoincareConstant_nonneg d) zero_le_one) (Nat.cast_nonneg d)
 
