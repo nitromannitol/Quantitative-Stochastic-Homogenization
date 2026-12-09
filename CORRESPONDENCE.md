@@ -2818,6 +2818,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - The elliptic Green function is defined by (8.49) for `d > 2` and (8.50) for `d = 2` from the parabolic Green function
   (`ellipticGreenOf`); `Ḡ` is the same formula with `P̄`. It is the repository's one definition of the elliptic Green function.
 - Corollary 9.13 keeps the printed "for every `t ∈ [1, ∞)`", although `t` does not occur in (9.52).
+  The statement is approved for `d > 2`; for `d = 2` it is under an erratum question (with `G` and `Ḡ` normalized by
+  (8.50), `G(x, y) − Ḡ(x − y)` contains a random constant `c(y)` that does not depend on `x`).
 - (9.73): "`T, C ≥ C̄`" is read as both `T ≥ C̄` and `C ≥ C̄`, as its proof uses. Lemma 9.14 includes the
   differentiability of `t ↦ m(t, y)`, which "`∂_t m`" presupposes. Definition 9.16 takes `T ∈ [1, ∞]`.
 - Lemma 9.19: `(∂_t − ∇·a∇)K` is paired with `P` in weak form (the correctors are only `H¹_loc`).

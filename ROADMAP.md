@@ -411,7 +411,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`) |
-| Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`) |
+| Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved for `d > 2`, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; the case `d = 2` is under an erratum question: with the normalization (8.50) the difference has a random additive constant) |
 | Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`) |
 | Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`) |
 | Definition 9.16 |  | defined (`greenExpansionBound`, `Ch09/Sec02/Statements.lean`) |
