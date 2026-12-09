@@ -367,4 +367,163 @@ theorem first_term_4_97 {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1) (
               mul_le_mul_of_nonneg_left h1 h0
           _ = _ := by ring
 
+/-! ## (4.97): the deterministic assembly -/
+
+/-- `(B)⁻¹ ∫⁻_B g = ofReal(⨍_B g)` for `g ≥ 0` integrable on `B`. -/
+private theorem ofReal_setAverage_eq_421 {s : Set (Vec d)} (hs0 : volume s ≠ 0)
+    (hst : volume s ≠ ⊤) {g : Vec d → ℝ} (hg : ∀ y, 0 ≤ g y) (hi : IntegrableOn g s) :
+    ENNReal.ofReal (⨍ y in s, g y) = (volume s)⁻¹ * ∫⁻ y in s, ENNReal.ofReal (g y) := by
+  rw [setAverage_eq, smul_eq_mul, ENNReal.ofReal_mul (inv_nonneg.2 measureReal_nonneg),
+    measureReal_def, ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hs0 hst),
+    ENNReal.ofReal_toReal hst, ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ hg)]
+
+/-- `ofReal(⨍_B g) ≤ (B)⁻¹ ∫⁻_B g` for `g ≥ 0` (the left side is `0` if `g` is not integrable). -/
+private theorem ofReal_setAverage_le_421 {s : Set (Vec d)} (hs0 : volume s ≠ 0)
+    (hst : volume s ≠ ⊤) {g : Vec d → ℝ} (hg : ∀ y, 0 ≤ g y) :
+    ENNReal.ofReal (⨍ y in s, g y) ≤ (volume s)⁻¹ * ∫⁻ y in s, ENNReal.ofReal (g y) := by
+  by_cases hi : IntegrableOn g s
+  · exact (ofReal_setAverage_eq_421 hs0 hst hg hi).le
+  · rw [setAverage_eq, integral_undef hi, smul_zero, ENNReal.ofReal_zero]
+    exact zero_le
+
+/-- **(4.97), deterministic form** (p. 158-159): for `F = v_j - ℓ_{e_j} + c` with the heat
+calculus, normalized by (4.96), with `∫_{B_{tS}} F² ≤ M₀ (tS)^{d+2}` for `t > T/S` ((4.27)),
+`I[F]^{1/2} ≤ C S (‖A‖_{L²(Φ_S)} + ‖Φ_{σS} ∗ (∇F - A)‖_{L²(Φ_{√(S²-(σS)²)})}`
+`+ M₀^{1/2} e^{-(T/S)²/C})`,
+where `I = localizationObjective 0 T S σ θ`. -/
+theorem estimate_4_97_det {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1) (hθ : 0 < θ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ S T : ℝ, 0 < S → 0 < T → ∀ (F : Vec d → ℝ) (G A : Vec d → Vec d)
+      (M₀ : ℝ), 0 ≤ M₀ → HeatCalculusData F G →
+      (⨍ x in ball 0 (S / θ), heatSmooth ((σ * S) ^ 2) F x = 0) →
+      AEStronglyMeasurable A volume →
+      Integrable (fun x => heatKernel 0 S x * euclideanSq (A x)) →
+      Integrable (fun y => heatKernel 0 (Real.sqrt (S ^ 2 - (σ * S) ^ 2)) y *
+          euclideanSq (∫ x, heatKernel y (σ * S) x • (G x - A x))) →
+      (∀ t, T / S < t → ∫⁻ x in ball 0 (t * S), ENNReal.ofReal (F x ^ 2) ≤
+        ENNReal.ofReal (M₀ * (t * S) ^ (d + 2))) →
+      Real.sqrt (localizationObjective 0 T S σ θ F) ≤
+        C * S * (Real.sqrt (∫ x, heatKernel 0 S x * euclideanSq (A x)) +
+          Real.sqrt (∫ y, heatKernel 0 (Real.sqrt (S ^ 2 - (σ * S) ^ 2)) y *
+            euclideanSq (∫ x, heatKernel y (σ * S) x • (G x - A x))) +
+          Real.sqrt M₀ * Real.exp (-(T / S) ^ 2 / C)) := by
+  obtain ⟨C₃, hC₃, h93⟩ := estimate_4_93 (d := d) hσ hθ
+  obtain ⟨C₇, hC₇, h97⟩ := first_term_4_97 (d := d) hσ hσ2 hθ
+  obtain ⟨M, hM, htail⟩ := lintegral_tail_le_of_growth (d := d) hC₃
+  set C : ℝ := Real.sqrt C₇ + C₃ * Real.sqrt M + 4 * C₃ + 1 with hCdef
+  have hC : 0 < C := by positivity
+  refine ⟨C, hC, ?_⟩
+  intro S T hS hT F G A M₀ hM₀ H hmean hAm hA hB hgrow
+  have hσS : 0 < σ * S := mul_pos hσ hS
+  have ht : 0 < (σ * S) ^ 2 := by positivity
+  set B : Set (Vec d) := ball 0 (S / θ) with hBdef
+  have hB0 : volume B ≠ 0 := volume_ball_ne_zero' 0 (by positivity)
+  have hBt : volume B ≠ ⊤ := volume_ball_ne_top' 0 _
+  set X₁ : ℝ := ∫ x, heatKernel 0 S x * euclideanSq (A x) with hX₁
+  set X₂ : ℝ := ∫ y, heatKernel 0 (Real.sqrt (S ^ 2 - (σ * S) ^ 2)) y *
+    euclideanSq (∫ x, heatKernel y (σ * S) x • (G x - A x)) with hX₂
+  have hX₁0 : 0 ≤ X₁ := integral_nonneg fun x =>
+    mul_nonneg (heatKernel_nonneg _ _ _) (euclideanSq_nonneg_421 _)
+  have hX₂0 : 0 ≤ X₂ := integral_nonneg fun x =>
+    mul_nonneg (heatKernel_nonneg _ _ _) (euclideanSq_nonneg_421 _)
+  -- (4.93)
+  have hFi : ∀ y, Integrable fun x => euclideanHeatKernel ((σ * S) ^ 2) (x - y) * F x :=
+    fun y => H.integrable_heatKernel_mul y hσS
+  obtain ⟨h93a, -⟩ := h93 0 S T hS hT F H.aestronglyMeasurable hFi
+  -- the objective is the localized average
+  set Iind : ℝ≥0∞ := (volume B)⁻¹ * ∫⁻ y in B,
+    ENNReal.ofReal (heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y ^ 2) with hIind
+  have hobj : ENNReal.ofReal (localizationObjective 0 T S σ θ F) ≤ Iind := by
+    have heq : ∀ y, (∫ x in ball 0 T, heatKernel y (σ * S) x * F x) =
+        heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y := fun y => by
+      rw [← integral_heatKernel_mul_eq_heatSmooth, ← integral_indicator (measurableSet_ball 0 T)]
+      congr 1
+      funext x
+      by_cases hx : x ∈ ball (0 : Vec d) T <;> simp [hx]
+    unfold localizationObjective
+    simp_rw [heq]
+    exact ofReal_setAverage_le_421 hB0 hBt fun y => sq_nonneg _
+  -- the first term
+  set a : ℝ≥0∞ := (volume B)⁻¹ * ∫⁻ y in B,
+    ENNReal.ofReal (heatSmooth ((σ * S) ^ 2) F y ^ 2) with ha
+  have hcF : Continuous fun y => heatSmooth ((σ * S) ^ 2) F y ^ 2 :=
+    ((H.differentiable_heatSmooth ht).continuous).pow 2
+  have ha' : a = ENNReal.ofReal (⨍ y in B, heatSmooth ((σ * S) ^ 2) F y ^ 2) :=
+    (ofReal_setAverage_eq_421 hB0 hBt (fun y => sq_nonneg _)
+      (memLp_one_iff_integrable.mp (memLp_ball_of_continuous_421 hcF 0 _))).symm
+  have hafirst : a ≤ ENNReal.ofReal (C₇ * S ^ 2 * (X₁ + X₂)) := by
+    rw [ha']
+    exact ENNReal.ofReal_le_ofReal (h97 S hS F G A H hmean hAm hA hB)
+  -- the tail
+  set tail : ℝ≥0∞ := ∫⁻ t in Ioi (T / S), ENNReal.ofReal (t ^ (d + 1) *
+    Real.exp (-t ^ 2 / C₃) * (t * S) ^ (-(d : ℝ))) *
+      ∫⁻ x in ball 0 (t * S), ENNReal.ofReal (F x ^ 2) with htaildef
+  have htail' : tail ≤ ENNReal.ofReal (M * M₀ * S ^ 2 * Real.exp (-(T / S) ^ 2 / (2 * C₃))) :=
+    htail S M₀ (T / S) hS hM₀ (by positivity) _ hgrow
+  -- combine under square roots
+  have hsq : ∀ x : ℝ, 0 ≤ x → ENNReal.ofReal x ^ (1 / 2 : ℝ) = ENNReal.ofReal (Real.sqrt x) :=
+    fun x hx => by
+      rw [ENNReal.ofReal_rpow_of_nonneg hx (by norm_num), Real.sqrt_eq_rpow]
+  have hmain : ENNReal.ofReal (Real.sqrt (localizationObjective 0 T S σ θ F)) ≤
+      ENNReal.ofReal (Real.sqrt (C₇ * S ^ 2 * (X₁ + X₂))) +
+        ENNReal.ofReal C₃ * ENNReal.ofReal
+          (Real.sqrt (M * M₀ * S ^ 2 * Real.exp (-(T / S) ^ 2 / (2 * C₃)))) := by
+    have hobj0 : 0 ≤ localizationObjective 0 T S σ θ F := by
+      unfold localizationObjective
+      rw [setAverage_eq, smul_eq_mul]
+      exact mul_nonneg (inv_nonneg.2 measureReal_nonneg)
+        (setIntegral_nonneg (measurableSet_ball _ _) fun y _ => sq_nonneg _)
+    rw [← hsq _ hobj0, ← hsq _ (by positivity), ← hsq _ (by positivity)]
+    calc ENNReal.ofReal (localizationObjective 0 T S σ θ F) ^ (1 / 2 : ℝ)
+        ≤ Iind ^ (1 / 2 : ℝ) := ENNReal.rpow_le_rpow hobj (by norm_num)
+      _ ≤ a ^ (1 / 2 : ℝ) + ENNReal.ofReal C₃ * tail ^ (1 / 2 : ℝ) := h93a
+      _ ≤ _ := by
+          gcongr
+  have hreal : Real.sqrt (localizationObjective 0 T S σ θ F) ≤
+      Real.sqrt (C₇ * S ^ 2 * (X₁ + X₂)) +
+        C₃ * Real.sqrt (M * M₀ * S ^ 2 * Real.exp (-(T / S) ^ 2 / (2 * C₃))) := by
+    rw [← ENNReal.ofReal_mul hC₃.le, ← ENNReal.ofReal_add (by positivity) (by positivity)] at hmain
+    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp hmain
+  -- the constants
+  have h1 : Real.sqrt (C₇ * S ^ 2 * (X₁ + X₂)) ≤
+      Real.sqrt C₇ * S * (Real.sqrt X₁ + Real.sqrt X₂) := by
+    rw [Real.sqrt_mul (by positivity), Real.sqrt_mul (by positivity), Real.sqrt_sq hS.le]
+    have hq1 := Real.sq_sqrt hX₁0
+    have hq2 := Real.sq_sqrt hX₂0
+    have hn1 := Real.sqrt_nonneg X₁
+    have hn2 := Real.sqrt_nonneg X₂
+    have hle : X₁ + X₂ ≤ (Real.sqrt X₁ + Real.sqrt X₂) ^ 2 := by nlinarith
+    have hsub : Real.sqrt (X₁ + X₂) ≤ Real.sqrt X₁ + Real.sqrt X₂ :=
+      (Real.sqrt_le_sqrt hle).trans_eq (Real.sqrt_sq (by positivity))
+    exact mul_le_mul_of_nonneg_left hsub (by positivity)
+  have hexp : Real.sqrt (Real.exp (-(T / S) ^ 2 / (2 * C₃))) ≤ Real.exp (-(T / S) ^ 2 / C) := by
+    rw [Real.sqrt_eq_rpow, ← Real.exp_mul]
+    refine Real.exp_le_exp.mpr ?_
+    have hC4 : 4 * C₃ ≤ C := by
+      rw [hCdef]
+      nlinarith [Real.sqrt_nonneg C₇, Real.sqrt_nonneg M, mul_nonneg hC₃.le (Real.sqrt_nonneg M)]
+    have hτ : 0 ≤ (T / S) ^ 2 := sq_nonneg _
+    rw [show -(T / S) ^ 2 / (2 * C₃) * (1 / 2) = -((T / S) ^ 2 / (4 * C₃)) by ring, neg_div]
+    exact neg_le_neg (div_le_div_of_nonneg_left hτ (by positivity) hC4)
+  have h2 : Real.sqrt (M * M₀ * S ^ 2 * Real.exp (-(T / S) ^ 2 / (2 * C₃))) ≤
+      Real.sqrt M * S * (Real.sqrt M₀ * Real.exp (-(T / S) ^ 2 / C)) := by
+    rw [Real.sqrt_mul (by positivity), Real.sqrt_mul (by positivity), Real.sqrt_mul hM,
+      Real.sqrt_sq hS.le]
+    have := mul_le_mul_of_nonneg_left hexp
+      (by positivity : 0 ≤ Real.sqrt M * Real.sqrt M₀ * S)
+    linarith
+  have hs1 : 0 ≤ Real.sqrt X₁ + Real.sqrt X₂ := by positivity
+  have hs2 : 0 ≤ Real.sqrt M₀ * Real.exp (-(T / S) ^ 2 / C) := by positivity
+  have hc1 : Real.sqrt C₇ ≤ C := by rw [hCdef]; nlinarith [Real.sqrt_nonneg M]
+  have hc2 : C₃ * Real.sqrt M ≤ C := by rw [hCdef]; nlinarith [Real.sqrt_nonneg C₇]
+  calc Real.sqrt (localizationObjective 0 T S σ θ F)
+      ≤ Real.sqrt C₇ * S * (Real.sqrt X₁ + Real.sqrt X₂) +
+          C₃ * (Real.sqrt M * S * (Real.sqrt M₀ * Real.exp (-(T / S) ^ 2 / C))) := by
+        nlinarith [mul_le_mul_of_nonneg_left h2 hC₃.le]
+    _ ≤ C * S * (Real.sqrt X₁ + Real.sqrt X₂) +
+          C * S * (Real.sqrt M₀ * Real.exp (-(T / S) ^ 2 / C)) := by
+        have e1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc1 hS.le) hs1
+        have e2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc2 hS.le) hs2
+        nlinarith
+    _ = _ := by ring
+
 end QSH
