@@ -449,7 +449,12 @@ theorem IsDirichletMinimizer.integral_dot_eq_zero {a : CoefficientField d Λ} {U
   simp only [discrim] at hd
   nlinarith [sq_nonneg B]
 
-/-- **The minimizers are the solutions of the Dirichlet problem (1.12).** -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): "a solution of (1.12)
+is the minimizer", which the book obtains from the uniqueness of solutions and the first
+variation of the minimizer; here by a direct expansion of the energy; the printed step is
+correct.
+
+**The minimizers are the solutions of the Dirichlet problem (1.12).** -/
 theorem isDirichletMinimizer_iff_solvesDirichletProblem (a : CoefficientField d Λ)
     {U : Set (Vec d)} (hU : volume U ≠ ⊤) (e : Vec d) (u : Vec d → ℝ) (g : Vec d → Vec d) :
     IsDirichletMinimizer a U e u g ↔ SolvesDirichletProblem a U e u g := by
@@ -528,7 +533,12 @@ theorem IsDirichletMinimizer.quadraticResponse {a : CoefficientField d Λ} {U : 
           mul_le_mul_of_nonneg_left hle hVi
       _ = _ := by ring
 
-/-- **Uniqueness of the minimizer**: two minimizers agree almost everywhere in `U`. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): the uniqueness in
+Lemma 1.1, which the book proves by testing the equations (1.12) of two solutions with their
+difference; here from the quadratic response of one minimizer at the other and the equality of
+their energies; the printed step is correct.
+
+**Uniqueness of the minimizer**: two minimizers agree almost everywhere in `U`. -/
 theorem IsDirichletMinimizer.ae_eq [NeZero d] {a : CoefficientField d Λ} {U : Set (Vec d)}
     (hU : Bornology.IsBounded U) {e : Vec d} {u₁ u₂ : Vec d → ℝ} {g₁ g₂ : Vec d → Vec d}
     (h₁ : IsDirichletMinimizer a U e u₁ g₁) (h₂ : IsDirichletMinimizer a U e u₂ g₂) :

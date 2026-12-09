@@ -21,8 +21,8 @@ Conventions.
   is the law, as in the rest of the repository.
 * "The solution of (9.1)" is the function given by the book's formula (9.2),
   `u(t, x) = -∫ g(y) · ∇_yP(t, x, y) dy` (`semigroupSolution`). Its spatial gradient `∇u(t, ·)` is a
-  weak gradient `Du a t` of `u(a, t, ·)` (`IsSolutionGradient`); Lemma 9.2 states that one exists
-  and is bounded.
+  weak gradient `Du a t` of `u(a, t, ·)` (`IsSolutionGradient`), given data of the statements that
+  use `∇u` (Lemmas 9.2 and 9.8; batch b13), as the book's `u` is "the solution of (9.1)".
 * `ā` is the homogenized matrix of Definition 1.2 (`homogenizedMatrix P`), and `P̄(t, x)` is the
   heat kernel (8.45) of `ā` (`homogenizedHeatKernel`).
 * `X = O_σ(θ)` is `|X| ≤ O_σ(θ)`, written with `AEOsBound` (the convention of Remark 5.17 for
@@ -76,13 +76,20 @@ structure IsSemigroupDecayData (P : Measure (CoefficientField d Λ))
   sliceGradY : ∀ a, ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G a t x) (DyG a t x)
   sliceGradX : ∀ a, ∀ t : ℝ, 0 < t → ∀ y : Vec d,
     HasWeakGradient univ (fun z => G a t z y) (fun z => DxG a t z y)
+  /-- `(a, t, x, y) ↦ DyG a t x y` is measurable. FILL: omitted measurability hypothesis (lc-coord 9 Dec 02:15Z); used by
+    Lemma A.4 in the proof of Theorem 9.1, AKM.txt 22861-22866. -/
+  measurable_gradY : Measurable
+    (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d => DyG p.1 p.2.1 p.2.2.1 p.2.2.2)
 
 /-- **`Du` is the spatial gradient of `u`**: for every `a`, `(x, t) ↦ Du a t x` is measurable and,
-for every `t > 0`, `Du a t` is the weak gradient of `u(a, t, ·)` in `ℝ^d`. -/
+for every `t > 0`, `Du a t` is the weak gradient of `u(a, t, ·)` in `ℝ^d`; and `(a, t, x) ↦ Du a t x`
+is measurable (FILL: omitted measurability hypothesis (lc-coord 9 Dec 02:15Z); used by Lemma A.4 in
+the proof of Theorem 9.1, AKM.txt 22861-22866). -/
 def IsSolutionGradient (u : CoefficientField d Λ → ℝ → Vec d → ℝ)
     (Du : CoefficientField d Λ → ℝ → Vec d → Vec d) : Prop :=
-  ∀ a, Measurable (fun z : Vec d × ℝ => Du a z.2 z.1) ∧
-    ∀ t : ℝ, 0 < t → HasWeakGradient univ (u a t) (Du a t)
+  (∀ a, Measurable (fun z : Vec d × ℝ => Du a z.2 z.1) ∧
+    ∀ t : ℝ, 0 < t → HasWeakGradient univ (u a t) (Du a t)) ∧
+  Measurable (fun p : CoefficientField d Λ × ℝ × Vec d => Du p.1 p.2.1 p.2.2)
 
 /-! ## Theorem 9.1 -/
 
@@ -107,26 +114,28 @@ def theorem_9_1_statement : Prop :=
 
 /-! ## Lemma 9.2 -/
 
-/-- **Lemma 9.2**, AKM.txt 21669–21675:
+/-- **Lemma 9.2**, AKM.txt 21661–21665 (proof 21667–21678):
 
 "Lemma 9.2 There exists C(d, Λ) < ∞ such that, for every t ∈ (0, ∞),
 ‖u(t, ·)‖_{L∞(Rd)} + t^{1/2} ‖∇u(t, ·)‖_{L∞(Rd)} ⩽ Ct^{−1/2}. (9.8)"
 
-The bound is deterministic (for every `a`). The weak gradient of `u(t, ·)` exists and every weak
-gradient satisfies the bound (weak gradients agree almost everywhere). -/
+The bound is deterministic (for every `a`). The book's `u` is "the solution of (9.1)" (AKM.txt
+21516-21526: (9.1) and the formula (9.2)), and its proof (AKM.txt 21667-21678) uses `∇u` without
+constructing it. So the gradient is given data, as in Lemma 9.8: `Du` with
+`IsSolutionGradient (semigroupSolution g DyG) Du` is a hypothesis (FILL of the book's implicit
+setting, batch b13), and the bound is for that `Du`. -/
 def lemma_9_2_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
       (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
-      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
-      IsSemigroupDecayData P g G DxG DyG →
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+      (Du : CoefficientField d Λ → ℝ → Vec d → Vec d),
+      IsSemigroupDecayData P g G DxG DyG → IsSolutionGradient (semigroupSolution g DyG) Du →
       ∀ (a : CoefficientField d Λ) (t : ℝ), 0 < t →
-        (∃ Du : Vec d → Vec d, HasWeakGradient univ (semigroupSolution g DyG a t) Du) ∧
-        ∀ Du : Vec d → Vec d, HasWeakGradient univ (semigroupSolution g DyG a t) Du →
-          essSup (fun x => ENNReal.ofReal |semigroupSolution g DyG a t x|) volume +
-              ENNReal.ofReal (t ^ (1 / 2 : ℝ)) *
-                essSup (fun x => ENNReal.ofReal (euclideanNorm (Du x))) volume ≤
-            ENNReal.ofReal (C * t ^ (-(1 / 2 : ℝ)))
+        essSup (fun x => ENNReal.ofReal |semigroupSolution g DyG a t x|) volume +
+            ENNReal.ofReal (t ^ (1 / 2 : ℝ)) *
+              essSup (fun x => ENNReal.ofReal (euclideanNorm (Du a t x))) volume ≤
+          ENNReal.ofReal (C * t ^ (-(1 / 2 : ℝ)))
 
 /-! ## Lemma 9.3 -/
 
@@ -178,7 +187,15 @@ for every t ∈ (0, r²] and x, y ∈ Rd, the following statements: Pr(t, x, y) 
 The coefficient field is deterministic here: no law. `Pr` is chosen after the Green function
 family (which is unique); the Green function gradients are its weak gradients at every time
 `t > 0`, as in `IsSemigroupDecayData`. See `IsLocalizedGreenFunction` for the reading of "random
-element" and of (9.10). -/
+element" and of (9.10).
+
+`(a, t, x, y) ↦ G a t x y` and `(a, t, x, y) ↦ DyG a t x y` are measurable. FILL: omitted
+measurability hypothesis (lc-coord 9 Dec 02:15Z, as for Sections 9.1 and 9.2); used for the
+measurability (9.10) of `Pr` and `DPr`, AKM.txt 21723-21725 ("It is clear that P_{x',r}(t, x, y)
+is an F(x' + 2r□₀)-measurable random variable"), `P_{x',r}` being `G` and `DyG` at the modified
+field `a_{x',r}`. Plain hypotheses, worded as the fields `measurable_green` (`IsGreenFamily`) and
+`measurable_gradY` (`IsSemigroupDecayData`): the statement has no law and lists its Green function
+hypotheses directly, so no existing structure fits. -/
 def lemma_9_3_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ C : ℝ,
     ∀ (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -187,6 +204,8 @@ def lemma_9_3_statement : Prop :=
       (∀ a, ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G a t x) (DyG a t x)) →
       (∀ a, ∀ t : ℝ, 0 < t → ∀ y : Vec d,
         HasWeakGradient univ (fun z => G a t z y) (fun z => DxG a t z y)) →
+      Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d => G p.1 p.2.1 p.2.2.1 p.2.2.2) →
+      Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d => DyG p.1 p.2.1 p.2.2.1 p.2.2.2) →
       ∀ r : ℝ, 2 ≤ r → ∃ (Pr : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
         (DPr : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
         IsLocalizedGreenFunction C r G DyG Pr DPr
