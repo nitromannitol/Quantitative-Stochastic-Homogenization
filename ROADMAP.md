@@ -21,7 +21,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 10 | 1 |
+| 3 | Regularity on Large Scales | 23 | 10 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 1 | 5 |
-| | **Total** | **226** | **137** | **38** |
+| | **Total** | **226** | **137** | **39** |
 
 ## Front matter
 
@@ -141,7 +141,7 @@ No numbered result.
 | Lemma 3.16 |  | proved (every law satisfying (0.10)–(0.11) has correctors with jointly measurable stationary gradients and homogenization data, `homogenizationDataExists`; the gradients of `A₁` are the corrected fields for all homogenization data, `ae_gradientsOfA1AreCorrected_of_liouville` with `firstOrderLiouville`; see CORRESPONDENCE.md) — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 3.17 |  | proved (`lemma_3_17`, module `Ch03/Sec04/Lemma317.lean`): (3.85), (3.86) and (3.87) on one scale `X_s ≤ O_s(C(s, d, Λ))` above which Theorem 3.8 (i)₁ and the harmonic approximation (3.13) of Proposition 3.2 hold; the book's "X_s as in Theorem 3.8" is read as a scale for (i)₁ that also dominates the scale of Proposition 3.2; the earlier forms `lemma_3_17_*` remain; see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
 | Proposition 3.21 |  | proved, with constants chosen before the law and at every center (`uniformGaussianCorrectorRate`), from the homogenization theorem at a polynomial scale in high contrast; the identification of the homogenized matrix of the homogenization data with the matrix of the bounds, `homogenized_eq_of_basisBounds`, is not in the book (see CORRESPONDENCE.md) — route deviation, rework pending (DEVIATIONS.md) |
-| Lemma 3.22 |  | not started |
+| Lemma 3.22 |  | in progress (partial form proved: `QSH.lemma_3_22`, `Ch03/Sec04/Lemma322.lean`, ψ smooth; the printed class W^{k,p'}_loc open; constant C(d, k, β), erratum E-3.22-C) |
 | Lemma 3.23 |  | proved (`lemma_3_23`, (3.106)–(3.108) with the rate `C exp(-c r²)`, `c = 4π²`, and constants chosen before the law, for the homogenization data of Proposition 3.21, from the periodized heat kernel bound `periodizationError_le_exp` and `expectedAveragesBounds_of_energy_and_rate`; see CORRESPONDENCE.md) |
 
 ### 3.5 Boundary Regularity, module `Ch03/Sec05BoundaryRegularity.lean`
