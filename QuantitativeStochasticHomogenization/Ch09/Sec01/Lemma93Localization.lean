@@ -123,7 +123,8 @@ theorem measurable_modifiedField_comp {β : Type*} [MeasurableSpace β] (hΛ : 1
   have h2 : Measurable[(localSigma (ball z T)).prod inferInstance]
       (fun p : CoefficientField d Λ × Vec d =>
         (modifiedField hΛ hU p.1, t, x, p.2)) :=
-    h1.prodMk (measurable_const.prodMk (measurable_const.prodMk (@measurable_snd _ _ (localSigma (ball z T)) _)))
+    h1.prodMk (measurable_const.prodMk (measurable_const.prodMk
+      (@measurable_snd _ _ (localSigma (ball z T)) _)))
   exact hF.comp h2
 
 end QSH
