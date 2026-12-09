@@ -11,7 +11,13 @@ open MeasureTheory
 
 namespace QSH
 
-/-- The linearized correctors satisfy the scalar parts of (3.85) and (3.86) above one scale. -/
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+3.17, the printed route ((3.88) from Theorem 3.8 (i)_1 applied to l_e + φ_e, then (3.86) by the
+Caccioppoli inequality) is replaced by: the base estimates from the external high-contrast
+homogenization theorem (Armstrong–Kuusi–Loher) through `exists_corrector_bounds`; the printed
+step is correct.
+
+The linearized correctors satisfy the scalar parts of (3.85) and (3.86) above one scale. -/
 theorem lemma_3_17_oscillation_gradient (d : ℕ) (hd : 2 ≤ d)
     (K : ℝ) (hK : 1 < K) :
     ∃ β C : ℝ, 0 < β ∧ 0 < C ∧ ∀ s : ℝ, 0 < s → s < d → ∃ Cs : ℝ, 0 < Cs ∧

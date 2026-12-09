@@ -313,7 +313,11 @@ theorem isParabolicDirichletZero_sub_of_ae_eq_zero_off_compact {U K : Set (Vec d
 /-! ## The Poincaré inequality in the space variable -/
 
 /-- **Poincaré inequality on the slices** of `v ∈ H¹_par,⊔(I × U)` for a bounded `U`:
-`∫_{U × I} v² ≤ C(U, d) ∫_{U × I} |∇v|²`, for spatial gradients in `L²(U × I)`. -/
+`∫_{U × I} v² ≤ C(U, d) ∫_{U × I} |∇v|²`, for spatial gradients in `L²(U × I)`.
+
+Difference of form (lc-chk3, 8 Dec, ra04 F6): "By the Poincaré inequality" (19342), with `C(δ, d, Λ)` in
+Lemma 8.5; the `H¹₀` Poincaré inequality on each time slice plus Fubini, with `C = C_P(d)R²` for `U` in a cube
+of size `R` (norms without `|U|^{-1/d}`; `R = 1/2` for `U ⊆ □₀` gives `C(d)`). -/
 theorem exists_integral_sq_le_of_isParabolicDirichletZero [NeZero d] {U : Set (Vec d)}
     (hU : Bornology.IsBounded U) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (t₀ t₁ : ℝ) (v : Vec d × ℝ → ℝ) (Dv : Vec d × ℝ → Vec d),

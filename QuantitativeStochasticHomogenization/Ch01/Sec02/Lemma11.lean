@@ -101,7 +101,15 @@ theorem coarseMatrix_bounds (a : CoefficientField d Λ) {U : Set (Vec d)} (hU0 :
 
 /-! ## Lemma 1.1 -/
 
-/-- **Lemma 1.1 (Basic properties of `μ`).** For a bounded set `U ⊆ ℝ^d` of positive measure:
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+1.1, the printed route (uniqueness by testing the equations of two solutions with their
+difference; "solution ⇒ minimizer" from that uniqueness; subadditivity (1.11) by gluing the
+minimizers v(., U_i, p) with equality of energies) is replaced by: uniqueness from the quadratic
+response of one minimizer at the other and equal energies; "solution ⇒ minimizer" by a direct
+energy expansion; (1.11) by gluing δ-almost minimizing tests and letting δ → 0; the printed step
+is correct.
+
+**Lemma 1.1 (Basic properties of `μ`).** For a bounded set `U ⊆ ℝ^d` of positive measure:
 
 * *representation as a quadratic form*: `a(U)` is symmetric, `Id ≤ a(U) ≤ Λ Id` (1.9) and
   `μ(U, p) = ½ p·a(U)p` (1.10);

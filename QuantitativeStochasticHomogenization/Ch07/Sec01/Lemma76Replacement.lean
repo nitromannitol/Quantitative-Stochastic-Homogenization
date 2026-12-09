@@ -21,17 +21,22 @@ and a ball `B_r(x)` with `ρ(x) < 4r` (the case `ρ(x) ≥ 4r` is Step 2, `lemma
 * (7.25): `ofReal_vectorRms_le_eLpMeanNormOn_lemma76G`. With
   `G = (M_ρ(1_{B_1}|F|²))^{1/2}` (`lemma76G`), `‖F‖_{L̲²(B_{2r}(x))} ≤ 2^d ‖G‖_{L̲²(B_{2r}(x))}` when
   `ρ(x) < 4r`: for `y ∈ B_{2r}(x)`, `ρ(y) < 8r` and `B_{2r}(x) ⊆ B_{8r}(y)`.
-* Step 4, (7.22): `exists_lemma76F_replacement_le`, `f_v(y) ≤ C f_u(z) + C Φ` for `y ∈ B_r(x)`,
-  `z ∈ B_{2r}(x)`, where `‖∇w‖²_{L²(B_1)} ≤ |B_r| Φ²`. The radii `t ≥ r` are compared with the
+* Step 4, (7.22): `exists_lemma76F_replacement_le`,
+  `f_{x,r}(y) = (f_v(y) - ‖∇v‖_{L̲²(B_1)}) + ‖∇u‖_{L̲²(B_1)} ≤ C f_u(z) + C Φ` for `y ∈ B_r(x)`,
+  `z ∈ B_{2r}(x)`, where `‖∇w‖²_{L²(B_1)} ≤ |B_r| Φ²`; the additive term `‖∇u‖_{L̲²(B_1)}` is at most
+  `f_u(z)` for every `z`. The radii `t ≥ r` are compared with the
   ball `B_{t+7r}(z)` (or bounded by Poincaré when `t + 7r > 1/8`), the radii `t ∈ [ρ(y), r)` with
   the radius `r` by the Lipschitz estimate (3.17) for `v` at the centre `y`.
-* The approximation: `exists_lemma76_approximation`, `f_{x,r} = f_v` with the bounds
+* The approximation: `exists_lemma76_approximation`, `f_{x,r}` as printed (AKM 17720-17724): the
+  maximum over the radii of the oscillations of `v = v_r` (the oscillation part
+  `f_v - ‖∇v‖_{L̲²(B_1)}` of `f_v`) plus the additive term `‖∇u‖_{L̲²(B_1)}` of `u`, which cancels in
+  `f - f_{x,r}` (Step 5). It satisfies
   `‖f_{x,r}‖_{L^∞(B_r(x))} ≤ A ‖G‖_{L̲²(B_{2r}(x))} + A ‖f‖_{L̲²(B_{2r}(x))}` (7.22) and
   `‖f - f_{x,r}‖_{L̲²(B_r(x))} ≤ A ‖G‖_{L̲²(B_{2r}(x))}` (7.23).
 
-Changes from the print, as in the plan (deviation E4): the radii of `f` are at most `1/8`; in
-Step 4 the balls are compared with `B_{t+7r}(z)` instead of `B_{t+2r}(z)`, since `z` ranges over
-`B_{2r}(x)` and `ρ(z) < 8r`.
+The radii of `f` are at most `1/8` (erratum E-d, see `lemma_7_6`). Filled gap in Step 4: the
+balls are compared with `B_{t+7r}(z)` (the print writes `B_{t+2r}(z)`), since `z` ranges over
+`B_{2r}(x)` and `ρ(z) < 8r`, so that `t + 7r` lies in the range of radii of `f(z)`.
 -/
 
 open MeasureTheory Set
@@ -59,10 +64,6 @@ private theorem dot_le_half_add_76r (x y : Vec d) :
 
 private theorem euclideanSq_neg_76r (x : Vec d) : euclideanSq (-x) = euclideanSq x := by
   simp [euclideanSq, dot]
-
-private theorem vectorRms_neg_76r (U : Set (Vec d)) (G : Vec d → Vec d) :
-    vectorRms volume U (fun y => -G y) = vectorRms volume U G := by
-  simp only [vectorRms, euclideanSq_neg_76r]
 
 /-- A weak divergence `0` is unchanged when the field is changed off the (measurable) set. -/
 private theorem hasWeakDivergence_congr_on_76r {U : Set (Vec d)} (hU : MeasurableSet U)
@@ -358,8 +359,10 @@ theorem ofReal_vectorRms_le_eLpMeanNormOn_lemma76G {ρ : Vec d → ℝ} (hρpos 
 
 /-- **Step 4, (7.22)**: let `ρ` be positive, 2-Lipschitz, with the Lipschitz estimate (3.17) above
 `ρ` for `a` (constant `CL`), `u, w ∈ H¹(B_1)`, `B_{2r}(x) ⊆ B_{3/4}`, `r ≤ 1/8`, `ρ(x) < 4r`, such
-that `v = u + w` solves `-∇·(a∇v) = 0` in `B_{2r}(x)` and `‖∇w‖²_{L²(B_1)} ≤ |B_r| Φ²`. Then
-`f_v(y) ≤ C f_u(z) + C Φ` for all `y ∈ B_r(x)` and `z ∈ B_{2r}(x)`, `C = C(d, CL)`. -/
+that `v = u + w` solves `-∇·(a∇v) = 0` in `B_{2r}(x)` and `‖∇w‖²_{L²(B_1)} ≤ |B_r| Φ²`. Then the
+printed `f_{x,r}(y) = (f_v(y) - ‖∇v‖_{L̲²(B_1)}) + ‖∇u‖_{L̲²(B_1)}` satisfies
+`f_{x,r}(y) ≤ C f_u(z) + C Φ` for all `y ∈ B_r(x)` and `z ∈ B_{2r}(x)`, `C = C(d, CL)`; the additive
+term is bounded by `‖∇u‖_{L̲²(B_1)} ≤ f_u(z)`. -/
 theorem exists_lemma76F_replacement_le {CL : ℝ} (hCL : 0 < CL) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : Vec d → Mat d) (ρ : Vec d → ℝ), (∀ x, 0 < ρ x) →
       (∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) → LipschitzEstimateAbove a ρ CL →
@@ -369,7 +372,8 @@ theorem exists_lemma76F_replacement_le {CL : ℝ} (hCL : 0 < CL) :
       HasWeakDivergence (ball x (2 * r)) (fun y => (a y).mulVec (g y + gw y)) (fun _ => 0) →
       ∫ y in ball (0 : Vec d) 1, euclideanSq (gw y) ≤ volume.real (ball x r) * Φ ^ 2 →
       ∀ y ∈ ball x r, ∀ z ∈ ball x (2 * r),
-        lemma76F ρ (fun p => u p + w p) (fun p => g p + gw p) y ≤
+        lemma76F ρ (fun p => u p + w p) (fun p => g p + gw p) y -
+            vectorRms volume (ball 0 1) (fun p => g p + gw p) + vectorRms volume (ball 0 1) g ≤
           C * lemma76F ρ u g z + C * Φ := by
   refine ⟨(CL + 1) * (8 * Real.sqrt (8 ^ d) + (2 ^ d * 2) * (Real.sqrt ((1 / 64 : ℝ) ^ d))⁻¹) +
     (CL + 1) * (2 ^ d * 2) + 2, by positivity, ?_⟩
@@ -507,24 +511,18 @@ theorem exists_lemma76F_replacement_le {CL : ℝ} (hCL : 0 < CL) :
             mul_le_mul_of_nonneg_right (by linarith) hB0
   have hfv := lemma76F_le_of_forall (ρ := ρ) (u := fun p => u p + w p)
     (g := fun p => g p + gw p) (x := y) hall
-  -- the additive term
-  have hV1 : vectorRms volume (ball (0 : Vec d) 1) (fun p => g p + gw p) ≤
-      lemma76F ρ u g z + Φ := by
-    have h := Lemma415Iteration.vectorRms_add_le (volume_ball_ne_zero' 0 one_pos)
-      (volume_ball_ne_top' _ _) hu.2.1 hw.2.1
-    have hgw := vectorRms_le_of_integral_le_76r hw.2.1 hr (by linarith) Subset.rfl hΦ hE
-    linarith
+  -- the additive term `‖∇u‖_{L̲²(B_1)} ≤ f_u(z)`
   have hc1 : (CL + 1) * K1 + 1 ≤ (CL + 1) * K1 + (CL + 1) * K + 2 := by
     have : 0 ≤ (CL + 1) * K := mul_nonneg (by linarith) hK0
     linarith
   have hc2 : (CL + 1) * K + 1 ≤ (CL + 1) * K1 + (CL + 1) * K + 2 := by
     have : 0 ≤ (CL + 1) * K1 := mul_nonneg (by linarith) hK10
     linarith
-  calc lemma76F ρ (fun p => u p + w p) (fun p => g p + gw p) y
-      ≤ (CL + 1) * (K1 * lemma76F ρ u g z + K * Φ) +
-          vectorRms volume (ball 0 1) (fun p => g p + gw p) := hfv
-    _ ≤ (CL + 1) * (K1 * lemma76F ρ u g z + K * Φ) + (lemma76F ρ u g z + Φ) := by linarith
-    _ = ((CL + 1) * K1 + 1) * lemma76F ρ u g z + ((CL + 1) * K + 1) * Φ := by ring
+  calc lemma76F ρ (fun p => u p + w p) (fun p => g p + gw p) y -
+        vectorRms volume (ball 0 1) (fun p => g p + gw p) + vectorRms volume (ball 0 1) g
+      ≤ (CL + 1) * (K1 * lemma76F ρ u g z + K * Φ) + lemma76F ρ u g z := by linarith
+    _ ≤ ((CL + 1) * K1 + 1) * lemma76F ρ u g z + ((CL + 1) * K + 1) * Φ := by
+        nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ CL + 1) hΦ]
     _ ≤ ((CL + 1) * K1 + (CL + 1) * K + 2) * lemma76F ρ u g z +
           ((CL + 1) * K1 + (CL + 1) * K + 2) * Φ :=
         add_le_add (mul_le_mul_of_nonneg_right hc1 hf0) (mul_le_mul_of_nonneg_right hc2 hΦ)
@@ -533,7 +531,8 @@ theorem exists_lemma76F_replacement_le {CL : ℝ} (hCL : 0 < CL) :
 
 /-- **The approximations `f_{x,r}` of Lemma 7.6** in the form of the hypotheses (7.6)-(7.7) of
 Lemma 7.2 (`lemma_7_2_ball_center`), on a ball `B_r(x)` with `ρ(x) < 4r`, `r ≤ 1/8` and
-`B_{2r}(x) ⊆ B_{3/4}`: `f_{x,r} = f_v` with `v = v_r` of Step 3 satisfies
+`B_{2r}(x) ⊆ B_{3/4}`: `f_{x,r} = (f_v - ‖∇v‖_{L̲²(B_1)}) + ‖∇u‖_{L̲²(B_1)}` as printed (AKM
+17720-17724), with `v = v_r` of Step 3, satisfies
 `‖f_{x,r}‖_{L^∞(B_r(x))} ≤ A ‖G‖_{L̲²(B_{2r}(x))} + A ‖f‖_{L̲²(B_{2r}(x))}` ((7.22) with (7.24),
 (7.25)) and `‖f - f_{x,r}‖_{L̲²(B_r(x))} ≤ A ‖G‖_{L̲²(B_{2r}(x))}` ((7.23)), where
 `f = lemma76F ρ u g`, `G = lemma76G ρ F` and `A = A(d, Λ, CL)`. -/
@@ -609,11 +608,15 @@ theorem exists_lemma76_approximation (hd : 1 ≤ d) {Λ CL : ℝ} (hΛ : 1 ≤ �
   -- the function `f_{x,r}`
   have hv := hH.add hw
   have hb := h3 a.field ρ hρpos hρ hLip u w g gw hH hw x r Φ hr hr8 hx hΦ hsub3 hdivw hEΦ
-  set fv := lemma76F ρ (fun p => u p + w p) (fun p => g p + gw p)
+  -- `f_{x,r}` as printed: the oscillation part of `f_v` plus the additive term of `u`
+  set fv : Vec d → ℝ := fun y => lemma76F ρ (fun p => u p + w p) (fun p => g p + gw p) y -
+    vectorRms volume (ball 0 1) (fun p => g p + gw p) + vectorRms volume (ball 0 1) g with hfvdef
   have hfv0 : ∀ y, 0 ≤ fv y := fun y =>
-    (vectorRms_nonneg _ _).trans (vectorRms_le_lemma76F (hρpos y))
+    add_nonneg (sub_nonneg.2 (vectorRms_le_lemma76F (hρpos y))) (vectorRms_nonneg _ _)
   have hfvm : AEStronglyMeasurable fv (volume.restrict (ball x r)) :=
-    (lemma76F_aestronglyMeasurable hρpos hρ hv).mono_measure (Measure.restrict_mono hsub7 le_rfl)
+    (((lemma76F_aestronglyMeasurable hρpos hρ hv).sub aestronglyMeasurable_const).add
+      aestronglyMeasurable_const).mono_measure (Measure.restrict_mono hsub7 le_rfl)
+  have hb' : ∀ y ∈ ball x r, ∀ z ∈ ball x (2 * r), fv y ≤ C3 * lemma76F ρ u g z + C3 * Φ := hb
   have hxx : x ∈ ball x (2 * r) := by
     show euclideanNorm (x - x) < 2 * r
     simpa [euclideanNorm, euclideanSq, dot] using h2r
@@ -626,7 +629,7 @@ theorem exists_lemma76_approximation (hd : 1 ≤ d) {Λ CL : ℝ} (hΛ : 1 ≤ �
       exact le_top
     have hz : ∀ z ∈ ball x (2 * r), (fv y - C3 * Φ) / C3 ≤ lemma76F ρ u g z := fun z hz => by
       rw [div_le_iff₀ hC3]
-      have := hb y hy z hz
+      have := hb' y hy z hz
       linarith
     have h1 := (ENNReal.ofReal_le_iff_le_toReal hNFt).1
       (ofReal_le_eLpMeanNormOn_two (volume_ball_ne_zero' x h2r) (volume_ball_ne_top' _ _)
@@ -642,7 +645,7 @@ theorem exists_lemma76_approximation (hd : 1 ≤ d) {Λ CL : ℝ} (hΛ : 1 ≤ �
     refine memLp_top_of_bound hfvm (C3 * lemma76F ρ u g x + C3 * Φ)
       ((ae_restrict_iff' (measurableSet_ball' x r)).2 (Filter.Eventually.of_forall fun y hy => ?_))
     rw [Real.norm_eq_abs, abs_of_nonneg (hfv0 y)]
-    exact hb y hy x hxx
+    exact hb' y hy x hxx
   · -- (7.22) in `L^∞`
     have hle : PDE.eLpMeanNormOn (ball x r) ⊤ fv ≤
         ENNReal.ofReal C3 * NF + ENNReal.ofReal C3 * (ENNReal.ofReal s * NG) :=
@@ -654,8 +657,19 @@ theorem exists_lemma76_approximation (hd : 1 ≤ d) {Λ CL : ℝ} (hΛ : 1 ≤ �
     exact add_le_add (mul_le_mul' (ENNReal.ofReal_le_ofReal hA3s) le_rfl)
       (mul_le_mul' (ENNReal.ofReal_le_ofReal hA3) le_rfl)
   · -- (7.23)
-    have h := h5 ρ u (fun p => u p + w p) g (fun p => g p + gw p) hρpos hρ hH hv x r hr hsub7
-    simp only [sub_add_cancel_left, euclideanSq_neg_76r, vectorRms_neg_76r] at h
+    have hρ1 : ∀ y ∈ ball x r, ρ y ≤ 1 := fun y hy => by
+      have hy' : euclideanNorm (y - x) < r := hy
+      have := (abs_le.1 (hρ y x)).2
+      linarith
+    have h := h5 ρ u (fun p => u p + w p) g (fun p => g p + gw p) hρpos hρ hH hv x r hr hsub7 hρ1
+    simp only [sub_add_cancel_left, euclideanSq_neg_76r] at h
+    -- Step 5: `f - f_{x,r}` is the difference of the oscillation parts
+    have hdiff : (fun y => lemma76F ρ u g y - fv y) = fun y =>
+        (lemma76F ρ u g y - vectorRms volume (ball 0 1) g) -
+          (lemma76F ρ (fun p => u p + w p) (fun p => g p + gw p) y -
+            vectorRms volume (ball 0 1) (fun p => g p + gw p)) :=
+      funext fun y => by simp only [hfvdef]; ring
+    rw [hdiff]
     refine h.trans ?_
     have hS1 : Real.sqrt ((volume.real (ball x r))⁻¹ *
         ∫ y in ball (0 : Vec d) 1, euclideanSq (gw y)) ≤ Φ := by
@@ -665,14 +679,12 @@ theorem exists_lemma76_approximation (hd : 1 ≤ d) {Λ CL : ℝ} (hΛ : 1 ≤ �
           ≤ Real.sqrt ((volume.real (ball x r))⁻¹ * (volume.real (ball x r) * Φ ^ 2)) :=
             Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hEΦ (inv_nonneg.2 hVr.le))
         _ = Φ := by rw [← mul_assoc, inv_mul_cancel₀ hVr.ne', one_mul, Real.sqrt_sq hΦ]
-    have hS2 : vectorRms volume (ball (0 : Vec d) 1) gw ≤ Φ :=
-      vectorRms_le_of_integral_le_76r hw.2.1 hr (by linarith) Subset.rfl hΦ hEΦ
-    calc ENNReal.ofReal (C5 * (Real.sqrt ((volume.real (ball x r))⁻¹ *
-            ∫ y in ball (0 : Vec d) 1, euclideanSq (gw y)) + vectorRms volume (ball 0 1) gw))
+    calc ENNReal.ofReal (C5 * Real.sqrt ((volume.real (ball x r))⁻¹ *
+            ∫ y in ball (0 : Vec d) 1, euclideanSq (gw y)))
         ≤ ENNReal.ofReal (2 * C5) * ENNReal.ofReal Φ := by
           rw [← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 2 * C5)]
           refine ENNReal.ofReal_le_ofReal ?_
-          nlinarith [mul_le_mul_of_nonneg_left hS1 hC5.le, mul_le_mul_of_nonneg_left hS2 hC5.le]
+          nlinarith [mul_le_mul_of_nonneg_left hS1 hC5.le, mul_nonneg hC5.le hΦ]
       _ ≤ ENNReal.ofReal (2 * C5) * (ENNReal.ofReal s * NG) := mul_le_mul' le_rfl hΦG
       _ ≤ ENNReal.ofReal ((C3 + 2 * C5 + 1) * (s + 1)) * NG := by
           rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 2 * C5)]

@@ -6,11 +6,11 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma68c
 Armstrong-Kuusi-Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Chapter 6, Section 6.2, proof of Lemma 6.8, second step.
 
-For `0 < α ≤ β < 1` and `1 ≤ p < ∞` the integral over the far pairs `|x - y| ≥ ε / 4` of
+For `0 < α ≤ β < 1` and `1 ≤ p < ∞` the integral over the far pairs `|x - y| ≥ ε / 2` of
 `|(ζ_ε ∗ g)(x) - (ζ_ε ∗ g)(y)|^p / |x - y|^{d + βp}` is bounded through the splitting
 `ζ_ε ∗ g (x) - ζ_ε ∗ g (y) = (ζ_ε ∗ g - g)(x) + (g(x) - g(y)) + (g - ζ_ε ∗ g)(y)`: the first and the
-last term by the first bound of Lemma 6.8 and the integral of `|x - y|^{-d - βp}` over `|x - y| ≥ ε/4`,
-the middle one by the seminorm of `g` and `|x - y|^{-βp} ≤ (ε/4)^{-(β-α)p} |x - y|^{-αp}`.  Together with
+last term by the first bound of Lemma 6.8 and the integral of `|x - y|^{-d - βp}` over `|x - y| ≥ ε/2`,
+the middle one by the seminorm of `g` and `|x - y|^{-βp} ≤ (ε/2)^{-(β-α)p} |x - y|^{-αp}`.  Together with
 the near pairs (`Lemma68c.lean`) this gives `[ζ_ε ∗ g]_{W^{β,p}(U)} ≤ C ε^{α-β} [g]_{W^{α,p}(U + 3ε □₀)}`.
 -/
 
@@ -75,34 +75,34 @@ private theorem far_integrand_le {P : ℝ} (hP : 1 ≤ P) (θ e : ℝ) (g h : Ve
   · simp only [Set.indicator_of_notMem hq]
     exact zero_le
 
-/-- For a far pair, `|x - y|^{-(d + βP)} ≤ (ε/4)^{-(β-α)P} |x - y|^{-(d + αP)}`. -/
+/-- For a far pair, `|x - y|^{-(d + βP)} ≤ (ε/2)^{-(β-α)P} |x - y|^{-(d + αP)}`. -/
 private theorem far_kernel_le {α β P ε r : ℝ} (hε : 0 < ε) (hαβ : α ≤ β) (hP : 0 ≤ P)
-    (hr : ε / 4 ≤ r) (A : ℝ≥0∞) :
+    (hr : ε / 2 ≤ r) (A : ℝ≥0∞) :
     A * ENNReal.ofReal (r ^ (-((d : ℝ) + β * P))) ≤
-      ENNReal.ofReal ((ε / 4) ^ (-((β - α) * P))) *
+      ENNReal.ofReal ((ε / 2) ^ (-((β - α) * P))) *
         (A * ENNReal.ofReal (r ^ (-((d : ℝ) + α * P)))) := by
-  have hδ : 0 < ε / 4 := by positivity
+  have hδ : 0 < ε / 2 := by positivity
   have hrpos : 0 < r := lt_of_lt_of_le hδ hr
   have e1 : r ^ (-((d : ℝ) + β * P)) = r ^ (-((d : ℝ) + α * P)) * r ^ (-((β - α) * P)) := by
     rw [← Real.rpow_add hrpos]
     congr 1
     ring
-  have e2 : r ^ (-((β - α) * P)) ≤ (ε / 4) ^ (-((β - α) * P)) :=
+  have e2 : r ^ (-((β - α) * P)) ≤ (ε / 2) ^ (-((β - α) * P)) :=
     Real.rpow_le_rpow_of_nonpos hδ hr (by have := mul_nonneg (sub_nonneg.2 hαβ) hP; linarith)
   rw [e1, ENNReal.ofReal_mul (Real.rpow_nonneg hrpos.le _)]
   calc _ ≤ A * (ENNReal.ofReal (r ^ (-((d : ℝ) + α * P))) *
-        ENNReal.ofReal ((ε / 4) ^ (-((β - α) * P)))) :=
+        ENNReal.ofReal ((ε / 2) ^ (-((β - α) * P)))) :=
         enn_mul_le_left (enn_mul_le_left (ENNReal.ofReal_le_ofReal e2) _) _
     _ = _ := by ring
 
 /-- The constants of the first and the last term of the far pairs. -/
 private theorem far_const_one_eq {ε C1 c α β P : ℝ} (hε : 0 < ε) (hC1 : 0 ≤ C1) :
-    (C1 * ε ^ α) ^ P * (c * (ε / 4) ^ (-(β * P))) =
-      (C1 ^ P * c * 4 ^ (β * P)) * ε ^ (P * (α - β)) := by
+    (C1 * ε ^ α) ^ P * (c * (ε / 2) ^ (-(β * P))) =
+      (C1 ^ P * c * 2 ^ (β * P)) * ε ^ (P * (α - β)) := by
   have h1 : (C1 * ε ^ α) ^ P = C1 ^ P * ε ^ (α * P) := by
     rw [Real.mul_rpow hC1 (Real.rpow_nonneg hε.le _), ← Real.rpow_mul hε.le]
-  have h2 : (ε / 4) ^ (-(β * P)) = ε ^ (-(β * P)) * 4 ^ (β * P) := by
-    rw [Real.div_rpow hε.le (by norm_num), Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 4),
+  have h2 : (ε / 2) ^ (-(β * P)) = ε ^ (-(β * P)) * 2 ^ (β * P) := by
+    rw [Real.div_rpow hε.le (by norm_num), Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2),
       div_inv_eq_mul]
   have h3 : ε ^ (α * P) * ε ^ (-(β * P)) = ε ^ (P * (α - β)) := by
     rw [← Real.rpow_add hε]
@@ -113,8 +113,8 @@ private theorem far_const_one_eq {ε C1 c α β P : ℝ} (hε : 0 < ε) (hC1 : 0
 
 /-- The constants of the middle term of the far pairs. -/
 private theorem far_const_two_eq {ε α β P : ℝ} (hε : 0 < ε) :
-    (ε / 4) ^ (-((β - α) * P)) = 4 ^ ((β - α) * P) * ε ^ (P * (α - β)) := by
-  rw [Real.div_rpow hε.le (by norm_num), Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 4),
+    (ε / 2) ^ (-((β - α) * P)) = 2 ^ ((β - α) * P) * ε ^ (P * (α - β)) := by
+  rw [Real.div_rpow hε.le (by norm_num), Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2),
     div_inv_eq_mul, show P * (α - β) = -((β - α) * P) by ring]
   ring
 
@@ -125,7 +125,7 @@ private theorem far_term_one {α β : ℝ} {p : ℝ≥0∞} (hd : 0 < d) (hp : 1
     (hα0 : 0 < α) (hαβ : α ≤ β) (hβ1 : β < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (U : Set (Vec d)), IsOpen U → Bornology.IsBounded U → ∀ ε : ℝ, 0 < ε →
       ∀ g : Vec d → ℝ, MemLp g p (volume.restrict (cubeThickening U (3 * ε))) →
-      ∫⁻ q, (farPairs (ε / 4)).indicator (fun q : Vec d × Vec d =>
+      ∫⁻ q, (farPairs (ε / 2)).indicator (fun q : Vec d × Vec d =>
         ‖g q.1 - mollifierConv ε g q.1‖ₑ ^ p.toReal *
           ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) q
           ∂((volume.restrict U).prod (volume.restrict U)) ≤
@@ -138,42 +138,42 @@ private theorem far_term_one {α β : ℝ} {p : ℝ≥0∞} (hd : 0 < d) (hp : 1
   obtain ⟨C1, hC10, hC1⟩ := exists_eLpNorm_sub_mollifierConv_le (d := d) (α := α) (p := p) hp
     hα0.le hα1.le
   obtain ⟨c, hc, hc'⟩ := exists_lintegral_indicator_far_le hd hβP
-  refine ⟨C1 ^ p.toReal * c * 4 ^ (β * p.toReal), by positivity, ?_⟩
+  refine ⟨C1 ^ p.toReal * c * 2 ^ (β * p.toReal), by positivity, ?_⟩
   intro U hU hUb ε hε g hg
-  have hδ : 0 < ε / 4 := by positivity
+  have hδ : 0 < ε / 2 := by positivity
   set F1 : Vec d × Vec d → ℝ≥0∞ := fun q => ‖g q.1 - mollifierConv ε g q.1‖ₑ ^ p.toReal *
     ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal))) with hF1
-  have hB : ∀ x : Vec d, ∫⁻ y in U, (farPairs (ε / 4)).indicator F1 (x, y) ≤
+  have hB : ∀ x : Vec d, ∫⁻ y in U, (farPairs (ε / 2)).indicator F1 (x, y) ≤
       ‖g x - mollifierConv ε g x‖ₑ ^ p.toReal *
-        ENNReal.ofReal (c * (ε / 4) ^ (-(β * p.toReal))) := by
+        ENNReal.ofReal (c * (ε / 2) ^ (-(β * p.toReal))) := by
     intro x
-    have hind : ∀ y : Vec d, (farPairs (ε / 4)).indicator F1 (x, y) =
+    have hind : ∀ y : Vec d, (farPairs (ε / 2)).indicator F1 (x, y) =
         ‖g x - mollifierConv ε g x‖ₑ ^ p.toReal *
-          {y : Vec d | ε / 4 ≤ euclideanNorm (x - y)}.indicator
+          {y : Vec d | ε / 2 ≤ euclideanNorm (x - y)}.indicator
             (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (-(d : ℝ) - β * p.toReal))) y := by
       intro y
-      by_cases hy : ε / 4 ≤ euclideanNorm (x - y)
-      · rw [Set.indicator_of_mem (show (x, y) ∈ farPairs (ε / 4) from hy),
-          Set.indicator_of_mem (show y ∈ {y : Vec d | ε / 4 ≤ euclideanNorm (x - y)} from hy)]
+      by_cases hy : ε / 2 ≤ euclideanNorm (x - y)
+      · rw [Set.indicator_of_mem (show (x, y) ∈ farPairs (ε / 2) from hy),
+          Set.indicator_of_mem (show y ∈ {y : Vec d | ε / 2 ≤ euclideanNorm (x - y)} from hy)]
         simp only [hF1, neg_add']
-      · rw [Set.indicator_of_notMem (show (x, y) ∉ farPairs (ε / 4) from hy),
-          Set.indicator_of_notMem (show y ∉ {y : Vec d | ε / 4 ≤ euclideanNorm (x - y)} from hy)]
+      · rw [Set.indicator_of_notMem (show (x, y) ∉ farPairs (ε / 2) from hy),
+          Set.indicator_of_notMem (show y ∉ {y : Vec d | ε / 2 ≤ euclideanNorm (x - y)} from hy)]
         simp
     have hmeas : Measurable (fun y : Vec d => ENNReal.ofReal (euclideanNorm (x - y) ^
         (-(d : ℝ) - β * p.toReal))) :=
       ((measurable_euclideanNorm_vec.comp (measurable_const.sub measurable_id)).pow_const
         _).ennreal_ofReal
-    calc ∫⁻ y in U, (farPairs (ε / 4)).indicator F1 (x, y)
+    calc ∫⁻ y in U, (farPairs (ε / 2)).indicator F1 (x, y)
         = ∫⁻ y in U, ‖g x - mollifierConv ε g x‖ₑ ^ p.toReal *
-          {y : Vec d | ε / 4 ≤ euclideanNorm (x - y)}.indicator
+          {y : Vec d | ε / 2 ≤ euclideanNorm (x - y)}.indicator
             (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (-(d : ℝ) - β * p.toReal))) y :=
           lintegral_congr hind
       _ ≤ ∫⁻ y, ‖g x - mollifierConv ε g x‖ₑ ^ p.toReal *
-          {y : Vec d | ε / 4 ≤ euclideanNorm (x - y)}.indicator
+          {y : Vec d | ε / 2 ≤ euclideanNorm (x - y)}.indicator
             (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (-(d : ℝ) - β * p.toReal))) y :=
           setLIntegral_le_lintegral _ _
       _ = ‖g x - mollifierConv ε g x‖ₑ ^ p.toReal *
-          ∫⁻ y, {y : Vec d | ε / 4 ≤ euclideanNorm (x - y)}.indicator
+          ∫⁻ y, {y : Vec d | ε / 2 ≤ euclideanNorm (x - y)}.indicator
             (fun y => ENNReal.ofReal (euclideanNorm (x - y) ^ (-(d : ℝ) - β * p.toReal))) y :=
           lintegral_const_mul _ (hmeas.indicator (measurableSet_far x _))
       _ ≤ _ := enn_mul_le_left (hc' _ hδ x) _
@@ -185,21 +185,21 @@ private theorem far_term_one {α β : ℝ} {p : ℝ≥0∞} (hd : 0 < d) (hp : 1
     rw [← ENNReal.ofReal_rpow_of_nonneg (by positivity) hP0.le, ← ENNReal.mul_rpow_of_nonneg _ _
       hP0.le]
     exact ENNReal.rpow_le_rpow hE hP0.le
-  calc ∫⁻ q, (farPairs (ε / 4)).indicator F1 q ∂((volume.restrict U).prod (volume.restrict U))
-      ≤ ∫⁻ x in U, ∫⁻ y in U, (farPairs (ε / 4)).indicator F1 (x, y) := lintegral_prod_le _
+  calc ∫⁻ q, (farPairs (ε / 2)).indicator F1 q ∂((volume.restrict U).prod (volume.restrict U))
+      ≤ ∫⁻ x in U, ∫⁻ y in U, (farPairs (ε / 2)).indicator F1 (x, y) := lintegral_prod_le _
     _ ≤ ∫⁻ x in U, ‖g x - mollifierConv ε g x‖ₑ ^ p.toReal *
-          ENNReal.ofReal (c * (ε / 4) ^ (-(β * p.toReal))) := lintegral_mono hB
+          ENNReal.ofReal (c * (ε / 2) ^ (-(β * p.toReal))) := lintegral_mono hB
     _ = (∫⁻ x in U, ‖g x - mollifierConv ε g x‖ₑ ^ p.toReal) *
-          ENNReal.ofReal (c * (ε / 4) ^ (-(β * p.toReal))) :=
+          ENNReal.ofReal (c * (ε / 2) ^ (-(β * p.toReal))) :=
         lintegral_mul_const' _ _ ENNReal.ofReal_ne_top
     _ = eLpNorm (fun x => g x - mollifierConv ε g x) p (volume.restrict U) ^ p.toReal *
-          ENNReal.ofReal (c * (ε / 4) ^ (-(β * p.toReal))) := by
+          ENNReal.ofReal (c * (ε / 2) ^ (-(β * p.toReal))) := by
         rw [eLpNorm_toReal_rpow_eq_lintegral hP0
           (aestronglyMeasurable_sub_mollifierConv hU hUb hε hp hg)]
     _ ≤ (ENNReal.ofReal ((C1 * ε ^ α) ^ p.toReal) *
           fractionalSeminormOn α p (cubeThickening U (3 * ε)) g ^ p.toReal) *
-          ENNReal.ofReal (c * (ε / 4) ^ (-(β * p.toReal))) := enn_mul_le_right hE' _
-    _ = ENNReal.ofReal ((C1 * ε ^ α) ^ p.toReal * (c * (ε / 4) ^ (-(β * p.toReal)))) *
+          ENNReal.ofReal (c * (ε / 2) ^ (-(β * p.toReal))) := enn_mul_le_right hE' _
+    _ = ENNReal.ofReal ((C1 * ε ^ α) ^ p.toReal * (c * (ε / 2) ^ (-(β * p.toReal)))) *
           fractionalSeminormOn α p (cubeThickening U (3 * ε)) g ^ p.toReal := by
         rw [ENNReal.ofReal_mul (show 0 ≤ (C1 * ε ^ α) ^ p.toReal by positivity)]
         ring
@@ -208,26 +208,26 @@ private theorem far_term_one {α β : ℝ} {p : ℝ≥0∞} (hd : 0 < d) (hp : 1
 /-- Middle term of the far pairs: the seminorm of `g`. -/
 private theorem far_term_two {α β : ℝ} {p : ℝ≥0∞} (hP0 : 0 < p.toReal) (hαβ : α ≤ β) :
     ∃ C : ℝ, 0 < C ∧ ∀ (U : Set (Vec d)) (ε : ℝ), 0 < ε → ∀ g : Vec d → ℝ,
-      ENNReal.ofReal (1 - β) * ∫⁻ q, (farPairs (ε / 4)).indicator (fun q : Vec d × Vec d =>
+      ENNReal.ofReal (1 - β) * ∫⁻ q, (farPairs (ε / 2)).indicator (fun q : Vec d × Vec d =>
         ‖g q.1 - g q.2‖ₑ ^ p.toReal *
           ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) q
           ∂((volume.restrict U).prod (volume.restrict U)) ≤
         ENNReal.ofReal (C * ε ^ (p.toReal * (α - β))) *
           fractionalSeminormOn α p (cubeThickening U (3 * ε)) g ^ p.toReal := by
-  refine ⟨4 ^ ((β - α) * p.toReal), Real.rpow_pos_of_pos (by norm_num) _, ?_⟩
+  refine ⟨2 ^ ((β - α) * p.toReal), Real.rpow_pos_of_pos (by norm_num) _, ?_⟩
   intro U ε hε g
   have hUV : U ⊆ cubeThickening U (3 * ε) := subset_cubeThickening (by positivity)
-  have hθ : ENNReal.ofReal ((ε / 4) ^ (-((β - α) * p.toReal))) ≠ ⊤ := ENNReal.ofReal_ne_top
+  have hθ : ENNReal.ofReal ((ε / 2) ^ (-((β - α) * p.toReal))) ≠ ⊤ := ENNReal.ofReal_ne_top
   obtain ⟨G, hG⟩ : ∃ G : Vec d × Vec d → ℝ≥0∞, G = fun q => ‖g q.1 - g q.2‖ₑ ^ p.toReal *
       ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + α * p.toReal))) := ⟨_, rfl⟩
-  have hpt : ∀ q : Vec d × Vec d, (farPairs (ε / 4)).indicator (fun q : Vec d × Vec d =>
+  have hpt : ∀ q : Vec d × Vec d, (farPairs (ε / 2)).indicator (fun q : Vec d × Vec d =>
       ‖g q.1 - g q.2‖ₑ ^ p.toReal *
         ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) q ≤
-      ENNReal.ofReal ((ε / 4) ^ (-((β - α) * p.toReal))) * G q := by
+      ENNReal.ofReal ((ε / 2) ^ (-((β - α) * p.toReal))) * G q := by
     intro q
-    by_cases hq : q ∈ farPairs (ε / 4)
+    by_cases hq : q ∈ farPairs (ε / 2)
     · rw [Set.indicator_of_mem hq, hG]
-      exact far_kernel_le hε hαβ hP0.le (show ε / 4 ≤ euclideanNorm (q.1 - q.2) from hq) _
+      exact far_kernel_le hε hαβ hP0.le (show ε / 2 ≤ euclideanNorm (q.1 - q.2) from hq) _
     · rw [Set.indicator_of_notMem hq]
       exact zero_le
   have hGeq : ∀ x y : Vec d, G (x, y) = ENNReal.ofReal (|g x - g y| ^ p.toReal /
@@ -236,28 +236,28 @@ private theorem far_term_two {α β : ℝ} {p : ℝ≥0∞} (hP0 : 0 < p.toReal)
     exact (ofReal_abs_rpow_div_eq (Real.sqrt_nonneg _) hP0.le).symm
   have hM := fractionalSeminormOn_rpow_eq (α := α) hP0 (cubeThickening U (3 * ε)) g
   simp only [← hGeq] at hM
-  calc ENNReal.ofReal (1 - β) * ∫⁻ q, (farPairs (ε / 4)).indicator (fun q : Vec d × Vec d =>
+  calc ENNReal.ofReal (1 - β) * ∫⁻ q, (farPairs (ε / 2)).indicator (fun q : Vec d × Vec d =>
         ‖g q.1 - g q.2‖ₑ ^ p.toReal *
           ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) q
           ∂((volume.restrict U).prod (volume.restrict U))
       ≤ ENNReal.ofReal (1 - β) * ∫⁻ x in U, ∫⁻ y in U, ENNReal.ofReal
-          ((ε / 4) ^ (-((β - α) * p.toReal))) * G (x, y) :=
+          ((ε / 2) ^ (-((β - α) * p.toReal))) * G (x, y) :=
         enn_mul_le_left ((lintegral_prod_le _).trans
           (lintegral_mono fun x => lintegral_mono fun y => hpt (x, y))) _
-    _ = ENNReal.ofReal (1 - β) * (ENNReal.ofReal ((ε / 4) ^ (-((β - α) * p.toReal))) *
+    _ = ENNReal.ofReal (1 - β) * (ENNReal.ofReal ((ε / 2) ^ (-((β - α) * p.toReal))) *
           ∫⁻ x in U, ∫⁻ y in U, G (x, y)) := by
         simp only [lintegral_const_mul' _ _ hθ]
-    _ ≤ ENNReal.ofReal (1 - β) * (ENNReal.ofReal ((ε / 4) ^ (-((β - α) * p.toReal))) *
+    _ ≤ ENNReal.ofReal (1 - β) * (ENNReal.ofReal ((ε / 2) ^ (-((β - α) * p.toReal))) *
           ∫⁻ x in cubeThickening U (3 * ε), ∫⁻ y in cubeThickening U (3 * ε), G (x, y)) :=
         enn_mul_le_left (enn_mul_le_left ((lintegral_mono fun x =>
           lintegral_mono_set hUV).trans (lintegral_mono_set hUV)) _) _
-    _ = ENNReal.ofReal ((ε / 4) ^ (-((β - α) * p.toReal))) * (ENNReal.ofReal (1 - β) *
+    _ = ENNReal.ofReal ((ε / 2) ^ (-((β - α) * p.toReal))) * (ENNReal.ofReal (1 - β) *
           ∫⁻ x in cubeThickening U (3 * ε), ∫⁻ y in cubeThickening U (3 * ε), G (x, y)) := by
         ring
-    _ ≤ ENNReal.ofReal ((ε / 4) ^ (-((β - α) * p.toReal))) * (ENNReal.ofReal (1 - α) *
+    _ ≤ ENNReal.ofReal ((ε / 2) ^ (-((β - α) * p.toReal))) * (ENNReal.ofReal (1 - α) *
           ∫⁻ x in cubeThickening U (3 * ε), ∫⁻ y in cubeThickening U (3 * ε), G (x, y)) := by
         exact enn_mul_le_left (enn_mul_le_right (ENNReal.ofReal_le_ofReal (by linarith)) _) _
-    _ = ENNReal.ofReal ((ε / 4) ^ (-((β - α) * p.toReal))) *
+    _ = ENNReal.ofReal ((ε / 2) ^ (-((β - α) * p.toReal))) *
           fractionalSeminormOn α p (cubeThickening U (3 * ε)) g ^ p.toReal := by rw [hM]
     _ = _ := by rw [far_const_two_eq hε]
 
@@ -289,13 +289,13 @@ private theorem far_combine {M a b : ℝ≥0∞} {cr C1 C2 E β : ℝ} (hcr : 0 
           (enn_mul_le_left ha' _)
     _ = _ := by rw [e1]; ring
 
-/-- **The far pairs, `p < ∞`**: `(1 - β)` times the integral over the pairs with `|x - y| ≥ ε/4` of
+/-- **The far pairs, `p < ∞`**: `(1 - β)` times the integral over the pairs with `|x - y| ≥ ε/2` of
 `|(ζ_ε ∗ g)(x) - (ζ_ε ∗ g)(y)|^p / |x - y|^{d + βp}` is at most `C ε^{p(α-β)} [g]_{W^{α,p}(U + 3ε □₀)}^p`. -/
 theorem exists_lintegral_far_le {α β : ℝ} {p : ℝ≥0∞} (hd : 0 < d) (hp : 1 ≤ p) (hpt : p ≠ ⊤)
     (hα0 : 0 < α) (hαβ : α ≤ β) (hβ1 : β < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (U : Set (Vec d)), IsOpen U → Bornology.IsBounded U → ∀ ε : ℝ, 0 < ε →
       ∀ g : Vec d → ℝ, MemLp g p (volume.restrict (cubeThickening U (3 * ε))) →
-      ENNReal.ofReal (1 - β) * ∫⁻ q, (farPairs (ε / 4)).indicator (fun q : Vec d × Vec d =>
+      ENNReal.ofReal (1 - β) * ∫⁻ q, (farPairs (ε / 2)).indicator (fun q : Vec d × Vec d =>
         ‖mollifierConv ε g q.1 - mollifierConv ε g q.2‖ₑ ^ p.toReal *
           ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) q
           ∂((volume.restrict U).prod (volume.restrict U)) ≤
@@ -315,22 +315,22 @@ theorem exists_lintegral_far_le {α β : ℝ} {p : ℝ≥0∞} (hd : 0 < d) (hp 
   have hgm : AEStronglyMeasurable g (volume.restrict U) :=
     hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hUV le_rfl)
   have hmu := aestronglyMeasurable_sub_mollifierConv hU hUb hε hp hg
-  set F : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 4)).indicator (fun q : Vec d × Vec d =>
+  set F : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 2)).indicator (fun q : Vec d × Vec d =>
     ‖mollifierConv ε g q.1 - mollifierConv ε g q.2‖ₑ ^ p.toReal *
       ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) 
-  set Φ1 : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 4)).indicator (fun q : Vec d × Vec d =>
+  set Φ1 : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 2)).indicator (fun q : Vec d × Vec d =>
     ‖g q.1 - mollifierConv ε g q.1‖ₑ ^ p.toReal *
       ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) with hΦ1
-  set Φ2 : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 4)).indicator (fun q : Vec d × Vec d =>
+  set Φ2 : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 2)).indicator (fun q : Vec d × Vec d =>
     ‖g q.1 - g q.2‖ₑ ^ p.toReal *
       ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) 
-  set Φ3 : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 4)).indicator (fun q : Vec d × Vec d =>
+  set Φ3 : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 2)).indicator (fun q : Vec d × Vec d =>
     ‖g q.2 - mollifierConv ε g q.2‖ₑ ^ p.toReal *
       ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal)))) with hΦ3
   have hpt' : ∀ q, F q ≤ ENNReal.ofReal cr * (ENNReal.ofReal cr * (Φ1 q + Φ2 q) + Φ3 q) := by
     intro q
     rw [← hcr]
-    exact far_integrand_le hP (ε / 4) _ g (mollifierConv ε g) q
+    exact far_integrand_le hP (ε / 2) _ g (mollifierConv ε g) q
   have hΦ3m : AEMeasurable Φ3 ((volume.restrict U).prod (volume.restrict U)) := by
     have h1 : AEStronglyMeasurable (fun q : Vec d × Vec d => g q.2 - mollifierConv ε g q.2)
         ((volume.restrict U).prod (volume.restrict U)) := hmu.comp_snd
@@ -403,8 +403,8 @@ theorem exists_fractionalSeminormOn_le_of_ne_top {α β : ℝ} {p : ℝ≥0∞} 
   set f : Vec d × Vec d → ℝ≥0∞ := fun q => ‖mollifierConv ε g q.1 - mollifierConv ε g q.2‖ₑ ^
     p.toReal * ENNReal.ofReal (euclideanNorm (q.1 - q.2) ^ (-((d : ℝ) + β * p.toReal))) with hf
   set N : Vec d × Vec d → ℝ≥0∞ :=
-    {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 4}.indicator f with hN
-  set F : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 4)).indicator f with hF
+    {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 2}.indicator f with hN
+  set F : Vec d × Vec d → ℝ≥0∞ := (farPairs (ε / 2)).indicator f with hF
   have hfm : AEMeasurable f ((volume.restrict U).prod (volume.restrict U)) := by
     have h1 : AEStronglyMeasurable (fun q : Vec d × Vec d => mollifierConv ε g q.1 -
         mollifierConv ε g q.2) ((volume.restrict U).prod (volume.restrict U)) :=
@@ -416,20 +416,20 @@ theorem exists_fractionalSeminormOn_le_of_ne_top {α β : ℝ} {p : ℝ≥0∞} 
       (measurable_fst.sub measurable_snd)) measurable_const)
   have hNF : ∀ q, f q = N q + F q := by
     intro q
-    by_cases hr : euclideanNorm (q.1 - q.2) < ε / 4
+    by_cases hr : euclideanNorm (q.1 - q.2) < ε / 2
     · have e1 : N q = f q := Set.indicator_of_mem
-        (show q ∈ {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 4} from hr) f
+        (show q ∈ {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 2} from hr) f
       have e2 : F q = 0 := Set.indicator_of_notMem
-        (show q ∉ farPairs (ε / 4) from not_le.2 hr) f
+        (show q ∉ farPairs (ε / 2) from not_le.2 hr) f
       rw [e1, e2, add_zero]
     · have e1 : N q = 0 := Set.indicator_of_notMem
-        (show q ∉ {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 4} from hr) f
-      have e2 : F q = f q := Set.indicator_of_mem (show q ∈ farPairs (ε / 4) from not_lt.1 hr) f
+        (show q ∉ {q : Vec d × Vec d | euclideanNorm (q.1 - q.2) < ε / 2} from hr) f
+      have e2 : F q = f q := Set.indicator_of_mem (show q ∈ farPairs (ε / 2) from not_lt.1 hr) f
       rw [e1, e2, zero_add]
   have hn : ∫⁻ x in U, ∫⁻ y in U, N (x, y) ≤
       ENNReal.ofReal (Cn * ε ^ (p.toReal * (α - β))) *
         fractionalSeminormOn α p (cubeThickening U (3 * ε)) g ^ p.toReal :=
-    hnear U hU ε hε g hg
+    hnear U hU hUb ε hε g hg
   have hfa : ENNReal.ofReal (1 - β) * ∫⁻ q, F q ∂((volume.restrict U).prod (volume.restrict U)) ≤
       ENNReal.ofReal (Cf * ε ^ (p.toReal * (α - β))) *
         fractionalSeminormOn α p (cubeThickening U (3 * ε)) g ^ p.toReal :=

@@ -853,7 +853,13 @@ section Lemma44
 
 variable {P : Measure (CoefficientField d Λ)}
 
-/-- **Lemma 4.4 (basic properties of `J₁`).** Almost surely, for every mask `Ψ` of (4.8):
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+4.4, the printed route ((4.13) by testing with v + tu and t → 0; linearity and (4.14) from the
+first variation; (4.19) at t = 1; (4.22), (4.23); (4.17)-(4.21) from these) is replaced by: a
+finite-dimensional quadratic computation on A_1 = corrected affine functions (almost surely, by
+first-order Liouville); the printed step is correct.
+
+**Lemma 4.4 (basic properties of `J₁`).** Almost surely, for every mask `Ψ` of (4.8):
 a maximizer `v(·, Ψ, p, q) ∈ A₁` exists and is characterized by the first variation (4.13), its
 gradient is unique, (4.14), (4.15), the polarization (4.16), the second variation (4.19) and the
 derivatives (4.20)–(4.21) hold at it, `(p, q) ↦ ∇v(·, Ψ, p, q)` is linear and `J₁` is quadratic,

@@ -16,8 +16,11 @@ field `a`, there are correctors `φ_k, Dφ_k ∈ H¹(□_m)` with `∇·(a(e_k +
 (`exists_generalTwoScaleDeviation_le`). The proof is that of (1.57) (`twoScaleDeviation_le`):
 the normalized norms scale as `‖ε φ(·/ε)‖_{L̲²(ε□_m)} = ε ‖φ‖_{L̲²(□_m)}`
 (`scalarRms_rescaled`) and `‖f(·/ε)‖_{H̲⁻¹(ε□_m)} ≤ ε ‖f‖_{H̲⁻¹(□_m)}`
-(`negativeSobolevOneNorm_comp_inv_smul_le`), the `H̲⁻¹` norm is at most the `Ĥ̲⁻¹` norm, and
-`ε ≤ 3 · 3^{-m}`.
+(`negativeSobolevOneNorm_comp_inv_smul_le`), the `H̲⁻¹` norm is at most `3^d` times the `Ĥ̲⁻¹(□_{m+1})` norm, and
+`ε ≤ 3 · 3^{-m}`. The same correctors also have `E'(ε) ≤ C(d, Λ)`, the analogue of the fact
+`E(m) ≤ C(d, Λ)` used in the proof of Theorem 2.18: the maximizer and its flux are bounded in
+`L̲²(□_m)` by `C J^{1/2} ≤ C`, so `‖φ_k‖_{L̲²(□_m)}` and the flux error in `Ĥ⁻¹(□_{m+1})` are at most
+`C 3^m` (`exists_correctors`), and `ε 3^m ≤ 3`.
 -/
 
 open MeasureTheory Filter Set
@@ -32,62 +35,78 @@ namespace TwoScale
 variable {d : ℕ} {Λ : ℝ}
 
 /-- The real inequality of the bound of `E'(ε)`. -/
-theorem generalTwoScaleDeviation_real_le {ε q C T Y : ℝ} (hε : 0 ≤ ε) (hεq : ε ≤ 3 * q)
-    (hC : 0 ≤ C) (hT : 0 ≤ T) (hY : 0 ≤ Y) :
-    (2 * ε * (C * T + C * Y)) ^ 2 ≤ 72 * C ^ 2 * ((q * T) ^ 2 + (q * Y) ^ 2) := by
+theorem generalTwoScaleDeviation_real_le {ε q C T Y c : ℝ} (hε : 0 ≤ ε) (hεq : ε ≤ 3 * q)
+    (hc : 0 ≤ c) (hC : 0 ≤ C) (hT : 0 ≤ T) (hY : 0 ≤ Y) :
+    (c * ε * (C * T + C * Y)) ^ 2 ≤ 18 * c ^ 2 * C ^ 2 * ((q * T) ^ 2 + (q * Y) ^ 2) := by
   have hB : 0 ≤ C * T + C * Y := by positivity
-  have h1 : 2 * ε * (C * T + C * Y) ≤ 6 * q * (C * T + C * Y) := by
-    nlinarith [mul_le_mul_of_nonneg_right hεq hB]
-  have h0 : 0 ≤ 2 * ε * (C * T + C * Y) := by positivity
-  calc (2 * ε * (C * T + C * Y)) ^ 2 ≤ (6 * q * (C * T + C * Y)) ^ 2 :=
+  have h1 : c * ε * (C * T + C * Y) ≤ 3 * c * q * (C * T + C * Y) := by
+    have h := mul_le_mul_of_nonneg_left hεq hc
+    nlinarith [mul_le_mul_of_nonneg_right h hB]
+  have h0 : 0 ≤ c * ε * (C * T + C * Y) := by positivity
+  calc (c * ε * (C * T + C * Y)) ^ 2 ≤ (3 * c * q * (C * T + C * Y)) ^ 2 :=
         pow_le_pow_left₀ h0 h1 2
-    _ = 36 * C ^ 2 * (q * T + q * Y) ^ 2 := by ring
-    _ ≤ 72 * C ^ 2 * ((q * T) ^ 2 + (q * Y) ^ 2) := by
-        nlinarith [mul_nonneg (sq_nonneg C) (sq_nonneg (q * T - q * Y))]
+    _ = 9 * c ^ 2 * C ^ 2 * (q * T + q * Y) ^ 2 := by ring
+    _ ≤ 18 * c ^ 2 * C ^ 2 * ((q * T) ^ 2 + (q * Y) ^ 2) := by
+        nlinarith [mul_nonneg (mul_nonneg (sq_nonneg c) (sq_nonneg C)) (sq_nonneg (q * T - q * Y))]
 
-/-- One term of `E'(ε)`: if `‖φ‖_{L̲²(□_m)}` and the `Ĥ̲⁻¹(□_m)` norm of the flux error are at
-most `B`, then the term is at most `(2 ε B)²`. -/
+/-- One term of `E'(ε)`: if `‖φ‖_{L̲²(□_m)}` and the `Ĥ̲⁻¹(□_{m+1})` norm of the flux error are at
+most `B`, then the term is at most `((1 + 3^d) ε B)²`; the `H̲⁻¹(□_m)` norm is at most `3^d` times the
+`Ĥ̲⁻¹(□_{m+1})` norm (`negativeSobolevOneNorm_two_zero_le_hat_of_subset`). -/
 theorem generalTwoScaleDeviation_term_le (hd : 0 < d) {a : GeneralCoefficientField d Λ} {A : Mat d}
     {ε : ℝ} (hε : 0 < ε) (k : Fin d) {φ : Vec d → ℝ} {Dφ : Vec d → Vec d} {B : ℝ} (hB : 0 ≤ B)
     (hrms : ENNReal.ofReal (scalarRms volume (triadicCube d (triadicScale ε)) φ) ≤
       ENNReal.ofReal B)
-    (hflux : vectorHatNegativeSobolevNorm (triadicCube d (triadicScale ε))
+    (hflux : vectorHatNegativeSobolevNorm (triadicCube d (triadicScale ε + 1))
         (fun x => (a x).mulVec (unitVector k + Dφ x) - A.mulVec (unitVector k)) ≤
       ENNReal.ofReal B) :
     (ENNReal.ofReal (scalarRms volume (ε • triadicCube d (triadicScale ε))
         (fun x => ε * φ (ε⁻¹ • x))) +
       vectorNegativeSobolevOneNorm 2 (ε • triadicCube d (triadicScale ε))
         (fun x => (a (ε⁻¹ • x)).mulVec (unitVector k + Dφ (ε⁻¹ • x)) -
-          A.mulVec (unitVector k))) ^ 2 ≤ ENNReal.ofReal ((2 * ε * B) ^ 2) := by
+          A.mulVec (unitVector k))) ^ 2 ≤ ENNReal.ofReal (((1 + 3 ^ d) * ε * B) ^ 2) := by
   obtain ⟨T, hT⟩ : ∃ T : Set (Vec d), T = triadicCube d (triadicScale ε) := ⟨_, rfl⟩
-  rw [← hT] at hrms hflux ⊢
+  rw [← hT] at hrms ⊢
   have hT0 : volume T ≠ 0 := by rw [hT]; exact volume_triadicCube_ne_zero d _
   have hTt : volume T ≠ ⊤ := by rw [hT]; exact volume_triadicCube_ne_top d _
   have hR : ENNReal.ofReal (scalarRms volume (ε • T) (fun x => ε * φ (ε⁻¹ • x))) ≤
       ENNReal.ofReal (ε * B) := by
     rw [scalarRms_rescaled hε, ENNReal.ofReal_mul hε.le, ENNReal.ofReal_mul hε.le]
     exact mul_le_mul_right hrms _
+  have hsub : T ⊆ triadicCube d (triadicScale ε + 1) := by
+    rw [hT]; exact triadicCube_subset_triadicCube_succ _
+  have hVm : MeasurableSet (triadicCube d (triadicScale ε + 1)) :=
+    (isOpen_triadicCube _).measurableSet
+  have hratio : (volume (triadicCube d (triadicScale ε + 1))).toReal / (volume T).toReal =
+      3 ^ d := by
+    rw [hT]; exact volume_triadicCube_succ_div _
   have hN : vectorNegativeSobolevOneNorm 2 (ε • T)
       (fun x => (a (ε⁻¹ • x)).mulVec (unitVector k + Dφ (ε⁻¹ • x)) - A.mulVec (unitVector k)) ≤
-        ENNReal.ofReal (ε * B) := by
-    calc _ ≤ ∑ i : Fin d, ENNReal.ofReal ε * hatNegativeSobolevNorm T
-          (fun x => ((a x).mulVec (unitVector k + Dφ x) - A.mulVec (unitVector k)) i) := by
+        ENNReal.ofReal (ε * (3 ^ d * B)) := by
+    calc _ ≤ ∑ i : Fin d, ENNReal.ofReal ε * (ENNReal.ofReal (3 ^ d) *
+          hatNegativeSobolevNorm (triadicCube d (triadicScale ε + 1))
+            (fun x => ((a x).mulVec (unitVector k + Dφ x) - A.mulVec (unitVector k)) i)) := by
           unfold vectorNegativeSobolevOneNorm
           refine Finset.sum_le_sum fun i _ => ?_
-          exact (negativeSobolevOneNorm_comp_inv_smul_le hd hT0 hε
+          refine (negativeSobolevOneNorm_comp_inv_smul_le hd hT0 hε
             (fun x => ((a x).mulVec (unitVector k + Dφ x) - A.mulVec (unitVector k)) i)).trans
-            (mul_le_mul_right
-              (negativeSobolevOneNorm_two_zero_le_hatNegativeSobolevNorm hT0 hTt _) _)
-      _ = ENNReal.ofReal ε * vectorHatNegativeSobolevNorm T
-          (fun x => (a x).mulVec (unitVector k + Dφ x) - A.mulVec (unitVector k)) := by
-          rw [vectorHatNegativeSobolevNorm, Finset.mul_sum]
-      _ ≤ ENNReal.ofReal ε * ENNReal.ofReal B := mul_le_mul_right hflux _
-      _ = ENNReal.ofReal (ε * B) := (ENNReal.ofReal_mul hε.le).symm
-  calc _ ≤ (ENNReal.ofReal (ε * B) + ENNReal.ofReal (ε * B)) ^ 2 :=
+            (mul_le_mul_right ?_ _)
+          rw [← hratio]
+          exact negativeSobolevOneNorm_two_zero_le_hat_of_subset hsub hVm hT0
+            (volume_triadicCube_ne_top d _) _
+      _ = ENNReal.ofReal ε * (ENNReal.ofReal (3 ^ d) *
+          vectorHatNegativeSobolevNorm (triadicCube d (triadicScale ε + 1))
+            (fun x => (a x).mulVec (unitVector k + Dφ x) - A.mulVec (unitVector k))) := by
+          rw [vectorHatNegativeSobolevNorm, Finset.mul_sum, Finset.mul_sum]
+      _ ≤ ENNReal.ofReal ε * (ENNReal.ofReal (3 ^ d) * ENNReal.ofReal B) :=
+          mul_le_mul_right (mul_le_mul_right hflux _) _
+      _ = ENNReal.ofReal (ε * (3 ^ d * B)) := by
+          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hε.le]
+  calc _ ≤ (ENNReal.ofReal (ε * B) + ENNReal.ofReal (ε * (3 ^ d * B))) ^ 2 :=
         pow_le_pow_left₀ (zero_le) (add_le_add hR hN) 2
-    _ = ENNReal.ofReal ((2 * ε * B) ^ 2) := by
+    _ = ENNReal.ofReal (((1 + 3 ^ d) * ε * B) ^ 2) := by
         have h0 : 0 ≤ ε * B := mul_nonneg hε.le hB
-        rw [← ENNReal.ofReal_add h0 h0, ← ENNReal.ofReal_pow (add_nonneg h0 h0)]
+        have h1 : 0 ≤ ε * (3 ^ d * B) := by positivity
+        rw [← ENNReal.ofReal_add h0 h1, ← ENNReal.ofReal_pow (add_nonneg h0 h1)]
         congr 1
         ring
 
@@ -110,7 +129,8 @@ is `C` such that for every law `P`, every `ā` and every scale `m` there is a ra
 `E'(ε) ≤ C (3^{-2mα(d-s)} + (3^{-m} Y(a))²)`. The random variable depends on the scale only, so
 that countably many of them can be summed over the scales. -/
 theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
-    ∃ α : ℝ, 0 < α ∧ α ≤ 1 / d ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
+    ∃ α : ℝ, 0 < α ∧ α ≤ 1 / d ∧ ∃ CE : ℝ, 0 ≤ CE ∧
+      ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
       ∀ P : Measure (GeneralCoefficientField d Λ), GeneralLawHypotheses P →
       ∀ abar : Mat d, IsEffectiveMatrix P abar → ∀ m : ℕ,
       ∃ Y : GeneralCoefficientField d Λ → ℝ,
@@ -122,19 +142,62 @@ theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
               (fun x => (a x).mulVec (unitVector k + Dφ k x)) (fun _ => 0)) ∧
             generalTwoScaleDeviation a abar ε φ Dφ ≤
               ENNReal.ofReal (C * (((3 : ℝ) ^ triadicScale ε)⁻¹ ^ (2 * α * ((d : ℝ) - s)) +
-                (((3 : ℝ) ^ triadicScale ε)⁻¹ * Y a) ^ 2)) := by
+                (((3 : ℝ) ^ triadicScale ε)⁻¹ * Y a) ^ 2)) ∧
+            generalTwoScaleDeviation a abar ε φ Dφ ≤ ENNReal.ofReal CE := by
   have hd0 : 0 < d := by omega
-  obtain ⟨α, hα0, hα1, hmain⟩ := exists_correctors (Λ := Λ) hd
-  refine ⟨α, hα0, hα1, fun s hs hsd => ?_⟩
+  obtain ⟨α, hα0, hα1, Cd, hCd, hmain⟩ := exists_correctors (Λ := Λ) hd
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 1 + 3 ^ d := ⟨_, rfl⟩
+  have hc0 : 0 ≤ c := by rw [hc]; positivity
+  refine ⟨α, hα0, hα1, 9 * d * c ^ 2 * Cd ^ 2, by positivity, fun s hs hsd => ?_⟩
   obtain ⟨C₀, hC₀, h⟩ := hmain s hs hsd
-  have hdC : (0 : ℝ) ≤ 72 * d * C₀ ^ 2 := by positivity
-  refine ⟨C₀ + 72 * d * C₀ ^ 2, by positivity, fun P hP abar hrep m => ?_⟩
+  have hdC : (0 : ℝ) ≤ 18 * d * c ^ 2 * C₀ ^ 2 := by positivity
+  refine ⟨C₀ + 18 * d * c ^ 2 * C₀ ^ 2, by positivity, fun P hP abar hrep m => ?_⟩
   obtain ⟨Y, hY, hY0, hex⟩ := h P hP abar hrep m
   refine ⟨Y, hY.mono_scale (mul_le_mul_of_nonneg_right (by linarith) (by positivity)), hY0,
     fun a ε hε hε1 hεm => ?_⟩
   subst hεm
-  choose φ Dφ hH1 hdiv _ hflux hrms using hex a
-  refine ⟨φ, Dφ, hH1, hdiv, ?_⟩
+  -- the correctors live on `□_{m+1}`; `E'(ε)` uses them on `□_m`
+  choose φ Dφ hH1 hdiv _ hflux hrms hdetf hdetr using hex a
+  have hsubm := triadicCube_subset_triadicCube_succ (d := d) (triadicScale ε)
+  -- `E'(ε) ≤ C(d, Λ)`: `‖φ_k‖_{L̲²(□_m)}` and the flux error in `Ĥ⁻¹(□_{m+1})` are at most
+  -- `C 3^m`, and `ε ≤ 3 · 3^{-m}`
+  have hε3 : ε * (3 : ℝ) ^ triadicScale ε ≤ 3 := by
+    have h3 : ((3 : ℝ) ^ triadicScale ε)⁻¹ * (3 : ℝ) ^ triadicScale ε = 1 :=
+      inv_mul_cancel₀ (by positivity)
+    calc ε * (3 : ℝ) ^ triadicScale ε
+        ≤ 3 * ((3 : ℝ) ^ triadicScale ε)⁻¹ * (3 : ℝ) ^ triadicScale ε :=
+          mul_le_mul_of_nonneg_right (three_pow_triadicScale_bounds hε hε1).2.le (by positivity)
+      _ = 3 := by rw [mul_assoc, h3, mul_one]
+  have hEc : generalTwoScaleDeviation a abar ε φ Dφ ≤ ENNReal.ofReal (9 * d * c ^ 2 * Cd ^ 2) := by
+    have hterm : ∀ k, (ENNReal.ofReal (scalarRms volume (ε • triadicCube d (triadicScale ε))
+          (fun x => ε * φ k (ε⁻¹ • x))) +
+        vectorNegativeSobolevOneNorm 2 (ε • triadicCube d (triadicScale ε))
+          (fun x => (a (ε⁻¹ • x)).mulVec (unitVector k + Dφ k (ε⁻¹ • x)) -
+            abar.mulVec (unitVector k))) ^ 2 ≤ ENNReal.ofReal (9 * c ^ 2 * Cd ^ 2) := fun k => by
+      have hB : (0 : ℝ) ≤ Cd * (3 : ℝ) ^ triadicScale ε := mul_nonneg hCd (by positivity)
+      refine (generalTwoScaleDeviation_term_le hd0 hε k hB (hdetr k)
+        (le_add_self.trans (hdetf k))).trans (ENNReal.ofReal_le_ofReal ?_)
+      rw [← hc]
+      have h0 : 0 ≤ c * ε * (Cd * (3 : ℝ) ^ triadicScale ε) :=
+        mul_nonneg (mul_nonneg hc0 hε.le) hB
+      have h6 : c * ε * (Cd * (3 : ℝ) ^ triadicScale ε) ≤ 3 * c * Cd := by
+        calc c * ε * (Cd * (3 : ℝ) ^ triadicScale ε)
+            = c * Cd * (ε * (3 : ℝ) ^ triadicScale ε) := by ring
+          _ ≤ c * Cd * 3 := mul_le_mul_of_nonneg_left hε3 (mul_nonneg hc0 hCd)
+          _ = 3 * c * Cd := by ring
+      calc (c * ε * (Cd * (3 : ℝ) ^ triadicScale ε)) ^ 2 ≤ (3 * c * Cd) ^ 2 :=
+            pow_le_pow_left₀ h0 h6 2
+        _ = 9 * c ^ 2 * Cd ^ 2 := by ring
+    unfold generalTwoScaleDeviation
+    calc _ ≤ ∑ _k : Fin d, ENNReal.ofReal (9 * c ^ 2 * Cd ^ 2) :=
+          Finset.sum_le_sum fun k _ => hterm k
+      _ = ENNReal.ofReal (9 * d * c ^ 2 * Cd ^ 2) := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+            ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg d)]
+          congr 1
+          ring
+  refine ⟨φ, Dφ, fun k => (hH1 k).mono hsubm, fun k => hasWeakDivergence_mono hsubm (hdiv k),
+    ?_, hEc⟩
   obtain ⟨m, hm⟩ : ∃ m : ℕ, m = triadicScale ε := ⟨_, rfl⟩
   rw [← hm] at hflux hrms ⊢
   obtain ⟨x, hx⟩ : ∃ x : ℝ, x = α * ((d : ℝ) - s) := ⟨_, rfl⟩
@@ -161,11 +224,12 @@ theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
       vectorNegativeSobolevOneNorm 2 (ε • triadicCube d m)
         (fun x => (a (ε⁻¹ • x)).mulVec (unitVector k + Dφ k (ε⁻¹ • x)) -
           abar.mulVec (unitVector k))) ^ 2 ≤
-      ENNReal.ofReal (72 * C₀ ^ 2 * (q ^ (2 * α * ((d : ℝ) - s)) + (q * Y a) ^ 2)) := fun k => by
+      ENNReal.ofReal (18 * c ^ 2 * C₀ ^ 2 * (q ^ (2 * α * ((d : ℝ) - s)) + (q * Y a) ^ 2)) :=
+        fun k => by
     subst hm
     have hBdef : (0 : ℝ) ≤ C₀ * T + C₀ * Y a := by
       have := hY0 a; positivity
-    have h1 : vectorHatNegativeSobolevNorm (triadicCube d (triadicScale ε))
+    have h1 : vectorHatNegativeSobolevNorm (triadicCube d (triadicScale ε + 1))
         (fun x => (a x).mulVec (unitVector k + Dφ k x) - abar.mulVec (unitVector k)) ≤
         ENNReal.ofReal (C₀ * T + C₀ * Y a) := by
       have h := hflux k
@@ -178,14 +242,14 @@ theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
       exact h
     refine (generalTwoScaleDeviation_term_le hd0 hε k hBdef h2 h1).trans
       (ENNReal.ofReal_le_ofReal ?_)
-    rw [← hqT2]
-    exact generalTwoScaleDeviation_real_le hε.le hεq hC₀.le hT0.le (hY0 a)
+    rw [← hqT2, ← hc]
+    exact generalTwoScaleDeviation_real_le hε.le hεq hc0 hC₀.le hT0.le (hY0 a)
   unfold generalTwoScaleDeviation
   rw [← hm]
   rw [← hq]
-  calc _ ≤ ∑ _k : Fin d, ENNReal.ofReal (72 * C₀ ^ 2 *
+  calc _ ≤ ∑ _k : Fin d, ENNReal.ofReal (18 * c ^ 2 * C₀ ^ 2 *
           (q ^ (2 * α * ((d : ℝ) - s)) + (q * Y a) ^ 2)) := Finset.sum_le_sum fun k _ => hterm k
-    _ = ENNReal.ofReal (72 * d * C₀ ^ 2 *
+    _ = ENNReal.ofReal (18 * d * c ^ 2 * C₀ ^ 2 *
           (q ^ (2 * α * ((d : ℝ) - s)) + (q * Y a) ^ 2)) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
           ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg d)]

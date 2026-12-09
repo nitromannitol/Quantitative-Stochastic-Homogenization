@@ -27,18 +27,8 @@ variable {d : ℕ}
 /-- The normalized `L²(U)` norm of an `L²(U)` function is its root mean square. -/
 theorem eLpMeanNormOn_two_eq_ofReal_scalarRms {U : Set (Vec d)} (hU0 : volume U ≠ 0)
     {w : Vec d → ℝ} (hw : MemLp w 2 (volume.restrict U)) :
-    PDE.eLpMeanNormOn U 2 w = ENNReal.ofReal (scalarRms volume U w) := by
-  set μ := PDE.normalizedVolumeOn U with hμ
-  have hmem : MemLp w 2 μ := hw.smul_measure (ENNReal.inv_ne_top.mpr hU0)
-  have havg : ⨍ x in U, w x ^ 2 ∂volume = ∫ x, w x ^ 2 ∂μ := by
-    rw [hμ, PDE.integral_normalizedVolumeOn_eq_integralAverage, PDE.integralAverage,
-      setAverage_eq, smul_eq_mul, measureReal_def]
-  rw [PDE.eLpMeanNormOn, ← hμ, hmem.eLpNorm_eq_integral_rpow_norm two_ne_zero
-    ENNReal.ofNat_ne_top, scalarRms, havg, Real.sqrt_eq_rpow, ENNReal.toReal_ofNat, ← one_div]
-  congr 2
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-  change ‖w x‖ ^ (2 : ℝ) = w x ^ 2
-  rw [Real.rpow_two, Real.norm_eq_abs, sq_abs]
+    PDE.eLpMeanNormOn U 2 w = ENNReal.ofReal (scalarRms volume U w) :=
+  eLpMeanNormOn_two_eq_ofReal_sqrt hU0 hw
 
 /-- **Corollary C.3** on a ball `B_r(z)`, for `d ≥ 2`: under the assumptions of Lemma C.2,
 `‖∇u‖_{L̲²(B_{r/2}(z))} ≤ C (‖∇u‖_{L̲^{2_*}(B_r(z))} + ‖h‖_{H̲^{-1}(B_r(z))})`, `2_* = 2d/(d+2)`. -/

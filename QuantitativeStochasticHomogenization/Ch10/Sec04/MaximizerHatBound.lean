@@ -1,6 +1,8 @@
 import QuantitativeStochasticHomogenization.Ch10.Sec04.Statements
 import QuantitativeStochasticHomogenization.Ch10.Sec04.CoarseDeviation
 import QuantitativeStochasticHomogenization.Ch10.Sec04.FluxCellAverages
+import QuantitativeStochasticHomogenization.Ch02.Sec03.HatNormAlgebra
+import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleDeviationBound
 
 /-!
 # Section 10.4: the deterministic `Ĥ⁻¹` bound of a maximizer
@@ -14,14 +16,23 @@ maximizer `S = S(·, □_m, X, X*)`,
 K₁ (1 + 3^m E₁₀(m)^{1/2}) + K₂ 3^m (|A(□_m) - Ā| + |A*(□_m)⁻¹ - Ā⁻¹|)^{1/2}`
 (`blockHat_responseMaximizer_le`).
 
-The proof applies the multiscale Poincaré inequality (Proposition 1.12, in the form of its
-hypothesis `HatPoincare`) to the two blocks of `S - S(X, X*)` and of `AS - Ā S(X, X*)` without
-squaring: the sum `Σ_k 3^k (scale deviation at scale k)^{1/2}` is then bounded by
-`3^m E₁₀(m)^{1/2}`. The squared averages over the cells of the partition are bounded by
-`sum_euclideanSq_vectorAverage_pair_le` and `sum_euclideanSq_vectorAverage_blockFluxField_pair_le`
-through the subadditivity defect, which is bounded by the quadratic form (10.41) of `J`, and by the
-distances of the cell matrices to `Ā`. Only the existence of `Ā` (`effectiveBlockMatrix_holds`),
-its symmetry and the invertibility of `Ā` (`isUnit_det_effective`) are used.
+The proof is that of Theorem 2.17 (`vectorHat_defectMaximizer_le`), in block form:
+* the block Proposition 1.10 for `S(·, □_m, Y, 0)`: the multiscale Poincaré inequality (Proposition
+  1.12, in the form of its hypothesis `HatPoincare`) applied to the two blocks of `S - S(Y, 0)` and of
+  `AS - Ā S(Y, 0)` without squaring, the cell averages of Lemma 10.10, bounded through the
+  subadditivity defect by the quadratic form (10.41) of `J` and by the distances of the cell matrices
+  to `Ā`, and the sum `Σ_k 3^k (scale deviation at scale k)^{1/2} ≤ 3^m E₁₀(m)^{1/2}`
+  (`hatNegativeBlockNorm_effectiveMeanVec_le`, `hatNegativeBlockNorm_flux_le` with `X* = 0`);
+* the block (2.18): the maximizer is linear in `(X, X*)`, so that
+  `S(·, X, X*) = S(·, X, 0) + S(·, Ā⁻¹X*, X*) - S(·, Ā⁻¹X*, 0)` (`responseMaximizer_ae_eq_split`;
+  `Ā⁻¹X*` need not lie in `B₁`, so the last two maximizers are taken at `k⁻¹(Ā⁻¹X*, X*)` and
+  multiplied by `k`);
+* the block (2.19): `3^{-m}‖S(·, Ā⁻¹X*, X*)‖_{Ĥ̲⁻¹(□_m)} ≤ C ‖S‖_{L̲²(□_m)} ≤ C J(□_m, Ā⁻¹X*, X*)^{1/2}`,
+  and the same for the flux (`hatNegativeBlockNorm_zero_le`), with
+  `J(□_m, Ā⁻¹X*, X*) ≤ ½ (|A(□_m) - Ā| + |A*(□_m)⁻¹ - Ā⁻¹|)` by (10.41), since `J` computed with `Ā`
+  vanishes at `(Ā⁻¹X*, X*)` (`blockJ_le_of_blockMatVecMul_effective`).
+Only the existence of `Ā` (`effectiveBlockMatrix_holds`), its symmetry and the invertibility of `Ā`
+(`isUnit_det_effective`) are used.
 -/
 
 open MeasureTheory
@@ -848,7 +859,202 @@ theorem hatNegativeBlockNorm_flux_le {P : Measure (GeneralCoefficientField d Λ)
     (hsum.trans (mul_le_mul_of_nonneg_left (add_le_add hE1 le_rfl) (Real.sqrt_nonneg _))))
     (by positivity)
 
+/-! ## The split (2.18) and the bound (2.19) for blocks -/
+
+/-- **The block (2.18)**: the maximizer is linear in `(X, X*)`. For `c ≠ 0` and every `Y`,
+`S(·, X, X*) = S(·, X, 0) + c⁻¹ (S(·, cY, cX*) - S(·, cY, 0))` almost everywhere. -/
+theorem responseMaximizer_ae_eq_split (a : GeneralCoefficientField d Λ) (D : Domain d)
+    {X Xs Y : BlockVec d} {c : ℝ} (hc : c ≠ 0) {S₁ S₂ T₁ T₂ U₁ U₂ V₁ V₂ : Vec d → Vec d}
+    (hS : a.IsResponseMaximizer D X.1 X.2 Xs.1 Xs.2 S₁ S₂)
+    (hT : a.IsResponseMaximizer D X.1 X.2 0 0 T₁ T₂)
+    (hU : a.IsResponseMaximizer D (c • Y).1 (c • Y).2 (c • Xs).1 (c • Xs).2 U₁ U₂)
+    (hV : a.IsResponseMaximizer D (c • Y).1 (c • Y).2 0 0 V₁ V₂) :
+    ∀ᵐ x ∂(volume.restrict (D : Set (Vec d))),
+      S₁ x = T₁ x + c⁻¹ • (U₁ x - V₁ x) ∧ S₂ x = T₂ x + c⁻¹ • (U₂ x - V₂ x) := by
+  have th := _root_.Homogenization.Book.Ch02.doubledResponseTheory D (a.toCGCoeffOn D)
+  have hS' := (a.isResponseMaximizer_iff D _ _ _ _ _ _).1 hS
+  have hT' := (a.isResponseMaximizer_iff D _ _ _ _ _ _).1 hT
+  have hU' := (a.isResponseMaximizer_iff D _ _ _ _ _ _).1 hU
+  have hV' := (a.isResponseMaximizer_iff D _ _ _ _ _ _).1 hV
+  obtain ⟨W₂, hW₂⟩ := th.maximizer_exists Y Xs
+  obtain ⟨W₃, hW₃⟩ := th.maximizer_exists Y 0
+  obtain ⟨Z, hZ⟩ := th.maximizer_exists ((-1 : ℝ) • Y) ((-1 : ℝ) • (0 : BlockVec d))
+  obtain ⟨M, hM⟩ := th.maximizer_exists (X + Y) (0 + Xs)
+  have hV'' : _root_.Homogenization.Book.Ch02.IsDoubledResponseMaximizer D (a.toCGCoeffOn D)
+      (c • Y) (c • (0 : BlockVec d)) ⟨V₁, V₂⟩ := by
+    rw [smul_zero]
+    exact hV'
+  have hS'' : _root_.Homogenization.Book.Ch02.IsDoubledResponseMaximizer D (a.toCGCoeffOn D)
+      ((X + Y) + (-1 : ℝ) • Y) ((0 + Xs) + (-1 : ℝ) • (0 : BlockVec d)) ⟨S₁, S₂⟩ := by
+    rw [neg_one_smul, add_neg_cancel_right, smul_zero, add_zero, zero_add]
+    exact hS'
+  have e1 := th.maximizer_smul_sameAE c Y Xs _ W₂ hU' hW₂
+  have e2 := th.maximizer_smul_sameAE c Y 0 _ W₃ hV'' hW₃
+  have e3 := th.maximizer_smul_sameAE (-1) Y 0 Z W₃ hZ hW₃
+  have e4 := th.maximizer_add_sameAE X 0 Y Xs M _ W₂ hM hT' hW₂
+  have e5 := th.maximizer_add_sameAE (X + Y) (0 + Xs) ((-1 : ℝ) • Y) ((-1 : ℝ) • (0 : BlockVec d))
+    _ M Z hS'' hM hZ
+  filter_upwards [e1.1, e1.2, e2.1, e2.2, e3.1, e3.2, e4.1, e4.2, e5.1, e5.2] with x
+    h1 h1' h2 h2' h3 h3' h4 h4' h5 h5'
+  have k1 : U₁ x = c • W₂.potential x := h1
+  have k1' : U₂ x = c • W₂.flux x := h1'
+  have k2 : V₁ x = c • W₃.potential x := h2
+  have k2' : V₂ x = c • W₃.flux x := h2'
+  have k3 : Z.potential x = (-1 : ℝ) • W₃.potential x := h3
+  have k3' : Z.flux x = (-1 : ℝ) • W₃.flux x := h3'
+  have k4 : M.potential x = T₁ x + W₂.potential x := h4
+  have k4' : M.flux x = T₂ x + W₂.flux x := h4'
+  have k5 : S₁ x = M.potential x + Z.potential x := h5
+  have k5' : S₂ x = M.flux x + Z.flux x := h5'
+  refine ⟨?_, ?_⟩
+  · rw [k5, k4, k3, k1, k2, ← smul_sub, smul_smul, inv_mul_cancel₀ hc, one_smul, neg_one_smul,
+      sub_eq_add_neg, add_assoc]
+  · rw [k5', k4', k3', k1', k2', ← smul_sub, smul_smul, inv_mul_cancel₀ hc, one_smul,
+      neg_one_smul, sub_eq_add_neg, add_assoc]
+
+/-- `J(D, Y, X*) ≤ ½ (|A(D) - Ā| + |A*(D)⁻¹ - Ā⁻¹|)` when `ĀY = X*`, by (10.41): `J(Y, X*)`
+computed with `Ā` in place of `A(D)` vanishes. -/
+theorem blockJ_le_of_blockMatVecMul_effective {P : Measure (GeneralCoefficientField d Λ)}
+    (hP : GeneralLawHypotheses P) (a : GeneralCoefficientField d Λ) (D : Domain d)
+    {Y Xs : BlockVec d} (hY : Y ∈ blockUnitBall d) (hXs : Xs ∈ blockUnitBall d)
+    (hrel : blockMatVecMul (blockMatInv (effectiveBlockMatrix P)) Xs = Y) :
+    a.blockJ D Y Xs ≤ (1 / 2 : ℝ) * blockCoarseDist P D a := by
+  have hY1 : blockVecDot Y Y < 1 := mem_blockUnitBall_iff.mp hY
+  have hXs1 : blockVecDot Xs Xs < 1 := mem_blockUnitBall_iff.mp hXs
+  have h0 := blockVecDot_nonneg Y
+  have h0s := blockVecDot_nonneg Xs
+  have huv : blockVecDot Y Y * blockVecDot Y Y ≤ 1 ^ 2 := by nlinarith
+  have huvs : blockVecDot Xs Xs * blockVecDot Xs Xs ≤ 1 ^ 2 := by nlinarith
+  have t1 := abs_blockVecDot_sub_le (a.coarseMatrix D) (effectiveBlockMatrix P) Y Y (c := 1)
+    zero_le_one huv
+  have t3 := abs_blockVecDot_sub_le (a.coarseStarInv D) (blockMatInv (effectiveBlockMatrix P))
+    Xs Xs (c := 1) zero_le_one huvs
+  have e1 : blockMatVecMul (effectiveBlockMatrix P) Y = Xs := by
+    rw [← hrel, blockMatVecMul_blockMatInv_blockMatVecMul (isUnit_det_effective hP)]
+  rw [e1] at t1
+  rw [hrel] at t3
+  have hcomm := blockVecDot_comm Xs Y
+  rw [a.blockJ_eq_blockQuad D]
+  unfold blockCoarseDist
+  rw [abs_le] at t1 t3
+  linarith [t1.1, t1.2, t3.1, t3.2]
+
+/-- `|□_m|^{1/d} = 3^m`. -/
+theorem toReal_volume_triadicCube_rpow_inv_dim [NeZero d] (m : ℕ) :
+    (volume (triadicCube d m)).toReal ^ ((1 : ℝ) / d) = (3 : ℝ) ^ m := by
+  rw [← measureReal_def, volumeReal_triadicCube, one_div]
+  exact Real.pow_rpow_inv_natCast (by positivity) (NeZero.ne d)
+
+/-- **The block (2.19)**: `‖G‖_{Ĥ̲⁻¹(□_m)} ≤ 2d 3^m ‖G‖_{L̲²(□_m)}` for the two blocks of a
+field. -/
+theorem hatNegativeBlockNorm_zero_le [NeZero d] (m : ℕ) {G₁ G₂ : Vec d → Vec d}
+    (h₁ : MemLp G₁ 2 (volume.restrict (triadicCube d m)))
+    (h₂ : MemLp G₂ 2 (volume.restrict (triadicCube d m))) {B : ℝ}
+    (hB : ⨍ x in triadicCube d m, (euclideanSq (G₁ x) + euclideanSq (G₂ x)) ≤ B) :
+    hatNegativeBlockNorm (triadicCube d m) G₁ G₂ 0 ≤
+      ENNReal.ofReal (2 * d * ((3 : ℝ) ^ m * √B)) := by
+  have hQ0 := volume_triadicCube_ne_zero d m
+  have hQ := volume_triadicCube_ne_top d m
+  have hi := (integrable_euclideanSq_of_memLp h₁).add (integrable_euclideanSq_of_memLp h₂)
+  have hcomp : ∀ G : Vec d → Vec d, MemLp G 2 (volume.restrict (triadicCube d m)) →
+      (∀ x, euclideanSq (G x) ≤ euclideanSq (G₁ x) + euclideanSq (G₂ x)) → ∀ j : Fin d,
+      hatNegativeSobolevNorm (triadicCube d m) (fun x => G x j) ≤
+        ENNReal.ofReal ((3 : ℝ) ^ m * √B) := by
+    intro G hG hle j
+    refine (hatNegativeSobolevNorm_le_rms hQ0 hQ (hG.eval j)).trans
+      (ENNReal.ofReal_le_ofReal ?_)
+    rw [toReal_volume_triadicCube_rpow_inv_dim]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    show √(⨍ x in triadicCube d m, (G x j) ^ 2) ≤ √B
+    refine Real.sqrt_le_sqrt ((setAverage_mono_of_integrableOn (hG.eval j).integrable_sq hi
+      fun x => ?_).trans hB)
+    refine le_trans ?_ (hle x)
+    unfold euclideanSq dot
+    rw [sq]
+    exact Finset.single_le_sum (f := fun i => G x i * G x i) (fun i _ => mul_self_nonneg _)
+      (Finset.mem_univ j)
+  have e1 : (fun x => G₁ x - (0 : BlockVec d).1) = G₁ := funext fun x => by simp
+  have e2 : (fun x => G₂ x - (0 : BlockVec d).2) = G₂ := funext fun x => by simp
+  unfold hatNegativeBlockNorm
+  rw [e1, e2]
+  unfold vectorHatNegativeSobolevNorm
+  refine (add_le_add (Finset.sum_le_sum fun j _ => hcomp G₁ h₁
+      (fun x => le_add_of_nonneg_right (euclideanSq_nonneg _)) j)
+    (Finset.sum_le_sum fun j _ => hcomp G₂ h₂
+      (fun x => le_add_of_nonneg_left (euclideanSq_nonneg _)) j)).trans (le_of_eq ?_)
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _),
+    ← ENNReal.ofReal_add (by positivity) (by positivity)]
+  congr 1
+  ring
+
+/-- `‖f + k (g - h)‖_{Ĥ̲⁻¹(U)} ≤ ‖f‖ + k (‖g‖ + ‖h‖)` for `k ≥ 0`. -/
+theorem hatNegativeSobolevNorm_add_mul_sub_le {U : Set (Vec d)} {f g h : Vec d → ℝ} {k : ℝ}
+    (hk : 0 ≤ k) (hf : MemLp f 2 (volume.restrict U)) (hg : MemLp g 2 (volume.restrict U))
+    (hh : MemLp h 2 (volume.restrict U)) :
+    hatNegativeSobolevNorm U (fun x => f x + k * (g x - h x)) ≤
+      hatNegativeSobolevNorm U f +
+        ENNReal.ofReal k * (hatNegativeSobolevNorm U g + hatNegativeSobolevNorm U h) := by
+  have hgh : MemLp (fun x => g x - h x) 2 (volume.restrict U) := hg.sub hh
+  refine (hatNegativeSobolevNorm_add_le hf (hgh.const_mul k)).trans (add_le_add le_rfl ?_)
+  refine (TwoScale.hatNegativeSobolevNorm_const_mul_le U k _).trans ?_
+  rw [abs_of_nonneg hk]
+  refine mul_le_mul' le_rfl ?_
+  refine (hatNegativeSobolevNorm_congr_ae (f' := fun x => g x + -h x)
+    (Filter.Eventually.of_forall fun x => sub_eq_add_neg (g x) (h x))).trans_le ?_
+  refine (hatNegativeSobolevNorm_add_le (h := fun x => -h x) hg hh.neg).trans_eq ?_
+  rw [hatNegativeSobolevNorm_neg]
+
+/-- The `Ĥ̲⁻¹` norm of a block field split as in (2.18). -/
+theorem hatNegativeBlockNorm_le_of_ae_eq_split {U : Set (Vec d)} (hU : volume U ≠ ⊤)
+    {S₁ S₂ T₁ T₂ U₁ U₂ V₁ V₂ : Vec d → Vec d} {cS cT cU cV : BlockVec d} {k : ℝ} (hk : 0 ≤ k)
+    (hT₁ : MemLp T₁ 2 (volume.restrict U)) (hT₂ : MemLp T₂ 2 (volume.restrict U))
+    (hU₁ : MemLp U₁ 2 (volume.restrict U)) (hU₂ : MemLp U₂ 2 (volume.restrict U))
+    (hV₁ : MemLp V₁ 2 (volume.restrict U)) (hV₂ : MemLp V₂ 2 (volume.restrict U))
+    (hS : ∀ᵐ x ∂(volume.restrict U),
+      S₁ x = T₁ x + k • (U₁ x - V₁ x) ∧ S₂ x = T₂ x + k • (U₂ x - V₂ x))
+    (hc : cS = cT + k • (cU - cV)) :
+    hatNegativeBlockNorm U S₁ S₂ cS ≤ hatNegativeBlockNorm U T₁ T₂ cT +
+      ENNReal.ofReal k * (hatNegativeBlockNorm U U₁ U₂ cU + hatNegativeBlockNorm U V₁ V₂ cV) := by
+  have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hU
+  have hcomp : ∀ {S T W Z : Vec d → Vec d} {s t w z : Vec d},
+      MemLp T 2 (volume.restrict U) → MemLp W 2 (volume.restrict U) →
+      MemLp Z 2 (volume.restrict U) → s = t + k • (w - z) →
+      (∀ᵐ x ∂(volume.restrict U), S x = T x + k • (W x - Z x)) →
+      vectorHatNegativeSobolevNorm U (fun x => S x - s) ≤
+        vectorHatNegativeSobolevNorm U (fun x => T x - t) + ENNReal.ofReal k *
+          (vectorHatNegativeSobolevNorm U (fun x => W x - w) +
+            vectorHatNegativeSobolevNorm U (fun x => Z x - z)) := by
+    intro S T W Z s t w z hT hW hZ hs hSx
+    unfold vectorHatNegativeSobolevNorm
+    rw [← Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun j _ => ?_
+    have hae : (fun x => (S x - s) j) =ᵐ[volume.restrict U]
+        fun x => (T x - t) j + k * ((W x - w) j - (Z x - z) j) :=
+      hSx.mono fun x hx => by
+        show (S x - s) j = (T x - t) j + k * ((W x - w) j - (Z x - z) j)
+        rw [hx, hs]
+        simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        ring
+    refine (hatNegativeSobolevNorm_congr_ae hae).trans_le ?_
+    exact hatNegativeSobolevNorm_add_mul_sub_le hk ((hT.sub (memLp_const t)).eval j)
+      ((hW.sub (memLp_const w)).eval j) ((hZ.sub (memLp_const z)).eval j)
+  have h1 := hcomp (S := S₁) (s := cS.1) (t := cT.1) (w := cU.1) (z := cV.1) hT₁ hU₁ hV₁
+    (by rw [hc]; rfl) (hS.mono fun x hx => hx.1)
+  have h2 := hcomp (S := S₂) (s := cS.2) (t := cT.2) (w := cU.2) (z := cV.2) hT₂ hU₂ hV₂
+    (by rw [hc]; rfl) (hS.mono fun x hx => hx.2)
+  unfold hatNegativeBlockNorm
+  refine (add_le_add h1 h2).trans (le_of_eq ?_)
+  ring
+
 /-! ## The deterministic bound -/
+
+/-- `a + k (u + b)` in `ℝ≥0∞`. -/
+theorem ofReal_add_mul_add_eq {a k u b : ℝ} (ha : 0 ≤ a) (hk : 0 ≤ k) (hu : 0 ≤ u) (hb : 0 ≤ b) :
+    ENNReal.ofReal a + ENNReal.ofReal k * (ENNReal.ofReal u + ENNReal.ofReal b) =
+      ENNReal.ofReal (a + k * (u + b)) := by
+  rw [← ENNReal.ofReal_add hu hb, ← ENNReal.ofReal_mul hk,
+    ← ENNReal.ofReal_add ha (by positivity)]
 
 /-- **The deterministic bound behind (10.62)**, the block analogue of (2.67): there are
 `K₁, K₂ > 0` depending on `(d, Λ)` only such that for every law `P` satisfying (0.10)-(0.11),
@@ -892,35 +1098,185 @@ theorem blockHat_responseMaximizer_le (d : ℕ) (Λ : ℝ) :
   obtain ⟨R₀, hR₀⟩ : ∃ R : ℝ,
       R = 2 * C₁ * Real.sqrt (d : ℝ) * (Real.sqrt AS + Real.sqrt AF) := ⟨_, rfl⟩
   have hR₀0 : 0 ≤ R₀ := by rw [hR₀]; positivity
-  refine ⟨R₀ + L + 1, L + 1, by positivity, by positivity,
+  obtain ⟨k, hk⟩ : ∃ k : ℝ, k = Ce + 1 := ⟨_, rfl⟩
+  have hk0 : 0 < k := by rw [hk]; linarith
+  obtain ⟨M₂, hM₂⟩ : ∃ M : ℝ,
+      M = 2 * d * (√(blockBoundConst Λ) + √(fluxBoundConst Λ)) := ⟨_, rfl⟩
+  have hM₂0 : 0 ≤ M₂ := by rw [hM₂]; positivity
+  refine ⟨(1 + k) * (R₀ + L) + 1, (1 + k) * L + k * M₂ + 1, by positivity, by positivity,
     fun P hP m a X hX Xs hXs S₁ S₂ hS => ?_⟩
   obtain ⟨hEA, hEI⟩ := hE P hP
-  have hNS := hatNegativeBlockNorm_effectiveMeanVec_le (P := P) hC₁ h112' hEI hB0 (hB P hP)
-    m a hX hXs hS
-  have hNF := hatNegativeBlockNorm_flux_le hP hC₁ h112' hEA hEI hB0 (hB P hP) m a hX hXs hS
-  rw [← hAS, ← hG] at hNS
-  rw [← hAF, ← hG] at hNF
-  refine (add_le_add hNS hNF).trans ?_
+  have hM0 : ∀ M : BlockMat d, blockMatVecMul M 0 = 0 := fun M => by
+    simpa using blockMatVecMul_smul M 0 0
+  -- `Y = Ā⁻¹X*`, scaled by `k⁻¹` into `B₁`
+  obtain ⟨Y, hY⟩ : ∃ Y : BlockVec d,
+      Y = blockMatVecMul (blockMatInv (effectiveBlockMatrix P)) Xs := ⟨_, rfl⟩
+  have hki : k⁻¹ ≠ 0 := inv_ne_zero hk0.ne'
+  have hki0 : 0 < k⁻¹ := inv_pos.mpr hk0
+  have hki1 : k⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by rw [hk]; linarith)
+  have hXs1 : blockVecDot Xs Xs < 1 := mem_blockUnitBall_iff.mp hXs
+  have hXs0 := blockVecDot_nonneg Xs
+  have h0B : (0 : BlockVec d) ∈ blockUnitBall d :=
+    mem_blockUnitBall_iff.mpr (by rw [blockVecDot_zero_left]; exact one_pos)
+  have hcY : k⁻¹ • Y ∈ blockUnitBall d := by
+    rw [mem_blockUnitBall_iff, blockVecDot_smul_left, blockVecDot_smul_right, hY]
+    have h1 := hEI Xs
+    have hkC : k⁻¹ * Ce < 1 := by
+      rw [← div_eq_inv_mul, div_lt_one hk0, hk]
+      linarith
+    have i1 : k⁻¹ * (k⁻¹ * blockVecDot (blockMatVecMul (blockMatInv (effectiveBlockMatrix P)) Xs)
+        (blockMatVecMul (blockMatInv (effectiveBlockMatrix P)) Xs)) ≤
+        k⁻¹ * (k⁻¹ * (Ce ^ 2 * blockVecDot Xs Xs)) := by gcongr
+    have i2 : k⁻¹ * (k⁻¹ * (Ce ^ 2 * blockVecDot Xs Xs)) = (k⁻¹ * Ce) ^ 2 * blockVecDot Xs Xs := by
+      ring
+    have i3 : (k⁻¹ * Ce) ^ 2 * blockVecDot Xs Xs ≤ (k⁻¹ * Ce) ^ 2 :=
+      mul_le_of_le_one_right (sq_nonneg _) hXs1.le
+    have i4 : (k⁻¹ * Ce) ^ 2 < 1 := by nlinarith [mul_pos hki0 hCe0]
+    linarith
+  have hcXs : k⁻¹ • Xs ∈ blockUnitBall d := by
+    rw [mem_blockUnitBall_iff, blockVecDot_smul_left, blockVecDot_smul_right]
+    have i1 : k⁻¹ * blockVecDot Xs Xs ≤ blockVecDot Xs Xs := mul_le_of_le_one_left hXs0 hki1
+    have i2 : k⁻¹ * (k⁻¹ * blockVecDot Xs Xs) ≤ k⁻¹ * blockVecDot Xs Xs :=
+      mul_le_of_le_one_left (by positivity) hki1
+    linarith
+  -- the three maximizers of the split (2.18)
+  obtain ⟨T₁, T₂, hT⟩ := a.exists_isResponseMaximizer (triadicCubeDomain d m) X.1 X.2 0 0
+  obtain ⟨U₁, U₂, hU⟩ := a.exists_isResponseMaximizer (triadicCubeDomain d m) (k⁻¹ • Y).1
+    (k⁻¹ • Y).2
+    (k⁻¹ • Xs).1 (k⁻¹ • Xs).2
+  obtain ⟨V₁, V₂, hV⟩ := a.exists_isResponseMaximizer (triadicCubeDomain d m) (k⁻¹ • Y).1
+    (k⁻¹ • Y).2 0 0
+  have hsplit := responseMaximizer_ae_eq_split a (triadicCubeDomain d m) hki hS hT hU hV
+  rw [inv_inv] at hsplit
+  have hT' : a.IsResponseMaximizer (triadicCube d m) X.1 X.2 (0 : BlockVec d).1
+      (0 : BlockVec d).2 T₁ T₂ := hT
+  have hV' : a.IsResponseMaximizer (triadicCube d m) (k⁻¹ • Y).1 (k⁻¹ • Y).2 (0 : BlockVec d).1
+      (0 : BlockVec d).2 V₁ V₂ := hV
+  have hU' : a.IsResponseMaximizer (triadicCube d m) (k⁻¹ • Y).1 (k⁻¹ • Y).2 (k⁻¹ • Xs).1
+      (k⁻¹ • Xs).2 U₁ U₂ := hU
+  have hQ := volume_triadicCube_ne_top d m
+  have mT₁ : MemLp T₁ 2 (volume.restrict (triadicCube d m)) := hT'.1.1.1
+  have mT₂ : MemLp T₂ 2 (volume.restrict (triadicCube d m)) := hT'.1.2.1.1
+  have mU₁ : MemLp U₁ 2 (volume.restrict (triadicCube d m)) := hU'.1.1.1
+  have mU₂ : MemLp U₂ 2 (volume.restrict (triadicCube d m)) := hU'.1.2.1.1
+  have mV₁ : MemLp V₁ 2 (volume.restrict (triadicCube d m)) := hV'.1.1.1
+  have mV₂ : MemLp V₂ 2 (volume.restrict (triadicCube d m)) := hV'.1.2.1.1
+  have mF : ∀ {W₁ W₂ : Vec d → Vec d}, MemLp W₁ 2 (volume.restrict (triadicCube d m)) →
+      MemLp W₂ 2 (volume.restrict (triadicCube d m)) →
+      MemLp (fun x => (blockFluxField a (triadicCubeDomain d m) W₁ W₂ x).1) 2
+          (volume.restrict (triadicCube d m)) ∧
+        MemLp (fun x => (blockFluxField a (triadicCubeDomain d m) W₁ W₂ x).2) 2
+          (volume.restrict (triadicCube d m)) :=
+    fun h₁ h₂ => ⟨memLp_pi_iff.mpr fun i =>
+        memLp_blockFluxField_fst a (triadicCubeDomain d m) hQ h₁ h₂ i,
+      memLp_pi_iff.mpr fun i => memLp_blockFluxField_snd a (triadicCubeDomain d m) hQ h₁ h₂ i⟩
+  -- the means
+  have hcS : effectiveMeanVec P X Xs = effectiveMeanVec P X 0 +
+      k • (0 - effectiveMeanVec P (k⁻¹ • Y) 0) := by
+    unfold effectiveMeanVec
+    rw [hM0, ← hY, zero_sub, zero_sub, zero_sub, neg_neg, smul_smul, mul_inv_cancel₀ hk0.ne',
+      one_smul]
+    abel
+  have hcF : blockMatVecMul (effectiveBlockMatrix P) (effectiveMeanVec P X Xs) =
+      blockMatVecMul (effectiveBlockMatrix P) (effectiveMeanVec P X 0) +
+        k • (0 - blockMatVecMul (effectiveBlockMatrix P) (effectiveMeanVec P (k⁻¹ • Y) 0)) := by
+    rw [hcS, blockMatVecMul_add, blockMatVecMul_smul, blockMatVecMul_sub_blockVec, hM0]
+  -- the split of the fields and of the fluxes
+  have hsplitF : ∀ᵐ x ∂(volume.restrict (triadicCube d m)),
+      (blockFluxField a (triadicCubeDomain d m) S₁ S₂ x).1 =
+          (blockFluxField a (triadicCubeDomain d m) T₁ T₂ x).1 +
+            k • ((blockFluxField a (triadicCubeDomain d m) U₁ U₂ x).1 -
+              (blockFluxField a (triadicCubeDomain d m) V₁ V₂ x).1) ∧
+        (blockFluxField a (triadicCubeDomain d m) S₁ S₂ x).2 =
+          (blockFluxField a (triadicCubeDomain d m) T₁ T₂ x).2 +
+            k • ((blockFluxField a (triadicCubeDomain d m) U₁ U₂ x).2 -
+              (blockFluxField a (triadicCubeDomain d m) V₁ V₂ x).2) := by
+    filter_upwards [hsplit] with x hx
+    have e : ((S₁ x, S₂ x) : BlockVec d) = (T₁ x, T₂ x) + k • ((U₁ x, U₂ x) - (V₁ x, V₂ x)) := by
+      rw [hx.1, hx.2]
+      rfl
+    have e' : blockFluxField a (triadicCubeDomain d m) S₁ S₂ x =
+        blockFluxField a (triadicCubeDomain d m) T₁ T₂ x +
+          k • (blockFluxField a (triadicCubeDomain d m) U₁ U₂ x -
+            blockFluxField a (triadicCubeDomain d m) V₁ V₂ x) := by
+      unfold blockFluxField
+      rw [e, blockMatVecMul_add, blockMatVecMul_smul, blockMatVecMul_sub_blockVec]
+    rw [e']
+    exact ⟨rfl, rfl⟩
+  have hNS := hatNegativeBlockNorm_le_of_ae_eq_split hQ hk0.le mT₁ mT₂ mU₁ mU₂ mV₁ mV₂ hsplit
+    (cU := 0) hcS
+  have hNF := hatNegativeBlockNorm_le_of_ae_eq_split hQ hk0.le (mF mT₁ mT₂).1 (mF mT₁ mT₂).2
+    (mF mU₁ mU₂).1 (mF mU₁ mU₂).2 (mF mV₁ mV₂).1 (mF mV₁ mV₂).2 hsplitF (cU := 0) hcF
+  -- block Proposition 1.10 for `S(·, X, 0)` and `S(·, k⁻¹Y, 0)`
+  have hT1 := hatNegativeBlockNorm_effectiveMeanVec_le (P := P) hC₁ h112' hEI hB0 (hB P hP)
+    m a hX h0B hT'
+  have hT2 := hatNegativeBlockNorm_flux_le hP hC₁ h112' hEA hEI hB0 (hB P hP) m a hX h0B hT'
+  have hV1 := hatNegativeBlockNorm_effectiveMeanVec_le (P := P) hC₁ h112' hEI hB0 (hB P hP)
+    m a hcY h0B hV'
+  have hV2 := hatNegativeBlockNorm_flux_le hP hC₁ h112' hEA hEI hB0 (hB P hP) m a hcY h0B hV'
+  rw [← hAS, ← hG] at hT1 hV1
+  rw [← hAF, ← hG] at hT2 hV2
+  -- the block (2.19) for `S(·, k⁻¹Y, k⁻¹X*)`, with `J ≤ ½ blockCoarseDist` by (10.41)
+  have hJ : a.blockJ (triadicCube d m) (k⁻¹ • Y) (k⁻¹ • Xs) ≤
+      (1 / 2 : ℝ) * blockCoarseDist P (triadicCubeDomain d m) a :=
+    blockJ_le_of_blockMatVecMul_effective hP a (triadicCubeDomain d m) hcY hcXs
+      (by rw [blockMatVecMul_smul, hY])
+  have hdist0 := blockCoarseDist_nonneg P (triadicCubeDomain d m) a
+  have hU1 := hatNegativeBlockNorm_zero_le m mU₁ mU₂
+    (B := blockBoundConst Λ * blockCoarseDist P (triadicCubeDomain d m) a)
+    ((setAverage_euclideanSq_pair_le_blockJ a m hU').trans (by nlinarith))
+  have hU2 := hatNegativeBlockNorm_zero_le m (mF mU₁ mU₂).1 (mF mU₁ mU₂).2
+    (B := fluxBoundConst Λ * blockCoarseDist P (triadicCubeDomain d m) a)
+    ((setAverage_euclideanSq_blockFluxField_le a (triadicCubeDomain d m) m hU').trans
+      (by nlinarith))
+  -- the sum
   obtain ⟨t1, ht1⟩ : ∃ t : ℝ, t = (3 : ℝ) ^ m * Real.sqrt (blockCoarseDeviation P m a) :=
     ⟨_, rfl⟩
   obtain ⟨t2, ht2⟩ : ∃ t : ℝ,
       t = (3 : ℝ) ^ m * Real.sqrt (blockCoarseDist P (triadicCubeDomain d m) a) := ⟨_, rfl⟩
   have ht10 : 0 ≤ t1 := by rw [ht1]; positivity
   have ht20 : 0 ≤ t2 := by rw [ht2]; positivity
-  rw [← ht1, ← ht2]
-  have hsq := Real.sqrt_nonneg (3 * G)
-  have hd0 : 0 ≤ 2 * C₁ * Real.sqrt (d : ℝ) := by positivity
-  have hpos : ∀ y : ℝ, 0 ≤ y → 0 ≤ 2 * C₁ * Real.sqrt (d : ℝ) *
-      (y + Real.sqrt (3 * G) * (t1 + t2)) := fun y hy =>
-    mul_nonneg hd0 (add_nonneg hy (mul_nonneg hsq (add_nonneg ht10 ht20)))
-  rw [← ENNReal.ofReal_add (hpos _ (Real.sqrt_nonneg _)) (hpos _ (Real.sqrt_nonneg _))]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have e : 2 * C₁ * Real.sqrt (d : ℝ) * (Real.sqrt AS + Real.sqrt (3 * G) * (t1 + t2)) +
-      2 * C₁ * Real.sqrt (d : ℝ) * (Real.sqrt AF + Real.sqrt (3 * G) * (t1 + t2)) =
-      R₀ + L * (t1 + t2) := by
-    rw [hR₀, hL]
+  have eU1 : (3 : ℝ) ^ m * √(blockBoundConst Λ * blockCoarseDist P (triadicCubeDomain d m) a) =
+      √(blockBoundConst Λ) * t2 := by
+    rw [Real.sqrt_mul hCb.le, ht2]
     ring
-  rw [e]
-  nlinarith [mul_nonneg hR₀0 ht10]
+  have eU2 : (3 : ℝ) ^ m * √(fluxBoundConst Λ * blockCoarseDist P (triadicCubeDomain d m) a) =
+      √(fluxBoundConst Λ) * t2 := by
+    rw [Real.sqrt_mul hK.le, ht2]
+    ring
+  rw [eU1] at hU1
+  rw [eU2] at hU2
+  rw [← ht1, ← ht2] at hT1 hT2 hV1 hV2
+  obtain ⟨aS, haS⟩ : ∃ x : ℝ, x = 2 * C₁ * Real.sqrt (d : ℝ) *
+      (Real.sqrt AS + Real.sqrt (3 * G) * (t1 + t2)) := ⟨_, rfl⟩
+  obtain ⟨aF, haF⟩ : ∃ x : ℝ, x = 2 * C₁ * Real.sqrt (d : ℝ) *
+      (Real.sqrt AF + Real.sqrt (3 * G) * (t1 + t2)) := ⟨_, rfl⟩
+  rw [← haS] at hT1 hV1
+  rw [← haF] at hT2 hV2
+  have haS0 : 0 ≤ aS := by rw [haS]; positivity
+  have haF0 : 0 ≤ aF := by rw [haF]; positivity
+  have huS0 : 0 ≤ 2 * d * (√(blockBoundConst Λ) * t2) := by positivity
+  have huF0 : 0 ≤ 2 * d * (√(fluxBoundConst Λ) * t2) := by positivity
+  rw [← ht1, ← ht2]
+  refine (add_le_add hNS hNF).trans ?_
+  refine (add_le_add (add_le_add hT1 (mul_le_mul' le_rfl (add_le_add hU1 hV1)))
+    (add_le_add hT2 (mul_le_mul' le_rfl (add_le_add hU2 hV2)))).trans ?_
+  rw [ofReal_add_mul_add_eq haS0 hk0.le huS0 haS0, ofReal_add_mul_add_eq haF0 hk0.le huF0 haF0,
+    ← ENNReal.ofReal_add (by positivity) (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have e : aS + aF = R₀ + L * (t1 + t2) := by
+    rw [haS, haF, hR₀, hL]
+    ring
+  have eM : 2 * d * (√(blockBoundConst Λ) * t2) + 2 * d * (√(fluxBoundConst Λ) * t2) =
+      M₂ * t2 := by
+    rw [hM₂]
+    ring
+  have eL : aS + k * (2 * d * (√(blockBoundConst Λ) * t2) + aS) +
+      (aF + k * (2 * d * (√(fluxBoundConst Λ) * t2) + aF)) = (1 + k) * (aS + aF) +
+        k * (2 * d * (√(blockBoundConst Λ) * t2) + 2 * d * (√(fluxBoundConst Λ) * t2)) := by
+    ring
+  rw [eL, e, eM]
+  have h1k : 0 ≤ 1 + k := by linarith
+  nlinarith [mul_nonneg h1k (mul_nonneg hR₀0 ht10), mul_nonneg h1k hL0, mul_nonneg h1k hR₀0]
 
 end QSH

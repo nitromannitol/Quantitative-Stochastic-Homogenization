@@ -19,14 +19,15 @@ The proof is the book's. With `G = ε⁻¹ g` and `η = εA + δ`, the good-λ i
 `K = 16 · 8^d (2 (M/2)^{2-q} A^q + 6 η²)`. The choice of `M` (large, as `p < q`) and then of `ε`
 and `δ₀` (small) makes `K (4M)^{p-2} ≤ 1/2`, so that Lemma C.6 bounds `Ψ(1/2)`, and the monotone
 convergence theorem removes the truncation `m`. As in the proof of Lemma C.4, the truncated
-quantity is `∫ f² (|f| ∧ m)^{p-2}`, which the display after (7.9) writes as `‖f_m‖^p_{L^p}`.
+quantity is `∫ f² (|f| ∧ m)^{p-2}`, which the display after (7.9) writes as `‖f_m‖^p_{L^p}`
+(errata E-c, E-f).
 
 The book states the hypotheses (7.6) and (7.7) for `x ∈ B_{1/2}` and `r ∈ (0, 1/4)`, while its
 proof applies them at the stopping balls `B_{5 r_x}(x)` with centers `x ∈ B_s`, `s` up to `1`. The
 statement proved here (`lemma_7_2_ball`) takes them on every ball `B_r(x)` with `r < R/2` and
 `B_{2r}(x) ⊆ B_R`, for every radius `R > 0`, with the conclusion on `B_{R/2}`; this is the form used in the proof
 of Proposition 7.3. With `R = 1/2` the hypotheses of the book's statement suffice, and give the
-conclusion on `B_{1/4}` (`lemma_7_2`).
+conclusion on `B_{1/4}` (`lemma_7_2`) (erratum E-a).
 -/
 
 open MeasureTheory Filter Topology Set
@@ -108,35 +109,47 @@ theorem cz_gterm {B : Set (Vec d)} {N ε c : ℝ} (hN : 0 ≤ N) (hε : 0 < ε) 
         have hmeas : Measurable fun x => ‖g x‖ₑ ^ (2 + ε) := hgm.enorm.pow_const _
         rw [lintegral_const_mul _ hmeas, ← mul_assoc, ← ENNReal.ofReal_mul hc]
 
-/-- **The integrated good-λ inequality (7.9) before absorption.** With
+/-- ROUTE DEVIATION (erratum E-c, E-f): the absorbed quantity `Ψ` in place of `‖f_m‖^p_{L^p}`
+(AKM 17317-17361).
+
+**The integrated good-λ inequality (7.9) before absorption.** With
 `Ψ(σ) = ∫_{B_{σR}} f² (|f| ∧ m)^ε`, `ε = p - 2`, and
-`λ₀ = (128/(t - s))^{d/2} (‖f‖_{L̲²(B_R)} + ‖G‖_{L̲²(B_R)})`,
+`λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})` as printed,
 `Ψ(s) ≤ (M λ₀)^ε ∫_{B_{sR}} f² + K (4M)^ε (Ψ(t) + ∫_{B_{tR}} |G|^{2+ε})`. -/
 theorem cz_step {R s t q A η M ε m : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s < t)
     (ht : t ≤ 1) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η) (hM : 1 ≤ M) (hε : 0 < ε) (hm : 0 < m)
     {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
-    (hfint : IntegrableOn f (ball 0 R))
+    (hf2 : MemLp f 2 (volume.restrict (ball 0 R))) (hG2 : MemLp G 2 (volume.restrict (ball 0 R)))
     (happrox : ∀ (z : Vec d) (ρ : ℝ), 0 < ρ → 2 * ρ < R → ball z (2 * ρ) ⊆ ball 0 R →
       ∃ h : Vec d → ℝ, Measurable h ∧
         PDE.eLpMeanNormOn (ball z ρ) (ENNReal.ofReal q) h ≤ ENNReal.ofReal A *
           (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G + PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f) ∧
         PDE.eLpMeanNormOn (ball z ρ) 2 (f - h) ≤ ENNReal.ofReal η *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G + PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f))
-    (hfin : ENNReal.ofReal ((128 / (t - s)) ^ ((d : ℝ) / 2)) *
-        (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 G) ≠ ⊤) :
+          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G + PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f)) :
     ∫⁻ x in ball 0 (s * R), ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε) ≤
       (∫⁻ x in ball 0 (s * R), ‖f x‖ₑ ^ (2 : ℝ)) *
-          ENNReal.ofReal ((M * (ENNReal.ofReal ((128 / (t - s)) ^ ((d : ℝ) / 2)) *
-            (PDE.eLpMeanNormOn (ball 0 R) 2 f +
-              PDE.eLpMeanNormOn (ball 0 R) 2 G)).toReal) ^ ε) +
+          ENNReal.ofReal ((M * (ENNReal.ofReal (8 ^ d * (t - s) ^ (-((d : ℝ) / 2))) *
+            (PDE.eLpMeanNormOn (ball 0 (t * R)) 2 f +
+              PDE.eLpMeanNormOn (ball 0 (t * R)) 2 G)).toReal) ^ ε) +
         ENNReal.ofReal (16 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
             (4 * M) ^ ε) *
           (∫⁻ x in ball 0 (t * R), ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε)) +
         ENNReal.ofReal (16 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
             (4 * M) ^ ε) *
           ∫⁻ x in ball 0 (t * R), ‖G x‖ₑ ^ (2 + ε) := by
-  set lam₀ := ENNReal.ofReal ((128 / (t - s)) ^ ((d : ℝ) / 2)) *
-    (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 G) with hlam₀
+  have htR : 0 < t * R := mul_pos (hs.trans hst) hR
+  have hsubtR : ball (0 : Vec d) (t * R) ⊆ ball 0 R := ball_subset_ball_of_norm (by
+    rw [sub_self, show euclideanNorm (0 : Vec d) = 0 by simp [euclideanNorm, euclideanSq, dot]]
+    nlinarith)
+  have hf2t : MemLp f 2 (volume.restrict (ball 0 (t * R))) :=
+    hf2.mono_measure (Measure.restrict_mono hsubtR le_rfl)
+  have hG2t : MemLp G 2 (volume.restrict (ball 0 (t * R))) :=
+    hG2.mono_measure (Measure.restrict_mono hsubtR le_rfl)
+  set lam₀ := ENNReal.ofReal (8 ^ d * (t - s) ^ (-((d : ℝ) / 2))) *
+    (PDE.eLpMeanNormOn (ball 0 (t * R)) 2 f + PDE.eLpMeanNormOn (ball 0 (t * R)) 2 G) with hlam₀
+  have hfin : lam₀ ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr
+    ⟨eLpMeanNormOn_ne_top (volume_ball_ne_zero' 0 htR) hf2t,
+      eLpMeanNormOn_ne_top (volume_ball_ne_zero' 0 htR) hG2t⟩)
   set K : ℝ := 16 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) with hK
   have hK0 : 0 ≤ K := by positivity
   have hM0 : 0 < M := by linarith
@@ -200,7 +213,7 @@ theorem cz_step {R s t q A η M ε m : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s <
         rw [hl, lt_div_iff₀ hM0]
         have : M * lam₀.toReal < τ := hτ
         linarith
-      have h10 := cz_goodLambda hR hs hst ht hq hA hη hM hlpos hfm hGm hfint happrox hl₀
+      have h10 := cz_goodLambda hR hs hst ht hq hA hη hM hlpos hfm hGm hf2t hG2t happrox hl₀
       rw [hset2, hset3] at h10
       rw [hset]
       calc (∫⁻ x in ball 0 (s * R) ∩ {x | M * l < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) *
@@ -320,8 +333,47 @@ theorem eLpMeanNormOn_const_smul (U : Set (Vec d)) (r : ℝ≥0∞) {c : ℝ} (h
     PDE.eLpMeanNormOn U r (c • k) = ENNReal.ofReal c * PDE.eLpMeanNormOn U r k := by
   rw [PDE.eLpMeanNormOn, PDE.eLpMeanNormOn, eLpNorm_const_smul, Real.enorm_eq_ofReal hc]
 
+/-- The printed `λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})` is at most
+`(128/(t - s))^{d/2} (‖f‖_{L̲²(B_R)} + ‖G‖_{L̲²(B_R)})` for `1/2 ≤ t ≤ 1`. -/
+theorem cz_printed_lambda0_le {R s t : ℝ} (hR : 0 < R) (hst : s < t) (ht2 : 1 / 2 ≤ t)
+    (ht : t ≤ 1) (f G : Vec d → ℝ) (hfm : Measurable f) (hGm : Measurable G) :
+    ENNReal.ofReal (8 ^ d * (t - s) ^ (-((d : ℝ) / 2))) *
+        (PDE.eLpMeanNormOn (ball 0 (t * R)) 2 f + PDE.eLpMeanNormOn (ball 0 (t * R)) 2 G) ≤
+      ENNReal.ofReal ((128 / (t - s)) ^ ((d : ℝ) / 2)) *
+        (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 G) := by
+  have hts : 0 < t - s := by linarith
+  have htR : 0 < t * R := mul_pos (by linarith) hR
+  have hsubtR : ball (0 : Vec d) (t * R) ⊆ ball 0 R := ball_subset_ball_of_norm (by
+    rw [sub_zero, show euclideanNorm (0 : Vec d) = 0 by simp [euclideanNorm, euclideanSq, dot]]
+    nlinarith)
+  have hNt : ∀ h : Vec d → ℝ, Measurable h → PDE.eLpMeanNormOn (ball 0 (t * R)) 2 h ≤
+      ENNReal.ofReal (2 ^ ((d : ℝ) / 2)) * PDE.eLpMeanNormOn (ball 0 R) 2 h := by
+    intro h hm
+    refine (eLpMeanNormOn_ball_le htR hR hsubtR hm).trans ?_
+    gcongr
+    rw [div_le_iff₀ htR]
+    nlinarith
+  have h128 : (128 / (t - s)) ^ ((d : ℝ) / 2) =
+      8 ^ d * (t - s) ^ (-((d : ℝ) / 2)) * 2 ^ ((d : ℝ) / 2) := by
+    rw [← sixtyFour_div_rpow_eq hts, ← Real.mul_rpow (by positivity) (by norm_num)]
+    congr 1
+    ring
+  calc _ ≤ ENNReal.ofReal (8 ^ d * (t - s) ^ (-((d : ℝ) / 2))) *
+        (ENNReal.ofReal (2 ^ ((d : ℝ) / 2)) * PDE.eLpMeanNormOn (ball 0 R) 2 f +
+          ENNReal.ofReal (2 ^ ((d : ℝ) / 2)) * PDE.eLpMeanNormOn (ball 0 R) 2 G) := by
+        gcongr
+        · exact hNt f hfm
+        · exact hNt G hGm
+    _ = _ := by
+        rw [h128, ← mul_add, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+
 set_option maxHeartbeats 400000 in
-/-- **Lemma 7.2** for measurable `f`, `g` and approximants, with `q < ∞`. -/
+/-- ROUTE DEVIATION (erratum 7.2-N1): (7.9) and the display before "combining these yields (7.9)" (AKM 17282-17284,
+17374-17382) print the factor `C(t−s)^{−d/2}`; with the printed `λ₀ = 8^d(t−s)^{−d/2}(…)` (17301) the term `λ₀^{p−2}`
+carries `(t−s)^{−d(p−2)/2}`, larger for `p > 3` (`p = 4`, `t − s = 1/4`, `f`, `g` constant). Replacement: the factor
+`(t−s)^{−d(p−2)/2}` (here `ξ = d(p−2)/2`), which Lemma C.6 accepts; the statement is unchanged.
+
+**Lemma 7.2** for measurable `f`, `g` and approximants, with `q < ∞`. -/
 theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 ≤ A) :
     ∃ δ₀ C : ℝ, 0 < δ₀ ∧ 0 ≤ C ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ → ∀ R : ℝ, 0 < R →
       ∀ f g : Vec d → ℝ, Measurable f → Measurable g →
@@ -416,7 +468,6 @@ theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 �
     hGp.mono_exponent (by
       rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by simp]
       exact ENNReal.ofReal_le_ofReal (by linarith))
-  have hfint : IntegrableOn f (ball 0 R) := hf.integrable one_le_two
   have hNf_ne := eLpMeanNormOn_ne_top hvR0 hf
   have hNG_ne := eLpMeanNormOn_ne_top hvR0 hG2
   have hNGp_ne := eLpMeanNormOn_ne_top hvR0 hGp
@@ -495,9 +546,8 @@ theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 �
       intro s t hs hst ht
       have hs0 : 0 < s := by linarith
       have hts : 0 < t - s := by linarith
-      have hstep := cz_step (d := d) hR hs0 hst ht.le hq2 hA0.le hη0 hM hε0 hm hfm hGm hfint
-        happrox (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr
-          ⟨hNf_ne, hNG_ne⟩))
+      have hstep := cz_step (d := d) hR hs0 hst ht.le hq2 hA0.le hη0 hM hε0 hm hfm hGm hf hG2
+        happrox
       have hV : ∫⁻ x in ball 0 (s * R), ‖f x‖ₑ ^ (2 : ℝ) ≤ ENNReal.ofReal (vRr * nf ^ 2) :=
         (lintegral_mono_set (hsubR s hs0 (by linarith))).trans (le_of_eq hf2int)
       have hGint : ∫⁻ x in ball 0 (t * R), ‖G x‖ₑ ^ (2 + ε) ≤
@@ -510,14 +560,33 @@ theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 �
           (PDE.eLpMeanNormOn (ball 0 R) 2 f + PDE.eLpMeanNormOn (ball 0 R) 2 G)).toReal = L := by
         rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
           ENNReal.toReal_add hNf_ne hNG_ne, ← hnf, ← hnG]
+      -- the printed `λ₀` on `B_{tR}` is at most
+      -- `(128/(t - s))^{d/2} (‖f‖_{L̲²(B_R)} + ‖G‖_{L̲²(B_R)})`
+      have hlam := cz_printed_lambda0_le (d := d) hR hst (by linarith) ht.le f G hfm hGm
+      have hL₁ : M * (ENNReal.ofReal (8 ^ d * (t - s) ^ (-((d : ℝ) / 2))) *
+          (PDE.eLpMeanNormOn (ball 0 (t * R)) 2 f +
+            PDE.eLpMeanNormOn (ball 0 (t * R)) 2 G)).toReal ≤ L := by
+        rw [← hLeq]
+        exact mul_le_mul_of_nonneg_left (ENNReal.toReal_mono (ENNReal.mul_ne_top
+          ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨hNf_ne, hNG_ne⟩)) hlam) hM0.le
+      have hL₁ε : ENNReal.ofReal ((M * (ENNReal.ofReal (8 ^ d * (t - s) ^ (-((d : ℝ) / 2))) *
+          (PDE.eLpMeanNormOn (ball 0 (t * R)) 2 f +
+            PDE.eLpMeanNormOn (ball 0 (t * R)) 2 G)).toReal) ^ ε) ≤ ENNReal.ofReal (L ^ ε) :=
+        ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) hL₁ hε0.le)
       have hΨt : Ψ t = ENNReal.ofReal (Ψ t).toReal :=
         (ENNReal.ofReal_toReal (hΨne t (by linarith) ht.le)).symm
       have hbig : Ψ s ≤ ENNReal.ofReal (vRr * nf ^ 2 * L ^ ε + 1 / 2 * (Ψ t).toReal +
           1 / 2 * (vRr * nGp ^ (2 + ε))) := by
         refine hstep.trans ?_
-        rw [hLeq]
         have e1 := ENNReal.ofReal_le_ofReal hθ
-        calc _ ≤ ENNReal.ofReal (vRr * nf ^ 2) * ENNReal.ofReal (L ^ ε) +
+        calc _ ≤ (∫⁻ x in ball 0 (s * R), ‖f x‖ₑ ^ (2 : ℝ)) * ENNReal.ofReal (L ^ ε) +
+              ENNReal.ofReal (16 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
+                (4 * M) ^ ε) * (∫⁻ x in ball 0 (t * R),
+                  ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε)) +
+              ENNReal.ofReal (16 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
+                (4 * M) ^ ε) * ∫⁻ x in ball 0 (t * R), ‖G x‖ₑ ^ (2 + ε) :=
+              add_le_add (add_le_add (mul_le_mul' le_rfl hL₁ε) le_rfl) le_rfl
+          _ ≤ ENNReal.ofReal (vRr * nf ^ 2) * ENNReal.ofReal (L ^ ε) +
               ENNReal.ofReal (1 / 2) * ENNReal.ofReal (Ψ t).toReal +
               ENNReal.ofReal (1 / 2) * ENNReal.ofReal (vRr * nGp ^ (2 + ε)) := by
               gcongr
@@ -685,7 +754,15 @@ theorem ball_subset_ball_two_mul (x : Vec d) {r : ℝ} (hr : 0 < r) :
     rw [sub_self, show euclideanNorm (0 : Vec d) = 0 by simp [euclideanNorm, euclideanSq, dot]]
     linarith)
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 1, the stopping radius (7.11) with `E(x, r_x) = λ` by the intermediate value theorem and the balls `B_{5r_x}(x)` (AKM 17398-17418) replaced by the largest dyadic radius with `λ < E(x, r)` and `E(x, 16r) ≤ λ` (`exists_cz_stopping_radius`) and the hypotheses at radius `8r`; the printed step is correct.
+/-- ROUTE DEVIATION (erratum E-a): the hypotheses (7.6)-(7.7) on every `B_r(x)` with
+`B_{2r}(x) ⊆ B_R` (AKM 17260-17275 assumes them for `x ∈ B_{1/2}` only, while Steps 2-3,
+AKM 17420-17453, use them at centres of `B_s`, `s ∈ [1/2, 1)`); this is the library form, and
+`lemma_7_2` is the printed hypotheses with the conclusion on `B_{1/4}`.
+ROUTE DEVIATION (erratum E-c, E-f): the absorbed quantity is `Ψ = ∫ f² (|f| ∧ m)^{p-2}`
+(`cz_step`), not `‖f_m‖^p_{L^p}` (AKM 17317-17361).
+ROUTE DEVIATION (erratum E-b): (7.12) with the factor `16` and thresholds `λ/4`
+(`volume_mul_sq_le_levelSets`, AKM 17436-17441).
+Difference of form (FORCED): for `q = ∞` the hypothesis (7.6) at a finite `q' ∈ (p, ∞)`.
 
 **Lemma 7.2** on the balls `B_r(x)` with `r < R/2` and `B_{2r}(x) ⊆ B_R`. For `p ∈ (2, ∞)`,
 `q ∈ (p, ∞]` and `A ≥ 1` there are `δ₀ > 0` and `C < ∞` such that, for every `δ ∈ (0, δ₀]` and `R > 0`, if
@@ -773,7 +850,10 @@ theorem lemma_7_2_ball {p A : ℝ} {q : ℝ≥0∞} (hp : 2 < p) (hpq : ENNReal.
     (ENNReal.rpow_pos (ENNReal.inv_pos.2 (volume_ball_ne_top' 0 _))
       (ENNReal.inv_ne_top.2 (volume_ball_ne_zero' 0 hR2))).ne'
 
-/-- **Lemma 7.2** under the hypotheses of the book's statement: for `p ∈ (2, ∞)`, `q ∈ (p, ∞]`
+/-- ROUTE DEVIATION (erratum E-a): the conclusion on `B_{1/4}` in place of the printed `B_{1/2}`
+(AKM 17260-17275 against 17420-17453).
+
+**Lemma 7.2** under the hypotheses of the book's statement: for `p ∈ (2, ∞)`, `q ∈ (p, ∞]`
 and `A ≥ 1` there are `δ₀ > 0` and `C < ∞` such that, for every `δ ∈ (0, δ₀]`, if `f ∈ L²(B_1)`,
 `g ∈ L^p(B_1)` and every `x ∈ B_{1/2}` and `r ∈ (0, 1/4)` carry some `f_{x,r} ∈ L^q(B_r(x))` with
 (7.6) and (7.7), then `f ∈ L^p(B_{1/4})` and

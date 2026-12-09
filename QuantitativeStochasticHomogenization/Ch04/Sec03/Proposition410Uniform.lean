@@ -117,7 +117,15 @@ theorem exists_uniform_trialGap (hd : 2 ≤ d) (hΛ : 1 < Λ) {C μ : ℝ → �
   exact hgap P S hA hspan J hJ.measurable_slice (fun a z r p q _ hp hq => hJ.2.1 a z r p q hp hq)
     hJ.2.2 (measurable_trialValue_uncurry S) (hr τ hτ0 hτ2) hN hF hlin hobj
 
-/-- **Proposition 4.10 with constants chosen before the law**, from the Gaussian inputs with
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 4.10, the printed route (Add(s/2, 2 α) from Lemma 4.17 (4.59), the triangle
+inequality (4.66) and quadratic response (4.67); interpolation with Proposition 4.3 by
+(4.68)-(4.69) and Lemma A.3(i); (4.70) from Lemma 4.17 and Lemma 3.23) is replaced by: no Lemma
+4.17: Lemma 4.13 and the heat identity give a linear estimate, the trial gap at the
+deterministic slope c* and the squeeze 0 ≤ Δ ≤ (trial gap)_+; min(a, b) ≤ √(ab) for Lemma
+A.3(i); (4.70) by Poisson summation; the printed step is correct.
+
+**Proposition 4.10 with constants chosen before the law**, from the Gaussian inputs with
 constants chosen before the law: `η = min(μ(τ)/2, τ/s - d/2)`, `τ = (s d/2 + d)/2`. -/
 theorem uniformImprovementOfAdditivity_of_gaussianInputs (hd : 2 ≤ d) (hΛ : 1 < Λ)
     (hG : UniformGaussianInputs d Λ) : UniformImprovementOfAdditivity d Λ := by
@@ -150,7 +158,15 @@ theorem uniformImprovementOfAdditivity_of_gaussianInputs (hd : 2 ≤ d) (hΛ : 1
     (addEstimateAt_of_trialGapEstimateAt S hspan htrial hJ.measurable_slice hJb hJ.2.2 hCg
       hgJ).mono_const (le_max_right _ _)⟩
 
-/-- **(4.70) with constants chosen before the law**, from the Gaussian inputs with constants
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+Proposition 4.10, the printed route (Add(s/2, 2 α) from Lemma 4.17 (4.59), the triangle
+inequality (4.66) and quadratic response (4.67); interpolation with Proposition 4.3 by
+(4.68)-(4.69) and Lemma A.3(i); (4.70) from Lemma 4.17 and Lemma 3.23) is replaced by: no Lemma
+4.17: Lemma 4.13 and the heat identity give a linear estimate, the trial gap at the
+deterministic slope c* and the squeeze 0 ≤ Δ ≤ (trial gap)_+; min(a, b) ≤ √(ab) for Lemma
+A.3(i); (4.70) by Poisson summation; the printed step is correct.
+
+**(4.70) with constants chosen before the law**, from the Gaussian inputs with constants
 chosen before the law, for every homogenization data. -/
 theorem uniformExpectationEstimates_of_gaussianInputs (hd : 2 ≤ d) (hΛ : 1 < Λ)
     (hG : UniformGaussianInputs d Λ) : UniformExpectationEstimates d Λ := by

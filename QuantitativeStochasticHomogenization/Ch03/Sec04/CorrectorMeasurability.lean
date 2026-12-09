@@ -626,7 +626,14 @@ theorem highContrastCorrectorMeasurable : HighContrastCorrectorMeasurable := by
     simp only [Gm, hx i, gfull, Pi.add_apply]
     ring
 
-/-- **Existence of homogenization data for every law**: correctors in every direction and the
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+3.16, the printed route (the correctors defined by the bijection A_1 ↔ Ā₁ of Theorem 3.8 (i)_1,
+(ii)_1, with their sublinearity and uniqueness) is replaced by: correctors, sublinearity and
+uniqueness from the high-contrast homogenization theorem of Armstrong–Kuusi–Loher (external);
+∇A_1 = {e + ∇φ_e} by a first-order Liouville theorem; only the stationarity argument is the
+book's; the printed step is correct.
+
+**Existence of homogenization data for every law**: correctors in every direction and the
 homogenized matrix with the limit (1.22). -/
 theorem homogenizationDataExists : HomogenizationDataExists :=
   homogenizationDataExists_of_measurable highContrastCorrectorMeasurable
