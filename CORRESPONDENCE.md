@@ -3290,11 +3290,15 @@ Statements approved by the coordinator after an independent review. Book lines a
   the library's Hilbert minimization) and its first variation; `L²_sol,0(U)^⊥ = ∇H¹(U)`
   (`hodgeConverseCriterion_of_isOpenBoundedConvexDomain`), `h = a∇u`; the Neumann problem (2.2), (2.16)
   at `p = 0` (`isDefectMaximizer_of_setIntegral_dot_eq`) and (2.19) (`dualityDefect_eq`). Dimension `0`
-  is computed directly (`doubleMu_eq_of_dim_zero`). Second equality (Exercise 10.6, no printed proof,
-  `doubleMuStar_eq_of_isOpen`): the first part of the split sup is `μ*(U, q)` by (2.1); the second part
-  is bounded by `μ(U, p)` with (10.10) and attained at `a(p + ∇v)`. This is not the mirror of the
-  printed route (maximizer of `sup_{g ∈ L²_sol}`, `L²_sol^⊥ = ∇H¹₀`); it awaits lc-coord's ruling
-  (rework rw03).
+  is computed directly (`doubleMu_eq_of_dim_zero`). Second equality (Exercise 10.6, "similar",
+  `doubleMuStar_eq_add_of_ae_eq`), by the mirror of the printed route (`doubleMuStar_eq_of_neZero`):
+  (10.16) splits; the first part is `μ*(U, q)` by (2.1); the maximizer `g` of
+  `sup_{g ∈ L²_sol(U)} ⨍(p·g − ½ g·a⁻¹g)` (`exists_dirichletPart_maximizer`, `Lemma105Dirichlet.lean`,
+  the library's Hilbert minimization on `{0} × L²_sol`) and its first variation;
+  `L²_sol(U)^⊥ = ∇H¹₀(U)` (`isL2Pot0On_of_forall_isL2SolOn`), `g = a(p + ∇v)`; the Dirichlet problem
+  (1.12) (`isDirichletMinimizer_iff_solvesDirichletProblem`) and its first variation
+  (`average_dirichletPart_eq_of_isDirichletMinimizer`). Dimension `0` is computed directly
+  (`doubleMuStar_eq_of_dim_zero`).
 - Lemma 10.7: `lemma_10_7` (`J(U, X, X*) = μ(U, X) + μ*(U, X*) − X·X*`), (10.23)
   (`doubleMuStar_eq_doubleJ`: `μ*(U, X*) = J(U, 0, X*)`), and `μ(U, X) = ½ X·A(U)X`,
   `μ*(U, X*) = ½ X*·A*(U)⁻¹X*` (`doubleMu_eq_half_coarseMatrix`, `doubleMuStar_eq_half_coarseStarInv`).

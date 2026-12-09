@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizer
 import QuantitativeStochasticHomogenization.Ch02.Sec01.DefectTrials
 import QuantitativeStochasticHomogenization.Ch02.Sec01.Lemma22
 import QuantitativeStochasticHomogenization.Ch10.Sec02.Lemma105Neumann
+import QuantitativeStochasticHomogenization.Ch10.Sec02.Lemma105Dirichlet
 import Homogenization.Sobolev.Foundations.Hodge
 
 /-!
@@ -31,12 +32,17 @@ part (`exists_neumannPart_minimizer`, `Lemma105Neumann.lean`) has the first vari
 maximizer of `μ*(U, q)`; (2.19) gives `μ*(U, q) = ⨍_U ½ ∇u·a∇u`, the value of the Neumann part
 (`doubleMu_eq_of_neZero`).
 
-The second equality (Exercise 10.6, no printed proof) splits (10.16) the same way. The first part,
-`sup_{∇u ∈ L²_pot} ⨍ (q·∇u - A(∇u, 0))`, is `μ*(U, q)` by the definition (2.1)
-(`average_dot_sub_linearRepresentative_le_dualEnergy`, `exists_dual_attained`). The second part,
-`sup_{g ∈ L²_sol} ⨍ (p·g - A(0, g))`, is bounded by `μ(U, p)` with the pointwise inequality
-`A(G, g) ≥ g·G` (10.10) tested against the Dirichlet minimizer, and attained at `g = a(p + ∇v)`
-(`average_dot_sub_linearRepresentative_zero_le_dirichletEnergy`, `exists_dirichlet_attained`).
+The second equality (Exercise 10.6; the book: "The proof of the second equality is similar",
+AKM 24645-24647) follows the mirror of the printed proof (`doubleMuStar_eq_of_neZero`). For a
+symmetric field, (10.16) splits into the Neumann part `sup_{∇u ∈ L²_pot(U)} ⨍_U (q·∇u - A(∇u, 0))`,
+which is `μ*(U, q)` by the definition (2.1) (`average_dot_sub_linearRepresentative_le_dualEnergy`,
+`exists_dual_attained`), and the Dirichlet part `sup_{g ∈ L²_sol(U)} ⨍_U (p·g - ½ g·a⁻¹g)`. Let `g`
+be its maximizer (`exists_dirichletPart_maximizer`, `Lemma105Dirichlet.lean`). Its first variation is
+`∫_U T·(a⁻¹g - p) = 0` for `T ∈ L²_sol(U)`, so `a⁻¹g - p ∈ L²_sol(U)^⊥ = ∇(H¹₀(U))`
+(`isL2Pot0On_of_forall_isL2SolOn`) and `g = a(p + ∇v)` with `v ∈ H¹₀(U)`. Since `g ∈ L²_sol(U)`,
+`v` solves the Dirichlet problem (1.12), so it is the minimizer of `μ(U, p)`
+(`isDirichletMinimizer_iff_solvesDirichletProblem`), and its first variation gives
+`⨍_U (p·g - ½ g·a⁻¹g) = μ(U, p)` (`average_dirichletPart_eq_of_isDirichletMinimizer`).
 -/
 
 open MeasureTheory
@@ -273,40 +279,6 @@ theorem GeneralCoefficientField.average_dot_sub_linearRepresentative_le_dualEner
   rw [linearRepresentative_zero_right_of_transpose_eq hs, hx, hg]
   ring
 
-/-- **Upper bound for the Dirichlet part**: `⨍_U (p·g - A(0, g)) ≤ μ(U, p)` for `g ∈ L²_sol(U)`. -/
-theorem GeneralCoefficientField.average_dot_sub_linearRepresentative_zero_le_dirichletEnergy
-    (hU : volume U ≠ ⊤) (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) {p : Vec d}
-    {g : Vec d → Vec d} (hg : IsL2SolOn U g) :
-    ⨍ x in U, (dot p (g x) - linearRepresentative (a x) 0 (g x)) ≤ dirichletEnergy b U p := by
-  have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hU
-  have hg2 : MemLp g 2 (volume.restrict U) := hg.1
-  refine le_csInf ⟨_, _, _, H01_zero U, rfl⟩ ?_
-  rintro E ⟨w, gw, hw, rfl⟩
-  have hgw : MemLp gw 2 (volume.restrict U) := hw.2.1
-  have i1 : Integrable (fun x => dot p (g x)) (volume.restrict U) :=
-    integrable_dot_left_of_memLp hU hg2 p
-  have i2 : Integrable (fun x => linearRepresentative (a x) 0 (g x)) (volume.restrict U) :=
-    a.integrable_linearRepresentative MemLp.zero hg2
-  have i3 : Integrable (fun x => (1 / 2 : ℝ) * dot (p + gw x) ((b x).mulVec (p + gw x)))
-      (volume.restrict U) :=
-    integrable_energyDensity b hU p hgw
-  have i4 : Integrable (fun x => dot (g x) (gw x)) (volume.restrict U) :=
-    integrable_dot_of_memLp hg2 hgw
-  have hz : ⨍ x in U, dot (g x) (gw x) = 0 := by
-    rw [setAverage_eq_inv_mul, setIntegral_dot_eq_zero_of_isL2SolOn hg hw, mul_zero]
-  calc _ ≤ ⨍ x in U, ((1 / 2 : ℝ) * dot (p + gw x) ((b x).mulVec (p + gw x)) - dot (g x) (gw x)) := by
-        refine setAverage_mono_of_ae (i1.sub i2) (i3.sub i4) ?_
-        filter_upwards [hab, ae_transpose_eq_of_ae_eq a b hab] with x hx hs
-        have hw1 := a.linearRepresentative_sub_dot_nonneg x (p + gw x) (g x)
-        have hsplit := linearRepresentative_split_of_transpose_eq hs (p + gw x) (g x)
-        have hz := linearRepresentative_zero_right_of_transpose_eq hs (p + gw x)
-        have hz' : (1 / 2 : ℝ) * dot (p + gw x) ((a x).mulVec (p + gw x)) =
-            (1 / 2 : ℝ) * dot (p + gw x) ((b x).mulVec (p + gw x)) := by rw [hx]
-        have hdp : dot (g x) (p + gw x) = dot p (g x) + dot (g x) (gw x) := by
-          rw [dot_add_right_eq, dot_comm' (g x) p]
-        linarith
-    _ = _ := by rw [setAverage_sub_of_integrable i3 i4, hz, sub_zero]
-
 /-- Splitting of the average of `A(V, h)` for fields that are symmetric a.e. -/
 theorem GeneralCoefficientField.average_linearRepresentative_eq_add
     (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) {V h : Vec d → Vec d}
@@ -342,6 +314,47 @@ theorem GeneralCoefficientField.average_dual_integrand_eq_add
   rw [linearRepresentative_split_of_transpose_eq hs (V x) (g x)]
   ring
 
+/-- **The value of the Dirichlet part at `g = a(p + ∇v)`** for the minimizer `v` of (1.7), by its
+first variation (1.12): `⨍_U (p·g - A(0, g)) = μ(U, p)`. -/
+theorem GeneralCoefficientField.average_dirichletPart_eq_of_isDirichletMinimizer
+    (hU : volume U ≠ ⊤) (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) {p : Vec d}
+    {wD : Vec d → ℝ} {gD : Vec d → Vec d} (hD : IsDirichletMinimizer b U p wD gD) :
+    ⨍ x in U, (dot p ((a x).mulVec (p + gD x)) -
+      linearRepresentative (a x) 0 ((a x).mulVec (p + gD x))) = dirichletEnergy b U p := by
+  have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hU
+  have hgD : MemLp gD 2 (volume.restrict U) := hD.1.2.1
+  have hpg : MemLp (fun x => p + gD x) 2 (volume.restrict U) := (memLp_const p).add hgD
+  have hfv : ∫ x in U, dot (gD x) ((b x).mulVec (p + gD x)) = 0 :=
+    hD.integral_dot_eq_zero hU hD.1
+  have i3 : Integrable (fun x => (1 / 2 : ℝ) * dot (p + gD x) ((b x).mulVec (p + gD x)))
+      (volume.restrict U) :=
+    integrable_energyDensity b hU p hgD
+  have i4 : Integrable (fun x => dot (gD x) ((b x).mulVec (p + gD x))) (volume.restrict U) :=
+    integrable_dot_mulVec_of_memLp b hgD hpg
+  have hz : ⨍ x in U, dot (gD x) ((b x).mulVec (p + gD x)) = 0 := by
+    rw [setAverage_eq_inv_mul, hfv, mul_zero]
+  calc _ = ⨍ x in U, ((1 / 2 : ℝ) * dot (p + gD x) ((b x).mulVec (p + gD x)) -
+        dot (gD x) ((b x).mulVec (p + gD x))) := by
+        refine average_congr ?_
+        filter_upwards [hab, ae_transpose_eq_of_ae_eq a b hab] with x hx hs
+        have hw := a.linearRepresentative_mulVec_sub_dot x (p + gD x)
+        have hsplit := linearRepresentative_split_of_transpose_eq hs (p + gD x)
+          ((a x).mulVec (p + gD x))
+        have hz := linearRepresentative_zero_right_of_transpose_eq hs (p + gD x)
+        have hz' : (1 / 2 : ℝ) * dot (p + gD x) ((a x).mulVec (p + gD x)) =
+            (1 / 2 : ℝ) * dot (p + gD x) ((b x).mulVec (p + gD x)) := by rw [hx]
+        have hc : dot ((a x).mulVec (p + gD x)) (p + gD x) =
+            dot (p + gD x) ((a x).mulVec (p + gD x)) := dot_comm' _ _
+        have hdp : dot ((a x).mulVec (p + gD x)) (p + gD x) =
+            dot p ((a x).mulVec (p + gD x)) + dot (gD x) ((a x).mulVec (p + gD x)) := by
+          rw [dot_comm' _ (p + gD x), dot_add_left_eq]
+        have hx2 : dot (gD x) ((a x).mulVec (p + gD x)) =
+            dot (gD x) ((b x).mulVec (p + gD x)) := by rw [hx]
+        linarith
+    _ = _ := by
+        rw [setAverage_sub_of_integrable i3 i4, hz, sub_zero]
+        exact hD.2
+
 /-- **Attainment in the Dirichlet part**: the minimizer of (1.7) gives the field `V = p + ∇v`
 of `p + L²_pot,0(U)` with `⨍_U A(V, 0) = μ(U, p)` and the field `g = a V` of `L²_sol(U)` with
 `⨍_U (p·g - A(0, g)) = μ(U, p)`. -/
@@ -358,11 +371,6 @@ theorem GeneralCoefficientField.exists_dirichlet_attained
   obtain ⟨wD, gD, hD⟩ := exists_isDirichletMinimizer_of_isBounded b hUb hU0 p
   have hgD : MemLp gD 2 (volume.restrict U) := hD.1.2.1
   have hpg : MemLp (fun x => p + gD x) 2 (volume.restrict U) := (memLp_const p).add hgD
-  have hfv : ∫ x in U, dot (gD x) ((b x).mulVec (p + gD x)) = 0 :=
-    hD.integral_dot_eq_zero hU hD.1
-  have i3 : Integrable (fun x => (1 / 2 : ℝ) * dot (p + gD x) ((b x).mulVec (p + gD x)))
-      (volume.restrict U) :=
-    integrable_energyDensity b hU p hgD
   refine ⟨gD, ?_, hgD, ?_, ?_, ?_⟩
   · simpa using hD.1.isL2Pot0On
   · refine isL2SolOn_of_forall hU (a.memLp_mulVec hpg) fun w G hw => ?_
@@ -375,31 +383,7 @@ theorem GeneralCoefficientField.exists_dirichlet_attained
     refine average_congr ?_
     filter_upwards [hab, ae_transpose_eq_of_ae_eq a b hab] with x hx hs
     rw [linearRepresentative_zero_right_of_transpose_eq hs, hx]
-  · have i4 : Integrable (fun x => dot (gD x) ((b x).mulVec (p + gD x))) (volume.restrict U) :=
-      integrable_dot_mulVec_of_memLp b hgD hpg
-    have hz : ⨍ x in U, dot (gD x) ((b x).mulVec (p + gD x)) = 0 := by
-      rw [setAverage_eq_inv_mul, hfv, mul_zero]
-    calc _ = ⨍ x in U, ((1 / 2 : ℝ) * dot (p + gD x) ((b x).mulVec (p + gD x)) -
-          dot (gD x) ((b x).mulVec (p + gD x))) := by
-          refine average_congr ?_
-          filter_upwards [hab, ae_transpose_eq_of_ae_eq a b hab] with x hx hs
-          have hw := a.linearRepresentative_mulVec_sub_dot x (p + gD x)
-          have hsplit := linearRepresentative_split_of_transpose_eq hs (p + gD x)
-            ((a x).mulVec (p + gD x))
-          have hz := linearRepresentative_zero_right_of_transpose_eq hs (p + gD x)
-          have hz' : (1 / 2 : ℝ) * dot (p + gD x) ((a x).mulVec (p + gD x)) =
-              (1 / 2 : ℝ) * dot (p + gD x) ((b x).mulVec (p + gD x)) := by rw [hx]
-          have hc : dot ((a x).mulVec (p + gD x)) (p + gD x) =
-              dot (p + gD x) ((a x).mulVec (p + gD x)) := dot_comm' _ _
-          have hdp : dot ((a x).mulVec (p + gD x)) (p + gD x) =
-              dot p ((a x).mulVec (p + gD x)) + dot (gD x) ((a x).mulVec (p + gD x)) := by
-            rw [dot_comm' _ (p + gD x), dot_add_left_eq]
-          have hx2 : dot (gD x) ((a x).mulVec (p + gD x)) =
-              dot (gD x) ((b x).mulVec (p + gD x)) := by rw [hx]
-          linarith
-      _ = _ := by
-          rw [setAverage_sub_of_integrable i3 i4, hz, sub_zero]
-          exact hD.2
+  · exact a.average_dirichletPart_eq_of_isDirichletMinimizer b hU hab hD
 
 /-- **Attainment in the first part of (10.16)**: the maximizer of (2.1) gives the field `G = ∇u` of
 `L²_pot(U)` with `⨍_U (q·G - A(G, 0)) = μ*(U, q)`. -/
@@ -700,36 +684,195 @@ theorem doubleMu_eq_add_of_ae_eq (D : _root_.Homogenization.Book.Ch02.Domain d)
   · have : NeZero d := ⟨hd.ne'⟩
     exact a.doubleMu_eq_of_neZero b D hab p q
 
-/-- **The second equality of (10.17)** on a bounded open convex nonempty set (Exercise 10.6): if
-`a = b` a.e. in `U` for a symmetric field `b`, then `μ*(U, q, p) = μ(U, p) + μ*(U, q)`. -/
-theorem doubleMuStar_eq_of_isOpen (hUo : IsOpen U) (hUb : Bornology.IsBounded U)
-    (hUc : Convex ℝ U) (hne : U.Nonempty) (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x)
-    (p q : Vec d) : a.doubleMuStar U q p = dirichletEnergy b U p + dualEnergy b U q := by
+/-- **The second equality of (10.17)** in positive dimension (Exercise 10.6), by the mirror of the
+printed proof of the first equality (AKM 24605-24647). For symmetric `a`, (10.16) splits into the
+Neumann part, which is `μ*(U, q)` by (2.1), and the Dirichlet part
+`sup_{g ∈ L²_sol(U)} ⨍_U (p·g - ½ g·a⁻¹g)`. Let `g` be its maximizer
+(`exists_dirichletPart_maximizer`). Its first variation is `∫_U T·(a⁻¹g - p) = 0` for
+`T ∈ L²_sol(U)`, so `a⁻¹g - p ∈ L²_sol(U)^⊥ = ∇(H¹₀(U))` (`isL2Pot0On_of_forall_isL2SolOn`) and
+`g = a(p + ∇v)` with `v ∈ H¹₀(U)`. Since `g ∈ L²_sol(U)`, `v` solves the Dirichlet problem (1.12),
+so it is the minimizer of `μ(U, p)` (`isDirichletMinimizer_iff_solvesDirichletProblem`), and the
+first variation (1.12) gives `⨍_U (p·g - ½ g·a⁻¹g) = μ(U, p)`
+(`average_dirichletPart_eq_of_isDirichletMinimizer`), the value of the Dirichlet part at `g`. -/
+theorem doubleMuStar_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch02.Domain d)
+    (hab : ∀ᵐ x ∂(volume.restrict (D : Set (Vec d))), a x = b x) (p q : Vec d) :
+    a.doubleMuStar D q p = dirichletEnergy b D p + dualEnergy b D q := by
+  set U : Set (Vec d) := (D : Set (Vec d)) with hUdef
+  have hUo : IsOpen U := D.isDomain.1
+  have hUb : Bornology.IsBounded U := D.isBoundedDomain.isBounded
+  have hUc : Convex ℝ U := D.isDomain.2.2
+  have hne : U.Nonempty := D.nonempty
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hU
+  have hsym := ae_transpose_eq_of_ae_eq a b hab
+  have hdet : ∀ᵐ x ∂(volume.restrict U), IsUnit (a x).det := by
+    filter_upwards [hsym] with x hx
+    have := a.isUnit_det_symmetricPart' x
+    rwa [symmetricPart_of_transpose_eq hx] at this
+  -- the maximizer `g` of the Dirichlet part of (10.16)
+  obtain ⟨g, hg, hfv0⟩ := a.exists_dirichletPart_maximizer D p
+  have hg2 : MemLp g 2 (volume.restrict U) := hg.1
+  have hf2 : MemLp (fun x => (a x)⁻¹.mulVec (g x) - p) 2 (volume.restrict U) := by
+    refine ((a.memLp_inv_symmetricPart_mulVec hg2).ae_eq ?_).sub (memLp_const p)
+    filter_upwards [hsym] with x hx
+    simp only [symmetricPart_of_transpose_eq hx]
+  -- its first variation: `∫_U T·(a⁻¹g - p) = 0` for every `T ∈ L²_sol(U)`
+  have hfv : ∀ T : Vec d → Vec d, IsL2SolOn U T →
+      ∫ x in U, dot (T x) ((a x)⁻¹.mulVec (g x) - p) = 0 := by
+    intro T hT
+    rw [← hfv0 T hT]
+    refine integral_congr_ae ?_
+    filter_upwards [hsym, hdet] with x hx hd
+    rw [representativePairing_zero_left_of_transpose_eq hx, Matrix.mulVec_sub,
+      Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hd, Matrix.one_mulVec]
+  -- `g` achieves the supremum of the Dirichlet part
+  have hmax : ∀ g' : Vec d → Vec d, IsL2SolOn U g' →
+      ⨍ x in U, (dot p (g' x) - linearRepresentative (a x) 0 (g' x)) ≤
+        ⨍ x in U, (dot p (g x) - linearRepresentative (a x) 0 (g x)) := by
+    intro g' hg'
+    have hg'2 : MemLp g' 2 (volume.restrict U) := hg'.1
+    have hk : IsL2SolOn U (fun x => g' x - g x) := by
+      refine isL2SolOn_of_forall hU (hg'2.sub hg2) fun w G hw => ?_
+      have hG2 : MemLp G 2 (volume.restrict U) := hw.2.1
+      have e : (fun x => dot (g' x - g x) (G x)) =
+          fun x => dot (g' x) (G x) - dot (g x) (G x) :=
+        funext fun x => dot_sub_left_eq _ _ _
+      rw [e, integral_sub (integrable_dot_of_memLp hg'2 hG2) (integrable_dot_of_memLp hg2 hG2),
+        setIntegral_dot_eq_zero_of_isL2SolOn hg' hw, setIntegral_dot_eq_zero_of_isL2SolOn hg hw,
+        sub_zero]
+    have i1 : Integrable (fun x => dot p (g' x) - linearRepresentative (a x) 0 (g' x))
+        (volume.restrict U) :=
+      (integrable_dot_left_of_memLp hU hg'2 p).sub
+        (a.integrable_linearRepresentative MemLp.zero hg'2)
+    have i2 : Integrable (fun x => dot p (g x) - linearRepresentative (a x) 0 (g x))
+        (volume.restrict U) :=
+      (integrable_dot_left_of_memLp hU hg2 p).sub
+        (a.integrable_linearRepresentative MemLp.zero hg2)
+    have i3 : Integrable (fun x => dot (g' x - g x) ((a x)⁻¹.mulVec (g x) - p))
+        (volume.restrict U) :=
+      integrable_dot_of_memLp (hg'2.sub hg2) hf2
+    have i4 : Integrable (fun x => linearRepresentative (a x) 0 (g' x - g x))
+        (volume.restrict U) :=
+      a.integrable_linearRepresentative MemLp.zero (hg'2.sub hg2)
+    have hexp : ∀ᵐ x ∂(volume.restrict U),
+        dot p (g' x) - linearRepresentative (a x) 0 (g' x) =
+          dot p (g x) - linearRepresentative (a x) 0 (g x) -
+            dot (g' x - g x) ((a x)⁻¹.mulVec (g x) - p) -
+              linearRepresentative (a x) 0 (g' x - g x) := by
+      filter_upwards [hsym] with x hx
+      have h1 := linearRepresentative_zero_left_expand hx (g x) (g' x)
+      have h2 : dot (g' x - g x) ((a x)⁻¹.mulVec (g x) - p) =
+          dot (g' x - g x) ((a x)⁻¹.mulVec (g x)) - dot (g' x - g x) p := by
+        unfold dot
+        rw [← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        simp only [Pi.sub_apply]
+        ring
+      have h3 : dot (g' x - g x) p = dot p (g' x) - dot p (g x) := by
+        unfold dot
+        rw [← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        simp only [Pi.sub_apply]
+        ring
+      linarith
+    have hI : ∫ x in U, (dot p (g' x) - linearRepresentative (a x) 0 (g' x)) =
+        (∫ x in U, (dot p (g x) - linearRepresentative (a x) 0 (g x))) -
+          (∫ x in U, dot (g' x - g x) ((a x)⁻¹.mulVec (g x) - p)) -
+            ∫ x in U, linearRepresentative (a x) 0 (g' x - g x) := by
+      have e1 := integral_sub (i2.sub i3) i4
+      have e2 := integral_sub i2 i3
+      simp only [Pi.sub_apply] at e1 e2
+      rw [integral_congr_ae hexp, e1, e2]
+    have hnn : 0 ≤ ∫ x in U, linearRepresentative (a x) 0 (g' x - g x) :=
+      integral_nonneg fun x => by
+        have := a.linearRepresentative_sub_dot_nonneg x 0 (g' x - g x)
+        simpa [dot] using this
+    rw [setAverage_eq_inv_mul, setAverage_eq_inv_mul, hI, hfv _ hk, sub_zero]
+    exact mul_le_mul_of_nonneg_left (sub_le_self _ hnn) (inv_nonneg.2 measureReal_nonneg)
+  -- `a⁻¹g - p ∈ L²_sol(U)^⊥ = ∇(H¹₀(U))`, so `g = a(p + ∇v)` with `v ∈ H¹₀(U)`
+  have hpot : IsL2Pot0On U (fun x => (a x)⁻¹.mulVec (g x) - p) :=
+    isL2Pot0On_of_forall_isL2SolOn D.isDomain hf2 hfv
+  obtain ⟨v, G, hv, hfG⟩ := exists_h01_of_isL2Pot0On hU hpot
+  have hgG : ∀ᵐ x ∂(volume.restrict U), g x = (b x).mulVec (p + G x) := by
+    filter_upwards [hab, hdet, hfG] with x hxb hd hxG
+    have hxG' : (a x)⁻¹.mulVec (g x) - p = G x := hxG
+    have hinv : (a x)⁻¹.mulVec (g x) = p + G x := by
+      rw [← hxG']
+      abel
+    rw [← hxb, ← hinv, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hd, Matrix.one_mulVec]
+  -- `g ∈ L²_sol(U)`: `v` solves the Dirichlet problem (1.12), so it is the minimizer of `μ(U, p)`
+  have hsolve : SolvesDirichletProblem b U p v G := by
+    refine ⟨hv, fun w h hw => ?_⟩
+    rw [← setIntegral_dot_eq_zero_of_isL2SolOn hg hw]
+    refine integral_congr_ae ?_
+    filter_upwards [hgG] with x hx
+    rw [hx, dot_comm']
+  have hD : IsDirichletMinimizer b U p v G :=
+    (isDirichletMinimizer_iff_solvesDirichletProblem b hU p v G).2 hsolve
+  -- (1.12): the value of the Dirichlet part at `g` is `μ(U, p)`
+  have hval : ⨍ x in U, (dot p (g x) - linearRepresentative (a x) 0 (g x)) =
+      dirichletEnergy b U p := by
+    rw [← a.average_dirichletPart_eq_of_isDirichletMinimizer b hU hab hD]
+    refine average_congr ?_
+    filter_upwards [hgG, hab] with x hx hxb
+    rw [hx, hxb]
+  -- the Neumann part is `μ*(U, q)` by (2.1)
+  obtain ⟨Gd, hGpot, hGN⟩ := a.exists_dual_attained b hUo hUb hUc hne hab q
+  -- (10.16): the supremum is the sum of the two suprema
   unfold doubleMuStar
   have hup : ∀ E ∈ {E : ℝ | ∃ V g : Vec d → Vec d, IsL2PotOn U V ∧ IsL2SolOn U g ∧
       E = ⨍ x in U, (dot q (V x) + dot p (g x) - linearRepresentative (a x) (V x) (g x))},
       E ≤ dirichletEnergy b U p + dualEnergy b U q := by
-    rintro E ⟨V, g, hV, hg, rfl⟩
-    have hV2 : MemLp V 2 (volume.restrict U) := hV.1
-    have hg2 : MemLp g 2 (volume.restrict U) := hg.1
-    rw [a.average_dual_integrand_eq_add b hU hab hV2 hg2 q p, add_comm]
-    exact add_le_add
-      (a.average_dot_sub_linearRepresentative_zero_le_dirichletEnergy b hU hab hg)
+    rintro E ⟨V, g', hV, hg', rfl⟩
+    rw [a.average_dual_integrand_eq_add b hU hab hV.1 hg'.1 q p, add_comm, ← hval]
+    exact add_le_add (hmax g' hg')
       (a.average_dot_sub_linearRepresentative_le_dualEnergy b hU hU0 hab hV)
-  obtain ⟨gD, hgDpot, hgD2, hgDsol, -, hgD1⟩ := a.exists_dirichlet_attained b hUb hU0 hab p
-  obtain ⟨G, hGpot, hGN⟩ := a.exists_dual_attained b hUo hUb hUc hne hab q
-  have hGm : MemLp G 2 (volume.restrict U) := hGpot.1
-  have hpg : MemLp (fun x => p + gD x) 2 (volume.restrict U) := (memLp_const p).add hgD2
   have hmem : dirichletEnergy b U p + dualEnergy b U q ∈
       {E : ℝ | ∃ V g : Vec d → Vec d, IsL2PotOn U V ∧ IsL2SolOn U g ∧
         E = ⨍ x in U, (dot q (V x) + dot p (g x) - linearRepresentative (a x) (V x) (g x))} := by
-    refine ⟨G, fun x => (a x).mulVec (p + gD x), hGpot, hgDsol, ?_⟩
-    rw [a.average_dual_integrand_eq_add b hU hab hGm (a.memLp_mulVec hpg) q p, hgD1, hGN]
+    refine ⟨Gd, g, hGpot, hg, ?_⟩
+    rw [a.average_dual_integrand_eq_add b hU hab hGpot.1 hg2 q p, hGN, hval]
     ring
   exact le_antisymm (csSup_le ⟨_, hmem⟩ hup) (le_csSup ⟨_, hup⟩ hmem)
+
+/-- **The second equality of (10.17) in dimension `0`**: all the quantities vanish. -/
+theorem doubleMuStar_eq_of_dim_zero (a : GeneralCoefficientField 0 Λ) (b : CoefficientField 0 Λ)
+    (U : Set (Vec 0)) (p q : Vec 0) :
+    a.doubleMuStar U q p = dirichletEnergy b U p + dualEnergy b U q := by
+  have hz : ∀ x y : Vec 0, dot x y = 0 := fun x y => by simp [dot]
+  have hlr : ∀ (M : Mat 0) (x y : Vec 0), linearRepresentative M x y = 0 := fun M x y => by
+    simp [linearRepresentative, hz]
+  rw [← doubleMu_eq_of_dim_zero a b U p q]
+  have hP : IsL2PotOn U (fun _ => (0 : Vec 0)) := (H1_zero U).isL2PotOn
+  have hS : IsL2SolOn U (fun _ => (0 : Vec 0)) :=
+    ⟨MemLp.zero, fun φ => by simp [_root_.Homogenization.vecDot]⟩
+  have hP0 : IsL2Pot0On U (fun x => (fun _ => p) x - p) := by
+    rw [show (fun x => (fun _ => p) x - p) = fun _ => (0 : Vec 0) from Subsingleton.elim _ _]
+    exact (H01_zero U).isL2Pot0On
+  have hS0 : IsL2Sol0On U (fun x => (fun _ => q) x - q) := by
+    rw [show (fun x => (fun _ => q) x - q) = fun _ => (0 : Vec 0) from Subsingleton.elim _ _]
+    exact ⟨MemLp.zero, fun φ => by simp [_root_.Homogenization.vecDot]⟩
+  unfold doubleMuStar doubleMu
+  simp only [hz, hlr, add_zero, sub_zero, MeasureTheory.average_zero]
+  have h1 : sSup {E : ℝ | ∃ V g : Vec 0 → Vec 0, IsL2PotOn U V ∧ IsL2SolOn U g ∧ E = 0} = 0 :=
+    le_antisymm (csSup_le ⟨_, _, _, hP, hS, rfl⟩ (by rintro E ⟨-, -, -, -, rfl⟩; exact le_rfl))
+      (le_csSup ⟨0, by rintro E ⟨-, -, -, -, rfl⟩; exact le_rfl⟩ ⟨_, _, hP, hS, rfl⟩)
+  have h2 : sInf {E : ℝ | ∃ V h : Vec 0 → Vec 0, IsL2Pot0On U (fun x => V x - p) ∧
+      IsL2Sol0On U (fun x => h x - q) ∧ E = 0} = 0 :=
+    le_antisymm (csInf_le ⟨0, by rintro E ⟨-, -, -, -, rfl⟩; exact le_rfl⟩ ⟨_, _, hP0, hS0, rfl⟩)
+      (le_csInf ⟨_, _, _, hP0, hS0, rfl⟩ (by rintro E ⟨-, -, -, -, rfl⟩; exact le_rfl))
+  rw [h1, h2]
+
+/-- **The second equality of (10.17)** (Exercise 10.6): if `a = b` a.e. in `D` for a symmetric
+field `b`, then `μ*(D, q, p) = μ(D, p) + μ*(D, q)`. -/
+theorem doubleMuStar_eq_add_of_ae_eq (D : _root_.Homogenization.Book.Ch02.Domain d)
+    (hab : ∀ᵐ x ∂(volume.restrict (D : Set (Vec d))), a x = b x) (p q : Vec d) :
+    a.doubleMuStar D q p = dirichletEnergy b D p + dualEnergy b D q := by
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · exact doubleMuStar_eq_of_dim_zero a b _ p q
+  · have : NeZero d := ⟨hd.ne'⟩
+    exact a.doubleMuStar_eq_of_neZero b D hab p q
 
 end GeneralCoefficientField
 
@@ -747,7 +890,6 @@ theorem lemma_10_5 (a : GeneralCoefficientField d Λ) (b : CoefficientField d Λ
     a.doubleMu D p q = dirichletEnergy b D p + dualEnergy b D q ∧
       a.doubleMuStar D q p = dirichletEnergy b D p + dualEnergy b D q :=
   ⟨a.doubleMu_eq_add_of_ae_eq b D hab p q,
-    a.doubleMuStar_eq_of_isOpen b D.isDomain.1 D.isBoundedDomain.isBounded
-      D.isDomain.2.2 D.nonempty hab p q⟩
+    a.doubleMuStar_eq_add_of_ae_eq b D hab p q⟩
 
 end QSH

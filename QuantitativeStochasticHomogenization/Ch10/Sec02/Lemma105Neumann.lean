@@ -26,7 +26,8 @@ namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
 
-private theorem toHilbertBlockL2OfBlockField_blockField' {U : Set (Vec d)} {f g : Vec d → Vec d}
+/-- A block field built from components, in the two forms of the library. -/
+theorem toHilbertBlockL2OfBlockField_blockField' {U : Set (Vec d)} {f g : Vec d → Vec d}
     (hf : _root_.Homogenization.MemVectorL2 U f) (hg : _root_.Homogenization.MemVectorL2 U g) :
     _root_.Homogenization.toHilbertBlockL2OfBlockField
         (_root_.Homogenization.memBlockL2_blockField hf hg) =
@@ -38,7 +39,8 @@ private theorem toHilbertBlockL2OfBlockField_blockField' {U : Set (Vec d)} {f g 
   rw [h1, h2]
   rfl
 
-private theorem toHilbertBlockL2OfComponents_add' {U : Set (Vec d)} {f g f' g' : Vec d → Vec d}
+/-- Additivity of the block field built from components. -/
+theorem toHilbertBlockL2OfComponents_add' {U : Set (Vec d)} {f g f' g' : Vec d → Vec d}
     (hf : _root_.Homogenization.MemVectorL2 U f) (hg : _root_.Homogenization.MemVectorL2 U g)
     (hf' : _root_.Homogenization.MemVectorL2 U f') (hg' : _root_.Homogenization.MemVectorL2 U g') :
     _root_.Homogenization.toHilbertBlockL2OfComponents (hf.add hf') (hg.add hg') =
