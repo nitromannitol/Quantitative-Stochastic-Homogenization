@@ -3143,15 +3143,18 @@ Statements approved by the coordinator after an independent review. Book lines a
   `‖u*‖_{L̲²(I; H̲⁻¹(U))}` is `timeNegativeSobolevNorm I U F`, the volume-normalized `L²` norm in time
   (in `[0, ∞]`, a lower integral) of the normalized `H⁻¹(U)` norm `negativeSobolevOneNorm 2 U 0 F(·, t)`
   of (0.29).
-- `QSH.lemma_8_1` (for `d ≥ 1`, `Λ ≥ 1`): (8.8) as printed; and for every `s ∈ I_r`,
-  `‖u(s, ·)‖_{L̲²(B_r)} ≤ C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`, which is what the
-  book's proof of (8.9) gives. The printed (8.9),
-  `sup_{s ∈ I_r} ‖u(s, ·)‖_{L̲²(B_r)} ≤ C ‖∇u‖_{L̲²(Q_{2r})} + C ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`, fails
-  for `u = 1`, `u* = 0` (left side `1`, right side `0`), and is not invariant under the scaling
-  `u ↦ u(r²·, r·)`; its proof (the test function `η_r² u 1_{t < s}`) estimates the term
-  `∫ η_r |∂ₜη_r| u²` by `C r⁻² ∫_{Q_{2r}} u²`, which is the first term on the right here. The time
-  slice is that of the weakly continuous representative, for which the book's supremum over
-  `s ∈ I_r` is the bound at every `s`.
+- `QSH.lemma_8_1` (for `d ≥ 1`, `Λ ≥ 1`): (8.8) as printed; and (8.9) as corrected by erratum
+  8.1-(8.9) (approved, lc-coord 8 Dec, replacement (ii)): for every `s ∈ I_r`,
+  `‖u(s, ·)‖_{L̲²(B_r)} ≤ C r ‖∇u‖_{L̲²(Q_{2r})} + C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`,
+  the normalized form of `sup_s ‖u(s)‖_{L²(B_r)} ≤ C ‖∇u‖_{L²(Q_{2r})} + C r⁻¹ ‖u‖_{L²(Q_{2r})} + C ‖u*‖`.
+  The printed (8.9), without the `‖u‖` term, fails for `u = 1`, `u* = 0` (left side `1`, right side
+  `0`); its proof (AKM 18904-18936) drops, in the step "we get" (18923-18935), the terms
+  `C r⁻² ∫_{Q_{2r}} u²` of the estimate it repeats (the term `∫ η_r |∂ₜη_r| u²` carries `η_r`, not
+  `η_r²`, and cannot be absorbed). The time slice is that of the weakly continuous representative,
+  for which the book's supremum over `s ∈ I_r` is the bound at every `s`.
+- The stronger slice bound `‖u(s, ·)‖_{L̲²(B_r)} ≤ C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖` (the right side
+  estimated as for (8.8), without the step "differently") is kept as the library lemma
+  `QSH.parabolicCaccioppoli_slice_le`; it is not the book's (8.9) and the book does not use (8.9).
 - Proof: the book's. The energy identity for `η_r² u` (`fluxEnergyIdentity`, for any equation
   `∂ₜu = ∇·G` with square-integrable flux) is obtained from the library's abstract energy identity
   (`PDE.Parabolic.Energy.Data.energy_identity`), whose hypotheses follow from the weak slice identity
@@ -3162,6 +3165,15 @@ Statements approved by the coordinator after an independent review. Book lines a
   (`abs_integral_pairing_le_of_h10`) and Young's inequality (`slicePairing_le`); the cross term
   `2 η_r u ∇η_r · a∇u` by Young's inequality; then absorption (`parabolicCaccioppoli_energy`) and
   normalization.
+- Proof of (8.9): the book's steps with the dropped terms kept. The test function `η_r² u 1_{t<τ}`
+  at every `τ ∈ (-3r², 0]` (the energy identity on `(-3r², τ]`); the right-hand side of the weak
+  formulation estimated from below "differently": `η_r² ∇u · a∇u ≥ 0`, `|a∇u| ≤ Λ|∇u|` and Young's
+  inequality give `∇u · a∇(η_r² u) ≥ -C |∇u|² - (32 r²)⁻¹ η_r² u²` (`parabolic_flux_lower_grad`,
+  `parabolicCaccioppoli_identity_grad`), and `(32 r²)⁻¹ ∫_{Q_{2r}} η_r² u² ≤ (3/32) sup_t ∫ η_r² u²(t)`;
+  the time-derivative term `C r⁻² ∫ u²` and the pairing term as for (8.8) are kept; then the
+  supremum over `τ` and the absorption (`parabolicCaccioppoli_energy_sup`) and normalization.
+  Young's inequality is applied pointwise, which gives the printed integral bound
+  `C ‖∇η_r ∇u‖ ‖u η_r‖ ≤ C ‖∇u‖² + (16 r²)⁻¹ ∫ η_r² u²` after integration.
 
 ## Section 8.1: Lemma 8.2 (`Ch08/Sec01/Lemma82.lean`, `Ch08/Sec01/TimeMollification*.lean`, `Ch08/Sec01/SliceGradientEstimate.lean`)
 
