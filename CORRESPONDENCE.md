@@ -142,11 +142,11 @@ of each module names the source files and commits.
   Lemma 4.13, the linear estimate and the energy bound below the scale are
   `exists_uniform_commutator_of_fluctuations`, `exists_uniform_linear_of_heat` and
   `gaussianEnergyBound_of_rate_at`; Proposition 4.3 is `flucEstimateAt_of_gaussianCorrectorRate`.
-- **The exponents.** One localization parameter `δ = min(ν, d/u - d/2)/(1 + d/2)` and one loss `δ/4`
-  serve every step, with increments `δ/(2(1+δ))` clipped at `d/2` (this replaces Steps 1–3 of the
-  book; at the last step the book's `α = (d - δ)/(2(1+δ))` does not satisfy `α(1+δ) + δ > d/2 (1+δ)`).
-  The bootstrap is run at `u = 1 + s/2 ∈ (1, 2)` and lowered to `s` with the multiplier
-  `(log 2)^{1/u - 1/s}` (`OsBound.mono_exponent_sharp`, optimal for constant random variables).
+- **The exponents.** Theorem 4.6 (iii)/(i) with constants chosen before the law follow the printed Steps 1-3 at the
+  stochastic exponent `u` (`uniform_flucEstimate_step`, `uniform_flucEstimate_lt_half_dim`, `uniform_flucEstimate_half_dim`);
+  route deviation, erratum E-4.6-S1 (`u = s` for `s ∈ (1,2)`, `u = 3/2` for `s ≤ 1`, lowered by `O_u ⊂ O_s`); route deviation,
+  erratum E-4.6-S3 (Step 3 with `α = d/2 − δ/(2(1+δ))`, `δ = η/(d+1) ∧ (2−s)/(2s) ∧ ½`, loss `δ/4` in Proposition 4.11).
+  Route audit qa-181 PASS (rework qa-0r08).
 - **Versions of `J₁`.** `a ↦ J₁(Φ_{z,r}, p, q)` is identified with (4.12) only almost surely and is
   not known to be measurable, so the bootstrap is run for a bounded jointly measurable version
   (`IsBoundedJointVersion`: equal to `J₁` at all parameters almost surely, bounded by `|Λ| + 1`,
@@ -330,12 +330,13 @@ Lean: `QSH.fluctuationEstimatesFor_locFieldEstimate`
   the frame are handled by the colouring of Lemma A.12, as in the book.
 - **The inner scale of Step 1.** `r₁ = (R/2)^{η₁}` in (4.120), as printed (the text extraction lost the
   parentheses; lc-chk2's check of 8 Dec). No change.
-- **The decomposition in Step 2.** The book partitions the cube of side `R + R^{1-2ε}` minus the
-  `2^d` cubes of side `R/2` into cubes of side `R^{1-2ε}`. The Lean proof uses the lattice cells
-  of side `R' = R^{1-2ε}` around the center, restricts the weight to the cells that meet the
-  complement of the large cubes (the frame cells, at most `5 d (2N+1)^{d-1}` of them for
-  `N = ⌊R/(2R')⌋ + 2`), and bounds the rest of space by the Gaussian tail; the exponents are those
-  of the book.
+- **The decomposition in Step 2** (as printed): the `2^d` cubes `□_{R/2}(z)`, `z ∈ (R/4 + R'/2){−1,1}^d`, `R' =
+  R^{1−2ε}`, and the grid cubes of side `R'` centred on `R'ℤ^d` with a zero coordinate index (they tile the cross, the
+  rest of `□_{R+R'}`; their faces on the large cubes, a null set, are removed), at most `d(2n+3)^{d−1} ≤
+  d 4^{d−1} R^{2ε(d−1)}` of them (4.122). The rest of space lies outside `□_{R+R'}`, at distance `R'/2` from `□_R`,
+  where the Gaussian tail (4.123) is used. Status: printed route (rework qa-0r07, route audit qa-192 PASS).
+- **Step 3, `r := R^{η₁}`** (ROUTE DEVIATION, erratum E-4.12-S3): the printed `r := ½R^{η₁}` lies below the range
+  `[R^{η₁}, R^{η₂}]` of (4.124); with `r = R^{η₁}`, `r^{-α} = R^{-η₁α} ≤ R^{-β}`.
 - **Hypotheses made explicit.** The field `J` is jointly measurable and bounded on the unit balls of
   `p, q`, the local σ-algebras have a unit range of dependence, are monotone and are contained in
   the σ-algebra of the coefficients; the book uses `0 ≤ J₁ ≤ C` and the corresponding facts for
@@ -1263,7 +1264,7 @@ Proofs so far:
 
 ## Section 1.4: Proposition 1.11 (`Ch01/Sec04/Proposition111.lean`)
 
-- Status: route deviation, rework pending (RW-1.11, DEVIATIONS.md).
+- Status: printed route (rework qa-0r16, route audit qa-190 PASS).
 - Lean: `QSH.proposition_1_11`, `QSH.proposition_1_11_of_ne_four`, `QSH.proposition_1_11_four`,
   `QSH.tendsto_integral_coarseDeviation`, with `coarseDeviation` (the random variable `E(m)` of
   (1.39), for the Frobenius norm), `coarseDeviation_le` ((1.52), with the constant `3/2`) and
@@ -1274,10 +1275,10 @@ Proofs so far:
   is `(m + 1) 3^{-m}`, which is not bounded by `C 3^{-m}`. This is a mistake in the book; for
   `d = 4`, (1.41) holds with `C (m + 1) 3^{-m}` in place of `C 3^{-m}` (`proposition_1_11_four`),
   the minimal correction. The limit `E[E(m)] → 0`, the only use of (1.41), is proved for every `d`.
-- `E[E(m)] → 0`: the book uses the monotonicity of `ω`; here the weighted sums of the null
-  sequence `3^{-dn/4} + ω(⌈n/2⌉)` against the weights `3^{n-m}` tend to zero by dominated
-  convergence for series, and `ω(n) → 0` because `ω(n)` is at most half the sum of the absolute
-  values of the entries of the matrix of `p ↦ E μ(□_n, p) - μ̄(p)`.
+- `E[E(m)] → 0` as printed: since `ω` is nonincreasing (`antitone_omegaModulus`) and bounded by `Λ/2`,
+  the sum in (1.41) is at most `C 3^{-(m - ⌊m/2⌋)} + C ω(⌈⌊m/2⌋/2⌉)` (`sum_omega_le_split`, split at
+  `m/2`), and `ω(n) → 0` by (1.28): `ω(n) ≤ d Σ_i |E μ(□_n, e_i) - μ̄(e_i)|` since the matrix
+  `E[a(□_n)] - ā` is nonnegative (`omegaModulus_le_sum`).
 
 ## Section 1.4: Propositions 1.10 and 1.12, Lemma 1.13, Corollary 1.14 (`Ch01/Sec04/Proposition112.lean`, `Ch01/Sec04/Proposition110.lean`, `Ch01/Sec04/Lemma113.lean`, `Ch01/Sec04/Corollary114.lean` and their proof modules)
 
@@ -1299,14 +1300,16 @@ Proofs so far:
   inequality (1.43) on the subcubes, proved from the mean-zero Poincaré inequality on axis cubes of
   the coarse-graining library (`Homogenization.scaled_meanZero_poincare`).
 - Proposition 1.10. The statement is for every minimizer `(u, g)` of `μ(□_m, p)` (the minimizer is
-  unique up to null sets), with the squared norms in `[0, ∞]`. (1.49) is proved by comparing
-  `μ(U, p + tq)` with the energy of the trial gradient `g` of the minimizer for `p`, instead of the
-  polarization of `⨍ ∇v(·, U, q)·a∇v(·, U, p)`. In Step 2 the glued minimizers `v_n` are replaced by
+  unique up to null sets), with the squared norms in `[0, ∞]`. (1.49) is proved as printed, for
+  bounded `U` (`IsDirichletMinimizer.setAverage_flux_eq_of_isBounded`): the polarization of (1.10) with the minimizers
+  `v(·, U, p ± q) = v(·, U, p) ± v(·, U, q)` (linearity (1.15) from the characterization (1.12)), then the first variation
+  tested with `v(·, U, q) − ℓ_q`. The finite-measure form `setAverage_flux_eq` (energy comparison in `p + tq`) is kept as a
+  library variant; the book's results do not use it. In Step 2 the glued minimizers `v_n` are replaced by
   tests of the subcubes close in `L²` to the gradients of the minimizers of the subcubes, glued into
   a test of `□_m`, and `δ → 0` (`subcube_averages_le`); the bound of the averages by
   `|Z_n|⁻¹ Σ_z |a(z + □_n) - ā| + |a(□_m) - ā|` and the bound
   `Σ_{n<m} 3^{n-m}(...)^{1/2} ≤ (5/2) E(m)^{1/2}` follow the book.
-  Status: route deviation, rework pending (RW-1.10, DEVIATIONS.md).
+  Status: printed route (rework qa-0r15b, route audit qa-189 PASS).
 - Lemma 1.13. The Neumann solution of (1.47) and the estimate (1.48) (Lemma B.19 in the book) are
   those of the coarse-graining library on the cubes `originCube d m`, whose open realization is
   `□_m` (`Homogenization.meanZeroNeumannPoissonSolutionOfCoerciveEstimate`,
@@ -1857,7 +1860,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - **Lemma C.2** (`lemma_C_2`; `interiorCaccioppoli` on balls with any center). The book's proof, with
   the test function `φ (φ (u - (u)_{B_r})) ∈ H¹₀(B_r)` built by the product lemmas of the elliptic
   regularity library and a cutoff with `|∇φ| ≤ 64/r`.
-  Status: route deviation, rework pending (RW-C.2, DEVIATIONS.md).
+  Status: printed route (rework qa-0r20, route audit qa-191 PASS).
 - **Corollary C.3** (`corollary_C_3`) is stated for `d ≥ 2`, the book's standing assumption: the exponent `2_* = 2d/(d+2)` is at
   least `1` only then, and the Sobolev–Poincaré inequality used, the convex-domain inequality
   `PDE.exists_convexSobolevPoincare_constant` with `p = 2_*`, is for `p ∈ [1, d)`.
@@ -1925,12 +1928,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Proof: `h = ∇·H` on `U` (`QSH.exists_representer_of_negativeSobolevNorm_ne_top`), and the norm
   of the restriction of `h` to a subset is the norm of `∇·H` there
   (`QSH.negativeSobolevNorm_restrict_eq`).
-  If `U ⊆ B_{r/2}(z)`, (C.17) concludes (`QSH.corollary_C_9_large_radius`). Otherwise `r` is at most
-  four times the radius of a ball about `0` containing `U`; the step from `B_{ρ/8}(y)` to `B_ρ(y)`
-  with the dual norm (`QSH.reverseHolder_eighth_global_dual`) and a covering by balls centred in `U`
-  (`QSH.reverseHolder_half_of_eighth_dual`) conclude, the volume factors coming from the density
-  of `U` at its points (`QSH.volume_real_ball_inter_ge_of_mem`) and the comparison of the dual norms
-  on nested sets (`QSH.negativeSobolevOneNorm_le_of_subset`).
+  The step from `B_{ρ/8}(y)` to `B_ρ(y)` runs for every `ρ > 0` by Lemma C.8 with `κ_U` of (C.13)
+  (`QSH.reverseHolder_eighth_lipschitz_dual`, `AppC/GlobalReverseHolderKappa.lean`), and a covering by balls centred in `U`
+  (`QSH.reverseHolder_half_of_eighth_dual`) concludes at every radius; there is no large-radius case and no use of (C.17).
+  Status: route deviation, erratum E-C.9 (the covering; "the rest of the proof of Corollary C.9" read as Corollary C.3);
+  rework qa-0r09/qa-0r14, route audit qa-187 PASS.
 
 ## Appendix C: Theorem C.7, Lemma C.8 and Corollary C.9 on domains with boundary density (`AppC/GlobalCaccioppoli.lean`, `AppC/GlobalCaccioppoliBoundary.lean`, `AppC/GlobalCaccioppoliLemma.lean`, `AppC/VanishingSobolevPoincare.lean`, `AppC/ReverseHolderRatio.lean`, `AppC/GlobalReverseHolder.lean`, `AppC/GlobalMeyers.lean`)
 
@@ -2112,6 +2114,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`vecVariance_add_le`), in place of the triangle inequality for `σ_n`:
   `σ²_{n+1} ≤ (1 - 9^{-d}) σ²_n + 2(1 + 9^d) τ_n` (`vecVariance_meanGradient_succ_le`), and
   `3^{-κ} = 1 - 9^{-d}`.
+- Lemma 2.13, κ: route deviation, erratum E-2.13-kappa (print slip in the sign of κ at AKM 4236; κ := −log θ / log 3, so
+  3^{−κ} = θ; display kept verbatim).
 
 ## Section 2.2: Lemmas 2.15 and 2.16, and (2.44) (`Ch02/Sec02/MaximizerMeasurability.lean`, `Ch02/Sec02/PartitionMeanGradient.lean`, `Ch02/Sec02/SubcubeDeviation.lean`, `Ch02/Sec02/Lemma215.lean`, `Ch02/Sec02/CubeCaccioppoli.lean`, `Ch02/Sec02/Lemma216.lean`)
 
@@ -2139,10 +2143,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   homogeneous, `dualityDefect_smul_smul`, `IsDefectMaximizer.const_mul`); the Caccioppoli inequality is
   proved on the triadic cubes `□_n ⊆ □_{n+1}` (`caccioppoli_triadicCube`, from the Caccioppoli
   inequality of the elliptic regularity library for a quantitative cutoff, with the inner cube cutoff
-  of `□_{n+1}`); and (2.55) is proved pointwise with Young's inequality, in place of Hölder's
-  inequality in expectation, and with the centre term of Lemma 2.12 on the `3^d` subcubes of
-  `□_{n+1}` for `∇v - ∇w` (`dualityDefect_triadicCube_le_center`).
-  Status: route deviation, rework pending (RW-2.16, DEVIATIONS.md).
+  of `□_{n+1}`); and (2.55) is as printed: (2.19) and Hölder in `L̲²(□_n)` with the norm
+  bounds per field (`dualityDefect_triadicCube_le_holder`), Cauchy–Schwarz in expectation
+  (`integral_sqrt_mul_sqrt_le`), `E J(□_{n+1}) ≤ E J(□_n)`, Young.
+  Status: printed route (rework qa-0r19, route audit qa-196 PASS); FORM item 1 FORCED (lc-chk2 00:45Z): per-field norm bounds before Cauchy–Schwarz in P.
 
 ## Section 4.1: Definition 4.2 and Lemma 4.4 (`Ch04/Sec01/Lemma44.lean`)
 
@@ -2512,6 +2516,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`QSH.theorem_3_8_ii_two`) and `(iii')₂` (`QSH.theorem_3_8_iii_prime_two`). Departures: the scale is
   `X₁ ∨ X₂ ∨ X₃ ∨ H`; as in Theorem 3.3, `X` is real valued, the estimate holds for almost every
   coefficient field and `Λ > 1`; the constant depends on `s`.
+
+## Section 3.3: (3.42), the ā half (`Ch03/Sec03/HarmonicPolyDimension.lean`)
+
+- Lean: `QSH.finrank_harmonicPolySpace_eq_choose_add`: a partial form of (3.42), its ā half on the algebraic polynomials
+  (dim Ā_k equals the printed count); approved partial (lc-coord, 8 Dec 23:49Z, batch qa-135). The link to `harmonicPolys`
+  and dim A_k = dim Ā_k ((3.76)) are not part of the module.
 
 ## Section 3.3: Theorem 3.8 with one exponent and one random scale (`Ch03/Sec03/Theorem38UniformScale.lean`)
 

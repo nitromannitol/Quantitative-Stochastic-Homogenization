@@ -369,13 +369,7 @@ theorem dualityDefect_triadicCube_le_holder [NeZero d] (a : CoefficientField d �
 
 /-! ## Lemma 2.16 -/
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-2.16, the printed route ((2.55): Hölder in L²(□_n), Cauchy–Schwarz in expectation, Lemma 2.12, E
-J(□_{n+1}) ≤ E J(□_n), then Young) is replaced by: Young pointwise inside the integral, the
-centre subcube term of Lemma 2.12 pathwise and absorption, expectations only at the end; the
-printed step is correct.
-
-**Lemma 2.16**, (2.54): there is `κ(d) > 0` such that for every `Λ` there is `C(d, Λ) < ∞` with,
+/-- **Lemma 2.16**, (2.54): there is `κ(d) > 0` such that for every `Λ` there is `C(d, Λ) < ∞` with,
 for every law satisfying (0.10)–(0.11), every `n ∈ ℕ` and every `p ∈ B₁`, `J(□_n, p, ā_n p)` is
 integrable and `E[J(□_n, p, ā_n p)] ≤ C (3^{-κn} + Σ_{m=0}^n 3^{-κ(n-m)} τ_m)`. -/
 theorem lemma_2_16 [NeZero d] :

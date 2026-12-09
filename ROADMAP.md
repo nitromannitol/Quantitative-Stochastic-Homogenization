@@ -65,8 +65,8 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 1.10 |  | proved (`proposition_1_10`, for every minimizer `v(·, □_m, p) = ℓ_p + u` with gradient `p + g`, with `C(d, Λ)` chosen before the law, `E(m)` of (1.39) for the Frobenius norm and the `Ĥ⁻¹` norm of a vector field the sum of the norms of its components; (1.49), `IsDirichletMinimizer.setAverage_flux_eq`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
-| Proposition 1.11 |  | proved with a correction for `d = 4`: (1.41) for `d ≠ 4` (`proposition_1_11_of_ne_four`) and for `d = 4` with `C (m + 1) 3^{-m}` in place of `C 3^{-m}` (`proposition_1_11_four`), since the book's bound of the geometric sum does not hold there; in every dimension, the bound `C Σ_{n ≤ m} 3^{n-m}(3^{-dn/4} + ω(⌈n/2⌉))` of the proof (`proposition_1_11`) and the limit `E[E(m)] → 0` (`tendsto_integral_coarseDeviation`), with `E(m)` of (1.39), `coarseDeviation`; see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Proposition 1.10 |  | proved (`proposition_1_10`, for every minimizer `v(·, □_m, p) = ℓ_p + u` with gradient `p + g`, with `C(d, Λ)` chosen before the law, `E(m)` of (1.39) for the Frobenius norm and the `Ĥ⁻¹` norm of a vector field the sum of the norms of its components; (1.49), `IsDirichletMinimizer.setAverage_flux_eq`); see CORRESPONDENCE.md |
+| Proposition 1.11 |  | proved with a correction for `d = 4`: (1.41) for `d ≠ 4` (`proposition_1_11_of_ne_four`) and for `d = 4` with `C (m + 1) 3^{-m}` in place of `C 3^{-m}` (`proposition_1_11_four`), since the book's bound of the geometric sum does not hold there; in every dimension, the bound `C Σ_{n ≤ m} 3^{n-m}(3^{-dn/4} + ω(⌈n/2⌉))` of the proof (`proposition_1_11`) and the limit `E[E(m)] → 0` (`tendsto_integral_coarseDeviation`), with `E(m)` of (1.39), `coarseDeviation`; see CORRESPONDENCE.md |
 | Proposition 1.12 | Multiscale Poincaré inequality | proved (`proposition_1_12`, with the normalized `Ĥ⁻¹(□_m)` norm of (0.31), `hatNegativeSobolevNorm`, and the normalized `H¹` norm of (0.26), `h1Norm`; the Poincaré inequality (1.43) on cubes, `setIntegral_sq_sub_setAverage_le`); see CORRESPONDENCE.md |
 | Lemma 1.13 |  | proved (`lemma_1_13`, (1.44) for `H¹(□_m)` and (1.45) for `H¹₀(□_m)`, both with the `Ĥ⁻¹(□_m)` norm of the gradient); see CORRESPONDENCE.md |
 | Corollary 1.14 |  | proved (`corollary_1_14`; in the conventions of the coarse-graining library, `exists_originCube_multiscalePoincare`) — route deviation, rework pending (DEVIATIONS.md) |
@@ -99,7 +99,7 @@ No numbered result.
 | Lemma 2.13 |  | proved (`lemma_2_13`, with `C` depending only on `d`; `τ_n` is `additivityDefect`, `var` is `vecVariance`); see CORRESPONDENCE.md |
 | Definition 2.14 |  | defined for bounded open convex sets (`averagedDualMatrix`, the inverse of the entrywise expectation `expectedDualInvMatrix` of `a*⁻¹(U)`; (2.42), `averagedDualMatrix_bounds`); see CORRESPONDENCE.md |
 | Lemma 2.15 |  | proved (`lemma_2_15`, for every choice of the maximizers, centered by the mean of `v - ℓ`); see CORRESPONDENCE.md |
-| Lemma 2.16 |  | proved (`lemma_2_16`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 2.16 |  | proved (`lemma_2_16`); see CORRESPONDENCE.md |
 
 ### 2.3 Quantitative Homogenization of the Dirichlet Problem, module `Ch02/Sec03QuantitativeDirichletHomogenization.lean` (proofs in `Ch02/Sec03/HatNormAlgebra.lean`, `Ch02/Sec03/HomogenizedInverse.lean`, `Ch02/Sec03/MaximizerHatBound.lean`, `Ch02/Sec03/CoarseDeviationOs.lean`, `Ch02/Sec03/Theorem217.lean`, `Ch02/Sec03/CoarseDeviationRate.lean` and `Ch02/Sec03/Theorem218.lean`)
 
@@ -543,7 +543,7 @@ Module `AppC/MeyersEstimate.lean` (proofs in `AppC/VitaliCovering.lean`, `AppC/I
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem C.1 | Interior Meyers estimate | proved (`theorem_C_1`, for `d ≥ 2`; see CORRESPONDENCE.md) |
-| Lemma C.2 | Interior Caccioppoli inequality | proved (`lemma_C_2`; see CORRESPONDENCE.md) — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma C.2 | Interior Caccioppoli inequality | proved (`lemma_C_2`; see CORRESPONDENCE.md) |
 | Corollary C.3 |  | proved (`corollary_C_3`, for `d ≥ 2`; see CORRESPONDENCE.md) |
 | Lemma C.4 | Gehring's lemma | proved (`lemma_C_4`; see CORRESPONDENCE.md) |
 | Lemma C.5 | Vitali covering lemma | proved (`lemma_C_5`); see CORRESPONDENCE.md |

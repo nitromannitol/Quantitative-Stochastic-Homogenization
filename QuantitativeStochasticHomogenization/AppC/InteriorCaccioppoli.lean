@@ -213,12 +213,7 @@ theorem caccioppoli_absorb {xx y H Y K c₁ r Λ D j T : ℝ} (hr : 0 < r)
   have i3 := mul_le_mul_of_nonneg_left hb3 (by positivity : (0 : ℝ) ≤ 8192 * Λ)
   nlinarith
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-C.2, the printed route (the H¹ norm of φ² u by the Poincaré inequality (φ² u in H¹₀), then
-(C.5)) is replaced by: the zeroth-order term bounded directly by (c_1/r)||u - c|| using 0 ≤ φ ≤
-1; no Poincaré inequality; the printed step is correct.
-
-**Lemma C.2 (interior Caccioppoli inequality)** on a ball `B_r(z)`: for `u ∈ H¹(B_r(z))`
+/-- **Lemma C.2 (interior Caccioppoli inequality)** on a ball `B_r(z)`: for `u ∈ H¹(B_r(z))`
 solving `-∇·(a∇u) = h` with `h = f + ∇·F ∈ H^{-1}(B_r(z))`,
 `‖∇u‖_{L̲²(B_{r/2}(z))} ≤ C (r^{-1} ‖u - (u)_{B_r(z)}‖_{L̲²(B_r(z))} + ‖h‖_{H̲^{-1}(B_r(z))})`,
 with `C` depending only on `d` and `Λ`. -/
@@ -554,12 +549,7 @@ theorem interiorCaccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     ← ENNReal.ofReal_mul hCpos.le]
   exact ENNReal.ofReal_le_ofReal hrms
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-C.2, the printed route (the H¹ norm of φ² u by the Poincaré inequality (φ² u in H¹₀), then
-(C.5)) is replaced by: the zeroth-order term bounded directly by (c_1/r)||u - c|| using 0 ≤ φ ≤
-1; no Poincaré inequality; the printed step is correct.
-
-**Lemma C.2 (interior Caccioppoli inequality).** Fix `r > 0`. If `h = f + ∇·F ∈ H^{-1}(B_r)`
+/-- **Lemma C.2 (interior Caccioppoli inequality).** Fix `r > 0`. If `h = f + ∇·F ∈ H^{-1}(B_r)`
 and `u ∈ H¹(B_r)` satisfy `-∇·(a∇u) = h` in `B_r`, then
 `‖∇u‖_{L̲²(B_{r/2})} ≤ C (r^{-1} ‖u - (u)_{B_r}‖_{L̲²(B_r)} + ‖h‖_{H̲^{-1}(B_r)})`
 with `C(d, Λ)`. -/

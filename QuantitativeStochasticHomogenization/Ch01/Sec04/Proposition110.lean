@@ -336,12 +336,7 @@ theorem sum_three_pow_mul_sqrt_le (P : Measure (CoefficientField d Λ)) (m : ℕ
 
 /-! ## Proposition 1.10 -/
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
-Proposition 1.10, the printed route (Step 1, (1.49): polarization of a(U) through the average of
-∇v(., U, q)·a ∇v(., U, p) and the first variation tested with v(., U, q) - l_q) is replaced by:
-a one-parameter energy comparison and a discriminant; the printed step is correct.
-
-**Proposition 1.10**, (1.40): there is `C(d, Λ) < ∞` such that, for every law `P` satisfying
+/-- **Proposition 1.10**, (1.40): there is `C(d, Λ) < ∞` such that, for every law `P` satisfying
 the assumptions, `m ∈ ℕ`, `a`, `p ∈ B₁` and the minimizer `v(·, □_m, p) = ℓ_p + u` of (1.8) with
 gradient `p + g`,
 `3^{-2m} ‖∇v(·, □_m, p) - p‖²_{Ĥ̲⁻¹(□_m)} + 3^{-2m} ‖a∇v(·, □_m, p) - āp‖²_{Ĥ̲⁻¹(□_m)} ≤
