@@ -34,7 +34,7 @@ variable {d : ℕ}
 
 /-- The value at the centre of a ball of a function continuous there is at most its essential
 supremum on the ball. -/
-theorem ofReal_le_essSup_euclideanBall {f : Vec d → ℝ} {x : Vec d} {ρ : ℝ} (hρ : 0 < ρ)
+private theorem ofReal_le_essSup_euclideanBall {f : Vec d → ℝ} {x : Vec d} {ρ : ℝ} (hρ : 0 < ρ)
     (hf : ContinuousAt f x) :
     ENNReal.ofReal (f x) ≤
       essSup (fun x' => ENNReal.ofReal (f x')) (volume.restrict (PDE.euclideanBall x ρ)) := by
@@ -60,7 +60,7 @@ theorem ofReal_le_essSup_euclideanBall {f : Vec d → ℝ} {x : Vec d} {ρ : ℝ
   exact hpos.ne' hnull
 
 /-- The essential infimum on a set of finite positive measure is at most the average. -/
-theorem essInf_le_inv_mul_setLIntegral {f : Vec d → ℝ≥0∞} {B : Set (Vec d)}
+private theorem essInf_le_inv_mul_setLIntegral {f : Vec d → ℝ≥0∞} {B : Set (Vec d)}
     (hB0 : volume B ≠ 0) (hBt : volume B ≠ ⊤) :
     essInf f (volume.restrict B) ≤ (volume B)⁻¹ * ∫⁻ x in B, f x := by
   have h1 : ∫⁻ _x in B, essInf f (volume.restrict B) ≤ ∫⁻ x in B, f x :=
@@ -70,7 +70,7 @@ theorem essInf_le_inv_mul_setLIntegral {f : Vec d → ℝ≥0∞} {B : Set (Vec 
   exact h1
 
 /-- `x ↦ P(τ, x, y)` is continuous for `τ > 0`. -/
-theorem continuous_green_slice {Λ : ℝ} {a : CoefficientField d Λ}
+private theorem continuous_green_slice {Λ : ℝ} {a : CoefficientField d Λ}
     {P : ℝ → Vec d → Vec d → ℝ} {DxP DyP : ℝ → Vec d → Vec d → Vec d}
     (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ} (hτ : 0 < τ) (y : Vec d) :
     Continuous (fun x => P τ x y) :=
@@ -81,7 +81,7 @@ theorem continuous_green_slice {Λ : ℝ} {a : CoefficientField d Λ}
 /-- **Step A: the Green function is bounded at positive times.** For `τ ≥ τ₀ > 0`,
 `P(τ, x, y) ≤ M(τ₀)`: the slice Harnack inequality of the library at `(x, τ)` and
 `(x, τ + τ/2)`, and the mass `∫ P(τ + τ/2, ·, y) = 1` (E.4). -/
-theorem exists_green_le (hd : 0 < d) {Λ : ℝ} (a : CoefficientField d Λ)
+private theorem exists_green_le (hd : 0 < d) {Λ : ℝ} (a : CoefficientField d Λ)
     {P : ℝ → Vec d → Vec d → ℝ} {DxP DyP : ℝ → Vec d → Vec d → Vec d}
     (hP : IsParabolicGreenFunction a P DxP DyP) {τ₀ : ℝ} (hτ₀ : 0 < τ₀) :
     ∃ M : ℝ, ∀ τ : ℝ, τ₀ ≤ τ → ∀ x y : Vec d, P τ x y ≤ M := by
@@ -193,7 +193,7 @@ variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d →
   {DxP DyP : ℝ → Vec d → Vec d → Vec d}
 
 /-- `x ↦ P(τ, x, y)` is integrable, with integral `1` (E.4). -/
-theorem integrable_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
+private theorem integrable_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
     (hτ : 0 < τ) (y : Vec d) : Integrable (fun x => P τ x y) := by
   refine ⟨(continuous_green_slice hP hτ y).aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun x => hP.nonneg τ hτ x y)]
@@ -202,20 +202,20 @@ theorem integrable_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ :
   rw [h]
   exact ENNReal.one_lt_top
 
-theorem lintegral_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
+private theorem lintegral_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
     (hτ : 0 < τ) (y : Vec d) : ∫⁻ x, ENNReal.ofReal (P τ x y) = 1 := by
   have h := hP.mass_fst τ hτ y
   simp_rw [abs_of_nonneg (hP.nonneg τ hτ _ y)] at h
   exact h
 
-theorem integral_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
+private theorem integral_green_slice (hP : IsParabolicGreenFunction a P DxP DyP) {τ : ℝ}
     (hτ : 0 < τ) (y : Vec d) : ∫ x, P τ x y = 1 := by
   rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x => hP.nonneg τ hτ x y)
     (continuous_green_slice hP hτ y).aestronglyMeasurable, lintegral_green_slice hP hτ y,
     ENNReal.toReal_one]
 
 /-- A bounded integrable nonnegative function is in `L²`. -/
-theorem memLp_two_of_bound {f : Vec d → ℝ} (hf : Integrable f) (hnn : ∀ x, 0 ≤ f x) {M : ℝ}
+private theorem memLp_two_of_bound {f : Vec d → ℝ} (hf : Integrable f) (hnn : ∀ x, 0 ≤ f x) {M : ℝ}
     (hM : ∀ x, f x ≤ M) : MemLp f 2 volume := by
   rw [memLp_two_iff_integrable_sq hf.aestronglyMeasurable]
   refine (hf.const_mul M).mono' (hf.aestronglyMeasurable.pow 2) (Eventually.of_forall fun x => ?_)
@@ -228,7 +228,7 @@ end Slices
 mass `1` and `∫ v(t, ·) φ → φ(y)` for every continuous compactly supported `φ`, then the same
 holds for every bounded continuous `h`: with a bump `φ` equal to `1` at `y`,
 `|∫ v h (1 - φ)| ≤ K ∫ v (1 - φ) = K (1 - ∫ v φ) → 0`. -/
-theorem tendsto_integral_mul_of_hasInitialDirac {v : Vec d × ℝ → ℝ} {y : Vec d}
+private theorem tendsto_integral_mul_of_hasInitialDirac {v : Vec d × ℝ → ℝ} {y : Vec d}
     (hD : HasInitialDirac v y) (hnn : ∀ t : ℝ, 0 < t → ∀ x, 0 ≤ v (x, t))
     (hcont : ∀ t : ℝ, 0 < t → Continuous (fun x => v (x, t)))
     (hmass : ∀ t : ℝ, 0 < t → ∫⁻ x, ENNReal.ofReal (v (x, t)) = 1)
@@ -308,7 +308,7 @@ section Energy
 variable {Λ : ℝ} {P : ℝ → Vec d → Vec d → ℝ} {DxP DyP : ℝ → Vec d → Vec d → Vec d}
 
 /-- The integrand of the weak formulation vanishes off the support of the test function. -/
-theorem parFluxIntegrand_eq_zero_of_notMem_tsupport {U : Set (Vec d)} {I : Set ℝ}
+private theorem parFluxIntegrand_eq_zero_of_notMem_tsupport {U : Set (Vec d)} {I : Set ℝ}
     (u : PDE.ParH1Function U I) (G : Vec d × ℝ → Vec d) {φ : Vec d × ℝ → ℝ}
     {z : Vec d × ℝ} (hz : z ∉ tsupport φ) :
     -(u.toFun z * PDE.parTimeDeriv φ z) + dot (G z) (PDE.parSpaceGrad φ z) = 0 := by
@@ -316,7 +316,7 @@ theorem parFluxIntegrand_eq_zero_of_notMem_tsupport {U : Set (Vec d)} {I : Set �
   simp [PDE.parTimeDeriv, PDE.parSpaceGrad, h0, dot]
 
 /-- A weak solution on `U × [t₀, t₁]` is a weak solution on `U × (t₀, t₁)`. -/
-theorem isParabolicSolution_Ioo (a : CoefficientField d Λ) {U : Set (Vec d)} {t₀ t₁ : ℝ}
+private theorem isParabolicSolution_Ioo (a : CoefficientField d Λ) {U : Set (Vec d)} {t₀ t₁ : ℝ}
     {u : PDE.ParH1Function U (Icc t₀ t₁)}
     (hu : IsParabolicSolution a U (Icc t₀ t₁) u (fun _ => 0)) :
     IsParabolicSolution a U (Ioo t₀ t₁)
@@ -342,7 +342,7 @@ theorem isParabolicSolution_Ioo (a : CoefficientField d Λ) {U : Set (Vec d)} {t
   exact key.trans h0
 
 /-- A point of a full-measure subset of `(a, b)` lies in every nonempty subinterval. -/
-theorem exists_mem_of_null_compl {T₀ : Set ℝ} {a b c e : ℝ}
+private theorem exists_mem_of_null_compl {T₀ : Set ℝ} {a b c e : ℝ}
     (hnull : volume (Ioo a b \ T₀) = 0) (hac : a ≤ c) (hce : c < e) (heb : e ≤ b) :
     ∃ s ∈ T₀, c < s ∧ s < e := by
   by_contra h
@@ -354,14 +354,14 @@ theorem exists_mem_of_null_compl {T₀ : Set ℝ} {a b c e : ℝ}
   linarith
 
 /-- `(x, t) ↦ P(t, x, y)` is continuous at positive times. -/
-theorem continuousOn_green_column {a : CoefficientField d Λ}
+private theorem continuousOn_green_column {a : CoefficientField d Λ}
     (hP : IsParabolicGreenFunction a P DxP DyP) (y : Vec d) :
     ContinuousOn (fun z : Vec d × ℝ => P z.2 z.1 y) (univ ×ˢ Ioi 0) :=
   hP.continuousOn.comp (continuous_snd.prodMk (continuous_fst.prodMk continuous_const)).continuousOn
     (fun _ hz => ⟨hz.2, mem_univ _⟩)
 
 /-- The mass of `P(·, ·, y)` on the strip `ℝ^d × (s, t]` is `t - s`. -/
-theorem lintegral_green_strip {a : CoefficientField d Λ}
+private theorem lintegral_green_strip {a : CoefficientField d Λ}
     (hP : IsParabolicGreenFunction a P DxP DyP) {s t : ℝ} (hs : 0 < s) (y : Vec d) :
     ∫⁻ z in (univ : Set (Vec d)) ×ˢ Ioc s t, ENNReal.ofReal (P z.2 z.1 y) =
       ENNReal.ofReal (t - s) := by
@@ -385,7 +385,7 @@ variable {Λ : ℝ} {P : ℝ → Vec d → Vec d → ℝ} {DxP DyP : ℝ → Vec
 `∫_ε^T ∫_{B_R} |∇ₓP(t, x, y)|² ≤ K` for every `R ≥ 1`: Lemma E.4 on `B_{3R} × (ε/2, T + 1)` with
 the time-independent cutoff of `B_R` in `B_{2R}` (gradient `≤ 32/R`), the bound of Step A
 (`P ≤ M` for `t ≥ ε/2`, so `P² ≤ M P`) and the mass (E.4). -/
-theorem exists_green_energy_bound (hd : 0 < d) (a : CoefficientField d Λ)
+private theorem exists_green_energy_bound (hd : 0 < d) (a : CoefficientField d Λ)
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε T : ℝ} (hε : 0 < ε) (hεT : ε < T)
     (y : Vec d) :
     ∃ K : ℝ, ∀ R : ℝ, 1 ≤ R →
@@ -625,7 +625,7 @@ section Global
 variable {Λ : ℝ} {P : ℝ → Vec d → Vec d → ℝ} {DxP DyP : ℝ → Vec d → Vec d → Vec d}
 
 /-- A bounded set of `ℝ^d` lies in a ball `B_{n+1}`. -/
-theorem exists_nat_subset_ball {s : Set (Vec d)} (hs : Bornology.IsBounded s) :
+private theorem exists_nat_subset_ball {s : Set (Vec d)} (hs : Bornology.IsBounded s) :
     ∃ n : ℕ, s ⊆ ball (0 : Vec d) (n + 1) := by
   obtain ⟨R, hR⟩ := hs.subset_closedBall 0
   obtain ⟨n, hn⟩ := exists_nat_gt (d * max R 0)
@@ -638,17 +638,17 @@ theorem exists_nat_subset_ball {s : Set (Vec d)} (hs : Bornology.IsBounded s) :
   linarith
 
 /-- The balls `B_{n+1}` exhaust `ℝ^d`. -/
-theorem iUnion_ball_nat_succ_zero : (⋃ n : ℕ, ball (0 : Vec d) ((n : ℝ) + 1)) = univ := by
+private theorem iUnion_ball_nat_succ_zero : (⋃ n : ℕ, ball (0 : Vec d) ((n : ℝ) + 1)) = univ := by
   refine eq_univ_of_forall fun x => mem_iUnion.mpr ?_
   obtain ⟨n, hn⟩ := exists_nat_gt (euclideanNorm (x - 0))
   exact ⟨n, show euclideanNorm (x - 0) < (n : ℝ) + 1 by linarith⟩
 
 /-- The balls `B_r` increase with `r`. -/
-theorem ball_zero_mono {r R : ℝ} (h : r ≤ R) : ball (0 : Vec d) r ⊆ ball (0 : Vec d) R :=
+private theorem ball_zero_mono {r R : ℝ} (h : r ≤ R) : ball (0 : Vec d) r ⊆ ball (0 : Vec d) R :=
   fun _ hp => lt_of_lt_of_le hp h
 
 /-- The mass of `P(·, ·, y)` on `ℝ^d × J` is `|J|` for a measurable `J ⊆ (0, ∞)`. -/
-theorem lintegral_green_prod {a : CoefficientField d Λ}
+private theorem lintegral_green_prod {a : CoefficientField d Λ}
     (hP : IsParabolicGreenFunction a P DxP DyP) {J : Set ℝ} (hJ : MeasurableSet J)
     (hJ0 : J ⊆ Ioi 0) (y : Vec d) :
     ∫⁻ z in (univ : Set (Vec d)) ×ˢ J, ENNReal.ofReal (P z.2 z.1 y) = volume J := by
@@ -662,7 +662,7 @@ theorem lintegral_green_prod {a : CoefficientField d Λ}
   simp
 
 /-- `P(ε, ·, y) ∈ L²(ℝ^d)`. -/
-theorem memLp_green_slice (hd : 0 < d) {a : CoefficientField d Λ}
+private theorem memLp_green_slice (hd : 0 < d) {a : CoefficientField d Λ}
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε : ℝ} (hε : 0 < ε) (y : Vec d) :
     MemLp (fun x => P ε x y) 2 volume := by
   obtain ⟨M, hM⟩ := exists_green_le hd a hP hε
@@ -670,7 +670,7 @@ theorem memLp_green_slice (hd : 0 < d) {a : CoefficientField d Λ}
     (fun x => hM ε le_rfl x y)
 
 /-- `P(·, ·, y) ∈ L²(ℝ^d × [ε, T])`: `P² ≤ M P` (Step A) and the mass. -/
-theorem memLp_green_column (hd : 0 < d) {a : CoefficientField d Λ}
+private theorem memLp_green_column (hd : 0 < d) {a : CoefficientField d Λ}
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε T : ℝ} (hε : 0 < ε) (y : Vec d) :
     MemLp (fun z : Vec d × ℝ => P z.2 z.1 y) 2
       (volume.restrict ((univ : Set (Vec d)) ×ˢ Icc ε T)) := by
@@ -697,7 +697,7 @@ theorem memLp_green_column (hd : 0 < d) {a : CoefficientField d Λ}
 
 /-- `∇ₓP(·, ·, y) ∈ L²(ℝ^d × [ε, T])`: measurability from the pieces on the balls `B_{n+1}`,
 the bound from Step B (`exists_green_energy_bound`) by monotone convergence. -/
-theorem memLp_green_grad_column (hd : 0 < d) (a : CoefficientField d Λ)
+private theorem memLp_green_grad_column (hd : 0 < d) (a : CoefficientField d Λ)
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε T : ℝ} (hε : 0 < ε) (hεT : ε < T)
     (y : Vec d) (i : Fin d) :
     MemLp (fun z : Vec d × ℝ => DxP z.2 z.1 y i) 2
@@ -732,14 +732,14 @@ theorem memLp_green_grad_column (hd : 0 < d) (a : CoefficientField d Λ)
     _ < ⊤ := ENNReal.ofReal_lt_top
 
 /-- An integral over `ℝ^d` of a function vanishing off a set `K ⊆ B` is the integral over `B`. -/
-theorem integral_univ_eq_setIntegral_of_zero_off {B K : Set (Vec d)} (hK : MeasurableSet K)
+private theorem integral_univ_eq_setIntegral_of_zero_off {B K : Set (Vec d)} (hK : MeasurableSet K)
     (hKB : K ⊆ B) {F : Vec d → ℝ} (hF : ∀ x, x ∉ K → F x = 0) :
     ∫ x in univ, F x = ∫ x in B, F x :=
   (PDE.Parabolic.NashLower.setIntegral_eq_of_zero_off' (subset_univ B) hK hKB hF).symm
 
 /-- The slices of `P(·, ·, y)` have the weak gradient `∇ₓP(·, ·, y)` on `ℝ^d` for a.e.
 `t ∈ [ε, T]`: on each ball from the pieces, and a test function is supported in a ball. -/
-theorem ae_hasWeakGradientOn_green_column (a : CoefficientField d Λ)
+private theorem ae_hasWeakGradientOn_green_column (a : CoefficientField d Λ)
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε T : ℝ} (hε : 0 < ε) (hεT : ε < T)
     (y : Vec d) :
     ∀ᵐ t ∂(volume.restrict (Icc ε T)),
@@ -781,7 +781,7 @@ theorem ae_hasWeakGradientOn_green_column (a : CoefficientField d Λ)
   exact h1
 
 /-- **Step B: `P(·, ·, y)` on `ℝ^d × [ε, T]` as a function of `H¹_par`.** -/
-def greenColumnParH1 (hd : 0 < d) (a : CoefficientField d Λ)
+private def greenColumnParH1 (hd : 0 < d) (a : CoefficientField d Λ)
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε T : ℝ} (hε : 0 < ε) (hεT : ε < T)
     (y : Vec d) : PDE.ParH1Function (univ : Set (Vec d)) (Icc ε T) where
   toFun z := P z.2 z.1 y
@@ -824,17 +824,10 @@ def greenColumnParH1 (hd : 0 < d) (a : CoefficientField d Λ)
           (fun t (ht : t ∈ Icc ε T) => ⟨show (0 : ℝ) < t from hε.trans_le ht.1, mem_univ _⟩)
       exact h1.mul continuousOn_const
 
-/-- The integrand of the weak formulation of the library vanishes off the support of `φ`. -/
-theorem parWeakIntegrand_eq_zero_of_notMem_tsupport (A : PDE.ParCoeffField d) {U : Set (Vec d)}
-    {I : Set ℝ} (u : PDE.ParH1Function U I) {φ : Vec d × ℝ → ℝ} {z : Vec d × ℝ}
-    (hz : z ∉ tsupport φ) : PDE.parWeakIntegrand A u φ z = 0 := by
-  have h0 : fderiv ℝ φ z = 0 := fderiv_of_notMem_tsupport (𝕜 := ℝ) hz
-  simp [PDE.parWeakIntegrand, PDE.parTimeDeriv, PDE.parSpaceGrad, h0, PDE.vecDot]
-
 /-- **Step B: `P(·, ·, y)` solves the Cauchy problem on `ℝ^d × [ε, T]` with datum
 `P(ε, ·, y)`**: a test function is supported in some `B_{n+1} × (ε, T)`, where the piece of
 (E.1) is a weak solution. -/
-theorem isCauchySolution_greenColumn (hd : 0 < d) (a : CoefficientField d Λ)
+private theorem isCauchySolution_greenColumn (hd : 0 < d) (a : CoefficientField d Λ)
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε T : ℝ} (hε : 0 < ε) (hεT : ε < T)
     (y : Vec d) :
     PDE.IsCauchySolution (fun z : Vec d × ℝ => a z.1) ε T (fun x => P ε x y)
@@ -861,10 +854,12 @@ theorem isCauchySolution_greenColumn (hd : 0 < d) (a : CoefficientField d Λ)
       (greenColumnParH1 hd a hP hε hεT y) φ.toFun) (ball (0 : Vec d) (n + 1) ×ˢ Icc ε T) :=
     hI.congr_fun heq hBm
   refine ⟨hI'.of_forall_sdiff_eq_zero (MeasurableSet.univ.prod measurableSet_Icc)
-    fun z hz => parWeakIntegrand_eq_zero_of_notMem_tsupport _ _ fun h => hz.2 (hKB h), ?_⟩
+    fun z hz => PDE.Parabolic.NashLower.parWeakIntegrand_eq_zero_of_notMem_tsupport _
+      fun h => hz.2 (hKB h), ?_⟩
   rw [← PDE.Parabolic.NashLower.setIntegral_eq_of_zero_off'
     (prod_mono (subset_univ _) subset_rfl) (isClosed_tsupport _).measurableSet hKB
-    (fun z hz => parWeakIntegrand_eq_zero_of_notMem_tsupport _ _ hz),
+    (fun z hz =>
+      PDE.Parabolic.NashLower.parWeakIntegrand_eq_zero_of_notMem_tsupport _ hz),
     ← setIntegral_congr_fun hBm heq]
   exact h0
 
