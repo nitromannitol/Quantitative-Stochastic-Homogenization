@@ -23,7 +23,7 @@ variable {d : ℕ} {Λ : ℝ}
 
 open BaseExponent
 
-theorem mulVec_unitVector_apply (A : Mat d) (i j : Fin d) : A.mulVec (unitVector j) i = A i j := by
+theorem mulVec_unitVector_apply_entry (A : Mat d) (i j : Fin d) : A.mulVec (unitVector j) i = A i j := by
   simp [Matrix.mulVec, dotProduct, unitVector, Pi.single_apply]
 
 theorem euclideanSq_mulVec_le_frobeniusSq (M : Mat d) (v : Vec d) :

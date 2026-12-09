@@ -62,7 +62,7 @@ theorem abs_apply_le_of_dot_le {A : Mat d} (hA : A.transpose = A) {c : ℝ} (hc 
   have h := euclideanSq_mulVec_le_of_dot_le hA h0 h1 (unitVector j)
   rw [euclideanSq_unitVector, mul_one] at h
   have h2 := sq_apply_le_euclideanSq (A.mulVec (unitVector j)) i
-  rw [mulVec_unitVector_apply] at h2
+  rw [mulVec_unitVector_apply_entry] at h2
   have := Real.abs_le_sqrt (h2.trans h)
   rwa [Real.sqrt_sq hc] at this
 
