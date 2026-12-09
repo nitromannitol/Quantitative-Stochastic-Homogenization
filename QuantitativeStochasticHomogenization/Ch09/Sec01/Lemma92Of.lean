@@ -673,4 +673,694 @@ theorem lintegral_ball_le_of_ae_slice {ρ R M : ℝ} (hR : 0 < R) (hRρ : R ≤ 
 
 end FixedTime
 
+section SliceBound
+
+variable {Λ : ℝ}
+
+private theorem integrableOn_euclideanSq_grad {U : Set (Vec d)} {I : Set ℝ}
+    (u : PDE.ParH1Function U I) :
+    IntegrableOn (fun w => euclideanSq (u.grad w)) (U ×ˢ I) := by
+  have h : ∀ i, Integrable (fun w => u.grad w i * u.grad w i) (volume.restrict (U ×ˢ I)) :=
+    fun i => by simpa [sq] using (u.gradMemL2 i).integrable_sq
+  have := integrable_finsetSum Finset.univ fun i _ => h i
+  unfold IntegrableOn
+  simpa [euclideanSq, dot, Finset.sum_apply] using this
+
+/-- **Lemma 8.2 at a fixed time, for a solution in `(0, ∞) × ℝ^d`** (library form of the step
+"Lemma 8.2" of AKM.txt 21667-21678): if `(∂ₜ - ∇·a∇)v = 0` in `(0, ∞) × ℝ^d` with a measurable
+gradient `Dv`, `(2R)² < t` and `Dv(·, t)` is the weak gradient of `v(·, t)`, then
+`∫_{B_R(y)} |∇v(t, ·)|² ≤ |B_R| (C₂ ‖∇v‖_{L̲²(Q_{2R}(t, y))})²`, with `C₂` the constant of Lemma 8.2. -/
+theorem exists_lintegral_ball_slice_le (d : ℕ) (Λ : ℝ) :
+    ∃ C₂ : ℝ, 0 < C₂ ∧ ∀ (a : CoefficientField d Λ) (v : Vec d × ℝ → ℝ)
+      (Dv : Vec d × ℝ → Vec d), IsHalfSpaceParabolicSolution a v Dv → Measurable Dv →
+      ∀ (t : ℝ) (y : Vec d) (R : ℝ), 0 < R → (2 * R) ^ 2 < t →
+      HasWeakGradient univ (fun x => v (x, t)) (fun x => Dv (x, t)) →
+      ∫⁻ x in ball y R, ENNReal.ofReal (euclideanSq (Dv (x, t))) ≤
+        ENNReal.ofReal (volume.real (ball (0 : Vec d) R) *
+          (C₂ * vectorRms volume (parabolicCylinder d (2 * R))
+            (fun w => Dv (y + w.1, w.2 + t))) ^ 2) := by
+  obtain ⟨C₂, hC₂, h82⟩ := lemma_8_2 d Λ
+  refine ⟨C₂, hC₂, fun a v Dv hv hDm t y R hR hRt hwg => ?_⟩
+  have h2R : 0 < 2 * R := by positivity
+  obtain ⟨u, hu, hsol⟩ := exists_cylinder_of_isHalfSpaceParabolicSolution a hv y h2R hRt
+  have h8 := h82 (translate y a) R hR u hsol
+  set Gf : Vec d × ℝ → Vec d := fun w => Dv (y + w.1, w.2 + t) with hGfdef
+  have hGfm : Measurable Gf :=
+    hDm.comp ((measurable_const.add measurable_fst).prodMk (measurable_snd.add_const t))
+  set Q := parabolicCylinder d (2 * R) with hQdef
+  have hQm : MeasurableSet Q :=
+    (isOpen_ball (0 : Vec d) (2 * R)).measurableSet.prod measurableSet_Ioc
+  have hugrad : ∀ w ∈ Q, u.grad w = Gf w := fun w hw =>
+    (hu w ⟨hw.1, Ioc_subset_Icc_self hw.2⟩).2
+  have hrmsQ : vectorRms volume Q u.grad = vectorRms volume Q Gf := by
+    unfold vectorRms
+    congr 1
+    exact setAverage_congr_fun hQm (Eventually.of_forall fun w hw => by rw [hugrad w hw])
+  set Mq := C₂ * vectorRms volume Q Gf with hMq
+  have hMq0 : 0 ≤ Mq := mul_nonneg hC₂.le (Real.sqrt_nonneg _)
+  -- almost every slice is square integrable on `B_R`
+  have hQint : IntegrableOn (fun w => euclideanSq (Gf w)) Q :=
+    (integrableOn_euclideanSq_grad u).congr_fun (fun w hw => by simp only [hugrad w hw]) hQm
+  have hprod : volume.restrict Q =
+      (volume.restrict (ball (0 : Vec d) (2 * R))).prod (volume.restrict (Ioc (-(2 * R) ^ 2) 0)) := by
+    rw [hQdef, parabolicCylinder, Measure.volume_eq_prod, Measure.prod_restrict]
+  have hslice : ∀ᵐ s ∂(volume.restrict (Ioc (-(2 * R) ^ 2) (0 : ℝ))),
+      Integrable (fun x => euclideanSq (Gf (x, s))) (volume.restrict (ball (0 : Vec d) (2 * R))) := by
+    have h := hQint
+    rw [IntegrableOn, hprod] at h
+    exact h.prod_left_ae
+  have hRR : -(2 * R) ^ 2 ≤ -R ^ 2 := by nlinarith
+  have hBsub : ball (0 : Vec d) R ⊆ ball 0 (2 * R) := fun x hx =>
+    show euclideanNorm (x - 0) < 2 * R from lt_of_lt_of_le hx (by linarith)
+  have hbd : ∀ᵐ s ∂(volume.restrict (Ioc (-R ^ 2) (0 : ℝ))),
+      ∫⁻ x in ball (0 : Vec d) R, ENNReal.ofReal (euclideanSq (Gf (x, s))) ≤
+        ENNReal.ofReal ((Real.sqrt (volume.real (ball (0 : Vec d) R)) * Mq) ^ 2) := by
+    filter_upwards [h8, ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_left hRR) hslice,
+      ae_restrict_mem measurableSet_Ioc] with s h1 h2 hs
+    have hsI : s ∈ Icc (-(2 * R) ^ 2) (0 : ℝ) := ⟨by linarith [hs.1], hs.2⟩
+    have hint : IntegrableOn (fun x => euclideanSq (Gf (x, s))) (ball (0 : Vec d) R) :=
+      h2.mono_measure (Measure.restrict_mono hBsub le_rfl)
+    rw [← ofReal_integral_eq_lintegral_ofReal hint
+      (Eventually.of_forall fun x => euclideanSq_nonneg' _)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hBpos : 0 < volume.real (ball (0 : Vec d) R) := by
+      rw [measureReal_def]
+      exact ENNReal.toReal_pos (volume_ball_ne_zero' 0 hR) (volume_ball_ne_top' 0 R)
+    have hrms : vectorRms volume (ball (0 : Vec d) R) (fun x => u.grad (x, s)) =
+        vectorRms volume (ball (0 : Vec d) R) (fun x => Gf (x, s)) := by
+      unfold vectorRms
+      congr 1
+      exact setAverage_congr_fun (isOpen_ball 0 R).measurableSet
+        (Eventually.of_forall fun x hx => by simp only [(hu (x, s) ⟨hBsub hx, hsI⟩).2]; rfl)
+    have hsq := Lemma415Energy.vectorRms_sq_eq (ball (0 : Vec d) R) (fun x => Gf (x, s))
+    have hle : vectorRms volume (ball (0 : Vec d) R) (fun x => Gf (x, s)) ≤ Mq := by
+      rw [← hrms, hMq, ← hrmsQ]
+      exact h1
+    have hr0 : 0 ≤ vectorRms volume (ball (0 : Vec d) R) (fun x => Gf (x, s)) :=
+      Real.sqrt_nonneg _
+    have hsq' : vectorRms volume (ball (0 : Vec d) R) (fun x => Gf (x, s)) ^ 2 ≤ Mq ^ 2 :=
+      pow_le_pow_left₀ hr0 hle 2
+    rw [hsq] at hsq'
+    rw [mul_pow, Real.sq_sqrt hBpos.le]
+    have := mul_le_mul_of_nonneg_left hsq' hBpos.le
+    rwa [← mul_assoc, mul_inv_cancel₀ hBpos.ne', one_mul] at this
+  have hfix := lintegral_ball_le_of_ae_slice (ρ := 2 * R) hR (by linarith)
+    (mul_nonneg (Real.sqrt_nonneg _) hMq0) u
+    (f₀ := fun x => v (y + x, t)) (F₀ := fun x => Dv (y + x, t))
+    (hDm.comp ((measurable_const.add measurable_id).prodMk measurable_const))
+    (hwg.comp_add_left y)
+    (fun x hx => by
+      rw [(hu (x, 0) ⟨hx, by constructor <;> nlinarith [sq_nonneg (2 * R)]⟩).1, zero_add])
+    hGfm (fun w hw => hugrad w hw) hbd
+  have hpre : (fun x : Vec d => y + x) ⁻¹' ball y R = ball (0 : Vec d) R := by
+    ext x
+    show euclideanNorm (y + x - y) < R ↔ euclideanNorm (x - 0) < R
+    rw [add_sub_cancel_left, sub_zero]
+  have hcv := (measurePreserving_add_left (volume : Measure (Vec d)) y).setLIntegral_comp_preimage_emb
+    (MeasurableEquiv.addLeft y).measurableEmbedding
+    (fun z => ENNReal.ofReal (euclideanSq (Dv (z, t)))) (ball y R)
+  rw [hpre] at hcv
+  rw [← hcv]
+  calc ∫⁻ x in ball (0 : Vec d) R, ENNReal.ofReal (euclideanSq (Dv (y + x, t)))
+      ≤ ENNReal.ofReal ((Real.sqrt (volume.real (ball (0 : Vec d) R)) * Mq) ^ 2) := hfix
+    _ = _ := by rw [mul_pow, Real.sq_sqrt measureReal_nonneg]
+
+end SliceBound
+
+section GreenSlice
+
+variable {Λ : ℝ}
+
+private theorem ball_prod_Ioc_ae_eq_Ioo (c : Vec d) (r a b : ℝ) :
+    (ball c r ×ˢ Ioc a b : Set (Vec d × ℝ)) =ᵐ[volume] ball c r ×ˢ Ioo a b := by
+  refine ae_eq_set.2 ⟨measure_mono_null (t := ball c r ×ˢ {b}) ?_ ?_, ?_⟩
+  · rintro ⟨x, s⟩ ⟨⟨hx, hs⟩, hn⟩
+    refine ⟨hx, ?_⟩
+    by_contra hsb
+    exact hn ⟨hx, hs.1, lt_of_le_of_ne hs.2 hsb⟩
+  · rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_singleton, mul_zero]
+  · rw [sdiff_eq_empty.2 (prod_mono subset_rfl Ioo_subset_Ioc_self), measure_empty]
+
+/-- **The centred cylinder against the backward cylinder of (E.8)**: for a measurable field `f` and
+`r > 0`, if `r ‖f‖_{L̲²(Q_r(t, y))} ≤ X` (the norm of (E.8), on `B_r(y) × (t - r², t)`), then the
+translate `w ↦ f(y + w₁, t + w₂)` has `‖·‖_{L̲²(B_r × (-r², 0])} ≤ X / r`. -/
+theorem vectorRms_parabolicCylinder_le_of_spaceTimeMean {f : Vec d × ℝ → Vec d}
+    (hfm : Measurable f) (y : Vec d) (t : ℝ) {r X : ℝ} (hr : 0 < r) (hX : 0 ≤ X)
+    (hE : ENNReal.ofReal r * spaceTimeMeanLpNorm (backwardCylinder y t r) 2
+      (fun z => euclideanNorm (f z)) ≤ ENNReal.ofReal X) :
+    vectorRms volume (parabolicCylinder d r) (fun w => f (y + w.1, w.2 + t)) ≤ X / r := by
+  set V := backwardCylinder y t r with hV
+  set Q := parabolicCylinder d r with hQ
+  set T : Vec d × ℝ → Vec d × ℝ := fun w => (y + w.1, w.2 + t) with hT
+  have hmp : MeasurePreserving T volume volume :=
+    (measurePreserving_add_left volume y).prod (measurePreserving_add_right volume t)
+  have hemb : MeasurableEmbedding T :=
+    (MeasurableEquiv.prodCongr (MeasurableEquiv.addLeft y) (MeasurableEquiv.addRight t)).measurableEmbedding
+  have hpre : T ⁻¹' (ball y r ×ˢ Ioc (t - r ^ 2) t) = Q := by
+    ext w
+    simp only [hT, hQ, parabolicCylinder, mem_preimage, mem_prod, mem_Ioc]
+    show (euclideanNorm (y + w.1 - y) < r ∧ _) ↔ (euclideanNorm (w.1 - 0) < r ∧ _)
+    rw [add_sub_cancel_left, sub_zero]
+    constructor <;> rintro ⟨h1, h2, h3⟩ <;> exact ⟨h1, by linarith, by linarith⟩
+  have hsq : ∀ z, ‖euclideanNorm (f z)‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (euclideanSq (f z)) := by
+    intro z
+    have h0 : 0 ≤ euclideanNorm (f z) := Real.sqrt_nonneg _
+    rw [← ofReal_norm, Real.norm_of_nonneg h0, ENNReal.ofReal_rpow_of_nonneg h0
+      (by norm_num), Real.rpow_two, ← euclideanSq_eq_euclideanNorm_sq]
+  set J := ∫⁻ z in V, ENNReal.ofReal (euclideanSq (f z)) with hJ
+  have hB : spaceTimeMeanLpNorm V 2 (fun z => euclideanNorm (f z)) ^ (2 : ℝ) =
+      (volume V)⁻¹ * J := by
+    unfold spaceTimeMeanLpNorm
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (p := 2) two_ne_zero ENNReal.ofNat_ne_top
+      (f := fun z => euclideanNorm (f z))
+      (continuous_euclideanNorm_vec.measurable.comp hfm).aestronglyMeasurable, ← ENNReal.rpow_mul]
+    norm_num
+    rw [hJ]
+    congr 1
+    refine lintegral_congr fun z => ?_
+    have h0 : 0 ≤ euclideanNorm (f z) := Real.sqrt_nonneg _
+    first
+      | exact hsq z
+      | rw [← ofReal_norm, Real.norm_of_nonneg h0, ← ENNReal.ofReal_pow h0,
+          ← euclideanSq_eq_euclideanNorm_sq]
+  have hJQ : ∫⁻ w in Q, ENNReal.ofReal (euclideanSq (f (T w))) = J := by
+    have hc := hmp.setLIntegral_comp_preimage_emb hemb
+      (fun z => ENNReal.ofReal (euclideanSq (f z))) (ball y r ×ˢ Ioc (t - r ^ 2) t)
+    rw [← hpre, hc, hJ, hV, backwardCylinder]
+    exact setLIntegral_congr (ball_prod_Ioc_ae_eq_Ioo y r _ _)
+  have hvol : volume Q = volume V := by
+    rw [← hpre, hmp.measure_preimage
+      ((isOpen_ball y r).measurableSet.prod measurableSet_Ioc).nullMeasurableSet]
+    exact measure_congr (ball_prod_Ioc_ae_eq_Ioo y r _ _)
+  have hr0 : ENNReal.ofReal r ≠ 0 := by simp [hr]
+  have hBle : spaceTimeMeanLpNorm V 2 (fun z => euclideanNorm (f z)) ≤ ENNReal.ofReal (X / r) := by
+    rw [ENNReal.ofReal_div_of_pos hr, ENNReal.le_div_iff_mul_le (Or.inl hr0)
+      (Or.inl ENNReal.ofReal_ne_top), mul_comm]
+    exact hE
+  have hB2 : (volume V)⁻¹ * J ≤ ENNReal.ofReal ((X / r) ^ 2) := by
+    calc (volume V)⁻¹ * J = spaceTimeMeanLpNorm V 2 (fun z => euclideanNorm (f z)) ^ (2 : ℝ) :=
+          hB.symm
+      _ ≤ ENNReal.ofReal (X / r) ^ (2 : ℝ) := ENNReal.rpow_le_rpow hBle (by norm_num)
+      _ = ENNReal.ofReal ((X / r) ^ 2) := by
+          rw [ENNReal.ofReal_rpow_of_nonneg (div_nonneg hX hr.le) (by norm_num), Real.rpow_two]
+  have hTm : Measurable fun w : Vec d × ℝ => f (y + w.1, w.2 + t) :=
+    hfm.comp ((measurable_const.add measurable_fst).prodMk (measurable_snd.add_const t))
+  have hmeas : Measurable fun w : Vec d × ℝ => euclideanSq (f (y + w.1, w.2 + t)) :=
+    continuous_euclideanSq'.measurable.comp hTm
+  have hI : ∫ w in Q, euclideanSq (f (y + w.1, w.2 + t)) = J.toReal := by
+    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun w => euclideanSq_nonneg' _)
+      hmeas.aestronglyMeasurable]
+    exact congrArg ENNReal.toReal hJQ
+  unfold vectorRms
+  rw [setAverage_eq, smul_eq_mul, hI, measureReal_def, hvol, ← ENNReal.toReal_inv,
+    ← ENNReal.toReal_mul]
+  calc Real.sqrt ((volume V)⁻¹ * J).toReal ≤ Real.sqrt ((X / r) ^ 2) :=
+        Real.sqrt_le_sqrt (ENNReal.toReal_le_of_le_ofReal (sq_nonneg _) hB2)
+    _ = X / r := Real.sqrt_sq (div_nonneg hX hr.le)
+
+end GreenSlice
+
+section GreenBall
+
+variable {Λ : ℝ}
+
+/-- **(9.9)**, AKM.txt 21667-21675, in the form used below: from (E.8) for the Green function
+(`greenBounds_of_propositionE1`, with `α = (2Λ)⁻¹`) and Lemma 8.2 at the time `t`
+(`exists_lintegral_ball_slice_le`), for every `t > 0` and `x, y`,
+`∫_{B_{√t/4}(y)} |∇_yP(t, x, ·)|² ≤ |B_{√t/4}| (K t^{-d/2} exp(-α|x - y|²/(4t)) / √t)²`, i.e.
+`‖∇_yP(t, x, ·)‖_{L̲²(B_{√t/4}(y))} ≤ K t^{-1/2-d/2} exp(-|x - y|²/(8Λt))`. -/
+theorem exists_greenGradient_ball_bound (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (a : CoefficientField d Λ) (G : ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : ℝ → Vec d → Vec d → Vec d), IsParabolicGreenFunction a G DxG DyG →
+      Measurable (fun p : ℝ × Vec d × Vec d => DyG p.1 p.2.1 p.2.2) →
+      (∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G t x) (DyG t x)) →
+      ∀ t : ℝ, 0 < t → ∀ x y : Vec d,
+        ∫⁻ y' in ball y (Real.sqrt t / 4), ENNReal.ofReal (euclideanSq (DyG t x y')) ≤
+          ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt t / 4)) *
+            (K * t ^ (-(d : ℝ) / 2) *
+              Real.exp (-(2 * Λ)⁻¹ * euclideanSq (x - y) / (4 * t)) / Real.sqrt t) ^ 2) := by
+  obtain ⟨Cf, hCf⟩ := greenBounds_of_propositionE1 hE1
+  obtain ⟨C₂, hC₂, hsl⟩ := exists_lintegral_ball_slice_le d Λ
+  have hΛ0 : 0 < Λ := by linarith
+  have hα : (2 * Λ)⁻¹ ∈ Ioo (0 : ℝ) Λ⁻¹ :=
+    ⟨by positivity, inv_strictAnti₀ hΛ0 (by linarith)⟩
+  set c := |Cf (2 * Λ)⁻¹| + 1 with hc
+  have hc0 : 0 < c := by positivity
+  refine ⟨2 * C₂ * c, by positivity, fun a G DxG DyG hG hm hsg t ht x y => ?_⟩
+  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  set R := Real.sqrt t / 4 with hRdef
+  have hR : 0 < R := by positivity
+  have hsq : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
+  have hRt : (2 * R) ^ 2 < t := by nlinarith
+  have hDm : Measurable fun z : Vec d × ℝ => DyG z.2 x z.1 :=
+    hm.comp (measurable_snd.prodMk (measurable_const.prodMk measurable_fst))
+  have h1 := hsl a (fun z => G z.2 x z.1) (fun z => DyG z.2 x z.1) (hG.solves_snd x) hDm t y R
+    hR hRt (hsg t ht x)
+  set E := Real.exp (-(2 * Λ)⁻¹ * euclideanSq (x - y) / (4 * t)) with hE
+  have hE0 : 0 < E := Real.exp_pos _
+  set X := c * t ^ (-(d : ℝ) / 2) * E with hX
+  have hX0 : 0 ≤ X := by positivity
+  have h8 := ((hCf a G DxG DyG hG _ hα t ht x y).2 (2 * R)
+    ⟨by positivity, by rw [hRdef]; linarith⟩)
+  have hE8 : ENNReal.ofReal (2 * R) * spaceTimeMeanLpNorm (backwardCylinder y t (2 * R)) 2
+      (fun z => euclideanNorm (DyG z.2 x z.1)) ≤ ENNReal.ofReal X := by
+    refine le_trans (mul_le_mul_right le_add_self _) (h8.trans (ENNReal.ofReal_le_ofReal ?_))
+    rw [hX]
+    have : Cf (2 * Λ)⁻¹ ≤ c := (le_abs_self _).trans (by linarith)
+    have hp : 0 ≤ t ^ (-(d : ℝ) / 2) * E := by positivity
+    nlinarith
+  have hrms := vectorRms_parabolicCylinder_le_of_spaceTimeMean hDm y t (by positivity) hX0 hE8
+  refine h1.trans (ENNReal.ofReal_le_ofReal ?_)
+  refine mul_le_mul_of_nonneg_left ?_ measureReal_nonneg
+  have hr0 : 0 ≤ vectorRms volume (parabolicCylinder d (2 * R))
+      (fun w => DyG (w.2 + t) x (y + w.1)) := Real.sqrt_nonneg _
+  refine pow_le_pow_left₀ (mul_nonneg hC₂.le hr0) ?_ 2
+  calc C₂ * vectorRms volume (parabolicCylinder d (2 * R)) (fun w => DyG (w.2 + t) x (y + w.1))
+      ≤ C₂ * (X / (2 * R)) := mul_le_mul_of_nonneg_left hrms hC₂.le
+    _ = 2 * C₂ * c * t ^ (-(d : ℝ) / 2) * E / Real.sqrt t := by
+        rw [hX, hRdef]
+        field_simp
+        ring
+
+end GreenBall
+
+section Averaging
+
+/-- **Averaging over the centres of balls** (Tonelli): `∫ (∫_{B_ρ(y)} f) dy = |B_ρ| ∫ f`. -/
+theorem lintegral_lintegral_ball (f : Vec d → ℝ≥0∞) (hf : Measurable f) {ρ : ℝ} (hρ : 0 < ρ) :
+    ∫⁻ y, ∫⁻ y' in ball y ρ, f y' = volume (ball (0 : Vec d) ρ) * ∫⁻ y', f y' := by
+  set S : Set (Vec d × Vec d) := {p | euclideanNorm (p.2 - p.1) < ρ} with hS
+  have hSm : MeasurableSet S :=
+    measurableSet_lt (continuous_euclideanNorm_vec.comp (continuous_snd.sub continuous_fst)).measurable
+      measurable_const
+  have h1 : ∀ y, ∫⁻ y' in ball y ρ, f y' = ∫⁻ y', S.indicator (fun p => f p.2) (y, y') := by
+    intro y
+    rw [← lintegral_indicator (isOpen_ball y ρ).measurableSet]
+    rfl
+  simp_rw [h1]
+  rw [lintegral_lintegral_swap (f := fun y y' => S.indicator (fun p => f p.2) (y, y'))
+    ((hf.comp measurable_snd).indicator hSm).aemeasurable]
+  have h2 : ∀ y', ∫⁻ y, S.indicator (fun p => f p.2) (y, y') =
+      f y' * volume (ball (0 : Vec d) ρ) := by
+    intro y'
+    have : (fun y => S.indicator (fun p => f p.2) (y, y')) =
+        (ball y' ρ).indicator (fun _ => f y') := by
+      funext y
+      by_cases h : y ∈ ball y' ρ
+      · have hS' : (y, y') ∈ S := show euclideanNorm (y' - y) < ρ by
+          rw [euclideanNorm_sub_comm]; exact h
+        rw [indicator_of_mem hS', indicator_of_mem h]
+      · have hS' : (y, y') ∉ S := fun h' => h (show euclideanNorm (y - y') < ρ by
+          rw [euclideanNorm_sub_comm]; exact h')
+        rw [indicator_of_notMem hS', indicator_of_notMem h]
+    rw [this, lintegral_indicator_const (isOpen_ball y' ρ).measurableSet,
+      volume_ball_eq_of_radius y' 0 hρ]
+  simp_rw [h2]
+  rw [lintegral_mul_const _ hf, mul_comm]
+
+/-- **`L¹` from local `L²` bounds on balls** (Cauchy–Schwarz on each ball, then
+`lintegral_lintegral_ball`): `|B_ρ| ∫ f ≤ |B_ρ|^{1/2} ∫ A` if `‖f‖_{L²(B_ρ(y))} ≤ A(y)`. -/
+theorem lintegral_le_of_ball_L2 (f : Vec d → ℝ≥0∞) (hf : Measurable f) {ρ : ℝ} (hρ : 0 < ρ)
+    {A : Vec d → ℝ≥0∞} (hA : ∀ y, (∫⁻ y' in ball y ρ, f y' ^ (2 : ℝ)) ^ (1 / 2 : ℝ) ≤ A y) :
+    volume (ball (0 : Vec d) ρ) * ∫⁻ y', f y' ≤
+      volume (ball (0 : Vec d) ρ) ^ (1 / 2 : ℝ) * ∫⁻ y, A y := by
+  rw [← lintegral_lintegral_ball f hf hρ, ← lintegral_const_mul' _ _
+    (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (volume_ball_ne_top' 0 ρ))]
+  refine lintegral_mono fun y => ?_
+  have hcs := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict (ball y ρ))
+    Real.HolderConjugate.two_two hf.aemeasurable (aemeasurable_const (b := (1 : ℝ≥0∞)))
+  simp only [Pi.mul_apply, mul_one, ENNReal.one_rpow, lintegral_const,
+    Measure.restrict_apply_univ, one_mul] at hcs
+  rw [volume_ball_eq_of_radius y 0 hρ] at hcs
+  refine hcs.trans ?_
+  rw [mul_comm]
+  exact mul_le_mul_right (hA y) _
+
+end Averaging
+
+section LInfinity
+
+variable {Λ : ℝ}
+
+private theorem integral_exp_gaussian (x : Vec d) {β t : ℝ} (hβ : 0 < β) (ht : 0 < t) :
+    ∫ y, Real.exp (-β * euclideanSq (x - y) / (4 * t)) =
+      (4 * Real.pi * (t / β)) ^ ((d : ℝ) / 2) := by
+  set s := t / β with hs
+  have hs0 : 0 < s := by positivity
+  have hc : 0 < 4 * Real.pi * s := by positivity
+  have hpt : ∀ y : Vec d, Real.exp (-β * euclideanSq (x - y) / (4 * t)) =
+      (4 * Real.pi * s) ^ ((d : ℝ) / 2) * euclideanHeatKernel s (x - y) := by
+    intro y
+    unfold euclideanHeatKernel
+    rw [← mul_assoc, show -(d : ℝ) / 2 = -((d : ℝ) / 2) by ring, Real.rpow_neg hc.le,
+      mul_inv_cancel₀ (Real.rpow_pos_of_pos hc _).ne', one_mul]
+    congr 1
+    rw [hs]
+    field_simp
+  simp_rw [hpt]
+  rw [integral_const_mul, integral_sub_left_eq_self (fun z => euclideanHeatKernel s z) volume x,
+    integral_euclideanHeatKernel hs0, mul_one]
+
+private theorem integrable_exp_gaussian (x : Vec d) {β t : ℝ} (hβ : 0 < β) (ht : 0 < t) :
+    Integrable fun y => Real.exp (-β * euclideanSq (x - y) / (4 * t)) := by
+  refine Integrable.of_integral_ne_zero ?_
+  rw [integral_exp_gaussian x hβ ht]
+  exact (Real.rpow_pos_of_pos (by positivity) _).ne'
+
+/-- **The time-slice `L¹` bound on the Green gradient** (from (9.9), AKM.txt 21667-21677): for
+every `t > 0` and `x`, `∫ |∇_yP(t, x, y)| dy ≤ C t^{-1/2}`, with `C` depending only on `d, Λ`.
+From (9.9) on the balls `B_{√t/4}(y)` (`exists_greenGradient_ball_bound`, i.e. (E.8) of
+Proposition E.1 and Lemma 8.2), Cauchy–Schwarz on each ball, the average over the centres `y`
+(`lintegral_le_of_ball_L2`) and the Gaussian integral. -/
+theorem exists_lintegral_greenGradient_le (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (G : ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : ℝ → Vec d → Vec d → Vec d), IsParabolicGreenFunction a G DxG DyG →
+      Measurable (fun p : ℝ × Vec d × Vec d => DyG p.1 p.2.1 p.2.2) →
+      (∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G t x) (DyG t x)) →
+      ∀ t : ℝ, 0 < t → ∀ x : Vec d,
+        ∫⁻ y, ENNReal.ofReal (euclideanNorm (DyG t x y)) ≤ ENNReal.ofReal (C / Real.sqrt t) := by
+  obtain ⟨K, hK, hb⟩ := exists_greenGradient_ball_bound hE1 hΛ
+  have hΛ0 : 0 < Λ := by linarith
+  set β := (2 * Λ)⁻¹ with hβ
+  have hβ0 : 0 < β := by positivity
+  refine ⟨K * (4 * Real.pi / β) ^ ((d : ℝ) / 2), by positivity, ?_⟩
+  intro a G DxG DyG hG hma hsg t ht x
+  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  set R := Real.sqrt t / 4 with hRdef
+  have hR : 0 < R := by positivity
+  have hsl : Measurable fun y => DyG t x y :=
+    hma.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))
+  have hb' := hb a G DxG DyG hG hma hsg t ht x
+  set V' := volume.real (ball (0 : Vec d) R) with hV'
+  have hV'0 : 0 < V' := by
+    rw [hV', measureReal_def]
+    exact ENNReal.toReal_pos (volume_ball_ne_zero' 0 hR) (volume_ball_ne_top' 0 R)
+  set E : Vec d → ℝ := fun y => Real.exp (-β * euclideanSq (x - y) / (4 * t)) with hE
+  set c0 := K * t ^ (-(d : ℝ) / 2) / Real.sqrt t with hc0
+  have hc00 : 0 ≤ c0 := by positivity
+  set f : Vec d → ℝ≥0∞ := fun y => ENNReal.ofReal (euclideanNorm (DyG t x y)) with hf
+  have hfm : Measurable f :=
+    ENNReal.measurable_ofReal.comp (continuous_euclideanNorm_vec.measurable.comp hsl)
+  have hf2 : ∀ y, f y ^ (2 : ℝ) = ENNReal.ofReal (euclideanSq (DyG t x y)) := fun y => by
+    show ENNReal.ofReal (euclideanNorm (DyG t x y)) ^ (2 : ℝ) = _
+    have h0 : 0 ≤ euclideanNorm (DyG t x y) := Real.sqrt_nonneg _
+    rw [ENNReal.ofReal_rpow_of_nonneg h0 (by norm_num), Real.rpow_two,
+      ← euclideanSq_eq_euclideanNorm_sq]
+  have hA : ∀ y, (∫⁻ y' in ball y R, f y' ^ (2 : ℝ)) ^ (1 / 2 : ℝ) ≤
+      ENNReal.ofReal (Real.sqrt V' * (c0 * E y)) := by
+    intro y
+    simp_rw [hf2]
+    refine (ENNReal.rpow_le_rpow (hb' y) (by norm_num)).trans_eq ?_
+    rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num), ← Real.sqrt_eq_rpow,
+      Real.sqrt_mul hV'0.le, Real.sqrt_sq (by positivity)]
+    congr 2
+    rw [hc0, hE]
+    ring
+  have hL := lintegral_le_of_ball_L2 f hfm hR hA
+  have hEint := integrable_exp_gaussian x hβ0 ht
+  have hIA : ∫⁻ y, ENNReal.ofReal (Real.sqrt V' * (c0 * E y)) =
+      ENNReal.ofReal (Real.sqrt V' * (c0 * (4 * Real.pi * (t / β)) ^ ((d : ℝ) / 2))) := by
+    rw [← ofReal_integral_eq_lintegral_ofReal ((hEint.const_mul c0).const_mul _)
+      (Eventually.of_forall fun y => by positivity), integral_const_mul, integral_const_mul,
+      integral_exp_gaussian x hβ0 ht]
+  rw [hIA] at hL
+  set L := c0 * (4 * Real.pi * (t / β)) ^ ((d : ℝ) / 2) with hL'
+  have hV : volume (ball (0 : Vec d) R) = ENNReal.ofReal V' := by
+    rw [hV', measureReal_def, ENNReal.ofReal_toReal (volume_ball_ne_top' 0 R)]
+  have hVh : volume (ball (0 : Vec d) R) ^ (1 / 2 : ℝ) = ENNReal.ofReal (Real.sqrt V') := by
+    rw [hV, ENNReal.ofReal_rpow_of_nonneg hV'0.le (by norm_num), Real.sqrt_eq_rpow]
+  rw [hVh, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _), ← mul_assoc,
+    Real.mul_self_sqrt hV'0.le, ENNReal.ofReal_mul hV'0.le, ← hV] at hL
+  have hfL : ∫⁻ y, f y ≤ ENNReal.ofReal L :=
+    (ENNReal.mul_le_mul_iff_right (volume_ball_ne_zero' 0 hR) (volume_ball_ne_top' 0 R)).1 hL
+  refine hfL.trans_eq (congrArg ENNReal.ofReal ?_)
+  rw [hL', hc0, show 4 * Real.pi * (t / β) = (4 * Real.pi / β) * t by ring,
+    Real.mul_rpow (by positivity) ht.le, show -(d : ℝ) / 2 = -((d : ℝ) / 2) by ring,
+    Real.rpow_neg ht.le]
+  field_simp
+
+/-- **The `L∞` bound on `u` in (9.8)**, AKM.txt 21676-21677: "Since we assume that
+`‖g‖_{L∞(ℝ^d)} ⩽ 1`, we obtain the `L∞` bound on `u` in (9.8) from the previous line and (9.2)."
+`|u(t, x)| ≤ ∫ |∇_yP(t, x, y)| dy ≤ C t^{-1/2}` (`exists_lintegral_greenGradient_le`) for every
+`t > 0` and `x`. -/
+theorem exists_abs_semigroupSolution_le (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
+      (g : CoefficientField d Λ → Vec d → Vec d) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
+      IsSemigroupDecayData P g G DxG DyG →
+      ∀ (a : CoefficientField d Λ) (t : ℝ), 0 < t → ∀ x : Vec d,
+        |semigroupSolution g DyG a t x| ≤ C / Real.sqrt t := by
+  obtain ⟨C, hC, h1⟩ := exists_lintegral_greenGradient_le hE1 hΛ
+  refine ⟨C, hC, fun P g G DxG DyG hD a t ht x => ?_⟩
+  have hma : Measurable fun p : ℝ × Vec d × Vec d => DyG a p.1 p.2.1 p.2.2 :=
+    hD.measurable_gradY.comp (measurable_const.prodMk measurable_id)
+  have hfL := h1 a (G a) (DxG a) (DyG a) (hD.green a) hma (hD.sliceGradY a) t ht x
+  have hdot : ∫⁻ y, ENNReal.ofReal ‖dot (g a y) (DyG a t x y)‖ ≤
+      ∫⁻ y, ENNReal.ofReal (euclideanNorm (DyG a t x y)) := by
+    refine lintegral_mono_ae ?_
+    filter_upwards [hD.bounded a] with y hy
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [Real.norm_eq_abs]
+    refine (abs_dot_le_euclideanNorm_mul _ _).trans ?_
+    have h0 : 0 ≤ euclideanNorm (DyG a t x y) := Real.sqrt_nonneg _
+    nlinarith
+  rw [semigroupSolution, abs_neg, ← Real.norm_eq_abs]
+  refine (norm_integral_le_lintegral_norm _).trans ?_
+  exact ENNReal.toReal_le_of_le_ofReal (by positivity) (hdot.trans hfL)
+
+end LInfinity
+
+section Gradient
+
+variable {Λ : ℝ}
+
+private theorem scalarRms_le_of_abs_le {Q : Set (Vec d × ℝ)} (hQ : volume Q < ⊤)
+    {f : Vec d × ℝ → ℝ} {M : ℝ} (hM : 0 ≤ M) (hf : ∀ w ∈ Q, |f w| ≤ M) :
+    scalarRms volume Q f ≤ M := by
+  unfold scalarRms
+  rw [← Real.sqrt_sq hM]
+  refine Real.sqrt_le_sqrt ?_
+  rw [setAverage_eq, smul_eq_mul]
+  have h := norm_setIntegral_le_of_norm_le_const (f := fun w => f w ^ 2) hQ
+    (C := M ^ 2) (fun w hw => by
+      rw [Real.norm_eq_abs, abs_pow]
+      exact pow_le_pow_left₀ (abs_nonneg _) (hf w hw) 2)
+  rw [Real.norm_eq_abs] at h
+  rcases eq_or_lt_of_le (measureReal_nonneg (μ := volume) (s := Q)) with h0 | h0
+  · rw [← h0, inv_zero, zero_mul]
+    positivity
+  · calc (volume.real Q)⁻¹ * ∫ w in Q, f w ^ 2 ≤ (volume.real Q)⁻¹ * (M ^ 2 * volume.real Q) :=
+          mul_le_mul_of_nonneg_left ((le_abs_self _).trans h) (inv_nonneg.2 h0.le)
+      _ = M ^ 2 := by field_simp
+
+private theorem timeNegativeSobolevNorm_zero (I : Set ℝ) (U : Set (Vec d)) :
+    timeNegativeSobolevNorm I U (fun _ => 0) = 0 := by
+  unfold timeNegativeSobolevNorm
+  simp only [negativeSobolevOneNorm_zero_zero 2 U]
+  simp
+
+/-- **Covering a ball by balls** (Tonelli, `lintegral_lintegral_ball`): if `∫_{B_ρ(y)} f ≤ A` for
+every `y`, then `|B_ρ| ∫_{B_r(x)} f ≤ |B_{r+ρ}| A`. -/
+theorem lintegral_ball_le_of_local (f : Vec d → ℝ≥0∞) (hf : Measurable f) (x : Vec d)
+    {r ρ : ℝ} (hρ : 0 < ρ) (hr : 0 < r) {A : ℝ≥0∞} (hA : ∀ y, ∫⁻ y' in ball y ρ, f y' ≤ A) :
+    volume (ball (0 : Vec d) ρ) * ∫⁻ y' in ball x r, f y' ≤
+      volume (ball (0 : Vec d) (r + ρ)) * A := by
+  have hBm : MeasurableSet (ball x r) := (isOpen_ball x r).measurableSet
+  have h := lintegral_lintegral_ball ((ball x r).indicator f) (hf.indicator hBm) hρ
+  rw [lintegral_indicator hBm] at h
+  rw [← h, ← volume_ball_eq_of_radius x 0 (by linarith : 0 < r + ρ), mul_comm,
+    ← lintegral_indicator_const (isOpen_ball x (r + ρ)).measurableSet]
+  refine lintegral_mono fun y => ?_
+  by_cases hy : y ∈ ball x (r + ρ)
+  · rw [indicator_of_mem hy]
+    refine le_trans (lintegral_mono fun z => ?_) (hA y)
+    exact indicator_le_self _ _ z
+  · rw [indicator_of_notMem hy]
+    have hz : ∀ z ∈ ball y ρ, (ball x r).indicator f z = 0 := fun z hz => indicator_of_notMem
+      (fun hzx => hy (show euclideanNorm (y - x) < r + ρ by
+        have h1 := euclideanNorm_add_le' (y - z) (z - x)
+        rw [sub_add_sub_cancel] at h1
+        have h2 : euclideanNorm (y - z) < ρ := by rw [euclideanNorm_sub_comm]; exact hz
+        have h3 : euclideanNorm (z - x) < r := hzx
+        linarith)) _
+    exact (setLIntegral_congr_fun (isOpen_ball y ρ).measurableSet hz).trans_le (by simp)
+
+/-- **The gradient on small balls**, AKM.txt 21678-21681 ("by Lemma 8.1 and the `L∞` bound on `u`"):
+with `R = √t/6`, Lemma 8.2 at the time `t` on `B_R(y)` (`exists_lintegral_ball_slice_le`), the
+Caccioppoli inequality (8.8) of Lemma 8.1 on `Q_{4R}(t, y)` (`(4R)² < t`) and the bound
+`|u| ≤ C s^{-1/2} ≤ 2C t^{-1/2}` at the times `s ∈ [5t/9, t]` (`exists_abs_semigroupSolution_le`)
+give `∫_{B_R(y)} |∇u(t, ·)|² ≤ |B_R| (K/t)²`. -/
+theorem exists_lintegral_ball_solutionGradient_le (hE1 : propositionE1_statement d Λ)
+    (hΛ : 1 ≤ Λ) (hd : 0 < d) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (P : Measure (CoefficientField d Λ))
+      (g : CoefficientField d Λ → Vec d → Vec d) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+      (Du : CoefficientField d Λ → ℝ → Vec d → Vec d),
+      IsSemigroupDecayData P g G DxG DyG → IsSolutionGradient (semigroupSolution g DyG) Du →
+      (∀ a : CoefficientField d Λ, IsHalfSpaceParabolicSolution a
+        (fun z => semigroupSolution g DyG a z.2 z.1) (fun z => Du a z.2 z.1)) →
+      ∀ (a : CoefficientField d Λ) (t : ℝ), 0 < t → ∀ y : Vec d,
+        ∫⁻ x in ball y (Real.sqrt t / 6), ENNReal.ofReal (euclideanSq (Du a t x)) ≤
+          ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt t / 6)) * (K / t) ^ 2) := by
+  obtain ⟨Cu, hCu, hub⟩ := exists_abs_semigroupSolution_le hE1 hΛ
+  obtain ⟨C₂, hC₂, hsl⟩ := exists_lintegral_ball_slice_le d Λ
+  obtain ⟨C₁, hC₁, h81⟩ := lemma_8_1 (d := d) hΛ hd
+  obtain ⟨K, hKdef⟩ : ∃ K : ℝ, K = 6 * C₂ * C₁ * Cu := ⟨_, rfl⟩
+  refine ⟨K, by rw [hKdef]; positivity, ?_⟩
+  intro P g G DxG DyG Du hD hSG hH a t ht y
+  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hsq : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
+  set R := Real.sqrt t / 6 with hRdef
+  have hR : 0 < R := by positivity
+  set v : Vec d × ℝ → ℝ := fun z => semigroupSolution g DyG a z.2 z.1 with hv
+  set Dv : Vec d × ℝ → Vec d := fun z => Du a z.2 z.1 with hDv
+  have h1 := hsl a v Dv (hH a) (hSG.1 a).1 t y R hR (by nlinarith) ((hSG.1 a).2 t ht)
+  refine h1.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (mul_nonneg hC₂.le (Real.sqrt_nonneg _)) ?_ 2) measureReal_nonneg))
+  obtain ⟨u, hu, hsol⟩ := exists_cylinder_of_isHalfSpaceParabolicSolution a (hH a) y
+    (ρ := 2 * (2 * R)) (by positivity) (by nlinarith)
+  have hc := (h81 (translate y a) (2 * R) (by positivity) u (fun _ => 0)
+    (fun i => MemLp.zero) hsol).1
+  rw [timeNegativeSobolevNorm_zero, mul_zero, add_zero,
+    ENNReal.ofReal_le_ofReal_iff (mul_nonneg (by positivity) (Real.sqrt_nonneg _) :
+      (0 : ℝ) ≤ C₁ * (2 * R)⁻¹ * scalarRms volume (parabolicCylinder d (2 * (2 * R))) u.toFun)] at hc
+  have hQ2m : MeasurableSet (parabolicCylinder d (2 * R)) :=
+    (isOpen_ball (0 : Vec d) (2 * R)).measurableSet.prod measurableSet_Ioc
+  have hgr : vectorRms volume (parabolicCylinder d (2 * R)) u.grad =
+      vectorRms volume (parabolicCylinder d (2 * R)) (fun w => Dv (y + w.1, w.2 + t)) := by
+    unfold vectorRms
+    congr 1
+    refine setAverage_congr_fun hQ2m (Eventually.of_forall fun w hw => ?_)
+    have hw' : w ∈ ball (0 : Vec d) (2 * (2 * R)) ×ˢ Icc (-(2 * (2 * R)) ^ 2) 0 :=
+      ⟨show euclideanNorm (w.1 - 0) < 2 * (2 * R) from lt_of_lt_of_le hw.1 (by linarith),
+        by constructor <;> nlinarith [hw.2.1, hw.2.2]⟩
+    rw [(hu w hw').2]
+  have hfin : volume (parabolicCylinder d (2 * (2 * R))) < ⊤ := by
+    rw [parabolicCylinder, Measure.volume_eq_prod, Measure.prod_prod]
+    exact ENNReal.mul_lt_top (volume_ball_ne_top' 0 _).lt_top measure_Ioc_lt_top
+  have hsc : scalarRms volume (parabolicCylinder d (2 * (2 * R))) u.toFun ≤
+      2 * Cu / Real.sqrt t := by
+    refine scalarRms_le_of_abs_le hfin (by positivity) fun w hw => ?_
+    rw [(hu w ⟨hw.1, Ioc_subset_Icc_self hw.2⟩).1]
+    have hs : t / 4 ≤ w.2 + t := by nlinarith [hw.2.1]
+    have hs0 : 0 < w.2 + t := by linarith
+    refine (hub P g G DxG DyG hD a (w.2 + t) hs0 (y + w.1)).trans ?_
+    have hle : Real.sqrt t / 2 ≤ Real.sqrt (w.2 + t) := by
+      rw [show Real.sqrt t / 2 = Real.sqrt (t / 4) by
+        rw [Real.sqrt_div ht.le, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+      exact Real.sqrt_le_sqrt hs
+    calc Cu / Real.sqrt (w.2 + t) ≤ Cu / (Real.sqrt t / 2) :=
+          div_le_div_of_nonneg_left hCu.le (by positivity) hle
+      _ = 2 * Cu / Real.sqrt t := by field_simp
+  calc C₂ * vectorRms volume (parabolicCylinder d (2 * R)) (fun w => Dv (y + w.1, w.2 + t))
+      ≤ C₂ * (C₁ * (2 * R)⁻¹ * (2 * Cu / Real.sqrt t)) := by
+        rw [← hgr]
+        exact mul_le_mul_of_nonneg_left (hc.trans
+          (mul_le_mul_of_nonneg_left hsc (by positivity))) hC₂.le
+    _ = K / t := by
+        rw [show K / t = K / Real.sqrt t ^ 2 by rw [hsq], hRdef, hKdef]
+        field_simp
+
+/-- **The gradient half of (9.8)** (in the local `L̲²` form of the erratum L92-grad):
+covering `B_{√t}(x)` by the balls `B_{√t/6}(y)` (`lintegral_ball_le_of_local`) in
+`exists_lintegral_ball_solutionGradient_le`. -/
+theorem exists_solutionGradient_eLpMeanNorm_le (hE1 : propositionE1_statement d Λ)
+    (hΛ : 1 ≤ Λ) (hd : 0 < d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
+      (g : CoefficientField d Λ → Vec d → Vec d) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+      (Du : CoefficientField d Λ → ℝ → Vec d → Vec d),
+      IsSemigroupDecayData P g G DxG DyG → IsSolutionGradient (semigroupSolution g DyG) Du →
+      (∀ a : CoefficientField d Λ, IsHalfSpaceParabolicSolution a
+        (fun z => semigroupSolution g DyG a z.2 z.1) (fun z => Du a z.2 z.1)) →
+      ∀ (a : CoefficientField d Λ) (t : ℝ), 0 < t → ∀ x : Vec d,
+        ENNReal.ofReal (t ^ (1 / 2 : ℝ)) *
+            PDE.eLpMeanNormOn (ball x (Real.sqrt t)) 2 (fun y => euclideanNorm (Du a t y)) ≤
+          ENNReal.ofReal (C * t ^ (-(1 / 2 : ℝ))) := by
+  obtain ⟨K, hK, hloc⟩ := exists_lintegral_ball_solutionGradient_le hE1 hΛ hd
+  refine ⟨(7 / 6 : ℝ) ^ ((d : ℝ) / 2) * K, by positivity, ?_⟩
+  intro P g G DxG DyG Du hD hSG hH a t ht x
+  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hsq : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
+  set R := Real.sqrt t / 6 with hRdef
+  have hR : 0 < R := by positivity
+  have hDm : Measurable fun y => Du a t y :=
+    hSG.2.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))
+  set f : Vec d → ℝ≥0∞ := fun y => ENNReal.ofReal (euclideanSq (Du a t y)) with hf
+  have hfm : Measurable f :=
+    ENNReal.measurable_ofReal.comp (continuous_euclideanSq'.measurable.comp hDm)
+  set VR := volume.real (ball (0 : Vec d) R) with hVR
+  have hVR0 : 0 < VR := by
+    rw [hVR, measureReal_def]
+    exact ENNReal.toReal_pos (volume_ball_ne_zero' 0 hR) (volume_ball_ne_top' 0 R)
+  have hcov := lintegral_ball_le_of_local f hfm x hR hst
+    (fun y => hloc P g G DxG DyG Du hD hSG hH a t ht y)
+  have hVRe : volume (ball (0 : Vec d) R) = ENNReal.ofReal VR := by
+    rw [hVR, measureReal_def, ENNReal.ofReal_toReal (volume_ball_ne_top' 0 R)]
+  rw [ENNReal.ofReal_mul hVR0.le, ← hVRe, mul_left_comm,
+    ENNReal.mul_le_mul_iff_right (volume_ball_ne_zero' 0 hR) (volume_ball_ne_top' 0 R)] at hcov
+  -- `|B_{√t + √t/6}| = (7/6)^d |B_{√t}|`
+  have hvol : volume (ball (0 : Vec d) (Real.sqrt t + R)) =
+      ENNReal.ofReal ((7 / 6 : ℝ) ^ d) * volume (ball (0 : Vec d) (Real.sqrt t)) := by
+    rw [show Real.sqrt t + R = 7 / 6 * Real.sqrt t by rw [hRdef]; ring]
+    exact volume_ball_mul 0 (by norm_num) hst
+  rw [hvol] at hcov
+  have hB0 := volume_ball_ne_zero' (0 : Vec d) hst
+  have hBt := volume_ball_ne_top' (0 : Vec d) (Real.sqrt t)
+  have hBx : volume (ball x (Real.sqrt t)) = volume (ball (0 : Vec d) (Real.sqrt t)) :=
+    volume_ball_eq_of_radius x 0 hst
+  have hmean : (volume (ball x (Real.sqrt t)))⁻¹ * ∫⁻ y in ball x (Real.sqrt t), f y ≤
+      ENNReal.ofReal ((7 / 6 : ℝ) ^ d * (K / t) ^ 2) := by
+    rw [hBx, ENNReal.inv_mul_le_iff hB0 hBt, ENNReal.ofReal_mul (by positivity)]
+    refine hcov.trans_eq ?_
+    ring
+  have hnorm : PDE.eLpMeanNormOn (ball x (Real.sqrt t)) 2 (fun y => euclideanNorm (Du a t y)) ≤
+      ENNReal.ofReal (((7 / 6 : ℝ) ^ d * (K / t) ^ 2) ^ (1 / 2 : ℝ)) := by
+    unfold PDE.eLpMeanNormOn PDE.normalizedVolumeOn
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (p := 2) two_ne_zero ENNReal.ofNat_ne_top
+      (f := fun y => euclideanNorm (Du a t y))
+      (continuous_euclideanNorm_vec.measurable.comp hDm).aestronglyMeasurable,
+      lintegral_smul_measure]
+    have hf2 : ∀ y, ‖euclideanNorm (Du a t y)‖ₑ ^ (ENNReal.toReal 2) = f y := fun y => by
+      have h0 : 0 ≤ euclideanNorm (Du a t y) := Real.sqrt_nonneg _
+      rw [← ofReal_norm, Real.norm_of_nonneg h0, ENNReal.toReal_ofNat,
+        ENNReal.ofReal_rpow_of_nonneg h0 (by norm_num), Real.rpow_two,
+        ← euclideanSq_eq_euclideanNorm_sq]
+    simp_rw [hf2]
+    rw [ENNReal.toReal_ofNat, smul_eq_mul,
+      ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num)]
+    exact ENNReal.rpow_le_rpow hmean (by norm_num)
+  refine (mul_le_mul_right hnorm _).trans ?_
+  rw [← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
+  rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast,
+    ← Real.rpow_mul (by norm_num), Real.rpow_neg ht.le, ← Real.sqrt_eq_rpow,
+    ← Real.sqrt_eq_rpow, Real.sqrt_sq (by positivity)]
+  field_simp
+  have h1 : Real.sqrt (Real.sqrt t ^ 2) = Real.sqrt t := Real.sqrt_sq hst.le
+  rw [← hsq]
+  ring_nf
+  try simp only [h1]
+
+end Gradient
+
+/-- **Lemma 9.2 from Proposition E.1** (AKM.txt 21650-21681). The printed step is proved: (9.9)
+from (E.8) and Lemma 8.2 (`exists_greenGradient_ball_bound`), the `L∞` bound on `u` from
+`|g| ≤ 1` and (9.9) (`exists_abs_semigroupSolution_le`; the passage from (9.9) on balls to the
+`L¹` norm of `∇_yP(t, x, ·)` is done by averaging over the centres of the balls), and the gradient
+bound by Lemma 8.1 (`exists_solutionGradient_eLpMeanNorm_le`). The input Proposition E.1 is open.
+-/
+theorem lemma_9_2_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ) :
+    lemma_9_2_statement := by
+  intro d hd Λ hΛ
+  obtain ⟨C₁, hC₁, h1⟩ := exists_abs_semigroupSolution_le (hE1 d Λ) hΛ
+  obtain ⟨C₂, hC₂, h2⟩ := exists_solutionGradient_eLpMeanNorm_le (hE1 d Λ) hΛ (by omega)
+  refine ⟨max C₁ C₂, fun P g G DxG DyG Du hD hSG hH a t ht => ⟨?_, fun x => ?_⟩⟩
+  · refine essSup_le_of_ae_le _ (Eventually.of_forall fun x => ENNReal.ofReal_le_ofReal ?_)
+    refine (h1 P g G DxG DyG hD a t ht x).trans ?_
+    rw [Real.rpow_neg ht.le, ← Real.sqrt_eq_rpow, div_eq_mul_inv]
+    exact mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+  · refine (h2 P g G DxG DyG Du hD hSG hH a t ht x).trans (ENNReal.ofReal_le_ofReal ?_)
+    exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+
 end QSH
