@@ -1236,13 +1236,14 @@ Proofs so far:
   corrector’s joint measurability, weak gradient and local square integrability
   to give membership in `L²pot` in the sense of Definition 3.15.
 
-## Lemma 1.1: basic properties of μ (`Ch01/Sec02/Lemma11.lean`, `Ch01/Sec02/DirichletMinimizer.lean`, `Ch01/Sec02/TestPoincare.lean`)
+## Lemma 1.1: basic properties of μ (`Ch01/Sec02/Lemma11.lean`, `Ch01/Sec02/DirichletMinimizer.lean`, `Ch01/Sec02/DirichletMinimizerExt.lean`, `Ch01/Sec02/H01Gluing.lean`, `Ch01/Sec02/TestPoincare.lean`)
 
-- Status: route deviation, rework pending (RW-1.1, DEVIATIONS.md).
+- Status: printed route (reworks qa-0r01, qa-0r01b; route audits qa-168, qa-208); FORM F-1.1-aU (DEVIATIONS.md).
 - Lean: `QSH.lemma_1_1`, with `coarseMatrix` (the matrix `a(U)` of (1.10)),
   `exists_isDirichletMinimizer`, `IsDirichletMinimizer.ae_eq`,
-  `isDirichletMinimizer_iff_solvesDirichletProblem`, `IsDirichletMinimizer.integral_dot_eq_zero`
-  and `IsDirichletMinimizer.quadraticResponse`.
+  `isDirichletMinimizer_iff_solvesDirichletProblem_of_isBounded`, `SolvesDirichletProblem.ae_eq`,
+  `IsDirichletMinimizer.integral_dot_eq_zero`, `IsDirichletMinimizer.quadraticResponse` and
+  `dirichletEnergy_le_sum_of_partition_of_isBounded`.
 - Domain. The book fixes a bounded Lipschitz domain; the Lean statement holds for every bounded set
   `U` of positive measure in dimension `d ≥ 1`, and the subadditivity (1.11) for partitions of `U`,
   up to a null set, by pairwise disjoint open sets.
@@ -1254,12 +1255,20 @@ Proofs so far:
   inequality for the tests of a cube containing `U` (from the zero-trace Poincaré inequality on axis
   cubes of the coarse-graining library, `Homogenization.scaled_dirichlet_poincare`). The limit lies
   in `H¹₀(U)` and has energy `μ(U, p)`.
-- (1.9)–(1.10): `a(U)_{ij} = 2B(e_i, e_j)` for the polarization `B` of `p ↦ μ(U, p)`, which is a
-  quadratic form by the parallelogram identity (see Section 1.3 below), in place of the linearity
-  (1.15) of the minimizer.
-- First variation: the minimizers are exactly the solutions of (1.12) in the weak sense, the test
-  functions ranging over `H¹₀(U)`; the proof expands `t ↦ E(g + t h)` and uses that a quadratic
-  polynomial `A t² + B t ≥ 0` has `B = 0`. Quadratic response: the exact identity
+- (1.9)–(1.10), Step 3: follows the printed proof. (1.12) gives the linearity (1.15) of the minimizer
+  (`solvesDirichletProblem_sum`), so `μ(U,p) = ½ p·Bp` with `Bᵢⱼ = ⨍_U ∇v(·,U,eᵢ)·a∇v(·,U,eⱼ)`
+  ((1.16)-(1.17)). `coarseMatrix` (the polarization matrix of `μ(U,·)`) equals `B`
+  (FORM F-1.1-aU, checked lc-chk3). The parallelogram forms `dirichletEnergy_eq_coarseMatrix`,
+  `coarseMatrix_bounds` and `dirichletEnergy_parallelogram` are library forms, not used by `lemma_1_1`.
+- First variation (Step 1, as printed): the energy of `v + t w` for `t > 0` is expanded, divided by
+  `t`, `t → 0`, with `w` and `-w`; the solution of (1.12) is unique by testing both equations with
+  the difference and subtracting (`SolvesDirichletProblem.ae_eq`; the functions then agree by the
+  Poincaré inequality); so the minimizers are exactly the solutions of (1.12) in the weak sense,
+  the test functions ranging over `H¹₀(U)`. The general-finite-measure library forms
+  `isDirichletMinimizer_iff_solvesDirichletProblem` and `dirichletEnergy_le_sum_of_partition`
+  (used for the triadic cubes of Section 1.3) are not used by `lemma_1_1`.
+- Subadditivity (Step 5, as printed): the minimizers `v(·, Uᵢ, p)` glued as in (1.18) lie in
+  `ℓ_p + H¹₀(U)` (`H01.sum_indicator_of_subset`) and test `μ(U, p)`. Quadratic response: the exact identity
   `⨍_U ½(p + h)·a(p + h) - μ(U, p) = ⨍_U ½(h - g)·a(h - g)` (`IsDirichletMinimizer.trialEnergy_sub_eq`).
 
 ## Section 1.3: Propositions 1.7 and 1.8 (`Ch01/Sec03/Proposition17.lean`, `Ch01/Sec03/Proposition18.lean`, `Ch01/Sec03/MinimizerOscillation.lean`, `Ch01/Sec03/LocalMeasurability.lean`, `Ch01/Sec03/TriadicPartition.lean`)
