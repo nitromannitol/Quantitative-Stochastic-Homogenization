@@ -67,6 +67,11 @@ of each module names the source files and commits.
   `(3R ℤ)^d`. The general forms are `centeredOsBound_lattice_sum` (measurable sets inside the
   cubes) and `centeredOsBound_sum_of_colouring` (any colouring with separated classes, with
   `C = (2N)^{1/2}` for `N` colours).
+  For any (possibly infinite) set `I`: `exists_l2Sum_centeredOsBound_lattice` (`AppA/OsNotationCountable.lean`),
+  with `Σθ² < ∞`; the sum over `Z` is the `L²(P)` limit of the finite partial sums (stated in the conclusion), same
+  constant. The passage from finite subsets of a class to the class (`L²` Cauchy, a.s. subsequence, Fatou) is a fill of
+  the printed proof, which applies Lemma A.11 to possibly infinite classes (statement batch qa-222a, approved by lc-coord
+  9 Dec; route audit qa-234b PASS).
 - **Lemma A.5.** (A.4) is `exists_log_integral_exp_le_of_osBound`, with the integrability of
   `exp(λ X)` stated, and is proved from the large-parameter bound of the moment generating
   function of the library CoarseGraining applied to `X₊`, not by the computation of the book.
@@ -540,6 +545,11 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   see DEVIATIONS.md, row `rework-remark-D6-integer`.
   - In (4.143) the book's mollified field `ζ_ε` is replaced by the Meyers estimate on balls
     (`weightedEnergy_rescaled_osBound`, from (3.87) on balls of every radius), as the book indicates for (4.126).
+  - (4.143) for the mollified field itself, for the non-integer orders still open: `mollifiedCorrector_expWeight_Lp_osBound`
+    (`Ch04/Sec06/MollifiedCorrectorLp.lean`), for `t ∈ (0, 1]`, `p ∈ [2, ∞)`, the components of `f_ε` and of the mollified
+    flux. ROUTE DEVIATION (erratum E-4.143-t1): the weighted Young step uses the kernel weight `e^{|y|}` (constant
+    `2^{d/2}e²`, `heatKernel_expWeight_integral_le`), valid for `t ≤ 1`, which is every use; (3.87) on `B₁(x/ε)` is
+    `unitBallColumnEnergy_osBound`; Lemma A.4 is `osBound_integral_lemmaA4` with the measure `Ψ dx` (route audit qa-234a PASS).
   - The statements take `ε < 1/2` where the book writes `ε ≤ 1/2`, the convention of E7.
   - The rescaled form (4.149) is held: only Proposition 4.27 uses it, and that proposition rests on the step (4.140)
     of Lemma 4.25, which is wrong for `α > d/2` (Lemma 4.25 section).
