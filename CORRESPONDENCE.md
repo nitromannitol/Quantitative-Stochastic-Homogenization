@@ -3351,9 +3351,10 @@ Statements approved by the coordinator after an independent review. Book lines a
   (10.46) applied on each cell to the restriction of the maximizer of `U`.
 - Lemma 10.12, (10.50): `lemma_10_12`, with `|·|` the Frobenius norm of `2d×2d` matrices
   (`blockFrobeniusDist`) and the supremum over the open unit ball of `ℝ^{2d}` (`blockUnitBall`). The
-  proof is that of Lemma 2.7 through the completed square
-  `J(U, X, ĀX) = ½ X·(A(U) − A*(U))X + ½ R·A*(U)⁻¹R`, `R = ĀX − A*(U)X` (`blockQuad_completedSquare`).
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  proof is that of Lemma 2.7 (AKM 3879-3910): the minimization of `X* ↦ J(U, X, X*)` at `A*(U)X`
+  (`doubleJ_eq_completedSquare`) and, for `A(U)`, the minimization of `X ↦ J(U, X, X*)` at
+  `A(U)⁻¹X*` (`doubleJ_eq_completedSquare_left`), both with `X* = ĀX`
+  (`blockFrobeniusDist_add_le_of_doubleJ_le`).
 
 ## Section 10.3: the random setting and Definition 10.15 (`Ch10/Sec03/`)
 
