@@ -3,6 +3,9 @@ import QuantitativeStochasticHomogenization.AppA.AlmostSureOsBound
 import QuantitativeStochasticHomogenization.Ch04.Opening.Theorem41
 import QuantitativeStochasticHomogenization.Ch04.Sec05.GaussianMasses
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Gradient
+import QuantitativeStochasticHomogenization.Ch06.Sec02.Bridge
+import QuantitativeStochasticHomogenization.Ch03.Sec04.HeatKernelConvolution
+import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleIdentity
 
 open MeasureTheory Set Filter
 open scoped Topology ENNReal
@@ -57,9 +60,12 @@ theorem mul_exp_neg_le {δ u : ℝ} (hδ : 0 < δ) : u * Real.exp (-(δ * u)) �
     _ ≤ 1 / δ := by gcongr
     _ = δ⁻¹ := one_div δ
 
-theorem sum_smul_unitVector (v : Vec d) : ∑ j, v j • unitVector j = v := by
-  funext i
-  simp [unitVector, Finset.sum_apply, Pi.single_apply]
+/-- A linear form in coordinates: `L v = ∑ⱼ vⱼ L eⱼ`. -/
+theorem clm_apply_eq_sum (L : Vec d →L[ℝ] ℝ) (v : Vec d) :
+    L v = ∑ j, v j * L (unitVector j) := by
+  conv_lhs => rw [← sum_smul_unitVector v]
+  rw [map_sum]
+  simp only [map_smul, smul_eq_mul]
 
 /-- The derivative of `f` along the line `r ↦ w + r v`. -/
 theorem hasDerivAt_line_sum {f : Vec d → ℝ} (hf : Differentiable ℝ f) (w v : Vec d) (τ : ℝ) :
@@ -68,20 +74,14 @@ theorem hasDerivAt_line_sum {f : Vec d → ℝ} (hf : Differentiable ℝ f) (w v
   have hl : HasDerivAt (fun r : ℝ => w + r • v) v τ := by
     simpa using ((hasDerivAt_id τ).smul_const v).const_add w
   have h := (hf (w + τ • v)).hasFDerivAt.comp_hasDerivAt τ hl
-  convert h using 1
-  conv_rhs => rw [← sum_smul_unitVector v]
-  rw [map_sum]
-  simp only [map_smul, smul_eq_mul, coordinateDerivative]
+  rw [clm_apply_eq_sum (fderiv ℝ f (w + τ • v)) v] at h
+  exact h
 
 theorem differentiable_coordinateDerivative {f : Vec d → ℝ} (hf : ContDiff ℝ ⊤ f) (i : Fin d) :
     Differentiable ℝ (coordinateDerivative i f) := by
   have h : ContDiff ℝ 1 (fun x => fderiv ℝ f x (unitVector i)) :=
     (hf.fderiv_right (m := 1) le_top).clm_apply contDiff_const
-  exact h.differentiable le_rfl
-
-theorem continuous_coordinateDerivative {f : Vec d → ℝ} (hf : ContDiff ℝ ⊤ f) (i : Fin d) :
-    Continuous (coordinateDerivative i f) :=
-  (differentiable_coordinateDerivative hf i).continuous
+  exact h.differentiable one_ne_zero
 
 /-- Taylor's theorem with remainder at order two, in the form used: the remainder is bounded by
 a bound of the second derivative on `[0, 1]` (two applications of the mean value theorem). -/
@@ -93,7 +93,8 @@ theorem abs_taylor_two_le {g k k2 : ℝ → ℝ} {M : ℝ}
       (fun τ hτ => by rw [Real.norm_eq_abs]; exact hM τ (Ico_subset_Icc_self hτ))
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0 ⟨le_rfl, zero_le_one⟩)
   have h2 : ‖(fun τ => g τ - τ * k 0) 1 - (fun τ => g τ - τ * k 0) 0‖ ≤ M := by
-    refine norm_image_sub_le_of_norm_deriv_le_segment_01' (f' := fun τ => k τ - k 0)
+    refine norm_image_sub_le_of_norm_deriv_le_segment_01' (f := fun τ => g τ - τ * k 0)
+      (f' := fun τ => k τ - k 0)
       (fun τ _ => ?_) (fun τ hτ => ?_)
     · have h := (hg τ).sub ((hasDerivAt_id τ).mul_const (k 0))
       simp only [id, one_mul] at h
@@ -132,16 +133,16 @@ theorem homogenizedHeatKernel_le_gauss (hsymm : A.transpose = A)
   rw [Real.mul_rpow (by positivity) hs.le]
   have hd1 : A.det ^ (-(1 / 2 : ℝ)) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos hdet1 (by norm_num)
-  have he : Real.exp (-dot w (A⁻¹ *ᵥ w) / (4 * s)) ≤
+  have he : Real.exp (-dot w (A⁻¹.mulVec w) / (4 * s)) ≤
       Real.exp (-(Λ⁻¹) * euclideanSq w / (4 * s)) := by
     apply Real.exp_le_exp.2
     rw [div_le_div_iff_of_pos_right (by positivity)]
     have : Λ⁻¹ * euclideanSq w = euclideanSq w / Λ := by field_simp
     nlinarith
   calc (4 * Real.pi) ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2) * A.det ^ (-(1 / 2 : ℝ)) *
-        Real.exp (-dot w (A⁻¹ *ᵥ w) / (4 * s))
+        Real.exp (-dot w (A⁻¹.mulVec w) / (4 * s))
       ≤ (4 * Real.pi) ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2) * 1 *
-        Real.exp (-dot w (A⁻¹ *ᵥ w) / (4 * s)) := by gcongr
+        Real.exp (-dot w (A⁻¹.mulVec w) / (4 * s)) := by gcongr
     _ ≤ _ := by rw [mul_one]; gcongr
 
 /-- `|∂_i∂_jP̄(s, w)| ≤ P̄(s, w)(|w|²/(4s²) + 1/(2s))`. -/
@@ -156,8 +157,10 @@ theorem abs_hess_le (hsymm : A.transpose = A) (hA : HomogenizedMatrixBounds A Λ
   · rw [abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 4 * s ^ 2)]
     have h1 := abs_inv_mulVec_apply_le hQ hlam hinv w i
     have h2 := abs_inv_mulVec_apply_le hQ hlam hinv w j
-    rw [← eNorm_sq w, sq]
+    rw [← eNorm_sq w]
     gcongr
+    rw [sq]
+    exact mul_le_mul h1 h2 (abs_nonneg _) (Real.sqrt_nonneg _)
   · rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * s)]
     gcongr
     exact abs_inv_apply_le_one hQ hlam hinv i j
@@ -224,7 +227,7 @@ theorem taylor_remainder_le (hsymm : A.transpose = A) (hA : HomogenizedMatrixBou
     set u := euclideanSq w / (4 * s) with hu
     have hu0 : 0 ≤ u := by positivity
     have hpoly : euclideanSq w / (4 * s ^ 2) + 1 / (2 * s) = (u + 1 / 2) / s := by
-      rw [hu]; field_simp; ring
+      rw [hu]; field_simp
     have hsplit : Real.exp (-(Λ⁻¹) * euclideanSq w / (4 * s)) =
         Real.exp (-(β' * u)) * Real.exp (-(δ * u)) := by
       rw [← Real.exp_add]; congr 1; rw [hu, hβ', hδ]; field_simp; ring
@@ -239,7 +242,9 @@ theorem taylor_remainder_le (hsymm : A.transpose = A) (hA : HomogenizedMatrixBou
       rw [hw0', eSq_smul] at h
       have hτ2 : τ ^ 2 ≤ 1 := by nlinarith [hτ.1, hτ.2]
       have e1 : β * (1 + δ / β) = β' := by rw [hβ', hδ]; field_simp; ring
-      have e2 : β * (1 + (δ / β)⁻¹) = ce := by rw [hce, hβ', hδ]; field_simp; ring
+      have e2 : β * (1 + (δ / β)⁻¹) = ce := by
+        rw [hce, inv_div, show β' = δ + β by rw [hβ', hδ]; ring]
+        field_simp
       calc β * euclideanSq w₀
           ≤ β * ((1 + δ / β) * euclideanSq w + (1 + (δ / β)⁻¹) * (τ ^ 2 * euclideanSq v)) :=
             mul_le_mul_of_nonneg_left h hβ.le
@@ -278,9 +283,8 @@ theorem taylor_remainder_le (hsymm : A.transpose = A) (hA : HomogenizedMatrixBou
   have hT := abs_taylor_two_le hg hk hM
   have e1 : w₀ + (1 : ℝ) • v = z - x := by rw [one_smul, hw₀, hv]; abel
   have e0 : w₀ + (0 : ℝ) • v = w₀ := by rw [zero_smul, add_zero]
-  have ek : ∑ j, v j * coordinateDerivative j f (w₀ + (0 : ℝ) • v) = dot (gradient f w₀) v := by
-    rw [e0]; unfold dot gradient; exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-  simp only at hT
+  have ek : ∑ j, v j * coordinateDerivative j f w₀ = dot (gradient f w₀) v := by
+    unfold dot gradient; exact Finset.sum_congr rfl fun j _ => mul_comm _ _
   rw [e1, e0, ek] at hT
   exact hT
 
@@ -392,7 +396,8 @@ theorem exists_taylor_remainder_le {Λ α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ�
             mul_le_mul_of_nonneg_left hle (by positivity)
         _ = 2 ^ p := by field_simp
     calc t / s * (s ^ (1 / 2 : ℝ) * (s ^ p)⁻¹) = t / s ^ (1 / 2 : ℝ) * (s ^ p)⁻¹ := by
-          rw [← hs12sq]; field_simp
+          conv_lhs => rw [show t / s = t / (s ^ (1 / 2 : ℝ) * s ^ (1 / 2 : ℝ)) by rw [hs12sq]]
+          field_simp
       _ ≤ t / s ^ (1 / 2 : ℝ) * (2 ^ p * ((t + s) ^ p)⁻¹) :=
           mul_le_mul_of_nonneg_left key (by positivity)
       _ = _ := by ring
@@ -444,14 +449,11 @@ theorem measurable_coordinateDerivative_of {F : Ω → Vec d → ℝ}
     have hl : HasDerivAt (fun h : ℝ => F p.1 (p.2 + h • unitVector k))
         (coordinateDerivative k (F p.1) p.2) 0 := by
       have := (hd p.1 (p.2 + (0 : ℝ) • unitVector k)).hasFDerivAt.comp_hasDerivAt (0 : ℝ) hlin
-      simpa [coordinateDerivative] using this
+      rw [zero_smul, add_zero] at this
+      exact this
     exact hl.tendsto_slope_zero.comp hn
 
 end Measurability
-
-theorem continuous_euclideanHeatKernel' (t : ℝ) : Continuous (euclideanHeatKernel (d := d) t) := by
-  unfold euclideanHeatKernel euclideanSq dot
-  fun_prop
 
 /-- `∫ exp(−a|z − y|²/(4t)) dz = (4πt/a)^{d/2}`, and the integrand is integrable. -/
 theorem integral_exp_neg_euclideanSq_sub {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (y : Vec d) :
@@ -475,6 +477,195 @@ theorem integral_exp_neg_euclideanSq_sub {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (
   simp_rw [hpt]
   rw [integral_const_mul, integral_sub_right_eq_self (fun z => euclideanHeatKernel (t / a) z) y,
     integral_euclideanHeatKernel hτ, mul_one]
+
+/-- **The deterministic estimate of the proof of Lemma 9.17** (AKM.txt 23396-23465), for one
+coefficient field: by (9.76) the integral of `(P − Q)(t, ·, y) P̄(s, x − ·)` equals the integral of
+`(P − Q)(t, ·, y)` against the remainder `R` of Taylor's theorem for `P̄(s, · − x)` at `y`; a bound
+`|R(z)| ⩽ c exp((α/2)|y − z|²/(4t))` then gives the bound by `c ∫ X` for any integrable `X` above
+`|P − Q|(t, z, y) exp((α/2)|y − z|²/(4t))`.
+FILL: the integrability of `(P − Q)(t, ·, y)` and of its first moments (from that of `X`), needed to
+split the integral, is not written in the book. -/
+theorem abs_integral_sub_mul_kernel_le {Λ : ℝ} {A : Mat d} (hsymm : A.transpose = A)
+    (hAb : HomogenizedMatrixBounds A Λ) (hΛ0 : 0 < Λ) {a : CoefficientField d Λ}
+    {Gf : ℝ → Vec d → Vec d → ℝ} {Dx Dy : ℝ → Vec d → Vec d → Vec d}
+    (hgreen : IsParabolicGreenFunction a Gf Dx Dy) {α t s c : ℝ} (hα0 : 0 < α) (ht0 : 0 < t)
+    (hs0 : 0 < s) (hc0 : 0 ≤ c) (x y : Vec d) (hGm : Measurable (fun z => Gf t z y))
+    (X : Vec d → ℝ) (hXi : Integrable X)
+    (hFX : ∀ z, |Gf t z y - firstMomentHeatKernel A Gf t z y| *
+      Real.exp (α / 2 * euclideanSq (y - z) / (4 * t)) ≤ X z)
+    (hRle : ∀ z, |homogenizedHeatKernel A s (z - x) - homogenizedHeatKernel A s (y - x) -
+        dot (gradient (homogenizedHeatKernel A s) (y - x)) (z - y)| ≤
+      c * Real.exp (α / 2 * euclideanSq (y - z) / (4 * t))) :
+    |∫ z, (Gf t z y - firstMomentHeatKernel A Gf t z y) * homogenizedHeatKernel A s (x - z)| ≤
+      c * ∫ z, X z := by
+  set w : Vec d → ℝ := fun z => Real.exp (α / 2 * euclideanSq (y - z) / (4 * t)) with hw
+  have hw1 : ∀ z, 1 ≤ w z := fun z => Real.one_le_exp (by have := eSq_nonneg (y - z); positivity)
+  set Qf : Vec d → ℝ := fun z => firstMomentHeatKernel A Gf t z y with hQf
+  have hc := contDiff_homogenizedHeatKernel A t
+  have hcs := contDiff_homogenizedHeatKernel A s
+  have hQm : Measurable Qf := by
+    simp only [hQf, firstMomentHeatKernel, dot, gradient]
+    refine Measurable.sub (hc.continuous.measurable.comp (measurable_id.sub_const y))
+      (Finset.measurable_sum _ fun i _ => ?_)
+    exact measurable_const.mul ((continuous_coordinateDerivative (hc.of_le le_top) i).measurable.comp
+      (measurable_id.sub_const y))
+  set F : Vec d → ℝ := fun z => Gf t z y - Qf z with hF
+  have hFm : Measurable F := hGm.sub hQm
+  have hFle : ∀ z, |F z| ≤ X z := fun z =>
+    le_trans (le_mul_of_one_le_right (abs_nonneg _) (hw1 z)) (hFX z)
+  set R : Vec d → ℝ := fun z => homogenizedHeatKernel A s (z - x) -
+    homogenizedHeatKernel A s (y - x) -
+    dot (gradient (homogenizedHeatKernel A s) (y - x)) (z - y) with hRdef
+  have hFi : Integrable F := hXi.mono' hFm.aestronglyMeasurable
+    (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hFle z)
+  have hmom : ∀ i, Integrable (fun z => F z * (z - y) i) := by
+    intro i
+    refine (hXi.const_mul (1 + 8 * t / α)).mono'
+      (hFm.mul ((measurable_pi_apply i).comp (measurable_id.sub_const y))).aestronglyMeasurable
+      (Eventually.of_forall fun z => ?_)
+    rw [Real.norm_eq_abs, abs_mul]
+    have hv : |(z - y) i| ≤ 1 + 8 * t / α * w z := by
+      have h1 := abs_apply_le_euclideanNorm (z - y) i
+      have h2 : euclideanNorm (z - y) ≤ 1 + euclideanSq (z - y) := by
+        have e := eNorm_sq (z - y)
+        have := Real.sqrt_nonneg (euclideanSq (z - y))
+        unfold euclideanNorm at e ⊢
+        nlinarith [sq_nonneg (Real.sqrt (euclideanSq (z - y)) - 1)]
+      have h3 : euclideanSq (z - y) ≤ 8 * t / α * w z := by
+        have hδ : 0 < α / (8 * t) := by positivity
+        have h := mul_exp_neg_le (u := euclideanSq (z - y)) hδ
+        have hwz : w z = Real.exp (α / (8 * t) * euclideanSq (z - y)) := by
+          simp only [hw]; rw [eSq_sub_comm y z]; congr 1; field_simp; ring
+        have hEE : Real.exp (-(α / (8 * t) * euclideanSq (z - y))) *
+            Real.exp (α / (8 * t) * euclideanSq (z - y)) = 1 := by
+          rw [← Real.exp_add]; simp
+        rw [hwz]
+        calc euclideanSq (z - y) = euclideanSq (z - y) *
+              Real.exp (-(α / (8 * t) * euclideanSq (z - y))) *
+              Real.exp (α / (8 * t) * euclideanSq (z - y)) := by rw [mul_assoc, hEE, mul_one]
+          _ ≤ (α / (8 * t))⁻¹ * Real.exp (α / (8 * t) * euclideanSq (z - y)) :=
+              mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+          _ = 8 * t / α * Real.exp (α / (8 * t) * euclideanSq (z - y)) := by rw [inv_div]
+      linarith
+    calc |F z| * |(z - y) i| ≤ |F z| * (1 + 8 * t / α * w z) :=
+          mul_le_mul_of_nonneg_left hv (abs_nonneg _)
+      _ = |F z| + 8 * t / α * (|F z| * w z) := by ring
+      _ ≤ X z + 8 * t / α * X z :=
+          add_le_add (hFle z) (mul_le_mul_of_nonneg_left (hFX z) (by positivity))
+      _ = (1 + 8 * t / α) * X z := by ring
+  -- `Q` and its first moments are integrable
+  set m := greenFirstMoment Gf t y with hm
+  have hMo := fun i j => integrable_moments_homogenizedHeatKernel hsymm hAb hΛ0 ht0 i j
+  have hQeq : ∀ z, Qf z = homogenizedHeatKernel A t (z - y) -
+      ∑ j, m j * coordinateDerivative j (homogenizedHeatKernel A t) (z - y) := fun z => rfl
+  have hQi : Integrable Qf := by
+    refine (((integrable_homogenizedHeatKernel hsymm hAb ht0).comp_sub_right y).sub
+      (integrable_finsetSum Finset.univ fun j _ => ((hMo j j).1.const_mul (m j)).comp_sub_right y)).congr
+      (Eventually.of_forall fun z => ?_)
+    rw [hQeq]
+    simp only [Pi.sub_apply, Finset.sum_apply]
+  have hQmom : ∀ i, Integrable (fun z => Qf z * (z - y) i) := by
+    intro i
+    refine (((hMo i i).2.1.comp_sub_right y).sub (integrable_finsetSum Finset.univ fun j _ =>
+      ((hMo j i).2.2.const_mul (m j)).comp_sub_right y)).congr
+      (Eventually.of_forall fun z => ?_)
+    rw [hQeq, sub_mul, Finset.sum_mul]
+    simp only [Pi.sub_apply, Finset.sum_apply]
+    congr 1
+    · ring
+    · exact Finset.sum_congr rfl fun j _ => by ring
+  have hGi : Integrable (fun z => Gf t z y) :=
+    (hFi.add hQi).congr (Eventually.of_forall fun z => by simp only [hF, Pi.add_apply]; ring)
+  have hGmom : ∀ i, Integrable (fun z => Gf t z y * (z - y) i) := fun i =>
+    ((hmom i).add (hQmom i)).congr
+      (Eventually.of_forall fun z => by simp only [hF, Pi.add_apply]; ring)
+  -- (9.76)
+  have hgreen := hgreen
+  have hint1 : ∫ z, Gf t z y = 1 := by
+    rw [integral_eq_lintegral_of_nonneg_ae
+      (Eventually.of_forall fun z => hgreen.nonneg t ht0 z y) hGi.aestronglyMeasurable]
+    have e : (fun z => ENNReal.ofReal (Gf t z y)) = fun z => ENNReal.ofReal |Gf t z y| :=
+      funext fun z => by rw [abs_of_nonneg (hgreen.nonneg t ht0 z y)]
+    rw [e, hgreen.mass_fst t ht0 y]
+    simp
+  have h976a : ∫ z, F z = 0 := by
+    simp only [hF]
+    rw [integral_sub hGi hQi, hint1, integral_firstMomentHeatKernel hsymm hAb hΛ0 Gf ht0 y,
+      sub_self]
+  have h976b : ∀ i, ∫ z, F z * (z - y) i = 0 := by
+    intro i
+    have hcG : ∀ j, Integrable (fun z => (Gf t z y • (z - y)) j) := fun j =>
+      (hGmom j).congr (Eventually.of_forall fun z => by simp [Pi.smul_apply])
+    have hcQ : ∀ j, Integrable (fun z => (Qf z • (z - y)) j) := fun j =>
+      (hQmom j).congr (Eventually.of_forall fun z => by simp [Pi.smul_apply])
+    have hG' : ∫ z, Gf t z y * (z - y) i = m i := by
+      rw [hm]; unfold greenFirstMoment
+      rw [eval_integral hcG i]
+      simp [Pi.smul_apply]
+    have hQ' : ∫ z, Qf z * (z - y) i = m i := by
+      rw [hm, ← integral_firstMomentHeatKernel_smul hsymm hAb hΛ0 Gf ht0 y]
+      rw [eval_integral hcQ i]
+      simp [Pi.smul_apply, hQf]
+    have e : (fun z => F z * (z - y) i) =
+        fun z => Gf t z y * (z - y) i - Qf z * (z - y) i := by
+      funext z; simp only [hF]; ring
+    rw [e, integral_sub (hGmom i) (hQmom i), hG', hQ', sub_self]
+  -- Taylor's theorem
+  have hPbar : ∀ z, homogenizedHeatKernel A s (x - z) = homogenizedHeatKernel A s (z - x) :=
+    fun z => by rw [← neg_sub, homogenizedHeatKernel_neg]
+  have hPb : ∀ z, |homogenizedHeatKernel A s (x - z)| ≤
+      (4 * Real.pi) ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2) := by
+    intro z
+    obtain ⟨Q, lam, hQ, hlam, hdet, hinv⟩ := exists_inverse_eigenframe hsymm hAb
+    rw [abs_of_nonneg (homogenizedHeatKernel_nonneg
+      (by linarith [one_le_det_of_frame hlam hdet]) hs0 _)]
+    refine (homogenizedHeatKernel_le_gauss hsymm hAb hΛ0 hs0 _).trans ?_
+    have : Real.exp (-(Λ⁻¹) * euclideanSq (x - z) / (4 * s)) ≤ 1 := by
+      apply Real.exp_le_one_iff.2
+      have := eSq_nonneg (x - z)
+      have : 0 < Λ⁻¹ := by positivity
+      have : 0 ≤ Λ⁻¹ * euclideanSq (x - z) / (4 * s) := by positivity
+      linarith [show -(Λ⁻¹) * euclideanSq (x - z) / (4 * s) =
+        -(Λ⁻¹ * euclideanSq (x - z) / (4 * s)) by ring]
+    calc _ ≤ (4 * Real.pi) ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2) * 1 := by gcongr
+      _ = _ := mul_one _
+  have hFP : Integrable (fun z => F z * homogenizedHeatKernel A s (x - z)) := by
+    refine (hFi.norm.mul_const ((4 * Real.pi) ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2))).mono'
+      (hFm.mul (hcs.continuous.measurable.comp (measurable_const.sub measurable_id))).aestronglyMeasurable
+      (Eventually.of_forall fun z => ?_)
+    rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_left (hPb z) (abs_nonneg _)
+  have hFR : ∫ z, F z * homogenizedHeatKernel A s (x - z) = ∫ z, F z * R z := by
+    have hexp : ∀ z, F z * R z = F z * homogenizedHeatKernel A s (x - z) -
+        homogenizedHeatKernel A s (y - x) * F z -
+        ∑ i, gradient (homogenizedHeatKernel A s) (y - x) i * (F z * (z - y) i) := by
+      intro z
+      have hsum : F z * dot (gradient (homogenizedHeatKernel A s) (y - x)) (z - y) =
+          ∑ i, gradient (homogenizedHeatKernel A s) (y - x) i * (F z * (z - y) i) := by
+        unfold dot; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
+      rw [← hsum, hPbar z, hRdef]
+      ring
+    simp_rw [hexp]
+    have hI1 : Integrable (fun z => F z * homogenizedHeatKernel A s (x - z) -
+        homogenizedHeatKernel A s (y - x) * F z) := hFP.sub (hFi.const_mul _)
+    have hI2 : Integrable (fun z =>
+        ∑ i, gradient (homogenizedHeatKernel A s) (y - x) i * (F z * (z - y) i)) :=
+      integrable_finsetSum Finset.univ fun i _ => (hmom i).const_mul _
+    rw [integral_sub hI1 hI2,
+      integral_sub hFP (hFi.const_mul _),
+      integral_finset_sum _ fun i _ => (hmom i).const_mul _]
+    simp only [integral_const_mul, h976a, h976b, mul_zero, Finset.sum_const_zero, sub_zero]
+  calc |∫ z, (Gf t z y - firstMomentHeatKernel A Gf t z y) *
+        homogenizedHeatKernel A s (x - z)| = |∫ z, F z * R z| := by rw [← hFR]
+    _ ≤ ∫ z, c * X z := by
+        rw [← Real.norm_eq_abs]
+        refine norm_integral_le_of_norm_le (hXi.const_mul c) (Eventually.of_forall fun z => ?_)
+        rw [Real.norm_eq_abs, abs_mul]
+        calc |F z| * |R z| ≤ |F z| * (c * w z) :=
+              mul_le_mul_of_nonneg_left (hRle z) (abs_nonneg _)
+          _ = c * (|F z| * w z) := by ring
+          _ ≤ c * X z := mul_le_mul_of_nonneg_left (hFX z) hc0
+    _ = c * ∫ z, X z := integral_const_mul c _
 
 end Lemma917
 
@@ -501,7 +692,7 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   have hB0 : 0 ≤ B := by positivity
   refine ⟨max M₀ ((4 * B) ^ 2 + 1), ?_⟩
   intro P G DxG DyG φ hdata hφ Cs T hCs hT hS x y t ht s hs
-  haveI : IsProbabilityMeasure P := hdata.law.1
+  have : IsProbabilityMeasure P := hdata.law.1
   obtain ⟨hsymm, hAb⟩ := homogenizedMatrix_symmetric_elliptic hΛ hdata.law
   set A := homogenizedMatrix P with hAdef
   have hΛ0 : 0 < Λ := by linarith
@@ -542,7 +733,7 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
     refine Measurable.sub (hc.continuous.measurable.comp (measurable_snd.sub_const y))
       (Finset.measurable_sum _ fun i _ => ?_)
     exact ((measurable_pi_apply i).comp (hmm.comp measurable_fst)).mul
-      ((continuous_coordinateDerivative hc i).measurable.comp (measurable_snd.sub_const y))
+      ((continuous_coordinateDerivative (hc.of_le le_top) i).measurable.comp (measurable_snd.sub_const y))
   have hQd : ∀ a, Differentiable ℝ (Qf a) := fun a => by
     simp only [hQf, firstMomentHeatKernel, dot, gradient]
     refine ((hc.differentiable (by simp)).comp (differentiable_id.sub_const y)).sub
@@ -552,7 +743,7 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   have hav : ∀ k, Measurable (fun a => correctorHeatAverage ((φ k).potential a) t y) := by
     intro k
     unfold correctorHeatAverage
-    exact (((hφ k).mul ((continuous_euclideanHeatKernel' t).measurable.comp
+    exact (((hφ k).mul ((continuous_euclideanHeatKernel t).measurable.comp
       (measurable_const.sub measurable_snd))).stronglyMeasurable.integral_prod_right'
       (ν := (volume : Measure (Vec d)))).measurable
   have hKm : Measurable (fun p : CoefficientField d Λ × Vec d => Kf p.1 p.2) := by
@@ -618,174 +809,20 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
       |∫ z, (G a t z y - firstMomentHeatKernel A (G a) t z y) *
         homogenizedHeatKernel A s (x - z)| ≤ c * ∫ z, X z a := by
     intro a hXi
-    set F : Vec d → ℝ := fun z => G a t z y - Qf a z with hF
-    have hFm : Measurable F :=
-      (hGm.comp (measurable_const.prodMk measurable_id)).sub
-        (hQm.comp (measurable_const.prodMk measurable_id))
-    have hFX : ∀ z, |F z| * w z ≤ X z a := by
-      intro z
-      simp only [hF, hX]
+    refine abs_integral_sub_mul_kernel_le hsymm hAb hΛ0 (hdata.family.green a) hα0 ht0 hs0
+      hcpos.le x y (hGm.comp (measurable_const.prodMk measurable_id)) (fun z => X z a) hXi
+      (fun z => ?_) (fun z => ?_)
+    · simp only [hX]
       rw [mul_comm]
       refine mul_le_mul_of_nonneg_left ?_ (by linarith [hw1 z])
       calc |G a t z y - Qf a z| = |(G a t z y - Kf a z) + (Kf a z - Qf a z)| := by ring_nf
         _ ≤ _ := abs_add_le _ _
-    have hFle : ∀ z, |F z| ≤ X z a := fun z =>
-      le_trans (le_mul_of_one_le_right (abs_nonneg _) (hw1 z)) (hFX z)
-    have hFi : Integrable F := hXi.mono' hFm.aestronglyMeasurable
-      (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hFle z)
-    have hmom : ∀ i, Integrable (fun z => F z * (z - y) i) := by
-      intro i
-      refine (hXi.const_mul (1 + 8 * t / α)).mono'
-        (hFm.mul ((measurable_pi_apply i).comp (measurable_id.sub_const y))).aestronglyMeasurable
-        (Eventually.of_forall fun z => ?_)
-      rw [Real.norm_eq_abs, abs_mul]
-      have hv : |(z - y) i| ≤ 1 + 8 * t / α * w z := by
-        have h1 := abs_apply_le_euclideanNorm (z - y) i
-        have h2 : euclideanNorm (z - y) ≤ 1 + euclideanSq (z - y) := by
-          have e := eNorm_sq (z - y)
-          have := Real.sqrt_nonneg (euclideanSq (z - y))
-          unfold euclideanNorm at e ⊢
-          nlinarith [sq_nonneg (Real.sqrt (euclideanSq (z - y)) - 1)]
-        have h3 : euclideanSq (z - y) ≤ 8 * t / α * w z := by
-          have hδ : 0 < α / (8 * t) := by positivity
-          have h := mul_exp_neg_le (u := euclideanSq (z - y)) hδ
-          have hwz : w z = Real.exp (α / (8 * t) * euclideanSq (z - y)) := by
-            simp only [hw]; rw [eSq_sub_comm y z]; congr 1; field_simp; ring
-          have hEE : Real.exp (-(α / (8 * t) * euclideanSq (z - y))) *
-              Real.exp (α / (8 * t) * euclideanSq (z - y)) = 1 := by
-            rw [← Real.exp_add]; simp
-          rw [hwz]
-          calc euclideanSq (z - y) = euclideanSq (z - y) *
-                Real.exp (-(α / (8 * t) * euclideanSq (z - y))) *
-                Real.exp (α / (8 * t) * euclideanSq (z - y)) := by rw [mul_assoc, hEE, mul_one]
-            _ ≤ (α / (8 * t))⁻¹ * Real.exp (α / (8 * t) * euclideanSq (z - y)) :=
-                mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
-            _ = 8 * t / α * Real.exp (α / (8 * t) * euclideanSq (z - y)) := by rw [inv_div]
-        linarith
-      calc |F z| * |(z - y) i| ≤ |F z| * (1 + 8 * t / α * w z) :=
-            mul_le_mul_of_nonneg_left hv (abs_nonneg _)
-        _ = |F z| + 8 * t / α * (|F z| * w z) := by ring
-        _ ≤ X z a + 8 * t / α * X z a :=
-            add_le_add (hFle z) (mul_le_mul_of_nonneg_left (hFX z) (by positivity))
-        _ = (1 + 8 * t / α) * X z a := by ring
-    -- `Q` and its first moments are integrable
-    set m := greenFirstMoment (G a) t y with hm
-    have hMo := fun i j => integrable_moments_homogenizedHeatKernel hsymm hAb hΛ0 ht0 i j
-    have hQeq : ∀ z, Qf a z = homogenizedHeatKernel A t (z - y) -
-        ∑ j, m j * coordinateDerivative j (homogenizedHeatKernel A t) (z - y) := fun z => rfl
-    have hQi : Integrable (Qf a) := by
-      refine (((integrable_homogenizedHeatKernel hsymm hAb ht0).comp_sub_right y).sub
-        (integrable_finset_sum _ fun j _ => ((hMo j j).1.const_mul (m j)).comp_sub_right y)).congr
-        (Eventually.of_forall fun z => ?_)
-      rw [hQeq]
-      simp only [Pi.sub_apply, Finset.sum_apply]
-    have hQmom : ∀ i, Integrable (fun z => Qf a z * (z - y) i) := by
-      intro i
-      refine (((hMo i i).2.1.comp_sub_right y).sub (integrable_finset_sum _ fun j _ =>
-        ((hMo j i).2.2.const_mul (m j)).comp_sub_right y)).congr
-        (Eventually.of_forall fun z => ?_)
-      rw [hQeq, sub_mul, Finset.sum_mul]
-      simp only [Pi.sub_apply, Finset.sum_apply]
-      congr 1
-      · ring
-      · exact Finset.sum_congr rfl fun j _ => by ring
-    have hGi : Integrable (fun z => G a t z y) :=
-      (hFi.add hQi).congr (Eventually.of_forall fun z => by simp only [hF, Pi.add_apply]; ring)
-    have hGmom : ∀ i, Integrable (fun z => G a t z y * (z - y) i) := fun i =>
-      ((hmom i).add (hQmom i)).congr (Eventually.of_forall fun z => by simp only [hF]; ring)
-    -- (9.76)
-    have hgreen := hdata.family.green a
-    have hint1 : ∫ z, G a t z y = 1 := by
-      rw [integral_eq_lintegral_of_nonneg_ae
-        (Eventually.of_forall fun z => hgreen.nonneg t ht0 z y) hGi.aestronglyMeasurable]
-      have e : (fun z => ENNReal.ofReal (G a t z y)) = fun z => ENNReal.ofReal |G a t z y| :=
-        funext fun z => by rw [abs_of_nonneg (hgreen.nonneg t ht0 z y)]
-      rw [e, hgreen.mass_fst t ht0 y]
-      simp
-    have h976a : ∫ z, F z = 0 := by
-      simp only [hF]
-      rw [integral_sub hGi hQi, hint1, integral_firstMomentHeatKernel hsymm hAb hΛ0 (G a) ht0 y,
-        sub_self]
-    have h976b : ∀ i, ∫ z, F z * (z - y) i = 0 := by
-      intro i
-      have hcG : ∀ j, Integrable (fun z => (G a t z y • (z - y)) j) := fun j =>
-        (hGmom j).congr (Eventually.of_forall fun z => by simp [Pi.smul_apply])
-      have hcQ : ∀ j, Integrable (fun z => (Qf a z • (z - y)) j) := fun j =>
-        (hQmom j).congr (Eventually.of_forall fun z => by simp [Pi.smul_apply])
-      have hG' : ∫ z, G a t z y * (z - y) i = m i := by
-        rw [hm]; unfold greenFirstMoment
-        rw [eval_integral hcG i]
-        simp [Pi.smul_apply]
-      have hQ' : ∫ z, Qf a z * (z - y) i = m i := by
-        rw [hm, ← integral_firstMomentHeatKernel_smul hsymm hAb hΛ0 (G a) ht0 y]
-        rw [eval_integral hcQ i]
-        simp [Pi.smul_apply, hQf]
-      have e : (fun z => F z * (z - y) i) =
-          fun z => G a t z y * (z - y) i - Qf a z * (z - y) i := by
-        funext z; simp only [hF]; ring
-      rw [e, integral_sub (hGmom i) (hQmom i), hG', hQ', sub_self]
-    -- Taylor's theorem
-    set R : Vec d → ℝ := fun z => homogenizedHeatKernel A s (z - x) -
-      homogenizedHeatKernel A s (y - x) -
-      dot (gradient (homogenizedHeatKernel A s) (y - x)) (z - y) with hRdef
-    have hPbar : ∀ z, homogenizedHeatKernel A s (x - z) = homogenizedHeatKernel A s (z - x) :=
-      fun z => by rw [← neg_sub, homogenizedHeatKernel_neg]
-    have hPb : ∀ z, |homogenizedHeatKernel A s (x - z)| ≤
-        (4 * Real.pi) ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2) := by
-      intro z
-      obtain ⟨Q, lam, hQ, hlam, hdet, hinv⟩ := exists_inverse_eigenframe hsymm hAb
-      rw [abs_of_nonneg (homogenizedHeatKernel_nonneg
-        (by linarith [one_le_det_of_frame hlam hdet]) hs0 _)]
-      refine (homogenizedHeatKernel_le_gauss hsymm hAb hΛ0 hs0 _).trans ?_
-      have : Real.exp (-(Λ⁻¹) * euclideanSq (x - z) / (4 * s)) ≤ 1 := by
-        apply Real.exp_le_one_iff.2
-        have := eSq_nonneg (x - z)
-        have : 0 < Λ⁻¹ := by positivity
-        have : 0 ≤ Λ⁻¹ * euclideanSq (x - z) / (4 * s) := by positivity
-        linarith [show -(Λ⁻¹) * euclideanSq (x - z) / (4 * s) =
-          -(Λ⁻¹ * euclideanSq (x - z) / (4 * s)) by ring]
-      calc _ ≤ (4 * Real.pi) ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2) * 1 := by gcongr
-        _ = _ := mul_one _
-    have hFP : Integrable (fun z => F z * homogenizedHeatKernel A s (x - z)) := by
-      refine (hFi.norm.mul_const ((4 * Real.pi) ^ (-(d : ℝ) / 2) * s ^ (-(d : ℝ) / 2))).mono'
-        (hFm.mul (hcs.continuous.measurable.comp (measurable_const.sub measurable_id))).aestronglyMeasurable
-        (Eventually.of_forall fun z => ?_)
-      rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
-      exact mul_le_mul_of_nonneg_left (hPb z) (abs_nonneg _)
-    have hFR : ∫ z, F z * homogenizedHeatKernel A s (x - z) = ∫ z, F z * R z := by
-      have hexp : ∀ z, F z * R z = F z * homogenizedHeatKernel A s (x - z) -
-          homogenizedHeatKernel A s (y - x) * F z -
-          ∑ i, gradient (homogenizedHeatKernel A s) (y - x) i * (F z * (z - y) i) := by
-        intro z
-        have hsum : F z * dot (gradient (homogenizedHeatKernel A s) (y - x)) (z - y) =
-            ∑ i, gradient (homogenizedHeatKernel A s) (y - x) i * (F z * (z - y) i) := by
-          unfold dot; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
-        rw [← hsum, hPbar z, hRdef]
-        ring
-      simp_rw [hexp]
-      rw [integral_sub (hFP.sub (hFi.const_mul _))
-          (integrable_finset_sum _ fun i _ => (hmom i).const_mul _),
-        integral_sub hFP (hFi.const_mul _),
-        integral_finset_sum _ fun i _ => (hmom i).const_mul _]
-      simp only [integral_const_mul, h976a, h976b, mul_zero, Finset.sum_const_zero, sub_zero]
-    have hRle : ∀ z, |R z| ≤ (CR + 1) * Real.sqrt (t / s) * Real.sqrt t * E * w z := by
-      intro z
-      have h := hR A hsymm hAb t s ht0 hsM0 x y z
+    · have h := hR A hsymm hAb t s ht0 hsM0 x y z
       have hpos : 0 ≤ Real.sqrt (t / s) * Real.sqrt t * E * w z := by
         have := hw1 z; positivity
-      calc |R z| ≤ CR * Real.sqrt (t / s) * Real.sqrt t * E * w z := h
+      calc _ ≤ CR * Real.sqrt (t / s) * Real.sqrt t * E * w z := h
         _ ≤ (CR + 1) * Real.sqrt (t / s) * Real.sqrt t * E * w z := by nlinarith
-    calc |∫ z, (G a t z y - firstMomentHeatKernel A (G a) t z y) *
-          homogenizedHeatKernel A s (x - z)| = |∫ z, F z * R z| := by rw [← hFR]
-      _ ≤ ∫ z, c * X z a := by
-          rw [← Real.norm_eq_abs]
-          refine norm_integral_le_of_norm_le (hXi.const_mul c) (Eventually.of_forall fun z => ?_)
-          rw [Real.norm_eq_abs, abs_mul]
-          calc |F z| * |R z| ≤ |F z| * ((CR + 1) * Real.sqrt (t / s) * Real.sqrt t * E * w z) :=
-                mul_le_mul_of_nonneg_left (hRle z) (abs_nonneg _)
-            _ = c * (|F z| * w z) := by rw [hc_def]; ring
-            _ ≤ c * X z a := mul_le_mul_of_nonneg_left (hFX z) hcpos.le
-      _ = c * ∫ z, X z a := integral_const_mul c _
+        _ = c * w z := by rw [hc_def]
   -- conclusion
   have hpt : ∀ᵐ a ∂P, |∫ z, (G a t z y - firstMomentHeatKernel A (G a) t z y) *
       homogenizedHeatKernel A s (x - z)| ≤ c * ∫ z, X z a := by

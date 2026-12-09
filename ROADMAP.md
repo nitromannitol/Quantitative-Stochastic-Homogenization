@@ -415,7 +415,7 @@ No numbered result.
 | Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`) |
 | Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`) |
 | Definition 9.16 |  | defined (`greenExpansionBound`, `Ch09/Sec02/Statements.lean`) |
-| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`; printed step proved from Lemma 9.15, `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement`, `Ch09/Sec02/Lemma917Of.lean`; inputs open: not complete until Lemma 9.15 is) |
 | Lemma 9.18 |  | in progress (statement approved, `lemma_9_18_statement`, `Ch09/Sec02/Statements.lean`) |
 | Lemma 9.19 |  | in progress (statement approved, `lemma_9_19_statement`, `Ch09/Sec02/Statements.lean`) |
 
