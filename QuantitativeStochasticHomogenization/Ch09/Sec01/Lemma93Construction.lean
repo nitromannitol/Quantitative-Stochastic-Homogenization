@@ -153,7 +153,8 @@ theorem abs_sub_lt_of_latticePartition_ne_zero {r : ℝ} (hr : 0 < r) {x : Vec d
   exact hk (latticePartition_eq_zero hr (not_lt.1 h))
 
 /-- **(9.18), pointwise part** (AKM.txt 21860-21866): from (E.7) for `P` and (9.15) for each
-`P_{z,6r}` with `ψ(x − z) ≠ 0`, `|P(t, x, y) − P̃_r(t, x, y)| ⩽ C t^{-d/2} exp(−(r² + |x − y|²)/(Ct))`.
+`P_{z,6r}` with `ψ(x − z) ≠ 0`,
+`|P(t, x, y) − P̃_r(t, x, y)| ⩽ C t^{-d/2} exp(−(r² + |x − y|²)/(Ct))`.
 Since `∑_z ψ(x − z) = 1`, `P − P̃_r = ∑_z ψ(x − z)((1 − ζ(y − z)) P + ζ(y − z)(P − P_{z,6r}))`; the
 first term vanishes unless `|x − y| ⩾ 13r/4`, where (E.7) gives the factor `exp(−r²/(Ct))`. -/
 theorem abs_green_sub_preLocalizedGreen_le (hΛ : 1 ≤ Λ)
@@ -228,8 +229,9 @@ theorem abs_green_sub_preLocalizedGreen_le (hΛ : 1 ≤ Λ)
         linarith
       have hr2 : r ^ 2 ≤ euclideanSq (x - y) := by
         have h1 : (x - y) i * (x - y) i ≤ euclideanSq (x - y) :=
-          show _ ≤ ∑ j, (x - y) j * (x - y) j from Finset.single_le_sum (f := fun j => (x - y) j * (x - y) j)
-            (fun j _ => mul_self_nonneg _) (Finset.mem_univ i)
+          show _ ≤ ∑ j, (x - y) j * (x - y) j from
+            Finset.single_le_sum (f := fun j => (x - y) j * (x - y) j)
+              (fun j _ => mul_self_nonneg _) (Finset.mem_univ i)
         have h2 : r ^ 2 ≤ (x - y) i * (x - y) i := by
           rw [← abs_mul_abs_self]; nlinarith [abs_nonneg ((x - y) i)]
         linarith
