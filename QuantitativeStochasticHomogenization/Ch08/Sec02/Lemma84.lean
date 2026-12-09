@@ -742,4 +742,286 @@ theorem negativeSobolevOneNorm_lemma84Term3_le (hd : 0 < d) {Λ : ℝ} {a : Coef
       rw [abs_of_nonneg (euclideanNorm_nonneg _)]
       exact euclideanNorm_le_of_abs_le_l84c (hB x hx)
 
+/-! ## Step 2 at a time, with the terms 1, 2 and 3 bounded -/
+
+/-- `E(ε)` as the sum over `k` of the corrector term and the components of the field. -/
+private theorem cauchyDirichletCorrectorError_eq_l84c {Λ : ℝ} (a : CoefficientField d Λ)
+    (aBar : Mat d) (ε : ℝ) (φ : Vec d → Vec d → ℝ) (Dφ : Vec d → Vec d → Vec d) :
+    cauchyDirichletCorrectorError a aBar ε φ Dφ =
+      ∑ k, (ENNReal.ofReal (scalarRms volume (triadicCube d 0) (lemma84Corrector ε φ k)) +
+        ∑ i, negativeSobolevOneNorm 2 (triadicCube d 0)
+          (fun x => lemma84Flux a aBar ε Dφ k x i) 0) :=
+  rfl
+
+private theorem add_add_le_two_mul_l84c (A R N : ℝ≥0∞) :
+    A * R + A * N + A * R ≤ 2 * A * (R + N) := by
+  calc A * R + A * N + A * R ≤ (A * R + A * N + A * R) + A * N := le_self_add
+    _ = 2 * A * (R + N) := by ring
+
+/-- **Step 2 at a time, with the terms 1, 2 and 3 bounded.** For `U ⊆ □₀` open of positive
+measure, a continuous cutoff with `|1 - η| ≤ 1`, multipliers `ψ_k` which are `C¹` on `U × I`, with
+`C¹` spatial slices of `∂_iψ_k` at the time `t ∈ I` and with `|∂ₜψ_k|`, `|∂_iψ_k|`, `|∂_j∂_iψ_k| ≤ M`
+on `U × I`, and a slice `Du(·, t) ∈ L²(U)`: the `H̲⁻¹(U)` norm of the slices of the source and the
+field is at most `2 (3 + d + d²Λ) M |U|⁻¹ E(ε) + ‖(1 - η)(a^ε - aBar)Du(·, t)‖_{L̲²(U)}`. -/
+theorem negativeSobolevOneNorm_lemma84Slice_le_bound (hd : 0 < d) {Λ : ℝ}
+    {a : CoefficientField d Λ} {aBar : Mat d} {φ : Vec d → Vec d → ℝ}
+    {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ) {ε : ℝ} (hε : 0 < ε)
+    {U : Set (Vec d)} (hU : IsOpen U) (hU0 : volume U ≠ 0) (hUsub : U ⊆ triadicCube d 0)
+    {t₀ t₁ : ℝ} {η : Vec d × ℝ → ℝ} (hηc : Continuous η) (hη1 : ∀ z, |1 - η z| ≤ 1)
+    {ψ : Fin d → Vec d × ℝ → ℝ} (hψ : ∀ k, ContDiffOn ℝ 1 (ψ k) (U ×ˢ Ioo t₀ t₁)) {M : ℝ}
+    (hM : ∀ k, ∀ z ∈ U ×ˢ Ioo t₀ t₁, |PDE.parTimeDeriv (ψ k) z| ≤ M ∧
+      (∀ i, |PDE.parSpaceGrad (ψ k) z i| ≤ M) ∧
+      ∀ i j, |coordinateDerivative j (fun y => PDE.parSpaceGrad (ψ k) (y, z.2) i) z.1| ≤ M)
+    {Du : Vec d × ℝ → Vec d} {t : ℝ} (ht : t ∈ Ioo t₀ t₁)
+    (hψs : ∀ k i, ContDiff ℝ 1 (fun x => PDE.parSpaceGrad (ψ k) (x, t) i))
+    (hDu : ∀ i, MemLp (fun x => Du (x, t) i) 2 (volume.restrict U)) :
+    negativeSobolevOneNorm 2 U (fun x => lemma84Source a aBar ε φ Dφ ψ (x, t))
+        (fun x => lemma84Field a aBar ε φ η ψ Du (x, t)) ≤
+      ENNReal.ofReal (2 * ((3 + d + d * (d * Λ)) * M * (volume.real U)⁻¹)) *
+          cauchyDirichletCorrectorError a aBar ε φ Dφ +
+        PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (-((1 - η (x, t)) •
+          ((a (ε⁻¹ • x)).mulVec (Du (x, t)) - aBar.mulVec (Du (x, t)))))) := by
+  have hUm : MeasurableSet U := hU.measurableSet
+  obtain ⟨hUt, hUr, hUr1, -⟩ := volume_facts_l84c hU0 hUsub
+  have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := memLp_lemma84Slices hd (aBar := aBar) hφ hε hU hUsub hηc hη1 hψ
+    (fun k z hz => ⟨(hM k z hz).1, (hM k z hz).2.1⟩) ht hDu
+  refine (negativeSobolevOneNorm_lemma84Slice_le a aBar ε φ Dφ η ψ Du t
+    (fun k => (h₁ k).integrable one_le_two) (fun k i => (h₂ k i).integrable one_le_two)
+    (fun k i => (h₃ k i).integrable one_le_two) (fun i => (h₄ i).integrable one_le_two)).trans
+    (add_le_add ?_ (negativeSobolevOneNorm_two_zero_le hU0 h₄))
+  -- the constant
+  obtain ⟨x₀, hx₀⟩ := nonempty_of_measure_ne_zero hU0
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM ⟨0, hd⟩ (x₀, t) ⟨hx₀, ht⟩).1
+  have hΛ0 : 0 ≤ Λ := (abs_nonneg _).trans (abs_coefficient_entry_le a 0 ⟨0, hd⟩ ⟨0, hd⟩)
+  have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  have hc1 : 1 ≤ (volume.real U)⁻¹ := (one_le_inv₀ hUr).2 hUr1
+  have hMc : 0 ≤ M * (volume.real U)⁻¹ := mul_nonneg hM0 (zero_le_one.trans hc1)
+  have hdΛ : 0 ≤ (d : ℝ) * (d * Λ) := mul_nonneg hd0 (mul_nonneg hd0 hΛ0)
+  have hA1 : M * (volume.real U)⁻¹ ≤ (3 + d + d * (d * Λ)) * M * (volume.real U)⁻¹ := by
+    nlinarith [mul_nonneg hdΛ hMc, mul_nonneg hd0 hMc]
+  have hA2 : volume.real U ^ (-(1 / 2 : ℝ)) * (2 * M + d * M) ≤
+      (3 + d + d * (d * Λ)) * M * (volume.real U)⁻¹ := by
+    have hp : volume.real U ^ (-(1 / 2 : ℝ)) ≤ (volume.real U)⁻¹ := by
+      rw [← Real.rpow_neg_one]
+      exact Real.rpow_le_rpow_of_exponent_ge hUr hUr1 (by norm_num)
+    calc volume.real U ^ (-(1 / 2 : ℝ)) * (2 * M + d * M)
+        ≤ (volume.real U)⁻¹ * (2 * M + d * M) :=
+          mul_le_mul_of_nonneg_right hp (add_nonneg (mul_nonneg zero_le_two hM0)
+            (mul_nonneg hd0 hM0))
+      _ ≤ _ := by nlinarith [mul_nonneg hdΛ hMc, mul_nonneg hd0 hMc]
+  have hA3 : d * (d * (Λ * M)) * (volume.real U)⁻¹ ≤
+      (3 + d + d * (d * Λ)) * M * (volume.real U)⁻¹ := by
+    nlinarith [mul_nonneg hdΛ hMc, mul_nonneg hd0 hMc]
+  generalize (3 + (d : ℝ) + d * (d * Λ)) * M * (volume.real U)⁻¹ = A at hA1 hA2 hA3 ⊢
+  -- the sum over `k`
+  rw [cauchyDirichletCorrectorError_eq_l84c, Finset.mul_sum, ← Finset.sum_add_distrib,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun k _ => ?_
+  have e1 := (negativeSobolevOneNorm_lemma84Term1_le hd hφ hε hUm hU0 hUsub k
+    ((continuousOn_fderiv_slice_l84c hU (hψ k) (0, 1) ht).aestronglyMeasurable hUm)
+    (fun x hx => (hM k (x, t) ⟨hx, ht⟩).1)).trans
+      (mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal hA1) (by positivity))
+  have e2 : ∑ i, negativeSobolevOneNorm 2 U (fun x =>
+      -PDE.parSpaceGrad (ψ k) (x, t) i * lemma84Flux a aBar ε Dφ k x i) 0 ≤
+      ENNReal.ofReal A * ∑ i, negativeSobolevOneNorm 2 (triadicCube d 0)
+        (fun x => lemma84Flux a aBar ε Dφ k x i) 0 := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ => (negativeSobolevOneNorm_lemma84Term2_le hd aBar hφ hε hU0
+      hUsub k i (hψs k i) (fun x hx => (hM k (x, t) ⟨hx, ht⟩).2.1 i)
+      (fun x hx j => (hM k (x, t) ⟨hx, ht⟩).2.2 i j)).trans
+        (mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal hA2) (by positivity))
+  have hw : ∀ i, AEStronglyMeasurable
+      (fun x => (a (ε⁻¹ • x)).mulVec (PDE.parSpaceGrad (ψ k) (x, t)) i) (volume.restrict U) := by
+    intro i
+    simp only [Matrix.mulVec, dotProduct]
+    exact Finset.aestronglyMeasurable_fun_sum (f := fun j x => a (ε⁻¹ • x) i j *
+      PDE.parSpaceGrad (ψ k) (x, t) j) Finset.univ fun j _ =>
+        (aestronglyMeasurable_entry_slice_l84c a hε U i j).mul
+          ((continuousOn_fderiv_slice_l84c hU (hψ k) (PDE.basisVec j, 0) ht).aestronglyMeasurable
+            hUm)
+  have e3 := (negativeSobolevOneNorm_lemma84Term3_le hd hφ hε hUm hU0 hUsub k hw
+    (B := d * (Λ * M)) (fun x hx i => abs_mulVec_apply_le_l84b
+      (fun i j => abs_coefficient_entry_le a _ i j) (fun j => (hM k (x, t) ⟨hx, ht⟩).2.1 j) i)).trans
+        (mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal hA3) (by positivity))
+  refine (add_le_add (add_le_add e1 e2) e3).trans
+    ((add_add_le_two_mul_l84c _ _ _).trans_eq ?_)
+  rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat]
+
+/-! ## Items 5-6: term 4 and the assembly -/
+
+/-- `|(A - B)v| ≤ 2d²Λ|v|` for matrices with entries bounded by `Λ`. -/
+private theorem euclideanNorm_mulVec_sub_le_l84c {A B : Mat d} {Λ : ℝ} (hA : ∀ i j, |A i j| ≤ Λ)
+    (hB : ∀ i j, |B i j| ≤ Λ) (v : Vec d) :
+    euclideanNorm (A.mulVec v - B.mulVec v) ≤ 2 * d * (d * Λ) * euclideanNorm v := by
+  have h := euclideanNorm_le_of_abs_le_l84c (v := A.mulVec v - B.mulVec v)
+    (B := 2 * (d * (Λ * euclideanNorm v))) fun i => by
+      rw [Pi.sub_apply]
+      have h1 := abs_mulVec_apply_le_l84b hA (fun j => abs_apply_le_euclideanNorm'' v j) i
+      have h2 := abs_mulVec_apply_le_l84b hB (fun j => abs_apply_le_euclideanNorm'' v j) i
+      linarith [abs_sub (A.mulVec v i) (B.mulVec v i)]
+  calc _ ≤ _ := h
+    _ = _ := by ring
+
+/-- **Hölder's inequality of term 4.** For `S` measurable and `δ > 0`,
+`‖1_S g‖_{L̲²(V)} ≤ (|S ∩ V|/|V|)^{δ/(4+2δ)} ‖g‖_{L̲^{2+δ}(V)}`. -/
+theorem spaceTimeMeanLpNorm_two_indicator_le {V S : Set (Vec d × ℝ)} (hSm : MeasurableSet S)
+    {δ : ℝ} (hδ : 0 < δ) {g : Vec d × ℝ → ℝ} (hg : AEStronglyMeasurable g (volume.restrict V)) :
+    spaceTimeMeanLpNorm V 2 (S.indicator g) ≤
+      ((volume V)⁻¹ * volume (S ∩ V)) ^ (δ / (4 + 2 * δ)) *
+        spaceTimeMeanLpNorm V (ENNReal.ofReal (2 + δ)) g := by
+  unfold spaceTimeMeanLpNorm
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hSm]
+  have hq : (2 : ℝ≥0∞) ≤ ENNReal.ofReal (2 + δ) := by
+    rw [← ENNReal.ofReal_ofNat 2]
+    exact ENNReal.ofReal_le_ofReal (by linarith)
+  have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ
+    (μ := ((volume V)⁻¹ • volume.restrict V).restrict S) hq ((hg.smul_measure _).restrict)
+  have hexp : 1 / (2 : ℝ≥0∞).toReal - 1 / (ENNReal.ofReal (2 + δ)).toReal = δ / (4 + 2 * δ) := by
+    rw [ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofNat]
+    field_simp
+    ring
+  have hS : ((volume V)⁻¹ • volume.restrict V).restrict S univ =
+      (volume V)⁻¹ * volume (S ∩ V) := by
+    rw [Measure.restrict_apply_univ, Measure.smul_apply, Measure.restrict_apply hSm, smul_eq_mul]
+  rw [hexp, hS] at h1
+  refine h1.trans ?_
+  rw [mul_comm]
+  exact mul_le_mul_of_nonneg_left (eLpNorm_mono_measure g Measure.restrict_le_self) (by positivity)
+
+/-- **Term 4** (AKM 19305-19312), in time. For `U` bounded of positive measure, `V = U × I`, a
+continuous cutoff with `|1 - η| ≤ 1` and `|{η ≠ 1} ∩ V| ≤ C_S r`, coefficients with entries at most
+`Λ` and `Du ∈ L²(V)`, the time slices of `(1 - η)(a^ε - aBar)Du` have a measurable `L̲²(U)` norm
+and `(⨍_I ‖(1 - η)(a^ε - aBar)Du(·, t)‖²_{L̲²(U)} dt)^{1/2} ≤
+2d²Λ (C_S/|V|)^{δ/(4+2δ)} r^{δ/(4+2δ)} ‖Du‖_{L̲^{2+δ}(V)}`: Hölder's inequality with the
+measure of `{η ≠ 1}`. -/
+theorem timeMeanL2_lemma84Term4_le (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ} {aBar : Mat d}
+    (haBar : ∀ i j, |aBar i j| ≤ Λ) {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)} (hUm : MeasurableSet U)
+    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) {t₀ t₁ : ℝ} (ht : t₀ < t₁)
+    {η : Vec d × ℝ → ℝ} (hηc : Continuous η) (hη1 : ∀ z, |1 - η z| ≤ 1) {CS r : ℝ}
+    (hCS : 0 < CS) (hr : 0 < r) (hS : volume.real {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} ≤ CS * r)
+    {δ : ℝ} (hδ : 0 < δ) {Du : Vec d × ℝ → Vec d}
+    (hDu : ∀ i, MemLp (fun z => Du z i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁))) :
+    AEMeasurable (fun t => PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (-((1 - η (x, t)) •
+      ((a (ε⁻¹ • x)).mulVec (Du (x, t)) - aBar.mulVec (Du (x, t)))))))
+      (volume.restrict (Ioo t₀ t₁)) ∧
+    timeMeanL2 (Ioo t₀ t₁) (fun t => PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm
+      (-((1 - η (x, t)) • ((a (ε⁻¹ • x)).mulVec (Du (x, t)) - aBar.mulVec (Du (x, t))))))) ≤
+      ENNReal.ofReal (2 * d * (d * Λ) *
+          (CS / volume.real (U ×ˢ Ioo t₀ t₁)) ^ (δ / (4 + 2 * δ))) *
+        ENNReal.ofReal (r ^ (δ / (4 + 2 * δ))) *
+        spaceTimeMeanLpNorm (U ×ˢ Ioo t₀ t₁) (ENNReal.ofReal (2 + δ))
+          (fun z => euclideanNorm (Du z)) := by
+  have hVm : MeasurableSet (U ×ˢ Ioo t₀ t₁) := hUm.prod measurableSet_Ioo
+  have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hVeq : volume (U ×ˢ Ioo t₀ t₁) = volume U * ENNReal.ofReal (t₁ - t₀) := by
+    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo]
+  have hV0 : volume (U ×ˢ Ioo t₀ t₁) ≠ 0 := by
+    rw [hVeq]
+    exact mul_ne_zero hU0 (ENNReal.ofReal_pos.2 (by linarith)).ne'
+  have hVt : volume (U ×ˢ Ioo t₀ t₁) ≠ ⊤ := by
+    rw [hVeq]
+    exact ENNReal.mul_ne_top hUt ENNReal.ofReal_ne_top
+  have hVr : 0 < volume.real (U ×ˢ Ioo t₀ t₁) := ENNReal.toReal_pos hV0 hVt
+  have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  have hΛ0 : 0 ≤ Λ := (abs_nonneg _).trans (haBar ⟨0, hd⟩ ⟨0, hd⟩)
+  have hc4 : 0 ≤ 2 * (d : ℝ) * (d * Λ) := mul_nonneg (mul_nonneg zero_le_two hd0) (mul_nonneg hd0 hΛ0)
+  have he0 : 0 ≤ δ / (4 + 2 * δ) := div_nonneg hδ.le (by linarith)
+  -- the field is measurable on `U × I`
+  have hcomp : ∀ i, AEStronglyMeasurable (fun z : Vec d × ℝ =>
+      (-((1 - η z) • ((a (ε⁻¹ • z.1)).mulVec (Du z) - aBar.mulVec (Du z)))) i)
+      (volume.restrict (U ×ˢ Ioo t₀ t₁)) := by
+    intro i
+    have h1 : AEStronglyMeasurable (fun z : Vec d × ℝ =>
+        (a (ε⁻¹ • z.1)).mulVec (Du z) i - aBar.mulVec (Du z) i)
+        (volume.restrict (U ×ˢ Ioo t₀ t₁)) := by
+      simp only [Matrix.mulVec, dotProduct]
+      exact (Finset.aestronglyMeasurable_fun_sum (f := fun j z => a (ε⁻¹ • z.1) i j * Du z j)
+        Finset.univ fun j _ => (aestronglyMeasurable_entry_l84b a hε hUb t₀ t₁ i j).mul
+          (hDu j).aestronglyMeasurable).sub
+        (Finset.aestronglyMeasurable_fun_sum (f := fun j z => aBar i j * Du z j) Finset.univ
+          fun j _ => (hDu j).aestronglyMeasurable.const_mul _)
+    have hηm : AEStronglyMeasurable (fun z : Vec d × ℝ => 1 - η z)
+        (volume.restrict (U ×ˢ Ioo t₀ t₁)) := (continuous_const.sub hηc).aestronglyMeasurable
+    refine ((hηm.mul h1).neg).congr (ae_of_all _ fun z => ?_)
+    simp only [Pi.neg_apply, Pi.mul_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+  have hfm := aestronglyMeasurable_euclideanNorm_l84c hcomp
+  obtain ⟨hm, heq⟩ := timeMeanL2_eLpMeanNormOn_eq hU0 hUt hfm
+  refine ⟨hm, le_trans (le_of_eq heq) ?_⟩
+  -- Hölder's inequality with the measure of `{η ≠ 1}`
+  have hSm : MeasurableSet {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} :=
+    hVm.inter (isOpen_ne_fun hηc continuous_const).measurableSet
+  have hgm : AEStronglyMeasurable (fun z => euclideanNorm (Du z))
+      (volume.restrict (U ×ˢ Ioo t₀ t₁)) :=
+    aestronglyMeasurable_euclideanNorm_l84c fun i => (hDu i).aestronglyMeasurable
+  have h0 : euclideanNorm (0 : Vec d) = 0 := by simp [euclideanNorm, euclideanSq, dot]
+  have hpt : ∀ z ∈ U ×ˢ Ioo t₀ t₁,
+      ‖euclideanNorm (-((1 - η z) • ((a (ε⁻¹ • z.1)).mulVec (Du z) - aBar.mulVec (Du z))))‖ ≤
+        2 * d * (d * Λ) *
+          ‖{z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1}.indicator (fun z => euclideanNorm (Du z)) z‖ := by
+    intro z hz
+    by_cases hη : η z = 1
+    · rw [hη, sub_self, zero_smul, neg_zero, h0, norm_zero]
+      exact mul_nonneg hc4 (norm_nonneg _)
+    · rw [Set.indicator_of_mem (show z ∈ {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} from ⟨hz, hη⟩),
+        Real.norm_of_nonneg (euclideanNorm_nonneg _), Real.norm_of_nonneg (euclideanNorm_nonneg _),
+        ← neg_smul, euclideanNorm_smul, abs_neg]
+      calc |1 - η z| * euclideanNorm ((a (ε⁻¹ • z.1)).mulVec (Du z) - aBar.mulVec (Du z))
+          ≤ 1 * (2 * d * (d * Λ) * euclideanNorm (Du z)) :=
+            mul_le_mul (hη1 z) (euclideanNorm_mulVec_sub_le_l84c
+              (fun i j => abs_coefficient_entry_le a _ i j) haBar _) (euclideanNorm_nonneg _)
+              zero_le_one
+        _ = _ := one_mul _
+  have h2 : spaceTimeMeanLpNorm (U ×ˢ Ioo t₀ t₁) 2 (fun z =>
+      euclideanNorm (-((1 - η z) • ((a (ε⁻¹ • z.1)).mulVec (Du z) - aBar.mulVec (Du z))))) ≤
+      ENNReal.ofReal (2 * d * (d * Λ)) * spaceTimeMeanLpNorm (U ×ˢ Ioo t₀ t₁) 2
+        ({z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1}.indicator (fun z => euclideanNorm (Du z))) := by
+    unfold spaceTimeMeanLpNorm
+    exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hfm.smul_measure _)
+      (Measure.ae_smul_measure ((ae_restrict_mem hVm).mono hpt) _) 2
+  have h3 := spaceTimeMeanLpNorm_two_indicator_le (V := U ×ˢ Ioo t₀ t₁) hSm hδ hgm
+  have hSV : {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} ∩ (U ×ˢ Ioo t₀ t₁) =
+      {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} := Set.inter_eq_left.2 fun z hz => hz.1
+  have hSt : volume {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} ≠ ⊤ :=
+    ne_top_of_le_ne_top hVt (measure_mono fun z hz => hz.1)
+  have hmeas : (volume (U ×ˢ Ioo t₀ t₁))⁻¹ * volume {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} =
+      ENNReal.ofReal ((volume.real (U ×ˢ Ioo t₀ t₁))⁻¹ *
+        volume.real {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1}) := by
+    rw [ENNReal.ofReal_mul (inv_nonneg.2 hVr.le), ENNReal.ofReal_inv_of_pos hVr, measureReal_def,
+      measureReal_def, ENNReal.ofReal_toReal hVt, ENNReal.ofReal_toReal hSt]
+  have hle : (volume.real (U ×ˢ Ioo t₀ t₁))⁻¹ * volume.real {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} ≤
+      CS / volume.real (U ×ˢ Ioo t₀ t₁) * r := by
+    rw [div_mul_eq_mul_div, div_eq_inv_mul]
+    exact mul_le_mul_of_nonneg_left hS (inv_nonneg.2 hVr.le)
+  have h4 : ((volume (U ×ˢ Ioo t₀ t₁))⁻¹ *
+      volume ({z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} ∩ (U ×ˢ Ioo t₀ t₁))) ^ (δ / (4 + 2 * δ)) ≤
+      ENNReal.ofReal ((CS / volume.real (U ×ˢ Ioo t₀ t₁)) ^ (δ / (4 + 2 * δ))) *
+        ENNReal.ofReal (r ^ (δ / (4 + 2 * δ))) := by
+    rw [hSV, hmeas]
+    calc ENNReal.ofReal ((volume.real (U ×ˢ Ioo t₀ t₁))⁻¹ *
+          volume.real {z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1}) ^ (δ / (4 + 2 * δ))
+        ≤ ENNReal.ofReal (CS / volume.real (U ×ˢ Ioo t₀ t₁) * r) ^ (δ / (4 + 2 * δ)) :=
+          ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hle) he0
+      _ = _ := by
+          rw [ENNReal.ofReal_rpow_of_nonneg (mul_nonneg (div_nonneg hCS.le hVr.le) hr.le) he0,
+            Real.mul_rpow (div_nonneg hCS.le hVr.le) hr.le, ENNReal.ofReal_mul (by positivity)]
+  calc spaceTimeMeanLpNorm (U ×ˢ Ioo t₀ t₁) 2 (fun z =>
+        euclideanNorm (-((1 - η z) • ((a (ε⁻¹ • z.1)).mulVec (Du z) - aBar.mulVec (Du z)))))
+      ≤ _ := h2
+    _ ≤ ENNReal.ofReal (2 * d * (d * Λ)) *
+          (((volume (U ×ˢ Ioo t₀ t₁))⁻¹ *
+            volume ({z ∈ U ×ˢ Ioo t₀ t₁ | η z ≠ 1} ∩ (U ×ˢ Ioo t₀ t₁))) ^ (δ / (4 + 2 * δ)) *
+          spaceTimeMeanLpNorm (U ×ˢ Ioo t₀ t₁) (ENNReal.ofReal (2 + δ))
+            (fun z => euclideanNorm (Du z))) :=
+        mul_le_mul_of_nonneg_left h3 (by positivity)
+    _ ≤ ENNReal.ofReal (2 * d * (d * Λ)) *
+          (ENNReal.ofReal ((CS / volume.real (U ×ˢ Ioo t₀ t₁)) ^ (δ / (4 + 2 * δ))) *
+            ENNReal.ofReal (r ^ (δ / (4 + 2 * δ))) *
+          spaceTimeMeanLpNorm (U ×ˢ Ioo t₀ t₁) (ENNReal.ofReal (2 + δ))
+            (fun z => euclideanNorm (Du z))) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h4 (by positivity)) (by positivity)
+    _ = _ := by
+        rw [ENNReal.ofReal_mul hc4]
+        ring
+
 end QSH
