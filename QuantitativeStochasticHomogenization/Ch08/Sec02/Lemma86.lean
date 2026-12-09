@@ -89,4 +89,27 @@ theorem negativeSobolevOneNorm_lemma86GradSlice_le {U : Set (Vec d)} (hU0 : volu
         · exact negativeSobolevOneNorm_mul_le_cube hU0 hUsub (hg k) (hM₀ k) (hM₁ k) (hD k)
         · exact negativeSobolevOneNorm_mul_le_of_abs_le hU0 hUt hUm (hΦ k) (hh k) hB0 (hB k)
 
+/-- **The `H̲⁻¹` norm of the corrector gradient**, the term `‖∇φ_{e_k}(·/ε)‖_{H⁻¹}` of step 1 bounded
+as in (8.19) by the definition of `E(ε)` (ruling 3 of the section plan: the printed term is at most
+the oscillation term of `E(ε)`): `∂_iφ_{e_k}(·/ε)` is the weak derivative of `Φ_k = εφ̃^ε_k`
+(`hasWeakGradient_lemma84Corrector`), so `‖∂_iφ_{e_k}(·/ε)‖_{H̲⁻¹(V)} ≤ ‖Φ_k‖_{L̲²(V)}`. -/
+theorem negativeSobolevOneNorm_correctorGrad_le {Λ : ℝ} {a : CoefficientField d Λ}
+    {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
+    {ε : ℝ} (hε : 0 < ε) (k i : Fin d) {V : Set (Vec d)} (hV0 : volume V ≠ 0)
+    (hΦ : MemLp (lemma84Corrector ε φ k) 2 (volume.restrict V)) :
+    negativeSobolevOneNorm 2 V (fun x => Dφ (unitVector k) (ε⁻¹ • x) i) 0 ≤
+      PDE.eLpMeanNormOn V 2 (lemma84Corrector ε φ k) := by
+  refine negativeSobolevOneNorm_two_le_of_weakPartial hV0 i hΦ fun ψ hψ => ?_
+  have h := (hasWeakGradient_lemma84Corrector hφ hε k i).2.2 ψ ⟨hψ.1, hψ.2.1, subset_univ _⟩
+  simp only [Measure.restrict_univ] at h
+  have hψ0 : ∀ x, x ∉ V → ψ x = 0 := fun x hx =>
+    image_eq_zero_of_notMem_tsupport fun h' => hx (hψ.2.2 h')
+  have hDψ0 : ∀ x, x ∉ V → coordinateDerivative i ψ x = 0 := fun x hx => by
+    unfold coordinateDerivative
+    rw [image_eq_zero_of_notMem_tsupport (fun h' => hx (hψ.2.2 (tsupport_fderiv_subset ℝ h'))),
+      zero_apply]
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by rw [hψ0 x hx, mul_zero],
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by rw [hDψ0 x hx, mul_zero], h,
+    neg_neg]
+
 end QSH
