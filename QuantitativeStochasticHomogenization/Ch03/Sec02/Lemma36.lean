@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch03.Sec02.HarmonicPolynomials
+import QuantitativeStochasticHomogenization.Ch03.Sec02.HarmonicPolynomialGrowth
 
 /-!
 # Lemma 3.6 for every `k`
@@ -10,7 +10,8 @@ Section 3.2, Lemma 3.6: for a symmetric `A` with `1 ≤ A ≤ Λ`, `α > 0` and 
 then (3.29)
 `inf_{p ∈ Ā_k} ‖u - p‖_{L̲²(B_{θr})} ≤ ¼ θ^{k+1-α/2} inf_{p ∈ Ā_k} ‖u - p‖_{L̲²(B_r)}
 + C K r^{-α} ‖u - (u)_{B_r}‖_{L̲²(B_r)}` for every `r ∈ [X, R]`. The proof is the book's, with the
-approximation (3.24) of `exists_harmonicPoly_scalarRms_ball_le`. Here `Ā_k` is `harmonicPolys A k`,
+approximation (3.24) on the printed range `t ≤ ρ/2` (`exists_harmonicPoly_scalarRms_ball_le_half`).
+Here `Ā_k` is `harmonicPolys A k`,
 the polynomials of degree at most `k` that are `A`-harmonic, which is the book's characterization of
 (3.23); `K ≥ 1` and `R ≥ 2X` are not needed.
 -/
@@ -44,11 +45,12 @@ theorem harmonicFlatness_nonneg (A : Mat d) (k : ℕ) (u : Vec d → ℝ) (r : �
   exact le_ciInf fun _ => scalarRms_nonneg _ _
 
 /-- **The chain of the proof of Lemma 3.6** for one radius: by the triangle inequality and (3.24),
-for `t = θr ≤ r/2/(4√Λ)` and an `A`-harmonic `w` in `B_{r/2}` with `‖u - w‖_{L̲²(B_{r/2})} ≤ η`,
+for `t = θr ≤ r/4` (the printed range "`t ∈ (0, r/4]`") and an `A`-harmonic `w` in `B_{r/2}` with
+`‖u - w‖_{L̲²(B_{r/2})} ≤ η`,
 `inf_p ‖u - p‖_{L̲²(B_{θr})} ≤ C₁ (2θ)^{k+1} 2^{d/2} inf_p ‖u - p‖_{L̲²(B_r)}
 + ((2θ)^{-d/2} + C₁ (2θ)^{k+1}) η`. -/
 private theorem harmonicFlatness_step (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (k : ℕ) :
-    ∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ θ : ℝ, 0 < θ → θ ≤ 1 / (8 * Real.sqrt Λ) →
+    ∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 4 →
       ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
       ∀ (u w : Vec d → ℝ) (r η : ℝ), 0 < r → MemLp u 2 (volume.restrict (ball 0 r)) →
       IsL2HarmonicOn A (ball 0 (r / 2)) w →
@@ -56,24 +58,16 @@ private theorem harmonicFlatness_step (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (k : ℕ) 
         harmonicFlatness A k u (θ * r) ≤
           C₁ * (2 * θ) ^ (k + 1) * Real.sqrt (2 ^ d) * harmonicFlatness A k u r +
             (Real.sqrt ((1 / (2 * θ)) ^ d) + C₁ * (2 * θ) ^ (k + 1)) * η := by
-  obtain ⟨C₁, hC₁, happ⟩ := exists_harmonicPoly_scalarRms_ball_le hd hΛ k
-  refine ⟨C₁, hC₁, fun θ hθ0 hθ8 A hsym hA u w r η hr hur hw hη => ?_⟩
+  obtain ⟨C₁, hC₁, happ⟩ := exists_harmonicPoly_scalarRms_ball_le_half hd hΛ k
+  refine ⟨C₁, hC₁, fun θ hθ0 hθ4 A hsym hA u w r η hr hur hw hη => ?_⟩
   set s₂ := Real.sqrt (2 ^ d) with hs₂
   set Y := C₁ * (2 * θ) ^ (k + 1) * s₂ with hY
   set C := Real.sqrt ((1 / (2 * θ)) ^ d) + C₁ * (2 * θ) ^ (k + 1) with hCdef
   have hY0 : 0 ≤ Y := by rw [hY]; positivity
   have hr2 : 0 < r / 2 := half_pos hr
   have hθr : 0 < θ * r := mul_pos hθ0 hr
-  have hsΛ1 : 1 ≤ Real.sqrt Λ := by
-    rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
-    exact Real.sqrt_le_sqrt hΛ
-  have h8Λ : 1 / (8 * Real.sqrt Λ) ≤ 1 / 8 := by
-    apply div_le_div_of_nonneg_left (by norm_num) (by norm_num); linarith
   have hθr2 : θ * r ≤ r / 2 := by nlinarith
-  have hθr4 : θ * r ≤ r / 2 / (4 * Real.sqrt Λ) := by
-    rw [div_div, show 2 * (4 * Real.sqrt Λ) = 8 * Real.sqrt Λ by ring, le_div_iff₀ (by positivity)]
-    rw [le_div_iff₀ (by positivity)] at hθ8
-    nlinarith
+  have hθr4 : θ * r ≤ r / 2 / 2 := by nlinarith
   have hur2 : MemLp u 2 (volume.restrict (ball (0 : Vec d) (r / 2))) :=
     hur.mono_measure (Measure.restrict_mono (ball_zero_subset_ball_zero (by linarith)) le_rfl)
   have hkey : ∀ p ∈ harmonicPolys A k, harmonicFlatness A k u (θ * r) ≤
@@ -200,7 +194,7 @@ theorem lemma_3_6 (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {α : ℝ} (hα : 0 < α) (k :
   have hE0 := harmonicFlatness_nonneg A k u r
   calc harmonicFlatness A k u (θ * r) ≤ Y * harmonicFlatness A k u r + C * η := by
         rw [hY, hs₂, hCdef]
-        exact hstep θ hθ0 hθ8 A hsym hA u w r η hr hur hw hη
+        exact hstep θ hθ0 (by linarith) A hsym hA u w r η hr hur hw hη
     _ ≤ 1 / 4 * θ ^ ((k : ℝ) + 1 - α / 2) * harmonicFlatness A k u r + C * η :=
         add_le_add (mul_le_mul_of_nonneg_right hYle hE0) le_rfl
     _ = _ := by rw [hηdef]; ring
@@ -220,8 +214,9 @@ theorem const_mem_harmonicPolys (A : Mat d) (k : ℕ) (c : ℝ) :
 
 ROUTE DEVIATION (erratum E-3.6-alpha0): the book chooses `t = θr` with
 `θ = (C_k 2^{2+d/2})^{-2/α}`, which is undefined at `α = 0` (and no `θ` makes the first term
-contract then). Replacement, as approved: the printed chain at a fixed `θ` (here
-`θ = 1/(8√Λ) ≤ 1/8`, the radius at which the approximation (3.24) is used), and the first term
+contract then). Replacement, as approved: the printed chain at `θ = 1/4` (`t = r/4`, the end of the
+printed range "`t ∈ (0, r/4]`", with (3.24) on the printed range,
+`exists_harmonicPoly_scalarRms_ball_le_half`), and the first term
 `C_k (2θ)^{k+1} 2^{d/2} inf_p ‖u - p‖_{L̲²(B_r)}` is absorbed into the second by
 `inf_p ‖u - p‖_{L̲²(B_r)} ≤ ‖u - (u)_{B_r}‖_{L̲²(B_r)}` (constants are in `Ā_k`) and `K ≥ 1`. -/
 theorem lemma_3_6_alpha_zero (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (k : ℕ) :
@@ -236,17 +231,13 @@ theorem lemma_3_6_alpha_zero (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (k : ℕ) :
           1 / 4 * θ ^ ((k : ℝ) + 1) * harmonicFlatness A k u r +
             C * K * scalarRms volume (ball 0 r) (fun x => u x - ⨍ y in ball 0 r, u y) := by
   obtain ⟨C₁, hC₁, hstep⟩ := harmonicFlatness_step hd hΛ k
-  have hsΛ1 : 1 ≤ Real.sqrt Λ := by
-    rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
-    exact Real.sqrt_le_sqrt hΛ
-  set θ : ℝ := 1 / (8 * Real.sqrt Λ) with hθdef
-  have hθ0 : 0 < θ := by positivity
-  have hθ8 : θ ≤ 1 / 8 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+  set θ : ℝ := 1 / 4 with hθdef
+  have hθ0 : 0 < θ := by rw [hθdef]; norm_num
   set Y : ℝ := C₁ * (2 * θ) ^ (k + 1) * Real.sqrt (2 ^ d) with hY
   set C : ℝ := Real.sqrt ((1 / (2 * θ)) ^ d) + C₁ * (2 * θ) ^ (k + 1) with hCdef
   have hY0 : 0 ≤ Y := by positivity
   have hC0 : 0 ≤ C := by positivity
-  refine ⟨θ, C + Y, hθ0, by linarith, by linarith, ?_⟩
+  refine ⟨θ, C + Y, hθ0, by rw [hθdef]; norm_num, by linarith, ?_⟩
   intro A hsym hA K X R hK hX u hu hyp r hXr hrR
   have hr : 0 < r := by linarith
   obtain ⟨w, hw, hη⟩ := hyp r hXr hrR
