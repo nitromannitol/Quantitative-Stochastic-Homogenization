@@ -730,28 +730,26 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   extension to all slopes, using invariance under adding a spatial constant to the flux. The scale has the stated stretched-exponential
   bound.
   Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
-- Proposition 6.2, stationary flux potential. For `d ≥ 3` and `Λ > 1`,
-  `exists_centered_fullHeatRepresentative_cell_tail` applies to each fixed unit
-  slope and its supplied flux corrector. The positive-time heat integral
-  gives a lattice-stationary potential. Local absolute space-time
-  integrability identifies it with the supplied potential up to spatial
-  constants, and subtraction of the expected unit-cell integral gives an
-  integrable signed cell mean with expectation zero. The representative keeps
-  the supplied gradient. Each entry is almost surely square-integrable on the
-  unit cell, and its unsquared spatial `L²` norm has a stretched-exponential
-  exponent above two, with constants depending only on `d, Λ`. Short-time
-  local energy and long-time heat decay give the bound.
-  `exists_centered_fullHeatRepresentative_matrix_cell_tail` assembles the
-  entries into the unsquared normalized Frobenius cell `L²` norm at the same
-  exponent. `proposition_6_2_stationary` adds the uniqueness of the book: a
-  lattice-stationary flux corrector of the same corrector with zero expected
-  unit-cell mean agrees with this representative almost surely and almost
-  everywhere. Two such potentials have the same heat-selected gradient, so
-  they differ by a random spatial constant. That constant is lattice
-  invariant, hence almost surely constant because a law with unit range of
-  dependence is ergodic under lattice translations
-  (`LawHypotheses.ae_eq_const_of_lattice_invariant`), and the zero means make
-  it vanish.
+- Proposition 6.2, stationary flux potential (restated as printed, lc-coord 9 Dec 01:51Z). For
+  `d ≥ 3` and `Λ > 1`, `proposition_6_2_stationary` states the book's form: for each unit slope and
+  each flux corrector `S` there exists a flux corrector `T` with the same gradient, a potential that
+  is lattice stationary, an integrable unit-cell mean with expectation zero, an almost surely
+  square-integrable Frobenius norm on the unit cell, and an unsquared cell `L²` norm `O_s(C)` with
+  `s > 2` and `C` depending only on `d, Λ`; and every lattice-stationary flux corrector of the same
+  corrector with zero expected unit-cell mean agrees with `T` almost surely and almost everywhere.
+  Existence follows the proof of (4.5) (AKM 15612-15615) entrywise. (6.9) with (6.8) gives
+  `|∫ Φ_{x,r} ∇S_{e,ij}| ≤ O_s(C r^{-3d/8})`, so the dyadic heat averages converge to a limit
+  `(S_{e,ij})_∞` at every centre (`heatDyadic_largeScaleLimit`, (4.136)); Lemma 4.19 at `R = 1` with
+  (6.9) and the Gaussian energy bound from (6.8) gives the local bound
+  (`exists_unitCell_heatOscillation_osBound`, (4.131)-(4.135)). The translation constants of
+  `S_{e,ij}` pass to the limit (`ae_heatDyadicLimit_translate`), so `S_e - (S_e)_∞` is stationary;
+  its lattice-cell form (`latticeCellRepresentative`) is stationary at every point, and subtracting
+  the expected cell integral gives the normalization of AKM 11285-11290
+  (`exists_stationary_fluxCorrector_cell_bound`). Uniqueness: two such potentials have the same
+  heat-selected gradient, so they differ by a random spatial constant. That constant is lattice
+  invariant, hence almost surely constant because a law with unit range of dependence is ergodic
+  under lattice translations (`LawHypotheses.ae_eq_const_of_lattice_invariant`), and the zero means
+  make it vanish (`FluxCorrector.ae_potential_eq_of_stationary`).
 - **Erratum (6.14), p. 250.** Use the unsquared normalized cell `L²` norm
   of `S_e` with bound `O_{2+δ}(C)`. The cited proof of (4.5) gives this
   estimate from (6.8), (6.9) and Lemma 4.19. Squaring halves the
