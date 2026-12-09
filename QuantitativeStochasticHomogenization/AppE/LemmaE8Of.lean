@@ -159,8 +159,8 @@ theorem memLp_gammaDelta (p : ℝ≥0∞) (μ : Measure (Vec d)) [IsFiniteMeasur
 omit hδ in
 /-- **Step 1: the solution `u_δ` of (E.34)** (AKM.txt 30656-30667), centred at the pole `0`, on
 `[0, ∞) × B_{1/δ}`, extended by zero outside `B_{1/δ}`; from the solvability of the
-Cauchy–Dirichlet problem on a ball (`cauchyDirichletBall_existence_statement`). -/
-theorem exists_uDelta {Λ : ℝ} (hCD : cauchyDirichletBall_existence_statement d Λ)
+Cauchy–Dirichlet problem on a ball (`cauchyDirichletBall_existence_statement`, for `d ≥ 1`). -/
+theorem exists_uDelta {Λ : ℝ} (hd : 1 ≤ d) (hCD : cauchyDirichletBall_existence_statement d Λ)
     (a : CoefficientField d Λ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0),
       IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ici 0) u (fun _ => 0) ∧
@@ -169,7 +169,7 @@ theorem exists_uDelta {Λ : ℝ} (hCD : cauchyDirichletBall_existence_statement 
       (∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) (1 / δ))),
         u.toFun (x, 0) = gammaDelta hδ x) ∧
       ∀ z : Vec d × ℝ, z.1 ∉ ball (0 : Vec d) (1 / δ) → u.toFun z = 0 ∧ u.grad z = 0 :=
-  hCD a (1 / δ) (one_div_pos.2 hδ) (gammaDelta hδ) (memLp_gammaDelta hδ 2 _)
+  hCD hd a (1 / δ) (one_div_pos.2 hδ) (gammaDelta hδ) (memLp_gammaDelta hδ 2 _)
 
 /-- The initial value of `u_δ` vanishes outside `B_δ` (all of `ℝ^d`, by the zero extension). -/
 theorem uDelta_init_zero {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)}

@@ -39,9 +39,15 @@ datum `γ ∈ L²(B_R)` there is `u ∈ H¹_par([0, ∞) × B_R)` with
 The ball is centred at `0`, as in `lemmaE7_statement`; the ball `B_{1/δ}(y)` of (E.34) is reached
 by the translation `x ↦ x - y` of the coefficient field and of the solution
 (`QSH.parH1SpaceShift`). The datum is only in `L²(B_R)`, the weakest form in which the Lions
-construction gives the trace; the smooth `γ_δ` of (E.34) is a special case. -/
+construction gives the trace; the smooth `γ_δ` of (E.34) is a special case.
+
+`1 ≤ d` is assumed (b15a; lc-chk 2026-12-09T21:00Z). At `d = 0`, `Vec 0` is a point, the ball is
+everything and the equation says `∂ₜu = 0`, so `u` is constant in time; membership in `L²` of
+`B_R × [0, ∞)` (`PDE.ParH1Function`) then forces `u = 0`, and the initial condition fails for
+`γ = 1`. For `d ≥ 1`, the `L²` membership on `[0, ∞)` holds by the Poincaré decay of the
+`H¹₀(B_R)` slices. Lemma E.8 is proved separately at `d = 0`. -/
 def cauchyDirichletBall_existence_statement (d : ℕ) (Λ : ℝ) : Prop :=
-  ∀ (a : CoefficientField d Λ) (R : ℝ), 0 < R → ∀ γ : Vec d → ℝ,
+  1 ≤ d → ∀ (a : CoefficientField d Λ) (R : ℝ), 0 < R → ∀ γ : Vec d → ℝ,
     MemLp γ 2 (volume.restrict (ball (0 : Vec d) R)) →
     ∃ u : PDE.ParH1Function (ball (0 : Vec d) R) (Ici 0),
       IsParabolicSolution a (ball (0 : Vec d) R) (Ici 0) u (fun _ => 0) ∧
