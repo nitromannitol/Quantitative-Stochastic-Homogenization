@@ -9,9 +9,15 @@ Section 2.1, Lemma 2.2, (2.11)–(2.17), for a bounded open convex nonempty set 
 
 * `coarseDualInvMatrix a U`: the symmetric matrix `a*⁻¹(U)` with `μ*(U, q) = ½ q·a*⁻¹(U)q`, the
   polarization matrix of `q ↦ μ*(U, q)` (`dualEnergy_eq_coarseDualInvMatrix`), and
-  `coarseDualMatrix a U = a*(U)`, its inverse. The book obtains the quadratic form (2.20) from (2.18)
-  and (2.19); here the parallelogram identity of `μ*(U, ·) = J(U, 0, ·)` comes from the same two
-  facts (`dualEnergy_parallelogram`).
+  `coarseDualMatrix a U = a*(U)`, its inverse.
+* Step 2, following the printed proof: by (2.18) the maximizer is `v(·, U, 0, q) = Σᵢ qᵢ v(·, U, 0, eᵢ)`
+  (`isDefectMaximizer_sum`), so by (2.6) and (2.19) `μ*(U, q) = J(U, 0, q) = ½ q·Bq` with
+  `B_{ij} = ⨍_U ∇v(·, U, 0, eᵢ)·a∇v(·, U, 0, eⱼ)`, the quadratic form (2.20), and `a*⁻¹(U) = B`
+  (`exists_coarseDualInvMatrix_eq`); then `p·a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, p)·a∇v(·, U, 0, q)`
+  (`dot_coarseDualInvMatrix_eq_setAverage`, AKM 3735-3738) and, by (2.16), (2.14).
+* fill: the book defines `a*(U)` through `a*⁻¹(U)` (AKM 3723-3728) without showing that the matrix
+  of `μ*(U, ·)` is invertible; `Λ⁻¹ Id ≤ a*⁻¹(U)` by (2.4) and Lemma 1.1
+  (`inv_mul_le_dot_coarseDualInvMatrix`, `isUnit_det_coarseDualInvMatrix`).
 * (2.11), following the printed proof (Step 3): `a(U) ≤ Λ Id` is Lemma 1.1; `a*(U) ≤ a(U)` is (2.4)
   and (2.12) at `q = a*(U)p` (`coarseDualMatrix_le_coarseMatrix`); for `Id ≤ a*(U)`
   (`le_coarseDualMatrix`), (2.14) gives `q·a*⁻¹(U)q = ⨍_U q·∇v(·, U, 0, q)`, Young's inequality with
@@ -66,7 +72,8 @@ theorem integral_parallelogram (a : CoefficientField d Λ) {U : Set (Vec d)} {g�
   linarith
 
 /-- **The parallelogram identity of `μ*(U, ·)`**, from the linearity (2.18) and the identity
-(2.19) for `J(U, 0, ·) = μ*(U, ·)`. -/
+(2.19) for `J(U, 0, ·) = μ*(U, ·)`. A library form: `lemma_2_2` does not use it (Step 2 writes the
+matrix `a*⁻¹(U)` explicitly, `exists_coarseDualInvMatrix_eq`). -/
 theorem dualEnergy_parallelogram [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
     (q₁ q₂ : Vec d) :
@@ -96,7 +103,9 @@ theorem dualEnergy_parallelogram [NeZero d] (a : CoefficientField d Λ) {U : Set
 def coarseDualInvMatrix (a : CoefficientField d Λ) (U : Set (Vec d)) : Mat d :=
   polarizationMatrix (dualEnergy a U)
 
-/-- **The coarse-grained matrix `a*(U)`** of Lemma 2.2 and Remark 2.3. -/
+/-- **The coarse-grained matrix `a*(U)`** of Lemma 2.2 and Remark 2.3.
+fill: the book defines a*(U) through a*⁻¹(U) (AKM 3723-3728) without showing that the matrix of
+μ*(U, ·) is invertible; Λ⁻¹ Id ≤ a*⁻¹(U) by (2.4) and Lemma 1.1 (`isUnit_det_coarseDualInvMatrix`). -/
 def coarseDualMatrix (a : CoefficientField d Λ) (U : Set (Vec d)) : Mat d :=
   (coarseDualInvMatrix a U)⁻¹
 
@@ -171,6 +180,127 @@ theorem integrable_dot_inv_mulVec (a : CoefficientField d Λ) {U : Set (Vec d)}
   rw [Real.norm_eq_abs, abs_of_nonneg h0]
   exact h
 
+/-! ## Step 2: the quadratic form (2.20) and the matrix `a*⁻¹(U)` -/
+
+private theorem sum_smul_unitVector'' (x : Vec d) : ∑ i, x i • unitVector i = x := by
+  funext j
+  simp [unitVector, Finset.sum_apply, Pi.single_apply]
+
+private theorem dot_sum_smul_left'' (v : Vec d) (p : Vec d) (X : Fin d → Vec d) :
+    dot (∑ i, p i • X i) v = ∑ i, p i * dot (X i) v := by
+  simp only [dot_eq_dotProduct, sum_dotProduct, smul_dotProduct, smul_eq_mul]
+
+private theorem dot_mulVec_sum_smul'' (A : Mat d) (h : Vec d) (p : Vec d) (X : Fin d → Vec d) :
+    dot h (A.mulVec (∑ i, p i • X i)) = ∑ i, p i * dot h (A.mulVec (X i)) := by
+  simp only [dot_eq_dotProduct, Matrix.mulVec_sum, Matrix.mulVec_smul, dotProduct_sum,
+    dotProduct_smul, smul_eq_mul]
+
+private theorem polarizationMatrix_half_dot'' {B : Mat d} (hB : B.transpose = B) :
+    polarizationMatrix (fun q => (1 / 2 : ℝ) * dot q (B.mulVec q)) = B := by
+  ext i j
+  have hs := dot_mulVec_comm_of_symm hB (unitVector i) (unitVector j)
+  have hij : dot (unitVector i) (B.mulVec (unitVector j)) = B i j := by
+    simp [dot, unitVector, Matrix.mulVec, dotProduct, Pi.single_apply]
+  simp only [polarizationMatrix, polarization, Matrix.of_apply]
+  simp only [dot_eq_dotProduct, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add,
+    add_dotProduct, dotProduct_sub, sub_dotProduct] at hs hij ⊢
+  linarith
+
+/-- The matrix `B_{ij} = ⨍_U ∇v(·, U, 0, eᵢ)·a∇v(·, U, 0, eⱼ)` of the maximizers `v(·, U, 0, eᵢ)`
+of (2.9), of gradients `gᵢ`. -/
+private def dualMaximizerMatrix (a : CoefficientField d Λ) (U : Set (Vec d))
+    (g : Fin d → Vec d → Vec d) : Mat d :=
+  Matrix.of fun i j => ⨍ x in U, dot (g i x) ((a x).mulVec (g j x))
+
+private theorem dualMaximizerMatrix_transpose (a : CoefficientField d Λ) (U : Set (Vec d))
+    (g : Fin d → Vec d → Vec d) :
+    (dualMaximizerMatrix a U g).transpose = dualMaximizerMatrix a U g := by
+  ext i j
+  simp only [dualMaximizerMatrix, Matrix.transpose_apply, Matrix.of_apply]
+  congr 1
+  funext x
+  exact dot_mulVec_comm_of_symm (a.symmetric x) _ _
+
+/-- `⨍_U (Σᵢ pᵢ gᵢ)·a(Σⱼ qⱼ gⱼ) = p·Bq`. -/
+private theorem setAverage_dot_sum_eq_dualMaximizerMatrix (a : CoefficientField d Λ)
+    {U : Set (Vec d)} {g : Fin d → Vec d → Vec d} (hg : ∀ i, MemLp (g i) 2 (volume.restrict U))
+    (p q : Vec d) :
+    ⨍ x in U, dot (∑ i, p i • g i x) ((a x).mulVec (∑ j, q j • g j x)) =
+      dot p ((dualMaximizerMatrix a U g).mulVec q) := by
+  have hgg : ∀ i j, Integrable (fun x => dot (g i x) ((a x).mulVec (g j x)))
+      (volume.restrict U) := fun i j => integrable_dot_mulVec_of_memLp a (hg i) (hg j)
+  have hpt : ∀ x, dot (∑ i, p i • g i x) ((a x).mulVec (∑ j, q j • g j x)) =
+      ∑ i, p i * ∑ j, q j * dot (g i x) ((a x).mulVec (g j x)) := by
+    intro x
+    rw [dot_sum_smul_left'']
+    simp only [dot_mulVec_sum_smul'']
+  simp only [hpt]
+  rw [setAverage_eq, smul_eq_mul, integral_finsetSum _ fun i _ =>
+    (integrable_finsetSum _ fun j _ => (hgg i j).const_mul _).const_mul _]
+  simp only [integral_const_mul, integral_finsetSum _ fun j _ => (hgg _ j).const_mul _]
+  simp only [dot, Matrix.mulVec, dotProduct, dualMaximizerMatrix, Matrix.of_apply, setAverage_eq,
+    smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  ring
+
+section Step2
+
+variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+  (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+include hUo hUb hUc hne
+
+/-- **(2.18)** for the maximizers `v(·, U, 0, eᵢ)`: `Σᵢ qᵢ v(·, U, 0, eᵢ)` is a maximizer
+`v(·, U, 0, q)`. -/
+private theorem isDefectMaximizer_sum {v : Fin d → Vec d → ℝ} {g : Fin d → Vec d → Vec d}
+    (hmax : ∀ i, IsDefectMaximizer a U 0 (unitVector i) (v i) (g i)) (q : Vec d) :
+    IsDefectMaximizer a U 0 q (fun x => ∑ i, q i * v i x) (fun x => ∑ i, q i • g i x) := by
+  classical
+  have key : ∀ s : Finset (Fin d), IsDefectMaximizer a U 0 (∑ i ∈ s, q i • unitVector i)
+      (fun x => ∑ i ∈ s, q i * v i x) (fun x => ∑ i ∈ s, q i • g i x) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty =>
+      have h := (hmax 0).linearCombination hUo hUb hUc hne (hmax 0) 0 0
+      simp only [zero_smul, add_zero, zero_mul] at h
+      simpa only [Finset.sum_empty] using h
+    | insert j s hj ih =>
+      have h := ih.linearCombination hUo hUb hUc hne (hmax j) 1 (q j)
+      simp only [one_smul, one_mul, smul_zero, add_zero] at h
+      simp only [Finset.sum_insert hj]
+      convert h using 1 <;> exact add_comm _ _
+  have h := key Finset.univ
+  rwa [sum_smul_unitVector''] at h
+
+/-- **(2.19), (2.18) and (2.20)**, Step 2 of the proof of Lemma 2.2: by (2.18),
+`v(·, U, 0, q) = Σᵢ qᵢ v(·, U, 0, eᵢ)`, so by (2.6) and (2.19)
+`μ*(U, q) = J(U, 0, q) = ⨍_U ½ ∇v(·, U, 0, q)·a∇v(·, U, 0, q) = ½ q·Bq`, a quadratic form in `q`. -/
+private theorem dualEnergy_eq_dualMaximizerMatrix {v : Fin d → Vec d → ℝ}
+    {g : Fin d → Vec d → Vec d} (hmax : ∀ i, IsDefectMaximizer a U 0 (unitVector i) (v i) (g i))
+    (q : Vec d) :
+    dualEnergy a U q = (1 / 2 : ℝ) * dot q ((dualMaximizerMatrix a U g).mulVec q) := by
+  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
+  rw [← dualityDefect_zero_left a hU0 hU hΛ,
+    (isDefectMaximizer_sum a hUo hUb hUc hne hmax q).dualityDefect_eq hUb hU0,
+    ← setAverage_dot_sum_eq_dualMaximizerMatrix a (fun i => (hmax i).1.1.2.1) q q,
+    setAverage_eq, setAverage_eq, integral_const_mul, smul_eq_mul, smul_eq_mul]
+  ring
+
+/-- **The matrix `a*⁻¹(U)`**: the symmetric matrix of the quadratic form `μ*(U, ·)` is the matrix
+`B` of the maximizers `v(·, U, 0, eᵢ)`. -/
+private theorem exists_coarseDualInvMatrix_eq :
+    ∃ (v : Fin d → Vec d → ℝ) (g : Fin d → Vec d → Vec d),
+      (∀ i, IsDefectMaximizer a U 0 (unitVector i) (v i) (g i)) ∧
+        coarseDualInvMatrix a U = dualMaximizerMatrix a U g := by
+  choose v g hmax using fun i : Fin d => exists_isDefectMaximizer a hUo hUb hUc hne 0 (unitVector i)
+  refine ⟨v, g, hmax, ?_⟩
+  have h : dualEnergy a U = fun q => (1 / 2 : ℝ) * dot q ((dualMaximizerMatrix a U g).mulVec q) :=
+    funext (dualEnergy_eq_dualMaximizerMatrix a hUo hUb hUc hne hmax)
+  rw [coarseDualInvMatrix, h, polarizationMatrix_half_dot'' (dualMaximizerMatrix_transpose a U g)]
+
+end Step2
+
 section Matrices
 
 variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
@@ -178,20 +308,21 @@ variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen 
 include hUo hUb hUc hne
 
 theorem coarseDualInvMatrix_transpose :
-    (coarseDualInvMatrix a U).transpose = coarseDualInvMatrix a U :=
-  polarizationMatrix_transpose (dualEnergy_parallelogram a hUo hUb hUc hne)
+    (coarseDualInvMatrix a U).transpose = coarseDualInvMatrix a U := by
+  obtain ⟨v, g, -, hB⟩ := exists_coarseDualInvMatrix_eq a hUo hUb hUc hne
+  rw [hB]
+  exact dualMaximizerMatrix_transpose a U g
 
 /-- **`μ*(U, q) = ½ q·a*⁻¹(U)q`** (Remark 2.3). -/
 theorem dualEnergy_eq_coarseDualInvMatrix (q : Vec d) :
     dualEnergy a U q = (1 / 2 : ℝ) * dot q ((coarseDualInvMatrix a U).mulVec q) := by
-  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
-  refine eq_half_dot_polarizationMatrix (dualEnergy_parallelogram a hUo hUb hUc hne)
-    (M := 1 / 2) (by norm_num) (fun q => ?_) q
-  rw [abs_of_nonneg (dualEnergy_nonneg a hU0 hU q)]
-  exact dualEnergy_le a hU0 hU q
+  obtain ⟨v, g, hmax, hB⟩ := exists_coarseDualInvMatrix_eq a hUo hUb hUc hne
+  rw [hB]
+  exact dualEnergy_eq_dualMaximizerMatrix a hUo hUb hUc hne hmax q
 
-/-- `q·a*⁻¹(U)q ≥ Λ⁻¹|q|²`, from (2.4) at `p = Λ⁻¹q` and `μ(U, p) ≤ ½Λ|p|²`. -/
+/-- `q·a*⁻¹(U)q ≥ Λ⁻¹|q|²`, from (2.4) at `p = Λ⁻¹q` and `μ(U, p) ≤ ½Λ|p|²`.
+fill: the book defines a*(U) through a*⁻¹(U) (AKM 3723-3728) without showing that the matrix of
+μ*(U, ·) is invertible; Λ⁻¹ Id ≤ a*⁻¹(U) by (2.4) and Lemma 1.1. -/
 theorem inv_mul_le_dot_coarseDualInvMatrix (q : Vec d) :
     Λ⁻¹ * euclideanSq q ≤ dot q ((coarseDualInvMatrix a U).mulVec q) := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
@@ -258,60 +389,49 @@ theorem dualityDefect_eq_coarseMatrix (p q : Vec d) :
   rw [dualityDefect, dirichletEnergy_eq_coarseMatrix a hU0 hU hΛ,
     dualEnergy_eq_coarseDualInvMatrix a hUo hUb hUc hne]
 
-/-- **(2.14)**: `a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, q)` for the maximizer `v(·, U, 0, q)` of (2.9). -/
+/-- **The bilinear form of `a*⁻¹(U)`** (Step 2 of the proof of Lemma 2.2): by the identity
+`q·a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, q)·a∇v(·, U, 0, q)` and (2.18),
+`p·a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, p)·a∇v(·, U, 0, q)`: both sides are `p·Bq` for the matrix `B` of the
+maximizers `v(·, U, 0, eᵢ)`. -/
+theorem dot_coarseDualInvMatrix_eq_setAverage {p q : Vec d} {v₁ v₂ : Vec d → ℝ}
+    {g₁ g₂ : Vec d → Vec d} (h₁ : IsDefectMaximizer a U 0 p v₁ g₁)
+    (h₂ : IsDefectMaximizer a U 0 q v₂ g₂) :
+    dot p ((coarseDualInvMatrix a U).mulVec q) = ⨍ x in U, dot (g₁ x) ((a x).mulVec (g₂ x)) := by
+  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  obtain ⟨v, g, hmax, hB⟩ := exists_coarseDualInvMatrix_eq a hUo hUb hUc hne
+  have e₁ := h₁.ae_eq hUb hU0 (isDefectMaximizer_sum a hUo hUb hUc hne hmax p)
+  have e₂ := h₂.ae_eq hUb hU0 (isDefectMaximizer_sum a hUo hUb hUc hne hmax q)
+  rw [hB, ← setAverage_dot_sum_eq_dualMaximizerMatrix a (fun i => (hmax i).1.1.2.1) p q,
+    setAverage_eq, setAverage_eq]
+  congr 1
+  refine integral_congr_ae ?_
+  filter_upwards [e₁, e₂] with x hx₁ hx₂
+  rw [hx₁, hx₂]
+
+/-- **(2.14)**: `a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, q)` for the maximizer `v(·, U, 0, q)` of (2.9),
+following the printed proof: `eᵢ·a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, eᵢ)·a∇v(·, U, 0, q)`
+(`dot_coarseDualInvMatrix_eq_setAverage`), and by (2.16) for `v(·, U, 0, eᵢ)` tested with
+`v(·, U, 0, q)` this is `⨍_U eᵢ·∇v(·, U, 0, q)`. -/
 theorem coarseDualInvMatrix_mulVec_eq {q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
     (hmax : IsDefectMaximizer a U 0 q v g) :
     (coarseDualInvMatrix a U).mulVec q = fun i => ⨍ x in U, g x i := by
-  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
-  have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
   funext i
-  set e : Vec d := unitVector i
-  set M := coarseDualInvMatrix a U
-  obtain ⟨v', g', h'⟩ := exists_isDefectMaximizer a hUo hUb hUc hne 0 e
-  have hs := hmax.linearCombination hUo hUb hUc hne h' 1 1
-  have hd := hmax.linearCombination hUo hUb hUc hne h' 1 (-1)
-  simp only [one_smul, one_mul, smul_zero, add_zero] at hs
-  simp only [one_smul, one_mul, smul_zero, add_zero, neg_smul, neg_one_mul,
-    ← sub_eq_add_neg] at hd
-  have hg := hmax.1.1.2.1
-  have hg' := h'.1.1.2.1
-  -- the quadratic form
-  have hq : dualEnergy a U (q + e) - dualEnergy a U (q - e) = 2 * dot e (M.mulVec q) := by
-    rw [dualEnergy_eq_coarseDualInvMatrix a hUo hUb hUc hne,
-      dualEnergy_eq_coarseDualInvMatrix a hUo hUb hUc hne]
-    have hsym := dot_mulVec_comm_of_symm (coarseDualInvMatrix_transpose a hUo hUb hUc hne) q e
-    simp only [dot_eq_dotProduct, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add,
-      add_dotProduct, dotProduct_sub, sub_dotProduct] at hsym ⊢
-    linarith
-  -- the maximizers
-  have hJ : dualEnergy a U (q + e) - dualEnergy a U (q - e) = 2 * ⨍ x in U, g x i := by
-    rw [← dualityDefect_zero_left a hU0 hU hΛ, ← dualityDefect_zero_left a hU0 hU hΛ,
-      hs.dualityDefect_eq hUb hU0, hd.dualityDefect_eq hUb hU0]
-    have hfv := h'.setIntegral_dot_eq hUb hU0 hmax.1
-    simp only [dot_zero_left', neg_zero, zero_add] at hfv
-    have ip : Integrable (fun x => (1 / 2 : ℝ) * dot (g x + g' x) ((a x).mulVec (g x + g' x)))
-        (volume.restrict U) := (integrable_dot_mulVec a U (hg.add hg')).const_mul _
-    have im : Integrable (fun x => (1 / 2 : ℝ) * dot (g x - g' x) ((a x).mulVec (g x - g' x)))
-        (volume.restrict U) := (integrable_dot_mulVec a U (hg.sub hg')).const_mul _
-    have i2 := (integrable_dot_mulVec_of_memLp a hg hg').const_mul (2 : ℝ)
-    have key : (∫ x in U, (1 / 2 : ℝ) * dot (g x + g' x) ((a x).mulVec (g x + g' x))) -
-        ∫ x in U, (1 / 2 : ℝ) * dot (g x - g' x) ((a x).mulVec (g x - g' x)) =
-        2 * ∫ x in U, dot (g x) ((a x).mulVec (g' x)) := by
-      rw [← integral_sub ip im, ← integral_const_mul]
-      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-      have hsym := dot_mulVec_comm_of_symm (a.symmetric x) (g x) (g' x)
-      simp only [dot_eq_dotProduct, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add,
-        add_dotProduct, dotProduct_sub, sub_dotProduct] at hsym ⊢
-      linarith
-    have hi : ∫ x in U, dot e (g x) = ∫ x in U, g x i :=
-      integral_congr_ae (Eventually.of_forall fun x => dot_unitVector_left i (g x))
-    simp only [setAverage_eq, smul_eq_mul]
-    rw [← mul_sub, key, hfv, hi]
-    ring
-  have h2 : dot e (M.mulVec q) = ⨍ x in U, g x i := by linarith
-  rw [← h2]
-  exact (dot_unitVector_left i _).symm
+  obtain ⟨v', g', h'⟩ := exists_isDefectMaximizer a hUo hUb hUc hne 0 (unitVector i)
+  have h1 := dot_coarseDualInvMatrix_eq_setAverage a hUo hUb hUc hne h' hmax
+  rw [dot_unitVector_left] at h1
+  -- (2.16) for `v(·, U, 0, eᵢ)` tested with `w = v(·, U, 0, q)`
+  have hfv := h'.setIntegral_dot_eq hUb hU0 hmax.1
+  simp only [dot_zero_left', neg_zero, zero_add] at hfv
+  rw [h1, setAverage_eq, setAverage_eq]
+  congr 1
+  calc ∫ x in U, dot (g' x) ((a x).mulVec (g x))
+      = ∫ x in U, dot (g x) ((a x).mulVec (g' x)) :=
+        integral_congr_ae (Eventually.of_forall fun x =>
+          dot_mulVec_comm_of_symm (a.symmetric x) (g' x) (g x))
+    _ = ∫ x in U, g x i := by
+        rw [hfv]
+        exact integral_congr_ae (Eventually.of_forall fun x => dot_unitVector_left i (g x))
 
 /-- **Step 3, the lower bound for `a*(U)`, following the printed proof**: by (2.14),
 `q·a*⁻¹(U)q = ⨍_U q·∇v(·, U, 0, q)`; by Young's inequality,
