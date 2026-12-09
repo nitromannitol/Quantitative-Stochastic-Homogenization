@@ -765,16 +765,19 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `C(1+log r)`, including the contribution from heat times below one.
   `proposition_6_2_planar_oscillation` proves the corrected estimate for
   every `Λ ≥ 1`, with a constant depending on `s` and `Λ` and chosen before
-  the law, the slope and the correctors. Each entry of the supplied potential
-  is almost surely square integrable against `Φ_r`: its Gaussian gradient
-  energy at scale `2r` is finite, and the ball Poincaré inequality controls
-  the growth of its ball integrals (`memLp_heatMeasure_of_weakGradient`).
-  Cutoffs and compact-support smoothing then give the Gaussian variance
-  identity `∫ Φ_r |S − (S ∗ Φ_r)(0)|² = 2 ∫₀^{r²} ∫ Φ_{√(r²−t)} |∇S ∗ Φ_{√t}|²`
-  for the actual entry (`heatVariance_eq_of_weakGradient`). The right side has
-  the checked scale `C(1 + log r)` at exponent `s/2`. On `B_r` the Gaussian is
-  at least `(4πr²)⁻¹ e^{-1/4}`, which bounds the normalized ball norm. At
-  `Λ = 1` the flux gradient vanishes and so does the oscillation.
+  the law, the slope and the correctors. Route: the print's (AKM 15612-15615),
+  (6.9), (6.8) and Lemma 4.19 as in the proof of (4.6)
+  (`theorem_4_1_oscillation_ball`), run on each entry `S_{e,jk}`
+  (`planar_entry_oscillation_osBound`), with the four entries combined in the
+  unsquared norm (`proposition_6_2_planar_oscillation_of_heatCalculusData`).
+  Filled gap: Lemma 4.19 needs `∫ Ψ_R S_{e,jk}² < ∞` and
+  `Φ_{x,s}|∇S_{e,jk}| ∈ L¹`, which the print uses without comment, as for the
+  corrector in (4.6). `FluxCorrector.ae_heatCalculusData`
+  (`Ch06/Sec01/FluxCorrectorGrowth.lean`, every `d ≥ 2`) proves them: (6.8) at
+  the scales `n + 1` bounds the expectations of `∫ Φ_{0,n+1}|∇S|²`, so their sum
+  with weights `(n+1)^{-2}` is almost surely finite and `∫_{B_R}|∇S|² ≤ M R^{d+2}`;
+  the Poincaré inequality on `B_R` gives `∫_{B_R} S² ≤ A R^{2d+4}`; shell sums
+  give the two integrability statements.
   (6.16) remains open in Lean and is not stated: the print obtains it by mirroring the proof of (4.7) through Section 4.7
   and Proposition 4.27 (AKM 15612-15615), whose Step 6 has a gap (step (4.165) uses Lemma 4.25 for `α > d/2`, see
   Proposition 4.27 below); it is not weakened to `log` (lc-coord, 9 Dec).
