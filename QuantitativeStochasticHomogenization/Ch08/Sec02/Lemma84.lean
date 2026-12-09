@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.Lemma84Identity
 import QuantitativeStochasticHomogenization.Ch08.Sec02.Lemma84Multipliers
 import QuantitativeStochasticHomogenization.Ch08.Sec02.ParabolicResidual
 import QuantitativeStochasticHomogenization.Ch08.Sec02.Cutoff
+import QuantitativeStochasticHomogenization.Ch08.Sec02.EnergyBound
 import QuantitativeStochasticHomogenization.AppB.DivergenceRepresentation
 
 /-!
@@ -17,8 +18,11 @@ The proof in the book's order:
    `‖(∂ₜ - ∇·a^ε∇)w^ε‖_{L̲²(I; H̲⁻¹(U))} ≤ (⨍_I ‖g(·, t) + ∇·F(·, t)‖²_{H̲⁻¹(U)} dt)^{1/2}`
    (`parabolicResidualNorm_lemma84_le`), with the source `g` and the field `F` integrable on
    `U × I`;
-2. the four terms of the right side are bounded with (8.15), (8.16), (8.17) and the definition of
-   `E(ε)`.
+2. the four terms of the right side are bounded with (8.15), (8.16) and the definition of
+   `E(ε)`; the factor `‖∇u‖_{L̲²(I × U)}` of the first three by the energy estimate
+   (`vectorRms_grad_le_of_parabolicDirichlet`, the right side of (8.16) as corrected by E3) and
+   `‖∇f‖_{L̲²} + ‖G‖_{L̲²} ≤ ‖f‖_{W̲^{1,2+δ}_par}` (`ofReal_vectorRms_add_le_parabolicSobolevNorm`),
+   the fourth with (8.17).
 -/
 
 open MeasureTheory Set Filter
@@ -1052,23 +1056,52 @@ theorem ofReal_vectorRms_le_spaceTimeMeanLpNorm {V : Set (Vec d × ℝ)} (hV0 : 
     ENNReal.ofNat_ne_top, integral_smul_measure, ENNReal.toReal_ofNat, hint, vectorRms,
     setAverage_eq, ENNReal.toReal_inv, ← measureReal_def, Real.sqrt_eq_rpow, one_div]
 
-private theorem final_algebra_l84c {Ca Cb CH ρ ρe N : ℝ} (hCa : 0 ≤ Ca) (hCb : 0 ≤ Cb)
-    (hρ : 0 ≤ ρ) {E P F : ℝ≥0∞} (hNP : ENNReal.ofReal N ≤ P)
-    (hP : P ≤ ENNReal.ofReal CH * F) :
+/-- **`‖f‖_{H̲¹_par} ≤ ‖f‖_{W̲^{1,p}_par}`, gradient parts**, `p ≥ 2` (Jensen on each part of (8.3)
+and (8.5)): `‖Df‖_{L̲²(V)} + ‖G‖_{L̲²(V)} ≤ ‖f‖_{W̲^{1,p}_par(V)}`, with `∂ₜf = ∇·G`, so that
+`‖G‖_{L̲²(V)}` bounds `‖∂ₜf‖_{L̲²(I; H̲⁻¹(U))}`. -/
+theorem ofReal_vectorRms_add_le_parabolicSobolevNorm {V : Set (Vec d × ℝ)} (hV0 : volume V ≠ 0)
+    (hVt : volume V ≠ ⊤) {f : Vec d × ℝ → ℝ} {Df G : Vec d × ℝ → Vec d}
+    (hDf : ∀ i, MemLp (fun z => Df z i) 2 (volume.restrict V))
+    (hG : ∀ i, MemLp (fun z => G z i) 2 (volume.restrict V)) {p : ℝ≥0∞} (hp : 2 ≤ p) :
+    ENNReal.ofReal (vectorRms volume V Df) + ENNReal.ofReal (vectorRms volume V G) ≤
+      parabolicSobolevNorm V p f Df G := by
+  unfold parabolicSobolevNorm
+  calc ENNReal.ofReal (vectorRms volume V Df) + ENNReal.ofReal (vectorRms volume V G)
+      ≤ spaceTimeMeanLpNorm V p (fun z => euclideanNorm (Df z)) +
+          spaceTimeMeanLpNorm V p (fun z => euclideanNorm (G z)) :=
+        add_le_add (ofReal_vectorRms_le_spaceTimeMeanLpNorm hV0 hVt hDf hp)
+          (ofReal_vectorRms_le_spaceTimeMeanLpNorm hV0 hVt hG hp)
+    _ ≤ _ := by
+        rw [add_assoc]
+        exact le_add_self
+
+private theorem final_algebra_l84c {Ca Cb CE CH ρ ρe N : ℝ} (hCa : 0 ≤ Ca) (hCb : 0 ≤ Cb)
+    (hCE : 0 ≤ CE) (hCH : 0 ≤ CH) (hρ : 0 ≤ ρ) {E P F : ℝ≥0∞}
+    (hNF : ENNReal.ofReal N ≤ ENNReal.ofReal CE * F) (hP : P ≤ ENNReal.ofReal CH * F) :
     ENNReal.ofReal (Ca * ρ * N) * E + ENNReal.ofReal Cb * ENNReal.ofReal ρe * P ≤
-      ENNReal.ofReal ((Ca + Cb + 1) * CH) * (ENNReal.ofReal ρe + ENNReal.ofReal ρ * E) * F := by
-  have hC0 : 0 ≤ Ca + Cb + 1 := by linarith
-  have hC1 : ENNReal.ofReal Ca ≤ ENNReal.ofReal (Ca + Cb + 1) := ENNReal.ofReal_le_ofReal (by linarith)
-  have hC2 : ENNReal.ofReal Cb ≤ ENNReal.ofReal (Ca + Cb + 1) := ENNReal.ofReal_le_ofReal (by linarith)
-  have hNF : ENNReal.ofReal N ≤ ENNReal.ofReal CH * F := hNP.trans hP
-  rw [ENNReal.ofReal_mul (mul_nonneg hCa hρ), ENNReal.ofReal_mul hCa, ENNReal.ofReal_mul hC0]
+      ENNReal.ofReal (Ca * CE + (Cb + 1) * CH) * (ENNReal.ofReal ρe + ENNReal.ofReal ρ * E) *
+        F := by
+  have hb := mul_nonneg (by linarith : (0 : ℝ) ≤ Cb + 1) hCH
+  have hae := mul_nonneg hCa hCE
+  have h1 : ENNReal.ofReal Ca * ENNReal.ofReal CE ≤ ENNReal.ofReal (Ca * CE + (Cb + 1) * CH) := by
+    rw [← ENNReal.ofReal_mul hCa]
+    exact ENNReal.ofReal_le_ofReal (by linarith)
+  have h2 : ENNReal.ofReal Cb * ENNReal.ofReal CH ≤ ENNReal.ofReal (Ca * CE + (Cb + 1) * CH) := by
+    rw [← ENNReal.ofReal_mul hCb]
+    exact ENNReal.ofReal_le_ofReal (by nlinarith)
+  rw [ENNReal.ofReal_mul (mul_nonneg hCa hρ), ENNReal.ofReal_mul hCa]
   calc ENNReal.ofReal Ca * ENNReal.ofReal ρ * ENNReal.ofReal N * E +
         ENNReal.ofReal Cb * ENNReal.ofReal ρe * P
-      ≤ ENNReal.ofReal (Ca + Cb + 1) * ENNReal.ofReal ρ * (ENNReal.ofReal CH * F) * E +
-          ENNReal.ofReal (Ca + Cb + 1) * ENNReal.ofReal ρe * (ENNReal.ofReal CH * F) := by
+      ≤ ENNReal.ofReal Ca * ENNReal.ofReal ρ * (ENNReal.ofReal CE * F) * E +
+          ENNReal.ofReal Cb * ENNReal.ofReal ρe * (ENNReal.ofReal CH * F) := by
         gcongr
-    _ = ENNReal.ofReal (Ca + Cb + 1) * ENNReal.ofReal CH *
-          (ENNReal.ofReal ρe + ENNReal.ofReal ρ * E) * F := by ring
+    _ = (ENNReal.ofReal Ca * ENNReal.ofReal CE) * (ENNReal.ofReal ρ * E * F) +
+          (ENNReal.ofReal Cb * ENNReal.ofReal CH) * (ENNReal.ofReal ρe * F) := by ring
+    _ ≤ ENNReal.ofReal (Ca * CE + (Cb + 1) * CH) * (ENNReal.ofReal ρ * E * F) +
+          ENNReal.ofReal (Ca * CE + (Cb + 1) * CH) * (ENNReal.ofReal ρe * F) := by
+        gcongr
+    _ = ENNReal.ofReal (Ca * CE + (Cb + 1) * CH) * (ENNReal.ofReal ρe + ENNReal.ofReal ρ * E) *
+          F := by ring
 
 /-! ## Lemma 8.4 from the global Meyers estimate -/
 
@@ -1100,8 +1133,12 @@ def meyers_8_17_statement : Prop :=
 /-- **Lemma 8.4** (AKM 19164-19318), from the global Meyers estimate (8.17): `δ₀` is the exponent
 of (8.17), and the four terms of the printed proof are bounded at each time by (8.15), (8.16)
 (`exists_lemma84_multipliers`), the definition of `E(ε)` and, for the fourth, Hölder's inequality
-with `|{η ≠ 1}| ≤ C r` (`exists_volume_cauchyDirichletCutoff_ne_one_le`) and (8.17); the
-`L^∞` norms of the multipliers are bounded by `‖∇u‖_{L̲²} ≤ ‖∇u‖_{L̲^{2+δ}} ≤ C ‖f‖`. -/
+with `|{η ≠ 1}| ≤ C r` (`exists_volume_cauchyDirichletCutoff_ne_one_le`) and (8.17). In the first
+three the factor `‖∇u‖_{L̲²(I × U)}` of the `L^∞` bounds (8.16) of the multipliers is bounded as in
+the print (AKM 19146-19148 with E3, 19272-19274, 19292, 19301) by the energy estimate
+`‖∇u‖_{L̲²} ≤ C(Λ) (‖∇f‖_{L̲²} + ‖G‖_{L̲²})` (`vectorRms_grad_le_of_parabolicDirichlet`) and then
+by `C ‖f‖_{W̲^{1,2+δ}_par}` (`ofReal_vectorRms_add_le_parabolicSobolevNorm`, (8.18)); (8.17) is used
+for the fourth term only. -/
 theorem lemma_8_4_of_inputs (h3 : meyers_8_17_statement) : lemma_8_4_statement := by
   intro d Λ hd U hUL hUsub
   obtain ⟨δ₀, hδ₀, hM3⟩ := h3 d Λ hd U hUL hUsub
@@ -1150,9 +1187,11 @@ theorem lemma_8_4_of_inputs (h3 : meyers_8_17_statement) : lemma_8_4_statement :
   have hCb : 0 ≤ 2 * d * (d * Λ) * (CS / volume.real (U ×ˢ Ioo t₀ t₁)) ^ (δ / (4 + 2 * δ)) :=
     mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hd0') (mul_nonneg hd0' hΛ0))
       (Real.rpow_nonneg (div_nonneg hCS.le hVr.le) _)
-  refine ⟨(2 * ((3 + d + d * (d * Λ)) * CM * (volume.real U)⁻¹) +
-      2 * d * (d * Λ) * (CS / volume.real (U ×ˢ Ioo t₀ t₁)) ^ (δ / (4 + 2 * δ)) + 1) * CH,
-    mul_pos (by linarith) hCH, ?_⟩
+  have hCE : (0 : ℝ) ≤ 2 * |Λ| + 2 := by positivity
+  refine ⟨2 * ((3 + d + d * (d * Λ)) * CM * (volume.real U)⁻¹) * (2 * |Λ| + 2) +
+      (2 * d * (d * Λ) * (CS / volume.real (U ×ˢ Ioo t₀ t₁)) ^ (δ / (4 + 2 * δ)) + 1) * CH,
+    by nlinarith [mul_nonneg hCa hCE, mul_pos (by linarith : (0 : ℝ) <
+      2 * d * (d * Λ) * (CS / volume.real (U ×ˢ Ioo t₀ t₁)) ^ (δ / (4 + 2 * δ)) + 1) hCH], ?_⟩
   intro a aBar hsym haBar φ Dφ hφ ε hε hε2 r hεr hr1 η hη f G hfG u hDir hu w hw
   have hr : 0 < r := hε.trans_le hεr
   obtain ⟨ψ, hψ, hψu, hψs, hψb⟩ := hmult aBar hsym haBar r hr η hη u hu
@@ -1194,12 +1233,35 @@ theorem lemma_8_4_of_inputs (h3 : meyers_8_17_statement) : lemma_8_4_statement :
   -- item 5: term 4
   obtain ⟨hLm, hL⟩ := timeMeanL2_lemma84Term4_le hd0 (abs_entry_le_l84c hsym haBar) hε hUm hUb
     hU0 ht₀₁ hη.1.continuous hη1 hCS hr (hS r K η hr hr1.le hη) hδ (Du := u.grad) u.gradMemL2
-  -- item 6: the assembly with (8.17)
+  -- item 6: the factor `‖∇u‖_{L̲²}` of terms 1-3 by the energy estimate, and (8.17) for term 4
   have hP := hH aBar hsym haBar f G hfG u hDir hu
   have hq2 : (2 : ℝ≥0∞) ≤ ENNReal.ofReal (2 + δ) := by
     rw [← ENNReal.ofReal_ofNat 2]
     exact ENNReal.ofReal_le_ofReal (by linarith)
-  have hNP := ofReal_vectorRms_le_spaceTimeMeanLpNorm hV0 hVt u.gradMemL2 hq2
+  have : IsFiniteMeasure (volume.restrict (U ×ˢ Ioo t₀ t₁)) :=
+    isFiniteMeasure_restrict.2 hVt
+  have hG2 : ∀ i, MemLp (fun z => G z i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)) :=
+    fun i => (hfG.2.2.1 i).mono_exponent hq2
+  have hE := vectorRms_grad_le_of_parabolicDirichlet hU ht₀₁ hsym haBar f u hG2 hfG.2.2.2 hDir hu
+  have hJ := ofReal_vectorRms_add_le_parabolicSobolevNorm (f := f.toFun) hV0 hVt f.gradMemL2 hG2
+    hq2
+  have hNF : ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad) ≤
+      ENNReal.ofReal (2 * |Λ| + 2) *
+        parabolicSobolevNorm (U ×ˢ Ioo t₀ t₁) (ENNReal.ofReal (2 + δ)) f.toFun f.grad G := by
+    have hf0 : 0 ≤ vectorRms volume (U ×ˢ Ioo t₀ t₁) f.grad := Real.sqrt_nonneg _
+    have hG0 : 0 ≤ vectorRms volume (U ×ˢ Ioo t₀ t₁) G := Real.sqrt_nonneg _
+    have h2 : (2 : ℝ) * vectorRms volume (U ×ˢ Ioo t₀ t₁) G ≤
+        (2 * |Λ| + 2) * vectorRms volume (U ×ˢ Ioo t₀ t₁) G :=
+      mul_le_mul_of_nonneg_right (by linarith [abs_nonneg Λ]) hG0
+    calc ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad)
+        ≤ ENNReal.ofReal ((2 * |Λ| + 2) * vectorRms volume (U ×ˢ Ioo t₀ t₁) f.grad +
+            (2 * |Λ| + 2) * vectorRms volume (U ×ˢ Ioo t₀ t₁) G) :=
+          ENNReal.ofReal_le_ofReal (hE.trans (add_le_add le_rfl h2))
+      _ = ENNReal.ofReal (2 * |Λ| + 2) *
+            (ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) f.grad) +
+              ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) G)) := by
+          rw [← mul_add, ENNReal.ofReal_mul hCE, ENNReal.ofReal_add hf0 hG0]
+      _ ≤ _ := mul_le_mul' le_rfl hJ
   refine h1.trans ((timeMeanL2_mono_ae hae).trans ((timeMeanL2_add_le aemeasurable_const hLm).trans
     ?_))
   rw [timeMeanL2_const hI0 hIt]
@@ -1210,6 +1272,6 @@ theorem lemma_8_4_of_inputs (h3 : meyers_8_17_statement) : lemma_8_4_statement :
     rw [hM]
     ring
   rw [hX]
-  exact final_algebra_l84c hCa hCb hρ hNP hP
+  exact final_algebra_l84c hCa hCb hCE hCH.le hρ hNF hP
 
 end QSH
