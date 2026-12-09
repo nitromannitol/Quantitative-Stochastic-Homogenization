@@ -2771,6 +2771,21 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`log_integral_exp_add_le`), and Lemma A.9 for `X₂`, which gives
   `log E[exp(ρ' λ X₂)] ≤ K C_A² θ λ²` for `|λ| ≤ λ₂` (`CenteredOsBound.log_integral_exp_le`).
 
+## Section 9.1: statements of Theorem 9.1 and Lemmas 9.2-9.10 (`Ch09/Sec01/Statements.lean`)
+
+- The solution of (9.1) is defined by the book's formula (9.2), `semigroupSolution`, from a parabolic Green function
+  `G a` of every coefficient field (`IsSemigroupDecayData`); the gradients of `G` in `x` and `y` are weak gradients on
+  every time slice, so that `u(t, x)` is defined at every fixed time. `P̄` is the heat kernel (8.45) of the homogenized
+  matrix `ā` (`homogenizedHeatKernel`).
+- `X = O_σ(θ)` is `AEOsBound P |X| σ θ`; "`|X| ≤ A ∧ O_σ(B)`" in (9.26) and (9.44) is "a.s. `|X| ≤ A`, and `O_σ(B)`".
+- Lemma 9.3: the localized Green function is locally bounded for each `a`, and `Pr` and `∇_y Pr` are jointly
+  `F(B_r(x)) ⊗ Borel`-measurable: the form that the proof of Lemma 9.4 uses.
+- Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
+  random variable" (accepted by lc-coord, 2026-12-08).
+- Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
+  variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
+  before `σ`.
+
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
 - `QSH.lemma_E_6`: for `0 < p < q < r ≤ ∞` (exponents in `ℝ≥0∞`) and `A, a > 0` there is
@@ -2804,6 +2819,22 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
   locally (on every `B_R(y) × [t₀, t₁]`, `ε² < t₀`, and every `(B_R(y) \ B̄_ε(y)) × (0, t₁]`), since (8.2) defines
   `H¹_par(I × U)` only for bounded `U`; the global reading fails for `d ≤ 2` (`‖Φ(t)‖²_{L²} = (8πt)^{-d/2}`).
+
+## Appendix E: Lemma E.4 (`AppE/EnergyEstimate.lean`, `AppE/LemmaE4.lean`)
+
+- **Lemma E.4, (E.13)** (AKM.txt 30295-30347), `QSH.lemma_E_4`. The statement is the book's, in
+  integrated form between almost every two times `s ≤ t` (a full-measure set `T ⊆ (t₁, t₂)`), with
+  `Λ/(1-ε)`; "`uψ = 0` on `(t₁, t₂) × ∂B_r`" reads as: for a.e. `t` the slice `uψ(·, t)` is in
+  `H¹₀(B_r)` with gradient `ψ∇u + u∇ψ`; `ψ` is smooth on an open set containing `B̄_r × (t₁, t₂)`.
+- Route (the book's): testing with `uψ²` (E.14) is the energy identity `fluxEnergyIdentity` for the
+  cutoff `θ ζ_δ ψ` (time cutoff `EnergyE4.exists_timeCutoff`); Young's inequality with `ε` and (0.6)
+  is `EnergyE4.young_flux_lower`; the integration over `B_r` with `uψ = 0` on `∂B_r` is the limit
+  `δ → 0`.
+- FILL (lc-coord ruling, 8 Dec 2026; the book computes "formally"): the cutoffs `θ ζ_δ`; the cross
+  term `-2ζ_δψ²u ∇ζ_δ·a∇u` bounded by a second Young split with `κ > 0` (`EnergyE4.neg_cross_le`),
+  `≤ Λκ² ζ_δ²ψ²|∇u|² + Λ/κ² (uψ)²|∇ζ_δ|²`; the limit `δ → 0` of the second part by the
+  boundary-layer bound (`EnergyE4.tendsto_integral_sq_mul_layer`, from the Hardy-type bound
+  `EnergyE4.hardy_test`, used only there); then `κ → 0`. No erratum, no deviation.
 
 ## Section 7.1: Lemma 7.2 (`Ch07/Sec01/GoodLambda.lean`, `Ch07/Sec01/Lemma72.lean`)
 
