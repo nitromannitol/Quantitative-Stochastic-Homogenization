@@ -17,14 +17,15 @@ in place of the balls. With `G = ε⁻¹ g`, `η = εA + δ` and `ε = p - 2`:
 
 * the good-λ inequality (7.35) (`cz_goodLambda_domain`) and the layer cake formula give, for the
   truncated quantity `Ψ = ∫_U f² (|f| ∧ m)^ε`,
-  `Ψ ≤ (M λ₀)^ε ∫_U f² + K (4M)^ε (Ψ + ∫_U |G|^p)` with `λ₀ = C_U² (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})`
+  `Ψ ≤ (M λ₀)^ε ∫_U f² + K (4M)^ε (Ψ + ∫_U |G|^p)` with
+  `λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (7.34)
   and `K = 16 C_U³ (2 (M/2)^{2-q} A^q + 6 η²)` (`cz_step_domain`);
 * the choice of `M` (large, as `p < q`) and then of `ε` and `δ₀` (small) makes `K (4M)^ε ≤ 1/2`;
   the constants of Lemma 7.2 are reused (`cz_constant_le_half`), with `8^k ≥ C_U³` in place of
   `8^d`. Since `Ψ ≤ m^ε ∫_U f² < ∞`, the term `K (4M)^ε Ψ` is absorbed directly: there is no
   Lemma C.6 iteration, since the estimate is global on `U`. The monotone convergence theorem
-  removes the truncation `m` (the book's `f_m = |f| ∧ m`)
-  (`setLIntegral_rpow_le_of_goodLambda_domain`);
+  removes the truncation `m` (`setLIntegral_rpow_le_of_goodLambda_domain`). The book absorbs
+  `‖f_m‖^p_{L^p(U)}`, `f_m = |f| ∧ m`, which does not bound the `λ`-integral (erratum E-f);
 * the term `(∫_U f²) λ₀^ε` contains `‖f‖²_{L̲²(U)} ‖G‖^ε_{L̲²(U)}`, which the last displays of the
   book drop; it is bounded by `(‖f‖_{L̲²(U)} + ‖G‖_{L̲^p(U)})^p`, Young's inequality in the form
   `a² b^ε ≤ (a + b)^{2+ε}`.
@@ -92,15 +93,18 @@ theorem setLIntegral_enorm_rpow_le_of_min {U : Set (Vec d)} {f : Vec d → ℝ} 
         lintegral_iSup hmeas hmono
     _ ≤ B := iSup_le fun n => h _ (by positivity)
 
-/-- **The integrated good-λ inequality on `U` before absorption.** With
-`Ψ = ∫_U f² (|f| ∧ m)^ε` and `λ₀ = C_U² (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})`,
+/-- ROUTE DEVIATION (erratum E-f): the absorbed quantity `Ψ` in place of `‖f_m‖^p_{L^p(U)}`
+(AKM 17975-18012).
+
+**The integrated good-λ inequality on `U` before absorption.** With
+`Ψ = ∫_U f² (|f| ∧ m)^ε` and `λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (7.34),
 `Ψ ≤ (M λ₀)^ε ∫_U f² + K (4M)^ε (Ψ + ∫_U |G|^{2+ε})`, `K = 16 C_U³ (2 (M/2)^{2-q} A^q + 6 η²)`.
 This is `cz_step` with `U` in place of the balls `B_{sR}` and `B_{tR}`. -/
 theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : ℝ} (hD : 0 < D)
     (hdiam : ∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D) (hCU : 1 ≤ CU)
     (hdoub : IsRelativelyDoubling U CU) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η) (hM : 1 ≤ M)
     (hε : 0 < ε) (hm : 0 < m) {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
-    (hfint : IntegrableOn f U)
+    (hfL2 : MemLp f 2 (volume.restrict U)) (hGL2 : MemLp G 2 (volume.restrict U))
     (happrox : ∀ z ∈ U, ∀ ρ : ℝ, 0 < ρ → ρ ≤ D →
       ∃ h : Vec d → ℝ, Measurable h ∧
         PDE.eLpMeanNormOn (ball z ρ ∩ U) (ENNReal.ofReal q) h ≤ ENNReal.ofReal A *
@@ -109,11 +113,11 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
         PDE.eLpMeanNormOn (ball z ρ ∩ U) 2 (f - h) ≤ ENNReal.ofReal η *
           (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
             PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f))
-    (hfin : ENNReal.ofReal (CU ^ 2) *
+    (hfin : ENNReal.ofReal (8 ^ d * CU ^ 4) *
         (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) ≠ ⊤) :
     ∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε) ≤
       (∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ)) *
-          ENNReal.ofReal ((M * (ENNReal.ofReal (CU ^ 2) *
+          ENNReal.ofReal ((M * (ENNReal.ofReal (8 ^ d * CU ^ 4) *
             (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G)).toReal) ^ ε) +
         ENNReal.ofReal (16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
             (4 * M) ^ ε) *
@@ -121,7 +125,7 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
         ENNReal.ofReal (16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
             (4 * M) ^ ε) *
           ∫⁻ x in U, ‖G x‖ₑ ^ (2 + ε) := by
-  set lam₀ := ENNReal.ofReal (CU ^ 2) *
+  set lam₀ := ENNReal.ofReal (8 ^ d * CU ^ 4) *
     (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) with hlam₀
   set K : ℝ := 16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) with hK
   have hK0 : 0 ≤ K := by positivity
@@ -186,7 +190,7 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
         rw [hl, lt_div_iff₀ hM0]
         have : M * lam₀.toReal < τ := hτ
         linarith
-      have h10 := cz_goodLambda_domain hU hD hdiam hCU hdoub hq hA hη hM hlpos hfm hGm hfint
+      have h10 := cz_goodLambda_domain hU hD hdiam hCU hdoub hq hA hη hM hlpos hfm hGm hfL2 hGL2
         happrox hl₀
       rw [hset2, hset3] at h10
       rw [hset]
@@ -256,7 +260,8 @@ theorem setLIntegral_rpow_le_of_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen
     (hCU : 1 ≤ CU) (hdoub : IsRelativelyDoubling U CU) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η)
     (hM : 1 ≤ M) (hε : 0 < ε)
     (hθ : 16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) * (4 * M) ^ ε ≤ 1 / 2)
-    {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G) (hfint : IntegrableOn f U)
+    {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
+    (hfL2 : MemLp f 2 (volume.restrict U)) (hGL2 : MemLp G 2 (volume.restrict U))
     (hf2 : ∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ) ≠ ⊤)
     (happrox : ∀ z ∈ U, ∀ ρ : ℝ, 0 < ρ → ρ ≤ D →
       ∃ h : Vec d → ℝ, Measurable h ∧
@@ -266,11 +271,11 @@ theorem setLIntegral_rpow_le_of_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen
         PDE.eLpMeanNormOn (ball z ρ ∩ U) 2 (f - h) ≤ ENNReal.ofReal η *
           (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
             PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f))
-    (hfin : ENNReal.ofReal (CU ^ 2) *
+    (hfin : ENNReal.ofReal (8 ^ d * CU ^ 4) *
         (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) ≠ ⊤) :
     ∫⁻ x in U, ‖f x‖ₑ ^ (2 + ε) ≤
       2 * ((∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ)) *
-          ENNReal.ofReal ((M * (ENNReal.ofReal (CU ^ 2) *
+          ENNReal.ofReal ((M * (ENNReal.ofReal (8 ^ d * CU ^ 4) *
             (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G)).toReal) ^ ε)) +
         ∫⁻ x in U, ‖G x‖ₑ ^ (2 + ε) := by
   refine setLIntegral_enorm_rpow_le_of_min hfm (by linarith) fun m hm => ?_
@@ -283,7 +288,7 @@ theorem setLIntegral_rpow_le_of_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen
           gcongr
           exact min_le_right _ _
       _ = _ := lintegral_mul_const _ (hfm.enorm.pow_const _)
-  have hstep := cz_step_domain hU hD hdiam hCU hdoub hq hA hη hM hε hm hfm hGm hfint happrox
+  have hstep := cz_step_domain hU hD hdiam hCU hdoub hq hA hη hM hε hm hfm hGm hfL2 hGL2 happrox
     hfin
   have hc : ENNReal.ofReal (16 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * A ^ q + 6 * η ^ 2) *
       (4 * M) ^ ε) ≤ 2⁻¹ := by
@@ -354,7 +359,7 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
   have heA : e * A = η₀ / 2 := by
     rw [he]
     field_simp
-  set CA : ℝ := 2 * (M * CU ^ 2) ^ ε + 1 with hCA
+  set CA : ℝ := 2 * (M * (8 ^ d * CU ^ 4)) ^ ε + 1 with hCA
   have hCA0 : 0 ≤ CA := by positivity
   set C₁ : ℝ := max 1 CA with hC₁
   refine ⟨η₀ / 2, C₁ * e⁻¹, by positivity, by positivity, ?_⟩
@@ -407,7 +412,6 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
     hGp.mono_exponent (by
       rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by simp]
       exact ENNReal.ofReal_le_ofReal (by linarith))
-  have hfint : IntegrableOn f U := hf.integrable one_le_two
   have hNf_ne := eLpMeanNormOn_ne_top hU0 hf
   have hNG_ne := eLpMeanNormOn_ne_top hU0 hG2
   have hNGp_ne := eLpMeanNormOn_ne_top hU0 hGp
@@ -442,13 +446,13 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
     rw [setLIntegral_rpow_eq_volume_mul_eLpMeanNormOn hU0 hUt (by linarith)
       hGm.aestronglyMeasurable, hvU_eq, hNGp_eq,
       ENNReal.ofReal_rpow_of_nonneg hnGp0 (by linarith), ← ENNReal.ofReal_mul hvU.le]
-  have hfin : ENNReal.ofReal (CU ^ 2) *
+  have hfin : ENNReal.ofReal (8 ^ d * CU ^ 4) *
       (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) ≠ ⊤ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨hNf_ne, hNG_ne⟩)
   have hmain := setLIntegral_rpow_le_of_goodLambda_domain hU hD hdiam hCU hdoub hq2 hA0.le hη0
-    hM hε0 hθ hfm hGm hfint (by rw [hf2int]; exact ENNReal.ofReal_ne_top) happrox hfin
-  set L : ℝ := M * (CU ^ 2 * (nf + nG)) with hL
-  have hLeq : M * (ENNReal.ofReal (CU ^ 2) *
+    hM hε0 hθ hfm hGm hf hG2 (by rw [hf2int]; exact ENNReal.ofReal_ne_top) happrox hfin
+  set L : ℝ := M * (8 ^ d * CU ^ 4 * (nf + nG)) with hL
+  have hLeq : M * (ENNReal.ofReal (8 ^ d * CU ^ 4) *
       (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G)).toReal = L := by
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
       ENNReal.toReal_add hNf_ne hNG_ne, ← hnf, ← hnG]
@@ -473,9 +477,10 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
         (Real.rpow_le_rpow (by positivity) hsS hε0.le) (by positivity) (by positivity)
     have h2 : nGp ^ (2 + ε) ≤ S ^ (2 + ε) :=
       Real.rpow_le_rpow hnGp0 (by linarith) (by linarith)
-    have hLε : L ^ ε = (M * CU ^ 2) ^ ε * (nf + nG) ^ ε := by
+    have hLε : L ^ ε = (M * (8 ^ d * CU ^ 4)) ^ ε * (nf + nG) ^ ε := by
       rw [hL, ← mul_assoc, Real.mul_rpow (by positivity) (by positivity)]
-    have h3 := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 2 * (M * CU ^ 2) ^ ε)
+    have h3 := mul_le_mul_of_nonneg_left h1
+      (by positivity : (0 : ℝ) ≤ 2 * (M * (8 ^ d * CU ^ 4)) ^ ε)
     rw [hLε, hCA]
     nlinarith [h3, h2]
   have hpow : PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + ε)) f ^ (2 + ε) ≤
@@ -523,7 +528,12 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
           PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + ε)) g) := by
         rw [← mul_add, ← mul_assoc, ENNReal.ofReal_mul (le_max_of_le_left zero_le_one)]
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the exit radius `r_x` with `E(x, r_x) = λ` by continuity and the radii `r_x, 5r_x, 10r_x` (AKM 17955-17956, 17398-17418) replaced by the largest dyadic radius with `λ < E(x, r)` and `E(x, 16r) ≤ λ` (`exists_cz_stopping_radius_domain`); the printed step is correct.
+/-- ROUTE DEVIATION (erratum E1): (7.33) in the normalized form; the factor `|U|^{-(p-2)/p}` of
+AKM 17947, 18007-18008 (quoted from the text file, to be compared with the printed page) fails
+under dilation, the proof gives `|U|^{-(p-2)/(2p)}` (`lemma_7_8_statement`).
+ROUTE DEVIATION (erratum E-f): the absorbed quantity is `Ψ = ∫_U f² (|f| ∧ m)^{p-2}`
+(`cz_step_domain`), not `‖f_m‖^p_{L^p(U)}` (AKM 17975-18012).
+ROUTE DEVIATION (erratum E-b): the thresholds `λ/4` of (7.35) (`cz_goodLambda_domain`).
 
 **Lemma 7.8** (7.33), in the normalized form `lemma_7_8_statement`: for `p ∈ [2, ∞)`,
 `q ∈ (p, ∞]`, `A ≥ 1` and `C_U ≥ 1` there are `δ₀(p, q, A, C_U, d) > 0` and
