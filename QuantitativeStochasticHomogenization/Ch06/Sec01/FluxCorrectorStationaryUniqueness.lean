@@ -170,9 +170,9 @@ theorem FluxCorrector.ae_potential_eq_of_stationary {d : ℕ} [NeZero d] (hd : 2
 is unique, and satisfies the corrected (6.14). -/
 theorem proposition_6_2_stationary (d : ℕ) (hd : 3 ≤ d) (K : ℝ) (hK : 1 < K) :
     ∃ s C : ℝ, 2 < s ∧ 0 < C ∧
-      ∀ (P : Measure (CoefficientField d K)) (hP : LawHypotheses P)
-      (e : Vec d) (he : euclideanNorm e = 1) (φ : Corrector P e) (S : FluxCorrector φ),
-        let T := (S.fullHeatRepresentative hd hK hP he).subConstant φ.fluxHeatCellMean
+      ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
+      ∀ (e : Vec d), euclideanNorm e = 1 → ∀ (φ : Corrector P e) (S : FluxCorrector φ),
+        ∃ T : FluxCorrector φ,
         T.grad = S.grad ∧
         (∀ᵐ a ∂P, ∀ (z : LatticeIndex d) (x : Vec d),
           T.potential a (x + latticeShift z) = T.potential (translate (latticeShift z) a) x) ∧
@@ -189,10 +189,10 @@ theorem proposition_6_2_stationary (d : ℕ) (hd : 3 ≤ d) (K : ℝ) (hK : 1 < 
   have : NeZero d := ⟨by omega⟩
   obtain ⟨s, C, hs, hC, H⟩ := exists_centered_fullHeatRepresentative_matrix_cell_tail d hd K hK
   refine ⟨s, C, hs, hC, ?_⟩
-  intro P hP e he φ S T
+  intro P hP e he φ S
   obtain ⟨h1, h2, h3, h4, h5⟩ := H P hP e he φ S
-  refine ⟨h1, h2, h3, h4, h5, ?_⟩
+  refine ⟨_, h1, h2, h3, h4, h5, ?_⟩
   intro T' hst hmean
-  exact FluxCorrector.ae_potential_eq_of_stationary (by omega) hP T' T hst h2 hmean h3
+  exact FluxCorrector.ae_potential_eq_of_stationary (by omega) hP T' _ hst h2 hmean h3
 
 end QSH
