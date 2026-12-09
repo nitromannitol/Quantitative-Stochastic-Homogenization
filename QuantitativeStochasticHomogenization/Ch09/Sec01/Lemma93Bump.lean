@@ -232,4 +232,108 @@ theorem coordinateDerivative_bumpKernel (r : ℝ) (x : Vec d) (i : Fin d) (y : V
   rw [hd.fderiv]
   simp
 
+/-- `φ(x − y) ⩽ (5(d+1)/4)^d t^{-d/2}` for `t ⩽ r²`, `r ⩾ 2`. -/
+theorem bumpKernel_le_rpow {r t : ℝ} (hr : 2 ≤ r) (ht : 0 < t) (htr : t ≤ r ^ 2) (x y : Vec d) :
+    bumpKernel d r x y ≤ (5 * (d + 1) / 4) ^ d * t ^ (-(d : ℝ) / 2) := by
+  have hs := bumpScale_pos (d := d) (by linarith : (1 : ℝ) < r)
+  have hd : (0 : ℝ) < d + 1 := by positivity
+  have hrpos : 0 < r := by linarith
+  have h8s : 4 * r / (5 * (d + 1)) ≤ 8 * bumpScale d r := by
+    unfold bumpScale
+    rw [div_le_iff₀ (by positivity)]
+    field_simp
+    nlinarith
+  have hpow : (4 * r / (5 * (d + 1))) ^ d ≤ (8 * bumpScale d r) ^ d :=
+    pow_le_pow_left₀ (by positivity) h8s d
+  have htr' : t ^ ((d : ℝ) / 2) ≤ r ^ d := by
+    calc t ^ ((d : ℝ) / 2) ≤ (r ^ 2) ^ ((d : ℝ) / 2) := Real.rpow_le_rpow ht.le htr (by positivity)
+      _ = r ^ d := by
+          rw [show (r ^ 2 : ℝ) = r ^ (2 : ℝ) by norm_cast, ← Real.rpow_mul hrpos.le,
+            show (2 : ℝ) * (d / 2) = d by ring, Real.rpow_natCast]
+  have htpos : 0 < t ^ ((d : ℝ) / 2) := Real.rpow_pos_of_pos ht _
+  have hneg : t ^ (-(d : ℝ) / 2) = (t ^ ((d : ℝ) / 2))⁻¹ := by
+    rw [neg_div, Real.rpow_neg ht.le]
+  calc bumpKernel d r x y ≤ ((8 * bumpScale d r) ^ d)⁻¹ := bumpProfile_le hs _
+    _ ≤ ((4 * r / (5 * (d + 1))) ^ d)⁻¹ := inv_anti₀ (by positivity) hpow
+    _ = (5 * (d + 1) / 4) ^ d * (r ^ d)⁻¹ := by
+        rw [← inv_pow, inv_div, div_pow, div_pow, mul_pow, mul_pow]
+        field_simp
+    _ ≤ (5 * (d + 1) / 4) ^ d * t ^ (-(d : ℝ) / 2) := by
+        rw [hneg]
+        exact mul_le_mul_of_nonneg_left (inv_anti₀ htpos htr') (by positivity)
+
+/-- **(9.13) for `t ∈ (c r², r²]`** (erratum L93-norm): from (E.7) for `P`,
+`|P(t, x, y) − φ(x − y)| ⩽ K t^{-d/2} exp(−(r² + |x − y|²)/(Mt))` with `M = max C₀ 1` and
+`K = C₀ e^{1/(cM)} + (5(d+1)/4)^d e^{2/(cM)}`. -/
+theorem abs_sub_bumpKernel_le {r t c C₀ : ℝ} (hr : 2 ≤ r) (hc : 0 < c) (hC₀ : 0 < C₀)
+    (hct : c * r ^ 2 < t) (htr : t ≤ r ^ 2) {x y : Vec d} {g : ℝ}
+    (hE7 : |g| ≤ C₀ * t ^ (-(d : ℝ) / 2) * Real.exp (-euclideanSq (x - y) / (C₀ * t))) :
+    |g - bumpKernel d r x y| ≤
+      (C₀ * Real.exp (1 / (c * max C₀ 1)) +
+          (5 * (d + 1) / 4) ^ d * Real.exp (2 / (c * max C₀ 1))) * t ^ (-(d : ℝ) / 2) *
+        Real.exp (-(r ^ 2 + euclideanSq (x - y)) / (max C₀ 1 * t)) := by
+  set M := max C₀ 1
+  set X := euclideanSq (x - y)
+  set T := t ^ (-(d : ℝ) / 2)
+  set E := Real.exp (-(r ^ 2 + X) / (M * t))
+  have ht : 0 < t := lt_of_le_of_lt (by positivity) hct
+  have hM : 0 < M := lt_of_lt_of_le one_pos (le_max_right _ _)
+  have hX : 0 ≤ X := Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg ((x - y) i)
+  have hT : 0 ≤ T := Real.rpow_nonneg ht.le _
+  have hrt : r ^ 2 / (M * t) ≤ 1 / (c * M) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  -- the Green function term
+  have h1 : |g| ≤ C₀ * Real.exp (1 / (c * M)) * T * E := by
+    refine hE7.trans ?_
+    have : Real.exp (-X / (C₀ * t)) ≤ Real.exp (1 / (c * M)) * E := by
+      rw [← Real.exp_add]
+      refine Real.exp_le_exp.2 ?_
+      have hX1 : -X / (C₀ * t) ≤ -X / (M * t) := by
+        rw [neg_div, neg_div, neg_le_neg_iff]
+        exact div_le_div_of_nonneg_left hX (by positivity)
+          (mul_le_mul_of_nonneg_right (le_max_left _ _) ht.le)
+      have : -(r ^ 2 + X) / (M * t) = -(r ^ 2 / (M * t)) + -X / (M * t) := by ring
+      linarith
+    calc C₀ * T * Real.exp (-X / (C₀ * t)) ≤ C₀ * T * (Real.exp (1 / (c * M)) * E) :=
+          mul_le_mul_of_nonneg_left this (by positivity)
+      _ = C₀ * Real.exp (1 / (c * M)) * T * E := by ring
+  -- the bump term
+  have h2 : bumpKernel d r x y ≤ (5 * (d + 1) / 4) ^ d * Real.exp (2 / (c * M)) * T * E := by
+    by_cases hy : y ∈ ball x (r - 1)
+    · have hXr : X ≤ r ^ 2 := by
+        have h := hy
+        simp only [ball, mem_ofPred_eq] at h
+        have hn : 0 ≤ euclideanNorm (y - x) := Real.sqrt_nonneg _
+        have hsq : euclideanNorm (y - x) ^ 2 = X := by
+          rw [euclideanNorm, Real.sq_sqrt (show 0 ≤ euclideanSq (y - x) from
+            Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg ((y - x) i))]
+          simp only [X, euclideanSq, dot, Pi.sub_apply]
+          refine Finset.sum_congr rfl fun i _ => by ring
+        rw [← hsq]
+        nlinarith
+      have hE : 1 ≤ Real.exp (2 / (c * M)) * E := by
+        rw [← Real.exp_add, ← Real.exp_zero]
+        refine Real.exp_le_exp.2 ?_
+        have : (r ^ 2 + X) / (M * t) ≤ 2 / (c * M) := by
+          have h2r : (r ^ 2 + X) / (M * t) ≤ 2 * (r ^ 2 / (M * t)) := by
+            rw [mul_div_assoc', div_le_div_iff_of_pos_right (by positivity)]; linarith
+          have h22 : 2 / (c * M) = 2 * (1 / (c * M)) := by ring
+          linarith
+        have : -(r ^ 2 + X) / (M * t) = -((r ^ 2 + X) / (M * t)) := by ring
+        linarith
+      calc bumpKernel d r x y ≤ (5 * (d + 1) / 4) ^ d * T :=
+            bumpKernel_le_rpow hr ht htr x y
+        _ ≤ (5 * (d + 1) / 4) ^ d * T * (Real.exp (2 / (c * M)) * E) :=
+            le_mul_of_one_le_right (by positivity) hE
+        _ = _ := by ring
+    · rw [bumpKernel_eq_zero (by linarith) hy]; positivity
+  have h0 : 0 ≤ bumpKernel d r x y :=
+    bumpProfile_nonneg (bumpScale_pos (by linarith)) _
+  calc |g - bumpKernel d r x y| ≤ |g| + |bumpKernel d r x y| := abs_sub _ _
+    _ ≤ C₀ * Real.exp (1 / (c * M)) * T * E +
+          (5 * (d + 1) / 4) ^ d * Real.exp (2 / (c * M)) * T * E := by
+        rw [abs_of_nonneg h0]; exact add_le_add h1 h2
+    _ = _ := by ring
+
 end QSH
