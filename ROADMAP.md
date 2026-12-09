@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 135 of them are proved or defined and 58 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 138 of them are proved or defined and 55 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -25,7 +25,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 4 | Quantitative Description of First-Order Correctors | 25 | 18 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 4 | 6 |
+| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 2 | 5 |
-| | **Total** | **226** | **135** | **58** |
+| | **Total** | **226** | **138** | **55** |
 
 ## Front matter
 
@@ -334,9 +334,9 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 7.16 | Two-scale expansion, L^p estimates | in progress (statements approved, `Ch07/Sec03/Statements.lean`: the printed form `theorem_7_16_random_statement` for `p ∈ (2, ∞)`, one choice of correctors for every `ε`; the deterministic library step `theorem_7_16_statement` with a scale `ρ ≥ ε` and the hypotheses of the global Theorem 7.7; the existence of the boundary scale needs Theorem 3.26; proved so far: the passage from the scale `ρ ≥ ε` to the scale `ε` after (7.57), `exists_scaleComparison_of_isLipschitzDomain`, module `Ch07/Sec03/ScaleComparison.lean`) |
-| Proposition 7.17 | L^p-type estimates for the two-scale expansion | in progress (statements approved, `Ch07/Sec03/Statements.lean`: the printed form `proposition_7_17_random_statement`, checked correct; the deterministic library step `proposition_7_17_statement` with `ε^α (1 + X)`, as (6.24); proved so far: Lemma 6.9 in `L^{p/2}` form after a second mollification, module `Ch07/Sec03/LocalTwoScaleBounds.lean`) |
-| Lemma 7.18 |  | in progress (statements approved, `Ch07/Sec03/Statements.lean`: the printed form `lemma_7_18_random_statement` with the left side `‖ζ_ε ∗ 1_U |∇T_ε|²‖_{L^{p/2}(U)}`, at most the print's; the deterministic library step `lemma_7_18_statement`) |
+| Theorem 7.16 | Two-scale expansion, L^p estimates | proved in deterministic form (`theorem_7_16`, module `Ch07/Sec03/Theorem716Final.lean`, from `theorem_7_16_of_proposition_7_17_lemma_7_18`, module `Ch07/Sec03/Theorem716.lean`: the book's proof with the boundary layer solution, (7.54)-(7.55), the global Theorem 7.7 twice, the energy bounds and the passage (7.58); Proposition 7.17 applied on `U`); statements approved, `Ch07/Sec03/Statements.lean`: the printed form `theorem_7_16_random_statement` for `p ∈ (2, ∞)`, one choice of correctors for every `ε`; the deterministic library step `theorem_7_16_statement` with a scale `ρ ≥ ε` and the hypotheses of the global Theorem 7.7; the existence of the boundary scale needs Theorem 3.26; proved so far: the passage from the scale `ρ ≥ ε` to the scale `ε` after (7.57), `exists_scaleComparison_of_isLipschitzDomain`, module `Ch07/Sec03/ScaleComparison.lean`) |
+| Proposition 7.17 | L^p-type estimates for the two-scale expansion | proved (`proposition_7_17`, module `Ch07/Sec03/Proposition717.lean`; statement `proposition_7_17_statement` in `Ch07/Sec03/Statements.lean`, deterministic, with `ε^α (1 + X)`, as (6.24); the book's route with Lemma 6.8 at the exponent `q` for the first term (E2) and Lemma 6.9 in `L^{p/2}` form after a second mollification, module `Ch07/Sec03/LocalTwoScaleBounds.lean`; the printed random form `proposition_7_17_random_statement`, checked correct, is open; see CORRESPONDENCE.md) |
+| Lemma 7.18 |  | proved (`lemma_7_18`, module `Ch07/Sec03/Lemma718.lean`; statement `lemma_7_18_statement` in `Ch07/Sec03/Statements.lean`, deterministic, also for `q = ∞`, with the left side `‖ζ_ε ∗ 1_U |∇T_ε|²‖_{L^{p/2}(U)}`, at most the print's; the book's route: (7.50), Lemma 6.9 after a second mollification on the inner layer, the layer norms at the exponent `p'`, Lemma 6.14; the printed random form `lemma_7_18_random_statement` is open; see CORRESPONDENCE.md) |
 
 ## Chapter 8: Estimates for Parabolic Problems
 
@@ -351,7 +351,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.3 |  | in progress (statements approved, `Ch08/Sec02/Statements.lean`: the printed (8.13) `theorem_8_3_random_statement` for `U ⊆ □₀` with `β` depending on `U`; the deterministic library step `theorem_8_3_statement` (8.21) with corrector data and `E(ε)` in the oscillation form; the deterministic form with the printed `E(ε)` is open: it needs the Nečas inequality on the cube (~600-900 lines); the global parabolic Meyers estimate (8.17) for constant coefficients is its own block) |
+| Theorem 8.3 |  | in progress (statements approved, `Ch08/Sec02/Statements.lean`: the printed (8.13) `theorem_8_3_random_statement` for `U ⊆ □₀` with `β` depending on `U`; the deterministic library step `theorem_8_3_statement` (8.21) with corrector data and `E(ε)` in the oscillation form; the deterministic form with the printed `E(ε)` is open: it needs the Nečas inequality on the cube (~600-900 lines); the global parabolic Meyers estimate (8.17) for constant coefficients is its own block; proved so far: the stochastic input `section_8_2_stochastic_input` from Lemma 3.17 (module `Ch08/Sec02/StochasticInput.lean`) and the closure facts on `H¹_par,⊔` with the Poincaré inequality on slices (module `Ch08/Sec02/DirichletZero.lean`), the cutoff (8.15) (module `Ch08/Sec02/Cutoff.lean`)) |
 | Lemma 8.4 |  | in progress (statement approved, `Ch08/Sec02/Statements.lean`, with the corrector of mean zero on `□₀` in (8.14) and `δ ≤ δ₀(U, d, Λ)`) |
 | Lemma 8.5 |  | in progress (statement approved, `Ch08/Sec02/Statements.lean`) |
 | Lemma 8.6 |  | in progress (statement approved, `Ch08/Sec02/Statements.lean`, with the corrector of mean zero on `□₀` in (8.14)) |

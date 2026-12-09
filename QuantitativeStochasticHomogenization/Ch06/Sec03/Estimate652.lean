@@ -15,13 +15,17 @@ import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletEnergyBounds
 Armstrong-Kuusi-Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Chapter 6, Section 6.3, Step 1 in the proof of Theorem 6.11.
 
-`estimate_6_52_of_lemma_6_13` is `estimate_6_52_statement`, assuming `lemma_6_13_statement`. The
-function `v^ε - T_ε = (v^ε - (w^ε - u)) - (T_ε - (w^ε - u))` lies in `H¹₀(U)`
-(`h01_boundaryLayerTest_sub`), so the weakly divergence free field `a^ε ∇v^ε` is orthogonal to its
-gradient `∇v^ε - ∇T_ε`. Ellipticity, the bound `|a^ε ξ| ≤ Λ |ξ|` and Young's inequality give
-`‖∇v^ε‖_{L²(U)} ≤ Λ ‖∇T_ε‖_{L²(U)}` (`eLpNorm_le_of_orthogonal`, which holds with value `0` on the
-left when `∇T_ε = 0` almost everywhere, whatever `‖u‖_{W^{1+α,p}}` is), and Lemma 6.13 bounds
-`‖∇T_ε‖_{L²(U)}`. The condition `1 ≤ Λ` follows from the ellipticity of the coefficient field.
+`estimate_6_52_of_lemma_6_13` is `estimate_6_52_statement`, assuming `lemma_6_13_statement`. It
+follows the book's Step 1 (variational formulation): `T_ε` lies in the affine class
+`(w^ε - u) + H¹₀(U)` of `v^ε`, since `v^ε - T_ε = (v^ε - (w^ε - u)) - (T_ε - (w^ε - u))` lies in
+`H¹₀(U)` (`h01_boundaryLayerTest_sub`), and the variational principle
+`‖∇v^ε‖²_{L²(U)} ≤ ∫_U ∇v^ε·a^ε∇v^ε ≤ ∫_U ∇T_ε·a^ε∇T_ε ≤ Λ ‖∇T_ε‖²_{L²(U)}`
+(`setIntegral_energy_le_of_orthogonal`: the expansion of the energy by the symmetry of `a`, the
+equation of `v^ε` tested with `v^ε - T_ε`, and ellipticity) gives
+`‖∇v^ε‖_{L²(U)} ≤ Λ^{1/2} ‖∇T_ε‖_{L²(U)} ≤ Λ ‖∇T_ε‖_{L²(U)}` (`eLpNorm_le_of_orthogonal`, which
+holds with value `0` on the left when `∇T_ε = 0` almost everywhere, whatever `‖u‖_{W^{1+α,p}}`
+is). Lemma 6.13, (6.54), bounds `‖∇T_ε‖_{L²(U)}`. The condition `1 ≤ Λ` follows from the
+ellipticity of the coefficient field.
 
 The integrability of `w^ε - u` and of `∇w^ε - ∇u` on a bounded set, needed to apply
 `h01_boundaryLayerTest_sub`, is `memLp_twoScaleExpansion_sub_of_isBounded`; the comparison of the
@@ -279,31 +283,60 @@ theorem CoefficientField.one_le (a : CoefficientField d Λ) (hd : 0 < d) : 1 ≤
 
 /-! ## The energy estimate for `v^ε` -/
 
-/-- Young's inequality for a field `F` with `|F|² ≤ Λ² |g|²`:
-`F · t ≤ |g|² / 2 + Λ² |t|² / 2`. -/
-private theorem dot_le_half_add (hΛ : 0 < Λ) {F g t : Vec d}
-    (hF : euclideanSq F ≤ Λ ^ 2 * euclideanSq g) :
-    dot F t ≤ 1 / 2 * euclideanSq g + Λ ^ 2 / 2 * euclideanSq t := by
-  have key : ∀ i : Fin d, 2 * Λ ^ 2 * (F i * t i) ≤ F i * F i + Λ ^ 4 * (t i * t i) :=
-    fun i => by nlinarith [sq_nonneg (F i - Λ ^ 2 * t i)]
-  have hs := Finset.sum_le_sum (s := Finset.univ) fun i _ => key i
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hs
-  have e1 : dot F t = ∑ i, F i * t i := rfl
-  have e2 : euclideanSq F = ∑ i, F i * F i := rfl
-  have e3 : euclideanSq t = ∑ i, t i * t i := rfl
-  have h1 : 2 * Λ ^ 2 * dot F t ≤ Λ ^ 2 * euclideanSq g + Λ ^ 4 * euclideanSq t := by
-    rw [e1, e3]
-    rw [e2] at hF
-    nlinarith [hs, hF]
-  have hΛ2 : 0 < 2 * Λ ^ 2 := by positivity
-  refine le_of_mul_le_mul_left ?_ hΛ2
-  have e4 : 2 * Λ ^ 2 * (1 / 2 * euclideanSq g + Λ ^ 2 / 2 * euclideanSq t) =
-      Λ ^ 2 * euclideanSq g + Λ ^ 4 * euclideanSq t := by ring
-  rw [e4]
-  exact h1
+/-- **The variational principle for `v^ε`** (the book's Step 1, the variational formulation): if
+`∇·(a^ε gv) = 0` weakly in `U` and `gv - DT` is the gradient of a function of `H¹₀(U)`, then
+`∫_U gv·a^ε gv ≤ ∫_U DT·a^ε DT`. With `h = DT - gv`, the symmetry of `a` gives
+`∫_U DT·a^ε DT = ∫_U gv·a^ε gv + 2 ∫_U h·a^ε gv + ∫_U h·a^ε h` (`dot_add_mulVec_add_eq`); the
+middle term vanishes by the equation of `v^ε` tested with the `H¹₀(U)` function of gradient
+`gv - DT`, and the last term is nonnegative by ellipticity. -/
+private theorem setIntegral_energy_le_of_orthogonal (a : CoefficientField d Λ) {ε : ℝ}
+    (hε : 0 < ε) {U : Set (Vec d)} {gv DT : Vec d → Vec d} {z : Vec d → ℝ}
+    (hgv : MemLp gv 2 (volume.restrict U)) (hDT : MemLp DT 2 (volume.restrict U))
+    (hdiv : HasWeakDivergence U (fun x => (a (ε⁻¹ • x)).mulVec (gv x)) (fun _ => 0))
+    (hz : H01 U z (fun x => gv x - DT x)) :
+    ∫ x in U, dot (gv x) ((a (ε⁻¹ • x)).mulVec (gv x)) ≤
+      ∫ x in U, dot (DT x) ((a (ε⁻¹ • x)).mulVec (DT x)) := by
+  have hAg := memLp_rescaledCoefficient_mulVec a hε hgv
+  have hpair : ∫ x in U, dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x - DT x) = 0 :=
+    HasWeakDivergence.setIntegral_dot_eq_zero_of_H01 hAg hdiv hz
+  have hh : MemLp (fun x => DT x - gv x) 2 (volume.restrict U) := hDT.sub hgv
+  have iv := integrable_dot_of_memLp_two hgv hAg
+  have ip : Integrable (fun x => dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x - DT x))
+      (volume.restrict U) := integrable_dot_of_memLp_two hAg (hgv.sub hDT)
+  have ih := integrable_dot_of_memLp_two hh (memLp_rescaledCoefficient_mulVec a hε hh)
+  have hexp : ∀ x, dot (DT x) ((a (ε⁻¹ • x)).mulVec (DT x)) =
+      dot (gv x) ((a (ε⁻¹ • x)).mulVec (gv x)) -
+        2 * dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x - DT x) +
+        dot (DT x - gv x) ((a (ε⁻¹ • x)).mulVec (DT x - gv x)) := fun x => by
+    have h := dot_add_mulVec_add_eq (a.symmetric (ε⁻¹ • x)) (gv x) (DT x - gv x)
+    have e : gv x + (DT x - gv x) = DT x := by abel
+    rw [e] at h
+    have hc : dot (DT x - gv x) ((a (ε⁻¹ • x)).mulVec (gv x)) =
+        -dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x - DT x) := by
+      simp only [dot, Pi.sub_apply, ← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    rw [h, hc]
+    ring
+  have hT : ∫ x in U, dot (DT x) ((a (ε⁻¹ • x)).mulVec (DT x)) =
+      (∫ x in U, dot (gv x) ((a (ε⁻¹ • x)).mulVec (gv x))) -
+        2 * (∫ x in U, dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x - DT x)) +
+        ∫ x in U, dot (DT x - gv x) ((a (ε⁻¹ • x)).mulVec (DT x - gv x)) := by
+    have ivp : Integrable (fun x => dot (gv x) ((a (ε⁻¹ • x)).mulVec (gv x)) -
+        2 * dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x - DT x)) (volume.restrict U) :=
+      iv.sub (ip.const_mul 2)
+    rw [← integral_const_mul, ← integral_sub iv (ip.const_mul 2), ← integral_add ivp ih]
+    exact integral_congr_ae (Filter.Eventually.of_forall hexp)
+  have hpos : 0 ≤ ∫ x in U, dot (DT x - gv x) ((a (ε⁻¹ • x)).mulVec (DT x - gv x)) :=
+    integral_nonneg fun x =>
+      (euclideanSq_nonneg _).trans (a.elliptic (ε⁻¹ • x) (DT x - gv x)).1
+  rw [hT, hpair]
+  linarith
 
-/-- **The energy estimate of (6.52)**: if `gv ∈ L²(U)` has `∇·(a^ε gv) = 0` weakly in `U` and
-`gv - DT` is the gradient of a function of `H¹₀(U)`, then `‖gv‖_{L²(U)} ≤ Λ ‖DT‖_{L²(U)}`. -/
+/-- **The energy estimate of (6.52)** (the book's Step 1, the variational formulation): if
+`gv ∈ L²(U)` has `∇·(a^ε gv) = 0` weakly in `U` and `gv - DT` is the gradient of a function of
+`H¹₀(U)`, then `‖gv‖²_{L²(U)} ≤ ∫_U gv·a^ε gv ≤ ∫_U DT·a^ε DT ≤ Λ ‖DT‖²_{L²(U)}` (ellipticity,
+`setIntegral_energy_le_of_orthogonal`, the upper bound of `a`), so
+`‖gv‖_{L²(U)} ≤ Λ^{1/2} ‖DT‖_{L²(U)} ≤ Λ ‖DT‖_{L²(U)}` since `1 ≤ Λ`. -/
 private theorem eLpNorm_le_of_orthogonal (a : CoefficientField d Λ) (hΛ : 1 ≤ Λ) {ε : ℝ}
     (hε : 0 < ε) {U : Set (Vec d)} {gv DT : Vec d → Vec d} {z : Vec d → ℝ}
     (hgv : MemLp gv 2 (volume.restrict U)) (hDT : MemLp DT 2 (volume.restrict U))
@@ -312,46 +345,38 @@ private theorem eLpNorm_le_of_orthogonal (a : CoefficientField d Λ) (hΛ : 1 �
     eLpNorm (fun x => euclideanNorm (gv x)) 2 (volume.restrict U) ≤
       ENNReal.ofReal Λ * eLpNorm (fun x => euclideanNorm (DT x)) 2 (volume.restrict U) := by
   have hΛ0 : 0 < Λ := by linarith
-  have hAg := memLp_rescaledCoefficient_mulVec a hε hgv
-  have hpair : ∫ x in U, dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x - DT x) = 0 :=
-    HasWeakDivergence.setIntegral_dot_eq_zero_of_H01 hAg hdiv hz
-  have i1 := integrable_dot_of_memLp_two hAg hgv
-  have i2 := integrable_dot_of_memLp_two hAg hDT
   have hSg := integrable_euclideanSq_of_memLp hgv
   have hSD := integrable_euclideanSq_of_memLp hDT
-  have hsplit : ∫ x in U, dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x - DT x) =
-      (∫ x in U, dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x)) -
-        ∫ x in U, dot ((a (ε⁻¹ • x)).mulVec (gv x)) (DT x) := by
-    rw [← integral_sub i1 i2]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-    simp only [dot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-  have p1 : ∀ x, euclideanSq (gv x) ≤ dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x) := fun x => by
-    have hc : dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x) =
-        dot (gv x) ((a (ε⁻¹ • x)).mulVec (gv x)) :=
-      Finset.sum_congr rfl fun i _ => mul_comm _ _
-    rw [hc]
-    exact (a.elliptic (ε⁻¹ • x) (gv x)).1
-  have p2 : ∀ x, dot ((a (ε⁻¹ • x)).mulVec (gv x)) (DT x) ≤
-      1 / 2 * euclideanSq (gv x) + Λ ^ 2 / 2 * euclideanSq (DT x) := fun x =>
-    dot_le_half_add hΛ0 (euclideanSq_coefficient_mulVec_le_sq a (ε⁻¹ • x) (gv x))
+  have iv := integrable_dot_of_memLp_two hgv (memLp_rescaledCoefficient_mulVec a hε hgv)
+  have iT := integrable_dot_of_memLp_two hDT (memLp_rescaledCoefficient_mulVec a hε hDT)
+  -- `‖∇v^ε‖² ≤ ∫_U ∇v^ε·a^ε∇v^ε`, by ellipticity
   have c1 : ∫ x in U, euclideanSq (gv x) ≤
-      ∫ x in U, dot ((a (ε⁻¹ • x)).mulVec (gv x)) (gv x) := integral_mono hSg i1 p1
-  have c2 : ∫ x in U, dot ((a (ε⁻¹ • x)).mulVec (gv x)) (DT x) ≤
-      ∫ x in U, (1 / 2 * euclideanSq (gv x) + Λ ^ 2 / 2 * euclideanSq (DT x)) :=
-    integral_mono i2 ((hSg.const_mul _).add (hSD.const_mul _)) p2
-  rw [integral_add (hSg.const_mul _) (hSD.const_mul _), integral_const_mul,
-    integral_const_mul] at c2
-  have hST : ∫ x in U, euclideanSq (gv x) ≤ Λ ^ 2 * ∫ x in U, euclideanSq (DT x) := by
-    linarith
+      ∫ x in U, dot (gv x) ((a (ε⁻¹ • x)).mulVec (gv x)) :=
+    integral_mono hSg iv fun x => (a.elliptic (ε⁻¹ • x) (gv x)).1
+  -- `∫_U ∇v^ε·a^ε∇v^ε ≤ ∫_U ∇T_ε·a^ε∇T_ε`, the variational principle
+  have c2 := setIntegral_energy_le_of_orthogonal a hε hgv hDT hdiv hz
+  -- `∫_U ∇T_ε·a^ε∇T_ε ≤ Λ ‖∇T_ε‖²`
+  have c3 : ∫ x in U, dot (DT x) ((a (ε⁻¹ • x)).mulVec (DT x)) ≤
+      ∫ x in U, Λ * euclideanSq (DT x) :=
+    integral_mono iT (hSD.const_mul Λ) fun x => (a.elliptic (ε⁻¹ • x) (DT x)).2
+  rw [integral_const_mul] at c3
   have hsq : ∀ k : Vec d → Vec d, ∫ x in U, euclideanNorm (k x) ^ 2 =
       ∫ x in U, euclideanSq (k x) := fun k =>
     integral_congr_ae (Filter.Eventually.of_forall fun x => Real.sq_sqrt (euclideanSq_nonneg _))
-  have hfinal : ∫ x in U, euclideanNorm (gv x) ^ 2 ≤
-      Λ ^ 2 * ∫ x in U, euclideanNorm (DT x) ^ 2 := by
-    rw [hsq gv, hsq DT]
-    exact hST
-  exact eLpNorm_le_mul_of_integral_sq_le (memLp_euclideanNorm_of_memLp_two hgv)
-    (memLp_euclideanNorm_of_memLp_two hDT) hΛ0.le hfinal
+  have hST : ∫ x in U, euclideanNorm (gv x) ^ 2 ≤
+      Real.sqrt Λ ^ 2 * ∫ x in U, euclideanNorm (DT x) ^ 2 := by
+    rw [hsq gv, hsq DT, Real.sq_sqrt hΛ0.le]
+    linarith
+  have hroot : Real.sqrt Λ ≤ Λ :=
+    calc Real.sqrt Λ ≤ Real.sqrt (Λ ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
+      _ = Λ := Real.sqrt_sq hΛ0.le
+  calc eLpNorm (fun x => euclideanNorm (gv x)) 2 (volume.restrict U)
+      ≤ ENNReal.ofReal (Real.sqrt Λ) *
+          eLpNorm (fun x => euclideanNorm (DT x)) 2 (volume.restrict U) :=
+        eLpNorm_le_mul_of_integral_sq_le (memLp_euclideanNorm_of_memLp_two hgv)
+          (memLp_euclideanNorm_of_memLp_two hDT) (Real.sqrt_nonneg _) hST
+    _ ≤ ENNReal.ofReal Λ * eLpNorm (fun x => euclideanNorm (DT x)) 2 (volume.restrict U) :=
+        mul_le_mul' (ENNReal.ofReal_le_ofReal hroot) le_rfl
 
 /-- **The estimate (6.52)** of the proof of Theorem 6.11, from Lemma 6.13. -/
 theorem estimate_6_52_of_lemma_6_13 (h13 : lemma_6_13_statement) : estimate_6_52_statement := by
