@@ -2871,6 +2871,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   every time slice, so that `u(t, x)` is defined at every fixed time. `P̄` is the heat kernel (8.45) of the homogenized
   matrix `ā` (`homogenizedHeatKernel`).
 - `X = O_σ(θ)` is `AEOsBound P |X| σ θ`; "`|X| ≤ A ∧ O_σ(B)`" in (9.26) and (9.44) is "a.s. `|X| ≤ A`, and `O_σ(B)`".
+- Lemma 9.2: `u` solves (9.1) weakly in `H¹_par,loc((0, ∞) × ℝ^d)` with gradient `Du` (`IsHalfSpaceParabolicSolution`; FILL,
+  batch b14), and the gradient half of (9.8) is in the local form `t^{1/2}‖∇u(t, ·)‖_{L̲²(B_{√t}(x))} ⩽ Ct^{−1/2}` for every `x`:
+  route deviation, STATEMENT ERRATUM L92-grad (approved lc-coord2 2026-12-09T19:23Z; batch b14a).
 - Lemma 9.3: the localized Green function is locally bounded for each `a`, and `Pr` and `∇_y Pr` are jointly
   `F(B_r(x)) ⊗ Borel`-measurable: the form that the proof of Lemma 9.4 uses.
 - Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
