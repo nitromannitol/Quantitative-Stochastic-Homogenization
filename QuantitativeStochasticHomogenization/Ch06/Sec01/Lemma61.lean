@@ -12,7 +12,8 @@ noncomputable section
 
 namespace QSH
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 1 for `t > 1` by (6.11) and Lemma A.4 (AKM 15426-15440), the near part of Step 2 by the Green representation (AKM 15462-15548) and the large-time endpoint of (6.6) by the zero mean of `g_e` (AKM 15561-15574) replaced by time windows with the high-contrast pairing radius, a heat-semigroup difference bound, and the large-time limit as the high-contrast constant identified with `ā`; the printed step is correct.
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 1 for `t > 1` by (6.11) and Lemma A.4 (AKM 15426-15440) and the near part of Step 2 by the Green representation (AKM 15462-15548) replaced by time windows with the high-contrast pairing radius and a heat-semigroup difference bound; the printed step is correct.
+ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): waits for Theorem 4.24 at α = 1/2 — the `O_{2+δ}` branch of (6.11) (AKM 15426-15433) by an interpolation through the high-contrast energy bound.
 
 **Lemma 6.1** of Armstrong–Kuusi–Mourrat, for every ellipticity ratio `K ≥ 1`.
 

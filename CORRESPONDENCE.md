@@ -1130,9 +1130,16 @@ Proofs so far:
   `FluxCorrector.ae_hasWeakDivergence_homogenized_all_slopes` gives the row divergence
   `(a(e + ∇φ_e))_j - (ā e)_j` for every fixed slope and the supplied correctors, with all
   rows on one almost-sure event. Here `ā` is the homogenized matrix of any supplied
-  `HomogenizationData`. The large-time heat averages of the flux converge to the
-  high-contrast package's constant, and the first-order variational limit identifies this
-  matrix with `ā`. The identity also applies to the skew representative.
+  `HomogenizationData`. The route is Step 4 of the printed proof (AKM 15561-15574): the
+  solenoidal term vanishes by the trace identity of the truncations of (6.7)
+  (`tendsto_integral_mul_heatConv_succ_of_isHeatSelectedFluxGradient`), and the large-time
+  endpoint vanishes since `g_e = a(e + ∇φ_e) − ā e` has zero mean: tested against `ψ`,
+  `∫ g_e (Φ(n+1) * ψ)` tends to `0` in `L¹(P)` by the decay of the Gaussian averages of `g_e`
+  (Theorem 4.1, (4.3), `exists_corrector_flux_gaussian_average_bound_homogenized`)
+  (`FluxCorrector.ae_trace_identity_of_test`). Filled gap: the almost sure statement for all
+  tests at once, from a countable family of bumps and the Lebesgue differentiation theorem
+  (`ae_eq_zero_of_integral_bumpTest_mul_eq_zero`). The identity also applies to the skew
+  representative.
 
 - Sign in (6.10). With the ordering of (6.7), the weak Poisson equation is
   `−ΔSᵢⱼ = ∂ᵢgⱼ − ∂ⱼgᵢ`. Indeed, applying `−Δ` to the heat convolution and using
