@@ -3417,9 +3417,12 @@ Statements approved by the coordinator after an independent review. Book lines a
   `LipschitzTwoScaleGeneral.lean`), with the Meyers estimate and the multipliers applied to the symmetric part
   of `ā` (`∇·ā∇u = ∇·(sym ā)∇u`, `SymmetricPart.lean`) and the energy estimate for nonsymmetric fields
   (`lemma_C_8_energy_general`, `Energy.lean`). The correctors `φ_{e,n}` of (10.63)–(10.70) come from the
-  maximizers of `J(□_m, X_e/K, 0)`, `X_e = −(e, āe)`, by Lemma 10.9 and Proposition 10.19 (`exists_correctors`,
-  `Correctors.lean`, `CorrectorAlgebra.lean`); the correctors are built on `□_m` itself with mean zero there (the book: `u_{e,n}` on `□_{n+1}`, mean zero on `□_n`;
-  Proposition 10.19 holds on every `□_m`, so this changes only constants); their deviation `E'(ε)` is bounded by
+  maximizers of `J(□_{n+1}, X_e/K, 0)`, `X_e = −(e, āe)`, by Lemma 10.9 and Proposition 10.19 on `□_{n+1}` (`exists_correctors`,
+  `Correctors.lean`, `CorrectorAlgebra.lean`), as printed: `u_{e,n}` on `□_{n+1}` with mean zero on `□_n`, (10.69) in `Ĥ⁻¹(□_{n+1})`,
+  and (10.70) by Lemma 1.13 on `□_{n+1}`, `‖·‖_{L̲²(□_n)} ≤ 3^{d/2}‖·‖_{L̲²(□_{n+1})}` and `(φ_{e,n})_{□_n} = 0`
+  (`scalarRms_le_of_lemma_1_13_succ`). In `E'(ε)` the correctors are used on `□_m`, `m = m(ε)`; the `H̲⁻¹(□_m)` norm of the flux error is
+  at most `3^d` times its `Ĥ̲⁻¹(□_{m+1})` norm, since a test function of `□_m` is one of `□_{m+1}`
+  (`negativeSobolevOneNorm_two_zero_le_hat_of_subset`). Their deviation `E'(ε)` is bounded by
   `C (3^{−2mα(d−s)} + (3^{−m} Y_m)²)` with `Y_m ≤ O₁(C 3^{m−ms})` (`TwoScaleDeviation.lean`), and the rate follows
   by the bookkeeping of Theorem 2.18 (`DirichletBound.lean`): as the book's "the fact that `E(m) ≤ C(d, Λ)`" in (2.73),
   the same correctors have `E'(ε) ≤ C(d, Λ)` (the maximizer and its flux are bounded by `C J(□_m, X_e/K, 0)^{1/2} ≤ C` in
