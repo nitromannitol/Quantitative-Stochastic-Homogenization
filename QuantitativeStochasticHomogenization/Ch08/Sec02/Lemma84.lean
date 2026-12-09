@@ -415,4 +415,187 @@ theorem parabolicResidualNorm_lemma84_le (hd : 0 < d) {Λ : ℝ} {a : Coefficien
   exact parabolicResidualNorm_le_of_source hd hUm hUsub measurableSet_Ioo hg hF fun ζ =>
     lemma84_weak_identity hφ hε hU hψ u w hu hψu hw ζ
 
+/-! ## Item 1: the slices
+
+At a time `t ∈ I` the slices of `∂ₜψ_k`, `∂_iψ_k` are continuous and bounded on `U`, the corrector
+term `Φ_k` and the field `a(·/ε)(e_k + ∇φ_{e_k}(·/ε)) - aBar e_k` are in `L²(□₀)`, and the slice
+`∇u(·, t)` is in `L²(U)` for almost every `t`. -/
+
+/-- A bounded measurable factor preserves square integrability. -/
+private theorem memLp_bdd_mul_l84c {μ : Measure (Vec d)} {c g : Vec d → ℝ} (hg : MemLp g 2 μ)
+    (hc : AEStronglyMeasurable c μ) {M : ℝ} (hM : ∀ᵐ x ∂μ, |c x| ≤ M) :
+    MemLp (fun x => c x * g x) 2 μ :=
+  hg.of_le_mul (hc.mul hg.aestronglyMeasurable) (hM.mono fun x hx => by
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
+    exact mul_le_mul_of_nonneg_right hx (abs_nonneg _))
+
+private theorem isFiniteMeasure_cube_l84c :
+    IsFiniteMeasure (volume.restrict (triadicCube d 0)) :=
+  isFiniteMeasure_restrict.mpr (by rw [volume_triadicCube]; simp)
+
+/-- The entries of `a(·/ε)` are measurable on every set. -/
+private theorem aestronglyMeasurable_entry_slice_l84c {Λ : ℝ} (a : CoefficientField d Λ) {ε : ℝ}
+    (hε : 0 < ε) (U : Set (Vec d)) (i j : Fin d) :
+    AEStronglyMeasurable (fun x : Vec d => a (ε⁻¹ • x) i j) (volume.restrict U) :=
+  (locallyIntegrable_comp_inv_smul_l84b (a.locally_integrable i j) hε).aestronglyMeasurable.restrict
+
+/-- `□₀ ⊆ ε B_{√d/ε}`. -/
+private theorem cube_subset_preimage_l84c (hd : 0 < d) {ε : ℝ} (hε : 0 < ε) :
+    triadicCube d 0 ⊆ {y : Vec d | ε⁻¹ • y ∈ ball 0 (Real.sqrt d / ε)} := fun y hy => by
+  show euclideanNorm (ε⁻¹ • y - 0) < Real.sqrt d / ε
+  have hy' : euclideanNorm (y - 0) < Real.sqrt d * (3 : ℝ) ^ 0 := triadicCube_subset_ball hd 0 hy
+  rw [sub_zero, pow_zero, mul_one] at hy'
+  rw [sub_zero, euclideanNorm_smul, abs_of_pos (inv_pos.2 hε), div_eq_inv_mul]
+  exact mul_lt_mul_of_pos_left hy' (inv_pos.2 hε)
+
+/-- The corrector term `Φ_k = ε φ̃^ε_{e_k}` is square integrable on `□₀`. -/
+theorem memLp_lemma84Corrector (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ}
+    {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
+    {ε : ℝ} (hε : 0 < ε) (k : Fin d) :
+    MemLp (lemma84Corrector ε φ k) 2 (volume.restrict (triadicCube d 0)) := by
+  have := isFiniteMeasure_cube_l84c (d := d)
+  have hR : 0 < Real.sqrt d / ε := div_pos (Real.sqrt_pos.2 (by exact_mod_cast hd)) hε
+  have hsub := cube_subset_preimage_l84c hd hε
+  have h1 : MemLp (fun x => φ (unitVector k) (ε⁻¹ • x)) 2 (volume.restrict (triadicCube d 0)) :=
+    (MemLp.comp_smul_preimage (inv_pos.2 hε) ((hφ k).1.1 _ hR).1).mono_measure
+      (Measure.restrict_mono hsub le_rfl)
+  exact (h1.sub (memLp_const _)).const_mul ε
+
+/-- The field `a(·/ε)(e_k + ∇φ_{e_k}(·/ε)) - aBar e_k` is square integrable on `□₀`. -/
+theorem memLp_lemma84Flux (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ} (aBar : Mat d)
+    {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
+    {ε : ℝ} (hε : 0 < ε) (k i : Fin d) :
+    MemLp (fun x => lemma84Flux a aBar ε Dφ k x i) 2 (volume.restrict (triadicCube d 0)) := by
+  have := isFiniteMeasure_cube_l84c (d := d)
+  have hR : 0 < Real.sqrt d / ε := div_pos (Real.sqrt_pos.2 (by exact_mod_cast hd)) hε
+  have hsub := cube_subset_preimage_l84c hd hε
+  have hD : MemLp (fun x => Dφ (unitVector k) (ε⁻¹ • x)) 2 (volume.restrict (triadicCube d 0)) :=
+    (MemLp.comp_smul_preimage (inv_pos.2 hε) ((hφ k).1.1 _ hR).2).mono_measure
+      (Measure.restrict_mono hsub le_rfl)
+  have hDj : ∀ j, MemLp (fun x => unitVector k j + Dφ (unitVector k) (ε⁻¹ • x) j) 2
+      (volume.restrict (triadicCube d 0)) := fun j =>
+    (memLp_const (unitVector k j)).add (hD.eval j)
+  have hw : ∀ j, MemLp (fun x => a (ε⁻¹ • x) i j *
+      (unitVector k j + Dφ (unitVector k) (ε⁻¹ • x) j)) 2 (volume.restrict (triadicCube d 0)) :=
+    fun j => memLp_bdd_mul_l84c (hDj j) (aestronglyMeasurable_entry_slice_l84c a hε _ i j)
+      (ae_of_all _ fun x => abs_coefficient_entry_le a _ i j)
+  have hs : MemLp (fun x => ∑ j, a (ε⁻¹ • x) i j *
+      (unitVector k j + Dφ (unitVector k) (ε⁻¹ • x) j) - aBar.mulVec (unitVector k) i) 2
+      (volume.restrict (triadicCube d 0)) :=
+    (memLp_finsetSum (f := fun j x => a (ε⁻¹ • x) i j *
+      (unitVector k j + Dφ (unitVector k) (ε⁻¹ • x) j)) Finset.univ fun j _ => hw j).sub
+    (memLp_const (aBar.mulVec (unitVector k) i))
+  refine hs.ae_eq (ae_of_all _ fun x => ?_)
+  simp only [lemma84Flux, Pi.sub_apply, Matrix.mulVec, dotProduct, Pi.add_apply]
+
+/-- The entries of a symmetric matrix with `|ξ|² ≤ ξ·Aξ ≤ Λ|ξ|²` are bounded by `Λ`. -/
+private theorem abs_entry_le_l84c {A : Mat d} (hAs : A.transpose = A) {Λ : ℝ}
+    (hA : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (A.mulVec ξ) ∧ dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ)
+    (j k : Fin d) : |A j k| ≤ Λ := by
+  have hs : A k j = A j k := by
+    have h := congrFun (congrFun hAs j) k
+    simpa [Matrix.transpose_apply] using h
+  have quad : ∀ ξ : Vec d, dot ξ (A.mulVec ξ) = ∑ i, ∑ l, ξ i * A i l * ξ l := by
+    intro ξ
+    unfold dot
+    simp only [Matrix.mulVec, dotProduct, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l _ => by ring
+  have hsq : ∀ ξ : Vec d, euclideanSq ξ = ∑ i, ξ i * ξ i := fun ξ => rfl
+  by_cases hjk : j = k
+  · subst hjk
+    have h1 := (hA (unitVector j)).1
+    have h2 := (hA (unitVector j)).2
+    rw [quad, hsq] at h1 h2
+    simp [unitVector, Pi.single_apply] at h1 h2
+    rw [abs_of_nonneg (by linarith)]
+    exact h2
+  · have hp := (hA (unitVector j + unitVector k)).2
+    have hm := (hA (unitVector j + unitVector k)).1
+    have hjj := (hA (unitVector j)).1
+    have hkk := (hA (unitVector k)).1
+    have hjj' := (hA (unitVector j)).2
+    have hkk' := (hA (unitVector k)).2
+    rw [quad, hsq] at hp hm hjj hkk hjj' hkk'
+    simp only [unitVector, Pi.add_apply, Pi.single_apply] at hp hm hjj hkk hjj' hkk'
+    simp only [mul_ite, ite_mul, mul_one, one_mul, mul_zero, zero_mul, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true, Finset.sum_add_distrib, add_mul, mul_add] at hp hm hjj hkk hjj' hkk'
+    have hkj : k ≠ j := fun h => hjk h.symm
+    simp only [hjk, hkj, ite_false, add_zero, zero_add] at hp hm hjj hkk hjj' hkk'
+    rw [hs] at hp hm
+    rw [abs_le]
+    constructor <;> nlinarith
+
+/-- The slices of the derivatives of a `C¹` function on `U × I` are continuous on `U`. -/
+private theorem continuousOn_fderiv_slice_l84c {U : Set (Vec d)} (hU : IsOpen U) {t₀ t₁ : ℝ}
+    {Ψ : Vec d × ℝ → ℝ} (hΨ : ContDiffOn ℝ 1 Ψ (U ×ˢ Ioo t₀ t₁)) (v : Vec d × ℝ) {t : ℝ}
+    (ht : t ∈ Ioo t₀ t₁) : ContinuousOn (fun x => fderiv ℝ Ψ (x, t) v) U :=
+  ((hΨ.continuousOn_fderiv_of_isOpen (hU.prod isOpen_Ioo) le_rfl).clm_apply
+    continuousOn_const).comp (continuous_id.prodMk continuous_const).continuousOn
+      fun _ hx => ⟨hx, ht⟩
+
+/-- **The slices of item 1.** For `U ⊆ □₀` open, `t ∈ I`, multipliers `ψ_k` which are `C¹` on
+`U × I` with `|∂ₜψ_k|, |∂_iψ_k| ≤ M` on `U × I`, and a slice `Du(·, t) ∈ L²(U)`, the four slices of
+step 2 are square integrable on `U`, hence integrable. -/
+theorem memLp_lemma84Slices (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ} {aBar : Mat d}
+    {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
+    {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)} (hU : IsOpen U) (hUsub : U ⊆ triadicCube d 0)
+    {t₀ t₁ : ℝ} {η : Vec d × ℝ → ℝ} (hηc : Continuous η) (hη1 : ∀ z, |1 - η z| ≤ 1)
+    {ψ : Fin d → Vec d × ℝ → ℝ} (hψ : ∀ k, ContDiffOn ℝ 1 (ψ k) (U ×ˢ Ioo t₀ t₁)) {M : ℝ}
+    (hM : ∀ k, ∀ z ∈ U ×ˢ Ioo t₀ t₁,
+      |PDE.parTimeDeriv (ψ k) z| ≤ M ∧ ∀ i, |PDE.parSpaceGrad (ψ k) z i| ≤ M)
+    {Du : Vec d × ℝ → Vec d} {t : ℝ} (ht : t ∈ Ioo t₀ t₁)
+    (hDu : ∀ i, MemLp (fun x => Du (x, t) i) 2 (volume.restrict U)) :
+    (∀ k, MemLp (fun x => lemma84Corrector ε φ k x * PDE.parTimeDeriv (ψ k) (x, t)) 2
+      (volume.restrict U)) ∧
+    (∀ k i, MemLp (fun x => -PDE.parSpaceGrad (ψ k) (x, t) i * lemma84Flux a aBar ε Dφ k x i) 2
+      (volume.restrict U)) ∧
+    (∀ k i, MemLp (fun x =>
+      (-(lemma84Corrector ε φ k x • (a (ε⁻¹ • x)).mulVec (PDE.parSpaceGrad (ψ k) (x, t)))) i) 2
+      (volume.restrict U)) ∧
+    (∀ i, MemLp (fun x => (-((1 - η (x, t)) •
+      ((a (ε⁻¹ • x)).mulVec (Du (x, t)) - aBar.mulVec (Du (x, t))))) i) 2 (volume.restrict U)) := by
+  have hUm : MeasurableSet U := hU.measurableSet
+  have hUmem : ∀ᵐ x ∂(volume.restrict U), x ∈ U := ae_restrict_mem hUm
+  have hres : volume.restrict U ≤ volume.restrict (triadicCube d 0) :=
+    Measure.restrict_mono hUsub le_rfl
+  have hΦ : ∀ k, MemLp (lemma84Corrector ε φ k) 2 (volume.restrict U) := fun k =>
+    (memLp_lemma84Corrector hd hφ hε k).mono_measure hres
+  have hdt : ∀ k, AEStronglyMeasurable (fun x => PDE.parTimeDeriv (ψ k) (x, t))
+      (volume.restrict U) := fun k =>
+    (continuousOn_fderiv_slice_l84c hU (hψ k) (0, 1) ht).aestronglyMeasurable hUm
+  have hds : ∀ k i, AEStronglyMeasurable (fun x => PDE.parSpaceGrad (ψ k) (x, t) i)
+      (volume.restrict U) := fun k i =>
+    (continuousOn_fderiv_slice_l84c hU (hψ k) (PDE.basisVec i, 0) ht).aestronglyMeasurable hUm
+  have hent := aestronglyMeasurable_entry_slice_l84c a hε U
+  refine ⟨fun k => ?_, fun k i => ?_, fun k i => ?_, fun i => ?_⟩
+  · refine (memLp_bdd_mul_l84c (hΦ k) (hdt k) (M := M)
+      (hUmem.mono fun x hx => (hM k (x, t) ⟨hx, ht⟩).1)).ae_eq (ae_of_all _ fun x => ?_)
+    exact mul_comm _ _
+  · exact memLp_bdd_mul_l84c ((memLp_lemma84Flux hd aBar hφ hε k i).mono_measure hres)
+      (hds k i).neg (hUmem.mono fun x hx => by
+        rw [abs_neg]; exact (hM k (x, t) ⟨hx, ht⟩).2 i)
+  · have hm : AEStronglyMeasurable
+        (fun x => (a (ε⁻¹ • x)).mulVec (PDE.parSpaceGrad (ψ k) (x, t)) i) (volume.restrict U) := by
+      simp only [Matrix.mulVec, dotProduct]
+      exact Finset.aestronglyMeasurable_fun_sum (f := fun j x => a (ε⁻¹ • x) i j *
+        PDE.parSpaceGrad (ψ k) (x, t) j) Finset.univ fun j _ => (hent i j).mul (hds k j)
+    refine (memLp_bdd_mul_l84c (hΦ k) hm (M := d * (Λ * M)) (hUmem.mono fun x hx =>
+      abs_mulVec_apply_le_l84b (fun i j => abs_coefficient_entry_le a _ i j)
+        (fun j => (hM k (x, t) ⟨hx, ht⟩).2 j) i)).neg.ae_eq (ae_of_all _ fun x => ?_)
+    simp only [Pi.neg_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  · have hA : MemLp (fun x => (a (ε⁻¹ • x)).mulVec (Du (x, t)) i - aBar.mulVec (Du (x, t)) i) 2
+        (volume.restrict U) := by
+      have h1 := memLp_finsetSum (f := fun j x => a (ε⁻¹ • x) i j * Du (x, t) j) Finset.univ
+        fun j _ => memLp_bdd_mul_l84c (hDu j) (hent i j)
+          (ae_of_all _ fun x => abs_coefficient_entry_le a _ i j)
+      have h2 := memLp_finsetSum (f := fun j x => aBar i j * Du (x, t) j) Finset.univ
+        fun j _ => (hDu j).const_mul (aBar i j)
+      exact h1.sub h2
+    have hηm : AEStronglyMeasurable (fun x => 1 - η (x, t)) (volume.restrict U) :=
+      (continuous_const.sub (hηc.comp (continuous_id.prodMk continuous_const))).aestronglyMeasurable
+    refine (memLp_bdd_mul_l84c hA hηm (ae_of_all _ fun x => hη1 (x, t))).neg.ae_eq
+      (ae_of_all _ fun x => ?_)
+    simp only [Pi.neg_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+
 end QSH
