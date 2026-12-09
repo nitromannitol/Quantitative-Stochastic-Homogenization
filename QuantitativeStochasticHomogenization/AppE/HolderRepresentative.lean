@@ -368,6 +368,27 @@ theorem parabolicHolderSeminorm_holderRep_le :
   · rw [div_le_iff₀ (Real.rpow_pos_of_pos hpos β)]
     exact abs_holderRep_sub_le hWo hβ hu hfin hz hw
 
+omit hβ hfin in
+/-- **The representative is bounded by the essential supremum** of `u` on `W`. -/
+theorem abs_holderRep_le_essSupNorm (hβ : 0 < β) (hfin : essParabolicHolderSeminorm β W u ≠ ⊤)
+    (hsup : essSupNorm W u ≠ ⊤) {z : Vec d × ℝ} (hz : z ∈ W) :
+    |holderRep u z| ≤ (essSupNorm W u).toReal := by
+  have hA : 0 ≤ (essParabolicHolderSeminorm β W u).toReal := ENNReal.toReal_nonneg
+  have hW := ae_abs_sub_le_of_ess hfin
+  have hb : ∀ᵐ p ∂(volume.restrict W), |u p| ≤ (essSupNorm W u).toReal := by
+    filter_upwards [ae_le_essSup (f := fun p => ENNReal.ofReal |u p|)
+      (μ := volume.restrict W)] with p hp
+    exact (ENNReal.ofReal_le_iff_le_toReal hsup).1 hp
+  obtain ⟨N, hN⟩ := exists_ball_subset hWo hz
+  refine le_of_tendsto (tendsto_avgSeq hWo hW hβ hA hu hz).abs ?_
+  filter_upwards [eventually_ge_atTop N] with n hn
+  have h := abs_setAverage_sub_le (c := 0) (volume_ball_ne_zero z (radius_pos n))
+    (volume_ball_ne_top _ _) (hu.mono_set (hN n hn))
+    (by
+      filter_upwards [ae_restrict_of_ae_restrict_of_subset (hN n hn) hb] with p hp
+      rwa [sub_zero])
+  rwa [sub_zero] at h
+
 end HolderRep
 
 end QSH
