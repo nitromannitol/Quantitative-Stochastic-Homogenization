@@ -244,7 +244,11 @@ private theorem dirichletEnergy_eq_minimizerMatrix (hU : Bornology.IsBounded U)
   ring
 
 /-- **(1.17) and (1.10)**: `a(U)` is the symmetric matrix `B` of the quadratic form
-`p ↦ μ(U, p) = ½ p·Bp`. -/
+`p ↦ μ(U, p) = ½ p·Bp`.
+
+FORM (checked lc-chk3, qa-0r01b): a(U) is the library's coarseMatrix, the polarization matrix of
+μ(U, ·); the print's "there exists a symmetric matrix a(U) as in (1.10)" (AKM 1757) names the
+same unique matrix. -/
 private theorem coarseMatrix_eq_minimizerMatrix (hU : Bornology.IsBounded U)
     (hU0 : volume U ≠ 0) {u : Fin d → Vec d → ℝ} {g : Fin d → Vec d → Vec d}
     (hmin : ∀ i, IsDirichletMinimizer a U (unitVector i) (u i) (g i)) :
@@ -331,7 +335,11 @@ theorem dirichletEnergy_le_sum_of_partition_of_isBounded [NeZero d] (a : Coeffic
 * *first variation*: the minimizer `v(·, U, p) = ℓ_p + u` of (1.8) exists, is unique up to null
   sets, and the minimizers are exactly the solutions of (1.12);
 * *quadratic response* (1.13): for `w ∈ H¹₀(U)` of weak gradient `h`,
-  `½ ⨍_U |h - g|² ≤ ⨍_U ½ (p + h)·a(p + h) - μ(U, p) ≤ ½Λ ⨍_U |h - g|²`. -/
+  `½ ⨍_U |h - g|² ≤ ⨍_U ½ (p + h)·a(p + h) - μ(U, p) ≤ ½Λ ⨍_U |h - g|²`.
+
+FORM (checked lc-chk3, qa-0r01b): a(U) is the library's coarseMatrix, the polarization matrix of
+μ(U, ·); the print's "there exists a symmetric matrix a(U) as in (1.10)" (AKM 1757) names the
+same unique matrix. -/
 theorem lemma_1_1 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hU : Bornology.IsBounded U) (hU0 : volume U ≠ 0) :
     ((coarseMatrix a U).transpose = coarseMatrix a U ∧

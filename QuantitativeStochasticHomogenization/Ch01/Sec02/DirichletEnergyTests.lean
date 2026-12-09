@@ -11,10 +11,10 @@ Section 1.3.
 * `dirichletEnergy_le_trialEnergy` and `exists_test_trialEnergy_lt`: the tests are admissible in
   (1.7) and approximate its infimum, since every function of `H¹₀(U)` is an `L²` limit of tests
   together with its gradient and the energy is continuous in `L²` (`trialEnergy_le_of_sub`).
-* `dirichletEnergy_parallelogram`: `μ(U, e + f) + μ(U, e - f) = 2μ(U, e) + 2μ(U, f)`, the
-  quadratic structure (1.10). The book obtains (1.10) from the linearity of the minimizer
-  (1.15); here it follows from the parallelogram identity of the energy density, since the tests
-  form a vector space.
+* `dirichletEnergy_parallelogram`: `μ(U, e + f) + μ(U, e - f) = 2μ(U, e) + 2μ(U, f)`, from the
+  parallelogram identity of the energy density, since the tests form a vector space. This is a
+  library form: `lemma_1_1` does not use it and obtains (1.10) as printed, from the linearity
+  (1.15) of the minimizer.
 * `dirichletEnergy_preimage_sub`: `μ(U + y, e)` for the field `a` is `μ(U, e)` for the translated
   field `T_y a`.
 * `dirichletEnergy_le_sum_of_partition`: the subadditivity (1.11) for a partition of `W` by
