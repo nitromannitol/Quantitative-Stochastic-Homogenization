@@ -3419,14 +3419,16 @@ Statements approved by the coordinator after an independent review. Book lines a
   is bounded by `⨍_{□_n}|S|²`, Lemma 10.8 on `□_{n+1}` and the comparison of `S(□_n)` with `S(□_{n+1})` by `τ_n`
   (`Lemma1016Pieces.lean`).
 - The iteration after Lemma 10.16 (`expected_blockJ_decay_of_lemma_10_16`): `F_n = Σ_α ½ e_α·(E[A(□_n)] − Ā_n)e_α`
-  decreases by at least `cτ_n` and the recursion gives `E[J(□_n, X, ĀX)] ≤ C 3^{-nα}`. The passage from `Ā_n` to the
-  limit `Ā` uses `Ā_n ≤ Ā ≤ E[A(□_n)]` in the Loewner order (monotone limits).
+  decreases by at least `cτ_n` and the recursion gives `F_n ≤ C θ^n`. The passage to the limit matrix is the printed one
+  (AKM 4759-4790, transposed; `ExpectedDecay.lean`): `τ_n ≤ c⁻¹F_n`; (2.44) for `E[A*(□_n)⁻¹]`
+  (`blockVecDot_meanVec_sub_le`) gives `|Ā_mX − Ā_nX|² ≤ Cθ^n` for `m ≥ n`, so `Ā_n` converges to a matrix `Ã`; (2.46)
+  and (2.56) give (2.63) for `Ã`; Lemma 10.12 at every sample (the field in `Ω(max(Λ, C))`, the supremum over `B₁` by
+  the trace), in expectation, gives `|E[A(□_n)] − Ã| ≤ Cθ^{n/2}`, so `Ã = Ā` by (10.47).
 - Theorem 10.11 (`theorem_10_11`), (10.49) with `α = α₀/(2d + α₀)` independent of `s`. Lemma A.7 applies to the bounded,
   stationary, `F(□_n)`-measurable and subadditive `J(□_n, e_α, Āe_α)`; the comparison of `J(□_n, X, X*)` with `J(X, X*)`
   goes through the trace `Σ_α J(□_n, e_α, Āe_α)`, which bounds `sup_{X ∈ B₁} J(□_n, X, ĀX)`, and the tangent bound
   `√W ≤ t + (W − t²)/(2t)`. Since `Ā` is only known to lie between `C⁻¹` and `C`, the comparison is applied with the
   ellipticity constant `max(Λ, C)` (`relaxEllipticity`).
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
 - Lemma 10.17 (`lemma_10_17_holds`). (10.55) is printed as `|aξ| ≤ |ξ|`; the sentence says "there exists `C`", and the
   proved bound is `|aξ| ≤ C|ξ|`. The lower bound `|ξ|² ≤ ξ·aξ` needs one more step than printed: an energy inequality for
   `A(∇u, g)` with a parameter, averaged by Jensen, which passes to `Ā` in the limit. (10.60) is the book's argument: the
