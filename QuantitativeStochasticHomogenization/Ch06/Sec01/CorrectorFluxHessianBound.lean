@@ -119,6 +119,36 @@ theorem coordinateDerivative_heatKernel_rescale {t : ℝ} (ht : 0 < t) (i j : Fi
     ((contDiff_coordinateDerivative_top hΦ i).differentiable (by simp))]
   ring
 
+/-- **The rescaled pairing** (step 1 of (6.11)): with `ε = t^{-1/2}` and `Ψ = ∂_j∂_iΦ(1, ·)`,
+`∫ ∂_j∂_iΦ(t, x - y) f(y) dy = ε² ∫ Ψ(εx - z) f(ε⁻¹z) dz`. -/
+theorem heatHessianConv_eq_rescale {t : ℝ} (ht : 0 < t) (i j : Fin d) (f : Vec d → ℝ)
+    (x : Vec d) :
+    heatHessianConv t i j f x =
+      (Real.sqrt t)⁻¹ ^ 2 * ∫ z, coordinateDerivative j
+        (coordinateDerivative i (euclideanHeatKernel 1)) ((Real.sqrt t)⁻¹ • x - z) *
+          f (Real.sqrt t • z) := by
+  have hs : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hsd : 0 < Real.sqrt t ^ d := pow_pos hs d
+  unfold heatHessianConv
+  have h1 := Measure.integral_comp_smul (volume : Measure (Vec d))
+    (fun y => coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel t)) (x - y) *
+      f y) (Real.sqrt t)
+  rw [Module.finrank_fin_fun, smul_eq_mul, abs_of_pos (inv_pos.mpr hsd)] at h1
+  have h2 : (∫ y, coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel t))
+      (x - y) * f y) = Real.sqrt t ^ d * ∫ z, coordinateDerivative j
+        (coordinateDerivative i (euclideanHeatKernel t)) (x - Real.sqrt t • z) *
+          f (Real.sqrt t • z) := by
+    rw [h1, ← mul_assoc, mul_inv_cancel₀ hsd.ne', one_mul]
+  have h3 : (fun z => coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel t))
+      (x - Real.sqrt t • z) * f (Real.sqrt t • z)) = fun z =>
+        (Real.sqrt t ^ d)⁻¹ * (Real.sqrt t)⁻¹ ^ 2 * (coordinateDerivative j
+          (coordinateDerivative i (euclideanHeatKernel 1)) ((Real.sqrt t)⁻¹ • x - z) *
+            f (Real.sqrt t • z)) := by
+    funext z
+    rw [coordinateDerivative_heatKernel_rescale ht, smul_sub, inv_smul_smul₀ hs.ne']
+    ring
+  rw [h2, h3, integral_const_mul, ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ hsd.ne', one_mul]
+
 end HeatHessianScaling
 
 /-- The large-time part of (6.11) for each scalar component of the given centered flux. -/
