@@ -13,8 +13,9 @@ The proof in the book's order, with `z = u^ε - w^ε` (`parH1Sub`):
 
 1. `z ∈ H¹_par,⊔(I × U)` (AKM 19327): `u^ε - u` by
    `isParabolicDirichletZero_sub_of_sub`, and `u - w^ε` by the statement
-   `expansion_parabolicDirichletZero_statement` (a hypothesis here: the expansion (8.14)
-   carries the cutoff `η` of (8.15), which vanishes near the parabolic boundary);
+   `expansion_parabolicDirichletZero_statement`, proved in `Lemma85Boundary.lean`
+   (`expansion_parabolicDirichletZero`: the expansion (8.14) carries the cutoff `η` of (8.15),
+   which vanishes near the parabolic boundary);
 2. the residual of `w^ε` through an `L²` representative `F`,
    `∂ₜw^ε = ∇·(a^ε∇w^ε + F)` with `‖F‖_{L̲²} ≤ C ‖(∂ₜ - ∇·a^ε∇)w^ε‖`
    (`parabolicResidualNorm_l2Representative`), so that `∂ₜz = ∇·(a^ε∇z - F)`
@@ -27,7 +28,7 @@ The proof in the book's order, with `z = u^ε - w^ε` (`parH1Sub`):
 6. the combination (AKM 19353-19356), `exists_parH1Norm_sub_le_residual`, and the
    appeal to Lemma 8.4 (AKM 19360), `lemma_8_5_of_inputs`.
 
-Form of step 3 (ruling q25h, coord-check ra61 item 2): the pairing
+Form of item 3, the printed step 4 (ruling q25h, coord-check ra61 item 2): the pairing
 `⨍ z (∂ₜ - ∇·a^ε∇)w^ε` of AKM 19337 is the pairing `⨍ F · ∇z` with the `L²`
 representative of the residual; the printed Poincaré step (AKM 19342) is kept as its own
 step.
@@ -49,7 +50,8 @@ membership `u^ε - w^ε ∈ H¹_par,⊔(I × U)`, for the part `u - w^ε`). With
 `lemma_8_5_statement`, `w ∈ H¹_par(I × U)` equal almost everywhere to the two-scale
 expansion (8.14) of `u` with the cutoff `η` of (8.15): then `u - w ∈ H¹_par,⊔(I × U)`. The
 print asserts it; `η` vanishes on the points of `U × I` within `r` of `∂U` or with
-`t ≤ t₀ + r²` (`isParabolicDirichletZero_sub_of_ae_eq_zero_off_compact`). -/
+`t ≤ t₀ + r²` (`isParabolicDirichletZero_sub_of_ae_eq_zero_off_compact`). Proved in
+`Lemma85Boundary.lean` (`expansion_parabolicDirichletZero`). -/
 def expansion_parabolicDirichletZero_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d →
   ∀ U : Set (Vec d), IsLipschitzDomain U → U ⊆ triadicCube d 0 →
@@ -361,7 +363,12 @@ theorem isParabolicFluxSolution_parH1Sub_sub {U : Set (Vec d)} {I : Set ℝ}
 
 /-! ## Items 3-4 of the proof: the energy chain -/
 
-/-- **The energy chain of the proof of Lemma 8.5** (AKM 19330-19340). For
+/-- FORM (checked lc-chk3, q25h): step 4 (AKM 19336-19340); the book pairs `z` with the residual
+by the canonical pairing of `L²(I; H¹₀(U))` and `L²(I; H⁻¹(U))` (AKM 18802-18806); the library
+gives the residual through fields, so the pairing is `⨍ F · ∇z` with the `L²` representative of
+`parabolicResidualNorm_l2Representative`, `‖F‖ ≤ C ‖(∂ₜ - ∇·a^ε∇)w^ε‖`.
+
+**The energy chain of the proof of Lemma 8.5** (AKM 19330-19340). For
 `z ∈ H¹_par,⊔(I × U)` with `∂ₜz = ∇·(a^ε∇z - F)` weakly (item 2), `F, a^ε∇z ∈ L²`:
 `‖∇z‖² ≤ ⨍ ∇z · a^ε∇z ≤ ⨍ F · ∇z ≤ ‖F‖ ‖∇z‖ ≤ ‖F‖ (‖z‖ + ‖∇z‖)` in `L̲²(U × I)`.
 The first step is the ellipticity `|ξ|² ≤ ξ · aξ`; the second is
@@ -422,7 +429,8 @@ theorem lemma85_energy_le {Λ : ℝ} (a : CoefficientField d Λ) {ε : ℝ} {U :
 `‖∇z‖² ≤ ‖F‖ (‖z‖ + ‖∇z‖)` and the Poincaré inequality `‖z‖ ≤ C_P ‖∇z‖`
 (`exists_scalarRms_le_of_isParabolicDirichletZero`):
 `‖∇z‖ ≤ (C_P + 1) ‖F‖` and `‖z‖ + ‖∇z‖ ≤ (C_P + 1)² ‖F‖`. -/
-theorem lemma85_poincare_step {S N Fn CP : ℝ} (hN : 0 ≤ N) (hFn : 0 ≤ Fn) (hCP : 0 ≤ CP) (hE : N ^ 2 ≤ Fn * (S + N)) (hP : S ≤ CP * N) :
+theorem lemma85_poincare_step {S N Fn CP : ℝ} (hN : 0 ≤ N) (hFn : 0 ≤ Fn) (hCP : 0 ≤ CP)
+    (hE : N ^ 2 ≤ Fn * (S + N)) (hP : S ≤ CP * N) :
     N ≤ (CP + 1) * Fn ∧ S + N ≤ (CP + 1) ^ 2 * Fn := by
   have h1 : N ^ 2 ≤ (CP + 1) * Fn * N := by
     have := mul_le_mul_of_nonneg_left hP hFn
@@ -439,7 +447,13 @@ theorem lemma85_poincare_step {S N Fn CP : ℝ} (hN : 0 ≤ N) (hFn : 0 ≤ Fn) 
 
 /-! ## Item 5 of the proof: the time derivative -/
 
-/-- **The time derivative** (AKM 19346-19351). If `∂ₜz = ∇·(X - F)` weakly in `I × U`
+/-- ROUTE DEVIATION (rework pending, lc-chk3 coord-check-ra63 item 2): step 6 (AKM 19346-19351)
+splits `‖(∂ₜ - ∇·a^ε∇)z‖ + ‖∇·a^ε∇z‖` in `L²(I; H⁻¹(U))` (the triangle inequality of the residual
+norm and `res(z) = -res(w^ε)`) replaced by `H̲⁻¹ ≤ L̲²` on the admissible field `a^ε∇z - F` with
+the `L²` representative `F`, then Minkowski in `L̲²` (a factor `C_rep` on the first term); the
+printed step is correct (to do: `parabolicResidualNorm_add_le`).
+
+**The time derivative** (AKM 19346-19351). If `∂ₜz = ∇·(X - F)` weakly in `I × U`
 with `X, F ∈ L²`, then `‖∂ₜz‖_{L̲²(I; H̲⁻¹(U))} ≤ ‖X‖_{L̲²} + ‖F‖_{L̲²}`: the field
 `X - F` is admissible (`parabolicResidualNorm_le`), at almost every time its `H̲⁻¹(U)`
 norm is at most its `L̲²(U)` norm (`negativeSobolevOneNorm_two_zero_le`), and Minkowski's
