@@ -9,7 +9,8 @@ growth space `A_k(Q_∞)` (`caloricGrowthSpace`); `lemma_8_11_statement` takes t
 polynomials `Ā_k = caloricPolys A k` (`caloricFlatness`). By (8.31) the two spaces agree up to
 almost everywhere equality on `Q_∞`, so the two infima are equal (`caloricGrowthFlatness_eq`), and
 Lemma 8.11 holds with the book's `A_k(Q_∞)` (`lemma_8_11_growth`; for `k = 1`,
-`lemma_8_11_growth_one`). This is the parabolic `growthFlatness_eq` / `lemma_3_6_growth`
+`lemma_8_11_growth_one`; for `α = 0`, `lemma_8_11_growth_zero`). This is the parabolic
+`growthFlatness_eq` / `lemma_3_6_growth`
 (`Ch03/Sec02/HarmonicGrowth.lean`).
 
 Inputs, as hypotheses:
@@ -31,9 +32,50 @@ namespace QSH
 
 variable {d : ℕ}
 
+/-- The zero function as an element of `H¹_par(I × U)`, with gradient zero. -/
+def zeroParH1 (U : Set (Vec d)) (I : Set ℝ) : PDE.ParH1Function U I where
+  toFun := fun _ => 0
+  grad := fun _ => 0
+  memL2 := MemLp.zero'
+  gradMemL2 := fun _ => MemLp.zero'
+  sliceWeakGradient := Eventually.of_forall fun t => by
+    intro i φ hφ hc hsub
+    simp [PDE.parSlice]
+  sliceL2loc := fun _ _ _ _ _ => MemLp.zero'
+  weakCont := fun ψ _ => by
+    simp only [zero_mul, integral_zero]
+    exact continuousOn_const
+
+/-- **The zero function belongs to `A_k(Q_∞)`**, for every coefficient field `a` and every `k`: it
+solves `∂ₜw - ∇·(a∇w) = 0` on every cylinder `Q_R` and `r^{-(k+1)} ‖0‖_{L̲²(Q_r)} = 0`. -/
+theorem zero_mem_caloricGrowthSpace {Λ : ℝ} (a : CoefficientField d Λ) (k : ℕ) :
+    (fun _ : Vec d × ℝ => (0 : ℝ)) ∈ caloricGrowthSpace a k := by
+  refine ⟨fun R _ => ⟨zeroParH1 (ball (0 : Vec d) R) (Ioc (-R ^ 2) 0), fun φ => ?_,
+    Eventually.of_forall fun _ => rfl⟩, ?_⟩
+  · have h0 : (fun z : Vec d × ℝ =>
+        -((zeroParH1 (ball (0 : Vec d) R) (Ioc (-R ^ 2) 0)).toFun z *
+            PDE.parTimeDeriv φ.toFun z) +
+          dot ((a z.1).mulVec ((zeroParH1 (ball (0 : Vec d) R) (Ioc (-R ^ 2) 0)).grad z) +
+            (fun _ => (0 : Vec d)) z) (PDE.parSpaceGrad φ.toFun z)) = fun _ => 0 := by
+      funext z
+      simp [zeroParH1, dot]
+    exact ⟨by rw [h0]; exact integrableOn_zero, by rw [h0]; exact integral_zero _ _⟩
+  · have h0 : (fun r : ℝ => (r ^ (k + 1))⁻¹ *
+        scalarRms volume (parabolicCylinder d r) (fun _ : Vec d × ℝ => (0 : ℝ))) = fun _ => 0 := by
+      funext r
+      simp [scalarRms]
+    rw [h0]
+    exact tendsto_const_nhds
+
+/-- `A_k(Q_∞)` is nonempty, for every coefficient field. -/
+theorem nonempty_caloricGrowthSpace {Λ : ℝ} (a : CoefficientField d Λ) (k : ℕ) :
+    Nonempty (caloricGrowthSpace a k) :=
+  ⟨⟨_, zero_mem_caloricGrowthSpace a k⟩⟩
+
 /-- `inf_{p ∈ A_k(Q_∞)} ‖u - p‖_{L̲²(Q_r)}`, the infimum of (8.35) over the growth space of the
 coefficient field `a`. The infimum exists: the set is bounded below by `0`
-(`bddBelow_caloricGrowthFlatness`) and nonempty when `A_k(Q_∞)` is. -/
+(`bddBelow_caloricGrowthFlatness`) and `A_k(Q_∞)` is nonempty, since it contains the zero function
+(`zero_mem_caloricGrowthSpace`, `nonempty_caloricGrowthSpace`). -/
 def caloricGrowthFlatness {Λ : ℝ} (a : CoefficientField d Λ) (k : ℕ) (u : Vec d × ℝ → ℝ)
     (r : ℝ) : ℝ :=
   ⨅ p : caloricGrowthSpace a k,
@@ -123,5 +165,28 @@ theorem lemma_8_11_growth_one (h830 : caloricInteriorDerivative_statement d)
                 (fun ξ => (hAb ξ).2)) 1 u r +
             C * K * r ^ (-α) * cylinderOscillation u r :=
   lemma_8_11_growth h830 hT3 (lemma_8_11_statement_one hΛ α) hα
+
+/-- **Lemma 8.11 as printed for `α = 0`** (`K ≥ 1`), with the infima over the book's `A_k(Q_∞)`,
+from the case `α = 0` over `Ā_k` (`lemma_8_11_zero_statement`) and `caloricGrowthFlatness_eq`. The
+constants `θ`, `C` are those of `lemma_8_11_zero_statement`. -/
+theorem lemma_8_11_growth_zero (h830 : caloricInteriorDerivative_statement d)
+    (hT3 : caloricPolys_weakSolution_statement d) {Λ : ℝ} {k : ℕ}
+    (h811 : lemma_8_11_zero_statement d Λ k) :
+    ∃ θ C : ℝ, 0 < θ ∧ θ < 1 / 2 ∧ 0 ≤ C ∧
+      ∀ (A : Mat d) (hA : A.transpose = A) (hAb : HomogenizedMatrixBounds A Λ),
+      ∀ K X R : ℝ, 1 ≤ K → 1 ≤ X → ∀ u : Vec d × ℝ → ℝ,
+      MemLp u 2 (volume.restrict (parabolicCylinder d R)) →
+      CaloricApproximationHyp A u 0 K X R →
+      ∀ r : ℝ, X ≤ r → r ≤ R →
+        caloricGrowthFlatness (constantCoefficientField (Λ := Λ) A hA (fun ξ => (hAb ξ).1)
+            (fun ξ => (hAb ξ).2)) k u (θ * r) ≤
+          1 / 4 * θ ^ ((k : ℝ) + 1) *
+              caloricGrowthFlatness (constantCoefficientField (Λ := Λ) A hA (fun ξ => (hAb ξ).1)
+                (fun ξ => (hAb ξ).2)) k u r +
+            C * K * cylinderOscillation u r := by
+  obtain ⟨θ, C, hθ0, hθ1, hC, h⟩ := h811
+  refine ⟨θ, C, hθ0, hθ1, hC, fun A hA hAb K X R hK hX u hu hyp r hXr hrR => ?_⟩
+  rw [caloricGrowthFlatness_eq h830 hT3, caloricGrowthFlatness_eq h830 hT3]
+  exact h A hA hAb K X R hK hX u hu hyp r hXr hrR
 
 end QSH
