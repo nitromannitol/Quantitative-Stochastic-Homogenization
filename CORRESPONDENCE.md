@@ -868,7 +868,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   Lemma 6.7 (`QSH.twoScaleFlux`).
 - (6.32) is stated for the seminorm `[ζ_ε ∗ g]_{W^{β,p}(U)}`: with the norm `‖ζ_ε ∗ g‖_{W^{β,p}(U)}` it fails
   for a nonzero constant `g` (the left side is positive, the right side zero); Step 2 of the printed proof
-  treats the seminorm.
+  treats the seminorm (statement erratum (6.32), approved, lc-coord, 8 Dec).
 - (6.23): `X_{ε,p}` (`QSH.twoScaleX`) is summed over `z ∈ εℤ^d ∩ (B₁ + ε□₀)` instead of `εℤ^d ∩ B₁`, as in
   Lemma 6.9 applied with `U = B₁` (the cubes `z + ε□₀`, `z ∈ B₁`, do not cover `B₁`); this only enlarges
   `X_{ε,p}`, so the statement is slightly weaker than the print. The norms of `S^ε_e` and `φ^ε_e` on the
@@ -885,15 +885,20 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
 - Proofs (`Ch06/Sec02/`): Lemma 6.7 (`lemma_6_7`, `Lemma67.lean`) by the book's route, with the field `G` of (6.30)
   written as the row divergences of the skew matrix field `Σ_k (ζ_ε ∗ ∂_k u) ε S^ε_{e_k}`, which is divergence free
   (`Lemma67Identity.lean`), and (6.29) with `C = 1`; Lemma 6.9 (`lemma_6_9`, `Lemma69.lean`) by Hölder on the lattice
-  cubes; Lemma 6.8 (`lemma_6_8`, `Lemma68.lean`) by the book's route, (6.32) with the near pairs `|x − y| < ε/4` (the
-  statement's thickening `U + 3ε□₀` does not contain `B_{2ε}(x)`, so the book's near radius `ε` is reduced) and the
-  Lipschitz bound applied to the kernel `ζ_ε`, the far pairs by the triangle inequality and (6.31); Theorem 6.4 (`theorem_6_4`, `Theorem64Final.lean`) from Lemmas 6.7, 6.8 (first bound, (6.31)) and 6.9
+  cubes; Lemma 6.8 (`lemma_6_8`, `Lemma68.lean`) by the book's route: Step 1 by `(a ∗ ζ_ε) = a` and Young's inequality
+  for `ζ_ε` with the constant `2`, on the cubes `z + (5/2)ε□₀` of the mesh `ε/2` (erratum E-h: the printed cubes
+  `z + 2ε□₀` do not contain the balls `B_ε(x)`, `x ∈ z + ε□₀`); Step 2 by the mean value inequality for `g ∗ ζ_ε`,
+  the bound of `∇(g ∗ ζ_ε) = (g − (g)_{Q_x}) ∗ ∇ζ_ε` and the Poincaré inequality on the centred cube
+  `Q_x = x + 3ε□₀ ⊆ U + 3ε□₀`, with the near pairs `|x − y| < ε/2` (erratum E-i: the printed cube `x + 2ε□₀` does
+  not contain the balls `B_ε(z)`, `z ∈ B_ε(x)`), the Fubini step over `x ∈ U`, the far pairs `|x − y| ≥ ε/2` by the
+  triangle inequality and (6.31), and `β = 1` by the same gradient bound; Theorem 6.4 (`theorem_6_4`, `Theorem64Final.lean`) from Lemmas 6.7, 6.8 (first bound, (6.31)) and 6.9
   (`theorem_6_4_of_lemma_6_9`, `Theorem64.lean`): the term `(a^ε − ā)(∇u − ζ_ε ∗ ∇u)` is bounded by (6.31) without
   `X_{ε,p}`, the corrector terms by (6.34). The stochastic link: for `d ≥ 2`, `Λ ≥ 1` and a law with `LawHypotheses`,
   `homogenizedMatrix P` is symmetric with ellipticity `[1, Λ]` and almost every field has `CorrectorData` for it, built
   from the correctors and flux correctors of the `d` coordinate slopes by linearity
   (`homogenizedMatrix_hypotheses_and_ae_correctorData`, `Bridge.lean`).
-  Route (Lemma 6.8): rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  Route (Lemma 6.8): errata E-h and E-i and the (6.32) statement erratum (approved, lc-coord, 8 Dec), see
+  DEVIATIONS.md.
 
 ## Section 6.3: Theorems 6.11 and 6.15 and Lemmas 6.13 and 6.14, statements (`Ch06/Sec03/Statements.lean`)
 

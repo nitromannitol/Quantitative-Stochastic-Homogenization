@@ -14,8 +14,9 @@ weak gradient there if `α = 1`),
 
 The route is the one of the print: `g - ζ_ε ∗ g = (g - (g)_Q) + ((g)_Q - ζ_ε ∗ g)` on the piece
 `U ∩ (z + ε' □₀)` of a cut of `U` into cubes, where `Q ⊇ ball (x, ε)` is a cube around the piece and
-`(g)_Q` its mean (`eLpNorm_sub_mollifierConv_le_of_cube`: the second term is bounded pointwise
-by `ζ_ε ≤ C ε^{-d}` and Hölder, which replaces Young's inequality), then the Poincaré inequality on
+`(g)_Q` its mean (`eLpNorm_sub_mollifierConv_le_of_cube`: the second term is
+`ζ_ε ∗ (1_Q ((g)_Q - g))`, bounded by Young's inequality `eLpNorm_mollifierConv_le_of_one_le`, which
+gives the printed constant `2`), then the Poincaré inequality on
 `Q` (`exists_eLpNorm_sub_setAverage_cube_le`), the sum over the cubes with the overlap bound
 (`tsum_eLpNorm_sub_setAverage_cube_rpow_le`), and Hölder for `q ≤ p` on `U`.
 
@@ -92,141 +93,170 @@ theorem le_mul_of_rpow_le_mul {X Y N : ℝ≥0∞} {t : ℝ} (ht : 1 ≤ t) (hN 
 
 /-! ## The mollification near a cube -/
 
-/-- **`(g)_Q - ζ_ε ∗ g` at a point whose `ε`-ball lies in `Q`**:
-`|c - (ζ_ε ∗ f)(x)| ≤ ‖ζ‖⁻¹ ε^{-d} ∫_Q |c - f|` (the `L¹` norm over `Q` of `c - f`, with the
-bound `ζ_ε ≤ ‖ζ‖⁻¹ ε^{-d}`). -/
-theorem enorm_sub_mollifierConv_le {ε : ℝ} (hε : 0 < ε) {x : Vec d} {Q : Set (Vec d)}
-    (hQ : MeasurableSet Q) (hball : ∀ y ∈ ball x ε, y ∈ Q) {f : Vec d → ℝ}
-    (hf : IntegrableOn f Q) (c : ℝ) :
-    ‖c - mollifierConv ε f x‖ₑ ≤
-      ENNReal.ofReal ((∫ y : Vec d, standardMollifierProfile y)⁻¹ * (ε ^ d)⁻¹) *
-        ∫⁻ y in Q, ‖c - f y‖ₑ := by
-  have hfb : IntegrableOn f (ball x ε) := hf.mono_set hball
-  rw [sub_mollifierConv_eq hε hfb c]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
-  have key : ∀ y, ‖scaledMollifier ε (x - y) * (c - f y)‖ₑ ≤
-      Q.indicator (fun y => ENNReal.ofReal ((∫ y : Vec d, standardMollifierProfile y)⁻¹ *
-        (ε ^ d)⁻¹) * ‖c - f y‖ₑ) y := by
-    intro y
-    by_cases hy : y ∈ Q
-    · rw [Set.indicator_of_mem hy, enorm_mul]
-      gcongr
-      rw [Real.enorm_eq_ofReal (scaledMollifier_nonneg hε _)]
-      exact ENNReal.ofReal_le_ofReal (scaledMollifier_le hε _)
-    · rw [Set.indicator_of_notMem hy]
-      have h1 : ¬ euclideanNorm (y - x) < ε := fun h => hy (hball y h)
-      have h0 : scaledMollifier ε (x - y) = 0 :=
-        scaledMollifier_sub_eq_zero_of_le hε (not_lt.1 h1)
-      simp [h0]
-  calc _ ≤ ∫⁻ y, Q.indicator (fun y => ENNReal.ofReal ((∫ y : Vec d, standardMollifierProfile y)⁻¹ *
-        (ε ^ d)⁻¹) * ‖c - f y‖ₑ) y := lintegral_mono key
-    _ = ∫⁻ y in Q, ENNReal.ofReal ((∫ y : Vec d, standardMollifierProfile y)⁻¹ * (ε ^ d)⁻¹) *
-        ‖c - f y‖ₑ := lintegral_indicator hQ _
-    _ = _ := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+/-- The mollification of a measurable function is measurable. -/
+theorem aestronglyMeasurable_mollifierConv_volume {ε : ℝ} {h : Vec d → ℝ}
+    (hh : AEStronglyMeasurable h volume) : AEStronglyMeasurable (mollifierConv ε h) volume := by
+  have hk : Continuous (fun z : Vec d × Vec d => scaledMollifier ε (z.1 - z.2)) :=
+    (contDiff_scaledMollifier (ε := ε)).continuous.comp (continuous_fst.sub continuous_snd)
+  have hF : AEStronglyMeasurable (fun z : Vec d × Vec d => scaledMollifier ε (z.1 - z.2) * h z.2)
+      ((volume : Measure (Vec d)).prod volume) :=
+    hk.aestronglyMeasurable.mul hh.comp_snd
+  exact hF.integral_prod_right'
 
-/-- **`g - ζ_ε ∗ g` on a piece `W` of a cube `Q`**: if `W ⊆ Q = cube c s` and the Euclidean ball
-of radius `ε` around every point of `W` lies in `Q`, then
-`‖g - ζ_ε ∗ g‖_{L^p(W)} ≤ (1 + ‖ζ‖⁻¹ (s / ε)^d) ‖g - (g)_Q‖_{L^p(Q)}`, `1 ≤ p ≤ ∞`. -/
-theorem eLpNorm_sub_mollifierConv_le_of_cube {ε s : ℝ} (hε : 0 < ε) (hs : 0 < s) {p : ℝ≥0∞}
+/-- `∫⁻ ζ_ε (x - y) dy = 1`. -/
+theorem lintegral_ofReal_scaledMollifier_sub {ε : ℝ} (hε : 0 < ε) (x : Vec d) :
+    ∫⁻ y, ENNReal.ofReal (scaledMollifier ε (x - y)) = 1 := by
+  rw [lintegral_sub_left_eq_self (fun z => ENNReal.ofReal (scaledMollifier ε z)) x,
+    ← ofReal_integral_eq_lintegral_ofReal (integrable_scaledMollifier hε)
+      (Eventually.of_forall fun z => scaledMollifier_nonneg hε z), integral_scaledMollifier hε,
+    ENNReal.ofReal_one]
+
+/-- **Young's inequality for `ζ_ε`, lower integral form**: for `t ≥ 1`,
+`∫ |ζ_ε ∗ h|^t ≤ ∫ |h|^t` (Hölder for the unit mass `ζ_ε(x - ·)`, then Tonelli). -/
+theorem lintegral_enorm_mollifierConv_rpow_le_of_one_le {ε : ℝ} (hε : 0 < ε) {h : Vec d → ℝ}
+    (hh : AEStronglyMeasurable h volume) {t : ℝ} (ht : 1 ≤ t) :
+    ∫⁻ x, ‖mollifierConv ε h x‖ₑ ^ t ≤ ∫⁻ y, ‖h y‖ₑ ^ t := by
+  have ht0 : 0 < t := lt_of_lt_of_le one_pos ht
+  set k : Vec d → ℝ≥0∞ := fun z => ENNReal.ofReal (scaledMollifier ε z) with hk_def
+  have hk : Measurable k :=
+    ENNReal.measurable_ofReal.comp (contDiff_scaledMollifier (ε := ε)).continuous.measurable
+  have hmass : ∫⁻ z, k z = 1 := by
+    rw [hk_def, ← ofReal_integral_eq_lintegral_ofReal (integrable_scaledMollifier hε)
+      (Eventually.of_forall fun z => scaledMollifier_nonneg hε z), integral_scaledMollifier hε,
+      ENNReal.ofReal_one]
+  obtain ⟨G, hGm, hFG⟩ := hh.enorm
+  have hG : ∀ᵐ y ∂(volume : Measure (Vec d)), ‖h y‖ₑ = G y := hFG
+  have hkx : ∀ x : Vec d, Measurable fun y => k (x - y) := fun x =>
+    hk.comp (measurable_const.sub measurable_id)
+  have hpt1 : ∀ x, ‖mollifierConv ε h x‖ₑ ≤ ∫⁻ y, k (x - y) * G y := by
+    intro x
+    refine (enorm_integral_le_lintegral_enorm _).trans_eq ?_
+    refine lintegral_congr_ae (hG.mono fun y hy => ?_)
+    show ‖scaledMollifier ε (x - y) * h y‖ₑ = k (x - y) * G y
+    rw [enorm_mul, Real.enorm_eq_ofReal (scaledMollifier_nonneg hε _), hy]
+  have hpt2 : ∀ x, (∫⁻ y, k (x - y) * G y) ^ t ≤ ∫⁻ y, k (x - y) * G y ^ t := by
+    intro x
+    have hmx : ∫⁻ y, k (x - y) = 1 := by
+      rw [lintegral_sub_left_eq_self k x, hmass]
+    have hpt : ∀ y, k (x - y) ^ (1 - 1 / t) * (k (x - y) * G y ^ t) ^ (1 / t) =
+        k (x - y) * G y := by
+      intro y
+      rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
+        mul_one_div_cancel ht0.ne', ENNReal.rpow_one, ← mul_assoc,
+        ← ENNReal.rpow_add_of_nonneg _ _ (by rw [sub_nonneg]; exact (div_le_one ht0).2 ht)
+          (by positivity), sub_add_cancel, ENNReal.rpow_one]
+    have hH : ∫⁻ y, k (x - y) ^ (1 - 1 / t) * (k (x - y) * G y ^ t) ^ (1 / t) ≤
+        (∫⁻ y, k (x - y)) ^ (1 - 1 / t) * (∫⁻ y, k (x - y) * G y ^ t) ^ (1 / t) :=
+      ENNReal.lintegral_mul_norm_pow_le (μ := volume) (hkx x).aemeasurable
+        ((hkx x).mul (hGm.pow_const t)).aemeasurable
+        (by rw [sub_nonneg]; exact (div_le_one ht0).2 ht) (by positivity) (by ring)
+    rw [lintegral_congr hpt, hmx, ENNReal.one_rpow, one_mul] at hH
+    calc (∫⁻ y, k (x - y) * G y) ^ t
+        ≤ ((∫⁻ y, k (x - y) * G y ^ t) ^ (1 / t)) ^ t :=
+          ENNReal.rpow_le_rpow hH ht0.le
+      _ = ∫⁻ y, k (x - y) * G y ^ t := by
+          rw [← ENNReal.rpow_mul, one_div_mul_cancel ht0.ne', ENNReal.rpow_one]
+  have hjoint : Measurable (Function.uncurry fun x y : Vec d => k (x - y) * G y ^ t) :=
+    (hk.comp (measurable_fst.sub measurable_snd)).mul ((hGm.comp measurable_snd).pow_const t)
+  calc ∫⁻ x, ‖mollifierConv ε h x‖ₑ ^ t
+      ≤ ∫⁻ x, ∫⁻ y, k (x - y) * G y ^ t :=
+        lintegral_mono fun x => (ENNReal.rpow_le_rpow (hpt1 x) ht0.le).trans (hpt2 x)
+    _ = ∫⁻ y, ∫⁻ x, k (x - y) * G y ^ t := lintegral_lintegral_swap hjoint.aemeasurable
+    _ = ∫⁻ y, G y ^ t := by
+        refine lintegral_congr fun y => ?_
+        rw [lintegral_mul_const _
+            (show Measurable fun x : Vec d => k (x - y) from hk.comp (measurable_id.sub_const y)),
+          lintegral_sub_right_eq_self k y, hmass, one_mul]
+    _ = ∫⁻ y, ‖h y‖ₑ ^ t := lintegral_congr_ae (hG.mono fun y hy => by
+        show G y ^ t = ‖h y‖ₑ ^ t
+        rw [hy])
+
+/-- **Young's inequality for `ζ_ε`** ("the convolution contracts `L^p` norms", AKM 15906-15907):
+`‖ζ_ε ∗ h‖_{L^p} ≤ ‖ζ_ε‖_{L¹} ‖h‖_{L^p} = ‖h‖_{L^p}`, `1 ≤ p ≤ ∞`. -/
+theorem eLpNorm_mollifierConv_le_of_one_le {ε : ℝ} (hε : 0 < ε) {h : Vec d → ℝ}
+    (hh : AEStronglyMeasurable h volume) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    eLpNorm (mollifierConv ε h) p volume ≤ eLpNorm h p volume := by
+  by_cases hpt : p = ⊤
+  · subst hpt
+    rw [eLpNorm_exponent_top (aestronglyMeasurable_mollifierConv_volume hh),
+      eLpNorm_exponent_top hh]
+    refine essSup_le_of_ae_le _ (Eventually.of_forall fun x => ?_)
+    have hb := enorm_ae_le_eLpNormEssSup h volume
+    have hkm : Measurable fun y : Vec d => ENNReal.ofReal (scaledMollifier ε (x - y)) :=
+      ENNReal.measurable_ofReal.comp
+        ((contDiff_scaledMollifier (ε := ε)).continuous.measurable.comp
+          (measurable_const.sub measurable_id))
+    show ‖mollifierConv ε h x‖ₑ ≤ eLpNormEssSup h volume
+    calc ‖mollifierConv ε h x‖ₑ
+        ≤ ∫⁻ y, ENNReal.ofReal (scaledMollifier ε (x - y)) * ‖h y‖ₑ := by
+          refine (enorm_integral_le_lintegral_enorm _).trans_eq (lintegral_congr fun y => ?_)
+          rw [enorm_mul, Real.enorm_eq_ofReal (scaledMollifier_nonneg hε _)]
+      _ ≤ ∫⁻ y, ENNReal.ofReal (scaledMollifier ε (x - y)) * eLpNormEssSup h volume :=
+          lintegral_mono_ae (hb.mono fun y hy => mul_le_mul' le_rfl hy)
+      _ = eLpNormEssSup h volume := by
+          rw [lintegral_mul_const _ hkm, lintegral_ofReal_scaledMollifier_sub hε x, one_mul]
+  · have ht1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hpt hp
+    have hp0 : p ≠ 0 := (lt_of_lt_of_le one_pos hp).ne'
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+        (aestronglyMeasurable_mollifierConv_volume hh),
+      eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hh]
+    exact ENNReal.rpow_le_rpow (lintegral_enorm_mollifierConv_rpow_le_of_one_le hε hh ht1)
+      (by have : 0 < p.toReal := by linarith
+          positivity)
+
+/-- **`g - ζ_ε ∗ g` on a piece `W` of a cube `Q`** (AKM 15906-15910): if `W ⊆ Q = cube c s` and
+the Euclidean ball of radius `ε` around every point of `W` lies in `Q`, then
+`‖g - ζ_ε ∗ g‖_{L^p(W)} ≤ 2 ‖g - (g)_Q‖_{L^p(Q)}`, `1 ≤ p ≤ ∞`. As printed: since
+`(a ∗ ζ_ε) = a` for a constant `a`, `ζ_ε ∗ g - (g)_Q = ζ_ε ∗ (1_Q (g - (g)_Q))` on `W`, and the
+convolution contracts `L^p` norms (`eLpNorm_mollifierConv_le_of_one_le`). -/
+theorem eLpNorm_sub_mollifierConv_le_of_cube {ε s : ℝ} (hε : 0 < ε) {p : ℝ≥0∞}
     (hp : 1 ≤ p) {c : Vec d} {W : Set (Vec d)} (hW : MeasurableSet W) (hWQ : W ⊆ cube c s)
     (hball : ∀ x ∈ W, ∀ y ∈ ball x ε, y ∈ cube c s) {g : Vec d → ℝ}
-    (hg : MemLp g p (volume.restrict (cube c s)))
-    (hF : AEStronglyMeasurable (fun x => g x - mollifierConv ε g x) (volume.restrict W)) :
+    (hg : MemLp g p (volume.restrict (cube c s))) :
     eLpNorm (fun x => g x - mollifierConv ε g x) p (volume.restrict W) ≤
-      ENNReal.ofReal (1 + (∫ y : Vec d, standardMollifierProfile y)⁻¹ * (s / ε) ^ d) *
-        eLpNorm (fun x => g x - ⨍ y in cube c s, g y) p (volume.restrict (cube c s)) := by
+      2 * eLpNorm (fun x => g x - ⨍ y in cube c s, g y) p (volume.restrict (cube c s)) := by
   have hQm : MeasurableSet (cube c s) := measurableSet_cube_eq c s
   have : IsFiniteMeasure (volume.restrict (cube c s)) := isFiniteMeasure_restrict_cube c s
   have hgi : IntegrableOn g (cube c s) := hg.integrable hp
-  have hK0 : 0 < (∫ y : Vec d, standardMollifierProfile y)⁻¹ :=
-    inv_pos.2 integral_standardMollifierProfile_pos
-  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = (∫ y : Vec d, standardMollifierProfile y)⁻¹ := ⟨_, rfl⟩
-  rw [← hK] at hK0 ⊢
   obtain ⟨m, hm⟩ : ∃ m : ℝ, m = ⨍ y in cube c s, g y := ⟨_, rfl⟩
   rw [← hm]
-  obtain ⟨e, he⟩ : ∃ e : ℝ≥0∞,
-      e = eLpNorm (fun y => g y - m) p (volume.restrict (cube c s)) := ⟨_, rfl⟩
-  rw [← he]
   have hgm : AEStronglyMeasurable (fun y => g y - m) (volume.restrict (cube c s)) :=
     hg.aestronglyMeasurable.sub aestronglyMeasurable_const
-  have hgm' : MemLp (fun y => g y - m) p (volume.restrict (cube c s)) :=
-    hg.sub (memLp_const m)
-  have he_top : e ≠ ⊤ := by rw [he]; exact hgm'.eLpNorm_lt_top.ne
-  have hvol : volume (cube c s) = ENNReal.ofReal (s ^ d) := by
-    rw [volume_cube_eq_ofReal_pow, ENNReal.ofReal_pow hs.le]
-  have hvol0 : volume (cube c s) ≠ 0 := volume_cube_ne_zero c hs
-  have hvolt : volume (cube c s) ≠ ⊤ := (volume_cube_lt_top c s).ne
-  obtain ⟨ht0, ht1⟩ := one_div_toReal_mem hp
-  have hkn : 0 ≤ K * (ε ^ d)⁻¹ := (mul_pos hK0 (inv_pos.2 (pow_pos hε d))).le
-  -- the `L¹` norm over `Q` of `m - g`
-  have h1 : ∫⁻ y in cube c s, ‖m - g y‖ₑ ≤ e * volume (cube c s) ^ (1 - 1 / p.toReal) := by
-    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := volume.restrict (cube c s))
-      (f := fun y => g y - m) hp hgm
-    rw [eLpNorm_one_eq_lintegral_enorm hgm, Measure.restrict_apply_univ, ENNReal.toReal_one,
-      div_one, ← he] at h
-    calc ∫⁻ y in cube c s, ‖m - g y‖ₑ = ∫⁻ y in cube c s, ‖g y - m‖ₑ :=
-          lintegral_congr fun y => enorm_sub_rev _ _
-      _ ≤ _ := h
-  obtain ⟨k, hk⟩ : ∃ k : ℝ≥0∞, k = ENNReal.ofReal (K * (ε ^ d)⁻¹) := ⟨_, rfl⟩
-  obtain ⟨M, hM⟩ : ∃ M : ℝ≥0∞, M = k * (e * volume (cube c s) ^ (1 - 1 / p.toReal)) :=
-    ⟨_, rfl⟩
-  have hMt : M ≠ ⊤ := by
-    rw [hM, hk]
-    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top he_top
-      (ENNReal.rpow_ne_top_of_nonneg (by linarith) hvolt))
-  have hpt : ∀ x ∈ W, ‖g x - mollifierConv ε g x‖ₑ ≤ ‖|g x - m| + M.toReal‖ₑ := by
+  have hhm : AEStronglyMeasurable ((cube c s).indicator (fun y => g y - m)) volume :=
+    (aestronglyMeasurable_indicator_iff hQm).2 hgm
+  -- `ζ_ε ∗ g - (g)_Q = ζ_ε ∗ (1_Q (g - (g)_Q))` on `W`
+  have hconv : ∀ x ∈ W, g x - mollifierConv ε g x =
+      ((fun y => g y - m) - mollifierConv ε ((cube c s).indicator (fun y => g y - m))) x := by
     intro x hx
-    have h2 := enorm_sub_mollifierConv_le hε hQm (hball x hx) hgi m
-    rw [← hK, ← hk] at h2
-    have h3 : g x - mollifierConv ε g x = (g x - m) + (m - mollifierConv ε g x) := by ring
-    have h4 : ‖|g x - m| + M.toReal‖ₑ = ‖g x - m‖ₑ + M := by
-      rw [Real.enorm_eq_ofReal (add_nonneg (abs_nonneg _) ENNReal.toReal_nonneg),
-        ENNReal.ofReal_add (abs_nonneg _) ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hMt,
-        Real.enorm_eq_ofReal_abs]
-    rw [h3, h4]
-    refine (enorm_add_le _ _).trans (add_le_add le_rfl ?_)
-    exact h2.trans (by rw [hM]; exact mul_le_mul' le_rfl h1)
-  have hmono : eLpNorm (fun x => g x - mollifierConv ε g x) p (volume.restrict W) ≤
-      eLpNorm (fun x => |g x - m| + M.toReal) p (volume.restrict W) :=
-    eLpNorm_mono_enorm_ae hF ((ae_restrict_iff' hW).2 (Eventually.of_forall hpt))
-  have htri : eLpNorm (fun x => |g x - m| + M.toReal) p (volume.restrict W) ≤
-      eLpNorm (fun x => |g x - m|) p (volume.restrict W) +
-        eLpNorm (fun _ : Vec d => M.toReal) p (volume.restrict W) :=
-    eLpNorm_add_le (f := fun x => |g x - m|) (g := fun _ => M.toReal) hp
-  have habs : eLpNorm (fun x => |g x - m|) p (volume.restrict W) ≤ e := by
-    have : (fun x => |g x - m|) = fun x => ‖g x - m‖ := by
-      funext x
-      rw [Real.norm_eq_abs]
-    rw [this, eLpNorm_norm (hf := hgm.mono_measure (Measure.restrict_mono hWQ le_rfl)), he]
-    exact eLpNorm_mono_measure _ (Measure.restrict_mono hWQ le_rfl)
-  have hconst : eLpNorm (fun _ : Vec d => M.toReal) p (volume.restrict W) ≤
-      volume (cube c s) ^ (p.toReal)⁻¹ * M := by
-    refine (eLpNorm_le_of_ae_bound (f := fun _ : Vec d => M.toReal) (C := M.toReal)
-      aestronglyMeasurable_const (ae_of_all _ fun x => ?_)).trans ?_
-    · rw [Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg]
-    · rw [Measure.restrict_apply_univ, ENNReal.ofReal_toReal hMt]
-      exact mul_le_mul' (ENNReal.rpow_le_rpow (measure_mono hWQ) (by positivity)) le_rfl
-  have hV : volume (cube c s) ^ (p.toReal)⁻¹ * volume (cube c s) ^ (1 - 1 / p.toReal) =
-      volume (cube c s) := by
-    rw [← ENNReal.rpow_add _ _ hvol0 hvolt, one_div, add_sub_cancel, ENNReal.rpow_one]
-  have hid : volume (cube c s) ^ (p.toReal)⁻¹ * M = k * volume (cube c s) * e :=
-    calc volume (cube c s) ^ (p.toReal)⁻¹ * M
-        = k * e * (volume (cube c s) ^ (p.toReal)⁻¹ *
-            volume (cube c s) ^ (1 - 1 / p.toReal)) := by rw [hM]; ring
-      _ = k * e * volume (cube c s) := by rw [hV]
-      _ = _ := by ring
-  have hcoef : ENNReal.ofReal (1 + K * (s / ε) ^ d) = 1 + k * volume (cube c s) := by
-    have h5 : K * (s / ε) ^ d = K * (ε ^ d)⁻¹ * s ^ d := by
-      rw [div_pow, div_eq_mul_inv]
-      ring
-    rw [ENNReal.ofReal_add zero_le_one (mul_nonneg hK0.le (pow_nonneg (div_pos hs hε).le d)),
-      ENNReal.ofReal_one, h5, hk, hvol, ENNReal.ofReal_mul hkn]
+    have h1 := sub_mollifierConv_eq hε (hgi.mono_set (hball x hx)) m
+    have h2 : mollifierConv ε ((cube c s).indicator (fun y => g y - m)) x =
+        -∫ y, scaledMollifier ε (x - y) * (m - g y) := by
+      rw [mollifierConv, ← integral_neg]
+      refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+      show scaledMollifier ε (x - y) * (cube c s).indicator (fun y => g y - m) y =
+        -(scaledMollifier ε (x - y) * (m - g y))
+      by_cases hy : y ∈ cube c s
+      · rw [Set.indicator_of_mem hy]
+        ring
+      · have h3 : ε ≤ euclideanNorm (y - x) := not_lt.1 fun h' => hy (hball x hx y h')
+        rw [scaledMollifier_sub_eq_zero_of_le hε h3]
+        ring
+    rw [Pi.sub_apply, h2, ← h1]
+    ring
   calc eLpNorm (fun x => g x - mollifierConv ε g x) p (volume.restrict W)
-      ≤ e + volume (cube c s) ^ (p.toReal)⁻¹ * M :=
-        hmono.trans (htri.trans (add_le_add habs hconst))
-    _ = ENNReal.ofReal (1 + K * (s / ε) ^ d) * e := by
-      rw [hid, hcoef]
-      ring
+      = eLpNorm ((fun y => g y - m) -
+          mollifierConv ε ((cube c s).indicator (fun y => g y - m))) p (volume.restrict W) :=
+        eLpNorm_congr_ae ((ae_restrict_iff' hW).2 (Eventually.of_forall hconv))
+    _ ≤ eLpNorm (fun y => g y - m) p (volume.restrict W) +
+        eLpNorm (mollifierConv ε ((cube c s).indicator (fun y => g y - m))) p
+          (volume.restrict W) := eLpNorm_sub_le hp
+    _ ≤ eLpNorm (fun y => g y - m) p (volume.restrict (cube c s)) +
+        eLpNorm ((cube c s).indicator (fun y => g y - m)) p volume :=
+        add_le_add (eLpNorm_mono_measure _ (Measure.restrict_mono hWQ le_rfl))
+          ((eLpNorm_mono_measure _ Measure.restrict_le_self).trans
+            (eLpNorm_mollifierConv_le_of_one_le hε hhm hp))
+    _ = 2 * eLpNorm (fun y => g y - m) p (volume.restrict (cube c s)) := by
+        rw [eLpNorm_indicator_eq_eLpNorm_restrict hQm, two_mul]
 
 /-! ## Measurability of `g - ζ_ε ∗ g` -/
 
@@ -259,11 +289,10 @@ theorem aestronglyMeasurable_sub_mollifierConv {U : Set (Vec d)} (hU : IsOpen U)
 `z + 5 ε' □₀` contains the `ε`-ball around every point of the piece. -/
 theorem eLpNorm_sub_mollifierConv_le_lattice_cube {U : Set (Vec d)} (hU : IsOpen U) {ε : ℝ}
     (hε : 0 < ε) {p : ℝ≥0∞} (hp : 1 ≤ p) {g : Vec d → ℝ} (n : LatticeIndex d)
-    (hg : MemLp g p (volume.restrict (cube ((ε / 2) • latticeShift n) (5 * (ε / 2)))))
-    (hF : AEStronglyMeasurable (fun x => g x - mollifierConv ε g x) (volume.restrict U)) :
+    (hg : MemLp g p (volume.restrict (cube ((ε / 2) • latticeShift n) (5 * (ε / 2))))) :
     eLpNorm (fun x => g x - mollifierConv ε g x) p
         (volume.restrict (U ∩ cube ((ε / 2) • latticeShift n) (ε / 2))) ≤
-      ENNReal.ofReal (1 + (∫ y : Vec d, standardMollifierProfile y)⁻¹ * (5 / 2) ^ d) *
+      ENNReal.ofReal (2 : ℝ) *
         eLpNorm (fun x => g x - ⨍ y in cube ((ε / 2) • latticeShift n) (5 * (ε / 2)), g y) p
           (volume.restrict (cube ((ε / 2) • latticeShift n) (5 * (ε / 2)))) := by
   have hW : MeasurableSet (U ∩ cube ((ε / 2) • latticeShift n) (ε / 2)) :=
@@ -284,11 +313,8 @@ theorem eLpNorm_sub_mollifierConv_le_lattice_cube {U : Set (Vec d)} (hU : IsOpen
         ≤ |y i - x i| + |x i - ((ε / 2) • latticeShift n) i| := abs_sub_le _ _ _
       _ < ε + ε / 2 / 2 := add_lt_add h2 h1
       _ = 5 * (ε / 2) / 2 := by ring
-  have h := eLpNorm_sub_mollifierConv_le_of_cube hε (s := 5 * (ε / 2)) (by positivity) hp hW hWQ
-    hball hg (hF.mono_measure (Measure.restrict_mono Set.inter_subset_left le_rfl))
-  have hε' : ε ≠ 0 := hε.ne'
-  have hs : 5 * (ε / 2) / ε = 5 / 2 := by field_simp
-  rwa [hs] at h
+  rw [ENNReal.ofReal_ofNat]
+  exact eLpNorm_sub_mollifierConv_le_of_cube hε (s := 5 * (ε / 2)) hp hW hWQ hball hg
 
 /-! ## The first bound of Lemma 6.8 for one exponent -/
 
@@ -302,16 +328,12 @@ theorem exists_eLpNorm_sub_mollifierConv_le {α : ℝ} {p : ℝ≥0∞} (hp : 1 
       (α = 1 → HasWeakGradient (cubeThickening U (3 * ε)) g Dg) →
       eLpNorm (fun x => g x - mollifierConv ε g x) p (volume.restrict U) ≤
         ENNReal.ofReal (C * ε ^ α) * sobolevSeminorm α p (cubeThickening U (3 * ε)) g Dg := by
-  have hK0 : 0 < (∫ y : Vec d, standardMollifierProfile y)⁻¹ :=
-    inv_pos.2 integral_standardMollifierProfile_pos
-  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = (∫ y : Vec d, standardMollifierProfile y)⁻¹ := ⟨_, rfl⟩
-  rw [← hK] at hK0
-  have hA0 : 0 < 1 + K * (5 / 2 : ℝ) ^ d := by positivity
+  have hA0 : 0 < (2 : ℝ) := by norm_num
   by_cases hpt : p = ⊤
   · subst hpt
     obtain ⟨CP, hCP0, hCP⟩ := exists_eLpNorm_sub_setAverage_cube_le (d := d) (α := α) (p := ⊤)
       hp hα0 hα1
-    refine ⟨(1 + K * (5 / 2 : ℝ) ^ d) * CP * (5 / 2) ^ α, by positivity, ?_⟩
+    refine ⟨(2 : ℝ) * CP * (5 / 2) ^ α, by positivity, ?_⟩
     intro U hU hUb ε hε g Dg hg hDg
     have hδ : 0 < ε / 2 := half_pos hε
     have hFm := aestronglyMeasurable_sub_mollifierConv hU hUb hε hp hg
@@ -325,32 +347,31 @@ theorem exists_eLpNorm_sub_mollifierConv_le {α : ℝ} {p : ℝ≥0∞} (hp : 1 
     have hB : ∀ n : {n : LatticeIndex d // (ε / 2) • latticeShift n ∈ cubeThickening U (ε / 2)},
         eLpNorm (fun x => g x - mollifierConv ε g x) ⊤
             (volume.restrict (U ∩ cube ((ε / 2) • latticeShift n.1) (ε / 2))) ≤
-          ENNReal.ofReal ((1 + K * (5 / 2 : ℝ) ^ d) * CP * (5 / 2) ^ α * ε ^ α) *
+          ENNReal.ofReal ((2 : ℝ) * CP * (5 / 2) ^ α * ε ^ α) *
             sobolevSeminorm α ⊤ (cubeThickening U (3 * ε)) g Dg := by
       intro n
       have hgQ := hg.mono_measure (Measure.restrict_mono (hQV n) le_rfl)
-      have h1 := eLpNorm_sub_mollifierConv_le_lattice_cube hU hε hp n.1 hgQ hFm
-      rw [← hK] at h1
+      have h1 := eLpNorm_sub_mollifierConv_le_lattice_cube hU hε hp n.1 hgQ
       have h2 := hCP ((ε / 2) • latticeShift n.1) (5 * (ε / 2)) (by positivity) g Dg hgQ
         (fun h => (hDg h).mono (hQV n))
       have h3 := sobolevSeminorm_mono (α := α) (p := ⊤) (hQV n) g Dg
-      have hreal : (1 + K * (5 / 2 : ℝ) ^ d) * (CP * (5 * (ε / 2)) ^ α) =
-          (1 + K * (5 / 2 : ℝ) ^ d) * CP * (5 / 2) ^ α * ε ^ α := by
+      have hreal : (2 : ℝ) * (CP * (5 * (ε / 2)) ^ α) =
+          (2 : ℝ) * CP * (5 / 2) ^ α * ε ^ α := by
         rw [show 5 * (ε / 2) = 5 / 2 * ε by ring, Real.mul_rpow (by norm_num) hε.le]
         ring
       calc _ ≤ _ := h1
-        _ ≤ ENNReal.ofReal (1 + K * (5 / 2 : ℝ) ^ d) *
+        _ ≤ ENNReal.ofReal (2 : ℝ) *
             (ENNReal.ofReal (CP * (5 * (ε / 2)) ^ α) *
               sobolevSeminorm α ⊤ (cube ((ε / 2) • latticeShift n.1) (5 * (ε / 2))) g Dg) := by
           gcongr
-        _ ≤ ENNReal.ofReal (1 + K * (5 / 2 : ℝ) ^ d) *
+        _ ≤ ENNReal.ofReal (2 : ℝ) *
             (ENNReal.ofReal (CP * (5 * (ε / 2)) ^ α) *
               sobolevSeminorm α ⊤ (cubeThickening U (3 * ε)) g Dg) := by
           gcongr
         _ = _ := by
           rw [← mul_assoc, ← ENNReal.ofReal_mul hA0.le, hreal]
     have hae : ∀ᵐ x ∂(volume.restrict U), ‖g x - mollifierConv ε g x‖ₑ ≤
-        ENNReal.ofReal ((1 + K * (5 / 2 : ℝ) ^ d) * CP * (5 / 2) ^ α * ε ^ α) *
+        ENNReal.ofReal ((2 : ℝ) * CP * (5 / 2) ^ α * ε ^ α) *
           sobolevSeminorm α ⊤ (cubeThickening U (3 * ε)) g Dg := by
       refine Filter.Eventually.filter_mono (ae_mono (volume_restrict_le_sum_cubes hδ U)) ?_
       rw [Measure.ae_sum_eq, Filter.eventually_iSup]
@@ -368,7 +389,7 @@ theorem exists_eLpNorm_sub_mollifierConv_le {α : ℝ} {p : ℝ≥0∞} (hp : 1 
       hα0 hα1
     have hpt1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hpt hp
     have hpt0 : 0 < p.toReal := by linarith
-    refine ⟨(1 + K * (5 / 2 : ℝ) ^ d) * CT * (5 / 2) ^ α * 5 ^ d, by positivity, ?_⟩
+    refine ⟨(2 : ℝ) * CT * (5 / 2) ^ α * 5 ^ d, by positivity, ?_⟩
     intro U hU hUb ε hε g Dg hg hDg
     have hδ : 0 < ε / 2 := half_pos hε
     have hFm := aestronglyMeasurable_sub_mollifierConv hU hUb hε hp hg
@@ -382,15 +403,14 @@ theorem exists_eLpNorm_sub_mollifierConv_le {α : ℝ} {p : ℝ≥0∞} (hp : 1 
     have hper : ∀ n : {n : LatticeIndex d // (ε / 2) • latticeShift n ∈ cubeThickening U (ε / 2)},
         eLpNorm (fun x => g x - mollifierConv ε g x) p
             (volume.restrict (U ∩ cube ((ε / 2) • latticeShift n.1) (ε / 2))) ≤
-          ENNReal.ofReal (1 + K * (5 / 2 : ℝ) ^ d) *
+          ENNReal.ofReal (2 : ℝ) *
             eLpNorm (fun x => g x - ⨍ y in cube ((ε / 2) • latticeShift n.1) (5 * (ε / 2)), g y) p
               (volume.restrict (cube ((ε / 2) • latticeShift n.1) (5 * (ε / 2)))) := by
       intro n
-      have h := eLpNorm_sub_mollifierConv_le_lattice_cube hU hε hp n.1
-        (hg.mono_measure (Measure.restrict_mono (hQV n) le_rfl)) hFm
-      rwa [← hK] at h
+      exact eLpNorm_sub_mollifierConv_le_lattice_cube hU hε hp n.1
+        (hg.mono_measure (Measure.restrict_mono (hQV n) le_rfl))
     have hsum : eLpNorm (fun x => g x - mollifierConv ε g x) p (volume.restrict U) ^ p.toReal ≤
-        ENNReal.ofReal (1 + K * (5 / 2 : ℝ) ^ d) ^ p.toReal *
+        ENNReal.ofReal (2 : ℝ) ^ p.toReal *
           ∑' n : {n : LatticeIndex d // (ε / 2) • latticeShift n ∈ cubeThickening U (ε / 2)},
             eLpNorm (fun x => g x - ⨍ y in cube ((ε / 2) • latticeShift n.1) (5 * (ε / 2)), g y) p
               (volume.restrict (cube ((ε / 2) • latticeShift n.1) (5 * (ε / 2)))) ^ p.toReal := by
@@ -407,7 +427,7 @@ theorem exists_eLpNorm_sub_mollifierConv_le {α : ℝ} {p : ℝ≥0∞} (hp : 1 
             tsum_congr fun n => (eLpNorm_toReal_rpow_eq_lintegral hpt0
               (hFm.mono_measure (Measure.restrict_mono Set.inter_subset_left le_rfl))).symm
         _ ≤ ∑' n : {n : LatticeIndex d // (ε / 2) • latticeShift n ∈ cubeThickening U (ε / 2)},
-            (ENNReal.ofReal (1 + K * (5 / 2 : ℝ) ^ d) *
+            (ENNReal.ofReal (2 : ℝ) *
               eLpNorm (fun x => g x - ⨍ y in cube ((ε / 2) • latticeShift n.1) (5 * (ε / 2)), g y)
                 p (volume.restrict (cube ((ε / 2) • latticeShift n.1) (5 * (ε / 2))))) ^
               p.toReal :=
@@ -423,11 +443,11 @@ theorem exists_eLpNorm_sub_mollifierConv_le {α : ℝ} {p : ℝ≥0∞} (hp : 1 
     have hN : (1 : ℝ≥0∞) ≤ ((5 ^ d : ℕ) : ℝ≥0∞) :=
       Nat.one_le_cast.2 (Nat.one_le_pow _ _ (by norm_num))
     have hX : eLpNorm (fun x => g x - mollifierConv ε g x) p (volume.restrict U) ^ p.toReal ≤
-        ((5 ^ d : ℕ) : ℝ≥0∞) * (ENNReal.ofReal (1 + K * (5 / 2 : ℝ) ^ d) *
+        ((5 ^ d : ℕ) : ℝ≥0∞) * (ENNReal.ofReal (2 : ℝ) *
           ENNReal.ofReal (CT * (5 * (ε / 2)) ^ α) *
             sobolevSeminorm α p (cubeThickening U (3 * ε)) g Dg) ^ p.toReal := by
       calc _ ≤ _ := hsum
-        _ ≤ ENNReal.ofReal (1 + K * (5 / 2 : ℝ) ^ d) ^ p.toReal *
+        _ ≤ ENNReal.ofReal (2 : ℝ) ^ p.toReal *
             (ENNReal.ofReal ((CT * (5 * (ε / 2)) ^ α) ^ p.toReal) * ((5 ^ d : ℕ) : ℝ≥0∞) *
               sobolevSeminorm α p (cubeThickening U (3 * ε)) g Dg ^ p.toReal) := by
           gcongr
@@ -441,15 +461,15 @@ theorem exists_eLpNorm_sub_mollifierConv_le {α : ℝ} {p : ℝ≥0∞} (hp : 1 
       rw [← ENNReal.ofReal_natCast]
       push_cast
       rfl
-    have hreal : (5 : ℝ) ^ d * ((1 + K * (5 / 2 : ℝ) ^ d) * (CT * (5 * (ε / 2)) ^ α)) =
-        (1 + K * (5 / 2 : ℝ) ^ d) * CT * (5 / 2) ^ α * 5 ^ d * ε ^ α := by
+    have hreal : (5 : ℝ) ^ d * ((2 : ℝ) * (CT * (5 * (ε / 2)) ^ α)) =
+        (2 : ℝ) * CT * (5 / 2) ^ α * 5 ^ d * ε ^ α := by
       rw [show 5 * (ε / 2) = 5 / 2 * ε by ring, Real.mul_rpow (by norm_num) hε.le]
       ring
     calc _ ≤ _ := hfin
-      _ = (((5 ^ d : ℕ) : ℝ≥0∞) * (ENNReal.ofReal (1 + K * (5 / 2 : ℝ) ^ d) *
+      _ = (((5 ^ d : ℕ) : ℝ≥0∞) * (ENNReal.ofReal (2 : ℝ) *
           ENNReal.ofReal (CT * (5 * (ε / 2)) ^ α))) *
             sobolevSeminorm α p (cubeThickening U (3 * ε)) g Dg := by ring
-      _ = ENNReal.ofReal ((5 : ℝ) ^ d * ((1 + K * (5 / 2 : ℝ) ^ d) * (CT * (5 * (ε / 2)) ^ α))) *
+      _ = ENNReal.ofReal ((5 : ℝ) ^ d * ((2 : ℝ) * (CT * (5 * (ε / 2)) ^ α))) *
             sobolevSeminorm α p (cubeThickening U (3 * ε)) g Dg := by
         rw [hNr, ← ENNReal.ofReal_mul hA0.le, ← ENNReal.ofReal_mul (by positivity)]
       _ = _ := by rw [hreal]
