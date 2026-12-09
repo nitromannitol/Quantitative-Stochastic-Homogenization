@@ -144,29 +144,51 @@ theorem tsupport_latticePartition_subset {r : ℝ} (hr : 0 < r) :
     simp only [Pi.zero_apply, sub_zero]
     linarith
 
+/-- The lattice translates of `ψ` in coordinates: `ψ(x − rk) = ∏_i latticeBump (x_i / r − k_i)`. -/
+theorem latticePartition_sub_latticeShift {r : ℝ} (hr : r ≠ 0) (x : Vec d) (k : LatticeIndex d) :
+    latticePartition r (x - r • latticeShift k) = ∏ i, latticeBump (x i / r - k i) := by
+  unfold latticePartition latticeShift
+  refine Finset.prod_congr rfl fun i _ => ?_
+  congr 1
+  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  field_simp
+
+/-- The lattice points `k` with `ψ(x − rk) ≠ 0` lie in the window of `x / r`. -/
+def latticeWindowVec (r : ℝ) (x : Vec d) : Finset (LatticeIndex d) :=
+  Fintype.piFinset fun i => latticeWindow (x i / r)
+
+theorem latticePartition_sub_eq_zero {r : ℝ} (hr : r ≠ 0) {x : Vec d} {k : LatticeIndex d}
+    (hk : k ∉ latticeWindowVec r x) : latticePartition r (x - r • latticeShift k) = 0 := by
+  rw [latticeWindowVec, Fintype.mem_piFinset] at hk
+  push Not at hk
+  obtain ⟨i, hi⟩ := hk
+  rw [latticePartition_sub_latticeShift hr]
+  exact Finset.prod_eq_zero (Finset.mem_univ i) (latticeBump_eq_zero_of_not_mem hi)
+
+/-- A lattice point of the window of `x / r` is within `3r` of `x` in every coordinate. -/
+theorem abs_sub_lt_of_mem_latticeWindowVec {r : ℝ} (hr : 0 < r) {x : Vec d} {k : LatticeIndex d}
+    (hk : k ∈ latticeWindowVec r x) (i : Fin d) : |x i - r * k i| < 3 * r := by
+  rw [latticeWindowVec, Fintype.mem_piFinset] at hk
+  obtain ⟨j, hj, hjk⟩ := Finset.mem_image.1 (hk i)
+  have hj5 := Finset.mem_range.1 hj
+  have h1 := Int.floor_le (x i / r)
+  have h2 := Int.lt_floor_add_one (x i / r)
+  have hkr : (k i : ℝ) = ⌊x i / r⌋ - 2 + j := by rw [← hjk]; push_cast; ring
+  have hj' : (j : ℝ) ≤ 4 := by exact_mod_cast Nat.lt_succ_iff.1 hj5
+  have hx : x i = r * (x i / r) := by field_simp
+  rw [abs_lt]
+  constructor <;> nlinarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
+
 /-- **`∑_{z ∈ rℤ^d} ψ(x − z) = 1`**, with a sum over `ℤ^d` (finitely many nonzero terms). -/
 theorem hasSum_latticePartition {r : ℝ} (hr : 0 < r) (x : Vec d) :
     HasSum (fun k : LatticeIndex d => latticePartition r (x - r • latticeShift k)) 1 := by
-  have hterm : ∀ k : LatticeIndex d, latticePartition r (x - r • latticeShift k) =
-      ∏ i, latticeBump (x i / r - k i) := by
-    intro k
-    unfold latticePartition latticeShift
-    refine Finset.prod_congr rfl fun i _ => ?_
-    congr 1
-    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    field_simp
-  simp_rw [hterm]
-  have hsum : ∑ k ∈ Fintype.piFinset (fun i => latticeWindow (x i / r)),
-      ∏ i, latticeBump (x i / r - k i) = 1 := by
-    rw [← Finset.prod_univ_sum (fun i => latticeWindow (x i / r))
+  have hsum : ∑ k ∈ latticeWindowVec r x, latticePartition r (x - r • latticeShift k) = 1 := by
+    simp_rw [latticePartition_sub_latticeShift hr.ne']
+    rw [latticeWindowVec, ← Finset.prod_univ_sum (fun i => latticeWindow (x i / r))
       (fun i (k : ℤ) => latticeBump (x i / r - k))]
     exact Finset.prod_eq_one fun i _ => sum_latticeWindow_latticeBump _
   rw [← hsum]
-  refine hasSum_sum_of_ne_finset_zero fun k hk => ?_
-  rw [Fintype.mem_piFinset] at hk
-  push Not at hk
-  obtain ⟨i, hi⟩ := hk
-  exact Finset.prod_eq_zero (Finset.mem_univ i) (latticeBump_eq_zero_of_not_mem hi)
+  exact hasSum_sum_of_ne_finset_zero fun k hk => latticePartition_sub_eq_zero hr.ne' hk
 
 /-! ## The cutoff `ζ` -/
 
