@@ -25,14 +25,18 @@ Section 7.1, proof of Lemma 7.6: the estimate (7.27) and its consequences (7.23)
   `t⁻¹ ‖w - (w)_{B_t(y)}‖_{L̲²(B_t(y))} ≤ C M_ρ(1_{B_1}|∇w|^{2_*})(y)^{1/2_*}` for `B_t(y) ⊆ B_1` and
   `ρ(y) ≤ 8t`, which covers every radius `t ∈ [ρ(y) ∧ 1/8, 1/8]` of `f(y)` when `ρ(y) ≤ 1` (for
   `t ≤ ρ(y)` the average over `B_t(y)` is compared with the radius `ρ(y)`,
-  `average_ball_le_mul_coarsenedMaximalFunction`). Pointwise for `f`:
+  `average_ball_le_mul_coarsenedMaximalFunction`). Pointwise for the oscillation parts
+  `f_u - ‖∇u‖_{L̲²(B_1)}` and `f_v - ‖∇v‖_{L̲²(B_1)}` of `f` (the maxima over the radii):
   `exists_ofReal_abs_lemma76F_sub_le`,
-  `|f_u(y) - f_v(y)| ≤ C M_ρ(1_{B_1}|∇u - ∇v|^{2_*})(y)^{1/2_*} + ‖∇u - ∇v‖_{L̲²(B_1)}` for
-  `y ∈ B_{7/8}`, `ρ(y) ≤ 1` (the triangle inequality, then (7.27)).
+  `|(f_u(y) - ‖∇u‖_{L̲²(B_1)}) - (f_v(y) - ‖∇v‖_{L̲²(B_1)})| ≤ C M_ρ(1_{B_1}|∇u - ∇v|^{2_*})(y)^{1/2_*}`
+  for `y ∈ B_{7/8}`, `ρ(y) ≤ 1` (the printed triangle inequality on the oscillations, then (7.27)).
+  The approximation `f_{x,r}` of the book is the oscillation part of `f_{v_r}` plus the additive term
+  `‖∇u‖_{L̲²(B_1)}` of `u` (`Lemma76Replacement.lean`), so this is the bound of `f - f_{x,r}`.
 * The display after (7.27): `M_ρ ≤ M` (`coarsenedMaximalFunction_le_maximalFunction`) and the
   strong `(2/2_*, 2/2_*)` estimate of Lemma D.4 (`lintegral_maximalFunction_rpow_le`), giving the
   `L²` bound `exists_eLpMeanNormOn_two_le_of_maximal`; with it, (7.23) in `L̲²`:
-  `exists_eLpMeanNormOn_lemma76F_sub_le`, for any two `u, v ∈ H¹(B_1)` on a ball where `ρ ≤ 1`;
+  `exists_eLpMeanNormOn_lemma76F_sub_le`, for the oscillation parts of any two `u, v ∈ H¹(B_1)` on a
+  ball where `ρ ≤ 1`;
   with `v = v_r` of Step 3 and the energy bound (7.24) this is (7.23).
 * The uniform bound (the bound of Step 6, a filled gap: the book uses `f ∈ L²(B_1)` without
   comment): `eLpMeanNormOn_lemma76F_le`, `‖f‖_{L̲²(B_R(z))} ≤ C R^{-d/2} ‖∇u‖_{L̲²(B_1)}` for
@@ -756,18 +760,19 @@ theorem scaledOscillation_sub_le {u w : Vec d → ℝ} {y : Vec d} {t : ℝ} (ht
   exact mul_le_mul_of_nonneg_left (scalarRms_sub_le (hu.sub (memLp_const _))
     (hw.sub (memLp_const _))) (inv_nonneg.2 ht.le)
 
-/-- **(7.27), pointwise** (AKM 17788-17800; the triangle inequality, then (7.27) for
-`w = u - v`): for `u, v ∈ H¹(B_1)` and `y ∈ B_{7/8}` with `0 < ρ(y) ≤ 1`,
-`|f_u(y) - f_v(y)| ≤ C M_ρ(1_{B_1}|∇u - ∇v|^{2_*})(y)^{1/2_*} + ‖∇u - ∇v‖_{L̲²(B_1)}`,
+/-- **(7.27), pointwise** (AKM 17784-17800; the triangle inequality on the oscillations, then
+(7.27) for `w = u - v`): for `u, v ∈ H¹(B_1)` and `y ∈ B_{7/8}` with `0 < ρ(y) ≤ 1`, the oscillation
+parts `f_u - ‖∇u‖_{L̲²(B_1)}` and `f_v - ‖∇v‖_{L̲²(B_1)}` of `f` (the maxima over the radii) satisfy
+`|(f_u(y) - ‖∇u‖_{L̲²(B_1)}) - (f_v(y) - ‖∇v‖_{L̲²(B_1)})| ≤ C M_ρ(1_{B_1}|∇u - ∇v|^{2_*})(y)^{1/2_*}`,
 `C = C(d)`. -/
 theorem exists_ofReal_abs_lemma76F_sub_le (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (ρ : Vec d → ℝ) (u v : Vec d → ℝ) (g gv : Vec d → Vec d),
       H1 (ball (0 : Vec d) 1) u g → H1 (ball (0 : Vec d) 1) v gv →
       ∀ y : Vec d, euclideanNorm y < 7 / 8 → 0 < ρ y → ρ y ≤ 1 →
-        ENNReal.ofReal |lemma76F ρ u g y - lemma76F ρ v gv y| ≤
+        ENNReal.ofReal |(lemma76F ρ u g y - vectorRms volume (ball 0 1) g) -
+            (lemma76F ρ v gv y - vectorRms volume (ball 0 1) gv)| ≤
           ENNReal.ofReal C * coarsenedMaximalFunction ρ (indicatorNormRpow (lowerSobolevExponent d)
-            (fun z => g z - gv z)) y ^ (1 / lowerSobolevExponent d) +
-          ENNReal.ofReal (vectorRms volume (ball 0 1) (fun z => g z - gv z)) := by
+            (fun z => g z - gv z)) y ^ (1 / lowerSobolevExponent d) := by
   obtain ⟨C, hC, hosc⟩ := exists_ofReal_scaledOscillation_le_coarsenedMaximalFunction hd
   refine ⟨C, hC, fun ρ u v g gv hu hv y hy hρ hρ1 => ?_⟩
   have hw := hu.sub hv
@@ -775,21 +780,7 @@ theorem exists_ofReal_abs_lemma76F_sub_le (hd : 1 ≤ d) :
     (indicatorNormRpow (lowerSobolevExponent d) (fun z => g z - gv z)) y ^
       (1 / lowerSobolevExponent d) with hBdef
   by_cases hB : B = ⊤
-  · rw [hB, top_add]; exact le_top
-  set W := vectorRms volume (ball (0 : Vec d) 1) (fun z => g z - gv z) with hWdef
-  have hB10 : volume (ball (0 : Vec d) 1) ≠ 0 := volume_ball_ne_zero' 0 one_pos
-  have hB1t := volume_ball_ne_top' (0 : Vec d) 1
-  have hVg : vectorRms volume (ball 0 1) g ≤ vectorRms volume (ball 0 1) gv + W := by
-    have h := TwoScale.vectorRms_le_sub_add hB10 hB1t (G := g) (H := fun z => g z - gv z)
-      (fun i => hu.2.1.eval i) (fun i => hw.2.1.eval i)
-    rw [show (fun z => g z - (g z - gv z)) = gv from funext fun z => sub_sub_cancel _ _, ← hWdef] at h
-    linarith
-  have hVgv : vectorRms volume (ball 0 1) gv ≤ vectorRms volume (ball 0 1) g + W := by
-    have h := TwoScale.vectorRms_le_sub_add hB10 hB1t (G := gv) (H := fun z => gv z - g z)
-      (fun i => hv.2.1.eval i) (fun i => (hv.sub hu).2.1.eval i)
-    rw [show (fun z => gv z - (gv z - g z)) = g from funext fun z => sub_sub_cancel _ _,
-      Lemma415Iteration.vectorRms_sub_comm, ← hWdef] at h
-    linarith
+  · rw [hB]; exact le_top
   -- the three oscillations on a ball of the range
   have hrange : ∀ t, min (ρ y) (1 / 8) ≤ t → t ≤ 1 / 8 →
       0 < t ∧ MemLp u 2 (volume.restrict (ball y t)) ∧ MemLp v 2 (volume.restrict (ball y t)) ∧
@@ -808,7 +799,9 @@ theorem exists_ofReal_abs_lemma76F_sub_le (hd : 1 ≤ d) :
       Measure.restrict_mono hsub le_rfl
     exact ⟨ht, hu.1.mono_measure hmono, hv.1.mono_measure hmono, hw.1.mono_measure hmono,
       (ENNReal.ofReal_le_iff_le_toReal hB).1 (hosc ρ _ _ hw y t ht hρt hsub)⟩
-  have h1 : lemma76F ρ u g y ≤ lemma76F ρ v gv y + B.toReal + W := by
+  -- the triangle inequality on the oscillations, in both directions
+  have h1 : lemma76F ρ u g y - vectorRms volume (ball 0 1) g ≤
+      lemma76F ρ v gv y - vectorRms volume (ball 0 1) gv + B.toReal := by
     have h := lemma76F_le_of_forall (ρ := ρ) (u := u) (g := g) (x := y)
       (c := lemma76F ρ v gv y - vectorRms volume (ball 0 1) gv + B.toReal) fun t ht1 ht2 => by
         obtain ⟨ht, hut, hvt, hwt, hb⟩ := hrange t ht1 ht2
@@ -817,7 +810,8 @@ theorem exists_ofReal_abs_lemma76F_sub_le (hd : 1 ≤ d) :
         have := scaledOscillation_add_le_lemma76F hv hy hρ ht1 ht2
         linarith
     linarith
-  have h2 : lemma76F ρ v gv y ≤ lemma76F ρ u g y + B.toReal + W := by
+  have h2 : lemma76F ρ v gv y - vectorRms volume (ball 0 1) gv ≤
+      lemma76F ρ u g y - vectorRms volume (ball 0 1) g + B.toReal := by
     have h := lemma76F_le_of_forall (ρ := ρ) (u := v) (g := gv) (x := y)
       (c := lemma76F ρ u g y - vectorRms volume (ball 0 1) g + B.toReal) fun t ht1 ht2 => by
         obtain ⟨ht, hut, hvt, hwt, hb⟩ := hrange t ht1 ht2
@@ -826,50 +820,50 @@ theorem exists_ofReal_abs_lemma76F_sub_le (hd : 1 ≤ d) :
         have := scaledOscillation_add_le_lemma76F hu hy hρ ht1 ht2
         linarith
     linarith
-  calc ENNReal.ofReal |lemma76F ρ u g y - lemma76F ρ v gv y|
-      ≤ ENNReal.ofReal (B.toReal + W) :=
+  calc ENNReal.ofReal |(lemma76F ρ u g y - vectorRms volume (ball 0 1) g) -
+        (lemma76F ρ v gv y - vectorRms volume (ball 0 1) gv)|
+      ≤ ENNReal.ofReal B.toReal :=
         ENNReal.ofReal_le_ofReal (abs_sub_le_iff.2 ⟨by linarith, by linarith⟩)
-    _ ≤ ENNReal.ofReal B.toReal + ENNReal.ofReal W := ENNReal.ofReal_add_le
-    _ = B + ENNReal.ofReal W := by rw [ENNReal.ofReal_toReal hB]
+    _ = B := ENNReal.ofReal_toReal hB
 
 /-- **(7.23)** (AKM 17801-17821): (7.27), `M_ρ ≤ M` and the strong `(2/2_*, 2/2_*)` estimate of
 Lemma D.4. For `u, v ∈ H¹(B_1)`, a positive 2-Lipschitz `ρ` and a ball `B_R(z) ⊆ B_{7/8}` on which
-`ρ ≤ 1`,
-`‖f_u - f_v‖_{L̲²(B_R(z))} ≤ C |B_R|^{-1/2} ‖∇u - ∇v‖_{L²(B_1)} + C ‖∇u - ∇v‖_{L̲²(B_1)}`, `C = C(d)`. -/
+`ρ ≤ 1`, the oscillation parts of `f_u` and `f_v` satisfy
+`‖(f_u - ‖∇u‖_{L̲²(B_1)}) - (f_v - ‖∇v‖_{L̲²(B_1)})‖_{L̲²(B_R(z))} ≤ C |B_R|^{-1/2} ‖∇u - ∇v‖_{L²(B_1)}`,
+`C = C(d)`. -/
 theorem exists_eLpMeanNormOn_lemma76F_sub_le (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (ρ : Vec d → ℝ) (u v : Vec d → ℝ) (g gv : Vec d → Vec d), (∀ x, 0 < ρ x) →
       (∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) →
       H1 (ball (0 : Vec d) 1) u g → H1 (ball (0 : Vec d) 1) v gv →
       ∀ (z : Vec d) (R : ℝ), 0 < R → ball z R ⊆ ball (0 : Vec d) (7 / 8) →
         (∀ y ∈ ball z R, ρ y ≤ 1) →
-        PDE.eLpMeanNormOn (ball z R) 2 (fun y => lemma76F ρ u g y - lemma76F ρ v gv y) ≤
-          ENNReal.ofReal (C * (Real.sqrt ((volume.real (ball z R))⁻¹ *
-            ∫ y in ball (0 : Vec d) 1, euclideanSq (g y - gv y)) +
-              vectorRms volume (ball 0 1) (fun y => g y - gv y))) := by
+        PDE.eLpMeanNormOn (ball z R) 2 (fun y => (lemma76F ρ u g y -
+            vectorRms volume (ball 0 1) g) - (lemma76F ρ v gv y - vectorRms volume (ball 0 1) gv)) ≤
+          ENNReal.ofReal (C * Real.sqrt ((volume.real (ball z R))⁻¹ *
+            ∫ y in ball (0 : Vec d) 1, euclideanSq (g y - gv y))) := by
   obtain ⟨C1, hC1, hpt⟩ := exists_ofReal_abs_lemma76F_sub_le hd
   obtain ⟨C2, hC2, hL2⟩ := exists_eLpMeanNormOn_two_le_of_maximal (d := d)
-  refine ⟨C2 * (C1 + 1), by positivity,
+  refine ⟨C2 * C1, by positivity,
     fun ρ u v g gv hρpos hρ hu hv z R hR hsub hρ1 => ?_⟩
   have hmono : volume.restrict (ball z R) ≤ volume.restrict (ball (0 : Vec d) (7 / 8)) :=
     Measure.restrict_mono hsub le_rfl
-  have hmeas : AEStronglyMeasurable (fun y => lemma76F ρ u g y - lemma76F ρ v gv y)
+  have hmeas : AEStronglyMeasurable (fun y => (lemma76F ρ u g y -
+      vectorRms volume (ball 0 1) g) - (lemma76F ρ v gv y - vectorRms volume (ball 0 1) gv))
       (volume.restrict (ball z R)) :=
-    ((lemma76F_aestronglyMeasurable hρpos hρ hu).sub
-      (lemma76F_aestronglyMeasurable hρpos hρ hv)).mono_measure hmono
-  set W := vectorRms volume (ball (0 : Vec d) 1) (fun y => g y - gv y)
-  have h := hL2 (fun y => g y - gv y) (hu.2.1.sub hv.2.1) (ball z R) _ C1 W
+    (((lemma76F_aestronglyMeasurable hρpos hρ hu).sub aestronglyMeasurable_const).sub
+      ((lemma76F_aestronglyMeasurable hρpos hρ hv).sub aestronglyMeasurable_const)).mono_measure
+      hmono
+  have h := hL2 (fun y => g y - gv y) (hu.2.1.sub hv.2.1) (ball z R) _ C1 0
     (measurableSet_ball' z R) (volume_ball_ne_zero' z hR) (volume_ball_ne_top' z R) hC1.le
-    (vectorRms_nonneg _ _) hmeas (fun y hy =>
+    le_rfl hmeas (fun y hy => by
       -- (7.27), then `M_ρ ≤ M` before Lemma D.4
-      (hpt ρ u v g gv hu hv y (euclideanNorm_lt_of_mem_ball_zero (hsub hy)) (hρpos y)
-        (hρ1 y hy)).trans (add_le_add (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow
+      rw [ENNReal.ofReal_zero, add_zero]
+      exact (hpt ρ u v g gv hu hv y (euclideanNorm_lt_of_mem_ball_zero (hsub hy)) (hρpos y)
+        (hρ1 y hy)).trans (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow
           (coarsenedMaximalFunction_le_maximalFunction _ (hρpos y).le)
           (div_nonneg zero_le_one (lt_of_lt_of_le one_pos
-            (one_le_lowerSobolevExponent d)).le))) le_rfl))
-  refine h.trans (ENNReal.ofReal_le_ofReal ?_)
-  have hs := Real.sqrt_nonneg ((volume.real (ball z R))⁻¹ *
-    ∫ y in ball (0 : Vec d) 1, euclideanSq (g y - gv y))
-  have hW : 0 ≤ W := vectorRms_nonneg _ _
-  nlinarith [mul_nonneg hC2.le hs, mul_nonneg hC2.le hW, mul_nonneg (mul_nonneg hC2.le hC1.le) hs]
+            (one_le_lowerSobolevExponent d)).le))))
+  refine h.trans (le_of_eq ?_)
+  rw [add_zero, mul_assoc]
 
 end QSH

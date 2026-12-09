@@ -2920,13 +2920,17 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   `d = 1`, outside the book; for `d = 2` the convex Sobolev–Poincaré inequality with exponent `3/2` into `L̲⁶`, then Hölder);
   (7.27) with the coarsened maximal function `M_ρ(1_{B_1}|∇w|^{2_*})` as printed, for every radius of `f(y)` when `ρ(y) ≤ 1`
   (radii `t ≤ ρ(y)` by the comparison of averages with the radius `ρ(y)`, factor `8^d`); then `M_ρ ≤ M` and the strong `(2/2_*)`
-  estimate of Lemma D.4, as in the display after (7.27); (7.23) for any two `u, v ∈ H¹(B_1)`, pointwise and in `L̲²`, on balls
-  where `ρ ≤ 1` (in Step 5, `ρ < 6r ≤ 3/4` on `B_r(x)`). The uniform bound (a filled gap: the book uses `f ∈ L²(B_1)` without
+  estimate of Lemma D.4, as in the display after (7.27); Step 5 is the printed triangle inequality on the oscillations only
+  (`f_{x,r}` as printed carries the additive term of `u`, which cancels in `f − f_{x,r}`), so (7.23) is stated for the oscillation
+  parts `f_u − ‖∇u‖_{L̲²(B_1)}`, `f_v − ‖∇v‖_{L̲²(B_1)}` of any two `u, v ∈ H¹(B_1)`, pointwise and in `L̲²`, on balls where `ρ ≤ 1`
+  (in Step 5, `ρ < 6r ≤ 3/4` on `B_r(x)`). The uniform bound (a filled gap: the book uses `f ∈ L²(B_1)` without
   comment) is `‖f‖_{L̲²(B_R(z))} ≤ C R^{-d/2} ‖∇u‖_{L̲²(B_1)}`, with no term in `F`, from the oscillation bound with the plain
   maximal function (there `ρ` is not bounded).
 - **Lemma 7.6, Steps 3-4** (`Ch07/Sec01/Lemma76Replacement.lean`): the replacement `v_r = u + w` with `w ∈ H¹₀(B_{2r}(x))` and
-  the energy bound (7.24) with constant `1`; (7.25) with `g = (M_ρ(1_{B_1}|F|²))^{1/2}`; (7.22); and the approximations `f_{x,r}` in
-  the form of the hypotheses of Lemma 7.2 (`exists_lemma76_approximation`, with no `δ`-term in (7.7)). Filled gap (not an
+  the energy bound (7.24) with constant `1`; (7.25) with `g = (M_ρ(1_{B_1}|F|²))^{1/2}`; `f_{x,r}` as printed (AKM 17720-17724):
+  the maximum over the radii of the oscillations of `v_r` plus the additive term `‖∇u‖_{L̲²(B_1)}` of `u`; (7.22), with the additive
+  term bounded by `‖∇u‖_{L̲²(B_1)} ≤ inf f`; and the approximations `f_{x,r}` in the form of the hypotheses of Lemma 7.2
+  (`exists_lemma76_approximation`, with no `δ`-term in (7.7)). Filled gap (not an
   erratum, lc-coord, 8 Dec): in Step 4 the radii `t ≥ r` are compared with `B_{t+7r}(z)`: since `ρ(z) < 8r` for
   `z ∈ B_{2r}(x)`, this is the smallest radius `t + kr` that lies in the range of `f(z)` for every such `z` (the print's
   `t + 2r` need not).
