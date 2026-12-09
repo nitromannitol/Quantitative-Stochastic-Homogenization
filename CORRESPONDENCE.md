@@ -1180,7 +1180,9 @@ Proofs so far:
   `‖Φ_{ε₂} * f − Φ_{ε₁} * f‖₂ ≤ 2‖f‖₂` bounds the second term
   (`exists_eLpNorm_heatHessianWindow_smallTime_ball_le`,
   `Ch06/Sec01/HeatFormulaSmallTimeBound.lean`). The bound is on all of `ℝ^d`, without the
-  `B3` localization and its residual `R`.
+  `B3` localization and its residual `R`: difference of form (ra77 F1, lc-chk3 9 Dec,
+  coord-check-ra77-F1.md; the print's own proof of (6.12) uses the multiplier on `ℝ^d`, and
+  nothing after Step 2 uses `R` or `B3`), no longer rework pending.
 - Lemma 6.1, (6.9). For `d ≥ 2`, `Λ > 1`, and `0 < s < 2`,
   `QSH.exists_fluxCorrector_gradient_gaussian_decay` bounds the Euclidean norm of the
   radius-`r` Gaussian convolution of each entry gradient by `O_s(C r^{-d/2})`. The
@@ -1197,8 +1199,10 @@ Proofs so far:
   `O_{2+δ}(C₂ t^(-5/4))`. The exponent improvement `δ` precedes `s`, and the
   constants precede the law and the unit slope. Each spatial Hessian integrand is
   almost surely integrable.
-  The energy estimate at exponent `2 + ε` and scale `t⁻¹` is combined with
-  the sharp scalar decay using the geometric mean, then the coordinates are summed.
+  The `O_s` branch is Theorem 4.24 at `α = m = d` for every `t ≥ 1`, as printed.
+  The `O_{2+δ}` branch combines the energy estimate at exponent `2 + ε` and scale `t⁻¹`
+  with the sharp scalar decay using the geometric mean, then the coordinates are summed;
+  rework pending (it waits for Theorem 4.24 at `α = 1/2`), see DEVIATIONS.md.
 - Lemma 6.1 at unit ellipticity. For `d ≥ 2` and `Λ = 1`, each coefficient is
   the identity and the gradients of the supplied first-order and heat-selected flux
   correctors vanish almost everywhere. The normalized unit-ball bound (6.8) and

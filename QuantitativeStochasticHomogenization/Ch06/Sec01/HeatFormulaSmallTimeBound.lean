@@ -10,6 +10,10 @@ This is the near part of Step 2 of Lemma 6.1 in Armstrong, Kuusi and Mourrat, *Q
 Stochastic Homogenization and Large-Scale Regularity*. With `f₁ = 1_{B_{ρ+1}} f`, the window
 `∫_{ε₁}^{ε₂} ∂ᵢ∂ⱼΦ_t * f₁ dt` is `∂ᵢ∂ⱼG * (Φ_{ε₂} − Φ_{ε₁}) * f₁`, bounded in `L²` by Plancherel's
 formula as in (6.12) (`eLpNorm_heatHessianWindow_le`), and `‖Φ_{ε₂} * f₁ − Φ_{ε₁} * f₁‖₂ ≤ 2‖f₁‖₂`.
+
+Difference of form (lc-chk3, ra77 F1): the print's Green representation on `B3` with principal values and the
+boundary residual `R` (AKM 15460-15548) is made on `ℝ^d`, where `R ≡ 0`, with the whole-space Fourier multiplier of the
+print's own proof of (6.12).
 -/
 
 open MeasureTheory Set Filter
