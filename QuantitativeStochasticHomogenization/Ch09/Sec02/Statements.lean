@@ -74,8 +74,9 @@ def firstMomentHeatKernel (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (t :
   homogenizedHeatKernel A t (x - y) -
     dot (greenFirstMoment G t y) (gradient (homogenizedHeatKernel A t) (x - y))
 
-/-- **`(φ ∗ Φ(t, ·))(y)`**: the standard heat flow of `φ` at time `t`, evaluated at `y`. -/
-def heatAverage (φ : Vec d → ℝ) (t : ℝ) (y : Vec d) : ℝ :=
+/-- **`(φ ∗ Φ(t, ·))(y)`**: the standard heat flow of `φ` at time `t`, evaluated at `y` (named apart from
+`QSH.heatAverage` of Chapter 4, which has the arguments in another order). -/
+def correctorHeatAverage (φ : Vec d → ℝ) (t : ℝ) (y : Vec d) : ℝ :=
   ∫ z, φ z * euclideanHeatKernel t (y - z)
 
 /-- **The two-scale expansion `K` of `Q`**, (9.59), AKM.txt 23084–23088:
@@ -84,7 +85,7 @@ with the potentials `φ k = φ_{e_k}` of the coefficient field. -/
 def twoScaleFirstMoment (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (φ : Fin d → Vec d → ℝ)
     (t : ℝ) (x y : Vec d) : ℝ :=
   firstMomentHeatKernel A G t x y +
-    ∑ k : Fin d, (φ k x - heatAverage (φ k) t y) *
+    ∑ k : Fin d, (φ k x - correctorHeatAverage (φ k) t y) *
       coordinateDerivative k (fun x' => firstMomentHeatKernel A G t x' y) x
 
 /-- **The spatial gradient `∇ₓK(t, x, y)`** of the two-scale expansion (9.59), by the product rule,
@@ -95,7 +96,7 @@ def twoScaleFirstMomentGrad (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (�
   gradient (fun x' => firstMomentHeatKernel A G t x' y) x +
     ∑ k : Fin d,
       (coordinateDerivative k (fun x' => firstMomentHeatKernel A G t x' y) x • Dφ k x +
-        (φ k x - heatAverage (φ k) t y) •
+        (φ k x - correctorHeatAverage (φ k) t y) •
           gradient (coordinateDerivative k (fun x' => firstMomentHeatKernel A G t x' y)) x)
 
 /-- **The Frobenius norm of the Hessian** `|∇²f(x)| = (∑_{i,j} (∂_i ∂_j f(x))²)^{1/2}`. -/
