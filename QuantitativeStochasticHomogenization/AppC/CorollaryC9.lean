@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.AppC.GlobalReverseHolderDual
 import QuantitativeStochasticHomogenization.AppC.ReverseHolderCoverDual
 import QuantitativeStochasticHomogenization.AppC.LipschitzBoundaryDensity
+import QuantitativeStochasticHomogenization.AppC.GlobalReverseHolderKappa
 
 /-!
 # Corollary C.9: the global representer of `h` and the restricted dual norm
@@ -248,20 +249,16 @@ theorem corollary_C_9 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d
   have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hU.2.1.nonempty).ne'
   obtain ⟨R, hR, hUR⟩ := exists_ball_zero_subset_of_isBounded hUb
   have hUt : volume U ≠ ⊤ := ((isBounded_ball (0 : Vec d) R).subset hUR).measure_lt_top.ne
-  obtain ⟨C₁, hC₁, hlarge⟩ := corollary_C_9_large_radius hd hΛ hUo hU0 hR hUR
-  have hR₀ : 0 < 5 * R := by linarith
-  obtain ⟨c, hc, hc1, hden⟩ := hasBoundaryDensity_of_isLipschitzDomain hU hUb (5 * R)
-  obtain ⟨K, hK, h8⟩ := reverseHolder_eighth_global_dual hd hΛ hUo hc hc1 hden
-  set M : ℝ := 2 ^ d * 2 ^ d / c with hMdef
-  have h2d : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ (by norm_num)
-  have hM2 : (2 : ℝ) ^ d ≤ M := by
-    rw [hMdef, le_div_iff₀ hc]
-    nlinarith
-  have hM0 : 0 ≤ M := le_trans (by positivity) hM2
+  obtain ⟨K, hK, h8⟩ := reverseHolder_eighth_lipschitz_dual hd hΛ hU hUb
+  have hκ : kappaConstant U ≠ ⊤ := (kappaConstant_lt_top_of_isLipschitzDomain hd0 hU hUb).ne
+  set k := (kappaConstant U).toReal + 1 with hkdef
+  have hk0 : 0 < k := by rw [hkdef]; linarith [ENNReal.toReal_nonneg (a := kappaConstant U)]
+  set M : ℝ := k ^ 2 + 2 ^ d with hMdef
+  have hM2 : (2 : ℝ) ^ d ≤ M := by rw [hMdef]; nlinarith
   have hq1 : (1 : ℝ) ≤ 2 * d / (d + 2) := by
     rw [le_div_iff₀ (by linarith)]
     linarith
-  refine ⟨max C₁ (10 ^ d * M * K), lt_max_of_lt_left hC₁, ?_⟩
+  refine ⟨10 ^ d * M * K, by positivity, ?_⟩
   intro a u g h hu hfin hdiv z hz r hr
   obtain ⟨H, hHm, hrep⟩ :=
     exists_representer_of_negativeSobolevNorm_ne_top hd0 hUo hU0 hR hUR h hfin
@@ -273,76 +270,56 @@ theorem corollary_C_9 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d
       negativeSobolevNorm 2 V (h ∘ₗ restrictTests hVU) =
         negativeSobolevOneNorm 2 V (fun _ => 0) H :=
     fun V hVU => negativeSobolevNorm_restrict_eq hVU hUm h hrep 2
-  have hz0 : euclideanNorm (z - 0) < R := hUR hz
-  have h0 : euclideanNorm (z - z) = 0 := by simp [euclideanNorm, euclideanSq, dot]
   set P := ENNReal.ofReal (2 * d / (d + 2)) with hPdef
-  by_cases hsub : U ⊆ ball z (r / 2)
-  · have hlg := hlarge a u g h hu hfin hdiv z r hsub
-    have hVU : ball z r ∩ U = U := inter_eq_right.mpr (hsub.trans (ball_subset_ball_of_norm
-      (by linarith [h0])))
-    have e : negativeSobolevNorm 2 (ball z r ∩ U)
-        (h ∘ₗ restrictTests (inter_subset_right (s := ball z r) (t := U))) =
-          negativeSobolevNorm 2 U h := by
-      rw [hnormV _ inter_subset_right, hVU, ← hnormV U (subset_refl U),
-        show h ∘ₗ restrictTests (subset_refl U) = h from LinearMap.ext fun φ => rfl]
-    rw [e]
-    refine hlg.trans (mul_le_mul' (ENNReal.ofReal_le_ofReal (le_max_left _ _)) le_add_self)
-  · obtain ⟨x, hxU, hxB⟩ := not_subset.mp hsub
-    have hxz : r / 2 ≤ euclideanNorm (x - z) := not_lt.mp hxB
-    have hx0 : euclideanNorm (x - 0) < R := hUR hxU
-    have htri := euclideanNorm_sub_le_add x 0 z
-    have hcomm := euclideanNorm_sub_comm' 0 z
-    have hr4 : r < 4 * R := by linarith
-    have hball : ball z r ⊆ ball 0 (5 * R) := by
-      intro y hy
-      have hy' : euclideanNorm (y - z) < r := hy
-      have := euclideanNorm_sub_le_add y z 0
-      change euclideanNorm (y - 0) < 5 * R
-      linarith
-    have hF1meas : AEStronglyMeasurable (fun x => euclideanNorm (U.indicator g x)) volume := by
-      rw [euclideanNorm_indicator_eq, aestronglyMeasurable_indicator_iff hUm]
-      exact (memLp_euclideanNorm_of_coord hg2).aestronglyMeasurable
-    have hweak' : HasWeakDivergence U (fun x => (a x).mulVec (g x) + H x) (fun _ => 0) := by
-      simpa using hweak
-    have hcov := reverseHolder_half_of_eighth_dual (R := 5 * R) (K := K)
-      (q := 2 * d / (d + 2)) (M := M) hK.le hq1 hM2 hUm hF1meas
-      (fun x hx => euclideanNorm_indicator_of_notMem hx)
-      (fun y ρ => negativeSobolevOneNorm 2 (ball y ρ ∩ U) (fun _ => 0) H)
-      (fun y _ ρ hρ hsubρ => h8 a u g H hu hHm hweak' y ρ hρ
-        (radius_le_of_ball_subset hd0 hρ hR₀ hsubρ))
-      ?_ z r hr hball
-    · have hWm : MeasurableSet (ball z r ∩ U) := ((isOpen_ball z _).inter hUo).measurableSet
-      have hfirst : PDE.eLpMeanNormOn (ball z r) P (fun x => euclideanNorm (U.indicator g x)) ≤
-          PDE.eLpMeanNormOn (ball z r ∩ U) P (fun x => euclideanNorm (g x)) := by
-        refine (eLpMeanNormOn_le_of_eq_zero_off inter_subset_left hWm
-          (isOpen_ball z _).measurableSet (volume_ball_ne_top' z r)
-          (fun x hx => euclideanNorm_indicator_of_notMem fun hxU => hx.2 ⟨hx.1, hxU⟩)
-          P).trans (le_of_eq ?_)
-        exact eLpMeanNormOn_indicator_eq inter_subset_right hWm g P
-      refine hcov.trans (mul_le_mul' (ENNReal.ofReal_le_ofReal (le_max_right _ _))
-        (add_le_add hfirst (le_of_eq (hnormV _ inter_subset_right).symm)))
-    · intro z' j r' hr' hjU hsubj hz'R
-      have hr'R : r' ≤ 5 * R := radius_le_of_ball_subset hd0 hr' hR₀ hz'R
-      have hr2 : 0 < r' / 2 := by linarith
-      have hdens := volume_real_ball_inter_ge_of_mem hUo hc1 hden hjU hr2 (by linarith)
-      have hω := PDE.volume_euclideanBall_toReal_pos (0 : Vec d) one_pos
-      have hApos : 0 < volume.real (ball j (r' / 2) ∩ U) := by
-        refine lt_of_lt_of_le ?_ hdens
-        rw [volume_real_ball_eq_unit j hr2]
-        positivity
-      have hA0 : volume (ball j (r' / 2) ∩ U) ≠ 0 := by
-        intro h0'
-        rw [measureReal_def, h0', ENNReal.toReal_zero] at hApos
-        exact lt_irrefl _ hApos
-      refine negativeSobolevOneNorm_le_of_volume_le (inter_subset_inter_left U hsubj)
-        ((isOpen_ball j _).measurableSet.inter hUm) ((isOpen_ball z' _).measurableSet.inter hUm)
-        hA0 (ne_top_of_le_ne_top (volume_ball_ne_top' z' r') (measure_mono inter_subset_left))
-        ?_ 2 _ _
-      calc volume.real (ball z' r' ∩ U) ≤ volume.real (ball z' r') :=
-            measureReal_mono inter_subset_left (volume_ball_ne_top' z' r')
-        _ = M * (c / 2 ^ d * volume.real (ball j (r' / 2))) := by
-            rw [volume_real_ball_eq_unit z' hr', volume_real_ball_eq_unit j hr2, hMdef, div_pow]
-            field_simp
-        _ ≤ M * volume.real (ball j (r' / 2) ∩ U) := by gcongr
+  -- every radius: the ball `B_r(z)` lies in a ball centred at the origin
+  set R' := euclideanNorm (z - 0) + r + 1 with hR'def
+  have hball : ball z r ⊆ ball 0 R' := ball_subset_ball_of_norm (by rw [hR'def]; linarith)
+  have hF1meas : AEStronglyMeasurable (fun x => euclideanNorm (U.indicator g x)) volume := by
+    rw [euclideanNorm_indicator_eq, aestronglyMeasurable_indicator_iff hUm]
+    exact (memLp_euclideanNorm_of_coord hg2).aestronglyMeasurable
+  have hweak' : HasWeakDivergence U (fun x => (a x).mulVec (g x) + H x) (fun _ => 0) := by
+    simpa using hweak
+  have hcov := reverseHolder_half_of_eighth_dual (R := R') (K := K)
+    (q := 2 * d / (d + 2)) (M := M) hK.le hq1 hM2 hUm hF1meas
+    (fun x hx => euclideanNorm_indicator_of_notMem hx)
+    (fun y ρ => negativeSobolevOneNorm 2 (ball y ρ ∩ U) (fun _ => 0) H)
+    (fun y _ ρ hρ _ => h8 a u g H hu hHm hweak' y ρ hρ) ?_ z r hr hball
+  · have hWm : MeasurableSet (ball z r ∩ U) := ((isOpen_ball z _).inter hUo).measurableSet
+    have hfirst : PDE.eLpMeanNormOn (ball z r) P (fun x => euclideanNorm (U.indicator g x)) ≤
+        PDE.eLpMeanNormOn (ball z r ∩ U) P (fun x => euclideanNorm (g x)) := by
+      refine (eLpMeanNormOn_le_of_eq_zero_off inter_subset_left hWm
+        (isOpen_ball z _).measurableSet (volume_ball_ne_top' z r)
+        (fun x hx => euclideanNorm_indicator_of_notMem fun hxU => hx.2 ⟨hx.1, hxU⟩)
+        P).trans (le_of_eq ?_)
+      exact eLpMeanNormOn_indicator_eq inter_subset_right hWm g P
+    exact hcov.trans (mul_le_mul' le_rfl
+      (add_le_add hfirst (le_of_eq (hnormV _ inter_subset_right).symm)))
+  · -- the volume comparison by the interior half of `κ_U` at `j ∈ U`
+    intro z' j r' hr' hjU hsubj _
+    have hr2 : 0 < r' / 2 := by linarith
+    have hjz : euclideanNorm (j - z') < r' := hsubj (mem_ball_self_of_pos j hr2)
+    have hA0 : volume (ball j (r' / 2) ∩ U) ≠ 0 :=
+      (((isOpen_ball j _).inter hUo).measure_pos volume
+        ⟨j, mem_ball_self_of_pos j hr2, hjU⟩).ne'
+    refine negativeSobolevOneNorm_le_of_volume_le (inter_subset_inter_left U hsubj)
+      ((isOpen_ball j _).measurableSet.inter hUm) ((isOpen_ball z' _).measurableSet.inter hUm)
+      hA0 (ne_top_of_le_ne_top (volume_ball_ne_top' z' r') (measure_mono inter_subset_left))
+      ?_ 2 _ _
+    have hk1 := volume_real_ball_inter_le_kappa hκ hjU (by positivity : (0 : ℝ) < 2 * r')
+    have hk2 := volume_real_ball_inter_le_kappa hκ hjU hr'
+    rw [show 2 * r' / 2 = r' by ring] at hk1
+    have hm : volume.real (ball z' r' ∩ U) ≤ volume.real (ball j (2 * r') ∩ U) := by
+      have hzj : euclideanNorm (z' - j) < r' := by
+        have := euclideanNorm_sub_comm' z' j
+        linarith
+      exact measureReal_mono (inter_subset_inter_left U (ball_subset_ball_of_norm (by linarith)))
+        (ne_top_of_le_ne_top (volume_ball_ne_top' j _) (measure_mono inter_subset_left))
+    have hnn := measureReal_nonneg (μ := volume) (s := ball j (r' / 2) ∩ U)
+    calc volume.real (ball z' r' ∩ U) ≤ k * volume.real (ball j r' ∩ U) := hm.trans hk1
+      _ ≤ k * (k * volume.real (ball j (r' / 2) ∩ U)) :=
+          mul_le_mul_of_nonneg_left hk2 hk0.le
+      _ ≤ M * volume.real (ball j (r' / 2) ∩ U) := by
+          rw [hMdef, ← mul_assoc, ← sq]
+          nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) d]
 
 end QSH
