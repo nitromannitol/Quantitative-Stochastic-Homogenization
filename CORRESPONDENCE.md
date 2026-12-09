@@ -3439,7 +3439,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   (10.25) gives `S* ∈ S(U)`, hence (10.23); the minimizer `S₀` of (10.26) and the identity (10.27)
   (`responseValue_sub_minimizer_eq`, private), from which (10.22) and the second statement follow by
   comparison with (10.23) and (10.20). `doubleMuStar_eq_half_coarseStarInv` is a corollary of (10.23)
-  and Lemma 10.10.
+  and Lemma 10.10; it lives in `Ch10/Sec02/Lemma1010.lean`, which imports `Lemma107.lean`.
 - Lemma 10.9: `A(U)` and `A*(U)` are `IsSolutionOn (fun x => a x) U` and
   `IsSolutionOn (fun x => (a x)ᵀ) U` (tested on `H¹₀(U)`), and (10.37) is stated with a.e. equalities,
   the elements of `S(U)` being fields up to null sets.
