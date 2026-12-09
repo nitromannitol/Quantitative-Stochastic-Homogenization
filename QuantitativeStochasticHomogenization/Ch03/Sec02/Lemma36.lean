@@ -206,7 +206,7 @@ theorem lemma_3_6 (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {α : ℝ} (hα : 0 < α) (k :
     _ = _ := by rw [hηdef]; ring
 
 /-- A constant is an `A`-harmonic polynomial of degree at most `k`. -/
-private theorem const_mem_harmonicPolys_aux (A : Mat d) (k : ℕ) (c : ℝ) :
+theorem const_mem_harmonicPolys (A : Mat d) (k : ℕ) (c : ℝ) :
     (fun _ => c) ∈ harmonicPolys A k := by
   refine ⟨⟨MvPolynomial.C c, by simp, fun x => by simp⟩, fun ρ _ => ?_⟩
   have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) ρ)) :=
@@ -257,7 +257,7 @@ theorem lemma_3_6_alpha_zero (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (k : ℕ) :
   have h := hstep θ hθ0 le_rfl A hsym hA u w r (K * osc) hr hur hw hη
   -- the first term is absorbed: `inf_p ‖u - p‖_{L̲²(B_r)} ≤ ‖u - (u)_{B_r}‖_{L̲²(B_r)} ≤ K osc`
   have hflat : harmonicFlatness A k u r ≤ K * osc := by
-    refine (harmonicFlatness_le u r (const_mem_harmonicPolys_aux A k
+    refine (harmonicFlatness_le u r (const_mem_harmonicPolys A k
       (⨍ y in ball 0 r, u y))).trans ?_
     nlinarith
   have hE0 := harmonicFlatness_nonneg A k u r
