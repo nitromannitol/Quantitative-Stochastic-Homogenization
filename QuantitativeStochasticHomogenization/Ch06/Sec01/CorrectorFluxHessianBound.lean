@@ -31,7 +31,8 @@ Theorem 4.24; the steps from (4.126) to (6.11) are a filled gap:
    (`negativeSobolevCorrectorAt_holds`, applied to the slope `e/2`);
 4. the sum over the pieces by Lemma A.4 (`osBound_tsum_of_summable_scale`).
 
-`exists_corrector_flux_heatHessian_bound` is the resulting bound for all `t ≥ 2`.
+`exists_corrector_flux_heatHessian_bound_of_one_le'` is the resulting bound for all `t ≥ 1`;
+`exists_corrector_flux_heatHessian_bound` is its case `t ≥ 2`.
 -/
 
 open MeasureTheory Filter
@@ -910,16 +911,17 @@ end RingPieces
 section FluxHessian
 
 /-- **The `O_s` branch of (6.11)** for each scalar component of the centered flux and all times
-`t ≥ 2` (AKM 15426-15433, "According to Theorem 4.24"):
+`t ≥ 1` (AKM 15426-15433, "According to Theorem 4.24"):
 `|∫ g_{e,k}(y) ∂_j∂_iΦ(t, x − y) dy| ≤ O_s(C t^{−1−d/4})`. Filled gap between (4.126) and (6.11):
 the rescaling `ε = t^{−1/2}`, one lattice shift by stationarity, the pieces of `∂_j∂_iΦ(1, ·)`
 paired through (0.29) with the `H^{−m}(B_1)` norm of the rescaled flux of the slope `e/2`
-(Theorem 4.24 at the scale `ε/(4(k+1))`, `m = d`), and the sum of the pieces by Lemma A.4. -/
-theorem exists_corrector_flux_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
+(Theorem 4.24 at the scale `ε/(4(k+1))`, `m = d`), and the sum of the pieces by Lemma A.4. The
+time enters only through `t > 0` and `√t ≥ 1`, which makes every scale `ε/(4(k+1))` less than `1/2`. -/
+theorem exists_corrector_flux_heatHessian_bound_of_one_le' (d : ℕ) (hd : 2 ≤ d)
     (K s : ℝ) (hK : 1 < K) (hs : 0 < s) (hs₂ : s < 2) :
     ∃ C > 0, ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
       ∀ (e : Vec d), euclideanNorm e = 1 → ∀ (φ : Corrector P e)
-        (i j k : Fin d) (x : Vec d) (T : ℝ), 2 ≤ T →
+        (i j k : Fin d) (x : Vec d) (T : ℝ), 1 ≤ T →
           OsBound P (fun a => |heatHessianConv T i j (fun y => representativeFlux φ a y k) x|)
             s (C * T ^ (-(1 + (d : ℝ) / 4))) := by
   have hq : (1 : ℝ) ≤ max 1 s := le_max_left _ _
@@ -1233,6 +1235,18 @@ theorem exists_corrector_flux_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
     ring
   rw [hscale] at hfin
   simpa only [mul_assoc] using hfin.mono_exponent hs (le_max_right 1 s)
+
+/-- **The `O_s` branch of (6.11)** for times `t ≥ 2`: the case `t ≥ 2` of
+`exists_corrector_flux_heatHessian_bound_of_one_le'`. -/
+theorem exists_corrector_flux_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
+    (K s : ℝ) (hK : 1 < K) (hs : 0 < s) (hs₂ : s < 2) :
+    ∃ C > 0, ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
+      ∀ (e : Vec d), euclideanNorm e = 1 → ∀ (φ : Corrector P e)
+        (i j k : Fin d) (x : Vec d) (T : ℝ), 2 ≤ T →
+          OsBound P (fun a => |heatHessianConv T i j (fun y => representativeFlux φ a y k) x|)
+            s (C * T ^ (-(1 + (d : ℝ) / 4))) := by
+  obtain ⟨C, hC, h⟩ := exists_corrector_flux_heatHessian_bound_of_one_le' d hd K s hK hs hs₂
+  exact ⟨C, hC, fun P hP e he φ i j k x T hT => h P hP e he φ i j k x T (by linarith)⟩
 
 end FluxHessian
 
