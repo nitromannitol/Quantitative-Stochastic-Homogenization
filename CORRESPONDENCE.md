@@ -534,9 +534,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   proof is the book's: the square-function bound (D.26)/(D.28) for `p = 2` and integer orders
   (`vectorNegativeIntegerSobolevNorm_le_heatSquareFunction`), split at the time `ε²`; large times by (4.142), i.e.
   Theorem 4.1 (4.2)-(4.3) at `m = d/2`, and for `m < d/2` Lemma A.3 between (4.2) and the Meyers bound with a decay
-  weight `λ ∈ (2m/d, 1)`, which keeps the exponent above 2; small times by (4.143). The square-function bound
-  (`negativeIntegerSobolevNorm_le_heatSquareFunction`, vector form): route deviation, rework pending (sweep-rework);
-  see DEVIATIONS.md, row `rework-remark-D6-integer`.
+  weight `λ ∈ (2m/d, 1)`, which keeps the exponent above 2; small times by (4.143).
+  - (D.26)/(D.28) for `p = 2` and integer orders (`AppD/RemarkD6Integer.lean`) is proved by the book's Step 2 of
+    the proof of (D.1), localized as Remark D.6 says: Taylor's formula (D.21) of the printed order `k`,
+    `k - 1 ≤ α/2 < k` (the text file writes the fraction `α/2` as `2α`), (D.22), Hölder in `(t, x)` and (D.3) by
+    Lemma D.3 for (D.23), and for the boundary terms (D.24) the split at `1/2`, a time `τ ∈ (1/4, 1/2)` chosen by
+    the mean value of the square function, and the contraction from `τ` to `1/2`. FILL: in the weight
+    `Ψ = exp(-|x|)` of Remark D.6, "the heat kernel contracts `L^p`-norms" is
+    `∫ Ψ |Φ(s) ∗ G|² ≤ 2^{d/2} e² ∫ Ψ |G|²` for `s ≤ 1` (Jensen's inequality and `Φ(s) ∗ Ψ ≤ 2^{d/2} e² Ψ`).
   - In (4.143) the book's mollified field `ζ_ε` is replaced by the Meyers estimate on balls
     (`weightedEnergy_rescaled_osBound`, from (3.87) on balls of every radius), as the book indicates for (4.126).
   - The statements take `ε < 1/2` where the book writes `ε ≤ 1/2`, the convention of E7.
@@ -1727,14 +1732,22 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
 
+- **Remark D.6, local statements** (`AppD/RemarkD6Statements.lean`; approved by lc-coord, batch b8). `sobolevNormOn` and
+  `negativeSobolevNormBall` are the norms (B.3)/(B.4) on `B₁`, unnormalized, summed over multi-indices (a factor `C(α, d)` from
+  the book's sum over words). The class of `u` in (D.26)-(D.28) is narrower than all distributions in `W^{-α,p}(B₁)`: `u` is a
+  function in `L^p(Ψ)` (it covers the functions `f_ε` of Section 4.6, which is the use). (D.28) is stated for every `α > 0`, as
+  printed. (D.27) takes `C` after `α`, as printed.
+
 - **Lemma D.4** (`lemmaD4`). The maximal function `maximalFunction f` is the centered maximal
   function over the open Euclidean balls, with values in `[0, ∞]`; it is lower semicontinuous
   (`lowerSemicontinuous_maximalFunction`), so its `L^p` norm is that of a measurable function. For
-  `p < ∞` the bound is deduced from the strong estimate of the elliptic regularity library for the
-  uncentered maximal function, `PDE.eLpNorm_uncenteredBallMaximal_le`, with the constant
-  `2 (3^d p/(p - 1))^{1/p}` (a covering argument with the factor `3` in place of the factor `5` of
-  the Vitali covering Lemma C.5), which is at most the constant `2 (5^d p/(p - 1))^{1/p}` of (D.16).
-  For `p = ∞` the constant of (D.16) is read as its limit `2` (`maximalConstant`). Status: route deviation, rework pending (sweep-rework); see DEVIATIONS.md, row `rework-lemma-D4`.
+  `p < ∞` the proof is the printed one: (D.17) (`volume_lt_maximalFunction_le`) by (D.20)
+  (`volume_ball_le_upperPart`), the bound on the radii by Hölder's inequality
+  (`volume_ball_lt_of_lt_average`) and the Vitali covering Lemma C.5 (`lemma_C_5`); a FILL step,
+  `M f < ∞` a.e. by (D.17) (`ae_maximalFunction_ne_top`); (D.18) and (D.19) by the layer-cake formula
+  and Tonelli's theorem (`lintegral_rpow_maximalFunction_eq`, `lintegral_rpow_eq_tail`), combined in
+  `lintegral_rpow_maximalFunction_le` with the constant `2^p 5^d p/(p - 1)` of the book.
+  For `p = ∞` the constant of (D.16) is read as its limit `2` (`maximalConstant`).
 - **Lemma D.3** (`lemmaD3`). `u ∈ H^α(ℝ^d)` is given with its weak derivatives `g l = ∂_{l₁} ⋯ ∂_{l_m} u`
   for the lists of coordinates `l` of length `m ≤ α`, each in `L²(ℝ^d)`, `g (i :: l)` being the weak
   `i`-th derivative of `g l` (`IsSobolevFamily`); `[u]²_{H^α} = ∫ ∑_{|l| = α} |g l|²` is the square of
@@ -1743,18 +1756,55 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   The integrals are lower Lebesgue integrals, and the time integral is over `(0, ∞)`. The proof is
   the book's: (D.6) is proved for smooth compactly supported functions from the energy identity
   `∫ w(a)² - ∫ w(b)² = 2 ∫_a^b ‖∇w‖²` (`integral_heatSmooth_sq_sub_eq`), integrated in time at every
-  point and exchanged with the space integral by Fubini's theorem; the reduction to `k = 1` uses the
-  semigroup property and Young's inequality (`lintegral_heatGradSq_le_of_smooth`); the case `α = 0`
+  point and exchanged with the space integral by Fubini's theorem; the reduction to `k = 1` is the
+  book's display: `‖∇^k Φ(t) ∗ u‖ = ‖∇Φ(t/2) ∗ ∇^{k-1}Φ(t/2) ∗ u‖ ≤ ‖∇Φ(t/2)‖_{L¹} ‖∇^{k-1}Φ(t/2) ∗ u‖
+  ≤ C t^{-1/2} ‖∇^{k-1}Φ(t/2) ∗ u‖` (semigroup `kconv_heatKernelDeriv_cons`, Young
+  `lintegral_enorm_kconv_heatKernelDeriv_cons_le`), giving `k → k - 1` with `t = 2s`
+  (`lintegral_heatGradSq_succ_le`), iterated by induction on `k` down to (D.6)
+  (`lintegral_heatGradSq_le_of_smooth`); the case `α = 0`
   for `u ∈ L²` follows by density and Fatou's lemma (`lintegral_heatGradSq_le`); for `α ≥ 1` the
   `α` derivatives are moved from the heat kernel onto the weak derivatives of `u`
   (`kconv_heatKernelDeriv_append_eq`), the weak derivative identity being extended from compactly
   supported tests to the derivatives of the heat kernel by the dilated cutoffs of the elliptic
   regularity library (`integral_mul_coordinateDerivative_of_hasWeakPartialDerivative`). The book
-  reduces to `α = 0` by considering `∇^α u` in place of `u`, which is this step. Status: route deviation, rework pending (sweep-rework); see DEVIATIONS.md, row `rework-lemma-D3`.
+  reduces to `α = 0` by considering `∇^α u` in place of `u`, which is this step. Route: the printed proof (route audit
+  2026-12-08); FILL: the chain is proved for test functions and extended to `L²` once at the end by density and Fatou's
+  lemma (accepted by lc-coord).
 - **Proposition D.2** (`propositionD2_two`) is proved in the case `q = 2`, `α ∈ ℕ` of (D.3), in which,
-  as the book remarks, its left-hand side is that of (D.5) by Tonelli's theorem. The case `q ≠ 2`
-  of (D.3) (Stein's argument with the maximal function and the Marcinkiewicz interpolation theorem)
-  is not formalized.
+  as the book remarks, its left-hand side is that of (D.5) by Tonelli's theorem.
+- **Proposition D.2, (D.3), `α ∈ ℕ`, every `q ∈ (1, ∞)`** (`propositionD2_integer`, statement
+  `propositionD2_integer_statement`, `AppD/PropositionD2Integer.lean`; book AKM.txt 29121-29130, proof
+  29316-29680). `u ∈ W^{α,q}(ℝ^d)` is given with its weak derivatives (`IsSobolevFamilyLp`) and
+  `[u]_{W^{α,q}} = ‖∇^α u‖_{L^q}` is `sobolevSeminormLp`. The route is the book's:
+  reduction to `α = 0` (29321; `heatSquare_lq_le_of_sobolev`, constant `d^α C(k - α, q, d)`);
+  (D.8) for `q ∈ (1, 2]` by Steps 1-2 (`heatSquareFunction_lq_le_of_le_two`, `AppD/HeatSquareLow.lean`),
+  for `q ∈ [4, ∞)` by Step 3 (`heatSquareFunction_lq_le_of_four_le`, see the next item and erratum
+  D2-reverse), for `q ∈ [2, 4]` by Step 4 (29666-29680; `heatSquareFunction_lq_le_of_interpolation`):
+  the operator `T f = (∫_0^∞ t^k |∇^k(Φ(t, ·) ∗ f)|² dt/t)^{1/2}` (`heatSquareOp`) is sublinear
+  (`heatSquareOp_add_le`: linearity of the convolutions on `L^{3/2} + L^5`, the triangle inequality in
+  `ℝ^{d^k}` and Minkowski's inequality in `L²(dt/t)`), bounded on `L^{3/2}` (Step 2) and on `L^5`
+  (Step 3), and the Marcinkiewicz interpolation theorem with `p₀ = 3/2`, `p₁ = 5`
+  (`marcinkiewicz_interpolation_strong`, `AppD/MarcinkiewiczInterpolation.lean`) gives `L^q`. FILL:
+  Steps 2-3 are proved for smooth compactly supported `f` and the interpolation splits `f` into
+  functions of `L^{3/2}` and `L^5`; the bounds are extended to all of `L^p` by density and Fatou's
+  lemma (`heatSquare_lq_le_of_smooth`, used in `eLpNorm_heatSquareOp_le`), which is the book's "`T`
+  can be extended to a bounded operator on `L^q`"; the same extension gives (D.8) on `L^q` for
+  `q ∈ (1, 2]` and `[4, ∞)` (`heatSquareFunction_lq_le`).
+- **Proposition D.2, (D.8) for `q ∈ [4, ∞)`, Step 3** (`heatSquareFunction_lq_le_of_four_le`,
+  `AppD/HeatSquareHigh.lean`, `AppD/HeatSquareHighSteps.lean`), for smooth compactly supported `f`
+  and `k ≥ 1`. Status: route deviation, erratum D2-reverse. The proof follows the book's Step 3:
+  the comparison step (D.15) (`|∇^k v|²` is a smooth subsolution; comparison with the backward heat
+  kernel from `t/2`: `heatGradSq_le_half_average`), (D.13) by Fubini and `t = 2s`
+  (`lintegral_heatSquare_mul_le`), (D.14) by duality and density (`lintegral_rpow_le_of_dual`,
+  FILL), the energy identity for `t^k |∇w|² u` (`lintegral_energy_sum`), Hölder with
+  `1/q + 1/q + 1/p = 1`, `sup_t t^{k/2}|∇^k v| ≤ C Mf` by (D.9) and Lemma D.4, (D.8) at `p ∈ (1, 2]`
+  from Step 2 (`lintegral_heatCross_le`), (D.12) (`heatSquareFn_succ_sq_le`), Young's inequality
+  and induction on `k` (`heatSquareFn_succ_le`); the finiteness of the left side of (D.12) before
+  the absorption is a FILL (`lintegral_heatSquareFn_rpow_ne_top`). Erratum D2-reverse (approved by
+  lc-coord): the "reverse inequality" closing (D.13) (AKM.txt 29586–29597) is not given by the
+  printed reason (Young's inequality), since `Φ(t) ∗ g` depends on `t`; it is replaced by
+  `Φ(t) ∗ g ≤ C(d) Mg` ((D.9)), Hölder and Lemma D.4 (`lintegral_heatSmooth_mul_heatGradSq_le`),
+  so the second constant of (D.13) is `C(d, q) 2^k` and the factor of (D.12) changes accordingly.
 - **Proposition D.2, (D.4)** (`propositionD2_fractional`, `AppD/PropositionD2Fractional.lean`) is
   proved for `α = m + β`, `m ∈ ℕ`, `β ∈ (0, 1)`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`. The space
   `W^{α,q}(ℝ^d)` is given as `u ∈ W^{m,q}(ℝ^d)` with its weak derivatives `g l` along lists of
@@ -1771,37 +1821,28 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   inequality for the probability density `Φ(2t, x - ·)` in place of the annular decomposition, and
   the time integral `∫_0^∞ t^{-a-1} Φ(2t, z) dt = K |z|^{-d-2a}` (a Gamma integral). The reduction
   from `α` to `α - m` moves the `m` derivatives onto `u` as in the book. Status: route deviation, rework pending (sweep-rework); see DEVIATIONS.md, row `rework-prop-D2-fractional`.
-- **Proposition D.1, the first inequality of (D.2)** (`propositionD1_fractional`,
-  `AppD/PropositionD1Fractional.lean`) is proved for `α = m + β`, `m ∈ ℕ`, `β ∈ (0, 1)`, every
-  `p ∈ (1, ∞)`, and `u ∈ L^p(ℝ^d)`; a distribution of `W^{-α,p}(ℝ^d)` that is not a function is covered
-  only when it is a derivative `∂^l u` of `u ∈ L^p(ℝ^d)` (`propositionD1_fractional_foldr`, below). The norm (B.4) is the supremum of `|∫ u g|` over `g ∈ C_c^∞(ℝ^d)` with
-  `‖g‖_{W^{α,q}(ℝ^d)} ≤ 1`, `q = p/(p-1)` (`negativeFractionalSobolevNorm`), with the norm (B.3)
+- **Proposition D.1, the first inequality of (D.2)** (`propositionD1_distribution`,
+  `AppD/PropositionD1Distribution.lean`) is proved for `α = m + β`, `m ∈ ℕ`, `β ∈ (0, 1)`, every
+  `p ∈ (1, ∞)`, on the class of Remark B.6: `u = ∑_{l ∈ S} ∂^l f_l` with `f_l ∈ L^p(ℝ^d)` and `S` a finite set of
+  lists of coordinates, paired with a test `g` as `∑_{l ∈ S} (-1)^{|l|} ∫ f_l ∂^l g` (`distribPairing`), with heat flow
+  `∑_{l ∈ S} ∂^l Φ(t, ·) ∗ f_l` (`distribHeatFlow`). The norm (B.4) is the supremum of the pairing over `g ∈ C_c^∞(ℝ^d)`
+  with `‖g‖_{W^{α,q}(ℝ^d)} ≤ 1`, `q = p/(p-1)` (`negativeFractionalSobolevNormDistrib`), with the norm (B.3)
   `∑_{j ≤ m} ∑_{|w| = j} ‖∂_w g‖_{L^q} + ∑_{|w| = m} [∂_w g]_{W^{β,q}}` over lists of coordinates
   (`fractionalSobolevNorm`), which counts each multi-index with its multiplicity and changes the
-  constant only. The right-hand side is
-  `(∫_0^1 t^{pα/2} ‖u ∗ Φ(t, ·)‖^p_{L^p} dt/t)^{1/p}` as a lower Lebesgue integral. The proof is the
-  book's Step 1 with `k = ⌊m/2⌋ + 1`: the Taylor formula (D.21) is the paired Taylor formula of the
-  heat semigroup (`integral_mul_heatTaylor_ball`, which needs only `u exp(-|x|²/16) ∈ L¹`); the
-  terms `ρ^{(j)}(1)` are bounded by `‖u ∗ Φ(1, ·)‖_{L^p} ‖Δ^j g‖_{L^q}` with `2j ≤ m`, and
-  `‖u ∗ Φ(1, ·)‖_{L^p} ≤ ‖u ∗ Φ(τ, ·)‖_{L^p}` for every `τ ∈ (1/2, 1)` (the book uses one `τ`
-  between `1/4` and `1/2`); the remainder is split as `∫ (u ∗ Φ(s/2, ·)) (Δ^k g ∗ Φ(s/2, ·))`
-  (`integral_mul_heatSmooth_split`), with `|Δ^k g ∗ Φ| ≤ d^k |∇^{2k} Φ ∗ g|`, Hölder's inequality in
-  space and in time and Proposition D.2 (`propositionD2_fractional`, which gives a constant depending
-  on `q`). The second inequality of (D.2), whose proof uses (D.25) from [128], and (D.1) for
-  `α ∈ ℕ` are not formalized. The local variant of the first inequality of (D.1) used for (4.126)
-  is formalized separately (see Section 4.6 above); Remark B.6 on `ℝ^d` is not (Remark B.6 on balls
-  is `remark_B_6`, and on open subsets of a ball `remark_B_6_of_subset_ball`; see the Appendix B
-  section).
-- **Proposition D.1, the first inequality of (D.2), for `∂^l u`** (`propositionD1_fractional_foldr`,
-  `AppD/PropositionD5Fractional.lean`): for `u ∈ L^p(ℝ^d)` and a list of coordinates `l`, the norm of
-  the distribution `∂^l u` in `W^{-α,p}(ℝ^d)` is the supremum of `|∫ u ∂^l g|` over the same tests
-  (`negativeFractionalSobolevNormDeriv`), and the right-hand side has `‖∂^l Φ(t, ·) ∗ u‖_{L^p}`. The
-  book applies Proposition D.1 to the distribution directly; the Lean proof applies
-  `propositionD1_fractional` to the function `∂^l Φ(ε, ·) ∗ u ∈ L^p`, whose pairing with `g` is
-  `± ∫ u (Φ(ε) ∗ ∂^l g)` (the derivatives of the heat kernel have the parity of their order,
-  `heatKernelDeriv_neg`) and whose heat flow `Φ(t) ∗ (∂^l Φ(ε, ·) ∗ u) = Φ(ε) ∗ (∂^l Φ(t, ·) ∗ u)` has
-  `L^p` norm at most `‖∂^l Φ(t, ·) ∗ u‖_{L^p}` (`heatSmooth_kconv_heatKernelDeriv`), and lets `ε → 0`
-  by dominated convergence (`tendsto_integral_mul_heatSmooth`).
+  constant only. The right-hand side is `(∫_0^1 t^{pα/2} ‖Φ(t, ·) ∗ u‖^p_{L^p} dt/t)^{1/p}` as a lower Lebesgue
+  integral. The proof is the book's Step 1 with `k = ⌊m/2⌋ + 1`: the Taylor formula (D.21) for each `f_l` against
+  `∂^l g` (`distribPairing_eq_taylor`, by `integral_mul_heatTaylor_ball`); (D.22) by
+  `integral_mul_heatSmooth_iterLaplacian_foldr`, its last line by the semigroup (`heatSmooth_distribHeatFlow`);
+  Hölder's inequality in space and time and Proposition D.2 (`propositionD2_fractional`) for the remainder;
+  (D.24) with the contraction of the heat flow, the time `τ` taken in `(1/2, 1)` (the book: one `τ` between `1/4`
+  and `1/2`; a FILL). The case `u ∈ L^p(ℝ^d)` is `propositionD1_fractional` (`S = {[]}`). Route audited
+  2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], and (D.1) for `α ∈ ℕ` are not
+  formalized. The local variant of the first inequality of (D.1) used for (4.126) is formalized separately (see
+  Section 4.6 above).
+- **Proposition D.1 for `∂^l u`** (`propositionD1_fractional_foldr`, `AppD/PropositionD5Fractional.lean`): the norm of
+  the distribution `∂^l u`, `u ∈ L^p(ℝ^d)`, in `W^{-α,p}(ℝ^d)` (`negativeFractionalSobolevNormDeriv`) is bounded by
+  Proposition D.1 (`propositionD1_distribution`) applied to the distribution `∂^l u`, the case `S = {l}`, `f_l = u`,
+  as printed.
 - **Proposition D.5** (`propositionD5_fractional_of_lifting`) is proved for `α = m + β`, `m ∈ ℕ`,
   `β ∈ (0, 1)`, `k ∈ ℕ ∩ (α, ∞)` and `q ∈ (1, ∞)`, for `u ∈ W^{m,q}(ℝ^d)` with its weak derivatives
   (`IsSobolevFamilyLp`) and the norm (B.3) (`fractionalSobolevFamilyNorm`), under the hypothesis
@@ -2784,6 +2825,32 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`log_integral_exp_add_le`), and Lemma A.9 for `X₂`, which gives
   `log E[exp(ρ' λ X₂)] ≤ K C_A² θ λ²` for `|λ| ≤ λ₂` (`CenteredOsBound.log_integral_exp_le`).
 
+## Section 9.1: statements of Theorem 9.1 and Lemmas 9.2-9.10 (`Ch09/Sec01/Statements.lean`)
+
+- The solution of (9.1) is defined by the book's formula (9.2), `semigroupSolution`, from a parabolic Green function
+  `G a` of every coefficient field (`IsSemigroupDecayData`); the gradients of `G` in `x` and `y` are weak gradients on
+  every time slice, so that `u(t, x)` is defined at every fixed time. `P̄` is the heat kernel (8.45) of the homogenized
+  matrix `ā` (`homogenizedHeatKernel`).
+- `X = O_σ(θ)` is `AEOsBound P |X| σ θ`; "`|X| ≤ A ∧ O_σ(B)`" in (9.26) and (9.44) is "a.s. `|X| ≤ A`, and `O_σ(B)`".
+- Lemma 9.3: the localized Green function is locally bounded for each `a`, and `Pr` and `∇_y Pr` are jointly
+  `F(B_r(x)) ⊗ Borel`-measurable: the form that the proof of Lemma 9.4 uses.
+- Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
+  random variable" (accepted by lc-coord, 2026-12-08).
+- Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
+  variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
+  before `σ`.
+
+## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
+
+- The elliptic Green function is defined by (8.49) for `d > 2` and (8.50) for `d = 2` from the parabolic Green function
+  (`ellipticGreenOf`); `Ḡ` is the same formula with `P̄`. It is the repository's one definition of the elliptic Green function.
+- Corollary 9.13 keeps the printed "for every `t ∈ [1, ∞)`", although `t` does not occur in (9.52).
+  The statement is approved for `d > 2`; for `d = 2` it is under an erratum question (with `G` and `Ḡ` normalized by
+  (8.50), `G(x, y) − Ḡ(x − y)` contains a random constant `c(y)` that does not depend on `x`).
+- (9.73): "`T, C ≥ C̄`" is read as both `T ≥ C̄` and `C ≥ C̄`, as its proof uses. Lemma 9.14 includes the
+  differentiability of `t ↦ m(t, y)`, which "`∂_t m`" presupposes. Definition 9.16 takes `T ∈ [1, ∞]`.
+- Lemma 9.19: `(∂_t − ∇·a∇)K` is paired with `P` in weak form (the correctors are only `H¹_loc`).
+
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
 - `QSH.lemma_E_6`: for `0 < p < q < r ≤ ∞` (exponents in `ℝ≥0∞`) and `A, a > 0` there is
@@ -2817,6 +2884,22 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
   locally (on every `B_R(y) × [t₀, t₁]`, `ε² < t₀`, and every `(B_R(y) \ B̄_ε(y)) × (0, t₁]`), since (8.2) defines
   `H¹_par(I × U)` only for bounded `U`; the global reading fails for `d ≤ 2` (`‖Φ(t)‖²_{L²} = (8πt)^{-d/2}`).
+
+## Appendix E: Lemma E.4 (`AppE/EnergyEstimate.lean`, `AppE/LemmaE4.lean`)
+
+- **Lemma E.4, (E.13)** (AKM.txt 30295-30347), `QSH.lemma_E_4`. The statement is the book's, in
+  integrated form between almost every two times `s ≤ t` (a full-measure set `T ⊆ (t₁, t₂)`), with
+  `Λ/(1-ε)`; "`uψ = 0` on `(t₁, t₂) × ∂B_r`" reads as: for a.e. `t` the slice `uψ(·, t)` is in
+  `H¹₀(B_r)` with gradient `ψ∇u + u∇ψ`; `ψ` is smooth on an open set containing `B̄_r × (t₁, t₂)`.
+- Route (the book's): testing with `uψ²` (E.14) is the energy identity `fluxEnergyIdentity` for the
+  cutoff `θ ζ_δ ψ` (time cutoff `EnergyE4.exists_timeCutoff`); Young's inequality with `ε` and (0.6)
+  is `EnergyE4.young_flux_lower`; the integration over `B_r` with `uψ = 0` on `∂B_r` is the limit
+  `δ → 0`.
+- FILL (lc-coord ruling, 8 Dec 2026; the book computes "formally"): the cutoffs `θ ζ_δ`; the cross
+  term `-2ζ_δψ²u ∇ζ_δ·a∇u` bounded by a second Young split with `κ > 0` (`EnergyE4.neg_cross_le`),
+  `≤ Λκ² ζ_δ²ψ²|∇u|² + Λ/κ² (uψ)²|∇ζ_δ|²`; the limit `δ → 0` of the second part by the
+  boundary-layer bound (`EnergyE4.tendsto_integral_sq_mul_layer`, from the Hardy-type bound
+  `EnergyE4.hardy_test`, used only there); then `κ → 0`. No erratum, no deviation.
 
 ## Section 7.1: Lemma 7.2 (`Ch07/Sec01/GoodLambda.lean`, `Ch07/Sec01/Lemma72.lean`)
 
