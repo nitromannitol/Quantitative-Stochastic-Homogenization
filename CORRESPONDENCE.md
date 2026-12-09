@@ -351,18 +351,19 @@ Lean: `QSH.fluctuationEstimatesFor_locFieldEstimate`
 
 ## Section 4.5: Lemma 4.23 (`Ch04/Sec05/Lemma423.lean`)
 
-- Status: route deviation, rework pending (RW-4.23, DEVIATIONS.md).
-- Lean: `QSH.lemma_4_23`, for `s ∈ (1, 2]`, `β ∈ (0, α ∧ d/2)` and
-  `δ ∈ (0, (α − β)(d − 2β)/(βd))`, in the form of Proposition 4.12
-  (`QSH.exists_flucEstimateAt_of_add_local`): a bounded jointly measurable `J`, unit range of
-  dependence, `AddEstimateAt P J s α CA` and `LocFieldEstimateAt P F J s δ α CL` give
-  `FlucEstimateAt P J s β CF` with `CF` chosen before the law.
+- Status: printed route (reworked by qa-0r22, qa-222; route audit qa-240).
+- Lean: `QSH.lemma_4_23` (Ch04/Sec05/Lemma423.lean), in the form of Proposition 4.12 (constant
+  before the law, bounded jointly measurable J, unit range of dependence). (4.106)-(4.108):
+  `exists_flucEstimateAt_of_centeredFieldBound`. A(R₁, C) = `PointBound`, base case
+  `pointBound_base`. Step (4.110)-(4.112): `exists_centeredOsBound_field_step`
+  (r = R^{β/α}, all cells of r^{1+δ}ℤ^d, A.10 per cell, A.12 by its proof with the colouring
+  mod 8 and the limit over finite boxes by Fatou: fill, since the cell integrals depend on a
+  half-width 3L/2 > L). ε > 0 iff δ < (α−β)(d−2β)/(βd) (`lemma423Exponent`). Iteration:
+  `exists_centeredOsBound_field_of_induction`.
 - The hypotheses `α > 0` and `d ≥ 1` of the book follow from `0 < β < α` and `β < d/2` and are not
   separate hypotheses. The book writes `Loc(s, α, δ)` in Lemma 4.23 and `Loc(s, δ, α)` in
   Definition 4.9 and Proposition 4.12; its proof of Lemma 4.23 uses `δ` as the localization
   exponent, as in Definition 4.9, which is the order used here.
-- The proof: since `0 < d − 2β < d`, the range of `δ` gives `δ < (α − β)/β`, that is
-  `β(1 + δ) < α`, the hypothesis of Proposition 4.12.
 
 ## Section 5.4: Lemma 5.29
 
@@ -1406,25 +1407,11 @@ Proofs so far:
   companions (`Ch05/Sec04/BlockEstimatesFromCorrectors.lean`) give Lemma 5.29 (i)–(iii) from
   Theorem 4.6 (i) with constants uniform over the laws.
 
-## Remark 3.13: Theorem 3.8 for `k = 1` on balls centred at other points (`Ch03/Sec03/Theorem38Translate.lean`, `Ch03/Sec03/Theorem38Lattice.lean`, `Ch03/Sec03/Theorem38Round.lean`, `Ch03/Sec03/Theorem38RoundIII.lean`)
+## Remark 3.13: Theorem 3.8 on balls centred at other points (`Ch03/Sec03/Theorem38Translate.lean`, `Ch03/Sec03/Theorem38Lattice.lean`, `Ch03/Sec03/Theorem38Round.lean`, `Ch03/Sec03/Theorem38RoundIII.lean`, `Ch03/Sec03/Theorem38AllKAtRound.lean`, `Ch03/Sec03/Theorem38AllKAt.lean`)
 
-- Lean: `QSH.theorem_3_8_i_one_lattice`, `QSH.theorem_3_8_ii_one_lattice` and
-  `QSH.theorem_3_8_iii_one_lattice` are `theorem_3_8_i_one`, `theorem_3_8_ii_one` and
-  `theorem_3_8_iii_one` on balls centred at a lattice point `z`, above the scale `X ∘ T_z`, with
-  the same exponent and constants (the event depends on `z`).
-  `QSH.theorem_3_8_i_one_at`, `QSH.theorem_3_8_ii_one_at` and `QSH.theorem_3_8_iii_one_at` hold on
-  balls centred at every `x ∈ ℝ^d` above one jointly measurable scale `X(a, x) ≥ 1` with
-  `X(·, x) = O_s(C)` for every `x`, on one event for all `x`; the constants are chosen before the
-  law. This is the first paragraph of Remark 3.13 (Section 3.3).
-- Difference: the stationarity of the law is only under the shifts by `ℤ^d`, so the scale at `x`
-  is built from the nearest lattice point `v`: `X(a, x) = 2 max(X₀(T_v a), √d)` for (i)₁ and (ii)₁
-  and `4 max(X_i(T_v a), X_iii(T_v a), c₀)` for (iii)₁, and the estimates at `x` follow from those
-  at `v` by comparing `B_r(x)` with `B_{r±|x−v|}(v)` (`QSH.scalarRms_iii_round` for (iii)₁, with the
-  doubling estimate `QSH.scalarRms_growth_of_close`). This is the book's comparison
-  `X̃(x) ≤ 2 + √d + X_s(⌊x⌉)`. The scale is constant on the cells of the lattice rounding, so the
-  2-Lipschitz regularity (3.84), `|X(x) − X(y)| ≤ 2|x − y|`, is NOT part of these statements.
-  Before anything uses (3.84) (for example the scale of Theorem 7.1 in Section 7.1), the book's
-  infimum construction `inf_y (X(y) + 2|x − y|)` has to be added on top of this scale.
+- Lean: `QSH.stationaryScale X₀ a x = 2 + inf_{y ∈ ℤ^d}(2|y − x| + X₀(T_y a))` is the stationary extension `X̃_s`. `QSH.abs_stationaryScale_sub_le` is (3.84); `QSH.osBound_stationaryScale` is (3.77) for `X̃_s(x)` via `X̃_s(x) ≤ 2 + 2√d + X_s(T_{⌊x⌉} a)`; `QSH.measurable_stationaryScale` gives joint measurability; `QSH.exists_centre_stationaryScale` is "find y" (with slack 1). `QSH.scalarRms_ball_le_of_nearby_centre` (for (i)_k and (ii)_k) and `QSH.scalarRms_iii_two_ball` (for (iii)_k) compare `B_r(x) ⊆ B_{2r}(y)` and `B_r(y) ⊆ B_{2r}(x)` with the factor `2^d`. `QSH.ae_{i,ii,iii}_at_stationaryScale` pass from the origin to every centre (one null set for all `x`, by `ℤ^d`-stationarity). `QSH.theorem_3_8_origin_scale` is the single scale `X_s` of (i)_k–(iii)_k at the origin. `QSH.theorem_3_8_{i,ii,iii}_one_at`, `QSH.theorem_3_8_{i,ii,iii}_at` and `QSH.theorem_3_8_at` hold with the scale `X̃_s`; their statements carry joint measurability, `≥ 1` and `O_s(C)` at every `x`. The constants are chosen before the law.
+- ROUTE DEVIATION (erratum E-3.13-lattice): the infimum is over `y ∈ ℤ^d`, not `y ∈ ℝ^d` (measurability of `X̃_s`; attainment of "find y"). Everything else is as printed.
+- Difference (fill): for (iii)_k the book treats `r ∈ [X̃_s(x), R/4]`; for `R/4 < r ≤ R` the estimate follows from the triangle inequality and the doubling estimate `QSH.scalarRms_growth_of_close_of_deg`. The (3.84) property is proved about `stationaryScale`; the public statements do not export it (they are the approved batch qa-146 statements).
 
 ## Section 4.1: the inclusions (4.25) (`Ch04/Sec01/MinimalScaleInclusions.lean`)
 

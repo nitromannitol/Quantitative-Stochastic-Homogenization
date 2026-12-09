@@ -86,7 +86,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Lemma 2.1 |  | proved for bounded open convex sets (`lemma_2_1`: (2.9) with `dualityDefect`, the quantity `J` of (2.6), and `dualEnergy`, the quantity `μ*` of (2.1); the maximizer of (2.1) exists, `exists_isDualMaximizer`, and the maximizer of (2.9) is its difference with the minimizer of (1.7)); see CORRESPONDENCE.md |
-| Lemma 2.2 | Basic properties of J | proved for bounded open convex sets (`lemma_2_2`: the matrices `coarseDualMatrix` `a*(U)` and `coarseDualInvMatrix` `a*⁻¹(U)`, (2.11)–(2.17)); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 2.2 | Basic properties of J | proved for bounded open convex sets (`lemma_2_2`: the matrices `coarseDualMatrix` `a*(U)` and `coarseDualInvMatrix` `a*⁻¹(U)`, (2.11)–(2.17)); see CORRESPONDENCE.md — printed route |
 | Theorem 2.4 |  | proved for `Λ > 1` and the Frobenius norm (`theorem_2_4`; the proof uses the first-order and flux correctors above a random scale, not Proposition 2.11, which the book uses; `X ≤ A + O₁(θ)` is `OsBound P (X - A) 1 θ`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 2.7 |  | proved for bounded open convex sets (`lemma_2_7`, for the Frobenius norm); see CORRESPONDENCE.md |
 
@@ -215,7 +215,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 4.23 |  | proved, in the form of Proposition 4.12 (`lemma_4_23`; see CORRESPONDENCE.md) — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 4.23 |  | proved (`lemma_4_23`), printed route |
 
 ### 4.6 Corrector Estimates in Weak Norms, module `Ch04/Sec06CorrectorEstimatesInWeakNorms.lean`
 

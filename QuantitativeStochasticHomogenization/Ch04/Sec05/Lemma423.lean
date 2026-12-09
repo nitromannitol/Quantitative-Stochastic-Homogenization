@@ -503,12 +503,7 @@ theorem exists_centeredOsBound_field_of_induction (hmono : Monotone F) (hs1 : 1 
 
 /-! ### Lemma 4.23 -/
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-4.23, the printed route (the induction (4.110)-(4.112) with Lemmas A.10 and A.12) is replaced
-by: derived from Proposition 4.12 (`exists_flucEstimateAt_of_add_local`); the printed step is
-correct.
-
-**Lemma 4.23** with the output constant chosen before the law: for `s ∈ (1, 2]`, `α`,
+/-- **Lemma 4.23** with the output constant chosen before the law: for `s ∈ (1, 2]`, `α`,
 `β ∈ (0, α ∧ d/2)`, `δ ∈ (0, (α - β)(d - 2β)/(β d))`, a bound `M` and the constants `C_A`, `C_L`
 of `Add(s, α)` and `Loc(s, δ, α)`, there is `C_F` such that for every law with local σ-algebras of
 unit range of dependence and every jointly measurable field `J` bounded by `M` on the unit balls
