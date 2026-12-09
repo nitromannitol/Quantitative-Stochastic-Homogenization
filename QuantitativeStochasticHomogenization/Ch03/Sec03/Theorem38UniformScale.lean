@@ -3,6 +3,11 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38AllK
 /-!
 # Theorem 3.8 with one exponent and one random scale for every `k`
 
+ROUTE DEVIATION (erratum E-T38c-enlarge): the printed prefactor H^{d/2} (AKM 5984-5988) is too
+small because the right-hand sides change scale too; the factors are H^{d/2+k} ((i), (ii)) and
+H^{d/2+k+1} ((iii)). The printed proof gives the constants `C(s, k, d, Λ)` through `H` (AKM 5987),
+while the statement prints `C(k, d, Λ)`.
+
 Armstrong–Kuusi–Mourrat, Theorem 3.8, as printed: one exponent `δ(s, d, Λ)` and one random scale
 `X_s ≤ O_s(C(s, d, Λ))` for every `k`, with constants `C(s, k, d, Λ)` (`theorem_3_8_uniform`).
 
@@ -13,7 +18,8 @@ random form of (3.48); none depends on `k`. The exponent is `δ = γ ∧ δ₀`,
 (3.46)-(3.49) are run by induction on `k` with the deterministic forms
 `implication_346_homogeneous`, `implication_347`, `implication_348_random` and `implication_349`;
 the thresholds `H(k)` and the constants are chosen before the law. Below `H(k)` the constants are
-enlarged (the book: "if `X_s ≤ H`, we may simply enlarge the constant in each statement"): by
+enlarged (the book, AKM 5984-5988: "if `X_s ≤ H`, we may simply enlarge the constant in each
+statement"): by
 `H^{d/2} C H^k` for `(i)_k` and `(ii)_k` (`enlarge_poly`), and by `H^{d/2} H^{k+1}` for `(iii)_k`,
 with `φ = 0` when `R < H` and the estimate at `r' = H` when `r < H ≤ R` (`enlarge_iii`).
 -/
@@ -269,7 +275,12 @@ private theorem ii_succ_at (k : ℕ) {δ C₁ C₂ C₃ C₅₂ : ℝ} (hδ0 : 0
         C₂ * (1 + C27) * R ^ (-δ) * scalarRms volume (ball 0 R) p := add_le_add hbq' hbv'
     _ = _ := by ring
 
-/-- **Enlarging the constant below `H`, for `(i)_k` and `(ii)_k`**: an estimate
+/-- ROUTE DEVIATION (erratum E-T38c-enlarge): the printed prefactor H^{d/2} (AKM 5984-5988) is
+too small because the right-hand sides change scale too; the factors are H^{d/2+k} ((i), (ii)) and
+H^{d/2+k+1} ((iii)). The printed proof gives `C(s, k, d, Λ)` through `H` (AKM 5987), while the
+statement prints `C(k, d, Λ)`.
+
+**Enlarging the constant below `H`, for `(i)_k` and `(ii)_k`** (AKM 5984-5988): an estimate
 `‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for `R ≥ X ∨ H` holds for `R ≥ X ≥ 1` with the
 constant `C (1 + H^{d/2} C_g H^k)`, `C_g` the constant of `scalarRms_poly_growth`. -/
 private theorem enlarge_poly {A : Mat d} {k : ℕ} {u p : Vec d → ℝ} {X H C δ Cg : ℝ}
@@ -331,9 +342,14 @@ private theorem enlarge_poly {A : Mat d} {k : ℕ} {u p : Vec d → ℝ} {X H C 
           mul_le_mul_of_nonneg_right (by linarith) hM
       _ = _ := by ring
 
-/-- **Enlarging the constant below `H`, for `(iii)_k`**: `(iii)_k` above `X ∨ H` gives `(iii)_k`
-above `X ≥ 1` with the constant `(C + 1) H^{d/2} H^{k+1}`: `φ = 0` when `R < H`, and the estimate at
-`r' = H` when `r < H ≤ R`. -/
+/-- ROUTE DEVIATION (erratum E-T38c-enlarge): the printed prefactor H^{d/2} (AKM 5984-5988) is
+too small because the right-hand sides change scale too; the factors are H^{d/2+k} ((i), (ii)) and
+H^{d/2+k+1} ((iii)). The printed proof gives `C(s, k, d, Λ)` through `H` (AKM 5987), while the
+statement prints `C(k, d, Λ)`.
+
+**Enlarging the constant below `H`, for `(iii)_k`** (AKM 5984-5988): `(iii)_k` above `X ∨ H` gives
+`(iii)_k` above `X ≥ 1` with the constant `(C + 1) H^{d/2} H^{k+1}`: `φ = 0` when `R < H`, and the
+estimate at `r' = H` when `r < H ≤ R`. -/
 private theorem enlarge_iii {a : CoefficientField d Λ} {k : ℕ} {X H C : ℝ} (hX : 1 ≤ X)
     (hH : 1 ≤ H) (hC : 0 ≤ C) (h : SIII a k (max X H) C) :
     SIII a k X ((C + 1) * Real.sqrt (H ^ d) * H ^ (k + 1)) := by
