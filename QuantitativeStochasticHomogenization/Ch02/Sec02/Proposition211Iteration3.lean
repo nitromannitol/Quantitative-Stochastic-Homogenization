@@ -99,7 +99,11 @@ theorem propIterFTilde_zero (P : Measure (CoefficientField d Λ)) (κ : ℝ) :
 
 /-! ## (2.56) -/
 
-/-- **(2.56)** (AKM 4733-4758): there is `κ(d) > 0` and, for every `Λ ≥ 1`, there are `α(d, Λ) > 0`
+/-- ROUTE DEVIATION (erratum E-2.56-alpha, approved 2026-12-09): AKM 4757 takes
+`α := log 3/|log θ|` "so that `θ = 3^{-α}`"; the printed quotient is inverted, and here
+`α := |log θ'|/log 3`, so that `θ' = 3^{-α}` as the text says.
+
+**(2.56)** (AKM 4733-4758): there is `κ(d) > 0` and, for every `Λ ≥ 1`, there are `α(d, Λ) > 0`
 and `C(d, Λ) < ∞` such that `F̃_n ≤ C 3^{-nα}`, `F_n ≤ C 3^{-nα}` and `E_n ≤ C 3^{-nα}` for every
 law satisfying (0.10)–(0.11) and every `n`. The iteration of (2.61) gives
 `F̃_n ≤ θ^n F̃_0 + C Σ_{k=0}^n θ^k 3^{-κ(n-k)/2}`; with `μ = θ ∨ 3^{-κ/2}` the sum is at most
