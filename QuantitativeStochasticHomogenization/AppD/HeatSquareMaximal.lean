@@ -34,7 +34,7 @@ private theorem euclideanSq_nonneg_hsm (x : Vec d) : 0 ≤ euclideanSq x := by
   unfold euclideanSq dot
   exact Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
 
-theorem euclideanSq_sub_comm (x z : Vec d) : euclideanSq (x - z) = euclideanSq (z - x) := by
+theorem euclideanSq_sub_comm_appD (x z : Vec d) : euclideanSq (x - z) = euclideanSq (z - x) := by
   unfold euclideanSq dot
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Pi.sub_apply]
@@ -203,7 +203,7 @@ theorem heatSquareFunction_maximal_bound (k : ℕ) :
       norm_num
     have hz : z ∈ ball x (r j) := by
       show euclideanNorm (z - x) < r j
-      rw [euclideanNorm, ← euclideanSq_sub_comm, Real.sqrt_lt' (hr0 j), hrj]
+      rw [euclideanNorm, ← euclideanSq_sub_comm_appD, Real.sqrt_lt' (hr0 j), hrj]
       exact hj
     refine le_trans ?_ (ENNReal.le_tsum j)
     rw [indicator_of_mem hz, Pi.one_apply, mul_one]

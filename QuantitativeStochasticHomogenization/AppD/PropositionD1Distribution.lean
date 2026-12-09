@@ -261,7 +261,7 @@ theorem iterLaplacian_foldr_comm {g : Vec d → ℝ} (hg : ContDiff ℝ ∞ g) (
   exact congrFun (foldr_coordinateDerivative_perm hg List.perm_append_comm) x
 
 /-- The support of a derivative is in the support of the function. -/
-theorem tsupport_foldr_coordinateDerivative_subset (g : Vec d → ℝ) (l : List (Fin d)) :
+theorem tsupport_foldr_coordinateDerivative_subset_appD (g : Vec d → ℝ) (l : List (Fin d)) :
     tsupport (l.foldr coordinateDerivative g) ⊆ tsupport g := by
   induction l with
   | nil => exact subset_rfl
@@ -439,7 +439,7 @@ theorem distribPairing_eq_taylor {p : ℝ} (hp : 1 < p) {S : Finset (List (Fin d
     have hψ := foldr_coordinateDerivative_contDiff hg l
     have hcψ := hasCompactSupport_foldr_coordinateDerivative hcg l
     have hsupp : ∀ z ∈ tsupport (l.foldr coordinateDerivative g), ‖z‖ ≤ max R 0 := fun z hz =>
-      (hR z (tsupport_foldr_coordinateDerivative_subset g l hz)).trans (le_max_left _ _)
+      (hR z (tsupport_foldr_coordinateDerivative_subset_appD g l hz)).trans (le_max_left _ _)
     rw [integral_mul_heatTaylor_ball hR0 (hf l hl).aestronglyMeasurable
       (integrable_mul_exp_neg_norm_sq_of_memLp hp.le (hf l hl)) hψ hcψ hsupp n, mul_sub,
       Finset.mul_sum, ← intervalIntegral.integral_const_mul]
