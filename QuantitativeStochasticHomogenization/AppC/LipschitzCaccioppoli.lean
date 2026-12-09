@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.AppC.LipschitzBoundaryDensity
+import QuantitativeStochasticHomogenization.AppC.LipschitzKappa
 
 /-!
 # Global Caccioppoli estimate on bounded Lipschitz domains
@@ -12,8 +12,11 @@ in `AppB.DivergenceRepresentation` replaces an already represented source with f
 Sobolev norm by a divergence of an `L^p` field; it does not construct a representation for an
 arbitrary dual element.
 
-The proof uses boundary density up to twice a radius containing the domain and the global
-Caccioppoli estimate for domains with boundary density.
+The proof follows the book (lines 29044-29047 of the text): (C.17) by testing the equation with
+`u` (`lemma_C_8_energy`); (C.18) as in the proof of Lemma C.2 (`boundaryCaccioppoli`, with the
+Poincaré inequality in `H¹₀(B_r(z) ∩ U)`), with the volume factor
+`|B_r(z) ∩ U| / |B_{r/2}(z) ∩ U| ≤ κ_U²` controlled by `κ_U < ∞` of (C.13), finite since `U` is
+Lipschitz (`kappaConstant_lt_top_of_isLipschitzDomain`).
 -/
 
 open MeasureTheory Set
@@ -29,37 +32,6 @@ namespace LipschitzChart
 
 private theorem volume_ne_zero {U : Set (Vec d)} (hU : IsLipschitzDomain U) : volume U ≠ 0 :=
   (hU.1.measure_pos volume hU.2.1.nonempty).ne'
-
-/-- A bounded set lies in a ball `B_R` centered at the origin. -/
-private theorem exists_subset_ball_zero {U : Set (Vec d)} (hUb : Bornology.IsBounded U) :
-    ∃ R : ℝ, 0 < R ∧ U ⊆ ball 0 R := by
-  obtain ⟨R, hR⟩ := hUb.subset_closedBall 0
-  refine ⟨d * max R 0 + 1, by positivity, fun x hx => ?_⟩
-  have hx' : ‖x‖ ≤ max R 0 := (by simpa using hR hx : ‖x‖ ≤ R).trans (le_max_left _ _)
-  change euclideanNorm (x - 0) < _
-  rw [sub_zero]
-  have := euclideanNorm_le_mul_norm x
-  have : (d : ℝ) * ‖x‖ ≤ d * max R 0 := mul_le_mul_of_nonneg_left hx' (Nat.cast_nonneg d)
-  linarith
-
-/-- For `U ⊆ B_R`, `U ⊆ B_{2R}(z)` for every `z ∈ ∂U`. -/
-private theorem subset_ball_of_mem_frontier {U : Set (Vec d)} {R : ℝ} (hUR : U ⊆ ball 0 R) {z : Vec d}
-    (hz : z ∈ frontier U) : U ⊆ ball z (2 * R) := by
-  have hcl : closure U ⊆ {y : Vec d | euclideanNorm y ≤ R} :=
-    closure_minimal (fun y hy => by
-      have : euclideanNorm (y - 0) < R := hUR hy
-      rw [sub_zero] at this
-      exact this.le) (isClosed_le euclideanNorm_continuous continuous_const)
-  have hzR : euclideanNorm z ≤ R := hcl (frontier_subset_closure hz)
-  intro x hx
-  have hxR : euclideanNorm (x - 0) < R := hUR hx
-  rw [sub_zero] at hxR
-  change euclideanNorm (x - z) < 2 * R
-  have h := euclideanNorm_add_le x (-z)
-  have hneg : euclideanNorm (-z) = euclideanNorm z := by
-    simp [euclideanNorm, euclideanSq, dot]
-  rw [← sub_eq_add_neg, hneg] at h
-  linarith
 
 end LipschitzChart
 
@@ -89,9 +61,22 @@ theorem lemma_C_8 {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : IsLipschit
           ENNReal.ofReal (vectorRms volume (ball z (r / 2) ∩ U) g) ≤
             ENNReal.ofReal C * (ENNReal.ofReal (r⁻¹ * scalarRms volume (ball z r ∩ U) u) +
               negativeSobolevOneNorm 2 (ball z r ∩ U) f F) := by
-  obtain ⟨R, hR, hUR⟩ := exists_subset_ball_zero hUb
-  obtain ⟨c, hc, -, hden⟩ := hasBoundaryDensity_of_isLipschitzDomain hU hUb (2 * R)
-  exact lemma_C_8_of_boundaryDensity hΛ hU.1 hUb (volume_ne_zero hU) hc hden
-    fun z hz => subset_ball_of_mem_frontier hUR hz
+  obtain ⟨C₀, hC₀, h17⟩ := lemma_C_8_energy hΛ hU.1 hUb (volume_ne_zero hU)
+  rcases Nat.eq_zero_or_pos d with hd0 | hd
+  · subst hd0
+    refine ⟨C₀, hC₀, fun a u g f F hu hf hF hdiv => ⟨h17 a u g f F hu hf hF hdiv, ?_⟩⟩
+    intro z _ r _
+    have h0 : vectorRms volume (ball z (r / 2) ∩ U) g = 0 := by
+      simp [vectorRms, euclideanSq, dot]
+    rw [h0, ENNReal.ofReal_zero]
+    exact bot_le
+  have hκ : kappaConstant U ≠ ⊤ := (kappaConstant_lt_top_of_isLipschitzDomain hd hU hUb).ne
+  set C₁ := Real.sqrt ((kappaConstant U).toReal ^ 2 *
+    (2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 + 16384 * Λ)))
+  refine ⟨max C₀ C₁, lt_max_of_lt_left hC₀, fun a u g f F hu hf hF hdiv => ⟨?_, ?_⟩⟩
+  · exact (h17 a u g f F hu hf hF hdiv).trans (by gcongr; exact le_max_left _ _)
+  intro z hz r hr
+  exact (boundaryCaccioppoli_of_kappa hd hΛ hU.1 hκ a hu hf hF hdiv hz hr).trans
+    (by gcongr; exact le_max_right _ _)
 
 end QSH
