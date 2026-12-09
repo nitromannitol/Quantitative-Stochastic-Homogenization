@@ -13,8 +13,8 @@ and `O_s(C)` at every centre; for each centre `x` one chooses `y ∈ ℤ^d` with
 `2|x - y| + X_s(T_y a) < X̃_s(x)`, the statements at the origin for the translated field `T_y a`
 (the law is invariant under `T_y`) are the statements on the balls centred at `y`, and the
 comparison of centres (`ae_i_at_stationaryScale`, `ae_ii_at_stationaryScale`,
-`ae_iii_at_stationaryScale`) passes from `y` to `x`. `theorem_3_8_at` carries the three statements on the one scale `X̃_s`. The
-exponent, the constants and the scale depend on `k`.
+`ae_iii_at_stationaryScale`) passes from `y` to `x`. `theorem_3_8_at` carries the three
+statements on the one scale `X̃_s`. The exponent, the constants and the scale depend on `k`.
 -/
 
 open MeasureTheory
