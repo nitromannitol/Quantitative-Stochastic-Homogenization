@@ -95,7 +95,7 @@ theorem eLpMeanNormOn_ball_le {z : Vec d} {ρ R : ℝ} (hρ : 0 < ρ) (hR : 0 < 
 
 /-- The second case after (C.8): if `(τ - σ)R/10 < 10 r`, `r ≤ (τ - σ)R/10` and `z ∈ B_{σR}`, then
 `‖f‖_{L̲²(B_{5r}(z))} ≤ (20/(τ - σ))^{d/2} ‖f‖_{L̲²(B_R)}`. -/
-theorem eLpMeanNormOn_five_le_lambda0 {R σ τ : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ : σ < τ)
+private theorem eLpMeanNormOn_five_le_lambda0 {R σ τ : ℝ} (hR : 0 < R) (hσ : 0 < σ) (hστ : σ < τ)
     (hτ : τ ≤ 1) {f : Vec d → ℝ} (hfm : Measurable f) {z : Vec d} (hz : z ∈ ball 0 (σ * R))
     {r : ℝ} (hr : r ≤ (τ - σ) * R / 10) (hr' : (τ - σ) * R / 10 < 10 * r) :
     PDE.eLpMeanNormOn (ball z (5 * r)) 2 f ≤
