@@ -2866,7 +2866,8 @@ scale is `ρ = ε X(·/ε)` for `a(·/ε)`. The scale `X` of Remark 3.13 is a fu
 function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indicatorSqNorm`), and the weak form of (7.3)
 (`IsDivergenceFormSolution`). The coordinator's ruling: `plans/RULING-7-1.md` (team B).
 
-- **`p ∈ (2, ∞)`** in (7.4), (7.5), Lemma 7.6 and Theorem 7.1 (the print: `[2, ∞)`).
+- **`p ∈ (2, ∞)`** in (7.4), (7.5), Lemma 7.6 and Theorem 7.1 (the print: `[2, ∞)`). Route deviation, erratum E-f (approved,
+  lc-coord, 8 Dec), marked in `lemma_7_6`, `theorem_7_1_maximal`, `theorem_7_1`; see DEVIATIONS.md.
   - (7.4) at `p = 2` is a **print error**: it does not hold with a constant independent of `ε`. Example (`d ≥ 2`): `a = I`,
     `X ≡ K` constant, `ρ = εK`, `F = ε^{-d/2} 1_{B_ε} e_1` and `u` the Newtonian solution of `-Δu = ∇·F`. Then
     `‖∇u‖_{L²(B_1)} ≤ C‖F‖_{L²} = C` and `‖ζ_ρ ∗ 1_{B_1}|F|²‖_{L¹} ≤ C`, while `∫_{B_ε}|∇u|² = κ_d > 0` by scaling, so
@@ -2876,7 +2877,8 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
     sides are of order `log(1/ε)`), and whether it holds at `p = 2` is not decided here.
   - (7.5) at `p = 2` (so `q = 2`) follows from Fubini, `∫ ζ_ε ∗ f ≤ ∫ f`; it is not part of the statement, and is proved as a
     remark (`theorem_7_1_mollified_two`, with `C = |B_1|/|B_{1/2}| = 2^d`, for every `ε > 0` and every `∇u ∈ L²(B_1)`).
-- **(7.5)**: the Hölder step of the proof (AKM 17859) gives the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `1/m = 2/q − 2/p`, in
+- **(7.5)** (route deviation, erratum E-g, approved, lc-coord, 8 Dec; marked in `theorem_7_1_mollified`, `theorem_7_1`; see
+  DEVIATIONS.md): the Hölder step of the proof (AKM 17859) gives the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}`, `1/m = 2/q − 2/p`, in
   front of both terms, and `X ≤ O_{sd/2}(C)` makes it `O_{s/2}(C)` (Lemma A.4): the square of the print's `O_s` factor
   `Y_{ε,s}`. The statement has this form (a random factor `Y_ε ≤ O_{s/2}(C)` on both terms). The printed form, with a
   deterministic `C` on `‖∇u^ε‖²_{L̲²(B_1)}`, is not proved; it is expected to fail on realizations where `X` is large (below
@@ -2891,9 +2893,11 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 - Print errors in the proofs, harmless: (E1, 17558) not an error: the text source loses the letter `Λ`, and the print reads
   `½ Id ≤ a₀ ≤ 2Λ Id`, true for `δ₀ ≤ 1/2` and `Λ ≥ 1` (`a₀ ≤ (Λ + ½) Id`); (E2, 17550-17556) `‖F‖_{L^p} ≤ ‖∇·(a∇u)‖_{W^{-1,p}}` holds with a constant `C(d)` (Remark B.6); (E3,
   17571-17582) the testing identity has the wrong sign on the `F` term (corrected in the freezing step); (E4) the proof of Lemma 7.6 applies Lemma 7.2 to `f`
-  defined on `B_{1/2}` only, with the hypotheses at centres in `B_{1/2}` (the gap of Lemma 7.2 above), filled by `lemma_7_2_ball`
-  on balls `B_{1/4}(z)` and a cover of `B_{1/2}`; (E5, 17830) "fix `s ∈ [1, 2)`" where the statement has `s ∈ (0, 2)`; nothing
-  in the argument needs `s ≥ 1`.
+  defined on `B_{1/2}` only (with radii up to `1/2`, so that `B_r(x) ⊄ B_1`), while Lemma 7.2 needs `f` on `B_1`: route
+  deviation, erratum E-d (approved, lc-coord, 8 Dec), marked in `lemma_7_6`, see DEVIATIONS.md; replaced by the radii `≤ 1/8`
+  on `B_{7/8}` and `lemma_7_2_ball_center` on balls `B_{1/4}(z)` with a cover of `B_{1/2}`. Not an erratum (lc-coord, 8 Dec):
+  the proof of Theorem 7.1 says "fix `s ∈ [1, 2)`" (17830) while the statement has `s ∈ (0, 2)`; the same argument proves
+  every `s ∈ (0, 2)`, since nothing in it uses `s ≥ 1`.
 - Routes: Proposition 7.3 and (7.17) by the book's (Lemma 7.2, and (3.7) after a change of variables), not through the
   Calderón-Zygmund or Schauder estimates of the elliptic regularity library.
 - **Proposition 7.3** (`proposition_7_3`, `Ch07/Sec01/Proposition73.lean`): the book's route. If the `W̲^{-1,p}` norm is finite,
@@ -2907,20 +2911,25 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   `M_ρ f ≤ C(d) M(ζ_ρ ∗ f)` pointwise, and `‖M_ρ f‖_{L̲^q(B_1)} ≤ C ‖ζ_ρ ∗ f‖_{L̲^q(B_1)}` for `q > 1` and `f ≥ 0` vanishing outside
   `B_1`, by the covering of `B_r(x)` by balls `B_{ρ(y)/4}(y)` and Lemma D.4. `f` is assumed integrable (the mollification is a
   Bochner integral); in Theorem 7.1 `f = 1_{B_1}|F|²` with `F ∈ L²(B_1)`.
-- **Lemma 7.6, Steps 1-2** (`Ch07/Sec01/Lemma76Setup.lean`): the function `f` with the radii `[ρ(x) ∧ 1/8, 1/8]` (E4), its
-  measurability on `B_{7/8}`, (7.20) and (7.21). In (7.21) the print compares the radius `t` of `f(y)` with `t + 2r`, which need not
-  lie in the range of `f(z)`; the proof uses `t + 4r` (for `t ≤ 1/16`, `r ≤ 1/64`) and the additive term `‖∇u‖_{L̲²(B_1)}` for the
-  other radii.
-- **Lemma 7.6, Step 5 and the uniform `L²` bound of `f`** (`Ch07/Sec01/Lemma76Approx.lean`): the Sobolev–Poincaré inequality on
-  balls with exponent `2_* = max(1, 2d/(d+2))`, (7.27) with `M(1_{B_1}|∇w|^{2_*})` and the strong `(2/2_*)` estimate of Lemma D.4,
-  and (7.23) for any two `u, v ∈ H¹(B_1)`, pointwise and in `L̲²`. The uniform bound is `‖f‖_{L̲²(B_R(z))} ≤ C R^{-d/2} ‖∇u‖_{L̲²(B_1)}`,
-  with no term in `F`.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+- **Lemma 7.6, Steps 1-2** (`Ch07/Sec01/Lemma76Setup.lean`): the function `f` with the radii `[ρ(x) ∧ 1/8, 1/8]` (erratum
+  E-d), its measurability on `B_{7/8}`, (7.20) and (7.21). Filled gap (not an erratum, lc-coord, 8 Dec): in (7.21) the print
+  compares the radius `t` of `f(y)` with `t + 2r`, which need not lie in the range of `f(z)`; the proof uses `t + 4r` (for
+  `t ≤ 1/16`, `r ≤ 1/64`) and the additive term `‖∇u‖_{L̲²(B_1)}` for the other radii.
+- **Lemma 7.6, Step 5 and the uniform `L²` bound of `f`** (`Ch07/Sec01/Lemma76Approx.lean`): the book's route. The
+  Sobolev–Poincaré inequality on balls with the printed exponent `2_* = 2d/(d+2)` for `d > 2`, `3/2` for `d = 2` (`1` for
+  `d = 1`, outside the book; for `d = 2` the convex Sobolev–Poincaré inequality with exponent `3/2` into `L̲⁶`, then Hölder);
+  (7.27) with the coarsened maximal function `M_ρ(1_{B_1}|∇w|^{2_*})` as printed, for every radius of `f(y)` when `ρ(y) ≤ 1`
+  (radii `t ≤ ρ(y)` by the comparison of averages with the radius `ρ(y)`, factor `8^d`); then `M_ρ ≤ M` and the strong `(2/2_*)`
+  estimate of Lemma D.4, as in the display after (7.27); (7.23) for any two `u, v ∈ H¹(B_1)`, pointwise and in `L̲²`, on balls
+  where `ρ ≤ 1` (in Step 5, `ρ < 6r ≤ 3/4` on `B_r(x)`). The uniform bound (a filled gap: the book uses `f ∈ L²(B_1)` without
+  comment) is `‖f‖_{L̲²(B_R(z))} ≤ C R^{-d/2} ‖∇u‖_{L̲²(B_1)}`, with no term in `F`, from the oscillation bound with the plain
+  maximal function (there `ρ` is not bounded).
 - **Lemma 7.6, Steps 3-4** (`Ch07/Sec01/Lemma76Replacement.lean`): the replacement `v_r = u + w` with `w ∈ H¹₀(B_{2r}(x))` and
   the energy bound (7.24) with constant `1`; (7.25) with `g = (M_ρ(1_{B_1}|F|²))^{1/2}`; (7.22); and the approximations `f_{x,r}` in
-  the form of the hypotheses of Lemma 7.2 (`exists_lemma76_approximation`, with no `δ`-term in (7.7)). In Step 4 the radii
-  `t ≥ r` are compared with `B_{t+7r}(z)`: since `ρ(z) < 8r` for `z ∈ B_{2r}(x)`, this is the smallest radius `t + kr` that lies
-  in the range of `f(z)` for every such `z` (the print's `t + 2r` need not).
+  the form of the hypotheses of Lemma 7.2 (`exists_lemma76_approximation`, with no `δ`-term in (7.7)). Filled gap (not an
+  erratum, lc-coord, 8 Dec): in Step 4 the radii `t ≥ r` are compared with `B_{t+7r}(z)`: since `ρ(z) < 8r` for
+  `z ∈ B_{2r}(x)`, this is the smallest radius `t + kr` that lies in the range of `f(z)` for every such `z` (the print's
+  `t + 2r` need not).
 - **The scale of Remark 3.13** (`lipschitzScale_exists`, `Ch07/Sec01/LipschitzScale.lean`): Theorem 3.3 gives the estimate at
   the origin above `X₀`; by stationarity and translation it holds for almost every `a` at every lattice centre `k ∈ ℤ^d` above
   `X₀(T_k a)`. The scale is the lattice infimum `X(x) = inf_k (3 + 2|x − k| + X₀(T_k a))`: a countable infimum, so jointly measurable,
@@ -2930,7 +2939,9 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   form, which is measurable and gives the same bounds.
 - **Lemma 7.6, Step 6** (`lemma_7_6`, `Ch07/Sec01/Lemma76.lean`): Lemma 7.2 (`lemma_7_2_ball_center`, `q = ∞`) on every ball
   `B_{1/4}(z)`, `|z| ≤ 1/2`, with `f_{x,r} = f` when `ρ(x) ≥ 4r` ((7.21)) and the approximations of Steps 3-5 otherwise; a finite
-  cover of `B_{1/2}` by balls `B_{1/8}(z)`; then (7.20) to return to `M_ρ(1_{B_1}|∇u|²)`.
+  cover of `B_{1/2}` by balls `B_{1/8}(z)` (route deviation, erratum E-d, see DEVIATIONS.md); then (7.20) to return to
+  `M_ρ(1_{B_1}|∇u|²)`. Differences of form (forced, ra07): the deterministic form with `LipschitzEstimateAbove` in place of the
+  random scale and Theorem 3.3 (also in Theorem 7.1), and the case `d = 1`, outside the book.
 - **Theorem 7.1, the inputs of the stochastic link** (`Ch07/Sec01/Theorem71Link.lean`): the Lipschitz estimate above `ρ` for `a`
   gives it above `ερ(·/ε)` for `a(·/ε)` with the same constant (`LipschitzEstimateAbove.rescale`); the averaged form of Lemma A.4,
   `(∫ Z(x)^m dμ(x))^{1/m} ≤ O_σ(C(σ, m) θ)` when `Z(x) ≤ O_σ(θ)` at every `x` and `μ` is a probability measure

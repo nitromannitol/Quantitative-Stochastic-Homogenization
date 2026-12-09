@@ -29,9 +29,9 @@ and a ball `B_r(x)` with `ρ(x) < 4r` (the case `ρ(x) ≥ 4r` is Step 2, `lemma
   `‖f_{x,r}‖_{L^∞(B_r(x))} ≤ A ‖G‖_{L̲²(B_{2r}(x))} + A ‖f‖_{L̲²(B_{2r}(x))}` (7.22) and
   `‖f - f_{x,r}‖_{L̲²(B_r(x))} ≤ A ‖G‖_{L̲²(B_{2r}(x))}` (7.23).
 
-Changes from the print, as in the plan (deviation E4): the radii of `f` are at most `1/8`; in
-Step 4 the balls are compared with `B_{t+7r}(z)` instead of `B_{t+2r}(z)`, since `z` ranges over
-`B_{2r}(x)` and `ρ(z) < 8r`.
+The radii of `f` are at most `1/8` (erratum E-d, see `lemma_7_6`). Filled gap in Step 4: the
+balls are compared with `B_{t+7r}(z)` (the print writes `B_{t+2r}(z)`), since `z` ranges over
+`B_{2r}(x)` and `ρ(z) < 8r`, so that `t + 7r` lies in the range of radii of `f(z)`.
 -/
 
 open MeasureTheory Set
@@ -654,7 +654,11 @@ theorem exists_lemma76_approximation (hd : 1 ≤ d) {Λ CL : ℝ} (hΛ : 1 ≤ �
     exact add_le_add (mul_le_mul' (ENNReal.ofReal_le_ofReal hA3s) le_rfl)
       (mul_le_mul' (ENNReal.ofReal_le_ofReal hA3) le_rfl)
   · -- (7.23)
-    have h := h5 ρ u (fun p => u p + w p) g (fun p => g p + gw p) hρpos hρ hH hv x r hr hsub7
+    have hρ1 : ∀ y ∈ ball x r, ρ y ≤ 1 := fun y hy => by
+      have hy' : euclideanNorm (y - x) < r := hy
+      have := (abs_le.1 (hρ y x)).2
+      linarith
+    have h := h5 ρ u (fun p => u p + w p) g (fun p => g p + gw p) hρpos hρ hH hv x r hr hsub7 hρ1
     simp only [sub_add_cancel_left, euclideanSq_neg_76r, vectorRms_neg_76r] at h
     refine h.trans ?_
     have hS1 : Real.sqrt ((volume.real (ball x r))⁻¹ *

@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch07.Sec01.Lemma76Setup
+import QuantitativeStochasticHomogenization.Ch07.Sec01.CoarsenedMaximal
 import QuantitativeStochasticHomogenization.AppB.StarShapedRiesz
 import QuantitativeStochasticHomogenization.AppC.ReverseHolder
 import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
@@ -13,23 +14,34 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 7.1, proof of Lemma 7.6: the estimate (7.27) and its consequences (7.23) and the bound of
 `f` used in Step 6, for the function `f = lemma76F ρ u g` of Step 1 (`Lemma76Setup.lean`).
 
-* The exponent `2_*` of (7.27) is `lowerSobolevExponent d = max 1 (2d/(d+2))` (`2d/(d+2)` for
-  `d ≥ 2`, `1` for `d = 1`). `exists_sobolevPoincare_ball` is the Sobolev–Poincaré inequality on
-  balls `‖w - (w)_{B_t(y)}‖_{L̲²(B_t(y))} ≤ C t ‖∇w‖_{L̲^{2_*}(B_t(y))}` (the convex Sobolev–Poincaré
-  inequality for `d ≥ 2`, the Riesz potential bound for `d = 1`).
-* (7.27): `exists_ofReal_scaledOscillation_le`,
-  `t⁻¹ ‖w - (w)_{B_t(y)}‖_{L̲²(B_t(y))} ≤ C M(1_{B_1}|∇w|^{2_*})(y)^{1/2_*}` for `B_t(y) ⊆ B_1`. With
-  the strong `(2/2_*, 2/2_*)` estimate of Lemma D.4 (`lintegral_maximalFunction_rpow_le`) it gives
-  the `L²` bound `exists_eLpMeanNormOn_two_le_of_maximal`.
-* The uniform bound (the bound of Step 6): `eLpMeanNormOn_lemma76F_le`,
-  `‖f‖_{L̲²(B_R(z))} ≤ C R^{-d/2} ‖∇u‖_{L̲²(B_1)}` for `B_R(z) ⊆ B_{7/8}`, `R ≤ 1` ((7.27) with
-  `v = 0`, pointwise `exists_ofReal_lemma76F_le`).
-* Step 5, (7.23): pointwise `exists_ofReal_abs_lemma76F_sub_le`,
-  `|f_u(y) - f_v(y)| ≤ C M(1_{B_1}|∇u - ∇v|^{2_*})(y)^{1/2_*} + ‖∇u - ∇v‖_{L̲²(B_1)}`, and in `L̲²`
-  `exists_eLpMeanNormOn_lemma76F_sub_le`, for any two `u, v ∈ H¹(B_1)`; with `v = v_r` of Step 3
-  and the energy bound (7.24) this is (7.23).
+* The exponent `2_*` of (7.27) is `lowerSobolevExponent d`, as printed: `2d/(d+2)` for `d > 2`
+  and `3/2` for `d = 2` (and `1` for `d = 1`, outside the book). `exists_sobolevPoincare_ball` is
+  the Sobolev–Poincaré inequality on balls
+  `‖w - (w)_{B_t(y)}‖_{L̲²(B_t(y))} ≤ C t ‖∇w‖_{L̲^{2_*}(B_t(y))}` (the convex Sobolev–Poincaré
+  inequality: for `d > 2` with the Sobolev conjugate `2`; for `d = 2` with the Sobolev conjugate
+  `6` of `3/2`, then Hölder's inequality `L̲² ≤ L̲⁶`; for `d = 1`, the Riesz potential bound).
+* Step 5, (7.27) as printed, with the coarsened maximal function `M_ρ` (`ρ = εX(·/ε)` in the book):
+  `exists_ofReal_scaledOscillation_le_coarsenedMaximalFunction`,
+  `t⁻¹ ‖w - (w)_{B_t(y)}‖_{L̲²(B_t(y))} ≤ C M_ρ(1_{B_1}|∇w|^{2_*})(y)^{1/2_*}` for `B_t(y) ⊆ B_1` and
+  `ρ(y) ≤ 8t`, which covers every radius `t ∈ [ρ(y) ∧ 1/8, 1/8]` of `f(y)` when `ρ(y) ≤ 1` (for
+  `t ≤ ρ(y)` the average over `B_t(y)` is compared with the radius `ρ(y)`,
+  `average_ball_le_mul_coarsenedMaximalFunction`). Pointwise for `f`:
+  `exists_ofReal_abs_lemma76F_sub_le`,
+  `|f_u(y) - f_v(y)| ≤ C M_ρ(1_{B_1}|∇u - ∇v|^{2_*})(y)^{1/2_*} + ‖∇u - ∇v‖_{L̲²(B_1)}` for
+  `y ∈ B_{7/8}`, `ρ(y) ≤ 1` (the triangle inequality, then (7.27)).
+* The display after (7.27): `M_ρ ≤ M` (`coarsenedMaximalFunction_le_maximalFunction`) and the
+  strong `(2/2_*, 2/2_*)` estimate of Lemma D.4 (`lintegral_maximalFunction_rpow_le`), giving the
+  `L²` bound `exists_eLpMeanNormOn_two_le_of_maximal`; with it, (7.23) in `L̲²`:
+  `exists_eLpMeanNormOn_lemma76F_sub_le`, for any two `u, v ∈ H¹(B_1)` on a ball where `ρ ≤ 1`;
+  with `v = v_r` of Step 3 and the energy bound (7.24) this is (7.23).
+* The uniform bound (the bound of Step 6, a filled gap: the book uses `f ∈ L²(B_1)` without
+  comment): `eLpMeanNormOn_lemma76F_le`, `‖f‖_{L̲²(B_R(z))} ≤ C R^{-d/2} ‖∇u‖_{L̲²(B_1)}` for
+  `B_R(z) ⊆ B_{7/8}`, `R ≤ 1`, from the oscillation bound with the plain maximal function
+  `M(1_{B_1}|∇u|^{2_*})` (`exists_ofReal_scaledOscillation_le`, pointwise
+  `exists_ofReal_lemma76F_le`), since there `ρ(y)` is not bounded.
 
-The maximal function in (7.27) is the plain one, `M(1_{B_1}|∇w|^{2_*})`, which dominates `M_ρ`.
+The maximal functions are those of `1_{B_1}|∇w|^{2_*}`, as in (7.18), since `u` is given on `B_1`
+only; for `w = u - v_r` this is `|∇w|^{2_*}` itself, `∇w` vanishing outside `B_{2r}(x)`.
 -/
 
 open MeasureTheory Set
@@ -78,34 +90,45 @@ theorem ofReal_le_eLpMeanNormOn_two {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hU
 
 /-! ## Sobolev–Poincaré on balls with the exponent `2_*` -/
 
-/-- **The exponent `2_*` of (7.27)**: `2d/(d+2)` for `d ≥ 2` and `1` for `d = 1`. -/
-def lowerSobolevExponent (d : ℕ) : ℝ := max 1 (2 * d / (d + 2))
+/-- **The exponent `2_*` of (7.27)**, as printed (AKM 17790-17797): `2d/(d+2)` for `d > 2` and
+`3/2` for `d = 2`; for `d = 1` (outside the book) it is `1`. -/
+def lowerSobolevExponent (d : ℕ) : ℝ := if d = 2 then 3 / 2 else max 1 (2 * d / (d + 2))
 
-theorem one_le_lowerSobolevExponent (d : ℕ) : 1 ≤ lowerSobolevExponent d := le_max_left _ _
+theorem one_le_lowerSobolevExponent (d : ℕ) : 1 ≤ lowerSobolevExponent d := by
+  unfold lowerSobolevExponent
+  split_ifs
+  · norm_num
+  · exact le_max_left _ _
 
 theorem lowerSobolevExponent_lt_two (d : ℕ) : lowerSobolevExponent d < 2 := by
-  refine max_lt one_lt_two ?_
-  rw [div_lt_iff₀ (by positivity)]
-  linarith
+  unfold lowerSobolevExponent
+  split_ifs
+  · norm_num
+  · refine max_lt one_lt_two ?_
+    rw [div_lt_iff₀ (by positivity)]
+    linarith
 
 theorem integralAverage_eq_setAverage (U : Set (Vec d)) (w : Vec d → ℝ) :
     PDE.integralAverage U w = ⨍ z in U, w z := by
   rw [setAverage_eq, smul_eq_mul, measureReal_def]
   rfl
 
-private theorem sobolevPoincare_ball_of_two_le (hd : 2 ≤ d) :
+private theorem sobolevPoincare_ball_of_three_le (hd : 3 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (y : Vec d) (t : ℝ), 0 < t → ∀ (w : Vec d → ℝ) (gw : Vec d → Vec d),
       H1 (ball y t) w gw →
       PDE.eLpMeanNormOn (ball y t) 2 (fun z => w z - ⨍ z' in ball y t, w z') ≤
         ENNReal.ofReal (C * t) * PDE.eLpMeanNormOn (ball y t)
           (ENNReal.ofReal (lowerSobolevExponent d)) (fun z => euclideanNorm (gw z)) := by
-  obtain ⟨C, hC, hSP⟩ := PDE.exists_convexSobolevPoincare_constant d hd
-  have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  obtain ⟨C, hC, hSP⟩ := PDE.exists_convexSobolevPoincare_constant d (by omega)
+  have hd' : (2 : ℝ) ≤ d := by exact_mod_cast (show 2 ≤ d by omega)
   set s : ℝ := 2 * d / (d + 2) with hs
   have hs1 : 1 ≤ s := by rw [hs, le_div_iff₀ (by positivity)]; linarith
   have hsd : s < d := by rw [hs, div_lt_iff₀ (by positivity)]; nlinarith
   have hs2 : s < 2 := by rw [hs, div_lt_iff₀ (by positivity)]; linarith
-  have hlow : lowerSobolevExponent d = s := max_eq_right hs1
+  have hlow : lowerSobolevExponent d = s := by
+    unfold lowerSobolevExponent
+    rw [ite_eq_right (by omega)]
+    exact max_eq_right hs1
   have hconj : PDE.sobolevConjugate d s = 2 := by
     unfold PDE.sobolevConjugate
     rw [hs]
@@ -141,13 +164,67 @@ private theorem sobolevPoincare_ball_of_two_le (hd : 2 ≤ d) :
   rw [hlow, ← integralAverage_eq_setAverage, show C * γ * 2 * t = C * γ * (2 * t) by ring]
   exact h
 
+/-- For `d = 2` (`2_* = 3/2`): the convex Sobolev–Poincaré inequality with exponent `3/2`, whose
+Sobolev conjugate is `6`, then Hölder's inequality `‖·‖_{L̲²} ≤ ‖·‖_{L̲⁶}` on the ball. -/
+private theorem sobolevPoincare_ball_two :
+    ∃ C : ℝ, 0 < C ∧ ∀ (y : Vec 2) (t : ℝ), 0 < t → ∀ (w : Vec 2 → ℝ) (gw : Vec 2 → Vec 2),
+      H1 (ball y t) w gw →
+      PDE.eLpMeanNormOn (ball y t) 2 (fun z => w z - ⨍ z' in ball y t, w z') ≤
+        ENNReal.ofReal (C * t) * PDE.eLpMeanNormOn (ball y t)
+          (ENNReal.ofReal (lowerSobolevExponent 2)) (fun z => euclideanNorm (gw z)) := by
+  obtain ⟨C, hC, hSP⟩ := PDE.exists_convexSobolevPoincare_constant 2 le_rfl
+  have hlow : lowerSobolevExponent 2 = 3 / 2 := by
+    unfold lowerSobolevExponent
+    rw [ite_eq_left rfl]
+  have hconj : PDE.sobolevConjugate 2 (3 / 2) = 6 := by
+    unfold PDE.sobolevConjugate
+    norm_num
+  have h3 : (3 / 2 * (((2 : ℕ) : ℝ) - 1) / (((2 : ℕ) : ℝ) - 3 / 2)) = 3 := by norm_num
+  refine ⟨C * 3 * 2, by positivity, fun y t ht w gw hH => ?_⟩
+  have hball := ball_eq_euclideanBall y ht
+  have hfin : IsFiniteMeasure (volume.restrict (ball y t)) :=
+    isFiniteMeasure_restrict.2 (volume_ball_ne_top' y t)
+  -- Hölder: `L̲²` below `L̲⁶` on the ball
+  have hmono : PDE.eLpMeanNormOn (ball y t) 2 (fun z => w z - ⨍ z' in ball y t, w z') ≤
+      PDE.eLpMeanNormOn (ball y t) (ENNReal.ofReal 6) (fun z => w z - ⨍ z' in ball y t, w z') := by
+    have := PDE.isProbabilityMeasure_normalizedVolumeOn_of_pos_of_lt_top
+      (pos_iff_ne_zero.2 (volume_ball_ne_zero' y ht)) (lt_top_iff_ne_top.2 (volume_ball_ne_top' y t))
+    unfold PDE.eLpMeanNormOn
+    refine eLpNorm_le_eLpNorm_of_exponent_le ?_
+    rw [← ENNReal.ofReal_ofNat 2]
+    exact ENNReal.ofReal_le_ofReal (by norm_num)
+  refine hmono.trans ?_
+  have hsle : ENNReal.ofReal (3 / 2) ≤ 2 := by
+    rw [← ENNReal.ofReal_ofNat 2]
+    exact ENNReal.ofReal_le_ofReal (by norm_num)
+  have hu := hH.1.mono_exponent hsle
+  have hg : ∀ i, MemLp (fun z => gw z i) (ENNReal.ofReal (3 / 2)) (volume.restrict (ball y t)) :=
+    fun i => (hH.2.1.eval i).mono_exponent hsle
+  have hwg := hH.2.2
+  rw [hball] at hu hg hwg ⊢
+  let W : PDE.W1pFunction (PDE.euclideanBall y t) (ENNReal.ofReal (3 / 2)) :=
+    { toFun := w
+      grad := gw
+      memLp := hu
+      gradMemLp := hg
+      hasWeakGradient := fun i φ h1 h2 h3 => (hwg i).2.2 φ ⟨h1, h2, h3⟩ }
+  have h := hSP (3 / 2) (by norm_num) (by norm_num) (PDE.euclideanBall y t) (2 * t)
+    (PDE.isOpenBoundedConvexDomain_euclideanBall y ht) ⟨y, PDE.center_mem_euclideanBall y ht⟩
+    (PDE.hasEuclideanDiameterLE_euclideanBall y ht) W
+  rw [hconj, h3] at h
+  rw [hlow, ← integralAverage_eq_setAverage, show C * 3 * 2 * t = C * 3 * (2 * t) by ring]
+  exact h
+
 private theorem sobolevPoincare_ball_one :
     ∃ C : ℝ, 0 < C ∧ ∀ (y : Vec 1) (t : ℝ), 0 < t → ∀ (w : Vec 1 → ℝ) (gw : Vec 1 → Vec 1),
       H1 (ball y t) w gw →
       PDE.eLpMeanNormOn (ball y t) 2 (fun z => w z - ⨍ z' in ball y t, w z') ≤
         ENNReal.ofReal (C * t) * PDE.eLpMeanNormOn (ball y t)
           (ENNReal.ofReal (lowerSobolevExponent 1)) (fun z => euclideanNorm (gw z)) := by
-  have hlow : lowerSobolevExponent 1 = 1 := by unfold lowerSobolevExponent; norm_num
+  have hlow : lowerSobolevExponent 1 = 1 := by
+    unfold lowerSobolevExponent
+    rw [ite_eq_right (by norm_num)]
+    norm_num
   refine ⟨2, two_pos, fun y t ht w gw hH => ?_⟩
   rw [hlow, ENNReal.ofReal_one]
   have hB0 := volume_ball_ne_zero' y ht
@@ -221,7 +298,7 @@ private theorem sobolevPoincare_ball_one :
           ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hB0 hBt), ENNReal.ofReal_toReal hBt,
           mul_assoc]
 
-/-- **Sobolev–Poincaré on balls with the exponent `2_*`**: for `d ≥ 1`,
+/-- **Sobolev–Poincaré on balls with the exponent `2_*`** (AKM 17788-17797): for `d ≥ 1`,
 `‖w - (w)_{B_t(y)}‖_{L̲²(B_t(y))} ≤ C t ‖∇w‖_{L̲^{2_*}(B_t(y))}` for `w ∈ H¹(B_t(y))`, `C = C(d)`. -/
 theorem exists_sobolevPoincare_ball (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (y : Vec d) (t : ℝ), 0 < t → ∀ (w : Vec d → ℝ) (gw : Vec d → Vec d),
@@ -232,7 +309,10 @@ theorem exists_sobolevPoincare_ball (hd : 1 ≤ d) :
   rcases Nat.lt_or_ge d 2 with h | h
   · obtain rfl : d = 1 := by omega
     exact sobolevPoincare_ball_one
-  · exact sobolevPoincare_ball_of_two_le h
+  · rcases h.eq_or_lt with h2 | h2
+    · subst h2
+      exact sobolevPoincare_ball_two
+    · exact sobolevPoincare_ball_of_three_le h2
 
 /-! ## (7.27): the oscillations and the maximal function of `1_{B_1}|∇w|^{2_*}` -/
 
@@ -303,6 +383,90 @@ theorem exists_ofReal_scaledOscillation_le (hd : 1 ≤ d) :
     _ = _ := by
         rw [← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.2 ht.le),
           show t⁻¹ * (C * t) = C by field_simp]
+
+/-- The normalized `L^s` norm of `|G|` on a ball `B_t(y) ⊆ B_1` with `ρ(y) ≤ 8t` is at most
+`(8^d M_ρ(1_{B_1}|G|^s)(y))^{1/s}`: for `t > ρ(y)` the average over `B_t(y)` enters `M_ρ`, and
+for `t ≤ ρ(y)` it is at most `(ρ(y)/t)^d ≤ 8^d` times `M_ρ` (comparison with the radius `ρ(y)`). -/
+theorem eLpMeanNormOn_le_coarsenedMaximalFunction_rpow {s : ℝ} (hs : 0 < s) {G : Vec d → Vec d}
+    (hG : AEStronglyMeasurable G (volume.restrict (ball (0 : Vec d) 1))) (ρ : Vec d → ℝ)
+    {y : Vec d} {t : ℝ} (ht : 0 < t) (hρt : ρ y ≤ 8 * t)
+    (hsub : ball y t ⊆ ball (0 : Vec d) 1) :
+    PDE.eLpMeanNormOn (ball y t) (ENNReal.ofReal s) (fun z => euclideanNorm (G z)) ≤
+      (ENNReal.ofReal (8 ^ d) * coarsenedMaximalFunction ρ (indicatorNormRpow s G) y) ^ (1 / s) := by
+  have hm : AEStronglyMeasurable (fun z => euclideanNorm (G z))
+      (PDE.normalizedVolumeOn (ball y t)) := by
+    unfold PDE.normalizedVolumeOn PDE.volumeOn
+    exact ((continuous_euclideanNorm_of_vec.comp_aestronglyMeasurable hG).mono_measure
+      (Measure.restrict_mono hsub le_rfl)).smul_measure _
+  unfold PDE.eLpMeanNormOn
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.2 hs).ne' ENNReal.ofReal_ne_top
+    hm, ENNReal.toReal_ofReal hs.le]
+  refine ENNReal.rpow_le_rpow ?_ (by positivity)
+  unfold PDE.normalizedVolumeOn PDE.volumeOn
+  rw [lintegral_smul_measure, smul_eq_mul]
+  have heq : ∫⁻ z in ball y t, ‖euclideanNorm (G z)‖ₑ ^ s =
+      ∫⁻ z in ball y t, ‖indicatorNormRpow s G z‖ₑ := by
+    refine setLIntegral_congr_fun (measurableSet_ball' y t) (fun z hz => ?_)
+    rw [indicatorNormRpow, indicator_of_mem (hsub hz),
+      Real.enorm_of_nonneg (euclideanNorm_nonneg_76 _),
+      Real.enorm_of_nonneg (Real.rpow_nonneg (euclideanNorm_nonneg_76 _) _),
+      ENNReal.ofReal_rpow_of_nonneg (euclideanNorm_nonneg_76 _) hs.le]
+  rw [heq]
+  rcases lt_or_ge (ρ y) t with h | h
+  · have h8 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal (8 ^ d) := by
+      rw [← ENNReal.ofReal_one]
+      exact ENNReal.ofReal_le_ofReal (one_le_pow₀ (by norm_num))
+    calc (volume (ball y t))⁻¹ * ∫⁻ z in ball y t, ‖indicatorNormRpow s G z‖ₑ
+        ≤ coarsenedMaximalFunction ρ (indicatorNormRpow s G) y :=
+          average_ball_le_coarsenedMaximalFunction ρ _ y ht h
+      _ = 1 * coarsenedMaximalFunction ρ (indicatorNormRpow s G) y := (one_mul _).symm
+      _ ≤ ENNReal.ofReal (8 ^ d) * coarsenedMaximalFunction ρ (indicatorNormRpow s G) y :=
+          mul_le_mul' h8 le_rfl
+  · refine (average_ball_le_mul_coarsenedMaximalFunction ρ _ y ht h).trans
+      (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
+    exact pow_le_pow_left₀ (div_nonneg (ht.le.trans h) ht.le) ((div_le_iff₀ ht).2 hρt) d
+
+/-- **(7.27) on one ball, with the coarsened maximal function** (AKM 17798-17800): for
+`w ∈ H¹(B_1)`, `B_t(y) ⊆ B_1` and `ρ(y) ≤ 8t`,
+`t⁻¹ ‖w - (w)_{B_t(y)}‖_{L̲²(B_t(y))} ≤ C M_ρ(1_{B_1}|∇w|^{2_*})(y)^{1/2_*}`, `C = C(d)`
+(Sobolev–Poincaré with the exponent `2_*`). -/
+theorem exists_ofReal_scaledOscillation_le_coarsenedMaximalFunction (hd : 1 ≤ d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (ρ : Vec d → ℝ) (w : Vec d → ℝ) (gw : Vec d → Vec d),
+      H1 (ball (0 : Vec d) 1) w gw →
+      ∀ (y : Vec d) (t : ℝ), 0 < t → ρ y ≤ 8 * t → ball y t ⊆ ball (0 : Vec d) 1 →
+        ENNReal.ofReal (scaledOscillation w y t) ≤
+          ENNReal.ofReal C * coarsenedMaximalFunction ρ
+            (indicatorNormRpow (lowerSobolevExponent d) gw) y ^ (1 / lowerSobolevExponent d) := by
+  obtain ⟨C, hC, hSP⟩ := exists_sobolevPoincare_ball hd
+  set s := lowerSobolevExponent d with hsdef
+  have hs0 : 0 < s := lt_of_lt_of_le one_pos (one_le_lowerSobolevExponent d)
+  have hK : 0 < (8 ^ d : ℝ) ^ (1 / s) := Real.rpow_pos_of_pos (by positivity) _
+  refine ⟨C * (8 ^ d : ℝ) ^ (1 / s), mul_pos hC hK, fun ρ w gw hH y t ht hρt hsub => ?_⟩
+  have hmono : volume.restrict (ball y t) ≤ volume.restrict (ball (0 : Vec d) 1) :=
+    Measure.restrict_mono hsub le_rfl
+  have hHy : H1 (ball y t) w gw :=
+    ⟨hH.1.mono_measure hmono, hH.2.1.mono_measure hmono, HasWeakGradient.mono hsub hH.2.2⟩
+  have hfin : IsFiniteMeasure (volume.restrict (ball y t)) :=
+    isFiniteMeasure_restrict.2 (volume_ball_ne_top' y t)
+  have hm : MemLp (fun z => w z - ⨍ z' in ball y t, w z') 2 (volume.restrict (ball y t)) :=
+    hHy.1.sub (memLp_const _)
+  have hrms := eLpMeanNormOn_two_eq_ofReal_scalarRms (volume_ball_ne_zero' y ht) hm
+  have h1 := hSP y t ht w gw hHy
+  rw [hrms] at h1
+  have h2 := eLpMeanNormOn_le_coarsenedMaximalFunction_rpow hs0 hH.2.1.aestronglyMeasurable ρ ht
+    hρt hsub
+  rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
+    ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity)] at h2
+  unfold scaledOscillation
+  rw [ENNReal.ofReal_mul (inv_nonneg.2 ht.le)]
+  calc ENNReal.ofReal t⁻¹ * ENNReal.ofReal (scalarRms volume (ball y t)
+        (fun z => w z - ⨍ z' in ball y t, w z'))
+      ≤ ENNReal.ofReal t⁻¹ * (ENNReal.ofReal (C * t) * (ENNReal.ofReal ((8 ^ d : ℝ) ^ (1 / s)) *
+          coarsenedMaximalFunction ρ (indicatorNormRpow s gw) y ^ (1 / s))) :=
+        mul_le_mul' le_rfl (h1.trans (mul_le_mul' le_rfl h2))
+    _ = _ := by
+        rw [← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.2 ht.le),
+          ← ENNReal.ofReal_mul (by positivity), show t⁻¹ * (C * t) = C by field_simp]
 
 /-- **The strong `(2/s, 2/s)` estimate (Lemma D.4) for `M(1_{B_1}|G|^s)`**, `1 ≤ s < 2`:
 `∫ M(1_{B_1}|G|^s)^{2/s} ≤ K ∫_{B_1} |G|²`. -/
@@ -592,21 +756,24 @@ theorem scaledOscillation_sub_le {u w : Vec d → ℝ} {y : Vec d} {t : ℝ} (ht
   exact mul_le_mul_of_nonneg_left (scalarRms_sub_le (hu.sub (memLp_const _))
     (hw.sub (memLp_const _))) (inv_nonneg.2 ht.le)
 
-/-- **(7.23), pointwise** ((7.27) for `w = u - v`): for `u, v ∈ H¹(B_1)` and `y ∈ B_{7/8}`,
-`|f_u(y) - f_v(y)| ≤ C M(1_{B_1}|∇u - ∇v|^{2_*})(y)^{1/2_*} + ‖∇u - ∇v‖_{L̲²(B_1)}`, `C = C(d)`. -/
+/-- **(7.27), pointwise** (AKM 17788-17800; the triangle inequality, then (7.27) for
+`w = u - v`): for `u, v ∈ H¹(B_1)` and `y ∈ B_{7/8}` with `0 < ρ(y) ≤ 1`,
+`|f_u(y) - f_v(y)| ≤ C M_ρ(1_{B_1}|∇u - ∇v|^{2_*})(y)^{1/2_*} + ‖∇u - ∇v‖_{L̲²(B_1)}`,
+`C = C(d)`. -/
 theorem exists_ofReal_abs_lemma76F_sub_le (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (ρ : Vec d → ℝ) (u v : Vec d → ℝ) (g gv : Vec d → Vec d),
       H1 (ball (0 : Vec d) 1) u g → H1 (ball (0 : Vec d) 1) v gv →
-      ∀ y : Vec d, euclideanNorm y < 7 / 8 → 0 < ρ y →
+      ∀ y : Vec d, euclideanNorm y < 7 / 8 → 0 < ρ y → ρ y ≤ 1 →
         ENNReal.ofReal |lemma76F ρ u g y - lemma76F ρ v gv y| ≤
-          ENNReal.ofReal C * maximalFunction (indicatorNormRpow (lowerSobolevExponent d)
+          ENNReal.ofReal C * coarsenedMaximalFunction ρ (indicatorNormRpow (lowerSobolevExponent d)
             (fun z => g z - gv z)) y ^ (1 / lowerSobolevExponent d) +
           ENNReal.ofReal (vectorRms volume (ball 0 1) (fun z => g z - gv z)) := by
-  obtain ⟨C, hC, hosc⟩ := exists_ofReal_scaledOscillation_le hd
-  refine ⟨C, hC, fun ρ u v g gv hu hv y hy hρ => ?_⟩
+  obtain ⟨C, hC, hosc⟩ := exists_ofReal_scaledOscillation_le_coarsenedMaximalFunction hd
+  refine ⟨C, hC, fun ρ u v g gv hu hv y hy hρ hρ1 => ?_⟩
   have hw := hu.sub hv
-  set B := ENNReal.ofReal C * maximalFunction (indicatorNormRpow (lowerSobolevExponent d)
-    (fun z => g z - gv z)) y ^ (1 / lowerSobolevExponent d) with hBdef
+  set B := ENNReal.ofReal C * coarsenedMaximalFunction ρ
+    (indicatorNormRpow (lowerSobolevExponent d) (fun z => g z - gv z)) y ^
+      (1 / lowerSobolevExponent d) with hBdef
   by_cases hB : B = ⊤
   · rw [hB, top_add]; exact le_top
   set W := vectorRms volume (ball (0 : Vec d) 1) (fun z => g z - gv z) with hWdef
@@ -630,11 +797,17 @@ theorem exists_ofReal_abs_lemma76F_sub_le (hd : 1 ≤ d) :
         scaledOscillation (fun z => u z - v z) y t ≤ B.toReal := by
     intro t ht1 ht2
     have ht : 0 < t := lt_of_lt_of_le (lt_min hρ (by norm_num)) ht1
+    have hρt : ρ y ≤ 8 * t := by
+      rcases le_total (ρ y) (1 / 8) with h | h
+      · rw [min_eq_left h] at ht1
+        linarith
+      · rw [min_eq_right h] at ht1
+        linarith
     have hsub := ball_subset_ball_one hy ht2
     have hmono : volume.restrict (ball y t) ≤ volume.restrict (ball (0 : Vec d) 1) :=
       Measure.restrict_mono hsub le_rfl
     exact ⟨ht, hu.1.mono_measure hmono, hv.1.mono_measure hmono, hw.1.mono_measure hmono,
-      (ENNReal.ofReal_le_iff_le_toReal hB).1 (hosc _ _ hw y t ht hsub)⟩
+      (ENNReal.ofReal_le_iff_le_toReal hB).1 (hosc ρ _ _ hw y t ht hρt hsub)⟩
   have h1 : lemma76F ρ u g y ≤ lemma76F ρ v gv y + B.toReal + W := by
     have h := lemma76F_le_of_forall (ρ := ρ) (u := u) (g := g) (x := y)
       (c := lemma76F ρ v gv y - vectorRms volume (ball 0 1) gv + B.toReal) fun t ht1 ht2 => by
@@ -659,13 +832,16 @@ theorem exists_ofReal_abs_lemma76F_sub_le (hd : 1 ≤ d) :
     _ ≤ ENNReal.ofReal B.toReal + ENNReal.ofReal W := ENNReal.ofReal_add_le
     _ = B + ENNReal.ofReal W := by rw [ENNReal.ofReal_toReal hB]
 
-/-- **(7.23)**: for `u, v ∈ H¹(B_1)`, a positive 2-Lipschitz `ρ` and a ball `B_R(z) ⊆ B_{7/8}`,
+/-- **(7.23)** (AKM 17801-17821): (7.27), `M_ρ ≤ M` and the strong `(2/2_*, 2/2_*)` estimate of
+Lemma D.4. For `u, v ∈ H¹(B_1)`, a positive 2-Lipschitz `ρ` and a ball `B_R(z) ⊆ B_{7/8}` on which
+`ρ ≤ 1`,
 `‖f_u - f_v‖_{L̲²(B_R(z))} ≤ C |B_R|^{-1/2} ‖∇u - ∇v‖_{L²(B_1)} + C ‖∇u - ∇v‖_{L̲²(B_1)}`, `C = C(d)`. -/
 theorem exists_eLpMeanNormOn_lemma76F_sub_le (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (ρ : Vec d → ℝ) (u v : Vec d → ℝ) (g gv : Vec d → Vec d), (∀ x, 0 < ρ x) →
       (∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) →
       H1 (ball (0 : Vec d) 1) u g → H1 (ball (0 : Vec d) 1) v gv →
       ∀ (z : Vec d) (R : ℝ), 0 < R → ball z R ⊆ ball (0 : Vec d) (7 / 8) →
+        (∀ y ∈ ball z R, ρ y ≤ 1) →
         PDE.eLpMeanNormOn (ball z R) 2 (fun y => lemma76F ρ u g y - lemma76F ρ v gv y) ≤
           ENNReal.ofReal (C * (Real.sqrt ((volume.real (ball z R))⁻¹ *
             ∫ y in ball (0 : Vec d) 1, euclideanSq (g y - gv y)) +
@@ -673,7 +849,7 @@ theorem exists_eLpMeanNormOn_lemma76F_sub_le (hd : 1 ≤ d) :
   obtain ⟨C1, hC1, hpt⟩ := exists_ofReal_abs_lemma76F_sub_le hd
   obtain ⟨C2, hC2, hL2⟩ := exists_eLpMeanNormOn_two_le_of_maximal (d := d)
   refine ⟨C2 * (C1 + 1), by positivity,
-    fun ρ u v g gv hρpos hρ hu hv z R hR hsub => ?_⟩
+    fun ρ u v g gv hρpos hρ hu hv z R hR hsub hρ1 => ?_⟩
   have hmono : volume.restrict (ball z R) ≤ volume.restrict (ball (0 : Vec d) (7 / 8)) :=
     Measure.restrict_mono hsub le_rfl
   have hmeas : AEStronglyMeasurable (fun y => lemma76F ρ u g y - lemma76F ρ v gv y)
@@ -684,7 +860,12 @@ theorem exists_eLpMeanNormOn_lemma76F_sub_le (hd : 1 ≤ d) :
   have h := hL2 (fun y => g y - gv y) (hu.2.1.sub hv.2.1) (ball z R) _ C1 W
     (measurableSet_ball' z R) (volume_ball_ne_zero' z hR) (volume_ball_ne_top' z R) hC1.le
     (vectorRms_nonneg _ _) hmeas (fun y hy =>
-      hpt ρ u v g gv hu hv y (euclideanNorm_lt_of_mem_ball_zero (hsub hy)) (hρpos y))
+      -- (7.27), then `M_ρ ≤ M` before Lemma D.4
+      (hpt ρ u v g gv hu hv y (euclideanNorm_lt_of_mem_ball_zero (hsub hy)) (hρpos y)
+        (hρ1 y hy)).trans (add_le_add (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow
+          (coarsenedMaximalFunction_le_maximalFunction _ (hρpos y).le)
+          (div_nonneg zero_le_one (lt_of_lt_of_le one_pos
+            (one_le_lowerSobolevExponent d)).le))) le_rfl))
   refine h.trans (ENNReal.ofReal_le_ofReal ?_)
   have hs := Real.sqrt_nonneg ((volume.real (ball z R))⁻¹ *
     ∫ y in ball (0 : Vec d) 1, euclideanSq (g y - gv y))
