@@ -1887,18 +1887,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - **Corollary C.3** (`corollary_C_3`) is stated for `d ≥ 2`, the book's standing assumption: the exponent `2_* = 2d/(d+2)` is at
   least `1` only then, and the Sobolev–Poincaré inequality used, the convex-domain inequality
   `PDE.exists_convexSobolevPoincare_constant` with `p = 2_*`, is for `p ∈ [1, d)`.
-- **Lemma C.4** (`lemma_C_4`). The book's proof, with these changes. The stopping radius of (C.8) is
-  taken among the dyadic radii `(t - s)R/(10 · 2^k)`, and `λ₀` is `(160/(t - s))^{d/2}` (instead of
-  `(20/(t - s))^{d/2}`) times `‖f‖_{L̲²(B_R)} + ‖g‖_{L̲²(B_R)}`; this gives
-  `∫_{B_{5 r_z}(z)} f² ≤ 8^d λ² |B_{r_z}|` in place of the bound with `5^d`, whose proof in the book
-  needs `10 r_z ≤ (t - s)R/10` (in the other case it follows from the choice of `λ₀`). The truncated quantity of the absorption is `∫_{B_{sR}} f² (|f| ∧ m)^ε`
+- **Lemma C.4** (`lemma_C_4`). The book's proof, with these changes. The stopping radius is the printed (C.8):
+  `r_z = sup{r ∈ (0, (t − s)R/10] : λ ≤ E(z, r)}`, with `E(z, r_z) = λ` and `E ≤ λ` above `r_z`, by the continuity of
+  `r ↦ E(z, r)` (`continuousAt_eLpMeanNormOn_ball`, a fill). The bound `∫_{B_{5 r_z}(z)} f² ≤ 5^d λ² |B_{r_z}|` is the book's, with
+  the printed `λ₀ = (20/(t − s))^{d/2}(…)`. When `10 r_z > (t − s)R/10` it follows from `B_{5r_z}(z) ⊆ B_R` and the choice
+  of `λ₀` (`eLpMeanNormOn_five_le_lambda0`), the case that 'by (C.8)' leaves to the reader (route audit qa-232 PASS). The truncated quantity of the absorption is `∫_{B_{sR}} f² (|f| ∧ m)^ε`
   rather than `‖f_m‖^{2+ε}_{L^{2+ε}(B_{sR})}`: the first identity of the integration after (C.10)
   is an inequality, and the integral of `λ^{1+ε-q} μ_f({|f| ≥ λ})` is bounded by the truncated
   weighted quantity through `|f|^q ((8K|f|) ∧ m)^{2+ε-q} ≤ (8K)^{2+ε-q} f² (|f| ∧ m)^ε`
   (`rpow_mul_min_rpow_le`), not by `‖f_m‖^{2+ε}`. The level sets are `{|f| > λ}`. The Lebesgue
   points are those of the Lebesgue differentiation theorem on Euclidean balls, deduced from
   Mathlib's theorem on cubes (`ae_tendsto_ballAverage_abs_sub`), and `f, g` are replaced by
-  measurable representatives. The exponent is `δ = (1/2) ∧ (2 - q)/(2 · 8^d (8K)^3)`, and Lemma C.6
+  measurable representatives. The exponent is `δ = (1/2) ∧ (2 - q)/(2 · 5^d (8K)^3)`, and Lemma C.6
   is used with a constant uniform in `dε/2 ∈ [0, d/2]` (`lemma_C_6_uniform`), since `ε = δ ∧ (p - 2)`
   depends on `p`.
 - **Lemma C.5** (`lemma_C_5`). The family is indexed by a type, the subfamily is a countable set of
