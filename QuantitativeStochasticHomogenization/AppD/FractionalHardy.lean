@@ -497,4 +497,176 @@ theorem lintegral_hardy_returning_le (hd : 1 ≤ d) {L s q : ℝ} (hL : 2 ≤ L)
         lintegral_indicator (measurableSet_lt measurable_euclideanNorm_fh measurable_const) _
     _ = _ := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
 
+
+/-- The choice of `L`: `M L^{s-1} ≤ 1/2` for some `L ≥ 2` (`s < 1`). -/
+private theorem exists_hardy_scale {s M : ℝ} (hs : s < 1) (hM : 0 ≤ M) :
+    ∃ L : ℝ, 2 ≤ L ∧ M * L ^ (s - 1) ≤ 1 / 2 := by
+  refine ⟨max 2 ((2 * M) ^ (1 - s)⁻¹), le_max_left _ _, ?_⟩
+  set L := max 2 ((2 * M) ^ (1 - s)⁻¹) with hLdef
+  have hL0 : 0 < L := lt_of_lt_of_le two_pos (le_max_left _ _)
+  have h1s : 0 < 1 - s := by linarith
+  have hpow : 2 * M ≤ L ^ (1 - s) := by
+    calc 2 * M = ((2 * M) ^ (1 - s)⁻¹) ^ (1 - s) :=
+          (Real.rpow_inv_rpow (by positivity) h1s.ne').symm
+      _ ≤ L ^ (1 - s) := Real.rpow_le_rpow (by positivity) (le_max_right _ _) h1s.le
+  have hneg : L ^ (s - 1) = (L ^ (1 - s))⁻¹ := by
+    rw [← Real.rpow_neg hL0.le]
+    ring_nf
+  have hLp : 0 < L ^ (1 - s) := Real.rpow_pos_of_pos hL0 _
+  rw [hneg, ← div_eq_mul_inv, div_le_iff₀ hLp]
+  linarith
+
+/-- The constant of the returning term as `M L^{s-1}`. -/
+private theorem hardy_returning_const_eq {L s q : ℝ} (hL : 0 < L) :
+    2 ^ (q - 1) * ((2 / L) ^ d *
+        (d * 2 ^ d * 12 ^ (d - 1) * (2 * L) ^ ((d : ℝ) + s) * (2 / L))) =
+      2 ^ (q - 1) * d * 2 ^ d * 12 ^ (d - 1) * 4 ^ d * 2 ^ s * 2 * L ^ (s - 1) := by
+  rw [Real.rpow_add (by positivity), Real.rpow_natCast, Real.mul_rpow (by norm_num) hL.le,
+    Real.rpow_sub_one hL.ne', show (4 : ℝ) ^ d = (2 / L) ^ d * (2 * L) ^ d by
+      rw [← mul_pow]; congr 1; field_simp; ring]
+  field_simp
+
+/-- **The fractional Hardy inequality on `B₁` for `βq < 1`** (card c52c, library FILL for
+Remark D.6, D6-frac repair (i)): there is `C(d, β, q) < ∞` such that, for `h` measurable with
+`∫_{B₁} |h|^q (1 - |x|)^{-βq} < ∞`,
+`∫_{B₁} |h|^q (1 - |x|)^{-βq} ≤ C (∫_{B₁} |h|^q + ∫_{B₁} ∫_{B₁} |h(x) - h(y)|^q / |x - y|^{d+βq})`.
+The finiteness assumption holds for `h ∈ C_c^∞(B₁)` (the weight is bounded on its support); it is
+used to absorb the returning term. -/
+theorem lintegral_hardy_weight_le (hd : 1 ≤ d) {β q : ℝ} (hβ : 0 < β) (hq : 1 < q)
+    (hβq : β * q < 1) :
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ h : Vec d → ℝ, Measurable h →
+      ∫⁻ x in originBall d 1, ENNReal.ofReal (|h x| ^ q) *
+          ENNReal.ofReal ((1 - euclideanNorm x) ^ (-(β * q))) ≠ ⊤ →
+      ∫⁻ x in originBall d 1, ENNReal.ofReal (|h x| ^ q) *
+          ENNReal.ofReal ((1 - euclideanNorm x) ^ (-(β * q))) ≤
+        C * ((∫⁻ x in originBall d 1, ENNReal.ofReal (|h x| ^ q)) +
+          ∫⁻ x in originBall d 1, ∫⁻ y in originBall d 1,
+            ENNReal.ofReal (|h x - h y| ^ q / euclideanNorm (x - y) ^ ((d : ℝ) + β * q))) := by
+  set s := β * q with hsdef
+  have hs0 : 0 < s := by positivity
+  have hq0 : 0 < q := by linarith
+  set M : ℝ := 2 ^ (q - 1) * d * 2 ^ d * 12 ^ (d - 1) * 4 ^ d * 2 ^ s * 2 with hM
+  obtain ⟨L, hL, hLM⟩ := exists_hardy_scale hβq (show 0 ≤ M by positivity)
+  have hL0 : 0 < L := by linarith
+  set K : ℝ := d * 2 ^ d * 12 ^ (d - 1) * (2 * L) ^ ((d : ℝ) + s) * (2 / L) with hK
+  have hκ : 2 ^ (q - 1) * ((2 / L) ^ d * K) ≤ 1 / 2 := by
+    rw [hK, hardy_returning_const_eq hL0]
+    exact hLM
+  set ω := volume (ball (0 : Vec d) 1) with hω
+  set A : ℝ≥0∞ := ENNReal.ofReal (2 ^ (q - 1)) with hA
+  set c1 : ℝ≥0∞ := ENNReal.ofReal (3 ^ d * (3 / 2 * L) ^ s) * ω⁻¹ with hc1
+  set cf : ℝ≥0∞ := ENNReal.ofReal ((32 * (L + 1)) ^ s) with hcf
+  have hc1t : c1 ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+    (ENNReal.inv_ne_top.2 volume_ball_ne_zero_fh)
+  refine ⟨2 * (A * c1 + cf), ENNReal.mul_ne_top ENNReal.ofNat_ne_top
+    (ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hc1t, ENNReal.ofReal_ne_top⟩),
+    fun h hh hI => ?_⟩
+  set B := originBall d 1 with hB
+  have hBm : MeasurableSet B := measurableSet_lt measurable_euclideanNorm_fh measurable_const
+  set N := hardyNear (d := d) L with hN
+  have hNm : MeasurableSet N := measurableSet_hardyNear L
+  have hNB : N ⊆ B := fun x hx => hx.1
+  set Φ : Vec d → ℝ≥0∞ := fun x =>
+    ENNReal.ofReal (|h x| ^ q) * ENNReal.ofReal ((1 - euclideanNorm x) ^ (-s)) with hΦ
+  set I := ∫⁻ x in B, Φ x with hIdef
+  set H := ∫⁻ x in B, ENNReal.ofReal (|h x| ^ q) with hH
+  set F : Vec d → Vec d → ℝ≥0∞ := fun x y =>
+    ENNReal.ofReal (|h x - h y| ^ q / euclideanNorm (x - y) ^ ((d : ℝ) + s)) with hF
+  set G := ∫⁻ x in B, ∫⁻ y in B, F x y with hG
+  have hFm : Measurable (Function.uncurry F) := by
+    refine ENNReal.measurable_ofReal.comp ?_
+    exact (((hh.comp measurable_fst).sub (hh.comp measurable_snd)).abs.pow_const q).div
+      ((measurable_euclideanNorm_fh.comp (measurable_fst.sub measurable_snd)).pow_const _)
+  -- split `B = N ∪ (B \ N)`
+  have hsplit : I = (∫⁻ x in N, Φ x) + ∫⁻ x in B \ N, Φ x := by
+    rw [hIdef, ← lintegral_inter_add_diff _ B hNm, inter_eq_right.2 hNB]
+  -- far from the boundary
+  have hfar : ∫⁻ x in B \ N, Φ x ≤ cf * H := by
+    calc ∫⁻ x in B \ N, Φ x ≤ ∫⁻ x in B \ N, cf * ENNReal.ofReal (|h x| ^ q) := by
+          refine setLIntegral_mono' (hBm.diff hNm) fun x hx => ?_
+          have hx1 : euclideanNorm x < 1 := hx.1
+          have hx2 : 1 / 32 < (L + 1) * (1 - euclideanNorm x) := by
+            by_contra hc
+            exact hx.2 ⟨hx1, not_lt.1 hc⟩
+          have hδ0 : 0 < 1 - euclideanNorm x := by linarith
+          show ENNReal.ofReal (|h x| ^ q) * ENNReal.ofReal ((1 - euclideanNorm x) ^ (-s)) ≤ _
+          rw [mul_comm cf]
+          refine mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal ?_)
+          rw [Real.rpow_neg hδ0.le, ← Real.inv_rpow hδ0.le]
+          refine Real.rpow_le_rpow (by positivity) ?_ hs0.le
+          rw [inv_le_iff_one_le_mul₀' hδ0]
+          linarith
+      _ ≤ cf * H := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+          gcongr
+          exact lintegral_mono_set sdiff_subset
+  -- near the boundary
+  set a2 : Vec d → ℝ≥0∞ := fun x =>
+    ∫⁻ y in ball (hardyCenter L x) (L * (1 - euclideanNorm x) / 2),
+      ENNReal.ofReal (|h y| ^ q) * hardyWeight L s x with ha2
+  set b1 : Vec d → ℝ≥0∞ := fun x => c1 * ∫⁻ y in B, F x y with hb1
+  have hb1m : Measurable b1 := (hFm.lintegral_prod_right' (ν := volume.restrict B)).const_mul _
+  have hnear_pt : ∀ x ∈ N, Φ x ≤ A * (b1 x + a2 x) := by
+    intro x hx
+    have hx1 : euclideanNorm x < 1 := hx.1
+    have hsm : (L + 1) * (1 - euclideanNorm x) ≤ 1 / 2 := by linarith [hx.2]
+    have hball : MeasurableSet (ball (hardyCenter L x) (L * (1 - euclideanNorm x) / 2)) :=
+      measurableSet_lt (measurable_euclideanNorm_fh.comp (measurable_id.sub_const _))
+        measurable_const
+    refine (ofReal_rpow_mul_le_average hL0 hq.le h hx1).trans ?_
+    gcongr
+    simp_rw [add_mul]
+    rw [lintegral_add_left (f := fun y => ENNReal.ofReal (|h x - h y| ^ q) * hardyWeight L s x)
+      ((ENNReal.measurable_ofReal.comp ((measurable_const.sub hh).abs.pow_const q)).mul_const _)]
+    gcongr
+    calc ∫⁻ y in ball (hardyCenter L x) (L * (1 - euclideanNorm x) / 2),
+          ENNReal.ofReal (|h x - h y| ^ q) * hardyWeight L s x
+        ≤ ∫⁻ y in ball (hardyCenter L x) (L * (1 - euclideanNorm x) / 2), c1 * F x y :=
+          setLIntegral_mono' hball fun y hy =>
+            ofReal_rpow_mul_hardyWeight_le hL hs0.le hq0 h hx1 hsm hy
+      _ = c1 * ∫⁻ y in ball (hardyCenter L x) (L * (1 - euclideanNorm x) / 2), F x y :=
+          lintegral_const_mul' _ _ hc1t
+      _ ≤ b1 x := by
+          refine mul_le_mul' le_rfl (lintegral_mono_set fun y hy => ?_)
+          obtain ⟨-, k2, -, -, -⟩ := hardyCenter_facts hL hx1 hsm hy
+          have : 0 < 1 - euclideanNorm x := by linarith
+          show euclideanNorm y < 1
+          nlinarith
+  have hnear : ∫⁻ x in N, Φ x ≤
+      A * (c1 * G + ENNReal.ofReal ((2 / L) ^ d * K) * I) := by
+    calc ∫⁻ x in N, Φ x ≤ ∫⁻ x in N, A * (b1 x + a2 x) := setLIntegral_mono' hNm hnear_pt
+      _ = A * ((∫⁻ x in N, b1 x) + ∫⁻ x in N, a2 x) := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_add_left hb1m]
+      _ ≤ A * (c1 * G + ENNReal.ofReal ((2 / L) ^ d * K) * I) := by
+          gcongr
+          · calc ∫⁻ x in N, b1 x ≤ ∫⁻ x in B, b1 x := lintegral_mono_set hNB
+              _ = c1 * G := lintegral_const_mul' _ _ hc1t
+          · exact lintegral_hardy_returning_le hd hL hs0 hh
+  -- absorption
+  have hmain : I ≤ I / 2 + (A * c1 * G + cf * H) := by
+    have hκ' : A * ENNReal.ofReal ((2 / L) ^ d * K) ≤ 2⁻¹ := by
+      rw [hA, ← ENNReal.ofReal_mul (by positivity)]
+      calc ENNReal.ofReal (2 ^ (q - 1) * ((2 / L) ^ d * K)) ≤ ENNReal.ofReal (1 / 2) :=
+            ENNReal.ofReal_le_ofReal hκ
+        _ = 2⁻¹ := by rw [one_div, ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
+    calc I = (∫⁻ x in N, Φ x) + ∫⁻ x in B \ N, Φ x := hsplit
+      _ ≤ A * (c1 * G + ENNReal.ofReal ((2 / L) ^ d * K) * I) + cf * H := add_le_add hnear hfar
+      _ = A * ENNReal.ofReal ((2 / L) ^ d * K) * I + (A * c1 * G + cf * H) := by ring
+      _ ≤ 2⁻¹ * I + (A * c1 * G + cf * H) := by gcongr
+      _ = I / 2 + (A * c1 * G + cf * H) := by rw [ENNReal.div_eq_inv_mul]
+  have hI2 : I / 2 ≠ ⊤ := ENNReal.div_ne_top hI (by norm_num)
+  have hhalf : I / 2 ≤ A * c1 * G + cf * H := by
+    have h' : I / 2 + I / 2 ≤ I / 2 + (A * c1 * G + cf * H) := by
+      rw [ENNReal.add_halves]
+      exact hmain
+    exact (ENNReal.add_le_add_iff_left hI2).1 h'
+  calc I = I / 2 + I / 2 := (ENNReal.add_halves I).symm
+    _ ≤ (A * c1 * G + cf * H) + (A * c1 * G + cf * H) := add_le_add hhalf hhalf
+    _ = 2 * (A * c1 * G + cf * H) := (two_mul _).symm
+    _ ≤ 2 * ((A * c1 + cf) * G + (A * c1 + cf) * H) := by
+        gcongr
+        · exact le_self_add
+        · exact le_add_self
+    _ = 2 * (A * c1 + cf) * (H + G) := by ring
+
 end QSH
