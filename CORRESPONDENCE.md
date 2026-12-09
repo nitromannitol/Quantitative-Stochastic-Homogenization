@@ -386,9 +386,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   needs `R^{η₁(1+δ)}` at most the width of the layer, that is `η₁(1+δ) ≤ (1+β)/2`, which holds
   for every `β ≥ η₁` only when `η₁(1+2δ) ≤ 1`; the Lean proof takes the width `R^b` with
   `b = max((1+β)/2, (1+η₁(1+δ))/2)` and the gain `ε = min(η₁ α - d/2, (1-b)/2)`
-  (`changeGain`). The difference `g - 1_{□_R}` is split into the inner cube `□_{R-R^b}` (where it
-  is bounded by a Gaussian tail), the layers inside and outside `□_R` (part (ii) at the sides `R`
-  and `R + R^b`), and the outside of `□_{R+R^b}` (the far block of Proposition 4.12).
+  (`changeGain`). (5.96) uses part (ii) on the inner layer; (5.97) is cube by cube over
+  `z + RZ^d \ {z}` as printed: part (ii) on each neighbouring cube's layer, and the Gaussian bound
+  on `g` for the far part.
+  Status: route deviation, erratum E-5.29-iii (layer width `R^b`); rework qa-0r10, route audit qa-180 PASS.
 - **The two inputs.** `LocalizedFieldInput` holds for every localized family
   (`QSH.localizedFieldInput`, `LocalizedFieldInputProof.lean`), with the bound `(d²Λ + d)²/2`
   (`abs_familyJ1_le`; the book uses the boundedness at (4.103) without a constant) and the joint measurability of the construction of Section 4.4. `LocalizedAdditivityInput`
