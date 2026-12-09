@@ -69,7 +69,7 @@ private theorem memLp_of_mem_solutionGrowthSpace {a : CoefficientField d Λ} {k 
 /-- The value of a polynomial of degree at most one: `P(x) = P(0) + P₁(x)`. -/
 private theorem eval_eq_coeff_zero_add {P : MvPolynomial (Fin d) ℝ} (hP : P.totalDegree ≤ 1)
     (x : Vec d) :
-    MvPolynomial.eval x P = MvPolynomial.coeff 0 P +
+    MvPolynomial.eval x P = P.coeff 0 +
       MvPolynomial.eval x (MvPolynomial.homogeneousComponent 1 P) := by
   rw [eval_eq_sum_homogeneousComponent hP x, Finset.sum_range_succ, Finset.sum_range_one,
     MvPolynomial.homogeneousComponent_zero, MvPolynomial.eval_C]
@@ -83,7 +83,7 @@ theorem isSlopeCorrected_of_degreeRel {a : CoefficientField d Λ} {A : Mat d} {u
   refine ⟨hu, ?_⟩
   have hPd := totalDegree_le_of_mem_harmonicPolySpace hP
   have hPh := (mem_harmonicPolys_iff A hPd).mpr hP
-  set c := MvPolynomial.coeff 0 P
+  set c := P.coeff 0
   have heq : ∀ x, u x - dot ξ x = (u x - MvPolynomial.eval x P) + c := by
     intro x
     rw [eval_eq_coeff_zero_add hPd x, hPq, hq x]
@@ -134,7 +134,7 @@ theorem IsSlopeCorrected.sub_mem_zero {a : CoefficientField d Λ} {ξ : Vec d} {
 
 /-- A polynomial of degree `0` is the constant `P(0)`. -/
 private theorem eval_eq_coeff_zero_of_totalDegree_le_zero {P : MvPolynomial (Fin d) ℝ}
-    (hP : P.totalDegree ≤ 0) (x : Vec d) : MvPolynomial.eval x P = MvPolynomial.coeff 0 P := by
+    (hP : P.totalDegree ≤ 0) (x : Vec d) : MvPolynomial.eval x P = P.coeff 0 := by
   rw [eval_eq_sum_homogeneousComponent hP x, Finset.sum_range_one,
     MvPolynomial.homogeneousComponent_zero, MvPolynomial.eval_C]
 
@@ -147,7 +147,7 @@ theorem IsSlopeCorrected.ae_eq_add_const {a : CoefficientField d Λ} {A : Mat d}
     {ξ : Vec d} {u v : Vec d → ℝ} (hu : IsSlopeCorrected a ξ u) (hv : IsSlopeCorrected a ξ v) :
     ∃ c : ℝ, ∀ᵐ x ∂(volume : Measure (Vec d)), u x = v x + c := by
   obtain ⟨p, ⟨⟨P, hP, hpP⟩, -⟩, hw⟩ := h0 _ (hu.sub_mem_zero hv)
-  refine ⟨MvPolynomial.coeff 0 P, ?_⟩
+  refine ⟨P.coeff 0, ?_⟩
   filter_upwards [hw] with x hx
   rw [hpP, eval_eq_coeff_zero_of_totalDegree_le_zero hP] at hx
   linarith
@@ -192,7 +192,7 @@ theorem ae_exists_isSlopeCorrected (hd : 2 ≤ d) (hΛ : 1 < Λ) (P : Measure (C
     ∀ᵐ a ∂P, ∀ u ∈ solutionGrowthSpace a 1, ∃ ξ : Vec d, IsSlopeCorrected a ξ u := by
   filter_upwards [ae_exists_degreeRel hd hΛ P hP 1] with a ha u hu
   obtain ⟨q, hq⟩ := ha u hu
-  obtain ⟨-, Q, -, hQq, -⟩ := hq
+  obtain ⟨Q, -, hQq, -⟩ := hq.2
   obtain ⟨ξ, hξ⟩ := exists_dot_eq_homogeneousComponent_one Q
   exact ⟨ξ, isSlopeCorrected_of_degreeRel hq fun x => by rw [← hQq, hξ x]⟩
 
@@ -217,9 +217,8 @@ theorem ae_exists_isSlopeCorrected_of_slope (hd : 2 ≤ d) (hΛ : 1 < Λ)
   obtain ⟨u, hu⟩ := ha Q (sum_C_mul_X_mem_harmonicPolySpace _ ξ)
   refine ⟨u, isSlopeCorrected_of_degreeRel hu fun x => ?_⟩
   have h := eval_eq_coeff_zero_add (totalDegree_sum_C_mul_X_le ξ) x
-  have h0 : MvPolynomial.coeff 0 Q = 0 := by
-    rw [← MvPolynomial.constantCoeff_eq, ← MvPolynomial.eval_zero, eval_sum_C_mul_X]
-    simp [dot]
+  have h0 : Q.coeff 0 = 0 := by
+    simp [Q, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_zero_X]
   rw [eval_sum_C_mul_X, h0, zero_add] at h
   exact h.symm
 
@@ -292,18 +291,20 @@ theorem IsSlopeCorrected.comp_add {a : CoefficientField d Λ} {ξ : Vec d} {u : 
     rw [e1]
     calc r⁻¹ * scalarRms volume (ball z r) (fun x => f x + b)
         ≤ r⁻¹ * (Real.sqrt (2 ^ d) * scalarRms volume (ball 0 (r + c)) f + |b|) := by
-          refine mul_le_mul_of_nonneg_left (h1.trans (add_le_add_right (h2.trans ?_) _))
+          refine mul_le_mul_of_nonneg_left (h1.trans (add_le_add (h2.trans ?_) le_rfl))
             (inv_nonneg.mpr hr0.le)
           exact mul_le_mul_of_nonneg_right hratio hS
       _ = Real.sqrt (2 ^ d) * (r⁻¹ * scalarRms volume (ball 0 (r + c)) f) + r⁻¹ * |b| := by
           ring
       _ ≤ Real.sqrt (2 ^ d) * (2 * ((r + c)⁻¹ * scalarRms volume (ball 0 (r + c)) f)) +
             r⁻¹ * |b| := by
-          gcongr
-          calc r⁻¹ * scalarRms volume (ball 0 (r + c)) f
-              ≤ (2 * (r + c)⁻¹) * scalarRms volume (ball 0 (r + c)) f :=
-                mul_le_mul_of_nonneg_right hinv hS
-            _ = _ := by ring
+          have h3 : r⁻¹ * scalarRms volume (ball 0 (r + c)) f ≤
+              2 * ((r + c)⁻¹ * scalarRms volume (ball 0 (r + c)) f) := by
+            calc r⁻¹ * scalarRms volume (ball 0 (r + c)) f
+                ≤ (2 * (r + c)⁻¹) * scalarRms volume (ball 0 (r + c)) f :=
+                  mul_le_mul_of_nonneg_right hinv hS
+              _ = _ := by ring
+          linarith [mul_le_mul_of_nonneg_left h3 (Real.sqrt_nonneg (2 ^ d))]
       _ = Real.sqrt (2 ^ d) * 2 * ((r + c)⁻¹ * scalarRms volume (ball 0 (r + c)) f) +
             r⁻¹ * |b| := by ring
 
