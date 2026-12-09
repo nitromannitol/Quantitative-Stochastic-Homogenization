@@ -2277,9 +2277,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `|det M| ≥ 1` and `Σ (M⁻¹)²_{ij} = tr A⁻¹ ≤ d`.
 - Lemma 3.6, `k = 1`: `QSH.lemma_3_6_one`, with `affineFlatness u r = inf_ℓ ‖u - ℓ‖_{L̲²(B_r)}` over the
   affine functions (the `ā`-harmonic polynomials of degree at most one), for `α > 0` (the book has
-  `α ∈ [0, 1]`; for `α = 0` and `K ≥ 1` the inequality is immediate from
-  `inf_ℓ ‖u - ℓ‖_{L̲²(B_{θr})} ≤ θ^{-d/2} ‖u - (u)_{B_r}‖_{L̲²(B_r)}`, and the book's choice
-  `θ = (C_k 2^{2+d/2})^{-2/α}` needs `α > 0`). The proof is the book's, through the improvement step
+  `α ∈ [0, 1]`; for `α = 0` see `QSH.lemma_3_6_alpha_zero` below, erratum E-3.6-alpha0). The proof is the book's, through the improvement step
   for a given affine function (`QSH.exists_affine_improvement`), with `θ ≤ (16 (C + 1) 2^{d/2})^{-2/α}`
   and `θ < 1/(2√Λ)`.
 - Lemma 3.6, every `k`: `QSH.lemma_3_6` (`Ch03/Sec02/Lemma36.lean`), for `α > 0`, with
@@ -2312,6 +2310,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `Ch03/Sec02/TaylorHarmonic.lean`, from the symmetry of the derivatives of an analytic function and
   `∑ᵢ Dᵐ⁺²f(0)(x, …, x, eᵢ, eᵢ) = Dᵐ(Δf)(0)(x, …, x)`). The passage to `A` is the change of variables
   `x = M y`, `M Mᵀ = A` (`Ch03/Sec02/HarmonicPolynomials.lean`), as for `k = 1`.
+- Lemma 3.6 at `α = 0`: `QSH.lemma_3_6_alpha_zero` (`Ch03/Sec02/Lemma36.lean`, `K ≥ 1`).
+  ROUTE DEVIATION (erratum E-3.6-alpha0): the book's `θ = (C_k 2^{2+d/2})^{-2/α}` is undefined at
+  `α = 0`. The printed chain is used at the fixed `θ = 1/4` (`t = r/4`, the end of the printed range
+  `t ∈ (0, r/4]`, with (3.24) on the printed range `t ≤ ρ/2`,
+  `QSH.exists_harmonicPoly_scalarRms_ball_le_half`), and its first term is absorbed by
+  `inf_p ‖u − p‖_{L̲²(B_r)} ≤ ‖u − (u)_{B_r}‖_{L̲²(B_r)}` and `K ≥ 1`.
 - (3.26)–(3.27): `QSH.equation_3_27` (`Ch03/Sec03/HomogeneousParts.lean`), for `p ∈ Ā_k`, every center
   `y` and `r > 0`, with the Taylor parts `(π_{m,y} - π_{m-1,y}) p (x) = (1/m!) ∇^m p(y) (x - y)^{⊗m}`
   written with `iteratedFDeriv`, and `C(k, d)` (the book's `C_k` comes from (3.7) and depends on `Λ`;
