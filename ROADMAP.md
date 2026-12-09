@@ -35,11 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-<<<<<<< ours
-| | **Total** | **226** | **141** | **63** |
-=======
-| | **Total** | **226** | **142** | **54** |
->>>>>>> theirs
+| | **Total** | **226** | **142** | **63** |
 
 ## Front matter
 
