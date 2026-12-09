@@ -3453,6 +3453,65 @@ Statements approved by the coordinator after an independent review. Book lines a
   over `Q_r`. The proof is that of Lemma 3.4 (`lemma_3_4_aux` mirrored as `lemma_8_9_aux`),
   with the generic iteration lemmas of `Ch03/Sec02/Lemma34.lean` reused.
 
+## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
+
+Statements approved by the coordinator after an independent review (with three conditions: the almost sure `BddAbove` in
+Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines are those of the text extraction of AKM
+(19820-20606).
+
+- **Form.** As in Sections 6.3, 7.1 and 8.2, the main statements are deterministic. The parabolic Green function is the
+  predicate `IsParabolicGreenFunction a P DxP DyP` of Appendix E (`AppE/Statements.lean`), with the regularity used in the
+  proofs (`IsParabolicGreenRegular`: gradients at every time, the mixed derivative `DDP`). The bounds of Proposition E.1
+  are explicit hypotheses with an exponent `α₁` and a constant `K`: (8.47)/(E.7) `NashAronsonUpperBound`, (E.8)
+  `GreenGradientEnergyBound`, and for Theorem 8.16 Nash's Hölder estimate `NashHolderOscillation`. The random scale
+  `X_σ(x)` of Remark 8.14 is replaced by a scale `X ≥ 1` above which (8.24) of Theorem 8.7 holds at every centre
+  (`ParabolicLipschitzEstimateAbove`), or (3.17) of Theorem 3.3 for Theorem 8.16 (`LipschitzEstimateAbove`). The printed
+  random (8.54) is `theorem_8_15_random_statement`. The construction of `X_σ` in Remark 8.14 is `remark_8_14_statement`
+  (`latticeSupScale`). The layer-cake step (8.61)-(8.62) of Lemma 8.19, used again in Sections 8.6 and 9.1, is
+  `heatKernel_layerCake_statement`.
+- **Norms.** The normalized norm `‖f‖_{L̲²(U)}` is `setMeanLpNorm` (in `[0, ∞]`), always stated together with `MemLp`. The
+  pointwise norms are `euclideanNorm` and the Frobenius norm `matFrobeniusNorm`.
+- **The elliptic Green function** is `ellipticGreenOf P` of Section 9.2 (`Ch09/Sec02/Statements.lean`), the formulas
+  (8.49)-(8.50). Compared with the approved draft, the statement changed only by this substitution: the draft's predicate
+  on `G` is replaced by the definition.
+- **Erratum 8.5-a ((8.56)).** The print reads `‖∇_y G(·, y)‖_{L̲²(B_r(y))}`. The statement is (8.55) with `x` and `y`
+  exchanged, `‖∇_x G(·, x)‖_{L̲²(B_r(y))} ≤ C|y − x|^{1−d}`, which is what "by symmetry" proves. It is not rewritten as
+  `∇_y G(x, ·)`, because `G` of (8.50) is not symmetric in `d = 2`. In (8.57) the print's `B_r(y) × B_{r'}(y)` is read
+  as `B_r(x) × B_{r'}(y)`.
+
+## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
+
+Statements approved by the coordinator after an independent review (8 Dec 23:23Z).
+
+- **Form.** The four lemmas are deterministic. The minimal scale `X_σ(y)` enters only through the bounds that hold
+  above it, which are hypotheses:
+  - (3.94) `CorrectorOscillationAbove`;
+  - (3.85) and Proposition 6.2 `CorrectorL2Above`, `FluxCorrectorL2Above`;
+  - (8.52) `GreenGradientDecayAbove`.
+  
+  The exponent `θ` stands for the book's `β(d − σ)`. Theorem 8.20 (with (8.76)) and Corollary 8.21 are in their printed
+  random form. The two properties of the Green function that the section uses are explicit hypotheses:
+  - the semigroup property `HasGreenSemigroupProperty`;
+  - the Nash–Aronson bound (8.47) `IsNashAronsonBounded`.
+- **Definitions.**
+  - `homogenizedHeatKernel` (8.45) is imported from `Ch09/Sec01/Statements.lean`.
+  - `G` is `ellipticGreenOf (Pg a)` (`Ch09/Sec02/Statements.lean`).
+  - `Ḡ(x − y)` is `homogenizedEllipticGreen ā (x − y)`, which is `ellipticGreenOf` for `P̄` at the pole `0`.
+  - Their existence is stated: `HasEllipticGreenOf` and `HasHomogenizedEllipticGreen`.
+  - Defined here: the two-scale expansions (8.68) and (8.73) and their gradients; `Q` of (8.77), `v` of (8.79), `w` of
+    (8.85); `F` and `f` of Lemma 8.24.
+- **One `Y`.** `corollary_8_21_statement` states the conclusions of Theorem 8.20 and of Corollary 8.21 under the one random
+  scale `Y` of Theorem 8.20 (the pattern of Remark 8.8).
+- **Erratum E3 ((8.74) in `d = 2`).** With `G` of (8.50), `G − Ḡ` is, in `x`, a constant `c(y)` that is not small. For
+  `a ≡ Id` it is `∫_0^∞ (Φ(t+1, 0) − Φ(t+1, y)) dt > 0`. In `d = 2`, (8.74) is stated for `G(x, y) − c(y) − Ḡ(x − y)` with
+  `∃ c`; for `d ≥ 3`, `c = 0` as printed. This erratum has the same source as 8.5-a.
+- **The constants.** The printed list is "δ(d, Λ)". The printed proof chooses `δ` after `σ`, so the statement chooses
+  `δ'` after `σ` (a correction of the dependence list).
+- **Existence.** Every integral, average and `L²` norm with a default value comes with its existence:
+  - `HasHeatAverage` for the heat averages of the correctors;
+  - `Integrable` for the Duhamel integrands of `Q` and `v`;
+  - `MemLp` with every `L̲²` bound.
+
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
 - The set Ω of (10.2) is `QSH.GeneralCoefficientField d Λ`: fields `a : ℝ^d → ℝ^{d×d}` with a.e.
