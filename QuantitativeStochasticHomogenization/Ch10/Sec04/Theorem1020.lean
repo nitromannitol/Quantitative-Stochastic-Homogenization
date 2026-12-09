@@ -49,7 +49,7 @@ theorem rpow_sq_eq_rpow_two_mul (b x : ℝ) (hb : 0 ≤ b) : (b ^ x) ^ 2 = b ^ (
   push_cast
   ring
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): the bookkeeping of Theorem 2.18 with `E(m) ≤ C(d, Λ)` (AKM 4967-4983) replaced by the linearization `min(x², c) ≤ √c·x` with an energy bound of the left side (`exists_dirichlet_bound_general`); the printed step is correct.
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): only R3 of route audit ra14 remains, inherited from Theorem 1.17 (lc-team-a): `‖u^ε − u‖_{L̲²(U)}` by extension of `u^ε − u ∈ H¹₀(U)` by zero and Lemma 1.13, not by the printed step (`TwoScaleGeneralSteps.lean`); the bookkeeping of Theorem 2.18 (R2) and the correctors (R4) now follow the print (re-audit ra30).
 
 **Theorem 10.20**, (10.71)-(10.73): quantitative homogenization of the Dirichlet problem for a
 nonsymmetric field, for `d ≥ 2`, a Lipschitz domain `U ⊆ □_0` and `δ > 0`; see

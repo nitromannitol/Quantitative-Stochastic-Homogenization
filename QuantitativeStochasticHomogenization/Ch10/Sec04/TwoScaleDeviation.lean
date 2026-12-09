@@ -16,10 +16,10 @@ field `a`, there are correctors `φ_k, Dφ_k ∈ H¹(□_m)` with `∇·(a(e_k +
 (`exists_generalTwoScaleDeviation_le`). The proof is that of (1.57) (`twoScaleDeviation_le`):
 the normalized norms scale as `‖ε φ(·/ε)‖_{L̲²(ε□_m)} = ε ‖φ‖_{L̲²(□_m)}`
 (`scalarRms_rescaled`) and `‖f(·/ε)‖_{H̲⁻¹(ε□_m)} ≤ ε ‖f‖_{H̲⁻¹(□_m)}`
-(`negativeSobolevOneNorm_comp_inv_smul_le`), the `H̲⁻¹` norm is at most the `Ĥ̲⁻¹` norm, and
+(`negativeSobolevOneNorm_comp_inv_smul_le`), the `H̲⁻¹` norm is at most `3^d` times the `Ĥ̲⁻¹(□_{m+1})` norm, and
 `ε ≤ 3 · 3^{-m}`. The same correctors also have `E'(ε) ≤ C(d, Λ)`, the analogue of the fact
 `E(m) ≤ C(d, Λ)` used in the proof of Theorem 2.18: the maximizer and its flux are bounded in
-`L̲²(□_m)` by `C J^{1/2} ≤ C`, so `‖φ_k‖_{L̲²(□_m)}` and the flux error in `Ĥ⁻¹(□_m)` are at most
+`L̲²(□_m)` by `C J^{1/2} ≤ C`, so `‖φ_k‖_{L̲²(□_m)}` and the flux error in `Ĥ⁻¹(□_{m+1})` are at most
 `C 3^m` (`exists_correctors`), and `ε 3^m ≤ 3`.
 -/
 
@@ -159,7 +159,7 @@ theorem exists_generalTwoScaleDeviation_le (hd : 2 ≤ d) :
   -- the correctors live on `□_{m+1}`; `E'(ε)` uses them on `□_m`
   choose φ Dφ hH1 hdiv _ hflux hrms hdetf hdetr using hex a
   have hsubm := triadicCube_subset_triadicCube_succ (d := d) (triadicScale ε)
-  -- `E'(ε) ≤ C(d, Λ)`: `‖φ_k‖_{L̲²(□_m)}` and the flux error in `Ĥ⁻¹(□_m)` are at most
+  -- `E'(ε) ≤ C(d, Λ)`: `‖φ_k‖_{L̲²(□_m)}` and the flux error in `Ĥ⁻¹(□_{m+1})` are at most
   -- `C 3^m`, and `ε ≤ 3 · 3^{-m}`
   have hε3 : ε * (3 : ℝ) ^ triadicScale ε ≤ 3 := by
     have h3 : ((3 : ℝ) ^ triadicScale ε)⁻¹ * (3 : ℝ) ^ triadicScale ε = 1 :=

@@ -3425,8 +3425,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   (`negativeSobolevOneNorm_two_zero_le_hat_of_subset`). Their deviation `E'(ε)` is bounded by
   `C (3^{−2mα(d−s)} + (3^{−m} Y_m)²)` with `Y_m ≤ O₁(C 3^{m−ms})` (`TwoScaleDeviation.lean`), and the rate follows
   by the bookkeeping of Theorem 2.18 (`DirichletBound.lean`): as the book's "the fact that `E(m) ≤ C(d, Λ)`" in (2.73),
-  the same correctors have `E'(ε) ≤ C(d, Λ)` (the maximizer and its flux are bounded by `C J(□_m, X_e/K, 0)^{1/2} ≤ C` in
-  `L̲²(□_m)`, so `‖Dφ‖_{Ĥ⁻¹(□_m)}`, the flux error and, by Lemma 1.13, `‖φ‖_{L̲²(□_m)}` are at most `C 3^m`, and
+  the same correctors have `E'(ε) ≤ C(d, Λ)` (the maximizer and its flux are bounded by `C J(□_{m+1}, X_e/K, 0)^{1/2} ≤ C` in
+  `L̲²(□_{m+1})`, so `‖Dφ‖_{Ĥ⁻¹(□_{m+1})}`, the flux error and, by Lemma 1.13, `‖φ‖_{L̲²(□_m)}` are at most `C 3^m`, and
   `ε 3^m ≤ 3`; `hatNegativeBlockNorm_responseMaximizer_le_const`, `exists_correctors`,
   `exists_generalTwoScaleDeviation_le`), and the squared estimate of Theorem 1.17 is made linear in `E'(ε)^{1/2}` with
   it (`dirichlet_bound_general_real`, `exists_dirichlet_bound_general`). The field is relaxed to `Λ' = max(Λ, C₁₇)` (`relaxEllipticity`) so
