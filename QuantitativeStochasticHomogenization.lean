@@ -476,6 +476,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Proposition410Uniform
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Gradient
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Flux
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Sup
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Step1
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Bound
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Jensen
