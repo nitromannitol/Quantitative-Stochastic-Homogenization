@@ -344,4 +344,26 @@ theorem abs_integral_preLocalizedGreen_sub_one_le (hΛ : 1 ≤ Λ)
                 (t ^ (-(d : ℝ) / 2) * t ^ ((d : ℝ) / 2)) := by ring
           _ = _ := by rw [htt, mul_one]
 
+/-- **(9.20), the normalization step** (AKM.txt 21900-21906): when the normalizer
+`N = ∫ P̃_r(t, x', y) dx'` satisfies `|N − 1| ⩽ 1/2`,
+`|P̃_r(t, x, y) − P_r(t, x, y)| ⩽ 2 |N − 1| |P̃_r(t, x, y)|`. -/
+theorem abs_preLocalizedGreen_sub_localizedGreen_le (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) (r : ℝ) (a : CoefficientField d Λ)
+    (t : ℝ) (x y : Vec d)
+    (hN : |(∫ x', preLocalizedGreen hΛ G r a t x' y) - 1| ≤ 1 / 2) :
+    |preLocalizedGreen hΛ G r a t x y - localizedGreen hΛ G r a t x y| ≤
+      2 * |(∫ x', preLocalizedGreen hΛ G r a t x' y) - 1| *
+        |preLocalizedGreen hΛ G r a t x y| := by
+  set N := ∫ x', preLocalizedGreen hΛ G r a t x' y
+  set p := preLocalizedGreen hΛ G r a t x y
+  have hN0 : 1 / 2 ≤ N := by linarith [(abs_le.1 hN).1]
+  have hNpos : 0 < N := by linarith
+  have h1 : p - localizedGreen hΛ G r a t x y = (N - 1) / N * p := by
+    show p - N⁻¹ * p = (N - 1) / N * p
+    field_simp
+  rw [h1, abs_mul, abs_div, abs_of_pos hNpos]
+  refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+  rw [div_le_iff₀ hNpos]
+  nlinarith [abs_nonneg (N - 1)]
+
 end QSH
