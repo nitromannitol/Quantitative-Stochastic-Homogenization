@@ -487,12 +487,12 @@ theorem setOf_latticeWeightedSup_eq_top_subset {Y : LatticeIndex d → Ω → �
   exact ⟨m, ((lt_div_iff₀ (latticeGrowthWeight_pos γ m)).mp hm').le⟩
 
 /-- The scale of the weighted supremum. -/
-def latticeSupScale (d : ℕ) (τ θ γ : ℝ) : ℝ :=
+def latticeWeightedSupScale (d : ℕ) (τ θ γ : ℝ) : ℝ :=
   (8 : ℝ) ^ τ⁻¹ * (2 * θ * (2 * (2 + 2 * latticeTailSum d (γ * τ))) ^ τ⁻¹)
 
-theorem latticeSupScale_pos (d : ℕ) {τ θ γ : ℝ} (hθ : 0 < θ) : 0 < latticeSupScale d τ θ γ := by
+theorem latticeSupScale_pos (d : ℕ) {τ θ γ : ℝ} (hθ : 0 < θ) : 0 < latticeWeightedSupScale d τ θ γ := by
   have := latticeTailSum_nonneg d (γ * τ)
-  unfold latticeSupScale
+  unfold latticeWeightedSupScale
   positivity
 
 /-- **The weighted supremum over the lattice centres** is almost surely finite and
@@ -500,7 +500,7 @@ theorem latticeSupScale_pos (d : ℕ) {τ θ γ : ℝ} (hθ : 0 < θ) : 0 < latt
 theorem latticeWeightedSup_bounds [IsProbabilityMeasure P] {Y : LatticeIndex d → Ω → ℝ}
     {τ θ γ : ℝ} (hd : 0 < d) (hγ : 0 < γ) (hY : ∀ m, OsBound P (Y m) τ θ) :
     (∀ᵐ ω ∂P, latticeWeightedSup Y γ ω ≠ ⊤) ∧
-      OsBound P (fun ω => (latticeWeightedSup Y γ ω).toReal) τ (latticeSupScale d τ θ γ) := by
+      OsBound P (fun ω => (latticeWeightedSup Y γ ω).toReal) τ (latticeWeightedSupScale d τ θ γ) := by
   have hτ := (hY 0).exponent_pos
   have hθ := (hY 0).scale_pos
   have hmeas : Measurable (latticeWeightedSup Y γ) :=
@@ -529,7 +529,7 @@ theorem latticeWeightedSup_bounds [IsProbabilityMeasure P] {Y : LatticeIndex d �
     have hA0 : 0 < A := by positivity
     have hos := osBound_of_tail (μ := P) (X := fun ω => (latticeWeightedSup Y γ ω).toReal)
       hmeas.ennreal_toReal hτ le_rfl hA0 ?_
-    · simpa [latticeSupScale, hS, hA, hκ] using hos
+    · simpa [latticeWeightedSupScale, hS, hA, hκ] using hos
     intro t ht
     have ht0 : 0 < t := by linarith
     have hL : 0 < t * A := mul_pos ht0 hA0
@@ -1063,7 +1063,7 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
   have hE : 0 ≤ E := by positivity
   set W := ((2 + Real.sqrt d) * Real.sqrt 2) ^ p with hWdef
   have hW0 : 0 ≤ W := by positivity
-  set θm := (2 : ℝ) ^ τ⁻¹ * max (latticeSupScale d τ C₀ γ) (1 / Real.log 2 ^ τ⁻¹) with hθm
+  set θm := (2 : ℝ) ^ τ⁻¹ * max (latticeWeightedSupScale d τ C₀ γ) (1 / Real.log 2 ^ τ⁻¹) with hθm
   have hθm : 0 < θm := mul_pos (by positivity)
     (lt_max_of_lt_left (latticeSupScale_pos d hC₀))
   refine ⟨(2 : ℝ) ^ ((d : ℝ) / 2) * 4 * 2 * (Ag + Ab * W * E), μ, Real.sqrt 2 * θm ^ q,
