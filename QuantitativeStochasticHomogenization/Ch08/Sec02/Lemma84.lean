@@ -178,6 +178,99 @@ theorem negativeSobolevOneNorm_sum_le {ι : Type*} (S : Finset ι) {U : Set (Vec
     refine (integrable_finsetSum S fun j hj => hFS j hj i).congr (ae_of_all _ fun x => ?_)
     exact (Finset.sum_apply i S fun j => F j x).symm
 
+/-- The triangle inequality for finite sums of sources. -/
+theorem negativeSobolevOneNorm_sum_zero_le {ι : Type*} (S : Finset ι) {U : Set (Vec d)} {s : ℝ}
+    {f : ι → Vec d → ℝ} (hf : ∀ j ∈ S, IntegrableOn (f j) U) :
+    negativeSobolevOneNorm s U (fun x => ∑ j ∈ S, f j x) 0 ≤
+      ∑ j ∈ S, negativeSobolevOneNorm s U (f j) 0 := by
+  have h := negativeSobolevOneNorm_sum_le S (s := s) (F := fun _ _ => (0 : Vec d)) hf
+    (fun _ _ _ => integrableOn_zero)
+  have e : (fun x : Vec d => ∑ j ∈ S, (fun _ _ => (0 : Vec d)) j x) = 0 := by
+    funext x
+    simp
+  rw [e] at h
+  exact h
+
+/-! ## Step 2: the four terms at each time -/
+
+/-- The splitting of `‖∑_k (f_k + ∑_i f_{k,i}) + ∇·(H + ∑_k G_k)‖_{H̲⁻¹(U)}` into the four sums of
+the proof of Lemma 8.4. -/
+theorem negativeSobolevOneNorm_four_le {U : Set (Vec d)} {s : ℝ} {f₁ : Fin d → Vec d → ℝ}
+    {f₂ : Fin d → Fin d → Vec d → ℝ} {G : Fin d → Vec d → Vec d} {H : Vec d → Vec d}
+    (hf₁ : ∀ k, IntegrableOn (f₁ k) U) (hf₂ : ∀ k i, IntegrableOn (f₂ k i) U)
+    (hG : ∀ k i, IntegrableOn (fun x => G k x i) U) (hH : ∀ i, IntegrableOn (fun x => H x i) U) :
+    negativeSobolevOneNorm s U (fun x => ∑ k, (f₁ k x + ∑ i, f₂ k i x))
+        (fun x => H x + ∑ k, G k x) ≤
+      ∑ k, negativeSobolevOneNorm s U (f₁ k) 0 +
+        ∑ k, ∑ i, negativeSobolevOneNorm s U (f₂ k i) 0 +
+        ∑ k, negativeSobolevOneNorm s U (fun _ => 0) (G k) +
+        negativeSobolevOneNorm s U (fun _ => 0) H := by
+  have h0 : IntegrableOn (fun _ : Vec d => (0 : ℝ)) U := integrableOn_zero
+  have h0v : ∀ i : Fin d, IntegrableOn (fun x => (0 : Vec d → Vec d) x i) U := fun _ =>
+    integrableOn_zero
+  have hs₁ : IntegrableOn (fun x => ∑ k, f₁ k x) U := integrable_finsetSum _ fun k _ => hf₁ k
+  have hs₂k : ∀ k, IntegrableOn (fun x => ∑ i, f₂ k i x) U := fun k =>
+    integrable_finsetSum _ fun i _ => hf₂ k i
+  have hs₂ : IntegrableOn (fun x => ∑ k, ∑ i, f₂ k i x) U :=
+    integrable_finsetSum _ fun k _ => hs₂k k
+  have hsG : ∀ i, IntegrableOn (fun x => (∑ k, G k x) i) U := fun i =>
+    (integrable_finsetSum _ fun k _ => hG k i).congr
+      (ae_of_all _ fun x => (Finset.sum_apply i Finset.univ fun k => G k x).symm)
+  -- the source and the field
+  have e₁ : (fun x => ∑ k, (f₁ k x + ∑ i, f₂ k i x)) =
+      fun x => (∑ k, f₁ k x + ∑ k, ∑ i, f₂ k i x) + (fun _ => (0 : ℝ)) x := by
+    funext x
+    simp only [Finset.sum_add_distrib, add_zero]
+  have e₂ : (fun x => H x + ∑ k, G k x) = fun x => (0 : Vec d → Vec d) x + (H x + ∑ k, G k x) := by
+    funext x
+    simp
+  rw [e₁, e₂]
+  refine (negativeSobolevOneNorm_add_add_le (hs₁.add hs₂) h0 h0v fun i => ?_).trans ?_
+  · exact (hH i).add (hsG i)
+  -- the source: the first two sums
+  have hA : negativeSobolevOneNorm s U (fun x => ∑ k, f₁ k x + ∑ k, ∑ i, f₂ k i x) 0 ≤
+      ∑ k, negativeSobolevOneNorm s U (f₁ k) 0 + ∑ k, ∑ i, negativeSobolevOneNorm s U (f₂ k i) 0 := by
+    calc negativeSobolevOneNorm s U (fun x => ∑ k, f₁ k x + ∑ k, ∑ i, f₂ k i x) 0
+        = negativeSobolevOneNorm s U (fun x => ∑ k, f₁ k x + ∑ k, ∑ i, f₂ k i x)
+            (fun x => (0 : Vec d → Vec d) x + (0 : Vec d → Vec d) x) := by
+          congr 1
+          funext x
+          simp
+      _ ≤ negativeSobolevOneNorm s U (fun x => ∑ k, f₁ k x) 0 +
+            negativeSobolevOneNorm s U (fun x => ∑ k, ∑ i, f₂ k i x) 0 :=
+          negativeSobolevOneNorm_add_add_le hs₁ hs₂ h0v h0v
+      _ ≤ _ := by
+          refine add_le_add ?_ ?_
+          · exact negativeSobolevOneNorm_sum_zero_le Finset.univ fun k _ => hf₁ k
+          · refine (negativeSobolevOneNorm_sum_zero_le Finset.univ fun k _ => hs₂k k).trans
+              (Finset.sum_le_sum fun k _ => ?_)
+            exact negativeSobolevOneNorm_sum_zero_le Finset.univ fun i _ => hf₂ k i
+  -- the field: the last two terms
+  have hB : negativeSobolevOneNorm s U (fun _ => 0) (fun x => H x + ∑ k, G k x) ≤
+      ∑ k, negativeSobolevOneNorm s U (fun _ => 0) (G k) +
+        negativeSobolevOneNorm s U (fun _ => 0) H := by
+    calc negativeSobolevOneNorm s U (fun _ => 0) (fun x => H x + ∑ k, G k x)
+        = negativeSobolevOneNorm s U (fun x => (fun _ : Vec d => (0 : ℝ)) x +
+            (fun x => ∑ _k : Fin d, (fun _ : Vec d => (0 : ℝ)) x) x)
+            (fun x => H x + ∑ k, G k x) := by
+          congr 1
+          funext x
+          simp
+      _ ≤ negativeSobolevOneNorm s U (fun _ => 0) H +
+            negativeSobolevOneNorm s U (fun x => ∑ _k : Fin d, (fun _ : Vec d => (0 : ℝ)) x)
+              (fun x => ∑ k, G k x) :=
+          negativeSobolevOneNorm_add_add_le h0 (integrable_finsetSum _ fun k _ => h0) hH hsG
+      _ ≤ negativeSobolevOneNorm s U (fun _ => 0) H +
+            ∑ k, negativeSobolevOneNorm s U (fun _ => 0) (G k) :=
+          add_le_add le_rfl (negativeSobolevOneNorm_sum_le Finset.univ (f := fun _ _ => 0)
+            (fun k _ => h0) fun k _ i => hG k i)
+      _ = _ := add_comm _ _
+  calc _ ≤ (∑ k, negativeSobolevOneNorm s U (f₁ k) 0 +
+          ∑ k, ∑ i, negativeSobolevOneNorm s U (f₂ k i) 0) +
+        (∑ k, negativeSobolevOneNorm s U (fun _ => 0) (G k) +
+          negativeSobolevOneNorm s U (fun _ => 0) H) := add_le_add hA hB
+    _ = _ := by ring
+
 /-! ## Terms 1 and 3: a bounded multiplier -/
 
 /-- `‖Φ m‖_{L̲²(U)} ≤ B ‖Φ‖_{L̲²(U)}` for `|m| ≤ B` on `U`. -/
