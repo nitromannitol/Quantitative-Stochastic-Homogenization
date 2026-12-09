@@ -1100,6 +1100,7 @@ import QuantitativeStochasticHomogenization.Frozen.LocalizedEnergy
 import QuantitativeStochasticHomogenization.Frozen.NegativeSobolevCorrector
 import QuantitativeStochasticHomogenization.AppD.HeatSquareMaximal
 import QuantitativeStochasticHomogenization.AppD.HeatSquareLow
+import QuantitativeStochasticHomogenization.AppD.MarcinkiewiczInterpolation
 
 /-!
 # Quantitative Stochastic Homogenization and Large-Scale Regularity
