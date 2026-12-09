@@ -7,10 +7,15 @@ import QuantitativeStochasticHomogenization.Ch01.Sec03.ParallelogramQuadratic
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 1.2, Lemma 1.1, (1.9)–(1.13).
 
-* `coarseMatrix a U`: the symmetric matrix `a(U)` of (1.10), `a(U)_{ij} = 2B(e_i, e_j)` for the
-  polarization `B` of `p ↦ μ(U, p)`; `dirichletEnergy_eq_coarseMatrix` is (1.10) and
-  `coarseMatrix_bounds` is (1.9). The book obtains the quadratic form from the linearity (1.15)
-  of the minimizer; here it comes from the parallelogram identity `dirichletEnergy_parallelogram`.
+* `coarseMatrix a U`: the matrix `a(U)` of (1.10), `a(U)_{ij} = 2B(e_i, e_j)` for the
+  polarization `B` of `p ↦ μ(U, p)` (the matrix of the quadratic form, when it is one).
+* Step 3 of the printed proof, for bounded `U`: (1.15) `solvesDirichletProblem_sum` (by (1.12) the
+  minimizer is linear in `p`), (1.16)–(1.17) `dirichletEnergy_eq_minimizerMatrix`
+  (`μ(U, p) = ½ p·Bp`, `B` the matrix of the minimizers `v(·, U, eᵢ)`), and
+  `coarseMatrix_eq_minimizerMatrix` (`a(U) = B`); (1.9) then follows from (1.14). `lemma_1_1` uses
+  this route. For every `U` of finite measure (no minimizer need exist) the library also has
+  `dirichletEnergy_eq_coarseMatrix` and `coarseMatrix_bounds`, from the parallelogram identity
+  `dirichletEnergy_parallelogram`; they are used elsewhere, not in `lemma_1_1`.
 * `dirichletEnergy_le_sum_of_partition_of_isBounded`: the subadditivity (1.11), following Step 5
   of the printed proof: the minimizers `v(·, Uᵢ, p)` glued as in (1.18) lie in `ℓ_p + H¹₀(U)`
   (`H01.sum_indicator_of_subset`) and test the definition of `μ(U, p)`.
@@ -85,14 +90,16 @@ theorem coarseMatrix_transpose (a : CoefficientField d Λ) {U : Set (Vec d)} (hU
     (coarseMatrix a U).transpose = coarseMatrix a U :=
   polarizationMatrix_transpose (dirichletEnergy_parallelogram a hU)
 
-/-- **(1.10)**: `μ(U, p) = ½ p·a(U)p`. -/
+/-- **(1.10)** for every `U` of finite measure: `μ(U, p) = ½ p·a(U)p`, from the parallelogram
+identity of `μ(U, ·)` (a library form; `lemma_1_1` follows the printed Step 3). -/
 theorem dirichletEnergy_eq_coarseMatrix (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤) (hΛ : 0 ≤ Λ) (e : Vec d) :
     dirichletEnergy a U e = (1 / 2 : ℝ) * dot e ((coarseMatrix a U).mulVec e) :=
   eq_half_dot_polarizationMatrix (dirichletEnergy_parallelogram a hU) (by positivity)
     (abs_dirichletEnergy_le a hU0 hU hΛ) e
 
-/-- **(1.9)**: `Id ≤ a(U) ≤ Λ Id`. -/
+/-- **(1.9)** for every `U` of finite measure: `Id ≤ a(U) ≤ Λ Id`, from (1.14) and
+`dirichletEnergy_eq_coarseMatrix` (a library form; `lemma_1_1` follows the printed Step 3). -/
 theorem coarseMatrix_bounds (a : CoefficientField d Λ) {U : Set (Vec d)} (hU0 : volume U ≠ 0)
     (hU : volume U ≠ ⊤) (hΛ : 0 ≤ Λ) (e : Vec d) :
     euclideanSq e ≤ dot e ((coarseMatrix a U).mulVec e) ∧
@@ -101,6 +108,152 @@ theorem coarseMatrix_bounds (a : CoefficientField d Λ) {U : Set (Vec d)} (hU0 :
   have h1 := le_dirichletEnergy a hU0 hU e
   have h2 := dirichletEnergy_le a hU0 hU hΛ e
   constructor <;> linarith
+
+/-! ## Step 3: the quadratic form, (1.15)–(1.17) -/
+
+/-- Finite linear combinations stay in `H¹₀(U)`. -/
+private theorem H01.finsetSum_smul {ι : Type*} (s : Finset ι) {U : Set (Vec d)}
+    {u : ι → Vec d → ℝ} {g : ι → Vec d → Vec d} (h : ∀ i, H01 U (u i) (g i)) (c : ι → ℝ) :
+    H01 U (fun x => ∑ i ∈ s, c i * u i x) (fun x => ∑ i ∈ s, c i • g i x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact (H01_zero U).congr (fun x => by simp) (fun x => by simp)
+  | insert i s hi ih =>
+    refine ((h i).linearCombination ih (c i) 1).congr (fun x => ?_) (fun x => ?_)
+    · rw [Finset.sum_insert hi, one_mul]
+    · rw [Finset.sum_insert hi, one_smul]
+
+private theorem sum_smul_unitVector' (x : Vec d) : ∑ i, x i • unitVector i = x := by
+  funext j
+  simp [unitVector, Finset.sum_apply, Pi.single_apply]
+
+/-- `p + Σᵢ pᵢ gᵢ = Σᵢ pᵢ (eᵢ + gᵢ)`. -/
+private theorem add_sum_smul_eq (p : Vec d) (G : Fin d → Vec d) :
+    p + ∑ i, p i • G i = ∑ i, p i • (unitVector i + G i) := by
+  simp only [smul_add, Finset.sum_add_distrib, sum_smul_unitVector']
+
+private theorem dot_mulVec_sum_smul (A : Mat d) (h : Vec d) (p : Vec d) (X : Fin d → Vec d) :
+    dot h (A.mulVec (∑ i, p i • X i)) = ∑ i, p i * dot h (A.mulVec (X i)) := by
+  simp only [dot_eq_dotProduct, Matrix.mulVec_sum, Matrix.mulVec_smul, dotProduct_sum,
+    dotProduct_smul, smul_eq_mul]
+
+private theorem polarizationMatrix_half_dot {B : Mat d} (hB : B.transpose = B) :
+    polarizationMatrix (fun q => (1 / 2 : ℝ) * dot q (B.mulVec q)) = B := by
+  ext i j
+  have hs := dot_mulVec_comm_of_symm hB (unitVector i) (unitVector j)
+  have hij : dot (unitVector i) (B.mulVec (unitVector j)) = B i j := by
+    simp [dot, unitVector, Matrix.mulVec, dotProduct, Pi.single_apply]
+  simp only [polarizationMatrix, polarization, Matrix.of_apply]
+  simp only [dot_eq_dotProduct, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add,
+    add_dotProduct, dotProduct_sub, sub_dotProduct] at hs hij ⊢
+  linarith
+
+private theorem dot_sum_smul_left (v : Vec d) (p : Vec d) (X : Fin d → Vec d) :
+    dot (∑ i, p i • X i) v = ∑ i, p i * dot (X i) v := by
+  simp only [dot_eq_dotProduct, sum_dotProduct, smul_dotProduct, smul_eq_mul]
+
+
+section Step3
+
+variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+
+omit [NeZero d] in
+/-- **(1.15)**, Step 3 of the proof of Lemma 1.1: "the formulation (1.12) makes linearity
+immediate". If `ℓ_{eᵢ} + uᵢ` solves (1.12) for each unit vector `eᵢ`, then `ℓ_p + Σᵢ pᵢ uᵢ` solves
+(1.12) for `p`. -/
+theorem solvesDirichletProblem_sum (hU : volume U ≠ ⊤) {u : Fin d → Vec d → ℝ}
+    {g : Fin d → Vec d → Vec d} (hsol : ∀ i, SolvesDirichletProblem a U (unitVector i) (u i) (g i))
+    (p : Vec d) :
+    SolvesDirichletProblem a U p (fun x => ∑ i, p i * u i x) (fun x => ∑ i, p i • g i x) := by
+  have := isFiniteMeasure_restrict.mpr hU
+  refine ⟨H01.finsetSum_smul _ (fun i => (hsol i).1) p, fun w h hw => ?_⟩
+  have hX : ∀ i, MemLp (fun x => unitVector i + g i x) 2 (volume.restrict U) := fun i =>
+    (memLp_const (unitVector i)).add (hsol i).1.2.1
+  have hint : ∀ i, Integrable (fun x => p i * dot (h x) ((a x).mulVec (unitVector i + g i x)))
+      (volume.restrict U) := fun i =>
+    (integrable_dot_mulVec_of_memLp a hw.2.1 (hX i)).const_mul _
+  show ∫ x in U, dot (h x) ((a x).mulVec (p + ∑ i, p i • g i x)) = 0
+  calc ∫ x in U, dot (h x) ((a x).mulVec (p + ∑ i, p i • g i x))
+      = ∫ x in U, ∑ i, p i * dot (h x) ((a x).mulVec (unitVector i + g i x)) := by
+        refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+        simp only [add_sum_smul_eq, dot_mulVec_sum_smul]
+    _ = ∑ i, p i * ∫ x in U, dot (h x) ((a x).mulVec (unitVector i + g i x)) := by
+        rw [integral_finsetSum _ fun i _ => hint i]
+        exact Finset.sum_congr rfl fun i _ => integral_const_mul _ _
+    _ = 0 := Finset.sum_eq_zero fun i _ => by rw [(hsol i).2 w h hw, mul_zero]
+
+/-- The matrix `Bᵢⱼ = ⨍_U (eᵢ + gᵢ)·a(eⱼ + gⱼ)` of the gradients `eᵢ + gᵢ` of the minimizers
+`v(·, U, eᵢ)`. -/
+private def minimizerMatrix (a : CoefficientField d Λ) (U : Set (Vec d))
+    (g : Fin d → Vec d → Vec d) : Mat d :=
+  Matrix.of fun i j => ⨍ x in U, dot (unitVector i + g i x) ((a x).mulVec (unitVector j + g j x))
+
+omit [NeZero d] in
+private theorem minimizerMatrix_transpose (g : Fin d → Vec d → Vec d) :
+    (minimizerMatrix a U g).transpose = minimizerMatrix a U g := by
+  ext i j
+  simp only [minimizerMatrix, Matrix.transpose_apply, Matrix.of_apply]
+  congr 1
+  funext x
+  exact dot_mulVec_comm_of_symm (a.symmetric x) _ _
+
+/-- **(1.16)–(1.17)**, Step 3 of the proof of Lemma 1.1: by (1.15) and the characterization (1.12),
+`v(·, U, p) = ℓ_p + Σᵢ pᵢ uᵢ`, so `μ(U, p) = ⨍_U ½ ∇v(·, U, p)·a∇v(·, U, p) = ½ p·Bp`, a quadratic
+form in `p`, with `B` the matrix of the minimizers `v(·, U, eᵢ) = ℓ_{eᵢ} + uᵢ`. -/
+private theorem dirichletEnergy_eq_minimizerMatrix (hU : Bornology.IsBounded U)
+    (hU0 : volume U ≠ 0) {u : Fin d → Vec d → ℝ} {g : Fin d → Vec d → Vec d}
+    (hmin : ∀ i, IsDirichletMinimizer a U (unitVector i) (u i) (g i)) (p : Vec d) :
+    dirichletEnergy a U p = (1 / 2 : ℝ) * dot p ((minimizerMatrix a U g).mulVec p) := by
+  have hUt : volume U ≠ ⊤ := hU.measure_lt_top.ne
+  have := isFiniteMeasure_restrict.mpr hUt
+  -- (1.15) and (1.12): `ℓ_p + Σᵢ pᵢ uᵢ` is the minimizer `v(·, U, p)`
+  have hm := (isDirichletMinimizer_iff_solvesDirichletProblem_of_isBounded a hU hU0 p _ _).mpr
+    (solvesDirichletProblem_sum a hUt (fun i => (hmin i).solvesDirichletProblem hUt) p)
+  have hX : ∀ i, MemLp (fun x => unitVector i + g i x) 2 (volume.restrict U) := fun i =>
+    (memLp_const (unitVector i)).add (hmin i).1.2.1
+  have hXX : ∀ i j, Integrable
+      (fun x => dot (unitVector i + g i x) ((a x).mulVec (unitVector j + g j x)))
+      (volume.restrict U) := fun i j => integrable_dot_mulVec_of_memLp a (hX i) (hX j)
+  -- (1.16): `μ(U, p) = ⨍_U ½ ∇v(·, U, p)·a∇v(·, U, p)`
+  rw [← hm.2, trialEnergy, setAverage_eq, smul_eq_mul]
+  -- (1.17): the energy is a quadratic form in `p`
+  have hpt : ∀ x, (1 / 2 : ℝ) * dot (p + ∑ i, p i • g i x) ((a x).mulVec (p + ∑ i, p i • g i x)) =
+      ∑ i, p i * ∑ j, p j * ((1 / 2 : ℝ) *
+        dot (unitVector i + g i x) ((a x).mulVec (unitVector j + g j x))) := by
+    intro x
+    rw [add_sum_smul_eq, dot_sum_smul_left, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [dot_mulVec_sum_smul, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  simp only [hpt]
+  have hI : ∫ x in U, ∑ i, p i * ∑ j, p j * ((1 / 2 : ℝ) *
+      dot (unitVector i + g i x) ((a x).mulVec (unitVector j + g j x))) =
+      ∑ i, p i * ∑ j, p j * ((1 / 2 : ℝ) * ∫ x in U,
+        dot (unitVector i + g i x) ((a x).mulVec (unitVector j + g j x))) := by
+    rw [integral_finsetSum _ fun i _ => (integrable_finsetSum _ fun j _ =>
+      ((hXX i j).const_mul _).const_mul _).const_mul _]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [integral_const_mul, integral_finsetSum _ fun j _ => ((hXX i j).const_mul _).const_mul _]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [integral_const_mul, integral_const_mul]
+  rw [hI]
+  simp only [dot, Matrix.mulVec, dotProduct, minimizerMatrix, Matrix.of_apply, setAverage_eq,
+    smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  ring
+
+/-- **(1.17) and (1.10)**: `a(U)` is the symmetric matrix `B` of the quadratic form
+`p ↦ μ(U, p) = ½ p·Bp`. -/
+private theorem coarseMatrix_eq_minimizerMatrix (hU : Bornology.IsBounded U)
+    (hU0 : volume U ≠ 0) {u : Fin d → Vec d → ℝ} {g : Fin d → Vec d → Vec d}
+    (hmin : ∀ i, IsDirichletMinimizer a U (unitVector i) (u i) (g i)) :
+    coarseMatrix a U = minimizerMatrix a U g := by
+  have h : dirichletEnergy a U = fun q => (1 / 2 : ℝ) * dot q ((minimizerMatrix a U g).mulVec q) :=
+    funext (dirichletEnergy_eq_minimizerMatrix a hU hU0 hmin)
+  rw [coarseMatrix, h, polarizationMatrix_half_dot (minimizerMatrix_transpose a g)]
+
+end Step3
 
 /-! ## Subadditivity -/
 
@@ -168,7 +321,8 @@ theorem dirichletEnergy_le_sum_of_partition_of_isBounded [NeZero d] (a : Coeffic
 
 /-! ## Lemma 1.1 -/
 
-/-- **Lemma 1.1 (Basic properties of `μ`).** For a bounded set `U ⊆ ℝ^d` of positive measure:
+/-- **Lemma 1.1 (Basic properties of `μ`)**, following the printed proof. For a bounded set
+`U ⊆ ℝ^d` of positive measure:
 
 * *representation as a quadratic form*: `a(U)` is symmetric, `Id ≤ a(U) ≤ Λ Id` (1.9) and
   `μ(U, p) = ½ p·a(U)p` (1.10);
@@ -202,8 +356,21 @@ theorem lemma_1_1 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
           Λ / 2 * ⨍ x in U, euclideanSq (h x - g x)) := by
   have hUt : volume U ≠ ⊤ := hU.measure_lt_top.ne
   have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
-  refine ⟨⟨coarseMatrix_transpose a hUt, coarseMatrix_bounds a hU0 hUt hΛ,
-    dirichletEnergy_eq_coarseMatrix a hU0 hUt hΛ⟩, ?_,
+  -- Step 3: the minimizers `v(·, U, eᵢ)` and (1.15)–(1.17)
+  choose u g hmin using fun i : Fin d => exists_isDirichletMinimizer a hU hU0 (unitVector i)
+  have hB := coarseMatrix_eq_minimizerMatrix a hU hU0 hmin
+  have h10 : ∀ p : Vec d,
+      dirichletEnergy a U p = (1 / 2 : ℝ) * dot p ((coarseMatrix a U).mulVec p) := fun p => by
+    rw [hB]
+    exact dirichletEnergy_eq_minimizerMatrix a hU hU0 hmin p
+  -- (1.9) from (1.14)
+  have h9 : ∀ p : Vec d, euclideanSq p ≤ dot p ((coarseMatrix a U).mulVec p) ∧
+      dot p ((coarseMatrix a U).mulVec p) ≤ Λ * euclideanSq p := fun p => by
+    have h := h10 p
+    have h1 := le_dirichletEnergy a hU0 hUt p
+    have h2 := dirichletEnergy_le a hU0 hUt hΛ p
+    constructor <;> linarith
+  refine ⟨⟨by rw [hB]; exact minimizerMatrix_transpose a g, h9, h10⟩, ?_,
     fun p => ⟨exists_isDirichletMinimizer a hU hU0 p, fun u₁ u₂ g₁ g₂ h₁ h₂ => h₁.ae_eq hU h₂,
       isDirichletMinimizer_iff_solvesDirichletProblem_of_isBounded a hU hU0 p⟩,
     fun p u w g h hmin hw => hmin.quadraticResponse hUt hw⟩
