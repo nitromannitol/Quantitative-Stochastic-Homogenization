@@ -12,9 +12,9 @@ the construction that `P_r(t, x, y)` is `F(x + 15r□₀)`-measurable".
 `P_{z,6r}` is the Green function of the modified field `a_{z,6r}`, equal to `a` on `z + 12r□₀`
 (`localizationBox`) and to `Id` outside; with the Green function family `G` of all coefficient
 fields it is `G(a_{z,6r})`. For each `x` only the lattice points of the window of `x / r` contribute
-(`preLocalizedGreen_eq_sum`), and their boxes lie in the ball `B_{9(d+1)r}(x)`; so `(a, y) ↦ P̃_r(t, x, y)`
-is `F(B_{9(d+1)r}(x)) ⊗ Borel`-measurable (`measurable_preLocalizedGreen`), by
-`measurable_modifiedField_comp`.
+(`preLocalizedGreen_eq_sum`), and their boxes lie in the ball `B_{9(d+1)r}(x)`; so
+`(a, y) ↦ P̃_r(t, x, y)` is `F(B_{9(d+1)r}(x)) ⊗ Borel`-measurable
+(`measurable_preLocalizedGreen`), by `measurable_modifiedField_comp`.
 -/
 
 open MeasureTheory Set
