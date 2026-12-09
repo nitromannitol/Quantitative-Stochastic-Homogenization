@@ -3282,6 +3282,13 @@ Statements approved by the coordinator after an independent review. Book lines a
   are the caloric polynomials of parabolic degree at most one (`t` has degree two). The
   approximating `w_r` lives on `Q_{r/2}`, as in (8.34). The book allows `α = 0`; Lemma 8.9
   does not need it. Lemma 8.11 for `k ≥ 2` remains open.
+- Lemma 8.11 for every `k` (`Ch08/Sec03/Lemma811.lean`), given the subtraction step of row T3
+  (`caloricPolys_subWeakSolution_statement`) and (8.33) for `k` (`caloricPolyApproximation_statement`)
+  as hypotheses. For `α > 0` (`lemma_8_11`) the proof is the printed proof of Lemma 3.6 on parabolic
+  cylinders. For `α = 0` (`lemma_8_11_zero`, `K ≥ 1`) it is a route deviation, erratum 8.11-α0
+  (approved option (b), lc-coord, 9 Dec): the printed `θ = (C_k 2^{2+d/2})^{−2/α}` is undefined at
+  `α = 0`. The same improvement step is taken at `θ = ¼`, and its factor goes into the oscillation
+  term through `inf_{p ∈ Ā_k} ‖u − p‖_{L̲²(Q_r)} ≤ ‖u − (u)_{Q_r}‖_{L̲²(Q_r)}` and `K ≥ 1`.
 - Lemma 8.9 (`lemma_8_9`) is proved for every `α > 0` (the book has `α ∈ (0, 1]`), `K ≥ 1`,
   `X ≥ 1` and `R ≥ 2X`. The hypothesis holds for `r ∈ [X, R/2]` with `w` a weak solution on
   `Q_r`, and the conclusion (8.29) holds for `r ∈ [X, R]`, with normalized norms and averages

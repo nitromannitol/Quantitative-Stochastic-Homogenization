@@ -30,8 +30,12 @@ Inputs not yet in the library, taken as hypotheses:
 * `caloricPolyApproximation_statement d Λ k` (row T6): (8.33) for every `k`, as printed
   (`s ∈ (0, r/2]`).
 
-The case `α = 0` (`lemma_8_11_zero_statement`) is not proved here: the printed choice of `θ`
-needs `α > 0`.
+The case `α = 0` (`lemma_8_11_zero_statement`, `K ≥ 1`) is `lemma_8_11_zero`, a route deviation
+(erratum 8.11-α0, approved by lc-coord, 9 Dec): the printed choice `θ = (C_k 2^{2+d/2})^{-2/α}` is
+undefined at `α = 0`, and no `θ` makes the factor of the improvement step at most `¼ θ^{k+1}`.
+The same improvement step is taken at the fixed `θ = ¼`, and its factor is absorbed into the
+oscillation term by `inf_{p ∈ Ā_k} ‖u - p‖_{L̲²(Q_r)} ≤ ‖u - (u)_{Q_r}‖_{L̲²(Q_r)}` (constants
+lie in `Ā_k`) and `K ≥ 1`.
 -/
 
 open MeasureTheory Set
@@ -267,6 +271,65 @@ theorem lemma_8_11 (hT3 : caloricPolys_subWeakSolution_statement d) {Λ : ℝ} {
   have h4 : a * caloricFlatness A k u r ≤
       1 / 4 * θ ^ ((k : ℝ) + 1 - α / 2) * caloricFlatness A k u r :=
     mul_le_mul_of_nonneg_right hale hF0
+  nlinarith
+
+/-- **Lemma 8.11 at `α = 0`** (AKM 19740-19762, `K ≥ 1`), given the step `w - p` of row T3
+(`caloricPolys_subWeakSolution_statement`) and (8.33) for `k` (`caloricPolyApproximation_statement`),
+with `θ = ¼`.
+
+ROUTE DEVIATION (erratum 8.11-α0): the statement of Lemma 8.11 allows `α ∈ [0, 1]` (AKM 19740), and
+its proof is "similar to that of Lemma 3.6" (AKM 19762), whose last step chooses
+`θ = (C_k 2^{2+d/2})^{-2/α}` (AKM 5662) so that the factor `C₁ (2θ)^{k+1} 2^{(d+2)/2}` of the
+improvement step is at most `¼ θ^{k+1-α/2}`. At `α = 0` this `θ` is undefined, and the inequality
+`C₁ (2θ)^{k+1} 2^{(d+2)/2} ≤ ¼ θ^{k+1}` fails for every `θ` once `C₁ ≥ 1`. Replacement (option (b),
+approved by lc-coord, 9 Dec): the same improvement step (`exists_caloricPoly_improvement`) at the
+fixed `θ = ¼`, then `inf_{p ∈ Ā_k} ‖u - p‖_{L̲²(Q_r)} ≤ ‖u - (u)_{Q_r}‖_{L̲²(Q_r)}` (the constant
+`(u)_{Q_r}` lies in `Ā_k`) and `K ≥ 1` move the factor of the improvement step into the constant of
+the oscillation term. -/
+theorem lemma_8_11_zero (hT3 : caloricPolys_subWeakSolution_statement d) {Λ : ℝ} {k : ℕ}
+    (hT6 : caloricPolyApproximation_statement d Λ k) : lemma_8_11_zero_statement d Λ k := by
+  obtain ⟨C₁, hC₁, himp⟩ := exists_caloricPoly_improvement hT3 hT6
+  set θ : ℝ := 1 / 4 with hθdef
+  have hθ0 : 0 < θ := by norm_num [hθdef]
+  have hθ4 : θ ≤ 1 / 4 := le_of_eq hθdef
+  set a : ℝ := C₁ * (2 * θ) ^ (k + 1) * Real.sqrt (2 ^ (d + 2)) with ha
+  have ha0 : 0 ≤ a := by positivity
+  set C : ℝ := Real.sqrt ((1 / (2 * θ)) ^ (d + 2)) + C₁ * (2 * θ) ^ (k + 1) with hCdef
+  have hC0 : 0 ≤ C := by positivity
+  refine ⟨θ, C + a, hθ0, by norm_num [hθdef], by positivity, ?_⟩
+  intro A hsym hA K X R hK hX u hu hyp r hXr hrR
+  have hr : 0 < r := by linarith
+  obtain ⟨w, hw, hη⟩ := hyp r hXr hrR
+  rw [neg_zero, Real.rpow_zero, mul_one] at hη
+  have hur : MemLp u 2 (volume.restrict (parabolicCylinder d r)) :=
+    hu.mono_measure (Measure.restrict_mono (parabolicCylinder_subset hr.le hrR) le_rfl)
+  set η := scalarRms volume (parabolicCylinder d (r / 2)) (fun z => u z - w.toFun z) with hηdef
+  -- the improvement step at `θ = ¼`, through every `p ∈ Ā_k`, then the infimum
+  have key : ∀ p : caloricPolys A k, caloricFlatness A k u (θ * r) - C * η ≤
+      a * scalarRms volume (parabolicCylinder d r) (fun z => u z - (p : Vec d × ℝ → ℝ) z) := by
+    intro p
+    obtain ⟨p', hp', h1⟩ := himp A hsym hA θ hθ0 hθ4 r hr u hur w hw p.1 p.2
+    have h2 := caloricFlatness_le u (θ * r) hp'
+    have h1' : scalarRms volume (parabolicCylinder d (θ * r)) (fun z => u z - p' z) ≤
+        a * scalarRms volume (parabolicCylinder d r) (fun z => u z - (p : Vec d × ℝ → ℝ) z) +
+          C * η := h1
+    linarith
+  have : Nonempty (caloricPolys A k) := ⟨⟨_, zero_mem_caloricPolys A k⟩⟩
+  have hinf : caloricFlatness A k u (θ * r) - C * η ≤ a * caloricFlatness A k u r := by
+    unfold caloricFlatness
+    rw [Real.mul_iInf_of_nonneg ha0]
+    exact le_ciInf key
+  -- the constant `(u)_{Q_r}` lies in `Ā_k`: the flatness is at most the oscillation
+  have hfo : caloricFlatness A k u r ≤ cylinderOscillation u r :=
+    caloricFlatness_le u r (const_mem_caloricPolys A k (⨍ y in parabolicCylinder d r, u y))
+  have hosc0 : 0 ≤ cylinderOscillation u r := Real.sqrt_nonneg _
+  have hKo : cylinderOscillation u r ≤ K * cylinderOscillation u r :=
+    le_mul_of_one_le_left hosc0 hK
+  have h3 : C * η ≤ C * (K * cylinderOscillation u r) := mul_le_mul_of_nonneg_left hη hC0
+  have h4 : a * caloricFlatness A k u r ≤ a * (K * cylinderOscillation u r) :=
+    mul_le_mul_of_nonneg_left (hfo.trans hKo) ha0
+  have h5 : 0 ≤ 1 / 4 * θ ^ ((k : ℝ) + 1) * caloricFlatness A k u r :=
+    mul_nonneg (by positivity) (caloricFlatness_nonneg A k u r)
   nlinarith
 
 end Lemma811
