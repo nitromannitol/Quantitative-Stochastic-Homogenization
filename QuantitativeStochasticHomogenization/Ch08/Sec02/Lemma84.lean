@@ -1024,4 +1024,192 @@ theorem timeMeanL2_lemma84Term4_le (hd : 0 < d) {Λ : ℝ} {a : CoefficientField
         rw [ENNReal.ofReal_mul hc4]
         ring
 
+/-- `‖∇u‖_{L̲²(V)} ≤ ‖∇u‖_{L̲^p(V)}` for `p ≥ 2`, with the root mean square `vectorRms` on the
+left. -/
+theorem ofReal_vectorRms_le_spaceTimeMeanLpNorm {V : Set (Vec d × ℝ)} (hV0 : volume V ≠ 0)
+    (hVt : volume V ≠ ⊤) {G : Vec d × ℝ → Vec d}
+    (hG : ∀ i, MemLp (fun z => G z i) 2 (volume.restrict V)) {p : ℝ≥0∞} (hp : 2 ≤ p) :
+    ENNReal.ofReal (vectorRms volume V G) ≤
+      spaceTimeMeanLpNorm V p (fun z => euclideanNorm (G z)) := by
+  unfold spaceTimeMeanLpNorm
+  have : IsProbabilityMeasure ((volume V)⁻¹ • volume.restrict V) := ⟨by
+    rw [Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
+      ENNReal.inv_mul_cancel hV0 hVt]⟩
+  refine le_trans (le_of_eq ?_) (eLpNorm_le_eLpNorm_of_exponent_le hp)
+  have hg : MemLp (fun z => euclideanNorm (G z)) 2 (volume.restrict V) := by
+    refine (memLp_finsetSum (f := fun i z => |G z i|) Finset.univ fun i _ => (hG i).abs).of_le
+      (aestronglyMeasurable_euclideanNorm_l84c fun i => (hG i).aestronglyMeasurable)
+      (ae_of_all _ fun z => ?_)
+    rw [Real.norm_of_nonneg (euclideanNorm_nonneg _),
+      Real.norm_of_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)]
+    exact euclideanNorm_le_sum_abs_apply _
+  have hint : ∫ z in V, ‖euclideanNorm (G z)‖ ^ (2 : ℝ) = ∫ z in V, euclideanSq (G z) :=
+    integral_congr_ae (ae_of_all _ fun z => by
+      dsimp only
+      rw [Real.norm_of_nonneg (euclideanNorm_nonneg _), Real.rpow_two, euclideanNorm,
+        Real.sq_sqrt (euclideanSq_nonneg' _)])
+  rw [(hg.smul_measure (ENNReal.inv_ne_top.2 hV0)).eLpNorm_eq_integral_rpow_norm two_ne_zero
+    ENNReal.ofNat_ne_top, integral_smul_measure, ENNReal.toReal_ofNat, hint, vectorRms,
+    setAverage_eq, ENNReal.toReal_inv, ← measureReal_def, Real.sqrt_eq_rpow, one_div]
+
+private theorem final_algebra_l84c {Ca Cb CH ρ ρe N : ℝ} (hCa : 0 ≤ Ca) (hCb : 0 ≤ Cb)
+    (hρ : 0 ≤ ρ) {E P F : ℝ≥0∞} (hNP : ENNReal.ofReal N ≤ P)
+    (hP : P ≤ ENNReal.ofReal CH * F) :
+    ENNReal.ofReal (Ca * ρ * N) * E + ENNReal.ofReal Cb * ENNReal.ofReal ρe * P ≤
+      ENNReal.ofReal ((Ca + Cb + 1) * CH) * (ENNReal.ofReal ρe + ENNReal.ofReal ρ * E) * F := by
+  have hC0 : 0 ≤ Ca + Cb + 1 := by linarith
+  have hC1 : ENNReal.ofReal Ca ≤ ENNReal.ofReal (Ca + Cb + 1) := ENNReal.ofReal_le_ofReal (by linarith)
+  have hC2 : ENNReal.ofReal Cb ≤ ENNReal.ofReal (Ca + Cb + 1) := ENNReal.ofReal_le_ofReal (by linarith)
+  have hNF : ENNReal.ofReal N ≤ ENNReal.ofReal CH * F := hNP.trans hP
+  rw [ENNReal.ofReal_mul (mul_nonneg hCa hρ), ENNReal.ofReal_mul hCa, ENNReal.ofReal_mul hC0]
+  calc ENNReal.ofReal Ca * ENNReal.ofReal ρ * ENNReal.ofReal N * E +
+        ENNReal.ofReal Cb * ENNReal.ofReal ρe * P
+      ≤ ENNReal.ofReal (Ca + Cb + 1) * ENNReal.ofReal ρ * (ENNReal.ofReal CH * F) * E +
+          ENNReal.ofReal (Ca + Cb + 1) * ENNReal.ofReal ρe * (ENNReal.ofReal CH * F) := by
+        gcongr
+    _ = ENNReal.ofReal (Ca + Cb + 1) * ENNReal.ofReal CH *
+          (ENNReal.ofReal ρe + ENNReal.ofReal ρ * E) * F := by ring
+
+/-! ## Lemma 8.4 from the global Meyers estimate -/
+
+/-- **The global Meyers estimate (8.17)** for the homogenized equation, in the form used by the
+proof of Lemma 8.4: there is `δ₀(d, Λ, U) > 0` such that for `δ ∈ (0, δ₀]`,
+`‖∇u‖_{L̲^{2+δ}(I × U)} ≤ C ‖f‖_{W̲^{1,2+δ}_par(I × U)}` for the solution `u ∈ f + H¹_par,⊔(I × U)`
+of `∂ₜu - ∇·aBar∇u = 0` in `I × U`. The print states (8.17) for the full norm `‖u‖_{W^{1,2+δ}_par}`
+and does not prove it ("[7, Proposition B.2]", AKM 19155-19163); the proof of Lemma 8.4 uses only
+its gradient part. -/
+def meyers_8_17_statement : Prop :=
+  ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d →
+  ∀ U : Set (Vec d), IsLipschitzDomain U → U ⊆ triadicCube d 0 →
+  ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
+  ∀ t₀ t₁ : ℝ, -(1 / 2) ≤ t₀ → t₀ < t₁ → t₁ ≤ 0 →
+  ∃ C : ℝ, 0 < C ∧ ∀ aBar : Mat d, aBar.transpose = aBar →
+    (∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (aBar.mulVec ξ) ∧
+      dot ξ (aBar.mulVec ξ) ≤ Λ * euclideanSq ξ) →
+    ∀ (f : PDE.ParH1Function U (Ioo t₀ t₁)) (G : Vec d × ℝ → Vec d),
+    IsParabolicW1pData U (Ioo t₀ t₁) (ENNReal.ofReal (2 + δ)) f G →
+    ∀ u : PDE.ParH1Function U (Ioo t₀ t₁),
+    IsParabolicDirichletZero U t₀ t₁ (fun z => u.toFun z - f.toFun z)
+      (fun z => u.grad z - f.grad z) →
+    IsParabolicFluxSolution U (Ioo t₀ t₁) u (fun z => aBar.mulVec (u.grad z)) →
+      spaceTimeMeanLpNorm (U ×ˢ Ioo t₀ t₁) (ENNReal.ofReal (2 + δ))
+          (fun z => euclideanNorm (u.grad z)) ≤
+        ENNReal.ofReal C *
+          parabolicSobolevNorm (U ×ˢ Ioo t₀ t₁) (ENNReal.ofReal (2 + δ)) f.toFun f.grad G
+
+/-- **Lemma 8.4** (AKM 19164-19318), from the global Meyers estimate (8.17): `δ₀` is the exponent
+of (8.17), and the four terms of the printed proof are bounded at each time by (8.15), (8.16)
+(`exists_lemma84_multipliers`), the definition of `E(ε)` and, for the fourth, Hölder's inequality
+with `|{η ≠ 1}| ≤ C r` (`exists_volume_cauchyDirichletCutoff_ne_one_le`) and (8.17); the
+`L^∞` norms of the multipliers are bounded by `‖∇u‖_{L̲²} ≤ ‖∇u‖_{L̲^{2+δ}} ≤ C ‖f‖`. -/
+theorem lemma_8_4_of_inputs (h3 : meyers_8_17_statement) : lemma_8_4_statement := by
+  intro d Λ hd U hUL hUsub
+  obtain ⟨δ₀, hδ₀, hM3⟩ := h3 d Λ hd U hUL hUsub
+  refine ⟨δ₀, hδ₀, fun δ hδ hδδ₀ t₀ t₁ ht₀ ht₀₁ ht₁ K hK => ?_⟩
+  obtain ⟨CH, hCH, hH⟩ := hM3 δ hδ hδδ₀ t₀ t₁ ht₀ ht₀₁ ht₁
+  have hd0 : 0 < d := by omega
+  have : NeZero d := ⟨by omega⟩
+  have hU : IsOpen U := hUL.1
+  have hUm : MeasurableSet U := hU.measurableSet
+  have hUb : Bornology.IsBounded U := (isBounded_triadicCube 0).subset hUsub
+  have hU0 : volume U ≠ 0 := hU.measure_ne_zero volume hUL.2.1.nonempty
+  have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hUr : 0 < volume.real U := ENNReal.toReal_pos hU0 hUt
+  have hVeq : volume (U ×ˢ Ioo t₀ t₁) = volume U * ENNReal.ofReal (t₁ - t₀) := by
+    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo]
+  have hV0 : volume (U ×ˢ Ioo t₀ t₁) ≠ 0 := by
+    rw [hVeq]
+    exact mul_ne_zero hU0 (ENNReal.ofReal_pos.2 (by linarith)).ne'
+  have hVt : volume (U ×ˢ Ioo t₀ t₁) ≠ ⊤ := by
+    rw [hVeq]
+    exact ENNReal.mul_ne_top hUt ENNReal.ofReal_ne_top
+  have hVr : 0 < volume.real (U ×ˢ Ioo t₀ t₁) := ENNReal.toReal_pos hV0 hVt
+  have hI0 : volume (Ioo t₀ t₁) ≠ 0 := by
+    rw [Real.volume_Ioo]
+    exact (ENNReal.ofReal_pos.2 (by linarith)).ne'
+  have hIt : volume (Ioo t₀ t₁) ≠ ⊤ := measure_Ioo_lt_top.ne
+  by_cases hΛ : 1 ≤ Λ
+  swap
+  · refine ⟨1, one_pos, fun a aBar _ haBar => ?_⟩
+    exfalso
+    have h := haBar (unitVector ⟨0, hd0⟩)
+    have h1 : euclideanSq (unitVector (⟨0, hd0⟩ : Fin d)) = 1 := by
+      simp [euclideanSq, dot, unitVector, Pi.single_apply]
+    rw [h1] at h
+    linarith [h.1.trans h.2]
+  obtain ⟨CM, hCM, hmult⟩ := exists_lemma84_multipliers d hΛ U hU hUb t₀ t₁ K hK.le
+  obtain ⟨CS, hCS, hS⟩ := exists_volume_cauchyDirichletCutoff_ne_one_le hUL hUb ht₀₁.le
+  have hd0' : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  have hΛ0 : 0 ≤ Λ := zero_le_one.trans hΛ
+  have hCa : 0 ≤ 2 * ((3 + d + d * (d * Λ)) * CM * (volume.real U)⁻¹) := by
+    have : 0 ≤ (3 + d + d * (d * Λ)) := by
+      have := mul_nonneg hd0' (mul_nonneg hd0' hΛ0)
+      linarith
+    have := mul_nonneg (mul_nonneg this hCM.le) (inv_nonneg.2 hUr.le)
+    linarith
+  have hCb : 0 ≤ 2 * d * (d * Λ) * (CS / volume.real (U ×ˢ Ioo t₀ t₁)) ^ (δ / (4 + 2 * δ)) :=
+    mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hd0') (mul_nonneg hd0' hΛ0))
+      (Real.rpow_nonneg (div_nonneg hCS.le hVr.le) _)
+  refine ⟨(2 * ((3 + d + d * (d * Λ)) * CM * (volume.real U)⁻¹) +
+      2 * d * (d * Λ) * (CS / volume.real (U ×ˢ Ioo t₀ t₁)) ^ (δ / (4 + 2 * δ)) + 1) * CH,
+    mul_pos (by linarith) hCH, ?_⟩
+  intro a aBar hsym haBar φ Dφ hφ ε hε hε2 r hεr hr1 η hη f G hfG u hDir hu w hw
+  have hr : 0 < r := hε.trans_le hεr
+  obtain ⟨ψ, hψ, hψu, hψs, hψb⟩ := hmult aBar hsym haBar r hr η hη u hu
+  have hη1 : ∀ z, |1 - η z| ≤ 1 := fun z =>
+    abs_le.mpr ⟨by linarith [(hη.2.1 z).2], by linarith [(hη.2.1 z).1]⟩
+  have hN0 : 0 ≤ vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad := Real.sqrt_nonneg _
+  have hρ : 0 ≤ r ^ (-(3 + (2 + (d : ℝ)) / 2)) := Real.rpow_nonneg hr.le _
+  have hp2 : r ^ (-(2 + (2 + (d : ℝ)) / 2)) ≤ r ^ (-(3 + (2 + (d : ℝ)) / 2)) :=
+    Real.rpow_le_rpow_of_exponent_ge hr hr1.le (by linarith)
+  have hp1 : r ^ (-(1 + (2 + (d : ℝ)) / 2)) ≤ r ^ (-(3 + (2 + (d : ℝ)) / 2)) :=
+    Real.rpow_le_rpow_of_exponent_ge hr hr1.le (by linarith)
+  obtain ⟨M, hM⟩ : ∃ M, M = CM * r ^ (-(3 + (2 + (d : ℝ)) / 2)) *
+      vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad := ⟨_, rfl⟩
+  have hle : ∀ {s : ℝ}, r ^ s ≤ r ^ (-(3 + (2 + (d : ℝ)) / 2)) →
+      CM * r ^ s * vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad ≤ M := fun h => by
+    rw [hM]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h hCM.le) hN0
+  have hMb : ∀ k, ∀ z ∈ U ×ˢ Ioo t₀ t₁, |PDE.parTimeDeriv (ψ k) z| ≤ M ∧
+      (∀ i, |PDE.parSpaceGrad (ψ k) z i| ≤ M) ∧
+      ∀ i j, |coordinateDerivative j (fun y => PDE.parSpaceGrad (ψ k) (y, z.2) i) z.1| ≤ M := by
+    intro k z hz
+    obtain ⟨-, h1, h2, -, h4⟩ := hψb k z hz
+    exact ⟨h1.trans (hle hp2), fun i => (h2 i).trans (hle hp1), fun i j => (h4 i j).trans (hle hp2)⟩
+  -- step 1
+  have h1 := parabolicResidualNorm_lemma84_le hd0 hφ hε hU hUb hUsub hη hψ
+    (fun k => ⟨M, fun z hz => ⟨(hMb k z hz).1, (hMb k z hz).2.1⟩⟩) u w hu hψu hw
+  -- step 2 at almost every time: items 1-4
+  have hae : ∀ᵐ t ∂(volume.restrict (Ioo t₀ t₁)),
+      negativeSobolevOneNorm 2 U (fun x => lemma84Source a aBar ε φ Dφ ψ (x, t))
+        (fun x => lemma84Field a aBar ε φ η ψ u.grad (x, t)) ≤
+      ENNReal.ofReal (2 * ((3 + d + d * (d * Λ)) * M * (volume.real U)⁻¹)) *
+          cauchyDirichletCorrectorError a aBar ε φ Dφ +
+        PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (-((1 - η (x, t)) •
+          ((a (ε⁻¹ • x)).mulVec (u.grad (x, t)) - aBar.mulVec (u.grad (x, t)))))) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioo,
+      ae_all_iff.2 fun i => ae_slice_memLp_restrict hUm (u.gradMemL2 i)] with t ht hDu
+    exact negativeSobolevOneNorm_lemma84Slice_le_bound hd0 hφ hε hU hU0 hUsub hη.1.continuous
+      hη1 hψ hMb ht (fun k i => hψs k i t ht) hDu
+  -- item 5: term 4
+  obtain ⟨hLm, hL⟩ := timeMeanL2_lemma84Term4_le hd0 (abs_entry_le_l84c hsym haBar) hε hUm hUb
+    hU0 ht₀₁ hη.1.continuous hη1 hCS hr (hS r K η hr hr1.le hη) hδ (Du := u.grad) u.gradMemL2
+  -- item 6: the assembly with (8.17)
+  have hP := hH aBar hsym haBar f G hfG u hDir hu
+  have hq2 : (2 : ℝ≥0∞) ≤ ENNReal.ofReal (2 + δ) := by
+    rw [← ENNReal.ofReal_ofNat 2]
+    exact ENNReal.ofReal_le_ofReal (by linarith)
+  have hNP := ofReal_vectorRms_le_spaceTimeMeanLpNorm hV0 hVt u.gradMemL2 hq2
+  refine h1.trans ((timeMeanL2_mono_ae hae).trans ((timeMeanL2_add_le aemeasurable_const hLm).trans
+    ?_))
+  rw [timeMeanL2_const hI0 hIt]
+  refine (add_le_add le_rfl hL).trans ?_
+  have hX : 2 * ((3 + d + d * (d * Λ)) * M * (volume.real U)⁻¹) =
+      2 * ((3 + d + d * (d * Λ)) * CM * (volume.real U)⁻¹) * r ^ (-(3 + (2 + (d : ℝ)) / 2)) *
+        vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad := by
+    rw [hM]
+    ring
+  rw [hX]
+  exact final_algebra_l84c hCa hCb hρ hNP hP
+
 end QSH
