@@ -263,13 +263,22 @@ every x, y ∈ Rd and t ∈ [1, ∞), |K(t, x, y) − Q(t, x, y)|
 ⩽ Oσ(Ct^{−1/2−d/2} exp(−α|x − y|²/(4t))) if d > 2,
 Oσ(C log^{1/2}(1 + t)t^{−1/2−d/2} exp(−α|x − y|²/(4t))) if d = 2. (9.71)"
 
-(The printed "For++" is read as "For".) -/
+(The printed "For++" is read as "For".)
+
+`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. FILL: omitted measurability hypothesis
+(lc-coord2 2026-12-09T18:09Z, as for Lemmas 9.17, 9.18 and (9.73)); used for the measurability in `a`,
+at fixed points, of `|K − Q|` in the conclusion (9.71): by the proof (AKM.txt 23293-23312),
+`K − Q = ∑_k (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)) ∂_{x_k}Q`, which contains `φ_{e_k}(x)` and the
+convolution `(φ_{e_k} ∗ Φ(t, ·))(y)`, an integral in `z` of `φ_{e_k}(z)`. A plain hypothesis:
+`Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`. -/
 def lemma_9_15_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
       (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
       (φ : (k : Fin d) → Corrector P (unitVector k)),
       IsGreenFunctionData P G DxG DyG →
+      (∀ k : Fin d, Measurable
+        (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2)) →
       ∀ x y : Vec d, ∀ t : ℝ, 1 ≤ t →
         AEOsBound P (fun a =>
             |twoScaleFirstMoment (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) t x y -
