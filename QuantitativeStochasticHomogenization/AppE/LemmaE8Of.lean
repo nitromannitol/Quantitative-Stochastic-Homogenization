@@ -694,6 +694,74 @@ theorem slice_lintegral_le {α C t : ℝ} (hα : 0 ≤ α) (ht : 0 < t) {u : Vec
           have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
           linarith)
 
+omit hδ in
+/-- **Mean `L²` norm on a cylinder from the slices** (Tonelli; no measurability in the slices):
+if `∫_S u(·, t)² ⩽ K` for `t ∈ (a, b)`, then `⨍_{S × (a, b)} u² ⩽ K / |S|`. -/
+theorem mean_sq_le_of_slices {u : Vec d × ℝ → ℝ} {S : Set (Vec d)} {a b K : ℝ} (hab : a < b)
+    (hm : AEStronglyMeasurable u (volume.restrict (S ×ˢ Ioo a b)))
+    (hS0 : volume S ≠ 0) (hSt : volume S ≠ ⊤)
+    (hslice : ∀ t ∈ Ioo a b, ∫⁻ x in S, ENNReal.ofReal (u (x, t) ^ 2) ≤ ENNReal.ofReal K) :
+    spaceTimeMeanLpNorm (S ×ˢ Ioo a b) 2 u ^ 2 ≤ ENNReal.ofReal K / volume S := by
+  have hV : volume (S ×ˢ Ioo a b) = volume S * ENNReal.ofReal (b - a) := by
+    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo]
+  have hB0 : ENNReal.ofReal (b - a) ≠ 0 := by rw [ne_eq, ENNReal.ofReal_eq_zero]; linarith
+  have hBt : ENNReal.ofReal (b - a) ≠ ⊤ := ENNReal.ofReal_ne_top
+  unfold spaceTimeMeanLpNorm
+  rw [← lintegral_ofReal_sq_eq _ (hm.smul_measure _), lintegral_smul_measure]
+  have hint : ∫⁻ z in S ×ˢ Ioo a b, ENNReal.ofReal (u z ^ 2) ≤
+      ENNReal.ofReal K * ENNReal.ofReal (b - a) := by
+    rw [Measure.volume_eq_prod, ← Measure.prod_restrict,
+      ← lintegral_prod_swap (fun z => ENNReal.ofReal (u z ^ 2))]
+    refine (lintegral_prod_le _).trans ?_
+    calc ∫⁻ t in Ioo a b, ∫⁻ x in S, ENNReal.ofReal (u (Prod.swap (t, x)) ^ 2)
+        ≤ ∫⁻ _ in Ioo a b, ENNReal.ofReal K := by
+          refine setLIntegral_mono' measurableSet_Ioo fun t ht => ?_
+          exact hslice t ht
+      _ = ENNReal.ofReal K * ENNReal.ofReal (b - a) := by
+          rw [setLIntegral_const, Real.volume_Ioo]
+  rw [hV]
+  calc (volume S * ENNReal.ofReal (b - a))⁻¹ * ∫⁻ z in S ×ˢ Ioo a b, ENNReal.ofReal (u z ^ 2)
+      ≤ (volume S * ENNReal.ofReal (b - a))⁻¹ * (ENNReal.ofReal K * ENNReal.ofReal (b - a)) := by
+        gcongr
+    _ = ENNReal.ofReal K / volume S := by
+        rw [ENNReal.mul_inv (Or.inl hS0) (Or.inl hSt)]
+        calc (volume S)⁻¹ * (ENNReal.ofReal (b - a))⁻¹ * (ENNReal.ofReal K * ENNReal.ofReal (b - a))
+            = (volume S)⁻¹ * ENNReal.ofReal K *
+                ((ENNReal.ofReal (b - a))⁻¹ * ENNReal.ofReal (b - a)) := by ring
+          _ = ENNReal.ofReal K / volume S := by
+            rw [ENNReal.inv_mul_cancel hB0 hBt, mul_one, div_eq_mul_inv, mul_comm]
+
+omit hδ in
+/-- **The mean `L²` norm of `u_δ` on cylinders after a time `s > 0`, uniformly in `δ`**: from
+(E.35) (`uDelta_E35`, constant `C`) through `slice_lintegral_le`:
+`⨍_{S × (a, b)} u_δ² ⩽ (2C)² s^{-d/2} / |S|` for `S ⊆ B_{1/δ}` and `s ⩽ a < b`. -/
+theorem uDelta_mean_sq_le {α C : ℝ} (hα : 0 ≤ α)
+    {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)}
+    (hE : ∀ t : ℝ, 0 < t →
+        eLpNorm (fun z => greenWeight d α δ z.2 z.1 * euclideanNorm (u.grad z)) 2
+            (volume.restrict (ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t)) +
+          eLpNorm (fun x => u.toFun (x, t) * greenWeight d α δ t x) 2
+            (volume.restrict (ball (0 : Vec d) (1 / δ))) ≤
+        ENNReal.ofReal (C * 2 * (t + δ ^ 2) ^ ((d : ℝ) / 4)))
+    {S : Set (Vec d)} (hS : S ⊆ ball (0 : Vec d) (1 / δ)) (hS0 : volume S ≠ 0)
+    (hSt : volume S ≠ ⊤) {s a b : ℝ} (hs : 0 < s) (hsa : s ≤ a) (hab : a < b) :
+    spaceTimeMeanLpNorm (S ×ˢ Ioo a b) 2 u.toFun ^ 2 ≤
+      ENNReal.ofReal ((C * 2) ^ 2 * s ^ (-(d : ℝ) / 2)) / volume S := by
+  have hsub : S ×ˢ Ioo a b ⊆ ball (0 : Vec d) (1 / δ) ×ˢ Ici 0 :=
+    prod_mono hS fun τ hτ => mem_Ici.2 (by linarith [hτ.1])
+  refine mean_sq_le_of_slices hab
+    (u.memL2.aestronglyMeasurable.mono_measure (Measure.restrict_mono hsub le_rfl)) hS0 hSt
+    fun t ht => ?_
+  have ht0 : 0 < t := by linarith [ht.1]
+  have h1 : eLpNorm (fun x => u.toFun (x, t) * greenWeight d α δ t x) 2 (volume.restrict S) ≤
+      ENNReal.ofReal (C * 2 * (t + δ ^ 2) ^ ((d : ℝ) / 4)) :=
+    (eLpNorm_mono_measure _ (Measure.restrict_mono hS le_rfl)).trans (le_add_self.trans (hE t ht0))
+  refine (slice_lintegral_le hα ht0 h1).trans (ENNReal.ofReal_le_ofReal ?_)
+  refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
+  exact Real.rpow_le_rpow_of_nonpos hs (by linarith [ht.1]) (by
+    have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+    linarith)
+
 end E8
 
 end QSH
