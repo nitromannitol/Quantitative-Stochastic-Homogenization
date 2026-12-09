@@ -301,8 +301,10 @@ theorem halfBall_caccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
           C * ((1 - σ) * r)⁻¹ * scalarRms volume (ball 0 r ∩ {x | 0 < dot x e}) u := by
   set ω : ℝ := (volume (PDE.euclideanBall (0 : Vec d) 1)).toReal with hωdef
   have hω : 0 < ω := PDE.volume_euclideanBall_toReal_pos 0 one_pos
-  set M : ℝ := 2 * (2 * (2 * ω ^ (-(1 : ℝ) / d)) + 256 * d + 2 * d ^ 2 + 16384 * Λ) with hMdef
-  have hM : 0 ≤ M := by rw [hMdef]; have := Real.rpow_nonneg hω.le (-(1 : ℝ) / d); positivity
+  set M : ℝ := 2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 +
+    16384 * Λ) with hMdef
+  have hM : 0 ≤ M := by
+    rw [hMdef]; have := caccioppoliTestConstant_nonneg d; positivity
   refine ⟨Real.sqrt (4 ^ d * M), Real.sqrt_nonneg _, ?_⟩
   intro a e he R u g hu hg hw hdiv hext r σ hr hrR hσ hσ1
   have he0 : e ≠ 0 := fun h => by
@@ -336,14 +338,11 @@ theorem halfBall_caccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     rw [ball_eq_euclideanBall 0 hr]
     exact PDE.volume_euclideanBall_ne_top 0 hr.le
   have hVt : volume V ≠ ⊤ := ne_top_of_le_ne_top hBr (measure_mono inter_subset_left)
-  -- volumes: `(σr/2)^d ω ≤ |W|`, `(r/2)^d ω ≤ |V| ≤ r^d ω`
+  -- volumes: `(σr/2)^d ω ≤ |W|`, `|V| ≤ r^d ω`
   have hWlow : (σ * r / 2) ^ d * ω ≤ volume.real W := by
     rw [← volume_real_ball_halfBall ((σ * r / 2) • e) (by positivity)]
     exact measureReal_mono (ball_subset_halfBall he hσr)
       (ne_top_of_le_ne_top hVt (measure_mono hWV))
-  have hVlow : (r / 2) ^ d * ω ≤ volume.real V := by
-    rw [← volume_real_ball_halfBall ((r / 2) • e) (by positivity)]
-    exact measureReal_mono (ball_subset_halfBall he hr) hVt
   have hVup : volume.real V ≤ r ^ d * ω := by
     rw [← volume_real_ball_halfBall 0 hr]
     exact measureReal_mono inter_subset_left hBr
@@ -363,9 +362,6 @@ theorem halfBall_caccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     (φ.smooth.mul φ.smooth) φ.hasCompactSupport.mul_left
     ((tsupport_mul_subset_left).trans φ.tsupport_subset)
   set v := hθ.toH10Function with hvdef
-  have hvfun : ∀ x, v.toH1Function x = φ.toFun x * (φ.toFun x * (u x - 0)) := fun x => by
-    rw [hvdef, H01.toH10Function_apply, sub_zero]
-    ring
   have hvgrad : ∀ x, v.toH1Function.grad x = φ.toFun x • (φ.toFun x • g x + (u x - 0) •
       PDE.classicalGradient φ.toFun x) + (φ.toFun x * (u x - 0)) •
         PDE.classicalGradient φ.toFun x := fun x => by
@@ -382,17 +378,18 @@ theorem halfBall_caccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   have hdivV : HasWeakDivergence V (fun x => (a x).mulVec (g x) + (fun _ => (0 : Vec d)) x)
       (fun x => -(fun _ => (0 : ℝ)) x) := by
     simpa using hdiv.mono' hVE
-  have h := caccioppoli_of_cutoff (f := fun _ => 0) (F := fun _ => 0) hΛ a hVo.measurableSet hVt
+  have h := caccioppoli_of_cutoff (f := fun _ => 0) (F := fun _ => 0) (Nat.one_le_iff_ne_zero.2 hd)
+    hΛ a hVo.measurableSet hVt
     hWm hWV hW0
     (hu.mono_measure hres) (fun i => (hg i).mono_measure hres) (hasWeakGradient_mono hVE hw)
     MemLp.zero (fun i => MemLp.zero) hdivV hr' φ.smooth φ.nonneg φ.le_one
-    (fun x hx => φ.eq_one_on_inner x hx.1) hgradφ 0 v hvfun hvgrad
+    (fun x hx => φ.eq_one_on_inner x hx.1) hgradφ 0 v hvgrad
   rw [negativeSobolevOneNorm_zero_zero, add_zero,
     ← ENNReal.ofReal_mul (Real.sqrt_nonneg _)] at h
   have hs0 := scalarRms_nonneg V (fun x => u x - 0)
   have h' := (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h
   simp only [sub_zero] at h'
-  -- the constant: `|V|/|W| ≤ 4^d` and `(1 - σ) r |V|^{-1/d} ≤ 2 ω^{-1/d}`
+  -- the constant: `|V|/|W| ≤ 4^d`
   have hratio : volume.real V / volume.real W ≤ 4 ^ d := by
     rw [div_le_iff₀ hWpos]
     have h1 : (r / 4) ^ d ≤ (σ * r / 2) ^ d :=
@@ -403,32 +400,14 @@ theorem halfBall_caccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) :
       _ ≤ 4 ^ d * volume.real W := by
         gcongr
         exact (mul_le_mul_of_nonneg_right h1 hω.le).trans hWlow
-  have hpow : (1 - σ) * r * (volume V).toReal ^ (-(1 : ℝ) / d) ≤ 2 * ω ^ (-(1 : ℝ) / d) := by
-    have hz : -(1 : ℝ) / d ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)
-    have h1 : (volume V).toReal ^ (-(1 : ℝ) / d) ≤ ((r / 2) ^ d * ω) ^ (-(1 : ℝ) / d) := by
-      rw [← measureReal_def]
-      exact Real.rpow_le_rpow_of_nonpos (by positivity) hVlow hz
-    have h2 : ((r / 2) ^ d * ω) ^ (-(1 : ℝ) / d) = (r / 2)⁻¹ * ω ^ (-(1 : ℝ) / d) := by
-      rw [Real.mul_rpow (by positivity) hω.le, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
-        show (d : ℝ) * (-(1 : ℝ) / d) = -1 by field_simp, Real.rpow_neg_one]
-    have h3 : (1 - σ) * r * (r / 2)⁻¹ ≤ 2 := by
-      rw [show (1 - σ) * r * (r / 2)⁻¹ = 2 * (1 - σ) by field_simp]
-      linarith
-    have hω' : 0 ≤ ω ^ (-(1 : ℝ) / d) := Real.rpow_nonneg hω.le _
-    calc (1 - σ) * r * (volume V).toReal ^ (-(1 : ℝ) / d)
-        ≤ (1 - σ) * r * ((r / 2)⁻¹ * ω ^ (-(1 : ℝ) / d)) := by
-          rw [← h2]; exact mul_le_mul_of_nonneg_left h1 hr'.le
-      _ = (1 - σ) * r * (r / 2)⁻¹ * ω ^ (-(1 : ℝ) / d) := by ring
-      _ ≤ 2 * ω ^ (-(1 : ℝ) / d) := mul_le_mul_of_nonneg_right h3 hω'
-  have hC : Real.sqrt (volume.real V / volume.real W * (2 * (2 * ((1 - σ) * r *
-      (volume V).toReal ^ (-(1 : ℝ) / d)) + 256 * d + 2 * d ^ 2 + 16384 * Λ))) ≤
-      Real.sqrt (4 ^ d * M) := by
+  have hC : Real.sqrt (volume.real V / volume.real W * (2 * (256 * caccioppoliTestConstant d +
+      2 * caccioppoliTestConstant d ^ 2 + 16384 * Λ))) ≤ Real.sqrt (4 ^ d * M) := by
+    have hK := caccioppoliTestConstant_nonneg d
     refine Real.sqrt_le_sqrt (mul_le_mul hratio ?_ (by positivity) (by positivity))
     rw [hMdef]
-    linarith
   calc vectorRms volume W g
-      ≤ Real.sqrt (volume.real V / volume.real W * (2 * (2 * ((1 - σ) * r *
-          (volume V).toReal ^ (-(1 : ℝ) / d)) + 256 * d + 2 * d ^ 2 + 16384 * Λ))) *
+      ≤ Real.sqrt (volume.real V / volume.real W * (2 * (256 * caccioppoliTestConstant d +
+          2 * caccioppoliTestConstant d ^ 2 + 16384 * Λ))) *
           (((1 - σ) * r)⁻¹ * scalarRms volume V u) := h'
     _ ≤ Real.sqrt (4 ^ d * M) * (((1 - σ) * r)⁻¹ * scalarRms volume V u) :=
         mul_le_mul_of_nonneg_right hC
