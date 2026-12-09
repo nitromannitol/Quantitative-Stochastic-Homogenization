@@ -727,7 +727,10 @@ theorem IsJ1Maximizer.J1_eq_integral {p q : Vec d} {v : HarmonicA1 a}
   ring
 
 /-- **(4.15)**: `½ ‖∇v‖²_{L²(Ψ)} ≤ J₁(Ψ, p, q) ≤ Λ |p|² + |q|²` at a maximizer: the left side from
-(4.14) and `a ≥ 1`, the right side from Young's inequality (4.22). -/
+(4.14) and `a ≥ 1`, the right side from Young's inequality (4.22).
+
+ROUTE DEVIATION (erratum E-4.15-half): AKM 8499-8503 prints ‖∇v‖² ≤ J1; (4.14) with a ≥ Id
+gives ½‖∇v‖² ≤ J1 (a = Id: J1 = ½|q−p|²). -/
 theorem IsJ1Maximizer.bounds {p q : Vec d} {v : HarmonicA1 a} (hv : IsJ1Maximizer a Ψ p q v)
     (hS : J1Structure S a) (hΨ : J1Mask S a Ψ) :
     Integrable (fun x => Ψ x * euclideanSq (v.grad x)) ∧
