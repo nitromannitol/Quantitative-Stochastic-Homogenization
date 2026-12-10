@@ -3371,7 +3371,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   scale `X_ε` controlling both (`IsBoundaryLipschitzScale`), for every `ε ∈ (0, 1/2]` and almost every `a` (the printed
   order). Its existence `boundaryLipschitzScale_exists_statement` is not a statement of the book; it needs Theorem 3.26 at
   every boundary point with one constant, and the infimum (3.84) over a field that dominates the boundary scales of the
-  nearby boundary points. Theorem 3.26 (Section 3.5) is not formalized.
+  nearby boundary points. Theorem 3.26 (Section 3.5) is `QSH.theorem_3_26`.
 - **(7.29) at `p = 2`.** Stated for `p ∈ (2, ∞)`: the example of (7.4) at `p = 2` (Section 7.1) with `U = B_2` (so that
   `B_1 ∩ ∂U = ∅`) gives a left side `≥ c log(1/(εK))` with a bounded right side.
 - **E1, (7.33): erratum of the statement (approved, lc-coord2, 9 Dec 19:00Z).** The exponent of `|U|` reads `-(p-2)/p` (17939-17940, 18007-18008; the printed page (p. 288) agrees). Dilation of `U = B_t` with
@@ -5048,3 +5048,35 @@ side is $O(L^{-2})$.
   `R ≤ c r₀`; `R > c r₀` by volume ratios and the `L²` Poincaré bound on `U`, using that `U` is connected
   (`Lemma329.lemma_3_29_of_upTo`, Lemma329Large.lean: (3.119) for `R ≤ R₀` gives it for every `R`). No erratum id,
   no statement change.
+  Status: printed route with the filled gaps above and the approved erratum E-3.29-gnorm (DEVIATIONS.md);
+  route audit qa-r15 PASS.
+
+## Section 3.5: Lemma 3.31 (`Ch03/Sec05/Lemma331*.lean`, `Ch03/Sec05/GraphCylinder*.lean`)
+
+- **Lemma 3.31** (frozen `lemma_3_31_statement`, Ch03/Sec05/Lemma329to332Statements.lean, AKM 7650-7687): proved,
+  `QSH.lemma_3_31` (Ch03/Sec05/Lemma331Final.lean), from `lemma_3_31_of_class` with the class form of Theorem 2.18
+  (`theorem218ClassStatement_holds`) and the boundary Meyers estimate (`boundaryMeyers_holds`).
+- Route: the printed one (Theorem 1.17 and Theorem 2.18 on `B_{εR} ∩ U` after rescaling, the boundary Meyers
+  estimate from Theorem C.7). Filled gap (L331-unif): the constants `C`, `X` of the two displays (AKM 7679-7687) do
+  not depend on `t = εR`; the class versions of Theorems C.7 (`theorem_C_7_zero_uniform`), 1.17 and 2.18 over
+  sandwich domains and Lipschitz graph cylinders (route F2, drafts of lc-chk2 coord-check-qa-272i).
+- ROUTE DEVIATION (errata E-3.31-bc and E3-31-large): the hypothesis `u = g on B_{εR} ∩ ∂U` is added; the conclusion
+  is stated for `εR ≤ T(U)`.
+  Status: printed route with the filled gap L331-unif and the approved errata E-3.31-bc, E3-31-large
+  (DEVIATIONS.md); route audit qa-r14 PASS.
+
+## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
+
+- **Lemma 3.32** (frozen `lemma_3_32_statement`, AKM 7690-7781): proved, `QSH.lemma_3_32`
+  (Ch03/Sec05/Theorem326Final.lean), from `Lemma332.lemma_3_32_of` (Lemma 3.29 and the library fact L-H01,
+  `LipschitzDirichlet.H01_of_vanishesOnFrontierWithin`). The printed iteration of (3.138) with Lemma 3.29; filled gap
+  for large `R` (absorb (3.138) at `r₂ = max(4D, ε max(X, (2K)^{1/α}))`, lc-chk2, Lemma332Large.lean).
+  ROUTE DEVIATION (errata E-3.29-gnorm, E3-32-ball): the seminorms of `g` on `B_R ∩ U`; `w_r` on `B_{r/2} ∩ U`.
+  Status: printed route with the filled gap above and the approved errata E-3.29-gnorm, E3-32-ball (DEVIATIONS.md).
+- **Theorem 3.26** (frozen `theorem_3_26_statement`, AKM 7362-7395): proved, `QSH.theorem_3_26`
+  (Ch03/Sec05/Theorem326Final.lean), by `theorem_3_26_of_lemma_3_29_3_31` (Theorem326.lean). "Theorem 3.26 is now a
+  consequence of Lemmas 3.31 and 3.32" (AKM 7783), filled as in the docstring: Lemmas 3.31 and 3.32 at
+  `R' = min(R, 2T)`, the volume ratio up to `R₀` and the energy estimate for `R > R₀`.
+  ROUTE DEVIATION (erratum E-3.26-bounded): `U` bounded.
+  Status: printed route with the filled gap above and the approved erratum E-3.26-bounded (DEVIATIONS.md); route
+  audit qa-r13b PASS.
