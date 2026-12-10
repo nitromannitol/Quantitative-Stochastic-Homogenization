@@ -357,24 +357,27 @@ theorem dirichletApproximation (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
     _ ≤ (CX + CA + 1) * E * ρ :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hE0) hρ0
 
-/-- **(3.52)**, for `d ≥ 2`, `Λ > 1` and `s ∈ (0, d)`: above a random scale `X ≤ O_s(C)`, for almost
-every coefficient field, every `k`, every `r ≥ X` and every `q ∈ Ā_k`, there is a weak solution `u` of
-`-∇·(a∇u) = 0` in `B_r` (the solution of the Dirichlet problem in `B_r` with the values of `q`) with
-`‖u - q‖_{L̲²(B_r)} ≤ C_k r^{-γ} ‖q‖_{L̲²(B_r)}`, `γ = α(d - s)`. The exponent, the scale and the
-exceptional set do not depend on `k`. -/
-theorem equation_3_52 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
-    ∃ γ : ℝ, 0 < γ ∧ ∃ (C : ℕ → ℝ) (CX : ℝ), 0 < CX ∧ (∀ k, 0 ≤ C k) ∧
+/-- **(3.52) with the exponent of (3.44)**, for `d ≥ 2` and `Λ > 1`: there is `α(d, Λ) > 0` (that of
+Proposition 3.2, chosen before `s`) such that, for every `s ∈ (0, d)`, above a random
+scale `X ≤ O_s(C)`, for almost every coefficient field, every `k`, every `r ≥ X` and every
+`q ∈ Ā_k`, there is a weak solution `u` of `-∇·(a∇u) = 0` in `B_r` with
+`‖u - q‖_{L̲²(B_r)} ≤ C_k r^{-α(d - s)} ‖q‖_{L̲²(B_r)}`. This is a stronger form of (3.52): the
+exponent is the explicit `α(d - s)`, with `α` chosen before `s`; `equation_3_52` follows from it. -/
+theorem equation_3_52_exponent (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
+    ∃ α : ℝ, 0 < α ∧ ∀ s : ℝ, 0 < s → s < d →
+      ∃ (C : ℕ → ℝ) (CX : ℝ), 0 < CX ∧ (∀ k, 0 ≤ C k) ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∃ X : CoefficientField d Λ → ℝ, OsBound P X s CX ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
         ∀ (k : ℕ) (r : ℝ), X a ≤ r → ∀ q ∈ harmonicPolys (homogenizedMatrix P) k,
           ∃ u, IsSolutionBall a r u ∧
             scalarRms volume (ball 0 r) (fun x => u x - q x) ≤
-              C k * r ^ (-γ) * scalarRms volume (ball 0 r) q := by
+              C k * r ^ (-(α * ((d : ℝ) - s))) * scalarRms volume (ball 0 r) q := by
   obtain ⟨α, hα, hdir⟩ := dirichletApproximation hd hΛ
+  refine ⟨α, hα, fun s hs hsd => ?_⟩
   obtain ⟨CD, hCD, hD⟩ := hdir s hs hsd
   have hds : 0 < (d : ℝ) - s := by linarith
   choose C₂₇ hC₂₇ hgrow using fun k : ℕ => scalarRms_poly_growth (d := d) k
-  refine ⟨α * ((d : ℝ) - s), mul_pos hα hds, fun k => CD * (C₂₇ k * 2 ^ k), CD, hCD,
+  refine ⟨fun k => CD * (C₂₇ k * 2 ^ k), CD, hCD,
     fun k => mul_nonneg hCD.le (mul_nonneg (hC₂₇ k) (by positivity)), fun P hP => ?_⟩
   obtain ⟨X, hXos, hX1, hXae⟩ := hD P hP
   refine ⟨X, hXos, hX1, ?_⟩
@@ -412,5 +415,21 @@ theorem equation_3_52 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0
           (scalarRms_nonneg _ _) (mul_nonneg hCD.le (Real.rpow_nonneg hr0.le _))
     _ = CD * (C₂₇ k * 2 ^ k) * r ^ (-(α * ((d : ℝ) - s))) * scalarRms volume (ball 0 r) q := by
         ring
+
+/-- **(3.52)**, for `d ≥ 2`, `Λ > 1` and `s ∈ (0, d)`: above a random scale `X ≤ O_s(C)`, for almost
+every coefficient field, every `k`, every `r ≥ X` and every `q ∈ Ā_k`, there is a weak solution `u` of
+`-∇·(a∇u) = 0` in `B_r` (the solution of the Dirichlet problem in `B_r` with the values of `q`) with
+`‖u - q‖_{L̲²(B_r)} ≤ C_k r^{-γ} ‖q‖_{L̲²(B_r)}`, `γ = α(d - s)`. The exponent, the scale and the
+exceptional set do not depend on `k`. -/
+theorem equation_3_52 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
+    ∃ γ : ℝ, 0 < γ ∧ ∃ (C : ℕ → ℝ) (CX : ℝ), 0 < CX ∧ (∀ k, 0 ≤ C k) ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∃ X : CoefficientField d Λ → ℝ, OsBound P X s CX ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
+        ∀ (k : ℕ) (r : ℝ), X a ≤ r → ∀ q ∈ harmonicPolys (homogenizedMatrix P) k,
+          ∃ u, IsSolutionBall a r u ∧
+            scalarRms volume (ball 0 r) (fun x => u x - q x) ≤
+              C k * r ^ (-γ) * scalarRms volume (ball 0 r) q := by
+  obtain ⟨α, hα, h⟩ := equation_3_52_exponent hd hΛ
+  exact ⟨α * ((d : ℝ) - s), mul_pos hα (by linarith), h s hs hsd⟩
 
 end QSH

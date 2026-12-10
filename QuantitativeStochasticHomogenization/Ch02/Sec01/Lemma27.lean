@@ -264,7 +264,7 @@ theorem frobeniusNorm_sub_add_le_of_dualityDefect_le [NeZero d] (a : Coefficient
   have hentry1 : ∀ i j : Fin d, |(coarseDualMatrix a U - A) i j| ≤ c := fun i j => by
     refine abs_le_of_sq_le hc0 ?_
     have h := sq_apply_le_euclideanSq ((A - coarseDualMatrix a U).mulVec (unitVector j)) i
-    rw [mulVec_unitVector_apply] at h
+    rw [mulVec_unitVector_apply_entry] at h
     have e : (coarseDualMatrix a U - A) i j ^ 2 = (A - coarseDualMatrix a U) i j ^ 2 := by
       simp only [Matrix.sub_apply]
       ring
@@ -285,7 +285,7 @@ theorem frobeniusNorm_sub_add_le_of_dualityDefect_le [NeZero d] (a : Coefficient
   have hentry3 : ∀ i j : Fin d, |(coarseMatrix a U - A) i j| ≤ 2 * c := fun i j => by
     refine (abs_le_of_sq_le hc0 ?_).trans (by linarith)
     have h := sq_apply_le_euclideanSq ((coarseMatrix a U - A).mulVec (unitVector j)) i
-    rw [mulVec_unitVector_apply] at h
+    rw [mulVec_unitVector_apply_entry] at h
     rw [hcsq]
     exact h.trans (hAĀ j)
   have hsum : ∀ (N : Mat d) (b : ℝ), (∀ i j, |N i j| ≤ b) → frobeniusNorm N ≤ (d : ℝ) ^ 2 * b :=

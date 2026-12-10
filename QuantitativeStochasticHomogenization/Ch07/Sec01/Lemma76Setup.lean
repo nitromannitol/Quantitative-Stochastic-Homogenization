@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch07.Sec01.Statements
 import QuantitativeStochasticHomogenization.AppC.InteriorCaccioppoli
 import QuantitativeStochasticHomogenization.AppC.InteriorMeyers
 import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
+import QuantitativeStochasticHomogenization.AppC.BallIntegralContinuity
 import QuantitativeStochasticHomogenization.Ch03.Sec02.Lemma34
 import QuantitativeStochasticHomogenization.Ch03.Sec03.ExcessIteration
 import QuantitativeStochasticHomogenization.Ch01.Sec05.HarmonicInterior
@@ -93,13 +94,6 @@ theorem scalarRms_sub_average_le_vectorRms (y : Vec d) {R : ℝ} (hR : 0 < R) {u
           Real.sqrt (∫ x in ball y R, euclideanSq (g x))) :=
         mul_le_mul_of_nonneg_left hp (Real.sqrt_nonneg _)
     _ = _ := by ring
-
-theorem volume_real_ball_eq_pow_mul (x : Vec d) {r : ℝ} (hr : 0 < r) :
-    volume.real (ball x r) = r ^ d * volume.real (ball (0 : Vec d) 1) := by
-  rw [measureReal_def, measureReal_def, volume_ball_eq_zero_center x r]
-  have h := volume_ball_mul (0 : Vec d) hr one_pos
-  rw [mul_one] at h
-  rw [h, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)]
 
 theorem scalarRms_euclideanNorm_eq_vectorRms (U : Set (Vec d)) (G : Vec d → Vec d) :
     scalarRms volume U (fun x => euclideanNorm (G x)) = vectorRms volume U G := by
@@ -221,10 +215,6 @@ theorem lemma76F_le_poincare {ρ : Vec d → ℝ} {u : Vec d → ℝ} {g : Vec d
 
 /-! ## Measurability of `f` -/
 
-theorem continuous_euclideanNorm_of_vec : Continuous (euclideanNorm : Vec d → ℝ) := by
-  unfold euclideanNorm euclideanSq dot
-  exact Real.continuous_sqrt.comp (by fun_prop)
-
 theorem continuous_of_lipschitz_two {ρ : Vec d → ℝ}
     (h : ∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) : Continuous ρ := by
   refine continuous_iff_continuousAt.2 fun x => ?_
@@ -237,86 +227,6 @@ theorem continuous_of_lipschitz_two {ρ : Vec d → ℝ}
     rw [Real.norm_eq_abs]
     exact h y x
   exact tendsto_sub_nhds_zero_iff.1 h2
-
-/-- A Euclidean sphere is a null set. -/
-theorem volume_sphere_eq_zero (x : Vec d) {r : ℝ} (hr : 0 < r) :
-    volume {y : Vec d | euclideanNorm (y - x) = r} = 0 := by
-  set S := {y : Vec d | euclideanNorm (y - x) = r} with hSdef
-  have hSm : MeasurableSet S :=
-    measurableSet_eq_fun (continuous_euclideanNorm_of_vec.comp
-      (continuous_id.sub continuous_const)).measurable measurable_const
-  have hSsub : S ⊆ ball x (2 * r) := fun y hy => by
-    show euclideanNorm (y - x) < 2 * r
-    rw [show euclideanNorm (y - x) = r from hy]
-    linarith
-  have hSt : volume S ≠ ⊤ := ne_top_of_le_ne_top (volume_ball_ne_top' x (2 * r)) (measure_mono hSsub)
-  have hdisj : Disjoint (ball x r) S := Set.disjoint_left.2 fun y hy hyS =>
-    (ne_of_lt (show euclideanNorm (y - x) < r from hy)) (show euclideanNorm (y - x) = r from hyS)
-  have hbound : ∀ ε : ℝ, 0 < ε →
-      volume.real S ≤ r ^ d * volume.real (ball (0 : Vec d) 1) * ((1 + ε) ^ d - 1) := by
-    intro ε hε
-    have hr' : 0 < r * (1 + ε) := by positivity
-    have h1 : volume.real (ball x r) + volume.real S = volume.real (ball x r ∪ S) :=
-      (measureReal_union hdisj hSm (volume_ball_ne_top' x r) hSt).symm
-    have hsub : ball x r ∪ S ⊆ ball x (r * (1 + ε)) := by
-      refine Set.union_subset (fun y hy => ?_) (fun y hy => ?_)
-      · show euclideanNorm (y - x) < r * (1 + ε)
-        have : euclideanNorm (y - x) < r := hy
-        nlinarith
-      · show euclideanNorm (y - x) < r * (1 + ε)
-        rw [show euclideanNorm (y - x) = r from hy]
-        nlinarith
-    have h2 : volume.real (ball x r ∪ S) ≤ volume.real (ball x (r * (1 + ε))) :=
-      measureReal_mono hsub (volume_ball_ne_top' x _)
-    rw [volume_real_ball_eq_pow_mul x hr, volume_real_ball_eq_pow_mul x hr', mul_pow] at *
-    nlinarith
-  have hlim : Filter.Tendsto (fun ε : ℝ => r ^ d * volume.real (ball (0 : Vec d) 1) *
-      ((1 + ε) ^ d - 1)) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
-    have hc : Continuous fun ε : ℝ => r ^ d * volume.real (ball (0 : Vec d) 1) *
-        ((1 + ε) ^ d - 1) := by fun_prop
-    have := (hc.tendsto (0 : ℝ)).mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-    simpa using this
-  have h0 : volume.real S ≤ 0 :=
-    ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun ε hε => hbound ε hε)
-  have h00 : volume.real S = 0 := le_antisymm h0 measureReal_nonneg
-  exact (measureReal_eq_zero_iff hSt).1 h00
-
-/-- Continuity in the radius of `∫_{B_r(x)} Ψ_r` by dominated convergence (spheres are null). -/
-theorem continuousAt_setIntegral_ball {x : Vec d} {r₀ : ℝ} (hr₀ : 0 < r₀) {Ψ : ℝ → Vec d → ℝ}
-    {B : Vec d → ℝ} (hmeas : ∀ r, AEStronglyMeasurable (Ψ r) volume)
-    (hcont : ∀ y, ContinuousAt (fun r => Ψ r y) r₀)
-    (hbound : ∀ᶠ r in nhds r₀, ∀ y, ‖Ψ r y‖ ≤ B y) (hB : IntegrableOn B (ball x (r₀ + 1))) :
-    ContinuousAt (fun r => ∫ y in ball x r, Ψ r y) r₀ := by
-  have e : (fun r => ∫ y in ball x r, Ψ r y) = fun r => ∫ y, (ball x r).indicator (Ψ r) y :=
-    funext fun r => (integral_indicator (measurableSet_ball' x r)).symm
-  rw [e]
-  refine continuousAt_of_dominated (bound := (ball x (r₀ + 1)).indicator B) ?_ ?_ ?_ ?_
-  · exact Filter.Eventually.of_forall fun r => (hmeas r).indicator (measurableSet_ball' x r)
-  · filter_upwards [hbound, Ioo_mem_nhds (by linarith : r₀ - 1 < r₀)
-      (by linarith : r₀ < r₀ + 1)] with r hr hr1
-    refine Filter.Eventually.of_forall fun y => ?_
-    by_cases hy : y ∈ ball x r
-    · have hy1 : y ∈ ball x (r₀ + 1) :=
-        lt_trans (show euclideanNorm (y - x) < r from hy) hr1.2
-      rw [indicator_of_mem hy, indicator_of_mem hy1]
-      exact hr y
-    · rw [indicator_of_notMem hy, norm_zero]
-      by_cases hy1 : y ∈ ball x (r₀ + 1)
-      · rw [indicator_of_mem hy1]
-        exact (norm_nonneg _).trans (hr y)
-      · rw [indicator_of_notMem hy1]
-  · exact (integrable_indicator_iff (measurableSet_ball' x _)).2 hB
-  · filter_upwards [measure_eq_zero_iff_ae_notMem.1 (volume_sphere_eq_zero x hr₀)] with y hy
-    have hy' : euclideanNorm (y - x) ≠ r₀ := hy
-    rcases lt_or_gt_of_ne hy' with hlt | hgt
-    · refine (hcont y).congr ?_
-      filter_upwards [Ioi_mem_nhds hlt] with r hr
-      exact (indicator_of_mem (show y ∈ ball x r from hr) _).symm
-    · refine (continuousAt_const (y := (0 : ℝ))).congr ?_
-      filter_upwards [Iio_mem_nhds hgt] with r hr
-      have hyn : y ∉ ball x r := fun h =>
-        absurd (show euclideanNorm (y - x) < r from h) (not_lt.2 (le_of_lt hr))
-      exact (indicator_of_notMem hyn _).symm
 
 /-- Continuity in the radius of the normalized oscillation, for `w ∈ L²(ℝ^d)`. -/
 theorem continuousAt_scaledOscillation {w : Vec d → ℝ} (hw : MemLp w 2 volume) (x : Vec d)

@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch01.Sec03.MinimizerOscillation
+import QuantitativeStochasticHomogenization.Ch01.Sec03.MinimizerOscillationCore
 
 /-!
 # The children of the subcubes of a triadic cube
