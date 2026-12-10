@@ -122,7 +122,7 @@ theorem le_reachSup_of_lipschitz {Z : Vec d → ℝ} {θ : ℝ} (hθ : 0 < θ) (
   by_cases hk : euclideanNorm (x - latticeShift k) ≤ Z (latticeShift k) ^ 2
   · refine le_max_of_le_left ?_
     have := le_ciSup hb k
-    rw [if_pos hk] at this
+    simp only [hk, ↓reduceIte] at this
     exact this
   · refine le_max_of_le_right ?_
     rw [not_le] at hk
