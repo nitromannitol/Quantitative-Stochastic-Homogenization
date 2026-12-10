@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Step3
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Step4Energy
 
 /-!
 # Lemma 4.13, Step 4: (4.42), (4.43), (4.44)
@@ -10,8 +10,8 @@ Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 4 (AKM 8944-
   Lemma 3.23 is attached to the homogenization data as `ExpectedAveragesEstimateAt P S d C_E`
   (expectations of the averages of `φ_e` and `a φ_e` within `C_E r^{-d}` of `e` and `ā e`);
 * (4.44): `|E ∫ Φ_{x,r} (a - a_{x,r}) φ_e| ≤ C r^{-α}`, from (4.40) on `{r ≥ 𝒴}` (where
-  `‖φ_e‖_{L²(Φ_{x,r})} ≤ C`) and from (3.87), (4.24) and Lemma A.3 on `{r < 𝒴}`
-  (`norm_expected_commutator_le_l413`);
+  `‖φ_e‖_{L²(Φ_{x,r})} ≤ C` by (3.86), Lemma413Step4Energy) and from (3.87), (4.24) and
+  Lemma A.3 on `{r < 𝒴}` (`norm_expected_commutator_le_l413`);
 * the triangle inequality, (4.43), (4.44) and (3.106) give (4.42) (`lemma_4_13_step_4`).
 -/
 
@@ -56,42 +56,13 @@ theorem correctedField_smul_l413 {P : Measure (CoefficientField d Λ)} (S : Homo
     correctedField S a (t • ξ) x = t • correctedField S a ξ x := by
   simp only [correctedField, Finset.smul_sum, Pi.smul_apply, smul_eq_mul, mul_smul]
 
-/-- ROUTE DEVIATION (replaced citation, rework pending: lc-chk3 qa-225e RQ1): the print reads this
-bound off Lemma 3.17, (3.86), at the scale `𝒴(x)` (AKM 8957-8960); here it is read off Proposition
-3.21.
-
-**`‖e + ∇φ_e‖_{L²(Φ_{z,r})} ≤ C` above the scale** (the bound of (3.86) used in Step 4), read off
-the energy bound of Proposition 3.21 at `(z, r)` with `ε ≤ 1/4`:
-`∫ Φ |φ_e|² ≤ ∫ Φ φ_e·aφ_e ≤ e·āe + 2ε ≤ Λ + 1/2` for `|e| = 1`. -/
-theorem integral_heatKernel_mul_sq_correctedField_le_l413 {P : Measure (CoefficientField d Λ)}
-    (S : HomogenizationData P) {a : CoefficientField d Λ} {z : Vec d} {r ε : ℝ}
-    (hA : HomogenizedMatrixBounds S.homogenized Λ) (hε : ε ≤ 1 / 4)
-    (hbd : GaussianAverageBounds a S.homogenized (correctedField S a) z r ε) {e : Vec d}
-    (he : euclideanNorm e = 1)
-    (hG2 : Integrable (fun x => heatKernel z r x * euclideanNorm (correctedField S a e x) ^ 2)) :
-    ∫ x, heatKernel z r x * euclideanNorm (correctedField S a e x) ^ 2 ≤ Λ + 1 / 2 := by
-  obtain ⟨-, -, h3, -, -, h6⟩ := hbd e
-  have hmono : ∫ x, heatKernel z r x * euclideanNorm (correctedField S a e x) ^ 2 ≤
-      ∫ x, heatKernel z r x * dot (correctedField S a e x)
-        ((a.field x).mulVec (correctedField S a e x)) :=
-    integral_mono hG2 h3 fun x => mul_le_mul_of_nonneg_left
-      (by rw [euclideanNorm_sq]; exact (a.elliptic x _).1) (heatKernel_nonneg z r x)
-  have he2 : euclideanSq e = 1 := by rw [← euclideanNorm_sq, he]; norm_num
-  have hAe := (hA e).2
-  rw [he2] at hAe
-  rw [he] at h6
-  simp only [one_pow, mul_one] at h6
-  have := (abs_le.mp h6).2
-  linarith
-
 variable {P : Measure (CoefficientField d Λ)}
 
 /-- **The pointwise bound behind (4.44)**, at one coefficient field: the commutator
-`∫ Φ_{z,r} (a - M) φ_e` is at most `√(2Λ) Z` when the energy bound of Proposition 3.21 holds at
-`(z, r)` (then `φ_e/√(2Λ) ∈ A₁(z, r)` and (4.40) applies), and at most `(Λ + K₀) X` otherwise, where
+`∫ Φ_{z,r} (a - M) φ_e` is at most `√K Z` when the bound (3.86) `∫ Φ_{z,r} |φ_e|² ≤ K` holds at
+`(z, r)` (then `φ_e/√K ∈ A₁(z, r)` and (4.40) applies), and at most `(Λ + K₀) X` otherwise, where
 `‖φ_e‖_{L²(Φ_{z,r})} ≤ X` (3.87) and the indicator `I` is one. -/
-theorem pointwise_commutator_le_l413 (S : HomogenizationData P)
-    (hA : HomogenizedMatrixBounds S.homogenized Λ) (hΛ : 1 ≤ Λ) (z : Vec d) {r : ℝ}
+theorem pointwise_commutator_le_l413 (S : HomogenizationData P) (hΛ : 1 ≤ Λ) (z : Vec d) {r : ℝ}
     (hr0 : 0 < r) {M : Mat d} {K₀ : ℝ} (hK₀ : 0 ≤ K₀)
     (hM : ∀ v : Vec d, euclideanNorm (M.mulVec v) ≤ K₀ * euclideanNorm v)
     {e : Vec d} (he : euclideanNorm e = 1) {a : CoefficientField d Λ}
@@ -102,16 +73,17 @@ theorem pointwise_commutator_le_l413 (S : HomogenizationData P)
       Integrable (fun x => heatKernel z r x * euclideanNorm (w.grad x) ^ 2) →
       Real.sqrt (∫ x, heatKernel z r x * euclideanNorm (w.grad x) ^ 2) ≤ 1 →
       euclideanNorm (∫ x, heatKernel z r x • ((a x - M).mulVec (w.grad x))) ≤ Za)
-    {Ya ε : ℝ} (hYa : Ya ≤ r → GaussianAverageBounds a S.homogenized (correctedField S a) z r ε)
-    (hε : ε ≤ 1 / 4) {Xa : ℝ}
+    {Ya K : ℝ} (hK : 0 < K)
+    (hYa : Ya ≤ r → ∫ x, heatKernel z r x * euclideanNorm (correctedField S a e x) ^ 2 ≤ K)
+    {Xa : ℝ}
     (hXa : Integrable (fun y => heatKernel z r y * euclideanNorm (correctedField S a e y) ^ 2) ∧
       Real.sqrt (∫ y, heatKernel z r y * euclideanNorm (correctedField S a e y) ^ 2) ≤
         Xa * euclideanNorm e)
     (hZ0 : 0 ≤ Za) (hX0 : 0 ≤ Xa) {Ia : ℝ} (hIa : 0 ≤ Ia) (hI1 : r < Ya → Ia = 1) :
     euclideanNorm (fluxAverage S a z r e - M.mulVec (gradientAverage S a z r e)) ≤
-      Real.sqrt (2 * Λ) * Za + (Λ + K₀) * (Xa * Ia) := by
+      Real.sqrt K * Za + (Λ + K₀) * (Xa * Ia) := by
   have hΛ0 : 0 < Λ := lt_of_lt_of_le one_pos hΛ
-  have hsq : 0 < Real.sqrt (2 * Λ) := Real.sqrt_pos.mpr (by positivity)
+  have hsq : 0 < Real.sqrt K := Real.sqrt_pos.mpr hK
   have hint := fun i => hena i z r hr0
   have h0 := heatKernel_nonneg z r
   have hΦ := integrable_heatKernel z hr0
@@ -130,8 +102,8 @@ theorem pointwise_commutator_le_l413 (S : HomogenizationData P)
   rw [hVeq]
   have hXI0 : 0 ≤ (Λ + K₀) * (Xa * Ia) := mul_nonneg (by linarith) (mul_nonneg hX0 hIa)
   by_cases hgd : Ya ≤ r
-  · have hEg := integral_heatKernel_mul_sq_correctedField_le_l413 S hA hε (hYa hgd) he hGn2
-    set t : ℝ := (Real.sqrt (2 * Λ))⁻¹ with ht
+  · have hEg := hYa hgd
+    set t : ℝ := (Real.sqrt K)⁻¹ with ht
     have ht0 : 0 < t := inv_pos.mpr hsq
     obtain ⟨w, hw⟩ := hca.2 (t • e)
     have hwg : ∀ᵐ x ∂(volume : Measure (Vec d)), w.grad x = t • correctedField S a e x :=
@@ -143,11 +115,11 @@ theorem pointwise_commutator_le_l413 (S : HomogenizationData P)
         rw [hx, euclideanNorm_smul, abs_of_pos ht0]
         ring
     have hintw := (hGn2.const_mul (t ^ 2)).congr hEw.symm
-    have ht2 : t ^ 2 = (2 * Λ)⁻¹ := by rw [ht, inv_pow, Real.sq_sqrt (by positivity)]
+    have ht2 : t ^ 2 = K⁻¹ := by rw [ht, inv_pow, Real.sq_sqrt hK.le]
     have hEw1 : Real.sqrt (∫ x, heatKernel z r x * euclideanNorm (w.grad x) ^ 2) ≤ 1 := by
       rw [integral_congr_ae hEw, integral_const_mul, ht2]
       refine Real.sqrt_le_one.mpr ?_
-      rw [inv_mul_le_iff₀ (by positivity)]
+      rw [inv_mul_le_iff₀ hK]
       linarith
     have hZw := hZa w hintw hEw1
     have hscale : (∫ x, heatKernel z r x • ((a x - M).mulVec (w.grad x))) =
@@ -157,28 +129,29 @@ theorem pointwise_commutator_le_l413 (S : HomogenizationData P)
       simp only
       rw [hx, Matrix.mulVec_smul, smul_comm]
     rw [hscale, euclideanNorm_smul, abs_of_pos ht0] at hZw
-    have hst : Real.sqrt (2 * Λ) * t = 1 := mul_inv_cancel₀ hsq.ne'
+    have hst : Real.sqrt K * t = 1 := mul_inv_cancel₀ hsq.ne'
     calc euclideanNorm (∫ x, heatKernel z r x • ((a x - M).mulVec (correctedField S a e x)))
-        = Real.sqrt (2 * Λ) * (t * euclideanNorm (∫ x, heatKernel z r x •
+        = Real.sqrt K * (t * euclideanNorm (∫ x, heatKernel z r x •
             ((a x - M).mulVec (correctedField S a e x)))) := by rw [← mul_assoc, hst, one_mul]
-      _ ≤ Real.sqrt (2 * Λ) * Za := mul_le_mul_of_nonneg_left hZw hsq.le
+      _ ≤ Real.sqrt K * Za := mul_le_mul_of_nonneg_left hZw hsq.le
       _ ≤ _ := le_add_of_nonneg_right hXI0
   · have hI := hI1 (not_le.mp hgd)
     obtain ⟨hXi, hXb⟩ := hXa
     rw [he, mul_one] at hXb
     have := norm_integral_commutator_le_l413 a hΛ0.le hK₀ hM z hr0 hm hXi hXb
     rw [hI, mul_one]
-    have hs : 0 ≤ Real.sqrt (2 * Λ) * Za := mul_nonneg hsq.le hZ0
+    have hs : 0 ≤ Real.sqrt K * Za := mul_nonneg hsq.le hZ0
     linarith
 
 /-- **(4.44) at one direction** (AKM 8957-8982): `|E ∫ Φ_{z,r} (a - M) φ_e| ≤ C r^{-α}`, where
 `|M v| ≤ K₀ |v|` and (4.40) holds for `M` with the bound `Z = O_s(θ_Z)`. On `{𝒴 ≤ r}` the field
-`φ_e / √(2Λ)` is in `A₁(z, r)` (energy bound above the scale), so the commutator is at most
-`√(2Λ) Z`; on `{r < 𝒴}` it is at most `(Λ + K₀) ‖φ_e‖_{L²(Φ)} ≤ (Λ + K₀) X` with `X = O_{s₁}(C₁)`
-(3.87), and `X 1{r ≤ 𝒴}` is `O(C₁ (θ_Y/r)^t)` by (4.24) and Lemma A.3 (`OsBound.mul`). -/
+`φ_e / √K` is in `A₁(z, r)` (by (3.86), `∫ Φ_{z,r} |φ_e|² ≤ K` above the scale of Lemma 3.17,
+`integral_heatKernel_mul_sq_correctedField_le_l413`), so the commutator is at most `√K Z`; on
+`{r < 𝒴}` it is at most `(Λ + K₀) ‖φ_e‖_{L²(Φ)} ≤ (Λ + K₀) X` with `X = O_{s₁}(C₁)` (3.87), and
+`X 1{r ≤ 𝒴}` is `O(C₁ (θ_Y/r)^t)` by (4.24) and Lemma A.3 (`OsBound.mul`). -/
 theorem norm_expected_commutator_le_l413 [IsProbabilityMeasure P] (S : HomogenizationData P)
     (hen : HasGaussianCorrectorEnergy S) (hcorr : ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a)
-    (hA : HomogenizedMatrixBounds S.homogenized Λ) (hΛ : 1 ≤ Λ) (z : Vec d) {r : ℝ}
+    (hΛ : 1 ≤ Λ) (z : Vec d) {r : ℝ}
     (hr : 1 ≤ r) {M : Mat d} {K₀ : ℝ} (hK₀ : 0 ≤ K₀)
     (hM : ∀ v : Vec d, euclideanNorm (M.mulVec v) ≤ K₀ * euclideanNorm v)
     {e : Vec d} (he : euclideanNorm e = 1)
@@ -189,9 +162,10 @@ theorem norm_expected_commutator_le_l413 [IsProbabilityMeasure P] (S : Homogeniz
       Integrable (fun x => heatKernel z r x * euclideanNorm (w.grad x) ^ 2) →
       Real.sqrt (∫ x, heatKernel z r x * euclideanNorm (w.grad x) ^ 2) ≤ 1 →
       euclideanNorm (∫ x, heatKernel z r x • ((a x - M).mulVec (w.grad x))) ≤ Z a)
-    {Y : CoefficientField d Λ → ℝ} {s₂ θY t ε : ℝ} (hY : OsBound P Y s₂ θY)
-    (hY0 : ∀ a, 0 ≤ Y a) (ht : 0 < t) (hε : ε ≤ 1 / 4)
-    (hYg : ∀ᵐ a ∂P, Y a ≤ r → GaussianAverageBounds a S.homogenized (correctedField S a) z r ε)
+    {K : ℝ} (hK : 0 < K) {Y : CoefficientField d Λ → ℝ} {s₂ θY t : ℝ} (hY : OsBound P Y s₂ θY)
+    (hY0 : ∀ a, 0 ≤ Y a) (ht : 0 < t)
+    (hYg : ∀ᵐ a ∂P, Y a ≤ r →
+      ∫ x, heatKernel z r x * euclideanNorm (correctedField S a e x) ^ 2 ≤ K)
     {X : CoefficientField d Λ → ℝ} {s₁ C₁ : ℝ} (hX : OsBound P X s₁ C₁) (hX0 : ∀ a, 0 ≤ X a)
     (hXe : ∀ᵐ a ∂P,
       Integrable (fun y => heatKernel z r y * euclideanNorm (correctedField S a e y) ^ 2) ∧
@@ -199,11 +173,11 @@ theorem norm_expected_commutator_le_l413 [IsProbabilityMeasure P] (S : Homogeniz
         X a * euclideanNorm e) :
     euclideanNorm ((∫ a, fluxAverage S a z r e ∂P) -
         M.mulVec (∫ a, gradientAverage S a z r e ∂P)) ≤
-      Real.sqrt d * (Real.sqrt (2 * Λ) * (θZ * osMomentFactor_l413 s) +
+      Real.sqrt d * (Real.sqrt K * (θZ * osMomentFactor_l413 s) +
         (Λ + K₀) * (C₁ * (θY / r) ^ t * osMomentFactor_l413 (s₁ * (s₂ / t) / (s₁ + s₂ / t)))) := by
   have hr0 : 0 < r := zero_lt_one.trans_le hr
   have hΛ0 : 0 < Λ := lt_of_lt_of_le one_pos hΛ
-  have hsq : 0 < Real.sqrt (2 * Λ) := Real.sqrt_pos.mpr (by positivity)
+  have hsq : 0 < Real.sqrt K := Real.sqrt_pos.mpr hK
   have hI0 : ∀ a, 0 ≤ Set.indicator {a | r ≤ Y a} (fun _ => (1 : ℝ)) a :=
     fun a => Set.indicator_nonneg (fun _ _ => zero_le_one) a
   have hind := hY.indicator_le_of hY0 hr0 ht
@@ -213,7 +187,7 @@ theorem norm_expected_commutator_le_l413 [IsProbabilityMeasure P] (S : Homogeniz
   have hZint : Integrable Z P := hZ.integrable_of_nonneg hZ0
   have hXIint : Integrable (fun a => X a * Set.indicator {a | r ≤ Y a} (fun _ => (1 : ℝ)) a) P :=
     hXI.integrable_of_nonneg hXI0
-  have hBint : Integrable (fun a => Real.sqrt (2 * Λ) * Z a +
+  have hBint : Integrable (fun a => Real.sqrt K * Z a +
       (Λ + K₀) * (X a * Set.indicator {a | r ≤ Y a} (fun _ => (1 : ℝ)) a)) P :=
     (hZint.const_mul _).add (hXIint.const_mul _)
   set L : Vec d →L[ℝ] Vec d := LinearMap.toContinuousLinearMap (Matrix.mulVecLin M) with hL
@@ -230,10 +204,10 @@ theorem norm_expected_commutator_le_l413 [IsProbabilityMeasure P] (S : Homogeniz
   -- the pointwise bound on the two events
   have hpt : ∀ᵐ a ∂P,
       euclideanNorm (fluxAverage S a z r e - M.mulVec (gradientAverage S a z r e)) ≤
-        Real.sqrt (2 * Λ) * Z a +
+        Real.sqrt K * Z a +
           (Λ + K₀) * (X a * Set.indicator {a | r ≤ Y a} (fun _ => (1 : ℝ)) a) := by
     filter_upwards [hen, hcorr, hZw, hYg, hXe] with a hena hca hZa hYa hXa
-    exact pointwise_commutator_le_l413 S hA hΛ z hr0 hK₀ hM he hena hca hZa hYa hε hXa
+    exact pointwise_commutator_le_l413 S hΛ z hr0 hK₀ hM he hena hca hZa hK hYa hXa
       (hZ0 a) (hX0 a) (hI0 a)
       (fun h => Set.indicator_of_mem (show a ∈ {a | r ≤ Y a} from h.le) _)
   have hVn : Integrable (fun a => euclideanNorm (fluxAverage S a z r e -
@@ -257,10 +231,10 @@ theorem norm_expected_commutator_le_l413 [IsProbabilityMeasure P] (S : Homogeniz
   have h1 := hZ.integral_le_of_nonneg hZ0
   have h2 := hXI.integral_le_of_nonneg hXI0
   calc ∫ a, euclideanNorm (fluxAverage S a z r e - M.mulVec (gradientAverage S a z r e)) ∂P
-      ≤ ∫ a, (Real.sqrt (2 * Λ) * Z a +
+      ≤ ∫ a, (Real.sqrt K * Z a +
           (Λ + K₀) * (X a * Set.indicator {a | r ≤ Y a} (fun _ => (1 : ℝ)) a)) ∂P :=
         integral_mono_ae hVn hBint hpt
-    _ = Real.sqrt (2 * Λ) * ∫ a, Z a ∂P + (Λ + K₀) *
+    _ = Real.sqrt K * ∫ a, Z a ∂P + (Λ + K₀) *
           ∫ a, X a * Set.indicator {a | r ≤ Y a} (fun _ => (1 : ℝ)) a ∂P := by
         rw [integral_add (hZint.const_mul _) (hXIint.const_mul _), integral_const_mul,
           integral_const_mul]

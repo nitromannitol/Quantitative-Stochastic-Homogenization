@@ -195,9 +195,11 @@ theorem norm_integral_commutator_sub_le_l413 (a : CoefficientField d Λ) {z : Ve
   nlinarith [euclideanNorm_nonneg (∫ x, heatKernel z r x • g x)]
 
 /-- **Lemma 4.13 above `r₀`, for one law** (AKM 8828-8991): with the inputs of Proposition 3.21 at
-the exponent `sα` (constant `C_R`, rate `μ`), Lemma 3.23 (`C_E`) and (3.87) (`C₁₇`), for every `z`
-and `r ≥ R`, `H_r(z) ≤ Z + √d((K₀ + 1)C_E + κ) r^{-α}` almost surely with `Z = O_s(K₃ r^{-α})`. The
-constants are given by explicit formulas in `d, Λ, s, α, C_F, C_R, μ, C_E, C₁₇`. -/
+the exponent `sα` (constant `C_R`, rate `μ`), Lemma 3.23 (`C_E`), (3.87) (`C₁₇`) and (3.86) at the
+scale of Lemma 3.17 translated to `z` (`∫ Φ_{z,r} |e + ∇φ_e|² ≤ K` for `r ≥ 𝒴`, `𝒴 = O_{sα}(C_Y)`,
+`integral_heatKernel_mul_sq_correctedField_le_l413`), for every `z` and `r ≥ R`,
+`H_r(z) ≤ Z + √d((K₀ + 1)C_E + κ) r^{-α}` almost surely with `Z = O_s(K₃ r^{-α})`. The constants
+are given by explicit formulas in `d, Λ, s, α, C_F, C_R, μ, C_E, C₁₇, K, C_Y`. -/
 theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
     (hα0 : 0 < α) (hαd : α ≤ d) (hCF : 0 < CF) (hP : LawHypotheses P) (S : HomogenizationData P)
     (hJ : IsBoundedJointVersion P J) (hF : FlucEstimateAt P J s α CF)
@@ -209,6 +211,10 @@ theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs
         Integrable (fun y => heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) ∧
         Real.sqrt (∫ y, heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) ≤
           X a * euclideanNorm ξ)
+    {K₈₆ CY : ℝ} (hK₈₆ : 0 < K₈₆)
+    (h86 : ∀ x : Vec d, ∃ Y : CoefficientField d Λ → ℝ, OsBound P Y (s * α) CY ∧
+      (∀ a, 1 ≤ Y a) ∧ ∀ e : Vec d, euclideanNorm e = 1 → ∀ᵐ a ∂P, ∀ r : ℝ, Y a ≤ r →
+        ∫ y, heatKernel x r y * euclideanNorm (correctedField S a e y) ^ 2 ≤ K₈₆)
     {CX K₀ K₂ K₃ κ R : ℝ}
     (hCX : CX = 2 ^ (s * α)⁻¹ * max CR (max 1 ((5 * CR) ^ μ⁻¹) / Real.log 2 ^ (s * α)⁻¹))
     (hK₀ : K₀ = 24 * d * Λ * (1 + Λ) *
@@ -217,8 +223,8 @@ theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs
       (((2 * (2 : ℝ) ^ (s / 2)⁻¹) ^ d * 8 ^ 2) ^ (1 / 2 : ℝ) * ((2 * (2 : ℝ) ^ s⁻¹) ^ 2 * CF)))
     (hK₃ : K₃ = 2 * (2 : ℝ) ^ s⁻¹ * (Real.sqrt 2 * Λ * ((2 * (2 : ℝ) ^ s⁻¹) ^ d * K₂) +
       (Λ + K₀) * CX ^ α))
-    (hκ : κ = Real.sqrt d * (Real.sqrt (2 * Λ) * (K₃ * osMomentFactor_l413 s) +
-      (Λ + K₀) * (C₁₇ * CR ^ α * osMomentFactor_l413 (1 * (s * α / α) / (1 + s * α / α)))))
+    (hκ : κ = Real.sqrt d * (Real.sqrt K₈₆ * (K₃ * osMomentFactor_l413 s) +
+      (Λ + K₀) * (C₁₇ * CY ^ α * osMomentFactor_l413 (1 * (s * α / α) / (1 + s * α / α)))))
     (hR : R = max (max 1 (max ((56 * CR * Λ) ^ μ⁻¹)
       (8 * ((|Λ| + Λ + 2) * momentConstant (s * α) * CX) * Λ)))
       (max ((7 * CR / (1 / (4 * Λ))) ^ μ⁻¹) ((CR / (1 / 4)) ^ μ⁻¹)))
@@ -285,20 +291,10 @@ theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs
   have hr1 : 1 ≤ r := hR₁1.trans (hRR₁.trans hr)
   have hr0 : 0 < r := zero_lt_one.trans_le hr1
   have hMr := hM0 z r (hRR₁.trans hr)
-  obtain ⟨X', -, hX'⟩ := hrate
-  obtain ⟨hX'os, hX'ae⟩ := hX' z
-  set Y : CoefficientField d Λ → ℝ := fun a => max (X' a z) 0 with hY
-  have hYos : OsBound P Y (s * α) CR := by
-    refine ⟨hX'os.1.max measurable_const, hX'os.2.1, hX'os.2.2.1, ?_⟩
-    simpa only [hY, max_assoc, max_self] using hX'os.2.2.2
-  have hY0 : ∀ a, 0 ≤ Y a := fun a => le_max_right _ _
-  have hε : CR * r ^ (-μ) ≤ 1 / 4 :=
-    mul_rpow_neg_le_l413 hCR.le hμ (by norm_num) hr0
-      ((le_max_right _ _).trans ((le_max_right _ _).trans hr'))
-  have hYg : ∀ᵐ a ∂P, Y a ≤ r →
-      GaussianAverageBounds a S.homogenized (correctedField S a) z r (CR * r ^ (-μ)) := by
-    filter_upwards [hX'ae] with a ha hle
-    exact ha r hr1 ((le_max_left _ _).trans hle)
+  -- the scale of Step 4: Lemma 3.17 translated to `z`, where (3.86) gives the energy bound
+  obtain ⟨Y, hYos, hY1, hYae⟩ := h86 z
+  have hY0 : ∀ a, 0 ≤ Y a := fun a => zero_le_one.trans (hY1 a)
+  have hCY0 : 0 < CY := hYos.scale_pos
   obtain ⟨X17, hX17, hX170, hX17ae⟩ := h17 z
   have hm1 := osMomentFactor_l413_pos s
   have hm2 := osMomentFactor_l413_pos (1 * (s * α / α) / (1 + s * α / α))
@@ -308,11 +304,15 @@ theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs
       κ * r ^ (-α) := by
     intro i
     obtain ⟨hGi, hFi, -⟩ := hE z r hr1 (unitVector i)
-    have h := norm_expected_commutator_le_l413 S hen hspan hA hΛ1 z hr1 hK₀0.le hMr
-      (euclideanNorm_unitVector i) hGi hFi hZ hZ0 hZw hYos hY0 hα0 hε hYg hX17 hX170
+    have hYg : ∀ᵐ a ∂P, Y a ≤ r → ∫ y, heatKernel z r y *
+        euclideanNorm (correctedField S a (unitVector i) y) ^ 2 ≤ K₈₆ := by
+      filter_upwards [hYae (unitVector i) (euclideanNorm_unitVector i)] with a ha hle
+      exact ha r hle
+    have h := norm_expected_commutator_le_l413 S hen hspan hΛ1 z hr1 hK₀0.le hMr
+      (euclideanNorm_unitVector i) hGi hFi hZ hZ0 hZw hK₈₆ hYos hY0 hα0 hYg hX17 hX170
       (by filter_upwards [hX17ae] with a ha; exact ha r hr1 (unitVector i))
     refine h.trans (le_of_eq ?_)
-    rw [hκ, Real.div_rpow hCR.le hr0.le, Real.rpow_neg hr0.le]
+    rw [hκ, Real.div_rpow hCY0.le hr0.le, Real.rpow_neg hr0.le]
     ring
   have hMA := lemma_4_13_step_4 S hCE.le hE hαd z hr1 hK₀0.le hκ0 hMr h44
   -- the conclusion above `R`
@@ -343,6 +343,8 @@ theorem lemma_4_13_printed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : �
   have hσ0 : 0 < s * α := mul_pos hs0 hα0
   have hσd : s * α < d := by nlinarith
   obtain ⟨hCR, hμ⟩ := hCμ (s * α) hσ0 hσd
+  obtain ⟨K₈₆, hK₈₆, h86⟩ := integral_heatKernel_mul_sq_correctedField_le_l413 hd hΛ
+  obtain ⟨CY, hCY, h86'⟩ := h86 (s * α) hσ0 hσd
   set CR := Cg (s * α) with hCRdef
   set μ := μg (s * α) with hμdef
   set CX : ℝ := 2 ^ (s * α)⁻¹ * max CR (max 1 ((5 * CR) ^ μ⁻¹) / Real.log 2 ^ (s * α)⁻¹)
@@ -361,8 +363,8 @@ theorem lemma_4_13_printed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : �
   have hK₃0 : 0 < K₃ := by positivity
   have hm1 := osMomentFactor_l413_pos s
   have hm2 := osMomentFactor_l413_pos (1 * (s * α / α) / (1 + s * α / α))
-  set κ : ℝ := Real.sqrt d * (Real.sqrt (2 * Λ) * (K₃ * osMomentFactor_l413 s) +
-    (Λ + K₀) * (C₁₇ * CR ^ α * osMomentFactor_l413 (1 * (s * α / α) / (1 + s * α / α))))
+  set κ : ℝ := Real.sqrt d * (Real.sqrt K₈₆ * (K₃ * osMomentFactor_l413 s) +
+    (Λ + K₀) * (C₁₇ * CY ^ α * osMomentFactor_l413 (1 * (s * α / α) / (1 + s * α / α))))
     with hκ
   have hκ0 : 0 ≤ κ := by positivity
   set R : ℝ := max (max 1 (max ((56 * CR * Λ) ^ μ⁻¹)
@@ -408,7 +410,8 @@ theorem lemma_4_13_printed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : �
   · -- the range `r ≥ r₀`: Steps 1-4
     have hRr : R ≤ r := not_lt.mp hlow
     obtain ⟨Z, hZ, -, hZae⟩ := lemma_4_13_at_law_l413 hd hΛ hs0 hα0 hαd hCF hP S hJ hF hCE hE
-      hCR hμ (hrate (s * α) hσ0 hσd) hC₁₇ (h17 P hP S) hCX hK₀ hK₂ hK₃ hκ hR z hRr
+      hCR hμ (hrate (s * α) hσ0 hσd) hC₁₇ (h17 P hP S) hK₈₆ (h86' P hP S) hCX hK₀ hK₂ hK₃ hκ hR z
+      hRr
     have hc : 0 < δ * r ^ (-α) := by positivity
     have hM := osBound_add_le_sum hZ (osBound_of_le_const (P := P) measurable_const hs0 hc
       (Eventually.of_forall fun _ => le_rfl))
