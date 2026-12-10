@@ -7,6 +7,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.DimensionA1
 import QuantitativeStochasticHomogenization.Ch01.Sec04.FluxAverage
 import QuantitativeStochasticHomogenization.Ch01.Sec03.DirichletEnergyCorrectorBounds
 import QuantitativeStochasticHomogenization.Ch04.Sec01.HomogenizedBoundsFromMeasurability
+import QuantitativeStochasticHomogenization.Ch03.Sec02.Lemma34Inputs
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Definition 4.2 and Lemma 4.4: basic properties of `J₁`
@@ -31,7 +33,7 @@ Section 4.1. For a mask `Ψ ≥ 0` with `∫ Ψ = 1` such that `∇A₁` is a `d
 
 The maximizer exists because `∇A₁` is a `d`-dimensional subspace of `L²(Ψ)` (Theorem 3.8, the
 remark after Definition 4.2). Almost surely `A₁` is the set of corrected affine functions
-`ℓ_c + φ_c` (the first-order Liouville theorem `firstOrderLiouville`, `J1Structure`), and that
+`ℓ_c + φ_c` (the first-order Liouville theorem `firstOrderLiouville_printed`, `J1Structure`), and that
 `∇A₁` is `d`-dimensional in `L²(Ψ)` is the invertibility of the Gram matrix
 `M_{ij} = ∫ Ψ Wᵢ·a Wⱼ`, `Wᵢ = eᵢ + ∇φ_{eᵢ}`; the maximizers are the elements of `A₁` of slope
 `M⁻¹ b`, `bᵢ = ∫ Ψ (-p·a Wᵢ + q·Wᵢ)` (`J1Slope`, `exists_isJ1Maximizer`).
@@ -118,7 +120,7 @@ structure J1Structure (S : HomogenizationData P) (a : CoefficientField d Λ) : P
 /-- The description of `A₁` holds almost surely (Theorem 3.8 for `k = 1`). -/
 theorem ae_j1Structure (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P)
     (S : HomogenizationData P) : ∀ᵐ a ∂P, J1Structure S a := by
-  filter_upwards [firstOrderLiouville d hd Λ hΛ P hP S, ae_exists_harmonicA1_correctedAffine S]
+  filter_upwards [firstOrderLiouville_printed d hd Λ hΛ P hP S, ae_exists_harmonicA1_correctedAffine S]
     with a hL hex
   refine ⟨fun w => ?_, fun c => ?_⟩
   · obtain ⟨-, c, -, hc⟩ := hL w
@@ -142,7 +144,7 @@ theorem ae_j1Mask_heatKernel (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P
     (S : HomogenizationData P) :
     ∀ᵐ a ∂P, ∀ (z : Vec d) (r : ℝ), 0 < r → J1Mask S a (heatKernel z r) := by
   filter_upwards [ae_integrable_heatKernel_mul_euclideanSq_correctorColumn hd hΛ hP S,
-    ae_J1Heat_eq_half_dot_inv firstOrderLiouville hd hΛ hP S] with a hW hJ
+    ae_J1Heat_eq_half_dot_inv firstOrderLiouville_printed hd hΛ hP S] with a hW hJ
   intro z r hr
   refine ⟨fun x => euclideanHeatKernel_nonneg (sq_nonneg r) (x - z),
     (integrable_euclideanHeatKernel (sq_pos_of_pos hr)).comp_sub_right z, ?_,
@@ -1052,29 +1054,6 @@ theorem J1Structure.J1_midpoint (hS : J1Structure S a) (hΨ : J1Mask S a Ψ)
   simp only [hC] at hC1 hCd
   linarith
 
-/-- `|q|² ≤ Λ q·A⁻¹q` for a symmetric matrix with `1 ≤ A ≤ Λ`. -/
-theorem euclideanSq_le_mul_dot_inv_mulVec {A : Mat d} (hA : HomogenizedMatrixBounds A Λ)
-    (hsym : A.transpose = A) (hΛ : 0 ≤ Λ) (q : Vec d) :
-    euclideanSq q ≤ Λ * dot q (A⁻¹.mulVec q) := by
-  have hcoer : ∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ) := fun ξ => (hA ξ).1
-  have hy : A.mulVec (A⁻¹.mulVec q) = q := mulVec_inv_mulVec (isUnit_det_of_coercive hcoer) q
-  have hpsd : ∀ u, 0 ≤ dot u (A.mulVec u) := fun u =>
-    (BaseExponent.euclideanSq_nonneg u).trans (hcoer u)
-  have hcs := sq_dot_mulVec_le hsym hpsd (A⁻¹.mulVec q) q
-  rw [hy] at hcs
-  have e1 : dot (A⁻¹.mulVec q) q = dot q (A⁻¹.mulVec q) := by
-    rw [dot_eq_dotProduct, dot_eq_dotProduct, dotProduct_comm]
-  rw [e1] at hcs
-  have hX := (dot_inv_mulVec_nonneg_le hcoer q).1
-  have hE : 0 ≤ euclideanSq q := BaseExponent.euclideanSq_nonneg q
-  have hup := (hA q).2
-  change euclideanSq q ^ 2 ≤ _ at hcs
-  rcases hE.eq_or_lt with h0 | hpos
-  · rw [← h0]
-    exact mul_nonneg hΛ hX
-  · have h1 : euclideanSq q * euclideanSq q ≤ euclideanSq q * (Λ * dot q (A⁻¹.mulVec q)) := by
-      nlinarith [mul_le_mul_of_nonneg_right hup hX]
-    exact le_of_mul_le_mul_left h1 hpos
 
 /-- **Uniform convexity in `p` (4.17)** for `J₁` nondegenerate at `Ψ`:
 `(1/16) |p₁ - p₂|² ≤ ½ J₁(Ψ, p₁, q) + ½ J₁(Ψ, p₂, q) - J₁(Ψ, ½ p₁ + ½ p₂, q)`. -/
