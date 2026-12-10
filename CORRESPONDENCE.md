@@ -3936,6 +3936,13 @@ side is $O(L^{-2})$.
   Proposition 5.14 is for the unit ball; its construction is run with `cellBox R` (`exists_whiteNoise_normBall_majorant`)
   and mixed as in Exercise 5.20 (`exists_vecWhiteNoise_normBall_majorant`). The bound `X ‖g‖` comes from the bound on
   `‖g‖ ≤ 1` by homogeneity and finiteness of the test norm (`smoothSobolevOneNorm_smul`, `smoothSobolevOneNorm_ne_top`).
+- Proposition 5.21 Steps 1-2, the majorants `X` of (5.54) and `X(z)` of (5.55) on one probability space (AKM 13396-13399,
+  13438-13445, both "by Proposition 5.14"): `exists_vecWhiteNoise_step_majorants` (`Ch05/Sec02/Proposition521CellMajorant.lean`),
+  one joint law of `W` and a family `X(β, z)`, `X(β, z) ≤ O₂(θ)` for `θ > C(β)|Q|^{1/2}` (uniform in `z`), with, for each
+  `β > d/2` on one event, `|W(g)| ≤ X(β, 0) ‖g‖_{W^{β,1}}` for `g` supported in `B̄₈` and `|W(g)| ≤ X(β, z) ‖g‖_{W^{β,1}}` for
+  `g` supported in the cell `z + (−1, 1)^d` (the hypotheses of the mesh step at `β = α` and of `annulus_majorant` at
+  `β = d`). The construction of 5.14 is run on the balls `{‖y − z‖ ≤ R}` with the shifted cell majorants
+  (`exists_whiteNoise_cell_majorants`), mixed as in Exercise 5.20 (`exists_vecWhiteNoise_cell_majorants`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
