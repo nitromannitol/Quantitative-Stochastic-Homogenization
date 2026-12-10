@@ -4049,8 +4049,12 @@ Statements approved by the coordinator after an independent review. Book lines a
   `cauchy_dirichlet_existence_field_of_zero_source`). Filled gap (the print takes "the solution of the Dirichlet problem"
   as given, 6058-6062): `u = f + w`, `w ∈ H¹_par,⊔` the solution with source `a(R·)∇f − G` of the zero-data problem
   `cauchy_dirichlet_zero_source_field_statement` (missing-tool hypothesis, approved as a named open input, statement check
-  lc-chk: MATCH, 10 Dec; still open, to be discharged by team C's `exists_domain_parH1_solution_source` and T7's
-  `isParabolicDirichletZero_of_icc`). The constant-matrix `cauchy_dirichlet_existence_statement` is its case `a = A`,
+  lc-chk: MATCH, 10 Dec; discharged by `cauchy_dirichlet_zero_source_field`, `Ch08/Sec04/CauchyDirichletFieldSource.lean`:
+  team C's `CauchyDirichlet.exists_domain_parH1_solution_source` for the field `a(R·)` with zero initial value and the
+  source `F` extended by zero to the slab (`isSlabFlux_indicator`), `H¹_par,⊔` by T7's `isParabolicDirichletZero_of_icc`,
+  restricted from `[t₀, t₁]` to `(t₀, t₁)`; filled gap, the print presupposes the solution, 6058-6062). Unconditional forms:
+  `cauchy_dirichlet_existence_field_holds` and, for a constant matrix, `cauchy_dirichlet_existence_holds` (the input of row T8).
+  The constant-matrix `cauchy_dirichlet_existence_statement` is its case `a = A`,
   `R = 1` (`cauchy_dirichlet_existence_of_field`, `Ch08/Sec04/Theorem812Assembly.lean`). Route audit ra202: PASS.
 - **Theorem 8.12 for every `k`, per-`k` form** (`Ch08/Sec04/Theorem812Assembly.lean`, `theorem_8_12_per_k_conditional`):
   `theorem_8_12_per_k` with its inputs discharged (`parabolicBase_of_theorem_8_7`, `parabolicEquation350_of_caloric_approximation`
@@ -4058,6 +4062,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   The interior parabolic Meyers estimate is `interior_parabolic_meyers` (route audit ra145: PASS). Conditional on
   `theorem_8_7_statement`, `theorem_8_3_random_statement` and `cauchy_dirichlet_zero_source_field_statement`. The printed
   form `theorem_8_12_statement` (one scale for every `k`) stays open, as for Theorem 3.8. Route audit ra204: PASS.
+  Without the third input: `theorem_8_12_per_k_of_8_7_8_3` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`), conditional on
+  `theorem_8_7_statement` and `theorem_8_3_random_statement` only.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
