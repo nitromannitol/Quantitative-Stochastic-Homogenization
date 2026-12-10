@@ -16,9 +16,12 @@ The proof is the book's. With `G = ε⁻¹ g` and `η = εA + δ`, the good-λ i
 (`cz_goodLambda`) and the layer cake formula give, for the truncated quantities
 `Ψ(s) = ∫_{B_{sR}} f² (|f| ∧ m)^{p-2}` and `1/2 ≤ s < t < 1`,
 `Ψ(s) ≤ (M λ₀)^{p-2} ∫_{B_{sR}} f² + K (2M)^{p-2} (Ψ(t) + ∫_{B_{tR}} |G|^p)` (`cz_step`), where
-`K = 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)` (the factor `2` and thresholds `λ/2` of (7.12), and
-`2A`, `2η` in (7.13)-(7.14), for the `ℓ²` combination `E` of erratum E-b). The choice of `M`
-(large, as `p < q`) and then of `ε` and `δ₀` (small) makes `K (2M)^{p-2} ≤ 1/2`, so that Lemma C.6 bounds `Ψ(1/2)`, and the monotone
+`K = 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 η²)` (the factor `2` and thresholds `λ/2` of (7.12) for the
+`ℓ²` combination `E` of erratum E-b, `2A` of (7.13) and `η` of (7.14)). The hypotheses of
+`cz_goodLambda` are (7.6) and (7.7) in the printed form `A (1 + ε) E` and `(εA + δ) E`
+(AKM 17446-17447, 17451-17452), from `‖f‖_{L̲²}, ‖G‖_{L̲²} ≤ E`. The choice of `M` (large, as
+`p < q`) and then of `ε` and `δ₀` (small) makes `K (2M)^{p-2} ≤ 1/2`, so that Lemma C.6 bounds
+`Ψ(1/2)`, and the monotone
 convergence theorem removes the truncation `m`. As in the proof of Lemma C.4, the truncated
 quantity is `∫ f² (|f| ∧ m)^{p-2}`, which the display after (7.9) writes as `‖f_m‖^p_{L^p}`
 (errata E-c, E-f).
@@ -26,9 +29,9 @@ quantity is `∫ f² (|f| ∧ m)^{p-2}`, which the display after (7.9) writes as
 The book states the hypotheses (7.6) and (7.7) for `x ∈ B_{1/2}` and `r ∈ (0, 1/4)`, while its
 proof applies them at the stopping balls `B_{5 r_x}(x)` with centers `x ∈ B_s`, `s` up to `1`. The
 statement proved here (`lemma_7_2_ball`) takes them on every ball `B_r(x)` with `r < R/2` and
-`B_{2r}(x) ⊆ B_R`, for every radius `R > 0`, with the conclusion on `B_{R/2}`; this is the form used in the proof
-of Proposition 7.3. With `R = 1/2` the hypotheses of the book's statement suffice, and give the
-conclusion on `B_{1/4}` (`lemma_7_2`) (erratum E-a).
+`B_{2r}(x) ⊆ B_R`, for every radius `R > 0`, with the conclusion on `B_{R/2}`; this is the form
+used in the proof of Proposition 7.3. With `R = 1/2` the hypotheses of the book's statement
+suffice, and give the conclusion on `B_{1/4}` (`lemma_7_2`) (erratum E-a).
 -/
 
 open MeasureTheory Filter Topology Set
@@ -116,26 +119,31 @@ theorem cz_gterm {B : Set (Vec d)} {N ε c : ℝ} (hN : 0 ≤ N) (hε : 0 < ε) 
 **The integrated good-λ inequality (7.9) before absorption.** With
 `Ψ(σ) = ∫_{B_{σR}} f² (|f| ∧ m)^ε`, `ε = p - 2`, and
 `λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})` as printed,
-`Ψ(s) ≤ (M λ₀)^ε ∫_{B_{sR}} f² + K (2M)^ε (Ψ(t) + ∫_{B_{tR}} |G|^{2+ε})`. -/
-theorem cz_step {R s t q A η M ε m : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s < t)
-    (ht : t ≤ 1) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η) (hM : 1 ≤ M) (hε : 0 < ε) (hm : 0 < m)
+`Ψ(s) ≤ (M λ₀)^ε ∫_{B_{sR}} f² + K (2M)^ε (Ψ(t) + ∫_{B_{tR}} |G|^{2+ε})`, with
+`K = 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 η²)`, under the hypotheses of `cz_goodLambda` (`e` is the
+book's `ε`). -/
+theorem cz_step {R s t q A e η M ε m : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s < t)
+    (ht : t ≤ 1) (hq : 2 < q) (hA : 0 ≤ A) (he : e ≤ 1) (hη : 0 ≤ η) (hM : 1 ≤ M) (hε : 0 < ε)
+    (hm : 0 < m)
     {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
     (hf2 : MemLp f 2 (volume.restrict (ball 0 R))) (hG2 : MemLp G 2 (volume.restrict (ball 0 R)))
     (happrox : ∀ (z : Vec d) (ρ : ℝ), 0 < ρ → 2 * ρ < R → ball z (2 * ρ) ⊆ ball 0 R →
       ∃ h : Vec d → ℝ, Measurable h ∧
-        PDE.eLpMeanNormOn (ball z ρ) (ENNReal.ofReal q) h ≤ ENNReal.ofReal A *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G + PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f) ∧
+        PDE.eLpMeanNormOn (ball z ρ) (ENNReal.ofReal q) h ≤ ENNReal.ofReal (A * (1 + e)) *
+          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G ^ 2) ^ (1 / 2 : ℝ) ∧
         PDE.eLpMeanNormOn (ball z ρ) 2 (f - h) ≤ ENNReal.ofReal η *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G + PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f)) :
+          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G ^ 2) ^ (1 / 2 : ℝ)) :
     ∫⁻ x in ball 0 (s * R), ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε) ≤
       (∫⁻ x in ball 0 (s * R), ‖f x‖ₑ ^ (2 : ℝ)) *
           ENNReal.ofReal ((M * (ENNReal.ofReal (8 ^ d * (t - s) ^ (-((d : ℝ) / 2))) *
             (PDE.eLpMeanNormOn (ball 0 (t * R)) 2 f +
               PDE.eLpMeanNormOn (ball 0 (t * R)) 2 G)).toReal) ^ ε) +
-        ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+        ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) *
             (2 * M) ^ ε) *
           (∫⁻ x in ball 0 (t * R), ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε)) +
-        ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+        ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) *
             (2 * M) ^ ε) *
           ∫⁻ x in ball 0 (t * R), ‖G x‖ₑ ^ (2 + ε) := by
   have htR : 0 < t * R := mul_pos (hs.trans hst) hR
@@ -151,7 +159,7 @@ theorem cz_step {R s t q A η M ε m : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s <
   have hfin : lam₀ ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr
     ⟨eLpMeanNormOn_ne_top (volume_ball_ne_zero' 0 htR) hf2t,
       eLpMeanNormOn_ne_top (volume_ball_ne_zero' 0 htR) hG2t⟩)
-  set K : ℝ := 2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) with hK
+  set K : ℝ := 2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) with hK
   have hK0 : 0 ≤ K := by positivity
   have hM0 : 0 < M := by linarith
   set L₀ := M * lam₀.toReal with hL₀def
@@ -214,7 +222,7 @@ theorem cz_step {R s t q A η M ε m : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s <
         rw [hl, lt_div_iff₀ hM0]
         have : M * lam₀.toReal < τ := hτ
         linarith
-      have h10 := cz_goodLambda hR hs hst ht hq hA hη hM hlpos hfm hGm hf2t hG2t happrox hl₀
+      have h10 := cz_goodLambda hR hs hst ht hq hA he hη hM hlpos hfm hGm hf2t hG2t happrox hl₀
       rw [hset2, hset3] at h10
       rw [hset]
       calc (∫⁻ x in ball 0 (s * R) ∩ {x | M * l < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) *
@@ -277,8 +285,8 @@ theorem cz_step {R s t q A η M ε m : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s <
 
 /-- The choice of the constants in the proof of Lemma 7.2: with `M = 2 N₀`, `N₀ ≥ 1` and
 `N₀^{q-p} ≥ 8 κ A^q 4^{p-2}`, `κ = 2 · 8^d`, and `η ≤ 1/(24 κ (2M)^{p-2})`, `η ≤ 1`, the factor
-`κ (2 (M/2)^{2-q} A^q + 6 η²) (2M)^{p-2}` of `Ψ(t)` is at most `1/2`. It is applied with `2A` and
-`2η` in place of `A` and `η` (erratum E-b). -/
+`κ (2 (M/2)^{2-q} A^q + 6 η²) (2M)^{p-2}` of `Ψ(t)` is at most `1/2`. It is applied with `2A` in
+place of `A`, the bound (7.13). -/
 theorem cz_constant_le_half {q A ε N₀ η : ℝ} (hA : 0 < A) (hN₀ : 1 ≤ N₀)
     (hX : 8 * (2 * 8 ^ d) * A ^ q * 4 ^ ε ≤ N₀ ^ (q - (2 + ε))) (hη0 : 0 ≤ η) (hη1 : η ≤ 1)
     (hη : η ≤ 1 / (24 * (2 * 8 ^ d) * (2 * (2 * N₀)) ^ ε)) :
@@ -410,12 +418,12 @@ theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 �
   set η₀ : ℝ := min 1 (1 / (24 * (2 * 8 ^ d) * (2 * M) ^ ε)) with hη₀
   have hη₀0 : 0 < η₀ := lt_min one_pos (by positivity)
   have hη₀1 : η₀ ≤ 1 := min_le_left _ _
-  set e : ℝ := η₀ / (4 * A) with he
+  set e : ℝ := η₀ / (2 * A) with he
   have he0 : 0 < e := by positivity
   have he1 : e ≤ 1 := by
     rw [he, div_le_one (by positivity)]
     linarith
-  have heA : e * A = η₀ / 4 := by
+  have heA : e * A = η₀ / 2 := by
     rw [he]
     field_simp
   set ξ : ℝ := (d : ℝ) * ε / 2 with hξ
@@ -424,14 +432,14 @@ theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 �
   set C₆' := max C₆ 0 with hC₆'
   set CA : ℝ := M ^ ε * 128 ^ ξ + 1 with hCA
   set C₁ : ℝ := max 1 (2 ^ d * C₆' * CA) with hC₁
-  refine ⟨η₀ / 4, C₁ * e⁻¹, by positivity, by positivity, ?_⟩
+  refine ⟨η₀ / 2, C₁ * e⁻¹, by positivity, by positivity, ?_⟩
   intro δ hδ hδ₀ R hR f g hfm hgm hf hg hhyp
   set η : ℝ := e * A + δ with hη
   have hη0 : 0 ≤ η := by positivity
-  have hηη₀ : 2 * η ≤ η₀ := by linarith
-  have hθ : 2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) * (2 * M) ^ ε ≤ 1 / 2 :=
-    cz_constant_le_half (A := 2 * A) (η := 2 * η) (by positivity) hN₀1 hX (by positivity)
-      (hηη₀.trans hη₀1)
+  have hηη₀ : η ≤ η₀ := by linarith
+  have hθ : 2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) * (2 * M) ^ ε ≤
+      1 / 2 :=
+    cz_constant_le_half (A := 2 * A) (by positivity) hN₀1 hX hη0 (hηη₀.trans hη₀1)
       (hηη₀.trans (min_le_right _ _))
   -- the function `G = e⁻¹ g`
   set G : Vec d → ℝ := e⁻¹ • g with hG
@@ -443,23 +451,17 @@ theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 �
     rw [hgG, eLpMeanNormOn_const_smul U r he0.le]
   have happrox : ∀ (z : Vec d) (ρ : ℝ), 0 < ρ → 2 * ρ < R → ball z (2 * ρ) ⊆ ball 0 R →
       ∃ h : Vec d → ℝ, Measurable h ∧
-        PDE.eLpMeanNormOn (ball z ρ) (ENNReal.ofReal q) h ≤ ENNReal.ofReal A *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G + PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f) ∧
+        PDE.eLpMeanNormOn (ball z ρ) (ENNReal.ofReal q) h ≤ ENNReal.ofReal (A * (1 + e)) *
+          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G ^ 2) ^ (1 / 2 : ℝ) ∧
         PDE.eLpMeanNormOn (ball z ρ) 2 (f - h) ≤ ENNReal.ofReal η *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G + PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f) := by
+          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G ^ 2) ^ (1 / 2 : ℝ) := by
     intro z ρ hρ hρR hsub
     obtain ⟨h, hhm, h1, h2⟩ := hhyp z ρ hρ hρR hsub
-    refine ⟨h, hhm, h1.trans ?_, h2.trans ?_⟩
-    · rw [hnormG]
-      gcongr
-      calc ENNReal.ofReal e * PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G
-          ≤ 1 * PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G := by
-            gcongr
-            exact ENNReal.ofReal_le_one.mpr he1
-        _ = _ := one_mul _
-    · rw [hnormG, ← mul_assoc, ← ENNReal.ofReal_mul hA0.le, hη,
-        ENNReal.ofReal_add (by positivity) hδ.le, add_mul, mul_add, mul_add, mul_comm A e]
-      exact add_le_add le_self_add le_add_self
+    rw [hnormG] at h1 h2
+    exact ⟨h, hhm, le_ofReal_mul_one_add_mul_rpow_half hA0.le he0.le h1,
+      le_ofReal_add_mul_rpow_half hA0.le he0.le hδ.le h2⟩
   -- norms and volumes
   have hR2 : 0 < R / 2 := half_pos hR
   have hvR0 := volume_ball_ne_zero' (0 : Vec d) hR
@@ -549,7 +551,7 @@ theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 �
       intro s t hs hst ht
       have hs0 : 0 < s := by linarith
       have hts : 0 < t - s := by linarith
-      have hstep := cz_step (d := d) hR hs0 hst ht.le hq2 hA0.le hη0 hM hε0 hm hfm hGm hf hG2
+      have hstep := cz_step (d := d) hR hs0 hst ht.le hq2 hA0.le he1 hη0 hM hε0 hm hfm hGm hf hG2
         happrox
       have hV : ∫⁻ x in ball 0 (s * R), ‖f x‖ₑ ^ (2 : ℝ) ≤ ENNReal.ofReal (vRr * nf ^ 2) :=
         (lintegral_mono_set (hsubR s hs0 (by linarith))).trans (le_of_eq hf2int)
@@ -583,10 +585,10 @@ theorem lemma_7_2_measurable {p q A : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1 �
         refine hstep.trans ?_
         have e1 := ENNReal.ofReal_le_ofReal hθ
         calc _ ≤ (∫⁻ x in ball 0 (s * R), ‖f x‖ₑ ^ (2 : ℝ)) * ENNReal.ofReal (L ^ ε) +
-              ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+              ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) *
                 (2 * M) ^ ε) * (∫⁻ x in ball 0 (t * R),
                   ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε)) +
-              ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+              ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) *
                 (2 * M) ^ ε) * ∫⁻ x in ball 0 (t * R), ‖G x‖ₑ ^ (2 + ε) :=
               add_le_add (add_le_add (mul_le_mul' le_rfl hL₁ε) le_rfl) le_rfl
           _ ≤ ENNReal.ofReal (vRr * nf ^ 2) * ENNReal.ofReal (L ^ ε) +

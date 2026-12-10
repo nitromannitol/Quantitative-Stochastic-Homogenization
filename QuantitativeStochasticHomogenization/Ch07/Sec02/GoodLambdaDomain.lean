@@ -7,19 +7,19 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.Statements
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 7.2, proof of Lemma 7.8, the good-λ inequality (7.35): the global version on a domain `U`
 of the inequality (7.10) of the proof of Lemma 7.2 (`cz_goodLambda`). As there, `G` stands for
-`ε⁻¹ g` and `η` for `εA + δ`, so that the hypotheses (7.31) and (7.32) read, for every `z ∈ U` and
-every `ρ ∈ (0, D]`,
-`‖h‖_{L̲^q(B_ρ(z) ∩ U)} ≤ A (‖G‖_{L̲²(B_{2ρ}(z) ∩ U)} + ‖f‖_{L̲²(B_{2ρ}(z) ∩ U)})` and
-`‖f - h‖_{L̲²(B_ρ(z) ∩ U)} ≤ η (‖G‖_{L̲²(B_{2ρ}(z) ∩ U)} + ‖f‖_{L̲²(B_{2ρ}(z) ∩ U)})` for some `h`,
-where `D` bounds the Euclidean diameter of `U`. With
-`λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (the bound of (7.34)), every `λ > λ₀` and `M ≥ 1` give
-`∫_{U ∩ {|f| > Mλ}} f² ≤ 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)
+`ε⁻¹ g`, `η` for `εA + δ`, and `E` is the `ℓ²` combination
+`E(z, ρ) = (‖f‖²_{L̲²(B_ρ(z) ∩ U)} + ‖G‖²_{L̲²(B_ρ(z) ∩ U)})^{1/2}` of erratum E-b. The hypotheses
+are (7.31) and (7.32) in the form the proof of Lemma 7.2 uses, for every `z ∈ U` and every
+`ρ ∈ (0, D]`: `‖h‖_{L̲^q(B_ρ(z) ∩ U)} ≤ A (1 + ε) E(z, 2ρ)` and
+`‖f - h‖_{L̲²(B_ρ(z) ∩ U)} ≤ η E(z, 2ρ)` for some `h`, where `D` bounds the Euclidean diameter of
+`U`. With `λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (the bound of (7.34)), every `λ > λ₀`,
+`M ≥ 1` and `ε ≤ 1` give
+`∫_{U ∩ {|f| > Mλ}} f² ≤ 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 η²)
   (∫_{U ∩ {|f| > λ/2}} f² + ∫_{U ∩ {|G| > λ/2}} G²)` (`cz_goodLambda_domain`).
 
 The proof is the book's ("proceeding as in the proof of Lemma 7.2, by introducing pointwise exit
 radii ..., using (7.30) to control volume factors close to the boundary, and finally applying
-Vitali's covering theorem"). With the `ℓ²` combination
-`E(z, ρ) = (‖f‖²_{L̲²(B_ρ(z) ∩ U)} + ‖G‖²_{L̲²(B_ρ(z) ∩ U)})^{1/2}` of erratum E-b:
+Vitali's covering theorem"), with this `E`:
 
 * at almost every `z ∈ U`, the balls `B_ρ(z)` are contained in the open set `U` for small `ρ`,
   so Lebesgue differentiation gives `E(z, ρ)² → f(z)² + G(z)²` as `ρ → 0`;
@@ -31,9 +31,9 @@ Vitali's covering theorem"). With the `ℓ²` combination
   `r_z` has `E(z, r_z) = λ` and `E(z, ρ) ≤ λ` for `ρ ∈ (r_z, 2D)`, as in Lemma 7.2
   (`exists_cz_stopping_radius_domain`);
 * the stopping bound (7.12) (`volume_mul_sq_le_levelSets`, erratum E-b) holds on `B_{r_z}(z) ∩ U`,
-  the level set estimate (7.15) (`setLIntegral_levelSet_le_of_approx`, for any set of finite
-  positive measure, with `2A` and `2η`) on `B_{5r_z}(z) ∩ U` with the hypotheses at `5r_z` and
-  `E(z, 10r_z) ≤ λ`, so that the sum of the two norms on `B_{10r_z}(z) ∩ U` is at most `2λ`, and
+  the hypotheses at `5r_z` and `E(z, 10r_z) ≤ λ` give (7.13) `‖h‖ ≤ A (1 + ε) λ ≤ 2Aλ` and (7.14)
+  `‖f - h‖ ≤ ηλ` on `B_{5r_z}(z) ∩ U`, hence the level set estimate (7.15)
+  (`setLIntegral_levelSet_le_of_approx`, for any set of finite positive measure) there, and
   (7.30) applied three times compares `|B_{5r_z}(z) ∩ U|` with `|B_{r_z}(z) ∩ U|`;
 * the Vitali covering lemma (Lemma C.5) sums these bounds over a countable disjoint subfamily; the
   balls `B_r(z) ∩ U` of the subfamily are disjoint subsets of `U`.
@@ -134,8 +134,8 @@ point `z ∈ U` with `|f(z)| > λ` where
 `E(z, r)² = ‖f‖²_{L̲²(B_r(z) ∩ U)} + ‖G‖²_{L̲²(B_r(z) ∩ U)} → f(z)² + G(z)²` as `r → 0` (the `ℓ²`
 combination of erratum E-b), there is `r_z ∈ (0, ρ₁/64)` with `E(z, r_z) = λ` and `E(z, r) ≤ λ`
 for `r ∈ (r_z, ρ₁)`: `r ↦ E(z, r)²` is continuous, and (7.30) applied six times gives
-`E(z, r) ≤ ‖f‖_{L̲²(B_r(z) ∩ U)} + ‖G‖_{L̲²(B_r(z) ∩ U)} ≤ C_U³ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)}) ≤ λ₀ < λ`
-for `r ∈ [ρ₁/64, ρ₁)`. -/
+`E(z, r) ≤ ‖f‖_{L̲²(B_r(z) ∩ U)} + ‖G‖_{L̲²(B_r(z) ∩ U)}
+  ≤ C_U³ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)}) ≤ λ₀ < λ` for `r ∈ [ρ₁/64, ρ₁)`. -/
 theorem exists_cz_stopping_radius_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU : ℝ}
     (hD : 0 < D) (hdiam : ∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D) (hCU : 1 ≤ CU)
     (hdoub : IsRelativelyDoubling U CU) {f G : Vec d → ℝ} (hfm : Measurable f)
@@ -233,37 +233,38 @@ theorem exists_cz_stopping_radius_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU
     exact ENNReal.ofReal_le_ofReal (hexle ρ ⟨hρ, hρ₁'⟩)
 
 /-- **The good-λ inequality (7.35)** on a domain `U` satisfying (7.30), with `G = ε⁻¹ g`,
-`η = εA + δ` and the `ℓ²` combination `E` of erratum E-b: for
-`λ > λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (7.34) and `M ≥ 1`,
-`∫_{U ∩ {|f| > Mλ}} f² ≤ 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)
+`η = εA + δ`, the `ℓ²` combination `E` of erratum E-b and the hypotheses
+`‖h‖_{L̲^q(B_ρ(z) ∩ U)} ≤ A (1 + ε) E(z, 2ρ)`, `‖f - h‖_{L̲²(B_ρ(z) ∩ U)} ≤ η E(z, 2ρ)`: for
+`ε ≤ 1`, `M ≥ 1` and `λ > λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (7.34),
+`∫_{U ∩ {|f| > Mλ}} f² ≤ 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 η²)
   (∫_{U ∩ {|f| > λ/2}} f² + ∫_{U ∩ {|G| > λ/2}} G²)`.
 As in the proof of Lemma 7.2: the exit radius `r_x` (`exists_cz_stopping_radius_domain`), (7.12)
-on `B_{r_x}(x) ∩ U`, the hypotheses at `5r_x` with `E(x, 10r_x) ≤ λ` (so that the sum of the two
-norms is at most `2λ`), (7.15) on `B_{5r_x}(x) ∩ U` with `|B_{5r_x}(x) ∩ U| ≤ C_U³ |B_{r_x}(x) ∩ U|`
-by (7.30), and Vitali. -/
-theorem cz_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M l : ℝ}
+on `B_{r_x}(x) ∩ U`, the hypotheses at `5r_x` with `E(x, 10r_x) ≤ λ` (which give (7.13)
+`‖h‖ ≤ A (1 + ε) λ ≤ 2Aλ` and (7.14) `‖f - h‖ ≤ ηλ`), (7.15) on `B_{5r_x}(x) ∩ U` with
+`|B_{5r_x}(x) ∩ U| ≤ C_U³ |B_{r_x}(x) ∩ U|` by (7.30), and Vitali. -/
+theorem cz_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A ε η M l : ℝ}
     (hD : 0 < D) (hdiam : ∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D) (hCU : 1 ≤ CU)
-    (hdoub : IsRelativelyDoubling U CU) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η) (hM : 1 ≤ M)
-    (hl : 0 < l) {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
+    (hdoub : IsRelativelyDoubling U CU) (hq : 2 < q) (hA : 0 ≤ A) (hε : ε ≤ 1) (hη : 0 ≤ η)
+    (hM : 1 ≤ M) (hl : 0 < l) {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
     (hf2 : MemLp f 2 (volume.restrict U)) (hG2 : MemLp G 2 (volume.restrict U))
     (happrox : ∀ z ∈ U, ∀ ρ : ℝ, 0 < ρ → ρ ≤ D →
       ∃ h : Vec d → ℝ, Measurable h ∧
-        PDE.eLpMeanNormOn (ball z ρ ∩ U) (ENNReal.ofReal q) h ≤ ENNReal.ofReal A *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
-            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f) ∧
+        PDE.eLpMeanNormOn (ball z ρ ∩ U) (ENNReal.ofReal q) h ≤ ENNReal.ofReal (A * (1 + ε)) *
+          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G ^ 2) ^ (1 / 2 : ℝ) ∧
         PDE.eLpMeanNormOn (ball z ρ ∩ U) 2 (f - h) ≤ ENNReal.ofReal η *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
-            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f))
+          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G ^ 2) ^ (1 / 2 : ℝ))
     (hl₀ : ENNReal.ofReal (8 ^ d * CU ^ 4) *
         (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) < ENNReal.ofReal l) :
     ∫⁻ x in U ∩ {x | M * l < |f x|}, ‖f x‖ₑ ^ (2 : ℝ) ≤
-      ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2)) *
+      ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2)) *
         ((∫⁻ x in U ∩ {x | l / 2 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
           ∫⁻ x in U ∩ {x | l / 2 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) := by
   classical
   have hρ₁0 : 0 < 2 * D := by positivity
   have hCU0 : 0 ≤ CU := by linarith
-  set c₀ : ℝ := 2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2 with hc₀
+  set c₀ : ℝ := 2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2 with hc₀
   have hc₀0 : 0 ≤ c₀ := by positivity
   -- the points of `{|f| > Mλ} ∩ G`
   set Z : Set (Vec d) := {z | z ∈ U ∧ M * l < |f z| ∧
@@ -310,19 +311,18 @@ theorem cz_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M l 
     obtain ⟨h, hhm, hhq, hfh⟩ := happrox z.1 z.2.1 (5 * r) h5 (by linarith)
     have e10 : 2 * (5 * r) = 10 * r := by ring
     rw [e10] at hhq hfh
-    have hup' : PDE.eLpMeanNormOn (ball z.1 (10 * r) ∩ U) 2 G +
-        PDE.eLpMeanNormOn (ball z.1 (10 * r) ∩ U) 2 f ≤ ENNReal.ofReal (2 * l) := by
-      rw [add_comm]
-      exact add_le_ofReal_two_mul_of_sq_add_sq_le hl.le
-        (hup (10 * r) (by linarith) (by linarith))
+    -- `E(x, 10 r_x) ≤ λ` by (7.11), hence (7.13) and (7.14)
+    have hE10 := rpow_half_le_ofReal_of_le_sq hl.le (hup (10 * r) (by linarith) (by linarith))
     have hhq' : PDE.eLpMeanNormOn (ball z.1 (5 * r) ∩ U) (ENNReal.ofReal q) h ≤
-        ENNReal.ofReal (2 * A * l) := by
-      rw [show 2 * A * l = A * (2 * l) by ring, ENNReal.ofReal_mul hA]
-      exact hhq.trans (by gcongr)
-    have hfh' : PDE.eLpMeanNormOn (ball z.1 (5 * r) ∩ U) 2 (f - h) ≤
-        ENNReal.ofReal (2 * η * l) := by
-      rw [show 2 * η * l = η * (2 * l) by ring, ENNReal.ofReal_mul hη]
-      exact hfh.trans (by gcongr)
+        ENNReal.ofReal (2 * A * l) :=
+      calc _ ≤ ENNReal.ofReal (A * (1 + ε)) * ENNReal.ofReal l := hhq.trans (by gcongr)
+        _ ≤ ENNReal.ofReal (2 * A) * ENNReal.ofReal l :=
+            mul_le_mul_left (ENNReal.ofReal_le_ofReal
+              (by nlinarith [mul_nonneg hA (sub_nonneg.2 hε)])) _
+        _ = ENNReal.ofReal (2 * A * l) := (ENNReal.ofReal_mul (by positivity)).symm
+    have hfh' : PDE.eLpMeanNormOn (ball z.1 (5 * r) ∩ U) 2 (f - h) ≤ ENNReal.ofReal (η * l) :=
+      calc _ ≤ ENNReal.ofReal η * ENNReal.ofReal l := hfh.trans (by gcongr)
+        _ = ENNReal.ofReal (η * l) := (ENNReal.ofReal_mul hη).symm
     have hball := setLIntegral_levelSet_le_of_approx
       ((measurableSet_ball _ _).inter hU.measurableSet)
       (volume_ball_inter_ne_zero hU z.2.1 h5) (volume_ball_inter_ne_top U z.1 _) hfm hhm (M := M)

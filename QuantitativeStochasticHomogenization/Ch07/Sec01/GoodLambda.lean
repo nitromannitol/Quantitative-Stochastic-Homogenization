@@ -5,18 +5,19 @@ import QuantitativeStochasticHomogenization.AppC.ReverseHolder
 # The good-λ inequality in the proof of Lemma 7.2
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 7.2, the good-λ inequality (7.10). The function `G` stands for `ε⁻¹ g` and `η` for
-`εA + δ`, so that the hypotheses (7.6) and (7.7) read, on every ball `B_{2ρ}(z) ⊆ B_R`,
-`‖h‖_{L̲^q(B_ρ(z))} ≤ A (‖G‖_{L̲²(B_{2ρ}(z))} + ‖f‖_{L̲²(B_{2ρ}(z))})` and
-`‖f - h‖_{L̲²(B_ρ(z))} ≤ η (‖G‖_{L̲²(B_{2ρ}(z))} + ‖f‖_{L̲²(B_{2ρ}(z))})` for some `h`.
+proof of Lemma 7.2, the good-λ inequality (7.10). The function `G` stands for `ε⁻¹ g`, and `E` is
+the `ℓ²` combination `E(z, ρ) = (‖f‖²_{L̲²(B_ρ(z))} + ‖G‖²_{L̲²(B_ρ(z))})^{1/2}` (erratum E-b:
+the printed equality of (7.12) holds for this `E`). The hypotheses are (7.6) and (7.7) in the
+form the proof uses (AKM 17446-17447, 17451-17452), on every ball `B_{2ρ}(z) ⊆ B_R`:
+`‖h‖_{L̲^q(B_ρ(z))} ≤ A (1 + ε) E(z, 2ρ)` and `‖f - h‖_{L̲²(B_ρ(z))} ≤ η E(z, 2ρ)` for some `h`,
+with `η = εA + δ`; at the call site they follow from (7.6) and (7.7) by
+`‖f‖_{L̲²}, ‖G‖_{L̲²} ≤ E` (`le_rpow_half_sq_add_sq_left`, `le_rpow_half_sq_add_sq_right`).
 With the printed `λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})`, every
-`λ > λ₀` and `M ≥ 1` give
-`∫_{B_{sR} ∩ {|f| > Mλ}} f² ≤ 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)
+`λ > λ₀`, `M ≥ 1` and `ε ≤ 1` give
+`∫_{B_{sR} ∩ {|f| > Mλ}} f² ≤ 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 η²)
   (∫_{B_{tR} ∩ {|f| > λ/2}} f² + ∫_{B_{tR} ∩ {|G| > λ/2}} G²)`.
 
-The proof is the book's, with the `ℓ²` combination
-`E(z, ρ) = (‖f‖²_{L̲²(B_ρ(z))} + ‖G‖²_{L̲²(B_ρ(z))})^{1/2}` (erratum E-b: the printed equality of
-(7.12) holds for this `E`). The map `ρ ↦ E(z, ρ)²` is continuous on `(0, ∞)`
+The proof is the book's, with this `E`. The map `ρ ↦ E(z, ρ)²` is continuous on `(0, ∞)`
 (`continuousAt_scalarRms_ball`: the spheres are null), and at almost every point
 `E(z, ρ)² → f(z)² + G(z)²` as `ρ → 0` (`ae_tendsto_scalarRms_ball`, the set `G` of the book).
 Step 1: at such a point `z ∈ B_{sR}` with `|f(z)| > Mλ`, since
@@ -24,11 +25,12 @@ Step 1: at such a point `z ∈ B_{sR}` with `|f(z)| > Mλ`, since
 `r_z = sup{ρ : E(z, ρ) > λ}` (`exists_exit_radius`) has `E(z, r_z) = λ` and `E(z, ρ) ≤ λ` for
 `ρ ∈ (r_z, (t - s)R)` (7.11) (`exists_cz_stopping_radius`). Step 2: `E(z, r_z) = λ` bounds
 `λ² |B_{r_z}(z)|` by the level set integrals (7.12) with the printed factor `2` and thresholds
-`λ/2` (`volume_mul_sq_le_levelSets`). Step 3: the hypotheses at the radius `5r_z`, with
-`E(z, 10r_z) ≤ λ` and hence `‖f‖_{L̲²(B_{10r_z}(z))} + ‖G‖_{L̲²(B_{10r_z}(z))} ≤ 2λ`, bound the
-level set of `f` on `B_{5r_z}(z)` (7.15) (`setLIntegral_levelSet_le_of_approx`, with `2A` and
-`2η`). Step 4: the Vitali covering lemma (Lemma C.5) on `{B_{r_z}(z)}` sums these bounds over a
-countable disjoint subfamily; the constant `2 · 5^d` is bounded by `2 · 8^d`.
+`λ/2` (`volume_mul_sq_le_levelSets`); the hypotheses at the radius `5r_z` and `E(z, 10r_z) ≤ λ`
+give (7.13) `‖h‖_{L̲^q(B_{5r_z}(z))} ≤ A (1 + ε) λ ≤ 2Aλ` and (7.14)
+`‖f - h‖_{L̲²(B_{5r_z}(z))} ≤ ηλ`. Step 3: they bound the level set of `f` on `B_{5r_z}(z)`
+(7.15) (`setLIntegral_levelSet_le_of_approx`). Step 4: the Vitali covering lemma (Lemma C.5) on
+`{B_{r_z}(z)}` sums these bounds over a countable disjoint subfamily; the constant `2 · 5^d` is
+bounded by `2 · 8^d`.
 -/
 
 open MeasureTheory Filter Topology Set
@@ -178,28 +180,61 @@ theorem ofReal_sq_add_sq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_pow ha,
     ENNReal.ofReal_pow hb]
 
-/-- `a + b ≤ 2λ` when `a² + b² ≤ λ²`: the sum of the two norms is at most twice the `ℓ²`
-combination `E`. -/
-theorem add_le_ofReal_two_mul_of_sq_add_sq_le {a b : ℝ≥0∞} {l : ℝ} (hl : 0 ≤ l)
-    (h : a ^ 2 + b ^ 2 ≤ ENNReal.ofReal (l ^ 2)) : a + b ≤ ENNReal.ofReal (2 * l) := by
-  have key : ∀ c : ℝ≥0∞, c ^ 2 ≤ ENNReal.ofReal (l ^ 2) → c ≤ ENNReal.ofReal l := by
-    intro c hc
-    by_contra hcon
-    push Not at hcon
-    have h2 := (ENNReal.pow_lt_pow_left_iff two_ne_zero).mpr hcon
-    rw [← ENNReal.ofReal_pow hl] at h2
-    exact absurd (h2.trans_le hc) (lt_irrefl _)
-  rw [two_mul, ENNReal.ofReal_add hl hl]
-  exact add_le_add (key a (le_self_add.trans h)) (key b (le_add_self.trans h))
+/-- `a ≤ (a² + b²)^{1/2}`: the first of the two norms is at most the `ℓ²` combination `E`. -/
+theorem le_rpow_half_sq_add_sq_left (a b : ℝ≥0∞) : a ≤ (a ^ 2 + b ^ 2) ^ (1 / 2 : ℝ) := by
+  calc a = (a ^ 2) ^ (1 / 2 : ℝ) := by
+        rw [← ENNReal.rpow_two, ← ENNReal.rpow_mul]
+        norm_num
+    _ ≤ _ := ENNReal.rpow_le_rpow le_self_add (by norm_num)
+
+/-- `b ≤ (a² + b²)^{1/2}`: the second of the two norms is at most the `ℓ²` combination `E`. -/
+theorem le_rpow_half_sq_add_sq_right (a b : ℝ≥0∞) : b ≤ (a ^ 2 + b ^ 2) ^ (1 / 2 : ℝ) := by
+  rw [add_comm]
+  exact le_rpow_half_sq_add_sq_left b a
+
+/-- **(7.13) from (7.6)** (AKM 17446-17447): if `X ≤ A (ε ‖G‖ + ‖f‖)`, that is `X ≤ A (‖g‖ + ‖f‖)`
+with `g = εG`, then `X ≤ A (1 + ε) E`, since `‖f‖, ‖G‖ ≤ E = (‖f‖² + ‖G‖²)^{1/2}`. -/
+theorem le_ofReal_mul_one_add_mul_rpow_half {X nf nG : ℝ≥0∞} {A ε : ℝ} (hA : 0 ≤ A)
+    (hε : 0 ≤ ε) (h : X ≤ ENNReal.ofReal A * (ENNReal.ofReal ε * nG + nf)) :
+    X ≤ ENNReal.ofReal (A * (1 + ε)) * (nf ^ 2 + nG ^ 2) ^ (1 / 2 : ℝ) := by
+  have hf := le_rpow_half_sq_add_sq_left nf nG
+  have hG := le_rpow_half_sq_add_sq_right nf nG
+  calc X ≤ ENNReal.ofReal A * (ENNReal.ofReal ε * (nf ^ 2 + nG ^ 2) ^ (1 / 2 : ℝ) +
+        (nf ^ 2 + nG ^ 2) ^ (1 / 2 : ℝ)) := h.trans (by gcongr)
+    _ = _ := by
+        rw [ENNReal.ofReal_mul hA, ENNReal.ofReal_add zero_le_one hε, ENNReal.ofReal_one]
+        ring
+
+/-- **(7.14) from (7.7)** (AKM 17451-17452): if `Y ≤ A ε ‖G‖ + δ ‖f‖`, that is
+`Y ≤ A ‖g‖ + δ ‖f‖` with `g = εG`, then `Y ≤ (εA + δ) E`, since
+`‖f‖, ‖G‖ ≤ E = (‖f‖² + ‖G‖²)^{1/2}`. -/
+theorem le_ofReal_add_mul_rpow_half {Y nf nG : ℝ≥0∞} {A ε δ : ℝ} (hA : 0 ≤ A) (hε : 0 ≤ ε)
+    (hδ : 0 ≤ δ)
+    (h : Y ≤ ENNReal.ofReal A * (ENNReal.ofReal ε * nG) + ENNReal.ofReal δ * nf) :
+    Y ≤ ENNReal.ofReal (ε * A + δ) * (nf ^ 2 + nG ^ 2) ^ (1 / 2 : ℝ) := by
+  have hf := le_rpow_half_sq_add_sq_left nf nG
+  have hG := le_rpow_half_sq_add_sq_right nf nG
+  calc Y ≤ ENNReal.ofReal A * (ENNReal.ofReal ε * (nf ^ 2 + nG ^ 2) ^ (1 / 2 : ℝ)) +
+        ENNReal.ofReal δ * (nf ^ 2 + nG ^ 2) ^ (1 / 2 : ℝ) := h.trans (by gcongr)
+    _ = _ := by
+        rw [ENNReal.ofReal_add (mul_nonneg hε hA) hδ, ENNReal.ofReal_mul hε]
+        ring
+
+/-- `E = s^{1/2} ≤ λ` when `E² = s ≤ λ²`. -/
+theorem rpow_half_le_ofReal_of_le_sq {s : ℝ≥0∞} {l : ℝ} (hl : 0 ≤ l)
+    (h : s ≤ ENNReal.ofReal (l ^ 2)) : s ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal l := by
+  refine (ENNReal.rpow_le_rpow h (by norm_num)).trans_eq ?_
+  rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num), ← Real.sqrt_eq_rpow,
+    Real.sqrt_sq hl]
 
 /-- ROUTE DEVIATION (erratum E-b): AKM 17436-17441 prints
 `λ²|B_{r_x}| = μ_f(B_{r_x}(x)) + ε⁻²μ_g(B_{r_x}(x))
   ⩽ μ_f({|f| > λ/2} ∩ B) + ε⁻²μ_g({|g| > ελ/2} ∩ B) + ½λ²|B|`
 with `E` the sum of the two normalized norms; the printed equality of (7.12) holds for the `ℓ²`
 combination `E = (‖f‖²_{L̲²} + ‖G‖²_{L̲²})^{1/2}`; `E` is defined as such (minimal fix), with the
-printed thresholds `λ/2` and factor `2`. Since `E ≤ ‖f‖_{L̲²} + ‖G‖_{L̲²} ≤ 2E`, the bound
-`E(x, 10r_x) ≤ λ` gives (7.13) and (7.14) with `2Aλ` and `2ηλ`, and the printed `λ₀` still
-bounds `E`.
+printed thresholds `λ/2` and factor `2`. Since `‖f‖_{L̲²}, ‖G‖_{L̲²} ≤ E`, the bound
+`E(x, 10r_x) ≤ λ` gives (7.13) and (7.14) as printed, and since `E ≤ ‖f‖_{L̲²} + ‖G‖_{L̲²}`, the
+printed `λ₀` still bounds `E`.
 
 **The stopping-time bound (7.12).** If `λ² ≤ ‖f‖²_{L̲²(B)} + ‖G‖²_{L̲²(B)}` (at the stopping
 radius `E(x, r_x) = λ`), then `λ² |B| ≤ 2 (∫_{B ∩ {|f| > λ/2}} f² + ∫_{B ∩ {|G| > λ/2}} G²)`. -/
@@ -556,32 +591,35 @@ theorem exists_cz_stopping_radius {R s t : ℝ} (hR : 0 < R) (hs : 0 < s) (hst :
     exact ENNReal.ofReal_le_ofReal (hexle ρ ⟨hρ, hρ₁'⟩)
 
 /-- **The good-λ inequality (7.10)**, Steps 1-4 of the proof of Lemma 7.2, with the `ℓ²`
-combination `E` of erratum E-b. For
-`λ > λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})` and `M ≥ 1`,
-`∫_{B_{sR} ∩ {|f| > Mλ}} f² ≤ 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)
+combination `E` of erratum E-b and the hypotheses `‖h‖_{L̲^q(B_ρ(z))} ≤ A (1 + ε) E(z, 2ρ)`,
+`‖f - h‖_{L̲²(B_ρ(z))} ≤ η E(z, 2ρ)`. For `ε ≤ 1`, `M ≥ 1` and
+`λ > λ₀ = 8^d (t - s)^{-d/2} (‖f‖_{L̲²(B_{tR})} + ‖G‖_{L̲²(B_{tR})})`,
+`∫_{B_{sR} ∩ {|f| > Mλ}} f² ≤ 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 η²)
   (∫_{B_{tR} ∩ {|f| > λ/2}} f² + ∫_{B_{tR} ∩ {|G| > λ/2}} G²)`.
 At every `x ∈ {|f| > Mλ} ∩ G` the stopping radius `r_x` of (7.11) gives (7.12) on `B_{r_x}(x)`;
-(7.13) and (7.14) are the hypotheses at the radius `5r_x`, since `E(x, 10r_x) ≤ λ` gives
-`‖f‖_{L̲²(B_{10r_x}(x))} + ‖G‖_{L̲²(B_{10r_x}(x))} ≤ 2λ`; (7.15) is
-`setLIntegral_levelSet_le_of_approx` on `B_{5r_x}(x)` with `2A` and `2η`; the Vitali covering
+the hypotheses at the radius `5r_x` and `E(x, 10r_x) ≤ λ` give (7.13)
+`‖h‖ ≤ A (1 + ε) λ ≤ 2Aλ` and (7.14) `‖f - h‖ ≤ ηλ`; (7.15) is
+`setLIntegral_levelSet_le_of_approx` on `B_{5r_x}(x)` with `2A` and `η`; the Vitali covering
 lemma (Lemma C.5) on `{B_{r_x}(x)}` sums (7.15) over a countable disjoint subfamily (Step 4). The
 constant `C(d) = 2 · 8^d` bounds the factor `2 · 5^d` of the ball `B_{5r_x}`. -/
-theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s < t)
-    (ht : t ≤ 1) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η) (hM : 1 ≤ M) (hl : 0 < l)
-    {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
+theorem cz_goodLambda {R s t q A ε η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : s < t)
+    (ht : t ≤ 1) (hq : 2 < q) (hA : 0 ≤ A) (hε : ε ≤ 1) (hη : 0 ≤ η) (hM : 1 ≤ M)
+    (hl : 0 < l) {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
     (hf2 : MemLp f 2 (volume.restrict (ball 0 (t * R))))
     (hG2 : MemLp G 2 (volume.restrict (ball 0 (t * R))))
     (happrox : ∀ (z : Vec d) (ρ : ℝ), 0 < ρ → 2 * ρ < R → ball z (2 * ρ) ⊆ ball 0 R →
       ∃ h : Vec d → ℝ, Measurable h ∧
-        PDE.eLpMeanNormOn (ball z ρ) (ENNReal.ofReal q) h ≤ ENNReal.ofReal A *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G + PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f) ∧
+        PDE.eLpMeanNormOn (ball z ρ) (ENNReal.ofReal q) h ≤ ENNReal.ofReal (A * (1 + ε)) *
+          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G ^ 2) ^ (1 / 2 : ℝ) ∧
         PDE.eLpMeanNormOn (ball z ρ) 2 (f - h) ≤ ENNReal.ofReal η *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G + PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f))
+          (PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ)) 2 G ^ 2) ^ (1 / 2 : ℝ))
     (hl₀ : ENNReal.ofReal (8 ^ d * (t - s) ^ (-((d : ℝ) / 2))) *
         (PDE.eLpMeanNormOn (ball 0 (t * R)) 2 f + PDE.eLpMeanNormOn (ball 0 (t * R)) 2 G) <
       ENNReal.ofReal l) :
     ∫⁻ x in ball 0 (s * R) ∩ {x | M * l < |f x|}, ‖f x‖ₑ ^ (2 : ℝ) ≤
-      ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2)) *
+      ENNReal.ofReal (2 * 8 ^ d * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2)) *
         ((∫⁻ x in ball 0 (t * R) ∩ {x | l / 2 < |f x|}, ‖f x‖ₑ ^ (2 : ℝ)) +
           ∫⁻ x in ball 0 (t * R) ∩ {x | l / 2 < |G x|}, ‖G x‖ₑ ^ (2 : ℝ)) := by
   classical
@@ -589,7 +627,7 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
   set ρ₁ := (t - s) * R with hρ₁
   have hρ₁0 : 0 < ρ₁ := by positivity
   have hρ₁R : ρ₁ ≤ R := by rw [hρ₁]; nlinarith
-  set c₀ : ℝ := 2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2 with hc₀
+  set c₀ : ℝ := 2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2 with hc₀
   have hc₀0 : 0 ≤ c₀ := by positivity
   have hsubR : ∀ z ∈ ball (0 : Vec d) (s * R), ∀ ρ, ρ ≤ ρ₁ → ball z ρ ⊆ ball 0 (t * R) := by
     intro z hz ρ hρ
@@ -644,19 +682,18 @@ theorem cz_goodLambda {R s t q A η M l : ℝ} (hR : 0 < R) (hs : 0 < s) (hst : 
     obtain ⟨h, hhm, hhq, hfh⟩ := happrox z.1 (5 * r) h5 (by linarith) hsub
     have e10 : 2 * (5 * r) = 10 * r := by ring
     rw [e10] at hhq hfh
-    -- Step 2: `E(x, 10 r_x) ≤ λ`, so the sum of the two norms is at most `2λ`: (7.13), (7.14)
-    have hup' : PDE.eLpMeanNormOn (ball z.1 (10 * r)) 2 G +
-        PDE.eLpMeanNormOn (ball z.1 (10 * r)) 2 f ≤ ENNReal.ofReal (2 * l) := by
-      rw [add_comm]
-      exact add_le_ofReal_two_mul_of_sq_add_sq_le hl.le (hup (10 * r) (by linarith) h10)
+    -- Step 2: `E(x, 10 r_x) ≤ λ` by (7.11), hence (7.13) and (7.14)
+    have hE10 := rpow_half_le_ofReal_of_le_sq hl.le (hup (10 * r) (by linarith) h10)
     have hhq' : PDE.eLpMeanNormOn (ball z.1 (5 * r)) (ENNReal.ofReal q) h ≤
-        ENNReal.ofReal (2 * A * l) := by
-      rw [show 2 * A * l = A * (2 * l) by ring, ENNReal.ofReal_mul hA]
-      exact hhq.trans (by gcongr)
-    have hfh' : PDE.eLpMeanNormOn (ball z.1 (5 * r)) 2 (f - h) ≤
-        ENNReal.ofReal (2 * η * l) := by
-      rw [show 2 * η * l = η * (2 * l) by ring, ENNReal.ofReal_mul hη]
-      exact hfh.trans (by gcongr)
+        ENNReal.ofReal (2 * A * l) :=
+      calc _ ≤ ENNReal.ofReal (A * (1 + ε)) * ENNReal.ofReal l := hhq.trans (by gcongr)
+        _ ≤ ENNReal.ofReal (2 * A) * ENNReal.ofReal l :=
+            mul_le_mul_left (ENNReal.ofReal_le_ofReal
+              (by nlinarith [mul_nonneg hA (sub_nonneg.2 hε)])) _
+        _ = ENNReal.ofReal (2 * A * l) := (ENNReal.ofReal_mul (by positivity)).symm
+    have hfh' : PDE.eLpMeanNormOn (ball z.1 (5 * r)) 2 (f - h) ≤ ENNReal.ofReal (η * l) :=
+      calc _ ≤ ENNReal.ofReal η * ENNReal.ofReal l := hfh.trans (by gcongr)
+        _ = ENNReal.ofReal (η * l) := (ENNReal.ofReal_mul hη).symm
     -- Step 3: (7.15) on `B_{5r_x}(x)`, with (7.12) on `B_{r_x}(x)`
     have hball := setLIntegral_levelSet_le_of_approx (isOpen_ball z.1 (5 * r)).measurableSet
       (volume_ball_ne_zero' z.1 h5) (volume_ball_ne_top' z.1 _) hfm hhm (M := M) hq
