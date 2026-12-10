@@ -42,7 +42,11 @@ namespace QSH
 variable {d : ℕ}
 
 /-- **(3.94) of Remark 3.19 at `y`** above the scale `X`: for `r ≥ X` and every `k`,
-`|φ_{e_k} - (φ_{e_k})_{B_r(y)}| ≤ K r^{1-θ}` almost everywhere in `B_r(y)`. -/
+`|φ_{e_k} - (φ_{e_k})_{B_r(y)}| ≤ K r^{1-θ}` almost everywhere in `B_r(y)`.
+
+This definition is a verbatim copy of team B's `CorrectorOscillationAbove`
+(Ch08/Sec06/Statements.lean, branch of team B, not on main); the lead coordinates with team B
+which of the two copies remains at landing. -/
 def CorrectorOscillationAbove (φ : Vec d → Vec d → ℝ) (y : Vec d) (X θ K : ℝ) : Prop :=
   ∀ r : ℝ, X ≤ r → ∀ k : Fin d, IntegrableOn (φ (unitVector k)) (ball y r) ∧
     ∀ᵐ z ∂(volume.restrict (ball y r)),
@@ -101,7 +105,9 @@ theorem integrableOn_ball_of_memLp {f : Vec d → ℝ}
   have hR : 0 < euclideanNorm y + r := by linarith
   have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) (euclideanNorm y + r))) :=
     isFiniteMeasure_restrict.2 (volume_ball_ne_top' 0 _)
-  refine ((hf _ hR).integrable one_le_two).mono_set fun x hx => ?_
+  have hI : IntegrableOn f (ball (0 : Vec d) (euclideanNorm y + r)) :=
+    (hf _ hR).integrable one_le_two
+  refine hI.mono_set fun x hx => ?_
   show euclideanNorm (x - 0) < euclideanNorm y + r
   have h := euclideanNorm_add_le (x - y) y
   rw [sub_add_cancel] at h
