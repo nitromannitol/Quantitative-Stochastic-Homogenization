@@ -332,7 +332,8 @@ tool, not printed; the field counterpart of the zero-data problem `CauchyDirichl
 plan row T7): for a bounded open `U`, `t₀ < t₁`, a coefficient field `a`, `R > 0` and
 `F ∈ L²(I × U)^d`, there is `w ∈ H¹_par,⊔(I × U)` with `∂ₜw = ∇·(a(R·)∇w + F)` in `I × U`. It is
 Lions' theorem with the source `∇·F` on the tests of `U` (the source generalization of the
-Cauchy–Dirichlet problem on `U` of Appendix E), with zero initial value. -/
+Cauchy–Dirichlet problem on `U` of Appendix E), with zero initial value. Approved as a named open
+input (statement check lc-chk: MATCH, 10 Dec 2026). -/
 def cauchy_dirichlet_zero_source_field_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 1 ≤ Λ →
   ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U →

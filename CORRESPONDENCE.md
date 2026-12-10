@@ -3779,15 +3779,15 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **Existence for the Cauchy–Dirichlet problem with a coefficient field** (`Ch08/Sec04/Equation352Rescaling.lean`,
   `cauchy_dirichlet_existence_field_of_zero_source`). Filled gap (the print takes "the solution of the Dirichlet problem"
   as given, 6058-6062): `u = f + w`, `w ∈ H¹_par,⊔` the solution with source `a(R·)∇f − G` of the zero-data problem
-  `cauchy_dirichlet_zero_source_field_statement` (missing-tool hypothesis, accepted by the lead 10 Dec 13:13Z; discharged at
-  landing by team C's `exists_domain_parH1_solution_source` and T7's `isParabolicDirichletZero_of_icc`). The constant-matrix
+  `cauchy_dirichlet_zero_source_field_statement` (missing-tool hypothesis, approved as a named open input, statement check
+  lc-chk: MATCH, 10 Dec; discharged at landing by team C's `exists_domain_parH1_solution_source` and T7's `isParabolicDirichletZero_of_icc`). The constant-matrix
   `cauchy_dirichlet_existence_statement` is its case `a = A`, `R = 1` (`cauchy_dirichlet_existence_of_field`,
   `Ch08/Sec04/Theorem812Assembly.lean`). Not yet audited.
 - **Theorem 8.12 for every `k`, per-`k` form** (`Ch08/Sec04/Theorem812Assembly.lean`, `theorem_8_12_per_k_conditional`):
   `theorem_8_12_per_k` with its inputs discharged (`parabolicBase_of_theorem_8_7`, `parabolicEquation350_of_caloric_approximation`
   with `section_8_3_caloric_approximation_of`, `parabolicEquation352_of_theorem_8_3`, `caloricImplication346_holds`).
-  Conditional on `theorem_8_7_statement`, `theorem_8_3_random_statement`, `interior_parabolic_meyers_statement` (proved on
-  the T8 branch, commit 8299b6bf, not yet merged here) and `cauchy_dirichlet_zero_source_field_statement`. The printed
+  The interior parabolic Meyers estimate is `interior_parabolic_meyers` (route audit ra145: PASS). Conditional on
+  `theorem_8_7_statement`, `theorem_8_3_random_statement` and `cauchy_dirichlet_zero_source_field_statement`. The printed
   form `theorem_8_12_statement` (one scale for every `k`) stays open, as for Theorem 3.8. Not yet audited.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 

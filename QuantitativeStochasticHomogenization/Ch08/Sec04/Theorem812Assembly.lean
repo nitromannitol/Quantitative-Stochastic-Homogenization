@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec04.Equation352Rescaling
 import QuantitativeStochasticHomogenization.Ch08.Sec04.Theorem812Inputs
 import QuantitativeStochasticHomogenization.Ch08.Sec04.Implication346
+import QuantitativeStochasticHomogenization.Ch08.Sec03.InteriorParabolicMeyersForm
 
 /-!
 # Theorem 8.12 for every `k`, from the named inputs
@@ -13,13 +14,13 @@ every input discharged:
 * the case `k = 0`: `parabolicBase_of_theorem_8_7` (Theorem 8.7, a hypothesis);
 * the parabolic (3.50): `parabolicEquation350_of_caloric_approximation` with the caloric
   approximation `section_8_3_caloric_approximation_of` (Theorem 8.3 random, the interior parabolic
-  Meyers estimate and existence for the Cauchy–Dirichlet problem with a constant matrix, the last
-  from the field version, `cauchy_dirichlet_existence_of_field`);
+  Meyers estimate `interior_parabolic_meyers` and existence for the Cauchy–Dirichlet problem
+  with a constant matrix, the last from the field version, `cauchy_dirichlet_existence_of_field`);
 * the parabolic (3.52): `parabolicEquation352_of_theorem_8_3`;
 * the deterministic (3.46): `caloricImplication346_holds`.
 
-The inputs left as hypotheses are `theorem_8_7_statement`, `theorem_8_3_random_statement`,
-`interior_parabolic_meyers_statement` and `cauchy_dirichlet_zero_source_field_statement`.
+The inputs left as hypotheses are `theorem_8_7_statement`, `theorem_8_3_random_statement` and
+`cauchy_dirichlet_zero_source_field_statement`.
 -/
 
 open MeasureTheory Set
@@ -47,16 +48,15 @@ theorem cauchy_dirichlet_existence_of_field (h : cauchy_dirichlet_existence_fiel
   exact h d Λ hΛ U hU hUb t₀ t₁ ht (constCoefficientField A hA hb) 1 one_pos f G hfG
 
 /-- **Theorem 8.12 for every `k`, per-`k` form** (AKM.txt 19785-19815; plan D1): `(i)_k`, `(ii)_k`
-and `(iii)_k` for every `k`, from Theorem 8.7, Theorem 8.3 (random form), the interior parabolic
-Meyers estimate and the Cauchy–Dirichlet problem with zero data and a source for a coefficient
-field. -/
+and `(iii)_k` for every `k`, from Theorem 8.7, Theorem 8.3 (random form) and the Cauchy–Dirichlet
+problem with zero data and a source for a coefficient field. -/
 theorem theorem_8_12_per_k_conditional (h87 : theorem_8_7_statement)
-    (h83 : theorem_8_3_random_statement) (hM : interior_parabolic_meyers_statement)
-    (hZ : cauchy_dirichlet_zero_source_field_statement) {Λ s : ℝ} (k : ℕ) :
+    (h83 : theorem_8_3_random_statement) (hZ : cauchy_dirichlet_zero_source_field_statement)
+    {Λ s : ℝ} (k : ℕ) :
     parabolicStatementI d Λ s k ∧ parabolicStatementII d Λ s k ∧
       parabolicStatementIII d Λ s k := by
   have hCA : section_8_3_caloric_approximation_statement :=
-    section_8_3_caloric_approximation_of h83 hM
+    section_8_3_caloric_approximation_of h83 interior_parabolic_meyers
       (cauchy_dirichlet_existence_of_field (cauchy_dirichlet_existence_field_of_zero_source hZ))
   have key : 2 ≤ d → 1 < Λ → 0 < s → s < d → parabolicStatementI d Λ s k ∧
       parabolicStatementII d Λ s k ∧ parabolicStatementIII d Λ s k := fun hd hΛ hs hsd =>
