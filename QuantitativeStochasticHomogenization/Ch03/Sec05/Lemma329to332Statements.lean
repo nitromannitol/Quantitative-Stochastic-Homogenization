@@ -7,8 +7,6 @@ import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17Ext
 /-!
 # Statements of Lemmas 3.29, 3.31, 3.32 (proof of Theorem 3.26)
 
-Frozen text: drafts/qa-323-statement.lean (E3-31-large, E3-32-ball, lc-chk MATCH).
-
 Consistent with the approved `theorem_3_26_statement` (qa-272, with `Bornology.IsBounded U`, E-3.26-bounded) and the
 approved `lemma_3_30` (qa-257: constant `A` with `HomogenizedMatrixBounds A Λ`, boundary data through the zero extension).
 Common conventions (as in `theorem_3_26_statement`): `U` a bounded `IsCkAlphaDomain 1 γ U` with `0 ∈ frontier U`;
