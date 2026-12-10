@@ -1,6 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Lattice
 import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
-import QuantitativeStochasticHomogenization.Ch04.Sec01.UniformGaussianRate
+import QuantitativeStochasticHomogenization.Ch03.Sec03.LatticeRound
 
 /-!
 # Remark 3.13: the stationary extension of the scale; Theorem 3.8 `(i)₁`, `(ii)₁` at every centre

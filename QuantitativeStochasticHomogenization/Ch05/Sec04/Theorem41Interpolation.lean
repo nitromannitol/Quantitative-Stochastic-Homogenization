@@ -6,6 +6,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAver
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorGradientGaussianEnergy
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorGradientLatticeCellTail
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Gradient
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Theorem 4.1, Step 2: the interpolation behind (4.132)

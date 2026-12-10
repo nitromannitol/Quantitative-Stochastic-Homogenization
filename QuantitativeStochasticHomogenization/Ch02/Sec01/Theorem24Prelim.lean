@@ -2,7 +2,6 @@ import QuantitativeStochasticHomogenization.Ch02.Sec01.CubeCorrectorDefect
 import QuantitativeStochasticHomogenization.Ch02.Sec01.Lemma27
 import QuantitativeStochasticHomogenization.Ch02.Sec02.Definition214
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition111
-import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestRandomFamily
 
 /-!
 # Lemmas for Theorem 2.4 and Proposition 2.11

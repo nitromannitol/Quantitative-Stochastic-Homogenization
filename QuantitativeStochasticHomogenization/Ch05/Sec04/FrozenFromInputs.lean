@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.PilotLocalization
 import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatPathwiseBoundProof
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LiouvilleCorollaries
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # The frozen statements from Proposition 3.21 and the single-slope estimate
