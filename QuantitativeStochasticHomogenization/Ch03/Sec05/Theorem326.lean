@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma329to332Statements
+import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma332Large
 import QuantitativeStochasticHomogenization.AppB.InteriorH2
 import QuantitativeStochasticHomogenization.AppB.LipschitzDirichlet
 import QuantitativeStochasticHomogenization.AppB.W2pBasic
@@ -29,14 +30,10 @@ Lemmas 3.31 and 3.32."
 
 `theorem_3_26_statement` is the approved statement (drafts/qa-272-statement.lean, unchanged).
 `theorem_3_26_of` proves it from the frozen `lemma_3_31_statement` and `lemma_3_32_statement`
-(Lemma329to332Statements.lean, errata E3-31-large and E3-32-ball) and two named hypotheses:
-
-* `ZeroExtensionLocalStatement` (card qa-327b, in progress): a zero extension with a weak
-  gradient on an open `V ⊇ closure U` has it on `ℝ^d`; with `H01_of_isCkAlphaDomain` (qa-327,
-  AppB/LipschitzDirichlet.lean) this gives L-H01, `u − g ∈ H¹₀(U)`;
-* `IntrinsicOscillationStatement`: on a bounded `C^{1,γ}` domain `U` (connected, Definition B.1)
-  with `0 ∈ ∂U`, `|f(x) − f(0)| ≤ L(U) sup_U |∇f|` for `x ∈ U` and `f ∈ C¹(ℝ^d)` (finite
-  intrinsic diameter; not in the library).
+(Lemma329to332Statements.lean, errata E3-31-large and E3-32-ball);
+`theorem_3_26_of_lemma_3_29_3_31` proves it from the frozen statements of Lemmas 3.29 and 3.31,
+with Lemma 3.32 from `Lemma332.lemma_3_32_of` and L-H01 from
+`H01_of_vanishesOnFrontierWithin` (AppB/LipschitzDirichlet.lean).
 
 Filled gap: AKM 7783 ("is now a consequence") with the chain of lc-chk2
 (drafts/coord-check-326-chain.md, ruling 2026-12-10T03:10Z). With `T` the scale of Lemma 3.31
@@ -45,8 +42,11 @@ Filled gap: AKM 7783 ("is now a consequence") with the chain of lc-chk2
   at `εR₁ = ρ` (`α' = min(α(d−s), 1)`, `K = max(C₃.₃₁, 1)`, `w_ρ = ū`);
 * (B) `T ≤ r ≤ R ≤ D` (`U ⊆ B_D`): the volume ratio `|U| / |B_T ∩ U|`;
 * (C) `R > D`: `B_R ∩ U = U`, `u − g ∈ H¹₀(U)` (L-H01), the energy estimate (testing the equation
-  with `u − g`), the Poincaré inequality in `H¹₀(U)` and the oscillation bound give
-  `‖u − g(0)‖_{L̲²(U)} ≤ C(U, Λ) sup_U |∇g|`.
+  with `u − g`), the Poincaré inequality in `H¹₀(U)` and the bound
+  `‖g − g(0)‖_{L̲²(U)} ≤ C(U) sup_U |∇g|` (`Lemma332.exists_scalarRms_sub_zero_le`) give
+  `‖u − g(0)‖_{L̲²(U)} ≤ C(U, Λ) sup_U |∇g|`. The chain bounds the oscillation of `g` by paths in
+  the closure of `U`; here it is bounded in `L̲²(U)` by the Sobolev–Poincaré inequality on `U` and
+  the chart of `U` at `0`, a choice inside the same filled gap (as in Lemma332Large.lean).
 `X = X₃.₃₁`; `C(s, γ, U, d, Λ)` is chosen before `P`.
 -/
 
@@ -85,30 +85,6 @@ def theorem_3_26_statement : Prop :=
             ENNReal.ofReal C *
               ⨆ x ∈ ball (0 : Vec d) R ∩ U, ENNReal.ofReal (euclideanNorm (gradient g x))
 
-/-- **The zero extension from `V ⊇ closure U` to `ℝ^d`** (card qa-327b, in progress), taken as a
-named hypothesis until it lands: if the zero extension of `v` has the weak gradient `1_U ∇v` on an
-open `V ⊇ closure U`, it has it on `ℝ^d`. With `H01_of_isCkAlphaDomain` (qa-327) this is L-H01
-of drafts/coord-check-326-chain.md. -/
-def ZeroExtensionLocalStatement : Prop :=
-  ∀ (d : ℕ) (U V : Set (Vec d)), IsOpen U → Bornology.IsBounded U → IsOpen V → closure U ⊆ V →
-    ∀ (v : Vec d → ℝ) (Dv : Vec d → Vec d),
-      MemLp v 2 (volume.restrict U) → MemLp Dv 2 (volume.restrict U) →
-      HasWeakGradient V (U.indicator v) (U.indicator Dv) →
-      HasWeakGradient univ (U.indicator v) (U.indicator Dv)
-
-/-- The oscillation of a `C¹` function on `U` from the origin is at most `L sup_U |∇f|`. -/
-def IntrinsicOscillationBound {d : ℕ} (U : Set (Vec d)) (L : ℝ) : Prop :=
-  ∀ f : Vec d → ℝ, ContDiff ℝ 1 f → ∀ x ∈ U,
-    ENNReal.ofReal |f x - f 0| ≤
-      ENNReal.ofReal L * ⨆ y ∈ U, ENNReal.ofReal (euclideanNorm (gradient f y))
-
-/-- **Finite intrinsic diameter** of a bounded `C^{1,γ}` domain (connected by Definition B.1) seen
-from a boundary point `0`, taken as a named hypothesis (not in the library; used by step (C) of
-the assembly, drafts/coord-check-326-chain.md "Paths in the closure of U"). -/
-def IntrinsicOscillationStatement : Prop :=
-  ∀ (d : ℕ) (γ : ℝ≥0) (U : Set (Vec d)), IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
-    (0 : Vec d) ∈ frontier U → ∃ L : ℝ, 0 ≤ L ∧ IntrinsicOscillationBound U L
-
 variable {d : ℕ}
 
 /-! ## Elementary facts -/
@@ -132,13 +108,6 @@ private theorem supGrad_mono {S T : Set (Vec d)} (hST : S ⊆ T) (g : Vec d → 
   iSup₂_le fun x hx => le_iSup₂_of_le (f := fun x _ => ENNReal.ofReal
     (euclideanNorm (gradient g x))) x (hST hx) le_rfl
 
-/-- The Hölder seminorm over a smaller set is smaller. -/
-private theorem holderSeminorm_mono {S T : Set (Vec d)} (hST : S ⊆ T) (β : ℝ)
-    (g : Vec d → Vec d) : holderSeminorm β S g ≤ holderSeminorm β T g := by
-  unfold holderSeminorm
-  refine iSup₂_le fun x hx => iSup₂_le fun y hy => iSup_le fun hxy => ?_
-  exact le_iSup₂_of_le x (hST hx) (le_iSup₂_of_le y (hST hy) (le_iSup_of_le hxy le_rfl))
-
 /-- `B_r ∩ U` has positive measure when `0 ∈ ∂U`, `U` open, `r > 0`. -/
 private theorem volume_ball_inter_pos {U : Set (Vec d)} (hUo : IsOpen U)
     (h0 : (0 : Vec d) ∈ frontier U) {r : ℝ} (hr : 0 < r) : 0 < volume (ball (0 : Vec d) r ∩ U) := by
@@ -150,27 +119,6 @@ private theorem volume_ball_inter_pos {U : Set (Vec d)} (hUo : IsOpen U)
     simpa using hr
   obtain ⟨y, hy⟩ := mem_closure_iff.1 hcl _ (isOpen_ball_vitali 0 r) h0b
   exact ((isOpen_ball_vitali 0 r).inter hUo).measure_pos volume ⟨y, hy⟩
-
-/-- A bounded set and its closure lie in a Euclidean ball `B_D`, `D > 0`. -/
-private theorem exists_closure_subset_ball {U : Set (Vec d)} (hUb : Bornology.IsBounded U) :
-    ∃ D : ℝ, 0 < D ∧ closure U ⊆ ball 0 D := by
-  obtain ⟨Rc, hRc, hU⟩ := exists_subset_cube_of_isBounded hUb
-  have hcl : IsClosed {x : Vec d | ∀ i, |x i| ≤ Rc / 2} := by
-    simp only [ofPred_forall]
-    exact isClosed_iInter fun i => isClosed_le (continuous_apply i).abs continuous_const
-  have hsub : closure U ⊆ {x : Vec d | ∀ i, |x i| ≤ Rc / 2} := by
-    refine closure_minimal (fun x hx i => ?_) hcl
-    have := hU hx i
-    simp only [Pi.zero_apply, sub_zero] at this
-    exact this.le
-  refine ⟨d * Rc + 1, by positivity, fun x hx => ?_⟩
-  have hx' := hsub hx
-  show euclideanNorm (x - 0) < d * Rc + 1
-  rw [sub_zero]
-  calc euclideanNorm x ≤ ∑ j, |x j| := euclideanNorm_le_sum_abs_apply x
-    _ ≤ ∑ _j : Fin d, Rc := Finset.sum_le_sum fun j _ => (hx' j).trans (by linarith)
-    _ = d * Rc := by simp
-    _ < d * Rc + 1 := by linarith
 
 /-! ## Step (C): the solution of the Dirichlet problem in all of `U` -/
 
@@ -190,12 +138,14 @@ theorem constant326C_pos [NeZero d] (Λ Rc L : ℝ) : 0 < constant326C d Λ Rc L
   unfold constant326C; positivity
 
 /-- **Step (C)**: `‖u − g(0)‖_{L̲²(U)} ≤ C(U, Λ) sup_U |∇g|` for the solution of
-`−∇·b∇u = 0` in `U`, `u = g` on `∂U` (energy estimate, Poincaré in `H¹₀(U)`, oscillation of `g`). -/
+`−∇·b∇u = 0` in `U`, `u = g` on `∂U` (energy estimate, Poincaré in `H¹₀(U)`, and
+`‖g − g(0)‖_{L̲²(U)} ≤ L sup_U |∇g|`, given by `Lemma332.exists_scalarRms_sub_zero_le`). -/
 theorem scalarRms_sub_le_of_dirichlet [NeZero d] {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)}
-    (hloc : ZeroExtensionLocalStatement) (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U)
-    {L : ℝ} (hL : 0 ≤ L) (hosc : IntrinsicOscillationBound U L) {Rc : ℝ} (hRc : 0 < Rc)
-    (hcube : U ⊆ cube 0 Rc) (b : CoefficientField d Λ) {V : Set (Vec d)} (hV : IsOpen V)
-    (hclV : closure U ⊆ V) {g : Vec d → ℝ} (hg : ContDiff ℝ 1 g) {u : Vec d → ℝ}
+    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) {L : ℝ}
+    (hosc : ∀ f : Vec d → ℝ, ContDiff ℝ 1 f → ∀ S : ℝ, 0 ≤ S →
+      (∀ y ∈ U, euclideanNorm (gradient f y) ≤ S) → scalarRms volume U (fun x => f x - f 0) ≤ L * S)
+    {Rc : ℝ} (hRc : 0 < Rc) (hcube : U ⊆ cube 0 Rc) (b : CoefficientField d Λ) {V : Set (Vec d)}
+    (hV : IsOpen V) (hclV : closure U ⊆ V) {g : Vec d → ℝ} (hg : ContDiff ℝ 1 g) {u : Vec d → ℝ}
     {G : Vec d → Vec d} (hu : H1 U u G)
     (hdiv : HasWeakDivergence U (fun x => (b x).mulVec (G x)) (fun _ => 0))
     (hbc : VanishesOnFrontierWithin V U (fun x => u x - g x) (fun x => G x - gradient g x)) :
@@ -217,22 +167,10 @@ theorem scalarRms_sub_le_of_dirichlet [NeZero d] {Λ : ℝ} {γ : ℝ≥0} {U : 
   have hgrad : ∀ y ∈ U, euclideanNorm (gradient g y) ≤ s := fun y hy =>
     (ENNReal.ofReal_le_iff_le_toReal hStop).1 (le_iSup₂_of_le (f := fun y _ =>
       ENNReal.ofReal (euclideanNorm (gradient g y))) y hy le_rfl)
-  have hgosc : ∀ y ∈ U, |g y - g 0| ≤ L * s := by
-    intro y hy
-    have h := hosc g hg y hy
-    rw [← hS, ← ENNReal.ofReal_toReal hStop, ← ENNReal.ofReal_mul hL] at h
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h
   have hgc : Continuous g := hg.continuous
   have hDgc : Continuous fun x => gradient g x := continuous_gradient_of_contDiff hg
   -- `L²(U)` membership
-  have hgL : MemLp g 2 (volume.restrict U) := by
-    refine MemLp.of_bound hgc.aestronglyMeasurable (|g 0| + L * s)
-      ((ae_restrict_iff' hUm).2 (Eventually.of_forall fun y hy => ?_))
-    rw [Real.norm_eq_abs]
-    have := hgosc y hy
-    have h2 : |g y| ≤ |g 0| + |g y - g 0| := by
-      have := abs_add_le (g 0) (g y - g 0); simpa using this
-    linarith
+  have hgL : MemLp g 2 (volume.restrict U) := (Lemma332.h1_of_contDiff hU.1 hUb hg hgrad).1
   have hDgL : MemLp (fun x => gradient g x) 2 (volume.restrict U) := by
     refine MemLp.of_bound hDgc.aestronglyMeasurable s
       ((ae_restrict_iff' hUm).2 (Eventually.of_forall fun y hy => ?_))
@@ -244,8 +182,8 @@ theorem scalarRms_sub_le_of_dirichlet [NeZero d] {Λ : ℝ} {γ : ℝ≥0} {U : 
       ((ae_restrict_iff' hUm).2 (Eventually.of_forall fun x hx => indicator_of_mem hx _))
       ((ae_restrict_iff' hUm).2 (Eventually.of_forall fun x hx => indicator_of_mem hx _))
   have hH : H01 U (fun x => u x - g x) (fun x => G x - gradient g x) :=
-    LipschitzDirichlet.H01_of_isCkAlphaDomain hU hUb ⟨hwL, hDwL, hwU⟩
-      (hloc d U V hU.1 hUb hV hclV _ _ hwL hDwL hbc)
+    LipschitzDirichlet.H01_of_isCkAlphaDomain_of_vanishesOnFrontierWithin hU hUb hV hclV
+      (by rw [inter_eq_right.2 (subset_closure.trans hclV)]; exact ⟨hwL, hDwL, hwU⟩) hbc
   -- the energy estimate `∫ G·bG ≤ ∫ ∇g·b∇g ≤ Λ s² m`
   have hbG : MemLp (fun x => (b x).mulVec (G x)) 2 (volume.restrict U) :=
     memLp_mulVec_of_memLp b hu.2.1
@@ -333,11 +271,23 @@ theorem scalarRms_sub_le_of_dirichlet [NeZero d] {Λ : ℝ} {γ : ℝ≥0} {U : 
   have iu : Integrable (fun x => (u x - g 0) ^ 2) (volume.restrict U) :=
     (hu.1.sub (memLp_const (g 0))).integrable_sq
   have hgint : ∫ x in U, (g x - g 0) ^ 2 ≤ L ^ 2 * s ^ 2 * m := by
-    have h := setIntegral_mono_on ig (integrableOn_const hUfin.ne) hUm fun y hy =>
-      (show (g y - g 0) ^ 2 ≤ (L * s) ^ 2 by
-        rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hgosc y hy) 2)
-    rw [setIntegral_const, smul_eq_mul] at h
-    nlinarith
+    have hr := hosc g hg s hs0 hgrad
+    have hI0 : 0 ≤ ∫ x in U, (g x - g 0) ^ 2 := setIntegral_nonneg hUm fun _ _ => sq_nonneg _
+    rcases eq_or_lt_of_le hm0 with h0 | hpos
+    · have hU0 : volume U = 0 := (measureReal_eq_zero_iff hUfin.ne).1 h0.symm
+      rw [Measure.restrict_eq_zero.2 hU0, integral_zero_measure, ← h0, mul_zero]
+    · unfold scalarRms at hr
+      rw [setAverage_eq, smul_eq_mul] at hr
+      have hnn : 0 ≤ (volume.real U)⁻¹ * ∫ x in U, (g x - g 0) ^ 2 :=
+        mul_nonneg (inv_nonneg.2 hm0) hI0
+      have hsq : (volume.real U)⁻¹ * ∫ x in U, (g x - g 0) ^ 2 ≤ (L * s) ^ 2 := by
+        rw [← Real.sq_sqrt hnn]
+        exact pow_le_pow_left₀ (Real.sqrt_nonneg _) hr 2
+      rw [← hm] at hsq
+      have e : ∫ x in U, (g x - g 0) ^ 2 = m * (m⁻¹ * ∫ x in U, (g x - g 0) ^ 2) := by
+        field_simp
+      rw [e]
+      nlinarith [mul_le_mul_of_nonneg_left hsq hm0]
   have hpw2 : ∀ x, (u x - g 0) ^ 2 ≤ 2 * (u x - g x) ^ 2 + 2 * (g x - g 0) ^ 2 := fun x => by
     nlinarith [sq_nonneg (u x - g x - (g x - g 0))]
   have hint : ∫ x in U, (u x - g 0) ^ 2 ≤
@@ -385,8 +335,9 @@ def volRatio326 (U : Set (Vec d)) (T : ℝ) : ℝ :=
 /-- **Steps (B) and (C)** at a radius `r ∈ [T, R]`: below `D` by the volume ratio, above `D` by
 step (C) (`B_R ∩ U = U`). -/
 theorem estimate_326_upper [NeZero d] {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)}
-    (hloc : ZeroExtensionLocalStatement) (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U)
-    (h0 : (0 : Vec d) ∈ frontier U) {L : ℝ} (hL : 0 ≤ L) (hosc : IntrinsicOscillationBound U L)
+    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U)
+    {L : ℝ} (hosc : ∀ f : Vec d → ℝ, ContDiff ℝ 1 f → ∀ S : ℝ, 0 ≤ S →
+      (∀ y ∈ U, euclideanNorm (gradient f y) ≤ S) → scalarRms volume U (fun x => f x - f 0) ≤ L * S)
     {Rc : ℝ} (hRc : 0 < Rc) (hcube : U ⊆ cube 0 Rc) {D : ℝ} (hD : 0 < D)
     (hclD : closure U ⊆ ball 0 D) {T₀ : ℝ} (hT₀ : 0 < T₀) (b : CoefficientField d Λ)
     {R r : ℝ} (hTr : T₀ ≤ r) (hrR : r ≤ R) {g : Vec d → ℝ} (hg : ContDiff ℝ 1 g)
@@ -449,7 +400,7 @@ theorem estimate_326_upper [NeZero d] {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)
     have hinter : ball (0 : Vec d) R ∩ U = U := inter_eq_right.2 hUR
     have hMU : M = scalarRms volume U (fun x => u x - g 0) := by rw [hM, hinter]
     rw [hinter] at hu hdiv
-    have hC := scalarRms_sub_le_of_dirichlet hloc hU hUb hL hosc hRc hcube b
+    have hC := scalarRms_sub_le_of_dirichlet hU hUb hosc hRc hcube b
       (isOpen_ball_vitali 0 R) (hclD.trans (ball_zero_subset_ball_zero hDR.le)) hg hu hdiv hbc
     refine le_trans ?_ le_add_self
     rw [hinter]
@@ -509,16 +460,14 @@ private theorem vanishes_trans {V U : Set (Vec d)} {ub u g : Vec d → ℝ}
 /-! ## The assembly -/
 
 /-- **Theorem 3.26** from Lemmas 3.31 and 3.32 (frozen statements, errata E3-31-large and
-E3-32-ball), with the zero extension (qa-327b) and the finite intrinsic diameter of `U` as
-named hypotheses.
+E3-32-ball).
 
 Filled gap: AKM 7783 says "Theorem 3.26 is now a consequence of Lemmas 3.31 and 3.32"; with the
 cap `T` of Lemma 3.31 this holds for `r < T` (step (A): Lemma 3.32 at `R' = min(R, 2T)` with
 `α' = min(α(d−s), 1)`, `K = max(C₃.₃₁, 1)`, `w_ρ = ū` of Lemma 3.31 at `εR₁ = ρ`); the radii
 `r ≥ T` are filled by the volume ratio (`R ≤ D`) and by the energy estimate in `U` (`R > D`),
 `estimate_326_upper` (drafts/coord-check-326-chain.md). -/
-theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement)
-    (hloc : ZeroExtensionLocalStatement) (hoscS : IntrinsicOscillationStatement) :
+theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement) :
     theorem_3_26_statement := by
   intro d Λ s γ U hd hΛ hs hsd hγ hγ1 hU hUb h0
   have : NeZero d := ⟨by omega⟩
@@ -532,9 +481,13 @@ theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement
   have hK0 : 0 ≤ K := zero_le_one.trans (le_max_right _ _)
   obtain ⟨C₂, hC₂, h32U⟩ :=
     h32 d Λ α' K γ U hd hΛ.le hα'0 hα'1 (le_max_right _ _) hγ hγ1 hU hUb h0
-  obtain ⟨L, hL, hoscU⟩ := hoscS d γ U hU hUb h0
+  obtain ⟨L, -, hoscU⟩ := Lemma332.exists_scalarRms_sub_zero_le hd hU hUb h0
   obtain ⟨Rc, hRc, hcube⟩ := exists_subset_cube_of_isBounded hUb
-  obtain ⟨D, hD, hclD⟩ := exists_closure_subset_ball (d := d) hUb
+  obtain ⟨D, hD, hclD'⟩ := Lemma332.exists_closure_subset_ball (d := d) hUb
+  have hclD : closure U ⊆ ball 0 D := fun x hx => by
+    show euclideanNorm (x - 0) < D
+    rw [sub_zero]
+    exact hclD' x hx
   set C₃ := (D + constant326C d Λ Rc L) * Real.sqrt (volRatio326 U T₀) / T₀ with hC₃
   have hC₃0 : 0 ≤ C₃ := by
     have := constant326C_pos (d := d) Λ Rc L
@@ -568,7 +521,7 @@ theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement
   have hup : ∀ t : ℝ, T₀ ≤ t → t ≤ R →
       ENNReal.ofReal (1 / t * scalarRms volume (ball 0 t ∩ U) (fun x => u x - g 0)) ≤
         ENNReal.ofReal (C₃ / R * M) + ENNReal.ofReal C₃ * S := fun t h1 h2 =>
-    estimate_326_upper hloc hU hUb h0 hL hoscU hRc hcube hD hclD hT₀ _ h1 h2 hg hu hdivb hbc
+    estimate_326_upper hU hUb h0 hoscU hRc hcube hD hclD hT₀ _ h1 h2 hg hu hdivb hbc
   rcases le_or_gt T₀ r with hTr | hrT
   · -- steps (B), (C)
     refine (hup r hTr (by linarith)).trans ?_
@@ -635,7 +588,8 @@ theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement
               rw [mul_add, ← ENNReal.ofReal_mul hC₂, ← mul_assoc (ENNReal.ofReal C₂),
                 ← ENNReal.ofReal_mul hC₂, show C₂ * (C₃ / R * M) = C₂ * C₃ / R * M by ring]
       have hHm : holderSeminorm (γ : ℝ) (ball 0 (2 * T₀) ∩ U) (gradient g) ≤ H :=
-        holderSeminorm_mono (inter_subset_inter_left _ (ball_zero_subset_ball_zero hR2.le)) _ _
+        Lemma332.holderSeminorm_mono
+          (inter_subset_inter_left _ (ball_zero_subset_ball_zero hR2.le)) _
       have hSm : (⨆ x ∈ ball (0 : Vec d) (2 * T₀) ∩ U,
           ENNReal.ofReal (euclideanNorm (gradient g x))) ≤ S :=
         supGrad_mono (inter_subset_inter_left _ (ball_zero_subset_ball_zero hR2.le)) g
@@ -662,5 +616,13 @@ theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement
                 (div_le_div_of_nonneg_right (by nlinarith) hR.le) hM0
             · rw [← ENNReal.ofReal_add (by positivity) hC₂]
               exact ENNReal.ofReal_le_ofReal hC23C
+
+/-- **Theorem 3.26** from the frozen statements of Lemmas 3.29 and 3.31: Lemma 3.32 is
+`Lemma332.lemma_3_32_of`, whose fact L-H01 is `H01_of_vanishesOnFrontierWithin`. -/
+theorem theorem_3_26_of_lemma_3_29_3_31 (h329 : lemma_3_29_statement)
+    (h31 : lemma_3_31_statement) : theorem_3_26_statement :=
+  theorem_3_26_of h31 (Lemma332.lemma_3_32_of h329 fun _ _ hU hUb V _ _ hV hUV hu hv =>
+    LipschitzDirichlet.H01_of_vanishesOnFrontierWithin hU hUb hV hUV
+      (by rwa [inter_eq_right.2 (subset_closure.trans hUV)]) hv)
 
 end QSH
