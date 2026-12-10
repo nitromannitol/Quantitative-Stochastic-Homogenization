@@ -379,24 +379,27 @@ theorem euclideanNorm_sub_le_of_absorb {r R K θ : ℝ} {q ξ : Vec d} (hr : 0 <
     linarith
   exact le_of_mul_le_mul_left h5 hr
 
-/-- **`|∇P̄(t, x - y) - ξ|` with `r = ½ t^{(1-θ)/2}`** (AKM 21336-21352), for one realization:
-under the hypotheses of `green_corrected_slope` with `P = P(a)` and `P̄ = P̄_{ā}`, the Taylor bound
-of `P̄` with the constant `C_T` (`exists_homogenizedHeatKernel_taylor_le`), the gradient bound
+/-- **`|∇P̄(t, x - y) - ξ|` with `r = ½ t^{(1-θ)/2}`** (AKM 21336-21364), for one realization,
+with the two exponents of the print: `θ` of Step 1 for the radius `r₀ = ½ t^{(1-θ)/2}` and the
+exponent `γ` of the `L²` oscillation (3.85) of the correctors at `x` (the print's `γ(d-σ)`,
+`CorrectorL2Above … x X γ K`). Under the hypotheses of `green_corrected_slope` with `P = P(a)` and
+`P̄ = P̄_{ā}`, the Taylor bound of `P̄` with the constant `C_T`
+(`exists_homogenizedHeatKernel_taylor_le`), the gradient bound
 `√t |∇P̄(t, ·)| ≤ C_g t^{-d/2} e^{-α₁|·|²/(4t)}` (`exists_gradient_…`), (8.70) above `Y` with
-`Y(y) ≤ √(t/2)`, and, for `r₀ = ½ t^{(1-θ)/2}`, `X ≤ r₀ ≤ √t/8` and `2^{d+1} d K r₀^{-θ} ≤ ½`:
-there is `ξ` with (8.94) at `r₀` and
-`|∇P̄(t, x - y) - ξ| ≤ 2^{d+2} (R/r₀ + d K r₀^{-θ} C_g t^{-1/2} G)`, where
+`Y(y) ≤ √(t/2)`, `X ≤ r₀ ≤ √t/8` and `2^{d+1} d K r₀^{-γ} ≤ ½`: there is `ξ` with (8.94) at every
+`r ∈ [X, √t/8]` and
+`|∇P̄(t, x - y) - ξ| ≤ 2^{d+2} (R/r₀ + d K r₀^{-γ} C_g t^{-1/2} G)`, where
 `G = t^{-d/2} e^{-α|x-y|²/(4t)}`,
 `M = CA(α₁) c(d,α,ε) G` and
 `R = C₁ (2r₀/√t)² M + C_T c(d,α,ε) t⁻¹ G r₀² + c (t/2)^{-δ'(d-σ)} c(d,α,ε) G`.
 With `r₀ = ½ t^{(1-θ)/2}` the three terms of `R/r₀` and the corrector term are
-`C t^{-1/2} G` times `t^{-θ/2}`, `t^{-θ/2}`, `t^{θ/2-δ'(d-σ)}` and `t^{-θ(1-θ)/2}`; the choice
+`C t^{-1/2} G` times `t^{-θ/2}`, `t^{-θ/2}`, `t^{θ/2-δ'(d-σ)}` and `t^{-γ(1-θ)/2}`; the choice
 of the exponents ("after shrinking δ") is made where Theorem 8.20 is assembled. -/
 theorem green_slope_le {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (S : HomogenizationData Pr) {a : CoefficientField d Λ}
     {Pg : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ} {Y : Vec d → CoefficientField d Λ → ℝ}
     {DxP DyP : ℝ → Vec d → Vec d → Vec d} {CA : ℝ → ℝ}
-    {C₁ C81 C82 X α α₁ ε t δ θ K δ' σ cB CT Cg : ℝ} {x y : Vec d}
+    {C₁ C81 C82 X α α₁ ε t δ θ γ K δ' σ cB CT Cg : ℝ} {x y : Vec d}
     (h81 : CentredLemma81 d Λ C81) (h82 : CentredLemma82 d Λ C82)
     (hC81 : 0 ≤ C81) (hC82 : 0 ≤ C82) (hC₁ : 0 ≤ C₁)
     (hP : IsParabolicGreenFunction a (Pg a) DxP DyP)
@@ -408,7 +411,7 @@ theorem green_slope_le {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (hC11 : CaloricC11At S a X C₁ x) (hα : 0 ≤ α) (hα₁ : 0 < α₁) (hα₁Λ : α₁ < Λ⁻¹) (hε : 0 < ε)
     (hεα : α * (1 + ε) ^ 2 ≤ α₁) (ht : 0 < t) (hX : 0 < X) (hδ : 0 < δ) (hδt : δ ≤ ε * t)
     (hδX : δ ≤ X ^ 2) (hK : 0 ≤ K)
-    (hosc : CorrectorL2Above (fun e => (S.corrector e).potential a) x X θ K)
+    (hosc : CorrectorL2Above (fun e => (S.corrector e).potential a) x X γ K)
     (hCT0 : 0 ≤ CT)
     (hCT : ∀ (t δ r : ℝ) (x y : Vec d), 0 < t → 0 ≤ δ → δ ≤ ε * t → δ ≤ r ^ 2 → 0 < r →
       r ≤ Real.sqrt t / 8 → ∀ z ∈ backwardCylinder x (t + δ) r,
@@ -422,14 +425,13 @@ theorem green_slope_le {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (h870 : Theorem820PointwiseAbove S Pg Y δ' σ cB α₁ a) (hcB : 0 ≤ cB)
     (hκ : 0 ≤ δ' * ((d : ℝ) - σ)) (hY : Y y a ≤ Real.sqrt (t / 2))
     (hXr : X ≤ t ^ ((1 - θ) / 2) / 2) (hr8 : t ^ ((1 - θ) / 2) / 2 ≤ Real.sqrt t / 8)
-    (habs : 2 * 2 ^ d * (d : ℝ) * K * (t ^ ((1 - θ) / 2) / 2) ^ (-θ) ≤ 1 / 2) :
+    (habs : 2 * 2 ^ d * (d : ℝ) * K * (t ^ ((1 - θ) / 2) / 2) ^ (-γ) ≤ 1 / 2) :
     ∃ ξ : Vec d,
-      ((∀ i, MemLp (fun w => (DxP t w y - correctedAffineGrad S a ξ w) i) 2
-        (volume.restrict (ball x (t ^ ((1 - θ) / 2) / 2)))) ∧
-      vectorRms volume (ball x (t ^ ((1 - θ) / 2) / 2))
-          (fun w => DxP t w y - correctedAffineGrad S a ξ w) ≤
-        C82 * (C81 * (2 * (t ^ ((1 - θ) / 2) / 2))⁻¹ *
-          (C₁ * (2 * (2 * (t ^ ((1 - θ) / 2) / 2)) / (Real.sqrt t / 2)) ^ 2 *
+      (∀ r : ℝ, X ≤ r → r ≤ Real.sqrt t / 8 →
+        (∀ i, MemLp (fun w => (DxP t w y - correctedAffineGrad S a ξ w) i) 2
+          (volume.restrict (ball x r))) ∧
+        vectorRms volume (ball x r) (fun w => DxP t w y - correctedAffineGrad S a ξ w) ≤
+          C82 * (C81 * (2 * r)⁻¹ * (C₁ * (2 * (2 * r) / (Real.sqrt t / 2)) ^ 2 *
             (CA α₁ * envelopeConst d α ε * gaussianDecay α t (x - y))))) ∧
       euclideanNorm (gradient (homogenizedHeatKernel (homogenizedMatrix Pr) t) (x - y) - ξ) ≤
         4 * 2 ^ d *
@@ -440,7 +442,7 @@ theorem green_slope_le {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
                 cB * (t / 2) ^ (-δ' * ((d : ℝ) - σ)) *
                   (envelopeConst d α ε * gaussianDecay α t (x - y)))) /
               (t ^ ((1 - θ) / 2) / 2) +
-            (d : ℝ) * K * (t ^ ((1 - θ) / 2) / 2) ^ (-θ) *
+            (d : ℝ) * K * (t ^ ((1 - θ) / 2) / 2) ^ (-γ) *
               (Cg * (Real.sqrt t)⁻¹ * gaussianDecay α t (x - y))) := by
   set r₀ := t ^ ((1 - θ) / 2) / 2 with hr₀
   set A := homogenizedMatrix Pr
@@ -461,8 +463,8 @@ theorem green_slope_le {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (fun r hr1 hr2 => hCT t δ r x y ht hδ.le hδt
       (hδX.trans (pow_le_pow_left₀ hX.le hr1 2)) (hX.trans_le hr1) hr2)
     (homogenized_sub_green_le_on_cylinder S h870 hcB hκ hα hε hεα ht hδ.le hδt hY)
-  obtain ⟨h94, hslope⟩ := hξ r₀ hXr hr8
-  refine ⟨ξ, h94, ?_⟩
+  obtain ⟨_, hslope⟩ := hξ r₀ hXr hr8
+  refine ⟨ξ, fun r hr1 hr2 => (hξ r hr1 hr2).1, ?_⟩
   have habs' := euclideanNorm_sub_le_of_absorb
     (R := C₁ * (r₀ / (Real.sqrt t / 2)) ^ 2 * (CA α₁ * envelopeConst d α ε * G) +
       (CT * envelopeConst d α ε * t⁻¹ * G * r₀ ^ 2 +
@@ -470,7 +472,7 @@ theorem green_slope_le {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     hr0 hK (hslope.trans_eq (by ring)) habs
   refine habs'.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) (by positivity))
   refine mul_le_mul_of_nonneg_left ?_ (by
-    have : 0 ≤ r₀ ^ (-θ) := Real.rpow_nonneg hr0.le _
+    have : 0 ≤ r₀ ^ (-γ) := Real.rpow_nonneg hr0.le _
     positivity)
   -- `|∇P̄(t, x - y)| ≤ C_g t^{-1/2} G`
   have hanti : gaussianDecay α₁ t (x - y) ≤ G := by
