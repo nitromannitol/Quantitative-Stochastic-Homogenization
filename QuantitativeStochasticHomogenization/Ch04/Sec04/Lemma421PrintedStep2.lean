@@ -861,4 +861,63 @@ theorem tail_growth_4_97 {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1) 
               mul_le_mul_of_nonneg_right (by rw [hCdef]; linarith) hK2
           _ = _ := by ring
 
+/-! ## The objective `I` as a localized `lintegral` average (the form used in Step 3) -/
+
+private theorem stronglyMeasurable_heatSmooth_ae_421 {t : ℝ} {h : Vec d → ℝ}
+    (hh : AEStronglyMeasurable h volume) : StronglyMeasurable (heatSmooth t h) := by
+  have e : heatSmooth t h = heatSmooth t (hh.mk h) := by
+    funext x
+    rw [heatSmooth_eq_integral_kernel_sub, heatSmooth_eq_integral_kernel_sub]
+    exact integral_congr_ae (hh.ae_eq_mk.mono fun y hy => by simp only [hy])
+  rw [e]
+  exact stronglyMeasurable_heatSmooth hh.stronglyMeasurable_mk.measurable t
+
+/-- `|Φ_r ∗ h| ≤ Φ_r(0) ‖h‖_{L¹}`. -/
+private theorem abs_heatSmooth_sq_le_421 {r : ℝ} {h : Vec d → ℝ} (hh : Integrable h) (y : Vec d) :
+    |heatSmooth (r ^ 2) h y| ≤ heatKernelPeak d r * ∫ x, |h x| := by
+  rw [← integral_heatKernel_mul_eq_heatSmooth, ← integral_const_mul]
+  refine (abs_integral_le_integral_abs).trans (integral_mono_of_nonneg
+    (Eventually.of_forall fun x => abs_nonneg _) (hh.abs.const_mul _)
+    (Eventually.of_forall fun x => ?_))
+  show |heatKernel y r x * h x| ≤ heatKernelPeak d r * |h x|
+  rw [abs_mul, abs_of_nonneg (heatKernel_nonneg _ _ _)]
+  refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+  rw [heatKernel_eq]
+  have hp : 0 ≤ heatKernelPeak d r := by
+    unfold heatKernelPeak; exact Real.rpow_nonneg (by positivity) _
+  have he : Real.exp (-(euclideanSq (x - y)) / (4 * r ^ 2)) ≤ 1 := by
+    rw [Real.exp_le_one_iff, neg_div]
+    exact neg_nonpos.mpr (div_nonneg (euclideanSq_nonneg_421 _) (by positivity))
+  exact mul_le_of_le_one_right hp he
+
+/-- **The objective `I` as a localized average** (for Step 3, which takes (4.94) in this form):
+for `F` integrable on `B_T`,
+`ofReal I[F] = |B_{S/θ}|⁻¹ ∫⁻_{B_{S/θ}} ofReal((Φ_{σS} ∗ (1_{B_T} F))²)`. -/
+theorem ofReal_localizationObjective_eq {T S σ θ : ℝ} (hS : 0 < S) (hθ : 0 < θ) {F : Vec d → ℝ}
+    (hF : IntegrableOn F (ball 0 T)) :
+    ENNReal.ofReal (localizationObjective 0 T S σ θ F) =
+      (volume (ball (0 : Vec d) (S / θ)))⁻¹ * ∫⁻ y in ball 0 (S / θ),
+        ENNReal.ofReal (heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y ^ 2) := by
+  have hB0 : volume (ball (0 : Vec d) (S / θ)) ≠ 0 := volume_ball_ne_zero' 0 (by positivity)
+  have hBt : volume (ball (0 : Vec d) (S / θ)) ≠ ⊤ := volume_ball_ne_top' 0 _
+  have hfin : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) (S / θ))) :=
+    isFiniteMeasure_restrict.mpr hBt
+  have heq : ∀ y, (∫ x in ball 0 T, heatKernel y (σ * S) x * F x) =
+      heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y := fun y => by
+    rw [← integral_heatKernel_mul_eq_heatSmooth, ← integral_indicator (measurableSet_ball 0 T)]
+    congr 1
+    funext x
+    by_cases hx : x ∈ ball (0 : Vec d) T <;> simp [hx]
+  have hh : Integrable ((ball (0 : Vec d) T).indicator F) :=
+    (integrable_indicator_iff (measurableSet_ball 0 T)).2 hF
+  unfold localizationObjective
+  simp_rw [heq]
+  refine ofReal_setAverage_eq_421 hB0 hBt (fun y => sq_nonneg _) ?_
+  set M : ℝ := heatKernelPeak d (σ * S) * ∫ x, |(ball (0 : Vec d) T).indicator F x| with hM
+  refine memLp_one_iff_integrable.mp (MemLp.of_bound
+    ((stronglyMeasurable_heatSmooth_ae_421 hh.aestronglyMeasurable).aestronglyMeasurable.pow 2)
+    (M ^ 2) (Eventually.of_forall fun y => ?_))
+  rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs]
+  exact pow_le_pow_left₀ (abs_nonneg _) (abs_heatSmooth_sq_le_421 hh y) 2
+
 end QSH
