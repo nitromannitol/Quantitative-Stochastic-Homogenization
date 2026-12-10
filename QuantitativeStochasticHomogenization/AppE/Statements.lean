@@ -228,11 +228,15 @@ STATEMENT ERRATUM (erratum E3-r): the printed "for every (t, x) ∈ I × U and r
 `r`. Take `a = Id`, `u = ψ = x₁`: once `Q_r` and `Q_{2r}` contain `I × U` up to time `t`, the
 right side is constant in `r` and the left side grows like `r^{γ∧β}`. So `r` ranges over
 `(0, diam U ∧ |I|^{1/2}]`, with the Euclidean diameter `sup_{x, y ∈ U} |x - y|` and
-`|I| = t₁ - t₀`; `C(U, d, Λ)` is unchanged (approved by lc-coord, 2026-12-09). -/
+`|I| = t₁ - t₀`; `C(U, d, Λ)` is unchanged (approved by lc-coord, 2026-12-09).
+
+STATEMENT ERRATUM (E3-gamma): the book's γ(d, Λ) is replaced by γ(U, d, Λ): in d ≥ 3 a uniform
+exponent fails for Lipschitz domains (thin-cone complement); balls keep a uniform γ
+(propositionE3_balls_statement); approved lc-coord2 2026-12-09T21:08Z. -/
 def propositionE3_statement (d : ℕ) (Λ : ℝ) : Prop :=
-  ∃ γ : ℝ, 0 < γ ∧ ∀ U : Set (Vec d), IsLipschitzDomain U → Bornology.IsBounded U →
-    ∃ C : ℝ, ∀ t₀ t₁ : ℝ, t₀ < t₁ → ∀ β ∈ Ioc (0 : ℝ) 1, ∀ (a : CoefficientField d Λ)
-      (ψ u : PDE.ParH1Function U (Ioo t₀ t₁)),
+  ∀ U : Set (Vec d), IsLipschitzDomain U → Bornology.IsBounded U →
+    ∃ γ : ℝ, 0 < γ ∧ ∃ C : ℝ, ∀ t₀ t₁ : ℝ, t₀ < t₁ → ∀ β ∈ Ioc (0 : ℝ) 1,
+      ∀ (a : CoefficientField d Λ) (ψ u : PDE.ParH1Function U (Ioo t₀ t₁)),
       IsParabolicHolder β (U ×ˢ Ioo t₀ t₁) ψ.toFun →
       IsParabolicSolution a U (Ioo t₀ t₁) u (fun _ => 0) →
       IsParabolicDirichletZero U t₀ t₁ (fun z => u.toFun z - ψ.toFun z)

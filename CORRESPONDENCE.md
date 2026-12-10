@@ -2926,6 +2926,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`u = ψ = x₁`, `a = Id`). The ball case used by Lemma E.8 is `propositionE3_balls_statement`
   (`AppE/PropositionE3Balls.lean`, a named hypothesis): `C(d, Λ)` for every ball `B_R(y)`, `ψ` smooth and vanishing near
   the lateral boundary, the Hölder seminorm of `ψ` scaled by `R^β`, and `r ≤ 2R ∧ |I|^{1/2}`.
+- Status: statement erratum E3-gamma (approved by lc-coord2, 2026-12-09T21:08Z; DEVIATIONS.md): in
+  `propositionE3_statement` the exponent is `γ(U, d, Λ)`, chosen after `U` (the book: `γ(d, Λ)`), since in `d ≥ 3` a
+  uniform exponent fails for Lipschitz domains (thin-cone complement). The ball case keeps one `γ` for every ball,
+  `γ := γ(B₁)` (`E3Balls.balls_of_E3_pos`).
 - `lemmaE5_statement`, `lemmaE7_statement`: the carriers `(-εr², 0]` and `[0, ∞)` include the end time, so that
   `u(0, ·)` is the weakly continuous representative.
 - `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
