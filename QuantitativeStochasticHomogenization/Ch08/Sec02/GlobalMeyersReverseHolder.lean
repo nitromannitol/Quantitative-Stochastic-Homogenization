@@ -268,7 +268,7 @@ theorem measureReal_Ioc_sq_rh (t s : ℝ) : volume.real (Ioc (t - s ^ 2) t) = s 
 
 /-- **The interpolation on `Q_{2r} ⊆ Q_{4r}`.** Let `1 ≤ p < 2`, `θ' > 0`, `w, w², h, h², |h|^p`
 integrable on `Q_{4r}(x, t)` and `w²` on `Q_{2r}(x, t)`. If for almost every `τ ∈ (t - 16r², t]`
-`‖w(τ)‖_{L̲²(B_{4r})} ≤ K ‖h(τ)‖_{L̲^p(B_{4r})} + K g`, and `∫_{B_{2r}} w(τ)² ≤ E` for every
+`‖w(τ)‖_{L̲²(B_{4r})} ≤ K ‖h(τ)‖_{L̲^p(B_{4r})} + K g`, and `∫_{B_{2r}} w(τ)² ≤ E` for almost every
 `τ ∈ (t - 4r², t]`, then
 `⨍_{Q_{2r}} w² ≤ θ' |B_{2r}|⁻¹ E + 64 θ'^{-(2-p)/p} (2^d K)² (16 (⨍_{Q_{4r}} |h|^p)^{2/p} + g²)`.
 
@@ -289,7 +289,8 @@ theorem setAverage_sq_le_of_slice_interp_rh {x : Vec d} {t r : ℝ} (hr : 0 < r)
       PDE.eLpMeanNormOn (ball x (2 * (2 * r))) 2 (fun y => w (y, τ)) ≤
         ENNReal.ofReal K * PDE.eLpMeanNormOn (ball x (2 * (2 * r))) (ENNReal.ofReal p)
           (fun y => h (y, τ)) + ENNReal.ofReal (K * g))
-    (hEτ : ∀ τ ∈ Ioc (t - (2 * r) ^ 2) t, ∫ y in ball x (2 * r), w (y, τ) ^ 2 ≤ E) :
+    (hEτ : ∀ᵐ τ ∂(volume.restrict (Ioc (t - (2 * r) ^ 2) t)),
+      ∫ y in ball x (2 * r), w (y, τ) ^ 2 ≤ E) :
     ⨍ z in parabolicCylinderAt x t (2 * r), w z ^ 2 ≤
       θ' * ((volume.real (ball x (2 * r)))⁻¹ * E) +
         64 * θ' ^ (-((2 - p) / p)) * (2 ^ d * K) ^ 2 *
@@ -356,10 +357,11 @@ theorem setAverage_sq_le_of_slice_interp_rh {x : Vec d} {t r : ℝ} (hr : 0 < r)
     calc a τ = √(a τ ^ 2) := (Real.sqrt_sq (ha0 τ)).symm
       _ ≤ √((2 ^ d * K * (b τ + g)) ^ 2) := Real.sqrt_le_sqrt hav
       _ = 2 ^ d * K * (b τ + g) := Real.sqrt_sq hbg
-  have haS : ∀ τ ∈ Ioc (t - (2 * r) ^ 2) t, a τ ^ 2 ≤ (volume.real (ball x (2 * r)))⁻¹ * E :=
-    fun τ hτ => by
-      rw [ha2, setAverage_eq, smul_eq_mul]
-      exact mul_le_mul_of_nonneg_left (hEτ τ hτ) (inv_nonneg.2 hB2pos.le)
+  have haS : ∀ᵐ τ ∂(volume.restrict (Ioc (t - (2 * r) ^ 2) t)),
+      a τ ^ 2 ≤ (volume.real (ball x (2 * r)))⁻¹ * E := by
+    filter_upwards [hEτ] with τ hτ
+    rw [ha2, setAverage_eq, smul_eq_mul]
+    exact mul_le_mul_of_nonneg_left hτ (inv_nonneg.2 hB2pos.le)
   -- `⨍_J b^p ≤ 4 ⨍_{Q_{4r}} |h|^p`
   obtain ⟨hbint4, hbeq4⟩ := setIntegral_rpow_slice_rh (B := ball x (2 * (2 * r)))
     (J := Ioc (t - (2 * (2 * r)) ^ 2) t) hB40 hB4t hp1 hp2.le hh1 hh2 hhp
@@ -409,8 +411,8 @@ theorem setAverage_sq_le_of_slice_interp_rh {x : Vec d} {t r : ℝ} (hr : 0 < r)
   have hA0 : 0 ≤ 2 ^ d * K := by positivity
   have hinterp := setAverage_sq_le_of_slice_bound hp1 hp2 hθ' hJ0 hJt a b hA0 hg hS0
     (by
-      filter_upwards [haA, ae_restrict_mem measurableSet_Ioc] with τ hτ hτJ
-      exact ⟨ha0 τ, haS τ hτJ, hb0 τ, hτ⟩)
+      filter_upwards [haA, haS] with τ hτ hτS
+      exact ⟨ha0 τ, hτS, hb0 τ, hτ⟩)
     (by rw [hb]; exact hbint4.mono_set hJsub)
   -- `⨍_{Q_{2r}} w² = ⨍_J a²`
   have hQ2 : ⨍ z in parabolicCylinderAt x t (2 * r), w z ^ 2 =
@@ -683,7 +685,8 @@ theorem parabolicInteriorReverseHolder (hd : 1 ≤ d) (Λ : ℝ) {θ : ℝ} (hθ
   have hN4 := interiorReverseHolder_energy_le hC₁ hκ0 hβ0 hr hX4' hI4eq hY4eq
   -- the interpolation on `Q_{2r}`
   have hG4 := setAverage_sq_le_of_slice_interp_rh hr hp1 hp2 hK0 hg0 hE0 hθ'0 hv4 hX4i hX2i
-    hn1 hn2 hnp hc' fun τ hτ => (hsup τ hτ).2
+    hn1 hn2 hnp hc'
+    ((ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun τ hτ => (hsup τ hτ).2))
   have habs : (fun z => |euclideanNorm (v.grad z)| ^ p) =
       fun z => euclideanNorm (v.grad z) ^ p :=
     funext fun z => by rw [abs_of_nonneg (euclideanNorm_nonneg' _)]
