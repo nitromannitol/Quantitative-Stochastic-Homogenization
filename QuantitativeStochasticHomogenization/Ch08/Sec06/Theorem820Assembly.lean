@@ -171,7 +171,7 @@ deterministic form: under the hypotheses of `theorem_8_20_L2_of_scale`, for `X²
 `|P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−κ/(4d)} t^{−d/2} exp(−α|x − y|²/(4t))`. -/
 theorem theorem_8_20_abs_sub_le_of_scale (h822 : lemma_8_22_statement)
     (h825 : lemma_8_25_statement) (d : ℕ) (Λ : ℝ) (hd : 2 ≤ d) (θ : ℝ) (hθ : 0 < θ)
-    (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) (CA CG : ℝ → ℝ) (K : ℝ) :
+    (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) (CA CG CE : ℝ → ℝ) (K : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (aBar : Mat d), aBar.transpose = aBar →
       HomogenizedMatrixBounds aBar Λ →
       ∀ (cd : CorrectorData a aBar) (P : ℝ → Vec d → Vec d → ℝ)
@@ -180,6 +180,7 @@ theorem theorem_8_20_abs_sub_le_of_scale (h822 : lemma_8_22_statement)
       (∀ t : ℝ, 0 < t → ∀ x : Vec d,
         HasWeakGradient univ (fun w => P t w x) (fun w => DP t w x)) →
       HasGreenSemigroupProperty P → IsNashAronsonBounded Λ P CA →
+      (∀ α' : ℝ, 0 < α' → α' < Λ⁻¹ → GreenGradientEnergyBound DP DyP α' (CE α')) →
       ∀ Xf : Vec d → ℝ, (∀ z w : Vec d, Xf z ≤ Xf w + euclideanNorm (z - w)) →
       GreenGradientDecayAbove Λ DP Xf CG →
       ∀ (y : Vec d) (X : ℝ), 1 ≤ X → 0 ≤ Xf y → Xf y ≤ X →
@@ -212,7 +213,7 @@ theorem theorem_8_20_abs_sub_le_of_scale (h822 : lemma_8_22_statement)
   obtain ⟨Cb, hCb, hb⟩ := exists_homogenizedHeatKernel_le_gaussianDecay (d := d) (Λ := Λ)
     ⟨ha₀, ha₀Λ⟩
   obtain ⟨C₁, hC₁, h1⟩ := theorem_8_20_first_term_of_scale h822 h825 d Λ hd (θ / 2)
-    (by linarith) (by linarith) α hα hαΛ CA CG (max K 0)
+    (by linarith) (by linarith) α hα hαΛ CA CG CE (max K 0)
   obtain ⟨C₂, ρ₀, hC₂, hρ₀, h2⟩ := theorem_8_20_second_term d Λ α hα hαΛ CA
   set m := min (1 / 2 : ℝ) (ρ₀ / 2) with hm
   have hm0 : 0 < m := lt_min (by norm_num) (by linarith)
@@ -227,8 +228,8 @@ theorem theorem_8_20_abs_sub_le_of_scale (h822 : lemma_8_22_statement)
   set Cs := Ck * t₀ ^ η with hCs
   have hCs0 : 0 ≤ Cs := mul_nonneg hCk0 (Real.rpow_nonneg (by linarith) _)
   refine ⟨Cs + (C₁ * c₁ + C₂ * Real.sqrt 2 * c₂) + 1, by positivity, ?_⟩
-  intro a aBar hsymm hbd cd P DP DyP hP hgrad hsemi hNA Xf hXf hGD y X hX hXf0 hXfX hosc hL2 hflux
-    t ht hXt x
+  intro a aBar hsymm hbd cd P DP DyP hP hgrad hsemi hNA hGE Xf hXf hGD y X hX hXf0 hXfX hosc hL2
+    hflux t ht hXt x
   have hg := gaussianDecay_nonneg (α := α) ht (x - y)
   have htη : 0 ≤ t ^ (-η) := Real.rpow_nonneg ht.le _
   -- the crude bound `|P − P̄| ⩽ Ck gaussianDecay α t`
@@ -377,7 +378,7 @@ theorem theorem_8_20_abs_sub_le_of_scale (h822 : lemma_8_22_statement)
     rw [e1, e2, integral_sub hint1 hint2, integral_sub hint2 hint3]
     ring
   -- the two terms
-  have hI1 := h1 a aBar hsymm hbd cd P DP DyP hP hgrad hsemi hNA Xf hXf hGD y X hX hXf0 hXfX
+  have hI1 := h1 a aBar hsymm hbd cd P DP DyP hP hgrad hsemi hNA hGE Xf hXf hGD y X hX hXf0 hXfX
     (hosc.mono hX (by linarith)) (hL2.mono hX (by linarith)) (hflux.mono hX (by linarith))
     τ T hτ0 hτT hXT x
   rw [htT] at hI1
@@ -562,7 +563,7 @@ the hypotheses of `theorem_8_20_L2_of_scale` and continuous correctors, for `X²
 exp(−α|x − y|²/(4t))`; `|H − P| ⩽ |H − P̄| + |P − P̄|` (AKM 21262-21265). -/
 theorem theorem_8_20_pointwise_of_scale (h822 : lemma_8_22_statement)
     (h825 : lemma_8_25_statement) (d : ℕ) (Λ : ℝ) (hd : 2 ≤ d) (θ : ℝ) (hθ : 0 < θ)
-    (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) (CA CG : ℝ → ℝ) (K : ℝ) :
+    (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) (CA CG CE : ℝ → ℝ) (K : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (aBar : Mat d), aBar.transpose = aBar →
       HomogenizedMatrixBounds aBar Λ →
       ∀ (cd : CorrectorData a aBar) (P : ℝ → Vec d → Vec d → ℝ)
@@ -571,6 +572,7 @@ theorem theorem_8_20_pointwise_of_scale (h822 : lemma_8_22_statement)
       (∀ t : ℝ, 0 < t → ∀ x : Vec d,
         HasWeakGradient univ (fun w => P t w x) (fun w => DP t w x)) →
       HasGreenSemigroupProperty P → IsNashAronsonBounded Λ P CA →
+      (∀ α' : ℝ, 0 < α' → α' < Λ⁻¹ → GreenGradientEnergyBound DP DyP α' (CE α')) →
       ∀ Xf : Vec d → ℝ, (∀ z w : Vec d, Xf z ≤ Xf w + euclideanNorm (z - w)) →
       GreenGradientDecayAbove Λ DP Xf CG →
       (∀ k : Fin d, Continuous (cd.φ (unitVector k))) →
@@ -594,10 +596,10 @@ theorem theorem_8_20_pointwise_of_scale (h822 : lemma_8_22_statement)
     linarith
   have hκ0 : 0 < κ := div_pos hθ (by linarith)
   obtain ⟨C₁, hC₁, hPP⟩ := theorem_8_20_abs_sub_le_of_scale h822 h825 d Λ hd θ hθ hθ1 α hα hαΛ
-    CA CG K
+    CA CG CE K
   obtain ⟨C₂, hC₂, hH⟩ := theorem_8_20_H_sub_le d Λ θ hθ.le α hα hαΛ K
   refine ⟨2 * C₁ + C₂, by positivity, ?_⟩
-  intro a aBar hsymm hbd cd P DP DyP hP hgrad hsemi hNA Xf hXf hGD hφc y X hX hXf0 hXfX hosc
+  intro a aBar hsymm hbd cd P DP DyP hP hgrad hsemi hNA hGE Xf hXf hGD hφc y X hX hXf0 hXfX hosc
     hL2 hflux t ht hXt
   -- `t ⩾ 1` and `X ⩽ √t`
   have ht1 : 1 ≤ t := by
@@ -614,7 +616,7 @@ theorem theorem_8_20_pointwise_of_scale (h822 : lemma_8_22_statement)
     exact Real.sqrt_le_sqrt (hXt.trans h1)
   obtain ⟨hHA, hHb⟩ := hH aBar hsymm hbd cd.φ hφc y X hosc t ht hXs
   refine ⟨hHA, fun x => ?_⟩
-  have h1 := hPP a aBar hsymm hbd cd P DP DyP hP hgrad hsemi hNA Xf hXf hGD y X hX hXf0 hXfX
+  have h1 := hPP a aBar hsymm hbd cd P DP DyP hP hgrad hsemi hNA hGE Xf hXf hGD y X hX hXf0 hXfX
     hosc hL2 hflux t ht hXt x
   have h2 := hHb x
   have hg := gaussianDecay_nonneg (α := α) ht (x - y)

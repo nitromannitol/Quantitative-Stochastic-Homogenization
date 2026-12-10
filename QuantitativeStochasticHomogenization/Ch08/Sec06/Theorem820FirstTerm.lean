@@ -240,7 +240,7 @@ by (8.47) for `P(τ, x, ·)` and `memLp_and_eLpNorm_gaussianDecay_mul_exp_neg_le
 `2αa/(αT + aτ) ⩾ 2α/t` (filled gap, the print's "Observe that", 21250–21255). -/
 theorem theorem_8_20_first_term_of_scale (h822 : lemma_8_22_statement)
     (h825 : lemma_8_25_statement) (d : ℕ) (Λ : ℝ) (hd : 2 ≤ d) (θ : ℝ) (hθ : 0 < θ)
-    (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) (CA CG : ℝ → ℝ) (K : ℝ) :
+    (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) (CA CG CE : ℝ → ℝ) (K : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (aBar : Mat d), aBar.transpose = aBar →
       HomogenizedMatrixBounds aBar Λ →
       ∀ (cd : CorrectorData a aBar) (P : ℝ → Vec d → Vec d → ℝ)
@@ -249,6 +249,7 @@ theorem theorem_8_20_first_term_of_scale (h822 : lemma_8_22_statement)
       (∀ t : ℝ, 0 < t → ∀ x : Vec d,
         HasWeakGradient univ (fun w => P t w x) (fun w => DP t w x)) →
       HasGreenSemigroupProperty P → IsNashAronsonBounded Λ P CA →
+      (∀ α' : ℝ, 0 < α' → α' < Λ⁻¹ → GreenGradientEnergyBound DP DyP α' (CE α')) →
       ∀ Xf : Vec d → ℝ, (∀ z w : Vec d, Xf z ≤ Xf w + euclideanNorm (z - w)) →
       GreenGradientDecayAbove Λ DP Xf CG →
       ∀ (y : Vec d) (X : ℝ), 1 ≤ X → 0 ≤ Xf y → Xf y ≤ X →
@@ -263,16 +264,16 @@ theorem theorem_8_20_first_term_of_scale (h822 : lemma_8_22_statement)
   have hαa : α < a₀ := by linarith
   have ha₀Λ : a₀ < Λ⁻¹ := by linarith
   obtain ⟨C₀, hC₀, hL2⟩ := theorem_8_20_L2_of_scale h822 h825 d Λ hd θ hθ hθ1 a₀ (by linarith)
-    ha₀Λ CA CG K
+    ha₀Λ CA CG CE K
   set Cb := max (CA a₀) 0 with hCb
   have hCb0 : 0 ≤ Cb := le_max_right _ _
   set c := weightedGaussianConst d (2 * (a₀ - α)) with hc
   have hc0 : 0 ≤ c := weightedGaussianConst_nonneg _
   refine ⟨C₀ * Cb * c + 1, by positivity, ?_⟩
-  intro a aBar hsymm hbd cd P DP DyP hP hDP hsg hNA Xf hXf hGG y X hX1 hXf0 hXfX hosc hL2' hflux
+  intro a aBar hsymm hbd cd P DP DyP hP hDP hsg hNA hGE Xf hXf hGG y X hX1 hXf0 hXfX hosc hL2' hflux
     τ T hτ hτT hXT x
   have hT : 0 < T := hτ.trans_le hτT
-  obtain ⟨hDm, hDB⟩ := hL2 a aBar hsymm hbd cd P DP DyP hP hDP hsg hNA Xf hXf hGG y X hX1 hXf0
+  obtain ⟨hDm, hDB⟩ := hL2 a aBar hsymm hbd cd P DP DyP hP hDP hsg hNA hGE Xf hXf hGG y X hX1 hXf0
     hXfX hosc hL2' hflux T hT hXT
   have hgm : AEStronglyMeasurable (fun z => P τ x z) volume := by
     have h := hP.continuousOn.comp_continuous

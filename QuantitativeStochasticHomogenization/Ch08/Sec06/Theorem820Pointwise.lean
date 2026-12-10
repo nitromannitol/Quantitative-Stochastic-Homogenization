@@ -282,7 +282,7 @@ absorption of `1 + |x − y|/√t`), and the times with `t^κ < 3` (where `t < 3
 not apply), bounded by (8.47) and the Gaussian bound of `P̄`. -/
 theorem theorem_8_20_L2_of_scale (h822 : lemma_8_22_statement) (h825 : lemma_8_25_statement)
     (d : ℕ) (Λ : ℝ) (hd : 2 ≤ d) (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α)
-    (hαΛ : α < Λ⁻¹) (CA CG : ℝ → ℝ) (K : ℝ) :
+    (hαΛ : α < Λ⁻¹) (CA CG CE : ℝ → ℝ) (K : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (aBar : Mat d), aBar.transpose = aBar →
       HomogenizedMatrixBounds aBar Λ →
       ∀ (cd : CorrectorData a aBar) (P : ℝ → Vec d → Vec d → ℝ)
@@ -291,6 +291,7 @@ theorem theorem_8_20_L2_of_scale (h822 : lemma_8_22_statement) (h825 : lemma_8_2
       (∀ t : ℝ, 0 < t → ∀ x : Vec d,
         HasWeakGradient univ (fun w => P t w x) (fun w => DP t w x)) →
       HasGreenSemigroupProperty P → IsNashAronsonBounded Λ P CA →
+      (∀ α' : ℝ, 0 < α' → α' < Λ⁻¹ → GreenGradientEnergyBound DP DyP α' (CE α')) →
       ∀ Xf : Vec d → ℝ, (∀ z w : Vec d, Xf z ≤ Xf w + euclideanNorm (z - w)) →
       GreenGradientDecayAbove Λ DP Xf CG →
       ∀ (y : Vec d) (X : ℝ), 1 ≤ X → 0 ≤ Xf y → Xf y ≤ X →
@@ -316,7 +317,7 @@ theorem theorem_8_20_L2_of_scale (h822 : lemma_8_22_statement) (h825 : lemma_8_2
   have hα₁Λ : α₁ < Λ⁻¹ := by linarith
   have hα₁α₂ : α₁ < α₂ := by linarith
   have hα₂Λ : α₂ < Λ⁻¹ := by linarith
-  obtain ⟨C₁, hC₁, h1⟩ := h822 d Λ hd α₁ (by linarith) hα₁Λ CA CG
+  obtain ⟨C₁, hC₁, h1⟩ := h822 d Λ hd α₁ (by linarith) hα₁Λ CA CG CE
   obtain ⟨C₂, hC₂, h2⟩ := lemma_8_23 d Λ hd θ hθ hθ1 α₁ (by linarith) hα₁Λ CA K
   obtain ⟨C₄, hC₄, h4⟩ := h825 d Λ hd θ hθ hθ1 α hα.le hαΛ (1 / 2) (by norm_num) le_rfl CA K
   obtain ⟨Cb, hCb, hb⟩ :=
@@ -338,7 +339,7 @@ theorem theorem_8_20_L2_of_scale (h822 : lemma_8_22_statement) (h825 : lemma_8_2
   set Ks := Real.sqrt 3 * ((max (CA α₁) 0 + Cb) * c) with hKs
   have hKs0 : 0 ≤ Ks := by positivity
   refine ⟨Kl + Ks + 1, by positivity, ?_⟩
-  intro a aBar hsymm hbd cd P DP DyP hP hDP hsg hNA Xf hXf hGG y X hX1 hXf0 hXfX hosc hL2 hflux
+  intro a aBar hsymm hbd cd P DP DyP hP hDP hsg hNA hGE Xf hXf hGG y X hX1 hXf0 hXfX hosc hL2 hflux
     t ht hXt
   set f : Vec d → ℝ := fun x => (P t x y - homogenizedHeatKernel aBar t (x - y)) *
     Real.exp (α * euclideanSq (x - y) / (4 * t)) with hf
@@ -461,7 +462,7 @@ theorem theorem_8_20_L2_of_scale (h822 : lemma_8_22_statement) (h825 : lemma_8_2
     have hPQ : ∀ x, |greenInitialValueApprox aBar P t x s y - P t x y| ≤
         C₁ * e * gaussianDecay α₁ t (x - y) := by
       intro x
-      have h := (h1 a aBar hsymm hbd P DP DyP hP hDP hsg hNA Xf hXf hGG x y s t hs hXfs h3s).2
+      have h := (h1 a aBar hsymm hbd P DP DyP hP hDP hsg hNA hGE Xf hXf hGG x y s t hs hXfs h3s).2
       rwa [hsdt] at h
     -- `v`: Lemma 8.23
     have hv : ∀ x, |greenCorrectorInitialError aBar cd.φ P t x s y| ≤
