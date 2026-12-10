@@ -890,6 +890,44 @@ theorem middleTerm_weight_le {t s : ℝ} (ht : 0 < t) (hts : t ≤ s) :
   rw [Real.rpow_neg hs.le, ← div_eq_mul_inv, div_le_one (by positivity)]
   exact Real.rpow_le_rpow ht.le hts (by norm_num)
 
+/-! ## Step 1: the decomposition of `(a − ā)∇ₓH` (AKM.txt 22486-22510) -/
+
+/-- **The algebra of Step 1**: for matrices `A`, `Ā`, coefficients `p_k`, `q_k` and vectors `D_k`, `H_k`,
+`(A − Ā)(p + Σ_k (p_k D_k + q_k H_k)) = Σ_k p_k (A(e_k + D_k) − Āe_k) − Ā Σ_k (p_k D_k + q_k H_k) + Σ_k q_k A H_k`.
+With `p_k = ∂_kP̄(t, z − y)`, `D_k = ∇φ_{e_k}(z)`, `q_k = φ̃_k` and `H_k = ∇∂_kP̄(t, z − y)`, this is the book's
+display, `(a − ā)∇ₓH = Σ_k (a(e_k + ∇φ_k) − āe_k)∂_kP̄ − ā∇(φ̃_k ∂_kP̄) + Σ_k φ̃_k a∇∂_kP̄`.
+The flux part is `∇·S_{e_k}` by (6.6). -/
+theorem step1_algebra (A Ab : Mat d) (p q : Fin d → ℝ) (D Hk : Fin d → Vec d) :
+    (A - Ab).mulVec ((p : Vec d) + ∑ k, (p k • D k + q k • Hk k)) =
+      ∑ k, p k • (A.mulVec (unitVector k + D k) - Ab.mulVec (unitVector k)) -
+        Ab.mulVec (∑ k, (p k • D k + q k • Hk k)) + ∑ k, q k • A.mulVec (Hk k) := by
+  have hp : (p : Vec d) = ∑ k, p k • unitVector k := by
+    ext i
+    simp [unitVector, Pi.single_apply]
+  conv_lhs => rw [hp]
+  simp only [Matrix.sub_mulVec, Matrix.mulVec_add, Matrix.mulVec_sum, Matrix.mulVec_smul, smul_sub,
+    smul_add, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  rw [← hp]
+  abel
+
+/-- **The decomposition of `(a − ā)∇ₓH`** (AKM.txt 22486-22510), for the gradient
+`greenTwoScaleExpansionGrad` of the two-scale expansion (8.68). -/
+theorem step1_decomposition (A : Mat d) (Ab : Mat d) (φ : Vec d → Vec d → ℝ)
+    (Dφ : Vec d → Vec d → Vec d) (t : ℝ) (z y : Vec d) :
+    (A - Ab).mulVec (greenTwoScaleExpansionGrad Ab φ Dφ t z y) =
+      ∑ k : Fin d, coordinateDerivative k (homogenizedHeatKernel Ab t) (z - y) •
+          (A.mulVec (unitVector k + Dφ (unitVector k) z) - Ab.mulVec (unitVector k)) -
+        Ab.mulVec (∑ k : Fin d,
+          (coordinateDerivative k (homogenizedHeatKernel Ab t) (z - y) • Dφ (unitVector k) z +
+            (φ (unitVector k) z - heatKernelConvolution t (φ (unitVector k)) y) •
+              gradient (coordinateDerivative k (homogenizedHeatKernel Ab t)) (z - y))) +
+        ∑ k : Fin d, (φ (unitVector k) z - heatKernelConvolution t (φ (unitVector k)) y) •
+          A.mulVec (gradient (coordinateDerivative k (homogenizedHeatKernel Ab t)) (z - y)) :=
+  step1_algebra A Ab (fun k => coordinateDerivative k (homogenizedHeatKernel Ab t) (z - y))
+    (fun k => φ (unitVector k) z - heatKernelConvolution t (φ (unitVector k)) y)
+    (fun k => Dφ (unitVector k) z)
+    (fun k => gradient (coordinateDerivative k (homogenizedHeatKernel Ab t)) (z - y))
+
 end Lemma99Of
 
 end QSH
