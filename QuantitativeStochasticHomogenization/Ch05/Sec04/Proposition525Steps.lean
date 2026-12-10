@@ -701,7 +701,7 @@ private theorem measurable_abs_heatVersion_sub_familyJ1 (hΛ : 0 ≤ Λ) (hσ : 
 
 omit [IsProbabilityMeasure P] in
 /-- **(5.85) at one point**: `|J₁ - J₁^{(δ)}|` at a version of `J₁` is `O_s(C' t^{-γ})`. -/
-private theorem osBound_abs_heatVersion_sub_familyJ1 (hΛ : 0 ≤ Λ) (hσ : 0 < σ) (hθ : 0 < θ)
+theorem osBound_abs_heatVersion_sub_familyJ1 (hΛ : 0 ≤ Λ) (hσ : 0 < σ) (hθ : 0 < θ)
     (hC₀ : 0 < C₀) (W : LocalizedFamily d Λ δ γ α σ θ C₀)
     (hW : IsLocalization P s δ γ α σ θ C₀ C' W) (hVm : Measurable (Function.uncurry V))
     (hV : ∀ᵐ a ∂P, ∀ i, V a i = J1Heat a i.1 i.2.1 i.2.2.1 i.2.2.2)

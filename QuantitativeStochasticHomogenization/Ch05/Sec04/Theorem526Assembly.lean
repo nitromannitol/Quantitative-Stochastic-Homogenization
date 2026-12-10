@@ -18,7 +18,9 @@ assembly:
   to zero in probability (`tendstoInMeasure_weightedFluct526_sub_weight`): the weighted
   fluctuation of `F_r` minus `r^{d/2} r^{-d} ∫ g (J_r - E J_r)` is `r^{d/2} (D - E D)`
   (`weightedFluct526_sub_eq_centered`, by Fubini in `integrable_integral_mul_and_swap_526`), with
-  `|D| ≤ O_s(c_s c ∫ |f|)` by `osBound_step345_526`.
+  `|D| ≤ O_s(c_s c ∫ |f|)` by `osBound_step345_526`;
+* step 1 at a polarization point (`tendstoInMeasure_weightedFluct526_version_sub_familyJ1`): the
+  version `J₁(·, r^η, v_b, v'_b)` against `9 J₁^{(δ)}(·, r^η, v_b/3, v'_b/3)`, for `ηγ > d/2`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -52,7 +54,7 @@ theorem tendstoInMeasure_weightedFluct526_sub {F G : ℝ → Ω → Vec d → �
     {c : ℝ → ℝ} (hs : 1 ≤ s)
     (hFm : ∀ r, Measurable fun p : Ω × Vec d => F r p.1 p.2)
     (hGm : ∀ r, Measurable fun p : Ω × Vec d => G r p.1 p.2)
-    (hF : ∀ r a z, |F r a z| ≤ M) (hG : ∀ r a z, |G r a z| ≤ M)
+    (hF : ∀ᶠ r in atTop, ∀ a z, |F r a z| ≤ M) (hG : ∀ᶠ r in atTop, ∀ a z, |G r a z| ≤ M)
     (hD : ∀ᶠ r in atTop, ∀ z, OsBound P (fun a => |F r a z - G r a z|) s (c r))
     (hc : Tendsto (fun r => r ^ ((d : ℝ) / 2) * c r) atTop (𝓝 0))
     {f : Vec d → ℝ} (hfm : Measurable f) (hf : Integrable f) :
@@ -70,9 +72,9 @@ theorem tendstoInMeasure_weightedFluct526_sub {F G : ℝ → Ω → Vec d → �
     (Y := fun r a => r ^ ((d : ℝ) / 2) * ∫ x, |f x| * |F r a (r • x) - G r a (r • x)|)
     (θ := fun r => lemmaA4Const s * A * (r ^ ((d : ℝ) / 2) * c r))
     (b := fun r => 2 * A * (r ^ ((d : ℝ) / 2) * c r)) ?_ ?_ ?_ ?_
-  · filter_upwards [eventually_ge_atTop 0, hD] with r hr hDr
+  · filter_upwards [eventually_ge_atTop 0, hD, hF, hG] with r hr hDr hFr hGr
     intro a
-    have h := abs_weightedFluct526_sub_le hs (hFm r) (hGm r) (hF r) (hG r) hDr hf hr a
+    have h := abs_weightedFluct526_sub_le hs (hFm r) (hGm r) hFr hGr hDr hf hr a
     have e : r ^ ((d : ℝ) / 2) * (2 * c r * ∫ x, |f x|) =
         2 * A * (r ^ ((d : ℝ) / 2) * c r) := by rw [hA]; ring
     rw [e] at h
@@ -168,7 +170,7 @@ theorem tendstoInMeasure_weightedFluct526_sub_weight {F J : ℝ → Ω → Vec d
     {c ρ : ℝ → ℝ} (hs : 1 ≤ s) (hρ : ∀ r, 0 < ρ r)
     (hFm : ∀ r, Measurable fun p : Ω × Vec d => F r p.1 p.2)
     (hJm : ∀ r, Measurable fun p : Ω × Vec d => J r p.1 p.2)
-    (hF : ∀ r a z, |F r a z| ≤ M) (hJ : ∀ r a z, |J r a z| ≤ M)
+    (hF : ∀ᶠ r in atTop, ∀ a z, |F r a z| ≤ M) (hJ : ∀ᶠ r in atTop, ∀ a z, |J r a z| ≤ M)
     (hD : ∀ᶠ r in atTop, ∀ z,
       OsBound P (fun a => |F r a z - ∫ y, heatKernel z (ρ r) y * J r a y|) s (c r))
     (hc : Tendsto (fun r => r ^ ((d : ℝ) / 2) * c r) atTop (𝓝 0))
@@ -178,11 +180,11 @@ theorem tendstoInMeasure_weightedFluct526_sub_weight {F J : ℝ → Ω → Vec d
         ∫ y, weight526 f r (ρ r ^ 2) y * centered526 P (J r) a y)) atTop 0 := by
   set D : ℝ → Ω → ℝ := fun r a => (∫ x, f x * F r a (r • x)) -
     (r ^ d)⁻¹ * ∫ y, weight526 f r (ρ r ^ 2) y * J r a y with hDdef
-  have heq : ∀ r, 0 < r → ∀ a, weightedFluct526 P (F r) r f a -
-      r ^ ((d : ℝ) / 2) * ((r ^ d)⁻¹ *
+  have heq : ∀ r, 0 < r → (∀ a z, |F r a z| ≤ M) → (∀ a z, |J r a z| ≤ M) → ∀ a,
+      weightedFluct526 P (F r) r f a - r ^ ((d : ℝ) / 2) * ((r ^ d)⁻¹ *
         ∫ y, weight526 f r (ρ r ^ 2) y * centered526 P (J r) a y) =
-      r ^ ((d : ℝ) / 2) * (D r a - ∫ a', D r a' ∂P) := fun r hr a =>
-    weightedFluct526_sub_eq_centered (P := P) (hFm r) (hJm r) (hF r) (hJ r) hf
+      r ^ ((d : ℝ) / 2) * (D r a - ∫ a', D r a' ∂P) := fun r hr hFr hJr a =>
+    weightedFluct526_sub_eq_centered (P := P) (hFm r) (hJm r) hFr hJr hf
       (integrable_weight526 hfm hf hr (pow_pos (hρ r) 2)) r a
   rcases (integral_nonneg (f := fun x => |f x|) fun x => abs_nonneg (f x)).lt_or_eq
     with hf0 | hf0
@@ -191,40 +193,40 @@ theorem tendstoInMeasure_weightedFluct526_sub_weight {F J : ℝ → Ω → Vec d
       filter_upwards [(integral_eq_zero_iff_of_nonneg (fun x => abs_nonneg (f x)) hf.abs).1
         hf0.symm] with x hx
       simpa using hx
-    have hD0 : ∀ r, 0 < r → ∀ a, D r a = 0 := by
-      intro r hr a
+    have hD0 : ∀ r, 0 < r → (∀ a z, |J r a z| ≤ M) → ∀ a, D r a = 0 := by
+      intro r hr hJr a
       have hJa : Measurable (J r a) := (hJm r).comp (measurable_const.prodMk measurable_id)
       simp only [hDdef]
-      rw [← integral_mul_heatAverage_eq_weight526 hfm hf hJa (hJ r a) hr (hρ r),
+      rw [← integral_mul_heatAverage_eq_weight526 hfm hf hJa (hJr a) hr (hρ r),
         integral_eq_zero_of_ae (hae.mono fun x hx => by simp [hx]),
         integral_eq_zero_of_ae (hae.mono fun x hx => by simp [hx]), sub_zero]
     rw [tendstoInMeasure_iff_norm]
     intro ε hε
     refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with r hr
+    filter_upwards [eventually_gt_atTop 0, hF, hJ] with r hr hFr hJr
     have hempty : {a | ε ≤ ‖weightedFluct526 P (F r) r f a -
         r ^ ((d : ℝ) / 2) * ((r ^ d)⁻¹ *
           ∫ y, weight526 f r (ρ r ^ 2) y * centered526 P (J r) a y) - (0 : Ω → ℝ) a‖} = ∅ := by
       ext a
-      simp [heq r hr a, hD0 r hr, not_le.2 hε]
+      simp [heq r hr hFr hJr a, hD0 r hr hJr, not_le.2 hε]
     rw [hempty, measure_empty]
   set A : ℝ := ∫ x, |f x| with hA
   refine tendstoInMeasure_of_osBound_526 (s := s) (by linarith)
     (Y := fun r a => r ^ ((d : ℝ) / 2) * |D r a|)
     (θ := fun r => r ^ ((d : ℝ) / 2) * (lemmaA4Const s * (c r * A)))
     (b := fun r => r ^ ((d : ℝ) / 2) * (2 * (lemmaA4Const s * (c r * A)))) ?_ ?_ ?_ ?_
-  · filter_upwards [eventually_gt_atTop 0, hD] with r hr hDr
+  · filter_upwards [eventually_gt_atTop 0, hD, hF, hJ] with r hr hDr hFr hJr
     intro a
     have hO : OsBound P (fun a => |D r a|) s (lemmaA4Const s * (c r * A)) :=
-      (osBound_step345_526 (hρ r) (hFm r) (hJm r) (hF r) (hJ r) hDr hfm hf hf0 hr
+      (osBound_step345_526 (hρ r) (hFm r) (hJm r) hFr hJr hDr hfm hf hf0 hr
         (L := 1) one_pos).2
     have hE := (hO.integrable_and_integral_le hs fun _ => abs_nonneg _).2
     have hpos : 0 ≤ r ^ ((d : ℝ) / 2) := Real.rpow_nonneg hr.le _
-    rw [heq r hr a, abs_mul, abs_of_nonneg hpos, ← mul_add]
+    rw [heq r hr hFr hJr a, abs_mul, abs_of_nonneg hpos, ← mul_add]
     refine mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (add_le_add le_rfl ?_)) hpos
     exact abs_integral_le_integral_abs.trans hE
-  · filter_upwards [eventually_gt_atTop 0, hD] with r hr hDr
-    exact (osBound_step345_526 (hρ r) (hFm r) (hJm r) (hF r) (hJ r) hDr hfm hf hf0 hr
+  · filter_upwards [eventually_gt_atTop 0, hD, hF, hJ] with r hr hDr hFr hJr
+    exact (osBound_step345_526 (hρ r) (hFm r) (hJm r) hFr hJr hDr hfm hf hf0 hr
       (L := 1) one_pos).2.const_mul (Real.rpow_pos_of_pos hr _)
   · have h := hc.const_mul (lemmaA4Const s * A)
     rw [mul_zero] at h
@@ -234,5 +236,86 @@ theorem tendstoInMeasure_weightedFluct526_sub_weight {F J : ℝ → Ω → Vec d
     exact h.congr fun r => by ring
 
 end Fluct
+
+section Localization
+
+variable {Λ : ℝ} {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P]
+  {V : CoefficientField d Λ → HeatObservationIndex d → ℝ} {s δ γ α σ θ C₀ C' : ℝ}
+
+/-- `r^{d/2} K (r^η)^{-γ} → 0` when `ηγ > d/2`. -/
+theorem tendsto_rpow_half_mul_rpow_neg_526 {η γ : ℝ} (hηγ : (d : ℝ) / 2 < η * γ) (K : ℝ) :
+    Tendsto (fun r : ℝ => r ^ ((d : ℝ) / 2) * (K * (r ^ η) ^ (-γ))) atTop (𝓝 0) := by
+  have h := (tendsto_rpow_neg_atTop (sub_pos.2 hηγ)).const_mul K
+  rw [mul_zero] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with r hr
+  rw [← Real.rpow_mul hr.le, mul_left_comm, ← Real.rpow_add hr]
+  congr 2
+  ring
+
+/-- **Step 1 of the proof of Theorem 5.26 at a polarization point** ((5.85)): the weighted
+fluctuations of the version `J₁(·, r^η, v_b, v'_b)` and of `9 J₁^{(δ)}(·, r^η, v_b/3, v'_b/3)`
+differ by a quantity tending to zero in probability, for `ηγ > d/2`. The version is
+`9 J₁(·, r^η, v_b/3, v'_b/3)` since it is a quadratic form (`quadFormValue_eq_nine_mul`), and
+(5.85) at `(v_b/3, v'_b/3)` is `osBound_abs_heatVersion_sub_familyJ1`. -/
+theorem tendstoInMeasure_weightedFluct526_version_sub_familyJ1 (hs : 1 ≤ s) (hΛ : 0 ≤ Λ)
+    (hσ : 0 < σ) (hθ : 0 < θ) (hC₀ : 0 < C₀) (W : LocalizedFamily d Λ δ γ α σ θ C₀)
+    (hW : IsLocalization P s δ γ α σ θ C₀ C' W) (hVm : Measurable (Function.uncurry V))
+    (hV : ∀ᵐ a ∂P, ∀ i, V a i = J1Heat a i.1 i.2.1 i.2.2.1 i.2.2.2)
+    (hVb : ∀ a x t, 0 < t → ∀ p q, 0 ≤ V a (x, t, p, q) ∧
+      V a (x, t, p, q) ≤ Λ * euclideanSq p + euclideanSq q)
+    (hVq : ∀ a x t, 0 < t → ∀ p q, V a (x, t, p, q) = quadFormValue (polarMatrix fun k =>
+      V a (x, t, pairFst (polarPoint k), pairSnd (polarPoint k))) p q)
+    {η : ℝ} (hη : 0 < η) (hηγ : (d : ℝ) / 2 < η * γ) (l : Fin (polarCount d))
+    {f : Vec d → ℝ} (hfm : Measurable f) (hf : Integrable f) :
+    TendstoInMeasure P (fun r a =>
+      weightedFluct526 P (fun a z => V a (z, r ^ η, pairFst (polarPoint l),
+        pairSnd (polarPoint l))) r f a -
+      weightedFluct526 P (fun a z => 9 * familyJ1 W a z (r ^ η) (polarP3 l) (polarQ3 l)) r f a)
+      atTop 0 := by
+  have hsq : ∀ v : Vec d, euclideanNorm v < 1 → euclideanSq v ≤ 1 := fun v hv => by
+    unfold euclideanNorm at hv
+    have h0 := euclideanSq_nonneg v
+    have := Real.sqrt_lt' one_pos |>.mp hv
+    linarith
+  have hp : euclideanNorm (polarP3 l) < 1 := norm_pairFst_polarPoint_lt l
+  have hq : euclideanNorm (polarQ3 l) < 1 := norm_pairSnd_polarPoint_lt l
+  have hV9 : ∀ a x t, 0 < t → V a (x, t, pairFst (polarPoint l), pairSnd (polarPoint l)) =
+      9 * V a (x, t, polarP3 l, polarQ3 l) := fun a x t ht => by
+    simp only [polarP3, polarQ3]
+    rw [hVq a x _ ht, hVq a x _ ht ((3 : ℝ)⁻¹ • _), quadFormValue_eq_nine_mul]
+  have hVk3 : ∀ a x t, 0 < t → |V a (x, t, polarP3 l, polarQ3 l)| ≤ Λ + 1 := by
+    intro a x t ht
+    obtain ⟨h0, h1⟩ := hVb a x t ht (polarP3 l) (polarQ3 l)
+    have := hsq _ hp
+    have := hsq _ hq
+    rw [abs_of_nonneg h0]
+    nlinarith
+  have h9 : (0 : ℝ) < 9 := by norm_num
+  set K : ℝ := max (9 * (Λ + 1)) (9 * (linearCoefficient d Λ (polarP3 l) (polarQ3 l) ^ 2 / 2))
+  refine tendstoInMeasure_weightedFluct526_sub (M := K) hs
+    (c := fun r => 9 * C' * (r ^ η) ^ (-γ)) (fun r => measurable_heatVersion hVm _ _ _)
+    (fun r => (measurable_familyJ1_prod hΛ hσ hθ hC₀ W _ _ _).const_mul 9) ?_ ?_ ?_
+    (tendsto_rpow_half_mul_rpow_neg_526 hηγ (9 * C')) hfm hf
+  · filter_upwards [eventually_gt_atTop 0] with r hr a z
+    have ht := Real.rpow_pos_of_pos hr η
+    rw [hV9 a z _ ht, abs_mul, abs_of_pos h9]
+    exact (mul_le_mul_of_nonneg_left (hVk3 a z _ ht) h9.le).trans (le_max_left _ _)
+  · refine Eventually.of_forall fun r a z => ?_
+    rw [abs_mul, abs_of_pos h9]
+    exact (mul_le_mul_of_nonneg_left (abs_familyJ1_le hΛ W a z _ _ _) h9.le).trans
+      (le_max_right _ _)
+  · filter_upwards [(tendsto_rpow_atTop hη).eventually_ge_atTop 2] with r hr z
+    have ht : 0 < r ^ η := by linarith
+    have h := (osBound_abs_heatVersion_sub_familyJ1 hΛ hσ hθ hC₀ W hW hVm hV hr hp hq z).const_mul
+      h9
+    rw [← mul_assoc] at h
+    refine h.of_le ?_ fun a => le_of_eq ?_
+    · exact (((measurable_heatVersion hVm _ _ _).sub
+        ((measurable_familyJ1_prod hΛ hσ hθ hC₀ W _ _ _).const_mul 9)).abs).comp
+        (measurable_id.prodMk measurable_const)
+    · rw [hV9 a z _ ht, ← mul_sub, abs_mul, abs_of_pos h9]
+
+end Localization
 
 end QSH

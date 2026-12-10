@@ -4445,4 +4445,7 @@ side is $O(L^{-2})$.
   for `∫ |f| = 0`); steps 3-5 for one weight in the same form,
   `tendstoInMeasure_weightedFluct526_sub_weight` (the difference is `r^{d/2} (D - E D)`,
   `weightedFluct526_sub_eq_centered`, Fubini `integrable_integral_mul_and_swap_526`; `D` bounded by
-  `osBound_step345_526`).
+  `osBound_step345_526`); step 1 at the polarization points,
+  `tendstoInMeasure_weightedFluct526_version_sub_familyJ1` (the version at `(v_b, v'_b)` is 9 times the version at
+  `(v_b/3, v'_b/3)`, then (5.85) there: `osBound_abs_heatVersion_sub_familyJ1`, now public in
+  Proposition525Steps.lean).
