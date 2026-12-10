@@ -77,7 +77,8 @@ theorem coordinateDerivative_constantCoefficientPotential_of_hasGaussianTail
 theorem constantCoefficientPotential_add_of_hasGaussianTail {F G : Vec d → Vec d}
     (hF : HasGaussianTail F) (hG : HasGaussianTail G) :
     WhiteNoise.constantCoefficientPotential a (F + G) =
-      WhiteNoise.constantCoefficientPotential a F + WhiteNoise.constantCoefficientPotential a G := by
+      WhiteNoise.constantCoefficientPotential a F +
+        WhiteNoise.constantCoefficientPotential a G := by
   rw [constantCoefficientPotential_eq_sum_kernelConv hd hsym ha hF,
     constantCoefficientPotential_eq_sum_kernelConv hd hsym ha hG,
     constantCoefficientPotential_eq_sum_kernelConv hd hsym ha (hF.add hG)]

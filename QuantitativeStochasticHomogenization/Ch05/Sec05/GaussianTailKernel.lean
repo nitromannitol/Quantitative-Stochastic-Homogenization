@@ -147,7 +147,8 @@ private theorem exists_norm_fderiv_le {g : Vec d → ℝ} (hg : HasGaussianDecay
   have h := fun k : Fin d => hg.2 [k]
   choose C hC hb using h
   refine ⟨∑ k, C k + 1,
-    add_pos_of_nonneg_of_pos (Finset.sum_nonneg fun k _ => (hC k).le) one_pos, fun z => (norm_clm_le_sum_coordinate _).trans ?_⟩
+    add_pos_of_nonneg_of_pos (Finset.sum_nonneg fun k _ => (hC k).le) one_pos,
+    fun z => (norm_clm_le_sum_coordinate _).trans ?_⟩
   have hle : ∀ k, C k ≤ ∑ j, C j + 1 := fun k => by
     linarith [Finset.single_le_sum (fun j _ => (hC j).le) (Finset.mem_univ k)]
   calc ∑ k, |fderiv ℝ g z (unitVector k)| ≤ ∑ k, C k * Real.exp (-euclideanSq z / (∑ j, C j + 1)) :=

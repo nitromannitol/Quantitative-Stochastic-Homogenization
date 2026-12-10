@@ -10,7 +10,8 @@ Filled gap: (AKM 15134-15137) the arguments apply to `F_m` with Gaussian tails.
 
 For `F` with Gaussian tails, `u = u^ā_F` solves `∇·ā∇u = ∇·F` classically
 (`div_mulVec_gradient_constantCoefficientPotential_of_hasGaussianTail`): the cut-off fields
-`χ_R F` are in `C_c^∞`, where the equation is known; `∇·ā∇u_{χ_R F}(x) = Σ ā_{jk} u_{∂ⱼ∂ₖ(χ_R F)}(x)`
+`χ_R F` are in `C_c^∞`, where the equation is known;
+`∇·ā∇u_{χ_R F}(x) = Σ ā_{jk} u_{∂ⱼ∂ₖ(χ_R F)}(x)`
 converges to `Σ ā_{jk} u_{∂ⱼ∂ₖ F}(x)` by dominated convergence (the derivatives of `χ_R F` have
 Gaussian bounds uniform in `R ≥ 1`), and `∇·(χ_R F)(x) = ∇·F(x)` once `R > |x|`.
 -/
@@ -118,7 +119,8 @@ theorem tendsto_kernelConv_foldr_cutoff {K : Vec d → ℝ} (hd : 0 < d) (hK : I
   obtain ⟨D, hD, hb⟩ := hg.exists_uniform_cutoff_bound l
   have hc : ∀ R : ℝ, Continuous
       (l.foldr coordinateDerivative (fun y => WhiteNoise.scaledCutoff R y * g y)) := fun R =>
-    (foldr_coordinateDerivative_contDiff ((WhiteNoise.contDiff_scaledCutoff R).mul hg.1) l).continuous
+    (foldr_coordinateDerivative_contDiff
+      ((WhiteNoise.contDiff_scaledCutoff R).mul hg.1) l).continuous
   refine tendsto_integral_filter_of_dominated_convergence
     (fun y => |K y| * (D * Real.exp (-euclideanSq (x - y) / D))) ?_ ?_
     (integrable_abs_kernel_mul_exp hd hK hD x) ?_

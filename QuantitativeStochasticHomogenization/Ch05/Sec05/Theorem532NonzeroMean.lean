@@ -174,7 +174,8 @@ theorem measure_le_abs_sub_isVectorWhiteNoise_le {Ω : Type*} [MeasurableSpace �
       exact mul_nonneg hq (integral_nonneg fun x => real_inner_self_nonneg)
   rw [measure_congr hset]
   have hmeas : MeasurableSet {x : ℝ | ε ≤ |x|} := measurableSet_le measurable_const measurable_abs
-  have hmap : Pw {o | ε ≤ |W h o|} = gaussianReal 0 v {x : ℝ | ε ≤ |x - ∫ y, y ∂gaussianReal 0 v|} := by
+  have hmap : Pw {o | ε ≤ |W h o|} =
+      gaussianReal 0 v {x : ℝ | ε ≤ |x - ∫ y, y ∂gaussianReal 0 v|} := by
     rw [integral_id_gaussianReal, ← hW.2.2 h, Measure.map_apply (hW.1 h) (by simpa using hmeas)]
     simp
   rw [hmap]
@@ -311,7 +312,8 @@ theorem theorem_5_32_testFunctions_of_lemma_5_35 (hd : 2 ≤ d)
   have hpos : ∀ p : ℕ, (0 : ℝ) < ((p + 1 : ℕ) : ℝ) := fun p => by positivity
   have hone : ∀ p : ℕ, (1 : ℝ) ≤ ((p + 1 : ℕ) : ℝ) := fun p => by
     exact_mod_cast Nat.succ_pos p
-  have hFT : ∀ j, HasGaussianTail (F j) := fun j => hasGaussianTail_of_hasCompactSupport (hF j).1 (hF j).2
+  have hFT : ∀ j, HasGaussianTail (F j) := fun j =>
+    hasGaussianTail_of_hasCompactSupport (hF j).1 (hF j).2
   -- `F_{j,m} = F_j − Φ_{m+1} ∫ F_j`, (5.144)
   set Fm : ℕ → Fin k → Vec d → Vec d :=
     fun p j x => F j x - heatKernel 0 ((p + 1 : ℕ) : ℝ) x • ∫ y, F j y with hFmdef

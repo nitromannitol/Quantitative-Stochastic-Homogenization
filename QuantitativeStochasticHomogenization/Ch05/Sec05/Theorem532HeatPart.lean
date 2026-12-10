@@ -15,8 +15,8 @@ the test field: for `v ∈ ℝ^d`, `m ≥ 1`, `|e| < 1` and `η < 1`,
 
 `r^{d/2}∫ Φ_m(x) v·∇φ_e(rx) dx - r^{d/2}∫ Φ_m(x) v·∇(φ_e ∗ Φ_{r^η})(rx) dx → 0` in probability
 
-(`tendstoInMeasure_correctorFluctuation_sub_smoothed_heatKernel`). The inputs are Theorem 4.1, (4.2),
-at every centre (`osBound_lemma536AverageVersion_sub`) and Lemma A.4
+(`tendstoInMeasure_correctorFluctuation_sub_smoothed_heatKernel`). The inputs are Theorem 4.1,
+(4.2), at every centre (`osBound_lemma536AverageVersion_sub`) and Lemma A.4
 (`osBound_integral_mul_lemma536`). After the change of variables the difference is
 `r^{d/2} v·(∫ Φ_{rm} ∇φ_e - ∫ Φ_{√(r²m² + r^{2η})} ∇φ_e)`, by the semigroup property
 (`integral_heatKernel_smul_heatAverage`); with `ρ₀ = rm/2` the semigroup property again writes it as
@@ -60,7 +60,8 @@ theorem integral_heatKernel_mul_heatAverage_apply {g : Vec d → Vec d} (hgm : M
   have hR : ∀ w : Vec d, ∫ z, heatKernel (0 : Vec d) A z * heatKernel z σ w =
       heatKernel 0 (Real.sqrt (A ^ 2 + σ ^ 2)) w :=
     fun w => integral_heatKernel_mul_heatKernel hA hσ 0 w
-  have hRi : ∀ w : Vec d, Integrable (fun z => heatKernel (0 : Vec d) A z * heatKernel z σ w) := fun w => by
+  have hRi : ∀ w : Vec d,
+      Integrable (fun z => heatKernel (0 : Vec d) A z * heatKernel z σ w) := fun w => by
     refine Integrable.of_integral_ne_zero ?_
     rw [hR w]
     exact (heatKernel_pos 0 (Real.sqrt_pos.mpr (by positivity)) w).ne'
@@ -161,7 +162,8 @@ theorem heatKernel_le_of_mem_Icc (u : Vec d) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s 
 convergence. -/
 theorem tendsto_integral_abs_heatKernel_sub {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {α t : ι → ℝ}
-    (hα : ∀ᶠ i in l, 0 < α i) (ht : ∀ i, 0 ≤ t i) (hlim : Tendsto (fun i => t i / α i ^ 2) l (𝓝 0)) :
+    (hα : ∀ᶠ i in l, 0 < α i) (ht : ∀ i, 0 ≤ t i)
+    (hlim : Tendsto (fun i => t i / α i ^ 2) l (𝓝 0)) :
     Tendsto (fun i => ∫ z, |heatKernel (0 : Vec d) (α i) z -
       heatKernel 0 (Real.sqrt (α i ^ 2 + t i)) z|) l (𝓝 0) := by
   set q : ι → ℝ := fun i => t i / α i ^ 2 with hqdef
@@ -202,7 +204,8 @@ theorem tendsto_integral_abs_heatKernel_sub {ι : Type*} {l : Filter ι} [l.IsCo
     (integrable_heatKernel 0 one_pos).add
       ((integrable_exp_neg_euclideanSq_div_gt (by norm_num : (0 : ℝ) < 16)).const_mul _)
   have hs : Tendsto (fun i => Real.sqrt (1 + q i)) l (𝓝 1) := by
-    have hc : Continuous (fun x : ℝ => Real.sqrt (1 + x)) := (continuous_const.add continuous_id).sqrt
+    have hc : Continuous (fun x : ℝ => Real.sqrt (1 + x)) :=
+      (continuous_const.add continuous_id).sqrt
     have h := (hc.tendsto 0).comp hlim
     simpa [Function.comp_def, hqdef] using h
   have hle3 : ∀ᶠ i in l, q i ≤ 3 := hlim.eventually (ge_mem_nhds (by norm_num))

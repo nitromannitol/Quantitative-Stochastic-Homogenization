@@ -742,7 +742,8 @@ theorem HasGaussianTail.exists_euclideanNorm_le_lemma536Weight :
     rw [hsq, htdef]
     have : (1 + euclideanNorm x) ^ 2 ≤ 2 + 2 * euclideanNorm x ^ 2 := by
       nlinarith [sq_nonneg (euclideanNorm x - 1)]
-    have e : 1 / (4 * C₀) + euclideanNorm x ^ 2 / C₀ = (2 + 8 * euclideanNorm x ^ 2) / (8 * C₀) := by
+    have e : 1 / (4 * C₀) + euclideanNorm x ^ 2 / C₀ =
+        (2 + 8 * euclideanNorm x ^ 2) / (8 * C₀) := by
       field_simp
       ring
     have h : (1 + euclideanNorm x) ^ 2 / (8 * C₀) ≤ (2 + 8 * euclideanNorm x ^ 2) / (8 * C₀) :=

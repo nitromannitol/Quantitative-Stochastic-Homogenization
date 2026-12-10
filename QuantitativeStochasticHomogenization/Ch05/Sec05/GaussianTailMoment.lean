@@ -28,7 +28,7 @@ variable {d : ℕ}
 theorem euclideanNorm_sq_eq_gt (v : Vec d) : euclideanNorm v ^ 2 = euclideanSq v :=
   Real.sq_sqrt (euclideanSq_nonneg_gt v)
 
-theorem euclideanNorm_add_le_gt (x y : Vec d) :
+private theorem euclideanNorm_add_le_gt (x y : Vec d) :
     euclideanNorm (x + y) ≤ euclideanNorm x + euclideanNorm y :=
   PDE.vecEuclideanNorm_add_le x y
 

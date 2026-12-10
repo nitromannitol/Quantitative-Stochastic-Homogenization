@@ -655,13 +655,13 @@ theorem lemma536Kappa_one_pos (hd : 0 < d) : 0 < lemma536Kappa d 1 := by
 
 /-- **Theorem 5.32, (5.137) jointly with (5.77)-(5.78), for test fields of mean zero with Gaussian
 tails, from Lemma 5.35, given the reduction (5.137) ⇐ (5.138)** (`hsub`; used for `F_m`,
-AKM 15134-15137). The proof is that of the `C_c^∞` case below (Filled gap (AKM 15134-15137,
-'elementary to verify'): the arguments for `F_m = F − Φ_m∫F`, verified by linearity: the compactly
-supported part by the `C_c^∞` chain, the heat-kernel part by Theorem 4.1-type bounds).
-For the `C_c^∞` case: (`theorem_5_32_testFunctions` of `drafts/ch5-516-525-526-532-statements.lean:247` with
-the extra hypothesis `∫ F_j = 0`): for `F_j ∈ C_c^∞(ℝᵈ; ℝᵈ)` of mean zero and `G_j = P_ā F_j`,
-the vector of the left sides of (5.77), (5.78) and (5.137) converges in law to
-`(W(f ⊗ c(p, q)), W(Φ ⊗ c(p, q)), -W(L_{e_j} G_j))`.
+AKM 15134-15137). (Filled gap (AKM 15134-15137, 'elementary to verify'): the arguments for
+`F_m = F − Φ_m∫F`, verified by linearity: the compactly supported part by the `C_c^∞` chain, the
+heat-kernel part by Theorem 4.1-type bounds.)
+Statement: for `F_j` with Gaussian tails (`HasGaussianTail`) and of mean zero (`∫ F_j = 0`), for
+which `corr(F_j) − sm(F_j) → 0` in probability for every `|e'| < 1` (`hsub`, the reduction
+(5.137) ⇐ (5.138)), and `G_j = P_ā F_j`, the vector of the left sides of (5.77), (5.78) and
+(5.137) converges in law to `(W(f ⊗ c(p, q)), W(Φ ⊗ c(p, q)), -W(L_{e_j} G_j))`.
 
 Proof (AKM 15041-15124): `η' = max(η'_{5.35}, d/(d + 2κ))`. With `h_j = u^ā_{F_j}`, `∇h_j = G_j`
 almost everywhere (`isHelmholtzProjection_gradient_constantCoefficientPotential`,
