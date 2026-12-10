@@ -28,8 +28,8 @@ theorem radius_rpow {θ r₀ : ℝ} (hθ0 : 0 < θ) (hr₀ : 0 < r₀) (γ : ℝ
   ring
 
 /-- The filled step of (3.57): iterating `E_j ≤ l E_{j+1} + a_{j+1}` upward, with `0 ≤ l < 1`, `E`
-bounded above and `a ≥ 0` summable, gives `E_m ≤ Σ_{i ≥ 0} l^i a_{m+1+i}` (the bound `l^n E_{m+n} → 0`
-uses only that `E` is bounded). -/
+bounded above and `a ≥ 0` summable, gives `E_m ≤ Σ_{i ≥ 0} l^i a_{m+1+i}` (the bound
+`l^n E_{m+n} → 0` uses only that `E` is bounded). -/
 theorem le_tsum_of_le_mul_succ_add {E a : ℕ → ℝ} {l B : ℝ} (hl0 : 0 ≤ l) (hl1 : l < 1)
     (hEB : ∀ j, E j ≤ B) (ha0 : ∀ j, 0 ≤ a j) (ha : Summable a)
     (h : ∀ j, E j ≤ l * E (j + 1) + a (j + 1)) (m : ℕ) :
@@ -238,28 +238,20 @@ theorem iteration_356_360 {E a b aq t : ℕ → ℝ} {c C B T : ℝ}
     linarith
   nlinarith
 
-/-- **(3.64)–(3.69)**, on sequences: Step 3 of the proof of (3.47). Along `r_m = r₀ θ^{-m}`, with
-`x_h(j) = ‖(π_h - π_{h-1}) p_j‖_{L̲²(B_{r_j})}` (`h ≤ k`), `Ẽ_k(r_j) = Et j`,
-`ω_h(m) = Σ_{j ≥ m} θ^{(k+1+δ)(j-m)} x_h(j)` and `ω(m) = Σ_{h ≤ k} ω_h(m)`: from (3.64)
-`Ẽ_k(r_m) ≤ C₁ r_m^{-(k+δ)} ω(m)` and, by (3.62) and (3.63), `θ^h x_h(j+1) ≤ x_h(j) + C₂ r_j^k
-(Ẽ_k(r_j) + Ẽ_k(r_{j+1}))`, one gets (3.65) `θ^{k+1+δ} ω(m+1) ≤ ω(m)`, (3.66)
-`ω_h(m+1) ≤ θ^{-h} ω_h(m) + C₃ r_m^{-δ} ω(m)`, and, under the smallness `(k+1) C₃ r₀^{-δ} ≤ 1` of
-the
-choice of `H`, (3.67) `ω(m+1) ≤ (θ^{-k} + θ^{δm}) ω(m)`, (3.68) `sup_m r_m^{-k} ω(m) < ∞` and (3.69)
-`sup_m r_m^{δ-k} x_h(m) < ∞` for `h < k`. Output: `Ẽ_k(r_m) ≤ K r_m^{-δ}` (by (3.64) and (3.68)) and
-`x_h(m) ≤ K r_m^{k-δ}` for `h < k`. -/
-theorem iteration_361_369 {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C1 C2 B : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
-    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hr₀ : 0 < r₀) (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2)
-    {x : ℕ → ℕ → ℝ} {Et : ℕ → ℝ} (hx0 : ∀ h j, 0 ≤ x h j)
-    (hxB : ∀ h j, x h j ≤ B * (r₀ / θ ^ j) ^ ((k : ℝ) + 1)) (hEt0 : ∀ j, 0 ≤ Et j)
-    (h364 : ∀ j, Et j ≤ C1 * (r₀ / θ ^ j) ^ (-((k : ℝ) + δ)) *
-      ∑ h ∈ Finset.range (k + 1), ∑' i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h (j + i))
-    (hw : ∀ h ∈ Finset.range (k + 1), ∀ j, θ ^ h * x h (j + 1) ≤
-      x h j + C2 * (r₀ / θ ^ j) ^ (k : ℝ) * (Et j + Et (j + 1)))
-    (hsmall : ((k : ℝ) + 1) * (θ ^ (-(k : ℝ)) * C1 * C2 * (1 + θ⁻¹) / (1 - θ ^ δ)) *
-      r₀ ^ (-δ) ≤ 1) :
-    ∃ K, 0 ≤ K ∧ ∀ m, Et m ≤ K * (r₀ / θ ^ m) ^ (-δ) ∧
-      ∀ h < k, x h m ≤ K * (r₀ / θ ^ m) ^ ((k : ℝ) - δ) := by
+/-- **(3.65)**, on sequences: with `γ = θ^{k+1+δ}` and `x_h(j) ≤ B r_j^{k+1}` along
+`r_j = r₀ θ^{-j}`, the sums `ω_h(m) = Σ_{i ≥ 0} γ^i x_h(m+i)` converge,
+`ω_h(m) = x_h(m) + γ ω_h(m+1)` (so `x_h(m) ≤ ω_h(m)`), and `ω(m) = Σ_{h ≤ k} ω_h(m)` satisfies
+(3.65) `γ ω(m+1) ≤ ω(m)`, iterated: `γ^i ω(m+i) ≤ ω(m)`. -/
+theorem iteration_365 {k : ℕ} {θ δ r₀ B : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hδ0 : 0 < δ)
+    (hr₀ : 0 < r₀) {x : ℕ → ℕ → ℝ} (hx0 : ∀ h j, 0 ≤ x h j)
+    (hxB : ∀ h j, x h j ≤ B * (r₀ / θ ^ j) ^ ((k : ℝ) + 1)) :
+    (∀ h m, Summable fun i => (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h (m + i)) ∧
+    (∀ h m, ∑' i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h (m + i) = x h m +
+      θ ^ ((k : ℝ) + 1 + δ) * ∑' i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h (m + 1 + i)) ∧
+    (∀ h m, x h m ≤ ∑' i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h (m + i)) ∧
+    ∀ m i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i *
+        ∑ h ∈ Finset.range (k + 1), ∑' j, (θ ^ ((k : ℝ) + 1 + δ)) ^ j * x h (m + i + j) ≤
+      ∑ h ∈ Finset.range (k + 1), ∑' j, (θ ^ ((k : ℝ) + 1 + δ)) ^ j * x h (m + j) := by
   set R : ℕ → ℝ := fun m => r₀ / θ ^ m with hRdef
   have hR : ∀ m, 0 < R m := fun m => div_pos hr₀ (pow_pos hθ0 m)
   have hRadd : ∀ m i, R (m + i) = R m / θ ^ i := fun m i => by
@@ -269,7 +261,6 @@ theorem iteration_361_369 {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C1 C2 B : ℝ} (h
   set γ := θ ^ ((k : ℝ) + 1 + δ) with hγ
   set τ := θ ^ δ with hτ
   have hγ0 : 0 < γ := Real.rpow_pos_of_pos hθ0 _
-  have hγ1 : γ < 1 := Real.rpow_lt_one hθ0.le hθ1 (by positivity)
   have hτ0 : 0 < τ := Real.rpow_pos_of_pos hθ0 _
   have hτ1 : τ < 1 := Real.rpow_lt_one hθ0.le hθ1 hδ0
   have hγτ : γ * θ ^ (-((k : ℝ) + 1)) = τ := by
@@ -299,7 +290,6 @@ theorem iteration_361_369 {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C1 C2 B : ℝ} (h
   have hxle : ∀ h m, x h m ≤ ωh h m := fun h m => by
     rw [hrec h m]; have := mul_nonneg hγ0.le (hωh0 h (m + 1)); linarith
   set ω : ℕ → ℝ := fun m => ∑ h ∈ Finset.range (k + 1), ωh h m with hω
-  have hω0 : ∀ m, 0 ≤ ω m := fun m => Finset.sum_nonneg fun h _ => hωh0 h m
   have h365 : ∀ m, γ * ω (m + 1) ≤ ω m := fun m => by
     simp only [hω]
     rw [Finset.mul_sum]
@@ -313,19 +303,49 @@ theorem iteration_361_369 {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C1 C2 B : ℝ} (h
       have h1 := mul_le_mul_of_nonneg_left (h365 (m + i)) (pow_nonneg hγ0.le i)
       rw [show m + (i + 1) = m + i + 1 by omega, pow_succ]
       nlinarith
-  -- (3.66)
+  exact ⟨hsum, hrec, hxle, h365i⟩
+
+/-- **(3.66)**, on sequences: in the setting of `iteration_361_369`, from (3.64), (3.62)–(3.63)
+(`hw`) and (3.65) (`iteration_365`),
+`ω_h(m+1) ≤ θ^{-h} ω_h(m) + C₃ r_m^{-δ} ω(m)` with `C₃ = θ^{-k} C₁ C₂ (1 + θ^{-1}) / (1 - θ^δ)`. -/
+theorem iteration_366 {k : ℕ} {θ δ r₀ C1 C2 B : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (hδ0 : 0 < δ) (hr₀ : 0 < r₀) (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2)
+    {x : ℕ → ℕ → ℝ} {Et : ℕ → ℝ} (hx0 : ∀ h j, 0 ≤ x h j)
+    (hxB : ∀ h j, x h j ≤ B * (r₀ / θ ^ j) ^ ((k : ℝ) + 1)) (hEt0 : ∀ j, 0 ≤ Et j)
+    (h364 : ∀ j, Et j ≤ C1 * (r₀ / θ ^ j) ^ (-((k : ℝ) + δ)) *
+      ∑ h ∈ Finset.range (k + 1), ∑' i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h (j + i))
+    (hw : ∀ h ∈ Finset.range (k + 1), ∀ j, θ ^ h * x h (j + 1) ≤
+      x h j + C2 * (r₀ / θ ^ j) ^ (k : ℝ) * (Et j + Et (j + 1))) :
+    ∀ h ∈ Finset.range (k + 1), ∀ m,
+      ∑' i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h (m + 1 + i) ≤
+        (θ ^ h)⁻¹ * ∑' i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h (m + i) +
+        θ ^ (-(k : ℝ)) * C1 * C2 * (1 + θ⁻¹) / (1 - θ ^ δ) * (r₀ / θ ^ m) ^ (-δ) *
+          ∑ h' ∈ Finset.range (k + 1), ∑' i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h' (m + i) := by
+  obtain ⟨hsum, -, -, h365i'⟩ := iteration_365 (k := k) hθ0 hθ1 hδ0 hr₀ hx0 hxB
+  set R : ℕ → ℝ := fun m => r₀ / θ ^ m with hRdef
+  have hR : ∀ m, 0 < R m := fun m => div_pos hr₀ (pow_pos hθ0 m)
+  have hRadd : ∀ m i, R (m + i) = R m / θ ^ i := fun m i => by
+    simp only [hRdef]; rw [pow_add, div_div]
+  have hRs : ∀ (s : ℝ) m i, R (m + i) ^ s = R m ^ s * (θ ^ (-s)) ^ i := fun s m i => by
+    rw [hRadd]; exact radius_rpow hθ0 (hR m) s i
+  set γ := θ ^ ((k : ℝ) + 1 + δ) with hγ
+  set τ := θ ^ δ with hτ
+  have hγ0 : 0 < γ := Real.rpow_pos_of_pos hθ0 _
+  have hτ0 : 0 < τ := Real.rpow_pos_of_pos hθ0 _
+  have hτ1 : τ < 1 := Real.rpow_lt_one hθ0.le hθ1 hδ0
+  set ωh : ℕ → ℕ → ℝ := fun h m => ∑' i, γ ^ i * x h (m + i) with hωh
+  have hωh0 : ∀ h m, 0 ≤ ωh h m := fun h m =>
+    tsum_nonneg fun i => mul_nonneg (pow_nonneg hγ0.le i) (hx0 _ _)
+  set ω : ℕ → ℝ := fun m => ∑ h ∈ Finset.range (k + 1), ωh h m with hω
+  have hω0 : ∀ m, 0 ≤ ω m := fun m => Finset.sum_nonneg fun h _ => hωh0 h m
+  have h365i : ∀ m i, γ ^ i * ω (m + i) ≤ ω m := h365i'
   set C3 := θ ^ (-(k : ℝ)) * C1 * C2 * (1 + θ⁻¹) / (1 - θ ^ δ) with hC3
   have hθk : ∀ h ∈ Finset.range (k + 1), (θ ^ h)⁻¹ ≤ θ ^ (-(k : ℝ)) := fun h hh => by
     rw [← Real.rpow_natCast, ← Real.rpow_neg hθ0.le]
     exact Real.rpow_le_rpow_of_exponent_ge hθ0 hθ1.le
       (by have := Finset.mem_range.1 hh; have : (h : ℝ) ≤ k := by exact_mod_cast (by omega : h ≤ k)
           linarith)
-  have hθk1 : 1 ≤ θ ^ (-(k : ℝ)) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hθ0 hθ1.le (by simp)
   have h1τ : 0 < 1 - τ := by linarith
-  have hC30 : 0 ≤ C3 := by
-    rw [hC3]
-    exact div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by linarith) hC1) hC2)
-      (by have := inv_pos.2 hθ0; linarith)) h1τ.le
   have h366 : ∀ h ∈ Finset.range (k + 1), ∀ m,
       ωh h (m + 1) ≤ (θ ^ h)⁻¹ * ωh h m + C3 * R m ^ (-δ) * ω m := by
     intro h hh m
@@ -420,6 +440,34 @@ theorem iteration_361_369 {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C1 C2 B : ℝ} (h
             mul_le_mul_of_nonneg_right (hθk h hh) hX0
         _ = _ := by rw [hC3, hτ]; field_simp
     nlinarith
+  exact h366
+
+/-- **(3.67)–(3.68)**, on sequences: from (3.66) for nonnegative `ω_h` with
+`ω(m) = Σ_{h ≤ k} ω_h(m)`, and the smallness `(k+1) C₃ r₀^{-δ} ≤ 1` of the choice of `H`,
+(3.67) `ω(m+1) ≤ (θ^{-k} + θ^{δm}) ω(m)`, so the product is at most `e^{1/(1-θ^δ)} θ^{-km}`
+and (3.68) `r_m^{-k} ω(m) ≤ r₀^{-k} e^{1/(1-θ^δ)} ω(0)` along `r_m = r₀ θ^{-m}`. -/
+theorem iteration_367_368 {k : ℕ} {θ δ r₀ C3 : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hδ0 : 0 < δ)
+    (hr₀ : 0 < r₀) {ωh : ℕ → ℕ → ℝ} (hωh0 : ∀ h m, 0 ≤ ωh h m)
+    (h366' : ∀ h ∈ Finset.range (k + 1), ∀ m, ωh h (m + 1) ≤ (θ ^ h)⁻¹ * ωh h m +
+      C3 * (r₀ / θ ^ m) ^ (-δ) * ∑ h' ∈ Finset.range (k + 1), ωh h' m)
+    (hsmall : ((k : ℝ) + 1) * C3 * r₀ ^ (-δ) ≤ 1) :
+    ∀ m, (r₀ / θ ^ m) ^ (-(k : ℝ)) * ∑ h ∈ Finset.range (k + 1), ωh h m ≤
+      r₀ ^ (-(k : ℝ)) * Real.exp (1 / (1 - θ ^ δ)) * ∑ h ∈ Finset.range (k + 1), ωh h 0 := by
+  set R : ℕ → ℝ := fun m => r₀ / θ ^ m with hRdef
+  have hR : ∀ m, 0 < R m := fun m => div_pos hr₀ (pow_pos hθ0 m)
+  set τ := θ ^ δ with hτ
+  have hτ0 : 0 < τ := Real.rpow_pos_of_pos hθ0 _
+  have hτ1 : τ < 1 := Real.rpow_lt_one hθ0.le hθ1 hδ0
+  set ω : ℕ → ℝ := fun m => ∑ h ∈ Finset.range (k + 1), ωh h m with hω
+  have hω0 : ∀ m, 0 ≤ ω m := fun m => Finset.sum_nonneg fun h _ => hωh0 h m
+  have h366 : ∀ h ∈ Finset.range (k + 1), ∀ m,
+      ωh h (m + 1) ≤ (θ ^ h)⁻¹ * ωh h m + C3 * R m ^ (-δ) * ω m := h366'
+  have hθk : ∀ h ∈ Finset.range (k + 1), (θ ^ h)⁻¹ ≤ θ ^ (-(k : ℝ)) := fun h hh => by
+    rw [← Real.rpow_natCast, ← Real.rpow_neg hθ0.le]
+    exact Real.rpow_le_rpow_of_exponent_ge hθ0 hθ1.le
+      (by have := Finset.mem_range.1 hh; have : (h : ℝ) ≤ k := by exact_mod_cast (by omega : h ≤ k)
+          linarith)
+  have hθk1 : 1 ≤ θ ^ (-(k : ℝ)) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hθ0 hθ1.le (by simp)
   -- (3.67)
   have hRδ : ∀ m, R m ^ (-δ) = r₀ ^ (-δ) * τ ^ m := fun m => by
     simpa [hRdef, neg_neg] using radius_rpow hθ0 hr₀ (-δ) m
@@ -486,6 +534,30 @@ theorem iteration_361_369 {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C1 C2 B : ℝ} (h
           exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp
             (by have := Real.rpow_nonneg hr₀.le (-(k : ℝ)); linarith)) (hω0 0)
       _ = S := by rw [hS]; ring
+  exact h368
+
+/-- **(3.69)**, on sequences: from (3.66) for nonnegative `ω_h` (`h < k`) and (3.68)
+`r_m^{-k} ω(m) ≤ S`, `r_m^{δ-k} ω_h(m) ≤ r₀^{δ-k} ω_h(0) + C₃ S / (1 - θ^{1-δ})`
+along `r_m = r₀ θ^{-m}`. -/
+theorem iteration_369 {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C3 S : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (hδ1 : δ < 1) (hr₀ : 0 < r₀) (hC30 : 0 ≤ C3) (hS0 : 0 ≤ S)
+    {ωh : ℕ → ℕ → ℝ} (hωh0 : ∀ h m, 0 ≤ ωh h m)
+    (h366' : ∀ h ∈ Finset.range (k + 1), ∀ m, ωh h (m + 1) ≤ (θ ^ h)⁻¹ * ωh h m +
+      C3 * (r₀ / θ ^ m) ^ (-δ) * ∑ h' ∈ Finset.range (k + 1), ωh h' m)
+    (h368' : ∀ m, (r₀ / θ ^ m) ^ (-(k : ℝ)) * ∑ h ∈ Finset.range (k + 1), ωh h m ≤ S) :
+    ∀ h < k, ∀ m, (r₀ / θ ^ m) ^ (δ - k) * ωh h m ≤
+      r₀ ^ (δ - k) * ωh h 0 + C3 * S / (1 - θ ^ (1 - δ)) := by
+  set R : ℕ → ℝ := fun m => r₀ / θ ^ m with hRdef
+  have hR : ∀ m, 0 < R m := fun m => div_pos hr₀ (pow_pos hθ0 m)
+  have hRadd : ∀ m i, R (m + i) = R m / θ ^ i := fun m i => by
+    simp only [hRdef]; rw [pow_add, div_div]
+  have hRs : ∀ (s : ℝ) m i, R (m + i) ^ s = R m ^ s * (θ ^ (-s)) ^ i := fun s m i => by
+    rw [hRadd]; exact radius_rpow hθ0 (hR m) s i
+  set ω : ℕ → ℝ := fun m => ∑ h ∈ Finset.range (k + 1), ωh h m with hω
+  have hω0 : ∀ m, 0 ≤ ω m := fun m => Finset.sum_nonneg fun h _ => hωh0 h m
+  have h366 : ∀ h ∈ Finset.range (k + 1), ∀ m,
+      ωh h (m + 1) ≤ (θ ^ h)⁻¹ * ωh h m + C3 * R m ^ (-δ) * ω m := h366'
+  have h368 : ∀ m, R m ^ (-(k : ℝ)) * ω m ≤ S := h368'
   -- (3.69)
   set ρ := θ ^ (1 - δ) with hρ
   have hρ0 : 0 ≤ ρ := Real.rpow_nonneg hθ0.le _
@@ -540,6 +612,68 @@ theorem iteration_361_369 {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C1 C2 B : ℝ} (h
         linarith
       have h6 := mul_le_mul_of_nonneg_left ih hρ0
       linarith
+  exact h369
+
+/-- **(3.64)–(3.69)**, on sequences: Step 3 of the proof of (3.47). Along `r_m = r₀ θ^{-m}`, with
+`x_h(j) = ‖(π_h - π_{h-1}) p_j‖_{L̲²(B_{r_j})}` (`h ≤ k`), `Ẽ_k(r_j) = Et j`,
+`ω_h(m) = Σ_{j ≥ m} θ^{(k+1+δ)(j-m)} x_h(j)` and `ω(m) = Σ_{h ≤ k} ω_h(m)`: from (3.64)
+`Ẽ_k(r_m) ≤ C₁ r_m^{-(k+δ)} ω(m)` and, by (3.62) and (3.63), `θ^h x_h(j+1) ≤ x_h(j) + C₂ r_j^k
+(Ẽ_k(r_j) + Ẽ_k(r_{j+1}))`, one gets (3.65) `θ^{k+1+δ} ω(m+1) ≤ ω(m)` (`iteration_365`), (3.66)
+`ω_h(m+1) ≤ θ^{-h} ω_h(m) + C₃ r_m^{-δ} ω(m)` (`iteration_366`), and, under the smallness
+`(k+1) C₃ r₀^{-δ} ≤ 1` of the choice of `H`, (3.67) `ω(m+1) ≤ (θ^{-k} + θ^{δm}) ω(m)`, (3.68)
+`sup_m r_m^{-k} ω(m) < ∞` (`iteration_367_368`) and (3.69) `sup_m r_m^{δ-k} x_h(m) < ∞` for `h < k`
+(`iteration_369`). Output: `Ẽ_k(r_m) ≤ K r_m^{-δ}` (by (3.64) and (3.68)) and
+`x_h(m) ≤ K r_m^{k-δ}` for `h < k`. -/
+theorem iteration_361_369 {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C1 C2 B : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hr₀ : 0 < r₀) (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2)
+    {x : ℕ → ℕ → ℝ} {Et : ℕ → ℝ} (hx0 : ∀ h j, 0 ≤ x h j)
+    (hxB : ∀ h j, x h j ≤ B * (r₀ / θ ^ j) ^ ((k : ℝ) + 1)) (hEt0 : ∀ j, 0 ≤ Et j)
+    (h364 : ∀ j, Et j ≤ C1 * (r₀ / θ ^ j) ^ (-((k : ℝ) + δ)) *
+      ∑ h ∈ Finset.range (k + 1), ∑' i, (θ ^ ((k : ℝ) + 1 + δ)) ^ i * x h (j + i))
+    (hw : ∀ h ∈ Finset.range (k + 1), ∀ j, θ ^ h * x h (j + 1) ≤
+      x h j + C2 * (r₀ / θ ^ j) ^ (k : ℝ) * (Et j + Et (j + 1)))
+    (hsmall : ((k : ℝ) + 1) * (θ ^ (-(k : ℝ)) * C1 * C2 * (1 + θ⁻¹) / (1 - θ ^ δ)) *
+      r₀ ^ (-δ) ≤ 1) :
+    ∃ K, 0 ≤ K ∧ ∀ m, Et m ≤ K * (r₀ / θ ^ m) ^ (-δ) ∧
+      ∀ h < k, x h m ≤ K * (r₀ / θ ^ m) ^ ((k : ℝ) - δ) := by
+  set R : ℕ → ℝ := fun m => r₀ / θ ^ m with hRdef
+  have hR : ∀ m, 0 < R m := fun m => div_pos hr₀ (pow_pos hθ0 m)
+  set R : ℕ → ℝ := fun m => r₀ / θ ^ m with hRdef
+  have hR : ∀ m, 0 < R m := fun m => div_pos hr₀ (pow_pos hθ0 m)
+  set γ := θ ^ ((k : ℝ) + 1 + δ) with hγ
+  set τ := θ ^ δ with hτ
+  have hγ0 : 0 < γ := Real.rpow_pos_of_pos hθ0 _
+  have hτ1 : τ < 1 := Real.rpow_lt_one hθ0.le hθ1 hδ0
+  -- the sums `ω_h(m)`, (3.65)
+  set ωh : ℕ → ℕ → ℝ := fun h m => ∑' i, γ ^ i * x h (m + i) with hωh
+  have hωh0 : ∀ h m, 0 ≤ ωh h m := fun h m =>
+    tsum_nonneg fun i => mul_nonneg (pow_nonneg hγ0.le i) (hx0 _ _)
+  have hxle : ∀ h m, x h m ≤ ωh h m := (iteration_365 hθ0 hθ1 hδ0 hr₀ hx0 hxB).2.2.1
+  set ω : ℕ → ℝ := fun m => ∑ h ∈ Finset.range (k + 1), ωh h m with hω
+  have hω0 : ∀ m, 0 ≤ ω m := fun m => Finset.sum_nonneg fun h _ => hωh0 h m
+  -- (3.66)
+  set C3 := θ ^ (-(k : ℝ)) * C1 * C2 * (1 + θ⁻¹) / (1 - θ ^ δ) with hC3
+  have hθk1 : 1 ≤ θ ^ (-(k : ℝ)) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hθ0 hθ1.le (by simp)
+  have h1τ : 0 < 1 - τ := by linarith
+  have hC30 : 0 ≤ C3 := by
+    rw [hC3]
+    exact div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by linarith) hC1) hC2)
+      (by have := inv_pos.2 hθ0; linarith)) h1τ.le
+  have h366 : ∀ h ∈ Finset.range (k + 1), ∀ m,
+      ωh h (m + 1) ≤ (θ ^ h)⁻¹ * ωh h m + C3 * R m ^ (-δ) * ω m :=
+    iteration_366 hθ0 hθ1 hδ0 hr₀ hC1 hC2 hx0 hxB hEt0 h364 hw
+  -- (3.67)–(3.68)
+  set S := r₀ ^ (-(k : ℝ)) * Real.exp (1 / (1 - τ)) * ω 0 with hS
+  have hS0 : 0 ≤ S :=
+    mul_nonneg (mul_nonneg (Real.rpow_nonneg hr₀.le _) (Real.exp_pos _).le) (hω0 0)
+  have h368 : ∀ m, R m ^ (-(k : ℝ)) * ω m ≤ S :=
+    iteration_367_368 hθ0 hθ1 hδ0 hr₀ hωh0 h366 hsmall
+  -- (3.69)
+  set ρ := θ ^ (1 - δ) with hρ
+  have hρ1 : ρ < 1 := Real.rpow_lt_one hθ0.le hθ1 (by linarith)
+  have h369 : ∀ h < k, ∀ m, R m ^ (δ - k) * ωh h m ≤
+      r₀ ^ (δ - k) * ωh h 0 + C3 * S / (1 - ρ) :=
+    iteration_369 hk hθ0 hθ1 hδ1 hr₀ hC30 hS0 hωh0 h366 h368
   -- the constant
   set Y := ∑ h ∈ Finset.range k, r₀ ^ (δ - k) * ωh h 0 with hY
   have hY0 : 0 ≤ Y := Finset.sum_nonneg fun h _ =>
