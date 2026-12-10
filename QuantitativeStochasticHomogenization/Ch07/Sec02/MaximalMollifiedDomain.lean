@@ -589,9 +589,14 @@ theorem exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_volume_ball_inter
 `|B_s(y) ∩ U| ≥ c min(s, 1)^d` holds at every `y ∈ U`
 (`exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzDomain`). With `f = 1_U |F|²` and
 `q = p/2`, `p > 2`, this bounds the term `‖M_ρ(1_U |F|²)‖_{L̲^{p/2}(U)}` of the global form of
-Theorem 7.7 by `‖ζ_ρ ∗ 1_U |F|²‖_{L̲^{p/2}(U)}`. -/
-theorem exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_isLipschitzDomain
-    {U : Set (Vec d)} (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {q : ℝ}
+Theorem 7.7 by `‖ζ_ρ ∗ 1_U |F|²‖_{L̲^{p/2}(U)}`.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is
+`exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_isLipschitzDomain`. -/
+theorem exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_isLipschitzOpenSet
+    {U : Set (Vec d)} (hU : IsCkAlphaOpenSet 0 1 U) (hne : U.Nonempty)
+    (hUb : Bornology.IsBounded U) {q : ℝ}
     (hq : 1 < q) :
     ∃ C : ℝ, 0 < C ∧ ∀ (ρ f : Vec d → ℝ), (∀ x, 0 < ρ x) →
       (∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) → (∀ y, 0 ≤ f y) →
@@ -600,11 +605,11 @@ theorem exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_isLipschitzDomain
         ENNReal.ofReal C * normalizedLqNorm U q
           (fun x => ENNReal.ofReal (variableMollifierConv ρ f x)) := by
   obtain ⟨c, hc, hlow⟩ :=
-    exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzDomain hU hUb one_pos
+    exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzOpenSet hU hUb one_pos
   have hlow' : ∀ y ∈ U, ∀ s : ℝ, 0 < s →
       ENNReal.ofReal (c * min s 1 ^ d) ≤ volume (ball y s ∩ U) :=
     fun y hy s hs => hlow y (subset_closure hy) s hs
-  obtain ⟨x₀, hx₀⟩ := hU.2.1.nonempty
+  obtain ⟨x₀, hx₀⟩ := hne
   have hS0 : volume U ≠ 0 := by
     refine (lt_of_lt_of_le ?_ ((hlow' x₀ hx₀ 1 one_pos).trans
       (measure_mono Set.inter_subset_right))).ne'
@@ -612,5 +617,19 @@ theorem exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_isLipschitzDomain
     exact ENNReal.ofReal_pos.2 hc
   exact exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_volume_ball_inter_ge
     hU.1.measurableSet hS0 hUb.measure_lt_top.ne hc hlow' hq
+
+/-- `exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_isLipschitzOpenSet` for a Lipschitz
+domain (Definition B.1). -/
+theorem exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_isLipschitzDomain
+    {U : Set (Vec d)} (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {q : ℝ}
+    (hq : 1 < q) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (ρ f : Vec d → ℝ), (∀ x, 0 < ρ x) →
+      (∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) → (∀ y, 0 ≤ f y) →
+      (∀ y, y ∉ U → f y = 0) → Integrable f →
+      normalizedLqNorm U q (coarsenedMaximalFunction ρ f) ≤
+        ENNReal.ofReal C * normalizedLqNorm U q
+          (fun x => ENNReal.ofReal (variableMollifierConv ρ f x)) :=
+  exists_normalizedLqNorm_coarsenedMaximalFunction_le_of_isLipschitzOpenSet
+      (IsCkAlphaDomain.isCkAlphaOpenSet hU) hU.2.1.nonempty hUb hq
 
 end QSH
