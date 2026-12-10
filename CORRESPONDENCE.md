@@ -3896,18 +3896,27 @@ side is $O(L^{-2})$.
 
 ## Proposition 5.21, Step 1, (5.54) (`Ch05/Sec02/Proposition521Increment.lean`)
 
-- Proposition 5.21 Step 1: difference of form (qa-275c); erratum (mesh misprint). (5.54) (AKM 13389-13399) is
+- Proposition 5.21 Step 1: difference of form (qa-275c); erratum E-5.21-mesh (mesh misprint, approved lc-coord 04:55Z). (5.54) (AKM 13389-13399) is
   `exists_abs_cutoffGradientField_cutoffHeat_sub_le`, with the `C^N` norm, `N = ⌊α⌋ + 2`, in place of `W^{d,1}`
   (FORM checked lc-chk3 2026-12-09T23:34Z, FORCED: the bound `‖χ₄P_ā h‖_{W^{α,1}} ≤ C‖h‖_{W^{d,1}}` needs `L^p`
   Calderón-Zygmund theory, not in the library): `|W(χ₄P_ā(χ[Φ(t,·−y) − Φ(t,·−x)]e_j))| ≤ C X t^{−(d+N+1)/2}|x − y|`; the mesh
-  is then `t^M ℤ^d`, `M = ⌈(d+N+1)/2⌉`. The printed mesh `t^{−d}ℤ^d` (13404) is read `t^d ℤ^d` (mesh misprint; ruling of
-  lc-coord asked).
+  is then `t^M ℤ^d`, `M = ⌈(d+N+1)/2⌉`. The printed mesh `t^{−d}ℤ^d` (13404) is read `t^d ℤ^d` (erratum E-5.21-mesh, approved
+  lc-coord 04:55Z).
 - Filled gap: the majorant `X` on the closed Euclidean ball `B̄₈ ⊇ supp χ₄` ("by Proposition 5.14") is a hypothesis of the
   lemma (`|W(f)| ≤ X‖f‖_{W^{α,1}}` for tests supported in `B̄₈`); its passage from the unit-ball majorant of Exercise 5.20 is
   not done here. The constant depends on `d`, `α` and `ā` (uniformity in `ā`: E-5.21-U, Step 5).
 - Deterministic pieces: `exists_fractionalSeminorm_le_of_lipschitz`, `exists_smoothSobolevOneNorm_le` (the `W^{α,1}` norm by
   the `C^{⌊α⌋+1}` norm on a fixed ball), `exists_abs_heatKernelDeriv_le`, `exists_abs_foldr_cutoffHeat_sub_le` (the `C^N`
   increment of `χΦ(t, · − x)` in `x`).
+
+## Proposition 5.21, Step 1, the mesh (`Ch05/Sec02/Proposition521Mesh.lean`)
+
+- Proposition 5.21 Step 1, first display after (5.54) (AKM 13400-13405): `exists_abs_cutoffGradientField_cutoffHeat_le_mesh`,
+  the supremum over `ℝ^d` by the supremum over the mesh `t^M ℤ^d` plus `C X` (erratum E-5.21-mesh, approved lc-coord
+  04:55Z; `C^N` form of qa-275c).
+- Proposition 5.21 Step 1, second display (AKM 13406-13418, "arguing as in Step 2.a of Proposition 5.14 using (5.53)"):
+  `exists_osBound_iSup_mesh`, the maximum over `t^M ℤ^d` is `O₂(K t^{−d/4} log^{1/2}(1 + t^{−1}))` and finite almost
+  surely, by the union bound over the mesh with the Gaussian factor of (5.53) and `summable_spatialGaussian_and_tsum_le`.
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 

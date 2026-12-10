@@ -17,8 +17,8 @@ FORM (checked lc-chk3 2026-12-09T23:34Z): difference of form (lc-chk3, qa-275c).
 13389-13399) is taken with the `C^N` norm, `N = ⌊α⌋ + 2`, in place of `W^{d,1}`, because the bound
 `‖χ₄P_ā h‖_{W^{α,1}} ≤ C‖h‖_{W^{d,1}}` (`L^p` Calderón-Zygmund theory) is not in the library. The
 Lipschitz bound is then `C X t^{-(d+N+1)/2}|x - y|`, and the mesh is `t^M ℤ^d`,
-`M = ⌈(d+N+1)/2⌉`. The printed mesh `t^{-d}ℤ^d` (13404) is read `t^d ℤ^d` (erratum: mesh misprint,
-spacing `≤ t^{(d+1)/2}`, ruling asked of lc-coord); in the `C^N` form the mesh is `t^M ℤ^d`.
+`M = ⌈(d+N+1)/2⌉`. The printed mesh `t^{-d}ℤ^d` (13404) is read `t^d ℤ^d` (erratum E-5.21-mesh,
+approved lc-coord 04:55Z, spacing `≤ t^{(d+1)/2}`); in the `C^N` form the mesh is `t^M ℤ^d`.
 
 Filled gap: `X` is the majorant of Proposition 5.14 / Exercise 5.20 on the closed Euclidean ball
 `B̄₈ ⊇ supp χ₄` (the print cites Proposition 5.14 for it). Here it is a hypothesis
@@ -150,7 +150,8 @@ theorem exists_fractionalSeminorm_le_of_lipschitz (hd : 0 < d) {β : ℝ} (hβ0 
     have h2 : ∫⁻ z in S₂, ENNReal.ofReal (2 * M * euclideanNorm z ^ (-(d : ℝ) - β)) ≤
         ENNReal.ofReal (2 * M * c2) := by
       calc ∫⁻ z in S₂, ENNReal.ofReal (2 * M * euclideanNorm z ^ (-(d : ℝ) - β))
-          = ENNReal.ofReal (2 * M) * ∫⁻ z in S₂, ENNReal.ofReal (euclideanNorm z ^ (-(d : ℝ) - β)) := by
+          = ENNReal.ofReal (2 * M) *
+              ∫⁻ z in S₂, ENNReal.ofReal (euclideanNorm z ^ (-(d : ℝ) - β)) := by
             rw [← lintegral_const_mul _ (hcont.measurable.pow_const _).ennreal_ofReal]
             refine lintegral_congr fun z => ?_
             rw [ENNReal.ofReal_mul (by positivity)]
@@ -287,7 +288,8 @@ theorem exists_smoothSobolevOneNorm_le (hd : 0 < d) (α : ℝ≥0) (R : ℝ) :
     intro w hw
     have hlen : (multiIndexList w).length ≤ m + 1 := by rw [length_multiIndexList]; omega
     rw [eLpNorm_one_eq_lintegral_enorm (by
-      exact (foldr_coordinateDerivative_contDiff hf (multiIndexList w)).continuous.aestronglyMeasurable :
+      exact (foldr_coordinateDerivative_contDiff hf
+        (multiIndexList w)).continuous.aestronglyMeasurable :
         AEStronglyMeasurable (multiIndexDerivative w (f : Vec d → ℝ)) volume)]
     calc ∫⁻ x, ‖multiIndexDerivative w (f : Vec d → ℝ) x‖ₑ
         ≤ ∫⁻ x, K.indicator (fun _ => ENNReal.ofReal B) x := lintegral_mono fun x => by
@@ -333,7 +335,8 @@ theorem exists_smoothSobolevOneNorm_le (hd : 0 < d) (α : ℝ≥0) (R : ℝ) :
         · rw [show u x = 0 from hvan l x hx, abs_zero]; exact hB) hlip
     exact this.trans_eq (by ring_nf)
   have hterm1 : ∀ w : Fin d → Fin (m + 1), (if ∑ j, (w j).val ≤ m then
-      eLpNorm (multiIndexDerivative w (f : Vec d → ℝ)) 1 volume else 0) ≤ ENNReal.ofReal (c * B) := by
+      eLpNorm (multiIndexDerivative w (f : Vec d → ℝ)) 1 volume else 0) ≤
+        ENNReal.ofReal (c * B) := by
     intro w
     split_ifs with hw
     · exact (hL1 w hw).trans (ENNReal.ofReal_le_ofReal (by
