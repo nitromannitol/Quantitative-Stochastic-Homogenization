@@ -3153,7 +3153,20 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **Form.** As in Section 7.1 the statements are deterministic: a coefficient field `a`, a positive 2-Lipschitz scale `ρ`,
   the interior Lipschitz estimate above `ρ` (`LipschitzEstimateAbove`, Theorem 3.3) and its boundary version for zero
   Dirichlet data at every boundary point (`BoundaryLipschitzEstimateAbove`, (3.114) of Theorem 3.26 with `g = 0`). The
-  domains are bounded Lipschitz domains: `C^{1,γ}` enters only through the boundary estimate.
+  domain of Lemma 7.15 and Theorem 7.7 is a bounded `C^{1,γ}` domain, as printed (BATCH-715A below); the global form
+  `theorem_7_7_global_statement` is on a bounded Lipschitz domain. `C^{1,γ}` enters the proofs through the boundary estimate.
+- **BATCH-715A (lc-coord 20:02Z, 9 Dec; check `plans/coord-check-715A.md`): Lemma 7.15 and Theorem 7.7 restated, route (A).**
+  Lemma 7.15 (7.37) (AKM 18092-18107) and Theorem 7.7 (7.29) (AKM 17885-17906) correspond to the pair (statement,
+  `lemma715Domain_exists_statement`): `lemma_7_15_statement`, `theorem_7_7_maximal_statement` and `theorem_7_7_statement` hold
+  for every auxiliary set `Ũ` of the proof (`IsLemma715Domain`, 18109-18113), with constants depending on `Ũ`, and the
+  printed dependence `C(s, p, U, d, Λ)` is recovered with `Ũ` chosen by `lemma715Domain_exists_statement`
+  (`exists_isLemma715Domain`). A proof of a statement alone says nothing about a given `U` until an admissible `Ũ` is
+  exhibited. The print asserts the choice of `Ũ` without proof; its existence (with `Ũ ⊆ B_{7/8} ∩ U`) is an open
+  obligation, together with the Ũ-scale assembly of the existence conjunct of `theorem_7_7_statement` (plan
+  `plans/qsh-7-15-utilde.md` §5 U1-U8). `Ũ` is an open set with `C^{1,γ}` boundary (`IsCkAlphaOpenSet`,
+  `AppB/DefinitionB1.lean`), not necessarily connected (E4, ruling Q1); the boundary Lipschitz estimate on `∂Ũ` is a
+  hypothesis, and the scale of Theorem 7.7 controls it (E3, ruling Q2 (A)); the hypothesis on `∂U` is kept (Q-b).
+  DEVIATIONS.md row "Lemma 7.15 and Theorem 7.7 (statements)".
 - **The random scale (D1).** The print takes the scale `X` of Remark 3.13, which controls the interior estimates only. The
   proof of Lemma 7.15 uses Theorem 3.26, whose random variable is another one, and for `a(·/ε)` the boundary scale at
   `z ∈ ∂U` depends on `ε` through the translate of `a` by `z/ε`. The printed form `theorem_7_7_statement` is stated with a
@@ -3183,8 +3196,8 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **Route.** The global form `theorem_7_7_global_statement` (not numbered in the book; what (7.56)-(7.57) of Section 7.3 use)
   is proved first, by the book's Step 2 with `Ũ = U`, `u_1 = u`, where E3, E4 and E5 do not arise; on a bounded Lipschitz `U`
   the comparison of `M_ρ` with `ζ_ρ ∗` holds by the lower density bound. The local forms (`lemma_7_15_statement`,
-  `theorem_7_7_maximal_statement`, `theorem_7_7_statement`) are deferred; a local route (a local Lemma 7.8 on `B_R(z) ∩ U`
-  with the pattern of Lemma 7.6) is to be ruled on before they are scheduled.
+  `theorem_7_7_maximal_statement`, `theorem_7_7_statement`) follow route (A), with E3 and E4 met by the restatement
+  BATCH-715A above.
 - **Proofs.** Lemma 7.8 (`lemma_7_8`, `Ch07/Sec02/Lemma78.lean`) by the book's route: the good-λ inequality (7.35) for the
   Lebesgue measure on `U` with (7.30) (`Ch07/Sec02/GoodLambdaDomain.lean`) as in the proof of Lemma 7.2: the exit radius `r_x` with
   `E(x, r_x) = λ` by the continuity of `r ↦ E(x, r)` on `B_r(x) ∩ U` (`QSH.continuousAt_scalarRms_ball_inter`,
