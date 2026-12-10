@@ -3914,6 +3914,86 @@ Statements approved by the coordinator after an independent review. Book lines a
   approximating polynomials in the finite-dimensional space of polynomials of degree `≤ k`, and one polynomial on all of
   `Q_∞` (polynomials equal almost everywhere on an open set are equal, as for (8.32), AKM 19714-19717). Form: equality almost
   everywhere; `1 ≤ Λ` as a hypothesis (needed by (8.33)); only the inclusion `⊆`. Route audit ra98: PASS.
+- **The parabolic (3.7) for caloric polynomials, proof** (`Ch08/Sec04/CaloricPointwise.lean`,
+  `caloricPoly_pointwise_bound`). Filled gap: the proof of Theorem 8.12 is that of Theorem 3.8 with cylinders (19812-19815),
+  which applies (3.7) to `p ∈ Ā_k` (5585-5616). Here the parabolic (3.7) is the library's (8.30), cited
+  (`exists_caloric_cylinder_representative_smooth`, 19612-19620). An `A`-caloric polynomial is a weak solution (row T3), (8.30)
+  is applied on `Q_{R/(2√Λ)}(q)` at each `q ∈ Q_{R/2}` (cylinder covering), the smooth representative equals `p`, and
+  `L¹ ≤ L²`. The constant is indexed by the order of the derivative, a finite family in `(order, d, Λ)`. Route audit ra156:
+  PASS.
+- **The parabolic (3.27), proof** (`Ch08/Sec04/CaloricPartsBound.lean`, `scalarRms_parabolicPart_le_of_caloric`,
+  `caloric_equation_3_27`). As printed (5607-5616): the homogeneous part `(π_m − π_{m−1})p` is read as the part of parabolic
+  weight `m` (`parabolicPart`), whose coefficients are derivatives at the origin, bounded by the parabolic (3.7). Proved at the
+  centre `y = 0`, the only centre used in (3.47)-(3.49); another centre needs a translation. Route audit ra156: PASS.
+- **The growth of `A_k(Q_∞)` in the proof of (3.48), proof** (`Ch08/Sec04/CaloricGrowthSpaceGrowth.lean`,
+  `caloricGrowthSpace_growth`). Filled gap: the print states it without proof (6592-6595). The proof: `φ` is close to its
+  polynomial from `(i)_k` above the scale, and that polynomial grows like `(s/r)^k` by (3.27). Only `(i)_k` is used. It holds
+  for `r₀ ≤ r ≤ s`, the range used at 6597-6599. Route audit ra156: PASS.
+- **The near-minimizer `φ_r` in the proof of (3.48)** (`Ch08/Sec04/Implication348.lean`, `caloric_implication_348`). Form:
+  the print takes `φ_r ∈ A_k` achieving the infimum in (3.73) (6584). The Lean takes `φ_r` within a factor `2` of the bound of
+  (3.73) (`exists_lt_of_ciInf_lt`), since attainment in `A_k(Q_∞)` is not proved here; the constant of `(iii')_k` changes by
+  that factor. The minimizers `p_j ∈ Ā_{k+1}` in (3.47) are exact, as printed (`exists_caloricFlatness_eq`, `Ā_{k+1}` is
+  finite-dimensional). Filled gap (lc-chk3, ra165 item 1). Route audit ra165: PASS.
+- **(3.56)-(3.60), Steps 1-2 of the proof of (3.47)** (`Ch08/Sec04/GrowthIteration.lean`, `caloric_equation_3_60`). As
+  printed (6157-6287), with cylinders: exact minimizers `p_j` of `E_{k+1}(r_j)`, (3.56) from the parabolic (3.51) and (3.55),
+  (3.57) by summing and reabsorbing, (3.58), Step 2 with the split `p_j = π_k p_j + (p_j − π_k p_j)`, (3.59), (3.60).
+  Parabolic reading: `|∇^{k+1} p|` is the part of parabolic weight `k+1` in `L̲²(Q_1)`, `π_k p` the sum of the parts of
+  weight `≤ k`. Form: the constant of (3.56) is `C₅θ^{−(k+1)}` (the library's form of (3.51)); sums are `tsum` with their
+  summability among the conclusions. The middle norm of Step 2 is read on `Q_{r_j}`; the printed `B_{r_{j+1}}`
+  (6221-6223) is a misprint (lc-chk3, ra165 item 3). Route audit ra165: PASS.
+- **Step 3 of the proof of (3.47)** (`Ch08/Sec04/Implication347.lean`, `caloric_347_step3`, `caloric_347_omega_bounds`).
+  As printed (6288-6462), with cylinders: `Ê_k(r_m)`, the sums `ω_h(m)` and `ω(m)`, (3.61)/(3.64), (3.65), (3.66), (3.67),
+  (3.68), the reabsorption for `h ≤ k − 1`, (3.69), (3.70), and the limit `q` of `(π_k − π_{k−1})p_m` (3.71). Notes on the
+  print (not differences, lc-chk3 on ra177): the three conclusions are stated as limits (what Step 4 uses), not with the
+  printed rates; the product in (3.67) is bounded by `∏(1 + x_i) ≤ exp(∑ x_i)`, so the smallness of `r₀` used there is
+  not needed; `δ < 1`. `π_k p` is the evaluation of the truncation `parabolicTruncPoly`, an element of `Ā_k`. (3.70) is
+  used with (3.67) at base `0`, i.e. (3.68), the bound the print uses in Step 4. The print's `ω(m) := Σ_{h≤k} ω_h(k)` (6316) is a misprint, read as `ω_h(m)`. Route audit
+  ra177: PASS.
+- **Step 4 of the proof of (3.47), and (3.47)** (`Ch08/Sec04/Implication347.lean`, `caloric_implication_347`). As printed
+  (6464-6516), with cylinders: `φ_q` from `(ii)_k`, `r_j^{−k}‖u − φ_q‖ → 0` by the triangle inequality with (3.70), (3.71),
+  (3.68), (3.69), so `u − φ_q ∈ A_{k−1}`; `q̃` from `(i)_{k−1}`; `p = q + q̃` and the triangle inequality with (3.27).
+  Filled gap: the print reads `u − φ_q ∈ A_{k−1}` off the radii `r_j`; the passage to all radii
+  (`tendsto_scalarRms_of_tendsto_geometric`) uses the volume factor between `θ r_j ≤ r ≤ r_j`. Statement: `k ≥ 1`; `(i)_{k−1}`,
+  `(ii)_k`, the parabolic (3.51) at the degree `k+1`, (3.55) and (3.59) are hypotheses above one scale `r₀`, in the form of
+  `caloric_implication_348`; the constant is `C₂C₂₇ + C₁(1 + C₂₇)`. Route audit ra177: PASS.
+- **(3.49)** (`Ch08/Sec04/Implication349.lean`, `caloric_implication_349`). As printed (6624-6680), with cylinders: `ψ` from
+  `(iii')_{k+1}` (3.74), `p_ψ` from `(i)_{k+1}`, `ψ̃` from `(ii)_{k+1}` for `(π_{k+1} − π_k)p_ψ` (the part of parabolic
+  weight `k+1`), the growth (3.75) by homogeneity and (3.27), `φ := ψ − ψ̃ ∈ A_k` from
+  `‖φ‖ ≤ ‖ψ − p_ψ‖ + ‖ψ̃ − (π_{k+1} − π_k)p_ψ‖ + ‖π_k p_ψ‖`, and the estimate by (3.74), (3.75) and the triangle inequality.
+  The growth of `φ` is written with the finite constants `Σ_m ‖P_m‖_{L̲²(Q_1)}`, `‖q‖_{L̲²(Q_1)}` and a factor `r^{−1}`;
+  only the decay is used (6669). Note on the print (not a difference, lc-chk3 on ra179): in (3.75) the print's factor `2`
+  (from `Cr^{−δ} ≤ 1`) is `1 + C₂` (from `r^{−δ} ≤ 1`, `r₀ ≥ 1`); filled gap:
+  `‖p_ψ‖_{L̲²(Q_R)} ≤ C‖u‖_{L̲²(Q_R)}` is (3.74) at `r = R` with `(i)_{k+1}` and `C₁r₀^{−δ} ≤ 1/2` (the choice of `H`,
+  6082). Hypotheses above one scale `r₀ ≥ 1`, one `δ ∈ (0, 2]`; the constant is `C₃ + 2(1 + C₂)C₂₇(1 + C₃)`, `C₂₇` that of
+  (3.27) at the degree `k+1`. Route audit ra179: PASS.
+- **The induction on `k`** (`Ch08/Sec04/Theorem812.lean`, `parabolic_statements_all`, `theorem_8_12_per_k`). As printed
+  (5991-6028): the case `k = 0`, then for each `k` (3.46) gives `(ii)_{k+1}` (`parabolicStatementII_succ`), (3.47) gives
+  `(i)_{k+1}` (`parabolicStatementI_succ`), (3.48) gives `(iii')_{k+1}` from `(i)_{k+1}` and `(ii)_{k+1}`
+  (`parabolicStatementIIIPrime_of`), and (3.49) gives `(iii)_k` from the statements for `k+1` (`parabolicStatementIII_of`).
+  Each random scale is the maximum of the input scales and a constant `H` for the smallness conditions (`r₀ := H ∨ X_s`,
+  (3.43)); the exponent is the minimum of the input exponents. Per-`k` form (plan D1). Inputs taken as named hypotheses
+  until merged: the case `k = 0` (`ParabolicBase`, Theorem 8.7, N8), the parabolic (3.50) and (3.52) above a random scale
+  (`ParabolicEquation350`, `ParabolicEquation352`, the forms of `equation_3_50`, `equation_3_52`), and the deterministic
+  (3.46) (`CaloricImplication346`, N9). Route audit ra183: PASS.
+- **The case `k = 0` above a random scale** (`Ch08/Sec04/Theorem812Inputs.lean`, `parabolicBase_of_theorem_8_7`). As
+  printed (6015-6027, Theorem 8.7 in place of Theorem 3.3): (8.24) above `X_s` (`theorem_8_7_statement`, a hypothesis) is
+  `ParabolicLipschitzEstimateFrom a (X_s a) C`, and `caloric_base_zero_above` (N8) at `r₀ = X_s a` gives `(i)_0`, `(ii)_0`
+  and `(iii')_0`. Not yet audited.
+- **The parabolic (3.50) above a random scale** (`Ch08/Sec04/Theorem812Inputs.lean`,
+  `parabolicEquation350_of_caloric_approximation`, `caloricApproximationHyp_of_approximation`). As printed (6033-6041,
+  "Proposition 3.2 and Lemma 3.6 yield"), with cylinders: the caloric approximation
+  (`section_8_3_caloric_approximation_statement`, the parabolic Proposition 3.2, a hypothesis) gives (8.34) for
+  `v ∈ A(Q_r)` on `[X_s, r]` (the restriction of `v` to `B_{r'} × (−r'², 0)` is a weak solution), and Lemma 8.11
+  (`lemma_8_11_unconditional`, `α := δ`, in place of Lemma 3.6) gives (3.50) for `δ ≤ ½ ∧ α₀(d − s)`, with
+  `‖v − (v)_{Q_r}‖ ≤ ‖v‖`. Not yet audited.
+- **The parabolic (3.52) above a random scale** (`Ch08/Sec04/Theorem812Equation352.lean`,
+  `parabolicEquation352_of_scale_reduction`). As printed (6054-6064, "by Theorem 2.18, after appropriate rescaling"), with
+  cylinders: Theorem 8.3 (`theorem_8_3_random_statement`, a hypothesis) with `δ = 1`, `U = B_{1/2}`, `I = (−1/4, 0)`,
+  `σ = (s + d)/2`, `ε = (2R)⁻¹`; the heterogeneous solution with data `f = q((2R)·, (2R)²·)` (the printed "solution of the
+  Dirichlet problem", existence `cauchy_dirichlet_existence_field_statement`, a missing-tool hypothesis) and the homogenized
+  solution `f` itself. Filled gap: the random scale `X_σ^{1/s} ∨ 2` and the exponent `γ = (β ∧ 1)(d − s)/2`, as in the
+  caloric approximation. The deterministic rescaling (`caloric_352_scale_reduction_statement`) is not yet proved.
+  Not yet audited.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
