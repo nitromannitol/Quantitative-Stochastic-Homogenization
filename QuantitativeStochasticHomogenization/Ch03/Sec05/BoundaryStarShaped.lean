@@ -164,6 +164,8 @@ end BoundaryStarShaped
 
 open BoundaryStarShaped
 
+variable {d : ℕ}
+
 /-- **Small boundary balls are star-shaped with respect to a ball.** Let `U` be a `C^{1,γ}`
 domain with `0 ∈ ∂U`. There is `ρ₀ > 0` such that for every `ρ ∈ (0, ρ₀]` there is a point `p`
 with `B_{ρ/8}(p) ⊆ B_ρ ∩ U` and `[w, y] ⊆ B_ρ ∩ U` for all `w ∈ B_{ρ/8}(p)` and `y ∈ B_ρ ∩ U`.
