@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma329FlatDecayStatemen
 import QuantitativeStochasticHomogenization.Ch03.Sec05.BoundaryCaccioppoliData
 import QuantitativeStochasticHomogenization.Ch03.Sec05.BoundaryStarShaped
 import QuantitativeStochasticHomogenization.Ch01.Sec02.TestPoincare
+import QuantitativeStochasticHomogenization.Ch07.Sec02.GlobalSetup
 
 /-!
 # Lemma 3.29 below the chart scale: the half balls, the chart transfer and `g̃`
@@ -249,7 +250,202 @@ theorem _root_.QSH.IsC1HolderChartBall.euclideanNorm_gradient_comp_le
   rw [← Real.sqrt_mul hc0]
   exact Real.sqrt_le_sqrt hsq
 
+/-- **The images of balls under the chart**: `Ψ(B_s) ⊆ B_{2s}` for `s ≤ ρ` and `H s^α ≤ 1`. -/
+theorem _root_.QSH.IsC1HolderChartBall.chartUnflatten_mem_ball
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hUo : IsOpen U)
+    (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {s : ℝ} (hs : 0 < s)
+    (hsρ : s ≤ ρ) (hHs : H * s ^ (α : ℝ) ≤ 1) {y : Vec d} (hy : y ∈ ball 0 s) :
+    chartUnflatten Q i ψ y ∈ ball (0 : Vec d) (2 * s) := by
+  have hb := h.euclideanNorm_chartUnflatten_sub_le hH0 hUo h0 hD hsρ hy
+  have hy0 : euclideanNorm y < s := by
+    have : euclideanNorm (y - 0) < s := hy
+    rwa [sub_zero] at this
+  have hQy := BoundaryChartNormal.euclideanNorm_mulVec (transpose_mem_orthogonalGroup h.2.1) y
+  have hle := mul_rpow_one_add_le hs hHs
+  have htri := euclideanNorm_add_le (chartUnflatten Q i ψ y - Qᵀ *ᵥ y) (Qᵀ *ᵥ y)
+  rw [sub_add_cancel] at htri
+  show euclideanNorm (chartUnflatten Q i ψ y - 0) < 2 * s
+  rw [sub_zero]
+  linarith
+
+theorem _root_.QSH.IsC1HolderChartBall.coordsExcept_mem
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) {y : Vec d}
+    (hy : chartUnflatten Q i ψ y ∈ ball (0 : Vec d) ρ) :
+    coordsExcept i y ∈ Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) ε := by
+  have h1 : coordsExcept i (Q *ᵥ chartUnflatten Q i ψ y) ∈
+      Metric.ball (coordsExcept i (Q *ᵥ (0 : Vec d))) ε := h.2.2.1 hy
+  rwa [coordsExcept_mulVec_zero, coordsExcept_mulVec_chartUnflatten h.2.1] at h1
+
+theorem _root_.QSH.IsC1HolderChartBall.differentiableAt_comp
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) {g : Vec d → ℝ} (hg : Differentiable ℝ g)
+    {y : Vec d} (hy : chartUnflatten Q i ψ y ∈ ball (0 : Vec d) ρ) :
+    DifferentiableAt ℝ (fun z => g (chartUnflatten Q i ψ z)) y := by
+  have hψd : DifferentiableAt ℝ ψ (coordsExcept i y) :=
+    h.differentiableOn_zero.differentiableAt (Metric.isOpen_ball.mem_nhds (h.coordsExcept_mem hy))
+  exact (hg _).comp y (hasFDerivAt_chartUnflatten Q hψd).differentiableAt
+
+/-- **The size of `g̃ = g ∘ Ψ` on a half ball** (from (3.127), with `g(0) = 0`, `∇g(0) = 0`):
+if `|∇g| ≤ M` on `B_{2s} ∩ U`, then `|g̃(y)| ≤ |y| c_Ψ M` on `E_s`. The segment `[0, y]` lies
+in `E_s ∪ {0}`, whose image lies in `B_{2s} ∩ U ∪ {0}`. -/
+theorem _root_.QSH.IsC1HolderChartBall.abs_comp_le
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hUo : IsOpen U)
+    (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {g : Vec d → ℝ}
+    (hg : Differentiable ℝ g) (hg00 : g 0 = 0) (hg0 : gradient g 0 = 0) {s M : ℝ}
+    (hs : 0 < s) (h2s : 2 * s ≤ ρ) (hHs : H * s ^ (α : ℝ) ≤ 1) (hM0 : 0 ≤ M)
+    (hM : ∀ x ∈ ball (0 : Vec d) (2 * s) ∩ U, euclideanNorm (gradient g x) ≤ M) {y : Vec d}
+    (hy : y ∈ ball 0 s ∩ {y | 0 < y i}) :
+    |g (chartUnflatten Q i ψ y)| ≤
+      euclideanNorm y * (Real.sqrt (2 * (1 + d * (H * ε ^ (α : ℝ)) ^ 2)) * M) := by
+  have hsρ : s ≤ ρ := by linarith
+  have hΨ0 := h.chartUnflatten_zero hUo h0
+  have hpt : ∀ t ∈ Icc (0 : ℝ) 1, (0 : Vec d) + t • (y - 0) ∈ ball (0 : Vec d) s := by
+    intro t ht
+    rw [zero_add, sub_zero]
+    show euclideanNorm (t • y - 0) < s
+    have hy0 : euclideanNorm y < s := by
+      have : euclideanNorm (y - 0) < s := hy.1
+      rwa [sub_zero] at this
+    rw [sub_zero, euclideanNorm_smul_abs, abs_of_nonneg ht.1]
+    have hn : 0 ≤ euclideanNorm y := Real.sqrt_nonneg _
+    calc t * euclideanNorm y ≤ 1 * euclideanNorm y := mul_le_mul_of_nonneg_right ht.2 hn
+      _ < s := by rw [one_mul]; exact hy0
+  have hρ : ∀ t ∈ Icc (0 : ℝ) 1,
+      chartUnflatten Q i ψ ((0 : Vec d) + t • (y - 0)) ∈ ball (0 : Vec d) ρ := fun t ht =>
+    ball_zero_subset_ball_zero h2s (h.chartUnflatten_mem_ball hH0 hUo h0 hD hs hsρ hHs (hpt t ht))
+  have key := abs_sub_le_of_euclideanNorm_gradient_le
+    (F := fun z => g (chartUnflatten Q i ψ z)) (x := 0) (y := y)
+    (M := Real.sqrt (2 * (1 + d * (H * ε ^ (α : ℝ)) ^ 2)) * M)
+    (fun t ht => h.differentiableAt_comp hg (hρ t ht)) (fun t ht => by
+      refine (h.euclideanNorm_gradient_comp_le hH0 hD (hρ t ht) (hg _)).trans
+        (mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _))
+      rcases ht.1.eq_or_lt with h0t | h0t
+      · rw [← h0t, zero_smul, add_zero, hΨ0, hg0]
+        simpa [euclideanNorm, euclideanSq, dot] using hM0
+      · refine hM _ ⟨h.chartUnflatten_mem_ball hH0 hUo h0 hD hs hsρ hHs (hpt t ht), ?_⟩
+        refine (h.chartUnflatten_mem_iff (ball_zero_subset_ball_zero h2s
+          (h.chartUnflatten_mem_ball hH0 hUo h0 hD hs hsρ hHs (hpt t ht)))).2 ?_
+        rw [zero_add, sub_zero]
+        show 0 < t * y i
+        exact mul_pos h0t hy.2)
+  simp only [hΨ0, hg00, sub_zero] at key
+  exact key
+
+/-- **The zero trace in the flat coordinates**: `f = 0` on `B_R ∩ ∂U` (with gradient `F`)
+gives `f ∘ Ψ = 0` on `B_s ∩ {y_i = 0}` (with gradient `DΨᵀ (F ∘ Ψ)`), for `2s ≤ R ≤ ρ`. -/
+theorem _root_.QSH.IsC1HolderChartBall.vanishes_comp
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hUo : IsOpen U)
+    (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {R s : ℝ} (hs : 0 < s)
+    (h2s : 2 * s ≤ R) (hRρ : R ≤ ρ) (hHs : H * s ^ (α : ℝ) ≤ 1) {f : Vec d → ℝ}
+    {F : Vec d → Vec d} (hf : VanishesOnFrontierWithin (ball 0 R) U f F) :
+    VanishesOnFrontierWithin (ball 0 s) {y | 0 < y i} (fun y => f (chartUnflatten Q i ψ y))
+      (fun y => (chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ F (chartUnflatten Q i ψ y)) := by
+  have hψ : ContDiffOn ℝ 1 ψ (Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) ε) := by
+    have := h.2.2.2.1.1
+    rw [coordsExcept_mulVec_zero] at this
+    exact_mod_cast this
+  have hVW := h.ball_subset_chartDomain hRρ (subset_refl (ball (0 : Vec d) R))
+  have hc := HasWeakGradient.comp_chartUnflatten h.2.1 Metric.isOpen_ball hψ
+    (isOpen_ball_vitali 0 R) hVW hf
+  have hsρ : s ≤ ρ := by linarith
+  have hmem : ∀ y ∈ ball (0 : Vec d) s, chartUnflatten Q i ψ y ∈ ball (0 : Vec d) R :=
+    fun y hy => ball_zero_subset_ball_zero h2s (h.chartUnflatten_mem_ball hH0 hUo h0 hD hs hsρ hHs hy)
+  have hc' := hc.mono (fun y hy => hmem y hy)
+  have hiff : ∀ y ∈ ball (0 : Vec d) s, chartUnflatten Q i ψ y ∈ U ↔ 0 < y i := fun y hy =>
+    h.chartUnflatten_mem_iff (ball_zero_subset_ball_zero hRρ (hmem y hy))
+  unfold VanishesOnFrontierWithin
+  refine hc'.congr_ae ?_ ?_
+  · refine (ae_restrict_iff' (isOpen_ball_vitali 0 s).measurableSet).2
+      (Eventually.of_forall fun y hy => ?_)
+    by_cases hyi : 0 < y i
+    · simp [Set.indicator_of_mem ((hiff y hy).2 hyi), Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi)]
+    · simp [Set.indicator_of_notMem (fun hU => hyi ((hiff y hy).1 hU)),
+        Set.indicator_of_notMem (show y ∉ {y : Vec d | 0 < y i} from hyi)]
+  · refine (ae_restrict_iff' (isOpen_ball_vitali 0 s).measurableSet).2
+      (Eventually.of_forall fun y hy => ?_)
+    by_cases hyi : 0 < y i
+    · simp [Set.indicator_of_mem ((hiff y hy).2 hyi), Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi), chartUnflattenJacobian]
+    · simp [Set.indicator_of_notMem (fun hU => hyi ((hiff y hy).1 hU)),
+        Set.indicator_of_notMem (show y ∉ {y : Vec d | 0 < y i} from hyi)]
+
 end Chart
+
+/-! ## Zero traces on the flat boundary -/
+
+/-- `z ∈ H¹₀(E_s)` vanishes on the flat part of `∂E_s`. -/
+theorem vanishes_of_H01 (i : Fin d) {s : ℝ} {z : Vec d → ℝ} {Z : Vec d → Vec d}
+    (hz : H01 (ball 0 s ∩ {y | 0 < y i}) z Z) :
+    VanishesOnFrontierWithin (ball 0 s) {y | 0 < y i} z Z := by
+  have h := (H01.h1_ball_indicator hz (isOpen_halfBall i s)
+    ((isBounded_ball (0 : Vec d) s).subset inter_subset_left) 0 s).2.2
+  unfold VanishesOnFrontierWithin
+  have hE : ∀ y ∈ ball (0 : Vec d) s, y ∈ ball (0 : Vec d) s ∩ {y | 0 < y i} ↔ 0 < y i :=
+    fun y hy => ⟨fun h => h.2, fun h => ⟨hy, h⟩⟩
+  refine h.congr_ae ?_ ?_
+  · refine (ae_restrict_iff' (isOpen_ball_vitali 0 s).measurableSet).2
+      (Eventually.of_forall fun y hy => ?_)
+    by_cases hyi : 0 < y i
+    · rw [Set.indicator_of_mem ((hE y hy).2 hyi), Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi)]
+    · rw [Set.indicator_of_notMem (fun h => hyi ((hE y hy).1 h)),
+        Set.indicator_of_notMem (show y ∉ {y : Vec d | 0 < y i} from hyi)]
+  · refine (ae_restrict_iff' (isOpen_ball_vitali 0 s).measurableSet).2
+      (Eventually.of_forall fun y hy => ?_)
+    by_cases hyi : 0 < y i
+    · rw [Set.indicator_of_mem ((hE y hy).2 hyi), Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi)]
+    · rw [Set.indicator_of_notMem (fun h => hyi ((hE y hy).1 h)),
+        Set.indicator_of_notMem (show y ∉ {y : Vec d | 0 < y i} from hyi)]
+
+/-- The zero traces add. -/
+theorem vanishes_add {V W : Set (Vec d)} {f₁ f₂ : Vec d → ℝ} {F₁ F₂ : Vec d → Vec d}
+    (h₁ : VanishesOnFrontierWithin V W f₁ F₁) (h₂ : VanishesOnFrontierWithin V W f₂ F₂) :
+    VanishesOnFrontierWithin V W (fun y => f₁ y + f₂ y) (fun y => F₁ y + F₂ y) := by
+  unfold VanishesOnFrontierWithin at *
+  have h := hasWeakGradient_add h₁ h₂
+  have e1 : (fun y => W.indicator f₁ y + W.indicator f₂ y) = W.indicator (fun y => f₁ y + f₂ y) :=
+    (Set.indicator_add' W f₁ f₂).symm
+  have e2 : (fun y => W.indicator F₁ y + W.indicator F₂ y) = W.indicator (fun y => F₁ y + F₂ y) :=
+    (Set.indicator_add' W F₁ F₂).symm
+  rwa [e1, e2] at h
+
+/-! ## The flattened coefficient -/
+
+/-- The entries of the flattened coefficient of a constant matrix are measurable. -/
+theorem measurable_flattenedCoefficient (Q : Mat d) (i : Fin d)
+    (ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ) (A : Mat d) (a c : Fin d) :
+    Measurable (fun y => flattenedCoefficient Q i ψ (fun _ => A) y a c) := by
+  have hℓ : Measurable (fun y : Vec d => fderiv ℝ (fun z => -ψ z) (coordsExceptCLM i y)) :=
+    (measurable_fderiv ℝ _).comp (coordsExceptCLM i).continuous.measurable
+  have hS : Continuous (fun ℓ : ({k : Fin d // k ≠ i} → ℝ) →L[ℝ] ℝ => shearMatrixOf i ℓ) := by
+    unfold shearMatrixOf
+    refine continuous_const.add (continuous_matrix fun a b => ?_)
+    simp only [Matrix.of_apply]
+    split_ifs
+    · exact continuous_eval_const _
+    · exact continuous_const
+  have hF : Continuous (fun ℓ : ({k : Fin d // k ≠ i} → ℝ) →L[ℝ] ℝ =>
+      (shearMatrixOf i ℓ * Q * A * (shearMatrixOf i ℓ * Q)ᵀ) a c) :=
+    (((hS.matrix_mul continuous_const).matrix_mul continuous_const).matrix_mul
+      ((hS.matrix_mul continuous_const).matrix_transpose)).matrix_elem a c
+  exact hF.measurable.comp hℓ
+
+/-- `|Aξ| ≤ Λ|ξ|` and `|A_{ac}| ≤ Λ` for a symmetric `A` with `HomogenizedMatrixBounds A Λ`. -/
+theorem euclideanNorm_mulVec_le_of_bounds {A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hAs : Aᵀ = A)
+    (hA : HomogenizedMatrixBounds A Λ) (ξ : Vec d) :
+    euclideanNorm (A *ᵥ ξ) ≤ Λ * euclideanNorm ξ := by
+  refine euclideanNorm_mulVec_le_of_abs_dot_le hAs hΛ (fun u => ?_) ξ
+  have h1 := hA u
+  have h0 : 0 ≤ euclideanSq u := Lemma332.euclideanSq_nonneg' u
+  rw [abs_le]
+  constructor <;> nlinarith [h1.1, h1.2]
+
+theorem abs_entry_le_of_bounds {A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hAs : Aᵀ = A)
+    (hA : HomogenizedMatrixBounds A Λ) (a c : Fin d) : |A a c| ≤ Λ := by
+  have h := euclideanNorm_mulVec_le_of_bounds hΛ hAs hA (Pi.single c 1)
+  rw [show euclideanNorm (Pi.single c 1 : Vec d) = 1 by
+    simpa using euclideanNorm_smul_single (1 : ℝ) c, mul_one] at h
+  have e : (A *ᵥ (Pi.single c 1 : Vec d)) a = A a c := by
+    simp [Matrix.mulVec, dotProduct, Pi.single_apply]
+  rw [← e]
+  exact (abs_apply_le_euclideanNorm _ a).trans h
 
 end Lemma329
 
