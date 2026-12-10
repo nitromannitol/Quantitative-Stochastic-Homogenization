@@ -8,8 +8,11 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.SolutionLimit
 
 Armstrong–Kuusi–Mourrat, Theorem 8.12 (AKM 19806-19814: the proof of Theorem 3.8 with balls
 replaced by parabolic cylinders), the implication (3.46), `(i)_{k-1}`, `(ii)_{k-1}` and
-`(iii)_{k-1}` imply `(ii)_k`, by its printed proof (AKM 6051-6156), on the cylinders
-`Q_r = B_r × (-r², 0]` and the radii `r_m = θ^{-m} r₀`.
+`(iii')_{k-1}` imply `(ii)_k`, by its printed proof (AKM 6051-6156), on the cylinders
+`Q_r = B_r × (-r², 0]` and the radii `r_m = θ^{-m} r₀`. Here `(iii')_{k-1}` is the weaker form
+(3.45) of `(iii)_{k-1}` (AKM 5995-6002), with the factor `(r/R)^{(k-1)+1-δ/2}`. That is the form
+that (3.48) at `k - 1` supplies (`caloric_implication_348`), and the form the proof uses
+(AKM 6067-6071).
 
 * The reduction to a homogeneous `q` (AKM 6051-6053, "Due to (ii)_{k-1} and (3.27), we may
   assume ... (π_k - π_{k-1}) q = q"): `caloric_implication_346`.
@@ -119,12 +122,12 @@ theorem caloric353Constant_nonneg {k : ℕ} {θ δ C₅₂ C₃ C₂₇ : ℝ} (
 
 /-- **(3.46) for a homogeneous `q`** (AKM 6054-6156, with cylinders). For `q ∈ Ā_k` with
 `q(l x, l² t) = l^k q(x, t)`: Step 1 takes `u_m ∈ A(Q_{r_m})` with (3.52) (`H52`), `φ_m` by
-`(iii)_{k-1}` for `w_m = u_{m+1} - u_m` (`Hiii`, whose factor `(r/R)^k` is at most the printed
-`(r/R)^{k-δ/2}`), `p_m` by `(i)_{k-1}` for `φ_m` (`Hi`), and (3.53) for `v_n = u_n - Σ_{m<n} φ_m`
-(`caloric_bound_353`). Step 2 gives the limit `u` of the `v_n`, caloric on every cylinder, with
-the bound on the `r_j` (`caloric_solution_limit`). The bound for every `s ≥ r₀` ("for every
-`r ⩾ R₀`") follows by comparing `Q_s` with `Q_{r_n}`, `θ r_n ≤ s ≤ r_n`. Then
-`‖u‖_{L̲²(Q_s)} ≤ C s^k`, so `u ∈ A_k(Q_∞)`. -/
+`(iii')_{k-1}` for `w_m = u_{m+1} - u_m` (`Hiii`, with the printed factor `(r/R)^{k-δ/2}`,
+(3.45), AKM 6067-6071), `p_m` by `(i)_{k-1}` for `φ_m` (`Hi`), and (3.53) for
+`v_n = u_n - Σ_{m<n} φ_m` (`caloric_bound_353`). Step 2 gives the limit `u` of the `v_n`,
+caloric on every cylinder, with the bound on the `r_j` (`caloric_solution_limit`). The bound
+for every `s ≥ r₀` ("for every `r ⩾ R₀`") follows by comparing `Q_s` with `Q_{r_n}`,
+`θ r_n ≤ s ≤ r_n`. Then `‖u‖_{L̲²(Q_s)} ≤ C s^k`, so `u ∈ A_k(Q_∞)`. -/
 theorem caloric_346_homogeneous {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : CoefficientField d Λ)
     {A : Mat d} {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C₅₂ C₁ C₃ Cg : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
     (hδ0 : 0 < δ) (hδ1 : δ < 1) (hr₀ : 0 < r₀) (hC₅₂ : 0 ≤ C₅₂) (hC₁ : 0 ≤ C₁) (hC₃ : 0 ≤ C₃)
@@ -138,7 +141,8 @@ theorem caloric_346_homogeneous {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Co
     (Hiii : ∀ R : ℝ, r₀ ≤ R → ∀ w, IsCaloricCylinder a R w → ∃ φ ∈ caloricGrowthSpace a (k - 1),
       ∀ r : ℝ, r₀ ≤ r → r ≤ R →
         scalarRms volume (parabolicCylinder d r) (fun z => w z - φ z) ≤
-          C₃ * (r / R) ^ k * scalarRms volume (parabolicCylinder d R) w)
+          C₃ * (r / R) ^ (((k - 1 : ℕ) : ℝ) + 1 - δ / 2) *
+            scalarRms volume (parabolicCylinder d R) w)
     {q : Vec d × ℝ → ℝ} (hq : ∀ (l : ℝ) (z : Vec d × ℝ), q (l • z.1, l ^ 2 * z.2) = l ^ k * q z)
     (hqL2 : ∀ r : ℝ, 0 < r → MemLp q 2 (volume.restrict (parabolicCylinder d r)))
     (H52 : ∀ m : ℕ, ∃ u, IsCaloricCylinder a (θ⁻¹ ^ m * r₀) u ∧
@@ -167,12 +171,13 @@ theorem caloric_346_homogeneous {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Co
         C₃ * (s / (θ⁻¹ ^ m * r₀)) ^ ((k : ℝ) - δ / 2) *
           scalarRms volume (parabolicCylinder d (θ⁻¹ ^ m * r₀))
             (fun x => u (m + 1) x - u m x) := by
-    refine fun m => ⟨hφA m, fun s hs hsR => (hφb m s hs hsR).trans ?_⟩
-    have hx0 : 0 < s / r m := div_pos (lt_of_lt_of_le hr₀ hs) (hr m)
-    have hx1 : s / r m ≤ 1 := (div_le_one (hr m)).2 hsR
-    refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ hC₃) (Real.sqrt_nonneg _)
-    rw [← Real.rpow_natCast]
-    exact Real.rpow_le_rpow_of_exponent_ge hx0 hx1 (by linarith)
+    have e : ((k - 1 : ℕ) : ℝ) + 1 - δ / 2 = (k : ℝ) - δ / 2 := by
+      rw [Nat.cast_sub hk]
+      push_cast
+      ring
+    refine fun m => ⟨hφA m, fun s hs hsR => ?_⟩
+    have h := hφb m s hs hsR
+    rwa [e] at h
   have h353 := caloric_bound_353 hθ0 hθ1 hk (fun t _ z => hq t z) hqL2 hr₀ hδ0 hδ1 hC₅₂ hC₃ hC₁
     hCg hsmall u φ p hu hφ' (fun m => ⟨hpA m, hpb m⟩)
     (fun m t ρ hρ ht => hgrow (p m) (hpA m) t ρ hρ ht)
@@ -274,9 +279,10 @@ theorem caloric_346_homogeneous {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Co
 /-! ## The implication (3.46) -/
 
 /-- **The implication (3.46) for Theorem 8.12, by the print** (AKM 6051-6156, with cylinders):
-`(i)_{k-1}`, `(ii)_{k-1}` and `(iii)_{k-1}` imply `(ii)_k`. For one coefficient field `a`, with
+`(i)_{k-1}`, `(ii)_{k-1}` and `(iii')_{k-1}` imply `(ii)_k`. For one coefficient field `a`, with
 (3.52) above `r₀` (`H52`, Theorem 8.3 in the parabolic proof), `(i)_{k-1}`, `(ii)_{k-1}` and
-`(iii)_{k-1}` above `r₀` (`Hi`, `Hii`, `Hiii`) and `C₁ r₀^{-δ} ≤ 1/2` ("If H in (3.43) is
+`(iii')_{k-1}` above `r₀` (`Hi`, `Hii`, `Hiii`; `(iii')_{k-1}` is (3.45), with the printed exponent
+`(k-1) + 1 - δ/2`, AKM 6067-6071) and `C₁ r₀^{-δ} ≤ 1/2` ("If H in (3.43) is
 sufficiently large"): every `q ∈ Ā_k` has some `u ∈ A_k(Q_∞)` with
 `‖u - q‖_{L̲²(Q_s)} ≤ C s^{-δ} ‖q‖_{L̲²(Q_s)}` for every `s ≥ r₀`.
 
@@ -301,7 +307,8 @@ theorem caloric_implication_346 (d : ℕ) {Λ' : ℝ} (hΛ' : 1 ≤ Λ') (k : �
       (∀ R : ℝ, r₀ ≤ R → ∀ w, IsCaloricCylinder a R w → ∃ φ ∈ caloricGrowthSpace a (k - 1),
         ∀ r : ℝ, r₀ ≤ r → r ≤ R →
           scalarRms volume (parabolicCylinder d r) (fun z => w z - φ z) ≤
-            C₃ * (r / R) ^ k * scalarRms volume (parabolicCylinder d R) w) →
+            C₃ * (r / R) ^ (((k - 1 : ℕ) : ℝ) + 1 - δ / 2) *
+              scalarRms volume (parabolicCylinder d R) w) →
       ∀ q ∈ caloricPolys A k, ∃ u ∈ caloricGrowthSpace a k, ∀ s : ℝ, r₀ ≤ s →
         scalarRms volume (parabolicCylinder d s) (fun z => u z - q z) ≤
           (caloric346Constant d k θ δ C₅₂ C₃ Cg * C₂₇ + C₂ * (1 + C₂₇)) * s ^ (-δ) *
