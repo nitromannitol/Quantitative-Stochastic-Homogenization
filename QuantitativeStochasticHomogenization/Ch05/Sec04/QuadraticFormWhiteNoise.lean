@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Front.Notation
+import QuantitativeStochasticHomogenization.Ch05.Sec04.Proposition525Steps
 import QuantitativeStochasticHomogenization.Ch05.Sec02.VectorWhiteNoise
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
@@ -8,9 +9,9 @@ import Mathlib.Probability.Distributions.Gaussian.Multivariate
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 5.4, (5.75)-(5.76), the limit objects of Theorem 5.26 and Theorem 5.32.
 
-The definitions `pairVec`, `quadFormValue`, `IsGaussianQuadraticForm`, `quadIndex`,
-`quadFormCovariance`, `quadCoeff` and `quadNoiseTest` are the approved statements of
-Proposition 5.25 and Theorem 5.26. For a Gaussian quadratic form `Q` of law `μ` ((5.75)) and a
+The definitions `quadIndex`, `quadFormCovariance`, `quadCoeff` and `quadNoiseTest` are the
+approved statements of Theorem 5.26; `pairVec`, `quadFormValue` and `IsGaussianQuadraticForm`
+(approved with Proposition 5.25) are those of `Proposition525Steps`. For a Gaussian quadratic form `Q` of law `μ` ((5.75)) and a
 vector white noise `W` with the covariance `K` of the entries `(Q_{ij})`, `W (quadNoiseTest f p q)`
 is `∫ f(x) W(x, p, q) dx` of (5.76). We prove:
 
@@ -37,22 +38,8 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-! ## The approved definitions (5.75)-(5.76) -/
-
-/-- The vector `(p, q) ∈ ℝ^{2d}`. -/
-def pairVec (p q : Vec d) : Fin (d + d) → ℝ := Fin.append p q
-
-/-- The quadratic form `Q(p, q) = ½ (p, q)·Q(p, q)` of a `2d × 2d` matrix (5.75). -/
-def quadFormValue (M : Fin (d + d) → Fin (d + d) → ℝ) (p q : Vec d) : ℝ :=
-  (1 / 2 : ℝ) * ∑ i, ∑ j, pairVec p q i * M i j * pairVec p q j
-
-/-- **A Gaussian quadratic form on `ℝ^d × ℝ^d`**, given by the law `μ` of its random symmetric
-`2d × 2d` matrix: the entries form a centred Gaussian vector and the matrix is almost surely
-symmetric (Section 5.4, before Proposition 5.25). -/
-def IsGaussianQuadraticForm (μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ)) : Prop :=
-  IsGaussian (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) ∧
-    (∀ i j, ∫ M, M i j ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) = 0) ∧
-    ∀ᵐ M ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)), ∀ i j, M i j = M j i
+/-! ## The approved definitions (5.75)-(5.76) (`pairVec`, `quadFormValue`,
+`IsGaussianQuadraticForm`: `Proposition525Steps`) -/
 
 /-- The `(2d)²` entries of a `2d × 2d` matrix, as `Fin ((d + d) * (d + d))`. -/
 def quadIndex (k : Fin ((d + d) * (d + d))) : Fin (d + d) × Fin (d + d) :=
