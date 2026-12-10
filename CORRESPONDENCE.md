@@ -2880,6 +2880,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
+- Lemma 9.10, Step 1 (AKM 22659-22668): ROUTE DEVIATION L910-input (approved, lc-coord2 10 Dec 00:39Z; batch b22,
+  approved 00:44Z): the quenched bound is the named library statement `quenchedGreenGradient_9_10_statement`
+  (`Ch09/Sec01/QuenchedGreenGradientStatement.lean`, open input, proof from Proposition E.1), deterministic and for
+  every `s ⩾ t`, in place of Lemma 8.19 (which needs `s ⩾ X_σ(y)²`); it implies the printed bound at time `t/2`.
 
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 

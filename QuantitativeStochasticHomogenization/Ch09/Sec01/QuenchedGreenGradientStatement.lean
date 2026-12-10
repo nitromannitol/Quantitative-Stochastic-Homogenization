@@ -27,7 +27,8 @@ for every `s ⩾ t > 0`: for a coefficient field `a`, a symmetric matrix `A` wit
 the parabolic Green function `G` of `a` with gradient `DxG` in its first space variable,
 `∫ |(A − a(y)) ∇ₓG(t, y, z) · ∇P̄_A(s, x − y)| dy ⩽ C t^{-1/2} s^{-1/2} (t + s)^{-d/2}
 exp(−α|z − x|² / (4(t + s)))`. ROUTE DEVIATION (erratum L910-input): replaces the use of
-Lemma 8.19 in Step 1. -/
+Lemma 8.19 in Step 1. The absolute value is inside the integral and `t ⩽ s` (with `0 < t`):
+this is stronger than the printed display and implies the printed bound at time `t/2`. -/
 def quenchedGreenGradient_9_10_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ, 0 < C ∧
     ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
