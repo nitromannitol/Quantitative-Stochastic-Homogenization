@@ -3159,6 +3159,27 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `O_σ` (`osBound_of_le_const`).
 - FILL: the measurability in `a` of `m(t, y)`, from `IsGreenFamily.measurable_green`.
 
+## Section 9.2: Lemma 9.14 for `d > 2` (`Ch09/Sec02/Lemma914Moment.lean`, `Lemma914Derivative.lean`, `Lemma914Bound.lean`, `GreenGradientVersion.lean`)
+
+- `QSH.Lemma914.estimate_9_63_of`: (9.63) from Proposition E.1, deterministic, for every `t > 0`.
+  The proof tests the equation for `P(·, y, ·)` against `χ_R(x)(x − y)_k` and lets `R → ∞`
+  ((9.67) in integrated form, `moment_sub_eq_flux`); `∂ₜm·e_k = Λ u_k(t, y)` with `u_k` the
+  solution (9.2) with the datum `Λ⁻¹ a(·)e_k` (`hasDerivAt_greenMoment`).
+- `QSH.Lemma914.estimate_9_64_of`: (9.64) from Proposition E.1 and Theorem 9.1.
+- `QSH.Lemma914.estimate_9_65_three_le`: (9.65) for `d ≥ 3`, from Proposition E.1, Theorem 9.1
+  and Lemma A.4 (`osBound_integral_lemmaA4`); `lemma_9_14_three_le_of` collects the three
+  estimates at a dimension `d ≥ 3`. Printed steps proved; inputs (Proposition E.1, Theorem 9.1)
+  open. The case `d = 2` is not covered here (it needs Lemma 9.6, (9.3) and (4.7) with
+  `log^{1/2}`).
+- Filled gap: the book applies Theorem 9.1 to the datum `a(·)e`. Point values of a coefficient
+  field are not `F(B₁(x))`-measurable, so the datum is taken at the Lebesgue points of `a`
+  (`momentDatum`: the limit superior of smooth averages over shrinking balls). It is a version of
+  `a(·)e` for every coefficient field, stationary, jointly measurable and locally measurable.
+- Filled gap: Theorem 9.1 needs `∇_yP` jointly measurable in `(a, t, x, y)`, which
+  `IsGreenFamily` does not provide. `GreenGradientVersion.gradYVersion` (limits of mollified
+  difference quotients of `P`) is such a version; it equals every weak `y`-gradient almost
+  everywhere, and `P` is again a parabolic Green function with it. No statement was changed.
+
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
 - `QSH.lemma_E_6`: for `0 < p < q < r ≤ ∞` (exponents in `ℝ≥0∞`) and `A, a > 0` there is
