@@ -39,18 +39,19 @@ theorem IsUDelta.mono {Λ α C C' δ : ℝ} {hδ : 0 < δ} {a : CoefficientField
   have : 0 ≤ (t + δ ^ 2) ^ ((d : ℝ) / 4) := Real.rpow_nonneg (by positivity) _
   nlinarith
 
-/-- **Step 1: the limit `δ → 0`** (AKM.txt 30672-30676), at the pole `0`, for `d ⩾ 1`. -/
+/-- **Step 1: the limit `δ → 0`** (AKM.txt 30672-30676), at the pole `0`, for `d ⩾ 1`. The
+constants `C` (exponent `α`) and `C' α'` (every `α' ∈ (0, Λ⁻¹)`) of (E.35) do not depend on `a`. -/
 theorem uDelta_limit (hd : 1 ≤ d) {Λ γ₃ CE : ℝ}
     (hCD : cauchyDirichletBall_existence_statement d Λ) (hγ₃ : 0 < γ₃)
     (hC : propositionE3_balls_inner d Λ γ₃ CE) (hAA : localArzelaAscoli_statement d)
-    (hWL : weakL2Compactness_statement d Λ) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹)
-    (a : CoefficientField d Λ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∃ (δs : ℕ → ℝ) (hδs : ∀ k, 0 < δs k)
+    (hWL : weakL2Compactness_statement d Λ) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ C' : ℝ → ℝ, ∀ a : CoefficientField d Λ,
+    ∃ (δs : ℕ → ℝ) (hδs : ∀ k, 0 < δs k)
       (us : ∀ k, PDE.ParH1Function (ball (0 : Vec d) (1 / δs k)) (Ici 0))
       (u : Vec d × ℝ → ℝ) (Du : Vec d × ℝ → Vec d),
       Tendsto δs atTop (𝓝 0) ∧ (∀ k, δs k ≤ 1 / 2) ∧
       (∀ k, IsUDelta Λ α C (hδs k) a (us k)) ∧
-      (∀ α' ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C' : ℝ, ∀ k, IsUDelta Λ α' C' (hδs k) a (us k)) ∧
+      (∀ α' ∈ Ioo (0 : ℝ) Λ⁻¹, ∀ k, IsUDelta Λ α' (C' α') (hδs k) a (us k)) ∧
       (∀ k, ∀ z : Vec d × ℝ, z.1 ∉ ball (0 : Vec d) (1 / δs k) →
         (us k).toFun z = 0 ∧ (us k).grad z = 0) ∧
       (∀ K ⊆ univ ×ˢ Ioi (0 : ℝ), IsCompact K →
@@ -67,6 +68,8 @@ theorem uDelta_limit (hd : 1 ≤ d) {Λ γ₃ CE : ℝ}
   obtain ⟨C₀, hC₀⟩ := hE35 α hα
   set C : ℝ := max C₀ 0 with hCdef
   have hC0 : 0 ≤ C := le_max_right _ _
+  choose! C' hC' using hE35
+  refine ⟨C, hC0, C', fun a => ?_⟩
   set δ₁ : ℝ := min (1 / 2) δ₀ with hδ₁
   have hδ₁0 : 0 < δ₁ := lt_min (by norm_num) hδ₀
   set δs : ℕ → ℝ := fun k => δ₁ * (1 / ((k : ℝ) + 1)) with hδsdef
@@ -158,14 +161,13 @@ theorem uDelta_limit (hd : 1 ≤ d) {Λ γ₃ CE : ℝ}
       ((le_one_div hR (hδs _)).2 hk) (hU (φ k)).2.2.2
   obtain ⟨Du, hsolDu, hgrad, hen⟩ := hWL a (fun k => f (φ k)) (fun k => (us (φ k)).grad) g hsolk
     henergy hgc fun K hK hKc => hconv K hK hKc
-  refine ⟨C, hC0, fun k => δs (φ k), fun k => hδs (φ k), fun k => us (φ k), g, Du, hδφ,
-    fun k => (hδsle _).trans (min_le_left _ _), fun k => hU (φ k), fun α' hα' => ?_,
+  refine ⟨fun k => δs (φ k), fun k => hδs (φ k), fun k => us (φ k), g, Du, hδφ,
+    fun k => (hδsle _).trans (min_le_left _ _), fun k => hU (φ k), fun α' hα' k => ?_,
     fun k => hext (φ k),
     hconv, hgc, hsolDu, hgrad, hen⟩
-  obtain ⟨C₁, hC₁⟩ := hE35 α' hα'
-  exact ⟨C₁, fun k => ⟨hsol (φ k), hH01 (φ k), hinit (φ k), hC₁ (δs (φ k)) (hδs (φ k))
+  exact ⟨hsol (φ k), hH01 (φ k), hinit (φ k), hC' α' hα' (δs (φ k)) (hδs (φ k))
     ((hδsle _).trans (min_le_right _ _)) a (us (φ k)) (hsol (φ k)) (hH01 (φ k)) (hinit (φ k))
-    (fun z hz => (hext (φ k) z hz).1)⟩⟩
+    (fun z hz => (hext (φ k) z hz).1)⟩
 
 end E8
 
