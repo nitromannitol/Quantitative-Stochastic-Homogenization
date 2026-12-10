@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch02.Sec01.Theorem24
+import QuantitativeStochasticHomogenization.Ch02.Sec02.Proposition211Iteration5
 
 /-!
 # Proposition 2.11: the rate of `E[J(□_n, p, ā p)]`
@@ -8,11 +9,14 @@ Section 2.2, Proposition 2.11, (2.29): for `d ≥ 2` there are `α(d, Λ) ∈ (0
 such that, for every law satisfying (0.10)–(0.11) and every `n ∈ ℕ`,
 `sup_{p ∈ B₁} E[J(□_n, p, ā p)] ≤ C 3^{-nα}` (`proposition_2_11`).
 
-The book proves Proposition 2.11 first and deduces Theorem 2.4 from it. Here Theorem 2.4 is proved
-from the first-order correctors (`theorem_2_4`), and Proposition 2.11 follows from it: by the
-completed square (2.12), `J(U, p, ā p) ≤ ½ (1 + C) (|a(U) - ā| + |a*(U) - ā|)` for `p ∈ B₁`
-(`dualityDefect_homogenizedMatrix_le`), and `X ≤ A + O₁(θ)` gives `E[X] ≤ A + 2θ`
-(`OsBound.integral_le_add_two_mul`); Theorem 2.4 is applied with `s = d/2`.
+The proof is the printed one (AKM 4594-4788), in the modules `Proposition211Iteration` to
+`Proposition211Iteration5`: the quantities `E_n`, `F_n` with `ā_n` (2.56)-(2.58), (2.59), the
+contraction (2.61) from Lemma 2.16, the iteration, (2.44), (2.63), Lemma 2.7 and the comparison
+with Definition 1.2 (`propIter_estimate_2_29`).
+
+Also here: by the completed square (2.12), `J(U, p, ā p) ≤ ½ (1 + C) (|a(U) - ā| + |a*(U) - ā|)`
+for `p ∈ B₁` (`dualityDefect_homogenizedMatrix_le`), and `X ≤ A + O₁(θ)` gives `E[X] ≤ A + 2θ`
+(`OsBound.integral_le_add_two_mul`).
 -/
 
 open MeasureTheory Filter Set
@@ -44,11 +48,6 @@ theorem OsBound.integral_le_add_two_mul {Ω : Type*} [MeasurableSpace Ω] {P : M
   rw [integral_add (integrable_const A) hYi, integral_const, probReal_univ,
     one_smul] at h2
   linarith
-
-theorem measurable_dualityDefect {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤)
-    (hΛ : 0 ≤ Λ) (p q : Vec d) :
-    Measurable fun a : CoefficientField d Λ => dualityDefect a U p q :=
-  ((measurable_dirichletEnergy hU hΛ p).add (measurable_dualEnergy hU0 hU hΛ q)).sub_const _
 
 /-- **`J(U, p, ā p)` by the matrices**: for `p ∈ B₁`,
 `0 ≤ J(U, p, ā p) ≤ ½ (1 + C) (|a(U) - ā| + |a*(U) - ā|)` with `C = structuralMatrixConst d Λ`. -/
@@ -111,12 +110,7 @@ theorem dualityDefect_homogenizedMatrix_le [NeZero d] {P : Measure (CoefficientF
   have hC0 := structuralMatrixConst_nonneg d Λ
   nlinarith
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
-Proposition 2.11, the printed route (E_n, F_n with ā_n (2.56)-(2.58), (2.59), the contraction
-(2.61) from Lemma 2.16, the iteration, (2.44), (2.63) and Lemma 2.7) is replaced by: derived
-from Theorem 2.4 at s = d/2 and (2.12); the printed step is correct.
-
-**Proposition 2.11**, (2.29): for `d ≥ 2` and `Λ > 1` there are `α(d, Λ) ∈ (0, ½]` and
+/-- **Proposition 2.11**, (2.29): for `d ≥ 2` and `Λ > 1` there are `α(d, Λ) ∈ (0, ½]` and
 `C(d, Λ) < ∞` such that, for every law satisfying (0.10)–(0.11) and every `n ∈ ℕ`,
 `sup_{p ∈ B₁} E[J(□_n, p, ā p)] ≤ C 3^{-nα}`, the supremum of a set bounded above of
 expectations of integrable variables. -/
@@ -131,75 +125,6 @@ theorem proposition_2_11 (hd : 2 ≤ d) (hΛ : 1 < Λ) :
             ∫ a, dualityDefect a (triadicCube d n) p ((homogenizedMatrix P).mulVec p) ∂P ≤
           C * (3 : ℝ) ^ (-((n : ℝ) * α)) := by
   have : NeZero d := ⟨by omega⟩
-  have hΛ0 : 0 ≤ Λ := by linarith
-  have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  obtain ⟨α, hα, hα2, h24⟩ := theorem_2_4 hd hΛ
-  obtain ⟨C, hC, hC24⟩ := h24 ((d : ℝ) / 2) (by positivity) (by linarith)
-  set Cst := structuralMatrixConst d Λ with hCst
-  have hCst0 : 0 ≤ Cst := structuralMatrixConst_nonneg d Λ
-  set K := (1 / 2 : ℝ) * (1 + Cst) with hK
-  have hK0 : 0 ≤ K := by rw [hK]; positivity
-  refine ⟨α, K * (3 * C), hα, hα2, by positivity, fun P hP n => ?_⟩
-  have : IsProbabilityMeasure P := hP.1
-  set A := homogenizedMatrix P with hA
-  set U := triadicCube d n with hU
-  have hUo := isOpen_triadicCube' (d := d) n
-  have hUb := isBounded_triadicCube (d := d) n
-  have hUc := convex_triadicCube (d := d) n
-  have hne := triadicCube_nonempty (d := d) n
-  set X := fun a : CoefficientField d Λ => frobeniusNorm (coarseMatrix a U - A) +
-    frobeniusNorm (coarseDualMatrix a U - A) with hX
-  have hXm : Measurable X :=
-    (measurable_frobeniusNorm_coarseMatrix_sub hΛ0 (volume_triadicCube_ne_top d n) A).add
-      (measurable_frobeniusNorm_coarseDualMatrix_sub hΛ0 (volume_triadicCube_ne_zero d n)
-        (volume_triadicCube_ne_top d n) A)
-  have hXst : ∀ a, X a ≤ Cst := fun a =>
-    frobeniusNorm_sub_homogenizedMatrix_add_le hP a hUo hUb hUc hne
-  have hX0 : ∀ a, 0 ≤ X a := fun a =>
-    add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-  have hXi : Integrable X P := by
-    refine Integrable.of_bound (C := Cst) hXm.aestronglyMeasurable
-      (Eventually.of_forall fun a => ?_)
-    rw [Real.norm_of_nonneg (hX0 a)]
-    exact hXst a
-  -- the expectation of `X` by Theorem 2.4 with `s = d/2`
-  have hEX : ∫ a, X a ∂P ≤ 3 * C * (3 : ℝ) ^ (-((n : ℝ) * α)) := by
-    have h := (hC24 P hP n).integral_le_add_two_mul hXi
-    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    have e1 : (3 : ℝ) ^ (-((n : ℝ) * α * ((d : ℝ) - (d : ℝ) / 2))) ≤
-        (3 : ℝ) ^ (-((n : ℝ) * α)) := by
-      refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
-      have : (n : ℝ) * α * 1 ≤ (n : ℝ) * α * ((d : ℝ) - (d : ℝ) / 2) :=
-        mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hn0 hα.le)
-      linarith
-    have e2 : (3 : ℝ) ^ (-((n : ℝ) * ((d : ℝ) / 2))) ≤ (3 : ℝ) ^ (-((n : ℝ) * α)) := by
-      refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
-      have : (n : ℝ) * α ≤ (n : ℝ) * ((d : ℝ) / 2) :=
-        mul_le_mul_of_nonneg_left (by linarith) hn0
-      linarith
-    have := mul_le_mul_of_nonneg_left e1 hC.le
-    have := mul_le_mul_of_nonneg_left e2 hC.le
-    linarith
-  have hJb : ∀ p ∈ originBall d 1, ∀ a, 0 ≤ dualityDefect a U p (A.mulVec p) ∧
-      dualityDefect a U p (A.mulVec p) ≤ K * X a := fun p hp a => by
-    have h := dualityDefect_homogenizedMatrix_le hP a hUo hUb hUc hne hp
-    exact ⟨h.1, by rw [hK]; exact h.2⟩
-  have hJi : ∀ p ∈ originBall d 1, Integrable (fun a => dualityDefect a U p (A.mulVec p)) P :=
-    fun p hp => by
-      refine Integrable.of_bound (C := K * Cst)
-        (measurable_dualityDefect (volume_triadicCube_ne_zero d n)
-          (volume_triadicCube_ne_top d n) hΛ0 p (A.mulVec p)).aestronglyMeasurable
-        (Eventually.of_forall fun a => ?_)
-      rw [Real.norm_of_nonneg (hJb p hp a).1]
-      exact (hJb p hp a).2.trans (mul_le_mul_of_nonneg_left (hXst a) hK0)
-  have hEJ : ∀ p ∈ originBall d 1, ∫ a, dualityDefect a U p (A.mulVec p) ∂P ≤
-      K * (3 * C) * (3 : ℝ) ^ (-((n : ℝ) * α)) := fun p hp => by
-    have h := integral_mono (hJi p hp) (hXi.const_mul K) fun a => (hJb p hp a).2
-    rw [integral_const_mul] at h
-    have := mul_le_mul_of_nonneg_left hEX hK0
-    linarith
-  refine ⟨hJi, ⟨K * (3 * C) * (3 : ℝ) ^ (-((n : ℝ) * α)), ?_⟩, ciSup_le fun p => hEJ p p.2⟩
-  rintro _ ⟨p, rfl⟩
-  exact hEJ p p.2
+  exact propIter_estimate_2_29 Λ hΛ.le
 
 end QSH

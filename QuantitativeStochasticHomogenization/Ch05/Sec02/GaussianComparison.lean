@@ -8,8 +8,8 @@ import QuantitativeStochasticHomogenization.AppA.OsNotation
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 proof of Proposition 5.21, the step giving (5.48) uniformly in `ā` (not Steps 1-3, which are
-done as printed). This is the tool of 'ROUTE DEVIATION (erratum E-5.21-U)', approved for (5.48)
-only; the marker goes on the theorem that uses it. The constant of (5.48) does not depend on
+done as printed). This is the tool for the approved erratum E-5.21-U, for (5.48)
+only; the route marker goes on the theorem that uses it. The constant of (5.48) does not depend on
 `ā`: by (5.47) and (5.46), the covariance of `(∇Ψ(f_k))_k` on finitely many tests is at most
 that of a white noise of covariance `|Q| I` on the same tests, and a Gaussian vector is
 dominated, in every convex moment, by a Gaussian vector of larger covariance.
