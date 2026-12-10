@@ -417,6 +417,7 @@ No numbered result.
 | Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 5) |
 | Definition 9.16 |  | defined (`greenExpansionBound`, `Ch09/Sec02/Statements.lean`) |
 | Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`; printed step proved from Lemma 9.15, `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement`, `Ch09/Sec02/Lemma917Of.lean`; inputs open: not complete until Lemma 9.15 is) |
+| (9.73) | The induction step S(T, C) ⟹ S(2T, C) | in progress (statement approved, `induction_9_73_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `induction_9_73_of`, `Ch09/Sec02/Induction973Of.lean`, route deviation for σ < 1, erratum E-9.73-sum; inputs open: (9.74) `duhamel_9_74_statement`, Lemmas 9.15, 9.17, 9.18, 9.19; not complete until they are) |
 | Lemma 9.18 |  | in progress (statement approved, `lemma_9_18_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `lemma_9_18_of`, `Ch09/Sec02/Lemma918Of.lean`; inputs open: (8.76) of Theorem 8.20 in the form `greenScale_8_76` (a hypothesis of the file, to be derived from `theorem_8_20_statement`), Lemma 9.15, (9.70), Proposition E.1, uniqueness of the parabolic Green function; not complete until they are) |
 | Lemma 9.19 |  | in progress (statement approved, `lemma_9_19_statement`, `Ch09/Sec02/Statements.lean`) |
 

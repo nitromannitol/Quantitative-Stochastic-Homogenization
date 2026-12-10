@@ -2992,6 +2992,17 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - (9.73): "`T, C ≥ C̄`" is read as both `T ≥ C̄` and `C ≥ C̄`, as its proof uses. Lemma 9.14 includes the
   differentiability of `t ↦ m(t, y)`, which "`∂_t m`" presupposes. Definition 9.16 takes `T ∈ [1, ∞]`.
 - Lemma 9.19: `(∂_t − ∇·a∇)K` is paired with `P` in weak form (the correctors are only `H¹_loc`).
+- (9.73): `induction_9_73_of` (`Ch09/Sec02/Induction973Of.lean`), printed step proved; inputs open (the Duhamel formula (9.74),
+  `duhamel_9_74_statement`; Lemmas 9.15, 9.17, 9.18, 9.19); `induction_9_73_of_lemma_9_15` takes Lemma 9.17 from `lemma_9_17_of`.
+  Status: route deviation, erratum E-9.73-sum (σ ∈ (0, 1) only). As printed (AKM.txt 24103-24196): `η = max 2 (M + 2)`, `t = t'/η`,
+  `s = t' − t` for `t' ∈ (T, 2T]` (FILL: the book's `ηt`, `t ∈ [η⁻¹T, T]`, covers `[T, 2T]`; `t' ⩽ T` by `S(T)`); (9.103) from
+  (9.74); the split (9.75) (`abs_integral_split`; FILL: the integrability of `(P − K)(t, ·, y)` and `(K − Q)P̄` by Lemma A.4); Lemma 9.18
+  with `C₀` so that `C(s/t)^{1/2}s^{−δ} ⩽ ε log^{1/2} 2`; Lemma 9.17 (`η − 1 > M`); Lemma 9.15 integrated against `P̄(s, x − ·)` by
+  Lemma A.4 and the Gaussian convolution (FILL: the book says "already treated"); Lemma 9.19 with `t^{−1/2} = η^{1/2}(t + s)^{−1/2}`;
+  the absorption with `C ⩾ C₀`. The sum of the four `O_σ` bounds: `σ ∈ [1, 2)` by the triangle inequality (`ε = 1/4`, as printed);
+  `σ ∈ (0, 1)` by the `σ`-triangle inequality `AEOsBound.add_rpow` with `ε = ((1 − 4^{−σ})/2)^{1/σ}` (erratum E-9.73-sum, approved
+  by lc-coord2, 2026-12-10). d = 2: the factor `log^{1/2}` is `dimLog`, monotone in `t`, and `log^{1/2} 2 ⩽ dimLog d (1 + t')` for
+  the term of Lemma 9.18.
 - Lemma 9.18: `lemma_9_18_of` (`Ch09/Sec02/Lemma918Of.lean`), printed step proved; inputs open ((8.76) as `greenScale_8_76`, the
   form it takes for Section 9.2 data, to be derived from `theorem_8_20_statement`; Lemma 9.15 with `(σ + 2)/2`; (9.70); Proposition E.1;
   `parabolicGreenFunction_unique_statement`). As printed (AKM.txt 23520-23632): `τ = d(2 + σ)/4`; on `{Y_τ(z) ⩽ √s}` (8.76) with
