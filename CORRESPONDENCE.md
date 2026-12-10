@@ -3106,6 +3106,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Lemma E.8, Step 1, AKM.txt 30656-30667): the `L²` energy bound `∫_{B_R} u(·, t)² ≤ ∫_{B_R} u(·, 0)²` for a solution on
   `(0, T) × B_R` whose slices lie in `H¹₀(B_R)` for almost every time, from `lintegral_F_le_initial` (convex profiles `F`)
   with the quadratic profiles `F_M(s) = 2M(√(M² + s²) − M)`.
+- `QSH.cauchyDirichletBall_existence_statement` (`AppE/CauchyDirichletBallStatement.lean`, library statement behind (E.34),
+  AKM.txt 30656-30667; batch b15a, `1 ≤ d` assumed: at `d = 0` the `L²` membership on `[0, ∞)` forces `u = 0`), proved by
+  `QSH.CauchyDirichlet.cauchyDirichletBall_existence` (`AppE/CauchyDirichletBall.lean`): Lions' construction on the tests of
+  the ball (`AppE/CauchyDirichletMollified.lean`, `…MollifiedData.lean`, `…LocalBound.lean`, `…Representative.lean`,
+  `…Assembly.lean`, `…Trace.lean`), the dissipation `2∫∫ a∇u·∇u ≤ ∫ u(·,0)²` (`integral_flux_grad_le_initial`,
+  `…Dissipation.lean`), uniqueness (`ballSolution_unique`, `…Uniqueness.lean`), solutions on `[0, n + 1]` glued by `⌊t⌋₊`
+  with the Poincaré inequality on the `H¹₀(B_R)` slices (`E7.poincare_H01_ball`). Library, no erratum, no deviation. The
+  same chain with a flux or source term (`exists_domain_parH1_solution_of_flux`, `…Assembly.lean`;
+  `exists_domain_parH1_solution_source(_initial)`, `…Source.lean`) is a library fill with no book step.
 - `lemmaE5_statement`, `lemmaE7_statement`: the carriers `(-εr², 0]` and `[0, ∞)` include the end time, so that
   `u(0, ·)` is the weakly continuous representative.
 - `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
