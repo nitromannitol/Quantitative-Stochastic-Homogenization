@@ -304,29 +304,34 @@ private theorem euclideanSq_nonneg_k (v : Vec d) : 0 ≤ euclideanSq v := by
   unfold euclideanSq dot
   exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
 
-private theorem sq_euclideanNorm_k (v : Vec d) : euclideanNorm v ^ 2 = euclideanSq v :=
-  Real.sq_sqrt (euclideanSq_nonneg_k v)
+private theorem euclideanSq_neg_k (v : Vec d) : euclideanSq (-v) = euclideanSq v := by
+  unfold euclideanSq dot
+  exact Finset.sum_congr rfl fun i _ => by simp only [Pi.neg_apply]; ring
+
+private theorem euclideanSq_smul_k (c : ℝ) (v : Vec d) :
+    euclideanSq (c • v) = c ^ 2 * euclideanSq v := by
+  unfold euclideanSq dot
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by simp only [Pi.smul_apply, smul_eq_mul]; ring
 
 /-- **The test function of Steps 2-3** (AKM.txt 22322-22339): `y ↦ P̄(s, x - y)` is in `H¹` of every
-cube, and `∫ |∇P̄(s, x - ·)|² ≤ C s^{-1-d/2}` (the book's `‖∇P̄(s, ·)‖²_{L²(ℝ^d)} ≤ C s^{-1-d/2}`). -/
-theorem exists_heatKernel_test_bounds {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ}
-    (hΛ' : 1 ≤ Λ') (hA : HomogenizedMatrixBounds A Λ') :
-    ∃ cΓ : ℝ, 0 < cΓ ∧ ∀ s : ℝ, 1 ≤ s → ∀ x : Vec d,
+cube, and `∫ |∇P̄(s, x - ·)|² ≤ C s^{-1-d/2}` (the book's `‖∇P̄(s, ·)‖²_{L²(ℝ^d)} ≤ C s^{-1-d/2}`),
+with `C` depending only on `d` and the ellipticity bound `Λ'`, for all symmetric `A` with
+`I ≤ A ≤ Λ' I`. -/
+theorem exists_heatKernel_test_bounds {Λ' : ℝ} (hΛ' : 1 ≤ Λ') :
+    ∃ cΓ : ℝ, 0 < cΓ ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ' →
+      ∀ s : ℝ, 1 ≤ s → ∀ x : Vec d,
       (∀ (z : Vec d) (R : ℝ), 0 < R → H1 (cube z R) (fun y => homogenizedHeatKernel A s (x - y))
         (gradient fun y => homogenizedHeatKernel A s (x - y))) ∧
       ∫⁻ y, ENNReal.ofReal
           (euclideanSq (gradient (fun y => homogenizedHeatKernel A s (x - y)) y)) ≤
         ENNReal.ofReal (cΓ * s ^ (-1 - (d : ℝ) / 2)) := by
   have hΛ0 : 0 < Λ' := by linarith
-  have hα : (2 * Λ')⁻¹ ∈ Ioo (0 : ℝ) Λ'⁻¹ :=
-    ⟨by positivity, (inv_lt_inv₀ (by positivity) hΛ0).2 (by linarith)⟩
-  set α := (2 * Λ')⁻¹ with hαdef
-  have hα0 : 0 < α := hα.1
-  obtain ⟨Cu, hCu0, hub⟩ := exists_kernel_le_uniform hsymm hA hΛ'
-  obtain ⟨Cg, hCg0, hg⟩ := exists_gradient_homogenizedHeatKernel_le hsymm hA hα
   set q : ℝ := (d : ℝ) / 2 with hq
-  refine ⟨Cg ^ 2 * (2 * Real.pi / α) ^ q + 1, by positivity, fun s hs x => ⟨fun z R hR => ?_, ?_⟩⟩
+  refine ⟨((4 * Real.pi) ^ (-q)) ^ 2 * Λ' * (4 * Real.pi * Λ') ^ q + 1, by positivity,
+    fun A hsymm hA s hs x => ⟨fun z R hR => ?_, ?_⟩⟩
   · have hs0 : 0 < s := by linarith
+    obtain ⟨Cu, hCu0, hub⟩ := exists_kernel_le_uniform hsymm hA hΛ'
     have hcd := contDiff_kernelSlice A s x
     have hE : ∀ w : Vec d, Cu * Real.exp (-(2 * Λ')⁻¹ * euclideanSq w / (4 * s)) ≤ Cu :=
       fun w => mul_le_of_le_one_right hCu0 (Real.exp_le_one_iff.2
@@ -351,47 +356,84 @@ theorem exists_heatKernel_test_bounds {A : Mat d} (hsymm : A.transpose = A) {Λ'
       rw [gradient_kernelSlice, euclideanNorm_neg_k]
       exact ((hub s s hs le_rfl (x - y)).2).trans (hE _)
   · have hs0 : 0 < s := by linarith
-    have hsq : 0 < Real.sqrt s := Real.sqrt_pos.2 hs0
-    set b := α / (2 * s) with hb
+    obtain ⟨Q, lam, hQ, hlam, hdet, hinv⟩ := exists_inverse_eigenframe hsymm hA
+    have hdet1 := one_le_det_of_frame hlam hdet
+    set a := (4 * Real.pi * s) ^ (-(d : ℝ) / 2) with ha
+    have ha0 : 0 ≤ a := by rw [ha]; positivity
+    set b := (4 * Λ' * s)⁻¹ with hb
     have hb0 : 0 < b := by positivity
-    set B := Cg ^ 2 * (s ^ (-(d : ℝ) / 2)) ^ 2 / s with hB
+    set B := a ^ 2 * Λ' / s with hB
     have hB0 : 0 ≤ B := by rw [hB]; positivity
+    -- the pointwise bound `|∇P̄(s, w)|² ≤ B e^{-b|w|²}`
     have hpt : ∀ y, euclideanSq (gradient (fun y => homogenizedHeatKernel A s (x - y)) y) ≤
         B * Real.exp (-b * euclideanSq (x - y)) := fun y => by
-      rw [gradient_kernelSlice, ← sq_euclideanNorm_k, euclideanNorm_neg_k]
-      have h1 : euclideanNorm (gradient (homogenizedHeatKernel A s) (x - y)) ≤
-          Cg * s ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (x - y) / (4 * s)) /
-            Real.sqrt s := by
-        rw [le_div_iff₀ hsq, mul_comm]
-        exact hg s hs0 (x - y)
-      refine (pow_le_pow_left₀ (euclideanNorm_nonneg _) h1 2).trans (le_of_eq ?_)
-      have hu : -α * euclideanSq (x - y) / (4 * s) + -α * euclideanSq (x - y) / (4 * s) =
-          -b * euclideanSq (x - y) := by
-        rw [hb]
+      set w := x - y with hw
+      have hfr := homogenizedKernel_frame_bounds hQ hlam hinv w
+      have hP0 := homogenizedHeatKernel_nonneg (by linarith) hs0 w
+      set u := euclideanSq w / (4 * Λ' * s) with hu
+      have hu0 : 0 ≤ u := by rw [hu]; exact div_nonneg (euclideanSq_nonneg_k w) (by positivity)
+      have hPle : homogenizedHeatKernel A s w ≤ a * Real.exp (-u) := by
+        unfold homogenizedHeatKernel
+        have hd1 : A.det ^ (-(1 / 2 : ℝ)) ≤ 1 :=
+          Real.rpow_le_one_of_one_le_of_nonpos hdet1 (by norm_num)
+        have hex : Real.exp (-dot w (A⁻¹.mulVec w) / (4 * s)) ≤ Real.exp (-u) := by
+          refine Real.exp_le_exp.2 ?_
+          rw [hu, neg_div, neg_le_neg_iff, div_le_div_iff₀ (by positivity) (by positivity)]
+          have h1 := hfr.1
+          rw [div_le_iff₀ hΛ0] at h1
+          nlinarith
+        calc a * A.det ^ (-(1 / 2 : ℝ)) * Real.exp (-dot w (A⁻¹.mulVec w) / (4 * s))
+            ≤ a * 1 * Real.exp (-u) := by gcongr
+          _ = a * Real.exp (-u) := by ring
+      have hue : u * Real.exp (-u) ≤ 1 := by
+        have h1 := Real.add_one_le_exp u
+        have h2 : Real.exp u * Real.exp (-u) = 1 := by rw [← Real.exp_add, add_neg_cancel,
+          Real.exp_zero]
+        nlinarith [Real.exp_pos (-u)]
+      rw [gradient_kernelSlice, euclideanSq_neg_k, gradient_homogenizedHeatKernel hsymm,
+        euclideanSq_smul_k]
+      have hsw : euclideanSq w = 4 * Λ' * s * u := by
+        rw [hu]
         field_simp
-        ring
-      rw [div_pow, mul_pow, mul_pow, Real.sq_sqrt hs0.le, sq (Real.exp _), ← Real.exp_add, hu,
-        hB]
-      ring
+      have hbw : -b * euclideanSq w = -u := by
+        rw [hsw, hb]
+        field_simp
+      rw [hbw]
+      calc (-homogenizedHeatKernel A s w / (2 * s)) ^ 2 * euclideanSq (A⁻¹.mulVec w)
+          ≤ (homogenizedHeatKernel A s w / (2 * s)) ^ 2 * euclideanSq w := by
+            rw [neg_div, neg_sq]
+            exact mul_le_mul_of_nonneg_left hfr.2.2 (sq_nonneg _)
+        _ ≤ (a * Real.exp (-u) / (2 * s)) ^ 2 * euclideanSq w := by
+            gcongr
+            exact euclideanSq_nonneg_k w
+        _ = a ^ 2 * Λ' / s * Real.exp (-u) * (u * Real.exp (-u)) := by
+            rw [hsw]
+            field_simp
+            ring
+        _ ≤ a ^ 2 * Λ' / s * Real.exp (-u) * 1 := by
+            gcongr
+        _ = B * Real.exp (-u) := by rw [hB, mul_one]
     have hint : Integrable fun y : Vec d => B * Real.exp (-b * euclideanSq (x - y)) :=
       ((integrable_exp_neg_mul_euclideanSq hb0).comp_sub_left x).const_mul B
     have hval : ∫ y, B * Real.exp (-b * euclideanSq (x - y)) = B * (Real.pi / b) ^ q := by
       rw [integral_const_mul,
         integral_sub_left_eq_self (fun z => Real.exp (-b * euclideanSq z)) volume x,
         integral_exp_neg_mul_euclideanSq hb0]
-    have e1 : Real.pi / b = 2 * Real.pi / α * s := by
+    have e1 : Real.pi / b = 4 * Real.pi * Λ' * s := by
       rw [hb]
       field_simp
-    have e3 : s ^ (-1 - q) = (s ^ (-(d : ℝ) / 2)) ^ 2 / s * s ^ q := by
+    have hneg : -(d : ℝ) / 2 = -q := by rw [hq, neg_div]
+    have e3 : s ^ (-1 - q) = (s ^ (-q)) ^ 2 / s * s ^ q := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hs0.le, div_eq_mul_inv, ← Real.rpow_neg_one,
         ← Real.rpow_add hs0, ← Real.rpow_add hs0]
       congr 1
-      rw [hq]
       push_cast
       ring
-    have e2 : B * (Real.pi / b) ^ q = Cg ^ 2 * (2 * Real.pi / α) ^ q * s ^ (-1 - q) := by
-      rw [e1, Real.mul_rpow (by positivity) hs0.le, hB, e3]
-      ring
+    have e2 : B * (Real.pi / b) ^ q =
+        ((4 * Real.pi) ^ (-q)) ^ 2 * Λ' * (4 * Real.pi * Λ') ^ q * s ^ (-1 - q) := by
+      rw [e1, Real.mul_rpow (by positivity) hs0.le, hB, ha, hneg,
+        Real.mul_rpow (by positivity) hs0.le, e3]
+      field_simp
     have hS : 0 ≤ s ^ (-1 - q) := Real.rpow_nonneg hs0.le _
     calc ∫⁻ y, ENNReal.ofReal
           (euclideanSq (gradient (fun y => homogenizedHeatKernel A s (x - y)) y))
@@ -400,7 +442,8 @@ theorem exists_heatKernel_test_bounds {A : Mat d} (hsymm : A.transpose = A) {Λ'
       _ = ENNReal.ofReal (B * (Real.pi / b) ^ q) := by
           rw [← ofReal_integral_eq_lintegral_ofReal hint
             (Eventually.of_forall fun y => mul_nonneg hB0 (Real.exp_pos _).le), hval]
-      _ ≤ ENNReal.ofReal ((Cg ^ 2 * (2 * Real.pi / α) ^ q + 1) * s ^ (-1 - q)) := by
+      _ ≤ ENNReal.ofReal
+            ((((4 * Real.pi) ^ (-q)) ^ 2 * Λ' * (4 * Real.pi * Λ') ^ q + 1) * s ^ (-1 - q)) := by
           refine ENNReal.ofReal_le_ofReal ?_
           rw [e2, add_mul, one_mul]
           linarith
