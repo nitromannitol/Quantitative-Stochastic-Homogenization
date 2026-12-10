@@ -589,7 +589,7 @@ theorem greenGradOf_theorem_8_16_clause (hd : 2 < d) {α K α₁ K₁ : ℝ}
   intro y
   have hT := greenGradientTimeSq_of_energyBound hd hK₁ hα₁ hP hR hE8 y
   exact ⟨hasWeakGradient_ellipticGreenOf hd hP hR hNA hK hα hT,
-    hasWeakDivergence_greenGradOf hd hP hNA hK hα hT,
+    hasWeakDivergence_greenGradOf (by omega) hP hNA hK hα hT,
     fun x R hxR i => memLp_greenGradOf_ball hP hT hxR i⟩
 
 end TimeSq
