@@ -37,7 +37,8 @@ radii by "the Caccioppoli inequality, (8.70) and Lemma 8.24". In elliptic form t
   estimate for `G(·, y) - Ḡ(x - y)` on `B_{3R/4 - √d}(z)` (Theorem 3.8 `(iii)₁`), the element of
   `A₁` written as a corrected affine function (first-order Liouville), and the bounds of `Ḡ` on
   `B_{R/2}(x)`. Large radii `r ⩾ R^{1 - δ₁}`: `vectorRms_grad_sub_ellipticTwoScale_large_le`.
-  `vectorRms_grad_sub_ellipticTwoScale_le_uniform` is the same theorem with the constant `K₀`
+  `vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le` (`d ⩾ 2`; its case `d > 2` is
+  `vectorRms_grad_sub_ellipticTwoScale_le_uniform`) is the same theorem with the constant `K₀`
   (depending only on `d`) chosen before `Λ` and the other constants.
   Both regimes use the same scale `X(y)` at `y` for (3.94) (Remark 3.19) and (6.13)
   (Proposition 6.2): `X(y) ⩽ R^{1 - θ'} ⩽ R/2`.
@@ -144,11 +145,12 @@ theorem corollary821Exponent_pos {θ θ' δ δ₁ : ℝ} (hθ : 0 < θ) (hθ' : 
   refine lt_min (lt_min hθ' (lt_min (by linarith) (lt_min (mul_pos hθ (by linarith)) hδ₁)))
     (by linarith)
 
-/-- **`vectorRms_grad_sub_ellipticTwoScale_le` with `K₀` first**: the same proof; the constant
-`K₀` depends only on `d` (that of `vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales_uniform`),
-and it is chosen before `Λ` and the constants `θ, θ', δ, δ₁, K, C_E, C₁₁` (a quantifier reorder, no
-route change). -/
-theorem vectorRms_grad_sub_ellipticTwoScale_le_uniform (hd : 2 < d) :
+/-- **`vectorRms_grad_sub_ellipticTwoScale_le` with `K₀` first**, `d ⩾ 2`: the same proof; the
+constant `K₀` depends only on `d` (that of
+`vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales_uniform`), and it is chosen before `Λ` and
+the constants `θ, θ', δ, δ₁, K, C_E, C₁₁` (a quantifier reorder, no route change). For `d = 2`, `u` is `G(·, y) − c(y)` (erratum E3; same weak gradient) and
+`R^{2-d} = 1`. -/
+theorem vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le (hd : 2 ≤ d) :
     ∃ K₀ : ℝ, 0 < K₀ ∧ ∀ (Λ θ θ' δ δ₁ K CE C₁₁ : ℝ), 1 < Λ → 0 < θ → θ ≤ 1 → 0 ≤ θ' → 0 ≤ δ →
       0 ≤ K → 0 ≤ CE → 0 ≤ C₁₁ →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
@@ -184,12 +186,12 @@ theorem vectorRms_grad_sub_ellipticTwoScale_le_uniform (hd : 2 < d) :
   refine ⟨K₀, hK₀, fun Λ θ θ' δ δ₁ K CE C₁₁ hΛ hθ hθ1 hθ' hδ hK hCE hC₁₁ => ?_⟩
   have hd0 : 0 < d := by omega
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd0
-  have hd2 : (2 : ℝ) < d := by exact_mod_cast hd
+  have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hΛ0 : 0 < Λ := by linarith
   have hα : (2 * Λ)⁻¹ ∈ Ioo (0 : ℝ) Λ⁻¹ := ⟨by positivity, inv_strictAnti₀ hΛ0 (by linarith)⟩
-  obtain ⟨M₁, M₂, hM₁, hM₂, hseg⟩ := homogenizedEllipticGreen_segment_bounds hd.le hα
-  obtain ⟨N₁, hN₁, hb1⟩ := abs_coordinateDerivative_homogenizedEllipticGreen_le hd.le hα
-  obtain ⟨N₂, hN₂, hb2⟩ := abs_coordinateDerivative_two_homogenizedEllipticGreen_le hd.le hα
+  obtain ⟨M₁, M₂, hM₁, hM₂, hseg⟩ := homogenizedEllipticGreen_segment_bounds hd hα
+  obtain ⟨N₁, hN₁, hb1⟩ := abs_coordinateDerivative_homogenizedEllipticGreen_le hd hα
+  obtain ⟨N₂, hN₂, hb2⟩ := abs_coordinateDerivative_two_homogenizedEllipticGreen_le hd hα
   set sd := Real.sqrt d with hsd
   have hsd0 : 0 ≤ sd := Real.sqrt_nonneg _
   set CE₁ := CE * (4 : ℝ) ^ δ * (4 : ℝ) ^ (-(2 - (d : ℝ))) with hCE₁
@@ -201,7 +203,8 @@ theorem vectorRms_grad_sub_ellipticTwoScale_le_uniform (hd : 2 < d) :
   set C₁ := Real.sqrt ((1 + sd) ^ d) * (C₁₁ * Mu * (4 * (1 + sd) ^ 2)) with hC₁
   have hC₁0 : 0 ≤ C₁ := by positivity
   obtain ⟨CS, hCS, hS⟩ := hU Λ θ θ' δ δ₁ K C₁ CE₁ N₁ G₂ hΛ.le hθ hθ1 hθ' hK hC₁0 hCE₁0 hN₁ hG₂0
-  obtain ⟨CL, hCL, hL⟩ := vectorRms_grad_sub_ellipticTwoScale_large_le (δ := δ) hd hΛ.le hα
+  obtain ⟨CL, hCL, hL⟩ :=
+    vectorRms_grad_sub_ellipticTwoScale_large_le_of_two_le (δ := δ) hd hΛ.le hα
     hθ.le hθ1 hK hCE₁0
   refine ⟨CS + 2 * CL, by positivity, ?_⟩
   intro a A hsymm hA D X X₁₁ u g x y R r hX1 hXc hlat h11 hLiou hφm hug hdiv hgL h74 hRdef hR1
@@ -254,7 +257,7 @@ theorem vectorRms_grad_sub_ellipticTwoScale_le_uniform (hd : 2 < d) :
     have hGd := abs_sub_le_of_coordinateDerivative_le_segment
       (f := homogenizedEllipticGreen A) (w := x - y) (v := w - x)
       (B := N₁ * ((4 : ℝ) ^ (-(1 - (d : ℝ))) * R ^ (1 - (d : ℝ))))
-      (fun s hs => (coordinateDerivative_homogenizedEllipticGreen_of_two_le hd.le hsymm hA hα
+      (fun s hs => (coordinateDerivative_homogenizedEllipticGreen_of_two_le hd hsymm hA hα
         (by linarith [hseg' s hs])).1)
       (fun s hs k => (hb1 A hsymm hA _ (by linarith [hseg' s hs]) k).trans
         (mul_le_mul_of_nonneg_left (rpow_le_of_div_le_c821c hR0 (by norm_num) (hseg' s hs)
@@ -607,8 +610,45 @@ theorem vectorRms_grad_sub_ellipticTwoScale_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 
         vectorRms volume (ball x r)
             (fun w => g w - ellipticGreenTwoScaleExpansionGrad A D.φ D.Dφ w y) ≤
           C * R ^ (-corollary821Exponent d θ θ' δ δ₁) * R ^ (1 - (d : ℝ)) := by
-  obtain ⟨K₀, hK₀, h⟩ := vectorRms_grad_sub_ellipticTwoScale_le_uniform hd
+  obtain ⟨K₀, hK₀, h⟩ := vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le hd.le
   obtain ⟨C, hC, h'⟩ := h Λ θ θ' δ δ₁ K CE C₁₁ hΛ hθ hθ1 hθ' hδ hK hCE hC₁₁
   exact ⟨K₀, C, hK₀, hC, h'⟩
+
+/-! ## The statements for `d > 2` -/
+
+/-- The case `d > 2` of `vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le`. -/
+theorem vectorRms_grad_sub_ellipticTwoScale_le_uniform (hd : 2 < d) :
+    ∃ K₀ : ℝ, 0 < K₀ ∧ ∀ (Λ θ θ' δ δ₁ K CE C₁₁ : ℝ), 1 < Λ → 0 < θ → θ ≤ 1 → 0 ≤ θ' → 0 ≤ δ →
+      0 ≤ K → 0 ≤ CE → 0 ≤ C₁₁ →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
+      HomogenizedMatrixBounds A Λ → ∀ (D : CorrectorData a A) (X X₁₁ : Vec d → ℝ)
+      (u : Vec d → ℝ) (g : Vec d → Vec d) (x y : Vec d) (R r : ℝ),
+      (∀ w, 1 ≤ X w) →
+      (∀ w, CorrectorOscillationAbove D.φ w (X w) θ K ∧ CorrectorL2Above D.φ w (X w) θ K ∧
+        FluxCorrectorL2Above D.S w (X w) θ K) →
+      (∀ w, ∃ z, euclideanNorm (w - z) ≤ Real.sqrt d ∧ X₁₁ z ≤ X w) →
+      (∀ (z : Vec d) (R' : ℝ), X₁₁ z ≤ R' → ∀ v, IsSolutionBallAt a z R' v →
+        ∃ φ ∈ solutionGrowthSpace a 1, ∀ s : ℝ, X₁₁ z ≤ s → s ≤ R' →
+          scalarRms volume (ball z s) (fun w => v w - φ w) ≤
+            C₁₁ * (s / R') ^ 2 * scalarRms volume (ball z R') v) →
+      (∀ v ∈ solutionGrowthSpace a 1, ∃ (c : ℝ) (p : Vec d), ∀ᵐ w ∂(volume : Measure (Vec d)),
+        v w = c + dot p w + ∑ i, p i * D.φ (unitVector i) w) →
+      (∀ k, Measurable (D.φ (unitVector k))) →
+      HasWeakGradient {y}ᶜ u g →
+      HasWeakDivergence {y}ᶜ (fun w => (a w).mulVec (g w)) (fun _ => 0) →
+      (∀ (z : Vec d) (ρ : ℝ), ρ < euclideanNorm (z - y) → ∀ i,
+        MemLp (fun w => g w i) 2 (volume.restrict (ball z ρ))) →
+      (∀ w, R / 4 ≤ euclideanNorm (w - y) →
+        |u w - homogenizedEllipticGreen A (w - y)| ≤
+          CE * euclideanNorm (w - y) ^ (-δ) * euclideanNorm (w - y) ^ (2 - (d : ℝ))) →
+      R = euclideanNorm (x - y) → 1 ≤ R → 8 * Real.sqrt d ≤ R → 4 * R ^ (1 - δ₁) ≤ R →
+      2 * R ^ (1 - θ') ≤ R → 2 * K₀ * d * K ≤ (R ^ (1 - θ')) ^ θ →
+      X x ≤ R ^ (1 - θ') → X y ≤ R ^ (1 - θ') → X x ≤ r → r ≤ R / 2 →
+      MemLp (fun w => g w - ellipticGreenTwoScaleExpansionGrad A D.φ D.Dφ w y) 2
+          (volume.restrict (ball x r)) ∧
+        vectorRms volume (ball x r)
+            (fun w => g w - ellipticGreenTwoScaleExpansionGrad A D.φ D.Dφ w y) ≤
+          C * R ^ (-corollary821Exponent d θ θ' δ δ₁) * R ^ (1 - (d : ℝ)) :=
+  vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le hd.le
 
 end QSH
