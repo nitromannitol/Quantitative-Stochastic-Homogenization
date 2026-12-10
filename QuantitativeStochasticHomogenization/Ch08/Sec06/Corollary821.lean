@@ -309,9 +309,8 @@ def ellipticGreenConstantTwo (P : ℝ → Vec d → Vec d → ℝ) (aBar : Mat d
     ((∫ z, homogenizedHeatKernel aBar t z * euclideanHeatKernel 1 (0 - z)) -
       ∫ z, P t z y * euclideanHeatKernel 1 (0 - z)))
 
-/-- **(8.74) for `d = 2` by integration in time, with (8.50)** (AKM 21434–21435).
-
-ROUTE DEVIATION (erratum E3 of Section 8.6): AKM 21434–21435 pass from (8.70) to (8.74) "using
+/-- ROUTE DEVIATION (erratum E3 of Section 8.6): **(8.74) for `d = 2` by integration in time,
+with (8.50)** (AKM 21434–21435). AKM 21434–21435 pass from (8.70) to (8.74) "using
 formula (8.49) and, in dimension d = 2, the formula (8.50)". With (8.50) for both `G` and `Ḡ`,
 `G(x, y) - Ḡ(x - y)` contains the constant `c(y)` (`ellipticGreenConstantTwo`), the difference of
 the two normalizations at the origin, which does not decay in `x` (for `a = Id`, `P = P̄`, it is
