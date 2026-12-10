@@ -4390,11 +4390,11 @@ side is $O(L^{-2})$.
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
 
-## Section 5.4: Theorem 5.26, steps 1-5, 7, 8, 9 (a), 10 (Lemma 5.28 part) and 11 (`Ch05/Sec04/Theorem526*.lean`)
+## Section 5.4: Theorem 5.26, steps 1-5, 7, 8, 9 (a)-(b), 10 (Lemma 5.28 part) and 11 (`Ch05/Sec04/Theorem526*.lean`)
 
 - Status: printed route for steps 1, 3-5, 7, 8, 10 (the countable Lemma 5.28) and 11 (fills stated below); step 2:
-  ROUTE DEVIATION (erratum E-5.26-S2), DEVIATIONS.md; step 9 (a) (Remark 5.31, uniformly): the same erratum.
-  Steps 9 (b), (c) and `theorem_5_26` are not written yet.
+  ROUTE DEVIATION (erratum E-5.26-S2), DEVIATIONS.md; step 9 (a) (Remark 5.31, uniformly): the same erratum;
+  step 9 (b) (the variance). Step 9 (c) and `theorem_5_26` are not written yet.
 - `theorem_5_26` is not in Lean yet; these modules prove the steps of the printed proof for abstract fields
   (jointly measurable, bounded), which the assembly takes from the joint version of `J₁` and `LocalizedFieldInput`.
 - Step 1 ((5.85)): `tendstoInDistribution_of_localization_526`. The difference of the weighted fluctuations is bounded by
@@ -4427,7 +4427,19 @@ side is $O(L^{-2})$.
   (Theorem526Remark531.lean). ROUTE DEVIATION (erratum E-5.26-S2): uniformly in `z`, in `λ ∈ [-1, 1]^B` (finite net
   `-1 + 2j/M`, Lemma 5.29 (i) `exists_osBound_abs_comboIntegral_cube` for the block of `(M/2)(λ - λ')`, Lemma 5.30),
   in the scale `t ∈ [R^η, R^b]` (Lemma 5.29 (iii) `exists_osBound_abs_comboIntegral_change`, Lemma 5.30) and in the set
-  `□_{R-R^β}(z) ⊆ S ⊆ □_R(z)` (Lemma 5.29 (ii) `exists_smallCentered_comboIntegral_frame`, Lemma 5.30). Helpers:
+  `□_{R-R^β}(z) ⊆ S ⊆ □_R(z)` (Lemma 5.29 (ii) `exists_smallCentered_comboIntegral_frame`, Lemma 5.30). The net is
+  `exists_isNearGaussian_comboBlock_uniform_526` and the Lemma 5.30 step `exists_isNearGaussian_add_small_526`. Helpers:
   `exists_isNearGaussian_comboBlock_526` ((5.106) with one `σ` for all `λ₂`, `c`, uniformly in `z`),
   `IsNearGaussian.le_of_centeredOsBound_526` (the variance bound `v ≤ 2c + 2θ²`, a fill),
   `comboIntegral_eq_add_sub_526`, `comboIntegral_const_mul_526` (linearity in the coefficients, fills).
+- Step 9 (b), the variance (AKM 14542-14545, "we let σ² be the variance of this Gaussian"):
+  `map_polarCombo_eq_gaussianReal_526` (Theorem526Variance.lean). With the vector weights of erratum E-5.26-S2 the
+  variance `σ(λ)²` of the combination blocks at the polarization points `(v_b/3, v'_b/3)` is identified with the law
+  `μ` of (5.72): `Σ_b λ_b Q(v_b, v'_b)` has law `N(0, 81 σ(λ)²)` under `μ` (uniqueness of limits in law, with
+  (5.85) and Lemma 5.29 (iii) as in Proposition 5.25: `negligible_versionFluctuation_sub_polarBlocks_526`);
+  `integral_sq_polarCombo_526` (the second moment). Fills: `polarCoeff`, `sum_polarCoeff_mul`,
+  `polarCombo_polarCoeff` (the polarization `Σ_b c_b(p, q) Q(v_b, v'_b) = Q(p, q)`), `polarCombo_sum`,
+  `nine_mul_comboBlock_polar_526`, `Negligible.tendstoInMeasure_526`.
+- Step 9 (c), started (Theorem526Assembly.lean): step 1 for one weight as a difference tending to zero in
+  probability, `tendstoInMeasure_weightedFluct526_sub` (any weight; `weightedFluct526_eq_zero_of_integral_abs`
+  for `∫ |f| = 0`).
