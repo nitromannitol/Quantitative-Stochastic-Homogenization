@@ -35,7 +35,9 @@ variable {d : ℕ}
 `H^m(B₁)` (the norm (B.1) on `B₁`),
 `|∫ F ψ| ≤ K ‖(∫_0^1 t^m |Φ(t) ∗ F|² dt/t)^{1/2}‖_{L²(Ψ)}`. The steps are those of
 `enorm_integral_mul_le_heatSquare_Lp` (AppD/RemarkD6Local.lean) at `p = q = 2`: the Taylor formula
-(D.21) of order `k = ⌊m/2⌋ + 1`, the terms `j < k` (D.24) with the time `τ = 3/8`
+(D.21) of order `k = ⌊m/2⌋ + 1` (the print, AKM.txt 29806, takes `k − 1 ⩽ 2α < k`; any `k` with
+`2k > α` works, since (D.3) is used for `∇^{2k}`, and the smallest is taken), the terms `j < k`
+(D.24) with the time `τ = 3/8`
 (`lintegral_expWeight_heatFlow_tau_le`, `lintegral_expWeight_heatFlow_half_le`),
 the remainder (D.23)
 (`lintegral_remainder_weighted_le`, `lintegral_remainder_test_weighted_le`). -/

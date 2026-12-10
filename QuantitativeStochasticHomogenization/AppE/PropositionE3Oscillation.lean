@@ -70,6 +70,7 @@ def ExteriorDensity (Ω : Set (Vec d × ℝ)) (T ρ₀ η : ℝ) : Prop :=
 
 /-! ## Cylinders -/
 
+/-- Q_R(x, t) ⊆ Q_R'(x, t) for 0 ≤ R ≤ R'. -/
 theorem backwardCylinder_mono {x : Vec d} {t R R' : ℝ} (hR : 0 ≤ R) (h : R ≤ R') :
     backwardCylinder x t R ⊆ backwardCylinder x t R' := by
   intro w hw

@@ -50,11 +50,13 @@ def parOsc (V : Set (Vec d × ℝ)) (ψ : Vec d × ℝ → ℝ) : ℝ≥0∞ :=
 `(1/8)^{2γ} = 1 - θ`. -/
 def decayExponent (θ : ℝ) : ℝ := Real.log (1 - θ) / (2 * Real.log (1 / 8))
 
+/-- The decay exponent is positive for θ ∈ (0, 1). -/
 theorem decayExponent_pos {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) : 0 < decayExponent θ := by
   have h1 : Real.log (1 - θ) < 0 := Real.log_neg (by linarith) (by linarith)
   have h2 : Real.log (1 / 8) < 0 := Real.log_neg (by norm_num) (by norm_num)
   exact div_pos_of_neg_of_neg h1 (by linarith)
 
+/-- (1/8)^(2γ) = 1 - θ for γ = decayExponent θ. -/
 theorem eighth_rpow_two_mul_decayExponent {θ : ℝ} (hθ1 : θ < 1) :
     (1 / 8 : ℝ) ^ (2 * decayExponent θ) = 1 - θ := by
   have hl : Real.log (1 / 8) ≠ 0 := (Real.log_neg (by norm_num) (by norm_num)).ne
@@ -81,20 +83,24 @@ private theorem continuous_euclideanNorm_e36 : Continuous (euclideanNorm : Vec d
   unfold euclideanNorm euclideanSq dot
   fun_prop
 
+/-- Membership in the backward cylinder Q_R(x, t). -/
 theorem mem_backwardCylinder_iff {x : Vec d} {t R : ℝ} {p : Vec d × ℝ} :
     p ∈ backwardCylinder x t R ↔
       euclideanNorm (p.1 - x) < R ∧ t - R ^ 2 < p.2 ∧ p.2 < t :=
   Iff.rfl
 
+/-- The backward cylinder Q_R(x, t) is measurable. -/
 theorem measurableSet_backwardCylinder (x : Vec d) (t R : ℝ) :
     MeasurableSet (backwardCylinder x t R) :=
   (measurableSet_lt (continuous_euclideanNorm_e36.comp
     (continuous_id.sub continuous_const)).measurable measurable_const).prod measurableSet_Ioo
 
+/-- The parabolic distance is symmetric. -/
 theorem parabolicDist_comm (z w : Vec d × ℝ) : parabolicDist z w = parabolicDist w z := by
   rw [parabolicDist, parabolicDist, euclideanNorm_sub_comm_e36, abs_sub_comm]
 
-theorem parabolicDist_nonneg (z w : Vec d × ℝ) : 0 ≤ parabolicDist z w :=
+/-- The parabolic distance is nonnegative. -/
+theorem parabolicDist_nonneg_e36 (z w : Vec d × ℝ) : 0 ≤ parabolicDist z w :=
   add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
 
 /-- `((1/8)^a)^n = ((1/8)^n)^a`. -/
@@ -186,7 +192,7 @@ theorem parOsc_le_of_subset {Ω V' : Set (Vec d × ℝ)} {z : Vec d × ℝ} {R �
   obtain ⟨hw1, hw2, hw3⟩ := mem_backwardCylinder_iff.1 hw.1
   obtain ⟨hw1', hw2', hw3'⟩ := mem_backwardCylinder_iff.1 hw'.1
   set D := parabolicDist w w' with hD
-  have hD0 : 0 ≤ D := parabolicDist_nonneg w w'
+  have hD0 : 0 ≤ D := parabolicDist_nonneg_e36 w w'
   have hDlt : D < 3 * R := by
     have h1 : euclideanNorm (w.1 - w'.1) < 2 * R := by
       have := euclideanNorm_sub_le_e36 w.1 z.1 w'.1
@@ -322,7 +328,7 @@ theorem ofReal_rpow_mul_quotient_le {u : Vec d × ℝ → ℝ} {x₀ : Vec d} {t
   obtain ⟨hp1, hp2, hp3⟩ := mem_backwardCylinder_iff.1 hp
   obtain ⟨hq1, hq2, hq3⟩ := mem_backwardCylinder_iff.1 hq
   set δ := parabolicDist p q with hδ
-  have hδ0 : 0 ≤ δ := parabolicDist_nonneg p q
+  have hδ0 : 0 ≤ δ := parabolicDist_nonneg_e36 p q
   rcases hδ0.eq_or_lt with h0 | hpos
   · rw [← h0, Real.zero_rpow hα0.ne', div_zero, ENNReal.ofReal_zero, mul_zero]
     exact bot_le
