@@ -201,4 +201,133 @@ theorem printed_column_rho_le {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ θ 
     positivity
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hKρ hg) hW
 
+/-! ## The printed `v_j` -/
+
+theorem euclideanNorm_unitVector_421 (j : Fin d) : euclideanNorm (unitVector j : Vec d) = 1 := by
+  have : euclideanSq (unitVector j : Vec d) = 1 := by
+    simp [euclideanSq, dot, unitVector, Pi.single_apply]
+  unfold euclideanNorm
+  rw [this, Real.sqrt_one]
+
+/-- **(4.87) for the printed `v_j`**: for the maximizer `v'_j` of `J₁(·, Φ_{0,S}, 0, (2Λ)⁻¹ ā e_j)`
+on the event where `J₁` at `Φ_{0,S}` is `ε`-close to `ā`, the Gaussian averages of
+Proposition 3.21 hold at `Φ_{0,S}` and (3.86) holds on `B_ρ`, `ρ ≥ S`, the gradient of
+`v_j = 2Λ v'_j` satisfies `‖∇v_j‖_{L̲²(B_ρ)} ≤ 4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2}` for `ρ ≥ S`. -/
+theorem IsJ1Maximizer.vectorRms_smul_grad_le {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    {H : HomogenizationData P} {a : CoefficientField d Λ} {S : ℝ} (hS0 : 0 < S)
+    (hJ : J1Structure H a) (hΨ : J1Mask H a (heatKernel 0 S))
+    (hA : HomogenizedMatrixBounds H.homogenized Λ) (hΛ : 1 ≤ Λ) {ε ε' C₃ : ℝ}
+    (hε : ε ≤ 1 / (4 * Λ))
+    (hJε : ∀ p q : Vec d, |J1Heat a 0 S p q - homogenizedJ1 H.homogenized p q| ≤
+      ε * (euclideanNorm p ^ 2 + euclideanNorm q ^ 2))
+    (hε' : ε' ≤ 1 / 4) (hG : GaussianAverageBounds a H.homogenized (correctedField H a) 0 S ε')
+    (h386 : ∀ ρ : ℝ, S ≤ ρ → ∀ i : Fin d,
+      IntegrableOn (fun x => euclideanSq ((H.corrector (unitVector i)).grad a x)) (ball 0 ρ) ∧
+      ⨍ x in ball 0 ρ, euclideanSq ((H.corrector (unitVector i)).grad a x) ≤ C₃ ^ 2)
+    {j : Fin d} {v : HarmonicA1 a}
+    (hv : IsJ1Maximizer a (heatKernel 0 S) 0 ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) v)
+    {ρ : ℝ} (hρ : S ≤ ρ) :
+    vectorRms volume (ball 0 ρ) (v.smul (2 * Λ)).grad ≤ 4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) := by
+  have hΛ0 : 0 < Λ := by linarith
+  have hκ0 : 0 < (2 * Λ)⁻¹ := by positivity
+  have hq'2 : euclideanNorm ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) ≤ 1 / 2 := by
+    rw [euclideanNorm_smul, abs_of_pos hκ0]
+    have h := euclideanNorm_mulVec_le_mul_of_bounds hΛ0.le H.symmetric hA (unitVector j)
+    rw [euclideanNorm_unitVector_421, mul_one] at h
+    calc (2 * Λ)⁻¹ * euclideanNorm (H.homogenized.mulVec (unitVector j)) ≤ (2 * Λ)⁻¹ * Λ :=
+          mul_le_mul_of_nonneg_left h hκ0.le
+      _ = 1 / 2 := by field_simp
+  obtain ⟨ξ, hξ, hξle⟩ := hv.exists_slope_le hS0 hJ hΨ hA hΛ hε hJε hε' hG
+  have hucf : (v.smul (2 * Λ)).grad =ᵐ[volume] correctedField H a ((2 * Λ) • ξ) := by
+    filter_upwards [hξ] with x hx
+    rw [HarmonicA1.smul_grad, hx, correctedField_smul_l417]
+  have hM : euclideanNorm ((2 * Λ) • ξ) ≤ 4 * Λ * Real.sqrt (2 * Λ) := by
+    rw [euclideanNorm_smul, abs_of_pos (by positivity)]
+    have hs2' : Real.sqrt 2 * euclideanNorm ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) ≤
+        1 := by
+      have h2 : Real.sqrt 2 ≤ 2 := by
+        rw [show (2 : ℝ) = Real.sqrt 4 by
+          rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+        exact Real.sqrt_le_sqrt (by norm_num)
+      nlinarith [euclideanNorm_nonneg ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)),
+        Real.sqrt_nonneg 2]
+    calc 2 * Λ * euclideanNorm ξ
+        ≤ 2 * Λ * ((Real.sqrt 2 * euclideanNorm ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j))
+            + 1) * Real.sqrt (2 * Λ)) := mul_le_mul_of_nonneg_left hξle (by positivity)
+      _ ≤ 2 * Λ * (2 * Real.sqrt (2 * Λ)) := by
+          gcongr
+          linarith
+      _ = 4 * Λ * Real.sqrt (2 * Λ) := by ring
+  have hρ0 : 0 < ρ := hS0.trans_le hρ
+  have h := vectorRms_le_of_ae_eq_correctedField hρ0 hucf (fun i => (h386 ρ hρ i).1)
+    (fun i => (h386 ρ hρ i).2)
+  exact h.trans (mul_le_mul_of_nonneg_right hM (Real.sqrt_nonneg _))
+
+/-- **The printed column `j` on the good event** (Steps 2-5 with the printed `v_j`): for the
+maximizer `v'_j` of Step 2 and the constant `c` of (4.96), on the event of (4.94) (the bound
+`I[w_j − (v_j + c)]^{1/2} ≤ Z + t`, `t` the tail of (4.97)) and of Step 3, the column `j` of the
+localized basis satisfies (4.102) with the printed `ρ_j = K_ρ g (Z₊/(C_z S^{1−α}) + 1)`. -/
+theorem printed_column_on_good_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ θ : ℝ} (hσ : 0 < σ)
+    (hθ : 0 < θ) (hθ1 : θ ≤ 1) {m : ℕ} (hm : 1 ≤ m) :
+    ∃ C cₑ K₁ K₀ G₁ G₂ : ℝ, 0 < C ∧ 0 < cₑ ∧ 0 ≤ K₁ ∧ 0 < K₀ ∧ 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
+    ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
+      J1Structure H a → HomogenizedMatrixBounds H.homogenized Λ → ∀ {D : Mat d} {μ C₁ R₀ : ℝ},
+      SublinearCorrectorFamily a D μ C₁ R₀ → 0 < μ →
+      ∀ (Am : Mat d) (CIm δm CIIIm C20m σ₀m Xm : ℝ) (A1 : Mat d) (CI δ CIII C20 σ₀ θ1 X : ℝ)
+      (r S T C₀ Z Cz ε ε' C₃ Ct g p α Kρ : ℝ) (j : Fin d) (v : HarmonicA1 a)
+      (w : LocalHarmonic a 0 T) (hr : 0 < r),
+      J1Mask H a (heatKernel 0 S) →
+      IsJ1Maximizer a (heatKernel 0 S) 0 ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) v →
+      ε ≤ 1 / (4 * Λ) →
+      (∀ p q : Vec d, |J1Heat a 0 S p q - homogenizedJ1 H.homogenized p q| ≤
+        ε * (euclideanNorm p ^ 2 + euclideanNorm q ^ 2)) →
+      ε' ≤ 1 / 4 → GaussianAverageBounds a H.homogenized (correctedField H a) 0 S ε' →
+      (∀ ρ : ℝ, S ≤ ρ → ∀ i : Fin d,
+        IntegrableOn (fun x => euclideanSq ((H.corrector (unitVector i)).grad a x)) (ball 0 ρ) ∧
+        ⨍ x in ball 0 ρ, euclideanSq ((H.corrector (unitVector i)).grad a x) ≤ C₃ ^ 2) →
+      (∀ c : ℝ, (⨍ x in ball 0 (S / θ), heatSmooth ((σ * S) ^ 2)
+          (fun x => (v.smul (2 * Λ)).potential x - dot (unitVector j) x + c) x = 0) →
+        Real.sqrt (localizationObjective 0 T S σ θ
+          (fun x => w.potential x - ((v.smul (2 * Λ)).potential x + c))) ≤ Z + Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz)) →
+      4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) ≤ C₀ → IsCoordinateMinimizer S σ θ C₀ j w →
+      Step3Event a m Am CIm δm CIIIm C20m σ₀m θ Xm → 0 ≤ CIm → 0 < δm → 0 ≤ CIIIm →
+      0 ≤ C20m → σ ≤ σ₀m → Xm ≤ S →
+      C * (1 + C20m) * K₁ * (1 + CIm) ^ 2 * Real.exp (-(T / S) ^ 2 / (2 * cₑ)) ≤
+        volume.real (ball (0 : Vec d) 1) / 2 →
+      Step3Event a 1 A1 CI δ CIII C20 σ₀ θ1 X → 0 ≤ CIII → X ≤ r → R₀ ≤ r →
+      2 * r ≤ S → S ≤ T → 1 ≤ 2 * T → 0 ≤ C₁ →
+      (d : ℝ) * 2 ^ (d + 1) * (C₁ * S ^ (-μ)) ≤ 1 / 2 →
+      0 < Cz → 0 ≤ Ct → 0 ≤ g → 0 < p → p ≤ 1 → S ^ (1 - α) = S * p →
+      r / S * p ≤ g → Real.exp (-(S / (2 * r))) * (T / r) ^ d ≤ Ct * g ^ 2 →
+      r / S ^ 2 * (Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz) + K₀ * CIIIm * C₀ * (S / T) ^ m * S) ≤ g →
+      (Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz) + K₀ * CIIIm * C₀ * (S / T) ^ m * S) / S ≤ 1 →
+      (Cz + 1) * (Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) *
+          volume.real (ball (0 : Vec d) 1) * G₁) * constant4101 d Λ CIII *
+          Real.sqrt ((2 * C * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) +
+        Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * volume.real (ball (0 : Vec d) 1) * G₂ *
+          Ct) * (C₀ + C₀ + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) * ((d : ℝ) * 2 ^ (d + 2)) *
+            (CIII + 1) * Real.sqrt ((2 * C * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) *
+              (2 + 2 * C₁))) ≤ Kρ →
+      ∃ u : HarmonicA1 a,
+        ‖heatTuple hr.ne' w.toPair.2 - heatTuple hr.ne' (u.ballGrad 0 T)‖ ≤
+          Kρ * g * (max Z 0 / (Cz * S ^ (1 - α)) + 1) := by
+  obtain ⟨C, cₑ, K₁, K₀, G₁, G₂, hC, hcₑ, hK₁, hK₀, hG₁, hG₂, hcol⟩ :=
+    printed_column_rho_le (d := d) hd hΛ hσ hθ hθ1 hm
+  refine ⟨C, cₑ, K₁, K₀, G₁, G₂, hC, hcₑ, hK₁, hK₀, hG₁, hG₂, fun H a hJ hA D μ C₁ R₀ F hμ Am
+    CIm δm CIIIm C20m σ₀m Xm A1 CI δ CIII C20 σ₀ θ1 X r S T C₀ Z Cz ε ε' C₃ Ct g p α Kρ j v w hr
+    hΨ hv hε hJε hε' hG h386 hev hRC₀ hmin hEm hCIm hδm hCIIIm hC20m hσm hXmS hexp hE hCIII hXr
+    hRr h2rS hST hT1 hC₁ hsmall hCz hCt hg hp hp1 hSa ha hb hc hc' hKρ => ?_⟩
+  have hS : 0 < S := by linarith
+  have hθS : 0 < S / θ := div_pos hS hθ
+  obtain ⟨c, hc0⟩ := (v.smul (2 * Λ)).exists_normalization j (t := (σ * S) ^ 2)
+    (by positivity) hθS
+  have hobj := hev c hc0
+  have hvT := hv.vectorRms_smul_grad_le hS hJ hΨ hA hΛ hε hJε hε' hG h386 hST
+  have hR0 : 0 ≤ 4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) := by positivity
+  have ht : 0 ≤ Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz) := by positivity
+  exact hcol H a hJ F hμ Am CIm δm CIIIm C20m σ₀m Xm A1 CI δ CIII C20 σ₀ θ1 X r S T C₀ C₀ c Z
+    (Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz)) Cz Ct g p α Kρ j (v.smul (2 * Λ)) w hr hEm hCIm hδm hCIIIm hC20m hσm hXmS hexp hE hCIII
+    hXr hRr h2rS hST hT1 (hR0.trans hRC₀) (hR0.trans hRC₀) hC₁ hsmall hmin (hvT.trans hRC₀) hobj
+    ht hCz hCt hg hp hp1 hSa ha hb hc hc' hKρ
+
 end QSH
