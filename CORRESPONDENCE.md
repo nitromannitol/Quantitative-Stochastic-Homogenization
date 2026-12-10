@@ -3667,7 +3667,7 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 
 - **The print.** "Alternatively, we can obtain (8.75) from (8.74) by repeating the argument of Step 2 in the proof of
   Theorem 8.20 above, using the (elliptic) C^{1,1} regularity estimate. The details are left to the reader."
-  (AKM 21443-21445). Print slip: the `C^{1,1}` argument is Step 3 of that proof (AKM 21274-21432); Step 2 is the
+  (AKM 21443-21445). Print slip: the `C^{1,1}` argument is Step 3 of that proof (AKM 21270-21432); Step 2 is the
   semigroup step.
 - **Route (ruling for (8.75), option (c)): filled gap, the elliptic repetition of Step 3.**
   - Time is removed, `P(t, ·, y)` becomes `u = G(·, y) − c(y)` on `B_{R/2}(x)` with `R = |x − y|`, Theorem 8.12

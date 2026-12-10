@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Energy
 import QuantitativeStochasticHomogenization.Ch03.Sec03.GrowthIteration
 import QuantitativeStochasticHomogenization.Ch03.Sec02.Lemma34
+import QuantitativeStochasticHomogenization.AppC.InteriorMeyers
 
 /-!
 # The elliptic Step 3: general pieces
@@ -19,7 +20,11 @@ the same statements:
 * `scalarRms_dot_le_affine_ball`: `‖z ↦ η·(z - x)‖_{L̲²(B_r(x))} ⩽ ‖z ↦ η·(z - x) + c‖_{L̲²(B_r(x))}`
   (the constant is removed by the symmetry `z - x ↦ x - z` of the ball);
 * `norm_le_of_affine_eq_add`: if `η·(z - x) + c = h₁(z) + h₂(z)` on `B_ρ(x)`, then
-  `ρ ‖η‖ ⩽ K (‖h₁‖_{L̲²(B_ρ(x))} + ‖h₂‖_{L̲²(B_ρ(x))})`.
+  `ρ ‖η‖ ⩽ K (‖h₁‖_{L̲²(B_ρ(x))} + ‖h₂‖_{L̲²(B_ρ(x))})`;
+* `vectorRms_le_caccioppoli_of_flux`: the Caccioppoli inequality with a right-hand side in
+  divergence form, `-∇·(a∇v) = ∇·F` in `B_r(z)`:
+  `‖∇v‖_{L̲²(B_{r/2}(z))} ⩽ C (r⁻¹ ‖v - k‖_{L̲²(B_r(z))} + ‖F‖_{L̲²(B_r(z))})` for every `k` (Lemma C.2
+  with `‖∇·F‖_{H̲⁻¹} ⩽ ‖F‖_{L̲²}`; the inequality used in the last step of Step 3, AKM.txt 21430–21432).
 -/
 
 open MeasureTheory Set Filter
@@ -169,5 +174,47 @@ theorem norm_le_of_affine_eq_add :
     exact average_congr (hrep.mono fun z hz => by simp only; rw [hz])
   rw [heq]
   exact scalarRms_add_le hm₁ hm₂
+
+/-! ## Caccioppoli with a right-hand side in divergence form -/
+
+/-- **Caccioppoli with a divergence right-hand side**, `L̲²` form: there is `C(d, Λ)` such that if
+`-∇·(a∇v + F) = 0` weakly in `B_r(z)` (that is `-∇·a∇v = ∇·F`), with `v`, `∇v`, `F` in
+`L²(B_r(z))`, then `‖∇v‖_{L̲²(B_{r/2}(z))} ⩽ C (r⁻¹ ‖v - k‖_{L̲²(B_r(z))} + ‖F‖_{L̲²(B_r(z))})` for
+every constant `k` (`interiorCaccioppoli`, Lemma C.2, with `‖∇·F‖_{H̲⁻¹(B_r(z))} ⩽ ‖F‖_{L̲²(B_r(z))}`
+and the minimality of the mean). -/
+theorem vectorRms_le_caccioppoli_of_flux (hΛ : 1 ≤ Λ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (z : Vec d) (r : ℝ), 0 < r →
+      ∀ (v : Vec d → ℝ) (g F : Vec d → Vec d),
+      MemLp v 2 (volume.restrict (ball z r)) →
+      (∀ i, MemLp (fun x => g x i) 2 (volume.restrict (ball z r))) →
+      HasWeakGradient (ball z r) v g →
+      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict (ball z r))) →
+      HasWeakDivergence (ball z r) (fun x => (a x).mulVec (g x) + F x) (fun _ => 0) →
+      ∀ k : ℝ, vectorRms volume (ball z (r / 2)) g ≤
+        C * (r⁻¹ * scalarRms volume (ball z r) (fun x => v x - k) +
+          vectorRms volume (ball z r) F) := by
+  obtain ⟨C, hC, h⟩ := interiorCaccioppoli (d := d) hΛ
+  refine ⟨C, hC, fun a z r hr v g F hv hg hw hF hdiv k => ?_⟩
+  have hV0 : volume (ball z r) ≠ 0 := (volume_ball_pos z hr).ne'
+  have hVt : volume (ball z r) ≠ ⊤ := (volume_ball_lt_top z r).ne
+  have hdiv' : HasWeakDivergence (ball z r) (fun x => (a x).mulVec (g x) + F x)
+      (fun x => -(fun _ : Vec d => (0 : ℝ)) x) := by
+    simpa using hdiv
+  have hc := h z r hr a v g (fun _ => 0) F hv hg hw (memLp_const 0) hF hdiv'
+  have hN := negativeSobolevOneNorm_two_zero_le hV0 hF
+  rw [eLpMeanNormOn_two_euclideanNorm_eq hV0 hF] at hN
+  set A := r⁻¹ * scalarRms volume (ball z r) (fun x => v x - ⨍ y in ball z r, v y ∂volume)
+    with hA
+  have hA0 : 0 ≤ A := mul_nonneg (inv_nonneg.2 hr.le) (scalarRms_nonneg _ _)
+  have hB0 : 0 ≤ vectorRms volume (ball z r) F := Real.sqrt_nonneg _
+  have hc' : ENNReal.ofReal (vectorRms volume (ball z (r / 2)) g) ≤
+      ENNReal.ofReal (C * (A + vectorRms volume (ball z r) F)) := by
+    refine hc.trans ?_
+    rw [ENNReal.ofReal_mul hC.le, ENNReal.ofReal_add hA0 hB0]
+    gcongr
+  have hreal := (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hc'
+  refine hreal.trans (mul_le_mul_of_nonneg_left (add_le_add ?_ le_rfl) hC.le)
+  exact mul_le_mul_of_nonneg_left (scalarRms_sub_setAverage_le_sub_const hVt hv k)
+    (inv_nonneg.2 hr.le)
 
 end QSH

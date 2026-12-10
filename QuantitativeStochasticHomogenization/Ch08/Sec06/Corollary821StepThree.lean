@@ -10,8 +10,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.HeatConvolutionMeasurabil
 Armstrong–Kuusi–Mourrat, the proof of Corollary 8.21 (AKM.txt 21443–21445: "we can obtain (8.75)
 from (8.74) by repeating the argument of Step 2 in the proof of Theorem 8.20 above, using the
 (elliptic) `C^{1,1}` regularity estimate. The details are left to the reader."). The argument
-repeated is Step 3 (AKM.txt 21274–21426). Filled gap: the details, deterministic, for a fixed
-coefficient field:
+repeated is Step 3 (AKM.txt 21270–21432); this module covers its small radii (21270–21420).
+Filled gap: the details, deterministic, for a fixed coefficient field:
 
 * `norm_sub_le_of_correctedAffine_ball`: the step from (8.93) to the bound on `∇Ḡ(x - y) - ξ`.
   If `u` is within `E` of `U` (in the application `U = Ḡ(· - y)`, `u = G(·, y) - c(y)`, and `E`
@@ -27,7 +27,8 @@ coefficient field:
   `√s ∈ [R/2, 3R/2]` are within `C|K|R^{1-θ}` of `(φ_{e_k})_{B_R(y)}`, and
   `|φ_{e_k}(z) - (φ_{e_k} ∗ Φ(|z - y|², ·))(y)| ⩽ C|K|R^{1-θ}` for almost every `z` with
   `R/2 ⩽ |z - y| ⩽ 3R/2` (the heat average at the variable scale `|z - y|²` of `F`, from (8.82));
-* `vectorRms_sub_twoScaleGrad_le`: the last display but two of Step 3 in elliptic form: with
+* `vectorRms_sub_twoScaleGrad_le`: the end of Step 3 in elliptic form (AKM.txt 21374–21416: the
+  bound on `∇P - ξ`, the comparison with `∇H`, and the final combination): with
   `p = ∇f(x - y)`, the `L̲²(B_r(x))` distance of `g` to
   `∇f(z - y) + ∑_k (∂_kf(z - y) ∇φ_k + (φ_k - h_k) ∇∂_kf(z - y))` (the gradient `∇F` of (8.75) for
   `f = Ḡ`, `h_k` the heat averages) is at most `‖g - ξ - ∑ ξ_k ∇φ_k‖ + |ξ - p| + d(L r + W M)
