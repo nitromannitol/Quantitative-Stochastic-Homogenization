@@ -10,13 +10,18 @@ after `AppB/SteinExtensionConvex.lean`: the `L²` bound of Stein's operator in t
 
   `∫_T |A_λ u|² ≤ C ∫_U |u|²`,  and the same for `2 A_1 u - A_2 u`.
 
-Choice to review (route question for the audit, recorded here and in the report): the operator of
-`AppB/SteinExtensionConvex.lean` uses the two-point weight `2, -1` at `λ = 1, 2` in place of
-Stein's smooth weight `ψ(λ)`. Stein's `ψ` is smooth because his regularized distance is
-differentiated to every order; here only `x` is differentiated and only two derivatives are
-needed, so only the two moments `∑ c_λ = 1` and `∑ c_λ λ = 0` are used (as in a higher-order
-reflection). The average in `w` against the bump `φ` makes `A_λ u(x)` depend only on the class of
-`u` in `L¹(U)` (`steinAvg_congr_ae`).
+Filled gap: the construction versus Stein's. Stein's operator (the one the citation names) is
+`∫_1^2 u(x - λ c δ(x) x/|x|) ψ(λ) dλ` with a weight `ψ` of moments `∫ ψ = 1`, `∫ λ ψ = 0`. Here
+the λ-measure is the two-point measure `2 δ_1 - δ_2`, which has the same two moments
+`∑ c_λ = 1`, `∑ c_λ λ = 0`, and each sample is averaged against a bump `φ` at scale `ρ ∝ δ`, with
+`∫ φ = 1`, `∫ φ(w) w dw = 0`; the average makes `A_λ u(x)` depend only on the class of `u` in
+`L¹(U)` (`steinAvg_congr_ae`). These four moments are all that two derivatives use: the values
+and gradients of the two sides match on `∂U`, the `∇²δ = O(1/δ)` term multiplied by `λ` cancels
+through `∑ c_λ λ = 0` (a difference along a segment of length `O(δ)` in the convex `U`), and the
+one multiplied by `w` through `∫ φ w = 0` (Poincaré on the sample balls). The displacement is
+`λ (2/r) δ(x) (x - a)`, towards the center `a` of the inner ball, in place of the plan's
+`λ c δ(x) x/|x|`: its length is `(2/r) |x - a| δ(x)` with `|x - a| ∈ [r, R₀ + r/8]`, and it is
+smooth outside `Ū` like `δ`. Ruling of 10 Dec (plan row X4, audit ra155).
 
 The proof of the bound:
 * `sq_integral_steinBump_mul_le`, `ofReal_sq_steinAvg_le`: Jensen's inequality for the average,

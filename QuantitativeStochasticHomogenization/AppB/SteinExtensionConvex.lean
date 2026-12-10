@@ -15,10 +15,20 @@ a multiple of `δ(x)`. The operator is `S u = u` on `U`, `S u = 0` on `∂U`, an
   `S u (x) = θ(x) (2 A_1 u(x) - A_2 u(x))`,  `A_λ u(x) = ∫ φ(w) u(c_λ(x) + ρ(x) w) dw`,
 
 where `ρ(x) = δ(x) / (2d + 2)`, `φ` is a smooth even bump with `∫ φ = 1` supported in the unit
-ball of the sup norm, and `θ` is a cutoff supported where `δ ≤ r/8`. The weights `2, -1` at
-`λ = 1, 2` play the role of Stein's weight `ψ(λ)`: they have the two moments used for `H²`,
-`∑ = 1` and `∑ λ = 0`. The average in `w` makes `A_λ u(x)` depend only on the class of `u` in
-`L¹(U)`.
+ball of the sup norm, and `θ` is a cutoff supported where `δ ≤ r/8`.
+
+Filled gap: the construction versus Stein's. Stein's operator (the one the citation names) is
+`∫_1^2 u(x - λ c δ(x) x/|x|) ψ(λ) dλ` with a weight `ψ` of moments `∫ ψ = 1`, `∫ λ ψ = 0`. Here
+the λ-measure is the two-point measure `2 δ_1 - δ_2`, which has the same two moments
+`∑ c_λ = 1`, `∑ c_λ λ = 0`, and each sample is averaged against a bump `φ` at scale `ρ ∝ δ`, with
+`∫ φ = 1`, `∫ φ(w) w dw = 0`; the average makes `A_λ u(x)` depend only on the class of `u` in
+`L¹(U)`. These four moments are all that two derivatives use: the values and gradients of the two
+sides match on `∂U`, the `∇²δ = O(1/δ)` term multiplied by `λ` cancels through `∑ c_λ λ = 0` (a
+difference along a segment of length `O(δ)` in the convex `U`), and the one multiplied by `w`
+through `∫ φ w = 0` (Poincaré on the sample balls). The displacement is `λ (2/r) δ(x) (x - a)`,
+towards the center `a` of the inner ball, in place of the plan's `λ c δ(x) x/|x|`: its length is
+`(2/r) |x - a| δ(x)` with `|x - a| ∈ [r, R₀ + r/8]`, and it is smooth outside `Ū` like `δ`. Ruling
+of 10 Dec (plan row X4, audit ra155).
 
 * `ball_steinCenter_subset`: values in `U` (step 1 of the row): `B_{δ(x)}(c_λ(x)) ⊆ U` when
   `δ(x) ≤ r/8`, from the cone `conv(B_r(a) ∪ {P x}) ⊆ U`.
