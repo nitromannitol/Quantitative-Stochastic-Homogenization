@@ -6,6 +6,9 @@ import QuantitativeStochasticHomogenization.AppE.GreenTranslation
 import QuantitativeStochasticHomogenization.AppB.ExtensionH2C11
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CoefficientSigma
 import QuantitativeStochasticHomogenization.Ch03.Sec04.HomogenizationDataExistence
+import QuantitativeStochasticHomogenization.Ch04.Sec03.ExpectedPeriodicAverages
+import QuantitativeStochasticHomogenization.Ch04.Sec03.CellMeanTools
+import QuantitativeStochasticHomogenization.Ch06.Sec01.LatticeCellNorms
 
 /-!
 # Lemma 9.7 from Lemmas 9.2, 9.3 and the regularity of the solution (9.2): library pieces
@@ -232,5 +235,96 @@ theorem exists_abs_integral_fluxF_one_le (hΛ : 1 ≤ Λ) (Mb : ℝ) :
     _ = 2 * Λ * C * K₁ / Real.sqrt σ := by rw [hσd, mul_one]
 
 end FluxDecay
+
+section CellMean
+
+variable {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Vec d → Vec d}
+  {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+  {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+
+/-- `(a, y) ↦ u(a, t, y)` is measurable. -/
+theorem measurable_semigroupSolution_prod (hD : IsSemigroupDecayData P g G DxG DyG) (t : ℝ) :
+    Measurable (fun p : CoefficientField d Λ × Vec d => semigroupSolution g DyG p.1 t p.2) := by
+  have hg : Measurable (fun q : (CoefficientField d Λ × Vec d) × Vec d => g q.1.1 q.2) :=
+    hD.stationary.1.comp (measurable_fst.fst.prodMk measurable_snd)
+  have hDy : Measurable (fun q : (CoefficientField d Λ × Vec d) × Vec d =>
+      DyG q.1.1 t q.1.2 q.2) :=
+    hD.measurable_gradY.comp (measurable_fst.fst.prodMk
+      (measurable_const.prodMk (measurable_fst.snd.prodMk measurable_snd)))
+  have hdot : Measurable (fun q : (CoefficientField d Λ × Vec d) × Vec d =>
+      dot (g q.1.1 q.2) (DyG q.1.1 t q.1.2 q.2)) := by
+    simp only [dot]
+    exact Finset.measurable_sum _ fun i _ =>
+      ((measurable_pi_apply i).comp hg).mul ((measurable_pi_apply i).comp hDy)
+  exact (hdot.stronglyMeasurable.integral_prod_right' (ν := volume)).measurable.neg
+
+/-- **The expectation commutes with the Gaussian average** for a bounded solution. -/
+theorem integral_heatKernel_mul_expectation (hD : IsSemigroupDecayData P g G DxG DyG) {t B : ℝ}
+    (hB : ∀ a y, |semigroupSolution g DyG a t y| ≤ B) {r : ℝ} (hr : 0 < r) :
+    Integrable (fun a => ∫ y, heatKernel 0 r y * semigroupSolution g DyG a t y) P ∧
+      ∫ a, (∫ y, heatKernel 0 r y * semigroupSolution g DyG a t y) ∂P =
+        ∫ y, heatKernel 0 r y * ∫ a, semigroupSolution g DyG a t y ∂P := by
+  have : IsProbabilityMeasure P := hD.law.1
+  have hH := (measurable_semigroupSolution_prod hD t).stronglyMeasurable
+  have henv : ∀ᵐ a ∂P, Integrable (fun x => heatKernel 0 r x *
+      ‖semigroupSolution g DyG a t x‖) ∧
+      ∫ x, heatKernel 0 r x * ‖semigroupSolution g DyG a t x‖ ≤ (fun _ => B) a := by
+    refine Eventually.of_forall fun a => ?_
+    have hi : Integrable (fun x => heatKernel 0 r x * ‖semigroupSolution g DyG a t x‖) :=
+      ((integrable_heatKernel 0 hr).mul_const B).mono'
+        (((measurable_heatKernel_fixed 0 r).mul ((measurable_semigroupSolution_prod hD t).comp
+          (measurable_const.prodMk measurable_id)).norm).aestronglyMeasurable)
+        (Eventually.of_forall fun x => by
+          rw [Real.norm_of_nonneg (mul_nonneg (heatKernel_nonneg _ _ _) (norm_nonneg _))]
+          exact mul_le_mul_of_nonneg_left (hB a x) (heatKernel_nonneg _ _ _))
+    refine ⟨hi, ?_⟩
+    calc ∫ x, heatKernel 0 r x * ‖semigroupSolution g DyG a t x‖
+        ≤ ∫ x, heatKernel 0 r x * B :=
+          integral_mono hi ((integrable_heatKernel 0 hr).mul_const B) fun x =>
+            mul_le_mul_of_nonneg_left (hB a x) (heatKernel_nonneg _ _ _)
+      _ = B := by rw [integral_mul_const, integral_heatKernel 0 hr, one_mul]
+  have hint := integrable_prod_heatKernel_smul hH (integrable_const B) henv
+  refine ⟨?_, ?_⟩
+  · exact hint.integral_prod_left
+  · exact integral_heatKernel_smul_expectation hint
+
+/-- **The Gaussian average of `E[u(t, ·)]` is within the periodization error of its cell mean.** -/
+theorem abs_integral_heatKernel_mul_expectation_sub_le (hD : IsSemigroupDecayData P g G DxG DyG)
+    {t B : ℝ} (ht : 0 < t) (hB : ∀ a y, |semigroupSolution g DyG a t y| ≤ B) {r : ℝ}
+    (hr : 0 < r) :
+    |(∫ y, heatKernel 0 r y * ∫ a, semigroupSolution g DyG a t y ∂P) -
+        ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t y ∂P| ≤
+      ((1 + thetaError (r ^ 2)) ^ d - 1) * B := by
+  have : IsProbabilityMeasure P := hD.law.1
+  have hm : AEStronglyMeasurable (fun y => ∫ a, semigroupSolution g DyG a t y ∂P) volume :=
+    ((measurable_semigroupSolution_prod hD t).stronglyMeasurable.integral_prod_left'
+      (μ := P)).aestronglyMeasurable
+  have hFB : ∀ y, ‖∫ a, semigroupSolution g DyG a t y ∂P‖ ≤ B := fun y => by
+    have h := norm_integral_le_of_norm_le_const (μ := P) (C := B)
+      (f := fun a => semigroupSolution g DyG a t y)
+      (Eventually.of_forall fun a => (Real.norm_eq_abs _).le.trans (hB a y))
+    simpa using h
+  have hcellfin : volume (latticeCell 1 (0 : LatticeIndex d)) < ⊤ := by
+    rw [volume_latticeCell_one]
+    exact ENNReal.one_lt_top
+  have hcell : IntegrableOn (fun y => ∫ a, semigroupSolution g DyG a t y ∂P)
+      (latticeCell 1 (0 : LatticeIndex d)) :=
+    Measure.integrableOn_of_bounded hcellfin.ne hm (Eventually.of_forall hFB)
+  have hper : ∀ n : LatticeIndex d, ∀ᵐ x,
+      (∫ a, semigroupSolution g DyG a t (x + latticeShift n) ∂P) =
+        ∫ a, semigroupSolution g DyG a t x ∂P := fun n =>
+    Eventually.of_forall fun x => integral_semigroupSolution_add_latticeShift hD n ht x
+  have h := norm_integral_heatKernel_smul_sub_cell_le hm hcell hper 0 hr
+  simp only [smul_eq_mul, Real.norm_eq_abs] at h
+  refine h.trans (mul_le_mul_of_nonneg_left ?_ (periodizationError_nonneg hr))
+  calc ∫ x in latticeCell 1 (0 : LatticeIndex d), |∫ a, semigroupSolution g DyG a t x ∂P|
+      ≤ ∫ x in latticeCell 1 (0 : LatticeIndex d), B :=
+        setIntegral_mono_on hcell.abs (integrableOn_const hcellfin.ne)
+          (measurableSet_latticeCell 1 0) fun x _ => (Real.norm_eq_abs _ ▸ hFB x)
+    _ = B := by
+        rw [setIntegral_const, Measure.real, volume_latticeCell_one, ENNReal.toReal_one,
+          one_smul]
+
+end CellMean
 
 end QSH
