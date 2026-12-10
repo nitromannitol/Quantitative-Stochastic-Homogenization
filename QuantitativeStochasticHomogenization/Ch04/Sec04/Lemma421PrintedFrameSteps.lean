@@ -1050,4 +1050,26 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) :
       mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h4 hT.le) (by positivity)
     linarith
 
+/-- **The frame bound of `A₁` columns sublinear at the scale `r`** (`heatGram_lower_bound` and
+`frame_of_heatGram`): if `‖u_i − x_i − c_i‖_{L̲²(B_r)} ≤ εr` with `d ε² ≤ 4^{−d}/16` and `r ≤ T`,
+then `(√m/d) ∑ |ξ_i| ≤ ‖∑ ξ_i √Φ_r ∇u_i‖`, `m = heatGramConstant d`. -/
+theorem frame_of_sublinear_columns {Λ : ℝ} {a : CoefficientField d Λ} (hd : 0 < d) {r T ε : ℝ}
+    (hr : 0 < r) (hrT : r ≤ T) (U : Fin d → HarmonicA1 a) (c : Fin d → ℝ)
+    (hsub : ∀ i, scalarRms volume (ball 0 r) (fun x => (U i).potential x - (x - 0) i - c i) ≤
+      ε * r)
+    (hε : (d : ℝ) * ε ^ 2 ≤ (1 / 4 : ℝ) ^ d / 16) (ξ : Vec d) :
+    Real.sqrt (heatGramConstant d) / d * ∑ i, |ξ i| ≤
+      ‖∑ i, ξ i • heatTuple hr.ne' ((U i).ballGrad 0 T)‖ := by
+  have hsub' : ∀ i, ∫ x in ball (0 : Vec d) r, ((U i).potential x - (x - 0) i - c i) ^ 2 ≤
+      ε ^ 2 * r ^ 2 * volume.real (ball (0 : Vec d) r) := fun i => by
+    have h := integral_sq_le_of_scalarRms_le (volume_real_ball_pos 0 hr) (hsub i)
+    calc _ ≤ volume.real (ball (0 : Vec d) r) * (ε * r) ^ 2 := h
+      _ = ε ^ 2 * r ^ 2 * volume.real (ball (0 : Vec d) r) := by ring
+  have hgram := heatGram_lower_bound (z := 0) hr hrT (fun i => (U i).potential)
+    (fun i => (U i).grad) (fun i => ((U i).local_energy r hr).1)
+    (fun i k => (U i).memLp_grad_ball k)
+    (fun i => hasWeakGradient_mono (Set.subset_univ _) (U i).weak_gradient) c hsub' hε
+  exact frame_of_heatGram hr.ne' hd (fun i => (U i).grad) (fun i k => (U i).memLp_grad_ball k)
+    (heatGramConstant_pos d).le hgram ξ
+
 end QSH
