@@ -3115,6 +3115,17 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `SemigroupRegularity.semigroupSolution_semigroup` (from Proposition E.1). The `L^∞` bound of Lemma 9.2 is used at
   every point through the continuity in b16 (`abs_le_of_essSup_le`).
 
+## Section 9.1: Lemma 9.6 from Theorem 8.20 (`Ch09/Sec01/Lemma96Of.lean`)
+
+- `lemma_9_6_of`: printed step proved; inputs open: `theorem_8_20_statement` (team B), `propositionE1_statement`
+  (Proposition E.1), `homogenizationDataContinuous_statement` (homogenization data with continuous potentials, c62
+  deliverable), `heatKernelIsGreen_statement` (the case `Λ = 1`). As printed (AKM.txt 22045-22075): `θ = d(σ + 2)/4`; on
+  `{Y_θ(y) ⩽ √s}` the second summand of (8.70) and Lemma A.4 with (9.26); on `{Y_θ(y) > √s}` the Nash–Aronson bound (E.7),
+  the Gaussian bound of `P̄`, `1{Y_θ ⩾ √s} ⩽ (Y_θ/√s)^{θ/σ}` with `Y_θ = O_θ(C)`, the deterministic half of (9.26) and
+  Lemma A.4. `δ_{9.6} = min(δ_{8.20} d/4, d/16)`. FILL: the measurability of the left side of (9.27) (the semigroup
+  identity of Proposition E.1 and the joint measurability of `u`); the deterministic half of (9.26) for a.e. `y`, a.s.
+  (`ae_ae_comm`). For `Λ = 1` (8.20 is stated for `Λ > 1`) the integrand is `0` (`P = P̄` by uniqueness).
+
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 
 - The elliptic Green function is defined by (8.49) for `d > 2` and (8.50) for `d = 2` from the parabolic Green function
