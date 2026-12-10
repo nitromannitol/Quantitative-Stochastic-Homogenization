@@ -5674,5 +5674,29 @@ side is $O(L^{-2})$.
   and at `(α₁, δ′)` by `theorem820PointwiseAbove_of_scale`. For `α`, before the law: `α₁ = α₂ = (α + Λ⁻¹)/2`,
   `η = ε = ζ = (α₁ − α)/(30α₁)`, `α₀ = α(1 + ζ)²`, `ε′ = (α₁ − α)/8`, from `(1 + ζ)⁴ ⩽ 1 + 15ζ`; `C(α)` is the
   constant of (8.70) at `α` plus the constant of `theorem820GradientAbove_of_envelope_uniform`. (8.76) by symmetry.
-- Status: route audits ra194, ra203: PASS (marked deviations 8.20-large and 8.20-E1 only); the random layer and the
-  assembly (q31g10h) not yet audited.
+- The assembly is proved in `QSH.theorem_8_20_of_envelope_inputs_pos` from the weaker Step 3 input used (at
+  `θ = β(d−σ) > 0`, where the supremum of Remark 8.14 at the origin is finite); `theorem_8_20_of_envelope_inputs`
+  is its corollary (q31g10i).
+- Status: route audits ra194, ra203: PASS (marked deviations 8.20-large and 8.20-E1 only); route audit ra209: PASS.
+
+## Section 8.6: Theorem 8.20, the Step 3 inputs the library proves (`Ch08/Sec06/Theorem820StepThreeHolds.lean`)
+
+- `QSH.Theorem820StepThreeInputs` (accepted as a named input, ra209 N1, until discharged) has four parts. Three are
+  proved:
+  - Lemmas 8.1 and 8.2 at a centre (the cylinders `Q_r(t₀, x₀)` of Step 3) ↔ `QSH.lemma_8_1_at`, `QSH.lemma_8_2_at`;
+  - the weak gradients of the correctors ↔ `Corrector.weak_gradient`;
+  - the bound on `‖∇φ_{e_k}‖_{L̲²(B_r(x))}` for `r ⩾ X(x)` (AKM 21428-21432: "the desired estimate follows from the
+    Caccioppoli inequality, (8.70) and Lemma 8.24") ↔ `QSH.corrector_grad_bound_of_correctorL2`,
+    `QSH.ae_theorem820StepThree_corrector`: Caccioppoli for `ℓ_e + φ_e` on `B_{2r}(x)` (`vectorRms_corrector_grad_le`),
+    with (3.85) of `Theorem820ScaleAt`, `‖φ_e − (φ_e)_{B_{2r}(x)}‖_{L̲²(B_{2r}(x))} ⩽ K(2r)^{1−θ} ⩽ 2Kr` for
+    `2r ⩾ X ⩾ 1`, `θ ⩾ 0`; so `L = 1 + C(2 + 2 max(K, 0))`, `C = caccioppoliRmsConstant d Λ`, chosen after `K`,
+    before the law.
+- `QSH.theorem_8_20_of_envelope_inputs_C11`: `theorem_8_20_statement` from `Theorem820ScaleInputs` and the `C^{1,1}`
+  part only (Theorem 8.12 `(iii)_1` above `X` at every centre, `CaloricC11At`, written inline), with `lemma_8_22`
+  and `lemma_8_25`.
+- The `C^{1,1}` part is open. `theorem_8_12_per_k_of_8_3` (conditional on Theorem 8.3 (random)) gives
+  `parabolicStatementIII` at `k = 1`, which differs from `CaloricC11At` in three ways:
+  - it is stated at the centre `(0, 0)`; the space translation needs lattice stationarity plus a covering step;
+  - it holds above its own scale `X_s`, not above `latticeSupScale Yl` of `Theorem820ScaleInputs`;
+  - it gives some `φ ∈ A_1(Q_∞)`, not `c + ℓ_ξ + φ_ξ`; this needs the random half of (8.39).
+- Status: not yet audited (q31g10i).

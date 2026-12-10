@@ -21,7 +21,7 @@ scale `max(E, √2 X^p)`, with the envelope `E = theorem820EnvelopeScale q Yl` (
 * `Y ⩾ 1`, jointly measurable, continuous in `y`, and the exposure `Y^{1/p}` is 1-Lipschitz:
   `X_c` and `E` are 1-Lipschitz (Remark 8.14) and `u ↦ u^{1/p}` is 1-Lipschitz on `[1, ∞)`
   (Bernoulli, `abs_rpow_sub_rpow_le_of_one_le`); the exposure exponent of the statement is
-  `θ = p - 1`;
+  `θ = p - 1`: the print's `1+θ` (in `Y_σ = X^{1+θ}`, AKM 21125) is `p`;
 * `Y = O_σ`: `Y ⩽ max(X_c^p, E)` almost surely (`theorem820EnvelopeRandomScale_le`),
   `X_c^p = O_σ` by `osBound_theorem820Scale` and `E = O_σ` by `osBound_theorem820EnvelopeScale`.
 
@@ -660,9 +660,29 @@ theorem theorem820_envelope_constant (h822 : lemma_8_22_statement)
 `theorem820GradientAbove_of_envelope_uniform` at the Gaussian exponents chosen from `α`. The scale
 is `theorem820EnvelopeRandomScale p q Yl` (module docstring), with exposure exponent `p - 1`. (8.70)
 holds above `X^p ⩽ Y`, (8.71) above `max(E, √2 X^p) ⩽ Y`, and (8.76) follows from (8.70) by
-symmetry. The O_σ check uses `q(σ + d)/2 ⩽ ((σ + d)/2 + d)/2`, from `θ₃(σ + 3d) ⩽ d - σ` (N2). -/
-theorem theorem_8_20_of_envelope_inputs (h822 : lemma_8_22_statement)
-    (h825 : lemma_8_25_statement) (hS : Theorem820ScaleInputs) (hT : Theorem820StepThreeInputs) :
+symmetry. The O_σ check uses `q(σ + d)/2 ⩽ ((σ + d)/2 + d)/2`, from `θ₃(σ + 3d) ⩽ d - σ` (N2).
+
+The Step 3 input is used only at the exponent `θ = β(d - σ) > 0` of `Theorem820ScaleInputs` and
+where the supremum of Remark 8.14 at the origin is finite (almost surely), so it is assumed in that
+form: `Theorem820StepThreeInputs` with the hypotheses `0 < θ` and `BddAbove (…)` added
+(`theorem_8_20_of_envelope_inputs` is the corollary for the named input). -/
+theorem theorem_8_20_of_envelope_inputs_pos (h822 : lemma_8_22_statement)
+    (h825 : lemma_8_25_statement) (hS : Theorem820ScaleInputs)
+    (hT : ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ C81 C82 : ℝ, 0 ≤ C81 ∧ 0 ≤ C82 ∧
+      CentredLemma81 d Λ C81 ∧ CentredLemma82 d Λ C82 ∧
+      ∀ (θ K : ℝ) (CG CE : ℝ → ℝ), 0 < θ → ∃ C₁ L : ℝ, 0 ≤ C₁ ∧ 0 ≤ L ∧
+      ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
+      ∀ (S : HomogenizationData Pr) (DPg DyPg : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+        (Yl : CoefficientField d Λ → LatticeIndex d → ℝ), (∀ a z, 1 ≤ Yl a z) →
+      ∀ᵐ a ∂Pr, BddAbove (range fun z => 2 * d * Yl a z - euclideanNorm (latticeShift z)) →
+        Theorem820ScaleAt S DPg DyPg Yl θ K CG CE a →
+        (∀ x, CaloricC11At S a (latticeSupScale (Yl a) x) C₁ x) ∧
+        (∀ x r, latticeSupScale (Yl a) x ≤ r → (∀ (k i : Fin d),
+          MemLp (fun z => (S.corrector (unitVector k)).grad a z i) 2
+            (volume.restrict (ball x r))) ∧
+          ∀ k : Fin d, vectorRms volume (ball x r) ((S.corrector (unitVector k)).grad a) ≤ L) ∧
+        (∀ k : Fin d, HasWeakGradient univ ((S.corrector (unitVector k)).potential a)
+          ((S.corrector (unitVector k)).grad a))) :
     theorem_8_20_statement := by
   intro d Λ hd hΛ
   have hd1 : 1 ≤ d := by omega
@@ -685,7 +705,7 @@ theorem theorem_8_20_of_envelope_inputs (h822 : lemma_8_22_statement)
   obtain ⟨C814, -, h814⟩ := remark_8_14 d ((σ + d) / 2) C₀ hd1 hσ' hσ'd hC₀
   refine ⟨Cos, p - 1, hCos, by linarith, fun CA => ?_⟩
   obtain ⟨CG, CE, hS3⟩ := hS2 CA
-  obtain ⟨C₁, L, hC₁, hL, hT2⟩ := hT1 (β * ((d : ℝ) - σ)) K CG CE
+  obtain ⟨C₁, L, hC₁, hL, hT2⟩ := hT1 (β * ((d : ℝ) - σ)) K CG CE hθc
   have key := fun (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) =>
     theorem820_envelope_constant h822 h825 hd hΛ (K := K) CA CG CE h81 h82 hC81 hC82 hC₁ hL hθc
       hθc1 hpκ hδ1 hδ2 hδ' hσ hσd hθ0 hδrate hα hαΛ
@@ -711,7 +731,7 @@ theorem theorem_8_20_of_envelope_inputs (h822 : lemma_8_22_statement)
       theorem820EnvelopeRandomScale_rpow_inv hp0]
     exact abs_theorem820EnvelopeRandomBase_sub_le hp1.le q Yl a x x'
   · filter_upwards [hae, hT3, hbdd, hbcx, hbEx, hcont'] with a hsc hTa hb hbc hbE hc
-    obtain ⟨hC11, hDφ, hφg⟩ := hTa hsc
+    obtain ⟨hC11, hDφ, hφg⟩ := hTa hb hsc
     obtain ⟨hP, hG⟩ := hCf α hα hαΛ Pr S Pg DPg DyPg Yl a hLaw (hgreen a)
       (fun t ht x => hgrad a t ht x) (hsemi a) (hNA a) hc (hY1 a) hb hbE hsc hC11 hDφ hφg
     have hlo := fun y => le_theorem820EnvelopeRandomScale hd1 hp0 q (hY1 a) hbc y
@@ -733,5 +753,18 @@ theorem theorem_8_20_of_envelope_inputs (h822 : lemma_8_22_statement)
     exact abs_sub_homogenizedHeatKernel_le_of_min_le (A := homogenizedMatrix Pr)
       (Y := fun y' => theorem820EnvelopeRandomScale p q Yl y' a)
       (c := max (Cf α) 1 * t ^ (-(δ' / 2) * ((d : ℝ) - σ))) ((hgreen a).symm t ht) hdiff hmin
+
+/-- **Theorem 8.20 from Lemmas 8.22, 8.25 and the named inputs** `Theorem820ScaleInputs` and
+`Theorem820StepThreeInputs`: the corollary of `theorem_8_20_of_envelope_inputs_pos` (the named input
+implies its weaker form). -/
+theorem theorem_8_20_of_envelope_inputs (h822 : lemma_8_22_statement)
+    (h825 : lemma_8_25_statement) (hS : Theorem820ScaleInputs) (hT : Theorem820StepThreeInputs) :
+    theorem_8_20_statement := by
+  refine theorem_8_20_of_envelope_inputs_pos h822 h825 hS fun d Λ hd hΛ => ?_
+  obtain ⟨C81, C82, hC81, hC82, h81, h82, hT1⟩ := hT d Λ hd hΛ
+  refine ⟨C81, C82, hC81, hC82, h81, h82, fun θ K CG CE _ => ?_⟩
+  obtain ⟨C₁, L, hC₁, hL, hT2⟩ := hT1 θ K CG CE
+  exact ⟨C₁, L, hC₁, hL, fun Pr hLaw S DPg DyPg Yl hY1 =>
+    (hT2 Pr hLaw S DPg DyPg Yl hY1).mono fun _ ha _ => ha⟩
 
 end QSH
