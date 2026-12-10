@@ -16,9 +16,12 @@ hypotheses while their proofs are written separately:
   uniform bounds and uniform parabolic Hölder bounds on the compacts of an open set has a
   subsequence converging uniformly on every compact to a function continuous on the set
   (Arzelà–Ascoli on each compact, diagonal extraction over an exhaustion);
-* `weakL2Compactness_statement` (proof: AppE/WeakL2Compactness.lean): a locally uniform limit of
-  solutions in `(0, ∞) × ℝ^d` with locally bounded energy is a solution in `(0, ∞) × ℝ^d`, with a
-  gradient obtained as a weak `L²` limit, whose energy on each cylinder is at most the `liminf`.
+* `weakL2Compactness_statement` (proof: AppE/WeakL2CompactnessAssembly.lean): a locally uniform
+  limit of solutions in `(0, ∞) × ℝ^d` with locally bounded energy is a solution in
+  `(0, ∞) × ℝ^d`, with a gradient obtained as a weak `L²` limit, whose energy on each cylinder is
+  at most the `liminf`;
+* `weakGradient_limit_statement` (proof: AppE/WeakGradientLimit.lean): weak gradients bounded in
+  `L²` on every ball pass to an `L¹_loc` limit.
 -/
 
 open MeasureTheory Set Filter
@@ -44,8 +47,10 @@ every cylinder `B_R × [t₀, t₁]` with `0 < t₀ < t₁` and for `k` large, a
 weak solution of `H¹_par` whose gradient is `Dw k`, with energy on the cylinder bounded uniformly in
 `k`; and let `w k → u` uniformly on the compacts of `(0, ∞) × ℝ^d`, `u` continuous there. Then `u`
 solves the equation in `(0, ∞) × ℝ^d` with a gradient `Du`, which is the weak gradient of
-`u(t, ·)` on `ℝ^d` for almost every `t > 0`, and the energy of `Du` on each cylinder is at most the
-`liminf` of the energies of `Dw k`. -/
+`u(t, ·)` on `ℝ^d` for almost every `t > 0` (the slice gradient a.e. in t, as for ParH1Function:
+`∀ᵐ t ∂(volume.restrict (Ioi 0))`, the form of `PDE.ParH1Function.sliceWeakGradient` with
+`I = Ioi 0`), and the energy of `Du` on each cylinder is at most the `liminf` of the energies of
+`Dw k`. -/
 def weakL2Compactness_statement (d : ℕ) (Λ : ℝ) : Prop :=
   ∀ (a : CoefficientField d Λ) (w : ℕ → Vec d × ℝ → ℝ) (Dw : ℕ → Vec d × ℝ → Vec d)
     (u : Vec d × ℝ → ℝ),
