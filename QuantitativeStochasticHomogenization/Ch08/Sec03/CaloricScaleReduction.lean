@@ -39,53 +39,53 @@ variable {d : ℕ}
 
 /-! ## The top slice of a cylinder is null -/
 
-theorem restrict_prod_Ioo_eq_Ioc (A : Set (Vec d)) (a b : ℝ) :
+private theorem restrict_prod_Ioo_eq_Ioc (A : Set (Vec d)) (a b : ℝ) :
     (volume : Measure (Vec d × ℝ)).restrict (A ×ˢ Ioo a b) = volume.restrict (A ×ˢ Ioc a b) := by
   rw [Measure.volume_eq_prod, ← Measure.prod_restrict, ← Measure.prod_restrict,
     Measure.restrict_congr_set Ioo_ae_eq_Ioc]
 
-theorem volume_prod_Ioo_eq_Ioc (A : Set (Vec d)) (a b : ℝ) :
+private theorem volume_prod_Ioo_eq_Ioc (A : Set (Vec d)) (a b : ℝ) :
     volume (A ×ˢ Ioo a b) = volume (A ×ˢ Ioc a b) := by
   rw [← Measure.restrict_apply_univ, restrict_prod_Ioo_eq_Ioc, Measure.restrict_apply_univ]
 
-theorem spaceTimeMeanLpNorm_prod_Ioo {E : Type*} [NormedAddCommGroup E] (A : Set (Vec d))
+private theorem spaceTimeMeanLpNorm_prod_Ioo {E : Type*} [NormedAddCommGroup E] (A : Set (Vec d))
     (a b : ℝ) (p : ℝ≥0∞) (g : Vec d × ℝ → E) :
     spaceTimeMeanLpNorm (A ×ˢ Ioo a b) p g = spaceTimeMeanLpNorm (A ×ˢ Ioc a b) p g := by
   unfold spaceTimeMeanLpNorm
   rw [restrict_prod_Ioo_eq_Ioc, volume_prod_Ioo_eq_Ioc]
 
-theorem scalarRms_prod_Ioo (A : Set (Vec d)) (a b : ℝ) (g : Vec d × ℝ → ℝ) :
+private theorem scalarRms_prod_Ioo (A : Set (Vec d)) (a b : ℝ) (g : Vec d × ℝ → ℝ) :
     scalarRms volume (A ×ˢ Ioo a b) g = scalarRms volume (A ×ˢ Ioc a b) g := by
   unfold scalarRms
   rw [restrict_prod_Ioo_eq_Ioc]
 
-theorem ae_restrict_prod_Ioc_ne {A : Set (Vec d)} (hA : MeasurableSet A) (a b : ℝ) :
+private theorem ae_restrict_prod_Ioc_ne {A : Set (Vec d)} (hA : MeasurableSet A) (a b : ℝ) :
     ∀ᵐ z ∂((volume : Measure (Vec d × ℝ)).restrict (A ×ˢ Ioc a b)), z.2 ≠ b := by
   rw [← restrict_prod_Ioo_eq_Ioc]
   filter_upwards [ae_restrict_mem (hA.prod measurableSet_Ioo)] with z hz
   exact ne_of_lt hz.2.2
 
-theorem scalarRms_congr_ae_prod {V : Set (Vec d × ℝ)} {f g : Vec d × ℝ → ℝ}
+private theorem scalarRms_congr_ae_prod {V : Set (Vec d × ℝ)} {f g : Vec d × ℝ → ℝ}
     (h : ∀ᵐ z ∂((volume : Measure (Vec d × ℝ)).restrict V), f z = g z) :
     scalarRms volume V f = scalarRms volume V g := by
   unfold scalarRms
   congr 1
   exact average_congr (h.mono fun z hz => by simp only [hz])
 
-theorem volume_parabolicCylinder_ne_zero {r : ℝ} (hr : 0 < r) :
+private theorem volume_parabolicCylinder_ne_zero {r : ℝ} (hr : 0 < r) :
     volume (parabolicCylinder d r) ≠ 0 := by
   unfold parabolicCylinder
   rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc]
   exact mul_ne_zero (volume_ball_ne_zero' 0 hr)
     (ENNReal.ofReal_pos.2 (by have := pow_pos hr 2; linarith)).ne'
 
-theorem volume_parabolicCylinder_ne_top (r : ℝ) : volume (parabolicCylinder d r) ≠ ⊤ := by
+private theorem volume_parabolicCylinder_ne_top (r : ℝ) : volume (parabolicCylinder d r) ≠ ⊤ := by
   unfold parabolicCylinder
   rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc]
   exact ENNReal.mul_ne_top (volume_ball_ne_top' 0 r) ENNReal.ofReal_ne_top
 
 /-- The image of `B_ρ × (a, b]` under `(x, t) ↦ (r x, r² t)`. -/
-theorem cylMap_image_ball_prod_Ioc {r : ℝ} (hr : 0 < r) (ρ a b : ℝ) :
+private theorem cylMap_image_ball_prod_Ioc {r : ℝ} (hr : 0 < r) (ρ a b : ℝ) :
     cylMap 0 r 0 '' (ball (0 : Vec d) ρ ×ˢ Ioc a b) =
       ball 0 (r * ρ) ×ˢ Ioc (r ^ 2 * a) (r ^ 2 * b) := by
   have hV : r⁻¹ • ball (0 : Vec d) (r * ρ) = ball 0 ρ := by
@@ -94,7 +94,7 @@ theorem cylMap_image_ball_prod_Ioc {r : ℝ} (hr : 0 < r) (ρ a b : ℝ) :
 
 /-! ## Elementary bounds -/
 
-theorem aestronglyMeasurable_euclideanNorm_of_coord_prod {μ : Measure (Vec d × ℝ)}
+private theorem aestronglyMeasurable_euclideanNorm_of_coord_prod {μ : Measure (Vec d × ℝ)}
     {G : Vec d × ℝ → Vec d} (hG : ∀ i, AEStronglyMeasurable (fun z => G z i) μ) :
     AEStronglyMeasurable (fun z => euclideanNorm (G z)) μ := by
   unfold euclideanNorm euclideanSq dot
@@ -102,7 +102,7 @@ theorem aestronglyMeasurable_euclideanNorm_of_coord_prod {μ : Measure (Vec d ×
     (Finset.aestronglyMeasurable_fun_sum _ fun i _ => (hG i).mul (hG i))
 
 /-- The normalized `L^q` norm from a bound of `∫ |g|^q`. -/
-theorem spaceTimeMeanLpNorm_le_of_lintegral_le {V : Set (Vec d × ℝ)} {g : Vec d × ℝ → ℝ}
+private theorem spaceTimeMeanLpNorm_le_of_lintegral_le {V : Set (Vec d × ℝ)} {g : Vec d × ℝ → ℝ}
     (hg : AEStronglyMeasurable g (volume.restrict V)) {q : ℝ} (hq : 0 < q) {B : ℝ≥0∞}
     (h : ∫⁻ z in V, ENNReal.ofReal |g z| ^ q ≤ B) :
     spaceTimeMeanLpNorm V (ENNReal.ofReal q) g ≤ ((volume V)⁻¹ * B) ^ (1 / q) := by
@@ -114,7 +114,7 @@ theorem spaceTimeMeanLpNorm_le_of_lintegral_le {V : Set (Vec d × ℝ)} {g : Vec
   exact ENNReal.rpow_le_rpow (mul_le_mul_right h _) (one_div_pos.2 hq).le
 
 /-- `L^p` membership from a finite normalized norm on a set of finite positive measure. -/
-theorem memLp_of_spaceTimeMeanLpNorm_ne_top {E : Type*} [NormedAddCommGroup E]
+private theorem memLp_of_spaceTimeMeanLpNorm_ne_top {E : Type*} [NormedAddCommGroup E]
     {V : Set (Vec d × ℝ)} (hV0 : volume V ≠ 0) (hVt : volume V ≠ ⊤) {p : ℝ≥0∞}
     {g : Vec d × ℝ → E} (h : spaceTimeMeanLpNorm V p g ≠ ⊤) : MemLp g p (volume.restrict V) := by
   have h1 : MemLp g p ((volume V)⁻¹ • volume.restrict V) := lt_top_iff_ne_top.2 h
@@ -122,7 +122,7 @@ theorem memLp_of_spaceTimeMeanLpNorm_ne_top {E : Type*} [NormedAddCommGroup E]
   rwa [smul_smul, ENNReal.mul_inv_cancel hV0 hVt, one_smul] at h2
 
 /-- `(X (v ρ²)^e)^{1/(2e)} = (X v^e)^{1/(2e)} ρ`. -/
-theorem rpow_mul_sq_rpow_one_div {X v ρ e : ℝ} (hX : 0 ≤ X) (hv : 0 ≤ v) (hρ : 0 ≤ ρ)
+private theorem rpow_mul_sq_rpow_one_div {X v ρ e : ℝ} (hX : 0 ≤ X) (hv : 0 ≤ v) (hρ : 0 ≤ ρ)
     (he : 0 < e) : (X * (v * ρ ^ 2) ^ e) ^ (1 / (2 * e)) = (X * v ^ e) ^ (1 / (2 * e)) * ρ := by
   rw [Real.mul_rpow hv (sq_nonneg ρ), ← Real.rpow_natCast ρ 2, ← Real.rpow_mul hρ, ← mul_assoc,
     Real.mul_rpow (mul_nonneg hX (Real.rpow_nonneg hv e)) (Real.rpow_nonneg hρ _),
@@ -132,7 +132,9 @@ theorem rpow_mul_sq_rpow_one_div {X v ρ e : ℝ} (hX : 0 ≤ X) (hv : 0 ≤ v) 
 
 /-! ## Steps 1–3 -/
 
-/-- **Steps 1–3 of the caloric approximation** (see the module docstring), from the interior
+/-- Filled gap (AKM.txt 5434–5457, 19589): top-time extension, dilation to the unit scale, the
+`L^{2+4/d}` term (`δ = min δ_M (4/d)`) and the flux term.
+**Steps 1–3 of the caloric approximation** (see the module docstring), from the interior
 parabolic Meyers estimate (3.14) and the interior `L^{2+4/d}` bound. -/
 theorem caloric_scale_reduction (hM : interior_parabolic_meyers_statement) :
     caloric_scale_reduction_statement := by
