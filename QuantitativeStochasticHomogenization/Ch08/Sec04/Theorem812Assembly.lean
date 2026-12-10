@@ -20,7 +20,12 @@ every input discharged:
 * the deterministic (3.46): `caloricImplication346_holds`.
 
 The inputs left as hypotheses are `theorem_8_7_statement`, `theorem_8_3_random_statement` and
-`cauchy_dirichlet_zero_source_field_statement`.
+`cauchy_dirichlet_zero_source_field_statement`. The third is discharged by
+`cauchy_dirichlet_zero_source_field`, the first (given Theorem 8.3) by
+`theorem_8_7_of_theorem_8_3_only` with `exists_domain_parH1_solution_source_holds`, all in
+`Ch08/Sec04/CauchyDirichletFieldSource.lean`: there `theorem_8_12_per_k_of_8_7_8_3` is conditional
+on Theorems 8.7 and 8.3 (random form), and `theorem_8_12_per_k_of_8_3` on Theorem 8.3 (random
+form) only.
 -/
 
 open MeasureTheory Set
@@ -49,7 +54,8 @@ theorem cauchy_dirichlet_existence_of_field (h : cauchy_dirichlet_existence_fiel
 
 /-- **Theorem 8.12 for every `k`, per-`k` form** (AKM.txt 19785-19815; plan D1): `(i)_k`, `(ii)_k`
 and `(iii)_k` for every `k`, from Theorem 8.7, Theorem 8.3 (random form) and the Cauchy–Dirichlet
-problem with zero data and a source for a coefficient field. -/
+problem with zero data and a source for a coefficient field (the last discharged by
+`cauchy_dirichlet_zero_source_field`; see `theorem_8_12_per_k_of_8_7_8_3`). -/
 theorem theorem_8_12_per_k_conditional (h87 : theorem_8_7_statement)
     (h83 : theorem_8_3_random_statement) (hZ : cauchy_dirichlet_zero_source_field_statement)
     {Λ s : ℝ} (k : ℕ) :
