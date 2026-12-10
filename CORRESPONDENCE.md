@@ -4400,7 +4400,13 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     `|∇²Ḡ(w)| ⩽ C|w|^{−d}`, and the mean value and second-order bounds on segments (`homogenizedEllipticGreen_segment_bounds`).
   - Large radii `r ∈ [R^{1−δ₁}, R/2]` (the printed last step, AKM 21430-21432: "the desired estimate follows from the
     Caccioppoli inequality, (8.70) and Lemma 8.24"): Caccioppoli with a right-hand side for `G − F̃` on `B_{2r}(x)`,
-    with an elliptic analogue of Lemma 8.24 for `F̃`, (8.74) and (8.82). Pending.
+    with an elliptic analogue of Lemma 8.24 for `F̃`, (8.74) and (8.82). `Ch08/Sec06/Corollary821LargeRadius.lean`
+    (`d > 2`, one coefficient field, filled gap): Caccioppoli for `G − F̃` on balls `B_{R/16}(z)`, `|z − x| < 9R/16`,
+    covering `B_r(x)` (audit ra170 N1; `vectorRms_grad_sub_frozen_ball_le`, `vectorRms_ball_le_of_small_balls`); on each
+    ball `|G − F̃|` by (8.74) and the oscillation of `φ` at `y` (Lemma 3.17 / (3.94)), `‖𝐅‖` by the flux correctors at `y`
+    (Proposition 6.2, (6.13)), frozen constants `m_k = (φ_{e_k})_{B_R(y)}`, `c_k = (S_{e_k})_{B_{2R}(y)}`
+    (`vectorRms_grad_sub_frozen_smallBall_le`); the frozen against the statement's heat averages by (8.82)
+    (`vectorRms_grad_sub_ellipticTwoScale_large_le`: `C (R/r)^{d/2} (R^{−δ} + R^{−θ}) R^{1−d}`).
 - **The equation of `G(·, y)` off `y`** (`d ≥ 3`; `Ch08/Sec06/Corollary821GreenEquation.lean`,
   `greenGradient_equation_of_nashAronson`; audit ra176 FORM-1). Filled gap: the print uses that `G(·, y)` solves
   `−∇·(a∇G) = 0` in `ℝ^d \ {y}` with `∇G = DG` without comment. The proof is the Theorem 8.16 bridge
@@ -4412,7 +4418,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   DEVIATION, erratum 8.21-small. `corollary_8_21_statement` from `theorem_8_20_statement` and the named input
   `Corollary821GradientInputs` ((8.75) above a random field `Y_g`), with `δ = δ₂₀/2`,
   `Y = max(Y₂₀,(σ+d)/2^{(σ+d)/(2σ)}, Y_g)` and (8.74) at `α₀ = (2Λ)⁻¹`.
-- Status: the large-radius step (regime L) and the discharge of `Corollary821GradientInputs` are pending.
+- Status: regime L proved for `d > 2` (one coefficient field); the discharge of `Corollary821GradientInputs`
+  (random field `Y_g`, the combination of small and large radii) and `d = 2` are pending.
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
