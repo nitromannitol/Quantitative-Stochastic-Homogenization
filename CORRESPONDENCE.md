@@ -3988,6 +3988,13 @@ side is $O(L^{-2})$.
   (`Ch05/Sec02/Proposition521RandomFactor.lean`): Lemma A.4 (`osBound_integral`) for `∫_0^1 t^{β−1} I(t) dt` with a pathwise
   majorant `I(t) ≤ S(t) + Z` (mesh maximum plus majorant), valid where the mesh maximum is finite; that event has full
   measure for each `t`, hence for a.e. `t` almost surely (Fubini, `Measure.ae_ae_comm`).
+- Proposition 5.21 Step 1, (5.52) and (5.50) as random bounds (AKM 13366-13410):
+  `exists_osBound_cutoffGradientField_heatTimeIntegral` (`Ch05/Sec02/Proposition521Step1Bound.lean`): the random factor
+  `∫_0^1 t^{α/2−1} sup_x |G₄(χΦ(t, · − x) e_j)| dt + sup_x |G₄(χΦ(1, · − x) e_j)|` is `≤ R ≤ O₂(C(1 + θ_X))`, from the mesh
+  display after (5.54), the mesh maximum `O₂(C t^{−d/4} log^{1/2}(1 + t^{−1}))` and the majorant `X ≤ O₂(θ_X)` of (5.54);
+  `α > d/2` makes `t^{α/2−1−d/4} log^{1/2}(1 + t^{−1})` integrable (`integrableOn_rpow_mul_sqrt_log`). The boundary term
+  `t = 1` is the same estimate at `t = 1` (ruling Q2). `exists_osBound_cutoffGradientField_dual` is (5.50): almost surely
+  `|G₄(f e_j)| ≤ R ‖f‖_{W^{α,1}}` for every test `f` with bounded support (the dual norm on tests; verdict condition 3).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
