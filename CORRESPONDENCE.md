@@ -2893,7 +2893,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Assembly: `lemma_9_3_of` (`Ch09/Sec01/Lemma93Of.lean`), from Proposition E.1 and (9.15) as the hypothesis
   `greenLocalization_statement` (Step 1: route deviation, errata 9.16-t and 9.16-t2, the bound after (9.16) split at
   `s = t/2`, the Hölder gain of b24 on `(t/2, t)`); lattice scale `ρ = r/(36(d + 1))` (the reindexing of AKM.txt
-  21712-21716).
+  21712-21716). Step 1: `greenLocalization_of` (`Ch09/Sec01/Lemma93Step1.lean`) proves (9.15) from Proposition E.1,
+  `greenDuhamel_statement` (b17) and `greenHolderGain_statement` (b24): the integrand of (9.16) vanishes on `B_{3r}(x)`
+  (the fields agree there; the book's `ℝ^d \ (x' + 2r□₀)`), the covering by balls of radius `√s/4` with (9.9) for both
+  gradients on `s ∈ (0, t/2]`, balls of radius `√(t − s)/16` with Lemmas 8.1-8.2 and the Hölder gain (cylinder
+  `Q_{5R}(s + R², z')`) on `(t/2, t)`, then `∫_{t/2}^t (t − s)^{γ/2 − 1} ds`. `lemma_9_3_of_duhamel` assembles Lemma 9.3
+  from Proposition E.1, b17 and b24.
 - Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
   random variable" (accepted by lc-coord, 2026-12-08).
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
