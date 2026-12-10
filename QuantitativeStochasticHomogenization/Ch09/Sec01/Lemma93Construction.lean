@@ -75,8 +75,10 @@ theorem localizationBox_subset_ball {r : ℝ} (hr : 0 < r) {x : Vec d} {k : Latt
     _ ≤ d * (9 * r) := mul_le_mul_of_nonneg_left hnorm (Nat.cast_nonneg d)
     _ < 9 * (d + 1) * r := by nlinarith
 
-/-- **`P̃_r(t, x, y)` is `F(B_{9(d+1)r}(x))`-measurable**, jointly in `(a, y)` (the book's
-"`P_r(t, x, y)` is `F(x + 15r□₀)`-measurable" for `P̃_r`, AKM.txt 21857-21858). -/
+/-- **`P̃_r(t, x, y)` is `F(B_{9(d+1)r}(x))`-measurable**, jointly in `(a, y)` (in place of the
+book's `F(x + 15r□₀)`, AKM.txt 21857-21858: the library's σ-algebras are indexed by balls, so a
+ball `B_{9(d+1)r}(x) ⊇ x + 12r□₀` windows; the reindexing of `r`, 21712-21716, absorbs the factor
+`9(d+1)`). -/
 theorem measurable_preLocalizedGreen (hΛ : 1 ≤ Λ)
     {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
     (hG : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
@@ -121,7 +123,11 @@ theorem preLocalizedGreen_eq_zero (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ �
 
 /-- **The localized Green function `P_r`**, AKM.txt 21852-21855: `P̃_r` normalized in `x` to unit
 mass,
-`P_r(t, x, y) = (∫ P̃_r(t, x', y) dx')⁻¹ P̃_r(t, x, y)`. -/
+`P_r(t, x, y) = (∫ P̃_r(t, x', y) dx')⁻¹ P̃_r(t, x, y)`.
+
+ROUTE DEVIATION (erratum L93-norm): the division by `N` is used only for `t ⩽ c(d, Λ) r²`, where
+`|N − 1| ⩽ 1/2` by `abs_integral_preLocalizedGreen_sub_one_le`; for larger `t` (up to the
+reindexed range) `P_r` is replaced by the deterministic kernel `φ_R(x − y)` (`bumpKernel`). -/
 def localizedGreen (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) (r : ℝ)
     (a : CoefficientField d Λ) (t : ℝ) (x y : Vec d) : ℝ :=
   (∫ x', preLocalizedGreen hΛ G r a t x' y)⁻¹ * preLocalizedGreen hΛ G r a t x y
@@ -289,7 +295,10 @@ theorem integral_green_fst {a : CoefficientField d Λ} {P : ℝ → Vec d → Ve
 
 /-- **The normalizer is close to one** (AKM.txt 21945-21958): if `|P − P̃_r| ⩽ B t^{-d/2}
 exp(−(r² + |x' − y|²)/(Mt))` for every `x'`, then
-`|∫ P̃_r(t, x', y) dx' − 1| ⩽ B (πM)^{d/2} exp(−r²/(Mt))`. -/
+`|∫ P̃_r(t, x', y) dx' − 1| ⩽ B (πM)^{d/2} exp(−r²/(Mt))`.
+
+ROUTE DEVIATION (erratum L93-norm): this keeps `N` in `[1/2, 3/2]` only for `t ⩽ c(d, Λ) r²`; the
+proof uses the division by `N` there and the deterministic kernel `φ_R(x − y)` for larger `t`. -/
 theorem abs_integral_preLocalizedGreen_sub_one_le (hΛ : 1 ≤ Λ)
     (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) (r : ℝ) (a : CoefficientField d Λ)
     {DxP DyP : ℝ → Vec d → Vec d → Vec d} (hP : IsParabolicGreenFunction a (G a) DxP DyP) {t : ℝ}
