@@ -8,9 +8,10 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Instantiation
 Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (AKM.txt 21266-21432), for one realization.
 
 ROUTE DEVIATION (erratum 8.20-large): the print proves (8.71) at `r ⩽ t^{1/2-δ(d-σ)/2}` only
-(AKM 21418-21421: "under the additional restriction r ⩽ t^{1/2−δ(d−σ)/2}") and is silent on the
-radii up to `√t/2` that the statement asks. The printed tools (Caccioppoli, (8.70), Lemma 8.24) give
-no estimate at a fixed time slice for those radii. Replacement (ruling lc-coord 2026-12-10T12:44Z,
+(AKM 21418-21421: "under the additional restriction r ⩽ t^{1/2−δ(d−σ)/2}"). For the radii up to
+`√t/2` that the statement asks, the print says (AKM 21428-21432) "the desired estimate follows from
+the Caccioppoli inequality, (8.70) and Lemma 8.24"; these tools give no estimate at a fixed time
+slice for those radii. Replacement (ruling lc-coord 2026-12-10T12:44Z,
 route of coord-check-q31g10c '## RE-CHECK'): the scale of (8.71) charges the distance sub-linearly,
 `E(x) = sup_z (2d (8d X₀(z))^q - |x - z|)` with `q = 1/(1 - θ₃)` (`theorem820EnvelopeScale`), so
 that `E(x) ⩽ √t/2` gives `X(x') ⩽ r₀ = ½ t^{(1-θ₃)/2}` for the corrector scale

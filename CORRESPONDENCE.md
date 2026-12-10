@@ -4044,20 +4044,20 @@ Statements approved by the coordinator after an independent review. Book lines a
   `g = −q((2R)·, (2R)²·) ∈ Ā_k`, a weak solution of `∂ₜf = ∇·(A∇f)` (row T3); its `W̲^{1,3}_par` norm is bounded by the
   parabolic (3.7) at the scale `1` (`caloricPoly_pointwise_bound`) and `‖q‖_{L̲²(Q_{2R})} ≤ 2^k C₂₇ ‖q‖_{L̲²(Q_R)}` ((3.27) and
   the homogeneity of the parts, `caloricPoly_scalarRms_two_mul_le`); a solution with the field `a(2R·)` is extended to the
-  top time and dilated back to `A(Q_R)` with the same normalized `L²` distance. Not yet audited.
+  top time and dilated back to `A(Q_R)` with the same normalized `L²` distance. Route audit ra202: PASS.
 - **Existence for the Cauchy–Dirichlet problem with a coefficient field** (`Ch08/Sec04/Equation352Rescaling.lean`,
   `cauchy_dirichlet_existence_field_of_zero_source`). Filled gap (the print takes "the solution of the Dirichlet problem"
   as given, 6058-6062): `u = f + w`, `w ∈ H¹_par,⊔` the solution with source `a(R·)∇f − G` of the zero-data problem
   `cauchy_dirichlet_zero_source_field_statement` (missing-tool hypothesis, approved as a named open input, statement check
-  lc-chk: MATCH, 10 Dec; discharged at landing by team C's `exists_domain_parH1_solution_source` and T7's `isParabolicDirichletZero_of_icc`). The constant-matrix
-  `cauchy_dirichlet_existence_statement` is its case `a = A`, `R = 1` (`cauchy_dirichlet_existence_of_field`,
-  `Ch08/Sec04/Theorem812Assembly.lean`). Not yet audited.
+  lc-chk: MATCH, 10 Dec; still open, to be discharged by team C's `exists_domain_parH1_solution_source` and T7's
+  `isParabolicDirichletZero_of_icc`). The constant-matrix `cauchy_dirichlet_existence_statement` is its case `a = A`,
+  `R = 1` (`cauchy_dirichlet_existence_of_field`, `Ch08/Sec04/Theorem812Assembly.lean`). Route audit ra202: PASS.
 - **Theorem 8.12 for every `k`, per-`k` form** (`Ch08/Sec04/Theorem812Assembly.lean`, `theorem_8_12_per_k_conditional`):
   `theorem_8_12_per_k` with its inputs discharged (`parabolicBase_of_theorem_8_7`, `parabolicEquation350_of_caloric_approximation`
   with `section_8_3_caloric_approximation_of`, `parabolicEquation352_of_theorem_8_3`, `caloricImplication346_holds`).
   The interior parabolic Meyers estimate is `interior_parabolic_meyers` (route audit ra145: PASS). Conditional on
   `theorem_8_7_statement`, `theorem_8_3_random_statement` and `cauchy_dirichlet_zero_source_field_statement`. The printed
-  form `theorem_8_12_statement` (one scale for every `k`) stays open, as for Theorem 3.8. Not yet audited.
+  form `theorem_8_12_statement` (one scale for every `k`) stays open, as for Theorem 3.8. Route audit ra204: PASS.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
@@ -4403,10 +4403,11 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     with an elliptic analogue of Lemma 8.24 for `F̃`, (8.74) and (8.82). `Ch08/Sec06/Corollary821LargeRadius.lean`
     (`d > 2`, one coefficient field, filled gap): Caccioppoli for `G − F̃` on balls `B_{R/16}(z)`, `|z − x| < 9R/16`,
     covering `B_r(x)` (audit ra170 N1; `vectorRms_grad_sub_frozen_ball_le`, `vectorRms_ball_le_of_small_balls`); on each
-    ball `|G − F̃|` by (8.74) and the oscillation of `φ` at `y` (Lemma 3.17 / (3.94)), `‖𝐅‖` by the flux correctors at `y`
+    ball `|G − F̃|` by (8.74) and the oscillation of `φ` at `y` (Remark 3.19, (3.94)), `‖𝐅‖` by the flux correctors at `y`
     (Proposition 6.2, (6.13)), frozen constants `m_k = (φ_{e_k})_{B_R(y)}`, `c_k = (S_{e_k})_{B_{2R}(y)}`
     (`vectorRms_grad_sub_frozen_smallBall_le`); the frozen against the statement's heat averages by (8.82)
-    (`vectorRms_grad_sub_ellipticTwoScale_large_le`: `C (R/r)^{d/2} (R^{−δ} + R^{−θ}) R^{1−d}`).
+    (`vectorRms_grad_sub_ellipticTwoScale_large_le`: `C (R/r)^{d/2} (R^{−δ} + R^{−θ}) R^{1−d}`). Small radii above a second
+    scale `X_y ⩽ R/2` at `y` (`vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales`). Route audits ra192, ra201: PASS.
 - **The equation of `G(·, y)` off `y`** (`d ≥ 3`; `Ch08/Sec06/Corollary821GreenEquation.lean`,
   `greenGradient_equation_of_nashAronson`; audit ra176 FORM-1). Filled gap: the print uses that `G(·, y)` solves
   `−∇·(a∇G) = 0` in `ℝ^d \ {y}` with `∇G = DG` without comment. The proof is the Theorem 8.16 bridge
@@ -5611,3 +5612,8 @@ side is $O(L^{-2})$.
   `Theorem820ScaleAt`. Filled gap (lead-approved, ra194 Note 2): (8.70) is used on `Q_r(t, x)` at times below `t`
   (AKM 21324), which needs `√(t/2) ⩾ Y₀(y)`; the factor `√2` gives it from `√t ⩾ Y(y)`. Named hypotheses: the
   `C^{1,1}` estimate (`CaloricC11At`, Theorem 8.12), the corrector gradients (`hDφ`), (8.70) (`h870`).
+- **The constant before the law** (`Ch08/Sec06/Theorem820RandomEnvelope.lean`, `green_gradient_centre_rate_uniform` and
+  the other `_uniform` lemmas): the Step 3 estimates of `Theorem820GradientLarge.lean` by the same proofs, with the
+  quantifiers reordered so that the constant depends only on the numbers. Filled gap: the print writes `C(α, σ, d, Λ)`
+  without saying where the constant is chosen; the frozen statement chooses it before the law.
+- Status: route audits ra194, ra203: PASS (marked deviations 8.20-large and 8.20-E1 only).
