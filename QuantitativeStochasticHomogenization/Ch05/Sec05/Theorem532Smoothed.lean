@@ -22,7 +22,8 @@ The left side of (5.138) is `smoothedCorrectorFluctuation`.
 on the right (`ae_smoothedCorrectorFluctuation_sub_eq`). Proof: the scaling
 `Φ_{rx,ρ}(rw) = r^{-d} Φ_{x,ρ/r}(w)`, Fubini, and the evenness `Φ_{x,τ}(w) = Φ_{w,τ}(x)`; the
 integrability for Fubini (fill) is the Gaussian comparison
-`Φ_{x,τ} ≤ 2^{d/2} e^{|x|²/(4τ²)} Φ_{0,√2τ}` (`heatKernel_le_shift`) with the heat calculus of `∇φ_e`.
+`Φ_{x,τ} ≤ 2^{d/2} e^{|x|²/(4τ²)} Φ_{0,√2τ}` (`heatKernel_le_shift`) with the heat calculus of
+`∇φ_e`.
 
 With `tendsto_measure_correctorFluctuation_heatSmooth_sub` (`Theorem532Cutoff`) this gives the
 reduction: the difference of the two sides of (5.137) and (5.138) tends to `0` in probability
@@ -85,7 +86,8 @@ theorem integral_heatKernel_smul_eq_comp_smul (g : Vec d → Vec d) {r ρ : ℝ}
 
 /-! ### The Gaussian comparison and Fubini -/
 
-/-- `w ↦ Φ_{0,σ}(w) |g_j(rw)|` is integrable when `z ↦ Φ(s)(0 - z)|g_j(z)|` is, for every `s > 0`. -/
+/-- `w ↦ Φ_{0,σ}(w) |g_j(rw)|` is integrable when `z ↦ Φ(s)(0 - z)|g_j(z)|` is, for every
+`s > 0`. -/
 theorem integrable_heatKernel_mul_abs_comp_smul {g : Vec d → Vec d}
     (hg : ∀ s : ℝ, 0 < s → ∀ (x : Vec d) (j : Fin d),
       Integrable (fun y => euclideanHeatKernel s (x - y) * |g y j|))
@@ -161,7 +163,8 @@ theorem integral_dot_heatAverage_eq {F g : Vec d → Vec d} (hFc : Continuous F)
     simp only [hfdef]
     have hint : ∀ i, Integrable (fun w => (heatKernel x τ w • g (r • w)) i) := by
       intro i
-      refine ((integrable_heatKernel_mul_abs_comp_smul hg hr (by positivity : (0 : ℝ) < Real.sqrt 2 * τ)
+      refine ((integrable_heatKernel_mul_abs_comp_smul hg hr
+        (by positivity : (0 : ℝ) < Real.sqrt 2 * τ)
         i).const_mul (2 ^ ((d : ℝ) / 2) * Real.exp (euclideanSq (x - 0) / (4 * τ ^ 2)))).mono'
         ((hkc.comp (Continuous.prodMk_right x)).measurable.mul (((measurable_pi_apply i).comp
           hgm).comp (measurable_const_smul r))).aestronglyMeasurable
@@ -193,7 +196,8 @@ theorem integral_dot_heatAverage_eq {F g : Vec d → Vec d} (hFc : Continuous F)
     simp only [hfdef] at this ⊢
     have hint : ∀ i, Integrable (fun w => (heatKernel x τ w • g (r • w)) i) := by
       intro i
-      refine ((integrable_heatKernel_mul_abs_comp_smul hg hr (by positivity : (0 : ℝ) < Real.sqrt 2 * τ)
+      refine ((integrable_heatKernel_mul_abs_comp_smul hg hr
+        (by positivity : (0 : ℝ) < Real.sqrt 2 * τ)
         i).const_mul (2 ^ ((d : ℝ) / 2) * Real.exp (euclideanSq (x - 0) / (4 * τ ^ 2)))).mono'
         ((hkc.comp (Continuous.prodMk_right x)).measurable.mul (((measurable_pi_apply i).comp
           hgm).comp (measurable_const_smul r))).aestronglyMeasurable
@@ -245,7 +249,8 @@ theorem ae_smoothedCorrectorFluctuation_eq (hΛ : 1 ≤ Λ) {P : Measure (Coeffi
     hτ]
 
 /-- **The printed identity** (AKM 15051), almost surely:
-`r^{d/2}∫ F·∇(φ_e ∗ Φ_{r^η})(r·) - r^{d/2}∫ F·(∇φ_e)(r·) = r^{d/2}∫ (F ∗ Φ_{r^{η-1}} - F)·(∇φ_e)(r·)`. -/
+`r^{d/2}∫ F·∇(φ_e ∗ Φ_{r^η})(r·) - r^{d/2}∫ F·(∇φ_e)(r·) =
+r^{d/2}∫ (F ∗ Φ_{r^{η-1}} - F)·(∇φ_e)(r·)`. -/
 theorem ae_smoothedCorrectorFluctuation_sub_eq (hΛ : 1 ≤ Λ) {P : Measure (CoefficientField d Λ)}
     (S : HomogenizationData P) (e : Vec d) {F : Vec d → Vec d} (hFc : Continuous F)
     (hFs : HasCompactSupport F) (η : ℝ) {r : ℝ} (hr : 0 < r) :

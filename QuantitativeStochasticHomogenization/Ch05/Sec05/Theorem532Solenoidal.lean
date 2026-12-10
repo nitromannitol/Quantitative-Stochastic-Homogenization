@@ -69,7 +69,8 @@ theorem integral_divergence_mul_eq_neg {φ : Vec d → ℝ} (hφ : ContDiff ℝ 
     rw [h, neg_neg]
   have hi1 : ∀ k ∈ Finset.univ, Integrable fun x =>
       coordinateDerivative k (fun y => g y k) x * φ x := fun k _ =>
-    ((continuous_coordinateDerivative_component hg k).mul hφ.continuous).integrable_of_hasCompactSupport
+    ((continuous_coordinateDerivative_component hg k).mul
+      hφ.continuous).integrable_of_hasCompactSupport
       hφc.mul_left
   have hi2 : ∀ k ∈ Finset.univ, Integrable fun x => g x k * coordinateDerivative k φ x :=
     fun k _ => ((hg k).continuous.mul (hφg k)).integrable_of_hasCompactSupport
@@ -266,7 +267,8 @@ theorem tendsto_integral_cutoff_sub {u : Vec d → ℝ} (hu : Differentiable ℝ
     (fun x => K * (lemma536Weight x * euclideanNorm (gradient u x)))
     (fun n => ((χb.contDiff (n := 0)).continuous.comp
       (continuous_const_smul _)).aestronglyMeasurable.mul hdm)
-    (hint.const_mul K) (fun n => Eventually.of_forall fun x => ?_) (Eventually.of_forall fun x => ?_)
+    (hint.const_mul K) (fun n => Eventually.of_forall fun x => ?_)
+    (Eventually.of_forall fun x => ?_)
   · rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (χb.nonneg)]
     calc χb (((n : ℝ) + 1)⁻¹ • x) * |dot (g x) (gradient u x)|
         ≤ 1 * (euclideanNorm (g x) * euclideanNorm (gradient u x)) :=
@@ -405,94 +407,64 @@ theorem exists_lintegral_heatGradientNormVersion_le (hd : 2 ≤ d) (hΛ : 1 < Λ
   rw [← h]
   exact ENNReal.ofReal_le_ofReal hle
 
-/-- **Step 6 for a weakly solenoidal `C¹` field with the decay (5.140)**: for `e ∈ B₁`, `ρ ≥ 1`,
-`r > 0`, almost surely `∫ g(x)·∇(φ_e ∗ Φ_ρ)(rx) dx = 0`. -/
-theorem ae_integral_dot_correctorHeatGradient_smul_eq_zero (hd : 2 ≤ d) (hΛ : 1 < Λ)
+/-- **Almost surely `(1 + |x|)^{-(d+1)} r |∇(φ_e ∗ Φ_ρ)(rx)|` is integrable** (the version
+`heatGradientNormVersion`): Theorem 4.1 in expectation and Tonelli. -/
+private theorem ae_integrable_weight_mul_heatGradientNormVersion (hd : 2 ≤ d) (hΛ : 1 < Λ)
     {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P)
-    {e : Vec d} (he : euclideanNorm e < 1) {ρ : ℝ} (hρ : 1 ≤ ρ) {r : ℝ} (hr : 0 < r)
-    {g : Vec d → Vec d} (hg : ∀ k, ContDiff ℝ 1 fun y => g y k)
-    (hdiv : HasWeakDivergence univ g fun _ => 0) {K : ℝ}
-    (hK : ∀ x, euclideanNorm (g x) ≤ K * lemma536Weight x) :
-    ∀ᵐ a ∂P, ∫ x, dot (g x) (correctorHeatGradient S e ρ a (r • x)) = 0 := by
+    {e : Vec d} (he : euclideanNorm e < 1) {ρ : ℝ} (hρ : 1 ≤ ρ) {r : ℝ} (hr : 0 < r) :
+    ∀ᵐ a ∂P, Integrable fun x =>
+      lemma536Weight x * (r * heatGradientNormVersion S e ρ (a, r • x)) := by
   have := hP.1
-  have hρ0 : 0 < ρ := by linarith
-  have hdiv0 := ae_divergence_eq_zero hg hdiv
-  obtain ⟨A, hA0, hA⟩ := exists_coordinateDerivative_solenoidalCutoff_le (d := d)
+  obtain ⟨Cg, -, hE0⟩ := exists_lintegral_heatGradientNormVersion_le hd hΛ
+  set M : ℝ := 2 * (Cg * ρ ^ (-(d : ℝ) / 2)) with hM
+  have hE := hE0 P hP S e he ρ hρ
+  set V := heatGradientNormVersion S e ρ with hVdef
+  have hVm : Measurable V := measurable_heatGradientNormVersion S e ρ
+  have hV0 : ∀ w, 0 ≤ V w := fun _ => Real.sqrt_nonneg _
+  have hm : Measurable fun p : CoefficientField d Λ × Vec d =>
+      ENNReal.ofReal (lemma536Weight p.2 * (r * V (p.1, r • p.2))) :=
+    ENNReal.measurable_ofReal.comp ((measurable_lemma536Weight.comp measurable_snd).mul
+      (measurable_const.mul (hVm.comp (measurable_fst.prodMk
+        (measurable_snd.const_smul r)))))
+  have hlt : ∫⁻ a, (∫⁻ x, ENNReal.ofReal (lemma536Weight x * (r * V (a, r • x)))) ∂P ≠ ⊤ := by
+    rw [lintegral_lintegral_swap hm.aemeasurable]
+    refine (lt_of_le_of_lt (b := ∫⁻ x : Vec d,
+      ENNReal.ofReal (lemma536Weight x * r) * ENNReal.ofReal M) ?_ ?_).ne
+    · refine lintegral_mono fun x => ?_
+      have hw := (lemma536Weight_pos x).le
+      simp only [← mul_assoc, ENNReal.ofReal_mul (mul_nonneg hw hr.le)]
+      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      gcongr
+      exact hE (r • x)
+    · rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
+      exact ENNReal.mul_lt_top (integrable_lemma536Weight.mul_const r).lintegral_lt_top
+        ENNReal.ofReal_lt_top
+  filter_upwards [ae_lt_top hm.lintegral_prod_right' hlt] with a ha
+  refine ⟨(measurable_lemma536Weight.mul (measurable_const.mul
+    (hVm.comp (measurable_const.prodMk (measurable_const_smul r))))).aestronglyMeasurable,
+    (hasFiniteIntegral_iff_ofReal ?_).mpr ha⟩
+  exact Eventually.of_forall fun x =>
+    mul_nonneg (lemma536Weight_pos x).le (mul_nonneg hr.le (hV0 _))
+
+/-- **The annulus bound of step 6 vanishes along a subsequence**: for `L ≥ 0` and
+`U_n = L (n+1)^{-(d+1)} ∫_{B_{2(n+1)}} ∫_0^1 r |∇(φ_e ∗ Φ_ρ)(rtx)| dt dx`, `E U_n → 0`
+(Theorem 4.1 in expectation and Tonelli), so `liminf U_n = 0` almost surely (Fatou). -/
+private theorem ae_liminf_annulusBound_eq_zero (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P)
+    {e : Vec d} (he : euclideanNorm e < 1) {ρ : ℝ} (hρ : 1 ≤ ρ) {r : ℝ} (hr : 0 < r) {L : ℝ}
+    (hL0 : 0 ≤ L) :
+    ∀ᵐ a ∂P, liminf (fun n : ℕ => ENNReal.ofReal (L * ((n : ℝ) + 1)⁻¹ ^ (d + 1)) *
+      ∫⁻ x in Metric.closedBall (0 : Vec d) (2 * ((n : ℝ) + 1)),
+        ∫⁻ t in Ioc (0 : ℝ) 1,
+          ENNReal.ofReal (r * heatGradientNormVersion S e ρ (a, r • (t • x)))) atTop = 0 := by
+  have := hP.1
   obtain ⟨Cg, hCg, hE0⟩ := exists_lintegral_heatGradientNormVersion_le hd hΛ
   set M : ℝ := 2 * (Cg * ρ ^ (-(d : ℝ) / 2)) with hM
   have hM0 : 0 ≤ M := by positivity
   have hE := hE0 P hP S e he ρ hρ
   set V := heatGradientNormVersion S e ρ with hVdef
   have hVm : Measurable V := measurable_heatGradientNormVersion S e ρ
-  have hV0 : ∀ w, 0 ≤ V w := fun _ => Real.sqrt_nonneg _
-  have hev := ae_lemma536Event S e hd hΛ hP
-  have hK0 : 0 ≤ K := by
-    have h := hK 0
-    have hw := lemma536Weight_pos (0 : Vec d)
-    by_contra hneg
-    have : K * lemma536Weight 0 < 0 := mul_neg_of_neg_of_pos (not_le.mp hneg) hw
-    linarith [Real.sqrt_nonneg (euclideanSq (g 0)), show euclideanNorm (g 0) =
-      Real.sqrt (euclideanSq (g 0)) from rfl]
-  -- the function `u_a(x) = (φ_e ∗ Φ_ρ)(rx)` on the event
-  set W : CoefficientField d Λ → Vec d → ℝ := fun a x' =>
-    ∫ y, heatKernel x' ρ y * (S.corrector e).potential a y with hWdef
-  have hWprop : ∀ a, Lemma536Event S e a →
-      Differentiable ℝ (W a) ∧ Continuous (gradient (W a)) ∧
-        ∀ y, gradient (W a) y = lemma536AverageVersion S e ρ y a - e := fun a ha => by
-    have hWs : W a = heatSmooth (ρ ^ 2) ((S.corrector e).potential a) :=
-      funext fun x' => integral_heatKernel_mul_eq_heatSmooth x' ρ _
-    have hρ2 : 0 < ρ ^ 2 := by positivity
-    refine ⟨hWs ▸ ha.heat.differentiable_heatSmooth hρ2,
-      hWs ▸ ha.heat.continuous_gradient_heatSmooth hρ2, fun y => ?_⟩
-    exact ha.correctorHeatGradient_eq hρ0 y
-  set u : CoefficientField d Λ → Vec d → ℝ := fun a x => W a (r • x) with hudef
-  have huprop : ∀ a, Lemma536Event S e a →
-      Differentiable ℝ (u a) ∧ Continuous (gradient (u a)) ∧
-        ∀ x, gradient (u a) x = r • (lemma536AverageVersion S e ρ (r • x) a - e) :=
-    fun a ha => by
-      obtain ⟨hWd, hWg, hWe⟩ := hWprop a ha
-      have hgr : ∀ x, gradient (u a) x = r • gradient (W a) (r • x) := fun x => by
-        funext i
-        simp only [hudef, gradient, coordinateDerivative, Pi.smul_apply, smul_eq_mul]
-        exact fderiv_comp_smul_apply hWd r x (unitVector i)
-      refine ⟨hWd.comp (differentiable_id.const_smul r), ?_, fun x => by rw [hgr, hWe]⟩
-      have : gradient (u a) = fun x => r • gradient (W a) (r • x) := funext hgr
-      rw [this]
-      exact (hWg.comp (continuous_const_smul r)).const_smul r
-  have hnorm : ∀ a, Lemma536Event S e a → ∀ x,
-      euclideanNorm (gradient (u a) x) = r * V (a, r • x) := fun a ha x => by
-    rw [(huprop a ha).2.2 x, euclideanNorm_smul_eq_abs_mul, abs_of_pos hr]
-    rfl
-  -- the weighted integrability of `∇u`, almost surely
-  have hint : ∀ᵐ a ∂P, Integrable fun x => lemma536Weight x * (r * V (a, r • x)) := by
-    have hm : Measurable fun p : CoefficientField d Λ × Vec d =>
-        ENNReal.ofReal (lemma536Weight p.2 * (r * V (p.1, r • p.2))) :=
-      ENNReal.measurable_ofReal.comp ((measurable_lemma536Weight.comp measurable_snd).mul
-        (measurable_const.mul (hVm.comp (measurable_fst.prodMk
-          (measurable_snd.const_smul r)))))
-    have hlt : ∫⁻ a, (∫⁻ x, ENNReal.ofReal (lemma536Weight x * (r * V (a, r • x)))) ∂P ≠ ⊤ := by
-      rw [lintegral_lintegral_swap hm.aemeasurable]
-      refine (lt_of_le_of_lt (b := ∫⁻ x : Vec d,
-        ENNReal.ofReal (lemma536Weight x * r) * ENNReal.ofReal M) ?_ ?_).ne
-      · refine lintegral_mono fun x => ?_
-        have hw := (lemma536Weight_pos x).le
-        simp only [← mul_assoc, ENNReal.ofReal_mul (mul_nonneg hw hr.le)]
-        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        gcongr
-        exact hE (r • x)
-      · rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
-        exact ENNReal.mul_lt_top (integrable_lemma536Weight.mul_const r).lintegral_lt_top
-          ENNReal.ofReal_lt_top
-    filter_upwards [ae_lt_top hm.lintegral_prod_right' hlt] with a ha
-    refine ⟨(measurable_lemma536Weight.mul (measurable_const.mul
-      (hVm.comp (measurable_const.prodMk (measurable_const_smul r))))).aestronglyMeasurable,
-      (hasFiniteIntegral_iff_ofReal ?_).mpr ha⟩
-    exact Eventually.of_forall fun x =>
-      mul_nonneg (lemma536Weight_pos x).le (mul_nonneg hr.le (hV0 _))
-  -- the annulus bound `U_n`
   set c : ℕ → ℝ := fun n => ((n : ℝ) + 1)⁻¹ with hcdef
-  set L : ℝ := 2 * ((d : ℝ) + 1) * d * A * K with hL
-  have hL0 : 0 ≤ L := by positivity
   set G : CoefficientField d Λ × Vec d × ℝ → ℝ≥0∞ := fun p =>
     ENNReal.ofReal (r * V (p.1, r • (p.2.2 • p.2.1))) with hGdef
   have hGm : Measurable G := ENNReal.measurable_ofReal.comp (measurable_const.mul
@@ -566,12 +538,78 @@ theorem ae_integral_dot_correctorHeatGradient_smul_eq_zero (hd : 2 ≤ d) (hΛ :
     simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul
       (L * 4 ^ d * (r * M))
   -- Fatou: `liminf U_n = 0` almost surely
-  have hliminf : ∀ᵐ a ∂P, liminf (fun n => U n a) atTop = 0 := by
-    have hle : ∫⁻ a, liminf (fun n => U n a) atTop ∂P = 0 := by
-      refine le_antisymm ((lintegral_liminf_le hUm).trans ?_) (by simp)
-      refine (liminf_le_liminf (Eventually.of_forall hEU)).trans ?_
-      rw [hEU0.liminf_eq]
-    exact (lintegral_eq_zero_iff (Measurable.liminf hUm)).mp hle
+  have hle : ∫⁻ a, liminf (fun n => U n a) atTop ∂P = 0 := by
+    refine le_antisymm ((lintegral_liminf_le hUm).trans ?_) (by simp)
+    refine (liminf_le_liminf (Eventually.of_forall hEU)).trans ?_
+    rw [hEU0.liminf_eq]
+  exact (lintegral_eq_zero_iff (Measurable.liminf hUm)).mp hle
+
+/-- **Step 6 for a weakly solenoidal `C¹` field with the decay (5.140)**: for `e ∈ B₁`, `ρ ≥ 1`,
+`r > 0`, almost surely `∫ g(x)·∇(φ_e ∗ Φ_ρ)(rx) dx = 0`. -/
+theorem ae_integral_dot_correctorHeatGradient_smul_eq_zero (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P)
+    {e : Vec d} (he : euclideanNorm e < 1) {ρ : ℝ} (hρ : 1 ≤ ρ) {r : ℝ} (hr : 0 < r)
+    {g : Vec d → Vec d} (hg : ∀ k, ContDiff ℝ 1 fun y => g y k)
+    (hdiv : HasWeakDivergence univ g fun _ => 0) {K : ℝ}
+    (hK : ∀ x, euclideanNorm (g x) ≤ K * lemma536Weight x) :
+    ∀ᵐ a ∂P, ∫ x, dot (g x) (correctorHeatGradient S e ρ a (r • x)) = 0 := by
+  have := hP.1
+  have hρ0 : 0 < ρ := by linarith
+  have hdiv0 := ae_divergence_eq_zero hg hdiv
+  obtain ⟨A, hA0, hA⟩ := exists_coordinateDerivative_solenoidalCutoff_le (d := d)
+  set V := heatGradientNormVersion S e ρ with hVdef
+  have hev := ae_lemma536Event S e hd hΛ hP
+  have hK0 : 0 ≤ K := by
+    have h := hK 0
+    have hw := lemma536Weight_pos (0 : Vec d)
+    by_contra hneg
+    have : K * lemma536Weight 0 < 0 := mul_neg_of_neg_of_pos (not_le.mp hneg) hw
+    linarith [Real.sqrt_nonneg (euclideanSq (g 0)), show euclideanNorm (g 0) =
+      Real.sqrt (euclideanSq (g 0)) from rfl]
+  -- the function `u_a(x) = (φ_e ∗ Φ_ρ)(rx)` on the event
+  set W : CoefficientField d Λ → Vec d → ℝ := fun a x' =>
+    ∫ y, heatKernel x' ρ y * (S.corrector e).potential a y with hWdef
+  have hWprop : ∀ a, Lemma536Event S e a →
+      Differentiable ℝ (W a) ∧ Continuous (gradient (W a)) ∧
+        ∀ y, gradient (W a) y = lemma536AverageVersion S e ρ y a - e := fun a ha => by
+    have hWs : W a = heatSmooth (ρ ^ 2) ((S.corrector e).potential a) :=
+      funext fun x' => integral_heatKernel_mul_eq_heatSmooth x' ρ _
+    have hρ2 : 0 < ρ ^ 2 := by positivity
+    refine ⟨hWs ▸ ha.heat.differentiable_heatSmooth hρ2,
+      hWs ▸ ha.heat.continuous_gradient_heatSmooth hρ2, fun y => ?_⟩
+    exact ha.correctorHeatGradient_eq hρ0 y
+  set u : CoefficientField d Λ → Vec d → ℝ := fun a x => W a (r • x) with hudef
+  have huprop : ∀ a, Lemma536Event S e a →
+      Differentiable ℝ (u a) ∧ Continuous (gradient (u a)) ∧
+        ∀ x, gradient (u a) x = r • (lemma536AverageVersion S e ρ (r • x) a - e) :=
+    fun a ha => by
+      obtain ⟨hWd, hWg, hWe⟩ := hWprop a ha
+      have hgr : ∀ x, gradient (u a) x = r • gradient (W a) (r • x) := fun x => by
+        funext i
+        simp only [hudef, gradient, coordinateDerivative, Pi.smul_apply, smul_eq_mul]
+        exact fderiv_comp_smul_apply hWd r x (unitVector i)
+      refine ⟨hWd.comp (differentiable_id.const_smul r), ?_, fun x => by rw [hgr, hWe]⟩
+      have : gradient (u a) = fun x => r • gradient (W a) (r • x) := funext hgr
+      rw [this]
+      exact (hWg.comp (continuous_const_smul r)).const_smul r
+  have hnorm : ∀ a, Lemma536Event S e a → ∀ x,
+      euclideanNorm (gradient (u a) x) = r * V (a, r • x) := fun a ha x => by
+    rw [(huprop a ha).2.2 x, euclideanNorm_smul_eq_abs_mul, abs_of_pos hr]
+    rfl
+  -- the weighted integrability of `∇u`, almost surely
+  have hint := ae_integrable_weight_mul_heatGradientNormVersion hd hΛ hP S he hρ hr
+  -- the annulus bound `U_n`, with `liminf U_n = 0` almost surely (Fatou)
+  set c : ℕ → ℝ := fun n => ((n : ℝ) + 1)⁻¹ with hcdef
+  set L : ℝ := 2 * ((d : ℝ) + 1) * d * A * K with hL
+  have hL0 : 0 ≤ L := by positivity
+  set G : CoefficientField d Λ × Vec d × ℝ → ℝ≥0∞ := fun p =>
+    ENNReal.ofReal (r * V (p.1, r • (p.2.2 • p.2.1))) with hGdef
+  set U : ℕ → CoefficientField d Λ → ℝ≥0∞ := fun n a =>
+    ENNReal.ofReal (L * c n ^ (d + 1)) *
+      ∫⁻ x in Metric.closedBall (0 : Vec d) (2 * ((n : ℝ) + 1)),
+        ∫⁻ t in Ioc (0 : ℝ) 1, G (a, x, t) with hUdef
+  have hliminf : ∀ᵐ a ∂P, liminf (fun n => U n a) atTop = 0 :=
+    ae_liminf_annulusBound_eq_zero hd hΛ hP S he hρ hr hL0
   -- the conclusion
   filter_upwards [hev, hint, hliminf] with a ha hia hla
   obtain ⟨hud, hug, hgu⟩ := huprop a ha

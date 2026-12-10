@@ -86,9 +86,9 @@ theorem tendsto_measure_lt_abs_of_le_mul_sum {Ω ι : Type*} [MeasurableSpace Ω
         filter_upwards [hXr] with w hw hlt
         change ε < |X r w| at hlt
         show w ∈ ⋃ i, {w | θ * M ≤ Y r i w}
-        simp only [Set.mem_iUnion, Set.mem_setOf_eq]
+        simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
         by_contra hcon
-        push_neg at hcon
+        push Not at hcon
         have hsum : ∑ i, (max (Y r i w) 0 + 1) ≤ (Fintype.card ι : ℝ) * (θ * M + 1) := by
           calc ∑ i, (max (Y r i w) 0 + 1) ≤ ∑ _i : ι, (θ * M + 1) :=
                 Finset.sum_le_sum fun i _ => by
@@ -173,7 +173,8 @@ theorem exists_corrector_grad_gaussian_square_energy (d : ℕ) (hd : 2 ≤ d) (K
       (fun x => euclideanSq_nonneg _) (fun z => W (translate (latticeShift z) a) ^ 2)
       (fun z => sq_nonneg _) (fun z => (hfi z).1) (fun z => (hfi z).2) ha
   have hmeas : Measurable (fun a => ∫ x, heatKernel y r x * euclideanSq (φ.grad a x)) := by
-    have hg : Measurable (fun p : CoefficientField d K × Vec d => euclideanSq (φ.grad p.1 p.2)) := by
+    have hg : Measurable (fun p : CoefficientField d K × Vec d =>
+        euclideanSq (φ.grad p.1 p.2)) := by
       simpa only [euclideanSq_eq_euclideanNorm_sq, Real.rpow_two, Function.comp_apply] using
         (measurable_euclideanNorm.comp φ.measurable_grad).pow_const (2 : ℝ)
     have hm := ((measurable_heatKernel_fixed y r).comp measurable_snd).mul hg
@@ -277,7 +278,7 @@ theorem isSpatialTest_cutoff_heatSmooth_sub {χ G : Vec d → ℝ} (hχ : ContDi
     intro y hy
     have h2 := hχρ _ (left_ne_zero_of_mul hy)
     rw [euclideanNorm_smul, abs_of_pos hc] at h2
-    rw [Set.mem_setOf_eq, le_div_iff₀ hc]
+    rw [Set.mem_ofPred_eq, le_div_iff₀ hc]
     linarith
   intro y hy
   have h := closure_minimal hsub (isClosed_le continuous_euclideanNorm continuous_const) hy
@@ -346,7 +347,8 @@ theorem abs_heatSmooth_le_of_far {f : Vec d → ℝ} (hf : Integrable f) {R : �
         have hq4 : 4 ≤ q := by
           rw [hq, euclideanSq_eq_euclideanNorm_sq]
           nlinarith
-        have key : 2 + 4 * t * q ≤ q := by nlinarith [mul_le_mul_of_nonneg_right ht8 (by linarith : (0 : ℝ) ≤ q)]
+        have key : 2 + 4 * t * q ≤ q := by
+          nlinarith [mul_le_mul_of_nonneg_right ht8 (by linarith : (0 : ℝ) ≤ q)]
         have hsplit : 1 / (8 * t) + q / 4 = (2 + 4 * t * q) / (16 * t) := by
           rw [div_add_div _ _ (by positivity) (by norm_num),
             div_eq_div_iff (by positivity) (by positivity)]
@@ -378,7 +380,7 @@ theorem abs_cutoffTail_le {χ G : Vec d → ℝ} (hG : Integrable G) {R : ℝ} (
   · rw [hχ1 x hx, sub_self, zero_mul, abs_zero]
     exact mul_nonneg (mul_nonneg (integral_nonneg fun _ => abs_nonneg _) (by positivity))
       (heatKernel_nonneg _ _ _)
-  push_neg at hx
+  push Not at hx
   have hGx : G x = 0 := by
     by_contra h
     have := hGR x h
@@ -444,7 +446,8 @@ theorem integrable_and_abs_integral_dot_le_heatKernel {ι : Type*} [Fintype ι]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [integral_const_mul, integral_add (integrable_heatKernel 0 one_pos) (hgs' i),
-    integral_heatKernel 0 one_pos, integral_heatKernel_one_mul_comp_smul (fun y => euclideanSq (gs i y)) hr]
+    integral_heatKernel 0 one_pos,
+    integral_heatKernel_one_mul_comp_smul (fun y => euclideanSq (gs i y)) hr]
 
 /-! ### The near part: (4.126) and duality -/
 
@@ -514,7 +517,7 @@ theorem tendsto_measure_near (hd : 2 ≤ d) (hΛ : 1 < Λ) {P : Measure (Coeffic
   set b : ℝ → ℝ := fun r => κ⁻¹ * (c ^ d * volume.real U) *
     ∑ j, integerSobolevTestNorm d U (ψ r j) with hbdef
   have hb : Tendsto b atTop (𝓝 0) := by
-    have h := (tendsto_finset_sum (Finset.univ : Finset (Fin d)) fun j _ =>
+    have h := (tendsto_finsetSum (Finset.univ : Finset (Fin d)) fun j _ =>
       (tendsto_integerSobolevTestNorm_cutoff_heatSmooth_sub hχ hχs (hFj j) (hcFj j) c d
         volume_originBall_one_ne_top).comp hτ).const_mul (κ⁻¹ * (c ^ d * volume.real U))
     simp only [Finset.sum_const_zero, mul_zero] at h
@@ -794,7 +797,7 @@ theorem tendsto_measure_correctorFluctuation_heatSmoothVec_sub (hd : 2 ≤ d) (h
     exact Finset.sum_congr rfl fun j _ => by ring
   rw [hsplit] at hlt
   by_contra hcon
-  simp only [Set.mem_union, Set.mem_setOf_eq, not_or, not_lt] at hcon
+  simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_lt] at hcon
   have := abs_add_le (r ^ ((d : ℝ) / 2) * (∫ x, dot (χb x • (heatSmoothVec (τ r) F x - F x))
         ((S.corrector e).grad a (r • x))))
     (r ^ ((d : ℝ) / 2) * ∫ x, dot ((1 - χb x) • (heatSmoothVec (τ r) F x - F x))

@@ -249,7 +249,8 @@ theorem coarsenedCorrectorProduct_bounds (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ}
     fun _ _ => Real.sqrt_nonneg _
   have hg0 : ∀ x a, 0 ≤ euclideanNorm (lemma536AverageVersion S e ρ x a - e) :=
     fun _ _ => Real.sqrt_nonneg _
-  have hpx : ∀ x, OsBound P (fun a => matrixSize (coarsenedCoefficientVersion S S.homogenized x ρ a) *
+  have hpx : ∀ x, OsBound P (fun a =>
+      matrixSize (coarsenedCoefficientVersion S S.homogenized x ρ a) *
       euclideanNorm (lemma536AverageVersion S e ρ x a - e)) (s / 2) (Cb * Cg * ρ ^ (-(d : ℝ))) :=
     fun x => by
       have := (hbx x).mul (hgx x) (hb0 x) (hg0 x)
@@ -488,7 +489,8 @@ include hr
 
 /-- `|∇[h(·/r)](y)| = r⁻¹ |∇h(y/r)|`. -/
 theorem euclideanNorm_gradient_comp_inv_smul (y : Vec d) :
-    euclideanNorm (gradient (fun y => h (r⁻¹ • y)) y) = r⁻¹ * euclideanNorm (gradient h (r⁻¹ • y)) := by
+    euclideanNorm (gradient (fun y => h (r⁻¹ • y)) y) =
+      r⁻¹ * euclideanNorm (gradient h (r⁻¹ • y)) := by
   rw [gradient_comp_inv_smul hh, euclideanNorm_smul_eq_abs_mul, abs_of_pos (inv_pos.mpr hr)]
 
 /-- `‖∇[h(·/r)]‖_{L¹} = r^{d-1} ‖∇h‖_{L¹}`. -/
