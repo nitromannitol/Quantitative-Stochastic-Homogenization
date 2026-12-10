@@ -33,7 +33,7 @@ assembly:
   one scale (`isNearGaussian_tsum_trimmedCombo526`), with the blocks of Remark 5.31 on the trimmed
   cubes (`isNearGaussian_trimmedCombo_of_remark_526`) and the lattice bounds `m_k` of the vector
   weight (`latticeBound_weight526`); the main sum at one scale for the vector weight
-  (`isNearGaussian_mainSum526`).
+  (`isNearGaussian_mainSum526`) and the variance of its blocks (`sq_mul_variance_eq_526`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -1038,6 +1038,32 @@ theorem isNearGaussian_mainSum526 {s η b β C' : ℝ} (hd : 2 ≤ d) (hΛ : 1 <
       81 * Real.exp 5 ^ d * (polarCount d * (∑ b, ∫ x, |f b x|) * cc) by ring, ← hG]
     ring
   linarith
+
+/-- `polarCombo` is homogeneous in the coefficients. -/
+theorem polarCombo_const_mul_526 (x : ℝ) (e : Fin (polarCount d) → ℝ)
+    (M : Fin (d + d) → Fin (d + d) → ℝ) :
+    polarCombo (fun b => x * e b) M = x * polarCombo e M := by
+  unfold polarCombo
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun b _ => by ring
+
+/-- **The variance of a block of the main sum**: if `81 ς(e)² = ∫ polarCombo(e)² dμ` at
+`e = c/m` (step 9 (b)), then `(9 r^{-d/2} m L^{d/2})² ς(c/m)² = r^{-d} L^d ∫ polarCombo(c)² dμ`. -/
+theorem sq_mul_variance_eq_526 (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ))
+    {r L m : ℝ} (hr : 0 < r) (hL : 0 < L) (hm : 0 < m) (c : Fin (polarCount d) → ℝ) {ςe : ℝ}
+    (h81 : 81 * ςe ^ 2 = ∫ M, polarCombo (fun b => m⁻¹ * c b) M ^ 2 ∂μ) :
+    (9 * r ^ (-(d : ℝ) / 2) * m * L ^ ((d : ℝ) / 2)) ^ 2 * ςe ^ 2 =
+      (r ^ d)⁻¹ * L ^ d * ∫ M, polarCombo c M ^ 2 ∂μ := by
+  simp_rw [polarCombo_const_mul_526, mul_pow] at h81
+  rw [integral_const_mul] at h81
+  have hm2 : (m⁻¹) ^ 2 * m ^ 2 = 1 := by rw [← mul_pow, inv_mul_cancel₀ hm.ne', one_pow]
+  set I : ℝ := ∫ M, polarCombo c M ^ 2 ∂μ with hI
+  calc (9 * r ^ (-(d : ℝ) / 2) * m * L ^ ((d : ℝ) / 2)) ^ 2 * ςe ^ 2
+      = (r ^ (-(d : ℝ) / 2)) ^ 2 * m ^ 2 * (L ^ ((d : ℝ) / 2)) ^ 2 * (81 * ςe ^ 2) := by ring
+    _ = (r ^ d)⁻¹ * L ^ d * I * ((m⁻¹) ^ 2 * m ^ 2) := by
+        rw [h81, sq_rpow_neg_half_526 hr, sq_rpow_half_526 hL]
+        ring
+    _ = (r ^ d)⁻¹ * L ^ d * I := by rw [hm2, mul_one]
 
 end MainSum
 

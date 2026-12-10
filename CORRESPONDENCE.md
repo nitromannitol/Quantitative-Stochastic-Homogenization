@@ -4458,4 +4458,6 @@ side is $O(L^{-2})$.
   block); step 10 for the trimmed blocks at one scale, `isNearGaussian_tsum_trimmedCombo526`, with Remark 5.31 on
   each trimmed block, `isNearGaussian_trimmedCombo_of_remark_526`; the lattice bounds of the vector weight,
   `latticeBound_weight526` (fill); the main sum at one scale, `isNearGaussian_mainSum526`
-  (`N(Σ_k a_k² ς(g(Lk)/m_k)², l/2, 81 |B| e^{5d} Σ_b ∫ |f_b| c + ε)`, with `abs_comboIntegral_le_526`).
+  (`N(Σ_k a_k² ς(g(Lk)/m_k)², l/2, 81 |B| e^{5d} Σ_b ∫ |f_b| c + ε)`, with `abs_comboIntegral_le_526`); the
+  variance of a block, `sq_mul_variance_eq_526` (`a_k² ς(g(Lk)/m_k)² = r^{-d} L^d ∫ polarCombo(g(Lk))² dμ` by
+  step 9 (b); `polarCombo_const_mul_526`).
