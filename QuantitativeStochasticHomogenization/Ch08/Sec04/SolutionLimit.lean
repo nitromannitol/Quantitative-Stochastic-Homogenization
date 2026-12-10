@@ -3,6 +3,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Statements
 import QuantitativeStochasticHomogenization.Ch08.Sec03.Remark88
 import QuantitativeStochasticHomogenization.Ch08.Sec02.Lemma85
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CoordinateNormBound
+import Mathlib.Topology.ContinuousMap.SecondCountableSpace
+import Mathlib.Topology.Metrizable.ContinuousMap
 
 /-!
 # Section 8.4: the limit of caloric functions in Step 2 of Theorem 8.12
@@ -737,5 +739,338 @@ theorem exists_subseq_weakLimit_L2_vec {α : Type*} [MeasurableSpace α]
       · exact ⟨φ, hφ, Gs, fun i hi => hGs i (lt_of_lt_of_le i.isLt (not_lt.1 hk))⟩
   obtain ⟨φ, hφ, Gs, hGs⟩ := key d
   exact ⟨φ, hφ, fun x i => Gs i x, fun i => (hGs i i.isLt).1, fun i => (hGs i i.isLt).2⟩
+
+/-! ## The weak gradient of the limit on almost every slice -/
+
+private theorem restrict_cyl_eq_prod (σ : ℝ) :
+    volume.restrict (parabolicCylinder d σ) =
+      (volume.restrict (ball (0 : Vec d) σ)).prod (volume.restrict (Ioc (-σ ^ 2) (0 : ℝ))) := by
+  show volume.restrict (ball (0 : Vec d) σ ×ˢ Ioc (-σ ^ 2) (0 : ℝ)) = _
+  rw [Measure.volume_eq_prod, Measure.prod_restrict]
+
+private theorem isFiniteMeasure_cyl {σ : ℝ} (hσ : 0 < σ) :
+    IsFiniteMeasure (volume.restrict (parabolicCylinder d σ)) :=
+  ⟨by
+    rw [Measure.restrict_apply_univ]
+    exact (ENNReal.toReal_pos_iff.1 (volume_real_parabolicCylinder_pos (d := d) hσ)).2⟩
+
+/-- Fubini on `Q_σ = B_σ × (-σ², 0]`, with the time outside. -/
+private theorem slices_fubini {σ : ℝ} {f : Vec d × ℝ → ℝ}
+    (hf : Integrable f (volume.restrict (parabolicCylinder d σ))) :
+    Integrable (fun t => ∫ x in ball (0 : Vec d) σ, f (x, t))
+        (volume.restrict (Ioc (-σ ^ 2) 0)) ∧
+    ∀ A : Set ℝ, MeasurableSet A →
+      ∫ t in A, (∫ x in ball (0 : Vec d) σ, f (x, t)) ∂(volume.restrict (Ioc (-σ ^ 2) 0)) =
+        ∫ z in parabolicCylinder d σ, (univ ×ˢ A).indicator f z := by
+  rw [restrict_cyl_eq_prod] at hf ⊢
+  refine ⟨hf.integral_prod_right, fun A hA => ?_⟩
+  rw [integral_prod_symm _ (hf.indicator (MeasurableSet.univ.prod hA)),
+    ← integral_indicator hA]
+  congr 1
+  funext t
+  by_cases ht : t ∈ A
+  · simp [Set.indicator, ht]
+  · simp [Set.indicator, ht]
+
+/-- Strong `L²` convergence passes to the pairings. -/
+theorem tendsto_integral_mul_of_tendsto_eLpNorm {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {f : ℕ → α → ℝ} {u h : α → ℝ} (hf : ∀ n, MemLp (f n) 2 μ)
+    (hu : MemLp u 2 μ) (hh : MemLp h 2 μ)
+    (hlim : Tendsto (fun n => eLpNorm (f n - u) 2 μ) atTop (𝓝 0)) :
+    Tendsto (fun n => ∫ x, f n x * h x ∂μ) atTop (𝓝 (∫ x, u x * h x ∂μ)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hlim' : Tendsto (fun n => (eLpNorm (f n - u) 2 μ).toReal *
+      Real.sqrt (∫ x, h x ^ 2 ∂μ)) atTop (𝓝 0) := by
+    have := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hlim).mul_const
+      (Real.sqrt (∫ x, h x ^ 2 ∂μ))
+    simpa using this
+  refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hlim'
+  have hg : MemLp (f n - u) 2 μ := (hf n).sub hu
+  have i1 : Integrable (fun x => f n x * h x) μ := (hf n).integrable_mul hh
+  have i2 : Integrable (fun x => u x * h x) μ := hu.integrable_mul hh
+  rw [← integral_sub i1 i2, Real.norm_eq_abs]
+  have e : (fun x => f n x * h x - u x * h x) = fun x => (f n - u) x * h x := by
+    funext x; simp only [Pi.sub_apply]; ring
+  rw [e, eLpNorm_two_eq_sqrt_integral_lim hg, ENNReal.toReal_ofReal (Real.sqrt_nonneg _),
+    ← Real.sqrt_mul (integral_nonneg fun x => sq_nonneg _)]
+  exact Real.abs_le_sqrt (sq_integral_mul_le_lim hg hh)
+
+/-- **The slice identity in the limit.** Caloric-free part of step 2: if `v_n → u` in
+`L²(Q_σ)` and `∇v_n → G` weakly in `L²(Q_σ)`, then for each test `ψ ∈ C_c^∞(B_σ)` and
+almost every `t ∈ (-σ², 0]`, `∫_{B_σ} u(t) ∂_iψ = -∫_{B_σ} G_i(t) ψ`. The identity of each
+`v_n(t)` is integrated against indicators of time sets and passed to the limit (strongly in
+`v`, weakly in `∇v`). -/
+theorem caloricLimit_slice_identity {σ : ℝ} (hσ : 0 < σ)
+    (v : ℕ → PDE.ParH1Function (ball (0 : Vec d) σ) (Ioc (-σ ^ 2) 0))
+    {u : Vec d × ℝ → ℝ} {G : Vec d × ℝ → Vec d}
+    (hu : MemLp u 2 (volume.restrict (parabolicCylinder d σ)))
+    (hG : ∀ i, MemLp (fun z => G z i) 2 (volume.restrict (parabolicCylinder d σ)))
+    (hstrong : Tendsto (fun n => eLpNorm ((v n).toFun - u) 2
+      (volume.restrict (parabolicCylinder d σ))) atTop (𝓝 0))
+    (hweak : ∀ i (h : Vec d × ℝ → ℝ), MemLp h 2 (volume.restrict (parabolicCylinder d σ)) →
+      Tendsto (fun n => ∫ z in parabolicCylinder d σ, (v n).grad z i * h z) atTop
+        (𝓝 (∫ z in parabolicCylinder d σ, G z i * h z)))
+    (i : Fin d) {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (hψc : HasCompactSupport ψ)
+    (hψB : tsupport ψ ⊆ ball 0 σ) :
+    ∀ᵐ t ∂(volume.restrict (Ioc (-σ ^ 2) (0 : ℝ))),
+      ∫ x in ball (0 : Vec d) σ, u (x, t) * fderiv ℝ ψ x (PDE.basisVec i) =
+        -∫ x in ball (0 : Vec d) σ, G (x, t) i * ψ x := by
+  have hfin := isFiniteMeasure_cyl (d := d) hσ
+  set D1 : Vec d → ℝ := fun x => fderiv ℝ ψ x (PDE.basisVec i)
+  have hD1 : Continuous D1 := (hψ.continuous_fderiv (by simp)).clm_apply continuous_const
+  obtain ⟨C1, hC1⟩ := (hψc.fderiv_apply (𝕜 := ℝ) (PDE.basisVec i)).exists_bound_of_continuous hD1
+  obtain ⟨C0, hC0⟩ := hψc.exists_bound_of_continuous hψ.continuous
+  -- the bounded tests on `Q_σ`
+  have hH : ∀ (g : Vec d → ℝ), Continuous g → (∀ x, ‖g x‖ ≤ C1 ∨ ‖g x‖ ≤ C0) →
+      ∀ A : Set ℝ, MeasurableSet A → MemLp ((univ ×ˢ A).indicator fun z => g z.1) 2
+        (volume.restrict (parabolicCylinder d σ)) := by
+    intro g hg hgb A hA
+    refine MemLp.of_bound (((hg.comp continuous_fst).aestronglyMeasurable).indicator
+      (MeasurableSet.univ.prod hA)) (max C1 C0) (Eventually.of_forall fun z => ?_)
+    refine (norm_indicator_le_norm_self _ _).trans ?_
+    rcases hgb z.1 with h | h
+    · exact h.trans (le_max_left _ _)
+    · exact h.trans (le_max_right _ _)
+  have hH1 := hH D1 hD1 fun x => Or.inl (hC1 x)
+  have hH2 := hH ψ hψ.continuous fun x => Or.inr (hC0 x)
+  -- integrability of the two terms
+  have hint : ∀ (f : Vec d × ℝ → ℝ) (g : Vec d → ℝ),
+      MemLp f 2 (volume.restrict (parabolicCylinder d σ)) → Continuous g →
+      (∀ x, ‖g x‖ ≤ C1 ∨ ‖g x‖ ≤ C0) →
+      Integrable (fun z => f z * g z.1) (volume.restrict (parabolicCylinder d σ)) := by
+    intro f g hf hg hgb
+    have h := hf.integrable_mul (hH g hg hgb univ MeasurableSet.univ)
+    refine h.congr (Eventually.of_forall fun z => ?_)
+    simp
+  -- the identity for one function and its gradient, in the form `∫_A (...) = ∫_Q ...`
+  have hset : ∀ (f : Vec d × ℝ → ℝ) (g : Vec d × ℝ → ℝ),
+      MemLp f 2 (volume.restrict (parabolicCylinder d σ)) →
+      MemLp g 2 (volume.restrict (parabolicCylinder d σ)) →
+      Integrable (fun t => (∫ x in ball (0 : Vec d) σ, f (x, t) * D1 x) +
+        ∫ x in ball (0 : Vec d) σ, g (x, t) * ψ x) (volume.restrict (Ioc (-σ ^ 2) 0)) ∧
+      ∀ A : Set ℝ, MeasurableSet A →
+        ∫ t in A, ((∫ x in ball (0 : Vec d) σ, f (x, t) * D1 x) +
+          ∫ x in ball (0 : Vec d) σ, g (x, t) * ψ x) ∂(volume.restrict (Ioc (-σ ^ 2) 0)) =
+        (∫ z in parabolicCylinder d σ, f z * (univ ×ˢ A).indicator (fun z => D1 z.1) z) +
+          ∫ z in parabolicCylinder d σ, g z * (univ ×ˢ A).indicator (fun z => ψ z.1) z := by
+    intro f g hf hg
+    obtain ⟨i1, e1⟩ := slices_fubini (hint f D1 hf hD1 fun x => Or.inl (hC1 x))
+    obtain ⟨i2, e2⟩ := slices_fubini (hint g ψ hg hψ.continuous fun x => Or.inr (hC0 x))
+    refine ⟨i1.add i2, fun A hA => ?_⟩
+    rw [integral_add i1.integrableOn i2.integrableOn, e1 A hA, e2 A hA]
+    congr 1 <;> refine integral_congr_ae (Eventually.of_forall fun z => ?_) <;>
+      simp only [Set.indicator_mul_right]
+  obtain ⟨hFi, hFA⟩ := hset u (fun z => G z i) hu (hG i)
+  have hzero : (fun t => (∫ x in ball (0 : Vec d) σ, u (x, t) * D1 x) +
+      ∫ x in ball (0 : Vec d) σ, G (x, t) i * ψ x) =ᵐ[volume.restrict (Ioc (-σ ^ 2) 0)] 0 := by
+    refine hFi.ae_eq_zero_of_forall_setIntegral_eq_zero fun A hA _ => ?_
+    rw [hFA A hA]
+    -- the same quantity for `v n` vanishes, and converges
+    have hvn : ∀ n, (∫ z in parabolicCylinder d σ,
+        (v n).toFun z * (univ ×ˢ A).indicator (fun z => D1 z.1) z) +
+        ∫ z in parabolicCylinder d σ,
+          (v n).grad z i * (univ ×ˢ A).indicator (fun z => ψ z.1) z = 0 := by
+      intro n
+      obtain ⟨-, hA'⟩ := hset (v n).toFun (fun z => (v n).grad z i) (v n).memL2
+        ((v n).gradMemL2 i)
+      rw [← hA' A hA]
+      refine integral_eq_zero_of_ae ?_
+      filter_upwards [ae_restrict_of_ae
+        (show ∀ᵐ t ∂(volume.restrict (Ioc (-σ ^ 2) (0 : ℝ))),
+          PDE.HasWeakGradientOn (ball (0 : Vec d) σ) (PDE.parSlice (v n).toFun t)
+            (PDE.parSlice (v n).grad t) from (v n).sliceWeakGradient)] with t ht
+      have h := ht i ψ hψ hψc hψB
+      simp only [PDE.parSlice] at h
+      simp only [Pi.zero_apply, D1, h]
+      ring
+    have hlim := (tendsto_integral_mul_of_tendsto_eLpNorm (fun n => (v n).memL2) hu
+      (hH1 A hA) hstrong).add (hweak i _ (hH2 A hA))
+    have hlim0 := hlim.congr hvn
+    exact (tendsto_nhds_unique tendsto_const_nhds hlim0).symm
+  filter_upwards [hzero] with t ht
+  simp only [Pi.zero_apply] at ht
+  linarith
+
+/-- The compact sets `E_k = {|x| ≤ σ - σ/(k+2)}` exhausting `B_σ`. -/
+private theorem compact_exhaust_ball {σ : ℝ} (hσ : 0 < σ) :
+    (∀ k : ℕ, IsCompact {x : Vec d | euclideanNorm x ≤ σ - σ / (k + 2)} ∧
+      {x : Vec d | euclideanNorm x ≤ σ - σ / (k + 2)} ⊆ ball 0 σ) ∧
+    ∀ K : Set (Vec d), IsCompact K → K ⊆ ball 0 σ →
+      ∃ k : ℕ, K ⊆ {x : Vec d | euclideanNorm x ≤ σ - σ / (k + 2)} := by
+  have hc : Continuous fun y : Vec d => euclideanNorm y := by
+    unfold euclideanNorm euclideanSq dot
+    fun_prop
+  refine ⟨fun k => ⟨?_, fun x hx => ?_⟩, fun K hK hKB => ?_⟩
+  · refine Metric.isCompact_of_isClosed_isBounded (isClosed_le hc continuous_const) ?_
+    refine (Metric.isBounded_iff_subset_closedBall 0).2 ⟨σ, fun x hx => ?_⟩
+    have hx' : euclideanNorm x ≤ σ - σ / (k + 2) := hx
+    have hk : 0 ≤ σ / ((k : ℝ) + 2) := by positivity
+    rw [Metric.mem_closedBall, dist_zero_right]
+    refine (pi_norm_le_iff_of_nonneg hσ.le).2 fun i => ?_
+    rw [Real.norm_eq_abs]
+    linarith [coordinate_abs_le_euclideanNorm x i]
+  · have hx' : euclideanNorm x ≤ σ - σ / (k + 2) := hx
+    have hk : 0 < σ / ((k : ℝ) + 2) := by positivity
+    show euclideanNorm (x - 0) < σ
+    rw [sub_zero]
+    linarith
+  · rcases K.eq_empty_or_nonempty with h | hne
+    · exact ⟨0, by simp [h]⟩
+    obtain ⟨x0, hx0K, hmax⟩ := hK.exists_isMaxOn hne hc.continuousOn
+    have hx0 : euclideanNorm x0 < σ := by
+      have h := hKB hx0K
+      have h' : euclideanNorm (x0 - 0) < σ := h
+      rwa [sub_zero] at h'
+    obtain ⟨k, hk⟩ := exists_nat_gt (σ / (σ - euclideanNorm x0))
+    refine ⟨k, fun x hx => ?_⟩
+    have h1 : euclideanNorm x ≤ euclideanNorm x0 := hmax hx
+    have hpos : 0 < σ - euclideanNorm x0 := sub_pos.2 hx0
+    have h2 : σ / ((k : ℝ) + 2) ≤ σ - euclideanNorm x0 := by
+      rw [div_le_iff₀ (by positivity)]
+      rw [div_lt_iff₀ hpos] at hk
+      nlinarith
+    show euclideanNorm x ≤ σ - σ / (k + 2)
+    linarith
+
+/-- **`sliceWeakGradient` of the limit** (ball version of the countable family of `C¹` jets of
+`cauchyClosure_ae_sliceWeakGradient`): if for each test `ψ ∈ C_c^∞(B_σ)` the identity
+`∫ u(t) ∂_iψ = -∫ G_i(t) ψ` holds for a.e. `t`, then for a.e. `t` it holds for every test, that
+is, `G(·, t)` is the weak gradient of `u(·, t)` on `B_σ`. -/
+theorem caloricLimit_ae_hasWeakGradient {σ : ℝ} (hσ : 0 < σ) {ν : Measure ℝ}
+    {u : Vec d × ℝ → ℝ} {G : Vec d × ℝ → Vec d}
+    (hident : ∀ (i : Fin d) (ψ : Vec d → ℝ), ContDiff ℝ (⊤ : ℕ∞) ψ → HasCompactSupport ψ →
+      tsupport ψ ⊆ ball 0 σ → ∀ᵐ t ∂ν,
+        ∫ x in ball (0 : Vec d) σ, u (x, t) * fderiv ℝ ψ x (PDE.basisVec i) =
+          -∫ x in ball (0 : Vec d) σ, G (x, t) i * ψ x)
+    (hint : ∀ᵐ t ∂ν, IntegrableOn (fun x => u (x, t)) (ball (0 : Vec d) σ) ∧
+      ∀ i, IntegrableOn (fun x => G (x, t) i) (ball (0 : Vec d) σ)) :
+    ∀ᵐ t ∂ν, PDE.HasWeakGradientOn (ball (0 : Vec d) σ) (PDE.parSlice u t)
+      (PDE.parSlice G t) := by
+  obtain ⟨hE, hexh⟩ := compact_exhaust_ball (d := d) hσ
+  set E : ℕ → Set (Vec d) := fun k => {x : Vec d | euclideanNorm x ≤ σ - σ / (k + 2)}
+  let jet : ∀ ψ : Vec d → ℝ, ContDiff ℝ (⊤ : ℕ∞) ψ → C(Vec d, ℝ × Vec d) := fun ψ hψ =>
+    ⟨fun x => (ψ x, fun i => fderiv ℝ ψ x (PDE.basisVec i)),
+      hψ.continuous.prodMk (continuous_pi fun i =>
+        (hψ.continuous_fderiv (by simp)).clm_apply continuous_const)⟩
+  let J : ℕ → Set C(Vec d, ℝ × Vec d) := fun k => {j | ∃ ψ : Vec d → ℝ,
+    ContDiff ℝ (⊤ : ℕ∞) ψ ∧ tsupport ψ ⊆ E k ∧
+      ∀ x, j x = (ψ x, fun i => fderiv ℝ ψ x (PDE.basisVec i))}
+  have hsep := fun k : ℕ => TopologicalSpace.exists_countable_dense (J k)
+  choose D hDc hDd using hsep
+  have hDcount : ∀ k, Countable (D k) := fun k => (hDc k).to_subtype
+  let ψof : ∀ k, J k → Vec d → ℝ := fun k j => Classical.choose j.2
+  have hψof : ∀ k (j : J k), ContDiff ℝ (⊤ : ℕ∞) (ψof k j) ∧ tsupport (ψof k j) ⊆ E k ∧
+      ∀ x, (j : C(Vec d, ℝ × Vec d)) x =
+        (ψof k j x, fun i => fderiv ℝ (ψof k j) x (PDE.basisVec i)) :=
+    fun k j => Classical.choose_spec j.2
+  have hgood : ∀ᵐ t ∂ν, ∀ k, ∀ j : D k, ∀ i : Fin d,
+      ∫ x in ball (0 : Vec d) σ, u (x, t) * fderiv ℝ (ψof k j) x (PDE.basisVec i) =
+        -∫ x in ball (0 : Vec d) σ, G (x, t) i * ψof k j x := by
+    rw [ae_all_iff]; intro k
+    rw [ae_all_iff]; intro j
+    rw [ae_all_iff]; intro i
+    have hs := hψof k (j : J k)
+    exact hident i _ hs.1 (HasCompactSupport.of_support_subset_isCompact (hE k).1
+      ((subset_tsupport _).trans hs.2.1)) (hs.2.1.trans (hE k).2)
+  filter_upwards [hgood, hint] with t ht hti
+  intro i ψ hψ hψc hψB
+  obtain ⟨huB, hGB⟩ := hti
+  obtain ⟨k, hk⟩ := hexh _ hψc hψB
+  have hEk := hE k
+  set B := E k
+  have hBm : MeasurableSet B := hEk.1.isClosed.measurableSet
+  have huE : IntegrableOn (fun x => u (x, t)) B := huB.mono_set hEk.2
+  have hgE : IntegrableOn (fun x => G (x, t) i) B := (hGB i).mono_set hEk.2
+  -- integrals over `B_σ` of functions vanishing off `E_k`
+  have hball : ∀ F : Vec d → ℝ, (∀ x, x ∉ B → F x = 0) →
+      ∫ x in ball (0 : Vec d) σ, F x = ∫ x in B, F x := fun F hF =>
+    (PDE.Parabolic.NashLower.setIntegral_eq_of_zero_off' hEk.2 hBm subset_rfl hF).symm
+  have hzero : ∀ φ : Vec d → ℝ, tsupport φ ⊆ B → ∀ x, x ∉ B → φ x = 0 := fun φ h x hx =>
+    image_eq_zero_of_notMem_tsupport fun h' => hx (h h')
+  have hdzero : ∀ φ : Vec d → ℝ, tsupport φ ⊆ B → ∀ x, x ∉ B →
+      fderiv ℝ φ x (PDE.basisVec i) = 0 := fun φ h x hx => by
+    rw [fderiv_of_notMem_tsupport (𝕜 := ℝ) fun h' => hx (h h')]
+    rfl
+  show ∫ x in ball (0 : Vec d) σ, u (x, t) * fderiv ℝ ψ x (PDE.basisVec i) =
+    -∫ x in ball (0 : Vec d) σ, G (x, t) i * ψ x
+  rw [hball _ fun x hx => by simp [hdzero ψ hk x hx], hball _ fun x hx => by simp [hzero ψ hk x hx]]
+  let j₀ : J k := ⟨jet ψ hψ, ψ, hψ, hk, fun x => rfl⟩
+  have hcl : j₀ ∈ closure (D k) := (hDd k).closure_eq ▸ Set.mem_univ _
+  obtain ⟨js, hjsD, hjs⟩ := mem_closure_iff_seq_limit.1 hcl
+  let ψs : ℕ → Vec d → ℝ := fun n => ψof k (js n)
+  have hψs : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (ψs n) ∧ tsupport (ψs n) ⊆ B ∧
+      ∀ x, ((js n : J k) : C(Vec d, ℝ × Vec d)) x =
+        (ψs n x, fun i => fderiv ℝ (ψs n) x (PDE.basisVec i)) := fun n => hψof k (js n)
+  have hjsC : Tendsto (fun n => ((js n : J k) : C(Vec d, ℝ × Vec d))) atTop
+      (𝓝 (jet ψ hψ)) := (continuous_subtype_val.tendsto j₀).comp hjs
+  have hpt : ∀ x, Tendsto (fun n => ((js n : J k) : C(Vec d, ℝ × Vec d)) x) atTop
+      (𝓝 (jet ψ hψ x)) := fun x => ((continuous_eval_const x).tendsto _).comp hjsC
+  have hpt0 : ∀ x, Tendsto (fun n => ψs n x) atTop (𝓝 (ψ x)) := by
+    intro x
+    have hx := (continuous_fst.tendsto _).comp (hpt x)
+    simpa [Function.comp_def, (hψs _).2.2 x, jet] using hx
+  have hpt1 : ∀ x, Tendsto (fun n => fderiv ℝ (ψs n) x (PDE.basisVec i)) atTop
+      (𝓝 (fderiv ℝ ψ x (PDE.basisVec i))) := by
+    intro x
+    have hx := ((continuous_apply i).tendsto _).comp ((continuous_snd.tendsto _).comp (hpt x))
+    simpa [Function.comp_def, (hψs _).2.2 x, jet] using hx
+  obtain ⟨M, hM⟩ := hEk.1.exists_bound_of_continuousOn (jet ψ hψ).continuous.continuousOn
+  have hunif := (ContinuousMap.tendsto_iff_forall_isCompact_tendstoUniformlyOn.1 hjsC) B hEk.1
+  rw [Metric.tendstoUniformlyOn_iff] at hunif
+  have hbd : ∀ᶠ n in atTop, ∀ x ∈ B,
+      ‖((js n : J k) : C(Vec d, ℝ × Vec d)) x‖ ≤ M + 1 := by
+    filter_upwards [hunif 1 one_pos] with n hn x hx
+    have hn' := hn x hx
+    rw [dist_comm, dist_eq_norm] at hn'
+    calc _ = ‖(((js n : J k) : C(Vec d, ℝ × Vec d)) x - jet ψ hψ x) + jet ψ hψ x‖ := by
+          rw [sub_add_cancel]
+      _ ≤ _ := norm_add_le _ _
+      _ ≤ 1 + M := add_le_add hn'.le (hM x hx)
+      _ = M + 1 := add_comm _ _
+  have hbd0 : ∀ᶠ n in atTop, ∀ x ∈ B, |ψs n x| ≤ M + 1 := by
+    filter_upwards [hbd] with n hn x hx
+    have hx' := (norm_fst_le _).trans (hn x hx)
+    simpa [(hψs n).2.2 x] using hx'
+  have hbd1 : ∀ᶠ n in atTop, ∀ x ∈ B, |fderiv ℝ (ψs n) x (PDE.basisVec i)| ≤ M + 1 := by
+    filter_upwards [hbd] with n hn x hx
+    have hx' := ((norm_le_pi_norm _ i).trans (norm_snd_le _)).trans (hn x hx)
+    simpa [(hψs n).2.2 x] using hx'
+  have hseq : ∀ n, (∫ x in B, u (x, t) * fderiv ℝ (ψs n) x (PDE.basisVec i)) +
+      ∫ x in B, G (x, t) i * ψs n x = 0 := by
+    intro n
+    have hn := ht k ⟨js n, hjsD n⟩ i
+    rw [hball _ fun x hx => mul_eq_zero.2 (Or.inr (hdzero _ (hψs n).2.1 x hx)),
+      hball _ fun x hx => mul_eq_zero.2 (Or.inr (hzero _ (hψs n).2.1 x hx))] at hn
+    change (∫ x in B, u (x, t) * fderiv ℝ (ψs n) x (PDE.basisVec i)) =
+      -∫ x in B, G (x, t) i * ψs n x at hn
+    rw [hn]
+    ring
+  have hlim1 : Tendsto (fun n => ∫ x in B, u (x, t) * fderiv ℝ (ψs n) x (PDE.basisVec i))
+      atTop (𝓝 (∫ x in B, u (x, t) * fderiv ℝ ψ x (PDE.basisVec i))) := by
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun x => (M + 1) * ‖u (x, t)‖) ?_ ?_ (huE.norm.const_mul _) ?_
+    · exact Eventually.of_forall fun n => huE.aestronglyMeasurable.mul
+        ((hψs n).1.continuous_fderiv (by simp) |>.clm_apply
+          continuous_const).aestronglyMeasurable
+    · filter_upwards [hbd1] with n hn
+      filter_upwards [ae_restrict_mem hBm] with x hx
+      rw [norm_mul, mul_comm]
+      exact mul_le_mul_of_nonneg_right (by simpa using hn x hx) (norm_nonneg _)
+    · exact Eventually.of_forall fun x => (hpt1 x).const_mul _
+  have hlim2 : Tendsto (fun n => ∫ x in B, G (x, t) i * ψs n x) atTop
+      (𝓝 (∫ x in B, G (x, t) i * ψ x)) := by
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun x => (M + 1) * ‖G (x, t) i‖) ?_ ?_ (hgE.norm.const_mul _) ?_
+    · exact Eventually.of_forall fun n => hgE.aestronglyMeasurable.mul
+        (hψs n).1.continuous.aestronglyMeasurable
+    · filter_upwards [hbd0] with n hn
+      filter_upwards [ae_restrict_mem hBm] with x hx
+      rw [norm_mul, mul_comm]
+      exact mul_le_mul_of_nonneg_right (by simpa using hn x hx) (norm_nonneg _)
+    · exact Eventually.of_forall fun x => (hpt0 x).const_mul _
+  have hsum := hlim1.add hlim2
+  simp only [hseq] at hsum
+  have h0 := tendsto_nhds_unique tendsto_const_nhds hsum
+  linarith
 
 end QSH
