@@ -3995,6 +3995,12 @@ side is $O(L^{-2})$.
   `α > d/2` makes `t^{α/2−1−d/4} log^{1/2}(1 + t^{−1})` integrable (`integrableOn_rpow_mul_sqrt_log`). The boundary term
   `t = 1` is the same estimate at `t = 1` (ruling Q2). `exists_osBound_cutoffGradientField_dual` is (5.50): almost surely
   `|G₄(f e_j)| ≤ R ‖f‖_{W^{α,1}}` for every test `f` with bounded support (the dual norm on tests; verdict condition 3).
+- Proposition 5.21 Step 3, (5.56) and (5.51) as random bounds (AKM 13456-13497):
+  `exists_osBound_annulusGradientField_heatTimeIntegral` (`Ch05/Sec02/Proposition521Step3Bound.lean`): for `r ≥ 4` the random
+  factor of `(G_{2r} − G_r)(· e_j)` is `≤ R ≤ O₂(C r^{−d/2}(log^{1/2} r + θ_Y))`, from the mesh display after the Green bounds,
+  the mesh maximum `O₂(C r^{−d/2}(log(1 + t^{−1}) + log r)^{1/2})` and the majorant `Y ≤ O₂(θ_Y)` of (5.55); with
+  `θ_Y = C log^{1/2} r` (`annulus_majorant`) this is the printed `O₂(C r^{−d/2} log^{1/2} r)`. `exists_osBound_annulusGradientField_dual`
+  is (5.51), for every test with bounded support at once almost surely.
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
