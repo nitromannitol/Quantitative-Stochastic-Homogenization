@@ -8,7 +8,6 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.UncenteredSublinearity
 import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakCongruence
 import QuantitativeStochasticHomogenization.AppB.ExtensionH2C11
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Energy
-import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientEstimatesLiouville
 
 /-!
 # Lemma 3.16 by the printed route: the gradients of `A₁`
@@ -28,10 +27,8 @@ the form of the corrected affine functions of any homogenization data `S`) this 
 * uniqueness up to constants (`IsSlopeCorrected.ae_eq_add_const`, with (i)_0 of Theorem 3.8),
   then uniqueness of weak gradients.
 
-No result of the high-contrast theory is used. `ae_gradientsOfA1AreCorrected_printed` is the second
-half of Lemma 3.16 in the library (`ae_gradientsOfA1AreCorrected_of_liouville`) with this proof.
-The earlier `firstOrderLiouville` (HarmonicApproximationProof) stays for its other users until the
-module graph allows the replacement.
+No result of the high-contrast theory is used. With it, `ae_gradientsOfA1AreCorrected_printed`
+(CoarsenedCoefficientEstimatesLiouville) is the second half of Lemma 3.16 in the library.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -122,13 +119,5 @@ theorem firstOrderLiouville_printed : firstOrderLiouvilleStatement := by
       ring
     filter_upwards [HasWeakGradient.ae_eq isOpen_univ w.weak_gradient h1] with x hx
     rw [hx (mem_univ x), hvg]
-
-/-- **Lemma 3.16, the gradients of `A₁`**: for every homogenization data, almost surely the
-gradients of `A₁` are the corrected fields `ξ + ∇φ_ξ`, with the printed proof
-(`firstOrderLiouville_printed`). -/
-theorem ae_gradientsOfA1AreCorrected_printed (hd : 2 ≤ d) (hΛ : 1 < Λ)
-    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P) :
-    ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a :=
-  ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
 
 end QSH

@@ -55,12 +55,16 @@ private theorem ball_subset_ball_two_mul_rd {x z : Vec d} {s : ℝ} (hz : z ∈ 
   ball_subset_ball_of_norm (by have hz' : euclideanNorm (z - x) < s := hz; linarith)
 
 /-- **Lower volume bound on a bounded Lipschitz domain.** For every `R₀ > 0` there is
-`c ∈ (0, 1]` with `c |B_{min(r, R₀)}(x)| ≤ |B_r(x) ∩ U|` for every `x ∈ closure U` and `r > 0`. -/
-theorem exists_volume_real_ball_inter_ge_of_isLipschitzDomain {U : Set (Vec d)}
-    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {R₀ : ℝ} (hR₀ : 0 < R₀) :
+`c ∈ (0, 1]` with `c |B_{min(r, R₀)}(x)| ≤ |B_r(x) ∩ U|` for every `x ∈ closure U` and `r > 0`.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is
+`exists_volume_real_ball_inter_ge_of_isLipschitzDomain`. -/
+theorem exists_volume_real_ball_inter_ge_of_isLipschitzOpenSet {U : Set (Vec d)}
+    (hU : IsCkAlphaOpenSet 0 1 U) (hUb : Bornology.IsBounded U) {R₀ : ℝ} (hR₀ : 0 < R₀) :
     ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ ∀ x ∈ closure U, ∀ r : ℝ, 0 < r →
       c * volume.real (ball x (min r R₀)) ≤ volume.real (ball x r ∩ U) := by
-  obtain ⟨c, hc, hc1, hden⟩ := hasBoundaryDensity_of_isLipschitzDomain hU hUb R₀
+  obtain ⟨c, hc, hc1, hden⟩ := hasBoundaryDensity_of_isLipschitzOpenSet hU hUb R₀
   have h2 : (0 : ℝ) < 2 ^ d := by positivity
   have h21 : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ (by norm_num)
   refine ⟨c / 2 ^ d, div_pos hc h2, (div_le_one h2).2 (hc1.trans h21), fun x hx r hr => ?_⟩
@@ -93,13 +97,26 @@ theorem exists_volume_real_ball_inter_ge_of_isLipschitzDomain {U : Set (Vec d)}
     exact (hden z hz s hs hsR).1.trans (measureReal_mono
       (inter_subset_inter_left U ((ball_subset_ball_two_mul_rd hzx).trans h2s)) hfin)
 
-/-- **Lower volume bound, `c min(r, R₀)^d` form.** For every `R₀ > 0` there is `c > 0` with
-`c min(r, R₀)^d ≤ |B_r(x) ∩ U|` for every `x ∈ closure U` and `r > 0`. -/
-theorem exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzDomain {U : Set (Vec d)}
+/-- `exists_volume_real_ball_inter_ge_of_isLipschitzOpenSet` for a Lipschitz domain (Definition
+B.1). -/
+theorem exists_volume_real_ball_inter_ge_of_isLipschitzDomain {U : Set (Vec d)}
     (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {R₀ : ℝ} (hR₀ : 0 < R₀) :
+    ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ ∀ x ∈ closure U, ∀ r : ℝ, 0 < r →
+      c * volume.real (ball x (min r R₀)) ≤ volume.real (ball x r ∩ U) :=
+  exists_volume_real_ball_inter_ge_of_isLipschitzOpenSet (IsCkAlphaDomain.isCkAlphaOpenSet hU) hUb
+      hR₀
+
+/-- **Lower volume bound, `c min(r, R₀)^d` form.** For every `R₀ > 0` there is `c > 0` with
+`c min(r, R₀)^d ≤ |B_r(x) ∩ U|` for every `x ∈ closure U` and `r > 0`.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is
+`exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzDomain`. -/
+theorem exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzOpenSet {U : Set (Vec d)}
+    (hU : IsCkAlphaOpenSet 0 1 U) (hUb : Bornology.IsBounded U) {R₀ : ℝ} (hR₀ : 0 < R₀) :
     ∃ c : ℝ, 0 < c ∧ ∀ x ∈ closure U, ∀ r : ℝ, 0 < r →
       ENNReal.ofReal (c * min r R₀ ^ d) ≤ volume (ball x r ∩ U) := by
-  obtain ⟨c, hc, -, h⟩ := exists_volume_real_ball_inter_ge_of_isLipschitzDomain hU hUb hR₀
+  obtain ⟨c, hc, -, h⟩ := exists_volume_real_ball_inter_ge_of_isLipschitzOpenSet hU hUb hR₀
   set ω : ℝ := (volume (PDE.euclideanBall (0 : Vec d) 1)).toReal with hωdef
   have hω : 0 < ω := PDE.volume_euclideanBall_toReal_pos 0 one_pos
   refine ⟨c * ω, mul_pos hc hω, fun x hx r hr => ?_⟩
@@ -111,16 +128,29 @@ theorem exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzDomain {U :
   rw [← ENNReal.ofReal_toReal hfin, ← measureReal_def]
   exact ENNReal.ofReal_le_ofReal (by linarith)
 
+/-- `exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzOpenSet` for a Lipschitz domain
+(Definition B.1). -/
+theorem exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzDomain {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {R₀ : ℝ} (hR₀ : 0 < R₀) :
+    ∃ c : ℝ, 0 < c ∧ ∀ x ∈ closure U, ∀ r : ℝ, 0 < r →
+      ENNReal.ofReal (c * min r R₀ ^ d) ≤ volume (ball x r ∩ U) :=
+  exists_ofReal_mul_min_pow_le_volume_ball_inter_of_isLipschitzOpenSet
+      (IsCkAlphaDomain.isCkAlphaOpenSet hU) hUb hR₀
+
 /-- **Interior and exterior density of balls meeting `∂U`.** For every `R₀ > 0` there is
 `c ∈ (0, 1]` such that for every ball `B_r(x)` with `0 < r ≤ R₀` that meets `U` and is not
-contained in `U`, `c |B_{2r}(x)| ≤ |B_{2r}(x) ∩ U|` and `c |B_{2r}(x)| ≤ |B_{2r}(x) \ U|`. -/
-theorem exists_volume_real_ball_diff_ge_of_isLipschitzDomain {U : Set (Vec d)}
-    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) (R₀ : ℝ) :
+contained in `U`, `c |B_{2r}(x)| ≤ |B_{2r}(x) ∩ U|` and `c |B_{2r}(x)| ≤ |B_{2r}(x) \ U|`.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is
+`exists_volume_real_ball_diff_ge_of_isLipschitzDomain`. -/
+theorem exists_volume_real_ball_diff_ge_of_isLipschitzOpenSet {U : Set (Vec d)}
+    (hU : IsCkAlphaOpenSet 0 1 U) (hUb : Bornology.IsBounded U) (R₀ : ℝ) :
     ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ ∀ (x : Vec d) (r : ℝ), 0 < r → r ≤ R₀ →
       (ball x r ∩ U).Nonempty → ¬ ball x r ⊆ U →
         c * volume.real (ball x (2 * r)) ≤ volume.real (ball x (2 * r) ∩ U) ∧
           c * volume.real (ball x (2 * r)) ≤ volume.real (ball x (2 * r) \ U) := by
-  obtain ⟨c, hc, hc1, hden⟩ := hasBoundaryDensity_of_isLipschitzDomain hU hUb R₀
+  obtain ⟨c, hc, hc1, hden⟩ := hasBoundaryDensity_of_isLipschitzOpenSet hU hUb R₀
   have h2 : (0 : ℝ) < 2 ^ d := by positivity
   have h21 : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ (by norm_num)
   refine ⟨c / 2 ^ d, div_pos hc h2, (div_le_one h2).2 (hc1.trans h21),
@@ -139,6 +169,16 @@ theorem exists_volume_real_ball_diff_ge_of_isLipschitzDomain {U : Set (Vec d)}
     hout.trans (measureReal_mono (sdiff_subset_sdiff_left hzsub)
       (ne_top_of_le_ne_top hfin (measure_mono sdiff_subset)))⟩
 
+/-- `exists_volume_real_ball_diff_ge_of_isLipschitzOpenSet` for a Lipschitz domain (Definition
+B.1). -/
+theorem exists_volume_real_ball_diff_ge_of_isLipschitzDomain {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) (R₀ : ℝ) :
+    ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ ∀ (x : Vec d) (r : ℝ), 0 < r → r ≤ R₀ →
+      (ball x r ∩ U).Nonempty → ¬ ball x r ⊆ U →
+        c * volume.real (ball x (2 * r)) ≤ volume.real (ball x (2 * r) ∩ U) ∧
+          c * volume.real (ball x (2 * r)) ≤ volume.real (ball x (2 * r) \ U) :=
+  exists_volume_real_ball_diff_ge_of_isLipschitzOpenSet (IsCkAlphaDomain.isCkAlphaOpenSet hU) hUb R₀
+
 /-- **A Euclidean bound of the diameter of a bounded set**: there is `D > 0` with
 `|x - y| < D` for all `x, y ∈ U`. -/
 theorem exists_euclideanNorm_sub_lt_of_isBounded {U : Set (Vec d)}
@@ -156,12 +196,15 @@ theorem exists_euclideanNorm_sub_lt_of_isBounded {U : Set (Vec d)}
   linarith
 
 /-- **Bounded Lipschitz domains satisfy (7.30)**: there is `C_U ≥ 1` with
-`|B_{2r}(x) ∩ U| ≤ C_U |B_r(x) ∩ U|` for every `x ∈ U` and `r > 0`. -/
-theorem exists_isRelativelyDoubling_of_isLipschitzDomain {U : Set (Vec d)}
-    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+`|B_{2r}(x) ∩ U| ≤ C_U |B_r(x) ∩ U|` for every `x ∈ U` and `r > 0`.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `exists_isRelativelyDoubling_of_isLipschitzDomain`. -/
+theorem exists_isRelativelyDoubling_of_isLipschitzOpenSet {U : Set (Vec d)}
+    (hU : IsCkAlphaOpenSet 0 1 U) (hUb : Bornology.IsBounded U) :
     ∃ CU : ℝ, 1 ≤ CU ∧ IsRelativelyDoubling U CU := by
   obtain ⟨D, hD, hdiam⟩ := exists_euclideanNorm_sub_lt_of_isBounded hUb
-  obtain ⟨c, hc, hc1, hlow⟩ := exists_volume_real_ball_inter_ge_of_isLipschitzDomain hU hUb hD
+  obtain ⟨c, hc, hc1, hlow⟩ := exists_volume_real_ball_inter_ge_of_isLipschitzOpenSet hU hUb hD
   have h2 : (0 : ℝ) < 2 ^ d := by positivity
   have h21 : (1 : ℝ) ≤ 2 ^ d := one_le_pow₀ (by norm_num)
   have hCU : 1 ≤ 2 ^ d / c := (one_le_div hc).2 (hc1.trans h21)
@@ -188,6 +231,12 @@ theorem exists_isRelativelyDoubling_of_isLipschitzDomain {U : Set (Vec d)}
     calc volume.real (ball x (2 * r) ∩ U) ≤ volume.real (ball x r ∩ U) :=
           measureReal_mono (fun y hy => ⟨hall hy.2, hy.2⟩) hfin1
       _ ≤ 2 ^ d / c * volume.real (ball x r ∩ U) := le_mul_of_one_le_left hpos hCU
+
+/-- `exists_isRelativelyDoubling_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem exists_isRelativelyDoubling_of_isLipschitzDomain {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+    ∃ CU : ℝ, 1 ≤ CU ∧ IsRelativelyDoubling U CU :=
+  exists_isRelativelyDoubling_of_isLipschitzOpenSet (IsCkAlphaDomain.isCkAlphaOpenSet hU) hUb
 
 /-- (7.30) with a larger constant. -/
 theorem IsRelativelyDoubling.mono {U : Set (Vec d)} {CU CU' : ℝ} (h : IsRelativelyDoubling U CU)

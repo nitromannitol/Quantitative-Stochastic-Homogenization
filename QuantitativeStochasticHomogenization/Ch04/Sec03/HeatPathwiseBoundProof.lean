@@ -5,6 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.HomogenizedBoundsFromMeas
 import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevLinearEstimates
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientEstimatesLiouville
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationProof
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # The pathwise heat bound for every law, and (5.58) without it
@@ -461,7 +462,7 @@ theorem estimate558_of_law {P : Measure (CoefficientField d Λ)}
         OsBound P (fun a => |J1Heat a z r p q - homogenizedJ1 S.homogenized p q|) s
           (C * r ^ (-((d : ℝ) / 2))) := by
   have hΛ0 : 0 < Λ := by linarith
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   exact estimate558_of_pathwise_and_law hP hd S hΛ0 hspan hrate hmeasJ
     (measurable_heatPathwiseKernel_uncurry (d := d) (Λ := Λ))
     (heatPathwiseKernel_pos hΛ0) (fun r u hu => heatPathwiseKernel_mass hΛ0 r hu)

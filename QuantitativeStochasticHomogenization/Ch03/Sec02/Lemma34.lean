@@ -8,10 +8,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectedAffine
 import QuantitativeStochasticHomogenization.Ch03.Sec03.FirstOrderLiouvilleReduction
 import QuantitativeStochasticHomogenization.Ch03.Sec03.QuarterExcessStepReduction
 import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakLocalization
-import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
 import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
-import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
-import QuantitativeStochasticHomogenization.Ch04.Sec01.Lemma44
+import QuantitativeStochasticHomogenization.Front.BallBasics
+import QuantitativeStochasticHomogenization.Ch03.Sec02.Lemma34Inputs
 
 /-!
 # Lemmas 3.4 and 3.6: the `C^{0,1}`-type iteration

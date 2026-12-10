@@ -1,12 +1,13 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationProof
 import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeLocalization
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientEstimatesLiouville
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # The frozen statements E5 and E6 with the first-order Liouville theorem discharged
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*.
-The first-order Liouville theorem `QSH.firstOrderLiouville` (Theorem 3.8 with `k = 1`) and the
+The first-order Liouville theorem `QSH.firstOrderLiouville_printed` (Theorem 3.8 with `k = 1`) and the
 harmonic approximation `QSH.harmonicApproximation` are proved, so the localized energy bound
 (Lemma 4.21) needs only the single-slope estimate, and the coarsened coefficient estimates
 (Lemma 5.24) need only the energy estimate (5.58).
@@ -34,6 +35,6 @@ theorem coarsenedCoefficientEstimates_of_energyEstimate
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ S : HomogenizationData P,
         EnergyEstimate P S.homogenized C₀) :
     QSH.Frozen.coarsenedCoefficientEstimates :=
-  coarsenedCoefficientEstimates_of_energyEstimate_liouville h558 firstOrderLiouville
+  coarsenedCoefficientEstimates_of_energyEstimate_liouville h558 firstOrderLiouville_printed
 
 end QSH

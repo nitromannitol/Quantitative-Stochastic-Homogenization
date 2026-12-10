@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Lemma536Pointwise
 import QuantitativeStochasticHomogenization.Ch05.Sec05.Lemma536Flux
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectorHeatCalculus
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Bound
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Lemma 5.36: the split (5.131)–(5.134)
@@ -180,7 +181,7 @@ structure Lemma536Event (a : CoefficientField d Λ) : Prop where
 
 theorem ae_lemma536Event (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P) :
     ∀ᵐ a ∂P, Lemma536Event S e a := by
-  filter_upwards [ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S,
+  filter_upwards [ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S,
     hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S,
     ae_corrector_ae_eq_correctedField_l417 hd hΛ hP S S e,
     Corrector.ae_heatCalculusData hΛ.le (S.corrector e)] with a h1 h2 h3 h4
