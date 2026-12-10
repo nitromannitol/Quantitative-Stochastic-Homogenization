@@ -13,7 +13,8 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 8.1, Lemma 8.1, used inside a larger cylinder: for a weak solution of
 `∂ₜu - ∇·(a∇u) = ∇·F` in `U × I` with `Q_{2r}(x, t) = B_{2r}(x) × (t - 4r², t] ⊆ U × I`, every
 constant `c` and every `s ∈ (t - r², t]`,
-`∫_{B_r(x)} (u(s) - c)² + ∫_{t-r²}^s ∫_{B_r(x)} |∇u|² ≤ C r⁻² ∫_{Q_{2r}(x,t)} (u - c)² + C ∫_{Q_{2r}(x,t)} |F|²`
+`∫_{B_r(x)} (u(s) - c)² + ∫_{t-r²}^s ∫_{B_r(x)} |∇u|²
+≤ C r⁻² ∫_{Q_{2r}(x,t)} (u - c)² + C ∫_{Q_{2r}(x,t)} |F|²`
 with `C(d, Λ)`.
 
 The library form of Lemma 8.1 (`parabolicCaccioppoli_energy`) is stated on the centred cylinders

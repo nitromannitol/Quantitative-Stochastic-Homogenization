@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.C1GammaChartCover
 # A `C^{1,γ}` defining function near a compact piece of the boundary
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 7.15, the choice of the `C^{1,γ}` domain `Ũ` (AKM.txt 18117–18124). The printed
-proof only states that such a `Ũ` can be selected. Filled gap (AKM.txt 18117–18124): the
+proof of Lemma 7.15, the choice of the `C^{1,γ}` domain `Ũ` (AKM.txt 18109–18113). The printed
+proof only states that such a `Ũ` can be selected. Filled gap (AKM.txt 18109–18113): the
 construction of `Ũ` starts from a defining function `ρ` of `U` near `∂U ∩ B̄_1`, built from the
 charts and a partition of unity (step 2.2 of the construction):
 * `ρ_j(y) = g_j(y'_j) - y_{j,i_j}` in the coordinates `y_j = Q_j y` of the chart `j`

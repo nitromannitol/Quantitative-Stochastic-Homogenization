@@ -15,6 +15,8 @@ Nonsmooth Domains*, 3.1.2.1 (via Theorem 3.2.1.2): a bounded convex domain `U` i
 union of smooth convex domains `U_m ⊆ U`, on which the `H²` estimate holds with a constant that
 does not depend on `m` (Kadlec's inequality). This file constructs the domains `U_m`.
 
+Filled gap (proof of the cited Grisvard 3.1.2.1 / Stein VI.5 construction, RULING-B18-B14 §2).
+
 Fix `c ∈ U` and `r > 0` with `B_r(c) ⊆ U`, and let `g(x) = gauge(U - c)(x - c)` be the gauge of `U`
 centered at `c`: `g` is convex, `r⁻¹`-Lipschitz, and `U = {g < 1}`. Mollify `g` with a normed bump
 of radius `ε_m = r η_m`, `η_m = 3^{-m}/4`: the result `g_m` is smooth, convex, and
@@ -102,8 +104,9 @@ theorem exists_holderOnWith_iteratedFDeriv_ball {E : Type*} [NormedAddCommGroup 
     fun y hy => ((hat y (hKs hy)).iteratedFDeriv_right (m := 0) (i := k + 1)
       (by rw [zero_add]; exact natCast_le_infty _)).continuousAt.continuousWithinAt
   obtain ⟨M, hM⟩ := (isCompact_closedBall w₀ ρ').exists_bound_of_continuousOn hcont
-  refine ⟨M.toNNReal, holderOnWith_one.2 ((convex_ball w₀ ρ').lipschitzOnWith_of_nnnorm_fderiv_le (𝕜 := ℝ)
-    (fun y hy => ?_) (fun y hy => ?_))⟩
+  refine ⟨M.toNNReal, holderOnWith_one.2
+    ((convex_ball w₀ ρ').lipschitzOnWith_of_nnnorm_fderiv_le (𝕜 := ℝ)
+      (fun y hy => ?_) (fun y hy => ?_))⟩
   · exact ((hat y (hKs (Metric.ball_subset_closedBall hy))).iteratedFDeriv_right (m := 1) (i := k)
       (by exact_mod_cast natCast_le_infty (1 + k))).differentiableAt one_ne_zero
   · have e : ‖fderiv ℝ (iteratedFDeriv ℝ k γ) y‖ = ‖iteratedFDeriv ℝ (k + 1) γ y‖ :=
@@ -122,7 +125,8 @@ theorem exists_contDiff_convexOn_approx {g : Vec d → ℝ} {K : ℝ≥0} (hg : 
   set ψ : Vec d → ℝ := φ.normed volume with hψ
   have hψc : Continuous ψ := (φ.contDiff_normed (n := 0)).continuous
   have hint : ∀ z : Vec d, Integrable (fun t => ψ t * g (z - t)) := fun z =>
-    (hψc.mul (hg.continuous.comp (continuous_const.sub continuous_id))).integrable_of_hasCompactSupport
+    (hψc.mul (hg.continuous.comp
+      (continuous_const.sub continuous_id))).integrable_of_hasCompactSupport
       (φ.hasCompactSupport_normed.mul_right (f' := fun t => g (z - t)))
   refine ⟨convolution ψ g (ContinuousLinearMap.lsmul ℝ ℝ) volume, ?_, ?_, fun x => ?_⟩
   · exact φ.hasCompactSupport_normed.contDiff_convolution_left _ φ.contDiff_normed
@@ -376,8 +380,8 @@ theorem contDiffAt_sInf_slice (h : ChartData U Q i x₀ δ w₀ t₂ C) (hUG : �
   set u : ({j : Fin d // j ≠ i} → ℝ) × ℝ := (w, γ w) with hudef
   have hfu : f u = 1 := h.apply_sInf_slice_eq_one hUG hG.continuous hw
   have hγt : γ w < t₂ := h.sInf_slice_lt hw
-  have hderiv : HasDerivAt (fun t => f (w, t)) (fderiv ℝ f u ((0 : {j : Fin d // j ≠ i} → ℝ), (1 : ℝ)))
-      (γ w) := by
+  have hderiv : HasDerivAt (fun t => f (w, t))
+      (fderiv ℝ f u ((0 : {j : Fin d // j ≠ i} → ℝ), (1 : ℝ))) (γ w) := by
     have h1 : HasDerivAt (fun t : ℝ => ((w, t) : ({j : Fin d // j ≠ i} → ℝ) × ℝ))
         ((0 : {j : Fin d // j ≠ i} → ℝ), (1 : ℝ)) (γ w) :=
       (hasDerivAt_const _ _).prodMk (hasDerivAt_id _)
@@ -392,7 +396,8 @@ theorem contDiffAt_sInf_slice (h : ChartData U Q i x₀ δ w₀ t₂ C) (hUG : �
       have : G (Qᵀ *ᵥ embed i w (γ w)) = 1 := hfu
       exact div_neg_of_neg_of_pos (by linarith) (by linarith)
     linarith
-  have hinv : (fderiv ℝ f u ∘L ContinuousLinearMap.inr ℝ ({j : Fin d // j ≠ i} → ℝ) ℝ).IsInvertible :=
+  have hinv :
+      (fderiv ℝ f u ∘L ContinuousLinearMap.inr ℝ ({j : Fin d // j ≠ i} → ℝ) ℝ).IsInvertible :=
     isInvertible_of_apply_one_ne_zero (by simpa using hneg.ne)
   have cdf : ContDiffAt ℝ ∞ f u := hf.contDiffAt
   have pn : (∞ : WithTop ℕ∞) ≠ 0 := by simp

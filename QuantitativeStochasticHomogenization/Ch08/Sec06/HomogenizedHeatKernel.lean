@@ -9,7 +9,8 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 proof of Lemma 8.24 (AKM.txt 20942–20953):
 
 "On the other hand, there exists `C(α, d, Λ) < ∞` such that
-`max_{k ∈ {1,2,3}} t^k |∇^kP̄(t, x − y)|² exp(α|x − y|²/(2t)) ⩽ C t^{-d} exp(−(Λ⁻¹ − α)|x − y|²/(4t))`."
+`max_{k ∈ {1,2,3}} t^k |∇^kP̄(t, x − y)|² exp(α|x − y|²/(2t))
+⩽ C t^{-d} exp(−(Λ⁻¹ − α)|x − y|²/(4t))`."
 
 The calculus of `P̄ = homogenizedHeatKernel A` is in `Ch09/HomogenizedKernel.lean` (smoothness
 `contDiff_homogenizedHeatKernel`, mass one `integral_homogenizedHeatKernel`, the heat equation
@@ -197,7 +198,8 @@ The pointwise steps are those of the corresponding theorems of `Ch09/Homogenized
 theorem exists_homogenizedHeatKernel_le_gaussianDecay {Λ α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
       ∀ t : ℝ, 0 < t → ∀ x : Vec d,
-        0 ≤ homogenizedHeatKernel A t x ∧ homogenizedHeatKernel A t x ≤ C * gaussianDecay α t x := by
+        0 ≤ homogenizedHeatKernel A t x ∧
+          homogenizedHeatKernel A t x ≤ C * gaussianDecay α t x := by
   refine ⟨gaussianWeightConst d Λ α 0, gaussianWeightConst_nonneg hα 0,
     fun A hsymm hA t ht x => ⟨?_, ?_⟩⟩
   · obtain ⟨Q, lam, hQ, hlam, hdet, hinv⟩ := exists_inverse_eigenframe hsymm hA
@@ -651,14 +653,16 @@ theorem exists_derivatives_homogenizedHeatKernel_weighted_sq_le {Λ α : ℝ}
         (Real.sqrt t * |coordinateDerivative i (homogenizedHeatKernel A t) x|) ^ 2 := by
       rw [mul_pow, hst, sq_abs]
     rw [e]
-    exact key _ C₁ (by positivity) (h₁ A hsymm hA t ht x i) (by nlinarith [sq_nonneg C₂, sq_nonneg C₃])
+    exact key _ C₁ (by positivity) (h₁ A hsymm hA t ht x i)
+      (by nlinarith [sq_nonneg C₂, sq_nonneg C₃])
   · have e : t ^ 2 * coordinateDerivative i
           (coordinateDerivative j (homogenizedHeatKernel A t)) x ^ 2 =
         (t * |coordinateDerivative i
           (coordinateDerivative j (homogenizedHeatKernel A t)) x|) ^ 2 := by
       rw [mul_pow, sq_abs]
     rw [e]
-    exact key _ C₂ (by positivity) (h₂ A hsymm hA t ht x i j) (by nlinarith [sq_nonneg C₁, sq_nonneg C₃])
+    exact key _ C₂ (by positivity) (h₂ A hsymm hA t ht x i j)
+      (by nlinarith [sq_nonneg C₁, sq_nonneg C₃])
   · have e : t ^ 3 * coordinateDerivative i (coordinateDerivative j
           (coordinateDerivative k (homogenizedHeatKernel A t))) x ^ 2 =
         (t * Real.sqrt t * |coordinateDerivative i (coordinateDerivative j
@@ -666,6 +670,7 @@ theorem exists_derivatives_homogenizedHeatKernel_weighted_sq_le {Λ α : ℝ}
       rw [mul_pow, mul_pow, hst, sq_abs]
       ring
     rw [e]
-    exact key _ C₃ (by positivity) (h₃ A hsymm hA t ht x i j k) (by nlinarith [sq_nonneg C₁, sq_nonneg C₂])
+    exact key _ C₃ (by positivity) (h₃ A hsymm hA t ht x i j k)
+      (by nlinarith [sq_nonneg C₁, sq_nonneg C₂])
 
 end QSH

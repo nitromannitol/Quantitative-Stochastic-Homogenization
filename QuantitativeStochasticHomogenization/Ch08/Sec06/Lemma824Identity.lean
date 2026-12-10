@@ -294,7 +294,8 @@ theorem continuousOn_greenSlope_deriv_joint {A : Mat d} (hsymm : A.transpose = A
   have he : (fun z : Vec d × ℝ =>
       coordinateDerivative i (coordinateDerivative k (homogenizedHeatKernel A z.2)) (z.1 - y)) =
       fun z => homogenizedHeatKernel A z.2 (z.1 - y) *
-        ((A⁻¹.mulVec (z.1 - y)) i * (A⁻¹.mulVec (z.1 - y)) k / (4 * z.2 ^ 2) - A⁻¹ i k / (2 * z.2)) :=
+        ((A⁻¹.mulVec (z.1 - y)) i * (A⁻¹.mulVec (z.1 - y)) k / (4 * z.2 ^ 2) -
+          A⁻¹ i k / (2 * z.2)) :=
     funext fun z => coordinateDerivative_two_homogenizedHeatKernel hsymm _ _ i k
   rw [he]
   refine (continuousOn_homogenizedHeatKernel_joint A y).mul ?_

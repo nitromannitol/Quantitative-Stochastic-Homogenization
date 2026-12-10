@@ -8,21 +8,26 @@ Section 7.2, proof of Lemma 7.15: the choice of the auxiliary set `Ũ` (AKM 1810
 book asserts without proof. This module is the generic part of the step "the smooth maximum and `Ũ`"
 of the construction of `Ũ` (plan `plans/qsh-7-15-utilde.md`, §2.5, row U6).
 
+Filled gap (AKM 18109-18113; plan qsh-7-15-utilde §2.5, ruling lc-coord 8 Dec): the print selects
+`Ũ` without construction.
+
 * **The smooth absolute value** `m = |·| ∗ φ`, with `φ` an even normalized bump supported in
   `(-η/2, η/2)` (`smoothAbsConv`): `m` is `C^∞`, `|t| ≤ m(t) ≤ |t| + η/2`, `m(t) = |t|` for
   `|t| ≥ η/2`, and `m` is `1`-Lipschitz, so `|m'| ≤ 1` (`IsSmoothAbs`, `isSmoothAbs_smoothAbsConv`,
   `exists_isSmoothAbs`). The first inequality is `|t| = |∫ φ(u)(t - u) du| ≤ ∫ φ(u)|t - u| du`, the
   first moment of the even `φ` being zero.
-* **The smooth maximum** `smax_η(a, b) = (a + b + m(a - b))/2` (`smoothMax`): `max(a, b) ≤ smax_η(a, b)
-  ≤ max(a, b) + η/4`, and `smax_η(a, b) = max(a, b)` when `|a - b| ≥ η/2`.
+* **The smooth maximum** `smax_η(a, b) = (a + b + m(a - b))/2` (`smoothMax`):
+  `max(a, b) ≤ smax_η(a, b) ≤ max(a, b) + η/4`, and `smax_η(a, b) = max(a, b)` when
+  `|a - b| ≥ η/2`.
 * **The gradient formula**: for differentiable `f`, `g`,
   `∇ smax_η(f, g) = λ ∇f + (1 - λ) ∇g` with `λ = (1 + m'(f - g))/2 ∈ [0, 1]` (`smoothMaxWeight`,
   `hasFDerivAt_smoothMax`, `gradient_smoothMax`), and `λ = 1` (resp. `0`) when `f - g > η/2`
   (resp. `< -η/2`); `smax_η(f, g)` is `C^n` where `f` and `g` are.
 * **The lower bound of (iii)**: for `|a|, |b| ≥ m₀`, `a · b ≥ -(1 - θ)|a||b|` and `λ ∈ [0, 1]`,
   `|λ a + (1 - λ) b|² ≥ θ m₀²/2` (`euclideanSq_convexComb_ge`).
-* **Sign facts** used in (ii)-(iv), stated for two numbers `a = G(x)`, `b = ψ(x)`: `smax_η(a, b) < 0`
-  forces `a < 0` and `b < 0`; for `b ≤ -3η/4`, `smax_η(a, b)` has the sign of `a`; if
+* **Sign facts** used in (ii)-(iv), stated for two numbers `a = G(x)`, `b = ψ(x)`:
+  `smax_η(a, b) < 0` forces `a < 0` and `b < 0`; for `b ≤ -3η/4`, `smax_η(a, b)`
+  has the sign of `a`; if
   `smax_η(a, b) = 0` and `a ≤ -5η/4`, then `b - a ≥ η`; near a point where `f - g > η/2` the smooth
   maximum equals `f` (`smoothMax_eventuallyEq_left`).
 -/
@@ -75,8 +80,8 @@ theorem integral_normed_mul_sub (t : ℝ) : ∫ u, φ.normed volume u * (t - u) 
     funext u
     ring
   rw [e, integral_sub (integrable_normed_mul φ (c := fun _ => t) continuous_const)
-      (integrable_normed_mul φ (c := fun u => u) continuous_id'), integral_mul_const, φ.integral_normed,
-    integral_normed_mul_self]
+      (integrable_normed_mul φ (c := fun u => u) continuous_id'), integral_mul_const,
+    φ.integral_normed, integral_normed_mul_self]
   ring
 
 theorem integrable_normed_mul_abs_sub (t : ℝ) :
@@ -367,7 +372,8 @@ theorem neg_of_smoothMax_neg {a b : ℝ} (h : smoothMax m a b < 0) : a < 0 ∧ b
   exact ⟨by linarith [le_max_left a b], by linarith [le_max_right a b]⟩
 
 /-- **(ii)**: where `b ≤ -3η/4`, `smax_η(a, b) < 0` if and only if `a < 0`. -/
-theorem smoothMax_neg_iff {a b : ℝ} (hη : 0 < η) (hb : b ≤ -(3 * η / 4)) : smoothMax m a b < 0 ↔ a < 0 := by
+theorem smoothMax_neg_iff {a b : ℝ} (hη : 0 < η) (hb : b ≤ -(3 * η / 4)) :
+    smoothMax m a b < 0 ↔ a < 0 := by
   refine ⟨fun h => (neg_of_smoothMax_neg hm h).1, fun ha => ?_⟩
   rcases le_or_gt (b + η / 2) a with h | h
   · rw [smoothMax_eq_left hm h]
@@ -430,7 +436,8 @@ theorem euclideanSq_convexComb_ge {d : ℕ} {a b : Vec d} {w m₀ θ : ℝ} (hw0
     (hb : m₀ ≤ euclideanNorm b)
     (hab : -(1 - θ) * (euclideanNorm a * euclideanNorm b) ≤ dot a b) :
     θ * m₀ ^ 2 / 2 ≤ euclideanSq (w • a + (1 - w) • b) := by
-  rw [euclideanSq_convexComb, euclideanSq_eq_euclideanNorm_sq_smax a, euclideanSq_eq_euclideanNorm_sq_smax b]
+  rw [euclideanSq_convexComb, euclideanSq_eq_euclideanNorm_sq_smax a,
+    euclideanSq_eq_euclideanNorm_sq_smax b]
   set A := euclideanNorm a
   set B := euclideanNorm b
   set x := w * A with hx

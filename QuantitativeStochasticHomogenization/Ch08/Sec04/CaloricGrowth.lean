@@ -9,7 +9,8 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 8.3, (8.31) and Exercise 8.10 (AKM.txt 19642-19735), the inclusion used in Section 8.4
 (plan row N5): for a constant symmetric matrix `A` with `1 ≤ A ≤ Λ`, every `u ∈ A_k(Q_∞)`
 (`caloricGrowthSpace` of the constant field `A`) agrees almost everywhere on `Q_∞` with an
-`A`-caloric polynomial of parabolic degree at most `k` (`exists_caloricPoly_ae_of_mem_caloricGrowthSpace`).
+`A`-caloric polynomial of parabolic degree at most `k`
+(`exists_caloricPoly_ae_of_mem_caloricGrowthSpace`).
 
 The route is the one of Exercise 8.10 (AKM 19722-19735: "Show that (8.31) is a consequence of
 (8.30). Show moreover that ... (8.33) ... Hint: Prove the second statement first."), with the

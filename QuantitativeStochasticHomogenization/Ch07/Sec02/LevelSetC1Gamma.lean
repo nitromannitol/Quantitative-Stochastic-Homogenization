@@ -11,6 +11,9 @@ book asserts without proof. This module is step (v) of the construction of `Ũ` 
 variables, the region above the graph of a `C^{1,γ}` function, in the one-sided format of
 Definition B.1 (`IsCkAlphaDomain`, `IsCkAlphaOpenSet`).
 
+Filled gap (AKM 18109-18113; plan qsh-7-15-utilde §2.5 (v), ruling lc-coord 8 Dec): the print
+selects `Ũ` without construction.
+
 * `exists_levelSet_chart_of_partial_neg`: if `∂_i F(z₀) < 0`, the implicit function theorem
   (Mathlib's `implicitFunctionOfBivariate`, applied at every point of the chart) gives `h` with
   `{F < 0} = {h(z') < z_i}` on a cylinder around `z₀`. Uniqueness of the zero on each vertical

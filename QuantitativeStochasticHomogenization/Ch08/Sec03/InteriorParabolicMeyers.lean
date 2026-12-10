@@ -13,6 +13,10 @@ its proof (AKM.txt 19158–19163).
 Filled gap: no printed step is replaced. The statement is the parabolic form of Theorem C.1 for a
 right-hand side in divergence form (`theorem_C_1_divergence`), on the cylinders
 `Q_r = B_r × (-r², 0]` of Section 8.1.
+
+The approved `interior_parabolic_meyers_statement` of `Statements.lean` (the (3.14) form) stays
+the interface used by the proof of Theorem 8.7 (plan row T8). The statement here is the
+C.1-type input from which that form is derived (Caccioppoli plus translated cylinders).
 -/
 
 open MeasureTheory Set Filter

@@ -28,6 +28,9 @@ affine map `Ψ`, whose linear part sends a spatial direction to a vector of norm
 the time direction to one of norm at most `ρ⁻²`, multiplies the bound by `ρ^{-w}`
 (`abs_iteratedFDeriv_comp_affine_le`). The full norm of `Dᵐ V` is bounded, so no symmetry of the
 iterated derivative is used.
+
+Filled gap (AKM 19612-19619): the book cites (8.30) from [53, Sect. 2.3.3.c]; the proof is the
+cited one (Evans, Theorems 8-9, heat equation) after the change of variables `A = M Mᵀ`.
 -/
 
 open MeasureTheory Set Filter

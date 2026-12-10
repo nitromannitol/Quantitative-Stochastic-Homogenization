@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.DefiningFunction
 # The mollified defining function and a level with a null level set
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 7.15, the choice of the `C^{1,γ}` domain `Ũ` (AKM.txt 18117–18124). Filled gap
-(AKM.txt 18117–18124), step 2.3 of the construction of `Ũ`: the defining function `ρ` of
+proof of Lemma 7.15, the choice of the `C^{1,γ}` domain `Ũ` (AKM.txt 18109–18113). Filled gap
+(AKM.txt 18109–18113), step 2.3 of the construction of `Ũ`: the defining function `ρ` of
 `DefiningFunction.lean` is replaced, near the cut, by a smooth `ρ_ε` that is `C¹`-close to it,
 and the push-in level `s` is chosen so that `{ρ_ε = -s}` is Lebesgue-null.
 

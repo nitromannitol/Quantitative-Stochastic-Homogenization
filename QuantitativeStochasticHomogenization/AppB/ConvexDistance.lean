@@ -9,6 +9,8 @@ Chapter VI.5, cited by the book), on a bounded convex domain `U`. Stein's radial
 from the distance `δ = dist(·, U)`; for a convex `U` this distance is `C^{1,1}` outside `Ū`, which
 replaces Stein's regularized distance.
 
+Filled gap (proof of the cited Grisvard 3.1.2.1 / Stein VI.5 construction, RULING-B18-B14 §2).
+
 * The nearest point `metricProjection K u` of `closure K` in a real inner product space, for a
   convex `K`: it realizes `infDist u K`, it is characterized by `⟪u - P u, w - P u⟫ ≤ 0` on
   `closure K`, it is firmly nonexpansive, so `P` and `I - P` are `1`-Lipschitz.

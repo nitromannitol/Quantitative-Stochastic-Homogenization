@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Front.Notation
 /-!
 # A sphere transversal to a `C^1` hypersurface, without Sard's theorem
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 7.15, the choice of the domain `Ũ` (AKM 18117-18124):
+Armstrong–Kuusi–Mourrat, proof of Lemma 7.15, the choice of the domain `Ũ` (AKM 18109-18113):
 "we select `Ũ` to be a `C^{1,γ}` domain satisfying `B_{3/4} ∩ U ⊆ Ũ ⊆ B_1 ∩ U` and
 `B_{3/4} ∩ ∂Ũ = B_{3/4} ∩ ∂U`". Filled gap: the book gives no construction. This is the step
 "the cut: a transversal sphere without Sard" (row U5) of the construction.
@@ -82,7 +82,7 @@ def normalMapPlus (n : Vec d → Vec d) (r : ℝ) (x : Vec d) : Vec d := x - r �
 def normalMapMinus (n : Vec d → Vec d) (r : ℝ) (x : Vec d) : Vec d := x + r • n x
 
 /-- **`Θ₊(S)` is null** when `S` is null and `n` is differentiable on `S`. Filled gap
-(AKM 18117-18124): the image of a null set by a map differentiable on it is null. -/
+(AKM 18109-18113): the image of a null set by a map differentiable on it is null. -/
 theorem volume_image_normalMapPlus_eq_zero {S : Set (Vec d)} {n : Vec d → Vec d} (r : ℝ)
     (hS : volume S = 0) (hn : DifferentiableOn ℝ n S) :
     volume (normalMapPlus n r '' S) = 0 :=
@@ -193,7 +193,7 @@ theorem isCompact_inter_sphere_ts {S : Set (Vec d)} (hS : IsCompact S) (c : Vec 
 /-- **The transversal sphere (row U5).** Let `S` be compact and null, `n` a unit field,
 differentiable on `S`, and `r > 0`. Then there are a centre `c ∈ B_{1/64}` and an angle `θ₀ > 0`
 such that at every `p ∈ S ∩ ∂B_r(c)`, `abs(n(p) · (p - c)) ≤ (1 - 2θ₀) r`. In particular
-`∂B_r(c)` is nowhere tangent to `S`. Filled gap (AKM 18117-18124): the choice of `c` avoids
+`∂B_r(c)` is nowhere tangent to `S`. Filled gap (AKM 18109-18113): the choice of `c` avoids
 the null set `Θ₊(S) ∪ Θ₋(S)` (no Sard theorem), and `θ₀` comes from compactness. -/
 theorem exists_transversal_sphere {S : Set (Vec d)} {n : Vec d → Vec d} {r : ℝ} (hr : 0 < r)
     (hSc : IsCompact S) (hS0 : volume S = 0) (hn : DifferentiableOn ℝ n S)

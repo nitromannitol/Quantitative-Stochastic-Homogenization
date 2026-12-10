@@ -21,7 +21,7 @@ Armstrong–Kuusi–Mourrat, Section 8.3, Exercise 8.10 and Lemma 8.11 (AKM 1972
 * `caloricPolyApproximation_unconditional`: (8.33) for every `k`, as printed, by
   `caloricPolyApproximation_of_unit`.
 * `lemma_8_11_unconditional` and `lemma_8_11_zero_unconditional`: Lemma 8.11 for every `k`, by
-  `lemma_8_11_of_833` and `lemma_8_11_zero'`.
+  `lemma_8_11_of_833` and `lemma_8_11_zero'` (the latter a route deviation, erratum 8.11-α0).
 
 Filled gap (AKM 19733-19735): the hint applies the Taylor polynomial to `w` itself and uses that
 `w` is caloric. In the formalization `w` is a weak solution and its smooth representative is
@@ -362,7 +362,9 @@ theorem lemma_8_11_unconditional {Λ : ℝ} (hΛ : 1 ≤ Λ) (α : ℝ) (k : ℕ
     lemma_8_11_statement d Λ α k :=
   lemma_8_11_of_833 (caloricPolyApproximation_unconditional hΛ k) α
 
-/-- **Lemma 8.11 for every `k` with `α = 0`**, as printed (`K ≥ 1`), without hypotheses. -/
+/-- **Lemma 8.11 for every `k` with `α = 0`** (`K ≥ 1`), without hypotheses.
+ROUTE DEVIATION (erratum 8.11-α0): by `lemma_8_11_zero'`, the improvement step at the fixed
+`θ = ¼` (DEVIATIONS row "Lemma 8.11 at `α = 0`"); the statement is the printed one. -/
 theorem lemma_8_11_zero_unconditional {Λ : ℝ} (hΛ : 1 ≤ Λ) (k : ℕ) :
     lemma_8_11_zero_statement d Λ k :=
   lemma_8_11_zero' (caloricPolyApproximation_unconditional hΛ k)

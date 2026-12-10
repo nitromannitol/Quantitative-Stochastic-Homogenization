@@ -5,10 +5,13 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.HolderCalculus
 # A finite `C^{1,γ}` chart cover near a compact piece of the boundary
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 7.15, the choice of the `C^{1,γ}` domain `Ũ` (AKM.txt 18117–18124), step 2.1 of
+proof of Lemma 7.15, the choice of the `C^{1,γ}` domain `Ũ` (AKM.txt 18109–18113), step 2.1 of
 the construction ("uniform charts"): every point `p ∈ ∂U ∩ B̄_1` of a `C^{1,γ}` domain has a chart
 `U ∩ N_p = {g_p(y'_p) < y_{p,i}}` with `‖∇g_p‖ ≤ L` and `[∇g_p]_{C^{0,γ}} ≤ M`; by compactness
 finitely many of them cover `∂U ∩ B̄_1`, with one `L` and one `M`.
+
+Filled gap (AKM 18109-18113; plan qsh-7-15-utilde §2.1, ruling lc-coord 8 Dec): the print selects
+`Ũ` without construction.
 
 This is the `C^{1,γ}` version of `AppB/C11ChartCover.lean` (written for `C^{1,1}`, where the
 gradient is Lipschitz). The compact set is a general compact `B` (the construction takes

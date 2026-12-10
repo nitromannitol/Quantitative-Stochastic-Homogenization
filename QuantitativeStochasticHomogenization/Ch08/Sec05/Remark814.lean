@@ -462,7 +462,7 @@ theorem remark814_key (hd : 1 ≤ d) [IsProbabilityMeasure Pr] {σ C₀ : ℝ} (
       hαq, Real.rpow_natCast, latticeDecayWeight, ← mul_assoc, inv_mul_cancel₀ (by positivity),
       one_mul]
   -- Lemma A.4 for the series, through an enumeration of `ℤ^d`
-  haveI : Infinite (LatticeIndex d) := Pi.infinite_of_exists_right (⟨0, hd⟩ : Fin d)
+  have : Infinite (LatticeIndex d) := Pi.infinite_of_exists_right (⟨0, hd⟩ : Fin d)
   obtain ⟨e⟩ : Nonempty (ℕ ≃ LatticeIndex d) := nonempty_equiv_of_countable.map Equiv.symm
   have hθ : Summable fun n => Cw ^ q * latticeDecayWeight x (e n) :=
     (e.summable_iff.mpr (summable_latticeDecayWeight x)).mul_left _
