@@ -14,16 +14,18 @@ c54; Lemmas 9.2, 9.5, 9.7, 9.8 and 9.10, `lemma_9_2_statement`, …).
 
 ## ROUTE TABLE
 
-| book step (AKM.txt) | Lean | status |
-|---|---|---|
-| reduction to `σ ∈ (1, 2)` (22829) | `theorem_9_1_of`, `AEOsBound.mono_exponent` | same |
-| (9.49) from Lemma 9.5 (22840–22845) | `step48`, `h95` | same |
-| (9.50) from Lemma 9.2 (22846–22850) | `abs_le_of_essSup_le`, `step48` | same; the `L^∞` bound at every `x` by continuity (b16) |
-| Lemma 9.8 at `t₁ = t`, `t₂ = 2t` (22853–22860) | `step48`, `h98` | same |
-| Lemma 9.10 at each `t′ ∈ (t, 2t)` (22861–22866) | `step48`, `h910`, `gradient_comp_sub` | same |
-| the `t′`-integral, Lemma A.4 (22861–22866) | `osBound_integral` | same |
-| `S(T, K, σ)` for the first term, (9.48) (22867–22875) | `step48` | same |
-| Step 2: base from Lemma 9.7, induction on (9.48), Lemma 9.5 (22876–22891) | `theorem_9_1_of` | difference of form: base at `T = 4` |
+Each row: book step (AKM.txt) — Lean — status.
+
+* reduction to `σ ∈ (1, 2)` (22829) — `theorem_9_1_of`, `AEOsBound.mono_exponent` — same.
+* (9.49) from Lemma 9.5 (22837–22844) — `step48`, `h95` — same.
+* (9.50) from Lemma 9.2 (22845–22851) — `abs_le_of_essSup_le`, `step48` — same; the `L^∞` bound
+  at every `x` by continuity (b16).
+* Lemma 9.8 at `t₁ = t`, `t₂ = 2t` (22852–22861) — `step48`, `h98` — same.
+* Lemma 9.10 at each `t′ ∈ (t, 2t)` (22862–22868) — `step48`, `h910`, `gradient_comp_sub` — same.
+* the `t′`-integral, Lemma A.4 (22862–22868) — `osBound_integral` — same.
+* `S(T, K, σ)` for the first term, (9.48) (22869–22884) — `step48` — same.
+* Step 2: base from Lemma 9.7, induction on (9.48), Lemma 9.5 (22885–22891) — `theorem_9_1_of` —
+  difference of form: base at `T = 4`.
 
 Difference of form (Step 2): the book starts the induction from `S(1, K₀, 2)` (Lemma 9.7). Step 1
 uses `S(T, K, σ)` at `t ∈ [T/2, T]` and Lemma 9.10 at `t′/2 ∈ [t/2, t]`, which need `t ≥ 1` and
@@ -98,7 +100,8 @@ theorem continuous_homogenizedHeatKernel_comp {τ : ℝ → ℝ} (hτ : Continuo
       Or.inl (mul_pos (by positivity) (hτ0 p.1)).ne'
   have h2 : Continuous fun p : ℝ × Vec d =>
       -(∑ i, p.2 i * ∑ j, A⁻¹ i j * p.2 j) / (4 * τ p.1) :=
-    Continuous.div (by fun_prop) (continuous_const.mul (hτ.comp continuous_fst)) fun p => (mul_pos four_pos (hτ0 p.1)).ne'
+    Continuous.div (by fun_prop) (continuous_const.mul (hτ.comp continuous_fst)) fun p =>
+      (mul_pos four_pos (hτ0 p.1)).ne'
   exact (h1.mul continuous_const).mul (Real.continuous_exp.comp h2)
 
 /-- `(t, z) ↦ ∇P̄(τ(t), z)` is measurable, along a continuous positive time `τ`. -/
@@ -173,11 +176,11 @@ theorem half_rpow (x q : ℝ) (hx : 0 ≤ x) : (x / 2) ^ q = (2 : ℝ) ^ (-q) * 
   rw [Real.div_rpow hx (by norm_num), Real.rpow_neg (by norm_num)]
   ring
 
-/-- **Step 1 of the proof of Theorem 9.1, (9.48)**, AKM.txt 22831–22875: for `T ≥ 4` and `K ≥ 1`,
+/-- **Step 1 of the proof of Theorem 9.1, (9.48)**, AKM.txt 22832–22884: for `T ≥ 4` and `K ≥ 1`,
 `S(T, K, σ) ⟹ S(2T, K(1 + C T^{-ε}), σ)` with `ε = δ(2 - σ)` and `C = C₁₀ M 2^ε`. The inputs are
-(9.49) (Lemma 9.5), the deterministic bound of (9.50) (Lemma 9.2 at every `x`), Lemma 9.8, Lemma 9.10
-and the measurability of the averages of `u` (from Lemma 9.7). `M ≥ 1` dominates the constants of
-(9.50) at time `t′/2`. -/
+(9.49) (Lemma 9.5), the deterministic bound of (9.50) (Lemma 9.2 at every `x`), Lemma 9.8,
+Lemma 9.10 and the measurability of the averages of `u` (from Lemma 9.7). `M ≥ 1` dominates the
+constants of (9.50) at time `t′/2`. -/
 theorem step48 {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P]
     {g : CoefficientField d Λ → Vec d → Vec d}
     {DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
@@ -245,7 +248,7 @@ theorem step48 {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P]
     refine (hS t₁ ⟨by linarith, ht₁T⟩ (s + t₂ - t₁) (by linarith) x).mono_scale ?_
     exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hs0 (by linarith) hq)
       (by linarith)
-  -- the second term: Lemma 9.10 at each time `c r ∈ [t₁, t₂]`, and Lemma (homogenizedMatrix P).4
+  -- the second term: Lemma 9.10 at each time `c r ∈ [t₁, t₂]`, and Lemma A.4
   set c : ℝ → ℝ := fun r => max t₁ (min t₂ r) with hcdef
   have hcc : Continuous c := continuous_const.max (continuous_const.min continuous_id)
   have hc1 : ∀ r, t₁ ≤ c r := fun r => le_max_left _ _
@@ -257,7 +260,8 @@ theorem step48 {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P]
   have hτ's : ∀ r, s ≤ τ' r := fun r => by simp only [hτ'def]; linarith [hc2 r]
   have hτ'0 : ∀ r, 0 < τ' r := fun r => lt_of_lt_of_le hs0 (hτ's r)
   set X : ℝ → CoefficientField d Λ → ℝ := fun r a =>
-    |∫ y, dot (((homogenizedMatrix P) - a y).mulVec (Du a (c r) y)) (gradient (homogenizedHeatKernel (homogenizedMatrix P) (τ' r)) (x - y))|
+    |∫ y, dot (((homogenizedMatrix P) - a y).mulVec (Du a (c r) y))
+      (gradient (homogenizedHeatKernel (homogenizedMatrix P) (τ' r)) (x - y))|
     with hXdef
   have hXm : Measurable (Function.uncurry X) :=
     measurable_abs_lemma910Integral (homogenizedMatrix P) hDum hcc hτ'c hτ'0 x
@@ -349,9 +353,12 @@ theorem step48 {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P]
           gcongr
       _ = C10 * M * (2 : ℝ) ^ ε * T ^ (-ε) * K * s ^ q := by rw [hMK]; ring
   -- the pointwise decomposition, from Lemma 9.8
-  have hpt : ∀ a, |∫ y, semigroupSolution g DyG a t₂ y * homogenizedHeatKernel (homogenizedMatrix P) s (x - y)| ≤
-      |∫ y, semigroupSolution g DyG a t₁ y * homogenizedHeatKernel (homogenizedMatrix P) (s + t₂ - t₁) (x - y)| +
-        ∫ r, X r a ∂μ := by
+  have hpt : ∀ a,
+      |∫ y, semigroupSolution g DyG a t₂ y *
+          homogenizedHeatKernel (homogenizedMatrix P) s (x - y)| ≤
+        |∫ y, semigroupSolution g DyG a t₁ y *
+            homogenizedHeatKernel (homogenizedMatrix P) (s + t₂ - t₁) (x - y)| +
+          ∫ r, X r a ∂μ := by
     intro a
     rw [h98 a t₁ s t₂ (by linarith) hs1 ht₁₂ x]
     refine (abs_add_le _ _).trans (add_le_add le_rfl ?_)
@@ -499,7 +506,8 @@ theorem theorem_9_1_of_one_lt
     | zero => exact ⟨K₀, hK₀1, by simp, by simpa using hbase⟩
     | succ n ih =>
       obtain ⟨K, hK1, hKle, hS⟩ := ih
-      have hT : 4 ≤ (4 : ℝ) * 2 ^ n := le_mul_of_one_le_right (by norm_num) (one_le_pow₀ (by norm_num))
+      have hT : 4 ≤ (4 : ℝ) * 2 ^ n :=
+        le_mul_of_one_le_right (by norm_num) (one_le_pow₀ (by norm_num))
       have h := hstep (4 * 2 ^ n) K hT hK1 hS
       have hx0 : 0 ≤ Cst * ((4 : ℝ) * 2 ^ n) ^ (-ε) := by positivity
       refine ⟨K * (1 + Cst * ((4 : ℝ) * 2 ^ n) ^ (-ε)), by nlinarith, ?_, ?_⟩
@@ -523,10 +531,10 @@ theorem theorem_9_1_of_one_lt
     ⟨ht, by nlinarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2) (n := n)]⟩ x
   simpa only [mul_assoc] using h
 
-/-- **Theorem 9.1 (Optimal decay of the parabolic semigroup)**, AKM.txt 21652–21660, from its
-inputs: printed step proved; inputs open (b16: `semigroupSolution_regular_statement`, obligation card
-c54; Lemmas 9.2, 9.5, 9.7, 9.8, 9.10). The proof follows AKM.txt 22829–22891 (route table in the
-module docstring): reduction to `σ ∈ (1, 2)` (for `σ ≤ 1` by `AEOsBound.mono_exponent`), Step 1
+/-- **Theorem 9.1 (Optimal decay of the parabolic semigroup)**, AKM.txt 21643–21651, from its
+inputs: printed step proved; inputs open (b16: `semigroupSolution_regular_statement`, obligation
+card c54; Lemmas 9.2, 9.5, 9.7, 9.8, 9.10). The proof follows AKM.txt 22829–22891 (route table in
+the module docstring): reduction to `σ ∈ (1, 2)` (for `σ ≤ 1` by `AEOsBound.mono_exponent`), Step 1
 (`step48`), Step 2 (`theorem_9_1_of_one_lt`). -/
 theorem theorem_9_1_of
     (hreg : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → semigroupSolution_regular_statement d Λ)

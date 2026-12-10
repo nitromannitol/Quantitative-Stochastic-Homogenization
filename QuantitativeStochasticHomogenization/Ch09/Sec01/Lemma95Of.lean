@@ -8,20 +8,29 @@ import QuantitativeStochasticHomogenization.Ch09.HomogenizedKernel
 # Lemma 9.5 from Lemmas 9.2 and 9.6
 
 `lemma_9_5_of`: printed step proved; inputs open (b16: `semigroupSolution_regular_statement`,
-obligation card c54; Proposition E.1; Lemmas 9.2 and 9.6). The proof follows AKM.txt 22068–22152.
+obligation card c54; Proposition E.1; Lemmas 9.2 and 9.6). The proof follows AKM.txt 22076–22155.
 
 ## ROUTE TABLE
 
-| book step (AKM.txt) | Lean | status |
-|---|---|---|
-| `S'(T, K, σ)`: `u(t, x) = O_σ(K t^{-1/2-d/4})` on `[1, T]` (22068–22072) | the claim `hall` | as printed |
-| (9.29), first equality `u(2t, x) = ∫ u(t, y) P(t, x, y) dy` (22091–22100) | `SemigroupRegularity.semigroupSolution_semigroup` (Proposition E.1) | **filled gap**: the book states it without proof |
-| (9.29), second equality: the split at `P̄(t, x - y)` (22091–22100) | `integral_sub` with `integrable_green_snd`, `integrable_homogenizedHeatKernel` and the bound of Lemma 9.2 | integrability supplied |
-| `∫ u(t, y) P̄(t, x - y) dy = O_σ(K t^{-1/2-d/4})` from `S(T, K, σ)` (22101–22105) | the hypothesis `semigroupAverageBound` at `s = t` | as printed |
-| `|u(t, z)| ≤ C t^{-1/2} ∧ O_σ(K' t^{-1/2-d/4})` by Lemma 9.2 and `S'` (22106–22110) | `lemma_9_2_statement` at every `z` (continuity from b16, `abs_le_of_essSup_le`) | as printed |
-| Lemma 9.6 (22111–22115) | `lemma_9_6_statement` at `s = t` | as printed |
-| combining, choice of `T₀` with `C T₀^{-δ(2-σ)} ≤ 1/2` (22116–22146) | `aeOsBound_add_two_mul` (the sum at every exponent), `hstep` | as printed |
-| Step 2: `K₀` from Lemma 9.2, recursion of (9.28) (22148–22152) | `hbase` (the deterministic bound and `osBound_of_le_const`), the induction `hall` | as printed |
+Each row: book step (AKM.txt) — Lean — status.
+
+* `S'(T, K, σ)`: `u(t, x) = O_σ(K t^{-1/2-d/4})` on `[1, T]` (22076–22080) — the claim `hall` —
+  as printed.
+* (9.29), first equality `u(2t, x) = ∫ u(t, y) P(t, x, y) dy` (22094–22106) —
+  `SemigroupRegularity.semigroupSolution_semigroup` (Proposition E.1) — **filled gap**: the book
+  states it without proof.
+* (9.29), second equality: the split at `P̄(t, x - y)` (22094–22106) — `integral_sub` with
+  `integrable_green_snd`, `integrable_homogenizedHeatKernel` and the bound of Lemma 9.2 —
+  integrability supplied.
+* `∫ u(t, y) P̄(t, x - y) dy = O_σ(K t^{-1/2-d/4})` from `S(T, K, σ)` (22108–22115) — the
+  hypothesis `semigroupAverageBound` at `s = t` — as printed.
+* `|u(t, z)| ≤ C t^{-1/2} ∧ O_σ(K' t^{-1/2-d/4})` by Lemma 9.2 and `S'` (22117–22123) —
+  `lemma_9_2_statement` at every `z` (continuity from b16, `abs_le_of_essSup_le`) — as printed.
+* Lemma 9.6 (22125–22132) — `lemma_9_6_statement` at `s = t` — as printed.
+* combining, choice of `T₀` with `C T₀^{-δ(2-σ)} ≤ 1/2` (22134–22149) — `aeOsBound_add_two_mul`
+  (the sum at every exponent), `hstep` — as printed.
+* Step 2: `K₀` from Lemma 9.2, recursion of (9.28) (22150–22155) — `hbase` (the deterministic
+  bound and `osBound_of_le_const`), the induction `hall` — as printed.
 
 The constant `K' := 2 C₀ K + K₀` of Step 2 is kept fixed along the recursion, as in the book; it
 also dominates the constant of Lemma 9.2, which (9.26) of Lemma 9.6 needs.
@@ -68,7 +77,7 @@ theorem measurable_semigroupSolution_coefficient {P : Measure (CoefficientField 
   show Measurable (fun a => -∫ y, dot (g a y) (DyG a t x y))
   exact (hdot.stronglyMeasurable.integral_prod_right' (ν := volume)).measurable.neg
 
-/-- **Lemma 9.5 from Lemmas 9.2 and 9.6**, AKM.txt 22014–22018 and 22068–22152: printed step
+/-- **Lemma 9.5 from Lemmas 9.2 and 9.6**, AKM.txt 22014–22018 and 22076–22155: printed step
 proved; inputs open (b16: `semigroupSolution_regular_statement`, obligation card c54; Proposition
 E.1, for the first equality of (9.29), a filled gap; Lemmas 9.2 and 9.6). -/
 theorem lemma_9_5_of
