@@ -60,7 +60,7 @@ private theorem fderiv_apply_eq_dot_gradient_g10 (f : Vec d → ℝ) (w v : Vec 
   ring
 
 /-- The sup norm is at most the Euclidean norm. -/
-theorem norm_le_euclideanNorm_g10 (v : Vec d) : ‖v‖ ≤ euclideanNorm v := by
+private theorem norm_le_euclideanNorm_g10 (v : Vec d) : ‖v‖ ≤ euclideanNorm v := by
   refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
   rw [Real.norm_eq_abs]
   exact Real.abs_le_sqrt (sq_apply_le_euclideanSq_hk v i)
@@ -333,7 +333,7 @@ theorem homogenized_sub_green_le_on_cylinder {Λ : ℝ} {Pr : Measure (Coefficie
 /-! ## The absorption of `|ξ|` and the choice of `r` -/
 
 /-- **The absorption of `|ξ|`** (Filled gap: the print bounds `‖φ_ξ - (φ_ξ)_{B_r}‖` by
-`C r^{1-γ(d-σ)} |ξ|` and then uses `|ξ| ≲ t^{-1/2-d/2} e^{…}` without saying so, AKM 21336-21345).
+`C r^{1-γ(d-σ)} |ξ|` and then uses `|ξ| ≲ t^{-1/2-d/2} e^{…}` without saying so, AKM 21364-21368).
 Here `∑ₖ |ξₖ| ≤ d (|q| + |q - ξ|)`, and when `2^{d+1} d K r^{-θ} ≤ ½` the `|q - ξ|` part is
 absorbed: from `r |q - ξ| ≤ 2^{d+1} (R + ∑ₖ |ξₖ| K r^{1-θ})`,
 `|q - ξ| ≤ 2^{d+2} (R/r + d K r^{-θ} |q|)`. -/

@@ -13,7 +13,7 @@ pointwise
   - ∑ₖ (φ_{e_k}(z) - (φ_{e_k} ∗ Φ(t, ·))(y)) ∇∂ₖP̄(t, z - y)`.
 The first two terms are the print's `|∇P̄(t, x - y) - ξ| (1 + sup_e ‖∇φ_e‖)` and
 `sup_z |∇P̄(t, x - y) - ∇P̄(t, z - y)| (1 + sup_e ‖∇φ_e‖)`. The last term is part of `∇ₓH`
-((8.68), `greenTwoScaleExpansionGrad`) but is left out of the print's display (AKM 21410-21418);
+((8.68), `greenTwoScaleExpansionGrad`) but is left out of the print's display (AKM 21410-21418).
 Filled gap: it is bounded by (8.82) (the book's estimate in the proof of Lemma 8.23,
 `hasHeatAverage_and_ae_abs_sub_heatKernelConvolution_le`) and the Gaussian bound of `∇²P̄`, the
 factor `1 + |z - y|/√t` being absorbed by a smaller Gaussian exponent.
@@ -30,38 +30,15 @@ variable {d : ℕ}
 
 /-! ## Normalized `L²` norms through pointwise bounds -/
 
-/-- The Euclidean norm is at most `√d` times the sup norm. -/
-theorem euclideanNorm_le_sqrt_mul_norm_g10 (v : Vec d) :
-    euclideanNorm v ≤ Real.sqrt d * ‖v‖ := by
-  unfold euclideanNorm euclideanSq dot
-  rw [← Real.sqrt_sq (norm_nonneg v), ← Real.sqrt_mul (Nat.cast_nonneg d)]
-  refine Real.sqrt_le_sqrt ?_
-  calc ∑ i, v i * v i ≤ ∑ _i : Fin d, ‖v‖ ^ 2 := Finset.sum_le_sum fun i _ => by
-        have h := norm_le_pi_norm v i
-        rw [Real.norm_eq_abs] at h
-        nlinarith [abs_nonneg (v i), abs_mul_abs_self (v i)]
-    _ = (d : ℝ) * ‖v‖ ^ 2 := by
-        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-
-theorem continuous_euclideanNorm_g10 : Continuous (fun v : Vec d => euclideanNorm v) := by
-  unfold euclideanNorm euclideanSq dot
-  fun_prop
-
-/-- A vector field with coordinates in `L²` has its Euclidean norm in `L²`. -/
-theorem memLp_euclideanNorm_of_eval {U : Set (Vec d)} {F : Vec d → Vec d}
-    (hF : ∀ i, MemLp (fun z => F z i) 2 (volume.restrict U)) :
-    MemLp (fun z => euclideanNorm (F z)) 2 (volume.restrict U) := by
-  have hF' : MemLp F 2 (volume.restrict U) := MemLp.of_eval hF
-  refine (hF'.norm.const_mul (Real.sqrt d)).of_le
-    (continuous_euclideanNorm_g10.comp_aestronglyMeasurable hF'.aestronglyMeasurable)
-    (ae_of_all _ fun z => ?_)
-  rw [Real.norm_eq_abs, Real.norm_eq_abs,
-    abs_of_nonneg (show 0 ≤ euclideanNorm (F z) from Real.sqrt_nonneg _),
-    abs_of_nonneg (by positivity)]
-  exact euclideanNorm_le_sqrt_mul_norm_g10 (F z)
+/-- The sup norm is at most the Euclidean norm (a private copy of the one in
+`Theorem820GradientSlope`). -/
+private theorem norm_le_euclideanNorm_g10e (v : Vec d) : ‖v‖ ≤ euclideanNorm v := by
+  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
+  rw [Real.norm_eq_abs]
+  exact Real.abs_le_sqrt (sq_apply_le_euclideanSq_hk v i)
 
 /-- The normalized `L²` norm of `|F|` is that of `F`. -/
-theorem scalarRms_euclideanNorm_g10 (U : Set (Vec d)) (F : Vec d → Vec d) :
+private theorem scalarRms_euclideanNorm_g10 (U : Set (Vec d)) (F : Vec d → Vec d) :
     scalarRms volume U (fun z => euclideanNorm (F z)) = vectorRms volume U F := by
   unfold scalarRms vectorRms
   simp_rw [euclideanNorm_sq_hk]
@@ -260,7 +237,7 @@ theorem green_gradient_sub_expansion_le {Λ : ℝ} {Pr : Measure (CoefficientFie
           _ = _ := by ring) k
     have hn : ‖z - y - (x - y)‖ ≤ r := by
       rw [show z - y - (x - y) = z - x by abel]
-      exact (norm_le_euclideanNorm_g10 _).trans hz'.le
+      exact (norm_le_euclideanNorm_g10e _).trans hz'.le
     exact h.trans (mul_le_mul_of_nonneg_left hn hM0)
   -- the slope-type coefficients
   have hcoef : ∀ z ∈ ball x r, ∀ k : Fin d,
@@ -293,7 +270,7 @@ theorem green_gradient_sub_expansion_le {Λ : ℝ} {Pr : Measure (CoefficientFie
         funext i; simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]; ring, this]
       exact hslope
     have h2 : euclideanNorm (q - gradient f (z - y)) ≤ Real.sqrt d * (M * r) := by
-      refine (euclideanNorm_le_sqrt_mul_norm_g10 _).trans
+      refine (euclideanNorm_le_sqrt_mul_norm _).trans
         (mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _))
       refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun k => ?_
       rw [Real.norm_eq_abs, Pi.sub_apply, abs_sub_comm]
@@ -394,9 +371,9 @@ theorem green_gradient_sub_expansion_le {Λ : ℝ} {Pr : Measure (CoefficientFie
   have hfin : volume (ball x r) ≠ ⊤ := (volume_ball_lt_top x r).ne
   have : IsFiniteMeasure (volume.restrict (ball x r)) := isFiniteMeasure_restrict.2 hfin
   have hD1m : MemLp (fun z => euclideanNorm (D1 z)) 2 (volume.restrict (ball x r)) :=
-    memLp_euclideanNorm_of_eval h94m
+    memLp_euclideanNorm_of_coord h94m
   have hDφn : ∀ k, MemLp (fun z => euclideanNorm (Dφ k z)) 2 (volume.restrict (ball x r)) :=
-    fun k => memLp_euclideanNorm_of_eval (hDφm k)
+    fun k => memLp_euclideanNorm_of_coord (hDφm k)
   have hsumm : MemLp (fun z => ∑ k, euclideanNorm (Dφ k z)) 2 (volume.restrict (ball x r)) :=
     memLp_finsetSum _ fun k _ => hDφn k
   have hgm : MemLp g 2 (volume.restrict (ball x r)) :=
@@ -463,7 +440,7 @@ theorem green_gradient_sub_expansion_le {Λ : ℝ} {Pr : Measure (CoefficientFie
     filter_upwards [hptw] with z hz
     have hz0 : 0 ≤ g z := (Real.sqrt_nonneg _).trans hz
     rw [Real.norm_eq_abs, abs_of_nonneg hz0]
-    exact (norm_le_euclideanNorm_g10 _).trans hz
+    exact (norm_le_euclideanNorm_g10e _).trans hz
   · refine (vectorRms_le_scalarRms_of_ae_norm_le hgm hptw).trans (hgr.trans (le_of_eq ?_))
     rw [hb, hM, hc3, hE, hG]
     ring
