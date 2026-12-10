@@ -25,7 +25,10 @@ assembly:
   trimmed blocks, pathwise (`hasSum_trimmedTerm526`);
 * the cell and frame series are negligible after the factor `r^{-d/2}`
   (`tendstoInMeasure_tsum_cellDiff526`, `tendstoInMeasure_tsum_frameTerm526`), along parameters
-  `t(r)`, `t₁(r)`, `L(r)`, `w(r)` satisfying the hypotheses of (5.124) and (5.125).
+  `t(r)`, `t₁(r)`, `L(r)`, `w(r)` satisfying the hypotheses of (5.124) and (5.125);
+* toward step 10 for the trimmed blocks: their independence (`iIndepFun_trimmedCombo526`), the
+  scaling of a block of Remark 5.31 (`isNearGaussian_mul_comboIntegral_526`) and the smallness of
+  the tails of a series of Lemma A.12 (`centeredOsBound_tsum_sub_sum_526`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -266,6 +269,118 @@ theorem rpow_neg_half_mul_sqrt_526 {r : ℝ} (hr : 0 < r) (K A : ℝ) :
       = K * Real.sqrt A * (r ^ (-(d : ℝ) / 2) * Real.sqrt (r ^ d)) := by ring
     _ = K * Real.sqrt A := by rw [h1, mul_one]
 
+/-- **The tails of the series of Lemma A.12 are small** (the hypothesis `htail` of
+`isNearGaussian_tsum_526`): under the hypotheses of `centeredOsBound_tsum_cells_526`, for every
+`ε > 0` there is a finite `G₀` such that `Σ_k X_k - Σ_{k ∈ G} X_k = 𝒪_s(ε)` for all `G ⊇ G₀`.
+The summands in `G` are replaced by zero (with the scale `τ θ_k`, `τ` small) and Lemma A.12 is
+applied to the rest. -/
+theorem centeredOsBound_tsum_sub_sum_526 {F : Set (Vec d) → MeasurableSpace Ω}
+    (hF : HasUnitRange P F) (hmono : Monotone F) {L : ℝ} (hL : 1 ≤ L)
+    {U : (Fin d → ℤ) → Set (Vec d)} (hU : ∀ k, MeasurableSet (U k))
+    (hUc : ∀ k, ∀ x ∈ U k, ∀ i, |x i - L * k i| < L)
+    {X : (Fin d → ℤ) → Ω → ℝ} {s : ℝ} {θ : (Fin d → ℤ) → ℝ}
+    (hXloc : ∀ k, Measurable[F (U k)] (X k)) (hX : ∀ k, CenteredOsBound P (X k) s (θ k))
+    (hθ : Summable fun k => θ k ^ 2) (hsum : ∀ ω, Summable fun k => X k ω)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ G₀ : Finset (Fin d → ℤ), ∀ G : Finset (Fin d → ℤ), G₀ ⊆ G →
+      CenteredOsBound P (fun ω => ∑' k, X k ω - ∑ k ∈ G, X k ω) s ε := by
+  classical
+  set T : ℝ := ∑' k, θ k ^ 2 with hT
+  have hT0 : 0 ≤ T := tsum_nonneg fun k => sq_nonneg _
+  set K : ℝ := 2 * 4 ^ d with hK
+  have hK0 : 0 < K := by positivity
+  set κ : ℝ := ε ^ 2 / K / 2 with hκ
+  have hκ0 : 0 < κ := by positivity
+  obtain ⟨G₀, hG₀⟩ := Filter.eventually_atTop.1
+    (hθ.hasSum.eventually (Ioi_mem_nhds (by linarith : T - κ < T)))
+  refine ⟨G₀, fun G hG => ?_⟩
+  have hGT : T - κ < ∑ k ∈ G, θ k ^ 2 := hG₀ G hG
+  set τ : ℝ := Real.sqrt (κ / (T + 1)) with hτ
+  have hτ0 : 0 < τ := Real.sqrt_pos.2 (by positivity)
+  have hτ2 : τ ^ 2 = κ / (T + 1) := Real.sq_sqrt (by positivity)
+  have hs := (hX 0).2.1
+  have hs2 := (hX 0).2.2.1
+  set X' : (Fin d → ℤ) → Ω → ℝ := fun k ω => X k ω - if k ∈ G then X k ω else 0 with hX'
+  set θ' : (Fin d → ℤ) → ℝ := fun k => if k ∈ G then τ * θ k else θ k with hθ'
+  have hX'in : ∀ k ∈ G, X' k = fun _ => 0 := fun k hk => by
+    funext ω
+    simp [hX', hk]
+  have hX'out : ∀ k ∉ G, X' k = X k := fun k hk => by
+    funext ω
+    simp [hX', hk]
+  have hX'b : ∀ k, CenteredOsBound P (X' k) s (θ' k) := by
+    intro k
+    by_cases hk : k ∈ G
+    · rw [hX'in k hk]
+      simp only [hθ', hk, ↓reduceIte]
+      exact centeredOsBound_zero' hs hs2 (mul_pos hτ0 (hX k).2.2.2.1)
+    · rw [hX'out k hk]
+      simp only [hθ', hk, ↓reduceIte]
+      exact hX k
+  have hX'loc : ∀ k, Measurable[F (U k)] (X' k) := by
+    intro k
+    by_cases hk : k ∈ G
+    · rw [hX'in k hk]
+      exact measurable_const
+    · rw [hX'out k hk]
+      exact hXloc k
+  have hsq : ∀ k, θ' k ^ 2 ≤ τ ^ 2 * θ k ^ 2 + (if k ∈ G then 0 else θ k ^ 2) := by
+    intro k
+    by_cases hk : k ∈ G
+    · simp [hθ', hk, mul_pow]
+    · simp only [hθ', hk, ↓reduceIte]
+      nlinarith [sq_nonneg τ, sq_nonneg (θ k)]
+  have hfinS : Summable fun k => if k ∈ G then θ k ^ 2 else 0 :=
+    (hasSum_sum_of_ne_finset_zero (s := G) fun k hk => by simp [hk]).summable
+  have hind : Summable fun k => if k ∈ G then 0 else θ k ^ 2 := by
+    refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) hθ
+    · split_ifs
+      · exact le_rfl
+      · exact sq_nonneg _
+    · split_ifs
+      · exact sq_nonneg _
+      · exact le_rfl
+  have hind_eq : ∑' k, (if k ∈ G then 0 else θ k ^ 2) = T - ∑ k ∈ G, θ k ^ 2 := by
+    have h1 : (fun k => if k ∈ G then 0 else θ k ^ 2) =
+        fun k => θ k ^ 2 - if k ∈ G then θ k ^ 2 else 0 := by
+      funext k
+      split_ifs <;> ring
+    rw [h1, hθ.tsum_sub hfinS, tsum_eq_sum (f := fun k => if k ∈ G then θ k ^ 2 else 0) (s := G)
+      fun k hk => ite_eq_right_of_eq_false _ _ (eq_false hk)]
+    exact congrArg _ (Finset.sum_congr rfl fun k hk => ite_eq_left_of_eq_true _ _ (eq_true hk))
+  have hθ'sum : Summable fun k => θ' k ^ 2 :=
+    Summable.of_nonneg_of_le (fun k => sq_nonneg _) hsq ((hθ.mul_left (τ ^ 2)).add hind)
+  have hbound : ∑' k, θ' k ^ 2 ≤ 2 * κ := by
+    have hTT : κ / (T + 1) * T ≤ κ := by
+      rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
+      nlinarith
+    calc ∑' k, θ' k ^ 2
+        ≤ ∑' k, (τ ^ 2 * θ k ^ 2 + if k ∈ G then 0 else θ k ^ 2) :=
+          hθ'sum.tsum_le_tsum hsq ((hθ.mul_left _).add hind)
+      _ = τ ^ 2 * T + (T - ∑ k ∈ G, θ k ^ 2) := by
+          rw [(hθ.mul_left _).tsum_add hind, tsum_mul_left, hind_eq]
+      _ ≤ 2 * κ := by
+          rw [hτ2]
+          linarith
+  have hfinX : ∀ ω, Summable fun k => if k ∈ G then X k ω else 0 := fun ω =>
+    (hasSum_sum_of_ne_finset_zero (s := G) fun k hk => by simp [hk]).summable
+  have hpath : ∀ ω, Summable fun k => X' k ω := fun ω => (hsum ω).sub (hfinX ω)
+  have hA := centeredOsBound_tsum_cells_526 hF hmono hL hU hUc hX'loc hX'b hθ'sum hpath
+  have heq : (fun ω => ∑' k, X' k ω) = fun ω => ∑' k, X k ω - ∑ k ∈ G, X k ω := by
+    funext ω
+    simp only [hX']
+    rw [(hsum ω).tsum_sub (hfinX ω), tsum_eq_sum (f := fun k => if k ∈ G then X k ω else 0)
+      (s := G) fun k hk => ite_eq_right_of_eq_false _ _ (eq_false hk)]
+    exact congrArg _ (Finset.sum_congr rfl fun k hk => ite_eq_left_of_eq_true _ _ (eq_true hk))
+  rw [heq] at hA
+  refine hA.mono_scale ?_
+  calc Real.sqrt (2 * 4 ^ d) * Real.sqrt (∑' k, θ' k ^ 2)
+      ≤ Real.sqrt K * Real.sqrt (2 * κ) :=
+        mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hbound) (Real.sqrt_nonneg _)
+    _ = ε := by
+        rw [← Real.sqrt_mul hK0.le, hκ, show K * (2 * (ε ^ 2 / K / 2)) = ε ^ 2 by
+          field_simp, Real.sqrt_sq hε.le]
+
 end Fluct
 
 section Localization
@@ -485,5 +600,58 @@ theorem tendstoInMeasure_tsum_frameTerm526 {s η β : ℝ} (hd : 2 ≤ d) (hΛ :
     simpa using (hLβ.const_mul C).mul_const (Real.sqrt (∫ x, f x ^ 2))
 
 end Negligible
+
+section MainSum
+
+variable {Λ δ γ α σ θ C₀ : ℝ}
+
+/-- **The trimmed blocks of step 9 (c) are independent**: the combinations over the cubes
+`□_L(Lk)` trimmed by `trimWidth δ t₁ = 2 t₁^{1+δ} + 2` per side depend on the field on separated
+sets (`separatedByUnit_trimmedCube`), hence are independent under (P1)-(P2). -/
+theorem iIndepFun_trimmedCombo526 (hΛ : 0 ≤ Λ) (hσ : 0 < σ) (hθ : 0 < θ) (hC₀ : 0 < C₀)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) {P : Measure (CoefficientField d Λ)}
+    [IsProbabilityMeasure P] (hP : LawHypotheses P) {t₁ L : ℝ} (ht₁ : 0 ≤ t₁) (hL : 0 ≤ L)
+    {n : ℕ} (c : LatticeIndex d → Fin n → ℝ) (p q : Fin n → Vec d) (A : LatticeIndex d → ℝ) :
+    iIndepFun (fun k a => A k * comboIntegral P W t₁ (c k) p q
+      (trimmedCube (L • latticeShift k) L (trimWidth δ t₁)) a) P := by
+  have hρ : 0 ≤ localizationOuterRadius δ t₁ := Real.rpow_nonneg ht₁ _
+  refine iIndepFun_of_localSigma hP (U := fun k => euclideanThickening
+      (localizationOuterRadius δ t₁) (trimmedCube (L • latticeShift k) L (trimWidth δ t₁)))
+    (fun _ => measurableSet_euclideanThickening _ _) (fun k k' hkk => ?_) fun k => ?_
+  · have h := separatedByUnit_trimmedCube (c := (0 : Vec d)) hL hρ hkk
+    simp only [zero_add] at h
+    exact h
+  · exact (measurable_comboIntegral_localSigma hΛ hσ hθ hC₀ W P t₁ (c k) p q
+      (measurableSet_trimmedCube _ _ _)).const_mul _
+
+/-- **Scaling of a block of Remark 5.31**: if `R^{-d/2} ∫_S` of the combination with
+coefficients `c / m` is `N(ς², l, c')`, then `A ∫_S` of the combination with coefficients `c` is
+`N(a² ς², l/|a|, a² c')` with `a = A m R^{d/2}`. -/
+theorem isNearGaussian_mul_comboIntegral_526 (P : Measure (CoefficientField d Λ))
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (t : ℝ) {n : ℕ} (c : Fin n → ℝ)
+    (p q : Fin n → Vec d) (S : Set (Vec d)) {R m A v l c' : ℝ} (hR : 0 < R) (hm : 0 < m)
+    (h : IsNearGaussian P (fun a => R ^ (-(d : ℝ) / 2) *
+      comboIntegral P W t (fun b => m⁻¹ * c b) p q S a) v l c') :
+    IsNearGaussian P (fun a => A * comboIntegral P W t c p q S a)
+      ((A * m * R ^ ((d : ℝ) / 2)) ^ 2 * v) (l / |A * m * R ^ ((d : ℝ) / 2)|)
+      ((A * m * R ^ ((d : ℝ) / 2)) ^ 2 * c') := by
+  have hRR : R ^ ((d : ℝ) / 2) * R ^ (-(d : ℝ) / 2) = 1 := by
+    rw [← Real.rpow_add hR]
+    have e : (d : ℝ) / 2 + -(d : ℝ) / 2 = 0 := by ring
+    rw [e, Real.rpow_zero]
+  have e : (fun a => A * comboIntegral P W t c p q S a) = fun a =>
+      A * m * R ^ ((d : ℝ) / 2) * (R ^ (-(d : ℝ) / 2) *
+        comboIntegral P W t (fun b => m⁻¹ * c b) p q S a) := by
+    funext a
+    rw [comboIntegral_const_mul_526]
+    calc A * comboIntegral P W t c p q S a
+        = A * comboIntegral P W t c p q S a * (m * m⁻¹) *
+            (R ^ ((d : ℝ) / 2) * R ^ (-(d : ℝ) / 2)) := by
+          rw [mul_inv_cancel₀ hm.ne', hRR, mul_one, mul_one]
+      _ = _ := by ring
+  rw [e]
+  exact h.const_mul _
+
+end MainSum
 
 end QSH

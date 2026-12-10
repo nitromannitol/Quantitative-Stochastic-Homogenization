@@ -4451,4 +4451,7 @@ side is $O(L^{-2})$.
   Proposition525Steps.lean); the decomposition (5.122) + (5.124) + (5.125) + trimmed blocks, pathwise,
   `hasSum_trimmedTerm526`; the cell and frame series times `r^{-d/2}` tend to zero in probability,
   `tendstoInMeasure_tsum_cellDiff526`, `tendstoInMeasure_tsum_frameTerm526` (with
-  `tendstoInMeasure_of_centeredOsBound_526`).
+  `tendstoInMeasure_of_centeredOsBound_526`). Toward step 10 for the trimmed blocks: `iIndepFun_trimmedCombo526`
+  (independence), `isNearGaussian_mul_comboIntegral_526` (scaling of a block of Remark 5.31),
+  `centeredOsBound_tsum_sub_sum_526` (the tails of a series of Lemma A.12 are `𝒪_s`-small, the hypothesis of
+  `isNearGaussian_tsum_526`; fill).
