@@ -2651,7 +2651,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   along `r_j = θ^{-j} r₀`, `p_j ∈ Ā_{k+1}` is the minimizer in
   `E_{k+1}(r_j) = r_j^{-(k+1)} ‖u - Ā_{k+1}‖_{L̲²(B_{r_j})}` (`QSH.exists_eq_harmonicFlatness`,
   orthogonal projection onto the finite-dimensional `Ā_{k+1}` in `L²(B_{r_j})`). Steps 1–2
-  (`QSH.steps_12_347`): (3.51) at `r_{j+1}`, the triangle inequality with `p_{j+1}` and (3.55) give
+  (`QSH.steps_12_347`, from `QSH.step_356`, `QSH.step_2_increment`, `QSH.steps_354_358`,
+  `QSH.step_361`, `QSH.step_363_364`): (3.51) at `r_{j+1}`, the triangle inequality with `p_{j+1}` and (3.55) give
   (3.56); (3.57)–(3.60) are `QSH.iteration_356_360`: (3.56) summed over `j ≥ m` and reabsorbed
   (`QSH.tsum_le_of_le_mul_succ_add`), (3.58) from `u ∈ A_k` and (3.25), the telescoping sum for
   `|∇^{k+1} p_m|`, and the smallness (3.59) of `r₀^{-δ}`, giving (3.60). Filled gap in (3.57) (checker
@@ -2659,13 +2660,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   upward with `E_{k+1}` bounded gives `E_{k+1}(r_m) ≤ Σ_{i ≥ 0} l^i a_{m+1+i}`
   (`QSH.le_tsum_of_le_mul_succ_add`), hence `E_{k+1}(r_j) → 0`, and the finite sums of (3.56) are
   reabsorbed before the limit. Then (3.61) and, by (3.63), (3.64) `Ẽ_k(r_m) ≤ C r_m^{-(k+δ)} ω(m)`.
-  Step 3 (`QSH.iteration_361_369`): (3.62) and the increments of `π_k p_j` give (3.65) for each
+  Step 3 (`QSH.iteration_361_369`, from `QSH.iteration_365`, `QSH.iteration_366`,
+  `QSH.iteration_367_368`, `QSH.iteration_369`): (3.62) and the increments of `π_k p_j`
+  (`QSH.increment_362`) give (3.65) for each
   `ω_h`, summed into (3.66); the smallness (3.67) of `r₀^{-δ}` and the induction (3.68) give the
   growth bound of `ω` and (3.69): `Ẽ_k(r_m) ≤ C r_m^{-δ}` and `‖(π_h - π_{h-1}) p_m‖ ≤ C r_m^{k-δ}`
   for `h < k`. (3.70)–(3.71): the parts of degree `k` form a Cauchy sequence in the
   finite-dimensional space of homogeneous `Ā`-harmonic polynomials of degree `k`
   (`QSH.homogeneousHarmonic`, `QSH.exists_limit_homogeneousHarmonic`), whose limit `q` satisfies
-  `‖u - q‖_{L̲²(B_{r_j})} ≤ M r_j^{k-δ}`. The radius `r₀` of the smallness conditions (3.55), (3.59),
+  `‖u - q‖_{L̲²(B_{r_j})} ≤ M r_j^{k-δ}` (`QSH.step_371`). The radius `r₀` of the smallness conditions (3.55), (3.59),
   (3.67) is taken above the scale of (3.51) inside the lemma (the book's `r₀ ≥ H`). Steps 1–3 are used
   qualitatively: the constant `C` of `(i)₁` comes from `(ii)₁` and (3.27) only.
   Step 4 as in the book: `φ_q ∈ A_1` from `(ii)₁`, `u - φ_q ∈ A_0`, a constant `c` by `(i)₀`, and

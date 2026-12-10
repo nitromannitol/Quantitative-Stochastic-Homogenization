@@ -8,7 +8,8 @@ induction over `k` (`theorem_3_8`): `(i)₀`, `(ii)₀` and `(iii')₀` from `th
 `k`, (3.46) with (3.52) gives `(ii)_{k+1}` from `(i)_k`, `(ii)_k` and `(iii')_k`
 (`statementII_succ`), (3.47) gives `(i)_{k+1}` (`statementI_succ`), (3.48) gives `(iii')_{k+1}`
 from `(i)_{k+1}` and `(ii)_{k+1}` (`iii_prime_of_ii`), and (3.49) gives `(iii)_k` from the
-statements for `k + 1` (`statementIII_of`). The exponent, the constants and the random scale depend on `k`.
+statements for `k + 1` (`statementIII_of`). The exponent, the constants and the random scale
+depend on `k`.
 -/
 
 open MeasureTheory Filter Set Topology
