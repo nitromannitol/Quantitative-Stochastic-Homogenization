@@ -2517,21 +2517,27 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `A` in place of `ā`: with `θ ∈ (0, 1)`, `δ ∈ (0, 1]` and a scale `r₀ > 0`, if (3.50) holds above `r₀`
   in the form `harmonicFlatness ā k v (θ r) ≤ ¼ θ^{k+1-δ/2} harmonicFlatness ā k v r + C r^{-δ}
   ‖v‖_{L̲²(B_r)}` for every solution `v` in `B_r`, `r ≥ r₀` (the book's (3.50) multiplied by `(θr)^k`,
-  with `θ^k ≤ 1` absorbed in the constant), and `(ii)_k` holds above `r₀` with a constant `C₂`, and `r₀`
-  is large (`C r₀^{-δ} ≤ θ^{k+1-δ/2}/8`, `C₂ r₀^{-δ} (θ^{-d/2} + 1) ≤ θ^{k+1-δ/2}/2`, `C₂ r₀^{-δ} ≤ 1/2`,
-  the book's conditions on `H`), then `(iii')_k` holds: every solution `u` in `B_R`
-  (`QSH.IsSolutionBall`), `R ≥ r₀`, has some `φ ∈ A_k` with `‖u - φ‖_{L̲²(B_r)} ≤ C' (r/R)^{k+1-δ/2}
-  ‖u‖_{L̲²(B_R)}` for every `r ∈ [r₀, R]`, with `C'` explicit in `θ, δ, k, d`.
-- Departures: (3.50) and `(ii)_k` are hypotheses (the derivation of (3.50) from Proposition 3.2 and
-  Lemma 3.6 for a random scale is a separate step); `(i)_k` is not used, since the growth
-  `‖φ‖_{L̲²(B_s)} ≤ C (s/t)^k ‖φ‖_{L̲²(B_t)}` is needed only for the corrections `φ` given by `(ii)_k`,
-  where it follows from `(ii)_k` and (3.27) (`QSH.scalarRms_poly_growth`); `δ ≤ 1` (the book:
-  `δ ≤ 1/2`).
-- Proof: the book's, along the radii `θ^j R` from `R` downward (the book: `θ^{-j} r₀` upward), with
-  the near-minimizers in `Ā_k` of (3.50) (`QSH.exists_correction_step`) and the iteration
-  `QSH.exists_correction_iteration`; the correction `φ` is the sum of all the corrections, so it does
-  not depend on `r`, and the corrections of the scales below `r` are summed with their growth
-  (`QSH.scalarRms_correction_le`) as in the last step of the book's proof.
+  with `θ^k ≤ 1` absorbed in the constant), `(i)_k` holds above `r₀` with a constant `C₁` and `(ii)_k`
+  with a constant `C₂`, and `r₀` is large (`C r₀^{-δ} ≤ θ^{k+1-δ/2}/8`, `C₂ r₀^{-δ} (θ^{-d/2} + 1) ≤
+  θ^{k+1-δ/2}/2`, `C₂ r₀^{-δ} ≤ 1/2`, `C₁ r₀^{-δ} ≤ 1/2`, the book's conditions on `H`), then `(iii')_k`
+  holds: every solution `u` in `B_R` (`QSH.IsSolutionBall`), `R ≥ r₀`, has some `φ ∈ A_k` with
+  `‖u - φ‖_{L̲²(B_r)} ≤ C' (r/R)^{k+1-δ/2} ‖u‖_{L̲²(B_R)}` for every `r ∈ [r₀, R]`, with `C'` explicit in
+  `θ, δ, k, d`.
+- Departures: (3.50), `(i)_k` and `(ii)_k` are hypotheses (the derivation of (3.50) from Proposition 3.2
+  and Lemma 3.6 for a random scale is a separate step); `δ ≤ 1` (the book: `δ ≤ 1/2`).
+- Proof: as printed (AKM 6545-6618; rework qa-351 after the verdict coord-check-t38 item 1, NOT AN
+  ERROR). (3.73) at every `r ∈ [r₀, R]` from the corrections along the radii (`QSH.estimate_3_73`,
+  with `QSH.exists_correction_step` and `QSH.exists_correction_iteration`); `φ_r` attains the bound of
+  (3.73); the growth `‖φ‖_{L̲²(B_s)} ≤ C (s/r)^k ‖φ‖_{L̲²(B_r)}` of every `φ ∈ A_k` from `(i)_k` and
+  (3.27) (`QSH.scalarRms_growth_of_near_harmonicPoly`); `‖φ_r - φ_{2r}‖_{L̲²(B_r)} ≤ C (r/R)^{k+1-δ/2}`
+  (`QSH.scalarRms_dyadic_step`), the sum over the dyadic radii `2^i r₀` (`QSH.scalarRms_dyadic_sum`)
+  and `φ := φ_{r₀}` (`QSH.scalarRms_sub_fixed_le`).
+  - Reading: the exponent `k + α` of the summed display (AKM 6611) is `k + 1 - δ/2`.
+  - Fills: a radius `r` that is not dyadic, `2^n r₀ ≤ r < 2^{n+1} r₀`, is compared with `2^n r₀` by
+    the growth; radii `r ∈ (R/2, R]` need no separate case (the dyadic steps stay below `r`).
+  - Difference of form: the radii of the iteration giving (3.73) are `θ^j R` from `R` downward (the
+    book: `θ^{-j} r₀` upward); the endpoint costs a bounded factor (verdict coord-check-t38 item 4).
+- Status: printed route (rework qa-351).
 
 ## Section 3.3: the estimate (3.50) (`Ch03/Sec03/Equation350.lean`)
 
@@ -2548,7 +2554,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   and the exceptional set do not depend on `k`, as Theorem 3.8 requires.
 - `QSH.implication_348_random` combines it with `QSH.implication_348`: for almost every coefficient
   field, every `k` and every `r₀ ≥ X` that satisfies the smallness conditions of (3.48) for the constants
-  of (3.50) and of `(ii)_k` (the book's `r₀ = H ∨ X_s`, `H` large) and at which `(ii)_k` holds gives
+  of (3.50), `(i)_k` and `(ii)_k` (the book's `r₀ = H ∨ X_s`, `H` large) and at which `(i)_k` and
+  `(ii)_k` hold gives
   `(iii')_k` above `r₀`.
 
 ## Section 3.3: the estimate (3.52) (`Ch03/Sec03/Equation352.lean`)
@@ -2624,12 +2631,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `φ ∈ A_1` satisfies `‖u - φ‖_{L̲²(B_r)} ≤ C (r/R)^{2-δ/2} ‖u‖_{L̲²(B_R)}` for every `r ∈ [X, R]`. This is
   `(iii')₁`, (3.45) for `k = 1`; statement `(iii)₁` of Theorem 3.8, with the exponent `2` of (3.41),
   is `QSH.theorem_3_8_iii_one`, from (3.49) (see below).
-- Proof: (3.48) for `k = 1` above the random scale (`QSH.implication_348_random`) with `(ii)₁`
-  (`QSH.theorem_3_8_ii_one`); the exponent is `δ = min(δ₂, δ₀)` with `δ₂` that of `(ii)₁` and `δ₀` that
-  of (3.50), which is why (3.50) and its combination with (3.48) are stated for every exponent below
-  `δ₀`; the scale is `X = X₂ ∨ X₃ ∨ H`, the scales of `(ii)₁` and (3.50) and a constant `H` large
-  enough for the smallness conditions of (3.48) (the book's `r₀ = H ∨ X_s`, (3.43)). `(i)₁` is not
-  used (see the correspondence of (3.48)). Departures: as in Theorem 3.3, `X` is real valued, the
+- Proof: (3.48) for `k = 1` above the random scale (`QSH.implication_348_random`) with `(i)₁`
+  (`QSH.theorem_3_8_i_one`) and `(ii)₁` (`QSH.theorem_3_8_ii_one`); the exponent is
+  `δ = min(δ₂, δ_I, δ₀)` with `δ_I`, `δ₂` those of `(i)₁`, `(ii)₁` and `δ₀` that of (3.50), which is why
+  (3.50) and its combination with (3.48) are stated for every exponent below `δ₀`; the scale is
+  `X = X₁ ∨ X₂ ∨ X₃ ∨ H`, the scales of `(i)₁`, `(ii)₁` and (3.50) and a constant `H` large enough for
+  the smallness conditions of (3.48) (the book's `r₀ = H ∨ X_s`, (3.43)). Departures: as in Theorem 3.3, `X` is real valued, the
   estimate holds for almost every coefficient field and `Λ > 1`; the constants depend on `s`.
 
 ## Section 3.3: statement (i)₁ (`Ch03/Sec03/Theorem38IOne.lean`)
@@ -2639,19 +2646,31 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   for almost every coefficient field, every `u ∈ A_1` has some `p ∈ Ā_1` with
   `‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for every `R ≥ X`. This is `(i)₁`, obtained by the implication (3.47) for `k = 1`.
 - Proof: the implication (3.47) for `k = 1`, from (3.51) (`QSH.equation_3_50` for polynomials of degree two), `(i)₀`
-  (`QSH.theorem_3_8_zero`) and `(ii)₁` (`QSH.theorem_3_8_ii_one`). Steps 1–2 (`QSH.growth_core`,
-  `Ch03/Sec03/GrowthIteration.lean`): along `r_j = θ^{-j} r₀`, a bound `‖u‖_{L̲²(B_{r_j})} ≤ M r_j^β`
-  with `β ≤ 2` and (3.51), summed as in (3.56)–(3.57) (`QSH.flatness_le_of_growth`), give `p_j ∈ Ā_2`
-  with `‖u - p_j‖_{L̲²(B_{r_j})} ≤ K r_j^{β-δ}`; by (3.27), the parts of degree two of the `p_j` are at
-  most `K r_j^{β-δ-2}` on `B_1` (they tend to zero since `u ∈ A_1`, as in (3.58)), and the parts of
-  degree zero and one change from `j` to `j + 1` by at most `K r_j^{β-δ}` and `K r_j^{β-δ-1}`. Step 3
-  is organized differently: in place of the sums `ω(m)` of (3.61)–(3.70), the growth exponent is
-  lowered from `2` by `δ` finitely many times (`QSH.growth_step_large`, while `β - δ > 1`), with
-  `δ = 2/(2n+1) ≤ δ₀` so that `β - δ = 1` never occurs, and in the last step (`QSH.growth_step_final`,
-  `0 < β - δ < 1`) the parts of degree one form a Cauchy sequence whose limit `q(x) = v·x` satisfies
-  `‖u - q‖_{L̲²(B_{r_j})} ≤ M r_j^{β-δ}` (`QSH.exists_dot_growth`); the limit uses the equivalence of
-  norms on linear functions (`QSH.exists_norm_le_scalarRms_dot`, `Ch03/Sec03/LinearCoefficients.lean`).
-  This iteration is qualitative: the constant `C` of `(i)₁` comes from `(ii)₁` and (3.27) only.
+  (`QSH.theorem_3_8_zero`) and `(ii)₁` (`QSH.theorem_3_8_ii_one`). Steps 1–3 as printed, for every `k ≥ 1`
+  (`QSH.exists_homogeneous_growth`, `Ch03/Sec03/GrowthIterationHigher.lean`, here with `k = 1`):
+  along `r_j = θ^{-j} r₀`, `p_j ∈ Ā_{k+1}` is the minimizer in
+  `E_{k+1}(r_j) = r_j^{-(k+1)} ‖u - Ā_{k+1}‖_{L̲²(B_{r_j})}` (`QSH.exists_eq_harmonicFlatness`,
+  orthogonal projection onto the finite-dimensional `Ā_{k+1}` in `L²(B_{r_j})`). Steps 1–2
+  (`QSH.steps_12_347`, from `QSH.step_356`, `QSH.step_2_increment`, `QSH.steps_354_358`,
+  `QSH.step_361`, `QSH.step_363_364`): (3.51) at `r_{j+1}`, the triangle inequality with `p_{j+1}` and (3.55) give
+  (3.56); (3.57)–(3.60) are `QSH.iteration_356_360`: (3.56) summed over `j ≥ m` and reabsorbed
+  (`QSH.tsum_le_of_le_mul_succ_add`), (3.58) from `u ∈ A_k` and (3.25), the telescoping sum for
+  `|∇^{k+1} p_m|`, and the smallness (3.59) of `r₀^{-δ}`, giving (3.60). Filled gap in (3.57) (checker
+  verdict, t38 item 2): "since `lim E_{k+1}(r_j) = 0` we may sum" needs finite sums; iterating (3.56)
+  upward with `E_{k+1}` bounded gives `E_{k+1}(r_m) ≤ Σ_{i ≥ 0} l^i a_{m+1+i}`
+  (`QSH.le_tsum_of_le_mul_succ_add`), hence `E_{k+1}(r_j) → 0`, and the finite sums of (3.56) are
+  reabsorbed before the limit. Then (3.61) and, by (3.63), (3.64) `Ẽ_k(r_m) ≤ C r_m^{-(k+δ)} ω(m)`.
+  Step 3 (`QSH.iteration_361_369`, from `QSH.iteration_365`, `QSH.iteration_366`,
+  `QSH.iteration_367_368`, `QSH.iteration_369`): (3.62) and the increments of `π_k p_j`
+  (`QSH.increment_362`) give (3.65) for each
+  `ω_h`, summed into (3.66); the smallness (3.67) of `r₀^{-δ}` and the induction (3.68) give the
+  growth bound of `ω` and (3.69): `Ẽ_k(r_m) ≤ C r_m^{-δ}` and `‖(π_h - π_{h-1}) p_m‖ ≤ C r_m^{k-δ}`
+  for `h < k`. (3.70)–(3.71): the parts of degree `k` form a Cauchy sequence in the
+  finite-dimensional space of homogeneous `Ā`-harmonic polynomials of degree `k`
+  (`QSH.homogeneousHarmonic`, `QSH.exists_limit_homogeneousHarmonic`), whose limit `q` satisfies
+  `‖u - q‖_{L̲²(B_{r_j})} ≤ M r_j^{k-δ}` (`QSH.step_371`). The radius `r₀` of the smallness conditions (3.55), (3.59),
+  (3.67) is taken above the scale of (3.51) inside the lemma (the book's `r₀ ≥ H`). Steps 1–3 are used
+  qualitatively: the constant `C` of `(i)₁` comes from `(ii)₁` and (3.27) only.
   Step 4 as in the book: `φ_q ∈ A_1` from `(ii)₁`, `u - φ_q ∈ A_0`, a constant `c` by `(i)₀`, and
   `p = q + c` with `‖q‖_{L̲²(B_R)} ≤ C ‖p‖_{L̲²(B_R)}` by (3.27). Departures: the exponent `δ` is that
   of `(ii)₁`; the scale is `X₀ ∨ X₂ ∨ X₅`, the scales of `(i)₀`, `(ii)₁` and (3.50); as in Theorem 3.3,
@@ -2688,8 +2707,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `QSH.theorem_3_8` (below).
 - Proof: `QSH.iii_prime_of_ii` (`Ch03/Sec03/Theorem38IIIPrimeOne.lean`, which also derives `(iii')₁`
   from it), the argument of `(iii')₁` for every `k`: (3.48) above the random scale
-  (`QSH.implication_348_random`) with `(ii)_k` given as a hypothesis, the scale `X₂ ∨ X₃ ∨ H`; applied
-  with `(ii)₂` (`QSH.theorem_3_8_ii_two`). Departures: as for `(iii')₁`.
+  (`QSH.implication_348_random`) with `(i)_k` and `(ii)_k` given as hypotheses, the scale
+  `X₁ ∨ X₂ ∨ X₃ ∨ H`; applied with `(i)₂` (`QSH.theorem_3_8_i_two`) and `(ii)₂`
+  (`QSH.theorem_3_8_ii_two`). Departures: as for `(iii')₁`.
 
 ## Section 3.3: statement (i)₂ (`Ch03/Sec03/Theorem38ITwo.lean`)
 
@@ -2700,19 +2720,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   implication (3.47) for `k = 2`.
 - Proof: `QSH.implication_347`, the implication (3.47) for every `k ≥ 1`, deterministic, applied with
   (3.51) (`QSH.equation_3_50` for polynomials of degree three), `(ii)₂` (`QSH.theorem_3_8_ii_two`) and
-  `(i)₁` (`QSH.theorem_3_8_i_one`). Steps 1–3 are the growth iteration of `(i)₁` for every `k`
-  (`QSH.exists_homogeneous_growth`, `Ch03/Sec03/GrowthIterationHigher.lean`): polynomials of degree
-  `k + 1`, the growth exponent lowered from `k + 1` by `δ = 2/(2n+1)` while it stays above `k`, and a
-  last step in which the parts of degree `k` converge in the finite-dimensional space of homogeneous
-  `Ā`-harmonic polynomials of degree `k` (`QSH.homogeneousHarmonic`,
-  `QSH.exists_limit_homogeneousHarmonic`, equivalence of norms in finite dimension), to `q` with
-  `‖u - q‖_{L̲²(B_{r_j})} ≤ M r_j^σ`, `k - 1 < σ < k`; this is qualitative, as for `(i)₁`. Step 4 as in
+  `(i)₁` (`QSH.theorem_3_8_i_one`). Steps 1–3 are those of `(i)₁`, as printed, for every `k`
+  (`QSH.exists_homogeneous_growth`, `Ch03/Sec03/GrowthIterationHigher.lean`; see `(i)₁`): the
+  minimizers `p_j ∈ Ā_{k+1}`, (3.56)–(3.60) (`QSH.steps_12_347`, `QSH.iteration_356_360`), the sums
+  `ω(m)` of (3.61)–(3.69) (`QSH.iteration_361_369`) and the limit (3.70)–(3.71) of the parts of degree
+  `k` in `QSH.homogeneousHarmonic`, giving `q` with `‖u - q‖_{L̲²(B_{r_j})} ≤ M r_j^{k-δ}`; this is
+  qualitative, as for `(i)₁`. Step 4 as in
   the book: `φ_q ∈ A_k` from `(ii)_k`, `u - φ_q ∈ A_{k-1}`, `p̃ ∈ Ā_{k-1}` from `(i)_{k-1}`, and
   `p = q + p̃` with `‖q‖ ≤ C ‖p‖` by (3.27) and `‖p̃‖ ≤ ‖p‖ + ‖q‖`; the exponent is `min(δ₁, δ₂)`, those
   of `(i)_{k-1}` and `(ii)_k`. Departures: the scale is `X₁ ∨ X₂ ∨ X₅`, the scales of `(i)₁`, `(ii)₂`
   and (3.50); as in Theorem 3.3, `X` is real valued, the estimate holds for almost every coefficient
-  field and `Λ > 1`; the constants depend on `s`. The case `k = 1` (`QSH.theorem_3_8_i_one`) keeps its
-  own proof (`Ch03/Sec03/GrowthIteration.lean`), with `(i)₀` in the form of `QSH.theorem_3_8_zero`.
+  field and `Λ > 1`; the constants depend on `s`. The case `k = 1` (`QSH.theorem_3_8_i_one`) uses the
+  same Steps 1–3 and `(i)₀` in the form of `QSH.theorem_3_8_zero`.
 
 ## Section 3.3: statement (iii)₁ (`Ch03/Sec03/Theorem38IIIOne.lean`)
 

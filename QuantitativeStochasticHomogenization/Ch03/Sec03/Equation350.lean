@@ -86,7 +86,7 @@ theorem equation_3_50 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0
 
 /-- **The implication (3.48) above the random scale**: for almost every coefficient field, every
 `k` and every scale `r₀ ≥ X` large enough for the constants of (3.50) and of `(ii)_k` (the book's
-`r₀ = H ∨ X_s`) at which `(ii)_k` holds gives `(iii')_k` above `r₀`, for every exponent
+`r₀ = H ∨ X_s`) at which `(i)_k` and `(ii)_k` hold gives `(iii')_k` above `r₀`, for every exponent
 `δ ∈ (0, δ₀]`. The random variable `X` and the exceptional set do not depend on `k`. -/
 theorem implication_348_random (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
     (hsd : s < d) :
@@ -95,10 +95,13 @@ theorem implication_348_random (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ
       (∀ k, 0 < θ k ∧ θ k < 1 / 2 ∧ 0 < C k ∧ 0 ≤ Cg k) ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∃ X : CoefficientField d Λ → ℝ, OsBound P X s CX ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
-        ∀ (k : ℕ) (r₀ C₂ : ℝ), X a ≤ r₀ → 0 ≤ C₂ →
+        ∀ (k : ℕ) (r₀ C₁ C₂ : ℝ), X a ≤ r₀ → 0 ≤ C₁ → 0 ≤ C₂ →
         C k * r₀ ^ (-δ) ≤ 1 / 8 * θ k ^ ((k : ℝ) + 1 - δ / 2) →
         C₂ * r₀ ^ (-δ) * (Real.sqrt ((1 / θ k) ^ d) + 1) ≤ 1 / 2 * θ k ^ ((k : ℝ) + 1 - δ / 2) →
-        C₂ * r₀ ^ (-δ) ≤ 1 / 2 →
+        C₂ * r₀ ^ (-δ) ≤ 1 / 2 → C₁ * r₀ ^ (-δ) ≤ 1 / 2 →
+        (∀ φ ∈ solutionGrowthSpace a k, ∃ p ∈ harmonicPolys (homogenizedMatrix P) k,
+          ∀ s' : ℝ, r₀ ≤ s' → scalarRms volume (ball 0 s') (fun x => φ x - p x) ≤
+            C₁ * s' ^ (-δ) * scalarRms volume (ball 0 s') p) →
         (∀ p ∈ harmonicPolys (homogenizedMatrix P) k, ∃ φ ∈ solutionGrowthSpace a k,
           ∀ s' : ℝ, r₀ ≤ s' → scalarRms volume (ball 0 s') (fun x => φ x - p x) ≤
             C₂ * s' ^ (-δ) * scalarRms volume (ball 0 s') p) →
@@ -118,9 +121,10 @@ theorem implication_348_random (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ
   obtain ⟨X, hXos, hX1, hXae⟩ := h350 P hP
   refine ⟨X, hXos, hX1, ?_⟩
   filter_upwards [hXae] with a ha
-  intro k r₀ C₂ hXr₀ hC₂ hs50 hs2 hs2' Hii
+  intro k r₀ C₁ C₂ hXr₀ hC₁ hC₂ hs50 hs2 hs2' hs1 Hi Hii
   have hr₀ : 0 < r₀ := lt_of_lt_of_le one_pos ((hX1 a).trans hXr₀)
-  exact h348 k a (homogenizedMatrix P) r₀ (θ k) δ (C k) C₂ hr₀ (hθC k).1 (by linarith [(hθC k).2.1])
-    hδ0 (by linarith) hC₂ (fun r hr v hv => ha k r (hXr₀.trans hr) v hv) Hii hs50 hs2 hs2'
+  exact h348 k a (homogenizedMatrix P) r₀ (θ k) δ (C k) C₁ C₂ hr₀ (hθC k).1
+    (by linarith [(hθC k).2.1]) hδ0 (by linarith) hC₁ hC₂
+    (fun r hr v hv => ha k r (hXr₀.trans hr) v hv) Hi Hii hs50 hs2 hs2' hs1
 
 end QSH
