@@ -1758,6 +1758,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   approval of (D.27)/(D.28) withdrawn): (D.27) excludes `(α − ⌊α⌋)·p/(p−1) = 1` and (D.28) excludes `α − ⌊α⌋ = 1/2`, the critical
   exponent at which the zero extension bound behind "localize in (D.22)" (AKM.txt 30094) fails (`H^{1/2}_{00}(B₁) ⊊ H^{1/2}_0(B₁)`);
   the (B.4) norm on `B₁` of the tests is kept; the constant may depend on `|(α − ⌊α⌋)q − 1|`. Restated statements: batch b12, approved by lc-coord 2026-12-09T04:31Z (replaces b8 for (D.27)/(D.28)).
+  Proofs: (D.27) `remarkD6_D27` and (D.28) `remarkD6_D28` without hypothesis; the zero extension bound
+  `[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for tests `h` of `B₁`, `βq > 1`, behind "This allows us to localize in (D.22)" (AKM.txt 30096-30097),
+  formerly the hypothesis `ZeroExtensionBoundGT1` of `remarkD6_D27_of_zeroExtension` and `remarkD6_D28_of_zeroExtension`, is
+  proved (`zeroExtensionBoundGT1`, `AppD/FractionalHardyGT1.lean`, via the fractional Hardy inequality
+  `fractionalSeminorm_rpow_le_of_test_of_one_lt`, `AppD/FractionalHardyChain.lean`, `AppD/FractionalHardyOuter.lean`).
 
 - **Lemma D.4** (`lemmaD4`). The maximal function `maximalFunction f` is the centered maximal
   function over the open Euclidean balls, with values in `[0, ∞]`; it is lower semicontinuous
