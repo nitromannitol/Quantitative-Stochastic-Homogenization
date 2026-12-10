@@ -803,6 +803,376 @@ theorem step3_solution {Λ : ℝ} (hΛ : 1 ≤ Λ) (hUo : IsOpen U) (h0 : (0 : V
   · funext y; ring
   · funext y; rw [Matrix.mulVec_sub]; abel
 
+/-- `Ψ(E_{R/8}) ⊆ B_{R/4} ∩ U` for `2R ≤ ρ` and `H R^γ ≤ 1`. -/
+theorem chartUnflatten_mem_quarter (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H)
+    (hUo : IsOpen U) (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {R : ℝ}
+    (hR : 0 < R) (hRρ : 2 * R ≤ ρ) (hHR : H * R ^ (γ : ℝ) ≤ 1) {y : Vec d}
+    (hy : y ∈ ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i}) :
+    chartUnflatten Q i ψ y ∈ ball (0 : Vec d) (R / 4) ∩ U := by
+  have hH8 : H * (R / 8) ^ (γ : ℝ) ≤ 1 :=
+    le_trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) (by linarith) γ.2)
+      hH0) hHR
+  have := hch.chartUnflatten_mem_of_halfBall hH0 hUo h0 hD (s := R / 8) (by positivity)
+    (by linarith) hH8 hy
+  rwa [show 2 * (R / 8) = R / 4 by ring] at this
+
+theorem volume_halfBall_eighth_le (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H)
+    (hUo : IsOpen U) (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {R : ℝ}
+    (hR : 0 < R) (hRρ : 2 * R ≤ ρ) (hHR : H * R ^ (γ : ℝ) ≤ 1) :
+    volume.real (ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i}) ≤
+      volume.real (ball (0 : Vec d) R ∩ U) := by
+  have hR4ρ : R / 4 ≤ ρ := by linarith
+  have hEO : ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i} ⊆
+      chartUnflatten Q i ψ ⁻¹' ball (0 : Vec d) (R / 4) ∩ {y | 0 < y i} := fun y hy =>
+    ⟨(chartUnflatten_mem_quarter hch hH0 hUo h0 hD hR hRρ hHR hy).1, hy.2⟩
+  have hO4vol := hch.volume_preimage hUo hR4ρ
+  have h1 : volume.real (ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i}) ≤
+      volume.real (chartUnflatten Q i ψ ⁻¹' ball (0 : Vec d) (R / 4) ∩ {y | 0 < y i}) :=
+    measureReal_mono hEO (by rw [hO4vol]; exact Lemma332.volume_ball_inter_ne_top _)
+  rw [measureReal_def (s := chartUnflatten Q i ψ ⁻¹' ball (0 : Vec d) (R / 4) ∩ {y | 0 < y i}),
+    hO4vol, ← measureReal_def] at h1
+  exact h1.trans (measureReal_mono (inter_subset_inter_left _ (ball_zero_subset_ball_zero
+    (by linarith))) (Lemma332.volume_ball_inter_ne_top _))
+
+theorem volume_halfBall_ne_top' (i : Fin d) (s : ℝ) :
+    volume (ball (0 : Vec d) s ∩ {y | 0 < y i}) ≠ ⊤ :=
+  ne_top_of_le_ne_top (volume_ball_ne_top' 0 s) (measure_mono inter_subset_left)
+
+/-- **(3.127) integrated**: `∫_{E_{R/8}} |∇g̃|² ≤ c_Ψ² |B_R ∩ U| h² R^{2γ}` when
+`|∇g| ≤ h R^γ` on `B_R ∩ U`. -/
+theorem bound_Gg (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H)
+    (hUo : IsOpen U) (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {R : ℝ}
+    (hR : 0 < R) (hRρ : 2 * R ≤ ρ) (hHR : H * R ^ (γ : ℝ) ≤ 1) {g : Vec d → ℝ}
+    {h : ℝ}
+    (hgM : ∀ x ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g x) ≤ h * R ^ (γ : ℝ)) :
+    (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+        euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ gradient g (chartUnflatten Q i ψ y))) ≤
+      2 * (1 + d * (H * ε ^ (γ : ℝ)) ^ 2) * volume.real (ball (0 : Vec d) R ∩ U) * h ^ 2 *
+        (R ^ (γ : ℝ)) ^ 2 := by
+  set c := 2 * (1 + d * (H * ε ^ (γ : ℝ)) ^ 2) with hc
+  have hc0 : 0 ≤ c := by positivity
+  have hRγ0 : 0 ≤ R ^ (γ : ℝ) := Real.rpow_nonneg hR.le _
+  have hpt : ∀ y ∈ ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i},
+      |euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ gradient g (chartUnflatten Q i ψ y))| ≤
+        c * h ^ 2 * (R ^ (γ : ℝ)) ^ 2 := fun y hy => by
+    have hΨ := chartUnflatten_mem_quarter hch hH0 hUo h0 hD hR hRρ hHR hy
+    have hρ : chartUnflatten Q i ψ y ∈ ball (0 : Vec d) ρ :=
+      ball_zero_subset_ball_zero (by linarith) hΨ.1
+    have h1 := hch.euclideanNorm_jacobian_transpose_le hH0 hD hρ (gradient g (chartUnflatten Q i ψ y))
+    have h2 := hgM _ ⟨ball_zero_subset_ball_zero (by linarith) hΨ.1, hΨ.2⟩
+    have h3 : euclideanNorm ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ
+        gradient g (chartUnflatten Q i ψ y)) ≤ Real.sqrt c * (h * R ^ (γ : ℝ)) :=
+      h1.trans (mul_le_mul_of_nonneg_left h2 (Real.sqrt_nonneg _))
+    rw [abs_of_nonneg (Lemma332.euclideanSq_nonneg' _), ← sq_euclideanNorm]
+    calc _ ≤ (Real.sqrt c * (h * R ^ (γ : ℝ))) ^ 2 :=
+          pow_le_pow_left₀ (Real.sqrt_nonneg _) h3 2
+      _ = c * h ^ 2 * (R ^ (γ : ℝ)) ^ 2 := by rw [mul_pow, Real.sq_sqrt hc0]; ring
+  refine (setIntegral_le_mul_volume (volume_halfBall_ne_top' i _) hpt).trans ?_
+  have hV := volume_halfBall_eighth_le hch hH0 hUo h0 hD hR hRρ hHR (i := i)
+  calc c * h ^ 2 * (R ^ (γ : ℝ)) ^ 2 * volume.real (ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i})
+      ≤ c * h ^ 2 * (R ^ (γ : ℝ)) ^ 2 * volume.real (ball (0 : Vec d) R ∩ U) :=
+        mul_le_mul_of_nonneg_left hV (by positivity)
+    _ = _ := by ring
+
+/-- **The size of `g̃` integrated**: `∫_{E_{R/8}} g̃² ≤ c_Ψ² |B_R ∩ U| h² R^{2γ} R²/64`. -/
+theorem bound_gt (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H)
+    (hUo : IsOpen U) (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {R : ℝ}
+    (hR : 0 < R) (hRρ : 2 * R ≤ ρ) (hHR : H * R ^ (γ : ℝ) ≤ 1) {g : Vec d → ℝ}
+    (hg : ContDiff ℝ 1 g) (hg00 : g 0 = 0) (hg0 : gradient g 0 = 0) {h : ℝ} (hh : 0 ≤ h)
+    (hgM : ∀ x ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g x) ≤ h * R ^ (γ : ℝ)) :
+    (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i}, g (chartUnflatten Q i ψ y) ^ 2) ≤
+      2 * (1 + d * (H * ε ^ (γ : ℝ)) ^ 2) * volume.real (ball (0 : Vec d) R ∩ U) * h ^ 2 *
+        (R ^ (γ : ℝ)) ^ 2 * R ^ 2 / 64 := by
+  set c := 2 * (1 + d * (H * ε ^ (γ : ℝ)) ^ 2) with hc
+  have hc0 : 0 ≤ c := by positivity
+  have hRγ0 : 0 ≤ R ^ (γ : ℝ) := Real.rpow_nonneg hR.le _
+  have hH8 : H * (R / 8) ^ (γ : ℝ) ≤ 1 :=
+    le_trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) (by linarith) γ.2)
+      hH0) hHR
+  have hpt : ∀ y ∈ ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i},
+      |g (chartUnflatten Q i ψ y) ^ 2| ≤ c * h ^ 2 * (R ^ (γ : ℝ)) ^ 2 * R ^ 2 / 64 := by
+    intro y hy
+    have h1 := hch.abs_comp_le hH0 hUo h0 hD (hg.differentiable one_ne_zero) hg00 hg0
+      (s := R / 8) (M := h * R ^ (γ : ℝ)) (by positivity) (by linarith) hH8 (by positivity)
+      (fun x hx => hgM x ⟨ball_zero_subset_ball_zero (by linarith) hx.1, hx.2⟩) hy
+    have hy0 : euclideanNorm y < R / 8 := by
+      have : euclideanNorm (y - 0) < R / 8 := hy.1
+      rwa [sub_zero] at this
+    have h2 : |g (chartUnflatten Q i ψ y)| ≤ R / 8 * (Real.sqrt c * (h * R ^ (γ : ℝ))) :=
+      h1.trans (mul_le_mul_of_nonneg_right hy0.le (by positivity))
+    rw [abs_pow, ← sq_abs]
+    rw [sq_abs]
+    calc |g (chartUnflatten Q i ψ y)| ^ 2 ≤ (R / 8 * (Real.sqrt c * (h * R ^ (γ : ℝ)))) ^ 2 :=
+          pow_le_pow_left₀ (abs_nonneg _) h2 2
+      _ = c * h ^ 2 * (R ^ (γ : ℝ)) ^ 2 * R ^ 2 / 64 := by
+          rw [mul_pow, mul_pow, Real.sq_sqrt hc0]; ring
+  refine (setIntegral_le_mul_volume (volume_halfBall_ne_top' i _) hpt).trans ?_
+  have hV := volume_halfBall_eighth_le hch hH0 hUo h0 hD hR hRρ hHR (i := i)
+  calc c * h ^ 2 * (R ^ (γ : ℝ)) ^ 2 * R ^ 2 / 64 *
+        volume.real (ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i})
+      ≤ c * h ^ 2 * (R ^ (γ : ℝ)) ^ 2 * R ^ 2 / 64 * volume.real (ball (0 : Vec d) R ∩ U) :=
+        mul_le_mul_of_nonneg_left hV (by positivity)
+    _ = _ := by ring
+
+/-- **The energy of `ũ` on `E_{R/8}`** from the Caccioppoli inequality in the `x` coordinates:
+`∫_{E_{R/8}} |∇ũ|² ≤ c_Ψ² (2 ∫_{B_{R/4} ∩ U} |∇u − ∇g|² + 2 |B_R ∩ U| h²)` (`Ψ` preserves
+volume, `|DΨᵀ| ≤ c_Ψ`, `|∇g| ≤ h R^γ ≤ h` on `B_R ∩ U`). -/
+theorem bound_Gu (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H)
+    (hUo : IsOpen U) (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {R : ℝ}
+    (hR : 0 < R) (hRρ : 2 * R ≤ ρ) (hR1 : R ≤ 1) (hHR : H * R ^ (γ : ℝ) ≤ 1)
+    {g : Vec d → ℝ} (hg : ContDiff ℝ 1 g) {h : ℝ} (hh : 0 ≤ h)
+    (hgM : ∀ x ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g x) ≤ h * R ^ (γ : ℝ))
+    {u : Vec d → ℝ} {G : Vec d → Vec d} (hu : H1 (ball 0 R ∩ U) u G) :
+    (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+        euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ G (chartUnflatten Q i ψ y))) ≤
+      2 * (1 + d * (H * ε ^ (γ : ℝ)) ^ 2) *
+        (2 * (∫ x in ball (0 : Vec d) (R / 4) ∩ U, euclideanSq (G x - gradient g x)) +
+          2 * (volume.real (ball (0 : Vec d) R ∩ U) * h ^ 2)) := by
+  set c := 2 * (1 + d * (H * ε ^ (γ : ℝ)) ^ 2) with hc
+  have hc0 : 0 ≤ c := by positivity
+  have hR4ρ : R / 4 ≤ ρ := by linarith
+  set E := ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i} with hE
+  set B4 := ball (0 : Vec d) (R / 4) ∩ U with hB4
+  set O4 := chartUnflatten Q i ψ ⁻¹' ball (0 : Vec d) (R / 4) ∩ {y | 0 < y i} with hO4
+  have hEO : E ⊆ O4 := fun y hy =>
+    ⟨(chartUnflatten_mem_quarter hch hH0 hUo h0 hD hR hRρ hHR hy).1, hy.2⟩
+  have hB4B1 : B4 ⊆ ball 0 R ∩ U :=
+    inter_subset_inter_left _ (ball_zero_subset_ball_zero (by linarith))
+  have hu4 := hu.mono hB4B1
+  have hGO := hch.memLp_comp_vec hUo hR4ρ hu4.2.1
+  have hGE := hGO.mono_measure (Measure.restrict_mono hEO le_rfl)
+  have hJ : ∀ y ∈ E, ∀ ξ, euclideanNorm ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ ξ) ≤
+      Real.sqrt c * euclideanNorm ξ := fun y hy ξ =>
+    hch.euclideanNorm_jacobian_transpose_le hH0 hD (ball_zero_subset_ball_zero hR4ρ
+      (chartUnflatten_mem_quarter hch hH0 hUo h0 hD hR hRρ hHR hy).1) ξ
+  have huE := (hch.H1_comp_chartUnflatten hH0 hD hUo hR4ρ hu4).mono hEO
+  have h1 := integral_euclideanSq_mulVec_le (isOpen_halfBall i (R / 8)).measurableSet hJ hGE
+    huE.2.1
+  rw [Real.sq_sqrt hc0] at h1
+  have h2 : (∫ y in E, euclideanSq (G (chartUnflatten Q i ψ y))) ≤
+      ∫ y in O4, euclideanSq (G (chartUnflatten Q i ψ y)) :=
+    setIntegral_mono_set (integrable_euclideanSq_of_memLp hGO)
+      (Eventually.of_forall fun _ => Lemma332.euclideanSq_nonneg' _) hEO.eventuallyLE
+  have h3 : (∫ y in O4, euclideanSq (G (chartUnflatten Q i ψ y))) =
+      ∫ x in B4, euclideanSq (G x) :=
+    hch.integral_comp_chartUnflatten hUo hR4ρ (F := fun x => euclideanSq (G x))
+      (integrable_euclideanSq_of_memLp hu4.2.1).aestronglyMeasurable
+  have hgB4 : ∀ x ∈ B4, euclideanNorm (gradient g x) ≤ h := fun x hx =>
+    (hgM x (hB4B1 hx)).trans (mul_le_of_le_one_right hh (Real.rpow_le_one hR.le hR1 γ.2))
+  have hg4 : H1 B4 g (gradient g) := Lemma332.h1_of_contDiff ((isOpen_ball_vitali 0 _).inter hUo)
+    ((isBounded_ball 0 _).subset inter_subset_left) hg hgB4
+  have h4 : (∫ x in B4, euclideanSq (G x)) ≤
+      2 * (∫ x in B4, euclideanSq (G x - gradient g x)) + 2 * (∫ x in B4, euclideanSq (gradient g x)) :=
+    setIntegral_le_two_add (integrable_euclideanSq_of_memLp hu4.2.1)
+      (integrable_euclideanSq_of_memLp (hu4.2.1.sub hg4.2.1))
+      (integrable_euclideanSq_of_memLp hg4.2.1) fun x => by
+        have := euclideanSq_add_le_two (G x - gradient g x) (gradient g x)
+        rwa [sub_add_cancel] at this
+  have h5 : (∫ x in B4, euclideanSq (gradient g x)) ≤ volume.real (ball (0 : Vec d) R ∩ U) * h ^ 2 := by
+    refine (setIntegral_le_mul_volume (Lemma332.volume_ball_inter_ne_top _)
+      (M := h ^ 2) fun x hx => ?_).trans ?_
+    · rw [abs_of_nonneg (Lemma332.euclideanSq_nonneg' _), ← sq_euclideanNorm]
+      exact pow_le_pow_left₀ (euclideanNorm_nonneg _) (hgB4 x hx) 2
+    · rw [mul_comm]
+      exact mul_le_mul_of_nonneg_right (measureReal_mono hB4B1
+        (Lemma332.volume_ball_inter_ne_top _)) (sq_nonneg _)
+  calc _ ≤ c * ∫ y in E, euclideanSq (G (chartUnflatten Q i ψ y)) := h1
+    _ ≤ c * ∫ x in B4, euclideanSq (G x) := by rw [← h3]; exact mul_le_mul_of_nonneg_left h2 hc0
+    _ ≤ _ := by
+        refine mul_le_mul_of_nonneg_left (h4.trans ?_) hc0
+        linarith
+
+/-- The size of `dδ` in (3.126): `dδ ≤ κ R^γ` with `κ = d · 2d²Λ(1 + d)dH`. -/
+theorem delta_scalar {D δ Λ H Rγ Y : ℝ} (hD0 : 0 ≤ D) (hΛ : 1 ≤ Λ) (hH0 : 0 ≤ H)
+    (hRγ0 : 0 ≤ Rγ) (hHR : H * Rγ ≤ 1)
+    (hδ : δ = 2 * D ^ 2 * Λ * (1 + D * (H * Rγ)) * (D * (H * Rγ))) (hdδ : D * δ ≤ 1 / 2)
+    (hY : 0 ≤ Y) :
+    4 * (D * δ) ^ 2 ≤ 4 * (D * (2 * D ^ 2 * Λ * (1 + D) * (D * H))) ^ 2 * Rγ ^ 2 ∧
+      (4 * (D * δ) ^ 2 + 2) * Y ≤ 3 * Y := by
+  have hHRγ0 : 0 ≤ H * Rγ := mul_nonneg hH0 hRγ0
+  have hδ0 : 0 ≤ δ := by rw [hδ]; positivity
+  have hdδ0 : 0 ≤ D * δ := mul_nonneg hD0 hδ0
+  constructor
+  · have hle : D * δ ≤ D * (2 * D ^ 2 * Λ * (1 + D) * (D * H)) * Rγ := by
+      rw [hδ]
+      have h1' : 1 + D * (H * Rγ) ≤ 1 + D := by
+        have := mul_le_mul_of_nonneg_left hHR hD0
+        linarith
+      calc D * (2 * D ^ 2 * Λ * (1 + D * (H * Rγ)) * (D * (H * Rγ)))
+          ≤ D * (2 * D ^ 2 * Λ * (1 + D) * (D * (H * Rγ))) := by gcongr
+        _ = _ := by ring
+    calc 4 * (D * δ) ^ 2 ≤ 4 * (D * (2 * D ^ 2 * Λ * (1 + D) * (D * H)) * Rγ) ^ 2 := by gcongr
+      _ = _ := by ring
+  · have : 4 * (D * δ) ^ 2 ≤ 1 := by nlinarith
+    nlinarith
+
+/-- **Poincaré's inequality for `w̃ − ũ + g̃ ∈ H¹₀`** (AKM (3.132)), split as
+`w̃ − ũ = (w̃ − ũ + g̃) − g̃`. -/
+theorem step3_poincare [NeZero d] {E : Set (Vec d)} {R : ℝ} (hR : 0 < R)
+    (hcube : E ⊆ cube 0 R) {w ut gt : Vec d → ℝ} {Gw Gu Gg : Vec d → Vec d} (hw : H1 E w Gw)
+    (hu : H1 E ut Gu) (hg : H1 E gt Gg)
+    (hz : H01 E (fun y => w y - ut y + gt y) (fun y => Gw y - Gu y + Gg y)) :
+    (∫ y in E, (w y - ut y) ^ 2) ≤
+      2 * (testPoincareConstant d * R ^ 2 * (2 * (∫ y in E, euclideanSq (Gw y - Gu y)) +
+        2 * (∫ y in E, euclideanSq (Gg y)))) + 2 * (∫ y in E, gt y ^ 2) := by
+  have h5a := setIntegral_sq_le_of_H01 (0 : Vec d) hR hcube hz
+  have h5b : (∫ y in E, euclideanSq (Gw y - Gu y + Gg y)) ≤
+      2 * (∫ y in E, euclideanSq (Gw y - Gu y)) + 2 * (∫ y in E, euclideanSq (Gg y)) :=
+    setIntegral_le_two_add (integrable_euclideanSq_of_memLp hz.2.1)
+      (integrable_euclideanSq_of_memLp (hw.2.1.sub hu.2.1))
+      (integrable_euclideanSq_of_memLp hg.2.1) fun y => euclideanSq_add_le_two _ _
+  have h5 := h5a.trans (mul_le_mul_of_nonneg_left h5b
+    (mul_nonneg (testPoincareConstant_nonneg d) (sq_nonneg R)))
+  have h7 : (∫ y in E, (w y - ut y) ^ 2) ≤
+      2 * (∫ y in E, (w y - ut y + gt y) ^ 2) + 2 * (∫ y in E, gt y ^ 2) :=
+    setIntegral_le_two_add (hw.1.sub hu.1).integrable_sq hz.1.integrable_sq
+      hg.1.integrable_sq fun y => by nlinarith [sq_nonneg (w y - ut y + 2 * gt y)]
+  linarith
+
+/-- **Step 3 of the proof of Lemma 3.29** (AKM 7564-7636, (3.128)-(3.133)) in a chart ball at
+`0 ∈ ∂U` with `∇ψ(0) = 0`: for `R` below the chart scale, `g` with `g(0) = 0`, `∇g(0) = 0` and
+`|∇g| ≤ h R^γ` on `B_R ∩ U`, and `u` as in (3.118), there is an `ā`-harmonic `w̃ ∈ H¹(E_{R/8})`,
+`ā = Q A Qᵀ`, vanishing on the flat part of `∂E_{R/8}`, with
+`∫_{E_{R/8}} |w̃ − ũ|² ≤ K R^{2γ} (∫_{B_R ∩ U} |u − g|² + |B_R ∩ U| R² h²)`, `ũ = u ∘ Ψ`.
+The Caccioppoli step is done in the `x` coordinates (`integral_caccioppoli`) and transported by
+the volume-preserving `Ψ`; Poincaré's inequality is `setIntegral_sq_le_of_H01` on a cube
+containing `E_{R/8}`. `K` depends on `d`, `Λ` and the chart (`H`, `ε`). -/
+theorem step3 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U)
+    (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hD : fderiv ℝ ψ 0 = 0) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ A : Mat d, Aᵀ = A → HomogenizedMatrixBounds A Λ →
+    ∀ R : ℝ, 0 < R → 2 * R ≤ ρ → R ≤ 1 → H * R ^ (γ : ℝ) ≤ 1 →
+      d * (2 * d ^ 2 * Λ * (1 + d * (H * R ^ (γ : ℝ))) * (d * (H * R ^ (γ : ℝ)))) ≤ 1 / 2 →
+    ∀ p : Vec d, ball p (3 * R / 4 / 8) ⊆ ball 0 (3 * R / 4) ∩ U →
+      (∀ y ∈ ball 0 (3 * R / 4) ∩ U, ∀ w ∈ ball p (3 * R / 4 / 8),
+        segment ℝ w y ⊆ ball 0 (3 * R / 4) ∩ U) →
+    ∀ g : Vec d → ℝ, ContDiff ℝ 1 g → g 0 = 0 → gradient g 0 = 0 →
+    ∀ h : ℝ, 0 ≤ h →
+      (∀ x ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g x) ≤ h * R ^ (γ : ℝ)) →
+    ∀ (u : Vec d → ℝ) (G : Vec d → Vec d), H1 (ball 0 R ∩ U) u G →
+      HasWeakDivergence (ball 0 R ∩ U) (fun x => A.mulVec (G x)) (fun _ => 0) →
+      VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x) (fun x => G x - gradient g x) →
+    ∃ (w : Vec d → ℝ) (Gw : Vec d → Vec d),
+      H1 (ball 0 (R / 8) ∩ {y | 0 < y i}) w Gw ∧
+      HasWeakDivergence (ball 0 (R / 8) ∩ {y | 0 < y i}) (fun y => (Q * A * Qᵀ).mulVec (Gw y))
+        (fun _ => 0) ∧
+      VanishesOnFrontierWithin (ball 0 (R / 8)) {y | 0 < y i} w Gw ∧
+      (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i}, (w y - u (chartUnflatten Q i ψ y)) ^ 2) ≤
+        K * (R ^ (γ : ℝ)) ^ 2 * ((∫ x in ball 0 R ∩ U, (u x - g x) ^ 2) +
+          volume.real (ball (0 : Vec d) R ∩ U) * R ^ 2 * h ^ 2) := by
+  have : NeZero d := ⟨by omega⟩
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 2 * (1 + d * (H * ε ^ (γ : ℝ)) ^ 2) := ⟨_, rfl⟩
+  have hc0 : 0 ≤ c := by rw [hc]; positivity
+  obtain ⟨Kc, hKc⟩ : ∃ Kc : ℝ, Kc = 2 * (256 * caccioppoliTestConstant d +
+    2 * caccioppoliTestConstant d ^ 2 + 16384 * Λ) := ⟨_, rfl⟩
+  have hKc0 : 0 ≤ Kc := by
+    have := caccioppoliTestConstant_nonneg d
+    rw [hKc]; positivity
+  obtain ⟨Cp, hCp⟩ : ∃ Cp : ℝ, Cp = testPoincareConstant d := ⟨_, rfl⟩
+  have hCp0 : 0 ≤ Cp := hCp ▸ testPoincareConstant_nonneg d
+  obtain ⟨Kg, hKg⟩ : ∃ Kg : ℝ, Kg = 3 * (2 * (1 + (Λ + 1 / 2) ^ 2 / (1 / 2) ^ 2)) := ⟨_, rfl⟩
+  have hKg0 : 0 ≤ Kg := by rw [hKg]; positivity
+  obtain ⟨κ, hκ⟩ : ∃ κ : ℝ, κ = d * (2 * d ^ 2 * Λ * (1 + d) * (d * H)) := ⟨_, rfl⟩
+  have hκ0 : 0 ≤ κ := by rw [hκ]; positivity
+  obtain ⟨Dδ, hDδ⟩ : ∃ Dδ : ℝ, Dδ = 4 * κ ^ 2 := ⟨_, rfl⟩
+  have hDδ0 : 0 ≤ Dδ := by rw [hDδ]; positivity
+  refine ⟨16 * Cp * Dδ * c * Kc +
+    (Cp / 4 * (4 * Dδ * c * Kc * Λ ^ 2 + 2 * Dδ * c + (Kg + 1) * c) + c / 32), by positivity, ?_⟩
+  intro A hAs hA R hR hRρ hR1 hHR hδR p hp hstar g hg hg00 hg0 h hh hgM u G hu hdiv hbc
+  have hRγ0 : 0 ≤ R ^ (γ : ℝ) := Real.rpow_nonneg hR.le _
+  have hRγ1 : R ^ (γ : ℝ) ≤ 1 := Real.rpow_le_one hR.le hR1 γ.2
+  have hP1 : (R ^ (γ : ℝ)) ^ 2 ≤ 1 := pow_le_one₀ hRγ0 hRγ1
+  have hR4ρ : R / 4 ≤ ρ := by linarith
+  have hHRγ0 : 0 ≤ H * R ^ (γ : ℝ) := mul_nonneg hH0 hRγ0
+  obtain ⟨δ, hδ⟩ : ∃ δ : ℝ,
+    δ = 2 * d ^ 2 * Λ * (1 + d * (H * R ^ (γ : ℝ))) * (d * (H * R ^ (γ : ℝ))) := ⟨_, rfl⟩
+  have hδ0 : 0 ≤ δ := by rw [hδ]; positivity
+  have hδ4 : 2 * d ^ 2 * Λ * (1 + d * (H * (R / 4) ^ (γ : ℝ))) * (d * (H * (R / 4) ^ (γ : ℝ))) ≤
+      δ := by
+    have h1 : H * (R / 4) ^ (γ : ℝ) ≤ H * R ^ (γ : ℝ) :=
+      mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) (by linarith) γ.2) hH0
+    have h0' : 0 ≤ H * (R / 4) ^ (γ : ℝ) := by positivity
+    rw [hδ]
+    gcongr
+  have hdδ : (d : ℝ) * δ ≤ 1 / 2 := by rw [hδ]; exact hδR
+  have hB4B1 : ball (0 : Vec d) (R / 4) ∩ U ⊆ ball 0 R ∩ U :=
+    inter_subset_inter_left _ (ball_zero_subset_ball_zero (by linarith))
+  obtain ⟨w, Gw, hw, hwdiv, hv, hz, hen⟩ := step3_solution hΛ hUo h0 hch hH0 hD hAs hA hR hRρ
+    hHR hδ0 hδ4 hdδ hg (S := h * R ^ (γ : ℝ)) (fun x hx => hgM x (hB4B1 hx)) hu hdiv hbc
+  refine ⟨w, Gw, hw, hwdiv, hv, ?_⟩
+  -- the flattened data again
+  have hEO : ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i} ⊆
+      chartUnflatten Q i ψ ⁻¹' ball (0 : Vec d) (R / 4) ∩ {y | 0 < y i} := fun y hy =>
+    ⟨(chartUnflatten_mem_quarter hch hH0 hUo h0 hD hR hRρ hHR hy).1, hy.2⟩
+  have hu4 := hu.mono hB4B1
+  have huE := (hch.H1_comp_chartUnflatten hH0 hD hUo hR4ρ hu4).mono hEO
+  have hgS : ∀ x ∈ ball (0 : Vec d) (R / 4) ∩ U, euclideanNorm (gradient g x) ≤ h * R ^ (γ : ℝ) :=
+    fun x hx => hgM x (hB4B1 hx)
+  have hg4 : H1 (ball (0 : Vec d) (R / 4) ∩ U) g (gradient g) :=
+    Lemma332.h1_of_contDiff ((isOpen_ball_vitali 0 _).inter hUo)
+      ((isBounded_ball 0 _).subset inter_subset_left) hg hgS
+  have hgE := (hch.H1_comp_chartUnflatten hH0 hD hUo hR4ρ hg4).mono hEO
+  -- (3.127) and the Caccioppoli inequality
+  have h1 := bound_Gg hch hH0 hUo h0 hD hR hRρ hHR hgM (i := i)
+  rw [← hc] at h1
+  have hW0 : volume (ball (0 : Vec d) (R / 4) ∩ U) ≠ 0 := by
+    rw [← hch.volume_preimage hUo hR4ρ]
+    exact fun h0' => volume_halfBall_ne_zero i (by positivity : (0 : ℝ) < R / 8)
+      (measure_mono_null hEO h0')
+  have h2 := integral_caccioppoli (by omega) hΛ hUo hUb hAs hA hR hp hstar hu hdiv hg hbc hW0
+    (M := h * R ^ (γ : ℝ)) (by positivity)
+    (fun x hx => hgM x ⟨ball_zero_subset_ball_zero (by linarith) hx.1, hx.2⟩)
+  rw [← hKc] at h2
+  have h2' : (∫ x in ball (0 : Vec d) (R / 4) ∩ U, euclideanSq (G x - gradient g x)) ≤
+      2 * Kc * (16 / R ^ 2 * (∫ x in ball (0 : Vec d) R ∩ U, (u x - g x) ^ 2) +
+        volume.real (ball (0 : Vec d) R ∩ U) * (Λ ^ 2 * h ^ 2)) := by
+    refine h2.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl
+      (mul_le_mul_of_nonneg_left ?_ measureReal_nonneg)) (by positivity))
+    rw [mul_pow, mul_pow]
+    have : 0 ≤ Λ ^ 2 * h ^ 2 := by positivity
+    nlinarith
+  have h3 := bound_Gu hch hH0 hUo h0 hD hR hRρ hR1 hHR hg hh hgM hu (i := i)
+  rw [← hc] at h3
+  have h6 := bound_gt hch hH0 hUo h0 hD hR hRρ hHR hg hg00 hg0 hh hgM (i := i)
+  rw [← hc] at h6
+  -- (3.129), (3.131)
+  have hGu0 : 0 ≤ ∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+      euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ G (chartUnflatten Q i ψ y)) :=
+    integral_nonneg fun _ => Lemma332.euclideanSq_nonneg' _
+  have hGg0 : 0 ≤ ∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+      euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ gradient g (chartUnflatten Q i ψ y)) :=
+    integral_nonneg fun _ => Lemma332.euclideanSq_nonneg' _
+  obtain ⟨hdδ2', hKg''⟩ := delta_scalar (D := (d : ℝ)) (Nat.cast_nonneg d) hΛ hH0 hRγ0 hHR hδ
+    hdδ (Y := 2 * (1 + (Λ + 1 / 2) ^ 2 / (1 / 2) ^ 2)) (by positivity)
+  have hdδ2 : 4 * (d * δ) ^ 2 ≤ Dδ * (R ^ (γ : ℝ)) ^ 2 := by rw [hDδ, hκ]; exact hdδ2'
+  have hKg' : (4 * (d * δ) ^ 2 + 2) * (2 * (1 + (Λ + 1 / 2) ^ 2 / (1 / 2) ^ 2)) ≤ Kg := by
+    rw [hKg]; exact hKg''
+  have h4 : (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+      euclideanSq (Gw y - (chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ G (chartUnflatten Q i ψ y))) ≤
+      Dδ * (R ^ (γ : ℝ)) ^ 2 * (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+        euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ G (chartUnflatten Q i ψ y))) +
+      Kg * (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+        euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ gradient g (chartUnflatten Q i ψ y))) :=
+    hen.trans (add_le_add (mul_le_mul_of_nonneg_right hdδ2 hGu0)
+      (mul_le_mul_of_nonneg_right hKg' hGg0))
+  -- Poincaré's inequality
+  have hcube : ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i} ⊆ cube 0 (R / 4) := fun y hy k => by
+    have hy0 : euclideanNorm y < R / 8 := by
+      have : euclideanNorm (y - 0) < R / 8 := hy.1
+      rwa [sub_zero] at this
+    rw [Pi.zero_apply, sub_zero]
+    have := abs_apply_le_euclideanNorm y k
+    linarith
+  have h57 := step3_poincare (by positivity) hcube hw huE hgE hz
+  rw [← hCp] at h57
+  exact step3_arith (Wz := (Cp * (R / 4) ^ 2 * (2 * (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+        euclideanSq (Gw y - (chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ G (chartUnflatten Q i ψ y))) +
+      2 * (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+        euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ gradient g (chartUnflatten Q i ψ y))))))
+    hR hc0 hKc0 hDδ0 hKg0 hCp0 (sq_nonneg _)
+    (integral_nonneg fun _ => sq_nonneg _) measureReal_nonneg (sq_nonneg h) h1 h2' h3 h4 le_rfl h6
+    h57
+
 end Chart
 
 end Lemma329
