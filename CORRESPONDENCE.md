@@ -1123,13 +1123,21 @@ Proofs so far:
   the general case `α < 1 − d(1/2 − 1/p)`, `p ≥ 2` (`exists_eLpNorm_add_sobolevSeminorm_le`): the translation estimate
   `‖g(·+h) − g‖_{L²} ≤ |h| ‖∇g‖_{L²}`, Sobolev (Theorem B.8, `k = 1`) on the ball, and Hölder interpolation in the `h` integral. With
   Propositions B.18 and B.14 it gives the regularity (6.78) of the dual problem (applied to `Ψ` and to each `∂_kΨ`).
-- **Step 2 of Proposition 6.19** (`weighted_caccioppoli_infDist`, `weighted_caccioppoli_rescaled`,
-  `Ch06/Sec04/WeightedCaccioppoli.lean`): `∫_U |∇v|² dist(·, Uᶜ)² ≤ C(d, Λ) ∫_U v²` for every `v ∈ H¹(U)` with
-  `∇·(a∇v) = 0` weakly in `U`, and the form with the weight `ε ∨ dist(·, Uᶜ)` and the extra term `ε² ∫_U |∇v|²`. The book's
-  ingredients: the Caccioppoli inequality on the balls `B_{m/4}(c) ⊆ B_{m/2}(c)`, `m = dist(c, Uᶜ)`, summed with bounded
-  overlap. The covering of the shells `U_{2r} \ U_{4r}` by balls and the dyadic sum over `r` are replaced by the average of
-  these inequalities over all centres `c` with the weight `m(c)^{-d}` (Tonelli); the two volume bounds of that average play
-  the role of the overlap count. The constant does not depend on `diam U` or on `ε`.
+- **Step 2 of Proposition 6.19** (`weighted_caccioppoli_shell`, `weighted_caccioppoli_interior`,
+  `weighted_caccioppoli_rescaled`, `Ch06/Sec04/WeightedCaccioppoli.lean`; `eLpNorm_boundaryWeight_mul_le`,
+  `Ch06/Sec04/Proposition619.lean`), as printed (AKM 17017-17054), reworked by card rw31 after the route audit ra09
+  (re-sort: the earlier Lean averaged the Caccioppoli inequality over all centres, Tonelli, in place of the covering). For
+  `r > 0`: the Caccioppoli inequality on `B_{r/2}(x) ⊆ B_r(x)` at centres `x ∈ U_{2r} \ U_{4r}` (`boundaryShell U (2r) (4r)`),
+  and a covering of `U_{2r} \ U_{4r}` by balls `B_{r/2}(x)` with centres in `U_{2r} \ U_{4r}`, give
+  `∫_{U_{2r} \ U_{4r}} |∇v|² dist(·, Uᶜ)² ≤ C ∫_{U_r \ U_{5r}} v²`. The covering takes one centre in each cube of the lattice
+  of mesh `r/(2(d + 1))` that meets the shell; the balls `B_r(x)` then overlap at most `(4d + 5)^d` times (the overlap
+  count is stated for the outer balls `B_r(x)`, which is what the sum of the right sides uses; the print states it for the
+  shell). The sum over `r = 2^{-k} diam U ≥ ε/4` (each point in at most three shells `U_r \ U_{5r}`) gives
+  `∫_{U_ε} |∇v|² ρ² ≤ C(d, Λ) ∫_U v²` with `C = 786432 Λ (4d + 5)^d`, and on `U \ U_ε`, `ρ = ε`, so the integral there is at most
+  `ε² ∫_U |∇v|²`, which (6.52) bounds in the proof of Proposition 6.19. Form: `U` bounded and open, `d ≥ 1` (for
+  `dist(x, Uᶜ) ≤ diam U`); the distance is that of the supremum norm and the balls are Euclidean; the Caccioppoli inequality
+  is used at every `r > 0` (the print: `r ∈ [ε, 1]`, while its sum runs over `r ≥ ε/4`; the inequality does not depend on
+  `r`).
 - **Proposition 6.19 with the regularity (6.78) as a hypothesis** (`proposition_6_19_of_dual_regularity`,
   `Ch06/Sec04/Proposition619.lean`): `DualRegularity U Λ C₀` says that for every symmetric `ā` of ellipticity `[1, Λ]` the
   solution `ψ ∈ H¹₀(U)` of `−∇·ā∇ψ = h` has an extension `Ψ` with `‖Ψ‖_{W^{1+3/4, p₁}(ℝ^d)} ≤ C₀ ‖h‖_{L²(U)}`, `p₁ = 8d/(4d−1)`
