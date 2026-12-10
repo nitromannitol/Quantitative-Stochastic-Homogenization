@@ -2885,7 +2885,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   after (9.16) near `s = t` uses the interior Hölder estimate (Proposition E.3 on balls). Filled gap (Minkowski):
   the bound of `∇_y ∫ P̃_r dx'` (AKM.txt 21962-21970) uses (9.19), an `L²` bound on balls, through Minkowski's
   integral inequality (`lintegral_euclideanSq_integral_le`, `Ch09/Sec01/Lemma93Gradient.lean`); the weak
-  gradient of `P̃_r / N` uses the Sobolev quotient rule (`sobolevQuotient_statement`, card cQR, open).
+  gradient of `P̃_r / N` uses the Sobolev quotient rule (`HasWeakGradient.div_of_ge`, `AppB/SobolevQuotient.lean`, card cQR).
 - Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
   random variable" (accepted by lc-coord, 2026-12-08).
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random

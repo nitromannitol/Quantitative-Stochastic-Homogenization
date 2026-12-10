@@ -4,6 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.TestMollification
 import QuantitativeStochasticHomogenization.Ch03.Sec03.FirstOrderLiouvilleReduction
 import QuantitativeStochasticHomogenization.Ch06.Sec03.LayerCutoff
 import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Bump
+import QuantitativeStochasticHomogenization.AppB.SobolevQuotient
 
 /-!
 # Lemma 9.3: the `y`-gradient of `P̃_r`
@@ -79,17 +80,6 @@ theorem hasWeakGradient_preLocalizedGreen (hΛ : 1 ≤ Λ)
   rw [hfun, hgrad]
   exact hasWeakGradient_finset_sum_const_mul _ _ fun k _ =>
     (hG _).mul_smooth (contDiff_shiftedCutoff r k)
-
-/-- **The Sobolev quotient rule** (library input of the proof of Lemma 9.3, the form of card cQR,
-`HasWeakGradient.div_of_ge` in `AppB/SobolevQuotient.lean`, open): if `f, N ∈ W^{1,1}_loc ∩ L^∞` in
-an open `U` and `N ⩾ 1/2`, then `∇(f/N) = ∇f/N − f ∇N/N²` weakly in `U`. Used for the printed
-division `P_r = P̃_r / N` of AKM.txt 21852-21858 (`N(y) = ∫ P̃_r(t, x', y) dx'` is not known to be
-Lipschitz in `y`, so the Lipschitz product rule of the library does not apply). -/
-def sobolevQuotient_statement (d : ℕ) : Prop :=
-  ∀ {U : Set (Vec d)}, IsOpen U → ∀ {f N : Vec d → ℝ} {Df DN : Vec d → Vec d},
-    HasWeakGradient U f Df → HasWeakGradient U N DN →
-    (∃ M : ℝ, ∀ x ∈ U, |f x| ≤ M) → (∃ M : ℝ, ∀ x ∈ U, |N x| ≤ M) → (∀ x ∈ U, 1 / 2 ≤ N x) →
-    HasWeakGradient U (fun x => f x / N x) (fun x => (N x)⁻¹ • Df x - (f x / N x ^ 2) • DN x)
 
 /-! ## Weak derivatives of a parametric integral -/
 
@@ -198,9 +188,10 @@ def localizedGreenGrad (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → V
       normalizerGrad hΛ G DyG r a t y
 
 /-- **The weak gradient of `P_r(t, x, ·)`** (the printed division, AKM.txt 21852-21858), from the
-Sobolev quotient rule (`sobolevQuotient_statement`, card cQR), the weak gradient of `N`, and the
-bounds `|P̃_r| ⩽ M`, `|N| ⩽ M'`, `N ⩾ 1/2` (for `t ⩽ c r²`, from the normalizer estimate). -/
-theorem hasWeakGradient_localizedGreen (hQ : sobolevQuotient_statement d) (hΛ : 1 ≤ Λ)
+Sobolev quotient rule (`HasWeakGradient.div_of_ge`, `AppB/SobolevQuotient.lean`: `N` is not known
+to be Lipschitz in `y`, so the Lipschitz product rule does not apply), the weak gradient of `N`, and
+the bounds `|P̃_r| ⩽ M`, `N ⩾ 1/2` (for `t ⩽ c r²`, from the normalizer estimate). -/
+theorem hasWeakGradient_localizedGreen (hΛ : 1 ≤ Λ)
     (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
     (DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d) {r : ℝ} (hr : r ≠ 0)
     (a : CoefficientField d Λ) (t : ℝ) (x : Vec d)
@@ -212,14 +203,14 @@ theorem hasWeakGradient_localizedGreen (hQ : sobolevQuotient_statement d) (hΛ :
       (fun p : Vec d × Vec d => preLocalizedGreenGrad hΛ G DyG r a t p.2 p.1 i) (K ×ˢ univ)
       (volume.prod volume))
     (hfb : ∃ M : ℝ, ∀ y : Vec d, |preLocalizedGreen hΛ G r a t x y| ≤ M)
-    (hNb : ∃ M : ℝ, ∀ y : Vec d, |∫ x', preLocalizedGreen hΛ G r a t x' y| ≤ M)
     (hN : ∀ y : Vec d, 1 / 2 ≤ ∫ x', preLocalizedGreen hΛ G r a t x' y) :
     HasWeakGradient univ (localizedGreen hΛ G r a t x) (localizedGreenGrad hΛ G DyG r a t x) := by
   obtain ⟨M, hM⟩ := hfb
-  obtain ⟨M', hM'⟩ := hNb
-  have h := hQ isOpen_univ (hasWeakGradient_preLocalizedGreen hΛ G DyG hr a t x fun b => hG b x)
-    (hasWeakGradient_normalizer hΛ G DyG hr a t hG hH hg) ⟨M, fun y _ => hM y⟩
-    ⟨M', fun y _ => hM' y⟩ fun y _ => hN y
+  have h := HasWeakGradient.div_of_ge isOpen_univ
+    (hasWeakGradient_preLocalizedGreen hΛ G DyG hr a t x fun b => hG b x)
+    (fun K _ hK => ⟨M, ae_restrict_of_forall_mem hK.measurableSet fun y _ => hM y⟩)
+    (hasWeakGradient_normalizer hΛ G DyG hr a t hG hH hg) (by norm_num : (0 : ℝ) < 1 / 2)
+    (ae_restrict_of_forall_mem MeasurableSet.univ fun y _ => hN y)
   have hf : localizedGreen hΛ G r a t x = fun y => preLocalizedGreen hΛ G r a t x y /
       ∫ x', preLocalizedGreen hΛ G r a t x' y := by
     funext y; rw [localizedGreen, div_eq_inv_mul]
