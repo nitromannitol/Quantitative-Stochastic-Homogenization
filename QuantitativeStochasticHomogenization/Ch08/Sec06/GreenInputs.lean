@@ -206,14 +206,15 @@ theorem greenInitialValueApprox_sub_green_eq_integral (hd : 0 < d) {A : Mat d}
 /-- **The difference `P̄(s, · - y) - P(s, ·, y)` under a Gaussian** (AKM 20754-20760, with the
 Aronson bound (E.7)): for `α ∈ (0, Λ⁻¹)`,
 `|P̄(s, z - y) - P(s, z, y)| ≤ C s^{-d/2} exp(-α|z - y|²/(4s))`, with `C` depending on `α, d, Λ`
-and the Aronson constant `CA α` only, chosen before the matrix. -/
-theorem exists_abs_homogenizedHeatKernel_sub_green_le {CA : ℝ → ℝ}
-    (hNA : IsNashAronsonBounded Λ P CA) {α : ℝ} (hα : 0 < α) (hαΛ : α < Λ⁻¹) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+and the Aronson constant `CA α` only, chosen before the Green function and the matrix. -/
+theorem exists_abs_homogenizedHeatKernel_sub_green_le {CA : ℝ → ℝ} {α : ℝ} (hα : 0 < α)
+    (hαΛ : α < Λ⁻¹) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ P : ℝ → Vec d → Vec d → ℝ, IsNashAronsonBounded Λ P CA →
+      ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
       ∀ s : ℝ, 0 < s → ∀ z y : Vec d,
         |homogenizedHeatKernel A s (z - y) - P s z y| ≤ C * gaussianDecay α s (z - y) := by
   obtain ⟨C₁, hC₁, h₁⟩ := exists_homogenizedHeatKernel_le_gaussianDecay (d := d) ⟨hα, hαΛ⟩
-  refine ⟨C₁ + max (CA α) 0, add_nonneg hC₁ (le_max_right _ _), fun A hsymm hA s hs z y => ?_⟩
+  refine ⟨C₁ + max (CA α) 0, add_nonneg hC₁ (le_max_right _ _), fun P hNA A hsymm hA s hs z y => ?_⟩
   have hg := (gaussianDecay_pos (α := α) hs (z - y)).le
   obtain ⟨hbar0, hbar⟩ := h₁ A hsymm hA s hs (z - y)
   have hP' : |P s z y| ≤ max (CA α) 0 * gaussianDecay α s (z - y) :=
