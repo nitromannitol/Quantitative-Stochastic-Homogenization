@@ -4063,6 +4063,10 @@ side is $O(L^{-2})$.
   for `u^ε - w^ε` and the bound of `w^ε - u` instead of Lemma 1.13. The energy densities follow from
   Lemma 1.16 with exponent `1` and the energy estimate (Lemma C.8) for `∇u^ε`.
 
+- Status: route deviation, approved erratum E-1.62-delta0 (DEVIATIONS.md): the Meyers exponent of (1.62) is
+  `δ₀(U, d, Λ)` from Theorem C.7 (the print: `δ₀(d, Λ)`, AKM 3083-3086, while C.7 gives `δ(U, d, Λ)`, AKM 29007),
+  so `β(δ, U, d, Λ)` is chosen after `U` (departure (i)); otherwise the printed route.
+
 ## Section 1.5, (1.57), and Section 2.3: Theorem 2.18 (`Ch01/Sec05/TwoScaleDeviationBound.lean`, `Ch02/Sec03/CoarseDeviationRate.lean`, `Ch02/Sec03/Theorem218.lean`)
 
 - (1.57): `QSH.TwoScale.twoScaleDeviation_le`, `E′(ε) ≤ C (3^{-2m} + E(m))` with `m = m(ε)`, for every
@@ -4095,6 +4099,9 @@ side is $O(L^{-2})$.
   gives `r^{-4-d}`, which is smaller for `r < 1`). (2.68) at `(s + d)/2`, the choice
   `r = 3^{-(m+1)α(d-s)/(4(4+d))}` and Lemma A.4 give the random variable (`exists_random_rate`), with
   `β = β₁ α / (4(4 + d))`.
+
+- Status: route deviation, approved erratum E-1.62-delta0 (DEVIATIONS.md): `β(δ, U, d, Λ)` chosen after `U`
+  (departure (i); the print `β(δ, d, Λ)`, AKM 4944, rests on (1.62) with `δ₀(d, Λ)`); otherwise the printed route.
 
 ## Section 3.1: Proposition 3.2 (`Ch03/Sec01/`)
 
