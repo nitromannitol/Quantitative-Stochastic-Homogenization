@@ -1,6 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.CorrectorHeatAverage
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma824Identity
-import QuantitativeStochasticHomogenization.Ch08.Sec06.HomogenizedHeatKernel
+import QuantitativeStochasticHomogenization.Ch08.Sec06.HomogenizedHeatKernelUniform
 
 /-!
 # Section 8.6, Lemma 8.24: the pointwise form of the bound (8.84)
@@ -22,7 +22,8 @@ This file proves:
   chosen before the matrix (uniform over the symmetric `A` with `|ξ|² ≤ ξ·Aξ ≤ Λ|ξ|²`), the form
   in which (8.84) uses it (its constant does not depend on `ā`). The proved display
   `exists_derivatives_homogenizedHeatKernel_weighted_sq_le` chooses `C` after `A`; the uniform
-  form is a hypothesis here.
+  form is `homogenizedKernelWeightedBound`, from
+  `exists_derivatives_homogenizedHeatKernel_weighted_sq_le_uniform`.
 * `homogenizedSlopeTimeDeriv_eq_sum`: `∂ₜ∂_kP̄ = ∑_{i,j} ā_{ij} ∂_i∂_j∂_kP̄` (the derivative of
   the heat equation (8.46) in `x_k`; Filled gap: the print uses `|∂ₜ∇P̄| ≤ C|∇³P̄|` silently), by
   the explicit formulas of `∂ₜ∂_kP̄` and of `∂_i∂_j∂_kP̄`.
@@ -61,6 +62,11 @@ def HomogenizedKernelWeightedBound (d : ℕ) (Λ α : ℝ) : Prop :=
             (coordinateDerivative k (homogenizedHeatKernel A t))) x ^ 2 *
           Real.exp (α * euclideanSq x / (2 * t)) ≤
         C * t ^ (-(d : ℝ)) * Real.exp (-((Λ⁻¹ - α) * euclideanSq x) / (4 * t))
+
+/-- The display on the derivatives of `P̄` holds with `C(α, d, Λ)` uniform in the matrix. -/
+theorem homogenizedKernelWeightedBound {Λ α : ℝ} (hα : α ∈ Ico (0 : ℝ) Λ⁻¹) :
+    HomogenizedKernelWeightedBound d Λ α :=
+  exists_derivatives_homogenizedHeatKernel_weighted_sq_le_uniform hα
 
 /-! ## `∂ₜ∂_kP̄ = ∑_{i,j} ā_{ij} ∂_i∂_j∂_kP̄` -/
 
