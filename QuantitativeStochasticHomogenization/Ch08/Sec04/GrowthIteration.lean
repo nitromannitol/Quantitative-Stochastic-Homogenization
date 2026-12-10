@@ -7,8 +7,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Dimension
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
 replaced by parabolic cylinders (AKM.txt 19812-19815): the proof of (3.47), Steps 1–2
-(AKM.txt 6157-6287), for one coefficient field `a`, following the print (ruling lc-coord 10 Dec:
-route (A)). The printed theorem is `caloric_equation_3_60`.
+(AKM.txt 6157-6287), for one coefficient field `a`, following the print. The printed
+theorem is `caloric_equation_3_60`.
 
 Along the radii `r_j = θ^{-j} r₀`, with
 `E_{k+1}(r) = r^{-(k+1)} inf_{p ∈ Ā_{k+1}} ‖u - p‖_{L̲²(Q_r)}`:
@@ -21,7 +21,7 @@ Along the radii `r_j = θ^{-j} r₀`, with
   (3.57), the split `p_j = π_k p_j + (p_j - π_k p_j)`, the supremum over `j ≥ m`, (3.59), and
   (3.60) after reabsorption.
 
-Parabolic reading (as in ra138 FORM item 2): `∇^{k+1} p` is the part of parabolic weight `k + 1`
+Parabolic reading: `∇^{k+1} p` is the part of parabolic weight `k + 1`
 of `p`, measured by `‖·‖_{L̲²(Q_1)}` (`|∇^{k+1} p| ≃ r^{-(k+1)} ‖(π_{k+1} - π_k) p‖_{L̲²(Q_r)}`, by
 homogeneity), and `π_k p` is the sum of the parts of weight at most `k`. (3.25) is the bound on the
 parts in the parabolic (3.27) (`scalarRms_parabolicPart_le_of_caloric`).
@@ -117,7 +117,11 @@ cylinders). For `u` caloric in `Q_∞` with (3.54) along `r_j = r₀ / θ^j`, th
 `r₀` (`H50`), and `r₀` large ((3.55) and (3.59)), the minimizers `p_j = evalSpaceTime (P j)` in
 `E_{k+1}(r_j)` satisfy (3.56), (3.57), (3.58) and (3.60), where
 `E_{k+1}(r_j) = r_j^{-(k+1)} caloricFlatness A (k+1) u r_j`, `|∇^{k+1} p_j|` is
-`‖(π_{k+1} - π_k) p_j‖_{L̲²(Q_1)}`, and `π_k p_j` is the sum of the parts of weight at most `k`. -/
+`‖(π_{k+1} - π_k) p_j‖_{L̲²(Q_1)}`, and `π_k p_j` is the sum of the parts of weight at most `k`.
+
+The norm in the middle term of Step 2 is read on `Q_{r_j}` (the printed `B_{r_{j+1}}`,
+AKM 6221-6223, is a misprint: with it the second inequality would need `‖u - p_j‖` outside
+`B_{r_j}`). -/
 theorem caloric_equation_3_60 (d : ℕ) {Λ' : ℝ} (hΛ' : 1 ≤ Λ') (k : ℕ) :
     ∃ Cp : ℝ, 0 ≤ Cp ∧ ∀ {Λ : ℝ} (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
       HomogenizedMatrixBounds A Λ' → ∀ (θ C₅ δ r₀ : ℝ), 0 < θ → θ < 1 → 0 ≤ C₅ → 0 < δ →

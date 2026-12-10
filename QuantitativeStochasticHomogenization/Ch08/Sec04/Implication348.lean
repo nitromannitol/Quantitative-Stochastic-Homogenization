@@ -8,7 +8,7 @@ Armstrong–Kuusi–Mourrat, Section 8.4: "The proof of Theorem 8.12 is almost t
 Theorem 3.8. With Lemma 8.11 in hand, we just needs to replace balls by parabolic cylinders in the
 argument" (AKM.txt 19812-19815). This file is the proof of (3.48) (AKM.txt 6518-6618: "(i)_k and
 (ii)_k imply (iii')_k") with balls replaced by the cylinders `Q_r`, for one coefficient field `a`,
-following the print (ruling lc-coord 10 Dec: route (A)). The printed theorem is
+following the print. The printed theorem is
 `caloric_implication_348`.
 
 * The corrections (AKM 6528-6566): the near-minimizer in `Ā_k` of the parabolic (3.50) at the
@@ -20,7 +20,7 @@ following the print (ruling lc-coord 10 Dec: route (A)). The printed theorem is
   near-minimizers `φ_r`, the growth of `A_k(Q_∞)` from `(i)_k` and the parabolic (3.27)
   (`caloricGrowthSpace_growth`), the dyadic sum, and `φ := φ_{r₀}`.
 
-Difference of form (ra138 FORM item 1): the radii are `θ^j R`, counted from `R` downward, in place
+Difference of form: the radii are `θ^j R`, counted from `R` downward, in place
 of `r_j = θ^{-j} r₀` counted from `r₀` upward; the steps are the same. The earlier version of this
 file (commit `36f10a9d`) took `φ` as the sum of all the corrections, with their growth from `(ii)_k`
 and a dilation argument; it is replaced by the printed one and no longer exists.
