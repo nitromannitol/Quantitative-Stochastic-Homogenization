@@ -3026,6 +3026,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - FILL: the derivative bounds on `P̄` (not written in the book) are the direct computation on the Gaussian, with the constant
   depending only on `(α, d, Λ)`, including the third spatial derivatives of `P̄` that `∇²Q` contains. Route audit ra-c42 PASS.
 
+## Section 9.2: the estimate (9.66) from Lemma 9.14 (`Ch09/Sec02/Estimate966Of.lean`)
+
+- `QSH.estimate_9_66_of_lemma_9_14 : lemma_9_14_statement → estimate_9_66_statement` (AKM.txt 23146-23164): printed step
+  proved; inputs open (Lemma 9.14). The printed step: `P̄ − Q = m(t, y)·∇P̄(t, x − y)` (9.57) and, for `t ≥ 1`, the bound
+  (9.65) on `|m|` times the Gaussian bound of `∇P̄`. `QSH.estimates_9_66_9_70_of_lemma_9_14` gives (9.66) and (9.70) together.
+- FILL: the Gaussian bound `|∇P̄(t, z)| ≤ Kt^{−1/2−d/2}exp(−α|z|²/(4t))`, `K = K(α, d, Λ)` (direct computation, the helpers of
+  `Estimates966970Of.lean` in `QSH.Estimate970`).
+- FILL: (9.65) is stated for `t ≥ 1` while (9.66) is for every `t > 0`; for `t < 1` the deterministic (9.63) `|m| ≤ Ct^{1/2}`
+  is used, with `t^{1/2} ≤ 2 dimLog d (1 + t)` (for `d = 2`, `t ≤ 4 log(1 + t)` on `(0, 1]`), a deterministic bound being
+  `O_σ` (`osBound_of_le_const`).
+- FILL: the measurability in `a` of `m(t, y)`, from `IsGreenFamily.measurable_green`.
+
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
 - `QSH.lemma_E_6`: for `0 < p < q < r ≤ ∞` (exponents in `ℝ≥0∞`) and `A, a > 0` there is
