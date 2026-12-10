@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma416
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma416Steps
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientEstimatesLiouville
-import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Gradient
+import QuantitativeStochasticHomogenization.Ch04.Sec03.AEOsBoundSum
 import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevLinearEstimates
 
 /-!
