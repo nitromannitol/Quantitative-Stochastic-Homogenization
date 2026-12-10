@@ -4454,4 +4454,5 @@ side is $O(L^{-2})$.
   `tendstoInMeasure_of_centeredOsBound_526`). Toward step 10 for the trimmed blocks: `iIndepFun_trimmedCombo526`
   (independence), `isNearGaussian_mul_comboIntegral_526` (scaling of a block of Remark 5.31),
   `centeredOsBound_tsum_sub_sum_526` (the tails of a series of Lemma A.12 are `𝒪_s`-small, the hypothesis of
-  `isNearGaussian_tsum_526`; fill).
+  `isNearGaussian_tsum_526`; fill), `exists_centeredOsBound_mul_comboIntegral_526` (Lemma 5.29 (i) and A.9 for a
+  block); step 10 for the trimmed blocks at one scale, `isNearGaussian_tsum_trimmedCombo526`.

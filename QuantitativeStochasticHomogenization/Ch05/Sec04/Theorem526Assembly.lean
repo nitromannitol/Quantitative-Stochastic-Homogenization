@@ -28,7 +28,9 @@ assembly:
   `t(r)`, `t₁(r)`, `L(r)`, `w(r)` satisfying the hypotheses of (5.124) and (5.125);
 * toward step 10 for the trimmed blocks: their independence (`iIndepFun_trimmedCombo526`), the
   scaling of a block of Remark 5.31 (`isNearGaussian_mul_comboIntegral_526`) and the smallness of
-  the tails of a series of Lemma A.12 (`centeredOsBound_tsum_sub_sum_526`).
+  the tails of a series of Lemma A.12 (`centeredOsBound_tsum_sub_sum_526`), the centered bound of
+  a block (`exists_centeredOsBound_mul_comboIntegral_526`), and step 10 for the trimmed blocks at
+  one scale (`isNearGaussian_tsum_trimmedCombo526`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -651,6 +653,132 @@ theorem isNearGaussian_mul_comboIntegral_526 (P : Measure (CoefficientField d Λ
       _ = _ := by ring
   rw [e]
   exact h.const_mul _
+
+/-- **A block of step 9 (c) is centered `𝒪_s`** (Lemma 5.29 (i) for the combination,
+`exists_osBound_abs_comboIntegral_cube`, and Lemma A.9): for coefficients `|c_b| ≤ m`, `m > 0`,
+and `A > 0`, `A ∫_{□_R(z)}` of the combination is `𝒪_s(C A m R^{d/2})` (centered), with `C`
+depending on the number `n` of points only through the factor `n + 1`. -/
+theorem exists_centeredOsBound_mul_comboIntegral_526 {s η C' : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η) (hc : LocalizationConstants d δ γ α σ θ C₀ C') :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ W : LocalizedFamily d Λ δ γ α σ θ C₀, IsLocalization P s δ γ α σ θ C₀ C' W →
+      ∀ {n : ℕ} (c : Fin n → ℝ) (p q : Fin n → Vec d) {m : ℝ}, 0 < m → (∀ b, |c b| ≤ m) →
+      (∀ b, euclideanNorm (p b) < 1) → (∀ b, euclideanNorm (q b) < 1) →
+      ∀ R t A : ℝ, 1 ≤ R → 2 ≤ t → R ^ η ≤ t → t ≤ R → 0 < A → ∀ z : Vec d,
+      CenteredOsBound P (fun a => A * comboIntegral P W t c p q (cube z R) a) s
+        (A * m * R ^ ((d : ℝ) / 2) * ((n + 1) * C)) := by
+  obtain ⟨Cb, hCb, hB⟩ := exists_osBound_abs_comboIntegral_cube hd hΛ hw hc
+  obtain ⟨C9, hC9, hA9⟩ := exists_centeredOsBound_of_osBound_abs hw.1 hw.2.1.le
+  refine ⟨C9 * Cb, by positivity, ?_⟩
+  intro P hP W hW n c p q m hm hcm hp hq R t A hR ht ht1 ht2 hA z
+  have := hP.1
+  obtain ⟨-, -, -, hσc, -, hθc, -, hC₀c, -⟩ := hc
+  have hΛ0 : 0 ≤ Λ := by linarith
+  have hR0 : 0 < R := by linarith
+  have hc1 : ∀ b, |m⁻¹ * c b| ≤ 1 := fun b => by
+    rw [abs_mul, abs_of_pos (inv_pos.2 hm), inv_mul_le_iff₀ hm, mul_one]
+    exact hcm b
+  set X : CoefficientField d Λ → ℝ := fun a =>
+    R ^ (-(d : ℝ) / 2) * comboIntegral P W t (fun b => m⁻¹ * c b) p q (cube z R) a with hXdef
+  have hXm : Measurable X :=
+    (measurable_comboIntegral hΛ0 hσc hθc hC₀c W P t _ p q (measurableSet_cube z R)).const_mul _
+  have hX0 : ∫ a, X a ∂P = 0 := by
+    rw [integral_const_mul, integral_comboIntegral hΛ0 hσc hθc hC₀c W P t _ p q
+      (measurableSet_cube z R) (volume_cube_lt_top z R), mul_zero]
+  have hXc := hA9 P X _ hXm (hB P hP W hW _ p q hc1 hp hq R t hR ht ht1 ht2 z) hX0
+  have hpos : 0 < A * m * R ^ ((d : ℝ) / 2) := by
+    have := Real.rpow_pos_of_pos hR0 ((d : ℝ) / 2)
+    positivity
+  have h2 := hXc.const_mul hpos
+  have hRR : R ^ ((d : ℝ) / 2) * R ^ (-(d : ℝ) / 2) = 1 := by
+    rw [← Real.rpow_add hR0]
+    have e : (d : ℝ) / 2 + -(d : ℝ) / 2 = 0 := by ring
+    rw [e, Real.rpow_zero]
+  have e : (fun a => A * m * R ^ ((d : ℝ) / 2) * X a) =
+      fun a => A * comboIntegral P W t c p q (cube z R) a := by
+    funext a
+    simp only [hXdef]
+    rw [comboIntegral_const_mul_526]
+    calc A * m * R ^ ((d : ℝ) / 2) * (R ^ (-(d : ℝ) / 2) *
+          (m⁻¹ * comboIntegral P W t c p q (cube z R) a))
+        = A * comboIntegral P W t c p q (cube z R) a * (m * m⁻¹) *
+            (R ^ ((d : ℝ) / 2) * R ^ (-(d : ℝ) / 2)) := by ring
+      _ = A * comboIntegral P W t c p q (cube z R) a := by
+          rw [mul_inv_cancel₀ hm.ne', hRR, mul_one, mul_one]
+  rw [e] at h2
+  have e2 : A * m * R ^ ((d : ℝ) / 2) * (C9 * ((n + 1) * Cb)) =
+      A * m * R ^ ((d : ℝ) / 2) * ((n + 1) * (C9 * Cb)) := by ring
+  rwa [e2] at h2
+
+/-- **Step 10 for the trimmed blocks at one scale** ("an immediate generalization of
+Lemma 5.28"): let `Y_k = A ∫_{□̃_k}` of the combination with coefficients `c_k`, `|c_k| ≤ m_k`,
+`Σ m_k² < ∞`, over the cubes `□_L(Lk)` trimmed by `w = trimWidth δ t₁`, with the hypotheses of
+Lemma 5.29 (i) at the side `L - 2w`. If `Σ_k Y_k` converges pathwise and each
+`Y_k = N(v_k, l, c_k')` with `Σ v_k`, `Σ c_k'` finite, then for every `ε > 0`,
+`Σ_k Y_k = N(Σ v_k, l/2, Σ c_k' + ε)`: the blocks are independent
+(`iIndepFun_trimmedCombo526`) and the tails are small (`centeredOsBound_tsum_sub_sum_526`, with
+the per-block bound `exists_centeredOsBound_mul_comboIntegral_526`). -/
+theorem isNearGaussian_tsum_trimmedCombo526 {s η C' : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η) (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {n : ℕ} {p q : Fin n → Vec d} (hp : ∀ b, euclideanNorm (p b) < 1)
+    (hq : ∀ b, euclideanNorm (q b) < 1) {c : LatticeIndex d → Fin n → ℝ}
+    {m : LatticeIndex d → ℝ} (hm : ∀ k, 0 < m k) (hcm : ∀ k b, |c k b| ≤ m k)
+    (hm2 : Summable fun k => m k ^ 2) {L t₁ A : ℝ} (hA : 0 < A)
+    (hL1 : 1 ≤ L - 2 * trimWidth δ t₁) (ht₁ : 2 ≤ t₁)
+    (hLη : (L - 2 * trimWidth δ t₁) ^ η ≤ t₁) (ht₁L : t₁ ≤ L - 2 * trimWidth δ t₁)
+    (hsum : ∀ a, Summable fun k => A * comboIntegral P W t₁ (c k) p q
+      (trimmedCube (L • latticeShift k) L (trimWidth δ t₁)) a)
+    {v c' : LatticeIndex d → ℝ} {l : ℝ} (hl : 0 < l) (hv : ∀ k, 0 ≤ v k) (hc' : ∀ k, 0 ≤ c' k)
+    (hvs : Summable v) (hcs : Summable c')
+    (hN : ∀ k, IsNearGaussian P (fun a => A * comboIntegral P W t₁ (c k) p q
+      (trimmedCube (L • latticeShift k) L (trimWidth δ t₁)) a) (v k) l (c' k))
+    {ε : ℝ} (hε : 0 < ε) :
+    IsNearGaussian P (fun a => ∑' k, A * comboIntegral P W t₁ (c k) p q
+        (trimmedCube (L • latticeShift k) L (trimWidth δ t₁)) a)
+      (∑' k, v k) (l / 2) (∑' k, c' k + ε) := by
+  obtain ⟨C, hC, hB⟩ := exists_centeredOsBound_mul_comboIntegral_526 hd hΛ hw hc
+  obtain ⟨-, -, -, hσc, -, hθc, -, hC₀c, -⟩ := id hc
+  have hΛ0 : 0 ≤ Λ := by linarith
+  set w : ℝ := trimWidth δ t₁ with hwdef
+  set ρ : ℝ := localizationOuterRadius δ t₁ with hρdef
+  have hρ0 : 0 ≤ ρ := Real.rpow_nonneg (by linarith) _
+  have hw0 : w = 2 * ρ + 2 := rfl
+  have hL : 1 ≤ L := by linarith
+  set R : ℝ := L - 2 * w with hRdef
+  set Y : LatticeIndex d → CoefficientField d Λ → ℝ := fun k a =>
+    A * comboIntegral P W t₁ (c k) p q (trimmedCube (L • latticeShift k) L w) a with hYdef
+  set Θ : LatticeIndex d → ℝ := fun k => A * m k * R ^ ((d : ℝ) / 2) * ((n + 1) * C)
+    with hΘdef
+  have hcob : ∀ k, CenteredOsBound P (Y k) s (Θ k) := fun k =>
+    hB P hP W hW (c k) p q (hm k) (hcm k) hp hq R t₁ A hL1 ht₁ hLη ht₁L hA _
+  have hΘsum : Summable fun k => Θ k ^ 2 :=
+    (hm2.mul_left ((A * R ^ ((d : ℝ) / 2) * ((n + 1) * C)) ^ 2)).congr fun k => by
+      simp only [hΘdef]
+      ring
+  have hloc : ∀ k, Measurable[localSigma (euclideanThickening ρ
+      (trimmedCube (L • latticeShift k) L w))] (Y k) := fun k =>
+    (measurable_comboIntegral_localSigma hΛ0 hσc hθc hC₀c W P t₁ (c k) p q
+      (measurableSet_trimmedCube _ _ _)).const_mul _
+  have hUc : ∀ k : LatticeIndex d,
+      ∀ x ∈ euclideanThickening ρ (trimmedCube (L • latticeShift k) L w),
+      ∀ i, |x i - L * k i| < L := by
+    intro k x hx i
+    obtain ⟨y, hy, hxy⟩ := hx
+    have h1 := abs_lt.1 ((abs_apply_le_euclideanNorm (x - y) i).trans_lt hxy)
+    have h2 := abs_lt.1 (hy i)
+    simp only [Pi.sub_apply, Pi.smul_apply, latticeShift, smul_eq_mul] at h1 h2
+    rw [abs_lt]
+    constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+  have hind := iIndepFun_trimmedCombo526 hΛ0 hσc hθc hC₀c W hP (t₁ := t₁) (by linarith)
+    (by linarith : (0 : ℝ) ≤ L) c p q (fun _ => A)
+  have hYm : ∀ k, Measurable (Y k) := fun k =>
+    (measurable_comboIntegral hΛ0 hσc hθc hC₀c W P t₁ (c k) p q
+      (measurableSet_trimmedCube _ _ _)).const_mul _
+  exact isNearGaussian_tsum_526 hw.1 hw.2.1.le hind hYm hl hv hc' hvs hcs hN
+    (fun θ' hθ' => centeredOsBound_tsum_sub_sum_526 hP.hasUnitRange monotone_localSigma hL
+      (fun k => measurableSet_euclideanThickening _ _) hUc hloc hcob hΘsum hsum hθ') hε
 
 end MainSum
 
