@@ -14,7 +14,7 @@ satisfy (5.106): for every `λ₂ > 0` and `c > 0` there is `σ` with
   (`□_{2r}` into `2^d` cubes `□_r`), with the errors `C r^{-ε}`;
 * `exists_blockDecomposition_comboBlock_window`: the decomposition of Step 2 (`□_R`,
   `R ∈ [r₀^γ/2, r₀^γ]`, into `⌊R/r₀⌋^d` cubes of side close to `r₀`), with `γ > 1` chosen as in
-  (5.110);
+  (5.110), and the frames summed by Lemmas A.9 and A.12;
 * `eventually_isNearGaussian_comboBlock`: (5.106), from Step 1
   (`exists_isNearGaussian_comboBlock_stepOne`), the initialization of Step 2
   (`nearGaussianWindow_initialization`) and the induction of Steps 3-4
@@ -120,7 +120,9 @@ theorem exists_blockDecomposition_comboBlock_double {s η : ℝ} (hd : 2 ≤ d) 
 /-- **The decomposition of Step 2**: there is `γ > 1` such that, for `r₀` large and
 `R ∈ [r₀^γ/2, r₀^γ]`, the block of the scale `R` is `m^{-1/2}` times the sum of `m = ⌊R/r₀⌋^d`
 independent blocks, each close to a block of the scale `r₀`, up to errors
-`O_s((n + 1) C r₀^{-ε})`. -/
+`O_s((n + 1) C r₀^{-ε})`. Here `γ = 1 + (1 - η₁(1+δ))/16` depends on `η₁` and `δ` only and
+`γ η₁ (1 + δ) < 1`, as in (5.110); the frame sum is by Lemmas A.9 and A.12 (AKM 14410-14420,
+`exists_blockDecomposition_comboBlock_frameSum`). -/
 theorem exists_blockDecomposition_comboBlock_window {s η : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
     (hw : BlockWindow d s δ γ η) {C' : ℝ} (hc : LocalizationConstants d δ γ α σ θ C₀ C') :
     ∃ C ε γ' R₀ : ℝ, 0 < C ∧ 0 < ε ∧ 1 < γ' ∧ ∀ P : Measure (CoefficientField d Λ),
@@ -141,17 +143,11 @@ theorem exists_blockDecomposition_comboBlock_window {s η : ℝ} (hd : 2 ≤ d) 
     rw [hadef]
     have := mul_lt_mul_of_pos_left (by linarith [hw.2.2.1] : (1 : ℝ) < 1 + δ) hη
     linarith
-  have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  -- the exponents: `γ = 1 + g`, `b = γη`, `β_A = (1 + γa)/2`, `β_B = 1 - g/2`
-  obtain ⟨g, hgdef⟩ : ∃ g, g = (1 - a) / (8 * d) := ⟨_, rfl⟩
-  have h8d : (0 : ℝ) < 8 * d := by linarith
-  have hg0 : 0 < g := by rw [hgdef]; exact div_pos (by linarith) h8d
-  have hgd : g * d = (1 - a) / 8 := by
-    rw [hgdef, div_mul_eq_mul_div, div_eq_div_iff h8d.ne' (by norm_num)]
-    ring
-  have hg16 : g ≤ (1 - a) / 16 := by
-    have := mul_le_mul_of_nonneg_left hd2 hg0.le
-    linarith
+  -- the exponents: `γ = 1 + g` with `g = (1 - η₁(1+δ))/16`, a function of `η₁` and `δ` only, so
+  -- that `γ η₁ (1 + δ) < 1` as in (5.110); `b = γη`, `β_A = (1 + γa)/2`, `β_B = 1 - g/2`
+  obtain ⟨g, hgdef⟩ : ∃ g, g = (1 - a) / 16 := ⟨_, rfl⟩
+  have hg0 : 0 < g := by rw [hgdef]; linarith
+  have hg16 : g ≤ (1 - a) / 16 := hgdef.le
   obtain ⟨x, hxdef⟩ : ∃ x, x = (1 + g) * a := ⟨_, rfl⟩
   have hga : g * a ≤ g := mul_le_of_le_one_right hg0.le ha1.le
   have hx1 : x ≤ a + g := by rw [hxdef]; linarith
@@ -167,15 +163,15 @@ theorem exists_blockDecomposition_comboBlock_window {s η : ℝ} (hd : 2 ≤ d) 
     have := mul_lt_mul_of_pos_left hηa (by linarith : (0 : ℝ) < 1 + g)
     rw [← hxdef] at this
     linarith
-  obtain ⟨K, ε, hK, hε, hD⟩ := exists_blockDecomposition_comboBlock hd hΛ hw hβA0 hβA1 hβB0
-    hβB1 hb hb1 hc
+  obtain ⟨K, ε, hK, hε, hD⟩ := exists_blockDecomposition_comboBlock_frameSum hd hΛ hw hβA0 hβA1
+    hβB0 hβB1 hb hb1 hc
   have hηδ : ∀ β, x ≤ β → (1 + g) * η ≤ β / (1 + δ) := fun β hβ => by
     rw [le_div_iff₀ hδ1, show (1 + g) * η * (1 + δ) = x by rw [hxdef, hadef]; ring]
     exact hβ
   have hAδ := hηδ βA (by rw [hβAdef]; linarith)
   have hBδ := hηδ βB (by rw [hβBdef]; linarith)
-  obtain ⟨e1, he1def⟩ : ∃ e1, e1 = (1 - βA) / 2 - g * d / 2 := ⟨_, rfl⟩
-  have he1 : 0 < e1 := by rw [he1def, hgd, hβAdef]; linarith
+  obtain ⟨e1, he1def⟩ : ∃ e1, e1 = (1 - βA) / 2 := ⟨_, rfl⟩
+  have he1 : 0 < e1 := by rw [he1def, hβAdef]; linarith
   obtain ⟨R₀, hR₀⟩ := eventually_atTop.mp ((eventually_ge_atTop 1).and
     (((tendsto_rpow_atTop hη).eventually_ge_atTop 2).and
     (((tendsto_rpow_atTop hg0).eventually_ge_atTop 4).and
@@ -257,23 +253,12 @@ theorem exists_blockDecomposition_comboBlock_window {s η : ℝ} (hd : 2 ≤ d) 
   have hM := Real.rpow_nonneg hr0.le (-εs)
   have hle : ∀ e, εs ≤ e → r₀ ^ (-e) ≤ r₀ ^ (-εs) := fun e he =>
     Real.rpow_le_rpow_of_exponent_le hr1 (neg_le_neg he)
-  have T1 : Real.sqrt ((N : ℝ) ^ d) * (R / N) ^ (-((1 - βA) / 2)) ≤ r₀ ^ (-εs) := by
-    have hNg : (N : ℝ) ≤ r₀ ^ g := by
-      have : R / r₀ ≤ r₀ ^ g := by
-        rw [div_le_iff₀ hr0, mul_comm, ← hpow]
-        exact hRle
-      linarith
-    have hs : Real.sqrt ((N : ℝ) ^ d) ≤ r₀ ^ (g * d / 2) := by
-      rw [show g * d / 2 = (g * d) * (1 / 2) by ring, Real.rpow_mul hr0.le,
-        Real.rpow_mul_natCast hr0.le, ← Real.sqrt_eq_rpow]
-      exact Real.sqrt_le_sqrt (pow_le_pow_left₀ hN0.le hNg d)
+  have T1 : (R / N) ^ (-((1 - βA) / 2)) ≤ r₀ ^ (-εs) := by
     have hρs : (R / N) ^ (-((1 - βA) / 2)) ≤ r₀ ^ (-((1 - βA) / 2)) :=
       Real.rpow_le_rpow_of_nonpos hr0 hρr (by rw [hβAdef]; linarith)
-    calc Real.sqrt ((N : ℝ) ^ d) * (R / N) ^ (-((1 - βA) / 2))
-        ≤ r₀ ^ (g * d / 2) * r₀ ^ (-((1 - βA) / 2)) :=
-          mul_le_mul hs hρs (Real.rpow_nonneg hρ0.le _) (Real.rpow_nonneg hr0.le _)
-      _ = r₀ ^ (-e1) := by rw [← Real.rpow_add hr0, he1def]; congr 1; ring
-      _ ≤ r₀ ^ (-εs) := hle e1 (by rw [hεsdef]; exact (min_le_left _ _).trans (min_le_left _ _))
+    rw [← he1def] at hρs ⊢
+    exact hρs.trans
+      (hle e1 (by rw [hεsdef]; exact (min_le_left _ _).trans (min_le_left _ _)))
   have T2 : (R / N) ^ (-((1 - βB) / 2)) ≤ r₀ ^ (-εs) :=
     (Real.rpow_le_rpow_of_nonpos hr0 hρr (by rw [hβBdef]; linarith)).trans
       (hle _ (by rw [hεsdef]; exact (min_le_left _ _).trans (min_le_right _ _)))
