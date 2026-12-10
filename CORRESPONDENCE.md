@@ -3913,7 +3913,8 @@ side is $O(L^{-2})$.
   lc-coord 04:55Z).
 - Filled gap: the majorant `X` on the closed Euclidean ball `B̄₈ ⊇ supp χ₄` ("by Proposition 5.14") is a hypothesis of the
   lemma (`|W(f)| ≤ X‖f‖_{W^{α,1}}` for tests supported in `B̄₈`); its passage from the unit-ball majorant of Exercise 5.20 is
-  not done here. The constant depends on `d`, `α` and `ā` (uniformity in `ā`: E-5.21-U, Step 5).
+  not done here. The constant depends on `d`, `α` and `ā`; uniformity in `ā` (E-5.21-U, Step 5): done, by comparison, in
+  `Ch05/Sec02/Proposition521.lean` (`IsGradientGFFLaw.exists_majorant`, `smoothUnitBallGradientGFFMajorant`).
 - Deterministic pieces: `exists_fractionalSeminorm_le_of_lipschitz`, `exists_smoothSobolevOneNorm_le` (the `W^{α,1}` norm by
   the `C^{⌊α⌋+1}` norm on a fixed ball), `exists_abs_heatKernelDeriv_le`, `exists_abs_foldr_cutoffHeat_sub_le` (the `C^N`
   increment of `χΦ(t, · − x)` in `x`).
@@ -4028,6 +4029,14 @@ side is $O(L^{-2})$.
   almost surely and in `L²(P)`, `IsGradientGFFLaw.tendsto_gffLimit`), `IsGradientGFFLaw.gffLimit_smul_add` (linear almost surely),
   `IsGradientGFFLaw.map_gffLimit` (centred Gaussian of variance `∫ P_ā F · Q P_ā F`), `IsGradientGFFLaw.gffLimit_ae_eq` (agrees with
   `∇Ψ(f)` on smooth tests); `IsGradientGFFLaw.memLp_and_integral_sq_le` (`E[∇Ψ(f)²] ≤ |Q| ∫ |f|²`, by (5.47)).
+- **Proposition 5.21, (5.48)**: `Ch05/Sec02/Proposition521.lean`, `smoothUnitBallGradientGFFMajorant`
+  (`SmoothUnitBallGradientGFFMajorant`, the approved statement; done). `P` is the law of `(∇Ψ, X)`: `∇Ψ` the sample of (5.49) for every
+  `Q ≥ 0` (`exists_isGradientGFFLaw_of_posSemidef`, `|Q| > 1` by scaling, `IsGradientGFFLaw.map_smul`), `W = gffLimit`. ROUTE
+  DEVIATION (erratum E-5.21-U): `X = sup_k |∇Ψ(E_k)|` along a countable dense family of the unit ball of `W^{α,1}` (tests supported
+  in `B₁`), and `X ≤ O₂(θ)` for `θ > C₀(|I|^{1/2} + 1)|Q|^{1/2}`, `C₀` that of Exercise 5.20, uniform in `ā`: the covariance of
+  `(∇Ψ(E_k))_{k<n}` (`IsGradientGFFLaw.map_toLp_vecPairing`) is at most that of a white noise of covariance `|Q| I` by (5.47)
+  (`integral_dot_mulVec_gradient_le`), then `lintegral_exp_sq_le_of_covariance_le` (`IsGradientGFFLaw.lintegral_exp_sq_iSup_le`)
+  and `exists_osBound_majorant_of_forall_lintegral_le` (`IsGradientGFFLaw.exists_majorant`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
