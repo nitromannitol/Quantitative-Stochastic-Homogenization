@@ -3961,6 +3961,17 @@ side is $O(L^{-2})$.
   printed `L¹` increment `‖χ[Φ(t, · − y) − Φ(t, · − x)]‖₁ ≤ C t^{−1/2}|x − y|`
   (`exists_integral_euclideanNorm_cutoffHeatVecTest_sub_le`, from `‖∂ₖΦ(t)‖₁ = C t^{−1/2}` and the fundamental theorem
   of calculus on the segment, `exists_integral_abs_euclideanHeatKernel_sub_le`).
+- Proposition 5.21 Step 1, "By Propositions B.13 and D.1, it suffices to show" (AKM 13375-13382), and the same words in
+  Step 3 (AKM 13457-13460): `exists_abs_map_cutoffTest_le_heatTimeIntegral` (`Ch05/Sec02/Proposition521HeatDuality.lean`),
+  for a continuous linear functional `L` on the tests and `f` supported in `{‖z‖ ≤ R}`,
+  `|L(χ f)| ≤ C (∫_0^1 t^{α/2−1} sup_x |L(χΦ(t, · − x))| dt + sup_x |L(χΦ(1, · − x))|) ‖f‖_{W^{α,1}}`, `C = C(d, α)`.
+  Filled gap: (5.52) ⟹ (5.50) "by Propositions B.13 and D.1" (AKM 13375-13382): the first inequality of (D.2) at p = ∞,
+  applied to the heat mollification of G₄ through the endpoint lemma of Proposition 5.14, ε → 0; B.13 is not needed at
+  p = ∞; the boundary term t = 1 is bounded by (5.53) (ruling FILL of lc-chk3 on qa-275f2-form). The proof: `u_ε(x) =
+  L(χΦ(ε, · − x))` is in `L²`; the interchange `map_eq_integral_of_apply_eq_integral` with the test weight `f` and with the
+  Gaussian weight `Φ(s, y − ·)` (semigroup) gives `∫ u_ε f = L(χ(Φ(ε) ∗ f))` and `Φ(s) ∗ u_t = u_{t+s}`; the endpoint lemma
+  `abs_integral_mul_le_heatTimeIntegral_of_norm_le`; then `ε → 0` through the finitely many derivative norms bounding `L`
+  on `𝓓_{B̄₂}` and `|Φ(ε) ∗ φ − φ| ≤ ε sup|Δφ|` (the heat equation). No DEVIATIONS row.
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
