@@ -14,6 +14,18 @@ Contents (first part of this file):
   `(t, x)` is its derivative applied to `(0, e_i)`, resp. `(1, 0)`;
 * `contDiffOn_coordinateDerivative_slice`, `contDiffOn_deriv_slice`: hence partial derivatives of a
   `C^∞` function on an open set are `C^∞` there (jointly continuous, as the class asks).
+
+Second part (step 3 of the setup, for `B_k`):
+* `combFun c H y t z = ∑_l c_l(t) H_l(t, z − y)`, with `H_l` `C^∞` on `(0, ∞) × ℝ^d`: it is `C^∞`
+  in `z` (`contDiff_combFun`), its spatial derivatives are combinations
+  (`coordinateDerivative_combFun`, `gradient_combFun`), it and its gradient are jointly continuous
+  on `[t₀, t₁] × ℝ^d`, `t₀ > 0`, for continuous `c_l` (`continuousOn_combFun`,
+  `continuousOn_gradient_combFun`), and its time derivative is a combination
+  (`hasDerivAt_combFun_time`);
+* `Q = P̄ − ∑_j m_j ∂_jP̄` (9.57) and `B_k = ∂_{x_k}Q` are combinations
+  (`firstMomentHeatKernel_eq_combFun`, `kernelCoeffB_eq_combFun`);
+* `kernelCoeffB_regularity`: the fields `contDiff` and `continuousOn` of the two-scale class for
+  `B_k`, from the differentiability of `t ↦ m(t, y)` (the first conjunct of Lemma 9.14).
 -/
 
 open MeasureTheory Set Filter
@@ -89,6 +101,194 @@ theorem contDiffOn_deriv_slice {F : ℝ × Vec d → ℝ} {U : Set (ℝ × Vec d
   refine (hd.clm_apply (contDiffOn_const (c := ((1 : ℝ), (0 : Vec d))))).congr fun p hp => ?_
   exact (deriv_slice
     ((hF.differentiableOn (by simp) p hp).differentiableAt (hU.mem_nhds hp))).deriv
+
+/-! ## Space-time combinations `∑_l c_l(t) H_l(t, z − y)` -/
+
+/-- The spatial partial derivative `∂_{x_i}F(t, x)` of a function of `(t, x)`. -/
+def sliceD (i : Fin d) (F : ℝ × Vec d → ℝ) (p : ℝ × Vec d) : ℝ :=
+  coordinateDerivative i (fun x' => F (p.1, x')) p.2
+
+/-- The time derivative `∂ₜF(t, x)` of a function of `(t, x)`. -/
+def sliceT (F : ℝ × Vec d → ℝ) (p : ℝ × Vec d) : ℝ :=
+  deriv (fun τ => F (τ, p.2)) p.1
+
+theorem isOpen_posTime : IsOpen (Ioi (0 : ℝ) ×ˢ (univ : Set (Vec d))) :=
+  isOpen_Ioi.prod isOpen_univ
+
+theorem contDiffOn_sliceD {F : ℝ × Vec d → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F (Ioi (0 : ℝ) ×ˢ univ)) (i : Fin d) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (sliceD i F) (Ioi (0 : ℝ) ×ˢ univ) :=
+  contDiffOn_coordinateDerivative_slice isOpen_posTime hF i
+
+theorem contDiffOn_sliceT {F : ℝ × Vec d → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F (Ioi (0 : ℝ) ×ˢ univ)) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (sliceT F) (Ioi (0 : ℝ) ×ˢ univ) :=
+  contDiffOn_deriv_slice isOpen_posTime hF
+
+/-- **A combination `∑_l c_l(t) H_l(t, z − y)`** of space-time functions `H_l` with time
+coefficients `c_l`. -/
+def combFun {ι : Type*} [Fintype ι] (c : ι → ℝ → ℝ) (H : ι → ℝ × Vec d → ℝ) (y : Vec d)
+    (t : ℝ) (z : Vec d) : ℝ :=
+  ∑ l, c l t * H l (t, z - y)
+
+variable {ι : Type*} [Fintype ι]
+
+theorem contDiff_slice_sub {F : ℝ × Vec d → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F (Ioi (0 : ℝ) ×ˢ univ)) {t : ℝ} (ht : 0 < t) (y : Vec d) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun z => F (t, z - y)) :=
+  hF.comp_contDiff (contDiff_const.prodMk (contDiff_id.sub contDiff_const))
+    (fun _ => ⟨ht, mem_univ _⟩)
+
+theorem hasFDerivAt_slice_sub {F : ℝ × Vec d → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F (Ioi (0 : ℝ) ×ˢ univ)) {t : ℝ} (ht : 0 < t) (y z : Vec d) :
+    HasFDerivAt (fun z' => F (t, z' - y)) (fderiv ℝ (fun x' => F (t, x')) (z - y)) z := by
+  have hφ : ContDiff ℝ (⊤ : ℕ∞) (fun x' => F (t, x')) := by
+    simpa using contDiff_slice_sub hF ht 0
+  have h := ((hφ.differentiable (by simp)) (z - y)).hasFDerivAt.comp z
+    ((hasFDerivAt_id z).sub_const y)
+  simp only [ContinuousLinearMap.comp_id] at h
+  exact h
+
+theorem contDiff_combFun {c : ι → ℝ → ℝ} {H : ι → ℝ × Vec d → ℝ}
+    (hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (H l) (Ioi (0 : ℝ) ×ˢ univ)) {t : ℝ} (ht : 0 < t)
+    (y : Vec d) : ContDiff ℝ (⊤ : ℕ∞) (combFun c H y t) := by
+  show ContDiff ℝ _ (fun z => ∑ l, c l t * H l (t, z - y))
+  exact ContDiff.sum fun l _ => contDiff_const.mul (contDiff_slice_sub (hH l) ht y)
+
+/-- **The spatial derivative of a combination** is the combination of the spatial derivatives. -/
+theorem coordinateDerivative_combFun {c : ι → ℝ → ℝ} {H : ι → ℝ × Vec d → ℝ}
+    (hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (H l) (Ioi (0 : ℝ) ×ˢ univ)) {t : ℝ} (ht : 0 < t)
+    (y z : Vec d) (k : Fin d) :
+    coordinateDerivative k (combFun c H y t) z = combFun c (fun l => sliceD k (H l)) y t z := by
+  have h0 := HasFDerivAt.sum (u := Finset.univ) fun l _ =>
+      (hasFDerivAt_slice_sub (hH l) ht y z).const_mul (c l t)
+  have h : HasFDerivAt (combFun c H y t)
+      (∑ l, c l t • fderiv ℝ (fun x' => H l (t, x')) (z - y)) z := by
+    convert h0 using 1
+    funext z'
+    simp only [combFun, Finset.sum_apply]
+  rw [coordinateDerivative, h.fderiv]
+  simp only [combFun, sliceD, coordinateDerivative, _root_.sum_apply,
+    _root_.smul_apply, smul_eq_mul]
+
+theorem gradient_combFun {c : ι → ℝ → ℝ} {H : ι → ℝ × Vec d → ℝ}
+    (hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (H l) (Ioi (0 : ℝ) ×ˢ univ)) {t : ℝ} (ht : 0 < t)
+    (y z : Vec d) :
+    gradient (combFun c H y t) z = fun i => combFun c (fun l => sliceD i (H l)) y t z :=
+  funext fun i => coordinateDerivative_combFun hH ht y z i
+
+/-- **A combination is jointly continuous** on `[t₀, t₁] × ℝ^d`, `t₀ > 0`, if its coefficients are
+continuous on `[t₀, t₁]`. -/
+theorem continuousOn_combFun {c : ι → ℝ → ℝ} {H : ι → ℝ × Vec d → ℝ}
+    (hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (H l) (Ioi (0 : ℝ) ×ˢ univ)) {t₀ t₁ : ℝ} (ht₀ : 0 < t₀)
+    (hc : ∀ l, ContinuousOn (c l) (Icc t₀ t₁)) (y : Vec d) :
+    ContinuousOn (fun p : ℝ × Vec d => combFun c H y p.1 p.2) (Icc t₀ t₁ ×ˢ univ) := by
+  show ContinuousOn (fun p : ℝ × Vec d => ∑ l, c l p.1 * H l (p.1, p.2 - y)) _
+  refine continuousOn_finsetSum _ fun l _ => ?_
+  refine ((hc l).comp continuousOn_fst fun p hp => hp.1).mul ?_
+  refine (hH l).continuousOn.comp
+    (by fun_prop : Continuous fun p : ℝ × Vec d => (p.1, p.2 - y)).continuousOn ?_
+  intro p hp
+  exact ⟨lt_of_lt_of_le ht₀ hp.1.1, mem_univ _⟩
+
+theorem continuousOn_gradient_combFun {c : ι → ℝ → ℝ} {H : ι → ℝ × Vec d → ℝ}
+    (hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (H l) (Ioi (0 : ℝ) ×ˢ univ)) {t₀ t₁ : ℝ} (ht₀ : 0 < t₀)
+    (hc : ∀ l, ContinuousOn (c l) (Icc t₀ t₁)) (y : Vec d) :
+    ContinuousOn (fun p : ℝ × Vec d => gradient (combFun c H y p.1) p.2) (Icc t₀ t₁ ×ˢ univ) := by
+  refine continuousOn_pi.2 fun i => ?_
+  refine (continuousOn_combFun (fun l => contDiffOn_sliceD (hH l) i) ht₀ hc y).congr
+    fun p hp => ?_
+  exact coordinateDerivative_combFun hH (lt_of_lt_of_le ht₀ hp.1.1) y p.2 i
+
+/-- **The time derivative of a combination**, by the product rule. -/
+theorem hasDerivAt_combFun_time {c c' : ι → ℝ → ℝ} {H : ι → ℝ × Vec d → ℝ}
+    (hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (H l) (Ioi (0 : ℝ) ×ˢ univ)) {t : ℝ} (ht : 0 < t)
+    (hc : ∀ l, HasDerivAt (c l) (c' l t) t) (y z : Vec d) :
+    HasDerivAt (fun τ => combFun c H y τ z)
+      (combFun (Sum.elim c' c) (Sum.elim H fun l => sliceT (H l)) y t z) t := by
+  have hmem : ((t, z - y) : ℝ × Vec d) ∈ Ioi (0 : ℝ) ×ˢ (univ : Set (Vec d)) := ⟨ht, mem_univ _⟩
+  have hl : ∀ l, HasDerivAt (fun τ => H l (τ, z - y)) (sliceT (H l) (t, z - y)) t := by
+    intro l
+    have hd : DifferentiableAt ℝ (H l) (t, z - y) :=
+      ((hH l).differentiableOn (by simp) _ hmem).differentiableAt (isOpen_posTime.mem_nhds hmem)
+    exact (deriv_slice hd).differentiableAt.hasDerivAt
+  have h0 := HasDerivAt.sum (u := Finset.univ) fun l _ => (hc l).mul (hl l)
+  convert h0 using 1
+  · funext τ
+    simp only [combFun, Finset.sum_apply, Pi.mul_apply]
+  simp only [combFun, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Finset.sum_add_distrib]
+
+/-! ## `Q` (9.57) and `B_k = ∂_{x_k}Q` as combinations -/
+
+/-- `P̄` as a function of `(t, x)`. -/
+def kernelST (A : Mat d) (p : ℝ × Vec d) : ℝ := homogenizedHeatKernel A p.1 p.2
+
+/-- The time coefficients of `Q = P̄ − ∑_j m_j ∂_jP̄`. -/
+def qCoeff (G : ℝ → Vec d → Vec d → ℝ) (y : Vec d) : Option (Fin d) → ℝ → ℝ
+  | none => fun _ => 1
+  | some j => fun t => -greenFirstMoment G t y j
+
+/-- The space-time functions of `Q = P̄ − ∑_j m_j ∂_jP̄`. -/
+def qFun (A : Mat d) : Option (Fin d) → ℝ × Vec d → ℝ
+  | none => kernelST A
+  | some j => sliceD j (kernelST A)
+
+theorem contDiffOn_qFun (A : Mat d) (l : Option (Fin d)) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (qFun A l) (Ioi (0 : ℝ) ×ˢ univ) := by
+  cases l with
+  | none => exact contDiffOn_homogenizedHeatKernel_joint A
+  | some j => exact contDiffOn_sliceD (contDiffOn_homogenizedHeatKernel_joint A) j
+
+theorem firstMomentHeatKernel_eq_combFun (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (t : ℝ)
+    (x y : Vec d) : firstMomentHeatKernel A G t x y = combFun (qCoeff G y) (qFun A) y t x := by
+  simp only [combFun, Fintype.sum_option, qCoeff, qFun, firstMomentHeatKernel, dot, gradient,
+    sliceD, kernelST, one_mul, neg_mul, Finset.sum_neg_distrib]
+  ring
+
+theorem kernelCoeffB_eq_combFun (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (y : Vec d)
+    (k : Fin d) {t : ℝ} (ht : 0 < t) (z : Vec d) :
+    kernelCoeffB A G y k t z = combFun (qCoeff G y) (fun l => sliceD k (qFun A l)) y t z := by
+  have h : (fun x' => firstMomentHeatKernel A G t x' y) = combFun (qCoeff G y) (qFun A) y t :=
+    funext fun x' => firstMomentHeatKernel_eq_combFun A G t x' y
+  rw [kernelCoeffB, h]
+  exact coordinateDerivative_combFun (contDiffOn_qFun A) ht y z k
+
+/-- The coefficients `-m_j(t, y)` of `Q` are continuous at positive times, given the
+differentiability of `t ↦ m(t, y)` (the first conjunct of Lemma 9.14). -/
+theorem continuousOn_qCoeff {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d}
+    (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)
+    {t₀ t₁ : ℝ} (ht₀ : 0 < t₀) (l : Option (Fin d)) :
+    ContinuousOn (qCoeff G y l) (Icc t₀ t₁) := by
+  cases l with
+  | none => exact continuousOn_const
+  | some j =>
+    intro t ht
+    exact ((continuous_apply j).continuousAt.comp
+      (hm t (lt_of_lt_of_le ht₀ ht.1)).continuousAt).neg.continuousWithinAt
+
+/-- **`B_k = ∂_{x_k}Q` (9.59): the regularity fields of the two-scale class** on `[t₀, t₁]`,
+`t₀ > 0`: `C¹` in space, and `B_k`, `∇B_k` jointly continuous. -/
+theorem kernelCoeffB_regularity (A : Mat d) {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d}
+    (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)
+    {t₀ t₁ : ℝ} (ht₀ : 0 < t₀) (k : Fin d) :
+    (∀ t ∈ Icc t₀ t₁, ContDiff ℝ 1 (kernelCoeffB A G y k t)) ∧
+      ContinuousOn (fun p : ℝ × Vec d => kernelCoeffB A G y k p.1 p.2) (Icc t₀ t₁ ×ˢ univ) ∧
+      ContinuousOn (fun p : ℝ × Vec d => gradient (kernelCoeffB A G y k p.1) p.2)
+        (Icc t₀ t₁ ×ˢ univ) := by
+  have hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (sliceD k (qFun A l)) (Ioi (0 : ℝ) ×ˢ univ) :=
+    fun l => contDiffOn_sliceD (contDiffOn_qFun A l) k
+  have heq : ∀ t, 0 < t →
+      kernelCoeffB A G y k t = combFun (qCoeff G y) (fun l => sliceD k (qFun A l)) y t :=
+    fun t ht => funext (kernelCoeffB_eq_combFun A G y k ht)
+  have hc := continuousOn_qCoeff (t₁ := t₁) hm ht₀
+  refine ⟨fun t ht => ?_, ?_, ?_⟩
+  · rw [heq t (lt_of_lt_of_le ht₀ ht.1)]
+    exact (contDiff_combFun hH (lt_of_lt_of_le ht₀ ht.1) y).of_le (by exact_mod_cast le_top)
+  · exact (continuousOn_combFun hH ht₀ hc y).congr fun p hp =>
+      kernelCoeffB_eq_combFun A G y k (lt_of_lt_of_le ht₀ hp.1.1) p.2
+  · refine (continuousOn_gradient_combFun hH ht₀ hc y).congr fun p hp => ?_
+    dsimp only
+    rw [heq p.1 (lt_of_lt_of_le ht₀ hp.1.1)]
 
 end Lemma919
 
