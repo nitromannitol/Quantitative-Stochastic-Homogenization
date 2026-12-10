@@ -3536,6 +3536,10 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - `HasHeatAverage` for the heat averages of the correctors;
   - `Integrable` for the Duhamel integrands of `Q` and `v`;
   - `MemLp` with every `L̲²` bound.
+- **Lemma 8.22, (E.8).** (E.8) of Proposition E.1 for every `α' ∈ (0, Λ⁻¹)` is an explicit hypothesis
+  (`GreenGradientEnergyBound`, constant `CE α'`), as in `lemma_8_19_statement`; the printed proof uses it through (8.65) and
+  erratum 8.5-e. A completion of the encoded hypotheses of the printed `P` (Proposition E.1), not an erratum (ruling
+  lc-coord 9 Dec 23:47Z, checked by lc-chk).
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 

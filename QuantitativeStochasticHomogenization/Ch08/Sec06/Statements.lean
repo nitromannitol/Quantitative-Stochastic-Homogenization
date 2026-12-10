@@ -235,9 +235,11 @@ which (8.52) holds (Theorem 8.15 gives this for `X_σ`), and `C` depends on `CA`
 on `σ, α, d, Λ`); `Q` is given by Duhamel's formula (8.43) (`greenInitialValueApprox`), which is the
 solution of (8.77) with Gaussian bounds; the print's ranges `t ∈ [3X², ∞)`, `s ∈ [X², t/3]` are
 `X(y)² ≤ s` and `3s ≤ t`. The proof uses (8.65) of Lemma 8.19 at the centres `z ∈ B_R(y)`
-with the correction of erratum 8.5-e (only `X(z) ≤ 2R` holds there). -/
+with the correction of erratum 8.5-e (only `X(z) ≤ 2R` holds there).
+(8.65) uses (E.8) of Proposition E.1 (AKM 30205-30215), which holds for every `α' ∈ (0, Λ⁻¹)`: it is the
+hypothesis `GreenGradientEnergyBound` with constant `CE α'` (ruling lc-coord 9 Dec 23:47Z). -/
 def lemma_8_22_statement : Prop :=
-  ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → ∀ α : ℝ, 0 < α → α < Λ⁻¹ → ∀ CA CG : ℝ → ℝ,
+  ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → ∀ α : ℝ, 0 < α → α < Λ⁻¹ → ∀ CA CG CE : ℝ → ℝ,
   ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (aBar : Mat d), aBar.transpose = aBar →
     (∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (aBar.mulVec ξ) ∧
       dot ξ (aBar.mulVec ξ) ≤ Λ * euclideanSq ξ) →
@@ -245,6 +247,7 @@ def lemma_8_22_statement : Prop :=
     IsParabolicGreenFunction a P DP DyP →
     (∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (fun w => P t w x) (fun w => DP t w x)) →
     HasGreenSemigroupProperty P → IsNashAronsonBounded Λ P CA →
+    (∀ α' : ℝ, 0 < α' → α' < Λ⁻¹ → GreenGradientEnergyBound DP DyP α' (CE α')) →
     ∀ X : Vec d → ℝ, (∀ z w : Vec d, X z ≤ X w + euclideanNorm (z - w)) →
     GreenGradientDecayAbove Λ DP X CG →
     ∀ (x y : Vec d) (s t : ℝ), 0 < s → X y ^ 2 ≤ s → 3 * s ≤ t →
