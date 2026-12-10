@@ -4481,6 +4481,22 @@ side is $O(L^{-2})$.
   plan row G10). (3.94) at every centre, (8.52) (Theorem 8.15 needs `IsParabolicGreenRegular`, not a hypothesis of
   Theorem 8.20) and (E.8) do not follow from the hypotheses of `theorem_8_20_statement` in the library. Almost surely:
   the lattice supremum is finite (Remark 8.14) and the correctors are continuous (a hypothesis of the statement).
+  `Theorem820ScaleAt` asks the `CorrectorData` to agree with the correctors of `S` at the unit slopes only (the
+  potentials of a `CorrectorData` are linear in the slope, those of `S` need not be off the unit slopes).
+- **(3.85), (6.8) and the `CorrectorData` from the library** (`Ch08/Sec06/Theorem820CorrectorScale.lean`):
+  `QSH.ae_exists_correctorData_of_fluxCorrectors` (the construction of `Ch06/Sec02/Bridge.lean` with the given `S`
+  and given flux correctors `T`: potentials of `S` at `e_k`, flux correctors the skew representatives of `T k`);
+  `QSH.exists_lattice_correctorL2Above` ((3.85) at every `y` above the lattice scale, from
+  `exists_translated_corrector_bounds` at the lattice point `v` nearest to `y`, radius `2r`, `|y − v| ⩽ d ⩽ r`, the
+  mean as the best constant, `|B_{2r}| = 2^d|B_r|`); `QSH.exists_lattice_fluxCorrectorL2Above` ((6.8) likewise, from
+  (6.13) at the origin for the given flux correctors, `exists_basis_fluxCorrector_common_scale`, carried to `v` by
+  `FluxCorrector.ae_potential_add_latticeShift`; the scale at `v` is `X ∘ translate v`, stationarity);
+  `QSH.theorem820ScaleInputs_of_named`: `Theorem820ScaleInputs` from `Theorem820NamedScaleInputs` ((3.94), (8.52),
+  (E.8) only), the three lattice families combined by their maximum, the exponent `β(d − σ)` with
+  `β = β₀ ∧ β₁/4 ∧ β₂/4 ∧ 1/d` (`d − s = (d − σ)/4` at `s = ((σ + d)/2 + d)/2`);
+  `QSH.theorem_8_20_of_lemmas_and_named_inputs`. Inherited route: both library inputs come from `sublinearCorrectors`
+  (high-contrast homogenization at a polynomial scale, see Section 6.1 above); for (6.13) this is the ROUTE DEVIATION
+  (rework pending) of `proposition_6_2_oscillation`.
 
 ## Section 3.3: (3.42) and (3.76) for every k (`Ch03/Sec03/Theorem38DimensionInduction.lean`)
 

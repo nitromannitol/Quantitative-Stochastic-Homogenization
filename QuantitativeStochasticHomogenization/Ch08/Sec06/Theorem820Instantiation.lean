@@ -117,7 +117,7 @@ theorem theorem820PointwiseAbove_of_scale (h822 : lemma_8_22_statement)
       (homogenizedMatrix Pr).transpose = homogenizedMatrix Pr →
       HomogenizedMatrixBounds (homogenizedMatrix Pr) Λ →
       ∀ cd : CorrectorData a (homogenizedMatrix Pr),
-      cd.φ = (fun e => (S.corrector e).potential a) →
+      (∀ k : Fin d, cd.φ (unitVector k) = (S.corrector (unitVector k)).potential a) →
       (∀ k : Fin d, Continuous (cd.φ (unitVector k))) →
       IsParabolicGreenFunction a (Pg a) (DPg a) (DyPg a) →
       (∀ t : ℝ, 0 < t → ∀ x : Vec d,
@@ -165,7 +165,7 @@ theorem theorem820PointwiseAbove_of_scale (h822 : lemma_8_22_statement)
         have hXs : X y ≤ Real.sqrt (X y ^ 2) := by rw [Real.sqrt_sq (by linarith [hX1 y])]
         exact hasHeatAverage_of_le ht h (aestronglyMeasurable_of_correctorOscillationAbove hosc k)
           (hasHeatAverage_and_ae_abs_sub_heatKernelConvolution_le hθ.le hosc hs0 hXs k).1
-    rw [hcd] at hk
+    rw [hcd k] at hk
     exact hk
   · -- `√t ⩾ X(y)^p` gives `X(y)² ⩽ t^{1-κ}` and `t ⩾ 1`
     change X y ^ p ≤ Real.sqrt t at hYt
@@ -188,7 +188,12 @@ theorem theorem820PointwiseAbove_of_scale (h822 : lemma_8_22_statement)
       rw [← Real.rpow_two]
       exact hXp.trans (Real.rpow_le_rpow_of_exponent_le ht1 h1p)
     have hb := (hy t ht hXt).2 x
-    rw [← hcd]
+    have hH : greenTwoScaleExpansion (homogenizedMatrix Pr) cd.φ t x y =
+        greenTwoScaleExpansion (homogenizedMatrix Pr) (fun e => (S.corrector e).potential a) t x
+          y := by
+      unfold greenTwoScaleExpansion
+      simp only [hcd]
+    rw [← hH]
     refine hb.trans ?_
     have hexp : t ^ (-(κ / (2 * ((d : ℝ) + 2)))) ≤ t ^ (-δ * ((d : ℝ) - σ)) := by
       apply Real.rpow_le_rpow_of_exponent_le ht1
@@ -202,7 +207,8 @@ theorem theorem820PointwiseAbove_of_scale (h822 : lemma_8_22_statement)
 
 /-- **The bounds above the lattice scale, for one realization**: with `X = latticeSupScale (Yl a)`
 (Remark 8.14),
-* the correctors of `S` are those of a `CorrectorData` `cd`, and at every `y`, above `X(y)`, (3.94)
+* the correctors of `S` at the unit slopes are those of a `CorrectorData` `cd` (built from `S` and
+  its flux correctors, `Theorem820CorrectorScale.lean`), and at every `y`, above `X(y)`, (3.94)
   (Remark 3.19), (3.85) (Lemma 3.17) and (6.8) (Proposition 6.2) hold with exponent `θ` and
   constant `K`;
 * (8.52) holds above `X` (`GreenGradientDecayAbove`, the scale of Theorem 8.15);
@@ -211,7 +217,8 @@ def Theorem820ScaleAt {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)} (S : Hom
     (DPg DyPg : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
     (Yl : CoefficientField d Λ → LatticeIndex d → ℝ) (θ K : ℝ) (CG CE : ℝ → ℝ)
     (a : CoefficientField d Λ) : Prop :=
-  (∃ cd : CorrectorData a (homogenizedMatrix Pr), cd.φ = (fun e => (S.corrector e).potential a) ∧
+  (∃ cd : CorrectorData a (homogenizedMatrix Pr),
+    (∀ k : Fin d, cd.φ (unitVector k) = (S.corrector (unitVector k)).potential a) ∧
     ∀ y, CorrectorOscillationAbove cd.φ y (latticeSupScale (Yl a) y) θ K ∧
       CorrectorL2Above cd.φ y (latticeSupScale (Yl a) y) θ K ∧
       FluxCorrectorL2Above cd.S y (latticeSupScale (Yl a) y) θ K) ∧
@@ -365,7 +372,7 @@ theorem theorem820Inputs_of_lemmas (h822 : lemma_8_22_statement) (h825 : lemma_8
   have hspec := (Classical.choose_spec (hB α hα')).2
   obtain ⟨⟨cd, hcd, hcorr⟩, hGD, hGE⟩ := ha
   have hφc : ∀ k : Fin d, Continuous (cd.φ (unitVector k)) := fun k => by
-    rw [hcd]
+    rw [hcd k]
     exact hc k
   have hsymm := homogenizedMatrix_transpose hLaw (by linarith : (0 : ℝ) ≤ Λ)
   have hbd : HomogenizedMatrixBounds (homogenizedMatrix Pr) Λ := fun ξ =>
