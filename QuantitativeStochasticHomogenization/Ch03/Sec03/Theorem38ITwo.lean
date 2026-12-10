@@ -24,8 +24,10 @@ theorem harmonicPolys_mono {A : Mat d} {k k' : ℕ} (hkk : k ≤ k') {p : Vec d 
   obtain ⟨⟨P, hP, hPe⟩, hph⟩ := hp
   exact ⟨⟨P, hP.trans hkk, hPe⟩, hph⟩
 
-/-- **The implication (3.47)**, for every `k ≥ 1`, deterministic: the growth iteration (with (3.51)
-above `X`), `(ii)_k` and `(i)_{k-1}` above `r₀` give `(i)_k` above `r₀`. -/
+/-- **The implication (3.47)**, for every `k ≥ 1`, deterministic: Steps 1–3 of the printed proof
+(`exists_homogeneous_growth`, with (3.51) above `X`) give `q ∈ Ā_k` homogeneous of degree `k` with
+`‖u - q‖_{L̲²(B_r)} ≤ C r^{k-δ}`; Step 4: `(ii)_k` gives `φ_q`, `u - φ_q ∈ A_{k-1}`, and `(i)_{k-1}`
+above `r₀` gives `(i)_k` above `r₀`. -/
 theorem implication_347 {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat d}
     {θ C₅ δ X r₀ C₁ C₂ δ₁ δ₂ C27 : ℝ} {k n : ℕ} (hk : 1 ≤ k) (hθ0 : 0 < θ) (hθ1 : θ < 1)
     (hC₅ : 0 ≤ C₅) (hn : 1 ≤ n) (hδ : δ = 2 / (2 * n + 1)) (hX1 : 1 ≤ X) (hXr : X ≤ r₀)
@@ -52,19 +54,16 @@ theorem implication_347 {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat d}
   have hr₀ : 0 < r₀ := by linarith
   have hsol : ∀ R : ℝ, 0 < R → IsSolutionBall a R u := fun R hR =>
     isSolutionBall_of_mem_solutionGrowthSpace hu hR
-  obtain ⟨q, hq, M, hM, hgrowth⟩ := exists_homogeneous_growth (A := A) hθ0 hθ1 hC₅ hn hδ hX1 hXr
-    H50 hsol hu.2
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have h2n : (0 : ℝ) < 2 * n + 1 := by positivity
-  have hnδ : ((n : ℝ) + 1) * δ = (2 * n + 2) / (2 * n + 1) := by
-    rw [hδ]
-    field_simp
-  have hn1δ : 1 < ((n : ℝ) + 1) * δ := by
-    rw [hnδ, one_lt_div h2n]; linarith
-  have hn1δ2 : ((n : ℝ) + 1) * δ < 2 := by
-    rw [hnδ, div_lt_iff₀ h2n]; linarith
-  obtain ⟨σ, hσ⟩ : ∃ σ, σ = (k : ℝ) + 1 - ((n : ℝ) + 1) * δ := ⟨_, rfl⟩
+  have hδ0 : 0 < δ := by rw [hδ]; positivity
+  have hδ1 : δ < 1 := by rw [hδ, div_lt_one h2n]; linarith
+  -- Steps 1–3
+  obtain ⟨q, hq, r₁, hr₁r, M, hM, hgrowth⟩ := exists_homogeneous_growth (A := A) hk hθ0 hθ1 hC₅
+    hδ0 hδ1 hX1 hXr H50 hsol hu.2
+  have hr₁ : 0 < r₁ := lt_of_lt_of_le hr₀ hr₁r
+  obtain ⟨σ, hσ⟩ : ∃ σ, σ = (k : ℝ) - δ := ⟨_, rfl⟩
   rw [← hσ] at hgrowth
   have hσ0 : 0 ≤ σ := by rw [hσ]; linarith
   have hσ1 : σ < k := by rw [hσ]; linarith
@@ -88,15 +87,15 @@ theorem implication_347 {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat d}
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim ?_ ?_
     · filter_upwards [eventually_gt_atTop 0] with r hr
       exact mul_nonneg (by positivity) (scalarRms_nonneg _ _)
-    · filter_upwards [eventually_ge_atTop r₀] with r hr
-      have hr0 : 0 < r := lt_of_lt_of_le hr₀ hr
+    · filter_upwards [eventually_ge_atTop r₁] with r hr
+      have hr0 : 0 < r := lt_of_lt_of_le hr₁ hr
       have hr0' : r ≠ 0 := hr0.ne'
       have h1 : scalarRms volume (ball 0 r) (fun x => u x - q x) ≤ K0 * r ^ σ := by
         rw [hK0]
-        exact scalarRms_le_of_radii hθ0 hθ1 hr₀ hσ0 hM
+        exact scalarRms_le_of_radii hθ0 hθ1 hr₁ hσ0 hM
           (fun R hR => (hsol R hR).1.sub (memLp_of_mem_homogeneousHarmonic hq R)) hgrowth hr
       have h2 : scalarRms volume (ball 0 r) (fun x => φ x - q x) ≤ C₂ * nq * r ^ (-δ₂) * r ^ k := by
-        have h := hφb r hr
+        have h := hφb r (hr₁r.trans hr)
         rw [hqball r hr0] at h
         calc _ ≤ _ := h
           _ = _ := by ring
