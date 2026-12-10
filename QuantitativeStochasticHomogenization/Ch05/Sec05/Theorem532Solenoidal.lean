@@ -718,7 +718,8 @@ theorem exists_euclideanNorm_le_lemma536Weight_of_hasCompactSupport (hFcont : Co
 theorem exists_euclideanNorm_gradient_helmholtzPotential_le (hmean : ∀ i, ∫ y, F y i = 0) :
     ∃ K : ℝ, ∀ x, euclideanNorm (gradient (WhiteNoise.constantCoefficientPotential a F) x) ≤
       K * lemma536Weight x := by
-  obtain ⟨K₀, hK₀⟩ := exists_helmholtzPotential_decay hd0 hsym ha hF hFc hmean
+  obtain ⟨K₀, hK₀⟩ := exists_helmholtzPotential_decay hd0 hsym ha
+    (hasGaussianTail_of_hasCompactSupport hF hFc) hmean
   refine ⟨|K₀|, fun x => ?_⟩
   set G := euclideanNorm (gradient (WhiteNoise.constantCoefficientPotential a F) x) with hG
   set H := |WhiteNoise.constantCoefficientPotential a F x| with hH
@@ -770,7 +771,8 @@ theorem theorem_5_32_solenoidal_helmholtz (hd : 2 ≤ d) (hΛ : 1 < Λ)
   filter_upwards [ae_integral_dot_correctorHeatGradient_smul_eq_zero hd hΛ hP S he
     (Real.one_le_rpow hr hη.le) (by linarith : (0 : ℝ) < r)
     (contDiff_helmholtzSolenoidalPart_apply hd0 S.symmetric ha hF hFc)
-    (hasWeakDivergence_helmholtzSolenoidalPart hd0 S.symmetric ha hF hFc) hK] with a h
+    (hasWeakDivergence_helmholtzSolenoidalPart hd0 S.symmetric ha
+      (hasGaussianTail_of_hasCompactSupport hF hFc)) hK] with a h
   rw [h, mul_zero]
 
 end QSH

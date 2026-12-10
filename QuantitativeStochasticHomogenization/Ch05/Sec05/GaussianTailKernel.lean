@@ -81,7 +81,7 @@ theorem integrable_rieszKernelOne_mul_exp (hd : 0 < d) {C : ℝ} (hC : 0 < C) (x
   have hB : MeasurableSet (PDE.euclideanBall (0 : Vec d) 1) :=
     (PDE.isOpen_euclideanBall _ _).measurableSet
   have h2 : Integrable fun z : Vec d => Real.exp (-euclideanSq (x₀ - z) / C) :=
-    (integrable_exp_neg_euclideanSq_div (d := d) hC).comp_sub_left x₀
+    (integrable_exp_neg_euclideanSq_div_gt (d := d) hC).comp_sub_left x₀
   have hR0 : ∀ z : Vec d, 0 ≤ PDE.rieszKernelOne d z := fun z => PDE.rieszKernelOne_nonneg z
   refine ((h1.integrable_indicator hB).add h2).mono'
     ((PDE.measurable_rieszKernelOne.mul

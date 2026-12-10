@@ -440,7 +440,8 @@ theorem tendstoInMeasure_correctorFluctuation_add_coarsened_of_lt_one (hd : 2 �
       have hg0 : ∀ x, gradient h x = 0 := fun x => eq_zero_of_euclideanNorm_eq_zero
         (eq_zero_of_integral_eq_zero (continuous_euclideanNorm'.comp hgc)
           (fun _ => Real.sqrt_nonneg _)
-          (integrable_euclideanNorm_gradient_helmholtzPotential hd0 S.symmetric ha hF hFc hmean)
+          (integrable_euclideanNorm_gradient_helmholtzPotential hd0 S.symmetric ha
+            (hasGaussianTail_of_hasCompactSupport hF hFc) hmean)
           hI0 x)
       have hz : ∀ r : ℝ, 1 ≤ r → (fun a => smoothedCorrectorFluctuation S e η r F a +
           helmholtzCoarsenedFluctuation S e η r F a) =ᵐ[P] fun _ => 0 := fun r hr => by
@@ -570,7 +571,8 @@ theorem memLp_toLp_gradient_helmholtzPotential {a : Mat d} (hd0 : 0 < d) (hsym :
     rw [hGn]
     exact (hK x).trans (mul_le_of_le_one_right hK0 (hw1 x))
   have hGi : Integrable G :=
-    (integrable_euclideanNorm_gradient_helmholtzPotential hd0 hsym ha hF hFc hmean).mono'
+    (integrable_euclideanNorm_gradient_helmholtzPotential hd0 hsym ha
+      (hasGaussianTail_of_hasCompactSupport hF hFc) hmean).mono'
       hGc.aestronglyMeasurable (Eventually.of_forall fun x => (hGn x).le)
   refine ⟨hGi, memLp_top_of_bound hGc.aestronglyMeasurable K (Eventually.of_forall hGb), ?_⟩
   rw [memLp_two_iff_integrable_sq_norm hGc.aestronglyMeasurable]

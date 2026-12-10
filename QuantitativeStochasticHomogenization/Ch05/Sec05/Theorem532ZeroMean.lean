@@ -681,8 +681,11 @@ theorem theorem_5_32_eq_5_143_helmholtz (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} 
   exact H P hP S e he η hη r hr _
     ((WhiteNoise.contDiff_constantCoefficientPotential hd0 S.symmetric ha hF hFc).of_le
       (by norm_num))
-    (decaysAtInfinity_helmholtzPotential hd0 S.symmetric ha hF hFc hmean)
-    (integrable_euclideanNorm_gradient_helmholtzPotential hd0 S.symmetric ha hF hFc hmean) hp
-    (integral_dot_gradient_helmholtzPotential_eq_zero hd0 S.symmetric ha hF hFc hmean)
+    (decaysAtInfinity_helmholtzPotential hd0 S.symmetric ha
+      (hasGaussianTail_of_hasCompactSupport hF hFc) hmean)
+    (integrable_euclideanNorm_gradient_helmholtzPotential hd0 S.symmetric ha
+      (hasGaussianTail_of_hasCompactSupport hF hFc) hmean) hp
+    (integral_dot_gradient_helmholtzPotential_eq_zero hd0 S.symmetric ha
+      (hasGaussianTail_of_hasCompactSupport hF hFc) hmean)
 
 end QSH

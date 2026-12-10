@@ -139,7 +139,7 @@ theorem exists_abs_integral_mul_sub_le_of_integral_eq_zero {L : Vec d → ℝ} (
       |∫ y, f y * L (x - y)| ≤ C' * euclideanNorm x ^ (β - 1) := by
   have hA : 0 ≤ A := (abs_nonneg _).trans (hLA 0)
   set G : Vec d → ℝ := fun y => Real.exp (-euclideanSq y / (2 * C)) with hGdef
-  have hGi : Integrable G := integrable_exp_neg_euclideanSq_div (by positivity)
+  have hGi : Integrable G := integrable_exp_neg_euclideanSq_div_gt (by positivity)
   have hG0 : 0 ≤ ∫ y, G y := integral_nonneg fun y => (Real.exp_pos _).le
   have hfi : Integrable f := integrable_of_abs_le_gaussianBound hfc hC hf
   set c₁ : ℝ := B * 2 ^ (-(β - 1)) * (C * (1 + 2 * C)) with hc₁
@@ -231,7 +231,7 @@ theorem exists_abs_integral_mul_sub_le {L : Vec d → ℝ}
       |∫ y, f y * L (x - y)| ≤ C' * euclideanNorm x ^ β := by
   have hA : 0 ≤ A := (abs_nonneg _).trans (hLA 0)
   set G : Vec d → ℝ := fun y => Real.exp (-euclideanSq y / (2 * C)) with hGdef
-  have hGi : Integrable G := integrable_exp_neg_euclideanSq_div (by positivity)
+  have hGi : Integrable G := integrable_exp_neg_euclideanSq_div_gt (by positivity)
   have hG0 : 0 ≤ ∫ y, G y := integral_nonneg fun y => (Real.exp_pos _).le
   set c₁ : ℝ := B * 2 ^ (-β) * C with hc₁
   set c₂ : ℝ := A * (C * ((d + 1)! * (8 * C) ^ (d + 1))) with hc₂

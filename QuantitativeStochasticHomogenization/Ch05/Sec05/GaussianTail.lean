@@ -271,7 +271,7 @@ theorem hasGaussianTail_heatKernel_smul {m : ℝ} (hm : 0 < m) (v : Vec d) :
 
 /-! ## Integrability -/
 
-theorem integrable_exp_neg_euclideanSq_div {C : ℝ} (hC : 0 < C) :
+theorem integrable_exp_neg_euclideanSq_div_gt {C : ℝ} (hC : 0 < C) :
     Integrable fun x : Vec d => Real.exp (-euclideanSq x / C) := by
   have h := (integrable_euclideanHeatKernel (d := d) (by positivity : 0 < C / 4)).const_mul
     ((4 * Real.pi * (C / 4)) ^ ((d : ℝ) / 2))
@@ -284,7 +284,7 @@ theorem integrable_exp_neg_euclideanSq_div {C : ℝ} (hC : 0 < C) :
 /-- A continuous function below a Gaussian bound is integrable. -/
 theorem integrable_of_abs_le_gaussianBound {g : Vec d → ℝ} (hg : Continuous g) {C : ℝ}
     (hC : 0 < C) (hb : ∀ x, |g x| ≤ C * Real.exp (-euclideanSq x / C)) : Integrable g :=
-  ((integrable_exp_neg_euclideanSq_div (d := d) hC).const_mul C).mono' hg.aestronglyMeasurable
+  ((integrable_exp_neg_euclideanSq_div_gt (d := d) hC).const_mul C).mono' hg.aestronglyMeasurable
     (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact hb x)
 
 theorem HasGaussianDecay.integrable {g : Vec d → ℝ} (hg : HasGaussianDecay g) :
