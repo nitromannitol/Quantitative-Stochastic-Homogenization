@@ -2917,6 +2917,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   exchanges the integration domains (the cube belongs on `y`), so the printed estimates give the z-localized (9.46′); Step 2
   runs on the z-side with `h(z) = u(t/2, z)W(z)`, localized by `u′` (9.23) and `Pr` (9.14). The statement (9.45) is
   unchanged; the proof `lemma_9_10_of` carries a `ROUTE DEVIATION (erratum L910-S2)` docstring.
+- Lemma 9.10, Step 1 (9.46′): `lemma_9_10_step1_of` (`Ch09/Sec01/Lemma910Step1.lean`), from `lemma_9_9_statement`
+  (with repair S1) and `quenchedGreenGradient_9_10_statement`. Status: route deviation, erratum L910-S2 (the z-localized
+  bound; the estimates as printed: (9.40) on the good event `{Y_θ(z) ∨ Y_θ(x) ⩽ t^{1/2}}` at time `t/2`, the quenched bound
+  on the bad event with `1{bad} ⩽ (2/t)^{θ/(2σ)}(1 + Y_θ(z)^{θ/σ} + Y_θ(x)^{θ/σ})`, Lemma A.4 twice, `δ = min(δ₉d/4, d/16)`).
+  The bad event enters through the jointly measurable event `{|W(z)| > D(z)}`; `W` is jointly measurable via
+  `∇ₓP(t/2, y, z) = ∇_yP(t/2, z, y)` (symmetry (E.3) and uniqueness of weak gradients).
 
 ## Section 9.1: Theorem 9.1 and Lemma 9.5 from their inputs (`Ch09/Sec01/Theorem91Of.lean`, `Ch09/Sec01/Lemma95Of.lean`)
 
