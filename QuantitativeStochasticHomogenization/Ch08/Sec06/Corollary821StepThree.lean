@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.EllipticStepThree
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821GreenBar
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma823
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Iteration
+import QuantitativeStochasticHomogenization.Ch03.Sec04.HeatConvolutionMeasurability
 
 /-!
 # Section 8.6: Corollary 8.21, (8.75), the elliptic Step 3 for small radii
@@ -31,7 +32,10 @@ coefficient field:
   `∇f(z - y) + ∑_k (∂_kf(z - y) ∇φ_k + (φ_k - h_k) ∇∂_kf(z - y))` (the gradient `∇F` of (8.75) for
   `f = Ḡ`, `h_k` the heat averages) is at most `‖g - ξ - ∑ ξ_k ∇φ_k‖ + |ξ - p| + d(L r + W M)
   + d(‖ξ - p‖ + L r) sup_k ‖∇φ_k‖`, if `|∂_kf(x - y) - ∂_kf(z - y)| ⩽ L r`, `|∇∂_kf(z - y)| ⩽ M`
-  and `|φ_k - h_k| ⩽ W` on `B_r(x)`.
+  and `|φ_k - h_k| ⩽ W` on `B_r(x)`;
+* `measurable_heatKernelConvolution_euclideanSq`: for measurable `f`, the heat average at the
+  variable scale, `z ↦ (f ∗ Φ(|z - y|², ·))(y)`, is measurable (the measurability of the last term
+  of `∇F`).
 -/
 
 open MeasureTheory Set Filter
@@ -600,5 +604,26 @@ theorem vectorRms_sub_twoScaleGrad_le {f : Vec d → ℝ} {x y ξ : Vec d} {r L 
       _ = d * (c₂ * D) := by simp
   rw [hrms] at hb1
   linarith
+
+/-! ## Measurability of the heat average at the scale `|z - y|²` -/
+
+/-- **The heat average at the scale `|z - y|²` is measurable in `z`** for measurable `f`: the map
+`s ↦ ∫ f(w) Φ(s, w - y) dw` is measurable (parametric integral of a jointly measurable function),
+and `heatKernelConvolution` takes the value `f(y)` at `s = 0`. -/
+theorem measurable_heatKernelConvolution_euclideanSq {f : Vec d → ℝ} (hf : Measurable f)
+    (y : Vec d) :
+    Measurable (fun z => heatKernelConvolution (euclideanSq (z - y)) f y) := by
+  have hj : Measurable (fun q : ℝ × Vec d => f q.2 * euclideanHeatKernel q.1 (q.2 - y)) :=
+    (hf.comp measurable_snd).mul (measurable_euclideanHeatKernel_joint.comp
+      (measurable_fst.prodMk (measurable_snd.sub_const y)))
+  have hH : Measurable (fun s : ℝ => ∫ w, f w * euclideanHeatKernel s (w - y)) :=
+    (hj.stronglyMeasurable.integral_prod_right' (ν := volume)).measurable
+  have hT : Measurable (fun s : ℝ => heatKernelConvolution s f y) := by
+    unfold heatKernelConvolution
+    exact Measurable.ite (measurableSet_singleton 0) measurable_const hH
+  have hsq : Measurable (fun z : Vec d => euclideanSq (z - y)) := by
+    unfold euclideanSq dot
+    fun_prop
+  exact hT.comp hsq
 
 end QSH
