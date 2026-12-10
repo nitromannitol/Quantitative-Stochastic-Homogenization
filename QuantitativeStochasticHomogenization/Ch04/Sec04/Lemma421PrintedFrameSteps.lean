@@ -10,6 +10,10 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Iteration
 import QuantitativeStochasticHomogenization.Ch03.Sec04.ZeroWeakGradientConstant
 import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
 import QuantitativeStochasticHomogenization.Ch04.Sec01.GaussianAverageBasis
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Gradient
+import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianCorrectorBounds
+import QuantitativeStochasticHomogenization.Ch04.Sec06.MeyersGaussianInputs
+import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep2Os
 
 /-!
 # Lemma 4.21, the quantitative (4.88): Steps 2-5 at `v = ℓ_{e_j} + φ_{e_j}`
@@ -1763,5 +1767,82 @@ theorem HarmonicA1.column_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
       64 * Real.sqrt Λ * Real.sqrt (2 ^ d) * (Q * (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T) :=
     mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h4 hT.le) (by positivity)
   linarith
+
+/-! ## The normalization (4.96) -/
+
+/-- The Gaussian pairing of `u − x_j` is integrable for `u ∈ A₁`. -/
+theorem HarmonicA1.integrable_heatKernel_mul_sub_coordinate {Λ : ℝ} {a : CoefficientField d Λ}
+    (u : HarmonicA1 a) (j : Fin d) {t : ℝ} (ht : 0 < t) (x : Vec d) :
+    Integrable (fun y => euclideanHeatKernel t (y - x) * (u.potential y - dot (unitVector j) y)) := by
+  -- the potential
+  obtain ⟨R₀, hR₀, hball⟩ := u.exists_integral_ball_sq_potential_le
+  have hu := integrable_heatKernel_mul_abs_of_sq ht u.aestronglyMeasurable_potential
+    (integrable_heatKernel_mul_sq_of_growth 4 u.aestronglyMeasurable_potential
+      measureReal_nonneg hR₀ hball ht x)
+  -- the coordinate
+  have hcm : Continuous fun y : Vec d => dot (unitVector j) y := by
+    unfold dot
+    fun_prop
+  have hcball : ∀ R : ℝ, 1 ≤ R → IntegrableOn (fun y : Vec d => dot (unitVector j) y ^ 2)
+      (ball 0 R) ∧ ∫ y in ball 0 R, dot (unitVector j) y ^ 2 ≤
+        volume.real (ball (0 : Vec d) 1) * R ^ (d + 2) := fun R hR => by
+    have hR0 : 0 < R := by linarith
+    refine ⟨integrableOn_ball_of_continuous (hcm.pow 2) hR0, ?_⟩
+    have h := scalarRms_coordinate_le_421 hR0 j
+    have hI := integral_sq_le_of_scalarRms_le (volume_real_ball_pos (0 : Vec d) hR0) h
+    have e1 : (fun y : Vec d => dot (unitVector j) y ^ 2) = fun y => ((y - 0) j) ^ 2 := by
+      funext y
+      rw [dot_unitVector_left, sub_zero]
+    rw [e1]
+    refine hI.trans (le_of_eq ?_)
+    rw [show R = R * 1 by ring, volume_real_ball_mul hR0, mul_one]
+    ring
+  have hx := integrable_heatKernel_mul_abs_of_sq ht hcm.aestronglyMeasurable
+    (integrable_heatKernel_mul_sq_of_growth 2 hcm.aestronglyMeasurable measureReal_nonneg
+      one_pos hcball ht x)
+  have hsym : ∀ y, euclideanHeatKernel t (x - y) = euclideanHeatKernel (d := d) t (y - x) :=
+    fun y => by rw [show x - y = -(y - x) by abel, euclideanHeatKernel_neg]
+  refine (hu.add hx).mono' (((continuous_euclideanHeatKernel t).comp
+    (continuous_id.sub continuous_const)).aestronglyMeasurable.mul
+    (u.aestronglyMeasurable_potential.sub hcm.aestronglyMeasurable))
+    (Eventually.of_forall fun y => ?_)
+  have hK0 := euclideanHeatKernel_nonneg (d := d) ht.le (y - x)
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hK0]
+  show _ ≤ euclideanHeatKernel t (x - y) * |u.potential y| +
+    euclideanHeatKernel t (x - y) * |dot (unitVector j) y|
+  rw [hsym, ← mul_add]
+  exact mul_le_mul_of_nonneg_left (abs_sub _ _) hK0
+
+/-- **The normalization constant of (4.96) exists**: for `u ∈ A₁`, `t > 0`, `R > 0` there is `c`
+with `⨍_{B_R} Φ_t ∗ (u − x_j + c) = 0`. -/
+theorem HarmonicA1.exists_normalization {Λ : ℝ} {a : CoefficientField d Λ} (u : HarmonicA1 a)
+    (j : Fin d) {t R : ℝ} (ht : 0 < t) (hR : 0 < R) :
+    ∃ c : ℝ, ⨍ x in ball 0 R,
+      heatSmooth t (fun x => u.potential x - dot (unitVector j) x + c) x = 0 := by
+  set f : Vec d → ℝ := fun y => u.potential y - dot (unitVector j) y with hf
+  have hadd : ∀ c : ℝ, (fun x => heatSmooth t (fun x => u.potential x - dot (unitVector j) x + c) x)
+      = fun x => heatSmooth t f x + c := fun c => by
+    funext x
+    rw [heatSmooth_eq_integral_kernel_sub, heatSmooth_eq_integral_kernel_sub]
+    have e : (fun y => euclideanHeatKernel t (y - x) * (u.potential y - dot (unitVector j) y + c)) =
+        fun y => euclideanHeatKernel t (y - x) * f y + c * euclideanHeatKernel t (y - x) := by
+      funext y
+      rw [hf]
+      ring
+    rw [e, integral_add (u.integrable_heatKernel_mul_sub_coordinate j ht x)
+      ((integrable_euclideanHeatKernel_sub_right ht x).const_mul c), integral_const_mul,
+      integral_euclideanHeatKernel_sub' ht x, mul_one]
+  have hv := volume_real_ball_pos (0 : Vec d) hR
+  by_cases hI : IntegrableOn (heatSmooth t f) (ball 0 R)
+  · refine ⟨-⨍ x in ball 0 R, heatSmooth t f x, ?_⟩
+    rw [hadd]
+    rw [setAverage_eq, smul_eq_mul, integral_add hI (integrableOn_const (volume_ball_ne_top' 0 R)),
+      setIntegral_const, smul_eq_mul, setAverage_eq, smul_eq_mul]
+    field_simp
+    ring
+  · refine ⟨0, ?_⟩
+    rw [hadd]
+    simp only [add_zero]
+    rw [setAverage_eq, smul_eq_mul, integral_undef hI, mul_zero]
 
 end QSH
