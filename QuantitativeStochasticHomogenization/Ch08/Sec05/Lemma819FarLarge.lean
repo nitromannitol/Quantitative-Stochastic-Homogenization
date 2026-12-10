@@ -197,7 +197,8 @@ theorem radial_near_region_fa (d : ℕ) (Λ α α' β β₂ α₃ α₁ K CL c q
         mul_le_mul_of_nonneg_left key (by positivity)
     _ = _ := by ring
 
-/-- **The last line of (8.67) in radial form, `t > 4s`** (erratum 8.19-g, (ii)-(iv)): with
+/-- ROUTE DEVIATION (erratum 8.19-g): **the last line of (8.67) in radial form, `t > 4s`**
+((ii)-(iv) of the fill): with
 `α' = ½(α + β)` and `h(w) = (β/α')^{d/2} Φ(s/α', y - w) t^{1/2} |∇_y P(t, x, w)| / Φ(t/β, x - w)`,
 for `q ∈ (0, 2]`, `∫_1^∞ r^{d+1} e^{-qαr²/4} ⨍_{B_{r√t}(x)} h^q dr` is at most
 `A s^{-(q-1)d/2} (t + s)^{-d/2} e^{-qα|x-y|²/(4(t+s))}`: `h^q = h^q 1_{N^c} + h^q 1_N`,
@@ -305,7 +306,8 @@ theorem radial_grad_large_fa (d : ℕ) (Λ α β α₁ K CL q : ℝ) (hd : 2 ≤
         congr 1
         ring
 
-/-- **The `∇_y P` term of Step 4, `p ∈ [2, ∞)`, `t > 4s`** (erratum 8.19-g): with `q = p/(p - 1)`,
+/-- ROUTE DEVIATION (erratum 8.19-g): **the `∇_y P` term of Step 4, `p ∈ [2, ∞)`, `t > 4s`**:
+with `q = p/(p - 1)`,
 the bound of `lemma819_far_grad_finite` for `t > 4s`: (8.66)
 (`lintegral_heatKernel_mul_le_holder_far`) with the radial bound `radial_grad_large_fa`, and the
 closing `rpow_closing_far`. -/
@@ -389,8 +391,9 @@ theorem lemma819_far_grad_large_finite {Λ α β α₁ K CL p q : ℝ} (hd : 2 �
         mul_le_mul' (mul_le_mul_right (ENNReal.rpow_le_rpow hI (one_div_nonneg.2 hq.le)) _) hY
     _ = _ := by rw [hcl, mul_assoc]
 
-/-- **The `∇_y P` term of Step 4, `p = ∞`, `t > 4s`** (erratum 8.19-g; Hölder with `q = 1`,
-plan E7): `lintegral_heatKernel_mul_le_sup_far` with `radial_grad_large_fa` at `q = 1`. -/
+/-- ROUTE DEVIATION (erratum 8.19-g): **the `∇_y P` term of Step 4, `p = ∞`, `t > 4s`**
+(Hölder with `q = 1`, plan E7): `lintegral_heatKernel_mul_le_sup_far` with
+`radial_grad_large_fa` at `q = 1`. -/
 theorem lemma819_far_grad_large_top {Λ α β α₁ K CL : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hα : 0 < α) (hαβ : α < β) (hβα₁ : β < α₁) (hK : 0 < K) (hCL : 0 < CL) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)

@@ -24,7 +24,9 @@ ROUTE DEVIATION (erratum 8.19-g): the second line of (8.67) (AKM 20584-20600) bo
   decay `e^{-qα(1-2θ)|x-y|²/(4t)}`; with the extra decay `e^{-q(α₃-β₂)|x-y|²/(4t)}` of the mass
   (`2θα ≤ α₃ - β₂`) and `t ≤ t + s ≤ 5t/4` this is the form of the last line of (8.67)
   (`radial_near_fa`).
-The exponents between `β` and `α₁` are those of `Lemma819FarGrad.lean` (plan E9).
+The exponents between `β` and `α₁`: `β₂ = β + (α₁ - β)/3` (the denominator) and
+`α₃ = β + 2(α₁ - β)/3` (the decay of `∇_y P`), as in `radial_grad_large_fa`
+(`Lemma819FarLarge.lean`); `Lemma819FarGrad.lean` (`t ≤ 4s`) uses `β' = (α₁ + β)/2` for both.
 -/
 
 open MeasureTheory Set Filter
@@ -74,9 +76,9 @@ theorem lintegral_radialWeight_le_fa (hd : 1 ≤ d) {γ : ℝ} (hγ : 0 < γ) :
         rw [← mul_assoc, ENNReal.inv_mul_cancel hc0 ENNReal.ofReal_ne_top, one_mul]
     _ = ENNReal.ofReal C⁻¹ := by rw [← h, mul_one, ENNReal.ofReal_inv_of_pos hC]
 
-/-- **(ii) of the fill of erratum 8.19-g**: if `|y - w| ≥ r₀` and `|w - z| ≤ εr₀`, then
-`|y - z| ≤ (1 + ε)|y - w|`, and `Φ(s/α', y - w) ≤ (α'/α)^{d/2} Φ(s/α, y - z)` when
-`α(1 + ε)² ≤ α'`. -/
+/-- ROUTE DEVIATION (erratum 8.19-g): **(ii) of the fill**: if `|y - w| ≥ r₀` and
+`|w - z| ≤ εr₀`, then `|y - z| ≤ (1 + ε)|y - w|`, and
+`Φ(s/α', y - w) ≤ (α'/α)^{d/2} Φ(s/α, y - z)` when `α(1 + ε)² ≤ α'`. -/
 theorem heatKernel_le_of_far_fa {α α' s ε r₀ : ℝ} (hα : 0 < α) (hα' : 0 < α') (hs : 0 < s)
     (hε : 0 < ε) (hεα : α * (1 + ε) ^ 2 ≤ α') (y z w : Vec d)
     (hw : r₀ ^ 2 ≤ euclideanSq (y - w)) (hwz : euclideanSq (w - z) ≤ ε ^ 2 * r₀ ^ 2) :
@@ -275,8 +277,8 @@ theorem radialWeight_le_of_near_fa {q α θ c t r S : ℝ} (hqα : 0 < q * α) (
     mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
   linarith
 
-/-- **(iv) of the fill of erratum 8.19-g**: for `F` vanishing outside `N = B_{√t/4}(y)` with
-`∫ F ≤ M`,
+/-- ROUTE DEVIATION (erratum 8.19-g): **(iv) of the fill**: for `F` vanishing outside
+`N = B_{√t/4}(y)` with `∫ F ≤ M`,
 `∫_1^∞ r^{d+1} e^{-qαr²/4} ⨍_{B_{r√t}(x)} F dr ≤ C t^{-d/2} e^{-qα(1-2θ)|x-y|²/(4t)} M`:
 `B_{r√t}(x)` meets `N` only if `|x - y|² ≤ (1 + θ)r²t + (1 + θ)t/(16θ)`. -/
 theorem radial_near_fa (hd : 1 ≤ d) {q α θ : ℝ} (hqα : 0 < q * α) (hθ : 0 < θ)
@@ -381,8 +383,9 @@ end NearRadial
 
 section NearMass
 
-/-- **(iii) of the fill of erratum 8.19-g**: for `s ≥ X(y)²`, `s ≤ t`, `q ∈ (0, 2]`, with
-`N = B_{√t/4}(y)` and `h(w) = c Φ(s/α', y - w) t^{1/2} |∇_y P(t, x, w)| / Φ(t/β, x - w)`,
+/-- ROUTE DEVIATION (erratum 8.19-g): **(iii) of the fill**: for `s ≥ X(y)²`, `s ≤ t`,
+`q ∈ (0, 2]`, with `N = B_{√t/4}(y)` and
+`h(w) = c Φ(s/α', y - w) t^{1/2} |∇_y P(t, x, w)| / Φ(t/β, x - w)`,
 `∫_N h^q ≤ C s^{-(q-1)d/2} e^{-q(α₃-β₂)|x-y|²/(4t)}`.
 On `N`, `Φ(t/β, x - ·)⁻¹ ≤ C Φ(t/β₂, x - y)⁻¹` ((8.63)); `Φ(s/α', y - ·)^q = C s^{-(q-1)d/2}
 Φ(s/(qα'), y - ·)`; the layer cake (8.61) at the centre `y`, scale `s`; on each `B_{r√s}(y)`,

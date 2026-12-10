@@ -476,8 +476,8 @@ Misprint: `B_R(y)` at AKM 20585 is read `B_R(x)` (the average is over the centre
 Filled gap: (AKM 20589-20592, ruling `coord-check-q30m9-citation`) the slice norm on `B_{√t/4}(z)`
 at the time `t` from the cylinder `Q_{√t/2}(t, z)`: Hölder `L̲^q ≤ L̲²`, then Lemma 8.2 at
 `R = √t/4`, (E.8) at the centre `z` and the exact time step (`green_slice_dy_ball_fg`, `κ = 1`). -/
-theorem average_green_grad_fg {Λ α β α₁ K : ℝ} (_hd : 2 ≤ d) (hα : 0 < α)
-    (hαβ : α < β) (hβα₁ : β < α₁) (hK : 0 < K) :
+theorem average_green_grad_fg {Λ α β α₁ K : ℝ} (hα : 0 < α) (hαβ : α < β) (hβα₁ : β < α₁)
+    (hK : 0 < K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
       (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d),
       IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
@@ -560,7 +560,7 @@ theorem lemma819_far_grad_finite {Λ α β α₁ K p q : ℝ} (hd : 2 ≤ d) (h�
   have hq := hpq.symm.pos
   have hα'0 : 0 < (α + β) / 2 := by linarith
   have hα'β : (α + β) / 2 < β := by linarith
-  obtain ⟨C1, hC1, hloc⟩ := average_green_grad_fg (Λ := Λ) hd hα hαβ hβα₁ hK
+  obtain ⟨C1, hC1, hloc⟩ := average_green_grad_fg (Λ := Λ) hα hαβ hβα₁ hK
   obtain ⟨CG, hCG, hgen⟩ := lintegral_far_of_average_bound_finite (d := d) (by omega) hα hαβ hpq
   have hM0 : 0 ≤ 2 ^ d * (C1 ^ q * q ^ (-(d : ℝ) / 2) *
       (4 * Real.pi / α) ^ (-((q - 1) * d) / 2)) := by positivity
@@ -638,7 +638,7 @@ theorem lemma819_far_grad_top {Λ α β α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 <
   have hβ : 0 < β := hα.trans hαβ
   have hα'0 : 0 < (α + β) / 2 := by linarith
   have hα'β : (α + β) / 2 < β := by linarith
-  obtain ⟨C1, hC1, hloc⟩ := average_green_grad_fg (Λ := Λ) hd hα hαβ hβα₁ hK
+  obtain ⟨C1, hC1, hloc⟩ := average_green_grad_fg (Λ := Λ) hα hαβ hβα₁ hK
   obtain ⟨CG, hCG, hgen⟩ := lintegral_far_of_average_bound_top (d := d) (by omega) hα hαβ
   refine ⟨CG * (2 ^ d * C1), by positivity,
     fun a P DxP DyP DDP hP hR hE8 x y t s ht hts g hg => ?_⟩
