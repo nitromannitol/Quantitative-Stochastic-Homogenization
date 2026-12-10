@@ -4001,6 +4001,11 @@ side is $O(L^{-2})$.
   the mesh maximum `O₂(C r^{−d/2}(log(1 + t^{−1}) + log r)^{1/2})` and the majorant `Y ≤ O₂(θ_Y)` of (5.55); with
   `θ_Y = C log^{1/2} r` (`annulus_majorant`) this is the printed `O₂(C r^{−d/2} log^{1/2} r)`. `exists_osBound_annulusGradientField_dual`
   is (5.51), for every test with bounded support at once almost surely.
+- Proposition 5.21, the reduction to (5.50) and (5.51) (AKM 13366-13371), filled gap (the limit `r → ∞` is not written):
+  `exists_osBound_dyadicSeries` (`Ch05/Sec02/Proposition521Limit.lean`): along `r_k = 4 · 2^k` the series majorant
+  `M = Σ_j (R_4^j + Σ_k R_{r_k}^j) ≤ O₂(C(1 + θ_X + C₀))` (Lemma A.4 on `ℕ`, `osBound_tsum_nat_of_summable_scale`; the scales
+  `r_k^{−d/2} log^{1/2} r_k` are summable); `exists_tendsto_cutoffGradientField_dyadicRadius`: almost surely `G_{r_k}(f e_j)`
+  converges for every test `f`, with `|G_{r_k}(f e_j)|` and the limit `≤ M ‖f‖_{W^{α,1}}`.
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
