@@ -118,7 +118,7 @@ theorem inner_lintegral_le {α : ℝ} (hα : 0 < α) {g : Vec d → ℝ} {y : Ve
     by_cases hxs : euclideanNorm (x - y) < s
     · exact Or.inl hxs
     · right
-      push_neg at hxs
+      push Not at hxs
       obtain ⟨j, hj1, hj2⟩ := exists_nat_pow_near
         (show 1 ≤ euclideanNorm (x - y) / s by rwa [le_div_iff₀ hs, one_mul])
         (by norm_num : (1 : ℝ) < 2)
@@ -148,7 +148,7 @@ theorem inner_lintegral_le {α : ℝ} (hα : 0 < α) {g : Vec d → ℝ} {y : Ve
         exact h2 (show euclideanNorm (x - y) < (2 : ℝ) ^ j * s from lt_of_lt_of_le h3 hqρ)
       rw [hempty, Measure.restrict_empty, lintegral_zero_measure]
       exact zero_le
-    · push_neg at hqρ
+    · push Not at hqρ
       have hwq : ∀ x ∈ A j, F x ≤ ENNReal.ofReal (Real.exp (-(α * ((2 : ℝ) ^ j) ^ 2 / 4))) *
           ENNReal.ofReal (g x) := by
         rintro x ⟨⟨-, h2⟩, -⟩
@@ -488,6 +488,48 @@ theorem tendsto_integral_mul_of_gaussian {u : Vec d × ℝ → ℝ} {y : Vec d} 
   rw [Real.dist_eq]
   have hto' := hto
   linarith [hle.trans hfin]
+
+/-- Every point is a Lebesgue point of a continuous function. -/
+theorem tendsto_setAverage_of_continuous {φ : Vec d → ℝ} (hφ : Continuous φ) (y : Vec d) :
+    Tendsto (fun h => ⨍ x in ball y h, |φ x - φ y|) (𝓝[>] 0) (𝓝 0) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨δ, hδ, hcont⟩ := Metric.continuous_iff.1 hφ y (ε / 2) (half_pos hε)
+  filter_upwards [Ioo_mem_nhdsGT hδ] with h hh
+  have hbd : ∀ x ∈ ball y h, ‖|φ x - φ y|‖ ≤ ε / 2 := fun x hx => by
+    have hxy : dist x y < δ := by
+      rw [dist_eq_norm]
+      exact (norm_le_euclideanNorm _).trans_lt (lt_trans hx hh.2)
+    have := hcont x hxy
+    rw [Real.dist_eq] at this
+    rw [Real.norm_eq_abs, abs_abs]
+    exact this.le
+  have hV0 : 0 < volume.real (ball y h) := by
+    rw [measureReal_def, volume_ball_center y hh.1]
+    exact ENNReal.toReal_pos (volume_ball_ne_zero' hh.1) (volume_ball_zero_lt_top _).ne
+  have hVt : volume (ball y h) < ⊤ := by
+    rw [volume_ball_center y hh.1]; exact volume_ball_zero_lt_top _
+  have hI := norm_setIntegral_le_of_norm_le_const hVt hbd
+  rw [Real.dist_eq, sub_zero, setAverage_eq, smul_eq_mul, abs_mul, abs_inv,
+    abs_of_pos hV0]
+  rw [Real.norm_eq_abs] at hI
+  calc (volume.real (ball y h))⁻¹ * |∫ x in ball y h, (|φ x - φ y|)|
+      ≤ (volume.real (ball y h))⁻¹ * (ε / 2 * volume.real (ball y h)) :=
+        mul_le_mul_of_nonneg_left hI (inv_nonneg.2 hV0.le)
+    _ = ε / 2 := by field_simp
+    _ < ε := half_lt_self hε
+
+/-- **The initial condition `u(0, ·) = δ_y`** from (E.29) and (E.30) (`HasInitialDirac`; the
+test functions are continuous with compact support, so (E.33) applies). -/
+theorem hasInitialDirac_of_gaussian {u : Vec d × ℝ → ℝ} {y : Vec d} {α C₀ : ℝ}
+    (hα : 0 < α) (hu0 : ∀ t : ℝ, 0 < t → ∀ x, 0 ≤ u (x, t))
+    (hum : ∀ t : ℝ, 0 < t → AEStronglyMeasurable (fun x => u (x, t)) volume)
+    (hmass : ∀ t : ℝ, 0 < t → ∫⁻ x, ENNReal.ofReal |u (x, t)| = 1)
+    (hbd : ∀ t : ℝ, 0 < t → ∀ x,
+      |u (x, t)| ≤ C₀ * t ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (x - y) / (4 * t))) :
+    HasInitialDirac u y := fun _ hφ hφc =>
+  tendsto_integral_mul_of_gaussian hα hu0 hum hmass hbd (hφ.integrable_of_hasCompactSupport hφc)
+    (tendsto_setAverage_of_continuous hφ y)
 
 end E8
 
