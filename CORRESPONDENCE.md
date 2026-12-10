@@ -4566,6 +4566,17 @@ side is $O(L^{-2})$.
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
 
+## Section 9.2: Lemma 9.19, setup (`Ch09/Sec02/Lemma919Setup.lean`, in progress)
+
+- (9.83), AKM.txt 23711-23720: the cut-off `τ` (`QSH.Lemma919.cutoff`, right derivative `cutoffDeriv`,
+  `hasDerivWithinAt_cutoff`) and the combination `K̃ = τK + (1 − τ)K̄` coefficient by coefficient (`combo`, `comboTime`,
+  `twoScaleClass_combo`); the endpoint values `τ(t) = 1` (`cutoff_left`) and `τ(t + s) = 0` for `s ≥ 2` (`cutoff_right`).
+- FILL (L919-tau, DEVIATIONS.md): for `s ∈ [1, 2)` the printed `τ` breaks (9.83); `τ ≡ 1` there (`K̃ = K`).
+- (9.84) prerequisite: `isTwoScaleCoefficients_combo`, the coefficients of `K̃` are in the two-scale class of
+  `duhamelTwoScale_statement` (b20) when those of `K` are (FILL: fundamental theorem of calculus with right derivatives,
+  `combo_absCont`). Still to come in this file: `K̄`, the coefficients of `K`, (9.84) for `K̃` and `K`, (9.85), and the
+  representative transfer.
+
 ## Section 9.2: the continuity of the corrector potentials (`Ch09/Sec02/Statements.lean`)
 
 The hypothesis `∀ k, ∀ᵐ a ∂P, Continuous ((φ k).potential a)`: `φ_{e_k}` is the continuous version
