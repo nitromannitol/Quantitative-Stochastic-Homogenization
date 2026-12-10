@@ -17,7 +17,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.3, the input of the proof of Theorem 8.7 (AKM.txt 19589: "The proof of Theorem 8.7
 requires the following parabolic version of Lemma 3.4"). Not printed: the proof is that of
-Proposition 3.2 (AKM.txt 5434–5455) with Theorem 8.3 in place of Theorem 2.18.
+Proposition 3.2 (AKM.txt 5434–5457) with Theorem 8.3 in place of Theorem 2.18.
 
 The proof of Proposition 3.2, transposed:
 
@@ -156,7 +156,9 @@ theorem ball_half_subset_triadicCube_zero : ball (0 : Vec d) (1 / 2) ⊆ triadic
 
 /-- **The caloric approximation from Theorem 8.3** (step 4 of the transposed proof of
 Proposition 3.2, see the module docstring): Theorem 8.3, the existence for the Cauchy–Dirichlet
-problem and the scale reduction (steps 1–3) give the caloric approximation. -/
+problem and the scale reduction (steps 1–3) give the caloric approximation.
+Filled gap: the random scale is `X_σ^{1/s} ∨ 2` (the print: `∨ 1`), since Theorem 8.3 needs
+`ε = R⁻¹ ≤ 1/2` (AKM.txt 19060), and the rate exponent is `α = min β 1 / 2`. -/
 theorem section_8_3_caloric_approximation_of_scale_reduction
     (h83 : theorem_8_3_random_statement) (hCD : cauchy_dirichlet_existence_statement)
     (hS : caloric_scale_reduction_statement) : section_8_3_caloric_approximation_statement := by
