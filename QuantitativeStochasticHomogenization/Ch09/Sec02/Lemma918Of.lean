@@ -559,7 +559,7 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
   refine ⟨cA * (4 * Real.pi / α) ^ ((d : ℝ) / 2) *
       (2 * 2 ^ σ⁻¹ * (2 * 2 ^ σ⁻¹ * (C8 α + Gq * Nc * C₀ ^ p / l2) + |Nc * C15 * C₀ ^ m|)) *
       cL * Real.sqrt 2, ?_⟩
-  intro P G DxG DyG φ hdata hφ Cs T hCs hT hS x y t ht s hs
+  intro P G DxG DyG φ hdata hφ hcont Cs T hCs hT hS x y t ht s hs
   have : IsProbabilityMeasure P := hdata.law.1
   obtain ⟨Y, hYm, -, hYos, hY876⟩ := h876'' P G DxG DyG hdata
   have hΛ0 : 0 < Λ := by linarith
@@ -636,7 +636,7 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
     have := hl20.trans_le hl2L
     positivity
   have hC15 : 0 < C15 := by
-    have h := (h915' P G DxG DyG φ hdata hφ y y t ht1).2.2.1
+    have h := (h915' P G DxG DyG φ hdata hφ hcont y y t ht1).2.2.1
     have h' : 0 < dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
         Real.exp (-α * euclideanSq (y - y) / (4 * t)) := by
       have := hl20.trans_le hl2L
@@ -726,7 +726,7 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
         Nc * s ^ (-(d : ℝ) / 2) * s ^ (-(m / 2)) *
           (C15 * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) * C₀ ^ m)))
     (fun z => hS t ht1 (ENNReal.ofReal_le_ofReal ht.2) z y)
-    (fun z => h915' P G DxG DyG φ hdata hφ z y t ht1) hYos hUm hWm hYm'
+    (fun z => h915' P G DxG DyG φ hdata hφ hcont z y t ht1) hYos hUm hWm hYm'
     (fun _ _ => abs_nonneg _) (fun _ _ => abs_nonneg _)
     (continuous_const.mul hesc).measurable ((continuous_const.mul hetc).mul hesc).measurable
     (continuous_const.mul hesc).measurable

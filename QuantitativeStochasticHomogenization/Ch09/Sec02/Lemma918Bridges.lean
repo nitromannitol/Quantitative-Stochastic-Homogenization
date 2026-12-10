@@ -143,7 +143,7 @@ theorem matrix_eq_one_of_quadratic {A : Mat d} (hs : A.transpose = A)
     simp only [hB, Matrix.sub_apply, Matrix.one_apply, this]
     by_cases hij : i = j
     · subst hij; rfl
-    · simp only [hij, Ne.symm hij, if_false]
+    · simp only [hij, Ne.symm hij, ite_false]
   ext i j
   have hii := hq (Pi.single i 1)
   have hjj := hq (Pi.single j 1)

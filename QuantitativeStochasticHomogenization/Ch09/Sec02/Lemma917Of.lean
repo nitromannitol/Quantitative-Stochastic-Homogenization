@@ -778,7 +778,7 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   set cG : ℝ := (4 * Real.pi * (1 / (α / 2))) ^ ((d : ℝ) / 2) with hcG
   set B : ℝ := (CR + 1) * cA * cS * cG * (1 + |C₁|) with hB
   refine ⟨max M₀ ((4 * B) ^ 2 + 1), ?_⟩
-  intro P G DxG DyG φ hdata hφ Cs T hCs hT hS x y t ht s hs
+  intro P G DxG DyG φ hdata hφ hcont Cs T hCs hT hS x y t ht s hs
   have : IsProbabilityMeasure P := hdata.law.1
   obtain ⟨hsymm, hAb⟩ := homogenizedMatrix_symmetric_elliptic hΛ hdata.law
   set A := homogenizedMatrix P with hAdef
@@ -828,7 +828,7 @@ theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   have hXz : ∀ z, OsBound P (X z) σ (θ z) := by
     intro z
     have h1 := hS t ht1 (ENNReal.ofReal_le_ofReal ht.2) z y
-    have h2 := h915' P G DxG DyG φ hdata hφ z y t ht1
+    have h2 := h915' P G DxG DyG φ hdata hφ hcont z y t ht1
     have h3 := (h1.add_le_sum h2).const_mul (Real.exp_pos (α / 2 * euclideanSq (y - z) / (4 * t)))
     have hXzm : Measurable (X z) := by
       have e : X z = (fun p : CoefficientField d Λ × Vec d => X p.2 p.1) ∘ fun a => (a, z) := by

@@ -224,6 +224,7 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
         IsGreenFunctionData P G DxG DyG →
         (∀ k : Fin d, Measurable
           (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2)) →
+        (∀ k : Fin d, ∀ᵐ a ∂P, Continuous ((φ k).potential a)) →
         ∀ t : ℝ, 1 ≤ t → ∀ x y : Vec d,
           AEOsBound P (fun a => |G a t x y - homogenizedHeatKernel (homogenizedMatrix P) t (x - y)|)
             σ (C * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
@@ -240,7 +241,7 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
       Real.log 2 ^ (1 / 2 : ℝ) + 1) / Real.log 2 ^ σ⁻¹ + |C₁₅|) with hCb
   set C : ℝ := max C₀ Cb with hC
   refine ⟨2 * 2 ^ σ⁻¹ * (2 * 2 ^ σ⁻¹ * (C + |C₁₅|) + |C₆₆|), ?_⟩
-  intro P G DxG DyG φ hdata hφ t ht x y
+  intro P G DxG DyG φ hdata hφ hcont t ht x y
   have : IsProbabilityMeasure P := hdata.law.1
   have ht0 : 0 < t := by linarith
   -- the Nash–Aronson estimate (E.7) for `G a`, by uniqueness
@@ -261,12 +262,12 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
       (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
   -- `S(T₀, C)`, then `S(∞, C)`
   have hbase : greenExpansionBound P G φ (ENNReal.ofReal T0) C σ α :=
-    greenExpansionBound_base hσ0 (le_max_right _ _) hdata hφ (h915' P G DxG DyG φ hdata hφ) hG hQ
-      (le_max_right _ _)
+    greenExpansionBound_base hσ0 (le_max_right _ _) hdata hφ (h915' P G DxG DyG φ hdata hφ hcont)
+      hG hQ (le_max_right _ _)
   have hS := greenExpansionBound_all (le_max_right _ _) (le_max_left _ _)
-    (fun T hT hST => h973' P G DxG DyG φ hdata hφ T C hT (le_max_left _ _) hST) hbase
+    (fun T hT hST => h973' P G DxG DyG φ hdata hφ hcont T C hT (le_max_left _ _) hST) hbase
   -- (9.62) and the triangle inequality
-  have h1 := (hS t ht le_top x y).add_le_sum (h915' P G DxG DyG φ hdata hφ x y t ht)
+  have h1 := (hS t ht le_top x y).add_le_sum (h915' P G DxG DyG φ hdata hφ hcont x y t ht)
   have h2 := h1.add_le_sum (h966' P G DxG DyG hdata t ht0 x y)
   have hm : Measurable
       (fun a => |G a t x y - homogenizedHeatKernel (homogenizedMatrix P) t (x - y)|) :=
@@ -318,6 +319,6 @@ theorem theorem_9_12_of (h973 : induction_9_73_statement)
   obtain ⟨C, hC⟩ := theorem_9_12_of_correctors h973 h915 h966 h970 hE1 huniq d hd Λ hΛ σ hσ α hα
   refine ⟨C, fun P G DxG DyG hdata t ht x y => ?_⟩
   obtain ⟨φ, hφ⟩ := hcorr d hd Λ hΛ P hdata.law
-  exact hC P G DxG DyG φ hdata (fun k => (hφ k).1) t ht x y
+  exact hC P G DxG DyG φ hdata (fun k => (hφ k).1) (fun k => (hφ k).2) t ht x y
 
 end QSH
