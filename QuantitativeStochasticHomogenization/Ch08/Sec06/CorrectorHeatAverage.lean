@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.HomogenizedHeatKernel
 import QuantitativeStochasticHomogenization.Ch08.Sec05.HeatKernelLayerCake
+import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma824HeatAverage
 
 /-!
 # Section 8.6, Lemma 8.24: the oscillation of the correctors against a Gaussian
@@ -22,10 +23,28 @@ form of the hypotheses `CorrectorL2Above` and `FluxCorrectorL2Above`), this file
 * `exists_lintegral_heatKernel_mul_sq_sub_ballAverage_le`: with (8.61) (`heatKernel_layerCake`),
   `∫ Φ(ρ²/β, y - x) |g(x) - (g)_{B_ρ(y)}|² dx ≤ C (K ρ^{1-θ})²` for `ρ ≥ X`, with `C(β, d)`. This
   is the combination of the last step of the printed proof, for one function `g`.
+
+With `L2OscillationAbove g y X θ K` (the hypothesis above, for one function), the heat averages of
+step 1 (`φ̃_{e_k}` is centred at the heat average `(φ_{e_k} ∗ Φ(t, ·))(y)`, not at a ball mean):
+
+* `exists_integral_heatKernel_mul_sq_sub_ballAverage_le`: the real-integral form of the bound
+  above, with the integrability;
+* `integrable_mul_of_integrable_mul_sq`, `sq_integral_mul_le_integral_mul_sq`: Jensen's
+  inequality `(∫ w u)² ≤ ∫ w u²` for a probability density `w`;
+* `hasHeatAverage_of_l2OscillationAbove`: the heat averages exist at every time;
+* `exists_heatAverage_sub_ballAverage_sq_le`: `((g ∗ Φ(t, ·))(y) - (g)_{B_√t(y)})² ≤
+  C (K √t^{1-θ})²` for `t ≥ X²` (Filled gap: the print takes the bound on `φ̃_{e_k}` from Lemma 3.17
+  directly; with `∫ Φ = 1` the difference is `∫ Φ(t, x - y)(g(x) - (g)_{B_√t}) dx`, and Jensen and
+  the bound above with `β = 1` give it);
+* `exists_heatAverageTimeDeriv_sq_le`: the time derivative `D = ∫ g ∂ₜΦ(t, · - y)` of the heat
+  average satisfies `t² D² ≤ C (K √t^{1-θ})²` for `t ≥ X²` (the printed bound on `∂ₜφ̃_{e_k}`,
+  AKM.txt 20934-20936, at the time `t`; Filled gap: `∫ ∂ₜΦ = 0`, the domination
+  `|∂ₜΦ(t, z)| ≤ 2^d (24 + d) t⁻¹ Φ(2t, z)` (`abs_heatKernelTimeDeriv_le`), Jensen, and the bound
+  above with `β = 1/2`).
 -/
 
 open MeasureTheory Set Filter
-open scoped ENNReal
+open scoped ENNReal Topology
 
 noncomputable section
 
@@ -335,5 +354,279 @@ theorem exists_lintegral_heatKernel_mul_sq_sub_ballAverage_le (hd : 1 ≤ d) {β
         have h1 : 0 ≤ C' * A := mul_nonneg hC'.le hA0
         refine ENNReal.ofReal_le_ofReal ?_
         nlinarith [h1]
+
+/-! ## The oscillation hypothesis for one function -/
+
+/-- **(3.85) or (6.8) for one function** `g` at `y` above the scale `X`: `g ∈ L²(B_R(y))` and
+`‖g - (g)_{B_R(y)}‖_{L̲²(B_R(y))} ≤ K R^{1-θ}` for `R ≥ X`. -/
+def L2OscillationAbove (g : Vec d → ℝ) (y : Vec d) (X θ K : ℝ) : Prop :=
+  ∀ R : ℝ, X ≤ R → MemLp g 2 (volume.restrict (ball y R)) ∧
+    scalarRms volume (ball y R) (fun z => g z - ⨍ w in ball y R, g w) ≤ K * R ^ (1 - θ)
+
+theorem CorrectorL2Above.l2OscillationAbove {φ : Vec d → Vec d → ℝ} {y : Vec d} {X θ K : ℝ}
+    (h : CorrectorL2Above φ y X θ K) (k : Fin d) :
+    L2OscillationAbove (φ (unitVector k)) y X θ K :=
+  fun R hR => h R hR k
+
+theorem FluxCorrectorL2Above.l2OscillationAbove {S : Vec d → Vec d → Mat d} {y : Vec d}
+    {X θ K : ℝ} (h : FluxCorrectorL2Above S y X θ K) (k i j : Fin d) :
+    L2OscillationAbove (fun z => S (unitVector k) z i j) y X θ K :=
+  fun R hR => h R hR k i j
+
+/-- **The real-integral form of `exists_lintegral_heatKernel_mul_sq_sub_ballAverage_le`**:
+`x ↦ Φ(ρ²/β, x - y)(g(x) - (g)_{B_ρ(y)})²` is integrable and its integral is at most
+`C (K ρ^{1-θ})²`, for `ρ ≥ X`. -/
+theorem exists_integral_heatKernel_mul_sq_sub_ballAverage_le (hd : 1 ≤ d) {β : ℝ} (hβ : 0 < β) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (g : Vec d → ℝ) (y : Vec d) (X θ K ρ : ℝ), 0 < θ → θ ≤ 1 → 0 ≤ K →
+      0 < X → X ≤ ρ → L2OscillationAbove g y X θ K →
+      Integrable (fun w => euclideanHeatKernel (ρ ^ 2 / β) (w - y) *
+        (g w - ⨍ z in ball y ρ, g z) ^ 2) ∧
+      ∫ w, euclideanHeatKernel (ρ ^ 2 / β) (w - y) * (g w - ⨍ z in ball y ρ, g z) ^ 2 ≤
+        C * (K * ρ ^ (1 - θ)) ^ 2 := by
+  obtain ⟨C, hC, h⟩ := exists_lintegral_heatKernel_mul_sq_sub_ballAverage_le hd hβ
+  refine ⟨C, hC, fun g y X θ K ρ hθ0 hθ1 hK hX hXρ hg => ?_⟩
+  have hρ : 0 < ρ := hX.trans_le hXρ
+  have ht : 0 < ρ ^ 2 / β := by positivity
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = ⨍ z in ball y ρ, g z := ⟨_, rfl⟩
+  rw [← hc]
+  have hle := h g y X θ K ρ hθ0 hθ1 hK hX hXρ hg
+  rw [← hc] at hle
+  have hgm : AEStronglyMeasurable g volume :=
+    (aemeasurable_of_memLp_balls_cha fun R hR => (hg R hR).1).aestronglyMeasurable
+  have hnn : ∀ w, 0 ≤ euclideanHeatKernel (ρ ^ 2 / β) (w - y) * (g w - c) ^ 2 := fun w =>
+    mul_nonneg (euclideanHeatKernel_pos' ht _).le (sq_nonneg _)
+  have hlin : ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (ρ ^ 2 / β) (w - y) * (g w - c) ^ 2) ≤
+      ENNReal.ofReal (C * (K * ρ ^ (1 - θ)) ^ 2) := by
+    refine le_trans (le_of_eq (lintegral_congr fun w => ?_)) hle
+    rw [← neg_sub w y, euclideanHeatKernel_neg,
+      ENNReal.ofReal_mul (euclideanHeatKernel_pos' ht _).le]
+  have hmeas : AEStronglyMeasurable
+      (fun w => euclideanHeatKernel (ρ ^ 2 / β) (w - y) * (g w - c) ^ 2) volume :=
+    ((continuous_euclideanHeatKernel_space _).comp
+      (continuous_id.sub continuous_const)).aestronglyMeasurable.mul
+      ((hgm.sub aestronglyMeasurable_const).pow 2)
+  have hint : Integrable (fun w => euclideanHeatKernel (ρ ^ 2 / β) (w - y) * (g w - c) ^ 2) :=
+    ⟨hmeas, (hasFiniteIntegral_iff_ofReal (Eventually.of_forall hnn)).2
+      (lt_of_le_of_lt hlin ENNReal.ofReal_lt_top)⟩
+  refine ⟨hint, ?_⟩
+  rw [← ENNReal.ofReal_le_ofReal_iff (mul_nonneg hC.le (sq_nonneg _)),
+    ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall hnn)]
+  exact hlin
+
+/-! ## Jensen's inequality for a probability density -/
+
+/-- `w u` is integrable when `w ≥ 0` and `w u²` are: `w |u| ≤ w + w u²`. -/
+theorem integrable_mul_of_integrable_mul_sq {w u : Vec d → ℝ} (hw0 : ∀ x, 0 ≤ w x)
+    (hw : Integrable w) (hwu2 : Integrable fun x => w x * u x ^ 2)
+    (hu : AEStronglyMeasurable u volume) : Integrable fun x => w x * u x := by
+  refine Integrable.mono' (hw.add hwu2) (hw.aestronglyMeasurable.mul hu)
+    (Eventually.of_forall fun x => ?_)
+  have h1 : 0 ≤ w x * ((|u x| - 1 / 2) ^ 2 + 3 / 4) := mul_nonneg (hw0 x) (by positivity)
+  have h2 : u x ^ 2 = |u x| ^ 2 := (sq_abs _).symm
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw0 x), Pi.add_apply, h2]
+  nlinarith [h1]
+
+/-- **Jensen's inequality** `(∫ w u)² ≤ ∫ w u²` for `w ≥ 0` with `∫ w = 1`. -/
+theorem sq_integral_mul_le_integral_mul_sq {w u : Vec d → ℝ} (hw0 : ∀ x, 0 ≤ w x)
+    (hw : Integrable w) (hw1 : ∫ x, w x = 1) (hwu2 : Integrable fun x => w x * u x ^ 2)
+    (hu : AEStronglyMeasurable u volume) :
+    (∫ x, w x * u x) ^ 2 ≤ ∫ x, w x * u x ^ 2 := by
+  have hwu := integrable_mul_of_integrable_mul_sq hw0 hw hwu2 hu
+  obtain ⟨m, hm⟩ : ∃ m : ℝ, m = ∫ x, w x * u x := ⟨_, rfl⟩
+  rw [← hm]
+  have h0 : 0 ≤ ∫ x, w x * (u x - m) ^ 2 :=
+    integral_nonneg fun x => mul_nonneg (hw0 x) (sq_nonneg _)
+  have hfun : (fun x => w x * (u x - m) ^ 2) =
+      fun x => (w x * u x ^ 2 - 2 * m * (w x * u x)) + m ^ 2 * w x := by
+    funext x
+    ring
+  have i1 : Integrable fun x => w x * u x ^ 2 - 2 * m * (w x * u x) := hwu2.sub (hwu.const_mul _)
+  have i2 : Integrable fun x => m ^ 2 * w x := hw.const_mul _
+  rw [hfun, integral_add i1 i2, integral_sub hwu2 (hwu.const_mul _), integral_const_mul,
+    integral_const_mul, hw1, ← hm] at h0
+  nlinarith [h0]
+
+/-! ## The heat averages -/
+
+private theorem integrable_euclideanHeatKernel_sub_cha {t : ℝ} (ht : 0 < t) (y : Vec d) :
+    Integrable fun x => euclideanHeatKernel t (x - y) :=
+  (integrable_euclideanHeatKernel ht).comp_sub_right y
+
+/-- `∫ Φ(t, x - y) dx = 1`. -/
+theorem integral_euclideanHeatKernel_sub_right {t : ℝ} (ht : 0 < t) (y : Vec d) :
+    ∫ x, euclideanHeatKernel t (x - y) = 1 := by
+  rw [integral_sub_right_eq_self (fun x => euclideanHeatKernel t x) y]
+  exact integral_euclideanHeatKernel ht
+
+/-- **The heat averages exist at every time** for `g` with `L2OscillationAbove g y X θ K`. -/
+theorem hasHeatAverage_of_l2OscillationAbove (hd : 1 ≤ d) {g : Vec d → ℝ} {y : Vec d}
+    {X θ K : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (hK : 0 ≤ K) (hX : 0 < X)
+    (hg : L2OscillationAbove g y X θ K) {s : ℝ} (hs : 0 < s) : HasHeatAverage g s y := by
+  set ρ := max X (Real.sqrt s) with hρdef
+  have hXρ : X ≤ ρ := le_max_left _ _
+  have hρ : 0 < ρ := hX.trans_le hXρ
+  have hβ : 0 < ρ ^ 2 / s := by positivity
+  obtain ⟨C, -, h⟩ := exists_integral_heatKernel_mul_sq_sub_ballAverage_le hd hβ
+  obtain ⟨hint, -⟩ := h g y X θ K ρ hθ0 hθ1 hK hX hXρ hg
+  have hρ0 : ρ ≠ 0 := hρ.ne'
+  have hs0 : s ≠ 0 := hs.ne'
+  rw [show ρ ^ 2 / (ρ ^ 2 / s) = s by field_simp] at hint
+  set c := ⨍ z in ball y ρ, g z
+  have hgm : AEStronglyMeasurable g volume :=
+    (aemeasurable_of_memLp_balls_cha fun R hR => (hg R hR).1).aestronglyMeasurable
+  have h1 := integrable_mul_of_integrable_mul_sq (w := fun x => euclideanHeatKernel s (x - y))
+    (u := fun x => g x - c) (fun x => (euclideanHeatKernel_pos' hs _).le)
+    (integrable_euclideanHeatKernel_sub_cha hs y) hint (hgm.sub aestronglyMeasurable_const)
+  have h2 : Integrable fun x => euclideanHeatKernel s (x - y) * (g x - c) +
+      c * euclideanHeatKernel s (x - y) :=
+    h1.add ((integrable_euclideanHeatKernel_sub_cha hs y).const_mul c)
+  unfold HasHeatAverage
+  exact h2.congr (Eventually.of_forall fun x => by beta_reduce; ring)
+
+theorem le_sqrt_of_sq_le_cha {X t : ℝ} (h : X ^ 2 ≤ t) : X ≤ Real.sqrt t :=
+  (le_abs_self X).trans (Real.abs_le_sqrt h)
+
+/-- **The heat average and the ball mean** (step 1 of the proof of (8.84) for `φ̃_{e_k}`,
+AKM.txt 20925-20933; Filled gap): for `t ≥ X²`,
+`((g ∗ Φ(t, ·))(y) - (g)_{B_√t(y)})² ≤ C (K √t^{1-θ})²`, with `C(d)`. -/
+theorem exists_heatAverage_sub_ballAverage_sq_le (hd : 1 ≤ d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (g : Vec d → ℝ) (y : Vec d) (X θ K t : ℝ), 0 < θ → θ ≤ 1 → 0 ≤ K →
+      0 < X → X ^ 2 ≤ t → L2OscillationAbove g y X θ K →
+      (heatKernelConvolution t g y - ⨍ z in ball y (Real.sqrt t), g z) ^ 2 ≤
+        C * (K * Real.sqrt t ^ (1 - θ)) ^ 2 := by
+  obtain ⟨C, hC, h⟩ := exists_integral_heatKernel_mul_sq_sub_ballAverage_le hd one_pos
+  refine ⟨C, hC, fun g y X θ K t hθ0 hθ1 hK hX hXt hg => ?_⟩
+  have ht : 0 < t := lt_of_lt_of_le (by positivity) hXt
+  obtain ⟨hint, hle⟩ := h g y X θ K (Real.sqrt t) hθ0 hθ1 hK hX (le_sqrt_of_sq_le_cha hXt) hg
+  rw [show Real.sqrt t ^ 2 / 1 = t by rw [div_one, Real.sq_sqrt ht.le]] at hint hle
+  set c := ⨍ z in ball y (Real.sqrt t), g z
+  have hgm : AEStronglyMeasurable g volume :=
+    (aemeasurable_of_memLp_balls_cha fun R hR => (hg R hR).1).aestronglyMeasurable
+  have hΦ := integrable_euclideanHeatKernel_sub_cha ht y
+  have hΦ0 : ∀ x, 0 ≤ euclideanHeatKernel t (x - y) := fun x => (euclideanHeatKernel_pos' ht _).le
+  have h1 := integrable_mul_of_integrable_mul_sq (w := fun x => euclideanHeatKernel t (x - y))
+    (u := fun x => g x - c) hΦ0 hΦ hint (hgm.sub aestronglyMeasurable_const)
+  have hJ := sq_integral_mul_le_integral_mul_sq (w := fun x => euclideanHeatKernel t (x - y))
+    (u := fun x => g x - c) hΦ0 hΦ (integral_euclideanHeatKernel_sub_right ht y)
+    hint (hgm.sub aestronglyMeasurable_const)
+  have h2 : Integrable fun x => euclideanHeatKernel t (x - y) * (g x - c) +
+      c * euclideanHeatKernel t (x - y) := h1.add (hΦ.const_mul c)
+  have hgΦ : Integrable fun x => g x * euclideanHeatKernel t (x - y) :=
+    h2.congr (Eventually.of_forall fun x => by beta_reduce; ring)
+  have e : heatKernelConvolution t g y - c =
+      ∫ x, euclideanHeatKernel t (x - y) * (g x - c) := by
+    have hfun : (fun x => euclideanHeatKernel t (x - y) * (g x - c)) =
+        fun x => g x * euclideanHeatKernel t (x - y) - c * euclideanHeatKernel t (x - y) := by
+      funext x
+      ring
+    rw [hfun, integral_sub hgΦ (hΦ.const_mul c), integral_const_mul,
+      integral_euclideanHeatKernel_sub_right ht y, mul_one]
+    simp only [heatKernelConvolution, ht.ne', ↓reduceIte]
+  rw [e]
+  exact hJ.trans hle
+
+/-- `∫ ∂ₜΦ(t, x - y) dx = 0`: the heat average of the constant `1` is `1` at every time. -/
+theorem integral_heatKernelTimeDeriv_eq_zero {t : ℝ} (ht : 0 < t) (y : Vec d) :
+    heatAverageTimeDeriv (fun _ => (1 : ℝ)) t y = 0 := by
+  have h1 : ∀ s : ℝ, 0 < s → HasHeatAverage (fun _ : Vec d => (1 : ℝ)) s y := fun s hs => by
+    unfold HasHeatAverage
+    simpa only [one_mul] using integrable_euclideanHeatKernel_sub_cha hs y
+  have hD := hasDerivAt_heatKernelConvolution_of_hasHeatAverage h1 ht
+  have hev : (fun s => heatKernelConvolution s (fun _ : Vec d => (1 : ℝ)) y) =ᶠ[𝓝 t]
+      fun _ => (1 : ℝ) := by
+    filter_upwards [lt_mem_nhds ht] with s hs
+    simp only [heatKernelConvolution, hs.ne', ↓reduceIte, one_mul]
+    exact integral_euclideanHeatKernel_sub_right hs y
+  exact hD.unique ((hasDerivAt_const t (1 : ℝ)).congr_of_eventuallyEq hev)
+
+/-- **The time derivative of the heat average** (the printed bound on `∂ₜφ̃_{e_k}`, AKM.txt
+20934-20936, at the time `t`; Filled gap): for `t ≥ X²`,
+`t² (∫ g ∂ₜΦ(t, · - y))² ≤ C (K √t^{1-θ})²`, with `C(d)`. -/
+theorem exists_heatAverageTimeDeriv_sq_le (hd : 1 ≤ d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (g : Vec d → ℝ) (y : Vec d) (X θ K t : ℝ), 0 < θ → θ ≤ 1 → 0 ≤ K →
+      0 < X → X ^ 2 ≤ t → L2OscillationAbove g y X θ K →
+      t ^ 2 * heatAverageTimeDeriv g t y ^ 2 ≤ C * (K * Real.sqrt t ^ (1 - θ)) ^ 2 := by
+  obtain ⟨C₁, hC₁, h⟩ := exists_integral_heatKernel_mul_sq_sub_ballAverage_le hd
+    (by norm_num : (0 : ℝ) < 1 / 2)
+  set B : ℝ := 2 ^ d * (24 + d) with hB
+  have hB0 : 0 < B := by rw [hB]; positivity
+  refine ⟨B ^ 2 * C₁, mul_pos (pow_pos hB0 2) hC₁, fun g y X θ K t hθ0 hθ1 hK hX hXt hg => ?_⟩
+  have ht : 0 < t := lt_of_lt_of_le (by positivity) hXt
+  obtain ⟨hint, hle⟩ := h g y X θ K (Real.sqrt t) hθ0 hθ1 hK hX (le_sqrt_of_sq_le_cha hXt) hg
+  rw [show Real.sqrt t ^ 2 / (1 / 2) = 2 * t by rw [Real.sq_sqrt ht.le]; ring] at hint hle
+  set c := ⨍ z in ball y (Real.sqrt t), g z
+  have hgm : AEStronglyMeasurable g volume :=
+    (aemeasurable_of_memLp_balls_cha fun R hR => (hg R hR).1).aestronglyMeasurable
+  have ht2 : 0 < 2 * t := by positivity
+  have hΦ := integrable_euclideanHeatKernel_sub_cha ht2 y
+  have hΦ0 : ∀ x, 0 ≤ euclideanHeatKernel (2 * t) (x - y) := fun x =>
+    (euclideanHeatKernel_pos' ht2 _).le
+  -- `u = |g - c|`
+  have hint' : Integrable fun x => euclideanHeatKernel (2 * t) (x - y) * |g x - c| ^ 2 :=
+    hint.congr (Eventually.of_forall fun x => by simp only [sq_abs])
+  have hu : AEStronglyMeasurable (fun x => |g x - c|) volume :=
+    (hgm.sub aestronglyMeasurable_const).norm
+  have h1 := integrable_mul_of_integrable_mul_sq (w := fun x => euclideanHeatKernel (2 * t) (x - y))
+    (u := fun x => |g x - c|) hΦ0 hΦ hint' hu
+  have hJ := sq_integral_mul_le_integral_mul_sq (w := fun x => euclideanHeatKernel (2 * t) (x - y))
+    (u := fun x => |g x - c|) hΦ0 hΦ (integral_euclideanHeatKernel_sub_right ht2 y) hint' hu
+  simp only [sq_abs] at hJ
+  -- the derivative against `g - c`
+  have hTm : AEStronglyMeasurable (fun x => heatKernelTimeDeriv t (x - y)) volume :=
+    ((continuous_heatKernelTimeDeriv_space t).comp
+      (continuous_id.sub continuous_const)).aestronglyMeasurable
+  have hdom : ∀ x, ‖(g x - c) * heatKernelTimeDeriv t (x - y)‖ ≤
+      B / t * (euclideanHeatKernel (2 * t) (x - y) * |g x - c|) := fun x => by
+    have hτ := abs_heatKernelTimeDeriv_le ht (by linarith : t / 2 < t)
+      (by linarith : t < 3 * t / 2) (x - y)
+    rw [Real.norm_eq_abs, abs_mul, hB]
+    calc |g x - c| * |heatKernelTimeDeriv t (x - y)|
+        ≤ |g x - c| * (2 ^ d * ((24 + d) / t) * euclideanHeatKernel (2 * t) (x - y)) :=
+          mul_le_mul_of_nonneg_left hτ (abs_nonneg _)
+      _ = _ := by ring
+  have hgT : Integrable fun x => (g x - c) * heatKernelTimeDeriv t (x - y) :=
+    Integrable.mono' (h1.const_mul (B / t)) ((hgm.sub aestronglyMeasurable_const).mul hTm)
+      (Eventually.of_forall hdom)
+  have hT1 : Integrable fun x => heatKernelTimeDeriv t (x - y) := by
+    refine Integrable.mono' (hΦ.const_mul (B / t)) hTm (Eventually.of_forall fun x => ?_)
+    have hτ := abs_heatKernelTimeDeriv_le ht (by linarith : t / 2 < t)
+      (by linarith : t < 3 * t / 2) (x - y)
+    rw [Real.norm_eq_abs, hB]
+    calc |heatKernelTimeDeriv t (x - y)|
+        ≤ 2 ^ d * ((24 + d) / t) * euclideanHeatKernel (2 * t) (x - y) := hτ
+      _ = _ := by ring
+  have h0 := integral_heatKernelTimeDeriv_eq_zero ht y
+  unfold heatAverageTimeDeriv at h0 ⊢
+  simp only [one_mul] at h0
+  have e : ∫ x, g x * heatKernelTimeDeriv t (x - y) =
+      ∫ x, (g x - c) * heatKernelTimeDeriv t (x - y) := by
+    have hfun : (fun x => g x * heatKernelTimeDeriv t (x - y)) =
+        fun x => (g x - c) * heatKernelTimeDeriv t (x - y) +
+          c * heatKernelTimeDeriv t (x - y) := by
+      funext x
+      ring
+    rw [hfun, integral_add hgT (hT1.const_mul c), integral_const_mul, h0, mul_zero, add_zero]
+  rw [e]
+  have hD : |∫ x, (g x - c) * heatKernelTimeDeriv t (x - y)| ≤
+      B / t * ∫ x, euclideanHeatKernel (2 * t) (x - y) * |g x - c| := by
+    have h := norm_integral_le_of_norm_le (h1.const_mul (B / t)) (Eventually.of_forall hdom)
+    rw [Real.norm_eq_abs, integral_const_mul] at h
+    exact h
+  set D := ∫ x, (g x - c) * heatKernelTimeDeriv t (x - y)
+  set M := ∫ x, euclideanHeatKernel (2 * t) (x - y) * |g x - c|
+  have hM0 : 0 ≤ M := integral_nonneg fun x => mul_nonneg (hΦ0 x) (abs_nonneg _)
+  have htD : t * |D| ≤ B * M := by
+    have h := mul_le_mul_of_nonneg_left hD ht.le
+    have ht0 : t ≠ 0 := ht.ne'
+    have e2 : t * (B / t * M) = B * M := by field_simp
+    rwa [e2] at h
+  have hsq : (t * |D|) ^ 2 ≤ (B * M) ^ 2 :=
+    pow_le_pow_left₀ (mul_nonneg ht.le (abs_nonneg _)) htD 2
+  calc t ^ 2 * D ^ 2 = (t * |D|) ^ 2 := by rw [mul_pow, sq_abs]
+    _ ≤ (B * M) ^ 2 := hsq
+    _ = B ^ 2 * M ^ 2 := by ring
+    _ ≤ B ^ 2 * (C₁ * (K * Real.sqrt t ^ (1 - θ)) ^ 2) :=
+        mul_le_mul_of_nonneg_left (hJ.trans hle) (by positivity)
+    _ = _ := by ring
 
 end QSH
