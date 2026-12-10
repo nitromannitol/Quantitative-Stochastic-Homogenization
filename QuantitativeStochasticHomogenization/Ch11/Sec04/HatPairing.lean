@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Lemma113
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110
 
 /-!
 # Pairing flux deviations with `H¹` test functions

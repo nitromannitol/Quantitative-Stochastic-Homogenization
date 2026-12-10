@@ -18,13 +18,7 @@ noncomputable section
 
 namespace QSH
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-3.17, the printed route ((3.88) from Theorem 3.8 (i)_1 applied to l_e + φ_e, then (3.86) by the
-Caccioppoli inequality) is replaced by: the base estimates from the external high-contrast
-homogenization theorem (Armstrong–Kuusi–Loher) through `exists_corrector_bounds`; the printed
-step is correct.
-
-**Lemma 3.17**, for `d ≥ 2` and `Λ > 1`: there are `β(d, Λ) > 0`, `C(d, Λ)`, `ε(d, Λ) > 0`,
+/-- **Lemma 3.17**, for `d ≥ 2` and `Λ > 1`: there are `β(d, Λ) > 0`, `C(d, Λ)`, `ε(d, Λ) > 0`,
 `D(d, Λ)` and, for every `s ∈ (0, d)`, a scale `X_s ≥ 1` with `X_s ≤ O_s(C(s, d, Λ))` such that,
 almost surely,
 Theorem 3.8 `(i)₁` and the harmonic approximation (3.13) of Proposition 3.2 hold for `R ≥ X_s`, and
