@@ -5699,4 +5699,4 @@ side is $O(L^{-2})$.
   - it is stated at the centre `(0, 0)`; the space translation needs lattice stationarity plus a covering step;
   - it holds above its own scale `X_s`, not above `latticeSupScale Yl` of `Theorem820ScaleInputs`;
   - it gives some `φ ∈ A_1(Q_∞)`, not `c + ℓ_ξ + φ_ξ`; this needs the random half of (8.39).
-- Status: not yet audited (q31g10i).
+- Status: route audit ra213: PASS.

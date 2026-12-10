@@ -30,7 +30,7 @@ is stated at the centre `(0, 0)` above its own scale, with some element of `A_1(
 `c + ℓ_ξ + φ_ξ`.
 -/
 
-open MeasureTheory Set Filter
+open MeasureTheory Set
 
 noncomputable section
 
