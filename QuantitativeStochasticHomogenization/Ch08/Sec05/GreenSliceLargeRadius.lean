@@ -416,10 +416,13 @@ theorem green_slice_memLp_ae (hP : IsParabolicGreenFunction a P DxP DyP) (y x₀
   simp only
   rw [(hu1 (x, τ) ⟨hx, Ioo_subset_Icc_self h3⟩).2]
 
-/-- **The slice at the exact time `t`** (fill of erratum 8.5-c (i), with M4): a bound for
-almost every time of `(t, t + δ)` on an open `U ⊆ B_ρ(x₀)` gives the bound and `L²` at time `t`. -/
-theorem green_slice_le_of_ae (hP : IsParabolicGreenFunction a P DxP DyP)
-    (hR : IsParabolicGreenRegular a P DxP DyP DDP) (y x₀ : Vec d) {ρ t δ m : ℝ}
+/-- **The slice at the exact time `t`** (fill of erratum 8.5-c (i), with M4), from the weak
+gradient of `P(τ, ·, y)` at every time `τ > 0`: a bound for almost every time of `(t, t + δ)` on
+an open `U ⊆ B_ρ(x₀)` gives the bound and `L²` at time `t`. Shared with the slice step of (8.65)
+(erratum E-8.65-cite, Section 8.6). -/
+theorem green_slice_le_of_ae_of_weakGradient (hP : IsParabolicGreenFunction a P DxP DyP)
+    (y : Vec d) (hW : ∀ τ, 0 < τ → HasWeakGradient univ (fun x => P τ x y) (fun x => DxP τ x y))
+    (x₀ : Vec d) {ρ t δ m : ℝ}
     {U : Set (Vec d)} (hU : IsOpen U) (hUb : U ⊆ ball x₀ ρ) (hU0 : volume U ≠ 0) (ht : 0 < t)
     (hδ : 0 < δ) (hm : 0 ≤ m)
     (hae : ∀ᵐ τ ∂(volume.restrict (Ioo t (t + δ))),
@@ -433,11 +436,23 @@ theorem green_slice_le_of_ae (hP : IsParabolicGreenFunction a P DxP DyP)
       (continuous_snd.prodMk (continuous_fst.prodMk continuous_const))) fun z hz => ?_
     exact ⟨show 0 < z.2 from ht.trans_le hz.2.1, mem_univ _⟩
   refine slice_vectorRms_le_of_ae (v := fun z => P z.2 z.1 y) (Dv := fun z => DxP z.2 z.1 y)
-    hU hU0 hUt hδ hm hcont ((hR.1 t y ht).mono (subset_univ U)) ?_
+    hU hU0 hUt hδ hm hcont ((hW t ht).mono (subset_univ U)) ?_
   filter_upwards [hae, green_slice_memLp_ae hP y x₀ ρ ht hδ, ae_restrict_mem measurableSet_Ioo]
     with τ h1 h2 h3
-  exact ⟨(hR.1 τ y (ht.trans h3.1)).mono (subset_univ U),
+  exact ⟨(hW τ (ht.trans h3.1)).mono (subset_univ U),
     fun i => (h2 i).mono_measure (Measure.restrict_mono hUb le_rfl), h1⟩
+
+/-- **The slice at the exact time `t`** (fill of erratum 8.5-c (i), with M4): a bound for
+almost every time of `(t, t + δ)` on an open `U ⊆ B_ρ(x₀)` gives the bound and `L²` at time `t`. -/
+theorem green_slice_le_of_ae (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hR : IsParabolicGreenRegular a P DxP DyP DDP) (y x₀ : Vec d) {ρ t δ m : ℝ}
+    {U : Set (Vec d)} (hU : IsOpen U) (hUb : U ⊆ ball x₀ ρ) (hU0 : volume U ≠ 0) (ht : 0 < t)
+    (hδ : 0 < δ) (hm : 0 ≤ m)
+    (hae : ∀ᵐ τ ∂(volume.restrict (Ioo t (t + δ))),
+      vectorRms volume U (fun x => DxP τ x y) ≤ m) :
+    (∀ i, MemLp (fun x => DxP t x y i) 2 (volume.restrict U)) ∧
+      vectorRms volume U (fun x => DxP t x y) ≤ m :=
+  green_slice_le_of_ae_of_weakGradient hP y (fun τ hτ => hR.1 τ y hτ) x₀ hU hUb hU0 ht hδ hm hae
 
 end Green
 
