@@ -50,6 +50,7 @@ theorem uDelta_limit (hd : 1 ≤ d) {Λ γ₃ CE : ℝ}
       (u : Vec d × ℝ → ℝ) (Du : Vec d × ℝ → Vec d),
       Tendsto δs atTop (𝓝 0) ∧ (∀ k, δs k ≤ 1 / 2) ∧
       (∀ k, IsUDelta Λ α C (hδs k) a (us k)) ∧
+      (∀ α' ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C' : ℝ, ∀ k, IsUDelta Λ α' C' (hδs k) a (us k)) ∧
       (∀ k, ∀ z : Vec d × ℝ, z.1 ∉ ball (0 : Vec d) (1 / δs k) →
         (us k).toFun z = 0 ∧ (us k).grad z = 0) ∧
       (∀ K ⊆ univ ×ˢ Ioi (0 : ℝ), IsCompact K →
@@ -157,9 +158,14 @@ theorem uDelta_limit (hd : 1 ≤ d) {Λ γ₃ CE : ℝ}
       ((le_one_div hR (hδs _)).2 hk) (hU (φ k)).2.2.2
   obtain ⟨Du, hsolDu, hgrad, hen⟩ := hWL a (fun k => f (φ k)) (fun k => (us (φ k)).grad) g hsolk
     henergy hgc fun K hK hKc => hconv K hK hKc
-  exact ⟨C, hC0, fun k => δs (φ k), fun k => hδs (φ k), fun k => us (φ k), g, Du, hδφ,
-    fun k => (hδsle _).trans (min_le_left _ _), fun k => hU (φ k), fun k => hext (φ k),
+  refine ⟨C, hC0, fun k => δs (φ k), fun k => hδs (φ k), fun k => us (φ k), g, Du, hδφ,
+    fun k => (hδsle _).trans (min_le_left _ _), fun k => hU (φ k), fun α' hα' => ?_,
+    fun k => hext (φ k),
     hconv, hgc, hsolDu, hgrad, hen⟩
+  obtain ⟨C₁, hC₁⟩ := hE35 α' hα'
+  exact ⟨C₁, fun k => ⟨hsol (φ k), hH01 (φ k), hinit (φ k), hC₁ (δs (φ k)) (hδs (φ k))
+    ((hδsle _).trans (min_le_right _ _)) a (us (φ k)) (hsol (φ k)) (hH01 (φ k)) (hinit (φ k))
+    (fun z hz => (hext (φ k) z hz).1)⟩⟩
 
 end E8
 
