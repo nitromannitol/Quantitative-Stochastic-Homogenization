@@ -740,4 +740,85 @@ theorem integrableOn_preLocalizedGreenGrad (hΛ : 1 ≤ Λ)
   simp only [gradient]
   ring
 
+/-! ## From `L²` bounds on balls of a fixed radius to integrability on `K × ℝ^d` -/
+
+theorem isOpen_ball_l93 (z : Vec d) (ρ : ℝ) : IsOpen (ball z ρ) :=
+  isOpen_lt (Real.continuous_sqrt.comp (continuous_euclideanSq.comp
+    (continuous_id.sub continuous_const))) continuous_const
+
+theorem mem_ball_self_l93 (z : Vec d) {ρ : ℝ} (hρ : 0 < ρ) : z ∈ ball z ρ := by
+  show euclideanNorm (z - z) < ρ
+  simp [euclideanNorm, euclideanSq, dot, hρ]
+
+/-- Cauchy-Schwarz on a ball: `∫_B |f| ⩽ |B|^{1/2} (∫_B f²)^{1/2}`; with `∫_B f² ⩽ |B| g²` this is
+`∫_B |f| ⩽ |B| g`. -/
+theorem lintegral_ball_enorm_le {f : Vec d → ℝ} (hf : Measurable f) {B : Set (Vec d)} {g : ℝ}
+    (hg : 0 ≤ g) (h : ∫⁻ y in B, ENNReal.ofReal (f y ^ 2) ≤ volume B * ENNReal.ofReal (g ^ 2)) :
+    ∫⁻ y in B, ‖f y‖ₑ ≤ volume B * ENNReal.ofReal g := by
+  have hcs := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict B) Real.HolderConjugate.two_two
+    (f := fun _ => (1 : ℝ≥0∞)) (g := fun y => ‖f y‖ₑ) aemeasurable_const
+    hf.enorm.aemeasurable
+  simp only [Pi.mul_apply, one_mul, ENNReal.one_rpow, lintegral_const, Measure.restrict_apply,
+    MeasurableSet.univ, univ_inter, one_mul] at hcs
+  have hsq : ∀ y, ‖f y‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (f y ^ 2) := fun y => by
+    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
+      Real.rpow_two, sq_abs]
+  simp only [hsq] at hcs
+  refine hcs.trans ?_
+  calc volume B ^ (1 / 2 : ℝ) * (∫⁻ y in B, ENNReal.ofReal (f y ^ 2)) ^ (1 / 2 : ℝ)
+      ≤ volume B ^ (1 / 2 : ℝ) * (volume B * ENNReal.ofReal (g ^ 2)) ^ (1 / 2 : ℝ) := by
+        gcongr
+    _ = volume B * ENNReal.ofReal g := by
+        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ← mul_assoc, ← ENNReal.rpow_add_of_nonneg
+          _ _ (by norm_num) (by norm_num), ENNReal.ofReal_rpow_of_nonneg (by positivity)
+          (by norm_num), ← Real.sqrt_eq_rpow, Real.sqrt_sq hg]
+        norm_num
+
+/-- **Integrability on `K × ℝ^d` from `L²` bounds on balls**: if `(x', y) ↦ D(x', y)` is measurable
+and `∫_{B_ρ(z)} D(x', ·)² ⩽ |B_ρ| g(x' − z)²` for all `x', z`, with `g ⩾ 0` integrable, then
+`(y, x') ↦ D(x', y)` is integrable on `K × ℝ^d` for every compact `K` (cover `K` by finitely many
+balls, Cauchy-Schwarz on each). -/
+theorem integrableOn_prod_of_ball_sq_le {D : Vec d → Vec d → ℝ}
+    (hD : Measurable fun p : Vec d × Vec d => D p.1 p.2) {ρ : ℝ} (hρ : 0 < ρ) {g : Vec d → ℝ}
+    (hg : Integrable g) (hg0 : ∀ z, 0 ≤ g z)
+    (hB : ∀ x' z : Vec d, ∫⁻ y in ball z ρ, ENNReal.ofReal (D x' y ^ 2) ≤
+      volume (ball z ρ) * ENNReal.ofReal (g (x' - z) ^ 2))
+    {K : Set (Vec d)} (hK : IsCompact K) :
+    IntegrableOn (fun p : Vec d × Vec d => D p.2 p.1) (K ×ˢ univ) (volume.prod volume) := by
+  obtain ⟨t, -, hcov⟩ := hK.elim_nhds_subcover (fun z => ball z ρ) fun z _ =>
+    (isOpen_ball_l93 z ρ).mem_nhds (mem_ball_self_l93 z hρ)
+  have hcov' : K ⊆ ⋃ z : t, ball (z : Vec d) ρ := by
+    intro y hy
+    obtain ⟨z, hz, hyz⟩ := mem_iUnion₂.1 (hcov hy)
+    exact mem_iUnion.2 ⟨⟨z, hz⟩, hyz⟩
+  have hrestr : (volume.prod volume).restrict (K ×ˢ (univ : Set (Vec d))) =
+      (volume.restrict K).prod volume := by
+    rw [← Measure.prod_restrict, Measure.restrict_univ]
+  have hDs : Measurable fun p : Vec d × Vec d => D p.2 p.1 := hD.comp measurable_swap
+  rw [IntegrableOn, hrestr]
+  refine ⟨hDs.aestronglyMeasurable, ?_⟩
+  show ∫⁻ p, ‖D p.2 p.1‖ₑ ∂((volume.restrict K).prod volume) < ⊤
+  rw [lintegral_prod _ hDs.enorm.aemeasurable]
+  have hgf : ∫⁻ x', ENNReal.ofReal (g x') < ⊤ := by
+    refine lt_of_le_of_lt (lintegral_mono fun x' => ?_) hg.hasFiniteIntegral
+    rw [Real.enorm_eq_ofReal_abs]
+    exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+  have hball : ∀ z : Vec d, ∫⁻ y in ball z ρ, ∫⁻ x', ‖D x' y‖ₑ < ⊤ := by
+    intro z
+    rw [lintegral_lintegral_swap ((hD.comp measurable_swap).enorm.aemeasurable)]
+    calc ∫⁻ x', ∫⁻ y in ball z ρ, ‖D x' y‖ₑ
+        ≤ ∫⁻ x', volume (ball z ρ) * ENNReal.ofReal (g (x' - z)) :=
+          lintegral_mono fun x' => lintegral_ball_enorm_le
+            (hD.comp (measurable_const.prodMk measurable_id)) (hg0 _) (hB x' z)
+      _ = volume (ball z ρ) * ∫⁻ x', ENNReal.ofReal (g x') := by
+          rw [lintegral_const_mul' _ _ (volume_ball_ne_top' z ρ)]
+          congr 1
+          exact lintegral_sub_right_eq_self (fun x' => ENNReal.ofReal (g x')) z
+      _ < ⊤ := ENNReal.mul_lt_top (volume_ball_ne_top' z ρ).lt_top hgf
+  calc ∫⁻ y in K, ∫⁻ x', ‖D x' y‖ₑ
+      ≤ ∫⁻ y in ⋃ z : t, ball (z : Vec d) ρ, ∫⁻ x', ‖D x' y‖ₑ := lintegral_mono_set hcov'
+    _ ≤ ∑' z : t, ∫⁻ y in ball (z : Vec d) ρ, ∫⁻ x', ‖D x' y‖ₑ := lintegral_iUnion_le _ _
+    _ = ∑ z : t, ∫⁻ y in ball (z : Vec d) ρ, ∫⁻ x', ‖D x' y‖ₑ := tsum_fintype _
+    _ < ⊤ := ENNReal.sum_lt_top.2 fun z _ => hball z
+
 end QSH
