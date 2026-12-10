@@ -112,16 +112,6 @@ theorem scalarRms_sub_setAverage_scale_le {X R C : ℝ} (hX : 0 < X) (hC : 0 ≤
     _ ≤ C * (1 + 3 * Real.sqrt (2 ^ d)) * (r / R) * scalarRms volume (ball 0 R) u :=
         mul_le_mul_of_nonneg_left hoRu (by positivity)
 
-theorem const_mem_harmonicPolys (A : Mat d) (k : ℕ) (c : ℝ) :
-    (fun _ => c) ∈ harmonicPolys A k := by
-  refine ⟨⟨MvPolynomial.C c, by simp, fun x => by simp⟩, fun ρ _ => ?_⟩
-  have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) ρ)) :=
-    isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 ρ)
-  refine ⟨memLp_const c, fun _ => 0, fun _ => MemLp.zero,
-    hasWeakGradient_mono (subset_univ _) (hasWeakGradient_const c), ?_⟩
-  simpa only [Matrix.mulVec_zero] using
-    (hasWeakDivergence_const_field (0 : Vec d)).mono' (subset_univ (ball (0 : Vec d) ρ))
-
 theorem const_mem_solutionGrowthSpace {Λ : ℝ} (a : CoefficientField d Λ) (c : ℝ) :
     (fun _ => c) ∈ solutionGrowthSpace a 0 := by
   refine ⟨fun R _ => ?_, ?_⟩

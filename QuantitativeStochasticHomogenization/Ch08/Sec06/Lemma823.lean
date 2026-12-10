@@ -30,8 +30,9 @@ The printed proof has three steps, followed here in order.
    `v` give (8.81) with the exponent `γ`, hence with `α ⩽ γ`.
 
 The four facts on `gaussianDecay` of `GreenInputs.lean` (Section 8.6, G1) are restated privately
-here (`…_g5`): `GreenInputs.lean` and `HomogenizedHeatKernel.lean` both declare
-`QSH.exists_homogenizedHeatKernel_le_gaussianDecay`, so no module can import both.
+here (`…_g5`). They were written when `GreenInputs.lean` and `HomogenizedHeatKernel.lean` both
+declared `QSH.exists_homogenizedHeatKernel_le_gaussianDecay`. Since the G1 rework (`173a87a6`),
+`GreenInputs.lean` imports `HomogenizedHeatKernel.lean`, and the private copies clash with nothing.
 -/
 
 open MeasureTheory Set Filter

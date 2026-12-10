@@ -78,7 +78,13 @@ theorem memLp_coefficient_mulVec_apply_of_coord {Λ : ℝ} (hΛ : 0 ≤ Λ) (a :
   simp only [Real.norm_eq_abs, abs_of_nonneg hn]
   exact (abs_coord_le_euclideanNorm _ i).trans (euclideanNorm_coefficient_mulVec_le a hΛ x (G x))
 
-/-- **Theorem C.7 (global Meyers estimate) for zero boundary data**, on a domain with boundary
+/-- ROUTE DEVIATION (erratum E-C.1-q, approved 2026-12-10): the print applies Lemma C.4 with
+`q = 2_* = 2d/(d+2)` (AKM 28969-28970), which is `1` for `d = 2`, outside the range `(1, 2)` of
+the lemma; `q = max(2_*, 3/2)` is used, and (C.7) at `q` follows from (C.6) at `2_*` by Hölder's
+inequality.
+The proof of Theorem C.7 follows that of Theorem C.1 (AKM 29067).
+
+**Theorem C.7 (global Meyers estimate) for zero boundary data**, on a domain with boundary
 density. For `d ≥ 2`, an open set `U ⊆ B_R` of positive measure with boundary density
 `c ∈ (0, 1]` up to the scale `2R`, there are `δ > 0` and `C < ∞` (depending on `d`, `Λ`, `U`)
 such that, for `p ∈ (2, ∞)`, `h = f + ∇·F ∈ W^{-1,p}(U)` with `f ∈ L²(U)`, `F ∈ L²(U; ℝ^d)` and
