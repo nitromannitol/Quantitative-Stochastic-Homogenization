@@ -7,6 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.TrialGapCore
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAverage
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUnitHarmonicGradient
 import QuantitativeStochasticHomogenization.AppA.OsNotation
+import QuantitativeStochasticHomogenization.Ch08.Sec06.Statements
 
 /-!
 # Remark 3.19 at every centre: the stationary extension of the scale
@@ -29,7 +30,7 @@ Filled gap: `remark_3_19_stationary`, proved from `remark_3_19`.
 * `Λ = 1`: the corrector gradients vanish (`Corrector.ae_grad_eq_zero_of_unit_ellipticity`), so the
   potentials are constant, and `X ≡ 1`.
 * `remark_3_19_stationary_oscillationAbove`: the specialization to the correctors of homogenization
-  data, in the form `CorrectorOscillationAbove` used in Section 8.6.
+  data, in the form `CorrectorOscillationAbove` of Section 8.6 (Ch08/Sec06/Statements.lean).
 -/
 
 open MeasureTheory Filter Set
@@ -40,17 +41,6 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ}
-
-/-- **(3.94) of Remark 3.19 at `y`** above the scale `X`: for `r ≥ X` and every `k`,
-`|φ_{e_k} - (φ_{e_k})_{B_r(y)}| ≤ K r^{1-θ}` almost everywhere in `B_r(y)`.
-
-This definition is a verbatim copy of team B's `CorrectorOscillationAbove`
-(Ch08/Sec06/Statements.lean, branch of team B, not on main); the lead coordinates with team B
-which of the two copies remains at landing. -/
-def CorrectorOscillationAbove (φ : Vec d → Vec d → ℝ) (y : Vec d) (X θ K : ℝ) : Prop :=
-  ∀ r : ℝ, X ≤ r → ∀ k : Fin d, IntegrableOn (φ (unitVector k)) (ball y r) ∧
-    ∀ᵐ z ∂(volume.restrict (ball y r)),
-      |φ (unitVector k) z - ⨍ w in ball y r, φ (unitVector k) w| ≤ K * r ^ (1 - θ)
 
 namespace Remark319Stationary
 
