@@ -5250,6 +5250,27 @@ side is $O(L^{-2})$.
   and (E.8) only), with (3.85) from `exists_lattice_correctorL2Above`, exponent `β(d − σ)`, `β = γβ₁/4`;
   `QSH.theorem_8_20_of_lemmas_and_green_inputs`: Theorem 8.20 from Lemmas 8.22, 8.25 and the named inputs (8.52),
   (E.8), (8.71).
+- **(8.52) and (E.8) in the form of the named input** (`Ch08/Sec06/Theorem820GreenInputs.lean`).
+  `QSH.greenGradientDecayAbove_of_lipschitz`: `GreenGradientDecayAbove Λ DxP X CG` for every Green function whose
+  `x`-gradient is the weak gradient at every time (a hypothesis of `theorem_8_20_statement`), with (8.47) and (8.24)
+  above `X ⩾ 1`. The 8.20 form of (8.52) is written with `w ↦ ∇ₓP(t, w, x)` (symmetry (E.3)), so it is (8.51) at the
+  centre `z` and the pole `x`: `QSH.theorem_8_15_first` (`Ch08/Sec05/Theorem815Slice.lean`), the (8.51) half of
+  `theorem_8_15_first_second` with only the first clause of `IsParabolicGreenRegular` (the weak `x`-gradient at every
+  time); the other two clauses enter only (8.52) by symmetry and (8.53). Same route as (8.51) above (erratum 8.5-c);
+  the slice lemmas take that clause alone (`green_slice_le_of_ae_of_grad`, `green_slice_large_of_grad`,
+  `green_slice_small_of_grad`; the former names are kept as corollaries). Exponent of (8.47): `α₁ = (α + Λ⁻¹)/2`.
+  `QSH.greenGradientEnergyBound_of_propositionE1`: `GreenGradientEnergyBound DxG DyG α (CE α)` for every parabolic Green
+  function from `propositionE1_statement` (AKM 30198-30237) by `greenBounds_of_propositionE1`, `CE(α) = max(C(α), 0)`;
+  the root mean square is at most the normalized `L²` norm in `[0, ∞]`
+  (`ofReal_vectorRms_le_spaceTimeMeanLpNorm_two`).
+- **Assembly of the named Green inputs** (`Ch08/Sec06/Theorem820GreenScale.lean`, plan row V4).
+  `QSH.Theorem820LipschitzScaleInput`: Theorem 8.7 at every centre and every final time above a lattice family,
+  `ParabolicLipschitzEstimateAbove a (latticeSupScale (Yl a)) CL` a.s. with `Yl(z) = O_s(C₀)`; the conclusion of the
+  translation of `theorem_8_7_statement` by stationarity (plan row V2), named here in that form.
+  `QSH.theorem820GreenScaleInputs_of_lipschitzScale_E1`: `Theorem820GreenScaleInputs` from it at the exponent
+  `((σ + d)/2 + d)/2` and `propositionE1_statement`; (E.8) holds for every coefficient field, so the lattice family is
+  that of Theorem 8.7 alone. `QSH.theorem_8_20_of_lipschitzScale_E1`: Theorem 8.20 from Lemmas 8.22, 8.25,
+  Proposition E.1, `Theorem820LipschitzScaleInput` and (8.71).
 
 ## Section 3.3: (3.42) and (3.76) for every k (`Ch03/Sec03/Theorem38DimensionInduction.lean`)
 
