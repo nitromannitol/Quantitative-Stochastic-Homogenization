@@ -576,4 +576,116 @@ theorem exists_lintegral_ball_greenGradient_sub_preLocalized_le
 
 end Estimate919
 
+section Integrability
+
+theorem sq_apply_le_euclideanSq_l93 (v : Vec d) (i : Fin d) : v i ^ 2 ≤ euclideanSq v := by
+  simp only [euclideanSq, dot]
+  rw [sq]
+  exact Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg (v j))
+    (Finset.mem_univ i)
+
+/-- (E.7) with `α = (2Λ)⁻¹`, uniformly in the field, at a fixed time `t > 0`. -/
+theorem exists_abs_green_le_gaussian (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+    (hG : ∀ a, IsParabolicGreenFunction a (G a) (DxG a) (DyG a)) {t : ℝ} (ht : 0 < t) :
+    ∃ C : ℝ, ∀ (b : CoefficientField d Λ) (x y : Vec d),
+      |G b t x y| ≤ C * Real.exp (-((2 * Λ)⁻¹ / (4 * t)) * euclideanSq (x - y)) := by
+  obtain ⟨Cf, hCf⟩ := greenBounds_of_propositionE1 hE1
+  have hΛ0 : 0 < Λ := by linarith
+  have hα : (2 * Λ)⁻¹ ∈ Ioo (0 : ℝ) Λ⁻¹ :=
+    ⟨by positivity, inv_strictAnti₀ hΛ0 (by linarith)⟩
+  refine ⟨Cf (2 * Λ)⁻¹ * t ^ (-(d : ℝ) / 2), fun b x y => ?_⟩
+  have h := (hCf b (G b) (DxG b) (DyG b) (hG b) _ hα t ht x y).1
+  rwa [show -(2 * Λ)⁻¹ * euclideanSq (x - y) / (4 * t) =
+    -((2 * Λ)⁻¹ / (4 * t)) * euclideanSq (x - y) by ring] at h
+
+/-- **The integrability of `(x', y) ↦ P̃_r(t, x', y)` on `K × ℝ^d`** (the hypothesis `hH` of
+`hasWeakGradient_normalizer`), from (E.7). -/
+theorem integrableOn_preLocalizedGreen_of_green (hE1 : propositionE1_statement d Λ)
+    (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+    (hG : ∀ a, IsParabolicGreenFunction a (G a) (DxG a) (DyG a))
+    (hmG : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      G p.1 p.2.1 p.2.2.1 p.2.2.2))
+    {r : ℝ} (hr : 0 < r) (a : CoefficientField d Λ) {t : ℝ} (ht : 0 < t)
+    {K : Set (Vec d)} (hK : IsCompact K) :
+    IntegrableOn (fun p : Vec d × Vec d => preLocalizedGreen hΛ G r a t p.2 p.1) (K ×ˢ univ)
+      (volume.prod volume) := by
+  obtain ⟨C, hC⟩ := exists_abs_green_le_gaussian hE1 hΛ G DxG DyG hG ht
+  have hΛ0 : 0 < Λ := by linarith
+  exact integrableOn_preLocalizedGreen hΛ G hr a t hK
+    (fun b => hmG.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id)))
+    (by positivity : (0 : ℝ) < (2 * Λ)⁻¹ / (4 * t)) hC
+
+/-- **The integrability of `(x', y) ↦ ∂_iP̃_r(t, x', y)` on `K × ℝ^d`** (the hypothesis `hg` of
+`hasWeakGradient_normalizer`), from (E.7) and (9.9) on the balls `B_{√t/4}(z)`. -/
+theorem integrableOn_preLocalizedGreenGrad_of_green (hE1 : propositionE1_statement d Λ)
+    (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+    (hG : ∀ a, IsParabolicGreenFunction a (G a) (DxG a) (DyG a))
+    (hw : ∀ a, ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G a t x) (DyG a t x))
+    (hmG : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      G p.1 p.2.1 p.2.2.1 p.2.2.2))
+    (hmD : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      DyG p.1 p.2.1 p.2.2.1 p.2.2.2))
+    {r : ℝ} (hr : 0 < r) (a : CoefficientField d Λ) {t : ℝ} (ht : 0 < t) (i : Fin d)
+    {K : Set (Vec d)} (hK : IsCompact K) :
+    IntegrableOn (fun p : Vec d × Vec d => preLocalizedGreenGrad hΛ G DyG r a t p.2 p.1 i)
+      (K ×ˢ univ) (volume.prod volume) := by
+  obtain ⟨C, hC⟩ := exists_abs_green_le_gaussian hE1 hΛ G DxG DyG hG ht
+  obtain ⟨K₉, hK₉, h99⟩ := exists_greenGradient_ball_bound hE1 hΛ
+  have hΛ0 : 0 < Λ := by linarith
+  have hc : (0 : ℝ) < (2 * Λ)⁻¹ / (4 * t) := by positivity
+  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hρ : (0 : ℝ) < Real.sqrt t / 4 := by positivity
+  have hA : 0 ≤ K₉ * t ^ (-(d : ℝ) / 2) / Real.sqrt t := by
+    have := Real.rpow_nonneg ht.le (-(d : ℝ) / 2); positivity
+  have hDint : ∀ b : CoefficientField d Λ, IntegrableOn
+      (fun p : Vec d × Vec d => DyG b t p.2 p.1 i) (K ×ˢ univ) (volume.prod volume) := by
+    intro b
+    refine integrableOn_prod_of_ball_sq_le (D := fun x' y => DyG b t x' y i)
+      ((measurable_pi_apply i).comp
+        (hmD.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id)))) hρ
+      (g := fun w => K₉ * t ^ (-(d : ℝ) / 2) / Real.sqrt t *
+        Real.exp (-((2 * Λ)⁻¹ / (4 * t)) * euclideanSq w))
+      ((integrable_exp_neg_mul_euclideanSq hc).const_mul _) (fun w => by positivity)
+      (fun x' z => ?_) hK
+    have h9 := h99 b (G b) (DxG b) (DyG b) (hG b) (hmD.comp (measurable_const.prodMk measurable_id))
+      (hw b) t ht x' z
+    calc ∫⁻ y in ball z (Real.sqrt t / 4), ENNReal.ofReal (DyG b t x' y i ^ 2)
+        ≤ ∫⁻ y in ball z (Real.sqrt t / 4), ENNReal.ofReal (euclideanSq (DyG b t x' y)) :=
+          lintegral_mono fun y => ENNReal.ofReal_le_ofReal (sq_apply_le_euclideanSq_l93 _ i)
+      _ ≤ _ := h9
+      _ = volume (ball z (Real.sqrt t / 4)) * ENNReal.ofReal ((K₉ * t ^ (-(d : ℝ) / 2) /
+            Real.sqrt t * Real.exp (-((2 * Λ)⁻¹ / (4 * t)) * euclideanSq (x' - z))) ^ 2) := by
+          rw [ENNReal.ofReal_mul measureReal_nonneg, measureReal_def,
+            ENNReal.ofReal_toReal (volume_ball_ne_top' 0 _), volume_ball_eq_of_radius z 0 hρ,
+            show -(2 * Λ)⁻¹ * euclideanSq (x' - z) / (4 * t) =
+              -((2 * Λ)⁻¹ / (4 * t)) * euclideanSq (x' - z) by ring]
+          ring_nf
+  exact integrableOn_preLocalizedGreenGrad hΛ G DyG hr a t hK i
+    (fun b => hmG.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))) hDint hc hC
+
+/-- **The weak gradient of the normalizer `N(y) = ∫ P̃_r(t, x', y) dx'`** with the integrability
+hypotheses discharged by (E.7) and (9.9). -/
+theorem hasWeakGradient_normalizer_of_green (hE1 : propositionE1_statement d Λ)
+    (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+    (hG : ∀ a, IsParabolicGreenFunction a (G a) (DxG a) (DyG a))
+    (hw : ∀ a, ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G a t x) (DyG a t x))
+    (hmG : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      G p.1 p.2.1 p.2.2.1 p.2.2.2))
+    (hmD : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      DyG p.1 p.2.1 p.2.2.1 p.2.2.2))
+    {r : ℝ} (hr : 0 < r) (a : CoefficientField d Λ) {t : ℝ} (ht : 0 < t) :
+    HasWeakGradient univ (fun y => ∫ x', preLocalizedGreen hΛ G r a t x' y)
+      (normalizerGrad hΛ G DyG r a t) :=
+  hasWeakGradient_normalizer hΛ G DyG hr.ne' a t (fun b x => hw b t ht x)
+    (fun _ hK => integrableOn_preLocalizedGreen_of_green hE1 hΛ G DxG DyG hG hmG hr a ht hK)
+    (fun i _ hK => integrableOn_preLocalizedGreenGrad_of_green hE1 hΛ G DxG DyG hG hw hmG hmD hr
+      a ht i hK)
+
+end Integrability
+
 end QSH
