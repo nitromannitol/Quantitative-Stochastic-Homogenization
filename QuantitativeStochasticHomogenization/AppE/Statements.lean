@@ -206,7 +206,7 @@ def propositionE1_statement (d : ℕ) (Λ : ℝ) : Prop :=
 
 /-! ## Proposition E.3 -/
 
-/-- **Proposition E.3**, AKM.txt 30286–30300:
+/-- **Proposition E.3**, AKM.txt 30267–30287 (proof, AKM.txt 30288):
 
 "Proposition E.3 There exist γ(d, Λ) > 0 and, for each bounded open connected interval I ⊆ R and
 Lipschitz domain U ⊆ Rd , a constant C(U, d, Λ) < ∞ such that the following holds. Let β ∈ (0, 1],
@@ -222,16 +222,28 @@ defines `H¹_par(I × U)` for a bounded Lipschitz domain `U` (AKM.txt 18748–18
 is chosen after `U` and before the interval `I`, by its printed dependence `C(U, d, Λ)` (it does
 not depend on `I`), and before `β`. On the left, `u` is an a.e. class: its
 `L^∞` norm and Hölder seminorm are the essential ones (`essSupNorm`,
-`essParabolicHolderSeminorm`); `ψ ∈ C^{0,β}_par` is given at every point. -/
+`essParabolicHolderSeminorm`); `ψ ∈ C^{0,β}_par` is given at every point.
+
+STATEMENT ERRATUM (erratum E3-r): the printed "for every (t, x) ∈ I × U and r > 0" fails for large
+`r`. Take `a = Id`, `u = ψ = x₁`: once `Q_r` and `Q_{2r}` contain `I × U` up to time `t`, the
+right side is constant in `r` and the left side grows like `r^{γ∧β}`. So `r` ranges over
+`(0, diam U ∧ |I|^{1/2}]`, with the Euclidean diameter `sup_{x, y ∈ U} |x - y|` and
+`|I| = t₁ - t₀`; `C(U, d, Λ)` is unchanged (approved by lc-coord, 2026-12-09).
+
+STATEMENT ERRATUM (E3-gamma): the book's γ(d, Λ) is replaced by γ(U, d, Λ): in d ≥ 3 a uniform
+exponent fails for Lipschitz domains (thin-cone complement); balls keep a uniform γ
+(propositionE3_balls_statement); approved lc-coord2 2026-12-09T21:08Z. -/
 def propositionE3_statement (d : ℕ) (Λ : ℝ) : Prop :=
-  ∃ γ : ℝ, 0 < γ ∧ ∀ U : Set (Vec d), IsLipschitzDomain U → Bornology.IsBounded U →
-    ∃ C : ℝ, ∀ t₀ t₁ : ℝ, t₀ < t₁ → ∀ β ∈ Ioc (0 : ℝ) 1, ∀ (a : CoefficientField d Λ)
-      (ψ u : PDE.ParH1Function U (Ioo t₀ t₁)),
+  ∀ U : Set (Vec d), IsLipschitzDomain U → Bornology.IsBounded U →
+    ∃ γ : ℝ, 0 < γ ∧ ∃ C : ℝ, ∀ t₀ t₁ : ℝ, t₀ < t₁ → ∀ β ∈ Ioc (0 : ℝ) 1,
+      ∀ (a : CoefficientField d Λ) (ψ u : PDE.ParH1Function U (Ioo t₀ t₁)),
       IsParabolicHolder β (U ×ˢ Ioo t₀ t₁) ψ.toFun →
       IsParabolicSolution a U (Ioo t₀ t₁) u (fun _ => 0) →
       IsParabolicDirichletZero U t₀ t₁ (fun z => u.toFun z - ψ.toFun z)
         (fun z => u.grad z - ψ.grad z) →
       ∀ x ∈ U, ∀ t ∈ Ioo t₀ t₁, ∀ r : ℝ, 0 < r →
+        r ≤ min (sSup ((fun p : Vec d × Vec d => euclideanNorm (p.1 - p.2)) '' (U ×ˢ U)))
+          (Real.sqrt (t₁ - t₀)) →
         essSupNorm (backwardCylinder x t r ∩ U ×ˢ Ioo t₀ t₁) u.toFun +
             ENNReal.ofReal (r ^ min γ β) *
               essParabolicHolderSeminorm (min γ β) (backwardCylinder x t r ∩ U ×ˢ Ioo t₀ t₁)

@@ -2968,6 +2968,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
+- Lemma 9.10: Status: proof erratum L910-S2 (lc-coord2, 2026-12-10; DEVIATIONS.md). Step 1's representation display
+  exchanges the integration domains (the cube belongs on `y`), so the printed estimates give the z-localized (9.46′); Step 2
+  runs on the z-side with `h(z) = u(t/2, z)W(z)`, localized by `u′` (9.23) and `Pr` (9.14). The statement (9.45) is
+  unchanged; the proof `lemma_9_10_of` carries a `ROUTE DEVIATION (erratum L910-S2)` docstring.
 
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 
@@ -3030,7 +3034,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `t → 0` against continuous functions of compact support (`HasInitialDirac`); (E.3); (E.4). The book's definite
   article is the library statement `parabolicGreenFunction_unique_statement` (not a numbered result).
 - `propositionE3_statement`: `U` a bounded Lipschitz domain, as in (8.2), which defines `H¹_par(I × U)` for bounded
-  `U`; `C(U, d, Λ)` is chosen before the interval `I`.
+  `U`; `C(U, d, Λ)` is chosen before the interval `I`. Erratum E3-r (approved by lc-coord, 2026-12-09): `r` ranges over
+  `(0, diam U ∧ |I|^{1/2}]` (Euclidean diameter, `|I| = t₁ − t₀`), since the printed "every r > 0" fails for large `r`
+  (`u = ψ = x₁`, `a = Id`). The ball case used by Lemma E.8 is `propositionE3_balls_statement`
+  (`AppE/PropositionE3Balls.lean`, a named hypothesis): `C(d, Λ)` for every ball `B_R(y)`, `ψ` smooth and vanishing near
+  the lateral boundary, the Hölder seminorm of `ψ` scaled by `R^β`, and `r ≤ 2R ∧ |I|^{1/2}`.
+- Status: statement erratum E3-gamma (approved by lc-coord2, 2026-12-09T21:08Z; DEVIATIONS.md): in
+  `propositionE3_statement` the exponent is `γ(U, d, Λ)`, chosen after `U` (the book: `γ(d, Λ)`), since in `d ≥ 3` a
+  uniform exponent fails for Lipschitz domains (thin-cone complement). The ball case keeps one `γ` for every ball,
+  `γ := γ(B₁)` (`E3Balls.balls_of_E3_pos`).
 - `lemmaE5_statement`, `lemmaE7_statement`: the carriers `(-εr², 0]` and `[0, ∞)` include the end time, so that
   `u(0, ·)` is the weakly continuous representative.
 - `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
@@ -4496,3 +4508,30 @@ side is $O(L^{-2})$.
     conormal condition on {x₁ = 0}, and the Dirichlet condition with the odd reflection on {x₂ = 0}, with integration by
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
+
+## Section 9.2: the continuity of the corrector potentials (`Ch09/Sec02/Statements.lean`)
+
+The hypothesis `∀ k, ∀ᵐ a ∂P, Continuous ((φ k).potential a)`: `φ_{e_k}` is the continuous version
+(scalar case, De Giorgi–Nash; Remark 3.19), and these statements evaluate it at points
+(formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z; no erratum).
+- **Lemma 9.15** (`lemma_9_15_statement`): repair L915-cont: continuity hypothesis.
+- **The induction step (9.73)** (`induction_9_73_statement`): repair L915-cont: continuity hypothesis.
+- **Lemma 9.17** (`lemma_9_17_statement`): repair L915-cont: continuity hypothesis.
+- **Lemma 9.18** (`lemma_9_18_statement`): repair L915-cont: continuity hypothesis.
+
+## Sections 9.1 and 9.2: statement repairs G1, G2, S1 and b19-cont (`Ch09/Sec01/Statements.lean`, `Ch09/Sec02/MeasurableCorrectors.lean`)
+
+Completions of approved statements, true as printed (checks coord-check-L910-step2,
+coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02:24Z; no erratum).
+- **Section 9.1 data** (`IsSemigroupDecayData`, field `measurable_green`): repair G1: `(a, t, x, y) ↦ G a t x y`
+  is measurable, so Lemma 9.3 applies to the Section 9.1 data (AKM 21723-21725: `P_{x',r}` is a random
+  variable).
+- **Lemma 9.3, (9.10)** (`IsLocalizedGreenFunction`, field `measurable`): repair G2: besides (9.10) at each
+  `x`, `Pr` and `DPr` are jointly measurable in `(a, x', y)` on `x' ∈ B_ρ(x)` for `F(B_{ρ+r}(x)) ⊗ Borel`,
+  the locality the z-side Step 2 of Lemma 9.10 uses. It replaces the `Du′` field once proposed for
+  `lemma_9_4_statement`.
+- **Lemma 9.9** (`lemma_9_9_statement`): repair S1: `Y_σ(x) ⩾ 0` for every `x` and `a` (a length scale,
+  built from scales `⩾ 1`; `OsBound` controls only `max(Y, 0)`, and Step 1 of Lemma 9.10 needs `Y ⩾ 0`).
+- **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
+  b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
+  Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.
