@@ -250,7 +250,8 @@ theorem IsLocalizedGreenFunction.measurable_gradient
     linarith
   exact (Set.indicator_of_mem hmem (fun x' => DPr p.1 t x' p.2.2)).symm
 
-/-- `∇_z P_r(t, y, z) = 0` for a.e. `z ∉ B_r(y)`: `P_r(t, y, ·)` vanishes off `B_{r-1}(y)` (9.10). -/
+/-- `∇_z P_r(t, y, z) = 0` for a.e. `z ∉ B_r(y)`: `P_r(t, y, ·)` vanishes off `B_{r-1}(y)`
+((9.10)). -/
 theorem IsLocalizedGreenFunction.ae_gradient_eq_zero
     (hL : IsLocalizedGreenFunction C r G DyG Pr DPr) (a : CoefficientField d Λ)
     (ht : t ∈ Ioc (0 : ℝ) (r ^ 2)) (y : Vec d) :
