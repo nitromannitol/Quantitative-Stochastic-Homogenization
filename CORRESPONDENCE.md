@@ -4276,3 +4276,20 @@ side is $O(L^{-2})$.
   t ∈ [2^m, 2^{m+1}). The shell B₂∖B₁ (t = 1) is a fill (limit t ↓ 1 of (3.104)). ROUTE DEVIATION (erratum E-3.22-C): the
   constant is C(d, k, β), not the printed C(d).
   Status: partial form; printed route (route audit qa-216 PASS).
+
+## Sections 9.1 and 9.2: statement repairs G1, G2, S1 and b19-cont (`Ch09/Sec01/Statements.lean`, `Ch09/Sec02/MeasurableCorrectors.lean`)
+
+Completions of approved statements, true as printed (checks coord-check-L910-step2,
+coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02:24Z; no erratum).
+- **Section 9.1 data** (`IsSemigroupDecayData`, field `measurable_green`): repair G1: `(a, t, x, y) ↦ G a t x y`
+  is measurable, so Lemma 9.3 applies to the Section 9.1 data (AKM 21723-21725: `P_{x',r}` is a random
+  variable).
+- **Lemma 9.3, (9.10)** (`IsLocalizedGreenFunction`, field `measurable`): repair G2: besides (9.10) at each
+  `x`, `Pr` and `DPr` are jointly measurable in `(a, x', y)` on `x' ∈ B_ρ(x)` for `F(B_{ρ+r}(x)) ⊗ Borel`,
+  the locality the z-side Step 2 of Lemma 9.10 uses. It replaces the `Du′` field once proposed for
+  `lemma_9_4_statement`.
+- **Lemma 9.9** (`lemma_9_9_statement`): repair S1: `Y_σ(x) ⩾ 0` for every `x` and `a` (a length scale,
+  built from scales `⩾ 1`; `OsBound` controls only `max(Y, 0)`, and Step 1 of Lemma 9.10 needs `Y ⩾ 0`).
+- **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
+  b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
+  Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.
