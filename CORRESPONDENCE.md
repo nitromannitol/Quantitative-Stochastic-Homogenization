@@ -4050,6 +4050,14 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   and `DDG` clauses and the joint measurability from the M10 bridges. Open inputs (named hypotheses): the joint
   measurability of `∇ₓP`, `∇_y∇ₓP` (Proposition E.1), `MixedTimeSq`, `MixedTimeWeighted` and (E.8). `d = 2` ((8.50)) is not
   covered: route question in report q30m10d.
+- **Theorem 8.16 for `G = ellipticGreenOf P`, `d = 2`, part 1: the time bound of `DG`** (`Ch08/Sec05/GreenEllipticBridgeTwo.lean`):
+  Filled gap (ruling lc-coord 10 Dec 09:24Z, option (1)). `NashHolderOscillationPar` (oscillation of `P(·, ·, y)` on
+  `backwardCylinder x₀ t r`, `4r² ≤ t`), from team C's b24 `greenHolderGain_statement` and (E.3) with `γ = γ₀/2`
+  (`nashHolderOscillationPar_of_holderGain`, for one `P`; ruling lc-coord 09:32Z). Lemma 8.2 + Lemma 8.1 on cylinders of a
+  fixed radius give `‖∇ₓP(t)‖_{L̲²(B_ρ)} ≲ t^{-γ-d/2}` (`green_slice_holder`, exact time by M4), hence
+  `GreenGradientTimeSq` for `d ≥ 2` (`greenGradientTimeSq_of_holder`, weight `t^{1/2} + t^{1+γ}`). The weak divergence
+  of `a DG` (`hasWeakDivergence_greenGradOf`) now holds for every `d ≥ 1`. Remaining for `d = 2`: `G = ∫_0^∞ (P - c(t, y)) dt`
+  from (8.50) and the weak gradient (next step in report q30m10e).
 - **Lemmas 8.1 and 8.2 at a general centre** (`Ch08/Sec05/CentredCaccioppoli.lean`, `lemma_8_1_at`, `lemma_8_2_at`, plan
   task M3). Filled gap: the book applies Lemmas 8.1 and 8.2 on `Q_r(t, x)` (AKM 18817 and Section 8.5) without comment. The
   proof translates the solution and the coefficient field (`a(x₀ + ·)`), applies `lemma_8_1`/`lemma_8_2`, and translates

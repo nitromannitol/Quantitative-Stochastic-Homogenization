@@ -648,16 +648,16 @@ theorem tendsto_nashEnvelope_top (hd : 0 < d) {α K δ : ℝ} (hK : 0 ≤ K) (h�
     refine h2.congr fun n => ?_
     simp only [Function.comp, neg_div]
 
-/-- **`∇·(a DG(·, y)) = 0` weakly on `ℝ^d \ {y}`** (`d ≥ 3`), given the weighted time bound
+/-- **`∇·(a DG(·, y)) = 0` weakly on `ℝ^d \ {y}`** (every `d ≥ 1`), given the weighted time bound
 `GreenGradientTimeSq`. For a test function `φ` and `k(τ) = ∫ a∇ₓP(τ, ·, y)·∇φ`: the slice identity
 `∫ P(t)φ - ∫ P(s)φ = -∫_s^t k` of the equation (E.1) for `P(·, ·, y)` (`PDE.Parabolic.weak_slice`),
 `∫ P(τ)φ → 0` as `τ → 0` and `τ → ∞` by (8.47) since `φ` vanishes near `y`, and
 `∫ a DG·∇φ = ∫_0^∞ k` by Fubini. -/
-theorem hasWeakDivergence_greenGradOf (hd : 2 < d) {α K : ℝ}
+theorem hasWeakDivergence_greenGradOf (hd : 0 < d) {α K : ℝ}
     (hP : IsParabolicGreenFunction a P DxP DyP) (hNA : NashAronsonUpperBound P α K) (hK : 0 ≤ K)
     (hα : 0 < α) {y : Vec d} (hT : GreenGradientTimeSq DxP y) :
     HasWeakDivergence {y}ᶜ (fun x => (a x).mulVec (greenGradOf DxP x y)) (fun _ => 0) := by
-  have hd0 : 0 < d := by omega
+  have hd0 : 0 < d := hd
   refine ⟨fun i => locallyIntegrableOn_compl_of_poleAnnulus fun δ M hδ => ?_,
     locallyIntegrableOn_compl_of_poleAnnulus fun δ M _ => integrableOn_zero,
     fun φ hφ => ?_⟩
