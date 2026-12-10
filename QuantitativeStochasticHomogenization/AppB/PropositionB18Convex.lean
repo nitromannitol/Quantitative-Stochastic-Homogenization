@@ -30,7 +30,13 @@ on `U_m`, and pass to the limit:
   (`tendsto_integral_euclideanSq_sub_of_exhaustion`);
 * `u - u_m` is harmonic in `U_m`, so the interior estimate (Lemma B.17,
   `exists_isW2p_of_hasWeakDivergence_of_isCompact_closure`) gives `∇²u_m → ∇²u` in `L²(U_{m₀})`;
-* the bound `∫_{U_{m₀}} |∇²u|² ≤ ∫_U f²` passes to the limit (`exists_isW2p_approx_convex_of_kadlec`).
+* the bound `∫_{U_{m₀}} |∇²u|² ≤ ∫_U f²` passes to the limit (`exists_isW2p_inner_of_kadlec`),
+  and the bounds on the `U_m` glue to `u ∈ H²(U)` (`exists_isW2p_of_exhaustion`).
+
+The limit is taken by `H¹` convergence and Lemma B.17 on `u - u_m` (plan row K4) rather than by
+a uniform `H²` bound and weak compactness.
+
+Filled gap / cited proof (AKM.txt 28572–28586 cites Grisvard; route per `RULING-B18-B14.md` §2).
 
 Kadlec's inequality on smooth convex domains (plan rows K2, K3) is a hypothesis here
 (`KadlecInequality`, in the form of row K3: `∫_V |∇²u|² ≤ ∫_V (Δu)²` for `u ∈ H²(V) ∩ H¹₀(V)`).
@@ -67,7 +73,8 @@ private theorem k4_euclideanSq_add_two_dot_le (a b : Vec d) :
 private theorem k4_dot_sub_left (a b c : Vec d) : dot (a - b) c = dot a c - dot b c := by
   simp only [dot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
 
-private theorem k4_euclideanSq_sub_comm (a b : Vec d) : euclideanSq (a - b) = euclideanSq (b - a) := by
+private theorem k4_euclideanSq_sub_comm (a b : Vec d) :
+    euclideanSq (a - b) = euclideanSq (b - a) := by
   simp only [euclideanSq, dot, Pi.sub_apply]
   exact Finset.sum_congr rfl fun i _ => by ring
 
@@ -167,7 +174,8 @@ theorem tendsto_integral_euclideanSq_sub_of_exhaustion {U : Set (Vec d)}
         ∫ x in V m, euclideanSq (Du x - gradient φ x) := by
     intro m φ hφ
     have hφH : H01 (V m) φ (gradient φ) :=
-      CauchyDirichlet.H01_of_contDiff_one (hVo m) (hVt m) (hφ.1.of_le (by exact_mod_cast le_top)) hφ.2.1 hφ.2.2
+      CauchyDirichlet.H01_of_contDiff_one (hVo m) (hVt m)
+        (hφ.1.of_le (by exact_mod_cast le_top)) hφ.2.1 hφ.2.2
     have hψ := (hw m).sub hφH
     have hrestr : volume.restrict (V m) ≤ volume.restrict U := Measure.restrict_mono (hVU m) le_rfl
     have hDu : MemLp Du 2 (volume.restrict (V m)) := hu.2.1.mono_measure hrestr
@@ -296,7 +304,8 @@ private theorem k4_exists_solutions (hd : 2 ≤ d) {U : Set (Vec d)} {V : ℕ �
   have hhess : ∀ m, ∃ D2w : Fin d → Vec d → Vec d, IsW2p (V m) 2 (w m) (Dw m) D2w := by
     intro m
     obtain ⟨C, -, H⟩ := proposition_B_18_matrix_c11 hd 1 (V m) (hVb m) ((hVs m).isCkAlphaDomain 1)
-    have hdiv' : HasWeakDivergence (V m) (fun x => (1 : Mat d).mulVec (Dw m x)) (fun x => -f x) := by
+    have hdiv' :
+        HasWeakDivergence (V m) (fun x => (1 : Mat d).mulVec (Dw m x)) (fun x => -f x) := by
       simp only [hone]
       exact hwdiv m
     obtain ⟨D2w, hD2w, -⟩ := H 1 Matrix.transpose_one hell f (hfm m) (w m) (Dw m) (hw m) hdiv'
@@ -334,7 +343,8 @@ theorem exists_isW2p_inner_of_kadlec (hd : 2 ≤ d) {U : Set (Vec d)} (hUo : IsO
   have hVo : ∀ m, IsOpen (V m) := fun m => (hVs m).1
   have hVt : ∀ m, volume (V m) ≠ ⊤ := fun m => (hVb m).measure_lt_top.ne
   obtain ⟨w, Dw, D2w, hw, hwdiv, hD2w, hKad⟩ := k4_exists_solutions hd hVs hVb hVU hK hf
-  have hE := tendsto_integral_euclideanSq_sub_of_exhaustion hVo hVt hVU hmono hKc hf hu hdiv hw hwdiv
+  have hE :=
+    tendsto_integral_euclideanSq_sub_of_exhaustion hVo hVt hVU hmono hKc hf hu hdiv hw hwdiv
   refine ⟨V, hVs, hVU, hmono, hunion, hKc, fun m₀ => ?_⟩
   set F : ℝ := ∫ x in U, f x ^ 2 with hFdef
   have hF : 0 ≤ F := integral_nonneg fun x => sq_nonneg _
@@ -521,7 +531,8 @@ theorem exists_isW2p_of_exhaustion {U : Set (Vec d)} {V : ℕ → Set (Vec d)}
         (fun k _ => Finset.sum_nonneg fun j _ => sq_nonneg _) (Finset.mem_univ k))
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.2 hUt
   refine ⟨G, ⟨hu, fun k => ⟨hu.2.1.eval k, MemLp.of_eval fun j => hGL k j, fun i => ?_⟩⟩, ?_⟩
-  · refine ⟨(hu.2.2 k).2.1, IntegrableOn.locallyIntegrableOn ((hGL k i).integrable one_le_two), fun φ hφ => ?_⟩
+  · refine ⟨(hu.2.2 k).2.1,
+      IntegrableOn.locallyIntegrableOn ((hGL k i).integrable one_le_two), fun φ hφ => ?_⟩
     obtain ⟨m, hm⟩ := hK (tsupport φ) hφ.2.1 hφ.2.2
     have hφm : IsSpatialTest (V m) φ := ⟨hφ.1, hφ.2.1, hm⟩
     have e := (((hW m).2 k).2.2 i).2.2 φ hφm
