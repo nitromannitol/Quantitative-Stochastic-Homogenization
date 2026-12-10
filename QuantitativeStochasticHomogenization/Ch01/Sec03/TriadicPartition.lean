@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec03.SubadditiveLimit
+import QuantitativeStochasticHomogenization.Front.BallBasics
 
 /-!
 # The partition of `□_{n+r}` into the translates of `□_n`
@@ -183,14 +184,6 @@ theorem dirichletEnergy_triadicCube_add_le (a : CoefficientField d Λ) (n r : �
     (volume_triadicCube_diff_partitionCube n r) e
   refine h.trans (le_of_eq (Finset.sum_congr rfl fun k _ => ?_))
   rw [volumeReal_partitionCube_div, dirichletEnergy_partitionCube]
-
-theorem abs_coord_le_euclideanNorm (v : Vec d) (i : Fin d) : |v i| ≤ euclideanNorm v := by
-  unfold euclideanNorm
-  rw [← Real.sqrt_sq_eq_abs]
-  refine Real.sqrt_le_sqrt ?_
-  have := Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg _)
-    (Finset.mem_univ i)
-  simpa [euclideanSq, dot, pow_two] using this
 
 /-- Two subcubes whose indices differ by at least `3` in one coordinate are at distance at least
 `2`. -/
