@@ -5,6 +5,8 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Jensen
 import QuantitativeStochasticHomogenization.Ch04.Sec04.SmoothedObservationOs
 import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianL2
+import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
+import QuantitativeStochasticHomogenization.Ch04.Sec04LocalizationEstimates
 
 /-!
 # Lemma 4.21 by the printed route: Step 2
@@ -525,5 +527,27 @@ theorem estimate_4_97_det {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1)
         have e2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc2 hS.le) hs2
         nlinarith
     _ = _ := by ring
+
+/-! ## (4.95): the maximizers `v_j` as competitors -/
+
+/-- **The restriction of `v - c` to `B_T`** for `v ∈ A₁`: an element of `A(B_T)`, p. 155. -/
+def HarmonicA1.restrictBall {Λ : ℝ} {a : CoefficientField d Λ} (u : HarmonicA1 a) {T : ℝ}
+    (hT : 0 < T) (c : ℝ) : LocalHarmonic a 0 T where
+  potential := fun x => u.potential x - c
+  grad := u.grad
+  square_integrable := (u.local_energy T hT).1.sub (memLp_const c)
+  gradient_square_integrable := (u.local_energy T hT).2
+  weak_gradient :=
+    hasWeakGradient_sub_const _ (hasWeakGradient_mono (subset_univ _) u.weak_gradient) c
+  harmonic := u.harmonic.mono' (subset_univ _)
+
+/-- **(4.95)**: if `v - c` restricted to `B_T` is admissible (`‖∇v‖_{L̲²(B_T)} ≤ C₀`, (4.87)),
+then the coordinate minimizer `w_i` satisfies `I[w_i - ℓ_{e_i}] ≤ I[v - c - ℓ_{e_i}]`. -/
+theorem IsCoordinateMinimizer.le_of_harmonicA1 {Λ : ℝ} {a : CoefficientField d Λ}
+    {T S σ θ C₀ : ℝ} {i : Fin d} {w : LocalHarmonic a 0 T} (hw : IsCoordinateMinimizer S σ θ C₀ i w)
+    (u : HarmonicA1 a) (hT : 0 < T) (c : ℝ) (hadm : vectorRms volume (ball 0 T) u.grad ≤ C₀) :
+    localizationObjective 0 T S σ θ (fun x => w.potential x - (x - 0) i) ≤
+      localizationObjective 0 T S σ θ (fun x => u.potential x - c - (x - 0) i) :=
+  hw.2 (u.restrictBall hT c) hadm
 
 end QSH
