@@ -501,4 +501,141 @@ theorem exists_lemma84_multipliers (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     refine ⟨h0.trans k0, h1.trans k2, fun i => (h2 i).trans k1, fun i j => (h3 i j).trans k2,
       fun i j => (h4 i j).trans k2⟩
 
+
+/-- **The spatial slices of `ψ_k` are `C¹` on `ℝ^d`** at every time of `I`. -/
+private theorem contDiff_slice_multiplier_self_l84m {U : Set (Vec d)} (hU : IsOpen U)
+    {t₀ t₁ r K : ℝ} (hr : 0 < r) {η W : Vec d × ℝ → ℝ} (hη : IsCauchyDirichletCutoff U t₀ t₁ r K η)
+    (k : Fin d) (hg : ContDiffOn ℝ 1 (fun q => fderiv ℝ W q (PDE.basisVec k, 0)) (U ×ˢ Ioo t₀ t₁))
+    {t : ℝ} (ht : t ∈ Ioo t₀ t₁) :
+    ContDiff ℝ 1 (fun x => lemma84Multiplier U t₀ t₁ η W k (x, t)) := by
+  have hVo : IsOpen (U ×ˢ Ioo t₀ t₁) := hU.prod isOpen_Ioo
+  have hEc : ContDiffOn ℝ 1 (fun q => η q * fderiv ℝ W q (PDE.basisVec k, 0)) (U ×ˢ Ioo t₀ t₁) :=
+    (hη.1.of_le (by norm_num)).contDiffOn.mul hg
+  have hslice : ContDiff ℝ 1 (fun y : Vec d => (y, t)) := contDiff_id.prodMk contDiff_const
+  rw [contDiff_iff_contDiffAt]
+  intro x
+  by_cases hx : x ∈ U
+  · have hz : (x, t) ∈ U ×ˢ Ioo t₀ t₁ := ⟨hx, ht⟩
+    exact ((hEc.contDiffAt (hVo.mem_nhds hz)).congr_of_eventuallyEq
+      (multiplier_eventuallyEq_l84m hU k hz)).comp x hslice.contDiffAt
+  · have hA : Metric.infDist (x, t).1 Uᶜ < r ∨ (x, t).2 < t₀ + r ^ 2 :=
+      Or.inl (by rw [Metric.infDist_zero_of_mem hx]; exact hr)
+    exact (contDiffAt_const.congr_of_eventuallyEq
+      (multiplier_eventuallyEq_zero_l84m (W := W) hη k hA)).comp x hslice.contDiffAt
+
+/-- **The multipliers of the proof of Lemma 8.4, with the slices of `ψ_k`**: the conclusions of
+`exists_lemma84_multipliers` and, in addition, for `t ∈ I` the spatial slice `x ↦ ψ_k(x, t)` is `C¹` on
+`ℝ^d` (it vanishes near `∂U`), with `|∂_j ψ_k(·, t)| ≤ C r^{-1-(2+d)/2} N` on `U`: the factor
+`‖η∇u‖_{L^∞(I; W^{1,∞}(U))}` of the product bound in the proof of Lemma 8.6 (AKM 19378-19385). -/
+theorem exists_lemma84_multipliers_slices (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
+    ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U → ∀ t₀ t₁ K : ℝ, 0 ≤ K →
+    ∃ C : ℝ, 0 < C ∧ ∀ aBar : Mat d, aBar.transpose = aBar → HomogenizedMatrixBounds aBar Λ →
+    ∀ r : ℝ, 0 < r → ∀ η : Vec d × ℝ → ℝ, IsCauchyDirichletCutoff U t₀ t₁ r K η →
+    ∀ u : PDE.ParH1Function U (Ioo t₀ t₁),
+      IsParabolicFluxSolution U (Ioo t₀ t₁) u (fun z => aBar.mulVec (u.grad z)) →
+    ∃ ψ : Fin d → Vec d × ℝ → ℝ,
+      (∀ k, ContDiffOn ℝ 1 (ψ k) (U ×ˢ Ioo t₀ t₁)) ∧
+      (∀ k, ∀ᵐ z ∂(volume.restrict (U ×ˢ Ioo t₀ t₁)), ψ k z = η z * u.grad z k) ∧
+      (∀ k i, ∀ t ∈ Ioo t₀ t₁, ContDiff ℝ 1 (fun x => PDE.parSpaceGrad (ψ k) (x, t) i)) ∧
+      (∀ k, ∀ t ∈ Ioo t₀ t₁, ContDiff ℝ 1 (fun x => ψ k (x, t))) ∧
+      ∀ k, ∀ z ∈ U ×ˢ Ioo t₀ t₁,
+        (∀ j, |coordinateDerivative j (fun y => ψ k (y, z.2)) z.1| ≤
+          C * r ^ (-(1 + (2 + (d : ℝ)) / 2)) * vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad) ∧
+        |ψ k z| ≤ C * r ^ (-((2 + (d : ℝ)) / 2)) * vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad ∧
+        |PDE.parTimeDeriv (ψ k) z| ≤
+          C * r ^ (-(2 + (2 + (d : ℝ)) / 2)) * vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad ∧
+        (∀ i, |PDE.parSpaceGrad (ψ k) z i| ≤
+          C * r ^ (-(1 + (2 + (d : ℝ)) / 2)) * vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad) ∧
+        (∀ i j, |PDE.parSpaceGrad (fun w => PDE.parSpaceGrad (ψ k) w i) z j| ≤
+          C * r ^ (-(2 + (2 + (d : ℝ)) / 2)) * vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad) ∧
+        (∀ i j, |coordinateDerivative j (fun y => PDE.parSpaceGrad (ψ k) (y, z.2) i) z.1| ≤
+          C * r ^ (-(2 + (2 + (d : ℝ)) / 2)) * vectorRms volume (U ×ˢ Ioo t₀ t₁) u.grad) := by
+  intro U hU hb t₀ t₁ K hK
+  obtain ⟨C₀, hC₀, hCIG⟩ := exists_caloric_interior_gradient_bounds d hΛ
+  set V := U ×ˢ Ioo t₀ t₁ with hV
+  have hVt : volume V ≠ ⊤ := by
+    rw [hV, Measure.volume_eq_prod, Measure.prod_prod]
+    exact ENNReal.mul_ne_top hb.measure_lt_top.ne (by simp)
+  set A := Real.sqrt (volume.real V / (volume (ball (0 : Vec d) 1)).toReal) with hA
+  refine ⟨C₀ * (1 + 3 * K) * A + 1, add_pos_of_nonneg_of_pos
+    (mul_nonneg (mul_nonneg hC₀.le (by linarith)) (Real.sqrt_nonneg _)) one_pos, ?_⟩
+  intro aBar hsym hbd r hr η hη u hu
+  obtain ⟨W, -, hWg, -, hg1, hh1, hB⟩ := hCIG aBar hsym hbd U hU t₀ t₁ u hu
+  set N := vectorRms volume V u.grad with hN
+  have hN0 : 0 ≤ N := Real.sqrt_nonneg _
+  set p : ℝ := -((2 + (d : ℝ)) / 2) with hp
+  set L := C₀ * (A * r ^ p * N) with hL
+  have hrp : 0 ≤ r ^ p := by positivity
+  have hL0 : 0 ≤ L := mul_nonneg hC₀.le (mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) hrp) hN0)
+  have hGint : IntegrableOn (fun z => euclideanSq (u.grad z)) V := by
+    have he : (fun z => euclideanSq (u.grad z)) = fun z => ∑ i, (u.grad z i) ^ 2 := by
+      funext z
+      simp [euclideanSq, dot, sq]
+    rw [he]
+    exact integrable_finsetSum _ fun i _ => (u.gradMemL2 i).integrable_sq
+  -- the bounds of `∂_k W` where the cylinder of radius `r` fits
+  have hBk : ∀ k, ∀ x t, (x, t) ∈ V → r ≤ Metric.infDist x Uᶜ → t₀ + r ^ 2 ≤ t →
+      |fderiv ℝ W (x, t) (PDE.basisVec k, 0)| ≤ L ∧
+      (∀ i, |fderiv ℝ (fun q => fderiv ℝ W q (PDE.basisVec k, 0)) (x, t) (PDE.basisVec i, 0)| ≤
+        L / r) ∧
+      (∀ i j, |fderiv ℝ (fun q => fderiv ℝ (fun q => fderiv ℝ W q (PDE.basisVec k, 0)) q
+        (PDE.basisVec i, 0)) (x, t) (PDE.basisVec j, 0)| ≤ L / r ^ 2) ∧
+      |fderiv ℝ (fun q => fderiv ℝ W q (PDE.basisVec k, 0)) (x, t) (0, 1)| ≤ L / r ^ 2 := by
+    intro k x t hxt hx ht
+    have hball := ball_subset_of_le_infDist_l84m hx
+    have hIoc : Ioc (t - r ^ 2) t ⊆ Ioo t₀ t₁ := fun s hs =>
+      ⟨by linarith [hs.1], lt_of_le_of_lt hs.2 hxt.2.2⟩
+    have hM := vectorRms_cylinder_le hVt hGint hr (prod_mono hball hIoc)
+    set M := vectorRms volume (ball x r ×ˢ Ioc (t - r ^ 2) t) u.grad with hMdef
+    have hCM : C₀ * M ≤ L := by
+      rw [hL]
+      exact mul_le_mul_of_nonneg_left hM hC₀.le
+    have hb1 := fun i j k' => hB x t r hr hball hIoc i j k'
+    refine ⟨?_, fun i => ?_, fun i j => ?_, ?_⟩
+    · exact (hb1 k k k).1.trans hCM
+    · calc _ ≤ C₀ / r * M := (hb1 k i k).2.1
+        _ = C₀ * M / r := by ring
+        _ ≤ L / r := div_le_div_of_nonneg_right hCM hr.le
+    · calc _ ≤ C₀ / r ^ 2 * M := (hb1 k i j).2.2.1
+        _ = C₀ * M / r ^ 2 := by ring
+        _ ≤ L / r ^ 2 := div_le_div_of_nonneg_right hCM (by positivity)
+    · calc _ ≤ C₀ / r ^ 2 * M := (hb1 k k k).2.2.2
+        _ = C₀ * M / r ^ 2 := by ring
+        _ ≤ L / r ^ 2 := div_le_div_of_nonneg_right hCM (by positivity)
+  refine ⟨fun k => lemma84Multiplier U t₀ t₁ η W k, fun k => ?_, fun k => ?_,
+    fun k i t ht => contDiff_slice_multiplier_l84m hU hr hη k (hg1 k) (fun i => hh1 k i) i ht,
+    fun k t ht => contDiff_slice_multiplier_self_l84m hU hr hη k (hg1 k) ht,
+    fun k z hz => ?_⟩
+  · exact ((hη.1.of_le (by norm_num)).contDiffOn.mul (hg1 k)).congr
+      fun q hq => Set.indicator_of_mem hq _
+  · filter_upwards [hWg, ae_restrict_mem (hU.prod isOpen_Ioo).measurableSet] with z hz hzV
+    show (U ×ˢ Ioo t₀ t₁).indicator _ z = _
+    rw [Set.indicator_of_mem hzV, ← hz]
+    rfl
+  · obtain ⟨h0, h1, h2, h3, h4⟩ :=
+      multiplier_bounds_l84m hU hr hK hL0 hη k (hg1 k) (fun i => hh1 k i) (hBk k) z hz
+    have hc : C₀ * (1 + 3 * K) * A ≤ C₀ * (1 + 3 * K) * A + 1 := by linarith
+    have key : ∀ m : ℕ, (1 + 3 * K) * (L / r ^ m) ≤
+        (C₀ * (1 + 3 * K) * A + 1) * r ^ (-((m : ℝ) + (2 + (d : ℝ)) / 2)) * N := by
+      intro m
+      rw [rpow_neg_add_l84m hr m, ← hp]
+      calc (1 + 3 * K) * (L / r ^ m) = C₀ * (1 + 3 * K) * A * (r ^ p / r ^ m * N) := by
+            rw [hL]; ring
+        _ ≤ (C₀ * (1 + 3 * K) * A + 1) * (r ^ p / r ^ m * N) :=
+            mul_le_mul_of_nonneg_right hc (mul_nonneg (div_nonneg hrp (by positivity)) hN0)
+        _ = _ := by ring
+    have k0 := key 0
+    have k1 := key 1
+    have k2 := key 2
+    simp only [pow_zero, div_one, Nat.cast_zero, zero_add, Nat.cast_one, pow_one,
+      Nat.cast_ofNat] at k0 k1 k2
+    have hψd : DifferentiableAt ℝ (lemma84Multiplier U t₀ t₁ η W k) (z.1, z.2) :=
+      ((((hη.1.of_le (by norm_num)).contDiffOn.mul (hg1 k)).congr
+        fun q hq => Set.indicator_of_mem hq _).contDiffAt
+          ((hU.prod isOpen_Ioo).mem_nhds hz)).differentiableAt (by norm_num)
+    refine ⟨fun j => ?_, h0.trans k0, h1.trans k2, fun i => (h2 i).trans k1,
+      fun i j => (h3 i j).trans k2, fun i j => (h4 i j).trans k2⟩
+    rw [coordinateDerivative_slice_l84m hψd j]
+    exact (h2 j).trans k1
+
 end QSH
