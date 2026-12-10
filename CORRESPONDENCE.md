@@ -4585,6 +4585,9 @@ side is $O(L^{-2})$.
   coefficients `terminalCoeffA` (affine in `z`) and `terminalCoeffB` (constant), `terminalExpansion_eq_twoScaleClass`;
   `K̄(x) = K(T, x, y)` (`terminalExpansion_self`); the hypotheses of `isTwoScaleCoefficients_combo` on them
   (`terminalCoeff_hyps`); the coefficients `kernelCoeffA`, `kernelCoeffB` of `K` (9.59), `kernel_eq_twoScaleClass`.
+- `Ch09/Sec02/Lemma919Kernel.lean` (first part): `(t, x) ↦ P̄(t, x)` is `C^∞` at positive times
+  (`contDiffAt_homogenizedHeatKernel_joint`); partial derivatives as slices of the space-time derivative and their
+  `C^∞` regularity on open sets (`contDiffOn_coordinateDerivative_slice`, `contDiffOn_deriv_slice`). Library facts.
 - Still to come: `K` in the two-scale class (time derivatives of `m`, `P̄` and the heat averages of `φ_{e_k}`), (9.84)
   for `K̃` and `K`, (9.85), the representative transfer, and Step 1 below the scale (draft `greenConvolution_below_statement`,
   card c95c).
