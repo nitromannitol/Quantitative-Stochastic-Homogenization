@@ -127,12 +127,20 @@ scale `X ≥ 1` above which (8.24) holds at every centre with constant `CL`:
 
 The printed statement is the case `X = X_σ` of Remark 8.14, `CL` the constant of Theorem 8.7 for
 `σ`, and `α₁ = (α + Λ⁻¹)/2` with `K` the constant of Proposition E.1 for `α₁` (the proof's
-`α' = (α + Λ⁻¹)/2`), so that `C` depends on `(σ, α, d, Λ)` as printed. -/
+`α' = (α + Λ⁻¹)/2`), so that `C` depends on `(σ, α, d, Λ)` as printed.
+
+`DxP` is jointly measurable in `(x', y', τ)` and `DDP t` in `(x', y')` for every `t`: (8.53) is a
+norm on a product of balls at one time `t`, and its printed proof exchanges the integrals over
+`Q_r(t, x)` and `Q_r(s, y)` (AKM 20150-20168); the approved `IsParabolicGreenRegular` fixes these
+only section-wise (ruling lc-coord 10 Dec 03:32Z). -/
 def theorem_8_15_statement : Prop :=
   ∀ (d : ℕ) (Λ α α₁ K CL : ℝ), 2 ≤ d → 1 ≤ Λ → 0 < α → α < α₁ → 0 < K → 0 < CL →
   ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
     (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d) (X : Vec d → ℝ),
-    IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP → NashAronsonUpperBound P α₁ K →
+    IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+    (∀ i : Fin d, Measurable (fun p : Vec d × (Vec d × ℝ) => DxP p.2.2 p.1 p.2.1 i)) →
+    (∀ (t : ℝ) (i j : Fin d), Measurable (fun q : Vec d × Vec d => DDP t q.1 q.2 i j)) →
+    NashAronsonUpperBound P α₁ K →
     (∀ x, 1 ≤ X x) → ParabolicLipschitzEstimateAbove a X CL →
     (∀ (x y : Vec d) (t : ℝ), 0 < t → X x ≤ Real.sqrt t →
       ∀ r : ℝ, X x ≤ r → r ≤ Real.sqrt t →

@@ -157,7 +157,8 @@ theorem ofReal_gaussProfile_eq_lintegral_layerCake {β : ℝ} (hβ : 0 < β) {ρ
 
 private theorem euclideanHeatKernel_div_eq {β t : ℝ} (hβ : 0 < β) (ht : 0 < t) (x : Vec d) :
     euclideanHeatKernel (t / β) x =
-      (4 * Real.pi * (t / β)) ^ (-(d : ℝ) / 2) * gaussProfile β (euclideanNorm x / Real.sqrt t) := by
+      (4 * Real.pi * (t / β)) ^ (-(d : ℝ) / 2) *
+        gaussProfile β (euclideanNorm x / Real.sqrt t) := by
   unfold euclideanHeatKernel gaussProfile
   congr 2
   rw [div_pow, Real.sq_sqrt ht.le, euclideanNorm_sq_lc]
@@ -176,7 +177,8 @@ theorem lintegral_heatKernel_div_mul_eq_lintegral_ball {β t : ℝ} (hβ : 0 < �
   set c : ℝ := (4 * Real.pi * (t / β)) ^ (-(d : ℝ) / 2) with hc
   have hc0 : 0 ≤ c := Real.rpow_nonneg (by positivity) _
   have hsqrt : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
-  have hk : Measurable fun r : ℝ => ENNReal.ofReal (c * (β / 2 * r * Real.exp (-(β * r ^ 2) / 4))) :=
+  have hk : Measurable fun r : ℝ =>
+      ENNReal.ofReal (c * (β / 2 * r * Real.exp (-(β * r ^ 2) / 4))) :=
     ((by fun_prop : Continuous fun r : ℝ =>
       c * (β / 2 * r * Real.exp (-(β * r ^ 2) / 4))).measurable).ennreal_ofReal
   -- the layer-cake formula at each point `w`
@@ -314,7 +316,8 @@ theorem heatKernel_layerCake : heatKernel_layerCake_statement := by
       ∫⁻ w in ball z (r * Real.sqrt t), f w
     set I₁ : ℝ≥0∞ := ∫⁻ w in ball z (1 * Real.sqrt t), f w
     have hlow : ∫⁻ r in Ioc (0 : ℝ) 1, u r ≤ ENNReal.ofReal (c * (β / 2)) * I₁ := by
-      calc ∫⁻ r in Ioc (0 : ℝ) 1, u r ≤ ∫⁻ _ in Ioc (0 : ℝ) 1, ENNReal.ofReal (c * (β / 2)) * I₁ := by
+      calc ∫⁻ r in Ioc (0 : ℝ) 1, u r
+          ≤ ∫⁻ _ in Ioc (0 : ℝ) 1, ENNReal.ofReal (c * (β / 2)) * I₁ := by
             refine setLIntegral_mono' measurableSet_Ioc fun r hr => ?_
             have hr0 : 0 < r := hr.1
             have he1 : Real.exp (-(β * r ^ 2) / 4) ≤ 1 := by
@@ -353,7 +356,8 @@ theorem heatKernel_layerCake : heatKernel_layerCake_statement := by
         (∫⁻ r in Ioc (0 : ℝ) 1, u r) + ∫⁻ r in Ioi (1 : ℝ), u r := by
       rw [← Ioc_union_Ioi_eq_Ioi (zero_le_one : (0 : ℝ) ≤ 1),
         lintegral_union measurableSet_Ioi Ioc_disjoint_Ioi_same]
-    have hlow' : ∫⁻ r in Ioc (0 : ℝ) 1, u r ≤ ENNReal.ofReal (Real.exp β) * ∫⁻ r in Ioi (1 : ℝ), u r := by
+    have hlow' :
+        ∫⁻ r in Ioc (0 : ℝ) 1, u r ≤ ENNReal.ofReal (Real.exp β) * ∫⁻ r in Ioi (1 : ℝ), u r := by
       calc ∫⁻ r in Ioc (0 : ℝ) 1, u r ≤ ENNReal.ofReal (c * (β / 2)) * I₁ := hlow
         _ = ENNReal.ofReal (Real.exp β) * (ENNReal.ofReal (c * (β / 2) * Real.exp (-β)) * I₁) := by
             rw [← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le]

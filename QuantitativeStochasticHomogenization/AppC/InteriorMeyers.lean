@@ -70,7 +70,12 @@ theorem negativeSobolevOneNorm_two_zero_le {U : Set (Vec d)} (hU0 : volume U ≠
   have h := negativeSobolevOneNorm_zero_le hU0 one_lt_two (H := F) (by rw [h2]; exact hF)
   rwa [h2] at h
 
-/-- **Theorem C.1 for a right-hand side in divergence form.** For `d ≥ 2` there are
+/-- ROUTE DEVIATION (erratum E-C.1-q, approved 2026-12-10): the print applies Lemma C.4 with
+`q = 2_* = 2d/(d+2)` (AKM 28969-28970), which is `1` for `d = 2`, outside the range `(1, 2)` of
+the lemma; `q = max(2_*, 3/2)` is used, and (C.7) at `q` follows from (C.6) at `2_*` by Hölder's
+inequality.
+
+**Theorem C.1 for a right-hand side in divergence form.** For `d ≥ 2` there are
 `δ(d, Λ) > 0` and `C(d, Λ) < ∞` such that, for `p ∈ (2, ∞)`, `r > 0`, `H ∈ L^p(B_r; ℝ^d)` and
 `u ∈ H¹(B_r)` solving `-∇·(a∇u) = ∇·H` in `B_r`,
 `‖∇u‖_{L̲^{(2+δ)∧p}(B_{r/2})} ≤ C (‖∇u‖_{L̲²(B_r)} + ‖H‖_{L̲^{(2+δ)∧p}(B_r)})`. -/

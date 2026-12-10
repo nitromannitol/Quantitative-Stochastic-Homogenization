@@ -27,11 +27,13 @@ variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d →
 Lemma 8.2 at the centre `(t + δ, x)` (slice ≤ cylinder), Lemma 8.1 for `P - c` (gradient ≤
 oscillation), Theorem 8.7 from `4r` up to `√t/2` (the hypothesis `ParabolicLipschitzEstimateAbove`),
 and the Nash–Aronson bound (8.47) on `Q_{√t/2}(t + δ, x)`; the exact time `t` by
-`green_slice_le_of_ae`. -/
-theorem green_slice_small {C₁ C₂ CL K α α₁ ε : ℝ} (h81 : CentredLemma81 d Λ C₁)
+`green_slice_le_of_ae_of_grad`. Only the first clause of `IsParabolicGreenRegular` is used (the
+weak `x`-gradient at every time). -/
+theorem green_slice_small_of_grad {C₁ C₂ CL K α α₁ ε : ℝ} (h81 : CentredLemma81 d Λ C₁)
     (h82 : CentredLemma82 d Λ C₂) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (hCL : 0 ≤ CL) (hK : 0 ≤ K)
     (hα : 0 ≤ α) (hε : 0 < ε) (hεα : α * (1 + ε) ^ 2 ≤ α₁)
-    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
     (hNA : NashAronsonUpperBound P α₁ K) {X : Vec d → ℝ}
     (hX : ParabolicLipschitzEstimateAbove a X CL) {x y : Vec d} {t r : ℝ} (ht : 0 < t)
     (hr : 0 < r) (hXr : X x ≤ r) (hr8 : r ≤ Real.sqrt t / 8) :
@@ -102,12 +104,12 @@ theorem green_slice_small {C₁ C₂ CL K α α₁ ε : ℝ} (h81 : CentredLemma
   have hfin : volume (ball x (2 * (2 * r)) ×ˢ Ioc (t₀ - (2 * (2 * r)) ^ 2) t₀) ≠ ⊤ :=
     volume_ball_prod_ne_top x _ (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top)
   set c := ⨍ w in backwardCylinder x t₀ (2 * (2 * r)), uR.toFun w
-  set w := subConstParH1 (measurableSet_ball' x _) hfin u₁ c
+  set w := subConstParH1Fin (measurableSet_ball' x _) hfin u₁ c
   have h1 := vectorRms_grad_le_of_centredLemma81 h81 hC₁ a x t₀ (2 * r) (by positivity) w
-    (isParabolicSolution_subConstParH1 _ hfin hu₁2 c)
+    (isParabolicSolution_subConstParH1Fin _ hfin hu₁2 c)
   have hwA : scalarRms volume (backwardCylinder x t₀ (2 * (2 * r))) w.toFun = A := by
     refine scalarRms_congr_on (measurableSet_backwardCylinder _ _ _) fun z hz => ?_
-    rw [subConstParH1_toFun, (hu₁1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).1, (huR1 z (hQ4 hz)).1]
+    rw [subConstParH1Fin_toFun, (hu₁1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).1, (huR1 z (hQ4 hz)).1]
   rw [hwA] at h1
   -- Lemma 8.2 at radius `r`
   obtain ⟨u₂, hu₂1, hu₂2⟩ := exists_green_cylinder hP y x (2 * r)
@@ -119,7 +121,7 @@ theorem green_slice_small {C₁ C₂ CL K α α₁ ε : ℝ} (h81 : CentredLemma
     have hz1 : z.1 ∈ ball x (2 * (2 * r)) := ball_subset_ball_t815 (by linarith) hz.1
     have hz2 : z.2 ∈ Ioc (t₀ - (2 * (2 * r)) ^ 2) t₀ :=
       ⟨by linarith [hz.2.1], hz.2.2.le⟩
-    rw [subConstParH1_grad, (hu₂1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).2, (hu₁1 z ⟨hz1, hz2⟩).2]
+    rw [subConstParH1Fin_grad, (hu₂1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).2, (hu₁1 z ⟨hz1, hz2⟩).2]
   set m := C₂ * (C₁ * (2 * r)⁻¹ * (2 * (2 * r) * (CL / R * (2 * M)))) with hmdef
   have hm : 0 ≤ m := by
     rw [hmdef]
@@ -140,16 +142,115 @@ theorem green_slice_small {C₁ C₂ CL K α α₁ ε : ℝ} (h81 : CentredLemma
     refine h1.trans (mul_le_mul_of_nonneg_left hA ?_)
     have := inv_nonneg.2 (show (0 : ℝ) ≤ 2 * r by positivity)
     positivity
-  have key := green_slice_le_of_ae hP hR y x (isOpen_ball x r) subset_rfl
+  have key := green_slice_le_of_ae_of_grad hP hRx y x (isOpen_ball x r) subset_rfl
     (volume_ball_pos x hr).ne' ht hδ hm hae
   refine ⟨key.1, key.2.trans (le_of_eq ?_)⟩
   rw [hmdef, hRdef]
   field_simp
   ring
 
+/-- **(8.51) for `r ∈ [X(x), √t/8]`** under `IsParabolicGreenRegular` (`green_slice_small_of_grad`
+with its first clause). -/
+theorem green_slice_small {C₁ C₂ CL K α α₁ ε : ℝ} (h81 : CentredLemma81 d Λ C₁)
+    (h82 : CentredLemma82 d Λ C₂) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (hCL : 0 ≤ CL) (hK : 0 ≤ K)
+    (hα : 0 ≤ α) (hε : 0 < ε) (hεα : α * (1 + ε) ^ 2 ≤ α₁)
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hNA : NashAronsonUpperBound P α₁ K) {X : Vec d → ℝ}
+    (hX : ParabolicLipschitzEstimateAbove a X CL) {x y : Vec d} {t r : ℝ} (ht : 0 < t)
+    (hr : 0 < r) (hXr : X x ≤ r) (hr8 : r ≤ Real.sqrt t / 8) :
+    (∀ i, MemLp (fun x' => DxP t x' y i) 2 (volume.restrict (ball x r))) ∧
+      vectorRms volume (ball x r) (fun x' => DxP t x' y) ≤
+        8 * C₁ * C₂ * CL * (K * envelopeConst d α ε *
+          (t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) /
+          Real.sqrt t :=
+  green_slice_small_of_grad h81 h82 hC₁ hC₂ hCL hK hα hε hεα hP hR.1 hNA hX ht hr hXr hr8
+
 end Green
 
 /-! ## (8.51) and (8.52) from Lemmas 8.1 and 8.2 at a general centre -/
+
+/-- **Theorem 8.15, (8.51)** with the weak `x`-gradient at every time as the only regularity of
+`P` (the first clause of `IsParabolicGreenRegular`; the other two clauses enter only (8.52) and
+(8.53)), from the statements of Lemmas 8.1 and 8.2 at a general centre with constants `C₁`, `C₂`.
+The constant is that of `theorem_8_15_first_second_of_centred`.
+
+ROUTE DEVIATION (erratum 8.5-c, as in `theorem_8_15_first_second_of_centred`): the radii
+`r ∈ [√t/8, √t]` by the approved deterministic replacement `green_slice_large_of_grad`; the radii
+`r ∈ [X(x), √t/8]` by the printed display (`green_slice_small_of_grad`, AKM 20097-20131). -/
+theorem theorem_8_15_first_of_centred {Λ α α₁ K CL C₁ C₂ : ℝ} (hd : 2 ≤ d)
+    (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂)
+    (h81 : CentredLemma81 d Λ C₁) (h82 : CentredLemma82 d Λ C₂) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP →
+      (∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y)) →
+      NashAronsonUpperBound P α₁ K → (∀ x, 1 ≤ X x) → ParabolicLipschitzEstimateAbove a X CL →
+      (∀ (x y : Vec d) (t : ℝ), 0 < t → X x ≤ Real.sqrt t →
+        ∀ r : ℝ, X x ≤ r → r ≤ Real.sqrt t →
+          MemLp (fun x' => DxP t x' y) 2 (volume.restrict (ball x r)) ∧
+          setMeanLpNorm volume (ball x r) 2 (fun x' => euclideanNorm (DxP t x' y)) ≤
+            ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+              Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) := by
+  have hd0 : 0 < d := by omega
+  set ε := min 1 ((α₁ - α) / (3 * α)) with hεdef
+  have hε : 0 < ε := lt_min one_pos (div_pos (by linarith) (by positivity))
+  have hεα : α * (1 + ε) ^ 2 ≤ α₁ := by
+    have h1 : ε ≤ 1 := min_le_left _ _
+    have h2 : ε ≤ (α₁ - α) / (3 * α) := min_le_right _ _
+    rw [le_div_iff₀ (by positivity)] at h2
+    nlinarith [mul_le_mul_of_nonneg_left h1 (mul_nonneg hα.le hε.le)]
+  set N : ℝ := Real.sqrt ((16 * d + 1) ^ d) with hN
+  have hN0 : 0 ≤ N := Real.sqrt_nonneg _
+  have hG0 : 0 < envelopeConst d α ε := by unfold envelopeConst; positivity
+  set C := (8 * C₁ * C₂ * CL + N * (4 * C₁ * C₂)) * (K * envelopeConst d α ε) + 1 with hCdef
+  have hC : 0 < C := by rw [hCdef]; positivity
+  refine ⟨C, hC, fun a P DxP DyP X hP hRx hNA hX1 hX => ?_⟩
+  intro x y t ht _ r hXr hr
+  have hr0 : 0 < r := lt_of_lt_of_le one_pos ((hX1 x).trans hXr)
+  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  set E := t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (x - y)) / (4 * t)) with hE
+  have hE0 : 0 ≤ E := by positivity
+  have hrhs : C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+      Real.exp (-(α * euclideanSq (x - y)) / (4 * t)) = C * (E / Real.sqrt t) := by
+    rw [hE, Real.rpow_sub ht, Real.sqrt_eq_rpow]
+    ring
+  have hbase : 0 ≤ E / Real.sqrt t := by positivity
+  have hcases : (∀ i, MemLp (fun x' => DxP t x' y i) 2 (volume.restrict (ball x r))) ∧
+      vectorRms volume (ball x r) (fun x' => DxP t x' y) ≤ C * (E / Real.sqrt t) := by
+    by_cases hr8 : r ≤ Real.sqrt t / 8
+    · obtain ⟨h1, h2⟩ := green_slice_small_of_grad h81 h82 hC₁.le hC₂.le hCL.le hK.le hα.le hε
+        hεα hP hRx hNA hX ht hr0 hXr hr8
+      refine ⟨h1, h2.trans ?_⟩
+      rw [← hE]
+      have : 8 * C₁ * C₂ * CL * (K * envelopeConst d α ε * E) / Real.sqrt t =
+          (8 * C₁ * C₂ * CL) * (K * envelopeConst d α ε) * (E / Real.sqrt t) := by ring
+      rw [this, hCdef]
+      have : 0 ≤ N * (4 * C₁ * C₂) * (K * envelopeConst d α ε) * (E / Real.sqrt t) := by
+        positivity
+      have e : ((8 * C₁ * C₂ * CL + N * (4 * C₁ * C₂)) * (K * envelopeConst d α ε) + 1) *
+          (E / Real.sqrt t) = 8 * C₁ * C₂ * CL * (K * envelopeConst d α ε) * (E / Real.sqrt t) +
+          N * (4 * C₁ * C₂) * (K * envelopeConst d α ε) * (E / Real.sqrt t) +
+          E / Real.sqrt t := by ring
+      rw [e]
+      linarith
+    · obtain ⟨h1, h2⟩ := green_slice_large_of_grad hd0 h81 h82 hC₁.le hC₂.le hK.le hα.le hε hεα
+        hP hRx hNA ht (le_of_lt (not_le.1 hr8)) hr
+      refine ⟨h1, h2.trans ?_⟩
+      rw [← hE, ← hN]
+      have : N * (4 * C₁ * C₂ * (K * envelopeConst d α ε * E) / Real.sqrt t) =
+          (N * (4 * C₁ * C₂)) * (K * envelopeConst d α ε) * (E / Real.sqrt t) := by ring
+      rw [this, hCdef]
+      have : 0 ≤ 8 * C₁ * C₂ * CL * (K * envelopeConst d α ε) * (E / Real.sqrt t) := by
+        positivity
+      have e : ((8 * C₁ * C₂ * CL + N * (4 * C₁ * C₂)) * (K * envelopeConst d α ε) + 1) *
+          (E / Real.sqrt t) = 8 * C₁ * C₂ * CL * (K * envelopeConst d α ε) * (E / Real.sqrt t) +
+          N * (4 * C₁ * C₂) * (K * envelopeConst d α ε) * (E / Real.sqrt t) +
+          E / Real.sqrt t := by ring
+      rw [e]
+      linarith
+  refine ⟨memLp_pi_iff.2 hcases.1, ?_⟩
+  rw [setMeanLpNorm_eq_ofReal_vectorRms (volume_ball_pos x hr0).ne' hcases.1, hrhs]
+  exact ENNReal.ofReal_le_ofReal hcases.2
 
 /-- **Theorem 8.15, (8.51) and (8.52)**, from the statements of Lemmas 8.1 and 8.2 at a general
 centre (task M3) with constants `C₁`, `C₂`. The constant
@@ -182,72 +283,9 @@ theorem theorem_8_15_first_second_of_centred {Λ α α₁ K CL C₁ C₂ : ℝ} 
           setMeanLpNorm volume (ball y r) 2 (fun y' => euclideanNorm (DyP t x y')) ≤
             ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
               Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) := by
-  have hd0 : 0 < d := by omega
-  set ε := min 1 ((α₁ - α) / (3 * α)) with hεdef
-  have hε : 0 < ε := lt_min one_pos (div_pos (by linarith) (by positivity))
-  have hεα : α * (1 + ε) ^ 2 ≤ α₁ := by
-    have h1 : ε ≤ 1 := min_le_left _ _
-    have h2 : ε ≤ (α₁ - α) / (3 * α) := min_le_right _ _
-    rw [le_div_iff₀ (by positivity)] at h2
-    nlinarith [mul_le_mul_of_nonneg_left h1 (mul_nonneg hα.le hε.le)]
-  set N : ℝ := Real.sqrt ((16 * d + 1) ^ d) with hN
-  have hN0 : 0 ≤ N := Real.sqrt_nonneg _
-  have hG0 : 0 < envelopeConst d α ε := by unfold envelopeConst; positivity
-  set C := (8 * C₁ * C₂ * CL + N * (4 * C₁ * C₂)) * (K * envelopeConst d α ε) + 1 with hCdef
-  have hC : 0 < C := by rw [hCdef]; positivity
+  obtain ⟨C, hC, hfirst⟩ := theorem_8_15_first_of_centred hd hα hαα hK hCL hC₁ hC₂ h81 h82
   refine ⟨C, hC, fun a P DxP DyP DDP X hP hR hNA hX1 hX => ?_⟩
-  have first : ∀ (x y : Vec d) (t : ℝ), 0 < t → X x ≤ Real.sqrt t →
-      ∀ r : ℝ, X x ≤ r → r ≤ Real.sqrt t →
-        MemLp (fun x' => DxP t x' y) 2 (volume.restrict (ball x r)) ∧
-        setMeanLpNorm volume (ball x r) 2 (fun x' => euclideanNorm (DxP t x' y)) ≤
-          ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
-            Real.exp (-(α * euclideanSq (x - y)) / (4 * t))) := by
-    intro x y t ht _ r hXr hr
-    have hr0 : 0 < r := lt_of_lt_of_le one_pos ((hX1 x).trans hXr)
-    have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
-    set E := t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (x - y)) / (4 * t)) with hE
-    have hE0 : 0 ≤ E := by positivity
-    have hrhs : C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
-        Real.exp (-(α * euclideanSq (x - y)) / (4 * t)) = C * (E / Real.sqrt t) := by
-      rw [hE, Real.rpow_sub ht, Real.sqrt_eq_rpow]
-      ring
-    have hbase : 0 ≤ E / Real.sqrt t := by positivity
-    have hcases : (∀ i, MemLp (fun x' => DxP t x' y i) 2 (volume.restrict (ball x r))) ∧
-        vectorRms volume (ball x r) (fun x' => DxP t x' y) ≤ C * (E / Real.sqrt t) := by
-      by_cases hr8 : r ≤ Real.sqrt t / 8
-      · obtain ⟨h1, h2⟩ := green_slice_small h81 h82 hC₁.le hC₂.le hCL.le hK.le hα.le hε hεα
-          hP hR hNA hX ht hr0 hXr hr8
-        refine ⟨h1, h2.trans ?_⟩
-        rw [← hE]
-        have : 8 * C₁ * C₂ * CL * (K * envelopeConst d α ε * E) / Real.sqrt t =
-            (8 * C₁ * C₂ * CL) * (K * envelopeConst d α ε) * (E / Real.sqrt t) := by ring
-        rw [this, hCdef]
-        have : 0 ≤ N * (4 * C₁ * C₂) * (K * envelopeConst d α ε) * (E / Real.sqrt t) := by
-          positivity
-        have e : ((8 * C₁ * C₂ * CL + N * (4 * C₁ * C₂)) * (K * envelopeConst d α ε) + 1) *
-            (E / Real.sqrt t) = 8 * C₁ * C₂ * CL * (K * envelopeConst d α ε) * (E / Real.sqrt t) +
-            N * (4 * C₁ * C₂) * (K * envelopeConst d α ε) * (E / Real.sqrt t) +
-            E / Real.sqrt t := by ring
-        rw [e]
-        linarith
-      · obtain ⟨h1, h2⟩ := green_slice_large hd0 h81 h82 hC₁.le hC₂.le hK.le hα.le hε hεα hP hR
-          hNA ht (le_of_lt (not_le.1 hr8)) hr
-        refine ⟨h1, h2.trans ?_⟩
-        rw [← hE, ← hN]
-        have : N * (4 * C₁ * C₂ * (K * envelopeConst d α ε * E) / Real.sqrt t) =
-            (N * (4 * C₁ * C₂)) * (K * envelopeConst d α ε) * (E / Real.sqrt t) := by ring
-        rw [this, hCdef]
-        have : 0 ≤ 8 * C₁ * C₂ * CL * (K * envelopeConst d α ε) * (E / Real.sqrt t) := by
-          positivity
-        have e : ((8 * C₁ * C₂ * CL + N * (4 * C₁ * C₂)) * (K * envelopeConst d α ε) + 1) *
-            (E / Real.sqrt t) = 8 * C₁ * C₂ * CL * (K * envelopeConst d α ε) * (E / Real.sqrt t) +
-            N * (4 * C₁ * C₂) * (K * envelopeConst d α ε) * (E / Real.sqrt t) +
-            E / Real.sqrt t := by ring
-        rw [e]
-        linarith
-    refine ⟨memLp_pi_iff.2 hcases.1, ?_⟩
-    rw [setMeanLpNorm_eq_ofReal_vectorRms (volume_ball_pos x hr0).ne' hcases.1, hrhs]
-    exact ENNReal.ofReal_le_ofReal hcases.2
+  have first := hfirst a P DxP DyP X hP hR.1 hNA hX1 hX
   refine ⟨first, fun x y t ht hXt r hXr hr => ?_⟩
   obtain ⟨h1, h2⟩ := first y x t ht hXt r hXr hr
   have hw : HasWeakGradient univ (fun y' => P t x y') (fun y' => DxP t y' x) := by
@@ -291,5 +329,25 @@ theorem theorem_8_15_first_second (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤
   obtain ⟨C₁, hC₁, h81⟩ := lemma_8_1_at (d := d) hΛ (by omega)
   obtain ⟨C₂, hC₂, h82⟩ := lemma_8_2_at d Λ
   exact theorem_8_15_first_second_of_centred hd hα hαα hK hCL hC₁ hC₂ h81 h82
+
+/-- **Theorem 8.15, (8.51)** with the weak `x`-gradient at every time as the only regularity of
+`P`, with Lemmas 8.1 and 8.2 at a general centre (`lemma_8_1_at`, `lemma_8_2_at`); see
+`theorem_8_15_first_of_centred`. -/
+theorem theorem_8_15_first (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+    (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP →
+      (∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y)) →
+      NashAronsonUpperBound P α₁ K → (∀ x, 1 ≤ X x) → ParabolicLipschitzEstimateAbove a X CL →
+      (∀ (x y : Vec d) (t : ℝ), 0 < t → X x ≤ Real.sqrt t →
+        ∀ r : ℝ, X x ≤ r → r ≤ Real.sqrt t →
+          MemLp (fun x' => DxP t x' y) 2 (volume.restrict (ball x r)) ∧
+          setMeanLpNorm volume (ball x r) 2 (fun x' => euclideanNorm (DxP t x' y)) ≤
+            ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+              Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) := by
+  obtain ⟨C₁, hC₁, h81⟩ := lemma_8_1_at (d := d) hΛ (by omega)
+  obtain ⟨C₂, hC₂, h82⟩ := lemma_8_2_at d Λ
+  exact theorem_8_15_first_of_centred hd hα hαα hK hCL hC₁ hC₂ h81 h82
 
 end QSH

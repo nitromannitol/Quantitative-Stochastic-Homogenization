@@ -16,7 +16,7 @@ The deterministic bound of erratum 8.5-c (ii) for (8.51) at radii `r ∈ [√t/8
 (`green_slice_large`, no regularity scale) and the tools of the proof of (8.51)
 (AKM 20097-20131):
 
-* `constParH1`, `subConstParH1`: a solution minus a constant is a solution (used to turn the
+* `constParH1`, `subConstParH1Fin`: a solution minus a constant is a solution (used to turn the
   oscillation bound (8.24) into a gradient bound by Lemma 8.1, as in Remark 8.8);
 * `exists_green_cylinder`: `P(·, ·, y)` as an `H¹_par` solution on every cylinder above time `0`;
 * `scalarRms_le_of_abs_le`, `scalarRms_sub_average_le`: normalized norms bounded by the supremum;
@@ -104,32 +104,32 @@ theorem isParabolicFluxSolution_constParH1 {U : Set (Vec d)} {I : Set ℝ}
     integral_parTimeDeriv_eq_zero hφ hφc, mul_zero]
 
 /-- `u - c` for a constant `c`. -/
-def subConstParH1 {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
+def subConstParH1Fin {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
     (hfin : volume (U ×ˢ I) ≠ ⊤) (u : PDE.ParH1Function U I) (c : ℝ) : PDE.ParH1Function U I :=
   subParH1 hU u (constParH1 hfin c)
 
-theorem subConstParH1_toFun {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
+theorem subConstParH1Fin_toFun {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
     (hfin : volume (U ×ˢ I) ≠ ⊤) (u : PDE.ParH1Function U I) (c : ℝ) (z : Vec d × ℝ) :
-    (subConstParH1 hU hfin u c).toFun z = u.toFun z - c := rfl
+    (subConstParH1Fin hU hfin u c).toFun z = u.toFun z - c := rfl
 
-theorem subConstParH1_grad {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
+theorem subConstParH1Fin_grad {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
     (hfin : volume (U ×ˢ I) ≠ ⊤) (u : PDE.ParH1Function U I) (c : ℝ) (z : Vec d × ℝ) :
-    (subConstParH1 hU hfin u c).grad z = u.grad z := by
+    (subConstParH1Fin hU hfin u c).grad z = u.grad z := by
   show u.grad z - 0 = u.grad z
   rw [sub_zero]
 
 /-- A solution minus a constant is a solution. -/
-theorem isParabolicSolution_subConstParH1 {Λ : ℝ} {a : CoefficientField d Λ} {U : Set (Vec d)}
+theorem isParabolicSolution_subConstParH1Fin {Λ : ℝ} {a : CoefficientField d Λ} {U : Set (Vec d)}
     (hU : MeasurableSet U) {I : Set ℝ} (hfin : volume (U ×ˢ I) ≠ ⊤) {u : PDE.ParH1Function U I}
     (hu : IsParabolicSolution a U I u (fun _ => 0)) (c : ℝ) :
-    IsParabolicSolution a U I (subConstParH1 hU hfin u c) (fun _ => 0) := by
+    IsParabolicSolution a U I (subConstParH1Fin hU hfin u c) (fun _ => 0) := by
   have h := isParabolicFluxSolution_subParH1 hU hu (isParabolicFluxSolution_constParH1 hfin c)
-  have e : (fun z : Vec d × ℝ => (a z.1).mulVec ((subConstParH1 hU hfin u c).grad z) +
+  have e : (fun z : Vec d × ℝ => (a z.1).mulVec ((subConstParH1Fin hU hfin u c).grad z) +
       (fun _ => (0 : Vec d)) z) =
       fun z => (fun z => (a z.1).mulVec (u.grad z) + (fun _ => (0 : Vec d)) z) z -
         (fun _ => (0 : Vec d)) z := by
     funext z
-    rw [subConstParH1_grad]
+    rw [subConstParH1Fin_grad]
     simp
   unfold IsParabolicSolution
   rw [e]
@@ -417,9 +417,12 @@ theorem green_slice_memLp_ae (hP : IsParabolicGreenFunction a P DxP DyP) (y x₀
   rw [(hu1 (x, τ) ⟨hx, Ioo_subset_Icc_self h3⟩).2]
 
 /-- **The slice at the exact time `t`** (fill of erratum 8.5-c (i), with M4): a bound for
-almost every time of `(t, t + δ)` on an open `U ⊆ B_ρ(x₀)` gives the bound and `L²` at time `t`. -/
-theorem green_slice_le_of_ae (hP : IsParabolicGreenFunction a P DxP DyP)
-    (hR : IsParabolicGreenRegular a P DxP DyP DDP) (y x₀ : Vec d) {ρ t δ m : ℝ}
+almost every time of `(t, t + δ)` on an open `U ⊆ B_ρ(x₀)` gives the bound and `L²` at time `t`.
+Only the first clause of `IsParabolicGreenRegular` is used: `DxP(τ, ·, y)` is the weak gradient of
+`P(τ, ·, y)` at every `τ > 0`. -/
+theorem green_slice_le_of_ae_of_grad (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
+    (y x₀ : Vec d) {ρ t δ m : ℝ}
     {U : Set (Vec d)} (hU : IsOpen U) (hUb : U ⊆ ball x₀ ρ) (hU0 : volume U ≠ 0) (ht : 0 < t)
     (hδ : 0 < δ) (hm : 0 ≤ m)
     (hae : ∀ᵐ τ ∂(volume.restrict (Ioo t (t + δ))),
@@ -433,11 +436,23 @@ theorem green_slice_le_of_ae (hP : IsParabolicGreenFunction a P DxP DyP)
       (continuous_snd.prodMk (continuous_fst.prodMk continuous_const))) fun z hz => ?_
     exact ⟨show 0 < z.2 from ht.trans_le hz.2.1, mem_univ _⟩
   refine slice_vectorRms_le_of_ae (v := fun z => P z.2 z.1 y) (Dv := fun z => DxP z.2 z.1 y)
-    hU hU0 hUt hδ hm hcont ((hR.1 t y ht).mono (subset_univ U)) ?_
+    hU hU0 hUt hδ hm hcont ((hRx t y ht).mono (subset_univ U)) ?_
   filter_upwards [hae, green_slice_memLp_ae hP y x₀ ρ ht hδ, ae_restrict_mem measurableSet_Ioo]
     with τ h1 h2 h3
-  exact ⟨(hR.1 τ y (ht.trans h3.1)).mono (subset_univ U),
+  exact ⟨(hRx τ y (ht.trans h3.1)).mono (subset_univ U),
     fun i => (h2 i).mono_measure (Measure.restrict_mono hUb le_rfl), h1⟩
+
+/-- **The slice at the exact time `t`** under `IsParabolicGreenRegular`
+(`green_slice_le_of_ae_of_grad` with its first clause). -/
+theorem green_slice_le_of_ae (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hR : IsParabolicGreenRegular a P DxP DyP DDP) (y x₀ : Vec d) {ρ t δ m : ℝ}
+    {U : Set (Vec d)} (hU : IsOpen U) (hUb : U ⊆ ball x₀ ρ) (hU0 : volume U ≠ 0) (ht : 0 < t)
+    (hδ : 0 < δ) (hm : 0 ≤ m)
+    (hae : ∀ᵐ τ ∂(volume.restrict (Ioo t (t + δ))),
+      vectorRms volume U (fun x => DxP τ x y) ≤ m) :
+    (∀ i, MemLp (fun x => DxP t x y i) 2 (volume.restrict U)) ∧
+      vectorRms volume U (fun x => DxP t x y) ≤ m :=
+  green_slice_le_of_ae_of_grad hP hR.1 y x₀ hU hUb hU0 ht hδ hm hae
 
 end Green
 
@@ -724,13 +739,17 @@ theorem green_ball_ae_large {C₁ C₂ K α α₁ ε : ℝ} (h81 : CentredLemma8
   have := inv_nonneg.2 (show (0 : ℝ) ≤ 2 * ρ by positivity)
   positivity
 
-/-- **(8.51) for `r ∈ [√t/8, √t]`, deterministic** (erratum 8.5-c (ii), approved replacement):
-cover `B_r(x) ⊆ B_{√t}(x)` by the `(16d + 1)^d` balls `B_{√t/8}(x_i)` and use
-`green_ball_ae_large` on each; the exact time `t` by `green_slice_le_of_ae`. No scale enters. -/
-theorem green_slice_large {C₁ C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h81 : CentredLemma81 d Λ C₁)
+/-- ROUTE DEVIATION (erratum 8.5-c): **(8.51) for `r ∈ [√t/8, √t]`, deterministic** (erratum
+8.5-c (ii), approved replacement): cover `B_r(x) ⊆ B_{√t}(x)` by the `(16d + 1)^d` balls
+`B_{√t/8}(x_i)` and use `green_ball_ae_large` on each; the exact time `t` by
+`green_slice_le_of_ae_of_grad`. No scale enters; only the first clause of
+`IsParabolicGreenRegular` is used (the weak `x`-gradient at every time). -/
+theorem green_slice_large_of_grad {C₁ C₂ K α α₁ ε : ℝ} (hd : 0 < d)
+    (h81 : CentredLemma81 d Λ C₁)
     (h82 : CentredLemma82 d Λ C₂) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hα : 0 ≤ α)
     (hε : 0 < ε) (hεα : α * (1 + ε) ^ 2 ≤ α₁) (hP : IsParabolicGreenFunction a P DxP DyP)
-    (hR : IsParabolicGreenRegular a P DxP DyP DDP) (hNA : NashAronsonUpperBound P α₁ K)
+    (hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
+    (hNA : NashAronsonUpperBound P α₁ K)
     {x y : Vec d} {t r : ℝ} (ht : 0 < t) (hr1 : Real.sqrt t / 8 ≤ r) (hr2 : r ≤ Real.sqrt t) :
     (∀ i, MemLp (fun x' => DxP t x' y i) 2 (volume.restrict (ball x r))) ∧
       vectorRms volume (ball x r) (fun x' => DxP t x' y) ≤
@@ -772,13 +791,27 @@ theorem green_slice_large {C₁ C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h81 : Ce
         (ball_subset_iUnion_latticeCentre hd x hρ))
       (fun i => volBallLe_t815 _ _ hρ hr1) (fun i => volBallPos_t815 _ hρ)
       (fun i j => (hτm j).mono_measure (Measure.restrict_mono (hsubB i) le_rfl)) hm₁0 hτb
-  have key := green_slice_le_of_ae hP hR y x (isOpen_ball x r) subset_rfl
+  have key := green_slice_le_of_ae_of_grad hP hRx y x (isOpen_ball x r) subset_rfl
     (volume_ball_pos x hr).ne' ht hδ (by positivity) hae
   refine ⟨key.1, key.2.trans (le_of_eq ?_)⟩
   rw [hm₁, hρdef, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
   push_cast
   field_simp
   ring
+
+/-- **(8.51) for `r ∈ [√t/8, √t]`** under `IsParabolicGreenRegular` (`green_slice_large_of_grad`
+with its first clause). -/
+theorem green_slice_large {C₁ C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h81 : CentredLemma81 d Λ C₁)
+    (h82 : CentredLemma82 d Λ C₂) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hα : 0 ≤ α)
+    (hε : 0 < ε) (hεα : α * (1 + ε) ^ 2 ≤ α₁) (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hR : IsParabolicGreenRegular a P DxP DyP DDP) (hNA : NashAronsonUpperBound P α₁ K)
+    {x y : Vec d} {t r : ℝ} (ht : 0 < t) (hr1 : Real.sqrt t / 8 ≤ r) (hr2 : r ≤ Real.sqrt t) :
+    (∀ i, MemLp (fun x' => DxP t x' y i) 2 (volume.restrict (ball x r))) ∧
+      vectorRms volume (ball x r) (fun x' => DxP t x' y) ≤
+        Real.sqrt ((16 * d + 1) ^ d) * (4 * C₁ * C₂ * (K * envelopeConst d α ε *
+          (t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) /
+          Real.sqrt t) :=
+  green_slice_large_of_grad hd h81 h82 hC₁ hC₂ hK hα hε hεα hP hR.1 hNA ht hr1 hr2
 
 end Green
 

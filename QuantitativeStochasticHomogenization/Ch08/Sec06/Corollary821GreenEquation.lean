@@ -20,11 +20,11 @@ The bridge of Section 8.5 (`hasWeakGradient_ellipticGreenOf`, `hasWeakDivergence
 hypotheses of the corollary. Its proofs use only the first component of `IsParabolicGreenRegular`
 (the weak gradient of `P(t, ·, y)`) and (E.8) only through the slice bound of `∇ₓP(t, ·, y)` on
 `B_{√t}(z)`; the slice bound also follows from Lemma 8.1 and (8.47) (`green_slice_large`, the
-deterministic case of erratum 8.5-c (ii)). The first five results below repeat those proofs with
-these two replacements (the x-part of (E.8) from Lemma 8.1 + (8.47)):
+deterministic case of erratum 8.5-c (ii)), and the slice lemmas with the weak gradient of
+`P(t, ·, y)` alone are `green_slice_le_of_ae_of_grad`, `green_slice_large_of_grad` (Section 8.5). The
+first three results below repeat the remaining proofs of the bridge with these replacements (the x-part
+of (E.8) from Lemma 8.1 + (8.47)):
 
-* `green_slice_le_of_ae_of_grad`, `green_slice_large_of_grad`: `green_slice_le_of_ae` and
-  `green_slice_large` with the weak gradient of `P(t, ·, y)` in place of `IsParabolicGreenRegular`;
 * `lintegral_greenDxP_sq_poleAnnulus_le_of_grad`: the slice bound on an annulus around `y`, with
   `green_slice_large_of_grad` at `r = √t` in place of (E.8) (constant `C₁ C₂`);
 * `greenGradientTimeSq_of_nashAronson`: `GreenGradientTimeSq DxP y` (`d ≥ 3`) from Lemma 8.1 and
@@ -50,89 +50,6 @@ section Grad
 
 variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
   {DxP DyP : ℝ → Vec d → Vec d → Vec d}
-
-/-- `green_slice_le_of_ae` with the weak gradient of `P(t, ·, y)` at every time in place of
-`IsParabolicGreenRegular` (its only use there): a bound for almost every time of `(t, t + δ)` on an
-open `U ⊆ B_ρ(x₀)` gives the bound and `L²` at time `t`. -/
-theorem green_slice_le_of_ae_of_grad (hP : IsParabolicGreenFunction a P DxP DyP)
-    (hR1 : ∀ t, 0 < t → ∀ y, HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
-    (y x₀ : Vec d) {ρ t δ m : ℝ}
-    {U : Set (Vec d)} (hU : IsOpen U) (hUb : U ⊆ ball x₀ ρ) (hU0 : volume U ≠ 0) (ht : 0 < t)
-    (hδ : 0 < δ) (hm : 0 ≤ m)
-    (hae : ∀ᵐ τ ∂(volume.restrict (Ioo t (t + δ))),
-      vectorRms volume U (fun x => DxP τ x y) ≤ m) :
-    (∀ i, MemLp (fun x => DxP t x y i) 2 (volume.restrict U)) ∧
-      vectorRms volume U (fun x => DxP t x y) ≤ m := by
-  have hUt : volume U ≠ ⊤ :=
-    ne_top_of_le_ne_top (volume_ball_lt_top x₀ ρ).ne (measure_mono hUb)
-  have hcont : ContinuousOn (fun z : Vec d × ℝ => P z.2 z.1 y) (U ×ˢ Icc t (t + δ)) := by
-    refine hP.continuousOn.comp (Continuous.continuousOn
-      (continuous_snd.prodMk (continuous_fst.prodMk continuous_const))) fun z hz => ?_
-    exact ⟨show 0 < z.2 from ht.trans_le hz.2.1, mem_univ _⟩
-  refine slice_vectorRms_le_of_ae (v := fun z => P z.2 z.1 y) (Dv := fun z => DxP z.2 z.1 y)
-    hU hU0 hUt hδ hm hcont ((hR1 t ht y).mono (subset_univ U)) ?_
-  filter_upwards [hae, green_slice_memLp_ae hP y x₀ ρ ht hδ, ae_restrict_mem measurableSet_Ioo]
-    with τ h1 h2 h3
-  exact ⟨(hR1 τ (ht.trans h3.1) y).mono (subset_univ U),
-    fun i => (h2 i).mono_measure (Measure.restrict_mono hUb le_rfl), h1⟩
-
-
-/-- `green_slice_large` (Lemma 8.1, Lemma 8.2 and (8.47) on a cover of `B_r(x)`, `r ∈ [√t/8, √t]`)
-with the weak gradient of `P(t, ·, y)` at every time in place of `IsParabolicGreenRegular`. -/
-theorem green_slice_large_of_grad {C₁ C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h81 : CentredLemma81 d Λ C₁)
-    (h82 : CentredLemma82 d Λ C₂) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hα : 0 ≤ α)
-    (hε : 0 < ε) (hεα : α * (1 + ε) ^ 2 ≤ α₁) (hP : IsParabolicGreenFunction a P DxP DyP)
-    (hR1 : ∀ t, 0 < t → ∀ y, HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
-    (hNA : NashAronsonUpperBound P α₁ K)
-    {x y : Vec d} {t r : ℝ} (ht : 0 < t) (hr1 : Real.sqrt t / 8 ≤ r) (hr2 : r ≤ Real.sqrt t) :
-    (∀ i, MemLp (fun x' => DxP t x' y i) 2 (volume.restrict (ball x r))) ∧
-      vectorRms volume (ball x r) (fun x' => DxP t x' y) ≤
-        Real.sqrt ((16 * d + 1) ^ d) * (4 * C₁ * C₂ * (K * envelopeConst d α ε *
-          (t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) /
-          Real.sqrt t) := by
-  set M := K * envelopeConst d α ε *
-    (t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (x - y)) / (4 * t))) with hMdef
-  have hM : 0 ≤ M := by rw [hMdef]; unfold envelopeConst; positivity
-  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
-  set ρ := Real.sqrt t / 8 with hρdef
-  have hρ : 0 < ρ := by positivity
-  have hr : 0 < r := hρ.trans_le hr1
-  set δ := min (ε * t) (ρ ^ 2) with hδdef
-  have hδ : 0 < δ := lt_min (mul_pos hε ht) (pow_pos hρ 2)
-  set m₁ := C₂ * (C₁ * (2 * ρ)⁻¹ * M) with hm₁
-  have hm₁0 : 0 ≤ m₁ := by
-    rw [hm₁]
-    have := inv_nonneg.2 (show (0 : ℝ) ≤ 2 * ρ by positivity)
-    positivity
-  have hb : ∀ i : Fin d → Fin (16 * d + 1), ∀ᵐ τ ∂(volume.restrict (Ioo t (t + δ))),
-      vectorRms volume (ball (latticeCentre x ρ i) ρ) (fun x' => DxP τ x' y) ≤ m₁ := by
-    intro i
-    refine green_ball_ae_large h81 h82 hC₁ hC₂ hK hα hε hεα hP hNA ht hδ (min_le_left _ _)
-      (min_le_right _ _) ?_
-    have := euclideanNorm_latticeCentre_sub_le hd x hρ i
-    rw [hρdef] at this
-    linarith
-  have hsubB : ∀ i : Fin d → Fin (16 * d + 1),
-      ball (latticeCentre x ρ i) ρ ⊆ ball x (8 * d * ρ + ρ) := fun i =>
-    ball_subset_ball_of_add_le (by linarith [euclideanNorm_latticeCentre_sub_le hd x hρ i])
-  have hmem := green_slice_memLp_ae hP y x (8 * d * ρ + ρ) ht hδ
-  have hae : ∀ᵐ τ ∂(volume.restrict (Ioo t (t + δ))),
-      vectorRms volume (ball x r) (fun x' => DxP τ x' y) ≤
-        Real.sqrt (Fintype.card (Fin d → Fin (16 * d + 1))) * m₁ := by
-    filter_upwards [ae_all_iff.2 hb, hmem] with τ hτb hτm
-    refine vectorRms_le_of_cover (volBallPos_t815 x hr)
-      ((ball_subset_ball_t815 (by rw [hρdef]; linarith)).trans
-        (ball_subset_iUnion_latticeCentre hd x hρ))
-      (fun i => volBallLe_t815 _ _ hρ hr1) (fun i => volBallPos_t815 _ hρ)
-      (fun i j => (hτm j).mono_measure (Measure.restrict_mono (hsubB i) le_rfl)) hm₁0 hτb
-  have key := green_slice_le_of_ae_of_grad hP hR1 y x (isOpen_ball x r) subset_rfl
-    (volume_ball_pos x hr).ne' ht hδ (by positivity) hae
-  refine ⟨key.1, key.2.trans (le_of_eq ?_)⟩
-  rw [hm₁, hρdef, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
-  push_cast
-  field_simp
-  ring
-
 
 /-- **One time slice on the annulus, from Lemma 8.1 and (8.47)**:
 `∫_A |∂_iP(t, ·, y)|² ≤ |A_{√t}| (L t^{-d/2} e^{-αm²/(4t)}/√t)²` with `α = α₁/4` and
@@ -169,7 +86,8 @@ theorem lintegral_greenDxP_sq_poleAnnulus_le_of_grad (hd : 0 < d) {C₁ C₂ K �
       ∫⁻ w in ball z (Real.sqrt t), ‖DxP t w y i‖ₑ ^ 2 ≤ V * ENNReal.ofReal (Bm ^ 2) := by
     intro z hz
     have hs := green_slice_large_of_grad (x := z) (y := y) (r := Real.sqrt t) hd h81 h82 hC₁ hC₂ hK
-      (by positivity : 0 ≤ α₁ / 4) one_pos (by nlinarith) hP hR1 hNA ht (by linarith) le_rfl
+      (by positivity : 0 ≤ α₁ / 4) one_pos (by nlinarith) hP (fun t y ht => hR1 t ht y) hNA ht
+      (by linarith) le_rfl
     have hzm : euclideanSq (z - y) ≥ m ^ 2 := by
       have h1 := hmA z hz
       have h2 : euclideanNorm (z - y) ^ 2 = euclideanSq (z - y) := Real.sq_sqrt (euclideanSq_nonneg _)
