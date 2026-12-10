@@ -5,11 +5,11 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.Statements
 # The parabolic dilation `(x, t) ↦ (r x, r² t)` of energy functions and weak solutions
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, proof of Theorem 8.7 (AKM.txt 19589; the proof of Proposition 3.2, AKM.txt 5434–5455,
+Section 8.3, proof of Theorem 8.7 (AKM.txt 19589; the proof of Proposition 3.2, AKM.txt 5434–5457,
 transposed). The proof works at the unit scale after the dilation `(x, t) ↦ (x/R, t/R²)` and
 carries the homogenized solution back to the scale `R`.
 
-Filled gap (a library tool, no printed step is replaced). The regularity library's
+Filled gap: a library tool, no printed step is replaced. The regularity library's
 `rescaleParH1` maps a ball `B_r(c)` onto the unit ball only. Here, for `r > 0` and sets `U`,
 `V = r⁻¹ U`, the function `v(x, t) = u(r x, r² t)` with gradient `r (∇u)(r x, r² t)` is an energy
 function on `V × (t₀, t₁]` whenever `u` is one on `U × I` with `(r² t₀, r² t₁] ⊆ I`
@@ -103,8 +103,9 @@ theorem isL2c_comp_inv_smul {r : ℝ} (hr : 0 < r) {U V : Set (Vec d)} (hV : r�
 
 /-! ## The dilated energy function -/
 
-/-- **The parabolic dilation** `v(x, t) = u(r x, r² t)` with spatial gradient
-`r (∇u)(r x, r² t)`, from `U × I` to `r⁻¹ U × (t₀, t₁]` when `(r² t₀, r² t₁] ⊆ I`. -/
+/-- Filled gap (library tool, see the module docstring): **the parabolic dilation**
+`v(x, t) = u(r x, r² t)` with spatial gradient `r (∇u)(r x, r² t)`, from `U × I` to
+`r⁻¹ U × (t₀, t₁]` when `(r² t₀, r² t₁] ⊆ I`. -/
 def dilateParH1 {r : ℝ} (hr : 0 < r) {U V : Set (Vec d)} (hV : r⁻¹ • U = V) {I : Set ℝ}
     {t₀ t₁ : ℝ} (hI : Ioc (r ^ 2 * t₀) (r ^ 2 * t₁) ⊆ I) (u : PDE.ParH1Function U I) :
     PDE.ParH1Function V (Ioc t₀ t₁) where
@@ -230,7 +231,8 @@ def pullbackTestZero {r : ℝ} (hr : 0 < r) {U V : Set (Vec d)} (hV : r⁻¹ •
       isOpen_Ioo.subset_interior_iff.2 (fun t ht => hI ⟨ht.1, ht.2.le⟩)
     exact hIoo h2
 
-/-- **Weak solutions under the parabolic dilation**: if `∂ₜu = ∇·G` weakly in `U × I`, then
+/-- Filled gap (library tool, see the module docstring): **weak solutions under the parabolic
+dilation**: if `∂ₜu = ∇·G` weakly in `U × I`, then
 `v(x, t) = u(r x, r² t)` solves `∂ₜv = ∇·(r G(r x, r² t))` weakly in `r⁻¹ U × (t₀, t₁]`. -/
 theorem isParabolicFluxSolution_dilateParH1 {r : ℝ} (hr : 0 < r) {U V : Set (Vec d)}
     (hV : r⁻¹ • U = V) (hU : MeasurableSet U) {I : Set ℝ} (hIm : MeasurableSet I) {t₀ t₁ : ℝ}
@@ -290,9 +292,9 @@ theorem isParabolicFluxSolution_dilateParH1 {r : ℝ} (hr : 0 < r) {U V : Set (V
     rw [integral_const_mul, integral_comp_of_map_eq_smul hF hmap g, hzero0]
     simp
 
-/-- **The top time.** A weak solution of `∂ₜw = ∇·G` on `U × (t₀, t₁)` is one on `U × (t₀, t₁]` for
-every energy function that agrees with it off the slice `t = t₁` (the test functions are supported
-in `U × (t₀, t₁)`). -/
+/-- Filled gap (library tool, see the module docstring): **the top time.** A weak solution of
+`∂ₜw = ∇·G` on `U × (t₀, t₁)` is one on `U × (t₀, t₁]` for every energy function that agrees with
+it off the slice `t = t₁` (the test functions are supported in `U × (t₀, t₁)`). -/
 theorem isParabolicFluxSolution_Ioc_of_Ioo {U : Set (Vec d)} (hU : MeasurableSet U)
     {t₀ t₁ : ℝ} {w : PDE.ParH1Function U (Ioo t₀ t₁)} {w' : PDE.ParH1Function U (Ioc t₀ t₁)}
     (hw' : ∀ z : Vec d × ℝ, z.2 ≠ t₁ → w'.toFun z = w.toFun z) {G : Vec d × ℝ → Vec d}

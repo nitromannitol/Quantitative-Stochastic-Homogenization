@@ -12,7 +12,7 @@ Section 8.3, proof of Theorem 8.7 (AKM.txt 19589, the proof of Proposition 3.2 t
 proof applies Theorem 8.3 to the data `f = u - (u)_{Q_R}`, whose `W^{1,2+δ}_par` norm contains the
 `L^{2+δ}` norm of `f` itself.
 
-**Filled gap.** The printed elliptic proof (AKM.txt 5432–5450) bounds only `∇u` in `L^{2+δ}`, by the
+**Filled gap.** The printed elliptic proof (AKM.txt 5434–5455) bounds only `∇u` in `L^{2+δ}`, by the
 interior Meyers estimate (3.14). The library's elliptic `proposition_3_2` bounds `f` by
 Sobolev–Poincaré. Here the parabolic counterpart is the parabolic Sobolev embedding: for a weak
 solution `u` of `∂ₜu - ∇·(a∇u) = 0` in `B_1 × I` with `(-1, 0] ⊆ I` and every constant `c`,
@@ -77,10 +77,11 @@ theorem vecNormSq_cutoffCompGrad_sub_le {U : Set (Vec d)} {I : Set ℝ}
     exact mul_le_mul_of_nonneg_left (hA w.1) hc
   linarith
 
-/-- **Interior `L^{2+4/d}` bound** (filled gap; the parabolic Sobolev embedding in the proof of
-Theorem 8.7, see the module docstring): for a weak solution of `∂ₜu - ∇·(a∇u) = 0` in `B_1 × I`
-with `(-1, 0] ⊆ I` and every constant `c`, `(u - c)²` is integrable on `Q_1` and
-`∫_{Q_{1/2}} |u - c|^{2(d+2)/d} ≤ C (∫_{Q_1} (u - c)²)^{(d+2)/d}` with `C(d, Λ)`. -/
+/-- Filled gap: (AKM.txt 5434–5455, 19589) **interior `L^{2+4/d}` bound**, the parabolic Sobolev
+embedding in the proof of Theorem 8.7 (see the module docstring): for a weak solution of
+`∂ₜu - ∇·(a∇u) = 0` in `B_1 × I` with `(-1, 0] ⊆ I` and every constant `c`, `(u - c)²` is
+integrable on `Q_1` and `∫_{Q_{1/2}} |u - c|^{2(d+2)/d} ≤ C (∫_{Q_1} (u - c)²)^{(d+2)/d}` with
+`C(d, Λ)`. -/
 theorem interior_parabolic_lp_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (I : Set ℝ), MeasurableSet I →
       Ioc (-1) 0 ⊆ I → ∀ u : PDE.ParH1Function (ball (0 : Vec d) 1) I,
@@ -174,7 +175,8 @@ theorem interior_parabolic_lp_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
         setIntegral_nonneg ((hBm z (by norm_num)).prod measurableSet_Ioc) fun w _ =>
           euclideanSq_nonneg' _
       rw [h0F, hKdef] at *
-      nlinarith [mul_le_mul_of_nonneg_left hQzM (by positivity : (0 : ℝ) ≤ Cc * ((1 / 4 : ℝ) ^ 2)⁻¹)]
+      nlinarith [mul_le_mul_of_nonneg_left hQzM
+        (by positivity : (0 : ℝ) ≤ Cc * ((1 / 4 : ℝ) ^ 2)⁻¹)]
     have hgrad : IntegrableOn (fun w => euclideanSq (u.grad w)) (ball z (1 / 4) ×ˢ J) ∧
         ∫ w in ball z (1 / 4) ×ˢ J, euclideanSq (u.grad w) ≤ K * M := by
       obtain ⟨hA1, hB1, -, -, hb⟩ := hcz tk ⟨by norm_num, le_rfl⟩
@@ -183,7 +185,8 @@ theorem interior_parabolic_lp_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
       have hs0 : 0 ≤ ∫ y in ball z (1 / 4), (u.toFun (y, tk) - c) ^ 2 :=
         setIntegral_nonneg (hBm z (by norm_num)) fun _ _ => sq_nonneg _
       rw [h0F, hKdef] at *
-      nlinarith [mul_le_mul_of_nonneg_left hQzM (by positivity : (0 : ℝ) ≤ Cc * ((1 / 4 : ℝ) ^ 2)⁻¹)]
+      nlinarith [mul_le_mul_of_nonneg_left hQzM
+        (by positivity : (0 : ℝ) ≤ Cc * ((1 / 4 : ℝ) ^ 2)⁻¹)]
     have hBJQ : ball z (1 / 4) ×ˢ J ⊆ parabolicCylinderAt z tk (2 * (1 / 4)) := by
       rintro ⟨y, t⟩ ⟨hy, h1, h2⟩
       refine ⟨?_, ?_, h2⟩
