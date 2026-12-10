@@ -4477,3 +4477,15 @@ side is $O(L^{-2})$.
   `tendstoInMeasure_sum_version_sub_mainSum526` (step 1, steps 3-5, `mainSum526_eq`, (5.124), (5.125); the
   components with `∫ |F_b| = 0` by `weight526_eq_zero_of_integral_abs`; fills `measurable_tsum_of_summable_526`,
   `negligible_of_tendstoInMeasure_526`, `negligible_of_eventually_zero_526`).
+  Steps 10-11 for a bounded vector weight: `tendstoInDistribution_sum_version_526` (ς from `remark_5_31_uniform_526`,
+  step 9 (b) `eq_integral_sq_polarCombo_526`, the main sum along r, `tendsto_mainVar526`, the Gaussian limit and
+  Slutsky with `tendstoInMeasure_sum_version_sub_mainSum526`; the main sum is replaced by an a.e. measurable
+  representative, `IsNearGaussian.aemeasurable_526`); any bound by scaling and the case `∫ |F_b| = 0` for every b,
+  `tendstoInDistribution_sum_version_bdd_526`. The parameters of step 9 (c), `t₁ = r^e`, `L = r^κ`,
+  `t = r^{2η} - r^{2e}`: `exists_parameters_526` (fills `eventually_const_mul_rpow_le_526`, `trimWidth_rpow_le_526`,
+  `sq_bounds_526`, `tendsto_sq_div_sq_526`, `tendsto_rpow_div_sqrt_526`, `eventually_parM_526`). The white noise
+  (step 13 for (5.77)): the variance identity `sum_integral_inner_quadNoiseTest_eq_526`
+  (`integral_quadFormValue_mul_eq_526`) and (5.77) jointly for the version,
+  `tendstoInDistribution_version_whiteNoise_526` (step 2 by `tendstoInDistribution_of_entryWeights_526`; fills
+  `tendstoInDistribution_congr_limit_526`, `tendstoInDistribution_congr_eventually_526`,
+  `tendstoInDistribution_zero_526`, `weightedFluct526_const_mul`, `memLp_two_of_abs_le_one_526`).

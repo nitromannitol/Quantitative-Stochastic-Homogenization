@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem526Variance
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem526Trimming
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem526WeightLimit
+import QuantitativeStochasticHomogenization.Ch05.Sec04.QuadraticFormWhiteNoise
 
 /-!
 # Theorem 5.26, step 9 (c): the assembly of (5.119) for vector weights
@@ -52,7 +53,14 @@ assembly:
   version at the polarization points minus the main sum tends to zero in probability
   (`tendstoInMeasure_sum_version_sub_mainSum526`; helpers `measurable_tsum_of_summable_526`,
   `negligible_of_tendstoInMeasure_526`, `negligible_of_eventually_zero_526`,
-  `weight526_eq_zero_of_integral_abs`).
+  `weight526_eq_zero_of_integral_abs`);
+* the Gaussian limit for a bounded vector weight (`tendstoInDistribution_sum_version_526`, with the
+  measurable representative of the main sum by `IsNearGaussian.aemeasurable_526`), for any bound
+  by scaling (`tendstoInDistribution_sum_version_bdd_526`);
+* the parameters `t₁ = r^e`, `L = r^κ`, `t = r^{2η} - r^{2e}` of step 9 (c)
+  (`exists_parameters_526`);
+* the variance of the white noise (`sum_integral_inner_quadNoiseTest_eq_526`) and (5.77) for the
+  version `V` (`tendstoInDistribution_version_whiteNoise_526`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -1819,5 +1827,696 @@ theorem tendstoInMeasure_sum_version_sub_mainSum526 {s η₀ β C' : ℝ} (hd : 
   ring
 
 end VectorChain
+
+section GaussianVector
+
+/-- A variable that is `N(v, l, c)` for some `l > 0` is a.e. measurable: `X = t⁻¹ log e^{tX}`. -/
+theorem IsNearGaussian.aemeasurable_526 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {X : Ω → ℝ} {v l c : ℝ} (h : IsNearGaussian P X v l c) (hl : 0 < l) : AEMeasurable X P := by
+  have ht : l / 2 ∈ Set.Ioo (-l) l := ⟨by linarith, by linarith⟩
+  have hm := ((Real.measurable_log.comp_aemeasurable (h (l / 2) ht).1.aemeasurable).const_mul
+    (l / 2)⁻¹)
+  refine hm.congr (ae_of_all _ fun ω => ?_)
+  simp only [Function.comp_apply, Real.log_exp]
+  field_simp
+
+/-- A bounded integrable function is in `L²`. -/
+theorem memLp_two_of_abs_le_one_526 {f : Vec d → ℝ} (hf1 : ∀ x, |f x| ≤ 1) (hf : Integrable f) :
+    MemLp f 2 volume := by
+  refine (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).2 ?_
+  refine hf.abs.mono' (hf.aestronglyMeasurable.pow 2) (ae_of_all _ fun x => ?_)
+  rw [Real.norm_eq_abs, abs_pow, sq]
+  exact mul_le_of_le_one_left (abs_nonneg _) (hf1 x)
+
+variable {Λ δ γ α σ θ C₀ : ℝ}
+
+/-- **Steps 1-11 for a bounded vector weight** (the Gaussian limit and Slutsky): with
+`J_b = V(·, r^η, v_b, v'_b)`, `|F_b| ≤ 1` and some `∫ |F_{b₀}| > 0`, along the parameters `t₁`,
+`ρ`, `L` of the steps 3-5, of the cells (5.124), of the frames (5.125) and of the main sum,
+`Σ_b r^{d/2} ∫ F_b(x) (J_b(rx) - E J_b(rx)) dx → N(0, Σ_{b,b'} E_μ[Q_b Q_{b'}] ∫ F_b F_{b'})` in
+law: `ς` from Remark 5.31 uniformly (`remark_5_31_uniform_526`), step 9 (b)
+(`eq_integral_sq_polarCombo_526`), the main sum along `r` (`eventually_isNearGaussian_mainSum526`),
+the limit of its variance (`tendsto_mainVar526`), the Gaussian limit
+(`tendstoInDistribution_gaussianReal_of_isNearGaussian_tendsto_526`) and Slutsky with the
+negligible terms (`tendstoInMeasure_sum_version_sub_mainSum526`). -/
+theorem tendstoInDistribution_sum_version_526 {s η₀ bb β C' : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η₀) (hb : η₀ ≤ bb) (hb1 : bb < 1) (hbβ : bb * (1 + δ) ≤ β)
+    (hβ1 : β < 1) (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {V : CoefficientField d Λ → HeatObservationIndex d → ℝ}
+    (hVm : Measurable (Function.uncurry V))
+    (hV : ∀ᵐ a ∂P, ∀ i, V a i = J1Heat a i.1 i.2.1 i.2.2.1 i.2.2.2)
+    (hVb : ∀ a x t, 0 < t → ∀ p q, 0 ≤ V a (x, t, p, q) ∧
+      V a (x, t, p, q) ≤ Λ * euclideanSq p + euclideanSq q)
+    (hVq : ∀ a x t, 0 < t → ∀ p q, V a (x, t, p, q) = quadFormValue (polarMatrix fun k =>
+      V a (x, t, pairFst (polarPoint k), pairSnd (polarPoint k))) p q)
+    {η₁ : ℝ} (hη₁ : η₁ < 1) (μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ))
+    (hμG : IsGaussianQuadraticForm μ) (hμ : IsJ1QuadraticLimit P η₁ μ)
+    {η : ℝ} (hη : 0 < η) (hηγ : (d : ℝ) / 2 < η * γ)
+    {F : Fin (polarCount d) → Vec d → ℝ} (hFm : ∀ b, Measurable (F b))
+    (hF1 : ∀ b x, |F b x| ≤ 1) (hF : ∀ b, Integrable (F b))
+    {b₀ : Fin (polarCount d)} (hF0 : 0 < ∫ x, |F b₀ x|)
+    {t₁ ρ L : ℝ → ℝ} (hρ : ∀ r, 0 < ρ r)
+    (hpar : ∀ᶠ r in atTop, 2 ≤ t₁ r ∧ t₁ r < r ^ η ∧
+      ρ r = Real.sqrt ((r ^ η) ^ 2 - t₁ r ^ 2))
+    (ht₁ : Tendsto (fun r => r ^ ((d : ℝ) / 2) * t₁ r ^ (-γ)) atTop (𝓝 0))
+    (hparC : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ η₀ ≤ t₁ r ∧ t₁ r ≤ L r ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ (d : ℝ) * L r ^ 2 ≤ ρ r ^ 2)
+    (hLt : Tendsto (fun r => L r / Real.sqrt (ρ r ^ 2)) atTop (𝓝 0))
+    (hparF : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ (β * η₀) ≤ t₁ r ∧
+      t₁ r ≤ L r ^ (β / (1 + δ)) ∧ 2 * trimWidth δ (t₁ r) ≤ L r ^ β ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ L r ^ 2 ≤ 4 * ρ r ^ 2)
+    (hparM : ∀ᶠ r in atTop, t₁ r ≤ L r ^ bb ∧ 1 ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+      (L r - 2 * trimWidth δ (t₁ r)) ^ η₀ ≤ t₁ r ∧ t₁ r ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+      9 * r ^ (-(d : ℝ) / 2) * polarCount d * L r ^ ((d : ℝ) / 2) ≤ 1)
+    (hL : Tendsto L atTop atTop) (hτ : Tendsto (fun r => ρ r ^ 2 / r ^ 2) atTop (𝓝[>] 0)) :
+    TendstoInDistribution (fun r a => ∑ b, weightedFluct526 P (fun a z => V a (z, r ^ η,
+        pairFst (polarPoint b), pairSnd (polarPoint b))) r (F b) a) atTop id (fun _ => P)
+      (gaussianReal 0 (∑ b, ∑ b', polarMoment526 μ b b' * ∫ x, F b x * F b' x).toNNReal) := by
+  classical
+  have hη0 : 0 < η₀ := by linarith [hw.2.2.2.2.2.1]
+  have hβ0 : 0 ≤ β := le_trans (mul_nonneg (by linarith) (by linarith [hw.2.2.1])) hbβ
+  -- `ς` of Remark 5.31, uniformly
+  obtain ⟨ς, hrem⟩ := remark_5_31_uniform_526 hd hΛ hw hb hb1 hbβ hβ1 hc P hP W hW
+    polarP3 polarQ3 norm_pairFst_polarPoint_lt norm_pairSnd_polarPoint_lt
+  -- step 9 (b) and the bound `ς² ≤ K`
+  have h81 := eq_integral_sq_polarCombo_526 hd hΛ hw hb hc hP W hW hVm hV hVb hVq hη₁ μ hμ hrem
+  set K : ℝ := (∫ M, (polarCount d : ℝ) * ∑ b,
+    quadFormValue M (pairFst (polarPoint b)) (pairSnd (polarPoint b)) ^ 2
+    ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ))) / 81 with hKdef
+  have hςK : ∀ e : Fin (polarCount d) → ℝ, (∀ b, |e b| ≤ 1) → ς e ^ 2 ≤ K := fun e he => by
+    have h1 := h81 e he
+    have h2 := integral_sq_polarCombo_le_526 hμG e he
+    rw [hKdef, le_div_iff₀ (by norm_num : (0 : ℝ) < 81)]
+    linarith
+  -- the main sum along `r`
+  have hparE : ∀ᶠ r in atTop, 0 < ρ r ^ 2 ∧ L r ^ 2 ≤ 4 * ρ r ^ 2 ∧ L r ^ η₀ ≤ t₁ r ∧
+      t₁ r ≤ L r ^ bb ∧ 2 * trimWidth δ (t₁ r) ≤ L r ^ β ∧ 1 ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+      2 ≤ t₁ r ∧ (L r - 2 * trimWidth δ (t₁ r)) ^ η₀ ≤ t₁ r ∧
+      t₁ r ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+      9 * r ^ (-(d : ℝ) / 2) * polarCount d * L r ^ ((d : ℝ) / 2) ≤ 1 := by
+    filter_upwards [hparC, hparF, hparM] with r hC hF' hM
+    exact ⟨by have := hρ r; positivity, hF'.2.2.2.2.2.2, hC.2.2.1, hM.1, hF'.2.2.2.2.1, hM.2.1,
+      hC.2.1, hM.2.2.1, hM.2.2.2.1, hM.2.2.2.2⟩
+  have hNG := fun l c (hc0 : 0 < c) => eventually_isNearGaussian_mainSum526 hd hΛ hw hc hP W hW
+    hF1 hF hF0 hςK hrem (t := fun r => ρ r ^ 2) hL hparE l c hc0
+  -- a measurable representative of the main sum
+  set Y : ℝ → CoefficientField d Λ → ℝ := fun r =>
+    if AEMeasurable (mainSum526 P W F r (ρ r ^ 2) (t₁ r) (L r)) P then
+      mainSum526 P W F r (ρ r ^ 2) (t₁ r) (L r) else 0 with hYdef
+  have hYm : ∀ r, AEMeasurable (Y r) P := fun r => by
+    by_cases h : AEMeasurable (mainSum526 P W F r (ρ r ^ 2) (t₁ r) (L r)) P
+    · simp only [hYdef, h, ↓reduceIte]
+    · simp only [hYdef, h, ↓reduceIte]
+      exact aemeasurable_const
+  have hYe : ∀ᶠ r in atTop, Y r = mainSum526 P W F r (ρ r ^ 2) (t₁ r) (L r) :=
+    (hNG 1 1 one_pos).mono fun r hr => by
+      simp only [hYdef, hr.aemeasurable_526 one_pos, ↓reduceIte]
+  have hYlim := tendstoInDistribution_gaussianReal_of_isNearGaussian_tendsto_526 hYm
+    (v := fun r => mainVar526 ς F r (ρ r ^ 2) (L r))
+    (fun l c hc0 => (hNG l c hc0).and hYe |>.mono fun r hr => by rw [hr.2]; exact hr.1)
+    (Eventually.of_forall fun r => by
+      unfold mainVar526
+      exact tsum_nonneg fun k => by positivity)
+    (tendsto_mainVar526 hμG h81 hFm hF1 (fun b => memLp_two_of_abs_le_one_526 (hF1 b) (hF b))
+      hF hF0 (t := fun r => ρ r ^ 2) (L := L)
+      (by
+        filter_upwards [hparC] with r hC
+        have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
+        refine ⟨by have := hρ r; positivity, by linarith [hC.1], ?_, hC.2.2.2.2.2⟩
+        nlinarith [hC.2.2.2.2.2, sq_nonneg (L r)])
+      hLt hτ)
+  -- Slutsky with the negligible terms
+  have h7b := tendstoInMeasure_sum_version_sub_mainSum526 hd hΛ hw hβ0 hβ1 hc hP W hW hVm hV hVb
+    hVq hη hηγ hFm hF1 hF hρ hpar ht₁ hparC hLt hparF hL
+  refine tendstoInDistribution_of_tendstoInMeasure_sub _ id hYlim ?_ fun r => ?_
+  · refine h7b.congr' ?_ (ae_of_all _ fun _ => rfl)
+    filter_upwards [hYe] with r hr
+    refine ae_of_all _ fun a => ?_
+    simp only [Pi.sub_apply, hr]
+  · refine (Finset.measurable_sum _ fun b _ => measurable_weightedFluct526
+      (hVm.comp (measurable_fst.prodMk (measurable_snd.prodMk measurable_const))) (hFm b)
+        r).aemeasurable
+
+end GaussianVector
+
+
+section Parameters
+
+/-- `C r^a ≤ r^b` for large `r` when `a < b`. -/
+theorem eventually_const_mul_rpow_le_526 {a b : ℝ} (hab : a < b) (C : ℝ) :
+    ∀ᶠ r : ℝ in atTop, C * r ^ a ≤ r ^ b := by
+  filter_upwards [(tendsto_rpow_atTop (sub_pos.2 hab)).eventually_ge_atTop C,
+    eventually_gt_atTop 0] with r hC hr
+  have e : r ^ b = r ^ (b - a) * r ^ a := by rw [← Real.rpow_add hr]; ring_nf
+  rw [e]
+  exact mul_le_mul_of_nonneg_right hC (Real.rpow_nonneg hr.le a)
+
+/-- The trimming width at `t₁ = r^e`: `2 w ≤ 8 r^{e(1+δ)}`, `r^e + 2w ≤ 9 r^{e(1+δ)}`,
+`2 t₁^{1+δ} ≤ 9 r^{e(1+δ)}` and `w ≥ 0`, for `r ≥ 1`. -/
+theorem trimWidth_rpow_le_526 {e δ r : ℝ} (he : 0 < e) (hδ : 0 < δ) (hr : 1 ≤ r) :
+    2 * trimWidth δ (r ^ e) ≤ 8 * r ^ (e * (1 + δ)) ∧
+      r ^ e + 2 * trimWidth δ (r ^ e) ≤ 9 * r ^ (e * (1 + δ)) ∧
+      2 * localizationOuterRadius δ (r ^ e) ≤ 9 * r ^ (e * (1 + δ)) ∧
+      0 ≤ trimWidth δ (r ^ e) := by
+  have hX1 : 1 ≤ r ^ (e * (1 + δ)) := Real.one_le_rpow hr (by positivity)
+  have hX : localizationOuterRadius δ (r ^ e) = r ^ (e * (1 + δ)) := by
+    rw [localizationOuterRadius, ← Real.rpow_mul (by linarith)]
+  have heX : r ^ e ≤ r ^ (e * (1 + δ)) :=
+    Real.rpow_le_rpow_of_exponent_le hr (by nlinarith)
+  simp only [trimWidth, hX]
+  refine ⟨by linarith, by linarith, by linarith, by linarith⟩
+
+/-- The algebra of `ρ² = C² - B²` with `(2d + 2) A ≤ C` and `2B ≤ C`:
+`d A² ≤ ρ²`, `A² ≤ ρ²`, `C ≤ 2ρ` and `ρ² ≤ C²`. -/
+theorem sq_bounds_526 {A B C ρ D : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) (hρ : 0 < ρ)
+    (hD : 0 ≤ D) (h3 : (2 * D + 2) * A ≤ C) (h4 : 2 * B ≤ C) (hρ2 : ρ ^ 2 = C ^ 2 - B ^ 2) :
+    D * A ^ 2 ≤ ρ ^ 2 ∧ A ^ 2 ≤ ρ ^ 2 ∧ C ≤ 2 * ρ ∧ ρ ^ 2 ≤ C ^ 2 := by
+  have hAC : ((2 * D + 2) * A) ^ 2 ≤ C ^ 2 := pow_le_pow_left₀ (by positivity) h3 2
+  have hBC : (2 * B) ^ 2 ≤ C ^ 2 := pow_le_pow_left₀ (by positivity) h4 2
+  have hdA : D * A ^ 2 ≤ C ^ 2 / 4 := by nlinarith [sq_nonneg A]
+  have hA4 : 4 * A ^ 2 ≤ C ^ 2 := by
+    have : 4 * A ^ 2 ≤ ((2 * D + 2) * A) ^ 2 := by
+      nlinarith [sq_nonneg A, mul_nonneg hD (sq_nonneg A)]
+    linarith
+  rw [hρ2]
+  refine ⟨by nlinarith, by nlinarith, ?_, by nlinarith⟩
+  have h2 : C ^ 2 ≤ (2 * ρ) ^ 2 := by rw [mul_pow, hρ2]; nlinarith
+  exact (pow_le_pow_iff_left₀ hC.le (by positivity) two_ne_zero).1 h2
+
+/-- `ρ² / r² → 0⁺` when `ρ > 0` and eventually `ρ² ≤ r^{2η}`, `η < 1`. -/
+theorem tendsto_sq_div_sq_526 {ρ : ℝ → ℝ} {η : ℝ} (hη1 : η < 1) (hρ : ∀ r, 0 < ρ r)
+    (hb : ∀ᶠ r in atTop, ρ r ^ 2 ≤ (r ^ η) ^ 2) :
+    Tendsto (fun r => ρ r ^ 2 / r ^ 2) atTop (𝓝[>] 0) := by
+  have h0 : Tendsto (fun r : ℝ => (r ^ (-(1 - η))) ^ 2) atTop (𝓝 0) := by
+    simpa using (tendsto_rpow_neg_atTop (sub_pos.2 hη1)).pow 2
+  have hτ0 : Tendsto (fun r : ℝ => ρ r ^ 2 / r ^ 2) atTop (𝓝 0) := by
+    refine squeeze_zero' (Eventually.of_forall fun r => div_nonneg (sq_nonneg (ρ r))
+      (sq_nonneg r)) ?_ h0
+    filter_upwards [hb, eventually_gt_atTop 0] with r hb hr0
+    rw [neg_sub, Real.rpow_sub_one hr0.ne', div_pow]
+    exact (div_le_div_iff_of_pos_right (pow_pos hr0 2)).2 hb
+  exact tendsto_nhdsWithin_iff.2 ⟨hτ0, (eventually_gt_atTop 0).mono fun r hr0 =>
+    div_pos (pow_pos (hρ r) 2) (pow_pos hr0 2)⟩
+
+/-- `r^κ / √(ρ²) → 0` when `κ < η` and eventually `r^η ≤ 2ρ`. -/
+theorem tendsto_rpow_div_sqrt_526 {ρ : ℝ → ℝ} {κ η : ℝ} (hκη : κ < η) (hρ : ∀ r, 0 < ρ r)
+    (hb : ∀ᶠ r in atTop, r ^ η ≤ 2 * ρ r) :
+    Tendsto (fun r => r ^ κ / Real.sqrt (ρ r ^ 2)) atTop (𝓝 0) := by
+  have h0 : Tendsto (fun r : ℝ => 2 * r ^ (-(η - κ))) atTop (𝓝 0) := by
+    simpa using (tendsto_rpow_neg_atTop (sub_pos.2 hκη)).const_mul 2
+  refine squeeze_zero' ((eventually_gt_atTop 0).mono fun r hr =>
+    div_nonneg (Real.rpow_nonneg hr.le _) (Real.sqrt_nonneg _)) ?_ h0
+  filter_upwards [hb, eventually_gt_atTop 0] with r hb hr0
+  have hC := Real.rpow_pos_of_pos hr0 η
+  have hA := Real.rpow_pos_of_pos hr0 κ
+  rw [Real.sqrt_sq (hρ r).le, div_le_iff₀ (hρ r), neg_sub, Real.rpow_sub hr0,
+    mul_div_assoc', div_mul_eq_mul_div, le_div_iff₀ hC]
+  nlinarith
+
+/-- The conditions of the main sum at `t₁ = r^e`, `L = r^κ`. -/
+theorem eventually_parM_526 (hd : 2 ≤ d) {e κ δ bb η₀ : ℝ} (he : 0 < e) (hδ : 0 < δ) (hκ1 : κ < 1)
+    (hκ : 0 < κ) (hebb : e ≤ κ * bb) (hη₀ : κ * η₀ ≤ e) (hη₀0 : 0 ≤ η₀)
+    (heκ : e * (1 + δ) < κ) :
+    ∀ᶠ r : ℝ in atTop, r ^ e ≤ (r ^ κ) ^ bb ∧ 1 ≤ r ^ κ - 2 * trimWidth δ (r ^ e) ∧
+      (r ^ κ - 2 * trimWidth δ (r ^ e)) ^ η₀ ≤ r ^ e ∧
+      r ^ e ≤ r ^ κ - 2 * trimWidth δ (r ^ e) ∧
+      9 * r ^ (-(d : ℝ) / 2) * polarCount d * (r ^ κ) ^ ((d : ℝ) / 2) ≤ 1 := by
+  have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  have hd0 : (0 : ℝ) < d := by linarith
+  filter_upwards [eventually_gt_atTop 1, eventually_const_mul_rpow_le_526 heκ 9,
+    eventually_const_mul_rpow_le_526 (a := κ * ((d : ℝ) / 2)) (b := (d : ℝ) / 2)
+      (by nlinarith) (9 * polarCount d)] with r h1 h5 h7
+  have hr0 : 0 < r := by linarith
+  obtain ⟨hw1, hw2, -, hw0⟩ := trimWidth_rpow_le_526 he hδ h1.le
+  have hX1 : 1 ≤ r ^ (e * (1 + δ)) := Real.one_le_rpow h1.le (by positivity)
+  have hB := Real.rpow_pos_of_pos hr0 e
+  have hsub : 0 ≤ r ^ κ - 2 * trimWidth δ (r ^ e) := by linarith
+  refine ⟨?_, by linarith, ?_, by linarith, ?_⟩
+  · rw [← Real.rpow_mul hr0.le]
+    exact Real.rpow_le_rpow_of_exponent_le h1.le hebb
+  · refine (Real.rpow_le_rpow (y := r ^ κ) hsub (by linarith) hη₀0).trans ?_
+    rw [← Real.rpow_mul hr0.le]
+    exact Real.rpow_le_rpow_of_exponent_le h1.le hη₀
+  · rw [← Real.rpow_mul hr0.le]
+    have e1 : r ^ (-(d : ℝ) / 2) * r ^ ((d : ℝ) / 2) = 1 := by
+      rw [← Real.rpow_add hr0]
+      ring_nf
+      exact Real.rpow_zero r
+    have hN := Real.rpow_pos_of_pos hr0 (-(d : ℝ) / 2)
+    calc 9 * r ^ (-(d : ℝ) / 2) * polarCount d * r ^ (κ * ((d : ℝ) / 2))
+        = r ^ (-(d : ℝ) / 2) * (9 * polarCount d * r ^ (κ * ((d : ℝ) / 2))) := by ring
+      _ ≤ r ^ (-(d : ℝ) / 2) * r ^ ((d : ℝ) / 2) := mul_le_mul_of_nonneg_left h7 hN.le
+      _ = 1 := e1
+
+/-- **The parameters of the proof of Theorem 5.26** (step 9 (c)): `t₁ = r^e`, `L = r^κ`,
+`ρ = √(r^{2η} - r^{2e})` (`t = ρ²`), for exponents with `eγ > d/2`, `e(1 + δ) < κβ`,
+`e ≤ κ b`, `κ η₀ ≤ e`, `κ < η < 1`, satisfy the conditions of the steps 3-5, of the cells
+(5.124), of the frames (5.125) and of the main sum. -/
+theorem exists_parameters_526 (hd : 2 ≤ d) {e κ η β bb δ γ η₀ : ℝ} (he : 0 < e) (hδ : 0 < δ)
+    (hκ : 0 < κ) (hκη : κ < η) (hη1 : η < 1) (heγ : (d : ℝ) / 2 < e * γ) (hβ1 : β < 1)
+    (heβ : e * (1 + δ) < κ * β) (hebb : e ≤ κ * bb) (hη₀ : κ * η₀ ≤ e) (hη₀0 : 0 ≤ η₀) :
+    ∃ t₁ ρ L : ℝ → ℝ, (∀ r, 0 < ρ r) ∧
+      (∀ᶠ r in atTop, 2 ≤ t₁ r ∧ t₁ r < r ^ η ∧ ρ r = Real.sqrt ((r ^ η) ^ 2 - t₁ r ^ 2)) ∧
+      Tendsto (fun r => r ^ ((d : ℝ) / 2) * t₁ r ^ (-γ)) atTop (𝓝 0) ∧
+      (∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ η₀ ≤ t₁ r ∧ t₁ r ≤ L r ∧
+        2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ (d : ℝ) * L r ^ 2 ≤ ρ r ^ 2) ∧
+      Tendsto (fun r => L r / Real.sqrt (ρ r ^ 2)) atTop (𝓝 0) ∧
+      (∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ (β * η₀) ≤ t₁ r ∧
+        t₁ r ≤ L r ^ (β / (1 + δ)) ∧ 2 * trimWidth δ (t₁ r) ≤ L r ^ β ∧
+        2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ L r ^ 2 ≤ 4 * ρ r ^ 2) ∧
+      (∀ᶠ r in atTop, t₁ r ≤ L r ^ bb ∧ 1 ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+        (L r - 2 * trimWidth δ (t₁ r)) ^ η₀ ≤ t₁ r ∧ t₁ r ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+        9 * r ^ (-(d : ℝ) / 2) * polarCount d * L r ^ ((d : ℝ) / 2) ≤ 1) ∧
+      Tendsto L atTop atTop ∧ Tendsto (fun r => ρ r ^ 2 / r ^ 2) atTop (𝓝[>] 0) := by
+  have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  have hβκ : κ * β < κ := by nlinarith
+  have heκ : e * (1 + δ) < κ := heβ.trans hβκ
+  have heη : e < η := by nlinarith
+  have hκ1 : κ < 1 := hκη.trans hη1
+  obtain ⟨ρ, hρdef⟩ : ∃ ρ : ℝ → ℝ, ρ = fun r => if 0 < (r ^ η) ^ 2 - (r ^ e) ^ 2 then
+    Real.sqrt ((r ^ η) ^ 2 - (r ^ e) ^ 2) else 1 := ⟨_, rfl⟩
+  have hρ : ∀ r, 0 < ρ r := fun r => by
+    simp only [hρdef]
+    split_ifs with h
+    · exact Real.sqrt_pos.2 h
+    · exact one_pos
+  -- the eventual inequalities
+  have hev : ∀ᶠ r : ℝ in atTop, 1 < r ∧ 2 ≤ r ^ e ∧ (2 * d + 2) * r ^ κ ≤ r ^ η ∧
+      2 * r ^ e ≤ r ^ η ∧ 9 * r ^ (e * (1 + δ)) ≤ r ^ κ ∧
+      9 * r ^ (e * (1 + δ)) ≤ r ^ (κ * β) := by
+    filter_upwards [eventually_gt_atTop 1, (tendsto_rpow_atTop he).eventually_ge_atTop 2,
+      eventually_const_mul_rpow_le_526 hκη (2 * d + 2), eventually_const_mul_rpow_le_526 heη 2,
+      eventually_const_mul_rpow_le_526 heκ 9, eventually_const_mul_rpow_le_526 heβ 9]
+      with r h1 h2 h3 h4 h5 h6
+    exact ⟨h1, h2, h3, h4, h5, h6⟩
+  have hρe : ∀ᶠ r : ℝ in atTop, ρ r = Real.sqrt ((r ^ η) ^ 2 - (r ^ e) ^ 2) ∧
+      ρ r ^ 2 = (r ^ η) ^ 2 - (r ^ e) ^ 2 := by
+    filter_upwards [hev] with r h
+    have hr0 : 0 < r := by linarith [h.1]
+    have hlt : r ^ e < r ^ η := Real.rpow_lt_rpow_of_exponent_lt h.1 heη
+    have hpos : 0 < (r ^ η) ^ 2 - (r ^ e) ^ 2 := by
+      have := Real.rpow_pos_of_pos hr0 e
+      nlinarith
+    have h1 : ρ r = Real.sqrt ((r ^ η) ^ 2 - (r ^ e) ^ 2) := by
+      simp only [hρdef, hpos, ↓reduceIte]
+    exact ⟨h1, by rw [h1, Real.sq_sqrt hpos.le]⟩
+  have hρb : ∀ᶠ r : ℝ in atTop, (d : ℝ) * (r ^ κ) ^ 2 ≤ ρ r ^ 2 ∧ (r ^ κ) ^ 2 ≤ ρ r ^ 2 ∧
+      r ^ η ≤ 2 * ρ r ∧ ρ r ^ 2 ≤ (r ^ η) ^ 2 := by
+    filter_upwards [hev, hρe] with r h hρr
+    have hr0 : 0 < r := by linarith [h.1]
+    exact sq_bounds_526 (Real.rpow_pos_of_pos hr0 κ) (Real.rpow_pos_of_pos hr0 e)
+      (Real.rpow_pos_of_pos hr0 η) (hρ r) hd0 h.2.2.1 h.2.2.2.1 hρr.2
+  refine ⟨fun r => r ^ e, ρ, fun r => r ^ κ, hρ, ?_, ?_, ?_,
+    tendsto_rpow_div_sqrt_526 hκη hρ (hρb.mono fun r h => h.2.2.1), ?_,
+    eventually_parM_526 hd he hδ hκ1 hκ hebb hη₀ hη₀0 heκ, tendsto_rpow_atTop hκ,
+    tendsto_sq_div_sq_526 hη1 hρ (hρb.mono fun r h => h.2.2.2)⟩
+  · filter_upwards [hev, hρe] with r h hρr
+    exact ⟨h.2.1, Real.rpow_lt_rpow_of_exponent_lt h.1 heη, hρr.1⟩
+  · exact (tendsto_rpow_half_mul_rpow_neg_526 heγ 1).congr fun r => by rw [one_mul]
+  · filter_upwards [hev, hρb] with r h hb
+    have hr0 : 0 < r := by linarith [h.1]
+    refine ⟨Real.one_le_rpow h.1.le hκ.le, h.2.1, ?_, ?_, ?_, hb.1⟩
+    · rw [← Real.rpow_mul hr0.le]
+      exact Real.rpow_le_rpow_of_exponent_le h.1.le hη₀
+    · exact Real.rpow_le_rpow_of_exponent_le h.1.le (by nlinarith)
+    · exact (trimWidth_rpow_le_526 he hδ h.1.le).2.2.1.trans h.2.2.2.2.1
+  · filter_upwards [hev, hρb] with r h hb
+    have hr0 : 0 < r := by linarith [h.1]
+    have hw := trimWidth_rpow_le_526 he hδ h.1.le
+    have hX1 : 1 ≤ r ^ (e * (1 + δ)) := Real.one_le_rpow h.1.le (by positivity)
+    refine ⟨Real.one_le_rpow h.1.le hκ.le, h.2.1, ?_, ?_, ?_, hw.2.2.1.trans h.2.2.2.2.1,
+      by nlinarith [hb.2.1, sq_nonneg (ρ r)]⟩
+    · rw [← Real.rpow_mul hr0.le]
+      refine Real.rpow_le_rpow_of_exponent_le h.1.le ?_
+      have : β * η₀ ≤ η₀ := mul_le_of_le_one_left hη₀0 hβ1.le
+      nlinarith
+    · rw [← Real.rpow_mul hr0.le]
+      refine Real.rpow_le_rpow_of_exponent_le h.1.le ?_
+      rw [mul_div_assoc', le_div_iff₀ (by linarith)]
+      linarith
+    · rw [← Real.rpow_mul hr0.le]
+      linarith [hw.1, h.2.2.2.2.2]
+
+end Parameters
+
+
+
+section General7d
+
+variable {Ω Ω' Ω'' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] [MeasurableSpace Ω'']
+  {P : Measure Ω} [IsProbabilityMeasure P] {μ' : Measure Ω'} [IsProbabilityMeasure μ']
+  {μ'' : Measure Ω''} [IsProbabilityMeasure μ'']
+
+/-- Convergence in law depends on the limit only through its law. -/
+theorem tendstoInDistribution_congr_limit_526 {X : ℝ → Ω → ℝ} {Z : Ω' → ℝ} {Z' : Ω'' → ℝ}
+    (h : TendstoInDistribution X atTop Z (fun _ => P) μ') (hZ' : AEMeasurable Z' μ'')
+    (he : μ'.map Z = μ''.map Z') : TendstoInDistribution X atTop Z' (fun _ => P) μ'' := by
+  refine ⟨h.forall_aemeasurable, hZ', ?_⟩
+  have e : (⟨μ''.map Z', inferInstance⟩ : ProbabilityMeasure ℝ) =
+      ⟨μ'.map Z, inferInstance⟩ := Subtype.ext he.symm
+  rw [e]
+  exact h.tendsto
+
+/-- A family vanishing identically converges in law to `N(0, 0)`. -/
+theorem tendstoInDistribution_zero_526 :
+    TendstoInDistribution (fun (_ : ℝ) (_ : Ω) => (0 : ℝ)) atTop id (fun _ => P)
+      (gaussianReal 0 0) := by
+  refine ⟨fun _ => aemeasurable_const, aemeasurable_id, ?_⟩
+  have e : (⟨P.map fun _ => (0 : ℝ), inferInstance⟩ :
+      ProbabilityMeasure ℝ) = ⟨(gaussianReal 0 0).map id,
+        inferInstance⟩ := Subtype.ext (by
+    simp only [Measure.map_const, measure_univ, one_smul, Measure.map_id, gaussianReal_zero_var])
+  exact tendsto_const_nhds.congr fun _ => e.symm
+
+end General7d
+
+section BoundedWeight
+
+variable {Λ δ γ α σ θ C₀ : ℝ}
+
+/-- The weighted fluctuation is linear in the weight: `fluct(H, c f) = c fluct(H, f)`. -/
+theorem weightedFluct526_const_mul {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    (H : Ω → Vec d → ℝ) (r c : ℝ) (f : Vec d → ℝ) (a : Ω) :
+    weightedFluct526 P H r (fun x => c * f x) a = c * weightedFluct526 P H r f a := by
+  unfold weightedFluct526
+  simp only [mul_assoc, integral_const_mul]
+  ring
+
+/-- **Steps 1-11 for a bounded vector weight** (any bound `|F_b| ≤ C`): the sum
+`Σ_b r^{d/2} ∫ F_b(x) (J_b(rx) - E J_b(rx)) dx` converges in law to
+`N(0, Σ_{b,b'} E_μ[Q_b Q_{b'}] ∫ F_b F_{b'})`: by scaling from `|F_b| ≤ 1`
+(`tendstoInDistribution_sum_version_526`), and for `∫ |F_b| = 0` for every `b` the sum vanishes. -/
+theorem tendstoInDistribution_sum_version_bdd_526 {s η₀ bb β C' : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η₀) (hb : η₀ ≤ bb) (hb1 : bb < 1) (hbβ : bb * (1 + δ) ≤ β)
+    (hβ1 : β < 1) (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {V : CoefficientField d Λ → HeatObservationIndex d → ℝ}
+    (hVm : Measurable (Function.uncurry V))
+    (hV : ∀ᵐ a ∂P, ∀ i, V a i = J1Heat a i.1 i.2.1 i.2.2.1 i.2.2.2)
+    (hVb : ∀ a x t, 0 < t → ∀ p q, 0 ≤ V a (x, t, p, q) ∧
+      V a (x, t, p, q) ≤ Λ * euclideanSq p + euclideanSq q)
+    (hVq : ∀ a x t, 0 < t → ∀ p q, V a (x, t, p, q) = quadFormValue (polarMatrix fun k =>
+      V a (x, t, pairFst (polarPoint k), pairSnd (polarPoint k))) p q)
+    {η₁ : ℝ} (hη₁ : η₁ < 1) (μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ))
+    (hμG : IsGaussianQuadraticForm μ) (hμ : IsJ1QuadraticLimit P η₁ μ)
+    {η : ℝ} (hη : 0 < η) (hηγ : (d : ℝ) / 2 < η * γ)
+    {F : Fin (polarCount d) → Vec d → ℝ} (hFm : ∀ b, Measurable (F b)) {C : ℝ}
+    (hFC : ∀ b x, |F b x| ≤ C) (hF : ∀ b, Integrable (F b))
+    {t₁ ρ L : ℝ → ℝ} (hρ : ∀ r, 0 < ρ r)
+    (hpar : ∀ᶠ r in atTop, 2 ≤ t₁ r ∧ t₁ r < r ^ η ∧
+      ρ r = Real.sqrt ((r ^ η) ^ 2 - t₁ r ^ 2))
+    (ht₁ : Tendsto (fun r => r ^ ((d : ℝ) / 2) * t₁ r ^ (-γ)) atTop (𝓝 0))
+    (hparC : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ η₀ ≤ t₁ r ∧ t₁ r ≤ L r ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ (d : ℝ) * L r ^ 2 ≤ ρ r ^ 2)
+    (hLt : Tendsto (fun r => L r / Real.sqrt (ρ r ^ 2)) atTop (𝓝 0))
+    (hparF : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ (β * η₀) ≤ t₁ r ∧
+      t₁ r ≤ L r ^ (β / (1 + δ)) ∧ 2 * trimWidth δ (t₁ r) ≤ L r ^ β ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ L r ^ 2 ≤ 4 * ρ r ^ 2)
+    (hparM : ∀ᶠ r in atTop, t₁ r ≤ L r ^ bb ∧ 1 ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+      (L r - 2 * trimWidth δ (t₁ r)) ^ η₀ ≤ t₁ r ∧ t₁ r ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+      9 * r ^ (-(d : ℝ) / 2) * polarCount d * L r ^ ((d : ℝ) / 2) ≤ 1)
+    (hL : Tendsto L atTop atTop) (hτ : Tendsto (fun r => ρ r ^ 2 / r ^ 2) atTop (𝓝[>] 0)) :
+    TendstoInDistribution (fun r a => ∑ b, weightedFluct526 P (fun a z => V a (z, r ^ η,
+        pairFst (polarPoint b), pairSnd (polarPoint b))) r (F b) a) atTop id (fun _ => P)
+      (gaussianReal 0 (∑ b, ∑ b', polarMoment526 μ b b' * ∫ x, F b x * F b' x).toNNReal) := by
+  by_cases h0 : ∀ b, ∫ x, |F b x| = 0
+  · have hae : ∀ b, F b =ᵐ[volume] 0 := fun b => by
+      filter_upwards [(integral_eq_zero_iff_of_nonneg (fun x => abs_nonneg (F b x))
+        (hF b).abs).1 (h0 b)] with x hx
+      simpa using hx
+    have hX : (fun r a => ∑ b, weightedFluct526 P (fun a z => V a (z, r ^ η,
+        pairFst (polarPoint b), pairSnd (polarPoint b))) r (F b) a) = fun _ _ => 0 :=
+      funext fun r => funext fun a => Finset.sum_eq_zero fun b _ =>
+        weightedFluct526_eq_zero_of_integral_abs (hF b) (h0 b) _ r a
+    have hv : ∑ b, ∑ b', polarMoment526 μ b b' * ∫ x, F b x * F b' x = 0 :=
+      Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun b' _ => by
+        rw [integral_eq_zero_of_ae ((hae b).mono fun x hx => by simp [hx]), mul_zero]
+    rw [hX, hv, Real.toNNReal_zero]
+    exact tendstoInDistribution_zero_526
+  push Not at h0
+  obtain ⟨b₀, hb₀⟩ := h0
+  have hF0 : 0 < ∫ x, |F b₀ x| :=
+    lt_of_le_of_ne (integral_nonneg fun x => abs_nonneg _) (Ne.symm hb₀)
+  set K : ℝ := max C 1 with hKdef
+  have hK : 0 < K := lt_of_lt_of_le one_pos (le_max_right _ _)
+  set G : Fin (polarCount d) → Vec d → ℝ := fun b x => K⁻¹ * F b x with hGdef
+  have hG1 : ∀ b x, |G b x| ≤ 1 := fun b x => by
+    simp only [hGdef, abs_mul, abs_of_pos (inv_pos.2 hK), inv_mul_le_iff₀ hK, mul_one]
+    exact (hFC b x).trans (le_max_left _ _)
+  have hG0 : 0 < ∫ x, |G b₀ x| := by
+    simp only [hGdef, abs_mul, abs_of_pos (inv_pos.2 hK), integral_const_mul]
+    exact mul_pos (inv_pos.2 hK) hF0
+  have h := tendstoInDistribution_sum_version_526 hd hΛ hw hb hb1 hbβ hβ1 hc hP W hW hVm hV hVb
+    hVq hη₁ μ hμG hμ hη hηγ (F := G) (fun b => (hFm b).const_mul _) hG1
+    (fun b => (hF b).const_mul _) hG0 hρ hpar ht₁ hparC hLt hparF hparM hL hτ
+  have hK' := h.continuous_comp (continuous_const_mul K)
+  have hX : (fun r => (fun x => K * x) ∘ fun a => ∑ b, weightedFluct526 P (fun a z =>
+      V a (z, r ^ η, pairFst (polarPoint b), pairSnd (polarPoint b))) r (G b) a) =
+      fun r a => ∑ b, weightedFluct526 P (fun a z => V a (z, r ^ η,
+        pairFst (polarPoint b), pairSnd (polarPoint b))) r (F b) a := by
+    funext r a
+    simp only [Function.comp_apply, hGdef, weightedFluct526_const_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun b _ => by field_simp
+  rw [hX] at hK'
+  refine tendstoInDistribution_congr_limit_526 hK' aemeasurable_id ?_
+  rw [Measure.map_id, show ((fun x => K * x) ∘ id : ℝ → ℝ) = (K * ·) from rfl,
+    gaussianReal_map_const_mul, mul_zero]
+  congr 1
+  ext
+  have hv : ∑ b, ∑ b', polarMoment526 μ b b' * ∫ x, G b x * G b' x =
+      (K ^ 2)⁻¹ * ∑ b, ∑ b', polarMoment526 μ b b' * ∫ x, F b x * F b' x := by
+    simp only [Finset.mul_sum, hGdef]
+    refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun b' _ => ?_
+    rw [← integral_const_mul, ← integral_const_mul, ← integral_const_mul]
+    congr 1
+    funext x
+    field_simp
+  simp only [NNReal.coe_mul, NNReal.coe_mk, Real.coe_toNNReal', hv]
+  rw [mul_max_of_nonneg _ _ (sq_nonneg K), mul_zero, ← mul_assoc,
+    mul_inv_cancel₀ (by positivity), one_mul]
+
+end BoundedWeight
+
+
+section WhiteNoiseMatch
+
+open scoped InnerProductSpace RealInnerProductSpace
+
+/-- Convergence in law is unchanged by changing the variables for small `r`. -/
+theorem tendstoInDistribution_congr_eventually_526 {E Ω : Type*} [TopologicalSpace E]
+    [MeasurableSpace E] [OpensMeasurableSpace E] [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {Ω' : Type*} [MeasurableSpace Ω'] {μ' : Measure Ω'}
+    [IsProbabilityMeasure μ'] {X Y : ℝ → Ω → E} {Z : Ω' → E}
+    (h : TendstoInDistribution X atTop Z (fun _ => P) μ') (hY : ∀ r, AEMeasurable (Y r) P)
+    (he : ∀ᶠ r in atTop, X r = Y r) : TendstoInDistribution Y atTop Z (fun _ => P) μ' := by
+  refine ⟨hY, h.aemeasurable_limit, h.tendsto.congr' ?_⟩
+  filter_upwards [he] with r hr
+  exact Subtype.ext (congrArg (fun g => P.map g) hr)
+
+/-- `E[Q(p, q) Q(p', q')] = Σ_{b,b'} c_b(p, q) c_{b'}(p', q') E[Q_b Q_{b'}]` (polarization,
+`polarCombo_polarCoeff`). -/
+theorem integral_quadFormValue_mul_eq_526 {μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ)}
+    (hμ : IsGaussianQuadraticForm μ) (p q p' q' : Vec d) :
+    ∫ M, quadFormValue M p q * quadFormValue M p' q'
+      ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) =
+      ∑ b, ∑ b', polarCoeff p q b * polarCoeff p' q' b' * polarMoment526 μ b b' := by
+  have hint : ∀ b b' : Fin (polarCount d), Integrable (fun M : Fin (d + d) → Fin (d + d) → ℝ =>
+      quadFormValue M (pairFst (polarPoint b)) (pairSnd (polarPoint b)) *
+        quadFormValue M (pairFst (polarPoint b')) (pairSnd (polarPoint b')))
+      (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := fun b b' =>
+    (memLp_quadFormValue_526 hμ _ _).integrable_mul (memLp_quadFormValue_526 hμ _ _)
+  have h : ∀ M, quadFormValue M p q * quadFormValue M p' q' = ∑ b, ∑ b',
+      polarCoeff p q b * polarCoeff p' q' b' *
+        (quadFormValue M (pairFst (polarPoint b)) (pairSnd (polarPoint b)) *
+          quadFormValue M (pairFst (polarPoint b')) (pairSnd (polarPoint b'))) := fun M => by
+    rw [← polarCombo_polarCoeff M p q, ← polarCombo_polarCoeff M p' q', polarCombo, polarCombo,
+      Finset.sum_mul_sum]
+    exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun b' _ => by ring
+  simp_rw [h]
+  rw [integral_finsetSum _ fun b _ => integrable_finsetSum _ fun b' _ => (hint b b').const_mul _]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [integral_finsetSum _ fun b' _ => (hint b b').const_mul _]
+  simp_rw [integral_const_mul]
+  rfl
+
+/-- **The variance of the limit** (step 11 against (5.76)): for `g_k = f_k` a.e., the variance
+`Σ_{k,l} t_k t_l ∫ ⟪f_k ⊗ c(p_k, q_k), K (f_l ⊗ c(p_l, q_l))⟫` of `Σ_k t_k ∫ f_k W(·, p_k, q_k)`
+is `Σ_{b,b'} E_μ[Q_b Q_{b'}] ∫ F_b F_{b'}` with the vector weight
+`F_b = Σ_k t_k c_b(p_k, q_k) g_k`. -/
+theorem sum_integral_inner_quadNoiseTest_eq_526
+    {μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ)} (hμ : IsGaussianQuadraticForm μ)
+    {κ : Type*} [Fintype κ] (t : κ → ℝ) (f : κ → Lp ℝ 2 (volume : Measure (Vec d)))
+    (g : κ → Vec d → ℝ) (hfg : ∀ k, (f k : Vec d → ℝ) =ᵐ[volume] g k) (p q : κ → Vec d) :
+    ∑ k, ∑ l, t k * t l * ∫ x, ⟪quadNoiseTest (f k) (p k) (q k) x,
+        Matrix.toEuclideanLin (quadFormCovariance μ) (quadNoiseTest (f l) (p l) (q l) x)⟫ =
+      ∑ b, ∑ b', polarMoment526 μ b b' * ∫ x, (∑ k, t k * polarCoeff (p k) (q k) b * g k x) *
+        (∑ l, t l * polarCoeff (p l) (q l) b' * g l x) := by
+  have hg2 : ∀ k, MemLp (g k) 2 volume := fun k => (Lp.memLp (f k)).ae_eq (hfg k)
+  have hI : ∀ k l, ∫ x, f k x * f l x = ∫ x, g k x * g l x := fun k l =>
+    integral_congr_ae (by filter_upwards [hfg k, hfg l] with x h1 h2; rw [h1, h2])
+  have hint : ∀ k l, Integrable fun x => g k x * g l x := fun k l =>
+    (hg2 k).integrable_mul (hg2 l)
+  set T : κ → κ → Fin (polarCount d) → Fin (polarCount d) → ℝ := fun k l b b' =>
+    t k * polarCoeff (p k) (q k) b * (t l * polarCoeff (p l) (q l) b') *
+      (∫ x, g k x * g l x) * polarMoment526 μ b b' with hTdef
+  calc _ = ∑ k, ∑ l, ∑ b, ∑ b', T k l b b' := by
+        refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+        rw [integral_inner_quadNoiseTest, inner_quadCoeff_quadFormCovariance hμ,
+          integral_quadFormValue_mul_eq_526 hμ, hI]
+        simp only [Finset.mul_sum, hTdef]
+        refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun b' _ => ?_
+        ring
+    _ = ∑ k, ∑ b, ∑ l, ∑ b', T k l b b' :=
+        Finset.sum_congr rfl fun k _ => Finset.sum_comm
+    _ = ∑ k, ∑ b, ∑ b', ∑ l, T k l b b' :=
+        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun b _ => Finset.sum_comm
+    _ = ∑ b, ∑ k, ∑ b', ∑ l, T k l b b' := Finset.sum_comm
+    _ = ∑ b, ∑ b', ∑ k, ∑ l, T k l b b' :=
+        Finset.sum_congr rfl fun b _ => Finset.sum_comm
+    _ = _ := by
+        refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun b' _ => ?_
+        have e : ∀ x, (∑ k, t k * polarCoeff (p k) (q k) b * g k x) *
+            (∑ l, t l * polarCoeff (p l) (q l) b' * g l x) = ∑ k, ∑ l,
+              t k * polarCoeff (p k) (q k) b * (t l * polarCoeff (p l) (q l) b') *
+                (g k x * g l x) := fun x => by
+          rw [Finset.sum_mul_sum]
+          exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+        simp_rw [e]
+        rw [integral_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ =>
+          (hint k l).const_mul _, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [integral_finsetSum _ fun l _ => (hint k l).const_mul _, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun l _ => ?_
+        rw [integral_const_mul]
+        simp only [hTdef]
+        ring
+
+variable {Λ δ γ α σ θ C₀ : ℝ}
+
+/-- **(5.77) for the version** (steps 2-11, with the white noise): for bounded measurable
+integrable `g_k = f_k` a.e., the weighted fluctuations of `V(·, r^η, p_k, q_k)` converge jointly
+in law to `(∫ f_k W(·, p_k, q_k))_k`: step 2 (`tendstoInDistribution_of_entryWeights_526`, the
+fields are quadratic forms by `hVq`), each vector weight by
+`tendstoInDistribution_sum_version_bdd_526`, and the variance of the white noise by
+`sum_integral_inner_quadNoiseTest_eq_526`. -/
+theorem tendstoInDistribution_version_whiteNoise_526 {s η₀ bb β C' : ℝ} (hd : 2 ≤ d)
+    (hΛ : 1 < Λ) (hw : BlockWindow d s δ γ η₀) (hb : η₀ ≤ bb) (hb1 : bb < 1)
+    (hbβ : bb * (1 + δ) ≤ β) (hβ1 : β < 1) (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {V : CoefficientField d Λ → HeatObservationIndex d → ℝ}
+    (hVm : Measurable (Function.uncurry V))
+    (hV : ∀ᵐ a ∂P, ∀ i, V a i = J1Heat a i.1 i.2.1 i.2.2.1 i.2.2.2)
+    (hVb : ∀ a x t, 0 < t → ∀ p q, 0 ≤ V a (x, t, p, q) ∧
+      V a (x, t, p, q) ≤ Λ * euclideanSq p + euclideanSq q)
+    (hVq : ∀ a x t, 0 < t → ∀ p q, V a (x, t, p, q) = quadFormValue (polarMatrix fun k =>
+      V a (x, t, pairFst (polarPoint k), pairSnd (polarPoint k))) p q)
+    {η₁ : ℝ} (hη₁ : η₁ < 1) (μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ))
+    (hμG : IsGaussianQuadraticForm μ) (hμ : IsJ1QuadraticLimit P η₁ μ)
+    {Ω : Type*} [MeasurableSpace Ω] (Pw : Measure Ω) [IsProbabilityMeasure Pw]
+    (Wn : Lp (EuclideanSpace ℝ (Fin ((d + d) * (d + d)))) 2 (volume : Measure (Vec d)) → Ω → ℝ)
+    (hWn : WhiteNoise.IsVectorWhiteNoise d ((d + d) * (d + d)) Pw (quadFormCovariance μ) Wn)
+    {η : ℝ} (hη : 0 < η) (hηγ : (d : ℝ) / 2 < η * γ)
+    {κ : Type*} [Fintype κ] (f : κ → Lp ℝ 2 (volume : Measure (Vec d))) (g : κ → Vec d → ℝ)
+    (hgm : ∀ k, Measurable (g k)) {B : ℝ} (hgB : ∀ k x, |g k x| ≤ B)
+    (hg : ∀ k, Integrable (g k)) (hfg : ∀ k, (f k : Vec d → ℝ) =ᵐ[volume] g k)
+    (pf qf : κ → Vec d)
+    {t₁ ρ L : ℝ → ℝ} (hρ : ∀ r, 0 < ρ r)
+    (hpar : ∀ᶠ r in atTop, 2 ≤ t₁ r ∧ t₁ r < r ^ η ∧
+      ρ r = Real.sqrt ((r ^ η) ^ 2 - t₁ r ^ 2))
+    (ht₁ : Tendsto (fun r => r ^ ((d : ℝ) / 2) * t₁ r ^ (-γ)) atTop (𝓝 0))
+    (hparC : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ η₀ ≤ t₁ r ∧ t₁ r ≤ L r ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ (d : ℝ) * L r ^ 2 ≤ ρ r ^ 2)
+    (hLt : Tendsto (fun r => L r / Real.sqrt (ρ r ^ 2)) atTop (𝓝 0))
+    (hparF : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ (β * η₀) ≤ t₁ r ∧
+      t₁ r ≤ L r ^ (β / (1 + δ)) ∧ 2 * trimWidth δ (t₁ r) ≤ L r ^ β ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ L r ^ 2 ≤ 4 * ρ r ^ 2)
+    (hparM : ∀ᶠ r in atTop, t₁ r ≤ L r ^ bb ∧ 1 ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+      (L r - 2 * trimWidth δ (t₁ r)) ^ η₀ ≤ t₁ r ∧ t₁ r ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+      9 * r ^ (-(d : ℝ) / 2) * polarCount d * L r ^ ((d : ℝ) / 2) ≤ 1)
+    (hL : Tendsto L atTop atTop) (hτ : Tendsto (fun r => ρ r ^ 2 / r ^ 2) atTop (𝓝[>] 0)) :
+    TendstoInDistribution (fun r a k => weightedFluct526 P (fun a z => V a (z, r ^ η, pf k, qf k))
+        r (g k) a) atTop (fun o k => Wn (quadNoiseTest (f k) (pf k) (qf k)) o) (fun _ => P) Pw := by
+  classical
+  set c : κ → Fin (polarCount d) → ℝ := fun k b => polarCoeff (pf k) (qf k) b with hcdef
+  set J : ℝ → Fin (polarCount d) → CoefficientField d Λ → Vec d → ℝ := fun r b a z =>
+    if 0 < r then V a (z, r ^ η, pairFst (polarPoint b), pairSnd (polarPoint b)) else 0
+    with hJdef
+  set M : ℝ := ∑ b : Fin (polarCount d), (Λ * euclideanSq (pairFst (polarPoint b)) +
+    euclideanSq (pairSnd (polarPoint b))) with hMdef
+  have hsq : ∀ v : Vec d, 0 ≤ euclideanSq v := euclideanSq_nonneg_of_vec
+  have hM0 : ∀ b : Fin (polarCount d), 0 ≤ Λ * euclideanSq (pairFst (polarPoint b)) +
+      euclideanSq (pairSnd (polarPoint b)) := fun b =>
+    add_nonneg (mul_nonneg (by linarith) (hsq _)) (hsq _)
+  have hJm : ∀ r b, Measurable fun p : CoefficientField d Λ × Vec d => J r b p.1 p.2 := by
+    intro r b
+    by_cases hr : 0 < r
+    · simp only [hJdef, hr, ↓reduceIte]
+      exact hVm.comp (measurable_fst.prodMk (measurable_snd.prodMk measurable_const))
+    · simp only [hJdef, hr, ↓reduceIte]
+      exact measurable_const
+  have hJ : ∀ r b a z, |J r b a z| ≤ M := by
+    intro r b a z
+    by_cases hr : 0 < r
+    · simp only [hJdef, hr, ↓reduceIte]
+      obtain ⟨h0, h1⟩ := hVb a z (r ^ η) (Real.rpow_pos_of_pos hr η) _ _
+      rw [abs_of_nonneg h0]
+      exact h1.trans (Finset.single_le_sum (fun b _ => hM0 b) (Finset.mem_univ b))
+    · simp only [hJdef, hr, ↓reduceIte, abs_zero]
+      exact Finset.sum_nonneg fun b _ => hM0 b
+  have hZ : AEMeasurable (fun o k => Wn (quadNoiseTest (f k) (pf k) (qf k)) o) Pw :=
+    (measurable_pi_iff.2 fun k => hWn.1 _).aemeasurable
+  -- step 2 with the fields `H_k = Σ_b c_{kb} J_b`
+  have h2 := tendstoInDistribution_of_entryWeights_526 (P := P) (P' := Pw) (J := J) (c := c)
+    (H := fun r k a z => ∑ b, c k b * J r b a z) hJm hJ (fun r k a z => rfl) hgm hg hZ
+    (fun t => ?_)
+  · refine tendstoInDistribution_congr_eventually_526 h2 (Y := fun r a k =>
+      weightedFluct526 P (fun a z => V a (z, r ^ η, pf k, qf k)) r (g k) a)
+      (fun r => (measurable_pi_iff.2 fun k =>
+      measurable_weightedFluct526 (hVm.comp (measurable_fst.prodMk
+        (measurable_snd.prodMk measurable_const))) (hgm k) r).aemeasurable) ?_
+    filter_upwards [eventually_gt_atTop 0] with r hr
+    funext a k
+    congr 1
+    funext a' z
+    simp only [hJdef, hr, ↓reduceIte, hcdef]
+    rw [sum_polarCoeff_mul, ← hVq a' z (r ^ η) (Real.rpow_pos_of_pos hr η)]
+  -- each vector weight
+  set F : Fin (polarCount d) → Vec d → ℝ := fun b x => ∑ k, t k * c k b * g k x with hFdef
+  have hFm : ∀ b, Measurable (F b) := fun b =>
+    Finset.measurable_sum _ fun k _ => (hgm k).const_mul _
+  have hF : ∀ b, Integrable (F b) := fun b =>
+    integrable_finsetSum _ fun k _ => (hg k).const_mul _
+  have hFC : ∀ b x, |F b x| ≤ ∑ b', ∑ k, |t k * c k b'| * B := fun b x => by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    refine le_trans ?_ (Finset.single_le_sum (f := fun b' => ∑ k, |t k * c k b'| * B)
+      (fun b' _ => Finset.sum_nonneg fun k _ => mul_nonneg (abs_nonneg _)
+        ((abs_nonneg _).trans (hgB k x))) (Finset.mem_univ b))
+    refine Finset.sum_le_sum fun k _ => ?_
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left (hgB k x) (abs_nonneg _)
+  have h1 := tendstoInDistribution_sum_version_bdd_526 hd hΛ hw hb hb1 hbβ hβ1 hc hP W hW hVm hV
+    hVb hVq hη₁ μ hμG hμ hη hηγ hFm hFC hF hρ hpar ht₁ hparC hLt hparF hparM hL hτ
+  have h1' := tendstoInDistribution_congr_eventually_526 h1 (Y := fun r a =>
+      ∑ b, weightedFluct526 P (J r b) r
+      (fun x => ∑ k, t k * c k b * g k x) a)
+    (fun r => (Finset.measurable_sum _ fun b _ => measurable_weightedFluct526 (hJm r b)
+      (hFm b) r).aemeasurable) (by
+    filter_upwards [eventually_gt_atTop 0] with r hr
+    funext a
+    refine Finset.sum_congr rfl fun b _ => ?_
+    congr 1
+    funext a' z
+    simp only [hJdef, hr, ↓reduceIte])
+  refine tendstoInDistribution_congr_limit_526 h1' ((Finset.measurable_sum _ fun k _ =>
+    (hWn.1 _).const_mul _).aemeasurable) ?_
+  rw [Measure.map_id, hWn.map_sum t]
+  congr 2
+  exact (sum_integral_inner_quadNoiseTest_eq_526 hμG t f g hfg pf qf).symm
+
+end WhiteNoiseMatch
 
 end QSH
