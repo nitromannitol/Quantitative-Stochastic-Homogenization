@@ -240,4 +240,120 @@ theorem integral_greenGrad_ae_eq_zero {a : CoefficientField d Λ} {P : ℝ → V
   have h := hasWeakGradient_ae_eq_of_isOpen isOpen_univ h1 (hasWeakGradient_const (d := d) 1)
   rwa [Measure.restrict_univ] at h
 
+/-! ## The `L²` bound of an integral of vector fields (Minkowski, by weighted Cauchy-Schwarz) -/
+
+open scoped ENNReal
+
+/-- Weighted Cauchy-Schwarz: `(∫ e)² ⩽ (∫ β) ∫ e²/β` for a weight `0 < β < ∞`. -/
+theorem lintegral_sq_le_mul_weighted {e β : Vec d → ℝ≥0∞} (he : AEMeasurable e)
+    (hβm : AEMeasurable β) (hβ0 : ∀ x, β x ≠ 0) (hβt : ∀ x, β x ≠ ⊤) :
+    (∫⁻ x, e x) ^ (2 : ℝ) ≤ (∫⁻ x, β x) * ∫⁻ x, e x ^ (2 : ℝ) / β x := by
+  have hs : ∀ x, β x ^ (1 / 2 : ℝ) ≠ 0 := fun x =>
+    (ENNReal.rpow_pos (pos_iff_ne_zero.2 (hβ0 x)) (hβt x)).ne'
+  have hst : ∀ x, β x ^ (1 / 2 : ℝ) ≠ ⊤ := fun x =>
+    ENNReal.rpow_ne_top_of_nonneg (by norm_num) (hβt x)
+  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq volume Real.HolderConjugate.two_two
+    (f := fun x => β x ^ (1 / 2 : ℝ)) (g := fun x => e x / β x ^ (1 / 2 : ℝ))
+    (hβm.pow_const _) (he.div (hβm.pow_const _))
+  have e1 : ∀ x, β x ^ (1 / 2 : ℝ) * (e x / β x ^ (1 / 2 : ℝ)) = e x := fun x =>
+    ENNReal.mul_div_cancel (hs x) (hst x)
+  have e2 : ∀ x, (β x ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = β x := fun x => by
+    rw [← ENNReal.rpow_mul]; norm_num
+  have e3 : ∀ x, (e x / β x ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = e x ^ (2 : ℝ) / β x := fun x => by
+    rw [ENNReal.div_rpow_of_nonneg _ _ (by norm_num), e2]
+  simp only [Pi.mul_apply, e1, e2, e3] at h
+  calc (∫⁻ x, e x) ^ (2 : ℝ)
+      ≤ ((∫⁻ x, β x) ^ (1 / 2 : ℝ) * (∫⁻ x, e x ^ (2 : ℝ) / β x) ^ (1 / 2 : ℝ)) ^ (2 : ℝ) :=
+        ENNReal.rpow_le_rpow h (by norm_num)
+    _ = (∫⁻ x, β x) * ∫⁻ x, e x ^ (2 : ℝ) / β x := by
+        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ← ENNReal.rpow_mul,
+          ← ENNReal.rpow_mul]
+        norm_num
+
+/-- `|v|² = Σ_i ‖v_i‖ₑ²`. -/
+theorem ofReal_euclideanSq_eq_sum (v : Vec d) :
+    ENNReal.ofReal (euclideanSq v) = ∑ i, ‖v i‖ₑ ^ (2 : ℝ) := by
+  rw [euclideanSq, dot, ENNReal.ofReal_sum_of_nonneg (fun i _ => mul_self_nonneg _)]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
+    Real.rpow_two, sq_abs, sq]
+
+/-- The pointwise step of `lintegral_euclideanSq_integral_le`:
+`|∫ F(x', y) dx'|² ⩽ (∫ β) ∫ |F(x', y)|²/β(x') dx'`. -/
+theorem ofReal_euclideanSq_integral_le {F : Vec d → Vec d → Vec d}
+    (hF : Measurable (fun p : Vec d × Vec d => F p.1 p.2)) {β : Vec d → ℝ≥0∞}
+    (hβm : Measurable β) (hβ0 : ∀ x, β x ≠ 0) (hβt : ∀ x, β x ≠ ⊤) (y : Vec d) :
+    ENNReal.ofReal (euclideanSq (fun i => ∫ x', F x' y i)) ≤
+      (∫⁻ x', β x') * ∫⁻ x', ENNReal.ofReal (euclideanSq (F x' y)) / β x' := by
+  have hmi : ∀ i, Measurable fun x' => F x' y i := fun i =>
+    (measurable_pi_apply i).comp (hF.comp (measurable_id.prodMk measurable_const))
+  have hmi' : ∀ i, Measurable fun x' => ‖F x' y i‖ₑ ^ (2 : ℝ) / β x' := fun i =>
+    ((hmi i).enorm.pow_const _).div hβm
+  have hsum : ∫⁻ x', ENNReal.ofReal (euclideanSq (F x' y)) / β x' =
+      ∑ i, ∫⁻ x', ‖F x' y i‖ₑ ^ (2 : ℝ) / β x' := by
+    rw [← lintegral_finsetSum _ fun i _ => hmi' i]
+    refine lintegral_congr fun x' => ?_
+    rw [ofReal_euclideanSq_eq_sum, div_eq_mul_inv, Finset.sum_mul]
+    simp only [div_eq_mul_inv]
+  rw [ofReal_euclideanSq_eq_sum, hsum, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => ?_
+  exact (ENNReal.rpow_le_rpow (enorm_integral_le_lintegral_enorm _) (by norm_num)).trans
+    (lintegral_sq_le_mul_weighted (hmi i).enorm.aemeasurable hβm.aemeasurable hβ0 hβt)
+
+theorem lintegral_lintegral_div_swap {F : Vec d → Vec d → Vec d}
+    (hF : Measurable (fun p : Vec d × Vec d => F p.1 p.2)) {β : Vec d → ℝ≥0∞}
+    (hβm : Measurable β) (B : Set (Vec d)) :
+    ∫⁻ y in B, ∫⁻ x', ENNReal.ofReal (euclideanSq (F x' y)) / β x' =
+      ∫⁻ x', ∫⁻ y in B, ENNReal.ofReal (euclideanSq (F x' y)) / β x' := by
+  have hG : Measurable fun p : Vec d × Vec d =>
+      ENNReal.ofReal (euclideanSq (F p.2 p.1)) / β p.2 :=
+    (ENNReal.measurable_ofReal.comp (continuous_euclideanSq.measurable.comp
+      (hF.comp measurable_swap))).div (hβm.comp measurable_snd)
+  exact lintegral_lintegral_swap hG.aemeasurable
+
+theorem lintegral_div_le_of_le {f : Vec d → ℝ≥0∞} {B : Set (Vec d)} {c v : ℝ≥0∞} (hc0 : c ≠ 0)
+    (hct : c ≠ ⊤) (h : ∫⁻ y in B, f y ≤ v * c ^ (2 : ℕ)) : ∫⁻ y in B, f y / c ≤ v * c := by
+  simp only [div_eq_mul_inv]
+  rw [lintegral_mul_const' _ _ (ENNReal.inv_ne_top.2 hc0)]
+  calc (∫⁻ y in B, f y) * c⁻¹ ≤ v * c ^ (2 : ℕ) * c⁻¹ := mul_le_mul_left h _
+    _ = v * c := by
+        rw [pow_two, ← mul_assoc, mul_assoc, ENNReal.mul_inv_cancel hc0 hct, mul_one]
+
+/-- The integrated form with a general weight `β`. -/
+theorem lintegral_euclideanSq_integral_le_weight {F : Vec d → Vec d → Vec d}
+    (hF : Measurable (fun p : Vec d × Vec d => F p.1 p.2)) {β : Vec d → ℝ≥0∞}
+    (hβm : Measurable β) (hβ0 : ∀ x, β x ≠ 0) (hβt : ∀ x, β x ≠ ⊤) {B : Set (Vec d)}
+    (h : ∀ x', ∫⁻ y in B, ENNReal.ofReal (euclideanSq (F x' y)) ≤ volume B * β x' ^ (2 : ℕ)) :
+    ∫⁻ y in B, ENNReal.ofReal (euclideanSq (fun i => ∫ x', F x' y i)) ≤
+      volume B * (∫⁻ x', β x') ^ (2 : ℝ) := by
+  have hL : Measurable fun y => ∫⁻ x', ENNReal.ofReal (euclideanSq (F x' y)) / β x' :=
+    Measurable.lintegral_prod_left' (f := fun p : Vec d × Vec d =>
+      ENNReal.ofReal (euclideanSq (F p.1 p.2)) / β p.1)
+      ((ENNReal.measurable_ofReal.comp (continuous_euclideanSq.measurable.comp hF)).div
+        (hβm.comp measurable_fst))
+  have h1 := lintegral_mono (μ := volume.restrict B)
+    fun y => ofReal_euclideanSq_integral_le hF hβm hβ0 hβt y
+  rw [lintegral_const_mul _ hL, lintegral_lintegral_div_swap hF hβm B] at h1
+  refine h1.trans ?_
+  have h2 : ∫⁻ x', ∫⁻ y in B, ENNReal.ofReal (euclideanSq (F x' y)) / β x' ≤
+      ∫⁻ x', volume B * β x' :=
+    lintegral_mono fun x' => lintegral_div_le_of_le (hβ0 x') (hβt x') (h x')
+  refine (mul_le_mul_right h2 _).trans_eq ?_
+  rw [lintegral_const_mul _ hβm, ENNReal.rpow_two]; ring
+
+/-- **Minkowski's inequality for the `L²(B)` norm of `∫ F(x', ·) dx'`** (the step
+`‖∇_y ∫ P̃_r dx'‖ ⩽ ∫ ‖∇_y(P̃_r − P)‖ dx'` of AKM.txt 21962-21970, FILLED GAP: the book bounds the
+integrand pointwise, (9.19) only in `L²` on balls): if `∫_B |F(x', ·)|² ⩽ |B| b(x')²` for every
+`x'`, then `∫_B |∫ F(x', ·) dx'|² ⩽ |B| (∫ b)²`. -/
+theorem lintegral_euclideanSq_integral_le {F : Vec d → Vec d → Vec d}
+    (hF : Measurable (fun p : Vec d × Vec d => F p.1 p.2)) {b : Vec d → ℝ} (hbm : Measurable b)
+    (hb : ∀ x', 0 < b x') {B : Set (Vec d)}
+    (h : ∀ x', ∫⁻ y in B, ENNReal.ofReal (euclideanSq (F x' y)) ≤
+      volume B * ENNReal.ofReal (b x' ^ 2)) :
+    ∫⁻ y in B, ENNReal.ofReal (euclideanSq (fun i => ∫ x', F x' y i)) ≤
+      volume B * (∫⁻ x', ENNReal.ofReal (b x')) ^ (2 : ℝ) :=
+  lintegral_euclideanSq_integral_le_weight hF (ENNReal.measurable_ofReal.comp hbm)
+    (fun x => (ENNReal.ofReal_pos.2 (hb x)).ne') (fun _ => ENNReal.ofReal_ne_top)
+    fun x' => (h x').trans_eq (by rw [ENNReal.ofReal_pow (hb x').le]; rfl)
+
 end QSH
