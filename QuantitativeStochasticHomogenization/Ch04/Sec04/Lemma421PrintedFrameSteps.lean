@@ -5,6 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep2Os
 import QuantitativeStochasticHomogenization.Ch03.Sec04.BallMeanSquareComparison
 import QuantitativeStochasticHomogenization.Ch03.Sec03.GrowthIteration
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HomogeneousParts
+import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedA1Bridge
 
 /-!
 # Lemma 4.21, the quantitative (4.88): Steps 2-5 at `v = ℓ_{e_j} + φ_{e_j}`
@@ -665,5 +666,183 @@ theorem decay_of_statementI_one :
         refine mul_le_mul_of_nonneg_left ?_ hA
         have := mul_le_mul_of_nonneg_left hpS hCh
         linarith
+
+/-- `w ∈ A(B_T)` solves the equation in `B_T`. -/
+theorem LocalHarmonic.isSolutionBall {Λ : ℝ} {a : CoefficientField d Λ} {T : ℝ}
+    (w : LocalHarmonic a 0 T) : IsSolutionBall a T w.potential :=
+  ⟨w.square_integrable, w.grad, w.memLp_grad, w.weak_gradient, w.harmonic⟩
+
+/-- **Step 4, (4.101), with the approximation exposed**: as `estimate_4_101_det` (with
+Theorem 3.8 (iii)₁ in the form of `Step3Event.statementIII` at `m = 1`), for `w ∈ A(B_T)` and
+`v ∈ A₁`, there is `φ ∈ A₁` with
+* `‖w − v − φ‖_{L̲²(B_ρ)} ≤ C₀ (ρ/S)² ‖w − v‖_{L̲²(B_S)}` for `ρ ∈ [X, S]` ((iii)₁ at `R = S`);
+* `ρ⁻¹ ‖∇w − ∇u‖_{L̲²(B_ρ)} ≤ C S⁻² ‖w − v‖_{L̲²(B_S)}` for `ρ ∈ [r, S/2]`, `u = v + φ ∈ A₁`
+  (`HarmonicA1.ofMem`), by the Caccioppoli inequality. -/
+theorem estimate_4_101_exposed {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {C₀ X : ℝ}
+    (hiii : ∀ R : ℝ, X ≤ R → ∀ u, IsSolutionBall a R u →
+      ∃ φ ∈ solutionGrowthSpace a 1, ∀ ρ : ℝ, X ≤ ρ → ρ ≤ R →
+        scalarRms volume (ball 0 ρ) (fun y => u y - φ y) ≤
+          C₀ * (ρ / R) ^ (1 + 1) * scalarRms volume (ball 0 R) u)
+    {r S T : ℝ} (hr : 0 < r) (hXr : X ≤ r) (hrS : 2 * r ≤ S) (hST : S ≤ T)
+    (w : LocalHarmonic a 0 T) {v : Vec d → ℝ} (hv : v ∈ solutionGrowthSpace a 1) :
+    ∃ (φ : Vec d → ℝ) (hφ : φ ∈ solutionGrowthSpace a 1),
+      (∀ ρ : ℝ, X ≤ ρ → ρ ≤ S →
+        scalarRms volume (ball 0 ρ) (fun y => (w.potential y - v y) - φ y) ≤
+          C₀ * (ρ / S) ^ (1 + 1) * scalarRms volume (ball 0 S) (fun x => w.potential x - v x)) ∧
+      ∀ ρ : ℝ, r ≤ ρ → 2 * ρ ≤ S →
+        ρ⁻¹ * vectorRms volume (ball 0 ρ)
+            (fun x => w.grad x - (HarmonicA1.ofMem (add_mem_solutionGrowthSpace hv hφ)).grad x) ≤
+          constant4101 d Λ C₀ * (S ^ 2)⁻¹ *
+            scalarRms volume (ball 0 S) (fun x => w.potential x - v x) := by
+  have hS : 0 < S := by linarith
+  have hT : 0 < T := hS.trans_le hST
+  have hvT : IsSolutionBall a T v := isSolutionBall_of_mem_solutionGrowthSpace hv hT
+  have hwv : IsSolutionBall a T (fun x => w.potential x - v x) := w.isSolutionBall.sub hvT
+  obtain ⟨φ, hφ, hφest⟩ := hiii S (by linarith) _ (hwv.mono hST)
+  refine ⟨φ, hφ, fun ρ hXρ hρS => hφest ρ hXρ hρS, ?_⟩
+  set u := HarmonicA1.ofMem (add_mem_solutionGrowthSpace hv hφ) with hu
+  have hsol : IsSolutionBall a T (fun x => (w.potential x - v x) - φ x) :=
+    hwv.sub (isSolutionBall_of_mem_solutionGrowthSpace hφ hT)
+  obtain ⟨hL2, g, hg, hgrad, hdiv⟩ := hsol
+  -- `g = ∇w − ∇u` almost everywhere on `B_T`
+  have hwg : HasWeakGradient (ball 0 T) (fun x => v x + φ x) (fun x => w.grad x - g x) := by
+    have h := hasWeakGradient_sub w.weak_gradient hgrad
+    have e : (fun x => w.potential x - ((w.potential x - v x) - φ x)) = fun x => v x + φ x := by
+      funext x
+      ring
+    rwa [e] at h
+  have hae : u.grad =ᵐ[volume.restrict (ball 0 T)] fun x => w.grad x - g x :=
+    HarmonicA1.ofMem_grad_ae _ hT hwg
+  have hcongr : ∀ ρ : ℝ, ρ ≤ T → vectorRms volume (ball 0 ρ) g =
+      vectorRms volume (ball 0 ρ) (fun x => w.grad x - u.grad x) := by
+    intro ρ hρT
+    unfold vectorRms
+    congr 1
+    rw [setAverage_eq, setAverage_eq]
+    congr 1
+    refine integral_congr_ae ?_
+    have h := ae_restrict_of_ae_restrict_of_subset (ball_zero_subset_ball_zero hρT) hae
+    filter_upwards [h] with x hx
+    rw [hx, sub_sub_cancel]
+  intro ρ hrρ h2ρ
+  have hρ : 0 < ρ := hr.trans_le hrρ
+  have h2ρT : 2 * ρ ≤ T := h2ρ.trans hST
+  rw [← hcongr ρ (by linarith)]
+  have hsub := ball_zero_subset_ball_zero (d := d) h2ρT
+  have hle : volume.restrict (ball (0 : Vec d) (2 * ρ)) ≤ volume.restrict (ball 0 T) :=
+    Measure.restrict_mono hsub le_rfl
+  have hcacc := caccioppoli_ball hΛ a (z := 0) hρ (by linarith : ρ < 2 * ρ)
+    (hL2.mono_measure hle) (fun i => (hg i).mono_measure hle) (hgrad.mono hsub)
+    (hdiv.mono' hsub) 0
+  simp only [sub_zero, show 2 * ρ - ρ = ρ by ring] at hcacc
+  have hiii2 := hφest (2 * ρ) (by linarith) h2ρ
+  set Z := scalarRms volume (ball (0 : Vec d) S) (fun x => w.potential x - v x) with hZ
+  set Q := scalarRms volume (ball (0 : Vec d) (2 * ρ))
+    (fun y => (w.potential y - v y) - φ y) with hQ
+  set A := vectorRms volume (ball (0 : Vec d) ρ) g with hA
+  have hA0 : 0 ≤ A := Real.sqrt_nonneg _
+  have hQ0 : 0 ≤ Q := Real.sqrt_nonneg _
+  have hvρ : 0 < volume.real (ball (0 : Vec d) ρ) := volume_real_ball_pos 0 hρ
+  have hv2 : volume.real (ball (0 : Vec d) (2 * ρ)) = 2 ^ d * volume.real (ball (0 : Vec d) ρ) :=
+    volume_real_ball_mul two_pos ρ
+  have hA2 : A ^ 2 ≤ 4 * Λ * (32 / ρ) ^ 2 * 2 ^ d * Q ^ 2 := by
+    rw [hA, hQ, Lemma415Energy.vectorRms_sq_eq, Lemma415Energy.scalarRms_sq_eq, hv2]
+    have h1 : (volume.real (ball (0 : Vec d) ρ))⁻¹ * ∫ x in ball 0 ρ, euclideanSq (g x) ≤
+        (volume.real (ball (0 : Vec d) ρ))⁻¹ *
+          (4 * Λ * (32 / ρ) ^ 2 * ∫ x in ball 0 (2 * ρ), (w.potential x - v x - φ x) ^ 2) :=
+      mul_le_mul_of_nonneg_left hcacc (inv_nonneg.2 hvρ.le)
+    refine h1.trans (le_of_eq ?_)
+    field_simp
+  have hB0 : 0 ≤ 2 * Real.sqrt Λ * (32 / ρ) * Real.sqrt (2 ^ d) * Q := by positivity
+  have hAB : A ≤ 2 * Real.sqrt Λ * (32 / ρ) * Real.sqrt (2 ^ d) * Q := by
+    refine (pow_le_pow_iff_left₀ hA0 hB0 two_ne_zero).1 (hA2.trans (le_of_eq ?_))
+    rw [mul_pow, mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by linarith),
+      Real.sq_sqrt (by positivity)]
+    ring
+  have hQZ : Q ≤ C₀ * (2 * ρ / S) ^ (1 + 1) * Z := hiii2
+  calc ρ⁻¹ * A ≤ ρ⁻¹ * (2 * Real.sqrt Λ * (32 / ρ) * Real.sqrt (2 ^ d) * Q) :=
+        mul_le_mul_of_nonneg_left hAB (inv_nonneg.2 hρ.le)
+    _ ≤ ρ⁻¹ * (2 * Real.sqrt Λ * (32 / ρ) * Real.sqrt (2 ^ d) *
+          (C₀ * (2 * ρ / S) ^ (1 + 1) * Z)) := by gcongr
+    _ = constant4101 d Λ C₀ * (S ^ 2)⁻¹ * Z := by
+        unfold constant4101
+        simp only [Nat.reduceAdd]
+        field_simp
+        ring
+
+/-- **Step 5, (4.102), for one column in `GradL2`**: if `ρ⁻¹ ‖∇w − ∇u‖_{L̲²(B_ρ)} ≤ K` for
+`ρ ∈ [r, S/2]` ((4.101)) and `‖∇w − ∇u‖_{L̲²(B_T)} ≤ M`, then
+`‖√Φ_r ∇w − √Φ_r ∇u‖ ≤ (c_d |B₁| (G₁ (rK)² + G₂ e^{−S/(2r)} (T/r)^d M²))^{1/2}`,
+`c_d = 2 (4π)^{−d/2}` (`estimate_4_102_det` and `norm_heatTuple_sub_le`). -/
+theorem norm_heatTuple_sub_of_4101 :
+    ∃ G₁ G₂ : ℝ, 0 ≤ G₁ ∧ 0 ≤ G₂ ∧ ∀ {Λ : ℝ} {a : CoefficientField d Λ} {r S T K M : ℝ}
+      (hr : 0 < r), 2 * r ≤ S → S ≤ T → 0 ≤ K → 0 ≤ M →
+      ∀ (w : LocalHarmonic a 0 T) (u : HarmonicA1 a),
+      (∀ ρ : ℝ, r ≤ ρ → 2 * ρ ≤ S →
+        ρ⁻¹ * vectorRms volume (ball 0 ρ) (fun x => w.grad x - u.grad x) ≤ K) →
+      vectorRms volume (ball 0 T) (fun x => w.grad x - u.grad x) ≤ M →
+      ‖heatTuple hr.ne' w.toPair.2 - heatTuple hr.ne' (u.ballGrad 0 T)‖ ≤
+        Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * (volume.real (ball (0 : Vec d) 1) *
+          (G₁ * (r * K) ^ 2 + G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d * M ^ 2))) := by
+  obtain ⟨G₁, G₂, hG1, hG2, h102⟩ := estimate_4_102_det (d := d)
+  refine ⟨G₁, G₂, hG1, hG2, fun {Λ a r S T K M} hr h2rS hST hK hM w u h4101 hMb => ?_⟩
+  have hS : 0 < S := by linarith
+  have hT : 0 < T := hS.trans_le hST
+  set f : Vec d → Vec d := fun x => w.grad x - u.grad x with hf
+  have hfm : ∀ k, MemLp (fun x => f x k) 2 (volume.restrict (ball (0 : Vec d) T)) := fun k =>
+    (w.memLp_grad k).sub (u.memLp_grad_ball (z := 0) (T := T) k)
+  have hsqint : Integrable (fun x => euclideanSq (f x)) (volume.restrict (ball (0 : Vec d) T)) := by
+    have h := integrable_finsetSum Finset.univ fun k _ => (hfm k).integrable_sq
+    refine h.congr (Eventually.of_forall fun x => ?_)
+    simp only [euclideanSq, dot, sq]
+  set F : Vec d → ℝ≥0∞ := (ball 0 T).indicator (fun x => ENNReal.ofReal (euclideanSq (f x)))
+    with hF
+  have hFm : AEMeasurable F volume :=
+    (aemeasurable_indicator_iff (measurableSet_ball' 0 T)).2 hsqint.aemeasurable.ennreal_ofReal
+  -- `∫⁻_{B_ρ} F = |B_ρ| ‖f‖²_{L̲²(B_ρ)}` for `ρ ≤ T`
+  have hlin : ∀ ρ : ℝ, 0 < ρ → ρ ≤ T → ∫⁻ x in ball 0 ρ, F x ≤
+      volume (ball (0 : Vec d) ρ) *
+        ENNReal.ofReal (vectorRms volume (ball 0 ρ) f ^ 2) := by
+    intro ρ hρ hρT
+    have hsub := ball_zero_subset_ball_zero (d := d) hρT
+    have hint : Integrable (fun x => euclideanSq (f x)) (volume.restrict (ball (0 : Vec d) ρ)) :=
+      hsqint.mono_measure (Measure.restrict_mono hsub le_rfl)
+    have e1 : ∫⁻ x in ball 0 ρ, F x = ∫⁻ x in ball 0 ρ, ENNReal.ofReal (euclideanSq (f x)) :=
+      setLIntegral_congr_fun (measurableSet_ball' 0 ρ) fun x hx => by
+        rw [hF, Set.indicator_of_mem (hsub hx)]
+    have hvρ : 0 < volume.real (ball (0 : Vec d) ρ) := volume_real_ball_pos 0 hρ
+    rw [e1, ← ofReal_integral_eq_lintegral_ofReal hint
+      (Eventually.of_forall fun x => euclideanSq_nonneg _),
+      ← ENNReal.ofReal_toReal (volume_ball_ne_top' (0 : Vec d) ρ), ← measureReal_def,
+      ← ENNReal.ofReal_mul hvρ.le, Lemma415Energy.vectorRms_sq_eq]
+    refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
+    field_simp
+  have hA : ∀ ρ : ℝ, r ≤ ρ → 2 * ρ ≤ S →
+      ∫⁻ x in ball 0 ρ, F x ≤ volume (ball (0 : Vec d) ρ) * ENNReal.ofReal ((ρ * K) ^ 2) := by
+    intro ρ hrρ h2ρ
+    have hρ : 0 < ρ := hr.trans_le hrρ
+    refine (hlin ρ hρ (by linarith)).trans
+      (mul_le_mul_of_nonneg_left (ENNReal.ofReal_le_ofReal ?_) zero_le)
+    have h := h4101 ρ hrρ h2ρ
+    have hv0 : 0 ≤ vectorRms volume (ball 0 ρ) f := Real.sqrt_nonneg _
+    have hle : vectorRms volume (ball 0 ρ) f ≤ ρ * K := by
+      rw [inv_mul_le_iff₀ hρ] at h
+      exact h
+    exact pow_le_pow_left₀ hv0 hle 2
+  have hB : ∫⁻ x in ball 0 T, F x ≤ volume (ball (0 : Vec d) T) * ENNReal.ofReal (M ^ 2) := by
+    refine (hlin T hT le_rfl).trans
+      (mul_le_mul_of_nonneg_left (ENNReal.ofReal_le_ofReal ?_) zero_le)
+    exact pow_le_pow_left₀ (Real.sqrt_nonneg _) hMb 2
+  have h := h102 hr h2rS hST hFm hA hB
+  have hind : (ball (0 : Vec d) T).indicator F = F := by
+    rw [hF, Set.indicator_indicator, Set.inter_self]
+  rw [hind] at h
+  set X : ℝ := G₁ * (r * K) ^ 2 + G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d * M ^ 2 with hX
+  have hX0 : 0 ≤ X := by positivity
+  have hB1 : 0 < volume.real (ball (0 : Vec d) 1) := volume_real_ball_pos 0 one_pos
+  have hc0 : 0 ≤ 2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) := by positivity
+  refine norm_heatTuple_sub_le hr.ne' w u (by positivity) (h.trans (le_of_eq ?_))
+  rw [← ENNReal.ofReal_toReal (volume_ball_ne_top' (0 : Vec d) 1), ← measureReal_def,
+    ← ENNReal.ofReal_mul hB1.le, ← ENNReal.ofReal_mul hc0]
 
 end QSH
