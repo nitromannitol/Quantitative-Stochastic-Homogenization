@@ -330,8 +330,7 @@ theorem eq_homogenizedMatrix_of_ae_family (hd : 1 ≤ d) {P : Measure (Coefficie
 /-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
 Theorem 2.4, the printed route ((2.21) from Proposition 2.11, Lemma A.7, Lemma 2.7,
 (2.64)-(2.65) and the choice of m) is replaced by: first-order and flux corrector families above
-a random scale (Lemma 3.17, Lemma 6.1, Proposition 6.2); Proposition 2.11 is then derived from
-Theorem 2.4; the printed step is correct.
+a random scale (Lemma 3.17, Lemma 6.1, Proposition 6.2); the printed step is correct.
 
 **Theorem 2.4**, (2.21): for `d ≥ 2` and `Λ > 1` there is `α(d, Λ) ∈ (0, ½]` such that for every
 `s ∈ (0, d)` there is `C(s, d, Λ) < ∞` with, for every law satisfying (0.10)–(0.11) and every

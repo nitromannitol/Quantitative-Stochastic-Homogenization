@@ -215,7 +215,8 @@ private theorem integral_green_slice (hP : IsParabolicGreenFunction a P DxP DyP)
     ENNReal.toReal_one]
 
 /-- A bounded integrable nonnegative function is in `L²`. -/
-private theorem memLp_two_of_bound {f : Vec d → ℝ} (hf : Integrable f) (hnn : ∀ x, 0 ≤ f x) {M : ℝ}
+private theorem memLp_two_of_bound_greenE {f : Vec d → ℝ} (hf : Integrable f) (hnn : ∀ x, 0 ≤ f x)
+    {M : ℝ}
     (hM : ∀ x, f x ≤ M) : MemLp f 2 volume := by
   rw [memLp_two_iff_integrable_sq hf.aestronglyMeasurable]
   refine (hf.const_mul M).mono' (hf.aestronglyMeasurable.pow 2) (Eventually.of_forall fun x => ?_)
@@ -666,7 +667,7 @@ theorem memLp_green_slice (hd : 0 < d) {a : CoefficientField d Λ}
     (hP : IsParabolicGreenFunction a P DxP DyP) {ε : ℝ} (hε : 0 < ε) (y : Vec d) :
     MemLp (fun x => P ε x y) 2 volume := by
   obtain ⟨M, hM⟩ := exists_green_le hd a hP hε
-  exact memLp_two_of_bound (integrable_green_slice hP hε y) (fun x => hP.nonneg ε hε x y)
+  exact memLp_two_of_bound_greenE (integrable_green_slice hP hε y) (fun x => hP.nonneg ε hε x y)
     (fun x => hM ε le_rfl x y)
 
 /-- `P(·, ·, y) ∈ L²(ℝ^d × [ε, T])`: `P² ≤ M P` (Step A) and the mass. -/

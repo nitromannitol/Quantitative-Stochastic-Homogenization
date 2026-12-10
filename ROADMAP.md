@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 141 of them are proved or defined and 63 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 143 of them are proved or defined and 63 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -23,7 +23,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 11 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 14 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 3 | 14 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **142** | **63** |
+| | **Total** | **226** | **143** | **63** |
 
 ## Front matter
 
@@ -90,11 +90,11 @@ No numbered result.
 | Theorem 2.4 |  | proved for `Λ > 1` and the Frobenius norm (`theorem_2_4`; the proof uses the first-order and flux correctors above a random scale, not Proposition 2.11, which the book uses; `X ≤ A + O₁(θ)` is `OsBound P (X - A) 1 θ`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 2.7 |  | proved for bounded open convex sets (`lemma_2_7`, for the Frobenius norm); see CORRESPONDENCE.md |
 
-### 2.2 Quantitative Convergence of the Subadditive Quantities, module `Ch02/Sec02QuantitativeConvergence.lean` (proofs in `Ch02/Sec02/Proposition211.lean`, `Ch02/Sec02/Lemma212.lean`, `Ch02/Sec02/Definition214.lean`, `Ch02/Sec02/MaximizerAverage.lean`, `Ch02/Sec02/DualEnergyLocal.lean`, `Ch02/Sec02/DualEnergyTranslation.lean`, `Ch02/Sec02/AdditivityDefect.lean`, `Ch02/Sec02/SubcubeMeanGradient.lean`, `Ch02/Sec02/SubcubeVariance.lean`, `Ch02/Sec02/Lemma213.lean`, `Ch02/Sec02/MaximizerMeasurability.lean`, `Ch02/Sec02/PartitionMeanGradient.lean`, `Ch02/Sec02/SubcubeDeviation.lean`, `Ch02/Sec02/Lemma215.lean`, `Ch02/Sec02/CubeCaccioppoli.lean` and `Ch02/Sec02/Lemma216.lean`)
+### 2.2 Quantitative Convergence of the Subadditive Quantities, module `Ch02/Sec02QuantitativeConvergence.lean` (proofs in `Ch02/Sec02/Proposition211.lean`, `Ch02/Sec02/Proposition211Iteration.lean`, `Ch02/Sec02/Proposition211Iteration2.lean`, `Ch02/Sec02/Proposition211Iteration3.lean`, `Ch02/Sec02/Proposition211Iteration4.lean`, `Ch02/Sec02/Proposition211Iteration5.lean`, `Ch02/Sec02/DualityDefectMeasurable.lean`, `Ch02/Sec02/Lemma212.lean`, `Ch02/Sec02/Definition214.lean`, `Ch02/Sec02/MaximizerAverage.lean`, `Ch02/Sec02/DualEnergyLocal.lean`, `Ch02/Sec02/DualEnergyTranslation.lean`, `Ch02/Sec02/AdditivityDefect.lean`, `Ch02/Sec02/SubcubeMeanGradient.lean`, `Ch02/Sec02/SubcubeVariance.lean`, `Ch02/Sec02/Lemma213.lean`, `Ch02/Sec02/MaximizerMeasurability.lean`, `Ch02/Sec02/PartitionMeanGradient.lean`, `Ch02/Sec02/SubcubeDeviation.lean`, `Ch02/Sec02/Lemma215.lean`, `Ch02/Sec02/CubeCaccioppoli.lean` and `Ch02/Sec02/Lemma216.lean`)
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 2.11 |  | proved for `Λ > 1` (`proposition_2_11`, from Theorem 2.4 and (2.12); the book proves Theorem 2.4 from it); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Proposition 2.11 |  | proved for `Λ > 1` (`proposition_2_11`, by the printed iteration: `F_n`, `F̃_n` and (2.61), `propIterFTilde_succ_le`; (2.56), `estimate_2_56`; (2.63), `propIter_estimate_2_63`; Lemma 2.7 and `â = ā`, `propIter_estimate_2_29`; modules `Ch02/Sec02/Proposition211Iteration.lean` to `Ch02/Sec02/Proposition211Iteration5.lean`); see CORRESPONDENCE.md — errata E-2.62a and E-2.56-alpha (DEVIATIONS.md) |
 | Lemma 2.12 |  | proved for bounded open sets and partitions by open sets, for given maximizers (they exist on bounded open convex sets, `exists_isDefectMaximizer`) (`lemma_2_12`); see CORRESPONDENCE.md |
 | Lemma 2.13 |  | proved (`lemma_2_13`, with `C` depending only on `d`; `τ_n` is `additivityDefect`, `var` is `vecVariance`); see CORRESPONDENCE.md |
 | Definition 2.14 |  | defined for bounded open convex sets (`averagedDualMatrix`, the inverse of the entrywise expectation `expectedDualInvMatrix` of `a*⁻¹(U)`; (2.42), `averagedDualMatrix_bounds`); see CORRESPONDENCE.md |
@@ -122,7 +122,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 3.3 | Quenched C^{0,1}-type estimate | proved, for `Λ > 1` (the hypothesis of Proposition 3.2), with (3.17)–(3.18) for almost every coefficient field and `X_s ≥ 1` real valued (`theorem_3_3`, module `Ch03/Sec02/Theorem33.lean`), from Proposition 3.2 and Lemma 3.4 with the approximations on half balls (`lemma_3_4_halfBall`); see CORRESPONDENCE.md |
 | Lemma 3.4 |  | proved, for every symmetric `A` with `1 ≤ A ≤ Λ` (in particular `ā`), with a constant depending only on `α, K, d, Λ` (`lemma_3_4`, module `Ch03/Sec02/Lemma34.lean`; the proof needs the approximations only on the half balls, `lemma_3_4_halfBall`), from the harmonic expansion on balls (`harmonicExpansionBall`); see CORRESPONDENCE.md |
-| Lemma 3.6 |  | proved, for every `k` and `α > 0`, with `Ā_k` the polynomials of degree at most `k` that are weakly `ā`-harmonic (`lemma_3_6`, module `Ch03/Sec02/Lemma36.lean`), and as printed, with `Ā_k` the space (3.23), as `lemma_3_6_growth` (module `Ch03/Sec02/HarmonicGrowth.lean`, which identifies (3.23) with these polynomials up to almost everywhere equality), from (3.24) at every order (`exists_harmonicPoly_scalarRms_ball_le`, module `Ch03/Sec02/HarmonicPolynomials.lean`), which rests on the pointwise derivative bounds for harmonic functions of the elliptic regularity library and the harmonicity of Taylor polynomials (Exercise 3.5, `laplacian_eval_taylorPoly`); the case `k = 1` is also `lemma_3_6_one`, module `Ch03/Sec02/Lemma34.lean`; see CORRESPONDENCE.md |
+| Lemma 3.6 |  | proved, for every `k` and `α > 0`, with `Ā_k` the polynomials of degree at most `k` that are weakly `ā`-harmonic (`lemma_3_6`, module `Ch03/Sec02/Lemma36.lean`), and as printed, with `Ā_k` the space (3.23), as `lemma_3_6_growth` (module `Ch03/Sec02/HarmonicGrowth.lean`, which identifies (3.23) with these polynomials up to almost everywhere equality), from (3.24) at every order (`exists_harmonicPoly_scalarRms_ball_le`, module `Ch03/Sec02/HarmonicPolynomials.lean`), which rests on the pointwise derivative bounds for harmonic functions of the elliptic regularity library and the harmonicity of Taylor polynomials (Exercise 3.5, `laplacian_eval_taylorPoly`); the case `k = 1` is also `lemma_3_6_one`, module `Ch03/Sec02/Lemma34.lean`; for `α = 0`, `lemma_3_6_alpha_zero` at `θ = 1/4` (erratum E-3.6-alpha0, DEVIATIONS.md); see CORRESPONDENCE.md |
 
 ### 3.3 Higher-Order Regularity Theory and Liouville Theorems, module `Ch03/Sec03HigherOrderRegularityAndLiouville.lean`
 
@@ -140,6 +140,7 @@ No numbered result.
 | Definition 3.15 | Stationary random potential field | defined (`IsStationaryPotentialField`, module `Ch03/Sec04/StationaryFields.lean`, with `H¹_loc(ℝ^d)` as a weak gradient on `ℝ^d` square integrable on balls together with its potential; the gradients of the correctors belong to `L²_pot`, `Corrector.isStationaryPotentialField_grad`) |
 | Lemma 3.16 |  | proved (every law satisfying (0.10)–(0.11) has correctors with jointly measurable stationary gradients and homogenization data, `homogenizationDataExists`; the gradients of `A₁` are the corrected fields for all homogenization data, `ae_gradientsOfA1AreCorrected_of_liouville` with `firstOrderLiouville`; see CORRESPONDENCE.md) — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 3.17 |  | proved (`lemma_3_17`, module `Ch03/Sec04/Lemma317.lean`): (3.85), (3.86) and (3.87) on one scale `X_s ≤ O_s(C(s, d, Λ))` above which Theorem 3.8 (i)₁ and the harmonic approximation (3.13) of Proposition 3.2 hold; the book's "X_s as in Theorem 3.8" is read as a scale for (i)₁ that also dominates the scale of Proposition 3.2; the earlier forms `lemma_3_17_*` remain; see CORRESPONDENCE.md — |
+| Remark 3.19 | Pointwise bounds for scalar equations | proved (`remark_3_19`, module `Ch03/Sec04/Remark319.lean`: (3.94) with `β(d, Λ)`, `C(d, Λ)` chosen before `s`, by the printed route; see CORRESPONDENCE.md) |
 | Proposition 3.21 |  | proved, with constants chosen before the law and at every center (`uniformGaussianCorrectorRate`), from the homogenization theorem at a polynomial scale in high contrast; the identification of the homogenized matrix of the homogenization data with the matrix of the bounds, `homogenized_eq_of_basisBounds`, is not in the book (see CORRESPONDENCE.md) — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 3.22 |  | in progress (partial form proved: `QSH.lemma_3_22`, `Ch03/Sec04/Lemma322.lean`, ψ smooth; the printed class W^{k,p'}_loc open; constant C(d, k, β), erratum E-3.22-C) |
 | Lemma 3.23 |  | proved (`lemma_3_23`, (3.106)–(3.108) with the rate `C exp(-c r²)`, `c = 4π²`, and constants chosen before the law, for the homogenization data of Proposition 3.21, from the periodized heat kernel bound `periodizationError_le_exp` and `expectedAveragesBounds_of_energy_and_rate`; see CORRESPONDENCE.md) |
@@ -261,7 +262,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 5.25 |  | not started |
+| Proposition 5.25 |  | proved (`proposition_5_25`, module `Ch05/Sec04/Proposition525.lean`, with the trimmed blocks of `Ch05/Sec04/TrimmedBlocks.lean`; see CORRESPONDENCE.md) |
 | Theorem 5.26 |  | not started |
 | Lemma 5.27 |  | proved (`lemma_5_27`, for the notation (5.79), `IsNearGaussian`; see CORRESPONDENCE.md) |
 | Lemma 5.28 |  | proved (`lemma_5_28`, for independent `X : Fin k → Ω → ℝ`; see CORRESPONDENCE.md) |
