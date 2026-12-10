@@ -24,8 +24,8 @@ namespace QSH
 
 open SemigroupRegularity
 
-/-- **The solution (9.2) of (9.1) is regular, from Proposition E.1** (batch b16). Printed step
-(the solution formula (9.2), AKM.txt 21523–21526) proved; input Proposition E.1 open. -/
+/-- **The solution (9.2) of (9.1) is regular, from Proposition E.1** (batch b16). Library
+FILL behind AKM.txt 21516–21526 (no printed proof), proved from Proposition E.1 (open input). -/
 theorem semigroupSolution_regular_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)
     (d : ℕ) (Λ : ℝ) : semigroupSolution_regular_statement d Λ := by
   intro P g G DxG DyG hD

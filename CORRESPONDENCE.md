@@ -3124,15 +3124,26 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   runs on the z-side with `h(z) = u(t/2, z)W(z)`, localized by `u′` (9.23) and `Pr` (9.14). The statement (9.45) is
   unchanged; the proof `lemma_9_10_of` carries a `ROUTE DEVIATION (erratum L910-S2)` docstring.
 
+## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
+
+- `semigroupSolution_regular_statement` (`Ch09/Sec01/SemigroupRegularity.lean`, named input b16, approved): a library
+  statement, not a numbered result of the book; FILL behind AKM.txt 21516–21526 (the solution (9.2) of (9.1) is taken as a
+  solution without proof). Status: proved from Proposition E.1 as `semigroupSolution_regular_of`
+  (`Ch09/Sec01/SemigroupRegularityOf.lean`); input Proposition E.1 open. Route: P1 Bounds (space-time L¹ of ∇_yP from
+  (E.8)); P2 Identity (averaged semigroup identity, the first equality of (9.29)); P3 Continuity; P4 Gradient
+  (`semigroupGradient`, weak gradient); P5a ParH1 (H¹_par on cylinders, Cauchy–Schwarz with (9.9)); P5b Equation
+  (superposition of the time-shifted (E.2) columns, Fubini with (E.4)/(E.8)). No printed proof; no deviation row. Route
+  audits: ra-c54c (P4), ra-b16 (P5a, P5b, P6) PASS.
+
 ## Section 9.1: Theorem 9.1 and Lemma 9.5 from their inputs (`Ch09/Sec01/Theorem91Of.lean`, `Ch09/Sec01/Lemma95Of.lean`)
 
-- `theorem_9_1_of`: printed step proved; inputs open: `semigroupSolution_regular_statement` (b16, obligation card c54),
-  `lemma_9_2_statement`, `lemma_9_5_statement`, `lemma_9_7_statement`, `lemma_9_8_statement`, `lemma_9_10_statement`.
+- `theorem_9_1_of`: printed step proved; input `semigroupSolution_regular_statement` (b16) proved from Proposition E.1
+  as `semigroupSolution_regular_of`; inputs open: `propositionE1_statement` (through b16), `lemma_9_2_statement`, `lemma_9_5_statement`, `lemma_9_7_statement`, `lemma_9_8_statement`, `lemma_9_10_statement`.
   Step 1 is (9.48) (`step48`, Lemma A.4 as `osBound_integral` over the window `[t, 2t]`); Step 2 starts the recursion at
   `T = 4` from Lemma 9.7 instead of `T = 1` (difference of form: Step 1 needs `t ≥ 1` and `t′/2 ≥ 1`); exponents
   `σ ≤ 1` come from `σ = 3/2` by `AEOsBound.mono_exponent`.
-- `lemma_9_5_of`: printed step proved; inputs open: `semigroupSolution_regular_statement` (b16, obligation card c54),
-  `propositionE1_statement` (Proposition E.1), `lemma_9_2_statement`, `lemma_9_6_statement`. The first equality of
+- `lemma_9_5_of`: printed step proved; input `semigroupSolution_regular_statement` (b16) proved from Proposition E.1
+  as `semigroupSolution_regular_of`; inputs open: `propositionE1_statement` (Proposition E.1), `lemma_9_2_statement`, `lemma_9_6_statement`. The first equality of
   (9.29), `u(2t, x) = ∫ u(t, y) P(t, x, y) dy` (AKM.txt 22091–22100), is stated without proof in the book: filled gap,
   `SemigroupRegularity.semigroupSolution_semigroup` (from Proposition E.1). The `L^∞` bound of Lemma 9.2 is used at
   every point through the continuity in b16 (`abs_le_of_essSup_le`).
@@ -3151,8 +3162,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 
 ## Section 9.1: Lemma 9.7 from its inputs (`Ch09/Sec01/Lemma97*.lean`)
 
-- `lemma_9_7_of` (`Ch09/Sec01/Lemma97Proof.lean`): printed steps proved; inputs open:
-  `semigroupSolution_regular_statement` (b16, the equation for `u`), `propositionE1_statement` (Proposition E.1,
+- `lemma_9_7_of` (`Ch09/Sec01/Lemma97Proof.lean`): printed steps proved; input `semigroupSolution_regular_statement`
+  (b16, the equation for `u`) proved from Proposition E.1 as `semigroupSolution_regular_of`; inputs open:
+  `propositionE1_statement` (Proposition E.1,
   ruling of 10 Dec 02:37Z) and `lemma_9_3_statement`. The input `lemma_9_2_statement` is dropped: Lemma 9.2 is
   `lemma_9_2_of` from Proposition E.1.
 - Step 1, (9.33) (AKM.txt 22213-22228), as printed: the equation for `u` tested with the time-independent cutoff
