@@ -521,6 +521,35 @@ theorem uDelta_rep_nonneg {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ) (hγ₃ : 0 < γ�
   exact holderRep_nonneg hWo (lt_min hγ₃ one_pos) hWi
     (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hs2) hpos hzW
 
+/-- **(E.27) `u ⩾ 0`** for the locally uniform limit of the representatives of `u_δ ⩾ 0`
+(AKM.txt 30603-30660: the book gets `u ⩾ 0` from `u_δ ⩾ 0` in the limit). -/
+theorem limit_nonneg {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ) (hγ₃ : 0 < γ₃)
+    (hC : propositionE3_balls_inner d Λ γ₃ CE) {α C : ℝ} (hα : 0 < α) (δs : ℕ → ℝ)
+    (hδs : ∀ k, 0 < δs k) (hlim : Tendsto δs atTop (𝓝 0)) (a : CoefficientField d Λ)
+    (us : ∀ k, PDE.ParH1Function (ball (0 : Vec d) (1 / δs k)) (Ici 0))
+    (hU : ∀ k, IsUDelta Λ α C (hδs k) a (us k)) (u : Vec d × ℝ → ℝ)
+    (hconv : ∀ K ⊆ univ ×ˢ Ioi (0 : ℝ), IsCompact K →
+      TendstoUniformlyOn (fun k => HolderRep.holderRep (us k).toFun) u atTop K) :
+    ∀ z : Vec d × ℝ, 0 < z.2 → 0 ≤ u z := by
+  rintro ⟨x, t⟩ (ht : 0 < t)
+  have hz : (x, t) ∈ univ ×ˢ Ioi (0 : ℝ) := ⟨mem_univ _, ht⟩
+  have hpt : Tendsto (fun k => HolderRep.holderRep (us k).toFun (x, t)) atTop (𝓝 (u (x, t))) :=
+    (hconv {(x, t)} (singleton_subset_iff.2 hz) isCompact_singleton).tendsto_at
+      (mem_singleton _)
+  set r : ℝ := Real.sqrt (t / 8) with hrdef
+  have hr : 0 < r := Real.sqrt_pos.2 (by positivity)
+  have hrt : 8 * r ^ 2 ≤ t := by rw [hrdef, Real.sq_sqrt (by positivity)]; linarith
+  have hx0 : 0 ≤ euclideanNorm x := Real.sqrt_nonneg _
+  set B : ℝ := euclideanNorm x + 2 * r + 1 with hB
+  have hB0 : 0 < B := by positivity
+  have e1 := hlim.eventually (Iio_mem_nhds (one_pos : (0 : ℝ) < 1))
+  have e3 := hlim.eventually (Iio_mem_nhds (one_div_pos.2 hB0))
+  refine ge_of_tendsto hpt ?_
+  filter_upwards [e1, e3] with k h1 h3
+  have hBδ : B < 1 / δs k := (lt_one_div (hδs k) hB0).1 h3
+  exact uDelta_rep_nonneg hΛ hγ₃ hC hα (hδs k) h1 a (us k) (hU k) ht hr hrt (by linarith)
+    (by linarith)
+
 end E8
 
 end QSH
