@@ -1,4 +1,5 @@
-import QuantitativeStochasticHomogenization.Ch02.Sec02.Proposition211
+import QuantitativeStochasticHomogenization.Ch02.Sec01.Theorem24
+import QuantitativeStochasticHomogenization.Ch02.Sec02.DualityDefectMeasurable
 import QuantitativeStochasticHomogenization.Ch02.Sec02.DualEnergyTranslation
 
 /-!

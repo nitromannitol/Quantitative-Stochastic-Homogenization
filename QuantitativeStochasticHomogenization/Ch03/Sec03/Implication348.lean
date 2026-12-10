@@ -159,50 +159,6 @@ theorem exists_correction_iteration {a : CoefficientField d Λ} {k : ℕ} {θ q 
         rw [pow_succ, mul_comm (q ^ n) q, mul_assoc]
         exact mul_le_mul_of_nonneg_left (hb n le_rfl) hq
 
-/-- The growth of a polynomial of degree at most `k`, from (3.27):
-`‖Q‖_{L̲²(B_s)} ≤ C (s/t)^k ‖Q‖_{L̲²(B_t)}` for `0 < t ≤ s`. -/
-theorem scalarRms_poly_growth (k : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ Q : MvPolynomial (Fin d) ℝ, Q.totalDegree ≤ k → ∀ t s : ℝ, 0 < t → t ≤ s →
-      scalarRms volume (ball 0 s) (fun x => MvPolynomial.eval x Q) ≤
-        C * (s / t) ^ k * scalarRms volume (ball 0 t) (fun x => MvPolynomial.eval x Q) := by
-  obtain ⟨C, hC0, h27⟩ := scalarRms_homogeneousComponents_zero (d := d) k
-  refine ⟨C, hC0, fun Q hQ t s ht hts => ?_⟩
-  have hs : 0 < s := lt_of_lt_of_le ht hts
-  have hc : 0 < s / t := div_pos hs ht
-  have hc1 : 1 ≤ s / t := (one_le_div ht).2 hts
-  have hscale : ∀ m, scalarRms volume (ball 0 s)
-      (fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent m Q)) =
-      (s / t) ^ m * scalarRms volume (ball 0 t)
-        (fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent m Q)) := fun m => by
-    have hball : ball (0 : Vec d) s = (s / t) • ball 0 t := by
-      rw [smul_ball_zero hc, div_mul_cancel₀ s ht.ne']
-    have e := TwoScale.scalarRms_comp_smul hc (ball (0 : Vec d) t)
-      (fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent m Q))
-    rw [← hball] at e
-    rw [← e]
-    have e2 : (fun y => MvPolynomial.eval ((s / t) • y) (MvPolynomial.homogeneousComponent m Q)) =
-        fun y => (s / t) ^ m * MvPolynomial.eval y (MvPolynomial.homogeneousComponent m Q) := by
-      funext y
-      exact PDE.eval_smul_of_isHomogeneous (MvPolynomial.homogeneousComponent_isHomogeneous m Q) _ y
-    rw [e2, scalarRms_const_mul, abs_of_pos (pow_pos hc m)]
-  obtain ⟨h1, -⟩ := h27 Q hQ s hs
-  obtain ⟨-, h2⟩ := h27 Q hQ t ht
-  calc scalarRms volume (ball 0 s) (fun x => MvPolynomial.eval x Q)
-      ≤ ∑ m ∈ Finset.range (k + 1), scalarRms volume (ball 0 s)
-          (fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent m Q)) := h1
-    _ ≤ ∑ m ∈ Finset.range (k + 1), (s / t) ^ k * scalarRms volume (ball 0 t)
-          (fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent m Q)) := by
-        refine Finset.sum_le_sum fun m hm => ?_
-        rw [hscale m]
-        exact mul_le_mul_of_nonneg_right
-          (pow_le_pow_right₀ hc1 (by have := Finset.mem_range.1 hm; omega)) (scalarRms_nonneg _ _)
-    _ = (s / t) ^ k * ∑ m ∈ Finset.range (k + 1), scalarRms volume (ball 0 t)
-          (fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent m Q)) := by
-        rw [Finset.mul_sum]
-    _ ≤ (s / t) ^ k * (C * scalarRms volume (ball 0 t) (fun x => MvPolynomial.eval x Q)) :=
-        mul_le_mul_of_nonneg_left h2 (by positivity)
-    _ = _ := by ring
-
 theorem scalarRms_le_add_of_sub {U : Set (Vec d)} {f g : Vec d → ℝ}
     (hf : MemLp f 2 (volume.restrict U)) (hg : MemLp g 2 (volume.restrict U)) :
     scalarRms volume U g ≤ scalarRms volume U f + scalarRms volume U (fun x => f x - g x) := by
