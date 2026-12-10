@@ -289,17 +289,17 @@ theorem exp_neg_mul_rpow_mul_le {c β : ℝ} (hc : 0 < c) (hβ : 0 < β) (d : �
       _ ≤ 4 ^ d * max 1 (N.factorial / c ^ N) :=
           mul_le_mul_of_nonneg_left (le_max_right _ _) (by positivity)
 
-/-- **The stochastic bound of the reach envelope** ((9.39) for the envelope of fill (F1) of
-erratum L99-step2): if every `Z(z) ≤ O_{σ₈}(C₀)` and `σ ≤ σ₈`, then
-`reachSup Z x ≤ O_σ(C')` for every `x`, with `C'` depending only on `(σ, σ₈, C₀, d)`. The proof is
-the union bound over the lattice points of the reach,
-`P[reachSup Z x ≥ λ] ≤ Σ_k P[Z(k) ≥ max(λ/2, |x − k|^{1/2})]`. -/
-theorem osBound_reachSup {Ω : Type*} [MeasurableSpace Ω] {σ σ₈ C₀ : ℝ} (hσ : 0 < σ)
-    (hσσ : σ ≤ σ₈) (hC₀ : 0 < C₀) (d : ℕ) :
-    ∃ C' : ℝ, 0 < C' ∧ ∀ (P : Measure Ω) [IsProbabilityMeasure P] (Z : Vec d → Ω → ℝ),
-      (∀ z, OsBound P (Z z) σ₈ C₀) →
-      ∀ x : Vec d, OsBound P (fun ω => reachSup (fun z => Z z ω) x) σ C' := by
-  have hσ₈ : 0 < σ₈ := hσ.trans_le hσσ
+/-- **The union bound of the reach envelope** (fill (F1) of erratum L99-step2): if every
+`Z(z) ≤ O_{σ₈}(C₀)`, there is `A ≥ 2` (depending on `σ₈, C₀, d`) with
+`P[⋃_k {Z(k) > tA/2, |x − k| ≤ Z(k)²}] ≤ exp(−t^{σ₈})` for `t ≥ 1`, by the tails of the `Z(k)`
+and a lattice sum bounded uniformly in the centre `x`. -/
+theorem reach_tail {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ : ℝ} (hσ₈ : 0 < σ₈)
+    (hC₀ : 0 < C₀) (d : ℕ) :
+    ∃ A : ℝ, 2 ≤ A ∧ ∀ (P : Measure Ω) [IsProbabilityMeasure P] (Z : Vec d → Ω → ℝ),
+      (∀ z, OsBound P (Z z) σ₈ C₀) → ∀ (x : Vec d) (t : ℝ), 1 ≤ t →
+      P (⋃ k : LatticeIndex d, {ω | t * A / 2 < Z (latticeShift k) ω ∧
+        euclideanNorm (x - latticeShift k) ≤ Z (latticeShift k) ω ^ 2}) ≤
+        ENNReal.ofReal (Real.exp (-(t ^ σ₈))) := by
   set c : ℝ := (C₀ ^ σ₈)⁻¹ / 2 with hc
   have hc0 : 0 < c := by rw [hc]; positivity
   obtain ⟨M₁, hM₁, hM₁r⟩ := exp_neg_mul_rpow_mul_le hc0 (half_pos hσ₈) d
@@ -314,31 +314,12 @@ theorem osBound_reachSup {Ω : Type*} [MeasurableSpace Ω] {σ σ₈ C₀ : ℝ}
   have hA2 : 2 ≤ A := le_max_left _ _
   have hAmax : 2 * C₀ * (2 * L) ^ σ₈⁻¹ ≤ A := le_max_right _ _
   have hL0 : 0 ≤ 2 * L := by rw [hL]; positivity
-  refine ⟨8 ^ σ⁻¹ * A, mul_pos (by positivity) (by linarith), fun P _ Z hZ x => ?_⟩
-  have hZm : ∀ z, Measurable (Z z) := fun z => (hZ z).1
-  refine osBound_of_tail ?_ hσ hσσ (by linarith) fun t ht => ?_
-  · simp only [reachSup]
-    exact Measurable.iSup fun k => Measurable.ite
-      (measurableSet_le measurable_const ((hZm _).pow_const 2)) (hZm _) measurable_const
+  refine ⟨A, hA2, fun P _ Z hZ x t ht => ?_⟩
   set lam : ℝ := t * A with hlam
   have hlam2 : 2 ≤ lam := by nlinarith
   set a : ℝ := (lam / (2 * C₀)) ^ σ₈ with ha
   set E : LatticeIndex d → Set Ω := fun k => {ω | lam / 2 < Z (latticeShift k) ω ∧
     euclideanNorm (x - latticeShift k) ≤ Z (latticeShift k) ω ^ 2} with hE
-  have hsub : {ω | lam ≤ reachSup (fun z => Z z ω) x} ⊆ ⋃ k, E k := by
-    intro ω hω
-    rw [mem_ofPred_eq] at hω
-    have hlt : lam / 2 < ⨆ k : LatticeIndex d,
-        if euclideanNorm (x - latticeShift k) ≤ Z (latticeShift k) ω ^ 2 then
-          Z (latticeShift k) ω else 1 := by
-      have : lam / 2 < reachSup (fun z => Z z ω) x := by linarith
-      exact this
-    obtain ⟨k, hk⟩ := exists_lt_of_lt_ciSup hlt
-    refine mem_iUnion.2 ⟨k, ?_⟩
-    simp only [hE, mem_ofPred_eq]
-    split_ifs at hk with h
-    · exact ⟨hk, h⟩
-    · linarith
   set w : LatticeIndex d → ℝ := fun k =>
     (2 * Real.exp (-(a / 2)) * M₁) * ∏ i, ((1 + |x i - k i|) ^ 2)⁻¹ with hw
   have hw0 : 0 ≤ w := fun k => by simp only [hw, Pi.zero_apply]; positivity
@@ -425,8 +406,7 @@ theorem osBound_reachSup {Ω : Type*} [MeasurableSpace Ω] {σ σ₈ C₀ : ℝ}
           refine Real.exp_le_exp.2 ?_
           rw [hL] at hat
           nlinarith
-  calc P {ω | lam ≤ reachSup (fun z => Z z ω) x} ≤ P (⋃ k, E k) := measure_mono hsub
-    _ ≤ ∑' k, P (E k) := measure_iUnion_le _
+  calc P (⋃ k, E k) ≤ ∑' k, P (E k) := measure_iUnion_le _
     _ ≤ ∑' k, ENNReal.ofReal (w k) := by
         refine ENNReal.tsum_le_tsum fun k => ?_
         rw [← ofReal_measureReal (measure_ne_top P _)]
@@ -434,6 +414,136 @@ theorem osBound_reachSup {Ω : Type*} [MeasurableSpace Ω] {σ σ₈ C₀ : ℝ}
     _ = ENNReal.ofReal (∑' k, w k) := (ENNReal.ofReal_tsum_of_nonneg hw0 hsum).symm
     _ ≤ ENNReal.ofReal (Real.exp (-(t ^ σ₈))) :=
         ENNReal.ofReal_le_ofReal (htsum.trans hfinal)
+
+/-- **The stochastic bound of the reach envelope** ((9.39) for the envelope of fill (F1) of
+erratum L99-step2): if every `Z(z) ≤ O_{σ₈}(C₀)` and `σ ≤ σ₈`, then
+`reachSup Z x ≤ O_σ(C')` for every `x`, with `C'` depending only on `(σ, σ₈, C₀, d)`. The proof is
+the union bound over the lattice points of the reach,
+`P[reachSup Z x ≥ λ] ≤ Σ_k P[Z(k) ≥ max(λ/2, |x − k|^{1/2})]` (`reach_tail`). -/
+theorem osBound_reachSup {Ω : Type*} [MeasurableSpace Ω] {σ σ₈ C₀ : ℝ} (hσ : 0 < σ)
+    (hσσ : σ ≤ σ₈) (hC₀ : 0 < C₀) (d : ℕ) :
+    ∃ C' : ℝ, 0 < C' ∧ ∀ (P : Measure Ω) [IsProbabilityMeasure P] (Z : Vec d → Ω → ℝ),
+      (∀ z, OsBound P (Z z) σ₈ C₀) →
+      ∀ x : Vec d, OsBound P (fun ω => reachSup (fun z => Z z ω) x) σ C' := by
+  have hσ₈ : 0 < σ₈ := hσ.trans_le hσσ
+  obtain ⟨A, hA2, hT⟩ := reach_tail (Ω := Ω) hσ₈ hC₀ d
+  refine ⟨8 ^ σ⁻¹ * A, mul_pos (by positivity) (by linarith), fun P _ Z hZ x => ?_⟩
+  have hZm : ∀ z, Measurable (Z z) := fun z => (hZ z).1
+  refine osBound_of_tail ?_ hσ hσσ (by linarith) fun t ht => ?_
+  · simp only [reachSup]
+    exact Measurable.iSup fun k => Measurable.ite
+      (measurableSet_le measurable_const ((hZm _).pow_const 2)) (hZm _) measurable_const
+  have htA : 2 ≤ t * A := by nlinarith
+  refine le_trans (measure_mono fun ω hω => ?_) (hT P Z hZ x t ht)
+  rw [mem_ofPred_eq] at hω
+  have hlt : t * A / 2 < ⨆ k : LatticeIndex d,
+      if euclideanNorm (x - latticeShift k) ≤ Z (latticeShift k) ω ^ 2 then
+        Z (latticeShift k) ω else 1 := by
+    have : t * A / 2 < reachSup (fun z => Z z ω) x := by linarith
+    exact this
+  obtain ⟨k, hk⟩ := exists_lt_of_lt_ciSup hlt
+  refine mem_iUnion.2 ⟨k, ?_⟩
+  rw [mem_ofPred_eq]
+  split_ifs at hk with h
+  · exact ⟨hk, h⟩
+  · linarith
+
+/-- **The reach envelope is almost surely finite** at a fixed centre `x`: the union bound
+`reach_tail` at every level. -/
+theorem ae_bddAbove_reach {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ : ℝ} (hσ₈ : 0 < σ₈)
+    (hC₀ : 0 < C₀) (P : Measure Ω) [IsProbabilityMeasure P] (Z : Vec d → Ω → ℝ)
+    (hZ : ∀ z, OsBound P (Z z) σ₈ C₀) (x : Vec d) :
+    ∀ᵐ ω ∂P, BddAbove (Set.range fun k : LatticeIndex d =>
+      if euclideanNorm (x - latticeShift k) ≤ Z (latticeShift k) ω ^ 2 then Z (latticeShift k) ω
+        else 1) := by
+  obtain ⟨A, hA2, hT⟩ := reach_tail (Ω := Ω) hσ₈ hC₀ d
+  have hle : ∀ t : ℝ, 1 ≤ t → P {ω | ¬ BddAbove (Set.range fun k : LatticeIndex d =>
+      if euclideanNorm (x - latticeShift k) ≤ Z (latticeShift k) ω ^ 2 then Z (latticeShift k) ω
+        else 1)} ≤ ENNReal.ofReal (Real.exp (-(t ^ σ₈))) := by
+    intro t ht
+    have htA : 2 ≤ t * A := by nlinarith
+    refine le_trans (measure_mono fun ω hω => ?_) (hT P Z hZ x t ht)
+    rw [mem_ofPred_eq, not_bddAbove_iff] at hω
+    obtain ⟨_, ⟨k, rfl⟩, hk⟩ := hω (t * A / 2)
+    refine mem_iUnion.2 ⟨k, ?_⟩
+    rw [mem_ofPred_eq]
+    dsimp only at hk
+    split_ifs at hk with h
+    · exact ⟨hk, h⟩
+    · linarith
+  rw [ae_iff]
+  have hlim : Tendsto (fun t : ℝ => ENNReal.ofReal (Real.exp (-(t ^ σ₈)))) atTop (nhds 0) := by
+    rw [← ENNReal.ofReal_zero]
+    exact (ENNReal.continuous_ofReal.tendsto 0).comp
+      (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_rpow_atTop hσ₈))
+  exact nonpos_iff_eq_zero.1 (ge_of_tendsto hlim (eventually_atTop.2 ⟨1, hle⟩))
+
+/-- **The reach envelope is almost surely finite at every centre**: by in-cell doubling, the reach
+at `x` lies in the `(1 + √d)`-inflated reach at the nearest lattice point, and `ae_bddAbove_reach`
+for `√(1 + √d) Z` at the countably many lattice points. -/
+theorem ae_forall_bddAbove_reach {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ : ℝ} (hσ₈ : 0 < σ₈)
+    (hC₀ : 0 < C₀) (P : Measure Ω) [IsProbabilityMeasure P] (Z : Vec d → Ω → ℝ)
+    (hZ : ∀ z, OsBound P (Z z) σ₈ C₀) (hZ1 : ∀ z ω, 1 ≤ Z z ω) :
+    ∀ᵐ ω ∂P, ∀ x : Vec d, BddAbove (Set.range fun k : LatticeIndex d =>
+      if euclideanNorm (x - latticeShift k) ≤ Z (latticeShift k) ω ^ 2 then Z (latticeShift k) ω
+        else 1) := by
+  set c : ℝ := 1 + Real.sqrt d with hc
+  have hc1 : 1 ≤ c := by rw [hc]; linarith [Real.sqrt_nonneg (d : ℝ)]
+  have hsc : 0 < Real.sqrt c := Real.sqrt_pos.2 (by linarith)
+  have hZ' : ∀ z, OsBound P (fun ω => Real.sqrt c * Z z ω) σ₈ (Real.sqrt c * C₀) :=
+    fun z => (hZ z).const_mul hsc
+  have hall := ae_all_iff.2 fun x₀ : LatticeIndex d =>
+    ae_bddAbove_reach hσ₈ (mul_pos hsc hC₀) P (fun z ω => Real.sqrt c * Z z ω) hZ' (latticeShift x₀)
+  filter_upwards [hall] with ω hω x
+  set x₀ := latticeRound x
+  obtain ⟨B, hB⟩ := hω x₀
+  refine ⟨max 1 (B / Real.sqrt c), ?_⟩
+  rintro _ ⟨k, rfl⟩
+  simp only
+  split_ifs with h
+  · refine le_max_of_le_right ?_
+    rw [le_div_iff₀ hsc, mul_comm]
+    have hk := hB ⟨k, rfl⟩
+    have hZk := hZ1 (latticeShift k) ω
+    have hin : euclideanNorm (latticeShift x₀ - latticeShift k) ≤
+        (Real.sqrt c * Z (latticeShift k) ω) ^ 2 := by
+      have h1 := euclideanNorm_add_le (latticeShift x₀ - x) (x - latticeShift k)
+      rw [sub_add_sub_cancel] at h1
+      have h2 := euclideanNorm_sub_latticeRound_le x
+      rw [euclideanNorm_sub_comm] at h2
+      rw [mul_pow, Real.sq_sqrt (by linarith), hc]
+      have h3 : 1 ≤ Z (latticeShift k) ω ^ 2 := by nlinarith
+      nlinarith [Real.sqrt_nonneg (d : ℝ)]
+    simp only [hin, ↓reduceIte] at hk
+    exact hk
+  · exact le_max_left _ _
+
+/-! ## The scale of Lemma 9.9 (fill (F1) of erratum L99-step2)
+
+`Y(x) = max(1, X(x), c · reachSup Y₈ x)`, with `X` the stationary extension of the scales of
+Lemma 3.17 and Proposition 6.2 (AKM.txt 22430-22434) and `Y₈` the scale of Theorem 8.20 at
+`σ₈ = (σ + d)/2`. The book's `Y_σ = max(X_σ, Y₈)`; the reach envelope replaces `Y₈` (fill (F1)). -/
+
+/-- **The scale of Lemma 9.9**: `max(1, X(x), c · reachSup Z x)`. -/
+def scale (X Z : Vec d → ℝ) (c : ℝ) (x : Vec d) : ℝ :=
+  max 1 (max (X x) (c * reachSup Z x))
+
+theorem one_le_scale (X Z : Vec d → ℝ) (c : ℝ) (x : Vec d) : 1 ≤ scale X Z c x :=
+  le_max_left _ _
+
+/-- **The stochastic bound of the scale** (9.39): `max` of `O_σ` bounds, with `osBound_reachSup`
+for the envelope (`σ ≤ σ₈`). -/
+theorem osBound_scale {Ω : Type*} [MeasurableSpace Ω] {σ σ₈ C₀ C₁ c : ℝ} (hσ : 0 < σ)
+    (hσσ : σ ≤ σ₈) (hC₀ : 0 < C₀) (hC₁ : 0 < C₁) (hc : 0 < c) (d : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure Ω) [IsProbabilityMeasure P] (X Z : Vec d → Ω → ℝ),
+      (∀ z, OsBound P (Z z) σ₈ C₀) → (∀ x, OsBound P (X x) σ C₁) →
+      ∀ x : Vec d, OsBound P (fun ω => scale (fun z => X z ω) (fun z => Z z ω) c x) σ C := by
+  obtain ⟨C', hC', h⟩ := osBound_reachSup (Ω := Ω) hσ hσσ hC₀ d
+  refine ⟨(2 : ℝ) ^ σ⁻¹ * max (1 / Real.log 2 ^ σ⁻¹) ((2 : ℝ) ^ σ⁻¹ * max C₁ (c * C')),
+    mul_pos (by positivity) (lt_max_of_lt_right (mul_pos (by positivity)
+      (lt_max_of_lt_left hC₁))), fun P _ X Z hZ hX x => ?_⟩
+  exact osBound_max (osBound_of_le_const measurable_const hσ one_pos
+    (Eventually.of_forall fun _ => le_rfl)) (osBound_max (hX x) ((h P Z hZ x).const_mul hc))
 
 /-! ## Proposition 6.2 at every centre (the stationary extension of its scale)
 
