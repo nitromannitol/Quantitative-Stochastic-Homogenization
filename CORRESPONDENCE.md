@@ -4254,3 +4254,13 @@ side is $O(L^{-2})$.
   t ∈ [2^m, 2^{m+1}). The shell B₂∖B₁ (t = 1) is a fill (limit t ↓ 1 of (3.104)). ROUTE DEVIATION (erratum E-3.22-C): the
   constant is C(d, k, β), not the printed C(d).
   Status: partial form; printed route (route audit qa-216 PASS).
+
+## Section 9.2: the continuity of the corrector potentials (`Ch09/Sec02/Statements.lean`)
+
+The hypothesis `∀ k, ∀ᵐ a ∂P, Continuous ((φ k).potential a)`: `φ_{e_k}` is the continuous version
+(scalar case, De Giorgi–Nash; Remark 3.19), and these statements evaluate it at points
+(formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z; no erratum).
+- **Lemma 9.15** (`lemma_9_15_statement`): repair L915-cont: continuity hypothesis.
+- **The induction step (9.73)** (`induction_9_73_statement`): repair L915-cont: continuity hypothesis.
+- **Lemma 9.17** (`lemma_9_17_statement`): repair L915-cont: continuity hypothesis.
+- **Lemma 9.18** (`lemma_9_18_statement`): repair L915-cont: continuity hypothesis.
