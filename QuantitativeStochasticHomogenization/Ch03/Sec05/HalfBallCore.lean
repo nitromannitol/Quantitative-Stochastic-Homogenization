@@ -29,7 +29,7 @@ theorem halfBall_eq_smul {t : ℝ} (ht : 0 < t) (r : ℝ) (i : Fin d) :
     ball (0 : Vec d) (t * r) ∩ {x | 0 < x i} = t • (ball (0 : Vec d) r ∩ {x | 0 < x i}) := by
   ext x
   rw [mem_smul_set_iff_inv_smul_mem₀ ht.ne']
-  simp only [mem_inter_iff, mem_setOf_eq, ball, sub_zero, Pi.smul_apply, smul_eq_mul]
+  simp only [mem_inter_iff, mem_ofPred_eq, ball, sub_zero, Pi.smul_apply, smul_eq_mul]
   rw [euclideanNorm_smul_of_zero_le _ (inv_nonneg.2 ht.le)]
   constructor
   · rintro ⟨h1, h2⟩
@@ -131,6 +131,92 @@ theorem abs_entry_le_of_bounds {A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hAt : A.
   exact (abs_apply_le_euclideanNorm _ l).trans h
 
 /-! ## The bound -/
+
+/-- **The pointwise bound from the `L²` bounds** (the Morrey step, AKM 7508, filled by the
+Sobolev inequality on boxes): if every `∂_L v` of order at most `k + d` is in `L²(E_{3R/4})` with
+`‖∂_L v‖_{L̲²(E_{3R/4})} ≤ M |L|`, then for `x ∈ E_{R/2}` and `|L| = k`,
+`|∂_L v(x)| ≤ ∑_{S ⊆ \{1, …, d\}} ℓ^{|S| - d} (2R)^d M(|S| + k)` with `ℓ = R/(8d)`. -/
+theorem abs_tangentialDeriv_le_box_sum (hd : 0 < d) {R : ℝ} (hR : 0 < R) (i : Fin d)
+    {v : Vec d → ℝ} (hvs : ContDiffOn ℝ (⊤ : ℕ∞) v (ball 0 R ∩ {x | 0 < x i})) (k : ℕ)
+    (M : ℕ → ℝ)
+    (hall : ∀ L : List (Fin d), L.length ≤ k + d →
+      MemLp (tangentialDeriv L v) 2 (volume.restrict (ball 0 (3 * R / 4) ∩ {x | 0 < x i})) ∧
+        scalarRms volume (ball 0 (3 * R / 4) ∩ {x | 0 < x i}) (tangentialDeriv L v) ≤
+          M L.length) :
+    ∀ x ∈ ball 0 (R / 2) ∩ {x | 0 < x i}, ∀ L : List (Fin d), L.length = k →
+      |tangentialDeriv L v x| ≤ ∑ S' ∈ (Finset.univ : Finset (Fin d)).powerset,
+        (R / (8 * d))⁻¹ ^ (d - S'.card) * ((2 * R) ^ d * M (S'.card + k)) := by
+  classical
+  set E := ball (0 : Vec d) R ∩ {x | 0 < x i} with hEdef
+  set V := ball (0 : Vec d) (3 * R / 4) ∩ {x | 0 < x i} with hVdef
+  have hEo : IsOpen E := isOpen_halfBall R i
+  have hVE : V ⊆ E := halfBall_subset (by linarith) i
+  have hV0 : 0 < volume.real V := measureReal_halfBall_pos (by positivity) i
+  have hVt : volume V < ⊤ := volume_halfBall_lt_top (by positivity) i
+  have hfin : IsFiniteMeasure (volume.restrict V) := isFiniteMeasure_restrict.2 hVt.ne
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  intro x hx L hL
+  set ℓ : ℝ := R / (8 * d) with hℓdef
+  have hℓ : 0 < ℓ := by positivity
+  set a : Vec d := fun j => if j = i then x i else x j - ℓ / 2 with hadef
+  have hxQ : x ∈ box a ℓ := by
+    intro j _
+    by_cases hj : j = i
+    · subst hj; simp [hadef, hℓ.le]
+    · simp only [hadef, hj, ↓reduceIte, mem_Icc]; constructor <;> linarith
+  have hQV : box a ℓ ⊆ V := by
+    intro z hz
+    have hcoord : ∀ j, |z j - x j| ≤ ℓ := by
+      intro j
+      have := hz j (mem_univ j)
+      by_cases hj : j = i
+      · subst hj; simp only [hadef, ↓reduceIte, mem_Icc] at this
+        rw [abs_le]; constructor <;> linarith
+      · simp only [hadef, hj, ↓reduceIte, mem_Icc] at this
+        rw [abs_le]; constructor <;> linarith
+    have hnorm : euclideanNorm (z - x) ≤ R / 8 := by
+      unfold euclideanNorm
+      rw [Real.sqrt_le_left (by positivity)]
+      calc euclideanSq (z - x) = ∑ j, (z - x) j * (z - x) j := rfl
+        _ ≤ ∑ _j : Fin d, ℓ ^ 2 := Finset.sum_le_sum fun j _ => by
+            rw [← sq, Pi.sub_apply, ← sq_abs]
+            exact pow_le_pow_left₀ (abs_nonneg _) (hcoord j) 2
+        _ = d * ℓ ^ 2 := by simp
+        _ ≤ (R / 8) ^ 2 := by
+            rw [hℓdef, div_pow, div_pow, mul_pow]
+            field_simp
+            nlinarith
+    have hxn : euclideanNorm (x - 0) < R / 2 := hx.1
+    rw [sub_zero] at hxn
+    refine ⟨?_, ?_⟩
+    · show euclideanNorm (z - 0) < 3 * R / 4
+      rw [sub_zero]
+      calc euclideanNorm z = euclideanNorm ((z - x) + x) := by rw [sub_add_cancel]
+        _ ≤ euclideanNorm (z - x) + euclideanNorm x := euclideanNorm_add_le' _ _
+        _ < 3 * R / 4 := by linarith
+    · have := hz i (mem_univ i)
+      simp only [hadef, ↓reduceIte, mem_Icc] at this
+      exact lt_of_lt_of_le hx.2 this.1
+  have hfs : ContDiffOn ℝ (⊤ : ℕ∞) (tangentialDeriv L v) E := contDiffOn_tangentialDeriv hEo hvs L
+  refine (abs_le_box hEo hfs hℓ (hQV.trans hVE) hxQ).trans (Finset.sum_le_sum fun S' _ => ?_)
+  set m := S'.card with hm
+  have hmix : mixedDeriv S' (tangentialDeriv L v) = tangentialDeriv (S'.sort (· ≤ ·) ++ L) v := by
+    unfold mixedDeriv; rw [tangentialDeriv_append]
+  have hlen : (S'.sort (· ≤ ·) ++ L).length = m + k := by simp [hm, hL]
+  have hmd : m ≤ d := by rw [hm]; simpa using Finset.card_le_univ S'
+  obtain ⟨hmem, hbd⟩ := hall (S'.sort (· ≤ ·) ++ L) (by rw [hlen]; omega)
+  rw [hlen] at hbd
+  rw [hmix]
+  have hI1 : ∫ y in box a ℓ, |tangentialDeriv (S'.sort (· ≤ ·) ++ L) v y| ≤
+      ∫ y in V, |tangentialDeriv (S'.sort (· ≤ ·) ++ L) v y| :=
+    setIntegral_mono_set (hmem.integrable one_le_two).abs
+      (Eventually.of_forall fun y => abs_nonneg _) (Eventually.of_forall hQV)
+  have hI2 := setIntegral_abs_le_measureReal_mul_scalarRms hV0 hVt hmem
+  have hVle : volume.real V ≤ (2 * R) ^ d := measureReal_halfBall_le (by positivity) i |>.trans
+    (pow_le_pow_left₀ (by positivity) (by linarith) d)
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  refine hI1.trans (hI2.trans ?_)
+  exact mul_le_mul hVle hbd (scalarRms_nonneg _ _) (by positivity)
 
 /-- **Lemma 3.30 for `e = e_i` and symmetric `ā`**: there is `C(k, d, Λ)` such that every
 `HalfBallZeroSolution` `(u, g)` on `E_R` has a representative `v` smooth in `E_R` with
@@ -286,91 +372,29 @@ theorem halfBall_derivative_bound (hd : 0 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k : 
       (pow_le_pow_right₀ hc1 (List.count_le_length)) (hS0 _))⟩
   -- the pointwise bound by the Sobolev inequality on a box
   intro x hx L hL
-  set ℓ : ℝ := R / (8 * d) with hℓdef
-  have hℓ : 0 < ℓ := by positivity
-  set a : Vec d := fun j => if j = i then x i else x j - ℓ / 2 with hadef
-  have hxQ : x ∈ box a ℓ := by
-    intro j _
-    by_cases hj : j = i
-    · subst hj; simp [hadef, hℓ.le]
-    · simp only [hadef, hj, ↓reduceIte, mem_Icc]; constructor <;> linarith
-  have hQV : box a ℓ ⊆ V := by
-    intro z hz
-    have hcoord : ∀ j, |z j - x j| ≤ ℓ := by
-      intro j
-      have := hz j (mem_univ j)
-      by_cases hj : j = i
-      · subst hj; simp only [hadef, ↓reduceIte, mem_Icc] at this
-        rw [abs_le]; constructor <;> linarith
-      · simp only [hadef, hj, ↓reduceIte, mem_Icc] at this
-        rw [abs_le]; constructor <;> linarith
-    have hnorm : euclideanNorm (z - x) ≤ R / 8 := by
-      unfold euclideanNorm
-      rw [Real.sqrt_le_left (by positivity)]
-      calc euclideanSq (z - x) = ∑ j, (z - x) j * (z - x) j := rfl
-        _ ≤ ∑ _j : Fin d, ℓ ^ 2 := Finset.sum_le_sum fun j _ => by
-            rw [← sq, Pi.sub_apply, ← sq_abs]
-            exact pow_le_pow_left₀ (abs_nonneg _) (hcoord j) 2
-        _ = d * ℓ ^ 2 := by simp
-        _ ≤ (R / 8) ^ 2 := by
-            rw [hℓdef, div_pow, div_pow, mul_pow]
-            field_simp
-            nlinarith
-    have hxn : euclideanNorm (x - 0) < R / 2 := hx.1
-    rw [sub_zero] at hxn
-    refine ⟨?_, ?_⟩
-    · show euclideanNorm (z - 0) < 3 * R / 4
-      rw [sub_zero]
-      calc euclideanNorm z = euclideanNorm ((z - x) + x) := by rw [sub_add_cancel]
-        _ ≤ euclideanNorm (z - x) + euclideanNorm x := euclideanNorm_add_le' _ _
-        _ < 3 * R / 4 := by linarith
-    · have := hz i (mem_univ i)
-      simp only [hadef, ↓reduceIte, mem_Icc] at this
-      exact lt_of_lt_of_le hx.2 this.1
-  have hfs : ContDiffOn ℝ (⊤ : ℕ∞) (tangentialDeriv L v) E := contDiffOn_tangentialDeriv hEo hvs L
-  have hbox := abs_le_box hEo hfs hℓ (hQV.trans hVE) hxQ
-  refine hbox.trans ?_
+  refine (abs_tangentialDeriv_le_box_sum hd hR i hvs k (fun n => c ^ n * S n) hall x hx L
+    hL).trans ?_
   have hterm : ∀ S' ∈ (Finset.univ : Finset (Fin d)).powerset,
-      ℓ⁻¹ ^ (d - S'.card) * ∫ y in box a ℓ, |mixedDeriv S' (tangentialDeriv L v) y| ≤
+      (R / (8 * d))⁻¹ ^ (d - S'.card) * ((2 * R) ^ d * (c ^ (S'.card + k) * S (S'.card + k))) ≤
         T * (R ^ k)⁻¹ * nu := by
     intro S' _
     set m := S'.card with hm
     have hmd : m ≤ d := by
       rw [hm]; simpa using Finset.card_le_univ S'
-    have hmix : mixedDeriv S' (tangentialDeriv L v) =
-        tangentialDeriv (S'.sort (· ≤ ·) ++ L) v := by
-      unfold mixedDeriv; rw [tangentialDeriv_append]
-    have hlen : (S'.sort (· ≤ ·) ++ L).length = m + k := by simp [hm, hL]
-    obtain ⟨hmem, hbd⟩ := hall (S'.sort (· ≤ ·) ++ L) (by rw [hlen]; omega)
-    rw [hlen] at hbd
-    rw [hmix]
-    have hfin : IsFiniteMeasure (volume.restrict V) := isFiniteMeasure_restrict.2 hVt.ne
-    have hI1 : ∫ y in box a ℓ, |tangentialDeriv (S'.sort (· ≤ ·) ++ L) v y| ≤
-        ∫ y in V, |tangentialDeriv (S'.sort (· ≤ ·) ++ L) v y| :=
-      setIntegral_mono_set (hmem.integrable one_le_two).abs
-        (Eventually.of_forall fun y => abs_nonneg _) (Eventually.of_forall hQV)
-    have hI2 := setIntegral_abs_le_measureReal_mul_scalarRms hV0 hVt hmem
-    have hVle : volume.real V ≤ (2 * R) ^ d := measureReal_halfBall_le (by positivity) i |>.trans
-      (pow_le_pow_left₀ (by positivity) (by linarith) d)
-    have hstep : ℓ⁻¹ ^ (d - m) * ∫ y in box a ℓ, |tangentialDeriv (S'.sort (· ≤ ·) ++ L) v y| ≤
-        ℓ⁻¹ ^ (d - m) * ((2 * R) ^ d * (c ^ (m + k) * S (m + k))) := by
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      refine hI1.trans (hI2.trans ?_)
-      exact mul_le_mul hVle hbd (scalarRms_nonneg _ _) (by positivity)
     have hRd : R ^ d = R ^ (d - m) * R ^ m := by rw [← pow_add, Nat.sub_add_cancel hmd]
     have h8 : (1 : ℝ) ≤ 8 * d := by linarith
-    calc _ ≤ ℓ⁻¹ ^ (d - m) * ((2 * R) ^ d * (c ^ (m + k) * S (m + k))) := hstep
-      _ = (8 * d) ^ (d - m) * 2 ^ d * c ^ (m + k) * (B * Kc ^ (m + k)) * (R ^ k)⁻¹ * nu := by
-          rw [hSdef, hℓdef]
+    calc _ = (8 * d) ^ (d - m) * 2 ^ d * c ^ (m + k) * (B * Kc ^ (m + k)) * (R ^ k)⁻¹ * nu := by
+          rw [hSdef]
           simp only
           rw [inv_div, div_pow, mul_pow, mul_pow (2 : ℝ) R d, hRd, pow_add]
           field_simp
           ring
       _ ≤ T * (R ^ k)⁻¹ * nu := by
           rw [hTdef]
-          gcongr <;> first | exact h8 | exact hc1 | exact hKc1 | exact Nat.sub_le d m | omega
+          gcongr
+          first | exact h8 | exact hc1 | exact hKc1 | exact Nat.sub_le d m
   calc ∑ S' ∈ (Finset.univ : Finset (Fin d)).powerset,
-        ℓ⁻¹ ^ (d - S'.card) * ∫ y in box a ℓ, |mixedDeriv S' (tangentialDeriv L v) y|
+        (R / (8 * d))⁻¹ ^ (d - S'.card) * ((2 * R) ^ d * (c ^ (S'.card + k) * S (S'.card + k)))
       ≤ ∑ _S' ∈ (Finset.univ : Finset (Fin d)).powerset, T * (R ^ k)⁻¹ * nu :=
         Finset.sum_le_sum hterm
     _ = 2 ^ d * T * (R ^ k)⁻¹ * nu := by

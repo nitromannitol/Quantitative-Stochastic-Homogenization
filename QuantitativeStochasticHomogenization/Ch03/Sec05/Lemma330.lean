@@ -10,8 +10,9 @@ Section 3.5, Lemma 3.30: for every `k ∈ ℕ` there is `C(k, d, Λ)` such that,
 unit vector `e` and solution `u ∈ H¹(E_R)` of `-∇ · ā∇u = 0` in `E_R = B_R ∩ {x · e > 0}` with
 `u = 0` on the flat part `E⁰_R`, `‖∇^k u‖_{L^∞(E_{R/2})} ≤ C R^{-k} ‖u‖_{L̲²(E_R)}` (3.121)–(3.122).
 
-The proof: "By rotating, we may assume `e = e_i`" (P1): with the Householder reflection `Q`,
-`Q e = e_i`, the function `u(Q ·)` solves the equation with `Q ā Q` in `B_R ∩ {x_i > 0}`; the
+The proof (AKM 7474): "After rotation we may assume that e = e_d." Here the coordinate direction
+is `e_i`, `i` the first coordinate, and the rotation is the Householder reflection `Q`,
+`Q e = e_i`; the function `u(Q ·)` solves the equation with `Q ā Q` in `B_R ∩ {x_i > 0}`; the
 antisymmetric part of `ā` does not contribute to the equation. The bound for `e = e_i` and
 symmetric `ā` is `halfBall_derivative_bound`. The derivatives of `v(Q ·)` in the coordinate
 directions are combinations of those of `v` with coefficients `|Q_{ab}| ≤ 1`.
@@ -176,6 +177,78 @@ theorem abs_iteratedFDeriv_comp_orth_le {U : Set (Vec d)} (hU : IsOpen U) {v : V
 
 end Orthogonal
 
+/-- **The rotation of Lemma 3.30**: for a unit vector `e` and a direction `i`, the Householder
+reflection `Q` of `-e + e_i` is symmetric, orthogonal and maps `e` to `e_i`, so `Qy·e = y_i`. -/
+theorem exists_householder_of_unit {e : Vec d} (he : euclideanNorm e = 1) (i : Fin d) :
+    ∃ Q : Mat d, Q.transpose = Q ∧ Q * Q = 1 ∧ ∀ y : Vec d, dot (Q.mulVec y) e = y i := by
+  have hee : dot e e = 1 := by
+    have h := he
+    unfold euclideanNorm at h
+    rw [Real.sqrt_eq_one] at h
+    exact h
+  set Q : Mat d := BallChart.householder (-e + unitVector i) with hQdef
+  have hQt : Q.transpose = Q := by
+    rw [hQdef, BallChart.householder, Matrix.transpose_sub, Matrix.transpose_one,
+      Matrix.transpose_smul, Matrix.transpose_vecMulVec]
+  have hQQ : Q * Q = 1 := by
+    have h := ConvexChart.householder_mem_orthogonalGroup (-e + unitVector i)
+    rw [Matrix.mem_orthogonalGroup_iff] at h
+    rw [← hQdef] at h
+    rwa [hQt] at h
+  have hQe : Q.mulVec e = unitVector i := by
+    have h := BallChart.householder_mulVec_unit i (u := -e) (by
+      change dotProduct (-e) (-e) = 1
+      rw [neg_dotProduct, dotProduct_neg, neg_neg]; exact hee)
+    rw [← hQdef, Matrix.mulVec_neg] at h
+    exact neg_inj.1 h
+  refine ⟨Q, hQt, hQQ, fun y => ?_⟩
+  rw [dot_mulVec_left_of_orth hQt, hQe, dot_unitVector_right_apply]
+
+section HalfBall
+
+variable {Q : Mat d} (hQt : Q.transpose = Q) (hQQ : Q * Q = 1) {e : Vec d} {i : Fin d}
+  (hdotQ : ∀ y : Vec d, dot (Q.mulVec y) e = y i)
+include hQt hQQ hdotQ
+
+/-- `Q` maps the half ball `E_r` in the direction `e` into the half ball in the direction `e_i`. -/
+theorem mulVec_mem_halfBall_of_orth {r : ℝ} {x : Vec d}
+    (hx : x ∈ ball (0 : Vec d) r ∩ {x | 0 < dot x e}) :
+    Q.mulVec x ∈ ball (0 : Vec d) r ∩ {y | 0 < y i} := by
+  refine ⟨?_, ?_⟩
+  · show euclideanNorm (Q.mulVec x - 0) < r
+    rw [sub_zero, euclideanNorm_mulVec_of_orth hQt hQQ]
+    simpa using (show euclideanNorm (x - 0) < r from hx.1)
+  · show 0 < (Q.mulVec x) i
+    rw [← hdotQ (Q.mulVec x), mulVec_mulVec_self_of_orth hQQ]; exact hx.2
+
+/-- The image under `Q` of the half ball in the direction `e_i` is the half ball in the
+direction `e`. -/
+theorem toLin'_image_halfBall_of_orth (R : ℝ) :
+    Matrix.toLin' Q '' (ball (0 : Vec d) R ∩ {y | 0 < y i}) =
+      ball (0 : Vec d) R ∩ {x | 0 < dot x e} := by
+  ext x
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    rw [Matrix.toLin'_apply]
+    refine ⟨?_, ?_⟩
+    · show euclideanNorm (Q.mulVec y - 0) < R
+      rw [sub_zero, euclideanNorm_mulVec_of_orth hQt hQQ]
+      simpa using (show euclideanNorm (y - 0) < R from hy.1)
+    · show 0 < dot (Q.mulVec y) e
+      rw [hdotQ]; exact hy.2
+  · intro hx
+    refine ⟨Q.mulVec x, ?_, by rw [Matrix.toLin'_apply, mulVec_mulVec_self_of_orth hQQ]⟩
+    have hQx := hdotQ (Q.mulVec x)
+    rw [mulVec_mulVec_self_of_orth hQQ] at hQx
+    refine ⟨?_, ?_⟩
+    · show euclideanNorm (Q.mulVec x - 0) < R
+      rw [sub_zero, euclideanNorm_mulVec_of_orth hQt hQQ]
+      simpa using (show euclideanNorm (x - 0) < R from hx.1)
+    · show 0 < (Q.mulVec x) i
+      rw [← hQx]; exact hx.2
+
+end HalfBall
+
 /-! ## Lemma 3.30 -/
 
 /-- **Lemma 3.30.** -/
@@ -207,60 +280,17 @@ theorem lemma_3_30 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k : ℕ) :
   have hAst : As.transpose = As := symmetricPart_transpose A
   have hdivs := (hasWeakDivergence_mulVec_iff_symmetricPart hw A).1 hdiv
   -- the Householder reflection `Q`, `Q e = e_i`
-  have hee : dot e e = 1 := by
-    have h := he
-    unfold euclideanNorm at h
-    have : euclideanSq e = 1 := by
-      rw [Real.sqrt_eq_one] at h; exact h
-    exact this
-  set Q : Mat d := BallChart.householder (-e + unitVector i) with hQdef
-  have hQt : Q.transpose = Q := by
-    rw [hQdef, BallChart.householder, Matrix.transpose_sub, Matrix.transpose_one,
-      Matrix.transpose_smul, Matrix.transpose_vecMulVec]
-  have hQQ : Q * Q = 1 := by
-    have h := ConvexChart.householder_mem_orthogonalGroup (-e + unitVector i)
-    rw [Matrix.mem_orthogonalGroup_iff] at h
-    rw [← hQdef] at h
-    rwa [hQt] at h
-  have hQe : Q.mulVec e = unitVector i := by
-    have h := BallChart.householder_mulVec_unit i (u := -e) (by
-      change dotProduct (-e) (-e) = 1
-      rw [neg_dotProduct, dotProduct_neg, neg_neg]; exact hee)
-    rw [← hQdef, Matrix.mulVec_neg] at h
-    exact neg_inj.1 h
-  have hQei : Q.mulVec (unitVector i) = e := by
-    rw [← hQe, mulVec_mulVec_self_of_orth hQQ]
+  obtain ⟨Q, hQt, hQQ, hdotQ⟩ := exists_householder_of_unit he i
   have hdet := det_ne_zero_of_mul_self hQQ
   have hQQw := mulVec_mulVec_self_of_orth hQQ
-  have hdotQ : ∀ y : Vec d, dot (Q.mulVec y) e = y i := by
-    intro y
-    rw [dot_mulVec_left_of_orth hQt, hQe, dot_unitVector_right_apply]
   -- the half balls
   set E := ball (0 : Vec d) R ∩ {x | 0 < dot x e} with hEdef
   set E' := ball (0 : Vec d) R ∩ {y | 0 < y i} with hE'def
   have hE'o : IsOpen E' := isOpen_halfBall R i
   have hmapsto : ∀ {r : ℝ} {x : Vec d}, x ∈ ball (0 : Vec d) r ∩ {x | 0 < dot x e} →
-      Q.mulVec x ∈ ball (0 : Vec d) r ∩ {y | 0 < y i} := by
-    intro r x hx
-    refine ⟨?_, ?_⟩
-    · show euclideanNorm (Q.mulVec x - 0) < r
-      rw [sub_zero, euclideanNorm_mulVec_of_orth hQt hQQ]
-      simpa using (show euclideanNorm (x - 0) < r from hx.1)
-    · show 0 < (Q.mulVec x) i
-      rw [← hdotQ (Q.mulVec x), hQQw]; exact hx.2
-  have himage : Matrix.toLin' Q '' E' = E := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      rw [Matrix.toLin'_apply]
-      refine ⟨?_, ?_⟩
-      · show euclideanNorm (Q.mulVec y - 0) < R
-        rw [sub_zero, euclideanNorm_mulVec_of_orth hQt hQQ]
-        simpa using (show euclideanNorm (y - 0) < R from hy.1)
-      · show 0 < dot (Q.mulVec y) e
-        rw [hdotQ]; exact hy.2
-    · intro hx
-      exact ⟨Q.mulVec x, hmapsto hx, by rw [Matrix.toLin'_apply, hQQw]⟩
+      Q.mulVec x ∈ ball (0 : Vec d) r ∩ {y | 0 < y i} :=
+    fun hx => mulVec_mem_halfBall_of_orth hQt hQQ hdotQ hx
+  have himage : Matrix.toLin' Q '' E' = E := toLin'_image_halfBall_of_orth hQt hQQ hdotQ R
   have himageB := toLin'_image_ball_of_orth hQt hQQ R
   -- the transformed solution
   set u' : Vec d → ℝ := fun y => u (Q.mulVec y) with hu'def

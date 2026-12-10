@@ -4,10 +4,13 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
 /-!
 # Lemma 3.30, fourth step: the normal derivatives from the equation
 
-Armstrong–Kuusi–Mourrat, Section 3.5, the proof of Lemma 3.30: "To obtain estimates on the normal
-derivatives, we use the equation: since `ā_{ii} ≥ 1`, `∂_i² u = -ā_{ii}⁻¹ ∑_{(l,m) ≠ (i,i)}
-ā_{lm} ∂_l ∂_m u`, and differentiating this identity reduces any derivative containing `∂_i`
-at least twice to derivatives containing it fewer times." (the steps from (3.123) to (3.124)).
+Armstrong–Kuusi–Mourrat, Section 3.5, the proof of Lemma 3.30 (AKM 7491-7505): "By the equation,
+we deduce the existence of a bounded matrix `A_m` such that `∂_d² u_{m−1}(x) = A_m ∇u_m(x)`.
+Indeed, this follows from the positivity of `a_dd` [...]. Using this formula repeatedly it is easy
+to see that there exists a bounded matrix `B_m` such that `∇^m u = B_m ∇u_{m−1}`." Here the
+normal direction is `e_i` and `ā_{ii} ≥ 1`: `∂_i² u = -ā_{ii}⁻¹ ∑_{(l,m) ≠ (i,i)} ā_{lm} ∂_l ∂_m u`,
+and differentiating this identity reduces any derivative containing `∂_i` at least twice to
+derivatives containing it fewer times (between (3.123) and the bound on `‖∇^m u‖_{L²(E_{R/2})}`).
 
 * `coordinateDerivative_congr_of_eqOn`, `tangentialDeriv_congr_of_eqOn`: locality of derivatives
   on open sets.

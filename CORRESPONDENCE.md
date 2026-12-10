@@ -4311,3 +4311,16 @@ side is $O(L^{-2})$.
     conormal condition on {x₁ = 0}, and the Dirichlet condition with the odd reflection on {x₂ = 0}, with integration by
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
+
+## Section 3.5: Lemma 3.30 (`Ch03/Sec05/HalfBall*.lean`, `Ch03/Sec05/Lemma330.lean`)
+
+- **Lemma 3.30** (`QSH.lemma_3_30`, Ch03/Sec05/Lemma330.lean, AKM 7458-7508): the approved statement (qa-257); the
+  representative `v` of `u` is smooth in `E_R` and `|∇^k v| ≤ C R^{-k} ‖u‖_{L̲²(E_R)}` on `E_{R/2}`, `C(k, d, Λ)`.
+- Proof: as printed. The rotation to `e = e_i` (Householder reflection) with the antisymmetric part of `ā` dropped
+  (fill); `u_m = (∇')^m u` solves the same problem (`HalfBallZeroSolution.tangential`); the Caccioppoli estimate at the
+  flat part (`halfBall_caccioppoli`) and its iteration (3.123) (`halfBall_tangential_iterate`, `N` steps of size
+  `R/(4N)`); the normal derivatives by the equation (`scalarRms_tangentialDeriv_le_of_tangential`); the smooth
+  representative (fill: Weyl's lemma, `exists_contDiffOn_of_constant`). Filled gap: Morrey (box Sobolev): Morrey's
+  inequality for sufficiently large m (AKM 7508) in the form of the Sobolev inequality on boxes and Cauchy–Schwarz,
+  `m ⩾ d` (lc-chk3, coord-check-qa-341-form; no DEVIATIONS row).
+  Status: as printed; filled gap: Morrey (box Sobolev) (route audit qa-341, fixes qa-257b).
