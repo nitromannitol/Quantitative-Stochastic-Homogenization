@@ -4,6 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevCorrector
 import QuantitativeStochasticHomogenization.Ch04.Sec03.TrialGapCore
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorIdentification
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HighContrastDivCurl
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Families of first-order and flux correctors above a random scale
