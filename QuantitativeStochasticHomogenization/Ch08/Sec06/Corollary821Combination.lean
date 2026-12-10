@@ -21,10 +21,10 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 8.6. The print (AKM.txt 21443–21445): "Alternatively, we can obtain (8.75) from (8.74) by
 repeating the argument of Step 2 in the proof of Theorem 8.20 above, using the (elliptic) `C^{1,1}`
 regularity estimate. The details are left to the reader." Step 3 of the proof of Theorem 8.20
-(the gradient step, AKM.txt 21270–21432) splits the radii at `r = t^{1/2 - δ₁}`
-(AKM.txt 21418–21432): small radii by the `C^{1,1}` estimate and the two-scale expansion, large radii by "the
-Caccioppoli inequality, (8.70) and Lemma 8.24". In elliptic form the split is at `r = R^{1 - δ₁}`,
-`R = |x - y|`.
+(the gradient step, AKM.txt 21270–21432) splits the radii at `r = t^{1/2−δ(d−σ)/2}` (`δ₁` here)
+(AKM.txt 21418–21432): small radii by the `C^{1,1}` estimate and the two-scale expansion, large
+radii by "the Caccioppoli inequality, (8.70) and Lemma 8.24". In elliptic form the split is at
+`r = R^{1 - δ₁}`, `R = |x - y|`.
 
 * `scalarRms_sub_le_of_shift`: the `C^{1,1}` estimate at a centre `z` moved to a centre `x` with
   `|x - z| ⩽ ρ` (the lattice centre of the scale, `ρ = √d`).
@@ -37,6 +37,8 @@ Caccioppoli inequality, (8.70) and Lemma 8.24". In elliptic form the split is at
   estimate for `G(·, y) - Ḡ(x - y)` on `B_{3R/4 - √d}(z)` (Theorem 3.8 `(iii)₁`), the element of
   `A₁` written as a corrected affine function (first-order Liouville), and the bounds of `Ḡ` on
   `B_{R/2}(x)`. Large radii `r ⩾ R^{1 - δ₁}`: `vectorRms_grad_sub_ellipticTwoScale_large_le`.
+  `vectorRms_grad_sub_ellipticTwoScale_le_uniform` is the same theorem with the constant `K₀`
+  (depending only on `d`) chosen before `Λ` and the other constants.
   Both regimes use the same scale `X(y)` at `y` for (3.94) (Remark 3.19) and (6.13)
   (Proposition 6.2): `X(y) ⩽ R^{1 - θ'} ⩽ R/2`.
 -/
@@ -142,26 +144,14 @@ theorem corollary821Exponent_pos {θ θ' δ δ₁ : ℝ} (hθ : 0 < θ) (hθ' : 
   refine lt_min (lt_min hθ' (lt_min (by linarith) (lt_min (mul_pos hθ (by linarith)) hδ₁)))
     (by linarith)
 
-/-- **(8.75) for one coefficient field, `d > 2`** (filled gap: the combination of Step 3 in
-elliptic form, AKM.txt 21443–21445). Constants `K₀`, `C` depending on `d, Λ, θ, θ', δ, δ₁, K, C_E`
-and the `C^{1,1}` constant. Data: a `CorrectorData` with (3.94), (3.85), (6.13) above a scale
-`X ⩾ 1` at every centre; a scale `X₁₁` of the `C^{1,1}` estimate (Theorem 3.8 (iii)₁) at the
-centres `z` with `|w - z| ⩽ √d`, `X₁₁(z) ⩽ X(w)` (the lattice); first-order Liouville for `D.φ`;
-`u` with the weak gradient `g` solving the equation on `ℝ^d \ {y}`, `g ∈ L²` of the balls away from
-`y`, and (8.74) at distance `⩾ R/4` from `y`. Then for `R = |x - y|` large (four conditions), the
-scales `X(x), X(y) ⩽ R^{1-θ'}` and `r ∈ [X(x), R/2]`:
-`‖g - ∇F‖_{L̲²(B_r(x))} ⩽ C R^{-e} R^{1-d}`, `e = corollary821Exponent d θ θ' δ δ₁`.
-
-Small radii `r ⩽ R^{1-δ₁}`: `vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales`, with the
-`C^{1,1}` estimate for `G(·, y) - Ḡ(x - y)` on `B_{3R/4 - √d}(z)`, moved to the centre `x`
-(`scalarRms_sub_le_of_shift`), and the element of `A₁` written as a corrected affine function.
-Large radii: `vectorRms_grad_sub_ellipticTwoScale_large_le`, with `(R/r)^{d/2} ⩽ R^{δ₁ d/2}`, at
-the same scale `X(y)` at `y` as the small radii. The exponent is positive under the condition
-`δ₁ d/2 < min(δ, θ)` (with `0 < θ' < min(δ, 1)`, `δ₁ > 0`; `corollary821Exponent_pos`). -/
-theorem vectorRms_grad_sub_ellipticTwoScale_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 < Λ)
-    {θ θ' δ δ₁ K CE C₁₁ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hθ' : 0 ≤ θ') (hδ : 0 ≤ δ)
-    (hK : 0 ≤ K) (hCE : 0 ≤ CE) (hC₁₁ : 0 ≤ C₁₁) :
-    ∃ K₀ C : ℝ, 0 < K₀ ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
+/-- **`vectorRms_grad_sub_ellipticTwoScale_le` with `K₀` first**: the same proof; the constant
+`K₀` depends only on `d` (that of `vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales_uniform`),
+and it is chosen before `Λ` and the constants `θ, θ', δ, δ₁, K, C_E, C₁₁` (a quantifier reorder, no
+route change). -/
+theorem vectorRms_grad_sub_ellipticTwoScale_le_uniform (hd : 2 < d) :
+    ∃ K₀ : ℝ, 0 < K₀ ∧ ∀ (Λ θ θ' δ δ₁ K CE C₁₁ : ℝ), 1 < Λ → 0 < θ → θ ≤ 1 → 0 ≤ θ' → 0 ≤ δ →
+      0 ≤ K → 0 ≤ CE → 0 ≤ C₁₁ →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
       HomogenizedMatrixBounds A Λ → ∀ (D : CorrectorData a A) (X X₁₁ : Vec d → ℝ)
       (u : Vec d → ℝ) (g : Vec d → Vec d) (x y : Vec d) (R r : ℝ),
       (∀ w, 1 ≤ X w) →
@@ -190,6 +180,8 @@ theorem vectorRms_grad_sub_ellipticTwoScale_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 
         vectorRms volume (ball x r)
             (fun w => g w - ellipticGreenTwoScaleExpansionGrad A D.φ D.Dφ w y) ≤
           C * R ^ (-corollary821Exponent d θ θ' δ δ₁) * R ^ (1 - (d : ℝ)) := by
+  obtain ⟨K₀, hK₀, hU⟩ := vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales_uniform (d := d)
+  refine ⟨K₀, hK₀, fun Λ θ θ' δ δ₁ K CE C₁₁ hΛ hθ hθ1 hθ' hδ hK hCE hC₁₁ => ?_⟩
   have hd0 : 0 < d := by omega
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd0
   have hd2 : (2 : ℝ) < d := by exact_mod_cast hd
@@ -208,11 +200,10 @@ theorem vectorRms_grad_sub_ellipticTwoScale_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 
   have hMu0 : 0 ≤ Mu := by positivity
   set C₁ := Real.sqrt ((1 + sd) ^ d) * (C₁₁ * Mu * (4 * (1 + sd) ^ 2)) with hC₁
   have hC₁0 : 0 ≤ C₁ := by positivity
-  obtain ⟨K₀, CS, hK₀, hCS, hS⟩ := vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales
-    (d := d) (δ := δ) (δ₁ := δ₁) hΛ.le hθ hθ1 hθ' hK hC₁0 hCE₁0 hN₁ hG₂0
+  obtain ⟨CS, hCS, hS⟩ := hU Λ θ θ' δ δ₁ K C₁ CE₁ N₁ G₂ hΛ.le hθ hθ1 hθ' hK hC₁0 hCE₁0 hN₁ hG₂0
   obtain ⟨CL, hCL, hL⟩ := vectorRms_grad_sub_ellipticTwoScale_large_le (δ := δ) hd hΛ.le hα
     hθ.le hθ1 hK hCE₁0
-  refine ⟨K₀, CS + 2 * CL, hK₀, by positivity, ?_⟩
+  refine ⟨CS + 2 * CL, by positivity, ?_⟩
   intro a A hsymm hA D X X₁₁ u g x y R r hX1 hXc hlat h11 hLiou hφm hug hdiv hgL h74 hRdef hR1
     hR8 hR4 hR2 habs hXx hXy hXr hrR
   have hR0 : 0 < R := by linarith
@@ -567,5 +558,57 @@ theorem vectorRms_grad_sub_ellipticTwoScale_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 
       _ = 2 * CL * (R ^ (δ₁ * d / 2) * R ^ (-min δ θ)) * R ^ (1 - (d : ℝ)) := by ring
       _ ≤ 2 * CL * R ^ (-e) * R ^ (1 - (d : ℝ)) := by gcongr
       _ ≤ (CS + 2 * CL) * R ^ (-e) * R ^ (1 - (d : ℝ)) := by gcongr; linarith
+
+/-- **(8.75) for one coefficient field, `d > 2`** (filled gap: the combination of Step 3 in
+elliptic form, AKM.txt 21443–21445). Constants `K₀`, `C` depending on `d, Λ, θ, θ', δ, δ₁, K, C_E`
+and the `C^{1,1}` constant. Data: a `CorrectorData` with (3.94), (3.85), (6.13) above a scale
+`X ⩾ 1` at every centre; a scale `X₁₁` of the `C^{1,1}` estimate (Theorem 3.8 (iii)₁) at the
+centres `z` with `|w - z| ⩽ √d`, `X₁₁(z) ⩽ X(w)` (the lattice); first-order Liouville for `D.φ`;
+`u` with the weak gradient `g` solving the equation on `ℝ^d \ {y}`, `g ∈ L²` of the balls away from
+`y`, and (8.74) at distance `⩾ R/4` from `y`. Then for `R = |x - y|` large (four conditions), the
+scales `X(x), X(y) ⩽ R^{1-θ'}` and `r ∈ [X(x), R/2]`:
+`‖g - ∇F‖_{L̲²(B_r(x))} ⩽ C R^{-e} R^{1-d}`, `e = corollary821Exponent d θ θ' δ δ₁`.
+
+Small radii `r ⩽ R^{1-δ₁}`: `vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales`, with the
+`C^{1,1}` estimate for `G(·, y) - Ḡ(x - y)` on `B_{3R/4 - √d}(z)`, moved to the centre `x`
+(`scalarRms_sub_le_of_shift`), and the element of `A₁` written as a corrected affine function.
+Large radii: `vectorRms_grad_sub_ellipticTwoScale_large_le`, with `(R/r)^{d/2} ⩽ R^{δ₁ d/2}`, at
+the same scale `X(y)` at `y` as the small radii. The exponent is positive under the condition
+`δ₁ d/2 < min(δ, θ)` (with `0 < θ' < min(δ, 1)`, `δ₁ > 0`; `corollary821Exponent_pos`). -/
+theorem vectorRms_grad_sub_ellipticTwoScale_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 < Λ)
+    {θ θ' δ δ₁ K CE C₁₁ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hθ' : 0 ≤ θ') (hδ : 0 ≤ δ)
+    (hK : 0 ≤ K) (hCE : 0 ≤ CE) (hC₁₁ : 0 ≤ C₁₁) :
+    ∃ K₀ C : ℝ, 0 < K₀ ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
+      HomogenizedMatrixBounds A Λ → ∀ (D : CorrectorData a A) (X X₁₁ : Vec d → ℝ)
+      (u : Vec d → ℝ) (g : Vec d → Vec d) (x y : Vec d) (R r : ℝ),
+      (∀ w, 1 ≤ X w) →
+      (∀ w, CorrectorOscillationAbove D.φ w (X w) θ K ∧ CorrectorL2Above D.φ w (X w) θ K ∧
+        FluxCorrectorL2Above D.S w (X w) θ K) →
+      (∀ w, ∃ z, euclideanNorm (w - z) ≤ Real.sqrt d ∧ X₁₁ z ≤ X w) →
+      (∀ (z : Vec d) (R' : ℝ), X₁₁ z ≤ R' → ∀ v, IsSolutionBallAt a z R' v →
+        ∃ φ ∈ solutionGrowthSpace a 1, ∀ s : ℝ, X₁₁ z ≤ s → s ≤ R' →
+          scalarRms volume (ball z s) (fun w => v w - φ w) ≤
+            C₁₁ * (s / R') ^ 2 * scalarRms volume (ball z R') v) →
+      (∀ v ∈ solutionGrowthSpace a 1, ∃ (c : ℝ) (p : Vec d), ∀ᵐ w ∂(volume : Measure (Vec d)),
+        v w = c + dot p w + ∑ i, p i * D.φ (unitVector i) w) →
+      (∀ k, Measurable (D.φ (unitVector k))) →
+      HasWeakGradient {y}ᶜ u g →
+      HasWeakDivergence {y}ᶜ (fun w => (a w).mulVec (g w)) (fun _ => 0) →
+      (∀ (z : Vec d) (ρ : ℝ), ρ < euclideanNorm (z - y) → ∀ i,
+        MemLp (fun w => g w i) 2 (volume.restrict (ball z ρ))) →
+      (∀ w, R / 4 ≤ euclideanNorm (w - y) →
+        |u w - homogenizedEllipticGreen A (w - y)| ≤
+          CE * euclideanNorm (w - y) ^ (-δ) * euclideanNorm (w - y) ^ (2 - (d : ℝ))) →
+      R = euclideanNorm (x - y) → 1 ≤ R → 8 * Real.sqrt d ≤ R → 4 * R ^ (1 - δ₁) ≤ R →
+      2 * R ^ (1 - θ') ≤ R → 2 * K₀ * d * K ≤ (R ^ (1 - θ')) ^ θ →
+      X x ≤ R ^ (1 - θ') → X y ≤ R ^ (1 - θ') → X x ≤ r → r ≤ R / 2 →
+      MemLp (fun w => g w - ellipticGreenTwoScaleExpansionGrad A D.φ D.Dφ w y) 2
+          (volume.restrict (ball x r)) ∧
+        vectorRms volume (ball x r)
+            (fun w => g w - ellipticGreenTwoScaleExpansionGrad A D.φ D.Dφ w y) ≤
+          C * R ^ (-corollary821Exponent d θ θ' δ δ₁) * R ^ (1 - (d : ℝ)) := by
+  obtain ⟨K₀, hK₀, h⟩ := vectorRms_grad_sub_ellipticTwoScale_le_uniform hd
+  obtain ⟨C, hC, h'⟩ := h Λ θ θ' δ δ₁ K CE C₁₁ hΛ hθ hθ1 hθ' hδ hK hCE hC₁₁
+  exact ⟨K₀, C, hK₀, hC, h'⟩
 
 end QSH
