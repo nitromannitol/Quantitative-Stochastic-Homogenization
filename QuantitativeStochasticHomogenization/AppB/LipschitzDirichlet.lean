@@ -6,6 +6,7 @@ import QuantitativeStochasticHomogenization.AppB.LipschitzChartCover
 import QuantitativeStochasticHomogenization.AppB.SobolevSpaces
 import QuantitativeStochasticHomogenization.Ch03.Sec03.EllipticRepresentative
 import PDEFoundation.Sobolev.Ch4.Truncation
+import QuantitativeStochasticHomogenization.Ch07.Sec02.Statements
 
 /-!
 # Dirichlet uniqueness and the weak maximum principle on bounded Lipschitz domains
@@ -28,6 +29,11 @@ to or larger than the domain). They have no printed proof.
   `[1, Λ]`-elliptic field `b` (for instance `ā`, by `IsSymmetricEllipticField.of_const`).
 * `ae_le_of_H01_posPart`: the weak maximum principle: if `-∇·(b∇w) = 0` in `U` and
   `(w - M)₊ ∈ H¹₀(U)`, then `w ≤ M` almost everywhere in `U`.
+* Localized forms, for the boundary condition `VanishesOnFrontierWithin V U` on an open `V ⊇ Ū`
+  (as in Theorem 3.26 with `V = B_R` and `R` large): `hasWeakGradient_univ_of_vanishing_off`
+  (a weak gradient in `V` of a function vanishing off `U` is a weak gradient in `ℝ^d`),
+  `H01_of_vanishesOnFrontierWithin`, `H01_of_isCkAlphaDomain_of_vanishesOnFrontierWithin`,
+  `ae_eq_zero_of_vanishesOnFrontierWithin`, `ae_le_of_vanishesOnFrontierWithin_posPart`.
 -/
 
 open MeasureTheory Filter Set Topology
@@ -282,7 +288,7 @@ theorem exists_abs_gradient_le {φ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : �
     _ ≤ max B 0 * ∑ m : Fin d, ‖unitVector (d := d) m‖ :=
       mul_le_mul ((hB x).trans (le_max_left _ _)) h2 (norm_nonneg _) (le_max_right _ _)
 
-theorem continuous_gradient_apply {φ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (m : Fin d) :
+private theorem continuous_gradient_apply {φ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (m : Fin d) :
     Continuous fun x => gradient φ x m :=
   (hφ.continuous_fderiv (by simp)).clm_apply continuous_const
 
@@ -294,7 +300,9 @@ The proof takes finitely many chart balls `B_{ρ_j}(x_j)` whose balls `B_{ρ_j/8
 (`exists_lipschitzChartBalls`) and cut-offs `φ_j = 1` near `B̄_{ρ_j/8}(x_j)` supported in
 `B_{ρ_j/4}(x_j)`. It peels off the chart pieces `φ_j w_j` one at a time
 (`w_{j+1} = w_j - φ_j w_j`); each is in `H¹₀(U)` by `H01_of_vanishing_off_chart`, and the
-remainder vanishes off the compact set `Ū \ ⋃ B_{ρ_j/8}(x_j) ⊆ U`. -/
+remainder vanishes off the compact set `Ū \ ⋃ B_{ρ_j/8}(x_j) ⊆ U`.
+
+Filled gap (L-H01, ruling 2026-12-10T03:10Z, route accepted 04:55Z). -/
 theorem H01_of_isLipschitzDomain {U : Set (Vec d)} (hU : IsLipschitzDomain U)
     (hUb : Bornology.IsBounded U) {u : Vec d → ℝ} {g : Vec d → Vec d} (hu : H1 U u g)
     (hv : HasWeakGradient univ (U.indicator u) (U.indicator g)) : H01 U u g := by
@@ -438,8 +446,8 @@ theorem H01_of_isCkAlphaDomain {U : Set (Vec d)} {γ : NNReal} (hU : IsCkAlphaDo
     (hv : HasWeakGradient univ (U.indicator u) (U.indicator g)) : H01 U u g :=
   H01_of_isLipschitzDomain (isLipschitzDomain_of_isCkAlphaDomain_one hU) hUb hu hv
 
-/-- **Uniqueness for the Dirichlet problem** (`H¹₀` form). Standard fact used by AKM (3.114) at large
-scales: on a bounded `U`, a solution `w ∈ H¹₀(U)` of `-∇·(b∇w) = 0` with `b` symmetric and
+/-- **Uniqueness for the Dirichlet problem** (`H¹₀` form). Standard fact used by AKM (3.114) at
+large scales: on a bounded `U`, a solution `w ∈ H¹₀(U)` of `-∇·(b∇w) = 0` with `b` symmetric and
 `[1, Λ]`-elliptic vanishes almost everywhere in `U`, with its gradient. For `b = ā` use
 `IsSymmetricEllipticField.of_const`. -/
 theorem ae_eq_zero_of_H01_of_hasWeakDivergence [NeZero d] {U : Set (Vec d)}
@@ -447,7 +455,8 @@ theorem ae_eq_zero_of_H01_of_hasWeakDivergence [NeZero d] {U : Set (Vec d)}
     {w : Vec d → ℝ} {G : Vec d → Vec d} (hw : H01 U w G)
     (hdiv : HasWeakDivergence U (fun x => (b x).mulVec (G x)) (fun _ => 0)) :
     w =ᵐ[volume.restrict U] 0 ∧ G =ᵐ[volume.restrict U] 0 := by
-  have hd₁ : HasWeakDivergence U (fun x => (b x).mulVec (G x)) (fun x => -(fun _ => (0 : ℝ)) x) := by
+  have hd₁ : HasWeakDivergence U (fun x => (b x).mulVec (G x))
+      (fun x => -(fun _ => (0 : ℝ)) x) := by
     simpa using hdiv
   have hd₂ : HasWeakDivergence U (fun x => (b x).mulVec ((fun _ => (0 : Vec d)) x))
       (fun x => -(fun _ => (0 : ℝ)) x) := by
@@ -549,6 +558,129 @@ theorem ae_le_of_H01_posPart [NeZero d] {U : Set (Vec d)} (hUo : IsOpen U)
   filter_upwards [hz'] with x hx
   have : max (w x - M) 0 = 0 := hx
   linarith [le_max_left (w x - M) 0]
+
+/-- **Localization of a weak gradient to `ℝ^d`.** If `f` and `F` vanish outside a bounded set `U`,
+are locally integrable on `ℝ^d`, and `∇f = F` weakly in an open set `V ⊇ Ū`, then `∇f = F` weakly in
+`ℝ^d`: a test function `φ` agrees near `Ū` with `χφ`, `χ` a cut-off equal to `1` near `Ū` with
+support in `V`. -/
+theorem hasWeakGradient_univ_of_vanishing_off {U V : Set (Vec d)} (hUb : Bornology.IsBounded U)
+    (hVo : IsOpen V) (hUV : closure U ⊆ V) {f : Vec d → ℝ} {F : Vec d → Vec d}
+    (hf : LocallyIntegrable f volume) (hF : ∀ k, LocallyIntegrable (fun x => F x k) volume)
+    (h0 : ∀ x, x ∉ U → f x = 0 ∧ F x = 0) (h : HasWeakGradient V f F) :
+    HasWeakGradient univ f F := by
+  obtain ⟨χ, hχs, hχc, hχV, -, hχ1⟩ :=
+    exists_cutoff_of_isCompact hVo hUb.isCompact_closure hUV
+  intro k
+  refine ⟨hf.locallyIntegrableOn univ, (hF k).locallyIntegrableOn univ, fun φ hφ => ?_⟩
+  have hψ : IsSpatialTest V (fun x => χ x * φ x) :=
+    ⟨hχs.mul hφ.1, hχc.mul_right, tsupport_mul_subset_left.trans hχV⟩
+  have H := (h k).2.2 _ hψ
+  have hd : ∀ x, f x * coordinateDerivative k (fun x => χ x * φ x) x =
+      f x * coordinateDerivative k φ x := fun x => by
+    by_cases hx : x ∈ U
+    · have hev : (fun x => χ x * φ x) =ᶠ[𝓝 x] φ := by
+        filter_upwards [hχ1 x (subset_closure hx)] with y hy
+        rw [hy, one_mul]
+      simp only [coordinateDerivative]
+      rw [hev.fderiv_eq]
+    · rw [(h0 x hx).1, zero_mul, zero_mul]
+  have hv : ∀ x, F x k * (χ x * φ x) = F x k * φ x := fun x => by
+    by_cases hx : x ∈ U
+    · rw [(hχ1 x (subset_closure hx)).self_of_nhds, one_mul]
+    · rw [(h0 x hx).2]
+      simp
+  have hUV' : U ⊆ V := subset_closure.trans hUV
+  have e1 : ∫ x in V, f x * coordinateDerivative k (fun x => χ x * φ x) x =
+      ∫ x in univ, f x * coordinateDerivative k φ x := by
+    rw [Measure.restrict_univ, setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
+      rw [hd x, (h0 x fun h => hx (hUV' h)).1, zero_mul]]
+    exact integral_congr_ae (Eventually.of_forall hd)
+  have e2 : ∫ x in V, F x k * (χ x * φ x) = ∫ x in univ, F x k * φ x := by
+    rw [Measure.restrict_univ, setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
+      rw [hv x, (h0 x fun h => hx (hUV' h)).2]
+      simp]
+    exact integral_congr_ae (Eventually.of_forall hv)
+  rw [← e1, ← e2]
+  exact H
+
+/-- The zero extension of an `L²(U)` function is locally integrable on `ℝ^d`. -/
+theorem locallyIntegrable_indicator {U : Set (Vec d)} (hU : MeasurableSet U) {u : Vec d → ℝ}
+    (hu : MemLp u 2 (volume.restrict U)) : LocallyIntegrable (U.indicator u) volume :=
+  ((memLp_indicator_iff_restrict hU).2 hu).locallyIntegrable (by norm_num)
+
+/-- **L-H01, localized.** Let `U` be a bounded Lipschitz domain and `V` an open set with `Ū ⊆ V`
+(for instance `V = B_R` with `R` larger than the radius of `U` about `0`). If `u ∈ H¹(V ∩ U)` with
+weak gradient `g` and `u = 0` on `V ∩ ∂U` (`VanishesOnFrontierWithin V U u g`), then
+`u ∈ H¹₀(U)`. -/
+theorem H01_of_vanishesOnFrontierWithin {U V : Set (Vec d)} (hU : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) (hVo : IsOpen V) (hUV : closure U ⊆ V) {u : Vec d → ℝ}
+    {g : Vec d → Vec d} (hu : H1 (V ∩ U) u g) (hv : VanishesOnFrontierWithin V U u g) :
+    H01 U u g := by
+  have hVU : V ∩ U = U := inter_eq_right.2 (subset_closure.trans hUV)
+  rw [hVU] at hu
+  have hUm : MeasurableSet U := hU.1.measurableSet
+  refine H01_of_isLipschitzDomain hU hUb hu ?_
+  refine hasWeakGradient_univ_of_vanishing_off hUb hVo hUV (locallyIntegrable_indicator hUm hu.1)
+    (fun k => ?_) (fun x hx => ⟨indicator_of_notMem hx _, indicator_of_notMem hx _⟩) hv
+  have e : (fun x => U.indicator g x k) = U.indicator (fun x => g x k) := by
+    funext x
+    by_cases hx : x ∈ U <;> simp [hx]
+  rw [e]
+  exact locallyIntegrable_indicator hUm (memLp_pi_iff.1 hu.2.1 k)
+
+/-- **L-H01, localized, for a bounded `C^{1,γ}` domain** (the form of Theorem 3.26).
+
+Filled gap (L-H01, ruling 2026-12-10T03:10Z). -/
+theorem H01_of_isCkAlphaDomain_of_vanishesOnFrontierWithin {U V : Set (Vec d)} {γ : NNReal}
+    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) (hVo : IsOpen V)
+    (hUV : closure U ⊆ V) {u : Vec d → ℝ} {g : Vec d → Vec d} (hu : H1 (V ∩ U) u g)
+    (hv : VanishesOnFrontierWithin V U u g) : H01 U u g :=
+  H01_of_vanishesOnFrontierWithin (isLipschitzDomain_of_isCkAlphaDomain_one hU) hUb hVo hUV hu hv
+
+/-- **Uniqueness for the Dirichlet problem, localized.** On a bounded Lipschitz domain `U` with
+`Ū ⊆ V`, `V` open: a solution `w ∈ H¹(V ∩ U)` of `-∇·(b∇w) = 0` in `V ∩ U` with `w = 0` on
+`V ∩ ∂U` vanishes almost everywhere in `U`, with its gradient. Standard fact used by AKM (3.114) at
+large scales. -/
+theorem ae_eq_zero_of_vanishesOnFrontierWithin [NeZero d] {U V : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) (hVo : IsOpen V)
+    (hUV : closure U ⊆ V) {Λ : ℝ} {b : Vec d → Mat d} (hb : IsSymmetricEllipticField Λ b)
+    {w : Vec d → ℝ} {G : Vec d → Vec d} (hw : H1 (V ∩ U) w G)
+    (hv : VanishesOnFrontierWithin V U w G)
+    (hdiv : HasWeakDivergence (V ∩ U) (fun x => (b x).mulVec (G x)) (fun _ => 0)) :
+    w =ᵐ[volume.restrict U] 0 ∧ G =ᵐ[volume.restrict U] 0 := by
+  have hVU : V ∩ U = U := inter_eq_right.2 (subset_closure.trans hUV)
+  rw [hVU] at hdiv
+  exact ae_eq_zero_of_H01_of_hasWeakDivergence hUb hb
+    (H01_of_vanishesOnFrontierWithin hU hUb hVo hUV hw hv) hdiv
+
+/-- **Weak maximum principle, localized.** On a bounded Lipschitz domain `U` with `Ū ⊆ V`, `V`
+open: let `w ∈ H¹(V ∩ U)` solve `-∇·(b∇w) = 0` in `V ∩ U`, and let `M ∈ ℝ` be such that
+`(w - M)₊ = 0` on `V ∩ ∂U`, with the gradient `1_{w > M} ∇w` of the truncation
+(`VanishesOnFrontierWithin V U (w - M)₊ (1_{w > M} ∇w)`). Then `w ≤ M` almost everywhere in `U`.
+Standard fact used by AKM (3.114) at large scales. -/
+theorem ae_le_of_vanishesOnFrontierWithin_posPart [NeZero d] {U V : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) (hVo : IsOpen V)
+    (hUV : closure U ⊆ V) {Λ : ℝ} {b : Vec d → Mat d} (hb : IsSymmetricEllipticField Λ b)
+    {w : Vec d → ℝ} {G : Vec d → Vec d} (hw : H1 (V ∩ U) w G)
+    (hdiv : HasWeakDivergence (V ∩ U) (fun x => (b x).mulVec (G x)) (fun _ => 0)) (M : ℝ)
+    (hv : VanishesOnFrontierWithin V U (fun x => max (w x - M) 0)
+      (fun x => {y | M < w y}.indicator G x)) :
+    ∀ᵐ x ∂(volume.restrict U), w x ≤ M := by
+  have hVU : V ∩ U = U := inter_eq_right.2 (subset_closure.trans hUV)
+  rw [hVU] at hw hdiv
+  have hfin : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  set W := toH1FunctionOn hw.1 (fun i => memLp_pi_iff.1 hw.2.1 i) hw.2.2 with hW
+  set P := PDE.Ch4Infra.positivePartOpen hU.1 W M
+    (PDE.Ch4Infra.memL2On_positivePart_of_finite W hfin M) with hPdef
+  have hP : H1 U (fun x => max (w x - M) 0) (fun x => {y | M < w y}.indicator G x) := by
+    refine ⟨P.memL2, memLp_pi_iff.2 fun i => P.gradMemL2 i, fun i =>
+      ⟨PDE.Ch4Infra.locallyIntegrableOn_of_memL2On P.memL2,
+        PDE.Ch4Infra.locallyIntegrableOn_of_memL2On (P.gradMemL2 i), fun φ hφ => ?_⟩⟩
+    have := P.hasWeakGradient i φ hφ.1 hφ.2.1 hφ.2.2
+    simp only [coordinateDerivative, unitVector, PDE.basisVec] at this ⊢
+    exact this
+  have hH := H01_of_vanishesOnFrontierWithin hU hUb hVo hUV (by rwa [hVU]) hv
+  exact ae_le_of_H01_posPart hU.1 hUb hb hw hdiv M hH
 
 end LipschitzDirichlet
 
