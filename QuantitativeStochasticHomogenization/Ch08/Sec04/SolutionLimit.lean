@@ -3,6 +3,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Statements
 import QuantitativeStochasticHomogenization.Ch08.Sec03.Remark88
 import QuantitativeStochasticHomogenization.Ch08.Sec02.Lemma85
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CoordinateNormBound
+import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationData
+import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricAffineImprovement
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 import Mathlib.Topology.Metrizable.ContinuousMap
 
@@ -15,9 +17,26 @@ functions `v_n ∈ A(Q_{r_n})`, bounded on each fixed cylinder, have a subsequen
 a caloric function on every cylinder: "weak compactness in H¹ and Rellich's theorem", with a
 diagonal argument (AKM 6127-6147).
 
+* The main result: `caloric_solution_limit`.
 * The diagonal argument: `caloricLimit_diagonal`.
 * Rellich's theorem on parabolic cylinders: `caloricCompact_exists_subseq_cauchy`
-  (`CaloricCompactness.lean`).
+  (`CaloricCompactness.lean`); the strong limit `caloricLimit_strong`.
+* Weak compactness in `L²` for the gradients: `exists_subseq_weakLimit_L2_vec`.
+* The limit on each cylinder, with its gradient and its equation: `caloricLimit_witness`
+  (through `caloricLimit_slice_identity`, `caloricLimit_ae_hasWeakGradient`,
+  `caloricLimit_isParabolicSolution`).
+
+The radii. The limit is caloric on `Q_{σ_j}`, `σ_j = r_j/(4d)/(4d)`. The first factor `1/(4d)` is
+the ruled constant of Rellich's theorem (`CaloricCompactness.lean`). The second comes from the
+filled gap below: the Lemma 8.1 slice bound holds on `B_{R/(4d)}`. Both depend only on `d`, and
+`r_j → ∞`, so this is a change of constant only; every `Q_R` is still covered.
+
+Uniqueness of weak limits (AKM 6139-6141). The book extracts the weak and strong limits jointly
+and glues `ṽ_j = ṽ_{j+1}` by uniqueness of weak limits. Here the weak gradient limit `G_j` is
+extracted on each `Q_{σ_j}` with the same strong limit `u`, and `G_j(·, t)` is proved to be the
+weak gradient of `u(·, t)` on `B_{σ_j}` for a.e. `t` (`caloricLimit_ae_hasWeakGradient`, used in
+`caloricLimit_witness`). Weak gradients being unique, the `G_j` agree on overlaps: this is the
+printed step, and the witnesses on different cylinders are all functions of the one limit `u`.
 
 Filled gap: the limit is to be an element of `H¹_par`, whose fields include `sliceL2loc` (every
 time slice is in `L²_loc`) and `weakCont` (the pairings `t ↦ ∫ u(t) ψ` are continuous). The print
@@ -41,7 +60,7 @@ variable {d : ℕ}
 /-- **The diagonal argument** (AKM 6141-6147). If every subsequence of `ℕ` has, for each `j`, a
 further subsequence along which the quantities `D j` are Cauchy, then one subsequence is Cauchy
 for every `j`. -/
-theorem caloricLimit_diagonal (D : ℕ → ℕ → ℕ → ℝ)
+private theorem caloricLimit_diagonal (D : ℕ → ℕ → ℕ → ℝ)
     (hP : ∀ j (φ : ℕ → ℕ), StrictMono φ → ∃ χ : ℕ → ℕ, StrictMono χ ∧
       ∀ η > (0 : ℝ), ∃ N, ∀ m ≥ N, ∀ l ≥ N, D j (φ (χ m)) (φ (χ l)) ≤ η) :
     ∃ ψ : ℕ → ℕ, StrictMono ψ ∧
@@ -187,7 +206,7 @@ private theorem eLpNorm_sub_lim_le_of_fast {α : Type*} [MeasurableSpace α] {μ
 /-- **A fast subsequence.** If `F m` is Cauchy in `L²(B_j × I_j)` and in `L²(B_j)` of every slice
 of `I_j`, uniformly in the time, then along a subsequence `F` converges a.e., and the pointwise
 limit `u` is the limit in `L²(B_j × I_j)` and in `L²(B_j)` of every slice, uniformly in time. -/
-theorem caloricLimit_fast_limit {F : ℕ → Vec d × ℝ → ℝ} {B : ℕ → Set (Vec d)}
+private theorem caloricLimit_fast_limit {F : ℕ → Vec d × ℝ → ℝ} {B : ℕ → Set (Vec d)}
     {I : ℕ → Set ℝ} (hBm : Monotone B) (hIm : Monotone I)
     (hmeas : ∀ j m, j ≤ m → AEStronglyMeasurable (F m) (volume.restrict (B j ×ˢ I j)))
     (hsmeas : ∀ j m, j ≤ m → ∀ s ∈ I j,
@@ -270,17 +289,6 @@ theorem caloricLimit_fast_limit {F : ℕ → Vec d × ℝ → ℝ} {B : ℕ → 
 
 /-! ## The strong limit -/
 
-private theorem eLpNorm_two_eq_sqrt_integral_lim {X : Type*} [MeasurableSpace X]
-    {ν : Measure X} {g : X → ℝ} (hg : MemLp g 2 ν) :
-    eLpNorm g 2 ν = ENNReal.ofReal (Real.sqrt (∫ x, g x ^ 2 ∂ν)) := by
-  rw [hg.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
-  congr 1
-  have e1 : (fun a => ‖g a‖ ^ (ENNReal.toReal 2)) = fun a => g a ^ 2 := by
-    funext a
-    rw [ENNReal.toReal_ofNat, Real.norm_eq_abs, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
-      Real.rpow_natCast, sq_abs]
-  rw [e1, ENNReal.toReal_ofNat, show (2 : ℝ)⁻¹ = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow]
-
 private theorem ofReal_half_pow (k : ℕ) : ENNReal.ofReal ((1 / 2 : ℝ) ^ k) = 2⁻¹ ^ k := by
   rw [ENNReal.ofReal_pow (by norm_num), one_div, ENNReal.ofReal_inv_of_pos two_pos,
     ENNReal.ofReal_ofNat]
@@ -358,7 +366,7 @@ theorem caloricLimit_pair_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     have hsub : parabolicCylinder d (R / (4 * d)) ⊆ parabolicCylinder d R :=
       prod_mono (hball hτ) (hIoc hτpos hτ)
     refine le_trans (eLpNorm_mono_measure _ (Measure.restrict_mono hsub le_rfl)) ?_
-    rw [eLpNorm_two_eq_sqrt_integral_lim hmem]
+    rw [eLpNorm_two_eq_sqrt_integral_sq hmem]
     refine ENNReal.ofReal_le_ofReal (le_trans (Real.sqrt_le_sqrt hint) ?_)
     rw [Real.sqrt_mul hV.le, Real.sqrt_sq hη0]
   · intro s hs
@@ -375,7 +383,7 @@ theorem caloricLimit_pair_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     have hmem : MemLp (fun x => w.toFun (x, s) - w'.toFun (x, s)) 2
         (volume.restrict (ball (0 : Vec d) (R / (4 * d)))) :=
       (memLp_two_iff_integrable_sq ((hslice hRρ w).sub (hslice hRρ' w'))).2 hint2
-    rw [eLpNorm_two_eq_sqrt_integral_lim hmem]
+    rw [eLpNorm_two_eq_sqrt_integral_sq hmem]
     refine ENNReal.ofReal_le_ofReal (le_trans (Real.sqrt_le_sqrt (le_trans hle
       (mul_le_mul_of_nonneg_left hint (by positivity)))) ?_)
     rw [show C * (R ^ 2)⁻¹ * (volume.real (parabolicCylinder d R) * η ^ 2) =
@@ -479,43 +487,12 @@ theorem caloricLimit_strong {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coeffi
 
 /-! ## The fields `memL2`, `sliceL2loc` and `weakCont` of the limit -/
 
-private theorem sq_integral_mul_le_lim {X : Type*} [MeasurableSpace X] {ν : Measure X}
-    {f h : X → ℝ} (hf : MemLp f 2 ν) (hh : MemLp h 2 ν) :
-    (∫ x, f x * h x ∂ν) ^ 2 ≤ (∫ x, f x ^ 2 ∂ν) * ∫ x, h x ^ 2 ∂ν := by
-  have hff : Integrable (fun x => f x ^ 2) ν := hf.integrable_sq
-  have hhh : Integrable (fun x => h x ^ 2) ν := hh.integrable_sq
-  have hfh : Integrable (fun x => f x * h x) ν := hf.integrable_mul hh
-  have key : ∀ t : ℝ, 0 ≤ (∫ x, f x ^ 2 ∂ν) * (t * t) + (-2 * ∫ x, f x * h x ∂ν) * t +
-      ∫ x, h x ^ 2 ∂ν := by
-    intro t
-    have e : (fun x => (t * f x - h x) ^ 2) =
-        fun x => (t * t) * f x ^ 2 + (-2 * t) * (f x * h x) + h x ^ 2 := by
-      funext x; ring
-    have hI : ∫ x, (t * f x - h x) ^ 2 ∂ν = (∫ x, f x ^ 2 ∂ν) * (t * t) +
-        (-2 * ∫ x, f x * h x ∂ν) * t + ∫ x, h x ^ 2 ∂ν := by
-      have i1 : Integrable (fun x => t * t * f x ^ 2) ν := hff.const_mul _
-      have i2 : Integrable (fun x => -2 * t * (f x * h x)) ν := hfh.const_mul _
-      have i12 : Integrable (fun x => t * t * f x ^ 2 + -2 * t * (f x * h x)) ν := i1.add i2
-      rw [e, integral_add i12 hhh, integral_add i1 i2, integral_const_mul, integral_const_mul]
-      ring
-    rw [← hI]
-    exact integral_nonneg fun x => sq_nonneg _
-  have hd := discrim_le_zero key
-  simp only [discrim] at hd
-  nlinarith
-
 /-- A function in `L²` at finite `L²` distance from a measurable `u` makes `u ∈ L²`. -/
 theorem memLp_two_of_eLpNorm_sub_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {f u : α → ℝ} (hf : MemLp f 2 μ) {c : ℝ≥0∞} (hc : c ≠ ⊤)
     (h : eLpNorm (f - u) 2 μ ≤ c) : MemLp u 2 μ := by
   have hg : MemLp (f - u) 2 μ := lt_of_le_of_lt h hc.lt_top
   simpa using hf.sub hg
-
-private theorem measurableSet_ball_lim (x : Vec d) (r : ℝ) : MeasurableSet (ball x r) := by
-  have hc : Continuous fun y : Vec d => euclideanNorm (y - x) := by
-    unfold euclideanNorm euclideanSq dot
-    fun_prop
-  exact (isOpen_lt hc continuous_const).measurableSet
 
 /-- A function in `L²(S)` vanishing off `K ⊆ S` is in `L²(T)` for every `T ⊇ S`. -/
 private theorem memLp_restrict_of_zero_off {S T K : Set (Vec d)} (hS : MeasurableSet S)
@@ -579,9 +556,9 @@ theorem caloricLimit_pairing_continuousOn {B : Set (Vec d)} {I : Set ℝ}
       fun x => -((F m (x, t) - u (x, t)) * ψ x) := by
     funext x; ring
   rw [e, integral_neg, abs_neg]
-  have hcs := sq_integral_mul_le_lim hg hψ
+  have hcs := sq_integral_mul_le_integral_sq hg hψ
   have hgl : Real.sqrt (∫ x in B, (F m (x, t) - u (x, t)) ^ 2) ≤ (1 / 2) ^ k := by
-    rw [eLpNorm_two_eq_sqrt_integral_lim hg, ← ofReal_half_pow] at hle
+    rw [eLpNorm_two_eq_sqrt_integral_sq hg, ← ofReal_half_pow] at hle
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hle
   calc |∫ x in B, (F m (x, t) - u (x, t)) * ψ x|
       ≤ Real.sqrt ((∫ x in B, (F m (x, t) - u (x, t)) ^ 2) * ∫ x in B, ψ x ^ 2) :=
@@ -646,7 +623,7 @@ theorem caloricLimit_slice_fields (hd : 0 < d) {r : ℕ → ℝ} (hr : ∀ n, 0 
     · filter_upwards [eventually_ge_atTop j] with m hm
       refine ⟨?_, fun t ht => memLp_slice_ball_of_le hd hσ (hσr m hm) (w (φ m)) ht⟩
       have hψr : PDE.IsL2c (ball (0 : Vec d) (r (φ m))) ψ :=
-        ⟨memLp_restrict_of_zero_off (measurableSet_ball_lim 0 σ) hKU (hball m hm) hK0 hψ2',
+        ⟨memLp_restrict_of_zero_off (measurableSet_ball' 0 σ) hKU (hball m hm) hK0 hψ2',
           K, hKc, hKU.trans (hball m hm), hK0⟩
       refine ((w (φ m)).weakCont ψ hψr).mono (hIoc m hm) |>.congr fun t _ => ?_
       exact PDE.Parabolic.NashLower.setIntegral_eq_of_zero_off' (hball m hm)
@@ -773,7 +750,7 @@ private theorem slices_fubini {σ : ℝ} {f : Vec d × ℝ → ℝ}
   · simp [Set.indicator, ht]
 
 /-- Strong `L²` convergence passes to the pairings. -/
-theorem tendsto_integral_mul_of_tendsto_eLpNorm {α : Type*} [MeasurableSpace α]
+theorem caloricLimit_tendsto_integral_mul {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {f : ℕ → α → ℝ} {u h : α → ℝ} (hf : ∀ n, MemLp (f n) 2 μ)
     (hu : MemLp u 2 μ) (hh : MemLp h 2 μ)
     (hlim : Tendsto (fun n => eLpNorm (f n - u) 2 μ) atTop (𝓝 0)) :
@@ -791,9 +768,9 @@ theorem tendsto_integral_mul_of_tendsto_eLpNorm {α : Type*} [MeasurableSpace α
   rw [← integral_sub i1 i2, Real.norm_eq_abs]
   have e : (fun x => f n x * h x - u x * h x) = fun x => (f n - u) x * h x := by
     funext x; simp only [Pi.sub_apply]; ring
-  rw [e, eLpNorm_two_eq_sqrt_integral_lim hg, ENNReal.toReal_ofReal (Real.sqrt_nonneg _),
+  rw [e, eLpNorm_two_eq_sqrt_integral_sq hg, ENNReal.toReal_ofReal (Real.sqrt_nonneg _),
     ← Real.sqrt_mul (integral_nonneg fun x => sq_nonneg _)]
-  exact Real.abs_le_sqrt (sq_integral_mul_le_lim hg hh)
+  exact Real.abs_le_sqrt (sq_integral_mul_le_integral_sq hg hh)
 
 /-- **The slice identity in the limit.** Caloric-free part of step 2: if `v_n → u` in
 `L²(Q_σ)` and `∇v_n → G` weakly in `L²(Q_σ)`, then for each test `ψ ∈ C_c^∞(B_σ)` and
@@ -883,7 +860,7 @@ theorem caloricLimit_slice_identity {σ : ℝ} (hσ : 0 < σ)
       simp only [PDE.parSlice] at h
       simp only [Pi.zero_apply, D1, h]
       ring
-    have hlim := (tendsto_integral_mul_of_tendsto_eLpNorm (fun n => (v n).memL2) hu
+    have hlim := (caloricLimit_tendsto_integral_mul (fun n => (v n).memL2) hu
       (hH1 A hA) hstrong).add (hweak i _ (hH2 A hA))
     have hlim0 := hlim.congr hvn
     exact (tendsto_nhds_unique tendsto_const_nhds hlim0).symm
@@ -1072,5 +1049,365 @@ theorem caloricLimit_ae_hasWeakGradient {σ : ℝ} (hσ : 0 < σ) {ν : Measure 
   simp only [hseq] at hsum
   have h0 := tendsto_nhds_unique tendsto_const_nhds hsum
   linarith
+
+/-! ## The equation in the limit -/
+
+private theorem dot_mulVec_add_zero_eq (A : Mat d) (g w : Vec d) :
+    dot (A.mulVec g + (fun _ => (0 : Vec d)) (0 : Vec d × ℝ)) w =
+      ∑ k, g k * ∑ i, A i k * w i := by
+  simp only [add_zero, dot, Matrix.mulVec, dotProduct, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+
+/-- **The equation in the limit** (AKM 6131-6135): if caloric `v_n` on `Q_σ` converge to `u`
+strongly in `L²(Q_σ)`, with gradients converging weakly to `G`, then any `W ∈ H¹_par(Q_σ)`
+with `W = u`, `∇W = G` is caloric: the term `u ∂ₜφ` passes to the limit strongly, the term
+`a∇u·∇φ = Σ_k ∂_k u (aᵀ∇φ)_k` weakly. -/
+theorem caloricLimit_isParabolicSolution {Λ : ℝ} (a : CoefficientField d Λ) {σ : ℝ}
+    (hσ : 0 < σ) (v : ℕ → PDE.ParH1Function (ball (0 : Vec d) σ) (Ioc (-σ ^ 2) 0))
+    (hv : ∀ n, IsParabolicSolution a (ball 0 σ) (Ioc (-σ ^ 2) 0) (v n) (fun _ => 0))
+    (W : PDE.ParH1Function (ball (0 : Vec d) σ) (Ioc (-σ ^ 2) 0))
+    (hstrong : Tendsto (fun n => eLpNorm ((v n).toFun - W.toFun) 2
+      (volume.restrict (parabolicCylinder d σ))) atTop (𝓝 0))
+    (hweak : ∀ i (h : Vec d × ℝ → ℝ), MemLp h 2 (volume.restrict (parabolicCylinder d σ)) →
+      Tendsto (fun n => ∫ z in parabolicCylinder d σ, (v n).grad z i * h z) atTop
+        (𝓝 (∫ z in parabolicCylinder d σ, W.grad z i * h z))) :
+    IsParabolicSolution a (ball 0 σ) (Ioc (-σ ^ 2) 0) W (fun _ => 0) := by
+  have hfin := isFiniteMeasure_cyl (d := d) hσ
+  intro φ
+  set T : Vec d × ℝ → ℝ := PDE.parTimeDeriv φ.toFun
+  set h : Fin d → Vec d × ℝ → ℝ := fun k z => ∑ i, a z.1 i k * PDE.parSpaceGrad φ.toFun z i
+  have hφ1 : Continuous (fderiv ℝ φ.toFun) := φ.contDiff.continuous_fderiv (by simp)
+  have hφc : HasCompactSupport (fderiv ℝ φ.toFun) := φ.hasCompactSupport.fderiv (𝕜 := ℝ)
+  obtain ⟨C, hC⟩ := hφc.exists_bound_of_continuous hφ1
+  have hT : MemLp T 2 (volume.restrict (parabolicCylinder d σ)) := by
+    refine MemLp.of_bound ((hφ1.clm_apply continuous_const).aestronglyMeasurable) C
+      (Eventually.of_forall fun z => ?_)
+    exact (ContinuousLinearMap.le_opNorm _ _).trans (by
+      have : ‖((0 : Vec d), (1 : ℝ))‖ = 1 := by simp
+      rw [this, mul_one]; exact hC z)
+  have hspace : ∀ z i, |PDE.parSpaceGrad φ.toFun z i| ≤ C := fun z i => by
+    have h1 := ContinuousLinearMap.le_opNorm (fderiv ℝ φ.toFun z) (PDE.basisVec i, (0 : ℝ))
+    have h2 : ‖((PDE.basisVec i : Vec d), (0 : ℝ))‖ ≤ 1 := by
+      rw [Prod.norm_def, norm_zero]
+      refine max_le ?_ zero_le_one
+      refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun l => ?_
+      simp only [PDE.basisVec, Pi.single_apply]
+      split_ifs <;> simp
+    have h3 := h1.trans (mul_le_mul (hC z) h2 (norm_nonneg _) ((norm_nonneg _).trans (hC z)))
+    rw [mul_one] at h3
+    exact h3
+  have hh : ∀ k, MemLp (h k) 2 (volume.restrict (parabolicCylinder d σ)) := by
+    intro k
+    have hmeas : ∀ i, AEStronglyMeasurable (fun z : Vec d × ℝ => a z.1 i k)
+        (volume.restrict (parabolicCylinder d σ)) := fun i => by
+      have h0 := ((a.locally_integrable i k).aestronglyMeasurable).comp_fst
+        (ν := (volume : Measure ℝ))
+      rw [← Measure.volume_eq_prod] at h0
+      exact h0.mono_measure Measure.restrict_le_self
+    refine MemLp.of_bound (Finset.aestronglyMeasurable_fun_sum _ fun i _ =>
+      (hmeas i).mul ((hφ1.clm_apply continuous_const).aestronglyMeasurable))
+      (∑ _i : Fin d, Λ * C) (Eventually.of_forall fun z => ?_)
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+    exact mul_le_mul (abs_coefficient_entry_le a z.1 i k) (hspace z i) (abs_nonneg _)
+      ((abs_nonneg _).trans (abs_coefficient_entry_le a z.1 i k))
+  -- the integrand as a sum of pairings
+  have hform : ∀ (f : Vec d × ℝ → ℝ) (g : Vec d × ℝ → Vec d),
+      MemLp f 2 (volume.restrict (parabolicCylinder d σ)) →
+      (∀ k, MemLp (fun z => g z k) 2 (volume.restrict (parabolicCylinder d σ))) →
+      IntegrableOn (fun z => -(f z * T z) +
+        dot ((a z.1).mulVec (g z) + (fun _ => (0 : Vec d)) z) (PDE.parSpaceGrad φ.toFun z))
+        (parabolicCylinder d σ) ∧
+      ∫ z in parabolicCylinder d σ, (-(f z * T z) +
+        dot ((a z.1).mulVec (g z) + (fun _ => (0 : Vec d)) z) (PDE.parSpaceGrad φ.toFun z)) =
+        -(∫ z in parabolicCylinder d σ, f z * T z) +
+          ∑ k, ∫ z in parabolicCylinder d σ, g z k * h k z := by
+    intro f g hf hg
+    have e : (fun z => -(f z * T z) + dot ((a z.1).mulVec (g z) + (fun _ => (0 : Vec d)) z)
+        (PDE.parSpaceGrad φ.toFun z)) =
+        fun z => -(f z * T z) + ∑ k, g z k * h k z := funext fun z => by
+      rw [dot_mulVec_add_zero_eq]
+    have i1 : Integrable (fun z => f z * T z) (volume.restrict (parabolicCylinder d σ)) :=
+      hf.integrable_mul hT
+    have i2 : ∀ k, Integrable (fun z => g z k * h k z)
+        (volume.restrict (parabolicCylinder d σ)) := fun k => (hg k).integrable_mul (hh k)
+    have i3 : Integrable (fun z => ∑ k, g z k * h k z)
+        (volume.restrict (parabolicCylinder d σ)) := integrable_finsetSum _ fun k _ => i2 k
+    rw [e]
+    have i1n : Integrable (fun z => -(f z * T z)) (volume.restrict (parabolicCylinder d σ)) :=
+      i1.neg
+    refine ⟨i1n.add i3, ?_⟩
+    rw [integral_add i1n i3, integral_neg, integral_finsetSum _ fun k _ => i2 k]
+  obtain ⟨hWi, hWe⟩ := hform W.toFun W.grad W.memL2 W.gradMemL2
+  refine ⟨hWi, hWe.trans ?_⟩
+  have hlim : Tendsto (fun n => -(∫ z in parabolicCylinder d σ, (v n).toFun z * T z) +
+      ∑ k, ∫ z in parabolicCylinder d σ, (v n).grad z k * h k z) atTop
+      (𝓝 (-(∫ z in parabolicCylinder d σ, W.toFun z * T z) +
+        ∑ k, ∫ z in parabolicCylinder d σ, W.grad z k * h k z)) :=
+    (caloricLimit_tendsto_integral_mul (fun n => (v n).memL2) W.memL2 hT
+      hstrong).neg.add (tendsto_finsetSum _ fun k _ => hweak k (h k) (hh k))
+  have hzero : ∀ n, -(∫ z in parabolicCylinder d σ, (v n).toFun z * T z) +
+      ∑ k, ∫ z in parabolicCylinder d σ, (v n).grad z k * h k z = 0 := fun n => by
+    exact (hform (v n).toFun (v n).grad (v n).memL2 (v n).gradMemL2).2.symm.trans (hv n φ).2
+  exact (tendsto_nhds_unique tendsto_const_nhds (hlim.congr hzero)).symm
+
+/-! ## The limit on each cylinder -/
+
+private theorem isFiniteMeasure_ball_lim {σ : ℝ} :
+    IsFiniteMeasure (volume.restrict (ball (0 : Vec d) σ)) := by
+  refine ⟨?_⟩
+  rw [Measure.restrict_apply_univ]
+  refine lt_of_le_of_lt (measure_mono fun x hx => ?_)
+    (measure_closedBall_lt_top (x := (0 : Vec d)) (r := |σ|))
+  have h1 : euclideanNorm (x - 0) < σ := hx
+  rw [sub_zero] at h1
+  rw [Metric.mem_closedBall, dist_zero_right]
+  refine (pi_norm_le_iff_of_nonneg (abs_nonneg σ)).2 fun i => ?_
+  rw [Real.norm_eq_abs]
+  linarith [coordinate_abs_le_euclideanNorm x i, le_abs_self σ]
+
+/-- **The limit on `Q_{σ_j}`** (AKM 6127-6135). In the setting of `caloricLimit_strong`, for
+each `j` the limit `u` is, on `Q_{σ_j}`, `σ_j = r_j/(4d)/(4d)`, the function of a caloric
+element `W ∈ H¹_par(Q_{σ_j})`: its gradient is the weak limit, along a further subsequence,
+of the gradients (weak compactness in `L²`, the gradients being bounded by (a) of
+`CaloricCompactness.lean`), identified on almost every slice; the slice fields come from
+`caloricLimit_slice_fields`; the equation from `caloricLimit_isParabolicSolution`. The
+identification of `G` as the weak gradient of the same `u` is the uniqueness step of the print
+(AKM 6139-6141). -/
+theorem caloricLimit_witness {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : CoefficientField d Λ)
+    {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (hrm : Monotone r)
+    (w : ∀ n, PDE.ParH1Function (ball (0 : Vec d) (r n)) (Ioc (-r n ^ 2) 0))
+    (hw : ∀ n, IsParabolicSolution a (ball 0 (r n)) (Ioc (-r n ^ 2) 0) (w n) (fun _ => 0))
+    (M : ℕ → ℝ)
+    (hM : ∀ j n, j ≤ n → scalarRms volume (parabolicCylinder d (r j)) (w n).toFun ≤ M j)
+    {φ : ℕ → ℕ} (hφ : StrictMono φ) {u : Vec d × ℝ → ℝ} (j : ℕ)
+    (hu : AEStronglyMeasurable u
+        (volume.restrict (parabolicCylinder d (r j / (4 * d) / (4 * d)))) ∧
+      (∀ k m, j ≤ k → k ≤ m → eLpNorm ((w (φ m)).toFun - u) 2
+        (volume.restrict (parabolicCylinder d (r j / (4 * d) / (4 * d)))) ≤ 2⁻¹ ^ k) ∧
+      ∀ s ∈ Ioc (-(r j / (4 * d) / (4 * d)) ^ 2) (0 : ℝ),
+        AEStronglyMeasurable (fun x => u (x, s))
+          (volume.restrict (ball (0 : Vec d) (r j / (4 * d) / (4 * d)))) ∧
+        ∀ k m, j ≤ k → k ≤ m → eLpNorm (fun x => (w (φ m)).toFun (x, s) - u (x, s)) 2
+          (volume.restrict (ball (0 : Vec d) (r j / (4 * d) / (4 * d)))) ≤ 2⁻¹ ^ k) :
+    ∃ W : PDE.ParH1Function (ball (0 : Vec d) (r j / (4 * d) / (4 * d)))
+        (Ioc (-(r j / (4 * d) / (4 * d)) ^ 2) 0),
+      W.toFun = u ∧ IsParabolicSolution a (ball 0 (r j / (4 * d) / (4 * d)))
+        (Ioc (-(r j / (4 * d) / (4 * d)) ^ 2) 0) W (fun _ => 0) := by
+  obtain ⟨huL, hsliceL, hcont⟩ := caloricLimit_slice_fields hd hr hrm w hφ j hu
+  obtain ⟨C, hC, hbd⟩ := caloricCompact_uniform_bounds (d := d) hΛ hd
+  set σ := r j / (4 * d) / (4 * d) with hσdef
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hσ : 0 < σ := div_pos (div_pos (hr j) (by positivity)) (by positivity)
+  have hσr : σ ≤ r j / 2 := by
+    rw [hσdef, div_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+    have h16 : (2 : ℝ) ≤ 4 * d * (4 * d) := by nlinarith
+    nlinarith [mul_le_mul_of_nonneg_left h16 (hr j).le]
+  have h2σ : 2 * σ ≤ r j / (2 * d) := by
+    rw [hσdef, div_div, mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+    have h16 : 2 * (2 * (d : ℝ)) ≤ 4 * d * (4 * d) := by nlinarith
+    nlinarith [mul_le_mul_of_nonneg_left h16 (hr j).le]
+  have hle : ∀ n, j ≤ φ (n + j) := fun n => le_trans (Nat.le_add_left j n) (hφ.id_le _)
+  have hrj : ∀ n, r j ≤ r (φ (n + j)) := fun n => hrm (hle n)
+  have hIoc : ∀ {ρ ρ' : ℝ}, 0 < ρ → ρ ≤ ρ' → Ioc (-ρ ^ 2) (0 : ℝ) ⊆ Ioc (-ρ' ^ 2) 0 :=
+    fun hρ h => Ioc_subset_Ioc_left (neg_le_neg (pow_le_pow_left₀ hρ.le h 2))
+  have hball : ∀ {ρ ρ' : ℝ}, ρ ≤ ρ' → ball (0 : Vec d) ρ ⊆ ball 0 ρ' :=
+    fun h x hx => lt_of_lt_of_le hx h
+  have hσrj : σ ≤ r j := hσr.trans (by linarith [hr j])
+  -- the sequence on `Q_σ`
+  let V : ℕ → PDE.ParH1Function (ball (0 : Vec d) σ) (Ioc (-σ ^ 2) 0) := fun n =>
+    PDE.Parabolic.NashLower.restrictParH1 (hball (hσrj.trans (hrj n)))
+      (hIoc hσ (hσrj.trans (hrj n))) (w (φ (n + j)))
+  have hV : ∀ n, IsParabolicSolution a (ball 0 σ) (Ioc (-σ ^ 2) 0) (V n) (fun _ => 0) :=
+    fun n => isParabolicSolution_restrict a _ _ (hw _)
+  -- the gradient bound (Lemma 8.1 through (a))
+  set B2 := C * (r j ^ 2)⁻¹ * (volume.real (parabolicCylinder d (r j)) * M j ^ 2)
+  have hgrad : ∀ n i, eLpNorm (fun z => (V n).grad z i) 2
+      (volume.restrict (parabolicCylinder d σ)) ≤ ENNReal.ofReal (Real.sqrt B2) := by
+    intro n i
+    let v' : PDE.ParH1Function (ball (0 : Vec d) (r j)) (Ioc (-r j ^ 2) 0) :=
+      PDE.Parabolic.NashLower.restrictParH1 (hball (hrj n)) (hIoc (hr j) (hrj n))
+        (w (φ (n + j)))
+    obtain ⟨-, hgi, hgle⟩ := hbd a (r j) (hr j) v' (isParabolicSolution_restrict a _ _ (hw _))
+    have hint := integral_sq_le_of_scalarRms_le_cyl (volume_real_parabolicCylinder_pos (hr j))
+      (hM j (φ (n + j)) (hle n))
+    have hsub : parabolicCylinder d σ ⊆
+        cube (0 : Vec d) (r j / (2 * d)) ×ˢ Ioc (-(r j ^ 2 / 4)) 0 := by
+      refine prod_mono (ball_subset_cube_of_two_mul_le h2σ) (Ioc_subset_Ioc_left ?_)
+      have : σ ^ 2 ≤ r j ^ 2 / 4 := by nlinarith
+      linarith
+    have hmem : MemLp (fun z => (V n).grad z i) 2 (volume.restrict (parabolicCylinder d σ)) :=
+      (V n).gradMemL2 i
+    rw [eLpNorm_two_eq_sqrt_integral_sq hmem]
+    refine ENNReal.ofReal_le_ofReal (Real.sqrt_le_sqrt ?_)
+    calc ∫ z in parabolicCylinder d σ, (V n).grad z i ^ 2
+        ≤ ∫ z in parabolicCylinder d σ, euclideanSq ((V n).grad z) := by
+          refine integral_mono hmem.integrable_sq (hgi.mono_set hsub) fun z => ?_
+          show (V n).grad z i ^ 2 ≤ ∑ k, (V n).grad z k * (V n).grad z k
+          rw [sq]
+          exact Finset.single_le_sum (f := fun k => (V n).grad z k * (V n).grad z k)
+            (fun k _ => mul_self_nonneg _) (Finset.mem_univ i)
+      _ ≤ ∫ z in cube (0 : Vec d) (r j / (2 * d)) ×ˢ Ioc (-(r j ^ 2 / 4)) 0,
+            euclideanSq ((V n).grad z) :=
+          setIntegral_mono_set hgi (Eventually.of_forall fun z => by
+            show 0 ≤ ∑ k, (V n).grad z k * (V n).grad z k
+            exact Finset.sum_nonneg fun k _ => mul_self_nonneg _) (Eventually.of_forall hsub)
+      _ ≤ B2 := hgle.trans (mul_le_mul_of_nonneg_left hint (by positivity))
+  obtain ⟨χ, hχ, G, hG, hweak⟩ := exists_subseq_weakLimit_L2_vec (fun n i => (V n).gradMemL2 i)
+    (Real.sqrt_nonneg _) hgrad
+  -- strong convergence along `χ`
+  have hstrong : Tendsto (fun n => eLpNorm ((V (χ n)).toFun - u) 2
+      (volume.restrict (parabolicCylinder d σ))) atTop (𝓝 0) := by
+    rw [ENNReal.tendsto_atTop_zero]
+    intro ε hε
+    obtain ⟨k, hk⟩ := ENNReal.exists_inv_two_pow_lt hε.ne'
+    refine ⟨max k j, fun n hn => ?_⟩
+    have hm : max k j ≤ χ n + j := le_trans hn (le_trans (hχ.id_le n) (Nat.le_add_right _ _))
+    refine le_trans (hu.2.1 (max k j) (χ n + j) (le_max_right _ _) hm) ?_
+    exact (pow_le_pow_right_of_le_one' (ENNReal.inv_le_one.2 one_le_two)
+        (le_max_left _ _)).trans hk.le
+  have hstrong' : Tendsto (fun n => eLpNorm ((V (χ n)).toFun - u) 2
+      (volume.restrict (parabolicCylinder d σ))) atTop (𝓝 0) := hstrong
+  -- the slice weak gradient
+  have hfinB := isFiniteMeasure_ball_lim (d := d) (σ := σ)
+  have hswg : ∀ᵐ t ∂(volume.restrict (Ioc (-σ ^ 2) (0 : ℝ))),
+      PDE.HasWeakGradientOn (ball (0 : Vec d) σ) (PDE.parSlice u t) (PDE.parSlice G t) := by
+    refine caloricLimit_ae_hasWeakGradient hσ (fun i ψ hψ hψc hψB =>
+      caloricLimit_slice_identity hσ (fun n => V (χ n)) huL hG hstrong' hweak i hψ hψc hψB) ?_
+    have hGs : ∀ᵐ t ∂(volume.restrict (Ioc (-σ ^ 2) (0 : ℝ))), ∀ i : Fin d,
+        MemLp (fun x => G (x, t) i) 2 (volume.restrict (ball (0 : Vec d) σ)) :=
+      ae_all_iff.2 fun i => ae_memLp_parSlice_of_memLp (hG i)
+    filter_upwards [hGs, ae_restrict_mem measurableSet_Ioc] with t ht htI
+    exact ⟨(hsliceL t htI).integrable one_le_two, fun i => (ht i).integrable one_le_two⟩
+  let W : PDE.ParH1Function (ball (0 : Vec d) σ) (Ioc (-σ ^ 2) 0) :=
+    { toFun := u
+      grad := G
+      memL2 := huL
+      gradMemL2 := hG
+      sliceWeakGradient := hswg
+      sliceL2loc := fun t ht K _ hKU =>
+        (hsliceL t ht).mono_measure (Measure.restrict_mono hKU le_rfl)
+      weakCont := hcont }
+  exact ⟨W, rfl, caloricLimit_isParabolicSolution a hσ (fun n => V (χ n)) (fun n => hV _) W
+    hstrong' hweak⟩
+
+/-! ## Step 2 of the proof of (3.46) for Theorem 8.12 -/
+
+private theorem scalarRms_congr_ae_lim {V : Set (Vec d × ℝ)} {f g : Vec d × ℝ → ℝ}
+    (h : ∀ᵐ z ∂(volume.restrict V), f z = g z) : scalarRms volume V f = scalarRms volume V g := by
+  unfold scalarRms
+  congr 1
+  exact average_congr (by filter_upwards [h] with z hz; rw [hz])
+
+/-- **Step 2 of the proof of (3.46)**, parabolic form (Theorem 8.12, AKM 19806-19814, after
+AKM 6118-6156). Caloric `v_n ∈ A(Q_{r_n})`, `r_n = θ^{-n} r₀`, with
+`‖v_n - q‖_{L̲²(Q_{r_j})} ≤ K r_j^{-δ} ‖q‖_{L̲²(Q_{r_j})}` for `j ≤ n` (the first conjunct of
+`caloric_bound_353`), have a limit `u ∈ A(Q_R)` for every `R` with the same bound:
+"by weak compactness in H¹ and Rellich's theorem" (`caloricLimit_strong`,
+`caloricLimit_witness`), "a diagonal argument" (`caloricLimit_diagonal`), and "the strong
+convergence in L²" for the bound. -/
+theorem caloric_solution_limit {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : CoefficientField d Λ)
+    {θ r₀ δ K : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hr₀ : 0 < r₀)
+    {q : Vec d × ℝ → ℝ}
+    (hqL2 : ∀ r : ℝ, 0 < r → MemLp q 2 (volume.restrict (parabolicCylinder d r)))
+    (v : ℕ → Vec d × ℝ → ℝ)
+    (hv : ∀ n, IsCaloricCylinder a (θ⁻¹ ^ n * r₀) (v n))
+    (hb : ∀ j n, j ≤ n → scalarRms volume (parabolicCylinder d (θ⁻¹ ^ j * r₀))
+        (fun z => v n z - q z) ≤
+      K * (θ⁻¹ ^ j * r₀) ^ (-δ) * scalarRms volume (parabolicCylinder d (θ⁻¹ ^ j * r₀)) q) :
+    ∃ u : Vec d × ℝ → ℝ, (∀ R : ℝ, 0 < R → IsCaloricCylinder a R u) ∧
+      ∀ j, scalarRms volume (parabolicCylinder d (θ⁻¹ ^ j * r₀)) (fun z => u z - q z) ≤
+        K * (θ⁻¹ ^ j * r₀) ^ (-δ) * scalarRms volume (parabolicCylinder d (θ⁻¹ ^ j * r₀)) q := by
+  set r : ℕ → ℝ := fun n => θ⁻¹ ^ n * r₀ with hrdef
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
+  have hr : ∀ n, 0 < r n := fun n => by positivity
+  have h1 : 1 < θ⁻¹ := (one_lt_inv₀ hθ0).2 hθ1
+  have hrm : Monotone r := fun i j h =>
+    mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h1.le h) hr₀.le
+  have hrtop : ∀ R : ℝ, ∃ n, R ≤ r n := fun R =>
+    (((tendsto_pow_atTop_atTop_of_one_lt h1).atTop_mul_const hr₀).eventually_ge_atTop R).exists
+  have hσtop : ∀ R : ℝ, ∃ n, R ≤ r n / (4 * d) / (4 * d) := fun R => by
+    obtain ⟨n, hn⟩ := hrtop (R * (4 * d) * (4 * d))
+    exact ⟨n, by rw [le_div_iff₀ (by positivity), le_div_iff₀ (by positivity)]; exact hn⟩
+  have hIoc : ∀ {ρ ρ' : ℝ}, 0 < ρ → ρ ≤ ρ' → Ioc (-ρ ^ 2) (0 : ℝ) ⊆ Ioc (-ρ' ^ 2) 0 :=
+    fun hρ h => Ioc_subset_Ioc_left (neg_le_neg (pow_le_pow_left₀ hρ.le h 2))
+  have hball : ∀ {ρ ρ' : ℝ}, ρ ≤ ρ' → ball (0 : Vec d) ρ ⊆ ball 0 ρ' :=
+    fun h x hx => lt_of_lt_of_le hx h
+  have hQ : ∀ {ρ ρ' : ℝ}, 0 < ρ → ρ ≤ ρ' → parabolicCylinder d ρ ⊆ parabolicCylinder d ρ' :=
+    fun hρ h => prod_mono (hball h) (hIoc hρ h)
+  choose w hw hwv using hv
+  have hwmem : ∀ j n, j ≤ n → MemLp (w n).toFun 2
+      (volume.restrict (parabolicCylinder d (r j))) := fun j n h =>
+    (w n).memL2.mono_measure (Measure.restrict_mono (hQ (hr j) (hrm h)) le_rfl)
+  have hwae : ∀ j n, j ≤ n → ∀ᵐ z ∂(volume.restrict (parabolicCylinder d (r j))),
+      (w n).toFun z = v n z := fun j n h =>
+    ae_restrict_of_ae_restrict_of_subset (hQ (hr j) (hrm h)) (hwv n)
+  -- the bound on each cylinder (AKM 6121-6126)
+  set M : ℕ → ℝ := fun j => K * r j ^ (-δ) * scalarRms volume (parabolicCylinder d (r j)) q +
+    scalarRms volume (parabolicCylinder d (r j)) q
+  have hM : ∀ j n, j ≤ n → scalarRms volume (parabolicCylinder d (r j)) (w n).toFun ≤ M j := by
+    intro j n h
+    have hvq : MemLp (fun z => v n z - q z) 2 (volume.restrict (parabolicCylinder d (r j))) :=
+      ((hwmem j n h).ae_eq (hwae j n h)).sub (hqL2 _ (hr j))
+    rw [scalarRms_congr_ae_lim (g := fun z => (v n z - q z) + q z)
+      (by filter_upwards [hwae j n h] with z hz; rw [hz]; ring)]
+    exact (scalarRms_add_le_of_memLp hvq (hqL2 _ (hr j))).trans
+      (add_le_add (hb j n h) le_rfl)
+  obtain ⟨φ, hφ, u, hu⟩ := caloricLimit_strong hΛ hd a hr hrm w hw M hM
+  refine ⟨u, fun R hR => ?_, fun j => ?_⟩
+  · obtain ⟨n, hn⟩ := hσtop R
+    obtain ⟨W, hWu, hWs⟩ := caloricLimit_witness hΛ hd a hr hrm w hw M hM hφ n (hu n)
+    exact ⟨PDE.Parabolic.NashLower.restrictParH1 (hball hn) (hIoc hR hn) W,
+      isParabolicSolution_restrict a _ _ hWs, ae_of_all _ fun z => congrFun hWu z⟩
+  · -- the bound passes to the limit (AKM 6136-6140)
+    obtain ⟨k0, hk0⟩ := hσtop (r j)
+    have hσk0 : 0 < r k0 / (4 * d) / (4 * d) := (hr j).trans_le hk0
+    obtain ⟨huL, -, -⟩ := caloricLimit_slice_fields hd hr hrm w hφ k0 (hu k0)
+    have huj : MemLp u 2 (volume.restrict (parabolicCylinder d (r j))) :=
+      huL.mono_measure (Measure.restrict_mono (hQ (hr j) hk0) le_rfl)
+    set V := volume.real (parabolicCylinder d (r j))
+    refine le_of_forall_pos_lt_add fun ε hε => ?_
+    obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (div_pos hε (by positivity :
+      0 < Real.sqrt V⁻¹ + 1)) (by norm_num : (1 / 2 : ℝ) < 1)
+    set m := max k (max k0 j)
+    have hjm : j ≤ φ m := le_trans (le_trans (le_max_right _ _) (le_max_right _ _))
+      (hφ.id_le m)
+    have hwm := hwmem j (φ m) hjm
+    have hd1 : MemLp (fun z => u z - (w (φ m)).toFun z) 2
+        (volume.restrict (parabolicCylinder d (r j))) := huj.sub hwm
+    have hd2 : MemLp (fun z => (w (φ m)).toFun z - q z) 2
+        (volume.restrict (parabolicCylinder d (r j))) := hwm.sub (hqL2 _ (hr j))
+    have e : (fun z => u z - q z) =
+        fun z => (u z - (w (φ m)).toFun z) + ((w (φ m)).toFun z - q z) := by
+      funext z; ring
+    have h2 : scalarRms volume (parabolicCylinder d (r j))
+        (fun z => (w (φ m)).toFun z - q z) ≤
+        K * r j ^ (-δ) * scalarRms volume (parabolicCylinder d (r j)) q := by
+      rw [scalarRms_congr_ae_lim (g := fun z => v (φ m) z - q z)
+        (by filter_upwards [hwae j (φ m) hjm] with z hz; rw [hz])]
+      exact hb j (φ m) hjm
+    have h1 : scalarRms volume (parabolicCylinder d (r j))
+        (fun z => u z - (w (φ m)).toFun z) ≤ Real.sqrt V⁻¹ * (1 / 2) ^ k := by
+      rw [scalarRms_eq_mul_norm_toLp_of_memLp hd1, Lp.norm_toLp]
+      refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
+      refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
+      rw [ofReal_half_pow]
+      have hb' := (hu k0).2.1 (max k k0) m (le_max_right _ _)
+        (max_le (le_max_left _ _) ((le_max_left _ _).trans (le_max_right _ _)))
+      refine le_trans ?_ (hb'.trans (pow_le_pow_right_of_le_one'
+        (ENNReal.inv_le_one.2 one_le_two) (le_max_left _ _)))
+      rw [show (fun z => u z - (w (φ m)).toFun z) = u - (w (φ m)).toFun from rfl,
+        eLpNorm_sub_comm]
+      exact eLpNorm_mono_measure _ (Measure.restrict_mono (hQ (hr j) hk0) le_rfl)
+    have hsq : Real.sqrt V⁻¹ * (1 / 2) ^ k < ε := by
+      have h3 := (lt_div_iff₀ (by positivity : (0 : ℝ) < Real.sqrt V⁻¹ + 1)).1 hk
+      nlinarith [Real.sqrt_nonneg V⁻¹, pow_pos (by norm_num : (0 : ℝ) < 1 / 2) k]
+    calc scalarRms volume (parabolicCylinder d (r j)) (fun z => u z - q z)
+        ≤ scalarRms volume (parabolicCylinder d (r j)) (fun z => u z - (w (φ m)).toFun z) +
+          scalarRms volume (parabolicCylinder d (r j)) (fun z => (w (φ m)).toFun z - q z) := by
+          rw [e]; exact scalarRms_add_le_of_memLp hd1 hd2
+      _ < K * r j ^ (-δ) * scalarRms volume (parabolicCylinder d (r j)) q + ε := by linarith
 
 end QSH

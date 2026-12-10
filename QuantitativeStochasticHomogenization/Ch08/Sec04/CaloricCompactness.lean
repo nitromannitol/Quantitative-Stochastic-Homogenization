@@ -55,7 +55,7 @@ private theorem measurableSet_ball_compact (x : Vec d) (r : ℝ) : MeasurableSet
   (isOpen_ball_compact x r).measurableSet
 
 /-- The Cauchy–Schwarz inequality for integrals, on a general measure space. -/
-private theorem sq_integral_mul_le_integral_sq {X : Type*} [MeasurableSpace X] {ν : Measure X}
+theorem sq_integral_mul_le_integral_sq {X : Type*} [MeasurableSpace X] {ν : Measure X}
     {f h : X → ℝ} (hf : MemLp f 2 ν) (hh : MemLp h 2 ν) :
     (∫ x, f x * h x ∂ν) ^ 2 ≤ (∫ x, f x ^ 2 ∂ν) * ∫ x, h x ^ 2 ∂ν := by
   have hff : Integrable (fun x => f x ^ 2) ν := hf.integrable_sq
@@ -305,7 +305,8 @@ private theorem volume_cube_ne_top_center (z : Vec d) (h : ℝ) : volume (cube z
   rw [cube_eq_pi_Ioo, Real.volume_pi_Ioo]
   exact ENNReal.prod_ne_top fun i _ => ENNReal.ofReal_ne_top
 
-private theorem eLpNorm_two_eq_sqrt_integral_sq {X : Type*} [MeasurableSpace X]
+/-- The `L²` norm as the square root of the integral of the square. -/
+theorem eLpNorm_two_eq_sqrt_integral_sq {X : Type*} [MeasurableSpace X]
     {ν : Measure X} {g : X → ℝ} (hg : MemLp g 2 ν) :
     eLpNorm g 2 ν = ENNReal.ofReal (Real.sqrt (∫ x, g x ^ 2 ∂ν)) := by
   rw [hg.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
