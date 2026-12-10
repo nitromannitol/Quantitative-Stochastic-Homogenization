@@ -341,7 +341,8 @@ theorem lintegral_remainder_test_fractional_le (m K : ℕ) (hmK : m < 2 * K) {β
           ∫⁻ x, ENNReal.ofReal (Real.exp ((q - 1) * euclideanNorm x)) *
             ‖heatSmooth t (iterLaplacian K ψ) x‖ₑ ^ q ≤ T := by
   have hq0 : 0 < q := by linarith
-  obtain ⟨C₂, hC₂, hD2⟩ := propositionD2_fractional (d := d) m hβ hβ1 (k := 2 * K) hmK hq
+  obtain ⟨C₂, hC₂, hD2q⟩ := propositionD2_fractional (d := d) m hβ hβ1 (k := 2 * K) hmK
+  have hD2 := hD2q q hq
   obtain ⟨D, hD0, hfar⟩ := abs_heatSmooth_iterLaplacian_le_far_of_L1 (d := d) K
   set b : ℝ := q * (((2 * K : ℕ) : ℝ) - (m + β)) / 2 with hb
   have hb0 : 0 < b := by
@@ -463,7 +464,7 @@ for `β ∈ (0, 1)`, `q > 1`, `βq > 1` there is `C < ∞` with
 `[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for every `h ∈ C_c^∞(B₁)`.
 
 Filled gap (AKM.txt 30096-30097): the zero extension bound behind "localize in (D.22)", proved for
-`βq < 1` in FractionalHardy.lean, open for `βq > 1` (Dyda's fractional Hardy inequality on `B₁`).
+`βq < 1` in FractionalHardy.lean, and for `βq > 1` in FractionalHardyGT1.lean (`zeroExtensionBoundGT1`).
 At `βq = 1` it does not hold (STATEMENT ERRATUM D6-frac, AppD/RemarkD6Statements.lean). -/
 def ZeroExtensionBoundGT1 (d : ℕ) : Prop :=
   1 ≤ d → ∀ β q : ℝ, 0 < β → β < 1 → 1 < q → 1 < β * q →
@@ -738,7 +739,8 @@ theorem enorm_integral_mul_le_heatFlow_Lp (hZ : ZeroExtensionBoundGT1 d) {α : �
 `‖u‖_{W^{-α,p}(B₁)} ≤ C/|α - [α]| (∫_0^1 (t^{α/2} ‖u ∗ Φ(t, ·)‖_{L^p(Ψ)})^p dt/t)^{1/p}`.
 The proof is the printed one (AKM.txt 30096-30124 with 29916-29966); the one input the book does
 not state is the zero extension bound (`ZeroExtensionBoundGT1`, Filled gap, AKM.txt 30096-30097),
-proved for `βq < 1` and taken as the hypothesis for `βq > 1`. -/
+proved for `βq < 1`; for `βq > 1` a hypothesis here, discharged by `zeroExtensionBoundGT1` in
+`remarkD6_D27`. -/
 theorem remarkD6_D27_of_zeroExtension (hZ : ZeroExtensionBoundGT1 d) :
     remarkD6_D27_statement d := by
   intro α hα hαN p hp hβq

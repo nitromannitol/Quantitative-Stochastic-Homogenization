@@ -43,6 +43,32 @@ namespace QSH
 
 variable {d : ℕ}
 
+/-- `∫_0^∞ t^{-c-1} e^{-b/t} dt = Γ(c) b^{-c}`, with the integrand integrable. -/
+theorem integrableOn_rpow_neg_mul_exp_neg_div {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
+    IntegrableOn (fun t : ℝ => t ^ (-c - 1) * Real.exp (-(b / t))) (Ioi 0) ∧
+      ∫ t in Ioi (0 : ℝ), t ^ (-c - 1) * Real.exp (-(b / t)) = Real.Gamma c * b ^ (-c) := by
+  set g : ℝ → ℝ := fun y => y ^ (c - 1) * Real.exp (-(b * y)) with hg
+  have heq : EqOn (fun x : ℝ => (|(-1 : ℝ)| * x ^ ((-1 : ℝ) - 1)) • g (x ^ (-1 : ℝ)))
+      (fun t : ℝ => t ^ (-c - 1) * Real.exp (-(b / t))) (Ioi 0) := by
+    intro x hx
+    have hx0 : 0 < x := hx
+    simp only [hg, smul_eq_mul, abs_neg, abs_one, one_mul]
+    rw [Real.rpow_neg_one, ← Real.rpow_neg_one x, ← Real.rpow_mul hx0.le, div_eq_mul_inv b x,
+      ← Real.rpow_neg_one x, ← mul_assoc, ← Real.rpow_add hx0]
+    congr 2
+    ring
+  have hgi : IntegrableOn g (Ioi 0) := by
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := c - 1) (b := b)
+      (by linarith) one_pos hb
+    refine h.congr_fun (fun x _ => ?_) measurableSet_Ioi
+    simp only [hg, Real.rpow_one, neg_mul]
+  have hint := (integrableOn_Ioi_comp_rpow_iff g (p := -1) (by norm_num)).mpr hgi
+  refine ⟨hint.congr_fun heq measurableSet_Ioi, ?_⟩
+  rw [← setIntegral_congr_fun measurableSet_Ioi heq, integral_comp_rpow_Ioi g (by norm_num),
+    hg, Real.integral_rpow_mul_exp_neg_mul_Ioi hc hb, Real.div_rpow zero_le_one hb.le,
+    Real.one_rpow, Real.rpow_neg hb.le]
+  ring
+
 /-- Jensen's inequality for a weighted lower integral: `(∫ w f)^q ≤ (∫ w)^{q-1} ∫ w f^q`. -/
 theorem lintegral_mul_rpow_le {α : Type*} [MeasurableSpace α] {μ : Measure α} {q : ℝ}
     (hq : 1 < q) {w f : α → ℝ≥0∞} (hw : AEMeasurable w μ) (hf : AEMeasurable f μ) :
