@@ -25,6 +25,7 @@ Armstrong–Kuusi–Mourrat, Section 9.1, proof of Lemma 9.7 (AKM.txt 22172-2236
 -/
 
 open MeasureTheory Set Filter
+open scoped Topology Interval
 
 noncomputable section
 
@@ -326,5 +327,142 @@ theorem abs_integral_heatKernel_mul_expectation_sub_le (hD : IsSemigroupDecayDat
           one_smul]
 
 end CellMean
+
+section CellMeanConstant
+
+variable {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Vec d → Vec d}
+  {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+  {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+
+/-- If `|x| ≤ D / √s` for every `s ≥ 1`, then `x = 0`. -/
+theorem eq_zero_of_abs_le_div_sqrt {x D : ℝ} (h : ∀ s : ℝ, 1 ≤ s → |x| ≤ D / Real.sqrt s) :
+    x = 0 := by
+  have h1 : Tendsto (fun n : ℕ => Real.sqrt ((n : ℝ) + 1)) atTop atTop :=
+    Real.tendsto_sqrt_atTop.comp (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+  have h2 : Tendsto (fun n : ℕ => D / Real.sqrt ((n : ℝ) + 1)) atTop (𝓝 0) := by
+    have := (tendsto_inv_atTop_zero.comp h1).const_mul D
+    simpa [div_eq_mul_inv] using this
+  have h3 : |x| ≤ 0 := ge_of_tendsto' h2 fun n : ℕ => h _ (by
+    have : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    linarith)
+  exact abs_nonpos_iff.1 h3
+
+/-- **The cell mean of `E[u(t, ·)]` does not depend on `t ≥ 1`** (AKM.txt 22213-22228): the
+expectation of Lemma 9.8's identity for the identity matrix (the equation of `u` tested with the
+Gaussian `Φ(s + t₂ - t, -·)`), the Gaussian averages of the periodic `E[u(t, ·)]` against their cell
+means (periodization error `≤ C s^{-1/2}`) and the decay `C s^{-1/2}` of the flux term. -/
+theorem setIntegral_cell_expectation_eq (hd : 0 < d) (hΛ : 1 ≤ Λ)
+    (hD : IsSemigroupDecayData P g G DxG DyG)
+    {Du₀ : CoefficientField d Λ → ℝ → Vec d → Vec d}
+    (hSG : IsSolutionGradient (semigroupSolution g DyG) Du₀)
+    (hhalf : ∀ a, IsHalfSpaceParabolicSolution a (fun z => semigroupSolution g DyG a z.2 z.1)
+      (fun z => Du₀ a z.2 z.1))
+    (hcont : ∀ a (t : ℝ), 0 < t → Continuous (semigroupSolution g DyG a t))
+    {Cu : ℝ} (hCu : 0 ≤ Cu)
+    (hUb : ∀ a (t : ℝ), 0 < t → ∀ y, |semigroupSolution g DyG a t y| ≤ Cu / Real.sqrt t)
+    {Kg : ℝ} (hKg : 0 ≤ Kg)
+    (hloc : ∀ a (τ : ℝ), 0 < τ → ∀ y : Vec d, ∫⁻ y' in ball y (Real.sqrt τ / 6),
+      ENNReal.ofReal (euclideanSq (Du₀ a τ y')) ≤
+        ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt τ / 6)) * (Kg / τ) ^ 2))
+    {t₁ t₂ : ℝ} (ht₁ : 1 ≤ t₁) (h12 : t₁ < t₂) :
+    ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t₂ y ∂P =
+      ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t₁ y ∂P := by
+  have : IsProbabilityMeasure P := hD.law.1
+  have hB : ∀ t : ℝ, 1 ≤ t → ∀ a y, |semigroupSolution g DyG a t y| ≤ Cu := fun t ht a y =>
+    (hUb a t (by linarith) y).trans (div_le_self hCu (Real.one_le_sqrt.2 ht))
+  obtain ⟨Ce, hCe, hCeb⟩ := periodizationError_le_rpow (d := d) one_pos
+  obtain ⟨K, hK, hKb⟩ := exists_abs_integral_fluxF_one_le (d := d) hΛ
+    (volume.real (ball (0 : Vec d) (Real.sqrt t₂ / 6)) * Kg ^ 2)
+  set m₂ := ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t₂ y ∂P
+  set m₁ := ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t₁ y ∂P
+  rw [← sub_eq_zero]
+  refine eq_zero_of_abs_le_div_sqrt (D := 2 * Ce * Cu + (t₂ - t₁) * K) fun s hs => ?_
+  have hs0 : 0 < s := by linarith
+  have hsc : 0 < s + t₂ - t₁ := by linarith
+  have hsq : 0 < Real.sqrt s := Real.sqrt_pos.2 hs0
+  set r₂ := Real.sqrt s
+  set r₁ := Real.sqrt (s + t₂ - t₁)
+  have hr₂ : 1 ≤ r₂ := Real.one_le_sqrt.2 hs
+  have hr₁ : 1 ≤ r₁ := Real.one_le_sqrt.2 (by linarith)
+  have hr₁₂ : r₂ ≤ r₁ := Real.sqrt_le_sqrt (by linarith)
+  -- the identity for every `a`
+  have hid : ∀ a, (∫ y, heatKernel 0 r₂ y * semigroupSolution g DyG a t₂ y) -
+      ∫ y, heatKernel 0 r₁ y * semigroupSolution g DyG a t₁ y =
+        ∫ τ in t₁..t₂, ∫ y, fluxF a (fun z => Du₀ a z.2 z.1) (1 : Mat d) s t₂ 0 τ y := by
+    intro a
+    have h := kernel_identity_core hd hΛ Matrix.transpose_one (homogenizedMatrixBounds_one hΛ) a
+      (hhalf a) (hSG.1 a).1 (fun τ hτ => (hSG.1 a).2 τ hτ) (fun τ hτ => hcont a τ hτ) hCu
+      (fun τ hτ y => hUb a τ hτ y) hKg (fun τ hτ y => hloc a τ hτ y) ht₁ hs h12 0
+    rw [← h]
+    congr 1
+    · refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+      simp only
+      rw [homogenizedHeatKernel_one_zero_sub hs0.le, mul_comm]
+    · refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+      simp only
+      rw [homogenizedHeatKernel_one_zero_sub hsc.le, mul_comm]
+  -- the flux bound for every `a`
+  have hfl : ∀ a, |∫ τ in t₁..t₂, ∫ y, fluxF a (fun z => Du₀ a z.2 z.1) (1 : Mat d) s t₂ 0 τ y| ≤
+      (t₂ - t₁) * (K / r₂) := by
+    intro a
+    have hb : ∀ τ ∈ Ι t₁ t₂,
+        ‖∫ y, fluxF a (fun z => Du₀ a z.2 z.1) (1 : Mat d) s t₂ 0 τ y‖ ≤ K / r₂ := by
+      intro τ hτ
+      rw [uIoc_of_le h12.le] at hτ
+      have hτ1 : 1 ≤ τ := by linarith [hτ.1]
+      have hσ : 1 ≤ s + t₂ - τ := by linarith [hτ.2]
+      rw [Real.norm_eq_abs]
+      refine (hKb a (fun z => Du₀ a z.2 z.1) (hSG.1 a).1 τ
+        (lintegral_ball_sixth_le (DU := fun z => Du₀ a z.2 z.1) hKg
+          (fun τ' hτ' y => hloc a τ' hτ' y) hτ1 hτ.2) s t₂ 0 hσ).trans ?_
+      exact div_le_div_of_nonneg_left hK hsq (Real.sqrt_le_sqrt (by linarith [hτ.2]))
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const hb
+    rw [Real.norm_eq_abs, abs_of_pos (sub_pos.2 h12)] at h
+    linarith
+  -- expectations
+  obtain ⟨hI₂, hE₂⟩ := integral_heatKernel_mul_expectation hD (hB t₂ (by linarith))
+    (zero_lt_one.trans_le hr₂)
+  obtain ⟨hI₁, hE₁⟩ := integral_heatKernel_mul_expectation hD (hB t₁ ht₁)
+    (zero_lt_one.trans_le hr₁)
+  have hP₂ := abs_integral_heatKernel_mul_expectation_sub_le hD (P := P) (t := t₂) (by linarith)
+    (hB t₂ (by linarith)) (zero_lt_one.trans_le hr₂)
+  have hP₁ := abs_integral_heatKernel_mul_expectation_sub_le hD (P := P) (t := t₁) (by linarith)
+    (hB t₁ ht₁) (zero_lt_one.trans_le hr₁)
+  have he₂ : (1 + thetaError (r₂ ^ 2)) ^ d - 1 ≤ Ce / r₂ := by
+    have := hCeb r₂ hr₂
+    rwa [Real.rpow_neg_one, ← div_eq_mul_inv] at this
+  have he₁ : (1 + thetaError (r₁ ^ 2)) ^ d - 1 ≤ Ce / r₂ := by
+    have := hCeb r₁ hr₁
+    rw [Real.rpow_neg_one, ← div_eq_mul_inv] at this
+    exact this.trans (div_le_div_of_nonneg_left hCe.le hsq hr₁₂)
+  have hdiff : |(∫ a, (∫ y, heatKernel 0 r₂ y * semigroupSolution g DyG a t₂ y) ∂P) -
+      ∫ a, (∫ y, heatKernel 0 r₁ y * semigroupSolution g DyG a t₁ y) ∂P| ≤
+        (t₂ - t₁) * (K / r₂) := by
+    rw [← integral_sub hI₂ hI₁]
+    refine abs_integral_le_integral_abs.trans ?_
+    calc ∫ a, |(∫ y, heatKernel 0 r₂ y * semigroupSolution g DyG a t₂ y) -
+          ∫ y, heatKernel 0 r₁ y * semigroupSolution g DyG a t₁ y| ∂P
+        ≤ ∫ _a, (t₂ - t₁) * (K / r₂) ∂P :=
+          integral_mono (hI₂.sub hI₁).abs (integrable_const _) fun a => by
+            rw [hid a]
+            exact hfl a
+      _ = (t₂ - t₁) * (K / r₂) := by simp
+  rw [hE₂, hE₁] at hdiff
+  have hP₂' : |(∫ y, heatKernel 0 r₂ y * ∫ a, semigroupSolution g DyG a t₂ y ∂P) - m₂| ≤
+      Ce / r₂ * Cu := hP₂.trans (mul_le_mul_of_nonneg_right he₂ hCu)
+  have hP₁' : |(∫ y, heatKernel 0 r₁ y * ∫ a, semigroupSolution g DyG a t₁ y ∂P) - m₁| ≤
+      Ce / r₂ * Cu := hP₁.trans (mul_le_mul_of_nonneg_right he₁ hCu)
+  have hfin : (2 * Ce * Cu + (t₂ - t₁) * K) / r₂ = Ce / r₂ * Cu + Ce / r₂ * Cu +
+      (t₂ - t₁) * (K / r₂) := by
+    field_simp
+    ring
+  rw [hfin]
+  have := abs_sub_le m₂ (∫ y, heatKernel 0 r₂ y * ∫ a, semigroupSolution g DyG a t₂ y ∂P) m₁
+  have := abs_sub_le (∫ y, heatKernel 0 r₂ y * ∫ a, semigroupSolution g DyG a t₂ y ∂P)
+    (∫ y, heatKernel 0 r₁ y * ∫ a, semigroupSolution g DyG a t₁ y ∂P) m₁
+  rw [abs_sub_comm] at hP₂'
+  linarith
+
+end CellMeanConstant
 
 end QSH
