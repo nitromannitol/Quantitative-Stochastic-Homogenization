@@ -3776,7 +3776,10 @@ Statements approved by the coordinator after an independent review. Book lines a
   `cauchy_dirichlet_existence_statement` (Lions' theorem for `u - f`). The first two take `u` on `(-R², 0)`, as Theorem 8.7.
 - `cauchy_dirichlet_existence` (`Ch08/Sec03/CauchyDirichletExistence.lean`, with `CauchyDirichletSource.lean`): proved given the
   source Lions lemma (team C), the named hypothesis `exists_domain_parH1_solution_source` (the statement of
-  `exists_domain_parH1_solution` with a source `F`). Filled gap: no printed proof (the analogue of the elliptic Dirichlet problem
+  `exists_domain_parH1_solution` with a source `F`); that hypothesis is discharged by
+  `exists_domain_parH1_solution_source_holds` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`: team C's
+  `CauchyDirichlet.exists_domain_parH1_solution_source` with the source extended by zero to the slab, `isSlabFlux_indicator`;
+  filled gap, the print presupposes the solution). Filled gap: no printed proof (the analogue of the elliptic Dirichlet problem
   in the proof of Theorem 3.3). `w = f - u` solves `∂ₜw = ∇·(A∇w + G - A∇f)` with zero data; `u = f - w`.
 - `interior_parabolic_meyers_divergence_statement` (`Ch08/Sec03/InteriorParabolicMeyers.lean`; approved, lc-coord2, 9 Dec
   18:38Z, after coord-check-q29f). The parabolic form of Theorem C.1 for a right side `∇·F` (as `theorem_C_1_divergence`,
@@ -3806,6 +3809,9 @@ Statements approved by the coordinator after an independent review. Book lines a
 `theorem_8_7_of_theorem_8_3 (h83 : theorem_8_3_random_statement) (hsrc : ∀ d, exists_domain_parH1_solution_source d) :
 theorem_8_7_statement` and `remark_8_8_of_theorem_8_3` (same hypotheses, `remark_8_8_statement`). The two remaining inputs:
 Theorem 8.3 in its random form (8.13), and the source form of the Lions existence lemma on a domain (team C's open input).
+The second is discharged by `exists_domain_parH1_solution_source_holds`: `theorem_8_7_of_theorem_8_3_only` and
+`remark_8_8_of_theorem_8_3_only` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`) are conditional on
+`theorem_8_3_random_statement` only. Route audit ra208: PASS.
 The book gives no proof of Theorem 8.7 beyond 19589 ("The proof of Theorem 8.7 requires the following parabolic version of
 Lemma 3.4"); the route is the proof of Theorem 3.3 (5529) with the parabolic Proposition 3.2 (the caloric approximation, the
 proof 5434-5457 transposed) in place of Proposition 3.2. The chain:
@@ -4057,15 +4063,25 @@ Statements approved by the coordinator after an independent review. Book lines a
   `cauchy_dirichlet_existence_field_of_zero_source`). Filled gap (the print takes "the solution of the Dirichlet problem"
   as given, 6058-6062): `u = f + w`, `w ∈ H¹_par,⊔` the solution with source `a(R·)∇f − G` of the zero-data problem
   `cauchy_dirichlet_zero_source_field_statement` (missing-tool hypothesis, approved as a named open input, statement check
-  lc-chk: MATCH, 10 Dec; still open, to be discharged by team C's `exists_domain_parH1_solution_source` and T7's
-  `isParabolicDirichletZero_of_icc`). The constant-matrix `cauchy_dirichlet_existence_statement` is its case `a = A`,
+  lc-chk: MATCH, 10 Dec; discharged by `cauchy_dirichlet_zero_source_field`, `Ch08/Sec04/CauchyDirichletFieldSource.lean`:
+  team C's `CauchyDirichlet.exists_domain_parH1_solution_source` for the field `a(R·)` with zero initial value and the
+  source `F` extended by zero to the slab (`isSlabFlux_indicator`), `H¹_par,⊔` by T7's `isParabolicDirichletZero_of_icc`,
+  restricted from `[t₀, t₁]` to `(t₀, t₁)`; filled gap, the print presupposes the solution, 6058-6062). Unconditional forms:
+  `cauchy_dirichlet_existence_field_holds` and, for a constant matrix, `cauchy_dirichlet_existence_holds` (the input of row T8).
+  The constant-matrix `cauchy_dirichlet_existence_statement` is its case `a = A`,
   `R = 1` (`cauchy_dirichlet_existence_of_field`, `Ch08/Sec04/Theorem812Assembly.lean`). Route audit ra202: PASS.
+  `cauchy_dirichlet_zero_source_field`: route audit ra206: PASS.
 - **Theorem 8.12 for every `k`, per-`k` form** (`Ch08/Sec04/Theorem812Assembly.lean`, `theorem_8_12_per_k_conditional`):
   `theorem_8_12_per_k` with its inputs discharged (`parabolicBase_of_theorem_8_7`, `parabolicEquation350_of_caloric_approximation`
   with `section_8_3_caloric_approximation_of`, `parabolicEquation352_of_theorem_8_3`, `caloricImplication346_holds`).
   The interior parabolic Meyers estimate is `interior_parabolic_meyers` (route audit ra145: PASS). Conditional on
   `theorem_8_7_statement`, `theorem_8_3_random_statement` and `cauchy_dirichlet_zero_source_field_statement`. The printed
   form `theorem_8_12_statement` (one scale for every `k`) stays open, as for Theorem 3.8. Route audit ra204: PASS.
+  Without the third input: `theorem_8_12_per_k_of_8_7_8_3` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`), conditional on
+  `theorem_8_7_statement` and `theorem_8_3_random_statement` only. Route audit ra206: PASS.
+  Conditional on Theorem 8.3 (random) only: `theorem_8_12_per_k_of_8_3` (same module), from
+  `theorem_8_12_per_k_of_8_7_8_3` and `theorem_8_7_of_theorem_8_3_only`; the one-scale form stays open. Route audit
+  ra208: PASS.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
@@ -4416,6 +4432,15 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     (`vectorRms_grad_sub_frozen_smallBall_le`); the frozen against the statement's heat averages by (8.82)
     (`vectorRms_grad_sub_ellipticTwoScale_large_le`: `C (R/r)^{d/2} (R^{−δ} + R^{−θ}) R^{1−d}`). Small radii above a second
     scale `X_y ⩽ R/2` at `y` (`vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales`). Route audits ra192, ra201: PASS.
+  - The combination of small and large radii (`Ch08/Sec06/Corollary821Combination.lean`,
+    `vectorRms_grad_sub_ellipticTwoScale_le`, `d > 2`, one coefficient field, filled gap; the split of AKM 21418-21432 at
+    `r = R^{1−δ₁}`): small radii by `…_small_le_of_scales` with the `C^{1,1}` estimate (Theorem 3.8 (iii)₁) for
+    `G(·, y) − Ḡ(x − y)` on `B_{3R/4−√d}(z)` at a lattice centre `z`, `|x − z| ⩽ √d`, moved to `x`
+    (`scalarRms_sub_le_of_shift`), and first-order Liouville for the element of `A₁`; large radii by
+    `…_large_le` with `(R/r)^{d/2} ⩽ R^{δ₁d/2}`. Both regimes use the same scale `X(y) ⩽ R^{1−θ′} ⩽ R/2` at `y` for
+    (3.94) and (6.13) (audit ra201 N2). Exponent `corollary821Exponent = min(θ′, δ−θ′, θ(1−θ′), δ₁, min(δ, θ) − δ₁d/2)`,
+    positive under the condition `δ₁ d/2 < min(δ, θ)` (audit ra201 N1; `corollary821Exponent_pos`). Route audit ra205:
+    PASS; the `K₀`-first variant, ra207: PASS.
 - **The equation of `G(·, y)` off `y`** (`d ≥ 3`; `Ch08/Sec06/Corollary821GreenEquation.lean`,
   `greenGradient_equation_of_nashAronson`; audit ra176 FORM-1). Filled gap: the print uses that `G(·, y)` solves
   `−∇·(a∇G) = 0` in `ℝ^d \ {y}` with `∇G = DG` without comment. The proof is the Theorem 8.16 bridge
@@ -4427,8 +4452,21 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   DEVIATION, erratum 8.21-small. `corollary_8_21_statement` from `theorem_8_20_statement` and the named input
   `Corollary821GradientInputs` ((8.75) above a random field `Y_g`), with `δ = δ₂₀/2`,
   `Y = max(Y₂₀,(σ+d)/2^{(σ+d)/(2σ)}, Y_g)` and (8.74) at `α₀ = (2Λ)⁻¹`.
-- Status: regime L proved for `d > 2` (one coefficient field); the discharge of `Corollary821GradientInputs`
-  (random field `Y_g`, the combination of small and large radii) and `d = 2` are pending.
+- **The random layer** (`Ch08/Sec06/Corollary821Random.lean`, `corollary821GradientInputs_of_scaleInputs`, filled gap
+  of AKM 21443-21445, the random layer of Theorem 8.20 repeated): `Corollary821GradientInputs` from
+  `theorem_8_20_statement`, the named input `Theorem820ScaleInputs` and the named case `d = 2`
+  (`Corollary821GradientInputsTwo`). For `d > 2`: the deterministic combination at `K₀` first
+  (`vectorRms_grad_sub_ellipticTwoScale_le_uniform`; `…_small_le_of_scales_uniform` in `Corollary821StepThree.lean`,
+  a quantifier reorder, `K₀` depends only on `d`) above `Y_g = max(R₀, X^p, 4 Y₂₀^q)`:
+  - `X = latticeSupScale Y′`, `Y′ = max(Y_l, X₁₁ ∘ latticeShift)`;
+  - `X₁₁` is the `C^{1,1}` scale of `theorem_3_8_iii_one_at`, with `X₁₁(round w) ⩽ X(w)`;
+  - first-order Liouville from `firstOrderLiouville` + `exists_harmonicA1_of_mem_solutionGrowthSpace` (audit ra205 N2);
+  - the equation of `G(·, y)` and `DG ∈ L²` off `y`;
+  - (8.74) at every `w` with `|w − y| ⩾ R/4` (audit ra205 N3; `Y₂₀` at `σ′ = (σ+d)/2`, `q = σ′/σ`);
+  - `p = 1/(1−θ′)`, `θ′ = min(δ₇₄/2, (d−σ)/(2d))`, `pσ ⩽ σ′`, `δ₁ = min(δ₇₄, θ)/d`.
+  `δ_g`, `C₀g` are chosen before `CA`. `corollary_8_21_of_scaleInputs`: `corollary_8_21_statement` from the same inputs.
+- Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; `d = 2` named
+  (`Corollary821GradientInputsTwo`). Route audit ra207: PASS.
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 

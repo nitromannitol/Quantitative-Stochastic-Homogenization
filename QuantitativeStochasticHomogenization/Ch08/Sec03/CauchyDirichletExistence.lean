@@ -52,8 +52,8 @@ namespace QSH
 * `w(·, t) ∈ H¹₀(U)` with gradient `∇w(·, t)` for almost every `t ∈ [s, T]`;
 * `∂ₜw = ∇·(A∇w + F)` weakly in `U × (s, T)`.
 
-Open input: proved by team C's source generalization of exists_domain_parH1_solution (ruling
-lc-coord 10 Dec 04:59Z). -/
+Proved: `exists_domain_parH1_solution_source_holds` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`),
+from team C's source lemma of Appendix E (ruling lc-coord 10 Dec 04:59Z). -/
 def exists_domain_parH1_solution_source (d : ℕ) : Prop :=
   ∀ U : Set (Vec d), IsOpen U → volume U ≠ ⊤ →
   ∀ lam Lam s T : ℝ, ∀ A : PDE.ParCoeffField d, s < T →

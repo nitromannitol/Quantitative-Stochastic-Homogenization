@@ -31,7 +31,7 @@ of `G(·, y)` (`greenGradient_equation_of_nashAronson`), `v = G(·, y) − F̃` 
 * `vectorRms_grad_sub_frozen_smallBall_le`: on each `B_{R/16}(z)`, with `m_k = (φ_{e_k})_{B_R(y)}`
   and `c_k = (S_{e_k})_{B_{2R}(y)}` (skew): `|u − F̃| ⩽ V` from the bound of `u − Ḡ(· − y)`
   ((8.74)),
-  the oscillation of `φ_k` at `y` (Lemma 3.17 / (3.94), `ae_abs_sub_setAverage_le`) and
+  the oscillation of `φ_k` at `y` (Remark 3.19, (3.94), `ae_abs_sub_setAverage_le`) and
   `|∂_kḠ| ⩽ M₁|·|^{1−d}`; `‖𝐅‖_{L̲²(B_{R/8}(z))}` from the flux correctors at `y` on `B_{2R}(y)`
   (Proposition 6.2, (6.13), `FluxCorrectorL2Above`), `|a_{ij}| ⩽ Λ`, `|∂_i∂_kḠ| ⩽ M₂|·|^{−d}`;
   then the Caccioppoli step above: `C (R^{−δ} + R^{−θ}) R^{1−d}`;
