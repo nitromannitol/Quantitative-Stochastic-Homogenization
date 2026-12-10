@@ -16,9 +16,19 @@ true, is `⩾`.)
 "For future reference, we observe that, by the symmetry of the parabolic Green function, the
 estimate of the second term on the left-hand side of (8.70) also holds if `√t ⩾ Y_σ(x) ∧ Y_σ(y)`."
 
-The parameter `θ` of the print is named `κ` here (the `θ` of the statements is the corrector
-exponent, the print's `β(d - σ)`), and the power `1 + κ` is a parameter `p` with `1 ≤ p` and
-`p σ ≤ (σ + d)/2` (for `p = 1 + κ` this is `κ ≤ (d - σ)/(2σ)`, the condition of the print).
+The parameter `θ` of the print is named `κ` here, and the power of the scale is a parameter `p` with
+`1 < p` and `p σ ≤ (σ + d)/2`. Three exponents: the `θ` of `lemma_8_22_statement` and of the other
+statements of Section 8.6 is the corrector exponent (the print's `β(d - σ)`); the `θ` of
+`theorem_8_20_statement` is the exposure exponent of `Y_σ`, here `p - 1`; the print's `θ` is `κ`.
+
+ROUTE DEVIATION (erratum 8.20-s): the print sets `Y_σ := X^{1+κ}` and uses "`√t ⩾ Y_σ(y)` implies
+`√s ⩾ X_{(σ+d)/2}(y)`" with `s = t^{1-κ}` (AKM 21125, 21146-21153); from `√t ⩾ X^{1+κ}` only
+`√s ⩾ X^{1-κ²}` follows. Ruled fix (a): `p = 1/(1 - κ)`, with `κ ⩽ (d - σ)/(4σ) ∧ ½`, so that
+`pσ ⩽ (1 + 2κ)σ ⩽ (σ + d)/2`; Step 1 is then verbatim. The exposure of the statement holds with
+`θ = p - 1 = κ/(1 - κ)`.
+
+The statement asks `Y_σ ≥ 1` at every realization; the scale is `max 1 (X^p)`, equal to `X^p`
+almost surely (Remark 8.14: the supremum is finite almost surely, and then `X ≥ 1`).
 
 * `theorem820Scale p Yl y = X(y)^p`, with `X = latticeSupScale Yl` the scale of Remark 8.14
   built on a lattice family `Yl(z) ≤ O_{((σ+d)/2 + d)/2}(C₀)` (so that `X = X_{(σ+d)/2}`);
@@ -28,8 +38,10 @@ exponent, the print's `β(d - σ)`), and the power `1 + κ` is a parameter `p` w
   (`OsBound.rpow`: `O_{(σ+d)/(2p)}`) and `O_{(σ+d)/(2p)} ⊆ O_σ` (`OsBound.mono_exponent`);
 * `abs_sub_homogenizedHeatKernel_le_of_min_le`: (8.76) from the `|P - P̄|` part of (8.70), by the
   symmetry `P(t, x, y) = P(t, y, x)` and the evenness of `P̄(t, ·)` and of the Gaussian;
+* `rpow_max_one_rpow`, `abs_max_one_theorem820Scale_rpow_sub_le`: `max 1 (X^p)^{1/p} = max 1 X`
+  is 1-Lipschitz;
 * `theorem_8_20_of_inputs`: `theorem_8_20_statement` from the inputs `Theorem820Inputs`: a lattice
-  family with the bounds above, and above the scale `Y_σ` the conclusions (8.70)
+  family with the bounds above, and above the scale `X^p` the conclusions (8.70)
   (`Theorem820PointwiseAbove`, Steps 1-2 of the proof) and (8.71) (`Theorem820GradientAbove`,
   Step 3).
 -/
@@ -45,8 +57,9 @@ variable {d : ℕ}
 
 /-! ## The scale -/
 
-/-- **The random scale of Theorem 8.20**, `Y_σ(y) := X_{(σ+d)/2}(y)^p` (the print: `p = 1 + θ`),
-where `X = latticeSupScale Yl` is the scale of Remark 8.14 of the lattice family `Yl`. -/
+/-- **The random scale of Theorem 8.20**, `Y_σ(y) := X_{(σ+d)/2}(y)^p`, where
+`X = latticeSupScale Yl` is the scale of Remark 8.14 of the lattice family `Yl` (erratum 8.20-s:
+`p = 1/(1 - θ)` with `θ ⩽ (d - σ)/(4σ) ∧ ½`, the print's `θ`; the print has `p = 1 + θ`). -/
 def theorem820Scale {Ω : Type*} (p : ℝ) (Yl : Ω → LatticeIndex d → ℝ) (y : Vec d) (ω : Ω) :
     ℝ :=
   latticeSupScale (Yl ω) y ^ p
@@ -204,15 +217,16 @@ def Theorem820GradientAbove {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     c * t ^ (-δ * ((d : ℝ) - σ)) * t ^ (-(1 : ℝ) / 2) * gaussianDecay α t (x - y)
 
 /-- **The inputs of Theorem 8.20** not proved in this module, in the order of the constants of
-`theorem_8_20_statement`: `δ(d, Λ)`; for `σ`, the power `p` of the scale (the print: `p = 1 + θ`
-with `θ ⩽ (d-σ)/(2σ) ∧ ½`, AKM 21120-21127) and the constant `C₀` of the lattice family; `C(α)`
-after the Nash–Aronson constants; then, for every law and family `P_a` as in the theorem, a
-lattice family `Y(z) ≥ 1` with `Y(z) ≤ O_{((σ+d)/2+d)/2}(C₀)` (the minimal scales of Lemma 3.17,
-Remark 3.19, Proposition 6.2 and Theorem 8.15 at the lattice points, so that Remark 8.14 gives
-`X_{(σ+d)/2}`) such that, almost surely, (8.70) and (8.71) hold above `Y_σ = X_{(σ+d)/2}^p`. -/
+`theorem_8_20_statement`: `δ(d, Λ)`; for `σ`, the power `p` of the scale (erratum 8.20-s:
+`p = 1/(1 - θ)` with `θ ⩽ (d - σ)/(4σ) ∧ ½`, the print's `θ`; AKM 21120-21127) and the
+constant `C₀` of the lattice family; `C(α)` after the Nash–Aronson constants; then, for every law
+and family `P_a` as in the theorem, a lattice family `Y(z) ≥ 1` with
+`Y(z) ≤ O_{((σ+d)/2+d)/2}(C₀)` (the minimal scales of Lemma 3.17, Remark 3.19, Proposition 6.2 and
+Theorem 8.15 at the lattice points, so that Remark 8.14 gives `X_{(σ+d)/2}`) such that, almost
+surely, (8.70) and (8.71) hold above `X_{(σ+d)/2}^p`. -/
 def Theorem820Inputs : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ δ : ℝ, 0 < δ ∧ ∀ σ : ℝ, 0 < σ → σ < d →
-  ∃ p : ℝ, 1 ≤ p ∧ p * σ ≤ (σ + d) / 2 ∧
+  ∃ p : ℝ, 1 < p ∧ p * σ ≤ (σ + d) / 2 ∧
   ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ CA : ℝ → ℝ, ∃ C : ℝ → ℝ, (∀ α, 0 < C α) ∧
   ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
   ∀ (S : HomogenizationData Pr) (Pg : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -228,30 +242,67 @@ def Theorem820Inputs : Prop :=
       Theorem820PointwiseAbove S Pg (theorem820Scale p Yl) δ σ (C α) α a ∧
       Theorem820GradientAbove S DPg (theorem820Scale p Yl) δ σ (C α) α a
 
-/-- **Theorem 8.20 from its inputs**: the random scale `Y_σ = X_{(σ+d)/2}^p` is jointly
-measurable, continuous in `y` and `O_σ(C₀)` (this module), (8.70) and (8.71) hold above it by the
-inputs, and (8.76) follows from (8.70) by symmetry. -/
+/-- `max 1 (X^p)^{1/p} = max 1 X` for `X ≥ 0`, `p > 0`. -/
+theorem rpow_max_one_rpow {p X : ℝ} (hp : 0 < p) (hX : 0 ≤ X) :
+    max 1 (X ^ p) ^ (1 / p) = max 1 X := by
+  rcases le_total X 1 with h | h
+  · rw [max_eq_left (Real.rpow_le_one hX h hp.le), max_eq_left h, Real.one_rpow]
+  · rw [max_eq_right (Real.one_le_rpow h hp.le), max_eq_right h, ← Real.rpow_mul hX,
+      mul_one_div_cancel hp.ne', Real.rpow_one]
+
+/-- **The exposure of `Y_σ`**: `max 1 (X^p)^{1/p} = max 1 X` is 1-Lipschitz for every realization
+(Remark 8.14: `X` is 1-Lipschitz). -/
+theorem abs_max_one_theorem820Scale_rpow_sub_le (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) {Ω : Type*}
+    {Yl : Ω → LatticeIndex d → ℝ} (hY : ∀ ω z, 1 ≤ Yl ω z) (ω : Ω) (x x' : Vec d) :
+    |max 1 (theorem820Scale p Yl x ω) ^ (1 / p) - max 1 (theorem820Scale p Yl x' ω) ^ (1 / p)| ≤
+      euclideanNorm (x - x') := by
+  unfold theorem820Scale
+  rw [rpow_max_one_rpow hp (latticeSupScale_nonneg hd (hY ω) x),
+    rpow_max_one_rpow hp (latticeSupScale_nonneg hd (hY ω) x')]
+  have h := abs_max_sub_max_le_abs (latticeSupScale (Yl ω) x) (latticeSupScale (Yl ω) x') 1
+  rw [max_comm (latticeSupScale (Yl ω) x), max_comm (latticeSupScale (Yl ω) x')] at h
+  exact h.trans (abs_latticeSupScale_sub_le _ x x')
+
+/-- **Theorem 8.20 from its inputs**: the random scale `Y_σ = max 1 (X_{(σ+d)/2}^p)` is jointly
+measurable, continuous in `y`, at least `1`, `O_σ(C₀)` (it equals `X^p` almost surely) and
+`Y_σ^{1/p}` is 1-Lipschitz (this module; the exposure exponent is `θ = p - 1`); (8.70) and (8.71)
+hold above it by the inputs, since `Y_σ ⩾ X^p`, and (8.76) follows from (8.70) by symmetry. -/
 theorem theorem_8_20_of_inputs (h : Theorem820Inputs) : theorem_8_20_statement := by
   intro d Λ hd hΛ
   have hd1 : 1 ≤ d := by omega
   obtain ⟨δ, hδ, h1⟩ := h d Λ hd hΛ
   refine ⟨δ, hδ, fun σ hσ hσd => ?_⟩
   obtain ⟨p, hp1, hpσ, C₀', hC₀', h2⟩ := h1 σ hσ hσd
+  have hp0 : 0 < p := by linarith
   have hσ' : 0 < (σ + d) / 2 := by linarith
   have hσ'd : (σ + d) / 2 < d := by linarith
-  obtain ⟨C₀, hC₀, hscale⟩ := osBound_theorem820Scale hd1 hσ hσ' hσ'd hC₀' hp1 hpσ
-  refine ⟨C₀, hC₀, fun CA => ?_⟩
+  obtain ⟨C₀, hC₀, hscale⟩ := osBound_theorem820Scale hd1 hσ hσ' hσ'd hC₀' hp1.le hpσ
+  obtain ⟨C814, -, h814⟩ := remark_8_14 d ((σ + d) / 2) C₀' hd1 hσ' hσ'd hC₀'
+  refine ⟨C₀, p - 1, hC₀, by linarith, fun CA => ?_⟩
   obtain ⟨C, hC, h3⟩ := h2 CA
   refine ⟨C, hC, fun Pr hLaw S Pg DPg DyPg hcont hgreen hgrad hsemi hNA => ?_⟩
   obtain ⟨Yl, hY1, hYos, hbounds⟩ := h3 Pr hLaw S Pg DPg DyPg hcont hgreen hgrad hsemi hNA
-  refine ⟨theorem820Scale p Yl, measurable_theorem820Scale (fun z => (hYos z).1) p,
-    fun a => continuous_theorem820Scale (by linarith) a,
-    fun y => hscale Pr hLaw.1 Yl hY1 hYos y, fun α hα hαΛ => ?_⟩
+  obtain ⟨hbdd, -⟩ := h814 Pr hLaw.1 Yl (fun a z => zero_le_one.trans (hY1 a z)) hYos
+  have hm := measurable_theorem820Scale (fun z => (hYos z).1) p
+  refine ⟨fun y a => max 1 (theorem820Scale p Yl y a), measurable_const.max hm,
+    fun a => continuous_const.max (continuous_theorem820Scale hp0.le a), fun y => ?_,
+    fun y a => le_max_left _ _, fun a x x' => ?_, fun α hα hαΛ => ?_⟩
+  · have hmy : Measurable fun a => theorem820Scale p Yl y a :=
+      hm.comp (measurable_const.prodMk measurable_id)
+    refine (hscale Pr hLaw.1 Yl hY1 hYos y).of_le_ae (measurable_const.max hmy) ?_
+    filter_upwards [hbdd] with a ha
+    exact max_le (one_le_theorem820Scale hd1 hp0.le ha (hY1 a) y) le_rfl
+  · rw [show (1 : ℝ) + (p - 1) = p by ring]
+    exact abs_max_one_theorem820Scale_rpow_sub_le hd1 hp0 hY1 a x x'
   filter_upwards [hbounds α hα hαΛ] with a ha
   obtain ⟨hP, hG⟩ := ha
+  have hle : ∀ y, theorem820Scale p Yl y a ≤ max 1 (theorem820Scale p Yl y a) :=
+    fun y => le_max_right _ _
   intro x y t ht
   obtain ⟨hH, h870⟩ := hP x y t ht
-  refine ⟨hH, h870, fun hy r hr1 hr2 => hG x y t ht hy r hr1 hr2, fun hmin => ?_⟩
+  refine ⟨hH, fun hy => h870 ((hle y).trans hy),
+    fun hy r hr1 hr2 => hG x y t ht ((hle y).trans hy) r ((hle x).trans hr1) hr2,
+    fun hmin => ?_⟩
   have hdiff : ∀ x' y' : Vec d, theorem820Scale p Yl y' a ≤ Real.sqrt t →
       |Pg a t x' y' - homogenizedHeatKernel (homogenizedMatrix Pr) t (x' - y')| ≤
         C α * t ^ (-δ * ((d : ℝ) - σ)) * gaussianDecay α t (x' - y') := by
@@ -260,9 +311,10 @@ theorem theorem_8_20_of_inputs (h : Theorem820Inputs) : theorem_8_20_statement :
     have h0 : 0 ≤ |greenTwoScaleExpansion (homogenizedMatrix Pr)
         (fun e => (S.corrector e).potential a) t x' y' - Pg a t x' y'| := abs_nonneg _
     linarith
-  have h876 := abs_sub_homogenizedHeatKernel_le_of_min_le (A := homogenizedMatrix Pr)
+  have hmin' : min (theorem820Scale p Yl x a) (theorem820Scale p Yl y a) ≤ Real.sqrt t :=
+    (min_le_min (hle x) (hle y)).trans hmin
+  exact abs_sub_homogenizedHeatKernel_le_of_min_le (A := homogenizedMatrix Pr)
     (Y := fun y' => theorem820Scale p Yl y' a)
-    (c := C α * t ^ (-δ * ((d : ℝ) - σ))) ((hgreen a).symm t ht) hdiff hmin
-  exact h876
+    (c := C α * t ^ (-δ * ((d : ℝ) - σ))) ((hgreen a).symm t ht) hdiff hmin'
 
 end QSH

@@ -3587,10 +3587,15 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - Joint measurability of `Y_σ`: a countable supremum.
   - Continuity in `y`: Remark 8.14, `X` is 1-Lipschitz for every realization.
   - `X ⩾ 0` off the null set where the supremum is infinite.
-- **Open route question (task report q31g11).** The print says "√t ⩾ Y_σ(y) implies √s ⩾ X_{(σ+d)/2}(y)" with
-  `s = t^{1−θ}` (AKM 21146-21153). From `√t ⩾ X^{1+θ}` it only follows that `√s ⩾ X^{1−θ²}`. Example: `X = 2`,
-  `θ = ½`, `t = Y_σ² = 8` gives `√s = 8^{1/4} ≈ 1.68 < 2`. The reduction is stated for a general power `p`, so it does
-  not depend on how this question is ruled.
+- **ROUTE DEVIATION (erratum 8.20-s, ruled lc-coord 10 Dec 01:40Z, coord-check-8.20-s-x).** The print says
+  "√t ⩾ Y_σ(y) implies √s ⩾ X_{(σ+d)/2}(y)" with `s = t^{1−θ}` (AKM 21125, 21146-21153). From `√t ⩾ X^{1+θ}` it only
+  follows that `√s ⩾ X^{1−θ²}` (`X = 2`, `θ = ½`, `t = 8`: `√s ≈ 1.68 < 2`). Fix (a): `p = 1/(1−θ)` with
+  `θ ⩽ (d−σ)/(4σ) ∧ ½`, so `pσ ⩽ (1 + 2θ)σ ⩽ (σ+d)/2`; the reduction is stated for a power `1 < p` with
+  `pσ ⩽ (σ+d)/2` (DEVIATIONS.md, Theorem 8.20).
+- **The frozen statement (`7ea7cb7c`).** The exposure exponent is `θ := p − 1` (`= θ/(1−θ)` for the print's `θ`).
+  The scale is `Y_σ := max 1 (X^p)`: `Y_σ ⩾ 1` for every realization; `Y_σ^{1/p} = max 1 X` is 1-Lipschitz
+  (`abs_max_one_theorem820Scale_rpow_sub_le`); `Y_σ = X^p` almost surely (Remark 8.14), so `O_σ` is unchanged; and
+  `Y_σ ⩾ X^p`, so (8.70) and (8.71), which hold above `X^p`, hold above `Y_σ` (filled gaps).
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
