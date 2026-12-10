@@ -28,10 +28,14 @@ namespace QSH
 Lemma 3.16 and Definition 3.14, AKM.txt 6900-6937, as Chapter 9 uses them): for every law
 satisfying (0.10)-(0.11) there are correctors `φ_{e_k}`, `k = 1, …, d`, in the sense of `Corrector`
 (Definitions 3.14-3.15, Lemma 3.16), whose potentials `(a, x) ↦ φ_{e_k}(a, x)` are measurable for
-the product of the σ-algebra (0.8) and the Borel σ-algebra. -/
+the product of the σ-algebra (0.8) and the Borel σ-algebra, and almost surely continuous in `x`:
+the book's `φ_{e_k}` is the continuous version (scalar case, De Giorgi–Nash; Remark 3.19), which
+Lemmas 9.15, 9.17, 9.18 and (9.73) evaluate at points. Statement repair b19-cont, a completion
+(check coord-check-b19-d1, ruling lc-coord2 10 Dec 02:19Z/02:24Z). -/
 def measurableCorrectors_statement (d : ℕ) (Λ : ℝ) : Prop :=
   ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
     ∃ φ : (k : Fin d) → Corrector P (unitVector k), ∀ k : Fin d,
-      Measurable (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2)
+      Measurable (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2) ∧
+        ∀ᵐ a ∂P, Continuous ((φ k).potential a)
 
 end QSH
