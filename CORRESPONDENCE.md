@@ -4142,7 +4142,8 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   with this clause and the `DDG` clause and joint measurability as for `d ≥ 3`; same constant. **Open input of 8.16 at
   `d = 2`** (named hypothesis, conditional, so in progress): `NashHolderOscillationPar P γp Kp`, the oscillation of `P` on
   backward cylinders (AKM 20222-20229; team C's b24 `greenHolderGain_statement` with (E.3), not merged), `γp`, `Kp` fixed
-  before the constant; besides the open inputs of the `d ≥ 3` entry.
+  before the constant; besides the open inputs of the `d ≥ 3` entry. Route audit ra210: PASS; the named input is
+  discharged by `nashHolderOscillationPar_of_holderGain` once team C's `greenHolderGain_statement` (b24) is proved.
 - **Lemmas 8.1 and 8.2 at a general centre** (`Ch08/Sec05/CentredCaccioppoli.lean`, `lemma_8_1_at`, `lemma_8_2_at`, plan
   task M3). Filled gap: the book applies Lemmas 8.1 and 8.2 on `Q_r(t, x)` (AKM 18817 and Section 8.5) without comment. The
   proof translates the solution and the coefficient field (`a(x₀ + ·)`), applies `lemma_8_1`/`lemma_8_2`, and translates
@@ -4509,6 +4510,7 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   statements without `_of_two_le` are their cases `d > 2`).
 - Status: L1 and L2 hold for every `d ⩾ 2` (ra187 F1 closed for L1-L2). The Caccioppoli step for `G − F̃` and the
   bounds on `𝐅` (`Corollary821LargeRadius.lean`) take `d > 2`; `d = 2` there is open (`Corollary821GradientInputsTwo`).
+  Route audit ra212: PASS.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
