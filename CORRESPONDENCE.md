@@ -4324,3 +4324,17 @@ side is $O(L^{-2})$.
   inequality for sufficiently large m (AKM 7508) in the form of the Sobolev inequality on boxes and Cauchy–Schwarz,
   `m ⩾ d` (lc-chk3, coord-check-qa-341-form; no DEVIATIONS row).
   Status: as printed; filled gap: Morrey (box Sobolev) (route audit qa-341, fixes qa-257b).
+
+## Section 3.5: Lemma 3.29 (`Ch03/Sec05/Boundary*.lean`, `Ch03/Sec05/Lemma329*.lean`), in progress
+
+- **Lemma 3.29** (frozen `lemma_3_29_statement`, Ch03/Sec05/Lemma329to332Statements.lean, AKM 7437-7456): not yet proved.
+- Steps 1-2 (AKM 7509-7563): chart with `∇ψ(0) = 0`, (3.124)-(3.127), the flattened equation (BoundaryChartNormal,
+  BoundaryFlattening; qa-272a, qa-272b).
+- Step 3 (AKM 7566-7600), in part (Lemma329Comparison.lean): the Dirichlet problems (3.128), (3.130) on a bounded open
+  set for a symmetric elliptic field (`exists_fieldDirichlet_solution`); the `H¹₀` energy estimate behind (3.129) and
+  (3.131) (`integral_euclideanSq_le_of_H01`); "the ellipticity of b is dictated by a" from (3.126)
+  (`flattenedCoefficient_elliptic_of_chartBall`).
+- Filled gap (3.29, R beyond the chart scale; coord-check-qa-272f, lc-coord 07:48Z): the printed proof covers
+  `R ≤ c r₀`; `R > c r₀` by volume ratios and the `L²` Poincaré bound on `U`, using that `U` is connected
+  (`Lemma329.lemma_3_29_of_upTo`, Lemma329Large.lean: (3.119) for `R ≤ R₀` gives it for every `R`). No erratum id,
+  no statement change.
