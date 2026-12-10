@@ -5032,3 +5032,32 @@ side is $O(L^{-2})$.
   The printed R^j form is plausible for the corollary but unproved; it is false for (3.83).
   Status: partial form; printed route except the approved erratum E-3.10-scale (DEVIATIONS.md); route audit
   qa-319b PASS; (3.80) partial form, row open.
+
+## Section 8.6: Theorem 8.20, (8.71), Step 3 for all radii (`Ch08/Sec06/Theorem820GradientLarge.lean`)
+
+- **Route: route deviation, erratum 8.20-large, and route deviation, erratum 8.20-E1** (lc-coord 2026-12-10T12:44Z;
+  coord-check-q31g10c '## RE-CHECK' and coord-check-8.20-E1, lc-chk2; DEVIATIONS.md, Theorem 8.20, (8.71)). No
+  statement change: the scale of Theorem 8.20 is existential.
+- **The exponents** (`QSH.theorem820RadiusExponent`, `QSH.theorem820EnvelopePower`, `QSH.theorem820StepThreeRate`):
+  Step 3's radius exponent `θ₃ = min(θ, δ′(d−σ), (d−σ)/(4d))` (the print: "θ as in Step 1", AKM 21360-21364), the
+  power `q = 1/(1−θ₃)` of the envelope scale, the rate and covering exponent `κ = min(θ₃/2, δ′(d−σ)/2, γ(1−θ₃)/2)`.
+- **The envelope scale** (`QSH.theorem820EnvelopeScale`, `QSH.latticeSupScale_le_envelopeScale`,
+  `QSH.latticeSupScale_le_of_envelopeScale_le`): `E(x) = sup_z (2d(8dX₀(z))^q − |x − z|)`; `X ⩽ E`; for `t ⩾ 1`,
+  `E(x) ⩽ √t/2` and `|x′ − x| ⩽ d√t`, `X(x′) ⩽ ½t^{(1−θ₃)/2}` (from `(8dX₀(z))^q ⩽ |x′ − z| + √t` and
+  `(a + b)^{1−θ₃} ⩽ a^{1−θ₃} + b^{1−θ₃}`).
+- **The `O_σ` check** (`QSH.osBound_theorem820EnvelopeScale`, `QSH.envelope_exponent_lt`): `X₀ ⩽ O_{q(σ+d)/2}(C₀)`
+  gives `(8dX₀)^q ⩽ O_{(σ+d)/2}((8dC₀)^q)` and, by Remark 8.14, `E ⩽ O_σ(C)` with the supremum finite almost surely;
+  `θ₃ < (d−σ)/(2d)` gives `q(σ+d)/2 < d`.
+- **The covering** (`QSH.exists_ball_cover_grid`, `QSH.vectorRms_ball_le_of_centres`): for `0 < ρ ⩽ r`, `B_r(x)` is
+  covered by the balls `B_ρ(c_i)` of a grid of step `ρ/d`, `|c_i − x| ⩽ 2dr`, `#centres·ρ^d ⩽ (5dr)^d`, so
+  `‖f‖_{L̲²(B_r(x))} ⩽ (5d)^{d/2} max_i ‖f‖_{L̲²(B_ρ(c_i))}` (and `f ∈ L²(B_r(x))`).
+- **Step 3 at a centre** (`QSH.green_gradient_centre_rate`): the proof of `green_gradient_small_radius_rate`
+  (`Theorem820GradientSmallRate.lean`) with `X(x) ⩽ ½t^{(1−θ)/2}` as a hypothesis instead of `r ⩾ X(x)^p`.
+- **(8.71) for all radii** (`QSH.green_gradient_envelope_rate`): for `r ⩽ ρ = t^{1/2−κ₀}` Step 3 at `x`; for
+  `r ∈ (ρ, √t/2]` the covering, Step 3 at every centre (`X(x_j) ⩽ r₀ ⩽ ρ` by the envelope bound, `κ₀ ⩽ θ₃/2`), and
+  the Gaussian moved from `x_j` to `x` by `gaussian_shift_le` (`α(1 + η)² ⩽ α₀`).
+- **One realization** (`QSH.theorem820GradientAbove_of_envelope`): `Theorem820GradientAbove` for the scale
+  `max(E, √2Y₀)`, with the bounds of `P̄_{ā}` from `homogenizedMatrix_kernel_bounds` and (3.85), (3.94), (8.52) from
+  `Theorem820ScaleAt`. Filled gap (lead-approved, ra194 Note 2): (8.70) is used on `Q_r(t, x)` at times below `t`
+  (AKM 21324), which needs `√(t/2) ⩾ Y₀(y)`; the factor `√2` gives it from `√t ⩾ Y(y)`. Named hypotheses: the
+  `C^{1,1}` estimate (`CaloricC11At`, Theorem 8.12), the corrector gradients (`hDφ`), (8.70) (`h870`).

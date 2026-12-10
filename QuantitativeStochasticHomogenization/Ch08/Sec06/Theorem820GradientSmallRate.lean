@@ -273,15 +273,19 @@ the scale `X ≥ 1` of the corrector bounds ((3.85) at `x` with exponent `γ`, (
 exponent `γ'`), of the `C^{1,1}` estimate (Theorem 8.12, `CaloricC11At`), of (8.52)
 (`GreenGradientDecayAbove`) and of the corrector gradients (`‖∇φ_{e_k}‖_{L̲²(B_r(x))} ≤ L` for
 `r ≥ X(x)`; Caccioppoli and (3.85), e.g. `vectorRms_corrector_grad_le` of the elliptic Step 3),
-with (8.70) above `Y`, the bounds of `P̄_{ā}` (`homogenizedMatrix_kernel_bounds`), Step 1's
-`θ ∈ (0, 1)` with `p(1 - θ) ≥ 1`, the radius exponent `κ₀ ∈ (0, ½]` and a rate `κ ≥ 0` at most
-`κ₀`, `θ/2`, `δ'(d-σ) - θ/2`, `γ(1-θ)/2` and `γ'/2` ("after shrinking δ"): there is `C`, chosen
-before `t, x, y`, such that for `t ≥ 1`, `Y(y) ≤ √(t/2)`, `X(y) ≤ √t` and
-`r ∈ [X(x)^p, t^{1/2-κ₀}]`,
+with (8.70) above `Y`, the bounds of `P̄_{ā}` (`homogenizedMatrix_kernel_bounds`), the radius
+exponent `θ ∈ (0, 1)` (chosen at the assembly, erratum 8.20-E1: `theorem820RadiusExponent`) with
+`p(1 - θ) ≥ 1` (`p` the power of the scale, erratum 8.20-s), the exponent `κ₀ ∈ (0, ½]` of the
+radius `t^{1/2-κ₀}` and a rate `κ ≥ 0` at most `κ₀`, `θ/2`, `δ'(d-σ) - θ/2`, `γ(1-θ)/2` and
+`γ'/2` ("after shrinking δ"): there is `C`, chosen before `t, x, y`, such that for `t ≥ 1`,
+`Y(y) ≤ √(t/2)`, `X(y) ≤ √t` and `r ∈ [X(x)^p, t^{1/2-κ₀}]`,
 `‖∇ₓP(t, ·, y) - ∇ₓH(t, ·, y)‖_{L̲²(B_r(x))} ≤ C t^{-κ} t^{-1/2} c(d,α,ε) G`.
 For `t` above an explicit threshold `T₀` (where `X(x) ≤ ½ t^{(1-θ)/2} ≤ √t/8`, `ρ ≤ √t/8` and
 the absorption of `|ξ|` hold) this is `green_gradient_small_radius_le` and
-`small_radius_rates_le`; below `T₀` it is `green_gradient_crude_le` (Filled gap). -/
+`small_radius_rates_le`; below `T₀` it is `green_gradient_crude_le` (Filled gap).
+Filled gap (lead-approved, ra194 Note 2): (8.70) is used on `Q_r(t, x)` at times below `t`
+(AKM 21324), so the hypothesis is `Y(y) ≤ √(t/2)`; the scale of (8.71) is `√2 Y` (with the
+envelope scale, `theorem820GradientAbove_of_envelope`), so that `√t ⩾` the scale gives it. -/
 theorem green_gradient_small_radius_rate {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (S : HomogenizationData Pr) {a : CoefficientField d Λ}
     {Pg : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ} {Y : Vec d → CoefficientField d Λ → ℝ}
