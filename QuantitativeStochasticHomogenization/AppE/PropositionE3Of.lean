@@ -4,8 +4,9 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Balls
 /-!
 # Proposition E.3, card E3-7: the assembly
 
-FILL (library; the proof of Proposition E.3, AKM.txt 30286-30300, is "based on the parabolic
-De Giorgi–Nash–Moser theory", without details). Plan ref e3plan, card E3-7 (step 6, "Glue"):
+FILL (library; Proposition E.3 is stated at AKM.txt 30267-30287, and its proof, AKM.txt 30288,
+is "based on the parabolic De Giorgi–Nash–Moser theory", without details). Plan ref e3plan, card
+E3-7 (step 6, "Glue"):
 `propositionE3_statement` (with the ranges of errata E3-r and E3-gamma) from
 
 * the oscillation decay at interior and boundary points and the Hölder iteration (cards E3-5 and
@@ -22,7 +23,7 @@ for each bounded Lipschitz domain `U` there are `η, C, C₂` such that for ever
 the weak Harnack inequality for the truncations of `±u` and the local `L^∞` bound hold, up to the
 time `t₁` and the radius `diam U`. Then `propositionE3_of` gives Proposition E.3 with
 `γ = decayExponent (1/(2C))` and a constant depending on `U` only through `η, C, C₂` and `diam U`.
-For `d = 0`, `diam U = 0` and the range `0 < r ≤ diam U` of erratum E3-r is empty.
+For `d = 0`, `diam U = 0` and the range `0 < r ≤ diam U ∧ |I|^{1/2}` of erratum E3-r is empty.
 -/
 
 open MeasureTheory Set Filter
@@ -54,8 +55,8 @@ def LocalLinftyBound (Ω : Set (Vec d × ℝ)) (u ψ : Vec d × ℝ → ℝ) (T 
           ⨆ w' ∈ backwardCylinder z.1 z.2 ρ ∩ Ω, ENNReal.ofReal |ψ w'|)
 
 /-- **The inputs of Proposition E.3** (cards E3-1 to E3-4 and the exterior density of AppC, as
-one named hypothesis; AKM.txt 30286-30300): for each bounded Lipschitz domain `U` there are
-`η ∈ (0, 1/2]`, `C ≥ 2` and `C₂ ≥ 0` such that, for every interval `(t₀, t₁)` and
+one named hypothesis; AKM.txt 30267-30287, proof 30288): for each bounded Lipschitz domain `U`
+there are `η ∈ (0, 1/2]`, `C ≥ 2` and `C₂ ≥ 0` such that, for every interval `(t₀, t₁)` and
 `Ω = U × (t₀, t₁)`, the exterior density `ExteriorDensity Ω t₁ (diam U) η` holds, and for every
 `β`, coefficient field `a` and `ψ, u` as in E.3 (`ψ ∈ C^{0,β}_par`, `u` a weak solution with
 `u - ψ ∈ H¹_par,⊔`), the weak Harnack inequality for the truncations of `u` and of `-u`
@@ -272,10 +273,11 @@ private theorem parabolicHolderSeminorm_mono_e37 {β : ℝ} {V W : Set (Vec d ×
   exact iSup₂_le fun z hz => iSup₂_le fun w hw =>
     le_iSup₂_of_le z (h hz) (le_iSup₂_of_le w (h hw) le_rfl)
 
-/-- **Proposition E.3 from its inputs** (card E3-7; library FILL for AKM.txt 30286-30300, with
-errata E3-r and E3-gamma): `PropositionE3Inputs d Λ` gives `propositionE3_statement d Λ`, with
-`γ = decayExponent (1/(2C))` and `C(U) = (1 + C') C₂ 4^{d+2} + (1 + C') C₂ + C' max(1, diam U)`,
-where `C'` is the constant of the Hölder bound from the truncations (cards E3-5, E3-6). The sum
+/-- **Proposition E.3 from its inputs** (card E3-7; library FILL for AKM.txt 30267-30287, proof
+30288, with errata E3-r and E3-gamma): `PropositionE3Inputs d Λ` gives
+`propositionE3_statement d Λ`, with `γ = decayExponent (1/(2C))` and
+`C(U) = (1 + C') C₂ 4^{d+2} + (1 + C') C₂ + C' max(1, diam U)`, where `C'` is the constant of
+the Hölder bound from the truncations (cards E3-5, E3-6). The sum
 `‖u‖_{L^∞(Q_r ∩ Ω)} + r^{γ∧β} [u]_{γ∧β}` is bounded by `(1 + C') ‖u‖_{L^∞(Q_{3r/2} ∩ Ω)}` plus
 `C' r^β [ψ]_β`, with `r^β ≤ max(1, diam U)`, and the `L^∞` norm on `Q_{3r/2} ∩ Ω` by the mean
 on `Q_{2r} ∩ Ω` and `sup |ψ|` (`essSupNorm_le_of_localLinftyBound`). -/

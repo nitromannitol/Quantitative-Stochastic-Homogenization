@@ -206,7 +206,7 @@ def propositionE1_statement (d : ℕ) (Λ : ℝ) : Prop :=
 
 /-! ## Proposition E.3 -/
 
-/-- **Proposition E.3**, AKM.txt 30286–30300:
+/-- **Proposition E.3**, AKM.txt 30267–30287 (proof, AKM.txt 30288):
 
 "Proposition E.3 There exist γ(d, Λ) > 0 and, for each bounded open connected interval I ⊆ R and
 Lipschitz domain U ⊆ Rd , a constant C(U, d, Λ) < ∞ such that the following holds. Let β ∈ (0, 1],
