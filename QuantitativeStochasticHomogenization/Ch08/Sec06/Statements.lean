@@ -235,9 +235,11 @@ which (8.52) holds (Theorem 8.15 gives this for `X_σ`), and `C` depends on `CA`
 on `σ, α, d, Λ`); `Q` is given by Duhamel's formula (8.43) (`greenInitialValueApprox`), which is the
 solution of (8.77) with Gaussian bounds; the print's ranges `t ∈ [3X², ∞)`, `s ∈ [X², t/3]` are
 `X(y)² ≤ s` and `3s ≤ t`. The proof uses (8.65) of Lemma 8.19 at the centres `z ∈ B_R(y)`
-with the correction of erratum 8.5-e (only `X(z) ≤ 2R` holds there). -/
+with the correction of erratum 8.5-e (only `X(z) ≤ 2R` holds there).
+(8.65) uses (E.8) of Proposition E.1 (AKM 30205-30215), which holds for every `α' ∈ (0, Λ⁻¹)`: it is the
+hypothesis `GreenGradientEnergyBound` with constant `CE α'` (ruling lc-coord 9 Dec 23:47Z). -/
 def lemma_8_22_statement : Prop :=
-  ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → ∀ α : ℝ, 0 < α → α < Λ⁻¹ → ∀ CA CG : ℝ → ℝ,
+  ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → ∀ α : ℝ, 0 < α → α < Λ⁻¹ → ∀ CA CG CE : ℝ → ℝ,
   ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (aBar : Mat d), aBar.transpose = aBar →
     (∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (aBar.mulVec ξ) ∧
       dot ξ (aBar.mulVec ξ) ≤ Λ * euclideanSq ξ) →
@@ -245,6 +247,7 @@ def lemma_8_22_statement : Prop :=
     IsParabolicGreenFunction a P DP DyP →
     (∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (fun w => P t w x) (fun w => DP t w x)) →
     HasGreenSemigroupProperty P → IsNashAronsonBounded Λ P CA →
+    (∀ α' : ℝ, 0 < α' → α' < Λ⁻¹ → GreenGradientEnergyBound DP DyP α' (CE α')) →
     ∀ X : Vec d → ℝ, (∀ z w : Vec d, X z ≤ X w + euclideanNorm (z - w)) →
     GreenGradientDecayAbove Λ DP X CG →
     ∀ (x y : Vec d) (s t : ℝ), 0 < s → X y ^ 2 ≤ s → 3 * s ≤ t →
@@ -364,7 +367,10 @@ def lemma_8_25_statement : Prop :=
 such that for `σ ∈ (0, d)` there is `C(σ, d, Λ)` with the following property. For every law
 satisfying (0.10)–(0.11), its homogenization data `S` (correctors `φ_e` and `aBar`) and every
 family of parabolic Green functions `P_a` (Green functions of `a` with the semigroup property and a uniform
-(8.47)), there is a random field `Y_σ(y) ≤ O_σ(C)`, jointly measurable and continuous in `y`, such
+(8.47)), there is a random field `Y_σ(y) ≤ O_σ(C)`, jointly measurable and continuous in `y`, with `Y_σ ≥ 1` and
+`y ↦ Y_σ(y)^{1/(1+θ)}` 1-Lipschitz (Euclidean) for a `θ(σ, d, Λ) > 0` (the print's `Y_σ := X_{(σ+d)/2}^{1+θ}`,
+AKM 21125, with `X` 1-Lipschitz by Remark 8.14; the exposure used by Lemma 9.9 Step 2, ruling lc-coord 10 Dec
+00:42Z-00:47Z), such
 that for every `α ∈ (0, Λ⁻¹)`, with `C(α, σ, d, Λ)` (and `CA`) chosen before the law, almost surely, for every `x, y` and
 `t > 0`:
 * if `√t ≥ Y_σ(y)`: `|H(t, x, y) - P(t, x, y)| + |P(t, x, y) - P̄(t, x - y)| ≤
@@ -387,7 +393,7 @@ gradient of `P_a(t, ·, y)` at every time `t` (the predicate `IsParabolicGreenFu
 for almost every `t`, and (8.71) is at a fixed `t`). -/
 def theorem_8_20_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ δ : ℝ, 0 < δ ∧ ∀ σ : ℝ, 0 < σ → σ < d →
-  ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ CA : ℝ → ℝ, ∃ C : ℝ → ℝ, (∀ α, 0 < C α) ∧
+  ∃ C₀ θ : ℝ, 0 < C₀ ∧ 0 < θ ∧ ∀ CA : ℝ → ℝ, ∃ C : ℝ → ℝ, (∀ α, 0 < C α) ∧
   ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
   ∀ (S : HomogenizationData Pr) (Pg : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
     (DPg DyPg : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
@@ -399,6 +405,8 @@ def theorem_8_20_statement : Prop :=
   ∃ Y : Vec d → CoefficientField d Λ → ℝ,
     Measurable (fun p : Vec d × CoefficientField d Λ => Y p.1 p.2) ∧
     (∀ a, Continuous (fun y => Y y a)) ∧ (∀ y, OsBound Pr (Y y) σ C₀) ∧
+    (∀ y a, 1 ≤ Y y a) ∧
+    (∀ a (x x' : Vec d), |Y x a ^ (1 / (1 + θ)) - Y x' a ^ (1 / (1 + θ))| ≤ euclideanNorm (x - x')) ∧
     ∀ α : ℝ, 0 < α → α < Λ⁻¹ → ∀ᵐ a ∂Pr,
       ∀ (x y : Vec d) (t : ℝ), 0 < t →
         (∀ k : Fin d, HasHeatAverage ((S.corrector (unitVector k)).potential a) t y) ∧

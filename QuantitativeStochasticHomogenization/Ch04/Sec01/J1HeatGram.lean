@@ -33,9 +33,6 @@ theorem euclideanSq_add_le (u v : Vec d) :
     simp only [Pi.add_apply]
     nlinarith [sq_nonneg (u k - v k)]
 
-theorem euclideanSq_unitVector (i : Fin d) : euclideanSq (unitVector i) = 1 := by
-  simp [euclideanSq, dot, unitVector, Pi.single_apply]
-
 /-- **Gaussian integrability from polynomial growth on balls.** If `f ≥ 0` is measurable and
 `∫_{B_R} f ≤ M R^d` for every `R ≥ R₀`, then `Φ_{z,r} f` is integrable for every center `z` and
 radius `r > 0`. -/

@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.SubcubeAverages
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition112
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition111
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110Core
 
 /-!
 # Proposition 1.10: weak convergence of the gradient and the flux of the minimizer
@@ -55,16 +56,13 @@ theorem euclideanSq_mulVec_le_of_dot_le {A : Mat d} (hA : A.transpose = A) {c : 
         (c ^ 2 * euclideanSq v) * euclideanSq (A.mulVec v) := by nlinarith
     exact le_of_mul_le_mul_right h8 h7
 
-theorem mulVec_unitVector_apply (A : Mat d) (i j : Fin d) : A.mulVec (unitVector j) i = A i j := by
-  simp [Matrix.mulVec, dotProduct, unitVector, Pi.single_apply]
-
 theorem abs_apply_le_of_dot_le {A : Mat d} (hA : A.transpose = A) {c : ℝ} (hc : 0 ≤ c)
     (h0 : ∀ v : Vec d, 0 ≤ dot v (A.mulVec v)) (h1 : ∀ v : Vec d, dot v (A.mulVec v) ≤ c * euclideanSq v)
     (i j : Fin d) : |A i j| ≤ c := by
   have h := euclideanSq_mulVec_le_of_dot_le hA h0 h1 (unitVector j)
   rw [euclideanSq_unitVector, mul_one] at h
   have h2 := sq_apply_le_euclideanSq (A.mulVec (unitVector j)) i
-  rw [mulVec_unitVector_apply] at h2
+  rw [mulVec_unitVector_apply_entry] at h2
   have := Real.abs_le_sqrt (h2.trans h)
   rwa [Real.sqrt_sq hc] at this
 
@@ -87,31 +85,6 @@ theorem frobeniusNorm_sub_le_of_dot_le {A B : Mat d} {c : ℝ} (hc : 0 ≤ c) (h
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-theorem euclideanSq_mulVec_le_frobeniusSq (M : Mat d) (v : Vec d) :
-    euclideanSq (M.mulVec v) ≤ frobeniusSq M * euclideanSq v := by
-  unfold euclideanSq dot frobeniusSq
-  rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun i _ => ?_
-  have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j => M i j) v
-  simp only [Matrix.mulVec, dotProduct]
-  simpa only [pow_two] using h
-
-theorem abs_dot_mulVec_le_frobeniusNorm (M : Mat d) (v : Vec d) :
-    |dot v (M.mulVec v)| ≤ frobeniusNorm M * euclideanSq v := by
-  have h1 : dot v (M.mulVec v) ^ 2 ≤ euclideanSq v * euclideanSq (M.mulVec v) := by
-    have := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ v (M.mulVec v)
-    simpa only [euclideanSq, dot, pow_two] using this
-  have h2 := euclideanSq_mulVec_le_frobeniusSq M v
-  have hF : frobeniusNorm M ^ 2 = frobeniusSq M := Real.sq_sqrt (frobeniusSq_nonneg M)
-  have hv := euclideanSq_nonneg v
-  have h3 : dot v (M.mulVec v) ^ 2 ≤ (frobeniusNorm M * euclideanSq v) ^ 2 := by
-    calc dot v (M.mulVec v) ^ 2 ≤ euclideanSq v * euclideanSq (M.mulVec v) := h1
-      _ ≤ euclideanSq v * (frobeniusSq M * euclideanSq v) := mul_le_mul_of_nonneg_left h2 hv
-      _ = (frobeniusNorm M * euclideanSq v) ^ 2 := by rw [← hF]; ring
-  have hf0 : 0 ≤ frobeniusNorm M := Real.sqrt_nonneg _
-  have := Real.abs_le_sqrt h3
-  rwa [Real.sqrt_sq (mul_nonneg hf0 hv)] at this
-
 theorem euclideanSq_sub_mulVec_le_of_dot_le {A B : Mat d} {c : ℝ} (hc : 0 ≤ c)
     (hA : A.transpose = A) (hB : B.transpose = B) (hA0 : ∀ v : Vec d, 0 ≤ dot v (A.mulVec v))
     (hA1 : ∀ v : Vec d, dot v (A.mulVec v) ≤ c * euclideanSq v)
@@ -128,38 +101,6 @@ theorem euclideanSq_sub_mulVec_le_of_dot_le {A B : Mat d} {c : ℝ} (hc : 0 ≤ 
     _ ≤ frobeniusSq (A - B) * 1 := mul_le_mul_of_nonneg_left he (frobeniusSq_nonneg _)
     _ = frobeniusNorm (A - B) * frobeniusNorm (A - B) := by rw [mul_one, hF]
     _ ≤ 2 * c * d ^ 2 * frobeniusNorm (A - B) := mul_le_mul_of_nonneg_right hb hf0
-
-theorem dot_sub_right' (v x y : Vec d) : dot v (x - y) = dot v x - dot v y := by
-  simp only [dot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-
-/-! ## Averages -/
-
-theorem setAverage_mono_of_integrableOn {U : Set (Vec d)} {f h : Vec d → ℝ}
-    (hf : IntegrableOn f U) (hh : IntegrableOn h U) (hfh : ∀ x, f x ≤ h x) :
-    ⨍ x in U, f x ≤ ⨍ x in U, h x := by
-  rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul]
-  exact mul_le_mul_of_nonneg_left (integral_mono hf hh hfh) (inv_nonneg.mpr measureReal_nonneg)
-
-theorem setAverage_mul_add_const {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤)
-    {A : Vec d → ℝ} (hA : IntegrableOn A U) (c₁ c₂ : ℝ) :
-    ⨍ x in U, (c₁ * A x + c₂) = c₁ * (⨍ x in U, A x) + c₂ := by
-  rw [setAverage_add_of_integrableOn (hA.const_mul c₁) (integrableOn_const hU),
-    setAverage_const hU0 hU]
-  congr 1
-  rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul, integral_const_mul]
-  ring
-
-theorem setAverage_sub_const_of_integrableOn {U : Set (Vec d)} (hU0 : volume U ≠ 0)
-    (hU : volume U ≠ ⊤) {f : Vec d → ℝ} (hf : IntegrableOn f U) (c : ℝ) :
-    ⨍ x in U, (f x - c) = (⨍ x in U, f x) - c := by
-  have h := setAverage_mul_add_const hU0 hU hf 1 (-c)
-  simp only [one_mul, ← sub_eq_add_neg] at h
-  exact h
-
-theorem euclideanSq_sub_le_two_mul_add (x y : Vec d) :
-    euclideanSq (x - y) ≤ 2 * euclideanSq x + 2 * euclideanSq y := by
-  simp only [euclideanSq, dot, Pi.sub_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (x i + y i)]
 
 /-- **(1.14), (1.16)**: the minimizer satisfies `⨍_U |p + g|² ≤ Λ|p|²`. -/
 theorem IsDirichletMinimizer.setAverage_euclideanSq_le [NeZero d] {a : CoefficientField d Λ}
@@ -185,13 +126,6 @@ theorem IsDirichletMinimizer.setAverage_euclideanSq_le [NeZero d] {a : Coefficie
   linarith
 
 /-! ## The subcube averages and `E(m)` -/
-
-theorem subcubeMean_partitionCube_of_eq_zero (m : ℕ) (F : Set (Vec d) → ℝ) :
-    ∀ r, r = 0 → subcubeMean r (fun k => F (partitionCube m r k)) = F (triadicCube d m) := by
-  rintro r rfl
-  simp only [subcubeMean, partitionCube_zero, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fun, Fintype.card_fin, pow_zero, one_pow, one_smul]
-  norm_num
 
 /-- The deviation of the single subcube `□_m` of `□_m`: `|a(□_m) - ā|`. -/
 theorem subcubeDeviation_self (P : Measure (CoefficientField d Λ)) (m : ℕ)
