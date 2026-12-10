@@ -241,7 +241,8 @@ theorem abs_riemannSum_weight526_sub_le {f : Vec d → ℝ} (hf : Measurable f)
         ENNReal.ofReal (∑' k, a ^ d * ((2 ^ d + L) ^ 2 * G k ^ 2)) := by
       rw [ENNReal.ofReal_tsum_of_nonneg (fun k => by have := hG0 k; positivity) hN,
         ← setLIntegral_univ, ← iUnion_latticeCell ha,
-        lintegral_iUnion (fun k => measurableSet_latticeCell a k) (pairwise_disjoint_latticeCell ha)]
+        lintegral_iUnion (fun k => measurableSet_latticeCell a k)
+          (pairwise_disjoint_latticeCell ha)]
       refine ENNReal.tsum_le_tsum fun k => ?_
       calc ∫⁻ y in latticeCell a k, ‖g y ^ 2‖ₑ
           ≤ ∫⁻ _ in latticeCell a k, ENNReal.ofReal ((2 ^ d + L) ^ 2 * G k ^ 2) := by

@@ -4390,10 +4390,11 @@ side is $O(L^{-2})$.
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
 
-## Section 5.4: Theorem 5.26, steps 1-5, 7, 8, 10 (Lemma 5.28 part) and 11 (`Ch05/Sec04/Theorem526*.lean`)
+## Section 5.4: Theorem 5.26, steps 1-5, 7, 8, 9 (a), 10 (Lemma 5.28 part) and 11 (`Ch05/Sec04/Theorem526*.lean`)
 
 - Status: printed route for steps 1, 3-5, 7, 8, 10 (the countable Lemma 5.28) and 11 (fills stated below); step 2:
-  ROUTE DEVIATION (erratum E-5.26-S2), DEVIATIONS.md. Step 9 (Remark 5.31) and `theorem_5_26` are not written yet.
+  ROUTE DEVIATION (erratum E-5.26-S2), DEVIATIONS.md; step 9 (a) (Remark 5.31, uniformly): the same erratum.
+  Steps 9 (b), (c) and `theorem_5_26` are not written yet.
 - `theorem_5_26` is not in Lean yet; these modules prove the steps of the printed proof for abstract fields
   (jointly measurable, bounded), which the assembly takes from the joint version of `J₁` and `LocalizedFieldInput`.
 - Step 1 ((5.85)): `tendstoInDistribution_of_localization_526`. The difference of the weighted fluctuations is bounded by
@@ -4422,3 +4423,11 @@ side is $O(L^{-2})$.
 - Step 11: `abs_riemannSum_weight526_sub_le` (the Riemann sum, error `C r^{-(η-κ)}`; the print has `r^{-2(η-κ)}`, (5.123)
   gives the first power, harmless since only the limit is used) and `tendsto_integral_sq_weight526`
   (`r^{-d} ∫ g² → ‖f‖²₂`, not printed: parabolic scaling and the `L²` continuity of the heat flow).
+- Step 9 (a), Remark 5.31 (AKM 14522-14538) as used at AKM 14707-14716: `remark_5_31_uniform_526`
+  (Theorem526Remark531.lean). ROUTE DEVIATION (erratum E-5.26-S2): uniformly in `z`, in `λ ∈ [-1, 1]^B` (finite net
+  `-1 + 2j/M`, Lemma 5.29 (i) `exists_osBound_abs_comboIntegral_cube` for the block of `(M/2)(λ - λ')`, Lemma 5.30),
+  in the scale `t ∈ [R^η, R^b]` (Lemma 5.29 (iii) `exists_osBound_abs_comboIntegral_change`, Lemma 5.30) and in the set
+  `□_{R-R^β}(z) ⊆ S ⊆ □_R(z)` (Lemma 5.29 (ii) `exists_smallCentered_comboIntegral_frame`, Lemma 5.30). Helpers:
+  `exists_isNearGaussian_comboBlock_526` ((5.106) with one `σ` for all `λ₂`, `c`, uniformly in `z`),
+  `IsNearGaussian.le_of_centeredOsBound_526` (the variance bound `v ≤ 2c + 2θ²`, a fill),
+  `comboIntegral_eq_add_sub_526`, `comboIntegral_const_mul_526` (linearity in the coefficients, fills).
