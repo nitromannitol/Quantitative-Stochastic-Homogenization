@@ -3406,14 +3406,56 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **The constant of the Hölder step (lc-chk3, 8 Dec, ra04 F9).** The printed `C(δ, d, Λ)` of Lemmas 8.4 and 8.6 must depend on `U`
   (and `I`) through `|{η ≠ 1}| ≤ |I||U \ U_{2r}| + 4r²|U|`; difference of form (DEVIATIONS.md).
 - **E6 (flux identity of Lemma 8.6, 19424).** The term is `(1 - η)(a^ε - ā)∇u`.
-- **E7 (Lemma 8.6, the `L²` bound of `w^ε - u`, 19398).** `‖w^ε - u‖_{L²} ≤ C‖∇w^ε - ∇u‖_{L²(I; H⁻¹(U))}` does not hold with `C`
+- **E7 (Lemma 8.6, the `L²` bound of `w^ε - u`, 19386-19388).** `‖w^ε - u‖_{L²} ≤ C‖∇w^ε - ∇u‖_{L²(I; H⁻¹(U))}` does not hold with `C`
   independent of `r` (for `g ∈ H¹₀(U)`, `‖∇g‖_{H⁻¹(U)} ≤ √d‖g - (g)_U‖`, which is `O(r^{1/2})` for a cutoff); the proof bounds the
-  term directly.
+  term directly. Route deviation, erratum E7: `w^ε - u = ∑_k (η∂_{x_k}u) εφ̃^ε_k` (`parabolicTwoScaleExpansion_sub`) and
+  `‖∑_k ψ_k Φ_k‖_{L̲²} ≤ ∑_k ‖ψ_k‖_{L^∞} ‖Φ_k‖_{L̲²}` (`spaceTimeMeanLpNorm_sum_mul_le`, docstring `ROUTE DEVIATION (erratum E7)`),
+  with (8.19) on `U`: `‖w^ε - u‖_{L̲²(I × U)} ≤ M |U|⁻¹ E(ε)` (`ofReal_scalarRms_lemma86_le`, same marking),
+  `Ch08/Sec02/Lemma86.lean`.
+- **Lemma 8.5, proof** (`Ch08/Sec02/Lemma85.lean`, `Ch08/Sec02/Lemma85Boundary.lean`). `lemma_8_5 : meyers_8_17_statement →
+  lemma_8_5_statement`, proved given (8.17) as Lemma 8.4 (`lemma_8_5_of_inputs` with `expansion_parabolicDirichletZero`, the
+  membership `u - w^ε ∈ H¹_par,⊔` of 19327, a filled gap). Steps in the printed order (19326-19360): the energy chain
+  (`lemma85_energy_le`; `∫_I⟨∂ₜz, z⟩ ≥ 0` by E9), step 4 through the `L²` representative of the residual (difference of form,
+  DEVIATIONS row "Lemma 8.5, step 4", ruling q25h), the Poincaré step (`lemma85_poincare_step`; constant `C(U)`, DEVIATIONS row
+  "Lemma 8.5"), the time derivative (`lemma85_time_derivative_le`; Status: route deviation, rework pending, DEVIATIONS row
+  "Lemma 8.5, step 6"), the combination (`exists_parH1Norm_sub_le_residual`) and the appeal to Lemma 8.4.
+- **Lemma 8.6, proof** (`Ch08/Sec02/Lemma86.lean`). `lemma_8_6_of_inputs : meyers_8_17_statement → lemma_8_6_statement`, as
+  `lemma_8_4_of_inputs`: multipliers `ψ_k = η∂_{x_k}u` with (8.16) (`exists_lemma84_multipliers_slices`); step 1
+  (`timeVectorNegativeSobolevNorm_lemma86Grad_le`, 19372-19385); step 2 by E7; the fluxes (19389-19453): identity
+  `ae_flux_sub_eq_lemma86` (E6), terms 1-2 (`negativeSobolevOneNorm_lemma86Flux_le`), term 3 by Hölder with `|{η ≠ 1}| ≤ Cr` (E5)
+  and (8.17) (`timeMeanL2_lemma84Term4_le`); `‖∇u‖_{L̲²}` by the energy estimate (E3). All multiplier bounds are taken at the
+  largest power `r^{-2-(2+d)/2}` (`r < 1`).
 - **E9, minor.** Lemma 8.5's chain drops a sign; the first and third bounds of Lemma 8.4 are not sharp; the energy argument uses
   `∫_I⟨∂ₜz, z⟩ = ½‖z(t₁)‖² ≥ 0` for `z ∈ H¹_par,⊔`, not said.
 - **E10.** The `1 + X` correction of (6.24) does not recur: the term `(1 - η)(a^ε - ā)∇u` is bounded separately by `r^{δ/(4+2δ)}`.
 - **E11.** Not an erratum (lc-coord 9 Dec 01:21Z); the regime εX_s > 1 is filled by (3.86), the volume ratio and the Poincaré
   inequality on □_{1/ε} (`section_8_2_stochastic_input_two_regimes`, used by `theorem_8_3_random_of`).
+
+## Section 8.3: Theorem 8.7 and Remark 8.8, statements (`Ch08/Sec03/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **Theorem 8.7** (`theorem_8_7_statement`, 19483-19498): (8.22)-(8.24) in the random form of `theorem_3_3` (almost every
+  coefficient field, a real scale `X ≥ 1` with `X ≤ O_s(C)`, the same `C` in (8.22) and (8.24), `Λ > 1`, `d ≥ 2`). The solution
+  `u` is taken on the open time interval `(-R², 0)`: stronger than the print (an element of `H¹_par(Q_R)` restricts to it), it
+  matches the use of (8.24) on the backward cylinders of Section 8.5, and its restriction to every smaller cylinder is again of
+  this form. No printed proof (19589: "The proof of Theorem 8.7 requires the following parabolic version of Lemma 3.4"); the
+  route is the proof of Theorem 3.3 transposed, as the book indicates: Theorem 8.3 in place of Proposition 3.2, Lemma 8.9
+  (`lemma_8_9_halfCylinder`) in place of Lemma 3.4.
+- **The tools of that route** (library statements, not book results): the caloric approximation
+  `section_8_3_caloric_approximation_statement` (the parabolic Proposition 3.2, 5415-5432, the hypothesis of
+  `lemma_8_9_halfCylinder` at scale `R`, exponent `α(d, Λ)` before `s` as in (3.11)-(3.13)); the interior parabolic Meyers
+  estimate `interior_parabolic_meyers_statement`, in the form (3.14) (5434-5440), used only where Theorem C.1 is used in the
+  proof of Theorem 3.3; the existence for the Cauchy–Dirichlet problem with a constant matrix
+  `cauchy_dirichlet_existence_statement` (Lions' theorem for `u - f`). The first two take `u` on `(-R², 0)`, as Theorem 8.7.
+- **Remark 8.8** (`remark_8_8_statement`, 19502-19513): (8.24) and (8.25) under the one scale `X_s` of Theorem 8.7, as printed
+  ("for every `R ⩾ X_s`"); (8.25) for every weak solution `u ∈ H¹_par(Q_R)`, with the supremum over `t ∈ (-r²/4, 0)` an
+  essential supremum, as in `lemma_8_2`. The deterministic step of the proof (19517-19528: Lemmas 8.1 and 8.2, (8.24) at `2r`,
+  the Poincaré inequality) is `remark_8_8_of_estimate_statement`, with `C(C₀, d, Λ)`.
+- **(8.26)** (`equation_8_26_statement`, 19533-19536) as printed, the square inside the time average. **(8.27)**
+  (`equation_8_27_statement`, 19540-19560) for every `ϕ ∈ C¹_c(B_R)` with `|∇ϕ| ≤ K R^{-(d+1)}`, `K` explicit (the
+  normalization `∫ϕ = 1` is not used by (8.27)), and the print's right side read with the normalized norm, which is what its
+  proof gives.
 
 ## Section 8.3 and Lemma 8.9
 
@@ -3472,6 +3514,30 @@ Statements approved by the coordinator after an independent review. Book lines a
   `Q_r`, and the conclusion (8.29) holds for `r ∈ [X, R]`, with normalized norms and averages
   over `Q_r`. The proof is that of Lemma 3.4 (`lemma_3_4_aux` mirrored as `lemma_8_9_aux`),
   with the generic iteration lemmas of `Ch03/Sec02/Lemma34.lean` reused.
+
+## Section 8.4: Theorem 8.12, statements (`Ch08/Sec04/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **`Ā_k(Q_∞)`, (8.31).** The `ā`-caloric polynomials of parabolic degree at most `k`, `caloricPolys (homogenizedMatrix P) k`
+  of `Ch08/Sec03/CaloricPolynomials.lean`: the polynomial side of (8.31) is the definition.
+- **`A(Q_R)`, `A_k(Q_∞)` (19768-19780).** `IsCaloricCylinder a R u`: `u` agrees almost everywhere on `Q_R` with a weak solution
+  `w ∈ H¹_par(Q_R)` of `∂ₜw - ∇·(a∇w) = 0` (`IsParabolicSolution` with `F = 0`), as `IsSolutionBall`. `caloricGrowthSpace a k`:
+  `u ∈ A(Q_R)` for every `R > 0` and `r^{-(k+1)} ‖u‖_{L̲²(Q_r)} → 0`, with normalized norms. Print slip: read literally,
+  `A(Q_∞)` with `w ∈ H¹_par(Q_∞)` gives `A_k(Q_∞) = {0}` (a caloric `w ∈ L²(Q_∞)` has `‖w(t, ·)‖_{L²}` nonincreasing, so it
+  vanishes), against (8.39); the statement uses `H¹_par,loc(Q_∞)`, as in Section 8.3 (19632-19640).
+- **Theorem 8.12 per `k`.** `parabolicStatementI`, `parabolicStatementII`, `parabolicStatementIII` are `(i)_k`, `(ii)_k`,
+  `(iii)_k` with an exponent, a constant and a random scale depending on `k`, word for word the library's `StatementI`–`III` of
+  Theorem 3.8 with balls replaced by parabolic cylinders, as the printed proof says (19812-19814). These are the proof targets.
+- **Theorem 8.12 as printed.** `theorem_8_12_statement`: one `δ(s, d, Λ) ∈ (0, ½]` and one scale `X_s ≤ O_s(C_X)` for every `k`,
+  on one event of full probability for all `k`, with constants `C k`. Erratum qa-145: the print has `C(k, d, Λ)`; the
+  constants are chosen after `s`, because the printed proof of Theorem 8.12 is that of Theorem 3.8 (19812-19814), which takes
+  them from `r₀ := H ∨ X_s` (3.43) and the prefactor `H^{d/2}`, with `H` depending on `s, k, d, Λ` (5974-5984). One scale for
+  every `k` is open, as for Theorem 3.8.
+- **(8.39) (19806-19809).** `caloricPolys_finrank_statement`: `finrank (span (caloricPolys A k)) = (d + k choose d)` for every
+  matrix `A`. `caloricGrowthSpace_dimension_statement`: almost surely, for every `k`, a family of `(d + k choose d)` elements
+  of `A_k(Q_∞)`, independent modulo almost-everywhere equality on `Q_∞`, spanning `A_k(Q_∞)` modulo that equality.
+- `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
 

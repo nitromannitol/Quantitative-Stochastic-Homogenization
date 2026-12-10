@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 141 of them are proved or defined and 63 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 142 of them are proved or defined and 65 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 14 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 16 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **142** | **63** |
+| | **Total** | **226** | **142** | **65** |
 
 ## Front matter
 
@@ -360,7 +360,8 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.7 | Parabolic C^{0,1}-type estimate | not started |
+| Theorem 8.7 | Parabolic C^{0,1}-type estimate | in progress (statement stated, `theorem_8_7_statement`, module `Ch08/Sec03/Statements.lean`: (8.22)–(8.24) in the random form of `theorem_3_3`, for every weak solution on `B_R × (-R², 0)`; no printed proof, the route is the proof of Theorem 3.3 transposed, with the library statements of its tools in the same module: the caloric approximation `section_8_3_caloric_approximation_statement`, the interior parabolic Meyers estimate `interior_parabolic_meyers_statement` and the Cauchy–Dirichlet existence `cauchy_dirichlet_existence_statement`; see CORRESPONDENCE.md) |
+| Remark 8.8 |  | in progress (statement stated, `remark_8_8_statement`, module `Ch08/Sec03/Statements.lean`: (8.24) and (8.25) under the one random scale of Theorem 8.7; the deterministic step `remark_8_8_of_estimate_statement` and the bounds (8.26) `equation_8_26_statement` and (8.27) `equation_8_27_statement`; see CORRESPONDENCE.md) |
 | Lemma 8.9 |  | proved for every `d`, `α > 0`, `K ≥ 1` and every symmetric `A` with `1 ≤ A ≤ Λ` (`lemma_8_9`, module `Ch08/Sec03/Lemma89.lean`): if `u ∈ L²(Q_R)` has, for every `r ∈ [X, R/2]`, a weak `A`-caloric `w` on `Q_r` with `‖u − w‖_{L̲²(Q_{r/2})} ≤ K r^{-α} ‖u − (u)_{Q_r}‖_{L̲²(Q_r)}`, then (8.29) holds for every `r ∈ [X, R]`; proved like Lemma 3.4 from Lemma 8.11 for `k = 1` and the affine improvement step on cylinders (`exists_caloric_affine_improvement`), which rests on (8.33) for `k = 1` at small ratios for constant matrices (`exists_affine_ae_caloric_const_estimate`, by the change of variables `A = M Mᵀ` from the identity case `exists_affine_ae_caloric_identity_estimate`); see CORRESPONDENCE.md |
 | Lemma 8.11 |  | in progress (the case `k = 1`, `α > 0`: `lemma_8_11_one`, module `Ch08/Sec03/Lemma89.lean`, with the flatness `caloricAffineFlatness` over the caloric polynomials of degree at most one, the spatial affine functions; `k ≥ 2` needs (8.30)–(8.32) for higher orders) |
 
@@ -368,7 +369,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.12 | Parabolic higher regularity theory | not started |
+| Theorem 8.12 | Parabolic higher regularity theory | in progress (statements approved, `Ch08/Sec04/Statements.lean`: the printed form `theorem_8_12_statement` with one exponent `δ(s, d, Λ)` and one scale `X_s` for every `k` and constants `C(k, s, d, Λ)` (erratum qa-145: the printed proof, that of Theorem 3.8, takes its constants from `H(s, k, d, Λ)`, AKM 19812-19814 and 5974-5984); the per-`k` forms `parabolicStatementI`–`III` (the form of `theorem_3_8`); (8.39) as `caloricPolys_finrank_statement` and `caloricGrowthSpace_dimension_statement`; `A_k(Q_∞)` is `caloricGrowthSpace`, with `H¹_par,loc(Q_∞)` in place of the printed `H¹_par(Q_∞)`) |
 
 ### 8.5 Decay of the Green Functions and Their Gradients, module `Ch08/Sec05DecayOfGreenFunctions.lean`
 
