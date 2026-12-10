@@ -3415,6 +3415,32 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **E11.** Not an erratum (lc-coord 9 Dec 01:21Z); the regime εX_s > 1 is filled by (3.86), the volume ratio and the Poincaré
   inequality on □_{1/ε} (`section_8_2_stochastic_input_two_regimes`, used by `theorem_8_3_random_of`).
 
+## Section 8.3: Theorem 8.7 and Remark 8.8, statements (`Ch08/Sec03/Statements.lean`)
+
+Statements approved by the coordinator after an independent review. Book lines are those of the text extraction of AKM.
+
+- **Theorem 8.7** (`theorem_8_7_statement`, 19483-19498): (8.22)-(8.24) in the random form of `theorem_3_3` (almost every
+  coefficient field, a real scale `X ≥ 1` with `X ≤ O_s(C)`, the same `C` in (8.22) and (8.24), `Λ > 1`, `d ≥ 2`). The solution
+  `u` is taken on the open time interval `(-R², 0)`: stronger than the print (an element of `H¹_par(Q_R)` restricts to it), it
+  matches the use of (8.24) on the backward cylinders of Section 8.5, and its restriction to every smaller cylinder is again of
+  this form. No printed proof (19589: "The proof of Theorem 8.7 requires the following parabolic version of Lemma 3.4"); the
+  route is the proof of Theorem 3.3 transposed, as the book indicates: Theorem 8.3 in place of Proposition 3.2, Lemma 8.9
+  (`lemma_8_9_halfCylinder`) in place of Lemma 3.4.
+- **The tools of that route** (library statements, not book results): the caloric approximation
+  `section_8_3_caloric_approximation_statement` (the parabolic Proposition 3.2, 5415-5432, the hypothesis of
+  `lemma_8_9_halfCylinder` at scale `R`, exponent `α(d, Λ)` before `s` as in (3.11)-(3.13)); the interior parabolic Meyers
+  estimate `interior_parabolic_meyers_statement`, in the form (3.14) (5434-5440), used only where Theorem C.1 is used in the
+  proof of Theorem 3.3; the existence for the Cauchy–Dirichlet problem with a constant matrix
+  `cauchy_dirichlet_existence_statement` (Lions' theorem for `u - f`). The first two take `u` on `(-R², 0)`, as Theorem 8.7.
+- **Remark 8.8** (`remark_8_8_statement`, 19502-19513): (8.24) and (8.25) under the one scale `X_s` of Theorem 8.7, as printed
+  ("for every `R ⩾ X_s`"); (8.25) for every weak solution `u ∈ H¹_par(Q_R)`, with the supremum over `t ∈ (-r²/4, 0)` an
+  essential supremum, as in `lemma_8_2`. The deterministic step of the proof (19517-19528: Lemmas 8.1 and 8.2, (8.24) at `2r`,
+  the Poincaré inequality) is `remark_8_8_of_estimate_statement`, with `C(C₀, d, Λ)`.
+- **(8.26)** (`equation_8_26_statement`, 19533-19536) as printed, the square inside the time average. **(8.27)**
+  (`equation_8_27_statement`, 19540-19560) for every `ϕ ∈ C¹_c(B_R)` with `|∇ϕ| ≤ K R^{-(d+1)}`, `K` explicit (the
+  normalization `∫ϕ = 1` is not used by (8.27)), and the print's right side read with the normalized norm, which is what its
+  proof gives.
+
 ## Section 8.3 and Lemma 8.9
 
 - `scalarRms_sub_average_parabolicCylinder_le` in `Ch08/Sec03/CylinderOscillation.lean` bounds
