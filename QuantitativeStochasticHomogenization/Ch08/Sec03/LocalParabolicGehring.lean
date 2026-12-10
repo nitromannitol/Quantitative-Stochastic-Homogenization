@@ -411,7 +411,7 @@ theorem localParabolicLevelSet_estimate {q K L : ℝ} (hq1 : 1 ≤ q) (hq2 : q <
     exact (truncatedCylinder_subset_parabolicCylinder hz (by positivity) hρ0).trans
       (parabolicCylinder_mono (by positivity) (by linarith))
   have hQτR : parabolicCylinder d (τ * R) ⊆ parabolicCylinder d R :=
-    parabolicCylinder_mono (by positivity) (mul_le_of_le_one_left hR.le hτ)
+    parabolicCylinder_mono (mul_nonneg (by linarith) hR.le) (mul_le_of_le_one_left hR.le hτ)
   -- no radius `ρ₁ 2^{-j}`, `j ≤ N`, is above the level
   have htop : ∀ z ∈ parabolicCylinder d (σ * R), ∀ j ≤ N,
       ∫⁻ x in truncatedCylinder z (ρ₁ * (1 / 2) ^ j), ‖g x‖ₑ ^ (2 : ℝ) ≤
@@ -441,7 +441,8 @@ theorem localParabolicLevelSet_estimate {q K L : ℝ} (hq1 : 1 ≤ q) (hq2 : q <
   have hnull : volume ((univ : Set (Vec d)) ×ˢ ({0} : Set ℝ)) = 0 := by
     rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_singleton, mul_zero]
   have hae0 : ∀ᵐ x : Vec d × ℝ, x.2 ≠ 0 :=
-    ae_iff.2 (measure_mono_null (fun x hx => ⟨mem_univ _, not_not.1 hx⟩) hnull)
+    ae_iff.2 (measure_mono_null (fun x (hx : ¬ x.2 ≠ 0) =>
+      (show x ∈ (univ : Set (Vec d)) ×ˢ ({0} : Set ℝ) from ⟨mem_univ _, not_not.1 hx⟩)) hnull)
   set T : Set (Vec d × ℝ) := {z | z ∈ parabolicCylinder d (σ * R) ∧ z.2 ≠ 0 ∧ l < |g z| ∧
     ∀ m : ℝ, m < |g z ^ 2| → ∀ᶠ ρ in 𝓝[>] 0, m < ⨍ y in centeredCylinder z ρ, |g y ^ 2|}
     with hT
