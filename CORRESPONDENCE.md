@@ -1775,6 +1775,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `heatKernelDeriv_neg`) and whose heat flow `Φ(t) ∗ (∂^l Φ(ε, ·) ∗ u) = Φ(ε) ∗ (∂^l Φ(t, ·) ∗ u)` has
   `L^p` norm at most `‖∂^l Φ(t, ·) ∗ u‖_{L^p}` (`heatSmooth_kconv_heatKernelDeriv`), and lets `ε → 0`
   by dominated convergence (`tendsto_integral_mul_heatSmooth`).
+- **Proposition D.1 for distributions: the interchange** (`map_eq_integral_of_apply_eq_integral`,
+  `AppD/DistributionInterchange.lean`). Filled gap: the pairing of a distribution with a heat-represented test, used
+  implicitly in D.1 for `u ∈ W^{-α,p}` (AKM 29087-29105) and in Proposition 5.21 Step 1 (AKM 13375-13382) (ruling
+  FILL, lc-chk3 on qa-275e-form). For `T` continuous linear on `𝓓_K` and a family `F x ∈ 𝓓_K` whose derivatives of
+  every order are Bochner integrable as bounded continuous functions, `T(∫ F x dμ) = ∫ T(F x) dμ`, the integral of
+  tests taken pointwise. Proof: `T` is bounded by finitely many seminorms `sup |D^i f|`, extends by Hahn–Banach from
+  the range of `f ↦ (D^i f)_i` to a finite product of Banach spaces, and the derivatives of the pointwise integral
+  are the integrals of the derivatives (`iteratedFDeriv_integral_eq`). With it, D.1 covers compactly supported
+  distributions (the case of Proposition 5.21, `G₄`); the application to `G₄` is not yet written (qa-275f2-form).
 - **Proposition D.5** (`propositionD5_fractional_of_lifting`) is proved for `α = m + β`, `m ∈ ℕ`,
   `β ∈ (0, 1)`, `k ∈ ℕ ∩ (α, ∞)` and `q ∈ (1, ∞)`, for `u ∈ W^{m,q}(ℝ^d)` with its weak derivatives
   (`IsSobolevFamilyLp`) and the norm (B.3) (`fractionalSobolevFamilyNorm`), under the hypothesis
@@ -3917,6 +3926,16 @@ side is $O(L^{-2})$.
 - Proposition 5.21 Step 1, second display (AKM 13406-13418, "arguing as in Step 2.a of Proposition 5.14 using (5.53)"):
   `exists_osBound_iSup_mesh`, the maximum over `t^M ℤ^d` is `O₂(K t^{−d/4} log^{1/2}(1 + t^{−1}))` and finite almost
   surely, by the union bound over the mesh with the Gaussian factor of (5.53) and `summable_spatialGaussian_and_tsum_le`.
+
+## Proposition 5.21, Step 1, the majorant `X` (`Ch05/Sec02/Proposition521Majorant.lean`)
+
+- Proposition 5.21 Step 1, "where the random variable X satisfies, by Proposition 5.14, X ≤ O₂(C)" (AKM 13396-13399):
+  `exists_vecWhiteNoise_closedBall_eight_majorant`, one joint law of a vector white noise `W` of covariance `Q` and
+  `X ≤ O₂(θ)` for every `θ > C|Q|^{1/2}`, with `|W(g)| ≤ X ‖g‖_{W^{α,1}}` on one event for every vector test `g`
+  supported in the closed Euclidean ball `B̄₈` (the hypothesis of (5.54) and of the mesh step). The library's
+  Proposition 5.14 is for the unit ball; its construction is run with `cellBox R` (`exists_whiteNoise_normBall_majorant`)
+  and mixed as in Exercise 5.20 (`exists_vecWhiteNoise_normBall_majorant`). The bound `X ‖g‖` comes from the bound on
+  `‖g‖ ≤ 1` by homogeneity and finiteness of the test norm (`smoothSobolevOneNorm_smul`, `smoothSobolevOneNorm_ne_top`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
