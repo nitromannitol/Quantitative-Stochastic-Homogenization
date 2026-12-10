@@ -141,11 +141,16 @@ theorem abs_mul_sub_le_split {u G Pv H Γ Y r Cgs CA CP Kt : ℝ} (hu : |u| ≤ 
   rw [abs_mul]
   by_cases hY : Y ≤ r
   · have h1 : |G - Pv| ≤ Cgs * Γ := le_trans (le_add_of_nonneg_left (abs_nonneg _)) (hgood hY)
+    have hb : 0 ≤ Kt * (max CA 0 + CP) * Γ := by
+      rw [mul_assoc, add_mul]
+      exact mul_nonneg hKt (add_nonneg hm0 hCP)
     have h2 : 0 ≤ Kt * (max CA 0 + CP) * Γ * (if r ≤ Y then 1 else 0) := by
-      split_ifs <;> positivity
+      split_ifs
+      · rwa [mul_one]
+      · rw [mul_zero]
     nlinarith [abs_nonneg u, abs_nonneg (G - Pv)]
   · have hY' : r ≤ Y := (not_le.mp hY).le
-    rw [if_pos hY', mul_one]
+    simp only [hY', ↓reduceIte, mul_one]
     have h1 : |G - Pv| ≤ (max CA 0 + CP) * Γ := by
       refine (abs_sub _ _).trans ?_
       rw [add_mul]
@@ -204,7 +209,7 @@ theorem aemeasurable_abs_integral_green_sub {P : Measure (CoefficientField d Λ)
 `(C/√s)^{θ/σ} = C^{θ/σ} s^{−θ/(2σ)}` with `θ/(2σ) = d/4 + d(2 − σ)/(8σ) ≥ d/4 + δ(2 − σ)` and
 `t^{−1/2} s^{−d/4} ≤ t^{−1/2−d/4}` for the bad part, where `δ = min(δ_{8.20} d/4, d/16)`. -/
 theorem scale_le {d σ δ₈ δ θb ρ e q s t K C₀ Cg Cb Bb L M c2 : ℝ} (hd : 0 < d) (hσ0 : 0 < σ)
-    (hσ2 : σ < 2) (hδ₈ : 0 < δ₈) (hδ : δ = min (δ₈ * d / 4) (d / 16))
+    (hσ2 : σ < 2) (hδ : δ = min (δ₈ * d / 4) (d / 16))
     (hθb : θb = d * (σ + 2) / 4) (hρ : ρ = -δ₈ * (d - θb)) (he : e = -(1 / 2 : ℝ) - d / 4)
     (hq : q = θb / σ) (hBb : Bb = K * t ^ (-(1 / 2 : ℝ)) * Cb) (ht : 1 ≤ t) (hts : t ≤ s)
     (hK : 0 ≤ K) (hC₀ : 0 < C₀) (hCg : 0 ≤ Cg) (hCb : 0 ≤ Cb) (hL : 0 ≤ L) (hM : 0 ≤ M)
@@ -419,8 +424,10 @@ theorem lemma_9_6_of (h820 : theorem_8_20_statement)
           measurable_const
       refine OsBound.const_mul (hind.of_le hm fun a => ?_) (by positivity [hΓpos y])
       by_cases h : Real.sqrt s ≤ Y y a
-      · rw [Set.indicator_of_mem (show a ∈ {ω | Real.sqrt s ≤ Y y ω} from h), if_pos h]
-      · rw [Set.indicator_of_notMem (show a ∉ {ω | Real.sqrt s ≤ Y y ω} from h), if_neg h])
+      · rw [Set.indicator_of_mem (show a ∈ {ω | Real.sqrt s ≤ Y y ω} from h)]
+        simp only [h, ↓reduceIte, le_refl]
+      · rw [Set.indicator_of_notMem (show a ∉ {ω | Real.sqrt s ≤ Y y ω} from h)]
+        simp only [h, ↓reduceIte, le_refl])
   obtain ⟨hbi, hbos⟩ := hbA4
   rw [integral_mul_const, integral_const_mul, hΓint] at hbos
   -- the pointwise bound, almost surely
@@ -442,7 +449,7 @@ theorem lemma_9_6_of (h820 : theorem_8_20_statement)
   have hsum := aeOsBound_add_two_mul (hgos.aeOsBound_of_ae_eq (EventuallyEq.refl _ _))
     (hbos.aeOsBound_of_ae_eq (EventuallyEq.refl _ _))
   refine (hsum.of_le_ae hmeasI hpt).mono_scale (le_trans (le_of_eq ?_)
-    (scale_le hd0 hσ0 hσ2 hδ₈ hδdef hθbdef hρdef hedef hqdef hBbdef ht hts (by linarith) hC₀
+    (scale_le hd0 hσ0 hσ2 hδdef hθbdef hρdef hedef hqdef hBbdef ht hts (by linarith) hC₀
       hCg.le hCb.le hL.le hM.le hc2.le))
   ring
 
