@@ -1085,7 +1085,8 @@ theorem tendsto_riemannSum_sq_weight526 {f : Vec d → ℝ} (hfm : Measurable f)
       Tendsto (fun r => (r ^ d)⁻¹ *
         (L r ^ d * ∑' k : LatticeIndex d, weight526 f r (t r) (L r • latticeShift k) ^ 2))
         atTop (𝓝 (∫ x, f x ^ 2)) := by
-  have hf2 : Integrable fun x => f x ^ 2 := (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).1 hf
+  have hf2 : Integrable fun x => f x ^ 2 :=
+    (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).1 hf
   set C0 : ℝ := riemann526Const d * (2 * 2 ^ d + riemann526Const d) * Real.exp 5 ^ d with hC0
   have hR : ∀ᶠ r in atTop, 0 < r ∧
       Summable (fun k : LatticeIndex d => weight526 f r (t r) (L r • latticeShift k) ^ 2) ∧
