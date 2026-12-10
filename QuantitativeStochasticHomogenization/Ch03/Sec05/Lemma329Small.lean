@@ -447,6 +447,187 @@ theorem abs_entry_le_of_bounds {A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hAs : A�
   rw [← e]
   exact (abs_apply_le_euclideanNorm _ a).trans h
 
+/-! ## Integrals -/
+
+/-- `∫_S F ≤ M |S|` when `|F| ≤ M` on `S`. -/
+theorem setIntegral_le_mul_volume {S : Set (Vec d)} (hS : volume S ≠ ⊤) {F : Vec d → ℝ}
+    {M : ℝ} (hF : ∀ x ∈ S, |F x| ≤ M) : ∫ x in S, F x ≤ M * volume.real S := by
+  have h2 := norm_setIntegral_le_of_norm_le_const (μ := volume) (s := S) (f := F) hS.lt_top
+    (fun x hx => by rw [Real.norm_eq_abs]; exact hF x hx)
+  rw [Real.norm_eq_abs] at h2
+  exact (le_abs_self _).trans h2
+
+/-- `∫_S f² = |S| ‖f‖²_{L̲²(S)}` for `|S| ≠ 0`. -/
+theorem setIntegral_sq_eq_mul_scalarRms {S : Set (Vec d)} (h0 : volume.real S ≠ 0)
+    (f : Vec d → ℝ) : ∫ x in S, f x ^ 2 = volume.real S * scalarRms volume S f ^ 2 := by
+  unfold scalarRms
+  have hnn : 0 ≤ ⨍ x in S, f x ^ 2 ∂volume := by
+    rw [setAverage_eq, smul_eq_mul]
+    exact mul_nonneg (inv_nonneg.2 measureReal_nonneg) (integral_nonneg fun _ => sq_nonneg _)
+  rw [Real.sq_sqrt hnn, setAverage_eq, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ h0, one_mul]
+
+/-- `∫_S |G|² = |S| ‖G‖²_{L̲²(S)}` for `|S| ≠ 0`. -/
+theorem setIntegral_euclideanSq_eq_mul_vectorRms {S : Set (Vec d)} (h0 : volume.real S ≠ 0)
+    (G : Vec d → Vec d) :
+    ∫ x in S, euclideanSq (G x) = volume.real S * vectorRms volume S G ^ 2 := by
+  unfold vectorRms
+  have hnn : 0 ≤ ⨍ x in S, euclideanSq (G x) ∂volume := by
+    rw [setAverage_eq, smul_eq_mul]
+    exact mul_nonneg (inv_nonneg.2 measureReal_nonneg)
+      (integral_nonneg fun _ => Lemma332.euclideanSq_nonneg' _)
+  rw [Real.sq_sqrt hnn, setAverage_eq, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ h0, one_mul]
+
+section Chart
+
+variable {U : Set (Vec d)} {α : ℝ≥0} {H ρ ε : ℝ} {Q : Mat d} {i : Fin d}
+  {ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ}
+
+/-- **`Ψ` preserves integrals**: `∫_{O_s} F ∘ Ψ = ∫_{B_s ∩ U} F` for `s ≤ ρ`. -/
+theorem _root_.QSH.IsC1HolderChartBall.integral_comp_chartUnflatten
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) (hUo : IsOpen U) {s : ℝ} (hs : s ≤ ρ)
+    {F : Vec d → ℝ} (hF : AEStronglyMeasurable F (volume.restrict (ball (0 : Vec d) s ∩ U))) :
+    ∫ y in chartUnflatten Q i ψ ⁻¹' ball (0 : Vec d) s ∩ {y | 0 < y i},
+        F (chartUnflatten Q i ψ y) = ∫ x in ball (0 : Vec d) s ∩ U, F x := by
+  have hV : MeasurableSet (ball (0 : Vec d) s ∩ U) :=
+    ((isOpen_ball_vitali 0 s).inter hUo).measurableSet
+  have hVW := h.ball_subset_chartDomain hs (inter_subset_left (s := ball (0 : Vec d) s) (t := U))
+  have hmap := map_restrict_preimage_chartUnflatten h.2.1 Metric.isOpen_ball
+    h.differentiableOn_zero hV hVW
+  have hm := aemeasurable_chartUnflatten h.2.1 Metric.isOpen_ball h.differentiableOn_zero hV hVW
+  have hF' : AEStronglyMeasurable F (Measure.map (chartUnflatten Q i ψ)
+      (volume.restrict (chartUnflatten Q i ψ ⁻¹' (ball (0 : Vec d) s ∩ U)))) := by
+    rw [hmap]; exact hF
+  have hint := integral_map hm hF'
+  rw [hmap] at hint
+  rw [← h.preimage_chartUnflatten_ball_inter hs]
+  exact hint.symm
+
+/-- **`Ψ` preserves `L²`**: `G ∈ L²(B_s ∩ U)` gives `G ∘ Ψ ∈ L²(O_s)` for `s ≤ ρ`. -/
+theorem _root_.QSH.IsC1HolderChartBall.memLp_comp_vec
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) (hUo : IsOpen U) {s : ℝ} (hs : s ≤ ρ)
+    {G : Vec d → Vec d} (hG : MemLp G 2 (volume.restrict (ball (0 : Vec d) s ∩ U))) :
+    MemLp (fun y => G (chartUnflatten Q i ψ y)) 2
+      (volume.restrict (chartUnflatten Q i ψ ⁻¹' ball (0 : Vec d) s ∩ {y | 0 < y i})) := by
+  have hV : MeasurableSet (ball (0 : Vec d) s ∩ U) :=
+    ((isOpen_ball_vitali 0 s).inter hUo).measurableSet
+  have hVW := h.ball_subset_chartDomain hs (inter_subset_left (s := ball (0 : Vec d) s) (t := U))
+  have hmap := map_restrict_preimage_chartUnflatten h.2.1 Metric.isOpen_ball
+    h.differentiableOn_zero hV hVW
+  have hm := aemeasurable_chartUnflatten h.2.1 Metric.isOpen_ball h.differentiableOn_zero hV hVW
+  rw [← h.preimage_chartUnflatten_ball_inter hs]
+  rw [← hmap] at hG
+  exact hG.comp_of_map hm
+
+/-- `|DΨ(y)ᵀ ξ| ≤ c_Ψ |ξ|` for `Ψ(y) ∈ B_ρ`, `c_Ψ = (2(1 + d (H ε^α)²))^{1/2}`. -/
+theorem _root_.QSH.IsC1HolderChartBall.euclideanNorm_jacobian_transpose_le
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hD : fderiv ℝ ψ 0 = 0)
+    {y : Vec d} (hy : chartUnflatten Q i ψ y ∈ ball (0 : Vec d) ρ) (ξ : Vec d) :
+    euclideanNorm ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ ξ) ≤
+      Real.sqrt (2 * (1 + d * (H * ε ^ (α : ℝ)) ^ 2)) * euclideanNorm ξ := by
+  have hM : ∀ k, |shearSlope i ψ k (coordsExcept i y)| ≤ H * ε ^ (α : ℝ) := fun k =>
+    h.abs_shearSlope_le hH0 hD k _ (h.coordsExcept_mem hy)
+  have hsq := euclideanSq_chartUnflattenJacobian_transpose_mulVec_le h.2.1 hM ξ
+  have hc0 : 0 ≤ 2 * (1 + d * (H * ε ^ (α : ℝ)) ^ 2) := by positivity
+  unfold euclideanNorm
+  rw [← Real.sqrt_mul hc0]
+  exact Real.sqrt_le_sqrt hsq
+
+end Chart
+
+/-! ## The Caccioppoli inequality in integral form -/
+
+/-- **The boundary Caccioppoli inequality** (AKM 7621-7626, "testing the equation of `ũ` with
+`(ũ − g̃)φ²`"), done in the `x` coordinates with `boundaryCaccioppoli_data` from `B_{R/2} ∩ U` to
+`B_{R/4} ∩ U` (the region `B_{3R/4} ∩ U` star-shaped with respect to a ball): with `|∇g| ≤ M` on
+`B_{R/2} ∩ U`,
+`∫_{B_{R/4} ∩ U} |∇u − ∇g|² ≤ 2K_c (16 R⁻² ∫_{B_R ∩ U} |u − g|² + |B_R ∩ U| (ΛM)²)`. -/
+theorem integral_caccioppoli (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) {A : Mat d} (hAs : Aᵀ = A) (hA : HomogenizedMatrixBounds A Λ) {R : ℝ}
+    (hR : 0 < R) {p : Vec d} (hp : ball p (3 * R / 4 / 8) ⊆ ball 0 (3 * R / 4) ∩ U)
+    (hstar : ∀ y ∈ ball 0 (3 * R / 4) ∩ U, ∀ w ∈ ball p (3 * R / 4 / 8),
+      segment ℝ w y ⊆ ball 0 (3 * R / 4) ∩ U)
+    {u : Vec d → ℝ} {G : Vec d → Vec d} (hu : H1 (ball 0 R ∩ U) u G)
+    (hdiv : HasWeakDivergence (ball 0 R ∩ U) (fun x => A.mulVec (G x)) (fun _ => 0))
+    {g : Vec d → ℝ} (hg : ContDiff ℝ 1 g)
+    (hbc : VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x)
+      (fun x => G x - gradient g x))
+    (hW0 : volume (ball (0 : Vec d) (R / 4) ∩ U) ≠ 0) {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ x ∈ ball (0 : Vec d) (R / 2) ∩ U, euclideanNorm (gradient g x) ≤ M) :
+    ∫ x in ball (0 : Vec d) (R / 4) ∩ U, euclideanSq (G x - gradient g x) ≤
+      2 * (2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 +
+          16384 * Λ)) *
+        (16 / R ^ 2 * (∫ x in ball (0 : Vec d) R ∩ U, (u x - g x) ^ 2) +
+          volume.real (ball (0 : Vec d) R ∩ U) * (Λ * M) ^ 2) := by
+  set a := constantCoefficientField (Λ := Λ) A hAs (fun ξ => (hA ξ).1) (fun ξ => (hA ξ).2)
+  set Kc := 2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 +
+    16384 * Λ) with hKc
+  have hKc0 : 0 ≤ Kc := by
+    have := caccioppoliTestConstant_nonneg d
+    positivity
+  have hρR : 3 * R / 4 ≤ R := by linarith
+  have h2r : 2 * (R / 4) < 3 * R / 4 := by linarith
+  have hcac := boundaryCaccioppoli_data hd hΛ hUo a hρR (by positivity) hp hstar hu hdiv hg hbc
+    (by positivity) h2r hW0
+  rw [show 2 * (R / 4) = R / 2 by ring] at hcac
+  set B4 := ball (0 : Vec d) (R / 4) ∩ U with hB4
+  set B2 := ball (0 : Vec d) (R / 2) ∩ U with hB2
+  set B1 := ball (0 : Vec d) R ∩ U with hB1
+  have hB2o : IsOpen B2 := (isOpen_ball_vitali 0 _).inter hUo
+  have h42 : B4 ⊆ B2 := inter_subset_inter_left _ (ball_zero_subset_ball_zero (by linarith))
+  have h21 : B2 ⊆ B1 := inter_subset_inter_left _ (ball_zero_subset_ball_zero (by linarith))
+  have hB2t : volume B2 ≠ ⊤ := Lemma332.volume_ball_inter_ne_top _
+  have hB1t : volume B1 ≠ ⊤ := Lemma332.volume_ball_inter_ne_top _
+  have hB4t : volume B4 ≠ ⊤ := Lemma332.volume_ball_inter_ne_top _
+  have hB20 : volume B2 ≠ 0 := fun h0 => hW0 (measure_mono_null h42 h0)
+  -- the data term
+  have hL : PDE.eLpMeanNormOn B2 2 (fun x => euclideanNorm ((a x).mulVec (gradient g x))) ≤
+      ENNReal.ofReal (Λ * M) := by
+    refine Lemma332.eLpMeanNormOn_le_ofReal_of_forall hB2o hB20 hB2t ?_ fun x hx => ?_
+    · exact ((Real.continuous_sqrt.comp (by unfold euclideanSq dot; fun_prop)).comp
+        ((continuous_const.matrix_mulVec (continuous_gradient_of_contDiff hg)))).aestronglyMeasurable
+    · rw [Real.norm_eq_abs, abs_of_nonneg (euclideanNorm_nonneg _)]
+      exact (euclideanNorm_mulVec_le_of_bounds (by linarith) hAs hA _).trans
+        (mul_le_mul_of_nonneg_left (hM x hx) (by linarith))
+  set N := scalarRms volume B2 (fun x => u x - g x) with hN
+  set k := Real.sqrt (volume.real B2 / volume.real B4 * Kc) with hk
+  have hN0 : 0 ≤ N := scalarRms_nonneg _ _
+  have hX0 : 0 ≤ (R / 4)⁻¹ * N := by positivity
+  have hΛM : 0 ≤ Λ * M := by positivity
+  have hcac' : ENNReal.ofReal (vectorRms volume B4 (fun x => G x - gradient g x)) ≤
+      ENNReal.ofReal (k * ((R / 4)⁻¹ * N + Λ * M)) := by
+    refine hcac.trans ?_
+    rw [ENNReal.ofReal_mul (Real.sqrt_nonneg _), ENNReal.ofReal_add hX0 hΛM]
+    gcongr
+  have hv := (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hcac'
+  have hv0 : 0 ≤ vectorRms volume B4 (fun x => G x - gradient g x) := Real.sqrt_nonneg _
+  have hB4r : 0 < volume.real B4 := by
+    rw [measureReal_def]; exact ENNReal.toReal_pos hW0 hB4t
+  have hB2r : volume.real B2 ≤ volume.real B1 := measureReal_mono h21 hB1t
+  -- squares
+  have hsq : vectorRms volume B4 (fun x => G x - gradient g x) ^ 2 ≤
+      volume.real B2 / volume.real B4 * Kc * (2 * (((R / 4)⁻¹ * N) ^ 2 + (Λ * M) ^ 2)) := by
+    have h1 := pow_le_pow_left₀ hv0 hv 2
+    rw [mul_pow, Real.sq_sqrt (by positivity)] at h1
+    refine h1.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+    nlinarith [sq_nonneg ((R / 4)⁻¹ * N - Λ * M)]
+  have hNsq : volume.real B2 * N ^ 2 ≤ ∫ x in B1, (u x - g x) ^ 2 := by
+    rw [← setIntegral_sq_eq_mul_scalarRms (ne_of_gt (lt_of_lt_of_le hB4r
+      (measureReal_mono h42 hB2t)))]
+    exact setIntegral_mono_set ((hu.1.sub (memLp_continuous_inter hUo hUb hg.continuous R)).integrable_sq)
+      (Eventually.of_forall fun _ => sq_nonneg _) h21.eventuallyLE
+  rw [setIntegral_euclideanSq_eq_mul_vectorRms hB4r.ne']
+  calc volume.real B4 * vectorRms volume B4 (fun x => G x - gradient g x) ^ 2
+      ≤ volume.real B4 * (volume.real B2 / volume.real B4 * Kc *
+          (2 * (((R / 4)⁻¹ * N) ^ 2 + (Λ * M) ^ 2))) :=
+        mul_le_mul_of_nonneg_left hsq hB4r.le
+    _ = 2 * Kc * (16 / R ^ 2 * (volume.real B2 * N ^ 2) + volume.real B2 * (Λ * M) ^ 2) := by
+        field_simp
+        ring
+    _ ≤ 2 * Kc * (16 / R ^ 2 * (∫ x in B1, (u x - g x) ^ 2) + volume.real B1 * (Λ * M) ^ 2) := by
+        have := add_le_add (mul_le_mul_of_nonneg_left hNsq (by positivity : (0 : ℝ) ≤ 16 / R ^ 2))
+          (mul_le_mul_of_nonneg_right hB2r (sq_nonneg (Λ * M)))
+        exact mul_le_mul_of_nonneg_left this (by positivity)
+
 end Lemma329
 
 end QSH
