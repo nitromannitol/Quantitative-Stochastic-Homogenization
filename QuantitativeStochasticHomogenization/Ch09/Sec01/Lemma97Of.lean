@@ -20,12 +20,13 @@ Armstrong–Kuusi–Mourrat, Section 9.1, proof of Lemma 9.7 (AKM.txt 22172-2236
   `u(T_z a, t, x) = u(a, t, x + z)`. It comes from the translation covariance of the Green
   function (`parabolicGreenFunction_translate`), the stationarity of `g`, uniqueness of weak
   gradients and the translation invariance of the Lebesgue measure in (9.2).
-* **`y ↦ E[u(t, y)]` is `ℤ^d`-periodic** (AKM.txt 22207), `integral_semigroupSolution_add_latticeShift`,
+* **`y ↦ E[u(t, y)]` is `ℤ^d`-periodic** (AKM.txt 22207),
+  `integral_semigroupSolution_add_latticeShift`,
   from the stationarity of `u` and of the law.
 -/
 
 open MeasureTheory Set Filter
-open scoped Topology Interval
+open scoped Topology Interval Matrix
 
 noncomputable section
 
@@ -142,7 +143,8 @@ theorem exists_integral_norm_mul_gaussian_le_rpow {Mb β : ℝ} (hβ : 0 < β) :
   refine ⟨c.toReal * (Real.exp (β * (1 / 6) ^ 2 / 4) * (8 * Real.pi / β) ^ ((d : ℝ) / 2)),
     by positivity, fun D hD hloc x T hT => ?_⟩
   have hT0 : 0 < T := by linarith
-  obtain ⟨hint, hle⟩ := integrable_norm_mul_gaussian hD (by norm_num : (0 : ℝ) < 1 / 6) hloc x hβ hT0
+  obtain ⟨hint, hle⟩ :=
+    integrable_norm_mul_gaussian hD (by norm_num : (0 : ℝ) < 1 / 6) hloc x hβ hT0
   refine ⟨hint, hle.trans (le_of_eq_of_le
     (b := c.toReal * (Real.exp (β * (1 / 6) ^ 2 / (4 * T)) *
       (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2))) ?_ ?_)⟩
@@ -463,8 +465,8 @@ theorem setIntegral_cell_expectation_eq (hd : 0 < d) (hΛ : 1 ≤ Λ)
   rw [abs_sub_comm] at hP₂'
   linarith
 
-/-- **(9.33)**: the cell mean of `E[u(t, ·)]` vanishes for `t ≥ 1` (AKM.txt 22213-22233): it does not
-depend on `t` (`setIntegral_cell_expectation_eq`) and is at most `C t^{-1/2}` (Lemma 9.2). -/
+/-- **(9.33)**: the cell mean of `E[u(t, ·)]` vanishes for `t ≥ 1` (AKM.txt 22213-22233): it does
+not depend on `t` (`setIntegral_cell_expectation_eq`) and is at most `C t^{-1/2}` (Lemma 9.2). -/
 theorem setIntegral_cell_expectation_eq_zero (hd : 0 < d) (hΛ : 1 ≤ Λ)
     (hD : IsSemigroupDecayData P g G DxG DyG)
     {Du₀ : CoefficientField d Λ → ℝ → Vec d → Vec d}
@@ -510,5 +512,223 @@ theorem setIntegral_cell_expectation_eq_zero (hd : 0 < d) (hΛ : 1 ≤ Λ)
         div_le_div_of_nonneg_left hCu (Real.sqrt_pos.2 (by linarith)) (Real.sqrt_le_sqrt hst')
 
 end CellMeanConstant
+
+section Convolution
+
+/-- **`P̄_A(s)` is the convolution of a probability density with `Φ(s/2)`**: in the eigenframe `Q`
+of `A` (eigenvalues `λ_k ≥ 1`), `P̄_A(s, x) = ∫ K(x - z) Φ(s/2, z) dz` with
+`K(w) = ∏_k Φ₁(sλ_k - s/2, (Q w)_k)`. -/
+theorem exists_homogenizedHeatKernel_eq_integral_mul {A : Mat d} (hsymm : A.transpose = A)
+    {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') {s : ℝ} (hs : 0 < s) :
+    ∃ K : Vec d → ℝ, (∀ w, 0 ≤ K w) ∧ Integrable K ∧ ∫ w, K w = 1 ∧ Continuous K ∧
+      ∀ x, homogenizedHeatKernel A s x = ∫ z, K (x - z) * euclideanHeatKernel (s / 2) z := by
+  obtain ⟨Q, lam, hQ, hlam, hdet, hinv⟩ := exists_inverse_eigenframe hsymm hA
+  have hpos : ∀ k, 0 < lam k := fun k => by linarith [(hlam k).1]
+  have he : ∀ k, 0 < s * lam k - s / 2 := fun k => by nlinarith [(hlam k).1]
+  have he' : ∀ _k : Fin d, 0 < s / 2 := fun _ => by linarith
+  set e : Fin d → ℝ := fun k => s * lam k - s / 2
+  have hΦ : ∀ z, euclideanHeatKernel (s / 2) z = anisoKernel (fun _ => s / 2) 0 (Q *ᵥ z) := by
+    intro z
+    rw [← homogenizedHeatKernel_one]
+    exact homogenizedHeatKernel_eq_anisoKernel (A := (1 : Mat d)) (lam := fun _ => 1) hQ
+      (fun _ => one_pos) (by simp) (fun v => by funext k; simp) (by linarith) z |>.trans
+      (by congr 1; funext k; ring)
+  refine ⟨fun w => anisoKernel e 0 (Q *ᵥ w), fun w => ?_, ?_, ?_, ?_, fun x => ?_⟩
+  · simp only [anisoKernel, prodFun]
+    exact Finset.prod_nonneg fun k _ => by
+      simp only [Pi.zero_apply, heatKernel1D_zero, heatKernel1]
+      have := he k
+      positivity
+  · exact ((measurePreserving_mulVec_of_orthogonal hQ).integrable_comp_emb
+      (orthogonalHomeomorph hQ).measurableEmbedding).2 (integrable_anisoKernel_zero he)
+  · rw [integral_comp_mulVec_of_orthogonal hQ (anisoKernel e 0), integral_anisoKernel_zero he]
+  · simp only [anisoKernel, prodFun]
+    refine continuous_finsetProd _ fun k _ => ?_
+    simp only [Pi.zero_apply, heatKernel1D_zero, heatKernel1]
+    fun_prop
+  · obtain ⟨g, hg⟩ : ∃ g : Vec d → ℝ, g = fun v => anisoKernel e 0 (Q *ᵥ x - v) *
+        anisoKernel (fun _ => s / 2) 0 v := ⟨_, rfl⟩
+    have hfun : ∀ z, anisoKernel e 0 (Q *ᵥ (x - z)) * euclideanHeatKernel (s / 2) z =
+        g (Q *ᵥ z) := fun z => by
+      rw [hΦ, hg, Matrix.mulVec_sub]
+    calc homogenizedHeatKernel A s x
+        = anisoKernel (fun k => e k + s / 2) 0 (Q *ᵥ x) := by
+          rw [homogenizedHeatKernel_eq_anisoKernel hQ hpos hdet hinv hs]
+          congr 1
+          funext k
+          simp only [e]
+          ring
+      _ = ∫ u, anisoKernel e 0 (Q *ᵥ x - u) * anisoKernel (fun _ => s / 2) 0 u :=
+          (integral_anisoKernel_sub_mul_anisoKernel he he' _).symm
+      _ = ∫ v, g v := by rw [hg]
+      _ = ∫ z, g (Q *ᵥ z) := (integral_comp_mulVec_of_orthogonal hQ g).symm
+      _ = ∫ z, anisoKernel e 0 (Q *ᵥ (x - z)) * euclideanHeatKernel (s / 2) z :=
+          integral_congr_ae (Eventually.of_forall fun z => (hfun z).symm)
+
+end Convolution
+
+section PeriodicMeanZero
+
+private theorem euclideanHeatKernel_sub_comm (t : ℝ) (x y : Vec d) :
+    euclideanHeatKernel t (x - y) = euclideanHeatKernel t (y - x) := by
+  have h : euclideanSq (x - y) = euclideanSq (y - x) := by
+    unfold euclideanSq dot
+    exact Finset.sum_congr rfl fun i _ => by
+      rw [show (x - y) i = x i - y i from rfl, show (y - x) i = y i - x i from rfl]
+      ring
+  unfold euclideanHeatKernel
+  rw [h]
+
+/-- **(3.109) for `P̄_A`** (the bound of Exercise 3.24 used in Step 1 of Lemma 9.7): for a bounded,
+`ℤ^d`-periodic `F` with cell mean zero, `|∫ F(y) P̄_A(s, x - y) dy|` is at most the periodization
+error at the scale `√(s/2)` times the bound of `F`. -/
+theorem abs_integral_mul_homogenizedHeatKernel_of_periodic_le {A : Mat d}
+    (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') {F : Vec d → ℝ}
+    (hFm : Measurable F) {B : ℝ} (hB : ∀ y, |F y| ≤ B)
+    (hper : ∀ (n : LatticeIndex d) (y : Vec d), F (y + latticeShift n) = F y)
+    (hmean : ∫ y in latticeCell 1 (0 : LatticeIndex d), F y = 0) {s : ℝ} (hs : 0 < s)
+    (x : Vec d) :
+    |∫ y, F y * homogenizedHeatKernel A s (x - y)| ≤
+      ((1 + thetaError (Real.sqrt (s / 2) ^ 2)) ^ d - 1) * B := by
+  obtain ⟨K, hK0, hKi, hK1, hKc, hKeq⟩ := exists_homogenizedHeatKernel_eq_integral_mul hsymm hA hs
+  set r := Real.sqrt (s / 2) with hr
+  have hr0 : 0 < r := Real.sqrt_pos.2 (by linarith)
+  have hr2 : r ^ 2 = s / 2 := Real.sq_sqrt (by linarith)
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have herr := periodizationError_nonneg (d := d) hr0
+  set E := (1 + thetaError (r ^ 2)) ^ d - 1
+  -- the heat kernel in the form of `heatKernel`
+  have hhk : ∀ w y, euclideanHeatKernel (s / 2) (x - y - w) = heatKernel (x - w) r y := by
+    intro w y
+    unfold heatKernel
+    rw [hr2, euclideanHeatKernel_sub_comm]
+    congr 1
+    abel
+  -- `P̄_A(s, x - y) = ∫ K(w) Φ_{x - w, r}(y) dw`
+  have hconv : ∀ y, homogenizedHeatKernel A s (x - y) = ∫ w, K w * heatKernel (x - w) r y := by
+    intro y
+    rw [hKeq]
+    rw [← integral_sub_left_eq_self (fun z => K (x - y - z) * euclideanHeatKernel (s / 2) z)
+      volume (x - y)]
+    refine integral_congr_ae (Eventually.of_forall fun w => ?_)
+    simp only [sub_sub_cancel]
+    rw [← hhk]
+  -- measurability and integrability on the product
+  have hhkc : Continuous fun p : Vec d × Vec d => heatKernel (x - p.1) r p.2 := by
+    unfold heatKernel euclideanHeatKernel euclideanSq dot
+    fun_prop
+  set f : Vec d × Vec d → ℝ := fun p => K p.1 * (heatKernel (x - p.1) r p.2 * F p.2) with hf
+  have hfm : Measurable f :=
+    (hKc.measurable.comp measurable_fst).mul (hhkc.measurable.mul (hFm.comp measurable_snd))
+  have hfb : ∀ p, ‖f p‖ ≤ B * (K p.1 * heatKernel (x - p.1) r p.2) := fun p => by
+    rw [Real.norm_eq_abs, hf]
+    simp only
+    rw [abs_mul, abs_mul, abs_of_nonneg (hK0 _), abs_of_nonneg (heatKernel_nonneg _ _ _)]
+    have := hB p.2
+    have h1 := hK0 p.1
+    have h2 := heatKernel_nonneg (x - p.1) r p.2
+    nlinarith [mul_nonneg h1 h2]
+  have hfi : Integrable f (volume.prod volume) := by
+    rw [integrable_prod_iff hfm.aestronglyMeasurable]
+    refine ⟨Eventually.of_forall fun w => ?_, ?_⟩
+    · refine (((integrable_heatKernel (x - w) hr0).const_mul (K w)).const_mul B).mono'
+        (hfm.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
+        (Eventually.of_forall fun y => (hfb (w, y)).trans_eq (by ring))
+    · refine (hKi.const_mul B).mono'
+        hfm.stronglyMeasurable.norm.integral_prod_right'.aestronglyMeasurable
+        (Eventually.of_forall fun w => ?_)
+      rw [Real.norm_of_nonneg (integral_nonneg fun y => norm_nonneg _)]
+      calc ∫ y, ‖f (w, y)‖ ≤ ∫ y, B * (K w * heatKernel (x - w) r y) :=
+            integral_mono_of_nonneg (Eventually.of_forall fun y => norm_nonneg _)
+              (((integrable_heatKernel (x - w) hr0).const_mul (K w)).const_mul B)
+              (Eventually.of_forall fun y => hfb (w, y))
+        _ = B * K w := by
+            rw [integral_const_mul, integral_const_mul, integral_heatKernel _ hr0, mul_one]
+  -- Fubini
+  have hswap : ∫ y, F y * homogenizedHeatKernel A s (x - y) =
+      ∫ w, K w * ∫ y, heatKernel (x - w) r y * F y := by
+    calc ∫ y, F y * homogenizedHeatKernel A s (x - y)
+        = ∫ y, ∫ w, f (w, y) := integral_congr_ae (Eventually.of_forall fun y => by
+          beta_reduce
+          rw [hconv, ← integral_const_mul]
+          refine integral_congr_ae (Eventually.of_forall fun w => ?_)
+          simp only [hf]
+          ring)
+      _ = ∫ w, ∫ y, f (w, y) := (integral_integral_swap (f := fun y w => f (w, y))
+          (hfi.swap)).trans rfl
+      _ = ∫ w, K w * ∫ y, heatKernel (x - w) r y * F y :=
+          integral_congr_ae (Eventually.of_forall fun w => by
+            beta_reduce
+            exact integral_const_mul (K w) (fun y => heatKernel (x - w) r y * F y))
+  -- the inner averages
+  have hcellfin : volume (latticeCell 1 (0 : LatticeIndex d)) < ⊤ := by
+    rw [volume_latticeCell_one]
+    exact ENNReal.one_lt_top
+  have hcell : IntegrableOn F (latticeCell 1 (0 : LatticeIndex d)) :=
+    Measure.integrableOn_of_bounded hcellfin.ne hFm.aestronglyMeasurable
+      (Eventually.of_forall fun y => (Real.norm_eq_abs _).le.trans (hB y))
+  have hinner : ∀ w, |∫ y, heatKernel (x - w) r y * F y| ≤ E * B := fun w => by
+    have h := norm_integral_heatKernel_smul_sub_cell_le hFm.aestronglyMeasurable hcell
+      (fun n => Eventually.of_forall fun y => hper n y) (x - w) hr0
+    simp only [smul_eq_mul, Real.norm_eq_abs, hmean, sub_zero] at h
+    refine h.trans (mul_le_mul_of_nonneg_left ?_ herr)
+    calc ∫ y in latticeCell 1 (0 : LatticeIndex d), |F y|
+        ≤ ∫ _y in latticeCell 1 (0 : LatticeIndex d), B :=
+          setIntegral_mono_on hcell.abs (integrableOn_const hcellfin.ne)
+            (measurableSet_latticeCell 1 0) fun y _ => hB y
+      _ = B := by
+          rw [setIntegral_const, Measure.real, volume_latticeCell_one, ENNReal.toReal_one,
+            one_smul]
+  rw [hswap]
+  calc |∫ w, K w * ∫ y, heatKernel (x - w) r y * F y|
+      ≤ ∫ w, |K w * ∫ y, heatKernel (x - w) r y * F y| := abs_integral_le_integral_abs
+    _ ≤ ∫ w, K w * (E * B) :=
+        integral_mono_of_nonneg (Eventually.of_forall fun w => abs_nonneg _)
+          (hKi.mul_const _) (Eventually.of_forall fun w => by
+            beta_reduce
+            rw [abs_mul, abs_of_nonneg (hK0 w)]
+            exact mul_le_mul_of_nonneg_left (hinner w) (hK0 w))
+    _ = E * B := by rw [integral_mul_const, hK1, one_mul]
+
+end PeriodicMeanZero
+
+section Step1
+
+variable {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Vec d → Vec d}
+  {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+  {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+
+/-- **(9.32)** (AKM.txt 22202-22212): `|∫ E[u(t, y)] P̄(s, x - y) dy| ≤ C t^{-1/2} err(√(s/2))`,
+where `err` is the periodization error (`≤ C r^{-β}` for every `β`). -/
+theorem abs_integral_expectation_mul_homogenizedHeatKernel_le (hd : 0 < d) (hΛ : 1 ≤ Λ)
+    (hD : IsSemigroupDecayData P g G DxG DyG)
+    {Du₀ : CoefficientField d Λ → ℝ → Vec d → Vec d}
+    (hSG : IsSolutionGradient (semigroupSolution g DyG) Du₀)
+    (hhalf : ∀ a, IsHalfSpaceParabolicSolution a (fun z => semigroupSolution g DyG a z.2 z.1)
+      (fun z => Du₀ a z.2 z.1))
+    (hcont : ∀ a (t : ℝ), 0 < t → Continuous (semigroupSolution g DyG a t))
+    {Cu : ℝ} (hCu : 0 ≤ Cu)
+    (hUb : ∀ a (t : ℝ), 0 < t → ∀ y, |semigroupSolution g DyG a t y| ≤ Cu / Real.sqrt t)
+    {Kg : ℝ} (hKg : 0 ≤ Kg)
+    (hloc : ∀ a (τ : ℝ), 0 < τ → ∀ y : Vec d, ∫⁻ y' in ball y (Real.sqrt τ / 6),
+      ENNReal.ofReal (euclideanSq (Du₀ a τ y')) ≤
+        ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt τ / 6)) * (Kg / τ) ^ 2))
+    {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ')
+    {t s : ℝ} (ht : 1 ≤ t) (hs : 0 < s) (x : Vec d) :
+    |∫ y, (∫ a, semigroupSolution g DyG a t y ∂P) * homogenizedHeatKernel A s (x - y)| ≤
+      ((1 + thetaError (Real.sqrt (s / 2) ^ 2)) ^ d - 1) * (Cu / Real.sqrt t) := by
+  have : IsProbabilityMeasure P := hD.law.1
+  have ht0 : 0 < t := by linarith
+  refine abs_integral_mul_homogenizedHeatKernel_of_periodic_le hsymm hA
+    ((measurable_semigroupSolution_prod hD t).stronglyMeasurable.integral_prod_left'
+      (μ := P)).measurable (fun y => ?_)
+    (fun n y => integral_semigroupSolution_add_latticeShift hD n ht0 y)
+    (setIntegral_cell_expectation_eq_zero hd hΛ hD hSG hhalf hcont hCu hUb hKg hloc ht) hs x
+  have h := norm_integral_le_of_norm_le_const (μ := P) (C := Cu / Real.sqrt t)
+    (f := fun a => semigroupSolution g DyG a t y)
+    (Eventually.of_forall fun a => (Real.norm_eq_abs _).le.trans (hUb a t ht0 y))
+  simpa using h
+
+end Step1
 
 end QSH
