@@ -32,8 +32,12 @@ The exponent: with (8.70), `β = δ(d - σ)`, so the gain is `R^{-δ'}`, `δ' = 
 The small-time term. The printed proof integrates (8.70), which holds only for `√t ⩾ Y_σ(y)`;
 for `t < Y_σ(y)²` only (8.47) is available, and its contribution is
 `R^{2-d} ∫_{R²/Y²}^∞ s^{d/2-2} e^{-αs/4} ds`, which has no factor `R^{-δ'}` when `R` is close
-to `Y_σ(y)`. The bound is therefore stated with this term written out; how it is absorbed
-under the corollary's hypothesis `|x - y| ⩾ Y_σ(y)` is a question to the lead (report q31g12).
+to `Y_σ(y)`. ROUTE DEVIATION (erratum 8.21-small, ruling of lc-coord, 10 Dec): the corollary's
+scale is `ρ^q`, `ρ` the scale of Theorem 8.20 at `σ' = (σ + d)/2` (with `ρ ⩾ 1`) and
+`q = σ'/σ > 1`; for `|x - y| ⩾ ρ^q` the small times are bounded by (8.47) alone
+(`setIntegral_gaussianDecay_Ioc_le_of_rpow_le`), and (8.74) follows for `d > 2`
+(`ellipticGreen_sub_homogenizedEllipticGreen_le_of_rpow_le`) with
+`δ' = min(2β, 2(1 - 1/q))`.
 -/
 
 open MeasureTheory Set Filter
@@ -422,6 +426,134 @@ theorem ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two (hd : d = 2)
   rw [← euclideanNorm_sq_c821, four_div_mul_sq_rpow hα hR] at hbd
   refine hbd.trans (le_of_eq ?_)
   ring
+
+/-! ## (8.74): the small times (erratum 8.21-small) -/
+
+/-- ROUTE DEVIATION (erratum 8.21-small): **the small times of (8.74)**. AKM 21434–21435 integrate
+(8.70) in time, but (8.70) holds only for `√t ⩾ Y_σ(y)`; for `t < Y_σ(y)²` only (8.47) is
+available, and its contribution has no factor `|x - y|^{-δ'}` when `|x - y|` is close to
+`Y_σ(y)`. Replacement (ruling of lc-coord, 10 Dec): the corollary's scale is `ρ^q`, with `ρ` the
+scale of Theorem 8.20 at `σ' = (σ + d)/2` and `q = σ'/σ > 1`. For `R = |z| ⩾ ρ^q`, the small times
+are bounded by (8.47) alone: `t^{-d/2} e^{-αR²/(4t)} ⩽ ρ² t^{-1} t^{-d/2} e^{-αR²/(4t)}` on
+`(0, ρ²]`, so `∫_0^{ρ²} t^{-d/2} exp(-α R²/(4t)) dt ⩽ (4/α)^{d/2} Γ(d/2) ρ² R^{-2} R^{2-d} ⩽
+(4/α)^{d/2} Γ(d/2) R^{-2(1 - 1/q)} R^{2-d}`. -/
+theorem setIntegral_gaussianDecay_Ioc_le_of_rpow_le (hd : 1 ≤ d) {α ρ q : ℝ} (hα : 0 < α)
+    {z : Vec d} (hz : 0 < euclideanNorm z) (hρ : 0 < ρ) (hq : 0 < q)
+    (hρR : ρ ^ q ≤ euclideanNorm z) :
+    ∫ t in Ioc (0 : ℝ) (ρ ^ 2), gaussianDecay α t z ≤
+      (4 / α) ^ ((d : ℝ) / 2) * Real.Gamma ((d : ℝ) / 2) *
+        (euclideanNorm z ^ (-(2 * (1 - 1 / q))) * euclideanNorm z ^ (2 - (d : ℝ))) := by
+  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  obtain ⟨hgi, hgv⟩ := integral_rpow_mul_gaussianDecay (β := 1) hα hz (by linarith)
+  have hle : ∫ t in Ioc (0 : ℝ) (ρ ^ 2), gaussianDecay α t z ≤
+      ∫ t in Ioc (0 : ℝ) (ρ ^ 2), ρ ^ 2 * (t ^ (-(1 : ℝ)) * gaussianDecay α t z) := by
+    refine setIntegral_mono_on (integrableOn_gaussianDecay_Ioc hd hα hz)
+      ((hgi.mono_set Ioc_subset_Ioi_self).const_mul _) measurableSet_Ioc fun t ht => ?_
+    have ht0 : 0 < t := ht.1
+    have hg := gaussianDecay_nonneg (α := α) ht0 z
+    rw [Real.rpow_neg_one, ← mul_assoc]
+    have h1 : 1 ≤ ρ ^ 2 * t⁻¹ := by
+      rw [← div_eq_mul_inv, one_le_div ht0]
+      exact ht.2
+    calc gaussianDecay α t z = 1 * gaussianDecay α t z := (one_mul _).symm
+      _ ≤ ρ ^ 2 * t⁻¹ * gaussianDecay α t z := mul_le_mul_of_nonneg_right h1 hg
+  have hle2 : ∫ t in Ioc (0 : ℝ) (ρ ^ 2), ρ ^ 2 * (t ^ (-(1 : ℝ)) * gaussianDecay α t z) ≤
+      ρ ^ 2 * ∫ t in Ioi (0 : ℝ), t ^ (-(1 : ℝ)) * gaussianDecay α t z := by
+    rw [integral_const_mul]
+    refine mul_le_mul_of_nonneg_left (setIntegral_mono_set hgi ?_
+      (Eventually.of_forall Ioc_subset_Ioi_self)) (sq_nonneg ρ)
+    refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
+    exact mul_nonneg (Real.rpow_nonneg (le_of_lt ht) _) (gaussianDecay_nonneg ht z)
+  have hρ2 : ρ ^ 2 ≤ euclideanNorm z ^ (2 / q) := by
+    have h1 : ρ ≤ euclideanNorm z ^ (1 / q) := by
+      have := Real.rpow_le_rpow (Real.rpow_nonneg hρ.le q) hρR (by positivity : (0 : ℝ) ≤ 1 / q)
+      rwa [← Real.rpow_mul hρ.le, mul_one_div_cancel hq.ne', Real.rpow_one] at this
+    calc ρ ^ 2 ≤ (euclideanNorm z ^ (1 / q)) ^ 2 := pow_le_pow_left₀ hρ.le h1 2
+      _ = euclideanNorm z ^ (2 / q) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hz.le]
+          congr 1
+          push_cast
+          ring
+  rw [hgv, ← euclideanNorm_sq_c821, four_div_mul_sq_rpow hα hz,
+    show (d : ℝ) / 2 + 1 - 1 = (d : ℝ) / 2 by ring] at hle2
+  have hΓ : 0 < Real.Gamma ((d : ℝ) / 2) := Real.Gamma_pos_of_pos (by positivity)
+  have hc : 0 ≤ (4 / α) ^ ((d : ℝ) / 2) * (euclideanNorm z ^ (-(2 * (1 : ℝ))) *
+      euclideanNorm z ^ (2 - (d : ℝ))) * Real.Gamma ((d : ℝ) / 2) := by positivity
+  have e : euclideanNorm z ^ (2 / q) * euclideanNorm z ^ (-(2 * (1 : ℝ))) =
+      euclideanNorm z ^ (-(2 * (1 - 1 / q))) := by
+    rw [← Real.rpow_add hz]
+    congr 1
+    ring
+  refine hle.trans (hle2.trans ?_)
+  calc ρ ^ 2 * ((4 / α) ^ ((d : ℝ) / 2) * (euclideanNorm z ^ (-(2 * (1 : ℝ))) *
+        euclideanNorm z ^ (2 - (d : ℝ))) * Real.Gamma ((d : ℝ) / 2))
+      ≤ euclideanNorm z ^ (2 / q) * ((4 / α) ^ ((d : ℝ) / 2) * (euclideanNorm z ^ (-(2 * (1 : ℝ))) *
+        euclideanNorm z ^ (2 - (d : ℝ))) * Real.Gamma ((d : ℝ) / 2)) :=
+        mul_le_mul_of_nonneg_right hρ2 hc
+    _ = _ := by rw [← e]; ring
+
+/-- Two powers `R^{-a}`, `R^{-b}` are at most `R^{-δ}` for `R ⩾ 1` and `δ ⩽ a, b`. -/
+theorem add_rpow_neg_le_of_one_le {R a b δ c₁ c₂ e : ℝ} (hR : 1 ≤ R) (ha : δ ≤ a) (hb : δ ≤ b)
+    (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) :
+    c₁ * R ^ (-a) * R ^ e + c₂ * (R ^ (-b) * R ^ e) ≤ (c₁ + c₂) * R ^ (-δ) * R ^ e := by
+  have h1 : R ^ (-a) ≤ R ^ (-δ) := Real.rpow_le_rpow_of_exponent_le hR (by linarith)
+  have h2 : R ^ (-b) ≤ R ^ (-δ) := Real.rpow_le_rpow_of_exponent_le hR (by linarith)
+  have he : 0 ≤ R ^ e := Real.rpow_nonneg (by linarith) _
+  have h1' := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h1 hc₁) he
+  have h2' := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 he) hc₂
+  nlinarith
+
+/-- ROUTE DEVIATION (erratum 8.21-small): **(8.74) for `d > 2` above the scale `ρ^q`** (AKM
+21434–21435 with the small times of `setIntegral_gaussianDecay_Ioc_le_of_rpow_le`). Under the
+hypotheses of `ellipticGreen_sub_homogenizedEllipticGreen_le`, with `1 ⩽ ρ`, `q > 1` and
+`ρ^q ⩽ R = |x - y|`: `G(x, y)` and `Ḡ(x - y)` exist and `|G(x, y) - Ḡ(x - y)| ⩽ C' R^{-δ'} R^{2-d}`,
+`δ' = min(2β, 2(1 - 1/q))`, `C' = K (4/α)^a Γ(a) + (K_A + K̄)(4/α)^{d/2} Γ(d/2)`,
+`a = d/2 + β - 1`. -/
+theorem ellipticGreen_sub_homogenizedEllipticGreen_le_of_rpow_le (hd : 2 < d)
+    {P : ℝ → Vec d → Vec d → ℝ} {aBar : Mat d} {x y : Vec d}
+    (hcont : ContinuousOn (fun t => P t x y) (Ioi 0)) {α β ρ q KA Kb K : ℝ} (hα : 0 < α)
+    (hR : 0 < euclideanNorm (x - y)) (hβ : 0 < β) (hρ : 1 ≤ ρ) (hq : 1 < q)
+    (hρR : ρ ^ q ≤ euclideanNorm (x - y)) (hKA : 0 ≤ KA) (hKb : 0 ≤ Kb) (hK : 0 ≤ K)
+    (hNA : ∀ t : ℝ, 0 < t → |P t x y| ≤ KA * gaussianDecay α t (x - y))
+    (hbar : ∀ t : ℝ, 0 < t → |homogenizedHeatKernel aBar t (x - y)| ≤
+      Kb * gaussianDecay α t (x - y))
+    (h870 : ∀ t : ℝ, 0 < t → ρ ≤ Real.sqrt t →
+      |P t x y - homogenizedHeatKernel aBar t (x - y)| ≤
+        K * t ^ (-β) * gaussianDecay α t (x - y)) :
+    HasEllipticGreenOf P x y ∧ HasHomogenizedEllipticGreen aBar (x - y) ∧
+      |ellipticGreenOf P x y - homogenizedEllipticGreen aBar (x - y)| ≤
+        (K * (4 / α) ^ ((d : ℝ) / 2 + β - 1) * Real.Gamma ((d : ℝ) / 2 + β - 1) +
+            (KA + Kb) * ((4 / α) ^ ((d : ℝ) / 2) * Real.Gamma ((d : ℝ) / 2))) *
+          euclideanNorm (x - y) ^ (-min (2 * β) (2 * (1 - 1 / q))) *
+          euclideanNorm (x - y) ^ (2 - (d : ℝ)) := by
+  have hd' : (2 : ℝ) < d := by exact_mod_cast hd
+  have hρ0 : 0 < ρ := by linarith
+  obtain ⟨h1, h2, h3⟩ := ellipticGreen_sub_homogenizedEllipticGreen_le hd hcont hα hR hβ hρ0 hKA
+    hKb hK hNA hbar h870
+  refine ⟨h1, h2, ?_⟩
+  have hsmall := setIntegral_gaussianDecay_Ioc_le_of_rpow_le (by omega) hα hR hρ0
+    (by linarith) hρR
+  have hR1 : 1 ≤ euclideanNorm (x - y) :=
+    (Real.one_le_rpow hρ (by linarith)).trans hρR
+  have hΓa : 0 < Real.Gamma ((d : ℝ) / 2 + β - 1) := Real.Gamma_pos_of_pos (by linarith)
+  have hΓ : 0 < Real.Gamma ((d : ℝ) / 2) := Real.Gamma_pos_of_pos (by positivity)
+  refine h3.trans ((add_le_add le_rfl (mul_le_mul_of_nonneg_left hsmall (add_nonneg hKA hKb))).trans
+    ?_)
+  have hc := add_rpow_neg_le_of_one_le (R := euclideanNorm (x - y)) (a := 2 * β)
+    (b := 2 * (1 - 1 / q)) (δ := min (2 * β) (2 * (1 - 1 / q))) (e := 2 - (d : ℝ)) hR1
+    (min_le_left _ _) (min_le_right _ _)
+    (by positivity : 0 ≤ K * (4 / α) ^ ((d : ℝ) / 2 + β - 1) * Real.Gamma ((d : ℝ) / 2 + β - 1))
+    (by positivity : 0 ≤ (KA + Kb) * ((4 / α) ^ ((d : ℝ) / 2) * Real.Gamma ((d : ℝ) / 2)))
+  calc K * (4 / α) ^ ((d : ℝ) / 2 + β - 1) * Real.Gamma ((d : ℝ) / 2 + β - 1) *
+          euclideanNorm (x - y) ^ (-(2 * β)) * euclideanNorm (x - y) ^ (2 - (d : ℝ)) +
+        (KA + Kb) * ((4 / α) ^ ((d : ℝ) / 2) * Real.Gamma ((d : ℝ) / 2) *
+          (euclideanNorm (x - y) ^ (-(2 * (1 - 1 / q))) * euclideanNorm (x - y) ^ (2 - (d : ℝ))))
+      = K * (4 / α) ^ ((d : ℝ) / 2 + β - 1) * Real.Gamma ((d : ℝ) / 2 + β - 1) *
+          euclideanNorm (x - y) ^ (-(2 * β)) * euclideanNorm (x - y) ^ (2 - (d : ℝ)) +
+        (KA + Kb) * ((4 / α) ^ ((d : ℝ) / 2) * Real.Gamma ((d : ℝ) / 2)) *
+          (euclideanNorm (x - y) ^ (-(2 * (1 - 1 / q))) *
+            euclideanNorm (x - y) ^ (2 - (d : ℝ))) := by ring
+    _ ≤ _ := hc
 
 /-! ## (8.75): the additive constants -/
 

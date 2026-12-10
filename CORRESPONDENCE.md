@@ -3613,6 +3613,29 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   (`abs_max_one_theorem820Scale_rpow_sub_le`); `Y_σ = X^p` almost surely (Remark 8.14), so `O_σ` is unchanged; and
   `Y_σ ⩾ X^p`, so (8.70) and (8.71), which hold above `X^p`, hold above `Y_σ` (filled gaps).
 
+## Corollary 8.21, (8.74) (`Ch08/Sec06/Corollary821.lean`, `Ch08/Sec06/Corollary821Two.lean`)
+
+- **(8.74) above the scale, for one coefficient field: route deviation, erratum 8.21-small** (ruling lc-coord
+  10 Dec 09:25Z, coord-check-q31g12 by lc-chk2).
+  - The print: "(8.74) is immediately obtained from (8.70) by integration in time" (AKM 21434-21435). (8.70) holds only
+    for `√t ⩾ Y_σ(y)`; below, only (8.47) is available, and its contribution has no factor `|x − y|^{−δ'}` when
+    `|x − y|` is close to `Y_σ(y)`.
+  - The replacement (no statement change, `Y` and `δ` of `corollary_8_21_statement` are existential): the scale is
+    `ρ^q`, `ρ = max(1, Y₂₀)` at `σ′ = (σ + d)/2`, `q = σ′/σ`, and `δ := δ₂₀/2`.
+    - `setIntegral_gaussianDecay_Ioc_le_of_rpow_le`: for `R ⩾ ρ^q`, the times `t ⩽ ρ²` contribute at most
+      `(4/α)^{d/2}Γ(d/2) R^{−2(1−1/q)} R^{2−d}`. This uses `t^{−d/2}e^{−αR²/4t} ⩽ ρ²t^{−1}·t^{−d/2}e^{−αR²/4t}` and the
+      Gamma integral.
+    - `ellipticGreen_sub_homogenizedEllipticGreen_le_of_rpow_le` (`d > 2`): `|G − Ḡ| ⩽ C′R^{−δ′}R^{2−d}`, with
+      `δ′ = min(2β, 2(1 − 1/q))`.
+    - `ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two_of_rpow_le` (`d = 2`, with erratum E3): the same
+      bound for `G − c(y) − Ḡ`.
+- **The inputs of (8.50) in `d = 2` (`Corollary821Two.lean`).** Filled gap: the print says "The convergence of this
+  limit is a consequence of Nash's Hölder estimate" (AKM 19918-19919); here it comes from the decay of the integrands.
+  - The heat averages of `P(t, ·, y)` are bounded by `sup Φ(1, ·)` (mass one, (E.4)) and measurable in `t` (continuity).
+  - `Ḡ(w)` exists by the mean value theorem for `P̄(t, ·)` and the first moment of `Φ(1, ·)`.
+  - The limit defining `c(y)` exists by the mean value theorem and (8.70) at every point above the scale.
+- Status: the random assembly of `corollary_8_21_statement` is pending.
+
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
 - The set Ω of (10.2) is `QSH.GeneralCoefficientField d Λ`: fields `a : ℝ^d → ℝ^{d×d}` with a.e.
