@@ -39,7 +39,7 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-- `Φ(t, w) ≤ (t/s)^{-d/2} Φ(s, w)` for `0 < t ≤ s` (copy of
 `euclideanHeatKernel_le_rpow_mul_of_le`). -/
-theorem euclideanHeatKernel_le_rpow_mul_of_le_l825g {t s : ℝ} (ht : 0 < t) (hts : t ≤ s)
+private theorem euclideanHeatKernel_le_rpow_mul_of_le_l825g {t s : ℝ} (ht : 0 < t) (hts : t ≤ s)
     (w : Vec d) :
     euclideanHeatKernel t w ≤ (t / s) ^ (-(d : ℝ) / 2) * euclideanHeatKernel s w := by
   have hs : 0 < s := ht.trans_le hts
@@ -68,7 +68,7 @@ theorem euclideanHeatKernel_le_rpow_mul_of_le_l825g {t s : ℝ} (ht : 0 < t) (ht
 
 /-- **The heat average at smaller times** (copy of `hasHeatAverage_of_le`): if
 `(f ∗ Φ(s, ·))(y)` exists, so does `(f ∗ Φ(t, ·))(y)` for `0 < t ≤ s`. -/
-theorem hasHeatAverage_of_le_l825g {f : Vec d → ℝ} {y : Vec d} {t s : ℝ} (ht : 0 < t)
+private theorem hasHeatAverage_of_le_l825g {f : Vec d → ℝ} {y : Vec d} {t s : ℝ} (ht : 0 < t)
     (hts : t ≤ s) (hf : AEStronglyMeasurable f volume) (h : HasHeatAverage f s y) :
     HasHeatAverage f t y := by
   have hs : 0 < s := ht.trans_le hts
@@ -161,7 +161,7 @@ theorem remainderWeightReg_eq (β : ℝ) (y : Vec d) {s : ℝ} (hs : 0 < s) {t :
 
 /-! ## Partial derivatives of space-time functions -/
 
-theorem fderiv_apply_inl_eq_l825g {f : Vec d × ℝ → ℝ} {z : Vec d × ℝ}
+private theorem fderiv_apply_inl_eq_l825g {f : Vec d × ℝ → ℝ} {z : Vec d × ℝ}
     (hf : DifferentiableAt ℝ f z) (v : Vec d) :
     fderiv ℝ f z (v, 0) = fderiv ℝ (fun x => f (x, z.2)) z.1 v := by
   have h : HasFDerivAt (fun x => f (x, z.2))
@@ -170,7 +170,7 @@ theorem fderiv_apply_inl_eq_l825g {f : Vec d × ℝ → ℝ} {z : Vec d × ℝ}
   rw [h.fderiv]
   rfl
 
-theorem hasDerivAt_snd_l825g {f : Vec d × ℝ → ℝ} {z : Vec d × ℝ}
+private theorem hasDerivAt_snd_l825g {f : Vec d × ℝ → ℝ} {z : Vec d × ℝ}
     (hf : DifferentiableAt ℝ f z) :
     HasDerivAt (fun t => f (z.1, t)) (fderiv ℝ f z (0, 1)) z.2 := by
   have h : HasFDerivAt (fun t => f (z.1, t))
