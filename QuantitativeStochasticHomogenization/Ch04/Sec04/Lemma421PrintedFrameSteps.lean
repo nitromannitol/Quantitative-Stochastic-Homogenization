@@ -1366,4 +1366,74 @@ theorem localizationDistance491_le_of_corrected_frame {Λ : ℝ}
     rw [le_div_iff₀ hμ₀]
     linarith
 
+/-- **The left side of (4.91) on the good event, given (4.102) for the printed columns**
+(route steps 4-5 of qa-249h3, deterministic): on the events of Step 3 at `m = 1` above `X ≤ r`
+and of the description of `A₁`, above the scale `R₀ ≤ r` of the corrector family with
+`d 2^{d+1} C₁ S^{−μ} ≤ 1/2` and (4.87) for the `v_j`, if `Z_j = ‖w_j − (v_j − c_j)‖_{L̲²(B_S)} ≤ Z_b`
+for the coordinates `w_j` of `V_r^δ`, the sublinearity bound of `column_bounds` at `Z_b` is
+`≤ ε₀ r` (`d ε₀² ≤ 4^{−d}/16`) and its column bound at `Z_b` is `≤ μ₀/4` (`μ₀ = √m/d`,
+`m = heatGramConstant d`), and the printed columns satisfy `‖√Φ_r ∇w_i − √Φ_r ∇u_i‖ ≤ ρ`, then
+the left side of (4.91) is at most `8ρ/μ₀`. -/
+theorem localizationDistance491_le_on_event {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
+    ∃ G₁ G₂ : ℝ, 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
+    ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
+      J1Structure H a → ∀ {D : Mat d} {μ C₁ R₀ : ℝ}
+      (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) (A : Mat d)
+      (CI δ CIII C20 σ₀ θ X r S T C₀ Zb ε₀ ρ σ' θ' : ℝ) (hr : 0 < r)
+      (W : LocalizedBasis a 0 T S σ' θ' C₀) (u : Fin d → HarmonicA1 a),
+      Step3Event a 1 A CI δ CIII C20 σ₀ θ X → 0 ≤ CIII → X ≤ r → R₀ ≤ r →
+      2 * r ≤ S → S ≤ T → 0 ≤ C₀ → 0 ≤ C₁ →
+      (d : ℝ) * 2 ^ (d + 1) * (C₁ * S ^ (-μ)) ≤ 1 / 2 →
+      (∀ j, vectorRms volume (ball 0 T) (fun x => unitVector j + F.gφ j x) ≤ C₀) →
+      (∀ j, scalarRms volume (ball 0 S) (fun x => (W.coordinate j).potential x -
+            ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)) ≤ Zb) →
+      (d : ℝ) * ε₀ ^ 2 ≤ (1 / 4 : ℝ) ^ d / 16 →
+      d * 2 ^ (d + 2) * ((CIII + 1) * Zb) / S * (r + C₁ * r ^ (1 - μ)) + C₁ * r ^ (1 - μ) ≤
+        ε₀ * r →
+      Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * (volume.real (ball (0 : Vec d) 1) *
+            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ * Zb)) ^ 2 +
+              G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d *
+                (2 * C₀ + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) *
+                  (d * 2 ^ (d + 2) * ((CIII + 1) * Zb) / S *
+                    (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) ≤ Real.sqrt (heatGramConstant d) / d / 4 →
+      0 ≤ ρ →
+      (∀ i, ‖heatTuple hr.ne' (W.coordinate i).toPair.2 - heatTuple hr.ne' ((u i).ballGrad 0 T)‖ ≤
+        ρ) →
+      localizationDistance491 W r ≤
+        ENNReal.ofReal (8 * ρ / (Real.sqrt (heatGramConstant d) / d)) := by
+  obtain ⟨G₁, G₂, hG1, hG2, hcol⟩ := SublinearCorrectorFamily.column_bounds hΛ hd
+  refine ⟨G₁, G₂, hG1, hG2, fun H a hJ D μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ Zb ε₀ ρ σ' θ'
+    hr W u hE hCIII hXr hRr h2rS hST hC₀ hC₁ hsmall hcolj hZ hε hsubb hκb hρ0 hρi => ?_⟩
+  have hS : 0 < S := by linarith
+  have hrT : r ≤ T := by linarith
+  have hw : ∀ j, vectorRms volume (ball 0 T) (W.coordinate j).grad ≤ C₀ := fun j =>
+    (W.selected j).1.1
+  choose u' c'' hsub' hκ' using fun j => hcol H a hJ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ j
+    (W.coordinate j) hr hE hCIII hXr hRr h2rS hST hC₀ hC₁ hsmall (hw j) (hcolj j)
+  have hr1 : 0 ≤ r ^ (1 - μ) := Real.rpow_nonneg hr.le _
+  have h2T1 : 0 ≤ (2 * T) ^ (1 - μ) := Real.rpow_nonneg (by linarith) _
+  have hsub : ∀ j, scalarRms volume (ball 0 r)
+      (fun x => (u' j).potential x - (x - 0) j - c'' j) ≤ ε₀ * r := fun j => by
+    refine (hsub' j).trans (le_trans ?_ hsubb)
+    have hZj := hZ j
+    have hZ0 : 0 ≤ scalarRms volume (ball 0 S) (fun x => (W.coordinate j).potential x -
+            ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)) := scalarRms_nonneg _ _
+    gcongr
+  have hframe := frame_of_sublinear_columns hd hr hrT u' c'' hsub hε
+  have hκ : ∀ j, ‖heatTuple hr.ne' (W.coordinate j).toPair.2 -
+      heatTuple hr.ne' ((u' j).ballGrad 0 T)‖ ≤ Real.sqrt (heatGramConstant d) / d / 4 := fun j => by
+    refine (hκ' j).trans (le_trans ?_ hκb)
+    have hZj := hZ j
+    have hZ0 : 0 ≤ scalarRms volume (ball 0 S) (fun x => (W.coordinate j).potential x -
+            ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)) := scalarRms_nonneg _ _
+    have hc : 0 ≤ constant4101 d Λ CIII := constant4101_nonneg hCIII
+    have hT : 0 < T := by linarith
+    have hM : 0 ≤ 2 * T + C₁ * (2 * T) ^ (1 - μ) := by positivity
+    refine Real.sqrt_le_sqrt ?_
+    gcongr
+  have hμ₀ : 0 < Real.sqrt (heatGramConstant d) / d :=
+    div_pos (Real.sqrt_pos.2 (heatGramConstant_pos d)) (Nat.cast_pos.2 hd)
+  exact localizationDistance491_le_of_corrected_frame hJ hr.ne' W u u' hμ₀ (le_of_eq (by ring))
+    hρ0 hframe hκ hρi
+
 end QSH
