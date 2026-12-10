@@ -7,6 +7,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.GrowthIteration
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HomogeneousParts
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedA1Bridge
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Iteration
+import QuantitativeStochasticHomogenization.Ch03.Sec04.ZeroWeakGradientConstant
+import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
+import QuantitativeStochasticHomogenization.Ch04.Sec01.GaussianAverageBasis
 
 /-!
 # Lemma 4.21, the quantitative (4.88): Steps 2-5 at `v = ℓ_{e_j} + φ_{e_j}`
@@ -900,49 +903,315 @@ theorem HarmonicA1.vectorRms_grad_le {Λ : ℝ} (hΛ : 1 ≤ Λ) {a : Coefficien
   rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) * (M / T))]
   exact Real.sqrt_le_sqrt hav
 
-/-- **Steps 4-5 at `v = ℓ_{e_j} + φ_{e_j}` for one column** (item D of the quantitative (4.88)):
-on the event of Step 3 at `m = 1` above `X ≤ r` (Theorem 3.8 (i)₁ and (iii)₁), above the scale
-`R₀ ≤ r` of the corrector family, for `w_j ∈ A(B_T)` with `‖∇w_j‖_{L̲²(B_T)} ≤ C₀` and (4.87) for
-`v_j`, Step 4 at `v_j − c_j` (`c_j = ⨍_{B_S} φ_{e_j}`) gives `u'_j ∈ A₁` with, writing
-`Z = ‖w_j − (v_j − c_j)‖_{L̲²(B_S)}`:
-* sublinearity at the scale `r`: `‖u'_j − x_j − c''‖_{L̲²(B_r)} ≤ D_r + C₁ r^{1−μ}`, where
-  `D_ρ = (C_I ρ^{−δ}(1 + ρ/S) + ρ/S) · 2 C_h (C_III + 1) Z` (`decay_of_statementI_one` for
-  `φ' = u'_j − (v_j − c_j)`, `‖φ'‖_{L̲²(B_S)} ≤ (C_III + 1) Z`);
+/-- **The frame bound of `A₁` columns sublinear at the scale `r`** (`heatGram_lower_bound` and
+`frame_of_heatGram`): if `‖u_i − x_i − c_i‖_{L̲²(B_r)} ≤ εr` with `d ε² ≤ 4^{−d}/16` and `r ≤ T`,
+then `(√m/d) ∑ |ξ_i| ≤ ‖∑ ξ_i √Φ_r ∇u_i‖`, `m = heatGramConstant d`. -/
+theorem frame_of_sublinear_columns {Λ : ℝ} {a : CoefficientField d Λ} (hd : 0 < d) {r T ε : ℝ}
+    (hr : 0 < r) (hrT : r ≤ T) (U : Fin d → HarmonicA1 a) (c : Fin d → ℝ)
+    (hsub : ∀ i, scalarRms volume (ball 0 r) (fun x => (U i).potential x - (x - 0) i - c i) ≤
+      ε * r)
+    (hε : (d : ℝ) * ε ^ 2 ≤ (1 / 4 : ℝ) ^ d / 16) (ξ : Vec d) :
+    Real.sqrt (heatGramConstant d) / d * ∑ i, |ξ i| ≤
+      ‖∑ i, ξ i • heatTuple hr.ne' ((U i).ballGrad 0 T)‖ := by
+  have hsub' : ∀ i, ∫ x in ball (0 : Vec d) r, ((U i).potential x - (x - 0) i - c i) ^ 2 ≤
+      ε ^ 2 * r ^ 2 * volume.real (ball (0 : Vec d) r) := fun i => by
+    have h := integral_sq_le_of_scalarRms_le (volume_real_ball_pos 0 hr) (hsub i)
+    calc _ ≤ volume.real (ball (0 : Vec d) r) * (ε * r) ^ 2 := h
+      _ = ε ^ 2 * r ^ 2 * volume.real (ball (0 : Vec d) r) := by ring
+  have hgram := heatGram_lower_bound (z := 0) hr hrT (fun i => (U i).potential)
+    (fun i => (U i).grad) (fun i => ((U i).local_energy r hr).1)
+    (fun i k => (U i).memLp_grad_ball k)
+    (fun i => hasWeakGradient_mono (Set.subset_univ _) (U i).weak_gradient) c hsub' hε
+  exact frame_of_heatGram hr.ne' hd (fun i => (U i).grad) (fun i k => (U i).memLp_grad_ball k)
+    (heatGramConstant_pos d).le hgram ξ
+
+/-! ## `A₁` through the corrector family: slopes -/
+
+/-- Two weak potentials on `ℝ^d` with almost everywhere equal gradients differ by an almost
+everywhere constant. -/
+theorem exists_ae_const_of_grad_ae_421 (hd : 0 < d) {f₁ f₂ : Vec d → ℝ} {g₁ g₂ : Vec d → Vec d}
+    (h₁ : HasWeakGradient Set.univ f₁ g₁) (h₂ : HasWeakGradient Set.univ f₂ g₂)
+    (hg : g₁ =ᵐ[volume] g₂) :
+    ∃ c : ℝ, (fun x => f₁ x - f₂ x) =ᵐ[volume] fun _ => c := by
+  have hweak := hasWeakGradient_sub h₁ h₂
+  have hweak0 := hasWeakGradient_congr_ae isOpen_univ hweak (ae_eq_refl _)
+    (f' := fun x => f₁ x - f₂ x) (G' := fun _ => (0 : Vec d))
+    (by
+      rw [Measure.restrict_univ]
+      filter_upwards [hg] with x hx
+      simp [hx])
+  have hloc : LocallyIntegrable (fun x => f₁ x - f₂ x) volume :=
+    locallyIntegrableOn_univ.mp (hweak ⟨0, hd⟩).1
+  exact ae_eq_const_of_zero_weak_gradient hloc
+    (fun l ψ hψ => by
+      have h := (hweak0 l).2.2 ψ hψ
+      simpa only [Measure.restrict_univ, Pi.zero_apply, zero_mul,
+        integral_zero, neg_zero] using h)
+
+/-- The rms of a coordinate on a ball is at most the radius. -/
+theorem scalarRms_coordinate_le_421 {ρ : ℝ} (hρ : 0 < ρ) (i : Fin d) :
+    scalarRms volume (ball (0 : Vec d) ρ) (fun x => (x - 0) i) ≤ ρ := by
+  have hv := volume_real_ball_pos (0 : Vec d) hρ
+  refine scalarRms_le_of_integral_sq_le hv hρ.le ?_
+  have hcont : Continuous fun x : Vec d => ((x - 0) i) ^ 2 :=
+    ((continuous_apply i).comp (continuous_id.sub continuous_const)).pow 2
+  calc ∫ x in ball (0 : Vec d) ρ, ((x - 0) i) ^ 2 ≤ ∫ _x in ball (0 : Vec d) ρ, ρ ^ 2 := by
+        refine setIntegral_mono_on (integrableOn_ball_of_continuous hcont hρ)
+          (integrableOn_const (volume_ball_ne_top' 0 ρ)) (measurableSet_ball' 0 ρ) fun x hx => ?_
+        have h1 := abs_coord_le_euclideanNorm (x - 0) i
+        have h2 : euclideanNorm (x - 0) < ρ := hx
+        have h3 : |(x - 0) i| ≤ ρ := h1.trans h2.le
+        nlinarith [abs_nonneg ((x - 0) i), sq_abs ((x - 0) i)]
+    _ = ρ ^ 2 * volume.real (ball (0 : Vec d) ρ) := by
+        rw [setIntegral_const, smul_eq_mul, mul_comm]
+
+/-- **A combination of the corrected coordinates on `B_ρ`**: if `f = k + ∑ b_i (x_i + φ_i)` a.e.,
+then `‖f − (k + ∑ b_i ⨍_{B_ρ} φ_i)‖_{L̲²(B_ρ)} ≤ (∑ |b_i|)(ρ + C₁ ρ^{1−μ})` for `ρ ≥ R₀`. -/
+theorem SublinearCorrectorFamily.scalarRms_combination_le {Λ : ℝ} {a : CoefficientField d Λ}
+    {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) {ρ : ℝ}
+    (hρ : 0 < ρ) (hRρ : R₀ ≤ ρ) {f : Vec d → ℝ} (b : Vec d) (k : ℝ)
+    (hf : ∀ᵐ x ∂volume, f x = k + ∑ i, b i * (F.harmonicA1 hμ i).potential x) :
+    scalarRms volume (ball 0 ρ) (fun x => f x - (k + ∑ i, b i * ⨍ y in ball 0 ρ, F.φ i y)) ≤
+      (∑ i, |b i|) * (ρ + C₁ * ρ ^ (1 - μ)) := by
+  set A : Fin d → ℝ := fun i => ⨍ y in ball 0 ρ, F.φ i y with hA
+  have hφm : ∀ i, MemLp (fun x => F.φ i x - A i) 2 (volume.restrict (ball (0 : Vec d) ρ)) :=
+    fun i => (F.memLp i ρ hρ).1.sub (memLp_const _)
+  have hxm : ∀ i : Fin d, MemLp (fun x : Vec d => (x - 0) i) 2
+      (volume.restrict (ball (0 : Vec d) ρ)) := fun i => memLp_coordinate_sub 0 ρ i
+  have heq : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) ρ)),
+      f x - (k + ∑ i, b i * A i) =
+        (∑ i, b i * (x - 0) i) + ∑ i, b i * (F.φ i x - A i) := by
+    filter_upwards [ae_restrict_of_ae hf] with x hx
+    rw [hx]
+    simp only [SublinearCorrectorFamily.harmonicA1_potential, dot_unitVector_left, sub_zero,
+      mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    ring
+  rw [scalarRms_congr_ae heq]
+  have hs1 : MemLp (fun x => ∑ i, b i * (x - 0) i) 2 (volume.restrict (ball (0 : Vec d) ρ)) :=
+    memLp_finsetSum _ fun i _ => (hxm i).const_mul (b i)
+  have hs2 : MemLp (fun x => ∑ i, b i * (F.φ i x - A i)) 2
+      (volume.restrict (ball (0 : Vec d) ρ)) :=
+    memLp_finsetSum _ fun i _ => (hφm i).const_mul (b i)
+  refine (scalarRms_add_le hs1 hs2).trans ?_
+  have h1 : scalarRms volume (ball 0 ρ) (fun x => ∑ i, b i * (x - 0) i) ≤ (∑ i, |b i|) * ρ := by
+    refine (scalarRms_finset_sum_le Finset.univ hxm b).trans ?_
+    rw [Finset.sum_mul]
+    exact Finset.sum_le_sum fun i _ =>
+      mul_le_mul_of_nonneg_left (scalarRms_coordinate_le_421 hρ i) (abs_nonneg _)
+  have h2 : scalarRms volume (ball 0 ρ) (fun x => ∑ i, b i * (F.φ i x - A i)) ≤
+      (∑ i, |b i|) * (C₁ * ρ ^ (1 - μ)) := by
+    refine (scalarRms_finset_sum_le Finset.univ hφm b).trans ?_
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+    have hs : 0 ≤ ∑ j, ∑ l, scalarRms volume (ball 0 ρ)
+        (fun x => F.σ i x j l - ⨍ y in ball 0 ρ, F.σ i y j l) :=
+      Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun l _ => Real.sqrt_nonneg _
+    have h := F.oscillation i ρ hRρ
+    linarith
+  rw [mul_add]
+  linarith
+
+/-- **The slope of a combination of the corrected coordinates** (the slope bound of route step 4
+of qa-249h3): if `f = k + ∑ b_i (x_i + φ_i)` a.e. and `d 2^{d+1} C₁ S^{−μ} ≤ 1/2` at a scale
+`S ≥ R₀`, then `(∑ |b_i|) S ≤ d 2^{d+2} ‖f‖_{L̲²(B_S)}`. -/
+theorem SublinearCorrectorFamily.slope_le {Λ : ℝ} {a : CoefficientField d Λ} {D : Mat d}
+    {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) {S : ℝ} (hS : 0 < S)
+    (hRS : R₀ ≤ S) (hsmall : (d : ℝ) * 2 ^ (d + 1) * (C₁ * S ^ (-μ)) ≤ 1 / 2) {f : Vec d → ℝ}
+    (hfm : MemLp f 2 (volume.restrict (ball (0 : Vec d) S))) (b : Vec d) (k : ℝ)
+    (hf : ∀ᵐ x ∂volume, f x = k + ∑ i, b i * (F.harmonicA1 hμ i).potential x) :
+    (∑ i, |b i|) * S ≤ d * 2 ^ (d + 2) * scalarRms volume (ball 0 S) f := by
+  set A : Fin d → ℝ := fun i => ⨍ y in ball 0 S, F.φ i y with hA
+  set c : ℝ := -(k + ∑ i, b i * A i) with hc
+  set B : ℝ := ∑ i, |b i| with hB
+  set R : ℝ := scalarRms volume (ball 0 S) f with hR
+  have hφm : ∀ i, MemLp (fun x => F.φ i x - A i) 2 (volume.restrict (ball (0 : Vec d) S)) :=
+    fun i => (F.memLp i S hS).1.sub (memLp_const _)
+  have heq : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) S)),
+      dot b (x - 0) - c = f x - ∑ i, b i * (F.φ i x - A i) := by
+    filter_upwards [ae_restrict_of_ae hf] with x hx
+    rw [hx]
+    simp only [SublinearCorrectorFamily.harmonicA1_potential, dot_unitVector_left]
+    simp only [dot, sub_zero, hc, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    ring
+  have hsum : MemLp (fun x => ∑ i, b i * (F.φ i x - A i)) 2
+      (volume.restrict (ball (0 : Vec d) S)) :=
+    memLp_finsetSum _ fun i _ => (hφm i).const_mul (b i)
+  have hup : scalarRms volume (ball 0 S) (fun x => dot b (x - 0) - c) ≤
+      R + B * (C₁ * S ^ (1 - μ)) := by
+    rw [scalarRms_congr_ae heq]
+    refine (scalarRms_sub_le hfm hsum).trans (add_le_add le_rfl ?_)
+    refine (scalarRms_finset_sum_le Finset.univ hφm b).trans ?_
+    rw [hB, Finset.sum_mul]
+    refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+    have hs : 0 ≤ ∑ j, ∑ l, scalarRms volume (ball 0 S)
+        (fun x => F.σ i x j l - ⨍ y in ball 0 S, F.σ i y j l) :=
+      Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun l _ => Real.sqrt_nonneg _
+    have h := F.oscillation i S hRS
+    linarith
+  -- the oscillation of the linear part
+  have hb0 : 0 ≤ euclideanNorm b := euclideanNorm_nonneg b
+  have hlow : euclideanNorm b * S * (1 / 2) ^ d / 2 ≤
+      scalarRms volume (ball 0 S) (fun x => dot b (x - 0) - c) := by
+    have hI := integral_dot_sub_sq_ge (0 : Vec d) hS b c
+    have hv := volume_real_ball_pos (0 : Vec d) hS
+    have h2 := Lemma415Energy.scalarRms_sq_eq (ball (0 : Vec d) S) (fun x => dot b (x - 0) - c)
+    have he : euclideanNorm b ^ 2 = euclideanSq b := by
+      unfold euclideanNorm
+      exact Real.sq_sqrt (euclideanSq_nonneg b)
+    have h4 : (1 / 4 : ℝ) ^ d = ((1 / 2 : ℝ) ^ d) ^ 2 := by
+      rw [← pow_mul, mul_comm, pow_mul]
+      norm_num
+    have hsq : (euclideanNorm b * S * (1 / 2) ^ d / 2) ^ 2 ≤
+        scalarRms volume (ball 0 S) (fun x => dot b (x - 0) - c) ^ 2 := by
+      rw [h2]
+      calc (euclideanNorm b * S * (1 / 2) ^ d / 2) ^ 2
+          = (volume.real (ball (0 : Vec d) S))⁻¹ * (euclideanSq b * S ^ 2 / 4 *
+              ((1 / 4 : ℝ) ^ d * volume.real (ball (0 : Vec d) S))) := by
+            rw [h4, ← he]
+            field_simp
+            ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left hI (inv_nonneg.2 hv.le)
+    have hl0 : 0 ≤ euclideanNorm b * S * (1 / 2) ^ d / 2 := by
+      have := mul_nonneg hb0 hS.le
+      positivity
+    exact (pow_le_pow_iff_left₀ hl0 (scalarRms_nonneg _ _) two_ne_zero).1 hsq
+  have hB1 : B ≤ d * euclideanNorm b := sum_abs_le_mul_euclideanNorm b
+  have hS1 : S ^ (1 - μ) = S * S ^ (-μ) := by
+    rw [show 1 - μ = 1 + -μ by ring, Real.rpow_add hS, Real.rpow_one]
+  rw [hS1] at hup
+  have hd2 : (0 : ℝ) ≤ d * 2 ^ (d + 1) := by positivity
+  have hBS : 0 ≤ B * S := mul_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _) hS.le
+  have k0 : B * S ≤ d * euclideanNorm b * S := mul_le_mul_of_nonneg_right hB1 hS.le
+  have k1 := mul_le_mul_of_nonneg_left (hlow.trans hup) hd2
+  have k2 := mul_le_mul_of_nonneg_left hsmall hBS
+  have h22 : (2 : ℝ) ^ d * (1 / 2) ^ d = 1 := by
+    rw [← mul_pow]
+    norm_num
+  have e2 : (d : ℝ) * 2 ^ (d + 1) * (euclideanNorm b * S * (1 / 2) ^ d / 2) =
+      d * euclideanNorm b * S := by
+    linear_combination (↑d * euclideanNorm b * S) * h22
+  have e1 : (d : ℝ) * 2 ^ (d + 1) * (R + B * (C₁ * (S * S ^ (-μ)))) =
+      d * 2 ^ (d + 1) * R + B * S * (d * 2 ^ (d + 1) * (C₁ * S ^ (-μ))) := by ring
+  have e3 : (d : ℝ) * 2 ^ (d + 2) = 2 * (d * 2 ^ (d + 1)) := by ring
+  rw [e3]
+  linarith
+
+/-- **`A₁` through the corrector family**: on the event of the description of `A₁`
+(`J1Structure`), every `u ∈ A₁` is `k + ∑ b_i (x_i + φ_i)` almost everywhere. The slopes of the
+`x_i + φ_i` are independent by `slope_le`, so they span the slopes of `A₁`. -/
+theorem SublinearCorrectorFamily.exists_ae_eq_slope {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    {H : HomogenizationData P} {a : CoefficientField d Λ} (hJ : J1Structure H a) {D : Mat d}
+    {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) (hd : 0 < d)
+    (u : HarmonicA1 a) :
+    ∃ (b : Vec d) (k : ℝ), ∀ᵐ x ∂volume,
+      u.potential x = k + ∑ i, b i * (F.harmonicA1 hμ i).potential x := by
+  set v := F.harmonicA1 hμ with hv
+  choose ξ hξ using fun i => hJ.liouville (v i)
+  have hall : ∀ᵐ x ∂(volume : Measure (Vec d)), ∀ i,
+      (v i).grad x = correctedAffineGrad H a (ξ i) x := ae_all_iff.2 hξ
+  have hcomb : ∀ c : Vec d, ∀ᵐ x ∂(volume : Measure (Vec d)),
+      ∑ i, c i • (v i).grad x = correctedAffineGrad H a (∑ i, c i • ξ i) x := fun c => by
+    filter_upwards [hall] with x hx
+    rw [correctedAffineGrad_sum]
+    exact Finset.sum_congr rfl fun i _ => by rw [hx i]
+  have hwg : ∀ c : Vec d, HasWeakGradient Set.univ (fun x => ∑ i, c i * (v i).potential x)
+      (fun x => ∑ i, c i • (v i).grad x) := fun c =>
+    hasWeakGradient_finset_sum_const_mul Finset.univ c fun i _ => (v i).weak_gradient
+  -- a scale for the slope bound
+  obtain ⟨H₀, -, hH₀⟩ := exists_scale_rpow_le ((d : ℝ) * 2 ^ (d + 1) * C₁)
+    (by norm_num : (0 : ℝ) < 1 / 2) hμ
+  set S : ℝ := max H₀ (max R₀ 1) with hSdef
+  have hS : 0 < S := lt_of_lt_of_le one_pos ((le_max_right _ _).trans (le_max_right _ _))
+  have hRS : R₀ ≤ S := (le_max_left _ _).trans (le_max_right _ _)
+  have hsmall : (d : ℝ) * 2 ^ (d + 1) * (C₁ * S ^ (-μ)) ≤ 1 / 2 := by
+    have h := hH₀ S (le_max_left _ _)
+    calc (d : ℝ) * 2 ^ (d + 1) * (C₁ * S ^ (-μ)) = (d * 2 ^ (d + 1) * C₁) * S ^ (-μ) := by ring
+      _ ≤ 1 / 2 := h
+  let L : Vec d →ₗ[ℝ] Vec d :=
+    { toFun := fun c => ∑ i, c i • ξ i
+      map_add' := fun c c' => by simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+      map_smul' := fun t c => by
+        simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.smul_sum, mul_smul] }
+  have hinj : Function.Injective L := by
+    refine (injective_iff_map_eq_zero L).2 fun c hc => ?_
+    have hc' : ∑ i, c i • ξ i = 0 := hc
+    obtain ⟨k, hk⟩ := exists_ae_const_of_grad_ae_421 hd (hwg c) (zeroHarmonicA1' a).weak_gradient
+      (by
+        filter_upwards [hcomb c] with x hx
+        rw [hx, hc', correctedAffineGrad_zero]
+        rfl)
+    have hf : ∀ᵐ x ∂volume, (fun _ : Vec d => (0 : ℝ)) x = -k + ∑ i, c i * (v i).potential x := by
+      filter_upwards [hk] with x hx
+      have hx' : ∑ i, c i * (v i).potential x - 0 = k := hx
+      show (0 : ℝ) = -k + ∑ i, c i * (v i).potential x
+      linarith
+    have hsl := F.slope_le hμ hS hRS hsmall (memLp_const 0) c (-k) hf
+    have h0 : scalarRms volume (ball 0 S) (fun _ : Vec d => (0 : ℝ)) = 0 := by
+      unfold scalarRms
+      simp
+    rw [h0, mul_zero] at hsl
+    have hs0 : 0 ≤ ∑ i, |c i| := Finset.sum_nonneg fun i _ => abs_nonneg (c i)
+    have h2 : ∑ i, |c i| = 0 := le_antisymm (by nlinarith) hs0
+    funext j
+    have := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => abs_nonneg (c i))).1 h2 j
+      (Finset.mem_univ j)
+    simpa using this
+  have hsurj : Function.Surjective L := LinearMap.injective_iff_surjective.1 hinj
+  obtain ⟨η, hη⟩ := hJ.liouville u
+  obtain ⟨b, hb⟩ := hsurj η
+  have hb' : ∑ i, b i • ξ i = η := hb
+  obtain ⟨k, hk⟩ := exists_ae_const_of_grad_ae_421 hd u.weak_gradient (hwg b) (by
+    filter_upwards [hη, hcomb b] with x h1 h2
+    show u.grad x = ∑ i, b i • (v i).grad x
+    rw [h1, h2, hb'])
+  refine ⟨b, k, ?_⟩
+  filter_upwards [hk] with x hx
+  have hx' : u.potential x - ∑ i, b i * (v i).potential x = k := hx
+  linarith
+
+/-- **Steps 4-5 at `v = ℓ_{e_j} + φ_{e_j}` for one column** (item D of the quantitative (4.88),
+route step 4 of qa-249h3): on the event of Step 3 at `m = 1` above `X ≤ r` (Theorem 3.8 (iii)₁)
+and of the description of `A₁`, above the scale `R₀ ≤ r` of the corrector family with
+`d 2^{d+1} C₁ S^{−μ} ≤ 1/2`, for `w_j ∈ A(B_T)` with `‖∇w_j‖_{L̲²(B_T)} ≤ C₀` and (4.87) for
+`v_j`, Step 4 at `v_j − c_j` (`c_j = ⨍_{B_S} φ_{e_j}`) gives `u'_j = v_j − c_j + φ'_j ∈ A₁`. With
+`Z = ‖w_j − (v_j − c_j)‖_{L̲²(B_S)}`, `‖φ'_j‖_{L̲²(B_S)} ≤ (C_III + 1) Z`, so the slope of
+`φ'_j = k + ∑ b_i (x_i + φ_i)` is `∑ |b_i| ≤ Q = d 2^{d+2} (C_III + 1) Z / S` (`slope_le`), and:
+* sublinearity at the scale `r`: `‖u'_j − x_j − c''‖_{L̲²(B_r)} ≤ Q (r + C₁ r^{1−μ}) + C₁ r^{1−μ}`;
 * (4.102) for the column: `‖√Φ_r ∇w_j − √Φ_r ∇u'_j‖ ≤ (c_d |B₁| (G₁ (rK)² + G₂ e^{−S/(2r)}
-  (T/r)^d M²))^{1/2}` with `K = C S⁻² Z` and `M = 2C₀ + 64 Λ^{1/2} 2^{d/2} D_{2T}/T`. -/
-theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) :
-    ∃ Ch G₁ G₂ : ℝ, 0 ≤ Ch ∧ 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
-    ∀ (a : CoefficientField d Λ) {D : Mat d} {μ C₁ R₀ : ℝ}
+  (T/r)^d M²))^{1/2}` with `K = C S⁻² Z` and
+  `M = 2C₀ + 64 Λ^{1/2} 2^{d/2} Q (2T + C₁ (2T)^{1−μ}) / T`. -/
+theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
+    ∃ G₁ G₂ : ℝ, 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
+    ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
+      J1Structure H a → ∀ {D : Mat d} {μ C₁ R₀ : ℝ}
       (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) (A : Mat d)
       (CI δ CIII C20 σ₀ θ X r S T C₀ : ℝ) (j : Fin d) (w : LocalHarmonic a 0 T) (hr : 0 < r),
-      Step3Event a 1 A CI δ CIII C20 σ₀ θ X → 0 ≤ CI → 0 ≤ CIII → X ≤ r → R₀ ≤ r →
-      2 * r ≤ S → S ≤ T → 0 ≤ C₀ →
+      Step3Event a 1 A CI δ CIII C20 σ₀ θ X → 0 ≤ CIII → X ≤ r → R₀ ≤ r →
+      2 * r ≤ S → S ≤ T → 0 ≤ C₀ → 0 ≤ C₁ →
+      (d : ℝ) * 2 ^ (d + 1) * (C₁ * S ^ (-μ)) ≤ 1 / 2 →
       vectorRms volume (ball 0 T) w.grad ≤ C₀ →
       vectorRms volume (ball 0 T) (fun x => unitVector j + F.gφ j x) ≤ C₀ →
       ∃ (u : HarmonicA1 a) (c'' : ℝ),
         scalarRms volume (ball 0 r) (fun x => u.potential x - (x - 0) j - c'') ≤
-          (CI * r ^ (-δ) * (1 + r / S) + r / S) * (2 * Ch * ((CIII + 1) *
-            scalarRms volume (ball 0 S) (fun x => w.potential x -
-              ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)))) +
+          d * 2 ^ (d + 2) * ((CIII + 1) * scalarRms volume (ball 0 S) (fun x => w.potential x -
+                ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y))) / S * (r + C₁ * r ^ (1 - μ)) +
             C₁ * r ^ (1 - μ) ∧
         ‖heatTuple hr.ne' w.toPair.2 - heatTuple hr.ne' (u.ballGrad 0 T)‖ ≤
           Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * (volume.real (ball (0 : Vec d) 1) *
-            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ *
-              scalarRms volume (ball 0 S) (fun x => w.potential x -
+            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ * scalarRms volume (ball 0 S) (fun x => w.potential x -
                 ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)))) ^ 2 +
               G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d *
                 (2 * C₀ + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) *
-                  ((CI * (2 * T) ^ (-δ) * (1 + 2 * T / S) + 2 * T / S) *
-                    (2 * Ch * ((CIII + 1) * scalarRms volume (ball 0 S) (fun x => w.potential x -
-                      ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)))) / T)) ^ 2))) := by
-  obtain ⟨Ch, hCh, hdec⟩ := decay_of_statementI_one (d := d)
+                  (d * 2 ^ (d + 2) * ((CIII + 1) * scalarRms volume (ball 0 S) (fun x => w.potential x -
+                ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y))) / S *
+                    (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) := by
   obtain ⟨G₁, G₂, hG1, hG2, h45⟩ := norm_heatTuple_sub_of_4101 (d := d)
-  refine ⟨Ch, G₁, G₂, hCh, hG1, hG2, fun a D μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ j w hr
-    hE hCI hCIII hXr hRr h2rS hST hC₀ hw hadm => ?_⟩
+  refine ⟨G₁, G₂, hG1, hG2, fun H a hJ D μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ j w hr
+    hE hCIII hXr hRr h2rS hST hC₀ hC₁ hsmall hw hadm => ?_⟩
   have hS : 0 < S := by linarith
   have hT : 0 < T := hS.trans_le hST
-  have hX0 : 0 < X := lt_of_lt_of_le one_pos hE.one_le
   have hXS : X ≤ S := by linarith
+  have hRS : R₀ ≤ S := by linarith
   set v := F.harmonicA1 hμ j with hv
   set c : ℝ := ⨍ y in ball 0 S, F.φ j y with hc
   have hv' : (fun x => v.potential x - c) ∈ solutionGrowthSpace a 1 :=
@@ -962,55 +1231,61 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   have hφS : scalarRms volume (ball 0 S) φ' ≤ (CIII + 1) * Z := by
     have h1 := hi S hXS le_rfl
     rw [div_self hS.ne', one_pow, mul_one] at h1
-    have hd : MemLp (fun x => (w.potential x - (v.potential x - c)) - φ' x) 2
+    have hd' : MemLp (fun x => (w.potential x - (v.potential x - c)) - φ' x) 2
         (volume.restrict (ball (0 : Vec d) S)) := hwS.sub (hφm S)
     have e1 : φ' = fun x => (w.potential x - (v.potential x - c)) -
         ((w.potential x - (v.potential x - c)) - φ' x) := funext fun x => by ring
-    have h2 := scalarRms_sub_le hwS hd
+    have h2 := scalarRms_sub_le hwS hd'
     rw [← e1] at h2
     linarith
-  obtain ⟨p, hp, hpb⟩ := hE.statementI φ' hφ'
-  obtain ⟨c', hc'⟩ := hdec hX0 hXS hCI hφm hp hE.small hpb
-  have hdec' : ∀ ρ : ℝ, X ≤ ρ → scalarRms volume (ball 0 ρ) (fun x => φ' x - c') ≤
-      (CI * ρ ^ (-δ) * (1 + ρ / S) + ρ / S) * (2 * Ch * ((CIII + 1) * Z)) := fun ρ hρ => by
-    have hρ0 : 0 < ρ := hX0.trans_le hρ
-    have hk : 0 ≤ CI * ρ ^ (-δ) * (1 + ρ / S) + ρ / S := by
-      have := Real.rpow_nonneg hρ0.le (-δ)
-      positivity
-    refine (hc' ρ hρ).trans (mul_le_mul_of_nonneg_left ?_ hk)
-    have h := mul_le_mul_of_nonneg_left hφS (by positivity : (0 : ℝ) ≤ 2 * Ch)
+  -- the slope of `φ'` (route step 4)
+  set ψ := HarmonicA1.ofMem hφ' with hψ
+  have hψp : ψ.potential = φ' := rfl
+  obtain ⟨b, k, hbk⟩ := F.exists_ae_eq_slope hJ hμ hd ψ
+  rw [hψp] at hbk
+  set Q : ℝ := d * 2 ^ (d + 2) * ((CIII + 1) * Z) / S with hQ
+  have hslope := F.slope_le hμ hS hRS hsmall (hφm S) b k hbk
+  have hBQ : ∑ i, |b i| ≤ Q := by
+    rw [hQ, le_div_iff₀ hS]
+    have := mul_le_mul_of_nonneg_left hφS (by positivity : (0 : ℝ) ≤ d * 2 ^ (d + 2))
     linarith
-  refine ⟨u, c' + ((⨍ y in ball 0 r, F.φ j y) - c), ?_, ?_⟩
+  have hdec' : ∀ ρ : ℝ, 0 < ρ → R₀ ≤ ρ → scalarRms volume (ball 0 ρ)
+      (fun x => φ' x - (k + ∑ i, b i * ⨍ y in ball 0 ρ, F.φ i y)) ≤
+        Q * (ρ + C₁ * ρ ^ (1 - μ)) := fun ρ hρ hRρ => by
+    refine (F.scalarRms_combination_le hμ hρ hRρ b k hbk).trans ?_
+    have h0 : 0 ≤ ρ + C₁ * ρ ^ (1 - μ) := by
+      have := Real.rpow_nonneg hρ.le (1 - μ)
+      positivity
+    exact mul_le_mul_of_nonneg_right hBQ h0
+  refine ⟨u, (k + ∑ i, b i * ⨍ y in ball 0 r, F.φ i y) + ((⨍ y in ball 0 r, F.φ j y) - c), ?_, ?_⟩
   · -- sublinearity at the scale `r`
-    have e1 : (fun x => u.potential x - (x - 0) j - (c' + ((⨍ y in ball 0 r, F.φ j y) - c))) =
-        fun x => (φ' x - c') + (F.φ j x - ⨍ y in ball 0 r, F.φ j y) := by
+    have e1 : (fun x => u.potential x - (x - 0) j - ((k + ∑ i, b i * ⨍ y in ball 0 r, F.φ i y) +
+        ((⨍ y in ball 0 r, F.φ j y) - c))) =
+        fun x => (φ' x - (k + ∑ i, b i * ⨍ y in ball 0 r, F.φ i y)) +
+          (F.φ j x - ⨍ y in ball 0 r, F.φ j y) := by
       funext x
       simp only [hu, HarmonicA1.ofMem_potential, hv, SublinearCorrectorFamily.harmonicA1_potential,
         sub_zero, dot_unitVector_left]
       ring
     rw [e1]
-    have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) r)) :=
-      isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 r)
-    have hm1 : MemLp (fun x => φ' x - c') 2 (volume.restrict (ball (0 : Vec d) r)) :=
-      (hφm r).sub (memLp_const c')
+    have hm1 : MemLp (fun x => φ' x - (k + ∑ i, b i * ⨍ y in ball 0 r, F.φ i y)) 2
+        (volume.restrict (ball (0 : Vec d) r)) := (hφm r).sub (memLp_const _)
     have hm2 : MemLp (fun x => F.φ j x - ⨍ y in ball 0 r, F.φ j y) 2
         (volume.restrict (ball (0 : Vec d) r)) := (F.memLp j r hr).1.sub (memLp_const _)
-    refine (scalarRms_add_le hm1 hm2).trans (add_le_add (hdec' r hXr) ?_)
+    refine (scalarRms_add_le hm1 hm2).trans (add_le_add (hdec' r hr hRr) ?_)
     have hs : 0 ≤ ∑ i, ∑ k, scalarRms volume (ball 0 r)
         (fun x => F.σ j x i k - ⨍ y in ball 0 r, F.σ j y i k) :=
       Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun k _ => Real.sqrt_nonneg _
     have h := F.oscillation j r hRr
     linarith
   · -- the column bound, (4.102)
-    have hX2T : X ≤ 2 * T := by linarith
-    have hD0 : 0 ≤ (CI * (2 * T) ^ (-δ) * (1 + 2 * T / S) + 2 * T / S) *
-        (2 * Ch * ((CIII + 1) * Z)) := by
-      have := Real.rpow_nonneg (by linarith : (0 : ℝ) ≤ 2 * T) (-δ)
+    have hQ0 : 0 ≤ Q := by positivity
+    have hD0 : 0 ≤ Q * (2 * T + C₁ * (2 * T) ^ (1 - μ)) := by
+      have := Real.rpow_nonneg (by linarith : (0 : ℝ) ≤ 2 * T) (1 - μ)
       positivity
     refine h45 hr h2rS hST (by unfold constant4101; positivity) (by positivity) w u
       (fun ρ hrρ h2ρ => hii ρ hrρ h2ρ) ?_
     -- the energy bound on `B_T`
-    set ψ := HarmonicA1.ofMem hφ' with hψ
     have hgrad : HasWeakGradient (ball 0 T) (fun x => (v.potential x - c) + φ' x)
         (fun x => v.grad x + ψ.grad x) :=
       hasWeakGradient_add
@@ -1037,39 +1312,15 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     have h1 := vectorRms_sub_le_421 hB0 hBt hwg hvψ
     have h2 := Lemma415Iteration.vectorRms_add_le hB0 hBt (Lemma415Energy.memLp_grad_ball' v 0 T)
       (Lemma415Energy.memLp_grad_ball' ψ 0 T)
-    have h3 := ψ.vectorRms_grad_le hΛ hT c'
-    have hψp : ψ.potential = φ' := rfl
+    have h3 := ψ.vectorRms_grad_le hΛ hT (k + ∑ i, b i * ⨍ y in ball 0 (2 * T), F.φ i y)
     rw [hψp] at h3
-    have h4 := hdec' (2 * T) hX2T
+    have h4 := hdec' (2 * T) (by linarith) (by linarith)
     have hvg : vectorRms volume (ball 0 T) v.grad ≤ C₀ := hadm
     have h5 : 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) *
-        (scalarRms volume (ball 0 (2 * T)) (fun x => φ' x - c') / T) ≤
-        64 * Real.sqrt Λ * Real.sqrt (2 ^ d) *
-          ((CI * (2 * T) ^ (-δ) * (1 + 2 * T / S) + 2 * T / S) *
-            (2 * Ch * ((CIII + 1) * Z)) / T) :=
+        (scalarRms volume (ball 0 (2 * T))
+          (fun x => φ' x - (k + ∑ i, b i * ⨍ y in ball 0 (2 * T), F.φ i y)) / T) ≤
+        64 * Real.sqrt Λ * Real.sqrt (2 ^ d) * (Q * (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T) :=
       mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h4 hT.le) (by positivity)
     linarith
-
-/-- **The frame bound of `A₁` columns sublinear at the scale `r`** (`heatGram_lower_bound` and
-`frame_of_heatGram`): if `‖u_i − x_i − c_i‖_{L̲²(B_r)} ≤ εr` with `d ε² ≤ 4^{−d}/16` and `r ≤ T`,
-then `(√m/d) ∑ |ξ_i| ≤ ‖∑ ξ_i √Φ_r ∇u_i‖`, `m = heatGramConstant d`. -/
-theorem frame_of_sublinear_columns {Λ : ℝ} {a : CoefficientField d Λ} (hd : 0 < d) {r T ε : ℝ}
-    (hr : 0 < r) (hrT : r ≤ T) (U : Fin d → HarmonicA1 a) (c : Fin d → ℝ)
-    (hsub : ∀ i, scalarRms volume (ball 0 r) (fun x => (U i).potential x - (x - 0) i - c i) ≤
-      ε * r)
-    (hε : (d : ℝ) * ε ^ 2 ≤ (1 / 4 : ℝ) ^ d / 16) (ξ : Vec d) :
-    Real.sqrt (heatGramConstant d) / d * ∑ i, |ξ i| ≤
-      ‖∑ i, ξ i • heatTuple hr.ne' ((U i).ballGrad 0 T)‖ := by
-  have hsub' : ∀ i, ∫ x in ball (0 : Vec d) r, ((U i).potential x - (x - 0) i - c i) ^ 2 ≤
-      ε ^ 2 * r ^ 2 * volume.real (ball (0 : Vec d) r) := fun i => by
-    have h := integral_sq_le_of_scalarRms_le (volume_real_ball_pos 0 hr) (hsub i)
-    calc _ ≤ volume.real (ball (0 : Vec d) r) * (ε * r) ^ 2 := h
-      _ = ε ^ 2 * r ^ 2 * volume.real (ball (0 : Vec d) r) := by ring
-  have hgram := heatGram_lower_bound (z := 0) hr hrT (fun i => (U i).potential)
-    (fun i => (U i).grad) (fun i => ((U i).local_energy r hr).1)
-    (fun i k => (U i).memLp_grad_ball k)
-    (fun i => hasWeakGradient_mono (Set.subset_univ _) (U i).weak_gradient) c hsub' hε
-  exact frame_of_heatGram hr.ne' hd (fun i => (U i).grad) (fun i k => (U i).memLp_grad_ball k)
-    (heatGramConstant_pos d).le hgram ξ
 
 end QSH
