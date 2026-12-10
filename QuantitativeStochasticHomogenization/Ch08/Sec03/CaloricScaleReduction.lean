@@ -44,7 +44,7 @@ private theorem restrict_prod_Ioo_eq_Ioc (A : Set (Vec d)) (a b : ℝ) :
   rw [Measure.volume_eq_prod, ← Measure.prod_restrict, ← Measure.prod_restrict,
     Measure.restrict_congr_set Ioo_ae_eq_Ioc]
 
-private theorem volume_prod_Ioo_eq_Ioc (A : Set (Vec d)) (a b : ℝ) :
+theorem volume_prod_Ioo_eq_Ioc (A : Set (Vec d)) (a b : ℝ) :
     volume (A ×ˢ Ioo a b) = volume (A ×ˢ Ioc a b) := by
   rw [← Measure.restrict_apply_univ, restrict_prod_Ioo_eq_Ioc, Measure.restrict_apply_univ]
 
@@ -54,38 +54,38 @@ private theorem spaceTimeMeanLpNorm_prod_Ioo {E : Type*} [NormedAddCommGroup E] 
   unfold spaceTimeMeanLpNorm
   rw [restrict_prod_Ioo_eq_Ioc, volume_prod_Ioo_eq_Ioc]
 
-private theorem scalarRms_prod_Ioo (A : Set (Vec d)) (a b : ℝ) (g : Vec d × ℝ → ℝ) :
+theorem scalarRms_prod_Ioo (A : Set (Vec d)) (a b : ℝ) (g : Vec d × ℝ → ℝ) :
     scalarRms volume (A ×ˢ Ioo a b) g = scalarRms volume (A ×ˢ Ioc a b) g := by
   unfold scalarRms
   rw [restrict_prod_Ioo_eq_Ioc]
 
-private theorem ae_restrict_prod_Ioc_ne {A : Set (Vec d)} (hA : MeasurableSet A) (a b : ℝ) :
+theorem ae_restrict_prod_Ioc_ne {A : Set (Vec d)} (hA : MeasurableSet A) (a b : ℝ) :
     ∀ᵐ z ∂((volume : Measure (Vec d × ℝ)).restrict (A ×ˢ Ioc a b)), z.2 ≠ b := by
   rw [← restrict_prod_Ioo_eq_Ioc]
   filter_upwards [ae_restrict_mem (hA.prod measurableSet_Ioo)] with z hz
   exact ne_of_lt hz.2.2
 
-private theorem scalarRms_congr_ae_prod {V : Set (Vec d × ℝ)} {f g : Vec d × ℝ → ℝ}
+theorem scalarRms_congr_ae_prod {V : Set (Vec d × ℝ)} {f g : Vec d × ℝ → ℝ}
     (h : ∀ᵐ z ∂((volume : Measure (Vec d × ℝ)).restrict V), f z = g z) :
     scalarRms volume V f = scalarRms volume V g := by
   unfold scalarRms
   congr 1
   exact average_congr (h.mono fun z hz => by simp only [hz])
 
-private theorem volume_parabolicCylinder_ne_zero {r : ℝ} (hr : 0 < r) :
+theorem volume_parabolicCylinder_ne_zero {r : ℝ} (hr : 0 < r) :
     volume (parabolicCylinder d r) ≠ 0 := by
   unfold parabolicCylinder
   rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc]
   exact mul_ne_zero (volume_ball_ne_zero' 0 hr)
     (ENNReal.ofReal_pos.2 (by have := pow_pos hr 2; linarith)).ne'
 
-private theorem volume_parabolicCylinder_ne_top (r : ℝ) : volume (parabolicCylinder d r) ≠ ⊤ := by
+theorem volume_parabolicCylinder_ne_top (r : ℝ) : volume (parabolicCylinder d r) ≠ ⊤ := by
   unfold parabolicCylinder
   rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc]
   exact ENNReal.mul_ne_top (volume_ball_ne_top' 0 r) ENNReal.ofReal_ne_top
 
 /-- The image of `B_ρ × (a, b]` under `(x, t) ↦ (r x, r² t)`. -/
-private theorem cylMap_image_ball_prod_Ioc {r : ℝ} (hr : 0 < r) (ρ a b : ℝ) :
+theorem cylMap_image_ball_prod_Ioc {r : ℝ} (hr : 0 < r) (ρ a b : ℝ) :
     cylMap 0 r 0 '' (ball (0 : Vec d) ρ ×ˢ Ioc a b) =
       ball 0 (r * ρ) ×ˢ Ioc (r ^ 2 * a) (r ^ 2 * b) := by
   have hV : r⁻¹ • ball (0 : Vec d) (r * ρ) = ball 0 ρ := by
@@ -94,7 +94,7 @@ private theorem cylMap_image_ball_prod_Ioc {r : ℝ} (hr : 0 < r) (ρ a b : ℝ)
 
 /-! ## Elementary bounds -/
 
-private theorem aestronglyMeasurable_euclideanNorm_of_coord_prod {μ : Measure (Vec d × ℝ)}
+theorem aestronglyMeasurable_euclideanNorm_of_coord_prod {μ : Measure (Vec d × ℝ)}
     {G : Vec d × ℝ → Vec d} (hG : ∀ i, AEStronglyMeasurable (fun z => G z i) μ) :
     AEStronglyMeasurable (fun z => euclideanNorm (G z)) μ := by
   unfold euclideanNorm euclideanSq dot
@@ -114,7 +114,7 @@ private theorem spaceTimeMeanLpNorm_le_of_lintegral_le {V : Set (Vec d × ℝ)} 
   exact ENNReal.rpow_le_rpow (mul_le_mul_right h _) (one_div_pos.2 hq).le
 
 /-- `L^p` membership from a finite normalized norm on a set of finite positive measure. -/
-private theorem memLp_of_spaceTimeMeanLpNorm_ne_top {E : Type*} [NormedAddCommGroup E]
+theorem memLp_of_spaceTimeMeanLpNorm_ne_top {E : Type*} [NormedAddCommGroup E]
     {V : Set (Vec d × ℝ)} (hV0 : volume V ≠ 0) (hVt : volume V ≠ ⊤) {p : ℝ≥0∞}
     {g : Vec d × ℝ → E} (h : spaceTimeMeanLpNorm V p g ≠ ⊤) : MemLp g p (volume.restrict V) := by
   have h1 : MemLp g p ((volume V)⁻¹ • volume.restrict V) := lt_top_iff_ne_top.2 h
