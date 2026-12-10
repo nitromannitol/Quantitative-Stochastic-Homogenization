@@ -4985,6 +4985,14 @@ side is $O(L^{-2})$.
   function from `propositionE1_statement` (AKM 30198-30237) by `greenBounds_of_propositionE1`, `CE(α) = max(C(α), 0)`;
   the root mean square is at most the normalized `L²` norm in `[0, ∞]`
   (`ofReal_vectorRms_le_spaceTimeMeanLpNorm_two`).
+- **Assembly of the named Green inputs** (`Ch08/Sec06/Theorem820GreenScale.lean`, plan row V4).
+  `QSH.Theorem820LipschitzScaleInput`: Theorem 8.7 at every centre and every final time above a lattice family,
+  `ParabolicLipschitzEstimateAbove a (latticeSupScale (Yl a)) CL` a.s. with `Yl(z) = O_s(C₀)`; the conclusion of the
+  translation of `theorem_8_7_statement` by stationarity (plan row V2), named here in that form.
+  `QSH.theorem820GreenScaleInputs_of_lipschitzScale_E1`: `Theorem820GreenScaleInputs` from it at the exponent
+  `((σ + d)/2 + d)/2` and `propositionE1_statement`; (E.8) holds for every coefficient field, so the lattice family is
+  that of Theorem 8.7 alone. `QSH.theorem_8_20_of_lipschitzScale_E1`: Theorem 8.20 from Lemmas 8.22, 8.25,
+  Proposition E.1, `Theorem820LipschitzScaleInput` and (8.71).
 
 ## Section 3.3: (3.42) and (3.76) for every k (`Ch03/Sec03/Theorem38DimensionInduction.lean`)
 
