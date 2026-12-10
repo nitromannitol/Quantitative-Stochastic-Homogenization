@@ -25,7 +25,11 @@ Second part (step 3 of the setup, for `B_k`):
 * `Q = P̄ − ∑_j m_j ∂_jP̄` (9.57) and `B_k = ∂_{x_k}Q` are combinations
   (`firstMomentHeatKernel_eq_combFun`, `kernelCoeffB_eq_combFun`);
 * `kernelCoeffB_regularity`: the fields `contDiff` and `continuousOn` of the two-scale class for
-  `B_k`, from the differentiability of `t ↦ m(t, y)` (the first conjunct of Lemma 9.14).
+  `B_k`, from the differentiability of `t ↦ m(t, y)` (the first conjunct of Lemma 9.14);
+* `kernelCoeffBTime`, `hasDerivAt_kernelCoeffB`: the time derivative `B′_k` at positive times;
+* `clampTime` (the time clamped to `[t₀, t₁]`) and `measurable_kernelCoeffB_clamp`: `B_k` and `B′_k`
+  at clamped times are jointly measurable on `ℝ × ℝ^d` (the class and `isTwoScaleCoefficients_combo`
+  ask for global measurability; `P̄` itself is not continuous across `t = 0`).
 -/
 
 open MeasureTheory Set Filter
@@ -289,6 +293,112 @@ theorem kernelCoeffB_regularity (A : Mat d) {G : ℝ → Vec d → Vec d → ℝ
   · refine (continuousOn_gradient_combFun hH ht₀ hc y).congr fun p hp => ?_
     dsimp only
     rw [heq p.1 (lt_of_lt_of_le ht₀ hp.1.1)]
+
+/-! ## The time derivative `B′_k` -/
+
+/-- The time derivatives `-∂ₜm_j(t, y)` of the coefficients of `Q`. -/
+def qCoeffTime (G : ℝ → Vec d → Vec d → ℝ) (y : Vec d) : Option (Fin d) → ℝ → ℝ
+  | none => fun _ => 0
+  | some j => fun t => -deriv (fun τ => greenFirstMoment G τ y) t j
+
+theorem hasDerivAt_qCoeff {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d}
+    (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)
+    {t : ℝ} (ht : 0 < t) (l : Option (Fin d)) :
+    HasDerivAt (qCoeff G y l) (qCoeffTime G y l t) t := by
+  cases l with
+  | none => exact hasDerivAt_const t (1 : ℝ)
+  | some j => exact (hasDerivAt_pi.1 (hm t ht).hasDerivAt j).neg
+
+/-- **The time derivative `B′_k = ∂ₜ∂_{x_k}Q`** (a combination). -/
+def kernelCoeffBTime (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (y : Vec d) (k : Fin d)
+    (t : ℝ) (z : Vec d) : ℝ :=
+  combFun (Sum.elim (qCoeffTime G y) (qCoeff G y))
+    (Sum.elim (fun l => sliceD k (qFun A l)) fun l => sliceT (sliceD k (qFun A l))) y t z
+
+/-- **`B_k` is differentiable in time at positive times**, with derivative `B′_k`. -/
+theorem hasDerivAt_kernelCoeffB (A : Mat d) {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d}
+    (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)
+    (k : Fin d) {t : ℝ} (ht : 0 < t) (z : Vec d) :
+    HasDerivAt (fun r => kernelCoeffB A G y k r z) (kernelCoeffBTime A G y k t z) t := by
+  have hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (sliceD k (qFun A l)) (Ioi (0 : ℝ) ×ˢ univ) :=
+    fun l => contDiffOn_sliceD (contDiffOn_qFun A l) k
+  refine (hasDerivAt_combFun_time hH ht (fun l => hasDerivAt_qCoeff hm ht l) y
+    z).congr_of_eventuallyEq ?_
+  filter_upwards [Ioi_mem_nhds ht] with r hr
+  exact kernelCoeffB_eq_combFun A G y k hr z
+
+/-! ## Clamped times, for the joint measurability on all of `ℝ × ℝ^d` -/
+
+/-- The time `t` clamped to `[t₀, t₁]`. -/
+def clampTime (t₀ t₁ t : ℝ) : ℝ := max t₀ (min t t₁)
+
+theorem continuous_clampTime (t₀ t₁ : ℝ) : Continuous (clampTime t₀ t₁) :=
+  continuous_const.max (continuous_id.min continuous_const)
+
+theorem clampTime_mem {t₀ t₁ : ℝ} (h : t₀ ≤ t₁) (t : ℝ) : clampTime t₀ t₁ t ∈ Icc t₀ t₁ :=
+  ⟨le_max_left _ _, max_le h (min_le_right _ _)⟩
+
+theorem clampTime_of_mem {t₀ t₁ t : ℝ} (ht : t ∈ Icc t₀ t₁) : clampTime t₀ t₁ t = t := by
+  rw [clampTime, min_eq_left ht.2, max_eq_right ht.1]
+
+theorem clampTime_eventuallyEq {t₀ t₁ t : ℝ} (ht : t ∈ Ioo t₀ t₁) :
+    clampTime t₀ t₁ =ᶠ[𝓝 t] id := by
+  filter_upwards [Ioo_mem_nhds ht.1 ht.2] with r hr
+  exact clampTime_of_mem (Ioo_subset_Icc_self hr)
+
+/-- **A combination at clamped times is jointly measurable** on `ℝ × ℝ^d`. -/
+theorem measurable_combFun_clamp {c : ι → ℝ → ℝ} {H : ι → ℝ × Vec d → ℝ}
+    (hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (H l) (Ioi (0 : ℝ) ×ˢ univ)) {t₀ t₁ : ℝ} (ht₀ : 0 < t₀)
+    (h01 : t₀ ≤ t₁) (hc : ∀ l, Measurable fun t => c l (clampTime t₀ t₁ t)) (y : Vec d) :
+    Measurable (fun p : ℝ × Vec d => combFun c H y (clampTime t₀ t₁ p.1) p.2) := by
+  show Measurable fun p : ℝ × Vec d =>
+    ∑ l, c l (clampTime t₀ t₁ p.1) * H l (clampTime t₀ t₁ p.1, p.2 - y)
+  refine Finset.measurable_sum _ fun l _ => ((hc l).comp measurable_fst).mul ?_
+  have hcont : Continuous fun p : ℝ × Vec d => H l (clampTime t₀ t₁ p.1, p.2 - y) :=
+    (hH l).continuousOn.comp_continuous
+      (((continuous_clampTime t₀ t₁).comp continuous_fst).prodMk
+        (continuous_snd.sub continuous_const))
+      fun p => ⟨lt_of_lt_of_le ht₀ (clampTime_mem h01 p.1).1, mem_univ _⟩
+  exact hcont.measurable
+
+theorem measurable_qCoeff_clamp {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d}
+    (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)
+    {t₀ t₁ : ℝ} (ht₀ : 0 < t₀) (h01 : t₀ ≤ t₁) (l : Option (Fin d)) :
+    Measurable fun t => qCoeff G y l (clampTime t₀ t₁ t) :=
+  ((continuousOn_qCoeff hm ht₀ l).comp_continuous (continuous_clampTime t₀ t₁)
+    (clampTime_mem h01)).measurable
+
+theorem measurable_qCoeffTime_clamp (G : ℝ → Vec d → Vec d → ℝ) (y : Vec d) (t₀ t₁ : ℝ)
+    (l : Option (Fin d)) : Measurable fun t => qCoeffTime G y l (clampTime t₀ t₁ t) := by
+  cases l with
+  | none => exact measurable_const
+  | some j =>
+    have h1 : Measurable (deriv fun τ => greenFirstMoment G τ y) := measurable_deriv _
+    exact ((measurable_pi_iff.1 h1 j).comp (continuous_clampTime t₀ t₁).measurable).neg
+
+theorem contDiffOn_kernelCoeffBTime_fun (A : Mat d) (k : Fin d) :
+    ∀ l, ContDiffOn ℝ (⊤ : ℕ∞)
+      (Sum.elim (fun l => sliceD k (qFun A l)) (fun l => sliceT (sliceD k (qFun A l))) l)
+      (Ioi (0 : ℝ) ×ˢ univ)
+  | Sum.inl l => contDiffOn_sliceD (contDiffOn_qFun A l) k
+  | Sum.inr l => contDiffOn_sliceT (contDiffOn_sliceD (contDiffOn_qFun A l) k)
+
+/-- **`B_k` and `B′_k` at clamped times are jointly measurable.** -/
+theorem measurable_kernelCoeffB_clamp (A : Mat d) {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d}
+    (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)
+    {t₀ t₁ : ℝ} (ht₀ : 0 < t₀) (h01 : t₀ ≤ t₁) (k : Fin d) :
+    Measurable (fun p : ℝ × Vec d => kernelCoeffB A G y k (clampTime t₀ t₁ p.1) p.2) ∧
+      Measurable (fun p : ℝ × Vec d => kernelCoeffBTime A G y k (clampTime t₀ t₁ p.1) p.2) := by
+  refine ⟨?_, ?_⟩
+  · have h := measurable_combFun_clamp (fun l => contDiffOn_sliceD (contDiffOn_qFun A l) k) ht₀
+      h01 (measurable_qCoeff_clamp hm ht₀ h01) y
+    convert h using 1
+    funext p
+    exact kernelCoeffB_eq_combFun A G y k (lt_of_lt_of_le ht₀ (clampTime_mem h01 p.1).1) p.2
+  · refine measurable_combFun_clamp (contDiffOn_kernelCoeffBTime_fun A k) ht₀ h01 ?_ y
+    rintro (l | l)
+    · exact measurable_qCoeffTime_clamp G y t₀ t₁ l
+    · exact measurable_qCoeff_clamp hm ht₀ h01 l
 
 end Lemma919
 

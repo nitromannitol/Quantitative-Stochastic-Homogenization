@@ -5025,7 +5025,9 @@ side is $O(L^{-2})$.
 - `Ch09/Sec02/Lemma919Kernel.lean` (second part): `Q = P̄ − m · ∇P̄` (9.57) and `B_k = ∂_{x_k}Q` (9.59) as
   combinations `∑_l c_l(t) H_l(t, z − y)` of space-time `C^∞` functions (`firstMomentHeatKernel_eq_combFun`,
   `kernelCoeffB_eq_combFun`); the regularity fields of the two-scale class for `B_k` on `[t₀, t₁]`, `t₀ > 0`
-  (`kernelCoeffB_regularity`), from the differentiability of `t ↦ m(t, y)` in Lemma 9.14 (AKM.txt 23129–23144).
+  (`kernelCoeffB_regularity`), from the differentiability of `t ↦ m(t, y)` in Lemma 9.14 (AKM.txt 23129–23144);
+  its time derivative `B′_k` (`hasDerivAt_kernelCoeffB`); joint measurability of `B_k`, `B′_k` at times clamped to
+  `[t₀, t₁]` (`clampTime`, `measurable_kernelCoeffB_clamp`). Library facts for the class of b20.
 - Still to come: `K` in the two-scale class (time derivatives of `m`, `P̄` and the heat averages of `φ_{e_k}`), (9.84)
   for `K̃` and `K`, (9.85), the representative transfer, and Step 1 below the scale (draft `greenConvolution_below_statement`,
   card c95c).
