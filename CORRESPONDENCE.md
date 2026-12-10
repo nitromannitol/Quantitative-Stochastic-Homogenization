@@ -3755,22 +3755,40 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **The case `k = 0` above a random scale** (`Ch08/Sec04/Theorem812Inputs.lean`, `parabolicBase_of_theorem_8_7`). As
   printed (6015-6027, Theorem 8.7 in place of Theorem 3.3): (8.24) above `X_s` (`theorem_8_7_statement`, a hypothesis) is
   `ParabolicLipschitzEstimateFrom a (X_s a) C`, and `caloric_base_zero_above` (N8) at `r₀ = X_s a` gives `(i)_0`, `(ii)_0`
-  and `(iii')_0`. Not yet audited.
+  and `(iii')_0`. Route audit ra196: PASS.
 - **The parabolic (3.50) above a random scale** (`Ch08/Sec04/Theorem812Inputs.lean`,
   `parabolicEquation350_of_caloric_approximation`, `caloricApproximationHyp_of_approximation`). As printed (6033-6041,
   "Proposition 3.2 and Lemma 3.6 yield"), with cylinders: the caloric approximation
   (`section_8_3_caloric_approximation_statement`, the parabolic Proposition 3.2, a hypothesis) gives (8.34) for
   `v ∈ A(Q_r)` on `[X_s, r]` (the restriction of `v` to `B_{r'} × (−r'², 0)` is a weak solution), and Lemma 8.11
   (`lemma_8_11_unconditional`, `α := δ`, in place of Lemma 3.6) gives (3.50) for `δ ≤ ½ ∧ α₀(d − s)`, with
-  `‖v − (v)_{Q_r}‖ ≤ ‖v‖`. Not yet audited.
+  `‖v − (v)_{Q_r}‖ ≤ ‖v‖`. Route audit ra196: PASS.
 - **The parabolic (3.52) above a random scale** (`Ch08/Sec04/Theorem812Equation352.lean`,
   `parabolicEquation352_of_scale_reduction`). As printed (6054-6064, "by Theorem 2.18, after appropriate rescaling"), with
   cylinders: Theorem 8.3 (`theorem_8_3_random_statement`, a hypothesis) with `δ = 1`, `U = B_{1/2}`, `I = (−1/4, 0)`,
   `σ = (s + d)/2`, `ε = (2R)⁻¹`; the heterogeneous solution with data `f = q((2R)·, (2R)²·)` (the printed "solution of the
   Dirichlet problem", existence `cauchy_dirichlet_existence_field_statement`, a missing-tool hypothesis) and the homogenized
   solution `f` itself. Filled gap: the random scale `X_σ^{1/s} ∨ 2` and the exponent `γ = (β ∧ 1)(d − s)/2`, as in the
-  caloric approximation. The deterministic rescaling (`caloric_352_scale_reduction_statement`) is not yet proved.
-  Not yet audited.
+  caloric approximation. Route audit ra196: PASS.
+- **The rescaling of (3.52)** (`Ch08/Sec04/Equation352Rescaling.lean`, `caloric_352_scale_reduction`). Filled gap ("after
+  appropriate rescaling", 6062-6064): for `q ∈ Ā_k` the data `f = q((2R)·, (2R)²·)` on `B_{1/2} × (−1/4, 0)` is `−g`,
+  `g = −q((2R)·, (2R)²·) ∈ Ā_k`, a weak solution of `∂ₜf = ∇·(A∇f)` (row T3); its `W̲^{1,3}_par` norm is bounded by the
+  parabolic (3.7) at the scale `1` (`caloricPoly_pointwise_bound`) and `‖q‖_{L̲²(Q_{2R})} ≤ 2^k C₂₇ ‖q‖_{L̲²(Q_R)}` ((3.27) and
+  the homogeneity of the parts, `caloricPoly_scalarRms_two_mul_le`); a solution with the field `a(2R·)` is extended to the
+  top time and dilated back to `A(Q_R)` with the same normalized `L²` distance. Not yet audited.
+- **Existence for the Cauchy–Dirichlet problem with a coefficient field** (`Ch08/Sec04/Equation352Rescaling.lean`,
+  `cauchy_dirichlet_existence_field_of_zero_source`). Filled gap (the print takes "the solution of the Dirichlet problem"
+  as given, 6058-6062): `u = f + w`, `w ∈ H¹_par,⊔` the solution with source `a(R·)∇f − G` of the zero-data problem
+  `cauchy_dirichlet_zero_source_field_statement` (missing-tool hypothesis, accepted by the lead 10 Dec 13:13Z; discharged at
+  landing by team C's `exists_domain_parH1_solution_source` and T7's `isParabolicDirichletZero_of_icc`). The constant-matrix
+  `cauchy_dirichlet_existence_statement` is its case `a = A`, `R = 1` (`cauchy_dirichlet_existence_of_field`,
+  `Ch08/Sec04/Theorem812Assembly.lean`). Not yet audited.
+- **Theorem 8.12 for every `k`, per-`k` form** (`Ch08/Sec04/Theorem812Assembly.lean`, `theorem_8_12_per_k_conditional`):
+  `theorem_8_12_per_k` with its inputs discharged (`parabolicBase_of_theorem_8_7`, `parabolicEquation350_of_caloric_approximation`
+  with `section_8_3_caloric_approximation_of`, `parabolicEquation352_of_theorem_8_3`, `caloricImplication346_holds`).
+  Conditional on `theorem_8_7_statement`, `theorem_8_3_random_statement`, `interior_parabolic_meyers_statement` (proved on
+  the T8 branch, commit 8299b6bf, not yet merged here) and `cauchy_dirichlet_zero_source_field_statement`. The printed
+  form `theorem_8_12_statement` (one scale for every `k`) stays open, as for Theorem 3.8. Not yet audited.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
