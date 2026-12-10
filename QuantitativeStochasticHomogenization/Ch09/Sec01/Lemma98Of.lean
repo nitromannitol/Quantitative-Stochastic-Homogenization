@@ -594,6 +594,147 @@ theorem slicePairing_sub_eq_of_isParabolicSolution (a : CoefficientField d Λ) (
   exact PDE.ContinuousOn.increment_eq_intervalIntegral_of_hasWeakDerivOnIoo h01 hFcont hFL2 hGL2
     hweak ht ht'
 
+
+/-- The flux pairing `τ ↦ ∫ u ∂ₜΦ - a∇u · ∇Φ` of `slicePairing_sub_eq_of_isParabolicSolution`
+is integrable on `[t₀, t₁]`. -/
+theorem integrableOn_slicePairing_flux (a : CoefficientField d Λ) (hΛ : 0 ≤ Λ) {R t₀ t₁ : ℝ}
+    (u : PDE.ParH1Function (ball (0 : Vec d) R) (Icc t₀ t₁))
+    {M : ℝ} (hM : ∀ z ∈ ball (0 : Vec d) R ×ˢ Icc t₀ t₁, |u.toFun z| ≤ M)
+    {Φ : Vec d × ℝ → ℝ} (hΦ : ContDiff ℝ 1 Φ) {K : Set (Vec d)} (hK : IsCompact K)
+    (hKU : K ⊆ ball (0 : Vec d) R) (hΦK : ∀ z : Vec d × ℝ, z.1 ∉ K → Φ z = 0) :
+    IntegrableOn (fun τ => ∫ x, pairingIntegrand a u.toFun u.grad Φ (x, τ)) (Icc t₀ t₁) := by
+  have hUm : MeasurableSet (ball (0 : Vec d) R) := (isOpen_ball _ _).measurableSet
+  have hUfin : volume (ball (0 : Vec d) R) < ⊤ := (volume_ball_ne_top' 0 R).lt_top
+  have hprod : volume.restrict (ball (0 : Vec d) R ×ˢ Icc t₀ t₁) =
+      (volume.restrict (ball (0 : Vec d) R)).prod (volume.restrict (Icc t₀ t₁)) := by
+    rw [Measure.volume_eq_prod, Measure.prod_restrict]
+  have : IsFiniteMeasure (volume.restrict (Icc t₀ t₁)) :=
+    isFiniteMeasure_restrict.2 measure_Icc_lt_top.ne
+  obtain ⟨c₁, c₂, hc₁, hc₂, hle⟩ := exists_abs_pairingIntegrand_le a hΛ u.grad hM hΦ hK hΦK
+  have hmeas := aestronglyMeasurable_pairingIntegrand a (ball (0 : Vec d) R ×ˢ Icc t₀ t₁)
+    u.memL2.aestronglyMeasurable (fun i => (u.gradMemL2 i).aestronglyMeasurable) hΦ
+  have hGL2' := memLp_two_setIntegral_slice hUm measurableSet_Icc hUfin measure_Icc_lt_top
+    (by rw [← hprod]; exact hmeas) (fun i => by rw [← hprod]; exact u.gradMemL2 i) hc₁ hc₂ hle
+  have hGL2 : MemLp (fun τ => ∫ x, pairingIntegrand a u.toFun u.grad Φ (x, τ)) 2
+      (volume.restrict (Icc t₀ t₁)) :=
+    MemLp.ae_eq (Eventually.of_forall fun τ =>
+      setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx =>
+        pairingIntegrand_eq_zero a _ _ hK.isClosed hΦK (fun hk => hx (hKU hk))) hGL2'
+  exact hGL2.integrable one_le_two
+
 end LocalPairing
+
+section GaussianWeight
+
+private theorem integral_exp_gaussian' (x : Vec d) {β t : ℝ} (hβ : 0 < β) (ht : 0 < t) :
+    ∫ y, Real.exp (-β * euclideanSq (x - y) / (4 * t)) =
+      (4 * Real.pi * (t / β)) ^ ((d : ℝ) / 2) := by
+  set s := t / β with hs
+  have hs0 : 0 < s := by positivity
+  have hc : 0 < 4 * Real.pi * s := by positivity
+  have hpt : ∀ y : Vec d, Real.exp (-β * euclideanSq (x - y) / (4 * t)) =
+      (4 * Real.pi * s) ^ ((d : ℝ) / 2) * euclideanHeatKernel s (x - y) := by
+    intro y
+    unfold euclideanHeatKernel
+    rw [← mul_assoc, show -(d : ℝ) / 2 = -((d : ℝ) / 2) by ring, Real.rpow_neg hc.le,
+      mul_inv_cancel₀ (Real.rpow_pos_of_pos hc _).ne', one_mul]
+    congr 1
+    rw [hs]
+    field_simp
+  simp_rw [hpt]
+  rw [integral_const_mul, integral_sub_left_eq_self (fun z => euclideanHeatKernel s z) volume x,
+    integral_euclideanHeatKernel hs0, mul_one]
+
+private theorem integrable_exp_gaussian' (x : Vec d) {β t : ℝ} (hβ : 0 < β) (ht : 0 < t) :
+    Integrable fun y => Real.exp (-β * euclideanSq (x - y) / (4 * t)) := by
+  refine Integrable.of_integral_ne_zero ?_
+  rw [integral_exp_gaussian' x hβ ht]
+  exact (Real.rpow_pos_of_pos (by positivity) _).ne'
+
+/-- The Gaussian weight `y ↦ exp(-β|x - y|²/(4t))` is integrable. -/
+theorem integrable_gaussian_weight (x : Vec d) {β t : ℝ} (hβ : 0 < β) (ht : 0 < t) :
+    Integrable fun y : Vec d => Real.exp (-β * euclideanSq (x - y) / (4 * t)) :=
+  integrable_exp_gaussian' x hβ ht
+
+theorem euclideanSq_add_le_two_mul (a b : Vec d) :
+    euclideanSq (a + b) ≤ 2 * euclideanSq a + 2 * euclideanSq b := by
+  unfold euclideanSq dot
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun i _ => ?_
+  simp only [Pi.add_apply]
+  nlinarith [sq_nonneg (a i - b i)]
+
+/-- The Gaussian weight on a ball `B_ρ(y)` is at most `e^{βρ²/4t}` times the Gaussian of half the
+rate at the centre. -/
+theorem exp_gaussian_le_of_mem_ball (x : Vec d) {y y' : Vec d} {ρ : ℝ} (hy' : y' ∈ ball y ρ)
+    {β t : ℝ} (hβ : 0 < β) (ht : 0 < t) :
+    Real.exp (-β * euclideanSq (x - y') / (4 * t)) ≤
+      Real.exp (β * ρ ^ 2 / (4 * t)) * Real.exp (-(β / 2) * euclideanSq (x - y) / (4 * t)) := by
+  rw [← Real.exp_add]
+  refine Real.exp_le_exp.2 ?_
+  have h1 := euclideanSq_add_le_two_mul (x - y') (y' - y)
+  rw [show x - y' + (y' - y) = x - y by abel] at h1
+  have hn : euclideanNorm (y' - y) < ρ := hy'
+  have h2 : euclideanSq (y' - y) ≤ ρ ^ 2 := by
+    have h0 : 0 ≤ euclideanSq (y' - y) := euclideanSq_nonneg' _
+    have hsq := Real.sq_sqrt h0
+    have hn0 : 0 ≤ euclideanNorm (y' - y) := Real.sqrt_nonneg _
+    unfold euclideanNorm at hn hn0
+    nlinarith
+  rw [← add_div, div_le_div_iff_of_pos_right (by positivity)]
+  nlinarith [mul_le_mul_of_nonneg_left h1 hβ.le, mul_le_mul_of_nonneg_left h2 hβ.le]
+
+/-- **Gaussian-weighted `L¹` bound from local `L²` bounds**: if `∫_{B_ρ(y)} f² ≤ M` for every `y`,
+then `|B_ρ| ∫ f e^{-β|x-y|²/4t} dy ≤ |B_ρ|^{1/2} M^{1/2} e^{βρ²/4t} (8πt/β)^{d/2}`. -/
+theorem lintegral_mul_gaussian_le_of_ball {f : Vec d → ℝ≥0∞} (hf : Measurable f) {ρ : ℝ}
+    (hρ : 0 < ρ) {M : ℝ≥0∞} (hM : ∀ y, ∫⁻ y' in ball y ρ, f y' ^ (2 : ℝ) ≤ M) (x : Vec d)
+    {β t : ℝ} (hβ : 0 < β) (ht : 0 < t) :
+    volume (ball (0 : Vec d) ρ) *
+        ∫⁻ y, f y * ENNReal.ofReal (Real.exp (-β * euclideanSq (x - y) / (4 * t))) ≤
+      volume (ball (0 : Vec d) ρ) ^ (1 / 2 : ℝ) * (M ^ (1 / 2 : ℝ) *
+        ENNReal.ofReal (Real.exp (β * ρ ^ 2 / (4 * t)) *
+          (4 * Real.pi * (t / (β / 2))) ^ ((d : ℝ) / 2))) := by
+  have hWc : Continuous fun y : Vec d => Real.exp (-β * euclideanSq (x - y) / (4 * t)) := by
+    unfold euclideanSq dot
+    fun_prop
+  have hcc : Continuous fun y : Vec d => Real.exp (β * ρ ^ 2 / (4 * t)) *
+      Real.exp (-(β / 2) * euclideanSq (x - y) / (4 * t)) := by
+    unfold euclideanSq dot
+    fun_prop
+  have hcint : Integrable fun y : Vec d => Real.exp (β * ρ ^ 2 / (4 * t)) *
+      Real.exp (-(β / 2) * euclideanSq (x - y) / (4 * t)) :=
+    (integrable_exp_gaussian' x (half_pos hβ) ht).const_mul _
+  have hball := lintegral_le_of_ball_L2
+    (fun y => f y * ENNReal.ofReal (Real.exp (-β * euclideanSq (x - y) / (4 * t))))
+    (hf.mul (ENNReal.measurable_ofReal.comp hWc.measurable)) hρ
+    (A := fun y => M ^ (1 / 2 : ℝ) * ENNReal.ofReal (Real.exp (β * ρ ^ 2 / (4 * t)) *
+      Real.exp (-(β / 2) * euclideanSq (x - y) / (4 * t)))) ?_
+  · refine hball.trans_eq ?_
+    rw [lintegral_const_mul _ hcc.measurable.ennreal_ofReal,
+      ← ofReal_integral_eq_lintegral_ofReal hcint
+        (Eventually.of_forall fun y => mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le),
+      integral_const_mul, integral_exp_gaussian' x (half_pos hβ) ht]
+  · intro y
+    set c := ENNReal.ofReal (Real.exp (β * ρ ^ 2 / (4 * t)) *
+      Real.exp (-(β / 2) * euclideanSq (x - y) / (4 * t))) with hc
+    have hle : ∫⁻ y' in ball y ρ,
+        (f y' * ENNReal.ofReal (Real.exp (-β * euclideanSq (x - y') / (4 * t)))) ^ (2 : ℝ) ≤
+        ∫⁻ y' in ball y ρ, f y' ^ (2 : ℝ) * c ^ (2 : ℝ) := by
+      refine setLIntegral_mono' (isOpen_ball y ρ).measurableSet fun y' hy' => ?_
+      rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
+      refine mul_le_mul_of_nonneg_left (ENNReal.rpow_le_rpow ?_ (by norm_num)) bot_le
+      exact ENNReal.ofReal_le_ofReal (exp_gaussian_le_of_mem_ball x hy' hβ ht)
+    rw [lintegral_mul_const _ (hf.pow_const 2)] at hle
+    calc (∫⁻ y' in ball y ρ,
+          (f y' * ENNReal.ofReal (Real.exp (-β * euclideanSq (x - y') / (4 * t)))) ^ (2 : ℝ)) ^
+            (1 / 2 : ℝ)
+        ≤ (M * c ^ (2 : ℝ)) ^ (1 / 2 : ℝ) :=
+          ENNReal.rpow_le_rpow (hle.trans (mul_le_mul_of_nonneg_right (hM y) bot_le))
+            (by norm_num)
+      _ = M ^ (1 / 2 : ℝ) * c := by
+          rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ← ENNReal.rpow_mul]
+          norm_num
+
+end GaussianWeight
 
 end QSH
