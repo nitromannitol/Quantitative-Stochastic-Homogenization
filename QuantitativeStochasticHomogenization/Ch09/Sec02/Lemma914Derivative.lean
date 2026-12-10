@@ -60,7 +60,7 @@ theorem measurable_mollifiedPartial_family
     (hG : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
       G p.1 p.2.1 p.2.2.1 p.2.2.2)) (n : ℕ) (i : Fin d) :
     Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
-      mollifiedPartial (G p.1) n i (p.2.1, p.2.2.1, p.2.2.2)) := by
+      GreenGradientVersion.mollifiedPartial (G p.1) n i (p.2.1, p.2.2.1, p.2.2.2)) := by
   have hm : Measurable (fun q : (CoefficientField d Λ × ℝ × Vec d × Vec d) × Vec d =>
       greenPos (G q.1.1) q.1.2.1 q.1.2.2.1 q.2 *
         fderiv ℝ (mollifier n) (q.1.2.2.2 - q.2) (unitVector i)) :=
@@ -79,7 +79,7 @@ theorem measurable_gradYVersion_family
   refine measurable_pi_iff.2 fun i => ?_
   exact (StronglyMeasurable.limUnder (l := atTop)
     (f := fun n (p : CoefficientField d Λ × ℝ × Vec d × Vec d) =>
-      mollifiedPartial (G p.1) n i (p.2.1, p.2.2.1, p.2.2.2))
+      GreenGradientVersion.mollifiedPartial (G p.1) n i (p.2.1, p.2.2.1, p.2.2.2))
     fun n => (measurable_mollifiedPartial_family hG n i).stronglyMeasurable).measurable
 
 end Family
@@ -197,6 +197,7 @@ theorem isSemigroupDecayData_moment (hΛ : 0 < Λ) {P : Measure (CoefficientFiel
     (gradYVersion_ae_eq (hD.family.sliceGradY a) ht x).symm
   sliceGradX := hD.family.sliceGradX
   measurable_gradY := measurable_gradYVersion_family hD.family.measurable_green
+  measurable_green := hD.family.measurable_green
 
 /-! ## (9.67): `∂ₜm·e_k` is the solution with the datum `a e_k` -/
 
