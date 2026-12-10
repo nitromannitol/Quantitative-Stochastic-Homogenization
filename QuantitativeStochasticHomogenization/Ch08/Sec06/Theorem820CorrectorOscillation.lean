@@ -19,7 +19,9 @@ proves (3.95) by the De Giorgi–Nash estimate (3.2) for `w(x) = e·x + φ_e(x)`
   Filled gap: the interpolation (3.96), which the book leaves as Exercise 3.20, in the form needed:
   if `|f(z)| = M` and `f` oscillates by at most `D` on `B_ρ(z)`, then
   `(M - D)²|B_ρ| ⩽ ∫_{B_{4r}} f²`; with `ρ = r^{1-γ'}`, `γ' = θ/(β + d)`, both terms are
-  `C r^{1-γθ}`.
+  `C r^{1-γθ}`. The exponent `γ = β/(β + d)` is smaller than the `2β/(2β + d)` that (3.96) gives
+  with the optimal radius, because of this choice of `ρ`; the book's "after shrinking the
+  exponent" covers it.
 * `theorem820NamedScaleInputs_of_green`: the named input `Theorem820NamedScaleInputs` from
   `Theorem820GreenScaleInputs` ((8.52) and (E.8) only): (3.85) at every centre above the lattice
   scale is `exists_lattice_correctorL2Above`, (3.94) follows by the lemma above, and the lattice
@@ -39,12 +41,13 @@ namespace QSH
 
 variable {d : ℕ}
 
-theorem dot_unitVector_t820 (k : Fin d) (v : Vec d) : dot (unitVector k) v = v k := by
+/-- `e_k · v = v_k`. -/
+private theorem dot_unitVector_t820 (k : Fin d) (v : Vec d) : dot (unitVector k) v = v k := by
   simp [dot, unitVector, Pi.single_apply]
 
 /-- `‖f - c‖_{L̲²(B_R(y))} ⩽ M` gives `∫_{B_R(y)} (f - c)² ⩽ M² |B_R|`. -/
-theorem setIntegral_le_of_scalarRms_sub_le {f : Vec d → ℝ} {y : Vec d} {R c M : ℝ} (hR : 0 < R)
-    (hM : scalarRms volume (ball y R) (fun x => f x - c) ≤ M) :
+private theorem setIntegral_le_of_scalarRms_sub_le {f : Vec d → ℝ} {y : Vec d} {R c M : ℝ}
+    (hR : 0 < R) (hM : scalarRms volume (ball y R) (fun x => f x - c) ≤ M) :
     ∫ x in ball y R, (f x - c) ^ 2 ≤ M ^ 2 * volume.real (ball y R) := by
   have hV := volume_real_ball_pos y hR
   have hM' : Real.sqrt (⨍ x in ball y R, (f x - c) ^ 2) ≤ M := hM
@@ -58,7 +61,8 @@ theorem setIntegral_le_of_scalarRms_sub_le {f : Vec d → ℝ} {y : Vec d} {R c 
 
 /-! ## Remark 3.19: the pieces -/
 
-theorem memLp_ball_of_ball_zero_t820 {f : Vec d → ℝ} {g : Vec d → Vec d}
+/-- Local `L²` on the balls `B_R(0)` gives `L²` on every ball `B_ρ(y)`. -/
+private theorem memLp_ball_of_ball_zero_t820 {f : Vec d → ℝ} {g : Vec d → Vec d}
     (h : ∀ R : ℝ, 0 < R → MemLp f 2 (volume.restrict (ball 0 R)) ∧
       MemLp g 2 (volume.restrict (ball 0 R))) (y : Vec d) (ρ : ℝ) :
     MemLp f 2 (volume.restrict (ball y ρ)) ∧ MemLp g 2 (volume.restrict (ball y ρ)) := by
@@ -70,7 +74,7 @@ theorem memLp_ball_of_ball_zero_t820 {f : Vec d → ℝ} {g : Vec d → Vec d}
     h1.2.mono_measure (Measure.restrict_mono hsub le_rfl)⟩
 
 /-- `x ↦ (x - y)_k + f(x) - c` has the weak gradient `e_k + ∇f`. -/
-theorem hasWeakGradient_affine_sub_t820 {f : Vec d → ℝ} {g : Vec d → Vec d} (k : Fin d)
+private theorem hasWeakGradient_affine_sub_t820 {f : Vec d → ℝ} {g : Vec d → Vec d} (k : Fin d)
     (y : Vec d) (c : ℝ) (h : HasWeakGradient univ f g) :
     HasWeakGradient univ (fun x => (x - y) k + (f x - c)) (fun x => unitVector k + g x) := by
   have h2 := (hasWeakGradient_add (hasWeakGradient_dot (unitVector k)) h).sub_const (y k + c)
@@ -82,7 +86,8 @@ theorem hasWeakGradient_affine_sub_t820 {f : Vec d → ℝ} {g : Vec d → Vec d
   rw [e1]
   exact h2
 
-theorem memLp_affine_sub_t820 {f : Vec d → ℝ} {y : Vec d} (k : Fin d) {R c : ℝ}
+/-- `x ↦ (x - y)_k + f(x) - c` is in `L²(B_R(y))` if `f` is. -/
+private theorem memLp_affine_sub_t820 {f : Vec d → ℝ} {y : Vec d} (k : Fin d) {R c : ℝ}
     (hf : MemLp f 2 (volume.restrict (ball y R))) :
     MemLp (fun x => (x - y) k + (f x - c)) 2 (volume.restrict (ball y R)) := by
   have hfin : IsFiniteMeasure (volume.restrict (ball y R)) :=
@@ -101,7 +106,7 @@ theorem memLp_affine_sub_t820 {f : Vec d → ℝ} {y : Vec d} (k : Fin d) {R c :
 /-- The `L̲²` norm of `(x - y)_k + f - c` on `B_R(y)`, from
 `∫_{B_R(y)} (f - c)² ⩽ (KR^{1-θ})²|B_R|`: at most `2(1 + K)R` for `R ⩾ 1` (the input of the
 book's (3.95)). -/
-theorem scalarRms_affine_sub_le_t820 {f : Vec d → ℝ} {y : Vec d} {k : Fin d} {R c K θ : ℝ}
+private theorem scalarRms_affine_sub_le_t820 {f : Vec d → ℝ} {y : Vec d} {k : Fin d} {R c K θ : ℝ}
     (hR : 1 ≤ R) (hθ : 0 ≤ θ) (hK : 0 ≤ K) (hf : MemLp f 2 (volume.restrict (ball y R)))
     (hIR : ∫ x in ball y R, (f x - c) ^ 2 ≤ (K * R ^ (1 - θ)) ^ 2 * volume.real (ball y R)) :
     scalarRms volume (ball y R) (fun x => (x - y) k + (f x - c)) ≤ 2 * (1 + K) * R := by
@@ -155,7 +160,7 @@ theorem scalarRms_affine_sub_le_t820 {f : Vec d → ℝ} {y : Vec d} {k : Fin d}
 
 /-- The exponents: with `s = r^{θ/(β+d)}`, `r^{-θ} = s^{-β} s^{-d}`, `r^{1-γθ} = r s^{-β}` for
 `γ = β/(β + d)`, and `(4r)^{1-θ} ⩽ 4 r s^{-β} s^{-d}`. -/
-theorem t820_exponents {r β θ : ℝ} (hr : 0 < r) (hβ : 0 < β) (hθ : 0 ≤ θ) :
+private theorem t820_exponents {r β θ : ℝ} (hr : 0 < r) (hβ : 0 < β) (hθ : 0 ≤ θ) :
     r ^ (-θ) = (r ^ (θ / (β + d))) ^ (-β) * ((r ^ (θ / (β + d))) ^ d)⁻¹ ∧
     r ^ (1 - β / (β + d) * θ) = r * (r ^ (θ / (β + d))) ^ (-β) ∧
     (4 * r) ^ (1 - θ) ≤
@@ -182,7 +187,7 @@ theorem t820_exponents {r β θ : ℝ} (hr : 0 < r) (hβ : 0 < β) (hθ : 0 ≤ 
 
 /-- The interpolation step (3.96): if `F` oscillates by at most `D ⩽ |F(z)|` on `B_ρ(z) ⊆ U` and
 `F = f` almost everywhere there, then `|B_ρ(z)| (|F(z)| - D)² ⩽ ∫_U f²`. -/
-theorem sq_sub_mul_volume_le_t820 {F f : Vec d → ℝ} {z : Vec d} {ρ D : ℝ} {U : Set (Vec d)}
+private theorem sq_sub_mul_volume_le_t820 {F f : Vec d → ℝ} {z : Vec d} {ρ D : ℝ} {U : Set (Vec d)}
     (hU : ball z ρ ⊆ U) (hf : IntegrableOn (fun x => f x ^ 2) U)
     (hosc : ∀ x ∈ ball z ρ, |F x - F z| ≤ D) (hae : ∀ᵐ x ∂volume, x ∈ ball z ρ → F x = f x)
     (hD : D ≤ |F z|) :
@@ -208,7 +213,7 @@ theorem sq_sub_mul_volume_le_t820 {F f : Vec d → ℝ} {z : Vec d} {ρ D : ℝ}
 
 /-- The arithmetic of the interpolation step: from
 `(r/s)^d ω (M - D)² ⩽ X² (4r)^d ω` and `X ⩽ 4K r q s^{-d}`, `M - D ⩽ 4·2^d K r q`. -/
-theorem sub_le_of_interp_t820 {M D Xb K r q s ω ρ R : ℝ} (hr : 0 < r) (hs1 : 1 ≤ s)
+private theorem sub_le_of_interp_t820 {M D Xb K r q s ω ρ R : ℝ} (hr : 0 < r) (hs1 : 1 ≤ s)
     (hω : 0 < ω) (hK : 0 ≤ K) (hq : 0 ≤ q) (hMD : D ≤ M) (hX0 : 0 ≤ Xb)
     (hXle : Xb ≤ K * (4 * (r * (q * (s ^ d)⁻¹)))) (hρ : ρ = r / s) (hR : R = 4 * r)
     (key : ρ ^ d * ω * (M - D) ^ 2 ≤ Xb ^ 2 * (R ^ d * ω)) :
@@ -250,7 +255,7 @@ theorem sub_le_of_interp_t820 {M D Xb K r q s ω ρ R : ℝ} (hr : 0 < r) (hs1 :
     _ = 4 * 2 ^ d * K * (r * q) := by ring
 
 /-- From `|f - c| ⩽ B` almost everywhere on `B_r(y)`: `|f - (f)_{B_r(y)}| ⩽ 2B` there. -/
-theorem ae_abs_sub_setAverage_le_t820 {f : Vec d → ℝ} {y : Vec d} {r c B : ℝ} (hr : 0 < r)
+private theorem ae_abs_sub_setAverage_le_t820 {f : Vec d → ℝ} {y : Vec d} {r c B : ℝ} (hr : 0 < r)
     (hf : IntegrableOn f (ball y r)) (hae : ∀ᵐ z ∂volume, z ∈ ball y r → |f z - c| ≤ B) :
     ∀ᵐ z ∂(volume.restrict (ball y r)), |f z - ⨍ w in ball y r, f w| ≤ 2 * B := by
   have hV := volume_real_ball_pos y hr
