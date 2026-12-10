@@ -507,11 +507,12 @@ theorem theorem_3_8_uniform (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
       (∀ (k : ℕ) (r : ℝ), X ≤ r → ∀ q ∈ harmonicPolys A k, ∃ u, IsSolutionBall a r u ∧
         scalarRms volume (ball 0 r) (fun x => u x - q x) ≤
           C52 k * r ^ (-γ) * scalarRms volume (ball 0 r) q) ∧
-      (∀ (k : ℕ) (r₀ C₂ : ℝ), X ≤ r₀ → 0 ≤ C₂ →
+      (∀ (k : ℕ) (r₀ C₁ C₂ : ℝ), X ≤ r₀ → 0 ≤ C₁ → 0 ≤ C₂ →
         C48 k * r₀ ^ (-δ) ≤ 1 / 8 * θ' k ^ ((k : ℝ) + 1 - δ / 2) →
         C₂ * r₀ ^ (-δ) * (Real.sqrt ((1 / θ' k) ^ d) + 1) ≤
           1 / 2 * θ' k ^ ((k : ℝ) + 1 - δ / 2) →
-        C₂ * r₀ ^ (-δ) ≤ 1 / 2 → SII a A k r₀ C₂ δ → SIIIp a k r₀ (Dk k) δ) := ⟨_, rfl⟩
+        C₂ * r₀ ^ (-δ) ≤ 1 / 2 → C₁ * r₀ ^ (-δ) ≤ 1 / 2 → SI a A k r₀ C₁ δ →
+        SII a A k r₀ C₂ δ → SIIIp a k r₀ (Dk k) δ) := ⟨_, rfl⟩
   -- `(i)_k`, `(ii)_k` and `(iii')_k` above `r₀ = X ∨ H(k)`, (3.43), by induction on `k`
   have key : ∀ k : ℕ, ∃ H C : ℝ, 1 ≤ H ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d) (X : ℝ),
       1 ≤ X → G a A X →
@@ -535,9 +536,16 @@ theorem theorem_3_8_uniform (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
         (by positivity : 0 < 1 / 8 * θ' (k + 1) ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2)) hδ0
       obtain ⟨H₃, hH₃, hS₃⟩ := exists_scale_rpow_le (Cii * (Real.sqrt ((1 / θ' (k + 1)) ^ d) + 1))
         (by positivity : 0 < 1 / 2 * θ' (k + 1) ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2)) hδ0
-      obtain ⟨H₄, hH₄, hS₄⟩ := exists_scale_rpow_le Cii (by norm_num : (0 : ℝ) < 1 / 2) hδ0
       obtain ⟨CI, hCI⟩ : ∃ CI : ℝ, CI = Cii * C27 + C * (1 + C27) := ⟨_, rfl⟩
       have hCI0 : 0 ≤ CI := by rw [hCI]; positivity
+      obtain ⟨H₄, hH₄, hS₄m⟩ := exists_scale_rpow_le (max Cii CI)
+        (by norm_num : (0 : ℝ) < 1 / 2) hδ0
+      have hS₄ : ∀ r : ℝ, H₄ ≤ r → Cii * r ^ (-δ) ≤ 1 / 2 := fun r hr =>
+        (mul_le_mul_of_nonneg_right (le_max_left _ _)
+          (Real.rpow_nonneg (by linarith) _)).trans (hS₄m r hr)
+      have hS₅ : ∀ r : ℝ, H₄ ≤ r → CI * r ^ (-δ) ≤ 1 / 2 := fun r hr =>
+        (mul_le_mul_of_nonneg_right (le_max_right _ _)
+          (Real.rpow_nonneg (by linarith) _)).trans (hS₄m r hr)
       refine ⟨max (max H H₁) (max H₂ (max H₃ H₄)), max (max Cii CI) (Dk (k + 1)),
         le_max_of_le_left (le_max_of_le_left hH), le_max_of_le_right (hDk0 _),
         fun a A X hX hg => ?_⟩
@@ -583,8 +591,8 @@ theorem theorem_3_8_uniform (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
         rwa [min_self, ← hCI] at h
       -- (3.48)
       have hIII1 : SIIIp a (k + 1) r₀ (Dk (k + 1)) δ :=
-        h48a (k + 1) r₀ Cii hXr hCii (hS₂ r₀ hH₂r) ((le_of_eq (by ring)).trans (hS₃ r₀ hH₃r))
-          (hS₄ r₀ hH₄r) hII1
+        h48a (k + 1) r₀ CI Cii hXr hCI0 hCii (hS₂ r₀ hH₂r)
+          ((le_of_eq (by ring)).trans (hS₃ r₀ hH₃r)) (hS₄ r₀ hH₄r) (hS₅ r₀ hH₄r) hI1 hII1
       exact ⟨si_mono hI1 (by linarith) le_rfl (le_max_of_le_left (le_max_right _ _)),
         sii_mono hII1 (by linarith) le_rfl (le_max_of_le_left (le_max_left _ _)),
         siiip_mono hIII1 (by linarith) le_rfl (le_max_right _ _)⟩
@@ -636,9 +644,9 @@ theorem theorem_3_8_uniform (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
     refine ⟨level_zero (hX₀1 a) hX0s hC₀.le hδ0.le ha0.1 ha0.2.1 ha0.2.2,
       fun k r hr v hv => ha5 k r (hX5s.trans hr) v hv,
       fun k r hr q hq => ha2 k r (hX2s.trans hr) q hq,
-      fun k r₀ C₂ hr h1 h2 h3 h4 hii => ?_⟩
+      fun k r₀ C₁ C₂ hr h0 h1 h2 h3 h4 h5 hi hii => ?_⟩
     rw [hDk]
-    exact ha4 k r₀ C₂ (hX4s.trans hr) h1 h2 h3 h4 hii
+    exact ha4 k r₀ C₁ C₂ (hX4s.trans hr) h0 h1 h2 h3 h4 h5 hi hii
   intro k
   obtain ⟨hI, hII, -⟩ := hkey k a _ Xs hXs1 hg
   have hIII := enlarge_iii hXs1 (hH3 k) (hC3 k) (hkey3 k a _ Xs hXs1 hg)
