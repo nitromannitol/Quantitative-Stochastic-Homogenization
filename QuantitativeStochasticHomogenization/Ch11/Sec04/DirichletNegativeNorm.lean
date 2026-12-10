@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Lemma113
 import QuantitativeStochasticHomogenization.Ch11.Sec02.Subadditivity
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110
 
 /-!
 # The `L²` norm of an `H¹₀(U)` function from the `Ĥ⁻¹(U)` norm of its gradient

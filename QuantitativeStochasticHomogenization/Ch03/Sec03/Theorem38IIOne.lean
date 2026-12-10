@@ -27,28 +27,35 @@ theorem solutionGrowthSpace_mono {Λ : ℝ} {a : CoefficientField d Λ} {k k' : 
     refine mul_le_mul_of_nonneg_right ?_ (scalarRms_nonneg _ _)
     exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hr (by omega))
 
-/-- **Theorem 3.8 `(ii)₁`**, for `d ≥ 2`, `Λ > 1` and `s ∈ (0, d)`: there are `δ ∈ (0, ½]` and `C`
-such that, for every law satisfying the assumptions, a random variable `X ≥ 1` with `X ≤ O_s(C)`
-satisfies, for almost every coefficient field: for every `p ∈ Ā_1` there is `u ∈ A_1` with
-`‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for every `R ≥ X`. -/
-theorem theorem_3_8_ii_one (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
-    (hsd : s < d) :
-    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ ∃ C CX : ℝ, 0 ≤ C ∧ 0 < CX ∧
+/-- **Theorem 3.8 `(ii)₁` with the exponent of (3.44)**, for `d ≥ 2` and `Λ > 1`: there is
+`α(d, Λ) > 0` (that of Proposition 3.2) such that, for every `s ∈ (0, d)`, with
+`δ := α(d - s) ∧ ½` (3.44), there is `C` such that, for every law satisfying the assumptions, a
+random variable `X ≥ 1` with `X ≤ O_s(C)` satisfies, for almost every coefficient field: for every
+`p ∈ Ā_1` there is `u ∈ A_1` with `‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for every
+`R ≥ X`. -/
+theorem theorem_3_8_ii_one_exponent (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
+    ∃ α : ℝ, 0 < α ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C CX : ℝ, 0 ≤ C ∧ 0 < CX ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∃ X : CoefficientField d Λ → ℝ, OsBound P X s CX ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
         ∀ p ∈ harmonicPolys (homogenizedMatrix P) 1, ∃ u ∈ solutionGrowthSpace a 1,
           ∀ R : ℝ, X a ≤ R → scalarRms volume (ball 0 R) (fun x => u x - p x) ≤
-            C * R ^ (-δ) * scalarRms volume (ball 0 R) p := by
+            C * R ^ (-min (α * ((d : ℝ) - s)) (1 / 2)) * scalarRms volume (ball 0 R) p := by
+  obtain ⟨α, hα, h352all⟩ := equation_3_52_exponent hd hΛ
+  refine ⟨α, hα, fun s hs hsd => ?_⟩
   obtain ⟨C₀, hC₀, h380⟩ := theorem_3_8_zero hd hΛ hs hsd
-  obtain ⟨γ, hγ, C52, CX52, hCX52, hC52, h352⟩ := equation_3_52 hd hΛ hs hsd
+  obtain ⟨C52, CX52, hCX52, hC52, h352⟩ := h352all s hs hsd
+  obtain ⟨γ, hγdef⟩ : ∃ γ : ℝ, γ = α * ((d : ℝ) - s) := ⟨_, rfl⟩
+  have hγ : 0 < γ := by rw [hγdef]; exact mul_pos hα (by linarith)
+  rw [← hγdef] at h352
   obtain ⟨δ, hδdef⟩ : ∃ δ : ℝ, δ = min γ (1 / 2) := ⟨_, rfl⟩
+  rw [← hγdef, ← hδdef]
   have hδ0 : 0 < δ := by rw [hδdef]; exact lt_min hγ (by norm_num)
   have hδ2 : δ ≤ 1 / 2 := by rw [hδdef]; exact min_le_right _ _
   have hδγ : δ ≤ γ := by rw [hδdef]; exact min_le_left _ _
   obtain ⟨K, hK, h346⟩ := implication_346_homogeneous (d := d) (Λ := Λ) (k := 1) le_rfl hδ0
     (by linarith) (hC52 1) hC₀.le
   obtain ⟨C27, hC27, h27⟩ := scalarRms_homogeneousComponents_zero (d := d) 1
-  refine ⟨δ, hδ0, hδ2, Real.sqrt (2 ^ d) * K * 2 * C27, (2 : ℝ) ^ s⁻¹ * max C₀ CX52,
+  refine ⟨Real.sqrt (2 ^ d) * K * 2 * C27, (2 : ℝ) ^ s⁻¹ * max C₀ CX52,
     by positivity, by positivity, fun P hP => ?_⟩
   obtain ⟨X₀, hX₀os, hX₀1, hX₀ae⟩ := h380 P hP
   obtain ⟨X₅, hX₅os, hX₅1, hX₅ae⟩ := h352 P hP
@@ -171,5 +178,22 @@ theorem theorem_3_8_ii_one (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (h
           (hhom.trans (mul_le_mul_of_nonneg_left hcomp (by norm_num))) (scalarRms_nonneg _ _)
           (mul_nonneg hK hRδ)) hs
     _ = Real.sqrt (2 ^ d) * K * 2 * C27 * R ^ (-δ) * scalarRms volume (ball 0 R) p := by ring
+
+
+/-- **Theorem 3.8 `(ii)₁`**, for `d ≥ 2`, `Λ > 1` and `s ∈ (0, d)`: there are `δ ∈ (0, ½]` and `C`
+such that, for every law satisfying the assumptions, a random variable `X ≥ 1` with `X ≤ O_s(C)`
+satisfies, for almost every coefficient field: for every `p ∈ Ā_1` there is `u ∈ A_1` with
+`‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for every `R ≥ X`. -/
+theorem theorem_3_8_ii_one (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
+    (hsd : s < d) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ ∃ C CX : ℝ, 0 ≤ C ∧ 0 < CX ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∃ X : CoefficientField d Λ → ℝ, OsBound P X s CX ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
+        ∀ p ∈ harmonicPolys (homogenizedMatrix P) 1, ∃ u ∈ solutionGrowthSpace a 1,
+          ∀ R : ℝ, X a ≤ R → scalarRms volume (ball 0 R) (fun x => u x - p x) ≤
+            C * R ^ (-δ) * scalarRms volume (ball 0 R) p := by
+  obtain ⟨α, hα, h⟩ := theorem_3_8_ii_one_exponent hd hΛ
+  exact ⟨min (α * ((d : ℝ) - s)) (1 / 2), lt_min (mul_pos hα (by linarith)) (by norm_num),
+    min_le_right _ _, h s hs hsd⟩
 
 end QSH

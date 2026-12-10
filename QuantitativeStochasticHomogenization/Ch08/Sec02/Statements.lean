@@ -215,7 +215,8 @@ two-scale expansion (8.14). Then
 C (r^{δ/(4+2δ)} + r^{-3-(2+d)/2} E(ε)) ‖f‖_{W̲^{1,2+δ}_par(I × U)}`.
 
 Differences with the print: `δ ≤ δ₀(U, d, Λ)`, the exponent of the global parabolic Meyers
-estimate (8.17) on `U`, which the proof uses for the theorem's `δ` (the print: any `δ > 0` and
+estimate (8.17) on `U` (erratum E-1.62-delta0: (1.62) and (8.17) state `δ₀(d, Λ)`, but Theorem C.7
+gives `δ₀(U, d, Λ)`), which the proof uses for the theorem's `δ` (the print: any `δ > 0` and
 `C(δ, d, Λ)`); `C` also depends on `I`, `U` and the cutoff constant `K`; the expansion uses the
 correctors of mean zero on `□₀` (`cubeNormalizedCorrector`) in place of `φ^ε` of (6.17), see
 `lemma_8_6_statement`; the corrector term of `E(ε)` is `‖ε φ̃^ε_{e_k}‖_{L̲²(□₀)}`
@@ -399,7 +400,8 @@ def section_8_2_stochastic_input_statement : Prop :=
 C ‖f‖_{W̲^{1,2+δ}_par(I × U)} (ε^{β(d - σ)} + X_σ ε^σ)`.
 
 Differences with the print: `β` depends also on `U`, through the Meyers exponent `δ₀(U, d, Λ)`
-of (8.17) (the print: `β(δ, d, Λ)`; the same departure as `theorem_2_18`); `Λ > 1`, the
+of (8.17) (the print: `β(δ, d, Λ)`; the same departure as `theorem_2_18`, erratum E-1.62-delta0:
+(1.62) cites Theorem C.7, which gives `δ₀(U, d, Λ)`); `Λ > 1`, the
 hypothesis of the library's corrector bounds; the estimate holds almost surely; `X_σ ≥ 0`;
 normalized norms, in `[0, ∞]`. -/
 def theorem_8_3_random_statement : Prop :=

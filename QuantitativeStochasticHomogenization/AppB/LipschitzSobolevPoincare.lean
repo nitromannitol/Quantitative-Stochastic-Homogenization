@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.AppB.PropositionB11
 import QuantitativeStochasticHomogenization.AppB.SobolevPoincareGluing
 import QuantitativeStochasticHomogenization.AppB.StarShapedSobolevPoincare
 import QuantitativeStochasticHomogenization.Ch01.Sec04.CubePoincare
+import QuantitativeStochasticHomogenization.Ch01.Sec03.MinimizerOscillation
 
 /-!
 # The Sobolev–Poincaré inequality on bounded Lipschitz domains
