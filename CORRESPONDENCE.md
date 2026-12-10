@@ -5407,6 +5407,28 @@ side is $O(L^{-2})$.
   `((σ + d)/2 + d)/2` and `propositionE1_statement`; (E.8) holds for every coefficient field, so the lattice family is
   that of Theorem 8.7 alone. `QSH.theorem_8_20_of_lipschitzScale_E1`: Theorem 8.20 from Lemmas 8.22, 8.25,
   Proposition E.1, `Theorem820LipschitzScaleInput` and (8.71).
+- **Theorem 8.20 from Theorem 8.7** (`Ch08/Sec06/Theorem820FromTheorem87.lean`, `theorem_8_20_of_theorem_8_7`): the
+  input V2 is `exists_lattice_parabolicLipschitzEstimateAbove` (`Ch08/Sec06/Theorem820LipschitzScale.lean`, route audit
+  ra198), joined with `theorem_8_20_of_lipschitzScale_E1` (route audit ra200) and the proved `lemma_8_22` and `lemma_8_25`.
+  Open inputs: `theorem_8_7_statement`, `propositionE1_statement` and the gradient input (8.71) of Step 3
+  (`Theorem820GradientInput`).
+
+## Section 8.6: Lemmas 8.24 and 8.25, proofs (`Ch08/Sec06/Lemma824*.lean`, `Ch08/Sec06/Lemma825*.lean`)
+
+- **Lemma 8.24** (`lemma_8_24`, `Ch08/Sec06/Lemma824.lean`): the printed proof. The identity (8.83) in weak form
+  (`lemma824_weak_identity`, `Lemma824HeatAverage.lean`, `Lemma824Identity.lean`), the heat averages of the correctors
+  (`CorrectorHeatAverage.lean`), the derivative bounds of `P̄` with a constant uniform in the coefficient
+  (`HomogenizedHeatKernelUniform.lean`) and (8.84) (`Lemma824Bound.lean`, `Lemma824Integral.lean`). Filled gaps, marked
+  in the modules: `F_i, f ∈ L²` on bounded cylinders away from `t = 0`; `|∂ₜ∇P̄| ≤ C|∇³P̄|` by the heat equation (8.46);
+  the integration of the pointwise bounds ("the last three displays yield (8.84)"); the bounds of the heat averages of
+  `φ̃_{e_k}` and `S̃` on balls `B_r(y)`, `r ≥ √t`. Route audits of the parts: ra160, ra164, ra167 (PASS).
+- **Lemma 8.25** (`lemma_8_25 := lemma_8_25_of_lemma_8_24 lemma_8_24`, `Ch08/Sec06/Theorem820FromTheorem87.lean`;
+  `Lemma825.lean`, `Lemma825Expansion.lean`, `Lemma825Energy.lean`, `Lemma825Duhamel.lean`, `Lemma825LocalEnergy.lean`,
+  `Lemma825Weighted.lean`, `Lemma825Global.lean`, `Lemma825Remainder.lean`, `Lemma825Final.lean`): the printed proof.
+  Filled gaps, marked in the modules: (8.88) is integrated against a cutoff `η_R ψ` on `B_{2R}` and `R → ∞`, where the
+  print integrates over `ℝ^d` directly; `w = H − Q − v` of (8.85) lies in `H¹_par` on bounded cylinders; the Duhamel
+  integrals solve the Cauchy problem with their data in `L²(ℝ^d)`; Steps 2-3 with `ε₁ = min(ε, (1 − Λα)/4)` (ruling
+  E9). Route audits of the parts: ra126, ra142, ra151, ra181, ra189, ra191 (PASS).
 
 ## Section 3.3: (3.42) and (3.76) for every k (`Ch03/Sec03/Theorem38DimensionInduction.lean`)
 

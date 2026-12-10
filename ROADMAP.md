@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 150 of them are proved or defined and 65 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 153 of them are proved or defined and 62 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 14 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
-| 8 | Estimates for Parabolic Problems | 19 | 4 | 15 |
+| 8 | Estimates for Parabolic Problems | 19 | 7 | 12 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **150** | **65** |
+| | **Total** | **226** | **153** | **62** |
 
 ## Front matter
 
@@ -384,12 +384,12 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.20 | Homogenization of the parabolic Green function | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`theorem_8_20_statement`), printed random form with (8.76)) |
+| Theorem 8.20 | Homogenization of the parabolic Green function | in progress (proved given Theorem 8.7, Proposition E.1 and the gradient input of Step 3 `Theorem820GradientInput`: `theorem_8_20_of_theorem_8_7`, module `Ch08/Sec06/Theorem820FromTheorem87.lean`, with Lemmas 8.22 and 8.25; statement approved, `Ch08/Sec06/Statements.lean` (`theorem_8_20_statement`), printed random form with (8.76)) |
 | Corollary 8.21 | Homogenization of the elliptic Green function | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`corollary_8_21_statement`), together with Theorem 8.20 under one random scale `Y`; in d = 2, (8.74) up to a constant `c(y)`, erratum E3; `δ` chosen after `σ`; see [CORRESPONDENCE.md](CORRESPONDENCE.md)) |
-| Lemma 8.22 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_22_statement`), deterministic form) |
+| Lemma 8.22 |  | proved, in the approved deterministic form (`lemma_8_22`, module `Ch08/Sec06/Lemma822GradientBound.lean`), by the printed proof from (8.65) (`Ch08/Sec06/Lemma822.lean`), with the case split of erratum 8.5-e and the time slice of erratum E-8.65-cite; see [CORRESPONDENCE.md](CORRESPONDENCE.md) and [DEVIATIONS.md](DEVIATIONS.md) |
 | Lemma 8.23 |  | proved, in the approved deterministic form (`lemma_8_23`, module `Ch08/Sec06/Lemma823.lean`), as printed: (8.82) from (3.94) of Remark 3.19, the bound of the integrand of (8.79), and the Gaussian semigroup; see CORRESPONDENCE.md |
-| Lemma 8.24 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_24_statement`), deterministic form; proved so far: the identity (8.83) in weak form, `lemma824_weak_identity` (modules `Ch08/Sec06/Lemma824HeatAverage.lean`, `Ch08/Sec06/Lemma824Identity.lean`), and the bounds of `P̄` and its derivatives used in (8.84) (module `Ch08/Sec06/HomogenizedHeatKernel.lean`); see CORRESPONDENCE.md) |
-| Lemma 8.25 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_25_statement`), deterministic form) |
+| Lemma 8.24 |  | proved, in the approved deterministic form (`lemma_8_24`, module `Ch08/Sec06/Lemma824.lean`): the identity (8.83) in weak form (`Ch08/Sec06/Lemma824HeatAverage.lean`, `Ch08/Sec06/Lemma824Identity.lean`), the bounds of `P̄` (`Ch08/Sec06/HomogenizedHeatKernel.lean`, `Ch08/Sec06/HomogenizedHeatKernelUniform.lean`) and (8.84) (`Ch08/Sec06/Lemma824Bound.lean`, `Ch08/Sec06/Lemma824Integral.lean`); see [CORRESPONDENCE.md](CORRESPONDENCE.md) |
+| Lemma 8.25 |  | proved, in the approved deterministic form (`lemma_8_25`, module `Ch08/Sec06/Theorem820FromTheorem87.lean`, from Lemma 8.24 by `lemma_8_25_of_lemma_8_24`, modules `Ch08/Sec06/Lemma825*.lean`); see [CORRESPONDENCE.md](CORRESPONDENCE.md) |
 
 ## Chapter 9: Decay of the Parabolic Semigroup
 
