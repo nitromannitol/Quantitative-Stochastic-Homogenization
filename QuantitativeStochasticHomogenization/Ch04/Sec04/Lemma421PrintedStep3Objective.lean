@@ -19,7 +19,7 @@ namespace QSH
 variable {d : ℕ}
 
 /-- `(ofReal x)^{1/2} = ofReal √x`. -/
-theorem ofReal_rpow_half (x : ℝ) :
+private theorem ofReal_rpow_half (x : ℝ) :
     ENNReal.ofReal x ^ (1 / 2 : ℝ) = ENNReal.ofReal (Real.sqrt x) := by
   rcases le_or_gt 0 x with hx | hx
   · rw [ENNReal.ofReal_rpow_of_nonneg hx (by norm_num), Real.sqrt_eq_rpow]
@@ -27,7 +27,7 @@ theorem ofReal_rpow_half (x : ℝ) :
       ENNReal.zero_rpow_of_pos (by norm_num)]
 
 /-- `X ≤ (ofReal y)` from `X^{1/2} ≤ ofReal √y`, `y ≥ 0`. -/
-theorem le_of_rpow_half_le {X : ℝ≥0∞} {y : ℝ} (hy : 0 ≤ y)
+private theorem le_of_rpow_half_le {X : ℝ≥0∞} {y : ℝ} (hy : 0 ≤ y)
     (h : X ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal (Real.sqrt y)) : X ≤ ENNReal.ofReal y := by
   have h2 := ENNReal.rpow_le_rpow h (by norm_num : (0 : ℝ) ≤ 2)
   rw [← ENNReal.rpow_mul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one,
@@ -81,8 +81,8 @@ theorem objective_sub_le_of_steps {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (h
       V⁻¹ * ∫⁻ y in ball 0 (S / θ), ENNReal.ofReal (heatSmooth (ρ ^ 2) h y ^ 2) =
         eLpNorm (heatSmooth (ρ ^ 2) h) 2 μ ^ (2 : ℝ) := by
     intro h hh
-    rw [eLpNorm_two_eq_lintegral_s3 μ
-      (stronglyMeasurable_heatSmooth_s3 hh).aestronglyMeasurable, ← ENNReal.rpow_mul,
+    rw [eLpNorm_two_eq_lintegral_ofReal_sq μ
+      (stronglyMeasurable_heatSmooth_of_ae hh).aestronglyMeasurable, ← ENNReal.rpow_mul,
       show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one, hμ, lintegral_smul_measure,
       smul_eq_mul]
   have hsqrt : ∀ X : ℝ≥0∞, (X ^ (2 : ℝ)) ^ (1 / 2 : ℝ) = X := fun X => by

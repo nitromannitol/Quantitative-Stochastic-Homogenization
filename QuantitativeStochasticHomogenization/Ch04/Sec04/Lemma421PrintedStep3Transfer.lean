@@ -23,48 +23,6 @@ variable {d : ℕ}
 
 /-! ## (4.94) in the form of Step 2 -/
 
-/-- The objective `I` of p. 155 (`localizationObjective`, the form in which Step 2 proves (4.94))
-is the localized average used here: `I[F] = |B_{S/θ}|⁻¹ ∫_{B_{S/θ}} |Φ_{σS} ∗ (F 1_{B_T})|²`, when
-the square of the smoothing is integrable on `B_{S/θ}`. -/
-theorem ofReal_localizationObjective_eq {T S σ θ : ℝ} (hS : 0 < S) (hθ : 0 < θ) {F : Vec d → ℝ}
-    (hi : IntegrableOn (fun y => heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y ^ 2)
-      (ball (0 : Vec d) (S / θ))) :
-    ENNReal.ofReal (localizationObjective 0 T S σ θ F) =
-      (volume (ball (0 : Vec d) (S / θ)))⁻¹ * ∫⁻ y in ball 0 (S / θ),
-        ENNReal.ofReal (heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y ^ 2) := by
-  have hs0 : volume (ball (0 : Vec d) (S / θ)) ≠ 0 := volume_ball_ne_zero' 0 (by positivity)
-  have hst : volume (ball (0 : Vec d) (S / θ)) ≠ ⊤ := volume_ball_ne_top' 0 _
-  have heq : ∀ y, (∫ x in ball 0 T, heatKernel y (σ * S) x * F x) =
-      heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y := fun y => by
-    rw [← integral_heatKernel_mul_eq_heatSmooth, ← integral_indicator (measurableSet_ball' 0 T)]
-    congr 1
-    funext x
-    by_cases hx : x ∈ ball (0 : Vec d) T <;> simp [hx]
-  unfold localizationObjective
-  simp_rw [heq]
-  rw [setAverage_eq, smul_eq_mul, ENNReal.ofReal_mul (inv_nonneg.2 measureReal_nonneg),
-    measureReal_def, ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hs0 hst),
-    ENNReal.ofReal_toReal hst, ofReal_integral_eq_lintegral_ofReal hi
-      (ae_of_all _ fun y => sq_nonneg _)]
-
-/-- (4.94) as Step 2 states it, `√I[F] ≤ X`, gives the hypothesis (4.94) of
-`estimate_4_99_of_steps` with `B = X²`. -/
-theorem objective_le_sq_of_sqrt_le {T S σ θ X : ℝ} (hS : 0 < S) (hθ : 0 < θ)
-    {F : Vec d → ℝ}
-    (hi : IntegrableOn (fun y => heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y ^ 2)
-      (ball (0 : Vec d) (S / θ)))
-    (h : Real.sqrt (localizationObjective 0 T S σ θ F) ≤ X) :
-    (volume (ball (0 : Vec d) (S / θ)))⁻¹ * ∫⁻ y in ball 0 (S / θ),
-        ENNReal.ofReal (heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y ^ 2) ≤
-      ENNReal.ofReal (X ^ 2) := by
-  rw [← ofReal_localizationObjective_eq hS hθ hi]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have h0 : 0 ≤ localizationObjective 0 T S σ θ F :=
-    setAverage_nonneg_of_nonneg fun y => sq_nonneg _
-  calc localizationObjective 0 T S σ θ F = Real.sqrt (localizationObjective 0 T S σ θ F) ^ 2 :=
-        (Real.sq_sqrt h0).symm
-    _ ≤ X ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) h 2
-
 /-- **Step 3 of the proof of Lemma 4.21, (4.99)**, deterministic form, at the origin (where
 Lemma 4.20 is stated). Let `σ, θ ∈ (0, 1]` and `m ∈ ℕ`. There are `C(d, m, σ, θ)` and the
 constant `c(d, σ, θ)` of (4.93) such that, for `0 < S ≤ T`, functions `w = w_j`, `ũ = ũ_j`,
@@ -134,7 +92,7 @@ theorem estimate_4_99_of_steps {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1
     calc ∫⁻ x in ball 0 S, ENNReal.ofReal ((u x - v x) ^ 2)
         ≤ ENNReal.ofReal (Real.exp 1 * S ^ (d : ℝ)) *
             ∫⁻ y, ENNReal.ofReal (expMask d S y * (u y - v y) ^ 2) :=
-          ballMass_le_expMask_s3 hS fun x => u x - v x
+          ballMass_le_expMask hS fun x => u x - v x
       _ ≤ ENNReal.ofReal (Real.exp 1 * S ^ (d : ℝ)) * (ENNReal.ofReal (C₂ * S ^ (-(d : ℝ))) *
             (V * (V⁻¹ * ∫⁻ y in ball 0 (S / θ),
               ENNReal.ofReal (heatSmooth (ρ ^ 2) (fun x => u x - v x) y ^ 2)))) := by

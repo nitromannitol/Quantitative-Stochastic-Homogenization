@@ -279,12 +279,12 @@ private theorem heatSmooth_congr_ae_421 {t : ℝ} {h h' : Vec d → ℝ} (hh : h
   rw [heatSmooth_eq_integral_kernel_sub, heatSmooth_eq_integral_kernel_sub]
   exact integral_congr_ae (hh.mono fun y hy => by simp only [hy])
 
-private theorem stronglyMeasurable_heatSmooth_of_ae {t : ℝ} {h : Vec d → ℝ}
+theorem stronglyMeasurable_heatSmooth_of_ae {t : ℝ} {h : Vec d → ℝ}
     (hh : AEStronglyMeasurable h volume) : StronglyMeasurable (heatSmooth t h) := by
   rw [heatSmooth_congr_ae_421 hh.ae_eq_mk]
   exact stronglyMeasurable_heatSmooth hh.stronglyMeasurable_mk.measurable t
 
-private theorem eLpNorm_two_eq_lintegral_421 (μ : Measure (Vec d)) {h : Vec d → ℝ}
+theorem eLpNorm_two_eq_lintegral_ofReal_sq (μ : Measure (Vec d)) {h : Vec d → ℝ}
     (hh : AEStronglyMeasurable h μ) :
     eLpNorm h 2 μ = (∫⁻ y, ENNReal.ofReal (h y ^ 2) ∂μ) ^ (1 / 2 : ℝ) := by
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hh,
@@ -371,7 +371,7 @@ theorem estimate_4_93 {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) :
       ((volume (ball z (S / θ)))⁻¹ * ∫⁻ y in ball z (S / θ), ENNReal.ofReal (h y ^ 2)) ^
         (1 / 2 : ℝ) = eLpNorm h 2 μ := by
     intro h hh
-    rw [eLpNorm_two_eq_lintegral_421 μ hh.aestronglyMeasurable, hμ, lintegral_smul_measure,
+    rw [eLpNorm_two_eq_lintegral_ofReal_sq μ hh.aestronglyMeasurable, hμ, lintegral_smul_measure,
       smul_eq_mul]
   -- the layer-cake bound for the outer part, uniformly in `y ∈ B_{S/θ}`
   set Mf : ℝ → ℝ≥0∞ := fun u => ∫⁻ x in ball z (u * S), ENNReal.ofReal (f x ^ 2) with hMf
@@ -482,7 +482,7 @@ theorem estimate_4_93 {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) :
           congr 2
           ring
   have hGnorm : eLpNorm G 2 μ ≤ ENNReal.ofReal C * R ^ (1 / 2 : ℝ) := by
-    rw [eLpNorm_two_eq_lintegral_421 μ
+    rw [eLpNorm_two_eq_lintegral_ofReal_sq μ
       (stronglyMeasurable_heatSmooth_of_ae hgm).aestronglyMeasurable]
     refine (ENNReal.rpow_le_rpow hGint (by norm_num)).trans ?_
     rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2),

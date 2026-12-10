@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421Printed
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma419
+import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma420Steps
 import QuantitativeStochasticHomogenization.AppD.MaximalFunction
 
 /-!
@@ -44,7 +45,7 @@ variable {d : ℕ}
 /-- The Gaussian moment `∫_0^∞ t^n e^{-t²/4} dt`. -/
 def gaussMoment421 (n : ℕ) : ℝ := ∫ t in Ioi (0 : ℝ), t ^ (n : ℝ) * Real.exp (-(1 / 4) * t ^ 2)
 
-theorem gaussMoment421_nonneg (n : ℕ) : 0 ≤ gaussMoment421 n :=
+private theorem gaussMoment421_nonneg (n : ℕ) : 0 ≤ gaussMoment421 n :=
   setIntegral_nonneg measurableSet_Ioi fun _ ht =>
     mul_nonneg (Real.rpow_nonneg (le_of_lt ht) _) (Real.exp_pos _).le
 
@@ -225,34 +226,6 @@ theorem objective_le_of_estimate_4_100 {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < �
 
 /-! ## The transfer by Lemma 4.20, (4.99) -/
 
-/-- `∫_{B_r} v² ≤ e r^d ∫ Ψ_r v²`: `Ψ_r ≥ e^{-1} r^{-d}` on `B_r`. -/
-theorem ballMass_le_expMask_s3 {r : ℝ} (hr : 0 < r) (v : Vec d → ℝ) :
-    ∫⁻ y in ball 0 r, ENNReal.ofReal (v y ^ 2) ≤
-      ENNReal.ofReal (Real.exp 1 * r ^ (d : ℝ)) *
-        ∫⁻ y, ENNReal.ofReal (expMask d r y * v y ^ 2) := by
-  calc ∫⁻ y in ball 0 r, ENNReal.ofReal (v y ^ 2)
-      ≤ ∫⁻ y in ball 0 r, ENNReal.ofReal (Real.exp 1 * r ^ (d : ℝ)) *
-          ENNReal.ofReal (expMask d r y * v y ^ 2) := by
-        refine setLIntegral_mono' (measurableSet_ball' 0 r) fun y hy => ?_
-        rw [← ENNReal.ofReal_mul (by positivity)]
-        refine ENNReal.ofReal_le_ofReal ?_
-        have hy' : euclideanNorm y < r := mem_ball_zero_iff'.mp hy
-        have h1 : 1 ≤ Real.exp 1 * r ^ (d : ℝ) * expMask d r y := by
-          unfold expMask
-          rw [show Real.exp 1 * r ^ (d : ℝ) * (r ^ (-(d : ℝ)) * Real.exp (-euclideanNorm y / r)) =
-              Real.exp (1 + -euclideanNorm y / r) * (r ^ (d : ℝ) * r ^ (-(d : ℝ))) by
-                rw [Real.exp_add]; ring,
-            ← Real.rpow_add hr, add_neg_cancel, Real.rpow_zero, mul_one]
-          refine Real.one_le_exp ?_
-          rw [neg_div, ← sub_eq_add_neg, sub_nonneg, div_le_one hr]
-          exact hy'.le
-        calc v y ^ 2 = 1 * v y ^ 2 := (one_mul _).symm
-          _ ≤ Real.exp 1 * r ^ (d : ℝ) * expMask d r y * v y ^ 2 := by gcongr
-          _ = _ := by ring
-    _ ≤ ∫⁻ y, ENNReal.ofReal (Real.exp 1 * r ^ (d : ℝ)) *
-          ENNReal.ofReal (expMask d r y * v y ^ 2) := setLIntegral_le_lintegral _ _
-    _ = _ := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
-
 /-- A function in `L²(B_T)`, extended by zero, is in `L²(Ψ_R)`. -/
 theorem lintegral_expMask_indicator_lt_top {R T : ℝ} (hR : 0 < R) (z : Vec d)
     {h : Vec d → ℝ} (hh : ∫⁻ x in ball z T, ENNReal.ofReal (h x ^ 2) < ⊤) :
@@ -275,26 +248,5 @@ theorem lintegral_expMask_indicator_lt_top {R T : ℝ} (hR : 0 < R) (z : Vec d)
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
           lintegral_indicator (measurableSet_ball' z T)]
     _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hh
-
-/-- `‖h‖_{L²(μ)} = (∫ h² dμ)^{1/2}` as a lower integral. -/
-theorem eLpNorm_two_eq_lintegral_s3 (μ : Measure (Vec d)) {h : Vec d → ℝ}
-    (hh : AEStronglyMeasurable h μ) :
-    eLpNorm h 2 μ = (∫⁻ y, ENNReal.ofReal (h y ^ 2) ∂μ) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hh,
-    ENNReal.toReal_ofNat]
-  congr 1
-  refine lintegral_congr fun y => ?_
-  rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) zero_le_two,
-    Real.rpow_two, sq_abs]
-
-/-- `Φ(t) ∗ h` is strongly measurable for `h` a.e. strongly measurable. -/
-theorem stronglyMeasurable_heatSmooth_s3 {t : ℝ} {h : Vec d → ℝ}
-    (hh : AEStronglyMeasurable h volume) : StronglyMeasurable (heatSmooth t h) := by
-  have e : heatSmooth t h = heatSmooth t (hh.mk h) := by
-    funext x
-    rw [heatSmooth_eq_integral_kernel_sub, heatSmooth_eq_integral_kernel_sub]
-    exact integral_congr_ae (hh.ae_eq_mk.mono fun y hy => by simp only [hy])
-  rw [e]
-  exact stronglyMeasurable_heatSmooth hh.stronglyMeasurable_mk.measurable t
 
 end QSH

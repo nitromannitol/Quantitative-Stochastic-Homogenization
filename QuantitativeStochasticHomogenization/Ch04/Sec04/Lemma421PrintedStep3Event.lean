@@ -119,7 +119,8 @@ private theorem lintegral_ball_sq_lt_top_s3e {T : ℝ} {g : Vec d → ℝ}
 
 /-- **(4.99) on the event of Step 3** (AKM.txt 10329-10376): on `Step3Event` above `X`, for
 `X ≤ S ≤ T`, `w = w_j ∈ K` (`‖∇w‖_{L̲²(B_T)} ≤ C_w`), `v ∈ A_1` normalized by `c` ((4.96)) and
-(4.94) in the form `I[w - (v - c)] ≤ B` (`estimate_4_94_of_step2`), there is `ũ ∈ A_m` ((4.100))
+(4.94) in the form `I[w - (v - c)] ≤ B` (`estimate_4_94` with
+`localizationObjective_le_sq_of_sqrt_le`), there is `ũ ∈ A_m` ((4.100))
 with `∫_{B_S} (w - (v - c))² ≤ C (1 + C₂₀) S^d (B + (K₀ C_III C_w)² (S/T)^{2m} S²
   + K₁ (1 + C_I)² ‖ũ - (v - c)‖²_{L̲²(B_T)} (S/T)^{2m} e^{-(T/S)²/(2c)})`. -/
 theorem estimate_4_99_on_event (hd : 2 ≤ d) {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1 : θ ≤ 1)

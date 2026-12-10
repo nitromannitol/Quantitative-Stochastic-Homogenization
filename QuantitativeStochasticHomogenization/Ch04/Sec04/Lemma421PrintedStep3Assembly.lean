@@ -1,17 +1,13 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep3Tail
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep3Transfer
-import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep2
-import QuantitativeStochasticHomogenization.Ch04.Sec04.MinimizerComparison
 
 /-!
-# Lemma 4.21 by the printed route: Step 3, assembled with Step 2 and the remainder bound
+# Lemma 4.21 by the printed route: Step 3, (4.99) with the remainder bound
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 4.4, proof of Lemma 4.21, Step 3 (AKM.txt 10360-10380).
-* `estimate_4_94_of_step2`: (4.94) in the form of Step 2. For the coordinate minimizer `w_j` and
-  `v_j ∈ A_1` normalized by `c` ((4.96)), the minimality (4.95) gives
-  `I[w_j - (v_j - c)] ≤ 4 I[v_j - c - ℓ_{e_j}]`, and Step 2 bounds `√I[v_j - c - ℓ_{e_j}] ≤ X`.
-  So the localized average of `|Φ_{σS} ∗ 1_{B_T}(w_j - (v_j - c))|²` is at most `4 X²`.
+* (4.94) in the form of Step 2 is `estimate_4_94` with `localizationObjective_le_sq_of_sqrt_le`
+  (Lemma421PrintedStep2Os).
 * `estimate_4_99_of_statementI`: `estimate_4_99_of_steps` with the remainder `E` of (4.93) for
   `ũ_j - v` bounded by the growth of `ũ_j - v ∈ A_m` (Theorem 3.8 (i)_m and (3.27),
   `remainder_4_93_le_of_statementI`).
@@ -25,32 +21,6 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ}
-
-/-- **(4.94) in the form of Step 2**: the minimality (4.95) of `w_j` against the restriction of
-`v - c` (`v ∈ A_1`, admissible) and Step 2's bound `√I[v - c - ℓ_{e_j}] ≤ X` give the hypothesis
-(4.94) of `estimate_4_99_of_steps` for `w_j - (v - c)` with `B = 4 X²`. -/
-theorem estimate_4_94_of_step2 {Λ : ℝ} {a : CoefficientField d Λ} {T S σ θ C₀ X c : ℝ}
-    {j : Fin d} {w : LocalHarmonic a 0 T} (hσ : 0 < σ) (hS : 0 < S) (hθ : 0 < θ) (hT : 0 < T)
-    (hw : IsCoordinateMinimizer S σ θ C₀ j w) (v : HarmonicA1 a)
-    (hadm : vectorRms volume (ball 0 T) v.grad ≤ C₀)
-    (hX : Real.sqrt (localizationObjective 0 T S σ θ (fun x => v.potential x - c - (x - 0) j)) ≤ X)
-    (hi : IntegrableOn (fun y => heatSmooth ((σ * S) ^ 2)
-      ((ball 0 T).indicator fun x => w.potential x - (v.potential x - c)) y ^ 2)
-      (ball (0 : Vec d) (S / θ))) :
-    (volume (ball (0 : Vec d) (S / θ)))⁻¹ * ∫⁻ y in ball 0 (S / θ),
-        ENNReal.ofReal (heatSmooth ((σ * S) ^ 2)
-          ((ball 0 T).indicator fun x => w.potential x - (v.potential x - c)) y ^ 2) ≤
-      ENNReal.ofReal (4 * X ^ 2) := by
-  have hσS : σ * S ≠ 0 := (mul_pos hσ hS).ne'
-  have hcmp := hw.localizationObjective_sub_le hσS (h := v.restrictBall hT c) hadm
-  have h0 : 0 ≤ localizationObjective 0 T S σ θ (fun x => v.potential x - c - (x - 0) j) :=
-    setAverage_nonneg_of_nonneg fun y => sq_nonneg _
-  have hsq : localizationObjective 0 T S σ θ (fun x => v.potential x - c - (x - 0) j) ≤ X ^ 2 := by
-    rw [← Real.sq_sqrt h0]
-    exact pow_le_pow_left₀ (Real.sqrt_nonneg _) hX 2
-  rw [← ofReal_localizationObjective_eq hS hθ hi]
-  refine ENNReal.ofReal_le_ofReal (hcmp.trans ?_)
-  exact mul_le_mul_of_nonneg_left hsq (by norm_num)
 
 /-- **(4.99), with the remainder of (4.93) bounded by Theorem 3.8 (i)_m**: the hypotheses of
 `estimate_4_99_of_steps`, except that the remainder hypothesis `E` for `ũ - v` is replaced by
