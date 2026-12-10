@@ -16,7 +16,8 @@ Let `ρ > 0` be 2-Lipschitz, with the Lipschitz estimate of Theorem 3.3 above `�
 * `theorem_7_1_mollified` ((7.5)), for `0 < ε ≤ ρ`: the pointwise bound
   `ζ_ε ∗ f ≤ C M_ε f ≤ C (ρ/ε)^d M_ρ f` with `f = 1_{B_1}|∇u|²`, Hölder's inequality on `B_{1/2}` with
   the exponents `q/2`, `m` and `p/2` (`1/m = 2/q - 2/p`), Lemma 7.6, then `M_ρ ≤ M_ε` (as `ε ≤ ρ`)
-  and the strong estimate with the constant scale `ε` for `1_{B_1}|F|²`.
+  and the strong estimate with the constant scale `ε` for `1_{B_1}|F|²`. Erratum E-g: the Hölder
+  step puts the factor `‖(ρ/ε)^d‖_{L̲^m(B_{1/2})}` on both terms of (7.5), not only on the second.
 * `theorem_7_1_mollified_two` ((7.5) at `p = q = 2`): by Fubini, `∫ ζ_ε ∗ f = ∫ f`, so
   `‖ζ_ε ∗ 1_{B_1}|∇u|²‖_{L̲¹(B_{1/2})} ≤ C(d) ‖∇u‖²_{L̲²(B_1)}`.
 

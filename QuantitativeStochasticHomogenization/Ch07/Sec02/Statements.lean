@@ -146,9 +146,9 @@ we have `f ∈ L^p(U)` and `‖f‖_{L̲^p(U)} ≤ C (‖g‖_{L̲^p(U)} + ‖f�
 Differences with the print: the norms are the normalized ones (`PDE.eLpMeanNormOn`), in the
 hypotheses as in Lemma 7.2 and in the conclusion; in unnormalized norms the conclusion reads
 `‖f‖_{L^p(U)} ≤ C ‖g‖_{L^p(U)} + C |U|^{-(p-2)/(2p)} ‖f‖_{L²(U)}`, which is what the proof gives
-(`μ_f(U) λ₀^{p-2}` with `λ₀ ≤ C ‖f‖_{L̲²(U)} + ...`); the extracted text reads the exponent
-`-(p-2)/p`, which does not scale correctly under dilations of `U` (the hypotheses are dilation
-invariant). The diameter enters through a bound `D` (Euclidean, the metric of `Vec d` being the sup
+(`μ_f(U) λ₀^{p-2}` with `λ₀ ≤ C ‖f‖_{L̲²(U)} + ...`); erratum E1: (7.33) has the exponent
+`-(p-2)/p` (the printed page (p. 288) agrees), which does not scale correctly under dilations
+of `U` (the hypotheses are dilation invariant). The diameter enters through a bound `D` (Euclidean, the metric of `Vec d` being the sup
 metric); the print's `D = diam U` is a special case, so the stated lemma is implied by the printed
 one. `U` need not be connected. At `p = 2` the conclusion holds with `C = 1` (the print's "assume
 `p > 2`"). -/
