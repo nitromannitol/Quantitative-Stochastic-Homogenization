@@ -483,7 +483,7 @@ theorem measurableSet_ball_bump (y : Vec d) (ρ : ℝ) : MeasurableSet (ball y �
     unfold euclideanNorm euclideanSq dot; fun_prop
   exact measurableSet_lt hc.measurable measurable_const
 
-theorem euclideanSq_sub_comm (u v : Vec d) : euclideanSq (u - v) = euclideanSq (v - u) := by
+theorem euclideanSq_sub_comm_l93 (u v : Vec d) : euclideanSq (u - v) = euclideanSq (v - u) := by
   simp only [euclideanSq, dot, Pi.sub_apply]
   exact Finset.sum_congr rfl fun i _ => by ring
 
@@ -547,7 +547,7 @@ theorem exists_normalizedLqNorm_sub_gradient_bumpKernel_le :
       have hsq : euclideanNorm (y' - y) ^ 2 = euclideanSq (y - y') := by
         rw [euclideanNorm, Real.sq_sqrt (show 0 ≤ euclideanSq (y' - y) from
           Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg ((y' - y) i)),
-          euclideanSq_sub_comm]
+          euclideanSq_sub_comm_l93]
       have hst : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
       rw [← hsq, ← hst]
       exact pow_lt_pow_left₀ h hn two_ne_zero

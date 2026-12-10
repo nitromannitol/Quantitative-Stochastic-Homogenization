@@ -15,6 +15,8 @@ The weak gradient in `y` of the pre-localized Green function (AKM.txt 21848-2185
 
 open MeasureTheory Set
 
+noncomputable section
+
 namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
@@ -362,13 +364,6 @@ theorem euclideanSq_smul_l93 (c : ℝ) (u : Vec d) : euclideanSq (c • u) = c ^
   simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-theorem euclideanSq_sub_le_l93 (u v : Vec d) :
-    euclideanSq (u - v) ≤ 2 * euclideanSq u + 2 * euclideanSq v := by
-  simp only [euclideanSq, dot, Pi.sub_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (u i + v i)]
-
-theorem euclideanSq_nonneg_l93 (u : Vec d) : 0 ≤ euclideanSq u :=
-  Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg (u i)
 
 /-- **The step (9.21)** (AKM.txt 21930-21938) in `L²(B)`: on `B`, if `|N − 1| ⩽ η ⩽ 1/2` and
 `|f| ⩽ p`, then `∇(f/N) − ∇f = (N⁻¹ − 1)∇f − (f/N²)∇N` has
@@ -405,13 +400,13 @@ theorem lintegral_quotientGrad_sub_le {B : Set (Vec d)} (hB : MeasurableSet B)
         ((N y)⁻¹ - 1) • g y - (f y / N y ^ 2) • h y := by
       rw [sub_smul, one_smul]; abel
     rw [heq, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-      ← ENNReal.ofReal_add (by positivity [euclideanSq_nonneg_l93 (g y)])
-        (by positivity [euclideanSq_nonneg_l93 (h y)])]
+      ← ENNReal.ofReal_add (by positivity [euclideanSq_nonneg' (g y)])
+        (by positivity [euclideanSq_nonneg' (h y)])]
     refine ENNReal.ofReal_le_ofReal ?_
-    have hs := euclideanSq_sub_le_l93 (((N y)⁻¹ - 1) • g y) ((f y / N y ^ 2) • h y)
+    have hs := euclideanSq_sub_le (((N y)⁻¹ - 1) • g y) ((f y / N y ^ 2) • h y)
     rw [euclideanSq_smul_l93, euclideanSq_smul_l93] at hs
-    have hg0 := euclideanSq_nonneg_l93 (g y)
-    have hh0 := euclideanSq_nonneg_l93 (h y)
+    have hg0 := euclideanSq_nonneg' (g y)
+    have hh0 := euclideanSq_nonneg' (h y)
     have e1 : ((N y)⁻¹ - 1) ^ 2 ≤ (2 * η) ^ 2 := by
       rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h1 2
     have e2 : (f y / N y ^ 2) ^ 2 ≤ (4 * p) ^ 2 := by
@@ -437,5 +432,142 @@ theorem lintegral_quotientGrad_sub_le {B : Set (Vec d)} (hB : MeasurableSet B)
     _ ≤ volume B * ENNReal.ofReal ((2 * (2 * η * A + 4 * p * D)) ^ 2) := by
         gcongr
         nlinarith [mul_nonneg (mul_nonneg hη hA) (mul_nonneg hp hD)]
+
+/-! ## Bounds and integrability of `P̃_r` on `K × ℝ^d` -/
+
+/-- A finite part of the sum defining `P̃_r` is bounded by the bound `g` of the Green functions
+(`Σ_k ψ(x − rk) = 1`, `0 ⩽ ζ ⩽ 1`). -/
+theorem abs_sum_preLocalizedGreen_le (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) {r : ℝ} (hr : 0 < r)
+    (a : CoefficientField d Λ) (t : ℝ) (S : Finset (LatticeIndex d)) (x y : Vec d) {g : ℝ}
+    (hg : ∀ b : CoefficientField d Λ, |G b t x y| ≤ g) :
+    |∑ k ∈ S, latticePartition r (x - r • latticeShift k) *
+        latticeCutoff r (y - r • latticeShift k) *
+          G (modifiedField hΛ (measurableSet_localizationBox r k) a) t x y| ≤ g := by
+  have hg0 : 0 ≤ g := (abs_nonneg _).trans (hg a)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc ∑ k ∈ S, |latticePartition r (x - r • latticeShift k) *
+          latticeCutoff r (y - r • latticeShift k) *
+            G (modifiedField hΛ (measurableSet_localizationBox r k) a) t x y|
+      ≤ ∑ k ∈ S, latticePartition r (x - r • latticeShift k) * g := by
+        refine Finset.sum_le_sum fun k _ => ?_
+        rw [abs_mul, abs_mul, abs_of_nonneg (latticePartition_nonneg _ _),
+          abs_of_nonneg (latticeCutoff_nonneg _ _), mul_assoc]
+        refine mul_le_mul_of_nonneg_left ?_ (latticePartition_nonneg _ _)
+        calc latticeCutoff r (y - r • latticeShift k) *
+              |G (modifiedField hΛ (measurableSet_localizationBox r k) a) t x y|
+            ≤ 1 * g := mul_le_mul (latticeCutoff_le_one _ _) (hg _) (abs_nonneg _) zero_le_one
+          _ = g := one_mul g
+    _ = (∑ k ∈ S, latticePartition r (x - r • latticeShift k)) * g := by rw [Finset.sum_mul]
+    _ ≤ 1 * g := mul_le_mul_of_nonneg_right
+        (sum_le_hasSum S (fun k _ => latticePartition_nonneg _ _) (hasSum_latticePartition hr x))
+        hg0
+    _ = g := one_mul g
+
+/-- `|P̃_r(t, x, y)| ⩽ g` if `|P_b(t, x, y)| ⩽ g` for every field `b`. -/
+theorem abs_preLocalizedGreen_le (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) {r : ℝ} (hr : 0 < r)
+    (a : CoefficientField d Λ) (t : ℝ) (x y : Vec d) {g : ℝ}
+    (hg : ∀ b : CoefficientField d Λ, |G b t x y| ≤ g) :
+    |preLocalizedGreen hΛ G r a t x y| ≤ g := by
+  rw [preLocalizedGreen_eq_sum hΛ G hr.ne']
+  exact abs_sum_preLocalizedGreen_le hΛ G hr a t _ x y hg
+
+/-- The lattice points `k` with `ζ(y − rk) ≠ 0` for some `y` with `|y_i| ⩽ R`. -/
+def cutoffWindow (r R : ℝ) : Finset (LatticeIndex d) :=
+  Fintype.piFinset fun _ => Finset.Icc (-⌈(R + 5 * r) / r⌉) ⌈(R + 5 * r) / r⌉
+
+theorem latticeCutoff_eq_zero_of_notMem_cutoffWindow {r R : ℝ} (hr : 0 < r)
+    {y : Vec d} (hy : ∀ i, |y i| ≤ R) {k : LatticeIndex d} (hk : k ∉ cutoffWindow r R) :
+    latticeCutoff r (y - r • latticeShift k) = 0 := by
+  simp only [cutoffWindow, Fintype.mem_piFinset, Finset.mem_Icc, not_forall] at hk
+  obtain ⟨i, hi⟩ := hk
+  set m := ⌈(R + 5 * r) / r⌉
+  have hm : m < |k i| := by
+    rcases not_and_or.1 hi with h | h
+    · rw [lt_abs]; right; omega
+    · rw [lt_abs]; left; omega
+  have hm' : (R + 5 * r) / r < |(k i : ℝ)| := by
+    rw [← Int.cast_abs]
+    exact (Int.le_ceil _).trans_lt (by exact_mod_cast hm)
+  have h1 : R + 5 * r < r * |(k i : ℝ)| := by
+    rw [div_lt_iff₀ hr] at hm'; linarith
+  refine latticeCutoff_eq_zero hr (i := i) ?_
+  simp only [Pi.sub_apply, Pi.smul_apply, latticeShift, smul_eq_mul]
+  have h2 : |r * (k i : ℝ)| = r * |(k i : ℝ)| := by rw [abs_mul, abs_of_pos hr]
+  have h3 := abs_sub_abs_le_abs_sub (r * (k i : ℝ)) (y i)
+  rw [abs_sub_comm] at h3
+  linarith [hy i]
+
+/-- On `{|y_i| ⩽ R}`, `P̃_r(t, x, y)` is the finite sum over `cutoffWindow r R`. -/
+theorem preLocalizedGreen_eq_sum_cutoffWindow (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) {r R : ℝ} (hr : 0 < r)
+    (a : CoefficientField d Λ) (t : ℝ) (x : Vec d) {y : Vec d} (hy : ∀ i, |y i| ≤ R) :
+    preLocalizedGreen hΛ G r a t x y =
+      ∑ k ∈ cutoffWindow r R, latticePartition r (x - r • latticeShift k) *
+        latticeCutoff r (y - r • latticeShift k) *
+          G (modifiedField hΛ (measurableSet_localizationBox r k) a) t x y := by
+  unfold preLocalizedGreen
+  refine tsum_eq_sum fun k hk => ?_
+  rw [latticeCutoff_eq_zero_of_notMem_cutoffWindow hr hy hk, mul_zero, zero_mul]
+
+/-- **`P̃_r` is integrable on `K × ℝ^d`** (in the variables `(y, x')`), for compact `K`, from a
+Gaussian bound `|P_b(t, x, y)| ⩽ C exp(−c|x − y|²)` uniform in the field and the measurability
+of `(x, y) ↦ P_b(t, x, y)`. -/
+theorem integrableOn_preLocalizedGreen (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) {r : ℝ} (hr : 0 < r)
+    (a : CoefficientField d Λ) (t : ℝ) {K : Set (Vec d)} (hK : IsCompact K)
+    (hGm : ∀ b : CoefficientField d Λ, Measurable fun p : Vec d × Vec d => G b t p.1 p.2)
+    {C c : ℝ} (hc : 0 < c)
+    (hE : ∀ (b : CoefficientField d Λ) (x y : Vec d),
+      |G b t x y| ≤ C * Real.exp (-c * euclideanSq (x - y))) :
+    IntegrableOn (fun p : Vec d × Vec d => preLocalizedGreen hΛ G r a t p.2 p.1) (K ×ˢ univ)
+      (volume.prod volume) := by
+  obtain ⟨R₀, hR₀⟩ := hK.isBounded.exists_norm_le
+  set R := max R₀ 0
+  have hyK : ∀ y ∈ K, ∀ i, |y i| ≤ R := fun y hy i =>
+    ((norm_le_pi_norm y i).trans (hR₀ y hy)).trans (le_max_left _ _)
+  set F : Vec d × Vec d → ℝ := fun p => ∑ k ∈ cutoffWindow r R,
+    latticePartition r (p.2 - r • latticeShift k) * latticeCutoff r (p.1 - r • latticeShift k) *
+      G (modifiedField hΛ (measurableSet_localizationBox r k) a) t p.2 p.1
+  have hFm : Measurable F := by
+    refine Finset.measurable_sum _ fun k _ => ?_
+    refine (Measurable.mul ?_ ?_).mul ((hGm _).comp measurable_swap)
+    · exact (contDiff_latticePartition r (n := 0)).continuous.measurable.comp
+        (measurable_snd.sub_const _)
+    · exact (contDiff_latticeCutoff r (n := 0)).continuous.measurable.comp
+        (measurable_fst.sub_const _)
+  set g : Vec d × Vec d → ℝ := fun p => C * Real.exp (-c * euclideanSq (p.2 - p.1))
+  have hgm : Measurable g :=
+    measurable_const.mul (Real.measurable_exp.comp (measurable_const.mul
+      (continuous_euclideanSq.measurable.comp (measurable_snd.sub measurable_fst))))
+  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
+  have hgi : Integrable g ((volume.restrict K).prod volume) := by
+    rw [integrable_prod_iff hgm.aestronglyMeasurable]
+    refine ⟨Filter.Eventually.of_forall fun y =>
+      ((integrable_exp_neg_mul_euclideanSq (d := d) hc).comp_sub_right y).const_mul C, ?_⟩
+    have hconst : (fun y => ∫ x', ‖g (y, x')‖) = fun _ => ∫ x', ‖g (0, x')‖ := by
+      funext y
+      simp only [g]
+      rw [show (fun x' : Vec d => ‖C * Real.exp (-c * euclideanSq (x' - y))‖) =
+          fun x' => (fun z : Vec d => ‖C * Real.exp (-c * euclideanSq z)‖) (x' - y) from rfl,
+        integral_sub_right_eq_self (fun z : Vec d => ‖C * Real.exp (-c * euclideanSq z)‖) y]
+      simp only [sub_zero]
+    rw [hconst]
+    exact integrable_const _
+  have hFi : Integrable F ((volume.restrict K).prod volume) := by
+    refine hgi.mono' hFm.aestronglyMeasurable (Filter.Eventually.of_forall fun p => ?_)
+    rw [Real.norm_eq_abs]
+    exact abs_sum_preLocalizedGreen_le hΛ G hr a t _ p.2 p.1 fun b => by
+      have := hE b p.2 p.1
+      exact this
+  have hrestr : (volume.prod volume).restrict (K ×ˢ (univ : Set (Vec d))) =
+      (volume.restrict K).prod volume := by
+    rw [← Measure.prod_restrict, Measure.restrict_univ]
+  rw [IntegrableOn, hrestr]
+  refine hFi.congr ?_
+  rw [← hrestr]
+  filter_upwards [ae_restrict_mem (hK.measurableSet.prod MeasurableSet.univ)] with p hp
+  exact (preLocalizedGreen_eq_sum_cutoffWindow hΛ G hr a t p.2 (hyK p.1 hp.1)).symm
 
 end QSH
