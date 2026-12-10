@@ -399,6 +399,14 @@ Lean: `QSH.fluctuationEstimatesFor_locFieldEstimate`
   `QSH.iIndepFun_of_localSigma`. Each side of `□_{r₀}(z)` is moved in by `2ρ + 2` (`trimWidth`,
   as ruled: ruling R3, item 2) instead of the printed `□_{r₀ − ρ}(z)`, so that the
   `ρ`-neighbourhoods of distinct trimmed cubes are separated; only the exponents change.
+- Step 2, the frame sum after (5.113) (AKM 14400-14420): `QSH.exists_blockDecomposition_comboBlock_frameSum`
+  (`Ch05/Sec04/Proposition525InductionDecomposition.lean`). Each frame is F of the `ρ^{1+δ}`-neighbourhood of the
+  frame measurable (AKM 14410, `QSH.measurable_comboIntegral_localSigma`); Lemma A.9
+  (`QSH.exists_centeredOsBound_of_osBound`, then `QSH.CenteredOsBound.osBound_and_neg`) and Lemma A.12
+  (`QSH.centeredOsBound_sum_of_colouring` with `QSH.separatedByUnit_of_latticeResidue`, the cubes translated by the
+  corner `z - Nρ/2 + ρ/2`) give the normalized frame sum with no factor `N^{d/2}`; `γ = 1 + (1 − η₁(1+δ))/16`, a
+  function of `η₁` and `δ` with `γη₁(1+δ) < 1` as in (5.110) (`QSH.exists_blockDecomposition_comboBlock_window`).
+  Step 3 sums its `2^d` frames as a finite sum (AKM 14454ff, `QSH.exists_blockDecomposition_comboBlock`).
 - Status: printed route ((5.72) reworked by qa-0r13, re-audit qa-178 PASS; the ×9 scaling is a fill).
 
 ## Section 5.4: Lemma 5.29
