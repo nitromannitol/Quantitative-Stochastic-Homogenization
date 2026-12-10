@@ -104,9 +104,10 @@ theorem memLp_correctorDatum {Λ : ℝ} (hΛ : 0 < Λ) {aBar : Mat d}
   have hss : 0 < Real.sqrt s := Real.sqrt_pos.2 hs
   have hε : 0 < α₀ / 8 := by linarith [hα.1]
   have hβ : 0 < α₀ - 4 * (α₀ / 8) := by linarith [hα.1]
-  have hcont : Continuous (fun z => coordinateDerivative k (homogenizedHeatKernel aBar s) (z - y)) :=
-    ((((contDiff_homogenizedHeatKernel aBar s).of_le le_top).continuous_fderiv one_ne_zero).clm_apply
-      continuous_const).comp (continuous_id.sub continuous_const)
+  have hcont :
+      Continuous (fun z => coordinateDerivative k (homogenizedHeatKernel aBar s) (z - y)) :=
+    ((((contDiff_homogenizedHeatKernel aBar s).of_le le_top).continuous_fderiv
+      one_ne_zero).clm_apply continuous_const).comp (continuous_id.sub continuous_const)
   refine memLp_two_of_ae_abs_le_gaussianDecay
     (c := A * (C / Real.sqrt s) * (1 + 1 / (4 * (α₀ / 8)))) ?_ hβ hs y ?_
   · exact ((aestronglyMeasurable_of_correctorOscillationAbove hosc k).sub
@@ -223,7 +224,8 @@ theorem exists_cauchySolution_greenCorrectorInitialError (hd : 0 < d) (hΛ : 0 <
       PDE.IsCauchySolution (fun z : Vec d × ℝ => a z.1) s T
         (correctorInitialDatum aBar φ s y) U ∧
       ∀ t : ℝ, s < t → t ≤ T →
-        (fun x => U.toFun (x, t)) =ᵐ[volume] fun x => greenCorrectorInitialError aBar φ P t x s y := by
+        (fun x => U.toFun (x, t)) =ᵐ[volume]
+          fun x => greenCorrectorInitialError aBar φ P t x s y := by
   have hdat := fun k => memLp_correctorDatum hΛ hsymm haBar hθ0 hosc hs hXs k
   have hg : MemLp (correctorInitialDatum aBar φ s y) 2 volume := by
     have h := memLp_finsetSum' (Finset.univ : Finset (Fin d)) fun k _ => hdat k
