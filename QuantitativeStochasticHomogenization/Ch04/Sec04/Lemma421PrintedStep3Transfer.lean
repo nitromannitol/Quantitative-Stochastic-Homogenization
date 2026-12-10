@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep3Objective
+import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectorHeatCalculus
 
 /-!
 # Lemma 4.21 by the printed route: Step 3, the transfer by Lemma 4.20 to (4.99)
@@ -48,7 +49,7 @@ theorem ofReal_localizationObjective_eq {T S σ θ : ℝ} (hS : 0 < S) (hθ : 0 
 
 /-- (4.94) as Step 2 states it, `√I[F] ≤ X`, gives the hypothesis (4.94) of
 `estimate_4_99_of_steps` with `B = X²`. -/
-theorem objective_le_sq_of_sqrt_le {T S σ θ X : ℝ} (hS : 0 < S) (hθ : 0 < θ) (hX : 0 ≤ X)
+theorem objective_le_sq_of_sqrt_le {T S σ θ X : ℝ} (hS : 0 < S) (hθ : 0 < θ)
     {F : Vec d → ℝ}
     (hi : IntegrableOn (fun y => heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator F) y ^ 2)
       (ball (0 : Vec d) (S / θ)))
@@ -117,6 +118,7 @@ theorem estimate_4_99_of_steps {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1
   refine ⟨2 + 6 * D * (1 + Ca + c ^ 2), c, by positivity, hc,
     fun S T K B E C₂ hS hST hB hE hC₂ w u v hw hu hv hwT huT hvT h4100 h494 hfin h473 htail => ?_⟩
   have hsq := hobj S T K B E hS hST hB hE w u v hw hu hv hwT huT hvT h4100 h494 hfin htail
+  have hT : 0 < T := lt_of_lt_of_le hS hST
   set W : ℝ := K ^ 2 * (S / T) ^ (2 * m) * S ^ 2 with hW
   have hW0 : 0 ≤ W := by positivity
   set ρ : ℝ := σ * S with hρ
@@ -126,7 +128,7 @@ theorem estimate_4_99_of_steps {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1
   -- (e) Lemma 4.20: `∫_{B_S} (ũ - v)² ≤ e C₂ ω θ^{-d} S^d ⨍ |Φ ∗ (ũ - v)|²`
   have hV' : V = ENNReal.ofReal ((S / θ) ^ d) * ENNReal.ofReal ω := by
     rw [hV, volume_ball_eq_unit_mul 0 (by positivity), hω, ENNReal.ofReal_toReal]
-    exact (PDE.volume_euclideanBall_lt_top _ _).ne
+    exact PDE.volume_euclideanBall_ne_top _ zero_le_one
   have he : ∫⁻ x in ball 0 S, ENNReal.ofReal ((u x - v x) ^ 2) ≤
       ENNReal.ofReal (D * C₂ * S ^ d * (3 * (B + Ca * W + c ^ 2 * E))) := by
     calc ∫⁻ x in ball 0 S, ENNReal.ofReal ((u x - v x) ^ 2)
@@ -151,8 +153,9 @@ theorem estimate_4_99_of_steps {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1
   have hf : ∫⁻ x in ball 0 S, ENNReal.ofReal ((w x - u x) ^ 2) ≤ ENNReal.ofReal (S ^ d * W) := by
     refine (h4100 S le_rfl hST).trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
     rw [hW]
+    have h1 : T ^ 2 * T⁻¹ ^ 2 = 1 := by rw [← mul_pow, mul_inv_cancel₀ hT.ne', one_pow]
     field_simp
-    ring
+    linear_combination (K ^ 2 * S ^ 2 * S ^ (m * 2) * T⁻¹ ^ (m * 2)) * h1
   calc ∫⁻ x in ball 0 S, ENNReal.ofReal ((w x - v x) ^ 2)
       ≤ ∫⁻ x in ball 0 S, (2 * ENNReal.ofReal ((w x - u x) ^ 2) +
           2 * ENNReal.ofReal ((u x - v x) ^ 2)) := by
@@ -163,10 +166,10 @@ theorem estimate_4_99_of_steps {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1
         exact ENNReal.ofReal_le_ofReal (by nlinarith [sq_nonneg (w x - 2 * u x + v x)])
     _ = 2 * (∫⁻ x in ball 0 S, ENNReal.ofReal ((w x - u x) ^ 2)) +
           2 * ∫⁻ x in ball 0 S, ENNReal.ofReal ((u x - v x) ^ 2) := by
-        rw [lintegral_add_left'
-            ((((hw.sub hu).aemeasurable.pow_const 2).ennreal_ofReal.const_mul 2).restrict),
+        rw [lintegral_add_left' (f := fun x => 2 * ENNReal.ofReal ((w x - u x) ^ 2)) ?_,
           lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
           lintegral_const_mul' _ _ ENNReal.ofNat_ne_top]
+        exact (((hw.sub hu).aemeasurable.pow_const 2).ennreal_ofReal.const_mul 2).restrict
     _ ≤ 2 * ENNReal.ofReal (S ^ d * W) +
           2 * ENNReal.ofReal (D * C₂ * S ^ d * (3 * (B + Ca * W + c ^ 2 * E))) := by
         gcongr
