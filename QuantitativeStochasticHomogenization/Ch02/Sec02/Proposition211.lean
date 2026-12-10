@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch02.Sec01.Theorem24
+import QuantitativeStochasticHomogenization.Ch02.Sec01.Theorem24Prelim
 import QuantitativeStochasticHomogenization.Ch02.Sec02.Proposition211Iteration5
 
 /-!
