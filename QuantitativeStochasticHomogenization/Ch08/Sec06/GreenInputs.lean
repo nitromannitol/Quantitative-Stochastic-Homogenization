@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Statements
 import QuantitativeStochasticHomogenization.Ch09.HomogenizedKernel
+import QuantitativeStochasticHomogenization.Ch08.Sec06.HomogenizedHeatKernel
 import QuantitativeStochasticHomogenization.AppE.GreenSemigroup
 import QuantitativeStochasticHomogenization.Ch04.Sec05.GaussianMasses
 
@@ -15,12 +16,13 @@ homogenized heat kernel `P̄` of (8.45) and the Gaussian envelope `t^{-d/2} exp(
   `(4π/α)^{d/2}` times the envelope at the sum of the times (`integral_gaussianDecay_mul`). This is
   the Gaussian convolution used with (8.62) at the end of the proof of Lemma 8.22 (AKM 20821).
 * `P̄(t, ·)` is bounded by `(4πt)^{-d/2} (det ā)^{-1/2}`, and by `C gaussianDecay α t` for every
-  `α ∈ (0, Λ⁻¹)`.
+  `α ∈ (0, Λ⁻¹)` (the latter from `Ch08/Sec06/HomogenizedHeatKernel.lean`).
 * `P(t, x, ·)` and `P(t, ·, y)` are integrable with mass one ((E.4)).
 * **Duhamel's formula** for `Q` of (8.77) (AKM 20748-20752): the integrand of `Q` is integrable, and
   `Q(t, x, s, y) - P(t, x, y) = ∫ (P̄(s, z - y) - P(s, z, y)) P(t - s, x, z) dz` by the semigroup
   property; `P̄(s, · - y) - P(s, ·, y)` has zero mass and is bounded by `C gaussianDecay α s (· - y)`
-  (AKM 20753-20760, with the Aronson bound (E.7)).
+  (AKM 20753-20760, with the Aronson bound (E.7)). The constants of the Gaussian bounds depend on
+  `α, d, Λ` (and the Aronson constant) only and are chosen before the matrix `ā`.
 
 The layer-cake formula (8.61)–(8.62) is `heatKernel_layerCake_statement` of Section 8.5 (plan task M1
 of that section); it is not repeated here.
@@ -114,18 +116,9 @@ theorem homogenizedHeatKernel_le_prefactor {A : Mat d} (hsymm : A.transpose = A)
         linarith
     _ = _ := mul_one _
 
-/-- **The Gaussian bound of `P̄`**: for `α ∈ (0, Λ⁻¹)`, `P̄(t, x) ≤ C t^{-d/2} exp(-α|x|²/(4t))`. -/
-theorem exists_homogenizedHeatKernel_le_gaussianDecay {A : Mat d} (hsymm : A.transpose = A)
-    {Λ : ℝ} (hA : HomogenizedMatrixBounds A Λ) {α : ℝ} (hα : 0 < α) (hαΛ : α < Λ⁻¹) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 0 < t → ∀ x : Vec d,
-      homogenizedHeatKernel A t x ≤ C * gaussianDecay α t x := by
-  obtain ⟨C, hC, h⟩ := exists_pow_mul_homogenizedHeatKernel_le hsymm hA 0 ⟨hα, hαΛ⟩
-  refine ⟨C, hC, fun t ht x => ?_⟩
-  have hb := h t ht x
-  simp only [pow_zero, one_mul] at hb
-  unfold gaussianDecay
-  rw [← mul_assoc, show -(α * euclideanSq x) / (4 * t) = -α * euclideanSq x / (4 * t) by ring]
-  exact hb
+/-! The Gaussian bound of `P̄`, `P̄(t, x) ≤ C t^{-d/2} exp(-α|x|²/(4t))` for `α ∈ (0, Λ⁻¹)` with
+`C(α, d, Λ)` chosen before the matrix, is `exists_homogenizedHeatKernel_le_gaussianDecay` of
+`Ch08/Sec06/HomogenizedHeatKernel.lean`. -/
 
 /-! ## The Green function: integrability and mass -/
 
@@ -212,26 +205,23 @@ theorem greenInitialValueApprox_sub_green_eq_integral (hd : 0 < d) {A : Mat d}
 
 /-- **The difference `P̄(s, · - y) - P(s, ·, y)` under a Gaussian** (AKM 20754-20760, with the
 Aronson bound (E.7)): for `α ∈ (0, Λ⁻¹)`,
-`|P̄(s, z - y) - P(s, z, y)| ≤ C s^{-d/2} exp(-α|z - y|²/(4s))`. -/
-theorem exists_abs_homogenizedHeatKernel_sub_green_le {A : Mat d} (hsymm : A.transpose = A)
-    (hA : HomogenizedMatrixBounds A Λ) {CA : ℝ → ℝ} (hNA : IsNashAronsonBounded Λ P CA)
-    {α : ℝ} (hα : 0 < α) (hαΛ : α < Λ⁻¹) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℝ, 0 < s → ∀ z y : Vec d,
-      |homogenizedHeatKernel A s (z - y) - P s z y| ≤ C * gaussianDecay α s (z - y) := by
-  obtain ⟨C₁, hC₁, h₁⟩ := exists_homogenizedHeatKernel_le_gaussianDecay hsymm hA hα hαΛ
-  obtain ⟨_, lam, -, hlam, hdet, -⟩ := exists_inverse_eigenframe hsymm hA
-  have hdet0 : 0 ≤ A.det := by
-    have := one_le_det_of_frame hlam hdet
-    linarith
-  refine ⟨C₁ + max (CA α) 0, add_nonneg hC₁ (le_max_right _ _), fun s hs z y => ?_⟩
+`|P̄(s, z - y) - P(s, z, y)| ≤ C s^{-d/2} exp(-α|z - y|²/(4s))`, with `C` depending on `α, d, Λ`
+and the Aronson constant `CA α` only, chosen before the matrix. -/
+theorem exists_abs_homogenizedHeatKernel_sub_green_le {CA : ℝ → ℝ}
+    (hNA : IsNashAronsonBounded Λ P CA) {α : ℝ} (hα : 0 < α) (hαΛ : α < Λ⁻¹) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+      ∀ s : ℝ, 0 < s → ∀ z y : Vec d,
+        |homogenizedHeatKernel A s (z - y) - P s z y| ≤ C * gaussianDecay α s (z - y) := by
+  obtain ⟨C₁, hC₁, h₁⟩ := exists_homogenizedHeatKernel_le_gaussianDecay (d := d) ⟨hα, hαΛ⟩
+  refine ⟨C₁ + max (CA α) 0, add_nonneg hC₁ (le_max_right _ _), fun A hsymm hA s hs z y => ?_⟩
   have hg := (gaussianDecay_pos (α := α) hs (z - y)).le
-  have hbar := h₁ s hs (z - y)
+  obtain ⟨hbar0, hbar⟩ := h₁ A hsymm hA s hs (z - y)
   have hP' : |P s z y| ≤ max (CA α) 0 * gaussianDecay α s (z - y) :=
     (hNA α hα hαΛ s hs z y).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hg)
   calc |homogenizedHeatKernel A s (z - y) - P s z y|
       ≤ |homogenizedHeatKernel A s (z - y)| + |P s z y| := abs_sub _ _
     _ ≤ C₁ * gaussianDecay α s (z - y) + max (CA α) 0 * gaussianDecay α s (z - y) := by
-        rw [abs_of_nonneg (homogenizedHeatKernel_nonneg hdet0 hs _)]
+        rw [abs_of_nonneg hbar0]
         exact add_le_add hbar hP'
     _ = (C₁ + max (CA α) 0) * gaussianDecay α s (z - y) := by ring
 
