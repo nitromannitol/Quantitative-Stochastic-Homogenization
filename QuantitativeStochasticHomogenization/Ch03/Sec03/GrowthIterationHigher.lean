@@ -179,7 +179,8 @@ theorem exists_limit_homogeneousHarmonic (A : Mat d) (k : ℕ) {q : ℕ → Vec 
     _ ≤ sv * ‖T'‖ * (K / sv * B * ρ ^ m / (1 - ρ)) :=
         mul_le_mul_of_nonneg_left h (mul_nonneg hsv0.le (norm_nonneg _))
     _ = _ := by ring
-/-- (3.56)–(3.57) under a growth bound, every `k`: `‖u - Ā_{k+1}‖_{L̲²(B_{r_j})} ≤ C r_j^{β-δ}`. -/
+/-- (3.56) iterated as in the filled (3.57), every `k`: `‖u - Ā_{k+1}‖_{L̲²(B_{r_j})} ≤ C r_j^{β-δ}`
+(`flatness_tsum_le_of_growth` with `n = k + 1`). -/
 theorem flatness_le_of_growth_k {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat d}
     {θ C₅ δ X r₀ M β : ℝ} {k : ℕ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hC₅ : 0 ≤ C₅) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
     (hX1 : 1 ≤ X) (hXr : X ≤ r₀)
@@ -192,93 +193,16 @@ theorem flatness_le_of_growth_k {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat 
     (j : ℕ) :
     harmonicFlatness A (k + 1) u (r₀ / θ ^ j) ≤
       4 / 3 * (C₅ * M * θ ^ (-(β - δ))) * (r₀ / θ ^ j) ^ (β - δ) := by
-  obtain ⟨σ, hσ⟩ : ∃ σ, σ = β - δ := ⟨_, rfl⟩
-  rw [← hσ]
-  have hr₀ : 0 < r₀ := by linarith
-  have hr : ∀ j : ℕ, 0 < r₀ / θ ^ j := fun j => div_pos hr₀ (pow_pos hθ0 j)
-  have hrX : ∀ j : ℕ, X ≤ r₀ / θ ^ j := fun j => by
-    rw [le_div_iff₀ (pow_pos hθ0 j)]
-    have : θ ^ j ≤ 1 := pow_le_one₀ hθ0.le hθ1.le
-    nlinarith
-  have hsucc : ∀ j : ℕ, θ * (r₀ / θ ^ (j + 1)) = r₀ / θ ^ j := fun j => by
-    rw [pow_succ]
-    field_simp
-  have hrσ : ∀ j : ℕ, 0 < (r₀ / θ ^ j) ^ σ := fun j => Real.rpow_pos_of_pos (hr j) σ
-  obtain ⟨y, hy⟩ : ∃ y : ℕ → ℝ, ∀ j, y j = harmonicFlatness A (k + 1) u (r₀ / θ ^ j) / (r₀ / θ ^ j) ^ σ :=
-    ⟨_, fun _ => rfl⟩
-  obtain ⟨l, hl⟩ : ∃ l : ℝ, l = 1 / 4 * θ ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2 - σ) := ⟨_, rfl⟩
-  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = C₅ * M * θ ^ (-σ) := ⟨_, rfl⟩
-  have hθe : ∀ e : ℝ, 0 ≤ e → θ ^ e ≤ 1 := fun e he => Real.rpow_le_one hθ0.le hθ1.le he
-  have hl0 : 0 ≤ l := by rw [hl]; have := Real.rpow_nonneg hθ0.le (((k + 1 : ℕ) : ℝ) + 1 - δ / 2 - σ); positivity
-  have hl4 : l ≤ 1 / 4 := by
-    have := hθe (((k + 1 : ℕ) : ℝ) + 1 - δ / 2 - σ) (by rw [hσ]; push_cast; linarith)
-    rw [hl]
-    linarith
-  have hK0 : 0 ≤ K := by rw [hK]; exact mul_nonneg (mul_nonneg hC₅ hM) (Real.rpow_nonneg hθ0.le _)
-  have hrec : ∀ j, y j ≤ l * y (j + 1) + K := by
-    intro j
-    have h1 := H50 (r₀ / θ ^ (j + 1)) (hrX (j + 1)) u (hsol _ (hr (j + 1)))
-    rw [hsucc j] at h1
-    have h2 : (r₀ / θ ^ (j + 1)) ^ (-δ) * scalarRms volume (ball 0 (r₀ / θ ^ (j + 1))) u ≤
-        M * (r₀ / θ ^ (j + 1)) ^ σ := by
-      calc _ ≤ (r₀ / θ ^ (j + 1)) ^ (-δ) * (M * (r₀ / θ ^ (j + 1)) ^ β) :=
-            mul_le_mul_of_nonneg_left (hgrow (j + 1)) (Real.rpow_nonneg (hr _).le _)
-        _ = M * (r₀ / θ ^ (j + 1)) ^ σ := by
-            rw [hσ, sub_eq_neg_add, Real.rpow_add (hr _)]
-            ring
-    have e1 : (r₀ / θ ^ (j + 1)) ^ σ = (r₀ / θ ^ j) ^ σ * θ ^ (-σ) := by
-      rw [radius_rpow hθ0 hr₀, radius_rpow hθ0 hr₀, pow_succ]
-      ring
-    have e2 : θ ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2) = θ ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2 - σ) * θ ^ σ := by
-      rw [← Real.rpow_add hθ0]
-      congr 1
-      ring
-    have e3 : harmonicFlatness A (k + 1) u (r₀ / θ ^ (j + 1)) = y (j + 1) * (r₀ / θ ^ (j + 1)) ^ σ := by
-      rw [hy, div_mul_cancel₀ _ (hrσ (j + 1)).ne']
-    have e4 : θ ^ σ * θ ^ (-σ) = 1 := by
-      rw [← Real.rpow_add hθ0, add_neg_cancel, Real.rpow_zero]
-    rw [hy, div_le_iff₀ (hrσ j)]
-    calc harmonicFlatness A (k + 1) u (r₀ / θ ^ j)
-        ≤ 1 / 4 * θ ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2) * harmonicFlatness A (k + 1) u (r₀ / θ ^ (j + 1)) +
-          C₅ * ((r₀ / θ ^ (j + 1)) ^ (-δ) * scalarRms volume (ball 0 (r₀ / θ ^ (j + 1))) u) := by
-          rw [← mul_assoc C₅]; exact h1
-      _ ≤ 1 / 4 * θ ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2) * harmonicFlatness A (k + 1) u (r₀ / θ ^ (j + 1)) +
-          C₅ * (M * (r₀ / θ ^ (j + 1)) ^ σ) :=
-          add_le_add (le_refl _) (mul_le_mul_of_nonneg_left h2 hC₅)
-      _ = (l * y (j + 1) + K) * (r₀ / θ ^ j) ^ σ := by
-          rw [e3, e1, e2, hl, hK]
-          linear_combination (1 / 4 * θ ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2 - σ) * y (j + 1) *
-            (r₀ / θ ^ j) ^ σ) * e4
-  have hflat0 : ∀ j, harmonicFlatness A (k + 1) u (r₀ / θ ^ j) ≤
-      scalarRms volume (ball 0 (r₀ / θ ^ j)) u := by
-    intro j
-    have := harmonicFlatness_le (A := A) (k := k + 1) u (r₀ / θ ^ j) (zero_mem_harmonicPolys A (k + 1))
-    simpa using this
-  have hB : ∀ j, y j ≤ (M * r₀ ^ δ) * (θ ^ (-δ)) ^ j := by
-    intro j
-    rw [hy, div_le_iff₀ (hrσ j)]
-    have e : (M * r₀ ^ δ) * (θ ^ (-δ)) ^ j * (r₀ / θ ^ j) ^ σ = M * (r₀ / θ ^ j) ^ β := by
-      rw [mul_assoc M, ← radius_rpow hθ0 hr₀, mul_assoc, ← Real.rpow_add (hr j), hσ]
-      congr 2
-      ring
-    rw [e]
-    exact (hflat0 j).trans (hgrow j)
-  have hlρ : l * θ ^ (-δ) < 1 := by
-    have e : l * θ ^ (-δ) = 1 / 4 * θ ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2 - σ + -δ) := by
-      rw [hl, mul_assoc, ← Real.rpow_add hθ0]
-    rw [e]
-    have := hθe (((k + 1 : ℕ) : ℝ) + 1 - δ / 2 - σ + -δ) (by rw [hσ]; push_cast; linarith)
-    linarith
-  have hyj := le_of_le_mul_succ_add hl0 (by linarith) hK0 (Real.rpow_nonneg hθ0.le _) hlρ hrec hB j
-  have h43 : K / (1 - l) ≤ 4 / 3 * K := by
-    rw [div_le_iff₀ (by linarith)]
-    nlinarith [mul_le_mul_of_nonneg_left hl4 hK0]
-  rw [hy, div_le_iff₀ (hrσ j)] at hyj
-  rw [← hK]
-  calc _ ≤ K / (1 - l) * (r₀ / θ ^ j) ^ σ := hyj
-    _ ≤ 4 / 3 * K * (r₀ / θ ^ j) ^ σ := mul_le_mul_of_nonneg_right h43 (hrσ j).le
+  have h := ((flatness_tsum_le_of_growth hθ0 hθ1 hC₅ hδ0 hδ1 hX1 hXr H50 hsol hM
+    (by push_cast; exact hβ2) hgrow).2 j).1
+  exact le_mul_rpow_of_rpow_neg_mul_le (div_pos (by linarith) (pow_pos hθ0 j)) h
 
-/-- **One step of the growth iteration** (Steps 1–2 of the proof of (3.47), every `k`). -/
+/-- **One step of the growth iteration** (Steps 1–2 of the proof of (3.47), every `k`). Step 1:
+(3.56)–(3.57) (`flatness_tsum_le_of_growth`, `n = k + 1`) and near-minimizers `p_j ∈ Ā_{k+1}`; (3.58),
+the parts of degree `k + 1` tend to zero, from `u ∈ A_k` (`hu2`, (3.54)) and (3.25). Step 2: the parts
+of degree `k + 1` are at most `K r_j^{β-δ-(k+1)}` by the telescoping sum and (3.57)
+(`homogeneousComponent_le_of_flatness_tsum`); the parts of degree `m ≤ k` change by at most
+`K r_j^{β-δ-m}` (for Step 3 of the growth iteration). -/
 theorem growth_core_k {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat d} {θ C₅ δ X r₀ M β : ℝ}
     {k : ℕ}
     (hθ0 : 0 < θ) (hθ1 : θ < 1) (hC₅ : 0 ≤ C₅) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
@@ -311,9 +235,11 @@ theorem growth_core_k {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat d} {θ C�
     rw [pow_succ]
     field_simp
   have hF := flatness_le_of_growth_k (A := A) hθ0 hθ1 hC₅ hδ0 hδ1 hX1 hXr H50 hsol hM hβ2 hgrow
+  obtain ⟨hsumE, hE⟩ := flatness_tsum_le_of_growth (n := k + 1) (A := A) hθ0 hθ1 hC₅ hδ0 hδ1 hX1 hXr
+    H50 hsol hM (by push_cast; exact hβ2) hgrow
   obtain ⟨σ, hσ⟩ : ∃ σ, σ = β - δ := ⟨_, rfl⟩
   rw [← hσ]
-  rw [← hσ] at hF
+  rw [← hσ] at hF hE
   have hσ2 : σ < (k : ℝ) + 1 := by rw [hσ]; linarith
   obtain ⟨KF, hKF⟩ : ∃ KF, KF = 4 / 3 * (C₅ * M * θ ^ (-σ)) := ⟨_, rfl⟩
   have hKF0 : 0 ≤ KF := by
@@ -424,19 +350,10 @@ theorem growth_core_k {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat d} {θ C�
   obtain ⟨aq, haq⟩ : ∃ aq : ℕ → ℝ, ∀ j, aq j = scalarRms volume (ball 0 1)
       (fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent (k + 1) (P j))) :=
     ⟨_, fun _ => rfl⟩
-  have hmem1 : ∀ m j, MemLp (fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent m (P j)))
-      2 (volume.restrict (ball (0 : Vec d) 1)) := fun m j => memLp_eval_ball _ 1
   have hθ2σ : θ ^ ((k : ℝ) + 1 - σ) < 1 := Real.rpow_lt_one hθ0.le hθ1 (by linarith)
   have hθ2σ0 : 0 ≤ θ ^ ((k : ℝ) + 1 - σ) := Real.rpow_nonneg hθ0.le _
   have hr2 : ∀ j : ℕ, (r₀ / θ ^ j) ^ (σ - (k + 1)) = r₀ ^ (σ - (k + 1)) * (θ ^ ((k : ℝ) + 1 - σ)) ^ j := fun j => by
     rw [radius_rpow hθ0 hr₀, neg_sub]
-  have hdist : ∀ j, dist (aq j) (aq (j + 1)) ≤ (C27 * KD * r₀ ^ (σ - (k + 1))) * (θ ^ ((k : ℝ) + 1 - σ)) ^ j := by
-    intro j
-    have h := hinc (k + 1) (by simp) j
-    push_cast at h
-    rw [hr2] at h
-    rw [Real.dist_eq, haq, haq]
-    exact (abs_scalarRms_sub_le (hmem1 (k + 1) j) (hmem1 (k + 1) (j + 1))).trans (h.trans_eq (by ring))
   have hrtend : Tendsto (fun j : ℕ => r₀ / θ ^ j) atTop atTop := by
     have h := (tendsto_pow_atTop_atTop_of_one_lt ((one_lt_inv₀ hθ0).2 hθ1)).const_mul_atTop hr₀
     refine h.congr fun j => ?_
@@ -476,25 +393,32 @@ theorem growth_core_k {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat d} {θ C�
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun j => ?_) hup
     rw [haq]
     exact scalarRms_nonneg _ _
-  have htail : ∀ j, aq j ≤ C27 * KD / (1 - θ ^ ((k : ℝ) + 1 - σ)) * (r₀ / θ ^ j) ^ (σ - (k + 1)) := by
+  -- Step 2: the part of degree `k + 1`, through (3.57) and (3.58)
+  have hnear : ∀ j, scalarRms volume (ball 0 (r₀ / θ ^ j))
+      (fun x => u x - MvPolynomial.eval x (P j)) ≤
+        harmonicFlatness A (k + 1) u (r₀ / θ ^ j) + (r₀ / θ ^ j) ^ σ := by
     intro j
-    have h := dist_le_of_le_geometric_of_tendsto (θ ^ ((k : ℝ) + 1 - σ)) (C27 * KD * r₀ ^ (σ - (k + 1))) hθ2σ
-      hdist haq0 j
-    rw [Real.dist_eq, sub_zero] at h
-    rw [hr2]
-    calc aq j ≤ |aq j| := le_abs_self _
-      _ ≤ _ := h
-      _ = _ := by ring
+    have e : (fun x => u x - MvPolynomial.eval x (P j)) = fun x => u x - p j x :=
+      funext fun x => by rw [hPe j x]
+    rw [e]
+    exact (hpe j).le
+  have hKS : 0 ≤ 4 / 3 * (C₅ * M * θ ^ (-σ)) / (1 - θ ^ (((k + 1 : ℕ) : ℝ) - σ)) := by
+    have : θ ^ (((k + 1 : ℕ) : ℝ) - σ) < 1 :=
+      Real.rpow_lt_one hθ0.le hθ1 (by push_cast; linarith)
+    exact div_nonneg (mul_nonneg (by norm_num) (mul_nonneg (mul_nonneg hC₅ hM)
+      (Real.rpow_nonneg hθ0.le _))) (by linarith)
+  obtain ⟨K2, hK2, htop⟩ := homogeneousComponent_le_of_flatness_tsum (n := k + 1)
+    (F := fun j => harmonicFlatness A (k + 1) u (r₀ / θ ^ j)) hθ0 hθ1 hr₀ (by push_cast; linarith)
+    hKS hmemu hPdeg hnear hsumE (fun m => (hE m).2) (Tendsto.congr haq haq0)
   -- the constant
-  have h1θ : 0 < 1 - θ ^ ((k : ℝ) + 1 - σ) := by linarith
-  refine ⟨P, (KF + 1) + C27 * KD + C27 * KD / (1 - θ ^ ((k : ℝ) + 1 - σ)),
-    by have := mul_nonneg hC27 hKD0; have := div_nonneg this h1θ.le; linarith, fun j => ?_⟩
-  have hc1 : KF + 1 ≤ (KF + 1) + C27 * KD + C27 * KD / (1 - θ ^ ((k : ℝ) + 1 - σ)) := by
-    have := mul_nonneg hC27 hKD0; have := div_nonneg this h1θ.le; linarith
-  have hc2 : C27 * KD ≤ (KF + 1) + C27 * KD + C27 * KD / (1 - θ ^ ((k : ℝ) + 1 - σ)) := by
-    have := div_nonneg (mul_nonneg hC27 hKD0) h1θ.le; linarith
-  have hc3 : C27 * KD / (1 - θ ^ ((k : ℝ) + 1 - σ)) ≤
-      (KF + 1) + C27 * KD + C27 * KD / (1 - θ ^ ((k : ℝ) + 1 - σ)) := by
+  refine ⟨P, (KF + 1) + C27 * KD + K2,
+    by have := mul_nonneg hC27 hKD0; linarith, fun j => ?_⟩
+  have hc1 : KF + 1 ≤ (KF + 1) + C27 * KD + K2 := by
+    have := mul_nonneg hC27 hKD0; linarith
+  have hc2 : C27 * KD ≤ (KF + 1) + C27 * KD + K2 := by
+    linarith
+  have hc3 : K2 ≤
+      (KF + 1) + C27 * KD + K2 := by
     have := mul_nonneg hC27 hKD0; linarith
   have hnn : ∀ e : ℝ, 0 ≤ (r₀ / θ ^ j) ^ e := fun e => Real.rpow_nonneg (hr j).le e
   have hPA : (fun x => MvPolynomial.eval x (P j)) ∈ harmonicPolys A (k + 1) := by
@@ -502,8 +426,9 @@ theorem growth_core_k {Λ : ℝ} {a : CoefficientField d Λ} {A : Mat d} {θ C�
     rw [e]
     exact hpA j
   refine ⟨hPdeg j, hPA, (he j).trans (mul_le_mul_of_nonneg_right hc1 (hnn _)), ?_, fun m hm => ?_⟩
-  · rw [← haq]
-    exact (htail j).trans (mul_le_mul_of_nonneg_right hc3 (hnn _))
+  · have h := htop j
+    push_cast at h
+    exact h.trans (mul_le_mul_of_nonneg_right hc3 (hnn _))
   · have h := hinc m (Finset.mem_range.2 (by omega)) j
     exact h.trans (mul_le_mul_of_nonneg_right hc2 (hnn _))
 

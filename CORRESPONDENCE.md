@@ -2640,11 +2640,23 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for every `R ≥ X`. This is `(i)₁`, obtained by the implication (3.47) for `k = 1`.
 - Proof: the implication (3.47) for `k = 1`, from (3.51) (`QSH.equation_3_50` for polynomials of degree two), `(i)₀`
   (`QSH.theorem_3_8_zero`) and `(ii)₁` (`QSH.theorem_3_8_ii_one`). Steps 1–2 (`QSH.growth_core`,
-  `Ch03/Sec03/GrowthIteration.lean`): along `r_j = θ^{-j} r₀`, a bound `‖u‖_{L̲²(B_{r_j})} ≤ M r_j^β`
-  with `β ≤ 2` and (3.51), summed as in (3.56)–(3.57) (`QSH.flatness_le_of_growth`), give `p_j ∈ Ā_2`
-  with `‖u - p_j‖_{L̲²(B_{r_j})} ≤ K r_j^{β-δ}`; by (3.27), the parts of degree two of the `p_j` are at
-  most `K r_j^{β-δ-2}` on `B_1` (they tend to zero since `u ∈ A_1`, as in (3.58)), and the parts of
-  degree zero and one change from `j` to `j + 1` by at most `K r_j^{β-δ}` and `K r_j^{β-δ-1}`. Step 3
+  `Ch03/Sec03/GrowthIteration.lean`), as printed: along `r_j = θ^{-j} r₀`, with
+  `E_{k+1}(r_j) = r_j^{-(k+1)} ‖u - Ā_{k+1}‖_{L̲²(B_{r_j})}`, (3.51) gives (3.56), and (3.56) is summed
+  over `j ≥ m` and reabsorbed into (3.57) (`QSH.flatness_tsum_le_of_growth`, for every degree;
+  `QSH.tsum_le_of_le_mul_succ_add`). Filled gap in (3.57) (checker verdict, t38 item 2): "since
+  `lim E_{k+1}(r_j) = 0` we may sum" needs finite sums; iterating (3.56) upward with `E_{k+1}` bounded
+  gives `E_{k+1}(r_m) ≤ Σ_{i ≥ 0} l^i a_{m+1+i}` (`QSH.le_tsum_of_le_mul_succ_add`), hence
+  `E_{k+1}(r_j) → 0`, and the finite sums of (3.56) are reabsorbed before the limit. (3.58) from
+  `u ∈ A_1` and (3.25); Step 2: `|∇² p_m| ≤ C Σ_{j ≥ m} (E(r_j) + E(r_{j+1}) + r_j^{β-δ-2})` by the
+  telescoping sum and (3.58), bounded by (3.57) (`QSH.homogeneousComponent_le_of_flatness_tsum`). The
+  source term of (3.56) is kept as `r_{j+1}^{-(k+1+δ)} ‖u‖_{L̲²(B_{r_{j+1}})}` (the form before the
+  triangle inequality with `p_{j+1}` and (3.55)) and is bounded by the growth bound
+  `‖u‖_{L̲²(B_{r_j})} ≤ M r_j^β`, `β ≤ 2`, of the growth iteration of Step 3 below; so (3.59)–(3.60)
+  are not used. The outputs: `p_j ∈ Ā_2` (near-minimizers) with
+  `‖u - p_j‖_{L̲²(B_{r_j})} ≤ K r_j^{β-δ}` (`QSH.flatness_le_of_growth`), parts of degree two at most
+  `K r_j^{β-δ-2}` on `B_1`, and parts of degree zero and one changing from `j` to `j + 1` by at most
+  `K r_j^{β-δ}` and `K r_j^{β-δ-1}`; for every `k` the same lemmas give `QSH.growth_core_k`
+  (`Ch03/Sec03/GrowthIterationHigher.lean`). Step 3
   is organized differently: in place of the sums `ω(m)` of (3.61)–(3.70), the growth exponent is
   lowered from `2` by `δ` finitely many times (`QSH.growth_step_large`, while `β - δ > 1`), with
   `δ = 2/(2n+1) ≤ δ₀` so that `β - δ = 1` never occurs, and in the last step (`QSH.growth_step_final`,
