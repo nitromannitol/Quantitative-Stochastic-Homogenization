@@ -3468,7 +3468,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   the Sec 8.3 cutoff/heat-kernel representation (`caloricUnitCommutatorIntegral`). Ruling: coord-check-q25b-form (lc-chk3).
 - **E3, print slip ((8.16)).** The right side should be `‖f‖_{H¹_par(I × U)}`, not `‖∇f‖_{L²(I × U)}`: for `f = t - t₀`, `∇f = 0` while
   `∇u ≢ 0`. The proofs of Lemmas 8.4 and 8.6 use the corrected form. No statement changes.
-- **E4 ((8.17)).** The global Meyers exponent depends on `U`: the deterministic forms carry `δ ≤ δ₀(U, d, Λ)`, and in (8.13) `β`
+- **E4 ((8.17)).** The global Meyers exponent depends on `U` (erratum E-1.62-delta0, ruling lc-coord 10 Dec 03:54Z: (1.62) cites
+  Theorem C.7, which gives `δ₀(U, d, Λ)`): the deterministic forms carry `δ ≤ δ₀(U, d, Λ)`, and in (8.13) `β`
   depends on `U`, as in `theorem_2_18`. The book cites (8.17) ([7, Prop. B.2]); it is used only for the constant-coefficient solution
   `u` (Lemmas 8.4 and 8.6, 19303-19309 and 19446-19453).
 - **`U ⊆ □₀`** instead of the print's `U ⊆ B_{1/2}` (stronger, with the same proof; as Theorem 2.18).
@@ -3568,6 +3569,11 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   exchanged, `‖∇_x G(·, x)‖_{L̲²(B_r(y))} ≤ C|y − x|^{1−d}`, which is what "by symmetry" proves. It is not rewritten as
   `∇_y G(x, ·)`, because `G` of (8.50) is not symmetric in `d = 2`. In (8.57) the print's `B_r(y) × B_{r'}(y)` is read
   as `B_r(x) × B_{r'}(y)`.
+- **Theorem 8.15, joint measurability.** `DxP` is jointly measurable in `(x', y', τ)` and `DDP t` in `(x', y')` for every `t`
+  (`Measurable`, not a.e.: (8.53) is at a single time). The printed proof of (8.53) uses Tonelli on products (AKM 20150-20168);
+  `IsParabolicGreenRegular` fixes both only section-wise, and a modification on a product-non-measurable set with null sections
+  keeps every hypothesis. A completion of the formalized object, not an erratum; the Green function of Proposition E.1 has Borel
+  versions (E.1 bridge). Ruling lc-coord 10 Dec 03:32Z, checked by lc-chk.
 - **Theorem 8.16, `H¹_loc` away from the pole.** The printed "solution" is (0.38), `A(U) ⊂ H¹_loc(U)` (AKM 1304). The
   weak gradient and weak divergence of the library are `L¹_loc` notions, so the statement adds the `H¹_loc` half:
   `∇_x G(·, y)` is in `L²` of every ball `B_R(x)` with `R < |x − y|`, and `∇_y ∂_{x_i} G(x, ·)` in `L²` of every ball
