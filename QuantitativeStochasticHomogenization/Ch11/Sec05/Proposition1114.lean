@@ -45,7 +45,6 @@ namespace QSH
 
 variable {d : ℕ}
 
--- private copy of ball_half_subset_triadicCube_zero (Ch08/Sec03), kept to avoid a heavy import
 /-- The ball `B_{1/2}` is contained in the unit cube `□_0`. -/
 private lemma ball_half_subset_triadicCube_zero [NeZero d] :
     ball (0 : Vec d) (1 / 2) ⊆ triadicCube d 0 := fun x hx => by
