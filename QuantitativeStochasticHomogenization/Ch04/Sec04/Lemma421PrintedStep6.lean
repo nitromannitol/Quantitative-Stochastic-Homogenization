@@ -11,7 +11,7 @@ second term on the left of (4.91). Since by (4.88), ... `dim(V_r^δ/ℝ) = dim(A
 that `T` is within `O_s(C r^{−γ})` of an isometry. ... its inverse is within `O(h)` of an isometry
 as well ... This observation yields the estimate for the first term on the left of (4.91)."
 
-Defined here, verbatim from the approved statement batch qa-289: `truncatedHeatSq`
+Defined here, verbatim from the frozen statement batch qa-289b: `truncatedHeatSq`
 (`‖f‖²_{L²(Φ_r^δ)}` with the truncated heat kernel `Φ_r^δ = Φ_r 1_{B_T}` of (4.89)) and
 `localizationDistance491` (the left-hand side of (4.91)).
 
@@ -23,6 +23,9 @@ The norm of `L²(Φ_r^δ)` on gradient fields is that of the `ℓ²`-product of 
 * `hspan`, `hmem` say that the `G_i` span the rescaled gradients of `A₁` (the dimension count of
   (4.88): `dim(A₁/ℝ) = d`);
 * `hlow` is the lower bound which makes `T` "within `h` of an isometry".
+  Filled gap: the print's "by linearity" divides by `‖∇w‖` uniformly in `w`, which needs a
+  quantitative frame bound `μ` for the columns; (4.88) gives only linear independence. The
+  hypothesis `hlow` supplies `μ` (to be `μ(d, Λ)` from `heatGram_lower_bound` at the assembly).
 
 The conclusion is `localizationDistance491 W r ≤ 4ρ/μ` (`localizationDistance491_le_of_matched`).
 -/
@@ -40,17 +43,51 @@ def truncatedHeatSq {d : ℕ} (r T : ℝ) (f : Vec d → Vec d) : ℝ :=
   ∫ x in ball (0 : Vec d) T, heatKernel 0 r x * euclideanSq (f x)
 
 /-- The left-hand side of (4.91) for the basis `W` of `V_r^δ`:
-`sup_{u ∈ A₁(Φ_r^δ)} inf_{w ∈ V_r^δ} ‖∇u − ∇w‖_{L²(Φ_r^δ)}
-  + sup_{w ∈ V_r^δ(Φ_r^δ)} inf_{u ∈ A₁} ‖∇u − ∇w‖_{L²(Φ_r^δ)}`. -/
+`sup_{u ∈ A₁(Φ_r)} inf_{w ∈ V_r^δ} ‖∇u − ∇w‖_{L²(Φ_r^δ)}
+  + sup_{w ∈ V_r^δ(Φ_r^δ)} inf_{u ∈ A₁} ‖∇u − ∇w‖_{L²(Φ_r^δ)}`.
+Reading 6 of the statement batch (qa-289b): `A₁(Φ_r)` is the unit ball for the full heat-kernel
+norm `∫_{ℝ^d} Φ_r |∇u|²` (a lintegral), as printed; `V_r^δ(Φ_r^δ)` is the unit ball for the
+truncated seminorm `truncatedHeatSq`. -/
 def localizationDistance491 {d : ℕ} {Λ : ℝ} {a : CoefficientField d Λ} {T S σ θ C₀ : ℝ}
     (W : LocalizedBasis a 0 T S σ θ C₀) (r : ℝ) : ℝ≥0∞ :=
-  (⨆ (u : HarmonicA1 a) (_ : truncatedHeatSq r T u.grad ≤ 1), ⨅ c : Vec d,
+  (⨆ (u : HarmonicA1 a)
+      (_ : ∫⁻ x, ENNReal.ofReal (heatKernel 0 r x * euclideanSq (u.grad x)) ≤ 1), ⨅ c : Vec d,
       ENNReal.ofReal
         (Real.sqrt (truncatedHeatSq r T fun x => u.grad x - localizedGradient W c x))) +
   (⨆ (c : Vec d) (_ : truncatedHeatSq r T (localizedGradient W c) ≤ 1), ⨅ u : HarmonicA1 a,
       ENNReal.ofReal (Real.sqrt (truncatedHeatSq r T fun x => u.grad x - localizedGradient W c x)))
 
 variable {d : ℕ} {T r : ℝ}
+
+private theorem euclideanSq_nonneg_s6 (v : Vec d) : 0 ≤ euclideanSq v := by
+  unfold euclideanSq dot
+  exact Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
+
+private theorem heatKernel_nonneg_s6 (r : ℝ) (x : Vec d) : 0 ≤ heatKernel 0 r x := by
+  unfold heatKernel euclideanHeatKernel
+  exact mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.exp_pos _).le
+
+/-- **`A₁(Φ_r) ⊆ A₁(Φ_r^δ)`**: the truncated seminorm `‖f‖²_{L²(Φ_r^δ)} = ∫_{B_T} Φ_r |f|²` is at
+most the full heat-kernel integral `∫_{ℝ^d} Φ_r |f|²` (the integrand is nonnegative), so the unit
+ball of the printed class `A₁(Φ_r)` lies in the truncated unit ball. -/
+theorem truncatedHeatSq_le_one {f : Vec d → Vec d}
+    (hf : ∫⁻ x, ENNReal.ofReal (heatKernel 0 r x * euclideanSq (f x)) ≤ 1) :
+    truncatedHeatSq r T f ≤ 1 := by
+  have hnn : ∀ x, 0 ≤ heatKernel 0 r x * euclideanSq (f x) := fun x =>
+    mul_nonneg (heatKernel_nonneg_s6 r x) (euclideanSq_nonneg_s6 _)
+  refine ENNReal.ofReal_le_one.mp ?_
+  unfold truncatedHeatSq
+  calc ENNReal.ofReal (∫ x in ball (0 : Vec d) T, heatKernel 0 r x * euclideanSq (f x))
+      ≤ ‖∫ x in ball (0 : Vec d) T, heatKernel 0 r x * euclideanSq (f x)‖ₑ := by
+        rw [Real.enorm_eq_ofReal_abs]
+        exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+    _ ≤ ∫⁻ x in ball (0 : Vec d) T, ‖heatKernel 0 r x * euclideanSq (f x)‖ₑ :=
+        enorm_integral_le_lintegral_enorm _
+    _ = ∫⁻ x in ball (0 : Vec d) T, ENNReal.ofReal (heatKernel 0 r x * euclideanSq (f x)) :=
+        lintegral_congr fun x => Real.enorm_of_nonneg (hnn x)
+    _ ≤ ∫⁻ x, ENNReal.ofReal (heatKernel 0 r x * euclideanSq (f x)) :=
+        setLIntegral_le_lintegral _ _
+    _ ≤ 1 := hf
 
 /-- The `ℓ²`-product of `d` copies of `L²(B_T)`. -/
 abbrev GradL2 (d : ℕ) (T : ℝ) : Type :=
@@ -149,10 +186,11 @@ theorem localizationDistance491_le_of_matched {Λ : ℝ} {a : CoefficientField d
     filter_upwards [Lp.coeFn_sub (u.ballGrad 0 T k) (pairCombination F c k), u.ballGrad_ae k,
       pairCombination_ae W c k] with x h1 h2 h3
     rw [Pi.sub_apply, h1, Pi.sub_apply, h2, h3, Pi.sub_apply]
-  have hu1 : ∀ u : HarmonicA1 a, truncatedHeatSq r T u.grad ≤ 1 →
+  have hu1 : ∀ u : HarmonicA1 a,
+      ∫⁻ x, ENNReal.ofReal (heatKernel 0 r x * euclideanSq (u.grad x)) ≤ 1 →
       ‖heatTuple hr (u.ballGrad 0 T)‖ ≤ 1 := fun u hu => by
     rw [← sqrt_truncatedHeatSq_eq hr u.ballGrad_ae]
-    exact Real.sqrt_le_one.mpr hu
+    exact Real.sqrt_le_one.mpr (truncatedHeatSq_le_one hu)
   have hc1 : ∀ c : Vec d, truncatedHeatSq r T (localizedGradient W c) ≤ 1 →
       ‖∑ i, c i • heatTuple hr (F i).2‖ ≤ 1 := fun c hc => by
     rw [← heatTuple_pairCombination, ← sqrt_truncatedHeatSq_eq hr (pairCombination_ae W c)]
@@ -175,10 +213,6 @@ theorem localizationDistance491_le_of_matched {Λ : ℝ} {a : CoefficientField d
 
 /-! ## The cap of (4.91), and Step 6 without the smallness condition -/
 
-private theorem euclideanSq_nonneg_s6 (v : Vec d) : 0 ≤ euclideanSq v := by
-  unfold euclideanSq dot
-  exact Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
-
 private theorem euclideanSq_neg_s6 (v : Vec d) : euclideanSq (-v) = euclideanSq v := by
   simp only [euclideanSq, dot, Pi.neg_apply, neg_mul_neg]
 
@@ -196,7 +230,7 @@ theorem localizationDistance491_le_two {Λ : ℝ} {a : CoefficientField d Λ} {S
   · refine iInf_le_of_le 0 ?_
     rw [localizedGradient_zero]
     simp only [sub_zero]
-    exact ENNReal.ofReal_le_one.mpr (Real.sqrt_le_one.mpr hu)
+    exact ENNReal.ofReal_le_one.mpr (Real.sqrt_le_one.mpr (truncatedHeatSq_le_one hu))
   · refine iInf_le_of_le (zeroHarmonicA1' a) ?_
     have he : (fun x => (zeroHarmonicA1' a).grad x - localizedGradient W c x) =
         fun x => -localizedGradient W c x := by

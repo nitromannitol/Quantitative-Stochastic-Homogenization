@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma420Steps
+import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakCongruence
 
 /-!
 # Elements of `A_1` from the solution space of Theorem 3.8
@@ -59,9 +60,18 @@ theorem exists_grad_of_mem_solutionGrowthSpace {a : CoefficientField d Λ} {k : 
       HasWeakDivergence (ball 0 R) (fun x => (a x).mulVec (G x)) (fun _ => 0) := by
     intro R hR
     obtain ⟨-, g, -, hgw, hdiv⟩ := hu.1 R hR
-    refine hdiv.congr_ae_restrict (isOpen_ball 0 R) ?_
-    filter_upwards [hae R hR g hgw] with x hx
-    rw [hx]
+    have hF : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) R)),
+        (a x).mulVec (g x) = (a x).mulVec (G x) := by
+      filter_upwards [hae R hR g hgw] with x hx
+      rw [hx]
+    refine ⟨fun i => locallyIntegrableOn_congr_ae (isOpen_ball 0 R) (hdiv.1 i) ?_, hdiv.2.1,
+      fun ψ hψ => ?_⟩
+    · filter_upwards [hF] with x hx
+      rw [hx]
+    · rw [← hdiv.2.2 ψ hψ]
+      refine integral_congr_ae ?_
+      filter_upwards [hF] with x hx
+      rw [hx]
   refine ⟨fun i => ?_, locallyIntegrableOn_const 0, fun ψ hψ => ?_⟩
   · rw [locallyIntegrableOn_univ]
     intro x
@@ -72,8 +82,8 @@ theorem exists_grad_of_mem_solutionGrowthSpace {a : CoefficientField d Λ} {k : 
     have hx : x ∈ ball (0 : Vec d) (euclideanNorm x + 1) := by
       rw [mem_ball_zero_iff']
       linarith
-    exact (hloc i).integrableAt_nhds_of_isOpen (isOpen_ball 0 _) hx |>.elim
-      fun U hU => ⟨U, hU.1, hU.2⟩
+    have h := hloc i x hx
+    rwa [(isOpen_ball 0 _).nhdsWithin_eq hx] at h
   · obtain ⟨R, hR, hK⟩ := exists_ball_of_isCompact hψ.2.1.isCompact
     have htest : IsSpatialTest (ball 0 R) ψ := ⟨hψ.1, hψ.2.1, hK⟩
     have h1 := (hdivR R hR).2.2 ψ htest
@@ -108,7 +118,6 @@ def HarmonicA1.ofMem {a : CoefficientField d Λ} {u : Vec d → ℝ}
   growth := by
     refine hu.2.congr' (Eventually.of_forall fun R => ?_)
     simp only [scalarRms, sq_abs, zpow_neg, zpow_ofNat]
-    norm_num
 
 @[simp] theorem HarmonicA1.ofMem_potential {a : CoefficientField d Λ} {u : Vec d → ℝ}
     (hu : u ∈ solutionGrowthSpace a 1) : (HarmonicA1.ofMem hu).potential = u := rfl
