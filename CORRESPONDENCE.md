@@ -3720,6 +3720,10 @@ Statements approved by the coordinator after an independent review. Book lines a
   estimate `interior_parabolic_meyers_statement`, in the form (3.14) (5434-5440), used only where Theorem C.1 is used in the
   proof of Theorem 3.3; the existence for the Cauchy–Dirichlet problem with a constant matrix
   `cauchy_dirichlet_existence_statement` (Lions' theorem for `u - f`). The first two take `u` on `(-R², 0)`, as Theorem 8.7.
+- `cauchy_dirichlet_existence` (`Ch08/Sec03/CauchyDirichletExistence.lean`, with `CauchyDirichletSource.lean`): proved given the
+  source Lions lemma (team C), the named hypothesis `exists_domain_parH1_solution_source` (the statement of
+  `exists_domain_parH1_solution` with a source `F`). Filled gap: no printed proof (the analogue of the elliptic Dirichlet problem
+  in the proof of Theorem 3.3). `w = f - u` solves `∂ₜw = ∇·(A∇w + G - A∇f)` with zero data; `u = f - w`.
 - `interior_parabolic_meyers_divergence_statement` (`Ch08/Sec03/InteriorParabolicMeyers.lean`; approved, lc-coord2, 9 Dec
   18:38Z, after coord-check-q29f). The parabolic form of Theorem C.1 for a right side `∇·F` (as `theorem_C_1_divergence`,
   AKM 28666-28675): for `d ≥ 1`, `Λ ≥ 1` there are `δ(d, Λ) ∈ (0, 1)` and `C(d, Λ)` with
@@ -3735,6 +3739,50 @@ Statements approved by the coordinator after an independent review. Book lines a
   (`equation_8_27_statement`, 19540-19560) for every `ϕ ∈ C¹_c(B_R)` with `|∇ϕ| ≤ K R^{-(d+1)}`, `K` explicit (the
   normalization `∫ϕ = 1` is not used by (8.27)), and the print's right side read with the normalized norm, which is what its
   proof gives.
+- **Theorem 8.7 / Remark 8.8: proved given the caloric approximation (plan T8)** (`Ch08/Sec03/Theorem87.lean`).
+  `theorem_8_7_of_caloric : section_8_3_caloric_approximation_statement → theorem_8_7_statement` follows the route of
+  `theorem_3_3` (19589, 5529): the caloric approximation at every `ρ ∈ [X, R/2]` (for the restriction of `u` to
+  `B_ρ × (-ρ², 0)`) is the hypothesis of `lemma_8_9_halfCylinder` with exponent `α(d - s)` and constant `max C 1`; the scale is
+  `2X` (`O_s(2C)`). `remark_8_8_of_theorem_8_7 : theorem_8_7_statement → remark_8_8_statement` is Theorem 8.7 followed by
+  `remark_8_8_of_estimate` (19517-19588), for a solution on `(-R², 0]` through its restriction to `(-R², 0)`. Reduction: the
+  caloric approximation is a hypothesis.
+
+## Section 8.3: Theorem 8.7 and Remark 8.8 from Theorem 8.3 (`Ch08/Sec03/Theorem87Assembled.lean`)
+
+`theorem_8_7_of_theorem_8_3 (h83 : theorem_8_3_random_statement) (hsrc : ∀ d, exists_domain_parH1_solution_source d) :
+theorem_8_7_statement` and `remark_8_8_of_theorem_8_3` (same hypotheses, `remark_8_8_statement`). The two remaining inputs:
+Theorem 8.3 in its random form (8.13), and the source form of the Lions existence lemma on a domain (team C's open input).
+The book gives no proof of Theorem 8.7 beyond 19589 ("The proof of Theorem 8.7 requires the following parabolic version of
+Lemma 3.4"); the route is the proof of Theorem 3.3 (5529) with the parabolic Proposition 3.2 (the caloric approximation, the
+proof 5434-5457 transposed) in place of Proposition 3.2. The chain:
+
+- **T9, Theorem 8.7 and Remark 8.8 from the caloric approximation** (0404b15b, `Theorem87.lean`): see the section above.
+  Filled gap (19589, 5529): the route of `theorem_3_3` with `lemma_8_9_halfCylinder`, scale `2X`.
+- **T8, the caloric approximation** (`section_8_3_caloric_approximation_of h83 hM hCD`, 70f6c808,
+  `CaloricApproximation.lean`, `CaloricScaleReduction.lean`): the proof of Proposition 3.2 (5434-5457) with Theorem 8.3 in
+  place of Theorem 2.18. The fills:
+  - Filled gap (5434-5457, 19589), steps 1-3 (`caloric_scale_reduction`): the solution is extended to the top time, dilated to
+    the unit scale (`ParabolicDilation.lean`, a library tool) and the mean `(u)_{Q_R}` is subtracted; the data norm has three
+    terms: `∇f` by (3.14), the flux by `|aξ| ≤ Λ|ξ|`, and `f` by the interior `L^{2+4/d}` bound, with `δ = min δ_M (4/d)`.
+  - Filled gap (5434-5455, 19589), the interior `L^{2+4/d}` bound (`interior_parabolic_lp_bound`, `InteriorParabolicLpBound.lean`):
+    the parabolic Sobolev embedding in place of the Sobolev–Poincaré step of the library's elliptic `proposition_3_2`
+    (the print bounds only `∇u`, 5440).
+  - Filled gap (19060), step 4 (`section_8_3_caloric_approximation_of_scale_reduction`): the random scale `X_σ^{1/s} ∨ 2`
+    (the print: `∨ 1`) since Theorem 8.3 needs `ε = R⁻¹ ≤ 1/2`, and the rate exponent `α = min β 1 / 2` ((8.13) is linear
+    in the rate). Ruling coord-check-ra150: no erratum, no DEVIATIONS row.
+  - Filled gap (5455-5457), the homogenized solution carried back to `Q_{R/2}` (`exists_dilate_back_solution`).
+- **(3.14), the interior parabolic Meyers estimate** (`interior_parabolic_meyers : interior_parabolic_meyers_statement`,
+  8299b6bf, `InteriorParabolicMeyersForm.lean`, from `interior_parabolic_meyers_divergence` in
+  `InteriorParabolicMeyersProof.lean`, `InteriorReverseHolder.lean`, `LocalParabolicGehring.lean`,
+  `LocalParabolicGehringIntegration.lean`, `ParabolicTimeShift.lean`). Filled gap (5434-5440, 19589): the form (3.14) by a
+  cover of `Q_{R/2}` by translated cylinders, the divergence form on each and the Caccioppoli inequality (Lemma 8.1); the
+  divergence form is the parabolic Theorem C.1 (route of Lemma C.4, Appendix C).
+- **T7, the Cauchy–Dirichlet problem with a constant matrix** (`cauchy_dirichlet_existence hsrc`, 79eb51b4,
+  `CauchyDirichletExistence.lean`, `CauchyDirichletSource.lean`): see the section above. Filled gap (the existence
+  presupposed by Theorem 8.3, 19061-19066): `w = f - u` with zero data, from the named hypothesis
+  `exists_domain_parH1_solution_source` (team C).
+
+Audits: ra141, ra150, ra159 (T8), ra149 (T9), ra153 (T7), ra127/ra145 ((3.14)); all PASS.
 
 ## Section 8.3 and Lemma 8.9
 
