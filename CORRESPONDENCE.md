@@ -4311,3 +4311,25 @@ side is $O(L^{-2})$.
     conormal condition on {x₁ = 0}, and the Dirichlet condition with the odd reflection on {x₂ = 0}, with integration by
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
+
+## Section 5.4: Theorem 5.26, steps 1-5 and 11 (`Ch05/Sec04/Theorem526*.lean`)
+
+- Status: printed route for steps 1, 3-5 and 11 (fills stated below); step 2: ROUTE DEVIATION (erratum E-5.26-S2),
+  DEVIATIONS.md. `theorem_5_26` itself is not written yet.
+- `theorem_5_26` is not in Lean yet; these modules prove the steps of the printed proof for abstract fields
+  (jointly measurable, bounded), which the assembly takes from the joint version of `J₁` and `LocalizedFieldInput`.
+- Step 1 ((5.85)): `tendstoInDistribution_of_localization_526`. The difference of the weighted fluctuations is bounded by
+  Lemma A.4 (`abs_weightedFluct526_sub_le`), tends to zero in probability when `r^{d/2} c(r) → 0`
+  (`tendstoInMeasure_of_osBound_526`, by Lemma A.1), and Slutsky's lemma transfers the convergence in law.
+- Step 2 (Lemma 5.2): `tendstoInDistribution_pi_of_forall_sum_526` is Lemma 5.2 (1) along `r → ∞` (Mathlib's Cramér–Wold
+  theorem on sequences, via `tendsto_iff_seq_tendsto`). ROUTE DEVIATION (erratum E-5.26-S2):
+  `tendstoInDistribution_of_entryWeights_526` reduces to vector weights `(F_b)_b`, not to one weight `f`
+  (DEVIATIONS.md).
+- Steps 3-5: `osBound_step345_526` ((5.88) with Lemma A.4, the identity `∫ f(x)(Φ_{rx} ∗ J) dx = r^{-d} ∫ g J`, the
+  decomposition (5.122)). The defect of the library's (5.88) is `CA r₁^{-γ}` (Theorem 4.6 (i) at the exponent `γ`).
+- (5.123): `abs_weight526_sub_le`, for `|y - y'|² ≤ t` (the print: `|y - y'| ≤ r^η`; cubes of side `r^κ ≪ r^η`).
+- Step 7, the Jensen bound after (5.124): `summable_and_tsum_sq_weight526_factor_le`; the lattice sum of the heat kernel
+  is a fill.
+- Step 11: `abs_riemannSum_weight526_sub_le` (the Riemann sum, error `C r^{-(η-κ)}`; the print has `r^{-2(η-κ)}`, (5.123)
+  gives the first power, harmless since only the limit is used) and `tendsto_integral_sq_weight526`
+  (`r^{-d} ∫ g² → ‖f‖²₂`, not printed: parabolic scaling and the `L²` continuity of the heat flow).
