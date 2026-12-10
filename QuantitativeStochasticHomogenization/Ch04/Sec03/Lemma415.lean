@@ -6,6 +6,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.CommutatorJointMeasurable
 import QuantitativeStochasticHomogenization.Ch04.Sec01.Definition45
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientEstimatesLiouville
 import QuantitativeStochasticHomogenization.AppA.AlmostSureOsBound
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Lemma 4.15: the assembly
@@ -138,7 +139,7 @@ theorem lemma_4_15_of_aemeasurable (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s �
   obtain ⟨h45, -⟩ := h414 P hP J hJ hF
   -- the jointly measurable version `H` of `H_r`, with (4.45)
   obtain ⟨H, hHm, hHb, hHae, hHos⟩ := exists_measurable_commutatorSup_version_osBound S
-    (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S)
+    (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S)
     (hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S) hΛ.le hsym hbd hr0
     (fun x => (h45 x r hr1).2)
   have hH0 : ∀ a x, 0 ≤ H a x := fun a x => (hHb a x).1
@@ -254,7 +255,7 @@ theorem lemma_4_15 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0
     have h := (le_div_iff₀ (Real.sqrt_pos.2 two_pos)).1 hrR
     nlinarith
   exact aemeasurable_smoothingDefect S
-    (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S)
+    (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S)
     (hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S) z hr0 hrR'
 
 end QSH

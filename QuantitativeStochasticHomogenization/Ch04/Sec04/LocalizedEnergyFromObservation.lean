@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.BallExcessDecayProof
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationProof
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # The localized energy estimate (5.85) from the observation estimate
@@ -94,7 +95,7 @@ theorem localizedEnergy_of_observation
       ∃ σ θ C₀ : ℝ, 0 < σ ∧ σ ≤ 1 / 2 ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < C₀ ∧
         LocalizationObservationEstimate d Λ s δ γ α σ θ C₀ ((d : ℝ) / 2)) :
     QSH.Frozen.localizedEnergy := by
-  refine localizedEnergy_of_slope firstOrderLiouville fun d hd Λ s δ γ hΛ hs1 hs2 hδ hγ1 hγ2 => ?_
+  refine localizedEnergy_of_slope firstOrderLiouville_printed fun d hd Λ s δ γ hΛ hs1 hs2 hδ hγ1 hγ2 => ?_
   have hβ : 1 ≤ (d : ℝ) / 2 := by
     have : (2 : ℝ) ≤ d := by exact_mod_cast hd
     linarith

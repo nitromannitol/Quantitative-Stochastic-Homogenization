@@ -1,8 +1,6 @@
-import QuantitativeStochasticHomogenization.Ch04.Sec05.CubeDecomposition
-import QuantitativeStochasticHomogenization.Ch04.Sec04.CoordinateMinimizerCoercivity
-import QuantitativeStochasticHomogenization.Ch04.Sec04.SmoothedObservationBound
 import Mathlib.MeasureTheory.Covering.DensityTheorem
 import PDEFoundation.Measure.BallVolume
+import QuantitativeStochasticHomogenization.Front.BallBasics
 
 /-!
 # Lebesgue differentiation on Euclidean balls
