@@ -2147,7 +2147,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (2.42) comes from `Λ⁻¹ Id ≤ a*⁻¹(U) ≤ Id` and the bounds of the inverse of a symmetric positive
   definite matrix (`inv_mulVec_bounds`).
 
-## Section 2.1: Theorem 2.4 (`Ch02/Sec01/CubeCorrectorDefect.lean`, `Ch02/Sec01/Theorem24.lean`)
+## Section 2.1: Theorem 2.4 (`Ch02/Sec01/Theorem24Prelim.lean`, `Ch02/Sec02/Theorem24Printed.lean`, `Ch02/Sec02/Theorem24Printed2.lean`, `Ch02/Sec01/Theorem24.lean`)
 
 - Lean: `QSH.theorem_2_4`, for `d ≥ 2` and `Λ > 1` (the book: `Λ ≥ 1`; `Λ > 1` as in the frozen
   statements), with the Frobenius norm of matrices as in Lemma 2.7.
@@ -2157,21 +2157,28 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   The constants are chosen before the law; `α` does not depend on `s`. `ā` is the matrix of
   Definition 1.2 (`homogenizedMatrix`) and `a*(□_n)` the matrix of Lemma 2.2 (`coarseDualMatrix`),
   whose entries are measurable (`measurable_coarseDualMatrix_apply`).
-  Status: route deviation, rework pending (RW-2.4, DEVIATIONS.md).
-- Proof of Theorem 2.4: not the book's, which goes through Proposition 2.11 (Section 2.2) and the
-  independence of the subcubes. Here: (i) the first-order correctors and the skew parts of the flux
-  correctors of Lemma 3.17, Lemma 6.1 and Proposition 6.2 form, almost surely, a family with a
-  matrix `D` whose oscillations on `B_r` are at most `C r^{1 - μ}` for `r ≥ R`, with `R ≤ O_s(C_s)`
-  and `μ = β(d - s)` (`exists_ae_sublinearCorrectorFamily`, at the exponent `s`); (ii) on
-  `{R ≤ √d 3ⁿ}` the trials `p + ∇(η(φ - m))` and `Dp + div(η(σ - c))`, with `η` the inner cutoff of
-  `□_n` of relative width `3^{-2μn/3}/4`, give `J(□_n, p, Dp) ≤ K |p|² 3^{-2μn/3}`
-  (`dualityDefect_triadicCube_le_of_family`), and the bound of the proof of Lemma 2.7, which holds
-  for any matrix (`frobeniusNorm_sub_add_le_of_dualityDefect_le`), gives
-  `|a(□_n) - D| + |a*(□_n) - D| ≤ C 3^{-μn/3}`; (iii) with Proposition 1.7 and `ω(n) → 0`, this
-  gives `D = ā` (`eq_homogenizedMatrix_of_ae_family`); (iv) on `{R ≥ 3ⁿ}`, `X` is bounded by a
-  constant `C(d, Λ)` (`frobeniusNorm_sub_homogenizedMatrix_add_le`) and
-  `1{R ≥ 3ⁿ} ≤ (R/3ⁿ)^s = O₁((C_s/3ⁿ)^s)` (`OsBound.indicator_le_of`). The exponent is
-  `α = min(β/3, ½)`.
+  Status: printed route (qa-226i, qa-226j, qa-226k, qa-226l; audits qa-284, qa-306, qa-315).
+- Proof: the book's (AKM 4795-4819), from Proposition 2.11. `theorem_2_4` is
+  `theorem_2_4_printed` (`Ch02/Sec02/Theorem24Printed2.lean`), with the same statement.
+  - Step 1 (AKM 4795-4799): `J(U, p, ā p)` is `F(U)`-measurable, subadditive and bounded by (2.11),
+    so Lemma A.7 (`osBound_triadicCube_sub_two_integral`) gives, for `m ≤ n` and `p ∈ B₁`,
+    `J(□_n, p, ā p) ≤ 2 E[J(□_m, p, ā p)] + O₁(C 3^{-d(n-m)})`
+    (`osBound_dualityDefect_sub_two_integral`). The variable `ρ(U)` of Lemma A.7 is `J(U, p, ā p)`
+    on nonempty sets and `0` on the empty set (`cubeDefect`), since Lemma A.7 quantifies over all
+    cubes; the case `m = n` is by the deterministic bound (fills).
+  - Step 2 (AKM 4801-4804): (2.64) from Proposition 2.11 (`estimate_2_64`).
+  - Step 3 (AKM 4806-4815): (2.64), Lemma 2.7 and (2.65) `(a + b)^{1/2} ≤ a^{1/2} + ½ a^{-1/2} b`
+    (`sqrt_add_le_sqrt_add_div`) give
+    `X ≤ C 3^{-mα/2} + O₁(C 3^{mα/2 - d(n-m)})` (`estimate_step_3`). Lemma 2.7 is used in its form
+    without bounds on the matrix (`frobeniusNorm_sub_add_le_of_dualityDefect_le`). The supremum
+    over `B₁` of the nonnegative quadratic form `p ↦ J(□_n, p, ā p)` is at most
+    `2^d · 4 Σᵢ J(□_n, eᵢ/2, ā eᵢ/2)` (fill), and (2.64) is applied at the points `eᵢ/2 ∈ B₁`.
+  - Step 4 (AKM 4817-4819): `m` is the closest integer to `(d - s) n / (d + α/2)` (fill:
+    `|m - x| ≤ ½`), and `α` is shrunk to `α / (2d + α)` (`theorem_2_4_printed`).
+  - The elementary lemmas used by Proposition 2.11 and by this proof (measurability of `a*(U)`,
+    the structural bound `X ≤ C(d, Λ)`, `frobeniusNorm_sub_homogenizedMatrix_add_le`) are in
+    `Ch02/Sec01/Theorem24Prelim.lean`, a module below Proposition 2.11, which therefore does not
+    depend on Theorem 2.4.
 
 ## Section 2.2: Proposition 2.11 (`Ch02/Sec02/Proposition211Iteration.lean`, `Ch02/Sec02/Proposition211Iteration2.lean`, `Ch02/Sec02/Proposition211Iteration3.lean`, `Ch02/Sec02/Proposition211Iteration4.lean`, `Ch02/Sec02/Proposition211Iteration5.lean`, `Ch02/Sec02/DualityDefectMeasurable.lean`, `Ch02/Sec02/Proposition211.lean`)
 
