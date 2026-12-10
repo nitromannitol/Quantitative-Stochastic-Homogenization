@@ -36,7 +36,15 @@ assembly:
   (`isNearGaussian_mainSum526`) and the variance of its blocks (`sq_mul_variance_eq_526`);
 * step 11 along the parameters, for one weight and, by polarization, for products of weights
   (`tendsto_riemannSum_sq_weight526`, `tendsto_riemannSum_mul_weight526`, with the linearity
-  `weight526_linear_526`).
+  `weight526_linear_526`);
+* the Gaussian limit of variables `N(v_r, λ₁, c)` with `v_r → σ²`
+  (`tendstoInDistribution_gaussianReal_of_isNearGaussian_tendsto_526`);
+* the second moments of the limit `Q` at the polarization points (`memLp_quadFormValue_526`,
+  `integral_sq_polarCombo_eq_sum_526`, `integral_sq_polarCombo_le_526`) and step 9 (b) for every
+  combination (`eq_integral_sq_polarCombo_526`);
+* the main sum `mainSum526` along the parameters (`eventually_isNearGaussian_mainSum526`), its
+  decomposition (`mainSum526_eq`), and the limit of its variance `mainVar526`
+  (`mainVar526_eq`, `tendsto_mainVar526`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -1196,5 +1204,360 @@ theorem tendsto_riemannSum_mul_weight526 {f f' : Vec d → ℝ} (hfm : Measurabl
     ring
 
 end Riemann
+
+section GaussianLimit
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+
+/-- **The Gaussian limit with converging variances** (steps 10-11 of the proof of Theorem 5.26):
+if for every `λ₁` and `c > 0`, eventually `X_r = N(v_r, λ₁, c)`, with `v_r ≥ 0` eventually and
+`v_r → σ²`, then `X_r → N(0, σ²)` in law. -/
+theorem tendstoInDistribution_gaussianReal_of_isNearGaussian_tendsto_526 {X : ℝ → Ω → ℝ}
+    {v : ℝ → ℝ} {σ2 : ℝ} (hX : ∀ r, AEMeasurable (X r) P)
+    (h : ∀ l c : ℝ, 0 < c → ∀ᶠ r in atTop, IsNearGaussian P (X r) (v r) l c)
+    (hv0 : ∀ᶠ r in atTop, 0 ≤ v r) (hv : Tendsto v atTop (𝓝 σ2)) :
+    TendstoInDistribution X atTop id (fun _ => P) (gaussianReal 0 σ2.toNNReal) := by
+  have hσ2 : 0 ≤ σ2 := ge_of_tendsto hv hv0
+  have hclose : ∀ c : ℝ, 0 < c → ∀ᶠ r in atTop, |v r - σ2| < c := fun c hc =>
+    (Metric.tendsto_nhds.1 hv c hc).mono fun r hr => by rwa [Real.dist_eq] at hr
+  have h' : ∀ l c : ℝ, 0 < c → ∃ σ : ℝ, ∀ᶠ r in atTop, IsNearGaussian P (X r) (σ ^ 2) l c := by
+    intro l c hc
+    refine ⟨Real.sqrt σ2, ?_⟩
+    filter_upwards [h l (c / 2) (by positivity), hclose c hc] with r h1 h2
+    rw [Real.sq_sqrt hσ2]
+    have h3 : IsNearGaussian P (X r) (σ2 + (v r - σ2)) l (c / 2) := by
+      rwa [add_sub_cancel]
+    exact h3.of_add_variance.mono le_rfl (by linarith)
+  obtain ⟨σ, hσ, hlim⟩ := tendstoInDistribution_gaussianReal_of_isNearGaussian hX h'
+  have hvar : σ ^ 2 = σ2 := by
+    refine eq_of_abs_sub_le_all fun ε hε => ?_
+    obtain ⟨r, h1, h2, h3⟩ := ((hσ 1 (ε / 8) (by positivity)).and
+      ((h 1 (ε / 8) (by positivity)).and (hclose (ε / 8) (by positivity)))).exists
+    have := h1.abs_sub_variance_le h2 one_pos
+    have h4 := abs_sub_le (σ ^ 2) (v r) σ2
+    linarith
+  rwa [hvar] at hlim
+
+end GaussianLimit
+
+section QuadraticMoments
+
+variable {μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ)}
+
+/-- The entries of a Gaussian quadratic form are in `L²(μ)`. -/
+theorem memLp_entry_526 (hμ : IsGaussianQuadraticForm μ) (i j : Fin (d + d)) :
+    MemLp (fun M : Fin (d + d) → Fin (d + d) → ℝ => M i j) 2
+      (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := by
+  have := hμ.1
+  let L : StrongDual ℝ (Fin (d + d) → Fin (d + d) → ℝ) :=
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (d + d) => ℝ) j).comp
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (d + d) => Fin (d + d) → ℝ) i)
+  have hL := IsGaussian.memLp_dual (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) L 2
+    (by simp)
+  exact hL
+
+/-- `Q(p, q)` is in `L²(μ)` for a Gaussian quadratic form. -/
+theorem memLp_quadFormValue_526 (hμ : IsGaussianQuadraticForm μ) (p q : Vec d) :
+    MemLp (fun M : Fin (d + d) → Fin (d + d) → ℝ => quadFormValue M p q) 2
+      (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := by
+  have he : ∀ i j, MemLp (fun M : Fin (d + d) → Fin (d + d) → ℝ =>
+      pairVec p q i * M i j * pairVec p q j) 2
+      (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := fun i j =>
+    ((memLp_entry_526 hμ i j).const_mul (pairVec p q i)).mul_const (pairVec p q j)
+  have hs : MemLp (fun M : Fin (d + d) → Fin (d + d) → ℝ =>
+      ∑ i, ∑ j, pairVec p q i * M i j * pairVec p q j) 2
+      (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) :=
+    memLp_finsetSum _ fun i _ => memLp_finsetSum _ fun j _ => he i j
+  exact hs.const_mul (1 / 2 : ℝ)
+
+/-- `Σ_b λ_b Q(v_b, v'_b)` is in `L²(μ)`. -/
+theorem memLp_polarCombo_526 (hμ : IsGaussianQuadraticForm μ) (e : Fin (polarCount d) → ℝ) :
+    MemLp (polarCombo e) 2 (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := by
+  unfold polarCombo
+  exact memLp_finsetSum _ fun b _ => (memLp_quadFormValue_526 hμ _ _).const_mul (e b)
+
+/-- **The second moment of a combination** (step 11): `E[(Σ_b λ_b Q_b)²] = Σ_{b,b'} λ_b λ_{b'}
+E[Q_b Q_{b'}]`, `Q_b = Q(v_b, v'_b)`. -/
+theorem integral_sq_polarCombo_eq_sum_526 (hμ : IsGaussianQuadraticForm μ)
+    (e : Fin (polarCount d) → ℝ) :
+    ∫ M, polarCombo e M ^ 2 ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) =
+      ∑ b, ∑ b', e b * e b' *
+        ∫ M, quadFormValue M (pairFst (polarPoint b)) (pairSnd (polarPoint b)) *
+          quadFormValue M (pairFst (polarPoint b')) (pairSnd (polarPoint b'))
+          ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := by
+  have hint : ∀ b b' : Fin (polarCount d), Integrable (fun M : Fin (d + d) → Fin (d + d) → ℝ =>
+      quadFormValue M (pairFst (polarPoint b)) (pairSnd (polarPoint b)) *
+        quadFormValue M (pairFst (polarPoint b')) (pairSnd (polarPoint b')))
+      (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := fun b b' =>
+    (memLp_quadFormValue_526 hμ _ _).integrable_mul (memLp_quadFormValue_526 hμ _ _)
+  have h : ∀ M, polarCombo e M ^ 2 = ∑ b, ∑ b', e b * e b' *
+      (quadFormValue M (pairFst (polarPoint b)) (pairSnd (polarPoint b)) *
+        quadFormValue M (pairFst (polarPoint b')) (pairSnd (polarPoint b'))) := fun M => by
+    rw [polarCombo, sq, Finset.sum_mul_sum]
+    exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun b' _ => by ring
+  simp_rw [h]
+  rw [integral_finsetSum _ fun b _ => integrable_finsetSum _ fun b' _ => (hint b b').const_mul _]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [integral_finsetSum _ fun b' _ => (hint b b').const_mul _]
+  simp_rw [integral_const_mul]
+
+/-- **The bound `ς(λ)² ≤ K` for `|λ| ≤ 1`** in its form under `μ`:
+`E[(Σ_b λ_b Q_b)²] ≤ E[|B| Σ_b Q_b²]`. -/
+theorem integral_sq_polarCombo_le_526 (hμ : IsGaussianQuadraticForm μ)
+    (e : Fin (polarCount d) → ℝ) (he : ∀ b, |e b| ≤ 1) :
+    ∫ M, polarCombo e M ^ 2 ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) ≤
+      ∫ M, (polarCount d : ℝ) * ∑ b,
+        quadFormValue M (pairFst (polarPoint b)) (pairSnd (polarPoint b)) ^ 2
+        ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := by
+  have hQ : ∀ b : Fin (polarCount d), Integrable (fun M : Fin (d + d) → Fin (d + d) → ℝ =>
+      quadFormValue M (pairFst (polarPoint b)) (pairSnd (polarPoint b)) ^ 2)
+      (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := fun b =>
+    (memLp_two_iff_integrable_sq (memLp_quadFormValue_526 hμ _ _).aestronglyMeasurable).1
+      (memLp_quadFormValue_526 hμ _ _)
+  refine integral_mono ((memLp_two_iff_integrable_sq
+    (memLp_polarCombo_526 hμ e).aestronglyMeasurable).1 (memLp_polarCombo_526 hμ e))
+    ((integrable_finsetSum _ fun b _ => hQ b).const_mul _) fun M => ?_
+  refine (sq_sum_le_card_mul_sum_sq (s := Finset.univ)).trans ?_
+  rw [Finset.card_univ, Fintype.card_fin]
+  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun b _ => ?_) (Nat.cast_nonneg _)
+  rw [mul_pow]
+  refine mul_le_of_le_one_left (sq_nonneg _) ?_
+  rw [← sq_abs]
+  exact pow_le_one₀ (abs_nonneg _) (he b)
+
+end QuadraticMoments
+
+section MainSumAlong
+
+variable {Λ δ γ α σ θ C₀ : ℝ}
+
+/-- The main sum of step 9 (c):
+`Σ_k 9 r^{-d/2} ∫_{□̃_k} Σ_b g_b(Lk) J̄₁^{(δ)}(·, t₁, v_b/3, v'_b/3)` with
+`g_b = weight526 f_b r t` and the trimmed cubes `□̃_k = trimmedCube (Lk) L (trimWidth δ t₁)`. -/
+def mainSum526 (P : Measure (CoefficientField d Λ)) (W : LocalizedFamily d Λ δ γ α σ θ C₀)
+    (f : Fin (polarCount d) → Vec d → ℝ) (r t t₁ L : ℝ) (a : CoefficientField d Λ) : ℝ :=
+  ∑' k, 9 * r ^ (-(d : ℝ) / 2) * comboIntegral P W t₁
+    (fun b => weight526 (f b) r t (L • latticeShift k)) polarP3 polarQ3
+    (trimmedCube (L • latticeShift k) L (trimWidth δ t₁)) a
+
+/-- The variance of the main sum given by the blocks of Remark 5.31:
+`Σ_k a_k² ς(g(Lk)/m_k)²` with `m_k = Σ_b ∫ |f_b(x/r)| Φ(t, x - Lk) dx` and
+`a_k = 9 r^{-d/2} m_k L^{d/2}`. -/
+def mainVar526 (ς : (Fin (polarCount d) → ℝ) → ℝ) (f : Fin (polarCount d) → Vec d → ℝ)
+    (r t L : ℝ) : ℝ :=
+  ∑' k, (9 * r ^ (-(d : ℝ) / 2) *
+      (∑ b, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k)) *
+      L ^ ((d : ℝ) / 2)) ^ 2 *
+    ς (fun b => (∑ b', ∫ x, |f b' (r⁻¹ • x)| *
+      euclideanHeatKernel t (x - L • latticeShift k))⁻¹ *
+      weight526 (f b) r t (L • latticeShift k)) ^ 2
+
+/-- **The main sum along the parameters** (steps 9-10 as `r → ∞`): with `ς` of Remark 5.31
+uniformly (`remark_5_31_uniform_526`), `ς(e)² ≤ K` for `|e| ≤ 1`, `L(r) → ∞` and the geometric
+conditions of `isNearGaussian_mainSum526` eventually, for every `λ₁` and `c > 0`, eventually the
+main sum is `N(Σ_k a_k² ς(g(Lk)/m_k)², λ₁, c)`. -/
+theorem eventually_isNearGaussian_mainSum526 {s η b β C' : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η) (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {f : Fin (polarCount d) → Vec d → ℝ} (hf1 : ∀ b x, |f b x| ≤ 1) (hf : ∀ b, Integrable (f b))
+    {b₀ : Fin (polarCount d)} (hf0 : 0 < ∫ x, |f b₀ x|)
+    {ς : (Fin (polarCount d) → ℝ) → ℝ} {K : ℝ}
+    (hςK : ∀ e : Fin (polarCount d) → ℝ, (∀ b, |e b| ≤ 1) → ς e ^ 2 ≤ K)
+    (hrem : ∀ L cc : ℝ, 0 < cc → ∀ᶠ R in atTop, ∀ t : ℝ, R ^ η ≤ t → t ≤ R ^ b →
+      ∀ (z : Vec d) (S : Set (Vec d)), MeasurableSet S → cube z (R - R ^ β) ⊆ S →
+      S ⊆ cube z R → ∀ e : Fin (polarCount d) → ℝ, (∀ k, |e k| ≤ 1) →
+        IsNearGaussian P (fun a => R ^ (-(d : ℝ) / 2) *
+          comboIntegral P W t e polarP3 polarQ3 S a) (ς e ^ 2) L cc)
+    {t t₁ L : ℝ → ℝ} (hL : Tendsto L atTop atTop)
+    (hpar : ∀ᶠ r in atTop, 0 < t r ∧ L r ^ 2 ≤ 4 * t r ∧ L r ^ η ≤ t₁ r ∧ t₁ r ≤ L r ^ b ∧
+      2 * trimWidth δ (t₁ r) ≤ L r ^ β ∧ 1 ≤ L r - 2 * trimWidth δ (t₁ r) ∧ 2 ≤ t₁ r ∧
+      (L r - 2 * trimWidth δ (t₁ r)) ^ η ≤ t₁ r ∧ t₁ r ≤ L r - 2 * trimWidth δ (t₁ r) ∧
+      9 * r ^ (-(d : ℝ) / 2) * polarCount d * L r ^ ((d : ℝ) / 2) ≤ 1)
+    (l c : ℝ) (hc0 : 0 < c) :
+    ∀ᶠ r in atTop, IsNearGaussian P (mainSum526 P W f r (t r) (t₁ r) (L r))
+      (mainVar526 ς f r (t r) (L r)) l c := by
+  set X : ℝ := 81 * polarCount d * Real.exp 5 ^ d * (∑ b, ∫ x, |f b x|) with hXdef
+  have hX : 0 ≤ X := by
+    have : 0 ≤ ∑ b, ∫ x, |f b x| :=
+      Finset.sum_nonneg fun b _ => integral_nonneg fun x => abs_nonneg _
+    rw [hXdef]
+    exact mul_nonneg (by positivity) this
+  set cc : ℝ := c / (2 * (X + 1)) with hccdef
+  have hcc : 0 < cc := div_pos hc0 (by linarith)
+  have hXcc : X * cc ≤ c / 2 := by
+    rw [hccdef, mul_div_assoc', div_le_div_iff₀ (by linarith) two_pos]
+    nlinarith
+  filter_upwards [hL.eventually (hrem (2 * max l 1) cc hcc), hL.eventually_gt_atTop 0,
+    eventually_gt_atTop 0, hpar] with r hR hL0 hr hp
+  obtain ⟨ht, hLt, h1, h2, h3, h4, h5, h6, h7, h8⟩ := hp
+  have hN := isNearGaussian_mainSum526 hd hΛ hw hc hP W hW hf1 hf hf0 hςK
+    (l := 2 * max l 1) (by have := le_max_right l 1; linarith) hcc.le hr ht hL0 hLt hR h1 h2 h3 h4
+    h5 h6 h7 h8
+    (ε := c / 2) (by positivity)
+  refine hN.mono ?_ ?_
+  · have := le_max_left l 1
+    linarith
+  · rw [← hXdef]
+    linarith
+
+/-- **Step 9 (b) for every combination**: with `ς` of Remark 5.31 uniformly
+(`remark_5_31_uniform_526`, at the window `η₀`, with `η₀ ≤ b`, `0 ≤ β`) and `μ` the law of the limit
+`Q` of (5.72), `81 ς(λ)² = E_μ[(Σ_b λ_b Q(v_b, v'_b))²]` for `|λ| ≤ 1`
+(`map_polarCombo_eq_gaussianReal_526` at `R = r`, `t = r^{η₀}`, `S = □_r`). -/
+theorem eq_integral_sq_polarCombo_526 {s η₀ b β C' : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η₀) (hb : η₀ ≤ b)
+    (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {V : CoefficientField d Λ → HeatObservationIndex d → ℝ}
+    (hVm : Measurable (Function.uncurry V))
+    (hV : ∀ᵐ a ∂P, ∀ i, V a i = J1Heat a i.1 i.2.1 i.2.2.1 i.2.2.2)
+    (hVb : ∀ a x t, 0 < t → ∀ p q, 0 ≤ V a (x, t, p, q) ∧
+      V a (x, t, p, q) ≤ Λ * euclideanSq p + euclideanSq q)
+    (hVq : ∀ a x t, 0 < t → ∀ p q, V a (x, t, p, q) = quadFormValue (polarMatrix fun k =>
+      V a (x, t, pairFst (polarPoint k), pairSnd (polarPoint k))) p q)
+    {η₁ : ℝ} (hη₁ : η₁ < 1) (μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ))
+    (hμ : IsJ1QuadraticLimit P η₁ μ) {ς : (Fin (polarCount d) → ℝ) → ℝ}
+    (hrem : ∀ L cc : ℝ, 0 < cc → ∀ᶠ R in atTop, ∀ t : ℝ, R ^ η₀ ≤ t → t ≤ R ^ b →
+      ∀ (z : Vec d) (S : Set (Vec d)), MeasurableSet S → cube z (R - R ^ β) ⊆ S →
+      S ⊆ cube z R → ∀ e : Fin (polarCount d) → ℝ, (∀ k, |e k| ≤ 1) →
+        IsNearGaussian P (fun a => R ^ (-(d : ℝ) / 2) *
+          comboIntegral P W t e polarP3 polarQ3 S a) (ς e ^ 2) L cc)
+    (e : Fin (polarCount d) → ℝ) (he : ∀ k, |e k| ≤ 1) :
+    81 * ς e ^ 2 = ∫ M, polarCombo e M ^ 2 ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) := by
+  have hς : ∀ L c : ℝ, 0 < c → ∀ᶠ r in atTop,
+      IsNearGaussian P (comboBlock P W η₀ e polarP3 polarQ3 r 0) (ς e ^ 2) L c := by
+    intro L c hc'
+    filter_upwards [hrem L c hc', eventually_ge_atTop 1] with R h hR
+    have hRb : R ^ η₀ ≤ R ^ b := Real.rpow_le_rpow_of_exponent_le hR hb
+    have hRβ : 0 ≤ R ^ β := Real.rpow_nonneg (by linarith) β
+    exact h (R ^ η₀) le_rfl hRb 0 (cube 0 R) (measurableSet_cube 0 R)
+      (cube_mono _ (by linarith)) subset_rfl e he
+  have h := map_polarCombo_eq_gaussianReal_526 hd hΛ hw hc hP W hW hVm hV hVb hVq hη₁ μ hμ e hς
+  rw [integral_sq_polarCombo_526 μ e (by positivity) h]
+
+/-- **The main sum and the decomposition of step 9 (c)**, pathwise: when the cell series
+(5.124) and the frame series (5.125) converge for every `b`, the main sum is
+`9 r^{-d/2} Σ_b (∫ g_b J̄_b - (Σ_k cells + Σ_k frames))` (`hasSum_trimmedTerm526` for each `b`),
+`J̄_b = J̄₁^{(δ)}(·, t₁, v_b/3, v'_b/3)`. -/
+theorem mainSum526_eq (hΛ : 0 ≤ Λ) (hσ : 0 < σ) (hθ : 0 < θ) (hC₀ : 0 < C₀)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (P : Measure (CoefficientField d Λ))
+    [IsProbabilityMeasure P] {f : Fin (polarCount d) → Vec d → ℝ} (hfm : ∀ b, Measurable (f b))
+    (hf : ∀ b, Integrable (f b)) {r t t₁ L : ℝ} (hr : 0 < r) (ht : 0 < t) (hL : 0 < L)
+    (hw : 0 ≤ trimWidth δ t₁) (a : CoefficientField d Λ)
+    (hcs : ∀ b, Summable fun k => cellDiff526 P W (f b) r t t₁ L (polarP3 b) (polarQ3 b) k a)
+    (hfs : ∀ b, Summable fun k =>
+      frameTerm526 P W (f b) r t t₁ L (trimWidth δ t₁) (polarP3 b) (polarQ3 b) k a) :
+    mainSum526 P W f r t t₁ L a = 9 * r ^ (-(d : ℝ) / 2) * ∑ b,
+      ((∫ y, weight526 (f b) r t y * centeredJ1 P W t₁ (polarP3 b) (polarQ3 b) a y) -
+        ((∑' k, cellDiff526 P W (f b) r t t₁ L (polarP3 b) (polarQ3 b) k a) +
+          ∑' k, frameTerm526 P W (f b) r t t₁ L (trimWidth δ t₁) (polarP3 b) (polarQ3 b) k a)) := by
+  unfold mainSum526 comboIntegral
+  exact ((hasSum_sum fun b _ => hasSum_trimmedTerm526 hΛ hσ hθ hC₀ W P (hfm b) (hf b) hr ht hL
+    hw (polarP3 b) (polarQ3 b) a (hcs b) (hfs b)).mul_left (9 * r ^ (-(d : ℝ) / 2))).tsum_eq
+
+end MainSumAlong
+
+section VarianceLimit
+
+/-- The second moments `E_μ[Q_b Q_{b'}]`, `Q_b = Q(v_b, v'_b)`, of the limit `Q` of (5.72) at the
+polarization points. -/
+def polarMoment526 (μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ))
+    (b b' : Fin (polarCount d)) : ℝ :=
+  ∫ M, quadFormValue M (pairFst (polarPoint b)) (pairSnd (polarPoint b)) *
+    quadFormValue M (pairFst (polarPoint b')) (pairSnd (polarPoint b'))
+    ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ))
+
+/-- **The variance of the main sum as a Riemann sum** (step 11 at one scale): if
+`81 ς(λ)² = E_μ[(Σ_b λ_b Q_b)²]` for `|λ| ≤ 1` (step 9 (b)), then
+`Σ_k a_k² ς(g(Lk)/m_k)² = Σ_{b,b'} E_μ[Q_b Q_{b'}] r^{-d} L^d Σ_k g_b(Lk) g_{b'}(Lk)`. -/
+theorem mainVar526_eq {μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ)}
+    (hμ : IsGaussianQuadraticForm μ) {ς : (Fin (polarCount d) → ℝ) → ℝ}
+    (h81 : ∀ e : Fin (polarCount d) → ℝ, (∀ b, |e b| ≤ 1) →
+      81 * ς e ^ 2 = ∫ M, polarCombo e M ^ 2 ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)))
+    {f : Fin (polarCount d) → Vec d → ℝ} (hf1 : ∀ b x, |f b x| ≤ 1) (hf : ∀ b, Integrable (f b))
+    {b₀ : Fin (polarCount d)} (hf0 : 0 < ∫ x, |f b₀ x|) {r t L : ℝ} (hr : 0 < r) (ht : 0 < t)
+    (hL : 0 < L) (hLt : L ^ 2 ≤ 4 * t)
+    (hs : ∀ b b', Summable fun k : LatticeIndex d =>
+      weight526 (f b) r t (L • latticeShift k) * weight526 (f b') r t (L • latticeShift k)) :
+    mainVar526 ς f r t L = ∑ b, ∑ b', polarMoment526 μ b b' * ((r ^ d)⁻¹ * (L ^ d *
+      ∑' k : LatticeIndex d,
+        weight526 (f b) r t (L • latticeShift k) * weight526 (f b') r t (L • latticeShift k))) := by
+  obtain ⟨hgm, -, -, -, -⟩ := latticeBound_weight526 (L := L) hf1 hf hr ht hL hLt
+  have hI0 : ∀ b k, 0 ≤ ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k) :=
+    fun b k => integral_nonneg fun x =>
+      mul_nonneg (abs_nonneg _) (euclideanHeatKernel_nonneg ht.le _)
+  have hIm : ∀ b k, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k) ≤
+      ∑ b', ∫ x, |f b' (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k) :=
+    fun b k => Finset.single_le_sum (f := fun b' => ∫ x, |f b' (r⁻¹ • x)| *
+      euclideanHeatKernel t (x - L • latticeShift k)) (fun b' _ => hI0 b' k) (Finset.mem_univ b)
+  have hm : ∀ k, 0 < ∑ b', ∫ x, |f b' (r⁻¹ • x)| *
+      euclideanHeatKernel t (x - L • latticeShift k) := fun k =>
+    (integral_abs_comp_mul_heat_pos_526 (hf b₀) hf0 hr ht _).trans_le (hIm b₀ k)
+  have he1 : ∀ k b, |(∑ b', ∫ x, |f b' (r⁻¹ • x)| *
+      euclideanHeatKernel t (x - L • latticeShift k))⁻¹ *
+      weight526 (f b) r t (L • latticeShift k)| ≤ 1 := fun k b => by
+    rw [abs_mul, abs_of_pos (inv_pos.2 (hm k)), inv_mul_le_iff₀ (hm k), mul_one]
+    exact (hgm b k).trans (hIm b k)
+  have hs' : ∀ b b', Summable fun k : LatticeIndex d => polarMoment526 μ b b' * ((r ^ d)⁻¹ *
+      (L ^ d * (weight526 (f b) r t (L • latticeShift k) *
+        weight526 (f b') r t (L • latticeShift k)))) := fun b b' =>
+    (((hs b b').mul_left (L ^ d)).mul_left (r ^ d)⁻¹).mul_left _
+  have hR : ∑ b, ∑ b', polarMoment526 μ b b' * ((r ^ d)⁻¹ * (L ^ d *
+      ∑' k : LatticeIndex d,
+        weight526 (f b) r t (L • latticeShift k) * weight526 (f b') r t (L • latticeShift k))) =
+      ∑' k : LatticeIndex d, ∑ b, ∑ b', polarMoment526 μ b b' * ((r ^ d)⁻¹ *
+        (L ^ d * (weight526 (f b) r t (L • latticeShift k) *
+          weight526 (f b') r t (L • latticeShift k)))) := by
+    rw [Summable.tsum_finsetSum fun b _ => summable_sum fun b' _ => hs' b b']
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [Summable.tsum_finsetSum fun b' _ => hs' b b']
+    refine Finset.sum_congr rfl fun b' _ => ?_
+    rw [tsum_mul_left, tsum_mul_left, tsum_mul_left]
+  calc mainVar526 ς f r t L
+      = ∑' k : LatticeIndex d, (r ^ d)⁻¹ * L ^ d * ∫ M, polarCombo
+          (fun b => weight526 (f b) r t (L • latticeShift k)) M ^ 2
+          ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)) :=
+        tsum_congr fun k => sq_mul_variance_eq_526 (μ : Measure (Fin (d + d) → Fin (d + d) → ℝ))
+          hr hL (hm k) (fun b => weight526 (f b) r t (L • latticeShift k)) (h81 _ (he1 k))
+    _ = ∑' k : LatticeIndex d, (r ^ d)⁻¹ * L ^ d * ∑ b, ∑ b',
+          weight526 (f b) r t (L • latticeShift k) * weight526 (f b') r t (L • latticeShift k) *
+            polarMoment526 μ b b' :=
+        tsum_congr fun k => by rw [integral_sq_polarCombo_eq_sum_526 hμ]; rfl
+    _ = _ := by
+        rw [hR]
+        refine tsum_congr fun k => ?_
+        simp only [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun b' _ => ?_
+        ring
+
+/-- **Step 11 for the vector weight**: along `t(r)`, `L(r)` with `L² ≤ t`, `d L² ≤ t`,
+`L/√t → 0`, `t/r² → 0⁺`, the variance of the main sum converges:
+`Σ_k a_k² ς(g(Lk)/m_k)² → Σ_{b,b'} E_μ[Q_b Q_{b'}] ∫ f_b f_{b'}`. -/
+theorem tendsto_mainVar526 {μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ)}
+    (hμ : IsGaussianQuadraticForm μ) {ς : (Fin (polarCount d) → ℝ) → ℝ}
+    (h81 : ∀ e : Fin (polarCount d) → ℝ, (∀ b, |e b| ≤ 1) →
+      81 * ς e ^ 2 = ∫ M, polarCombo e M ^ 2 ∂(μ : Measure (Fin (d + d) → Fin (d + d) → ℝ)))
+    {f : Fin (polarCount d) → Vec d → ℝ} (hfm : ∀ b, Measurable (f b))
+    (hf1 : ∀ b x, |f b x| ≤ 1) (hf2 : ∀ b, MemLp (f b) 2 volume) (hf : ∀ b, Integrable (f b))
+    {b₀ : Fin (polarCount d)} (hf0 : 0 < ∫ x, |f b₀ x|) {t L : ℝ → ℝ}
+    (hpar : ∀ᶠ r in atTop, 0 < t r ∧ 0 < L r ∧ L r ^ 2 ≤ t r ∧ d * L r ^ 2 ≤ t r)
+    (hLt : Tendsto (fun r => L r / Real.sqrt (t r)) atTop (𝓝 0))
+    (hτ : Tendsto (fun r => t r / r ^ 2) atTop (𝓝[>] 0)) :
+    Tendsto (fun r => mainVar526 ς f r (t r) (L r)) atTop
+      (𝓝 (∑ b, ∑ b', polarMoment526 μ b b' * ∫ x, f b x * f b' x)) := by
+  have hR := fun b b' => tendsto_riemannSum_mul_weight526 (hfm b) (hfm b') (hf1 b) (hf1 b')
+    (hf2 b) (hf2 b') (hf b) (hf b') hpar hLt hτ
+  have hlim := tendsto_finsetSum (Finset.univ : Finset (Fin (polarCount d))) fun b _ =>
+    tendsto_finsetSum (Finset.univ : Finset (Fin (polarCount d))) fun b' _ =>
+      (hR b b').2.const_mul (polarMoment526 μ b b')
+  refine hlim.congr' ?_
+  have hsum := eventually_all.2 fun b => eventually_all.2 fun b' => (hR b b').1
+  filter_upwards [hsum, hpar, eventually_gt_atTop 0] with r hs hp hr
+  obtain ⟨ht, hL, hLt1, -⟩ := hp
+  exact (mainVar526_eq hμ h81 hf1 hf hf0 hr ht hL (by linarith) hs).symm
+
+end VarianceLimit
 
 end QSH

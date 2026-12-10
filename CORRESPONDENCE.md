@@ -4462,4 +4462,12 @@ side is $O(L^{-2})$.
   variance of a block, `sq_mul_variance_eq_526` (`a_k² ς(g(Lk)/m_k)² = r^{-d} L^d ∫ polarCombo(g(Lk))² dμ` by
   step 9 (b); `polarCombo_const_mul_526`). Step 11 along the parameters: `tendsto_riemannSum_sq_weight526`
   (`r^{-d} L^d Σ_k g(Lk)² → ‖f‖²`), and for products by polarization, `tendsto_riemannSum_mul_weight526`
-  (`weight526_linear_526`; fills).
+  (`weight526_linear_526`; fills). Steps 9-11 along `r`: the main sum `mainSum526` is eventually
+  `N(mainVar526, λ₁, c)` for every `λ₁`, `c > 0`, `eventually_isNearGaussian_mainSum526` (Remark 5.31 uniformly at
+  `R = L(r) → ∞`); step 9 (b) for every combination, `eq_integral_sq_polarCombo_526`
+  (`81 ς(λ)² = E_μ[(Σ_b λ_b Q_b)²]`), with the moments `memLp_entry_526`, `memLp_quadFormValue_526`,
+  `memLp_polarCombo_526`, `integral_sq_polarCombo_eq_sum_526`, `integral_sq_polarCombo_le_526` (the bound
+  `ς(λ)² ≤ K`; fills); the decomposition of the main sum, `mainSum526_eq`; the variance limit,
+  `mainVar526_eq`, `tendsto_mainVar526` (`→ Σ_{b,b'} E_μ[Q_b Q_{b'}] ∫ f_b f_{b'}`, `polarMoment526`); the
+  Gaussian limit with converging variances, `tendstoInDistribution_gaussianReal_of_isNearGaussian_tendsto_526`
+  (steps 10-11; fill).
