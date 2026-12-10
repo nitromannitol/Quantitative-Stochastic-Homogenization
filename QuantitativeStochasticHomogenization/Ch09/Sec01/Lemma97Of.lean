@@ -23,6 +23,16 @@ Armstrong–Kuusi–Mourrat, Section 9.1, proof of Lemma 9.7 (AKM.txt 22172-2236
 * **`y ↦ E[u(t, y)]` is `ℤ^d`-periodic** (AKM.txt 22207),
   `integral_semigroupSolution_add_latticeShift`,
   from the stationarity of `u` and of the law.
+* **(9.33)** (AKM.txt 22213-22228), as printed: the equation for `u` is tested with the
+  time-independent cutoff `ψ_R = R^{-d}ψ(·/R)`, `ψ ∈ C_c^∞(B_1)` of mass one
+  (`PDE.harmonicKernelScaled`), in expectation, and `R → ∞`
+  (`integral_mul_harmonicKernelScaled_sub_eq`, `setIntegral_cell_expectation_eq`); the cell mean of
+  `E[u(t, ·)]` is then constant in `t > 0` and tends to `0` by Lemma 9.2
+  (`setIntegral_cell_expectation_eq_zero`). Filled gaps: the `ψ_R`-averages of a periodic function
+  against its cell mean (`exists_abs_integral_mul_harmonicKernelScaled_sub_cell_le`) and the bound
+  `O(1/R)` of the flux term (`exists_abs_integral_flux_harmonicKernelScaled_le`).
+* **(9.32)** ("arguing as in Exercise 3.24"),
+  `abs_integral_expectation_mul_homogenizedHeatKernel_le`.
 -/
 
 open MeasureTheory Set Filter
@@ -57,7 +67,10 @@ theorem ae_gradY_translate (hD : IsSemigroupDecayData P g G DxG DyG) (a : Coeffi
   exact hy (mem_univ y)
 
 /-- **`u` is `ℤ^d`-stationary** (AKM.txt 22207, 22214): for `z ∈ ℤ^d` and `P`-almost every `a`,
-`u(T_z a, t, x) = u(a, t, x + z)` for every `t > 0` and `x`. -/
+`u(T_z a, t, x) = u(a, t, x + z)` for every `t > 0` and `x`.
+
+Filled gap: the print states the stationarity of `u`; here it is proved from the translation
+covariance of the Green function, the stationarity of `g` and the uniqueness of weak gradients. -/
 theorem semigroupSolution_translate (hD : IsSemigroupDecayData P g G DxG DyG)
     (z : LatticeIndex d) :
     ∀ᵐ a ∂P, ∀ t : ℝ, 0 < t → ∀ x : Vec d,
@@ -114,55 +127,45 @@ theorem homogenizedMatrixBounds_one (hΛ : 1 ≤ Λ) : HomogenizedMatrixBounds (
       rw [← this]
       nlinarith⟩
 
-/-- `P̄₁(s, 0 - y)` is the Gaussian mask `Φ_{0, √s}(y)`. -/
-theorem homogenizedHeatKernel_one_zero_sub {s : ℝ} (hs : 0 ≤ s) (y : Vec d) :
-    homogenizedHeatKernel (1 : Mat d) s (0 - y) = heatKernel 0 (Real.sqrt s) y := by
-  have hneg : euclideanSq (-y) = euclideanSq y := by
-    unfold euclideanSq dot
-    exact Finset.sum_congr rfl fun i _ => by simp only [Pi.neg_apply]; ring
-  rw [homogenizedHeatKernel_one, zero_sub]
-  unfold heatKernel euclideanHeatKernel
-  rw [Real.sq_sqrt hs, sub_zero, hneg]
-
 end IdentityKernel
 
 section FluxDecay
 
 /-- **The Gaussian-weighted `L¹` bound with its growth in the width**: from local `L²` bounds on
-balls of radius `1/6`, `∫ |D(y)| exp(-β|x - y|²/(4T)) dy ≤ K T^{d/2}` for `T ≥ 1`, with `K`
-depending only on `Mb, β, d`. -/
-theorem exists_integral_norm_mul_gaussian_le_rpow {Mb β : ℝ} (hβ : 0 < β) :
+balls of radius `ρ`, `∫ |D(y)| exp(-β|x - y|²/(4T)) dy ≤ K T^{d/2}` for `T ≥ 1`, with `K`
+depending only on `ρ, Mb, β, d`. -/
+theorem exists_integral_norm_mul_gaussian_le_rpow {ρ Mb β : ℝ} (hρ : 0 < ρ) (hβ : 0 < β) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ D : Vec d → Vec d, Measurable D →
-      (∀ y, ∫⁻ y' in ball y (1 / 6), ENNReal.ofReal (euclideanSq (D y')) ≤ ENNReal.ofReal Mb) →
+      (∀ y, ∫⁻ y' in ball y ρ, ENNReal.ofReal (euclideanSq (D y')) ≤ ENNReal.ofReal Mb) →
       ∀ (x : Vec d) (T : ℝ), 1 ≤ T →
         Integrable (fun y => euclideanNorm (D y) * Real.exp (-β * euclideanSq (x - y) / (4 * T))) ∧
           ∫ y, euclideanNorm (D y) * Real.exp (-β * euclideanSq (x - y) / (4 * T)) ≤
             K * T ^ ((d : ℝ) / 2) := by
-  set c : ENNReal := volume (ball (0 : Vec d) (1 / 6)) ^ (1 / 2 : ℝ) *
-    ENNReal.ofReal Mb ^ (1 / 2 : ℝ) / volume (ball (0 : Vec d) (1 / 6)) with hc
-  refine ⟨c.toReal * (Real.exp (β * (1 / 6) ^ 2 / 4) * (8 * Real.pi / β) ^ ((d : ℝ) / 2)),
+  set c : ENNReal := volume (ball (0 : Vec d) ρ) ^ (1 / 2 : ℝ) *
+    ENNReal.ofReal Mb ^ (1 / 2 : ℝ) / volume (ball (0 : Vec d) ρ) with hc
+  refine ⟨c.toReal * (Real.exp (β * ρ ^ 2 / 4) * (8 * Real.pi / β) ^ ((d : ℝ) / 2)),
     by positivity, fun D hD hloc x T hT => ?_⟩
   have hT0 : 0 < T := by linarith
   obtain ⟨hint, hle⟩ :=
-    integrable_norm_mul_gaussian hD (by norm_num : (0 : ℝ) < 1 / 6) hloc x hβ hT0
+    integrable_norm_mul_gaussian hD hρ hloc x hβ hT0
   refine ⟨hint, hle.trans (le_of_eq_of_le
-    (b := c.toReal * (Real.exp (β * (1 / 6) ^ 2 / (4 * T)) *
+    (b := c.toReal * (Real.exp (β * ρ ^ 2 / (4 * T)) *
       (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2))) ?_ ?_)⟩
-  · have hX : 0 ≤ Real.exp (β * (1 / 6) ^ 2 / (4 * T)) *
+  · have hX : 0 ≤ Real.exp (β * ρ ^ 2 / (4 * T)) *
         (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2) := by positivity
-    rw [show volume (ball (0 : Vec d) (1 / 6)) ^ (1 / 2 : ℝ) * (ENNReal.ofReal Mb ^ (1 / 2 : ℝ) *
-        ENNReal.ofReal (Real.exp (β * (1 / 6) ^ 2 / (4 * T)) *
-          (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2))) / volume (ball (0 : Vec d) (1 / 6)) =
-        c * ENNReal.ofReal (Real.exp (β * (1 / 6) ^ 2 / (4 * T)) *
+    rw [show volume (ball (0 : Vec d) ρ) ^ (1 / 2 : ℝ) * (ENNReal.ofReal Mb ^ (1 / 2 : ℝ) *
+        ENNReal.ofReal (Real.exp (β * ρ ^ 2 / (4 * T)) *
+          (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2))) / volume (ball (0 : Vec d) ρ) =
+        c * ENNReal.ofReal (Real.exp (β * ρ ^ 2 / (4 * T)) *
           (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2)) by
       rw [hc]
       simp only [div_eq_mul_inv]
       ring, ENNReal.toReal_mul, ENNReal.toReal_ofReal hX]
-  · rw [show c.toReal * (Real.exp (β * (1 / 6) ^ 2 / 4) * (8 * Real.pi / β) ^ ((d : ℝ) / 2)) *
-        T ^ ((d : ℝ) / 2) = c.toReal * (Real.exp (β * (1 / 6) ^ 2 / 4) *
+  · rw [show c.toReal * (Real.exp (β * ρ ^ 2 / 4) * (8 * Real.pi / β) ^ ((d : ℝ) / 2)) *
+        T ^ ((d : ℝ) / 2) = c.toReal * (Real.exp (β * ρ ^ 2 / 4) *
           ((8 * Real.pi / β) ^ ((d : ℝ) / 2) * T ^ ((d : ℝ) / 2))) by ring]
     refine mul_le_mul_of_nonneg_left ?_ ENNReal.toReal_nonneg
-    have h1 : Real.exp (β * (1 / 6) ^ 2 / (4 * T)) ≤ Real.exp (β * (1 / 6) ^ 2 / 4) :=
+    have h1 : Real.exp (β * ρ ^ 2 / (4 * T)) ≤ Real.exp (β * ρ ^ 2 / 4) :=
       Real.exp_le_exp.2 (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith))
     have h2 : (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2) =
         (8 * Real.pi / β) ^ ((d : ℝ) / 2) * T ^ ((d : ℝ) / 2) := by
@@ -172,70 +175,6 @@ theorem exists_integral_norm_mul_gaussian_le_rpow {Mb β : ℝ} (hβ : 0 < β) :
       ring
     rw [h2]
     exact mul_le_mul_of_nonneg_right h1 (by positivity)
-
-private theorem euclideanNorm_neg_q (v : Vec d) : euclideanNorm (-v) = euclideanNorm v := by
-  unfold euclideanNorm euclideanSq dot
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => by simp only [Pi.neg_apply]; ring
-
-/-- **The flux term of Lemma 9.8's identity for the identity matrix decays like `σ^{-1/2}`**:
-with `σ = s + T - τ ≥ 1`, `|∫ (I - a)∇u(τ) · ∇_y Φ(σ, x - y) dy| ≤ K σ^{-1/2}`, with `K` depending
-only on `d, Λ, Mb`. -/
-theorem exists_abs_integral_fluxF_one_le (hΛ : 1 ≤ Λ) (Mb : ℝ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (a : CoefficientField d Λ) (DU : Vec d × ℝ → Vec d), Measurable DU →
-      ∀ τ : ℝ, (∀ y, ∫⁻ y' in ball y (1 / 6), ENNReal.ofReal (euclideanSq (DU (y', τ))) ≤
-        ENNReal.ofReal Mb) →
-      ∀ (s T : ℝ) (x : Vec d), 1 ≤ s + T - τ →
-        |∫ y, fluxF a DU (1 : Mat d) s T x τ y| ≤ K / Real.sqrt (s + T - τ) := by
-  have hΛ0 : 0 < Λ := by linarith
-  have hsymm : (1 : Mat d).transpose = 1 := Matrix.transpose_one
-  have hA := homogenizedMatrixBounds_one (d := d) hΛ
-  have hα : (2 * Λ)⁻¹ ∈ Ioo (0 : ℝ) Λ⁻¹ :=
-    ⟨by positivity, by rw [inv_lt_inv₀ (by positivity) hΛ0]; linarith⟩
-  obtain ⟨C, hC, hgr⟩ := exists_gradient_homogenizedHeatKernel_le hsymm hA hα
-  obtain ⟨K₁, hK₁, hK₁b⟩ := exists_integral_norm_mul_gaussian_le_rpow (d := d) (Mb := Mb) hα.1
-  refine ⟨2 * Λ * C * K₁, by positivity, fun a DU hDUm τ hloc s T x hσ => ?_⟩
-  set σ := s + T - τ with hσdef
-  have hσ0 : 0 < σ := by linarith
-  have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ0
-  have hDm : Measurable fun y => DU (y, τ) := hDUm.comp (measurable_id.prodMk measurable_const)
-  obtain ⟨hint, hle⟩ := hK₁b (fun y => DU (y, τ)) hDm hloc x σ hσ
-  set W : Vec d → ℝ := fun y => Real.exp (-(2 * Λ)⁻¹ * euclideanSq (x - y) / (4 * σ))
-  have hpt : ∀ y, |fluxF a DU (1 : Mat d) s T x τ y| ≤
-      (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) *
-        (euclideanNorm (DU (y, τ)) * W y) := fun y => by
-    unfold fluxF
-    have hg : euclideanNorm (gradient (fun y' => homogenizedHeatKernel 1 σ (x - y')) y) ≤
-        C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ * W y := by
-      rw [gradient_kernelSlice, euclideanNorm_neg_q, div_mul_eq_mul_div, le_div_iff₀ hsq,
-        mul_comm]
-      exact hgr σ hσ0 (x - y)
-    calc |dot ((1 - a y).mulVec (DU (y, τ)))
-          (gradient (fun y' => homogenizedHeatKernel 1 σ (x - y')) y)|
-        ≤ euclideanNorm ((1 - a y).mulVec (DU (y, τ))) *
-            euclideanNorm (gradient (fun y' => homogenizedHeatKernel 1 σ (x - y')) y) :=
-          abs_dot_le_euclideanNorm_mul _ _
-      _ ≤ (2 * Λ * euclideanNorm (DU (y, τ))) *
-            (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ * W y) :=
-          mul_le_mul (euclideanNorm_sub_coeff_mulVec_le hsymm hA hΛ0.le a y _) hg
-            (Real.sqrt_nonneg _) (mul_nonneg (by positivity) (Real.sqrt_nonneg _))
-      _ = (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) *
-            (euclideanNorm (DU (y, τ)) * W y) := by ring
-  have hfi := hint.const_mul (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ))
-  have hσd : σ ^ (-(d : ℝ) / 2) * σ ^ ((d : ℝ) / 2) = 1 := by
-    rw [← Real.rpow_add hσ0, show -(d : ℝ) / 2 + (d : ℝ) / 2 = 0 by ring, Real.rpow_zero]
-  calc |∫ y, fluxF a DU (1 : Mat d) s T x τ y|
-      ≤ ∫ y, |fluxF a DU (1 : Mat d) s T x τ y| := abs_integral_le_integral_abs
-    _ ≤ ∫ y, (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) *
-          (euclideanNorm (DU (y, τ)) * W y) :=
-        integral_mono_of_nonneg (Eventually.of_forall fun y => abs_nonneg _) hfi
-          (Eventually.of_forall hpt)
-    _ = (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) *
-          ∫ y, euclideanNorm (DU (y, τ)) * W y := integral_const_mul _ _
-    _ ≤ (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) * (K₁ * σ ^ ((d : ℝ) / 2)) :=
-        mul_le_mul_of_nonneg_left hle (by positivity)
-    _ = 2 * Λ * C * K₁ / Real.sqrt σ * (σ ^ (-(d : ℝ) / 2) * σ ^ ((d : ℝ) / 2)) := by ring
-    _ = 2 * Λ * C * K₁ / Real.sqrt σ := by rw [hσd, mul_one]
 
 end FluxDecay
 
@@ -261,80 +200,439 @@ theorem measurable_semigroupSolution_prod (hD : IsSemigroupDecayData P g G DxG D
       ((measurable_pi_apply i).comp hg).mul ((measurable_pi_apply i).comp hDy)
   exact (hdot.stronglyMeasurable.integral_prod_right' (ν := volume)).measurable.neg
 
-/-- **The expectation commutes with the Gaussian average** for a bounded solution. -/
-theorem integral_heatKernel_mul_expectation (hD : IsSemigroupDecayData P g G DxG DyG) {t B : ℝ}
-    (hB : ∀ a y, |semigroupSolution g DyG a t y| ≤ B) {r : ℝ} (hr : 0 < r) :
-    Integrable (fun a => ∫ y, heatKernel 0 r y * semigroupSolution g DyG a t y) P ∧
-      ∫ a, (∫ y, heatKernel 0 r y * semigroupSolution g DyG a t y) ∂P =
-        ∫ y, heatKernel 0 r y * ∫ a, semigroupSolution g DyG a t y ∂P := by
-  have : IsProbabilityMeasure P := hD.law.1
-  have hH := (measurable_semigroupSolution_prod hD t).stronglyMeasurable
-  have henv : ∀ᵐ a ∂P, Integrable (fun x => heatKernel 0 r x *
-      ‖semigroupSolution g DyG a t x‖) ∧
-      ∫ x, heatKernel 0 r x * ‖semigroupSolution g DyG a t x‖ ≤ (fun _ => B) a := by
-    refine Eventually.of_forall fun a => ?_
-    have hi : Integrable (fun x => heatKernel 0 r x * ‖semigroupSolution g DyG a t x‖) :=
-      ((integrable_heatKernel 0 hr).mul_const B).mono'
-        (((measurable_heatKernel_fixed 0 r).mul ((measurable_semigroupSolution_prod hD t).comp
-          (measurable_const.prodMk measurable_id)).norm).aestronglyMeasurable)
-        (Eventually.of_forall fun x => by
-          rw [Real.norm_of_nonneg (mul_nonneg (heatKernel_nonneg _ _ _) (norm_nonneg _))]
-          exact mul_le_mul_of_nonneg_left (hB a x) (heatKernel_nonneg _ _ _))
-    refine ⟨hi, ?_⟩
-    calc ∫ x, heatKernel 0 r x * ‖semigroupSolution g DyG a t x‖
-        ≤ ∫ x, heatKernel 0 r x * B :=
-          integral_mono hi ((integrable_heatKernel 0 hr).mul_const B) fun x =>
-            mul_le_mul_of_nonneg_left (hB a x) (heatKernel_nonneg _ _ _)
-      _ = B := by rw [integral_mul_const, integral_heatKernel 0 hr, one_mul]
-  have hint := integrable_prod_heatKernel_smul hH (integrable_const B) henv
-  refine ⟨?_, ?_⟩
-  · exact hint.integral_prod_left
-  · exact integral_heatKernel_smul_expectation hint
-
-/-- **The Gaussian average of `E[u(t, ·)]` is within the periodization error of its cell mean.** -/
-theorem abs_integral_heatKernel_mul_expectation_sub_le (hD : IsSemigroupDecayData P g G DxG DyG)
-    {t B : ℝ} (ht : 0 < t) (hB : ∀ a y, |semigroupSolution g DyG a t y| ≤ B) {r : ℝ}
-    (hr : 0 < r) :
-    |(∫ y, heatKernel 0 r y * ∫ a, semigroupSolution g DyG a t y ∂P) -
-        ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t y ∂P| ≤
-      ((1 + thetaError (r ^ 2)) ^ d - 1) * B := by
-  have : IsProbabilityMeasure P := hD.law.1
-  have hm : AEStronglyMeasurable (fun y => ∫ a, semigroupSolution g DyG a t y ∂P) volume :=
-    ((measurable_semigroupSolution_prod hD t).stronglyMeasurable.integral_prod_left'
-      (μ := P)).aestronglyMeasurable
-  have hFB : ∀ y, ‖∫ a, semigroupSolution g DyG a t y ∂P‖ ≤ B := fun y => by
-    have h := norm_integral_le_of_norm_le_const (μ := P) (C := B)
-      (f := fun a => semigroupSolution g DyG a t y)
-      (Eventually.of_forall fun a => (Real.norm_eq_abs _).le.trans (hB a y))
-    simpa using h
-  have hcellfin : volume (latticeCell 1 (0 : LatticeIndex d)) < ⊤ := by
-    rw [volume_latticeCell_one]
-    exact ENNReal.one_lt_top
-  have hcell : IntegrableOn (fun y => ∫ a, semigroupSolution g DyG a t y ∂P)
-      (latticeCell 1 (0 : LatticeIndex d)) :=
-    Measure.integrableOn_of_bounded hcellfin.ne hm (Eventually.of_forall hFB)
-  have hper : ∀ n : LatticeIndex d, ∀ᵐ x,
-      (∫ a, semigroupSolution g DyG a t (x + latticeShift n) ∂P) =
-        ∫ a, semigroupSolution g DyG a t x ∂P := fun n =>
-    Eventually.of_forall fun x => integral_semigroupSolution_add_latticeShift hD n ht x
-  have h := norm_integral_heatKernel_smul_sub_cell_le hm hcell hper 0 hr
-  simp only [smul_eq_mul, Real.norm_eq_abs] at h
-  refine h.trans (mul_le_mul_of_nonneg_left ?_ (periodizationError_nonneg hr))
-  calc ∫ x in latticeCell 1 (0 : LatticeIndex d), |∫ a, semigroupSolution g DyG a t x ∂P|
-      ≤ ∫ x in latticeCell 1 (0 : LatticeIndex d), B :=
-        setIntegral_mono_on hcell.abs (integrableOn_const hcellfin.ne)
-          (measurableSet_latticeCell 1 0) fun x _ => (Real.norm_eq_abs _ ▸ hFB x)
-    _ = B := by
-        rw [setIntegral_const, Measure.real, volume_latticeCell_one, ENNReal.toReal_one,
-          one_smul]
-
 end CellMean
+
+section CutoffTest
+
+/-! The test function of AKM.txt 22216-22217: `ψ ∈ C_c^∞(B_1)` with mass one and
+`ψ_R = R^{-d} ψ(·/R)`; here `ψ = PDE.harmonicKernel` (smooth, nonnegative, supported in `B_1`, mass
+one) and `ψ_R = PDE.harmonicKernelScaled R`. -/
+
+private theorem abs_apply_le_euclideanNorm_q (w : Vec d) (i : Fin d) :
+    |w i| ≤ euclideanNorm w := by
+  unfold euclideanNorm euclideanSq dot
+  rw [← Real.sqrt_sq_eq_abs]
+  refine Real.sqrt_le_sqrt ?_
+  rw [sq]
+  exact Finset.single_le_sum (f := fun j => w j * w j) (fun j _ => mul_self_nonneg (w j))
+    (Finset.mem_univ i)
+
+private theorem notMem_euclideanBall_of_le {R : ℝ} (hR : 0 < R) {w : Vec d}
+    (hw : R ≤ euclideanNorm w) : w ∉ PDE.euclideanBall (0 : Vec d) R := by
+  intro hmem
+  have h1 : PDE.vecNormSq (w - 0) < R ^ 2 := hmem
+  rw [sub_zero] at h1
+  have h3 : euclideanSq w = PDE.vecNormSq w := rfl
+  unfold euclideanNorm at hw
+  have h2 : R ^ 2 ≤ euclideanSq w := (Real.le_sqrt hR.le (euclideanSq_nonneg' w)).1 hw
+  linarith
+
+/-- `ψ_R` vanishes outside `B_R`. -/
+theorem harmonicKernelScaled_eq_zero_of_le {R : ℝ} (hR : 0 < R) {w : Vec d}
+    (hw : R ≤ euclideanNorm w) : PDE.harmonicKernelScaled R w = 0 := by
+  by_contra h
+  exact notMem_euclideanBall_of_le hR hw
+    (PDE.harmonicKernelScaled_tsupport_subset hR (subset_tsupport _ (Function.mem_support.2 h)))
+
+/-- `∇ψ_R` vanishes outside `B_R`. -/
+theorem fderiv_harmonicKernelScaled_eq_zero_of_le {R : ℝ} (hR : 0 < R) {w : Vec d}
+    (hw : R ≤ euclideanNorm w) : fderiv ℝ (PDE.harmonicKernelScaled R) w = 0 := by
+  by_contra h
+  exact notMem_euclideanBall_of_le hR hw (PDE.harmonicKernelScaled_tsupport_subset hR
+    (support_fderiv_subset ℝ (Function.mem_support.2 h)))
+
+/-- **`ψ_R` is Lipschitz with constant `L R^{-d-1}`**, `L` the Lipschitz constant of `ψ`. -/
+theorem exists_abs_harmonicKernelScaled_sub_le :
+    ∃ L : ℝ, 0 ≤ L ∧ ∀ R : ℝ, 0 < R → ∀ y z : Vec d,
+      |PDE.harmonicKernelScaled R y - PDE.harmonicKernelScaled R z| ≤
+        L * (R⁻¹ ^ d * R⁻¹) * ‖y - z‖ := by
+  obtain ⟨C, hC⟩ := ContDiff.lipschitzWith_of_hasCompactSupport
+    (PDE.harmonicKernel_hasCompactSupport (d := d)) PDE.harmonicKernel_smooth (by simp)
+  refine ⟨C, NNReal.coe_nonneg C, fun R hR y z => ?_⟩
+  have h := hC.dist_le_mul (R⁻¹ • y) (R⁻¹ • z)
+  rw [Real.dist_eq, dist_eq_norm, ← smul_sub, norm_smul, Real.norm_eq_abs,
+    abs_of_pos (inv_pos.2 hR)] at h
+  unfold PDE.harmonicKernelScaled
+  rw [← mul_sub, abs_mul, abs_of_nonneg (by positivity)]
+  calc R⁻¹ ^ d * |PDE.harmonicKernel (R⁻¹ • y) - PDE.harmonicKernel (R⁻¹ • z)|
+      ≤ R⁻¹ ^ d * (C * (R⁻¹ * ‖y - z‖)) := mul_le_mul_of_nonneg_left h (by positivity)
+    _ = C * (R⁻¹ ^ d * R⁻¹) * ‖y - z‖ := by ring
+
+/-- The derivatives of the time-independent test `Φ(y, t) = ψ_R(y)`: `∂ₜΦ = 0`, `∇Φ = ∇ψ_R`. -/
+theorem parDerivs_harmonicKernelScaled (R : ℝ) (y : Vec d) (τ : ℝ) :
+    PDE.parTimeDeriv (fun z : Vec d × ℝ => PDE.harmonicKernelScaled R z.1) (y, τ) = 0 ∧
+      ∀ i, PDE.parSpaceGrad (fun z : Vec d × ℝ => PDE.harmonicKernelScaled R z.1) (y, τ) i =
+        fderiv ℝ (PDE.harmonicKernelScaled R) y (PDE.basisVec i) := by
+  have hψ : Differentiable ℝ (PDE.harmonicKernelScaled (d := d) R) :=
+    (PDE.harmonicKernelScaled_smooth R).differentiable (by simp)
+  have h : HasFDerivAt (PDE.harmonicKernelScaled (d := d) R ∘ (Prod.fst : Vec d × ℝ → Vec d))
+      ((fderiv ℝ (PDE.harmonicKernelScaled R) y).comp
+        (ContinuousLinearMap.fst ℝ (Vec d) ℝ)) (y, τ) :=
+    (hψ y).hasFDerivAt.comp (y, τ) hasFDerivAt_fst
+  have e : (fun z : Vec d × ℝ => PDE.harmonicKernelScaled R z.1) =
+      PDE.harmonicKernelScaled (d := d) R ∘ (Prod.fst : Vec d × ℝ → Vec d) := rfl
+  refine ⟨?_, fun i => ?_⟩
+  · unfold PDE.parTimeDeriv
+    rw [e, h.fderiv]
+    simp
+  · unfold PDE.parSpaceGrad
+    rw [e, h.fderiv]
+    simp
+
+/-- `|∂ᵢψ_R| ≤ L R^{-d-1}`. -/
+theorem abs_parSpaceGrad_harmonicKernelScaled_le {L : ℝ} (hL : 0 ≤ L)
+    (hLip : ∀ R : ℝ, 0 < R → ∀ y z : Vec d,
+      |PDE.harmonicKernelScaled R y - PDE.harmonicKernelScaled R z| ≤
+        L * (R⁻¹ ^ d * R⁻¹) * ‖y - z‖) {R : ℝ} (hR : 0 < R) (y : Vec d) (τ : ℝ) (i : Fin d) :
+    |PDE.parSpaceGrad (fun z : Vec d × ℝ => PDE.harmonicKernelScaled R z.1) (y, τ) i| ≤
+      L * (R⁻¹ ^ d * R⁻¹) := by
+  rw [(parDerivs_harmonicKernelScaled R y τ).2 i, ← Real.norm_eq_abs]
+  have hf : ‖fderiv ℝ (PDE.harmonicKernelScaled R) y‖ ≤ L * (R⁻¹ ^ d * R⁻¹) :=
+    norm_fderiv_le_of_lip' ℝ (by positivity) (Eventually.of_forall fun x => by
+      rw [Real.norm_eq_abs]
+      exact hLip R hR x y)
+  have hb : ‖PDE.basisVec (d := d) i‖ = 1 := by
+    unfold PDE.basisVec
+    rw [Pi.norm_single, norm_one]
+  calc ‖fderiv ℝ (PDE.harmonicKernelScaled R) y (PDE.basisVec i)‖
+      ≤ ‖fderiv ℝ (PDE.harmonicKernelScaled R) y‖ * ‖PDE.basisVec (d := d) i‖ :=
+        ContinuousLinearMap.le_opNorm _ _
+    _ ≤ L * (R⁻¹ ^ d * R⁻¹) := by rw [hb, mul_one]; exact hf
+
+/-- **The `ψ_R`-average of a bounded `ℤ^d`-periodic function is its cell mean up to `C/R`.**
+Filled gap: AKM.txt 22215-22226 passes from `∫ E[u(t, ·)] ψ_R` to the cell integral of the
+`ℤ^d`-periodic `E[u(t, ·)]` as `R → ∞` without writing it out. Here: unfolding the integral over the
+cells (`hasSum_integral_latticeCell`), periodicity, and the Lipschitz bound of `ψ_R` on each of the
+`≤ (7R)^d` cells that meet `B_R` (a Riemann sum for `∫ ψ_R = 1`). -/
+theorem exists_abs_integral_mul_harmonicKernelScaled_sub_cell_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : Vec d → ℝ, Measurable f → ∀ B : ℝ, (∀ y, |f y| ≤ B) →
+      (∀ (n : LatticeIndex d) (y : Vec d), f (y + latticeShift n) = f y) → ∀ R : ℝ, 1 ≤ R →
+        |(∫ y, f y * PDE.harmonicKernelScaled R y) -
+          ∫ y in latticeCell 1 (0 : LatticeIndex d), f y| ≤ C * B / R := by
+  obtain ⟨L, hL, hLip⟩ := exists_abs_harmonicKernelScaled_sub_le (d := d)
+  refine ⟨7 ^ d * L, by positivity, fun f hf B hB hper R hR => ?_⟩
+  have hR0 : 0 < R := by linarith
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  set ψ := PDE.harmonicKernelScaled (d := d) R with hψdef
+  set Q := latticeCell 1 (0 : LatticeIndex d) with hQdef
+  have hψc : Continuous ψ := (PDE.harmonicKernelScaled_smooth R).continuous
+  have hψi : Integrable ψ :=
+    hψc.integrable_of_hasCompactSupport (PDE.harmonicKernelScaled_hasCompactSupport hR0)
+  have hψ0 : ∀ y, 0 ≤ ψ y := PDE.harmonicKernelScaled_nonneg hR0
+  have hQm : MeasurableSet Q := measurableSet_latticeCell 1 0
+  have hQv : volume Q = 1 := volume_latticeCell_one 0
+  have hQfin : volume Q < ⊤ := by rw [hQv]; exact ENNReal.one_lt_top
+  have hcQ : ∀ c : ℝ, IntegrableOn (fun _ : Vec d => c) Q := fun c => integrableOn_const hQfin.ne
+  have hconst : ∀ c : ℝ, ∫ _x in Q, c = c := fun c => by
+    rw [setIntegral_const, Measure.real, hQv, ENNReal.toReal_one, one_smul]
+  have hQmem : ∀ x ∈ Q, ∀ i, -(1 / 2 : ℝ) ≤ x i ∧ x i < 1 / 2 := fun x hx i => by
+    obtain ⟨h1, h2⟩ := hx i
+    simp only [Pi.zero_apply, Int.cast_zero, mul_zero, zero_sub, zero_add] at h1 h2
+    exact ⟨h1, h2⟩
+  -- the cells that meet `B_R`
+  set N : ℕ := ⌈R⌉₊ + 1 with hNdef
+  set S : Finset (LatticeIndex d) := Fintype.piFinset fun _ => Finset.Icc (-(N : ℤ)) N with hSdef
+  have hNR : (N : ℝ) ≤ R + 2 := by
+    have := Nat.ceil_lt_add_one hR0.le
+    rw [hNdef]
+    push_cast
+    linarith
+  have hRN : R + 1 ≤ (N : ℝ) := by
+    have := Nat.le_ceil R
+    rw [hNdef]
+    push_cast
+    linarith
+  have hzero : ∀ n ∉ S, ∀ x ∈ Q, ψ (x + latticeShift n) = 0 := by
+    intro n hn x hx
+    rw [hSdef, Fintype.mem_piFinset] at hn
+    push Not at hn
+    obtain ⟨i, hi⟩ := hn
+    rw [Finset.mem_Icc] at hi
+    apply harmonicKernelScaled_eq_zero_of_le hR0
+    refine le_trans ?_ (abs_apply_le_euclideanNorm_q _ i)
+    obtain ⟨hx1, hx2⟩ := hQmem x hx i
+    simp only [Pi.add_apply, latticeShift]
+    rcases not_and_or.1 hi with h | h
+    · have h' : (n i : ℝ) ≤ -(N : ℝ) - 1 := by exact_mod_cast (by omega : n i ≤ -(N : ℤ) - 1)
+      rw [abs_of_neg (by linarith)]
+      linarith
+    · have h' : (N : ℝ) + 1 ≤ (n i : ℝ) := by exact_mod_cast (by omega : (N : ℤ) + 1 ≤ n i)
+      rw [abs_of_pos (by linarith)]
+      linarith
+  -- unfolding over the cells
+  have hfψ : Integrable fun y => f y * ψ y :=
+    (hψi.const_mul B).mono' (hf.mul hψc.measurable).aestronglyMeasurable
+      (Eventually.of_forall fun y => by
+        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hψ0 y)]
+        exact mul_le_mul_of_nonneg_right (hB y) (hψ0 y))
+  have h1 := hasSum_integral_latticeCell hfψ
+  simp only [hper] at h1
+  have h1' : ∫ y, f y * ψ y = ∑ n ∈ S, ∫ x in Q, f x * ψ (x + latticeShift n) :=
+    h1.unique (hasSum_sum_of_ne_finset_zero fun n hn =>
+      setIntegral_eq_zero_of_forall_eq_zero fun x hx => by rw [hzero n hn x hx, mul_zero])
+  set c : LatticeIndex d → ℝ := fun n => ∫ x in Q, ψ (x + latticeShift n) with hcdef
+  have h2' : (1 : ℝ) = ∑ n ∈ S, c n := by
+    have h2 := (hasSum_integral_latticeCell hψi).unique (hasSum_sum_of_ne_finset_zero fun n hn =>
+      setIntegral_eq_zero_of_forall_eq_zero fun x hx => hzero n hn x hx)
+    rw [PDE.harmonicKernelScaled_integral_eq_one hR0] at h2
+    exact h2
+  -- the Lipschitz bound on each cell
+  have hψn : ∀ n, IntegrableOn (fun x => ψ (x + latticeShift n)) Q := fun n =>
+    (hψi.comp_add_right (latticeShift n)).integrableOn
+  have hfQ : IntegrableOn f Q :=
+    Measure.integrableOn_of_bounded hQfin.ne hf.aestronglyMeasurable
+      (Eventually.of_forall fun y => (Real.norm_eq_abs _).le.trans (hB y))
+  have hpt : ∀ n, ∀ x ∈ Q, |ψ (x + latticeShift n) - c n| ≤ L * (R⁻¹ ^ d * R⁻¹) := by
+    intro n x hx
+    have hc : ψ (x + latticeShift n) - c n =
+        ∫ z in Q, (ψ (x + latticeShift n) - ψ (z + latticeShift n)) := by
+      rw [integral_sub (hcQ _) (hψn n), hconst]
+    rw [hc]
+    calc |∫ z in Q, (ψ (x + latticeShift n) - ψ (z + latticeShift n))|
+        ≤ ∫ _z in Q, L * (R⁻¹ ^ d * R⁻¹) := by
+          refine abs_integral_le_integral_abs.trans (setIntegral_mono_on
+            ((hcQ _).sub (hψn n)).abs (hcQ _) hQm
+            fun z hz => ?_)
+          refine (hLip R hR0 _ _).trans ?_
+          rw [add_sub_add_right_eq_sub]
+          have hxz : ‖x - z‖ ≤ 1 := by
+            refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => ?_
+            rw [Real.norm_eq_abs, Pi.sub_apply, abs_le]
+            obtain ⟨a1, a2⟩ := hQmem x hx i
+            obtain ⟨b1, b2⟩ := hQmem z hz i
+            constructor <;> linarith
+          calc L * (R⁻¹ ^ d * R⁻¹) * ‖x - z‖ ≤ L * (R⁻¹ ^ d * R⁻¹) * 1 :=
+                mul_le_mul_of_nonneg_left hxz (by positivity)
+            _ = L * (R⁻¹ ^ d * R⁻¹) := mul_one _
+      _ = L * (R⁻¹ ^ d * R⁻¹) := hconst _
+  have hterm : ∀ n, |(∫ x in Q, f x * ψ (x + latticeShift n)) - (∫ x in Q, f x) * c n| ≤
+      B * (L * (R⁻¹ ^ d * R⁻¹)) := by
+    intro n
+    have hprod : IntegrableOn (fun x => f x * ψ (x + latticeShift n)) Q :=
+      ((hψn n).const_mul B).mono'
+        (hf.mul (hψc.measurable.comp (measurable_add_const _))).aestronglyMeasurable
+        (Eventually.of_forall fun y => by
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hψ0 _)]
+          exact mul_le_mul_of_nonneg_right (hB y) (hψ0 _))
+    rw [← integral_mul_const, ← integral_sub hprod (hfQ.mul_const _)]
+    calc |∫ x in Q, (f x * ψ (x + latticeShift n) - f x * c n)|
+        ≤ ∫ _x in Q, B * (L * (R⁻¹ ^ d * R⁻¹)) := by
+          refine abs_integral_le_integral_abs.trans (setIntegral_mono_on
+            (hprod.sub (hfQ.mul_const _)).abs (hcQ _) hQm fun x hx => ?_)
+          rw [← mul_sub, abs_mul]
+          exact mul_le_mul (hB x) (hpt n x hx) (abs_nonneg _) hB0
+      _ = B * (L * (R⁻¹ ^ d * R⁻¹)) := hconst _
+  have hsum : (∫ y, f y * ψ y) - ∫ x in Q, f x =
+      ∑ n ∈ S, ((∫ x in Q, f x * ψ (x + latticeShift n)) - (∫ x in Q, f x) * c n) := by
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← h2', mul_one, h1']
+  have hcard : (S.card : ℝ) ≤ (7 * R) ^ d := by
+    have hc1 : (Finset.Icc (-(N : ℤ)) N).card = 2 * N + 1 := by
+      rw [Int.card_Icc]
+      omega
+    rw [hSdef, Fintype.card_piFinset_const, hc1]
+    push_cast
+    exact pow_le_pow_left₀ (by positivity) (by linarith) d
+  rw [hsum]
+  calc |∑ n ∈ S, ((∫ x in Q, f x * ψ (x + latticeShift n)) - (∫ x in Q, f x) * c n)|
+      ≤ ∑ n ∈ S, |(∫ x in Q, f x * ψ (x + latticeShift n)) - (∫ x in Q, f x) * c n| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _n ∈ S, B * (L * (R⁻¹ ^ d * R⁻¹)) := Finset.sum_le_sum fun n _ => hterm n
+    _ = (S.card : ℝ) * (B * (L * (R⁻¹ ^ d * R⁻¹))) := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (7 * R) ^ d * (B * (L * (R⁻¹ ^ d * R⁻¹))) :=
+        mul_le_mul_of_nonneg_right hcard (by positivity)
+    _ = 7 ^ d * L * B / R := by
+        rw [mul_pow, inv_pow]
+        field_simp
+
+end CutoffTest
+
+section FluxBound
+
+/-- **The flux term is `O(1/R)`** (AKM.txt 22219-22226): from local `L²` bounds of `D` on balls of
+radius `ρ`, `|∫ a D · ∇ψ_R| ≤ K/R` for `R ≥ 1`, with `K` depending only on `d, Λ, ρ, Mb`. Filled
+gap: the print states that the limit is zero; the bound is `|∇ψ_R| ≤ L R^{-d-1}` on `B_R` and
+`∫_{B_R} |D| ≤ C R^d` from the local `L²` bound (Gaussian weight of width `R`). -/
+theorem exists_abs_integral_flux_harmonicKernelScaled_le (hΛ : 0 ≤ Λ) {ρ Mb : ℝ} (hρ : 0 < ρ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ (a : CoefficientField d Λ) (D : Vec d → Vec d), Measurable D →
+      (∀ y, ∫⁻ y' in ball y ρ, ENNReal.ofReal (euclideanSq (D y')) ≤ ENNReal.ofReal Mb) →
+      ∀ (R τ : ℝ), 1 ≤ R →
+        |∫ y, dot ((a y).mulVec (D y))
+          (PDE.parSpaceGrad (fun z : Vec d × ℝ => PDE.harmonicKernelScaled R z.1) (y, τ))| ≤
+          K / R := by
+  obtain ⟨L, hL, hLip⟩ := exists_abs_harmonicKernelScaled_sub_le (d := d)
+  obtain ⟨K₁, hK₁, hK₁b⟩ :=
+    exists_integral_norm_mul_gaussian_le_rpow (d := d) (Mb := Mb) hρ one_pos
+  refine ⟨d * Λ * L * Real.exp (1 / 4) * K₁, by positivity, fun a D hD hloc R τ hR => ?_⟩
+  have hR0 : 0 < R := by linarith
+  obtain ⟨hint, hle⟩ := hK₁b D hD hloc 0 (R ^ 2) (by nlinarith)
+  set G := L * (R⁻¹ ^ d * R⁻¹) with hGdef
+  have hG : 0 ≤ G := by positivity
+  set W : Vec d → ℝ := fun y => Real.exp (-1 * euclideanSq (0 - y) / (4 * R ^ 2)) with hWdef
+  set Φ : Vec d × ℝ → ℝ := fun z => PDE.harmonicKernelScaled R z.1 with hΦdef
+  have hnD : ∀ y, 0 ≤ euclideanNorm (D y) := fun y => Real.sqrt_nonneg _
+  have hpt : ∀ y, |dot ((a y).mulVec (D y)) (PDE.parSpaceGrad Φ (y, τ))| ≤
+      (d * Λ * G * Real.exp (1 / 4)) * (euclideanNorm (D y) * W y) := by
+    intro y
+    have hrhs : 0 ≤ (d * Λ * G * Real.exp (1 / 4)) * (euclideanNorm (D y) * W y) :=
+      mul_nonneg (by positivity) (mul_nonneg (hnD y) (Real.exp_pos _).le)
+    by_cases hy : R ≤ euclideanNorm y
+    · have h0 : PDE.parSpaceGrad Φ (y, τ) = 0 := funext fun i => by
+        rw [(parDerivs_harmonicKernelScaled R y τ).2 i,
+          fderiv_harmonicKernelScaled_eq_zero_of_le hR0 hy]
+        rfl
+      rw [h0]
+      unfold dot
+      simpa using hrhs
+    · push Not at hy
+      have hsq : euclideanSq (0 - y) < R ^ 2 := by
+        have he : euclideanSq (0 - y) = euclideanSq y := by
+          unfold euclideanSq dot
+          exact Finset.sum_congr rfl fun i _ => by
+            simp only [Pi.sub_apply, Pi.zero_apply, zero_sub]
+            ring
+        have hy2 : euclideanNorm y ^ 2 = euclideanSq y := by
+          unfold euclideanNorm
+          exact Real.sq_sqrt (euclideanSq_nonneg' y)
+        rw [he, ← hy2]
+        exact pow_lt_pow_left₀ hy (Real.sqrt_nonneg _) two_ne_zero
+      have hW : 1 ≤ Real.exp (1 / 4) * W y := by
+        rw [hWdef, ← Real.exp_add]
+        refine Real.one_le_exp ?_
+        have h4 : euclideanSq (0 - y) / (4 * R ^ 2) ≤ 1 / 4 := by
+          rw [div_le_iff₀ (by positivity)]
+          linarith
+        have : -1 * euclideanSq (0 - y) / (4 * R ^ 2) = -(euclideanSq (0 - y) / (4 * R ^ 2)) := by
+          ring
+        linarith
+      have hgi : ∀ i, |PDE.parSpaceGrad Φ (y, τ) i| ≤ G := fun i =>
+        abs_parSpaceGrad_harmonicKernelScaled_le hL hLip hR0 y τ i
+      calc |dot ((a y).mulVec (D y)) (PDE.parSpaceGrad Φ (y, τ))|
+          ≤ ∑ i, |((a y).mulVec (D y)) i| * |PDE.parSpaceGrad Φ (y, τ) i| := by
+            unfold dot
+            refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
+            exact Finset.sum_congr rfl fun i _ => abs_mul _ _
+        _ ≤ ∑ _i : Fin d, Λ * euclideanNorm (D y) * G :=
+            Finset.sum_le_sum fun i _ => mul_le_mul
+              ((abs_apply_le_euclideanNorm_q _ i).trans (euclideanNorm_coeff_mulVec_le a hΛ y _))
+              (hgi i) (abs_nonneg _) (mul_nonneg hΛ (hnD y))
+        _ = d * Λ * G * euclideanNorm (D y) := by
+            rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+            ring
+        _ ≤ d * Λ * G * euclideanNorm (D y) * (Real.exp (1 / 4) * W y) :=
+            le_mul_of_one_le_right (mul_nonneg (by positivity) (hnD y)) hW
+        _ = (d * Λ * G * Real.exp (1 / 4)) * (euclideanNorm (D y) * W y) := by ring
+  have hRd : (R ^ 2) ^ ((d : ℝ) / 2) = R ^ d := by
+    rw [← Real.rpow_natCast R 2, ← Real.rpow_mul hR0.le, ← Real.rpow_natCast R d]
+    congr 1
+    push_cast
+    ring
+  calc |∫ y, dot ((a y).mulVec (D y)) (PDE.parSpaceGrad Φ (y, τ))|
+      ≤ ∫ y, |dot ((a y).mulVec (D y)) (PDE.parSpaceGrad Φ (y, τ))| :=
+        abs_integral_le_integral_abs
+    _ ≤ ∫ y, (d * Λ * G * Real.exp (1 / 4)) * (euclideanNorm (D y) * W y) :=
+        integral_mono_of_nonneg (Eventually.of_forall fun y => abs_nonneg _)
+          (hint.const_mul _) (Eventually.of_forall hpt)
+    _ = (d * Λ * G * Real.exp (1 / 4)) * ∫ y, euclideanNorm (D y) * W y :=
+        integral_const_mul _ _
+    _ ≤ (d * Λ * G * Real.exp (1 / 4)) * (K₁ * (R ^ 2) ^ ((d : ℝ) / 2)) :=
+        mul_le_mul_of_nonneg_left hle (by positivity)
+    _ = d * Λ * L * Real.exp (1 / 4) * K₁ / R := by
+        rw [hRd, hGdef, inv_pow]
+        field_simp
+
+end FluxBound
+
+section WeakForm
+
+/-- **The equation tested with the time-independent cutoff `ψ_R`** (AKM.txt 22215-22226): for a
+half-space solution `U` with gradient `DU`, bounded by `Cu t^{-1/2}`, and `0 < t₁ < t₂`,
+`∫ U(t₂) ψ_R - ∫ U(t₁) ψ_R = ∫_{t₁}^{t₂} ∫ U ∂ₜψ_R - a∇U · ∇ψ_R`, where `∂ₜψ_R = 0`. This is the
+equation (9.1) integrated in time against a `C¹` test (`slicePairing_sub_eq_of_isParabolicSolution`,
+the weak time derivative of `t ↦ ∫ U(t)Φ(t)`) on the cylinder `B_{R+1} × [t₁, t₂]`. -/
+theorem integral_mul_harmonicKernelScaled_sub_eq (a : CoefficientField d Λ) (hΛ : 0 ≤ Λ)
+    {U : Vec d × ℝ → ℝ} {DU : Vec d × ℝ → Vec d} (hhalf : IsHalfSpaceParabolicSolution a U DU)
+    {Cu : ℝ} (hCu : 0 ≤ Cu) (hUb : ∀ τ : ℝ, 0 < τ → ∀ y, |U (y, τ)| ≤ Cu / Real.sqrt τ)
+    {t₁ t₂ : ℝ} (ht₁ : 0 < t₁) (h12 : t₁ < t₂) {R : ℝ} (hR : 0 < R) :
+    (∫ y, U (y, t₂) * PDE.harmonicKernelScaled R y) -
+        ∫ y, U (y, t₁) * PDE.harmonicKernelScaled R y =
+      ∫ τ in t₁..t₂,
+        ∫ y, pairingIntegrand a U DU (fun z => PDE.harmonicKernelScaled R z.1) (y, τ) := by
+  obtain ⟨w, hwag, hwsol⟩ := hhalf (R + 1) (by linarith) t₁ t₂ ht₁ h12
+  set Φ : Vec d × ℝ → ℝ := fun z => PDE.harmonicKernelScaled R z.1 with hΦdef
+  have hΦ : ContDiff ℝ 1 Φ :=
+    ((PDE.harmonicKernelScaled_smooth R).of_le (by simp)).comp contDiff_fst
+  set K : Set (Vec d) := {y | euclideanNorm y ≤ R} with hKdef
+  have hK : IsCompact K := isCompact_euclideanNorm_le R
+  have hKU : K ⊆ ball (0 : Vec d) (R + 1) := fun y hy => by
+    show euclideanNorm (y - 0) < R + 1
+    rw [sub_zero]
+    have : euclideanNorm y ≤ R := hy
+    linarith
+  have hψK : ∀ y, y ∉ K → PDE.harmonicKernelScaled R y = 0 := fun y hy =>
+    harmonicKernelScaled_eq_zero_of_le hR (le_of_lt (not_le.1 hy))
+  have hΦK : ∀ z : Vec d × ℝ, z.1 ∉ K → Φ z = 0 := fun z hz => hψK z.1 hz
+  have hM : ∀ z ∈ ball (0 : Vec d) (R + 1) ×ˢ Icc t₁ t₂, |w.toFun z| ≤ Cu / Real.sqrt t₁ := by
+    intro z hz
+    rw [(hwag z hz).1]
+    exact (hUb z.2 (by linarith [hz.2.1]) z.1).trans (div_le_div_of_nonneg_left hCu
+      (Real.sqrt_pos.2 ht₁) (Real.sqrt_le_sqrt hz.2.1))
+  have hA := slicePairing_sub_eq_of_isParabolicSolution a hΛ h12 w hwsol hM hΦ hK hKU hΦK
+    (left_mem_Icc.2 h12.le) (right_mem_Icc.2 h12.le)
+  have hL : ∀ t ∈ Icc t₁ t₂, ∫ y, w.toFun (y, t) * Φ (y, t) =
+      ∫ y, U (y, t) * PDE.harmonicKernelScaled R y := by
+    intro t ht
+    refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+    by_cases hy : y ∈ ball (0 : Vec d) (R + 1)
+    · simp only [hΦdef]
+      rw [(hwag (y, t) ⟨hy, ht⟩).1]
+    · have hyK : y ∉ K := fun hk => hy (hKU hk)
+      simp only [hΦdef, hψK y hyK, mul_zero]
+  have hIeq : ∀ τ ∈ Icc t₁ t₂, ∫ y, pairingIntegrand a w.toFun w.grad Φ (y, τ) =
+      ∫ y, pairingIntegrand a U DU Φ (y, τ) := by
+    intro τ hτ
+    refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+    by_cases hy : y ∈ ball (0 : Vec d) (R + 1)
+    · obtain ⟨h1, h2⟩ := hwag (y, τ) ⟨hy, hτ⟩
+      simp only [pairingIntegrand]
+      rw [h1, h2]
+    · have hyK : y ∉ K := fun hk => hy (hKU hk)
+      show pairingIntegrand a w.toFun w.grad Φ (y, τ) = pairingIntegrand a U DU Φ (y, τ)
+      rw [pairingIntegrand_eq_zero a _ _ hK.isClosed hΦK (z := (y, τ)) hyK,
+        pairingIntegrand_eq_zero a _ _ hK.isClosed hΦK (z := (y, τ)) hyK]
+  rw [← hL t₂ (right_mem_Icc.2 h12.le), ← hL t₁ (left_mem_Icc.2 h12.le), hA]
+  refine intervalIntegral.integral_congr fun τ hτ => ?_
+  rw [uIcc_of_le h12.le] at hτ
+  exact hIeq τ hτ
+
+end WeakForm
 
 section CellMeanConstant
 
 variable {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Vec d → Vec d}
   {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
   {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+
+/-- **The expectation commutes with an integrable average** for a bounded solution (Fubini). -/
+theorem integral_expectation_mul_of_integrable (hD : IsSemigroupDecayData P g G DxG DyG)
+    {t B : ℝ} (hB : ∀ a y, |semigroupSolution g DyG a t y| ≤ B) {K : Vec d → ℝ}
+    (hKm : Measurable K) (hKi : Integrable K) :
+    Integrable (fun a => ∫ y, semigroupSolution g DyG a t y * K y) P ∧
+      ∫ a, (∫ y, semigroupSolution g DyG a t y * K y) ∂P =
+        ∫ y, (∫ a, semigroupSolution g DyG a t y ∂P) * K y := by
+  have : IsProbabilityMeasure P := hD.law.1
+  have hint : Integrable (fun p : CoefficientField d Λ × Vec d =>
+      semigroupSolution g DyG p.1 t p.2 * K p.2) (P.prod volume) := by
+    refine ((hKi.norm.const_mul B).comp_snd P).mono'
+      ((measurable_semigroupSolution_prod hD t).mul (hKm.comp measurable_snd)).aestronglyMeasurable
+      (Eventually.of_forall fun p => ?_)
+    simp only [norm_mul, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_right (hB p.1 p.2) (abs_nonneg _)
+  refine ⟨hint.integral_prod_left, ?_⟩
+  calc ∫ a, (∫ y, semigroupSolution g DyG a t y * K y) ∂P
+      = ∫ y, ∫ a, semigroupSolution g DyG a t y * K y ∂P :=
+        integral_integral_swap (f := fun a y => semigroupSolution g DyG a t y * K y) hint
+    _ = ∫ y, (∫ a, semigroupSolution g DyG a t y ∂P) * K y :=
+        integral_congr_ae (Eventually.of_forall fun y => integral_mul_const _ _)
 
 /-- If `|x| ≤ D / √s` for every `s ≥ 1`, then `x = 0`. -/
 theorem eq_zero_of_abs_le_div_sqrt {x D : ℝ} (h : ∀ s : ℝ, 1 ≤ s → |x| ≤ D / Real.sqrt s) :
@@ -349,138 +647,158 @@ theorem eq_zero_of_abs_le_div_sqrt {x D : ℝ} (h : ∀ s : ℝ, 1 ≤ s → |x|
     linarith)
   exact abs_nonpos_iff.1 h3
 
-/-- **The cell mean of `E[u(t, ·)]` does not depend on `t ≥ 1`** (AKM.txt 22213-22228): the
-expectation of Lemma 9.8's identity for the identity matrix (the equation of `u` tested with the
-Gaussian `Φ(s + t₂ - t, -·)`), the Gaussian averages of the periodic `E[u(t, ·)]` against their cell
-means (periodization error `≤ C s^{-1/2}`) and the decay `C s^{-1/2}` of the flux term. -/
-theorem setIntegral_cell_expectation_eq (hd : 0 < d) (hΛ : 1 ≤ Λ)
+/-- **The cell mean of `E[u(t, ·)]` does not depend on `t > 0`** (AKM.txt 22213-22228), as
+printed: the equation for `u` tested with the time-independent cutoff `ψ_R = R^{-d}ψ(·/R)`,
+`ψ ∈ C_c^∞(B_1)` of mass one (`integral_mul_harmonicKernelScaled_sub_eq`), in expectation,
+`∫ E[u(t₂)] ψ_R - ∫ E[u(t₁)] ψ_R = -E ∫_{t₁}^{t₂} ∫ a∇u · ∇ψ_R`, and `R → ∞`. The flux term is
+`O(1/R)` by the local `L²` bound of `∇u` (`hloc`, Lemma 9.2) and the averages `∫ E[u(tᵢ)] ψ_R`
+tend to the cell means since `E[u(tᵢ, ·)]` is `ℤ^d`-periodic (stationarity of `u`).
+
+Filled gap (the print uses these without writing them out): the passage from the `ψ_R`-averages
+of the periodic `E[u(t, ·)]` to its cell mean
+(`exists_abs_integral_mul_harmonicKernelScaled_sub_cell_le`, a Riemann sum with rate `C/R`), and
+the bound `O(1/R)` of the flux term (`exists_abs_integral_flux_harmonicKernelScaled_le`). -/
+theorem setIntegral_cell_expectation_eq (hΛ : 1 ≤ Λ)
     (hD : IsSemigroupDecayData P g G DxG DyG)
     {Du₀ : CoefficientField d Λ → ℝ → Vec d → Vec d}
     (hSG : IsSolutionGradient (semigroupSolution g DyG) Du₀)
     (hhalf : ∀ a, IsHalfSpaceParabolicSolution a (fun z => semigroupSolution g DyG a z.2 z.1)
       (fun z => Du₀ a z.2 z.1))
-    (hcont : ∀ a (t : ℝ), 0 < t → Continuous (semigroupSolution g DyG a t))
     {Cu : ℝ} (hCu : 0 ≤ Cu)
     (hUb : ∀ a (t : ℝ), 0 < t → ∀ y, |semigroupSolution g DyG a t y| ≤ Cu / Real.sqrt t)
     {Kg : ℝ} (hKg : 0 ≤ Kg)
     (hloc : ∀ a (τ : ℝ), 0 < τ → ∀ y : Vec d, ∫⁻ y' in ball y (Real.sqrt τ / 6),
       ENNReal.ofReal (euclideanSq (Du₀ a τ y')) ≤
         ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt τ / 6)) * (Kg / τ) ^ 2))
-    {t₁ t₂ : ℝ} (ht₁ : 1 ≤ t₁) (h12 : t₁ < t₂) :
+    {t₁ t₂ : ℝ} (ht₁ : 0 < t₁) (h12 : t₁ < t₂) :
     ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t₂ y ∂P =
       ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t₁ y ∂P := by
   have : IsProbabilityMeasure P := hD.law.1
-  have hB : ∀ t : ℝ, 1 ≤ t → ∀ a y, |semigroupSolution g DyG a t y| ≤ Cu := fun t ht a y =>
-    (hUb a t (by linarith) y).trans (div_le_self hCu (Real.one_le_sqrt.2 ht))
-  obtain ⟨Ce, hCe, hCeb⟩ := periodizationError_le_rpow (d := d) one_pos
-  obtain ⟨K, hK, hKb⟩ := exists_abs_integral_fluxF_one_le (d := d) hΛ
-    (volume.real (ball (0 : Vec d) (Real.sqrt t₂ / 6)) * Kg ^ 2)
+  have ht₂ : 0 < t₂ := by linarith
+  have hΛ0 : (0 : ℝ) ≤ Λ := by linarith
+  obtain ⟨Cψ, hCψ, hCψb⟩ := exists_abs_integral_mul_harmonicKernelScaled_sub_cell_le (d := d)
+  obtain ⟨K, hK, hKb⟩ := exists_abs_integral_flux_harmonicKernelScaled_le (d := d) hΛ0
+    (ρ := Real.sqrt t₁ / 6)
+    (Mb := volume.real (ball (0 : Vec d) (Real.sqrt t₂ / 6)) * (Kg / t₁) ^ 2)
+    (by have := Real.sqrt_pos.2 ht₁; positivity)
+  -- the local `L²` bound on balls of the fixed radius `√t₁/6`, uniformly for `τ ∈ [t₁, t₂]`
+  have hloc' : ∀ a (τ : ℝ), t₁ ≤ τ → τ ≤ t₂ → ∀ y : Vec d,
+      ∫⁻ y' in ball y (Real.sqrt t₁ / 6), ENNReal.ofReal (euclideanSq (Du₀ a τ y')) ≤
+        ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt t₂ / 6)) * (Kg / t₁) ^ 2) := by
+    intro a τ hτ hτ2 y
+    have hτ0 : 0 < τ := by linarith
+    have hsub : ball y (Real.sqrt t₁ / 6) ⊆ ball y (Real.sqrt τ / 6) := fun z hz => by
+      have h1 : euclideanNorm (z - y) < Real.sqrt t₁ / 6 := hz
+      have := Real.sqrt_le_sqrt hτ
+      show euclideanNorm (z - y) < Real.sqrt τ / 6
+      linarith
+    refine (lintegral_mono_set hsub).trans ((hloc a τ hτ0 y).trans (ENNReal.ofReal_le_ofReal ?_))
+    have hv : volume.real (ball (0 : Vec d) (Real.sqrt τ / 6)) ≤
+        volume.real (ball (0 : Vec d) (Real.sqrt t₂ / 6)) :=
+      measureReal_mono (fun z hz => by
+        have h1 : euclideanNorm (z - 0) < Real.sqrt τ / 6 := hz
+        have := Real.sqrt_le_sqrt hτ2
+        show euclideanNorm (z - 0) < Real.sqrt t₂ / 6
+        linarith) (volume_ball_ne_top' 0 _)
+    have hk : (Kg / τ) ^ 2 ≤ (Kg / t₁) ^ 2 :=
+      pow_le_pow_left₀ (div_nonneg hKg hτ0.le) (div_le_div_of_nonneg_left hKg ht₁ hτ) 2
+    exact mul_le_mul hv hk (sq_nonneg _) measureReal_nonneg
+  -- the expectations `f t = E[u(t, ·)]`: measurable, bounded, `ℤ^d`-periodic
+  have hfm : ∀ t : ℝ, Measurable fun y => ∫ a, semigroupSolution g DyG a t y ∂P := fun t =>
+    ((measurable_semigroupSolution_prod hD t).stronglyMeasurable.integral_prod_left'
+      (μ := P)).measurable
+  have hfb : ∀ t : ℝ, 0 < t → ∀ y, |∫ a, semigroupSolution g DyG a t y ∂P| ≤ Cu / Real.sqrt t :=
+    fun t ht y => by
+      have h := norm_integral_le_of_norm_le_const (μ := P) (C := Cu / Real.sqrt t)
+        (f := fun a => semigroupSolution g DyG a t y)
+        (Eventually.of_forall fun a => (Real.norm_eq_abs _).le.trans (hUb a t ht y))
+      simpa using h
+  have hfp : ∀ t : ℝ, 0 < t → ∀ (n : LatticeIndex d) (y : Vec d),
+      ∫ a, semigroupSolution g DyG a t (y + latticeShift n) ∂P =
+        ∫ a, semigroupSolution g DyG a t y ∂P := fun t ht n y =>
+    integral_semigroupSolution_add_latticeShift hD n ht y
   set m₂ := ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t₂ y ∂P
   set m₁ := ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t₁ y ∂P
   rw [← sub_eq_zero]
-  refine eq_zero_of_abs_le_div_sqrt (D := 2 * Ce * Cu + (t₂ - t₁) * K) fun s hs => ?_
-  have hs0 : 0 < s := by linarith
-  have hsc : 0 < s + t₂ - t₁ := by linarith
-  have hsq : 0 < Real.sqrt s := Real.sqrt_pos.2 hs0
-  set r₂ := Real.sqrt s
-  set r₁ := Real.sqrt (s + t₂ - t₁)
-  have hr₂ : 1 ≤ r₂ := Real.one_le_sqrt.2 hs
-  have hr₁ : 1 ≤ r₁ := Real.one_le_sqrt.2 (by linarith)
-  have hr₁₂ : r₂ ≤ r₁ := Real.sqrt_le_sqrt (by linarith)
-  -- the identity for every `a`
-  have hid : ∀ a, (∫ y, heatKernel 0 r₂ y * semigroupSolution g DyG a t₂ y) -
-      ∫ y, heatKernel 0 r₁ y * semigroupSolution g DyG a t₁ y =
-        ∫ τ in t₁..t₂, ∫ y, fluxF a (fun z => Du₀ a z.2 z.1) (1 : Mat d) s t₂ 0 τ y := by
+  refine eq_zero_of_abs_le_div_sqrt
+    (D := Cψ * (Cu / Real.sqrt t₂) + Cψ * (Cu / Real.sqrt t₁) + (t₂ - t₁) * K) fun s hs => ?_
+  set R := Real.sqrt s with hRdef
+  have hR : 1 ≤ R := Real.one_le_sqrt.2 hs
+  have hR0 : 0 < R := by linarith
+  set ψ := PDE.harmonicKernelScaled (d := d) R with hψdef
+  have hψc : Continuous ψ := (PDE.harmonicKernelScaled_smooth R).continuous
+  have hψi : Integrable ψ :=
+    hψc.integrable_of_hasCompactSupport (PDE.harmonicKernelScaled_hasCompactSupport hR0)
+  -- the equation tested with `ψ_R`, for every `a`, and the bound of the flux term
+  have hΔ : ∀ a, |(∫ y, semigroupSolution g DyG a t₂ y * ψ y) -
+      ∫ y, semigroupSolution g DyG a t₁ y * ψ y| ≤ (t₂ - t₁) * (K / R) := by
     intro a
-    have h := kernel_identity_core hd hΛ Matrix.transpose_one (homogenizedMatrixBounds_one hΛ) a
-      (hhalf a) (hSG.1 a).1 (fun τ hτ => (hSG.1 a).2 τ hτ) (fun τ hτ => hcont a τ hτ) hCu
-      (fun τ hτ y => hUb a τ hτ y) hKg (fun τ hτ y => hloc a τ hτ y) ht₁ hs h12 0
-    rw [← h]
-    congr 1
-    · refine integral_congr_ae (Eventually.of_forall fun y => ?_)
-      simp only
-      rw [homogenizedHeatKernel_one_zero_sub hs0.le, mul_comm]
-    · refine integral_congr_ae (Eventually.of_forall fun y => ?_)
-      simp only
-      rw [homogenizedHeatKernel_one_zero_sub hsc.le, mul_comm]
-  -- the flux bound for every `a`
-  have hfl : ∀ a, |∫ τ in t₁..t₂, ∫ y, fluxF a (fun z => Du₀ a z.2 z.1) (1 : Mat d) s t₂ 0 τ y| ≤
-      (t₂ - t₁) * (K / r₂) := by
-    intro a
-    have hb : ∀ τ ∈ Ι t₁ t₂,
-        ‖∫ y, fluxF a (fun z => Du₀ a z.2 z.1) (1 : Mat d) s t₂ 0 τ y‖ ≤ K / r₂ := by
+    have hid := integral_mul_harmonicKernelScaled_sub_eq a hΛ0 (hhalf a) hCu
+      (fun τ hτ y => hUb a τ hτ y) ht₁ h12 hR0
+    beta_reduce at hid
+    rw [hid]
+    have hb : ∀ τ ∈ Ι t₁ t₂, ‖∫ y, pairingIntegrand a (fun z => semigroupSolution g DyG a z.2 z.1)
+        (fun z => Du₀ a z.2 z.1) (fun z => ψ z.1) (y, τ)‖ ≤ K / R := by
       intro τ hτ
       rw [uIoc_of_le h12.le] at hτ
-      have hτ1 : 1 ≤ τ := by linarith [hτ.1]
-      have hσ : 1 ≤ s + t₂ - τ := by linarith [hτ.2]
-      rw [Real.norm_eq_abs]
-      refine (hKb a (fun z => Du₀ a z.2 z.1) (hSG.1 a).1 τ
-        (lintegral_ball_sixth_le (DU := fun z => Du₀ a z.2 z.1) hKg
-          (fun τ' hτ' y => hloc a τ' hτ' y) hτ1 hτ.2) s t₂ 0 hσ).trans ?_
-      exact div_le_div_of_nonneg_left hK hsq (Real.sqrt_le_sqrt (by linarith [hτ.2]))
+      have heq : ∫ y, pairingIntegrand a (fun z => semigroupSolution g DyG a z.2 z.1)
+          (fun z => Du₀ a z.2 z.1) (fun z => ψ z.1) (y, τ) =
+          -∫ y, dot ((a y).mulVec (Du₀ a τ y))
+            (PDE.parSpaceGrad (fun z : Vec d × ℝ => ψ z.1) (y, τ)) := by
+        rw [← integral_neg]
+        refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+        have hT : PDE.parTimeDeriv (fun z : Vec d × ℝ => ψ z.1) (y, τ) = 0 :=
+          (parDerivs_harmonicKernelScaled R y τ).1
+        simp only [pairingIntegrand, hT, mul_zero, zero_sub]
+      rw [heq, norm_neg, Real.norm_eq_abs]
+      exact hKb a (Du₀ a τ) ((hSG.1 a).1.comp (measurable_id.prodMk measurable_const))
+        (hloc' a τ hτ.1.le hτ.2) R τ hR
     have h := intervalIntegral.norm_integral_le_of_norm_le_const hb
     rw [Real.norm_eq_abs, abs_of_pos (sub_pos.2 h12)] at h
-    linarith
-  -- expectations
-  obtain ⟨hI₂, hE₂⟩ := integral_heatKernel_mul_expectation hD (hB t₂ (by linarith))
-    (zero_lt_one.trans_le hr₂)
-  obtain ⟨hI₁, hE₁⟩ := integral_heatKernel_mul_expectation hD (hB t₁ ht₁)
-    (zero_lt_one.trans_le hr₁)
-  have hP₂ := abs_integral_heatKernel_mul_expectation_sub_le hD (P := P) (t := t₂) (by linarith)
-    (hB t₂ (by linarith)) (zero_lt_one.trans_le hr₂)
-  have hP₁ := abs_integral_heatKernel_mul_expectation_sub_le hD (P := P) (t := t₁) (by linarith)
-    (hB t₁ ht₁) (zero_lt_one.trans_le hr₁)
-  have he₂ : (1 + thetaError (r₂ ^ 2)) ^ d - 1 ≤ Ce / r₂ := by
-    have := hCeb r₂ hr₂
-    rwa [Real.rpow_neg_one, ← div_eq_mul_inv] at this
-  have he₁ : (1 + thetaError (r₁ ^ 2)) ^ d - 1 ≤ Ce / r₂ := by
-    have := hCeb r₁ hr₁
-    rw [Real.rpow_neg_one, ← div_eq_mul_inv] at this
-    exact this.trans (div_le_div_of_nonneg_left hCe.le hsq hr₁₂)
-  have hdiff : |(∫ a, (∫ y, heatKernel 0 r₂ y * semigroupSolution g DyG a t₂ y) ∂P) -
-      ∫ a, (∫ y, heatKernel 0 r₁ y * semigroupSolution g DyG a t₁ y) ∂P| ≤
-        (t₂ - t₁) * (K / r₂) := by
-    rw [← integral_sub hI₂ hI₁]
+    exact h.trans_eq (mul_comm _ _)
+  -- in expectation
+  obtain ⟨hI₂, hE₂⟩ := integral_expectation_mul_of_integrable hD (fun a y => hUb a t₂ ht₂ y)
+    hψc.measurable hψi
+  obtain ⟨hI₁, hE₁⟩ := integral_expectation_mul_of_integrable hD (fun a y => hUb a t₁ ht₁ y)
+    hψc.measurable hψi
+  have hdiff : |(∫ y, (∫ a, semigroupSolution g DyG a t₂ y ∂P) * ψ y) -
+      ∫ y, (∫ a, semigroupSolution g DyG a t₁ y ∂P) * ψ y| ≤ (t₂ - t₁) * (K / R) := by
+    rw [← hE₂, ← hE₁, ← integral_sub hI₂ hI₁]
     refine abs_integral_le_integral_abs.trans ?_
-    calc ∫ a, |(∫ y, heatKernel 0 r₂ y * semigroupSolution g DyG a t₂ y) -
-          ∫ y, heatKernel 0 r₁ y * semigroupSolution g DyG a t₁ y| ∂P
-        ≤ ∫ _a, (t₂ - t₁) * (K / r₂) ∂P :=
-          integral_mono (hI₂.sub hI₁).abs (integrable_const _) fun a => by
-            rw [hid a]
-            exact hfl a
-      _ = (t₂ - t₁) * (K / r₂) := by simp
-  rw [hE₂, hE₁] at hdiff
-  have hP₂' : |(∫ y, heatKernel 0 r₂ y * ∫ a, semigroupSolution g DyG a t₂ y ∂P) - m₂| ≤
-      Ce / r₂ * Cu := hP₂.trans (mul_le_mul_of_nonneg_right he₂ hCu)
-  have hP₁' : |(∫ y, heatKernel 0 r₁ y * ∫ a, semigroupSolution g DyG a t₁ y ∂P) - m₁| ≤
-      Ce / r₂ * Cu := hP₁.trans (mul_le_mul_of_nonneg_right he₁ hCu)
-  have hfin : (2 * Ce * Cu + (t₂ - t₁) * K) / r₂ = Ce / r₂ * Cu + Ce / r₂ * Cu +
-      (t₂ - t₁) * (K / r₂) := by
+    calc ∫ a, |(∫ y, semigroupSolution g DyG a t₂ y * ψ y) -
+          ∫ y, semigroupSolution g DyG a t₁ y * ψ y| ∂P
+        ≤ ∫ _a, (t₂ - t₁) * (K / R) ∂P :=
+          integral_mono (hI₂.sub hI₁).abs (integrable_const _) hΔ
+      _ = (t₂ - t₁) * (K / R) := by simp
+  -- the `ψ_R`-averages against the cell means
+  have hP₂ := hCψb _ (hfm t₂) _ (hfb t₂ ht₂) (hfp t₂ ht₂) R hR
+  have hP₁ := hCψb _ (hfm t₁) _ (hfb t₁ ht₁) (hfp t₁ ht₁) R hR
+  have hfin : (Cψ * (Cu / Real.sqrt t₂) + Cψ * (Cu / Real.sqrt t₁) + (t₂ - t₁) * K) / R =
+      Cψ * (Cu / Real.sqrt t₂) / R + Cψ * (Cu / Real.sqrt t₁) / R + (t₂ - t₁) * (K / R) := by
     field_simp
-    ring
   rw [hfin]
-  have := abs_sub_le m₂ (∫ y, heatKernel 0 r₂ y * ∫ a, semigroupSolution g DyG a t₂ y ∂P) m₁
-  have := abs_sub_le (∫ y, heatKernel 0 r₂ y * ∫ a, semigroupSolution g DyG a t₂ y ∂P)
-    (∫ y, heatKernel 0 r₁ y * ∫ a, semigroupSolution g DyG a t₁ y ∂P) m₁
-  rw [abs_sub_comm] at hP₂'
+  have := abs_sub_le m₂ (∫ y, (∫ a, semigroupSolution g DyG a t₂ y ∂P) * ψ y) m₁
+  have := abs_sub_le (∫ y, (∫ a, semigroupSolution g DyG a t₂ y ∂P) * ψ y)
+    (∫ y, (∫ a, semigroupSolution g DyG a t₁ y ∂P) * ψ y) m₁
+  rw [abs_sub_comm] at hP₂
   linarith
 
-/-- **(9.33)**: the cell mean of `E[u(t, ·)]` vanishes for `t ≥ 1` (AKM.txt 22213-22233): it does
-not depend on `t` (`setIntegral_cell_expectation_eq`) and is at most `C t^{-1/2}` (Lemma 9.2). -/
-theorem setIntegral_cell_expectation_eq_zero (hd : 0 < d) (hΛ : 1 ≤ Λ)
+/-- **(9.33)**: the cell mean of `E[u(t, ·)]` vanishes for every `t > 0` (AKM.txt 22213-22233): it
+does not depend on `t` (`setIntegral_cell_expectation_eq`) and is at most `C t^{-1/2}`
+(Lemma 9.2). -/
+theorem setIntegral_cell_expectation_eq_zero (hΛ : 1 ≤ Λ)
     (hD : IsSemigroupDecayData P g G DxG DyG)
     {Du₀ : CoefficientField d Λ → ℝ → Vec d → Vec d}
     (hSG : IsSolutionGradient (semigroupSolution g DyG) Du₀)
     (hhalf : ∀ a, IsHalfSpaceParabolicSolution a (fun z => semigroupSolution g DyG a z.2 z.1)
       (fun z => Du₀ a z.2 z.1))
-    (hcont : ∀ a (t : ℝ), 0 < t → Continuous (semigroupSolution g DyG a t))
     {Cu : ℝ} (hCu : 0 ≤ Cu)
     (hUb : ∀ a (t : ℝ), 0 < t → ∀ y, |semigroupSolution g DyG a t y| ≤ Cu / Real.sqrt t)
     {Kg : ℝ} (hKg : 0 ≤ Kg)
     (hloc : ∀ a (τ : ℝ), 0 < τ → ∀ y : Vec d, ∫⁻ y' in ball y (Real.sqrt τ / 6),
       ENNReal.ofReal (euclideanSq (Du₀ a τ y')) ≤
         ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt τ / 6)) * (Kg / τ) ^ 2))
-    {t : ℝ} (ht : 1 ≤ t) :
+    {t : ℝ} (ht : 0 < t) :
     ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t y ∂P = 0 := by
   have : IsProbabilityMeasure P := hD.law.1
   refine eq_zero_of_abs_le_div_sqrt (D := Cu) fun s hs => ?_
@@ -488,7 +806,7 @@ theorem setIntegral_cell_expectation_eq_zero (hd : 0 < d) (hΛ : 1 ≤ Λ)
   have htt' : t < t' := by have := le_max_left t s; linarith
   have hst' : s ≤ t' := by have := le_max_right t s; linarith
   have ht'0 : 0 < t' := by linarith
-  rw [← setIntegral_cell_expectation_eq hd hΛ hD hSG hhalf hcont hCu hUb hKg hloc ht htt']
+  rw [← setIntegral_cell_expectation_eq hΛ hD hSG hhalf hCu hUb hKg hloc ht htt']
   have hb : ∀ y, |∫ a, semigroupSolution g DyG a t' y ∂P| ≤ Cu / Real.sqrt t' := fun y => by
     have h := norm_integral_le_of_norm_le_const (μ := P) (C := Cu / Real.sqrt t')
       (f := fun a => semigroupSolution g DyG a t' y)
@@ -699,14 +1017,17 @@ variable {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Ve
   {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
 
 /-- **(9.32)** (AKM.txt 22202-22212): `|∫ E[u(t, y)] P̄(s, x - y) dy| ≤ C t^{-1/2} err(√(s/2))`,
-where `err` is the periodization error (`≤ C r^{-β}` for every `β`). -/
-theorem abs_integral_expectation_mul_homogenizedHeatKernel_le (hd : 0 < d) (hΛ : 1 ≤ Λ)
+where `err` is the periodization error (`≤ C r^{-β}` for every `β`).
+
+Filled gap ("arguing as in Exercise 3.24"): `P̄(s)` is a probability density convolved with
+`Φ(s/2)` (`exists_homogenizedHeatKernel_eq_integral_mul`) and the isotropic periodization error is
+applied to the inner factor; the rate is `err(√(s/2))` in place of the printed `exp(-s/C)`. -/
+theorem abs_integral_expectation_mul_homogenizedHeatKernel_le (hΛ : 1 ≤ Λ)
     (hD : IsSemigroupDecayData P g G DxG DyG)
     {Du₀ : CoefficientField d Λ → ℝ → Vec d → Vec d}
     (hSG : IsSolutionGradient (semigroupSolution g DyG) Du₀)
     (hhalf : ∀ a, IsHalfSpaceParabolicSolution a (fun z => semigroupSolution g DyG a z.2 z.1)
       (fun z => Du₀ a z.2 z.1))
-    (hcont : ∀ a (t : ℝ), 0 < t → Continuous (semigroupSolution g DyG a t))
     {Cu : ℝ} (hCu : 0 ≤ Cu)
     (hUb : ∀ a (t : ℝ), 0 < t → ∀ y, |semigroupSolution g DyG a t y| ≤ Cu / Real.sqrt t)
     {Kg : ℝ} (hKg : 0 ≤ Kg)
@@ -723,7 +1044,7 @@ theorem abs_integral_expectation_mul_homogenizedHeatKernel_le (hd : 0 < d) (hΛ 
     ((measurable_semigroupSolution_prod hD t).stronglyMeasurable.integral_prod_left'
       (μ := P)).measurable (fun y => ?_)
     (fun n y => integral_semigroupSolution_add_latticeShift hD n ht0 y)
-    (setIntegral_cell_expectation_eq_zero hd hΛ hD hSG hhalf hcont hCu hUb hKg hloc ht) hs x
+    (setIntegral_cell_expectation_eq_zero hΛ hD hSG hhalf hCu hUb hKg hloc ht0) hs x
   have h := norm_integral_le_of_norm_le_const (μ := P) (C := Cu / Real.sqrt t)
     (f := fun a => semigroupSolution g DyG a t y)
     (Eventually.of_forall fun a => (Real.norm_eq_abs _).le.trans (hUb a t ht0 y))

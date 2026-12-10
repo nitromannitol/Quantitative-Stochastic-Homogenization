@@ -3126,6 +3126,34 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   identity of Proposition E.1 and the joint measurability of `u`); the deterministic half of (9.26) for a.e. `y`, a.s.
   (`ae_ae_comm`). For `Λ = 1` (8.20 is stated for `Λ > 1`) the integrand is `0` (`P = P̄` by uniqueness).
 
+## Section 9.1: Lemma 9.7 from its inputs (`Ch09/Sec01/Lemma97*.lean`)
+
+- `lemma_9_7_of` (`Ch09/Sec01/Lemma97Proof.lean`): printed steps proved; inputs open:
+  `semigroupSolution_regular_statement` (b16, the equation for `u`), `propositionE1_statement` (Proposition E.1,
+  ruling of 10 Dec 02:37Z) and `lemma_9_3_statement`. The input `lemma_9_2_statement` is dropped: Lemma 9.2 is
+  `lemma_9_2_of` from Proposition E.1.
+- Step 1, (9.33) (AKM.txt 22213-22228), as printed: the equation for `u` tested with the time-independent cutoff
+  `ψ_R = R^{-d}ψ(·/R)`, `ψ ∈ C_c^∞(B_1)` of mass one (`PDE.harmonicKernelScaled`), in expectation, `R → ∞`, and the
+  decay of Lemma 9.2 (`setIntegral_cell_expectation_eq`, `setIntegral_cell_expectation_eq_zero`); proved for every
+  `t > 0`, the printed range.
+- Filled gaps (steps the print uses without writing them out):
+  - (9.9) in `L¹`, from Proposition E.1 (`exists_lintegral_greenGradient_le`; ruling of 10 Dec 02:37Z);
+  - the stationarity of `u` (`semigroupSolution_translate`), from the translation covariance of the Green function;
+  - in (9.33): the `ψ_R`-averages of the `ℤ^d`-periodic `E[u(t, ·)]` tend to its cell mean, with rate `C/R`
+    (`exists_abs_integral_mul_harmonicKernelScaled_sub_cell_le`, a Riemann sum), and the flux term
+    `E ∫∫ ∇u · a∇ψ_R` is `O(1/R)` by the local `L²` bound of `∇u` (`exists_abs_integral_flux_harmonicKernelScaled_le`);
+  - (9.32) with the polynomial rate `t^{d/4} s^{-1/2-d/4}` in place of `t^{-1/2} exp(-s/C)`
+    (`abs_integral_expectation_mul_homogenizedHeatKernel_le`, `exists_abs_integral_expectation_le`); Step 4 needs
+    only this rate;
+  - the null-set locality of the cell pieces (`exists_stronglyMeasurable_ae_eq_integral`, `exists_local_cellPiece`);
+  - `∫ ∇_z P_r(t, y, z) dy = 0` in weak form (`ae_integral_gradY_localized_eq_zero`);
+  - the first scale `r₀ = 2√t` in place of `√t` (Lemma 9.3 as stated needs `r ≥ 2`);
+  - (9.31) in the inequality form `|Y| ≤ |E Y| + |Ṽ₀| + ∑_k |Ṽ_{k+1} - Ṽ_k|` (`osBound_of_telescope`);
+  - positive scales for Lemma A.12 (`B₀ w_j` added; `exists_osBound_fluxPairing_sub`).
+- Differences of form (`exists_osBound_fluxPairing_sub`): cells of side `4r` with the colour classes of Lemma A.12
+  in place of the `3^d` sublattices; the `L²` Poincaré inequality (1.43) after Cauchy–Schwarz in place of the `L¹`
+  Poincaré inequality and Hölder.
+
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 
 - The elliptic Green function is defined by (8.49) for `d > 2` and (8.50) for `d = 2` from the parabolic Green function
