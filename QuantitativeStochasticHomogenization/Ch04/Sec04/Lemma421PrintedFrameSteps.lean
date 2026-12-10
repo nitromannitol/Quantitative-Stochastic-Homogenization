@@ -1535,4 +1535,119 @@ theorem eventually_smallness_421 {δ ε μ : ℝ} (hε : 0 < ε) (hεδ : ε < �
   filter_upwards [c1, c2, c3, c4, c5] with r h1 h2 h3 h4 h5
   exact ⟨h1, h2, h3, h4, h5⟩
 
+/-- **The frame bound of Lemma 4.21 above a deterministic scale** (quantitative (4.88) with
+Step 6): for all large `r`, with `S = r^{1+δ−ε}`, `T = r^{1+δ}`, on the events of Step 3 at `m`
+above `X_m ≤ S` and at `1` above `X₁ ≤ r`, of the description of `A₁`, and of the corrector family
+above `R₀ ≤ r`, with (4.87) for the `v_j`, the left side of (4.91) for a localized basis `W` is at
+most `8ρ/(√m/d)` whenever the printed columns satisfy `‖√Φ_r ∇w_i − √Φ_r ∇u_i‖ ≤ ρ`. -/
+theorem localizationDistance491_le_eventually {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ θ : ℝ}
+    (hσ : 0 < σ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) {m : ℕ} (hm : 1 ≤ m) (hdm : d ≤ 2 * m) {δ ε μ : ℝ}
+    (hε : 0 < ε) (hεδ : ε < δ) (hμ : 0 < μ)
+    (C₁ C₀ CIm δm CIIIm C20m σ₀m CI1 δ1 CIII1 C201 σ₀1 θ1 : ℝ) (hC₁ : 0 ≤ C₁) (hC₀ : 0 ≤ C₀)
+    (hCIm : 0 ≤ CIm) (hδm : 0 < δm) (hCIIIm : 0 ≤ CIIIm) (hC20m : 0 ≤ C20m) (hσm : σ ≤ σ₀m)
+    (hCIII1 : 0 ≤ CIII1) :
+    ∀ᶠ r : ℝ in atTop, ∀ (hr : 0 < r) {P : Measure (CoefficientField d Λ)}
+      (H : HomogenizationData P) (a : CoefficientField d Λ), J1Structure H a →
+      ∀ {D : Mat d} {R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (Am A1 : Mat d)
+      (Xm X1 ρ : ℝ) (W : LocalizedBasis a 0 (r ^ (1 + δ)) (r ^ (1 + δ - ε)) σ θ C₀)
+      (u : Fin d → HarmonicA1 a),
+      Step3Event a m Am CIm δm CIIIm C20m σ₀m θ Xm → Xm ≤ r ^ (1 + δ - ε) →
+      Step3Event a 1 A1 CI1 δ1 CIII1 C201 σ₀1 θ1 X1 → X1 ≤ r → R₀ ≤ r →
+      (∀ j, vectorRms volume (ball 0 (r ^ (1 + δ))) (fun x => unitVector j + F.gφ j x) ≤ C₀) →
+      0 ≤ ρ →
+      (∀ i, ‖heatTuple hr.ne' (W.coordinate i).toPair.2 - heatTuple hr.ne' ((u i).ballGrad 0 _)‖ ≤
+        ρ) →
+      localizationDistance491 W r ≤
+        ENNReal.ofReal (8 * ρ / (Real.sqrt (heatGramConstant d) / d)) := by
+  have hd0 : 0 < d := by omega
+  obtain ⟨C₂, C, c, K₁, K₀, hC₂, hC, hc, hK₁, hK₀, h3⟩ :=
+    SublinearCorrectorFamily.step3_bound (Λ := Λ) hd hσ hθ hθ1 hm hdm
+  obtain ⟨G₁, G₂, hG1, hG2, hev⟩ := localizationDistance491_le_on_event hΛ hd0
+  set V1 : ℝ := volume.real (ball (0 : Vec d) 1) with hV1
+  have hV1p : 0 < V1 := volume_real_ball_pos 0 one_pos
+  set Kc : ℝ := (2 * C * (1 + C20m) + 1) / V1 with hKc
+  have hKc0 : 0 ≤ Kc := by positivity
+  set K : ℝ := Kc * max (4 * C₂ * C₁ ^ 2) ((K₀ * CIIIm * C₀) ^ 2) with hK
+  have hK0 : 0 ≤ K := mul_nonneg hKc0 (le_max_of_le_left (by positivity))
+  set μ₀ : ℝ := Real.sqrt (heatGramConstant d) / d with hμ₀
+  have hμ₀p : 0 < μ₀ := div_pos (Real.sqrt_pos.2 (heatGramConstant_pos d)) (Nat.cast_pos.2 hd0)
+  set x4 : ℝ := (1 / 4 : ℝ) ^ d with hx4
+  have hx40 : 0 < x4 := by positivity
+  have hx41 : x4 ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+  have hdpos : (0 : ℝ) < d := Nat.cast_pos.2 hd0
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd0
+  set ε₀ : ℝ := x4 / (4 * d) with hε₀
+  have hε₀p : 0 < ε₀ := by positivity
+  have hε₀d : (d : ℝ) * ε₀ ^ 2 ≤ (1 / 4 : ℝ) ^ d / 16 := by
+    rw [hε₀, ← hx4, show (d : ℝ) * (x4 / (4 * d)) ^ 2 = x4 * x4 / (16 * d) by field_simp; ring,
+      div_le_div_iff₀ (by positivity) (by norm_num)]
+    have : x4 * x4 ≤ x4 * d := mul_le_mul_of_nonneg_left (hx41.trans hd1) hx40.le
+    nlinarith
+  set A₄ : ℝ := d * 2 ^ (d + 2) * (CIII1 + 1) with hA₄
+  set A₅ : ℝ := 2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * V1 with hA₅
+  set A₈ : ℝ := 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) * (d * 2 ^ (d + 2) * (CIII1 + 1)) with hA₈
+  have hsm := eventually_smallness_421 (d := d) hε hεδ hμ hm K (d * 2 ^ (d + 1) * C₁)
+    (C * (1 + C20m) * K₁ * (1 + CIm) ^ 2) (2 * c) (V1 / 2) A₄ C₁ A₅ G₁ (constant4101 d Λ CIII1) G₂
+    (2 * C₀) A₈ ε₀ (μ₀ / 4) (by positivity) (by positivity) hε₀p (by positivity)
+  filter_upwards [hsm, eventually_ge_atTop (1 : ℝ)] with r ⟨h1, h2, h3', h4, h5⟩ hr1 hr0
+    P H a hJ D R₀ F Am A1 Xm X1 ρ W u hEm hXm hE1 hX1 hR₀ hcol hρ0 hρi
+  set ζ : ℝ := Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) with hζ
+  have hSp : 0 < (r ^ (1 + δ - ε)) := Real.rpow_pos_of_pos hr0 _
+  have hST : (r ^ (1 + δ - ε)) ≤ (r ^ (1 + δ)) := Real.rpow_le_rpow_of_exponent_le hr1 (by linarith)
+  have hTp : 0 < (r ^ (1 + δ)) := hSp.trans_le hST
+  have hζ0 : 0 ≤ ζ := Real.sqrt_nonneg _
+  have hrS : r ≤ (r ^ (1 + δ - ε)) := by linarith
+  -- (4.99) at `Z_b = (r ^ (1 + δ - ε)) ζ`
+  have hZ : ∀ j, scalarRms volume (ball 0 (r ^ (1 + δ - ε))) (fun x => (W.coordinate j).potential x -
+      ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 (r ^ (1 + δ - ε)), F.φ j y)) ≤ (r ^ (1 + δ - ε)) * ζ := fun j => by
+    have h := h3 a F hμ hC₁ Am CIm δm CIIIm C20m σ₀m Xm (r ^ (1 + δ - ε)) (r ^ (1 + δ)) C₀ j (W.coordinate j) hEm hCIm hδm
+      hCIIIm hC20m hσm hSp hXm (hR₀.trans hrS) hST h3'
+      (W.selected j).1 (hcol j)
+    have hST' : (r ^ (1 + δ - ε)) / (r ^ (1 + δ)) = r ^ (-ε) := by
+      rw [← Real.rpow_sub hr0]
+      congr 1
+      ring
+    have hle : (2 * C * (1 + C20m) + 1) / V1 *
+        (4 * C₂ * (C₁ * (r ^ (1 + δ - ε)) ^ (-μ) * (r ^ (1 + δ - ε))) ^ 2 + (K₀ * CIIIm * C₀) ^ 2 * ((r ^ (1 + δ - ε)) / (r ^ (1 + δ))) ^ (2 * m) * (r ^ (1 + δ - ε)) ^ 2) ≤
+        ((r ^ (1 + δ - ε)) * ζ) ^ 2 := by
+      rw [show ((r ^ (1 + δ - ε)) * ζ) ^ 2 = (r ^ (1 + δ - ε)) ^ 2 * ζ ^ 2 by ring, hζ, Real.sq_sqrt (mul_nonneg hK0 (add_nonneg (sq_nonneg _)
+        (pow_nonneg (Real.rpow_nonneg hr0.le _) _))), hST']
+      have hm1 := le_max_left (4 * C₂ * C₁ ^ 2) ((K₀ * CIIIm * C₀) ^ 2)
+      have hm2 := le_max_right (4 * C₂ * C₁ ^ 2) ((K₀ * CIIIm * C₀) ^ 2)
+      have hp1 : 0 ≤ ((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 := sq_nonneg _
+      have hp2 : 0 ≤ (r ^ (-ε)) ^ (2 * m) := pow_nonneg (Real.rpow_nonneg hr0.le _) _
+      have e : (2 * C * (1 + C20m) + 1) / V1 *
+          (4 * C₂ * (C₁ * (r ^ (1 + δ - ε)) ^ (-μ) * (r ^ (1 + δ - ε))) ^ 2 + (K₀ * CIIIm * C₀) ^ 2 * (r ^ (-ε)) ^ (2 * m) * (r ^ (1 + δ - ε)) ^ 2) =
+          (r ^ (1 + δ - ε)) ^ 2 * (Kc * (4 * C₂ * C₁ ^ 2 * ((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 +
+            (K₀ * CIIIm * C₀) ^ 2 * (r ^ (-ε)) ^ (2 * m))) := by
+        rw [hKc]; ring
+      rw [e]
+      refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
+      rw [hK, mul_assoc Kc (max (4 * C₂ * C₁ ^ 2) ((K₀ * CIIIm * C₀) ^ 2))]
+      refine mul_le_mul_of_nonneg_left ?_ hKc0
+      refine le_trans (le_of_eq (by ring)) (le_trans (add_le_add
+        (mul_le_mul_of_nonneg_right hm1 hp1) (mul_le_mul_of_nonneg_right hm2 hp2))
+        (le_of_eq (by ring)))
+    have hZ0 : 0 ≤ scalarRms volume (ball (0 : Vec d) (r ^ (1 + δ - ε))) (fun x => (W.coordinate j).potential x -
+      ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 (r ^ (1 + δ - ε)), F.φ j y)) := scalarRms_nonneg _ _
+    exact (pow_le_pow_iff_left₀ hZ0 (by positivity) two_ne_zero).1 (h.trans hle)
+  have hrμ : r ^ (1 - μ) = r * r ^ (-μ) := by
+    rw [show 1 - μ = 1 + -μ by ring, Real.rpow_add hr0, Real.rpow_one]
+  have h2Tμ : (2 * (r ^ (1 + δ))) ^ (1 - μ) = 2 * (r ^ (1 + δ)) * (2 * (r ^ (1 + δ))) ^ (-μ) := by
+    rw [show 1 - μ = 1 + -μ by ring, Real.rpow_add (by positivity), Real.rpow_one]
+  refine hev H a hJ F hμ A1 CI1 δ1 CIII1 C201 σ₀1 θ1 X1 r (r ^ (1 + δ - ε)) (r ^ (1 + δ)) C₀ ((r ^ (1 + δ - ε)) * ζ) ε₀ ρ σ θ hr0 W u hE1 hCIII1
+    hX1 hR₀ h1 hST hC₀ hC₁ (by linarith [h2]) hcol hZ hε₀d ?_ ?_ hρ0 hρi
+  · -- sublinearity
+    have e : (d : ℝ) * 2 ^ (d + 2) * ((CIII1 + 1) * ((r ^ (1 + δ - ε)) * ζ)) / (r ^ (1 + δ - ε)) * (r + C₁ * r ^ (1 - μ)) +
+        C₁ * r ^ (1 - μ) = r * (A₄ * ζ * (1 + C₁ * r ^ (-μ)) + C₁ * r ^ (-μ)) := by
+      rw [hrμ, hA₄]
+      field_simp
+    rw [e, mul_comm ε₀]
+    exact mul_le_mul_of_nonneg_left h4 hr0.le
+  · -- the column bound
+    refine le_trans (le_of_eq ?_) h5
+    congr 1
+    rw [h2Tμ, hA₅, hA₈]
+    field_simp
+
 end QSH
