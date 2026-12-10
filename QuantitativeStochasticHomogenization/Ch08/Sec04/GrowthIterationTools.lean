@@ -8,15 +8,17 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.GrowthIteration
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
 replaced by parabolic cylinders (AKM.txt 19812-19815). The growth iteration in the proof of (3.47)
-(`Ch03/Sec03/GrowthIteration.lean`, `Ch03/Sec03/GrowthIterationHigher.lean`) splits a polynomial
-into its homogeneous parts. Its parabolic form splits a space-time polynomial into its parts of
-parabolic weight `i` (`parabolicPart`, `ParabolicPolyGrowth.lean`), which scale like `r^i` under
+(AKM 6157-6287) splits a polynomial into its homogeneous parts. Its parabolic form splits a
+space-time polynomial into its parts of parabolic weight `i` (`parabolicPart`,
+`ParabolicPolyGrowth.lean`), which scale like `r^i` under
 `(x, t) ↦ (r x, r² t)`. This file collects the facts the parabolic iteration uses:
 
-* each part is a fixed combination of the dilates `P(τ_j x, τ_j² t)` (`exists_parabolicPart_eq_dilates`),
-  so it is linear in `P` (`parabolicPart_sub`), it is bounded by `P` on every cylinder
-  (`scalarRms_parabolicPart_le`, the parabolic form of the bound on the homogeneous parts in (3.27)),
-  and the parts of a caloric polynomial are caloric (`parabolicPart_mem_caloricPolys`);
+* each part is a fixed combination of the dilates `P(τ_j x, τ_j² t)`
+  (`exists_parabolicPart_eq_dilates`), so it is linear in `P` (`parabolicPart_sub`) and the parts
+  of a caloric polynomial are caloric (`parabolicPart_mem_caloricPolys`). The bound on the parts
+  in (3.27) is the printed one, from the parabolic (3.7) (`scalarRms_parabolicPart_le_of_caloric`,
+  `CaloricPartsBound.lean`); the bound of an earlier version of this file, through the dilates
+  without (3.7) (commit `8736f3c3`), is removed;
 * the part of weight `i` is the evaluation of a polynomial of parabolic degree at most `i`
   (`parabolicPartPoly`);
 * `‖f‖_{L̲²(Q_r)} = r^m ‖f‖_{L̲²(Q_1)}` for `f` of parabolic weight `m`
@@ -61,20 +63,6 @@ theorem scalarRms_parabolicCylinder_homogeneous {f : Vec d × ℝ → ℝ} {m : 
   rw [mul_one] at h
   rw [← h, show (fun y : Vec d × ℝ => f (r • y.1, r ^ 2 * y.2)) = fun y => r ^ m * f y from
     funext fun y => hf r y, scalarRms_const_mul_gen, abs_of_pos (pow_pos hr m)]
-
-/-- `‖P(τ ·)‖_{L̲²(Q_t)} ≤ τ^{-(d+2)/2} ‖P‖_{L̲²(Q_t)}` for `τ ∈ (0, 1]`. -/
-theorem scalarRms_parabolicDilate_le (P : MvPolynomial (Option (Fin d)) ℝ) {τ t : ℝ}
-    (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) (ht : 0 < t) :
-    scalarRms volume (parabolicCylinder d t)
-        (fun y => evalSpaceTime P (τ • y.1, τ ^ 2 * y.2)) ≤
-      Real.sqrt ((1 / τ) ^ (d + 2)) *
-        scalarRms volume (parabolicCylinder d t) (evalSpaceTime P) := by
-  have hcont : Continuous (evalSpaceTime P) := (contDiff_evalSpaceTime P (n := 0)).continuous
-  have h1 := scalarRms_comp_parabolicRescale hτ0 ht (evalSpaceTime P)
-  have h2 := scalarRms_parabolicCylinder_le (mul_pos hτ0 ht)
-    (mul_le_of_le_one_left ht.le hτ1) (memLp_parabolicCylinder_of_continuous hcont t)
-  rw [show t / (τ * t) = 1 / τ by rw [mul_comm, ← div_div, div_self ht.ne']] at h2
-  exact h1.le.trans h2
 
 /-! ## The parts of parabolic weight `i` -/
 
@@ -168,45 +156,6 @@ theorem parabolicPart_sub {P Q : MvPolynomial (Option (Fin d)) ℝ} {k : ℕ}
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [evalSpaceTime, map_sub]
   ring
-
-/-- **The parts are bounded by the polynomial** on every cylinder (the parabolic form of the bound
-on the homogeneous parts in (3.27)). -/
-theorem scalarRms_parabolicPart_le (k : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ P : MvPolynomial (Option (Fin d)) ℝ, parabolicDegree P ≤ k →
-      ∀ m : ℕ, m ≤ k → ∀ r : ℝ, 0 < r →
-        scalarRms volume (parabolicCylinder d r) (parabolicPart P m) ≤
-          C * scalarRms volume (parabolicCylinder d r) (evalSpaceTime P) := by
-  obtain ⟨τ, L, hτ0, hτ1, h⟩ := exists_parabolicPart_eq_dilates (d := d) k
-  have hrow : ∀ i : Fin (k + 1), 0 ≤ ∑ j : Fin (k + 1), |L i j| * Real.sqrt ((1 / τ j) ^ (d + 2)) :=
-    fun i => Finset.sum_nonneg fun j _ => mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)
-  refine ⟨∑ i : Fin (k + 1), ∑ j : Fin (k + 1), |L i j| * Real.sqrt ((1 / τ j) ^ (d + 2)),
-    Finset.sum_nonneg fun i _ => hrow i, fun P hP m hm r hr => ?_⟩
-  obtain ⟨i, rfl⟩ : ∃ i : Fin (k + 1), (i : ℕ) = m := ⟨⟨m, Nat.lt_succ_of_le hm⟩, rfl⟩
-  have e : parabolicPart P i = fun z => ∑ j, L i j * evalSpaceTime P (τ j • z.1, τ j ^ 2 * z.2) :=
-    funext fun z => h P hP i z
-  have hcont : Continuous (evalSpaceTime P) := (contDiff_evalSpaceTime P (n := 0)).continuous
-  have hgm : ∀ j : Fin (k + 1), MemLp
-      (fun y : Vec d × ℝ => evalSpaceTime P (τ j • y.1, τ j ^ 2 * y.2)) 2
-      (volume.restrict (parabolicCylinder d r)) := fun j =>
-    memLp_parabolicCylinder_of_continuous (hcont.comp
-      (by fun_prop : Continuous fun y : Vec d × ℝ => (τ j • y.1, τ j ^ 2 * y.2))) r
-  rw [e]
-  refine (scalarRms_finset_sum_le_gen (μ := volume) (U := parabolicCylinder d r) Finset.univ
-    (f := fun j y => evalSpaceTime P (τ j • y.1, τ j ^ 2 * y.2)) hgm (fun j => L i j)).trans ?_
-  have hN : 0 ≤ scalarRms volume (parabolicCylinder d r) (evalSpaceTime P) := Real.sqrt_nonneg _
-  calc ∑ j, |L i j| * scalarRms volume (parabolicCylinder d r)
-        (fun y => evalSpaceTime P (τ j • y.1, τ j ^ 2 * y.2))
-      ≤ ∑ j, |L i j| * Real.sqrt ((1 / τ j) ^ (d + 2)) *
-          scalarRms volume (parabolicCylinder d r) (evalSpaceTime P) :=
-        Finset.sum_le_sum fun j _ => by
-          rw [mul_assoc]
-          exact mul_le_mul_of_nonneg_left (scalarRms_parabolicDilate_le P (hτ0 j) (hτ1 j) hr)
-            (abs_nonneg _)
-    _ = (∑ j, |L i j| * Real.sqrt ((1 / τ j) ^ (d + 2))) *
-          scalarRms volume (parabolicCylinder d r) (evalSpaceTime P) := by rw [Finset.sum_mul]
-    _ ≤ _ := mul_le_mul_of_nonneg_right (Finset.single_le_sum
-          (f := fun i : Fin (k + 1) => ∑ j : Fin (k + 1), |L i j| * Real.sqrt ((1 / τ j) ^ (d + 2)))
-          (fun i _ => hrow i) (Finset.mem_univ i)) hN
 
 /-- `‖P‖_{L̲²(Q_r)} ≤ ∑_{m ≤ n} r^m ‖P_m‖_{L̲²(Q_1)}` for `P` of parabolic degree at most `n`. -/
 theorem scalarRms_le_sum_parabolicParts {P : MvPolynomial (Option (Fin d)) ℝ} {n : ℕ}

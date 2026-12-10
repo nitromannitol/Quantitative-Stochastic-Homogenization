@@ -24,7 +24,7 @@ namespace QSH
 variable {d : ℕ}
 
 /-- **Growth of `A_k(Q_∞)` above `r₀`** (AKM 6592-6595), from `(i)_k` above `r₀` and the
-parabolic (3.27). -/
+parabolic (3.27), for `r₀ ≤ r ≤ s`: the range used at AKM 6597-6599. -/
 theorem caloricGrowthSpace_growth (d : ℕ) {Λ' : ℝ} (hΛ' : 1 ≤ Λ') (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {Λ : ℝ} (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
       HomogenizedMatrixBounds A Λ' → ∀ (r₀ δ C₁ : ℝ), 0 < r₀ → 0 ≤ δ → 0 ≤ C₁ →

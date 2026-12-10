@@ -1,16 +1,19 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec04.Implication348Tools
 
 /-!
-# The parabolic (3.27): growth of polynomials of parabolic degree at most `k`
+# The parts of parabolic weight `i` of a space-time polynomial
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
-replaced by parabolic cylinders (AKM.txt 19812-19815). The proof of (3.48) uses (3.27), the growth
-`‖p‖_{L̲²(B_s)} ≤ C (s/t)^k ‖p‖_{L̲²(B_t)}` of a polynomial of degree at most `k`; this file is its
-parabolic form (`scalarRms_parabolicPoly_growth`), with `Q_s`, `Q_t` and the parabolic degree. As
-for (3.27) in the library (`QSH.scalarRms_poly_growth`, `Ch03/Sec03/HomogeneousParts.lean`), the
-proof splits `P(λx, λ²t)` into the powers `λ^i`, `i ≤ k` (the parts of parabolic weight `i`), and
-writes each part as a fixed combination of the dilates `P(τ_j x, τ_j² t)`, `τ_j ∈ (0, 1]` (the
-inverse Vandermonde matrix).
+replaced by parabolic cylinders (AKM.txt 19812-19815). The parabolic reading of the homogeneous
+parts `(π_i - π_{i-1}) p` of (3.26) is the part of parabolic weight `i` (`parabolicPart`), and
+`P(λx, λ²t) = ∑_{i ≤ k} λ^i P_i(x, t)` (`evalSpaceTime_dilate_eq_sum`). The coefficients of a
+polynomial in one variable are fixed combinations of its values at `t_j ∈ (0, 1]`
+(`exists_vandermonde_coeffs`, the inverse Vandermonde matrix); this is used for the algebraic facts
+on the parts in `GrowthIterationTools.lean` (linearity, caloric parts).
+
+The parabolic (3.27) is `caloric_equation_3_27` (`CaloricPartsBound.lean`), from the parabolic
+(3.7), as printed. The bound of an earlier version of this file, which estimated the parts through
+the dilates without (3.7) (commit `36f10a9d`), is removed.
 -/
 
 open MeasureTheory Filter Set Topology
@@ -21,7 +24,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-! ## The parabolic (3.27): growth of polynomials of parabolic degree at most `k` -/
+/-! ## The parts of parabolic weight `i` -/
 
 section Growth
 
@@ -205,94 +208,6 @@ theorem exists_vandermonde_coeffs (k : ℕ) :
   rw [Finset.sum_comm]
   simp_rw [← mul_assoc, ← Finset.sum_mul, hdelta]
   simp
-
-/-- `P(λy) = ∑_{m,j} λ^m L_{mj} P(τ_j y)`, from the splitting into parabolic weights and the
-inverse Vandermonde matrix. -/
-private theorem evalSpaceTime_dilate_eq_vandermonde_i348 {P : MvPolynomial (Option (Fin d)) ℝ}
-    {k : ℕ} (hP : parabolicDegree P ≤ k) {τ : Fin (k + 1) → ℝ}
-    {L : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ}
-    (hcomb : ∀ (c : ℕ → ℝ) (m : Fin (k + 1)),
-      c m = ∑ j, L m j * ∑ i ∈ Finset.range (k + 1), τ j ^ i * c i) (l : ℝ) (y : Vec d × ℝ) :
-    evalSpaceTime P (l • y.1, l ^ 2 * y.2) =
-      ∑ q : Fin (k + 1) × Fin (k + 1),
-        (l ^ (q.1 : ℕ) * L q.1 q.2) * evalSpaceTime P (τ q.2 • y.1, τ q.2 ^ 2 * y.2) := by
-  rw [evalSpaceTime_dilate_eq_sum hP, ← Fin.sum_univ_eq_sum_range, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  have hc : parabolicPart P m y =
-      ∑ j, L m j * ∑ i ∈ Finset.range (k + 1), τ j ^ i * parabolicPart P i y :=
-    hcomb (fun i => parabolicPart P i y) m
-  rw [hc, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [evalSpaceTime_dilate_eq_sum hP]
-  ring
-
-/-- `‖P(τ ·)‖_{L̲²(Q_t)} ≤ τ^{-(d+2)/2} ‖P‖_{L̲²(Q_t)}` for `τ ∈ (0, 1]`. -/
-private theorem scalarRms_dilate_le_i348 (P : MvPolynomial (Option (Fin d)) ℝ) {τ t : ℝ}
-    (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) (ht : 0 < t) :
-    scalarRms volume (parabolicCylinder d t)
-        (fun y => evalSpaceTime P (τ • y.1, τ ^ 2 * y.2)) ≤
-      Real.sqrt ((1 / τ) ^ (d + 2)) *
-        scalarRms volume (parabolicCylinder d t) (evalSpaceTime P) := by
-  have hcont : Continuous (evalSpaceTime P) := (contDiff_evalSpaceTime P (n := 0)).continuous
-  have h1 := scalarRms_comp_parabolicRescale hτ0 ht (evalSpaceTime P)
-  have h2 := scalarRms_parabolicCylinder_le (mul_pos hτ0 ht)
-    (mul_le_of_le_one_left ht.le hτ1) (memLp_parabolicCylinder_of_continuous hcont t)
-  rw [show t / (τ * t) = 1 / τ by rw [mul_comm, ← div_div, div_self ht.ne']] at h2
-  exact h1.le.trans h2
-
-/-- **The parabolic (3.27)**: a polynomial of parabolic degree at most `k` satisfies
-`‖P‖_{L̲²(Q_s)} ≤ C (s/t)^k ‖P‖_{L̲²(Q_t)}` for `0 < t ≤ s`, with `C(k, d)`. -/
-theorem scalarRms_parabolicPoly_growth (k : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ P : MvPolynomial (Option (Fin d)) ℝ, parabolicDegree P ≤ k →
-      ∀ t s : ℝ, 0 < t → t ≤ s →
-        scalarRms volume (parabolicCylinder d s) (evalSpaceTime P) ≤
-          C * (s / t) ^ k * scalarRms volume (parabolicCylinder d t) (evalSpaceTime P) := by
-  obtain ⟨τ, L, hτ0, hτ1, hcomb⟩ := exists_vandermonde_coeffs k
-  refine ⟨∑ m : Fin (k + 1), ∑ j : Fin (k + 1), |L m j| * Real.sqrt ((1 / τ j) ^ (d + 2)),
-    Finset.sum_nonneg fun m _ => Finset.sum_nonneg fun j _ =>
-      mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _), fun P hP t s ht hts => ?_⟩
-  have hl0 : 0 < s / t := div_pos (lt_of_lt_of_le ht hts) ht
-  have hl1 : 1 ≤ s / t := (one_le_div ht).2 hts
-  have hcont : Continuous (evalSpaceTime P) := (contDiff_evalSpaceTime P (n := 0)).continuous
-  have hgm : ∀ q : Fin (k + 1) × Fin (k + 1), MemLp
-      (fun y : Vec d × ℝ => evalSpaceTime P (τ q.2 • y.1, τ q.2 ^ 2 * y.2)) 2
-      (volume.restrict (parabolicCylinder d t)) := fun q =>
-    memLp_parabolicCylinder_of_continuous (hcont.comp
-      (by fun_prop : Continuous fun y : Vec d × ℝ => (τ q.2 • y.1, τ q.2 ^ 2 * y.2))) t
-  have hscale := scalarRms_comp_parabolicRescale hl0 ht (evalSpaceTime P)
-  rw [div_mul_cancel₀ s ht.ne'] at hscale
-  have hexp : (fun y : Vec d × ℝ => evalSpaceTime P ((s / t) • y.1, (s / t) ^ 2 * y.2)) =
-      fun y => ∑ q : Fin (k + 1) × Fin (k + 1), ((s / t) ^ (q.1 : ℕ) * L q.1 q.2) *
-        evalSpaceTime P (τ q.2 • y.1, τ q.2 ^ 2 * y.2) :=
-    funext fun y => evalSpaceTime_dilate_eq_vandermonde_i348 hP hcomb (s / t) y
-  rw [← hscale, hexp]
-  have hsum := scalarRms_finset_sum_le_gen (μ := volume) (U := parabolicCylinder d t)
-    (Finset.univ : Finset (Fin (k + 1) × Fin (k + 1)))
-    (f := fun q y => evalSpaceTime P (τ q.2 • y.1, τ q.2 ^ 2 * y.2)) hgm
-    (fun q => (s / t) ^ (q.1 : ℕ) * L q.1 q.2)
-  refine hsum.trans ?_
-  set N := scalarRms volume (parabolicCylinder d t) (evalSpaceTime P)
-  have key : ∀ q : Fin (k + 1) × Fin (k + 1), |(s / t) ^ (q.1 : ℕ) * L q.1 q.2| *
-      scalarRms volume (parabolicCylinder d t)
-        (fun y => evalSpaceTime P (τ q.2 • y.1, τ q.2 ^ 2 * y.2)) ≤
-        |L q.1 q.2| * Real.sqrt ((1 / τ q.2) ^ (d + 2)) * (s / t) ^ k * N := by
-    intro q
-    have hlm : (s / t) ^ (q.1 : ℕ) ≤ (s / t) ^ k :=
-      pow_le_pow_right₀ hl1 (Nat.lt_succ_iff.1 q.1.isLt)
-    have hb := scalarRms_dilate_le_i348 P (hτ0 q.2) (hτ1 q.2) ht
-    rw [abs_mul, abs_of_pos (pow_pos hl0 _)]
-    have hN : 0 ≤ N := Real.sqrt_nonneg _
-    have hA : 0 ≤ |L q.1 q.2| := abs_nonneg _
-    calc (s / t) ^ (q.1 : ℕ) * |L q.1 q.2| * scalarRms volume (parabolicCylinder d t)
-          (fun y => evalSpaceTime P (τ q.2 • y.1, τ q.2 ^ 2 * y.2))
-        ≤ (s / t) ^ k * |L q.1 q.2| * (Real.sqrt ((1 / τ q.2) ^ (d + 2)) * N) :=
-          mul_le_mul (mul_le_mul_of_nonneg_right hlm hA) hb (Real.sqrt_nonneg _)
-            (mul_nonneg (pow_nonneg hl0.le _) hA)
-      _ = |L q.1 q.2| * Real.sqrt ((1 / τ q.2) ^ (d + 2)) * (s / t) ^ k * N := by ring
-  refine (Finset.sum_le_sum fun q _ => key q).trans (le_of_eq ?_)
-  rw [Fintype.sum_prod_type, Finset.sum_mul, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [Finset.sum_mul, Finset.sum_mul]
 
 end Growth
 
