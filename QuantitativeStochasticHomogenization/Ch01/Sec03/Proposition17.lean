@@ -14,8 +14,8 @@ Section 1.3, (1.27) and Proposition 1.7, (1.30)–(1.32).
   bound (`bddAbove_omegaModulus`) and its monotonicity;
 * `integral_sq_posPart_le`: (1.31), `E[(μ(□_{n+r}, p) - E μ(□_n, p))₊²] ≤ C 3^{-dr}`, from the
   subadditivity on the partition of `□_{n+r}` into translates of `□_n`, the vanishing of the
-  covariances of subcubes at distance at least `2` (unit range of dependence and (1.29)) and the
-  bound `0 ≤ μ ≤ ½Λ|p|²` for the others;
+  covariances of subcubes at distance at least `2` (unit range of dependence and (1.29)) and, for
+  the others, Hölder's inequality, stationarity and (1.14): `cov ≤ var[μ(□_n, p)] ≤ (½Λ|p|²)²`;
 * `integral_abs_sub_limitDirichletEnergy_le`: (1.32).
 
 The homogenized matrix `ā` of Definition 1.2 and `proposition_1_7`, (1.30), are in
@@ -164,12 +164,10 @@ theorem compl_partitionCube_nonempty [NeZero d] (n r : ℕ) (k : Fin d → Fin (
   rw [abs_of_pos hpos] at h
   linarith
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
-Proposition 1.7, the printed route (Step 1, covariance of neighbouring subcubes: Hölder,
-stationarity and (1.14), cov ≤ var[μ(□_n, p)] ≤ C) is replaced by: E[Y_k Y_l] ≤ B^2 from the
-pointwise bound |Y_k| ≤ B = Λ|p|^2/2 (0 ≤ μ ≤ Λ|p|^2/2); the printed step is correct.
-
-**(1.31)**: `E[(μ(□_{n+r}, p) - E μ(□_n, p))₊²] ≤ 5^d (½Λ|p|²)² 3^{-dr}`. -/
+/-- **(1.31)**: `E[(μ(□_{n+r}, p) - E μ(□_n, p))₊²] ≤ 5^d (½Λ|p|²)² 3^{-dr}`. As printed: the
+covariances of separated subcubes vanish by the unit range of dependence; for neighbouring
+subcubes, Hölder's inequality, stationarity (the subcubes have the variance of `μ(□_n, p)`) and
+(1.14) give `cov ≤ var[μ(□_n, p)] ≤ (½Λ|p|²)²`. -/
 theorem integral_sq_posPart_le [NeZero d] {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) (hΛ : 0 ≤ Λ) (n r : ℕ) (e : Vec d) :
     ∫ a, (max (dirichletEnergy a (triadicCube d (n + r)) e - expectedDirichletEnergy P n e) 0) ^ 2
@@ -230,20 +228,56 @@ theorem integral_sq_posPart_le [NeZero d] {P : Measure (CoefficientField d Λ)}
       (hYmeas l).aestronglyMeasurable
     change ∫ a, Y k a * Y l a ∂P = (∫ a, Y k a ∂P) * ∫ a, Y l a ∂P at h
     rw [h, hYmean k, zero_mul]
-  -- the near covariances are bounded
+  -- stationarity: each subcube has the variance of `μ(□_n, p)`
+  set V : ℝ := ∫ a, (dirichletEnergy a (triadicCube d n) e - m) ^ 2 ∂P with hV
+  have hYsq : ∀ k, ∫ a, Y k a ^ 2 ∂P = V := by
+    intro k
+    simp only [hY]
+    simp_rw [dirichletEnergy_partitionCube]
+    exact integral_comp_translate hP _
+      (((measurable_dirichletEnergy_triadicCube hΛ n e).sub_const m).pow_const 2)
+  -- (1.14): `0 ≤ μ(□_n, p) ≤ B`, hence `var[μ(□_n, p)] ≤ B²`
+  have hVB : V ≤ B ^ 2 := by
+    have h := integral_mono_of_nonneg (ae_of_all P fun a => sq_nonneg
+      (dirichletEnergy a (triadicCube d n) e - m)) (integrable_const (B ^ 2))
+      (ae_of_all P fun a => by
+        have h1 := dirichletEnergy_nonneg a (triadicCube d n) e
+        have h2 := dirichletEnergy_le a (volume_triadicCube_ne_zero d n)
+          (volume_triadicCube_ne_top d n) hΛ e
+        have h3 : |dirichletEnergy a (triadicCube d n) e - m| ≤ B := by
+          rw [abs_le]; constructor <;> linarith
+        calc (dirichletEnergy a (triadicCube d n) e - m) ^ 2
+            = |dirichletEnergy a (triadicCube d n) e - m| ^ 2 := (sq_abs _).symm
+          _ ≤ B ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h3 2)
+    rwa [integral_const, probReal_univ, one_smul] at h
+  have hV0 : 0 ≤ V := integral_nonneg fun a => sq_nonneg _
+  -- the near covariances: Hölder's inequality, stationarity and (1.14)
   have hcov : ∀ k l, ∫ a, Y k a * Y l a ∂P ≤
       if (∀ i, |((k i : ℕ) : ℤ) - ((l i : ℕ) : ℤ)| ≤ 2) then B ^ 2 else 0 := by
     intro k l
     split_ifs with hnear
-    · have h := integral_mono (hYYint k l) (integrable_const (B ^ 2)) fun a => by
-        have h1 := hYbd k a
-        have h2 := hYbd l a
-        have : Y k a * Y l a ≤ |Y k a| * |Y l a| := by
-          rw [← abs_mul]; exact le_abs_self _
-        calc Y k a * Y l a ≤ |Y k a| * |Y l a| := this
-          _ ≤ B * B := mul_le_mul h1 h2 (abs_nonneg _) hB0
-          _ = B ^ 2 := by ring
-      rwa [integral_const, probReal_univ, one_smul] at h
+    · have hmem : ∀ k, MemLp (fun a => |Y k a|) (ENNReal.ofReal 2) P := fun k => by
+        rw [ENNReal.ofReal_ofNat]
+        exact MemLp.of_bound (hYmeas k).abs.aestronglyMeasurable B
+          (Eventually.of_forall fun a => by rw [Real.norm_eq_abs, abs_abs]; exact hYbd k a)
+      have hcs := integral_mul_le_Lp_mul_Lq_of_nonneg Real.HolderConjugate.two_two
+        (ae_of_all P fun a => abs_nonneg (Y k a)) (ae_of_all P fun a => abs_nonneg (Y l a))
+        (hmem k) (hmem l)
+      have hsq : ∀ k, ∫ a, |Y k a| ^ (2 : ℝ) ∂P = V := fun k => by
+        simp_rw [Real.rpow_two, sq_abs]
+        exact hYsq k
+      rw [hsq k, hsq l] at hcs
+      have hVV : V ^ (1 / 2 : ℝ) * V ^ (1 / 2 : ℝ) = V := by
+        rw [← Real.rpow_add' hV0 (by norm_num)]
+        norm_num
+      have habs : ∫ a, Y k a * Y l a ∂P ≤ ∫ a, |Y k a| * |Y l a| ∂P :=
+        integral_mono (hYYint k l) ((hYYint k l).abs.congr
+          (Eventually.of_forall fun a => abs_mul _ _)) fun a => by
+            rw [← abs_mul]; exact le_abs_self _
+      calc ∫ a, Y k a * Y l a ∂P ≤ ∫ a, |Y k a| * |Y l a| ∂P := habs
+        _ ≤ V ^ (1 / 2 : ℝ) * V ^ (1 / 2 : ℝ) := hcs
+        _ = V := hVV
+        _ ≤ B ^ 2 := hVB
     · push Not at hnear
       obtain ⟨i, hi⟩ := hnear
       exact (hfar k l ⟨i, by omega⟩).le
