@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUniformOscillation
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorLinearFamily
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorSlopeBounds
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Uniform oscillation of the flux corrector
@@ -14,7 +15,7 @@ open MeasureTheory
 
 namespace QSH
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): (6.14) by Lemma 4.19 as (4.5) (AKM 15612-15615), and (6.13) by the argument of Lemma 6.1 with Proposition 3.21 (AKM 15618-15620) replaced by (6.13) by the high-contrast homogenization at a polynomial scale and (6.14) by a full-time heat-integral representative; the printed step is correct. (6.15) follows the print (`proposition_6_2_planar_oscillation`).
+/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): (6.13) by the argument of Lemma 6.1 with Proposition 3.21 (AKM 15618-15620) replaced by (6.13) by the high-contrast homogenization at a polynomial scale; the printed step is correct. (6.14) (`proposition_6_2_stationary`) and (6.15) (`proposition_6_2_planar_oscillation`) follow the print.
 
 **Proposition 6.2, (6.13).** The heat-selected flux correctors of the linearized
 homogenization data are selected as in (6.7) independently of `s`. For each `s ∈ (0, d)`

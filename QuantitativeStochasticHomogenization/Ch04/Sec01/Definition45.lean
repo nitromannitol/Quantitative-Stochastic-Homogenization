@@ -5,6 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorLinearCombinatio
 import QuantitativeStochasticHomogenization.Ch04.Sec01.BaseExponent
 import QuantitativeStochasticHomogenization.Ch04.Sec01.HomogenizedBoundsFromMeasurability
 import QuantitativeStochasticHomogenization.Ch04.Sec01.UniformGaussianRate
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Definition 4.5: the minimal scale `𝒴ₛ`
@@ -110,7 +111,7 @@ private theorem ae_gradientsOfA1AreCorrected (hd : 2 ≤ d) (hΛ : 1 < Λ)
     funext x
     rw [correctedAffineGrad, correctedField]
     simp only [correctedCoordinate, smul_add, Finset.sum_add_distrib, sum_smul_unitVector_eq]
-  filter_upwards [ae_gradients_harmonicA1 firstOrderLiouville hd hΛ hP S] with a ha
+  filter_upwards [ae_gradients_harmonicA1 firstOrderLiouville_printed hd hΛ hP S] with a ha
   refine ⟨fun w => ?_, fun ξ => ?_⟩
   · obtain ⟨c, hc, -⟩ := ha.1 w
     refine ⟨c, ?_⟩

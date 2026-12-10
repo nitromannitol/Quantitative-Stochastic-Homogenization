@@ -462,6 +462,15 @@ private theorem caloricUnitCommutatorIntegral_hyps (d : ℕ) :
     measurableSet_Ioc)] with z hz p hp
   exact hC p hp z hz
 
+/-- The integrand of every iterated derivative of the commutator integral is integrable. -/
+theorem integrableOn_smul_iteratedFDeriv_caloricUnitCommutatorKernel
+    {w : Vec d × ℝ → ℝ} (hw : IntegrableOn w (ball (0 : Vec d) 1 ×ˢ Ioc (-1 : ℝ) 0))
+    (n : ℕ) {p : Vec d × ℝ} (hp : p ∈ caloricUnitCutoffNeighborhood d) :
+    IntegrableOn (fun z => w z • iteratedFDeriv ℝ n (fun q => caloricUnitCommutatorKernel q z) p)
+      (ball (0 : Vec d) 1 ×ˢ Ioc (-1 : ℝ) 0) :=
+  integrable_smul_iteratedFDeriv hw (caloricUnitCommutatorIntegral_hyps d).1
+    (caloricUnitCommutatorIntegral_hyps d).2 n hp
+
 /-- Every iterated derivative of the commutator integral is the integral of the corresponding
 parameter derivative of the kernel. -/
 theorem iteratedFDeriv_caloricUnitCommutatorIntegral

@@ -5,6 +5,8 @@ import QuantitativeStochasticHomogenization.Ch04.Opening.Theorem41Energy
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarseFluxDefectMeasurability
 import QuantitativeStochasticHomogenization.AppA.AlmostSureOsBound
 import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17
+import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17Ext
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Lemma 4.13 in the printed form (4.34): the supremum over `A₁(z, r)`
@@ -520,7 +522,7 @@ theorem lemma_4_13 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0
       (hE.mono hCE.le (by linarith)) hH).1
   obtain ⟨X, -, hX⟩ := hrate (s * α) hσ0 hσd
   obtain ⟨hXos, hXae⟩ := hX z
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   have hen := hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S
   have hA := S.homogenizedMatrixBounds hΛ0.le
   rw [← S.homogenized_eq_homogenizedMatrix hP hΛ0.le]

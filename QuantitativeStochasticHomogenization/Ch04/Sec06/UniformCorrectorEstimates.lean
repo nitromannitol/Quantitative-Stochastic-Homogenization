@@ -8,6 +8,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.FluxAverageMeasurability
 import QuantitativeStochasticHomogenization.Ch05.Sec04.LocalizedAdditivityProof
 import QuantitativeStochasticHomogenization.Ch04.Sec03.ExpectedAveragesFromRate
 import QuantitativeStochasticHomogenization.Ch04.Sec03.ExpectedCommutatorDecay
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # The commutator and linear estimates with constants chosen before the law
@@ -75,7 +76,7 @@ theorem exists_uniform_commutator_linear (hd : 2 ≤ d) (hΛ : 1 < Λ)
   refine ⟨Cc, Cl, hCc, hCl, fun P hP S J hJm hJ hF hrate hE hH => ?_⟩
   have := hP.1
   have hA := S.homogenizedMatrixBounds hΛ0.le
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   have hN := (gaussianEnergyBound_of_rate_at S (fun ξ => (hA ξ).2) hτ hμ.le hrate).2
   have hint := averagesIntegrable_of_lawHypotheses hd hΛ hP S
   have hmeasA : ∀ (z : Vec d) (r : ℝ) (ξ : Vec d),

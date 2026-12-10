@@ -1,5 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.LatticeErgodicity
-import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorMatrixCellTail
+import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62StationaryFluxCorrector
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxPotentialIdentification
 
 /-!
@@ -166,13 +166,19 @@ theorem FluxCorrector.ae_potential_eq_of_stationary {d : ℕ} [NeZero d] (hd : 2
   ext i j
   exact sub_eq_zero.mp (hx i j)
 
-/-- Proposition 6.2 in `d ≥ 3`: the stationary flux corrector with zero expected cell mean exists,
-is unique, and satisfies the corrected (6.14). -/
+/-- **Proposition 6.2, (6.14)**, `d ≥ 3`, in the book's form: the `ℤ^d`-stationary flux corrector
+`S_e` with `E[∫_{□₀} S_e] = 0` exists and is identified uniquely, and `‖S_e‖_{L²(□₀)} ≤ O_{2+δ}(C)`.
+The norm is unsquared (erratum to (6.14), see CORRESPONDENCE.md and DEVIATIONS.md).
+
+Existence follows the printed proof (AKM 15612-15615, "in exactly the same way as (4.5)"):
+(4.131)-(4.136) for each entry, the large-scale limit `(S_e)_∞` of the heat averages, and the shift to
+`E[∫_{□₀} S_e] = 0` as in AKM 11285-11290 (`exists_stationary_fluxCorrector_cell_bound`). Uniqueness
+is `FluxCorrector.ae_potential_eq_of_stationary`. -/
 theorem proposition_6_2_stationary (d : ℕ) (hd : 3 ≤ d) (K : ℝ) (hK : 1 < K) :
     ∃ s C : ℝ, 2 < s ∧ 0 < C ∧
-      ∀ (P : Measure (CoefficientField d K)) (hP : LawHypotheses P)
-      (e : Vec d) (he : euclideanNorm e = 1) (φ : Corrector P e) (S : FluxCorrector φ),
-        let T := (S.fullHeatRepresentative hd hK hP he).subConstant φ.fluxHeatCellMean
+      ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
+      ∀ (e : Vec d), euclideanNorm e = 1 → ∀ (φ : Corrector P e) (S : FluxCorrector φ),
+        ∃ T : FluxCorrector φ,
         T.grad = S.grad ∧
         (∀ᵐ a ∂P, ∀ (z : LatticeIndex d) (x : Vec d),
           T.potential a (x + latticeShift z) = T.potential (translate (latticeShift z) a) x) ∧
@@ -187,11 +193,11 @@ theorem proposition_6_2_stationary (d : ℕ) (hd : 3 ≤ d) (K : ℝ) (hK : 1 < 
             (∫ a, ∫ x in unitCell d, T'.potential a x i j ∂volume ∂P) = 0) →
           ∀ᵐ a ∂P, ∀ᵐ x ∂(volume : Measure (Vec d)), T'.potential a x = T.potential a x := by
   have : NeZero d := ⟨by omega⟩
-  obtain ⟨s, C, hs, hC, H⟩ := exists_centered_fullHeatRepresentative_matrix_cell_tail d hd K hK
+  obtain ⟨s, C, hs, hC, H⟩ := exists_stationary_fluxCorrector_cell_bound d hd K hK
   refine ⟨s, C, hs, hC, ?_⟩
-  intro P hP e he φ S T
-  obtain ⟨h1, h2, h3, h4, h5⟩ := H P hP e he φ S
-  refine ⟨h1, h2, h3, h4, h5, ?_⟩
+  intro P hP e he φ S
+  obtain ⟨T, h1, h2, h3, h4, h5⟩ := H P hP e he φ S
+  refine ⟨T, h1, h2, h3, h4, h5, ?_⟩
   intro T' hst hmean
   exact FluxCorrector.ae_potential_eq_of_stationary (by omega) hP T' T hst h2 hmean h3
 

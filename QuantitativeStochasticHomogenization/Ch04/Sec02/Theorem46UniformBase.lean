@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec02.Theorem46Uniform
 import QuantitativeStochasticHomogenization.Ch04.Sec01.HomogenizedBoundsFromMeasurability
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # The initial exponent of the bootstrap with constants chosen before the law
@@ -177,6 +178,6 @@ theorem uniformBaseFluctuation_of_rate (hd : 2 ≤ d) (hΛ : 1 < Λ)
   have := hP.1
   obtain ⟨S, hS⟩ := h P hP
   exact flucEstimateAt_of_gaussianCorrectorRate S (S.homogenizedMatrixBounds (by linarith))
-    (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S) hJ hu1.le hC hμ hS
+    (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S) hJ hu1.le hC hμ hS
 
 end QSH

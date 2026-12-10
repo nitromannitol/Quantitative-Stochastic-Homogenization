@@ -5,6 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectedAffine
 import QuantitativeStochasticHomogenization.Ch03.Sec03.QuarterExcessStepReduction
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # The unit-ball gradient of the first-order correctors

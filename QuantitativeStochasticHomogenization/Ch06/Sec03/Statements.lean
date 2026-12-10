@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.AppB.DefinitionB1
 import QuantitativeStochasticHomogenization.Ch01.Sec04.HatNegativeSobolev
 import QuantitativeStochasticHomogenization.Ch01.Sec02SubadditiveQuantity
 import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17
+import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17Ext
 import QuantitativeStochasticHomogenization.AppA.OsNotation
 
 /-!
