@@ -3,6 +3,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma92Of
 import QuantitativeStochasticHomogenization.Ch04.Sec04.HeatKernelMass
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma68b
 import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianTestPairing
+import QuantitativeStochasticHomogenization.Ch03.Sec03.TestMollification
+import QuantitativeStochasticHomogenization.Ch03.Sec03.FirstOrderLiouvilleReduction
+import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakLocalization
 
 /-!
 # Lemma 9.7, Steps 2-4: library pieces
@@ -326,5 +329,209 @@ theorem abs_semigroupSolution_sub_le {g : CoefficientField d Λ → Vec d → Ve
           (Eventually.of_forall fun y => euclideanNorm_nonneg _) hN.aestronglyMeasurable]
 
 end Localization
+
+section ZeroMean
+
+/-- A section of a map measurable for `m ⊗ Borel` is Borel measurable. -/
+theorem measurable_section_of_prod {m : MeasurableSpace (CoefficientField d Λ)} {β γ : Type*}
+    [MeasurableSpace β] [MeasurableSpace γ] {F : CoefficientField d Λ × β → γ}
+    (hF : Measurable[m.prod inferInstance] F) (a : CoefficientField d Λ) :
+    Measurable fun q => F (a, q) := by
+  let _ : MeasurableSpace (CoefficientField d Λ) := m
+  exact hF.comp measurable_prodMk_left
+
+private theorem isOpen_ball_l (c : Vec d) (ρ : ℝ) : IsOpen (ball c ρ) := by
+  have h : Continuous fun y : Vec d => euclideanNorm (y - c) := by
+    unfold euclideanNorm euclideanSq dot
+    exact Real.continuous_sqrt.comp (by fun_prop)
+  exact isOpen_lt h continuous_const
+
+private theorem abs_apply_le_euclideanNorm_l (v : Vec d) (i : Fin d) : |v i| ≤ euclideanNorm v := by
+  rw [← Real.sqrt_sq_eq_abs]
+  refine Real.sqrt_le_sqrt ?_
+  unfold euclideanSq dot
+  rw [sq]
+  exact Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg _)
+    (Finset.mem_univ i)
+
+/-- **`∫ ∇_y P_r(t, y, z) dy = 0`** for almost every `z` (the book's `∫ w(r, t, y, z) dy =
+g(z)·∇_z ∫ P_r(t, y, z) dy = 0`, AKM.txt 22261-22264, from (9.12)): on `z ∈ B_ρ`, with the
+integral over `y ∈ B_{ρ + r}` (outside it `P_r(t, y, z) = 0`). Proof: test with `φ ∈ C_c^∞(B_ρ)`,
+exchange the integrals (the joint measurability (9.10) of `P_r`, `∇P_r` in `(y, z)`), use the
+weak gradient of `P_r(t, y, ·)` for each `y`, then (9.12) and `∫ ∂_iφ = 0`. -/
+theorem ae_integral_gradY_localized_eq_zero {C r : ℝ}
+    {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+    {DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+    {Pr : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+    {DPr : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+    (hL : IsLocalizedGreenFunction C r G DyG Pr DPr) (hr : 1 ≤ r) (a : CoefficientField d Λ)
+    {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) (r ^ 2)) {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ y, ∫⁻ z, ENNReal.ofReal (euclideanNorm (DPr a t y z)) ≤ ENNReal.ofReal M)
+    {ρ : ℝ} (hρ : 0 < ρ) (i : Fin d) :
+    ∀ᵐ z ∂(volume : Measure (Vec d)), z ∈ ball (0 : Vec d) ρ →
+      ∫ y, (ball (0 : Vec d) (ρ + r)).indicator (fun y => DPr a t y z) y i = 0 := by
+  set R := ρ + r with hRdef
+  have hR : 0 < R := by linarith
+  set B := ball (0 : Vec d) R with hBdef
+  set U := ball (0 : Vec d) ρ with hUdef
+  have hBm : MeasurableSet B := (isOpen_ball_l 0 R).measurableSet
+  have hBfin : volume B < ⊤ := (volume_ball_ne_top' 0 R).lt_top
+  have hUB : U ⊆ B := fun z hz => by
+    show euclideanNorm (z - 0) < R
+    have : euclideanNorm (z - 0) < ρ := hz
+    linarith
+  -- the kernels, jointly measurable (9.10)
+  have hmP : Measurable fun q : Vec d × Vec d => B.indicator (fun y => Pr a t y q.2) q.1 :=
+    measurable_section_of_prod ((hL.measurable t ht 0).2.2 R hR).1 a
+  have hmD : Measurable fun q : Vec d × Vec d => B.indicator (fun y => DPr a t y q.2) q.1 :=
+    measurable_section_of_prod ((hL.measurable t ht 0).2.2 R hR).2 a
+  have hmDy : ∀ y, Measurable fun z => DPr a t y z := fun y =>
+    measurable_section_of_prod (hL.measurable t ht y).2.1 a
+  have hDint : ∀ y, Integrable fun z => euclideanNorm (DPr a t y z) := fun y =>
+    integrable_euclideanNorm_of_lintegral (hmDy y) ((hM y).trans_lt ENNReal.ofReal_lt_top).ne
+  have hDle : ∀ y, ∫ z, euclideanNorm (DPr a t y z) ≤ M := fun y => by
+    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun z => euclideanNorm_nonneg _)
+      (hDint y).aestronglyMeasurable]
+    exact ENNReal.toReal_le_of_le_ofReal hM0 (hM y)
+  -- `K(y, z) = 1_B(y) ∂_iP_r(t, y, z)` is integrable on the product
+  set K : Vec d × Vec d → ℝ := fun q => B.indicator (fun y => DPr a t y q.2) q.1 i with hKdef
+  have hKm : Measurable K := (measurable_pi_apply i).comp hmD
+  have hKb : ∀ y z, |K (y, z)| ≤ B.indicator (fun y => euclideanNorm (DPr a t y z)) y := by
+    intro y z
+    by_cases hy : y ∈ B
+    · simp only [hKdef, Set.indicator_of_mem hy]
+      exact abs_apply_le_euclideanNorm_l _ _
+    · simp [hKdef, Set.indicator_of_notMem hy]
+  have hKi : Integrable K (volume.prod volume) := by
+    rw [integrable_prod_iff hKm.aestronglyMeasurable]
+    refine ⟨Eventually.of_forall fun y => ?_, ?_⟩
+    · by_cases hy : y ∈ B
+      · refine (hDint y).mono' (hKm.comp measurable_prodMk_left).aestronglyMeasurable
+          (Eventually.of_forall fun z => ?_)
+        have := hKb y z
+        rw [Set.indicator_of_mem hy] at this
+        rwa [Real.norm_eq_abs]
+      · refine (integrable_zero _ _ volume).congr (Eventually.of_forall fun z => ?_)
+        simp [hKdef, Set.indicator_of_notMem hy]
+    · refine ((integrable_indicator_iff hBm).2 (integrableOn_const (C := M) hBfin.ne)).mono'
+        (hKm.norm.stronglyMeasurable.integral_prod_right').aestronglyMeasurable
+        (Eventually.of_forall fun y => ?_)
+      rw [Real.norm_of_nonneg (integral_nonneg fun z => norm_nonneg _)]
+      by_cases hy : y ∈ B
+      · rw [Set.indicator_of_mem hy]
+        refine (integral_mono_of_nonneg (Eventually.of_forall fun z => norm_nonneg _) (hDint y)
+          (Eventually.of_forall fun z => ?_)).trans (hDle y)
+        have := hKb y z
+        rw [Set.indicator_of_mem hy] at this
+        beta_reduce
+        rwa [Real.norm_eq_abs]
+      · rw [Set.indicator_of_notMem hy]
+        refine le_of_eq (integral_eq_zero_of_ae (Eventually.of_forall fun z => ?_))
+        simp [hKdef, Set.indicator_of_notMem hy]
+  -- the identity against test functions
+  have key : ∀ φ : Vec d → ℝ, IsSpatialTest U φ →
+      ∫ z, φ z • (∫ y, K (y, z)) = 0 := by
+    intro φ hφ
+    have hφu : IsSpatialTest univ φ := ⟨hφ.1, hφ.2.1, subset_univ _⟩
+    have hφc : Continuous φ := hφ.1.continuous
+    obtain ⟨Kφ, hKφ⟩ := hφc.bounded_above_of_compact_support hφ.2.1
+    have hdφ := isSpatialTest_coordinateDerivative hφu i
+    obtain ⟨Kd, hKd⟩ := hdφ.1.continuous.bounded_above_of_compact_support hdφ.2.1
+    obtain ⟨Mb, hMb⟩ := hL.locallyBounded a t ht.1 R hR
+    set F : Vec d × Vec d → ℝ := fun q => K q * φ q.2 with hFdef
+    set H : Vec d × Vec d → ℝ := fun q =>
+      B.indicator (fun y => Pr a t y q.2) q.1 * coordinateDerivative i φ q.2 with hHdef
+    have hFm : Measurable F := hKm.mul (hφc.measurable.comp measurable_snd)
+    have hHm : Measurable H := hmP.mul (hdφ.1.continuous.measurable.comp measurable_snd)
+    have hFi : Integrable F (volume.prod volume) :=
+      (hKi.norm.const_mul Kφ).mono' hFm.aestronglyMeasurable (Eventually.of_forall fun q => by
+        rw [hFdef, norm_mul, mul_comm Kφ]
+        exact mul_le_mul_of_nonneg_left (hKφ q.2) (norm_nonneg _))
+    set Mb' := max Mb 0
+    set Kd' := max Kd 0
+    have hHb : ∀ q : Vec d × Vec d, ‖H q‖ ≤ (B ×ˢ U).indicator (fun _ => Mb' * Kd') q := by
+      rintro ⟨y, z⟩
+      by_cases hq : (y, z) ∈ B ×ˢ U
+      · rw [Set.indicator_of_mem hq, hHdef]
+        simp only [Set.indicator_of_mem hq.1, norm_mul, Real.norm_eq_abs]
+        have h1 : |Pr a t y z| ≤ Mb' := (hMb t ⟨le_rfl, ht.2⟩ y hq.1 z (hUB hq.2)).trans
+          (le_max_left _ _)
+        have h2 : |coordinateDerivative i φ z| ≤ Kd' :=
+          ((Real.norm_eq_abs _).symm.le.trans (hKd z)).trans (le_max_left _ _)
+        exact mul_le_mul h1 h2 (abs_nonneg _) (le_max_right _ _)
+      · rw [Set.indicator_of_notMem hq]
+        have hH0 : H (y, z) = 0 := by
+          rw [Set.mem_prod, not_and_or] at hq
+          rcases hq with hy | hz
+          · simp [hHdef, Set.indicator_of_notMem hy]
+          · have h0 : coordinateDerivative i φ z = 0 :=
+              coordinateDerivative_eq_zero_of_notMem_tsupport (fun h => hz (hφ.2.2 h)) i
+            simp [hHdef, h0]
+        rw [hH0, norm_zero]
+    have hBU : volume (B ×ˢ U) < ⊤ := by
+      rw [Measure.volume_eq_prod, Measure.prod_prod]
+      exact ENNReal.mul_lt_top hBfin ((volume_ball_ne_top' 0 ρ).lt_top)
+    have hUm : MeasurableSet U := (isOpen_ball_l 0 ρ).measurableSet
+    have hHi : Integrable H (volume.prod volume) :=
+      ((integrable_indicator_iff (hBm.prod hUm)).2
+        (integrableOn_const (μ := volume.prod volume) (by
+          rw [← Measure.volume_eq_prod]; exact hBU.ne))).mono' hHm.aestronglyMeasurable
+        (Eventually.of_forall hHb)
+    -- the weak gradient of `P_r(t, y, ·)` for each `y`
+    have hweak : ∀ y, ∫ z, DPr a t y z i * φ z = -∫ z, Pr a t y z * coordinateDerivative i φ z :=
+      fun y => by
+        have h := (hL.weakGradient a t ht y i).2.2 φ hφu
+        rw [Measure.restrict_univ] at h
+        linarith
+    -- the mass (9.12) on `B_ρ`
+    have hmass : ∀ z ∈ U, ∫ y, B.indicator (fun y => Pr a t y z) y = 1 := by
+      intro z hz
+      rw [← hL.mass a t ht z]
+      refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+      by_cases hy : y ∈ B
+      · exact Set.indicator_of_mem hy _
+      · rw [Set.indicator_of_notMem hy]
+        refine (hL.support a t ht y z fun hzy => hy ?_).symm
+        have hz' : euclideanNorm (z - 0) < ρ := hz
+        have hzy' : euclideanNorm (z - y) < r - 1 := hzy
+        show euclideanNorm (y - 0) < R
+        rw [sub_zero] at hz' ⊢
+        have := euclideanNorm_sub_le' z (z - y)
+        rw [sub_sub_cancel] at this
+        linarith
+    calc ∫ z, φ z • (∫ y, K (y, z))
+        = ∫ z, ∫ y, F (y, z) := integral_congr_ae (Eventually.of_forall fun z => by
+          beta_reduce
+          rw [smul_eq_mul, ← integral_const_mul]
+          refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+          simp only [hFdef]
+          ring)
+      _ = ∫ y, ∫ z, F (y, z) := integral_integral_swap (f := fun z y => F (y, z)) hFi.swap
+      _ = ∫ y, -∫ z, H (y, z) := integral_congr_ae (Eventually.of_forall fun y => by
+          beta_reduce
+          by_cases hy : y ∈ B
+          · simp only [hFdef, hKdef, hHdef, Set.indicator_of_mem hy]
+            exact hweak y
+          · simp [hFdef, hKdef, hHdef, Set.indicator_of_notMem hy])
+      _ = -∫ z, ∫ y, H (y, z) := by
+          rw [integral_neg, integral_integral_swap (f := fun y z => H (y, z)) hHi]
+      _ = -∫ z, coordinateDerivative i φ z := by
+          congr 1
+          refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+          beta_reduce
+          simp only [hHdef]
+          rw [integral_mul_const]
+          by_cases hz : z ∈ U
+          · rw [hmass z hz, one_mul]
+          · rw [coordinateDerivative_eq_zero_of_notMem_tsupport (fun h => hz (hφ.2.2 h)) i,
+              mul_zero]
+      _ = 0 := by rw [integral_coordinateDerivative_univ_eq_zero hφu i, neg_zero]
+  -- the fundamental lemma on `B_ρ`
+  have hloc : LocallyIntegrableOn (fun z => ∫ y, K (y, z)) U volume :=
+    hKi.integral_prod_right.locallyIntegrable.locallyIntegrableOn U
+  exact (isOpen_ball_l 0 ρ).ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc
+    fun φ hφ hφc hφU => key φ ⟨hφ, hφc, hφU⟩
+
+end ZeroMean
 
 end QSH
