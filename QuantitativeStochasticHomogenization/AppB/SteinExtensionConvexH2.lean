@@ -430,7 +430,10 @@ private theorem norm_le_sum_abs_single_h2 (L : Vec d →L[ℝ] ℝ) :
         exact mul_le_mul_of_nonneg_left (norm_le_pi_norm v k) (abs_nonneg _)
     _ = (∑ k, |L (Pi.single k 1)|) * ‖v‖ := (Finset.sum_mul _ _ _).symm
 
-/-- The `L²(U)` quantity of the bound: `∫_U u² + ∫_U ‖Du‖² + ∫_U ‖D²u‖²`. -/
+/-- The `L²(U)` quantity of the bound: `∫_U u² + ∫_U ‖Du‖² + ∫_U ‖D²u‖²`. Here `‖Du‖` and `‖D²u‖`
+are operator norms (for the sup norm on `ℝ^d`), which are equivalent up to factors depending on `d`
+to the coordinate norms of `proposition_B_14_H2_statement` (`w2pNorm`); the comparison used for
+Proposition B.14 is `steinH2Energy_le_w2pNorm_sq` (`AppB/PropositionB14Convex.lean`). -/
 def steinH2Energy (U : Set (Vec d)) (u : Vec d → ℝ) : ℝ≥0∞ :=
   (∫⁻ y in U, ENNReal.ofReal (u y ^ 2)) + (∫⁻ y in U, ENNReal.ofReal (‖fderiv ℝ u y‖ ^ 2)) +
     ∫⁻ y in U, ENNReal.ofReal (‖fderiv ℝ (fderiv ℝ u) y‖ ^ 2)

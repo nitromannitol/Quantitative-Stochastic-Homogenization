@@ -24,6 +24,9 @@ The construction versus Stein's weight `ψ`: see the Filled gap note of
 * `steinGlue u` (`u` on `Ū`, `2 A_1 u - A_2 u` outside) is differentiable everywhere, with
   derivative `steinGlueDeriv u` (`hasFDerivAt_steinGlue`).
 * `abs_steinGlueDeriv_sub_le_of_mem`: that derivative is Lipschitz at the points of `Ū`.
+
+Audit ra180, item 3 (the identification of the second derivatives almost everywhere): closed in
+`AppB/SteinExtensionConvexH2.lean` (`ae_abs_lineDeriv_steinExtDeriv_le`).
 -/
 
 open MeasureTheory Set Filter

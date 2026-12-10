@@ -4824,6 +4824,19 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     With `proposition_B_18_matrix_c11` this gives `proposition_B_18_matrix_statement` under the same hypothesis.
     Constant `C₁ + d⁴`, with `C₁(U, d)` from the energy bound. Form: an entrywise bound `d²` in place of the operator
     norm. Route audit ra107: PASS.
+  - X4 (`AppB/SteinExtensionConvex.lean` through `AppB/SteinExtensionConvexH2.lean`). Filled gap (AKM 28493-28505 cite
+    Stein VI.5; route per RULING-B18-B14 §2 and the ruling of 10 Dec on the radial form, audit ra155): Stein's operator on a
+    bounded convex `U` with `B_r(a) ⊆ U ⊆ B_{R₀}(a)`, `S u = u` on `U` and `θ (2 A_1 u - A_2 u)` outside `Ū`, linear on all
+    functions (`exists_steinExtension`); for `u ∈ C²` with `u`, `Du`, `D²u` bounded, `θ W ∈ H²(ℝ^d)` with the `L²` bounds by
+    `∫_U (u² + ‖Du‖² + ‖D²u‖²)` (`exists_steinExt_isW2p`). Form: `‖Du‖`, `‖D²u‖` operator norms in that bound
+    (`steinH2Energy`). Route audit ra211: PASS (step 4c).
+  - X5 (`AppB/SteinExtensionConvexDensity.lean`, `AppB/PropositionB14Convex.lean`). Filled gap (same citation): step 1, the
+    density of smooth compactly supported functions in `H²(U)` by dilation about `a`, a cutoff and mollification
+    (`exists_contDiff_w2pNorm_sub_lt_of_convex`), route audit ra215: PASS; step 2, the closure: the operator norms are at
+    most the coordinate norms of `w2pNorm` (`steinH2Energy_le_w2pNorm_sq`), the derivatives of `θ W[φ_n]` are Cauchy in
+    `L²(ℝ^d)`, `θ W[φ_n] → S u` in `L²(ℝ^d)` (`exists_eLpNorm_steinPre_le`), and the limits are the weak derivatives of
+    `Ext u`, cut to a ball outside of which `Ext u = 0`. This gives the convex case `proposition_B_14_H2_convex` and, with
+    `proposition_B_14_H2_c11`, `proposition_B_14_H2 : proposition_B_14_H2_statement`. Step 2: route audit pending.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 
