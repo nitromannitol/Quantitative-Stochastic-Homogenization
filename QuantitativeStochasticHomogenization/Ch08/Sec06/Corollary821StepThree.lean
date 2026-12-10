@@ -1,5 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.EllipticStepThree
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821GreenBar
+import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma823
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Iteration
 
 /-!
 # Section 8.6: Corollary 8.21, (8.75), the elliptic Step 3 for small radii
@@ -15,10 +17,19 @@ coefficient field:
   the bound (8.74)), if `U` is within `T` of its first-order expansion `U(x) + p·(z - x)` on
   `B_ρ(x)`, and if `u` is within `A` (in `L̲²(B_ρ(x))`) of a corrected affine function
   `c + ξ·(z - x) + ∑ ξ_i φ_i`, with `‖φ_i - (φ_i)_{B_ρ(x)}‖ ⩽ B`, then
-  `ρ ‖p - ξ‖ ⩽ K (E + T + A + d ‖ξ‖ B)`.
+  `ρ ‖p - ξ‖ ⩽ K (E + T + A + d ‖ξ‖ B)`;
+* `vectorRms_corrector_grad_le`: `‖∇φ_e‖_{L̲²(B_r(x))} ⩽ |e| + (C/r)(2r ∑|e_i| + B)` for a corrector
+  with `‖φ_e - (φ_e)_{B_{2r}(x)}‖_{L̲²(B_{2r}(x))} ⩽ B` (Caccioppoli for `e·x + φ_e`; the factor
+  `sup_e ‖∇φ_e‖` of Step 3);
+* `abs_setAverage_sub_heatKernelConvolution_le`, `ae_abs_corrector_sub_heatKernelConvolution_le`:
+  under (3.94) at `y` above `X ⩽ R/2`, the heat averages `(φ_{e_k} ∗ Φ(s, ·))(y)` for
+  `√s ∈ [R/2, 3R/2]` are within `C|K|R^{1-θ}` of `(φ_{e_k})_{B_R(y)}`, and
+  `|φ_{e_k}(z) - (φ_{e_k} ∗ Φ(|z - y|², ·))(y)| ⩽ C|K|R^{1-θ}` for almost every `z` with
+  `R/2 ⩽ |z - y| ⩽ 3R/2` (the heat average at the variable scale `|z - y|²` of `F`, from (8.82)).
 -/
 
 open MeasureTheory Set Filter
+open QSH.Lemma415Energy QSH.Lemma415Iteration
 
 noncomputable section
 
@@ -174,5 +185,203 @@ theorem norm_sub_le_of_correctedAffine_ball :
     _ ≤ K * (A + (E + T) + d * ‖ξ‖ * B) :=
         mul_le_mul_of_nonneg_left (add_le_add hb₁ hb₂) hK.le
     _ = K * (E + T + A + d * ‖ξ‖ * B) := by ring
+
+/-! ## The gradient of a corrector -/
+
+variable {Λ : ℝ}
+
+/-- **`‖∇φ_e‖_{L̲²(B_r(x))}`** for a corrector `φ_e` (`-∇·a(e + ∇φ_e) = 0`) with
+`‖φ_e - (φ_e)_{B_{2r}(x)}‖_{L̲²(B_{2r}(x))} ⩽ B`: Caccioppoli for `z ↦ e·z + φ_e(z)` gives
+`‖∇φ_e‖_{L̲²(B_r(x))} ⩽ |e| + (C/r)(2r ∑_i |e_i| + B)`. -/
+theorem vectorRms_corrector_grad_le (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) (x e : Vec d)
+    {r B : ℝ} (hr : 0 < r) {φ : Vec d → ℝ} {Dφ : Vec d → Vec d}
+    (hw : HasWeakGradient univ φ Dφ) (hφ : MemLp φ 2 (volume.restrict (ball x (2 * r))))
+    (hDφ : ∀ i, MemLp (fun z => Dφ z i) 2 (volume.restrict (ball x (2 * r))))
+    (hdiv : HasWeakDivergence univ (fun z => (a z).mulVec (e + Dφ z)) (fun _ => 0))
+    (hosc : scalarRms volume (ball x (2 * r)) (fun z => φ z - ⨍ w in ball x (2 * r), φ w) ≤ B) :
+    vectorRms volume (ball x r) Dφ ≤
+      euclideanNorm e + caccioppoliRmsConstant d Λ / r * ((∑ i, |e i|) * (2 * r) + B) := by
+  have hr2 : 0 < 2 * r := by linarith
+  have := isFiniteMeasure_ball_c821s x (2 * r)
+  set m := ⨍ w in ball x (2 * r), φ w with hm
+  have hgrad : HasWeakGradient (ball x (2 * r)) (fun z => dot e z + φ z) (fun z => e + Dφ z) :=
+    hasWeakGradient_mono (subset_univ _) (hasWeakGradient_add (hasWeakGradient_dot e) hw)
+  have hv : MemLp (fun z => dot e z + φ z) 2 (volume.restrict (ball x (2 * r))) := by
+    have h1 : MemLp (fun z => dot e (z - x) + dot e x) 2 (volume.restrict (ball x (2 * r))) :=
+      (memLp_dot_sub_c821s e x (2 * r)).add (memLp_const _)
+    have h2 : (fun z => dot e (z - x) + dot e x) = fun z => dot e z := by
+      funext z
+      unfold dot
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring
+    rw [h2] at h1
+    exact h1.add hφ
+  have hg : ∀ i, MemLp (fun z => (e + Dφ z) i) 2 (volume.restrict (ball x (2 * r))) :=
+    fun i => (memLp_const (e i)).add (hDφ i)
+  have hc := vectorRms_le_caccioppoli_of_solution hΛ a x hr hv hg hgrad
+    (hdiv.mono' (subset_univ _)) (dot e x + m)
+  -- the right side
+  have hsplit : (fun z => dot e z + φ z - (dot e x + m)) =
+      fun z => dot e (z - x) + (φ z - m) := by
+    funext z
+    have : dot e (z - x) = dot e z - dot e x := by
+      unfold dot
+      rw [← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring
+    rw [this]
+    ring
+  have hlin : scalarRms volume (ball x (2 * r)) (fun z => dot e (z - x)) ≤
+      (∑ i, |e i|) * (2 * r) := by
+    refine scalarRms_le_of_ae_abs_le_const hr2
+      (mul_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _) hr2.le) ?_
+    refine (ae_restrict_iff' (measurableSet_ball x (2 * r))).2 (ae_of_all _ fun z hz => ?_)
+    exact (abs_dot_le_c821s e (z - x)).trans (mul_le_mul_of_nonneg_left (le_of_lt hz)
+      (Finset.sum_nonneg fun i _ => abs_nonneg _))
+  have hrhs : scalarRms volume (ball x (2 * r)) (fun z => dot e z + φ z - (dot e x + m)) ≤
+      (∑ i, |e i|) * (2 * r) + B := by
+    rw [hsplit]
+    exact (scalarRms_add_le (memLp_dot_sub_c821s e x (2 * r)) (hφ.sub (memLp_const m))).trans
+      (add_le_add hlin hosc)
+  have hK0 : 0 ≤ caccioppoliRmsConstant d Λ / r :=
+    div_nonneg (caccioppoliRmsConstant_nonneg d Λ) hr.le
+  have hc' := hc.trans (mul_le_mul_of_nonneg_left hrhs hK0)
+  -- `∇φ = (e + ∇φ) - e`
+  have h0 : volume (ball x r) ≠ 0 := (volume_ball_pos x hr).ne'
+  have ht : volume (ball x r) ≠ ⊤ := (volume_ball_lt_top x r).ne
+  have hsub : ball x r ⊆ ball x (2 * r) := fun z hz => by
+    show euclideanNorm (z - x) < 2 * r
+    have : euclideanNorm (z - x) < r := hz
+    linarith
+  have hF : MemLp (fun z => e + Dφ z) 2 (volume.restrict (ball x r)) :=
+    (MemLp.of_eval fun i => hg i).mono_measure (Measure.restrict_mono hsub le_rfl)
+  have hE : MemLp (fun _ : Vec d => -e) 2 (volume.restrict (ball x r)) := by
+    have := isFiniteMeasure_ball_c821s x r
+    exact memLp_const _
+  have htri := vectorRms_add_le h0 ht hF hE
+  have heq : (fun z => e + Dφ z + -e) = Dφ := by
+    funext z
+    abel
+  rw [heq, vectorRms_const h0 ht] at htri
+  have hne : euclideanNorm (-e) = euclideanNorm e := by
+    unfold euclideanNorm euclideanSq dot
+    simp
+  rw [hne] at htri
+  linarith
+
+/-! ## Heat averages at the scales `√s ∈ [R/2, 3R/2]` -/
+
+variable {φ : Vec d → Vec d → ℝ} {y : Vec d} {X θ K : ℝ}
+
+private theorem exists_mem_ball_of_ae_c821s {P Q : Vec d → Prop} {R : ℝ} (hR : 0 < R)
+    (hP : ∀ᵐ z, P z) (hQ : ∀ᵐ z, Q z) : ∃ z ∈ ball y R, P z ∧ Q z := by
+  have hne : volume.restrict (ball y R) ≠ 0 := by
+    rw [Ne, Measure.restrict_eq_zero]
+    exact (volume_ball_pos y hR).ne'
+  have : NeBot (ae (volume.restrict (ball y R))) := ae_neBot.2 hne
+  have h := ((ae_restrict_mem (measurableSet_ball y R)).and
+    ((ae_restrict_of_ae hP).and (ae_restrict_of_ae hQ))).exists
+  obtain ⟨z, hz, hPz, hQz⟩ := h
+  exact ⟨z, hz, hPz, hQz⟩
+
+/-- **The heat averages at the scales `√s ∈ [R/2, 3R/2]`** (from (8.82)): under (3.94) at `y`
+above `X ⩽ R/2`, `|(φ_{e_k})_{B_R(y)} - (φ_{e_k} ∗ Φ(s, ·))(y)| ⩽ (4 + 9(1 + C_d))|K|R^{1-θ}`. -/
+theorem abs_setAverage_sub_heatKernelConvolution_le (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1)
+    (hosc : CorrectorOscillationAbove φ y X θ K) {R : ℝ} (hR : 0 < R) (hXR : X ≤ R / 2)
+    (k : Fin d) {s : ℝ} (hs : 0 < s) (hs1 : R / 2 ≤ Real.sqrt s) (hs2 : Real.sqrt s ≤ 3 * R / 2) :
+    |(⨍ w in ball y R, φ (unitVector k) w) - heatKernelConvolution s (φ (unitVector k)) y| ≤
+      (4 + 9 * (1 + correctorHeatAverageConst d)) * |K| * R ^ (1 - θ) := by
+  have hq : 0 < Real.sqrt s := Real.sqrt_pos.2 hs
+  have hA := ae_abs_sub_setAverage_le hθ0 hosc hR (by linarith) k
+  have hH := (hasHeatAverage_and_ae_abs_sub_heatKernelConvolution_le hθ0 hosc hs
+    (by linarith) k).2
+  obtain ⟨z, hz, h1, h2⟩ := exists_mem_ball_of_ae_c821s (y := y) hR hA hH
+  have hzy : euclideanNorm (z - y) < R := hz
+  have hzy0 : 0 ≤ euclideanNorm (z - y) := Real.sqrt_nonneg _
+  have hC0 := correctorHeatAverageConst_nonneg (d := d)
+  have hK0 := abs_nonneg K
+  have hRθ : 0 ≤ R ^ (1 - θ) := Real.rpow_nonneg hR.le _
+  -- `1 + |z - y|/R ⩽ 2`, `1 + |z - y|/√s ⩽ 3`
+  have hq1 : 1 + euclideanNorm (z - y) / R ≤ 2 := by
+    have : euclideanNorm (z - y) / R ≤ 1 := (div_le_one hR).2 hzy.le
+    linarith
+  have hq2 : 1 + euclideanNorm (z - y) / Real.sqrt s ≤ 3 := by
+    have : euclideanNorm (z - y) / Real.sqrt s ≤ 2 := by
+      rw [div_le_iff₀ hq]
+      linarith
+    linarith
+  -- `√s^{1-θ} ⩽ (3/2) R^{1-θ}`
+  have hsθ : Real.sqrt s ^ (1 - θ) ≤ 3 / 2 * R ^ (1 - θ) := by
+    have h1θ : 0 ≤ 1 - θ := by linarith
+    calc Real.sqrt s ^ (1 - θ) ≤ (3 / 2 * R) ^ (1 - θ) :=
+          Real.rpow_le_rpow hq.le (by linarith) h1θ
+      _ = (3 / 2) ^ (1 - θ) * R ^ (1 - θ) := Real.mul_rpow (by norm_num) hR.le
+      _ ≤ (3 / 2) ^ (1 : ℝ) * R ^ (1 - θ) :=
+          mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le (by norm_num)
+            (by linarith)) hRθ
+      _ = 3 / 2 * R ^ (1 - θ) := by rw [Real.rpow_one]
+  have hb1 : |φ (unitVector k) z - ⨍ w in ball y R, φ (unitVector k) w| ≤
+      4 * |K| * R ^ (1 - θ) := by
+    refine h1.trans ?_
+    have := mul_le_mul_of_nonneg_left hq1 (by positivity : 0 ≤ 2 * |K| * R ^ (1 - θ))
+    linarith
+  have hb2 : |φ (unitVector k) z - heatKernelConvolution s (φ (unitVector k)) y| ≤
+      9 * (1 + correctorHeatAverageConst d) * |K| * R ^ (1 - θ) := by
+    refine h2.trans ?_
+    have e1 : 0 ≤ 2 * |K| * (1 + correctorHeatAverageConst d) := by positivity
+    have e2 := mul_le_mul_of_nonneg_left hsθ e1
+    have e3 : 0 ≤ 2 * |K| * (1 + correctorHeatAverageConst d) * Real.sqrt s ^ (1 - θ) :=
+      mul_nonneg e1 (Real.rpow_nonneg hq.le _)
+    have e4 := mul_le_mul e2 hq2 (by positivity) (by positivity)
+    nlinarith
+  calc |(⨍ w in ball y R, φ (unitVector k) w) - heatKernelConvolution s (φ (unitVector k)) y|
+      ≤ |φ (unitVector k) z - ⨍ w in ball y R, φ (unitVector k) w| +
+          |φ (unitVector k) z - heatKernelConvolution s (φ (unitVector k)) y| := by
+        rw [abs_sub_comm (φ (unitVector k) z)]
+        exact abs_sub_le _ _ _
+    _ ≤ 4 * |K| * R ^ (1 - θ) + 9 * (1 + correctorHeatAverageConst d) * |K| * R ^ (1 - θ) :=
+        add_le_add hb1 hb2
+    _ = (4 + 9 * (1 + correctorHeatAverageConst d)) * |K| * R ^ (1 - θ) := by ring
+
+/-- **The corrector against its heat average at the scale `|z - y|²`** (the factor
+`φ_{e_k}(z) - (φ_{e_k} ∗ Φ(|z - y|², ·))(y)` of `∇F`): under (3.94) at `y` above `X ⩽ R/2`, for
+almost every `z` with `R/2 ⩽ |z - y| ⩽ 3R/2`, it is at most `(10 + 9(1 + C_d))|K|R^{1-θ}`. -/
+theorem ae_abs_corrector_sub_heatKernelConvolution_le (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1)
+    (hosc : CorrectorOscillationAbove φ y X θ K) {R : ℝ} (hR : 0 < R) (hXR : X ≤ R / 2)
+    (k : Fin d) :
+    ∀ᵐ z, R / 2 ≤ euclideanNorm (z - y) → euclideanNorm (z - y) ≤ 3 * R / 2 →
+      |φ (unitVector k) z -
+          heatKernelConvolution (euclideanSq (z - y)) (φ (unitVector k)) y| ≤
+        (10 + 9 * (1 + correctorHeatAverageConst d)) * |K| * R ^ (1 - θ) := by
+  have hA := ae_abs_sub_setAverage_le hθ0 hosc hR (by linarith) k
+  filter_upwards [hA] with z hz h1 h2
+  have hsq : Real.sqrt (euclideanSq (z - y)) = euclideanNorm (z - y) := rfl
+  have hs : 0 < euclideanSq (z - y) := by
+    by_contra hc
+    have h0 : euclideanSq (z - y) = 0 :=
+      le_antisymm (not_lt.1 hc) (by unfold euclideanSq dot
+                                    exact Finset.sum_nonneg fun i _ => mul_self_nonneg _)
+    have : euclideanNorm (z - y) = 0 := by rw [← hsq, h0, Real.sqrt_zero]
+    linarith
+  have hb := abs_setAverage_sub_heatKernelConvolution_le hθ0 hθ1 hosc hR hXR k hs
+    (by rw [hsq]; exact h1) (by rw [hsq]; exact h2)
+  have hRθ : 0 ≤ R ^ (1 - θ) := Real.rpow_nonneg hR.le _
+  have hq : 1 + euclideanNorm (z - y) / R ≤ 3 := by
+    have : euclideanNorm (z - y) / R ≤ 2 := by
+      rw [div_le_iff₀ hR]
+      linarith
+    linarith
+  have hb1 : |φ (unitVector k) z - ⨍ w in ball y R, φ (unitVector k) w| ≤
+      6 * |K| * R ^ (1 - θ) := by
+    refine hz.trans ?_
+    have := mul_le_mul_of_nonneg_left hq (by positivity : 0 ≤ 2 * |K| * R ^ (1 - θ))
+    linarith
+  calc |φ (unitVector k) z - heatKernelConvolution (euclideanSq (z - y)) (φ (unitVector k)) y|
+      ≤ |φ (unitVector k) z - ⨍ w in ball y R, φ (unitVector k) w| +
+          |(⨍ w in ball y R, φ (unitVector k) w) -
+            heatKernelConvolution (euclideanSq (z - y)) (φ (unitVector k)) y| :=
+        abs_sub_le _ _ _
+    _ ≤ 6 * |K| * R ^ (1 - θ) +
+          (4 + 9 * (1 + correctorHeatAverageConst d)) * |K| * R ^ (1 - θ) := add_le_add hb1 hb
+    _ = (10 + 9 * (1 + correctorHeatAverageConst d)) * |K| * R ^ (1 - θ) := by ring
 
 end QSH
