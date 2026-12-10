@@ -3522,6 +3522,11 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
 - **Theorem 8.16, joint measurability.** `DG` and `DDG` are jointly a.e.-strongly measurable (product measure); the
   section-wise clauses do not give measurability on products. The M10 bridge supplies both for the Green function of
   Proposition E.1. Rulings lc-coord 10 Dec 01:30Z, 01:35Z, checked by lc-chk.
+- **Theorem 8.16 for `G = ellipticGreenOf P`, `d ≥ 3`** (`theorem_8_16_ellipticGreenOf`, `Ch08/Sec05/Theorem816Green.lean`):
+  `theorem_8_16` with `DG = ∫_0^∞ ∇ₓP dt` (`greenGradOf`) and `DDG = ∫_0^∞ ∇_y∇ₓP dt` (`greenMixedOf`), AKM 20070; the `DG`
+  and `DDG` clauses and the joint measurability from the M10 bridges. Open inputs (named hypotheses): the joint
+  measurability of `∇ₓP`, `∇_y∇ₓP` (Proposition E.1), `MixedTimeSq`, `MixedTimeWeighted` and (E.8). `d = 2` ((8.50)) is not
+  covered: route question in report q30m10d.
 
 ## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
 

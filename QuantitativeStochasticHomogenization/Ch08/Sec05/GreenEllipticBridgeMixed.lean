@@ -437,7 +437,7 @@ theorem aestronglyMeasurable_greenMixedOf {DDP : ℝ → Vec d → Vec d → Mat
 /-! ## Time cutoffs and an integral over `(0, ∞)` -/
 
 /-- The derivative of the smooth transition vanishes off `[0, 1]`. -/
-theorem deriv_smoothTransition_eq_zero {s : ℝ} (hs : s < 0 ∨ 1 < s) :
+theorem deriv_smoothTransition_eq_zero_gm {s : ℝ} (hs : s < 0 ∨ 1 < s) :
     deriv Real.smoothTransition s = 0 := by
   rcases hs with hs | hs
   · have h : Real.smoothTransition =ᶠ[nhds s] fun _ => 0 := by
@@ -463,16 +463,16 @@ theorem exists_abs_deriv_smoothTransition_le :
       rcases lt_or_ge s 0 with h | h
       · exact Or.inl h
       · exact Or.inr (lt_of_not_ge fun h' => hs ⟨h, h'⟩)
-    rw [deriv_smoothTransition_eq_zero hs', abs_zero]
+    rw [deriv_smoothTransition_eq_zero_gm hs', abs_zero]
     exact le_max_right _ _
 
 /-- The time cutoff `η_n(t) = S(n t - 1) (1 - S(t/n - 1))`, equal to `1` on `[2/n, n]` and
 supported in `[1/n, 2n]`. -/
-def timeCutoff (n t : ℝ) : ℝ :=
+def annularTimeCutoff (n t : ℝ) : ℝ :=
   Real.smoothTransition (n * t - 1) * (1 - Real.smoothTransition (t / n - 1))
 
-theorem hasDerivAt_timeCutoff (n t : ℝ) :
-    HasDerivAt (timeCutoff n)
+theorem hasDerivAt_annularTimeCutoff (n t : ℝ) :
+    HasDerivAt (annularTimeCutoff n)
       (deriv Real.smoothTransition (n * t - 1) * n * (1 - Real.smoothTransition (t / n - 1)) +
         Real.smoothTransition (n * t - 1) *
           (-(deriv Real.smoothTransition (t / n - 1) * (1 / n)))) t := by
@@ -485,15 +485,15 @@ theorem hasDerivAt_timeCutoff (n t : ℝ) :
   have h3 := ((hS (t / n - 1)).comp t h2).const_sub 1
   exact ((hS (n * t - 1)).comp t h1).mul h3
 
-theorem contDiff_timeCutoff (n : ℝ) : ContDiff ℝ 1 (timeCutoff n) := by
-  unfold timeCutoff
+theorem contDiff_annularTimeCutoff (n : ℝ) : ContDiff ℝ 1 (annularTimeCutoff n) := by
+  unfold annularTimeCutoff
   have hS : ContDiff ℝ 1 Real.smoothTransition := Real.smoothTransition.contDiff
   exact (hS.comp ((contDiff_const.mul contDiff_id).sub contDiff_const)).mul
     (contDiff_const.sub (hS.comp ((contDiff_id.div_const n).sub contDiff_const)))
 
-theorem timeCutoff_eq_zero {n t : ℝ} (hn : 0 < n) (ht : t ≤ 1 / n ∨ 2 * n ≤ t) :
-    timeCutoff n t = 0 := by
-  unfold timeCutoff
+theorem annularTimeCutoff_eq_zero {n t : ℝ} (hn : 0 < n) (ht : t ≤ 1 / n ∨ 2 * n ≤ t) :
+    annularTimeCutoff n t = 0 := by
+  unfold annularTimeCutoff
   rcases ht with ht | ht
   · have : n * t - 1 ≤ 0 := by
       have := mul_le_mul_of_nonneg_left ht hn.le
@@ -505,15 +505,15 @@ theorem timeCutoff_eq_zero {n t : ℝ} (hn : 0 < n) (ht : t ≤ 1 / n ∨ 2 * n 
       linarith
     rw [Real.smoothTransition.one_of_one_le this, sub_self, mul_zero]
 
-theorem tsupport_timeCutoff_subset {n : ℝ} (hn : 0 < n) :
-    tsupport (timeCutoff n) ⊆ Icc (1 / n) (2 * n) := by
+theorem tsupport_annularTimeCutoff_subset {n : ℝ} (hn : 0 < n) :
+    tsupport (annularTimeCutoff n) ⊆ Icc (1 / n) (2 * n) := by
   refine closure_minimal (fun t ht => ?_) isClosed_Icc
   by_contra h
   rw [mem_Icc, not_and_or, not_le, not_le] at h
-  exact ht (timeCutoff_eq_zero hn (h.imp le_of_lt le_of_lt))
+  exact ht (annularTimeCutoff_eq_zero hn (h.imp le_of_lt le_of_lt))
 
-theorem abs_timeCutoff_le (n t : ℝ) : |timeCutoff n t| ≤ 1 := by
-  unfold timeCutoff
+theorem abs_annularTimeCutoff_le (n t : ℝ) : |annularTimeCutoff n t| ≤ 1 := by
+  unfold annularTimeCutoff
   have h1 := Real.smoothTransition.nonneg (n * t - 1)
   have h2 := Real.smoothTransition.le_one (n * t - 1)
   have h3 := Real.smoothTransition.nonneg (t / n - 1)
@@ -522,9 +522,9 @@ theorem abs_timeCutoff_le (n t : ℝ) : |timeCutoff n t| ≤ 1 := by
   nlinarith
 
 /-- `|η_n'(t)| ≤ B (2/t + 1)` for `t > 0` and `n ≥ 1`. -/
-theorem abs_deriv_timeCutoff_le {B : ℝ} (hB : ∀ s, |deriv Real.smoothTransition s| ≤ B)
-    {n t : ℝ} (hn : 1 ≤ n) (ht : 0 < t) : |deriv (timeCutoff n) t| ≤ B * (2 / t + 1) := by
-  rw [(hasDerivAt_timeCutoff n t).deriv]
+theorem abs_deriv_annularTimeCutoff_le {B : ℝ} (hB : ∀ s, |deriv Real.smoothTransition s| ≤ B)
+    {n t : ℝ} (hn : 1 ≤ n) (ht : 0 < t) : |deriv (annularTimeCutoff n) t| ≤ B * (2 / t + 1) := by
+  rw [(hasDerivAt_annularTimeCutoff n t).deriv]
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   have hn0 : 0 < n := by linarith
   have hS1 := Real.smoothTransition.nonneg (t / n - 1)
@@ -534,7 +534,7 @@ theorem abs_deriv_timeCutoff_le {B : ℝ} (hB : ∀ s, |deriv Real.smoothTransit
   have hfirst : |deriv Real.smoothTransition (n * t - 1) * n *
       (1 - Real.smoothTransition (t / n - 1))| ≤ B * (2 / t) := by
     by_cases hc : n * t - 1 < 0 ∨ 1 < n * t - 1
-    · rw [deriv_smoothTransition_eq_zero hc, zero_mul, zero_mul, abs_zero]
+    · rw [deriv_smoothTransition_eq_zero_gm hc, zero_mul, zero_mul, abs_zero]
       positivity
     · obtain ⟨hc1, hc2⟩ := not_or.1 hc
       have hc1' := not_lt.1 hc1
@@ -562,8 +562,8 @@ theorem abs_deriv_timeCutoff_le {B : ℝ} (hB : ∀ s, |deriv Real.smoothTransit
     _ = B * (2 / t + 1) := by ring
 
 /-- For fixed `t > 0` and `n > 2/t + t`, `η_n = 1` near `t`: `η_n(t) = 1` and `η_n'(t) = 0`. -/
-theorem timeCutoff_eventually {n t : ℝ} (ht : 0 < t) (hn : 2 / t + t < n) :
-    timeCutoff n t = 1 ∧ deriv (timeCutoff n) t = 0 := by
+theorem annularTimeCutoff_eventually {n t : ℝ} (ht : 0 < t) (hn : 2 / t + t < n) :
+    annularTimeCutoff n t = 1 ∧ deriv (annularTimeCutoff n) t = 0 := by
   have hn0 : 0 < n := by have : 0 < 2 / t := by positivity
                          linarith
   have h1 : 1 < n * t - 1 := by
@@ -575,12 +575,12 @@ theorem timeCutoff_eventually {n t : ℝ} (ht : 0 < t) (hn : 2 / t + t < n) :
     have : 0 < 2 / t := by positivity
     linarith
   refine ⟨?_, ?_⟩
-  · unfold timeCutoff
+  · unfold annularTimeCutoff
     rw [Real.smoothTransition.one_of_one_le h1.le,
       Real.smoothTransition.zero_of_nonpos h2.le]
     ring
-  · rw [(hasDerivAt_timeCutoff n t).deriv, deriv_smoothTransition_eq_zero (Or.inr h1),
-      deriv_smoothTransition_eq_zero (Or.inl h2)]
+  · rw [(hasDerivAt_annularTimeCutoff n t).deriv, deriv_smoothTransition_eq_zero_gm (Or.inr h1),
+      deriv_smoothTransition_eq_zero_gm (Or.inl h2)]
     ring
 
 /-- **`∫_0^∞ h = 0` when `h` is the weak time derivative of `g` on `(0, ∞)`** and
@@ -592,21 +592,21 @@ theorem setIntegral_Ioi_eq_zero_of_weakDeriv {g h : ℝ → ℝ} (hg : Integrabl
       ∫ t in Ioi (0 : ℝ), g t * deriv η t = ∫ t in Ioi (0 : ℝ), h t * η t) :
     ∫ t in Ioi (0 : ℝ), h t = 0 := by
   obtain ⟨B, hB0, hB⟩ := exists_abs_deriv_smoothTransition_le
-  set η : ℕ → ℝ → ℝ := fun k => timeCutoff ((k : ℝ) + 2) with hη
+  set η : ℕ → ℝ → ℝ := fun k => annularTimeCutoff ((k : ℝ) + 2) with hη
   have hk1 : ∀ k : ℕ, (1 : ℝ) ≤ (k : ℝ) + 2 := fun k => by
     linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   have hk0 : ∀ k : ℕ, (0 : ℝ) < (k : ℝ) + 2 := fun k => by linarith [hk1 k]
-  have hηt : ∀ k, ContDiff ℝ 1 (η k) := fun k => contDiff_timeCutoff _
+  have hηt : ∀ k, ContDiff ℝ 1 (η k) := fun k => contDiff_annularTimeCutoff _
   have hηs : ∀ k, tsupport (η k) ⊆ Ioi 0 := fun k t ht => by
-    have := tsupport_timeCutoff_subset (hk0 k) ht
+    have := tsupport_annularTimeCutoff_subset (hk0 k) ht
     exact lt_of_lt_of_le (by have := hk0 k; positivity) this.1
   have hηc : ∀ k, HasCompactSupport (η k) := fun k =>
     HasCompactSupport.of_support_subset_isCompact isCompact_Icc
-      ((subset_tsupport _).trans (tsupport_timeCutoff_subset (hk0 k)))
+      ((subset_tsupport _).trans (tsupport_annularTimeCutoff_subset (hk0 k)))
   have hev : ∀ t, 0 < t → ∀ᶠ k : ℕ in atTop, η k t = 1 ∧ deriv (η k) t = 0 := by
     intro t ht
     obtain ⟨N, hN⟩ := exists_nat_gt (2 / t + t)
-    refine eventually_atTop.2 ⟨N, fun k hk => timeCutoff_eventually ht ?_⟩
+    refine eventually_atTop.2 ⟨N, fun k hk => annularTimeCutoff_eventually ht ?_⟩
     have : (N : ℝ) ≤ k := by exact_mod_cast hk
     linarith
   -- the left sides tend to `0`
@@ -622,7 +622,7 @@ theorem setIntegral_Ioi_eq_zero_of_weakDeriv {g h : ℝ → ℝ} (hg : Integrabl
         rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_div,
           abs_of_pos ht']
         calc |g t| * |deriv (η k) t| ≤ |g t| * (B * (2 / t + 1)) :=
-              mul_le_mul_of_nonneg_left (abs_deriv_timeCutoff_le hB (hk1 k) ht') (abs_nonneg _)
+              mul_le_mul_of_nonneg_left (abs_deriv_annularTimeCutoff_le hB (hk1 k) ht') (abs_nonneg _)
           _ = B * (2 * (|g t| / t) + |g t|) := by ring)
       (by
         filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -638,7 +638,7 @@ theorem setIntegral_Ioi_eq_zero_of_weakDeriv {g h : ℝ → ℝ} (hg : Integrabl
     · refine ae_of_all _ fun t => ?_
       rw [norm_mul]
       calc ‖h t‖ * ‖η k t‖ ≤ ‖h t‖ * 1 :=
-            mul_le_mul_of_nonneg_left (by rw [Real.norm_eq_abs]; exact abs_timeCutoff_le _ _)
+            mul_le_mul_of_nonneg_left (by rw [Real.norm_eq_abs]; exact abs_annularTimeCutoff_le _ _)
               (norm_nonneg _)
         _ = ‖h t‖ := mul_one _
     · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
