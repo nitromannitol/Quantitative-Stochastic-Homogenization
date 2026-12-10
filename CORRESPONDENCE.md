@@ -4427,8 +4427,21 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   DEVIATION, erratum 8.21-small. `corollary_8_21_statement` from `theorem_8_20_statement` and the named input
   `Corollary821GradientInputs` ((8.75) above a random field `Y_g`), with `δ = δ₂₀/2`,
   `Y = max(Y₂₀,(σ+d)/2^{(σ+d)/(2σ)}, Y_g)` and (8.74) at `α₀ = (2Λ)⁻¹`.
-- Status: regime L and the combination of small and large radii proved for `d > 2` (one coefficient field); the
-  discharge of `Corollary821GradientInputs` (random field `Y_g`) and `d = 2` are pending.
+- **The random layer** (`Ch08/Sec06/Corollary821Random.lean`, `corollary821GradientInputs_of_scaleInputs`, filled gap
+  of AKM 21443-21445, the random layer of Theorem 8.20 repeated): `Corollary821GradientInputs` from
+  `theorem_8_20_statement`, the named input `Theorem820ScaleInputs` and the named case `d = 2`
+  (`Corollary821GradientInputsTwo`). For `d > 2`: the deterministic combination at `K₀` first
+  (`vectorRms_grad_sub_ellipticTwoScale_le_uniform`; `…_small_le_of_scales_uniform` in `Corollary821StepThree.lean`,
+  a quantifier reorder, `K₀` depends only on `d`) above `Y_g = max(R₀, X^p, 4 Y₂₀^q)`:
+  - `X = latticeSupScale Y′`, `Y′ = max(Y_l, X₁₁ ∘ latticeShift)`;
+  - `X₁₁` is the `C^{1,1}` scale of `theorem_3_8_iii_one_at`, with `X₁₁(round w) ⩽ X(w)`;
+  - first-order Liouville from `firstOrderLiouville` + `exists_harmonicA1_of_mem_solutionGrowthSpace` (audit ra205 N2);
+  - the equation of `G(·, y)` and `DG ∈ L²` off `y`;
+  - (8.74) at every `w` with `|w − y| ⩾ R/4` (audit ra205 N3; `Y₂₀` at `σ′ = (σ+d)/2`, `q = σ′/σ`);
+  - `p = 1/(1−θ′)`, `θ′ = min(δ₇₄/2, (d−σ)/(2d))`, `pσ ⩽ σ′`, `δ₁ = min(δ₇₄, θ)/d`.
+  `δ_g`, `C₀g` are chosen before `CA`. `corollary_8_21_of_scaleInputs`: `corollary_8_21_statement` from the same inputs.
+- Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; `d = 2` named
+  (`Corollary821GradientInputsTwo`).
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
