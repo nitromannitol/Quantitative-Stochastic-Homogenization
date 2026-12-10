@@ -1063,6 +1063,173 @@ theorem div_le_div_add_norm {U : Set (Vec d)} {u : Vec d → ℝ} {c ρ : ℝ} (
   rw [div_add' _ _ _ hρ.ne', div_le_div_iff_of_pos_right hρ]
   exact h1.trans (by linarith)
 
+/-- **The radii of the iteration** `r_j = τ^j r_t`: the last index `J` with `r_J ≥ λεX`, and an
+index `j_r ≤ J` with `r ≤ r_{j_r} ≤ m r`, where `m = λ/τ` (step of the proof of `iteration`). -/
+private theorem exists_last_radius {τ rt lam ε X r m : ℝ} {rr : ℕ → ℝ}
+    (hrr : ∀ j, rr j = τ ^ j * rt) (hτ0 : 0 < τ) (hτ1 : τ < 1) (hrt0 : 0 < rt)
+    (hlεX : 0 < lam * ε * X) (hlarge : lam * ε * X ≤ rt) (hr0 : 0 < r) (hrrt : r < rt)
+    (hr1 : ε * X ≤ r) (hlam1 : 1 ≤ lam) (hm : m = lam / τ) :
+    ∃ J jr : ℕ, (∀ j ≤ J, lam * ε * X ≤ rr j) ∧ jr ≤ J ∧ r ≤ rr jr ∧ rr jr ≤ m * r := by
+  have hrr_succ' : ∀ j, rr (j + 1) = τ * rr j := fun j => by
+    simp only [hrr]; rw [pow_succ]; ring
+  have hrr_anti : ∀ i j, i ≤ j → rr j ≤ rr i := fun i j hij => by
+    simp only [hrr]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hτ0.le hτ1.le hij) hrt0.le
+  have hex : ∀ t : ℝ, 0 < t → ∃ n, rr (n + 1) < t := by
+    intro t ht
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (div_pos ht hrt0) hτ1
+    refine ⟨n, lt_of_le_of_lt (hrr_anti n (n + 1) (Nat.le_succ n)) ?_⟩
+    simp only [hrr]
+    rwa [lt_div_iff₀ hrt0] at hn
+  classical
+  obtain ⟨J, hJ1, hJ2⟩ : ∃ J : ℕ, rr (J + 1) < lam * ε * X ∧ ∀ j ≤ J, lam * ε * X ≤ rr j := by
+    refine ⟨Nat.find (hex _ hlεX), Nat.find_spec (hex _ hlεX), fun j hj => ?_⟩
+    rcases j with _ | i
+    · simp only [hrr, pow_zero, one_mul]
+      exact hlarge
+    · exact not_lt.1 (Nat.find_min (hex _ hlεX) (show i < Nat.find (hex _ hlεX) by omega))
+  refine ⟨J, ?_⟩
+  obtain ⟨j₀, hj₀1, hj₀2⟩ : ∃ j₀, rr (j₀ + 1) < r ∧ r ≤ rr j₀ := by
+    refine ⟨Nat.find (hex r hr0), Nat.find_spec (hex r hr0), ?_⟩
+    rcases hk : Nat.find (hex r hr0) with _ | i
+    · simp only [hrr, pow_zero, one_mul]
+      exact hrrt.le
+    · exact not_lt.1 (Nat.find_min (hex r hr0) (show i < Nat.find (hex r hr0) by omega))
+  have hmτ : ∀ j, rr (j + 1) < lam * r → rr j ≤ m * r := fun j hj => by
+    rw [hrr_succ'] at hj
+    rw [hm, div_mul_eq_mul_div, le_div_iff₀ hτ0]
+    linarith
+  rcases le_or_gt j₀ J with hj | hj
+  · refine ⟨j₀, hJ2, hj, hj₀2, hmτ j₀ ?_⟩
+    have : r ≤ lam * r := le_mul_of_one_le_left hr0.le hlam1
+    linarith
+  · refine ⟨J, hJ2, le_rfl, hj₀2.trans (hrr_anti J j₀ hj.le), hmτ J ?_⟩
+    have : lam * ε * X ≤ lam * r := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left hr1 (by linarith)
+    linarith
+
+/-- **One step of the iteration** at a radius `ρ ∈ [Xε, r_t]`: (3.138) at `ρ` and Lemma 3.29 for
+`w_ρ` at `ρ/2` and `θ`, through `step_normalized`, from `B_ρ ∩ U` to `B_{τρ} ∩ U` (step of the
+proof of `iteration`). -/
+private theorem iteration_step {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d}
+    {Λ α K C₂ θ τ B₁ P a₁ a₂ a₃ κs κ ρs c₀ X ε R S H rt ρ σ : ℝ} {γ : ℝ≥0} {A : Mat d}
+    {g u : Vec d → ℝ}
+    (h29 : ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+      ∀ R : ℝ, 0 < R → ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+      ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+        H1 (ball 0 R ∩ U) u G →
+        HasWeakDivergence (ball 0 R ∩ U) (fun x => A.mulVec (G x)) (fun _ => 0) →
+        VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x)
+          (fun x => G x - gradient g x) →
+        ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 8 →
+          ENNReal.ofReal (⨅ q : Vec d,
+              scalarRms volume (ball 0 (θ * R) ∩ U) (fun x => u x - (g 0 + dot q x))) ≤
+            ENNReal.ofReal (C₂ * θ ^ 2 * ⨅ q : Vec d,
+              scalarRms volume (ball 0 R ∩ U) (fun x => u x - (g 0 + dot q x))) +
+            ENNReal.ofReal (C₂ * θ ^ (-(d : ℝ) / 2) * R ^ (γ : ℝ)) *
+              (ENNReal.ofReal (scalarRms volume (ball 0 R ∩ U) (fun x => u x - g x)) +
+                ENNReal.ofReal R * holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g)))
+    (hC₂ : 0 ≤ C₂) (hsym : A.transpose = A) (hA : HomogenizedMatrixBounds A Λ)
+    (hUo : IsOpen U) (hL : 0 ≤ L) (hν : euclideanNorm ν = 1)
+    (hcork : ∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U)
+    (hpath : ∀ x ∈ U, (2 * L + 2) * euclideanNorm x < δ →
+        (∀ s : ℝ, 0 < s → s ≤ (2 * L + 1) * euclideanNorm x → s • ν ∈ U) ∧
+        (∀ μ : ℝ, 0 ≤ μ → μ ≤ 1 → ((2 * L + 1) * euclideanNorm x) • ν + μ • x ∈ U) ∧
+        (∀ s : ℝ, 0 ≤ s → s ≤ (2 * L + 1) * euclideanNorm x → x + s • ν ∈ U))
+    (hg : ContDiff ℝ 1 g)
+    (hS' : ∀ y ∈ closure (ball (0 : Vec d) R ∩ U), euclideanNorm (gradient g y) ≤ S)
+    (h0c : (0 : Vec d) ∈ closure (ball (0 : Vec d) R ∩ U))
+    (hu : MemLp u 2 (volume.restrict (ball 0 R ∩ U)))
+    (hyp : ∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
+        H1 (ball 0 (r / 2) ∩ U) w W ∧
+        HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+        VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
+          (fun x => W x - gradient g x) ∧
+        scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x) ≤
+          K * (ε / r) ^ α * (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) + r * S))
+    (hH : holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) ≤ ENNReal.ofReal H)
+    (hS0 : 0 ≤ S) (hH0 : 0 ≤ H) (hγ0 : 0 < γ)
+    (hθ0 : 0 < θ) (hθ8 : θ ≤ 1 / 8) (hτ : τ = θ / 2)
+    (hc₀ : c₀ = (2 * (L + 2)) ^ d) (ha₂ : a₂ = Real.sqrt (2 ^ d * c₀))
+    (ha₁ : a₁ = Real.sqrt ((1 / θ) ^ d * c₀)) (ha₃ : a₃ = Real.sqrt ((2 / θ) ^ d * c₀))
+    (hP : P = C₂ * θ ^ (-(d : ℝ) / 2)) (hB₁ : B₁ = a₁ + C₂ * θ ^ 2 + P)
+    (hκs : κs = 1 / (8 * (L + 2)) * Real.sqrt ((1 / (8 * (L + 2))) ^ d))
+    (hκ : κ = (1 + 2 * a₃ / θ) / κs) (hcontr : 4 * C₂ * θ * a₂ ≤ 1)
+    (hρsδ : ρs ≤ δ / (2 * L + 2)) (hrtρs : rt ≤ ρs) (hrtR4 : rt ≤ R / (2 * L + 4))
+    (hrt1 : rt ≤ 1) (hR : 0 < R) (hρ0 : 0 < ρ) (hρX : X * ε ≤ ρ) (hρrt : ρ ≤ rt) (hσ : 0 < σ)
+    (q : Vec d) :
+    ∃ q' : Vec d,
+      scalarRms volume (ball 0 (τ * ρ) ∩ U) (fun x => u x - (g 0 + dot q' x)) / (τ * ρ) ≤
+        scalarRms volume (ball 0 ρ ∩ U) (fun x => u x - (g 0 + dot q x)) / ρ / 2 +
+        2 / θ * (B₁ * (K * (ε / ρ) ^ α) + P * a₂ * ρ ^ (γ : ℝ)) *
+          (scalarRms volume (ball 0 ρ ∩ U) (fun x => u x - g 0) / ρ) +
+        2 / θ * (B₁ * (K * (ε / ρ) ^ α) * S + P * ρ ^ (γ : ℝ) * ((4 * L + 3) * S + H) / 2) +
+        σ ∧
+      euclideanNorm (q' - q) ≤ κ *
+        (scalarRms volume (ball 0 (τ * ρ) ∩ U) (fun x => u x - (g 0 + dot q' x)) / (τ * ρ) +
+          scalarRms volume (ball 0 ρ ∩ U) (fun x => u x - (g 0 + dot q x)) / ρ) := by
+  have hγr0 : 0 < (γ : ℝ) := by exact_mod_cast hγ0
+  have hR4 : R / (2 * L + 4) ≤ R / 4 :=
+    div_le_div_of_nonneg_left hR.le (by norm_num) (by linarith)
+  have hρR2 : ρ ≤ R / 2 := by linarith
+  obtain ⟨w, W, hw1, hw2, hw3, hw4⟩ := hyp ρ hρX hρR2
+  have hρ2 : 0 < ρ / 2 := by positivity
+  have h29' := h29 A hsym hA (ρ / 2) hρ2 g hg w W hw1 hw2 hw3 θ hθ0 hθ8
+  have hhold : holderSeminorm (γ : ℝ) (ball 0 (ρ / 2) ∩ U) (gradient g) ≤ ENNReal.ofReal H :=
+    (holderSeminorm_mono (inter_subset_inter_left _
+      (ball_zero_subset_ball_zero (by linarith : ρ / 2 ≤ R))) _).trans hH
+  have hflat := fun q => flat_of_lemma_3_29 h29' hC₂ hθ0 hρ2.le hhold hH0 q
+  have hρδ : (2 * L + 2) * (ρ / 2) ≤ δ := by
+    have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * L + 2)).1 hρsδ
+    have h2 : (2 * L + 2) * (ρ / 2) ≤ (2 * L + 2) * ρs :=
+      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+    linarith
+  have hρR : (2 * L + 2) * (ρ / 2) < R := by
+    have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * L + 4)).1 hrtR4
+    have h2 : (2 * L + 2) * (ρ / 2) ≤ (2 * L + 2) * rt :=
+      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+    linarith
+  have hσj : 0 < σ * (τ * ρ) := by rw [hτ]; positivity
+  have e2 : 2 * (ρ / 2) = ρ := by ring
+  have he : scalarRms volume (ball 0 (ρ / 2) ∩ U) (fun x => u x - w x) ≤
+      K * (ε / ρ) ^ α * (scalarRms volume (ball 0 (2 * (ρ / 2)) ∩ U) (fun x => u x - g 0) +
+        2 * (ρ / 2) * S) := by
+    rw [e2]
+    exact hw4
+  obtain ⟨q', hq1, hq2⟩ := step_normalized hUo hL hν hcork hpath hg hS' h0c hθ0 hθ8 hρ2
+    hρδ hρR (by linarith) (by linarith) hu hw1.1 hflat hC₂ hγr0 hσj hS0 hH0
+    hc₀ ha₂ ha₁ ha₃ hP hB₁ hκs hκ hcontr he q
+  have eθ : θ * (ρ / 2) = τ * ρ := by rw [hτ]; ring
+  rw [e2, eθ] at hq1 hq2
+  have eσ : σ * (τ * ρ) / (τ * ρ) = σ := mul_div_cancel_right₀ _ (by rw [hτ]; positivity)
+  rw [eσ] at hq1
+  exact ⟨q', hq1, hq2⟩
+
+/-- **The sum of the coefficients `a_j`** of the iteration is at most `η₀` (the choice of `λ` for
+the sum of `K (ε/r_j)^α`, and of `ρ_s` for the sum of `r_j^γ`; step of the proof of `iteration`). -/
+private theorem sum_aa_le {kk rr : ℕ → ℝ} {J : ℕ} {θ B₁ P a₂ η₀ η₂ ν₁ rt γ : ℝ}
+    (hθ0 : 0 < θ) (hP0 : 0 ≤ P) (ha₂0 : 0 ≤ a₂) (hν0 : 0 < 1 - ν₁) (hη₀0 : 0 < η₀)
+    (hη₂ : η₂ = η₀ / 2 * (1 - ν₁) / (2 / θ * P * a₂ + 1))
+    (hsk : 2 / θ * B₁ * ∑ j ∈ Finset.range J, kk j ≤ η₀ / 2)
+    (hsg : ∑ j ∈ Finset.range J, rr j ^ γ ≤ rt ^ γ / (1 - ν₁)) (hrtγ : rt ^ γ ≤ η₂) :
+    ∑ j ∈ Finset.range J, (2 / θ * B₁ * kk j + 2 / θ * P * a₂ * rr j ^ γ) ≤ η₀ := by
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+  have h1 : 2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γ ≤ η₀ / 2 := by
+    have hx : 0 ≤ 2 / θ * P * a₂ := by positivity
+    calc 2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γ
+        ≤ 2 / θ * P * a₂ * (rt ^ γ / (1 - ν₁)) := mul_le_mul_of_nonneg_left hsg hx
+      _ ≤ 2 / θ * P * a₂ * (η₂ / (1 - ν₁)) := by gcongr
+      _ = η₀ / 2 * (2 / θ * P * a₂ / (2 / θ * P * a₂ + 1)) := by
+          rw [hη₂]
+          field_simp
+      _ ≤ η₀ / 2 * 1 := by
+          gcongr
+          rw [div_le_one (by positivity)]
+          linarith
+      _ = η₀ / 2 := mul_one _
+  linarith
+
 /-- **The iteration of the proof of Lemma 3.32** (AKM 7741-7779) along the radii `τ^j r_t`, from
 the top radius `r_t` down to `r ≥ εX`: the recursion of `step_normalized`, the sums `sum_kk_le` and
 `sum_bb_le`, and `discrete_iteration`, with the comparison `hbot` at a radius `t ∈ [r, m r]`. -/
@@ -1134,12 +1301,9 @@ theorem iteration {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d} {Λ α K C₂ θ �
   set N : ℝ → ℝ := fun t => scalarRms volume (ball (0 : Vec d) t ∩ U) (fun x => u x - g 0)
     with hN
   have hN0 : ∀ t, 0 ≤ N t := fun t => scalarRms_nonneg _ _
-  have hη₀0 : 0 < η₀ := by rw [hη₀]; positivity
   have hΦ2 : 2 ≤ Φ := by rw [hΦ]; linarith
   have hTbotp : 0 < Tbot := by linarith
   have hR : 0 < R := lt_of_lt_of_le hrt0 hrtR
-  have hR4 : R / (2 * L + 4) ≤ R / 4 :=
-    div_le_div_of_nonneg_left hR.le (by norm_num) (by linarith)
   -- the iteration along the radii `τ^j rt`
   set rr : ℕ → ℝ := fun j => τ ^ j * rt with hrr
   have hrr0 : ∀ j, 0 < rr j := fun j => by simp only [hrr]; positivity
@@ -1148,44 +1312,9 @@ theorem iteration {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d} {Λ α K C₂ θ �
     simp only [hrr]
     have : τ ^ j ≤ 1 := pow_le_one₀ hτ0.le hτ1.le
     exact mul_le_of_le_one_left hrt0.le this
-  have hrr_anti : ∀ i j, i ≤ j → rr j ≤ rr i := fun i j hij => by
-    simp only [hrr]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hτ0.le hτ1.le hij) hrt0.le
-  have hlεX : 0 < lam * ε * X := by positivity
-  have hex : ∀ t : ℝ, 0 < t → ∃ n, rr (n + 1) < t := by
-    intro t ht
-    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (div_pos ht hrt0) hτ1
-    refine ⟨n, lt_of_le_of_lt (hrr_anti n (n + 1) (Nat.le_succ n)) ?_⟩
-    simp only [hrr]
-    rwa [lt_div_iff₀ hrt0] at hn
-  classical
-  obtain ⟨J, hJ1, hJ2⟩ : ∃ J : ℕ, rr (J + 1) < lam * ε * X ∧ ∀ j ≤ J, lam * ε * X ≤ rr j := by
-    refine ⟨Nat.find (hex _ hlεX), Nat.find_spec (hex _ hlεX), fun j hj => ?_⟩
-    rcases j with _ | i
-    · simp only [hrr, pow_zero, one_mul]
-      exact hlarge
-    · exact not_lt.1 (Nat.find_min (hex _ hlεX) (show i < Nat.find (hex _ hlεX) by omega))
-  -- the radius `t ∈ {τ^j rt : j ≤ J}` with `r ≤ t ≤ m r`
-  obtain ⟨jr, hjrJ, hjr1, hjr2⟩ : ∃ j, j ≤ J ∧ r ≤ rr j ∧ rr j ≤ m * r := by
-    obtain ⟨j₀, hj₀1, hj₀2⟩ : ∃ j₀, rr (j₀ + 1) < r ∧ r ≤ rr j₀ := by
-      refine ⟨Nat.find (hex r hr0), Nat.find_spec (hex r hr0), ?_⟩
-      rcases hk : Nat.find (hex r hr0) with _ | i
-      · simp only [hrr, pow_zero, one_mul]
-        exact hrrt.le
-      · exact not_lt.1 (Nat.find_min (hex r hr0) (show i < Nat.find (hex r hr0) by omega))
-    have hmτ : ∀ j, rr (j + 1) < lam * r → rr j ≤ m * r := fun j hj => by
-      rw [hrr_succ'] at hj
-      rw [hm, div_mul_eq_mul_div, le_div_iff₀ hτ0]
-      linarith
-    rcases le_or_gt j₀ J with hj | hj
-    · refine ⟨j₀, hj, hj₀2, hmτ j₀ ?_⟩
-      have : r ≤ lam * r := le_mul_of_one_le_left hr0.le hlam1
-      linarith
-    · refine ⟨J, le_rfl, hj₀2.trans (hrr_anti J j₀ hj.le), hmτ J ?_⟩
-      have : lam * ε * X ≤ lam * r := by
-        rw [mul_assoc]
-        exact mul_le_mul_of_nonneg_left hr1 (by linarith)
-      linarith
+  -- the last radius `J` and the radius `t ∈ {τ^j rt : j ≤ J}` with `r ≤ t ≤ m r`
+  obtain ⟨J, jr, hJ2, hjrJ, hjr1, hjr2⟩ := exists_last_radius (rr := rr) (fun _ => rfl) hτ0 hτ1
+    hrt0 (by positivity) hlarge hr0 hrrt hr1 hlam1 hm
   -- the quantities of the iteration
   set Fq : ℕ → Vec d → ℝ := fun j q =>
     scalarRms volume (ball (0 : Vec d) (rr j) ∩ U) (fun x => u x - (g 0 + dot q x)) / rr j
@@ -1206,26 +1335,8 @@ theorem iteration {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d} {Λ α K C₂ θ �
   have hrtγ : rt ^ γr ≤ η₂ := (Real.rpow_le_rpow hrt0.le hrtρs hγr0.le).trans hρsγ
   have hrtγ1 : rt ^ γr ≤ 1 := Real.rpow_le_one hrt0.le hrt1 hγr0.le
   have hrtγR : rt ^ γr ≤ R ^ γr := Real.rpow_le_rpow hrt0.le hrtR hγr0.le
-  have hAsum : ∑ j ∈ Finset.range J, aa j ≤ η₀ := by
-    have e : ∑ j ∈ Finset.range J, aa j = 2 / θ * B₁ * ∑ j ∈ Finset.range J, kk j +
-        2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γr := by
-      simp only [haa]
-      rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
-    rw [e]
-    have h1 : 2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γr ≤ η₀ / 2 := by
-      have hx : 0 ≤ 2 / θ * P * a₂ := by positivity
-      calc 2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γr
-          ≤ 2 / θ * P * a₂ * (rt ^ γr / (1 - ν₁)) := mul_le_mul_of_nonneg_left hsg hx
-        _ ≤ 2 / θ * P * a₂ * (η₂ / (1 - ν₁)) := by gcongr
-        _ = η₀ / 2 * (2 / θ * P * a₂ / (2 / θ * P * a₂ + 1)) := by
-            rw [hη₂]
-            field_simp
-        _ ≤ η₀ / 2 * 1 := by
-            gcongr
-            rw [div_le_one (by positivity)]
-            linarith
-        _ = η₀ / 2 := mul_one _
-    linarith
+  have hAsum : ∑ j ∈ Finset.range J, aa j ≤ η₀ :=
+    sum_aa_le hθ0 hP0 ha₂0 hν0 (by rw [hη₀]; positivity) hη₂ hsk hsg hrtγ
   have hsmall : 2 * (1 + 2 * κ) * η₀ ≤ 1 / 2 := by
     have h1 : 0 < 4 * (1 + 2 * κ) := by linarith
     have e : 2 * (1 + 2 * κ) * η₀ = 1 / 2 := by
@@ -1253,56 +1364,17 @@ theorem iteration {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d} {Λ α K C₂ θ �
       by_cases hj : j < J
       swap
       · exact ⟨q, fun h => absurd h hj⟩
-      have hrj0 : 0 < rr j := hrr0 j
       have hrjX : X * ε ≤ rr j := by
         have := hJ2 j hj.le
         have h2 := mul_le_mul_of_nonneg_right hlam1 hεX.le
         linarith
-      have hrjrt := hrr_le j
-      have hrjR : rr j ≤ R / 2 := by linarith
-      obtain ⟨w, W, hw1, hw2, hw3, hw4⟩ := hyp (rr j) hrjX hrjR
-      have hρ0 : 0 < rr j / 2 := by positivity
-      have h29' := h29 A hsym hA (rr j / 2) hρ0 g hg w W hw1 hw2 hw3 θ hθ0 hθ8
-      have hhold : holderSeminorm γr (ball 0 (rr j / 2) ∩ U) (gradient g) ≤ ENNReal.ofReal H :=
-        (holderSeminorm_mono (inter_subset_inter_left _
-          (ball_zero_subset_ball_zero (by linarith : rr j / 2 ≤ R))) _).trans hH
-      have hflat := fun q => flat_of_lemma_3_29 h29' hC₂ hθ0 hρ0.le hhold hH0 q
-      have hρδ : (2 * L + 2) * (rr j / 2) ≤ δ := by
-        have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * L + 2)).1 hρsδ
-        have h2 : (2 * L + 2) * (rr j / 2) ≤ (2 * L + 2) * ρs :=
-          mul_le_mul_of_nonneg_left (by linarith [hrr0 j]) (by linarith)
-        linarith
-      have hρR : (2 * L + 2) * (rr j / 2) < R := by
-        have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * L + 4)).1 hrtR4
-        have h2 : (2 * L + 2) * (rr j / 2) ≤ (2 * L + 2) * rt :=
-          mul_le_mul_of_nonneg_left (by linarith [hrr0 j]) (by linarith)
-        linarith
-      have hσj : 0 < σ * (1 / 2) ^ (j + 1) * rr (j + 1) := by
-        have := hrr0 (j + 1)
-        positivity
-      have e2 : 2 * (rr j / 2) = rr j := by ring
-      have he : scalarRms volume (ball 0 (rr j / 2) ∩ U) (fun x => u x - w x) ≤
-          kk j * (N (2 * (rr j / 2)) + 2 * (rr j / 2) * S) := by
-        rw [e2]
-        exact hw4
-      obtain ⟨q', hq1, hq2⟩ := step_normalized hUo hL hν hcork hpath hg hS' h0c hθ0 hθ8 hρ0
-        hρδ hρR (by linarith) (by linarith) hu hw1.1 hflat hC₂ hγr0 hσj hS0 hH0
-        hc₀ ha₂ ha₁ ha₃ hP hB₁ hκs hκ hcontr he q
-      have eθ : θ * (rr j / 2) = rr (j + 1) := by rw [hrr_succ', hτ]; ring
-      rw [e2, eθ] at hq1 hq2
-      have eσ : σ * (1 / 2) ^ (j + 1) * rr (j + 1) / rr (j + 1) = σ * (1 / 2) ^ (j + 1) :=
-        mul_div_cancel_right₀ _ (hrr0 (j + 1)).ne'
-      rw [eσ] at hq1
-      refine ⟨q', fun _ => ⟨?_, hq2⟩⟩
-      have e3 : Fq j q / 2 + aa j * Dj j + bb j =
-          scalarRms volume (ball 0 (rr j) ∩ U) (fun x => u x - (g 0 + dot q x)) / rr j / 2 +
-          2 / θ * (B₁ * kk j + P * a₂ * rr j ^ γr) * (N (rr j) / rr j) +
-          2 / θ * (B₁ * kk j * S + P * rr j ^ γr * ((4 * L + 3) * S + H) / 2) +
-          σ * (1 / 2) ^ (j + 1) := by
-        simp only [hFq, haa, hDj, hbb]
-        ring
-      rw [e3]
-      exact hq1
+      obtain ⟨q', hq1, hq2⟩ := iteration_step h29 hC₂ hsym hA hUo hL hν hcork hpath hg hS' h0c
+        hu hyp hH hS0 hH0 hγ0 hθ0 hθ8 hτ hc₀ ha₂ ha₁ ha₃ hP hB₁ hκs hκ hcontr hρsδ hrtρs hrtR4
+        hrt1 hR (hrr0 j) hrjX (hrr_le j) (by positivity : 0 < σ * (1 / 2 : ℝ) ^ (j + 1)) q
+      rw [← hrr_succ'] at hq1 hq2
+      refine ⟨q', fun _ => ⟨le_of_le_of_eq hq1 ?_, hq2⟩⟩
+      simp only [hFq, haa, hDj, hbb, hkk, hN]
+      ring
     choose stp hstp using hstep
     obtain ⟨qs, hqs0, hqss⟩ : ∃ qs : ℕ → Vec d, qs 0 = 0 ∧ ∀ j, qs (j + 1) = stp j (qs j) :=
       ⟨fun j => Nat.rec (0 : Vec d) (fun j q => stp j q) j, rfl, fun j => rfl⟩
@@ -1357,6 +1429,139 @@ theorem iteration {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d} {Λ α K C₂ θ �
     linarith
   exact hfin
 
+/-- **The choice of `θ`** in the proof of Lemma 3.32: `θ ≤ 1/8` small enough for the contraction
+`4 C θ a ≤ 1` (step of the proof of `lemma_3_32_real`). -/
+private theorem exists_theta {C a : ℝ} (hC : 0 ≤ C) (ha : 0 ≤ a) :
+    ∃ θ : ℝ, 0 < θ ∧ θ ≤ 1 / 8 ∧ 4 * C * θ * a ≤ 1 := by
+  refine ⟨min (1 / 8) (1 / (4 * C * a + 1)), lt_min (by norm_num) (by positivity),
+    min_le_left _ _, ?_⟩
+  have h1 : min (1 / 8) (1 / (4 * C * a + 1)) ≤ 1 / (4 * C * a + 1) := min_le_right _ _
+  have h2 : 0 ≤ 4 * C * a := by positivity
+  have h3 : 0 < min (1 / 8 : ℝ) (1 / (4 * C * a + 1)) := lt_min (by norm_num) (by positivity)
+  rw [le_div_iff₀ (by positivity)] at h1
+  nlinarith
+
+/-- **The choice of `λ`** in the proof of Lemma 3.32: `λ ≥ 1` with `λ^{-α} ≤ η` (step of the proof
+of `lemma_3_32_real`). -/
+private theorem exists_lam {α η : ℝ} (hα0 : 0 < α) (hη : 0 < η) :
+    ∃ lam : ℝ, 1 ≤ lam ∧ lam ^ (-α) ≤ η := by
+  refine ⟨max 1 (η ^ (-(1 / α))), le_max_left _ _, ?_⟩
+  have h1 : η ^ (-(1 / α)) ≤ max 1 (η ^ (-(1 / α))) := le_max_right _ _
+  have h2 : 0 < η ^ (-(1 / α)) := Real.rpow_pos_of_pos hη _
+  calc max 1 (η ^ (-(1 / α))) ^ (-α) ≤ (η ^ (-(1 / α))) ^ (-α) :=
+        Real.rpow_le_rpow_of_nonpos h2 h1 (by linarith)
+    _ = η := by
+        rw [← Real.rpow_mul hη.le, show -(1 / α) * -α = 1 by field_simp, Real.rpow_one]
+
+/-- **The choice of `ρ_s`** in the proof of Lemma 3.32: `ρ_s ≤ min(a, 1)` with `ρ_s^γ ≤ η` (step of
+the proof of `lemma_3_32_real`). -/
+private theorem exists_rho_s {a η γ : ℝ} (ha : 0 < a) (hη : 0 < η) (hγ : 0 < γ) :
+    ∃ ρs : ℝ, 0 < ρs ∧ ρs ≤ 1 ∧ ρs ≤ a ∧ ρs ^ γ ≤ η := by
+  have h0 : 0 < min (min a 1) (η ^ (1 / γ)) :=
+    lt_min (lt_min ha one_pos) (Real.rpow_pos_of_pos hη _)
+  refine ⟨_, h0, (min_le_left _ _).trans (min_le_right _ _),
+    (min_le_left _ _).trans (min_le_left _ _), ?_⟩
+  refine (Real.rpow_le_rpow h0.le (min_le_right _ _) hγ.le).trans (le_of_eq ?_)
+  rw [← Real.rpow_mul hη.le, one_div_mul_cancel hγ.ne', Real.rpow_one]
+
+/-- **Comparison of normalized norms on two radii** `s ≤ r ≤ t` with `t/s ≤ M`:
+`‖f‖_{L̲²(B_r ∩ U)}/r ≤ M (M^d c₀)^{1/2} ‖f‖_{L̲²(B_t ∩ U)}/t` (the volume ratio
+`scalarRms_ratio_le`; step of the proof of `lemma_3_32_real`). -/
+private theorem div_le_mul_div {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d} (hL : 0 ≤ L)
+    (hcork : ∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U)
+    {s r t M c₀ : ℝ} {f : Vec d → ℝ} (hs : 0 < s) (hsδ : s ≤ δ) (hsr : s ≤ r) (hrt : r ≤ t)
+    (hc₀ : c₀ = (2 * (L + 2)) ^ d) (hM : t / s ≤ M)
+    (hf : MemLp f 2 (volume.restrict (ball (0 : Vec d) t ∩ U))) :
+    scalarRms volume (ball (0 : Vec d) r ∩ U) f / r ≤
+      M * Real.sqrt (M ^ d * c₀) * (scalarRms volume (ball (0 : Vec d) t ∩ U) f / t) := by
+  have ht : 0 < t := by linarith
+  have h1 := scalarRms_ratio_le hL hcork hs hsδ hsr hrt hf
+  rw [← hc₀] at h1
+  have h2 : scalarRms volume (ball (0 : Vec d) r ∩ U) f / r ≤
+      scalarRms volume (ball (0 : Vec d) r ∩ U) f / s :=
+    div_le_div_of_nonneg_left (scalarRms_nonneg _ _) hs hsr
+  have h3 : scalarRms volume (ball (0 : Vec d) r ∩ U) f / s ≤
+      (t / s) * Real.sqrt ((t / s) ^ d * c₀) *
+        (scalarRms volume (ball (0 : Vec d) t ∩ U) f / t) := by
+    rw [div_le_iff₀ hs]
+    have e : (t / s) * Real.sqrt ((t / s) ^ d * c₀) *
+        (scalarRms volume (ball (0 : Vec d) t ∩ U) f / t) * s =
+        Real.sqrt ((t / s) ^ d * c₀) * scalarRms volume (ball (0 : Vec d) t ∩ U) f := by
+      field_simp
+    rw [e]
+    exact h1
+  have h4 := mul_sqrt_pow_le (d := d) (div_nonneg ht.le hs.le) hM
+    (show (0 : ℝ) ≤ c₀ by rw [hc₀]; exact pow_nonneg (by linarith) _)
+  exact h2.trans (h3.trans (mul_le_mul_of_nonneg_right h4
+    (div_nonneg (scalarRms_nonneg _ _) ht.le)))
+
+/-- **The constant `C` of Lemma 3.32 at the end of the iteration**:
+`T_bot Φ (2 D₀ + 2((1 + c_S) S + c_H Y)) ≤ C n + C S + C Y` when `D₀ ≤ T_top n` (step of the
+proof of `lemma_3_32_real`). -/
+private theorem final_combine {Tbot Φ Ttop c_S c_H Cf n nrt S Y : ℝ}
+    (hCf : Cf = Ttop + Tbot * Φ * 2 * Ttop + Tbot * Φ * 2 * (1 + c_S + c_H))
+    (hTΦ : 0 ≤ Tbot * Φ * 2) (hTtop0 : 0 ≤ Ttop) (hc_S0 : 0 ≤ c_S) (hc_H0 : 0 ≤ c_H)
+    (hn : 0 ≤ n) (hS0 : 0 ≤ S) (hY : 0 ≤ Y) (hD₀ : nrt ≤ Ttop * n) :
+    Tbot * (Φ * (2 * nrt + 2 * ((1 + c_S) * S + c_H * Y))) ≤ Cf * n + Cf * S + Cf * Y := by
+  have hCfa : 0 ≤ Tbot * Φ * 2 * Ttop := mul_nonneg hTΦ hTtop0
+  have hCfb : 0 ≤ Tbot * Φ * 2 * (1 + c_S + c_H) := mul_nonneg hTΦ (by linarith)
+  have h1 : Tbot * (Φ * (2 * nrt)) ≤ Tbot * Φ * 2 * Ttop * n := by
+    have := mul_le_mul_of_nonneg_left hD₀ hTΦ
+    have e1 : Tbot * (Φ * (2 * nrt)) = Tbot * Φ * 2 * nrt := by ring
+    have e2 : Tbot * Φ * 2 * Ttop * n = Tbot * Φ * 2 * (Ttop * n) := by ring
+    rw [e1, e2]
+    exact this
+  have h2 : Tbot * Φ * 2 * Ttop ≤ Cf := by rw [hCf]; linarith
+  have h3 : Tbot * Φ * 2 * (1 + c_S) ≤ Cf := by
+    have : 0 ≤ Tbot * Φ * 2 * c_H := mul_nonneg hTΦ hc_H0
+    rw [hCf]
+    linarith
+  have h4 : Tbot * Φ * 2 * c_H ≤ Cf := by
+    have : 0 ≤ Tbot * Φ * 2 * (1 + c_S) := mul_nonneg hTΦ (by linarith)
+    rw [hCf]
+    linarith
+  have h5 := mul_le_mul_of_nonneg_right h2 hn
+  have h6 := mul_le_mul_of_nonneg_right h3 hS0
+  have h7 := mul_le_mul_of_nonneg_right h4 hY
+  have e : Tbot * (Φ * (2 * nrt + 2 * ((1 + c_S) * S + c_H * Y))) =
+      Tbot * (Φ * (2 * nrt)) + Tbot * Φ * 2 * (1 + c_S) * S + Tbot * Φ * 2 * c_H * Y := by ring
+  rw [e]
+  linarith
+
+/-- **The constant `C` of Lemma 3.32 without iteration**: `T_bot D₀ ≤ C n + C S + C Y` when
+`D₀ ≤ T_top n` (step of the proof of `lemma_3_32_real`). -/
+private theorem bot_combine {Tbot Φ Ttop c_S c_H Cf n nrt S Y : ℝ}
+    (hCf : Cf = Ttop + Tbot * Φ * 2 * Ttop + Tbot * Φ * 2 * (1 + c_S + c_H))
+    (hTbot0 : 0 ≤ Tbot) (hΦ2 : 2 ≤ Φ) (hTtop0 : 0 ≤ Ttop) (hc_S0 : 0 ≤ c_S) (hc_H0 : 0 ≤ c_H)
+    (hn : 0 ≤ n) (hS0 : 0 ≤ S) (hY : 0 ≤ Y) (hD₀ : nrt ≤ Ttop * n) :
+    Tbot * nrt ≤ Cf * n + Cf * S + Cf * Y := by
+  have hTΦ : 0 ≤ Tbot * Φ * 2 := by positivity
+  have hCfb : 0 ≤ Tbot * Φ * 2 * (1 + c_S + c_H) := mul_nonneg hTΦ (by linarith)
+  have hCf0 : 0 ≤ Cf := by rw [hCf]; have := mul_nonneg hTΦ hTtop0; linarith
+  have h2 : Tbot * nrt ≤ Tbot * (Ttop * n) := mul_le_mul_of_nonneg_left hD₀ hTbot0
+  have h3 : Tbot * Ttop ≤ Cf := by
+    have : Tbot * Ttop ≤ Tbot * Φ * 2 * Ttop := by
+      have : 0 ≤ Tbot * Ttop := mul_nonneg hTbot0 hTtop0
+      have e : Tbot * Φ * 2 * Ttop = (Tbot * Ttop) * (Φ * 2) := by ring
+      rw [e]
+      exact le_mul_of_one_le_right this (by linarith)
+    rw [hCf]
+    linarith
+  have := mul_le_mul_of_nonneg_right h3 hn
+  have : 0 ≤ Cf * S := by positivity
+  have : 0 ≤ Cf * Y := by positivity
+  have e : Tbot * (Ttop * n) = Tbot * Ttop * n := by ring
+  linarith
+
+/-- `1 ≤ m (m^d c)^{1/2}` for `m, c ≥ 1` (the constants `T_top`, `T_bot` of `lemma_3_32_real`). -/
+private theorem one_le_mul_sqrt {m c : ℝ} (hm : 1 ≤ m) (hc : 1 ≤ c) :
+    1 ≤ m * Real.sqrt (m ^ d * c) := by
+  have h1 : 1 ≤ m ^ d * c := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hm) hc
+  have h2 : 1 ≤ Real.sqrt (m ^ d * c) := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_le_sqrt h1
+  exact one_le_mul_of_one_le_of_one_le hm h2
+
 /-- **Lemma 3.32 for radii up to `R₀`, in real numbers** (the `g`-seminorms bounded by `S` and `H`).
 There is `C`, depending on `α, K, U, d, Λ` (through Lemma 3.29) and `R₀`, such that (3.137)-(3.138)
 for every `r ∈ [Xε, R/2]`, `R ≤ R₀`, give
@@ -1391,14 +1596,7 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
   have hc₀0 : 0 < c₀ := by rw [hc₀]; positivity
   obtain ⟨a₂, ha₂⟩ : ∃ c : ℝ, c = Real.sqrt (2 ^ d * c₀) := ⟨_, rfl⟩
   have ha₂0 : 0 ≤ a₂ := by rw [ha₂]; exact Real.sqrt_nonneg _
-  obtain ⟨θ, hθ⟩ : ∃ c : ℝ, c = min (1 / 8) (1 / (4 * C₂ * a₂ + 1)) := ⟨_, rfl⟩
-  have hθ0 : 0 < θ := by rw [hθ]; exact lt_min (by norm_num) (by positivity)
-  have hθ8 : θ ≤ 1 / 8 := by rw [hθ]; exact min_le_left _ _
-  have hcontr : 4 * C₂ * θ * a₂ ≤ 1 := by
-    have h1 : θ ≤ 1 / (4 * C₂ * a₂ + 1) := by rw [hθ]; exact min_le_right _ _
-    have h2 : 0 ≤ 4 * C₂ * a₂ := by positivity
-    rw [le_div_iff₀ (by positivity)] at h1
-    nlinarith
+  obtain ⟨θ, hθ0, hθ8, hcontr⟩ := exists_theta hC₂ ha₂0
   obtain ⟨τ, hτ⟩ : ∃ c : ℝ, c = θ / 2 := ⟨_, rfl⟩
   have hτ0 : 0 < τ := by rw [hτ]; positivity
   have hτ1 : τ < 1 := by rw [hτ]; linarith
@@ -1436,15 +1634,7 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
     have : 0 < μ - 1 := by linarith
     rw [hη₁]
     positivity
-  obtain ⟨lam, hlamdef⟩ : ∃ c : ℝ, c = max 1 (η₁ ^ (-(1 / α))) := ⟨_, rfl⟩
-  have hlam1 : 1 ≤ lam := by rw [hlamdef]; exact le_max_left _ _
-  have hlam : lam ^ (-α) ≤ η₁ := by
-    have h1 : η₁ ^ (-(1 / α)) ≤ lam := by rw [hlamdef]; exact le_max_right _ _
-    have h2 : 0 < η₁ ^ (-(1 / α)) := Real.rpow_pos_of_pos hη₁0 _
-    calc lam ^ (-α) ≤ (η₁ ^ (-(1 / α))) ^ (-α) :=
-          Real.rpow_le_rpow_of_nonpos h2 h1 (by linarith)
-      _ = η₁ := by
-          rw [← Real.rpow_mul hη₁0.le, show -(1 / α) * -α = 1 by field_simp, Real.rpow_one]
+  obtain ⟨lam, hlam1, hlam⟩ := exists_lam hα0 hη₁0
   set γr : ℝ := (γ : ℝ) with hγr
   have hγr0 : 0 < γr := by exact_mod_cast hγ0
   obtain ⟨ν₁, hν₁⟩ : ∃ c : ℝ, c = τ ^ γr := ⟨_, rfl⟩
@@ -1453,16 +1643,8 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
   have hν0 : 0 < 1 - ν₁ := by linarith
   obtain ⟨η₂, hη₂⟩ : ∃ c : ℝ, c = η₀ / 2 * (1 - ν₁) / (2 / θ * P * a₂ + 1) := ⟨_, rfl⟩
   have hη₂0 : 0 < η₂ := by rw [hη₂]; positivity
-  obtain ⟨ρs, hρs⟩ : ∃ c : ℝ, c = min (min (δ / (2 * L + 2)) 1) (η₂ ^ (1 / γr)) := ⟨_, rfl⟩
-  have hρs0 : 0 < ρs := by
-    rw [hρs]
-    exact lt_min (lt_min (by positivity) one_pos) (Real.rpow_pos_of_pos hη₂0 _)
-  have hρs1 : ρs ≤ 1 := by rw [hρs]; exact (min_le_left _ _).trans (min_le_right _ _)
-  have hρsδ : ρs ≤ δ / (2 * L + 2) := by rw [hρs]; exact (min_le_left _ _).trans (min_le_left _ _)
-  have hρsγ : ρs ^ γr ≤ η₂ := by
-    have h1 : ρs ≤ η₂ ^ (1 / γr) := by rw [hρs]; exact min_le_right _ _
-    refine (Real.rpow_le_rpow hρs0.le h1 hγr0.le).trans (le_of_eq ?_)
-    rw [← Real.rpow_mul hη₂0.le, one_div_mul_cancel hγr0.ne', Real.rpow_one]
+  obtain ⟨ρs, hρs0, hρs1, hρsδ, hρsγ⟩ :=
+    exists_rho_s (a := δ / (2 * L + 2)) (div_pos hδ (by linarith)) hη₂0 hγr0
   obtain ⟨m, hm⟩ : ∃ c : ℝ, c = lam / τ := ⟨_, rfl⟩
   have hm1 : 1 ≤ m := by
     rw [hm, le_div_iff₀ hτ0]
@@ -1477,18 +1659,9 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
   have hc_H0 : 0 ≤ c_H := by rw [hc_H]; positivity
   obtain ⟨Ttop, hTtop⟩ : ∃ c : ℝ, c = mt * Real.sqrt (mt ^ d * c₀) := ⟨_, rfl⟩
   obtain ⟨Tbot, hTbot⟩ : ∃ c : ℝ, c = m * Real.sqrt (m ^ d * c₀) := ⟨_, rfl⟩
-  have hTtop0 : 0 ≤ Ttop := by
-    have : 0 ≤ Real.sqrt (mt ^ d * c₀) := Real.sqrt_nonneg _
-    rw [hTtop]
-    exact mul_nonneg (by linarith) this
-  have hTbot1 : 1 ≤ Tbot := by
-    have h1 : 1 ≤ m ^ d * c₀ := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hm1)
-      (by rw [hc₀]; exact one_le_pow₀ (by linarith))
-    have h2 : 1 ≤ Real.sqrt (m ^ d * c₀) := by
-      rw [show (1 : ℝ) = Real.sqrt 1 by simp]
-      exact Real.sqrt_le_sqrt h1
-    rw [hTbot]
-    exact one_le_mul_of_one_le_of_one_le hm1 h2
+  have hc₀1 : 1 ≤ c₀ := by rw [hc₀]; exact one_le_pow₀ (by linarith)
+  have hTtop0 : 0 ≤ Ttop := hTtop ▸ zero_le_one.trans (one_le_mul_sqrt hmt1 hc₀1)
+  have hTbot1 : 1 ≤ Tbot := hTbot ▸ one_le_mul_sqrt hm1 hc₀1
   have hTbot0 : 0 ≤ Tbot := by linarith
   obtain ⟨Φ, hΦ⟩ : ∃ c : ℝ, c = 2 * (1 + 2 * κ) := ⟨_, rfl⟩
   have hΦ2 : 2 ≤ Φ := by rw [hΦ]; linarith
@@ -1537,25 +1710,9 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
     · rw [hrt, h, div_div_cancel₀ hR.ne', hmt]
       exact le_max_right _ _
   -- the bound above `rt`
-  have htop : ∀ t, rt ≤ t → t ≤ R → N t / t ≤ Ttop * (1 / R * N R) := by
-    intro t ht1 ht2
-    have ht0 : 0 < t := lt_of_lt_of_le hrt0 ht1
-    have h1 := scalarRms_ratio_le hL hcork hrt0 hrtδ ht1 ht2 (hmemN R le_rfl)
-    rw [← hc₀] at h1
-    have h2 : N t / t ≤ N t / rt := div_le_div_of_nonneg_left (hN0 t) hrt0 ht1
-    have h3 : N t / rt ≤ (R / rt) * Real.sqrt ((R / rt) ^ d * c₀) * (1 / R * N R) := by
-      rw [div_le_iff₀ hrt0]
-      have e : (R / rt) * Real.sqrt ((R / rt) ^ d * c₀) * (1 / R * N R) * rt =
-          Real.sqrt ((R / rt) ^ d * c₀) * N R := by
-        field_simp
-      rw [e]
-      exact h1
-    have h4 := mul_sqrt_pow_le (d := d) (div_nonneg hR.le hrt0.le) hRrt hc₀0.le
-    rw [← hTtop] at h4
-    have h5 : 0 ≤ 1 / R * N R := by have := hN0 R; positivity
-    calc N t / t ≤ N t / rt := h2
-      _ ≤ _ := h3
-      _ ≤ Ttop * (1 / R * N R) := mul_le_mul_of_nonneg_right h4 h5
+  have htop : ∀ t, rt ≤ t → t ≤ R → N t / t ≤ Ttop * (1 / R * N R) := fun t ht1 ht2 => by
+    rw [hTtop, one_div_mul_eq_div]
+    exact div_le_mul_div hL hcork hrt0 hrtδ ht1 ht2 hc₀ hRrt (hmemN R le_rfl)
   have hgoal_of : ∀ Y : ℝ, N r / r ≤ Y → Y ≤ Cf * (1 / R * N R) + Cf * S + Cf * (R ^ γr * H) →
       1 / r * N r ≤ Cf * (1 / R * N R) + Cf * S + Cf * (R ^ γr * H) := fun Y h1 h2 => by
     rw [one_div_mul_eq_div]
@@ -1571,24 +1728,11 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
     have : 0 ≤ Cf * (R ^ γr * H) := by positivity
     linarith
   -- `r < rt`: the comparison with a larger radius `t ≤ m r`
-  have hbot : ∀ t, r ≤ t → t ≤ m * r → t ≤ rt → N r / r ≤ Tbot * (N t / t) := by
-    intro t ht1 ht2 ht3
-    have ht0 : 0 < t := lt_of_lt_of_le hr0 ht1
-    have hrδ : r ≤ δ := by linarith
-    have h1 := scalarRms_ratio_le hL hcork hr0 hrδ le_rfl ht1 (hmemN t (ht3.trans hrtR))
-    rw [← hc₀] at h1
-    have h2 : N r / r ≤ (t / r) * Real.sqrt ((t / r) ^ d * c₀) * (N t / t) := by
-      rw [div_le_iff₀ hr0]
-      have e : (t / r) * Real.sqrt ((t / r) ^ d * c₀) * (N t / t) * r =
-          Real.sqrt ((t / r) ^ d * c₀) * N t := by
-        field_simp
-      rw [e]
-      exact h1
-    have h3 : t / r ≤ m := by rw [div_le_iff₀ hr0]; exact ht2
-    have h4 := mul_sqrt_pow_le (d := d) (div_nonneg ht0.le hr0.le) h3 hc₀0.le
-    rw [← hTbot] at h4
-    have h5 : 0 ≤ N t / t := div_nonneg (hN0 t) ht0.le
-    exact h2.trans (mul_le_mul_of_nonneg_right h4 h5)
+  have hbot : ∀ t, r ≤ t → t ≤ m * r → t ≤ rt → N r / r ≤ Tbot * (N t / t) :=
+    fun t ht1 ht2 ht3 => by
+      rw [hTbot]
+      exact div_le_mul_div hL hcork hr0 (by linarith) le_rfl ht1 hc₀
+        (by rw [div_le_iff₀ hr0]; exact ht2) (hmemN t (ht3.trans hrtR))
   have hD₀ : N rt / rt ≤ Ttop * (1 / R * N R) := htop rt le_rfl hrtR
   rcases lt_or_ge rt (lam * ε * X) with hsmall | hlarge
   · -- no iteration: `rt < λ ε X ≤ λ r`
@@ -1602,49 +1746,13 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
         exact mul_le_of_le_one_right (by linarith) hτ1.le
       linarith
     refine hgoal_of _ (hbot rt hrrt.le h1 le_rfl) ?_
-    have h2 : Tbot * (N rt / rt) ≤ Tbot * (Ttop * (1 / R * N R)) :=
-      mul_le_mul_of_nonneg_left hD₀ (by linarith)
-    have h3 : Tbot * Ttop ≤ Cf := by
-      have : Tbot * Ttop ≤ Tbot * Φ * 2 * Ttop := by
-        have : 0 ≤ Tbot * Ttop := mul_nonneg hTbot0 hTtop0
-        have e : Tbot * Φ * 2 * Ttop = (Tbot * Ttop) * (Φ * 2) := by ring
-        rw [e]
-        exact le_mul_of_one_le_right this (by linarith)
-      rw [hCf]
-      linarith
-    have := mul_le_mul_of_nonneg_right h3 hNR
-    have : 0 ≤ Cf * S := by positivity
-    have : 0 ≤ Cf * (R ^ γr * H) := by positivity
-    linarith
+    exact bot_combine hCf hTbot0 hΦ2 hTtop0 hc_S0 hc_H0 hNR hS0 (mul_nonneg hRγ hH0) hD₀
   have hfin := iteration (N := N) rfl (h29 := h29) hC₂ hsym hA hUo hL hν hcork hpath hg hS' h0c hu
     huV hyp hH hS0 hH0 hγ0 hX hε hεX hr0 hr1 hrrt hK0 hα0 hθ0 hθ8 hτ hτ0 hτ1 hc₀ ha₂ ha₁ ha₃ hP
     hP0 hB₁ hB₁0 ha₂0 hκs hκ hκ0 hcontr hη₀ hη₀1 hμ hμ1 hη₁ hlam hlam1 hν₁ hν0 hη₂ hρsγ hρsδ hm
     hc_S hc_H hΦ hTbot1 hrt0 hrtρs hrtR4 hrtR hrt1 hlarge hbot
   refine hgoal_of _ hfin ?_
-  have h1 : Tbot * (Φ * (2 * (N rt / rt))) ≤ Tbot * Φ * 2 * Ttop * (1 / R * N R) := by
-    have := mul_le_mul_of_nonneg_left hD₀ hTΦ
-    have e1 : Tbot * (Φ * (2 * (N rt / rt))) = Tbot * Φ * 2 * (N rt / rt) := by ring
-    have e2 : Tbot * Φ * 2 * Ttop * (1 / R * N R) = Tbot * Φ * 2 * (Ttop * (1 / R * N R)) := by
-      ring
-    rw [e1, e2]
-    exact this
-  have h2 : Tbot * Φ * 2 * Ttop ≤ Cf := by rw [hCf]; linarith
-  have h3 : Tbot * Φ * 2 * (1 + c_S) ≤ Cf := by
-    have : 0 ≤ Tbot * Φ * 2 * c_H := mul_nonneg hTΦ hc_H0
-    rw [hCf]
-    linarith
-  have h4 : Tbot * Φ * 2 * c_H ≤ Cf := by
-    have : 0 ≤ Tbot * Φ * 2 * (1 + c_S) := mul_nonneg hTΦ (by linarith)
-    rw [hCf]
-    linarith
-  have h5 := mul_le_mul_of_nonneg_right h2 hNR
-  have h6 := mul_le_mul_of_nonneg_right h3 hS0
-  have h7 := mul_le_mul_of_nonneg_right h4 (mul_nonneg hRγ hH0)
-  have e : Tbot * (Φ * (2 * (N rt / rt) + 2 * ((1 + c_S) * S + c_H * (R ^ γr * H)))) =
-      Tbot * (Φ * (2 * (N rt / rt))) + Tbot * Φ * 2 * (1 + c_S) * S +
-        Tbot * Φ * 2 * c_H * (R ^ γr * H) := by ring
-  rw [e]
-  linarith
+  exact final_combine hCf hTΦ hTtop0 hc_S0 hc_H0 hNR hS0 (mul_nonneg hRγ hH0) hD₀
 
 /-- **From the real form to the form (3.139)**: the `g`-seminorms in `ℝ≥0∞`; if they are finite,
 the real bound with `S = sup |∇g|` and `H = [∇g]_{C^{0,γ}}` gives (3.139) with `C + 1`. -/
