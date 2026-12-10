@@ -705,7 +705,6 @@ theorem exists_twoScale_estimate_of_meyers_class (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     hS2.trans (ENNReal.ofReal_le_ofReal hcX), hS3.trans (ENNReal.ofReal_le_ofReal hcX),
     hgεrms, hgrms'⟩
 
-set_option maxHeartbeats 400000 in
 /-- **The estimates of the proof of Theorem 1.17** in real form, from the Meyers estimate (1.62)
 and the multipliers on `U`: with
 `F_δ = ‖∇f‖_{L̲^{2+δ}(U)}` and `Y = F_δ (r^β + r^{-2-d/2} E'(ε)^{1/2})`, the three terms of (1.59)
@@ -1038,7 +1037,6 @@ theorem theorem_1_17_of_estimates_class (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {S : Set
             (sq_nonneg Fr)), ENNReal.ofReal_mul (add_nonneg (mul_nonneg (by norm_num) hC0) hX0),
             ENNReal.ofReal_pow hFr0]
 
-set_option maxHeartbeats 400000 in
 /-- **The proof of Theorem 1.17** from the two-scale estimate (`exists_twoScale_estimate`) and the
 div-curl lemma (`lemma_1_16` with `q = 1`) on `U`. -/
 theorem theorem_1_17_of_estimates (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)}

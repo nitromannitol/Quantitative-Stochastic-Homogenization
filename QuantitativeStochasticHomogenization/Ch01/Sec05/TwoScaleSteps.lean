@@ -563,7 +563,6 @@ theorem twoScale_steps_of_energy [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
       _ ≤ c * K1 := mul_le_mul_of_nonneg_right c5 hK1
       _ ≤ c * (K1 + M * ∑ j, l2 U (Φ j)) := mul_le_mul_of_nonneg_left (by linarith) hc0
 
-set_option maxHeartbeats 400000 in
 /-- **Steps 2–4 of the proof of Theorem 1.17** for fixed data. -/
 theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
     (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) (hUcube : U ⊆ cube 0 1) :

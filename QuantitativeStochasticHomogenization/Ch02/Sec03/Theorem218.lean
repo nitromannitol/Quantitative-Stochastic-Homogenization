@@ -267,7 +267,6 @@ theorem exists_dirichlet_bound_of_theorem_1_17_class (hd : 2 ≤ d) (hΛ : 1 ≤
         rw [hY]
         exact dirichlet_bound_real hC₁ hC₅₇ hr0 hr1 hβ.le hxM
 
-set_option maxHeartbeats 400000 in
 /-- **The bound (2.73)** from the conclusion of Theorem 1.17 on `U`. -/
 theorem exists_dirichlet_bound_of_theorem_1_17 (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)} {δ : ℝ}
     (h117 : ∃ β C : ℝ, 0 < β ∧ 0 ≤ C ∧
