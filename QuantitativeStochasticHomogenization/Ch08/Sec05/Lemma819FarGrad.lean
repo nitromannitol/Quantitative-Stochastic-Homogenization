@@ -6,19 +6,20 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Lemma819Near
 
 Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19, (8.60) (AKM.txt 20338-20603).
 
-* `lintegral_far_of_average_bound_finite`, `lintegral_far_of_average_bound_top`: (8.66) and
-  "the same argument as in the end of Step 3" (AKM 20603) for any `h` with the bound of the last line
-  of (8.67), for `p < ∞` and for `p = ∞` (Hölder with `q = 1`, plan E7).
-* `average_ratio_grad_le_far`, `average_green_grad_far`: (8.67) for `t ≤ 4s`, as printed: the first
-  inequality of (8.65) on balls `B_{√t/4}(z)`, the comparison (8.63) of the Gaussians on these balls
-  (`|w - z| ≤ √t/4 ≤ √s/2`), Hölder `L̲^q ≤ L̲²` and the bound on `B_{√t}(z)` at the time `t`.
-* `lemma819_far_grad_finite`, `lemma819_far_grad_top`: the `∇_y P` term of the `B_{r√t}(x)` branch for
-  `t ≤ 4s`; the case `t > 4s` is erratum 8.19-g (not in this file).
+* `lintegral_far_of_average_bound_finite`, `lintegral_far_of_average_bound_top`: (8.66)
+  and "the same argument as in the end of Step 3" (AKM 20603) for any `h` with the bound of the
+  last line of (8.67), for `p < ∞` and for `p = ∞` (Hölder with `q = 1`, plan E7).
+* `green_slice_dy_ball_fg`: the slice bound on `B_{κ√t/4}(z)` at the time `t` from
+  `Q_{κ√t/2}(t, z)` (Lemma 8.2, (E.8) at the centre `z`, exact time).
+* `average_ratio_grad_le_fg`, `average_green_grad_fg`: (8.67) for `t ≤ 4s`, as printed: the first
+  inequality of (8.65) on balls `B_{√t/4}(z)`, the comparison (8.63) of the Gaussians on these
+  balls (`|w - z| ≤ √t/4 ≤ √s/2`), Hölder `L̲^q ≤ L̲²` and `green_slice_dy_ball_fg`.
+* `lemma819_far_grad_finite`, `lemma819_far_grad_top`: the `∇_y P` term of the `B_{r√t}(x)`
+  branch for `t ≤ 4s`; the case `t > 4s` is erratum 8.19-g (`Lemma819FarAnnuli.lean`).
 * `lemma819_near_top`: the `B_{r√s}(y)` branch for `p = ∞`, both terms ((8.65) with `q = 1`).
 
-The exponents between `β` and `α₁` (plan E9): the print's `β' = ½(Λ⁻¹ + β)` is replaced by
-`β₂ = β + (α₁ - β)/3` (the Gaussian in the denominator on the small balls) and the decay of `∇_y P`
-is taken with `α₃ = β + 2(α₁ - β)/3`; the print's `α' = ½(α + β)` is kept.
+The exponents (plan E9): the print's `β' = ½(Λ⁻¹ + β)` is `β' = ½(α₁ + β)`, used both for the
+Gaussian in the denominator and for the decay of `∇_y P`; the print's `α' = ½(α + β)` is kept.
 -/
 
 open MeasureTheory Set Filter
@@ -191,34 +192,156 @@ end General
 
 section Eq867
 
-/-- `‖h‖_{L̲²(B_{√t/4}(z))} ≤ 2^d ‖h‖_{L̲²(B_{√t}(z))}` (two doublings). -/
-theorem normalizedLqNorm_two_quarter_le_fg (z : Vec d) {t : ℝ} (ht : 0 < t) (h : Vec d → ℝ≥0∞) :
-    normalizedLqNorm (ball z (Real.sqrt t / 4)) 2 h ≤
-      ENNReal.ofReal (2 ^ (d : ℝ)) * normalizedLqNorm (ball z (Real.sqrt t)) 2 h := by
-  have hst := Real.sqrt_pos.2 ht
-  have h1 := normalizedLqNorm_two_ball_le_of_le_two_mul z (r := Real.sqrt t / 4)
-    (r' := Real.sqrt t / 2) (by positivity) (by linarith) (by linarith) h
-  have h2 := normalizedLqNorm_two_ball_le_of_le_two_mul z (r := Real.sqrt t / 2)
-    (r' := Real.sqrt t) (by positivity) (by linarith) (by linarith) h
-  calc normalizedLqNorm (ball z (Real.sqrt t / 4)) 2 h
-      ≤ ENNReal.ofReal (2 ^ ((d : ℝ) / 2)) *
-          (ENNReal.ofReal (2 ^ ((d : ℝ) / 2)) * normalizedLqNorm (ball z (Real.sqrt t)) 2 h) :=
-        h1.trans (mul_le_mul_right h2 _)
-    _ = _ := by
-        rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add (by norm_num),
-          show (d : ℝ) / 2 + (d : ℝ) / 2 = d by ring]
+section Slice
+
+variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
+  {DxP DyP : ℝ → Vec d → Vec d → Vec d} {DDP : ℝ → Vec d → Vec d → Mat d}
+
+/-- On `B_ρ(z)`, `4ρ ≤ √t`, for almost every time `τ ∈ (t, t + δ)`: Lemma 8.2 (`lemma_8_2_at`) at
+the centre `(t + δ, z)` with radius `ρ`, i.e. on `Q_{2ρ}(t + δ, z)`, then (E.8) on the same cylinder
+at the centre `z` (`2ρ ≤ √t/2 ≤ √(t + δ)/2`), and `t + δ ≤ (1 + ε)t` in the Gaussian factor. -/
+theorem green_ball_ae_energy_fg {C₂ K α α₁ ε ρ : ℝ} (h82 : CentredLemma82 d Λ C₂) (hC₂ : 0 ≤ C₂)
+    (hK : 0 ≤ K) (hα : 0 ≤ α) (hε : 0 < ε) (hεα : α * (1 + ε) ^ 2 ≤ α₁)
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hE8 : GreenGradientEnergyBound DxP DyP α₁ K)
+    {z y : Vec d} {t δ : ℝ} (ht : 0 < t) (hρ : 0 < ρ) (hρt : 4 * ρ ≤ Real.sqrt t) (hδ : 0 < δ)
+    (hδt : δ ≤ ε * t) (hδρ : δ ≤ ρ ^ 2) :
+    ∀ᵐ τ ∂(volume.restrict (Ioo t (t + δ))),
+      vectorRms volume (ball z ρ) (fun x' => DxP τ x' y) ≤
+        C₂ * ((2 * ρ)⁻¹ * (K * (envelopeConst d α ε *
+          (t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (z - y)) / (4 * t)))))) := by
+  set E := t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (z - y)) / (4 * t)) with hE
+  have hsq : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
+  have h2ρ : (2 * ρ) ^ 2 ≤ t / 4 := by nlinarith
+  set t₀ := t + δ with ht₀
+  have hr : 2 * ρ ≤ Real.sqrt t₀ / 2 := by
+    have : Real.sqrt t ≤ Real.sqrt t₀ := Real.sqrt_le_sqrt (by linarith)
+    linarith
+  have hE8' := hE8 t₀ z y (by linarith) (2 * ρ) (by positivity) hr
+  set A := vectorRms volume (backwardCylinder z t₀ (2 * ρ)) (fun w => DxP w.2 w.1 y) with hAdef
+  have hB : 0 ≤ vectorRms volume (backwardCylinder y t₀ (2 * ρ)) (fun w => DyP w.2 z w.1) := by
+    unfold vectorRms
+    exact Real.sqrt_nonneg _
+  have hz0 : euclideanNorm (z - z) ≤ ((d : ℝ) + 1) * Real.sqrt t := by
+    rw [sub_self, show euclideanNorm (0 : Vec d) = 0 by simp [euclideanNorm, euclideanSq, dot]]
+    positivity
+  have hshift := gaussian_shift_le (x := z) (x' := z) (y := y) hα hε hεα ht (τ := t₀)
+    (by linarith) (by rw [add_mul, one_mul]; linarith) hz0
+  have hA : A ≤ (2 * ρ)⁻¹ * (K * (envelopeConst d α ε * E)) := by
+    rw [le_inv_mul_iff₀ (by positivity)]
+    calc 2 * ρ * A
+        ≤ 2 * ρ * (A + vectorRms volume (backwardCylinder y t₀ (2 * ρ))
+            (fun w => DyP w.2 z w.1)) := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ ≤ K * t₀ ^ (-(d : ℝ) / 2) * Real.exp (-(α₁ * euclideanSq (z - y)) / (4 * t₀)) := hE8'
+      _ = K * (t₀ ^ (-(d : ℝ) / 2) * Real.exp (-(α₁ * euclideanSq (z - y)) / (4 * t₀))) := by
+          ring
+      _ ≤ K * (envelopeConst d α ε * E) := mul_le_mul_of_nonneg_left hshift hK
+  obtain ⟨u₂, hu₂1, hu₂2⟩ := exists_green_cylinder hP y z (2 * ρ)
+    (T₀ := t₀ - (2 * ρ) ^ 2) (T₁ := t₀) (by linarith) (by nlinarith) Ioc_subset_Icc_self
+  have h2 := h82 a z t₀ ρ hρ u₂ hu₂2
+  have hgrad : vectorRms volume (backwardCylinder z t₀ (2 * ρ)) u₂.grad = A := by
+    rw [hAdef]
+    refine vectorRms_congr_on (measurableSet_backwardCylinder _ _ _) fun w hw => ?_
+    rw [(hu₂1 w ⟨hw.1, Ioo_subset_Ioc_self hw.2⟩).2]
+  have hsub : Ioo t (t + δ) ⊆ Ioc (t₀ - ρ ^ 2) t₀ := fun τ hτ => ⟨by linarith [hτ.1], hτ.2.le⟩
+  filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub h2,
+    ae_restrict_mem measurableSet_Ioo] with τ hτ hτm
+  have hball : ∀ x' ∈ ball z ρ, DxP τ x' y = u₂.grad (x', τ) := fun x' hx' =>
+    ((hu₂1 (x', τ) ⟨ball_subset_ball_t815 (by linarith) hx',
+      ⟨by nlinarith [hτm.1], by linarith [hτm.2]⟩⟩).2).symm
+  rw [vectorRms_congr_on (measurableSet_ball' z ρ) hball]
+  refine hτ.trans (mul_le_mul_of_nonneg_left ?_ hC₂)
+  rw [hgrad]
+  exact hA
+
+end Slice
+
+/-- **The slice bound on `B_{κ√t/4}(z)` at the time `t`**, `0 < κ ≤ 1`, for every `α'' < α₁`:
+`‖∇_y P(t, x, ·)‖_{L̲²(B_{κ√t/4}(z))} ≤ C t^{-d/2-1/2} exp(-α''|x - z|²/(4t))`.
+
+Filled gap: (AKM 20589-20592, ruling `coord-check-q30m9-citation`) the print bounds the slice norm
+on `B_{√t/4}(z)` at the time `t` by `‖∇_y P(t, x, ·)‖_{L̲²(Q_{√t/2}(t, z))}` and (E.8) at the centre
+`z`. Here (`κ = 1`): Lemma 8.2 (`lemma_8_2_at`) at `R = κ√t/4` on `Q_{κ√t/2}(τ, z)` and (E.8) with
+`r = κ√t/2 ≤ √τ/2` at `(τ, z)`, for `τ = t + δ`, `δ ≤ εt` (`green_ball_ae_energy_fg`); the exact
+time step `green_slice_le_of_ae` (8.5-c (i)); the symmetry (E.3). The only loss is `t/τ ≥ 1/(1 + ε)`
+in the exponent, which is why the decay is any `α'' < α₁` (the limit `δ → 0`). `κ < 1` is used
+in (ii) of erratum 8.19-g, on balls of radius `ε√t/4`. -/
+theorem green_slice_dy_ball_fg {Λ α α₁ K κ : ℝ} (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K)
+    (hκ : 0 < κ) (hκ1 : κ ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d),
+      IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+      GreenGradientEnergyBound DxP DyP α₁ K →
+      ∀ (x z : Vec d) (t : ℝ), 0 < t →
+        setMeanLpNorm volume (ball z (κ * Real.sqrt t / 4)) 2
+            (fun y' => euclideanNorm (DyP t x y')) ≤
+          ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+            Real.exp (-(α * euclideanSq (x - z)) / (4 * t))) := by
+  obtain ⟨C₂, hC₂, h82⟩ := lemma_8_2_at d Λ
+  set ε := min 1 ((α₁ - α) / (3 * α)) with hεdef
+  have hε : 0 < ε := lt_min one_pos (div_pos (by linarith) (by positivity))
+  have hεα : α * (1 + ε) ^ 2 ≤ α₁ := by
+    have h1 : ε ≤ 1 := min_le_left _ _
+    have h2 : ε ≤ (α₁ - α) / (3 * α) := min_le_right _ _
+    rw [le_div_iff₀ (by positivity)] at h2
+    nlinarith [mul_le_mul_of_nonneg_left h1 (mul_nonneg hα.le hε.le)]
+  have hG0 : 0 < envelopeConst d α ε := by unfold envelopeConst; positivity
+  set C := C₂ * (2 / κ) * (K * envelopeConst d α ε) + 1 with hCdef
+  have hC : 0 < C := by rw [hCdef]; positivity
+  refine ⟨C, hC, fun a P DxP DyP DDP hP hR hE8 x z t ht => ?_⟩
+  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  set ρ := κ * Real.sqrt t / 4 with hρdef
+  have hρ : 0 < ρ := by positivity
+  have hρt : 4 * ρ ≤ Real.sqrt t := by rw [hρdef]; nlinarith
+  set δ := min (ε * t) (ρ ^ 2) with hδdef
+  have hδ : 0 < δ := lt_min (mul_pos hε ht) (pow_pos hρ 2)
+  set E := t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (z - x)) / (4 * t)) with hE
+  have hE0 : 0 ≤ E := by positivity
+  set m := C₂ * ((2 * ρ)⁻¹ * (K * (envelopeConst d α ε * E))) with hm
+  have hm0 : 0 ≤ m := by
+    have := inv_nonneg.2 (show (0 : ℝ) ≤ 2 * ρ by positivity)
+    positivity
+  have hae := green_ball_ae_energy_fg (z := z) (y := x) h82 hC₂.le hK.le hα.le hε hεα hP hE8 ht hρ
+    hρt hδ (min_le_left _ _) (min_le_right _ _)
+  obtain ⟨h1, h2⟩ := green_slice_le_of_ae hP hR x z (isOpen_ball z ρ) subset_rfl
+    (volume_ball_pos z hρ).ne' ht hδ hm0 hae
+  have hw : HasWeakGradient univ (fun y' => P t x y') (fun y' => DxP t y' x) := by
+    have h := hR.1 t x ht
+    have e : (fun y' => P t y' x) = fun y' => P t x y' := funext fun y' => hP.symm t ht y' x
+    rwa [e] at h
+  have heq : ∀ᵐ y', DxP t y' x = DyP t x y' := by
+    filter_upwards [HasWeakGradient.ae_eq isOpen_univ hw (hR.2.1 t x ht)] with y' hy'
+    exact hy' (mem_univ _)
+  have hn : (fun y' => euclideanNorm (DxP t y' x)) =ᵐ[((volume (ball z ρ))⁻¹ •
+      volume.restrict (ball z ρ))] fun y' => euclideanNorm (DyP t x y') :=
+    Measure.ae_smul_measure ((ae_restrict_of_ae heq).mono fun y' hy' => by simp only [hy']) _
+  have hset := setMeanLpNorm_eq_ofReal_vectorRms (volume_ball_pos z hρ).ne' h1
+  unfold setMeanLpNorm at hset ⊢
+  rw [← eLpNorm_congr_ae hn, hset]
+  refine ENNReal.ofReal_le_ofReal (h2.trans ?_)
+  have hSx : euclideanSq (z - x) = euclideanSq (x - z) := euclideanSq_sub_comm z x
+  have hrhs : C * t ^ (-(d : ℝ) / 2 - 1 / 2) * Real.exp (-(α * euclideanSq (x - z)) / (4 * t)) =
+      C * (E / Real.sqrt t) := by
+    rw [hE, hSx, Real.rpow_sub ht, Real.sqrt_eq_rpow]
+    ring
+  have hm' : m = (C₂ * (2 / κ) * (K * envelopeConst d α ε)) * (E / Real.sqrt t) := by
+    rw [hm, hρdef]
+    field_simp
+    ring
+  rw [hrhs, hm', hCdef, add_mul, one_mul]
+  have : 0 ≤ E / Real.sqrt t := by positivity
+  linarith
 
 /-- **(8.67) on a ball `B_{√t/4}(z)`, for `t ≤ 4s`** (AKM 20584-20600, the first two lines):
 for `w ∈ B_{√t/4}(z)`, `Φ(s/α', y - w) ≤ C Φ(s/α, y - z)` and `Φ(t/β, x - w)⁻¹ ≤ C Φ(t/β₂, x - z)⁻¹`
-((8.63), since `|w - z| ≤ √t/4 ≤ √s/2`); Hölder `L̲^q ≤ L̲²` (`q ≤ 2`); the doubling from `√t/4` to
-`√t`; and the bound `hslice` on `B_{√t}(z)` at the time `t` (decay `α₃ ≥ β₂`). The result is
+((8.63), since `|w - z| ≤ √t/4 ≤ √s/2`); Hölder `L̲^q ≤ L̲²` (`q ≤ 2`); and the slice bound
+`hslice` on `B_{√t/4}(z)` at the time `t` (decay `α₃ ≥ β₂`; `green_slice_dy_ball_fg`). The result is
 `⨍_{B_{√t/4}(z)} h^q ≤ (C Φ(s/α, y - z))^q` with
 `h(w) = c Φ(s/α', y - w) t^{1/2} D(w) / Φ(t/β, x - w)`. -/
 theorem average_ratio_grad_le_fg {α α' β β₂ α₃ Cb t s : ℝ} (hα : 0 < α) (hαα' : α < α')
     (hβ : 0 < β) (hββ₂ : β < β₂) (hβ₂α₃ : β₂ ≤ α₃) (hCb : 0 ≤ Cb) (ht : 0 < t) (hts : t ≤ 4 * s)
     {q : ℝ} (hq : 0 < q) (hq2 : q ≤ 2) {D : Vec d → ℝ} (hD0 : ∀ w, 0 ≤ D w)
     (hDm : AEMeasurable D volume) (x y : Vec d)
-    (hslice : ∀ z, setMeanLpNorm volume (ball z (Real.sqrt t)) 2 D ≤
+    (hslice : ∀ z, setMeanLpNorm volume (ball z (Real.sqrt t / 4)) 2 D ≤
       ENNReal.ofReal (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) *
         Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t))))
     {c : ℝ} (hc : 0 ≤ c) (z : Vec d) :
@@ -226,7 +349,7 @@ theorem average_ratio_grad_le_fg {α α' β β₂ α₃ Cb t s : ℝ} (hα : 0 <
         ENNReal.ofReal (c * euclideanHeatKernel (s / α') (y - w) * (Real.sqrt t * D w) /
           euclideanHeatKernel (t / β) (x - w)) ^ q ≤
       ENNReal.ofReal (c * lemma819StepTwoConst d α α' * lemma819StepTwoConst d β β₂ *
-        2 ^ (d : ℝ) * Cb * (4 * Real.pi / β₂) ^ ((d : ℝ) / 2) *
+        Cb * (4 * Real.pi / β₂) ^ ((d : ℝ) / 2) *
         euclideanHeatKernel (s / α) (y - z)) ^ q := by
   have hs : 0 < s := by linarith
   have hβ₂ : 0 < β₂ := hβ.trans hββ₂
@@ -283,19 +406,10 @@ theorem average_ratio_grad_le_fg {α α' β β₂ α₃ Cb t s : ℝ} (hα : 0 <
   -- the slice bound on `B_{√t/4}(z)`
   have hDe : AEMeasurable (fun w => ENNReal.ofReal (D w)) volume := hDm.ennreal_ofReal
   have hN : normalizedLqNorm (ball z (Real.sqrt t / 4)) q (fun w => ENNReal.ofReal (D w)) ≤
-      ENNReal.ofReal (2 ^ (d : ℝ) * (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) *
-        Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t)))) := by
-    calc normalizedLqNorm (ball z (Real.sqrt t / 4)) q (fun w => ENNReal.ofReal (D w))
-        ≤ normalizedLqNorm (ball z (Real.sqrt t / 4)) 2 (fun w => ENNReal.ofReal (D w)) :=
-          normalizedLqNorm_le_two (volume_ball_ne_zero_l819 z hρ) (volume_ball_ne_top_l819 z hρ)
-            hq hq2 hDe
-      _ ≤ ENNReal.ofReal (2 ^ (d : ℝ)) *
-            normalizedLqNorm (ball z (Real.sqrt t)) 2 (fun w => ENNReal.ofReal (D w)) :=
-          normalizedLqNorm_two_quarter_le_fg z ht _
-      _ ≤ ENNReal.ofReal (2 ^ (d : ℝ)) * ENNReal.ofReal (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) *
-            Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t))) :=
-          mul_le_mul_right ((normalizedLqNorm_two_le_setMeanLpNorm _ hD0).trans (hslice z)) _
-      _ = _ := (ENNReal.ofReal_mul (by positivity)).symm
+      ENNReal.ofReal (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+        Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t))) :=
+    (normalizedLqNorm_le_two (volume_ball_ne_zero_l819 z hρ) (volume_ball_ne_top_l819 z hρ)
+      hq hq2 hDe).trans ((normalizedLqNorm_two_le_setMeanLpNorm _ hD0).trans (hslice z))
   -- the Gaussians: `t^{1/2} t^{-d/2-1/2} e^{-α₃|x-z|²/(4t)} ≤ (4π/β₂)^{d/2} Φ(t/β₂, x - z)`
   have hG : Real.sqrt t * (t ^ (-(d : ℝ) / 2 - 1 / 2) *
       Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t))) ≤
@@ -314,17 +428,17 @@ theorem average_ratio_grad_le_fg {α α' β β₂ α₃ Cb t s : ℝ} (hα : 0 <
     refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (Real.rpow_nonneg ht.le _)
     have hS := euclideanSq_nonneg (x - z)
     exact div_le_div_of_nonneg_right (by nlinarith) (by positivity)
-  have hfin : c * K1 * K2 * Real.sqrt t * Φsz / Φtz * (2 ^ (d : ℝ) *
-      (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) * Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t)))) ≤
-      c * K1 * K2 * 2 ^ (d : ℝ) * Cb * (4 * Real.pi / β₂) ^ ((d : ℝ) / 2) * Φsz := by
-    have e : c * K1 * K2 * Real.sqrt t * Φsz / Φtz * (2 ^ (d : ℝ) *
-        (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) * Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t)))) =
-        (c * K1 * K2 * 2 ^ (d : ℝ) * Cb * Φsz) * ((Real.sqrt t * (t ^ (-(d : ℝ) / 2 - 1 / 2) *
+  have hfin : c * K1 * K2 * Real.sqrt t * Φsz / Φtz *
+      (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) * Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t))) ≤
+      c * K1 * K2 * Cb * (4 * Real.pi / β₂) ^ ((d : ℝ) / 2) * Φsz := by
+    have e : c * K1 * K2 * Real.sqrt t * Φsz / Φtz *
+        (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) * Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t))) =
+        (c * K1 * K2 * Cb * Φsz) * ((Real.sqrt t * (t ^ (-(d : ℝ) / 2 - 1 / 2) *
           Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t)))) / Φtz) := by ring
     rw [e]
-    calc (c * K1 * K2 * 2 ^ (d : ℝ) * Cb * Φsz) * ((Real.sqrt t * (t ^ (-(d : ℝ) / 2 - 1 / 2) *
+    calc (c * K1 * K2 * Cb * Φsz) * ((Real.sqrt t * (t ^ (-(d : ℝ) / 2 - 1 / 2) *
           Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t)))) / Φtz)
-        ≤ (c * K1 * K2 * 2 ^ (d : ℝ) * Cb * Φsz) * (4 * Real.pi / β₂) ^ ((d : ℝ) / 2) :=
+        ≤ (c * K1 * K2 * Cb * Φsz) * (4 * Real.pi / β₂) ^ ((d : ℝ) / 2) :=
           mul_le_mul_of_nonneg_left ((div_le_iff₀ hΦtz0).2 hG) (by positivity)
       _ = _ := by ring
   calc (volume (ball z (Real.sqrt t / 4)))⁻¹ * ∫⁻ w in ball z (Real.sqrt t / 4),
@@ -339,12 +453,12 @@ theorem average_ratio_grad_le_fg {α α' β β₂ α₃ Cb t s : ℝ} (hα : 0 <
           (ENNReal.rpow_ne_top_of_nonneg hq.le ENNReal.ofReal_ne_top)]
         ring
     _ ≤ ENNReal.ofReal (c * K1 * K2 * Real.sqrt t * Φsz / Φtz) ^ q *
-          ENNReal.ofReal (2 ^ (d : ℝ) * (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) *
-            Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t)))) ^ q :=
+          ENNReal.ofReal (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+            Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t))) ^ q :=
         mul_le_mul_right (ENNReal.rpow_le_rpow hN hq.le) _
-    _ = ENNReal.ofReal (c * K1 * K2 * Real.sqrt t * Φsz / Φtz * (2 ^ (d : ℝ) *
+    _ = ENNReal.ofReal (c * K1 * K2 * Real.sqrt t * Φsz / Φtz *
           (Cb * t ^ (-(d : ℝ) / 2 - 1 / 2) *
-            Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t))))) ^ q := by
+            Real.exp (-(α₃ * euclideanSq (x - z)) / (4 * t)))) ^ q := by
         rw [ENNReal.ofReal_mul hKz0, ENNReal.mul_rpow_of_nonneg _ _ hq.le]
     _ ≤ _ := ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hfin) hq.le
 
@@ -355,11 +469,14 @@ with `α' = ½(α + β)`,
 The first inequality of (8.65) on the balls `B_{√t/4}(z)` (`lintegral_ball_le_average_balls`) and
 `average_ratio_grad_le_fg`.
 
-Filled gap: (AKM 20589-20592) the slice norm on `B_{√t/4}(z)` at the time `t` from the cylinder
-`Q_{√t/2}(t, z)`: Lemma 8.2 (8.10) at the exact time `t` by the 8.5-c (i) argument; the print cites
-only the computation of (8.65). Here it is the bound on `B_{√t}(z)` of `green_slice_dy_sqrt` (which
-contains that step), after Hölder and two doublings. -/
-theorem average_green_grad_fg {Λ α β α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α)
+The print's `β' = ½(Λ⁻¹ + β)` is `β' = ½(α₁ + β)` (plan E9) for the Gaussian in the denominator, and
+the decay of `∇_y P` on `Q_{√t/2}(t, z)` is taken with the same `β' < α₁`.
+Misprint: `B_R(y)` at AKM 20585 is read `B_R(x)` (the average is over the centres `z ∈ B_R(x)`).
+
+Filled gap: (AKM 20589-20592, ruling `coord-check-q30m9-citation`) the slice norm on `B_{√t/4}(z)`
+at the time `t` from the cylinder `Q_{√t/2}(t, z)`: Hölder `L̲^q ≤ L̲²`, then Lemma 8.2 at
+`R = √t/4`, (E.8) at the centre `z` and the exact time step (`green_slice_dy_ball_fg`, `κ = 1`). -/
+theorem average_green_grad_fg {Λ α β α₁ K : ℝ} (_hd : 2 ≤ d) (hα : 0 < α)
     (hαβ : α < β) (hβα₁ : β < α₁) (hK : 0 < K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
       (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d),
@@ -377,16 +494,14 @@ theorem average_green_grad_fg {Λ α β α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 <
   have hβ : 0 < β := hα.trans hαβ
   set α' := (α + β) / 2 with hα'
   have hαα' : α < α' := by rw [hα']; linarith
-  set β₂ := β + (α₁ - β) / 3 with hβ₂
-  set α₃ := β + 2 * (α₁ - β) / 3 with hα₃
+  set β₂ := (α₁ + β) / 2 with hβ₂
   have hββ₂ : β < β₂ := by rw [hβ₂]; linarith
-  have hβ₂α₃ : β₂ ≤ α₃ := by rw [hβ₂, hα₃]; linarith
-  have hα₃0 : 0 < α₃ := by rw [hα₃]; linarith
-  have hα₃α₁ : α₃ < α₁ := by rw [hα₃]; linarith
-  obtain ⟨Cb, hCb, hb⟩ := green_slice_dy_sqrt (d := d) (Λ := Λ) hd hα₃0 hα₃α₁ hK
+  have hβ₂0 : 0 < β₂ := hβ.trans hββ₂
+  have hβ₂α₁ : β₂ < α₁ := by rw [hβ₂]; linarith
+  obtain ⟨Cb, hCb, hb⟩ := green_slice_dy_ball_fg (d := d) (Λ := Λ) hβ₂0 hβ₂α₁ hK one_pos le_rfl
   have hc0 : 0 ≤ (β / α') ^ ((d : ℝ) / 2) := by positivity
   refine ⟨(β / α') ^ ((d : ℝ) / 2) * lemma819StepTwoConst d α α' *
-    lemma819StepTwoConst d β β₂ * 2 ^ (d : ℝ) * Cb * (4 * Real.pi / β₂) ^ ((d : ℝ) / 2),
+    lemma819StepTwoConst d β β₂ * Cb * (4 * Real.pi / β₂) ^ ((d : ℝ) / 2),
     by have := lemma819StepTwoConst_pos (d := d) hα hαα'
        have := lemma819StepTwoConst_pos (d := d) hβ hββ₂
        positivity,
@@ -405,8 +520,12 @@ theorem average_green_grad_fg {Λ α β α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 <
       |>.ennreal_ofReal).pow_const q
   refine (lintegral_ball_le_average_balls hρ hρR x hhm).trans ?_
   refine mul_le_mul_right (mul_le_mul_right (lintegral_mono fun z => ?_) _) _
-  exact average_ratio_grad_le_fg hα hαα' hβ hββ₂ hβ₂α₃ hCb.le ht hts hq hq2
-    (fun w => Real.sqrt_nonneg _) hDm x y (fun z => hb a P DxP DyP DDP hP hR hE8 x z t ht) hc0 z
+  exact average_ratio_grad_le_fg hα hαα' hβ hββ₂ le_rfl hCb.le ht hts hq hq2
+    (fun w => Real.sqrt_nonneg _) hDm x y
+    (fun z => by
+      have h := hb a P DxP DyP DDP hP hR hE8 x z t ht
+      rw [one_mul] at h
+      exact h) hc0 z
 
 end Eq867
 
@@ -583,9 +702,10 @@ section NearTop
 plan E7): for `t > 0`, `s ≥ X(y)²` and measurable `g`,
 `(Φ(s/β, ·) ∗ (|g| (|P(t, x, ·)| + t^{1/2} |∇_y P(t, x, ·)|)))(y)
   ≤ C (t + s)^{-d/2} exp(-α|x - y|²/(4(t + s))) sup_{r ≥ 1} e^{-(β-α)r²/8} ‖g‖_{L^∞(B_{r√s}(y))}`.
-(8.61) at the centre `y` and Hölder with `q = 1` (`lintegral_heatKernel_mul_le_sup_far`); (8.65) with
-`q = 1` for `t^{1/2} ∇_y P` (`lemma819_eq865_green`) and the Nash–Aronson bound for `P`; the end of
-Step 3 (`lintegral_average_le_heatKernel_far` at the centre `y`, scale `s`, `σ = t/α`). -/
+(8.61) at the centre `y` and Hölder with `q = 1` (`lintegral_heatKernel_mul_le_sup_far`);
+(8.65) with `q = 1` for `t^{1/2} ∇_y P` (`lemma819_eq865_green`) and the Nash–Aronson bound
+for `P`; the end of Step 3 (`lintegral_average_le_heatKernel_far` at the centre `y`, scale `s`,
+`σ = t/α`). -/
 theorem lemma819_near_top (d : ℕ) (Λ α β α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα : 0 < α)
     (hαβ : α < β) (hβα₁ : β < α₁) (hK : 0 < K) (hCL : 0 < CL) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
@@ -683,7 +803,8 @@ theorem lemma819_near_top (d : ℕ) (Λ α β α₁ K CL : ℝ) (hd : 2 ≤ d) (
         _ = ENNReal.ofReal (Real.sqrt t * (C65 * t ^ (-1 / 2 : ℝ)) *
               (4 * Real.pi / α) ^ ((d : ℝ) / 2)) *
               ((volume (ball y R))⁻¹ * ∫⁻ w in ball y R, Ψ w) := by
-            rw [ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ Real.sqrt t * (C65 * t ^ (-1 / 2 : ℝ))),
+            rw [ENNReal.ofReal_mul
+              (by positivity : (0 : ℝ) ≤ Real.sqrt t * (C65 * t ^ (-1 / 2 : ℝ))),
               ENNReal.ofReal_mul (Real.sqrt_nonneg t), ENNReal.ofReal_mul hC65.le]
             ring
         _ = _ := by
