@@ -3023,8 +3023,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   equality of (7.12) holds for the ℓ² combination of the two norms, and `E` is defined as such; the
   Lean (7.12) is `λ²|B| ≤ 2 (μ_f({|f| > λ/2} ∩ B) + μ_G({|G| > λ/2} ∩ B))` as printed
   (`QSH.volume_mul_sq_le_levelSets`), the thresholds of (7.10) and (7.15) are the printed `λ/2`, the
-  constant of (7.10) is `2 · 5^d ≤ 2 · 8^d`, and `E(x, 10r_x) ≤ λ` bounds the sum of the two norms on
-  `B_{10r_x}(x)` by `2λ` in (7.13) and (7.14). Erratum E-c / E-f (after (7.9), approved): the absorbed quantity is
+  constant of (7.10) is `2 · 5^d ≤ 2 · 8^d`, and (7.13) and (7.14) are as printed: since
+  `‖f‖_{L̲²}, ‖G‖_{L̲²} ≤ E`, the hypotheses read `‖f_x‖ ≤ A(1 + ε)E(x, 10r_x)` and
+  `‖f − f_x‖ ≤ (εA + δ)E(x, 10r_x)` (AKM 17446-17447, 17451-17452), and `E(x, 10r_x) ≤ λ` gives
+  `2Aλ` and `(εA + δ)λ`. Erratum E-c / E-f (after (7.9), approved): the absorbed quantity is
   `Ψ = ∫_{B_s} f² (|f| ∧ m)^{p-2}` (`QSH.cz_step`), which the display after (7.9) writes as
   `‖f_m‖^p_{L^p(B_s)}`; Lemma C.6 and the monotone convergence theorem in `m` conclude. Forms
   (FORCED): for `q = ∞` the hypothesis (7.6) at a finite exponent `q' ∈ (p, ∞)` follows from the

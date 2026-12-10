@@ -19,7 +19,9 @@ in place of the balls. With `G = ε⁻¹ g`, `η = εA + δ` and `ε = p - 2`:
   truncated quantity `Ψ = ∫_U f² (|f| ∧ m)^ε`,
   `Ψ ≤ (M λ₀)^ε ∫_U f² + K (2M)^ε (Ψ + ∫_U |G|^p)` with
   `λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (7.34)
-  and `K = 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)` (`cz_step_domain`);
+  and `K = 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 η²)` (`cz_step_domain`); the hypotheses of
+  `cz_goodLambda_domain` are (7.31) and (7.32) in the form `A (1 + ε) E` and `(εA + δ) E`, from
+  `‖f‖_{L̲²}, ‖G‖_{L̲²} ≤ E`;
 * the choice of `M` (large, as `p < q`) and then of `ε` and `δ₀` (small) makes `K (2M)^ε ≤ 1/2`;
   the constants of Lemma 7.2 are reused (`cz_constant_le_half`), with `8^k ≥ C_U³` in place of
   `8^d`. Since `Ψ ≤ m^ε ∫_U f² < ∞`, the term `K (2M)^ε Ψ` is absorbed directly: there is no
@@ -32,10 +34,11 @@ in place of the balls. With `G = ε⁻¹ g`, `η = εA + δ` and `ε = p - 2`:
 
 This gives `‖f‖_{L̲^p(U)} ≤ C (‖f‖_{L̲²(U)} + ‖g‖_{L̲^p(U)})` with normalized norms, that is
 `‖f‖_{L^p(U)} ≤ C ‖g‖_{L^p(U)} + C |U|^{-(p-2)/(2p)} ‖f‖_{L²(U)}` (erratum E1: the exponent
-`-(p-2)/p` of (7.33), the printed page (p. 288) agrees, is not invariant under dilations). The hypotheses are used only at radii
-`r ≤ D`, `D` the bound of the Euclidean diameter. As in `lemma_7_2_ball`, the functions are
-replaced by measurable representatives. The case `p = 2` holds with `C = 1`, and a null `U` (in
-particular `U = ∅`) is treated separately (all the norms on `U` vanish).
+`-(p-2)/p` of (7.33), the printed page (p. 288) agrees, is not invariant under dilations). The
+hypotheses are used only at radii `r ≤ D`, `D` the bound of the Euclidean diameter. As in
+`lemma_7_2_ball`, the functions are replaced by measurable representatives. The case `p = 2` holds
+with `C = 1`, and a null `U` (in particular `U = ∅`) is treated separately (all the norms on `U`
+vanish).
 -/
 
 open MeasureTheory Filter Topology Set
@@ -98,36 +101,38 @@ theorem setLIntegral_enorm_rpow_le_of_min {U : Set (Vec d)} {f : Vec d → ℝ} 
 
 **The integrated good-λ inequality on `U` before absorption.** With
 `Ψ = ∫_U f² (|f| ∧ m)^ε` and `λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (7.34),
-`Ψ ≤ (M λ₀)^ε ∫_U f² + K (2M)^ε (Ψ + ∫_U |G|^{2+ε})`, `K = 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 (2η)²)`.
-This is `cz_step` with `U` in place of the balls `B_{sR}` and `B_{tR}`. -/
-theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : ℝ} (hD : 0 < D)
-    (hdiam : ∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D) (hCU : 1 ≤ CU)
-    (hdoub : IsRelativelyDoubling U CU) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η) (hM : 1 ≤ M)
+`Ψ ≤ (M λ₀)^ε ∫_U f² + K (2M)^ε (Ψ + ∫_U |G|^{2+ε})`,
+`K = 2 C_U³ (2 (M/2)^{2-q} (2A)^q + 6 η²)`. This is `cz_step` with `U` in place of the balls
+`B_{sR}` and `B_{tR}` (`e` is the book's `ε`). -/
+theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A e η M ε m : ℝ}
+    (hD : 0 < D) (hdiam : ∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D) (hCU : 1 ≤ CU)
+    (hdoub : IsRelativelyDoubling U CU) (hq : 2 < q) (hA : 0 ≤ A) (he : e ≤ 1) (hη : 0 ≤ η)
+    (hM : 1 ≤ M)
     (hε : 0 < ε) (hm : 0 < m) {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
     (hfL2 : MemLp f 2 (volume.restrict U)) (hGL2 : MemLp G 2 (volume.restrict U))
     (happrox : ∀ z ∈ U, ∀ ρ : ℝ, 0 < ρ → ρ ≤ D →
       ∃ h : Vec d → ℝ, Measurable h ∧
-        PDE.eLpMeanNormOn (ball z ρ ∩ U) (ENNReal.ofReal q) h ≤ ENNReal.ofReal A *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
-            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f) ∧
+        PDE.eLpMeanNormOn (ball z ρ ∩ U) (ENNReal.ofReal q) h ≤ ENNReal.ofReal (A * (1 + e)) *
+          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G ^ 2) ^ (1 / 2 : ℝ) ∧
         PDE.eLpMeanNormOn (ball z ρ ∩ U) 2 (f - h) ≤ ENNReal.ofReal η *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
-            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f))
+          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G ^ 2) ^ (1 / 2 : ℝ))
     (hfin : ENNReal.ofReal (8 ^ d * CU ^ 4) *
         (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) ≠ ⊤) :
     ∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε) ≤
       (∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ)) *
           ENNReal.ofReal ((M * (ENNReal.ofReal (8 ^ d * CU ^ 4) *
             (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G)).toReal) ^ ε) +
-        ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+        ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) *
             (2 * M) ^ ε) *
           (∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |f x| m ^ ε)) +
-        ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+        ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) *
             (2 * M) ^ ε) *
           ∫⁻ x in U, ‖G x‖ₑ ^ (2 + ε) := by
   set lam₀ := ENNReal.ofReal (8 ^ d * CU ^ 4) *
     (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) with hlam₀
-  set K : ℝ := 2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) with hK
+  set K : ℝ := 2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) with hK
   have hK0 : 0 ≤ K := by positivity
   have hM0 : 0 < M := by linarith
   set L₀ := M * lam₀.toReal with hL₀def
@@ -190,7 +195,7 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
         rw [hl, lt_div_iff₀ hM0]
         have : M * lam₀.toReal < τ := hτ
         linarith
-      have h10 := cz_goodLambda_domain hU hD hdiam hCU hdoub hq hA hη hM hlpos hfm hGm hfL2 hGL2
+      have h10 := cz_goodLambda_domain hU hD hdiam hCU hdoub hq hA he hη hM hlpos hfm hGm hfL2 hGL2
         happrox hl₀
       rw [hset2, hset3] at h10
       rw [hset]
@@ -256,21 +261,21 @@ theorem cz_step_domain {U : Set (Vec d)} (hU : IsOpen U) {D CU q A η M ε m : �
 `Ψ = ∫_U f² (|f| ∧ m)^ε` is finite, so it is absorbed, and the monotone convergence theorem
 removes the truncation. -/
 theorem setLIntegral_rpow_le_of_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen U)
-    {D CU q A η M ε : ℝ} (hD : 0 < D) (hdiam : ∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D)
-    (hCU : 1 ≤ CU) (hdoub : IsRelativelyDoubling U CU) (hq : 2 < q) (hA : 0 ≤ A) (hη : 0 ≤ η)
-    (hM : 1 ≤ M) (hε : 0 < ε)
-    (hθ : 2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) * (2 * M) ^ ε ≤ 1 / 2)
+    {D CU q A e η M ε : ℝ} (hD : 0 < D) (hdiam : ∀ x ∈ U, ∀ y ∈ U, euclideanNorm (x - y) ≤ D)
+    (hCU : 1 ≤ CU) (hdoub : IsRelativelyDoubling U CU) (hq : 2 < q) (hA : 0 ≤ A) (he : e ≤ 1)
+    (hη : 0 ≤ η) (hM : 1 ≤ M) (hε : 0 < ε)
+    (hθ : 2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) * (2 * M) ^ ε ≤ 1 / 2)
     {f G : Vec d → ℝ} (hfm : Measurable f) (hGm : Measurable G)
     (hfL2 : MemLp f 2 (volume.restrict U)) (hGL2 : MemLp G 2 (volume.restrict U))
     (hf2 : ∫⁻ x in U, ‖f x‖ₑ ^ (2 : ℝ) ≠ ⊤)
     (happrox : ∀ z ∈ U, ∀ ρ : ℝ, 0 < ρ → ρ ≤ D →
       ∃ h : Vec d → ℝ, Measurable h ∧
-        PDE.eLpMeanNormOn (ball z ρ ∩ U) (ENNReal.ofReal q) h ≤ ENNReal.ofReal A *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
-            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f) ∧
+        PDE.eLpMeanNormOn (ball z ρ ∩ U) (ENNReal.ofReal q) h ≤ ENNReal.ofReal (A * (1 + e)) *
+          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G ^ 2) ^ (1 / 2 : ℝ) ∧
         PDE.eLpMeanNormOn (ball z ρ ∩ U) 2 (f - h) ≤ ENNReal.ofReal η *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
-            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f))
+          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G ^ 2) ^ (1 / 2 : ℝ))
     (hfin : ENNReal.ofReal (8 ^ d * CU ^ 4) *
         (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) ≠ ⊤) :
     ∫⁻ x in U, ‖f x‖ₑ ^ (2 + ε) ≤
@@ -288,9 +293,9 @@ theorem setLIntegral_rpow_le_of_goodLambda_domain {U : Set (Vec d)} (hU : IsOpen
           gcongr
           exact min_le_right _ _
       _ = _ := lintegral_mul_const _ (hfm.enorm.pow_const _)
-  have hstep := cz_step_domain hU hD hdiam hCU hdoub hq hA hη hM hε hm hfm hGm hfL2 hGL2 happrox
+  have hstep := cz_step_domain hU hD hdiam hCU hdoub hq hA he hη hM hε hm hfm hGm hfL2 hGL2 happrox
     hfin
-  have hc : ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) *
+  have hc : ENNReal.ofReal (2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) *
       (2 * M) ^ ε) ≤ 2⁻¹ := by
     calc _ ≤ ENNReal.ofReal (1 / 2) := ENNReal.ofReal_le_ofReal hθ
       _ = 2⁻¹ := by rw [one_div, ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
@@ -351,27 +356,28 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
   set η₀ : ℝ := min 1 (1 / (24 * (2 * 8 ^ k) * (2 * M) ^ ε)) with hη₀
   have hη₀0 : 0 < η₀ := lt_min one_pos (by positivity)
   have hη₀1 : η₀ ≤ 1 := min_le_left _ _
-  set e : ℝ := η₀ / (4 * A) with he
+  set e : ℝ := η₀ / (2 * A) with he
   have he0 : 0 < e := by positivity
   have he1 : e ≤ 1 := by
     rw [he, div_le_one (by positivity)]
     linarith
-  have heA : e * A = η₀ / 4 := by
+  have heA : e * A = η₀ / 2 := by
     rw [he]
     field_simp
   set CA : ℝ := 2 * (M * (8 ^ d * CU ^ 4)) ^ ε + 1 with hCA
   have hCA0 : 0 ≤ CA := by positivity
   set C₁ : ℝ := max 1 CA with hC₁
-  refine ⟨η₀ / 4, C₁ * e⁻¹, by positivity, by positivity, ?_⟩
+  refine ⟨η₀ / 2, C₁ * e⁻¹, by positivity, by positivity, ?_⟩
   intro δ hδ hδ₀ U D hU hD hdoub hdiam hU0 f g hfm hgm hf hg hhyp
   set η : ℝ := e * A + δ with hη
   have hη0 : 0 ≤ η := by positivity
-  have hηη₀ : 2 * η ≤ η₀ := by linarith
-  have hθ' : 2 * 8 ^ k * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) * (2 * M) ^ ε ≤ 1 / 2 :=
-    cz_constant_le_half (d := k) (A := 2 * A) (η := 2 * η) (by positivity) hN₀1 hX
-      (by positivity) (hηη₀.trans hη₀1)
+  have hηη₀ : η ≤ η₀ := by linarith
+  have hθ' : 2 * 8 ^ k * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) * (2 * M) ^ ε ≤
+      1 / 2 :=
+    cz_constant_le_half (d := k) (A := 2 * A) (by positivity) hN₀1 hX hη0 (hηη₀.trans hη₀1)
       (hηη₀.trans (min_le_right _ _))
-  have hθ : 2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * (2 * η) ^ 2) * (2 * M) ^ ε ≤ 1 / 2 :=
+  have hθ : 2 * CU ^ 3 * (2 * (M / 2) ^ (2 - q) * (2 * A) ^ q + 6 * η ^ 2) * (2 * M) ^ ε ≤
+      1 / 2 :=
     le_trans (by gcongr) hθ'
   -- the function `G = e⁻¹ g`
   set G : Vec d → ℝ := e⁻¹ • g with hG
@@ -383,25 +389,17 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
     rw [hgG, eLpMeanNormOn_const_smul V r he0.le]
   have happrox : ∀ z ∈ U, ∀ ρ : ℝ, 0 < ρ → ρ ≤ D →
       ∃ h : Vec d → ℝ, Measurable h ∧
-        PDE.eLpMeanNormOn (ball z ρ ∩ U) (ENNReal.ofReal q) h ≤ ENNReal.ofReal A *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
-            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f) ∧
+        PDE.eLpMeanNormOn (ball z ρ ∩ U) (ENNReal.ofReal q) h ≤ ENNReal.ofReal (A * (1 + e)) *
+          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G ^ 2) ^ (1 / 2 : ℝ) ∧
         PDE.eLpMeanNormOn (ball z ρ ∩ U) 2 (f - h) ≤ ENNReal.ofReal η *
-          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G +
-            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f) := by
+          (PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 f ^ 2 +
+            PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G ^ 2) ^ (1 / 2 : ℝ) := by
     intro z hz ρ hρ hρD
     obtain ⟨h, hhm, h1, h2⟩ := hhyp z hz ρ hρ hρD
-    refine ⟨h, hhm, h1.trans ?_, h2.trans ?_⟩
-    · rw [hnormG]
-      gcongr
-      calc ENNReal.ofReal e * PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G
-          ≤ 1 * PDE.eLpMeanNormOn (ball z (2 * ρ) ∩ U) 2 G := by
-            gcongr
-            exact ENNReal.ofReal_le_one.mpr he1
-        _ = _ := one_mul _
-    · rw [hnormG, ← mul_assoc, ← ENNReal.ofReal_mul hA0.le, hη,
-        ENNReal.ofReal_add (by positivity) hδ.le, add_mul, mul_add, mul_add, mul_comm A e]
-      exact add_le_add le_self_add le_add_self
+    rw [hnormG] at h1 h2
+    exact ⟨h, hhm, le_ofReal_mul_one_add_mul_rpow_half hA0.le he0.le h1,
+      le_ofReal_add_mul_rpow_half hA0.le he0.le hδ.le h2⟩
   -- norms and volumes
   obtain ⟨z₀, hz₀⟩ := nonempty_of_measure_ne_zero hU0
   have hUt : volume U ≠ ⊤ := by
@@ -450,7 +448,7 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
   have hfin : ENNReal.ofReal (8 ^ d * CU ^ 4) *
       (PDE.eLpMeanNormOn U 2 f + PDE.eLpMeanNormOn U 2 G) ≠ ⊤ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨hNf_ne, hNG_ne⟩)
-  have hmain := setLIntegral_rpow_le_of_goodLambda_domain hU hD hdiam hCU hdoub hq2 hA0.le hη0
+  have hmain := setLIntegral_rpow_le_of_goodLambda_domain hU hD hdiam hCU hdoub hq2 hA0.le he1 hη0
     hM hε0 hθ hfm hGm hf hG2 (by rw [hf2int]; exact ENNReal.ofReal_ne_top) happrox hfin
   set L : ℝ := M * (8 ^ d * CU ^ 4 * (nf + nG)) with hL
   have hLeq : M * (ENNReal.ofReal (8 ^ d * CU ^ 4) *
