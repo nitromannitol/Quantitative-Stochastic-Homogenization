@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.BallCaccioppoli
 import QuantitativeStochasticHomogenization.Ch04.Sec04.MultiscalePoincareWeight
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Energy
 import QuantitativeStochasticHomogenization.Ch04.Sec03.TrialGapCore
+import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421Printed
 
 /-!
 # Lemma 4.21 by the printed route: Steps 4 and 5, (4.101) and (4.102)
@@ -16,9 +17,10 @@ deduce, for each `j`, the existence of `u_j ∈ A₁` satisfying, for every `ρ 
 yields `‖∇w_j − ∇u_j‖_{L̲²(B_ρ)} ⩽ C (ρ/S) (1/S) ‖w_j − v_j‖_{L̲²(B_S)}`. Applying (4.99) [...]
 Taking the supremum over `ρ ∈ [r, S/2]`, we obtain (4.101)."
 
-Step 5 (AKM 10401-10459): the layer-cake formula for `‖∇w_j − ∇u_j‖²_{L²(Ψ_r^δ)}`, split at
-`rt = S/2`: below, (4.101); above, "we just give up the volume factor", `‖∇w_j‖_{L̲²(B_T)}` and
-`‖∇u_j‖_{L̲²(B_T)}` bounded by `C`; then Lemma A.4 and `(r/S)² S^{−2α} = r^{−2γ}`.
+Step 5 (AKM 10401-10459): the layer-cake formula (4.90) for `‖∇w_j − ∇u_j‖²_{L²(Φ_r^δ)}`, with the
+truncated heat kernel `Φ_r^δ = Φ_r 1_{B_T}` of (4.89), split at `rt = S/2`: below, (4.101); above,
+"we just give up the volume factor", `‖∇w_j‖_{L̲²(B_T)}` and `‖∇u_j‖_{L̲²(B_T)}` bounded by `C`;
+then Lemma A.4 and `(r/S)² S^{−2α} = r^{−2γ}`.
 
 Contents (all deterministic; Steps 2-3 enter through the hypothesis (4.99) on
 `‖w_j − v_j‖_{L̲²(B_S)}`, the form in which Step 3 states it, `∫_{B_S} (w − v)² ≤ S^d Z²`):
@@ -30,19 +32,13 @@ Contents (all deterministic; Steps 2-3 enter through the hypothesis (4.99) on
   `r ≥ X`).
 * `scalarRms_le_of_lintegral_le`: (4.99) in Step 3's form gives
   `‖w − v‖_{L̲²(B_S)} ≤ |B₁|^{-1/2} Z`.
-* `lintegral_expMask_mul_eq`: the layer-cake identity for `Ψ_r`,
-  `∫ Ψ_r F = ∫_0^∞ r^{-d} e^{-t} ∫_{B_{tr}} F dt`.
-* `estimate_4_102_det`: Step 5, the split at `rt = S/2`.
+* `estimate_4_102_det`: Step 5 with (4.90) (`lintegral_heatKernel_mul_le_layerCake`), the split
+  at `rt = S/2`.
 * `scale_4_102`: `(r/S)² S^{−2α} ≤ r^{−2γ}` for `S = r^{1+δ−ε}`, `ε` as on p. 155.
 * `tail_4_102`: the part above `S/2` is `≤ C r^{−2γ}` (the print's `≤ C S^{−100d}`).
 
-ROUTE DEVIATION (erratum E-4.102-Psi, question raised, drafts/qa-249e-erratum.md): Step 5 applies
-"the layer-cake formula (4.90)" to `Ψ_r = r^{-d} exp(−|x|/r)` ((4.71), (4.89)); (4.90) is the
-formula for the heat kernel `Φ_r`, with the weight `t^{d+1} exp(−t²/4)`, which does not bound
-`Ψ_r ∗ |f|` (the tail of `Ψ_r` is exponential, not Gaussian). The exact layer-cake identity for
-`Ψ_r`, with the weight `e^{−t}`, is used in its place; the split at `rt = S/2` and both bounds are
-the printed ones, and the conclusion is unchanged. Lemma A.4 is not needed: below `S/2` the bound
-is a deterministic multiple of the single random variable `‖w_j − v_j‖_{L̲²(B_S)}` of (4.99).
+Lemma A.4 is not needed: below `S/2` the bound is a deterministic multiple of the single random
+variable `‖w_j − v_j‖_{L̲²(B_S)}` of (4.99).
 -/
 
 open MeasureTheory Set Filter
@@ -195,266 +191,188 @@ theorem scalarRms_le_of_lintegral_le {S Z : ℝ} (hS : 0 < S) (hZ : 0 ≤ Z) {f 
 
 /-! ## Step 5: (4.102) -/
 
-/-- `∫_a^∞ e^{-t} dt = e^{-a}`, as a lower integral. -/
-private theorem lintegral_Ioi_exp_neg (a : ℝ) :
-    ∫⁻ t in Ioi a, ENNReal.ofReal (Real.exp (-t)) = ENNReal.ofReal (Real.exp (-a)) := by
-  rw [← ofReal_integral_eq_lintegral_ofReal (integrableOn_exp_neg_Ioi a)
-    (Eventually.of_forall fun t => (Real.exp_pos _).le), integral_exp_neg_Ioi]
+/-- The Gaussian moment `∫_0^∞ t^q e^{-b t²} dt` as a lower integral. -/
+private theorem lintegral_Ioi_rpow_mul_exp_eq {b q : ℝ} (hb : 0 < b) (hq : -1 < q) :
+    ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ q * Real.exp (-b * t ^ 2)) =
+      ENNReal.ofReal (∫ t in Ioi (0 : ℝ), t ^ q * Real.exp (-b * t ^ 2)) :=
+  (ofReal_integral_eq_lintegral_ofReal (integrableOn_rpow_mul_exp_neg_mul_sq hb hq)
+    ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => by
+      have ht0 : 0 < t := ht
+      positivity))).symm
 
-/-- `∫_0^∞ e^{-t} t^n dt = n!`, as a lower integral. -/
-private theorem lintegral_Ioi_exp_neg_mul_pow (n : ℕ) :
-    ∫⁻ t in Ioi 0, ENNReal.ofReal (Real.exp (-t) * t ^ n) = ENNReal.ofReal (n.factorial) := by
-  have hs : (0 : ℝ) < n + 1 := by positivity
-  have he : ∀ t ∈ Ioi (0 : ℝ), Real.exp (-t) * t ^ ((n + 1 : ℝ) - 1) = Real.exp (-t) * t ^ n := by
-    intro t _
-    rw [add_sub_cancel_right, Real.rpow_natCast]
-  have hint : IntegrableOn (fun t : ℝ => Real.exp (-t) * t ^ n) (Ioi 0) :=
-    (Real.GammaIntegral_convergent hs).congr_fun he measurableSet_Ioi
-  rw [← ofReal_integral_eq_lintegral_ofReal hint ?_]
-  · congr 1
-    rw [← setIntegral_congr_fun measurableSet_Ioi he, ← Real.Gamma_eq_integral hs,
-      Real.Gamma_nat_eq_factorial]
-  · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
-    exact mul_nonneg (Real.exp_pos _).le (pow_nonneg (le_of_lt ht) n)
-
-/-- `e^{-|x|/r} = ∫_0^∞ 1_{t > |x|/r} e^{-t} dt`. -/
-private theorem ofReal_expMask_eq_lintegral {r : ℝ} (hr : 0 < r) (x : Vec d) :
-    ENNReal.ofReal (expMask d r x) =
-      ∫⁻ t in Ioi 0, (Ioi (euclideanNorm x / r)).indicator
-        (fun t => ENNReal.ofReal (r ^ (-(d : ℝ)) * Real.exp (-t))) t := by
-  have hx0 : 0 ≤ euclideanNorm x / r := div_nonneg (euclideanNorm_nonneg' x) hr.le
-  have hc : 0 ≤ r ^ (-(d : ℝ)) := Real.rpow_nonneg hr.le _
-  rw [lintegral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
-    inter_eq_left.mpr (Ioi_subset_Ioi hx0)]
-  simp_rw [ENNReal.ofReal_mul hc]
-  rw [lintegral_const_mul _ (by fun_prop : Measurable fun t : ℝ => ENNReal.ofReal (Real.exp (-t))),
-    lintegral_Ioi_exp_neg, ← ENNReal.ofReal_mul hc]
-  unfold expMask
-  congr 2
+/-- Rearranging `ofReal a * (ofReal b * V * ofReal c)` into `V * ofReal (a b c)`. -/
+private theorem ofReal_mul_mul_mul_eq {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (V : ℝ≥0∞) :
+    ENNReal.ofReal a * (ENNReal.ofReal b * V * ENNReal.ofReal c) =
+      V * ENNReal.ofReal (a * b * c) := by
+  rw [ENNReal.ofReal_mul (mul_nonneg ha hb), ENNReal.ofReal_mul ha]
   ring
 
-/-- **The layer-cake identity for `Ψ_r`** (the replacement of (4.90) in Step 5, erratum
-E-4.102-Psi): for `F ≥ 0`, `∫ Ψ_r F = ∫_0^∞ r^{-d} e^{-t} ∫_{B_{tr}} F dt`. -/
-theorem lintegral_expMask_mul_eq {r : ℝ} (hr : 0 < r) {F : Vec d → ℝ≥0∞}
-    (hF : AEMeasurable F volume) :
-    ∫⁻ x, ENNReal.ofReal (expMask d r x) * F x =
-      ∫⁻ t in Ioi 0, ENNReal.ofReal (r ^ (-(d : ℝ)) * Real.exp (-t)) *
-        ∫⁻ x in ball 0 (t * r), F x := by
-  set w : ℝ → ℝ≥0∞ := fun t => ENNReal.ofReal (r ^ (-(d : ℝ)) * Real.exp (-t)) with hw
-  have hwm : Measurable w := by
-    rw [hw]
-    exact (by fun_prop : Continuous fun t : ℝ =>
-      r ^ (-(d : ℝ)) * Real.exp (-t)).measurable.ennreal_ofReal
-  have hnorm : Measurable fun x : Vec d => euclideanNorm x / r :=
-    continuous_euclideanNorm_weight.measurable.div_const r
-  have hS : MeasurableSet {p : Vec d × ℝ | euclideanNorm p.1 / r < p.2} :=
-    measurableSet_lt (hnorm.comp measurable_fst) measurable_snd
-  have hprod : AEMeasurable (Function.uncurry fun (x : Vec d) (t : ℝ) =>
-      (Ioi (euclideanNorm x / r)).indicator w t * F x)
-      (volume.prod (volume.restrict (Ioi (0 : ℝ)))) := by
-    have e : (Function.uncurry fun (x : Vec d) (t : ℝ) =>
-        (Ioi (euclideanNorm x / r)).indicator w t * F x) =
-        fun p => {p : Vec d × ℝ | euclideanNorm p.1 / r < p.2}.indicator
-          (fun p => w p.2) p * F p.1 := by
-      funext p
-      simp only [Function.uncurry, indicator_apply, mem_Ioi, mem_ofPred_eq]
-    rw [e]
-    exact ((hwm.comp measurable_snd).indicator hS).aemeasurable.mul hF.comp_fst
-  calc ∫⁻ x, ENNReal.ofReal (expMask d r x) * F x
-      = ∫⁻ x, ∫⁻ t in Ioi 0, (Ioi (euclideanNorm x / r)).indicator w t * F x := by
-        refine lintegral_congr fun x => ?_
-        rw [ofReal_expMask_eq_lintegral hr x,
-          lintegral_mul_const _ (hwm.indicator measurableSet_Ioi)]
-    _ = ∫⁻ t in Ioi 0, ∫⁻ x, (Ioi (euclideanNorm x / r)).indicator w t * F x :=
-        lintegral_lintegral_swap hprod
-    _ = ∫⁻ t in Ioi 0, w t * ∫⁻ x in ball 0 (t * r), F x := by
-        refine lintegral_congr fun t => ?_
-        rw [← lintegral_indicator (measurableSet_ball' 0 _), ← lintegral_const_mul' _ _
-          ENNReal.ofReal_ne_top]
-        refine lintegral_congr fun x => ?_
-        have hiff : euclideanNorm x / r < t ↔ x ∈ ball (0 : Vec d) (t * r) := by
-          rw [div_lt_iff₀ hr]
-          show _ ↔ euclideanNorm (x - 0) < t * r
-          rw [sub_zero]
-        by_cases h : euclideanNorm x / r < t
-        · rw [indicator_of_mem (mem_Ioi.mpr h), indicator_of_mem (hiff.mp h)]
-        · rw [indicator_of_notMem (fun h' => h (mem_Ioi.mp h')),
-            indicator_of_notMem (fun h' => h (hiff.mpr h')), zero_mul, mul_zero]
-
-/-- The bound for one `t > 0` in Step 5: below `S/2` by (4.101) at `ρ = max(t, 1) r`, above by
-the energy on `B_T`. -/
-private theorem step5_pointwise {r S T K M t : ℝ} (hr : 0 < r) (h2rS : 2 * r ≤ S)
-    (ht : 0 < t) {F : Vec d → ℝ≥0∞}
-    (h4101 : ∀ ρ : ℝ, r ≤ ρ → 2 * ρ ≤ S →
-      ∫⁻ x in ball 0 ρ, F x ≤ volume (ball (0 : Vec d) ρ) * ENNReal.ofReal ((ρ * K) ^ 2))
-    (hT : ∫⁻ x in ball 0 T, F x ≤ volume (ball (0 : Vec d) T) * ENNReal.ofReal (M ^ 2)) :
-    ENNReal.ofReal (r ^ (-(d : ℝ)) * Real.exp (-t)) *
-        ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x ≤
-      volume (ball (0 : Vec d) 1) * ENNReal.ofReal (Real.exp (-t) * (1 + t ^ (d + 2)) *
-        (r * K) ^ 2) +
-      volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((T / r) ^ d * M ^ 2) *
-        (Ioi (S / (2 * r))).indicator (fun t => ENNReal.ofReal (Real.exp (-t))) t := by
-  have hc : 0 ≤ r ^ (-(d : ℝ)) := Real.rpow_nonneg hr.le _
-  have hrd : r ^ (-(d : ℝ)) * r ^ d = 1 := by
-    rw [Real.rpow_neg hr.le, Real.rpow_natCast, inv_mul_cancel₀ (pow_ne_zero _ hr.ne')]
-  by_cases hts : t ≤ S / (2 * r)
-  · -- below `S/2`: (4.101) at `ρ = m r`, `m = max t 1`
-    rw [indicator_of_notMem (fun h => absurd (mem_Ioi.mp h) (not_lt.mpr hts)), mul_zero, add_zero]
-    set m := max t 1 with hm
-    have hm1 : 1 ≤ m := le_max_right _ _
-    have hm0 : 0 < m := one_pos.trans_le hm1
-    have htm : t ≤ m := le_max_left _ _
-    have hmS : 2 * (m * r) ≤ S := by
-      rcases le_total t 1 with h | h
-      · rw [hm, max_eq_right h]; linarith
-      · rw [hm, max_eq_left h]
-        have := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * r)).1 hts
-        linarith
-    have hsub : ball (0 : Vec d) (t * r) ⊆ ball 0 (m * r) :=
-      ball_zero_subset_ball_zero (mul_le_mul_of_nonneg_right htm hr.le)
-    have h1 : ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x ≤
-        volume (ball (0 : Vec d) (m * r)) * ENNReal.ofReal ((m * r * K) ^ 2) := by
-      refine (lintegral_mono_set hsub).trans ((lintegral_mono fun x => ?_).trans
-        (h4101 (m * r) (le_mul_of_one_le_left hr.le hm1) hmS))
-      exact indicator_le_self _ _ x
-    have hvol : volume (ball (0 : Vec d) (m * r)) =
-        ENNReal.ofReal ((m * r) ^ d) * volume (ball (0 : Vec d) 1) := by
-      rw [← volume_ball_zero_mul (mul_pos hm0 hr) 1, mul_one]
-    calc ENNReal.ofReal (r ^ (-(d : ℝ)) * Real.exp (-t)) *
-          ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x
-        ≤ ENNReal.ofReal (r ^ (-(d : ℝ)) * Real.exp (-t)) *
-            (ENNReal.ofReal ((m * r) ^ d) * volume (ball (0 : Vec d) 1) *
-              ENNReal.ofReal ((m * r * K) ^ 2)) := by
-          rw [← hvol]; gcongr
-      _ = volume (ball (0 : Vec d) 1) * ENNReal.ofReal (Real.exp (-t) * m ^ (d + 2) *
-            (r * K) ^ 2) := by
-          rw [mul_comm (ENNReal.ofReal ((m * r) ^ d)), mul_assoc, ← mul_assoc,
-            mul_comm (ENNReal.ofReal _) (volume _), mul_assoc, ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_mul (by positivity)]
-          congr 2
-          rw [pow_add, mul_pow, mul_pow]
-          linear_combination (Real.exp (-t) * m ^ d * m ^ 2 * K ^ 2 * r ^ 2) * hrd
-      _ ≤ volume (ball (0 : Vec d) 1) * ENNReal.ofReal (Real.exp (-t) * (1 + t ^ (d + 2)) *
-            (r * K) ^ 2) := by
-          gcongr
-          rcases le_total t 1 with h | h
-          · rw [hm, max_eq_right h, one_pow]; linarith [pow_nonneg ht.le (d + 2)]
-          · rw [hm, max_eq_left h]; linarith
-  · -- above `S/2`: give up the volume factor
-    have hts' : S / (2 * r) < t := not_le.mp hts
-    rw [indicator_of_mem (mem_Ioi.mpr hts')]
-    have h1 : ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x ≤
-        volume (ball (0 : Vec d) T) * ENNReal.ofReal (M ^ 2) := by
-      refine le_trans ?_ hT
-      rw [lintegral_indicator (measurableSet_ball 0 T),
-        Measure.restrict_restrict (measurableSet_ball 0 T)]
-      exact lintegral_mono_set inter_subset_left
-    have hT0 : 0 < T ∨ T ≤ 0 := lt_or_ge 0 T
-    rcases hT0 with hT0 | hT0
-    · have hvol : volume (ball (0 : Vec d) T) =
-          ENNReal.ofReal ((T / r) ^ d * r ^ d) * volume (ball (0 : Vec d) 1) := by
-        rw [← mul_pow, div_mul_cancel₀ _ hr.ne', ← volume_ball_zero_mul hT0 1,
-          mul_one]
-      refine le_add_left ?_
-      calc ENNReal.ofReal (r ^ (-(d : ℝ)) * Real.exp (-t)) *
-            ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x
-          ≤ ENNReal.ofReal (r ^ (-(d : ℝ)) * Real.exp (-t)) *
-              (ENNReal.ofReal ((T / r) ^ d * r ^ d) * volume (ball (0 : Vec d) 1) *
-                ENNReal.ofReal (M ^ 2)) := by
-            rw [← hvol]; gcongr
-        _ = volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((T / r) ^ d * M ^ 2) *
-              ENNReal.ofReal (Real.exp (-t)) := by
-            rw [mul_comm (ENNReal.ofReal ((T / r) ^ d * r ^ d)), mul_assoc, ← mul_assoc,
-              mul_comm (ENNReal.ofReal _) (volume _), mul_assoc, mul_assoc,
-              ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-              ← ENNReal.ofReal_mul (by positivity)]
-            congr 2
-            linear_combination (Real.exp (-t) * (T / r) ^ d * M ^ 2) * hrd
-    · have hempty : ball (0 : Vec d) T = ∅ := by
-        ext x
-        simp only [mem_empty_iff_false, iff_false]
-        intro hx
-        have hx' : euclideanNorm (x - 0) < T := hx
-        linarith [euclideanNorm_nonneg' (x - 0)]
-      rw [hempty]
-      simp
-
-/-- ROUTE DEVIATION (erratum E-4.102-Psi, question raised, drafts/qa-249e-erratum.md): the print
-applies the heat-kernel layer-cake formula (4.90) to `Ψ_r`, for which its Gaussian weight is false;
-the exact layer-cake identity for `Ψ_r` (`lintegral_expMask_mul_eq`) is used in its place.
-
-**Step 5 of the proof of Lemma 4.21, (4.102)**, deterministic: let `F = |∇w − ∇u|²` with
-(4.101) in the form `∫_{B_ρ} F ≤ |B_ρ| (ρK)²` for `ρ ∈ [r, S/2]` (`K = C S^{−2} ‖w − v‖_{L̲²(B_S)}`
-from `estimate_4_101_det`) and the energy bound `∫_{B_T} F ≤ |B_T| M²`. Then
-`‖(∇w − ∇u) 1_{B_T}‖²_{L²(Ψ_r)} ≤ |B₁| ((1 + (d+2)!) (rK)² + e^{−S/(2r)} (T/r)^d M²)`.
-
-Proof as printed, with the layer-cake identity for `Ψ_r` (erratum E-4.102-Psi): the split at
-`rt = S/2`; below, (4.101) at `ρ = max(t, 1) r`; above, "we just give up the volume factor". -/
-theorem estimate_4_102_det {r S T K M : ℝ} (hr : 0 < r) (h2rS : 2 * r ≤ S) (hST : S ≤ T)
+/-- The bound for one `t > 1` in Step 5, under the layer-cake weight `t^{d+1} e^{-t²/4} (tr)^{-d}`
+of (4.90): below `rt = S/2` by (4.101) at `ρ = tr`; above, "we just give up the volume factor",
+with `e^{-t²/4} ≤ e² e^{-S/(2r)} e^{-t²/8}` for `t > S/(2r)`. -/
+private theorem step5_pointwise {r S T K M t : ℝ} (hr : 0 < r) (ht : 1 < t) (hT0 : 0 < T)
     {F : Vec d → ℝ≥0∞}
-    (hF : AEMeasurable F volume)
     (h4101 : ∀ ρ : ℝ, r ≤ ρ → 2 * ρ ≤ S →
       ∫⁻ x in ball 0 ρ, F x ≤ volume (ball (0 : Vec d) ρ) * ENNReal.ofReal ((ρ * K) ^ 2))
     (hT : ∫⁻ x in ball 0 T, F x ≤ volume (ball (0 : Vec d) T) * ENNReal.ofReal (M ^ 2)) :
-    ∫⁻ x, ENNReal.ofReal (expMask d r x) * (ball (0 : Vec d) T).indicator F x ≤
-      volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((1 + (d + 2).factorial) * (r * K) ^ 2 +
-        Real.exp (-(S / (2 * r))) * (T / r) ^ d * M ^ 2) := by
-  have hS : 0 < S := by linarith
-  have hS0 : 0 ≤ S / (2 * r) := by positivity
-  have hTr : 0 ≤ T / r := div_nonneg (hS.le.trans hST) hr.le
-  have hTM : 0 ≤ (T / r) ^ d * M ^ 2 := mul_nonneg (pow_nonneg hTr d) (sq_nonneg M)
-  rw [lintegral_expMask_mul_eq hr (hF.indicator (measurableSet_ball 0 T))]
-  have hm1 : Measurable fun t : ℝ => ENNReal.ofReal (Real.exp (-t) * (1 + t ^ (d + 2)) *
-      (r * K) ^ 2) := by fun_prop
-  have hm2 : Measurable ((Ioi (S / (2 * r))).indicator
-      fun t : ℝ => ENNReal.ofReal (Real.exp (-t))) :=
-    (by fun_prop : Measurable fun t : ℝ => ENNReal.ofReal (Real.exp (-t))).indicator
-      measurableSet_Ioi
-  calc ∫⁻ t in Ioi 0, ENNReal.ofReal (r ^ (-(d : ℝ)) * Real.exp (-t)) *
-        ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x
-      ≤ ∫⁻ t in Ioi 0, (volume (ball (0 : Vec d) 1) * ENNReal.ofReal (Real.exp (-t) *
-          (1 + t ^ (d + 2)) * (r * K) ^ 2) +
-          volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((T / r) ^ d * M ^ 2) *
-            (Ioi (S / (2 * r))).indicator (fun t => ENNReal.ofReal (Real.exp (-t))) t) := by
-        refine setLIntegral_mono' measurableSet_Ioi fun t ht => ?_
-        exact step5_pointwise hr h2rS (mem_Ioi.mp ht) h4101 hT
-    _ = volume (ball (0 : Vec d) 1) * (∫⁻ t in Ioi 0, ENNReal.ofReal (Real.exp (-t) *
-          (1 + t ^ (d + 2)) * (r * K) ^ 2)) +
-        volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((T / r) ^ d * M ^ 2) *
-          ∫⁻ t in Ioi 0, (Ioi (S / (2 * r))).indicator
-            (fun t => ENNReal.ofReal (Real.exp (-t))) t := by
-        rw [lintegral_add_left (hm1.const_mul _), lintegral_const_mul _ hm1,
-          lintegral_const_mul _ hm2]
-    _ = volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((1 + (d + 2).factorial) * (r * K) ^ 2 +
-          Real.exp (-(S / (2 * r))) * (T / r) ^ d * M ^ 2) := by
-        have hI1 : ∫⁻ t in Ioi 0, ENNReal.ofReal (Real.exp (-t) * (1 + t ^ (d + 2)) *
-            (r * K) ^ 2) = ENNReal.ofReal ((1 + (d + 2).factorial) * (r * K) ^ 2) := by
-          have hc : 0 ≤ (r * K) ^ 2 := sq_nonneg _
-          have e : EqOn (fun t : ℝ => ENNReal.ofReal (Real.exp (-t) * (1 + t ^ (d + 2)) *
-              (r * K) ^ 2)) (fun t => ENNReal.ofReal ((r * K) ^ 2) *
-                (ENNReal.ofReal (Real.exp (-t)) + ENNReal.ofReal (Real.exp (-t) * t ^ (d + 2))))
-              (Ioi 0) := by
-            intro t ht
-            have ht0 : (0 : ℝ) ≤ t := le_of_lt ht
-            simp only
-            rw [show Real.exp (-t) * (1 + t ^ (d + 2)) * (r * K) ^ 2 =
-                (r * K) ^ 2 * (Real.exp (-t) + Real.exp (-t) * t ^ (d + 2)) by ring,
-              ENNReal.ofReal_mul hc, ENNReal.ofReal_add (Real.exp_pos _).le
-                (mul_nonneg (Real.exp_pos _).le (pow_nonneg ht0 _))]
-          rw [setLIntegral_congr_fun measurableSet_Ioi e, lintegral_const_mul _ (by fun_prop),
-            lintegral_add_left (by fun_prop), lintegral_Ioi_exp_neg 0,
-            lintegral_Ioi_exp_neg_mul_pow, neg_zero, Real.exp_zero,
-            ← ENNReal.ofReal_add zero_le_one (by positivity), ← ENNReal.ofReal_mul hc]
-          congr 1
-          ring
-        have hI2 : ∫⁻ t in Ioi 0, (Ioi (S / (2 * r))).indicator
-            (fun t => ENNReal.ofReal (Real.exp (-t))) t =
-            ENNReal.ofReal (Real.exp (-(S / (2 * r)))) := by
-          rw [lintegral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
-            inter_eq_left.mpr (Ioi_subset_Ioi hS0), lintegral_Ioi_exp_neg]
-        rw [hI1, hI2, mul_assoc, ← ENNReal.ofReal_mul hTM, ← mul_add,
-          ← ENNReal.ofReal_add (by positivity) (mul_nonneg hTM (Real.exp_pos _).le)]
+    ENNReal.ofReal (t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ))) *
+        ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x ≤
+      volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((r * K) ^ 2 *
+          (t ^ ((d : ℝ) + 3) * Real.exp (-(1 / 4) * t ^ 2)) +
+        Real.exp 2 * Real.exp (-(S / (2 * r))) * (T / r) ^ d * M ^ 2 *
+          (t ^ ((d : ℝ) + 1) * Real.exp (-(1 / 8) * t ^ 2))) := by
+  have ht0 : 0 < t := by linarith
+  have htr : 0 < t * r := mul_pos ht0 hr
+  have hw0 : 0 ≤ t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ)) := by positivity
+  have hA : 0 ≤ (r * K) ^ 2 * (t ^ ((d : ℝ) + 3) * Real.exp (-(1 / 4) * t ^ 2)) := by positivity
+  have hB : 0 ≤ Real.exp 2 * Real.exp (-(S / (2 * r))) * (T / r) ^ d * M ^ 2 *
+      (t ^ ((d : ℝ) + 1) * Real.exp (-(1 / 8) * t ^ 2)) := by positivity
+  have e1 : (t * r) ^ (-(d : ℝ)) * (t * r) ^ d = 1 := by
+    rw [Real.rpow_neg htr.le, Real.rpow_natCast, inv_mul_cancel₀ (pow_ne_zero _ htr.ne')]
+  by_cases hts : 2 * (t * r) ≤ S
+  · -- below `S/2`: (4.101) at `ρ = tr`
+    have h1 : ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x ≤
+        ENNReal.ofReal ((t * r) ^ d) * volume (ball (0 : Vec d) 1) *
+          ENNReal.ofReal ((t * r * K) ^ 2) := by
+      rw [← volume_ball_zero_mul htr 1, mul_one]
+      exact (lintegral_mono fun x => indicator_le_self _ _ x).trans
+        (h4101 (t * r) (le_mul_of_one_le_left hr.le ht.le) hts)
+    have e2 : t ^ ((d : ℝ) + 3) = t ^ (d + 1) * t ^ 2 := by
+      rw [show (d : ℝ) + 3 = ((d + 3 : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast]
+      ring
+    have e3 : Real.exp (-t ^ 2 / 4) = Real.exp (-(1 / 4) * t ^ 2) := by congr 1; ring
+    calc ENNReal.ofReal (t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ))) *
+          ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x
+        ≤ ENNReal.ofReal (t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ))) *
+            (ENNReal.ofReal ((t * r) ^ d) * volume (ball (0 : Vec d) 1) *
+              ENNReal.ofReal ((t * r * K) ^ 2)) := by gcongr
+      _ = volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((r * K) ^ 2 *
+            (t ^ ((d : ℝ) + 3) * Real.exp (-(1 / 4) * t ^ 2))) := by
+          have e : t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ)) * (t * r) ^ d *
+              (t * r * K) ^ 2 =
+                (r * K) ^ 2 * (t ^ ((d : ℝ) + 3) * Real.exp (-(1 / 4) * t ^ 2)) := by
+            rw [e2, e3]
+            linear_combination (t ^ (d + 1) * Real.exp (-(1 / 4) * t ^ 2) * t ^ 2 * r ^ 2 * K ^ 2) *
+              e1
+          rw [← e, ofReal_mul_mul_mul_eq hw0 (by positivity)]
+      _ ≤ _ := by gcongr; exact le_add_of_nonneg_right hB
+  · -- above `S/2`: give up the volume factor
+    have hts' : S / (2 * r) < t := by
+      rw [div_lt_iff₀ (by positivity)]
+      linarith
+    have h1 : ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x ≤
+        ENNReal.ofReal (T ^ d) * volume (ball (0 : Vec d) 1) * ENNReal.ofReal (M ^ 2) := by
+      rw [← volume_ball_zero_mul hT0 1, mul_one]
+      refine le_trans ?_ hT
+      rw [lintegral_indicator (measurableSet_ball' 0 T),
+        Measure.restrict_restrict (measurableSet_ball' 0 T)]
+      exact lintegral_mono_set inter_subset_left
+    have hvol : (t * r) ^ (-(d : ℝ)) * T ^ d ≤ (T / r) ^ d := by
+      rw [Real.rpow_neg htr.le, Real.rpow_natCast, div_pow, inv_mul_eq_div]
+      refine div_le_div_of_nonneg_left (by positivity) (by positivity) ?_
+      rw [mul_pow]
+      exact le_mul_of_one_le_left (by positivity) (one_le_pow₀ ht.le)
+    have hexp : Real.exp (-t ^ 2 / 4) ≤
+        Real.exp 2 * Real.exp (-(S / (2 * r))) * Real.exp (-(1 / 8) * t ^ 2) := by
+      rw [← Real.exp_add, ← Real.exp_add]
+      refine Real.exp_le_exp.mpr ?_
+      nlinarith [sq_nonneg (t - 4)]
+    have e4 : t ^ ((d : ℝ) + 1) = t ^ (d + 1) := by
+      rw [show (d : ℝ) + 1 = ((d + 1 : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast]
+    have hreal : t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ)) * T ^ d * M ^ 2 ≤
+        Real.exp 2 * Real.exp (-(S / (2 * r))) * (T / r) ^ d * M ^ 2 *
+          (t ^ ((d : ℝ) + 1) * Real.exp (-(1 / 8) * t ^ 2)) := by
+      rw [e4]
+      have hp : 0 ≤ t ^ (d + 1) := by positivity
+      have hM : 0 ≤ M ^ 2 := sq_nonneg M
+      calc t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ)) * T ^ d * M ^ 2
+          = t ^ (d + 1) * M ^ 2 * Real.exp (-t ^ 2 / 4) * ((t * r) ^ (-(d : ℝ)) * T ^ d) := by
+            ring
+        _ ≤ t ^ (d + 1) * M ^ 2 * (Real.exp 2 * Real.exp (-(S / (2 * r))) *
+              Real.exp (-(1 / 8) * t ^ 2)) * (T / r) ^ d := by gcongr
+        _ = _ := by ring
+    calc ENNReal.ofReal (t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ))) *
+          ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x
+        ≤ ENNReal.ofReal (t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ))) *
+            (ENNReal.ofReal (T ^ d) * volume (ball (0 : Vec d) 1) * ENNReal.ofReal (M ^ 2)) := by
+          gcongr
+      _ = volume (ball (0 : Vec d) 1) * ENNReal.ofReal
+            (t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * r) ^ (-(d : ℝ)) * T ^ d * M ^ 2) := by
+          rw [ofReal_mul_mul_mul_eq hw0 (by positivity)]
+      _ ≤ _ := by
+          gcongr
+          exact hreal.trans (le_add_of_nonneg_left hA)
+
+/-- **Step 5 of the proof of Lemma 4.21, (4.102)**, deterministic, as printed (AKM 10401-10459):
+let `F = |∇w − ∇u|²` with (4.101) in the form `∫_{B_ρ} F ≤ |B_ρ| (ρK)²` for `ρ ∈ [r, S/2]`
+(`K = C S^{−2} ‖w − v‖_{L̲²(B_S)}` from `estimate_4_101_det`) and the energy bound
+`∫_{B_T} F ≤ |B_T| M²`. Then, with the truncated heat kernel `Φ_r^δ = Φ_r 1_{B_T}` of (4.89),
+`‖(∇w − ∇u)‖²_{L²(Φ_r^δ)} ≤ C(d) |B₁| (G₁ (rK)² + G₂ e^{−S/(2r)} (T/r)^d M²)` with Gaussian
+moments `G₁, G₂(d)`.
+
+Proof as printed: the layer-cake formula (4.90) (`lintegral_heatKernel_mul_le_layerCake`), split
+at `rt = S/2`; below, (4.101) at `ρ = rt`; above, "we just give up the volume factor"; the two
+integrals in `t` are Gaussian moments (the tail one carrying `e^{−S/(2r)}`). -/
+theorem estimate_4_102_det :
+    ∃ G₁ G₂ : ℝ, 0 ≤ G₁ ∧ 0 ≤ G₂ ∧ ∀ {r S T K M : ℝ}, 0 < r → 2 * r ≤ S → S ≤ T →
+      ∀ {F : Vec d → ℝ≥0∞}, AEMeasurable F volume →
+      (∀ ρ : ℝ, r ≤ ρ → 2 * ρ ≤ S →
+        ∫⁻ x in ball 0 ρ, F x ≤ volume (ball (0 : Vec d) ρ) * ENNReal.ofReal ((ρ * K) ^ 2)) →
+      (∫⁻ x in ball 0 T, F x ≤ volume (ball (0 : Vec d) T) * ENNReal.ofReal (M ^ 2)) →
+      ∫⁻ x, ENNReal.ofReal (heatKernel 0 r x) * (ball (0 : Vec d) T).indicator F x ≤
+        ENNReal.ofReal (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2)) * (volume (ball (0 : Vec d) 1) *
+          ENNReal.ofReal (G₁ * (r * K) ^ 2 +
+            G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d * M ^ 2)) := by
+  have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  have hq3 : (-1 : ℝ) < (d : ℝ) + 3 := by linarith
+  have hq1 : (-1 : ℝ) < (d : ℝ) + 1 := by linarith
+  set G₁ : ℝ := ∫ t in Ioi (0 : ℝ), t ^ ((d : ℝ) + 3) * Real.exp (-(1 / 4) * t ^ 2) with hG₁
+  set G₂ : ℝ := ∫ t in Ioi (0 : ℝ), t ^ ((d : ℝ) + 1) * Real.exp (-(1 / 8) * t ^ 2) with hG₂
+  have hG1 : 0 ≤ G₁ := setIntegral_nonneg measurableSet_Ioi fun t ht => by
+    have ht0 : 0 < t := ht
+    positivity
+  have hG2 : 0 ≤ G₂ := setIntegral_nonneg measurableSet_Ioi fun t ht => by
+    have ht0 : 0 < t := ht
+    positivity
+  refine ⟨G₁, Real.exp 2 * G₂, hG1, by positivity,
+    fun {r S T K M} hr h2rS hST {F} hF h4101 hT => ?_⟩
+  have hT0 : 0 < T := by linarith
+  have hlc := lintegral_heatKernel_mul_le_layerCake (d := d) hr 0
+    (hF.indicator (measurableSet_ball' 0 T))
+  refine hlc.trans (mul_le_mul_right ?_ _)
+  set A : ℝ := (r * K) ^ 2 with hAdef
+  set B : ℝ := Real.exp 2 * Real.exp (-(S / (2 * r))) * (T / r) ^ d * M ^ 2 with hBdef
+  have hA : 0 ≤ A := sq_nonneg _
+  have hB : 0 ≤ B := by positivity
+  have hm : ∀ {q b : ℝ}, Measurable fun t : ℝ => ENNReal.ofReal (t ^ q * Real.exp (-b * t ^ 2)) :=
+    fun {q b} => ((measurable_id.pow_const q).mul (by fun_prop)).ennreal_ofReal
+  calc ∫⁻ t in Ioi 1, ENNReal.ofReal (t ^ (d + 1) * Real.exp (-t ^ 2 / 4) *
+          (t * r) ^ (-(d : ℝ))) * ∫⁻ x in ball 0 (t * r), (ball (0 : Vec d) T).indicator F x
+      ≤ ∫⁻ t in Ioi 1, volume (ball (0 : Vec d) 1) * ENNReal.ofReal
+          (A * (t ^ ((d : ℝ) + 3) * Real.exp (-(1 / 4) * t ^ 2)) +
+            B * (t ^ ((d : ℝ) + 1) * Real.exp (-(1 / 8) * t ^ 2))) :=
+        setLIntegral_mono' measurableSet_Ioi fun t ht =>
+          step5_pointwise hr (mem_Ioi.mp ht) hT0 h4101 hT
+    _ ≤ ∫⁻ t in Ioi 0, volume (ball (0 : Vec d) 1) *
+          (ENNReal.ofReal A * ENNReal.ofReal (t ^ ((d : ℝ) + 3) * Real.exp (-(1 / 4) * t ^ 2)) +
+            ENNReal.ofReal B *
+              ENNReal.ofReal (t ^ ((d : ℝ) + 1) * Real.exp (-(1 / 8) * t ^ 2))) := by
+        refine (lintegral_mono_set (Ioi_subset_Ioi zero_le_one)).trans
+          (setLIntegral_mono' measurableSet_Ioi fun t ht => le_of_eq ?_)
+        have ht0 : 0 < t := ht
+        rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul hA,
+          ENNReal.ofReal_mul hB]
+    _ = volume (ball (0 : Vec d) 1) * (ENNReal.ofReal A * ENNReal.ofReal G₁ +
+          ENNReal.ofReal B * ENNReal.ofReal G₂) := by
+        rw [lintegral_const_mul' _ _ (volume_ball_ne_top' 0 1),
+          lintegral_add_left (hm.const_mul _), lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_Ioi_rpow_mul_exp_eq
+            (by norm_num) hq3, lintegral_Ioi_rpow_mul_exp_eq (by norm_num) hq1]
+    _ = _ := by
+        rw [← ENNReal.ofReal_mul hA, ← ENNReal.ofReal_mul hB,
+          ← ENNReal.ofReal_add (mul_nonneg hA hG1) (mul_nonneg hB hG2)]
         congr 2
+        rw [hAdef, hBdef]
         ring
 
 /-- `r^q e^{−r^κ/2}` is bounded on `r ≥ 1`, by `2^n n!` with `n = ⌈q/κ⌉`. -/
