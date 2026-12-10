@@ -257,4 +257,297 @@ theorem SublinearCorrectorFamily.sqrt_objective_minimizer_le {Λ : ℝ} {a : Coe
   have h := Real.sqrt_le_sqrt hmin
   linarith
 
+/-- **(4.99) on the event of Step 3, with the remainder absorbed** (item C of the quantitative
+(4.88)): the hypotheses of `estimate_4_99_on_event`, plus the smallness
+`C (1 + C₂₀) K₁ (1 + C_I)² e^{−(T/S)²/(2c)} ≤ |B₁|/2` of the factor of the last term (it holds for
+`T/S = r^ε` large). The last term `K₁ (1 + C_I)² ‖ũ − (v − c)‖²_{L̲²(B_T)} (S/T)^{2m} e^{−(T/S)²/(2c)}`
+of (4.99) is bounded through `ũ − (v − c) ∈ A_m`:
+* Theorem 3.8 (i)_m on the event (`statementI`, `C_I R^{−δ} ≤ ½`) and the growth of polynomials of
+  degree `≤ m` (`scalarRms_poly_growth`): `‖ũ − (v − c)‖_{L̲²(B_T)} ≤ 3 C_P (T/S)^m ‖ũ − (v − c)‖_{L̲²(B_S)}`;
+* (4.100) at `t = S`: `‖ũ − w‖_{L̲²(B_S)} ≤ |B₁|^{−1/2} K₀ C_III C_w (S/T)^m S`;
+and is absorbed into the left side. The conclusion is
+`‖w − (v − c)‖²_{L̲²(B_S)} ≤ (2C(1 + C₂₀) + 1)/|B₁| · (B + (K₀ C_III C_w)² (S/T)^{2m} S²)`. -/
+theorem estimate_4_99_absorbed {Λ : ℝ} (hd : 2 ≤ d) {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ)
+    (hθ1 : θ ≤ 1) {m : ℕ} (hm : 1 ≤ m) :
+    ∃ C c K₁ K₀ : ℝ, 0 < C ∧ 0 < c ∧ 0 ≤ K₁ ∧ 0 < K₀ ∧
+    ∀ (a : CoefficientField d Λ) (A : Mat d) (CI δ CIII C20 σ₀ X S T Cw B c₀ : ℝ),
+      Step3Event a m A CI δ CIII C20 σ₀ θ X → 0 ≤ CI → 0 < δ → 0 ≤ CIII → 0 ≤ C20 →
+      σ ≤ σ₀ → 0 < S → X ≤ S → S ≤ T → 0 ≤ B →
+      C * (1 + C20) * K₁ * (1 + CI) ^ 2 * Real.exp (-(T / S) ^ 2 / (2 * c)) ≤
+        volume.real (ball (0 : Vec d) 1) / 2 →
+      ∀ (w : LocalHarmonic a 0 T) (v : HarmonicA1 a), IsLocalizationAdmissible Cw w →
+      (volume (ball (0 : Vec d) (S / θ)))⁻¹ * ∫⁻ y in ball 0 (S / θ),
+          ENNReal.ofReal (heatSmooth ((σ * S) ^ 2)
+            ((ball 0 T).indicator fun x => w.potential x - (v.potential x - c₀)) y ^ 2) ≤
+        ENNReal.ofReal B →
+      scalarRms volume (ball 0 S) (fun x => w.potential x - (v.potential x - c₀)) ^ 2 ≤
+        (2 * C * (1 + C20) + 1) / volume.real (ball (0 : Vec d) 1) *
+          (B + (K₀ * CIII * Cw) ^ 2 * (S / T) ^ (2 * m) * S ^ 2) := by
+  obtain ⟨K₀, hK₀, h100⟩ := estimate_4_100 (d := d) hd
+  obtain ⟨C, c, K₁, hC, hc, hK₁, h99⟩ := estimate_4_99_of_statementI (d := d) hσ hθ hθ1 m
+  obtain ⟨CP, hCP, hpoly⟩ := scalarRms_poly_growth (d := d) m
+  set B1 : ℝ := volume.real (ball (0 : Vec d) 1) with hB1
+  have hB10 : 0 < B1 := volume_real_ball_pos 0 one_pos
+  refine ⟨C, c, 18 * CP ^ 2 * K₁, K₀, hC, hc, by positivity, hK₀, fun a A CI δ CIII C20 σ₀ X S T
+    Cw B c₀ hE hCI hδ hCIII hC20 hσσ₀ hS hXS hST hB hexp w v hw h94 => ?_⟩
+  have hT : 0 < T := lt_of_lt_of_le hS hST
+  have hXT : X ≤ T := hXS.trans hST
+  obtain ⟨u, hu, hu100⟩ := h100 a m CIII X S T Cw hCIII hS hXS hST hE.statementIII w hw
+  set v' : Vec d → ℝ := fun x => v.potential x - c₀ with hv'
+  set w' : Vec d → ℝ := (ball 0 T).indicator w.potential with hw'
+  have hvA : v' ∈ solutionGrowthSpace a m :=
+    sub_mem_solutionGrowthSpace (solutionGrowthSpace_mono hm v.potential_mem_solutionGrowthSpace)
+      (solutionGrowthSpace_mono (Nat.zero_le m) (const_mem_solutionGrowthSpace a c₀))
+  have hf : (fun x => u x - v' x) ∈ solutionGrowthSpace a m := sub_mem_solutionGrowthSpace hu hvA
+  have hball : ∀ {g : Vec d → ℝ}, g ∈ solutionGrowthSpace a m → ∀ R : ℝ,
+      MemLp g 2 (volume.restrict (ball 0 R)) :=
+    fun hg R => memLp_ball_of_mem_solutionGrowthSpace hg 0 R
+  have hmeas : ∀ {g : Vec d → ℝ}, g ∈ solutionGrowthSpace a m → AEStronglyMeasurable g volume :=
+    fun hg => aestronglyMeasurable_of_forall_ball fun R _ => (hball hg R).aestronglyMeasurable
+  have hin : ∀ t, t ≤ T → ∀ x ∈ ball (0 : Vec d) t, w' x = w.potential x := fun t ht x hx => by
+    have hxT : x ∈ ball (0 : Vec d) T := lt_of_lt_of_le hx ht
+    rw [hw', indicator_of_mem hxT]
+  have hwm : MemLp w' 2 (volume.restrict (ball (0 : Vec d) T)) :=
+    w.square_integrable.ae_eq ((ae_restrict_iff' (measurableSet_ball' 0 T)).2
+      (Eventually.of_forall fun x hx => (hin T le_rfl x hx).symm))
+  have hwA : AEStronglyMeasurable w' volume :=
+    (aestronglyMeasurable_indicator_iff (measurableSet_ball' 0 T)).2
+      w.square_integrable.aestronglyMeasurable
+  have hfinT : ∀ {g : Vec d → ℝ}, MemLp g 2 (volume.restrict (ball (0 : Vec d) T)) →
+      ∫⁻ x in ball 0 T, ENNReal.ofReal (g x ^ 2) < ⊤ := fun hg => by
+    rw [lintegral_ball_sq_eq_scalarRms hg]
+    exact ENNReal.ofReal_lt_top
+  have h100w : ∀ t, S ≤ t → t ≤ T → ∫⁻ x in ball 0 t, ENNReal.ofReal ((w' x - u x) ^ 2) ≤
+      ENNReal.ofReal (t ^ d * (K₀ * CIII * Cw * (t / T) ^ (m + 1) * T) ^ 2) := by
+    intro t hSt htT
+    rw [setLIntegral_congr_fun (measurableSet_ball' 0 t) fun x hx => by rw [hin t htT x hx]]
+    exact hu100 t hSt htT
+  have hind : (ball 0 T).indicator (fun x => w' x - v' x) =
+      (ball 0 T).indicator (fun x => w.potential x - (v.potential x - c₀)) := by
+    funext x
+    by_cases hx : x ∈ ball (0 : Vec d) T
+    · rw [indicator_of_mem hx, indicator_of_mem hx, hin T le_rfl x hx]
+    · rw [indicator_of_notMem hx, indicator_of_notMem hx]
+  have h94' : (volume (ball (0 : Vec d) (S / θ)))⁻¹ * ∫⁻ y in ball 0 (S / θ),
+      ENNReal.ofReal (heatSmooth ((σ * S) ^ 2)
+        ((ball 0 T).indicator fun x => w' x - v' x) y ^ 2) ≤ ENNReal.ofReal B := by
+    rw [hind]
+    exact h94
+  obtain ⟨hfin, h473⟩ := hE.lemma420 _ hf S hXS
+  obtain ⟨p, hp, hpb⟩ := hE.statementI _ hf
+  have h := h99 S T (K₀ * CIII * Cw) B C20 hS hST hB hC20 w' u v' hwA (hmeas hu) (hmeas hvA)
+    (hfinT hwm) (hfinT (hball hu T)) (hfinT (hball hvA T)) h100w h94' hfin (h473 σ hσ hσσ₀)
+    A CI δ X p hCI hδ hE.one_le hXT (hE.small T hXT) (fun R _ => hball hf R) hp hpb
+  have hL : ∫⁻ x in ball 0 S, ENNReal.ofReal ((w.potential x - (v.potential x - c₀)) ^ 2) ≤ _ :=
+    Eq.trans_le (setLIntegral_congr_fun (measurableSet_ball' 0 S) fun x hx => by
+      rw [hin S hST x hx]) h
+  -- the real form
+  have hSsub : volume.restrict (ball (0 : Vec d) S) ≤ volume.restrict (ball 0 T) :=
+    Measure.restrict_mono (ball_zero_subset_ball_zero hST) le_rfl
+  have hwS : MemLp w.potential 2 (volume.restrict (ball (0 : Vec d) S)) :=
+    w.square_integrable.mono_measure hSsub
+  have hwvS : MemLp (fun x => w.potential x - (v.potential x - c₀)) 2
+      (volume.restrict (ball (0 : Vec d) S)) := hwS.sub (hball hvA S)
+  have huwS : MemLp (fun x => u x - w.potential x) 2 (volume.restrict (ball (0 : Vec d) S)) :=
+    (hball hu S).sub hwS
+  have hvolS : volume.real (ball (0 : Vec d) S) = S ^ d * B1 := by
+    have h := volume_real_ball_mul (d := d) hS 1
+    rwa [mul_one] at h
+  set Z : ℝ := scalarRms volume (ball 0 S) (fun x => w.potential x - (v.potential x - c₀))
+    with hZ
+  set G : ℝ := scalarRms volume (ball 0 T) (fun x => u x - v' x) with hG
+  set F : ℝ := scalarRms volume (ball 0 S) (fun x => u x - v' x) with hF
+  set a' : ℝ := scalarRms volume (ball 0 S) (fun x => u x - w.potential x) with ha'
+  set J0 : ℝ := (K₀ * CIII * Cw) ^ 2 * (S / T) ^ (2 * m) * S ^ 2 with hJ0
+  set e : ℝ := Real.exp (-(T / S) ^ 2 / (2 * c)) with he
+  have hSd : 0 < S ^ d := pow_pos hS d
+  have hZ0 : 0 ≤ Z := scalarRms_nonneg _ _
+  have hG0 : 0 ≤ G := scalarRms_nonneg _ _
+  have hF0 : 0 ≤ F := scalarRms_nonneg _ _
+  have ha'0 : 0 ≤ a' := scalarRms_nonneg _ _
+  have he0 : 0 ≤ e := (Real.exp_pos _).le
+  -- (1) (4.99) in real form
+  have h1 : B1 * Z ^ 2 ≤ C * (1 + C20) * (B + J0 + K₁ * (1 + CI) ^ 2 * G ^ 2 *
+      (S / T) ^ (2 * m) * e) := by
+    rw [lintegral_ball_sq_eq_scalarRms hwvS, hvolS] at hL
+    have hR0 : 0 ≤ C * (1 + C20) * S ^ d * (B + J0 + K₁ * (1 + CI) ^ 2 * G ^ 2 *
+        (S / T) ^ (2 * m) * e) := by positivity
+    have hL' := (ENNReal.ofReal_le_ofReal_iff hR0).1 hL
+    refine le_of_mul_le_mul_left ?_ hSd
+    calc S ^ d * (B1 * Z ^ 2) = S ^ d * B1 * Z ^ 2 := by ring
+      _ ≤ C * (1 + C20) * S ^ d * (B + J0 + K₁ * (1 + CI) ^ 2 * G ^ 2 *
+          (S / T) ^ (2 * m) * e) := hL'
+      _ = S ^ d * (C * (1 + C20) * (B + J0 + K₁ * (1 + CI) ^ 2 * G ^ 2 *
+          (S / T) ^ (2 * m) * e)) := by ring
+  -- (2) `‖ũ − v'‖_{L̲²(B_T)} ≤ 3 C_P (T/S)^m ‖ũ − v'‖_{L̲²(B_S)}`
+  have hpm : ∀ R : ℝ, MemLp p 2 (volume.restrict (ball (0 : Vec d) R)) := fun R =>
+    memLp_ball_of_mem_harmonicPolys hp 0 R
+  have hpT := hpb T hXT
+  have hpS := hpb S hXS
+  have hsT := hE.small T hXT
+  have hsS := hE.small S hXS
+  set PT : ℝ := scalarRms volume (ball 0 T) p with hPT
+  set PS : ℝ := scalarRms volume (ball 0 S) p with hPS
+  have hPT0 : 0 ≤ PT := scalarRms_nonneg _ _
+  have hPS0 : 0 ≤ PS := scalarRms_nonneg _ _
+  have hGle : G ≤ PT + CI * T ^ (-δ) * PT := by
+    have e1 : (fun x => u x - v' x) = fun x => (u x - v' x - p x) + p x := by
+      funext x
+      ring
+    have hfp : MemLp (fun x => u x - v' x - p x) 2 (volume.restrict (ball (0 : Vec d) T)) :=
+      (hball hf T).sub (hpm T)
+    have h := scalarRms_add_le hfp (hpm T)
+    rw [← e1] at h
+    linarith
+  have hPSle : PS ≤ F + CI * S ^ (-δ) * PS := by
+    have e1 : p = fun x => (u x - v' x) - (u x - v' x - p x) := by
+      funext x
+      ring
+    have hfp : MemLp (fun x => u x - v' x - p x) 2 (volume.restrict (ball (0 : Vec d) S)) :=
+      (hball hf S).sub (hpm S)
+    have h := scalarRms_sub_le (hball hf S) hfp
+    rw [← e1] at h
+    linarith
+  have hgrowth : PT ≤ CP * (T / S) ^ m * PS := by
+    obtain ⟨⟨P, hPdeg, hPe⟩, -⟩ := hp
+    have hpe : p = fun x => MvPolynomial.eval x P := funext hPe
+    rw [hPT, hPS, hpe]
+    exact hpoly P hPdeg S T hS hST
+  have hPS2 : PS ≤ 2 * F := by
+    have := mul_le_mul_of_nonneg_right hsS hPS0
+    linarith
+  have hG2 : G ≤ 3 * CP * (T / S) ^ m * F := by
+    have h3 := mul_le_mul_of_nonneg_right hsT hPT0
+    have hTS : 0 ≤ CP * (T / S) ^ m := by positivity
+    have h4 := mul_le_mul_of_nonneg_left hPS2 hTS
+    linarith
+  -- (3) `‖ũ − v'‖_{L̲²(B_S)} ≤ ‖ũ − w‖_{L̲²(B_S)} + ‖w − v'‖_{L̲²(B_S)}`
+  have hF2 : F ≤ a' + Z := by
+    have e1 : (fun x => u x - v' x) =
+        fun x => (u x - w.potential x) + (w.potential x - (v.potential x - c₀)) := by
+      funext x
+      simp only [hv']
+      ring
+    have h := scalarRms_add_le huwS hwvS
+    rw [← e1] at h
+    exact h
+  -- (4) (4.100) at `t = S`: `|B₁| ‖ũ − w‖²_{L̲²(B_S)} ≤ J0`
+  have ha'2 : B1 * a' ^ 2 ≤ J0 := by
+    have h := hu100 S le_rfl hST
+    have e1 : (fun x => ENNReal.ofReal ((w.potential x - u x) ^ 2)) =
+        fun x => ENNReal.ofReal ((u x - w.potential x) ^ 2) := by
+      funext x
+      ring_nf
+    rw [e1, lintegral_ball_sq_eq_scalarRms huwS, hvolS] at h
+    have e2 : (S / T) ^ (m + 1) * T = (S / T) ^ m * S := by
+      rw [pow_succ, mul_assoc, div_mul_cancel₀ S hT.ne']
+    have hK : (K₀ * CIII * Cw * (S / T) ^ (m + 1) * T) ^ 2 = J0 := by
+      calc (K₀ * CIII * Cw * (S / T) ^ (m + 1) * T) ^ 2
+          = (K₀ * CIII * Cw * ((S / T) ^ (m + 1) * T)) ^ 2 := by ring
+        _ = (K₀ * CIII * Cw * ((S / T) ^ m * S)) ^ 2 := by rw [e2]
+        _ = J0 := by rw [hJ0, mul_comm 2 m, pow_mul]; ring
+    rw [hK] at h
+    have hJ0nn : 0 ≤ S ^ d * J0 := by positivity
+    have h' := (ENNReal.ofReal_le_ofReal_iff hJ0nn).1 h
+    refine le_of_mul_le_mul_left ?_ hSd
+    calc S ^ d * (B1 * a' ^ 2) = S ^ d * B1 * a' ^ 2 := by ring
+      _ ≤ S ^ d * J0 := h'
+  -- (5) absorption
+  have hGsq : G ^ 2 * (S / T) ^ (2 * m) ≤ 9 * CP ^ 2 * F ^ 2 := by
+    have hsq : G ^ 2 ≤ (3 * CP * (T / S) ^ m * F) ^ 2 := pow_le_pow_left₀ hG0 hG2 2
+    have e1 : ((T / S) ^ m) ^ 2 * (S / T) ^ (2 * m) = 1 := by
+      rw [← pow_mul, mul_comm m 2, ← mul_pow, div_mul_div_comm, mul_comm T S,
+        div_self (mul_pos hS hT).ne', one_pow]
+    calc G ^ 2 * (S / T) ^ (2 * m) ≤ (3 * CP * (T / S) ^ m * F) ^ 2 * (S / T) ^ (2 * m) :=
+          mul_le_mul_of_nonneg_right hsq (by positivity)
+      _ = 9 * CP ^ 2 * F ^ 2 * (((T / S) ^ m) ^ 2 * (S / T) ^ (2 * m)) := by ring
+      _ = 9 * CP ^ 2 * F ^ 2 := by rw [e1, mul_one]
+  have hFsq : F ^ 2 ≤ 2 * a' ^ 2 + 2 * Z ^ 2 := by
+    have := pow_le_pow_left₀ hF0 hF2 2
+    linarith [sq_nonneg (a' - Z)]
+  set Q : ℝ := C * (1 + C20) * K₁ * (1 + CI) ^ 2 * e with hQ
+  have hQ0 : 0 ≤ Q := by positivity
+  have hexp' : Q * (18 * CP ^ 2) ≤ B1 / 2 := by
+    have : C * (1 + C20) * (18 * CP ^ 2 * K₁) * (1 + CI) ^ 2 * e = Q * (18 * CP ^ 2) := by
+      rw [hQ]
+      ring
+    rw [← this]
+    exact hexp
+  have hlast : C * (1 + C20) * (K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e) ≤
+      B1 / 2 * (a' ^ 2 + Z ^ 2) := by
+    calc C * (1 + C20) * (K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e)
+        = Q * (G ^ 2 * (S / T) ^ (2 * m)) := by rw [hQ]; ring
+      _ ≤ Q * (9 * CP ^ 2 * (2 * a' ^ 2 + 2 * Z ^ 2)) := by
+          refine mul_le_mul_of_nonneg_left (hGsq.trans ?_) hQ0
+          exact mul_le_mul_of_nonneg_left hFsq (by positivity)
+      _ = Q * (18 * CP ^ 2) * (a' ^ 2 + Z ^ 2) := by ring
+      _ ≤ B1 / 2 * (a' ^ 2 + Z ^ 2) := mul_le_mul_of_nonneg_right hexp' (by positivity)
+  have hmain : B1 * Z ^ 2 ≤ (2 * C * (1 + C20) + 1) * (B + J0) := by
+    have hCB : 0 ≤ C * (1 + C20) * (B + J0) := by positivity
+    have e1 : C * (1 + C20) * (B + J0 + K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e) =
+        C * (1 + C20) * (B + J0) +
+          C * (1 + C20) * (K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e) := by ring
+    rw [e1] at h1
+    have hJ0nn : 0 ≤ J0 := by positivity
+    linarith [h1, hlast, ha'2]
+  rw [div_mul_eq_mul_div, le_div_iff₀ hB10]
+  linarith
+
+/-- **Step 3 at `v = ℓ_{e_j} + φ_{e_j}`** (item C of the quantitative (4.88)): on the event of
+Step 3 above `X ≤ S`, above the scale `R₀ ≤ S` of the corrector family, for the coordinate
+minimizer `w_j` with `C₀ ≥ ‖e_j + ∇φ_{e_j}‖_{L̲²(B_T)}` ((4.87), `vectorRms_column_le`) and `T/S`
+large (the smallness of `estimate_4_99_absorbed`):
+`‖w_j − (v_j − c_j)‖²_{L̲²(B_S)} ≤ L (4 C₂ (C₁ S^{−μ} S)² + (K₀ C_III C₀)² (S/T)^{2m} S²)`,
+`c_j = ⨍_{B_S} φ_{e_j}`, `L = (2C(1 + C₂₀) + 1)/|B₁|`. -/
+theorem SublinearCorrectorFamily.step3_bound {Λ : ℝ} (hd : 2 ≤ d) {σ θ : ℝ} (hσ : 0 < σ)
+    (hθ : 0 < θ) (hθ1 : θ ≤ 1) {m : ℕ} (hm : 1 ≤ m) (hdm : d ≤ 2 * m) :
+    ∃ C₂ C c K₁ K₀ : ℝ, 0 < C₂ ∧ 0 < C ∧ 0 < c ∧ 0 ≤ K₁ ∧ 0 < K₀ ∧
+    ∀ (a : CoefficientField d Λ) {D : Mat d} {μ C₁ R₀ : ℝ}
+      (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ), 0 ≤ C₁ →
+      ∀ (A : Mat d) (CI δ CIII C20 σ₀ X S T C₀ : ℝ) (j : Fin d) (w : LocalHarmonic a 0 T),
+      Step3Event a m A CI δ CIII C20 σ₀ θ X → 0 ≤ CI → 0 < δ → 0 ≤ CIII → 0 ≤ C20 →
+      σ ≤ σ₀ → 0 < S → X ≤ S → R₀ ≤ S → S ≤ T →
+      C * (1 + C20) * K₁ * (1 + CI) ^ 2 * Real.exp (-(T / S) ^ 2 / (2 * c)) ≤
+        volume.real (ball (0 : Vec d) 1) / 2 →
+      IsCoordinateMinimizer S σ θ C₀ j w →
+      vectorRms volume (ball 0 T) (fun x => unitVector j + F.gφ j x) ≤ C₀ →
+      scalarRms volume (ball 0 S) (fun x => w.potential x -
+          ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)) ^ 2 ≤
+        (2 * C * (1 + C20) + 1) / volume.real (ball (0 : Vec d) 1) *
+          (4 * C₂ * (C₁ * S ^ (-μ) * S) ^ 2 + (K₀ * CIII * C₀) ^ 2 * (S / T) ^ (2 * m) * S ^ 2) := by
+  obtain ⟨C₂, hC₂, hobj⟩ := SublinearCorrectorFamily.objective_le (d := d) hσ hθ hθ1 hdm
+  obtain ⟨C, c, K₁, K₀, hC, hc, hK₁, hK₀, h99⟩ := estimate_4_99_absorbed (Λ := Λ) hd hσ hθ hθ1 hm
+  refine ⟨C₂, C, c, K₁, K₀, hC₂, hC, hc, hK₁, hK₀, fun a D μ C₁ R₀ F hμ hC₁ A CI δ CIII C20 σ₀
+    X S T C₀ j w hE hCI hδ hCIII hC20 hσσ₀ hS hXS hRS hST hexp hw hadm => ?_⟩
+  have hT : 0 < T := hS.trans_le hST
+  set c₀ : ℝ := ⨍ y in ball 0 S, F.φ j y with hc₀
+  set B' : ℝ := 2 * Real.sqrt C₂ * (C₁ * S ^ (-μ) * S) with hB'
+  have hκ0 : 0 ≤ C₁ * S ^ (-μ) * S := by
+    have := Real.rpow_nonneg hS.le (-μ)
+    positivity
+  have h1 := F.sqrt_objective_minimizer_le hμ hw hS hθ hT c₀ hadm
+  have h2 := hobj F hμ.le hS hRS hST j
+  have h3 : Real.sqrt (localizationObjective 0 T S σ θ
+      (fun x => w.potential x - ((F.harmonicA1 hμ j).potential x - c₀))) ≤ B' := by
+    refine h1.trans ?_
+    have h4 : Real.sqrt (localizationObjective 0 T S σ θ (fun x => F.φ j x - c₀)) ≤
+        Real.sqrt C₂ * (C₁ * S ^ (-μ) * S) := by
+      rw [← Real.sqrt_sq hκ0, ← Real.sqrt_mul hC₂.le]
+      exact Real.sqrt_le_sqrt h2
+    rw [hB']
+    linarith
+  have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) T)) :=
+    isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 T)
+  have hint : IntegrableOn (fun x => w.potential x - ((F.harmonicA1 hμ j).potential x - c₀))
+      (ball 0 T) :=
+    (w.square_integrable.sub (((F.harmonicA1 hμ j).local_energy T hT).1.sub
+      (memLp_const c₀))).integrable one_le_two
+  have h94 := (localizationObjective_le_sq_of_sqrt_le hS hθ hint h3).2
+  have hB2 : B' ^ 2 = 4 * C₂ * (C₁ * S ^ (-μ) * S) ^ 2 := by
+    rw [hB', mul_pow, mul_pow, Real.sq_sqrt hC₂.le]
+    ring
+  rw [hB2] at h94
+  exact h99 a A CI δ CIII C20 σ₀ X S T C₀ _ c₀ hE hCI hδ hCIII hC20 hσσ₀ hS hXS hST
+    (by positivity) hexp w (F.harmonicA1 hμ j) hw.1 h94
+
 end QSH
