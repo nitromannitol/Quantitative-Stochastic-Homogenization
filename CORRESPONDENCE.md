@@ -1780,6 +1780,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
 
+- **Remark D.6, D6-frac repair (i), the extension by zero for `βq < 1`** (`AppD/FractionalZeroExtension.lean`,
+  `AppD/FractionalHardyGeometry.lean`, `AppD/FractionalHardy.lean`; library, FILL). The proof of Remark D.6 (AKM.txt 30094)
+  uses that a test `h ∈ C_c^∞(B₁)` has `[h]_{W^{β,q}(ℝ^d)} ≤ C ‖h‖_{W^{β,q}(B₁)}` for `βq ≠ 1`. Proved for `βq < 1`:
+  the split of the Gagliardo integral with the tail `∫_{ℝ^d \ B₁} |x − y|^{-d-βq} dy ≤ C (1 − |x|)^{-βq}`
+  (`fractionalSeminorm_rpow_le_of_support`), the fractional Hardy inequality on `B₁` by averaging over balls deeper in `B₁`
+  (`lintegral_hardy_weight_le`; the cone volume bound `volume_hardyCone_shell_le` by scaling), and the zero extension for
+  tests (`fractionalSeminorm_rpow_le_of_test_of_lt_one`). `βq > 1` is not done.
 - **Remark D.6, local statements** (`AppD/RemarkD6Statements.lean`; approved by lc-coord, batch b8). `sobolevNormOn` and
   `negativeSobolevNormBall` are the norms (B.3)/(B.4) on `B₁`, unnormalized, summed over multi-indices (a factor `C(α, d)` from
   the book's sum over words). The class of `u` in (D.26)-(D.28) is narrower than all distributions in `W^{-α,p}(B₁)`: `u` is a
@@ -3029,6 +3036,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   integral); Lemmas 9.15 and A.4 (`osBound_integral`, `osBound_integral_of_lt_one`) with `S(T)`; `M` enlarged so that
   `C(t/s)^{1/2} ≤ 1/4`. FILL (not written in the book): the integrability of `(P − Q)(t, ·, y)` and of its first
   moments, and the joint measurability in `(a, z)` of `P`, `Q` and `K` needed by Lemma A.4.
+- Lemmas 9.15, 9.17 and 9.19 take the measurability of `(a, x) ↦ φ_{e_k}(a, x)` for every `k` as a filled hypothesis
+  (batch b11 Parts 4 and 5, approved by lc-coord 2026-12-09): it is used by Lemma A.4 in the proofs of 9.17 and 9.19 and
+  for the measurability in `a` of the conclusions (integrands containing `φ_{e_k}(z)` through `K`). A plain hypothesis:
+  `Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`.
+
+## Section 9.2: the estimate (9.70) from Lemma 9.14 (`Ch09/Sec02/Estimates966970Of.lean`)
+
+- `QSH.estimate_9_70_of_lemma_9_14 : lemma_9_14_statement → estimate_9_70_statement` (AKM.txt 23257-23266): printed step
+  proved; inputs open. The printed step: the product rule on `Q(t, x, y) = P̄(t, x − y) − m(t, y)·∇P̄(t, x − y)`, the bound
+  (9.63) `|m| + t|∂ₜm| ≤ Ct^{1/2}`, and the Gaussian bounds of the derivatives of `P̄`.
+- FILL: the derivative bounds on `P̄` (not written in the book) are the direct computation on the Gaussian, with the constant
+  depending only on `(α, d, Λ)`, including the third spatial derivatives of `P̄` that `∇²Q` contains. Route audit ra-c42 PASS.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
@@ -3057,7 +3076,23 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `t → 0` against continuous functions of compact support (`HasInitialDirac`); (E.3); (E.4). The book's definite
   article is the library statement `parabolicGreenFunction_unique_statement` (not a numbered result).
 - `propositionE3_statement`: `U` a bounded Lipschitz domain, as in (8.2), which defines `H¹_par(I × U)` for bounded
-  `U`; `C(U, d, Λ)` is chosen before the interval `I`.
+  `U`; `C(U, d, Λ)` is chosen before the interval `I`. Erratum E3-r (approved by lc-coord, 2026-12-09): `r` ranges over
+  `(0, diam U ∧ |I|^{1/2}]` (Euclidean diameter, `|I| = t₁ − t₀`), since the printed "every r > 0" fails for large `r`
+  (`u = ψ = x₁`, `a = Id`). The ball case used by Lemma E.8 is `propositionE3_balls_statement`
+  (`AppE/PropositionE3Balls.lean`, a named hypothesis): `C(d, Λ)` for every ball `B_R(y)`, `ψ` smooth and vanishing near
+  the lateral boundary, the Hölder seminorm of `ψ` scaled by `R^β`, and `r ≤ 2R ∧ |I|^{1/2}`.
+- `QSH.E3Balls.propositionE3_balls_of_propositionE3 : propositionE3_statement d Λ → propositionE3_balls_statement d Λ`
+  (library; Proposition E.3 has no printed proof): printed step proved; inputs open. For `d ⩾ 1` the parabolic scaling
+  `(t, x) ↦ (R²t, y + Rx)` from `B₁` (`balls_of_E3_pos`); for `d = 0` directly (`balls_zero`).
+- `QSH.greenBounds_of_propositionE1` (`AppE/GreenBoundsOfE1.lean`, library): printed step proved; inputs open. From
+  `propositionE1_statement`, every parabolic Green function `G` of the field satisfies (E.7) and (E.8): `G = P` at every
+  `t > 0` by `parabolicGreenFunction_unique`, and the spatial gradients agree almost everywhere on every bounded cylinder
+  `B_R × [ε, T]` by the uniqueness of weak gradients (`ae_eq_grad_of_isHalfSpaceParabolicSolution`). (E.9) is not
+  transferred (it needs the joint measurability of `DxG`).
+- `QSH.CauchyDirichlet.lintegral_sq_le_initial` (`AppE/CauchyDirichletEnergy.lean`, library, for the existence input of
+  Lemma E.8, Step 1, AKM.txt 30656-30667): the `L²` energy bound `∫_{B_R} u(·, t)² ≤ ∫_{B_R} u(·, 0)²` for a solution on
+  `(0, T) × B_R` whose slices lie in `H¹₀(B_R)` for almost every time, from `lintegral_F_le_initial` (convex profiles `F`)
+  with the quadratic profiles `F_M(s) = 2M(√(M² + s²) − M)`.
 - `lemmaE5_statement`, `lemmaE7_statement`: the carriers `(-εr², 0]` and `[0, ∞)` include the end time, so that
   `u(0, ·)` is the weakly continuous representative.
 - `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
@@ -3516,7 +3551,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   the Sec 8.3 cutoff/heat-kernel representation (`caloricUnitCommutatorIntegral`). Ruling: coord-check-q25b-form (lc-chk3).
 - **E3, print slip ((8.16)).** The right side should be `‖f‖_{H¹_par(I × U)}`, not `‖∇f‖_{L²(I × U)}`: for `f = t - t₀`, `∇f = 0` while
   `∇u ≢ 0`. The proofs of Lemmas 8.4 and 8.6 use the corrected form. No statement changes.
-- **E4 ((8.17)).** The global Meyers exponent depends on `U`: the deterministic forms carry `δ ≤ δ₀(U, d, Λ)`, and in (8.13) `β`
+- **E4 ((8.17)).** The global Meyers exponent depends on `U` (erratum E-1.62-delta0, ruling lc-coord 10 Dec 03:54Z: (1.62) cites
+  Theorem C.7, which gives `δ₀(U, d, Λ)`): the deterministic forms carry `δ ≤ δ₀(U, d, Λ)`, and in (8.13) `β`
   depends on `U`, as in `theorem_2_18`. The book cites (8.17) ([7, Prop. B.2]); it is used only for the constant-coefficient solution
   `u` (Lemmas 8.4 and 8.6, 19303-19309 and 19446-19453).
 - **`U ⊆ □₀`** instead of the print's `U ⊆ B_{1/2}` (stronger, with the same proof; as Theorem 2.18).
@@ -3590,6 +3626,91 @@ Statements approved by the coordinator after an independent review. Book lines a
   `Q_r`, and the conclusion (8.29) holds for `r ∈ [X, R]`, with normalized norms and averages
   over `Q_r`. The proof is that of Lemma 3.4 (`lemma_3_4_aux` mirrored as `lemma_8_9_aux`),
   with the generic iteration lemmas of `Ch03/Sec02/Lemma34.lean` reused.
+
+## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
+
+Statements approved by the coordinator after an independent review (with three conditions: the almost sure `BddAbove` in
+Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines are those of the text extraction of AKM
+(19820-20606).
+
+- **Form.** As in Sections 6.3, 7.1 and 8.2, the main statements are deterministic. The parabolic Green function is the
+  predicate `IsParabolicGreenFunction a P DxP DyP` of Appendix E (`AppE/Statements.lean`), with the regularity used in the
+  proofs (`IsParabolicGreenRegular`: gradients at every time, the mixed derivative `DDP`). The bounds of Proposition E.1
+  are explicit hypotheses with an exponent `α₁` and a constant `K`: (8.47)/(E.7) `NashAronsonUpperBound`, (E.8)
+  `GreenGradientEnergyBound`, and for Theorem 8.16 Nash's Hölder estimate `NashHolderOscillation`. The random scale
+  `X_σ(x)` of Remark 8.14 is replaced by a scale `X ≥ 1` above which (8.24) of Theorem 8.7 holds at every centre
+  (`ParabolicLipschitzEstimateAbove`), or (3.17) of Theorem 3.3 for Theorem 8.16 (`LipschitzEstimateAbove`). The printed
+  random (8.54) is `theorem_8_15_random_statement`. The construction of `X_σ` in Remark 8.14 is `remark_8_14_statement`
+  (`latticeSupScale`). The layer-cake step (8.61)-(8.62) of Lemma 8.19, used again in Sections 8.6 and 9.1, is
+  `heatKernel_layerCake_statement`.
+- **Norms.** The normalized norm `‖f‖_{L̲²(U)}` is `setMeanLpNorm` (in `[0, ∞]`), always stated together with `MemLp`. The
+  pointwise norms are `euclideanNorm` and the Frobenius norm `matFrobeniusNorm`.
+- **The elliptic Green function** is `ellipticGreenOf P` of Section 9.2 (`Ch09/Sec02/Statements.lean`), the formulas
+  (8.49)-(8.50). Compared with the approved draft, the statement changed only by this substitution: the draft's predicate
+  on `G` is replaced by the definition.
+- **Erratum 8.5-a ((8.56)).** The print reads `‖∇_y G(·, y)‖_{L̲²(B_r(y))}`. The statement is (8.55) with `x` and `y`
+  exchanged, `‖∇_x G(·, x)‖_{L̲²(B_r(y))} ≤ C|y − x|^{1−d}`, which is what "by symmetry" proves. It is not rewritten as
+  `∇_y G(x, ·)`, because `G` of (8.50) is not symmetric in `d = 2`. In (8.57) the print's `B_r(y) × B_{r'}(y)` is read
+  as `B_r(x) × B_{r'}(y)`.
+- **Theorem 8.15, joint measurability.** `DxP` is jointly measurable in `(x', y', τ)` and `DDP t` in `(x', y')` for every `t`
+  (`Measurable`, not a.e.: (8.53) is at a single time). The printed proof of (8.53) uses Tonelli on products (AKM 20150-20168);
+  `IsParabolicGreenRegular` fixes both only section-wise, and a modification on a product-non-measurable set with null sections
+  keeps every hypothesis. A completion of the formalized object, not an erratum; the Green function of Proposition E.1 has Borel
+  versions (E.1 bridge). Ruling lc-coord 10 Dec 03:32Z, checked by lc-chk.
+- **Theorem 8.16, `H¹_loc` away from the pole.** The printed "solution" is (0.38), `A(U) ⊂ H¹_loc(U)` (AKM 1304). The
+  weak gradient and weak divergence of the library are `L¹_loc` notions, so the statement adds the `H¹_loc` half:
+  `∇_x G(·, y)` is in `L²` of every ball `B_R(x)` with `R < |x − y|`, and `∇_y ∂_{x_i} G(x, ·)` in `L²` of every ball
+  `B_R(y')` with `R < |y' − x|` (for almost every `x`). No erratum. The Green function of Proposition E.1 satisfies it
+  through the identification `∇G = ∫ ∇_x P dt` (AKM 20070). Ruling lc-coord 9 Dec 22:56Z, checked by lc-chk.
+- **Erratum 8.16-r ((8.57)).** The printed range lets `r = r' = ½|x − y|`; the balls then touch at `(x + y)/2` and, for
+  `a = I`, `|∇_x∇_y G(x', y')| ≈ |x' − y'|^{-d}` makes the double integral diverge (each dyadic scale near the contact point
+  adds a fixed amount; for `r + r' → |x − y|` the norm grows like a logarithm). The statement uses radii up to `¼|x − y|`,
+  with `max(X(x), X(y)) < ¼|x − y|`; the printed proof pattern (AKM 20134-20181) is unchanged. (8.55)/(8.56) keep `½`.
+  Ruling lc-coord 10 Dec 01:35Z, checked by lc-chk2.
+- **Theorem 8.16, joint measurability.** `DG` and `DDG` are jointly a.e.-strongly measurable (product measure); the
+  section-wise clauses do not give measurability on products. The M10 bridge supplies both for the Green function of
+  Proposition E.1. Rulings lc-coord 10 Dec 01:30Z, 01:35Z, checked by lc-chk.
+
+## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
+
+Statements approved by the coordinator after an independent review (8 Dec 23:23Z).
+
+- **Form.** The four lemmas are deterministic. The minimal scale `X_σ(y)` enters only through the bounds that hold
+  above it, which are hypotheses:
+  - (3.94) `CorrectorOscillationAbove`;
+  - (3.85) and Proposition 6.2 `CorrectorL2Above`, `FluxCorrectorL2Above`;
+  - (8.52) `GreenGradientDecayAbove`.
+  
+  The exponent `θ` stands for the book's `β(d − σ)`. Theorem 8.20 (with (8.76)) and Corollary 8.21 are in their printed
+  random form. The two properties of the Green function that the section uses are explicit hypotheses:
+  - the semigroup property `HasGreenSemigroupProperty`;
+  - the Nash–Aronson bound (8.47) `IsNashAronsonBounded`.
+- **Definitions.**
+  - `homogenizedHeatKernel` (8.45) is imported from `Ch09/Sec01/Statements.lean`.
+  - `G` is `ellipticGreenOf (Pg a)` (`Ch09/Sec02/Statements.lean`).
+  - `Ḡ(x − y)` is `homogenizedEllipticGreen ā (x − y)`, which is `ellipticGreenOf` for `P̄` at the pole `0`.
+  - Their existence is stated: `HasEllipticGreenOf` and `HasHomogenizedEllipticGreen`.
+  - Defined here: the two-scale expansions (8.68) and (8.73) and their gradients; `Q` of (8.77), `v` of (8.79), `w` of
+    (8.85); `F` and `f` of Lemma 8.24.
+- **One `Y`.** `corollary_8_21_statement` states the conclusions of Theorem 8.20 and of Corollary 8.21 under the one random
+  scale `Y` of Theorem 8.20 (the pattern of Remark 8.8).
+- **Erratum E3 ((8.74) in `d = 2`).** With `G` of (8.50), `G − Ḡ` is, in `x`, a constant `c(y)` that is not small. For
+  `a ≡ Id` it is `∫_0^∞ (Φ(t+1, 0) − Φ(t+1, y)) dt > 0`. In `d = 2`, (8.74) is stated for `G(x, y) − c(y) − Ḡ(x − y)` with
+  `∃ c`; for `d ≥ 3`, `c = 0` as printed. This erratum has the same source as 8.5-a.
+- **The constants.** The printed list is "δ(d, Λ)". The printed proof chooses `δ` after `σ`, so the statement chooses
+  `δ'` after `σ` (a correction of the dependence list).
+- **Existence.** Every integral, average and `L²` norm with a default value comes with its existence:
+  - `HasHeatAverage` for the heat averages of the correctors;
+  - `Integrable` for the Duhamel integrands of `Q` and `v`;
+  - `MemLp` with every `L̲²` bound.
+- **Lemma 8.22, (E.8).** (E.8) of Proposition E.1 for every `α' ∈ (0, Λ⁻¹)` is an explicit hypothesis
+  (`GreenGradientEnergyBound`, constant `CE α'`), as in `lemma_8_19_statement`; the printed proof uses it through (8.65) and
+  erratum 8.5-e. A completion of the encoded hypotheses of the printed `P` (Proposition E.1), not an erratum (ruling
+  lc-coord 9 Dec 23:47Z, checked by lc-chk).
+- **Theorem 8.20, the exposure of `Y_σ`.** `∃ θ > 0` (chosen with `C₀`, before the law), `Y_σ ≥ 1` and `Y_σ^{1/(1+θ)}`
+  1-Lipschitz for the Euclidean norm, from the printed definition `Y_σ := X_{(σ+d)/2}^{1+θ}` (AKM 21125) and Remark 8.14.
+  A fill of the exposure used by Lemma 9.9 Step 2, not an erratum (rulings lc-coord 10 Dec 00:42Z-00:47Z, checked by
+  lc-chk).
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 

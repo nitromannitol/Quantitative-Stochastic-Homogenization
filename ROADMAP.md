@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 143 of them are proved or defined and 54 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 143 of them are proved or defined and 63 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 14 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
+| 8 | Estimates for Parabolic Problems | 19 | 3 | 14 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **143** | **54** |
+| | **Total** | **226** | **143** | **63** |
 
 ## Front matter
 
@@ -375,20 +375,20 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.15 | Parabolic Green function decay bounds | not started |
-| Theorem 8.16 | Elliptic Green function decay bounds | not started |
-| Lemma 8.19 |  | not started |
+| Theorem 8.15 | Parabolic Green function decay bounds | in progress (statements approved, `Ch08/Sec05/Statements.lean`: the deterministic (8.51)-(8.53) `theorem_8_15_statement` above a scale `X` at which (8.24) holds, with the Nash–Aronson bound as a hypothesis; the printed random (8.54) `theorem_8_15_random_statement`) |
+| Theorem 8.16 | Elliptic Green function decay bounds | in progress (statement approved, `Ch08/Sec05/Statements.lean` (`theorem_8_16_statement`), with `G = ellipticGreenOf P` of (8.49)/(8.50) and (8.56) as (8.55) with `x` and `y` exchanged, erratum 8.5-a; see [CORRESPONDENCE.md](CORRESPONDENCE.md)) |
+| Lemma 8.19 |  | in progress (statement approved, `Ch08/Sec05/Statements.lean` (`lemma_8_19_statement`), deterministic form; the layer-cake step (8.61)-(8.62) is `heatKernel_layerCake_statement`) |
 
 ### 8.6 Homogenization of the Green Functions, module `Ch08/Sec06HomogenizationOfGreenFunctions.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.20 | Homogenization of the parabolic Green function | not started |
-| Corollary 8.21 | Homogenization of the elliptic Green function | not started |
-| Lemma 8.22 |  | not started |
-| Lemma 8.23 |  | not started |
-| Lemma 8.24 |  | not started |
-| Lemma 8.25 |  | not started |
+| Theorem 8.20 | Homogenization of the parabolic Green function | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`theorem_8_20_statement`), printed random form with (8.76)) |
+| Corollary 8.21 | Homogenization of the elliptic Green function | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`corollary_8_21_statement`), together with Theorem 8.20 under one random scale `Y`; in d = 2, (8.74) up to a constant `c(y)`, erratum E3; `δ` chosen after `σ`; see [CORRESPONDENCE.md](CORRESPONDENCE.md)) |
+| Lemma 8.22 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_22_statement`), deterministic form) |
+| Lemma 8.23 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_23_statement`), deterministic form) |
+| Lemma 8.24 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_24_statement`), deterministic form) |
+| Lemma 8.25 |  | in progress (statement approved, `Ch08/Sec06/Statements.lean` (`lemma_8_25_statement`), deterministic form) |
 
 ## Chapter 9: Decay of the Parabolic Semigroup
 
@@ -413,12 +413,12 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `theorem_9_12_of`, `Ch09/Sec02/Theorem912Of.lean`; inputs open: (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1, uniqueness of the parabolic Green function, and the library statement b19 `measurableCorrectors_statement`; not complete until they are) |
 | Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; `d = 2` restated by erratum C913-d2: the random additive constant `c(y)`, `greenConstant2`) |
-| Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`) |
-| Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`; the consequence (9.70) of (9.63), `estimate_9_70_of_lemma_9_14`, `Ch09/Sec02/Estimates966970Of.lean`: printed step proved; inputs open) |
+| Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 5) |
 | Definition 9.16 |  | defined (`greenExpansionBound`, `Ch09/Sec02/Statements.lean`) |
-| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`; printed step proved from Lemma 9.15, `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement`, `Ch09/Sec02/Lemma917Of.lean`; inputs open: not complete until Lemma 9.15 is) |
+| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 4; printed step proved from Lemma 9.15, `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement`, `Ch09/Sec02/Lemma917Of.lean`; inputs open: not complete until Lemma 9.15 is) |
 | Lemma 9.18 |  | in progress (statement approved, `lemma_9_18_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `lemma_9_18_of`, `Ch09/Sec02/Lemma918Of.lean`; inputs open: (8.76) of Theorem 8.20 in the form `greenScale_8_76` (a hypothesis of the file, to be derived from `theorem_8_20_statement`), Lemma 9.15, (9.70), Proposition E.1, uniqueness of the parabolic Green function; not complete until they are) |
-| Lemma 9.19 |  | in progress (statement approved, `lemma_9_19_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.19 |  | in progress (statement approved, `lemma_9_19_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 4) |
 
 ## Chapter 10: Linear Equations with Nonsymmetric Coefficients
 
@@ -564,7 +564,7 @@ Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean
 | Lemma D.3 |  | proved (`lemmaD3`; see CORRESPONDENCE.md) |
 | Lemma D.4 |  | proved (`lemmaD4`; see CORRESPONDENCE.md) |
 | Proposition D.5 |  | in progress (`α ∉ ℕ`: `propositionD5_fractional_of_lifting`, from the observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α-k,q}}` of the book's proof, which the book does not prove, taken as a hypothesis; the first inequality of (D.2) for `∇^k u`: `propositionD1_fractional_foldr`; `α ∈ ℕ` not proved; see CORRESPONDENCE.md) |
-| Remark D.6 |  | in progress (the local statements approved: (D.26) for `p > 2` `remarkD6_D26_statement`, (D.27) `remarkD6_D27_statement` and (D.28) `remarkD6_D28_statement` restated under STATEMENT ERRATUM D6-frac (critical exponent `(α − ⌊α⌋)p/(p−1) = 1`, resp. `α − ⌊α⌋ = 1/2`, excluded; b8 approval withdrawn, batch b12, approved by lc-coord 2026-12-09T04:31Z (replaces b8 for (D.27)/(D.28))), with the norm of `W^{-α,p}(B₁)` `negativeSobolevNormBall`, `AppD/RemarkD6Statements.lean`; the integer case of (D.26) at `p = 2` is proved, `negativeIntegerSobolevNorm_le_heatSquareFunction`) |
+| Remark D.6 |  | in progress (the local statements approved: (D.26) for `p > 2` `remarkD6_D26_statement`, (D.27) `remarkD6_D27_statement` and (D.28) `remarkD6_D28_statement` restated under STATEMENT ERRATUM D6-frac (critical exponent `(α − ⌊α⌋)p/(p−1) = 1`, resp. `α − ⌊α⌋ = 1/2`, excluded; b8 approval withdrawn, batch b12, approved by lc-coord 2026-12-09T04:31Z (replaces b8 for (D.27)/(D.28))), with the norm of `W^{-α,p}(B₁)` `negativeSobolevNormBall`, `AppD/RemarkD6Statements.lean`; the integer case of (D.26) at `p = 2` is proved, `negativeIntegerSobolevNorm_le_heatSquareFunction`; for repair (i) of D6-frac, the extension by zero from `B₁` in `W^{β,q}` for `βq < 1`, `fractionalSeminorm_rpow_le_of_test_of_lt_one`, with the fractional Hardy inequality `lintegral_hardy_weight_le`, library, `AppD/FractionalZeroExtension.lean`, `AppD/FractionalHardyGeometry.lean`, `AppD/FractionalHardy.lean`; `βq > 1` not done) |
 
 ## Appendix E: Parabolic Green Functions
 
@@ -572,10 +572,10 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`) |
-| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires) |
+| Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`; (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`, `AppE/GreenBoundsOfE1.lean`, library: printed step proved; inputs open) |
+| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires; range of `r` restated by erratum E3-r; ball case `propositionE3_balls_statement`, `AppE/PropositionE3Balls.lean`, batch b6 approved; the ball case from Proposition E.3, `propositionE3_balls_of_propositionE3`, library: printed step proved; inputs open) |
 | Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
 | Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
 | Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
 | Lemma E.7 | `AppE/LemmaE7.lean`, `AppE/LemmaE7Steps.lean`, `AppE/LemmaE7Tools.lean`, `AppE/LemmaE7Early.lean`, `AppE/LemmaE7Late.lean`, `AppE/LemmaE7Every.lean` | proved (`lemma_E_7`; route deviation erratum E7-1 for t ⩾ cδ⁻², approved by lc-coord 2026-12-09; (E.25) filled gap, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
-| Lemma E.8 |  | in progress (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`) |
+| Lemma E.8 |  | in progress (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`; for the existence input of Step 1, the `L²` energy bound of the Cauchy–Dirichlet problem on `(0, T) × B_R`, `CauchyDirichlet.lintegral_sq_le_initial`, library, `AppE/CauchyDirichletEnergy.lean`) |
