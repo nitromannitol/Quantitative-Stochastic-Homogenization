@@ -65,7 +65,7 @@ theorem parabolicBase_of_theorem_8_7 (h87 : theorem_8_7_statement) {Λ s : ℝ} 
 
 /-- The oscillation is at most the norm: `‖v - (v)_{Q_r}‖_{L̲²(Q_r)} ≤ ‖v‖_{L̲²(Q_r)}` (the mean
 minimizes the normalized square deviation). -/
-theorem cylinderOscillation_le_scalarRms {r : ℝ} (hr : 0 < r) {v : Vec d × ℝ → ℝ}
+private theorem cylinderOscillation_le_scalarRms {r : ℝ} (hr : 0 < r) {v : Vec d × ℝ → ℝ}
     (hv : MemLp v 2 (volume.restrict (parabolicCylinder d r))) :
     cylinderOscillation v r ≤ scalarRms volume (parabolicCylinder d r) v := by
   have hp := volume_real_parabolicCylinder_pos (d := d) hr

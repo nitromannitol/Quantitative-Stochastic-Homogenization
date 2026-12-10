@@ -56,7 +56,7 @@ private theorem euclideanSq_zero_sub_c821b (z : Vec d) : euclideanSq (0 - z) = e
 /-! ## The mask `Φ(1, ·)` -/
 
 /-- `Φ(1, w) ⩽ (4π)^{-d/2}`. -/
-theorem euclideanHeatKernel_one_le (w : Vec d) :
+private theorem euclideanHeatKernel_one_le (w : Vec d) :
     euclideanHeatKernel 1 w ≤ (4 * Real.pi * 1) ^ (-(d : ℝ) / 2) := by
   unfold euclideanHeatKernel
   have hS := euclideanSq_nonneg_c821b w

@@ -109,7 +109,7 @@ theorem norm_fderiv_fderiv_le_hessianNorm {f : Vec d → ℝ} (hf : ContDiff ℝ
 
 /-- **Second order Taylor bound**: `|f(w + v) - f(w) - Df(w) v| ≤ M ‖v‖²` when `‖D²f‖ ≤ M` on the
 segment `[w, w + v]` (the mean value theorem twice). -/
-theorem abs_sub_sub_fderiv_le {f : Vec d → ℝ} (hf : ContDiff ℝ 2 f) {w v : Vec d} {M : ℝ}
+private theorem abs_sub_sub_fderiv_le {f : Vec d → ℝ} (hf : ContDiff ℝ 2 f) {w v : Vec d} {M : ℝ}
     (hM : ∀ p ∈ segment ℝ w (w + v), ‖fderiv ℝ (fderiv ℝ f) p‖ ≤ M) :
     |f (w + v) - f w - fderiv ℝ f w v| ≤ M * ‖v‖ ^ 2 := by
   have hdf : Differentiable ℝ (fderiv ℝ f) :=
