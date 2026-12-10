@@ -1,6 +1,9 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Statements
 import QuantitativeStochasticHomogenization.Ch07.Sec01.CoarsenedMaximal
 import QuantitativeStochasticHomogenization.Ch03.Sec01.BallScaling
+import QuantitativeStochasticHomogenization.Ch08.Sec01.SliceGradientEstimate
+import QuantitativeStochasticHomogenization.Ch01.Sec04.FluxAverage
+import EllipticRegularity.Parabolic.WeakSlice.Result
 
 /-!
 # The elliptic Green function `G = ellipticGreenOf P` and the hypotheses of Theorem 8.16 (`d ≥ 3`)
@@ -15,7 +18,7 @@ averaging over the centres of the cylinders `Q_{ρ(t)}(t, x)`, `ρ(t) = min(√t
 gives, by the Cauchy–Schwarz inequality in time, `∇_x P ∈ L¹(A × (0, ∞))` and `DG(·, y) ∈ L²(A)`.
 -/
 
-open MeasureTheory Set Filter
+open MeasureTheory Set Filter Topology
 open scoped ENNReal
 
 noncomputable section
@@ -413,6 +416,68 @@ theorem integrableOn_greenGradOf_poleAnnulus (hP : IsParabolicGreenFunction a P 
     isFiniteMeasure_restrict.2 (volume_poleAnnulus_lt_top y δ M).ne
   exact (memLp_greenGradOf_poleAnnulus hP hT hδ i).integrable one_le_two
 
+/-- For `ψ` bounded, a.e.-measurable and zero off an annulus around `y`, `∂_iP(t, x, y) ψ(x)` is
+integrable in `(x, t) ∈ ℝ^d × (0, ∞)`. -/
+theorem integrable_greenDxP_mul (hP : IsParabolicGreenFunction a P DxP DyP) {y : Vec d}
+    (hT : GreenGradientTimeSq DxP y) {δ M : ℝ} (hδ : 0 < δ) (i : Fin d) {ψ : Vec d → ℝ}
+    (hψm : AEStronglyMeasurable ψ volume) {C : ℝ} (hψC : ∀ x, |ψ x| ≤ C)
+    (hψ0 : ∀ x, x ∉ poleAnnulus y δ M → ψ x = 0) :
+    Integrable (fun z : Vec d × ℝ => DxP z.2 z.1 y i * ψ z.1)
+      ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+  have hmeas : AEStronglyMeasurable (fun z : Vec d × ℝ => DxP z.2 z.1 y i * ψ z.1)
+      ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+    have h := aestronglyMeasurable_greenDxP_prod hP y univ i
+    rw [Measure.restrict_univ] at h
+    exact h.mul (hψm.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst)
+  refine ⟨hmeas, ?_⟩
+  show ∫⁻ z, ‖DxP z.2 z.1 y i * ψ z.1‖ₑ
+    ∂((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) < ∞
+  rw [lintegral_prod _ hmeas.enorm]
+  have hpt : ∀ x, ∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i * ψ x‖ₑ ≤
+      (poleAnnulus y δ M).indicator (fun x => ENNReal.ofReal C *
+        ∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i‖ₑ) x := by
+    intro x
+    by_cases hx : x ∈ poleAnnulus y δ M
+    · rw [indicator_of_mem hx]
+      calc ∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i * ψ x‖ₑ
+          = ∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i‖ₑ * ‖ψ x‖ₑ := by simp only [enorm_mul]
+        _ = (∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i‖ₑ) * ‖ψ x‖ₑ :=
+            lintegral_mul_const' _ _ enorm_ne_top
+        _ ≤ (∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i‖ₑ) * ENNReal.ofReal C := by
+            gcongr
+            rw [Real.enorm_eq_ofReal_abs]
+            exact ENNReal.ofReal_le_ofReal (hψC x)
+        _ = _ := mul_comm _ _
+    · have h0 : (fun t => ‖DxP t x y i * ψ x‖ₑ) = fun _ => 0 := by
+        funext t
+        rw [hψ0 x hx, mul_zero, enorm_zero]
+      rw [h0, lintegral_zero]
+      exact bot_le
+  refine lt_of_le_of_lt (lintegral_mono hpt) ?_
+  rw [lintegral_indicator (measurableSet_poleAnnulus y δ M),
+    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+    (lintegral_greenDxP_poleAnnulus_ne_top hT hδ i).lt_top
+
+/-- `∫ DG_i(x, y) ψ(x) dx = ∫_0^∞ ∫ ∂_iP(t, x, y) ψ(x) dx dt` (Fubini). -/
+theorem integral_greenGradOf_mul (hP : IsParabolicGreenFunction a P DxP DyP) {y : Vec d}
+    (hT : GreenGradientTimeSq DxP y) {δ M : ℝ} (hδ : 0 < δ) (i : Fin d) {ψ : Vec d → ℝ}
+    (hψm : AEStronglyMeasurable ψ volume) {C : ℝ} (hψC : ∀ x, |ψ x| ≤ C)
+    (hψ0 : ∀ x, x ∉ poleAnnulus y δ M → ψ x = 0) :
+    ∫ x, greenGradOf DxP x y i * ψ x = ∫ t in Ioi (0 : ℝ), ∫ x, DxP t x y i * ψ x :=
+  (integral_congr_ae (ae_of_all _ fun x => (integral_mul_const (ψ x) _).symm)).trans
+    (integral_integral_swap (f := fun x t => DxP t x y i * ψ x)
+      (integrable_greenDxP_mul hP hT hδ i hψm hψC hψ0))
+
+/-- `x ↦ DG_i(x, y) ψ(x)` is integrable. -/
+theorem integrable_greenGradOf_mul (hP : IsParabolicGreenFunction a P DxP DyP) {y : Vec d}
+    (hT : GreenGradientTimeSq DxP y) {δ M : ℝ} (hδ : 0 < δ) (i : Fin d) {ψ : Vec d → ℝ}
+    (hψm : AEStronglyMeasurable ψ volume) {C : ℝ} (hψC : ∀ x, |ψ x| ≤ C)
+    (hψ0 : ∀ x, x ∉ poleAnnulus y δ M → ψ x = 0) :
+    Integrable (fun x => greenGradOf DxP x y i * ψ x) :=
+  ((integrable_greenDxP_mul hP hT hδ i hψm hψC hψ0).integral_prod_left).congr
+    (ae_of_all _ fun x => integral_mul_const (ψ x) _)
+
 /-- **The weak gradient of `G(·, y)` on `ℝ^d \ {y}` is `DG(·, y)`** (`d ≥ 3`, AKM.txt 20070),
 given the weighted time bound `GreenGradientTimeSq`: Fubini in `(x, t)` and the weak gradient of
 every slice `P(t, ·, y)`; (8.47) dominates `P` on the support of the test function. -/
@@ -430,7 +495,6 @@ theorem hasWeakGradient_ellipticGreenOf (hd : 2 < d) {α K : ℝ}
   have hTc : IsCompact T := hφ.2.1
   obtain ⟨δ, M, hδ, hsub⟩ := exists_poleAnnulus_of_isCompact hTc
     (fun h => hφ.2.2 h (mem_singleton y))
-  have hAm : MeasurableSet (poleAnnulus y δ M) := measurableSet_poleAnnulus y δ M
   -- the test function and its derivative
   have hφc : Continuous φ := hφ.1.continuous
   have hφ'c : Continuous fun x => coordinateDerivative i φ x := by
@@ -481,42 +545,12 @@ theorem hasWeakGradient_ellipticGreenOf (hd : 2 < d) {α K : ℝ}
       exact mul_le_mul (abs_green_le_nashEnvelope hNA hK hα.le hδ.le hz (hsub hzT).1)
         (hb₁ z.1 hzT) (abs_nonneg _) (nashEnvelope_nonneg hK hz)
     · rw [hφ'0 z.1 hzT, abs_zero, mul_zero, indicator_of_notMem hzT, zero_mul]
-  -- integrability of `∂_iP(t, x, y) φ(x)` in `(x, t)`
-  have hF2 : Integrable (fun z : Vec d × ℝ => DxP z.2 z.1 y i * φ z.1)
-      ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
-    have hmeas : AEStronglyMeasurable (fun z : Vec d × ℝ => DxP z.2 z.1 y i * φ z.1)
-        ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
-      have h := aestronglyMeasurable_greenDxP_prod hP y univ i
-      rw [Measure.restrict_univ] at h
-      exact h.mul (hφc.comp continuous_fst).aestronglyMeasurable
-    refine ⟨hmeas, ?_⟩
-    show ∫⁻ z, ‖DxP z.2 z.1 y i * φ z.1‖ₑ
-      ∂((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) < ∞
-    rw [lintegral_prod _ hmeas.enorm]
-    have hpt : ∀ x, ∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i * φ x‖ₑ ≤
-        (poleAnnulus y δ M).indicator (fun x => ENNReal.ofReal (max C₂ 0) *
-          ∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i‖ₑ) x := by
-      intro x
-      by_cases hx : x ∈ T
-      · rw [indicator_of_mem (hsub hx)]
-        calc ∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i * φ x‖ₑ
-            = ∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i‖ₑ * ‖φ x‖ₑ := by simp only [enorm_mul]
-          _ = (∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i‖ₑ) * ‖φ x‖ₑ :=
-              lintegral_mul_const' _ _ enorm_ne_top
-          _ ≤ (∫⁻ t in Ioi (0 : ℝ), ‖DxP t x y i‖ₑ) * ENNReal.ofReal (max C₂ 0) := by
-              gcongr
-              rw [Real.enorm_eq_ofReal_abs]
-              exact ENNReal.ofReal_le_ofReal (hb₂ x hx)
-          _ = _ := mul_comm _ _
-      · have h0 : (fun t => ‖DxP t x y i * φ x‖ₑ) = fun _ => 0 := by
-          funext t
-          rw [hφ0 x hx, mul_zero, enorm_zero]
-        rw [h0, lintegral_zero]
-        exact bot_le
-    refine lt_of_le_of_lt (lintegral_mono hpt) ?_
-    rw [lintegral_indicator hAm, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (lintegral_greenDxP_poleAnnulus_ne_top hT hδ i).lt_top
+  have hφA : ∀ x, x ∉ poleAnnulus y δ M → φ x = 0 := fun x hx => hφ0 x fun h => hx (hsub h)
+  have hφC : ∀ x, |φ x| ≤ max C₂ 0 := fun x => by
+    by_cases hx : x ∈ T
+    · exact hb₂ x hx
+    · rw [hφ0 x hx, abs_zero]
+      exact le_max_right _ _
   -- the weak gradient of every slice
   have hφU : IsSpatialTest univ φ := ⟨hφ.1, hφ.2.1, subset_univ _⟩
   have hslice : ∀ t ∈ Ioi (0 : ℝ), ∫ x, P t x y * coordinateDerivative i φ x =
@@ -534,11 +568,316 @@ theorem hasWeakGradient_ellipticGreenOf (hd : 2 < d) {α K : ℝ}
     _ = ∫ t in Ioi (0 : ℝ), -(∫ x, DxP t x y i * φ x) :=
         setIntegral_congr_fun measurableSet_Ioi hslice
     _ = -(∫ t in Ioi (0 : ℝ), ∫ x, DxP t x y i * φ x) := integral_neg _
-    _ = -(∫ x, ∫ t in Ioi (0 : ℝ), DxP t x y i * φ x) :=
-        congrArg Neg.neg
-          (integral_integral_swap (f := fun x t => DxP t x y i * φ x) hF2).symm
     _ = -(∫ x, (∫ t in Ioi (0 : ℝ), DxP t x y i) * φ x) :=
-        congrArg Neg.neg (integral_congr_ae (ae_of_all _ fun x => integral_mul_const _ _))
+        congrArg Neg.neg
+          (integral_greenGradOf_mul hP hT hδ i hφc.aestronglyMeasurable hφC hφA).symm
+
+/-! ## The weak divergence of `a DG(·, y)` -/
+
+private theorem sq_apply_le_euclideanSq_geb (v : Vec d) (j : Fin d) :
+    v j ^ 2 ≤ euclideanSq v := by
+  simp only [euclideanSq, dot]
+  have := Finset.single_le_sum (f := fun k => v k * v k) (fun k _ => mul_self_nonneg _)
+    (Finset.mem_univ j)
+  simpa [sq] using this
+
+/-- The entries of a coefficient field are bounded by `|Λ|`. -/
+theorem abs_coefficientField_apply_le (b : CoefficientField d Λ) (x : Vec d) (i j : Fin d) :
+    |b x i j| ≤ |Λ| := by
+  have h1 := euclideanSq_coefficient_mulVec_le_sq b x (Pi.single j 1)
+  have h2 : euclideanSq (Pi.single j (1 : ℝ) : Vec d) = 1 := by
+    unfold euclideanSq dot
+    rw [Finset.sum_eq_single j (fun k _ hk => by simp [hk]) (by simp)]
+    simp
+  have h3 := sq_apply_le_euclideanSq_geb ((b x).mulVec (Pi.single j 1)) i
+  have e : ((b x).mulVec (Pi.single j 1)) i = b x i j := by
+    rw [Matrix.mulVec_single_one, Matrix.col_apply]
+  rw [e] at h3
+  rw [h2, mul_one] at h1
+  exact sq_le_sq.1 (h3.trans h1)
+
+/-- For a symmetric coefficient field, `a(x)v · g = Σ_j v_j (a(x)g)_j`. -/
+theorem dot_coefficientField_mulVec (b : CoefficientField d Λ) (x v g : Vec d) :
+    dot ((b x).mulVec v) g = ∑ j, v j * ((b x).mulVec g) j := by
+  have hs : (b x).transpose = b x := b.symmetric x
+  show dotProduct ((b x).mulVec v) g = dotProduct v ((b x).mulVec g)
+  rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hs, dotProduct_comm]
+
+/-- `volume ⊗ volume|_I` is `volume` restricted to `ℝ^d × I`. -/
+theorem prod_restrict_univ_eq (I : Set ℝ) :
+    (volume : Measure (Vec d)).prod (volume.restrict I) =
+      (volume : Measure (Vec d × ℝ)).restrict (univ ×ˢ I) := by
+  rw [Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ]
+
+/-- The envelope tends to `0` along `t = 1/(n + 1)`. -/
+theorem tendsto_nashEnvelope_zero {α K δ : ℝ} (hα : 0 < α) (hδ : 0 < δ) :
+    Tendsto (fun n : ℕ => nashEnvelope d α K δ (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
+  have h1 := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero ((d : ℝ) / 2) (α * δ ^ 2 / 4)
+    (by positivity)).comp (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+  have h2 := h1.const_mul K
+  rw [mul_zero] at h2
+  refine h2.congr fun n => ?_
+  have hn : (0 : ℝ) < n + 1 := by positivity
+  have e1 : (1 / ((n : ℝ) + 1)) ^ (-(d : ℝ) / 2) = ((n : ℝ) + 1) ^ ((d : ℝ) / 2) := by
+    rw [one_div, Real.inv_rpow hn.le, neg_div, Real.rpow_neg hn.le, inv_inv]
+  have e2 : -(α * δ ^ 2) / (4 * (1 / ((n : ℝ) + 1))) = -(α * δ ^ 2 / 4) * ((n : ℝ) + 1) := by
+    rw [mul_one_div, div_div_eq_mul_div]
+    ring
+  show K * (((n : ℝ) + 1) ^ ((d : ℝ) / 2) * Real.exp (-(α * δ ^ 2 / 4) * ((n : ℝ) + 1))) =
+    K * (1 / ((n : ℝ) + 1)) ^ (-(d : ℝ) / 2) * Real.exp (-(α * δ ^ 2) / (4 * (1 / ((n : ℝ) + 1))))
+  rw [e1, e2, mul_assoc]
+
+/-- The envelope tends to `0` along `t = n + 2`. -/
+theorem tendsto_nashEnvelope_top (hd : 0 < d) {α K δ : ℝ} (hK : 0 ≤ K) (hα : 0 ≤ α) :
+    Tendsto (fun n : ℕ => nashEnvelope d α K δ ((n : ℝ) + 2)) atTop (𝓝 0) := by
+  refine squeeze_zero (g := fun n : ℕ => K * ((n : ℝ) + 2) ^ (-(d : ℝ) / 2))
+    (fun n => nashEnvelope_nonneg hK (by positivity)) (fun n => ?_) ?_
+  · unfold nashEnvelope
+    have hexp : Real.exp (-(α * δ ^ 2) / (4 * ((n : ℝ) + 2))) ≤ 1 :=
+      Real.exp_le_one_iff.2 (by rw [neg_div]; exact neg_nonpos.2 (by positivity))
+    calc K * ((n : ℝ) + 2) ^ (-(d : ℝ) / 2) * Real.exp (-(α * δ ^ 2) / (4 * ((n : ℝ) + 2)))
+        ≤ K * ((n : ℝ) + 2) ^ (-(d : ℝ) / 2) * 1 :=
+          mul_le_mul_of_nonneg_left hexp (by positivity)
+      _ = _ := mul_one _
+  · have hd' : (0 : ℝ) < (d : ℝ) / 2 := by
+      have : (0 : ℝ) < d := Nat.cast_pos.2 hd
+      positivity
+    have h2 := ((tendsto_rpow_neg_atTop hd').comp
+      (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop)).const_mul K
+    rw [mul_zero] at h2
+    refine h2.congr fun n => ?_
+    simp only [Function.comp, neg_div]
+
+/-- **`∇·(a DG(·, y)) = 0` weakly on `ℝ^d \ {y}`** (`d ≥ 3`), given the weighted time bound
+`GreenGradientTimeSq`. For a test function `φ` and `k(τ) = ∫ a∇ₓP(τ, ·, y)·∇φ`: the slice identity
+`∫ P(t)φ - ∫ P(s)φ = -∫_s^t k` of the equation (E.1) for `P(·, ·, y)` (`PDE.Parabolic.weak_slice`),
+`∫ P(τ)φ → 0` as `τ → 0` and `τ → ∞` by (8.47) since `φ` vanishes near `y`, and
+`∫ a DG·∇φ = ∫_0^∞ k` by Fubini. -/
+theorem hasWeakDivergence_greenGradOf (hd : 2 < d) {α K : ℝ}
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hNA : NashAronsonUpperBound P α K) (hK : 0 ≤ K)
+    (hα : 0 < α) {y : Vec d} (hT : GreenGradientTimeSq DxP y) :
+    HasWeakDivergence {y}ᶜ (fun x => (a x).mulVec (greenGradOf DxP x y)) (fun _ => 0) := by
+  have hd0 : 0 < d := by omega
+  refine ⟨fun i => locallyIntegrableOn_compl_of_poleAnnulus fun δ M hδ => ?_,
+    locallyIntegrableOn_compl_of_poleAnnulus fun δ M _ => integrableOn_zero,
+    fun φ hφ => ?_⟩
+  · have h : IntegrableOn (fun x => ∑ j, a x i j * greenGradOf DxP x y j) (poleAnnulus y δ M) :=
+      integrable_finsetSum _ fun j _ =>
+        Integrable.bdd_mul (c := |Λ|) (integrableOn_greenGradOf_poleAnnulus hP hT hδ j)
+          ((a.locally_integrable i j).aestronglyMeasurable.mono_measure Measure.restrict_le_self)
+          (ae_of_all _ fun x => by
+            rw [Real.norm_eq_abs]
+            exact abs_coefficientField_apply_le a x i j)
+    exact h
+  set T := tsupport φ with hTdef
+  have hTc : IsCompact T := hφ.2.1
+  obtain ⟨δ, M, hδ, hsub⟩ := exists_poleAnnulus_of_isCompact hTc
+    (fun h => hφ.2.2 h (mem_singleton y))
+  have hAm : MeasurableSet (poleAnnulus y δ M) := measurableSet_poleAnnulus y δ M
+  have hφc : Continuous φ := hφ.1.continuous
+  have hφ0 : ∀ x, x ∉ T → φ x = 0 := fun x hx => image_eq_zero_of_notMem_tsupport hx
+  have hφA : ∀ x, x ∉ poleAnnulus y δ M → φ x = 0 := fun x hx => hφ0 x fun h => hx (hsub h)
+  -- the gradient of `φ`
+  have hgc : ∀ k : Fin d, Continuous fun x => gradient φ x k := fun k => by
+    have h1 : Continuous (fderiv ℝ φ) := hφ.1.continuous_fderiv (by simp)
+    exact h1.clm_apply continuous_const
+  have hg0 : ∀ x, x ∉ T → gradient φ x = 0 := by
+    intro x hx
+    have h0 : fderiv ℝ φ x = 0 := by
+      by_contra h
+      exact hx (support_fderiv_subset ℝ h)
+    funext k
+    show fderiv ℝ φ x (unitVector k) = 0
+    rw [h0, zero_apply]
+  have hgb : ∀ k : Fin d, ∃ C, ∀ x, |gradient φ x k| ≤ C := fun k => by
+    obtain ⟨C, hC⟩ := hTc.exists_bound_of_continuousOn (hgc k).continuousOn
+    refine ⟨max C 0, fun x => ?_⟩
+    by_cases hx : x ∈ T
+    · exact le_max_of_le_left (by have := hC x hx; rwa [Real.norm_eq_abs] at this)
+    · rw [hg0 x hx]
+      simp
+  choose Cg hCg using hgb
+  -- `ψ_j = (a∇φ)_j`
+  set ψ : Fin d → Vec d → ℝ := fun j x => ((a x).mulVec (gradient φ x)) j with hψdef
+  have hψm : ∀ j, AEStronglyMeasurable (ψ j) volume := fun j => by
+    show AEStronglyMeasurable (fun x => ∑ k, a x j k * gradient φ x k) volume
+    exact Finset.aestronglyMeasurable_fun_sum _ fun k _ =>
+      (a.locally_integrable j k).aestronglyMeasurable.mul (hgc k).aestronglyMeasurable
+  have hψC : ∀ j x, |ψ j x| ≤ ∑ k, |Λ| * Cg k := fun j x => by
+    show |∑ k, a x j k * gradient φ x k| ≤ _
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+    rw [abs_mul]
+    exact mul_le_mul (abs_coefficientField_apply_le a x j k) (hCg k x) (abs_nonneg _)
+      (abs_nonneg _)
+  have hψ0 : ∀ j x, x ∉ poleAnnulus y δ M → ψ j x = 0 := fun j x hx => by
+    show ((a x).mulVec (gradient φ x)) j = 0
+    rw [hg0 x fun h => hx (hsub h), Matrix.mulVec_zero, Pi.zero_apply]
+  have hint : ∀ j, Integrable (fun z : Vec d × ℝ => DxP z.2 z.1 y j * ψ j z.1)
+      ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := fun j =>
+    integrable_greenDxP_mul hP hT hδ j (hψm j) (hψC j) (hψ0 j)
+  have hintR : ∀ j, IntegrableOn (fun z : Vec d × ℝ => DxP z.2 z.1 y j * ψ j z.1)
+      (univ ×ˢ Ioi 0) := fun j => by
+    have h := hint j
+    rwa [prod_restrict_univ_eq] at h
+  have hkint : IntegrableOn (fun τ => ∑ j, ∫ x, DxP τ x y j * ψ j x) (Ioi 0) :=
+    integrable_finsetSum _ fun j _ => (hint j).integral_prod_right
+  -- the left side is `∫_0^∞ k`
+  have hLHS : ∫ x, dot ((a x).mulVec (greenGradOf DxP x y)) (gradient φ x) =
+      ∫ τ in Ioi (0 : ℝ), ∑ j, ∫ x, DxP τ x y j * ψ j x := by
+    calc ∫ x, dot ((a x).mulVec (greenGradOf DxP x y)) (gradient φ x)
+        = ∫ x, ∑ j, greenGradOf DxP x y j * ψ j x :=
+          integral_congr_ae (ae_of_all _ fun x => dot_coefficientField_mulVec a x _ _)
+      _ = ∑ j, ∫ x, greenGradOf DxP x y j * ψ j x :=
+          integral_finsetSum _ fun j _ =>
+            integrable_greenGradOf_mul hP hT hδ j (hψm j) (hψC j) (hψ0 j)
+      _ = ∑ j, ∫ τ in Ioi (0 : ℝ), ∫ x, DxP τ x y j * ψ j x :=
+          Finset.sum_congr rfl fun j _ =>
+            integral_greenGradOf_mul hP hT hδ j (hψm j) (hψC j) (hψ0 j)
+      _ = ∫ τ in Ioi (0 : ℝ), ∑ j, ∫ x, DxP τ x y j * ψ j x :=
+          (integral_finsetSum _ fun j _ => (hint j).integral_prod_right).symm
+  -- a ball containing the support
+  set R := euclideanNorm y + |M| + 1 with hRdef
+  have hR : 0 < R := by
+    have := Real.sqrt_nonneg (euclideanSq y)
+    have := abs_nonneg M
+    show 0 < euclideanNorm y + |M| + 1
+    unfold euclideanNorm
+    linarith
+  have hAR : poleAnnulus y δ M ⊆ ball (0 : Vec d) R := fun w hw => by
+    have h1 := euclideanNorm_sub_le_geb w y 0
+    simp only [sub_zero] at h1
+    show euclideanNorm (w - 0) < R
+    rw [sub_zero]
+    linarith [hw.2, le_abs_self M]
+  -- the slice identity on `(s, t]`
+  have hslice : ∀ s t : ℝ, 0 < s → s < t →
+      (∫ x, P t x y * φ x) - (∫ x, P s x y * φ x) =
+        -(∫ τ in Ioc s t, ∑ j, ∫ x, DxP τ x y j * ψ j x) := by
+    intro s t hs hst
+    obtain ⟨u, hu1, hu2⟩ := hP.solves_fst y R hR s t hs hst
+    have hφ1 : ContDiff ℝ 1 φ := hφ.1.of_le (by simp)
+    obtain ⟨-, hid⟩ := PDE.Parabolic.weak_slice d 1 (max Λ 1) (ball (0 : Vec d) R)
+      (isOpen_ball 0 R) (Icc s t) ordConnected_Icc (fun z => a z.1)
+      (isParabolicCoeff_coefficientField a _ _) u
+      (isParabolicWeakSolution_of_isParabolicSolution a hu2) φ hφ1 hφ.2.1 (hsub.trans hAR) s t
+      (left_mem_Icc.2 hst.le) (right_mem_Icc.2 hst.le) hst
+    have hsl : ∀ τ ∈ Icc s t, ∫ x in ball (0 : Vec d) R, u.toFun (x, τ) * φ x =
+        ∫ x, P τ x y * φ x := by
+      intro τ hτ
+      have e : ∫ x in ball (0 : Vec d) R, u.toFun (x, τ) * φ x =
+          ∫ x in ball (0 : Vec d) R, P τ x y * φ x :=
+        setIntegral_congr_fun (measurableSet_ball' 0 R) fun x hx => by
+          rw [(hu1 (x, τ) ⟨hx, hτ⟩).1]
+      rw [e]
+      exact setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
+        rw [hφA x fun h' => hx (hAR h'), mul_zero]
+    have hIoc : Ioc s t ⊆ Ioi 0 := fun τ hτ => (hs.trans hτ.1 : (0 : ℝ) < τ)
+    rw [← hsl t (right_mem_Icc.2 hst.le), ← hsl s (left_mem_Icc.2 hst.le), hid]
+    congr 1
+    have hm : MeasurableSet (ball (0 : Vec d) R ×ˢ Ioc s t) :=
+      (measurableSet_ball' 0 R).prod measurableSet_Ioc
+    calc _ = ∫ z in ball (0 : Vec d) R ×ˢ Ioc s t, ∑ j, DxP z.2 z.1 y j * ψ j z.1 :=
+          setIntegral_congr_fun hm fun z hz => by
+            have e := (hu1 z ⟨hz.1, Ioc_subset_Icc_self hz.2⟩).2
+            show dot ((a z.1).mulVec (u.grad z)) (gradient φ z.1) = _
+            rw [e]
+            exact dot_coefficientField_mulVec a z.1 _ _
+      _ = ∫ z in univ ×ˢ Ioc s t, ∑ j, DxP z.2 z.1 y j * ψ j z.1 :=
+          (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
+            (MeasurableSet.univ.prod measurableSet_Ioc) (prod_mono (subset_univ _) subset_rfl)
+            fun z hz => by
+              have hz1 : z.1 ∉ ball (0 : Vec d) R := fun h' => hz.2 ⟨h', hz.1.2⟩
+              exact Finset.sum_eq_zero fun j _ => by
+                rw [hψ0 j z.1 fun h' => hz1 (hAR h'), mul_zero]).symm
+      _ = ∑ j, ∫ z in univ ×ˢ Ioc s t, DxP z.2 z.1 y j * ψ j z.1 :=
+          integral_finsetSum _ fun j _ =>
+            (hintR j).mono_set (prod_mono subset_rfl hIoc)
+      _ = ∑ j, ∫ τ in Ioc s t, ∫ x, DxP τ x y j * ψ j x := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [← prod_restrict_univ_eq]
+          refine integral_prod_symm _ ?_
+          rw [prod_restrict_univ_eq]
+          exact (hintR j).mono_set (prod_mono subset_rfl hIoc)
+      _ = ∫ τ in Ioc s t, ∑ j, ∫ x, DxP τ x y j * ψ j x :=
+          (integral_finsetSum _ fun j _ =>
+            IntegrableOn.mono_set (hint j).integral_prod_right hIoc).symm
+  -- the slices tend to `0` at `0` and at `∞`
+  obtain ⟨Cφ, hCφ⟩ := hφc.bounded_above_of_compact_support hφ.2.1
+  have hbound : ∀ τ, 0 < τ →
+      ‖∫ x, P τ x y * φ x‖ ≤ volume.real (poleAnnulus y δ M) * (Cφ * nashEnvelope d α K δ τ) := by
+    intro τ hτ
+    have hpt : ∀ x, ‖P τ x y * φ x‖ ≤
+        (poleAnnulus y δ M).indicator (fun _ => Cφ * nashEnvelope d α K δ τ) x := by
+      intro x
+      by_cases hx : x ∈ poleAnnulus y δ M
+      · rw [indicator_of_mem hx, norm_mul, mul_comm]
+        exact mul_le_mul (hCφ x) (by
+          rw [Real.norm_eq_abs]
+          exact abs_green_le_nashEnvelope hNA hK hα.le hδ.le hτ hx.1) (norm_nonneg _)
+          ((norm_nonneg _).trans (hCφ x))
+      · rw [indicator_of_notMem hx, hφA x hx, mul_zero, norm_zero]
+    calc ‖∫ x, P τ x y * φ x‖
+        ≤ ∫ x, (poleAnnulus y δ M).indicator (fun _ => Cφ * nashEnvelope d α K δ τ) x :=
+          norm_integral_le_of_norm_le ((integrable_indicator_iff hAm).2
+            (integrableOn_const (volume_poleAnnulus_lt_top y δ M).ne)) (ae_of_all _ hpt)
+      _ = _ := by rw [integral_indicator_const _ hAm, smul_eq_mul]
+  have hlim0 : Tendsto (fun n : ℕ => ∫ x, P (1 / ((n : ℝ) + 1)) x y * φ x) atTop (𝓝 0) := by
+    refine squeeze_zero_norm (fun n => hbound _ (by positivity)) ?_
+    have h := (tendsto_nashEnvelope_zero (d := d) (K := K) hα hδ).const_mul Cφ
+      |>.const_mul (volume.real (poleAnnulus y δ M))
+    simpa only [mul_zero] using h
+  have hlimT : Tendsto (fun n : ℕ => ∫ x, P ((n : ℝ) + 2) x y * φ x) atTop (𝓝 0) := by
+    refine squeeze_zero_norm (fun n => hbound _ (by positivity)) ?_
+    have h := (tendsto_nashEnvelope_top (d := d) (δ := δ) hd0 hK hα.le).const_mul Cφ
+      |>.const_mul (volume.real (poleAnnulus y δ M))
+    simpa only [mul_zero] using h
+  -- the windows `(1/(n+1), n+2]` exhaust `(0, ∞)`
+  have hmono : Monotone fun n : ℕ => Ioc (1 / ((n : ℝ) + 1)) ((n : ℝ) + 2) := by
+    intro m n hmn
+    have hmn' : (m : ℝ) ≤ n := Nat.cast_le.2 hmn
+    exact Ioc_subset_Ioc (one_div_le_one_div_of_le (by positivity) (by linarith))
+      (by linarith)
+  have hunion : (⋃ n : ℕ, Ioc (1 / ((n : ℝ) + 1)) ((n : ℝ) + 2)) = Ioi 0 := by
+    ext τ
+    simp only [mem_iUnion, mem_Ioc, mem_Ioi]
+    constructor
+    · rintro ⟨n, hn, -⟩
+      exact lt_trans (by positivity) hn
+    · intro hτ
+      obtain ⟨n, hn⟩ := exists_nat_gt (max τ τ⁻¹)
+      refine ⟨n, ?_, by linarith [le_max_left τ τ⁻¹]⟩
+      rw [one_div_lt (by positivity) hτ, one_div]
+      linarith [le_max_right τ τ⁻¹]
+  have hlimI := tendsto_setIntegral_of_monotone (fun n => measurableSet_Ioc) hmono
+    (by rw [hunion]; exact hkint)
+  rw [hunion] at hlimI
+  have hlimH : Tendsto (fun n : ℕ => -(∫ τ in Ioc (1 / ((n : ℝ) + 1)) ((n : ℝ) + 2),
+      ∑ j, ∫ x, DxP τ x y j * ψ j x)) atTop (𝓝 0) := by
+    refine Tendsto.congr (fun n => hslice _ _ (by positivity) ?_) (by simpa using hlimT.sub hlim0)
+    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have : 1 / ((n : ℝ) + 1) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
+    linarith
+  have hzero := tendsto_nhds_unique hlimH hlimI.neg
+  rw [restrict_compl_singleton_vec hd0 y]
+  simp only [zero_mul, integral_zero, neg_zero]
+  rw [hLHS]
+  linarith
+
+/-! ## Joint measurability of `DG` -/
+
+/-- `∂_xP(t, x, y)` is jointly a.e.-strongly measurable in `((x, y), t) ∈ (ℝ^d × ℝ^d) × (0, ∞)`.
+The Green function of Proposition E.1 satisfies this by its construction (to be bridged with
+Appendix E); `IsParabolicGreenRegular` gives `∂_xP` only through weak gradients, which do not fix a
+jointly measurable representative. -/
+def GreenGradJointMeasurable (DxP : ℝ → Vec d → Vec d → Vec d) : Prop :=
+  ∀ i : Fin d, AEStronglyMeasurable (fun q : (Vec d × Vec d) × ℝ => DxP q.2 q.1.1 q.1.2 i)
+    ((volume : Measure (Vec d × Vec d)).prod (volume.restrict (Ioi (0 : ℝ))))
+
+/-- `(x, y) ↦ DG(x, y)` is jointly a.e.-strongly measurable. -/
+theorem aestronglyMeasurable_greenGradOf_joint (hJ : GreenGradJointMeasurable DxP) :
+    AEStronglyMeasurable (fun q : Vec d × Vec d => greenGradOf DxP q.1 q.2) volume := by
+  refine (aemeasurable_pi_iff.2 fun i => ?_).aestronglyMeasurable
+  exact (hJ i).integral_prod_right'.aemeasurable
 
 end Green
 
