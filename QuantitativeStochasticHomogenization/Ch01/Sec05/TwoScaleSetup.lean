@@ -49,21 +49,22 @@ theorem euclideanNorm_le_of_norm {x : Vec d} : ‖x‖ ≤ euclideanNorm x := by
   exact abs_apply_le_sqrt_euclideanSq x i
 
 set_option maxHeartbeats 400000 in
-/-- **The multipliers of the two-scale expansion for a given cutoff family.** If, for every
-`r ∈ (0, 1)`, there is a smooth compactly supported `η` with `0 ≤ η ≤ 1`, with the Euclidean ball
-of radius `c r` around every point of its support inside the open set `U`, with
-`|∂_i η| ≤ Cη / r`, `|∂_j ∂_i η| ≤ Cη / r²` and `|{x ∈ U : η x ≠ 1}| ≤ L r`, then the
-multipliers `G_j = η ∂_j ũ` satisfy the bounds of `exists_multipliers`. -/
-theorem exists_multipliers_of_cutoff (hd : 0 < d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) {c Cη : ℝ} (hc : 0 < c) (hCη : 0 ≤ Cη) (L : ℝ → ℝ)
-    (hcut : ∀ r : ℝ, 0 < r → r < 1 → ∃ η : Vec d → ℝ,
-      ContDiff ℝ (⊤ : ℕ∞) η ∧ HasCompactSupport η ∧
-      (∀ x ∈ tsupport η, ∀ z, euclideanNorm (z - x) < c * r → z ∈ U) ∧
-      (∀ x, 0 ≤ η x ∧ η x ≤ 1) ∧
-      (∀ i x, |coordinateDerivative i η x| ≤ Cη / r) ∧
-      (∀ i j x, |coordinateDerivative j (coordinateDerivative i η) x| ≤ Cη / r ^ 2) ∧
-      volume.real {x ∈ U | η x ≠ 1} ≤ L r) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (A : Mat d), A.transpose = A →
+/-- **The multipliers of the two-scale expansion, with `K` before the domain** (Filled gap
+(L331-unif): the class form of Theorem 1.17 needs `K` independent of `U`). For `c, Cη` there is
+`K(d, Λ, c, Cη)` such that for every open `U` and cutoff family as in
+`exists_multipliers_of_cutoff`, the multipliers `G_j = η ∂_j ũ` satisfy the bounds of
+`exists_multipliers` with this `K`. -/
+theorem exists_multipliers_of_cutoff_uniform (hd : 0 < d) (hΛ : 1 ≤ Λ) {c Cη : ℝ} (hc : 0 < c)
+    (hCη : 0 ≤ Cη) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ (U : Set (Vec d)), IsOpen U → ∀ (L : ℝ → ℝ),
+    (∀ r : ℝ, 0 < r → r < 1 → ∃ η : Vec d → ℝ,
+        ContDiff ℝ (⊤ : ℕ∞) η ∧ HasCompactSupport η ∧
+        (∀ x ∈ tsupport η, ∀ z, euclideanNorm (z - x) < c * r → z ∈ U) ∧
+        (∀ x, 0 ≤ η x ∧ η x ≤ 1) ∧
+        (∀ i x, |coordinateDerivative i η x| ≤ Cη / r) ∧
+        (∀ i j x, |coordinateDerivative j (coordinateDerivative i η) x| ≤ Cη / r ^ 2) ∧
+        volume.real {x ∈ U | η x ≠ 1} ≤ L r) →
+    ∀ (A : Mat d), A.transpose = A →
       (∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ)) →
       (∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
       ∀ (u : Vec d → ℝ) (g : Vec d → Vec d), MemLp u 2 (volume.restrict U) →
@@ -87,7 +88,7 @@ theorem exists_multipliers_of_cutoff (hd : 0 < d) (hΛ : 1 ≤ Λ) {U : Set (Vec
   set a : ℝ := Real.sqrt (q ^ d) with ha
   have ha0 : 0 ≤ a := Real.sqrt_nonneg _
   refine ⟨CI * a * (1 + Cη + q + 2 * Cη * q + q ^ 2), by positivity,
-    fun A hAt hA0 hA1 u g hu hg hw hdiv r hr hr1 => ?_⟩
+    fun U hUo L hcut A hAt hA0 hA1 u g hu hg hw hdiv r hr hr1 => ?_⟩
   obtain ⟨η, hη, hηc, hηU, hη01, hηd, hηdd, hηvol⟩ := hcut r hr hr1
   have hρr : 0 < c * r := by positivity
   obtain ⟨ũ, hũ, hũb⟩ := hint A hAt hA0 hA1 U hUo u g hu hg hw hdiv (c * r) hρr
@@ -187,6 +188,41 @@ theorem exists_multipliers_of_cutoff (hd : 0 < d) (hΛ : 1 ≤ Λ) {U : Set (Vec
   · exact ((hmult j).1 x).trans hb0
   · exact ((hmult j).2.1 i x).trans hb1
   · exact ((hmult j).2.2 i k x).trans hb2
+
+/-- **The multipliers of the two-scale expansion for a given cutoff family.** If, for every
+`r ∈ (0, 1)`, there is a smooth compactly supported `η` with `0 ≤ η ≤ 1`, with the Euclidean ball
+of radius `c r` around every point of its support inside the open set `U`, with
+`|∂_i η| ≤ Cη / r`, `|∂_j ∂_i η| ≤ Cη / r²` and `|{x ∈ U : η x ≠ 1}| ≤ L r`, then the
+multipliers `G_j = η ∂_j ũ` satisfy the bounds of `exists_multipliers`. -/
+theorem exists_multipliers_of_cutoff (hd : 0 < d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) {c Cη : ℝ} (hc : 0 < c) (hCη : 0 ≤ Cη) (L : ℝ → ℝ)
+    (hcut : ∀ r : ℝ, 0 < r → r < 1 → ∃ η : Vec d → ℝ,
+      ContDiff ℝ (⊤ : ℕ∞) η ∧ HasCompactSupport η ∧
+      (∀ x ∈ tsupport η, ∀ z, euclideanNorm (z - x) < c * r → z ∈ U) ∧
+      (∀ x, 0 ≤ η x ∧ η x ≤ 1) ∧
+      (∀ i x, |coordinateDerivative i η x| ≤ Cη / r) ∧
+      (∀ i j x, |coordinateDerivative j (coordinateDerivative i η) x| ≤ Cη / r ^ 2) ∧
+      volume.real {x ∈ U | η x ≠ 1} ≤ L r) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ (A : Mat d), A.transpose = A →
+      (∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ)) →
+      (∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
+      ∀ (u : Vec d → ℝ) (g : Vec d → Vec d), MemLp u 2 (volume.restrict U) →
+      MemLp g 2 (volume.restrict U) → HasWeakGradient U u g →
+      HasWeakDivergence U (fun x => A.mulVec (g x)) (fun _ => 0) →
+      ∀ r : ℝ, 0 < r → r < 1 → ∃ (η : Vec d → ℝ) (G : Fin d → Vec d → ℝ),
+        Continuous η ∧ (∀ x, 0 ≤ η x ∧ η x ≤ 1) ∧
+        volume.real {x ∈ U | η x ≠ 1} ≤ L r ∧
+        (∀ j, ContDiff ℝ (⊤ : ℕ∞) (G j)) ∧ (∀ j, HasCompactSupport (G j)) ∧
+        (∀ j, tsupport (G j) ⊆ U) ∧
+        (∀ᵐ x ∂(volume.restrict U), (fun j => G j x) = η x • g x) ∧
+        (∀ j x, |G j x| ≤ K * r⁻¹ ^ 2 * Real.sqrt (r⁻¹ ^ d) *
+          Real.sqrt (∫ x in U, euclideanSq (g x))) ∧
+        (∀ j i x, |coordinateDerivative i (G j) x| ≤ K * r⁻¹ ^ 2 * Real.sqrt (r⁻¹ ^ d) *
+          Real.sqrt (∫ x in U, euclideanSq (g x))) ∧
+        (∀ j i k x, |coordinateDerivative k (coordinateDerivative i (G j)) x| ≤
+          K * r⁻¹ ^ 2 * Real.sqrt (r⁻¹ ^ d) * Real.sqrt (∫ x in U, euclideanSq (g x))) := by
+  obtain ⟨K, hK, h⟩ := exists_multipliers_of_cutoff_uniform (d := d) hd hΛ hc hCη
+  exact ⟨K, hK, h U hUo L hcut⟩
 
 /-- **The multipliers of the two-scale expansion.** -/
 theorem exists_multipliers (hd : 0 < d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)

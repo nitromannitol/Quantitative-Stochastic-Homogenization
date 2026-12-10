@@ -5,12 +5,18 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.HomogeneousParts
 # The implication (3.48) of the proof of Theorem 3.8
 
 Armstrong–Kuusi–Mourrat, Section 3.3, proof of (3.48): `(i)_k` and `(ii)_k` imply `(iii')_k`. The
-statement here is deterministic, for one coefficient field `a`: from the estimate (3.50) on the
-balls of radius at least `r₀` and from `(ii)_k` with a scale `r₀` large enough, every solution `u` in
+statement here is deterministic, for one coefficient field `a`: from `(i)_k`, `(ii)_k` and the
+estimate (3.50) on the balls of radius at least `r₀`, with `r₀` large enough, every solution `u` in
 `B_R`, `R ≥ r₀`, has some `φ ∈ A_k` with `‖u - φ‖_{L̲²(B_r)} ≤ C (r/R)^{k+1-δ/2} ‖u‖_{L̲²(B_R)}` for
-`r ∈ [r₀, R]`. The proof is the book's: the correction `φ` is the sum of the elements of `A_k` given by
-`(ii)_k` for the near-minimizers in `Ā_k` along the radii `θ^j R`, and the growth of these elements,
-which the book takes from `(i)_k`, follows here from `(ii)_k` and (3.27).
+`r ∈ [r₀, R]`. The proof is the book's (AKM 6545-6618):
+* the corrections given by (3.50) and `(ii)_k` for the near-minimizers in `Ā_k` along the radii
+  `θ^j R` give (3.73) at every radius `r ∈ [r₀, R]` (`estimate_3_73`);
+* for each `r`, `φ_r ∈ A_k` attains the bound of (3.73) (the book takes a minimizer; only its
+  bound is used); every element of `A_k` grows like `(s/t)^k` above `r₀`, by `(i)_k` and (3.27)
+  (`scalarRms_growth_of_near_harmonicPoly`);
+* `‖φ_ρ - φ_{2ρ}‖_{L̲²(B_ρ)} ≤ C (ρ/R)^{k+1-δ/2}`, the growth, the sum over the dyadic radii
+  `2^i r₀` and `φ := φ_{r₀}` conclude (`scalarRms_dyadic_step`, `scalarRms_dyadic_sum`,
+  `scalarRms_sub_fixed_le`).
 -/
 
 open MeasureTheory Filter Set Topology
@@ -166,6 +172,53 @@ theorem scalarRms_le_add_of_sub {U : Set (Vec d)} {f g : Vec d → ℝ}
   have e : (fun x => f x - (f x - g x)) = g := by funext x; ring
   rwa [e] at h
 
+/-- **The growth of an element of `A_k` close to `Ā_k`** (AKM 6592-6595): if `p ∈ Ā_k` and
+`‖φ - p‖_{L̲²(B_s)} ≤ C s^{-δ} ‖p‖_{L̲²(B_s)}` for `s ≥ r₀`, with `C r₀^{-δ} ≤ ½`, then
+`‖φ‖_{L̲²(B_s)} ≤ G (s/t)^k ‖φ‖_{L̲²(B_t)}` for `s ≥ t ≥ r₀`, by the growth (3.27) of `p`
+(`scalarRms_poly_growth`). With `(i)_k` this is the growth of every element of `A_k`. -/
+theorem scalarRms_growth_of_near_harmonicPoly (k : ℕ) :
+    ∃ G : ℝ, 0 ≤ G ∧ ∀ (A : Mat d) (r₀ C₂ δ : ℝ), 0 < r₀ → 0 ≤ C₂ → 0 ≤ δ →
+      C₂ * r₀ ^ (-δ) ≤ 1 / 2 → ∀ p ∈ harmonicPolys A k, ∀ φ : Vec d → ℝ,
+      (∀ t : ℝ, 0 < t → MemLp φ 2 (volume.restrict (ball (0 : Vec d) t))) →
+      (∀ s : ℝ, r₀ ≤ s → scalarRms volume (ball 0 s) (fun x => φ x - p x) ≤
+        C₂ * s ^ (-δ) * scalarRms volume (ball 0 s) p) →
+      ∀ t s : ℝ, r₀ ≤ t → t ≤ s →
+        scalarRms volume (ball 0 s) φ ≤ G * (s / t) ^ k * scalarRms volume (ball 0 t) φ := by
+  obtain ⟨C₂₇, hC₂₇, hgrow⟩ := scalarRms_poly_growth (d := d) k
+  refine ⟨4 * C₂₇, by positivity, ?_⟩
+  intro A r₀ C₂ δ hr₀ hC₂ hδ hs2' p hp φ hφ hφp t s ht hts
+  have hrpow : ∀ x : ℝ, r₀ ≤ x → x ^ (-δ) ≤ r₀ ^ (-δ) := fun x hx =>
+    Real.rpow_le_rpow_of_nonpos hr₀ hx (by linarith)
+  have ht0 : 0 < t := lt_of_lt_of_le hr₀ ht
+  have hs0 : 0 < s := lt_of_lt_of_le ht0 hts
+  obtain ⟨⟨P, hP, hPe⟩, hph⟩ := hp
+  have hpP : p = fun x => MvPolynomial.eval x P := funext hPe
+  have hpt0 := scalarRms_nonneg (d := d) (ball 0 t) p
+  have hps0 := scalarRms_nonneg (d := d) (ball 0 s) p
+  -- `‖p‖_t ≤ 2 ‖φ‖_t`
+  have h1 : scalarRms volume (ball 0 t) p ≤ 2 * scalarRms volume (ball 0 t) φ := by
+    have h := scalarRms_le_add_of_sub (hφ t ht0) (hph t ht0).1
+    have h' := hφp t ht
+    have : C₂ * t ^ (-δ) ≤ 1 / 2 := (mul_le_mul_of_nonneg_left (hrpow t ht) hC₂).trans hs2'
+    nlinarith
+  -- `‖φ‖_s ≤ 2 ‖p‖_s`
+  have h2 : scalarRms volume (ball 0 s) φ ≤ 2 * scalarRms volume (ball 0 s) p := by
+    have h := scalarRms_le_add_of_sub (hph s hs0).1 (hφ s hs0)
+    have e : (fun x => p x - φ x) = fun x => -1 * (φ x - p x) := by funext x; ring
+    rw [e, scalarRms_const_mul, abs_neg, abs_one, one_mul] at h
+    have h' := hφp s (ht.trans hts)
+    have : C₂ * s ^ (-δ) ≤ 1 / 2 :=
+      (mul_le_mul_of_nonneg_left (hrpow s (ht.trans hts)) hC₂).trans hs2'
+    nlinarith
+  have h3 := hgrow P hP t s ht0 hts
+  rw [← hpP] at h3
+  have hst : 0 ≤ (s / t) ^ k := by positivity
+  calc scalarRms volume (ball 0 s) φ ≤ 2 * scalarRms volume (ball 0 s) p := h2
+    _ ≤ 2 * (C₂₇ * (s / t) ^ k * scalarRms volume (ball 0 t) p) := by linarith
+    _ ≤ 2 * (C₂₇ * (s / t) ^ k * (2 * scalarRms volume (ball 0 t) φ)) := by
+        gcongr
+    _ = 4 * C₂₇ * (s / t) ^ k * scalarRms volume (ball 0 t) φ := by ring
+
 /-- **One correction step of (3.48)**: from (3.50) and `(ii)_k`, with `r₀` large, a solution `v` in
 `B_r`, `θ r ≥ r₀`, has `φ ∈ A_k` with `‖v - φ‖_{L̲²(B_{θr})} ≤ θ^{k+1-δ/2} ‖v‖_{L̲²(B_r)}`, and `φ`
 grows like a polynomial of degree `k` above the scale `r₀`. -/
@@ -187,8 +240,8 @@ theorem exists_correction_step (k : ℕ) :
           scalarRms volume (ball 0 s) φ ≤ Cg * (s / t) ^ k * scalarRms volume (ball 0 t) φ) ∧
         scalarRms volume (ball 0 (θ * r)) (fun x => v x - φ x) ≤
           θ ^ ((k : ℝ) + 1 - δ / 2) * scalarRms volume (ball 0 r) v := by
-  obtain ⟨C₂₇, hC₂₇, hgrow⟩ := scalarRms_poly_growth (d := d) k
-  refine ⟨4 * C₂₇, by positivity, ?_⟩
+  obtain ⟨G, hG, hgood⟩ := scalarRms_growth_of_near_harmonicPoly (d := d) k
+  refine ⟨G, hG, ?_⟩
   intro a A r₀ θ δ C₅₀ C₂ hr₀ hθ0 hθ1 hδ hδ1 hC₂ H50 Hii hs50 hs2 hs2' r hθr v hv
   obtain ⟨β, hβ⟩ : ∃ β : ℝ, β = (k : ℝ) + 1 - δ / 2 := ⟨_, rfl⟩
   rw [← hβ] at H50 hs50 hs2 ⊢
@@ -201,42 +254,6 @@ theorem exists_correction_step (k : ℕ) :
   have hsq : 0 ≤ Real.sqrt ((1 / θ) ^ d) := Real.sqrt_nonneg _
   have hrpow : ∀ x : ℝ, r₀ ≤ x → x ^ (-δ) ≤ r₀ ^ (-δ) := fun x hx =>
     Real.rpow_le_rpow_of_nonpos hr₀ hx (by linarith)
-  -- the polynomial growth of a good correction
-  have hgood : ∀ p ∈ harmonicPolys A k, ∀ φ, (∀ s : ℝ, r₀ ≤ s →
-      scalarRms volume (ball 0 s) (fun x => φ x - p x) ≤
-        C₂ * s ^ (-δ) * scalarRms volume (ball 0 s) p) → φ ∈ solutionGrowthSpace a k →
-      ∀ t s : ℝ, r₀ ≤ t → t ≤ s →
-        scalarRms volume (ball 0 s) φ ≤ 4 * C₂₇ * (s / t) ^ k * scalarRms volume (ball 0 t) φ := by
-    intro p hp φ hφp hφ t s ht hts
-    have ht0 : 0 < t := lt_of_lt_of_le hr₀ ht
-    have hs0 : 0 < s := lt_of_lt_of_le ht0 hts
-    obtain ⟨⟨P, hP, hPe⟩, hph⟩ := hp
-    have hpP : p = fun x => MvPolynomial.eval x P := funext hPe
-    have hpt0 := scalarRms_nonneg (d := d) (ball 0 t) p
-    have hps0 := scalarRms_nonneg (d := d) (ball 0 s) p
-    -- `‖p‖_t ≤ 2 ‖φ‖_t`
-    have h1 : scalarRms volume (ball 0 t) p ≤ 2 * scalarRms volume (ball 0 t) φ := by
-      have h := scalarRms_le_add_of_sub (hφ.1 t ht0).1 (hph t ht0).1
-      have h' := hφp t ht
-      have : C₂ * t ^ (-δ) ≤ 1 / 2 := (mul_le_mul_of_nonneg_left (hrpow t ht) hC₂).trans hs2'
-      nlinarith
-    -- `‖φ‖_s ≤ 2 ‖p‖_s`
-    have h2 : scalarRms volume (ball 0 s) φ ≤ 2 * scalarRms volume (ball 0 s) p := by
-      have h := scalarRms_le_add_of_sub (hph s hs0).1 (hφ.1 s hs0).1
-      have e : (fun x => p x - φ x) = fun x => -1 * (φ x - p x) := by funext x; ring
-      rw [e, scalarRms_const_mul, abs_neg, abs_one, one_mul] at h
-      have h' := hφp s (ht.trans hts)
-      have : C₂ * s ^ (-δ) ≤ 1 / 2 :=
-        (mul_le_mul_of_nonneg_left (hrpow s (ht.trans hts)) hC₂).trans hs2'
-      nlinarith
-    have h3 := hgrow P hP t s ht0 hts
-    rw [← hpP] at h3
-    have hst : 0 ≤ (s / t) ^ k := by positivity
-    calc scalarRms volume (ball 0 s) φ ≤ 2 * scalarRms volume (ball 0 s) p := h2
-      _ ≤ 2 * (C₂₇ * (s / t) ^ k * scalarRms volume (ball 0 t) p) := by linarith
-      _ ≤ 2 * (C₂₇ * (s / t) ^ k * (2 * scalarRms volume (ball 0 t) φ)) := by
-          gcongr
-      _ = 4 * C₂₇ * (s / t) ^ k * scalarRms volume (ball 0 t) φ := by ring
   have hvθ : MemLp v 2 (volume.restrict (ball (0 : Vec d) (θ * r))) :=
     hv.1.mono_measure (Measure.restrict_mono (ball_zero_subset_ball_zero hθrr) le_rfl)
   have hvball : scalarRms volume (ball 0 (θ * r)) v ≤
@@ -275,7 +292,7 @@ theorem exists_correction_step (k : ℕ) :
   obtain ⟨⟨p, hp⟩, hpb⟩ := exists_lt_of_ciInf_lt hlt
   simp only at hpb
   obtain ⟨φ, hφ, hφp⟩ := Hii p hp
-  refine ⟨φ, ⟨hφ, hgood p hp φ hφp hφ⟩, ?_⟩
+  refine ⟨φ, ⟨hφ, hgood A r₀ C₂ δ hr₀ hC₂ hδ.le hs2' p hp φ (fun t ht => (hφ.1 t ht).1) hφp⟩, ?_⟩
   have hpL2 := (hp.2 (θ * r) hθr0).1
   have hφL2 := (hφ.1 (θ * r) hθr0).1
   -- `‖p‖_{θr} ≤ (2^{d/2}θ^{-d/2} + ½θ^β) ‖v‖_r`
@@ -316,56 +333,6 @@ theorem pow_mul_rpow_le_rpow {θ T γ : ℝ} (hθ0 : 0 < θ) (hT0 : 0 ≤ T) (h�
   exact mul_le_mul (pow_le_pow_left₀ (by positivity) hi k)
     (Real.rpow_le_rpow (by positivity) hi hγ0.le) (by positivity) (pow_nonneg hT0 k)
 
-/-- The bound of one correction `φ_m = u_m - u_{m+1}` of (3.48) on `B_r`, `r ≥ θ^{m+1} R`. -/
-theorem scalarRms_correction_le {θ R r r₀ Cg ρ U : ℝ} {k m : ℕ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
-    (hR0 : 0 < R) (hr₀ : 0 < r₀) (hCg : 0 ≤ Cg) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hU : 0 ≤ U)
-    {um um1 φ : Vec d → ℝ} (eφ : φ = fun x => um x - um1 x)
-    (hmem_m : MemLp um 2 (volume.restrict (ball (0 : Vec d) (θ ^ m * R))))
-    (hmem_m1 : MemLp um1 2 (volume.restrict (ball (0 : Vec d) (θ ^ (m + 1) * R))))
-    (hm1 : scalarRms volume (ball 0 (θ ^ m * R)) um ≤ (θ ^ k) ^ m * ρ ^ m * U)
-    (hm2 : scalarRms volume (ball 0 (θ ^ (m + 1) * R)) um1 ≤
-      (θ ^ k) ^ (m + 1) * ρ ^ (m + 1) * U)
-    (hg : ∀ t s : ℝ, r₀ ≤ t → t ≤ s →
-      scalarRms volume (ball 0 s) φ ≤ Cg * (s / t) ^ k * scalarRms volume (ball 0 t) φ)
-    (ht1 : r₀ ≤ θ ^ (m + 1) * R) (ht2 : θ ^ (m + 1) * R ≤ r) :
-    scalarRms volume (ball 0 r) φ ≤
-      Cg * (Real.sqrt ((1 / θ) ^ d) + 1) * (r / (θ * R)) ^ k * ρ ^ m * U := by
-  have hpos1 : 0 < θ ^ (m + 1) * R := lt_of_lt_of_le hr₀ ht1
-  have hle : θ ^ (m + 1) * R ≤ θ ^ m * R := by
-    have : θ ^ (m + 1) ≤ θ ^ m := pow_le_pow_of_le_one hθ0.le hθ1.le (Nat.le_succ m)
-    nlinarith
-  have hsq : 0 ≤ Real.sqrt ((1 / θ) ^ d) := Real.sqrt_nonneg _
-  have hb1 := scalarRms_ball_le hpos1 hle hmem_m
-  rw [show θ ^ m * R / (θ ^ (m + 1) * R) = 1 / θ by rw [pow_succ]; field_simp] at hb1
-  have hθk1 : θ ^ k ≤ 1 := pow_le_one₀ hθ0.le hθ1.le
-  have hρm : ρ ^ (m + 1) ≤ ρ ^ m := pow_le_pow_of_le_one hρ0 hρ1 (Nat.le_succ m)
-  have hkm : (θ ^ k) ^ (m + 1) ≤ (θ ^ k) ^ m :=
-    pow_le_pow_of_le_one (by positivity) hθk1 (Nat.le_succ m)
-  have hm2' : scalarRms volume (ball 0 (θ ^ (m + 1) * R)) um1 ≤ (θ ^ k) ^ m * ρ ^ m * U :=
-    hm2.trans (mul_le_mul_of_nonneg_right (mul_le_mul hkm hρm (by positivity) (by positivity)) hU)
-  have hum : MemLp um 2 (volume.restrict (ball (0 : Vec d) (θ ^ (m + 1) * R))) :=
-    hmem_m.mono_measure (Measure.restrict_mono (ball_zero_subset_ball_zero hle) le_rfl)
-  have hΦm : scalarRms volume (ball 0 (θ ^ (m + 1) * R)) φ ≤
-      (Real.sqrt ((1 / θ) ^ d) + 1) * ((θ ^ k) ^ m * ρ ^ m) * U := by
-    rw [eφ]
-    refine (scalarRms_sub_le hum hmem_m1).trans ?_
-    calc _ ≤ Real.sqrt ((1 / θ) ^ d) * ((θ ^ k) ^ m * ρ ^ m * U) + (θ ^ k) ^ m * ρ ^ m * U :=
-          add_le_add (hb1.trans (mul_le_mul_of_nonneg_left hm1 hsq)) hm2'
-      _ = _ := by ring
-  have hratio : (r / (θ ^ (m + 1) * R)) ^ k * (θ ^ k) ^ m = (r / (θ * R)) ^ k := by
-    rw [← pow_mul, mul_comm k m, pow_mul, ← mul_pow]
-    congr 1
-    rw [pow_succ]
-    field_simp
-  calc scalarRms volume (ball 0 r) φ
-      ≤ Cg * (r / (θ ^ (m + 1) * R)) ^ k *
-          ((Real.sqrt ((1 / θ) ^ d) + 1) * ((θ ^ k) ^ m * ρ ^ m) * U) :=
-        (hg _ _ ht1 ht2).trans (mul_le_mul_of_nonneg_left hΦm
-          (mul_nonneg hCg (pow_nonneg (div_nonneg (hpos1.le.trans ht2) hpos1.le) k)))
-    _ = Cg * (Real.sqrt ((1 / θ) ^ d) + 1) * ((r / (θ ^ (m + 1) * R)) ^ k * (θ ^ k) ^ m) *
-          ρ ^ m * U := by ring
-    _ = _ := by rw [hratio]
-
 /-- The main term of (3.48): `‖u_j‖_{L̲²(B_r)} ≤ θ^{-d/2} (r/(θR))^{k+γ} U` for
 `θ^{j+1} R < r ≤ θ^j R` and `‖u_j‖_{L̲²(B_{θ^j R})} ≤ (θ^k ρ)^j U`, `ρ = θ^γ`. -/
 theorem scalarRms_main_term_le {θ R r γ U : ℝ} {k j : ℕ} (hθ0 : 0 < θ) (hR0 : 0 < R)
@@ -396,177 +363,450 @@ theorem scalarRms_main_term_le {θ R r γ U : ℝ} {k j : ℕ} (hθ0 : 0 < θ) (
           (pow_mul_rpow_le_rpow hθ0 hT0 hγ0 k j hθjT) hU) hsq
     _ = _ := by ring
 
-set_option maxHeartbeats 400000 in
-/-- **The implication (3.48)**, deterministic form: for one coefficient field `a`, the estimate
-(3.50) above the scale `r₀` and `(ii)_k` with `r₀` large give `(iii')_k`: every solution `u` in `B_R`,
-`R ≥ r₀`, has some `φ ∈ A_k` with `‖u - φ‖_{L̲²(B_r)} ≤ C (r/R)^{k+1-δ/2} ‖u‖_{L̲²(B_R)}` for every
-`r ∈ [r₀, R]`, with `C(θ, δ, k, d)`. -/
+
+theorem const_mul_mem_solutionGrowthSpace {a : CoefficientField d Λ} {k : ℕ} {φ : Vec d → ℝ}
+    (hφ : φ ∈ solutionGrowthSpace a k) (c : ℝ) :
+    (fun x => c * φ x) ∈ solutionGrowthSpace a k := by
+  refine ⟨fun R hR => (isSolutionBall_of_mem_solutionGrowthSpace hφ hR).const_mul c, ?_⟩
+  have h := hφ.2.const_mul |c|
+  rw [mul_zero] at h
+  refine h.congr fun r => ?_
+  rw [scalarRms_const_mul]
+  ring
+
+theorem sub_mem_solutionGrowthSpace {a : CoefficientField d Λ} {k : ℕ} {φ ψ : Vec d → ℝ}
+    (hφ : φ ∈ solutionGrowthSpace a k) (hψ : ψ ∈ solutionGrowthSpace a k) :
+    (fun x => φ x - ψ x) ∈ solutionGrowthSpace a k := by
+  have e : (fun x => φ x - ψ x) = fun x => φ x + -1 * ψ x := by funext x; ring
+  rw [e]
+  exact add_mem_solutionGrowthSpace hφ (const_mul_mem_solutionGrowthSpace hψ (-1))
+
+/-- **(3.73)**: under the assumptions of (3.48), for every `r ∈ [r₀, R]` some `φ ∈ A_k` has
+`‖u - φ‖_{L̲²(B_r)} ≤ θ^{-d/2} θ^{-(k+1-δ/2)} (r/R)^{k+1-δ/2} ‖u‖_{L̲²(B_R)}` (AKM 6545-6583): the
+sum of the corrections given by (3.50) and `(ii)_k` (`exists_correction_step`) along the radii
+`θ^j R` down to `r` (the book: `θ^{-j} r₀` upward, a difference of form). -/
+theorem estimate_3_73 (k : ℕ) {a : CoefficientField d Λ} {A : Mat d} {r₀ θ δ C₅₀ C₂ : ℝ}
+    (hr₀ : 0 < r₀) (hθ0 : 0 < θ) (hθ1 : θ < 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hC₂ : 0 ≤ C₂)
+    (H50 : ∀ r : ℝ, r₀ ≤ r → ∀ v, IsSolutionBall a r v →
+      harmonicFlatness A k v (θ * r) ≤
+        1 / 4 * θ ^ ((k : ℝ) + 1 - δ / 2) * harmonicFlatness A k v r +
+          C₅₀ * r ^ (-δ) * scalarRms volume (ball 0 r) v)
+    (Hii : ∀ p ∈ harmonicPolys A k, ∃ φ ∈ solutionGrowthSpace a k, ∀ s : ℝ, r₀ ≤ s →
+      scalarRms volume (ball 0 s) (fun x => φ x - p x) ≤
+        C₂ * s ^ (-δ) * scalarRms volume (ball 0 s) p)
+    (hs50 : C₅₀ * r₀ ^ (-δ) ≤ 1 / 8 * θ ^ ((k : ℝ) + 1 - δ / 2))
+    (hs2 : C₂ * r₀ ^ (-δ) * (Real.sqrt ((1 / θ) ^ d) + 1) ≤ 1 / 2 * θ ^ ((k : ℝ) + 1 - δ / 2))
+    (hs2' : C₂ * r₀ ^ (-δ) ≤ 1 / 2) {R : ℝ} (hR : r₀ ≤ R) {u : Vec d → ℝ}
+    (hu : IsSolutionBall a R u) {r : ℝ} (hr₀r : r₀ ≤ r) (hrR : r ≤ R) :
+    ∃ φ ∈ solutionGrowthSpace a k, scalarRms volume (ball 0 r) (fun x => u x - φ x) ≤
+      Real.sqrt ((1 / θ) ^ d) * θ ^ (-((k : ℝ) + 1 - δ / 2)) * (r / R) ^ ((k : ℝ) + 1 - δ / 2) *
+        scalarRms volume (ball 0 R) u := by
+  obtain ⟨Cg, -, hstep⟩ := exists_correction_step (d := d) (Λ := Λ) k
+  have hR0 : 0 < R := lt_of_lt_of_le hr₀ hR
+  have hr0 : 0 < r := lt_of_lt_of_le hr₀ hr₀r
+  have hstep' := hstep a A r₀ θ δ C₅₀ C₂ hr₀ hθ0 hθ1 hδ hδ1 hC₂ H50 Hii hs50 hs2 hs2'
+  obtain ⟨γ, hγ⟩ : ∃ γ : ℝ, γ = 1 - δ / 2 := ⟨_, rfl⟩
+  have hβγ : (k : ℝ) + 1 - δ / 2 = k + γ := by rw [hγ]; ring
+  rw [hβγ] at hstep' ⊢
+  have hγ0 : 0 < γ := by rw [hγ]; linarith
+  have hq : θ ^ ((k : ℝ) + γ) = θ ^ k * θ ^ γ := by
+    rw [Real.rpow_add hθ0, Real.rpow_natCast]
+  have hexj : ∃ j : ℕ, θ ^ (j + 1) * R < r := by
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (div_pos hr0 hR0) hθ1
+    refine ⟨n, ?_⟩
+    have : θ ^ (n + 1) ≤ θ ^ n := pow_le_pow_of_le_one hθ0.le hθ1.le (Nat.le_succ n)
+    rw [lt_div_iff₀ hR0] at hn
+    nlinarith [hR0]
+  classical
+  obtain ⟨j, hj⟩ : ∃ j, j = Nat.find hexj := ⟨_, rfl⟩
+  have hjspec : θ ^ (j + 1) * R < r := by rw [hj]; exact Nat.find_spec hexj
+  have hjmin : ∀ m < j, r ≤ θ ^ (m + 1) * R := fun m hm => by
+    rw [hj] at hm; exact not_lt.1 (Nat.find_min hexj hm)
+  have hjup : r ≤ θ ^ j * R := by
+    rcases Nat.eq_zero_or_pos j with h0 | hpos
+    · rw [h0, pow_zero, one_mul]; exact hrR
+    · have h := hjmin (j - 1) (by omega)
+      rwa [show j - 1 + 1 = j by omega] at h
+  obtain ⟨Φ, hΦ, hb⟩ := exists_correction_iteration (a := a) (k := k)
+    (fun φ => φ ∈ solutionGrowthSpace a k) (fun φ hφ => hφ) hθ0 hθ1.le hR0
+    (Real.rpow_pos_of_pos hθ0 _).le hu j
+    (fun m hm v hv => by
+      have h := hstep' (θ ^ m * R)
+        (by rw [← mul_assoc, ← pow_succ']; exact hr₀r.trans (hjmin m hm)) v hv
+      rw [← mul_assoc, ← pow_succ'] at h
+      obtain ⟨φ, hφ, hφb⟩ := h
+      exact ⟨φ, hφ.1, hφb⟩)
+  simp only [hq, mul_pow] at hb
+  have hU := scalarRms_nonneg (d := d) (ball 0 R) u
+  have hθle : θ ^ j * R ≤ R := by
+    have : θ ^ j ≤ 1 := pow_le_one₀ hθ0.le hθ1.le
+    nlinarith
+  have hsolj : IsSolutionBall a (θ ^ j * R) (fun x => u x - ∑ m ∈ Finset.range j, Φ m x) :=
+    (hu.mono hθle).sub (isSolutionBall_of_mem_solutionGrowthSpace
+      (sum_mem_solutionGrowthSpace _ fun m hm => hΦ m (Finset.mem_range.1 hm)) (by positivity))
+  refine ⟨fun x => ∑ m ∈ Finset.range j, Φ m x,
+    sum_mem_solutionGrowthSpace _ fun m hm => hΦ m (Finset.mem_range.1 hm), ?_⟩
+  have hmain := scalarRms_main_term_le (k := k) hθ0 hR0 hr0 hγ0 hU hjspec hjup hsolj.1
+    (hb j le_rfl)
+  have hTβ : (r / (θ * R)) ^ ((k : ℝ) + γ) =
+      θ ^ (-((k : ℝ) + γ)) * (r / R) ^ ((k : ℝ) + γ) := by
+    rw [show r / (θ * R) = (r / R) / θ by field_simp, Real.div_rpow (by positivity) hθ0.le,
+      Real.rpow_neg hθ0.le]
+    ring
+  rw [hTβ] at hmain
+  exact hmain.trans_eq (by ring)
+
+/-- `(s/ρ)^k (ρ/R)^{k+γ} = (ρ/s)^γ (s/R)^{k+γ}`. -/
+theorem div_pow_mul_div_rpow {ρ s R γ : ℝ} (k : ℕ) (hρ : 0 < ρ) (hs : 0 < s) (hR : 0 < R) :
+    (s / ρ) ^ k * (ρ / R) ^ ((k : ℝ) + γ) = (ρ / s) ^ γ * (s / R) ^ ((k : ℝ) + γ) := by
+  have e1 : ρ / R = (ρ / s) * (s / R) := by field_simp
+  have hx : 0 < ρ / s := div_pos hρ hs
+  rw [e1, Real.mul_rpow hx.le (div_pos hs hR).le, Real.rpow_add hx, Real.rpow_natCast,
+    show s / ρ = (ρ / s)⁻¹ by rw [inv_div], inv_pow]
+  have : (ρ / s) ^ k ≠ 0 := pow_ne_zero _ hx.ne'
+  field_simp
+
+/-- `4/3 ≤ 2^γ` for `γ ≥ 1/2`. -/
+theorem four_thirds_le_two_rpow {γ : ℝ} (hγ : 1 / 2 ≤ γ) : 4 / 3 ≤ (2 : ℝ) ^ γ := by
+  have h1 : (4 / 3 : ℝ) ≤ Real.sqrt 2 := Real.le_sqrt_of_sq_le (by norm_num)
+  rw [Real.sqrt_eq_rpow] at h1
+  exact h1.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) hγ)
+
+section Dyadic
+
+variable {a : CoefficientField d Λ} {k : ℕ} {r₀ R K G γ U : ℝ} {u : Vec d → ℝ}
+  {φ : ℝ → Vec d → ℝ}
+
+/-- One dyadic step of the end of the proof of (3.48) (AKM 6587-6590): if `φ_r` satisfies (3.73)
+on `B_r` for `r ∈ [r₀, R]`, then `‖φ_{2ρ} - φ_ρ‖_{L̲²(B_ρ)} ≤ K (1 + 2^{d/2} 2^{k+1}) (ρ/R)^{k+γ} U`
+for `ρ ≥ r₀`, `2ρ ≤ R`. -/
+theorem scalarRms_dyadic_step (hR : 0 < R) (hK : 0 ≤ K) (hγ1 : γ ≤ 1) (hU : 0 ≤ U)
+    (hu : IsSolutionBall a R u) (hφ : ∀ r, φ r ∈ solutionGrowthSpace a k)
+    (h73 : ∀ r, r₀ ≤ r → r ≤ R → scalarRms volume (ball 0 r) (fun x => u x - φ r x) ≤
+      K * (r / R) ^ ((k : ℝ) + γ) * U)
+    {ρ : ℝ} (hr₀ : 0 < r₀) (hρ : r₀ ≤ ρ) (h2ρ : 2 * ρ ≤ R) :
+    scalarRms volume (ball 0 ρ) (fun x => φ (2 * ρ) x - φ ρ x) ≤
+      K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)) * (ρ / R) ^ ((k : ℝ) + γ) * U := by
+  have hρ0 : 0 < ρ := lt_of_lt_of_le hr₀ hρ
+  have hρ2 : ρ ≤ 2 * ρ := by linarith
+  have hmu : ∀ t, 0 < t → t ≤ R → MemLp u 2 (volume.restrict (ball (0 : Vec d) t)) :=
+    fun t _ htR => hu.1.mono_measure (Measure.restrict_mono (ball_zero_subset_ball_zero htR) le_rfl)
+  have hmφ : ∀ r t, 0 < t → MemLp (φ r) 2 (volume.restrict (ball (0 : Vec d) t)) :=
+    fun r t ht => ((hφ r).1 t ht).1
+  have e : (fun x => φ (2 * ρ) x - φ ρ x) =
+      fun x => (u x - φ ρ x) - (u x - φ (2 * ρ) x) := by funext x; ring
+  rw [e]
+  have h1 := scalarRms_sub_le (f := fun x => u x - φ ρ x) (g := fun x => u x - φ (2 * ρ) x)
+    ((hmu ρ hρ0 (hρ2.trans h2ρ)).sub (hmφ ρ ρ hρ0))
+    ((hmu ρ hρ0 (hρ2.trans h2ρ)).sub (hmφ (2 * ρ) ρ hρ0))
+  have h2 := scalarRms_ball_le (f := fun x => u x - φ (2 * ρ) x) hρ0 hρ2
+    ((hmu _ (by linarith) h2ρ).sub (hmφ (2 * ρ) _ (by linarith)))
+  rw [show 2 * ρ / ρ = 2 by field_simp] at h2
+  have h3 := h73 (2 * ρ) (hρ.trans hρ2) h2ρ
+  have h4 := h73 ρ hρ (hρ2.trans h2ρ)
+  have hx : 0 ≤ ρ / R := by positivity
+  have h5 : (2 * ρ / R) ^ ((k : ℝ) + γ) ≤ 2 ^ (k + 1) * (ρ / R) ^ ((k : ℝ) + γ) := by
+    rw [mul_div_assoc, Real.mul_rpow (by norm_num) hx]
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    have := Real.rpow_le_rpow_of_exponent_le (show (1 : ℝ) ≤ 2 by norm_num)
+      (show (k : ℝ) + γ ≤ ((k + 1 : ℕ) : ℝ) by push_cast; linarith)
+    rwa [Real.rpow_natCast] at this
+  have hsq : 0 ≤ Real.sqrt (2 ^ d) := Real.sqrt_nonneg _
+  have hX : 0 ≤ (ρ / R) ^ ((k : ℝ) + γ) := by positivity
+  calc _ ≤ _ := h1
+    _ ≤ K * (ρ / R) ^ ((k : ℝ) + γ) * U +
+          Real.sqrt (2 ^ d) * (K * (2 ^ (k + 1) * (ρ / R) ^ ((k : ℝ) + γ)) * U) := by
+        refine add_le_add h4 (h2.trans (mul_le_mul_of_nonneg_left (h3.trans ?_) hsq))
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h5 hK) hU
+    _ = _ := by ring
+
+/-- The dyadic sum of the end of the proof of (3.48) (AKM 6591-6605): with the growth of the
+elements of `A_k` from `(i)_k`, `‖φ_{2^n r₀} - φ_{r₀}‖_{L̲²(B_s)} ≤
+3 G K (1 + 2^{d/2} 2^{k+1}) (2^n r₀/s)^γ (s/R)^{k+γ} U` for `2^n r₀ ≤ s ≤ R`. -/
+theorem scalarRms_dyadic_sum (hR : 0 < R) (hK : 0 ≤ K) (hG : 0 ≤ G) (hγ0 : 1 / 2 ≤ γ)
+    (hγ1 : γ ≤ 1) (hU : 0 ≤ U) (hu : IsSolutionBall a R u)
+    (hφ : ∀ r, φ r ∈ solutionGrowthSpace a k)
+    (h73 : ∀ r, r₀ ≤ r → r ≤ R → scalarRms volume (ball 0 r) (fun x => u x - φ r x) ≤
+      K * (r / R) ^ ((k : ℝ) + γ) * U)
+    (hgrow : ∀ ψ ∈ solutionGrowthSpace a k, ∀ t s : ℝ, r₀ ≤ t → t ≤ s →
+      scalarRms volume (ball 0 s) ψ ≤ G * (s / t) ^ k * scalarRms volume (ball 0 t) ψ)
+    (hr₀ : 0 < r₀) {s : ℝ} (hsR : s ≤ R) :
+    ∀ n : ℕ, 2 ^ n * r₀ ≤ s →
+      scalarRms volume (ball 0 s) (fun x => φ (2 ^ n * r₀) x - φ r₀ x) ≤
+        3 * (G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)))) * (2 ^ n * r₀ / s) ^ γ *
+          (s / R) ^ ((k : ℝ) + γ) * U := by
+  have hmφ : ∀ r t, 0 < t → MemLp (φ r) 2 (volume.restrict (ball (0 : Vec d) t)) :=
+    fun r t ht => ((hφ r).1 t ht).1
+  have hA : 0 ≤ K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)) := by positivity
+  intro n
+  induction n with
+  | zero =>
+    intro h0
+    have hs0 : 0 < s := lt_of_lt_of_le (by positivity) h0
+    have e : (fun x => φ (2 ^ 0 * r₀) x - φ r₀ x) = fun x => (0 : ℝ) * φ r₀ x := by
+      funext x; simp
+    rw [e, scalarRms_const_mul, abs_zero, zero_mul]
+    positivity
+  | succ n ih =>
+    intro hns
+    obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = 2 ^ n * r₀ := ⟨_, rfl⟩
+    have h2n : (2 : ℝ) ^ (n + 1) * r₀ = 2 * ρ := by rw [hρ, pow_succ]; ring
+    rw [h2n] at hns ⊢
+    rw [← hρ] at ih
+    have hρ0 : 0 < ρ := by rw [hρ]; positivity
+    have hr₀ρ : r₀ ≤ ρ := by
+      rw [hρ]; exact le_mul_of_one_le_left hr₀.le (one_le_pow₀ (by norm_num))
+    have hs0 : 0 < s := by linarith
+    have hρs : ρ ≤ s := by linarith
+    have ih' := ih hρs
+    have e : (fun x => φ (2 * ρ) x - φ r₀ x) =
+        fun x => (φ (2 * ρ) x - φ ρ x) + (φ ρ x - φ r₀ x) := by funext x; ring
+    rw [e]
+    have h1 := scalarRms_add_le (f := fun x => φ (2 * ρ) x - φ ρ x)
+      (g := fun x => φ ρ x - φ r₀ x) ((hmφ _ s hs0).sub (hmφ ρ s hs0))
+      ((hmφ ρ s hs0).sub (hmφ r₀ s hs0))
+    have h2 := hgrow _ (sub_mem_solutionGrowthSpace (hφ (2 * ρ)) (hφ ρ)) ρ s hr₀ρ hρs
+    have h3 := scalarRms_dyadic_step hR hK hγ1 hU hu hφ h73 hr₀ hr₀ρ (hns.trans hsR)
+    have hid := div_pow_mul_div_rpow (γ := γ) k hρ0 hs0 hR
+    have h43 := four_thirds_le_two_rpow hγ0
+    have h2x : (2 * ρ / s) ^ γ = 2 ^ γ * (ρ / s) ^ γ := by
+      rw [mul_div_assoc, Real.mul_rpow (by norm_num) (by positivity)]
+    rw [h2x]
+    have hxγ : 0 ≤ (ρ / s) ^ γ := by positivity
+    have hy : 0 ≤ (s / R) ^ ((k : ℝ) + γ) := by positivity
+    have hstep : scalarRms volume (ball 0 s) (fun x => φ (2 * ρ) x - φ ρ x) ≤
+        G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1))) * (ρ / s) ^ γ *
+          (s / R) ^ ((k : ℝ) + γ) * U := by
+      calc _ ≤ _ := h2
+        _ ≤ G * (s / ρ) ^ k * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)) *
+              (ρ / R) ^ ((k : ℝ) + γ) * U) :=
+            mul_le_mul_of_nonneg_left h3 (by positivity)
+        _ = G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1))) *
+              ((s / ρ) ^ k * (ρ / R) ^ ((k : ℝ) + γ)) * U := by ring
+        _ = _ := by rw [hid]; ring
+    have hP : 0 ≤ G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1))) * (ρ / s) ^ γ *
+        (s / R) ^ ((k : ℝ) + γ) * U := by positivity
+    calc _ ≤ _ := h1
+      _ ≤ G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1))) * (ρ / s) ^ γ *
+            (s / R) ^ ((k : ℝ) + γ) * U +
+          3 * (G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)))) * (ρ / s) ^ γ *
+            (s / R) ^ ((k : ℝ) + γ) * U := add_le_add hstep ih'
+      _ = 4 * (G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1))) * (ρ / s) ^ γ *
+            (s / R) ^ ((k : ℝ) + γ) * U) := by ring
+      _ ≤ 3 * 2 ^ γ * (G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1))) * (ρ / s) ^ γ *
+            (s / R) ^ ((k : ℝ) + γ) * U) := mul_le_mul_of_nonneg_right (by linarith) hP
+      _ = _ := by ring
+
+/-- **The end of the proof of (3.48)** (AKM 6584-6618): if `φ_r ∈ A_k` satisfies (3.73) on `B_r`
+for every `r ∈ [r₀, R]` and every element of `A_k` grows like `(s/t)^k` above `r₀` (from `(i)_k`),
+then `φ := φ_{r₀}` satisfies `‖u - φ‖_{L̲²(B_r)} ≤ K M (r/R)^{k+γ} U` for every `r ∈ [r₀, R]`.
+Filled gap (the book sums over dyadic radii only): a radius `r` between `ρ = 2^n r₀` and `2ρ` is
+compared with `ρ` by the growth, `‖φ_r - φ_ρ‖_{L̲²(B_r)} ≤ G 2^k ‖φ_r - φ_ρ‖_{L̲²(B_ρ)}`. -/
+theorem scalarRms_sub_fixed_le (hR₀ : r₀ ≤ R) (hK : 0 ≤ K) (hG : 0 ≤ G) (hγ0 : 1 / 2 ≤ γ)
+    (hγ1 : γ ≤ 1) (hU : 0 ≤ U) (hu : IsSolutionBall a R u)
+    (hφ : ∀ r, φ r ∈ solutionGrowthSpace a k)
+    (h73 : ∀ r, r₀ ≤ r → r ≤ R → scalarRms volume (ball 0 r) (fun x => u x - φ r x) ≤
+      K * (r / R) ^ ((k : ℝ) + γ) * U)
+    (hgrow : ∀ ψ ∈ solutionGrowthSpace a k, ∀ t s : ℝ, r₀ ≤ t → t ≤ s →
+      scalarRms volume (ball 0 s) ψ ≤ G * (s / t) ^ k * scalarRms volume (ball 0 t) ψ)
+    (hr₀ : 0 < r₀) {r : ℝ} (hr : r₀ ≤ r) (hrR : r ≤ R) :
+    scalarRms volume (ball 0 r) (fun x => u x - φ r₀ x) ≤
+      K * (1 + G * 2 ^ k * (Real.sqrt (2 ^ d) + 1) +
+        3 * G * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1))) * (r / R) ^ ((k : ℝ) + γ) * U := by
+  have hR : 0 < R := lt_of_lt_of_le hr₀ hR₀
+  have hr0 : 0 < r := lt_of_lt_of_le hr₀ hr
+  have hmu : MemLp u 2 (volume.restrict (ball (0 : Vec d) r)) :=
+    hu.1.mono_measure (Measure.restrict_mono (ball_zero_subset_ball_zero hrR) le_rfl)
+  have hmφ : ∀ r' t, 0 < t → MemLp (φ r') 2 (volume.restrict (ball (0 : Vec d) t)) :=
+    fun r' t ht => ((hφ r').1 t ht).1
+  -- the dyadic radius `ρ = 2^n r₀ ≤ r < 2ρ`
+  have hex : ∃ n : ℕ, r < 2 ^ (n + 1) * r₀ := by
+    obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (r / r₀) (by norm_num : (1 : ℝ) < 2)
+    refine ⟨n, ?_⟩
+    rw [div_lt_iff₀ hr₀] at hn
+    have : (2 : ℝ) ^ n ≤ 2 ^ (n + 1) := pow_le_pow_right₀ (by norm_num) (Nat.le_succ n)
+    nlinarith
+  classical
+  obtain ⟨n, hn⟩ : ∃ n, n = Nat.find hex := ⟨_, rfl⟩
+  have hnspec : r < 2 ^ (n + 1) * r₀ := by rw [hn]; exact Nat.find_spec hex
+  have hnlow : 2 ^ n * r₀ ≤ r := by
+    rcases Nat.eq_zero_or_pos n with h0 | hpos
+    · rw [h0, pow_zero, one_mul]; exact hr
+    · have h := Nat.find_min hex (show n - 1 < Nat.find hex by rw [← hn]; omega)
+      rw [not_lt, show n - 1 + 1 = n by omega] at h
+      exact h
+  obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = 2 ^ n * r₀ := ⟨_, rfl⟩
+  rw [← hρ] at hnlow
+  have hr2ρ : r ≤ 2 * ρ := by rw [hρ, ← mul_assoc, ← pow_succ']; exact hnspec.le
+  have hρ0 : 0 < ρ := by rw [hρ]; positivity
+  have hr₀ρ : r₀ ≤ ρ := by
+    rw [hρ]; exact le_mul_of_one_le_left hr₀.le (one_le_pow₀ (by norm_num))
+  have hρR : ρ ≤ R := hnlow.trans hrR
+  have hsq : 0 ≤ Real.sqrt (2 ^ d) := Real.sqrt_nonneg _
+  have hy : 0 ≤ (r / R) ^ ((k : ℝ) + γ) := by positivity
+  have hyρ : (ρ / R) ^ ((k : ℝ) + γ) ≤ (r / R) ^ ((k : ℝ) + γ) :=
+    Real.rpow_le_rpow (by positivity) (div_le_div_of_nonneg_right hnlow hR.le) (by positivity)
+  -- `u - φ_{r₀} = (u - φ_r) + (φ_r - φ_ρ) + (φ_ρ - φ_{r₀})`
+  have e : (fun x => u x - φ r₀ x) =
+      fun x => ((u x - φ r x) + (φ r x - φ ρ x)) + (φ ρ x - φ r₀ x) := by funext x; ring
+  rw [e]
+  have hT1 := h73 r hr hrR
+  -- the comparison of `φ_r` and `φ_ρ`
+  have hT2 : scalarRms volume (ball 0 r) (fun x => φ r x - φ ρ x) ≤
+      G * 2 ^ k * (K * (Real.sqrt (2 ^ d) + 1)) * (r / R) ^ ((k : ℝ) + γ) * U := by
+    have hg := hgrow _ (sub_mem_solutionGrowthSpace (hφ r) (hφ ρ)) ρ r hr₀ρ hnlow
+    have hrρ : (r / ρ) ^ k ≤ 2 ^ k :=
+      pow_le_pow_left₀ (by positivity) ((div_le_iff₀ hρ0).2 (by linarith)) k
+    have e2 : (fun x => φ r x - φ ρ x) = fun x => (u x - φ ρ x) - (u x - φ r x) := by
+      funext x; ring
+    have hmuρ : MemLp u 2 (volume.restrict (ball (0 : Vec d) ρ)) :=
+      hu.1.mono_measure (Measure.restrict_mono (ball_zero_subset_ball_zero hρR) le_rfl)
+    have hb1 : scalarRms volume (ball 0 ρ) (fun x => φ r x - φ ρ x) ≤
+        scalarRms volume (ball 0 ρ) (fun x => u x - φ ρ x) +
+          scalarRms volume (ball 0 ρ) (fun x => u x - φ r x) := by
+      rw [e2]
+      exact scalarRms_sub_le (f := fun x => u x - φ ρ x) (g := fun x => u x - φ r x)
+        (hmuρ.sub (hmφ ρ ρ hρ0)) (hmuρ.sub (hmφ r ρ hρ0))
+    have hb2 := scalarRms_ball_le hρ0 hnlow (hmu.sub (hmφ r r hr0))
+    have hsq2 : Real.sqrt ((r / ρ) ^ d) ≤ Real.sqrt (2 ^ d) :=
+      Real.sqrt_le_sqrt (pow_le_pow_left₀ (by positivity) ((div_le_iff₀ hρ0).2 (by linarith)) d)
+    have hbρ : scalarRms volume (ball 0 ρ) (fun x => φ r x - φ ρ x) ≤
+        K * (Real.sqrt (2 ^ d) + 1) * (r / R) ^ ((k : ℝ) + γ) * U := by
+      have h4 := h73 ρ hr₀ρ hρR
+      calc _ ≤ _ := hb1
+        _ ≤ K * (r / R) ^ ((k : ℝ) + γ) * U +
+              Real.sqrt (2 ^ d) * (K * (r / R) ^ ((k : ℝ) + γ) * U) := by
+            refine add_le_add (h4.trans ?_) (hb2.trans ?_)
+            · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hyρ hK) hU
+            · exact mul_le_mul hsq2 hT1 (scalarRms_nonneg _ _) hsq
+        _ = _ := by ring
+    calc _ ≤ _ := hg
+      _ ≤ G * 2 ^ k * (K * (Real.sqrt (2 ^ d) + 1) * (r / R) ^ ((k : ℝ) + γ) * U) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hrρ hG) hbρ (scalarRms_nonneg _ _)
+            (by positivity)
+      _ = _ := by ring
+  -- the dyadic sum from `r₀` to `ρ`, on `B_r`
+  have hT3 : scalarRms volume (ball 0 r) (fun x => φ ρ x - φ r₀ x) ≤
+      3 * (G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)))) * (r / R) ^ ((k : ℝ) + γ) * U := by
+    have h := scalarRms_dyadic_sum hR hK hG hγ0 hγ1 hU hu hφ h73 hgrow hr₀ hrR n
+      (by rw [← hρ]; exact hnlow)
+    rw [← hρ] at h
+    have hx1 : (ρ / r) ^ γ ≤ 1 :=
+      Real.rpow_le_one (by positivity) ((div_le_one hr0).2 hnlow) (by linarith)
+    refine h.trans ?_
+    have : 0 ≤ 3 * (G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)))) := by positivity
+    calc 3 * (G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)))) * (ρ / r) ^ γ *
+          (r / R) ^ ((k : ℝ) + γ) * U
+        ≤ 3 * (G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)))) * 1 *
+          (r / R) ^ ((k : ℝ) + γ) * U := by gcongr
+      _ = _ := by ring
+  have hm1 : MemLp (fun x => u x - φ r x) 2 (volume.restrict (ball (0 : Vec d) r)) :=
+    hmu.sub (hmφ r r hr0)
+  have hm2 : MemLp (fun x => φ r x - φ ρ x) 2 (volume.restrict (ball (0 : Vec d) r)) :=
+    (hmφ r r hr0).sub (hmφ ρ r hr0)
+  have hm3 : MemLp (fun x => φ ρ x - φ r₀ x) 2 (volume.restrict (ball (0 : Vec d) r)) :=
+    (hmφ ρ r hr0).sub (hmφ r₀ r hr0)
+  calc _ ≤ _ := scalarRms_add_le (hm1.add hm2) hm3
+    _ ≤ (scalarRms volume (ball 0 r) (fun x => u x - φ r x) +
+          scalarRms volume (ball 0 r) (fun x => φ r x - φ ρ x)) +
+        scalarRms volume (ball 0 r) (fun x => φ ρ x - φ r₀ x) :=
+        add_le_add (scalarRms_add_le hm1 hm2) le_rfl
+    _ ≤ (K * (r / R) ^ ((k : ℝ) + γ) * U +
+          G * 2 ^ k * (K * (Real.sqrt (2 ^ d) + 1)) * (r / R) ^ ((k : ℝ) + γ) * U) +
+        3 * (G * (K * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)))) * (r / R) ^ ((k : ℝ) + γ) * U :=
+        add_le_add (add_le_add hT1 hT2) hT3
+    _ = _ := by ring
+
+end Dyadic
+
+/-- **The implication (3.48)**, deterministic form: for one coefficient field `a`, `(i)_k` and
+`(ii)_k` above the scale `r₀`, with (3.50) above `r₀` and `r₀` large, give `(iii')_k`: every
+solution `u` in `B_R`, `R ≥ r₀`, has some `φ ∈ A_k` with
+`‖u - φ‖_{L̲²(B_r)} ≤ C (r/R)^{k+1-δ/2} ‖u‖_{L̲²(B_R)}` for every `r ∈ [r₀, R]`, with
+`C(θ, δ, k, d)`.
+The proof is the book's (AKM 6545-6618): (3.73) at every radius (`estimate_3_73`), the growth of
+every element of `A_k` by `(i)_k` and (3.27) (`scalarRms_growth_of_near_harmonicPoly`), the sum
+over dyadic radii and `φ := φ_{r₀}` (`scalarRms_sub_fixed_le`). Reading: the exponent `k + α` of
+the summed display (AKM 6611) is `k + 1 - δ/2`. -/
 theorem implication_348 (k : ℕ) :
-    ∃ Cg : ℝ, 0 ≤ Cg ∧ ∀ (a : CoefficientField d Λ) (A : Mat d) (r₀ θ δ C₅₀ C₂ : ℝ),
-      0 < r₀ → 0 < θ → θ < 1 → 0 < δ → δ ≤ 1 → 0 ≤ C₂ →
+    ∃ Cg : ℝ, 0 ≤ Cg ∧ ∀ (a : CoefficientField d Λ) (A : Mat d) (r₀ θ δ C₅₀ C₁ C₂ : ℝ),
+      0 < r₀ → 0 < θ → θ < 1 → 0 < δ → δ ≤ 1 → 0 ≤ C₁ → 0 ≤ C₂ →
       (∀ r : ℝ, r₀ ≤ r → ∀ v, IsSolutionBall a r v →
         harmonicFlatness A k v (θ * r) ≤
           1 / 4 * θ ^ ((k : ℝ) + 1 - δ / 2) * harmonicFlatness A k v r +
             C₅₀ * r ^ (-δ) * scalarRms volume (ball 0 r) v) →
+      (∀ φ ∈ solutionGrowthSpace a k, ∃ p ∈ harmonicPolys A k, ∀ s : ℝ, r₀ ≤ s →
+        scalarRms volume (ball 0 s) (fun x => φ x - p x) ≤
+          C₁ * s ^ (-δ) * scalarRms volume (ball 0 s) p) →
       (∀ p ∈ harmonicPolys A k, ∃ φ ∈ solutionGrowthSpace a k, ∀ s : ℝ, r₀ ≤ s →
         scalarRms volume (ball 0 s) (fun x => φ x - p x) ≤
           C₂ * s ^ (-δ) * scalarRms volume (ball 0 s) p) →
       C₅₀ * r₀ ^ (-δ) ≤ 1 / 8 * θ ^ ((k : ℝ) + 1 - δ / 2) →
       C₂ * r₀ ^ (-δ) * (Real.sqrt ((1 / θ) ^ d) + 1) ≤ 1 / 2 * θ ^ ((k : ℝ) + 1 - δ / 2) →
-      C₂ * r₀ ^ (-δ) ≤ 1 / 2 →
+      C₂ * r₀ ^ (-δ) ≤ 1 / 2 → C₁ * r₀ ^ (-δ) ≤ 1 / 2 →
       ∀ R : ℝ, r₀ ≤ R → ∀ u, IsSolutionBall a R u → ∃ φ ∈ solutionGrowthSpace a k,
         ∀ r : ℝ, r₀ ≤ r → r ≤ R →
           scalarRms volume (ball 0 r) (fun x => u x - φ x) ≤
             (Real.sqrt ((1 / θ) ^ d) + Cg * (Real.sqrt ((1 / θ) ^ d) + 1) /
               (1 - θ ^ (1 - δ / 2))) * θ ^ (-((k : ℝ) + 1 - δ / 2)) *
               (r / R) ^ ((k : ℝ) + 1 - δ / 2) * scalarRms volume (ball 0 R) u := by
-  obtain ⟨Cg, hCg, hstep⟩ := exists_correction_step (d := d) (Λ := Λ) k
-  refine ⟨Cg, hCg, ?_⟩
-  intro a A r₀ θ δ C₅₀ C₂ hr₀ hθ0 hθ1 hδ hδ1 hC₂ H50 Hii hs50 hs2 hs2' R hR u hu
-  have hR0 : 0 < R := lt_of_lt_of_le hr₀ hR
-  have hstep' := hstep a A r₀ θ δ C₅₀ C₂ hr₀ hθ0 hθ1 hδ hδ1 hC₂ H50 Hii hs50 hs2 hs2'
+  obtain ⟨G, hG, hgrowth⟩ := scalarRms_growth_of_near_harmonicPoly (d := d) k
+  obtain ⟨M, hM⟩ : ∃ M : ℝ, M = 1 + G * 2 ^ k * (Real.sqrt (2 ^ d) + 1) +
+      3 * G * (1 + Real.sqrt (2 ^ d) * 2 ^ (k + 1)) := ⟨_, rfl⟩
+  have hM0 : 0 ≤ M := by rw [hM]; positivity
+  refine ⟨M, hM0, ?_⟩
+  intro a A r₀ θ δ C₅₀ C₁ C₂ hr₀ hθ0 hθ1 hδ hδ1 hC₁ hC₂ H50 Hi Hii hs50 hs2 hs2' hs1 R hR u hu
+  -- (3.73) at every radius `r ∈ [r₀, R]`: the elements `φ_r`
+  have h73 : ∀ r : ℝ, ∃ φ ∈ solutionGrowthSpace a k, r₀ ≤ r → r ≤ R →
+      scalarRms volume (ball 0 r) (fun x => u x - φ x) ≤
+        Real.sqrt ((1 / θ) ^ d) * θ ^ (-((k : ℝ) + 1 - δ / 2)) *
+          (r / R) ^ ((k : ℝ) + 1 - δ / 2) * scalarRms volume (ball 0 R) u := fun r => by
+    by_cases h : r₀ ≤ r ∧ r ≤ R
+    · obtain ⟨φ, hφ, hb⟩ :=
+        estimate_3_73 k hr₀ hθ0 hθ1 hδ hδ1 hC₂ H50 Hii hs50 hs2 hs2' hR hu h.1 h.2
+      exact ⟨φ, hφ, fun _ _ => hb⟩
+    · exact ⟨_, zero_mem_solutionGrowthSpace a k, fun h1 h2 => absurd ⟨h1, h2⟩ h⟩
+  choose φ hφ hφb using h73
+  -- the growth of every element of `A_k`, from `(i)_k` and (3.27)
+  have hgrow : ∀ ψ ∈ solutionGrowthSpace a k, ∀ t s : ℝ, r₀ ≤ t → t ≤ s →
+      scalarRms volume (ball 0 s) ψ ≤ G * (s / t) ^ k * scalarRms volume (ball 0 t) ψ :=
+    fun ψ hψ => by
+      obtain ⟨p, hp, hpb⟩ := Hi ψ hψ
+      exact hgrowth A r₀ C₁ δ hr₀ hC₁ hδ.le hs1 p hp ψ (fun t ht => (hψ.1 t ht).1) hpb
   obtain ⟨γ, hγ⟩ : ∃ γ : ℝ, γ = 1 - δ / 2 := ⟨_, rfl⟩
   have hβγ : (k : ℝ) + 1 - δ / 2 = k + γ := by rw [hγ]; ring
-  rw [hβγ] at hstep' ⊢
+  rw [hβγ] at hφb ⊢
   rw [← hγ]
-  have hγ0 : 0 < γ := by rw [hγ]; linarith
-  obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = θ ^ γ := ⟨_, rfl⟩
-  have hρ0 : 0 ≤ ρ := by rw [hρ]; exact (Real.rpow_pos_of_pos hθ0 γ).le
-  have hρ1 : ρ < 1 := by rw [hρ]; exact Real.rpow_lt_one hθ0.le hθ1 hγ0
-  have hq : θ ^ ((k : ℝ) + γ) = θ ^ k * ρ := by
-    rw [Real.rpow_add hθ0, Real.rpow_natCast, hρ]
-  have hex : ∃ n : ℕ, θ ^ (n + 1) * R < r₀ := by
-    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (div_pos hr₀ hR0) hθ1
-    refine ⟨n, ?_⟩
-    have : θ ^ (n + 1) ≤ θ ^ n := pow_le_pow_of_le_one hθ0.le hθ1.le (Nat.le_succ n)
-    rw [lt_div_iff₀ hR0] at hn
-    nlinarith [hR0]
-  classical
-  obtain ⟨N, hN⟩ : ∃ N, N = Nat.find hex := ⟨_, rfl⟩
-  have hNspec : θ ^ (N + 1) * R < r₀ := by rw [hN]; exact Nat.find_spec hex
-  have hNmin : ∀ m < N, r₀ ≤ θ ^ (m + 1) * R := fun m hm => by
-    rw [hN] at hm; exact not_lt.1 (Nat.find_min hex hm)
-  obtain ⟨Φ, hΦ, hb⟩ := exists_correction_iteration (a := a) (k := k)
-    (fun φ => φ ∈ solutionGrowthSpace a k ∧ ∀ t s : ℝ, r₀ ≤ t → t ≤ s →
-      scalarRms volume (ball 0 s) φ ≤ Cg * (s / t) ^ k * scalarRms volume (ball 0 t) φ)
-    (fun φ hφ => hφ.1) hθ0 hθ1.le hR0 (Real.rpow_pos_of_pos hθ0 _).le hu N
-    (fun j hj v hv => by
-      have h := hstep' (θ ^ j * R) (by rw [← mul_assoc, ← pow_succ']; exact hNmin j hj) v hv
-      rwa [← mul_assoc, ← pow_succ'] at h)
-  simp only [hq, mul_pow] at hb
-  have hU := scalarRms_nonneg (d := d) (ball 0 R) u
-  have hsolj : ∀ j ≤ N, ∀ t : ℝ, 0 < t → t ≤ R →
-      IsSolutionBall a t (fun x => u x - ∑ m ∈ Finset.range j, Φ m x) := fun j hj t ht htR =>
-    (hu.mono htR).sub (isSolutionBall_of_mem_solutionGrowthSpace (sum_mem_solutionGrowthSpace _
-      fun m hm => (hΦ m (by have := Finset.mem_range.1 hm; omega)).1) ht)
-  have hθle : ∀ i : ℕ, θ ^ i * R ≤ R := fun i => by
-    have : θ ^ i ≤ 1 := pow_le_one₀ hθ0.le hθ1.le
-    nlinarith
-  refine ⟨fun x => ∑ m ∈ Finset.range N, Φ m x,
-    sum_mem_solutionGrowthSpace _ fun m hm => (hΦ m (Finset.mem_range.1 hm)).1, ?_⟩
-  intro r hr₀r hrR
-  have hr0 : 0 < r := lt_of_lt_of_le hr₀ hr₀r
-  have hexj : ∃ j : ℕ, θ ^ (j + 1) * R < r := ⟨N, lt_of_lt_of_le hNspec hr₀r⟩
-  obtain ⟨j, hj⟩ : ∃ j, j = Nat.find hexj := ⟨_, rfl⟩
-  have hjspec : θ ^ (j + 1) * R < r := by rw [hj]; exact Nat.find_spec hexj
-  have hjN : j ≤ N := by rw [hj]; exact Nat.find_min' hexj (lt_of_lt_of_le hNspec hr₀r)
-  have hjup : r ≤ θ ^ j * R := by
-    rcases Nat.eq_zero_or_pos j with h0 | hpos
-    · rw [h0, pow_zero, one_mul]; exact hrR
-    · have h := Nat.find_min hexj (show j - 1 < Nat.find hexj by rw [← hj]; omega)
-      rw [not_lt, show j - 1 + 1 = j by omega] at h
-      exact h
-  obtain ⟨T, hT⟩ : ∃ T : ℝ, T = r / (θ * R) := ⟨_, rfl⟩
-  have hT0 : 0 ≤ T := by rw [hT]; positivity
   have hsq : 0 ≤ Real.sqrt ((1 / θ) ^ d) := Real.sqrt_nonneg _
-  have hmain := scalarRms_main_term_le (k := k) hθ0 hR0 hr0 hγ0 hU hjspec hjup
-    (hsolj j hjN _ (by positivity) (hθle j)).1 (by rw [← hρ]; exact hb j hjN)
-  rw [← hT] at hmain
-  have htail : ∀ m ∈ Finset.Ico j N, scalarRms volume (ball 0 r) (Φ m) ≤
-      Cg * (Real.sqrt ((1 / θ) ^ d) + 1) * T ^ k * ρ ^ m * scalarRms volume (ball 0 R) u := by
-    intro m hm
-    obtain ⟨hjm, hmN⟩ := Finset.mem_Ico.1 hm
-    have ht1 : r₀ ≤ θ ^ (m + 1) * R := hNmin m hmN
-    have ht2 : θ ^ (m + 1) * R ≤ r := by
-      have : θ ^ (m + 1) ≤ θ ^ (j + 1) := pow_le_pow_of_le_one hθ0.le hθ1.le (by omega)
-      nlinarith
-    rw [hT]
-    refine scalarRms_correction_le hθ0 hθ1 hR0 hr₀ hCg hρ0 hρ1.le hU
-      (um := fun x => u x - ∑ i ∈ Finset.range m, Φ i x)
-      (um1 := fun x => u x - ∑ i ∈ Finset.range (m + 1), Φ i x)
-      (by funext x; rw [Finset.sum_range_succ]; ring)
-      (hsolj m (by omega) _ (by positivity) (hθle m)).1
-      (hsolj (m + 1) (by omega) _ (by positivity) (hθle (m + 1))).1
-      (hb m (by omega)) (hb (m + 1) (by omega)) (hΦ m hmN).2 ht1 ht2
-  have hmemr : ∀ m, MemLp (if m < N then Φ m else fun _ => (0 : ℝ)) 2
-      (volume.restrict (ball (0 : Vec d) r)) := fun m => by
-    by_cases h : m < N
-    · simp only [h, ite_true]; exact ((hΦ m h).1.1 r hr0).1
-    · simp only [h, ite_false]; exact MemLp.zero
-  have hS := scalarRms_finset_sum_le (Finset.Ico j N) hmemr (fun _ => (1 : ℝ))
-  have e1 : (fun x => ∑ m ∈ Finset.Ico j N, (1 : ℝ) * (if m < N then Φ m else fun _ => 0) x) =
-      fun x => ∑ m ∈ Finset.Ico j N, Φ m x := by
-    funext x
-    refine Finset.sum_congr rfl fun m hm => ?_
-    simp only [(Finset.mem_Ico.1 hm).2, ite_true, one_mul]
-  have e2 : ∀ m ∈ Finset.Ico j N, |(1 : ℝ)| * scalarRms volume (ball 0 r)
-      (if m < N then Φ m else fun _ => 0) = scalarRms volume (ball 0 r) (Φ m) := fun m hm => by
-    simp only [abs_one, one_mul, (Finset.mem_Ico.1 hm).2, ite_true]
-  rw [e1, Finset.sum_congr rfl e2] at hS
-  have hsumb : scalarRms volume (ball 0 r) (fun x => ∑ m ∈ Finset.Ico j N, Φ m x) ≤
-      Cg * (Real.sqrt ((1 / θ) ^ d) + 1) * T ^ k * (ρ ^ j / (1 - ρ)) *
-        scalarRms volume (ball 0 R) u := by
-    calc _ ≤ ∑ m ∈ Finset.Ico j N, scalarRms volume (ball 0 r) (Φ m) := hS
-      _ ≤ ∑ m ∈ Finset.Ico j N, Cg * (Real.sqrt ((1 / θ) ^ d) + 1) * T ^ k * ρ ^ m *
-            scalarRms volume (ball 0 R) u := Finset.sum_le_sum htail
-      _ = Cg * (Real.sqrt ((1 / θ) ^ d) + 1) * T ^ k * (∑ m ∈ Finset.Ico j N, ρ ^ m) *
-            scalarRms volume (ball 0 R) u := by
-          rw [Finset.mul_sum, Finset.sum_mul]
-      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-          (geom_sum_Ico_le_of_lt_one hρ0 hρ1) (by positivity)) hU
-  have hθjT : θ ^ j ≤ T := by
-    rw [hT, le_div_iff₀ (by positivity)]
-    rw [pow_succ] at hjspec
+  have hK : 0 ≤ Real.sqrt ((1 / θ) ^ d) * θ ^ (-((k : ℝ) + γ)) := by positivity
+  refine ⟨φ r₀, hφ r₀, fun r hr hrR => ?_⟩
+  have h := scalarRms_sub_fixed_le hR hK hG (by rw [hγ]; linarith) (by rw [hγ]; linarith)
+    (scalarRms_nonneg _ _) hu hφ hφb hgrow hr₀ hr hrR
+  rw [← hM] at h
+  refine h.trans ?_
+  have hρ1 : θ ^ γ < 1 := Real.rpow_lt_one hθ0.le hθ1 (by rw [hγ]; linarith)
+  have hρ0 : 0 < θ ^ γ := Real.rpow_pos_of_pos hθ0 _
+  have hcmp : Real.sqrt ((1 / θ) ^ d) * M ≤
+      Real.sqrt ((1 / θ) ^ d) + M * (Real.sqrt ((1 / θ) ^ d) + 1) / (1 - θ ^ γ) := by
+    have h1 : M * (Real.sqrt ((1 / θ) ^ d) + 1) ≤
+        M * (Real.sqrt ((1 / θ) ^ d) + 1) / (1 - θ ^ γ) :=
+      le_div_self (by positivity) (by linarith) (by linarith)
     nlinarith
-  have hρj : T ^ k * ρ ^ j ≤ T ^ ((k : ℝ) + γ) := by
-    have e : ρ ^ j = (θ ^ j) ^ γ := by
-      rw [hρ, ← Real.rpow_natCast (θ ^ γ) j, ← Real.rpow_mul hθ0.le, ← Real.rpow_natCast θ j,
-        ← Real.rpow_mul hθ0.le, mul_comm γ]
-    rw [e, Real.rpow_add' hT0 (add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) hγ0).ne',
-      Real.rpow_natCast]
-    exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) hθjT hγ0.le)
-      (pow_nonneg hT0 k)
-  have hTβ : T ^ ((k : ℝ) + γ) = θ ^ (-((k : ℝ) + γ)) * (r / R) ^ ((k : ℝ) + γ) := by
-    rw [hT, show r / (θ * R) = (r / R) / θ by field_simp, Real.div_rpow (by positivity) hθ0.le,
-      Real.rpow_neg hθ0.le]
-    ring
-  have h1ρ : 0 < 1 - ρ := by linarith
-  have hsplit : (fun x => u x - ∑ m ∈ Finset.range N, Φ m x) =
-      fun x => (u x - ∑ m ∈ Finset.range j, Φ m x) - ∑ m ∈ Finset.Ico j N, Φ m x := by
-    funext x
-    rw [← Finset.sum_range_add_sum_Ico _ hjN]
-    ring
-  have hmemj := (hsolj j hjN r hr0 hrR).1
-  have hmemsum : MemLp (fun x => ∑ m ∈ Finset.Ico j N, Φ m x) 2
-      (volume.restrict (ball (0 : Vec d) r)) :=
-    (isSolutionBall_of_mem_solutionGrowthSpace (sum_mem_solutionGrowthSpace _
-      fun m hm => (hΦ m (Finset.mem_Ico.1 hm).2).1) hr0).1
-  rw [hsplit, ← hρ]
-  have hCgs : 0 ≤ Cg * (Real.sqrt ((1 / θ) ^ d) + 1) := by positivity
-  calc scalarRms volume (ball 0 r) (fun x => (u x - ∑ m ∈ Finset.range j, Φ m x) -
-        ∑ m ∈ Finset.Ico j N, Φ m x)
-      ≤ Real.sqrt ((1 / θ) ^ d) * T ^ ((k : ℝ) + γ) * scalarRms volume (ball 0 R) u +
-          Cg * (Real.sqrt ((1 / θ) ^ d) + 1) * T ^ k * (ρ ^ j / (1 - ρ)) *
-            scalarRms volume (ball 0 R) u :=
-        (scalarRms_sub_le hmemj hmemsum).trans (add_le_add hmain hsumb)
-    _ ≤ Real.sqrt ((1 / θ) ^ d) * T ^ ((k : ℝ) + γ) * scalarRms volume (ball 0 R) u +
-          Cg * (Real.sqrt ((1 / θ) ^ d) + 1) * (T ^ ((k : ℝ) + γ) / (1 - ρ)) *
-            scalarRms volume (ball 0 R) u := by
-        refine add_le_add le_rfl (mul_le_mul_of_nonneg_right ?_ hU)
-        rw [mul_assoc (Cg * _), mul_div_assoc']
-        exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hρj h1ρ.le) hCgs
-    _ = _ := by
-        rw [hTβ]
-        field_simp
+  have hX : 0 ≤ θ ^ (-((k : ℝ) + γ)) * (r / R) ^ ((k : ℝ) + γ) *
+      scalarRms volume (ball 0 R) u := by
+    have := scalarRms_nonneg (d := d) (ball 0 R) u
+    have : 0 ≤ (r / R) ^ ((k : ℝ) + γ) := by
+      have : 0 < R := lt_of_lt_of_le hr₀ hR
+      have : 0 < r := lt_of_lt_of_le hr₀ hr
+      positivity
+    positivity
+  calc Real.sqrt ((1 / θ) ^ d) * θ ^ (-((k : ℝ) + γ)) * M * (r / R) ^ ((k : ℝ) + γ) *
+        scalarRms volume (ball 0 R) u
+      = (Real.sqrt ((1 / θ) ^ d) * M) * (θ ^ (-((k : ℝ) + γ)) * (r / R) ^ ((k : ℝ) + γ) *
+          scalarRms volume (ball 0 R) u) := by ring
+    _ ≤ (Real.sqrt ((1 / θ) ^ d) + M * (Real.sqrt ((1 / θ) ^ d) + 1) / (1 - θ ^ γ)) *
+          (θ ^ (-((k : ℝ) + γ)) * (r / R) ^ ((k : ℝ) + γ) * scalarRms volume (ball 0 R) u) :=
+        mul_le_mul_of_nonneg_right hcmp hX
+    _ = _ := by ring
 
 end QSH
