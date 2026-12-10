@@ -3166,9 +3166,9 @@ Statements approved by the coordinator after an independent review. Book lines a
   for every auxiliary set `Ũ` of the proof (`IsLemma715Domain`, 18109-18113), with constants depending on `Ũ`, and the
   printed dependence `C(s, p, U, d, Λ)` is recovered with `Ũ` chosen by `lemma715Domain_exists_statement`
   (`exists_isLemma715Domain`). A proof of a statement alone says nothing about a given `U` until an admissible `Ũ` is
-  exhibited. The print asserts the choice of `Ũ` without proof; its existence (with `Ũ ⊆ B_{7/8} ∩ U`) is an open
-  obligation, together with the Ũ-scale assembly of the existence conjunct of `theorem_7_7_statement` (plan
-  `plans/qsh-7-15-utilde.md` §5 U1-U8). `Ũ` is an open set with `C^{1,γ}` boundary (`IsCkAlphaOpenSet`,
+  exhibited. The print asserts the choice of `Ũ` without proof; its existence (with `Ũ ⊆ B_{7/8} ∩ U`) is proved
+  (`lemma715Domain_exists`, plan `plans/qsh-7-15-utilde.md` §5 U1-U9); the Ũ-scale assembly of the existence conjunct
+  of `theorem_7_7_statement` is an open obligation. `Ũ` is an open set with `C^{1,γ}` boundary (`IsCkAlphaOpenSet`,
   `AppB/DefinitionB1.lean`), not necessarily connected (E4, ruling Q1); the boundary Lipschitz estimate on `∂Ũ` is a
   hypothesis, and the scale of Theorem 7.7 controls it (E3, ruling Q2 (A)); the hypothesis on `∂U` is kept (Q-b).
   DEVIATIONS.md row "Lemma 7.15 and Theorem 7.7 (statements)".
@@ -3234,8 +3234,7 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **Construction of `Ũ` (proof of Lemma 7.15), pieces.** Filled gap: the book selects `Ũ` without construction (AKM
   18109-18113). The route is plan qsh-7-15-utilde (ruling lc-coord, 8 Dec), with `Ũ` an open set with `C^{1,γ}` boundary
   (Q1, see DEVIATIONS.md, "Lemma 7.15 and Theorem 7.7 (statements)"). These modules are pieces of that construction.
-  They do not prove Lemma 7.15 or `lemma715Domain_exists_statement`; the concrete `H` of §2.5 and the existence lemma
-  remain.
+  With U9 they prove `lemma715Domain_exists_statement`; they do not prove Lemma 7.15 (the Ũ-scale assembly remains).
   - U1, step 2.1 (`Ch07/Sec02/C1GammaChartCover.lean`): finitely many `C^{1,γ}` chart balls with one `L` and one `M`
     cover a compact part of `∂U`, with the half balls and a smooth partition of unity (`exists_c1GammaChartBall`,
     `exists_c1GammaChartBalls`, `exists_c1GammaChartCover`). Choices inside the fill: chart neighbourhoods are Euclidean
@@ -3265,6 +3264,8 @@ Statements approved by the coordinator after an independent review. Book lines a
     - the angle bound `|n(p)·(p − c)| ≤ (1 − 2θ₀) r` on `S ∩ ∂B_r(c)` by compactness.
     `S` and `n` are abstract (compact, null, `n` differentiable on `S`); the `η₀` neighbourhood is a thickening in the
     sup metric. Route audit ra84: PASS.
+    The compactness neighbourhood of `T` uses Euclidean balls (`exists_euclidean_nhds_forall_lt_of_isCompact`,
+    `a0354fc3`). Route audit ra111: PASS.
   - U6, step 2.5 (`Ch07/Sec02/SmoothMax.lean`): the smooth absolute value `|·| ∗ φ` and the smooth maximum `smax_η`,
     with its gradient formula, the lower bound of (iii) and the sign facts of (i)-(iv). These are stated for two numbers
     or two functions; the instantiation with `G`, `ψ` is part of U8. Route audit ra83: PASS.
@@ -3275,9 +3276,15 @@ Statements approved by the coordinator after an independent review. Book lines a
     finitely many `C^{1,γ}` domains at positive distance (`isCkAlphaDomain_component`, `finite_components`,
     `exists_gap`), and `isUtildeDomain_of_level`: for `Ũ = {H < 0}`, the conclusions on `Ũ` follow from the properties
     route §2.5 states for the smooth maximum `H`. Form: `IsC1GammaOpenSet` repeats the approved `IsCkAlphaOpenSet 1 γ`,
-    and `IsUtildeDomain` is stronger than `IsLemma715Domain`; a bridge to the approved predicates is still to be
-    written. The concrete `H` (§2.5 (i)-(iv) from U2-U7) and `lemma715Domain_exists_statement` remain. Route audit
-    ra104: PASS.
+    and `IsUtildeDomain` is stronger than `IsLemma715Domain`; the bridge is in U9. Route audit ra104: PASS.
+  - U9, the existence (`Ch07/Sec02/UtildeDomainMain.lean`, `lemma715Domain_exists : lemma715Domain_exists_statement`):
+    `Ũ = {H < 0}`, `H = smax_η(G, ψ)`, `ψ = |x − c|² − (27/32)²`, with `G` of U4 and `c`, `θ₀` of U5; the angle near
+    `T = S ∩ ∂B_{27/32}(c)` by compactness (`exists_eps`); route §2.5 (i)-(v) (`mem_of_Hfun_neg`,
+    `norm_lt_of_Hfun_neg`, `Hfun_neg_iff`, `gradient_Hfun_ne_zero`, `exists_chart`); the components by U8; for `d = 0`,
+    `Ũ = U`. Form: `η = min(1/32, ε₀)` with `ε₀` from the angle neighbourhood, in place of `η ≤ min(1/32, δ₁/3)` (the
+    third case of (iii) falls in the angle case; `δ₁` is not used); `Ũ = {H < 0}` rather than `{x ∈ U ∩ B_1 : H < 0}`
+    (equal by (i)); `Metric.ball` (a cube) only as an auxiliary convex neighbourhood in `exists_isCkAlphaOn_Hfun`.
+    Route audit ra112: PASS.
   - H0 (`Ch07/Sec02/HolderCalculus.lean`, namespace `QSH.HolderCalculus`): Hölder bounds for sums, products,
     compositions and quotients, and `IsCkAlphaOn 1 γ` in terms of `fderiv`. This is a library module; no book step is
     involved. Route audit ra86: PASS.
@@ -3507,6 +3514,19 @@ Statements approved by the coordinator after an independent review. Book lines a
 - **E10.** The `1 + X` correction of (6.24) does not recur: the term `(1 - η)(a^ε - ā)∇u` is bounded separately by `r^{δ/(4+2δ)}`.
 - **E11.** Not an erratum (lc-coord 9 Dec 01:21Z); the regime εX_s > 1 is filled by (3.86), the volume ratio and the Poincaré
   inequality on □_{1/ε} (`section_8_2_stochastic_input_two_regimes`, used by `theorem_8_3_random_of`).
+- **(8.17), pieces of the cited proof** (RULING-8-2 item 7: the book cites [7, Prop. B.2] and prints no proof, AKM
+  19150-19162; any standard proof is accepted, for constant coefficients). Filled gaps, no printed step replaced.
+  - The interior reverse Hölder inequality (`Ch08/Sec02/GlobalMeyersReverseHolder.lean`,
+    `parabolicInteriorReverseHolder`): on `Q_r` inside `Q_{4r}`, `⨍_{Q_r}|∇v|² ≤ θ⨍_{Q_{4r}}|∇v|² + C_θ(...)` with the
+    `2_*` term, `(⨍|G|)²` and `⨍|F|²`, `C_θ = C(θ, Λ, d)`. Giaquinta–Struwe: the Caccioppoli inequality at `r` and `2r`
+    with the constant of the slice Sobolev–Poincaré inequality, the integrated slice inequality and the interpolation.
+    Route audit ra114: PASS.
+  - The energy inequality with Dirichlet zero data and a cutoff (`parabolicDirichletZeroCutoffEnergy`,
+    `Ch08/Sec02/GlobalMeyersEnergyAssembly.lean`, with `SteklovAverage.lean`, `GlobalMeyersEnergy.lean`,
+    `GlobalMeyersEnergySteklov.lean`, `GlobalMeyersEnergyLimit.lean`, `GlobalMeyersEnergyIntegrated.lean`): the weak
+    equation tested with the Steklov average in time of the cut-off solution, then the limit of the averages. Form: a
+    general flux `∂ₜv = ∇·G`, `G ∈ L²` (used with `G = ā∇v + F`); the Steklov average on all of `ℝ` with the zero
+    extension. Route audit ra111: PASS.
 
 ## Section 8.3: Theorem 8.7 and Remark 8.8, statements (`Ch08/Sec03/Statements.lean`)
 
@@ -3805,6 +3825,32 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
 - The lower bound of (8.58) needs the Nash–Aronson lower bound, which is not among the data of Section 8.5; it is not
   used in the proof of Theorem 8.16 and is not stated.
 - Route audits: ra95 + ra110 PASS.
+
+## Section 8.5: Lemma 8.19, proof, Steps 2-4 in part (`Ch08/Sec05/Lemma819Tools.lean`, `Ch08/Sec05/Lemma819Near.lean`, `Ch08/Sec05/Lemma819Far.lean`)
+
+- **Step 2, (8.63)** (`heatKernel_ratio_le`, `Lemma819Tools.lean`): as printed, with the printed constant (AKM
+  20436-20453). Form: the second chain reads `y` for the printed `x` (20441-20446, plan E7). Route audit ra105: PASS.
+- **Step 3, (8.64)-(8.65)** (`lemma819_eq865` in `Lemma819Tools.lean`; `lemma819_eq865_green`,
+  `lintegral_heatKernel_mul_le_of_average_bound`, `lemma819_near` in `Lemma819Near.lean`): the layer cake (8.61),
+  Hölder in the balls and in `r`, (8.65) inserted, (8.62) back, the semigroup property (AKM 20454-20537). Form: (8.65)
+  for `q ∈ (0, 2]`; the tail weight `/4` implies the `/8` of `Γ_p`; the prefactor `((t+s)/t)^{d/(2p)}` on the left
+  (plan E7). Route audits ra105 (PASS for these proofs) and ra113 (PASS after the rework below).
+- **Erratum 8.5-e (Lemma 8.19, (8.65), third inequality, AKM 20514-20518).** For `R ≤ √t` the print uses (8.52)
+  at the centres `z ∈ B_R(y)` on `B_R(z)`, which needs `X(z) ≤ R`; only `X(z) ≤ X(y) + R ≤ 2R` holds. Replacement: if
+  `2R ≤ √t`, (8.52) at `z` on `B_{2R}(z)` and the factor `2^{d/2}`; if `R ≤ √t < 2R`, the bound on `B_{√t}(z)` of the
+  case `√t ≤ R` (no scale), with the same factor. Only the constant changes. Lean: `normalizedLqNorm_two_ball_min_le`
+  (`Ch08/Sec05/Lemma819Tools.lean`).
+- **F1 (Lemma 8.19, (8.65), case `√t ≤ R`, AKM 20511-20514).** "The Caccioppoli estimate (Lemma E.4) after integration
+  in time, together with (E.8)": (E.8) bounds `∇_x P(·, ·, x)` on the cylinders `Q_{√t/4}(t + δ, w)`; the slice at time
+  `t` on `B_{√t/8}(w)` is Lemma 8.2 (`lemma_8_2_at`), whose proof is Lemma 8.1, i.e. Lemma E.4 with a cylinder cutoff
+  integrated in time (F1, lc-chk2: FORCED), and the exact time step (8.5-c (i)); `C(d)` balls cover `B_{√t}(z)`, and
+  `α < α₁` compares the Gaussian factors at their centres. The slice step is marked `Filled gap:` (ruled not an
+  erratum). Lean: `green_slice_dy_sqrt` (`Ch08/Sec05/Lemma819Near.lean`), with the symmetry (E.3).
+- **Step 4, the `B_{r√t}(x)` branch, the `P` term** (`Lemma819Far.lean`: `heatKernel_mul_eq_far`,
+  `lintegral_heatKernel_mul_le_holder_far`, `_sup_far`, `lemma819_far_green`): the factorization, Hölder (8.66) for
+  `p < ∞` and `p = ∞`, and the closing step, as printed (AKM 20538-20583). Form (plan E7): the tail weight `/8`; for
+  `p = ∞`, Hölder with `L¹ × L^∞` and `Γ_∞` without prefactor; the constant `(β/α)^{d/2}` folded into `h`. Not written:
+  the `∇_y P` term, (8.67) (AKM 20584-20602; erratum 8.19-g for `t > 4s`). Route audit ra106: PASS.
 
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
@@ -4272,6 +4318,23 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     The `C^∞` convex charts come from the implicit function theorem (`isSmoothConvexDomain_of_sublevel`), with Lipschitz
     bounds on every derivative (`IsSmoothConvexDomain`, which gives `IsCkAlphaDomain k 1` and `IsConvexOrC11Domain`).
     Route audit ra82: PASS.
+  - K2, one chart (`AppB/KadlecIdentity.lean`, `kadlec_identity_chart`, `kadlec_identity_chart_nonneg`). Filled gap
+    (Grisvard 3.1.2.1, with flat-chart integrals in place of surface measure, RULING-B18-B14 §2): for `u ∈ C³` with
+    `u = 0` on the graph of a `C²` function `γ` and `ζ ∈ C¹_c`, on `Ω_γ = {t > γ(y)}`,
+    `∫ ζ((Δu)² − |∇²u|²) + ∇ζ·V = ∫ ζ(y, γ(y)) (∂ₜu)² tr(P∇²γ) dy` with `V = ∇uΔu − ∇²u∇u` and
+    `P = (1 + |∇γ|²)I − ∇γ⊗∇γ`; for convex `γ` and `ζ ≥ 0` it is `≥ 0`. Steps: `∇·V = (Δu)² − |∇²u|²`; the
+    divergence theorem on `Ω_γ` by the shear `(y, s) ↦ (y, s + γ(y))`, Fubini and the fundamental theorem of calculus
+    (`kadlec_flat_divergence`); `u = 0` on the graph differentiated twice (`kadlec_boundary_algebra`); the sign of
+    `tr(PH)` for `H ≥ 0` (`trace_P_mul_nonneg`). Route audit ra115: PASS.
+  - K2, the charts of a smooth convex domain and the partition of unity (`AppB/KadlecIdentitySign.lean`,
+    `integral_sum_sq_hess_le_of_isSmoothConvexDomain`). Filled gap (same ruling): for a bounded
+    `IsSmoothConvexDomain U` and `φ ∈ C³` with `φ = 0` on `∂U`, `∫_U |∇²φ|² ≤ ∫_U (Δφ)²`, the integral form of
+    `KadlecIdentitySign U` of K3. Steps: `div V = (Δφ)² − |∇²φ|²`; box charts at the boundary points from the charts of K1 (`exists_kadlecChartBox`); the
+    one-chart identity moved by the orthogonal chart map (`integral_div_kadlecFieldVec_chart_nonneg`); a partition of
+    unity with an interior piece, `div V = ∑_o div(ζ_o V)` on `U` (the `∇ζ_o` terms cancel). Form: `C³` in place of
+    "smooth up to the boundary"; in flat coordinates `φ ∘ M` is replaced by `φ ∘ M − φ ∘ M(·, γ(·))`, equal on the box
+    and zero on the whole graph. Not yet written: the one-line bridge to `KadlecIdentitySign U` (K3's `MemLp` hypothesis
+    is not needed) and row K3's approximation `HasKadlecApproximation`. Route audit ra120: PASS.
   - X3 (`AppB/ConvexDistance.lean`). Filled gap (Stein's radial operator with `δ = dist(·, U)` on convex `U`, the ruled
     replacement of Stein's regularized distance):
     - the nearest point `P` is firmly nonexpansive, so `P` and `I − P` are 1-Lipschitz;
