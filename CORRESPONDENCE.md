@@ -4024,6 +4024,10 @@ side is $O(L^{-2})$.
   `∇Ψ(f) = lim_k W(T_k)`, `T_k = Σ_z τ_{p_z}(χ_{r_k} P_ā(ψ f(· + p_z)))`, and `T_k → P_ā f` in `L²` since `P_ā` commutes with
   translations, `isHelmholtzProjection_comp_add_right`, and `Σ_z ψ(· − p_z) = 1`); `IsGradientGFFLaw.ae_forall_eq_zero_of_div` ((5.45),
   the `pot`, on one event).
+- Definition 5.8 for the limit field: `Ch05/Sec02/Proposition521GFF.lean`, `gffLimit F` (`W(F) = lim_n ∇Ψ(φ_n)`, `‖φ_n − F‖₂ ≤ 2^{-n}`,
+  almost surely and in `L²(P)`, `IsGradientGFFLaw.tendsto_gffLimit`), `IsGradientGFFLaw.gffLimit_smul_add` (linear almost surely),
+  `IsGradientGFFLaw.map_gffLimit` (centred Gaussian of variance `∫ P_ā F · Q P_ā F`), `IsGradientGFFLaw.gffLimit_ae_eq` (agrees with
+  `∇Ψ(f)` on smooth tests); `IsGradientGFFLaw.memLp_and_integral_sq_le` (`E[∇Ψ(f)²] ≤ |Q| ∫ |f|²`, by (5.47)).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
