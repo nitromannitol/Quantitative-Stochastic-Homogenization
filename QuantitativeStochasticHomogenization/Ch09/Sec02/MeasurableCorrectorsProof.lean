@@ -61,4 +61,16 @@ theorem measurableCorrectors (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 ≤ Λ
   · exact ⟨fun k => zeroCorrectorOne P (unitVector k),
       fun k => ⟨measurable_const, Eventually.of_forall fun _ => continuous_const⟩⟩
 
+/-- **Theorem 9.12 from its open inputs**: `theorem_9_12_of` with the correctors of batch b19
+(`measurableCorrectors`) and the uniqueness of the parabolic Green function
+(`parabolicGreenFunction_unique`) supplied. The inputs left open are (9.73), Lemma 9.15, (9.66),
+(9.70) and Proposition E.1. -/
+theorem theorem_9_12_of_inputs (h973 : induction_9_73_statement)
+    (h915 : lemma_9_15_statement) (h966 : estimate_9_66_statement)
+    (h970 : estimate_9_70_statement) (hE1 : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ →
+      propositionE1_statement d Λ) :
+    theorem_9_12_statement :=
+  theorem_9_12_of h973 h915 h966 h970 hE1 (fun d _ Λ _ => parabolicGreenFunction_unique d Λ)
+    (fun d hd Λ hΛ => measurableCorrectors d hd Λ hΛ)
+
 end QSH

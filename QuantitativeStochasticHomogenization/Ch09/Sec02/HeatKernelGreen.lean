@@ -184,4 +184,21 @@ theorem heatKernelIsGreen : heatKernelIsGreen_statement d := by
           lintegral_congr fun y => by rw [euclideanHeatKernel_sub_comm t x y]
       _ = 1 := lintegral_forwardHeatKernel ht x
 
+/-- **B5 proved**: for `Λ = 1`, (8.76) holds with `Y ≡ 0` (`greenScale_8_76_one` with
+`heatKernelIsGreen`). -/
+theorem greenScale_8_76_one_proved : ∃ δ : ℝ, 0 < δ ∧ ∀ τ ∈ Ioo (0 : ℝ) d,
+      ∃ C₀ : ℝ, 0 < C₀ ∧ ∃ C : ℝ → ℝ, (∀ α, 0 < C α) ∧
+      ∀ (P : Measure (CoefficientField d 1)) (G : CoefficientField d 1 → ℝ → Vec d → Vec d → ℝ)
+        (DxG DyG : CoefficientField d 1 → ℝ → Vec d → Vec d → Vec d),
+        IsGreenFunctionData P G DxG DyG →
+        ∃ Y : Vec d → CoefficientField d 1 → ℝ,
+          Measurable (fun p : Vec d × CoefficientField d 1 => Y p.1 p.2) ∧
+          (∀ a, Continuous (fun y => Y y a)) ∧ (∀ y, OsBound P (Y y) τ C₀) ∧
+          ∀ α ∈ Ioo (0 : ℝ) (1 : ℝ)⁻¹, ∀ᵐ a ∂P, ∀ (x y : Vec d) (t : ℝ), 0 < t →
+            min (Y x a) (Y y a) ≤ Real.sqrt t →
+            |G a t x y - homogenizedHeatKernel (homogenizedMatrix P) t (x - y)| ≤
+              C α * t ^ (-δ * ((d : ℝ) - τ)) * t ^ (-(d : ℝ) / 2) *
+                Real.exp (-α * euclideanSq (x - y) / (4 * t)) :=
+  greenScale_8_76_one heatKernelIsGreen
+
 end QSH
