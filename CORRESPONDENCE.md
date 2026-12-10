@@ -5746,3 +5746,35 @@ side is $O(L^{-2})$.
   `QSH.Theorem820ScaleAt.mono_family`): the Step 3 input is asked only above families `Yl ⩾ Z`, `Z = O_s(C_Z)` with `C_Z`
   chosen before `CA`; the proof uses `max(Yl, Z)`, as the random layer of Corollary 8.21 does.
   `theorem_8_20_of_envelope_inputs_pos` is its case `Z = 1`. Route audit ra216: PASS.
+
+## Section 8.6: Theorem 8.20, the `C^{1,1}` estimate of Step 3 from Theorem 8.12 (`Ch08/Sec06/Theorem820C11Centre.lean`, `Ch08/Sec06/Theorem820C11.lean`)
+
+- Book: proof of Theorem 8.20, Step 3 (AKM 21290-21300, (8.93)): Theorem 8.12 with `k = 1` at the centre `(t, x)`
+  gives `ξ`, `c` with `‖P − (c + ℓ_ξ + φ_ξ)‖_{L̲²(Q_r(t,x))}` bounded for `r ∈ [X(x), √t/2]`; the description
+  `A_1(Q_∞) = {c + ℓ_ξ + φ_ξ}` is the parabolic copy of Theorem 3.8 (AKM 19811-19813).
+- **The centre (lead ruling (a) of q31g10j: printed route, filled gap).** `QSH.ae_caloric_iii_one_near_lattice`:
+  `(iii)_1` of `theorem_8_12_per_k_of_8_3` at `k = 1` for the translated field `a(v + ·)`, `v = latticeShift m`,
+  transported to centres `(t₀, x)` with `2|x − v| ⩽ r₀`, `2X₀(a(v + ·)) ⩽ r₀`: the translate of the solution
+  (`exists_translate_solution`, `parH1Translate`), the cylinder inclusion `Q_r(t₀, x) ⊆ Q_{2r}(t₀, v)`
+  (`backwardCylinder_subset_of_add_le`, `scalarRms_backwardCylinder_le_of_subset`), the element of `A_1(Q_∞)` moved
+  back (`comp_sub_mem_caloricGrowthSpace_translate`) and the growth bound of `A_1` between `r₀/2` and `r₀`
+  (`scalarRms_caloric_growth_of_close`, `scalarRms_caloric_iii_two_cylinder`, `caloricPolys_scalarRms_growth`).
+  `QSH.caloric_iii_one_above_lattice_of_8_3`: the nearest lattice point (`exists_latticeShift_near_le_scale`, as in
+  Remark 8.14) for every family `Y ⩾ X₀(a(z + ·))`, above `latticeSupScale Y x`; `X₀ = max(X₁, X₃, c₀) ⩾ 2`, with
+  `X₁`, `X₃` the scales of `(i)_1`, `(iii)_1` and `c₀` the scale of the growth bound; `X₀ ⩽ O_s(C_Z)` by `osBound_max`.
+- **The scale (lead ruling (b): not a route change).** The lower lattice family `Z(z) = X₀(a(z + ·))`
+  (stationarity, `OsBound.comp_measurePreserving`) enters `theorem_8_20_of_envelope_inputs_above` (ra216).
+- **The named input (lead ruling (c)).** `QSH.CaloricA1Classification`: for `d ⩾ 2`, `Λ > 1`, every law and every
+  homogenization data `S`, almost surely every `φ ∈ A_1(Q_∞)` equals `c + ℓ_ξ + φ_ξ` almost everywhere on
+  `ℝ^d × (−∞, 0]`. Accepted as a named input until plan rows N12/N13 discharge it.
+- **The adapter to `CaloricC11At`.** `QSH.caloricC11At_of_approx`: `ψ = c + ℓ_ξ + φ_ξ` as an element of
+  `H¹_par(B_R(x) × (t₀ − R², t₀])` (`correctedAffineParH1`, gradient `correctedAffineGrad`); its equation comes from
+  the witness of `ψ ∈ A(Q_{|x|+R})`, restricted and shifted to the final time `t₀` (`exists_timeShift_solution`),
+  which agrees with `ψ` almost everywhere, so the gradients agree almost everywhere
+  (`ae_eq_grad_of_ae_eq_toFun`: uniqueness of weak gradients on the slices and Fubini) and the weak form passes over
+  (`isParabolicSolution_of_ae_eq`). `QSH.ae_caloricC11At_of_8_3`: `CaloricC11At S a (latticeSupScale Y x) C x` at
+  every `x`, almost surely, for every `Y ⩾ Z` with finite Remark 8.14 supremum.
+- `QSH.theorem_8_20_of_scaleInputs_8_3 (hS : Theorem820ScaleInputs) (h83 : theorem_8_3_random_statement)
+  (hA1 : CaloricA1Classification) : theorem_8_20_statement`, through `theorem_8_20_of_envelope_inputs_above` with
+  `lemma_8_22`, `lemma_8_25`, `lemma_8_1_at`, `lemma_8_2_at`, `ae_theorem820StepThree_corrector`.
+- Status: route audit pending.
