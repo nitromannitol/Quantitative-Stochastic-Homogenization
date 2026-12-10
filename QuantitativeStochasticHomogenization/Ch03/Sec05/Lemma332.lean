@@ -376,7 +376,7 @@ theorem dot_smul_right'' (q v : Vec d) (a : ℝ) : dot q (a • v) = a * dot q v
 /-- **The slope of an affine function from its size on `B_ρ ∩ U`**: with `κ = (8(L+2))⁻¹`,
 `κ (κ^d)^{1/2} ρ |q| ≤ ‖c + q·x‖_{L̲²(B_ρ ∩ U)}`. On one of two balls of radius `s/4` in the
 interior ball `B_s((ρ/2)ν)`, `s = ρ/(2(L+2))`, the affine function has modulus at least `|q| s/4`. -/
-theorem slope_le_scalarRms (hUo : IsOpen U) (hL : 0 ≤ L)
+theorem slope_le_scalarRms (hL : 0 ≤ L)
     (hcork : ∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U)
     {ρ : ℝ} (hρ : 0 < ρ) (hρδ : ρ ≤ δ) (q : Vec d) (c : ℝ) :
     1 / (8 * (L + 2)) * Real.sqrt ((1 / (8 * (L + 2))) ^ d) * ρ * euclideanNorm q ≤
@@ -579,7 +579,7 @@ theorem step (hUo : IsOpen U) (hL : 0 ≤ L) (hν : euclideanNorm ν = 1)
         C * θ ^ 2 * scalarRms volume (ball 0 ρ ∩ U) (fun x => w x - (g 0 + dot q x)) +
         C * θ ^ (-(d : ℝ) / 2) * ρ ^ γ *
           (scalarRms volume (ball 0 ρ ∩ U) (fun x => w x - g x) + ρ * H))
-    (hC : 0 ≤ C) (hγ : 0 ≤ ρ ^ γ) (hσ : 0 < σ) (q : Vec d) :
+    (hC : 0 ≤ C) (hσ : 0 < σ) (q : Vec d) :
     ∃ q' : Vec d,
       scalarRms volume (ball 0 (θ * ρ) ∩ U) (fun x => u x - (g 0 + dot q' x)) ≤
         Real.sqrt ((1 / θ) ^ d * (2 * (L + 2)) ^ d) *
@@ -697,7 +697,7 @@ theorem step (hUo : IsOpen U) (hL : 0 ≤ L) (hν : euclideanNorm ν = 1)
       mul_le_mul_of_nonneg_left (by linarith) hP
     linarith
   · -- the change of slope
-    have hsl := slope_le_scalarRms hUo hL hcork hθρ hθρδ (q' - q) 0
+    have hsl := slope_le_scalarRms hL hcork hθρ hθρδ (q' - q) 0
     have e : (fun x => (0 : ℝ) + dot (q' - q) x) =
         fun x => (u x - (g 0 + dot q x)) - (u x - (g 0 + dot q' x)) := by
       funext x
@@ -720,7 +720,7 @@ theorem normalize {F' F e N S H a₁ a₂ C θ P ρ ργ rγ k σ L B₁ : ℝ}
     (he : e ≤ k * (N + 2 * ρ * S)) (hcontr : 4 * C * θ * a₂ ≤ 1)
     (hB₁ : a₁ + C * θ ^ 2 + P ≤ B₁) (hργ0 : 0 ≤ ργ) (hργ : ργ ≤ rγ) (hrγ : rγ ≤ 1)
     (hθ : 0 < θ) (hρ : 0 < ρ) (hC : 0 ≤ C) (hP : 0 ≤ P) (ha₂ : 0 ≤ a₂) (hF : 0 ≤ F)
-    (he0 : 0 ≤ e) (hN : 0 ≤ N) (hS : 0 ≤ S) (hH : 0 ≤ H) (hk : 0 ≤ k) (hL : 0 ≤ L) (ha₁ : 0 ≤ a₁) :
+    (he0 : 0 ≤ e) (hN : 0 ≤ N) (hS : 0 ≤ S) (hH : 0 ≤ H) (hL : 0 ≤ L) (ha₁ : 0 ≤ a₁) :
     F' / (θ * ρ) ≤ F / (2 * ρ) / 2 + 2 / θ * (B₁ * k + P * a₂ * rγ) * (N / (2 * ρ)) +
       2 / θ * (B₁ * k * S + P * rγ * ((4 * L + 3) * S + H) / 2) + σ / (θ * ρ) := by
   have hT : 0 < θ * ρ := mul_pos hθ hρ
@@ -750,6 +750,83 @@ theorem normalize {F' F e N S H a₁ a₂ C θ P ρ ργ rγ k σ L B₁ : ℝ}
     _ = _ := by
       field_simp
       ring
+
+/-- **One normalized step of the iteration**: `step` divided by the radii and combined with
+(3.140) (`he`) through `normalize`; the change of slope is bounded by `κ` times the two normalized
+flatnesses. -/
+theorem step_normalized (hUo : IsOpen U) (hL : 0 ≤ L) (hν : euclideanNorm ν = 1)
+    (hcork : ∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U)
+    (hpath : ∀ x ∈ U, (2 * L + 2) * euclideanNorm x < δ →
+        (∀ s : ℝ, 0 < s → s ≤ (2 * L + 1) * euclideanNorm x → s • ν ∈ U) ∧
+        (∀ μ : ℝ, 0 ≤ μ → μ ≤ 1 → ((2 * L + 1) * euclideanNorm x) • ν + μ • x ∈ U) ∧
+        (∀ s : ℝ, 0 ≤ s → s ≤ (2 * L + 1) * euclideanNorm x → x + s • ν ∈ U))
+    {g u w : Vec d → ℝ} (hg : ContDiff ℝ 1 g)
+    {R S H C θ γ ρ σ k c₀ a₁ a₂ a₃ P B₁ κs κ : ℝ}
+    (hS : ∀ y ∈ closure (ball 0 R ∩ U), euclideanNorm (gradient g y) ≤ S)
+    (h0c : (0 : Vec d) ∈ closure (ball 0 R ∩ U))
+    (hθ0 : 0 < θ) (hθ8 : θ ≤ 1 / 8) (hρ : 0 < ρ) (hρδ : (2 * L + 2) * ρ ≤ δ)
+    (hρR : (2 * L + 2) * ρ < R) (h2ρR : 2 * ρ ≤ R) (h2ρ1 : 2 * ρ ≤ 1)
+    (hu : MemLp u 2 (volume.restrict (ball 0 R ∩ U)))
+    (hw : MemLp w 2 (volume.restrict (ball 0 ρ ∩ U)))
+    (hflat : ∀ q : Vec d,
+      ⨅ q : Vec d, scalarRms volume (ball 0 (θ * ρ) ∩ U) (fun x => w x - (g 0 + dot q x)) ≤
+        C * θ ^ 2 * scalarRms volume (ball 0 ρ ∩ U) (fun x => w x - (g 0 + dot q x)) +
+        C * θ ^ (-(d : ℝ) / 2) * ρ ^ γ *
+          (scalarRms volume (ball 0 ρ ∩ U) (fun x => w x - g x) + ρ * H))
+    (hC : 0 ≤ C) (hγ0 : 0 < γ) (hσ : 0 < σ) (hS0 : 0 ≤ S) (hH0 : 0 ≤ H)
+    (hc₀ : c₀ = (2 * (L + 2)) ^ d) (ha₂ : a₂ = Real.sqrt (2 ^ d * c₀))
+    (ha₁ : a₁ = Real.sqrt ((1 / θ) ^ d * c₀)) (ha₃ : a₃ = Real.sqrt ((2 / θ) ^ d * c₀))
+    (hP : P = C * θ ^ (-(d : ℝ) / 2)) (hB₁ : B₁ = a₁ + C * θ ^ 2 + P)
+    (hκs : κs = 1 / (8 * (L + 2)) * Real.sqrt ((1 / (8 * (L + 2))) ^ d))
+    (hκ : κ = (1 + 2 * a₃ / θ) / κs) (hcontr : 4 * C * θ * a₂ ≤ 1)
+    (he : scalarRms volume (ball 0 ρ ∩ U) (fun x => u x - w x) ≤
+      k * (scalarRms volume (ball 0 (2 * ρ) ∩ U) (fun x => u x - g 0) + 2 * ρ * S))
+    (q : Vec d) :
+    ∃ q' : Vec d,
+      scalarRms volume (ball 0 (θ * ρ) ∩ U) (fun x => u x - (g 0 + dot q' x)) / (θ * ρ) ≤
+        scalarRms volume (ball 0 (2 * ρ) ∩ U) (fun x => u x - (g 0 + dot q x)) / (2 * ρ) / 2 +
+        2 / θ * (B₁ * k + P * a₂ * (2 * ρ) ^ γ) *
+          (scalarRms volume (ball 0 (2 * ρ) ∩ U) (fun x => u x - g 0) / (2 * ρ)) +
+        2 / θ * (B₁ * k * S + P * (2 * ρ) ^ γ * ((4 * L + 3) * S + H) / 2) + σ / (θ * ρ) ∧
+      euclideanNorm (q' - q) ≤ κ *
+        (scalarRms volume (ball 0 (θ * ρ) ∩ U) (fun x => u x - (g 0 + dot q' x)) / (θ * ρ) +
+          scalarRms volume (ball 0 (2 * ρ) ∩ U) (fun x => u x - (g 0 + dot q x)) / (2 * ρ)) := by
+  obtain ⟨q', hq1, hq2⟩ := step hUo hL hν hcork hpath hg hS h0c hθ0 (by linarith) hρ hρδ hρR
+    h2ρR hu hw hflat hC hσ q
+  rw [← hc₀, ← ha₂, ← ha₁, ← hP] at hq1
+  rw [← hc₀, ← ha₃, ← hκs] at hq2
+  have hP0 : 0 ≤ P := by
+    have := Real.rpow_nonneg hθ0.le (-(d : ℝ) / 2)
+    rw [hP]
+    positivity
+  have ha₂0 : 0 ≤ a₂ := by rw [ha₂]; exact Real.sqrt_nonneg _
+  have ha₁0 : 0 ≤ a₁ := by rw [ha₁]; exact Real.sqrt_nonneg _
+  have ha₃0 : 0 ≤ a₃ := by rw [ha₃]; exact Real.sqrt_nonneg _
+  have hκs0 : 0 < κs := by
+    have : 0 < Real.sqrt ((1 / (8 * (L + 2))) ^ d) := Real.sqrt_pos.2 (by positivity)
+    rw [hκs]
+    positivity
+  refine ⟨q', ?_, ?_⟩
+  · exact normalize hq1 he hcontr hB₁.symm.le (Real.rpow_nonneg hρ.le _)
+      (Real.rpow_le_rpow hρ.le (by linarith) hγ0.le)
+      (Real.rpow_le_one (by linarith) h2ρ1 hγ0.le) hθ0 hρ hC hP0 ha₂0
+      (scalarRms_nonneg _ _) (scalarRms_nonneg _ _) (scalarRms_nonneg _ _) hS0 hH0 hL ha₁0
+  · set F := scalarRms volume (ball (0 : Vec d) (2 * ρ) ∩ U) (fun x => u x - (g 0 + dot q x))
+    set F' := scalarRms volume (ball (0 : Vec d) (θ * ρ) ∩ U) (fun x => u x - (g 0 + dot q' x))
+    have hF0 : 0 ≤ F := scalarRms_nonneg _ _
+    have hF'0 : 0 ≤ F' := scalarRms_nonneg _ _
+    have hpos : 0 < κs * (θ * ρ) := mul_pos hκs0 (mul_pos hθ0 hρ)
+    have key : F' + a₃ * F ≤ κs * (θ * ρ) * (κ * (F' / (θ * ρ) + F / (2 * ρ))) := by
+      have e : κs * (θ * ρ) * (κ * (F' / (θ * ρ) + F / (2 * ρ))) =
+          F' + F * θ / 2 + 2 * a₃ / θ * F' + a₃ * F := by
+        rw [hκ]
+        field_simp
+        ring
+      rw [e]
+      have : 0 ≤ 2 * a₃ / θ * F' := by positivity
+      have : 0 ≤ F * θ / 2 := by positivity
+      linarith
+    exact le_of_mul_le_mul_left (hq2.trans key) hpos
 
 end Step
 
@@ -883,6 +960,397 @@ theorem mul_sqrt_pow_le {d : ℕ} {x y c : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (
   mul_le_mul hxy (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ hx hxy d) hc)) (Real.sqrt_nonneg _) (hx.trans hxy)
 
+/-- **The sum of the approximation errors** `Σ_j K (ε/r_j)^α` over the radii `r_j = τ^j r_t ≥ λεX`
+(the choice of `λ`). -/
+theorem sum_kk_le {θ B₁ K ε α τ rt lam X μ η₀ η₁ : ℝ} {J : ℕ} (hθ0 : 0 < θ) (hB₁ : 0 < B₁)
+    (hK0 : 0 < K) (hε : 0 < ε) (hX : 1 ≤ X) (hα0 : 0 < α) (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hrt0 : 0 < rt) (hlam1 : 1 ≤ lam) (hμ : μ = τ ^ (-α)) (hμ1 : 1 < μ)
+    (hη₁ : η₁ = η₀ / 2 * (μ - 1) / (2 / θ * B₁ * K)) (hlam : lam ^ (-α) ≤ η₁)
+    (hJ : lam * ε * X ≤ τ ^ J * rt) :
+    2 / θ * B₁ * ∑ j ∈ Finset.range J, K * (ε / (τ ^ j * rt)) ^ α ≤ η₀ / 2 := by
+  have hlεX : 0 < lam * ε * X := by positivity
+  have h1 : ∀ j : ℕ, K * (ε / (τ ^ j * rt)) ^ α = K * ε ^ α * (τ ^ j * rt) ^ (-α) := fun j => by
+    rw [Real.div_rpow hε.le (by positivity), Real.rpow_neg (by positivity)]
+    ring
+  rw [Finset.sum_congr rfl fun j _ => h1 j, ← Finset.mul_sum]
+  have h2 := sum_rpow_neg_le hτ0 hτ1 hα0 hrt0 hlεX hJ
+  rw [← hμ] at h2
+  have h3 : ε ^ α * (lam * ε * X) ^ (-α) ≤ lam ^ (-α) := by
+    rw [show lam * ε * X = (lam * X) * ε by ring, Real.mul_rpow (by positivity) hε.le,
+      Real.rpow_neg hε.le (x := ε)]
+    have hεα : 0 < ε ^ α := Real.rpow_pos_of_pos hε α
+    have h4 : (lam * X) ^ (-α) ≤ lam ^ (-α) :=
+      Real.rpow_le_rpow_of_nonpos (by positivity) (le_mul_of_one_le_right (by linarith) hX)
+        (by linarith)
+    calc ε ^ α * ((lam * X) ^ (-α) * (ε ^ α)⁻¹) = (lam * X) ^ (-α) := by field_simp
+      _ ≤ _ := h4
+  have hμ0 : 0 < μ - 1 := by linarith
+  calc 2 / θ * B₁ * (K * ε ^ α * ∑ j ∈ Finset.range J, (τ ^ j * rt) ^ (-α))
+      ≤ 2 / θ * B₁ * (K * ε ^ α * ((lam * ε * X) ^ (-α) / (μ - 1))) := by
+        gcongr
+    _ = 2 / θ * B₁ * K * (ε ^ α * (lam * ε * X) ^ (-α)) / (μ - 1) := by ring
+    _ ≤ 2 / θ * B₁ * K * lam ^ (-α) / (μ - 1) := by gcongr
+    _ ≤ 2 / θ * B₁ * K * η₁ / (μ - 1) := by gcongr
+    _ = η₀ / 2 := by
+        rw [hη₁]
+        field_simp
+
+/-- **The sum of the inhomogeneous terms** of the recursion for `E₁`. -/
+theorem sum_bb_le {kk rr : ℕ → ℝ} {J : ℕ} {B Q₁ S H σ η₀ γ rt R ν₁ c_S c_H L : ℝ}
+    (hsk : B * ∑ j ∈ Finset.range J, kk j ≤ η₀ / 2) (hη₀1 : η₀ ≤ 1 / 4)
+    (hsg : ∑ j ∈ Finset.range J, rr j ^ γ ≤ rt ^ γ / (1 - ν₁)) (hν0 : 0 < 1 - ν₁)
+    (hc_S : c_S = Q₁ / (1 - ν₁) * ((4 * L + 3) / 2)) (hc_H : c_H = Q₁ / (1 - ν₁) / 2)
+    (hrtγ1 : rt ^ γ ≤ 1) (hrtγR : rt ^ γ ≤ R ^ γ) (hS0 : 0 ≤ S)
+    (hH0 : 0 ≤ H) (hσ : 0 ≤ σ) (hQ₁ : 0 ≤ Q₁) (hL : 0 ≤ L) :
+    ∑ j ∈ Finset.range J, (B * S * kk j + Q₁ * ((4 * L + 3) * S + H) / 2 * rr j ^ γ +
+      σ * (1 / 2) ^ (j + 1)) ≤ (1 + c_S) * S + c_H * (R ^ γ * H) + σ := by
+  have e : ∑ j ∈ Finset.range J, (B * S * kk j + Q₁ * ((4 * L + 3) * S + H) / 2 * rr j ^ γ +
+      σ * (1 / 2) ^ (j + 1)) = S * (B * ∑ j ∈ Finset.range J, kk j) +
+      Q₁ * ((4 * L + 3) * S + H) / 2 * ∑ j ∈ Finset.range J, rr j ^ γ +
+      σ * ∑ j ∈ Finset.range J, (1 / 2 : ℝ) ^ (j + 1) := by
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum,
+      Finset.mul_sum, Finset.mul_sum]
+    refine congrArg₂ _ (congrArg₂ _ (Finset.sum_congr rfl fun j _ => by ring) rfl) rfl
+  rw [e]
+  have h1 : S * (B * ∑ j ∈ Finset.range J, kk j) ≤ S :=
+    (mul_le_mul_of_nonneg_left hsk hS0).trans (mul_le_of_le_one_right hS0 (by linarith))
+  have hx : 0 ≤ Q₁ * ((4 * L + 3) * S + H) / 2 := by positivity
+  have hcS : 0 ≤ c_S := by rw [hc_S]; positivity
+  have hcH : 0 ≤ c_H := by rw [hc_H]; positivity
+  have h2 : Q₁ * ((4 * L + 3) * S + H) / 2 * ∑ j ∈ Finset.range J, rr j ^ γ ≤
+      c_S * S + c_H * (R ^ γ * H) := by
+    calc Q₁ * ((4 * L + 3) * S + H) / 2 * ∑ j ∈ Finset.range J, rr j ^ γ
+        ≤ Q₁ * ((4 * L + 3) * S + H) / 2 * (rt ^ γ / (1 - ν₁)) :=
+          mul_le_mul_of_nonneg_left hsg hx
+      _ = c_S * S * rt ^ γ + c_H * (rt ^ γ * H) := by
+          rw [hc_S, hc_H]
+          field_simp
+      _ ≤ c_S * S * 1 + c_H * (R ^ γ * H) := by gcongr
+      _ = c_S * S + c_H * (R ^ γ * H) := by ring
+  have h3 : σ * ∑ j ∈ Finset.range J, (1 / 2 : ℝ) ^ (j + 1) ≤ σ :=
+    (mul_le_mul_of_nonneg_left (sum_half_pow_le J) hσ).trans (by rw [mul_one])
+  linarith
+
+/-- `‖u - c‖_{L̲²(B_ρ ∩ U)} / ρ ≤ ‖u - c - q·x‖_{L̲²(B_ρ ∩ U)} / ρ + |q|`. -/
+theorem div_le_div_add_norm {U : Set (Vec d)} {u : Vec d → ℝ} {c ρ : ℝ} (hρ : 0 < ρ)
+    (hu : MemLp u 2 (volume.restrict (ball (0 : Vec d) ρ ∩ U))) (q : Vec d) :
+    scalarRms volume (ball (0 : Vec d) ρ ∩ U) (fun x => u x - c) / ρ ≤
+      scalarRms volume (ball (0 : Vec d) ρ ∩ U) (fun x => u x - (c + dot q x)) / ρ +
+        euclideanNorm q := by
+  have hm1 := msub hu ((memLp_affine_ball c q ρ).mono_measure
+    (Measure.restrict_mono inter_subset_left le_rfl))
+  have hm2 : MemLp (fun x => dot q x) 2 (volume.restrict (ball (0 : Vec d) ρ ∩ U)) :=
+    (memLp_dot_ball q ρ).mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
+  have h1 := scalarRms_add_le hm1 hm2
+  have e : (fun x => (u x - (c + dot q x)) + dot q x) = fun x => u x - c := by
+    funext x
+    ring
+  rw [e] at h1
+  have h2 : scalarRms volume (ball (0 : Vec d) ρ ∩ U) (fun x => dot q x) ≤
+      euclideanNorm q * ρ := by
+    refine scalarRms_le_of_forall_abs_le (volume_ball_inter_ne_top _)
+      (mul_nonneg (Real.sqrt_nonneg _) hρ.le) fun x hx => ?_
+    have hx' : euclideanNorm (x - 0) < ρ := hx.1
+    rw [sub_zero] at hx'
+    exact (abs_dot_le_euclideanNorm_mul_euclideanNorm _ _).trans
+      (mul_le_mul_of_nonneg_left hx'.le (Real.sqrt_nonneg _))
+  rw [div_add' _ _ _ hρ.ne', div_le_div_iff_of_pos_right hρ]
+  exact h1.trans (by linarith)
+
+/-- **The iteration of the proof of Lemma 3.32** (AKM 7741-7779) along the radii `τ^j r_t`, from
+the top radius `r_t` down to `r ≥ εX`: the recursion of `step_normalized`, the sums `sum_kk_le` and
+`sum_bb_le`, and `discrete_iteration`, with the comparison `hbot` at a radius `t ∈ [r, m r]`. -/
+theorem iteration {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d} {Λ α K C₂ θ τ B₁ P a₁ a₂ a₃ κs κ η₀ μ η₁
+    lam ν₁ η₂ ρs m c_S c_H Tbot Φ c₀ X ε R S H r rt : ℝ} {γ : ℝ≥0} {A : Mat d}
+    {g u : Vec d → ℝ} {N : ℝ → ℝ}
+    (hN : N = fun t => scalarRms volume (ball (0 : Vec d) t ∩ U) (fun x => u x - g 0))
+    (h29 : ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+      ∀ R : ℝ, 0 < R → ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+      ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+        H1 (ball 0 R ∩ U) u G →
+        HasWeakDivergence (ball 0 R ∩ U) (fun x => A.mulVec (G x)) (fun _ => 0) →
+        VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x)
+          (fun x => G x - gradient g x) →
+        ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 8 →
+          ENNReal.ofReal (⨅ q : Vec d,
+              scalarRms volume (ball 0 (θ * R) ∩ U) (fun x => u x - (g 0 + dot q x))) ≤
+            ENNReal.ofReal (C₂ * θ ^ 2 * ⨅ q : Vec d,
+              scalarRms volume (ball 0 R ∩ U) (fun x => u x - (g 0 + dot q x))) +
+            ENNReal.ofReal (C₂ * θ ^ (-(d : ℝ) / 2) * R ^ (γ : ℝ)) *
+              (ENNReal.ofReal (scalarRms volume (ball 0 R ∩ U) (fun x => u x - g x)) +
+                ENNReal.ofReal R * holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g)))
+    (hC₂ : 0 ≤ C₂) (hsym : A.transpose = A) (hA : HomogenizedMatrixBounds A Λ)
+    (hUo : IsOpen U) (hL : 0 ≤ L) (hν : euclideanNorm ν = 1)
+    (hcork : ∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U)
+    (hpath : ∀ x ∈ U, (2 * L + 2) * euclideanNorm x < δ →
+        (∀ s : ℝ, 0 < s → s ≤ (2 * L + 1) * euclideanNorm x → s • ν ∈ U) ∧
+        (∀ μ : ℝ, 0 ≤ μ → μ ≤ 1 → ((2 * L + 1) * euclideanNorm x) • ν + μ • x ∈ U) ∧
+        (∀ s : ℝ, 0 ≤ s → s ≤ (2 * L + 1) * euclideanNorm x → x + s • ν ∈ U))
+    (hg : ContDiff ℝ 1 g)
+    (hS' : ∀ y ∈ closure (ball (0 : Vec d) R ∩ U), euclideanNorm (gradient g y) ≤ S)
+    (h0c : (0 : Vec d) ∈ closure (ball (0 : Vec d) R ∩ U))
+    (hu : MemLp u 2 (volume.restrict (ball 0 R ∩ U)))
+    (huV : ∀ t, t ≤ R → MemLp u 2 (volume.restrict (ball (0 : Vec d) t ∩ U)))
+    (hyp : ∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
+        H1 (ball 0 (r / 2) ∩ U) w W ∧
+        HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+        VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
+          (fun x => W x - gradient g x) ∧
+        scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x) ≤
+          K * (ε / r) ^ α * (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) + r * S))
+    (hH : holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) ≤ ENNReal.ofReal H)
+    (hS0 : 0 ≤ S) (hH0 : 0 ≤ H) (hγ0 : 0 < γ)
+    (hX : 1 ≤ X) (hε : 0 < ε) (hεX : 0 < ε * X) (hr0 : 0 < r) (hr1 : ε * X ≤ r)
+    (hrrt : r < rt) (hK0 : 0 < K) (hα0 : 0 < α)
+    (hθ0 : 0 < θ) (hθ8 : θ ≤ 1 / 8) (hτ : τ = θ / 2) (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hc₀ : c₀ = (2 * (L + 2)) ^ d) (ha₂ : a₂ = Real.sqrt (2 ^ d * c₀))
+    (ha₁ : a₁ = Real.sqrt ((1 / θ) ^ d * c₀)) (ha₃ : a₃ = Real.sqrt ((2 / θ) ^ d * c₀))
+    (hP : P = C₂ * θ ^ (-(d : ℝ) / 2)) (hP0 : 0 ≤ P) (hB₁ : B₁ = a₁ + C₂ * θ ^ 2 + P)
+    (hB₁0 : 0 < B₁) (ha₂0 : 0 ≤ a₂)
+    (hκs : κs = 1 / (8 * (L + 2)) * Real.sqrt ((1 / (8 * (L + 2))) ^ d))
+    (hκ : κ = (1 + 2 * a₃ / θ) / κs) (hκ0 : 0 ≤ κ) (hcontr : 4 * C₂ * θ * a₂ ≤ 1)
+    (hη₀ : η₀ = 1 / (4 * (1 + 2 * κ))) (hη₀1 : η₀ ≤ 1 / 4)
+    (hμ : μ = τ ^ (-α)) (hμ1 : 1 < μ) (hη₁ : η₁ = η₀ / 2 * (μ - 1) / (2 / θ * B₁ * K))
+    (hlam : lam ^ (-α) ≤ η₁) (hlam1 : 1 ≤ lam)
+    (hν₁ : ν₁ = τ ^ (γ : ℝ)) (hν0 : 0 < 1 - ν₁)
+    (hη₂ : η₂ = η₀ / 2 * (1 - ν₁) / (2 / θ * P * a₂ + 1)) (hρsγ : ρs ^ (γ : ℝ) ≤ η₂)
+    (hρsδ : ρs ≤ δ / (2 * L + 2)) (hm : m = lam / τ)
+    (hc_S : c_S = 2 / θ * P / (1 - ν₁) * ((4 * L + 3) / 2))
+    (hc_H : c_H = 2 / θ * P / (1 - ν₁) / 2) (hΦ : Φ = 2 * (1 + 2 * κ)) (hTbot1 : 1 ≤ Tbot)
+    (hrt0 : 0 < rt) (hrtρs : rt ≤ ρs) (hrtR4 : rt ≤ R / (2 * L + 4)) (hrtR : rt ≤ R)
+    (hrt1 : rt ≤ 1) (hlarge : lam * ε * X ≤ rt)
+    (hbot : ∀ t, r ≤ t → t ≤ m * r → t ≤ rt → N r / r ≤ Tbot * (N t / t)) :
+    N r / r ≤ Tbot * (Φ * (2 * (N rt / rt) +
+      2 * ((1 + c_S) * S + c_H * (R ^ (γ : ℝ) * H)))) := by
+  subst hN
+  set γr : ℝ := (γ : ℝ) with hγr
+  have hγr0 : 0 < γr := by exact_mod_cast hγ0
+  set N : ℝ → ℝ := fun t => scalarRms volume (ball (0 : Vec d) t ∩ U) (fun x => u x - g 0)
+    with hN
+  have hN0 : ∀ t, 0 ≤ N t := fun t => scalarRms_nonneg _ _
+  have hη₀0 : 0 < η₀ := by rw [hη₀]; positivity
+  have hΦ2 : 2 ≤ Φ := by rw [hΦ]; linarith
+  have hTbotp : 0 < Tbot := by linarith
+  have hR : 0 < R := lt_of_lt_of_le hrt0 hrtR
+  have hR4 : R / (2 * L + 4) ≤ R / 4 :=
+    div_le_div_of_nonneg_left hR.le (by norm_num) (by linarith)
+  -- the iteration along the radii `τ^j rt`
+  set rr : ℕ → ℝ := fun j => τ ^ j * rt with hrr
+  have hrr0 : ∀ j, 0 < rr j := fun j => by simp only [hrr]; positivity
+  have hrr_succ' : ∀ j, rr (j + 1) = τ * rr j := fun j => by simp only [hrr]; rw [pow_succ]; ring
+  have hrr_le : ∀ j, rr j ≤ rt := fun j => by
+    simp only [hrr]
+    have : τ ^ j ≤ 1 := pow_le_one₀ hτ0.le hτ1.le
+    exact mul_le_of_le_one_left hrt0.le this
+  have hrr_anti : ∀ i j, i ≤ j → rr j ≤ rr i := fun i j hij => by
+    simp only [hrr]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hτ0.le hτ1.le hij) hrt0.le
+  have hlεX : 0 < lam * ε * X := by positivity
+  have hex : ∀ t : ℝ, 0 < t → ∃ n, rr (n + 1) < t := by
+    intro t ht
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (div_pos ht hrt0) hτ1
+    refine ⟨n, lt_of_le_of_lt (hrr_anti n (n + 1) (Nat.le_succ n)) ?_⟩
+    simp only [hrr]
+    rwa [lt_div_iff₀ hrt0] at hn
+  classical
+  obtain ⟨J, hJ1, hJ2⟩ : ∃ J : ℕ, rr (J + 1) < lam * ε * X ∧ ∀ j ≤ J, lam * ε * X ≤ rr j := by
+    refine ⟨Nat.find (hex _ hlεX), Nat.find_spec (hex _ hlεX), fun j hj => ?_⟩
+    rcases j with _ | i
+    · simp only [hrr, pow_zero, one_mul]
+      exact hlarge
+    · exact not_lt.1 (Nat.find_min (hex _ hlεX) (show i < Nat.find (hex _ hlεX) by omega))
+  -- the radius `t ∈ {τ^j rt : j ≤ J}` with `r ≤ t ≤ m r`
+  obtain ⟨jr, hjrJ, hjr1, hjr2⟩ : ∃ j, j ≤ J ∧ r ≤ rr j ∧ rr j ≤ m * r := by
+    obtain ⟨j₀, hj₀1, hj₀2⟩ : ∃ j₀, rr (j₀ + 1) < r ∧ r ≤ rr j₀ := by
+      refine ⟨Nat.find (hex r hr0), Nat.find_spec (hex r hr0), ?_⟩
+      rcases hk : Nat.find (hex r hr0) with _ | i
+      · simp only [hrr, pow_zero, one_mul]
+        exact hrrt.le
+      · exact not_lt.1 (Nat.find_min (hex r hr0) (show i < Nat.find (hex r hr0) by omega))
+    have hmτ : ∀ j, rr (j + 1) < lam * r → rr j ≤ m * r := fun j hj => by
+      rw [hrr_succ'] at hj
+      rw [hm, div_mul_eq_mul_div, le_div_iff₀ hτ0]
+      linarith
+    rcases le_or_gt j₀ J with hj | hj
+    · refine ⟨j₀, hj, hj₀2, hmτ j₀ ?_⟩
+      have : r ≤ lam * r := le_mul_of_one_le_left hr0.le hlam1
+      linarith
+    · refine ⟨J, le_rfl, hj₀2.trans (hrr_anti J j₀ hj.le), hmτ J ?_⟩
+      have : lam * ε * X ≤ lam * r := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_left hr1 (by linarith)
+      linarith
+  -- the quantities of the iteration
+  set Fq : ℕ → Vec d → ℝ := fun j q =>
+    scalarRms volume (ball (0 : Vec d) (rr j) ∩ U) (fun x => u x - (g 0 + dot q x)) / rr j
+    with hFq
+  set Dj : ℕ → ℝ := fun j => N (rr j) / rr j with hDj
+  set kk : ℕ → ℝ := fun j => K * (ε / rr j) ^ α with hkk
+  have hkk0 : ∀ j, 0 ≤ kk j := fun j => by
+    have := Real.rpow_nonneg (div_nonneg hε.le (hrr0 j).le) α
+    simp only [hkk]
+    exact mul_nonneg (by linarith) this
+  set aa : ℕ → ℝ := fun j => 2 / θ * B₁ * kk j + 2 / θ * P * a₂ * rr j ^ γr with haa
+  -- the sums of `kk` and of `rr^γ`
+  have hsk : 2 / θ * B₁ * ∑ j ∈ Finset.range J, kk j ≤ η₀ / 2 :=
+    sum_kk_le hθ0 hB₁0 hK0 hε hX hα0 hτ0 hτ1 hrt0 hlam1 hμ hμ1 hη₁ hlam (hJ2 J le_rfl)
+  have hsg : ∑ j ∈ Finset.range J, rr j ^ γr ≤ rt ^ γr / (1 - ν₁) := by
+    have := sum_rpow_le_geom hτ0 hτ1 hrt0.le hγr0 J
+    rwa [← hν₁] at this
+  have hrtγ : rt ^ γr ≤ η₂ := (Real.rpow_le_rpow hrt0.le hrtρs hγr0.le).trans hρsγ
+  have hrtγ1 : rt ^ γr ≤ 1 := Real.rpow_le_one hrt0.le hrt1 hγr0.le
+  have hrtγR : rt ^ γr ≤ R ^ γr := Real.rpow_le_rpow hrt0.le hrtR hγr0.le
+  have hAsum : ∑ j ∈ Finset.range J, aa j ≤ η₀ := by
+    have e : ∑ j ∈ Finset.range J, aa j = 2 / θ * B₁ * ∑ j ∈ Finset.range J, kk j +
+        2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γr := by
+      simp only [haa]
+      rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+    rw [e]
+    have h1 : 2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γr ≤ η₀ / 2 := by
+      have hx : 0 ≤ 2 / θ * P * a₂ := by positivity
+      calc 2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γr
+          ≤ 2 / θ * P * a₂ * (rt ^ γr / (1 - ν₁)) := mul_le_mul_of_nonneg_left hsg hx
+        _ ≤ 2 / θ * P * a₂ * (η₂ / (1 - ν₁)) := by gcongr
+        _ = η₀ / 2 * (2 / θ * P * a₂ / (2 / θ * P * a₂ + 1)) := by
+            rw [hη₂]
+            field_simp
+        _ ≤ η₀ / 2 * 1 := by
+            gcongr
+            rw [div_le_one (by positivity)]
+            linarith
+        _ = η₀ / 2 := mul_one _
+    linarith
+  have hsmall : 2 * (1 + 2 * κ) * η₀ ≤ 1 / 2 := by
+    have h1 : 0 < 4 * (1 + 2 * κ) := by linarith
+    have e : 2 * (1 + 2 * κ) * η₀ = 1 / 2 := by
+      rw [hη₀, mul_one_div, div_eq_iff h1.ne']
+      ring
+    exact e.le
+  have hiter : ∀ σ : ℝ, 0 < σ → N r / r ≤ Tbot * (Φ * (2 * (N rt / rt) +
+      2 * ((1 + c_S) * S + c_H * (R ^ γr * H) + σ))) := by
+    intro σ hσ
+    set bb : ℕ → ℝ := fun j => 2 / θ * B₁ * S * kk j +
+      2 / θ * P * ((4 * L + 3) * S + H) / 2 * rr j ^ γr + σ * (1 / 2) ^ (j + 1) with hbb
+    have hbb0 : ∀ j, 0 ≤ bb j := fun j => by
+      have := hkk0 j
+      have := Real.rpow_nonneg (hrr0 j).le γr
+      simp only [hbb]
+      positivity
+    have hB : ∑ j ∈ Finset.range J, bb j ≤ (1 + c_S) * S + c_H * (R ^ γr * H) + σ :=
+      sum_bb_le hsk hη₀1 hsg hν0 hc_S hc_H hrtγ1 hrtγR hS0 hH0
+        hσ.le (by positivity) hL
+    -- one step
+    have hstep : ∀ (j : ℕ) (q : Vec d), ∃ q' : Vec d, j < J →
+        Fq (j + 1) q' ≤ Fq j q / 2 + aa j * Dj j + bb j ∧
+        euclideanNorm (q' - q) ≤ κ * (Fq (j + 1) q' + Fq j q) := by
+      intro j q
+      by_cases hj : j < J
+      swap
+      · exact ⟨q, fun h => absurd h hj⟩
+      have hrj0 : 0 < rr j := hrr0 j
+      have hrjX : X * ε ≤ rr j := by
+        have := hJ2 j hj.le
+        have h2 := mul_le_mul_of_nonneg_right hlam1 hεX.le
+        linarith
+      have hrjrt := hrr_le j
+      have hrjR : rr j ≤ R / 2 := by linarith
+      obtain ⟨w, W, hw1, hw2, hw3, hw4⟩ := hyp (rr j) hrjX hrjR
+      have hρ0 : 0 < rr j / 2 := by positivity
+      have h29' := h29 A hsym hA (rr j / 2) hρ0 g hg w W hw1 hw2 hw3 θ hθ0 hθ8
+      have hhold : holderSeminorm γr (ball 0 (rr j / 2) ∩ U) (gradient g) ≤ ENNReal.ofReal H :=
+        (holderSeminorm_mono (inter_subset_inter_left _
+          (ball_zero_subset_ball_zero (by linarith : rr j / 2 ≤ R))) _).trans hH
+      have hflat := fun q => flat_of_lemma_3_29 h29' hC₂ hθ0 hρ0.le hhold hH0 q
+      have hρδ : (2 * L + 2) * (rr j / 2) ≤ δ := by
+        have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * L + 2)).1 hρsδ
+        have h2 : (2 * L + 2) * (rr j / 2) ≤ (2 * L + 2) * ρs :=
+          mul_le_mul_of_nonneg_left (by linarith [hrr0 j]) (by linarith)
+        linarith
+      have hρR : (2 * L + 2) * (rr j / 2) < R := by
+        have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * L + 4)).1 hrtR4
+        have h2 : (2 * L + 2) * (rr j / 2) ≤ (2 * L + 2) * rt :=
+          mul_le_mul_of_nonneg_left (by linarith [hrr0 j]) (by linarith)
+        linarith
+      have hσj : 0 < σ * (1 / 2) ^ (j + 1) * rr (j + 1) := by
+        have := hrr0 (j + 1)
+        positivity
+      have e2 : 2 * (rr j / 2) = rr j := by ring
+      have he : scalarRms volume (ball 0 (rr j / 2) ∩ U) (fun x => u x - w x) ≤
+          kk j * (N (2 * (rr j / 2)) + 2 * (rr j / 2) * S) := by
+        rw [e2]
+        exact hw4
+      obtain ⟨q', hq1, hq2⟩ := step_normalized hUo hL hν hcork hpath hg hS' h0c hθ0 hθ8 hρ0
+        hρδ hρR (by linarith) (by linarith) hu hw1.1 hflat hC₂ hγr0 hσj hS0 hH0
+        hc₀ ha₂ ha₁ ha₃ hP hB₁ hκs hκ hcontr he q
+      have eθ : θ * (rr j / 2) = rr (j + 1) := by rw [hrr_succ', hτ]; ring
+      rw [e2, eθ] at hq1 hq2
+      have eσ : σ * (1 / 2) ^ (j + 1) * rr (j + 1) / rr (j + 1) = σ * (1 / 2) ^ (j + 1) :=
+        mul_div_cancel_right₀ _ (hrr0 (j + 1)).ne'
+      rw [eσ] at hq1
+      refine ⟨q', fun _ => ⟨?_, hq2⟩⟩
+      have e3 : Fq j q / 2 + aa j * Dj j + bb j =
+          scalarRms volume (ball 0 (rr j) ∩ U) (fun x => u x - (g 0 + dot q x)) / rr j / 2 +
+          2 / θ * (B₁ * kk j + P * a₂ * rr j ^ γr) * (N (rr j) / rr j) +
+          2 / θ * (B₁ * kk j * S + P * rr j ^ γr * ((4 * L + 3) * S + H) / 2) +
+          σ * (1 / 2) ^ (j + 1) := by
+        simp only [hFq, haa, hDj, hbb]
+        ring
+      rw [e3]
+      exact hq1
+    choose stp hstp using hstep
+    obtain ⟨qs, hqs0, hqss⟩ : ∃ qs : ℕ → Vec d, qs 0 = 0 ∧ ∀ j, qs (j + 1) = stp j (qs j) :=
+      ⟨fun j => Nat.rec (0 : Vec d) (fun j q => stp j q) j, rfl, fun j => rfl⟩
+    set G : ℕ → ℝ := fun j => Fq j (qs j) with hG
+    set Q : ℕ → ℝ := fun j => euclideanNorm (qs j) with hQ
+    have hG0 : ∀ j, 0 ≤ G j := fun j => div_nonneg (scalarRms_nonneg _ _) (hrr0 j).le
+    have hD0 : ∀ j, 0 ≤ Dj j := fun j => div_nonneg (hN0 _) (hrr0 j).le
+    have haa0 : ∀ j, 0 ≤ aa j := fun j => by
+      have := hkk0 j
+      have := Real.rpow_nonneg (hrr0 j).le γr
+      simp only [haa]
+      positivity
+    have hrecG : ∀ j < J, G (j + 1) ≤ G j / 2 + aa j * Dj j + bb j := fun j hj => by
+      have h := (hstp j (qs j) hj).1
+      rw [← hqss] at h
+      exact h
+    have hrecQ : ∀ j < J, Q (j + 1) ≤ Q j + κ * (G (j + 1) + G j) := fun j hj => by
+      have h := (hstp j (qs j) hj).2
+      rw [← hqss] at h
+      have htri := euclideanNorm_add_le (qs j) (qs (j + 1) - qs j)
+      rw [add_sub_cancel] at htri
+      simp only [hQ, hG]
+      linarith
+    have hDQ : ∀ j ≤ J, Dj j ≤ G j + Q j := fun j _ =>
+      div_le_div_add_norm (hrr0 j) (huV (rr j) ((hrr_le j).trans hrtR)) (qs j)
+    have hQ0 : Q 0 = 0 := by
+      simp [hQ, hqs0, euclideanNorm, euclideanSq, dot]
+    have hit := discrete_iteration hκ0 hG0 hD0 haa0 hbb0 hrecG hrecQ hDQ hQ0 hAsum hB hsmall
+    have hG00 : G 0 = N rt / rt := by
+      simp only [hG, hFq, hqs0, hrr, pow_zero, one_mul, hN]
+      congr 2
+      funext x
+      simp [dot]
+    rw [hG00] at hit
+    have h1 := hbot (rr jr) hjr1 hjr2 (hrr_le jr)
+    have h2 := hit jr hjrJ
+    rw [← hΦ] at h2
+    calc N r / r ≤ Tbot * Dj jr := h1
+      _ ≤ Tbot * (Φ * (2 * (N rt / rt) + 2 * ((1 + c_S) * S + c_H * (R ^ γr * H) + σ))) :=
+          mul_le_mul_of_nonneg_left h2 (by linarith)
+  -- `σ → 0`
+  have hfin : N r / r ≤ Tbot * (Φ * (2 * (N rt / rt) +
+      2 * ((1 + c_S) * S + c_H * (R ^ γr * H)))) := by
+    refine le_of_forall_pos_le_add fun η hη => ?_
+    have hc : 0 < Tbot * Φ * 2 := by positivity
+    have := hiter (η / (Tbot * Φ * 2)) (div_pos hη hc)
+    have e : Tbot * (Φ * (2 * (N rt / rt) + 2 * ((1 + c_S) * S + c_H * (R ^ γr * H) +
+        η / (Tbot * Φ * 2)))) = Tbot * (Φ * (2 * (N rt / rt) +
+          2 * ((1 + c_S) * S + c_H * (R ^ γr * H)))) + η := by
+      field_simp
+      ring
+    linarith
+  exact hfin
+
 /-- **Lemma 3.32 for radii up to `R₀`, in real numbers** (the `g`-seminorms bounded by `S` and `H`).
 There is `C`, depending on `α, K, U, d, Λ` (through Lemma 3.29) and `R₀`, such that (3.137)-(3.138)
 for every `r ∈ [Xε, R/2]`, `R ≤ R₀`, give
@@ -898,9 +1366,9 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
     holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) ≤ ENNReal.ofReal H →
     ∀ u : Vec d → ℝ, MemLp u 2 (volume.restrict (ball 0 R ∩ U)) →
     (∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
-        H1 (ball 0 r ∩ U) w W ∧
-        HasWeakDivergence (ball 0 r ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
-        VanishesOnFrontierWithin (ball 0 r) U (fun x => w x - g x)
+        H1 (ball 0 (r / 2) ∩ U) w W ∧
+        HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+        VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
           (fun x => W x - gradient g x) ∧
         scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x) ≤
           K * (ε / r) ^ α * (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) + r * S)) →
@@ -1141,325 +1609,10 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
     have : 0 ≤ Cf * S := by positivity
     have : 0 ≤ Cf * (R ^ γr * H) := by positivity
     linarith
-  -- the iteration along the radii `τ^j rt`
-  set rr : ℕ → ℝ := fun j => τ ^ j * rt with hrr
-  have hrr0 : ∀ j, 0 < rr j := fun j => by simp only [hrr]; positivity
-  have hrr_succ' : ∀ j, rr (j + 1) = τ * rr j := fun j => by simp only [hrr]; rw [pow_succ]; ring
-  have hrr_le : ∀ j, rr j ≤ rt := fun j => by
-    simp only [hrr]
-    have : τ ^ j ≤ 1 := pow_le_one₀ hτ0.le hτ1.le
-    exact mul_le_of_le_one_left hrt0.le this
-  have hrr_anti : ∀ i j, i ≤ j → rr j ≤ rr i := fun i j hij => by
-    simp only [hrr]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hτ0.le hτ1.le hij) hrt0.le
-  have hlεX : 0 < lam * ε * X := by positivity
-  have hex : ∀ t : ℝ, 0 < t → ∃ n, rr (n + 1) < t := by
-    intro t ht
-    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (div_pos ht hrt0) hτ1
-    refine ⟨n, lt_of_le_of_lt (hrr_anti n (n + 1) (Nat.le_succ n)) ?_⟩
-    simp only [hrr]
-    rwa [lt_div_iff₀ hrt0] at hn
-  classical
-  obtain ⟨J, hJ1, hJ2⟩ : ∃ J : ℕ, rr (J + 1) < lam * ε * X ∧ ∀ j ≤ J, lam * ε * X ≤ rr j := by
-    refine ⟨Nat.find (hex _ hlεX), Nat.find_spec (hex _ hlεX), fun j hj => ?_⟩
-    rcases j with _ | i
-    · simp only [hrr, pow_zero, one_mul]
-      exact hlarge
-    · exact not_lt.1 (Nat.find_min (hex _ hlεX) (show i < Nat.find (hex _ hlεX) by omega))
-  -- the radius `t ∈ {τ^j rt : j ≤ J}` with `r ≤ t ≤ m r`
-  obtain ⟨jr, hjrJ, hjr1, hjr2⟩ : ∃ j, j ≤ J ∧ r ≤ rr j ∧ rr j ≤ m * r := by
-    obtain ⟨j₀, hj₀1, hj₀2⟩ : ∃ j₀, rr (j₀ + 1) < r ∧ r ≤ rr j₀ := by
-      refine ⟨Nat.find (hex r hr0), Nat.find_spec (hex r hr0), ?_⟩
-      rcases hk : Nat.find (hex r hr0) with _ | i
-      · simp only [hrr, pow_zero, one_mul]
-        exact hrrt.le
-      · exact not_lt.1 (Nat.find_min (hex r hr0) (show i < Nat.find (hex r hr0) by omega))
-    have hmτ : ∀ j, rr (j + 1) < lam * r → rr j ≤ m * r := fun j hj => by
-      rw [hrr_succ'] at hj
-      rw [hm, div_mul_eq_mul_div, le_div_iff₀ hτ0]
-      linarith
-    rcases le_or_gt j₀ J with hj | hj
-    · refine ⟨j₀, hj, hj₀2, hmτ j₀ ?_⟩
-      have : r ≤ lam * r := le_mul_of_one_le_left hr0.le hlam1
-      linarith
-    · refine ⟨J, le_rfl, hj₀2.trans (hrr_anti J j₀ hj.le), hmτ J ?_⟩
-      have : lam * ε * X ≤ lam * r := by
-        rw [mul_assoc]
-        exact mul_le_mul_of_nonneg_left hr1 (by linarith)
-      linarith
-  -- the quantities of the iteration
-  set Fq : ℕ → Vec d → ℝ := fun j q =>
-    scalarRms volume (ball (0 : Vec d) (rr j) ∩ U) (fun x => u x - (g 0 + dot q x)) / rr j
-    with hFq
-  set Dj : ℕ → ℝ := fun j => N (rr j) / rr j with hDj
-  set kk : ℕ → ℝ := fun j => K * (ε / rr j) ^ α with hkk
-  have hkk0 : ∀ j, 0 ≤ kk j := fun j => by
-    have := Real.rpow_nonneg (div_nonneg hε.le (hrr0 j).le) α
-    simp only [hkk]
-    exact mul_nonneg (by linarith) this
-  set aa : ℕ → ℝ := fun j => 2 / θ * B₁ * kk j + 2 / θ * P * a₂ * rr j ^ γr with haa
-  -- the sums of `kk` and of `rr^γ`
-  have hsk : 2 / θ * B₁ * ∑ j ∈ Finset.range J, kk j ≤ η₀ / 2 := by
-    have h1 : ∀ j, kk j = K * ε ^ α * (τ ^ j * rt) ^ (-α) := fun j => by
-      simp only [hkk, hrr]
-      rw [Real.div_rpow hε.le (by positivity), Real.rpow_neg (by positivity)]
-      ring
-    rw [Finset.sum_congr rfl fun j _ => h1 j, ← Finset.mul_sum]
-    have h2 := sum_rpow_neg_le hτ0 hτ1 hα0 hrt0 hlεX (J := J) (by
-      have := hJ2 J le_rfl
-      simpa [hrr] using this)
-    rw [← hμ] at h2
-    have h3 : ε ^ α * (lam * ε * X) ^ (-α) ≤ lam ^ (-α) := by
-      rw [show lam * ε * X = (lam * X) * ε by ring, Real.mul_rpow (by positivity) hε.le,
-        Real.rpow_neg hε.le (x := ε)]
-      have hεα : 0 < ε ^ α := Real.rpow_pos_of_pos hε α
-      have h4 : (lam * X) ^ (-α) ≤ lam ^ (-α) :=
-        Real.rpow_le_rpow_of_nonpos (by positivity) (le_mul_of_one_le_right (by linarith) hX)
-          (by linarith)
-      calc ε ^ α * ((lam * X) ^ (-α) * (ε ^ α)⁻¹) = (lam * X) ^ (-α) := by field_simp
-        _ ≤ _ := h4
-    have hμ0 : 0 < μ - 1 := by linarith
-    calc 2 / θ * B₁ * (K * ε ^ α * ∑ j ∈ Finset.range J, (τ ^ j * rt) ^ (-α))
-        ≤ 2 / θ * B₁ * (K * ε ^ α * ((lam * ε * X) ^ (-α) / (μ - 1))) := by
-          gcongr
-      _ = 2 / θ * B₁ * K * (ε ^ α * (lam * ε * X) ^ (-α)) / (μ - 1) := by ring
-      _ ≤ 2 / θ * B₁ * K * lam ^ (-α) / (μ - 1) := by gcongr
-      _ ≤ 2 / θ * B₁ * K * η₁ / (μ - 1) := by gcongr
-      _ = η₀ / 2 := by
-          rw [hη₁]
-          field_simp
-  have hsg : ∑ j ∈ Finset.range J, rr j ^ γr ≤ rt ^ γr / (1 - ν₁) := by
-    have := sum_rpow_le_geom hτ0 hτ1 hrt0.le hγr0 J
-    rwa [← hν₁] at this
-  have hrtγ : rt ^ γr ≤ η₂ := (Real.rpow_le_rpow hrt0.le hrtρs hγr0.le).trans hρsγ
-  have hrtγ1 : rt ^ γr ≤ 1 := Real.rpow_le_one hrt0.le hrt1 hγr0.le
-  have hrtγR : rt ^ γr ≤ R ^ γr := Real.rpow_le_rpow hrt0.le hrtR hγr0.le
-  have hA : ∑ j ∈ Finset.range J, aa j ≤ η₀ := by
-    have e : ∑ j ∈ Finset.range J, aa j = 2 / θ * B₁ * ∑ j ∈ Finset.range J, kk j +
-        2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γr := by
-      simp only [haa]
-      rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
-    rw [e]
-    have h1 : 2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γr ≤ η₀ / 2 := by
-      have hx : 0 ≤ 2 / θ * P * a₂ := by positivity
-      calc 2 / θ * P * a₂ * ∑ j ∈ Finset.range J, rr j ^ γr
-          ≤ 2 / θ * P * a₂ * (rt ^ γr / (1 - ν₁)) := mul_le_mul_of_nonneg_left hsg hx
-        _ ≤ 2 / θ * P * a₂ * (η₂ / (1 - ν₁)) := by gcongr
-        _ = η₀ / 2 * (2 / θ * P * a₂ / (2 / θ * P * a₂ + 1)) := by
-            rw [hη₂]
-            field_simp
-        _ ≤ η₀ / 2 * 1 := by
-            gcongr
-            rw [div_le_one (by positivity)]
-            linarith
-        _ = η₀ / 2 := mul_one _
-    linarith
-  have hsmall : 2 * (1 + 2 * κ) * η₀ ≤ 1 / 2 := by
-    rw [hη₀]
-    field_simp
-    linarith
-  have hiter : ∀ σ : ℝ, 0 < σ → N r / r ≤ Tbot * (Φ * (2 * (N rt / rt) +
-      2 * ((1 + c_S) * S + c_H * (R ^ γr * H) + σ))) := by
-    intro σ hσ
-    set bb : ℕ → ℝ := fun j => 2 / θ * B₁ * S * kk j +
-      2 / θ * P * ((4 * L + 3) * S + H) / 2 * rr j ^ γr + σ * (1 / 2) ^ (j + 1) with hbb
-    have hbb0 : ∀ j, 0 ≤ bb j := fun j => by
-      have := hkk0 j
-      have := Real.rpow_nonneg (hrr0 j).le γr
-      simp only [hbb]
-      positivity
-    have hB : ∑ j ∈ Finset.range J, bb j ≤ (1 + c_S) * S + c_H * (R ^ γr * H) + σ := by
-      have e : ∑ j ∈ Finset.range J, bb j = S * (2 / θ * B₁ * ∑ j ∈ Finset.range J, kk j) +
-          2 / θ * P * ((4 * L + 3) * S + H) / 2 * ∑ j ∈ Finset.range J, rr j ^ γr +
-          σ * ∑ j ∈ Finset.range J, (1 / 2 : ℝ) ^ (j + 1) := by
-        simp only [hbb]
-        rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum,
-          Finset.mul_sum, Finset.mul_sum]
-        refine congrArg₂ _ (congrArg₂ _ (Finset.sum_congr rfl fun j _ => by ring) rfl) rfl
-      rw [e]
-      have h1 : S * (2 / θ * B₁ * ∑ j ∈ Finset.range J, kk j) ≤ S :=
-        (mul_le_mul_of_nonneg_left hsk hS0).trans (mul_le_of_le_one_right hS0 (by linarith))
-      have hx : 0 ≤ 2 / θ * P * ((4 * L + 3) * S + H) / 2 := by positivity
-      have h2 : 2 / θ * P * ((4 * L + 3) * S + H) / 2 * ∑ j ∈ Finset.range J, rr j ^ γr ≤
-          c_S * S + c_H * (R ^ γr * H) := by
-        calc 2 / θ * P * ((4 * L + 3) * S + H) / 2 * ∑ j ∈ Finset.range J, rr j ^ γr
-            ≤ 2 / θ * P * ((4 * L + 3) * S + H) / 2 * (rt ^ γr / (1 - ν₁)) :=
-              mul_le_mul_of_nonneg_left hsg hx
-          _ = c_S * S * rt ^ γr + c_H * (rt ^ γr * H) := by
-              rw [hc_S, hc_H]
-              field_simp
-              ring
-          _ ≤ c_S * S * 1 + c_H * (R ^ γr * H) := by gcongr
-          _ = c_S * S + c_H * (R ^ γr * H) := by ring
-      have h3 : σ * ∑ j ∈ Finset.range J, (1 / 2 : ℝ) ^ (j + 1) ≤ σ :=
-        (mul_le_mul_of_nonneg_left (sum_half_pow_le J) hσ.le).trans (by rw [mul_one])
-      linarith
-    -- one step
-    have hstep : ∀ (j : ℕ) (q : Vec d), ∃ q' : Vec d, j < J →
-        Fq (j + 1) q' ≤ Fq j q / 2 + aa j * Dj j + bb j ∧
-        euclideanNorm (q' - q) ≤ κ * (Fq (j + 1) q' + Fq j q) := by
-      intro j q
-      by_cases hj : j < J
-      swap
-      · exact ⟨q, fun h => absurd h hj⟩
-      have hrj0 : 0 < rr j := hrr0 j
-      have hrjX : X * ε ≤ rr j := by
-        have := hJ2 j hj.le
-        have h2 := mul_le_mul_of_nonneg_right hlam1 hεX.le
-        linarith
-      have hrjrt := hrr_le j
-      have hrjR : rr j ≤ R / 2 := by linarith
-      obtain ⟨w, W, hw1, hw2, hw3, hw4⟩ := hyp (rr j) hrjX hrjR
-      have hρ0 : 0 < rr j / 2 := by positivity
-      have hsub : ball (0 : Vec d) (rr j / 2) ⊆ ball 0 (rr j) :=
-        ball_zero_subset_ball_zero (by linarith)
-      have hw1' : H1 (ball 0 (rr j / 2) ∩ U) w W := hw1.mono (inter_subset_inter_left _ hsub)
-      have hw2' := hw2.mono' (inter_subset_inter_left _ hsub)
-      have hw3' : VanishesOnFrontierWithin (ball 0 (rr j / 2)) U (fun x => w x - g x)
-          (fun x => W x - gradient g x) := HasWeakGradient.mono hsub hw3
-      have h29' := h29 A hsym hA (rr j / 2) hρ0 g hg w W hw1' hw2' hw3' θ hθ0 hθ8
-      have hhold : holderSeminorm γr (ball 0 (rr j / 2) ∩ U) (gradient g) ≤ ENNReal.ofReal H :=
-        (holderSeminorm_mono (inter_subset_inter_left _
-          (ball_zero_subset_ball_zero (by linarith : rr j / 2 ≤ R))) _).trans hH
-      have hflat := fun q => flat_of_lemma_3_29 h29' hC₂ hθ0 hρ0.le hhold hH0 q
-      have hρδ : (2 * L + 2) * (rr j / 2) ≤ δ := by
-        have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * L + 2)).1 hρsδ
-        have h2 : (2 * L + 2) * (rr j / 2) ≤ (2 * L + 2) * ρs :=
-          mul_le_mul_of_nonneg_left (by linarith [hrr0 j]) (by linarith)
-        linarith
-      have hρR : (2 * L + 2) * (rr j / 2) < R := by
-        have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * L + 4)).1 hrtR4
-        have h2 : (2 * L + 2) * (rr j / 2) ≤ (2 * L + 2) * rt :=
-          mul_le_mul_of_nonneg_left (by linarith [hrr0 j]) (by linarith)
-        linarith
-      have hσj : 0 < σ * (1 / 2) ^ (j + 1) * rr (j + 1) := by
-        have := hrr0 (j + 1)
-        positivity
-      obtain ⟨q', hq1, hq2⟩ := step hUo hL hν hcork hpath hg hS' h0c hθ0 (by linarith) hρ0
-        hρδ hρR (by linarith) hu hw1'.1 hflat hC₂ (Real.rpow_nonneg hρ0.le _) hσj q
-      have e2 : 2 * (rr j / 2) = rr j := by ring
-      have eθ : θ * (rr j / 2) = rr (j + 1) := by rw [hrr_succ', hτ]; ring
-      rw [e2, eθ] at hq1 hq2
-      rw [← hc₀, ← ha₂, ← ha₁, ← hP] at hq1
-      rw [← hc₀, ← ha₃, ← hκs] at hq2
-      refine ⟨q', fun _ => ⟨?_, ?_⟩⟩
-      · have he : scalarRms volume (ball 0 (rr j / 2) ∩ U) (fun x => u x - w x) ≤
-            kk j * (N (rr j) + 2 * (rr j / 2) * S) := by
-          rw [e2]
-          exact hw4
-        have hn := normalize hq1 he hcontr hB₁.symm.le (Real.rpow_nonneg hρ0.le _)
-          (Real.rpow_le_rpow hρ0.le (by linarith) hγr0.le)
-          (Real.rpow_le_one hrj0.le (by linarith) hγr0.le) hθ0 hρ0 hC₂ hP0 ha₂0
-          (scalarRms_nonneg _ _) (scalarRms_nonneg _ _) (hN0 _) hS0 hH0 (hkk0 j) hL
-          ha₁0.le
-        rw [e2, eθ] at hn
-        have eσ : σ * (1 / 2) ^ (j + 1) * rr (j + 1) / rr (j + 1) = σ * (1 / 2) ^ (j + 1) := by
-          field_simp
-        rw [eσ] at hn
-        have e3 : Fq j q / 2 + aa j * Dj j + bb j =
-            scalarRms volume (ball 0 (rr j) ∩ U) (fun x => u x - (g 0 + dot q x)) / rr j / 2 +
-            2 / θ * (B₁ * kk j + P * a₂ * rr j ^ γr) * (N (rr j) / rr j) +
-            2 / θ * (B₁ * kk j * S + P * rr j ^ γr * ((4 * L + 3) * S + H) / 2) +
-            σ * (1 / 2) ^ (j + 1) := by
-          simp only [hFq, haa, hDj, hbb]
-          ring
-        rw [e3]
-        exact hn
-      · have hF0 := scalarRms_nonneg (ball (0 : Vec d) (rr j) ∩ U)
-          (fun x => u x - (g 0 + dot q x))
-        have hF'0 := scalarRms_nonneg (ball (0 : Vec d) (rr (j + 1)) ∩ U)
-          (fun x => u x - (g 0 + dot q' x))
-        set F := scalarRms volume (ball (0 : Vec d) (rr j) ∩ U) (fun x => u x - (g 0 + dot q x))
-        set F' := scalarRms volume (ball (0 : Vec d) (rr (j + 1)) ∩ U)
-          (fun x => u x - (g 0 + dot q' x))
-        have hr1 : rr (j + 1) = θ / 2 * rr j := by rw [hrr_succ', hτ]
-        have hpos : 0 < κs * rr (j + 1) := mul_pos hκs0 (hrr0 _)
-        have key : F' + a₃ * F ≤ κs * rr (j + 1) * (κ * (F' / rr (j + 1) + F / rr j)) := by
-          have e : κs * rr (j + 1) * (κ * (F' / rr (j + 1) + F / rr j)) =
-              F' + F * θ / 2 + 2 * a₃ / θ * F' + a₃ * F := by
-            rw [hκ, hr1]
-            field_simp
-            ring
-          rw [e]
-          have : 0 ≤ 2 * a₃ / θ * F' := by positivity
-          have : 0 ≤ F * θ / 2 := by positivity
-          linarith
-        have h1 := hq2.trans key
-        simp only [hFq]
-        exact le_of_mul_le_mul_left h1 hpos
-    choose stp hstp using hstep
-    obtain ⟨qs, hqs0, hqss⟩ : ∃ qs : ℕ → Vec d, qs 0 = 0 ∧ ∀ j, qs (j + 1) = stp j (qs j) :=
-      ⟨fun j => Nat.rec (0 : Vec d) (fun j q => stp j q) j, rfl, fun j => rfl⟩
-    set G : ℕ → ℝ := fun j => Fq j (qs j) with hG
-    set Q : ℕ → ℝ := fun j => euclideanNorm (qs j) with hQ
-    have hG0 : ∀ j, 0 ≤ G j := fun j => div_nonneg (scalarRms_nonneg _ _) (hrr0 j).le
-    have hD0 : ∀ j, 0 ≤ Dj j := fun j => div_nonneg (hN0 _) (hrr0 j).le
-    have haa0 : ∀ j, 0 ≤ aa j := fun j => by
-      have := hkk0 j
-      have := Real.rpow_nonneg (hrr0 j).le γr
-      simp only [haa]
-      positivity
-    have hrecG : ∀ j < J, G (j + 1) ≤ G j / 2 + aa j * Dj j + bb j := fun j hj => by
-      have h := (hstp j (qs j) hj).1
-      rw [← hqss] at h
-      exact h
-    have hrecQ : ∀ j < J, Q (j + 1) ≤ Q j + κ * (G (j + 1) + G j) := fun j hj => by
-      have h := (hstp j (qs j) hj).2
-      rw [← hqss] at h
-      have htri := euclideanNorm_add_le (qs j) (qs (j + 1) - qs j)
-      rw [add_sub_cancel] at htri
-      simp only [hQ, hG]
-      linarith
-    have hDQ : ∀ j ≤ J, Dj j ≤ G j + Q j := by
-      intro j _
-      have hrj0 := hrr0 j
-      have hm1 := (huV (rr j) ((hrr_le j).trans hrtR)).sub
-        ((memLp_affine_ball (g 0) (qs j) (rr j)).mono_measure
-          (Measure.restrict_mono inter_subset_left le_rfl))
-      have hm2 : MemLp (fun x => dot (qs j) x) 2 (volume.restrict (ball (0 : Vec d) (rr j) ∩ U)) :=
-        (memLp_dot_ball (qs j) (rr j)).mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
-      have h1 := scalarRms_add_le hm1 hm2
-      have e : (fun x => (u x - (g 0 + dot (qs j) x)) + dot (qs j) x) = fun x => u x - g 0 := by
-        funext x
-        ring
-      rw [e] at h1
-      have h2 : scalarRms volume (ball (0 : Vec d) (rr j) ∩ U) (fun x => dot (qs j) x) ≤
-          euclideanNorm (qs j) * rr j := by
-        refine scalarRms_le_of_forall_abs_le (volume_ball_inter_ne_top _) (by positivity)
-          fun x hx => ?_
-        have hx' : euclideanNorm (x - 0) < rr j := hx.1
-        rw [sub_zero] at hx'
-        exact (abs_dot_le_euclideanNorm_mul_euclideanNorm _ _).trans
-          (mul_le_mul_of_nonneg_left hx'.le (Real.sqrt_nonneg _))
-      simp only [hDj, hG, hFq, hQ]
-      rw [div_add' _ _ _ hrj0.ne', div_le_div_iff_of_pos_right hrj0]
-      exact h1.trans (by linarith)
-    have hQ0 : Q 0 = 0 := by
-      simp [hQ, hqs0, euclideanNorm, euclideanSq, dot]
-    have hit := discrete_iteration hκ0 hG0 hD0 haa0 hbb0 hrecG hrecQ hDQ hQ0 hA hB hsmall
-    have hG00 : G 0 = N rt / rt := by
-      simp only [hG, hFq, hqs0, hDj, hrr, pow_zero, one_mul, hN]
-      congr 2
-      funext x
-      simp [dot]
-    rw [hG00] at hit
-    have h1 := hbot (rr jr) hjr1 hjr2 (hrr_le jr)
-    have h2 := hit jr hjrJ
-    calc N r / r ≤ Tbot * Dj jr := h1
-      _ ≤ Tbot * (Φ * (2 * (N rt / rt) + 2 * ((1 + c_S) * S + c_H * (R ^ γr * H) + σ))) :=
-          mul_le_mul_of_nonneg_left h2 (by linarith)
-  -- `σ → 0`
-  have hfin : N r / r ≤ Tbot * (Φ * (2 * (N rt / rt) +
-      2 * ((1 + c_S) * S + c_H * (R ^ γr * H)))) := by
-    refine le_of_forall_pos_le_add fun η hη => ?_
-    have hc : 0 < Tbot * Φ * 2 := by positivity
-    have := hiter (η / (Tbot * Φ * 2)) (div_pos hη hc)
-    have e : Tbot * (Φ * (2 * (N rt / rt) + 2 * ((1 + c_S) * S + c_H * (R ^ γr * H) +
-        η / (Tbot * Φ * 2)))) = Tbot * (Φ * (2 * (N rt / rt) +
-          2 * ((1 + c_S) * S + c_H * (R ^ γr * H)))) + η := by
-      field_simp
-      ring
-    linarith
+  have hfin := iteration (N := N) rfl (h29 := h29) hC₂ hsym hA hUo hL hν hcork hpath hg hS' h0c hu
+    huV hyp hH hS0 hH0 hγ0 hX hε hεX hr0 hr1 hrrt hK0 hα0 hθ0 hθ8 hτ hτ0 hτ1 hc₀ ha₂ ha₁ ha₃ hP
+    hP0 hB₁ hB₁0 ha₂0 hκs hκ hκ0 hcontr hη₀ hη₀1 hμ hμ1 hη₁ hlam hlam1 hν₁ hν0 hη₂ hρsγ hρsδ hm
+    hc_S hc_H hΦ hTbot1 hrt0 hrtρs hrtR4 hrtR hrt1 hlarge hbot
   refine hgoal_of _ hfin ?_
   have h1 : Tbot * (Φ * (2 * (N rt / rt))) ≤ Tbot * Φ * 2 * Ttop * (1 / R * N R) := by
     have := mul_le_mul_of_nonneg_left hD₀ hTΦ
@@ -1486,41 +1639,42 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
   rw [e]
   linarith
 
-/-- **Lemma 3.32 for radii `R ≤ R₀`** ((3.137)-(3.139), the constant `C` depending also on `R₀`),
-from Lemma 3.29. This is the printed proof; the print's last step "From this (3.114) follows easily"
-covers the radii `R` up to a scale of `U` (question qa-272j for `R → ∞`).
-
-ROUTE DEVIATION (erratum E-3.29-gnorm, approved 2026-12-09T23:36Z): the seminorms of `∇g` in
-(3.139) are taken on `B_R ∩ U`, as in (3.114), not on `∂B_R ∩ U`. -/
-theorem lemma_3_32_le (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥0} {U : Set (Vec d)}
-    (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα0 : 0 < α) (hK : 1 ≤ K) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
-    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U)
-    (R₀ : ℝ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
-    ∀ X ε R : ℝ, 1 ≤ X → 0 < ε → 2 * ε * X ≤ R → R ≤ R₀ →
-    ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
-    ∀ u : Vec d → ℝ, MemLp u 2 (volume.restrict (ball 0 R ∩ U)) →
-    (∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
-        H1 (ball 0 r ∩ U) w W ∧
-        HasWeakDivergence (ball 0 r ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
-        VanishesOnFrontierWithin (ball 0 r) U (fun x => w x - g x)
+/-- **From the real form to the form (3.139)**: the `g`-seminorms in `ℝ≥0∞`; if they are finite,
+the real bound with `S = sup |∇g|` and `H = [∇g]_{C^{0,γ}}` gives (3.139) with `C + 1`. -/
+theorem ennreal_of_real {α K C X ε R : ℝ} {γ : ℝ≥0} {U : Set (Vec d)} {A : Mat d}
+    {g u : Vec d → ℝ} (hC : 0 ≤ C) (hK : 1 ≤ K) (hε : 0 < ε) (hX : 1 ≤ X) (hR : 0 < R)
+    (hg : ContDiff ℝ 1 g)
+    (hmain : ∀ S H : ℝ, 0 ≤ S → 0 ≤ H →
+      (∀ y ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g y) ≤ S) →
+      holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) ≤ ENNReal.ofReal H →
+      (∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
+        H1 (ball 0 (r / 2) ∩ U) w W ∧
+        HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+        VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
+          (fun x => W x - gradient g x) ∧
+        scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x) ≤
+          K * (ε / r) ^ α * (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) + r * S)) →
+      ∀ r : ℝ, ε * X ≤ r → r ≤ R →
+        1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) ≤
+          C * (1 / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) + C * S +
+            C * (R ^ (γ : ℝ) * H))
+    (hyp : ∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
+        H1 (ball 0 (r / 2) ∩ U) w W ∧
+        HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+        VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
           (fun x => W x - gradient g x) ∧
         ENNReal.ofReal (scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x)) ≤
           ENNReal.ofReal (K * (ε / r) ^ α) *
             (ENNReal.ofReal (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0)) +
               ENNReal.ofReal r *
                 ⨆ x ∈ ball (0 : Vec d) r ∩ frontier U,
-                  ENNReal.ofReal (euclideanNorm (gradient g x)))) →
-    ∀ r : ℝ, ε * X ≤ r → r ≤ R →
-      ENNReal.ofReal (1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0)) ≤
-        ENNReal.ofReal (C / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) +
-        ENNReal.ofReal (C * R ^ (γ : ℝ)) * holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) +
-        ENNReal.ofReal C *
-          ⨆ x ∈ ball (0 : Vec d) R ∩ U, ENNReal.ofReal (euclideanNorm (gradient g x)) := by
-  obtain ⟨C, hC, hmain⟩ := lemma_3_32_real h329 hd hΛ hα0 hK hγ0 hγ1 hU hUb h0 R₀
-  refine ⟨C + 1, by linarith, ?_⟩
-  intro A hsym hA X ε R hX hε hR2 hRR₀ g hg u hu hyp r hr1 hr2
-  have hR : 0 < R := by nlinarith
+                  ENNReal.ofReal (euclideanNorm (gradient g x))))
+    (r : ℝ) (hr1 : ε * X ≤ r) (hr2 : r ≤ R) :
+    ENNReal.ofReal (1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0)) ≤
+      ENNReal.ofReal ((C + 1) / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) +
+      ENNReal.ofReal ((C + 1) * R ^ (γ : ℝ)) * holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) +
+      ENNReal.ofReal (C + 1) *
+        ⨆ x ∈ ball (0 : Vec d) R ∩ U, ENNReal.ofReal (euclideanNorm (gradient g x)) := by
   have hC1 : 0 < C + 1 := by linarith
   have hRγ : 0 < R ^ (γ : ℝ) := Real.rpow_pos_of_pos hR _
   set Hs := holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) with hHs
@@ -1545,14 +1699,14 @@ theorem lemma_3_32_le (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥
         ENNReal.ofReal (euclideanNorm (gradient g x))) y hy)
   have hHb : Hs ≤ ENNReal.ofReal H := by rw [hH, ENNReal.ofReal_toReal hHt]
   have hyp' : ∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
-      H1 (ball 0 r ∩ U) w W ∧
-      HasWeakDivergence (ball 0 r ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
-      VanishesOnFrontierWithin (ball 0 r) U (fun x => w x - g x)
+      H1 (ball 0 (r / 2) ∩ U) w W ∧
+      HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+      VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
         (fun x => W x - gradient g x) ∧
       scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x) ≤
         K * (ε / r) ^ α * (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) + r * S) := by
     intro r' h1 h2
-    have hr' : 0 < r' := lt_of_lt_of_le (by positivity) h1
+    have hr' : 0 < r' := lt_of_lt_of_le (mul_pos (by linarith) hε) h1
     obtain ⟨w, W, ha, hb, hc, he⟩ := hyp r' h1 h2
     refine ⟨w, W, ha, hb, hc, ?_⟩
     have hsup : (⨆ x ∈ ball (0 : Vec d) r' ∩ frontier U,
@@ -1574,8 +1728,7 @@ theorem lemma_3_32_le (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥
     rw [← ENNReal.ofReal_mul hr'.le, ← ENNReal.ofReal_add hN (by positivity),
       ← ENNReal.ofReal_mul hk] at h3
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h3
-  have hmain' := hmain A hsym hA X ε R hX hε hR2 hRR₀ g hg S H ENNReal.toReal_nonneg
-    ENNReal.toReal_nonneg hSb hHb u hu hyp' r hr1 hr2
+  have hmain' := hmain S H ENNReal.toReal_nonneg ENNReal.toReal_nonneg hSb hHb hyp' r hr1 hr2
   have hNR := scalarRms_nonneg (ball (0 : Vec d) R ∩ U) (fun x => u x - g 0)
   have hS0 : 0 ≤ S := ENNReal.toReal_nonneg
   have hH0 : 0 ≤ H := ENNReal.toReal_nonneg
@@ -1593,6 +1746,45 @@ theorem lemma_3_32_le (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥
     positivity
   have h2 : 0 ≤ R ^ (γ : ℝ) * H := by positivity
   nlinarith
+
+/-- **Lemma 3.32 for radii `R ≤ R₀`** ((3.137)-(3.139), the constant `C` depending also on `R₀`),
+from Lemma 3.29. This is the printed proof; the print's last step "From this (3.114) follows easily"
+covers the radii `R` up to a scale of `U` (question qa-272j for `R → ∞`).
+
+ROUTE DEVIATION (erratum E-3.29-gnorm, approved 2026-12-09T23:36Z): the seminorms of `∇g` in
+(3.139) are taken on `B_R ∩ U`, as in (3.114), not on `∂B_R ∩ U`. -/
+theorem lemma_3_32_le (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥0} {U : Set (Vec d)}
+    (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα0 : 0 < α) (hK : 1 ≤ K) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
+    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U)
+    (R₀ : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+    ∀ X ε R : ℝ, 1 ≤ X → 0 < ε → 2 * ε * X ≤ R → R ≤ R₀ →
+    ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+    ∀ u : Vec d → ℝ, MemLp u 2 (volume.restrict (ball 0 R ∩ U)) →
+    (∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
+        H1 (ball 0 (r / 2) ∩ U) w W ∧
+        HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+        VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
+          (fun x => W x - gradient g x) ∧
+        ENNReal.ofReal (scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x)) ≤
+          ENNReal.ofReal (K * (ε / r) ^ α) *
+            (ENNReal.ofReal (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0)) +
+              ENNReal.ofReal r *
+                ⨆ x ∈ ball (0 : Vec d) r ∩ frontier U,
+                  ENNReal.ofReal (euclideanNorm (gradient g x)))) →
+    ∀ r : ℝ, ε * X ≤ r → r ≤ R →
+      ENNReal.ofReal (1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0)) ≤
+        ENNReal.ofReal (C / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) +
+        ENNReal.ofReal (C * R ^ (γ : ℝ)) * holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) +
+        ENNReal.ofReal C *
+          ⨆ x ∈ ball (0 : Vec d) R ∩ U, ENNReal.ofReal (euclideanNorm (gradient g x)) := by
+  obtain ⟨C, hC, hmain⟩ := lemma_3_32_real h329 hd hΛ hα0 hK hγ0 hγ1 hU hUb h0 R₀
+  refine ⟨C + 1, by linarith, ?_⟩
+  intro A hsym hA X ε R hX hε hR2 hRR₀ g hg u hu hyp r hr1 hr2
+  have hR : 0 < R := by nlinarith
+  exact ennreal_of_real hC hK hε hX hR hg
+    (fun S H hS0 hH0 hSb hHb hyp' => hmain A hsym hA X ε R hX hε hR2 hRR₀ g hg S H hS0 hH0 hSb
+      hHb u hu hyp') hyp r hr1 hr2
 
 end Main
 
