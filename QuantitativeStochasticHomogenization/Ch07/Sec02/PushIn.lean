@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.MollifiedDefining
 # The push-in of the boundary in an annulus
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 7.15, the choice of the `C^{1,γ}` domain `Ũ` (AKM.txt 18117–18124). Filled gap
-(AKM.txt 18117–18124), step 2.3 of the construction of `Ũ`. In the annulus
+proof of Lemma 7.15, the choice of the `C^{1,γ}` domain `Ũ` (AKM.txt 18109–18113). Filled gap
+(AKM.txt 18109–18113), step 2.3 of the construction of `Ũ`. In the annulus
 `25/32 ≤ |x| ≤ 13/16` the boundary is moved from `∂U = {ρ = 0}` to the smooth level set
 `{ρ_ε = -s}`:
 

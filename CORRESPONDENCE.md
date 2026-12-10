@@ -3231,40 +3231,56 @@ Statements approved by the coordinator after an independent review. Book lines a
   (the print: `r ∈ [εX, R/2]`, `R ≥ 2εX`; equivalent up to the constant by the boundary doubling); the Dirichlet condition
   `u = 0` on `V ∩ ∂U` as `VanishesOnFrontierWithin` (the zero extension has the zero extension of the gradient as weak
   gradient in `V`).
-- **Construction of `Ũ` (proof of Lemma 7.15), pieces.** Filled gap: the book selects `Ũ` without construction
-  (AKM 18109-18113). The route is plan qsh-7-15-utilde (ruling lc-coord, 8 Dec), with `Ũ` an open set with `C^{1,γ}`
-  boundary (Q1, see DEVIATIONS.md, "Lemma 7.15 and Theorem 7.7 (statements)"). These modules are pieces of that
-  construction. They do not prove Lemma 7.15 or `lemma715Domain_exists_statement`; rows U4 and the assembly U8 remain.
-  - U1, step 2.1 (`Ch07/Sec02/C1GammaChartCover.lean`): finitely many `C^{1,γ}` chart balls with one `L` and one `M` cover a
-    compact part of `∂U`, with the half balls and a smooth partition of unity (`exists_c1GammaChartBall`,
+- **Construction of `Ũ` (proof of Lemma 7.15), pieces.** Filled gap: the book selects `Ũ` without construction (AKM
+  18109-18113). The route is plan qsh-7-15-utilde (ruling lc-coord, 8 Dec), with `Ũ` an open set with `C^{1,γ}` boundary
+  (Q1, see DEVIATIONS.md, "Lemma 7.15 and Theorem 7.7 (statements)"). These modules are pieces of that construction.
+  They do not prove Lemma 7.15 or `lemma715Domain_exists_statement`; the concrete `H` of §2.5 and the existence lemma
+  remain.
+  - U1, step 2.1 (`Ch07/Sec02/C1GammaChartCover.lean`): finitely many `C^{1,γ}` chart balls with one `L` and one `M`
+    cover a compact part of `∂U`, with the half balls and a smooth partition of unity (`exists_c1GammaChartBall`,
     `exists_c1GammaChartBalls`, `exists_c1GammaChartCover`). Choices inside the fill: chart neighbourhoods are Euclidean
-    balls; the bound on `Dg` comes from continuity on a small ball; `B̄_1` is generalised to any compact `B`. Route audit
-    ra90: PASS.
+    balls; the bound on `Dg` comes from continuity on a small ball; `B̄_1` is generalised to any compact `B`. Route
+    audit ra90: PASS.
   - U2, step 2.2 (`Ch07/Sec02/DefiningFunction.lean`): the defining function `ρ = ∑_j ζ_j ρ_j − ζ₀` from the charts and
-    the partition of unity (`DefiningData.rho`); (a) `C^{1,γ}` near every point and `C¹`; (b) the signs on `U ∩ O`,
-    `O \ Ū` and `∂U`; (c) `|∇ρ| ≥ 1` on `∂U ∩ O`, with the chart independence of the normal direction
+    the partition of unity (`DefiningData.rho`); (a) `C^{1,γ}` near every point and `C¹`; (b) the signs on `U ∩ O`, `O \
+    Ū` and `∂U`; (c) `|∇ρ| ≥ 1` on `∂U ∩ O`, with the chart independence of the normal direction
     (`exists_pos_smul_of_neg_imp`); (d) the collar `V` with `|∇ρ| > 1/2` and `δ₁` by compactness (`exists_collar`).
-    Form: the collar is an open `V`, not the thickening `K₀`; `δ₁ ≤ 1/136` is imposed downstream. Route audit ra93: PASS.
+    Form: the collar is an open `V`, not the thickening `K₀`; `δ₁ ≤ 1/136` is imposed downstream. Route audit ra93:
+    PASS.
   - U3, step 2.3 (`Ch07/Sec02/MollifiedDefining.lean`, `exists_mollified_rho`): a `C^∞` `ρ_ε` with `|ρ_ε − ρ| ≤ τ` and
     `|∇ρ_ε − ∇ρ| ≤ τ` on all of `ℝ^d` (mollification, `ContDiffBump.dist_normed_convolution_le`, the derivative of the
     convolution), and in every interval a level `s` with `|{ρ_ε = −s}| = 0` (`Measure.countable_meas_level_set_pos`).
     The plan's extension of `ρ` by a cutoff is not needed: `ρ` is already global, `C¹` and compactly supported
-    (`hasCompactSupport_rho`). Form: the mollifier is a `ContDiffBump` of `Vec d` (sup-norm support). Route audit ra94: PASS.
+    (`hasCompactSupport_rho`). Form: the mollifier is a `ContDiffBump` of `Vec d` (sup-norm support). Route audit ra94:
+    PASS.
+  - U4, step 2.3 (`Ch07/Sec02/PushIn.lean`): the push-in map `G = ρ + χ(ρ_ε − ρ + s)`, which moves the boundary from `{ρ
+    = 0}` to the smooth level set `{ρ_ε = −s}` in the annulus `25/32 ≤ |x| ≤ 13/16`, with `|∇G| > 1/4` and the signs of
+    §2.3 (e)-(h). Form: the cutoff derivative bound `A ≥ |∇χ|` comes from compactness, so `τ ≤ min(δ₁/8, 1/(8(1 + 4A)))`
+    and `s ∈ (2τ, 3τ)` replace the plan's numbers, with the same three inequalities; the boundary piece is `{ρ_ε = −s}`
+    (equal to `{G = 0}` where `κ₂ ≤ |x|`); two auxiliary `Metric.ball` neighbourhoods (any open neighbourhood works).
+    Route audit ra101: PASS.
   - U5, step 2.4 (`Ch07/Sec02/TransversalSphere.lean`, `exists_transversal_sphere`):
     - a centre `c ∈ B_{1/64}` off the null images `Θ±(S)` of the normal maps;
     - the sphere `∂B_r(c)` is then nowhere tangent to `S`;
     - the angle bound `|n(p)·(p − c)| ≤ (1 − 2θ₀) r` on `S ∩ ∂B_r(c)` by compactness.
-    `S` and `n` are abstract (compact, null, `n` differentiable on `S`); the `η₀` neighbourhood is a thickening in the sup
-    metric. Route audit ra84: PASS.
-  - U6, step 2.5 (`Ch07/Sec02/SmoothMax.lean`): the smooth absolute value `|·| ∗ φ` and the smooth maximum `smax_η`, with
-    its gradient formula, the lower bound of (iii) and the sign facts of (i)-(iv). These are stated for two numbers or two
-    functions; the instantiation with `G`, `ψ` is part of U8. Route audit ra83: PASS.
+    `S` and `n` are abstract (compact, null, `n` differentiable on `S`); the `η₀` neighbourhood is a thickening in the
+    sup metric. Route audit ra84: PASS.
+  - U6, step 2.5 (`Ch07/Sec02/SmoothMax.lean`): the smooth absolute value `|·| ∗ φ` and the smooth maximum `smax_η`,
+    with its gradient formula, the lower bound of (iii) and the sign facts of (i)-(iv). These are stated for two numbers
+    or two functions; the instantiation with `G`, `ψ` is part of U8. Route audit ra83: PASS.
   - U7, step 2.5 (v) (`Ch07/Sec02/LevelSetC1Gamma.lean`): near a point with `∇H ≠ 0`, `{H < 0}` is a one-sided `C^{1,γ}`
     chart of Definition B.1 (implicit function theorem; the normalisation `Q = ±1` and a coordinate axis), and
     `isCkAlphaOpenSet_of_levelSets`. Route audit ra83: PASS.
-  - H0 (`Ch07/Sec02/HolderCalculus.lean`, namespace `QSH.HolderCalculus`): Hölder bounds for sums, products, compositions
-    and quotients, and `IsCkAlphaOn 1 γ` in terms of `fderiv`. This is a library module; no book step is involved. Route
-    audit ra86: PASS.
+  - U8, the assembly (`Ch07/Sec02/UtildeDomain.lean`): the components of a bounded open set with `C^{1,γ}` boundary are
+    finitely many `C^{1,γ}` domains at positive distance (`isCkAlphaDomain_component`, `finite_components`,
+    `exists_gap`), and `isUtildeDomain_of_level`: for `Ũ = {H < 0}`, the conclusions on `Ũ` follow from the properties
+    route §2.5 states for the smooth maximum `H`. Form: `IsC1GammaOpenSet` repeats the approved `IsCkAlphaOpenSet 1 γ`,
+    and `IsUtildeDomain` is stronger than `IsLemma715Domain`; a bridge to the approved predicates is still to be
+    written. The concrete `H` (§2.5 (i)-(iv) from U2-U7) and `lemma715Domain_exists_statement` remain. Route audit
+    ra104: PASS.
+  - H0 (`Ch07/Sec02/HolderCalculus.lean`, namespace `QSH.HolderCalculus`): Hölder bounds for sums, products,
+    compositions and quotients, and `IsCkAlphaOn 1 γ` in terms of `fderiv`. This is a library module; no book step is
+    involved. Route audit ra86: PASS.
 
 ## Section 7.3: Theorem 7.16, Proposition 7.17 and Lemma 7.18, statements (`Ch07/Sec03/Statements.lean`)
 
@@ -3698,6 +3714,23 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   norms on `backwardCylinder` (`Ioo` in time; a null set from `Ioc`); the slice bound of Lemma 8.2 for almost every `t`, as
   in `lemma_8_2`. Route audit ra96: PASS.
 
+- **(8.51) and (8.52), proof** (`Ch08/Sec05/Theorem815Slice.lean`, `theorem_8_15_first_second`, the first two conjuncts
+  of `theorem_8_15_statement`; plan tasks M4, M5).
+  - Small radii `r ∈ [X(x), √t/8]` (`green_slice_small`): the printed route, Theorem 8.7 with Remark 8.8 at the centre
+    `(t + δ, x)`, Lemma 8.2 at `r` and Lemma 8.1 at `2r` (at a general centre, M3).
+  - The slice at the exact time `t` (`green_slice_le_of_ae`, `Ch08/Sec05/ExactTimeSlice.lean`, M4): filled gap 8.5-c
+    (i), ruled NOT AN ERROR (FILL) in `plans/coord-check-qsh-section-8-5-s8.md`. Lemma 8.2 bounds almost every slice;
+    the bound at `t` follows by the lower semicontinuity of the `L²` norm under weak convergence, with `P` continuous in
+    time.
+  - Large radii `r ∈ [√t/8, √t]` (`green_slice_large`, `Ch08/Sec05/GreenSliceLargeRadius.lean`): ROUTE DEVIATION,
+    erratum 8.5-c (ii) (the display covers only `r ≤ ½√(t − s)`, AKM 20090-20111, while (8.51) claims `r ∈ [X(x), √t]`,
+    20015-20017). Replacement as ruled: cover `B_r(x)` by `(16d + 1)^d` balls `B_{√t/8}(x_i)` and apply Lemmas 8.2, 8.1
+    and (8.47) on each; deterministic, no scale. See DEVIATIONS.md.
+  - (8.52): by (E.3) and the uniqueness of weak gradients.
+  - Form: `α₁ > α` (plan E10) in place of `α' = ½(α + Λ⁻¹)`, the shift absorbed by `α(1 + ε)² ≤ α₁`; the (8.51) range is
+    split at `√t/8`. Route audit ra102: PASS. `ExactTimeSlice.lean` (M4) has no route audit of its own; ra102 checked
+    its use as the ruled fill.
+
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
 `remark_8_14 : remark_8_14_statement`, by the printed argument (AKM 19934-20010). Book lines are those of the text
@@ -3802,6 +3835,24 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - `MemLp 2` of `F` and `f` on the cylinders `B_R × (T₀, T₁)`.
 
   The bound (8.84) is task G7.
+
+## Section 8.6: the inputs (task G1) and Lemma 8.23, proofs (`Ch08/Sec06/GreenInputs.lean`, `Ch08/Sec06/Lemma823.lean`)
+
+- **Section 8.6, the inputs on `P`, `P̄` and the Gaussians** (`Ch08/Sec06/GreenInputs.lean`, plan task G1). Filled gap:
+  the proofs of Lemmas 8.22-8.25 use these facts without comment. The Gaussian envelope as a multiple of the heat
+  kernel, its mass and convolution (`integral_gaussianDecay_mul`, AKM 20821); the bounds of `P̄`; the mass one of `P`
+  ((E.4)); Duhamel's formula for `Q` of (8.77) (AKM 20748-20760), with the zero mass and the Gaussian bound of `P̄(s, ·
+  − y) − P(s, ·, y)` (`exists_abs_homogenizedHeatKernel_sub_green_le`). The constants depend on `α, d, Λ` and the
+  Aronson constant and are chosen before `ā`. Route audits ra89 (F1 reworked), ra97 and ra108: PASS.
+- **Lemma 8.23, proof** (`Ch08/Sec06/Lemma823.lean`, `lemma_8_23`): as printed (AKM 20843-20883), in three steps.
+  - (8.82) from (3.94) of Remark 3.19. Filled gap: the print cites Remark 3.19 only; the oscillation bound on the balls
+    `B_{(n+1)√s}(y)` gives the linear growth in `|z − y|/√s`, and the heat average is compared with the ball average.
+  - The integrand of (8.79), by (8.82), the Gaussian bound of `∂_kP̄` (G2) and (E.7). Filled gap: the factor
+    `1 + |z − y|/√s` is absorbed by an exponent `γ` between `α` and `β = (α + Λ⁻¹)/2`.
+  - The semigroup property of the Gaussian gives (8.81).
+
+  The constant depends on `(d, Λ, θ, α, C_A, K)`. Form: (8.82) is used at the time `t` of the statement; private copies
+  (`…_g5`) of four facts of `GreenInputs.lean`. Route audit ra99: PASS.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
@@ -4156,6 +4207,14 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     `H¹` convergence and Lemma B.17 on `u − u_m` (plan row K4) rather than by a uniform `H²` bound and weak compactness.
     The hypothesis is removed when K2/K3 land, with the two bridges `H01 → IsW01p` and `eLpNorm` → integral (K3 card).
     Route audit ra92: PASS (coord-check-ra92-form).
+  - K5 (`AppB/PropositionB18ConvexMatrix.lean`, `proposition_B_18_matrix_convex_of_kadlec`,
+    `proposition_B_18_matrix_of_kadlec`): Proposition B.18 for `-∇·A∇` (the matrix form of RULING-B18-B14 §1) on bounded
+    convex domains, **conditional on Kadlec's inequality on bounded smooth convex domains** (plan rows K2/K3), by the
+    change of variables `x ↦ A^{1/2}x` of plan row K5 (`plans/qsh-appB-18-14-plan.md` 129-130): the Laplacian case (K4)
+    on the convex `A^{-1/2}U`, then back on `U`; the Jacobians cancel and the entries of `A^{-1/2}` are at most `1`.
+    With `proposition_B_18_matrix_c11` this gives `proposition_B_18_matrix_statement` under the same hypothesis.
+    Constant `C₁ + d⁴`, with `C₁(U, d)` from the energy bound. Form: an entrywise bound `d²` in place of the operator
+    norm. Route audit ra107: PASS.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 

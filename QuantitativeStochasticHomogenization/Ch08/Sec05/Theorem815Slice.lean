@@ -102,12 +102,12 @@ theorem green_slice_small {C₁ C₂ CL K α α₁ ε : ℝ} (h81 : CentredLemma
   have hfin : volume (ball x (2 * (2 * r)) ×ˢ Ioc (t₀ - (2 * (2 * r)) ^ 2) t₀) ≠ ⊤ :=
     volume_ball_prod_ne_top x _ (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top)
   set c := ⨍ w in backwardCylinder x t₀ (2 * (2 * r)), uR.toFun w
-  set w := subConstParH1 (measurableSet_ball' x _) hfin u₁ c
+  set w := subConstParH1Fin (measurableSet_ball' x _) hfin u₁ c
   have h1 := vectorRms_grad_le_of_centredLemma81 h81 hC₁ a x t₀ (2 * r) (by positivity) w
-    (isParabolicSolution_subConstParH1 _ hfin hu₁2 c)
+    (isParabolicSolution_subConstParH1Fin _ hfin hu₁2 c)
   have hwA : scalarRms volume (backwardCylinder x t₀ (2 * (2 * r))) w.toFun = A := by
     refine scalarRms_congr_on (measurableSet_backwardCylinder _ _ _) fun z hz => ?_
-    rw [subConstParH1_toFun, (hu₁1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).1, (huR1 z (hQ4 hz)).1]
+    rw [subConstParH1Fin_toFun, (hu₁1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).1, (huR1 z (hQ4 hz)).1]
   rw [hwA] at h1
   -- Lemma 8.2 at radius `r`
   obtain ⟨u₂, hu₂1, hu₂2⟩ := exists_green_cylinder hP y x (2 * r)
@@ -119,7 +119,7 @@ theorem green_slice_small {C₁ C₂ CL K α α₁ ε : ℝ} (h81 : CentredLemma
     have hz1 : z.1 ∈ ball x (2 * (2 * r)) := ball_subset_ball_t815 (by linarith) hz.1
     have hz2 : z.2 ∈ Ioc (t₀ - (2 * (2 * r)) ^ 2) t₀ :=
       ⟨by linarith [hz.2.1], hz.2.2.le⟩
-    rw [subConstParH1_grad, (hu₂1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).2, (hu₁1 z ⟨hz1, hz2⟩).2]
+    rw [subConstParH1Fin_grad, (hu₂1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).2, (hu₁1 z ⟨hz1, hz2⟩).2]
   set m := C₂ * (C₁ * (2 * r)⁻¹ * (2 * (2 * r) * (CL / R * (2 * M)))) with hmdef
   have hm : 0 ≤ m := by
     rw [hmdef]
