@@ -89,4 +89,148 @@ theorem integral_semigroupSolution_add_latticeShift (hD : IsSemigroupDecayData P
 
 end Stationarity
 
+section IdentityKernel
+
+/-- `P̄` for the identity matrix is the heat kernel. -/
+theorem homogenizedHeatKernel_one (t : ℝ) (x : Vec d) :
+    homogenizedHeatKernel (1 : Mat d) t x = euclideanHeatKernel t x := by
+  unfold homogenizedHeatKernel euclideanHeatKernel
+  rw [Matrix.det_one, Real.one_rpow, mul_one, inv_one, Matrix.one_mulVec]
+  rfl
+
+theorem homogenizedMatrixBounds_one (hΛ : 1 ≤ Λ) : HomogenizedMatrixBounds (1 : Mat d) Λ :=
+  fun ξ => by
+    rw [Matrix.one_mulVec]
+    have h0 : 0 ≤ euclideanSq ξ := by
+      unfold euclideanSq dot
+      exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+    exact ⟨le_refl _, by
+      have : euclideanSq ξ = dot ξ ξ := rfl
+      rw [← this]
+      nlinarith⟩
+
+/-- `P̄₁(s, 0 - y)` is the Gaussian mask `Φ_{0, √s}(y)`. -/
+theorem homogenizedHeatKernel_one_zero_sub {s : ℝ} (hs : 0 ≤ s) (y : Vec d) :
+    homogenizedHeatKernel (1 : Mat d) s (0 - y) = heatKernel 0 (Real.sqrt s) y := by
+  have hneg : euclideanSq (-y) = euclideanSq y := by
+    unfold euclideanSq dot
+    exact Finset.sum_congr rfl fun i _ => by simp only [Pi.neg_apply]; ring
+  rw [homogenizedHeatKernel_one, zero_sub]
+  unfold heatKernel euclideanHeatKernel
+  rw [Real.sq_sqrt hs, sub_zero, hneg]
+
+end IdentityKernel
+
+section FluxDecay
+
+/-- **The Gaussian-weighted `L¹` bound with its growth in the width**: from local `L²` bounds on
+balls of radius `1/6`, `∫ |D(y)| exp(-β|x - y|²/(4T)) dy ≤ K T^{d/2}` for `T ≥ 1`, with `K`
+depending only on `Mb, β, d`. -/
+theorem exists_integral_norm_mul_gaussian_le_rpow {Mb β : ℝ} (hβ : 0 < β) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ D : Vec d → Vec d, Measurable D →
+      (∀ y, ∫⁻ y' in ball y (1 / 6), ENNReal.ofReal (euclideanSq (D y')) ≤ ENNReal.ofReal Mb) →
+      ∀ (x : Vec d) (T : ℝ), 1 ≤ T →
+        Integrable (fun y => euclideanNorm (D y) * Real.exp (-β * euclideanSq (x - y) / (4 * T))) ∧
+          ∫ y, euclideanNorm (D y) * Real.exp (-β * euclideanSq (x - y) / (4 * T)) ≤
+            K * T ^ ((d : ℝ) / 2) := by
+  set c : ENNReal := volume (ball (0 : Vec d) (1 / 6)) ^ (1 / 2 : ℝ) *
+    ENNReal.ofReal Mb ^ (1 / 2 : ℝ) / volume (ball (0 : Vec d) (1 / 6)) with hc
+  refine ⟨c.toReal * (Real.exp (β * (1 / 6) ^ 2 / 4) * (8 * Real.pi / β) ^ ((d : ℝ) / 2)),
+    by positivity, fun D hD hloc x T hT => ?_⟩
+  have hT0 : 0 < T := by linarith
+  obtain ⟨hint, hle⟩ := integrable_norm_mul_gaussian hD (by norm_num : (0 : ℝ) < 1 / 6) hloc x hβ hT0
+  refine ⟨hint, hle.trans (le_of_eq_of_le
+    (b := c.toReal * (Real.exp (β * (1 / 6) ^ 2 / (4 * T)) *
+      (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2))) ?_ ?_)⟩
+  · have hX : 0 ≤ Real.exp (β * (1 / 6) ^ 2 / (4 * T)) *
+        (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2) := by positivity
+    rw [show volume (ball (0 : Vec d) (1 / 6)) ^ (1 / 2 : ℝ) * (ENNReal.ofReal Mb ^ (1 / 2 : ℝ) *
+        ENNReal.ofReal (Real.exp (β * (1 / 6) ^ 2 / (4 * T)) *
+          (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2))) / volume (ball (0 : Vec d) (1 / 6)) =
+        c * ENNReal.ofReal (Real.exp (β * (1 / 6) ^ 2 / (4 * T)) *
+          (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2)) by
+      rw [hc]
+      simp only [div_eq_mul_inv]
+      ring, ENNReal.toReal_mul, ENNReal.toReal_ofReal hX]
+  · rw [show c.toReal * (Real.exp (β * (1 / 6) ^ 2 / 4) * (8 * Real.pi / β) ^ ((d : ℝ) / 2)) *
+        T ^ ((d : ℝ) / 2) = c.toReal * (Real.exp (β * (1 / 6) ^ 2 / 4) *
+          ((8 * Real.pi / β) ^ ((d : ℝ) / 2) * T ^ ((d : ℝ) / 2))) by ring]
+    refine mul_le_mul_of_nonneg_left ?_ ENNReal.toReal_nonneg
+    have h1 : Real.exp (β * (1 / 6) ^ 2 / (4 * T)) ≤ Real.exp (β * (1 / 6) ^ 2 / 4) :=
+      Real.exp_le_exp.2 (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith))
+    have h2 : (4 * Real.pi * (T / (β / 2))) ^ ((d : ℝ) / 2) =
+        (8 * Real.pi / β) ^ ((d : ℝ) / 2) * T ^ ((d : ℝ) / 2) := by
+      rw [← Real.mul_rpow (by positivity) hT0.le]
+      congr 1
+      field_simp
+      ring
+    rw [h2]
+    exact mul_le_mul_of_nonneg_right h1 (by positivity)
+
+private theorem euclideanNorm_neg_q (v : Vec d) : euclideanNorm (-v) = euclideanNorm v := by
+  unfold euclideanNorm euclideanSq dot
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by simp only [Pi.neg_apply]; ring
+
+/-- **The flux term of Lemma 9.8's identity for the identity matrix decays like `σ^{-1/2}`**:
+with `σ = s + T - τ ≥ 1`, `|∫ (I - a)∇u(τ) · ∇_y Φ(σ, x - y) dy| ≤ K σ^{-1/2}`, with `K` depending
+only on `d, Λ, Mb`. -/
+theorem exists_abs_integral_fluxF_one_le (hΛ : 1 ≤ Λ) (Mb : ℝ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ (a : CoefficientField d Λ) (DU : Vec d × ℝ → Vec d), Measurable DU →
+      ∀ τ : ℝ, (∀ y, ∫⁻ y' in ball y (1 / 6), ENNReal.ofReal (euclideanSq (DU (y', τ))) ≤
+        ENNReal.ofReal Mb) →
+      ∀ (s T : ℝ) (x : Vec d), 1 ≤ s + T - τ →
+        |∫ y, fluxF a DU (1 : Mat d) s T x τ y| ≤ K / Real.sqrt (s + T - τ) := by
+  have hΛ0 : 0 < Λ := by linarith
+  have hsymm : (1 : Mat d).transpose = 1 := Matrix.transpose_one
+  have hA := homogenizedMatrixBounds_one (d := d) hΛ
+  have hα : (2 * Λ)⁻¹ ∈ Ioo (0 : ℝ) Λ⁻¹ :=
+    ⟨by positivity, by rw [inv_lt_inv₀ (by positivity) hΛ0]; linarith⟩
+  obtain ⟨C, hC, hgr⟩ := exists_gradient_homogenizedHeatKernel_le hsymm hA hα
+  obtain ⟨K₁, hK₁, hK₁b⟩ := exists_integral_norm_mul_gaussian_le_rpow (d := d) (Mb := Mb) hα.1
+  refine ⟨2 * Λ * C * K₁, by positivity, fun a DU hDUm τ hloc s T x hσ => ?_⟩
+  set σ := s + T - τ with hσdef
+  have hσ0 : 0 < σ := by linarith
+  have hsq : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ0
+  have hDm : Measurable fun y => DU (y, τ) := hDUm.comp (measurable_id.prodMk measurable_const)
+  obtain ⟨hint, hle⟩ := hK₁b (fun y => DU (y, τ)) hDm hloc x σ hσ
+  set W : Vec d → ℝ := fun y => Real.exp (-(2 * Λ)⁻¹ * euclideanSq (x - y) / (4 * σ))
+  have hpt : ∀ y, |fluxF a DU (1 : Mat d) s T x τ y| ≤
+      (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) *
+        (euclideanNorm (DU (y, τ)) * W y) := fun y => by
+    unfold fluxF
+    have hg : euclideanNorm (gradient (fun y' => homogenizedHeatKernel 1 σ (x - y')) y) ≤
+        C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ * W y := by
+      rw [gradient_kernelSlice, euclideanNorm_neg_q, div_mul_eq_mul_div, le_div_iff₀ hsq,
+        mul_comm]
+      exact hgr σ hσ0 (x - y)
+    calc |dot ((1 - a y).mulVec (DU (y, τ)))
+          (gradient (fun y' => homogenizedHeatKernel 1 σ (x - y')) y)|
+        ≤ euclideanNorm ((1 - a y).mulVec (DU (y, τ))) *
+            euclideanNorm (gradient (fun y' => homogenizedHeatKernel 1 σ (x - y')) y) :=
+          abs_dot_le_euclideanNorm_mul _ _
+      _ ≤ (2 * Λ * euclideanNorm (DU (y, τ))) *
+            (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ * W y) :=
+          mul_le_mul (euclideanNorm_sub_coeff_mulVec_le hsymm hA hΛ0.le a y _) hg
+            (Real.sqrt_nonneg _) (mul_nonneg (by positivity) (Real.sqrt_nonneg _))
+      _ = (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) *
+            (euclideanNorm (DU (y, τ)) * W y) := by ring
+  have hfi := hint.const_mul (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ))
+  have hσd : σ ^ (-(d : ℝ) / 2) * σ ^ ((d : ℝ) / 2) = 1 := by
+    rw [← Real.rpow_add hσ0, show -(d : ℝ) / 2 + (d : ℝ) / 2 = 0 by ring, Real.rpow_zero]
+  calc |∫ y, fluxF a DU (1 : Mat d) s T x τ y|
+      ≤ ∫ y, |fluxF a DU (1 : Mat d) s T x τ y| := abs_integral_le_integral_abs
+    _ ≤ ∫ y, (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) *
+          (euclideanNorm (DU (y, τ)) * W y) :=
+        integral_mono_of_nonneg (Eventually.of_forall fun y => abs_nonneg _) hfi
+          (Eventually.of_forall hpt)
+    _ = (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) *
+          ∫ y, euclideanNorm (DU (y, τ)) * W y := integral_const_mul _ _
+    _ ≤ (2 * Λ * (C * σ ^ (-(d : ℝ) / 2) / Real.sqrt σ)) * (K₁ * σ ^ ((d : ℝ) / 2)) :=
+        mul_le_mul_of_nonneg_left hle (by positivity)
+    _ = 2 * Λ * C * K₁ / Real.sqrt σ * (σ ^ (-(d : ℝ) / 2) * σ ^ ((d : ℝ) / 2)) := by ring
+    _ = 2 * Λ * C * K₁ / Real.sqrt σ := by rw [hσd, mul_one]
+
+end FluxDecay
+
 end QSH
