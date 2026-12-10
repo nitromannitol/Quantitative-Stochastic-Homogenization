@@ -4572,7 +4572,7 @@ side is $O(L^{-2})$.
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
 
-## Section 9.2: Lemma 9.19, setup (`Ch09/Sec02/Lemma919Setup.lean`, in progress)
+## Section 9.2: Lemma 9.19, setup (`Ch09/Sec02/Lemma919Setup.lean`, `Lemma919Coeff.lean`, in progress)
 
 - (9.83), AKM.txt 23711-23720: the cut-off `τ` (`QSH.Lemma919.cutoff`, right derivative `cutoffDeriv`,
   `hasDerivWithinAt_cutoff`) and the combination `K̃ = τK + (1 − τ)K̄` coefficient by coefficient (`combo`, `comboTime`,
@@ -4580,8 +4580,14 @@ side is $O(L^{-2})$.
 - FILL (L919-tau, DEVIATIONS.md): for `s ∈ [1, 2)` the printed `τ` breaks (9.83); `τ ≡ 1` there (`K̃ = K`).
 - (9.84) prerequisite: `isTwoScaleCoefficients_combo`, the coefficients of `K̃` are in the two-scale class of
   `duhamelTwoScale_statement` (b20) when those of `K` are (FILL: fundamental theorem of calculus with right derivatives,
-  `combo_absCont`). Still to come in this file: `K̄`, the coefficients of `K`, (9.84) for `K̃` and `K`, (9.85), and the
-  representative transfer.
+  `combo_absCont`).
+- `Ch09/Sec02/Lemma919Coeff.lean`: `K̄` (AKM.txt 23705-23709, `terminalExpansion`, terminal time `T = t + s`) with its
+  coefficients `terminalCoeffA` (affine in `z`) and `terminalCoeffB` (constant), `terminalExpansion_eq_twoScaleClass`;
+  `K̄(x) = K(T, x, y)` (`terminalExpansion_self`); the hypotheses of `isTwoScaleCoefficients_combo` on them
+  (`terminalCoeff_hyps`); the coefficients `kernelCoeffA`, `kernelCoeffB` of `K` (9.59), `kernel_eq_twoScaleClass`.
+- Still to come: `K` in the two-scale class (time derivatives of `m`, `P̄` and the heat averages of `φ_{e_k}`), (9.84)
+  for `K̃` and `K`, (9.85), the representative transfer, and Step 1 below the scale (draft `greenConvolution_below_statement`,
+  card c95c).
 
 ## Section 9.2: the continuity of the corrector potentials (`Ch09/Sec02/Statements.lean`)
 

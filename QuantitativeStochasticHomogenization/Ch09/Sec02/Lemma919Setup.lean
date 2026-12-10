@@ -73,11 +73,11 @@ theorem measurable_cutoffDeriv (t s : ℝ) : Measurable (cutoffDeriv t s) := by
       measurableSet_Ici.inter measurableSet_Iio
     simp only [hs, true_and]
     exact Measurable.ite hm measurable_const measurable_const
-  · simp only [hs, false_and, if_false]
+  · simp only [hs, false_and, ↓reduceIte]
     exact measurable_const
 
-/-- `τ(t) = 1` for `s ≥ 1` (the first half of (9.83)). -/
-theorem cutoff_left {t s : ℝ} (hs : 1 ≤ s) : cutoff t s t = 1 := by
+/-- `τ(t) = 1` (the first half of (9.83)), for every `s`. -/
+theorem cutoff_left (t s : ℝ) : cutoff t s t = 1 := by
   unfold cutoff
   split_ifs with h2
   · exact min_eq_left (le_max_of_le_left (by linarith))
@@ -86,7 +86,7 @@ theorem cutoff_left {t s : ℝ} (hs : 1 ≤ s) : cutoff t s t = 1 := by
 /-- `τ(t + s) = 0` for `s ≥ 2` (the second half of (9.83)). -/
 theorem cutoff_right {t s : ℝ} (hs : 2 ≤ s) : cutoff t s (t + s) = 0 := by
   unfold cutoff
-  rw [if_pos hs, max_eq_right (by linarith), min_eq_right zero_le_one]
+  rw [ite_eq_left hs, max_eq_right (by linarith), min_eq_right zero_le_one]
 
 /-- `τ` has the right derivative `cutoffDeriv` at every point. -/
 theorem hasDerivWithinAt_cutoff (t s r : ℝ) :
@@ -94,7 +94,7 @@ theorem hasDerivWithinAt_cutoff (t s r : ℝ) :
   by_cases hs : 2 ≤ s
   · set c := t + s - 1
     have hτ : ∀ u, cutoff t s u = min 1 (max (c - u) 0) := fun u => by
-      simp only [cutoff, if_pos hs, c]
+      simp only [cutoff, ite_eq_left hs, c]
     rcases lt_or_ge r (c - 1) with h1 | h1
     · -- `τ = 1` near `r`
       have hd : cutoffDeriv t s r = 0 := by
@@ -112,7 +112,7 @@ theorem hasDerivWithinAt_cutoff (t s r : ℝ) :
       · -- `τ = c − u` on `[r, c)`
         have hd : cutoffDeriv t s r = -1 := by
           simp only [cutoffDeriv, c] at h1 h2 ⊢
-          rw [if_pos ⟨hs, by linarith, h2⟩]
+          rw [ite_eq_left ⟨hs, by linarith, h2⟩]
         rw [hd]
         have hlin : HasDerivWithinAt (fun u : ℝ => c - u) (-1) (Ioi r) r := by
           simpa using ((hasDerivAt_id r).const_sub c).hasDerivWithinAt
