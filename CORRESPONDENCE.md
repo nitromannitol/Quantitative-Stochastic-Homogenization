@@ -4460,4 +4460,6 @@ side is $O(L^{-2})$.
   `latticeBound_weight526` (fill); the main sum at one scale, `isNearGaussian_mainSum526`
   (`N(Σ_k a_k² ς(g(Lk)/m_k)², l/2, 81 |B| e^{5d} Σ_b ∫ |f_b| c + ε)`, with `abs_comboIntegral_le_526`); the
   variance of a block, `sq_mul_variance_eq_526` (`a_k² ς(g(Lk)/m_k)² = r^{-d} L^d ∫ polarCombo(g(Lk))² dμ` by
-  step 9 (b); `polarCombo_const_mul_526`).
+  step 9 (b); `polarCombo_const_mul_526`). Step 11 along the parameters: `tendsto_riemannSum_sq_weight526`
+  (`r^{-d} L^d Σ_k g(Lk)² → ‖f‖²`), and for products by polarization, `tendsto_riemannSum_mul_weight526`
+  (`weight526_linear_526`; fills).

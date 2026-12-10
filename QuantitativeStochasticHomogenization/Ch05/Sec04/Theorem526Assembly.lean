@@ -33,7 +33,10 @@ assembly:
   one scale (`isNearGaussian_tsum_trimmedCombo526`), with the blocks of Remark 5.31 on the trimmed
   cubes (`isNearGaussian_trimmedCombo_of_remark_526`) and the lattice bounds `m_k` of the vector
   weight (`latticeBound_weight526`); the main sum at one scale for the vector weight
-  (`isNearGaussian_mainSum526`) and the variance of its blocks (`sq_mul_variance_eq_526`).
+  (`isNearGaussian_mainSum526`) and the variance of its blocks (`sq_mul_variance_eq_526`);
+* step 11 along the parameters, for one weight and, by polarization, for products of weights
+  (`tendsto_riemannSum_sq_weight526`, `tendsto_riemannSum_mul_weight526`, with the linearity
+  `weight526_linear_526`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -1066,5 +1069,131 @@ theorem sq_mul_variance_eq_526 (μ : Measure (Fin (d + d) → Fin (d + d) → �
     _ = (r ^ d)⁻¹ * L ^ d * I := by rw [hm2, mul_one]
 
 end MainSum
+
+section Riemann
+
+/-- **Step 11 for one weight**: along `t(r)`, `L(r)` with `L² ≤ t`, `d L² ≤ t`, `L/√t → 0` and
+`t/r² → 0⁺`, `r^{-d} L^d Σ_k g(Lk)² → ‖f‖₂²` for `g = weight526 f r t`
+(`abs_riemannSum_weight526_sub_le` and `tendsto_integral_sq_weight526`). -/
+theorem tendsto_riemannSum_sq_weight526 {f : Vec d → ℝ} (hfm : Measurable f)
+    (hf1 : ∀ x, |f x| ≤ 1) (hf : MemLp f 2 volume) {t L : ℝ → ℝ}
+    (hpar : ∀ᶠ r in atTop, 0 < t r ∧ 0 < L r ∧ L r ^ 2 ≤ t r ∧ d * L r ^ 2 ≤ t r)
+    (hLt : Tendsto (fun r => L r / Real.sqrt (t r)) atTop (𝓝 0))
+    (hτ : Tendsto (fun r => t r / r ^ 2) atTop (𝓝[>] 0)) :
+    (∀ᶠ r in atTop, Summable fun k : LatticeIndex d =>
+        weight526 f r (t r) (L r • latticeShift k) ^ 2) ∧
+      Tendsto (fun r => (r ^ d)⁻¹ *
+        (L r ^ d * ∑' k : LatticeIndex d, weight526 f r (t r) (L r • latticeShift k) ^ 2))
+        atTop (𝓝 (∫ x, f x ^ 2)) := by
+  have hf2 : Integrable fun x => f x ^ 2 := (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).1 hf
+  set C0 : ℝ := riemann526Const d * (2 * 2 ^ d + riemann526Const d) * Real.exp 5 ^ d with hC0
+  have hR : ∀ᶠ r in atTop, 0 < r ∧
+      Summable (fun k : LatticeIndex d => weight526 f r (t r) (L r • latticeShift k) ^ 2) ∧
+      |L r ^ d * ∑' k : LatticeIndex d, weight526 f r (t r) (L r • latticeShift k) ^ 2 -
+        ∫ y, weight526 f r (t r) y ^ 2| ≤
+        C0 * (L r / Real.sqrt (t r)) * (r ^ d * ∫ x, f x ^ 2) := by
+    filter_upwards [eventually_gt_atTop 0, hpar] with r hr hp
+    obtain ⟨ht, hL, h1, h2⟩ := hp
+    obtain ⟨hs, -, hb⟩ := abs_riemannSum_weight526_sub_le hfm hf1 hf2 hr ht hL h1 h2
+    exact ⟨hr, hs, hb⟩
+  refine ⟨hR.mono fun r h => h.2.1, ?_⟩
+  have hI := tendsto_integral_sq_weight526 hfm hf hτ
+  have hD : Tendsto (fun r => (r ^ d)⁻¹ *
+      (L r ^ d * ∑' k : LatticeIndex d, weight526 f r (t r) (L r • latticeShift k) ^ 2 -
+        ∫ y, weight526 f r (t r) y ^ 2)) atTop (𝓝 0) := by
+    have hB : Tendsto (fun r => C0 * (L r / Real.sqrt (t r)) * ∫ x, f x ^ 2) atTop (𝓝 0) := by
+      simpa using (hLt.const_mul C0).mul_const (∫ x, f x ^ 2)
+    refine squeeze_zero_norm' ?_ hB
+    filter_upwards [hR] with r h
+    obtain ⟨hr, -, hb⟩ := h
+    have hrd : 0 < r ^ d := pow_pos hr d
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (inv_pos.2 hrd)]
+    calc (r ^ d)⁻¹ * |L r ^ d * ∑' k : LatticeIndex d,
+            weight526 f r (t r) (L r • latticeShift k) ^ 2 - ∫ y, weight526 f r (t r) y ^ 2|
+        ≤ (r ^ d)⁻¹ * (C0 * (L r / Real.sqrt (t r)) * (r ^ d * ∫ x, f x ^ 2)) :=
+          mul_le_mul_of_nonneg_left hb (inv_nonneg.2 hrd.le)
+      _ = C0 * (L r / Real.sqrt (t r)) * ∫ x, f x ^ 2 := by
+          field_simp
+  simpa using (hI.add hD).congr fun r => by ring
+
+/-- `weight526` is linear in the weight. -/
+theorem weight526_linear_526 {f f' : Vec d → ℝ} (hf : Integrable f) (hf' : Integrable f')
+    (a a' : ℝ) {r t : ℝ} (hr : 0 < r) (ht : 0 < t) (y : Vec d) :
+    weight526 (fun x => a * f x + a' * f' x) r t y =
+      a * weight526 f r t y + a' * weight526 f' r t y := by
+  have hK : AEStronglyMeasurable (fun x : Vec d => euclideanHeatKernel t (x - y)) volume :=
+    ((continuous_euclideanHeatKernel t).measurable.comp
+      (measurable_id.sub_const y)).aestronglyMeasurable
+  have hKb : ∀ᵐ x ∂(volume : Measure (Vec d)), ‖euclideanHeatKernel t (x - y)‖ ≤
+      (4 * Real.pi * t) ^ (-(d : ℝ) / 2) := ae_of_all _ fun x => by
+    rw [Real.norm_eq_abs, abs_of_nonneg (euclideanHeatKernel_nonneg ht.le _)]
+    exact euclideanHeatKernel_le_prefactor ht _
+  have hi : ∀ {h : Vec d → ℝ}, Integrable h →
+      Integrable fun x => h (r⁻¹ • x) * euclideanHeatKernel t (x - y) := fun hh =>
+    (hh.comp_smul (inv_ne_zero hr.ne')).mul_bdd hK hKb
+  unfold weight526
+  rw [← integral_const_mul, ← integral_const_mul, ← integral_add ((hi hf).const_mul a)
+    ((hi hf').const_mul a')]
+  exact integral_congr_ae (ae_of_all _ fun x => by ring)
+
+/-- **Step 11 for a product of weights** (polarization of `tendsto_riemannSum_sq_weight526`):
+`r^{-d} L^d Σ_k g(Lk) g'(Lk) → ∫ f f'`. -/
+theorem tendsto_riemannSum_mul_weight526 {f f' : Vec d → ℝ} (hfm : Measurable f)
+    (hf'm : Measurable f') (hf1 : ∀ x, |f x| ≤ 1) (hf'1 : ∀ x, |f' x| ≤ 1)
+    (hf : MemLp f 2 volume) (hf' : MemLp f' 2 volume) (hfi : Integrable f)
+    (hf'i : Integrable f') {t L : ℝ → ℝ}
+    (hpar : ∀ᶠ r in atTop, 0 < t r ∧ 0 < L r ∧ L r ^ 2 ≤ t r ∧ d * L r ^ 2 ≤ t r)
+    (hLt : Tendsto (fun r => L r / Real.sqrt (t r)) atTop (𝓝 0))
+    (hτ : Tendsto (fun r => t r / r ^ 2) atTop (𝓝[>] 0)) :
+    (∀ᶠ r in atTop, Summable fun k : LatticeIndex d =>
+        weight526 f r (t r) (L r • latticeShift k) *
+          weight526 f' r (t r) (L r • latticeShift k)) ∧
+      Tendsto (fun r => (r ^ d)⁻¹ * (L r ^ d * ∑' k : LatticeIndex d,
+        weight526 f r (t r) (L r • latticeShift k) *
+          weight526 f' r (t r) (L r • latticeShift k))) atTop (𝓝 (∫ x, f x * f' x)) := by
+  set hp : Vec d → ℝ := fun x => (1 / 2 : ℝ) * f x + (1 / 2 : ℝ) * f' x with hhp
+  set hm : Vec d → ℝ := fun x => (1 / 2 : ℝ) * f x + (-1 / 2 : ℝ) * f' x with hhm
+  have hb : ∀ (a a' : ℝ), |a| ≤ 1 / 2 → |a'| ≤ 1 / 2 → ∀ x, |a * f x + a' * f' x| ≤ 1 := by
+    intro a a' ha ha' x
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul]
+    have := mul_le_mul ha (hf1 x) (abs_nonneg _) (by norm_num)
+    have := mul_le_mul ha' (hf'1 x) (abs_nonneg _) (by norm_num)
+    linarith
+  have h12 : |(1 / 2 : ℝ)| ≤ 1 / 2 := by norm_num [abs_of_pos]
+  have h12' : |(-1 / 2 : ℝ)| ≤ 1 / 2 := by norm_num [abs_of_neg]
+  obtain ⟨hsp, hlp⟩ := tendsto_riemannSum_sq_weight526 (f := hp)
+    (((hfm.const_mul _).add (hf'm.const_mul _))) (hb _ _ h12 h12)
+    ((hf.const_mul _).add (hf'.const_mul _)) hpar hLt hτ
+  obtain ⟨hsm, hlm⟩ := tendsto_riemannSum_sq_weight526 (f := hm)
+    (((hfm.const_mul _).add (hf'm.const_mul _))) (hb _ _ h12 h12')
+    ((hf.const_mul _).add (hf'.const_mul _)) hpar hLt hτ
+  have hpos : ∀ᶠ r in atTop, 0 < r ∧ 0 < t r := by
+    filter_upwards [eventually_gt_atTop 0, hpar] with r hr hp'
+    exact ⟨hr, hp'.1⟩
+  have hid : ∀ᶠ r in atTop, ∀ k : LatticeIndex d,
+      weight526 f r (t r) (L r • latticeShift k) * weight526 f' r (t r) (L r • latticeShift k) =
+        weight526 hp r (t r) (L r • latticeShift k) ^ 2 -
+          weight526 hm r (t r) (L r • latticeShift k) ^ 2 := by
+    filter_upwards [hpos] with r h k
+    rw [weight526_linear_526 hfi hf'i _ _ h.1 h.2, weight526_linear_526 hfi hf'i _ _ h.1 h.2]
+    ring
+  refine ⟨?_, ?_⟩
+  · filter_upwards [hid, hsp, hsm] with r h h1 h2
+    exact (h1.sub h2).congr fun k => (h k).symm
+  · have hsq : ∀ {h : Vec d → ℝ}, MemLp h 2 volume → Integrable fun x => h x ^ 2 := fun hh =>
+      (memLp_two_iff_integrable_sq hh.aestronglyMeasurable).1 hh
+    have hpL : MemLp hp 2 volume := (hf.const_mul _).add (hf'.const_mul _)
+    have hmL : MemLp hm 2 volume := (hf.const_mul _).add (hf'.const_mul _)
+    have hlim : (∫ x, hp x ^ 2) - ∫ x, hm x ^ 2 = ∫ x, f x * f' x := by
+      rw [← integral_sub (hsq hpL) (hsq hmL)]
+      exact integral_congr_ae (ae_of_all _ fun x => by simp only [hhp, hhm]; ring)
+    rw [← hlim]
+    refine (hlp.sub hlm).congr' ?_
+    filter_upwards [hid, hsp, hsm] with r h h1 h2
+    rw [tsum_congr h, h1.tsum_sub h2]
+    ring
+
+end Riemann
 
 end QSH
