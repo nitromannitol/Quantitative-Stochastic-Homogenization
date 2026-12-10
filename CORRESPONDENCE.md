@@ -3582,6 +3582,10 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   `∇_x G(·, y)` is in `L²` of every ball `B_R(x)` with `R < |x − y|`, and `∇_y ∂_{x_i} G(x, ·)` in `L²` of every ball
   `B_R(y')` with `R < |y' − x|` (for almost every `x`). No erratum. The Green function of Proposition E.1 satisfies it
   through the identification `∇G = ∫ ∇_x P dt` (AKM 20070). Ruling lc-coord 9 Dec 22:56Z, checked by lc-chk.
+- **Proof of (8.61)-(8.62)** (`Ch08/Sec05/HeatKernelLayerCake.lean`, `heatKernel_layerCake`, commit `945c4f86`): as
+  printed (Lemma 8.19, Step 1, AKM 20376-20423). The steps are the layer cake, the change of variables
+  `λ = exp(−βr²/4)`, Fubini, and the bound of the integral over `r ∈ [0, 1]` by the one over `[1, 2]`. The constants are
+  `C(β, d)` and `C'(β, d) = (1 + e^β)C`.
 
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
@@ -3642,6 +3646,18 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   (`GreenGradientEnergyBound`, constant `CE α'`), as in `lemma_8_19_statement`; the printed proof uses it through (8.65) and
   erratum 8.5-e. A completion of the encoded hypotheses of the printed `P` (Proposition E.1), not an erratum (ruling
   lc-coord 9 Dec 23:47Z, checked by lc-chk).
+- **The facts on `P̄`** (`Ch08/Sec06/HomogenizedHeatKernel.lean`): filled gap (direct computation). The print states
+  (8.45)-(8.46) without proof ("Note that", AKM 19869-19881). In the proof of Lemma 8.24 it asserts the display
+  `max_{k ≤ 3} t^k|∇^kP̄|² exp(α|x|²/2t) ≤ C t^{−d} exp(−(Λ⁻¹ − α)|x|²/4t)` with "C(α, d, Λ)" (AKM 20942-20953). The
+  module's parts:
+  - the calculus of `Ch09/HomogenizedKernel.lean`;
+  - the third derivatives `∂_i∂_j∂_kP̄`;
+  - the coordinate bounds `t^{k/2}|∂^kP̄| ≤ C t^{−d/2} exp(−α'|x|²/4t)` at `α' = (Λ⁻¹ + α)/2`, then squared.
+
+  The constants depend on `(α, d, Λ)` only and are chosen before the matrix (`∃ C, ∀ A, …`). Their source is the
+  explicit constant `(4π)^{−d/2} m!/ε^m`, `ε = (Λ⁻¹ − α)/4`, of the Gaussian absorption. This was a rework after
+  audit ra81. Form: `|∇^kP̄|` is stated per coordinate (equivalent up to `d^{k/2}`), and the display at `x` stands
+  for the print's `x − y`.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
