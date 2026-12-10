@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 143 of them are proved or defined and 64 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 144 of them are proved or defined (Theorem 8.7 given Theorem 8.3 in its random form and the source Lions lemma) and 63 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
-| 8 | Estimates for Parabolic Problems | 19 | 4 | 15 |
+| 8 | Estimates for Parabolic Problems | 19 | 5 | 14 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **143** | **64** |
+| | **Total** | **226** | **144** | **63** |
 
 ## Front matter
 
@@ -360,8 +360,8 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 8.7 | Parabolic C^{0,1}-type estimate | in progress (statement stated, `theorem_8_7_statement`, module `Ch08/Sec03/Statements.lean`: (8.22)–(8.24) in the random form of `theorem_3_3`, for every weak solution on `B_R × (-R², 0)`; no printed proof, the route is the proof of Theorem 3.3 transposed, with the library statements of its tools in the same module: the caloric approximation `section_8_3_caloric_approximation_statement`, the interior parabolic Meyers estimate `interior_parabolic_meyers_statement` and the Cauchy–Dirichlet existence `cauchy_dirichlet_existence_statement`; see CORRESPONDENCE.md) |
-| Remark 8.8 |  | in progress (statement stated, `remark_8_8_statement`, module `Ch08/Sec03/Statements.lean`: (8.24) and (8.25) under the one random scale of Theorem 8.7; the deterministic step `remark_8_8_of_estimate_statement` and the bounds (8.26) `equation_8_26_statement` and (8.27) `equation_8_27_statement`; see CORRESPONDENCE.md) |
+| Theorem 8.7 | Parabolic C^{0,1}-type estimate | proved given Theorem 8.3 (random) and the source lemma (`theorem_8_7_of_theorem_8_3`, module `Ch08/Sec03/Theorem87Assembled.lean`, hypotheses `theorem_8_3_random_statement` and `exists_domain_parH1_solution_source` (team C's open input); statement `theorem_8_7_statement`, module `Ch08/Sec03/Statements.lean`: (8.22)–(8.24) in the random form of `theorem_3_3`, for every weak solution on `B_R × (-R², 0)`; no printed proof, the route is the proof of Theorem 3.3 transposed with the caloric approximation (`section_8_3_caloric_approximation_of`), the interior parabolic Meyers estimate (`interior_parabolic_meyers`) and the Cauchy–Dirichlet existence (`cauchy_dirichlet_existence`); see CORRESPONDENCE.md) |
+| Remark 8.8 |  | proved given Theorem 8.3 (random) and the source lemma (`remark_8_8_of_theorem_8_3`, module `Ch08/Sec03/Theorem87Assembled.lean`, from Theorem 8.7 and the deterministic step `remark_8_8_of_estimate`; statement `remark_8_8_statement`, module `Ch08/Sec03/Statements.lean`: (8.24) and (8.25) under the one random scale of Theorem 8.7; the bounds (8.26) `equation_8_26_statement` and (8.27) `equation_8_27_statement`; see CORRESPONDENCE.md) |
 | Lemma 8.9 |  | proved for every `d`, `α > 0`, `K ≥ 1` and every symmetric `A` with `1 ≤ A ≤ Λ` (`lemma_8_9`, module `Ch08/Sec03/Lemma89.lean`): if `u ∈ L²(Q_R)` has, for every `r ∈ [X, R/2]`, a weak `A`-caloric `w` on `Q_r` with `‖u − w‖_{L̲²(Q_{r/2})} ≤ K r^{-α} ‖u − (u)_{Q_r}‖_{L̲²(Q_r)}`, then (8.29) holds for every `r ∈ [X, R]`; proved like Lemma 3.4 from Lemma 8.11 for `k = 1` and the affine improvement step on cylinders (`exists_caloric_affine_improvement`), which rests on (8.33) for `k = 1` at small ratios for constant matrices (`exists_affine_ae_caloric_const_estimate`, by the change of variables `A = M Mᵀ` from the identity case `exists_affine_ae_caloric_identity_estimate`); see CORRESPONDENCE.md |
 | Lemma 8.11 |  | in progress (proved for every `k`: `lemma_8_11_unconditional`, `α > 0`, and `lemma_8_11_zero_unconditional`, `α = 0` with `K ≥ 1`, route deviation, erratum 8.11-α0, module `Ch08/Sec03/Lemma811Assembly.lean`, with (8.33) for every `k` as printed, `caloricPolyApproximation_unconditional`; the route audit of the reduction of (8.33) to the unit cylinder, `Ch08/Sec03/CaloricPolynomialEstimate.lean`, is pending; see CORRESPONDENCE.md and DEVIATIONS.md) |
 

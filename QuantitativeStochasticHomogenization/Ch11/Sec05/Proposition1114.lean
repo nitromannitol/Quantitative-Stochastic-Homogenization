@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch11.Sec04.Theorem1110
 import QuantitativeStochasticHomogenization.Ch11.Sec05.BallLipschitzDomain
 import QuantitativeStochasticHomogenization.Ch11.Sec05.HalfBallMeyersFlux
 import QuantitativeStochasticHomogenization.Ch11.Sec05.NonlinearHarmonicApprox
+import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricApproximation
 
 /-!
 # Proposition 11.14: harmonic approximation for the nonlinear equation
@@ -44,16 +45,6 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ}
-
-/-- The ball `B_{1/2}` is contained in the unit cube `□_0`. -/
-private lemma ball_half_subset_triadicCube_zero [NeZero d] :
-    ball (0 : Vec d) (1 / 2) ⊆ triadicCube d 0 := fun x hx => by
-  have h := mem_ball_zero_iff'.1 hx
-  refine Set.mem_pi.2 fun i _ => ?_
-  have hi := (abs_coord_le_euclideanNorm x i).trans_lt h
-  rw [abs_lt] at hi
-  simp only [pow_zero, Set.mem_Ioo]
-  constructor <;> linarith [hi.1, hi.2]
 
 /-- The normalized `L̲^p` norm on `B_{R/2}` is nondecreasing in the exponent `p = 2 + δ`. -/
 private lemma eLpMeanNormOn_ball_half_mono {R δ δ' : ℝ} (hR : 0 < R) (hδ : δ ≤ δ')
