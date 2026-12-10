@@ -7,14 +7,18 @@ import QuantitativeStochasticHomogenization.AppB.C11Lipschitz
 # Lemma 7.15, Step 3: the boundary Caccioppoli inequality for the harmonic part
 
 Step 3 of the proof of Lemma 7.15 bounds the maximal function of `|∇u₂|²`, where `u₂` is the
-`a`-harmonic part of `u` on the auxiliary set `Ũ` (Step 1, `Lemma715Decomposition.lean`), by (3.19)
-and (3.115). The function `u₂` vanishes on `B_{3/4} ∩ ∂U` (`vanishesOnFrontierWithin_lemma715Harmonic`)
-but not on all of `∂Ũ`, so it is not in `H¹₀(Ũ)`, and the boundary Caccioppoli inequality on a ball
+`a`-harmonic part of `u` on the auxiliary set `Ũ` (Step 1, `Lemma715Decomposition.lean`), by
+(3.19) and (3.115). The function `u₂` vanishes on `B_{3/4} ∩ ∂U`
+(`vanishesOnFrontierWithin_lemma715Harmonic`) but not on all of `∂Ũ`, so it is not in
+`H¹₀(Ũ)`, and the boundary Caccioppoli inequality on a ball
 `B_r(z)` centred near `∂U` is tested with `φ² u₂`, `φ` the cutoff of `B_{r/2}(z)` in `B_r(z)`.
 
 That `φ² u₂ ∈ H¹₀(B_r(z) ∩ U)` is the characterization of `H¹₀` on Lipschitz domains by the zero
 extension (the localized form of `H01_of_isLipschitzDomain`, Appendix B), which is the hypothesis
-`H01InterBallMulHypothesis` here.
+`H01InterBallMulHypothesis` here. This hypothesis is a pending input: it is to be supplied by
+`H01_inter_ball_mul_of_vanishesOnFrontierWithin` (Appendix B, not yet in the library), after which
+the definition is deleted. Until then Step 3 and `lemma_7_15_of_h01InterBallMulHypothesis` are
+conditional on it, and `lemma_7_15_statement` itself is not proved here.
 
 ## Main results
 
@@ -24,6 +28,8 @@ extension (the localized form of `H01_of_isLipschitzDomain`, Appendix B), which 
   hypothesis.
 * `exists_coarsenedMaximalFunction_lemma715Harmonic_le`: Step 3, the bound
   `M_ρ(1_Ũ |∇u₂|²)(x) ≤ C ∫_Ũ |∇u₂|²` at the points `x ∈ B_{1/2} ∩ U` ((3.19) and (3.115)).
+* `lemma_7_15_of_h01InterBallMulHypothesis`: Lemma 7.15 (`lemma_7_15_statement`) under that
+  hypothesis, from Steps 1-3.
 -/
 
 open MeasureTheory Filter Set
@@ -40,7 +46,8 @@ Lipschitz domain `U`, a ball `B_R(x)`, a function `u ∈ H¹(B_R(x) ∩ U)` (gra
 `B_R(x) ∩ ∂U` (its zero extension has the weak gradient `1_U g` in `B_R(x)`) and a smooth `ψ` with
 support in `B_R(x)`, the product `ψ u` is in `H¹₀(B_R(x) ∩ U)`, with gradient `ψ g + u ∇ψ`. It is
 the localized form of `H01_of_isLipschitzDomain`; the proof of Lemma 7.15 takes it as a
-hypothesis. -/
+hypothesis. Pending input: it is to be supplied by `H01_inter_ball_mul_of_vanishesOnFrontierWithin`
+(Appendix B, not yet in the library), and this definition then deleted. -/
 def H01InterBallMulHypothesis (d : ℕ) : Prop :=
   ∀ {U : Set (Vec d)}, IsLipschitzDomain U → Bornology.IsBounded U →
     ∀ {x : Vec d} {R : ℝ} {u : Vec d → ℝ} {g : Vec d → Vec d},
@@ -57,7 +64,8 @@ the test `φ² v`, `φ` the cutoff of `B_{r/2}(z)` in `B_r(z)`): under `H01Inter
 for a bounded Lipschitz domain `U`, a ball `B_r(z)` and `v ∈ H¹(B_r(z) ∩ U)` (gradient `gv`)
 vanishing on `B_r(z) ∩ ∂U` and solving `-∇·(a∇v) = 0` in `B_r(z) ∩ U`,
 `‖∇v‖_{L̲²(B_{r/2}(z) ∩ U)} ≤ C r⁻¹ ‖v‖_{L̲²(B_r(z) ∩ U)}` with
-`C² = (|B_r(z) ∩ U| / |B_{r/2}(z) ∩ U|) · 2 (256 D + 2 D² + 16384 Λ)`, as in `boundaryCaccioppoli`. -/
+`C² = (|B_r(z) ∩ U| / |B_{r/2}(z) ∩ U|) · 2 (256 D + 2 D² + 16384 Λ)`, as in
+`boundaryCaccioppoli`. Conditional on the pending input `H01InterBallMulHypothesis`. -/
 theorem caccioppoli_of_vanishesOnFrontierWithin_lemma715 (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (hH : H01InterBallMulHypothesis d) (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {z : Vec d} {r : ℝ} (hr : 0 < r)
@@ -294,7 +302,8 @@ private theorem gterm_l715 {U : Set (Vec d)} {g : Vec d → Vec d} {x z : Vec d}
           inv_mul_cancel₀ hBr.ne', one_mul]
 
 /-- Balls meeting `∂U`, the `u` term with the reabsorption on `B_{8r}(x)`:
-`((6r)⁻¹ ‖u‖_{L̲²(B_{6r}(z) ∩ U)})² ≤ (16/9) κ (1 - (1 - c)^{1/2})⁻² ((8r)⁻¹ ‖1_U u - (1_U u)_{B_{8r}(x)}‖_{L̲²(B_{8r}(x))})²`. -/
+`((6r)⁻¹ ‖u‖_{L̲²(B_{6r}(z) ∩ U)})²
+  ≤ (16/9) κ (1 - (1 - c)^{1/2})⁻² ((8r)⁻¹ ‖1_U u - (1_U u)_{B_{8r}(x)}‖_{L̲²(B_{8r}(x))})²`. -/
 private theorem uterm_l715 {U : Set (Vec d)} (hUm : MeasurableSet U) {u : Vec d → ℝ}
     {x z : Vec d} {r κ c : ℝ} (hr0 : 0 < r) (hc : 0 < c) (hκ0 : 0 < κ)
     (hwL : MemLp (U.indicator u) 2 (volume.restrict (ball x (8 * r))))
@@ -503,17 +512,20 @@ private theorem boundary_l715 (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hH : H
 
 /-- **Step 3 of the proof of Lemma 7.15** ((3.19) and (3.115) for `u₂`, AKM 18215-18230): for
 `d ≥ 1`, `Λ ≥ 1`, `CL > 0` and a bounded Lipschitz domain `U` there is `C(d, Λ, CL, U)` such that,
-under `H01InterBallMulHypothesis`, for every coefficient field `a`, every positive 2-Lipschitz `ρ`
+under `H01InterBallMulHypothesis` (a pending input, see the module docstring), for every
+coefficient field `a`, every positive 2-Lipschitz `ρ`
 above which the interior and boundary Lipschitz estimates on `U` hold with constant `CL`, every
 open `Ũ` with `B_{3/4} ∩ U ⊆ Ũ ⊆ U`, every `u₂ ∈ H¹(Ũ)` (gradient `g₂`) solving
 `-∇·(a∇u₂) = 0` in `Ũ` and vanishing on `B_{3/4} ∩ ∂U`, and every `x ∈ B_{1/2} ∩ U`,
 `M_ρ(1_Ũ |∇u₂|²)(x) ≤ C ∫_Ũ |∇u₂|²`.
 
 For a radius `r > ρ(x)`: if `r ≥ 1/32`, directly; otherwise the average on `B_r(x)` is bounded by
-`(2r)⁻¹ ‖1_U u₂ - (1_U u₂)_{B_{2r}(x)}‖_{L̲²(B_{2r}(x))}` (interior Caccioppoli, `B_{2r}(x) ⊆ U`) or by
-the same quantity at the radius `8r` (boundary Caccioppoli at a point of `∂U ∩ B_{2r}(x)` with the
-reabsorption, `B_{2r}(x) ⊄ U`); the Lipschitz estimate at the centre `x`
-(`exists_scaledOscillation_indicator_le`, Theorems 3.3 and 3.26) carries it to the radius `1/4`,
+`(2r)⁻¹ ‖1_U u₂ - (1_U u₂)_{B_{2r}(x)}‖_{L̲²(B_{2r}(x))}` (interior Caccioppoli,
+`B_{2r}(x) ⊆ U`) or by the same quantity at the radius `8r` (boundary Caccioppoli at a point of
+`∂U ∩ B_{2r}(x)` with the reabsorption, `B_{2r}(x) ⊄ U`; the reabsorption is the display of the
+proof of (7.38), AKM 18170-18183); the Lipschitz estimate at the centre `x`
+(`exists_scaledOscillation_indicator_le`, Theorems 3.3 and 3.26 combined at a centre of `U` near
+`∂U` as in Remark 3.28) carries it to the radius `1/4`,
 and Poincaré on `B_{1/4}(x)` for `1_U u₂` gives `C ‖∇u₂‖_{L²(Ũ)}`. -/
 theorem exists_coarsenedMaximalFunction_lemma715Harmonic_le (hd : 1 ≤ d) {Λ CL : ℝ}
     (hΛ : 1 ≤ Λ) (hCL : 0 < CL) (hH : H01InterBallMulHypothesis d) {U : Set (Vec d)}
@@ -639,6 +651,351 @@ theorem exists_coarsenedMaximalFunction_lemma715Harmonic_le (hd : 1 ≤ d) {Λ C
   unfold indicatorSqNorm
   rw [integral_indicator hVm, Measure.restrict_restrict hVm, inter_comm]
   exact ENNReal.ofReal_le_ofReal (hmain r hr.1 hr.2)
+
+
+/-! ## The assembly of Lemma 7.15 -/
+
+/-- `‖|G|‖²_{L̲²(W)} = |W|⁻¹ ∫_W |G|²`, as a lower integral. -/
+private theorem eLpMeanNormOn_two_sq_l715 {W : Set (Vec d)} {G : Vec d → Vec d}
+    (hG : AEStronglyMeasurable G (volume.restrict W)) :
+    (PDE.eLpMeanNormOn W 2 (fun x => euclideanNorm (G x))) ^ 2 =
+      (volume W)⁻¹ * ∫⁻ x in W, ENNReal.ofReal (euclideanSq (G x)) := by
+  have h := eLpMeanNormOn_rpow_eq (U := W) (s := 2) two_pos
+    (continuous_euclideanNorm_of_vec.comp_aestronglyMeasurable hG)
+  have e2 : ENNReal.ofReal 2 = 2 := by norm_num
+  simp only [e2, ENNReal.rpow_two] at h
+  rw [h]
+  congr 1
+  refine lintegral_congr fun x => ?_
+  have h0 : 0 ≤ euclideanNorm (G x) := Real.sqrt_nonneg _
+  have h1 : euclideanNorm (G x) ^ 2 = euclideanSq (G x) := by
+    unfold euclideanNorm
+    exact Real.sq_sqrt (euclideanSq_nonneg' _)
+  rw [Real.enorm_eq_ofReal h0, ← ENNReal.ofReal_pow h0, h1]
+
+private theorem euclideanSq_sub_le_l715 (v w : Vec d) :
+    euclideanSq (v - w) ≤ 2 * euclideanSq v + 2 * euclideanSq w := by
+  unfold euclideanSq dot
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun i _ => ?_
+  simp only [Pi.sub_apply]
+  nlinarith [sq_nonneg (v i + w i)]
+
+private theorem coarsenedMaximalFunction_indicatorSqNorm_mono_l715 {V W : Set (Vec d)}
+    (hVW : V ⊆ W) (ρ : Vec d → ℝ) (F : Vec d → Vec d) (x : Vec d) :
+    coarsenedMaximalFunction ρ (indicatorSqNorm V F) x ≤
+      coarsenedMaximalFunction ρ (indicatorSqNorm W F) x := by
+  unfold coarsenedMaximalFunction
+  refine iSup₂_mono fun r _ => mul_le_mul' le_rfl (lintegral_mono fun y => ?_)
+  unfold indicatorSqNorm
+  by_cases hy : y ∈ V
+  · rw [indicator_of_mem hy, indicator_of_mem (hVW hy)]
+  · rw [indicator_of_notMem hy]
+    simp
+
+/-- `∫_W |G|² = |W| ‖|G|‖²_{L̲²(W)}` as lower integrals, for `0 < |W| < ∞`. -/
+private theorem lintegral_ofReal_euclideanSq_eq_l715 {W : Set (Vec d)} {G : Vec d → Vec d}
+    (hG : AEStronglyMeasurable G (volume.restrict W)) (h0 : volume W ≠ 0) (ht : volume W ≠ ⊤) :
+    ∫⁻ x in W, ENNReal.ofReal (euclideanSq (G x)) =
+      volume W * (PDE.eLpMeanNormOn W 2 (fun x => euclideanNorm (G x))) ^ 2 := by
+  rw [eLpMeanNormOn_two_sq_l715 hG, ← mul_assoc, ENNReal.mul_inv_cancel h0 ht, one_mul]
+
+/-- **Lemma 7.15** (7.37), deterministic form, under the localized characterization of `H¹₀`
+(`H01InterBallMulHypothesis`, a pending input: the theorem `lemma_7_15` follows once it is
+supplied). Proof as printed: Step 1 splits `u = u₁ + u₂` on `Ũ`
+(`exists_lemma715Decomposition`) and the maximal function at `x ∈ B_{1/2}`
+(`coarsenedMaximalFunction_indicatorSqNorm_le_lemma715`); Step 2 bounds the `u₁` part by the global
+form on `Ũ` (`lemma_7_15_global_of_isLipschitzOpenSet`, with the boundary estimate on `∂Ũ`) and the
+energy bound `‖∇u₁‖_{L²(Ũ)} ≤ C ‖∇u‖_{L²(B_1 ∩ U)}`; Step 3 bounds the `u₂` part pointwise
+(`exists_coarsenedMaximalFunction_lemma715Harmonic_le`) by `C ‖∇u₂‖²_{L²(Ũ)} ≤ C Λ ‖∇u‖²_{L²(Ũ)}`.
+The norms over `Ũ`, `B_{1/2} ∩ U` and `B_1 ∩ U` are compared with the volume ratios of these fixed
+sets, so the constant depends on `U` and `Ũ`. -/
+theorem lemma_7_15_of_h01InterBallMulHypothesis (hH : ∀ d, H01InterBallMulHypothesis d) :
+    lemma_7_15_statement := by
+  intro d Λ CL p γ U hd hΛ hCL hp _ _ hU hUb V hV
+  obtain ⟨hVc, h34, hV1, -⟩ := hV
+  have hVo : IsOpen V := hVc.1
+  have hVm : MeasurableSet V := hVo.measurableSet
+  have hVU : V ⊆ U := fun y hy => (hV1 hy).2
+  have hVb : Bornology.IsBounded V := (isBounded_ball (0 : Vec d) 1).subset fun y hy => (hV1 hy).1
+  have hUL : IsLipschitzDomain U := isLipschitzDomain_of_isCkAlphaDomain_one hU
+  have hUo : IsOpen U := hUL.1
+  have hUm : MeasurableSet U := hUo.measurableSet
+  have hp0 : 0 < p := by linarith
+  set s : ℝ := p / 2 with hsdef
+  have hs1 : 1 ≤ s := by rw [hsdef]; linarith
+  have hs0 : 0 < s := by linarith
+  have hWhm : MeasurableSet (ball (0 : Vec d) (1 / 2) ∩ U) := (measurableSet_ball' 0 _).inter hUm
+  have hW1m : MeasurableSet (ball (0 : Vec d) 1 ∩ U) := (measurableSet_ball' 0 _).inter hUm
+  -- the empty case
+  by_cases hWh0 : volume (ball (0 : Vec d) (1 / 2) ∩ U) = 0
+  · refine ⟨1, one_pos, fun a ρ _ _ _ _ _ u g F _ _ => ?_⟩
+    unfold normalizedLqNorm
+    rw [Measure.restrict_eq_zero.2 hWh0, lintegral_zero_measure, mul_zero,
+      ENNReal.zero_rpow_of_pos (one_div_pos.2 hs0)]
+    positivity
+  -- the volumes
+  have hWhB : ball (0 : Vec d) (1 / 2) ∩ U ⊆ V := fun y hy => h34 ⟨(ball_subset_ball_of_norm
+    (by rw [euclideanNorm_self_sub_l715]; norm_num) : ball (0 : Vec d) (1 / 2) ⊆
+      ball (0 : Vec d) (3 / 4)) hy.1, hy.2⟩
+  have hWht : volume (ball (0 : Vec d) (1 / 2) ∩ U) ≠ ⊤ :=
+    ne_top_of_le_ne_top (volume_ball_ne_top' 0 _) (measure_mono inter_subset_left)
+  have hVne : V.Nonempty := (nonempty_of_measure_ne_zero hWh0).mono hWhB
+  have hV0 : volume V ≠ 0 := hVo.measure_ne_zero volume hVne
+  have hVt : volume V ≠ ⊤ := hVb.measure_lt_top.ne
+  have hW10 : volume (ball (0 : Vec d) 1 ∩ U) ≠ 0 := fun h => hV0 (measure_mono_null hV1 h)
+  have hW1t : volume (ball (0 : Vec d) 1 ∩ U) ≠ ⊤ :=
+    ne_top_of_le_ne_top (volume_ball_ne_top' 0 _) (measure_mono inter_subset_left)
+  have hB14 : volume (ball (0 : Vec d) (1 / 4)) ≠ 0 := volume_ball_ne_zero' 0 (by norm_num)
+  -- the constants
+  obtain ⟨C15, hC15, hglob⟩ := lemma_7_15_global_of_isLipschitzOpenSet hd hΛ hCL hp
+    (isCkAlphaOpenSet_zero_one_of_one hVc) hVne hVb
+  obtain ⟨C3, hC3, hstep3⟩ :=
+    exists_coarsenedMaximalFunction_lemma715Harmonic_le hd hΛ hCL (hH d) hUL hUb
+  obtain ⟨rV, hrV⟩ : ∃ rV : ℝ≥0∞, rV = volume (ball (0 : Vec d) 1 ∩ U) * (volume V)⁻¹ :=
+    ⟨_, rfl⟩
+  have hrVt : rV ≠ ⊤ := by rw [hrV]; exact ENNReal.mul_ne_top hW1t (ENNReal.inv_ne_top.2 hV0)
+  obtain ⟨c₁, hc₁⟩ : ∃ c₁ : ℝ≥0∞,
+      c₁ = ENNReal.ofReal C15 * (ENNReal.ofReal (2 * (1 + Λ)) * rV + rV ^ (1 / s)) := ⟨_, rfl⟩
+  have hc₁t : c₁ ≠ ⊤ := by
+    rw [hc₁]
+    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.2
+      ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hrVt,
+        ENNReal.rpow_ne_top_of_nonneg (one_div_nonneg.2 hs0.le) hrVt⟩)
+  obtain ⟨R, hR⟩ : ∃ R : ℝ≥0∞, R = (volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ * volume V :=
+    ⟨_, rfl⟩
+  have hRt : R ≠ ⊤ := by rw [hR]; exact ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hWh0) hVt
+  obtain ⟨K, hK⟩ : ∃ K : ℝ≥0∞, K = 2 * ENNReal.ofReal (C3 * Λ) * volume (ball (0 : Vec d) 1 ∩ U) +
+      (volume (ball (0 : Vec d) (1 / 4)))⁻¹ * volume (ball (0 : Vec d) 1 ∩ U) := ⟨_, rfl⟩
+  have hKt : K ≠ ⊤ := by
+    rw [hK]
+    exact ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top
+      ENNReal.ofReal_ne_top) hW1t, ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hB14) hW1t⟩
+  obtain ⟨κ, hκ⟩ : ∃ κ : ℝ≥0∞,
+      κ = 2 ^ (s - 1) * (2 ^ s * R * c₁ ^ s + K ^ s) := ⟨_, rfl⟩
+  have h2s1 : (2 : ℝ≥0∞) ^ (s - 1) ≠ ⊤ :=
+    ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top
+  have h2s : (2 : ℝ≥0∞) ^ s ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hs0.le ENNReal.ofNat_ne_top
+  have hκt : κ ≠ ⊤ := by
+    rw [hκ]
+    exact ENNReal.mul_ne_top h2s1 (ENNReal.add_ne_top.2
+      ⟨ENNReal.mul_ne_top (ENNReal.mul_ne_top h2s hRt)
+        (ENNReal.rpow_ne_top_of_nonneg hs0.le hc₁t),
+        ENNReal.rpow_ne_top_of_nonneg hs0.le hKt⟩)
+  set C : ℝ := (κ ^ (1 / s)).toReal + 1 with hC
+  have hCpos : 0 < C := by
+    have := ENNReal.toReal_nonneg (a := κ ^ (1 / s))
+    linarith
+  refine ⟨C, hCpos, ?_⟩
+  intro a ρ hρpos hρ hLip hBU hBV u g F hsol hvan
+  have hcont := continuous_of_lipschitz_two hρ
+  -- Step 1
+  obtain ⟨u₂, g₂, h01, hsol1, hH2, hdiv2, hE2⟩ :=
+    exists_lemma715Decomposition hΛ a hVo hVb hV1 hsol
+  have hvan2 := vanishesOnFrontierWithin_lemma715Harmonic hVo hVb h34 hVU hvan h01
+  set g₁ : Vec d → Vec d := fun x => g x - g₂ x with hg₁
+  set X := PDE.eLpMeanNormOn (ball (0 : Vec d) 1 ∩ U) 2 (fun x => euclideanNorm (g x)) with hX
+  set MF := coarsenedMaximalFunction ρ (indicatorSqNorm (ball (0 : Vec d) 1 ∩ U) F) with hMF
+  set YF := normalizedLqNorm (ball (0 : Vec d) 1 ∩ U) s MF with hYF
+  set Mg := coarsenedMaximalFunction ρ (indicatorSqNorm (ball (0 : Vec d) 1 ∩ U) g) with hMg
+  set M1 := coarsenedMaximalFunction ρ (indicatorSqNorm V g₁) with hM1
+  set N1 := normalizedLqNorm V s M1 with hN1def
+  set Wt : ℝ≥0∞ := X ^ 2 + YF with hWt
+  have hgW : AEStronglyMeasurable g (volume.restrict (ball (0 : Vec d) 1 ∩ U)) :=
+    hsol.1.2.1.aestronglyMeasurable
+  have hgV : AEStronglyMeasurable g (volume.restrict V) := hgW.mono_measure
+    (Measure.restrict_mono hV1 le_rfl)
+  have hg2V : AEStronglyMeasurable g₂ (volume.restrict V) := hH2.2.1.aestronglyMeasurable
+  have hgc : ∀ i, MemLp (fun y => g y i) 2 (volume.restrict (ball (0 : Vec d) 1 ∩ U)) := fun i =>
+    hsol.1.2.1.continuousLinearMap_comp (ContinuousLinearMap.proj i : Vec d →L[ℝ] ℝ)
+  have hgi : IntegrableOn (fun y => euclideanSq (g y)) (ball (0 : Vec d) 1 ∩ U) :=
+    integrableOn_euclideanSq_of_coord hgc
+  have hgiV : IntegrableOn (fun y => euclideanSq (g y)) V := hgi.mono_set hV1
+  have hg2i : IntegrableOn (fun y => euclideanSq (g₂ y)) V := integrableOn_euclideanSq_of_coord
+    fun i => hH2.2.1.continuousLinearMap_comp (ContinuousLinearMap.proj i : Vec d →L[ℝ] ℝ)
+  have hg1i : IntegrableOn (fun y => euclideanSq (g₁ y)) V := integrableOn_euclideanSq_of_coord
+    fun i => h01.2.1.continuousLinearMap_comp (ContinuousLinearMap.proj i : Vec d →L[ℝ] ℝ)
+  -- `∫_Ũ |∇u|² ≤ |B_1 ∩ U| X²`, as lower integrals
+  have hIW := lintegral_ofReal_euclideanSq_eq_l715 hgW hW10 hW1t
+  rw [← hX] at hIW
+  have hIV : ENNReal.ofReal (∫ y in V, euclideanSq (g y)) ≤
+      volume (ball (0 : Vec d) 1 ∩ U) * X ^ 2 := by
+    rw [ofReal_integral_eq_lintegral_ofReal hgiV
+      (Filter.Eventually.of_forall fun y => euclideanSq_nonneg' _), ← hIW]
+    exact lintegral_mono_set hV1
+  -- Step 2: the `u₁` part, by the global form on `Ũ`
+  have hN1 : N1 ≤ c₁ * Wt := by
+    have h := hglob a ρ hρpos hρ hLip hBV (fun x => u x - u₂ x) g₁ F hsol1 h01
+    -- the energy of `u₁`
+    have hXV : (PDE.eLpMeanNormOn V 2 (fun x => euclideanNorm (g₁ x))) ^ 2 ≤
+        ENNReal.ofReal (2 * (1 + Λ)) * rV * X ^ 2 := by
+      rw [eLpMeanNormOn_two_sq_l715 (G := g₁) (hgV.sub hg2V)]
+      have hpt : ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g₁ y)) ≤
+          2 * (∫⁻ y in V, ENNReal.ofReal (euclideanSq (g y))) +
+            2 * ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g₂ y)) := by
+        rw [← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
+          ← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top]
+        have hmg : AEMeasurable (fun y => 2 * ENNReal.ofReal (euclideanSq (g y)))
+            (volume.restrict V) :=
+          (ENNReal.measurable_ofReal.comp_aemeasurable hgiV.aemeasurable).const_mul 2
+        refine (lintegral_mono fun y => ?_).trans (le_of_eq (lintegral_add_left' hmg _))
+        rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul zero_le_two,
+          ← ENNReal.ofReal_mul zero_le_two,
+          ← ENNReal.ofReal_add (by have := euclideanSq_nonneg' (g y); positivity)
+            (by have := euclideanSq_nonneg' (g₂ y); positivity)]
+        exact ENNReal.ofReal_le_ofReal (euclideanSq_sub_le_l715 _ _)
+      have h2 : ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g₂ y)) ≤
+          ENNReal.ofReal Λ * ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g y)) := by
+        rw [← ofReal_integral_eq_lintegral_ofReal hg2i
+            (Filter.Eventually.of_forall fun y => euclideanSq_nonneg' _),
+          ← ofReal_integral_eq_lintegral_ofReal hgiV
+            (Filter.Eventually.of_forall fun y => euclideanSq_nonneg' _),
+          ← ENNReal.ofReal_mul (by linarith)]
+        exact ENNReal.ofReal_le_ofReal hE2
+      have hVW : ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g y)) ≤
+          volume (ball (0 : Vec d) 1 ∩ U) * X ^ 2 := by
+        rw [← hIW]; exact lintegral_mono_set hV1
+      have h3 : ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g₁ y)) ≤
+          ENNReal.ofReal (2 * (1 + Λ)) * (volume (ball (0 : Vec d) 1 ∩ U) * X ^ 2) := by
+        have e2 : ENNReal.ofReal (2 * (1 + Λ)) = 2 + 2 * ENNReal.ofReal Λ := by
+          rw [mul_add, mul_one, ENNReal.ofReal_add zero_le_two (by linarith),
+            ENNReal.ofReal_mul zero_le_two]
+          norm_num
+        calc ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g₁ y))
+            ≤ 2 * (∫⁻ y in V, ENNReal.ofReal (euclideanSq (g y))) +
+                2 * (ENNReal.ofReal Λ * ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g y))) :=
+              hpt.trans (add_le_add le_rfl (mul_le_mul' (le_refl (2 : ℝ≥0∞)) h2))
+          _ = ENNReal.ofReal (2 * (1 + Λ)) * ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g y)) := by
+              rw [e2]
+              ring
+          _ ≤ _ := mul_le_mul' le_rfl hVW
+      calc (volume V)⁻¹ * ∫⁻ y in V, ENNReal.ofReal (euclideanSq (g₁ y))
+          ≤ (volume V)⁻¹ * (ENNReal.ofReal (2 * (1 + Λ)) *
+              (volume (ball (0 : Vec d) 1 ∩ U) * X ^ 2)) := mul_le_mul' le_rfl h3
+        _ = _ := by rw [hrV]; ring
+    -- the `F` term
+    have hYV : normalizedLqNorm V s (coarsenedMaximalFunction ρ (indicatorSqNorm V F)) ≤
+        rV ^ (1 / s) * YF := by
+      unfold normalizedLqNorm
+      rw [hYF, normalizedLqNorm, ← ENNReal.mul_rpow_of_nonneg _ _ (one_div_nonneg.2 hs0.le)]
+      refine ENNReal.rpow_le_rpow ?_ (one_div_nonneg.2 hs0.le)
+      calc (volume V)⁻¹ * ∫⁻ x in V, coarsenedMaximalFunction ρ (indicatorSqNorm V F) x ^ s
+          ≤ (volume V)⁻¹ * ∫⁻ x in ball (0 : Vec d) 1 ∩ U, MF x ^ s :=
+            mul_le_mul' le_rfl ((lintegral_mono fun x => ENNReal.rpow_le_rpow
+              (coarsenedMaximalFunction_indicatorSqNorm_mono_l715 hV1 ρ F x) hs0.le).trans
+              (lintegral_mono_set hV1))
+        _ = rV * ((volume (ball (0 : Vec d) 1 ∩ U))⁻¹ *
+              ∫⁻ x in ball (0 : Vec d) 1 ∩ U, MF x ^ s) := by
+            rw [hrV, show volume (ball (0 : Vec d) 1 ∩ U) * (volume V)⁻¹ *
+                ((volume (ball (0 : Vec d) 1 ∩ U))⁻¹ * ∫⁻ x in ball (0 : Vec d) 1 ∩ U, MF x ^ s) =
+                (volume V)⁻¹ * (volume (ball (0 : Vec d) 1 ∩ U) *
+                  (volume (ball (0 : Vec d) 1 ∩ U))⁻¹) *
+                  ∫⁻ x in ball (0 : Vec d) 1 ∩ U, MF x ^ s by ring,
+              ENNReal.mul_inv_cancel hW10 hW1t, mul_one]
+    calc N1 ≤ ENNReal.ofReal C15 * ((PDE.eLpMeanNormOn V 2 (fun x => euclideanNorm (g₁ x))) ^ 2 +
+          normalizedLqNorm V s (coarsenedMaximalFunction ρ (indicatorSqNorm V F))) := h
+      _ ≤ ENNReal.ofReal C15 * (ENNReal.ofReal (2 * (1 + Λ)) * rV * X ^ 2 + rV ^ (1 / s) * YF) :=
+          mul_le_mul' le_rfl (add_le_add hXV hYV)
+      _ ≤ ENNReal.ofReal C15 * ((ENNReal.ofReal (2 * (1 + Λ)) * rV + rV ^ (1 / s)) * Wt) := by
+          refine mul_le_mul' le_rfl ?_
+          rw [add_mul]
+          exact add_le_add (mul_le_mul' le_rfl le_self_add) (mul_le_mul' le_rfl le_add_self)
+      _ = c₁ * Wt := by rw [hc₁, mul_assoc]
+  -- Step 3 and the split of Step 1: the pointwise bound at `x ∈ B_{1/2} ∩ U`
+  obtain ⟨B, hB⟩ : ∃ B : ℝ≥0∞, B = 2 * ENNReal.ofReal (C3 * ∫ y in V, euclideanSq (g₂ y)) +
+      (volume (ball (0 : Vec d) (1 / 4)))⁻¹ *
+        ∫⁻ y in ball (0 : Vec d) 1 ∩ U, ‖euclideanSq (g y)‖ₑ := ⟨_, rfl⟩
+  have hpt : ∀ x ∈ ball (0 : Vec d) (1 / 2) ∩ U, Mg x ≤ 2 * M1 x + B := by
+    intro x hx
+    have h1 := coarsenedMaximalFunction_indicatorSqNorm_le_lemma715 hUm h34 ρ (g := g) (g₁ := g₁)
+      (g₂ := g₂) (fun y _ => (sub_add_cancel (g y) (g₂ y)).symm)
+      ((integrable_indicator_iff hVm).2 hg1i).aemeasurable hx.1
+    have h2 := hstep3 a ρ hρpos hρ hLip hBU V hVo h34 hVU u₂ g₂ hH2 hdiv2 hvan2 x hx
+    calc Mg x ≤ 2 * (M1 x + coarsenedMaximalFunction ρ (indicatorSqNorm V g₂) x) +
+          (volume (ball (0 : Vec d) (1 / 4)))⁻¹ *
+            ∫⁻ y in ball (0 : Vec d) 1 ∩ U, ‖euclideanSq (g y)‖ₑ := h1
+      _ ≤ 2 * (M1 x + ENNReal.ofReal (C3 * ∫ y in V, euclideanSq (g₂ y))) +
+          (volume (ball (0 : Vec d) (1 / 4)))⁻¹ *
+            ∫⁻ y in ball (0 : Vec d) 1 ∩ U, ‖euclideanSq (g y)‖ₑ :=
+          add_le_add (mul_le_mul' le_rfl (add_le_add le_rfl h2)) le_rfl
+      _ = 2 * M1 x + B := by rw [hB]; ring
+  have hBK : B ≤ K * Wt := by
+    have hE : ∫⁻ y in ball (0 : Vec d) 1 ∩ U, ‖euclideanSq (g y)‖ₑ =
+        volume (ball (0 : Vec d) 1 ∩ U) * X ^ 2 := by
+      rw [← hIW]
+      exact lintegral_congr fun y => Real.enorm_of_nonneg (euclideanSq_nonneg' _)
+    have hC3 : ENNReal.ofReal (C3 * ∫ y in V, euclideanSq (g₂ y)) ≤
+        ENNReal.ofReal (C3 * Λ) * (volume (ball (0 : Vec d) 1 ∩ U) * X ^ 2) := by
+      calc ENNReal.ofReal (C3 * ∫ y in V, euclideanSq (g₂ y))
+          ≤ ENNReal.ofReal (C3 * Λ * ∫ y in V, euclideanSq (g y)) := by
+            refine ENNReal.ofReal_le_ofReal ?_
+            rw [mul_assoc]
+            exact mul_le_mul_of_nonneg_left hE2 hC3.le
+        _ = ENNReal.ofReal (C3 * Λ) * ENNReal.ofReal (∫ y in V, euclideanSq (g y)) :=
+            ENNReal.ofReal_mul (by positivity)
+        _ ≤ _ := mul_le_mul' le_rfl hIV
+    rw [hB, hE, hK]
+    calc 2 * ENNReal.ofReal (C3 * ∫ y in V, euclideanSq (g₂ y)) +
+          (volume (ball (0 : Vec d) (1 / 4)))⁻¹ * (volume (ball (0 : Vec d) 1 ∩ U) * X ^ 2)
+        ≤ 2 * (ENNReal.ofReal (C3 * Λ) * (volume (ball (0 : Vec d) 1 ∩ U) * X ^ 2)) +
+          (volume (ball (0 : Vec d) (1 / 4)))⁻¹ * (volume (ball (0 : Vec d) 1 ∩ U) * X ^ 2) :=
+          add_le_add (mul_le_mul' le_rfl hC3) le_rfl
+      _ = (2 * ENNReal.ofReal (C3 * Λ) * volume (ball (0 : Vec d) 1 ∩ U) +
+          (volume (ball (0 : Vec d) (1 / 4)))⁻¹ * volume (ball (0 : Vec d) 1 ∩ U)) * X ^ 2 := by
+          ring
+      _ ≤ _ := mul_le_mul' le_rfl le_self_add
+  -- integration over `B_{1/2} ∩ U`
+  have hptS : ∀ x ∈ ball (0 : Vec d) (1 / 2) ∩ U,
+      Mg x ^ s ≤ 2 ^ (s - 1) * (2 ^ s * M1 x ^ s + B ^ s) := by
+    intro x hx
+    calc Mg x ^ s ≤ (2 * M1 x + B) ^ s := ENNReal.rpow_le_rpow (hpt x hx) hs0.le
+      _ ≤ 2 ^ (s - 1) * ((2 * M1 x) ^ s + B ^ s) := ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hs1
+      _ = 2 ^ (s - 1) * (2 ^ s * M1 x ^ s + B ^ s) := by
+          rw [ENNReal.mul_rpow_of_nonneg _ _ hs0.le]
+  have hN1s : N1 ^ s = (volume V)⁻¹ * ∫⁻ x in V, M1 x ^ s := by
+    rw [hN1def, normalizedLqNorm, ← ENNReal.rpow_mul, one_div_mul_cancel hs0.ne', ENNReal.rpow_one]
+  have hM1W : (volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ *
+      ∫⁻ x in ball (0 : Vec d) (1 / 2) ∩ U, M1 x ^ s ≤ R * N1 ^ s := by
+    rw [hN1s, hR, show (volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ * volume V *
+        ((volume V)⁻¹ * ∫⁻ x in V, M1 x ^ s) = (volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ *
+          (volume V * (volume V)⁻¹) * ∫⁻ x in V, M1 x ^ s by ring,
+      ENNReal.mul_inv_cancel hV0 hVt, mul_one]
+    exact mul_le_mul' le_rfl (lintegral_mono_set hWhB)
+  have hJ : (volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ *
+      ∫⁻ x in ball (0 : Vec d) (1 / 2) ∩ U, Mg x ^ s ≤ κ * Wt ^ s := by
+    calc (volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ *
+          ∫⁻ x in ball (0 : Vec d) (1 / 2) ∩ U, Mg x ^ s
+        ≤ (volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ *
+            ∫⁻ x in ball (0 : Vec d) (1 / 2) ∩ U, 2 ^ (s - 1) * (2 ^ s * M1 x ^ s + B ^ s) :=
+          mul_le_mul' le_rfl (setLIntegral_mono' hWhm hptS)
+      _ = 2 ^ (s - 1) * (2 ^ s * ((volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ *
+            ∫⁻ x in ball (0 : Vec d) (1 / 2) ∩ U, M1 x ^ s) +
+            B ^ s * ((volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ *
+              volume (ball (0 : Vec d) (1 / 2) ∩ U))) := by
+          rw [lintegral_const_mul' _ _ h2s1, lintegral_add_right' _ aemeasurable_const,
+            lintegral_const_mul' _ _ h2s, setLIntegral_const]
+          ring
+      _ ≤ 2 ^ (s - 1) * (2 ^ s * (R * (c₁ * Wt) ^ s) + (K * Wt) ^ s * 1) := by
+          rw [ENNReal.inv_mul_cancel hWh0 hWht]
+          refine mul_le_mul' le_rfl (add_le_add (mul_le_mul' le_rfl (hM1W.trans
+            (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hN1 hs0.le)))) ?_)
+          exact mul_le_mul' (ENNReal.rpow_le_rpow hBK hs0.le) le_rfl
+      _ = κ * Wt ^ s := by
+          rw [hκ, ENNReal.mul_rpow_of_nonneg _ _ hs0.le, ENNReal.mul_rpow_of_nonneg _ _ hs0.le]
+          ring
+  -- conclusion
+  show normalizedLqNorm (ball (0 : Vec d) (1 / 2) ∩ U) s Mg ≤ ENNReal.ofReal C * Wt
+  unfold normalizedLqNorm
+  have hκC : κ ^ (1 / s) ≤ ENNReal.ofReal C :=
+    (ENNReal.le_ofReal_iff_toReal_le (ENNReal.rpow_ne_top_of_nonneg (one_div_nonneg.2 hs0.le) hκt)
+      hCpos.le).2 (by rw [hC]; linarith)
+  calc ((volume (ball (0 : Vec d) (1 / 2) ∩ U))⁻¹ *
+        ∫⁻ x in ball (0 : Vec d) (1 / 2) ∩ U, Mg x ^ s) ^ (1 / s)
+      ≤ (κ * Wt ^ s) ^ (1 / s) := ENNReal.rpow_le_rpow hJ (one_div_nonneg.2 hs0.le)
+    _ = κ ^ (1 / s) * Wt := by
+        rw [ENNReal.mul_rpow_of_nonneg _ _ (one_div_nonneg.2 hs0.le), ← ENNReal.rpow_mul,
+          mul_one_div_cancel hs0.ne', ENNReal.rpow_one]
+    _ ≤ ENNReal.ofReal C * Wt := mul_le_mul' hκC le_rfl
 
 
 end QSH
