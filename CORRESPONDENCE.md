@@ -3943,6 +3943,11 @@ side is $O(L^{-2})$.
   `g` supported in the cell `z + (−1, 1)^d` (the hypotheses of the mesh step at `β = α` and of `annulus_majorant` at
   `β = d`). The construction of 5.14 is run on the balls `{‖y − z‖ ≤ R}` with the shifted cell majorants
   (`exists_whiteNoise_cell_majorants`), mixed as in Exercise 5.20 (`exists_vecWhiteNoise_cell_majorants`).
+- Proposition 5.21 Step 3, "By Green's representation formula, for each k ∈ ℕ ... |∇^k(u_{x,t} − u_{y,t})(z)| ≤
+  C|z|^{−(d+k)} ‖χ[Φ(t, · − x) − Φ(t, · − y)]‖_{L¹}" (AKM 13462-13470): `exists_abs_foldr_constantCoefficientPotential_le`
+  (`Ch05/Sec02/Proposition521Green.lean`), `|∂^l u(x)| ≤ C|x|^{1−d−|l|} ‖f‖₁` for `|x| ≥ 2R`, every list `l` of directions
+  (with `|l| = k + 1` for `∇^k ∇u`), by Green's representation at every order
+  (`foldr_coordinateDerivative_constantCoefficientPotential_eq`); the library had the orders `≤ 2`.
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
