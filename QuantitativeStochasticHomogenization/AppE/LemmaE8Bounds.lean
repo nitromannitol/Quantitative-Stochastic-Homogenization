@@ -387,6 +387,128 @@ theorem uDelta_E3_bound_far {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ
   rw [hsup0, hhol0, mul_zero, add_zero, add_zero] at hbound
   exact hbound
 
+/-- **Sup and Hölder bounds of the representative from cylinders**: if every point `z` of `V` has
+an open neighbourhood `W` containing the points of `V` at parabolic distance `< r`, on which `u` is
+integrable with `‖u‖_{L^∞(W)} ⩽ B` and `[u]_{C^{0,β}_par(W)} ⩽ B'` (essential), then
+`holderRep u` is bounded by `B` on `V` and `β`-Hölder on `V` with constant
+`max B (max B' (2B(2/r)^β))` (pairs at distance `⩾ r/2` by the bound `2B`). -/
+theorem holderRep_bounds_of_cylinders {u : Vec d × ℝ → ℝ} {V : Set (Vec d × ℝ)} {β r B B' : ℝ}
+    (hβ : 0 < β) (hr : 0 < r) (hB : 0 ≤ B) (hB' : 0 ≤ B')
+    (hcyl : ∀ z ∈ V, ∃ W : Set (Vec d × ℝ), IsOpen W ∧ z ∈ W ∧ IntegrableOn u W ∧
+      essSupNorm W u ≤ ENNReal.ofReal B ∧
+      essParabolicHolderSeminorm β W u ≤ ENNReal.ofReal B' ∧
+      ∀ w ∈ V, parabolicDist z w < r / 2 → w ∈ W) :
+    ∀ z ∈ V, ∀ w ∈ V, |HolderRep.holderRep u z| ≤ B ∧
+      |HolderRep.holderRep u z - HolderRep.holderRep u w| ≤
+        max B (max B' (2 * B * (2 / r) ^ β)) * parabolicDist z w ^ β := by
+  have hpt : ∀ z ∈ V, |HolderRep.holderRep u z| ≤ B := by
+    intro z hz
+    obtain ⟨W, hWo, hzW, hWi, hWs, hWh, -⟩ := hcyl z hz
+    exact (HolderRep.abs_holderRep_le_essSupNorm hWo hWi hβ
+      (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hWh)
+      (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hWs) hzW).trans
+      (ENNReal.toReal_le_of_le_ofReal hB hWs)
+  intro z hz w hw
+  refine ⟨hpt z hz, ?_⟩
+  have hρ0 : 0 ≤ parabolicDist z w := HolderRep.parabolicDist_nonneg z w
+  have hρβ : 0 ≤ parabolicDist z w ^ β := Real.rpow_nonneg hρ0 β
+  by_cases hρ : parabolicDist z w < r / 2
+  · obtain ⟨W, hWo, hzW, hWi, hWs, hWh, hnear⟩ := hcyl z hz
+    refine (HolderRep.abs_holderRep_sub_le hWo hβ hWi
+      (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hWh) hzW (hnear w hw hρ)).trans ?_
+    refine mul_le_mul_of_nonneg_right ?_ hρβ
+    exact (ENNReal.toReal_le_of_le_ofReal hB' hWh).trans
+      ((le_max_left _ _).trans (le_max_right _ _))
+  · push Not at hρ
+    have h2 : 1 ≤ (2 / r) ^ β * parabolicDist z w ^ β := by
+      rw [← Real.mul_rpow (by positivity) hρ0]
+      refine Real.one_le_rpow ?_ hβ.le
+      rw [div_mul_eq_mul_div, le_div_iff₀ hr]
+      linarith
+    calc |HolderRep.holderRep u z - HolderRep.holderRep u w|
+        ≤ |HolderRep.holderRep u z| + |HolderRep.holderRep u w| := abs_sub _ _
+      _ ≤ B + B := add_le_add (hpt z hz) (hpt w hw)
+      _ = 2 * B * 1 := by ring
+      _ ≤ 2 * B * ((2 / r) ^ β * parabolicDist z w ^ β) :=
+          mul_le_mul_of_nonneg_left h2 (by positivity)
+      _ = 2 * B * (2 / r) ^ β * parabolicDist z w ^ β := by ring
+      _ ≤ max B (max B' (2 * B * (2 / r) ^ β)) * parabolicDist z w ^ β :=
+          mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) hρβ
+
+/-- **Slices of `u_δ` away from the pole, uniformly in `t > 0` and `δ`** (from (E.35)): on a set `S`
+where `|x| ⩾ ε' > 0`, `∫_S u_δ(t, ·)² ⩽ (2C)²/m` with `m = min(1, aᵈ/d!·2^{-d/2})`, `a = αε'²/8`,
+since `ψ_{α,δ}(t, x)² ⩾ m (t + δ²)^{d/2}` there (`rpow_mul_exp_ge'`). -/
+theorem slice_lintegral_le_far {δ α C t ε' : ℝ} (hα : 0 < α) (ht : 0 < t) (hε' : 0 < ε')
+    {u : Vec d × ℝ → ℝ} {S : Set (Vec d)} (hS : ∀ x ∈ S, ε' ≤ euclideanNorm x)
+    (hSm : MeasurableSet S)
+    (hE : eLpNorm (fun x => u (x, t) * greenWeight d α δ t x) 2 (volume.restrict S) ≤
+      ENNReal.ofReal (C * 2 * (t + δ ^ 2) ^ ((d : ℝ) / 4))) :
+    ∫⁻ x in S, ENNReal.ofReal (u (x, t) ^ 2) ≤
+      ENNReal.ofReal ((C * 2) ^ 2 /
+        min 1 ((α * ε' ^ 2 / 8) ^ d / d.factorial * 2 ^ (-(d : ℝ) / 2))) := by
+  set a : ℝ := α * ε' ^ 2 / 8
+  set m : ℝ := min 1 (a ^ d / d.factorial * 2 ^ (-(d : ℝ) / 2))
+  have ha : 0 < a := by positivity
+  have hm : 0 < m := lt_min one_pos (by positivity)
+  set σ : ℝ := t + δ ^ 2
+  have hσ : 0 < σ := by positivity
+  set c : ℝ := m * σ ^ ((d : ℝ) / 2)
+  have hc : 0 < c := mul_pos hm (Real.rpow_pos_of_pos hσ _)
+  have hw : ∀ x ∈ S, c ≤ greenWeight d α δ t x ^ 2 := by
+    intro x hx
+    have hx2 : ε' ^ 2 ≤ euclideanSq x := by
+      have h := pow_le_pow_left₀ hε'.le (hS x hx) 2
+      rwa [show euclideanNorm x ^ 2 = euclideanSq x from Real.sq_sqrt (euclideanSq_nonneg' x)] at h
+    have hm' := rpow_mul_exp_ge' (d := d) ha.le hσ
+    have hexp : Real.exp (a / σ) ≤ Real.exp (α * euclideanSq x / (4 * σ)) ^ 2 := by
+      rw [← Real.exp_nat_mul]
+      refine Real.exp_le_exp.2 ?_
+      push_cast
+      rw [div_le_iff₀ hσ, show 2 * (α * euclideanSq x / (4 * σ)) * σ = α * euclideanSq x / 2 by
+        field_simp; ring]
+      simp only [a]
+      nlinarith
+    have hσd : (σ ^ ((d : ℝ) / 2)) ^ 2 = σ ^ ((d : ℝ) / 2) * σ ^ ((d : ℝ) / 2) := sq _
+    unfold greenWeight
+    rw [mul_pow, hσd]
+    have h0 : 0 ≤ σ ^ ((d : ℝ) / 2) := by positivity
+    calc c = m * σ ^ ((d : ℝ) / 2) := rfl
+      _ ≤ σ ^ ((d : ℝ) / 2) * Real.exp (a / σ) * σ ^ ((d : ℝ) / 2) :=
+          mul_le_mul_of_nonneg_right hm' h0
+      _ ≤ σ ^ ((d : ℝ) / 2) * Real.exp (α * euclideanSq x / (4 * σ)) ^ 2 *
+            σ ^ ((d : ℝ) / 2) := by gcongr
+      _ = σ ^ ((d : ℝ) / 2) * σ ^ ((d : ℝ) / 2) *
+            Real.exp (α * euclideanSq x / (4 * σ)) ^ 2 := by ring
+  have hpt : ∀ x ∈ S, ENNReal.ofReal (u (x, t) ^ 2) ≤
+      ENNReal.ofReal c⁻¹ * ENNReal.ofReal ((u (x, t) * greenWeight d α δ t x) ^ 2) := by
+    intro x hx
+    rw [← ENNReal.ofReal_mul (by positivity)]
+    apply ENNReal.ofReal_le_ofReal
+    calc u (x, t) ^ 2 = c⁻¹ * (u (x, t) ^ 2 * c) := by field_simp
+      _ ≤ c⁻¹ * (u (x, t) ^ 2 * greenWeight d α δ t x ^ 2) := by gcongr; exact hw x hx
+      _ = c⁻¹ * (u (x, t) * greenWeight d α δ t x) ^ 2 := by ring
+  have hgm := aestronglyMeasurable_of_eLpNorm_ne_top (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hE)
+  calc ∫⁻ x in S, ENNReal.ofReal (u (x, t) ^ 2)
+      ≤ ∫⁻ x in S, ENNReal.ofReal c⁻¹ *
+          ENNReal.ofReal ((u (x, t) * greenWeight d α δ t x) ^ 2) := setLIntegral_mono' hSm hpt
+    _ = ENNReal.ofReal c⁻¹ *
+          eLpNorm (fun x => u (x, t) * greenWeight d α δ t x) 2 (volume.restrict S) ^ 2 := by
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_ofReal_sq_eq _ hgm]
+    _ ≤ ENNReal.ofReal c⁻¹ * ENNReal.ofReal (C * 2 * σ ^ ((d : ℝ) / 4)) ^ 2 := by gcongr
+    _ ≤ ENNReal.ofReal ((C * 2) ^ 2 / m) := by
+        by_cases hC : 0 ≤ C * 2 * σ ^ ((d : ℝ) / 4)
+        · rw [← ENNReal.ofReal_pow hC, ← ENNReal.ofReal_mul (by positivity)]
+          apply le_of_eq
+          congr 1
+          have h1 : (σ ^ ((d : ℝ) / 4)) ^ 2 = σ ^ ((d : ℝ) / 2) := by
+            rw [← Real.rpow_natCast, ← Real.rpow_mul hσ.le]; norm_num; ring_nf
+          have hσ0 : 0 < σ ^ ((d : ℝ) / 2) := Real.rpow_pos_of_pos hσ _
+          rw [mul_pow, mul_pow, h1]
+          simp only [c]
+          field_simp
+        · rw [ENNReal.ofReal_of_nonpos (not_le.1 hC).le]
+          simp
+
 end E8
 
 end QSH
