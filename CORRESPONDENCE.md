@@ -4256,6 +4256,34 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   A fill of the exposure used by Lemma 9.9 Step 2, not an erratum (rulings lc-coord 10 Dec 00:42Z-00:47Z, checked by
   lc-chk).
 
+## Theorem 8.20, the random scale and (8.76) (`Ch08/Sec06/Theorem820Random.lean`)
+
+- **`theorem_8_20_of_inputs : Theorem820Inputs → theorem_8_20_statement`.**
+  - Proved here: the scale `Y_σ = X_{(σ+d)/2}^p` (`theorem820Scale`) and (8.76).
+  - Inputs: (8.70) (`Theorem820PointwiseAbove`, Steps 1-2, plan row G9) and (8.71) (`Theorem820GradientAbove`,
+    Step 3, row G10, which needs Theorem 8.12). Both hold above the scale, for a lattice family
+    `Y(z) ≤ O_{((σ+d)/2+d)/2}(C₀)` with `Y ≥ 1`.
+- **Route (AKM 21119-21137, 20706-20715).**
+  - `X_{(σ+d)/2}` is `latticeSupScale` of Remark 8.14.
+  - `Y_σ = O_{(σ+d)/(2p)}` follows from Remark 8.14 and the power rule `OsBound.rpow`. Then `(σ+d)/(2p) ⩾ σ` gives
+    `O_σ` by `OsBound.mono_exponent`.
+  - The print has `p = 1 + θ`, with `θ ⩽ (d−σ)/(2σ)`. Its last inequality is printed `⩽`; the inequality used, and
+    true, is `⩾`. The print's `θ` is named `κ`, and the power is a parameter `p` with `1 ⩽ p`, `pσ ⩽ (σ+d)/2`.
+  - (8.76) comes from the `|P − P̄|` part of (8.70), by the symmetry (E.3) of `P` and the evenness of `P̄(t, ·)` and of
+    the Gaussian (`abs_sub_homogenizedHeatKernel_le_of_min_le`).
+  - Joint measurability of `Y_σ`: a countable supremum.
+  - Continuity in `y`: Remark 8.14, `X` is 1-Lipschitz for every realization.
+  - `X ⩾ 0` off the null set where the supremum is infinite.
+- **ROUTE DEVIATION (erratum 8.20-s, ruled lc-coord 10 Dec 01:40Z, coord-check-8.20-s-x).** The print says
+  "√t ⩾ Y_σ(y) implies √s ⩾ X_{(σ+d)/2}(y)" with `s = t^{1−θ}` (AKM 21125, 21146-21153). From `√t ⩾ X^{1+θ}` it only
+  follows that `√s ⩾ X^{1−θ²}` (`X = 2`, `θ = ½`, `t = 8`: `√s ≈ 1.68 < 2`). Fix (a): `p = 1/(1−θ)` with
+  `θ ⩽ (d−σ)/(4σ) ∧ ½`, so `pσ ⩽ (1 + 2θ)σ ⩽ (σ+d)/2`; the reduction is stated for a power `1 < p` with
+  `pσ ⩽ (σ+d)/2` (DEVIATIONS.md, Theorem 8.20).
+- **The frozen statement (`7ea7cb7c`).** The exposure exponent is `θ := p − 1` (`= θ/(1−θ)` for the print's `θ`).
+  The scale is `Y_σ := max 1 (X^p)`: `Y_σ ⩾ 1` for every realization; `Y_σ^{1/p} = max 1 X` is 1-Lipschitz
+  (`abs_max_one_theorem820Scale_rpow_sub_le`); `Y_σ = X^p` almost surely (Remark 8.14), so `O_σ` is unchanged; and
+  `Y_σ ⩾ X^p`, so (8.70) and (8.71), which hold above `X^p`, hold above `Y_σ` (filled gaps).
+
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
 - The set Ω of (10.2) is `QSH.GeneralCoefficientField d Λ`: fields `a : ℝ^d → ℝ^{d×d}` with a.e.
@@ -5144,6 +5172,84 @@ side is $O(L^{-2})$.
   t ∈ [2^m, 2^{m+1}). The shell B₂∖B₁ (t = 1) is a fill (limit t ↓ 1 of (3.104)). ROUTE DEVIATION (erratum E-3.22-C): the
   constant is C(d, k, β), not the printed C(d).
   Status: partial form; printed route (route audit qa-216 PASS).
+
+## Section 8.6: Theorem 8.20, Steps 1-2 (`Ch08/Sec06/Theorem820Pointwise.lean`, `Ch08/Sec06/Theorem820FirstTerm.lean`)
+
+- **(8.90), Step 1** (`QSH.theorem_8_20_L2_of_scale`): deterministic form, in the style of Lemmas 8.22-8.25; Lemmas 8.22 and
+  8.25 are hypotheses (`lemma_8_22_statement`, `lemma_8_25_statement`), Lemma 8.23 is `lemma_8_23`. The book's split parameter `θ`
+  is `κ = θ/(2(d + 2))` (`theorem820SplitExponent`; the print's `δ(2 + d)⁻¹(d − σ)` with its `δ(d − σ)` read as `θ/2`), `θ` being the corrector exponent; the exponent of (8.90) is `κ/2`. Printed route:
+  `s = t^{1−κ}`, the decomposition into `v`, `P − Q`, `w`, `H − P̄` (with `−v`: `w = H − Q − v` by (8.85)), Lemmas 8.23, 8.22,
+  8.25 (`ε = ½`) and (3.94). Filled gaps: the bound of `H − P̄` from (8.82) at the time `t` with the absorption of
+  `1 + |x − y|/√t`; the times `t^κ < 3` (Lemma 8.22 needs `t ⩾ 3s`) by (8.47).
+  ROUTE DEVIATION (erratum 8.20-s): the hypothesis `X² ⩽ t^{1−κ}` replaces `√t ⩾ Y_σ(y)`, whose printed implication fails for
+  `Y_σ = X^{1+θ}`; with the ruled `Y_σ = X^{1/(1−θ)}` it holds (DEVIATIONS.md, 8.20-s).
+- **(8.70), Step 2, term 1** (`QSH.theorem_8_20_first_term_of_scale`): ROUTE DEVIATION (erratum 8.20-x, fill (c)): (8.91) at the
+  times `(T, τ) = (t − τ, τ)` with the pairing swapped; term 1 `∫ P(τ, x, z)(P − P̄)(T, z, y) dz` as the printed first integral
+  (Hölder with (8.90) at `(T, y)`), the second factor by (8.47) (filled gap: its `L²` norm, the print's "Observe that").
+- **(8.70), Step 2, term 2** (`QSH.theorem_8_20_second_term`, `Ch08/Sec06/Theorem820SecondTerm.lean`): fill (c), term 2
+  `∫ (P(τ, x, z) − P̄(τ, x − z)) P̄(T, z − y) dz` for `τ ⩽ ρ₀T`, bounded by `C (τ/T)^{1/2} gaussianDecay α T (x − y)`.
+  Mass `1` of both kernels ((E.4), `integral_homogenizedHeatKernel`) subtracts `P̄(T, x − y)`; the increment of
+  `P̄(T, · − y)` by the mean value theorem and `√T|∂_kP̄| ⩽ C gaussianDecay`, with the change of centre of the envelope
+  (`gaussianDecay_shift_le`); the first moment at the scale `√τ`. The ruling's sketch expands to second order; the first
+  order gives the same factor `(τ/T)^{1/2}`.
+- **(8.70), Step 2, assembly** (`Ch08/Sec06/Theorem820Assembly.lean`):
+  - `QSH.theorem_8_20_abs_sub_le_of_scale`: `|P − P̄| ⩽ C t^{−κ/(2(d + 2))} gaussianDecay α t (x − y)` for `X² ⩽ t^{1−κ}`,
+    with `τ = t^{1−2η}`, `η = κ/(2(d + 2))` (the balanced value of the ruling), `T = t − τ`, by the semigroup property of `P` and of `P̄`
+    (`integral_homogenizedHeatKernel_mul`). Filled gaps: term 1 at the time `T < t` is applied with the corrector
+    exponent `θ/2` (the hypotheses are monotone in `θ` above `X ⩾ 1`: `CorrectorOscillationAbove.mono` and its
+    companions), so that `X² ⩽ t^{1−κ}` gives `X² ⩽ T^{1−κ/2}` once `t^{κ/2} ⩾ 2`; the times below a threshold `t₀` by
+    (8.47) and the Gaussian bound of `P̄`.
+  - `QSH.theorem_8_20_H_sub_le`: `|H − P̄| ⩽ C t^{−θ/2} gaussianDecay α t (x − y)` at every `x`, by (8.82) at the time
+    `t` (AKM 21198-21212). Filled gap: (8.82) holds almost everywhere, and at every point for continuous correctors
+    (`le_of_ae_le_of_continuous`); the statement of Theorem 8.20 assumes continuous correctors almost surely.
+  - `QSH.theorem_8_20_pointwise_of_scale`: (8.70), `|H − P| + |P − P̄| ⩽ C t^{−κ/(2(d + 2))} gaussianDecay α t (x − y)`, by
+    `|H − P| ⩽ |H − P̄| + |P − P̄|` (AKM 21262-21265); the exponent `δ(d − σ)` of the statement is `κ/(2(d + 2))`.
+  - The three modules take (E.8) (`GreenGradientEnergyBound`, constant `CE α'`) as a hypothesis, as
+    `lemma_8_22_statement` does (ruling lc-coord 9 Dec 23:47Z).
+- **(8.70) above `Y_σ`, one realization** (`Ch08/Sec06/Theorem820Instantiation.lean`,
+  `QSH.theorem820PointwiseAbove_of_scale`): the input `Theorem820PointwiseAbove` of `theorem_8_20_of_inputs`
+  from `theorem_8_20_pointwise_of_scale`, with `X = latticeSupScale (Yl a)` (Remark 8.14) as the scale of
+  (3.94), (3.85), (6.8) at every `y` and of (8.52) (`Xf = X`). `√t ⩾ X^p` gives `X² ⩽ t^{1/p} ⩽ t^{1−κ}` for
+  `p(1 − κ) ⩾ 1` (erratum 8.20-s, fix (a); `exists_theorem820Power`: `p = 1/(1 − κ)` for
+  `κ ⩽ (d − σ)/(2d)`), and the rate `t^{−κ/(2(d + 2))} ⩽ t^{−δ(d−σ)}` for `δ(d − σ) ⩽ κ/(2(d + 2))`. Filled gap: the heat
+  average at every `t > 0`, below the scale from `Φ(t, ·) ⩽ (t/s)^{−d/2} Φ(s, ·)` for `t ⩽ s`
+  (`hasHeatAverage_of_le`).
+- **Theorem 8.20 from Lemmas 8.22, 8.25 and named inputs** (same module, `QSH.theorem820Inputs_of_lemmas`,
+  `QSH.theorem_8_20_of_lemmas_and_inputs`): `Theorem820Inputs`, hence `theorem_8_20_statement` by
+  `theorem_8_20_of_inputs`. Constants: `δ = β/(4(d + 2)²)` before `σ` (the print's "after shrinking δ", AKM 21225),
+  `θ = β(d − σ)`, `κ = θ/(2(d + 2)) ⩽ (d − σ)/(2d)`, `p = 1/(1 − κ)`. Named inputs, as hypotheses:
+  `Theorem820ScaleInputs` (the lattice family of the minimal scales, AKM 19935-19960, with (3.94), (3.85), (6.8) at
+  every centre, (8.52) and (E.8) almost surely, `Theorem820ScaleAt`) and `Theorem820GradientInput` ((8.71), Step 3,
+  plan row G10). (3.94) at every centre, (8.52) (Theorem 8.15 needs `IsParabolicGreenRegular`, not a hypothesis of
+  Theorem 8.20) and (E.8) do not follow from the hypotheses of `theorem_8_20_statement` in the library. Almost surely:
+  the lattice supremum is finite (Remark 8.14) and the correctors are continuous (a hypothesis of the statement).
+  `Theorem820ScaleAt` asks the `CorrectorData` to agree with the correctors of `S` at the unit slopes only (the
+  potentials of a `CorrectorData` are linear in the slope, those of `S` need not be off the unit slopes).
+- **(3.85), (6.13) and the `CorrectorData` from the library** (`Ch08/Sec06/Theorem820CorrectorScale.lean`):
+  `QSH.ae_exists_correctorData_of_fluxCorrectors` (the construction of `Ch06/Sec02/Bridge.lean` with the given `S`
+  and given flux correctors `T`: potentials of `S` at `e_k`, flux correctors the skew representatives of `T k`);
+  `QSH.exists_lattice_correctorL2Above` ((3.85) at every `y` above the lattice scale, from
+  `exists_translated_corrector_bounds` at the lattice point `v` nearest to `y`, radius `2r`, `|y − v| ⩽ d ⩽ r`, the
+  mean as the best constant, `|B_{2r}| = 2^d|B_r|`); `QSH.exists_lattice_fluxCorrectorL2Above` ((6.13) likewise, from
+  (6.13) at the origin for the given flux correctors, `exists_basis_fluxCorrector_common_scale`, carried to `v` by
+  `FluxCorrector.ae_potential_add_latticeShift`; the scale at `v` is `X ∘ translate v`, stationarity);
+  `QSH.theorem820ScaleInputs_of_named`: `Theorem820ScaleInputs` from `Theorem820NamedScaleInputs` ((3.94), (8.52),
+  (E.8) only), the three lattice families combined by their maximum, the exponent `β(d − σ)` with
+  `β = β₀ ∧ β₁/4 ∧ β₂/4 ∧ 1/d` (`d − s = (d − σ)/4` at `s = ((σ + d)/2 + d)/2`);
+  `QSH.theorem_8_20_of_lemmas_and_named_inputs`. Inherited route: both library inputs come from `sublinearCorrectors`
+  (high-contrast homogenization at a polynomial scale, see Section 6.1 above); for (6.13) this is the ROUTE DEVIATION
+  (rework pending) of `proposition_6_2_oscillation`.
+- **(3.94) from (3.85), Remark 3.19** (`Ch08/Sec06/Theorem820CorrectorOscillation.lean`,
+  `QSH.exists_correctorOscillationAbove_of_correctorL2Above`): for one coefficient field, (3.85) at `y` above `X ⩾ 1`
+  with exponent `θ` gives (3.94) at `y` above `X` with exponent `γθ`, `γ = β/(β + d)`, `β` the De Giorgi–Nash exponent
+  of `exists_ball_holder` (the book's (3.2), "after shrinking the exponent", AKM 7082-7115). The De Giorgi–Nash
+  estimate in `B_{4r}(y)` for `w − e·y − (φ_e)_{B_{4r}}`, `w = e·x + φ_e`, whose `L̲²` norm is `⩽ 2(1 + K)4r` by (3.85)
+  (the book's (3.95)). Filled gap: the interpolation (3.96) (Exercise 3.20) in the form used: `(M − D)²|B_ρ| ⩽
+  ∫_{B_{4r}} (φ_e − c)²` for `M = |φ_e(z) − c|`, `D` the oscillation on `B_ρ(z)`, with `ρ = r^{1−θ/(β+d)}`.
+  `QSH.theorem820NamedScaleInputs_of_green`: `Theorem820NamedScaleInputs` from `Theorem820GreenScaleInputs` ((8.52)
+  and (E.8) only), with (3.85) from `exists_lattice_correctorL2Above`, exponent `β(d − σ)`, `β = γβ₁/4`;
+  `QSH.theorem_8_20_of_lemmas_and_green_inputs`: Theorem 8.20 from Lemmas 8.22, 8.25 and the named inputs (8.52),
+  (E.8), (8.71).
 
 ## Section 3.3: (3.42) and (3.76) for every k (`Ch03/Sec03/Theorem38DimensionInduction.lean`)
 
