@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUniformOscillation
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorLinearFamily
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorSlopeBounds
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Uniform oscillation of the flux corrector

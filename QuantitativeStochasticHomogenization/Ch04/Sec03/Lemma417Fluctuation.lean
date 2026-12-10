@@ -5,6 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.TrialGapCore
 import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatIdentityDeterministic
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Lemma 4.17, Step 2: the fluctuation (4.63) of the averaged gradient of the maximizer
