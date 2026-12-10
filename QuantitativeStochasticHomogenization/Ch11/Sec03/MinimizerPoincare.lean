@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Corollary114
 import QuantitativeStochasticHomogenization.Ch11.Sec03.MinimizerSubcubes
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110
 
 /-!
 # The multiscale Poincaré inequality for the minimizer

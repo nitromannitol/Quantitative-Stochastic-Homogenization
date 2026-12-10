@@ -1,5 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.CubePoincare
 import QuantitativeStochasticHomogenization.Ch01.Sec04.TriadicChildren
+import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17
+import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanSqNonneg
 
 /-!
 # Proposition 1.12: the multiscale Poincaré inequality

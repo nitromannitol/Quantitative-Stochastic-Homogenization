@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffTestIdentity
 import QuantitativeStochasticHomogenization.Ch01.Sec04.CubePoincare
 import PDEFoundation.Sobolev.Ch4.Local
+import QuantitativeStochasticHomogenization.Ch01.Sec03.MinimizerOscillation
 
 /-!
 # Smooth cutoffs of `H¹` functions on arbitrary open sets
