@@ -220,6 +220,7 @@ theorem timeMap_image_Ioc' (T₀ : ℝ) {r : ℝ} (hr : 0 < r) (a b : ℝ) :
     · rw [div_le_iff₀ hr2]; nlinarith
     · rw [timeMap_apply]; field_simp; ring
 
+/-- The image of `B_{1/2} × (-3/4, -1/2)` under `cylMap c r T₀` is `lowerWindow c r T₀`. -/
 theorem cylMap_image_lowerWindow (c : Vec d) {r : ℝ} (hr : 0 < r) (T₀ : ℝ) :
     cylMap c r T₀ '' (euclideanBall (0 : Vec d) (1 / 2) ×ˢ Ioo (-3 / 4 : ℝ) (-1 / 2)) =
       lowerWindow c r T₀ := by
@@ -229,6 +230,7 @@ theorem cylMap_image_lowerWindow (c : Vec d) {r : ℝ} (hr : 0 < r) (T₀ : ℝ)
     show T₀ + r ^ 2 * (-3 / 4) = T₀ - 3 * r ^ 2 / 4 by ring,
     show T₀ + r ^ 2 * (-1 / 2) = T₀ - r ^ 2 / 2 by ring]
 
+/-- The image of `B_{1/2} × (-1/4, 0]` under `cylMap c r T₀` is `upperWindow c r T₀`. -/
 theorem cylMap_image_upperWindow (c : Vec d) {r : ℝ} (hr : 0 < r) (T₀ : ℝ) :
     cylMap c r T₀ '' (euclideanBall (0 : Vec d) (1 / 2) ×ˢ Ioc (-1 / 4 : ℝ) 0) =
       upperWindow c r T₀ := by
@@ -257,12 +259,14 @@ theorem mean_lintegral_comp_cylMap (c : Vec d) {r : ℝ} (hr : 0 < r) (T₀ : �
   rw [hint, hvol, ENNReal.mul_inv (Or.inl hk0) (Or.inl hkt), mul_mul_mul_comm,
     ENNReal.inv_mul_cancel hk0 hkt, one_mul]
 
+/-- Balls increase with the radius. -/
 theorem mem_euclideanBall_of_le {c x : Vec d} {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s)
     (hx : x ∈ euclideanBall c r) : x ∈ euclideanBall c s := by
   have h : euclideanSqDist x c < r ^ 2 := hx
   show euclideanSqDist x c < s ^ 2
   nlinarith [mul_le_mul hrs hrs hr (hr.trans hrs)]
 
+/-- The lower window lies in `B_ρ(c) × I'`. -/
 theorem lowerWindow_subset {c : Vec d} {ρ T₀ : ℝ} (hρ : 0 < ρ) {I' : Set ℝ}
     (hI' : Ioc (T₀ - ρ ^ 2) T₀ ⊆ I') : lowerWindow c ρ T₀ ⊆ euclideanBall c ρ ×ˢ I' := by
   rintro ⟨x, t⟩ ⟨hx, ht⟩
@@ -270,6 +274,7 @@ theorem lowerWindow_subset {c : Vec d} {ρ T₀ : ℝ} (hρ : 0 < ρ) {I' : Set 
   exact ⟨mem_euclideanBall_of_le (by positivity) (by linarith) hx,
     hI' ⟨by linarith [ht.1], by linarith [ht.2]⟩⟩
 
+/-- The lower window has positive volume. -/
 theorem volume_lowerWindow_ne_zero (c : Vec d) {ρ : ℝ} (hρ : 0 < ρ) (T₀ : ℝ) :
     volume (lowerWindow c ρ T₀) ≠ 0 := by
   have hρ2 := pow_pos hρ 2
@@ -279,6 +284,7 @@ theorem volume_lowerWindow_ne_zero (c : Vec d) {ρ : ℝ} (hρ : 0 < ρ) (T₀ :
       (PDE.volume_euclideanBall_toReal_pos c (by positivity : (0 : ℝ) < ρ / 2))).1.ne'
   · exact (ENNReal.ofReal_pos.2 (by linarith)).ne'
 
+/-- The lower window has finite volume. -/
 theorem volume_lowerWindow_ne_top (c : Vec d) {ρ : ℝ} (hρ : 0 < ρ) (T₀ : ℝ) :
     volume (lowerWindow c ρ T₀) ≠ ⊤ := by
   rw [lowerWindow, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo]
