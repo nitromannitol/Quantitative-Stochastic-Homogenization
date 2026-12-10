@@ -7,8 +7,10 @@ import QuantitativeStochasticHomogenization.Ch02.Sec03.HomogenizedInverse
 # Corollary 8.21: the random assembly
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.6, proof of Corollary 8.21 (AKM.txt 21433–21445): "(8.74) follows from (8.70) by
-integrating in time; (8.75) by repeating Step 3 with the elliptic `C^{1,1}` estimate."
+Section 8.6, proof of Corollary 8.21 (AKM.txt 21433–21445): "We can immediately pass from (8.70)
+to (8.74) by integration in time" and "Alternatively, we can obtain (8.75) from (8.74) by repeating
+the argument of Step 2 in the proof of Theorem 8.20 above, using the (elliptic) `C^{1,1}`
+regularity estimate" (the print's "Step 2" is the gradient step, Step 3 at AKM.txt 21270).
 
 ROUTE DEVIATION (erratum 8.21-small): the scale of the corollary is Theorem 8.20's field at
 `σ' = (σ + d)/2` raised to the power `q = σ'/σ`, and `δ = δ₂₀/2`, so that the rate of (8.70) at `σ'`
