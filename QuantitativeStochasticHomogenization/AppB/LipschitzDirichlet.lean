@@ -282,7 +282,7 @@ theorem exists_abs_gradient_le {φ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : �
     _ ≤ max B 0 * ∑ m : Fin d, ‖unitVector (d := d) m‖ :=
       mul_le_mul ((hB x).trans (le_max_left _ _)) h2 (norm_nonneg _) (le_max_right _ _)
 
-theorem continuous_gradient_apply {φ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (m : Fin d) :
+private theorem continuous_gradient_apply {φ : Vec d → ℝ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (m : Fin d) :
     Continuous fun x => gradient φ x m :=
   (hφ.continuous_fderiv (by simp)).clm_apply continuous_const
 
@@ -294,7 +294,9 @@ The proof takes finitely many chart balls `B_{ρ_j}(x_j)` whose balls `B_{ρ_j/8
 (`exists_lipschitzChartBalls`) and cut-offs `φ_j = 1` near `B̄_{ρ_j/8}(x_j)` supported in
 `B_{ρ_j/4}(x_j)`. It peels off the chart pieces `φ_j w_j` one at a time
 (`w_{j+1} = w_j - φ_j w_j`); each is in `H¹₀(U)` by `H01_of_vanishing_off_chart`, and the
-remainder vanishes off the compact set `Ū \ ⋃ B_{ρ_j/8}(x_j) ⊆ U`. -/
+remainder vanishes off the compact set `Ū \ ⋃ B_{ρ_j/8}(x_j) ⊆ U`.
+
+Filled gap (L-H01, ruling 2026-12-10T03:10Z, route accepted 04:55Z). -/
 theorem H01_of_isLipschitzDomain {U : Set (Vec d)} (hU : IsLipschitzDomain U)
     (hUb : Bornology.IsBounded U) {u : Vec d → ℝ} {g : Vec d → Vec d} (hu : H1 U u g)
     (hv : HasWeakGradient univ (U.indicator u) (U.indicator g)) : H01 U u g := by
@@ -438,8 +440,8 @@ theorem H01_of_isCkAlphaDomain {U : Set (Vec d)} {γ : NNReal} (hU : IsCkAlphaDo
     (hv : HasWeakGradient univ (U.indicator u) (U.indicator g)) : H01 U u g :=
   H01_of_isLipschitzDomain (isLipschitzDomain_of_isCkAlphaDomain_one hU) hUb hu hv
 
-/-- **Uniqueness for the Dirichlet problem** (`H¹₀` form). Standard fact used by AKM (3.114) at large
-scales: on a bounded `U`, a solution `w ∈ H¹₀(U)` of `-∇·(b∇w) = 0` with `b` symmetric and
+/-- **Uniqueness for the Dirichlet problem** (`H¹₀` form). Standard fact used by AKM (3.114) at
+large scales: on a bounded `U`, a solution `w ∈ H¹₀(U)` of `-∇·(b∇w) = 0` with `b` symmetric and
 `[1, Λ]`-elliptic vanishes almost everywhere in `U`, with its gradient. For `b = ā` use
 `IsSymmetricEllipticField.of_const`. -/
 theorem ae_eq_zero_of_H01_of_hasWeakDivergence [NeZero d] {U : Set (Vec d)}
@@ -447,7 +449,8 @@ theorem ae_eq_zero_of_H01_of_hasWeakDivergence [NeZero d] {U : Set (Vec d)}
     {w : Vec d → ℝ} {G : Vec d → Vec d} (hw : H01 U w G)
     (hdiv : HasWeakDivergence U (fun x => (b x).mulVec (G x)) (fun _ => 0)) :
     w =ᵐ[volume.restrict U] 0 ∧ G =ᵐ[volume.restrict U] 0 := by
-  have hd₁ : HasWeakDivergence U (fun x => (b x).mulVec (G x)) (fun x => -(fun _ => (0 : ℝ)) x) := by
+  have hd₁ : HasWeakDivergence U (fun x => (b x).mulVec (G x))
+      (fun x => -(fun _ => (0 : ℝ)) x) := by
     simpa using hdiv
   have hd₂ : HasWeakDivergence U (fun x => (b x).mulVec ((fun _ => (0 : Vec d)) x))
       (fun x => -(fun _ => (0 : ℝ)) x) := by
