@@ -3071,6 +3071,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
+- Lemma 9.10: Status: proof erratum L910-S2 (lc-coord2, 2026-12-10; DEVIATIONS.md). Step 1's representation display
+  exchanges the integration domains (the cube belongs on `y`), so the printed estimates give the z-localized (9.46′); Step 2
+  runs on the z-side with `h(z) = u(t/2, z)W(z)`, localized by `u′` (9.23) and `Pr` (9.14). The statement (9.45) is
+  unchanged; the proof `lemma_9_10_of` carries a `ROUTE DEVIATION (erratum L910-S2)` docstring.
 
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 
@@ -3088,6 +3092,27 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (batch b11 Parts 4 and 5, approved by lc-coord 2026-12-09): it is used by Lemma A.4 in the proofs of 9.17 and 9.19 and
   for the measurability in `a` of the conclusions (integrands containing `φ_{e_k}(z)` through `K`). A plain hypothesis:
   `Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`.
+- Lemma 9.18: `lemma_9_18_of` (`Ch09/Sec02/Lemma918Of.lean`), printed step proved; inputs open ((8.76) as `greenScale_8_76`, the
+  form it takes for Section 9.2 data, to be derived from `theorem_8_20_statement`; Lemma 9.15 with `(σ + 2)/2`; (9.70); Proposition E.1;
+  `parabolicGreenFunction_unique_statement`). As printed (AKM.txt 23520-23632): `τ = d(2 + σ)/4`; on `{Y_τ(z) ⩽ √s}` (8.76) with
+  `S(T, C, σ, α)` (9.79); on `{Y_τ(z) > √s}` `|P − K| ⩽ |P − Q| + |Q − K|`, the Nash–Aronson bounds, `1 ⩽ (Y_τ²/s)^{τ/(2σ)}` (9.80) and
+  Lemma 9.15 with Lemma A.3 (9.81). The three terms are summed before one application of Lemma A.4 (`core_A4`), with no indicators
+  (the pointwise inequality `pointwise_9_18` is split on `Y_τ(z) ⩽ √s`); for (9.81) the exponent is `q = τ/m`, `m = τ(2 − σ)/(σ(σ + 2))`,
+  so that Lemma A.3 gives exactly `σ`. FILL: the Gaussian integral (`gauss_prod`), `log^{1/2}(1 + t)` (d = 2) absorbed by halving `δ`
+  (`dimLog_le_rpow`), the measurability in `(a, z)`, the positive part of `Y_τ`.
+- Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved; inputs open ((9.73), Lemma 9.15, (9.66),
+  (9.70), Proposition E.1, `parabolicGreenFunction_unique_statement`, b19 `measurableCorrectors_statement`). The proof is the end of
+  the printed one (AKM.txt 24197-24204): base case `S(T₀, C)` (FILL: the book cites Nash–Aronson (E.7) for `P` only; `K` is bounded
+  by (9.70) for `Q` and Lemma 9.15 for `K − Q`), induction by (9.73) to `S(∞, C)`, then (9.62) with the triangle inequality, (9.66)
+  and (9.71). The statement of Theorem 9.12 has no corrector; b19 supplies `φ_{e_k}` with jointly measurable potentials
+  (`theorem_9_12_of_correctors` takes them as a parameter).
+- Lemma 9.17: `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement` (`Ch09/Sec02/Lemma917Of.lean`),
+  printed step proved; inputs open (Lemma 9.15), so Lemma 9.17 is not complete until Lemma 9.15 is. The proof is the
+  printed one (AKM.txt 23396-23507): (9.76) from `∫P = 1` and (9.60)-(9.61); Taylor's theorem for `P̄(s, · − x)` at
+  `y`, its remainder bounded through `∇²P̄` (two mean value steps on `[0, 1]`, the same bound as the printed double
+  integral); Lemmas 9.15 and A.4 (`osBound_integral`, `osBound_integral_of_lt_one`) with `S(T)`; `M` enlarged so that
+  `C(t/s)^{1/2} ≤ 1/4`. FILL (not written in the book): the integrability of `(P − Q)(t, ·, y)` and of its first
+  moments, and the joint measurability in `(a, z)` of `P`, `Q` and `K` needed by Lemma A.4.
 
 ## Section 9.2: the estimate (9.70) from Lemma 9.14 (`Ch09/Sec02/Estimates966970Of.lean`)
 
@@ -3129,6 +3154,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`u = ψ = x₁`, `a = Id`). The ball case used by Lemma E.8 is `propositionE3_balls_statement`
   (`AppE/PropositionE3Balls.lean`, a named hypothesis): `C(d, Λ)` for every ball `B_R(y)`, `ψ` smooth and vanishing near
   the lateral boundary, the Hölder seminorm of `ψ` scaled by `R^β`, and `r ≤ 2R ∧ |I|^{1/2}`.
+- Status: statement erratum E3-gamma (approved by lc-coord2, 2026-12-09T21:08Z; DEVIATIONS.md): in
+  `propositionE3_statement` the exponent is `γ(U, d, Λ)`, chosen after `U` (the book: `γ(d, Λ)`), since in `d ≥ 3` a
+  uniform exponent fails for Lipschitz domains (thin-cone complement). The ball case keeps one `γ` for every ball,
+  `γ := γ(B₁)` (`E3Balls.balls_of_E3_pos`).
 - `QSH.E3Balls.propositionE3_balls_of_propositionE3 : propositionE3_statement d Λ → propositionE3_balls_statement d Λ`
   (library; Proposition E.3 has no printed proof): printed step proved; inputs open. For `d ⩾ 1` the parabolic scaling
   `(t, x) ↦ (R²t, y + Rx)` from `B₁` (`balls_of_E3_pos`); for `d = 0` directly (`balls_zero`).
@@ -5746,3 +5775,30 @@ side is $O(L^{-2})$.
   `QSH.Theorem820ScaleAt.mono_family`): the Step 3 input is asked only above families `Yl ⩾ Z`, `Z = O_s(C_Z)` with `C_Z`
   chosen before `CA`; the proof uses `max(Yl, Z)`, as the random layer of Corollary 8.21 does.
   `theorem_8_20_of_envelope_inputs_pos` is its case `Z = 1`. Route audit ra216: PASS.
+
+## Section 9.2: the continuity of the corrector potentials (`Ch09/Sec02/Statements.lean`)
+
+The hypothesis `∀ k, ∀ᵐ a ∂P, Continuous ((φ k).potential a)`: `φ_{e_k}` is the continuous version
+(scalar case, De Giorgi–Nash; Remark 3.19), and these statements evaluate it at points
+(formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z; no erratum).
+- **Lemma 9.15** (`lemma_9_15_statement`): repair L915-cont: continuity hypothesis.
+- **The induction step (9.73)** (`induction_9_73_statement`): repair L915-cont: continuity hypothesis.
+- **Lemma 9.17** (`lemma_9_17_statement`): repair L915-cont: continuity hypothesis.
+- **Lemma 9.18** (`lemma_9_18_statement`): repair L915-cont: continuity hypothesis.
+
+## Sections 9.1 and 9.2: statement repairs G1, G2, S1 and b19-cont (`Ch09/Sec01/Statements.lean`, `Ch09/Sec02/MeasurableCorrectors.lean`)
+
+Completions of approved statements, true as printed (checks coord-check-L910-step2,
+coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02:24Z; no erratum).
+- **Section 9.1 data** (`IsSemigroupDecayData`, field `measurable_green`): repair G1: `(a, t, x, y) ↦ G a t x y`
+  is measurable, so Lemma 9.3 applies to the Section 9.1 data (AKM 21723-21725: `P_{x',r}` is a random
+  variable).
+- **Lemma 9.3, (9.10)** (`IsLocalizedGreenFunction`, field `measurable`): repair G2: besides (9.10) at each
+  `x`, `Pr` and `DPr` are jointly measurable in `(a, x', y)` on `x' ∈ B_ρ(x)` for `F(B_{ρ+r}(x)) ⊗ Borel`,
+  the locality the z-side Step 2 of Lemma 9.10 uses. It replaces the `Du′` field once proposed for
+  `lemma_9_4_statement`.
+- **Lemma 9.9** (`lemma_9_9_statement`): repair S1: `Y_σ(x) ⩾ 0` for every `x` and `a` (a length scale,
+  built from scales `⩾ 1`; `OsBound` controls only `max(Y, 0)`, and Step 1 of Lemma 9.10 needs `Y ⩾ 0`).
+- **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
+  b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
+  Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.

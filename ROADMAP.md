@@ -412,13 +412,13 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`) |
+| Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `theorem_9_12_of`, `Ch09/Sec02/Theorem912Of.lean`; inputs open: (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1, uniqueness of the parabolic Green function, and the library statement b19 `measurableCorrectors_statement`; not complete until they are) |
 | Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; `d = 2` restated by erratum C913-d2: the random additive constant `c(y)`, `greenConstant2`) |
 | Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`; the consequence (9.70) of (9.63), `estimate_9_70_of_lemma_9_14`, `Ch09/Sec02/Estimates966970Of.lean`: printed step proved; inputs open) |
 | Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 5) |
 | Definition 9.16 |  | defined (`greenExpansionBound`, `Ch09/Sec02/Statements.lean`) |
-| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 4) |
-| Lemma 9.18 |  | in progress (statement approved, `lemma_9_18_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 4; printed step proved from Lemma 9.15, `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement`, `Ch09/Sec02/Lemma917Of.lean`; inputs open: not complete until Lemma 9.15 is) |
+| Lemma 9.18 |  | in progress (statement approved, `lemma_9_18_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `lemma_9_18_of`, `Ch09/Sec02/Lemma918Of.lean`; inputs open: (8.76) of Theorem 8.20 in the form `greenScale_8_76` (a hypothesis of the file, to be derived from `theorem_8_20_statement`), Lemma 9.15, (9.70), Proposition E.1, uniqueness of the parabolic Green function; not complete until they are) |
 | Lemma 9.19 |  | in progress (statement approved, `lemma_9_19_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 4) |
 
 ## Chapter 10: Linear Equations with Nonsymmetric Coefficients
@@ -574,7 +574,7 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`; (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`, `AppE/GreenBoundsOfE1.lean`, library: printed step proved; inputs open) |
-| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires; range of `r` restated by erratum E3-r; ball case `propositionE3_balls_statement`, `AppE/PropositionE3Balls.lean`, batch b6 approved; the ball case from Proposition E.3, `propositionE3_balls_of_propositionE3`, library: printed step proved; inputs open) |
+| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires; range of `r` restated by erratum E3-r; `γ` chosen after `U` by erratum E3-gamma; ball case `propositionE3_balls_statement`, `AppE/PropositionE3Balls.lean`, batch b6 approved; the ball case from Proposition E.3, `propositionE3_balls_of_propositionE3`, library: printed step proved; inputs open) |
 | Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
 | Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
 | Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
