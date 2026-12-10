@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 145 of them are proved or defined and 65 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 150 of them are proved or defined and 65 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -21,7 +21,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 12 | 3 |
+| 3 | Regularity on Large Scales | 23 | 17 | 3 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 14 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **145** | **65** |
+| | **Total** | **226** | **150** | **65** |
 
 ## Front matter
 
@@ -149,11 +149,11 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 3.26 | Quenched C^{0,1}-type estimate, boundary version | not started |
+| Theorem 3.26 | Quenched C^{0,1}-type estimate, boundary version | proved (`QSH.theorem_3_26`, Ch03/Sec05/Theorem326Final.lean; see CORRESPONDENCE.md) |
 | Lemma 3.29 |  | proved (`Lemma329.lemma_3_29`, Ch03/Sec05/Lemma329.lean; see CORRESPONDENCE.md) |
-| Lemma 3.30 |  | not started |
-| Lemma 3.31 | Harmonic approximation, boundary version | not started |
-| Lemma 3.32 |  | not started |
+| Lemma 3.30 |  | proved (`QSH.lemma_3_30`, Ch03/Sec05/Lemma330.lean; see CORRESPONDENCE.md) |
+| Lemma 3.31 | Harmonic approximation, boundary version | proved (`QSH.lemma_3_31`, Ch03/Sec05/Lemma331Final.lean; see CORRESPONDENCE.md) |
+| Lemma 3.32 |  | proved (`QSH.lemma_3_32`, Ch03/Sec05/Theorem326Final.lean; see CORRESPONDENCE.md) |
 | Lemma 3.35 |  | not started |
 | Lemma 3.37 |  | not started |
 | Theorem 3.38 | Higher regularity theory in half spaces | not started |
