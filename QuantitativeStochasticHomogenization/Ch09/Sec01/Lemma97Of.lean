@@ -463,6 +463,52 @@ theorem setIntegral_cell_expectation_eq (hd : 0 < d) (hΛ : 1 ≤ Λ)
   rw [abs_sub_comm] at hP₂'
   linarith
 
+/-- **(9.33)**: the cell mean of `E[u(t, ·)]` vanishes for `t ≥ 1` (AKM.txt 22213-22233): it does not
+depend on `t` (`setIntegral_cell_expectation_eq`) and is at most `C t^{-1/2}` (Lemma 9.2). -/
+theorem setIntegral_cell_expectation_eq_zero (hd : 0 < d) (hΛ : 1 ≤ Λ)
+    (hD : IsSemigroupDecayData P g G DxG DyG)
+    {Du₀ : CoefficientField d Λ → ℝ → Vec d → Vec d}
+    (hSG : IsSolutionGradient (semigroupSolution g DyG) Du₀)
+    (hhalf : ∀ a, IsHalfSpaceParabolicSolution a (fun z => semigroupSolution g DyG a z.2 z.1)
+      (fun z => Du₀ a z.2 z.1))
+    (hcont : ∀ a (t : ℝ), 0 < t → Continuous (semigroupSolution g DyG a t))
+    {Cu : ℝ} (hCu : 0 ≤ Cu)
+    (hUb : ∀ a (t : ℝ), 0 < t → ∀ y, |semigroupSolution g DyG a t y| ≤ Cu / Real.sqrt t)
+    {Kg : ℝ} (hKg : 0 ≤ Kg)
+    (hloc : ∀ a (τ : ℝ), 0 < τ → ∀ y : Vec d, ∫⁻ y' in ball y (Real.sqrt τ / 6),
+      ENNReal.ofReal (euclideanSq (Du₀ a τ y')) ≤
+        ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt τ / 6)) * (Kg / τ) ^ 2))
+    {t : ℝ} (ht : 1 ≤ t) :
+    ∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t y ∂P = 0 := by
+  have : IsProbabilityMeasure P := hD.law.1
+  refine eq_zero_of_abs_le_div_sqrt (D := Cu) fun s hs => ?_
+  set t' := max t s + 1
+  have htt' : t < t' := by have := le_max_left t s; linarith
+  have hst' : s ≤ t' := by have := le_max_right t s; linarith
+  have ht'0 : 0 < t' := by linarith
+  rw [← setIntegral_cell_expectation_eq hd hΛ hD hSG hhalf hcont hCu hUb hKg hloc ht htt']
+  have hb : ∀ y, |∫ a, semigroupSolution g DyG a t' y ∂P| ≤ Cu / Real.sqrt t' := fun y => by
+    have h := norm_integral_le_of_norm_le_const (μ := P) (C := Cu / Real.sqrt t')
+      (f := fun a => semigroupSolution g DyG a t' y)
+      (Eventually.of_forall fun a => (Real.norm_eq_abs _).le.trans (hUb a t' ht'0 y))
+    simpa using h
+  have hcellfin : volume (latticeCell 1 (0 : LatticeIndex d)) < ⊤ := by
+    rw [volume_latticeCell_one]
+    exact ENNReal.one_lt_top
+  calc |∫ y in latticeCell 1 (0 : LatticeIndex d), ∫ a, semigroupSolution g DyG a t' y ∂P|
+      ≤ ∫ y in latticeCell 1 (0 : LatticeIndex d), |∫ a, semigroupSolution g DyG a t' y ∂P| :=
+        abs_integral_le_integral_abs
+    _ ≤ ∫ _y in latticeCell 1 (0 : LatticeIndex d), Cu / Real.sqrt t' :=
+        setIntegral_mono_on (Measure.integrableOn_of_bounded hcellfin.ne
+          (((measurable_semigroupSolution_prod hD t').stronglyMeasurable.integral_prod_left'
+            (μ := P)).aestronglyMeasurable.norm) (Eventually.of_forall fun y => by
+              rw [Real.norm_eq_abs, abs_abs]; exact hb y))
+          (integrableOn_const hcellfin.ne) (measurableSet_latticeCell 1 0) fun y _ => hb y
+    _ = Cu / Real.sqrt t' := by
+        rw [setIntegral_const, Measure.real, volume_latticeCell_one, ENNReal.toReal_one, one_smul]
+    _ ≤ Cu / Real.sqrt s :=
+        div_le_div_of_nonneg_left hCu (Real.sqrt_pos.2 (by linarith)) (Real.sqrt_le_sqrt hst')
+
 end CellMeanConstant
 
 end QSH
