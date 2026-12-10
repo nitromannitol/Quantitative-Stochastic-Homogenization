@@ -28,7 +28,8 @@ steps:
 * `tr(P H) = tr H + ½ ∑ᵢⱼ q(gᵢ eⱼ - gⱼ eᵢ) ≥ 0` for a positive semidefinite `H` with quadratic form
   `q` (`trace_P_mul_nonneg`).
 
-This file contains the coordinates, the derivative rules, the boundary algebra and the sign.
+This file contains the coordinates, the derivative rules, the boundary algebra, the sign, the
+flat divergence theorem and the identity on one chart (`kadlec_identity_chart`).
 -/
 
 open MeasureTheory Filter Topology Set Finset
@@ -809,5 +810,70 @@ theorem kadlec_flat_divergence {n : ℕ} {γ : (Fin n → ℝ) → ℝ} (hγ : C
     integral_sub (integrable_finsetSum _ fun i _ => hgi i) hni,
     integral_finsetSum _ fun i _ => hgi i]
   ring
+
+/-! ## Kadlec's identity on one chart -/
+
+/-- The Kadlec field of a `C³` function is `C¹`. -/
+theorem contDiff_kadlecField {n : ℕ} {u : (Fin n → ℝ) × ℝ → ℝ} (hu : ContDiff ℝ 3 u)
+    (a : Option (Fin n)) : ContDiff ℝ 1 (kadlecField u a) := by
+  have h1 : ∀ b, ContDiff ℝ 2 (kadlecPartial u b) := fun b =>
+    contDiff_kadlecPartial hu (by norm_num) b
+  have h2 : ∀ a b, ContDiff ℝ 1 (kadlecPartial (kadlecPartial u b) a) := fun a b =>
+    contDiff_kadlecPartial (h1 b) (by norm_num) a
+  have hL : ContDiff ℝ 1 (kadlecLaplacian u) := by
+    unfold kadlecLaplacian kadlecHess
+    exact ContDiff.sum fun b _ => h2 b b
+  unfold kadlecField
+  exact (((h1 a).of_le (by norm_num)).mul hL).sub
+    (ContDiff.sum fun b _ => ((h1 b).of_le (by norm_num)).mul (h2 a b))
+
+/-- **Kadlec's identity on a chart.** Let `u ∈ C³` vanish on the graph of `γ ∈ C²`, and let
+`ζ ∈ C¹_c`. On `Ω_γ = {t > γ(y)}`, with `V = kadlecField u`,
+`∫_{Ω_γ} ζ ((Δu)² - |∇²u|²) + ∇ζ · V = ∫_{ℝⁿ} ζ(y, γ y) (∂ₜu)² tr(P ∇²γ) dy`,
+`tr(P ∇²γ) = (1 + |∇γ|²) tr ∇²γ - ∇γ · ∇²γ ∇γ`. The divergence theorem
+`kadlec_flat_divergence` is applied to `W = ζ V`; the interior term is
+`sum_kadlecPartial_kadlecField` and the boundary term is `kadlec_boundary_term`. -/
+theorem kadlec_identity_chart {n : ℕ} {u : (Fin n → ℝ) × ℝ → ℝ} {γ : (Fin n → ℝ) → ℝ}
+    {ζ : (Fin n → ℝ) × ℝ → ℝ} (hu : ContDiff ℝ 3 u) (hγ : ContDiff ℝ 2 γ)
+    (h0 : ∀ y, u (y, γ y) = 0) (hζ : ContDiff ℝ 1 ζ) (hζc : HasCompactSupport ζ) :
+    ∫ z in {z : (Fin n → ℝ) × ℝ | γ z.1 < z.2},
+        (ζ z * (kadlecLaplacian u z ^ 2 - kadlecHessNormSq u z) +
+          ∑ a, kadlecPartial ζ a z * kadlecField u a z) =
+      ∫ y, ζ (y, γ y) * (kadlecPartial u none (y, γ y) ^ 2 *
+        ((1 + ∑ k, kadlecPartial' γ k y ^ 2) * ∑ k, kadlecHess' γ k k y -
+          ∑ i, ∑ j, kadlecPartial' γ i y * kadlecPartial' γ j y * kadlecHess' γ j i y)) := by
+  have hV := contDiff_kadlecField hu
+  have hWd : ∀ a, ContDiff ℝ 1 (fun z => ζ z * kadlecField u a z) := fun a => hζ.mul (hV a)
+  have hWc : ∀ a, HasCompactSupport (fun z => ζ z * kadlecField u a z) := fun a =>
+    HasCompactSupport.mul_right (f' := kadlecField u a) hζc
+  have hdiv := kadlec_flat_divergence (hγ.of_le (by norm_num)) hWd hWc
+  have hpt : ∀ z, ∑ a, kadlecPartial (fun z => ζ z * kadlecField u a z) a z =
+      ζ z * (kadlecLaplacian u z ^ 2 - kadlecHessNormSq u z) +
+        ∑ a, kadlecPartial ζ a z * kadlecField u a z := by
+    intro z
+    rw [Finset.sum_congr rfl fun a _ => kadlecPartial_mul (hζ.differentiable one_ne_zero z)
+      ((hV a).differentiable one_ne_zero z) a, Finset.sum_add_distrib, ← Finset.mul_sum,
+      sum_kadlecPartial_kadlecField hu z]
+    ring
+  simp only [hpt] at hdiv
+  rw [hdiv]
+  refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+  beta_reduce
+  rw [← kadlec_boundary_term hu hγ h0 y, mul_sub, Finset.mul_sum]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- **The sign in Kadlec's identity on a convex chart**: for a convex `γ` and `ζ ≥ 0`,
+`∫_{Ω_γ} ζ ((Δu)² - |∇²u|²) + ∇ζ · V ≥ 0`. -/
+theorem kadlec_identity_chart_nonneg {n : ℕ} {u : (Fin n → ℝ) × ℝ → ℝ}
+    {γ : (Fin n → ℝ) → ℝ} {ζ : (Fin n → ℝ) × ℝ → ℝ} (hu : ContDiff ℝ 3 u)
+    (hγ : ContDiff ℝ 2 γ) (hc : ConvexOn ℝ univ γ) (h0 : ∀ y, u (y, γ y) = 0)
+    (hζ : ContDiff ℝ 1 ζ) (hζc : HasCompactSupport ζ) (hζ0 : ∀ z, 0 ≤ ζ z) :
+    0 ≤ ∫ z in {z : (Fin n → ℝ) × ℝ | γ z.1 < z.2},
+        (ζ z * (kadlecLaplacian u z ^ 2 - kadlecHessNormSq u z) +
+          ∑ a, kadlecPartial ζ a z * kadlecField u a z) := by
+  rw [kadlec_identity_chart hu hγ h0 hζ hζc]
+  exact integral_nonneg fun y =>
+    mul_nonneg (hζ0 _) (mul_nonneg (sq_nonneg _) (kadlec_boundary_sign hγ hc y))
 
 end QSH
