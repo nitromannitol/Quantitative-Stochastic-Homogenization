@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch11.Sec03.MinimizerSubcubes
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition112
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Corollary114
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110
 
 /-!
 # The negative norm of the gradient of the minimizer

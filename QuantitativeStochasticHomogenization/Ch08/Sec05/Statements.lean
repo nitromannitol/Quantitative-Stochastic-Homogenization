@@ -193,7 +193,9 @@ there is `C` such that, for every coefficient field `a`, Green function data `P`
 Nash–Aronson bound (`α₁`, `K`) and Nash's Hölder estimate (`γ`, `KH`), with `G = ellipticGreenOf P`
 the elliptic Green function given by (8.49)/(8.50), every weak gradient `DG = ∇_x G` solving `-∇·(a∇G(·, y)) = 0` in `ℝ^d \ {y}`, and
 mixed derivative `DDG x y i j = ∂_{y_j}∂_{x_i} G(x, y)` with `y ↦ ∂_{x_i} G(x, y)` a solution in
-`ℝ^d \ {x}`, and every scale `X ≥ 1` above which (3.17)-(3.18) hold at every centre:
+`ℝ^d \ {x}`, both solutions in the printed sense (0.38), `A(U) ⊂ H¹_loc(U)` (AKM 1304): besides the
+weak equation, the gradient is in `L²` of every ball whose closure avoids the pole (`R < |x - y|`)
+(ruling lc-coord 9 Dec 22:56Z), and every scale `X ≥ 1` above which (3.17)-(3.18) hold at every centre:
 
 * (8.55) for `½|x - y| > X(x)` and `r ∈ [X(x), ½|x - y|]`, `‖∇_x G(·, y)‖_{L̲²(B_r(x))} ≤ C|x - y|^{1-d}`;
 * (8.56) is (8.55) with `x` and `y` exchanged (erratum 8.5-a): for `½|y - x| > X(y)` and
@@ -218,9 +220,13 @@ def theorem_8_16_statement : Prop :=
     IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP → NashAronsonUpperBound P α₁ K →
     NashHolderOscillation P γ KH →
     (∀ y, HasWeakGradient {y}ᶜ (fun x => ellipticGreenOf P x y) (fun x => DG x y) ∧
-      HasWeakDivergence {y}ᶜ (fun x => (a x).mulVec (DG x y)) (fun _ => 0)) →
-    (∀ᵐ x, ∀ i : Fin d, HasWeakGradient {x}ᶜ (fun y => DG x y i) (fun y j => DDG x y i j) ∧
-      HasWeakDivergence {x}ᶜ (fun y => (a y).mulVec (fun j => DDG x y i j)) (fun _ => 0)) →
+      HasWeakDivergence {y}ᶜ (fun x => (a x).mulVec (DG x y)) (fun _ => 0) ∧
+      ∀ (x : Vec d) (R : ℝ), R < euclideanNorm (x - y) →
+        ∀ i : Fin d, MemLp (fun x' => DG x' y i) 2 (volume.restrict (ball x R))) →
+    (∀ᵐ x, (∀ i : Fin d, HasWeakGradient {x}ᶜ (fun y => DG x y i) (fun y j => DDG x y i j) ∧
+      HasWeakDivergence {x}ᶜ (fun y => (a y).mulVec (fun j => DDG x y i j)) (fun _ => 0)) ∧
+      ∀ (y' : Vec d) (R : ℝ), R < euclideanNorm (y' - x) →
+        ∀ i j : Fin d, MemLp (fun y => DDG x y i j) 2 (volume.restrict (ball y' R))) →
     (∀ x, 1 ≤ X x) → LipschitzEstimateAbove a X CL →
     (∀ x y : Vec d, X x < euclideanNorm (x - y) / 2 →
       ∀ r : ℝ, X x ≤ r → r ≤ euclideanNorm (x - y) / 2 →
