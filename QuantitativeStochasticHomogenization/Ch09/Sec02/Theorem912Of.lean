@@ -318,6 +318,6 @@ theorem theorem_9_12_of (h973 : induction_9_73_statement)
   obtain ⟨C, hC⟩ := theorem_9_12_of_correctors h973 h915 h966 h970 hE1 huniq d hd Λ hΛ σ hσ α hα
   refine ⟨C, fun P G DxG DyG hdata t ht x y => ?_⟩
   obtain ⟨φ, hφ⟩ := hcorr d hd Λ hΛ P hdata.law
-  exact hC P G DxG DyG φ hdata hφ t ht x y
+  exact hC P G DxG DyG φ hdata (fun k => (hφ k).1) t ht x y
 
 end QSH
