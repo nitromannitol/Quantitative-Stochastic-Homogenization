@@ -1996,6 +1996,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   right-hand sides with exponents up to `2 + c/√Λ` (`PDE.MeyersProof.result`, via a
   Gehring lemma on cubes with the lower exponent `2d/(d+1)`); the proof here follows the book through
   Lemma C.4, which holds for every `q ∈ (1, 2)`.
+  Status: route deviation, erratum E-C.1-q (DEVIATIONS.md): Lemma C.4 at `q = max(2_*, 3/2)`, not
+  at the printed `q = 2_*`, which is `1` for `d = 2`.
 
 ## Appendix C: Theorem C.7 for `h ∈ W^{-1,p}(U)` (`AppC/TheoremC7.lean`)
 
@@ -2084,8 +2086,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   proof of Theorem C.1, as the book says: Remark B.6 on `U` (`remark_B_6_of_subset_ball`) writes
   `h = ∇·H` with `‖H‖_{L̲^s(U)} ≤ C ‖h‖_{W̲^{-1,s}(U)}`, `s = (2 + δ) ∧ p` (in place of Proposition
   B.16, which is not used); Corollary C.9 and the covering argument give the hypothesis of Lemma C.4
-  on `B_{2R}` for the zero extensions; Lemma C.4 with `q = max(2_*, 3/2)` and (C.17) give the
-  estimate. The constants depend on `d`, `Λ` and `U` (through `c`, `R` and `|U|`). On a bounded
+  on `B_{2R}` for the zero extensions; Lemma C.4 with `q = max(2_*, 3/2)` (erratum E-C.1-q) and
+  (C.17) give the estimate. The constants depend on `d`, `Λ` and `U` (through `c`, `R` and
+  `|U|`). On a bounded
   Lipschitz domain, `QSH.theorem_C_7_isW1p_of_isLipschitzDomain` applies the density theorem
   to the represented forcing and gives both the gradient estimate and the full
   `W^{1,(2+δ)∧p}(U)` membership of the solution. The function component follows by extending
