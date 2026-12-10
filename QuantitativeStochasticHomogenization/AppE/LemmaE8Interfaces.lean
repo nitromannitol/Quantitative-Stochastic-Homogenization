@@ -44,7 +44,7 @@ every cylinder `B_R × [t₀, t₁]` with `0 < t₀ < t₁` and for `k` large, a
 weak solution of `H¹_par` whose gradient is `Dw k`, with energy on the cylinder bounded uniformly in
 `k`; and let `w k → u` uniformly on the compacts of `(0, ∞) × ℝ^d`, `u` continuous there. Then `u`
 solves the equation in `(0, ∞) × ℝ^d` with a gradient `Du`, which is the weak gradient of
-`u(t, ·)` on `ℝ^d` at every `t > 0`, and the energy of `Du` on each cylinder is at most the
+`u(t, ·)` on `ℝ^d` for almost every `t > 0`, and the energy of `Du` on each cylinder is at most the
 `liminf` of the energies of `Dw k`. -/
 def weakL2Compactness_statement (d : ℕ) (Λ : ℝ) : Prop :=
   ∀ (a : CoefficientField d Λ) (w : ℕ → Vec d × ℝ → ℝ) (Dw : ℕ → Vec d × ℝ → Vec d)
@@ -61,9 +61,27 @@ def weakL2Compactness_statement (d : ℕ) (Λ : ℝ) : Prop :=
     (∀ K ⊆ univ ×ˢ Ioi (0 : ℝ), IsCompact K → TendstoUniformlyOn w u atTop K) →
     ∃ Du : Vec d × ℝ → Vec d,
       IsHalfSpaceParabolicSolution a u Du ∧
-      (∀ t : ℝ, 0 < t → HasWeakGradient univ (PDE.parSlice u t) (PDE.parSlice Du t)) ∧
+      (∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))),
+        HasWeakGradient univ (PDE.parSlice u t) (PDE.parSlice Du t)) ∧
       ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U → ∀ t₀ t₁ : ℝ, 0 < t₀ →
         ∫⁻ z in U ×ˢ Icc t₀ t₁, ENNReal.ofReal (euclideanSq (Du z)) ≤
           liminf (fun k => ∫⁻ z in U ×ˢ Icc t₀ t₁, ENNReal.ofReal (euclideanSq (Dw k z))) atTop
+
+/-- **Weak gradients pass to the limit under a local `L²` bound** (library lemma, behind the
+step "a.e. t → every t > 0" of the assembly of Lemma E.8, AKM.txt 30671-30676): if `f n` has weak
+gradient `G n` on `ℝ^d`, `∫_{B_R} |G n|² ⩽ M R` for every `n` and every `R > 0`, and `f n → g`
+in `L¹(B_R)` for every `R > 0`, with `g` locally integrable, then `g` has a weak gradient `Dg` on
+`ℝ^d` with `∫_{B_R} |Dg|² ⩽ M R` for every `R > 0`. (`B_R` is the book's Euclidean ball `QSH.ball`.) -/
+def weakGradient_limit_statement (d : ℕ) : Prop :=
+  ∀ (f : ℕ → Vec d → ℝ) (G : ℕ → Vec d → Vec d) (g : Vec d → ℝ) (M : ℝ → ℝ),
+    (∀ n, HasWeakGradient univ (f n) (G n)) →
+    (∀ R : ℝ, 0 < R → ∀ n,
+      ∫⁻ x in ball (0 : Vec d) R, ENNReal.ofReal (euclideanSq (G n x)) ≤ ENNReal.ofReal (M R)) →
+    LocallyIntegrable g volume →
+    (∀ R : ℝ, 0 < R →
+      Tendsto (fun n => ∫⁻ x in ball (0 : Vec d) R, ENNReal.ofReal |f n x - g x|) atTop (𝓝 0)) →
+    ∃ Dg : Vec d → Vec d, HasWeakGradient univ g Dg ∧
+      ∀ R : ℝ, 0 < R →
+        ∫⁻ x in ball (0 : Vec d) R, ENNReal.ofReal (euclideanSq (Dg x)) ≤ ENNReal.ofReal (M R)
 
 end QSH
