@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma67Product
 import QuantitativeStochasticHomogenization.Ch03.Sec03.TestMollification
 import QuantitativeStochasticHomogenization.Ch03.Sec03.FirstOrderLiouvilleReduction
 import QuantitativeStochasticHomogenization.Ch06.Sec03.LayerCutoff
+import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Bump
 
 /-!
 # Lemma 9.3: the `y`-gradient of `P̃_r`
@@ -569,5 +570,174 @@ theorem integrableOn_preLocalizedGreen (hΛ : 1 ≤ Λ)
   rw [← hrestr]
   filter_upwards [ae_restrict_mem (hK.measurableSet.prod MeasurableSet.univ)] with p hp
   exact (preLocalizedGreen_eq_sum_cutoffWindow hΛ G hr a t p.2 (hyK p.1 hp.1)).symm
+
+/-! ## Integrability of `∇_y P̃_r` on `K × ℝ^d` -/
+
+/-- Outside the window, some coordinate of `y − rk` exceeds `5r` strictly. -/
+theorem exists_lt_abs_of_notMem_cutoffWindow {r R : ℝ} (hr : 0 < r) {y : Vec d}
+    (hy : ∀ i, |y i| ≤ R) {k : LatticeIndex d} (hk : k ∉ cutoffWindow r R) :
+    ∃ i, 5 * r < |(y - r • latticeShift k) i| := by
+  simp only [cutoffWindow, Fintype.mem_piFinset, Finset.mem_Icc, not_forall] at hk
+  obtain ⟨i, hi⟩ := hk
+  set m := ⌈(R + 5 * r) / r⌉
+  have hm : m < |k i| := by
+    rcases not_and_or.1 hi with h | h
+    · rw [lt_abs]; right; omega
+    · rw [lt_abs]; left; omega
+  have hm' : (R + 5 * r) / r < |(k i : ℝ)| := by
+    rw [← Int.cast_abs]
+    exact (Int.le_ceil _).trans_lt (by exact_mod_cast hm)
+  have h1 : R + 5 * r < r * |(k i : ℝ)| := by
+    rw [div_lt_iff₀ hr] at hm'; linarith
+  refine ⟨i, ?_⟩
+  simp only [Pi.sub_apply, Pi.smul_apply, latticeShift, smul_eq_mul]
+  have h2 : |r * (k i : ℝ)| = r * |(k i : ℝ)| := by rw [abs_mul, abs_of_pos hr]
+  have h3 := abs_sub_abs_le_abs_sub (r * (k i : ℝ)) (y i)
+  rw [abs_sub_comm] at h3
+  linarith [hy i]
+
+/-- `∇ζ(· − rk)` vanishes where a coordinate of `y − rk` exceeds `5r`. -/
+theorem gradient_shiftedCutoff_eq_zero {r : ℝ} (hr : 0 < r) {k : LatticeIndex d} {y : Vec d}
+    {i : Fin d} (h : 5 * r < |(y - r • latticeShift k) i|) :
+    gradient (shiftedCutoff r k) y = 0 := by
+  have hc : Continuous fun z : Vec d => |(z - r • latticeShift k) i| :=
+    ((continuous_apply i).comp (continuous_id.sub continuous_const)).abs
+  have hev : shiftedCutoff r k =ᶠ[nhds y] fun _ => 0 := by
+    filter_upwards [hc.continuousAt.eventually (lt_mem_nhds h)] with z hz
+    exact latticeCutoff_eq_zero hr hz.le
+  funext j
+  simp only [gradient, coordinateDerivative, hev.fderiv_eq, fderiv_const_apply, Pi.zero_apply,
+    zero_apply]
+
+/-- On `{|y_i| ⩽ R}`, `∇_y P̃_r(t, x, y)` is the finite sum over `cutoffWindow r R`. -/
+theorem preLocalizedGreenGrad_eq_sum_cutoffWindow (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d) {r R : ℝ} (hr : 0 < r)
+    (a : CoefficientField d Λ) (t : ℝ) (x : Vec d) {y : Vec d} (hy : ∀ i, |y i| ≤ R) :
+    preLocalizedGreenGrad hΛ G DyG r a t x y =
+      ∑ k ∈ cutoffWindow r R, latticePartition r (x - r • latticeShift k) •
+        (shiftedCutoff r k y • DyG (modifiedField hΛ (measurableSet_localizationBox r k) a) t x y +
+          G (modifiedField hΛ (measurableSet_localizationBox r k) a) t x y •
+            gradient (shiftedCutoff r k) y) := by
+  unfold preLocalizedGreenGrad
+  refine tsum_eq_sum fun k hk => ?_
+  obtain ⟨i, hi⟩ := exists_lt_abs_of_notMem_cutoffWindow hr hy hk
+  rw [gradient_shiftedCutoff_eq_zero hr hi,
+    show shiftedCutoff r k y = 0 from latticeCutoff_eq_zero hr hi.le]
+  simp
+
+/-- `|∂_i ζ(· − rk)| ⩽ C_r` uniformly in `k` and `y`. -/
+theorem exists_abs_coordinateDerivative_shiftedCutoff_le {r : ℝ} (hr : 0 < r) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : LatticeIndex d) (i : Fin d) (y : Vec d),
+      |coordinateDerivative i (shiftedCutoff r k) y| ≤ C := by
+  have hb : ∀ i : Fin d, ∃ C, ∀ z : Vec d, ‖coordinateDerivative i (latticeCutoff r) z‖ ≤ C := by
+    intro i
+    refine (continuous_coordinateDerivative (contDiff_latticeCutoff r) i
+      ).bounded_above_of_compact_support ?_
+    exact ((hasCompactSupport_latticeCutoff hr).fderiv (𝕜 := ℝ)).comp_left
+      (g := fun L : Vec d →L[ℝ] ℝ => L (unitVector i)) (by simp)
+  choose C hC using hb
+  refine ⟨∑ i, |C i|, Finset.sum_nonneg fun i _ => abs_nonneg _, fun k i y => ?_⟩
+  have htr : coordinateDerivative i (shiftedCutoff r k) y =
+      coordinateDerivative i (latticeCutoff r) (y - r • latticeShift k) := by
+    simp only [coordinateDerivative]
+    rw [show shiftedCutoff r k = fun z => latticeCutoff r (z - r • latticeShift k) from rfl,
+      fderiv_comp_sub (f := latticeCutoff r)]
+  rw [htr]
+  have h1 := hC i (y - r • latticeShift k)
+  rw [Real.norm_eq_abs] at h1
+  exact h1.trans ((le_abs_self _).trans (Finset.single_le_sum (f := fun j => |C j|)
+    (fun j _ => abs_nonneg _) (Finset.mem_univ i)))
+
+/-- A Gaussian in `x' − y` is integrable on `K × ℝ^d` (in the variables `(y, x')`). -/
+theorem integrable_gaussian_prod {K : Set (Vec d)} (hK : IsCompact K) (C : ℝ) {c : ℝ}
+    (hc : 0 < c) :
+    Integrable (fun p : Vec d × Vec d => C * Real.exp (-c * euclideanSq (p.2 - p.1)))
+      ((volume.restrict K).prod volume) := by
+  have hgm : Measurable fun p : Vec d × Vec d => C * Real.exp (-c * euclideanSq (p.2 - p.1)) :=
+    measurable_const.mul (Real.measurable_exp.comp (measurable_const.mul
+      (continuous_euclideanSq.measurable.comp (measurable_snd.sub measurable_fst))))
+  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
+  rw [integrable_prod_iff hgm.aestronglyMeasurable]
+  refine ⟨Filter.Eventually.of_forall fun y =>
+    ((integrable_exp_neg_mul_euclideanSq (d := d) hc).comp_sub_right y).const_mul C, ?_⟩
+  have hconst : (fun y : Vec d => ∫ x', ‖C * Real.exp (-c * euclideanSq ((y, x').2 - (y, x').1))‖)
+      = fun _ => ∫ x' : Vec d, ‖C * Real.exp (-c * euclideanSq x')‖ := by
+    funext y
+    exact integral_sub_right_eq_self (fun z : Vec d => ‖C * Real.exp (-c * euclideanSq z)‖) y
+  rw [hconst]
+  exact integrable_const _
+
+/-- **`∇_y P̃_r` is integrable on `K × ℝ^d`**, from the integrability of `∇_y P_b` on `K × ℝ^d`
+for every field `b`, a Gaussian bound for `P_b`, and measurability. -/
+theorem integrableOn_preLocalizedGreenGrad (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d) {r : ℝ} (hr : 0 < r)
+    (a : CoefficientField d Λ) (t : ℝ) {K : Set (Vec d)} (hK : IsCompact K) (i : Fin d)
+    (hGm : ∀ b : CoefficientField d Λ, Measurable fun p : Vec d × Vec d => G b t p.1 p.2)
+    (hDint : ∀ b : CoefficientField d Λ, IntegrableOn
+      (fun p : Vec d × Vec d => DyG b t p.2 p.1 i) (K ×ˢ univ) (volume.prod volume))
+    {C c : ℝ} (hc : 0 < c)
+    (hE : ∀ (b : CoefficientField d Λ) (x y : Vec d),
+      |G b t x y| ≤ C * Real.exp (-c * euclideanSq (x - y))) :
+    IntegrableOn (fun p : Vec d × Vec d => preLocalizedGreenGrad hΛ G DyG r a t p.2 p.1 i)
+      (K ×ˢ univ) (volume.prod volume) := by
+  obtain ⟨R₀, hR₀⟩ := hK.isBounded.exists_norm_le
+  set R := max R₀ 0
+  have hyK : ∀ y ∈ K, ∀ i, |y i| ≤ R := fun y hy i =>
+    ((norm_le_pi_norm y i).trans (hR₀ y hy)).trans (le_max_left _ _)
+  obtain ⟨Cζ, hCζ0, hCζ⟩ := exists_abs_coordinateDerivative_shiftedCutoff_le (d := d) hr
+  have hrestr : (volume.prod volume).restrict (K ×ˢ (univ : Set (Vec d))) =
+      (volume.restrict K).prod volume := by
+    rw [← Measure.prod_restrict, Measure.restrict_univ]
+  set b : LatticeIndex d → CoefficientField d Λ := fun k =>
+    modifiedField hΛ (measurableSet_localizationBox r k) a
+  set F : Vec d × Vec d → ℝ := fun p => ∑ k ∈ cutoffWindow r R,
+    (latticePartition r (p.2 - r • latticeShift k) * shiftedCutoff r k p.1 *
+        DyG (b k) t p.2 p.1 i +
+      latticePartition r (p.2 - r • latticeShift k) *
+        coordinateDerivative i (shiftedCutoff r k) p.1 * G (b k) t p.2 p.1)
+  have hψm : ∀ k : LatticeIndex d,
+      Measurable fun p : Vec d × Vec d => latticePartition r (p.2 - r • latticeShift k) := fun k =>
+    (contDiff_latticePartition r (n := 0)).continuous.measurable.comp (measurable_snd.sub_const _)
+  have hFi : Integrable F ((volume.restrict K).prod volume) := by
+    refine integrable_finsetSum _ fun k _ => Integrable.add ?_ ?_
+    · have h1 := hDint (b k)
+      rw [IntegrableOn, hrestr] at h1
+      have hm : Measurable fun p : Vec d × Vec d =>
+          latticePartition r (p.2 - r • latticeShift k) * shiftedCutoff r k p.1 :=
+        (hψm k).mul (((contDiff_shiftedCutoff r k (n := 0)).continuous.measurable).comp
+          measurable_fst)
+      refine h1.bdd_mul (c := 1) hm.aestronglyMeasurable
+        (Filter.Eventually.of_forall fun p => ?_)
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (latticePartition_nonneg _ _),
+        abs_of_nonneg (show 0 ≤ shiftedCutoff r k p.1 from latticeCutoff_nonneg _ _)]
+      have h1 := latticePartition_le_one r (p.2 - r • latticeShift k)
+      have h2 := latticePartition_nonneg r (p.2 - r • latticeShift k)
+      have h3 : shiftedCutoff r k p.1 ≤ 1 := latticeCutoff_le_one _ _
+      have h4 : 0 ≤ shiftedCutoff r k p.1 := latticeCutoff_nonneg _ _
+      nlinarith
+    · have hG : Integrable (fun p : Vec d × Vec d => G (b k) t p.2 p.1)
+          ((volume.restrict K).prod volume) :=
+        (integrable_gaussian_prod hK C hc).mono'
+          ((hGm _).comp measurable_swap).aestronglyMeasurable
+          (Filter.Eventually.of_forall fun p => by rw [Real.norm_eq_abs]; exact hE _ p.2 p.1)
+      refine hG.bdd_mul (c := Cζ) ((hψm k).mul ((continuous_coordinateDerivative
+        (contDiff_shiftedCutoff r k) i).measurable.comp measurable_fst)).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun p => ?_)
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (latticePartition_nonneg _ _)]
+      calc latticePartition r (p.2 - r • latticeShift k) *
+            |coordinateDerivative i (shiftedCutoff r k) p.1| ≤ 1 * Cζ :=
+            mul_le_mul (latticePartition_le_one _ _) (hCζ k i p.1) (abs_nonneg _) zero_le_one
+        _ = Cζ := one_mul _
+  rw [IntegrableOn, hrestr]
+  refine hFi.congr ?_
+  rw [← hrestr]
+  filter_upwards [ae_restrict_mem (hK.measurableSet.prod MeasurableSet.univ)] with p hp
+  rw [preLocalizedGreenGrad_eq_sum_cutoffWindow hΛ G DyG hr a t p.2 (hyK p.1 hp.1)]
+  simp only [F, Finset.sum_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul, b]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp only [gradient]
+  ring
 
 end QSH
