@@ -25,7 +25,13 @@ coefficient field:
   under (3.94) at `y` above `X ⩽ R/2`, the heat averages `(φ_{e_k} ∗ Φ(s, ·))(y)` for
   `√s ∈ [R/2, 3R/2]` are within `C|K|R^{1-θ}` of `(φ_{e_k})_{B_R(y)}`, and
   `|φ_{e_k}(z) - (φ_{e_k} ∗ Φ(|z - y|², ·))(y)| ⩽ C|K|R^{1-θ}` for almost every `z` with
-  `R/2 ⩽ |z - y| ⩽ 3R/2` (the heat average at the variable scale `|z - y|²` of `F`, from (8.82)).
+  `R/2 ⩽ |z - y| ⩽ 3R/2` (the heat average at the variable scale `|z - y|²` of `F`, from (8.82));
+* `vectorRms_sub_twoScaleGrad_le`: the last display but two of Step 3 in elliptic form: with
+  `p = ∇f(x - y)`, the `L̲²(B_r(x))` distance of `g` to
+  `∇f(z - y) + ∑_k (∂_kf(z - y) ∇φ_k + (φ_k - h_k) ∇∂_kf(z - y))` (the gradient `∇F` of (8.75) for
+  `f = Ḡ`, `h_k` the heat averages) is at most `‖g - ξ - ∑ ξ_k ∇φ_k‖ + |ξ - p| + d(L r + W M)
+  + d(‖ξ - p‖ + L r) sup_k ‖∇φ_k‖`, if `|∂_kf(x - y) - ∂_kf(z - y)| ⩽ L r`, `|∇∂_kf(z - y)| ⩽ M`
+  and `|φ_k - h_k| ⩽ W` on `B_r(x)`.
 -/
 
 open MeasureTheory Set Filter
@@ -383,5 +389,216 @@ theorem ae_abs_corrector_sub_heatKernelConvolution_le (hθ0 : 0 ≤ θ) (hθ1 : 
     _ ≤ 6 * |K| * R ^ (1 - θ) +
           (4 + 9 * (1 + correctorHeatAverageConst d)) * |K| * R ^ (1 - θ) := add_le_add hb1 hb
     _ = (10 + 9 * (1 + correctorHeatAverageConst d)) * |K| * R ^ (1 - θ) := by ring
+
+/-! ## The comparison of `∇F` with `ξ + ∇φ_ξ` -/
+
+private theorem euclideanNorm_sum_le_c821s {ι : Type*} (s : Finset ι) (v : ι → Vec d) :
+    euclideanNorm (∑ k ∈ s, v k) ≤ ∑ k ∈ s, euclideanNorm (v k) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    unfold euclideanNorm euclideanSq dot
+    simp
+  | insert j s hj ih =>
+    rw [Finset.sum_insert hj, Finset.sum_insert hj]
+    exact (euclideanNorm_add_le _ _).trans (add_le_add le_rfl ih)
+
+private theorem euclideanNorm_le_sum_abs_c821s (v : Vec d) : euclideanNorm v ≤ ∑ j, |v j| := by
+  rw [euclideanNorm, Real.sqrt_le_iff]
+  refine ⟨Finset.sum_nonneg fun j _ => abs_nonneg _, ?_⟩
+  have h := Finset.sum_sq_le_sq_sum_of_nonneg (s := Finset.univ) (f := fun j => |v j|)
+    fun j _ => abs_nonneg _
+  simp only [sq_abs] at h
+  simpa [euclideanSq, dot, pow_two] using h
+
+private theorem euclideanNorm_le_card_mul_norm_c821s (v : Vec d) :
+    euclideanNorm v ≤ d * ‖v‖ := by
+  refine (euclideanNorm_le_sum_abs_c821s v).trans ?_
+  calc ∑ j, |v j| ≤ ∑ _j : Fin d, ‖v‖ := Finset.sum_le_sum fun j _ => by
+        have := norm_le_pi_norm v j
+        rwa [Real.norm_eq_abs] at this
+    _ = d * ‖v‖ := by simp
+
+private theorem euclideanNorm_sq_c821s (v : Vec d) : euclideanNorm v ^ 2 = euclideanSq v :=
+  Real.sq_sqrt (by unfold euclideanSq dot; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _)
+
+/-- **`L̲²` norm of a vector field below that of a pointwise bound**: if `|G| ⩽ b` a.e. on `B_r(x)`
+with `G` measurable and `b ∈ L²`, then `G ∈ L²(B_r(x))` and `‖G‖_{L̲²} ⩽ ‖b‖_{L̲²}`. -/
+theorem vectorRms_le_scalarRms_of_ae_le {x : Vec d} {r : ℝ} {G : Vec d → Vec d} {b : Vec d → ℝ}
+    (hG : AEStronglyMeasurable G (volume.restrict (ball x r)))
+    (hb : MemLp b 2 (volume.restrict (ball x r)))
+    (h : ∀ᵐ z ∂(volume.restrict (ball x r)), euclideanNorm (G z) ≤ b z) :
+    MemLp G 2 (volume.restrict (ball x r)) ∧
+      vectorRms volume (ball x r) G ≤ scalarRms volume (ball x r) b := by
+  have hGm : MemLp G 2 (volume.restrict (ball x r)) := by
+    refine hb.of_le hG (h.mono fun z hz => ?_)
+    rw [Real.norm_eq_abs]
+    exact (norm_le_euclideanNorm' (G z)).trans (hz.trans (le_abs_self _))
+  refine ⟨hGm, ?_⟩
+  unfold vectorRms scalarRms
+  refine Real.sqrt_le_sqrt ?_
+  rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 measureReal_nonneg)
+  refine integral_mono_of_nonneg (ae_of_all _ fun z => ?_) hb.integrable_sq
+    (h.mono fun z hz => ?_)
+  · show (0 : ℝ) ≤ euclideanSq (G z)
+    rw [← euclideanNorm_sq_c821s]
+    exact sq_nonneg _
+  · show euclideanSq (G z) ≤ b z ^ 2
+    rw [← euclideanNorm_sq_c821s]
+    exact pow_le_pow_left₀ (Real.sqrt_nonneg _) hz 2
+
+/-- **`∇F` against `ξ + ∇φ_ξ` on `B_r(x)`** (Step 3, elliptic form). With `p = ∇f(x - y)`:
+`G = g - (∇f(· - y) + ∑_k (∂_kf(· - y) ∇φ_k + (φ_k - h_k) ∇∂_kf(· - y)))` is in `L²(B_r(x))` and
+`‖G‖_{L̲²(B_r(x))} ⩽ N + (|ξ - p| + d L r + d W M) + d (‖ξ - p‖ + L r) D`, where
+`N ⩾ ‖g - ξ - ∑ ξ_k ∇φ_k‖_{L̲²(B_r(x))}`, `D ⩾ ‖∇φ_k‖_{L̲²(B_r(x))}`, and on `B_r(x)`:
+`|∂_kf(x - y) - ∂_kf(z - y)| ⩽ L r`, `|∇∂_kf(z - y)| ⩽ M`, `|φ_k - h_k| ⩽ W` (a.e.). -/
+theorem vectorRms_sub_twoScaleGrad_le {f : Vec d → ℝ} {x y ξ : Vec d} {r L M W N D : ℝ}
+    (hr : 0 < r) (hL : 0 ≤ L) (hM : 0 ≤ M) (hW : 0 ≤ W)
+    (g : Vec d → Vec d) (φ h : Fin d → Vec d → ℝ) (Dφ : Fin d → Vec d → Vec d)
+    (hgm : AEStronglyMeasurable g (volume.restrict (ball x r)))
+    (hDφ : ∀ k, MemLp (Dφ k) 2 (volume.restrict (ball x r)))
+    (hφm : ∀ k, AEStronglyMeasurable (φ k) (volume.restrict (ball x r)))
+    (hhm : ∀ k, AEStronglyMeasurable (h k) (volume.restrict (ball x r)))
+    (hgc : ContinuousOn (fun z => gradient f (z - y)) (ball x r))
+    (hHc : ∀ k, ContinuousOn (fun z => gradient (coordinateDerivative k f) (z - y)) (ball x r))
+    (hN0 : MemLp (fun z => g z - (ξ + ∑ k, ξ k • Dφ k z)) 2 (volume.restrict (ball x r)))
+    (hN : vectorRms volume (ball x r) (fun z => g z - (ξ + ∑ k, ξ k • Dφ k z)) ≤ N)
+    (hD : ∀ k, vectorRms volume (ball x r) (Dφ k) ≤ D)
+    (hLr : ∀ z ∈ ball x r, ∀ k,
+      |coordinateDerivative k f (x - y) - coordinateDerivative k f (z - y)| ≤ L * r)
+    (hMb : ∀ z ∈ ball x r, ∀ k, euclideanNorm (gradient (coordinateDerivative k f) (z - y)) ≤ M)
+    (hWb : ∀ k, ∀ᵐ z ∂(volume.restrict (ball x r)), |φ k z - h k z| ≤ W) :
+    MemLp (fun z => g z - (gradient f (z - y) + ∑ k, (coordinateDerivative k f (z - y) • Dφ k z +
+        (φ k z - h k z) • gradient (coordinateDerivative k f) (z - y))))
+      2 (volume.restrict (ball x r)) ∧
+    vectorRms volume (ball x r) (fun z => g z - (gradient f (z - y) +
+        ∑ k, (coordinateDerivative k f (z - y) • Dφ k z +
+          (φ k z - h k z) • gradient (coordinateDerivative k f) (z - y)))) ≤
+      N + (euclideanNorm (ξ - gradient f (x - y)) + d * (L * r) + d * (W * M)) +
+        d * ((‖ξ - gradient f (x - y)‖ + L * r) * D) := by
+  have := isFiniteMeasure_ball_c821s x r
+  have hB := measurableSet_ball x r
+  set p := gradient f (x - y) with hp
+  set c₂ := ‖ξ - p‖ + L * r with hc₂
+  have hc₂0 : 0 ≤ c₂ := add_nonneg (norm_nonneg _) (mul_nonneg hL hr.le)
+  set c₁ := euclideanNorm (ξ - p) + d * (L * r) + d * (W * M) with hc₁
+  set b : Vec d → ℝ := fun z => euclideanNorm (g z - (ξ + ∑ k, ξ k • Dφ k z)) + c₁ +
+    ∑ k, c₂ * euclideanNorm (Dφ k z) with hb
+  -- the norm of an `L²` vector field is in `L²`
+  have hcont : Continuous (fun v : Vec d => euclideanNorm v) := by
+    unfold euclideanNorm euclideanSq dot
+    fun_prop
+  have hnorm : ∀ {V : Vec d → Vec d}, MemLp V 2 (volume.restrict (ball x r)) →
+      MemLp (fun z => euclideanNorm (V z)) 2 (volume.restrict (ball x r)) := by
+    intro V hV
+    refine (hV.const_smul (d : ℝ)).of_le (hcont.comp_aestronglyMeasurable
+      hV.aestronglyMeasurable) (ae_of_all _ fun z => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ euclideanNorm (V z) from Real.sqrt_nonneg _), Pi.smul_apply,
+      norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) d)]
+    exact euclideanNorm_le_card_mul_norm_c821s _
+  have hbm : MemLp b 2 (volume.restrict (ball x r)) := by
+    refine ((hnorm hN0).add (memLp_const c₁)).add ?_
+    simpa [Finset.sum_apply] using
+      memLp_finsetSum Finset.univ (fun k _ => (hnorm (hDφ k)).const_mul c₂)
+  -- measurability
+  have hpart : ∀ k, AEStronglyMeasurable (fun z => coordinateDerivative k f (z - y))
+      (volume.restrict (ball x r)) := fun k =>
+    (continuous_apply k).comp_aestronglyMeasurable (hgc.aestronglyMeasurable hB)
+  have hGm : AEStronglyMeasurable (fun z => g z - (gradient f (z - y) +
+      ∑ k, (coordinateDerivative k f (z - y) • Dφ k z +
+        (φ k z - h k z) • gradient (coordinateDerivative k f) (z - y))))
+      (volume.restrict (ball x r)) := by
+    refine hgm.sub ((hgc.aestronglyMeasurable hB).add ?_)
+    refine Finset.aestronglyMeasurable_fun_sum _ fun k _ => ?_
+    exact ((hpart k).smul (hDφ k).aestronglyMeasurable).add
+      (((hφm k).sub (hhm k)).smul ((hHc k).aestronglyMeasurable hB))
+  -- the pointwise bound
+  have hpt : ∀ᵐ z ∂(volume.restrict (ball x r)),
+      euclideanNorm (g z - (gradient f (z - y) + ∑ k, (coordinateDerivative k f (z - y) •
+        Dφ k z + (φ k z - h k z) • gradient (coordinateDerivative k f) (z - y)))) ≤ b z := by
+    filter_upwards [ae_restrict_mem hB, ae_all_iff.2 hWb] with z hz hWz
+    have hdec : g z - (gradient f (z - y) + ∑ k, (coordinateDerivative k f (z - y) • Dφ k z +
+        (φ k z - h k z) • gradient (coordinateDerivative k f) (z - y))) =
+        (g z - (ξ + ∑ k, ξ k • Dφ k z)) + (ξ - p) + (p - gradient f (z - y)) +
+          ∑ k, (ξ k - coordinateDerivative k f (z - y)) • Dφ k z +
+          ∑ k, (-(φ k z - h k z)) • gradient (coordinateDerivative k f) (z - y) := by
+      simp only [sub_smul, neg_smul, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+        Finset.sum_neg_distrib]
+      abel
+    rw [hdec]
+    have e1 := euclideanNorm_add_le (g z - (ξ + ∑ k, ξ k • Dφ k z) + (ξ - p) +
+      (p - gradient f (z - y)) + ∑ k, (ξ k - coordinateDerivative k f (z - y)) • Dφ k z)
+      (∑ k, (-(φ k z - h k z)) • gradient (coordinateDerivative k f) (z - y))
+    have e2 := euclideanNorm_add_le (g z - (ξ + ∑ k, ξ k • Dφ k z) + (ξ - p) +
+      (p - gradient f (z - y))) (∑ k, (ξ k - coordinateDerivative k f (z - y)) • Dφ k z)
+    have e3 := euclideanNorm_add_le (g z - (ξ + ∑ k, ξ k • Dφ k z) + (ξ - p))
+      (p - gradient f (z - y))
+    have e4 := euclideanNorm_add_le (g z - (ξ + ∑ k, ξ k • Dφ k z)) (ξ - p)
+    -- `|p - ∇f(z - y)| ⩽ d L r`
+    have e5 : euclideanNorm (p - gradient f (z - y)) ≤ d * (L * r) := by
+      refine (euclideanNorm_le_sum_abs_c821s _).trans ?_
+      calc ∑ j, |(p - gradient f (z - y)) j| ≤ ∑ _j : Fin d, L * r :=
+            Finset.sum_le_sum fun j _ => hLr z hz j
+        _ = d * (L * r) := by simp
+    -- the `∇φ` sum
+    have e6 : euclideanNorm (∑ k, (ξ k - coordinateDerivative k f (z - y)) • Dφ k z) ≤
+        ∑ k, c₂ * euclideanNorm (Dφ k z) := by
+      refine (euclideanNorm_sum_le_c821s _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+      rw [euclideanNorm_smul_abs]
+      refine mul_le_mul_of_nonneg_right ?_ (Real.sqrt_nonneg _)
+      have h1 : |ξ k - p k| ≤ ‖ξ - p‖ := by
+        have := norm_le_pi_norm (ξ - p) k
+        rwa [Real.norm_eq_abs, Pi.sub_apply] at this
+      have h2 := hLr z hz k
+      have h3 : p k = coordinateDerivative k f (x - y) := rfl
+      calc |ξ k - coordinateDerivative k f (z - y)|
+          ≤ |ξ k - p k| + |p k - coordinateDerivative k f (z - y)| := abs_sub_le _ _ _
+        _ ≤ ‖ξ - p‖ + L * r := by rw [h3]; exact add_le_add h1 h2
+    -- the heat-average sum
+    have e7 : euclideanNorm (∑ k, (-(φ k z - h k z)) •
+        gradient (coordinateDerivative k f) (z - y)) ≤ d * (W * M) := by
+      refine (euclideanNorm_sum_le_c821s _ _).trans ?_
+      calc ∑ k, euclideanNorm ((-(φ k z - h k z)) • gradient (coordinateDerivative k f) (z - y))
+          ≤ ∑ _k : Fin d, W * M := Finset.sum_le_sum fun k _ => by
+            rw [euclideanNorm_smul_abs, abs_neg]
+            exact mul_le_mul (hWz k) (hMb z hz k) (Real.sqrt_nonneg _) hW
+        _ = d * (W * M) := by simp
+    simp only [hb, hc₁]
+    linarith
+  obtain ⟨hm, hle⟩ := vectorRms_le_scalarRms_of_ae_le hGm hbm hpt
+  refine ⟨hm, hle.trans ?_⟩
+  -- `‖b‖ ⩽ N + c₁ + d c₂ D`
+  have hb1 : scalarRms volume (ball x r) b ≤
+      scalarRms volume (ball x r) (fun z => euclideanNorm (g z - (ξ + ∑ k, ξ k • Dφ k z))) +
+        scalarRms volume (ball x r) (fun _ => c₁) +
+        ∑ k, scalarRms volume (ball x r) (fun z => c₂ * euclideanNorm (Dφ k z)) := by
+    have hs : MemLp (fun z => ∑ k, c₂ * euclideanNorm (Dφ k z)) 2
+        (volume.restrict (ball x r)) := by
+      simpa [Finset.sum_apply] using
+        memLp_finsetSum Finset.univ (fun k _ => (hnorm (hDφ k)).const_mul c₂)
+    refine (scalarRms_add_le ((hnorm hN0).add (memLp_const c₁)) hs).trans (add_le_add
+      (scalarRms_add_le (hnorm hN0) (memLp_const c₁)) ?_)
+    exact scalarRms_sum_le_c821s Finset.univ (fun k _ => (hnorm (hDφ k)).const_mul c₂)
+  have hrms : ∀ V : Vec d → Vec d, scalarRms volume (ball x r) (fun z => euclideanNorm (V z)) =
+      vectorRms volume (ball x r) V := by
+    intro V
+    unfold scalarRms vectorRms
+    simp only [euclideanNorm_sq_c821s]
+  have hc₁0 : 0 ≤ c₁ := by
+    have : 0 ≤ euclideanNorm (ξ - p) := Real.sqrt_nonneg _
+    positivity
+  have hconst : scalarRms volume (ball x r) (fun _ => c₁) ≤ c₁ :=
+    scalarRms_le_of_ae_abs_le_const hr hc₁0 (ae_of_all _ fun z => (abs_of_nonneg hc₁0).le)
+  have hsum : ∑ k, scalarRms volume (ball x r) (fun z => c₂ * euclideanNorm (Dφ k z)) ≤
+      d * (c₂ * D) := by
+    calc ∑ k, scalarRms volume (ball x r) (fun z => c₂ * euclideanNorm (Dφ k z))
+        ≤ ∑ _k : Fin d, c₂ * D := Finset.sum_le_sum fun k _ => by
+          rw [scalarRms_const_mul, abs_of_nonneg hc₂0, hrms]
+          exact mul_le_mul_of_nonneg_left (hD k) hc₂0
+      _ = d * (c₂ * D) := by simp
+  rw [hrms] at hb1
+  linarith
 
 end QSH
