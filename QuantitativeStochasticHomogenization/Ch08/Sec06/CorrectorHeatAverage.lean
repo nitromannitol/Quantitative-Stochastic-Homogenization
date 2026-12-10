@@ -373,6 +373,17 @@ theorem FluxCorrectorL2Above.l2OscillationAbove {S : Vec d → Vec d → Mat d} 
     L2OscillationAbove (fun z => S (unitVector k) z i j) y X θ K :=
   fun R hR => h R hR k i j
 
+/-- A function with `L2OscillationAbove g y X θ K` is a.e. strongly measurable on `ℝ^d`. -/
+theorem L2OscillationAbove.aestronglyMeasurable {g : Vec d → ℝ} {y : Vec d} {X θ K : ℝ}
+    (hg : L2OscillationAbove g y X θ K) : AEStronglyMeasurable g volume :=
+  (aemeasurable_of_memLp_balls_cha fun R hR => (hg R hR).1).aestronglyMeasurable
+
+/-- The constant `K` of `L2OscillationAbove g y X θ K` is nonnegative when `X > 0`. -/
+theorem L2OscillationAbove.nonneg {g : Vec d → ℝ} {y : Vec d} {X θ K : ℝ}
+    (hg : L2OscillationAbove g y X θ K) (hX : 0 < X) : 0 ≤ K :=
+  (mul_nonneg_iff_of_pos_right (Real.rpow_pos_of_pos hX _)).mp
+    ((Real.sqrt_nonneg _).trans (hg X le_rfl).2)
+
 /-- **The real-integral form of `exists_lintegral_heatKernel_mul_sq_sub_ballAverage_le`**:
 `x ↦ Φ(ρ²/β, x - y)(g(x) - (g)_{B_ρ(y)})²` is integrable and its integral is at most
 `C (K ρ^{1-θ})²`, for `ρ ≥ X`. -/
@@ -483,7 +494,7 @@ theorem hasHeatAverage_of_l2OscillationAbove (hd : 1 ≤ d) {g : Vec d → ℝ} 
   unfold HasHeatAverage
   exact h2.congr (Eventually.of_forall fun x => by beta_reduce; ring)
 
-theorem le_sqrt_of_sq_le_cha {X t : ℝ} (h : X ^ 2 ≤ t) : X ≤ Real.sqrt t :=
+private theorem le_sqrt_of_sq_le_cha {X t : ℝ} (h : X ^ 2 ≤ t) : X ≤ Real.sqrt t :=
   (le_abs_self X).trans (Real.abs_le_sqrt h)
 
 /-- **The heat average and the ball mean** (step 1 of the proof of (8.84) for `φ̃_{e_k}`,
