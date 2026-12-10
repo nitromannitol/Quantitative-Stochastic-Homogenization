@@ -30,7 +30,8 @@ assembly:
   scaling of a block of Remark 5.31 (`isNearGaussian_mul_comboIntegral_526`) and the smallness of
   the tails of a series of Lemma A.12 (`centeredOsBound_tsum_sub_sum_526`), the centered bound of
   a block (`exists_centeredOsBound_mul_comboIntegral_526`), and step 10 for the trimmed blocks at
-  one scale (`isNearGaussian_tsum_trimmedCombo526`).
+  one scale (`isNearGaussian_tsum_trimmedCombo526`), with the blocks of Remark 5.31 on the trimmed
+  cubes (`isNearGaussian_trimmedCombo_of_remark_526`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -779,6 +780,40 @@ theorem isNearGaussian_tsum_trimmedCombo526 {s η C' : ℝ} (hd : 2 ≤ d) (hΛ 
   exact isNearGaussian_tsum_526 hw.1 hw.2.1.le hind hYm hl hv hc' hvs hcs hN
     (fun θ' hθ' => centeredOsBound_tsum_sub_sum_526 hP.hasUnitRange monotone_localSigma hL
       (fun k => measurableSet_euclideanThickening _ _) hUc hloc hcob hΘsum hsum hθ') hε
+
+/-- **Remark 5.31 for the trimmed blocks**: if the blocks of Remark 5.31 at the scale `L`
+(`L^{-d/2} ∫_S` of the combination with coefficients `|e| ≤ 1`, for `L^η ≤ t ≤ L^b` and
+`□_{L - L^β}(z) ⊆ S ⊆ □_L(z)`) are `N(ς(e)², l, c)`, then for the trimming width `w`,
+`2w ≤ L^β`, and coefficients `|c_k| ≤ m_k`, the block `Y_k = A ∫_{□̃_k}` is
+`N(a_k² ς(c_k/m_k)², l, a_k² c)` with `a_k = A m_k L^{d/2} ≤ 1`. -/
+theorem isNearGaussian_trimmedCombo_of_remark_526 {P : Measure (CoefficientField d Λ)}
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) {n : ℕ} (p q : Fin n → Vec d)
+    {ς : (Fin n → ℝ) → ℝ} {L η b β l cc t₁ w A : ℝ} (hL : 0 < L)
+    (hrem : ∀ t : ℝ, L ^ η ≤ t → t ≤ L ^ b → ∀ (z : Vec d) (S : Set (Vec d)), MeasurableSet S →
+      cube z (L - L ^ β) ⊆ S → S ⊆ cube z L → ∀ e : Fin n → ℝ, (∀ k, |e k| ≤ 1) →
+        IsNearGaussian P (fun a => L ^ (-(d : ℝ) / 2) * comboIntegral P W t e p q S a)
+          (ς e ^ 2) l cc)
+    (ht₁ : L ^ η ≤ t₁) (ht₁b : t₁ ≤ L ^ b) (hw0 : 0 ≤ w) (hwβ : 2 * w ≤ L ^ β)
+    {c : LatticeIndex d → Fin n → ℝ} {m : LatticeIndex d → ℝ} (hm : ∀ k, 0 < m k)
+    (hcm : ∀ k b, |c k b| ≤ m k) (ha : ∀ k, A * m k * L ^ ((d : ℝ) / 2) ≤ 1) (hA : 0 < A)
+    (hl : 0 ≤ l) (k : LatticeIndex d) :
+    IsNearGaussian P (fun a => A * comboIntegral P W t₁ (c k) p q
+        (trimmedCube (L • latticeShift k) L w) a)
+      ((A * m k * L ^ ((d : ℝ) / 2)) ^ 2 * ς (fun b => (m k)⁻¹ * c k b) ^ 2) l
+      ((A * m k * L ^ ((d : ℝ) / 2)) ^ 2 * cc) := by
+  have hc1 : ∀ b, |(m k)⁻¹ * c k b| ≤ 1 := fun b => by
+    rw [abs_mul, abs_of_pos (inv_pos.2 (hm k)), inv_mul_le_iff₀ (hm k), mul_one]
+    exact hcm k b
+  have h := hrem t₁ ht₁ ht₁b (L • latticeShift k) _ (measurableSet_trimmedCube _ _ _)
+    (cube_mono _ (by linarith)) (trimmedCube_subset_cube _ hw0) _ hc1
+  have h2 := isNearGaussian_mul_comboIntegral_526 (A := A) P W t₁ (c k) p q _ hL (hm k) h
+  have hpos : 0 < A * m k * L ^ ((d : ℝ) / 2) := by
+    have := Real.rpow_pos_of_pos hL ((d : ℝ) / 2)
+    have := hm k
+    positivity
+  refine h2.mono ?_ le_rfl
+  rw [abs_of_pos hpos, le_div_iff₀ hpos]
+  exact mul_le_of_le_one_right hl (ha k)
 
 end MainSum
 
