@@ -84,28 +84,32 @@ theorem H01.toH10Function_apply {U : Set (Vec d)} {u : Vec d → ℝ} {g : Vec d
 theorem H01.toH10Function_grad {U : Set (Vec d)} {u : Vec d → ℝ} {g : Vec d → Vec d}
     (h : H01 U u g) (x : Vec d) : h.toH10Function.toH1Function.grad x = g x := rfl
 
-/-- **Lemma C.8, the energy estimate (C.17).** For a bounded open set `U` of positive measure
-there is `C(U, d, Λ) < ∞` such that, for `h = f + ∇·F ∈ H^{-1}(U)` with `f ∈ L²(U)`,
-`F ∈ L²(U; ℝ^d)` and `u ∈ H¹₀(U)` solving `-∇·(a∇u) = h` in `U`,
-`‖∇u‖_{L̲²(U)} ≤ C ‖h‖_{H̲^{-1}(U)}`. -/
-theorem lemma_C_8_energy {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d)
+/-- The constant `|U|^{-1/d} (P R²)^{1/2} + d` of Lemma C.8 on `U ⊆ □_R` (`P` the Poincaré
+constant of `testPoincareConstant`). It is nonincreasing in `|U|`. -/
+def energyConstantC8 (d : ℕ) [NeZero d] (U : Set (Vec d)) (R : ℝ) : ℝ :=
+  (volume U).toReal ^ (-(1 : ℝ) / d) * Real.sqrt (testPoincareConstant d * R ^ 2) + d
+
+theorem energyConstantC8_pos [NeZero d] (U : Set (Vec d)) (R : ℝ) :
+    0 < energyConstantC8 d U R := by
+  have : (0 : ℝ) < d := by exact_mod_cast NeZero.pos d
+  have : 0 ≤ (volume U).toReal ^ (-(1 : ℝ) / d) * Real.sqrt (testPoincareConstant d * R ^ 2) :=
+    mul_nonneg (Real.rpow_nonneg ENNReal.toReal_nonneg _) (Real.sqrt_nonneg _)
+  unfold energyConstantC8
+  linarith
+
+/-- **Lemma C.8, the energy estimate (C.17), with its constant**: for `d ≥ 1` and a bounded open
+set `U ⊆ □_R` of positive measure, the constant of (C.17) is `energyConstantC8 d U R`, which
+depends on `U` only through `|U|` and `R`. -/
+theorem lemma_C_8_energy_of_subset_cube [NeZero d] {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) {R : ℝ} (hR : 0 < R)
+    (hUR : U ⊆ cube 0 R) :
+    ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d)
       (f : Vec d → ℝ) (F : Vec d → Vec d), H01 U u g →
       MemLp f 2 (volume.restrict U) →
       (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
       HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
       ENNReal.ofReal (vectorRms volume U g) ≤
-        ENNReal.ofReal C * negativeSobolevOneNorm 2 U f F := by
-  rcases Nat.eq_zero_or_pos d with hd0 | hd
-  · subst hd0
-    refine ⟨1, one_pos, fun a u g f F _ _ _ _ => ?_⟩
-    have h0 : vectorRms volume U g = 0 := by
-      simp [vectorRms, euclideanSq, dot]
-    rw [h0, ENNReal.ofReal_zero]
-    exact bot_le
-  have : NeZero d := ⟨hd.ne'⟩
-  obtain ⟨R, hR, hUR⟩ := exists_subset_cube_of_isBounded hUb
+        ENNReal.ofReal (energyConstantC8 d U R) * negativeSobolevOneNorm 2 U f F := by
   have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have hUm : MeasurableSet U := hUo.measurableSet
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
@@ -113,12 +117,9 @@ theorem lemma_C_8_energy {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : Is
   have hP : 0 ≤ P := testPoincareConstant_nonneg d
   set V := (volume U).toReal ^ (-(1 : ℝ) / d) with hVdef
   have hV : 0 ≤ V := Real.rpow_nonneg ENNReal.toReal_nonneg _
-  set K := V * Real.sqrt (P * R ^ 2) + d with hKdef
-  have hK : 0 < K := by
-    have : (0 : ℝ) < d := by exact_mod_cast hd
-    have : 0 ≤ V * Real.sqrt (P * R ^ 2) := mul_nonneg hV (Real.sqrt_nonneg _)
-    linarith
-  refine ⟨K, hK, fun a u g f F hu hf hF hdiv => ?_⟩
+  set K := energyConstantC8 d U R with hKdef
+  have hK : 0 < K := energyConstantC8_pos U R
+  intro a u g f F hu hf hF hdiv
   by_cases hHtop : negativeSobolevOneNorm 2 U f F = ⊤
   · rw [hHtop, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hK).ne']
     exact le_top
@@ -197,7 +198,8 @@ theorem lemma_C_8_energy {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : Is
         ≤ V * (Real.sqrt (P * R ^ 2) * G) + ∑ _i : Fin d, G :=
           add_le_add (mul_le_mul_of_nonneg_left hu2 hV) (Finset.sum_le_sum fun i _ => hgi i)
       _ = K * G := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hKdef]
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hKdef,
+            energyConstantC8, ← hVdef, ← hPdef]
           ring
   -- the tested equation
   have hflux_eq : ∫ x in U, PDE.vecDot (PDE.matVecMul (A x) (g x)) (g x) =
@@ -221,5 +223,30 @@ theorem lemma_C_8_energy {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : Is
     · nlinarith [h2, hG]
   rw [hHeq, ← ENNReal.ofReal_mul hK.le]
   exact ENNReal.ofReal_le_ofReal hGle
+
+/-- **Lemma C.8, the energy estimate (C.17).** For a bounded open set `U` of positive measure
+there is `C(U, d, Λ) < ∞` such that, for `h = f + ∇·F ∈ H^{-1}(U)` with `f ∈ L²(U)`,
+`F ∈ L²(U; ℝ^d)` and `u ∈ H¹₀(U)` solving `-∇·(a∇u) = h` in `U`,
+`‖∇u‖_{L̲²(U)} ≤ C ‖h‖_{H̲^{-1}(U)}`. -/
+theorem lemma_C_8_energy {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d)
+      (f : Vec d → ℝ) (F : Vec d → Vec d), H01 U u g →
+      MemLp f 2 (volume.restrict U) →
+      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
+      HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
+      ENNReal.ofReal (vectorRms volume U g) ≤
+        ENNReal.ofReal C * negativeSobolevOneNorm 2 U f F := by
+  rcases Nat.eq_zero_or_pos d with hd0 | hd
+  · subst hd0
+    refine ⟨1, one_pos, fun a u g f F _ _ _ _ => ?_⟩
+    have h0 : vectorRms volume U g = 0 := by
+      simp [vectorRms, euclideanSq, dot]
+    rw [h0, ENNReal.ofReal_zero]
+    exact bot_le
+  have : NeZero d := ⟨hd.ne'⟩
+  obtain ⟨R, hR, hUR⟩ := exists_subset_cube_of_isBounded hUb
+  exact ⟨_, energyConstantC8_pos U R,
+    lemma_C_8_energy_of_subset_cube hΛ hUo hUb hU0 hR hUR⟩
 
 end QSH
