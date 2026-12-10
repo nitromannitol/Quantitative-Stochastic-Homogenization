@@ -3,6 +3,8 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep3Event
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep45
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep2Os
 import QuantitativeStochasticHomogenization.Ch03.Sec04.BallMeanSquareComparison
+import QuantitativeStochasticHomogenization.Ch03.Sec03.GrowthIteration
+import QuantitativeStochasticHomogenization.Ch03.Sec03.HomogeneousParts
 
 /-!
 # Lemma 4.21, the quantitative (4.88): Steps 2-5 at `v = ℓ_{e_j} + φ_{e_j}`
@@ -549,5 +551,119 @@ theorem SublinearCorrectorFamily.step3_bound {Λ : ℝ} (hd : 2 ≤ d) {σ θ : 
   rw [hB2] at h94
   exact h99 a A CI δ CIII C20 σ₀ X S T C₀ _ c₀ hE hCI hδ hCIII hC20 hσσ₀ hS hXS hST
     (by positivity) hexp w (F.harmonicA1 hμ j) hw.1 h94
+
+/-- **Decay of an element of `A₁` to a constant on smaller balls**, from Theorem 3.8 (i)₁ above
+`X` (an affine `p ∈ Ā₁` with `‖f − p‖_{L̲²(B_R)} ≤ C_I R^{−δ} ‖p‖_{L̲²(B_R)}`, `C_I R^{−δ} ≤ ½`): there is
+a constant `c'` (the value `p(0)`) with, for every `ρ ≥ X`,
+`‖f − c'‖_{L̲²(B_ρ)} ≤ (C_I ρ^{−δ} (1 + ρ/S) + ρ/S) · 2 C_h ‖f‖_{L̲²(B_S)}`, `C_h(d)` the constant of
+(3.27) for degree `≤ 1` (the linear part of `p` scales like `ρ`, its constant part not at all). -/
+theorem decay_of_statementI_one :
+    ∃ Ch : ℝ, 0 ≤ Ch ∧ ∀ {A : Mat d} {CI δ X S : ℝ} {f p : Vec d → ℝ}, 0 < X → X ≤ S → 0 ≤ CI →
+      (∀ R : ℝ, MemLp f 2 (volume.restrict (ball (0 : Vec d) R))) → p ∈ harmonicPolys A 1 →
+      (∀ R : ℝ, X ≤ R → CI * R ^ (-δ) ≤ 1 / 2) →
+      (∀ R : ℝ, X ≤ R → scalarRms volume (ball 0 R) (fun x => f x - p x) ≤
+        CI * R ^ (-δ) * scalarRms volume (ball 0 R) p) →
+      ∃ c' : ℝ, ∀ ρ : ℝ, X ≤ ρ → scalarRms volume (ball 0 ρ) (fun x => f x - c') ≤
+        (CI * ρ ^ (-δ) * (1 + ρ / S) + ρ / S) * (2 * Ch * scalarRms volume (ball 0 S) f) := by
+  obtain ⟨Ch, hCh, hcomp⟩ := scalarRms_homogeneousComponents_zero (d := d) 1
+  refine ⟨Ch, hCh, fun {A CI δ X S f p} hX hXS hCI hf hp hsmall hI => ?_⟩
+  have hS : 0 < S := hX.trans_le hXS
+  have hpm : ∀ R : ℝ, MemLp p 2 (volume.restrict (ball (0 : Vec d) R)) := fun R =>
+    memLp_ball_of_mem_harmonicPolys hp 0 R
+  obtain ⟨⟨P, hdeg, hPe⟩, -⟩ := hp
+  have hP : ∑ i ∈ Finset.range 2, MvPolynomial.homogeneousComponent i P = P := by
+    conv_rhs => rw [← MvPolynomial.sum_homogeneousComponent P]
+    symm
+    refine Finset.sum_subset (fun i hi => ?_) (fun i hi2 hi => ?_)
+    · rw [Finset.mem_range] at hi ⊢
+      omega
+    · rw [Finset.mem_range] at hi hi2
+      exact MvPolynomial.homogeneousComponent_eq_zero i P (by omega)
+  set q0 : Vec d → ℝ := fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent 0 P)
+    with hq0
+  set q1 : Vec d → ℝ := fun x => MvPolynomial.eval x (MvPolynomial.homogeneousComponent 1 P)
+    with hq1
+  have hsplit : ∀ x, p x = q0 x + q1 x := by
+    intro x
+    rw [hPe, hq0, hq1]
+    conv_lhs => rw [← hP]
+    simp [Finset.sum_range_succ]
+  have hq0c : ∀ x, q0 x = P.coeff 0 := by
+    intro x
+    rw [hq0]
+    simp [MvPolynomial.homogeneousComponent_zero]
+  have hr0 : ∀ ρ : ℝ, 0 < ρ → scalarRms volume (ball 0 ρ) q0 =
+      scalarRms volume (ball 0 S) q0 := fun ρ hρ => by
+    rw [hq0, scalarRms_ball_homogeneousComponent 0 P hρ, scalarRms_ball_homogeneousComponent 0 P hS,
+      pow_zero, pow_zero]
+  have hr1 : ∀ ρ : ℝ, 0 < ρ → scalarRms volume (ball 0 ρ) q1 =
+      ρ / S * scalarRms volume (ball 0 S) q1 := fun ρ hρ => by
+    rw [hq1, scalarRms_ball_homogeneousComponent 1 P hρ, scalarRms_ball_homogeneousComponent 1 P hS,
+      pow_one, pow_one]
+    field_simp
+  set s0 : ℝ := scalarRms volume (ball 0 S) q0 with hs0
+  set s1 : ℝ := scalarRms volume (ball 0 S) q1 with hs1
+  have hs00 : 0 ≤ s0 := scalarRms_nonneg _ _
+  have hs10 : 0 ≤ s1 := scalarRms_nonneg _ _
+  have hs : s0 + s1 ≤ Ch * scalarRms volume (ball 0 S) p := by
+    have h := (hcomp P hdeg S hS).2
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at h
+    have hpe : p = fun x => MvPolynomial.eval x P := funext hPe
+    rw [hpe]
+    exact h
+  have hpS : scalarRms volume (ball 0 S) p ≤ 2 * scalarRms volume (ball 0 S) f := by
+    have e1 : p = fun x => f x - (f x - p x) := funext fun x => by ring
+    have hfp : MemLp (fun x => f x - p x) 2 (volume.restrict (ball (0 : Vec d) S)) :=
+      (hf S).sub (hpm S)
+    have h := scalarRms_sub_le (hf S) hfp
+    rw [← e1] at h
+    have h2 := hI S hXS
+    have h3 := mul_le_mul_of_nonneg_right (hsmall S hXS) (scalarRms_nonneg (ball (0 : Vec d) S) p)
+    linarith
+  refine ⟨P.coeff 0, fun ρ hρX => ?_⟩
+  have hρ : 0 < ρ := hX.trans_le hρX
+  have hq0m : MemLp q0 2 (volume.restrict (ball (0 : Vec d) ρ)) :=
+    memLp_eval_ball (MvPolynomial.homogeneousComponent 0 P) ρ
+  have hq1m : MemLp q1 2 (volume.restrict (ball (0 : Vec d) ρ)) :=
+    memLp_eval_ball (MvPolynomial.homogeneousComponent 1 P) ρ
+  have hfc : scalarRms volume (ball 0 ρ) (fun x => f x - P.coeff 0) ≤
+      scalarRms volume (ball 0 ρ) (fun x => f x - p x) + ρ / S * s1 := by
+    have e1 : (fun x => f x - P.coeff 0) = fun x => (f x - p x) + q1 x := by
+      funext x
+      rw [hsplit x, hq0c x]
+      ring
+    have hfp : MemLp (fun x => f x - p x) 2 (volume.restrict (ball (0 : Vec d) ρ)) :=
+      (hf ρ).sub (hpm ρ)
+    rw [e1, ← hr1 ρ hρ]
+    exact scalarRms_add_le hfp hq1m
+  have hpρ : scalarRms volume (ball 0 ρ) p ≤ s0 + ρ / S * s1 := by
+    have e1 : p = fun x => q0 x + q1 x := funext hsplit
+    rw [e1]
+    refine (scalarRms_add_le hq0m hq1m).trans ?_
+    rw [hr0 ρ hρ, hr1 ρ hρ]
+  have hk0 : 0 ≤ CI * ρ ^ (-δ) := mul_nonneg hCI (Real.rpow_nonneg hρ.le _)
+  have hρS : 0 ≤ ρ / S := div_nonneg hρ.le hS.le
+  have hpρ0 : 0 ≤ scalarRms volume (ball 0 ρ) p := scalarRms_nonneg _ _
+  have hfS0 : 0 ≤ scalarRms volume (ball (0 : Vec d) S) f := scalarRms_nonneg _ _
+  have hpS0 : 0 ≤ scalarRms volume (ball (0 : Vec d) S) p := scalarRms_nonneg _ _
+  have hA : 0 ≤ CI * ρ ^ (-δ) * (1 + ρ / S) + ρ / S := by positivity
+  calc scalarRms volume (ball 0 ρ) (fun x => f x - P.coeff 0)
+      ≤ CI * ρ ^ (-δ) * scalarRms volume (ball 0 ρ) p + ρ / S * s1 := by
+        have := hI ρ hρX
+        linarith
+    _ ≤ CI * ρ ^ (-δ) * (s0 + ρ / S * s1) + ρ / S * s1 := by
+        have := mul_le_mul_of_nonneg_left hpρ hk0
+        linarith
+    _ ≤ (CI * ρ ^ (-δ) * (1 + ρ / S) + ρ / S) * (s0 + s1) := by
+        have h1 := mul_nonneg hk0 hs10
+        have h2 := mul_nonneg (mul_nonneg hk0 hρS) hs00
+        have h3 := mul_nonneg hρS hs00
+        nlinarith
+    _ ≤ (CI * ρ ^ (-δ) * (1 + ρ / S) + ρ / S) * (Ch * scalarRms volume (ball 0 S) p) :=
+        mul_le_mul_of_nonneg_left hs hA
+    _ ≤ (CI * ρ ^ (-δ) * (1 + ρ / S) + ρ / S) * (2 * Ch * scalarRms volume (ball 0 S) f) := by
+        refine mul_le_mul_of_nonneg_left ?_ hA
+        have := mul_le_mul_of_nonneg_left hpS hCh
+        linarith
 
 end QSH
