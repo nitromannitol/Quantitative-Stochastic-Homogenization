@@ -22,7 +22,8 @@ centre `(t₀, x)`, with the element of `A_1(Q_∞)` in its time-independent for
 `correctedAffine`; plan rows N13 and V6 discharge it). Lemmas 8.1 and 8.2 at the centre
 (`CentredLemma81`, `CentredLemma82`) are applied at the centre `(t + δ, x)`, and the slice at the
 exact time `t` is `slice_vectorRms_le_of_ae` (continuity of `P` and a weak gradient of `P(τ, ·, y)`
-at every time; as `green_slice_le_of_ae`, without `IsParabolicGreenRegular`).
+at every time; as `green_slice_le_of_ae`, without `IsParabolicGreenRegular`: the fill of
+erratum 8.5-c (i)).
 -/
 
 open MeasureTheory Set Filter
@@ -109,7 +110,8 @@ theorem continuous_correctedAffine {Λ : ℝ} {Pr : Measure (CoefficientField d 
 
 /-! ## (8.92): the Nash–Aronson envelope on `Q_{√t/2}(t + δ, x)` -/
 
-/-- **(8.92)** for `P` (AKM 21270-21281): on `B_{√t/2}(x) × (t + δ - t/4, t + δ]` with
+/-- **The Nash–Aronson bound used in (8.93)** (the `P` part of (8.92), AKM 21270-21281): on
+`B_{√t/2}(x) × (t + δ - t/4, t + δ]` with
 `0 ≤ δ ≤ εt`, `|P(τ, x', y)| ≤ CA(α₁) c(d, α, ε) t^{-d/2} exp(-α|x - y|²/(4t))`, for
 `α(1 + ε)² ≤ α₁ < Λ⁻¹`. -/
 theorem green_abs_le_on_cylinder {Λ : ℝ} {P : ℝ → Vec d → Vec d → ℝ} {CA : ℝ → ℝ}
@@ -146,7 +148,8 @@ theorem green_abs_le_on_cylinder {Λ : ℝ} {P : ℝ → Vec d → Vec d → ℝ
 `0 < δ ≤ min(εt, X²)`: the `C^{1,1}` hypothesis on `Q_{√t/2}(t + δ, x)` with the envelope (8.92)
 gives `ξ, c` such that, for every `r ∈ [X, √t/8]`,
 `‖P(·, ·, y) - (c + ℓ_ξ + φ_ξ)‖_{L̲²(Q_r(t+δ,x))} ≤ C₁ (2r/√t)² M` and, by Lemma 8.1 on
-`Q_{4r}(t+δ,x)`, Lemma 8.2 on `Q_{2r}(t+δ,x)` and the exact time `t` (`slice_vectorRms_le_of_ae`),
+`Q_{4r}(t+δ,x)`, Lemma 8.2 on `Q_{2r}(t+δ,x)` and the exact time `t`
+(`slice_vectorRms_le_of_ae`; fill of erratum 8.5-c (i), as `green_slice_le_of_ae`),
 `‖∇ₓP(t, ·, y) - (ξ + ∇φ_ξ)‖_{L̲²(B_r(x))} ≤ C₈₂ C₈₁ (2r)⁻¹ C₁ (8r/√t)² M`, with the envelope
 `M = CA(α₁) c(d, α, ε) t^{-d/2} exp(-α|x - y|²/(4t))`. -/
 theorem green_corrected_slice {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
@@ -321,21 +324,43 @@ theorem green_corrected_slice {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
 
 /-! ## The slope `∇P̄(t, x - y) - ξ`: the affine lower bound and the triangle inequality -/
 
-/-- A continuous function bounded almost everywhere on an open set is bounded on it. -/
-private theorem le_of_ae_le_of_continuous_g10 {U : Set (Vec d)} (hU : IsOpen U)
-    {h : Vec d → ℝ} (hh : Continuous h) {M : ℝ} (hae : ∀ᵐ w ∂(volume.restrict U), h w ≤ M) :
-    ∀ w ∈ U, h w ≤ M := by
-  intro w hw
-  by_contra hlt
-  rw [not_le] at hlt
-  have hV : IsOpen (U ∩ {v | M < h v}) := hU.inter (isOpen_lt continuous_const hh)
-  have hpos : 0 < volume (U ∩ {v | M < h v}) := hV.measure_pos volume ⟨w, hw, hlt⟩
-  have h0 := ae_iff.1 ((ae_restrict_iff' hU.measurableSet).1 hae)
-  have hsub : U ∩ {v | M < h v} ⊆ {v | ¬(v ∈ U → h v ≤ M)} := fun v hv himp =>
-    absurd (himp hv.1) (not_le.2 hv.2)
-  have hle := measure_mono (μ := volume) hsub
-  rw [h0] at hle
-  exact (not_lt.2 hle) hpos
+/-- The restriction of the volume to `Q_r(t₀, x)` is the product of its restrictions. -/
+theorem volume_restrict_backwardCylinder (x : Vec d) (t₀ r : ℝ) :
+    (volume : Measure (Vec d × ℝ)).restrict (backwardCylinder x t₀ r) =
+      (volume.restrict (ball x r)).prod (volume.restrict (Ioo (t₀ - r ^ 2) t₀)) := by
+  unfold backwardCylinder
+  rw [Measure.volume_eq_prod, Measure.prod_restrict]
+
+/-- **A time-independent function on `Q_r(t₀, x)`**: its normalized `L²(Q_r(t₀,x))` norm is its
+normalized `L²(B_r(x))` norm. -/
+theorem scalarRms_backwardCylinder_fst (x : Vec d) (t₀ : ℝ) {r : ℝ} (hr : 0 < r)
+    (h : Vec d → ℝ) :
+    scalarRms volume (backwardCylinder x t₀ r) (fun z => h z.1) =
+      scalarRms volume (ball x r) h := by
+  unfold scalarRms
+  congr 1
+  have hI : volume.real (Ioo (t₀ - r ^ 2) t₀) = r ^ 2 := by
+    rw [Real.volume_real_Ioo_of_le (by nlinarith)]
+    ring
+  have hQ : volume.real (backwardCylinder x t₀ r) = volume.real (ball x r) * r ^ 2 := by
+    unfold backwardCylinder
+    rw [measureReal_def, Measure.volume_eq_prod, Measure.prod_prod, ENNReal.toReal_mul,
+      ← measureReal_def, ← measureReal_def, hI]
+  have hint : ∫ z in backwardCylinder x t₀ r, h z.1 ^ 2 = r ^ 2 * ∫ w in ball x r, h w ^ 2 := by
+    rw [volume_restrict_backwardCylinder, integral_fun_fst (fun w => h w ^ 2),
+      measureReal_restrict_apply_univ, hI, smul_eq_mul]
+  have hB := volume_real_ball_pos x hr
+  rw [setAverage_eq, setAverage_eq, hQ, hint, smul_eq_mul, smul_eq_mul]
+  field_simp
+
+/-- A function in `L²(B_r(x))`, as a time-independent function, is in `L²(Q_r(t₀, x))`. -/
+theorem memLp_backwardCylinder_fst {x : Vec d} {t₀ r : ℝ} {h : Vec d → ℝ}
+    (hh : MemLp h 2 (volume.restrict (ball x r))) :
+    MemLp (fun z : Vec d × ℝ => h z.1) 2 (volume.restrict (backwardCylinder x t₀ r)) := by
+  have : IsFiniteMeasure (volume.restrict (Ioo (t₀ - r ^ 2) t₀)) :=
+    isFiniteMeasure_restrict.2 (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_ne_top)
+  rw [volume_restrict_backwardCylinder]
+  exact hh.comp_fst _
 
 /-- **The slope of an affine function from its normalized norm on `Q_r(t₀, x)`**:
 `r |η| ≤ 2^{d+1} ‖b + η · (z - x)‖_{L̲²(Q_r(t₀,x))}`. -/
@@ -391,16 +416,15 @@ theorem mul_euclideanNorm_le_of_affine_eq_add {r : ℝ} (hr : 0 < r) {x : Vec d}
   linarith [scalarRms_add_le_of_memLp hf hgm, scalarRms_le_of_abs_le (μ := volume) hM hg]
 
 /-- **The comparison of `∇P̄` with `ξ`** (AKM 21310-21340): on `Q_r(t₀, x)`, the function
-`P̄(t, x - y) + q · (z - x) - (c + ℓ_ξ + φ_ξ - ∑ₖ ξₖ (φ_{e_k})_{B_r(x)})` is the sum of
-`P - (c + ℓ_ξ + φ_ξ)` (bounded in `L̲²` by (8.93)), of the Taylor remainder of `P̄` at `(t, x - y)`
-(`|·| ≤ T`), of `P̄ - P` (`|·| ≤ B`, by (8.70)) and of `φ_ξ - ∑ₖ ξₖ (φ_{e_k})_{B_r(x)}`
-(`|·| ≤ ∑ₖ |ξₖ| O`, the oscillation (3.85)); so
-`r |q - ξ| ≤ 2^{d+1} (A + T + B + ∑ₖ |ξₖ| O)`. -/
+`P̄(t, x - y) + q · (z - x) - (c + ℓ_ξ + φ_ξ - ∑ₖ ξₖ (φ_{e_k})_{B_r(x)})` is the sum of the
+`L²` part `P - (c + ℓ_ξ + φ_ξ) + (φ_ξ - ∑ₖ ξₖ (φ_{e_k})_{B_r(x)})` (bounded in `L̲²` by (8.93) and
+the `L²` oscillation (3.85) of the correctors, `‖φ_{e_k} - (φ_{e_k})_{B_r(x)}‖_{L̲²(B_r(x))} ≤ O`)
+and of the bounded part: the Taylor remainder of `P̄` at `(t, x - y)` (`|·| ≤ T`) and `P̄ - P`
+(`|·| ≤ B`, by (8.70)); so `r |q - ξ| ≤ 2^{d+1} (A + T + B + ∑ₖ |ξₖ| O)`. -/
 theorem mul_euclideanNorm_slope_sub_le {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (S : HomogenizationData Pr) {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
     {Pbar : ℝ → Vec d → ℝ} {x y q ξ : Vec d} {t t₀ r c A T B O : ℝ} (hr : 0 < r)
-    (hT0 : 0 ≤ T) (hB0 : 0 ≤ B) (hO0 : 0 ≤ O)
-    (hφc : ∀ k : Fin d, Continuous ((S.corrector (unitVector k)).potential a))
+    (hT0 : 0 ≤ T) (hB0 : 0 ≤ B)
     (hmem : MemLp (fun z : Vec d × ℝ => P z.2 z.1 y - (c + correctedAffine S a ξ z.1)) 2
       (volume.restrict (backwardCylinder x t₀ r)))
     (h93 : scalarRms volume (backwardCylinder x t₀ r)
@@ -408,40 +432,48 @@ theorem mul_euclideanNorm_slope_sub_le {Λ : ℝ} {Pr : Measure (CoefficientFiel
     (hT : ∀ z ∈ backwardCylinder x t₀ r,
       |Pbar t (x - y) + dot q (z.1 - x) - Pbar z.2 (z.1 - y)| ≤ T)
     (hB : ∀ z ∈ backwardCylinder x t₀ r, |Pbar z.2 (z.1 - y) - P z.2 z.1 y| ≤ B)
-    (hosc : ∀ k : Fin d, ∀ᵐ w ∂(volume.restrict (ball x r)),
-      |(S.corrector (unitVector k)).potential a w -
-        ⨍ v in ball x r, (S.corrector (unitVector k)).potential a v| ≤ O) :
+    (hφm : ∀ k : Fin d, MemLp ((S.corrector (unitVector k)).potential a) 2
+      (volume.restrict (ball x r)))
+    (hosc : ∀ k : Fin d, scalarRms volume (ball x r)
+      (fun w => (S.corrector (unitVector k)).potential a w -
+        ⨍ v in ball x r, (S.corrector (unitVector k)).potential a v) ≤ O) :
     r * euclideanNorm (q - ξ) ≤ 2 * 2 ^ d * (A + (T + B + (∑ k, |ξ k|) * O)) := by
   set m : Fin d → ℝ := fun k => ⨍ v in ball x r, (S.corrector (unitVector k)).potential a v
     with hm
-  have hosc' : ∀ k : Fin d, ∀ w ∈ ball x r,
-      |(S.corrector (unitVector k)).potential a w - m k| ≤ O := fun k =>
-    le_of_ae_le_of_continuous_g10 (isOpen_ball x r)
-      (((hφc k).sub continuous_const).abs) (hosc k)
-  have hM : 0 ≤ T + B + (∑ k, |ξ k|) * O :=
-    add_nonneg (add_nonneg hT0 hB0)
-      (mul_nonneg (Finset.sum_nonneg fun k _ => abs_nonneg _) hO0)
+  have hfin : volume (ball x r) ≠ ⊤ := (volume_ball_lt_top x r).ne
+  have : IsFiniteMeasure (volume.restrict (ball x r)) := isFiniteMeasure_restrict.2 hfin
+  have hφk : ∀ k : Fin d, MemLp (fun w => (S.corrector (unitVector k)).potential a w - m k) 2
+      (volume.restrict (ball x r)) := fun k => (hφm k).sub (memLp_const _)
+  set F : Vec d → ℝ := fun w => ∑ k, ξ k * ((S.corrector (unitVector k)).potential a w - m k)
+    with hF
+  have hFm : MemLp F 2 (volume.restrict (ball x r)) :=
+    memLp_finsetSum _ fun k _ => (hφk k).const_mul (ξ k)
+  have hFr : scalarRms volume (ball x r) F ≤ (∑ k, |ξ k|) * O := by
+    refine (scalarRms_finset_sum_le Finset.univ hφk ξ).trans ?_
+    rw [Finset.sum_mul]
+    exact Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hosc k) (abs_nonneg _)
+  have hf : MemLp (fun z : Vec d × ℝ =>
+      (P z.2 z.1 y - (c + correctedAffine S a ξ z.1)) + F z.1) 2
+      (volume.restrict (backwardCylinder x t₀ r)) := hmem.add (memLp_backwardCylinder_fst hFm)
+  have hfr : scalarRms volume (backwardCylinder x t₀ r)
+      (fun z => (P z.2 z.1 y - (c + correctedAffine S a ξ z.1)) + F z.1) ≤
+        A + (∑ k, |ξ k|) * O := by
+    refine (scalarRms_add_le_of_memLp hmem (memLp_backwardCylinder_fst hFm)).trans ?_
+    rw [scalarRms_backwardCylinder_fst x t₀ hr F]
+    linarith
   have h := mul_euclideanNorm_le_of_affine_eq_add
     (b := Pbar t (x - y) - c - dot ξ x - ∑ k, ξ k * m k)
     (η := q - ξ) (g := fun z => (Pbar t (x - y) + dot q (z.1 - x) - Pbar z.2 (z.1 - y)) +
-      (Pbar z.2 (z.1 - y) - P z.2 z.1 y) +
-      ∑ k, ξ k * ((S.corrector (unitVector k)).potential a z.1 - m k)) hr hM hmem
-    (fun z hz => by
-      refine (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans
-        (add_le_add (hT z hz) (hB z hz))) ?_)
-      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-      rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun k _ => ?_
-      rw [abs_mul]
-      exact mul_le_mul_of_nonneg_left (hosc' k z.1 hz.1) (abs_nonneg _))
+      (Pbar z.2 (z.1 - y) - P z.2 z.1 y)) hr (add_nonneg hT0 hB0) hf
+    (fun z hz => (abs_add_le _ _).trans (add_le_add (hT z hz) (hB z hz)))
     (fun z _ => by
       have hd : dot (q - ξ) (z.1 - x) = dot q (z.1 - x) - dot ξ z.1 + dot ξ x := by
         unfold dot
         rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring
-      have hs : ∑ k, ξ k * ((S.corrector (unitVector k)).potential a z.1 - m k) =
+      have hs : F z.1 =
           ∑ k, ξ k * (S.corrector (unitVector k)).potential a z.1 - ∑ k, ξ k * m k := by
-        rw [← Finset.sum_sub_distrib]
+        rw [hF, ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun k _ => by ring
       rw [hd, hs]
       simp only [correctedAffine]
@@ -449,8 +481,8 @@ theorem mul_euclideanNorm_slope_sub_le {Λ : ℝ} {Pr : Measure (CoefficientFiel
   exact h.trans (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
 
 /-- **(8.93), (8.94) and the comparison of `∇P̄` with `ξ`** (AKM 21283-21340), for one
-realization: under the hypotheses of `green_corrected_slice`, the oscillation (3.85) of the
-correctors at `x` above `X` (`CorrectorOscillationAbove`), a Taylor bound
+realization: under the hypotheses of `green_corrected_slice`, the `L²` oscillation (3.85) of the
+correctors at `x` above `X` (`CorrectorL2Above`, Lemma 3.17), a Taylor bound
 `|P̄(t, x - y) + q · (z - x) - P̄(s, z - y)| ≤ T r²` on `Q_r(t + δ, x)` and a bound
 `|P̄(s, z - y) - P(s, z, y)| ≤ B` on `Q_{√t/8}(t + δ, x)` (from (8.70)), there are `ξ, c` with,
 for every `r ∈ [X, √t/8]`, (8.94) and
@@ -468,8 +500,8 @@ theorem green_corrected_slope {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
       ((S.corrector (unitVector k)).grad a))
     (hC11 : CaloricC11At S a X C₁ x) (hα : 0 ≤ α) (hα₁ : 0 < α₁) (hα₁Λ : α₁ < Λ⁻¹) (hε : 0 < ε)
     (hεα : α * (1 + ε) ^ 2 ≤ α₁) (ht : 0 < t) (hX : 0 < X) (hXt : X ≤ Real.sqrt t / 8)
-    (hδ : 0 < δ) (hδt : δ ≤ ε * t) (hδX : δ ≤ X ^ 2) (hT0 : 0 ≤ T) (hB0 : 0 ≤ B) (hK : 0 ≤ K)
-    (hosc : CorrectorOscillationAbove (fun e => (S.corrector e).potential a) x X θ K)
+    (hδ : 0 < δ) (hδt : δ ≤ ε * t) (hδX : δ ≤ X ^ 2) (hT0 : 0 ≤ T) (hB0 : 0 ≤ B)
+    (hosc : CorrectorL2Above (fun e => (S.corrector e).potential a) x X θ K)
     (hT : ∀ r : ℝ, X ≤ r → r ≤ Real.sqrt t / 8 → ∀ z ∈ backwardCylinder x (t + δ) r,
       |Pbar t (x - y) + dot q (z.1 - x) - Pbar z.2 (z.1 - y)| ≤ T * r ^ 2)
     (hB : ∀ z ∈ backwardCylinder x (t + δ) (Real.sqrt t / 8),
@@ -492,8 +524,8 @@ theorem green_corrected_slope {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
   have hQ : backwardCylinder x (t + δ) r ⊆ backwardCylinder x (t + δ) (Real.sqrt t / 8) :=
     fun z hz => ⟨ball_subset_ball_t815 hr2 hz.1,
       ⟨by have := pow_le_pow_left₀ hr.le hr2 2; linarith [hz.2.1], hz.2.2⟩⟩
-  refine ⟨⟨h94m, h94⟩, mul_euclideanNorm_slope_sub_le S hr (by positivity) hB0
-    (by positivity) hφc hmem h93 (hT r hr1 hr2) (fun z hz => hB z (hQ hz))
+  refine ⟨⟨h94m, h94⟩, mul_euclideanNorm_slope_sub_le S hr (by positivity) hB0 hmem h93
+    (hT r hr1 hr2) (fun z hz => hB z (hQ hz)) (fun k => (hosc r hr1 k).1)
     fun k => (hosc r hr1 k).2⟩
 
 end QSH
