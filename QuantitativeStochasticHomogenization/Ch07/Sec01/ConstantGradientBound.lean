@@ -14,6 +14,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
 import QuantitativeStochasticHomogenization.Ch11.Sec04.BallTranslation
 import QuantitativeStochasticHomogenization.Ch11.Sec04.DifferenceEquation
 import PDEFoundation.Sobolev.Inequalities.ConvexPoincareL2
+import QuantitativeStochasticHomogenization.Ch04.Sec04.HighContrastBallExcess
 
 /-!
 # The interior gradient bound for constant coefficients, (7.17)

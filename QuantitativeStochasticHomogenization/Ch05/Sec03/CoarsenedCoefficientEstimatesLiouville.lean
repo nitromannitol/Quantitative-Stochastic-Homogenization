@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Opening.Theorem41Energy
 import QuantitativeStochasticHomogenization.Ch04.Sec01.J1HeatMeasurability
 import QuantitativeStochasticHomogenization.Ch03.Sec03.DimensionA1
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicExpansionBallProof
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Section 5.3: (5.63) from (5.58) and the first-order Liouville theorem
@@ -76,5 +77,13 @@ theorem coarsenedCoefficientEstimates_of_energyEstimate_harmonicApproximation
     QSH.Frozen.coarsenedCoefficientEstimates :=
   coarsenedCoefficientEstimates_of_energyEstimate_liouville h558
     (firstOrderLiouville_of_harmonicApproximation_only h2)
+
+/-- **Lemma 3.16, the gradients of `A₁`**: for every homogenization data, almost surely the
+gradients of `A₁` are the corrected fields `ξ + ∇φ_ξ`, with the printed proof
+(`firstOrderLiouville_printed`). -/
+theorem ae_gradientsOfA1AreCorrected_printed (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P) :
+    ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a :=
+  ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
 
 end QSH

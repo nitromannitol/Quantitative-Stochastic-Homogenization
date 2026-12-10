@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Slope
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Measurable
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Fluctuation
 import QuantitativeStochasticHomogenization.Ch04.Sec05.BlockFields
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Lemma 4.17: Steps 2–4 and the lemma
@@ -489,7 +490,7 @@ theorem lemma_4_17_near_average (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α C
     have h : euclideanNorm L = |t| := by rw [hLte, euclideanNorm_smul_abs, he, mul_one]
     rw [← h]
     exact hLK
-  filter_upwards [hv, hDm, ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S',
+  filter_upwards [hv, hDm, ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S',
     hY.prop321 x, ae_j1Structure hd hΛ hP S', ae_j1Mask_heatKernel hd hΛ hP S',
     ae_correctedField_ae_eq_l417 hd hΛ hP S S'] with a hva hDa hA1 hb hS hΨ hGG
   obtain ⟨η, hη⟩ := hA1.1 (v a)

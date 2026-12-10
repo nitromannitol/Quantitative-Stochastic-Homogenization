@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Regularity
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Energy
 import QuantitativeStochasticHomogenization.Ch01.Sec05.Theorem117
+import QuantitativeStochasticHomogenization.Ch04.Sec04.HighContrastBallExcess
 
 /-!
 # Step 2 of the proof of Lemma 4.15: the iteration (4.52)–(4.53) and the Gaussian summation

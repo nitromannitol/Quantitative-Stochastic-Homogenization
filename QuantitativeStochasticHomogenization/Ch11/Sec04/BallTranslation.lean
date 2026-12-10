@@ -1,5 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch11.Sec04.DifferenceEquation
 import QuantitativeStochasticHomogenization.Ch11.Sec01.MonotoneFluxCaccioppoli
+import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeFromObservation
+import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBounds
 
 /-!
 # Translation of weak gradients, `H¹` functions and the Caccioppoli inequality
