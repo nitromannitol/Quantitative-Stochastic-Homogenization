@@ -421,6 +421,106 @@ theorem ae_nonneg_of_slices {f : Vec d × ℝ → ℝ} {B : Set (Vec d)} {S : Se
   rw [hfp]
   exact hp
 
+/-- **The representative of an almost everywhere nonnegative function is nonnegative** on `W`
+(limit of averages of a nonnegative function). -/
+theorem holderRep_nonneg {u : Vec d × ℝ → ℝ} {W : Set (Vec d × ℝ)} {β : ℝ} (hWo : IsOpen W)
+    (hβ : 0 < β) (hu : IntegrableOn u W) (hfin : essParabolicHolderSeminorm β W u ≠ ⊤)
+    (hpos : ∀ᵐ p ∂(volume.restrict W), 0 ≤ u p) {z : Vec d × ℝ} (hz : z ∈ W) :
+    0 ≤ HolderRep.holderRep u z := by
+  obtain ⟨N, hN⟩ := HolderRep.exists_ball_subset hWo hz
+  refine ge_of_tendsto (HolderRep.tendsto_avgSeq hWo (HolderRep.ae_abs_sub_le_of_ess hfin) hβ
+    ENNReal.toReal_nonneg hu hz) ?_
+  filter_upwards [eventually_ge_atTop N] with n hn
+  unfold HolderRep.avgSeq
+  rw [setAverage_eq]
+  exact smul_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg)
+    (integral_nonneg_of_ae (ae_restrict_of_ae_restrict_of_subset (hN n hn) hpos))
+
+/-- **`u_δ ⩾ 0` for the continuous representative** at `(x, t)` with room for the cylinder
+`Q_r((x, t + r²/2))`, `8r² ⩽ t`, inside `B_{1/δ}`: the representative is a limit of averages of
+`u_δ ⩾ 0` (maximum principle, `uDelta_bounds`), its Hölder seminorm finite by Proposition E.3. -/
+theorem uDelta_rep_nonneg {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ) (hγ₃ : 0 < γ₃)
+    (hC : propositionE3_balls_inner d Λ γ₃ CE) {α C : ℝ} (hα : 0 < α) {δ : ℝ} (hδ : 0 < δ)
+    (hδ1 : δ < 1) (a : CoefficientField d Λ)
+    (u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)) (hU : IsUDelta Λ α C hδ a u)
+    {x : Vec d} {t r : ℝ} (ht : 0 < t) (hr : 0 < r) (hrt : 8 * r ^ 2 ≤ t)
+    (hxr : euclideanNorm x + 2 * r < 1 / δ) (hrδ : r ≤ 1 / δ) :
+    0 ≤ HolderRep.holderRep u.toFun (x, t) := by
+  obtain ⟨hu, hH01, hinit, hE⟩ := hU
+  have hrsq : 0 < r ^ 2 := by positivity
+  set t' : ℝ := t + r ^ 2 / 2 with ht'
+  set s : ℝ := t / 2 with hsdef
+  have hs : 0 < s := by positivity
+  have hst : s ≤ t' - 4 * r ^ 2 := by simp only [hsdef, ht']; linarith
+  have hball : ball x (2 * r) ⊆ ball (0 : Vec d) (1 / δ) := fun y hy => by
+    have hy' : euclideanNorm (y - x) < 2 * r := hy
+    show euclideanNorm (y - 0) < 1 / δ
+    rw [sub_zero]
+    have h := euclideanNorm_add_le (y - x) x
+    rw [sub_add_cancel] at h
+    linarith
+  have hxc : x ∈ ball x r := by
+    show euclideanNorm (x - x) < r
+    rw [sub_self, euclideanNorm_eq_norm_toLp]
+    simpa using hr
+  have hx : x ∈ ball (0 : Vec d) (1 / δ) := hball (by
+    show euclideanNorm (x - x) < 2 * r
+    rw [sub_self, euclideanNorm_eq_norm_toLp]
+    simpa using (by positivity : (0 : ℝ) < 2 * r))
+  have hb := uDelta_E3_bound hC δ hδ hδ1 a u hu hH01 hinit s hs x hx t' r hr hrδ hst
+  set D := ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 (t' + 4 * r ^ 2) with hD
+  have hBig : backwardCylinder x t' (2 * r) ⊆ D := by
+    rintro ⟨y, τ⟩ ⟨hy, hτ⟩
+    refine ⟨hball hy, ?_, ?_⟩
+    · have := hτ.1
+      simp only [ht'] at this ⊢
+      linarith
+    · have := hτ.2
+      linarith
+  rw [inter_eq_left.2 hBig] at hb
+  set W := backwardCylinder x t' r ∩ D with hW
+  have hWo : IsOpen W :=
+    ((isOpen_ball' x r).prod isOpen_Ioo).inter ((isOpen_ball' 0 _).prod isOpen_Ioo)
+  have hzW : (x, t) ∈ W := ⟨⟨hxc, by simp only [ht']; linarith, by simp only [ht']; linarith⟩,
+    hx, ht, by simp only [ht']; linarith⟩
+  have hWt : volume W ≠ ⊤ := by
+    refine ne_top_of_le_ne_top ?_ (measure_mono (inter_subset_right : W ⊆ D))
+    rw [hD, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo]
+    exact ENNReal.mul_ne_top (volume_ball_zero_lt_top _).ne ENNReal.ofReal_ne_top
+  have : IsFiniteMeasure (volume.restrict W) := isFiniteMeasure_restrict.2 hWt
+  have hWsub : W ⊆ ball (0 : Vec d) (1 / δ) ×ˢ Ici 0 :=
+    inter_subset_right.trans (prod_mono subset_rfl fun τ hτ => mem_Ici.2 hτ.1.le)
+  have hWi : IntegrableOn u.toFun W :=
+    (u.memL2.mono_measure (Measure.restrict_mono hWsub le_rfl)).integrable one_le_two
+  -- the mean on `Q_{2r}` is finite
+  have hS0 : volume (ball x (2 * r)) ≠ 0 := by
+    rw [volume_ball_center x (by positivity)]; exact volume_ball_ne_zero' (by positivity)
+  have hSt : volume (ball x (2 * r)) ≠ ⊤ := by
+    rw [volume_ball_center x (by positivity)]; exact (volume_ball_zero_lt_top _).ne
+  have hmean := uDelta_mean_sq_le hα.le hE hball hS0 hSt hs
+    (show s ≤ t' - (2 * r) ^ 2 by rw [mul_pow]; linarith)
+    (show t' - (2 * r) ^ 2 < t' by linarith)
+  set mean := spaceTimeMeanLpNorm (backwardCylinder x t' (2 * r)) 2 u.toFun with hmeandef
+  have hmeant : mean ≠ ⊤ := by
+    intro h
+    have h' : mean ^ 2 = ⊤ := by rw [h]; simp
+    have := hmean
+    rw [show spaceTimeMeanLpNorm (ball x (2 * r) ×ˢ Ioo (t' - (2 * r) ^ 2) t') 2 u.toFun = mean
+      from rfl, h'] at this
+    exact (ENNReal.div_ne_top ENNReal.ofReal_ne_top hS0) (top_le_iff.1 this)
+  have hBv : ENNReal.ofReal CE * mean ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hmeant
+  obtain ⟨-, hs2⟩ := cyl_of_E3 hBv hr hb
+  -- `u_δ ⩾ 0` almost everywhere on `W`
+  have hpos : ∀ᵐ p ∂(volume.restrict W), 0 ≤ u.toFun p := by
+    have hall := ae_nonneg_of_slices (B := ball (0 : Vec d) (1 / δ)) measurableSet_Ici
+      u.memL2.aestronglyMeasurable
+      (fun τ hτ => by
+        filter_upwards [uDelta_bounds hδ hΛ a hu hH01 hinit (mem_Ici.1 hτ)] with y hy
+        exact hy.1)
+    exact ae_restrict_of_ae_restrict_of_subset hWsub hall
+  exact holderRep_nonneg hWo (lt_min hγ₃ one_pos) hWi
+    (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hs2) hpos hzW
+
 end E8
 
 end QSH
