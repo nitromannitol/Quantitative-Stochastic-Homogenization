@@ -3745,6 +3745,32 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   used in the proof of Theorem 8.16 and is not stated.
 - Route audits: ra95 + ra110 PASS.
 
+## Section 8.5: Lemma 8.19, proof, Steps 2-4 in part (`Ch08/Sec05/Lemma819Tools.lean`, `Ch08/Sec05/Lemma819Near.lean`, `Ch08/Sec05/Lemma819Far.lean`)
+
+- **Step 2, (8.63)** (`heatKernel_ratio_le`, `Lemma819Tools.lean`): as printed, with the printed constant (AKM
+  20436-20453). Form: the second chain reads `y` for the printed `x` (20441-20446, plan E7). Route audit ra105: PASS.
+- **Step 3, (8.64)-(8.65)** (`lemma819_eq865` in `Lemma819Tools.lean`; `lemma819_eq865_green`,
+  `lintegral_heatKernel_mul_le_of_average_bound`, `lemma819_near` in `Lemma819Near.lean`): the layer cake (8.61),
+  Hölder in the balls and in `r`, (8.65) inserted, (8.62) back, the semigroup property (AKM 20454-20537). Form: (8.65)
+  for `q ∈ (0, 2]`; the tail weight `/4` implies the `/8` of `Γ_p`; the prefactor `((t+s)/t)^{d/(2p)}` on the left
+  (plan E7). Route audits ra105 (PASS for these proofs) and ra113 (PASS after the rework below).
+- **Erratum 8.5-e (Lemma 8.19, (8.65), third inequality, AKM 20514-20518).** For `R ≤ √t` the print uses (8.52)
+  at the centres `z ∈ B_R(y)` on `B_R(z)`, which needs `X(z) ≤ R`; only `X(z) ≤ X(y) + R ≤ 2R` holds. Replacement: if
+  `2R ≤ √t`, (8.52) at `z` on `B_{2R}(z)` and the factor `2^{d/2}`; if `R ≤ √t < 2R`, the bound on `B_{√t}(z)` of the
+  case `√t ≤ R` (no scale), with the same factor. Only the constant changes. Lean: `normalizedLqNorm_two_ball_min_le`
+  (`Ch08/Sec05/Lemma819Tools.lean`).
+- **F1 (Lemma 8.19, (8.65), case `√t ≤ R`, AKM 20511-20514).** "The Caccioppoli estimate (Lemma E.4) after integration
+  in time, together with (E.8)": (E.8) bounds `∇_x P(·, ·, x)` on the cylinders `Q_{√t/4}(t + δ, w)`; the slice at time
+  `t` on `B_{√t/8}(w)` is Lemma 8.2 (`lemma_8_2_at`), whose proof is Lemma 8.1, i.e. Lemma E.4 with a cylinder cutoff
+  integrated in time (F1, lc-chk2: FORCED), and the exact time step (8.5-c (i)); `C(d)` balls cover `B_{√t}(z)`, and
+  `α < α₁` compares the Gaussian factors at their centres. The slice step is marked `Filled gap:` (ruled not an
+  erratum). Lean: `green_slice_dy_sqrt` (`Ch08/Sec05/Lemma819Near.lean`), with the symmetry (E.3).
+- **Step 4, the `B_{r√t}(x)` branch, the `P` term** (`Lemma819Far.lean`: `heatKernel_mul_eq_far`,
+  `lintegral_heatKernel_mul_le_holder_far`, `_sup_far`, `lemma819_far_green`): the factorization, Hölder (8.66) for
+  `p < ∞` and `p = ∞`, and the closing step, as printed (AKM 20538-20583). Form (plan E7): the tail weight `/8`; for
+  `p = ∞`, Hölder with `L¹ × L^∞` and `Γ_∞` without prefactor; the constant `(β/α)^{d/2}` folded into `h`. Not written:
+  the `∇_y P` term, (8.67) (AKM 20584-20602), pending the erratum question 8.19-g. Route audit ra106: PASS.
+
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
 `remark_8_14 : remark_8_14_statement`, by the printed argument (AKM 19934-20010). Book lines are those of the text
