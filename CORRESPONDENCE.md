@@ -3540,6 +3540,10 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   (`GreenGradientEnergyBound`, constant `CE α'`), as in `lemma_8_19_statement`; the printed proof uses it through (8.65) and
   erratum 8.5-e. A completion of the encoded hypotheses of the printed `P` (Proposition E.1), not an erratum (ruling
   lc-coord 9 Dec 23:47Z, checked by lc-chk).
+- **Theorem 8.20, the exposure of `Y_σ`.** `∃ θ > 0` (chosen with `C₀`, before the law), `Y_σ ≥ 1` and `Y_σ^{1/(1+θ)}`
+  1-Lipschitz for the Euclidean norm, from the printed definition `Y_σ := X_{(σ+d)/2}^{1+θ}` (AKM 21125) and Remark 8.14.
+  A fill of the exposure used by Lemma 9.9 Step 2, not an erratum (rulings lc-coord 10 Dec 00:42Z-00:47Z, checked by
+  lc-chk).
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
