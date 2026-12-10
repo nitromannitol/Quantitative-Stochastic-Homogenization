@@ -286,7 +286,8 @@ theorem exists_osBound_fluxPairing_sub :
   have hXb : ∀ j a, |X j a| ≤ θ j := fun j a =>
     abs_integral_cellFlux_mul_sub_le (hk.cell a) hM.le hρL hK j (cK j)
   have hXm : ∀ j, Measurable (X j) := fun j =>
-    ((hk.measurable_cellFlux L j).mul ((hKm.comp measurable_snd).sub_const _)).stronglyMeasurable.integral_prod_right'.measurable
+    ((hk.measurable_cellFlux L j).mul
+      ((hKm.comp measurable_snd).sub_const _)).stronglyMeasurable.integral_prod_right'.measurable
   -- `θ` is summable: `θ_j ≤ 2 M ∫_{Q_j} |K|`
   have hθK : ∀ j, θ j ≤ 2 * M * ∫ y in Q j, |K y| := fun j => by
     have hKQ : IntegrableOn K (Q j) := hK.integrableOn
