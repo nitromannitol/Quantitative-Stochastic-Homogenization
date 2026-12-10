@@ -102,7 +102,10 @@ private theorem mem_ball_self_two (y : Vec d) {r : ℝ} (hr : 0 < r) : y ∈ bal
 
 /-- **The gradient on `B_ρ(x₀)` for almost every time of `(t, t + δ)`**, `δ ≤ ρ²`, `64ρ² ≤ t`:
 Lemma 8.2 at the centre `(t + δ, x₀)` with radius `ρ`, Lemma 8.1 at the same centre with radius
-`2ρ` for `P - P(t + δ - ρ², x₀, y)`, and the oscillation of `P` on `Q_{4ρ}(t + δ, x₀)`. -/
+`2ρ` for `P - P(t + δ - ρ², x₀, y)`, and the oscillation of `P` on `Q_{4ρ}(t + δ, x₀)`.
+The ruling's Caccioppoli step on `B × (t/2, t)` is taken here on cylinders of the fixed radius
+`4ρ` (`ρ = 1` in `greenGradientTimeSq_of_holder`, `t ⩾ 64`): both give
+`‖∇ₓP‖ ≲ ρ⁻¹ (ρ²/t)^γ t^{-d/2}`, so the same decay `t^{-γ-d/2}` in time. -/
 theorem green_ball_ae_holder {C₁ C₂ γ K : ℝ} (h81 : CentredLemma81 d Λ C₁) (hC₁ : 0 ≤ C₁)
     (h82 : CentredLemma82 d Λ C₂) (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K)
     (hP : IsParabolicGreenFunction a P DxP DyP) (hH : NashHolderOscillationPar P γ K)

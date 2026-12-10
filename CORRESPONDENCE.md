@@ -4118,16 +4118,31 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
 - **Theorem 8.16 for `G = ellipticGreenOf P`, `d ≥ 3`** (`theorem_8_16_ellipticGreenOf`, `Ch08/Sec05/Theorem816Green.lean`):
   `theorem_8_16` with `DG = ∫_0^∞ ∇ₓP dt` (`greenGradOf`) and `DDG = ∫_0^∞ ∇_y∇ₓP dt` (`greenMixedOf`), AKM 20070; the `DG`
   and `DDG` clauses and the joint measurability from the M10 bridges. Open inputs (named hypotheses): the joint
-  measurability of `∇ₓP`, `∇_y∇ₓP` (Proposition E.1), `MixedTimeSq`, `MixedTimeWeighted` and (E.8). `d = 2` ((8.50)) is not
-  covered: route question in report q30m10d.
+  measurability of `∇ₓP`, `∇_y∇ₓP` (Proposition E.1), `MixedTimeSq`, `MixedTimeWeighted` and (E.8). `d = 2` ((8.50)):
+  `theorem_8_16_ellipticGreenOf_two` below.
 - **Theorem 8.16 for `G = ellipticGreenOf P`, `d = 2`, part 1: the time bound of `DG`** (`Ch08/Sec05/GreenEllipticBridgeTwo.lean`):
   Filled gap (ruling lc-coord 10 Dec 09:24Z, option (1)). `NashHolderOscillationPar` (oscillation of `P(·, ·, y)` on
   `backwardCylinder x₀ t r`, `4r² ≤ t`), from team C's b24 `greenHolderGain_statement` and (E.3) with `γ = γ₀/2`
   (`nashHolderOscillationPar_of_holderGain`, for one `P`; ruling lc-coord 09:32Z). Lemma 8.2 + Lemma 8.1 on cylinders of a
   fixed radius give `‖∇ₓP(t)‖_{L̲²(B_ρ)} ≲ t^{-γ-d/2}` (`green_slice_holder`, exact time by M4), hence
   `GreenGradientTimeSq` for `d ≥ 2` (`greenGradientTimeSq_of_holder`, weight `t^{1/2} + t^{1+γ}`). The weak divergence
-  of `a DG` (`hasWeakDivergence_greenGradOf`) now holds for every `d ≥ 1`. Remaining for `d = 2`: `G = ∫_0^∞ (P - c(t, y)) dt`
-  from (8.50) and the weak gradient (next step in report q30m10e).
+  of `a DG` (`hasWeakDivergence_greenGradOf`) now holds for every `d ≥ 1`. The ruling's Caccioppoli step on `B × (t/2, t)` is
+  taken on cylinders of the fixed radius `4ρ`, `ρ = 1`, `t ⩾ 64` (`green_ball_ae_holder` docstring): the same decay
+  `t^{-γ-d/2}`.
+- **Theorem 8.16 for `G = ellipticGreenOf P`, `d = 2`, part 2: `G = ∫_0^∞ (P - c) dt`, the weak gradient and the assembly**
+  (`Ch08/Sec05/GreenEllipticBridgeTwoGrad.lean`, `theorem_8_16_ellipticGreenOf_two` in `Ch08/Sec05/Theorem816Green.lean`).
+  Filled gap (ruling lc-coord 10 Dec 09:24Z, option (1)): the print works with the oscillation of `G` (AKM 20217-20275) and
+  does not form `DG = ∫_0^∞ ∇ₓP dt` for `d = 2`. The renormalization `c(t, y) = ∫ P(t, z, y) Φ(1, -z) dz` of (8.50)
+  (`greenRenorm`); `P - c = ∫ (P(t, x, y) - P(t, z, y)) Φ(1, -z) dz` (`green_sub_greenRenorm_eq`, by (E.4)), bounded by
+  `NashHolderOscillation` at the radius `|z - x| + 1` and (8.47) by `≲ e^{|x|} t^{-γ'-d/2}`, `γ' = min(γ, 1/2)`, and by a
+  constant for `t ≤ 1` on `|x - y| ≥ δ` (`abs_green_sub_greenRenorm_le_envelope`); so `G = ∫_0^∞ (P - c) dt` absolutely
+  (`ellipticGreenOf_eq_integral_two`). The weak gradient of `G(·, y)` on `ℝ^d \ {y}` is `DG(·, y)`
+  (`hasWeakGradient_ellipticGreenOf_two`: Fubini dominated by the envelope, `∫ c(t, y) ∂_iφ = 0`, the weak gradient of each
+  slice), and the `DG` clause (`greenGradOf_theorem_8_16_clause_two`). `theorem_8_16_ellipticGreenOf_two`: `theorem_8_16`
+  with this clause and the `DDG` clause and joint measurability as for `d ≥ 3`; same constant. **Open input of 8.16 at
+  `d = 2`** (named hypothesis, conditional, so in progress): `NashHolderOscillationPar P γp Kp`, the oscillation of `P` on
+  backward cylinders (AKM 20222-20229; team C's b24 `greenHolderGain_statement` with (E.3), not merged), `γp`, `Kp` fixed
+  before the constant; besides the open inputs of the `d ≥ 3` entry.
 - **Lemmas 8.1 and 8.2 at a general centre** (`Ch08/Sec05/CentredCaccioppoli.lean`, `lemma_8_1_at`, `lemma_8_2_at`, plan
   task M3). Filled gap: the book applies Lemmas 8.1 and 8.2 on `Q_r(t, x)` (AKM 18817 and Section 8.5) without comment. The
   proof translates the solution and the coefficient field (`a(x₀ + ·)`), applies `lemma_8_1`/`lemma_8_2`, and translates

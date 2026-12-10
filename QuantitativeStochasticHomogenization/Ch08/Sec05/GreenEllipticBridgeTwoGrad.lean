@@ -14,9 +14,11 @@ For `d = 2`, (8.50) defines `G(x, y)` as the limit as `T → ∞` of
   and `|c| ≤ (4π)^{-d/2}` give a constant on `|x - y| ≥ δ`. So the time integral converges
   absolutely, uniformly on the annuli around the pole, and `G(x, y) = ∫_0^∞ (P - c) dt`
   (`ellipticGreenOf_eq_integral_two`).
-* To be added (next step): the weak gradient of `G(·, y)` on `ℝ^d \ {y}` is
-  `DG(·, y) = ∫_0^∞ ∇ₓP dt` (Fubini, `∫ c(t, y) ∂_iφ = 0`, and the weak gradient of every slice
-  `P(t, ·, y)`), and the `DG` clause of Theorem 8.16 for `d = 2`.
+* The weak gradient of `G(·, y)` on `ℝ^d \ {y}` is `DG(·, y) = ∫_0^∞ ∇ₓP dt`
+  (`hasWeakGradient_ellipticGreenOf_two`: Fubini dominated by the envelope of `P - c`,
+  `∫ c(t, y) ∂_iφ = 0`, and the weak gradient of every slice `P(t, ·, y)`), and the `DG` clause of
+  Theorem 8.16 for `d = 2` (`greenGradOf_theorem_8_16_clause_two`), with the oscillation on
+  cylinders `NashHolderOscillationPar` as a named hypothesis.
 
 Filled gap (ruling lc-coord 10 Dec 2026 09:24Z, option (1)): the print does not form
 `DG = ∫_0^∞ ∇ₓP dt` for `d = 2` (AKM.txt 20217-20275 works with the oscillation of `G`); the step
@@ -353,6 +355,192 @@ theorem ellipticGreenOf_eq_integral_two (hd : d = 2) (hP : IsParabolicGreenFunct
   rw [ellipticGreenOf_of_not_two_lt (by omega)]
   exact (intervalIntegral_tendsto_integral_Ioi 0
     (integrableOn_green_sub_greenRenorm hP he hb) tendsto_id).limUnder_eq
+
+
+/-! ## The weak gradient of `G(·, y)` in `d = 2` -/
+
+theorem aestronglyMeasurable_green_sub_greenRenorm_prod
+    (hP : IsParabolicGreenFunction a P DxP DyP) (y : Vec d) (S : Set (Vec d)) :
+    AEStronglyMeasurable (fun z : Vec d × ℝ => P z.2 z.1 y - greenRenorm P z.2 y)
+      ((volume.restrict S).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+  have h2 : AEStronglyMeasurable (fun z : Vec d × ℝ => greenRenorm P z.2 y)
+      ((volume.restrict S).prod (volume.restrict (Ioi (0 : ℝ)))) :=
+    (aestronglyMeasurable_greenRenorm hP y).comp_quasiMeasurePreserving
+      Measure.quasiMeasurePreserving_snd
+  exact (aestronglyMeasurable_green_prod hP y S).sub h2
+
+/-- `G(·, y)` is integrable on every annulus around `y` (`d = 2`). -/
+theorem integrableOn_ellipticGreenOf_poleAnnulus_two (hd : d = 2) {α K γ KH : ℝ}
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hNA : NashAronsonUpperBound P α K) (hK : 0 ≤ K)
+    (hα : 0 < α) (hH : NashHolderOscillation P γ KH) (hKH : 0 ≤ KH) (hγ : 0 < γ) {y : Vec d}
+    {δ M : ℝ} (hδ : 0 < δ) :
+    IntegrableOn (fun w => ellipticGreenOf P w y) (poleAnnulus y δ M) := by
+  obtain ⟨B₀, B₁, e, he, hb⟩ :=
+    abs_green_sub_greenRenorm_le_envelope hd.ge hP hNA hK hα hH hKH hγ (y := y) (M := M) hδ
+  have hm : AEStronglyMeasurable (fun w => ∫ t in Ioi (0 : ℝ), (P t w y - greenRenorm P t y))
+      (volume.restrict (poleAnnulus y δ M)) :=
+    (aestronglyMeasurable_green_sub_greenRenorm_prod hP y _).integral_prod_right'
+  have hF : IntegrableOn (fun w => ∫ t in Ioi (0 : ℝ), (P t w y - greenRenorm P t y))
+      (poleAnnulus y δ M) := by
+    refine IntegrableOn.of_bound (volume_poleAnnulus_lt_top y δ M) hm
+      (∫ t in Ioi (0 : ℝ), greenRenormEnvelope B₀ B₁ e t) ?_
+    filter_upwards [ae_restrict_mem (measurableSet_poleAnnulus y δ M)] with w hw
+    refine norm_integral_le_of_norm_le (integrableOn_greenRenormEnvelope B₀ B₁ he) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    rw [Real.norm_eq_abs]
+    exact hb t ht w hw
+  exact hF.congr_fun (fun w hw =>
+    (ellipticGreenOf_eq_integral_two hd hP he (fun t ht => hb t ht w hw)).symm)
+    (measurableSet_poleAnnulus y δ M)
+
+/-- **The weak gradient of `G(·, y)` on `ℝ^d \ {y}` is `DG(·, y)`** (`d = 2`), given the weighted
+time bound `GreenGradientTimeSq`: `G = ∫_0^∞ (P - c) dt` on the support of the test function, Fubini
+in `(x, t)` dominated by the envelope of `P - c`, `∫ c(t, y) ∂_iφ = 0`, and the weak gradient of
+every slice `P(t, ·, y)`. Filled gap (ruling lc-coord 10 Dec 2026 09:24Z, option (1)). -/
+theorem hasWeakGradient_ellipticGreenOf_two (hd : d = 2) {α K γ KH : ℝ}
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hNA : NashAronsonUpperBound P α K) (hK : 0 ≤ K) (hα : 0 < α)
+    (hH : NashHolderOscillation P γ KH) (hKH : 0 ≤ KH) (hγ : 0 < γ) {y : Vec d}
+    (hT : GreenGradientTimeSq DxP y) :
+    HasWeakGradient {y}ᶜ (fun x => ellipticGreenOf P x y) (fun x => greenGradOf DxP x y) := by
+  have hd0 : 0 < d := by omega
+  intro i
+  refine ⟨locallyIntegrableOn_compl_of_poleAnnulus fun δ M hδ =>
+      integrableOn_ellipticGreenOf_poleAnnulus_two hd hP hNA hK hα hH hKH hγ hδ,
+    locallyIntegrableOn_compl_of_poleAnnulus fun δ M hδ =>
+      integrableOn_greenGradOf_poleAnnulus hP hT hδ i, fun φ hφ => ?_⟩
+  set T := tsupport φ with hTdef
+  have hTc : IsCompact T := hφ.2.1
+  obtain ⟨δ, M, hδ, hsub⟩ := exists_poleAnnulus_of_isCompact hTc
+    (fun h => hφ.2.2 h (mem_singleton y))
+  obtain ⟨B₀, B₁, e, he, hb⟩ :=
+    abs_green_sub_greenRenorm_le_envelope hd.ge hP hNA hK hα hH hKH hγ (y := y) (M := M) hδ
+  -- the test function and its derivative
+  have hφc : Continuous φ := hφ.1.continuous
+  have hφ'c : Continuous fun x => coordinateDerivative i φ x := by
+    have h1 : Continuous (fderiv ℝ φ) := hφ.1.continuous_fderiv (by simp)
+    exact h1.clm_apply continuous_const
+  have hφ'0 : ∀ x, x ∉ T → coordinateDerivative i φ x = 0 := by
+    intro x hx
+    have h0 : fderiv ℝ φ x = 0 := by
+      by_contra h
+      exact hx (support_fderiv_subset ℝ h)
+    show fderiv ℝ φ x (unitVector i) = 0
+    rw [h0, zero_apply]
+  have hφ0 : ∀ x, x ∉ T → φ x = 0 := fun x hx => image_eq_zero_of_notMem_tsupport hx
+  obtain ⟨C₁, hC₁⟩ := hTc.exists_bound_of_continuousOn hφ'c.continuousOn
+  obtain ⟨C₂, hC₂⟩ := hTc.exists_bound_of_continuousOn hφc.continuousOn
+  have hb₁ : ∀ x ∈ T, |coordinateDerivative i φ x| ≤ max C₁ 0 := fun x hx =>
+    le_max_of_le_left (by have := hC₁ x hx; rwa [Real.norm_eq_abs] at this)
+  have hb₂ : ∀ x ∈ T, |φ x| ≤ max C₂ 0 := fun x hx =>
+    le_max_of_le_left (by have := hC₂ x hx; rwa [Real.norm_eq_abs] at this)
+  have hφ'C : ∀ x, |coordinateDerivative i φ x| ≤ max C₁ 0 := fun x => by
+    by_cases hx : x ∈ T
+    · exact hb₁ x hx
+    · rw [hφ'0 x hx, abs_zero]
+      exact le_max_right _ _
+  have hprod : (volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ))) =
+      (volume : Measure (Vec d × ℝ)).restrict (univ ×ˢ Ioi 0) := by
+    have h := prod_restrict_Ioi_eq (d := d) univ
+    rwa [Measure.restrict_univ] at h
+  have hpos : ∀ᵐ z ∂((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))),
+      z.2 ∈ Ioi (0 : ℝ) := by
+    rw [hprod]
+    filter_upwards [ae_restrict_mem (MeasurableSet.univ.prod measurableSet_Ioi)] with z hz
+    exact hz.2
+  -- integrability of `(P - c)(t, x) ∂_iφ(x)` in `(x, t)`
+  have hF1 : Integrable (fun z : Vec d × ℝ =>
+      (P z.2 z.1 y - greenRenorm P z.2 y) * coordinateDerivative i φ z.1)
+      ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+    have hg : Integrable (fun z : Vec d × ℝ =>
+        T.indicator (fun _ => max C₁ 0) z.1 * greenRenormEnvelope B₀ B₁ e z.2)
+        ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) :=
+      Integrable.mul_prod ((integrable_indicator_iff hTc.measurableSet).2
+        (integrableOn_const hTc.measure_lt_top.ne)) (integrableOn_greenRenormEnvelope B₀ B₁ he)
+    have hmeas : AEStronglyMeasurable
+        (fun z : Vec d × ℝ => (P z.2 z.1 y - greenRenorm P z.2 y) * coordinateDerivative i φ z.1)
+        ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+      have h := aestronglyMeasurable_green_sub_greenRenorm_prod hP y univ
+      rw [Measure.restrict_univ] at h
+      exact h.mul
+        (hφ'c.comp continuous_fst).aestronglyMeasurable
+    refine hg.mono' hmeas ?_
+    filter_upwards [hpos] with z hz
+    rw [Real.norm_eq_abs, abs_mul]
+    by_cases hzT : z.1 ∈ T
+    · rw [indicator_of_mem hzT, mul_comm (max C₁ 0)]
+      have h1 := hb z.2 hz z.1 (hsub hzT)
+      exact mul_le_mul h1 (hb₁ z.1 hzT) (abs_nonneg _) ((abs_nonneg _).trans h1)
+    · rw [hφ'0 z.1 hzT, abs_zero, mul_zero, indicator_of_notMem hzT, zero_mul]
+  have hφA : ∀ x, x ∉ poleAnnulus y δ M → φ x = 0 := fun x hx => hφ0 x fun h => hx (hsub h)
+  have hφC : ∀ x, |φ x| ≤ max C₂ 0 := fun x => by
+    by_cases hx : x ∈ T
+    · exact hb₂ x hx
+    · rw [hφ0 x hx, abs_zero]
+      exact le_max_right _ _
+  -- the slices
+  have hφU : IsSpatialTest univ φ := ⟨hφ.1, hφ.2.1, subset_univ _⟩
+  have hφ'int : Integrable fun x => coordinateDerivative i φ x :=
+    hφ'c.integrable_of_hasCompactSupport (hφ.2.1.fderiv_apply ℝ (unitVector i))
+  have hslice : ∀ t ∈ Ioi (0 : ℝ), ∫ x, (P t x y - greenRenorm P t y) *
+      coordinateDerivative i φ x = -(∫ x, DxP t x y i * φ x) := by
+    intro t ht
+    have h := ((hR.1 t y ht) i).2.2 φ hφU
+    simp only [Measure.restrict_univ] at h
+    have hA : Integrable (fun x => P t x y * coordinateDerivative i φ x) :=
+      ((integral_green_slice_eq_one hP ht y).1.mul_const (max C₁ 0)).mono'
+        ((continuous_green_slice hP ht y).mul hφ'c).aestronglyMeasurable
+        (ae_of_all _ fun x => by
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hP.nonneg t ht x y)]
+          exact mul_le_mul_of_nonneg_left (hφ'C x) (hP.nonneg t ht x y))
+    simp_rw [sub_mul]
+    rw [integral_sub hA (hφ'int.const_mul _), integral_const_mul,
+      integral_coordinateDerivative_eq_zero hφU i, mul_zero, sub_zero, h]
+  have hGT : ∀ x, ellipticGreenOf P x y * coordinateDerivative i φ x =
+      (∫ t in Ioi (0 : ℝ), (P t x y - greenRenorm P t y)) * coordinateDerivative i φ x := by
+    intro x
+    by_cases hx : x ∈ T
+    · rw [ellipticGreenOf_eq_integral_two hd hP he (fun t ht => hb t ht x (hsub hx))]
+    · rw [hφ'0 x hx, mul_zero, mul_zero]
+  rw [restrict_compl_singleton_vec hd0 y]
+  simp only [greenGradOf]
+  calc ∫ x, ellipticGreenOf P x y * coordinateDerivative i φ x
+      = ∫ x, (∫ t in Ioi (0 : ℝ), (P t x y - greenRenorm P t y)) *
+          coordinateDerivative i φ x := integral_congr_ae (ae_of_all _ hGT)
+    _ = ∫ x, ∫ t in Ioi (0 : ℝ), (P t x y - greenRenorm P t y) * coordinateDerivative i φ x :=
+        integral_congr_ae (ae_of_all _ fun x => (integral_mul_const _ _).symm)
+    _ = ∫ t in Ioi (0 : ℝ), ∫ x, (P t x y - greenRenorm P t y) * coordinateDerivative i φ x :=
+        integral_integral_swap
+          (f := fun x t => (P t x y - greenRenorm P t y) * coordinateDerivative i φ x) hF1
+    _ = ∫ t in Ioi (0 : ℝ), -(∫ x, DxP t x y i * φ x) :=
+        setIntegral_congr_fun measurableSet_Ioi hslice
+    _ = -(∫ t in Ioi (0 : ℝ), ∫ x, DxP t x y i * φ x) := integral_neg _
+    _ = -(∫ x, (∫ t in Ioi (0 : ℝ), DxP t x y i) * φ x) :=
+        congrArg Neg.neg
+          (integral_greenGradOf_mul hP hT hδ i hφc.aestronglyMeasurable hφC hφA).symm
+
+/-- **The `DG` clause of Theorem 8.16 for `G = ellipticGreenOf P` in `d = 2`**, with
+`DG = ∫_0^∞ ∇ₓP dt` (`greenGradOf`): for every pole `y`, the weak gradient of `G(·, y)` on
+`ℝ^d \ {y}` is `DG(·, y)`, `∇·(a DG(·, y)) = 0` weakly there, and `DG(·, y) ∈ L²(B_R(x))` for
+`R < |x - y|`. Hypotheses: those of Theorem 8.16 on `P`, (E.8), and the oscillation on cylinders
+`NashHolderOscillationPar` (team C's b24 with the symmetry (E.3)). Filled gap (ruling lc-coord
+10 Dec 2026 09:24Z, option (1)). -/
+theorem greenGradOf_theorem_8_16_clause_two (hd : d = 2) (hΛ : 1 ≤ Λ)
+    {α K γ KH γp Kp α₁ K₁ : ℝ}
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hNA : NashAronsonUpperBound P α K) (hK : 0 ≤ K) (hα : 0 < α)
+    (hH : NashHolderOscillation P γ KH) (hKH : 0 ≤ KH) (hγ : 0 < γ)
+    (hHp : NashHolderOscillationPar P γp Kp) (hKp : 0 ≤ Kp) (hγp : 0 < γp)
+    (hE8 : GreenGradientEnergyBound DxP DyP α₁ K₁) (hK₁ : 0 ≤ K₁) (hα₁ : 0 < α₁) :
+    ∀ y, HasWeakGradient {y}ᶜ (fun x => ellipticGreenOf P x y) (fun x => greenGradOf DxP x y) ∧
+      HasWeakDivergence {y}ᶜ (fun x => (a x).mulVec (greenGradOf DxP x y)) (fun _ => 0) ∧
+      ∀ (x : Vec d) (R : ℝ), R < euclideanNorm (x - y) →
+        ∀ i : Fin d, MemLp (fun x' => greenGradOf DxP x' y i) 2 (volume.restrict (ball x R)) := by
+  intro y
+  have hT := greenGradientTimeSq_of_holder hd.ge hΛ hK₁ hα₁ hγp hKp hP hR hE8 hHp y
+  exact ⟨hasWeakGradient_ellipticGreenOf_two hd hP hR hNA hK hα hH hKH hγ hT,
+    hasWeakDivergence_greenGradOf (by omega) hP hNA hK hα hT,
+    fun x R hxR i => memLp_greenGradOf_ball hP hT hxR i⟩
 
 end Green
 
