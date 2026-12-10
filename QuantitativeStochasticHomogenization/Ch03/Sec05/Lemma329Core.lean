@@ -72,7 +72,8 @@ theorem iInf_shift (S : Set (Vec d)) (u : Vec d → ℝ) (c : ℝ) (p : Vec d) :
       fun x => u x - (c + dot (p + q) x) := fun q => funext fun x => by
     rw [dot_add_left]; ring
   simp only [e]
-  exact (Equiv.addLeft p).iInf_comp (g := fun q => scalarRms volume S (fun x => u x - (c + dot q x)))
+  exact (Equiv.addLeft p).iInf_comp
+    (g := fun q => scalarRms volume S (fun x => u x - (c + dot q x)))
 
 /-- **The reduction `g(0) = 0`, `∇g(0) = 0`** (AKM 7511-7513): "since `u − g(0) − ∇g(0)·x`
 still solves the same equation, we may assume that both `g(0) = 0` and `∇g(0) = 0`." -/
@@ -289,7 +290,8 @@ theorem flat_comparison {O : Set (Vec d)} (hOo : IsOpen O) (hOb : Bornology.IsBo
   have hδ2 : 0 ≤ δ ^ 2 := sq_nonneg δ
   have h4 : 0 ≤ 4 * δ ^ 2 + 2 := by positivity
   calc (∫ x in O, euclideanSq (Gw x - Gu x))
-      ≤ 2 * (∫ x in O, euclideanSq (Gw x - (Gu x - Gz x))) + 2 * (∫ x in O, euclideanSq (Gz x)) := hW
+      ≤ 2 * (∫ x in O, euclideanSq (Gw x - (Gu x - Gz x))) +
+        2 * (∫ x in O, euclideanSq (Gz x)) := hW
     _ ≤ 2 * (δ ^ 2 * (2 * (∫ x in O, euclideanSq (Gu x)) + 2 * (∫ x in O, euclideanSq (Gz x)))) +
         2 * (∫ x in O, euclideanSq (Gz x)) := by
       linarith [hE2.trans (mul_le_mul_of_nonneg_left hV hδ2)]
@@ -297,6 +299,128 @@ theorem flat_comparison {O : Set (Vec d)} (hOo : IsOpen O) (hOb : Bornology.IsBo
         (4 * δ ^ 2 + 2) * (∫ x in O, euclideanSq (Gz x)) := by ring
     _ ≤ _ := by
       linarith [mul_le_mul_of_nonneg_left hZ' h4]
+
+/-! ## The chart: half balls between the images of balls -/
+
+section Chart
+
+variable {U : Set (Vec d)} {α : ℝ≥0} {H ρ ε : ℝ} {Q : Mat d} {i : Fin d}
+  {ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ}
+
+theorem euclideanNorm_smul_single (t : ℝ) (i : Fin d) :
+    euclideanNorm (t • (Pi.single i 1 : Vec d)) = |t| := by
+  have h : euclideanSq (t • (Pi.single i 1 : Vec d)) = t ^ 2 := by
+    simp [euclideanSq, dot, Pi.single_apply, sq]
+  rw [euclideanNorm, h, Real.sqrt_sq_eq_abs]
+
+theorem transpose_mem_orthogonalGroup (hQ : Q ∈ Matrix.orthogonalGroup (Fin d) ℝ) :
+    Qᵀ ∈ Matrix.orthogonalGroup (Fin d) ℝ := by
+  rw [Matrix.mem_orthogonalGroup_iff, Matrix.transpose_transpose]
+  exact (Matrix.mem_orthogonalGroup_iff' (Fin d) ℝ).1 hQ
+
+/-- The chart function vanishes at the boundary point `0`. -/
+theorem _root_.QSH.IsC1HolderChartBall.apply_zero (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε)
+    (hUo : IsOpen U) (h0 : (0 : Vec d) ∈ frontier U) : ψ 0 = 0 := by
+  have := h.apply_eq hUo h0
+  rwa [Matrix.mulVec_zero, Pi.zero_apply,
+    show coordsExcept i (0 : Vec d) = 0 from rfl] at this
+
+/-- **(3.124) for the inverse map**: for a chart ball centered at `0 ∈ ∂U` with `∇ψ(0) = 0`,
+`r ≤ ρ` and `y ∈ B_r`, `|Ψ(y) − Qᵀy| = |ψ(y')| ≤ H r^{1+α}`. -/
+theorem _root_.QSH.IsC1HolderChartBall.euclideanNorm_chartUnflatten_sub_le
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hUo : IsOpen U)
+    (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {r : ℝ} (hr : r ≤ ρ) {y : Vec d}
+    (hy : y ∈ ball 0 r) :
+    euclideanNorm (chartUnflatten Q i ψ y - Qᵀ *ᵥ y) ≤ H * r ^ (1 + (α : ℝ)) := by
+  have hQ := h.2.1
+  have hψ0 := h.apply_zero hUo h0
+  have hy0 : euclideanNorm y < r := by
+    have : euclideanNorm (y - 0) < r := hy
+    rwa [sub_zero] at this
+  have hQty : Qᵀ *ᵥ y ∈ ball (0 : Vec d) ρ := by
+    show euclideanNorm (Qᵀ *ᵥ y - 0) < ρ
+    rw [sub_zero, BoundaryChartNormal.euclideanNorm_mulVec (transpose_mem_orthogonalGroup hQ)]
+    linarith
+  have hz : coordsExcept i y ∈ Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) ε := by
+    have := h.2.2.1 hQty
+    simp only at this
+    rwa [mulVec_transpose_mulVec_of_mem_orthogonalGroup hQ, Matrix.mulVec_zero,
+      show coordsExcept i (0 : Vec d) = 0 from rfl] at this
+  have hnz : ‖coordsExcept i y‖ ≤ r :=
+    (BoundaryChartNormal.norm_coordsExcept_le i y).trans hy0.le
+  have hdiff : chartUnflatten Q i ψ y - Qᵀ *ᵥ y =
+      Qᵀ *ᵥ (ψ (coordsExcept i y) • (Pi.single i 1 : Vec d)) := by
+    simp only [chartUnflatten, chartShear, Matrix.mulVec_add]
+    abel
+  have hdo := h.differentiableOn
+  have hHo := h.2.2.2.2.1
+  rw [Matrix.mulVec_zero, show coordsExcept i (0 : Vec d) = 0 from rfl] at hdo hHo
+  have hT := abs_sub_le_of_holder_fderiv (α := (α : ℝ)) α.2 hH0 hz hdo hHo hD
+  rw [hψ0, sub_zero, sub_zero] at hT
+  rw [hdiff, BoundaryChartNormal.euclideanNorm_mulVec (transpose_mem_orthogonalGroup hQ),
+    euclideanNorm_smul_single]
+  refine hT.trans (mul_le_mul_of_nonneg_left ?_ hH0)
+  exact Real.rpow_le_rpow (norm_nonneg _) hnz (by positivity)
+
+/-- `H r^{1+α} ≤ r` when `H r^α ≤ 1`. -/
+theorem mul_rpow_one_add_le {H r : ℝ} {α : ℝ} (hr : 0 < r) (hHr : H * r ^ α ≤ 1) :
+    H * r ^ (1 + α) ≤ r := by
+  rw [Real.rpow_add hr, Real.rpow_one]
+  nlinarith
+
+/-- **`Ψ(E_s) ⊆ B_{2s} ∩ U`** for `2s ≤ ρ` and `H s^α ≤ 1`. -/
+theorem _root_.QSH.IsC1HolderChartBall.chartUnflatten_mem_of_halfBall
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hUo : IsOpen U)
+    (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {s : ℝ} (hs : 0 < s)
+    (hsρ : 2 * s ≤ ρ) (hHs : H * s ^ (α : ℝ) ≤ 1) {y : Vec d}
+    (hy : y ∈ ball 0 s ∩ {y | 0 < y i}) :
+    chartUnflatten Q i ψ y ∈ ball (0 : Vec d) (2 * s) ∩ U := by
+  have hb := h.euclideanNorm_chartUnflatten_sub_le hH0 hUo h0 hD (by linarith) hy.1
+  have hy0 : euclideanNorm y < s := by
+    have : euclideanNorm (y - 0) < s := hy.1
+    rwa [sub_zero] at this
+  have hQy := BoundaryChartNormal.euclideanNorm_mulVec (transpose_mem_orthogonalGroup h.2.1) y
+  have hle := mul_rpow_one_add_le hs hHs
+  have h2 : euclideanNorm (chartUnflatten Q i ψ y) < 2 * s := by
+    have htri := euclideanNorm_add_le (chartUnflatten Q i ψ y - Qᵀ *ᵥ y) (Qᵀ *ᵥ y)
+    rw [sub_add_cancel] at htri
+    linarith
+  have hmem : chartUnflatten Q i ψ y ∈ ball (0 : Vec d) (2 * s) := by
+    show euclideanNorm (chartUnflatten Q i ψ y - 0) < 2 * s
+    rwa [sub_zero]
+  refine ⟨hmem, (h.chartUnflatten_mem_iff ?_).2 hy.2⟩
+  show euclideanNorm (chartUnflatten Q i ψ y - 0) < ρ
+  rw [sub_zero]; linarith
+
+/-- **`Φ(B_s ∩ U) ⊆ E_{2s}`** for `s ≤ ρ` and `H s^α ≤ 1`. -/
+theorem _root_.QSH.IsC1HolderChartBall.chartFlatten_mem_halfBall
+    (h : IsC1HolderChartBall U α H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hUo : IsOpen U)
+    (h0 : (0 : Vec d) ∈ frontier U) (hD : fderiv ℝ ψ 0 = 0) {s : ℝ} (hs : 0 < s)
+    (hsρ : s ≤ ρ) (hHs : H * s ^ (α : ℝ) ≤ 1) {x : Vec d} (hx : x ∈ ball 0 s ∩ U) :
+    chartFlatten Q i ψ x ∈ ball (0 : Vec d) (2 * s) ∩ {y | 0 < y i} := by
+  have hb := h.euclideanNorm_chartFlatten_sub_le hH0 hUo h0 hD hsρ hx.1
+  have hx0 : euclideanNorm x < s := by
+    have : euclideanNorm (x - 0) < s := hx.1
+    rwa [sub_zero] at this
+  have hQx := BoundaryChartNormal.euclideanNorm_mulVec h.2.1 x
+  have hle := mul_rpow_one_add_le hs hHs
+  have h2 : euclideanNorm (chartFlatten Q i ψ x) < 2 * s := by
+    have htri := euclideanNorm_add_le (chartFlatten Q i ψ x - Q *ᵥ x) (Q *ᵥ x)
+    rw [sub_add_cancel] at htri
+    linarith
+  refine ⟨?_, ?_⟩
+  · show euclideanNorm (chartFlatten Q i ψ x - 0) < 2 * s
+    rwa [sub_zero]
+  · have hΨ : chartUnflatten Q i ψ (chartFlatten Q i ψ x) = x :=
+      chartUnflatten_chartFlatten h.2.1 i ψ x
+    have hxρ : chartUnflatten Q i ψ (chartFlatten Q i ψ x) ∈ ball (0 : Vec d) ρ := by
+      rw [hΨ]
+      show euclideanNorm (x - 0) < ρ
+      rw [sub_zero]; linarith
+    have := (h.chartUnflatten_mem_iff hxρ).1 (by rw [hΨ]; exact hx.2)
+    exact this
+
+end Chart
 
 end Lemma329
 
