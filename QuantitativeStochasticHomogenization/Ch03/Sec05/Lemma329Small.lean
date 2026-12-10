@@ -348,7 +348,8 @@ theorem _root_.QSH.IsC1HolderChartBall.vanishes_comp
     (isOpen_ball_vitali 0 R) hVW hf
   have hsρ : s ≤ ρ := by linarith
   have hmem : ∀ y ∈ ball (0 : Vec d) s, chartUnflatten Q i ψ y ∈ ball (0 : Vec d) R :=
-    fun y hy => ball_zero_subset_ball_zero h2s (h.chartUnflatten_mem_ball hH0 hUo h0 hD hs hsρ hHs hy)
+    fun y hy => ball_zero_subset_ball_zero h2s
+      (h.chartUnflatten_mem_ball hH0 hUo h0 hD hs hsρ hHs hy)
   have hc' := hc.mono (fun y hy => hmem y hy)
   have hiff : ∀ y ∈ ball (0 : Vec d) s, chartUnflatten Q i ψ y ∈ U ↔ 0 < y i := fun y hy =>
     h.chartUnflatten_mem_iff (ball_zero_subset_ball_zero hRρ (hmem y hy))
@@ -357,13 +358,15 @@ theorem _root_.QSH.IsC1HolderChartBall.vanishes_comp
   · refine (ae_restrict_iff' (isOpen_ball_vitali 0 s).measurableSet).2
       (Eventually.of_forall fun y hy => ?_)
     by_cases hyi : 0 < y i
-    · simp [Set.indicator_of_mem ((hiff y hy).2 hyi), Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi)]
+    · simp [Set.indicator_of_mem ((hiff y hy).2 hyi),
+        Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi)]
     · simp [Set.indicator_of_notMem (fun hU => hyi ((hiff y hy).1 hU)),
         Set.indicator_of_notMem (show y ∉ {y : Vec d | 0 < y i} from hyi)]
   · refine (ae_restrict_iff' (isOpen_ball_vitali 0 s).measurableSet).2
       (Eventually.of_forall fun y hy => ?_)
     by_cases hyi : 0 < y i
-    · simp [Set.indicator_of_mem ((hiff y hy).2 hyi), Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi), chartUnflattenJacobian]
+    · simp [Set.indicator_of_mem ((hiff y hy).2 hyi),
+        Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi), chartUnflattenJacobian]
     · simp [Set.indicator_of_notMem (fun hU => hyi ((hiff y hy).1 hU)),
         Set.indicator_of_notMem (show y ∉ {y : Vec d | 0 < y i} from hyi)]
 
@@ -384,13 +387,15 @@ theorem vanishes_of_H01 (i : Fin d) {s : ℝ} {z : Vec d → ℝ} {Z : Vec d →
   · refine (ae_restrict_iff' (isOpen_ball_vitali 0 s).measurableSet).2
       (Eventually.of_forall fun y hy => ?_)
     by_cases hyi : 0 < y i
-    · rw [Set.indicator_of_mem ((hE y hy).2 hyi), Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi)]
+    · rw [Set.indicator_of_mem ((hE y hy).2 hyi),
+        Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi)]
     · rw [Set.indicator_of_notMem (fun h => hyi ((hE y hy).1 h)),
         Set.indicator_of_notMem (show y ∉ {y : Vec d | 0 < y i} from hyi)]
   · refine (ae_restrict_iff' (isOpen_ball_vitali 0 s).measurableSet).2
       (Eventually.of_forall fun y hy => ?_)
     by_cases hyi : 0 < y i
-    · rw [Set.indicator_of_mem ((hE y hy).2 hyi), Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi)]
+    · rw [Set.indicator_of_mem ((hE y hy).2 hyi),
+        Set.indicator_of_mem (show y ∈ {y : Vec d | 0 < y i} from hyi)]
     · rw [Set.indicator_of_notMem (fun h => hyi ((hE y hy).1 h)),
         Set.indicator_of_notMem (show y ∉ {y : Vec d | 0 < y i} from hyi)]
 
@@ -542,7 +547,8 @@ end Chart
 `B_{R/2} ∩ U`,
 `∫_{B_{R/4} ∩ U} |∇u − ∇g|² ≤ 2K_c (16 R⁻² ∫_{B_R ∩ U} |u − g|² + |B_R ∩ U| (ΛM)²)`. -/
 theorem integral_caccioppoli (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) {A : Mat d} (hAs : Aᵀ = A) (hA : HomogenizedMatrixBounds A Λ) {R : ℝ}
+    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) {A : Mat d} (hAs : Aᵀ = A)
+    (hA : HomogenizedMatrixBounds A Λ) {R : ℝ}
     (hR : 0 < R) {p : Vec d} (hp : ball p (3 * R / 4 / 8) ⊆ ball 0 (3 * R / 4) ∩ U)
     (hstar : ∀ y ∈ ball 0 (3 * R / 4) ∩ U, ∀ w ∈ ball p (3 * R / 4 / 8),
       segment ℝ w y ⊆ ball 0 (3 * R / 4) ∩ U)
@@ -584,7 +590,8 @@ theorem integral_caccioppoli (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set
       ENNReal.ofReal (Λ * M) := by
     refine Lemma332.eLpMeanNormOn_le_ofReal_of_forall hB2o hB20 hB2t ?_ fun x hx => ?_
     · exact ((Real.continuous_sqrt.comp (by unfold euclideanSq dot; fun_prop)).comp
-        ((continuous_const.matrix_mulVec (continuous_gradient_of_contDiff hg)))).aestronglyMeasurable
+        ((continuous_const.matrix_mulVec
+          (continuous_gradient_of_contDiff hg)))).aestronglyMeasurable
     · rw [Real.norm_eq_abs, abs_of_nonneg (euclideanNorm_nonneg _)]
       exact (euclideanNorm_mulVec_le_of_bounds (by linarith) hAs hA _).trans
         (mul_le_mul_of_nonneg_left (hM x hx) (by linarith))
@@ -613,7 +620,8 @@ theorem integral_caccioppoli (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set
   have hNsq : volume.real B2 * N ^ 2 ≤ ∫ x in B1, (u x - g x) ^ 2 := by
     rw [← setIntegral_sq_eq_mul_scalarRms (ne_of_gt (lt_of_lt_of_le hB4r
       (measureReal_mono h42 hB2t)))]
-    exact setIntegral_mono_set ((hu.1.sub (memLp_continuous_inter hUo hUb hg.continuous R)).integrable_sq)
+    exact setIntegral_mono_set
+      ((hu.1.sub (memLp_continuous_inter hUo hUb hg.continuous R)).integrable_sq)
       (Eventually.of_forall fun _ => sq_nonneg _) h21.eventuallyLE
   rw [setIntegral_euclideanSq_eq_mul_vectorRms hB4r.ne']
   calc volume.real B4 * vectorRms volume B4 (fun x => G x - gradient g x) ^ 2
@@ -645,7 +653,8 @@ theorem step3_arith {Wd Wz Wgt E1 Gu Gg IG X V hh P R c Kc Dδ Kg Cp Λ : ℝ} (
     calc Gu ≤ c * (2 * IG + 2 * (V * hh)) := h3
       _ ≤ c * (2 * (2 * Kc * (16 / R ^ 2 * X + V * (Λ ^ 2 * hh))) + 2 * (V * hh)) := by gcongr
       _ = _ := by ring
-  have hE : E1 + Gg ≤ Dδ * P * (64 * c * Kc * (X / R ^ 2) + (4 * c * Kc * Λ ^ 2 + 2 * c) * (V * hh)) +
+  have hE : E1 + Gg ≤ Dδ * P * (64 * c * Kc * (X / R ^ 2) +
+      (4 * c * Kc * Λ ^ 2 + 2 * c) * (V * hh)) +
       (Kg + 1) * (c * V * hh * P) := by
     have a := mul_le_mul_of_nonneg_left hGu (mul_nonneg hDδ hP)
     have b := mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ Kg + 1)
@@ -765,7 +774,8 @@ theorem step3_solution {Λ : ℝ} (hΛ : 1 ≤ Λ) (hUo : IsOpen U) (h0 : (0 : V
           euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ G (chartUnflatten Q i ψ y))) +
         (4 * (d * δ) ^ 2 + 2) * (2 * (1 + (Λ + 1 / 2) ^ 2 / (1 / 2) ^ 2)) *
           (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
-            euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ gradient g (chartUnflatten Q i ψ y))) := by
+            euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ
+              gradient g (chartUnflatten Q i ψ y))) := by
   have hR4ρ : R / 4 ≤ ρ := by linarith
   have hrpow : ∀ s : ℝ, 0 ≤ s → s ≤ R → H * s ^ (γ : ℝ) ≤ 1 := fun s hs hsR =>
     le_trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hs hsR γ.2) hH0) hHR
@@ -858,7 +868,8 @@ theorem bound_Gg (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ 
     have hΨ := chartUnflatten_mem_quarter hch hH0 hUo h0 hD hR hRρ hHR hy
     have hρ : chartUnflatten Q i ψ y ∈ ball (0 : Vec d) ρ :=
       ball_zero_subset_ball_zero (by linarith) hΨ.1
-    have h1 := hch.euclideanNorm_jacobian_transpose_le hH0 hD hρ (gradient g (chartUnflatten Q i ψ y))
+    have h1 := hch.euclideanNorm_jacobian_transpose_le hH0 hD hρ
+      (gradient g (chartUnflatten Q i ψ y))
     have h2 := hgM _ ⟨ball_zero_subset_ball_zero (by linarith) hΨ.1, hΨ.2⟩
     have h3 : euclideanNorm ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ
         gradient g (chartUnflatten Q i ψ y)) ≤ Real.sqrt c * (h * R ^ (γ : ℝ)) :=
@@ -962,13 +973,15 @@ theorem bound_Gu (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ 
   have hg4 : H1 B4 g (gradient g) := Lemma332.h1_of_contDiff ((isOpen_ball_vitali 0 _).inter hUo)
     ((isBounded_ball 0 _).subset inter_subset_left) hg hgB4
   have h4 : (∫ x in B4, euclideanSq (G x)) ≤
-      2 * (∫ x in B4, euclideanSq (G x - gradient g x)) + 2 * (∫ x in B4, euclideanSq (gradient g x)) :=
+      2 * (∫ x in B4, euclideanSq (G x - gradient g x)) +
+        2 * (∫ x in B4, euclideanSq (gradient g x)) :=
     setIntegral_le_two_add (integrable_euclideanSq_of_memLp hu4.2.1)
       (integrable_euclideanSq_of_memLp (hu4.2.1.sub hg4.2.1))
       (integrable_euclideanSq_of_memLp hg4.2.1) fun x => by
         have := euclideanSq_add_le_two (G x - gradient g x) (gradient g x)
         rwa [sub_add_cancel] at this
-  have h5 : (∫ x in B4, euclideanSq (gradient g x)) ≤ volume.real (ball (0 : Vec d) R ∩ U) * h ^ 2 := by
+  have h5 : (∫ x in B4, euclideanSq (gradient g x)) ≤
+      volume.real (ball (0 : Vec d) R ∩ U) * h ^ 2 := by
     refine (setIntegral_le_mul_volume (Lemma332.volume_ball_inter_ne_top _)
       (M := h ^ 2) fun x hx => ?_).trans ?_
     · rw [abs_of_nonneg (Lemma332.euclideanSq_nonneg' _), ← sq_euclideanNorm]
