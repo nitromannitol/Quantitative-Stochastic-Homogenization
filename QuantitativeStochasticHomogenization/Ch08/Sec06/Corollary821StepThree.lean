@@ -652,14 +652,14 @@ private theorem ball_subset_ball_c821s {x : Vec d} {s t : ℝ} (h : s ≤ t) :
   have : euclideanNorm (z - x) < s := hz
   linarith
 
-/-- **Step 3 of the proof of Theorem 8.20 in elliptic form, small radii, with the scale at `y`
-apart**: `vectorRms_grad_sub_ellipticTwoScale_small_le` with (3.94) at `y` above a second scale
-`X_y ⩽ R/2` (the oscillation at `y` enters only on the balls `B_s(y)`, `s ⩾ R/2`). -/
-theorem vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales {Λ : ℝ} (hΛ : 1 ≤ Λ)
-    {θ θ' δ δ₁ K C₁ CE G₁ G₂ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hθ' : 0 ≤ θ') (hK : 0 ≤ K) (hC₁ : 0 ≤
-        C₁)
-    (hCE : 0 ≤ CE) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂) :
-    ∃ K₀ C : ℝ, 0 < K₀ ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (x y ξ : Vec d) (R c X Xy r : ℝ)
+/-- **`vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales` with `K₀` first**: the same proof;
+the constant `K₀` depends only on `d` (the constant of `norm_sub_le_of_correctedAffine_ball`), and
+it is chosen before `Λ` and the constants `θ, θ', δ, δ₁, K, C₁, C_E, G₁, G₂` (a quantifier
+reorder, no route change). -/
+theorem vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales_uniform :
+    ∃ K₀ : ℝ, 0 < K₀ ∧ ∀ (Λ θ θ' δ δ₁ K C₁ CE G₁ G₂ : ℝ), 1 ≤ Λ → 0 < θ → θ ≤ 1 → 0 ≤ θ' →
+      0 ≤ K → 0 ≤ C₁ → 0 ≤ CE → 0 ≤ G₁ → 0 ≤ G₂ →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (x y ξ : Vec d) (R c X Xy r : ℝ)
       (f u : Vec d → ℝ) (g : Vec d → Vec d) (φ : Vec d → Vec d → ℝ)
       (Dφ : Vec d → Vec d → Vec d),
       R = euclideanNorm (x - y) → 1 ≤ R → 1 ≤ X → X ≤ r → r ≤ R ^ (1 - δ₁) →
@@ -704,6 +704,7 @@ theorem vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales {Λ : ℝ} (hΛ :
               gradient (coordinateDerivative k f) (z - y)))) ≤
         C * R ^ (-min θ' (min (δ - θ') (min (θ * (1 - θ')) δ₁))) * R ^ (1 - (d : ℝ)) := by
   obtain ⟨K₀, hK₀, hslope⟩ := norm_sub_le_of_correctedAffine_ball (d := d)
+  refine ⟨K₀, hK₀, fun Λ θ θ' δ δ₁ K C₁ CE G₁ G₂ hΛ hθ hθ1 hθ' hK hC₁ hCE hG₁ hG₂ => ?_⟩
   set Cc := caccioppoliRmsConstant d Λ with hCc
   have hCc0 : 0 ≤ Cc := caccioppoliRmsConstant_nonneg d Λ
   set CW := 10 + 9 * (1 + correctorHeatAverageConst d) with hCW
@@ -712,7 +713,7 @@ theorem vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales {Λ : ℝ} (hΛ :
   have hS0 : 0 ≤ S := by rw [hS]; positivity
   set D₀ := 1 + Cc * (2 + 2 * K) with hD₀
   have hD₀0 : 0 ≤ D₀ := by rw [hD₀]; positivity
-  refine ⟨K₀, 4 * Cc * C₁ + d * S + d * G₂ + d * (CW * K * G₂) + d * ((S + G₂) * D₀), hK₀,
+  refine ⟨4 * Cc * C₁ + d * S + d * G₂ + d * (CW * K * G₂) + d * ((S + G₂) * D₀),
     by positivity, ?_⟩
   intro a x y ξ R c X Xy r f u g φ Dφ hRdef hR1 hX1 hXr hr hr4 hXρ hρR habs hXyR hu hgL hw hdiv hC
     hE hB1 hB2 hB3 hB4 hφw hφdiv hDφL hL2 hosc hφm
@@ -978,6 +979,61 @@ theorem vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales {Λ : ℝ} (hΛ :
         d * ((S + G₂) * Z * D₀) := by rw [hZ]; ring
   rw [hfin]
   linarith [f1, f5, f6, f7]
+
+/-- **Step 3 of the proof of Theorem 8.20 in elliptic form, small radii, with the scale at `y`
+apart**: `vectorRms_grad_sub_ellipticTwoScale_small_le` with (3.94) at `y` above a second scale
+`X_y ⩽ R/2` (the oscillation at `y` enters only on the balls `B_s(y)`, `s ⩾ R/2`). -/
+theorem vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {θ θ' δ δ₁ K C₁ CE G₁ G₂ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hθ' : 0 ≤ θ') (hK : 0 ≤ K) (hC₁ : 0 ≤
+        C₁)
+    (hCE : 0 ≤ CE) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂) :
+    ∃ K₀ C : ℝ, 0 < K₀ ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (x y ξ : Vec d) (R c X Xy r : ℝ)
+      (f u : Vec d → ℝ) (g : Vec d → Vec d) (φ : Vec d → Vec d → ℝ)
+      (Dφ : Vec d → Vec d → Vec d),
+      R = euclideanNorm (x - y) → 1 ≤ R → 1 ≤ X → X ≤ r → r ≤ R ^ (1 - δ₁) →
+      4 * R ^ (1 - δ₁) ≤ R → X ≤ R ^ (1 - θ') → 2 * R ^ (1 - θ') ≤ R →
+      2 * K₀ * d * K ≤ (R ^ (1 - θ')) ^ θ → Xy ≤ R / 2 →
+      MemLp u 2 (volume.restrict (ball x (R / 2))) →
+      (∀ i, MemLp (fun z => (g z - (ξ + ∑ k, ξ k • Dφ (unitVector k) z)) i) 2
+        (volume.restrict (ball x (R / 2)))) →
+      HasWeakGradient (ball x (R / 2))
+        (fun z => u z - (c + dot ξ (z - x) + ∑ k, ξ k * φ (unitVector k) z))
+        (fun z => g z - (ξ + ∑ k, ξ k • Dφ (unitVector k) z)) →
+      HasWeakDivergence (ball x (R / 2))
+        (fun z => (a z).mulVec (g z - (ξ + ∑ k, ξ k • Dφ (unitVector k) z))) (fun _ => 0) →
+      (∀ s, X ≤ s → s ≤ R / 2 → scalarRms volume (ball x s)
+        (fun z => u z - (c + dot ξ (z - x) + ∑ k, ξ k * φ (unitVector k) z)) ≤
+          C₁ * (s / R) ^ 2 * R ^ (2 - (d : ℝ))) →
+      (∀ᵐ z ∂(volume.restrict (ball x (R / 2))),
+        |f (z - y) - u z| ≤ CE * R ^ (-δ) * R ^ (2 - (d : ℝ))) →
+      (∀ z ∈ ball x (R / 2), ∀ k, |coordinateDerivative k f (x - y) -
+        coordinateDerivative k f (z - y)| ≤ G₂ * R ^ (-(d : ℝ)) * euclideanNorm (z - x)) →
+      (∀ z ∈ ball x (R / 2), |f (z - y) - f (x - y) - dot (gradient f (x - y)) (z - x)| ≤
+        G₂ * R ^ (-(d : ℝ)) * euclideanNorm (z - x) ^ 2) →
+      (∀ z ∈ ball x (R / 2), ∀ k,
+        euclideanNorm (gradient (coordinateDerivative k f) (z - y)) ≤ G₂ * R ^ (-(d : ℝ))) →
+      ‖gradient f (x - y)‖ ≤ G₁ * R ^ (1 - (d : ℝ)) →
+      (∀ k, HasWeakGradient univ (φ (unitVector k)) (Dφ (unitVector k))) →
+      (∀ k, HasWeakDivergence univ
+        (fun z => (a z).mulVec (unitVector k + Dφ (unitVector k) z)) (fun _ => 0)) →
+      (∀ k i, MemLp (fun z => Dφ (unitVector k) z i) 2 (volume.restrict (ball x (R / 2)))) →
+      CorrectorL2Above φ x X θ K → CorrectorOscillationAbove φ y Xy θ K →
+      (∀ k, Measurable (φ (unitVector k))) →
+      MemLp (fun z => g z - (gradient f (z - y) + ∑ k,
+          (coordinateDerivative k f (z - y) • Dφ (unitVector k) z +
+            (φ (unitVector k) z -
+              heatKernelConvolution (euclideanSq (z - y)) (φ (unitVector k)) y) •
+              gradient (coordinateDerivative k f) (z - y))))
+        2 (volume.restrict (ball x r)) ∧
+      vectorRms volume (ball x r) (fun z => g z - (gradient f (z - y) + ∑ k,
+          (coordinateDerivative k f (z - y) • Dφ (unitVector k) z +
+            (φ (unitVector k) z -
+              heatKernelConvolution (euclideanSq (z - y)) (φ (unitVector k)) y) •
+              gradient (coordinateDerivative k f) (z - y)))) ≤
+        C * R ^ (-min θ' (min (δ - θ') (min (θ * (1 - θ')) δ₁))) * R ^ (1 - (d : ℝ)) := by
+  obtain ⟨K₀, hK₀, h⟩ := vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales_uniform (d := d)
+  obtain ⟨C, hC, h'⟩ := h Λ θ θ' δ δ₁ K C₁ CE G₁ G₂ hΛ hθ hθ1 hθ' hK hC₁ hCE hG₁ hG₂
+  exact ⟨K₀, C, hK₀, hC, h'⟩
 
 /-- **Step 3 of the proof of Theorem 8.20 in elliptic form, small radii** (filled gap of
 AKM.txt 21443–21445). Constants: `K₀` of the slope step and `C`, depending on `d, Λ, K, C₁, C_E,

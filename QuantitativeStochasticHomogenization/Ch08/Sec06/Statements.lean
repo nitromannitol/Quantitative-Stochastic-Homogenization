@@ -97,7 +97,7 @@ def CorrectorL2Above (φ : Vec d → Vec d → ℝ) (y : Vec d) (X θ K : ℝ) :
     scalarRms volume (ball y r) (fun z => φ (unitVector k) z - ⨍ w in ball y r, φ (unitVector k) w)
       ≤ K * r ^ (1 - θ)
 
-/-- **The flux correctors at `y`** (Proposition 6.2, (6.8)) above the scale `X`:
+/-- **The flux correctors at `y`** (Proposition 6.2, (6.13)) above the scale `X`:
 `‖S_{e_k,ij} - (S_{e_k,ij})_{B_r(y)}‖_{L̲²(B_r(y))} ≤ K r^{1-θ}` for `r ≥ X`. -/
 def FluxCorrectorL2Above (S : Vec d → Vec d → Mat d) (y : Vec d) (X θ K : ℝ) : Prop :=
   ∀ r : ℝ, X ≤ r → ∀ k i j : Fin d,
