@@ -24,7 +24,8 @@ Theorem 2.18 applied to `ũ_m := u_m(r_m ·)` for `ε := r_m^{−1}` yields the 
     (`scalarRms_comp_cylMap`).
 * `cauchy_dirichlet_existence_field_of_zero_source`: `cauchy_dirichlet_existence_field_statement`
   from the problem with zero data and a source in divergence form for the field `a(R ·)`
-  (`cauchy_dirichlet_zero_source_field_statement`, a hypothesis): for data `f` with `∂ₜf = ∇·G`,
+  (`cauchy_dirichlet_zero_source_field_statement`, a hypothesis here, proved by
+  `cauchy_dirichlet_zero_source_field` in `CauchyDirichletFieldSource.lean`): for data `f` with `∂ₜf = ∇·G`,
   `u = f + w` with `w` the solution with source `a(R ·)∇f - G`.
 * `parabolicEquation352_of_theorem_8_3`: (3.52) above a random scale from Theorem 8.3 and that
   hypothesis.
@@ -333,7 +334,8 @@ plan row T7): for a bounded open `U`, `t₀ < t₁`, a coefficient field `a`, `R
 `F ∈ L²(I × U)^d`, there is `w ∈ H¹_par,⊔(I × U)` with `∂ₜw = ∇·(a(R·)∇w + F)` in `I × U`. It is
 Lions' theorem with the source `∇·F` on the tests of `U` (the source generalization of the
 Cauchy–Dirichlet problem on `U` of Appendix E), with zero initial value. Approved as a named open
-input (statement check lc-chk: MATCH, 10 Dec 2026). -/
+input (statement check lc-chk: MATCH, 10 Dec 2026); proved by `cauchy_dirichlet_zero_source_field`
+(`Ch08/Sec04/CauchyDirichletFieldSource.lean`). -/
 def cauchy_dirichlet_zero_source_field_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 1 ≤ Λ →
   ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U →

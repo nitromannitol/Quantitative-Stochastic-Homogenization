@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CauchyDirichletExistence
 import QuantitativeStochasticHomogenization.Ch08.Sec03.InteriorParabolicCaccioppoli
 import QuantitativeStochasticHomogenization.Ch08.Sec01.SliceGradientEstimate
 import QuantitativeStochasticHomogenization.AppE.CauchyDirichletSource
+import QuantitativeStochasticHomogenization.Ch08.Sec03.Theorem87Assembled
 
 /-!
 # The Cauchy–Dirichlet problem with zero data and a source, for the field `a(R ·)`
@@ -20,7 +21,11 @@ Filled gap: no printed proof.
 * `cauchy_dirichlet_existence_field_holds`, `cauchy_dirichlet_existence_holds`: existence for the
   Cauchy–Dirichlet problem with a coefficient field and with a constant matrix;
 * `theorem_8_12_per_k_of_8_7_8_3`: Theorem 8.12 for every `k`, from Theorem 8.7 and Theorem 8.3
-  (random form) only.
+  (random form) only;
+* `exists_domain_parH1_solution_source_holds`: the named input `exists_domain_parH1_solution_source`
+  of Section 8.3 (Lions' theorem with a source on `U`), by the same extension by zero of the
+  source; hence `theorem_8_7_of_theorem_8_3_only` and `remark_8_8_of_theorem_8_3_only`, from
+  Theorem 8.3 (random form) only.
 -/
 
 open MeasureTheory Set
@@ -113,5 +118,39 @@ theorem theorem_8_12_per_k_of_8_7_8_3 (h87 : theorem_8_7_statement)
     parabolicStatementI d Λ s k ∧ parabolicStatementII d Λ s k ∧
       parabolicStatementIII d Λ s k :=
   theorem_8_12_per_k_conditional h87 h83 cauchy_dirichlet_zero_source_field k
+
+/-- **The Cauchy–Dirichlet problem on `U` with a source** (the named input
+`exists_domain_parH1_solution_source` of Section 8.3; filled gap, the print presupposes the
+solution): team C's `CauchyDirichlet.exists_domain_parH1_solution_source` with the source `F`
+extended by zero to the slab (`isSlabFlux_indicator`); the two sources agree on `U × [s, T]`. -/
+theorem exists_domain_parH1_solution_source_holds (d : ℕ) :
+    exists_domain_parH1_solution_source d := by
+  intro U hU hUf lam Lam s T A hsT hA f hf F hF
+  have hm : MeasurableSet (U ×ˢ Icc s T) := hU.measurableSet.prod measurableSet_Icc
+  obtain ⟨w, hinit, hH01, hflux⟩ := CauchyDirichlet.exists_domain_parH1_solution_source hU hUf
+    hsT hA f hf (isSlabFlux_indicator hU.measurableSet hF)
+  refine ⟨w, fun ψ h1 h2 h3 => hinit ψ ⟨h1, h2, h3⟩, hH01, fun φ => ?_⟩
+  obtain ⟨hI, he⟩ := hflux φ
+  have heq : EqOn (fun z => -(w.toFun z * PDE.parTimeDeriv φ.toFun z) +
+      PDE.vecDot (PDE.matVecMul (A z) (w.grad z) + (U ×ˢ Icc s T).indicator F z)
+        (PDE.parSpaceGrad φ.toFun z))
+      (fun z => -(w.toFun z * PDE.parTimeDeriv φ.toFun z) +
+        PDE.vecDot (PDE.matVecMul (A z) (w.grad z) + F z) (PDE.parSpaceGrad φ.toFun z))
+      (U ×ˢ Icc s T) := fun z hz => by
+    simp only
+    rw [indicator_of_mem hz]
+  exact ⟨hI.congr_fun heq hm, (setIntegral_congr_fun hm heq).symm.trans he⟩
+
+/-- **Theorem 8.7 from Theorem 8.3 (random form) only**: `theorem_8_7_of_theorem_8_3` with
+`exists_domain_parH1_solution_source_holds`. -/
+theorem theorem_8_7_of_theorem_8_3_only (h83 : theorem_8_3_random_statement) :
+    theorem_8_7_statement :=
+  theorem_8_7_of_theorem_8_3 h83 exists_domain_parH1_solution_source_holds
+
+/-- **Remark 8.8 from Theorem 8.3 (random form) only**: `remark_8_8_of_theorem_8_3` with
+`exists_domain_parH1_solution_source_holds`. -/
+theorem remark_8_8_of_theorem_8_3_only (h83 : theorem_8_3_random_statement) :
+    remark_8_8_statement :=
+  remark_8_8_of_theorem_8_3 h83 exists_domain_parH1_solution_source_holds
 
 end QSH

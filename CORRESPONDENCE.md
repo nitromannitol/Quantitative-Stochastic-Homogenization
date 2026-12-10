@@ -3768,7 +3768,10 @@ Statements approved by the coordinator after an independent review. Book lines a
   `cauchy_dirichlet_existence_statement` (Lions' theorem for `u - f`). The first two take `u` on `(-R², 0)`, as Theorem 8.7.
 - `cauchy_dirichlet_existence` (`Ch08/Sec03/CauchyDirichletExistence.lean`, with `CauchyDirichletSource.lean`): proved given the
   source Lions lemma (team C), the named hypothesis `exists_domain_parH1_solution_source` (the statement of
-  `exists_domain_parH1_solution` with a source `F`). Filled gap: no printed proof (the analogue of the elliptic Dirichlet problem
+  `exists_domain_parH1_solution` with a source `F`); that hypothesis is discharged by
+  `exists_domain_parH1_solution_source_holds` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`: team C's
+  `CauchyDirichlet.exists_domain_parH1_solution_source` with the source extended by zero to the slab, `isSlabFlux_indicator`;
+  filled gap, the print presupposes the solution). Filled gap: no printed proof (the analogue of the elliptic Dirichlet problem
   in the proof of Theorem 3.3). `w = f - u` solves `∂ₜw = ∇·(A∇w + G - A∇f)` with zero data; `u = f - w`.
 - `interior_parabolic_meyers_divergence_statement` (`Ch08/Sec03/InteriorParabolicMeyers.lean`; approved, lc-coord2, 9 Dec
   18:38Z, after coord-check-q29f). The parabolic form of Theorem C.1 for a right side `∇·F` (as `theorem_C_1_divergence`,
@@ -3798,6 +3801,9 @@ Statements approved by the coordinator after an independent review. Book lines a
 `theorem_8_7_of_theorem_8_3 (h83 : theorem_8_3_random_statement) (hsrc : ∀ d, exists_domain_parH1_solution_source d) :
 theorem_8_7_statement` and `remark_8_8_of_theorem_8_3` (same hypotheses, `remark_8_8_statement`). The two remaining inputs:
 Theorem 8.3 in its random form (8.13), and the source form of the Lions existence lemma on a domain (team C's open input).
+The second is discharged by `exists_domain_parH1_solution_source_holds`: `theorem_8_7_of_theorem_8_3_only` and
+`remark_8_8_of_theorem_8_3_only` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`) are conditional on
+`theorem_8_3_random_statement` only.
 The book gives no proof of Theorem 8.7 beyond 19589 ("The proof of Theorem 8.7 requires the following parabolic version of
 Lemma 3.4"); the route is the proof of Theorem 3.3 (5529) with the parabolic Proposition 3.2 (the caloric approximation, the
 proof 5434-5457 transposed) in place of Proposition 3.2. The chain:
@@ -4056,6 +4062,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   `cauchy_dirichlet_existence_field_holds` and, for a constant matrix, `cauchy_dirichlet_existence_holds` (the input of row T8).
   The constant-matrix `cauchy_dirichlet_existence_statement` is its case `a = A`,
   `R = 1` (`cauchy_dirichlet_existence_of_field`, `Ch08/Sec04/Theorem812Assembly.lean`). Route audit ra202: PASS.
+  `cauchy_dirichlet_zero_source_field`: route audit ra206: PASS.
 - **Theorem 8.12 for every `k`, per-`k` form** (`Ch08/Sec04/Theorem812Assembly.lean`, `theorem_8_12_per_k_conditional`):
   `theorem_8_12_per_k` with its inputs discharged (`parabolicBase_of_theorem_8_7`, `parabolicEquation350_of_caloric_approximation`
   with `section_8_3_caloric_approximation_of`, `parabolicEquation352_of_theorem_8_3`, `caloricImplication346_holds`).
@@ -4063,7 +4070,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   `theorem_8_7_statement`, `theorem_8_3_random_statement` and `cauchy_dirichlet_zero_source_field_statement`. The printed
   form `theorem_8_12_statement` (one scale for every `k`) stays open, as for Theorem 3.8. Route audit ra204: PASS.
   Without the third input: `theorem_8_12_per_k_of_8_7_8_3` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`), conditional on
-  `theorem_8_7_statement` and `theorem_8_3_random_statement` only.
+  `theorem_8_7_statement` and `theorem_8_3_random_statement` only. Route audit ra206: PASS.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
