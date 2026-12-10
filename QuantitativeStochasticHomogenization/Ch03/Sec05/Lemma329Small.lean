@@ -628,6 +628,183 @@ theorem integral_caccioppoli (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set
           (mul_le_mul_of_nonneg_right hB2r (sq_nonneg (Λ * M)))
         exact mul_le_mul_of_nonneg_left this (by positivity)
 
+/-! ## Step 3: the comparison estimate (3.133) -/
+
+/-- The arithmetic of (3.128)-(3.133). -/
+theorem step3_arith {Wd Wz Wgt E1 Gu Gg IG X V hh P R c Kc Dδ Kg Cp Λ : ℝ} (hR : 0 < R)
+    (hc : 0 ≤ c) (hKc : 0 ≤ Kc) (hDδ : 0 ≤ Dδ) (hKg : 0 ≤ Kg) (hCp : 0 ≤ Cp) (hP : 0 ≤ P)
+    (hX : 0 ≤ X) (hV : 0 ≤ V) (hhh : 0 ≤ hh)
+    (h1 : Gg ≤ c * V * hh * P) (h2 : IG ≤ 2 * Kc * (16 / R ^ 2 * X + V * (Λ ^ 2 * hh)))
+    (h3 : Gu ≤ c * (2 * IG + 2 * (V * hh))) (h4 : E1 ≤ Dδ * P * Gu + Kg * Gg)
+    (h5 : Wz ≤ Cp * (R / 4) ^ 2 * (2 * E1 + 2 * Gg)) (h6 : Wgt ≤ c * V * hh * P * R ^ 2 / 64)
+    (h7 : Wd ≤ 2 * Wz + 2 * Wgt) :
+    Wd ≤ (16 * Cp * Dδ * c * Kc +
+        (Cp / 4 * (4 * Dδ * c * Kc * Λ ^ 2 + 2 * Dδ * c + (Kg + 1) * c) + c / 32)) *
+      P * (X + V * R ^ 2 * hh) := by
+  have hGu : Gu ≤ 64 * c * Kc * (X / R ^ 2) + (4 * c * Kc * Λ ^ 2 + 2 * c) * (V * hh) := by
+    calc Gu ≤ c * (2 * IG + 2 * (V * hh)) := h3
+      _ ≤ c * (2 * (2 * Kc * (16 / R ^ 2 * X + V * (Λ ^ 2 * hh))) + 2 * (V * hh)) := by gcongr
+      _ = _ := by ring
+  have hE : E1 + Gg ≤ Dδ * P * (64 * c * Kc * (X / R ^ 2) + (4 * c * Kc * Λ ^ 2 + 2 * c) * (V * hh)) +
+      (Kg + 1) * (c * V * hh * P) := by
+    have a := mul_le_mul_of_nonneg_left hGu (mul_nonneg hDδ hP)
+    have b := mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ Kg + 1)
+    nlinarith
+  have hW : Wd ≤ Cp * R ^ 2 / 4 * (E1 + Gg) + 2 * Wgt := by
+    have : 2 * Wz ≤ Cp * R ^ 2 / 4 * (E1 + Gg) := by
+      calc 2 * Wz ≤ 2 * (Cp * (R / 4) ^ 2 * (2 * E1 + 2 * Gg)) := by linarith
+        _ = Cp * R ^ 2 / 4 * (E1 + Gg) := by ring
+    linarith
+  have hW2 : Wd ≤ Cp * R ^ 2 / 4 * (Dδ * P * (64 * c * Kc * (X / R ^ 2) +
+      (4 * c * Kc * Λ ^ 2 + 2 * c) * (V * hh)) + (Kg + 1) * (c * V * hh * P)) +
+        2 * (c * V * hh * P * R ^ 2 / 64) := by
+    have := mul_le_mul_of_nonneg_left hE (by positivity : (0 : ℝ) ≤ Cp * R ^ 2 / 4)
+    linarith
+  set k1 := 16 * Cp * Dδ * c * Kc with hk1def
+  set k2 := Cp / 4 * (4 * Dδ * c * Kc * Λ ^ 2 + 2 * Dδ * c + (Kg + 1) * c) + c / 32 with hk2def
+  have e : Cp * R ^ 2 / 4 * (Dδ * P * (64 * c * Kc * (X / R ^ 2) +
+      (4 * c * Kc * Λ ^ 2 + 2 * c) * (V * hh)) + (Kg + 1) * (c * V * hh * P)) +
+        2 * (c * V * hh * P * R ^ 2 / 64) = P * (k1 * X + k2 * (V * R ^ 2 * hh)) := by
+    rw [hk1def, hk2def]
+    field_simp
+    ring
+  rw [e] at hW2
+  refine hW2.trans ?_
+  have hk1 : 0 ≤ k1 := by positivity
+  have hk2 : 0 ≤ k2 := by positivity
+  have hY : 0 ≤ V * R ^ 2 * hh := by positivity
+  have h' : (k1 + k2) * P * (X + V * R ^ 2 * hh) - P * (k1 * X + k2 * (V * R ^ 2 * hh)) =
+      P * (k2 * X + k1 * (V * R ^ 2 * hh)) := by ring
+  have : 0 ≤ P * (k2 * X + k1 * (V * R ^ 2 * hh)) := by positivity
+  linarith
+
+section Chart
+
+variable {U : Set (Vec d)} {γ : ℝ≥0} {H ρ ε : ℝ} {Q : Mat d} {i : Fin d}
+  {ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ}
+
+/-- **The flattened coefficient near `0`** (AKM 7556-7563, (3.126) and "the ellipticity of `b`
+is dictated by `a`"): for `Ψ(y) ∈ B_{r'}`, `r' ≤ ρ`, with `δ` bounding the entries of
+`b(y) − Q A Qᵀ` as in (3.126) and `dδ ≤ 1/2`: `b(y)` is symmetric,
+`|ξ|²/2 ≤ ξ·b(y)ξ ≤ (Λ + 1/2)|ξ|²`, `|b(y)ξ| ≤ (Λ + 1/2)|ξ|` and
+`|(QAQᵀ − b(y))ξ| ≤ dδ|ξ|`. -/
+theorem coefficient_bounds (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H)
+    (hD : fderiv ℝ ψ 0 = 0) {A : Mat d} {Λ : ℝ} (hΛ : 1 ≤ Λ) (hAs : Aᵀ = A)
+    (hA : HomogenizedMatrixBounds A Λ) {r' δ : ℝ} (hr' : r' ≤ ρ) (hδ0 : 0 ≤ δ)
+    (hδ4 : 2 * d ^ 2 * Λ * (1 + d * (H * r' ^ (γ : ℝ))) * (d * (H * r' ^ (γ : ℝ))) ≤ δ)
+    (hdδ : (d : ℝ) * δ ≤ 1 / 2) {y : Vec d}
+    (hy : chartUnflatten Q i ψ y ∈ ball (0 : Vec d) r') :
+    (flattenedCoefficient Q i ψ (fun _ => A) y)ᵀ = flattenedCoefficient Q i ψ (fun _ => A) y ∧
+    (∀ ξ, 1 / 2 * euclideanSq ξ ≤ dot ξ (flattenedCoefficient Q i ψ (fun _ => A) y *ᵥ ξ) ∧
+      dot ξ (flattenedCoefficient Q i ψ (fun _ => A) y *ᵥ ξ) ≤ (Λ + 1 / 2) * euclideanSq ξ) ∧
+    (∀ ξ, euclideanNorm (flattenedCoefficient Q i ψ (fun _ => A) y *ᵥ ξ) ≤
+      (Λ + 1 / 2) * euclideanNorm ξ) ∧
+    (∀ ξ, euclideanNorm ((Q * A * Qᵀ - flattenedCoefficient Q i ψ (fun _ => A) y) *ᵥ ξ) ≤
+      d * δ * euclideanNorm ξ) := by
+  have hbs := flattenedCoefficient_transpose (Q := Q) i ψ (fun _ => hAs) y
+  have hbe : ∀ ξ, 1 / 2 * euclideanSq ξ ≤ dot ξ (flattenedCoefficient Q i ψ (fun _ => A) y *ᵥ ξ) ∧
+      dot ξ (flattenedCoefficient Q i ψ (fun _ => A) y *ᵥ ξ) ≤ (Λ + 1 / 2) * euclideanSq ξ :=
+    fun ξ => by
+    obtain ⟨h1, h2⟩ := flattenedCoefficient_elliptic_of_chartBall hch hH0 hD hΛ hAs hA hr' hδ0
+      hδ4 hy ξ
+    have hξ := Lemma332.euclideanSq_nonneg' ξ
+    constructor <;> nlinarith
+  refine ⟨hbs, hbe, fun ξ => ?_, fun ξ => ?_⟩
+  · refine euclideanNorm_mulVec_le_of_abs_dot_le hbs (by linarith) (fun v => ?_) ξ
+    obtain ⟨h1, h2⟩ := hbe v
+    have hv := Lemma332.euclideanSq_nonneg' v
+    rw [abs_le]; constructor <;> nlinarith
+  · have hAe : ∀ (x : Vec d) (a c : Fin d), |(fun _ : Vec d => A) x a c| ≤ Λ := fun _ a c =>
+      abs_entry_le_of_bounds (by linarith) hAs hA a c
+    have hent : ∀ a c, |(Q * A * Qᵀ - flattenedCoefficient Q i ψ (fun _ => A) y) a c| ≤ δ :=
+      fun a c => by
+      have := abs_flattenedCoefficient_sub_le_of_chartBall hch hH0 hD hAe hr' hy a c
+      rw [Matrix.sub_apply, abs_sub_comm]
+      exact this.trans hδ4
+    have hAbs : (Q * A * Qᵀ)ᵀ = Q * A * Qᵀ := by
+      simp only [Matrix.transpose_mul, Matrix.transpose_transpose, hAs, Matrix.mul_assoc]
+    have hsym : (Q * A * Qᵀ - flattenedCoefficient Q i ψ (fun _ => A) y)ᵀ =
+        Q * A * Qᵀ - flattenedCoefficient Q i ψ (fun _ => A) y := by
+      rw [Matrix.transpose_sub, hbs, hAbs]
+    exact euclideanNorm_mulVec_le_of_abs_dot_le hsym (by positivity)
+      (abs_dot_mulVec_le_of_abs_entry_le hδ0 hent) ξ
+
+theorem homogenizedMatrixBounds_conj (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) {A : Mat d}
+    {Λ : ℝ} (hAs : Aᵀ = A) (hA : HomogenizedMatrixBounds A Λ) :
+    (Q * A * Qᵀ)ᵀ = Q * A * Qᵀ ∧ HomogenizedMatrixBounds (Q * A * Qᵀ) Λ := by
+  refine ⟨by simp only [Matrix.transpose_mul, Matrix.transpose_transpose, hAs, Matrix.mul_assoc],
+    fun ξ => ?_⟩
+  obtain ⟨e1, e2⟩ := dot_mul_mul_transpose_mulVec hch.2.1 A ξ
+  rw [e1, ← e2]; exact hA _
+
+/-- **The two Dirichlet problems (3.128), (3.130) on `E_{R/8}`**, from `flat_comparison`, and
+the zero trace of `w̃` on the flat part (from `w̃ − ũ + g̃ ∈ H¹₀(E_{R/8})` and `ũ = g̃` there). -/
+theorem step3_solution {Λ : ℝ} (hΛ : 1 ≤ Λ) (hUo : IsOpen U) (h0 : (0 : Vec d) ∈ frontier U)
+    (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hD : fderiv ℝ ψ 0 = 0)
+    {A : Mat d} (hAs : Aᵀ = A) (hA : HomogenizedMatrixBounds A Λ) {R δ : ℝ} (hR : 0 < R)
+    (hRρ : 2 * R ≤ ρ) (hHR : H * R ^ (γ : ℝ) ≤ 1) (hδ0 : 0 ≤ δ)
+    (hδ4 : 2 * d ^ 2 * Λ * (1 + d * (H * (R / 4) ^ (γ : ℝ))) * (d * (H * (R / 4) ^ (γ : ℝ))) ≤ δ)
+    (hdδ : (d : ℝ) * δ ≤ 1 / 2) {g : Vec d → ℝ} (hg : ContDiff ℝ 1 g) {S : ℝ}
+    (hgS : ∀ x ∈ ball (0 : Vec d) (R / 4) ∩ U, euclideanNorm (gradient g x) ≤ S)
+    {u : Vec d → ℝ} {G : Vec d → Vec d} (hu : H1 (ball 0 R ∩ U) u G)
+    (hdiv : HasWeakDivergence (ball 0 R ∩ U) (fun x => A.mulVec (G x)) (fun _ => 0))
+    (hbc : VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x)
+      (fun x => G x - gradient g x)) :
+    ∃ (w : Vec d → ℝ) (Gw : Vec d → Vec d),
+      H1 (ball 0 (R / 8) ∩ {y | 0 < y i}) w Gw ∧
+      HasWeakDivergence (ball 0 (R / 8) ∩ {y | 0 < y i}) (fun y => (Q * A * Qᵀ).mulVec (Gw y))
+        (fun _ => 0) ∧
+      VanishesOnFrontierWithin (ball 0 (R / 8)) {y | 0 < y i} w Gw ∧
+      H01 (ball 0 (R / 8) ∩ {y | 0 < y i})
+        (fun y => w y - u (chartUnflatten Q i ψ y) + g (chartUnflatten Q i ψ y))
+        (fun y => Gw y - (chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ G (chartUnflatten Q i ψ y) +
+          (chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ gradient g (chartUnflatten Q i ψ y)) ∧
+      (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+          euclideanSq (Gw y - (chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ G (chartUnflatten Q i ψ y))) ≤
+        4 * (d * δ) ^ 2 * (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+          euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ G (chartUnflatten Q i ψ y))) +
+        (4 * (d * δ) ^ 2 + 2) * (2 * (1 + (Λ + 1 / 2) ^ 2 / (1 / 2) ^ 2)) *
+          (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i},
+            euclideanSq ((chartUnflattenJacobian Q i ψ y)ᵀ *ᵥ gradient g (chartUnflatten Q i ψ y))) := by
+  have hR4ρ : R / 4 ≤ ρ := by linarith
+  have hrpow : ∀ s : ℝ, 0 ≤ s → s ≤ R → H * s ^ (γ : ℝ) ≤ 1 := fun s hs hsR =>
+    le_trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hs hsR γ.2) hH0) hHR
+  have hEO : ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i} ⊆
+      chartUnflatten Q i ψ ⁻¹' ball (0 : Vec d) (R / 4) ∩ {y | 0 < y i} := by
+    have := hch.halfBall_subset_preimage hH0 hUo h0 hD (s := R / 4) (by positivity) hR4ρ
+      (hrpow _ (by positivity) (by linarith))
+    rwa [show R / 4 / 2 = R / 8 by ring] at this
+  have hEΨ : ∀ y ∈ ball (0 : Vec d) (R / 8) ∩ {y | 0 < y i},
+      chartUnflatten Q i ψ y ∈ ball (0 : Vec d) (R / 4) := fun y hy => (hEO hy).1
+  have hB4B1 : ball (0 : Vec d) (R / 4) ∩ U ⊆ ball 0 R ∩ U :=
+    inter_subset_inter_left _ (ball_zero_subset_ball_zero (by linarith))
+  have hu4 := hu.mono hB4B1
+  have huE := (hch.H1_comp_chartUnflatten hH0 hD hUo hR4ρ hu4).mono hEO
+  have hdivE := ((hch.flattened_equation hUo hR4ρ (A := fun _ => A) hu4.2.2
+    (hdiv.mono' hB4B1)).2).mono' hEO
+  have hg4 : H1 (ball (0 : Vec d) (R / 4) ∩ U) g (gradient g) :=
+    Lemma332.h1_of_contDiff ((isOpen_ball_vitali 0 _).inter hUo)
+      ((isBounded_ball 0 _).subset inter_subset_left) hg hgS
+  have hgE := (hch.H1_comp_chartUnflatten hH0 hD hUo hR4ρ hg4).mono hEO
+  have hcb := fun y hy => coefficient_bounds hch hH0 hD hΛ hAs hA hR4ρ hδ0 hδ4 hdδ (hEΨ y hy)
+  obtain ⟨hAbs, hAbB⟩ := homogenizedMatrixBounds_conj hch hAs hA
+  obtain ⟨w, Gw, hw, hwdiv, hz, hen⟩ := flat_comparison (isOpen_halfBall i (R / 8))
+    ((isBounded_ball (0 : Vec d) (R / 8)).subset inter_subset_left) (lam := 1 / 2)
+    (Λb := Λ + 1 / 2) (by norm_num) (by linarith)
+    (fun a c => (measurable_flattenedCoefficient Q i ψ A a c).aestronglyMeasurable)
+    (fun y hy => (hcb y hy).1) (fun y hy => (hcb y hy).2.1) (fun y hy => (hcb y hy).2.2.1)
+    hΛ hAbs hAbB (δ := d * δ) (by positivity) (fun y hy => (hcb y hy).2.2.2) huE hdivE hgE
+  refine ⟨w, Gw, hw, hwdiv, ?_, hz, hen⟩
+  have hv1 := vanishes_of_H01 i hz
+  have hv2 := hch.vanishes_comp hH0 hUo h0 hD (R := R) (s := R / 8) (by positivity)
+    (by linarith) (by linarith) (hrpow _ (by positivity) (by linarith)) hbc
+  have hv := vanishes_add hv1 hv2
+  convert hv using 1
+  · funext y; ring
+  · funext y; rw [Matrix.mulVec_sub]; abel
+
+end Chart
+
 end Lemma329
 
 end QSH
