@@ -9,6 +9,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
 import QuantitativeStochasticHomogenization.Ch04.Sec04LocalizationEstimates
 import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianSublinearity
 import QuantitativeStochasticHomogenization.Ch04.Sec05.GaussianMasses
+import QuantitativeStochasticHomogenization.Ch03.Sec03.KernelSmoothing
 
 /-!
 # Lemma 4.21 by the printed route: Step 2
@@ -919,5 +920,98 @@ theorem ofReal_localizationObjective_eq {T S σ θ : ℝ} (hS : 0 < S) (hθ : 0 
     (M ^ 2) (Eventually.of_forall fun y => ?_))
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs]
   exact pow_le_pow_left₀ (abs_nonneg _) (abs_heatSmooth_sq_le_421 hh y) 2
+
+/-- `Φ_{y,r} h` is integrable for `h` integrable (`Φ_{y,r} ≤ Φ_r(0)`). -/
+private theorem integrable_heatKernel_mul_of_integrable_421 {μ : Measure (Vec d)} {h : Vec d → ℝ}
+    (hh : Integrable h μ) (y : Vec d) (r : ℝ) : Integrable (fun x => heatKernel y r x * h x) μ := by
+  refine (hh.abs.const_mul (heatKernelPeak d r)).mono'
+    ((((continuous_euclideanHeatKernel (r ^ 2)).comp
+      (continuous_id.sub continuous_const)).aestronglyMeasurable).mul hh.aestronglyMeasurable)
+    (Eventually.of_forall fun x => ?_)
+  show |heatKernel y r x * h x| ≤ heatKernelPeak d r * |h x|
+  rw [abs_mul, abs_of_nonneg (heatKernel_nonneg _ _ _)]
+  refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+  rw [heatKernel_eq]
+  have hp : 0 ≤ heatKernelPeak d r := by
+    unfold heatKernelPeak; exact Real.rpow_nonneg (by positivity) _
+  have he : Real.exp (-(euclideanSq (x - y)) / (4 * r ^ 2)) ≤ 1 := by
+    rw [Real.exp_le_one_iff, neg_div]
+    exact neg_nonpos.mpr (div_nonneg (euclideanSq_nonneg_421 _) (by positivity))
+  exact mul_le_of_le_one_right hp he
+
+/-- Minkowski's inequality for normalized `L²` averages. -/
+private theorem sqrt_setAverage_sub_sq_le_421 {B : Set (Vec d)} (hv : 0 < volume.real B)
+    {a b : Vec d → ℝ} (hma : MemLp a 2 (volume.restrict B)) (hmb : MemLp b 2 (volume.restrict B)) :
+    Real.sqrt (⨍ y in B, (a y - b y) ^ 2) ≤
+      Real.sqrt (⨍ y in B, a y ^ 2) + Real.sqrt (⨍ y in B, b y ^ 2) := by
+  have hA : 0 ≤ ∫ y in B, a y ^ 2 := integral_nonneg fun _ => sq_nonneg _
+  have hB : 0 ≤ ∫ y in B, b y ^ 2 := integral_nonneg fun _ => sq_nonneg _
+  have hP := abs_integral_mul_le_sqrt_mul_sqrt hma hmb
+  have i1 : Integrable (fun y => a y ^ 2 - 2 * (a y * b y)) (volume.restrict B) :=
+    hma.integrable_sq.sub ((hma.integrable_mul hmb).const_mul 2)
+  have hexp : ∫ y in B, (a y - b y) ^ 2 =
+      (∫ y in B, a y ^ 2) - 2 * (∫ y in B, a y * b y) + ∫ y in B, b y ^ 2 := by
+    calc ∫ y in B, (a y - b y) ^ 2 = ∫ y in B, (a y ^ 2 - 2 * (a y * b y) + b y ^ 2) :=
+          integral_congr_ae (ae_of_all _ fun y => by ring)
+      _ = (∫ y in B, (a y ^ 2 - 2 * (a y * b y))) + ∫ y in B, b y ^ 2 :=
+          integral_add i1 hmb.integrable_sq
+      _ = _ := by
+          rw [integral_sub (f := fun y => a y ^ 2) (g := fun y => 2 * (a y * b y))
+            hma.integrable_sq ((hma.integrable_mul hmb).const_mul 2), integral_const_mul]
+  simp only [setAverage_eq, smul_eq_mul]
+  rw [Real.sqrt_mul (inv_nonneg.2 hv.le), Real.sqrt_mul (inv_nonneg.2 hv.le),
+    Real.sqrt_mul (inv_nonneg.2 hv.le), ← mul_add]
+  refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
+  rw [hexp]
+  have hsA := Real.sq_sqrt hA
+  have hsB := Real.sq_sqrt hB
+  have hn1 := Real.sqrt_nonneg (∫ y in B, a y ^ 2)
+  have hn2 := Real.sqrt_nonneg (∫ y in B, b y ^ 2)
+  have hle : (∫ y in B, a y ^ 2) - 2 * (∫ y in B, a y * b y) + ∫ y in B, b y ^ 2 ≤
+      (Real.sqrt (∫ y in B, a y ^ 2) + Real.sqrt (∫ y in B, b y ^ 2)) ^ 2 := by
+    have h1 := (abs_le.mp hP).1
+    nlinarith
+  exact (Real.sqrt_le_sqrt hle).trans_eq (Real.sqrt_sq (by positivity))
+
+/-- **The triangle inequality for `I^{1/2}`** (used for (4.94) from (4.95) and (4.97)):
+`I[f - g]^{1/2} ≤ I[f]^{1/2} + I[g]^{1/2}` for `f, g` integrable on `B_T`. -/
+theorem sqrt_localizationObjective_sub_le {T S σ θ : ℝ} (hS : 0 < S) (hθ : 0 < θ)
+    {f g : Vec d → ℝ} (hf : IntegrableOn f (ball 0 T)) (hg : IntegrableOn g (ball 0 T)) :
+    Real.sqrt (localizationObjective 0 T S σ θ fun x => f x - g x) ≤
+      Real.sqrt (localizationObjective 0 T S σ θ f) +
+        Real.sqrt (localizationObjective 0 T S σ θ g) := by
+  have hB0 : volume (ball (0 : Vec d) (S / θ)) ≠ 0 := volume_ball_ne_zero' 0 (by positivity)
+  have hBt : volume (ball (0 : Vec d) (S / θ)) ≠ ⊤ := volume_ball_ne_top' 0 _
+  have hfin : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) (S / θ))) :=
+    isFiniteMeasure_restrict.mpr hBt
+  have hv : 0 < volume.real (ball (0 : Vec d) (S / θ)) := ENNReal.toReal_pos hB0 hBt
+  have hL : ∀ (h : Vec d → ℝ), IntegrableOn h (ball 0 T) →
+      MemLp (fun y => ∫ x in ball 0 T, heatKernel y (σ * S) x * h x) 2
+        (volume.restrict (ball 0 (S / θ))) := by
+    intro h hh
+    have hhi : Integrable ((ball (0 : Vec d) T).indicator h) :=
+      (integrable_indicator_iff (measurableSet_ball 0 T)).2 hh
+    have heq : (fun y => ∫ x in ball 0 T, heatKernel y (σ * S) x * h x) =
+        heatSmooth ((σ * S) ^ 2) ((ball 0 T).indicator h) := funext fun y => by
+      rw [← integral_heatKernel_mul_eq_heatSmooth, ← integral_indicator (measurableSet_ball 0 T)]
+      congr 1
+      funext x
+      by_cases hx : x ∈ ball (0 : Vec d) T <;> simp [hx]
+    rw [heq]
+    exact MemLp.of_bound
+      (stronglyMeasurable_heatSmooth_ae_421 hhi.aestronglyMeasurable).aestronglyMeasurable
+      _ (Eventually.of_forall fun y => (Real.norm_eq_abs _).le.trans
+        (abs_heatSmooth_sq_le_421 hhi y))
+  have hab : ∀ y, (∫ x in ball 0 T, heatKernel y (σ * S) x * (f x - g x)) =
+      (∫ x in ball 0 T, heatKernel y (σ * S) x * f x) -
+        ∫ x in ball 0 T, heatKernel y (σ * S) x * g x := fun y => by
+    simp only [mul_sub]
+    exact integral_sub (integrable_heatKernel_mul_of_integrable_421 hf y _)
+      (integrable_heatKernel_mul_of_integrable_421 hg y _)
+  unfold localizationObjective
+  simp_rw [hab]
+  exact sqrt_setAverage_sub_sq_le_421
+    (a := fun y => ∫ x in ball 0 T, heatKernel y (σ * S) x * f x)
+    (b := fun y => ∫ x in ball 0 T, heatKernel y (σ * S) x * g x) hv (hL f hf) (hL g hg)
 
 end QSH
