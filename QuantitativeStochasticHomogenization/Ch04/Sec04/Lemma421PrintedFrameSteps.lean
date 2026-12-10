@@ -1845,4 +1845,74 @@ theorem HarmonicA1.exists_normalization {Λ : ℝ} {a : CoefficientField d Λ} (
     simp only [add_zero]
     rw [setAverage_eq, smul_eq_mul, integral_undef hI, mul_zero]
 
+/-! ## One printed column on the good event -/
+
+/-- **Steps 3-5 for one printed column on the good event**: if the objective of (4.94) at
+`w_j − (v_j + c)` is at most `B₀` (Step 2), then (4.99) with the absorption of Step 3 (at the exponent
+`m`) bounds `Z = ‖w_j − (v_j + c)‖_{L̲²(B_S)}` by
+`Z_b = ((2C(1 + C₂₀) + 1)|B₁|⁻¹ (B₀² + (K₀ C_III C₀)² (S/T)^{2m} S²))^{1/2}`, and Steps 4-5
+(`HarmonicA1.column_bound`) give `u_j ∈ A₁` with `‖√Φ_r ∇w_j − √Φ_r ∇u_j‖` bounded by the
+right side of (4.102) at `Z_b`. -/
+theorem printed_column_on_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ θ : ℝ} (hσ : 0 < σ)
+    (hθ : 0 < θ) (hθ1 : θ ≤ 1) {m : ℕ} (hm : 1 ≤ m) :
+    ∃ C cₑ K₁ K₀ G₁ G₂ : ℝ, 0 < C ∧ 0 < cₑ ∧ 0 ≤ K₁ ∧ 0 < K₀ ∧ 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
+    ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
+      J1Structure H a → ∀ {D : Mat d} {μ C₁ R₀ : ℝ},
+      SublinearCorrectorFamily a D μ C₁ R₀ → 0 < μ →
+      ∀ (Am : Mat d) (CIm δm CIIIm C20m σ₀m Xm : ℝ) (A1 : Mat d) (CI δ CIII C20 σ₀ θ1 X : ℝ)
+      (r S T C₀ C₀' c B₀ : ℝ) (j : Fin d) (v : HarmonicA1 a) (w : LocalHarmonic a 0 T)
+      (hr : 0 < r),
+      Step3Event a m Am CIm δm CIIIm C20m σ₀m θ Xm → 0 ≤ CIm → 0 < δm → 0 ≤ CIIIm →
+      0 ≤ C20m → σ ≤ σ₀m → Xm ≤ S →
+      C * (1 + C20m) * K₁ * (1 + CIm) ^ 2 * Real.exp (-(T / S) ^ 2 / (2 * cₑ)) ≤
+        volume.real (ball (0 : Vec d) 1) / 2 →
+      Step3Event a 1 A1 CI δ CIII C20 σ₀ θ1 X → 0 ≤ CIII → X ≤ r → R₀ ≤ r →
+      2 * r ≤ S → S ≤ T → 0 ≤ C₀ → 0 ≤ C₀' → 0 ≤ C₁ →
+      (d : ℝ) * 2 ^ (d + 1) * (C₁ * S ^ (-μ)) ≤ 1 / 2 → 0 ≤ B₀ →
+      IsCoordinateMinimizer S σ θ C₀ j w →
+      vectorRms volume (ball 0 T) v.grad ≤ C₀' →
+      Real.sqrt (localizationObjective 0 T S σ θ
+        (fun x => w.potential x - (v.potential x + c))) ≤ B₀ →
+      ∃ u : HarmonicA1 a,
+        ‖heatTuple hr.ne' w.toPair.2 - heatTuple hr.ne' (u.ballGrad 0 T)‖ ≤
+          Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * (volume.real (ball (0 : Vec d) 1) *
+            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ * Real.sqrt ((2 * C * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1) *
+                  (B₀ ^ 2 + (K₀ * CIIIm * C₀) ^ 2 * (S / T) ^ (2 * m) * S ^ 2)))) ^ 2 +
+              G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d *
+                (C₀ + C₀' + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) *
+                  (d * 2 ^ (d + 2) * ((CIII + 1) * Real.sqrt ((2 * C * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1) *
+                  (B₀ ^ 2 + (K₀ * CIIIm * C₀) ^ 2 * (S / T) ^ (2 * m) * S ^ 2))) / S *
+                    (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) := by
+  obtain ⟨C, c', K₁, K₀, hC, hc, hK₁, hK₀, h499⟩ := estimate_4_99_absorbed (Λ := Λ) hd hσ hθ hθ1 hm
+  obtain ⟨G₁, G₂, hG1, hG2, hcol⟩ := HarmonicA1.column_bound (d := d) hΛ (by omega)
+  refine ⟨C, c', K₁, K₀, G₁, G₂, hC, hc, hK₁, hK₀, hG1, hG2, fun H a hJ D μ C₁ R₀ F hμ Am CIm δm
+    CIIIm C20m σ₀m Xm A1 CI δ CIII C20 σ₀ θ1 X r S T C₀ C₀' c B₀ j v w hr hEm hCIm hδm hCIIIm hC20m
+    hσm hXmS hexp hE hCIII hXr hRr h2rS hST hC₀ hC₀' hC₁ hsmall hB₀ hmin hvT hobj => ?_⟩
+  have hS : 0 < S := by linarith
+  have hT : 0 < T := hS.trans_le hST
+  have e1 : (fun x => w.potential x - (v.potential x - -c)) =
+      fun x => w.potential x - (v.potential x + c) := funext fun x => by ring
+  -- integrability on `B_T`
+  have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) T)) :=
+    isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 T)
+  have hint : IntegrableOn (fun x => w.potential x - (v.potential x + c)) (ball 0 T) :=
+    (w.square_integrable.sub ((memLp_ball_of_mem_solutionGrowthSpace
+      v.potential_mem_solutionGrowthSpace 0 T).add (memLp_const c))).integrable one_le_two
+  obtain ⟨-, hav⟩ := localizationObjective_le_sq_of_sqrt_le hS hθ hint hobj
+  rw [← e1] at hav
+  have hZ2 := h499 a Am CIm δm CIIIm C20m σ₀m Xm S T C₀ (B₀ ^ 2) (-c) hEm hCIm hδm hCIIIm hC20m
+    hσm hS hXmS hST (sq_nonneg _) hexp w v hmin.1 hav
+  have hZ := Real.le_sqrt_of_sq_le hZ2
+  obtain ⟨u, hu⟩ := hcol H a hJ F hμ A1 CI δ CIII C20 σ₀ θ1 X r S T C₀ C₀' (-c) v w hr hE hCIII
+    hXr hRr h2rS hST hC₀ hC₀' hC₁ hsmall hmin.1 hvT
+  refine ⟨u, hu.trans ?_⟩
+  have hK0 : 0 ≤ constant4101 d Λ CIII := by unfold constant4101; positivity
+  have hZ0 : 0 ≤ scalarRms volume (ball 0 S) (fun x => w.potential x - (v.potential x - -c)) :=
+    scalarRms_nonneg _ _
+  have h2T1 : 0 ≤ (2 * T) ^ (1 - μ) := Real.rpow_nonneg (by linarith) _
+  generalize constant4101 d Λ CIII = K at hK0 ⊢
+  generalize scalarRms volume (ball 0 S) (fun x => w.potential x - (v.potential x - -c)) = Z
+    at hZ hZ0 ⊢
+  gcongr
+
 end QSH
