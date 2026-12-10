@@ -7,6 +7,8 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianL2
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
 import QuantitativeStochasticHomogenization.Ch04.Sec04LocalizationEstimates
+import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianSublinearity
+import QuantitativeStochasticHomogenization.Ch04.Sec05.GaussianMasses
 
 /-!
 # Lemma 4.21 by the printed route: Step 2
@@ -634,5 +636,229 @@ theorem vectorRms_le_of_ae_eq_correctedField {Λ : ℝ} {P : Measure (Coefficien
   calc Real.sqrt (⨍ x in B, euclideanSq (u x))
       ≤ Real.sqrt (euclideanSq ξ * (2 * d * (1 + C₃ ^ 2))) := Real.sqrt_le_sqrt hav
     _ = _ := by rw [Real.sqrt_mul (euclideanSq_nonneg_421 _)]; rfl
+
+/-! ## The tail of (4.97): growth of `v_j - ℓ_{e_j} + c` -/
+
+/-- `(∫ Φ h)² ≤ ∫ Φ h²` for a probability kernel `Φ ≥ 0` (variance). -/
+private theorem sq_integral_heatKernel_mul_le_421 {y : Vec d} {r : ℝ} (hr : 0 < r) {h : Vec d → ℝ}
+    (h1 : Integrable fun x => heatKernel y r x * h x)
+    (h2 : Integrable fun x => heatKernel y r x * h x ^ 2) :
+    (∫ x, heatKernel y r x * h x) ^ 2 ≤ ∫ x, heatKernel y r x * h x ^ 2 := by
+  set c := ∫ x, heatKernel y r x * h x with hc
+  have hK := (integrable_heatKernel y hr)
+  have hnn : 0 ≤ ∫ x, heatKernel y r x * (h x - c) ^ 2 :=
+    integral_nonneg fun x => mul_nonneg (heatKernel_nonneg _ _ _) (sq_nonneg _)
+  have hexp : ∫ x, heatKernel y r x * (h x - c) ^ 2 =
+      (∫ x, heatKernel y r x * h x ^ 2) - 2 * c * c + c ^ 2 * 1 := by
+    have e : (fun x => heatKernel y r x * (h x - c) ^ 2) =
+        fun x => heatKernel y r x * h x ^ 2 - (2 * c) * (heatKernel y r x * h x) +
+          c ^ 2 * heatKernel y r x := funext fun x => by ring
+    have i1 : Integrable fun x => heatKernel y r x * h x ^ 2 - 2 * c * (heatKernel y r x * h x) :=
+      h2.sub (h1.const_mul _)
+    rw [e, integral_add i1 (hK.const_mul _), integral_sub h2 (h1.const_mul _),
+      integral_const_mul, integral_const_mul, integral_heatKernel y hr]
+  rw [hexp] at hnn
+  have hcc := sq c
+  linarith
+
+/-- **The tail growth of Step 2** (p. 159, "by (4.27)"): if `F` has the heat calculus with a
+gradient `G` in `L²` of balls, `⨍_{B_ρ} |G|² ≤ K²` for every `ρ ≥ S` and `F` is normalized by
+(4.96), then `∫_{B_{tS}} F² ≤ C K² (tS)^{d+2}` for every `t ≥ 1`. The proof: the Poincaré
+inequality on `B_ρ`, the dyadic telescoping of the means (`integral_sq_sub_mean_le_of_osc`) from
+`B_S`, and the normalization (4.96) with Jensen's inequality and the comparison
+`Φ_{y,σS} ≤ C Φ_{0,S}` on `B_{S/θ}` to bound the mean `(F)_{B_S}` by `C K S`. -/
+theorem tail_growth_4_97 {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1) (hθ : 0 < θ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ S : ℝ, 0 < S → ∀ (F : Vec d → ℝ) (G : Vec d → Vec d) (K : ℝ),
+      0 ≤ K → HeatCalculusData F G →
+      (∀ R : ℝ, 0 < R → MemLp G 2 (volume.restrict (ball 0 R))) →
+      (⨍ x in ball 0 (S / θ), heatSmooth ((σ * S) ^ 2) F x = 0) →
+      (∀ ρ : ℝ, S ≤ ρ → ⨍ x in ball 0 ρ, euclideanSq (G x) ≤ K ^ 2) →
+      ∀ t : ℝ, 1 ≤ t → ∫⁻ x in ball 0 (t * S), ENNReal.ofReal (F x ^ 2) ≤
+        ENNReal.ofReal (C * K ^ 2 * (t * S) ^ (d + 2)) := by
+  set KP : ℝ := 2 ^ d * 2 with hKP
+  set ω : ℝ := (volume (_root_.Homogenization.HighContrast.euclideanBall d 1)).toReal with hω
+  have hω0 : 0 ≤ ω := ENNReal.toReal_nonneg
+  set D : ℝ := dyadicOscConst d * KP ^ 2 * ω with hD
+  have hD0 : 0 ≤ D := by have := (dyadicOscConst_pos d).le; positivity
+  set C₁ : ℝ := (2 : ℝ) ^ ((d : ℝ) / 2) * Real.exp (1 / (4 * σ ^ 2 * θ ^ 2)) *
+    (1 / (2 * σ ^ 2)) ^ ((d : ℝ) / 2) with hC₁
+  have hC₁0 : 0 < C₁ := by positivity
+  set gG : ℝ := gaussianGrowthConst d 2 with hgG
+  have hgG0 : 0 ≤ gG := gaussianGrowthConst_nonneg d 2
+  set V₁ : ℝ := volume.real (ball (0 : Vec d) 1) with hV₁
+  have hV₁0 : 0 ≤ V₁ := measureReal_nonneg
+  set C : ℝ := 2 * D + 2 * (C₁ * gG * D) * V₁ + 1 with hCdef
+  have hC : 0 < C := by positivity
+  refine ⟨C, hC, ?_⟩
+  intro S hS F G K hK H hG hmean hgrad t ht
+  have hσS : 0 < σ * S := mul_pos hσ hS
+  -- the oscillation on `B_ρ`, `ρ ≥ S`
+  have hosc : ∀ ρ : ℝ, S ≤ ρ →
+      ⨍ x in ball 0 ρ, (F x - ⨍ y in ball 0 ρ, F y) ^ 2 ≤ (KP ^ 2 * K ^ 2) * ρ ^ 2 := by
+    intro ρ hρ
+    have hρ0 : 0 < ρ := lt_of_lt_of_le hS hρ
+    have hP := ballPoincare_sqrt_integral (0 : Vec d) hρ0 (H.memLp_ball ρ hρ0) (hG ρ hρ0)
+      (hasWeakGradient_mono (subset_univ _) H.weak_gradient)
+    simp only [sq_abs] at hP
+    have hA : 0 ≤ ∫ x in ball 0 ρ, (F x - ⨍ y in ball 0 ρ, F y) ^ 2 :=
+      setIntegral_nonneg (measurableSet_ball 0 ρ) fun _ _ => sq_nonneg _
+    have hB : 0 ≤ ∫ x in ball 0 ρ, euclideanSq (G x) :=
+      setIntegral_nonneg (measurableSet_ball 0 ρ) fun _ _ => euclideanSq_nonneg_421 _
+    have hsq : ∫ x in ball 0 ρ, (F x - ⨍ y in ball 0 ρ, F y) ^ 2 ≤
+        (KP * ρ) ^ 2 * ∫ x in ball 0 ρ, euclideanSq (G x) := by
+      calc _ = Real.sqrt (∫ x in ball 0 ρ, (F x - ⨍ y in ball 0 ρ, F y) ^ 2) ^ 2 :=
+            (Real.sq_sqrt hA).symm
+        _ ≤ (KP * ρ * Real.sqrt (∫ x in ball 0 ρ, euclideanSq (G x))) ^ 2 :=
+            pow_le_pow_left₀ (Real.sqrt_nonneg _) hP 2
+        _ = _ := by rw [mul_pow, Real.sq_sqrt hB]
+    rw [setAverage_eq, smul_eq_mul]
+    have hav := hgrad ρ hρ
+    rw [setAverage_eq, smul_eq_mul] at hav
+    calc (volume.real (ball (0 : Vec d) ρ))⁻¹ *
+          ∫ x in ball 0 ρ, (F x - ⨍ y in ball 0 ρ, F y) ^ 2
+        ≤ (volume.real (ball (0 : Vec d) ρ))⁻¹ *
+            ((KP * ρ) ^ 2 * ∫ x in ball 0 ρ, euclideanSq (G x)) :=
+          mul_le_mul_of_nonneg_left hsq (inv_nonneg.2 measureReal_nonneg)
+      _ = (KP * ρ) ^ 2 * ((volume.real (ball (0 : Vec d) ρ))⁻¹ *
+            ∫ x in ball 0 ρ, euclideanSq (G x)) := by ring
+      _ ≤ (KP * ρ) ^ 2 * K ^ 2 := mul_le_mul_of_nonneg_left hav (by positivity)
+      _ = _ := by ring
+  -- telescoping from `B_S`
+  set m : ℝ := ⨍ y in ball 0 S, F y with hm
+  have htel : ∀ R : ℝ, S ≤ R → IntegrableOn (fun x => (F x - m) ^ 2) (ball 0 R) ∧
+      ∫ x in ball 0 R, (F x - m) ^ 2 ≤ (D * K ^ 2) * R ^ (d + 2) := by
+    intro R hR
+    have hR0 : 0 < R := lt_of_lt_of_le hS hR
+    refine ⟨((H.memLp_ball R hR0).sub (memLp_const m)).integrable_sq, ?_⟩
+    have h := integral_sq_sub_mean_le_of_osc H.memLp_ball hS (by positivity) hosc hR
+    calc _ ≤ _ := h
+      _ = _ := by rw [hD]; ring
+  -- the mean `m`
+  have hFm : ∀ y : Vec d, ∫ x, heatKernel y (σ * S) x * (F x - m) =
+      heatSmooth ((σ * S) ^ 2) F y - m := fun y => by
+    have e : (fun x => heatKernel y (σ * S) x * (F x - m)) =
+        fun x => heatKernel y (σ * S) x * F x - m * heatKernel y (σ * S) x :=
+      funext fun x => by ring
+    rw [e, integral_sub (H.integrable_heatKernel_mul y hσS)
+      ((integrable_heatKernel y hσS).const_mul m), integral_const_mul,
+      integral_heatKernel y hσS, mul_one, integral_heatKernel_mul_eq_heatSmooth]
+  have hgrowth := fun y (hy : euclideanNorm y ≤ Real.sqrt (S ^ 2)) =>
+    integral_heatKernel_mul_sq_le_of_growth 2 (f := fun x => F x - m)
+      (H.aestronglyMeasurable.sub aestronglyMeasurable_const) (by positivity) hS htel le_rfl hy
+  obtain ⟨hgi, hgb⟩ := hgrowth 0 (by
+    rw [Real.sqrt_sq hS.le,
+      show euclideanNorm (0 : Vec d) = 0 by simp [euclideanNorm, euclideanSq, dot]]
+    exact hS.le)
+  set Q : ℝ := C₁ * (gG * (D * K ^ 2) * Real.sqrt (S ^ 2) ^ 2) with hQ
+  have hQ0 : 0 ≤ Q := by positivity
+  have hpt : ∀ y ∈ ball (0 : Vec d) (S / θ), (heatSmooth ((σ * S) ^ 2) F y - m) ^ 2 ≤ Q := by
+    intro y hy
+    have hcomp := heatKernel_le_mul_heatKernel_zero (d := d) hσ hσ2 hθ hS hy
+    have hgi0 : Integrable fun x => heatKernel 0 S x * (F x - m) ^ 2 := by
+      refine hgi.congr (Eventually.of_forall fun x => ?_)
+      simp only [heatKernel]
+    have h2 : Integrable fun x => heatKernel y (σ * S) x * (F x - m) ^ 2 := by
+      refine (hgi0.const_mul C₁).mono' ((heatKernel_aestronglyMeasurable y (σ * S)).mul
+        ((H.aestronglyMeasurable.sub aestronglyMeasurable_const).pow 2))
+        (Eventually.of_forall fun x => ?_)
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (heatKernel_nonneg _ _ _) (sq_nonneg _)),
+        ← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (hcomp x) (sq_nonneg _)
+    have h1 : Integrable fun x => heatKernel y (σ * S) x * (F x - m) :=
+      ((H.integrable_heatKernel_mul y hσS).sub ((integrable_heatKernel y hσS).const_mul m)).congr
+        (Eventually.of_forall fun x => by simp only [Pi.sub_apply]; ring)
+    rw [← hFm y]
+    refine (sq_integral_heatKernel_mul_le_421 hσS h1 h2).trans ?_
+    calc ∫ x, heatKernel y (σ * S) x * (F x - m) ^ 2
+        ≤ ∫ x, C₁ * (heatKernel 0 S x * (F x - m) ^ 2) :=
+          integral_mono h2 (hgi0.const_mul C₁) fun x => by
+            rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right (hcomp x) (sq_nonneg _)
+      _ = C₁ * ∫ x, heatKernel 0 S x * (F x - m) ^ 2 := integral_const_mul _ _
+      _ ≤ Q := by
+          rw [hQ]
+          refine mul_le_mul_of_nonneg_left ?_ hC₁0.le
+          refine le_of_eq_of_le ?_ hgb
+          refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+          simp only [heatKernel]
+  -- `m² ≤ Q`: `m = -⨍_{B_{S/θ}} (Φ_{σS} ∗ F - m)`
+  have hm2 : m ^ 2 ≤ Q := by
+    set B : Set (Vec d) := ball 0 (S / θ) with hBdef
+    have hB0 : volume B ≠ 0 := volume_ball_ne_zero' 0 (by positivity)
+    have hBt : volume B ≠ ⊤ := volume_ball_ne_top' 0 _
+    have hfin : IsFiniteMeasure (volume.restrict B) := isFiniteMeasure_restrict.mpr hBt
+    have hv : volume.real B ≠ 0 := (ENNReal.toReal_pos hB0 hBt).ne'
+    have hc : Continuous (heatSmooth ((σ * S) ^ 2) F) :=
+      (H.differentiable_heatSmooth (by positivity)).continuous
+    have hi : IntegrableOn (heatSmooth ((σ * S) ^ 2) F) B :=
+      memLp_one_iff_integrable.mp (memLp_ball_of_continuous_421 hc 0 _)
+    have hmeq : m = -⨍ y in B, (heatSmooth ((σ * S) ^ 2) F y - m) := by
+      rw [setAverage_eq, integral_sub hi (integrable_const m), setIntegral_const, smul_eq_mul,
+        smul_eq_mul, mul_sub, ← smul_eq_mul (volume.real B)⁻¹, ← setAverage_eq, hmean]
+      field_simp [hv]
+      ring
+    have hab : |⨍ y in B, (heatSmooth ((σ * S) ^ 2) F y - m)| ≤ Real.sqrt Q := by
+      have hb : ∀ y ∈ B, |heatSmooth ((σ * S) ^ 2) F y - m| ≤ Real.sqrt Q := fun y hy =>
+        Real.abs_le_sqrt (hpt y hy)
+      rw [setAverage_eq, smul_eq_mul, abs_mul, abs_of_nonneg (inv_nonneg.2 measureReal_nonneg)]
+      calc (volume.real B)⁻¹ * |∫ y in B, (heatSmooth ((σ * S) ^ 2) F y - m)|
+          ≤ (volume.real B)⁻¹ * (Real.sqrt Q * volume.real B) := by
+            refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 measureReal_nonneg)
+            have := norm_setIntegral_le_of_norm_le_const (by simpa using hBt.lt_top)
+              (fun y hy => (Real.norm_eq_abs _).le.trans (hb y hy))
+            simpa [Real.norm_eq_abs, mul_comm] using this
+        _ = Real.sqrt Q := by field_simp [hv]
+    rw [hmeq, neg_sq, ← sq_abs]
+    calc |⨍ y in B, (heatSmooth ((σ * S) ^ 2) F y - m)| ^ 2 ≤ Real.sqrt Q ^ 2 :=
+          pow_le_pow_left₀ (abs_nonneg _) hab 2
+      _ = Q := Real.sq_sqrt hQ0
+  -- the growth
+  have htS : S ≤ t * S := by nlinarith
+  have htS0 : 0 < t * S := by positivity
+  obtain ⟨hint, hbound⟩ := htel (t * S) htS
+  have hFint : IntegrableOn (fun x => F x ^ 2) (ball 0 (t * S)) :=
+    (H.memLp_ball _ htS0).integrable_sq
+  rw [← ofReal_integral_eq_lintegral_ofReal hFint (ae_of_all _ fun x => sq_nonneg _)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have hpw : ∀ x, F x ^ 2 ≤ 2 * (F x - m) ^ 2 + 2 * m ^ 2 := fun x => by
+    nlinarith [sq_nonneg (F x - 2 * m)]
+  have hfin : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) (t * S))) :=
+    isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 _)
+  have hvol : volume.real (ball (0 : Vec d) (t * S)) = (t * S) ^ d * V₁ :=
+    volume_real_ball_eq_pow_mul 0 htS0
+  have hS2 : Real.sqrt (S ^ 2) ^ 2 ≤ (t * S) ^ 2 := by
+    rw [Real.sqrt_sq hS.le]; exact pow_le_pow_left₀ hS.le htS 2
+  calc ∫ x in ball 0 (t * S), F x ^ 2
+      ≤ ∫ x in ball 0 (t * S), (2 * (F x - m) ^ 2 + 2 * m ^ 2) :=
+        setIntegral_mono_on hFint
+          (((hint.const_mul 2).add (integrable_const (2 * m ^ 2))).congr
+            (ae_of_all _ fun x => rfl))
+          (measurableSet_ball 0 _) fun x _ => hpw x
+    _ = 2 * (∫ x in ball 0 (t * S), (F x - m) ^ 2) +
+          2 * m ^ 2 * volume.real (ball (0 : Vec d) (t * S)) := by
+        rw [integral_add (hint.const_mul 2) (integrable_const _), integral_const_mul,
+          setIntegral_const, smul_eq_mul]
+        ring
+    _ ≤ 2 * ((D * K ^ 2) * (t * S) ^ (d + 2)) + 2 * Q * ((t * S) ^ d * V₁) := by
+        rw [hvol]
+        gcongr
+    _ ≤ C * K ^ 2 * (t * S) ^ (d + 2) := by
+        have hQle : Q ≤ C₁ * gG * D * K ^ 2 * (t * S) ^ 2 := by
+          have := mul_le_mul_of_nonneg_left hS2 (by positivity : 0 ≤ C₁ * gG * (D * K ^ 2))
+          rw [hQ]
+          calc C₁ * (gG * (D * K ^ 2) * Real.sqrt (S ^ 2) ^ 2)
+              = C₁ * gG * (D * K ^ 2) * Real.sqrt (S ^ 2) ^ 2 := by ring
+            _ ≤ C₁ * gG * (D * K ^ 2) * (t * S) ^ 2 := this
+            _ = _ := by ring
+        have hp : (t * S) ^ 2 * (t * S) ^ d = (t * S) ^ (d + 2) := by ring
+        have hK2 : 0 ≤ K ^ 2 * (t * S) ^ (d + 2) := by positivity
+        calc 2 * ((D * K ^ 2) * (t * S) ^ (d + 2)) + 2 * Q * ((t * S) ^ d * V₁)
+            ≤ 2 * ((D * K ^ 2) * (t * S) ^ (d + 2)) +
+                2 * (C₁ * gG * D * K ^ 2 * (t * S) ^ 2) * ((t * S) ^ d * V₁) := by
+              gcongr
+          _ = (2 * D + 2 * (C₁ * gG * D) * V₁) * (K ^ 2 * (t * S) ^ (d + 2)) := by
+              rw [← hp]; ring
+          _ ≤ C * (K ^ 2 * (t * S) ^ (d + 2)) :=
+              mul_le_mul_of_nonneg_right (by rw [hCdef]; linarith) hK2
+          _ = _ := by ring
 
 end QSH
