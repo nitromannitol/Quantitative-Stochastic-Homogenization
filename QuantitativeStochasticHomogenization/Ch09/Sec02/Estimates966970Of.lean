@@ -27,8 +27,13 @@ namespace QSH
 
 variable {d : ℕ}
 
+/-! The helpers live in `QSH.Estimate970`; those used by the estimate (9.66)
+(`Ch09/Sec02/Estimate966Of.lean`) are public. -/
+
+namespace Estimate970
+
 /-- `ā` is symmetric with `|ξ|² ≤ ξ·āξ ≤ Λ|ξ|²` (Definition 1.2 and (1.22)). -/
-private theorem homogenizedMatrix_symm_bounds {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+theorem homogenizedMatrix_symm_bounds {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) (hΛ : 1 ≤ Λ) :
     (homogenizedMatrix P).transpose = homogenizedMatrix P ∧
       HomogenizedMatrixBounds (homogenizedMatrix P) Λ := by
@@ -97,17 +102,18 @@ private theorem hkWeight_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     _ = _ := by ring
 
 /-- The constant `K(α, d, Λ)` of the weight `1 + (|x|²/t)²`. -/
-private def gaussK (d : ℕ) (Λ α : ℝ) : ℝ :=
+def gaussK (d : ℕ) (Λ α : ℝ) : ℝ :=
   (4 * Real.pi) ^ (-(d : ℝ) / 2) * ((0 : ℕ).factorial / ((Λ⁻¹ - α) / 4) ^ 0) +
     (4 * Real.pi) ^ (-(d : ℝ) / 2) * ((2 : ℕ).factorial / ((Λ⁻¹ - α) / 4) ^ 2)
 
-private theorem gaussK_nonneg (d : ℕ) {Λ α : ℝ} (hα : α < Λ⁻¹) : 0 ≤ gaussK d Λ α := by
+/-- `0 ≤ K(α, d, Λ)` for `α < Λ⁻¹`. -/
+theorem gaussK_nonneg (d : ℕ) {Λ α : ℝ} (hα : α < Λ⁻¹) : 0 ≤ gaussK d Λ α := by
   have : 0 < (Λ⁻¹ - α) / 4 := by linarith
   unfold gaussK
   positivity
 
 /-- FILL: `P̄(t, x)(1 + (|x|²/t)²) ≤ K t^{-d/2} exp(-α|x|²/(4t))`. -/
-private theorem hkPoly_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem hkPoly_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹)
     {t : ℝ} (ht : 0 < t) (x : Vec d) :
     homogenizedHeatKernel A t x * (1 + (euclideanSq x / t) ^ 2) ≤
@@ -130,7 +136,7 @@ private theorem pow_le_one_add_pow_four' {u : ℝ} (hu : 0 ≤ u) {k : ℕ} (hk 
   · linarith [pow_le_pow_right₀ h hk]
 
 /-- `(|z|²/s²)² = (|z|/s)⁴`. -/
-private theorem weight_eq (z : Vec d) (s : ℝ) :
+theorem weight_eq (z : Vec d) (s : ℝ) :
     (euclideanSq z / s ^ 2) ^ 2 = (euclideanNorm z / s) ^ 4 := by
   rw [← euclideanNorm_sq_hk z]
   ring
@@ -153,7 +159,7 @@ private theorem frame_facts {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
       (homogenizedKernel_frame_bounds hQ hlam hinv z).1⟩
 
 /-- `|∂_kP̄(s², z)| ≤ P̄(s², z)(1 + (|z|/s)⁴)/s`. -/
-private theorem pw_first {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem pw_first {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d)
     (k : Fin d) :
     |coordinateDerivative k (homogenizedHeatKernel A (s ^ 2)) z| ≤
@@ -645,6 +651,10 @@ private theorem q70_time {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
   rw [ea, eb, show (1 + 2 * d * M₁) * q70W A s z / s ^ 2 =
     q70W A s z / s ^ 2 + d * (M₁ * q70W A s z / s ^ 2) + d * (M₁ * q70W A s z / s ^ 2) by ring]
   linarith
+
+end Estimate970
+
+open Estimate970
 
 /-! ## (9.70) -/
 
