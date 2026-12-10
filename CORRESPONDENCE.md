@@ -3639,6 +3639,32 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - The limit defining `c(y)` exists by the mean value theorem and (8.70) at every point above the scale.
 - Status: the random assembly of `corollary_8_21_statement` is pending.
 
+## Corollary 8.21, (8.75) (`Ch08/Sec06/Corollary821GreenBar.lean`, `EllipticStepThree.lean`, `Corollary821StepThree.lean`)
+
+- **The print.** "Alternatively, we can obtain (8.75) from (8.74) by repeating the argument of Step 2 in the proof of
+  Theorem 8.20 above, using the (elliptic) C^{1,1} regularity estimate. The details are left to the reader."
+  (AKM 21443-21445). Print slip: the `C^{1,1}` argument is Step 3 of that proof (AKM 21274-21432); Step 2 is the
+  semigroup step.
+- **Route (ruling for (8.75), option (c)): filled gap, the elliptic repetition of Step 3.**
+  - Time is removed, `P(t, ·, y)` becomes `u = G(·, y) − c(y)` on `B_{R/2}(x)` with `R = |x − y|`, Theorem 8.12
+    (`k = 1`) becomes Theorem 3.8 (iii)₁, (8.70) becomes (8.74), and the Gaussian factor becomes `R^{2−d}`.
+  - The elliptic (8.93) is applied to the constant-shifted solution `u − Ḡ(x − y)`. Its right side
+    `‖u − Ḡ(x − y)‖_{L̲²(B_{R/2}(x))}` is bounded by (8.74) and the oscillation of `Ḡ` on `B_{R/2}(x)`. In `d = 2`,
+    `G(·, y)` has no `R^{2−d}` bound, so this form, not the literal transcription of (8.92), is used (audit ra168 N1).
+  - Small radii `r ⩽ R^{1−δ₁}` (Step 3 proper), in `Corollary821StepThree.lean`:
+    - the slope `ξ` against `∇Ḡ(x − y)` (`norm_sub_le_of_correctedAffine_ball`);
+    - the corrector gradients by Caccioppoli (`vectorRms_corrector_grad_le`);
+    - the heat averages at the variable scale `|z − y|²` of `∇F` against the ball average, from (8.82)
+      (`abs_setAverage_sub_heatKernelConvolution_le`, `ae_abs_corrector_sub_heatKernelConvolution_le`), and their
+      measurability;
+    - the comparison of `∇F` with `ξ + ∇φ_ξ` (`vectorRms_sub_twoScaleGrad_le`).
+  - The bounds on `Ḡ` used in place of (8.92) (`Corollary821GreenBar.lean`, filled gap): `|∇Ḡ(w)| ⩽ C|w|^{1−d}`,
+    `|∇²Ḡ(w)| ⩽ C|w|^{−d}`, and the mean value and second-order bounds on segments (`homogenizedEllipticGreen_segment_bounds`).
+  - Large radii `r ∈ [R^{1−δ₁}, R/2]` (the printed last step, AKM 21430-21432: "the desired estimate follows from the
+    Caccioppoli inequality, (8.70) and Lemma 8.24"): Caccioppoli with a right-hand side for `G − F̃` on `B_{2r}(x)`,
+    with an elliptic analogue of Lemma 8.24 for `F̃`, (8.74) and (8.82). Pending.
+- Status: the large-radius step, the equation of `G(·, y)` away from `y`, and the random assembly are pending.
+
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
 - The set Ω of (10.2) is `QSH.GeneralCoefficientField d Λ`: fields `a : ℝ^d → ℝ^{d×d}` with a.e.
