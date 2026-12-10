@@ -3803,7 +3803,7 @@ theorem_8_7_statement` and `remark_8_8_of_theorem_8_3` (same hypotheses, `remark
 Theorem 8.3 in its random form (8.13), and the source form of the Lions existence lemma on a domain (team C's open input).
 The second is discharged by `exists_domain_parH1_solution_source_holds`: `theorem_8_7_of_theorem_8_3_only` and
 `remark_8_8_of_theorem_8_3_only` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`) are conditional on
-`theorem_8_3_random_statement` only.
+`theorem_8_3_random_statement` only. Route audit ra208: PASS.
 The book gives no proof of Theorem 8.7 beyond 19589 ("The proof of Theorem 8.7 requires the following parabolic version of
 Lemma 3.4"); the route is the proof of Theorem 3.3 (5529) with the parabolic Proposition 3.2 (the caloric approximation, the
 proof 5434-5457 transposed) in place of Proposition 3.2. The chain:
@@ -4072,7 +4072,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   Without the third input: `theorem_8_12_per_k_of_8_7_8_3` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`), conditional on
   `theorem_8_7_statement` and `theorem_8_3_random_statement` only. Route audit ra206: PASS.
   Conditional on Theorem 8.3 (random) only: `theorem_8_12_per_k_of_8_3` (same module), from
-  `theorem_8_12_per_k_of_8_7_8_3` and `theorem_8_7_of_theorem_8_3_only`; the one-scale form stays open.
+  `theorem_8_12_per_k_of_8_7_8_3` and `theorem_8_7_of_theorem_8_3_only`; the one-scale form stays open. Route audit
+  ra208: PASS.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
@@ -4430,7 +4431,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     (`scalarRms_sub_le_of_shift`), and first-order Liouville for the element of `A₁`; large radii by
     `…_large_le` with `(R/r)^{d/2} ⩽ R^{δ₁d/2}`. Both regimes use the same scale `X(y) ⩽ R^{1−θ′} ⩽ R/2` at `y` for
     (3.94) and (6.13) (audit ra201 N2). Exponent `corollary821Exponent = min(θ′, δ−θ′, θ(1−θ′), δ₁, min(δ, θ) − δ₁d/2)`,
-    positive under the condition `δ₁ d/2 < min(δ, θ)` (audit ra201 N1; `corollary821Exponent_pos`).
+    positive under the condition `δ₁ d/2 < min(δ, θ)` (audit ra201 N1; `corollary821Exponent_pos`). Route audit ra205:
+    PASS; the `K₀`-first variant, ra207: PASS.
 - **The equation of `G(·, y)` off `y`** (`d ≥ 3`; `Ch08/Sec06/Corollary821GreenEquation.lean`,
   `greenGradient_equation_of_nashAronson`; audit ra176 FORM-1). Filled gap: the print uses that `G(·, y)` solves
   `−∇·(a∇G) = 0` in `ℝ^d \ {y}` with `∇G = DG` without comment. The proof is the Theorem 8.16 bridge
@@ -4456,7 +4458,7 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - `p = 1/(1−θ′)`, `θ′ = min(δ₇₄/2, (d−σ)/(2d))`, `pσ ⩽ σ′`, `δ₁ = min(δ₇₄, θ)/d`.
   `δ_g`, `C₀g` are chosen before `CA`. `corollary_8_21_of_scaleInputs`: `corollary_8_21_statement` from the same inputs.
 - Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; `d = 2` named
-  (`Corollary821GradientInputsTwo`).
+  (`Corollary821GradientInputsTwo`). Route audit ra207: PASS.
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 

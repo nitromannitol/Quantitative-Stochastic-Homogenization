@@ -18,7 +18,8 @@ from (8.74) by repeating the argument of Step 2 in the proof of Theorem 8.20 abo
 (elliptic) `C^{1,1}` regularity estimate." The deterministic argument is
 `vectorRms_grad_sub_ellipticTwoScale_le_uniform` (`Corollary821Combination.lean`). This module
 places it above a random scale, as the random layer of Theorem 8.20 does
-(`theorem820Inputs_of_lemmas`, the scale `Y_σ = X^p` of AKM 21128–21137).
+(`theorem820Inputs_of_lemmas`, the scale `Y_σ = X^p` of AKM 21128–21137; the print writes
+`X^{1+θ}`, and `p = 1/(1 − θ')` is that exponent with `θ = θ'/(1 − θ')`).
 
 * `Corollary821GradientInputsAt`: the body of `Corollary821GradientInputs` at fixed `d, Λ, σ`;
   `Corollary821GradientInputsTwo`: its case `d = 2` (named; the equation of `G(·, y)` and the
@@ -57,7 +58,10 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **The body of `Corollary821GradientInputs` at fixed `d`, `Λ`, `σ`.** -/
+/-- **The body of `Corollary821GradientInputs` at fixed `d`, `Λ`, `σ`.**
+`Corollary821GradientInputs` is definitionally
+`∀ d Λ, 2 ≤ d → 1 < Λ → ∀ σ, 0 < σ → σ < d → Corollary821GradientInputsAt d Λ σ`
+(`corollary821GradientInputs_iff`, `Iff.rfl`). -/
 def Corollary821GradientInputsAt (d : ℕ) (Λ σ : ℝ) : Prop :=
   ∃ δg C₀g : ℝ, 0 < δg ∧ 0 < C₀g ∧ ∀ CA : ℝ → ℝ, ∃ Cg : ℝ, 0 < Cg ∧
   ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
