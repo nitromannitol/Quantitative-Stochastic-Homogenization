@@ -19,7 +19,8 @@ saying so, that a test `h ∈ C_c^∞(B₁)` has `[h]_{W^{β,q}(ℝ^d)} ≤ C �
   `[h]^q_{W^{β,q}(ℝ^d)} ≤ [h]^q_{W^{β,q}(B₁)} + C(d, βq) ∫_{B₁} |h|^q (1 - |x|)^{-βq}`.
 
 The remaining step, `∫_{B₁} |h|^q (1 - |x|)^{-βq} ≤ C ‖h‖^q_{W^{β,q}(B₁)}` (the fractional Hardy
-inequality, `βq ≠ 1`), is cards c52b/c52c.
+inequality, `βq ≠ 1`), is AppD/FractionalHardy.lean for `βq < 1` (`lintegral_hardy_weight_le`);
+`βq > 1` is not done.
 -/
 
 open MeasureTheory Set
