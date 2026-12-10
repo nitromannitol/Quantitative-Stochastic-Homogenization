@@ -117,13 +117,17 @@ theorem ball_subset_of_chart {U N : Set (Vec d)} {Q : Matrix (Fin d) (Fin d) ℝ
 
 /-- **Local boundary density.** Near each point `x ∈ ∂U` of a Lipschitz domain there are `r > 0`
 and `c > 0` with `c |B_ρ| ≤ |B_ρ(z) ∩ U|` and `c |B_ρ| ≤ |B_ρ(z) \ U|` for `z ∈ ∂U ∩ B_r(x)` and
-`0 < ρ ≤ r`. -/
-theorem exists_local_density {U : Set (Vec d)} (hU : IsLipschitzDomain U) {x : Vec d}
+`0 < ρ ≤ r`.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `exists_local_density`. -/
+theorem exists_local_density_of_isLipschitzOpenSet {U : Set (Vec d)} (hU : IsCkAlphaOpenSet 0 1 U)
+    {x : Vec d}
     (hx : x ∈ frontier U) :
     ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ z ∈ frontier U, z ∈ ball x r → ∀ ρ : ℝ, 0 < ρ → ρ ≤ r →
       c * volume.real (ball z ρ) ≤ volume.real (ball z ρ ∩ U) ∧
         c * volume.real (ball z ρ) ≤ volume.real (ball z ρ \ U) := by
-  obtain ⟨N, hNo, hxN, Q, hQ, i, γ, W, hWo, hNW, hγ, hUN⟩ := hU.2.2 x hx
+  obtain ⟨N, hNo, hxN, Q, hQ, i, γ, W, hWo, hNW, hγ, hUN⟩ := hU.2 x hx
   obtain ⟨L, hL⟩ := isCkAlphaOn_zero_one_iff.1 hγ
   obtain ⟨ε, hε, hεN⟩ := Metric.isOpen_iff.1 hNo x hxN
   have hgraph := frontier_inter_eq_graph_of_continuousOn hU.1 hNo hQ hγ.1.continuousOn hNW hUN
@@ -155,13 +159,25 @@ theorem exists_local_density {U : Set (Vec d)} (hU : IsLipschitzDomain U) {x : V
     exact measureReal_mono hout
       (ne_top_of_le_ne_top (volume_ball_ne_top' z ρ) (measure_mono sdiff_subset))
 
-/-- Local boundary density up to an arbitrary scale `R₀`, from the density up to `r`. -/
-theorem exists_local_density_le {U : Set (Vec d)} (hU : IsLipschitzDomain U) (R₀ : ℝ) {x : Vec d}
+/-- `exists_local_density_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem exists_local_density {U : Set (Vec d)} (hU : IsLipschitzDomain U) {x : Vec d}
+    (hx : x ∈ frontier U) :
+    ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ z ∈ frontier U, z ∈ ball x r → ∀ ρ : ℝ, 0 < ρ → ρ ≤ r →
+      c * volume.real (ball z ρ) ≤ volume.real (ball z ρ ∩ U) ∧
+        c * volume.real (ball z ρ) ≤ volume.real (ball z ρ \ U) :=
+  exists_local_density_of_isLipschitzOpenSet (IsCkAlphaDomain.isCkAlphaOpenSet hU) hx
+
+/-- Local boundary density up to an arbitrary scale `R₀`, from the density up to `r`.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `exists_local_density_le`. -/
+theorem exists_local_density_le_of_isLipschitzOpenSet {U : Set (Vec d)}
+    (hU : IsCkAlphaOpenSet 0 1 U) (R₀ : ℝ) {x : Vec d}
     (hx : x ∈ frontier U) :
     ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ z ∈ frontier U, z ∈ ball x r → ∀ ρ : ℝ, 0 < ρ → ρ ≤ R₀ →
       c * volume.real (ball z ρ) ≤ volume.real (ball z ρ ∩ U) ∧
         c * volume.real (ball z ρ) ≤ volume.real (ball z ρ \ U) := by
-  obtain ⟨r, c, hr, hc, h⟩ := exists_local_density hU hx
+  obtain ⟨r, c, hr, hc, h⟩ := exists_local_density_of_isLipschitzOpenSet hU hx
   set M := max r R₀ with hM
   have hMr : r ≤ M := le_max_left _ _
   have hMpos : 0 < M := lt_of_lt_of_le hr hMr
@@ -196,20 +212,32 @@ theorem exists_local_density_le {U : Set (Vec d)} (hU : IsLipschitzDomain U) (R�
     · refine hcmp.trans (h2.trans (measureReal_mono (sdiff_subset_sdiff_left hsub)
         (ne_top_of_le_ne_top (volume_ball_ne_top' z ρ) (measure_mono sdiff_subset))))
 
+/-- `exists_local_density_le_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem exists_local_density_le {U : Set (Vec d)} (hU : IsLipschitzDomain U) (R₀ : ℝ) {x : Vec d}
+    (hx : x ∈ frontier U) :
+    ∃ r c : ℝ, 0 < r ∧ 0 < c ∧ ∀ z ∈ frontier U, z ∈ ball x r → ∀ ρ : ℝ, 0 < ρ → ρ ≤ R₀ →
+      c * volume.real (ball z ρ) ≤ volume.real (ball z ρ ∩ U) ∧
+        c * volume.real (ball z ρ) ≤ volume.real (ball z ρ \ U) :=
+  exists_local_density_le_of_isLipschitzOpenSet (IsCkAlphaDomain.isCkAlphaOpenSet hU) R₀ hx
+
 end LipschitzChart
 
 open LipschitzChart in
 /-- **Bounded Lipschitz domains have boundary density.** For a bounded Lipschitz domain `U`
 (Definition B.1) and every `R₀` there is `c ∈ (0, 1]` with `c |B_r| ≤ |B_r(z) ∩ U|` and
 `c |B_r| ≤ |B_r(z) \ U|` for every `z ∈ ∂U` and `0 < r ≤ R₀`. This is the finiteness of the
-boundary part of `κ_U` in (C.13), which the book attributes to `U` being Lipschitz. -/
-theorem hasBoundaryDensity_of_isLipschitzDomain {U : Set (Vec d)} (hU : IsLipschitzDomain U)
+boundary part of `κ_U` in (C.13), which the book attributes to `U` being Lipschitz.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `hasBoundaryDensity_of_isLipschitzDomain`. -/
+theorem hasBoundaryDensity_of_isLipschitzOpenSet {U : Set (Vec d)} (hU : IsCkAlphaOpenSet 0 1 U)
     (hUb : Bornology.IsBounded U) (R₀ : ℝ) :
     ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ HasBoundaryDensity U c R₀ := by
   have hK : IsCompact (frontier U) :=
     Metric.isCompact_of_isClosed_isBounded isClosed_frontier
       (hUb.closure.subset frontier_subset_closure)
-  choose! r c hr hc hloc using fun x (hx : x ∈ frontier U) => exists_local_density_le hU R₀ hx
+  choose! r c hr hc hloc using fun x (hx : x ∈ frontier U) =>
+      exists_local_density_le_of_isLipschitzOpenSet hU R₀ hx
   obtain ⟨t, htU, hcov⟩ := hK.elim_nhds_subcover (fun x => ball x (r x)) fun x hx =>
     (isOpen_ball x (r x)).mem_nhds (QSH.mem_ball_self x (hr x hx))
   by_cases ht : t.Nonempty
@@ -225,5 +253,11 @@ theorem hasBoundaryDensity_of_isLipschitzDomain {U : Set (Vec d)} (hU : IsLipsch
   · refine ⟨1, one_pos, le_rfl, fun z hz => ?_⟩
     obtain ⟨x, hxt, -⟩ := mem_iUnion₂.1 (hcov hz)
     exact absurd ⟨x, hxt⟩ ht
+
+/-- `hasBoundaryDensity_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem hasBoundaryDensity_of_isLipschitzDomain {U : Set (Vec d)} (hU : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) (R₀ : ℝ) :
+    ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ HasBoundaryDensity U c R₀ :=
+  hasBoundaryDensity_of_isLipschitzOpenSet (IsCkAlphaDomain.isCkAlphaOpenSet hU) hUb R₀
 
 end QSH

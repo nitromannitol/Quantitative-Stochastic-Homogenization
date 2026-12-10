@@ -3372,6 +3372,16 @@ Statements approved by the coordinator after an independent review. Book lines a
   cusp at `e_1` with `|V ∩ B_R(e_1)| ≈ R^{d+1}`, and the comparison fails for `p ∈ (2, 2 + 2/d)` (ratio `ρ^{-(d+1-dp/2)}`)
   and at `p = 2 + 2/d` (ratio `≈ log(1/ρ)`). Whether (7.29) itself holds on such a cusped cap is not verified (a margin
   argument on `B_t ∩ U` with `∂U` transversal to `∂B_t` is plausible).
+  - **Resolution, erratum 7.7-loc (route deviation of the proof; lc-coord 10 Dec 08:41Z, check lc-chk2 08:39Z).** The
+    printed "completely analogous" step on `B_1 ∩ U` fails for the tangent crescent, but (7.29) as printed holds: the
+    route passes through `Ũ` of the proof of Lemma 7.15. `lemma_7_15_tilde_of_h01InterBallMulHypothesis`
+    (`Ch07/Sec02/Lemma715.lean`) is the printed proof of Lemma 7.15 stopped before its last step, with the term
+    `‖M_ρ(1_Ũ|F|²)‖_{L̲^{p/2}(Ũ)}`; (7.37) follows by `1_Ũ ≤ 1_{B_1 ∩ U}` (`lemma_7_15_of_h01InterBallMulHypothesis`).
+    `theorem_7_7_maximal_of_h01InterBallMulHypothesis` (`Ch07/Sec02/Theorem77Maximal.lean`) adds the comparison of
+    `M_ρ` with `ζ_ρ ∗` on `Ũ` (Lipschitz boundary), `ζ_ρ ∗ 1_Ũ|F|² ≤ ζ_ρ ∗ 1_{B_1 ∩ U}|F|²` and the volume ratio of
+    `Ũ ⊆ B_1 ∩ U`. Both are conditional on `H01InterBallMulHypothesis` (L-H01, team A) until its supply lands. Options
+    T1-T3 of the team (a comparison lemma outside `U`, or a changed statement) were refused. DEVIATIONS.md row
+    "Theorem 7.7, (7.29) (proof)".
 - **Route.** The global form `theorem_7_7_global_statement` (not numbered in the book; what (7.56)-(7.57) of Section 7.3 use)
   is proved first, by the book's Step 2 with `Ũ = U`, `u_1 = u`, where E3, E4 and E5 do not arise; on a bounded Lipschitz `U`
   the comparison of `M_ρ` with `ζ_ρ ∗` holds by the lower density bound. The local forms (`lemma_7_15_statement`,

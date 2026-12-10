@@ -58,9 +58,13 @@ and for every `u ∈ H¹₀(U)` (gradient `g`) solving `-∇·(a∇u) = ∇·F` 
 `‖M_ρ(1_U|∇u|²)‖_{L̲^{p/2}(U)} ≤ C ‖∇u‖²_{L̲²(U)} + C ‖M_ρ(1_U|F|²)‖_{L̲^{p/2}(U)}`.
 
 Proof: Lemma 7.8 on `U` for `f = lemma715F ρ (1_U u)` and `G = (M_ρ(1_U|F|²))^{1/2}`, with the
-approximations of `exists_globalApproximation`; then the `L̲²` bound of `f` and (7.38). -/
-theorem lemma_7_15_global (hd : 1 ≤ d) {Λ CL p : ℝ} (hΛ : 1 ≤ Λ) (hCL : 0 < CL) (hp : 2 < p)
-    {U : Set (Vec d)} (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+approximations of `exists_globalApproximation`; then the `L̲²` bound of `f` and (7.38).
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `lemma_7_15_global`. -/
+theorem lemma_7_15_global_of_isLipschitzOpenSet (hd : 1 ≤ d) {Λ CL p : ℝ} (hΛ : 1 ≤ Λ)
+    (hCL : 0 < CL) (hp : 2 < p) {U : Set (Vec d)} (hU : IsCkAlphaOpenSet 0 1 U)
+    (hne : U.Nonempty) (hUb : Bornology.IsBounded U) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (ρ : Vec d → ℝ), (∀ x, 0 < ρ x) →
       (∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) → LipschitzEstimateAbove a.field ρ CL →
       BoundaryLipschitzEstimateAbove a.field U ρ CL →
@@ -72,14 +76,16 @@ theorem lemma_7_15_global (hd : 1 ≤ d) {Λ CL p : ℝ} (hΛ : 1 ≤ Λ) (hCL :
               normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U F))) := by
   have hUo : IsOpen U := hU.1
   have hUm : MeasurableSet U := hUo.measurableSet
-  have hω0 : volume U ≠ 0 := hUo.measure_ne_zero volume hU.2.1.nonempty
+  have hω0 : volume U ≠ 0 := hUo.measure_ne_zero volume hne
   have hωt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   obtain ⟨D, -, hUD⟩ := exists_euclideanNorm_sub_lt_of_isBounded hUb
-  obtain ⟨CU, hCU1, hdoub⟩ := exists_isRelativelyDoubling_of_isLipschitzDomain hU hUb
-  obtain ⟨A, hA1, happrox⟩ := exists_globalApproximation hd hΛ hCL hU hUb (D := D)
+  obtain ⟨CU, hCU1, hdoub⟩ := exists_isRelativelyDoubling_of_isLipschitzOpenSet hU hUb
+  obtain ⟨A, hA1, happrox⟩ := exists_globalApproximation_of_isLipschitzOpenSet hd hΛ hCL hU hUb
+    (D := D)
   obtain ⟨δ₀, C₈, hδ₀, hC₈, h78⟩ :=
     lemma_7_8 d p A CU ⊤ hd hp.le ENNReal.ofReal_lt_top hA1 hCU1
-  obtain ⟨C₅, hC₅, h738⟩ := coarsenedMaximalFunction_le_lemma715F hΛ hU hUb
+  obtain ⟨C₅, hC₅, h738⟩ := coarsenedMaximalFunction_le_lemma715F_of_isLipschitzOpenSet hΛ hU hne
+    hUb
   obtain ⟨CF, hCF, hfL2⟩ := exists_eLpMeanNormOn_lemma715F_indicator_le hd (d := d)
   have hp0 : 0 < p := by linarith
   set s : ℝ := p / 2 with hsdef
@@ -204,6 +210,21 @@ theorem lemma_7_15_global (hd : 1 ≤ d) {Λ CL p : ℝ} (hΛ : 1 ≤ Λ) (hCL :
         rw [ENNReal.mul_rpow_of_nonneg _ _ (one_div_nonneg.2 hs0.le), ← ENNReal.rpow_mul,
           mul_one_div_cancel hs0.ne', ENNReal.rpow_one]
     _ ≤ ENNReal.ofReal C * W := mul_le_mul' hκC le_rfl
+
+/-- `lemma_7_15_global_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem lemma_7_15_global (hd : 1 ≤ d) {Λ CL p : ℝ} (hΛ : 1 ≤ Λ) (hCL : 0 < CL) (hp : 2 < p)
+    {U : Set (Vec d)} (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (ρ : Vec d → ℝ), (∀ x, 0 < ρ x) →
+      (∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) → LipschitzEstimateAbove a.field ρ CL →
+      BoundaryLipschitzEstimateAbove a.field U ρ CL →
+      ∀ (u : Vec d → ℝ) (g F : Vec d → Vec d),
+      IsDivergenceFormSolution a.field U u g F → H01 U u g →
+        normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U g)) ≤
+          ENNReal.ofReal C *
+            ((PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (g x))) ^ 2 +
+              normalizedLqNorm U (p / 2) (coarsenedMaximalFunction ρ (indicatorSqNorm U F))) :=
+  lemma_7_15_global_of_isLipschitzOpenSet hd hΛ hCL hp (IsCkAlphaDomain.isCkAlphaOpenSet hU)
+      hU.2.1.nonempty hUb
 
 /-- **Theorem 7.7 in the global form on `U`** (`theorem_7_7_global_statement`): for `d ≥ 1`,
 `Λ ≥ 1`, `CL > 0`, `p > 2` and a bounded Lipschitz domain `U`,
