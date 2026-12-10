@@ -11,10 +11,10 @@ Section 1.3.
 * `dirichletEnergy_le_trialEnergy` and `exists_test_trialEnergy_lt`: the tests are admissible in
   (1.7) and approximate its infimum, since every function of `H¹₀(U)` is an `L²` limit of tests
   together with its gradient and the energy is continuous in `L²` (`trialEnergy_le_of_sub`).
-* `dirichletEnergy_parallelogram`: `μ(U, e + f) + μ(U, e - f) = 2μ(U, e) + 2μ(U, f)`, the
-  quadratic structure (1.10). The book obtains (1.10) from the linearity of the minimizer
-  (1.15); here it follows from the parallelogram identity of the energy density, since the tests
-  form a vector space.
+* `dirichletEnergy_parallelogram`: `μ(U, e + f) + μ(U, e - f) = 2μ(U, e) + 2μ(U, f)`, from the
+  parallelogram identity of the energy density, since the tests form a vector space. This is a
+  library form: `lemma_1_1` does not use it and obtains (1.10) as printed, from the linearity
+  (1.15) of the minimizer.
 * `dirichletEnergy_preimage_sub`: `μ(U + y, e)` for the field `a` is `μ(U, e)` for the translated
   field `T_y a`.
 * `dirichletEnergy_le_sum_of_partition`: the subadditivity (1.11) for a partition of `W` by
@@ -442,12 +442,10 @@ theorem dirichletEnergy_preimage_sub (a : CoefficientField d Λ) {U : Set (Vec d
 
 /-! ## Subadditivity -/
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): the proof of (1.11) in
-Lemma 1.1 glues the minimizers `v(·, U_i, p)` and gets equality of the energies; here `δ`-almost
-minimizing tests of the pieces are glued and `δ → 0`; the printed step is correct.
-
-**Subadditivity (1.11)** for a partition of `W`, up to a null set, by pairwise disjoint open
-sets. -/
+/-- **Subadditivity (1.11)** for a partition of `W`, up to a null set, by pairwise disjoint open
+sets, for any `W` of finite measure. For such `W` the minimizers need not exist, so tests within
+`δ` of `μ(Qₖ, e)` are glued and `δ → 0`. Lemma 1.1 itself uses the printed argument (gluing the
+minimizers), `dirichletEnergy_le_sum_of_partition_of_isBounded`. -/
 theorem dirichletEnergy_le_sum_of_partition (a : CoefficientField d Λ) {ι : Type*} [Fintype ι]
     {W : Set (Vec d)} {Q : ι → Set (Vec d)} (hW : volume W ≠ ⊤)
     (hQo : ∀ k, IsOpen (Q k)) (hdisj : Pairwise (Function.onFun Disjoint Q)) (hsub : ∀ k, Q k ⊆ W)
