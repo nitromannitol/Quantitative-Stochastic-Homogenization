@@ -4109,6 +4109,30 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   `Y = max(Y₂₀,(σ+d)/2^{(σ+d)/(2σ)}, Y_g)` and (8.74) at `α₀ = (2Λ)⁻¹`.
 - Status: the large-radius step (regime L) and the discharge of `Corollary821GradientInputs` are pending.
 
+## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
+
+- **The print.** The last step of Step 3 (AKM 21430-21432: "the desired estimate follows from the Caccioppoli
+  inequality, (8.70) and Lemma 8.24"), repeated in the elliptic form for (8.75) (AKM 21443-21445: "The details are
+  left to the reader"). Lemma 8.24 is AKM 20885-20960. Both pieces below are filled gaps.
+- **`Ḡ` away from the pole** (`d > 2`; the print uses `Ḡ` only through (8.49), AKM 19906-19920):
+  - closed form `Ḡ(w) = (4π)^{−d/2} (det ā)^{−1/2} Γ(d/2 − 1) (4/(w·ā⁻¹w))^{d/2−1}` for `w ≠ 0`
+    (`regL_homogenizedEllipticGreen_eq_closedForm`), from `Ḡ = ∫_0^∞ P̄(t, ·) dt` and the Gamma integral;
+  - `Ḡ` is `C^∞` near every `w ≠ 0` (`regL_contDiffAt_homogenizedEllipticGreen`);
+  - `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0` (`regL_sum_hessian_homogenizedEllipticGreen_eq_zero`): differentiation
+    under the time integral, the heat equation of `P̄` and `P̄(t, w) → 0` as `t → 0⁺` and `t → ∞`.
+- **The elliptic Lemma 8.24** (`Corollary821RegimeLIdentity.lean`): for a smooth `v`, potentials `φ_k` with weak
+  gradients `Dφ_k` and skew fields `S_k` whose rows have the weak divergences `(a(e_k + Dφ_k))_i − (ā e_k)_i`, the
+  expansion `v + ∑_k φ_k ∂_k v` has the weak gradient `∇v + ∑_k (∂_k v ∇φ_k + φ_k ∇∂_k v)` and
+  `∇ · (a∇F̂ + 𝐅) = ∑_{i,j} ā_{ij} ∂_i∂_j v` with `𝐅_i = ∑_{j,k} ∂_j∂_k v (S_{k,ij} − a_{ij} φ_k)`
+  (`regL_hasWeakGradient_twoScale_smooth`, `regL_hasWeakDivergence_frozen`). The computation is that of the proof of
+  Lemma 6.7 (`hasWeakDivergence_twoScale_explicit`) at `ε = 1`.
+- **On `B_{R/2}(x)`, `R = |x − y|`** (`Corollary821RegimeLBall.lean`): with `v = χ Ḡ(· − y)` for a smooth cutoff `χ`
+  equal to `1` on `B_{R/2}(x)` and `0` where `|z − x| ⩾ 3R/4` (so `v` is smooth on `ℝ^d`), the frozen expansion
+  `F̃ = Ḡ(· − y) + ∑_k (φ_{e_k} − m_k) ∂_kḠ(· − y)` satisfies `∇ · (a∇F̃ + 𝐅) = 0` weakly on `B_{R/2}(x)`, with
+  `S_k = S_{e_k} − c_k` for constants `m_k` and skew constant matrices `c_k`
+  (`regL_frozenExpansion_ball`, `regL_frozenExpansion_ball_correctorData`).
+- Status: `d = 2`, the Caccioppoli step for `G − F̃` and the bounds on `𝐅` are pending.
+
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
 - The set Ω of (10.2) is `QSH.GeneralCoefficientField d Λ`: fields `a : ℝ^d → ℝ^{d×d}` with a.e.
