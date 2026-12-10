@@ -53,18 +53,18 @@ variable {d : ℕ}
 
 /-! ## Gaussians -/
 
-private theorem continuous_euclideanSq_g9 : Continuous (euclideanSq : Vec d → ℝ) := by
+theorem continuous_euclideanSq_g9 : Continuous (euclideanSq : Vec d → ℝ) := by
   have h : (euclideanSq : Vec d → ℝ) = fun x => ∑ i, x i * x i := rfl
   rw [h]
   fun_prop
 
-private theorem continuous_gaussianDecay_g9 (α t : ℝ) :
+theorem continuous_gaussianDecay_g9 (α t : ℝ) :
     Continuous (gaussianDecay α t : Vec d → ℝ) := by
   show Continuous fun x : Vec d => t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq x) / (4 * t))
   exact continuous_const.mul (Real.continuous_exp.comp
     ((continuous_const.mul continuous_euclideanSq_g9).neg.div_const _))
 
-private theorem continuous_homogenizedHeatKernel_g9 (A : Mat d) (t : ℝ) :
+theorem continuous_homogenizedHeatKernel_g9 (A : Mat d) (t : ℝ) :
     Continuous (homogenizedHeatKernel A t) := by
   have hm : Continuous fun z : Vec d => A⁻¹.mulVec z :=
     Continuous.matrix_mulVec continuous_const continuous_id
@@ -91,14 +91,14 @@ private theorem gaussianDecay_eq_mul_euclideanHeatKernel_g9 {α t : ℝ} (hα : 
     Real.rpow_neg hc.le]
   linear_combination (-(t ^ (-((d : ℝ) / 2)) * Real.exp (-(α * euclideanSq x) / (4 * t)))) * key
 
-private theorem integrable_gaussianDecay_g9 {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
+theorem integrable_gaussianDecay_g9 {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     Integrable (gaussianDecay α t : Vec d → ℝ) := by
   have h := (integrable_euclideanHeatKernel (d := d) (div_pos ht hα)).const_mul
     ((4 * Real.pi / α) ^ ((d : ℝ) / 2))
   refine h.congr (Eventually.of_forall fun x => ?_)
   exact (gaussianDecay_eq_mul_euclideanHeatKernel_g9 hα ht x).symm
 
-private theorem integral_gaussianDecay_g9 {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
+theorem integral_gaussianDecay_g9 {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     ∫ x : Vec d, gaussianDecay α t x = (4 * Real.pi / α) ^ ((d : ℝ) / 2) := by
   simp_rw [gaussianDecay_eq_mul_euclideanHeatKernel_g9 hα ht]
   rw [integral_const_mul, integral_euclideanHeatKernel (div_pos ht hα), mul_one]
@@ -271,8 +271,10 @@ private theorem euclideanNorm_unitVector_g9 (k : Fin d) : euclideanNorm (unitVec
 and (6.8) above `X ⩾ 1` with `0 ⩽ X_f(y) ⩽ X`, and `t` with `X² ⩽ t^{1−κ}`, `κ = θ/(d + 4)`:
 `‖(P(t, ·, y) − P̄(t, · − y)) exp(α|· − y|²/(4t))‖_{L²(ℝ^d)} ⩽ C t^{−d/4 − κ/2}`.
 
-The book's hypothesis `√t ⩾ Y_σ(y)` enters only through `√s ⩾ X_{(σ+d)/2}(y)`, `s = t^{1−κ}`
-(AKM 21149–21150); here that is the hypothesis `X² ⩽ t^{1−κ}`. Lemmas 8.22 and 8.25 are the
+ROUTE DEVIATION (erratum 8.20-s, ruled fix (a)): the print claims that `√t ⩾ Y_σ(y) =
+X_{(σ+d)/2}(y)^{1+θ}` implies `√s ⩾ X_{(σ+d)/2}(y)`, `s = t^{1−θ}` (AKM 21125, 21149–21150); it
+gives only `√s ⩾ X^{1−θ²}`. With the ruled `Y_σ := X^{1/(1−θ)}` the implication holds and Step 1
+is verbatim; here its conclusion is the hypothesis `X² ⩽ t^{1−κ}`. Lemmas 8.22 and 8.25 are the
 hypotheses `h822`, `h825` (their proofs are cards q31g4 and q31g8).
 
 Filled gaps: the bound on `H − P̄` (from (8.82) at the time `t`, the bound of `∂_kP̄` and the
