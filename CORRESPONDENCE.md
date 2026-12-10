@@ -4408,6 +4408,14 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     (`vectorRms_grad_sub_frozen_smallBall_le`); the frozen against the statement's heat averages by (8.82)
     (`vectorRms_grad_sub_ellipticTwoScale_large_le`: `C (R/r)^{d/2} (R^{−δ} + R^{−θ}) R^{1−d}`). Small radii above a second
     scale `X_y ⩽ R/2` at `y` (`vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales`). Route audits ra192, ra201: PASS.
+  - The combination of small and large radii (`Ch08/Sec06/Corollary821Combination.lean`,
+    `vectorRms_grad_sub_ellipticTwoScale_le`, `d > 2`, one coefficient field, filled gap; the split of AKM 21418-21432 at
+    `r = R^{1−δ₁}`): small radii by `…_small_le_of_scales` with the `C^{1,1}` estimate (Theorem 3.8 (iii)₁) for
+    `G(·, y) − Ḡ(x − y)` on `B_{3R/4−√d}(z)` at a lattice centre `z`, `|x − z| ⩽ √d`, moved to `x`
+    (`scalarRms_sub_le_of_shift`), and first-order Liouville for the element of `A₁`; large radii by
+    `…_large_le` with `(R/r)^{d/2} ⩽ R^{δ₁d/2}`. Both regimes use the same scale `X(y) ⩽ R^{1−θ′} ⩽ R/2` at `y` for
+    (3.94) and (6.13) (audit ra201 N2). Exponent `corollary821Exponent = min(θ′, δ−θ′, θ(1−θ′), δ₁, min(δ, θ) − δ₁d/2)`,
+    positive under the condition `δ₁ d/2 < min(δ, θ)` (audit ra201 N1; `corollary821Exponent_pos`).
 - **The equation of `G(·, y)` off `y`** (`d ≥ 3`; `Ch08/Sec06/Corollary821GreenEquation.lean`,
   `greenGradient_equation_of_nashAronson`; audit ra176 FORM-1). Filled gap: the print uses that `G(·, y)` solves
   `−∇·(a∇G) = 0` in `ℝ^d \ {y}` with `∇G = DG` without comment. The proof is the Theorem 8.16 bridge
@@ -4419,8 +4427,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   DEVIATION, erratum 8.21-small. `corollary_8_21_statement` from `theorem_8_20_statement` and the named input
   `Corollary821GradientInputs` ((8.75) above a random field `Y_g`), with `δ = δ₂₀/2`,
   `Y = max(Y₂₀,(σ+d)/2^{(σ+d)/(2σ)}, Y_g)` and (8.74) at `α₀ = (2Λ)⁻¹`.
-- Status: regime L proved for `d > 2` (one coefficient field); the discharge of `Corollary821GradientInputs`
-  (random field `Y_g`, the combination of small and large radii) and `d = 2` are pending.
+- Status: regime L and the combination of small and large radii proved for `d > 2` (one coefficient field); the
+  discharge of `Corollary821GradientInputs` (random field `Y_g`) and `d = 2` are pending.
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
