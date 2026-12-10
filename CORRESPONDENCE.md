@@ -4389,3 +4389,24 @@ side is $O(L^{-2})$.
     conormal condition on {x₁ = 0}, and the Dirichlet condition with the odd reflection on {x₂ = 0}, with integration by
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
+
+## Section 3.3: Corollary 3.10 (`Ch03/Sec03/Corollary310.lean`)
+
+- **Corollary 3.10** (`QSH.corollary_3_10`, `QSH.corollary_3_10_affine`): (i)_k, (ii)_k and (iii)_k
+  with one `δ ∈ (0, ½]` and one random scale `X_s ≤ O_s(C)` for every `k`, the constants `C(k)`
+  chosen before the law; `A[p]`, `A_k[p]` are `IsSourceSolutionBall`, `solutionGrowthSpaceSource`
+  of Lemma 3.9 and `P_k` is `polynomialFunctions`. (3.80) is a partial form: only the affine part
+  `A_k[p] = v + A_k` for `v ∈ A_k[p]`; the dimension count waits for (3.42).
+- Route: the printed one ("the lemma and linearity reduce the statement to Theorem 3.8"). (ii)_k is
+  Lemma 3.9. For (i)_k and (iii)_k, `p` is replaced by its projection `Tp` onto a complement of the
+  `ā`-harmonic polynomials (`A_k[p]` depends only on `∇·ā∇p`), Lemma 3.9 is applied to `Tp` and
+  Theorem 3.8 (i), (iii) to the difference. The two bounds used for the projection,
+  `‖Tp‖_{L̲²(B_R)} ≤ C‖p‖_{L̲²(B_R)}` and `‖Tp‖_{L̲²(B_R)} ≤ C R²‖∇·ā∇p‖_{L̲²(B_R)}`, are fills: they
+  are proved for the Laplacian by finite dimension and homogeneity, and carried to `ā = M Mᵀ` by
+  `x ↦ M⁻¹x`, so that `C(k, d, Λ)` does not depend on `ā`.
+- ROUTE DEVIATION (erratum E-3.10-scale): (3.79) is stated with R^{j+2}‖∇^j f‖_{L^∞(B_R)} (j < k)
+  in place of the printed R^j (a factor R² is missing in the print: the f-bracket must be scaled
+  like ‖u‖, since u(R·) solves an equation with right side R²f(R·)); the Hölder term
+  R^{k−1+β}[∇^{k−1}f]_{C^{0,β}(B_R)} is omitted because ∇^{k−1}f ≡ 0 for f = −∇·(ā∇p), p ∈ P_k.
+  The printed R^j form is plausible for the corollary but unproved; it is false for (3.83).
+  Status: approved erratum E-3.10-scale (DEVIATIONS.md); (3.80) partial form, row open.
