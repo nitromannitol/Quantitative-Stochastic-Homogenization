@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch02.Sec01.DualEnergy
 import QuantitativeStochasticHomogenization.Ch01.Sec04.Lemma113
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CoefficientEllipticity
 import Homogenization.Book.Ch02.Theorems.SymmetricDirichletNeumann
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110
 
 /-!
 # The maximizer of `μ*(U, q)`

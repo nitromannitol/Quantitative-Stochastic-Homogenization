@@ -286,16 +286,22 @@ theorem exists_additive_truncatedField {s : ℝ} (hs1 : 1 < s) (hs2 : s ≤ 2) :
     rw [f1, f2 a, f3, f4, f5, truncatedField_of_one_le hr1, hTdef]
     ring
 
-/-- **Proposition 4.12 with the output constant chosen before the law**: for `s ∈ (1, 2]`,
-`β ∈ (0, d/2]`, `α, δ > 0` with `α > β(1+δ)`, a bound `M` and the constants `C_A`, `C_L` of
-`Add(s, α)` and `Loc(s, δ, α)`, there is `C_F` such that for every law with local σ-algebras of
-unit range of dependence and every jointly measurable field `J` bounded by `M` on the unit balls
-of `p, q`, `Add(s, α)` with constant `C_A` and `Loc(s, δ, α)` with constant `C_L` give
-`Fluc(s, β)` with constant `C_F`. -/
-theorem exists_flucEstimateAt_of_add_local (hd : 1 ≤ d) (hmono : Monotone F)
+/-- **The reduction (4.107)-(4.108)** shared by Proposition 4.12 and Lemma 4.23: for `s ∈ (1, 2]`,
+`0 ≤ β ≤ α`, `α > 0`, `δ`, a bound `M` and the constants `C_A`, `C_L` of `Add(s, α)` and
+`Loc(s, δ, α)`, if the centered local fields of every bound `B` and additivity constant `A`
+satisfy `X(R, ·, z) = 𝒪_s(C_f R^{-β})` for `R ≥ 1` with `C_f` chosen before the law, then there is
+`C_F` such that `Add(s, α)` with constant `C_A` and `Loc(s, δ, α)` with constant `C_L` give
+`Fluc(s, β)` with constant `C_F` for every law with local σ-algebras of unit range of dependence and
+every jointly measurable field `J` bounded by `M` on the unit balls of `p, q`. The localized fields
+are truncated at the bound of `J` and centered (`truncatedField`), and `J` is within
+`|J - J^{(δ)}|` of the truncation. -/
+theorem exists_flucEstimateAt_of_centeredFieldBound
     (hFle : ∀ U, F U ≤ (inferInstance : MeasurableSpace Ω)) {M CA CL s β α δ : ℝ}
-    (hCA : 0 < CA) (hCL : 0 < CL) (hs1 : 1 < s) (hs2 : s ≤ 2)
-    (hβ0 : 0 < β) (hβd : β ≤ (d : ℝ) / 2) (hδ : 0 < δ) (hβα : β * (1 + δ) < α) :
+    (hCA : 0 < CA) (hCL : 0 < CL) (hs1 : 1 < s) (hs2 : s ≤ 2) (hα0 : 0 < α) (hβα' : β ≤ α)
+    (hcore : ∀ B A : ℝ, 0 < B → 0 < A → ∃ Cf : ℝ, 0 < Cf ∧
+      ∀ (P : Measure Ω) [IsProbabilityMeasure P], HasUnitRange P F →
+        ∀ (X : CenteredLocalFields P F s δ α B A) (R : ℝ), 1 ≤ R → ∀ z : Vec d,
+          CenteredOsBound P (fun a => X.field R a z) s (Cf * R ^ (-β))) :
     ∃ CF : ℝ, 0 < CF ∧ ∀ (P : Measure Ω) [IsProbabilityMeasure P], HasUnitRange P F →
       ∀ J : Ω → Vec d → ℝ → Vec d → Vec d → ℝ,
       (∀ a z r p q, euclideanNorm p < 1 → euclideanNorm q < 1 → |J a z r p q| ≤ M) →
@@ -304,32 +310,10 @@ theorem exists_flucEstimateAt_of_add_local (hd : 1 ≤ d) (hmono : Monotone F)
         FlucEstimateAt P J s β CF := by
   set M' : ℝ := max M 1 with hM'def
   have hM' : 0 < M' := lt_max_of_lt_right one_pos
-  have hβδ : 0 < β * (1 + δ) := mul_pos hβ0 (by linarith)
-  have hα0 : 0 < α := by linarith
-  have hβα' : β ≤ α := by nlinarith
-  set c : ℝ := (1 + δ)⁻¹ with hcdef
-  have hc0 : 0 < c := by positivity
-  have hcα : β / α < c := by
-    rw [div_lt_iff₀ hα0, hcdef, ← div_eq_inv_mul, lt_div_iff₀ (by linarith)]
-    exact hβα
-  set η₁ : ℝ := (β / α + c) / 2 with hη₁def
-  set η₂ : ℝ := (η₁ + c) / 2 with hη₂def
-  have hβα0 : 0 < β / α := div_pos hβ0 hα0
-  have hη₁ : 0 < η₁ := by positivity
-  have hη₁c : η₁ < c := by linarith
-  have hη₁₂ : η₁ < η₂ := by linarith
-  have hη₂c : η₂ < c := by linarith
-  have hη₂ : η₂ * (1 + δ) < 1 := by
-    have h := mul_lt_mul_of_pos_right hη₂c (by linarith : (0 : ℝ) < 1 + δ)
-    rwa [hcdef, inv_mul_cancel₀ (by linarith)] at h
-  have hβη : β < η₁ * α := by
-    have h1 : β / α < η₁ := by linarith
-    rwa [div_lt_iff₀ hα0] at h1
   obtain ⟨C₁, C₂, hC₁, hC₂, hadd⟩ := exists_additive_truncatedField (Ω := Ω) (d := d) hs1 hs2
   set A : ℝ := C₁ * (CL + CA) + C₂ * CL with hAdef
   have hA0 : 0 < A := by positivity
-  obtain ⟨Cf, hCf, hfield⟩ := exists_centeredOsBound_field (Ω := Ω) (F := F) (δ := δ) (α := α)
-    (B := 2 * M') (A := A) hd hmono hs1 hs2 (by positivity) hA0 hβ0 hβd hδ hη₁ hη₁₂ hη₂ hβη
+  obtain ⟨Cf, hCf, hfield⟩ := hcore (2 * M') A (by positivity) hA0
   have hl2 : 0 < Real.log 2 ^ s⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
   set C' : ℝ := CL + (8 : ℝ) ^ s⁻¹ * (4 * Cf) + 2 * CL / Real.log 2 ^ s⁻¹ with hC'def
   refine ⟨C', by positivity, ?_⟩
@@ -422,6 +406,49 @@ theorem exists_flucEstimateAt_of_add_local (hd : 1 ≤ d) (hmono : Monotone F)
             |clampAt M' (Jδ R a z) - ∫ a', clampAt M' (Jδ R a' z) ∂P| + e := by
           rw [abs_sub_comm (J a z R p q)]
           linarith
+
+
+/-- **Proposition 4.12 with the output constant chosen before the law**: for `s ∈ (1, 2]`,
+`β ∈ (0, d/2]`, `α, δ > 0` with `α > β(1+δ)`, a bound `M` and the constants `C_A`, `C_L` of
+`Add(s, α)` and `Loc(s, δ, α)`, there is `C_F` such that for every law with local σ-algebras of
+unit range of dependence and every jointly measurable field `J` bounded by `M` on the unit balls
+of `p, q`, `Add(s, α)` with constant `C_A` and `Loc(s, δ, α)` with constant `C_L` give
+`Fluc(s, β)` with constant `C_F`. -/
+theorem exists_flucEstimateAt_of_add_local (hd : 1 ≤ d) (hmono : Monotone F)
+    (hFle : ∀ U, F U ≤ (inferInstance : MeasurableSpace Ω)) {M CA CL s β α δ : ℝ}
+    (hCA : 0 < CA) (hCL : 0 < CL) (hs1 : 1 < s) (hs2 : s ≤ 2)
+    (hβ0 : 0 < β) (hβd : β ≤ (d : ℝ) / 2) (hδ : 0 < δ) (hβα : β * (1 + δ) < α) :
+    ∃ CF : ℝ, 0 < CF ∧ ∀ (P : Measure Ω) [IsProbabilityMeasure P], HasUnitRange P F →
+      ∀ J : Ω → Vec d → ℝ → Vec d → Vec d → ℝ,
+      (∀ a z r p q, euclideanNorm p < 1 → euclideanNorm q < 1 → |J a z r p q| ≤ M) →
+      (∀ r p q, Measurable fun w : Ω × Vec d => J w.1 w.2 r p q) →
+      AddEstimateAt P J s α CA → LocFieldEstimateAt P F J s δ α CL →
+        FlucEstimateAt P J s β CF := by
+  have hβδ : 0 < β * (1 + δ) := mul_pos hβ0 (by linarith)
+  have hα0 : 0 < α := by linarith
+  have hβα' : β ≤ α := by nlinarith
+  refine exists_flucEstimateAt_of_centeredFieldBound hFle hCA hCL hs1 hs2 hα0 hβα'
+    fun B A hB0 hA0 => ?_
+  set c : ℝ := (1 + δ)⁻¹ with hcdef
+  have hc0 : 0 < c := by positivity
+  have hcα : β / α < c := by
+    rw [div_lt_iff₀ hα0, hcdef, ← div_eq_inv_mul, lt_div_iff₀ (by linarith)]
+    exact hβα
+  set η₁ : ℝ := (β / α + c) / 2 with hη₁def
+  set η₂ : ℝ := (η₁ + c) / 2 with hη₂def
+  have hβα0 : 0 < β / α := div_pos hβ0 hα0
+  have hη₁ : 0 < η₁ := by positivity
+  have hη₁c : η₁ < c := by linarith
+  have hη₁₂ : η₁ < η₂ := by linarith
+  have hη₂c : η₂ < c := by linarith
+  have hη₂ : η₂ * (1 + δ) < 1 := by
+    have h := mul_lt_mul_of_pos_right hη₂c (by linarith : (0 : ℝ) < 1 + δ)
+    rwa [hcdef, inv_mul_cancel₀ (by linarith)] at h
+  have hβη : β < η₁ * α := by
+    have h1 : β / α < η₁ := by linarith
+    rwa [div_lt_iff₀ hα0] at h1
+  exact exists_centeredOsBound_field (Ω := Ω) (F := F) (δ := δ) (α := α) (B := B) (A := A) hd
+    hmono hs1 hs2 hB0 hA0 hβ0 hβd hδ hη₁ hη₁₂ hη₂ hβη
 
 /-- **Proposition 4.12** (fluctuation estimates): for a jointly measurable field `J` bounded on
 the unit balls of `p, q`, local σ-algebras of unit range of dependence and the localization by

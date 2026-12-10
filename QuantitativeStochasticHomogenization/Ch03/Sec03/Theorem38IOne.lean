@@ -19,20 +19,26 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **Theorem 3.8 `(i)₁`**, for `d ≥ 2`, `Λ > 1` and `s ∈ (0, d)`: there are `δ ∈ (0, ½]` and `C`
-such that, for every law satisfying the assumptions, a random variable `X ≥ 1` with `X ≤ O_s(C)`
-satisfies, for almost every coefficient field: for every `u ∈ A_1` there is `p ∈ Ā_1` with
-`‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for every `R ≥ X`. -/
-theorem theorem_3_8_i_one (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
-    (hsd : s < d) :
-    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ ∃ C CX : ℝ, 0 ≤ C ∧ 0 < CX ∧
+/-- **Theorem 3.8 `(i)₁` with the exponent of (3.44)**, for `d ≥ 2` and `Λ > 1`: there is
+`α(d, Λ) > 0` (that of Proposition 3.2) such that, for every `s ∈ (0, d)`, with
+`δ := α(d - s) ∧ ½` (3.44), there is `C` such that, for every law satisfying the assumptions, a
+random variable `X ≥ 1` with `X ≤ O_s(C)` satisfies, for almost every coefficient field: for every
+`u ∈ A_1` there is `p ∈ Ā_1` with `‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for every
+`R ≥ X`. -/
+theorem theorem_3_8_i_one_exponent (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
+    ∃ α : ℝ, 0 < α ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C CX : ℝ, 0 ≤ C ∧ 0 < CX ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∃ X : CoefficientField d Λ → ℝ, OsBound P X s CX ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
         ∀ u ∈ solutionGrowthSpace a 1, ∃ p ∈ harmonicPolys (homogenizedMatrix P) 1,
           ∀ R : ℝ, X a ≤ R → scalarRms volume (ball 0 R) (fun x => u x - p x) ≤
-            C * R ^ (-δ) * scalarRms volume (ball 0 R) p := by
+            C * R ^ (-min (α * ((d : ℝ) - s)) (1 / 2)) * scalarRms volume (ball 0 R) p := by
+  obtain ⟨α, hα, h2all⟩ := theorem_3_8_ii_one_exponent hd hΛ
+  refine ⟨α, hα, fun s hs hsd => ?_⟩
   obtain ⟨C₀, hC₀, h380⟩ := theorem_3_8_zero hd hΛ hs hsd
-  obtain ⟨δ₂, hδ₂0, hδ₂2, C₂, CX₂, hC₂, hCX₂, h2⟩ := theorem_3_8_ii_one hd hΛ hs hsd
+  obtain ⟨C₂, CX₂, hC₂, hCX₂, h2⟩ := h2all s hs hsd
+  obtain ⟨δ₂, hδ₂def⟩ : ∃ δ₂ : ℝ, δ₂ = min (α * ((d : ℝ) - s)) (1 / 2) := ⟨_, rfl⟩
+  have hδ₂0 : 0 < δ₂ := by rw [hδ₂def]; exact lt_min (mul_pos hα (by linarith)) (by norm_num)
+  rw [← hδ₂def] at h2 ⊢
   obtain ⟨δ₀, hδ₀0, -, h50all⟩ := equation_3_50 hd hΛ hs hsd
   obtain ⟨n, hn⟩ : ∃ n : ℕ, n = ⌈1 / δ₀⌉₊ := ⟨_, rfl⟩
   have hn1 : 1 ≤ n := by
@@ -59,7 +65,7 @@ theorem theorem_3_8_i_one (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs
   obtain ⟨θ, C5, CX5, hCX5, hθC, h50⟩ := h50all δ hδ0 hδδ₀
   obtain ⟨hθ0, hθ1, hC50⟩ := hθC 2
   obtain ⟨C27, hC27, h27⟩ := scalarRms_homogeneousComponents_zero (d := d) 1
-  refine ⟨δ₂, hδ₂0, hδ₂2, C₂ * C27, (2 : ℝ) ^ s⁻¹ * max ((2 : ℝ) ^ s⁻¹ * max C₀ CX₂) CX5,
+  refine ⟨C₂ * C27, (2 : ℝ) ^ s⁻¹ * max ((2 : ℝ) ^ s⁻¹ * max C₀ CX₂) CX5,
     mul_nonneg hC₂ hC27, by positivity, fun P hP => ?_⟩
   obtain ⟨X₀, hX₀os, hX₀1, hX₀ae⟩ := h380 P hP
   obtain ⟨X₂, hX₂os, hX₂1, hX₂ae⟩ := h2 P hP
@@ -183,5 +189,22 @@ theorem theorem_3_8_i_one (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs
     _ ≤ C₂ * R ^ (-δ₂) * (C27 * scalarRms volume (ball 0 R) (fun x => dot v x + c₀)) :=
         mul_le_mul_of_nonneg_left hcomp (mul_nonneg hC₂ (Real.rpow_nonneg hR0.le _))
     _ = _ := by ring
+
+
+/-- **Theorem 3.8 `(i)₁`**, for `d ≥ 2`, `Λ > 1` and `s ∈ (0, d)`: there are `δ ∈ (0, ½]` and `C`
+such that, for every law satisfying the assumptions, a random variable `X ≥ 1` with `X ≤ O_s(C)`
+satisfies, for almost every coefficient field: for every `u ∈ A_1` there is `p ∈ Ā_1` with
+`‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for every `R ≥ X`. -/
+theorem theorem_3_8_i_one (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
+    (hsd : s < d) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ ∃ C CX : ℝ, 0 ≤ C ∧ 0 < CX ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∃ X : CoefficientField d Λ → ℝ, OsBound P X s CX ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
+        ∀ u ∈ solutionGrowthSpace a 1, ∃ p ∈ harmonicPolys (homogenizedMatrix P) 1,
+          ∀ R : ℝ, X a ≤ R → scalarRms volume (ball 0 R) (fun x => u x - p x) ≤
+            C * R ^ (-δ) * scalarRms volume (ball 0 R) p := by
+  obtain ⟨α, hα, h⟩ := theorem_3_8_i_one_exponent hd hΛ
+  exact ⟨min (α * ((d : ℝ) - s)) (1 / 2), lt_min (mul_pos hα (by linarith)) (by norm_num),
+    min_le_right _ _, h s hs hsd⟩
 
 end QSH

@@ -1,7 +1,13 @@
-import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110Core
 import QuantitativeStochasticHomogenization.Ch03.Sec04.LinearWeakGradient
 import Homogenization.Sobolev.Foundations.CubeNeumannW22CZ.EuclideanNormalized
 import Homogenization.Sobolev.Foundations.CubePoisson.Solver
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition112
+import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizer
+import QuantitativeStochasticHomogenization.Ch01.Sec02.TestPoincare
+import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17
+import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
+import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
 
 /-!
 # Lemma 1.13: the `L²` oscillation is bounded by the `Ĥ⁻¹` norm of the gradient

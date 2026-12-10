@@ -71,7 +71,8 @@ private theorem norm_fderiv_sq_le (φ : Vec d → ℝ) (x : Vec d) :
         pow_le_pow_left₀ (norm_nonneg _) h1 2
     _ ≤ _ := by rw [← h3]; exact h2
 
-private theorem sq_apply_le_euclideanSq (x : Vec d) (i : Fin d) : x i ^ 2 ≤ euclideanSq x := by
+/-- A squared coordinate is at most the squared Euclidean norm. Used by Lemma E.7. -/
+theorem sq_apply_le_euclideanSq (x : Vec d) (i : Fin d) : x i ^ 2 ≤ euclideanSq x := by
   have := Finset.single_le_sum (f := fun j => x j * x j) (fun j _ => mul_self_nonneg (x j))
     (Finset.mem_univ i)
   simpa [sq, euclideanSq, dot] using this
@@ -758,7 +759,8 @@ private theorem euclideanBall_subset_ball {ρ : ℝ} (hρ : 0 < ρ) :
     PDE.euclideanBall (0 : Vec d) ρ ⊆ ball (0 : Vec d) ρ := fun _ hx =>
   (EnergyE4.mem_ball_zero_iff_sq hρ).2 (EnergyE4.mem_euclideanBall_zero_iff.1 hx)
 
-private theorem ball_subset_euclideanBall {ρ : ℝ} (hρ : 0 < ρ) :
+/-- The ball of `Vec d` is contained in the Euclidean ball of the same radius. Used by Lemma E.7. -/
+theorem ball_subset_euclideanBall {ρ : ℝ} (hρ : 0 < ρ) :
     ball (0 : Vec d) ρ ⊆ PDE.euclideanBall (0 : Vec d) ρ := fun _ hx =>
   EnergyE4.mem_euclideanBall_zero_iff.2 ((EnergyE4.mem_ball_zero_iff_sq hρ).1 hx)
 
@@ -1435,19 +1437,22 @@ private theorem r_cancel (hd : 0 < d) {r : ℝ} (hr : 0 < r) :
     have := exponent_cancel (d := d) hd; push_cast at this; linarith]
   exact Real.rpow_zero r
 
-private theorem volume_ball_zero_eq (r : ℝ) (hr : 0 < r) :
+/-- The volume of the ball `B_r(0)` is `r^d |B_1|`. Used by Lemma E.7. -/
+theorem volume_ball_zero_eq (r : ℝ) (hr : 0 < r) :
     volume (ball (0 : Vec d) r) =
       ENNReal.ofReal (r ^ d * (volume (ball (0 : Vec d) 1)).toReal) := by
   have h := volume_ball_zero_mul (d := d) hr 1
   rw [mul_one] at h
   rw [h, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal (volume_ball_zero_ne_top 1)]
 
-private theorem volume_ball_one_pos : 0 < (volume (ball (0 : Vec d) 1)).toReal := by
+/-- The unit ball has positive volume. Used by Lemma E.7. -/
+theorem volume_ball_one_pos : 0 < (volume (ball (0 : Vec d) 1)).toReal := by
   refine ENNReal.toReal_pos ?_ (volume_ball_zero_ne_top 1)
   refine (EnergyE4.isOpen_ball_zero (d := d) one_pos).measure_ne_zero volume ⟨0, ?_⟩
   simp [ball, euclideanNorm, euclideanSq, dot]
 
-private theorem volume_cyl_eq {r ε : ℝ} (hr : 0 < r) :
+/-- The volume of the cylinder `B_r × (−εr², 0)`. Used by Lemma E.7. -/
+theorem volume_cyl_eq {r ε : ℝ} (hr : 0 < r) :
     volume (ball (0 : Vec d) r ×ˢ Ioo (-(ε * r ^ 2)) 0) =
       ENNReal.ofReal ((volume (ball (0 : Vec d) 1)).toReal * ε * r ^ (d + 2)) := by
   rw [Measure.volume_eq_prod, Measure.prod_prod, volume_ball_zero_eq r hr, Real.volume_Ioo,
