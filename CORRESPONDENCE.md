@@ -3948,6 +3948,12 @@ side is $O(L^{-2})$.
   (`Ch05/Sec02/Proposition521Green.lean`), `|∂^l u(x)| ≤ C|x|^{1−d−|l|} ‖f‖₁` for `|x| ≥ 2R`, every list `l` of directions
   (with `|l| = k + 1` for `∇^k ∇u`), by Green's representation at every order
   (`foldr_coordinateDerivative_constantCoefficientPotential_eq`); the library had the orders `≤ 2`.
+- Proposition 5.21 Step 3, "Combining this with (5.55)" (AKM 13471-13476): `exists_vecSmoothSobolevOneNorm_annulus_le`
+  (`Ch05/Sec02/Proposition521Step3.lean`), for a vector test `F` supported in `B̄₂` and `r ≥ 4`, the test
+  `(χ_{2r} − χ_r) P_ā F` is supported in `{‖z‖ ≤ 4r}` and `‖(χ_{2r} − χ_r) P_ā F‖_{W^{d,1}} ≤ C ‖F‖₁` with `C(d, ā)`
+  independent of `r`: the derivatives of order `m` are `≤ C r^{−d−m} ‖F‖₁` (`exists_abs_foldr_annulusGradient_le`, the
+  Green bounds with `‖∇^m χ_r‖ ≤ C r^{−m}`, `exists_norm_iteratedFDeriv_euclideanCutoff_le`), and the integral-order norm
+  is bounded with the volume `(8r)^d` explicit (`smoothSobolevOneNorm_natCast_le_of_foldr_le`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
