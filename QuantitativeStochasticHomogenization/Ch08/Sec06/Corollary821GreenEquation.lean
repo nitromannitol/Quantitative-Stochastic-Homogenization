@@ -21,8 +21,10 @@ hypotheses of the corollary. Its proofs use only the first component of `IsParab
 (the weak gradient of `P(t, ·, y)`) and (E.8) only through the slice bound of `∇ₓP(t, ·, y)` on
 `B_{√t}(z)`; the slice bound also follows from Lemma 8.1 and (8.47) (`green_slice_large`, the
 deterministic case of erratum 8.5-c (ii)), and the slice lemmas with the weak gradient of
-`P(t, ·, y)` alone are `green_slice_le_of_ae_of_grad`, `green_slice_large_of_grad` (Section 8.5). The
-first three results below repeat the remaining proofs of the bridge with these replacements (the x-part
+`P(t, ·, y)` alone are `green_slice_le_of_ae_of_grad`, `green_slice_large_of_grad` (Section 8.5).
+The
+first three results below repeat the remaining proofs of the bridge with these replacements (the
+x-part
 of (E.8) from Lemma 8.1 + (8.47)):
 
 * `lintegral_greenDxP_sq_poleAnnulus_le_of_grad`: the slice bound on an annulus around `y`, with
@@ -90,7 +92,8 @@ theorem lintegral_greenDxP_sq_poleAnnulus_le_of_grad (hd : 0 < d) {C₁ C₂ K �
       (by linarith) le_rfl
     have hzm : euclideanSq (z - y) ≥ m ^ 2 := by
       have h1 := hmA z hz
-      have h2 : euclideanNorm (z - y) ^ 2 = euclideanSq (z - y) := Real.sq_sqrt (euclideanSq_nonneg _)
+      have h2 : euclideanNorm (z - y) ^ 2 = euclideanSq (z - y) := Real.sq_sqrt (euclideanSq_nonneg
+          _)
       rw [← h2]
       exact pow_le_pow_left₀ hm h1 2
     have hle : Real.sqrt ((16 * d + 1) ^ d) * (4 * C₁ * C₂ * (K * envelopeConst d (α₁ / 4) 1 *
@@ -149,7 +152,8 @@ theorem greenGradientTimeSq_of_nashAronson (hd : 2 < d) (hΛ : 1 ≤ Λ) {K α�
     have hst : Real.sqrt t ≤ δ / 2 := by
       rw [show δ / 2 = Real.sqrt ((δ / 2) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
       exact Real.sqrt_le_sqrt (by have := ht.2; rw [hτ] at this; nlinarith)
-    have h := lintegral_greenDxP_sq_poleAnnulus_le_of_grad hd0 h81 h82 hC₁.le hC₂.le hK hα₁ hP hR1 hNA
+    have h := lintegral_greenDxP_sq_poleAnnulus_le_of_grad hd0 h81 h82 hC₁.le hC₂.le hK hα₁ hP hR1
+        hNA
       ht.1
       (y := y) (M := M) (δ := δ) (m := δ / 2) (by positivity) (fun z hz => by linarith [hz.1]) i
     have hvol : volume (poleAnnulus y (δ - Real.sqrt t) (M + Real.sqrt t)) ≤
@@ -167,7 +171,8 @@ theorem greenGradientTimeSq_of_nashAronson (hd : 2 < d) (hΛ : 1 ≤ Λ) {K α�
               Real.exp (-(α₁ / 4 * (δ / 2) ^ 2) / (4 * t))) / Real.sqrt t) ^ 2)) := by
           gcongr
           exact h.trans (by gcongr)
-      _ = volume (ball y (M + δ / 2 + 1)) * ENNReal.ofReal (timeWeight t * (L * (t ^ (-(d : ℝ) / 2) *
+      _ = volume (ball y (M + δ / 2 + 1)) * ENNReal.ofReal (timeWeight t * (L * (t ^ (-(d : ℝ) / 2)
+          *
               Real.exp (-(α₁ / 4 * (δ / 2) ^ 2) / (4 * t))) / Real.sqrt t) ^ 2) := by
           rw [ENNReal.ofReal_mul (timeWeight_pos ht.1).le]
           ring
@@ -194,7 +199,8 @@ theorem greenGradientTimeSq_of_nashAronson (hd : 2 < d) (hΛ : 1 ≤ Λ) {K α�
       rw [show δ / 2 = Real.sqrt ((δ / 2) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
       exact Real.sqrt_le_sqrt (by have := le_of_lt (show τ < t from ht); rw [hτ] at this; nlinarith)
     have hs0 : 0 < Real.sqrt t := Real.sqrt_pos.2 ht0
-    have h := lintegral_greenDxP_sq_poleAnnulus_le_of_grad hd0 h81 h82 hC₁.le hC₂.le hK hα₁ hP hR1 hNA
+    have h := lintegral_greenDxP_sq_poleAnnulus_le_of_grad hd0 h81 h82 hC₁.le hC₂.le hK hα₁ hP hR1
+        hNA
       ht0
       (y := y) (M := M) (δ := δ) (m := 0) le_rfl (fun z _ => Real.sqrt_nonneg _) i
     have hrad : |M| + Real.sqrt t + 1 ≤ κ * Real.sqrt t := by

@@ -216,7 +216,8 @@ theorem green_heatAverage_le {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ →
     (ht : 0 < t) (y : Vec d) :
     Integrable (fun z => P t z y * euclideanHeatKernel 1 (0 - z)) ∧
       |∫ z, P t z y * euclideanHeatKernel 1 (0 - z)| ≤ (4 * Real.pi * 1) ^ (-(d : ℝ) / 2) := by
-  obtain ⟨h1, h2⟩ := abs_integral_mul_heatKernelOne_le_of_integrable (integrable_green_slice hP ht y)
+  obtain ⟨h1, h2⟩ := abs_integral_mul_heatKernelOne_le_of_integrable (integrable_green_slice hP ht
+      y)
   refine ⟨h1, h2.trans (le_of_eq ?_)⟩
   have habs : ∫ z, |P t z y| = 1 := by
     rw [← integral_green_fst_eq_one hP ht y]

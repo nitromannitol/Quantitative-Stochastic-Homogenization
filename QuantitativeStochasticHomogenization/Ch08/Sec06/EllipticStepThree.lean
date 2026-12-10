@@ -17,14 +17,17 @@ the same statements:
 * `norm_le_scalarRms_dot_sub_ball`: `r ‖η‖ ⩽ K ‖z ↦ η·(z - x)‖_{L̲²(B_r(x))}` (the step "the
   `L̲²` norm of a linear function controls its slope" between (8.94) and the bound on
   `∇P̄ - ξ`);
-* `scalarRms_dot_le_affine_ball`: `‖z ↦ η·(z - x)‖_{L̲²(B_r(x))} ⩽ ‖z ↦ η·(z - x) + c‖_{L̲²(B_r(x))}`
+* `scalarRms_dot_le_affine_ball`:
+  `‖z ↦ η·(z - x)‖_{L̲²(B_r(x))} ⩽ ‖z ↦ η·(z - x) + c‖_{L̲²(B_r(x))}`
   (the constant is removed by the symmetry `z - x ↦ x - z` of the ball);
 * `norm_le_of_affine_eq_add`: if `η·(z - x) + c = h₁(z) + h₂(z)` on `B_ρ(x)`, then
   `ρ ‖η‖ ⩽ K (‖h₁‖_{L̲²(B_ρ(x))} + ‖h₂‖_{L̲²(B_ρ(x))})`;
 * `vectorRms_le_caccioppoli_of_flux`: the Caccioppoli inequality with a right-hand side in
   divergence form, `-∇·(a∇v) = ∇·F` in `B_r(z)`:
-  `‖∇v‖_{L̲²(B_{r/2}(z))} ⩽ C (r⁻¹ ‖v - k‖_{L̲²(B_r(z))} + ‖F‖_{L̲²(B_r(z))})` for every `k` (Lemma C.2
-  with `‖∇·F‖_{H̲⁻¹} ⩽ ‖F‖_{L̲²}`; the inequality used in the last step of Step 3, AKM.txt 21430–21432).
+  `‖∇v‖_{L̲²(B_{r/2}(z))} ⩽ C (r⁻¹ ‖v - k‖_{L̲²(B_r(z))} + ‖F‖_{L̲²(B_r(z))})` for every `k` (Lemma
+  C.2
+  with `‖∇·F‖_{H̲⁻¹} ⩽ ‖F‖_{L̲²}`; the inequality used in the last step of Step 3, AKM.txt
+  21430–21432).
 -/
 
 open MeasureTheory Set Filter
@@ -180,7 +183,8 @@ theorem norm_le_of_affine_eq_add :
 /-- **Caccioppoli with a divergence right-hand side**, `L̲²` form: there is `C(d, Λ)` such that if
 `-∇·(a∇v + F) = 0` weakly in `B_r(z)` (that is `-∇·a∇v = ∇·F`), with `v`, `∇v`, `F` in
 `L²(B_r(z))`, then `‖∇v‖_{L̲²(B_{r/2}(z))} ⩽ C (r⁻¹ ‖v - k‖_{L̲²(B_r(z))} + ‖F‖_{L̲²(B_r(z))})` for
-every constant `k` (`interiorCaccioppoli`, Lemma C.2, with `‖∇·F‖_{H̲⁻¹(B_r(z))} ⩽ ‖F‖_{L̲²(B_r(z))}`
+every constant `k` (`interiorCaccioppoli`, Lemma C.2, with
+`‖∇·F‖_{H̲⁻¹(B_r(z))} ⩽ ‖F‖_{L̲²(B_r(z))}`
 and the minimality of the mean). -/
 theorem vectorRms_le_caccioppoli_of_flux (hΛ : 1 ≤ Λ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (z : Vec d) (r : ℝ), 0 < r →

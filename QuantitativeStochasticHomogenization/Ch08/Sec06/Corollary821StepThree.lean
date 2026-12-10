@@ -35,7 +35,8 @@ Filled gap: the details, deterministic, for a fixed coefficient field:
   + d(‖ξ - p‖ + L r) sup_k ‖∇φ_k‖`, if `|∂_kf(x - y) - ∂_kf(z - y)| ⩽ L r`, `|∇∂_kf(z - y)| ⩽ M`
   and `|φ_k - h_k| ⩽ W` on `B_r(x)`;
 * `vectorRms_grad_sub_ellipticTwoScale_small_le`: Step 3 assembled (elliptic form), for radii
-  `r ∈ [X, R^{1-δ₁}]`, `R = |x - y|`: with the `C^{1,1}` approximation `c + ξ·(z - x) + ∑ ξ_k φ_k` of
+  `r ∈ [X, R^{1-δ₁}]`, `R = |x - y|`: with the `C^{1,1}` approximation `c + ξ·(z - x) + ∑ ξ_k φ_k`
+  of
   `u` above `X` (Theorem 3.8 (iii)₁), (8.74) in the form `|f(z - y) - u(z)| ⩽ C_E R^{-δ} R^{2-d}`,
   bounds on the derivatives of `f` (`f = Ḡ`) on `B_{R/2}(x)` and (3.85), (3.94) at `x`, `y`,
   the `L̲²(B_r(x))` distance of `∇u` to `∇F` is at most `C R^{-e} R^{1-d}`,
@@ -129,7 +130,8 @@ private theorem scalarRms_sum_le_c821s {U : Set (Vec d)} {ι : Type*} (s : Finse
 /-- **The slope `ξ` against `∇Ḡ(x - y)`** (the step after (8.94) in Step 3, elliptic form). There
 is `K` such that for `ρ > 0`, `x`, functions `U`, `u`, `φ_i`, slopes `p`, `ξ` and a constant `c`:
 if `|U - u| ⩽ E` a.e. on `B_ρ(x)`, `|U(z) - U(x) - p·(z - x)| ⩽ T` on `B_ρ(x)`,
-`‖u - (c + ξ·(z - x) + ∑ ξ_i φ_i)‖_{L̲²(B_ρ(x))} ⩽ A` and `‖φ_i - (φ_i)_{B_ρ(x)}‖_{L̲²(B_ρ(x))} ⩽ B`,
+`‖u - (c + ξ·(z - x) + ∑ ξ_i φ_i)‖_{L̲²(B_ρ(x))} ⩽ A` and
+`‖φ_i - (φ_i)_{B_ρ(x)}‖_{L̲²(B_ρ(x))} ⩽ B`,
 then `ρ ‖p - ξ‖ ⩽ K (E + T + A + d ‖ξ‖ B)`. -/
 theorem norm_sub_le_of_correctedAffine_ball :
     ∃ K : ℝ, 0 < K ∧ ∀ (x p ξ : Vec d) (ρ c E T A B : ℝ) (U u : Vec d → ℝ)
@@ -510,7 +512,8 @@ theorem vectorRms_sub_twoScaleGrad_le {f : Vec d → ℝ} {x y ξ : Vec d} {r L 
     intro V hV
     refine (hV.const_smul (d : ℝ)).of_le (hcont.comp_aestronglyMeasurable
       hV.aestronglyMeasurable) (ae_of_all _ fun z => ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ euclideanNorm (V z) from Real.sqrt_nonneg _), Pi.smul_apply,
+    rw [Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ euclideanNorm (V z) from Real.sqrt_nonneg _),
+        Pi.smul_apply,
       norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) d)]
     exact euclideanNorm_le_card_mul_norm_c821s _
   have hbm : MemLp b 2 (volume.restrict (ball x r)) := by
@@ -661,7 +664,8 @@ and (3.94) at `y` above `X`, then
 `‖g - ∇F‖_{L̲²(B_r(x))} ⩽ C R^{-e} R^{1-d}`, `e = min(θ', δ - θ', θ(1 - θ'), δ₁)`, where
 `∇F = ∇f(· - y) + ∑_k (∂_kf(· - y) ∇φ_k + (φ_k - (φ_k ∗ Φ(|· - y|², ·))(y)) ∇∂_kf(· - y))`. -/
 theorem vectorRms_grad_sub_ellipticTwoScale_small_le {Λ : ℝ} (hΛ : 1 ≤ Λ)
-    {θ θ' δ δ₁ K C₁ CE G₁ G₂ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hθ' : 0 ≤ θ') (hK : 0 ≤ K) (hC₁ : 0 ≤ C₁)
+    {θ θ' δ δ₁ K C₁ CE G₁ G₂ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hθ' : 0 ≤ θ') (hK : 0 ≤ K) (hC₁ : 0 ≤
+        C₁)
     (hCE : 0 ≤ CE) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂) :
     ∃ K₀ C : ℝ, 0 < K₀ ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (x y ξ : Vec d) (R c X r : ℝ)
       (f u : Vec d → ℝ) (g : Vec d → Vec d) (φ : Vec d → Vec d → ℝ)
