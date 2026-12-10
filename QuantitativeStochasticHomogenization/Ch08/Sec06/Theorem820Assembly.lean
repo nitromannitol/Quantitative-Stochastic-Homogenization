@@ -11,7 +11,10 @@ ROUTE DEVIATION (erratum 8.20-x, gap; ruled fill (c), coord-check 8.20-s-x): (8.
 `+ ∫ (P(τ, x, z) − P̄(τ, x − z)) P̄(T, z − y) dz` (the semigroup property of `P` and of `P̄`).
 Term 1 is `theorem_8_20_first_term_of_scale`, term 2
 is `theorem_8_20_second_term`. The result is `|P − P̄| ⩽ C t^{−η} gaussianDecay α t (x − y)`,
-`η = κ/(4d)`, `κ = θ/(d + 4)` (`theorem_8_20_abs_sub_le_of_scale`).
+`η = κ/(2(d + 2))`, `κ = θ/(2(d + 2))` (`theorem_8_20_abs_sub_le_of_scale`). The value of `η`
+balances the two terms (the ruling's `η = κ'/(d/2 + 1)` with `κ' = κ/4`, the exponent of (8.90) at
+the corrector exponent `θ/2`): term 1 is `τ^{−d/4} T^{−d/4−κ/4} ≈ t^{−d/2−η}` exactly when
+`η(d + 2)/2 = κ/4`, and term 2 is `(τ/T)^{1/2} ≈ t^{−η}`.
 
 Filled gaps:
 * term 1 is applied with the corrector exponent `θ/2` (the hypotheses (3.94), (3.85) and the flux
@@ -22,7 +25,7 @@ Filled gaps:
   almost everywhere, and at every point for continuous correctors.
 
 (8.70) is `theorem_8_20_pointwise_of_scale`: `|H − P| ⩽ |H − P̄| + |P − P̄|`, with the rate
-`t^{−κ/(4d)}` (`t^{−θ/2} ⩽ t^{−κ/(4d)}` for `t ⩾ 1`).
+`t^{−κ/(2(d + 2))}` (`t^{−θ/2} ⩽ t^{−κ/(2(d + 2))}` for `t ⩾ 1`).
 -/
 
 open MeasureTheory Set Filter
@@ -125,10 +128,11 @@ theorem two_le_rpow_of_le {b t : ℝ} (hb : 0 < b) (ht : (2 : ℝ) ^ (1 / b) ≤
 
 /-! ## The rate of term 1 -/
 
-/-- **The exponents of term 1**: for `t ⩾ 1`, `τ = t · t^{−2η}`, `t/2 ⩽ T`, `η d = κ/4`, `κ' = κ/2`,
+/-- **The exponents of term 1**: for `t ⩾ 1`, `τ = t · t^{−2η}`, `t/2 ⩽ T`, `η(d + 2) = κ/2`,
+`κ' = κ/2`,
 `τ^{−d/4} T^{−d/4−κ'/2} ⩽ (1/2)^{−d/4−κ'/2} t^{−η} t^{−d/2}`. -/
 theorem rpow_mul_rpow_le_term1 {κ κ' η t T : ℝ} (hd : 2 ≤ (d : ℝ)) (hκ : 0 < κ)
-    (hκ' : κ' = κ / 2) (hη : 0 < η) (hηd : η * d = κ / 4) (ht : 1 ≤ t) (hT : t / 2 ≤ T) :
+    (hκ' : κ' = κ / 2) (hηd : η * ((d : ℝ) + 2) = κ / 2) (ht : 1 ≤ t) (hT : t / 2 ≤ T) :
     (t * t ^ (-2 * η)) ^ (-(d : ℝ) / 4) * T ^ (-(d : ℝ) / 4 - κ' / 2) ≤
       (1 / 2 : ℝ) ^ (-(d : ℝ) / 4 - κ' / 2) * t ^ (-η) * t ^ (-(d : ℝ) / 2) := by
   have ht0 : 0 < t := by linarith
@@ -144,9 +148,9 @@ theorem rpow_mul_rpow_le_term1 {κ κ' η t T : ℝ} (hd : 2 ≤ (d : ℝ)) (hκ
     congr 1
     ring
   rw [hτ]
-  have hη8 : η ≤ κ / 8 := by nlinarith
   have hexp : (-(d : ℝ) / 4 + η * d / 2) + (-(d : ℝ) / 4 - κ' / 2) ≤ -η + -(d : ℝ) / 2 := by
-    rw [hηd, hκ']
+    rw [mul_add] at hηd
+    rw [hκ']
     linarith
   have hc0 : 0 ≤ (1 / 2 : ℝ) ^ (-(d : ℝ) / 4 - κ' / 2) := Real.rpow_nonneg (by norm_num) _
   calc t ^ (-(d : ℝ) / 4 + η * d / 2) * T ^ (-(d : ℝ) / 4 - κ' / 2)
@@ -167,8 +171,8 @@ theorem rpow_mul_rpow_le_term1 {κ κ' η t T : ℝ} (hd : 2 ≤ (d : ℝ)) (hκ
 
 /-- **(8.70), the bound of `|P − P̄|`** (Theorem 8.20, Step 2, erratum 8.20-x, fill (c)),
 deterministic form: under the hypotheses of `theorem_8_20_L2_of_scale`, for `X² ⩽ t^{1−κ}`,
-`κ = θ/(d + 4)`, and every `x`,
-`|P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−κ/(4d)} t^{−d/2} exp(−α|x − y|²/(4t))`. -/
+`κ = θ/(2(d + 2))`, and every `x`,
+`|P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−κ/(2(d + 2))} t^{−d/2} exp(−α|x − y|²/(4t))`. -/
 theorem theorem_8_20_abs_sub_le_of_scale (h822 : lemma_8_22_statement)
     (h825 : lemma_8_25_statement) (d : ℕ) (Λ : ℝ) (hd : 2 ≤ d) (θ : ℝ) (hθ : 0 < θ)
     (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) (CA CG CE : ℝ → ℝ) (K : ℝ) :
@@ -188,7 +192,8 @@ theorem theorem_8_20_abs_sub_le_of_scale (h822 : lemma_8_22_statement)
       FluxCorrectorL2Above cd.S y X θ K →
       ∀ t : ℝ, 0 < t → X ^ 2 ≤ t ^ (1 - theorem820SplitExponent d θ) → ∀ x : Vec d,
         |P t x y - homogenizedHeatKernel aBar t (x - y)| ≤
-          C * t ^ (-(theorem820SplitExponent d θ / (4 * d))) * gaussianDecay α t (x - y) := by
+          C * t ^ (-(theorem820SplitExponent d θ / (2 * ((d : ℝ) + 2)))) *
+            gaussianDecay α t (x - y) := by
   set κ := theorem820SplitExponent d θ with hκ
   set κ' := theorem820SplitExponent d (θ / 2) with hκ'
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
@@ -200,11 +205,11 @@ theorem theorem_8_20_abs_sub_le_of_scale (h822 : lemma_8_22_statement)
   have hκ1 : κ ≤ 1 := by
     rw [hκ, theorem820SplitExponent, div_le_one (by linarith)]
     linarith
-  set η := κ / (4 * d) with hη
+  set η := κ / (2 * ((d : ℝ) + 2)) with hη
   have hη0 : 0 < η := div_pos hκ0 (by linarith)
-  have hηd : η * d = κ / 4 := by
-    rw [hη]
-    field_simp
+  have hηd : η * ((d : ℝ) + 2) = κ / 2 := by
+    rw [hη, div_mul_eq_mul_div, div_eq_div_iff (by positivity) (by norm_num)]
+    ring
   -- the constants
   set a₀ := (α + Λ⁻¹) / 2 with ha₀
   have hαa : α < a₀ := by linarith
@@ -387,7 +392,7 @@ theorem theorem_8_20_abs_sub_le_of_scale (h822 : lemma_8_22_statement)
   have hr1 : C₁ * τ ^ (-(d : ℝ) / 4) * T ^ (-(d : ℝ) / 4 - κ' / 2) *
       Real.exp (-(α * euclideanSq (x - y)) / (4 * t)) ≤
         C₁ * c₁ * t ^ (-η) * gaussianDecay α t (x - y) := by
-    have hr := rpow_mul_rpow_le_term1 (d := d) hd2 hκ0 hκκ' hη0 hηd ht1 hT2
+    have hr := rpow_mul_rpow_le_term1 (d := d) hd2 hκ0 hκκ' hηd ht1 hT2
     have hE := (Real.exp_pos (-(α * euclideanSq (x - y)) / (4 * t))).le
     calc C₁ * τ ^ (-(d : ℝ) / 4) * T ^ (-(d : ℝ) / 4 - κ' / 2) *
           Real.exp (-(α * euclideanSq (x - y)) / (4 * t))
@@ -558,8 +563,8 @@ theorem theorem_8_20_H_sub_le (d : ℕ) (Λ : ℝ) (θ : ℝ) (hθ : 0 ≤ θ) (
 
 /-- **(8.70) of Theorem 8.20, deterministic form** (Steps 1-2, erratum 8.20-x, fill (c)): under
 the hypotheses of `theorem_8_20_L2_of_scale` and continuous correctors, for `X² ⩽ t^{1−κ}`,
-`κ = θ/(d + 4)`, the heat averages of the correctors at `(t, y)` exist and, for every `x`,
-`|H(t, x, y) − P(t, x, y)| + |P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−κ/(4d)} t^{−d/2}
+`κ = θ/(2(d + 2))`, the heat averages of the correctors at `(t, y)` exist and, for every `x`,
+`|H(t, x, y) − P(t, x, y)| + |P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−κ/(2(d + 2))} t^{−d/2}
 exp(−α|x − y|²/(4t))`; `|H − P| ⩽ |H − P̄| + |P − P̄|` (AKM 21262-21265). -/
 theorem theorem_8_20_pointwise_of_scale (h822 : lemma_8_22_statement)
     (h825 : lemma_8_25_statement) (d : ℕ) (Λ : ℝ) (hd : 2 ≤ d) (θ : ℝ) (hθ : 0 < θ)
@@ -584,12 +589,13 @@ theorem theorem_8_20_pointwise_of_scale (h822 : lemma_8_22_statement)
         ∀ x : Vec d,
           |greenTwoScaleExpansion aBar cd.φ t x y - P t x y| +
             |P t x y - homogenizedHeatKernel aBar t (x - y)| ≤
-          C * t ^ (-(theorem820SplitExponent d θ / (4 * d))) * gaussianDecay α t (x - y) := by
+          C * t ^ (-(theorem820SplitExponent d θ / (2 * ((d : ℝ) + 2)))) *
+            gaussianDecay α t (x - y) := by
   set κ := theorem820SplitExponent d θ with hκ
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hκθ : κ / (4 * d) ≤ θ / 2 := by
+  have hκθ : κ / (2 * ((d : ℝ) + 2)) ≤ θ / 2 := by
     rw [hκ, theorem820SplitExponent, div_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-    have h2 : (2 : ℝ) ≤ ((d : ℝ) + 4) * (4 * d) := by nlinarith
+    have h2 : (2 : ℝ) ≤ 2 * ((d : ℝ) + 2) * (2 * ((d : ℝ) + 2)) := by nlinarith
     exact mul_le_mul_of_nonneg_left h2 hθ.le
   have hκ1 : κ < 1 := by
     rw [hκ, theorem820SplitExponent, div_lt_one (by linarith)]
@@ -620,7 +626,7 @@ theorem theorem_8_20_pointwise_of_scale (h822 : lemma_8_22_statement)
     hosc hL2 hflux t ht hXt x
   have h2 := hHb x
   have hg := gaussianDecay_nonneg (α := α) ht (x - y)
-  have hrate : t ^ (-θ / 2) ≤ t ^ (-(κ / (4 * d))) :=
+  have hrate : t ^ (-θ / 2) ≤ t ^ (-(κ / (2 * ((d : ℝ) + 2)))) :=
     Real.rpow_le_rpow_of_exponent_le ht1 (by linarith)
   have hHP : |greenTwoScaleExpansion aBar cd.φ t x y - P t x y| ≤
       |greenTwoScaleExpansion aBar cd.φ t x y - homogenizedHeatKernel aBar t (x - y)| +
@@ -629,11 +635,11 @@ theorem theorem_8_20_pointwise_of_scale (h822 : lemma_8_22_statement)
       (homogenizedHeatKernel aBar t (x - y)) (P t x y)
     rwa [abs_sub_comm (homogenizedHeatKernel aBar t (x - y)) (P t x y)] at this
   have h2' : C₂ * t ^ (-θ / 2) * gaussianDecay α t (x - y) ≤
-      C₂ * t ^ (-(κ / (4 * d))) * gaussianDecay α t (x - y) := by gcongr
+      C₂ * t ^ (-(κ / (2 * ((d : ℝ) + 2)))) * gaussianDecay α t (x - y) := by gcongr
   calc |greenTwoScaleExpansion aBar cd.φ t x y - P t x y| +
         |P t x y - homogenizedHeatKernel aBar t (x - y)|
-      ≤ C₂ * t ^ (-(κ / (4 * d))) * gaussianDecay α t (x - y) +
-          2 * (C₁ * t ^ (-(κ / (4 * d))) * gaussianDecay α t (x - y)) := by linarith
-    _ = (2 * C₁ + C₂) * t ^ (-(κ / (4 * d))) * gaussianDecay α t (x - y) := by ring
+      ≤ C₂ * t ^ (-(κ / (2 * ((d : ℝ) + 2)))) * gaussianDecay α t (x - y) +
+          2 * (C₁ * t ^ (-(κ / (2 * ((d : ℝ) + 2)))) * gaussianDecay α t (x - y)) := by linarith
+    _ = (2 * C₁ + C₂) * t ^ (-(κ / (2 * ((d : ℝ) + 2)))) * gaussianDecay α t (x - y) := by ring
 
 end QSH

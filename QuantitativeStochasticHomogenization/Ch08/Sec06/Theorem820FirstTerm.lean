@@ -233,7 +233,7 @@ theorem abs_integral_mul_le_of_weighted {a β η τ T B Cb : ℝ} (ha : 0 < a) (
 /-- **Theorem 8.20, Step 2, term 1** (erratum 8.20-x, fill (c); the printed first integral of
 (8.91), AKM 21236–21255, with the pairing swapped and the times `T = t − τ`, `τ ⩽ t/2`),
 deterministic form, with the hypotheses of `theorem_8_20_L2_of_scale` at the time `T`
-(`X² ⩽ T^{1−κ}`, `κ = θ/(d + 4)`):
+(`X² ⩽ T^{1−κ}`, `κ = θ/(2(d + 2))`):
 `|∫ (P(T, z, y) − P̄(T, z − y)) P(τ, x, z) dz| ⩽ C τ^{−d/4} T^{−d/4 − κ/2} exp(−α|x − y|²/(4t))`.
 As printed: Hölder, (8.90) at `(T, y)` with the weight exponent `a = (α + Λ⁻¹)/2`; the second factor
 by (8.47) for `P(τ, x, ·)` and `memLp_and_eLpNorm_gaussianDecay_mul_exp_neg_le`, whose exponent

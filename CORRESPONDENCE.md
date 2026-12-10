@@ -4435,7 +4435,7 @@ side is $O(L^{-2})$.
 
 - **(8.90), Step 1** (`QSH.theorem_8_20_L2_of_scale`): deterministic form, in the style of Lemmas 8.22-8.25; Lemmas 8.22 and
   8.25 are hypotheses (`lemma_8_22_statement`, `lemma_8_25_statement`), Lemma 8.23 is `lemma_8_23`. The book's split parameter `θ`
-  is `κ = θ/(d + 4)` (`theorem820SplitExponent`), `θ` being the corrector exponent; the exponent of (8.90) is `κ/2`. Printed route:
+  is `κ = θ/(2(d + 2))` (`theorem820SplitExponent`; the print's `δ(2 + d)⁻¹(d − σ)` with its `δ(d − σ)` read as `θ/2`), `θ` being the corrector exponent; the exponent of (8.90) is `κ/2`. Printed route:
   `s = t^{1−κ}`, the decomposition into `v`, `P − Q`, `w`, `H − P̄` (with `−v`: `w = H − Q − v` by (8.85)), Lemmas 8.23, 8.22,
   8.25 (`ε = ½`) and (3.94). Filled gaps: the bound of `H − P̄` from (8.82) at the time `t` with the absorption of
   `1 + |x − y|/√t`; the times `t^κ < 3` (Lemma 8.22 needs `t ⩾ 3s`) by (8.47).
@@ -4451,8 +4451,8 @@ side is $O(L^{-2})$.
   (`gaussianDecay_shift_le`); the first moment at the scale `√τ`. The ruling's sketch expands to second order; the first
   order gives the same factor `(τ/T)^{1/2}`.
 - **(8.70), Step 2, assembly** (`Ch08/Sec06/Theorem820Assembly.lean`):
-  - `QSH.theorem_8_20_abs_sub_le_of_scale`: `|P − P̄| ⩽ C t^{−κ/(4d)} gaussianDecay α t (x − y)` for `X² ⩽ t^{1−κ}`,
-    with `τ = t^{1−2η}`, `η = κ/(4d)`, `T = t − τ`, by the semigroup property of `P` and of `P̄`
+  - `QSH.theorem_8_20_abs_sub_le_of_scale`: `|P − P̄| ⩽ C t^{−κ/(2(d + 2))} gaussianDecay α t (x − y)` for `X² ⩽ t^{1−κ}`,
+    with `τ = t^{1−2η}`, `η = κ/(2(d + 2))` (the balanced value of the ruling), `T = t − τ`, by the semigroup property of `P` and of `P̄`
     (`integral_homogenizedHeatKernel_mul`). Filled gaps: term 1 at the time `T < t` is applied with the corrector
     exponent `θ/2` (the hypotheses are monotone in `θ` above `X ⩾ 1`: `CorrectorOscillationAbove.mono` and its
     companions), so that `X² ⩽ t^{1−κ}` gives `X² ⩽ T^{1−κ/2}` once `t^{κ/2} ⩾ 2`; the times below a threshold `t₀` by
@@ -4460,8 +4460,8 @@ side is $O(L^{-2})$.
   - `QSH.theorem_8_20_H_sub_le`: `|H − P̄| ⩽ C t^{−θ/2} gaussianDecay α t (x − y)` at every `x`, by (8.82) at the time
     `t` (AKM 21198-21212). Filled gap: (8.82) holds almost everywhere, and at every point for continuous correctors
     (`le_of_ae_le_of_continuous`); the statement of Theorem 8.20 assumes continuous correctors almost surely.
-  - `QSH.theorem_8_20_pointwise_of_scale`: (8.70), `|H − P| + |P − P̄| ⩽ C t^{−κ/(4d)} gaussianDecay α t (x − y)`, by
-    `|H − P| ⩽ |H − P̄| + |P − P̄|` (AKM 21262-21265); the exponent `δ(d − σ)` of the statement is `κ/(4d)`.
+  - `QSH.theorem_8_20_pointwise_of_scale`: (8.70), `|H − P| + |P − P̄| ⩽ C t^{−κ/(2(d + 2))} gaussianDecay α t (x − y)`, by
+    `|H − P| ⩽ |H − P̄| + |P − P̄|` (AKM 21262-21265); the exponent `δ(d − σ)` of the statement is `κ/(2(d + 2))`.
 ## Section 3.3: (3.42) and (3.76) for every k (`Ch03/Sec03/Theorem38DimensionInduction.lean`)
 
 - (3.42) and (3.76) (`equation_3_42`, `equation_3_76`, module `Ch03/Sec03/Theorem38DimensionInduction.lean`): the book's

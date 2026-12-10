@@ -15,10 +15,11 @@ correctors satisfy (3.94), (3.85) and (6.8) at `y` above a scale `X ⩾ 1` with 
 is `lemma_8_23`.
 
 **Naming.** The book's time-split parameter `θ` (`s := t^{1−θ}`) is `κ` here
-(`theorem820SplitExponent d θ = θ/(d + 4)`), because `θ` is the corrector exponent of the
-statements. With the book's exponent `δ(d − σ)` for `θ`, the book's choice
-`δ(2 + d)⁻¹(d − σ) ∧ (d − σ)/(2σ) ∧ ½` is `θ/(d + 2)` up to the last two caps; `θ/(d + 4)` keeps a
-margin for the factor `s^{−θ/2}` of Lemma 8.25 (see below). The exponent of (8.90) is `ν = κ/2`.
+(`theorem820SplitExponent d θ = θ/(2(d + 2))`), because `θ` is the corrector exponent of the
+statements. The book's exponent `δ(d − σ)` is `θ/2` here (Lemmas 8.23 and 8.25 give `s^{−θ/2}`,
+(8.82) gives `√t^{1−θ}`), so the book's choice `δ(2 + d)⁻¹(d − σ) ∧ (d − σ)/(2σ) ∧ ½` (AKM 21225)
+is `θ/(2(d + 2))` up to the last two caps, which belong to the random layer
+(`Theorem820Random.lean`). The exponent of (8.90) is `ν = κ/2`.
 
 The proof follows the print.
 
@@ -254,9 +255,9 @@ theorem eLpNorm_sub_mul_exp_le_of_pieces {α β t c₁ c₂ c₃ c₄ e : ℝ} (
 
 /-! ## Step 1: (8.90) -/
 
-/-- **The time-split exponent** `κ = θ/(d + 4)`: the book's `θ` of Step 1 (`s := t^{1−θ}`),
+/-- **The time-split exponent** `κ = θ/(2(d + 2))`: the book's `θ` of Step 1 (`s := t^{1−θ}`),
 renamed because `θ` is the corrector exponent here (the book's `δ(d − σ)`). -/
-def theorem820SplitExponent (d : ℕ) (θ : ℝ) : ℝ := θ / ((d : ℝ) + 4)
+def theorem820SplitExponent (d : ℕ) (θ : ℝ) : ℝ := θ / (2 * ((d : ℝ) + 2))
 
 private theorem euclideanNorm_unitVector_g9 (k : Fin d) : euclideanNorm (unitVector k) = 1 := by
   change Real.sqrt (∑ i, (Pi.single k (1 : ℝ) : Vec d) i * (Pi.single k (1 : ℝ) : Vec d) i) = 1
@@ -268,7 +269,7 @@ private theorem euclideanNorm_unitVector_g9 (k : Fin d) : euclideanNorm (unitVec
 `θ ∈ (0, 1]`, `α ∈ (0, Λ⁻¹)`, the constants `CA` of (8.47), `CG` of (8.52) and `K` of (3.85),
 (3.94), (6.8), there is `C` such that, for `a`, `aBar`, `cd`, `P` as in Lemmas 8.22–8.25, a
 `1`-Lipschitz `X_f` above which (8.52) holds, `y` at which the correctors satisfy (3.94), (3.85)
-and (6.8) above `X ⩾ 1` with `0 ⩽ X_f(y) ⩽ X`, and `t` with `X² ⩽ t^{1−κ}`, `κ = θ/(d + 4)`:
+and (6.8) above `X ⩾ 1` with `0 ⩽ X_f(y) ⩽ X`, and `t` with `X² ⩽ t^{1−κ}`, `κ = θ/(2(d + 2))`:
 `‖(P(t, ·, y) − P̄(t, · − y)) exp(α|· − y|²/(4t))‖_{L²(ℝ^d)} ⩽ C t^{−d/4 − κ/2}`.
 
 ROUTE DEVIATION (erratum 8.20-s, ruled fix (a)): the print claims that `√t ⩾ Y_σ(y) =
@@ -306,10 +307,12 @@ theorem theorem_8_20_L2_of_scale (h822 : lemma_8_22_statement) (h825 : lemma_8_2
   set κ := theorem820SplitExponent d θ with hκ
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hκ0 : 0 < κ := div_pos hθ (by linarith)
-  have hκd : κ * ((d : ℝ) + 4) = θ := by
+  have hκd : κ * (2 * ((d : ℝ) + 2)) = θ := by
     rw [hκ, theorem820SplitExponent]
-    field_simp
-  have hκθ : κ ≤ θ / 6 := by nlinarith
+    exact div_mul_cancel₀ θ (by positivity)
+  have hk4 : κ * ((d : ℝ) + 4) ≤ θ := by
+    nlinarith [mul_nonneg hκ0.le (Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
+  have hκθ : κ ≤ θ / 6 := by nlinarith [mul_le_mul_of_nonneg_left hd2 hκ0.le]
   have hΛ : 0 < Λ⁻¹ := hα.trans hαΛ
   set α₁ := (α + Λ⁻¹) / 2 with hα₁
   set α₂ := (α₁ + Λ⁻¹) / 2 with hα₂
@@ -452,7 +455,7 @@ theorem theorem_8_20_L2_of_scale (h822 : lemma_8_22_statement) (h825 : lemma_8_2
       have e1 : (1 - κ) * (-(d : ℝ) / 4 - θ / 2) + κ * (1 / 2) =
           -(d : ℝ) / 4 - θ / 2 + κ * ((d : ℝ) + 4) / 4 + κ * θ / 2 - κ / 2 := by ring
       have e2 : -κ / 2 + -(d : ℝ) / 4 = -(d : ℝ) / 4 - κ / 2 := by ring
-      rw [e1, e2, hκd]
+      rw [e1, e2]
       linarith
     -- the corrector family
     have hfam : IsCoordinateCorrectorFamily a cd.φ cd.Dφ := fun k =>
