@@ -307,7 +307,8 @@ private theorem exists_blockDecomposition_comboBlock_of_frameSum {s η : ℝ} (h
     push_cast
     ring
 
-/-- **The decomposition (5.116)-(5.117) of Step 3**, the frames summed as a finite sum (AKM 14454ff):
+/-- **The decomposition (5.116)-(5.117) of Step 3**, the frames summed as a finite sum
+(AKM 14454ff):
 with `t = (Nρ)^{η}` and the conditions of `exists_smallCentered_tile`, the block of the scale `Nρ`
 has a `BlockDecomposition` into `N^d` independent blocks close to the blocks of the scale `r₀`,
 with the error `(n + 1) K (N^{d/2} ρ^{-(1-β_A)/2} + ρ^{-(1-β_B)/2} + r₀^{-ε} + (ρ - r₀)/r₀)`. -/
@@ -379,7 +380,8 @@ theorem exists_blockDecomposition_comboBlock {s η : ℝ} (hd : 2 ≤ d) (hΛ : 
 /-- **The decomposition (5.111) of Step 2**, the frames summed by Lemmas A.9 and A.12
 (AKM 14400-14420): with `t = (Nρ)^{η}` and the conditions of `exists_smallCentered_tile`, the block
 of the scale `Nρ` has a `BlockDecomposition` into `N^d` independent blocks close to the blocks of
-the scale `r₀`, with the error `(n + 1) K (ρ^{-(1-β_A)/2} + ρ^{-(1-β_B)/2} + r₀^{-ε} + (ρ - r₀)/r₀)`,
+the scale `r₀`,
+with the error `(n + 1) K (ρ^{-(1-β_A)/2} + ρ^{-(1-β_B)/2} + r₀^{-ε} + (ρ - r₀)/r₀)`,
 with no factor `N^{d/2}`. -/
 theorem exists_blockDecomposition_comboBlock_frameSum {s η : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
     (hw : BlockWindow d s δ γ η) {βA βB b : ℝ} (hβA0 : 0 ≤ βA) (hβA1 : βA ≤ 1) (hβB0 : 0 ≤ βB)
