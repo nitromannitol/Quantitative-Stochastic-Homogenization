@@ -4045,6 +4045,11 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   printed (Lemma 8.19, Step 1, AKM 20376-20423). The steps are the layer cake, the change of variables
   `λ = exp(−βr²/4)`, Fubini, and the bound of the integral over `r ∈ [0, 1]` by the one over `[1, 2]`. The constants are
   `C(β, d)` and `C'(β, d) = (1 + e^β)C`.
+- **Theorem 8.16 for `G = ellipticGreenOf P`, `d ≥ 3`** (`theorem_8_16_ellipticGreenOf`, `Ch08/Sec05/Theorem816Green.lean`):
+  `theorem_8_16` with `DG = ∫_0^∞ ∇ₓP dt` (`greenGradOf`) and `DDG = ∫_0^∞ ∇_y∇ₓP dt` (`greenMixedOf`), AKM 20070; the `DG`
+  and `DDG` clauses and the joint measurability from the M10 bridges. Open inputs (named hypotheses): the joint
+  measurability of `∇ₓP`, `∇_y∇ₓP` (Proposition E.1), `MixedTimeSq`, `MixedTimeWeighted` and (E.8). `d = 2` ((8.50)) is not
+  covered: route question in report q30m10d.
 - **Lemmas 8.1 and 8.2 at a general centre** (`Ch08/Sec05/CentredCaccioppoli.lean`, `lemma_8_1_at`, `lemma_8_2_at`, plan
   task M3). Filled gap: the book applies Lemmas 8.1 and 8.2 on `Q_r(t, x)` (AKM 18817 and Section 8.5) without comment. The
   proof translates the solution and the coefficient field (`a(x₀ + ·)`), applies `lemma_8_1`/`lemma_8_2`, and translates
@@ -4179,10 +4184,6 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - `HasHeatAverage` for the heat averages of the correctors;
   - `Integrable` for the Duhamel integrands of `Q` and `v`;
   - `MemLp` with every `L̲²` bound.
-- **Lemma 8.22, (E.8).** (E.8) of Proposition E.1 for every `α' ∈ (0, Λ⁻¹)` is an explicit hypothesis
-  (`GreenGradientEnergyBound`, constant `CE α'`), as in `lemma_8_19_statement`; the printed proof uses it through (8.65) and
-  erratum 8.5-e. A completion of the encoded hypotheses of the printed `P` (Proposition E.1), not an erratum (ruling
-  lc-coord 9 Dec 23:47Z, checked by lc-chk).
 - **The facts on `P̄`** (`Ch08/Sec06/HomogenizedHeatKernel.lean`): filled gap (direct computation). The print states
   (8.45)-(8.46) without proof ("Note that", AKM 19869-19881). In the proof of Lemma 8.24 it asserts the display
   `max_{k ≤ 3} t^k|∇^kP̄|² exp(α|x|²/2t) ≤ C t^{−d} exp(−(Λ⁻¹ − α)|x|²/4t)` with "C(α, d, Λ)" (AKM 20942-20953). The
@@ -4195,6 +4196,10 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   explicit constant `(4π)^{−d/2} m!/ε^m`, `ε = (Λ⁻¹ − α)/4`, of the Gaussian absorption. This was a rework after
   audit ra81. Form: `|∇^kP̄|` is stated per coordinate (equivalent up to `d^{k/2}`), and the display at `x` stands
   for the print's `x − y`.
+- **Lemma 8.22, (E.8).** (E.8) of Proposition E.1 for every `α' ∈ (0, Λ⁻¹)` is an explicit hypothesis
+  (`GreenGradientEnergyBound`, constant `CE α'`), as in `lemma_8_19_statement`; the printed proof uses it through (8.65) and
+  erratum 8.5-e. A completion of the encoded hypotheses of the printed `P` (Proposition E.1), not an erratum (ruling
+  lc-coord 9 Dec 23:47Z, checked by lc-chk).
 
 ## Lemma 8.24, the identity (8.83) (`Ch08/Sec06/Lemma824HeatAverage.lean`, `Ch08/Sec06/Lemma824Identity.lean`)
 
@@ -4283,6 +4288,93 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   The scale is `Y_σ := max 1 (X^p)`: `Y_σ ⩾ 1` for every realization; `Y_σ^{1/p} = max 1 X` is 1-Lipschitz
   (`abs_max_one_theorem820Scale_rpow_sub_le`); `Y_σ = X^p` almost surely (Remark 8.14), so `O_σ` is unchanged; and
   `Y_σ ⩾ X^p`, so (8.70) and (8.71), which hold above `X^p`, hold above `Y_σ` (filled gaps).
+
+## Corollary 8.21, (8.74) (`Ch08/Sec06/Corollary821.lean`, `Ch08/Sec06/Corollary821Two.lean`)
+
+- **(8.74) above the scale, for one coefficient field: route deviation, erratum 8.21-small** (ruling lc-coord
+  10 Dec 09:25Z, coord-check-q31g12 by lc-chk2).
+  - The print: "(8.74) is immediately obtained from (8.70) by integration in time" (AKM 21434-21435). (8.70) holds only
+    for `√t ⩾ Y_σ(y)`; below, only (8.47) is available, and its contribution has no factor `|x − y|^{−δ'}` when
+    `|x − y|` is close to `Y_σ(y)`.
+  - The replacement (no statement change, `Y` and `δ` of `corollary_8_21_statement` are existential): the scale is
+    `ρ^q`, `ρ = max(1, Y₂₀)` at `σ′ = (σ + d)/2`, `q = σ′/σ`, and `δ := δ₂₀/2`.
+    - `setIntegral_gaussianDecay_Ioc_le_of_rpow_le`: for `R ⩾ ρ^q`, the times `t ⩽ ρ²` contribute at most
+      `(4/α)^{d/2}Γ(d/2) R^{−2(1−1/q)} R^{2−d}`. This uses `t^{−d/2}e^{−αR²/4t} ⩽ ρ²t^{−1}·t^{−d/2}e^{−αR²/4t}` and the
+      Gamma integral.
+    - `ellipticGreen_sub_homogenizedEllipticGreen_le_of_rpow_le` (`d > 2`): `|G − Ḡ| ⩽ C′R^{−δ′}R^{2−d}`, with
+      `δ′ = min(2β, 2(1 − 1/q))`.
+    - `ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two_of_rpow_le` (`d = 2`, with erratum E3): the same
+      bound for `G − c(y) − Ḡ`.
+- **The inputs of (8.50) in `d = 2` (`Corollary821Two.lean`).** The print says "The convergence of this limit is a
+  consequence of Nash's Hölder estimate" (AKM 19918-19919).
+  - Existence of `Ḡ` for `d = 2`: filled gap, by the mean value theorem for `P̄(t, ·)` (the Lipschitz bound of the explicit
+    kernel, in the role of the Hölder estimate).
+  - Existence of `G(x, y)` for `d = 2`: by the E3 decomposition (route of erratum E3), not by Nash's Hölder estimate.
+  - The heat averages of `P(t, ·, y)` are bounded by `sup Φ(1, ·)` (mass one, (E.4)) and measurable in `t` (continuity).
+  - `Ḡ(w)` exists by the mean value theorem for `P̄(t, ·)` and the first moment of `Φ(1, ·)`.
+  - The limit defining `c(y)` exists by the mean value theorem and (8.70) at every point above the scale.
+- Status: the random assembly of `corollary_8_21_statement` is pending.
+
+## Corollary 8.21, (8.75) (`Ch08/Sec06/Corollary821GreenBar.lean`, `EllipticStepThree.lean`, `Corollary821StepThree.lean`)
+
+- **The print.** "Alternatively, we can obtain (8.75) from (8.74) by repeating the argument of Step 2 in the proof of
+  Theorem 8.20 above, using the (elliptic) C^{1,1} regularity estimate. The details are left to the reader."
+  (AKM 21443-21445). Print slip: the `C^{1,1}` argument is Step 3 of that proof (AKM 21270-21432); Step 2 is the
+  semigroup step.
+- **Route (ruling for (8.75), option (c)): filled gap, the elliptic repetition of Step 3.**
+  - Time is removed, `P(t, ·, y)` becomes `u = G(·, y) − c(y)` on `B_{R/2}(x)` with `R = |x − y|`, Theorem 8.12
+    (`k = 1`) becomes Theorem 3.8 (iii)₁, (8.70) becomes (8.74), and the Gaussian factor becomes `R^{2−d}`.
+  - The elliptic (8.93) is applied to the constant-shifted solution `u − Ḡ(x − y)`. Its right side
+    `‖u − Ḡ(x − y)‖_{L̲²(B_{R/2}(x))}` is bounded by (8.74) and the oscillation of `Ḡ` on `B_{R/2}(x)`. In `d = 2`,
+    `G(·, y)` has no `R^{2−d}` bound, so this form, not the literal transcription of (8.92), is used (audit ra168 N1).
+  - Small radii `r ⩽ R^{1−δ₁}` (Step 3 proper), in `Corollary821StepThree.lean`:
+    - the slope `ξ` against `∇Ḡ(x − y)` (`norm_sub_le_of_correctedAffine_ball`);
+    - the corrector gradients by Caccioppoli (`vectorRms_corrector_grad_le`);
+    - the heat averages at the variable scale `|z − y|²` of `∇F` against the ball average, from (8.82)
+      (`abs_setAverage_sub_heatKernelConvolution_le`, `ae_abs_corrector_sub_heatKernelConvolution_le`), and their
+      measurability;
+    - the comparison of `∇F` with `ξ + ∇φ_ξ` (`vectorRms_sub_twoScaleGrad_le`).
+  - The bounds on `Ḡ` used in place of (8.92) (`Corollary821GreenBar.lean`, filled gap): `|∇Ḡ(w)| ⩽ C|w|^{1−d}`,
+    `|∇²Ḡ(w)| ⩽ C|w|^{−d}`, and the mean value and second-order bounds on segments (`homogenizedEllipticGreen_segment_bounds`).
+  - Large radii `r ∈ [R^{1−δ₁}, R/2]` (the printed last step, AKM 21430-21432: "the desired estimate follows from the
+    Caccioppoli inequality, (8.70) and Lemma 8.24"): Caccioppoli with a right-hand side for `G − F̃` on `B_{2r}(x)`,
+    with an elliptic analogue of Lemma 8.24 for `F̃`, (8.74) and (8.82). Pending.
+- **The equation of `G(·, y)` off `y`** (`d ≥ 3`; `Ch08/Sec06/Corollary821GreenEquation.lean`,
+  `greenGradient_equation_of_nashAronson`; audit ra176 FORM-1). Filled gap: the print uses that `G(·, y)` solves
+  `−∇·(a∇G) = 0` in `ℝ^d \ {y}` with `∇G = DG` without comment. The proof is the Theorem 8.16 bridge
+  (`hasWeakGradient_ellipticGreenOf`, `greenGradientTimeSq_of_energyBound`), repeated with the weak gradient of
+  `P(t, ·, y)` in place of `IsParabolicGreenRegular` and the (8.51) slice bound at `r = √t` (erratum 8.5-c (ii),
+  `green_slice_large_of_grad`) in place of (E.8): `GreenGradientTimeSq`, `DG = ∫_0^∞ ∇ₓP dt` a.e. (uniqueness of weak
+  gradients), `∇·(a DG) = 0` off `y`. `d = 2` pending.
+- **The random assembly** (`Ch08/Sec06/Corollary821Assembly.lean`, `corollary_8_21_of_gradientInputs`): ROUTE
+  DEVIATION, erratum 8.21-small. `corollary_8_21_statement` from `theorem_8_20_statement` and the named input
+  `Corollary821GradientInputs` ((8.75) above a random field `Y_g`), with `δ = δ₂₀/2`,
+  `Y = max(Y₂₀,(σ+d)/2^{(σ+d)/(2σ)}, Y_g)` and (8.74) at `α₀ = (2Λ)⁻¹`.
+- Status: the large-radius step (regime L) and the discharge of `Corollary821GradientInputs` are pending.
+
+## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
+
+- **The print.** The last step of Step 3 (AKM 21430-21432: "the desired estimate follows from the Caccioppoli
+  inequality, (8.70) and Lemma 8.24"), repeated in the elliptic form for (8.75) (AKM 21443-21445: "The details are
+  left to the reader"). Lemma 8.24 is AKM 20885-20960. Both pieces below are filled gaps.
+- **`Ḡ` away from the pole** (`d > 2`; the print uses `Ḡ` only through (8.49), AKM 19906-19920):
+  - closed form `Ḡ(w) = (4π)^{−d/2} (det ā)^{−1/2} Γ(d/2 − 1) (4/(w·ā⁻¹w))^{d/2−1}` for `w ≠ 0`
+    (`regL_homogenizedEllipticGreen_eq_closedForm`), from `Ḡ = ∫_0^∞ P̄(t, ·) dt` and the Gamma integral;
+  - `Ḡ` is `C^∞` near every `w ≠ 0` (`regL_contDiffAt_homogenizedEllipticGreen`);
+  - `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0` (`regL_sum_hessian_homogenizedEllipticGreen_eq_zero`): differentiation
+    under the time integral, the heat equation of `P̄` and `P̄(t, w) → 0` as `t → 0⁺` and `t → ∞`.
+- **The elliptic Lemma 8.24** (`Corollary821RegimeLIdentity.lean`): for a smooth `v`, potentials `φ_k` with weak
+  gradients `Dφ_k` and skew fields `S_k` whose rows have the weak divergences `(a(e_k + Dφ_k))_i − (ā e_k)_i`, the
+  expansion `v + ∑_k φ_k ∂_k v` has the weak gradient `∇v + ∑_k (∂_k v ∇φ_k + φ_k ∇∂_k v)` and
+  `∇ · (a∇F̂ + 𝐅) = ∑_{i,j} ā_{ij} ∂_i∂_j v` with `𝐅_i = ∑_{j,k} ∂_j∂_k v (S_{k,ij} − a_{ij} φ_k)`
+  (`regL_hasWeakGradient_twoScale_smooth`, `regL_hasWeakDivergence_frozen`). The computation is that of the proof of
+  Lemma 6.7 (`hasWeakDivergence_twoScale_explicit`) at `ε = 1`.
+- **On `B_{R/2}(x)`, `R = |x − y|`** (`Corollary821RegimeLBall.lean`): with `v = χ Ḡ(· − y)` for a smooth cutoff `χ`
+  equal to `1` on `B_{R/2}(x)` and `0` where `|z − x| ⩾ 3R/4` (so `v` is smooth on `ℝ^d`), the frozen expansion
+  `F̃ = Ḡ(· − y) + ∑_k (φ_{e_k} − m_k) ∂_kḠ(· − y)` satisfies `∇ · (a∇F̃ + 𝐅) = 0` weakly on `B_{R/2}(x)`, with
+  `S_k = S_{e_k} − c_k` for constants `m_k` and skew constant matrices `c_k`
+  (`regL_frozenExpansion_ball`, `regL_frozenExpansion_ball_correctorData`).
+- Status: `d = 2`, the Caccioppoli step for `G − F̃` and the bounds on `𝐅` are pending.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 

@@ -437,7 +437,9 @@ C(σ, α, d, Λ) < ∞ such that, for every x, y ∈ ℝ^d with |x − y| ⩾ Y_
 |G(x, y) − Ḡ(x − y)| ⩽ C|x − y|^{−δ}|x − y|^{2−d} (8.74) and, if r ∈ [Y_σ(x), ½|x − y|], then we also
 have ‖∇_x G(·, y) − ∇_x F(·, y)‖_{L̲²(B_r(x))} ⩽ C|x − y|^{−δ}|x − y|^{1−d}. (8.75)"
 
-The `Y_σ` of Corollary 8.21 is that of Theorem 8.20, so the statement gives one random field `Y`
+The `Y_σ` of Corollary 8.21 is a random field satisfying the conclusions of Theorem 8.20 (with `δ`
+halved); in the proof, it is Theorem 8.20's field at `(σ + d)/2` to the power `(σ + d)/(2σ)`
+(erratum 8.21-small). So the statement gives one random field `Y`
 with the conclusions of `theorem_8_20_statement` (with its `δ` and `C(α)`) and, under the same
 `Y`, the conclusions of the corollary (as `remark_8_8_statement` does for Theorem 8.7 and
 Remark 8.8). For `d ≥ 2`, `Λ > 1` and `σ ∈ (0, d)` there are `δ' > 0` and `C₀`, and, for every
