@@ -1323,4 +1323,47 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd :
       mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h4 hT.le) (by positivity)
     linarith
 
+/-- **Step 6 with the frame of the corrected columns** (route step 5 of qa-249h3): if the columns
+`G'_i = √Φ_r ∇u'_i` have the frame bound `μ₀`, `‖√Φ_r ∇w_i − G'_i‖ ≤ κ ≤ μ₀/4`, and the printed
+columns `G_i = √Φ_r ∇u_i` satisfy (4.102) in the form `‖√Φ_r ∇w_i − G_i‖ ≤ ρ`, then the left
+side of (4.91) is at most `8ρ/μ₀`: for `ρ ≤ μ₀/4` the frame of `G` is `≥ μ₀/2`
+(`frame_of_perturb`), otherwise the cap `2 ≤ 8ρ/μ₀` applies. -/
+theorem localizationDistance491_le_of_corrected_frame {Λ : ℝ}
+    {P : Measure (CoefficientField d Λ)} {H : HomogenizationData P} {a : CoefficientField d Λ}
+    (hJ : J1Structure H a) {r T S σ θ C₀ : ℝ} (hr : r ≠ 0) (W : LocalizedBasis a 0 T S σ θ C₀)
+    (u u' : Fin d → HarmonicA1 a) {μ₀ κ ρ : ℝ} (hμ₀ : 0 < μ₀) (hκ : κ ≤ μ₀ / 4) (hρ0 : 0 ≤ ρ)
+    (hlow : ∀ c : Vec d, μ₀ * ∑ i, |c i| ≤ ‖∑ i, c i • heatTuple hr ((u' i).ballGrad 0 T)‖)
+    (hκi : ∀ i, ‖heatTuple hr (W.coordinate i).toPair.2 - heatTuple hr ((u' i).ballGrad 0 T)‖ ≤ κ)
+    (hρi : ∀ i, ‖heatTuple hr (W.coordinate i).toPair.2 - heatTuple hr ((u i).ballGrad 0 T)‖ ≤ ρ) :
+    localizationDistance491 W r ≤ ENNReal.ofReal (8 * ρ / μ₀) := by
+  by_cases hρ : ρ ≤ μ₀ / 4
+  · have hclose : ∀ i, ‖heatTuple hr ((u i).ballGrad 0 T) - heatTuple hr ((u' i).ballGrad 0 T)‖ ≤
+        ρ + κ := fun i => by
+      have h := norm_add_le
+        (heatTuple hr ((u i).ballGrad 0 T) - heatTuple hr (W.coordinate i).toPair.2)
+        (heatTuple hr (W.coordinate i).toPair.2 - heatTuple hr ((u' i).ballGrad 0 T))
+      rw [sub_add_sub_cancel] at h
+      have e := norm_sub_rev (heatTuple hr ((u i).ballGrad 0 T))
+        (heatTuple hr (W.coordinate i).toPair.2)
+      linarith [hρi i, hκi i]
+    have hlowG : ∀ c : Vec d, μ₀ / 2 * ∑ i, |c i| ≤
+        ‖∑ i, c i • heatTuple hr ((u i).ballGrad 0 T)‖ := fun c => by
+      have h := frame_of_perturb _ _ hlow hclose c
+      have hs : 0 ≤ ∑ i, |c i| := Finset.sum_nonneg fun i _ => abs_nonneg _
+      have : μ₀ / 2 * ∑ i, |c i| ≤ (μ₀ - (ρ + κ)) * ∑ i, |c i| :=
+        mul_le_mul_of_nonneg_right (by linarith) hs
+      linarith
+    have hμ2 : 0 < μ₀ / 2 := by linarith
+    obtain ⟨hspan, hmem⟩ := matchedColumns_of_frame hJ hr u hμ2 hlowG
+    have h := localizationDistance491_le_of_matched' hr W (fun i => heatTuple hr ((u i).ballGrad 0 T))
+      hμ2 hρ0 hspan hmem hρi hlowG
+    refine h.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
+    field_simp
+    ring
+  · refine (localizationDistance491_le_two W r).trans ?_
+    rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [le_div_iff₀ hμ₀]
+    linarith
+
 end QSH
