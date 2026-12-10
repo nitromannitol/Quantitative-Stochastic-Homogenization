@@ -654,4 +654,88 @@ theorem caloricLimit_slice_fields (hd : 0 < d) {r : ℕ → ℝ} (hr : ∀ n, 0 
       exact le_trans ((hslice t ht).2 (max k j) m (le_max_right _ _) hm)
         (pow_le_pow_right_of_le_one' (ENNReal.inv_le_one.2 one_le_two) (le_max_left _ _))
 
+/-! ## Weak compactness in `L²` -/
+
+private theorem inner_toLp_eq_integral {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    (g : Lp ℝ 2 μ) {k : α → ℝ} (hk : MemLp k 2 μ) :
+    inner ℝ g (hk.toLp k) = ∫ a, (g : α → ℝ) a * k a ∂μ := by
+  rw [MeasureTheory.L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [hk.coeFn_toLp] with a ha
+  rw [ha, RCLike.inner_apply, conj_trivial, mul_comm]
+
+/-- **Weak compactness in `L²`** (the step "weak compactness in H¹" of the print, AKM 6127-6131,
+for the gradients): a bounded sequence of `L²(μ)` has a weakly convergent subsequence. This is
+the sequential Banach–Alaoglu theorem in the separable Hilbert space `L²(μ)`
+(`WeakDual.isSeqCompact_closedBall`), with the Riesz representation of the limit. -/
+theorem exists_subseq_weakLimit_L2 {α : Type*} [MeasurableSpace α]
+    [MeasurableSpace.CountablyGenerated α] {μ : Measure α} [SFinite μ] {f : ℕ → α → ℝ}
+    (hf : ∀ n, MemLp (f n) 2 μ) {B : ℝ} (hB : 0 ≤ B)
+    (hfB : ∀ n, eLpNorm (f n) 2 μ ≤ ENNReal.ofReal B) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ G : α → ℝ, MemLp G 2 μ ∧
+      ∀ h : α → ℝ, MemLp h 2 μ →
+        Tendsto (fun n => ∫ x, f (φ n) x * h x ∂μ) atTop (𝓝 (∫ x, G x * h x ∂μ)) := by
+  let x : ℕ → Lp ℝ 2 μ := fun n => (hf n).toLp (f n)
+  let y : ℕ → WeakDual ℝ (Lp ℝ 2 μ) := fun n =>
+    StrongDual.toWeakDual (InnerProductSpace.toDual ℝ (Lp ℝ 2 μ) (x n))
+  have hy : ∀ n, y n ∈ WeakDual.toStrongDual ⁻¹'
+      Metric.closedBall (0 : StrongDual ℝ (Lp ℝ 2 μ)) B := by
+    intro n
+    simp only [mem_preimage, Metric.mem_closedBall, dist_zero_right, y,
+      StrongDual.toStrongDual_toWeakDual, LinearIsometryEquiv.norm_map, x, Lp.norm_toLp]
+    exact ENNReal.toReal_le_of_le_ofReal hB (hfB n)
+  obtain ⟨a, -, φ, hφ, hlim⟩ := WeakDual.isSeqCompact_closedBall ℝ (Lp ℝ 2 μ) 0 B hy
+  refine ⟨φ, hφ, ((InnerProductSpace.toDual ℝ (Lp ℝ 2 μ)).symm (WeakDual.toStrongDual a) :
+    Lp ℝ 2 μ), Lp.memLp _, fun h hh => ?_⟩
+  have hev := ((WeakDual.eval_continuous (hh.toLp h)).tendsto a).comp hlim
+  have e1 : ∀ n, ((fun x' : WeakDual ℝ (Lp ℝ 2 μ) => x' (hh.toLp h)) ∘ (y ∘ φ)) n =
+      ∫ z, f (φ n) z * h z ∂μ := by
+    intro n
+    show InnerProductSpace.toDual ℝ (Lp ℝ 2 μ) (x (φ n)) (hh.toLp h) = _
+    rw [InnerProductSpace.toDual_apply_apply, inner_toLp_eq_integral]
+    refine integral_congr_ae ?_
+    filter_upwards [(hf (φ n)).coeFn_toLp] with z hz
+    rw [hz]
+  have e2 : a (hh.toLp h) = ∫ z, ((InnerProductSpace.toDual ℝ (Lp ℝ 2 μ)).symm
+      (WeakDual.toStrongDual a) : α → ℝ) z * h z ∂μ := by
+    rw [← inner_toLp_eq_integral, InnerProductSpace.toDual_symm_apply]
+    rfl
+  rw [← e2]
+  exact hev.congr e1
+
+/-- Weak compactness in `L²` for vector fields, one coordinate after the other. -/
+theorem exists_subseq_weakLimit_L2_vec {α : Type*} [MeasurableSpace α]
+    [MeasurableSpace.CountablyGenerated α] {μ : Measure α} [SFinite μ] {f : ℕ → α → Vec d}
+    (hf : ∀ n i, MemLp (fun x => f n x i) 2 μ) {B : ℝ} (hB : 0 ≤ B)
+    (hfB : ∀ n i, eLpNorm (fun x => f n x i) 2 μ ≤ ENNReal.ofReal B) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ G : α → Vec d, (∀ i, MemLp (fun x => G x i) 2 μ) ∧
+      ∀ i (h : α → ℝ), MemLp h 2 μ →
+        Tendsto (fun n => ∫ x, f (φ n) x i * h x ∂μ) atTop (𝓝 (∫ x, G x i * h x ∂μ)) := by
+  have key : ∀ k : ℕ, ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ Gs : Fin d → α → ℝ, ∀ i : Fin d,
+      i.val < k → MemLp (Gs i) 2 μ ∧ ∀ h : α → ℝ, MemLp h 2 μ →
+        Tendsto (fun n => ∫ x, f (φ n) x i * h x ∂μ) atTop (𝓝 (∫ x, Gs i x * h x ∂μ)) := by
+    intro k
+    induction k with
+    | zero => exact ⟨id, strictMono_id, fun _ _ => 0, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
+    | succ k ih =>
+      obtain ⟨φ, hφ, Gs, hGs⟩ := ih
+      by_cases hk : k < d
+      · obtain ⟨χ, hχ, G0, hG0, hlim⟩ := exists_subseq_weakLimit_L2
+          (f := fun n x => f (φ n) x ⟨k, hk⟩) (fun n => hf _ _) hB (fun n => hfB _ _)
+        refine ⟨φ ∘ χ, hφ.comp hχ, Function.update Gs ⟨k, hk⟩ G0, fun i hi => ?_⟩
+        by_cases hik : i = ⟨k, hk⟩
+        · subst hik
+          simp only [Function.update_self]
+          exact ⟨hG0, hlim⟩
+        · have hi' : i.val < k := by
+            rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
+            · exact h
+            · exact absurd (Fin.ext h) hik
+          simp only [Function.update_of_ne hik]
+          obtain ⟨h1, h2⟩ := hGs i hi'
+          exact ⟨h1, fun h hh => (h2 h hh).comp hχ.tendsto_atTop⟩
+      · exact ⟨φ, hφ, Gs, fun i hi => hGs i (lt_of_lt_of_le i.isLt (not_lt.1 hk))⟩
+  obtain ⟨φ, hφ, Gs, hGs⟩ := key d
+  exact ⟨φ, hφ, fun x i => Gs i x, fun i => (hGs i i.isLt).1, fun i => (hGs i i.isLt).2⟩
+
 end QSH
