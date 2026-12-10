@@ -4015,6 +4015,10 @@ side is $O(L^{-2})$.
 - Proposition 5.21, the limit field as a random distribution (filled gap: the gluing over centers): `Ch05/Sec02/Proposition521Sample.lean`,
   `gridCenter` (`p_z = z/(d+1)`), `gridPieceCLM` (`ψ f(· + p_z)`), `gridLimit` (`lim_k ∇_{r_k}` at `p_z`) and
   `exists_measurable_gradientSample` (a measurable vector sample `S_j(f) = Σ_z gridLimit`, with `M_z ≤ O₂(C)`).
+- (5.9)-(5.11), `P_ā` on `L²(ℝ^d; ℝ^d)` (filled gap: the Helmholtz-Hodge decomposition recalled from (0.37), in the homogeneous
+  form of the Definition 5.8 entry above): `Ch05/Sec02/HelmholtzL2.lean`, `exists_isHelmholtzProjection_of_memLp` (existence for every
+  `f ∈ L²` and (5.47) `∫ |P_ā f|² ≤ ∫ |f|²`, by density from `C_c^∞`, the potential by Poincaré on balls), `isHelmholtzProjection_sub`,
+  `isHelmholtzProjection_smul` (linearity; uniqueness is `ae_eq_of_isHelmholtzProjection`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 

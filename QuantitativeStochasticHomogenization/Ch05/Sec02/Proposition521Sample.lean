@@ -16,7 +16,8 @@ Filled gap: the book takes the limit field to be a random element of `W^{-α,∞
 the gluing. Here, with `θ` the lattice partition of unity (`latticePartition`) and
 `ψ(x) = θ((d + 1) x)`, the piece of a test `f` at the center `p_z` is `ψ · f(· + p_z)`, supported
 in the Euclidean ball `{|x| ≤ 3/4}`; its limit `lim_k ∇_{r_k}[W(·(· − p_z))](ψ f(· + p_z) e_j)`
-exists almost surely for all `z, j, f` at once and is `≤ M_z ‖ψ f(· + p_z)‖_{W^{α,1}}`, `M_z ≤ O₂(C)`.
+exists almost surely for all `z, j, f` at once and is `≤ M_z ‖ψ f(· + p_z)‖_{W^{α,1}}`,
+`M_z ≤ O₂(C)`.
 The sum over `z` is locally finite; it is continuous on every `𝓓_K` (the `W^{α,1}` norm on a fixed
 ball by the sup norms of the derivatives, `exists_smoothSobolevOneNorm_le`), so `TestFunction.mkCLM`
 gives a distribution, and the sample is measurable for the evaluation σ-algebra.
