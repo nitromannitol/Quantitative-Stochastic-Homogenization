@@ -4019,6 +4019,11 @@ side is $O(L^{-2})$.
   form of the Definition 5.8 entry above): `Ch05/Sec02/HelmholtzL2.lean`, `exists_isHelmholtzProjection_of_memLp` (existence for every
   `f ∈ L²` and (5.47) `∫ |P_ā f|² ≤ ∫ |f|²`, by density from `C_c^∞`, the potential by Poincaré on balls), `isHelmholtzProjection_sub`,
   `isHelmholtzProjection_smul` (linearity; uniqueness is `ae_eq_of_isHelmholtzProjection`).
+- Proposition 5.21, (5.49) and (5.45) on smooth tests: `Ch05/Sec02/Proposition521Law.lean`, `exists_isGradientGFFLaw` (for `|Q| ≤ 1`,
+  the law of the sample is `IsGradientGFFLaw ā Q`: each `∇Ψ(f)` is centred Gaussian of variance `∫ P_ā f · Q P_ā f`; almost surely
+  `∇Ψ(f) = lim_k W(T_k)`, `T_k = Σ_z τ_{p_z}(χ_{r_k} P_ā(ψ f(· + p_z)))`, and `T_k → P_ā f` in `L²` since `P_ā` commutes with
+  translations, `isHelmholtzProjection_comp_add_right`, and `Σ_z ψ(· − p_z) = 1`); `IsGradientGFFLaw.ae_forall_eq_zero_of_div` ((5.45),
+  the `pot`, on one event).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
