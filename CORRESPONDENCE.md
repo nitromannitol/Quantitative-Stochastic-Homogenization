@@ -4903,7 +4903,7 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     most the coordinate norms of `w2pNorm` (`steinH2Energy_le_w2pNorm_sq`), the derivatives of `θ W[φ_n]` are Cauchy in
     `L²(ℝ^d)`, `θ W[φ_n] → S u` in `L²(ℝ^d)` (`exists_eLpNorm_steinPre_le`), and the limits are the weak derivatives of
     `Ext u`, cut to a ball outside of which `Ext u = 0`. This gives the convex case `proposition_B_14_H2_convex` and, with
-    `proposition_B_14_H2_c11`, `proposition_B_14_H2 : proposition_B_14_H2_statement`. Step 2: route audit pending.
+    `proposition_B_14_H2_c11`, `proposition_B_14_H2 : proposition_B_14_H2_statement`. Step 2: route audit ra217: PASS.
 
 ## Appendix B: Definition B.1 (`AppB/DefinitionB1.lean`)
 
