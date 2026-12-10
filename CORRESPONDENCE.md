@@ -3502,6 +3502,11 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   printed (Lemma 8.19, Step 1, AKM 20376-20423). The steps are the layer cake, the change of variables
   `λ = exp(−βr²/4)`, Fubini, and the bound of the integral over `r ∈ [0, 1]` by the one over `[1, 2]`. The constants are
   `C(β, d)` and `C'(β, d) = (1 + e^β)C`.
+- **Lemma 8.19, (8.65), the time slice (erratum E-8.65-cite).** The print justifies the slice bound in (8.65) by
+  Lemma E.4 integrated in time and (E.8), which give only cylinder norms. The slice is obtained from Lemma 8.2 with
+  (E.8) and the exact-time step M4. Lean: `exists_green_slice_quarter_le` in `Ch08/Sec06/Lemma822GradientBound.lean`,
+  through `green_slice_le_of_ae_of_weakGradient` (`Ch08/Sec05/GreenSliceLargeRadius.lean`), the lemma shared with the
+  fill 8.5-c (i). Approved citation erratum (lc-coord 10 Dec 06:13Z, checked by lc-chk2); see DEVIATIONS.
 - **Theorem 8.16, `H¹_loc` away from the pole.** The printed "solution" is (0.38), `A(U) ⊂ H¹_loc(U)` (AKM 1304). The
   weak gradient and weak divergence of the library are `L¹_loc` notions, so the statement adds the `H¹_loc` half:
   `∇_x G(·, y)` is in `L²` of every ball `B_R(x)` with `R < |x − y|`, and `∇_y ∂_{x_i} G(x, ·)` in `L²` of every ball
@@ -3556,6 +3561,13 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   (`GreenGradientEnergyBound`, constant `CE α'`), as in `lemma_8_19_statement`; the printed proof uses it through (8.65) and
   erratum 8.5-e. A completion of the encoded hypotheses of the printed `P` (Proposition E.1), not an erratum (ruling
   lc-coord 9 Dec 23:47Z, checked by lc-chk).
+- **Lemma 8.22, (8.65) at the time `t − s` (erratum E-8.65-cite).** `lemma_8_22` (`Ch08/Sec06/Lemma822GradientBound.lean`)
+  is the printed proof from (8.65) (`abs_greenInitialValueApprox_sub_green_le_of_gradientBound`, `Ch08/Sec06/Lemma822.lean`)
+  and (8.65) on the balls `B_{r√s}(y)`, `r ≥ 1`, in `L¹` (`exists_gradientBound_865`). The case split is that of erratum
+  8.5-e: (8.52) for `2R ≤ √(t − s)`; for `√(t − s) < 2R` the slice bound on balls of radius `√(t − s)/4` at every
+  centre. The print justifies that slice bound by Lemma E.4 integrated in time and (E.8), which give only cylinder
+  norms; the slice is obtained from Lemma 8.2 with (E.8) and the exact-time step M4. Approved citation erratum
+  (lc-coord 10 Dec 06:13Z, checked by lc-chk2); see DEVIATIONS.
 - **Theorem 8.20, the exposure of `Y_σ`.** `∃ θ > 0` (chosen with `C₀`, before the law), `Y_σ ≥ 1` and `Y_σ^{1/(1+θ)}`
   1-Lipschitz for the Euclidean norm, from the printed definition `Y_σ := X_{(σ+d)/2}^{1+θ}` (AKM 21125) and Remark 8.14.
   A fill of the exposure used by Lemma 9.9 Step 2, not an erratum (rulings lc-coord 10 Dec 00:42Z-00:47Z, checked by
