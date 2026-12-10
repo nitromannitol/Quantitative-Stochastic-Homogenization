@@ -9,20 +9,20 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 8.5, Lemma 8.19, (8.60), Step 4 of the proof (AKM.txt 20538-20603), plan row M9b.
 
 Step 4 proves (8.60) with the balls `B_{r√t}(x)` in `Γ_p`. With
-`g̃(z) = exp(-(β - α)|z - y|²/(4s)) |g(z)|` and `h(z) = Φ(s/α, y - z) F(z) / Φ(t/β, x - z)`, where `F`
-is `|P(t, x, ·)|` or `t^{1/2} |∇_y P(t, x, ·)|`,
+`g̃(z) = exp(-(β - α)|z - y|²/(4s)) |g(z)|` and `h(z) = Φ(s/α, y - z) F(z) / Φ(t/β, x - z)`, where
+`F` is `|P(t, x, ·)|` or `t^{1/2} |∇_y P(t, x, ·)|`,
 `Φ(s/β, y - z) |g(z)| F(z) = C Φ(t/β, x - z) g̃(z) h(z)`, and then:
 
 * (8.61) at the centre `x` and scale `t`, and Hölder's inequality, give (8.66)
   (`lintegral_heatKernel_mul_le_holder_far` for `p < ∞`, `lintegral_heatKernel_mul_le_sup_far` for
   `p = ∞`: Hölder with `q = 1`, plan E7);
 * a bound `⨍_{B_R(x)} h^q ≤ M ⨍_{B_R(x)} Φ(σ, · - y)` for `R ≥ √t`, (8.62) and the semigroup
-  property of `Φ` close the estimate (`lintegral_average_le_heatKernel_far`), "by the same argument as
-  in the end of Step 3".
+  property of `Φ` close the estimate (`lintegral_average_le_heatKernel_far`), "by the same argument
+  as in the end of Step 3".
 
-For the term with `P(t, x, ·)`, the print says (AKM 20461-20462, Step 3) that it has the same estimate
-"using directly the Nash–Aronson bound": `|P(t, x, z)| ≤ K (4π/β)^{d/2} Φ(t/β, x - z)` since
-`α₁ ≥ β`, so `h ≤ C Φ(s/α, y - z)` pointwise (`lemma819_far_green_finite`,
+For the term with `P(t, x, ·)`, the print says (AKM 20461-20462, Step 3) that it has the same
+estimate "using directly the Nash–Aronson bound": `|P(t, x, z)| ≤ K (4π/β)^{d/2} Φ(t/β, x - z)`
+since `α₁ ≥ β`, so `h ≤ C Φ(s/α, y - z)` pointwise (`lemma819_far_green_finite`,
 `lemma819_far_green_top`).
 
 The exponent `p(β - α)/4` that Hölder's inequality gives is replaced by the printed `p(β - α)/8`,
@@ -109,7 +109,8 @@ theorem lintegral_euclideanHeatKernel_mul_far {a b : ℝ} (ha : 0 < a) (hb : 0 <
     ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel a (x - w)) *
         ENNReal.ofReal (euclideanHeatKernel b (w - y)) =
       ENNReal.ofReal (euclideanHeatKernel (a + b) (x - y)) := by
-  have hint : Integrable (fun w => euclideanHeatKernel a (x - w) * euclideanHeatKernel b (w - y)) := by
+  have hint :
+      Integrable (fun w => euclideanHeatKernel a (x - w) * euclideanHeatKernel b (w - y)) := by
     refine Integrable.of_integral_ne_zero ?_
     rw [integral_euclideanHeatKernel_mul ha hb x y]
     exact (euclideanHeatKernel_pos_far (by linarith) _).ne'
@@ -316,8 +317,8 @@ theorem setLIntegral_radial_mul_le_far {p q : ℝ} (hpq : p.HolderConjugate q) (
         ENNReal.lintegral_mul_le_Lp_mul_Lq _ hpq hFm.aemeasurable hGm.aemeasurable
     _ = _ := by simp only [hFp, hGq]; ring
 
-/-- `r^{d+1} e^{-p(β-α)r²/4} ≤ r^{d+1} e^{-p(β-α)r²/8}` for `r ≥ 0` (plan E7: the printed `/8` is the
-weaker bound). -/
+/-- `r^{d+1} e^{-p(β-α)r²/4} ≤ r^{d+1} e^{-p(β-α)r²/8}` for `r ≥ 0` (plan E7: the printed `/8` is
+the weaker bound). -/
 theorem radialWeight_four_le_eight_far {a : ℝ} (ha : 0 ≤ a) {r : ℝ} (hr : 0 ≤ r) :
     ENNReal.ofReal (r ^ (d + 1) * Real.exp (-(a * r ^ 2) / 4)) ≤
       ENNReal.ofReal (r ^ (d + 1) * Real.exp (-(a * r ^ 2) / 8)) := by
@@ -545,7 +546,8 @@ theorem lintegral_average_le_heatKernel_far (hd : 1 ≤ d) {γ : ℝ} (hγ : 0 <
     _ = _ := by rw [hI, mul_assoc]
 
 /-- The exponent bookkeeping at the end of Step 3/Step 4:
-`(A s^{-(q-1)d/2} u^{-d/2} E^q)^{1/q} = A^{1/q} (u^{-d/2} E) (u/s)^{d/(2p)}` for conjugate `p, q`. -/
+`(A s^{-(q-1)d/2} u^{-d/2} E^q)^{1/q} = A^{1/q} (u^{-d/2} E) (u/s)^{d/(2p)}` for conjugate
+`p, q`. -/
 theorem rpow_closing_far {p q : ℝ} (hpq : p.HolderConjugate q) {A s u E : ℝ} (hA : 0 ≤ A)
     (hs : 0 < s) (hu : 0 < u) (hE : 0 ≤ E) :
     (A * s ^ (-((q - 1) * d) / 2) * u ^ (-(d : ℝ) / 2) * E ^ q) ^ (1 / q) =
@@ -608,7 +610,8 @@ theorem exponent_nonpos_far {α β s : ℝ} (hαβ : α < β) (hs : 0 < s) (v : 
 
 /-- **The factorization of Step 4** (AKM 20556-20562):
 `Φ(s/β, y - z) |g(z)| F = Φ(t/β, x - z) g̃(z) h(z)` with
-`g̃(z) = exp(-(β - α)|z - y|²/(4s)) g(z)` and `h(z) = (β/α)^{d/2} Φ(s/α, y - z) F / Φ(t/β, x - z)`. -/
+`g̃(z) = exp(-(β - α)|z - y|²/(4s)) g(z)` and
+`h(z) = (β/α)^{d/2} Φ(s/α, y - z) F / Φ(t/β, x - z)`. -/
 theorem heatKernel_mul_eq_far {α β s t : ℝ} (hα : 0 < α) (hβ : 0 < β) (hs : 0 < s) (ht : 0 < t)
     (x y z : Vec d) (gz F : ℝ) :
     ENNReal.ofReal (euclideanHeatKernel (s / β) (y - z) * |gz| * F) =

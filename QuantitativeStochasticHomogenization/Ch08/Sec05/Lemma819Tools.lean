@@ -8,8 +8,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.5, proof of Lemma 8.19 (AKM.txt 20424-20537).
 
-* **Step 2, (8.63)** (AKM.txt 20424-20453): for `0 < α < β`, `s, t > 0` and `x, y, z`, on `B_{√s}(z)`
-  and `B_{√t}(z)`,
+* **Step 2, (8.63)** (AKM.txt 20424-20453): for `0 < α < β`, `s, t > 0` and `x, y, z`, on
+  `B_{√s}(z)` and `B_{√t}(z)`,
   `Φ(s/β, y - ·)/Φ(s/α, y - z) + Φ(t/β, x - z)/Φ(t/α, x - ·) ≤ C = 2(β/α)^{d/2} exp(βα/(β - α))`,
   from the two printed chains `|x - z̃|² ≤ (β/α)|x - z|² + (β/(β-α))|z̃ - z|²` and its reverse (the
   second printed chain has `x` for `y`, plan E7). `heatKernel_ratio_le` is (8.63) as printed;
@@ -326,8 +326,9 @@ theorem lintegral_ball_le_average_balls {R ρ : ℝ} (hρ : 0 < ρ) (hρR : ρ �
       _ = ∫⁻ w, h w * volume {z | z ∈ ball y R ∧ euclideanNorm (w - z) < ρ} := by
           refine lintegral_congr fun w => ?_
           have hmeas : MeasurableSet {z : Vec d | z ∈ ball y R ∧ euclideanNorm (w - z) < ρ} :=
-            (measurableSet_ball_l819 y R).inter (measurableSet_lt ((continuous_euclideanNorm_l819.comp
-              (continuous_const.sub continuous_id)).measurable) measurable_const)
+            (measurableSet_ball_l819 y R).inter
+              (measurableSet_lt ((continuous_euclideanNorm_l819.comp
+                (continuous_const.sub continuous_id)).measurable) measurable_const)
           rw [← lintegral_indicator_const hmeas]
           refine lintegral_congr fun z => ?_
           by_cases hz : z ∈ ball y R ∧ euclideanNorm (w - z) < ρ
@@ -565,7 +566,8 @@ def lemma819Eq865Const (d : ℕ) (C52 Cb : ℝ) : ℝ :=
 
 /-- **(8.65)** (AKM.txt 20488-20520), for `0 < q ≤ 2` (the print's `q ∈ [1, 2]`), `t > 0`,
 `s ≥ X(y)²` and `R ≥ √s`:
-`‖∇_y P(t, x, ·)‖^q_{L̲^q(B_R(y))} ≤ C t^{-q/2} t^{-(q-1)d/2} ⨍_{B_R(y)} t^{-d/2} exp(-qα|z - x|²/(4t)) dz`
+`‖∇_y P(t, x, ·)‖^q_{L̲^q(B_R(y))} ≤
+  C t^{-q/2} t^{-(q-1)d/2} ⨍_{B_R(y)} t^{-d/2} exp(-qα|z - x|²/(4t)) dz`
 with `C = lemma819Eq865Const d C₅₂ C_b`. The three inequalities of the print:
 `lintegral_ball_le_average_balls`, `normalizedLqNorm_le_two`, `normalizedLqNorm_two_ball_min_le`
 (ROUTE DEVIATION (erratum 8.5-e) there). (8.52) and the bound on `B_{√t}(z)` are the hypotheses
@@ -613,14 +615,16 @@ theorem lemma819_eq865 {α C52 Cb t s R q : ℝ} (ht : 0 < t) (hq : 0 < q) (hq2 
   have hpow : ∀ z, (K * t ^ (-(d : ℝ) / 2 - 1 / 2) *
       Real.exp (-(α * euclideanSq (x - z)) / (4 * t))) ^ q = K ^ q * A * G z := by
     intro z
-    rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow (by positivity) (by positivity),
-      ← Real.rpow_mul ht.le, ← Real.exp_mul, hA, hG, euclideanSq_sub_comm_l819 x z]
+    rw [Real.mul_rpow (by positivity) (by positivity),
+      Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul ht.le, ← Real.exp_mul, hA, hG,
+      euclideanSq_sub_comm_l819 x z]
     have ht' : t ^ ((-(d : ℝ) / 2 - 1 / 2) * q) =
         t ^ (-q / 2) * t ^ (-(q - 1) * d / 2) * t ^ (-(d : ℝ) / 2) := by
       rw [← Real.rpow_add ht, ← Real.rpow_add ht]
       congr 1
       ring
-    have he' : -(α * euclideanSq (z - x)) / (4 * t) * q = -(q * α * euclideanSq (z - x)) / (4 * t) := by
+    have he' :
+        -(α * euclideanSq (z - x)) / (4 * t) * q = -(q * α * euclideanSq (z - x)) / (4 * t) := by
       ring
     rw [ht', he']
     ring
@@ -661,8 +665,9 @@ theorem lemma819_eq865 {α C52 Cb t s R q : ℝ} (ht : 0 < t) (hq : 0 < q) (hq2 
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         have e : ENNReal.ofReal (lemma819Eq865Const d C52 Cb * t ^ (-q / 2) *
             t ^ (-(q - 1) * d / 2)) = 2 ^ d * ENNReal.ofReal (K ^ 2 * A) := by
-          rw [lemma819Eq865Const, ← hK, mul_assoc, mul_assoc, ← hA, ENNReal.ofReal_mul (by positivity),
-            ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat, ← mul_assoc]
+          rw [lemma819Eq865Const, ← hK, mul_assoc, mul_assoc, ← hA,
+            ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num),
+            ENNReal.ofReal_ofNat, ← mul_assoc]
         rw [e]
         ring
 

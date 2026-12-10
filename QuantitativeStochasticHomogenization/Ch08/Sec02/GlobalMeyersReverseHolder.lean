@@ -10,7 +10,8 @@ Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (A
 "quite close to that of the elliptic version presented in Appendix C (cf. Theorem C.7)"). No
 printed step is replaced. This file proves the reverse Hölder inequality of the standard proof on
 the cylinders `Q_r(x, t) = B_r(x) × (t - r², t]` with `Q_{4r}(x, t)` inside `U × (t₀, t₁)`
-(`parabolicInteriorReverseHolder`): for every `θ > 0` there is `C_θ`, depending on `θ`, `Λ` and `d`, with
+(`parabolicInteriorReverseHolder`): for every `θ > 0` there is `C_θ`, depending on `θ`, `Λ` and `d`,
+with
 
 `⨍_{Q_r} |∇v|² ≤ θ ⨍_{Q_{4r}} |∇v|² + C_θ ((⨍_{Q_{4r}} |∇v|^{2_*})^{2/2_*} + (⨍_{Q_{4r}} |G|)² +
 ⨍_{Q_{4r}} |F|²)`,

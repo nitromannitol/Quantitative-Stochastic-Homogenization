@@ -228,7 +228,8 @@ theorem aemeasurable_greenDyP {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ �
 
 /-- **(8.65)** (AKM.txt 20488-20520) for the Green function, for every `q ∈ (0, 2]` (the print's
 `q = p/(p-1) ∈ [1, 2]`; Lemma 8.22 uses `q = 1`), `t > 0`, `s ≥ X(y)²` and `R ≥ √s`:
-`‖∇_y P(t, x, ·)‖^q_{L̲^q(B_R(y))} ≤ C t^{-q/2} t^{-(q-1)d/2} ⨍_{B_R(y)} t^{-d/2} exp(-qα|z - x|²/(4t)) dz`.
+`‖∇_y P(t, x, ·)‖^q_{L̲^q(B_R(y))} ≤
+  C t^{-q/2} t^{-(q-1)d/2} ⨍_{B_R(y)} t^{-d/2} exp(-qα|z - x|²/(4t)) dz`.
 The three printed inequalities are `lemma819_eq865` (ROUTE DEVIATION (erratum 8.5-e) in
 `normalizedLqNorm_two_ball_min_le`), with (8.52) from `theorem_8_15_first_second` and the bound on
 `B_{√t}(z)` from (E.8) (`green_slice_dy_sqrt`). -/
@@ -247,8 +248,8 @@ theorem lemma819_eq865_green (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (
                 Real.exp (-(q * α * euclideanSq (z - x)) / (4 * t)))) := by
   obtain ⟨C52, -, h52⟩ := theorem_8_15_first_second d Λ α α₁ K CL hd hΛ hα hαα hK hCL
   obtain ⟨Cb, -, hb⟩ := green_slice_dy_sqrt (d := d) (Λ := Λ) hd hα hαα hK
-  refine ⟨lemma819Eq865Const d C52 Cb, ?_, fun a P DxP DyP DDP X hP hR hNA hE8 hX1 hXlip hXL x y t s R q
-    ht hq hq2 hs hR' => ?_⟩
+  refine ⟨lemma819Eq865Const d C52 Cb, ?_,
+    fun a P DxP DyP DDP X hP hR hNA hE8 hX1 hXlip hXL x y t s R q ht hq hq2 hs hR' => ?_⟩
   · unfold lemma819Eq865Const
     exact mul_pos (by positivity)
       (pow_pos (mul_pos (by positivity) (lt_max_of_lt_left one_pos)) 2)
@@ -310,9 +311,11 @@ theorem lintegral_heatKernel_mul_gauss {b t s : ℝ} (hb : 0 < b) (ht : 0 < t) (
   have htb : 0 < t / b := div_pos ht hb
   have hint : Integrable (fun w => euclideanHeatKernel (s / b) (y - w) *
       ((4 * Real.pi / b) ^ ((d : ℝ) / 2) * euclideanHeatKernel (t / b) (w - x))) volume := by
-    refine (((integrable_euclideanHeatKernel htb).comp_sub_right x).const_mul ((4 * Real.pi / b) ^ ((d : ℝ) / 2))).bdd_mul
+    refine (((integrable_euclideanHeatKernel htb).comp_sub_right x).const_mul
+        ((4 * Real.pi / b) ^ ((d : ℝ) / 2))).bdd_mul
       ((continuous_euclideanHeatKernel (s / b)).comp
-        (continuous_const.sub continuous_id : Continuous fun w : Vec d => y - w)).aestronglyMeasurable
+        (continuous_const.sub continuous_id :
+          Continuous fun w : Vec d => y - w)).aestronglyMeasurable
       (c := (4 * Real.pi * (s / b)) ^ (-(d : ℝ) / 2)) (Eventually.of_forall fun w => ?_)
     rw [Real.norm_of_nonneg (euclideanHeatKernel_nonneg hsb.le _)]
     unfold euclideanHeatKernel
@@ -564,7 +567,8 @@ for `t > 0`, `s ≥ X(y)²` and measurable `g`,
 with `T = greenTailLpNorm p (β - α) √s y g`, the first term of `Γ_p[g]` without its prefactor.
 Both terms as printed: `t^{1/2} ∇_y P` by (8.64)-(8.65) (`lemma819_eq865_green` and
 `lintegral_heatKernel_mul_le_of_average_bound`); `P` by "directly the Nash–Aronson bound", which
-gives the same form of (8.65) pointwise: `|P(t, x, z)|^q ≤ K^q t^{-(q-1)d/2} t^{-d/2} exp(-qα|z - x|²/(4t))`. -/
+gives the same form of (8.65) pointwise:
+`|P(t, x, z)|^q ≤ K^q t^{-(q-1)d/2} t^{-d/2} exp(-qα|z - x|²/(4t))`. -/
 theorem lemma819_near (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hp : 2 ≤ p) (hpt : p ≠ ∞) (hα : 0 < α) (hαβ : α < β) (hβα₁ : β < α₁) (hK : 0 < K)
     (hCL : 0 < CL) :
@@ -614,7 +618,8 @@ theorem lemma819_near (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd
       (aemeasurable_greenDyP hR x ht)).ennreal_ofReal
   -- the `P` term: the form of (8.65) from the Nash–Aronson bound
   have hPq : ∀ z, fP z ^ q ≤ ENNReal.ofReal (K ^ q * t ^ (-(q - 1) * d / 2)) *
-      ENNReal.ofReal (t ^ (-(d : ℝ) / 2) * Real.exp (-(q * α * euclideanSq (z - x)) / (4 * t))) := by
+      ENNReal.ofReal (t ^ (-(d : ℝ) / 2) *
+        Real.exp (-(q * α * euclideanSq (z - x)) / (4 * t))) := by
     intro z
     simp only [hfP]
     rw [ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hq0.le, ← ENNReal.ofReal_mul (by positivity)]
@@ -705,14 +710,16 @@ theorem lemma819_near (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd
       mul_nonneg hΦ (by positivity)
     have h2 : 0 ≤ euclideanHeatKernel (s / β) (y - z) *
         (|g z| * (Real.sqrt t * euclideanNorm (DyP t x z))) :=
-      mul_nonneg hΦ (mul_nonneg (abs_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)))
+      mul_nonneg hΦ (mul_nonneg (abs_nonneg _)
+        (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)))
     rw [e1, e2, ← ENNReal.ofReal_mul hΦ, ← ENNReal.ofReal_mul hΦ, ← ENNReal.ofReal_add h1 h2]
     congr 1
     ring
   have hΦm : AEMeasurable (fun z => ENNReal.ofReal (euclideanHeatKernel (s / β) (y - z)) *
       (‖g z‖ₑ * fP z)) volume :=
     ((continuous_euclideanHeatKernel (s / β)).comp
-      (continuous_const.sub continuous_id : Continuous fun w : Vec d => y - w)).measurable.ennreal_ofReal.aemeasurable.mul
+      (continuous_const.sub continuous_id :
+        Continuous fun w : Vec d => y - w)).measurable.ennreal_ofReal.aemeasurable.mul
       (hg.enorm.aemeasurable.mul hfPm)
   calc ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (s / β) (y - z) * |g z| *
           (|P t x z| + Real.sqrt t * euclideanNorm (DyP t x z)))
