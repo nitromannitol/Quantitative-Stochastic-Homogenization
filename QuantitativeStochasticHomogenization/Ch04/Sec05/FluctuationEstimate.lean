@@ -51,14 +51,14 @@ theorem exists_blockBound_step (hd : 1 ≤ d)
   have hκ₂ : 0 < κ₂ := by
     have : η₂ ≤ η₂ * (1 + δ) := le_mul_of_one_le_right hη₂0.le (by linarith)
     linarith
-  obtain ⟨Ce, hCe, hexp⟩ := exists_exp_neg_rpow_le (c := 1 / 8) (κ := 2 * κ₂) (by norm_num)
+  obtain ⟨Ce, hCe, hexp⟩ := exists_exp_neg_rpow_le (c := 1 / 32) (κ := 2 * κ₂) (by norm_num)
     (by positivity) (β + ε)
   set R₀ : ℝ := max 8 (max ((2 : ℝ) ^ (2 * ε)⁻¹) ((4 : ℝ) ^ κ₁⁻¹)) with hR₀def
   have hR₀8 : 8 ≤ R₀ := le_max_left _ _
   have hR₀2 : (2 : ℝ) ^ (2 * ε)⁻¹ ≤ R₀ := (le_max_left _ _).trans (le_max_right _ _)
   have hR₀4 : (4 : ℝ) ^ κ₁⁻¹ ≤ R₀ := (le_max_right _ _).trans (le_max_right _ _)
-  set K : ℝ := frameConst d + 1 with hKdef
-  have hK : 0 < K := by have := frameConst_nonneg d; linarith
+  set K : ℝ := crossConst d + 1 with hKdef
+  have hK : 0 < K := by have := crossConst_nonneg d; linarith
   set C₁ : ℝ := A * 2 ^ (η₁ * α) + C₀ * (B * 2 ^ ((d : ℝ) / 2) * Ce)
     with hC₁def
   have hC₁ : 0 < C₁ := by
@@ -138,9 +138,6 @@ theorem exists_blockBound_step (hd : 1 ≤ d)
   set n : ℕ := ⌊R / (2 * R')⌋₊ with hndef
   have hn0 : (n : ℝ) ≤ R / (2 * R') := Nat.floor_le (by positivity)
   have hn1 : R / (2 * R') < (n : ℝ) + 1 := Nat.lt_floor_add_one _
-  have hn : (n : ℝ) * R' ≤ R / 2 := by
-    rw [le_div_iff₀ (by positivity)] at hn0
-    linarith
   have hn' : R / 2 < ((n : ℝ) + 1) * R' := by
     rw [div_lt_iff₀ (by positivity)] at hn1
     linarith
@@ -158,19 +155,19 @@ theorem exists_blockBound_step (hd : 1 ≤ d)
         (C₀ * (B * 2 ^ ((d : ℝ) / 2) * Real.exp (-(t ^ 2 / (8 * ρ ^ 2))))) :=
     fun r₁ => hfar P X r₁
   have hstep := centeredOsBound_block_step hd hF hmono X hA hβ hC0 hfarX (r := r)
-    hR2 (by linarith) hr₁ hr₁r le_rfl hr₁hi hsep hR'1 hR'R₁ hr₁lo' hr₁hi' hρ₁ hn hn' z hf hf1
+    hR2 (by linarith) hr₁ hr₁r le_rfl hr₁hi hsep hR'1 hR'R₁ hr₁lo' hr₁hi' hρ₁ hn' z hf hf1
     hfz
   refine hstep.mono_scale ?_
   have hθ1 : A * r₁ ^ (-α) ≤ A * 2 ^ (η₁ * α) * R ^ (-(β + ε)) := by
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left (rpow_half_rpow_neg_le hR1' (by linarith))
       hA0.le
-  have hcard : ((latticeFrame d (n + 2) n).card : ℝ) ≤
-      5 * d * 6 ^ (d - 1) * R ^ (2 * ε * ((d - 1 : ℕ) : ℝ)) := by
-    have h1 : ((latticeFrame d (n + 2) n).card : ℝ) ≤
-        ((5 * d * (2 * (n + 2) + 1) ^ (d - 1) : ℕ) : ℝ) := by
-      exact_mod_cast card_latticeFrame_le n
-    exact h1.trans (frame_count_le hR0 hnR (by linarith))
+  have hcard : ((latticeCross d (n + 1)).card : ℝ) ≤
+      d * 4 ^ (d - 1) * R ^ (2 * ε * ((d - 1 : ℕ) : ℝ)) := by
+    have h1 : ((latticeCross d (n + 1)).card : ℝ) ≤
+        ((d * (2 * (n + 1) + 1) ^ (d - 1) : ℕ) : ℝ) := by
+      exact_mod_cast card_latticeCross_le (n + 1)
+    exact h1.trans (cross_count_le hR0 hnR (by linarith))
   have hθ3 := scale_cells_le hd hR1' hε.le hβ hC0 hcard
   have hr₁sq : r₁ ^ 2 < r ^ 2 := pow_lt_pow_left₀ hr₁r (by linarith) two_ne_zero
   have hρpos : 0 < Real.sqrt (r ^ 2 - r₁ ^ 2) := Real.sqrt_pos.mpr (by linarith)
@@ -180,7 +177,7 @@ theorem exists_blockBound_step (hd : 1 ≤ d)
     rw [Real.sqrt_sq (by linarith)]
     exact hr2
   have hθ4 : C₀ * (B * 2 ^ ((d : ℝ) / 2) *
-      Real.exp (-(R' ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2)))) ≤
+      Real.exp (-((R' / 2) ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2)))) ≤
       C₀ * (B * 2 ^ ((d : ℝ) / 2) * Ce) * R ^ (-(β + ε)) := by
     have h1 := exp_far_le (ε := ε) hR1' hρpos hρr
     have h2 := hexp R hR1'
@@ -188,9 +185,9 @@ theorem exists_blockBound_step (hd : 1 ≤ d)
       have := hB0
       positivity
     calc C₀ * (B * 2 ^ ((d : ℝ) / 2) *
-          Real.exp (-(R' ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2))))
+          Real.exp (-((R' / 2) ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2))))
         = C₀ * (B * 2 ^ ((d : ℝ) / 2)) *
-          Real.exp (-(R' ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2))) := by ring
+          Real.exp (-((R' / 2) ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2))) := by ring
       _ ≤ C₀ * (B * 2 ^ ((d : ℝ) / 2)) * (Ce * R ^ (-(β + ε))) :=
           mul_le_mul_of_nonneg_left (h1.trans h2) hB
       _ = C₀ * (B * 2 ^ ((d : ℝ) / 2) * Ce) * R ^ (-(β + ε)) := by ring
@@ -199,20 +196,20 @@ theorem exists_blockBound_step (hd : 1 ≤ d)
   have hRε : R ^ (-ε) ≤ R₁ ^ (-ε) :=
     Real.rpow_le_rpow_of_nonpos hR₁0 hRle.le (by linarith)
   have hRβ : 0 ≤ R ^ (-β) := Real.rpow_nonneg hR0.le _
-  have hfc := frameConst_nonneg d
+  have hfc := crossConst_nonneg d
   calc A * r₁ ^ (-α) + C * R ^ (-β) +
-        R ^ (-(d : ℝ)) * (Real.sqrt (2 * 4 ^ d) * (Real.sqrt (latticeFrame d (n + 2) n).card *
+        R ^ (-(d : ℝ)) * (Real.sqrt (2 * 4 ^ d) * (Real.sqrt (latticeCross d (n + 1)).card *
           (R' ^ d * (C * R' ^ (-β))))) +
         C₀ * (B * 2 ^ ((d : ℝ) / 2) *
-          Real.exp (-(R' ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2))))
+          Real.exp (-((R' / 2) ^ 2 / (8 * Real.sqrt (r ^ 2 - r₁ ^ 2) ^ 2))))
       ≤ A * 2 ^ (η₁ * α) * R ^ (-(β + ε)) + C * R ^ (-β) +
-          frameConst d * C * R ^ (-(β + ε)) +
+          crossConst d * C * R ^ (-(β + ε)) +
           C₀ * (B * 2 ^ ((d : ℝ) / 2) * Ce) * R ^ (-(β + ε)) := by
         gcongr
-    _ = C * R ^ (-β) + (C₁ + frameConst d * C) * (R ^ (-β) * R ^ (-ε)) := by
+    _ = C * R ^ (-β) + (C₁ + crossConst d * C) * (R ^ (-β) * R ^ (-ε)) := by
         rw [hsplit, hC₁def]
         ring
-    _ ≤ C * R ^ (-β) + (C + frameConst d * C) * (R ^ (-β) * R₁ ^ (-ε)) := by
+    _ ≤ C * R ^ (-β) + (C + crossConst d * C) * (R ^ (-β) * R₁ ^ (-ε)) := by
         gcongr
     _ = C * (1 + K * R₁ ^ (-ε)) * R ^ (-β) := by
         rw [hKdef]

@@ -30,7 +30,18 @@ theorem negativeSobolevOneNorm_le_of_volume_le {A B : Set (Vec d)} (hAB : A ⊆ 
   refine (negativeSobolevOneNorm_le_of_subset hAB hAm hBm hA0 hBt p f F).trans ?_
   exact mul_le_mul' (ENNReal.ofReal_le_ofReal ((div_le_iff₀ hApos).mpr (by linarith))) le_rfl
 
-/-- **Corollary C.9, from `B_{ρ/8}(y)` to `B_ρ(y)`, with the dual norm of `H`.** Under the
+/-- ROUTE DEVIATION (erratum E-C.9): printed step AKM Appendix C, proof of Corollary C.9
+(after (C.19)): "If `B_r(z) ⊄ U`, then we can find a point `z' ∈ ∂U ∩ B_r(z)`, which implies that
+`B_r(z) ⊆ B_{2r}(z')`. We may then apply the result of Lemma C.8 in the ball `B_{4r}(z')` and
+follow the rest of the proof" (there "of Corollary C.9" means Corollary C.3); this fails because
+(C.18) on `B_{4r}(z')` bounds the left side by norms on `B_{4r}(z') ∩ U ⊆ B_{5r}(z) ∩ U`, not on
+`B_r(z) ∩ U`, and no single application of Lemma C.8 at a boundary point `z' ≠ z` keeps both
+sides inside `B_r(z)`; the replacement proves the step from `B_{ρ/8}(y)` to `B_ρ(y)` for every
+`y` (Corollary C.3 if `B_{ρ/4}(y) ⊆ U`, else Lemma C.8 on `B_{3ρ/4}(z')`, `z' ∈ ∂U ∩ B_{ρ/4}(y)`,
+and the Sobolev–Poincaré inequality for functions vanishing on a set of positive measure), then
+covers `B_{r/2}(z)` by such balls (Vitali).
+
+**Corollary C.9, from `B_{ρ/8}(y)` to `B_ρ(y)`, with the dual norm of `H`.** Under the
 hypotheses of `reverseHolder_eighth_global`, the term `‖H‖_{L̲²(B_ρ(y))}` is replaced by
 `‖H‖_{H̲^{-1}(B_ρ(y) ∩ U)}`, the normalized dual norm of `H` (that is, of `h = ∇·H`) on
 `B_ρ(y) ∩ U`. -/

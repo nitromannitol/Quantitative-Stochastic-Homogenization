@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoli
+import QuantitativeStochasticHomogenization.AppC.H10VolumePoincare
 
 /-!
 # The global Caccioppoli estimate near the boundary
@@ -9,13 +10,18 @@ Appendix C, Lemma C.8, the estimate (C.18): for `u ∈ H¹₀(U)` solving `-∇�
 `‖∇u‖_{L̲²(B_{r/2}(z) ∩ U)} ≤ C (r^{-1} ‖u‖_{L̲²(B_r(z) ∩ U)} + ‖h‖_{H̲^{-1}(B_r(z) ∩ U)})`.
 
 The book's proof is that of Lemma C.2 with the test function `φ² u`, which lies in
-`H¹₀(B_r(z) ∩ U)` because `u ∈ H¹₀(U)`. This file proves:
+`H¹₀(B_r(z) ∩ U)` because `u ∈ H¹₀(U)`; the proof here follows it step by step: test the equation
+with `φ² u`, bound `|⨍ h φ² u| ⩽ ‖h‖_{H̲^{-1}} ‖φ² u‖_{H̲¹}`, bound
+`‖φ² u‖_{H̲¹(V)} ⩽ C ‖∇(φ² u)‖_{L̲²(V)}` by the Poincaré inequality in `H¹₀(V)`
+(`h10_volume_poincare`) and (C.5), then Young's inequality, `|a| ⩽ Λ`, `a ⩾ Id`, and reabsorb.
+The only domain constant left is the volume factor `|B_r(z) ∩ U| / |B_{r/2}(z) ∩ U|`.
+This file proves:
 * `h10MulCutoff`: for `u ∈ H¹₀(U)`, a smooth compactly supported `θ` and an open `V ⊆ U` with
   `supp θ ∩ U ⊆ V`, the product `θ u` as an element of `H¹₀(V)`, with the approximants `θ uₙ`;
 * `caccioppoli_of_cutoff`: the Caccioppoli computation of Lemma C.2 on an arbitrary set `V` of
   finite measure, for a solution `u ∈ H¹(V)`, a constant `c`, a cutoff `φ` equal to `1` on
   `W ⊆ V` with `|∇φ| ≤ 64/r`, and a test `φ² (u - c) ∈ H¹₀(V)`, with the constant explicit in
-  `|V| / |W|` and `r |V|^{-1/d}`;
+  `|V| / |W|`, `d` and `Λ`;
 * `boundaryCaccioppoli`: (C.18) for every ball `B_r(z)` with `|B_{r/2}(z) ∩ U| > 0`, with this
   explicit constant.
 -/
@@ -146,12 +152,24 @@ theorem h10MulCutoff_grad {U V : Set (Vec d)} (u : PDE.H10Function U) (hVo : IsO
       θ x • u.toH1Function.grad x + u.toH1Function x • PDE.classicalGradient θ x := by
   exact (congrFun (PDE.H1Function.mulContDiffHasCompactSupport_grad _ hθ hθc) x).trans rfl
 
+/-- The constant `D = (C_P + 1) d` bounding the normalized `H̲¹(V)` norm of the test `φ² u` by the
+`L̲²(V)` norms of the `d` components of its gradient, `C_P` that of `h10_volume_poincare`. -/
+def caccioppoliTestConstant (d : ℕ) : ℝ := (h10VolumePoincareConstant d + 1) * d
+
+/-- `D ≥ 0`. -/
+theorem caccioppoliTestConstant_nonneg (d : ℕ) : 0 ≤ caccioppoliTestConstant d :=
+  mul_nonneg (add_nonneg (h10VolumePoincareConstant_nonneg d) zero_le_one) (Nat.cast_nonneg d)
+
 /-- **The Caccioppoli computation of Lemma C.2 on a general set.** Let `V` have finite measure and
 `W ⊆ V` positive measure, let `u ∈ H¹(V)` solve `-∇·(a∇u) = f + ∇·F` in `V`, let `φ` be smooth with
-`0 ≤ φ ≤ 1`, `φ = 1` on `W` and `|∇φ| ≤ 64/r`, and let `v = φ² (u - c) ∈ H¹₀(V)`. Then
+`0 ≤ φ ≤ 1`, `φ = 1` on `W` and `|∇φ| ≤ 64/r`, and let `v ∈ H¹₀(V)` be the test `φ² (u - c)`
+(only its gradient `∇(φ² (u - c))` enters). Then
 `‖∇u‖_{L̲²(W)} ≤ C (r^{-1} ‖u - c‖_{L̲²(V)} + ‖f + ∇·F‖_{H̲^{-1}(V)})` with
-`C² = (|V|/|W|) · 2 (2 r |V|^{-1/d} + 256 d + 2 d² + 16384 Λ)`. -/
-theorem caccioppoli_of_cutoff {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
+`C² = (|V|/|W|) · 2 (256 D + 2 D² + 16384 Λ)`, `D = caccioppoliTestConstant d`. As in the proof of
+Lemma C.2: the tested equation, `|⨍ h v| ⩽ ‖h‖_{H̲^{-1}} ‖v‖_{H̲¹}`, the Poincaré inequality in
+`H¹₀(V)` for the term `|V|^{-1/d} ‖v‖_{L̲²(V)}` of `‖v‖_{H̲¹}`, then Young's inequality and
+reabsorption. -/
+theorem caccioppoli_of_cutoff (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
     {V W : Set (Vec d)} (hVm : MeasurableSet V) (hVt : volume V ≠ ⊤) (hWm : MeasurableSet W)
     (hWV : W ⊆ V) (hW0 : volume W ≠ 0) {u : Vec d → ℝ} {g : Vec d → Vec d} {f : Vec d → ℝ}
     {F : Vec d → Vec d} (hu : MemLp u 2 (volume.restrict V))
@@ -162,12 +180,12 @@ theorem caccioppoli_of_cutoff {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField 
     {r : ℝ} (hr : 0 < r) {φ : Vec d → ℝ} (hφs : ContDiff ℝ (⊤ : ℕ∞) φ) (hφ0 : ∀ x, 0 ≤ φ x)
     (hφ1 : ∀ x, φ x ≤ 1) (hφW : ∀ x ∈ W, φ x = 1)
     (hφK : ∀ x, PDE.vecEuclideanNorm (PDE.classicalGradient φ x) ≤ 64 / r) (c : ℝ)
-    (v : PDE.H10Function V) (hvfun : ∀ x, v.toH1Function x = φ x * (φ x * (u x - c)))
+    (v : PDE.H10Function V)
     (hvgrad : ∀ x, v.toH1Function.grad x = φ x • (φ x • g x + (u x - c) •
       PDE.classicalGradient φ x) + (φ x * (u x - c)) • PDE.classicalGradient φ x) :
     ENNReal.ofReal (vectorRms volume W g) ≤
       ENNReal.ofReal (Real.sqrt (volume.real V / volume.real W *
-        (2 * (2 * (r * (volume V).toReal ^ (-(1 : ℝ) / d)) + 256 * d + 2 * d ^ 2 +
+        (2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 +
           16384 * Λ)))) *
         (ENNReal.ofReal (r⁻¹ * scalarRms volume V (fun x => u x - c)) +
           negativeSobolevOneNorm 2 V f F) := by
@@ -180,17 +198,14 @@ theorem caccioppoli_of_cutoff {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField 
   have hWpos : 0 < volume.real W := by
     rw [measureReal_def]
     exact ENNReal.toReal_pos hW0 hWt
-  obtain ⟨c₁, hc₁def⟩ : ∃ c₁, c₁ = r * (volume V).toReal ^ (-(1 : ℝ) / d) := ⟨_, rfl⟩
-  have hc₁ : 0 ≤ c₁ := hc₁def ▸ mul_nonneg hr.le (Real.rpow_nonneg ENNReal.toReal_nonneg _)
-  have hρ : (volume V).toReal ^ (-(1 : ℝ) / d) = c₁ / r := by
-    rw [hc₁def]
-    field_simp
-  obtain ⟨M, hMdef⟩ : ∃ M, M = 2 * c₁ + 256 * d + 2 * d ^ 2 + 16384 * Λ := ⟨_, rfl⟩
+  set D := caccioppoliTestConstant d with hDdef
+  have hD : 0 ≤ D := caccioppoliTestConstant_nonneg d
+  obtain ⟨M, hMdef⟩ : ∃ M, M = 256 * D + 2 * D ^ 2 + 16384 * Λ := ⟨_, rfl⟩
   have hM : 0 < M := by rw [hMdef]; positivity
   have hratio : 0 < volume.real V / volume.real W := div_pos hUpos hWpos
   have hCpos : 0 < Real.sqrt (volume.real V / volume.real W * (2 * M)) :=
     Real.sqrt_pos.mpr (by positivity)
-  rw [← hc₁def, show 2 * c₁ + 256 * (d : ℝ) + 2 * d ^ 2 + 16384 * Λ = M from hMdef.symm]
+  rw [show 256 * D + 2 * D ^ 2 + 16384 * Λ = M from hMdef.symm]
   by_cases hHtop : negativeSobolevOneNorm 2 V f F = ⊤
   · rw [hHtop, add_top, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hCpos).ne']
     exact le_top
@@ -326,17 +341,6 @@ theorem caccioppoli_of_cutoff {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField 
   have hvmeas : AEStronglyMeasurable (fun x => v.toH1Function x) (volume.restrict V) :=
     v.toH1Function.memL2.aestronglyMeasurable
   -- the H¹ norm of the test
-  have hT0 : (PDE.eLpMeanNormOn V 2 v.toH1Function.toFun).toReal ≤ y := by
-    have hpt0 : ∀ x, (v.toH1Function x) ^ 2 ≤ (u x - c) ^ 2 := by
-      intro x
-      rw [hvfun x, show φ x * (φ x * (u x - c)) = (φ x * φ x) * (u x - c) by ring, mul_pow]
-      have h2 : (φ x * φ x) ^ 2 ≤ 1 :=
-        pow_le_one₀ (mul_nonneg (hφ0 x) (hφ0 x))
-          ((mul_le_of_le_one_left (hφ0 x) (hφ1 x)).trans (hφ1 x))
-      exact mul_le_of_le_one_left (sq_nonneg _) h2
-    have h := eLpMeanNormOn_two_le_ofReal_sqrt hV0 hvmeas hw_int (Eventually.of_forall hpt0)
-    rw [show Real.sqrt (⨍ x in V, (u x - c) ^ 2 ∂volume) = y from hydef.symm] at h
-    exact ENNReal.toReal_le_of_le_ofReal hy0 h
   have hTi : ∀ i : Fin d,
       (PDE.eLpMeanNormOn V 2 (fun x => v.toH1Function.grad x i)).toReal ≤
         xx + 2 * K * y := by
@@ -391,13 +395,18 @@ theorem caccioppoli_of_cutoff {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField 
       exact (eLpNorm_add_le (by norm_num)).trans (add_le_add h1 h2)
     rw [← ENNReal.ofReal_add hxx0 (by positivity)] at hsum
     exact ENNReal.toReal_le_of_le_ofReal (by positivity) hsum
-  have hT : h10TestNorm V v ≤ c₁ / r * y + d * (xx + 2 * K * y) := by
+  -- the Poincaré inequality in `H¹₀(V)` for the term `|V|^{-1/d} ‖v‖_{L̲²(V)}`
+  have hT : h10TestNorm V v ≤ 0 / r * y + D * (xx + 2 * K * y) := by
     unfold h10TestNorm
-    rw [hρ]
+    have hP := h10_volume_poincare hd hV0 hVt v
     have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hTi i
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
-    have hc₁r : 0 ≤ c₁ / r := by positivity
-    have := mul_le_mul_of_nonneg_left hT0 hc₁r
+    have hS0 : 0 ≤ ∑ i : Fin d,
+        (PDE.eLpMeanNormOn V 2 (fun x => v.toH1Function.grad x i)).toReal :=
+      Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
+    have hCP := h10VolumePoincareConstant_nonneg d
+    have h1 := mul_le_mul_of_nonneg_left hsum (add_nonneg hCP zero_le_one)
+    rw [zero_div, zero_mul, zero_add, hDdef, caccioppoliTestConstant]
     linarith
   -- the normalized energy bound
   obtain ⟨Y, hYdef⟩ : ∃ Y, Y = r⁻¹ * y := ⟨_, rfl⟩
@@ -414,9 +423,8 @@ theorem caccioppoli_of_cutoff {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField 
     rw [hy2]
     have := mul_le_mul_of_nonneg_left hJW (inv_nonneg.mpr hUpos.le)
     linarith
-  have hi := caccioppoli_absorb hr hH0 hY0 hc₁ (by linarith) (Nat.cast_nonneg d) hK hyY
-    hmain hj hT
-  rw [← hMdef] at hi
+  have hi := caccioppoli_absorb hr hH0 hY0 le_rfl (by linarith) hD hK hyY hmain hj hT
+  rw [show 2 * 0 + 256 * D + 2 * D ^ 2 + 16384 * Λ = M by rw [hMdef]; ring] at hi
   -- from the weighted energy on `V` to `W`
   have hgsq_int : IntegrableOn (fun x => euclideanSq (g x)) W :=
     (PDE.integrableOn_vecDot_of_memVectorL2On hg' hg').mono_set hWV
@@ -459,8 +467,9 @@ theorem ball_half_subset (z : Vec d) {r : ℝ} : ball z (r / 2) ⊆ ball z r := 
 `u ∈ H¹₀(U)` solving `-∇·(a∇u) = f + ∇·F` in `U` with `f, F ∈ L²(U)`, and a ball `B_r(z)` with
 `|B_{r/2}(z) ∩ U| > 0`, writing `V = B_r(z) ∩ U` and `W = B_{r/2}(z) ∩ U`,
 `‖∇u‖_{L̲²(W)} ≤ C (r^{-1} ‖u‖_{L̲²(V)} + ‖f + ∇·F‖_{H̲^{-1}(V)})` with
-`C² = (|V|/|W|) · 2 (2 r |V|^{-1/d} + 256 d + 2 d² + 16384 Λ)`. -/
-theorem boundaryCaccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+`C² = (|V|/|W|) · 2 (256 D + 2 D² + 16384 Λ)`, `D = caccioppoliTestConstant d`: the proof of
+Lemma C.2 with the test `φ² u ∈ H¹₀(V)`, `φ` the cutoff of `B_{r/2}(z)` in `B_r(z)`. -/
+theorem boundaryCaccioppoli (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
     (a : CoefficientField d Λ) {u : Vec d → ℝ} {g : Vec d → Vec d} {f : Vec d → ℝ}
     {F : Vec d → Vec d} (hu : H01 U u g) (hf : MemLp f 2 (volume.restrict U))
     (hF : ∀ i, MemLp (fun x => F x i) 2 (volume.restrict U))
@@ -468,8 +477,8 @@ theorem boundaryCaccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo :
     (z : Vec d) {r : ℝ} (hr : 0 < r) (hW0 : volume (ball z (r / 2) ∩ U) ≠ 0) :
     ENNReal.ofReal (vectorRms volume (ball z (r / 2) ∩ U) g) ≤
       ENNReal.ofReal (Real.sqrt (volume.real (ball z r ∩ U) / volume.real (ball z (r / 2) ∩ U) *
-        (2 * (2 * (r * (volume (ball z r ∩ U)).toReal ^ (-(1 : ℝ) / d)) + 256 * d +
-          2 * d ^ 2 + 16384 * Λ)))) *
+        (2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 +
+          16384 * Λ)))) *
         (ENNReal.ofReal (r⁻¹ * scalarRms volume (ball z r ∩ U) u) +
           negativeSobolevOneNorm 2 (ball z r ∩ U) f F) := by
   set V := ball z r ∩ U with hVdef
@@ -508,10 +517,6 @@ theorem boundaryCaccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo :
       φ.toFun x * fderiv ℝ φ.toFun x (PDE.basisVec i) = _
     ring
   set v := h10MulCutoff hu.toH10Function hVo hVU hθs hθc hθV with hvdef
-  have hvfun : ∀ x, v.toH1Function x = φ.toFun x * (φ.toFun x * (u x - 0)) := by
-    intro x
-    rw [h10MulCutoff_apply, H01.toH10Function_apply, sub_zero, hθdef]
-    ring
   have hvgrad : ∀ x, v.toH1Function.grad x = φ.toFun x • (φ.toFun x • g x + (u x - 0) •
       PDE.classicalGradient φ.toFun x) + (φ.toFun x * (u x - 0)) •
         PDE.classicalGradient φ.toFun x := by
@@ -520,11 +525,11 @@ theorem boundaryCaccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo :
     funext i
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hθdef]
     ring
-  have h := caccioppoli_of_cutoff hΛ a hVo.measurableSet hVt hWm hWV hW0
+  have h := caccioppoli_of_cutoff hd hΛ a hVo.measurableSet hVt hWm hWV hW0
     (hu.1.mono_measure hres) (fun i => (hg i).mono_measure hres)
     (hasWeakGradient_mono hVU hu.2.2.1) (hf.mono_measure hres)
     (fun i => (hF i).mono_measure hres) (hdiv.mono' hVU) hr φ.smooth φ.nonneg φ.le_one
-    (fun x hx => φ.eq_one_on_inner x hx.1) φ.gradient_bound 0 v hvfun hvgrad
+    (fun x hx => φ.eq_one_on_inner x hx.1) φ.gradient_bound 0 v hvgrad
   simp only [sub_zero] at h
   exact h
 

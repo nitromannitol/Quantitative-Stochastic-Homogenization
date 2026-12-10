@@ -174,13 +174,15 @@ namespace GeneralCoefficientField
 
 variable (a : GeneralCoefficientField d Λ) (D : Book.Ch02.Domain d)
 
-theorem coarseStarInv_eq_blockReflect : a.coarseStarInv D = blockReflect (a.coarseMatrix D) := rfl
+theorem coarseStarInv_eq_blockReflect : a.coarseStarInv D = blockReflect (a.coarseMatrix D) := by
+  rw [a.coarseStarInv_eq_coarseStarredBlockMatrixInv D, a.coarseMatrix_eq_coarseBlockMatrix D]
+  rfl
 
 theorem isSymmetricBlockMat_coarseMatrix : IsSymmetricBlockMat (a.coarseMatrix D) :=
-  Book.Ch02.isSymmetricBlockMat_coarseBlockMatrix D (a.toCGCoeffOn D)
+  QSH.isSymmetricBlockMat_polarBlockMat _
 
 theorem isSymmetricBlockMat_coarseStarInv : IsSymmetricBlockMat (a.coarseStarInv D) :=
-  isSymmetricBlockMat_blockReflect (a.isSymmetricBlockMat_coarseMatrix D)
+  QSH.isSymmetricBlockMat_polarBlockMat _
 
 theorem isSymmetricBlockMat_coarseStar : IsSymmetricBlockMat (a.coarseStar D) := by
   have hsym : (toFullBlockMat (a.coarseStarInv D)).IsSymm :=

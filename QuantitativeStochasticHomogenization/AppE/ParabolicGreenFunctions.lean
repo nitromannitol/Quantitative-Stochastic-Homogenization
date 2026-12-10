@@ -1,3 +1,5 @@
+import QuantitativeStochasticHomogenization.AppE.LemmaE4
+
 /-!
 # Appendix E: Parabolic Green Functions
 
