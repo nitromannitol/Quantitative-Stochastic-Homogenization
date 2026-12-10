@@ -4509,8 +4509,9 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   (`regL_frozenExpansion_ball_of_two_le`, `regL_frozenExpansion_ball_correctorData_of_two_le` for `d ⩾ 2`; the
   statements without `_of_two_le` are their cases `d > 2`).
 - Status: L1 and L2 hold for every `d ⩾ 2` (ra187 F1 closed for L1-L2). The Caccioppoli step for `G − F̃` and the
-  bounds on `𝐅` (`Corollary821LargeRadius.lean`) take `d > 2`; `d = 2` there is open (`Corollary821GradientInputsTwo`).
-  Route audit ra212: PASS.
+  bounds on `𝐅` (`Corollary821LargeRadius.lean`) and the combination hold for `d ⩾ 2` (`_of_two_le` versions; the `d > 2`
+  statements are their cases; for `d = 2` the combination is applied to `G(·, y) − c(y)`, erratum E3); the random layer at
+  `d = 2` (`Corollary821GradientInputsTwo`) is open. Route audits ra212, ra214: PASS.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
@@ -5728,3 +5729,7 @@ side is $O(L^{-2})$.
   - it holds above its own scale `X_s`, not above `latticeSupScale Yl` of `Theorem820ScaleInputs`;
   - it gives some `φ ∈ A_1(Q_∞)`, not `c + ℓ_ξ + φ_ξ`; this needs the random half of (8.39).
 - Status: route audit ra213: PASS.
+- **The assembly with a lower lattice family** (`QSH.theorem_8_20_of_envelope_inputs_above`,
+  `QSH.Theorem820ScaleAt.mono_family`): the Step 3 input is asked only above families `Yl ⩾ Z`, `Z = O_s(C_Z)` with `C_Z`
+  chosen before `CA`; the proof uses `max(Yl, Z)`, as the random layer of Corollary 8.21 does.
+  `theorem_8_20_of_envelope_inputs_pos` is its case `Z = 1`. Route audit ra216: PASS.
