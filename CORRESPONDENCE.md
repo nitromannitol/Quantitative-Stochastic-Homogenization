@@ -5757,8 +5757,8 @@ side is $O(L^{-2})$.
   transported to centres `(t₀, x)` with `2|x − v| ⩽ r₀`, `2X₀(a(v + ·)) ⩽ r₀`: the translate of the solution
   (`exists_translate_solution`, `parH1Translate`), the cylinder inclusion `Q_r(t₀, x) ⊆ Q_{2r}(t₀, v)`
   (`backwardCylinder_subset_of_add_le`, `scalarRms_backwardCylinder_le_of_subset`), the element of `A_1(Q_∞)` moved
-  back (`comp_sub_mem_caloricGrowthSpace_translate`) and the growth bound of `A_1` between `r₀/2` and `r₀`
-  (`scalarRms_caloric_growth_of_close`, `scalarRms_caloric_iii_two_cylinder`, `caloricPolys_scalarRms_growth`).
+  back (`comp_sub_mem_caloricGrowthSpace_translate`) and in the case `R < 4r` the triangle
+  inequality and the growth bound of `A_1` between `R/2` and `2r` (`scalarRms_caloric_growth_of_close`, `scalarRms_caloric_iii_two_cylinder`, `caloricPolys_scalarRms_growth`).
   `QSH.caloric_iii_one_above_lattice_of_8_3`: the nearest lattice point (`exists_latticeShift_near_le_scale`, as in
   Remark 8.14) for every family `Y ⩾ X₀(a(z + ·))`, above `latticeSupScale Y x`; `X₀ = max(X₁, X₃, c₀) ⩾ 2`, with
   `X₁`, `X₃` the scales of `(i)_1`, `(iii)_1` and `c₀` the scale of the growth bound; `X₀ ⩽ O_s(C_Z)` by `osBound_max`.
@@ -5777,4 +5777,4 @@ side is $O(L^{-2})$.
 - `QSH.theorem_8_20_of_scaleInputs_8_3 (hS : Theorem820ScaleInputs) (h83 : theorem_8_3_random_statement)
   (hA1 : CaloricA1Classification) : theorem_8_20_statement`, through `theorem_8_20_of_envelope_inputs_above` with
   `lemma_8_22`, `lemma_8_25`, `lemma_8_1_at`, `lemma_8_2_at`, `ae_theorem820StepThree_corrector`.
-- Status: route audit pending.
+- Status: route audit ra218: PASS.

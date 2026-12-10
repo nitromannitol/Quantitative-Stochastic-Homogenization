@@ -50,8 +50,9 @@ variable {d : ℕ}
 description of `A_1` in Theorem 3.8, used in (8.93) at AKM 21294-21300): for `d ≥ 2`, `Λ > 1`,
 every law satisfying the standing assumptions and every homogenization data `S`, almost surely
 every element `φ` of `A_1(Q_∞)` is, almost everywhere on `Q_∞ = ℝ^d × (-∞, 0]`, of the form
-`c + ℓ_ξ + φ_ξ` (`correctedAffine`) for some `ξ ∈ ℝ^d` and `c ∈ ℝ`. A named input (card ruling
-(c)), discharged by plan rows N12/N13. -/
+`c + ℓ_ξ + φ_ξ` (`correctedAffine`) for some `ξ ∈ ℝ^d` and `c ∈ ℝ`. Only the inclusion
+`A_1(Q_∞) ⊆ {c + ℓ_ξ + φ_ξ}` is stated; the printed equality follows with (8.39). A named input
+(card ruling (c)), discharged by plan rows N12/N13. -/
 def CaloricA1Classification : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
   ∀ S : HomogenizationData Pr, ∀ᵐ a ∂Pr, ∀ φ ∈ caloricGrowthSpace a 1,
