@@ -4358,4 +4358,21 @@ side is $O(L^{-2})$.
 - **(8.70), Step 2, term 1** (`QSH.theorem_8_20_first_term_of_scale`): ROUTE DEVIATION (erratum 8.20-x, fill (c)): (8.91) at the
   times `(T, τ) = (t − τ, τ)` with the pairing swapped; term 1 `∫ P(τ, x, z)(P − P̄)(T, z, y) dz` as the printed first integral
   (Hölder with (8.90) at `(T, y)`), the second factor by (8.47) (filled gap: its `L²` norm, the print's "Observe that").
-  Term 2 and the assembly of (8.70): in progress.
+- **(8.70), Step 2, term 2** (`QSH.theorem_8_20_second_term`, `Ch08/Sec06/Theorem820SecondTerm.lean`): fill (c), term 2
+  `∫ (P(τ, x, z) − P̄(τ, x − z)) P̄(T, z − y) dz` for `τ ⩽ ρ₀T`, bounded by `C (τ/T)^{1/2} gaussianDecay α T (x − y)`.
+  Mass `1` of both kernels ((E.4), `integral_homogenizedHeatKernel`) subtracts `P̄(T, x − y)`; the increment of
+  `P̄(T, · − y)` by the mean value theorem and `√T|∂_kP̄| ⩽ C gaussianDecay`, with the change of centre of the envelope
+  (`gaussianDecay_shift_le`); the first moment at the scale `√τ`. The ruling's sketch expands to second order; the first
+  order gives the same factor `(τ/T)^{1/2}`.
+- **(8.70), Step 2, assembly** (`Ch08/Sec06/Theorem820Assembly.lean`):
+  - `QSH.theorem_8_20_abs_sub_le_of_scale`: `|P − P̄| ⩽ C t^{−κ/(4d)} gaussianDecay α t (x − y)` for `X² ⩽ t^{1−κ}`,
+    with `τ = t^{1−2η}`, `η = κ/(4d)`, `T = t − τ`, by the semigroup property of `P` and of `P̄`
+    (`integral_homogenizedHeatKernel_mul`). Filled gaps: term 1 at the time `T < t` is applied with the corrector
+    exponent `θ/2` (the hypotheses are monotone in `θ` above `X ⩾ 1`: `CorrectorOscillationAbove.mono` and its
+    companions), so that `X² ⩽ t^{1−κ}` gives `X² ⩽ T^{1−κ/2}` once `t^{κ/2} ⩾ 2`; the times below a threshold `t₀` by
+    (8.47) and the Gaussian bound of `P̄`.
+  - `QSH.theorem_8_20_H_sub_le`: `|H − P̄| ⩽ C t^{−θ/2} gaussianDecay α t (x − y)` at every `x`, by (8.82) at the time
+    `t` (AKM 21198-21212). Filled gap: (8.82) holds almost everywhere, and at every point for continuous correctors
+    (`le_of_ae_le_of_continuous`); the statement of Theorem 8.20 assumes continuous correctors almost surely.
+  - `QSH.theorem_8_20_pointwise_of_scale`: (8.70), `|H − P| + |P − P̄| ⩽ C t^{−κ/(4d)} gaussianDecay α t (x − y)`, by
+    `|H − P| ⩽ |H − P̄| + |P − P̄|` (AKM 21262-21265); the exponent `δ(d − σ)` of the statement is `κ/(4d)`.
