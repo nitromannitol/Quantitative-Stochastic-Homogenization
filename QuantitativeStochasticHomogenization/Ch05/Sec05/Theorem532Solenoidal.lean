@@ -672,14 +672,14 @@ section Helmholtz
 
 variable {a : Mat d} (hd0 : 0 < d) (hsym : a.IsSymm)
   (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
-  {F : Vec d → Vec d} (hF : ContDiff ℝ (⊤ : ℕ∞) F) (hFc : HasCompactSupport F)
-include hd0 hsym ha hF hFc
+  {F : Vec d → Vec d} (hF : HasGaussianTail F)
+include hd0 hsym ha hF
 
 /-- The components of `g = F - ā∇h` are smooth. -/
 theorem contDiff_helmholtzSolenoidalPart_apply (k : Fin d) :
     ContDiff ℝ 1 fun y => helmholtzSolenoidalPart a F y k := by
-  have hh := WhiteNoise.contDiff_constantCoefficientPotential hd0 hsym ha hF hFc
-  have hFk : ContDiff ℝ (⊤ : ℕ∞) fun y => F y k := contDiff_pi.mp hF k
+  have hh := contDiff_constantCoefficientPotential_of_hasGaussianTail hd0 hsym ha hF
+  have hFk : ContDiff ℝ (⊤ : ℕ∞) fun y => F y k := contDiff_pi.mp hF.contDiff k
   have hgk : ContDiff ℝ (⊤ : ℕ∞) fun y =>
       a.mulVec (gradient (WhiteNoise.constantCoefficientPotential a F) y) k := by
     simp only [Matrix.mulVec, dotProduct, gradient]
@@ -689,7 +689,8 @@ theorem contDiff_helmholtzSolenoidalPart_apply (k : Fin d) :
 
 omit hd0 hsym ha hF in
 /-- A compactly supported continuous field is bounded by `K (1 + ‖x‖)^{-(d+1)}`. -/
-theorem exists_euclideanNorm_le_lemma536Weight_of_hasCompactSupport (hFcont : Continuous F) :
+theorem exists_euclideanNorm_le_lemma536Weight_of_hasCompactSupport (hFc : HasCompactSupport F)
+    (hFcont : Continuous F) :
     ∃ K : ℝ, ∀ x, euclideanNorm (F x) ≤ K * lemma536Weight x := by
   obtain ⟨R, hR1, hFR⟩ := exists_one_le_radius_of_hasCompactSupport hFc
   have h0 : euclideanNorm (0 : Vec d) = 0 := by simp [euclideanNorm, euclideanSq, dot]
@@ -714,12 +715,67 @@ theorem exists_euclideanNorm_le_lemma536Weight_of_hasCompactSupport (hFcont : Co
           mul_le_mul_of_nonneg_left hwR (abs_nonneg _)
       _ = |MF| * (1 + R) ^ (d + 1) * lemma536Weight x := by ring
 
+omit hd0 hsym ha in
+/-- A field with Gaussian tails is bounded by `K (1 + ‖x‖)^{-(d+1)}`: `|F_i(x)| ≤ C e^{-|x|²/C}`
+and `e^{-t²/(8C)} ≤ (d + 1)! (8C)^{d+1} t^{-(d+1)}` for `t = 1 + |x| ≥ 1`. -/
+theorem HasGaussianTail.exists_euclideanNorm_le_lemma536Weight :
+    ∃ K : ℝ, ∀ x, euclideanNorm (F x) ≤ K * lemma536Weight x := by
+  choose C hC hb using fun i => (hF i).exists_abs_le
+  set C₀ : ℝ := 1 + ∑ i, C i with hC₀def
+  have hC₀ : 0 < C₀ := by
+    have := Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => (hC i).le
+    linarith
+  have hCi : ∀ i, C i ≤ C₀ := fun i => by
+    have := Finset.single_le_sum (f := C) (fun j _ => (hC j).le) (Finset.mem_univ i)
+    linarith
+  set B : ℝ := ((Nat.factorial (d + 1) : ℕ) : ℝ) * (8 * C₀) ^ (d + 1) with hBdef
+  refine ⟨Real.sqrt d * (C₀ * (Real.exp (1 / (4 * C₀)) * B)), fun x => ?_⟩
+  set t : ℝ := 1 + euclideanNorm x with htdef
+  have hx0 := euclideanNorm_nonneg x
+  have ht1 : 1 ≤ t := by linarith
+  have hsq : euclideanSq x = euclideanNorm x ^ 2 := (euclideanSq_eq_euclideanNorm_sq x)
+  -- the Gaussian against `t^{-(d+1)}`
+  have h1 : Real.exp (-euclideanSq x / C₀) ≤
+      Real.exp (1 / (4 * C₀)) * Real.exp (-(t ^ 2 / (8 * C₀))) := by
+    rw [← Real.exp_add]
+    refine Real.exp_le_exp.mpr ?_
+    rw [hsq, htdef]
+    have : (1 + euclideanNorm x) ^ 2 ≤ 2 + 2 * euclideanNorm x ^ 2 := by
+      nlinarith [sq_nonneg (euclideanNorm x - 1)]
+    have e : 1 / (4 * C₀) + euclideanNorm x ^ 2 / C₀ = (2 + 8 * euclideanNorm x ^ 2) / (8 * C₀) := by
+      field_simp
+      ring
+    have h : (1 + euclideanNorm x) ^ 2 / (8 * C₀) ≤ (2 + 8 * euclideanNorm x ^ 2) / (8 * C₀) :=
+      div_le_div_of_nonneg_right (by nlinarith [sq_nonneg (euclideanNorm x)]) (by positivity)
+    rw [neg_div]
+    linarith
+  have h2 := exp_neg_sq_div_le_rpow (d := d) hC₀ ht1 (β := -((d : ℝ) + 1)) (by
+    have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+    linarith)
+  have h3 : t ^ (-((d : ℝ) + 1)) ≤ lemma536Weight x := by
+    unfold lemma536Weight
+    exact Real.rpow_le_rpow_of_nonpos (by positivity)
+      (by linarith [norm_le_euclideanNorm x]) (by
+        have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+        linarith)
+  have hw : 0 ≤ lemma536Weight x := (lemma536Weight_pos x).le
+  refine (euclideanNorm_le_sqrt_mul_of_abs_le
+    (M := C₀ * (Real.exp (1 / (4 * C₀)) * B) * lemma536Weight x) fun i => ?_).trans
+    (le_of_eq (by ring))
+  calc |F x i| ≤ C i * Real.exp (-euclideanSq x / C i) := hb i x
+    _ ≤ C₀ * Real.exp (-euclideanSq x / C₀) := gaussianBound_mono (hC i) (hCi i) x
+    _ ≤ C₀ * (Real.exp (1 / (4 * C₀)) * (B * t ^ (-((d : ℝ) + 1)))) :=
+        mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left h2 (Real.exp_pos _).le))
+          hC₀.le
+    _ ≤ C₀ * (Real.exp (1 / (4 * C₀)) * (B * lemma536Weight x)) := by
+        gcongr
+    _ = C₀ * (Real.exp (1 / (4 * C₀)) * B) * lemma536Weight x := by ring
+
 /-- `|∇h(x)| ≤ K (1 + ‖x‖)^{-(d+1)}` for `F` of mean zero, from (5.140). -/
 theorem exists_euclideanNorm_gradient_helmholtzPotential_le (hmean : ∀ i, ∫ y, F y i = 0) :
     ∃ K : ℝ, ∀ x, euclideanNorm (gradient (WhiteNoise.constantCoefficientPotential a F) x) ≤
       K * lemma536Weight x := by
-  obtain ⟨K₀, hK₀⟩ := exists_helmholtzPotential_decay hd0 hsym ha
-    (hasGaussianTail_of_hasCompactSupport hF hFc) hmean
+  obtain ⟨K₀, hK₀⟩ := exists_helmholtzPotential_decay hd0 hsym ha hF hmean
   refine ⟨|K₀|, fun x => ?_⟩
   set G := euclideanNorm (gradient (WhiteNoise.constantCoefficientPotential a F) x) with hG
   set H := |WhiteNoise.constantCoefficientPotential a F x| with hH
@@ -735,12 +791,12 @@ theorem exists_euclideanNorm_gradient_helmholtzPotential_le (hmean : ∀ i, ∫ 
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) _) hG0
     _ ≤ |K₀| := by rw [mul_comm]; exact h2
 
-/-- **(5.140) for `g`**: for `F` of mean zero, `|g(x)| ≤ K (1 + ‖x‖)^{-(d+1)}`: `F` has compact
-support and `|∇h(x)| ≤ K (1 + |x|)^{-(d+1)}` (`exists_helmholtzPotential_decay`). -/
+/-- **(5.140) for `g`**: for `F` of mean zero, `|g(x)| ≤ K (1 + ‖x‖)^{-(d+1)}`: `F` has Gaussian
+tails and `|∇h(x)| ≤ K (1 + |x|)^{-(d+1)}` (`exists_helmholtzPotential_decay`). -/
 theorem exists_euclideanNorm_helmholtzSolenoidalPart_le (hmean : ∀ i, ∫ y, F y i = 0) :
     ∃ K : ℝ, ∀ x, euclideanNorm (helmholtzSolenoidalPart a F x) ≤ K * lemma536Weight x := by
-  obtain ⟨K₁, hK₁⟩ := exists_euclideanNorm_le_lemma536Weight_of_hasCompactSupport hFc hF.continuous
-  obtain ⟨K₂, hK₂⟩ := exists_euclideanNorm_gradient_helmholtzPotential_le hd0 hsym ha hF hFc hmean
+  obtain ⟨K₁, hK₁⟩ := hF.exists_euclideanNorm_le_lemma536Weight
+  obtain ⟨K₂, hK₂⟩ := exists_euclideanNorm_gradient_helmholtzPotential_le hd0 hsym ha hF hmean
   refine ⟨K₁ + matrixSize a * K₂, fun x => ?_⟩
   have h3 : euclideanNorm (a.mulVec (gradient (WhiteNoise.constantCoefficientPotential a F) x)) ≤
       matrixSize a * (K₂ * lemma536Weight x) := by
@@ -755,24 +811,23 @@ theorem exists_euclideanNorm_helmholtzSolenoidalPart_le (hmean : ∀ i, ∫ y, F
 
 end Helmholtz
 
-/-- **Step 6 of the proof of Theorem 5.32** (AKM 15119-15124): for `F ∈ C_c^∞` of mean zero and
+/-- **Step 6 of the proof of Theorem 5.32** (AKM 15119-15124): for `F` of mean zero with Gaussian
+tails (`C_c^∞`, and `F_m` of AKM 15134-15137) and
 `g = F - ā∇h` its solenoidal Helmholtz part (5.139), almost surely
 `r^{d/2} ∫ g(x)·∇(φ_e ∗ Φ_{r^η})(rx) dx = 0`. -/
 theorem theorem_5_32_solenoidal_helmholtz (hd : 2 ≤ d) (hΛ : 1 < Λ)
     {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P)
     (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (S.homogenized.mulVec ξ))
     {e : Vec d} (he : euclideanNorm e < 1) {η : ℝ} (hη : 0 < η) {r : ℝ} (hr : 1 ≤ r)
-    {F : Vec d → Vec d} (hF : ContDiff ℝ (⊤ : ℕ∞) F) (hFc : HasCompactSupport F)
-    (hmean : ∀ i, ∫ y, F y i = 0) :
+    {F : Vec d → Vec d} (hF : HasGaussianTail F) (hmean : ∀ i, ∫ y, F y i = 0) :
     ∀ᵐ a ∂P, r ^ ((d : ℝ) / 2) * ∫ x, dot (helmholtzSolenoidalPart S.homogenized F x)
       (correctorHeatGradient S e (r ^ η) a (r • x)) = 0 := by
   have hd0 : 0 < d := by omega
-  obtain ⟨K, hK⟩ := exists_euclideanNorm_helmholtzSolenoidalPart_le hd0 S.symmetric ha hF hFc hmean
+  obtain ⟨K, hK⟩ := exists_euclideanNorm_helmholtzSolenoidalPart_le hd0 S.symmetric ha hF hmean
   filter_upwards [ae_integral_dot_correctorHeatGradient_smul_eq_zero hd hΛ hP S he
     (Real.one_le_rpow hr hη.le) (by linarith : (0 : ℝ) < r)
-    (contDiff_helmholtzSolenoidalPart_apply hd0 S.symmetric ha hF hFc)
-    (hasWeakDivergence_helmholtzSolenoidalPart hd0 S.symmetric ha
-      (hasGaussianTail_of_hasCompactSupport hF hFc)) hK] with a h
+    (contDiff_helmholtzSolenoidalPart_apply hd0 S.symmetric ha hF)
+    (hasWeakDivergence_helmholtzSolenoidalPart hd0 S.symmetric ha hF) hK] with a h
   rw [h, mul_zero]
 
 end QSH

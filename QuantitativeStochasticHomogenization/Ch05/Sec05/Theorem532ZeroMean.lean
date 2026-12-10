@@ -643,7 +643,8 @@ theorem scaled_homogenizedCorrectorPairing_eq {P : Measure (CoefficientField d �
   congr 1
   ring
 
-/-- **(5.143) for the Helmholtz potential** `h = u^ā_F` of a mean-zero `F ∈ C_c^∞` (5.139)–(5.140):
+/-- **(5.143) for the Helmholtz potential** `h = u^ā_F` of a mean-zero `F` with Gaussian tails
+(5.139)–(5.140) (for `F_m`, AKM 15134-15137):
 the hypotheses of `theorem_5_32_eq_5_143` hold by (5.140)
 (`decaysAtInfinity_helmholtzPotential`, `integrable_euclideanNorm_gradient_helmholtzPotential`) and
 the integration by parts `∫ ∇h·v = 0` (`integral_dot_gradient_helmholtzPotential_eq_zero`). -/
@@ -652,8 +653,7 @@ theorem theorem_5_32_eq_5_143_helmholtz (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} 
     ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ S : HomogenizationData P, (∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (S.homogenized.mulVec ξ)) →
       ∀ e : Vec d, euclideanNorm e < 1 → ∀ η : ℝ, 0 < η → ∀ r : ℝ, 1 ≤ r →
-      ∀ F : Vec d → Vec d, ContDiff ℝ (⊤ : ℕ∞) F → HasCompactSupport F →
-        (∀ i, ∫ y, F y i = 0) →
+      ∀ F : Vec d → Vec d, HasGaussianTail F → (∀ i, ∫ y, F y i = 0) →
         0 < ∫ x, euclideanNorm
           (gradient (WhiteNoise.constantCoefficientPotential S.homogenized F) x) →
         (∀ᵐ a ∂P, |r ^ (1 - (d : ℝ) / 2) *
@@ -676,16 +676,13 @@ theorem theorem_5_32_eq_5_143_helmholtz (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} 
               (gradient (WhiteNoise.constantCoefficientPotential S.homogenized F) x)) *
             r ^ ((d : ℝ) / 2 - η * (d : ℝ))) := by
   obtain ⟨C₁, C₂, hC₁, hC₂, H⟩ := theorem_5_32_eq_5_143 hd hΛ hs0 hs2
-  refine ⟨C₁, C₂, hC₁, hC₂, fun P hP S ha e he η hη r hr F hF hFc hmean hp => ?_⟩
+  refine ⟨C₁, C₂, hC₁, hC₂, fun P hP S ha e he η hη r hr F hF hmean hp => ?_⟩
   have hd0 : 0 < d := by omega
   exact H P hP S e he η hη r hr _
-    ((WhiteNoise.contDiff_constantCoefficientPotential hd0 S.symmetric ha hF hFc).of_le
+    ((contDiff_constantCoefficientPotential_of_hasGaussianTail hd0 S.symmetric ha hF).of_le
       (by norm_num))
-    (decaysAtInfinity_helmholtzPotential hd0 S.symmetric ha
-      (hasGaussianTail_of_hasCompactSupport hF hFc) hmean)
-    (integrable_euclideanNorm_gradient_helmholtzPotential hd0 S.symmetric ha
-      (hasGaussianTail_of_hasCompactSupport hF hFc) hmean) hp
-    (integral_dot_gradient_helmholtzPotential_eq_zero hd0 S.symmetric ha
-      (hasGaussianTail_of_hasCompactSupport hF hFc) hmean)
+    (decaysAtInfinity_helmholtzPotential hd0 S.symmetric ha hF hmean)
+    (integrable_euclideanNorm_gradient_helmholtzPotential hd0 S.symmetric ha hF hmean) hp
+    (integral_dot_gradient_helmholtzPotential_eq_zero hd0 S.symmetric ha hF hmean)
 
 end QSH

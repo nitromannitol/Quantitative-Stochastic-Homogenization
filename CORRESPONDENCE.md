@@ -4336,6 +4336,14 @@ side is $O(L^{-2})$.
 - **(5.140)** (`Ch05/Sec05/HelmholtzDecay.lean`). Status: route deviation, erratum T32a-5.140 (citation): the printed proof
   cites Lemma 5.27 (a random-variable criterion) for the decay; the Lean uses the Green dipole decay with zero mean from the
   two library lemmas named in the docstring (approved erratum, lc-coord, 8 Dec).
+- **(5.144)-(5.145), "the arguments exposed above also apply to F_m"** (`Ch05/Sec05/Theorem532HeatPart.lean`, the Helmholtz
+  section of `Theorem532Solenoidal.lean`, `theorem_5_32_eq_5_143_helmholtz`, `Theorem532Law.lean`). Status: filled gap (AKM
+  15134-15137, 'elementary to verify'; route (B), lc-chk3 ruling on qa-258g G6, 10 Dec): the arguments for `F_m = F − Φ_m∫F`,
+  verified by linearity: the compactly supported part by the `C_c^∞` chain, the heat-kernel part by Theorem 4.1-type bounds.
+  The zero-mean steps ((5.139), (5.140), step 6, (5.143)) are applied to `F_m` as a whole, for fields with Gaussian tails
+  (`HasGaussianTail`). Only the linear link (5.137) ⇐ (5.138) is split: `F` by `tendstoInMeasure_correctorFluctuation_sub_smoothed`,
+  `Φ_m v` by `tendstoInMeasure_correctorFluctuation_sub_smoothed_heatKernel` (Theorem 4.1 at every centre, Lemma A.4, the heat
+  semigroup); together `tendstoInMeasure_correctorFluctuation_sub_smoothed_meanPart`.
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 

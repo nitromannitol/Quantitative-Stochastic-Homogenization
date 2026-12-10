@@ -229,9 +229,9 @@ theorem scaled_coarsenedCoefficientPairing_eq {P : Measure (CoefficientField d �
 section Helmholtz
 
 variable (hd : 2 ≤ d) (hΛ : 1 < Λ) {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
-  (S : HomogenizationData P) {F : Vec d → Vec d} (hF : ContDiff ℝ (⊤ : ℕ∞) F)
-  (hFc : HasCompactSupport F) (hmean : ∀ i, ∫ y, F y i = 0)
-include hd hΛ hP hF hFc hmean
+  (S : HomogenizationData P) {F : Vec d → Vec d} (hF : HasGaussianTail F)
+  (hmean : ∀ i, ∫ y, F y i = 0)
+include hd hΛ hP hF hmean
 
 /-- **Almost surely, the left side of (5.138) is `r^{1-d/2} ∫ ā∇ψ·∇(φ_e ∗ Φ_{r^η})`**, `ψ = h(·/r)`:
 by the Helmholtz split `F = ā∇h + g` (5.139) and step 6 (`theorem_5_32_solenoidal_helmholtz`). -/
@@ -248,10 +248,10 @@ theorem ae_smoothedCorrectorFluctuation_eq_homogenizedPairing {e : Vec d}
   have ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (S.homogenized.mulVec ξ) := fun ξ =>
     (S.homogenizedMatrixBounds (by linarith) ξ).1
   set h := WhiteNoise.constantCoefficientPotential S.homogenized F with hhdef
-  have hh := WhiteNoise.contDiff_constantCoefficientPotential hd0 S.symmetric ha hF hFc
-  obtain ⟨K₁, hK₁⟩ := exists_euclideanNorm_gradient_helmholtzPotential_le hd0 S.symmetric ha hF hFc
+  have hh := contDiff_constantCoefficientPotential_of_hasGaussianTail hd0 S.symmetric ha hF
+  obtain ⟨K₁, hK₁⟩ := exists_euclideanNorm_gradient_helmholtzPotential_le hd0 S.symmetric ha hF
     hmean
-  obtain ⟨K₂, hK₂⟩ := exists_euclideanNorm_helmholtzSolenoidalPart_le hd0 S.symmetric ha hF hFc
+  obtain ⟨K₂, hK₂⟩ := exists_euclideanNorm_helmholtzSolenoidalPart_le hd0 S.symmetric ha hF
     hmean
   have hgc : Continuous (gradient h) := continuous_gradient_of_contDiff (hh.of_le (by norm_num))
   have hAc : Continuous fun x => S.homogenized.mulVec (gradient h x) :=
@@ -262,11 +262,11 @@ theorem ae_smoothedCorrectorFluctuation_eq_homogenizedPairing {e : Vec d}
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left (hK₁ x) (Real.sqrt_nonneg _)
   have hgsc : Continuous (helmholtzSolenoidalPart S.homogenized F) :=
-    continuous_pi fun k => (contDiff_helmholtzSolenoidalPart_apply hd0 S.symmetric ha hF hFc
+    continuous_pi fun k => (contDiff_helmholtzSolenoidalPart_apply hd0 S.symmetric ha hF
       k).continuous
   filter_upwards [ae_integrable_dot_correctorHeatGradient hd hΛ hP S he hρ r hAc hAK,
     ae_integrable_dot_correctorHeatGradient hd hΛ hP S he hρ r hgsc hK₂,
-    theorem_5_32_solenoidal_helmholtz hd hΛ hP S ha he hη hr hF hFc hmean] with a i1 i2 h6
+    theorem_5_32_solenoidal_helmholtz hd hΛ hP S ha he hη hr hF hmean] with a i1 i2 h6
   have hsplit : ∫ x, dot (F x) (correctorHeatGradient S e (r ^ η) a (r • x)) =
       (∫ x, dot (S.homogenized.mulVec (gradient h x))
         (correctorHeatGradient S e (r ^ η) a (r • x))) +
@@ -298,14 +298,14 @@ section InMeasureAlgebra
 variable {ι Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {l : Filter ι}
 
 /-- The zero sequence tends to `0` in probability. -/
-private theorem tendstoInMeasure_const_zero_real :
+theorem tendstoInMeasure_const_zero_real :
     TendstoInMeasure P (fun (_ : ι) (_ : Ω) => (0 : ℝ)) l 0 := by
   intro ε hε
   refine (tendsto_congr fun i => ?_).2 tendsto_const_nhds
   simp [hε.not_ge]
 
 /-- The sum of two sequences tending to `0` in probability. -/
-private theorem tendstoInMeasure_add_zero_real {X Y : ι → Ω → ℝ} (hX : TendstoInMeasure P X l 0)
+theorem tendstoInMeasure_add_zero_real {X Y : ι → Ω → ℝ} (hX : TendstoInMeasure P X l 0)
     (hY : TendstoInMeasure P Y l 0) : TendstoInMeasure P (fun i ω => X i ω + Y i ω) l 0 := by
   rw [tendstoInMeasure_iff_norm] at hX hY ⊢
   intro ε hε
@@ -319,7 +319,7 @@ private theorem tendstoInMeasure_add_zero_real {X Y : ι → Ω → ℝ} (hX : T
   linarith [abs_add_le (X i ω) (Y i ω), hn.1, hn.2]
 
 /-- A constant multiple of a sequence tending to `0` in probability. -/
-private theorem tendstoInMeasure_const_mul_zero_real {X : ι → Ω → ℝ} (hX : TendstoInMeasure P X l 0)
+theorem tendstoInMeasure_const_mul_zero_real {X : ι → Ω → ℝ} (hX : TendstoInMeasure P X l 0)
     (c : ℝ) : TendstoInMeasure P (fun i ω => c * X i ω) l 0 := by
   rw [tendstoInMeasure_iff_norm] at hX ⊢
   intro ε hε
@@ -367,8 +367,9 @@ theorem tendstoInMeasure_correctorFluctuation_sub_smoothed (hd : 2 ≤ d) (hΛ :
   linarith
 
 /-- **For `|e| < 1`: `r^{d/2} ∫ F·∇φ_e(r·) + r^{d/2} ∫ ∇h(x)·b_{r^η}(rx) e dx → 0` in probability**,
-for `F ∈ C_c^∞` of mean zero and `η` with `1/2 < η` and `d/2 < η (d/2 + κ)`: the first difference
-by `tendstoInMeasure_correctorFluctuation_sub_smoothed`; then, almost surely,
+for `F` of mean zero with Gaussian tails and `η` with `1/2 < η` and `d/2 < η (d/2 + κ)`, given the
+reduction (5.137) ⇐ (5.138) for `F` (`hsub`; for `F ∈ C_c^∞` it is
+`tendstoInMeasure_correctorFluctuation_sub_smoothed`, and it is linear in `F`); then, almost surely,
 `r^{d/2} ∫ F·∇(φ_e ∗ Φ_{r^η})(r·) + r^{d/2} ∫ ∇h·b_{r^η}(r·) e = r^{1-d/2}(∫ ā∇ψ·∇w + ∫ ∇ψ·b e)`
 (`ae_smoothedCorrectorFluctuation_eq_homogenizedPairing`,
 `scaled_coarsenedCoefficientPairing_eq`), which is bounded
@@ -376,10 +377,12 @@ by the two `O_s` terms of (5.143) (`theorem_5_32_eq_5_143_helmholtz`), of sizes
 `r^{d/2 - η(d/2 + κ)}` and `r^{d/2 - ηd}`. -/
 theorem tendstoInMeasure_correctorFluctuation_add_coarsened_of_lt_one (hd : 2 ≤ d) (hΛ : 1 < Λ)
     {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P)
-    {F : Vec d → Vec d} (hF : ContDiff ℝ (⊤ : ℕ∞) F) (hFc : HasCompactSupport F)
+    {F : Vec d → Vec d} (hF : HasGaussianTail F)
     (hmean : ∀ i, ∫ y, F y i = 0) {e : Vec d} (he : euclideanNorm e < 1) {η : ℝ}
-    (hη1 : η < 1) (hη2 : 1 / 2 < η)
-    (hηκ : (d : ℝ) / 2 < η * ((d : ℝ) / 2 + lemma536Kappa d 1)) :
+    (hη2 : 1 / 2 < η)
+    (hηκ : (d : ℝ) / 2 < η * ((d : ℝ) / 2 + lemma536Kappa d 1))
+    (hsub : TendstoInMeasure P (fun r a => correctorFluctuation S e r F a -
+      smoothedCorrectorFluctuation S e η r F a) atTop 0) :
     TendstoInMeasure P (fun r a => correctorFluctuation S e r F a +
       helmholtzCoarsenedFluctuation S e η r F a) atTop 0 := by
   have := hP.1
@@ -389,7 +392,7 @@ theorem tendstoInMeasure_correctorFluctuation_add_coarsened_of_lt_one (hd : 2 �
   have ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (S.homogenized.mulVec ξ) := fun ξ =>
     (S.homogenizedMatrixBounds (by linarith) ξ).1
   set h := WhiteNoise.constantCoefficientPotential S.homogenized F with hhdef
-  have hh := WhiteNoise.contDiff_constantCoefficientPotential hd0 S.symmetric ha hF hFc
+  have hh := contDiff_constantCoefficientPotential_of_hasGaussianTail hd0 S.symmetric ha hF
   have hh1 : ContDiff ℝ 1 h := hh.of_le (by norm_num)
   -- the smoothed part
   have hB : TendstoInMeasure P (fun r a => smoothedCorrectorFluctuation S e η r F a +
@@ -406,8 +409,8 @@ theorem tendstoInMeasure_correctorFluctuation_add_coarsened_of_lt_one (hd : 2 �
           |coarsenedCorrectorPairing S e (r ^ η) (fun y => h (r⁻¹ • y)) a|) ?_ ?_ ?_ ?_ ?_
       · filter_upwards [eventually_ge_atTop (1 : ℝ)] with r hr
         have hr0 : 0 < r := by linarith
-        filter_upwards [(H P hP S ha e he η hη0 r hr F hF hFc hmean hI).1,
-          ae_smoothedCorrectorFluctuation_eq_homogenizedPairing hd hΛ hP S hF hFc hmean he hη0 hr]
+        filter_upwards [(H P hP S ha e he η hη0 r hr F hF hmean hI).1,
+          ae_smoothedCorrectorFluctuation_eq_homogenizedPairing hd hΛ hP S hF hmean he hη0 hr]
           with a h1 h2
         show |smoothedCorrectorFluctuation S e η r F a + helmholtzCoarsenedFluctuation S e η r F a|
           ≤ _
@@ -416,9 +419,9 @@ theorem tendstoInMeasure_correctorFluctuation_add_coarsened_of_lt_one (hd : 2 �
         rw [scaled_coarsenedCoefficientPairing_eq S e (r ^ η) a hh1 hr0, ← mul_add]
         exact h1
       · filter_upwards [eventually_ge_atTop (1 : ℝ)] with r hr
-        exact (H P hP S ha e he η hη0 r hr F hF hFc hmean hI).2.1
+        exact (H P hP S ha e he η hη0 r hr F hF hmean hI).2.1
       · filter_upwards [eventually_ge_atTop (1 : ℝ)] with r hr
-        exact (H P hP S ha e he η hη0 r hr F hF hFc hmean hI).2.2
+        exact (H P hP S ha e he η hη0 r hr F hF hmean hI).2.2
       · have h1 := (tendsto_rpow_neg_atTop (by linarith :
           0 < η * ((d : ℝ) / 2 + lemma536Kappa d 1) - (d : ℝ) / 2)).const_mul (C₁ * I)
         rw [mul_zero] at h1
@@ -440,13 +443,12 @@ theorem tendstoInMeasure_correctorFluctuation_add_coarsened_of_lt_one (hd : 2 �
       have hg0 : ∀ x, gradient h x = 0 := fun x => eq_zero_of_euclideanNorm_eq_zero
         (eq_zero_of_integral_eq_zero (continuous_euclideanNorm'.comp hgc)
           (fun _ => Real.sqrt_nonneg _)
-          (integrable_euclideanNorm_gradient_helmholtzPotential hd0 S.symmetric ha
-            (hasGaussianTail_of_hasCompactSupport hF hFc) hmean)
+          (integrable_euclideanNorm_gradient_helmholtzPotential hd0 S.symmetric ha hF hmean)
           hI0 x)
       have hz : ∀ r : ℝ, 1 ≤ r → (fun a => smoothedCorrectorFluctuation S e η r F a +
           helmholtzCoarsenedFluctuation S e η r F a) =ᵐ[P] fun _ => 0 := fun r hr => by
         have hr0 : 0 < r := by linarith
-        filter_upwards [ae_smoothedCorrectorFluctuation_eq_homogenizedPairing hd hΛ hP S hF hFc
+        filter_upwards [ae_smoothedCorrectorFluctuation_eq_homogenizedPairing hd hΛ hP S hF
           hmean he hη0 hr]
           with a h2
         rw [h2]
@@ -458,21 +460,25 @@ theorem tendstoInMeasure_correctorFluctuation_add_coarsened_of_lt_one (hd : 2 �
       · filter_upwards [eventually_ge_atTop (1 : ℝ)] with r hr
         exact (hz r hr).symm
       · exact tendstoInMeasure_const_zero_real
-  refine (tendstoInMeasure_add_zero_real
-    (tendstoInMeasure_correctorFluctuation_sub_smoothed hd hΛ hP S e hF hFc hη1) hB).congr'
+  refine (tendstoInMeasure_add_zero_real hsub hB).congr'
     (Eventually.of_forall fun r => Eventually.of_forall fun a => ?_) EventuallyEq.rfl
   simp only
   ring
 
-/-- **For every `e`: `r^{d/2} ∫ F·∇φ_e(r·) + r^{d/2} ∫ ∇h(x)·b_{r^η}(rx) e dx → 0` in probability.**
+/-- **For every `e`: `r^{d/2} ∫ F·∇φ_e(r·) + r^{d/2} ∫ ∇h(x)·b_{r^η}(rx) e dx → 0` in probability**,
+for `F` of mean zero with Gaussian tails, given the reduction (5.137) ⇐ (5.138) for `F` (`hsub`) for
+every datum and every `|e'| < 1`.
 With `c = 2(|e| + 1)` and `e' = e/c`, `|e'| < 1`; the corrector gradients of `e` are almost surely
 those of the linearized data (`Corrector.ae_grad_eq`), which are linear in `e`, and the second term
 is linear in `e`; so the sum is `c` times the sum at `e'`. -/
-theorem tendstoInMeasure_correctorFluctuation_add_coarsened (hd : 2 ≤ d) (hΛ : 1 < Λ)
-    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P)
-    {F : Vec d → Vec d} (hF : ContDiff ℝ (⊤ : ℕ∞) F) (hFc : HasCompactSupport F)
-    (hmean : ∀ i, ∫ y, F y i = 0) (e : Vec d) {η : ℝ} (hη1 : η < 1) (hη2 : 1 / 2 < η)
-    (hηκ : (d : ℝ) / 2 < η * ((d : ℝ) / 2 + lemma536Kappa d 1)) :
+theorem tendstoInMeasure_correctorFluctuation_add_coarsened_of_sub_smoothed (hd : 2 ≤ d)
+    (hΛ : 1 < Λ) {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
+    (S : HomogenizationData P) {F : Vec d → Vec d} (hF : HasGaussianTail F)
+    (hmean : ∀ i, ∫ y, F y i = 0) (e : Vec d) {η : ℝ} (hη2 : 1 / 2 < η)
+    (hηκ : (d : ℝ) / 2 < η * ((d : ℝ) / 2 + lemma536Kappa d 1))
+    (hsub : ∀ (T : HomogenizationData P) (e' : Vec d), euclideanNorm e' < 1 →
+      TendstoInMeasure P (fun r a => correctorFluctuation T e' r F a -
+        smoothedCorrectorFluctuation T e' η r F a) atTop 0) :
     TendstoInMeasure P (fun r a => correctorFluctuation S e r F a +
       helmholtzCoarsenedFluctuation S e η r F a) atTop 0 := by
   set T := S.linearize with hT
@@ -483,8 +489,8 @@ theorem tendstoInMeasure_correctorFluctuation_add_coarsened (hd : 2 ≤ d) (hΛ 
   have he' : euclideanNorm e' < 1 := by
     rw [he'def, euclideanNorm_smul_eq_abs_mul, abs_of_pos (inv_pos.mpr hc), inv_mul_lt_iff₀ hc]
     linarith
-  have h1 := tendstoInMeasure_correctorFluctuation_add_coarsened_of_lt_one hd hΛ hP T hF hFc hmean
-    he' hη1 hη2 hηκ
+  have h1 := tendstoInMeasure_correctorFluctuation_add_coarsened_of_lt_one hd hΛ hP T hF hmean
+    he' hη2 hηκ (hsub T e' he')
   refine (tendstoInMeasure_const_mul_zero_real h1 c).congr' ?_ EventuallyEq.rfl
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
   filter_upwards [Corrector.ae_grad_eq hd hΛ.le hP (S.corrector e) (T.corrector e)] with a ha
@@ -521,6 +527,20 @@ theorem tendstoInMeasure_correctorFluctuation_add_coarsened (hd : 2 ≤ d) (hΛ 
     correctorFluctuation S e r F a + helmholtzCoarsenedFluctuation S e η r F a
   rw [hcorr, hcoar, ← mul_add, ← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul]
 
+/-- **For every `e`, for `F ∈ C_c^∞` of mean zero**:
+`r^{d/2} ∫ F·∇φ_e(r·) + r^{d/2} ∫ ∇h(x)·b_{r^η}(rx) e dx → 0` in probability; the reduction
+(5.137) ⇐ (5.138) is `tendstoInMeasure_correctorFluctuation_sub_smoothed`. -/
+theorem tendstoInMeasure_correctorFluctuation_add_coarsened (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P)
+    {F : Vec d → Vec d} (hF : ContDiff ℝ (⊤ : ℕ∞) F) (hFc : HasCompactSupport F)
+    (hmean : ∀ i, ∫ y, F y i = 0) (e : Vec d) {η : ℝ} (hη1 : η < 1) (hη2 : 1 / 2 < η)
+    (hηκ : (d : ℝ) / 2 < η * ((d : ℝ) / 2 + lemma536Kappa d 1)) :
+    TendstoInMeasure P (fun r a => correctorFluctuation S e r F a +
+      helmholtzCoarsenedFluctuation S e η r F a) atTop 0 :=
+  tendstoInMeasure_correctorFluctuation_add_coarsened_of_sub_smoothed hd hΛ hP S
+    (hasGaussianTail_of_hasCompactSupport hF hFc) hmean e hη2 hηκ fun T e' _ =>
+      tendstoInMeasure_correctorFluctuation_sub_smoothed hd hΛ hP T e' hF hFc hη1
+
 /-! ## Lemma 5.35 as a hypothesis, and Theorem 5.32 for test fields of mean zero -/
 
 /-- `r^{d/2} ∫ F·∇φ_e(r·)` is measurable in the coefficient field. -/
@@ -539,10 +559,10 @@ theorem measurable_correctorFluctuation {P : Measure (CoefficientField d Λ)}
   exact hm.stronglyMeasurable.integral_prod_right'.measurable
 
 /-- **∇h as a field of `L¹ ∩ L² ∩ L^∞(ℝᵈ; ℝᵈ)`** for the Helmholtz potential of a mean-zero
-`F ∈ C_c^∞` ((5.140)). -/
+`F` with Gaussian tails ((5.140)). -/
 theorem memLp_toLp_gradient_helmholtzPotential {a : Mat d} (hd0 : 0 < d) (hsym : a.IsSymm)
     (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ)) {F : Vec d → Vec d}
-    (hF : ContDiff ℝ (⊤ : ℕ∞) F) (hFc : HasCompactSupport F) (hmean : ∀ i, ∫ y, F y i = 0) :
+    (hF : HasGaussianTail F) (hmean : ∀ i, ∫ y, F y i = 0) :
     Integrable (fun x => (WithLp.toLp 2 (gradient (WhiteNoise.constantCoefficientPotential a F) x) :
         EuclideanSpace ℝ (Fin d))) ∧
       MemLp (fun x => (WithLp.toLp 2 (gradient (WhiteNoise.constantCoefficientPotential a F) x) :
@@ -550,13 +570,13 @@ theorem memLp_toLp_gradient_helmholtzPotential {a : Mat d} (hd0 : 0 < d) (hsym :
       MemLp (fun x => (WithLp.toLp 2 (gradient (WhiteNoise.constantCoefficientPotential a F) x) :
         EuclideanSpace ℝ (Fin d))) 2 volume := by
   set h := WhiteNoise.constantCoefficientPotential a F
-  have hh := WhiteNoise.contDiff_constantCoefficientPotential hd0 hsym ha hF hFc
+  have hh := contDiff_constantCoefficientPotential_of_hasGaussianTail hd0 hsym ha hF
   have hgc : Continuous (gradient h) := continuous_gradient_of_contDiff (hh.of_le (by norm_num))
   set G : Vec d → EuclideanSpace ℝ (Fin d) := fun x => WithLp.toLp 2 (gradient h x)
   have hGc : Continuous G := (PiLp.continuous_toLp 2 _).comp hgc
   have hGn : ∀ x, ‖G x‖ = euclideanNorm (gradient h x) := fun x =>
     (euclideanNorm_eq_norm_toLp _).symm
-  obtain ⟨K, hK⟩ := exists_euclideanNorm_gradient_helmholtzPotential_le hd0 hsym ha hF hFc hmean
+  obtain ⟨K, hK⟩ := exists_euclideanNorm_gradient_helmholtzPotential_le hd0 hsym ha hF hmean
   have hK0 : 0 ≤ K := by
     have h0 := hK 0
     have hw := lemma536Weight_pos (0 : Vec d)
@@ -571,8 +591,7 @@ theorem memLp_toLp_gradient_helmholtzPotential {a : Mat d} (hd0 : 0 < d) (hsym :
     rw [hGn]
     exact (hK x).trans (mul_le_of_le_one_right hK0 (hw1 x))
   have hGi : Integrable G :=
-    (integrable_euclideanNorm_gradient_helmholtzPotential hd0 hsym ha
-      (hasGaussianTail_of_hasCompactSupport hF hFc) hmean).mono'
+    (integrable_euclideanNorm_gradient_helmholtzPotential hd0 hsym ha hF hmean).mono'
       hGc.aestronglyMeasurable (Eventually.of_forall fun x => (hGn x).le)
   refine ⟨hGi, memLp_top_of_bound hGc.aestronglyMeasurable K (Eventually.of_forall hGb), ?_⟩
   rw [memLp_two_iff_integrable_sq_norm hGc.aestronglyMeasurable]
@@ -707,8 +726,8 @@ theorem theorem_5_32_testFunctions_zeroMean_of_lemma_5_35 (hd : 2 ≤ d)
   have ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (S.homogenized.mulVec ξ) := fun ξ =>
     (S.homogenizedMatrixBounds (by linarith) ξ).1
   -- `∇h_j` in `L²`
-  have hL := fun j => memLp_toLp_gradient_helmholtzPotential hd0 S.symmetric ha (hF j).1 (hF j).2
-    (hmean j)
+  have hL := fun j => memLp_toLp_gradient_helmholtzPotential hd0 S.symmetric ha
+    (hasGaussianTail_of_hasCompactSupport (hF j).1 (hF j).2) (hmean j)
   set Gt : Fin k → Lp (EuclideanSpace ℝ (Fin d)) 2 (volume : Measure (Vec d)) :=
     fun j => (hL j).2.2.toLp _ with hGtdef
   have hGt : ∀ j, (Gt j : Vec d → EuclideanSpace ℝ (Fin d)) =ᵐ[volume] fun x =>
