@@ -4390,10 +4390,10 @@ side is $O(L^{-2})$.
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
 
-## Section 5.4: Theorem 5.26, steps 1-5 and 11 (`Ch05/Sec04/Theorem526*.lean`)
+## Section 5.4: Theorem 5.26, steps 1-5, 7, 8, 10 (Lemma 5.28 part) and 11 (`Ch05/Sec04/Theorem526*.lean`)
 
-- Status: printed route for steps 1, 3-5 and 11 (fills stated below); step 2: ROUTE DEVIATION (erratum E-5.26-S2),
-  DEVIATIONS.md. `theorem_5_26` itself is not written yet.
+- Status: printed route for steps 1, 3-5, 7, 8, 10 (the countable Lemma 5.28) and 11 (fills stated below); step 2:
+  ROUTE DEVIATION (erratum E-5.26-S2), DEVIATIONS.md. Step 9 (Remark 5.31) and `theorem_5_26` are not written yet.
 - `theorem_5_26` is not in Lean yet; these modules prove the steps of the printed proof for abstract fields
   (jointly measurable, bounded), which the assembly takes from the joint version of `J₁` and `LocalizedFieldInput`.
 - Step 1 ((5.85)): `tendstoInDistribution_of_localization_526`. The difference of the weighted fluctuations is bounded by
@@ -4408,6 +4408,17 @@ side is $O(L^{-2})$.
 - (5.123): `abs_weight526_sub_le`, for `|y - y'|² ≤ t` (the print: `|y - y'| ≤ r^η`; cubes of side `r^κ ≪ r^η`).
 - Step 7, the Jensen bound after (5.124): `summable_and_tsum_sq_weight526_factor_le`; the lattice sum of the heat kernel
   is a fill.
+- Step 7, (5.124): `exists_centeredOsBound_tsum_cellDiff526`. Each cell term is `θ'_k L^d` times the block of (5.90)
+  with the weight `(g - g(Lk))/θ'_k` (clamped, of modulus at most one by (5.123)), then Lemma 5.29 (i)
+  (`blockCLT_holds`), Lemma A.9 (`exists_centeredOsBound_of_osBound_abs`) and Lemma A.12 for the pathwise series
+  (`centeredOsBound_tsum_cells_526`: the `L²` sum of `exists_l2Sum_centeredOsBound_lattice` agrees a.s. with the
+  pathwise sum, a fill). Scale `C (L/√t) (r^d ∫ f²)^{1/2}`, `L = r^κ`.
+- Step 8, (5.125): `exists_centeredOsBound_tsum_frameTerm526`, the same with Lemma 5.29 (ii) (`blockBoundary_holds`) on
+  the frames removed by the trimming of the ruling (`trimmedCube`, width `2t₁^{1+δ} + 2`); scale
+  `C L^{-(1-β)/2} (r^d ∫ f²)^{1/2}`.
+- Step 10, "an immediate generalization of Lemma 5.28" for the countable lattice: `isNearGaussian_tsum_526` (finite part
+  by `lemma_5_28_sum`, tail `𝒪_s`-small by Lemma 5.30, constant `Σ c + ε` for every `ε > 0`; FORM of the
+  generalization, a fill). `CenteredOsBound.integral_eq_zero_526`: a centered bound has mean zero (fill).
 - Step 11: `abs_riemannSum_weight526_sub_le` (the Riemann sum, error `C r^{-(η-κ)}`; the print has `r^{-2(η-κ)}`, (5.123)
   gives the first power, harmless since only the limit is used) and `tendsto_integral_sq_weight526`
   (`r^{-d} ∫ g² → ‖f‖²₂`, not printed: parabolic scaling and the `L²` continuity of the heat flow).
