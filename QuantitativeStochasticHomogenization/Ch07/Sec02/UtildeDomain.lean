@@ -4,10 +4,10 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.PushIn
 # The domain `Ũ` of Lemma 7.15: components and the existence lemma
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 7.15, the choice of the domain `Ũ` (AKM.txt 18117–18124): "we select `Ũ` to be a
+proof of Lemma 7.15, the choice of the domain `Ũ` (AKM.txt 18109–18113): "we select `Ũ` to be a
 `C^{1,γ}` domain satisfying `B_{3/4} ∩ U ⊆ Ũ ⊆ B_1 ∩ U` and `B_{3/4} ∩ ∂Ũ = B_{3/4} ∩ ∂U`".
 
-Filled gap (AKM.txt 18117–18124): the print gives no construction of `Ũ`.
+Filled gap (AKM.txt 18109–18113): the print gives no construction of `Ũ`.
 
 Ruling Q1: `Ũ` is a bounded open set with `C^{1,γ}` boundary, a finite disjoint union of `C^{1,γ}`
 domains. A connected `Ũ` need not exist. In the horseshoe of CORRESPONDENCE (E4), `B_1 ∩ U` has two
