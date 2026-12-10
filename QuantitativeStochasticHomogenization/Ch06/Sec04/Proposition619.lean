@@ -24,8 +24,10 @@ and `T_ε` of (6.41), the identity (6.74) and Hölder give (6.75), that is
 `‖v^ε‖² ≤ ‖v^ε‖ ‖T_ε‖ + Λ ‖∇T_ε‖ ‖∇ψ^ε‖_{L²(U \ U_{3R(ε)})}` (`eLpNorm_mul_self_le_dual`). The
 gradient of `ψ^ε` on the layer is bounded by Proposition 6.18 applied to the extension `Ψ` of the
 homogenized solution (`DualRegularity`) at `r = 3R(ε)` if `3R(ε) ≤ 1`, and by the global energy bound
-and `Y ≥ 1` otherwise. Lemma 6.13 bounds `T_ε`. Step 2: the weighted Caccioppoli inequality
-(`weighted_caccioppoli_rescaled`) and (6.52).
+and `Y ≥ 1` otherwise. Lemma 6.13 bounds `T_ε`. Step 2, as printed: the Caccioppoli inequality on
+the balls of a covering of each shell `U_{2r} \ U_{4r}` with bounded overlap and the sum over
+`r = 2^{-k} diam U ≥ ε/4` bound the integral over `U_ε` (`weighted_caccioppoli_rescaled`,
+`WeightedCaccioppoli.lean`), and (6.52) the integral over `U \ U_ε`, where `ρ_U^ε = ε`.
 -/
 
 open MeasureTheory
@@ -209,36 +211,20 @@ theorem eLpNorm_mul_self_le_dual {Λ : ℝ} (hΛ : 1 ≤ Λ) {b : Vec d → Mat 
 
 /-! ## The weighted estimate of Step 2 -/
 
-/-- **Step 2 of the proof of Proposition 6.19.** If `v ∈ H¹(U)` with weak gradient `gv` and
-`∇·(a^ε gv) = 0` weakly in `U`, then
-`‖ρ_U^ε ∇v‖_{L²(U)} ≤ C(d, Λ)^{1/2} ‖v‖_{L²(U)} + ε ‖∇v‖_{L²(U)}`. -/
-theorem eLpNorm_boundaryWeight_mul_le {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {ε : ℝ}
-    (hε : 0 < ε) {U : Set (Vec d)} {v : Vec d → ℝ} {gv : Vec d → Vec d} (hv : H1 U v gv)
+/-- **Step 2 of the proof of Proposition 6.19.** If `U` is bounded and open, `d ≥ 1`,
+`v ∈ H¹(U)` with weak gradient `gv` and `∇·(a^ε gv) = 0` weakly in `U`, then
+`‖ρ_U^ε ∇v‖_{L²(U)} ≤ C(d, Λ)^{1/2} ‖v‖_{L²(U)} + ε ‖∇v‖_{L²(U)}`: the integral over `U_ε` by the
+covering of the shells and the dyadic sum, the one over `U \ U_ε` with `ρ_U^ε = ε`
+(`weighted_caccioppoli_rescaled`). -/
+theorem eLpNorm_boundaryWeight_mul_le {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
+    (hd : 1 ≤ d) {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) {v : Vec d → ℝ} {gv : Vec d → Vec d} (hv : H1 U v gv)
     (hdiv : HasWeakDivergence U (fun x => (a (ε⁻¹ • x)).mulVec (gv x)) (fun _ => 0)) :
     eLpNorm (fun x => boundaryWeight U ε x * euclideanNorm (gv x)) 2 (volume.restrict U) ≤
       ENNReal.ofReal (Real.sqrt (weightedCaccioppoliConstant d Λ)) *
           eLpNorm v 2 (volume.restrict U) +
         ENNReal.ofReal ε * eLpNorm (fun x => euclideanNorm (gv x)) 2 (volume.restrict U) := by
-  have hwc := weighted_caccioppoli_rescaled hΛ a hε hv hdiv
-  have hint := (weighted_caccioppoli_infDist hΛ (rescaledCoefficientField a hε.ne') hv hdiv).1
-  have hgi := integrable_euclideanSq_of_memLp hv.2.1
-  have hmeas : AEStronglyMeasurable
-      (fun x => euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2) (volume.restrict U) :=
-    hgi.aestronglyMeasurable.mul
-      ((continuous_const.max (Metric.continuous_infDist_pt Uᶜ)).pow 2).aestronglyMeasurable
-  have hint2 : Integrable (fun x => euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2)
-      (volume.restrict U) := by
-    refine (hint.add (hgi.const_mul (ε ^ 2))).mono' hmeas (Filter.Eventually.of_forall fun x => ?_)
-    have h1 : (max ε (Metric.infDist x Uᶜ)) ^ 2 ≤ ε ^ 2 + Metric.infDist x Uᶜ ^ 2 := by
-      rcases le_total ε (Metric.infDist x Uᶜ) with h | h
-      · rw [max_eq_right h]
-        nlinarith [sq_nonneg ε]
-      · rw [max_eq_left h]
-        nlinarith [sq_nonneg (Metric.infDist x Uᶜ)]
-    have h2 := mul_le_mul_of_nonneg_left h1 (euclideanSq_nonneg (gv x))
-    rw [Real.norm_of_nonneg (mul_nonneg (euclideanSq_nonneg _) (sq_nonneg _))]
-    show _ ≤ euclideanSq (gv x) * Metric.infDist x Uᶜ ^ 2 + ε ^ 2 * euclideanSq (gv x)
-    nlinarith
+  obtain ⟨hint2, hwc⟩ := weighted_caccioppoli_rescaled hΛ a hd hε hUo hUb hv hdiv
   have hnorm : ∀ x, euclideanNorm (gv x) ^ 2 = euclideanSq (gv x) := fun x =>
     Real.sq_sqrt (euclideanSq_nonneg _)
   have hmeas2 : AEStronglyMeasurable
@@ -602,7 +588,7 @@ theorem proposition_6_19_of_dual_regularity : proposition_6_19_of_dual_regularit
           ring
   -- Step 2: the weighted estimate
   have hH1 : H1 U vε gv := ⟨hvL2, hgv, hvgrad⟩
-  have hrho := eLpNorm_boundaryWeight_mul_le hΛ a hε hH1 hdiv
+  have hrho := eLpNorm_boundaryWeight_mul_le hΛ a (by omega) hε hUo hUb hH1 hdiv
   have hgvn : eLpNorm (fun x => euclideanNorm (gv x)) 2 (volume.restrict U) ≤
       ENNReal.ofReal C52 * Z * N := by
     have h := h52 a aBar D ε hε hε2 u Du D2u hu hu1 Dw hDw vε gv hH hdiv

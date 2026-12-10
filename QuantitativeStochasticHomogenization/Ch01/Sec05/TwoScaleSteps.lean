@@ -338,11 +338,39 @@ theorem stepOneConstant_nonneg (U V : Set (Vec d)) (b : CoefficientField d Λ) (
     (mul_nonneg (mul_nonneg (Real.rpow_nonneg ENNReal.toReal_nonneg _) (by positivity))
       (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun i _ => hN0 j i))
 
+/-- The constant of Steps 2–4 of the proof of Theorem 1.17 for the energy constant `C8` of
+(C.17) and `|U| = v`: with `R = v^{1/d}`, `s = v^{1/2}`, `c_U = s⁻¹ (R + 1)`, it is
+`√P C8 c_U + s⁻¹ + d (R C8 c_U + s⁻¹) + d R Λ C8 c_U + R s⁻¹ + s⁻¹ ((1 + d) R + d)`. -/
+def twoScaleStepsConstant (d : ℕ) [NeZero d] (Λ C8 v : ℝ) : ℝ :=
+  Real.sqrt (testPoincareConstant d) * (C8 * ((v ^ (1 / 2 : ℝ))⁻¹ * (v ^ ((1 : ℝ) / d) + 1))) +
+    (v ^ (1 / 2 : ℝ))⁻¹ +
+    (d * (v ^ ((1 : ℝ) / d) * (C8 * ((v ^ (1 / 2 : ℝ))⁻¹ * (v ^ ((1 : ℝ) / d) + 1)))) +
+      d * (v ^ (1 / 2 : ℝ))⁻¹) +
+    (d * v ^ ((1 : ℝ) / d) * (Λ * (C8 * ((v ^ (1 / 2 : ℝ))⁻¹ * (v ^ ((1 : ℝ) / d) + 1)))) +
+      v ^ ((1 : ℝ) / d) * (v ^ (1 / 2 : ℝ))⁻¹ +
+      (v ^ (1 / 2 : ℝ))⁻¹ * ((1 + d) * v ^ ((1 : ℝ) / d) + d))
+
+theorem twoScaleStepsConstant_nonneg [NeZero d] {Λ C8 v : ℝ} (hΛ : 0 ≤ Λ) (hC8 : 0 ≤ C8)
+    (hv : 0 ≤ v) : 0 ≤ twoScaleStepsConstant d Λ C8 v := by
+  have := testPoincareConstant_nonneg d
+  unfold twoScaleStepsConstant
+  positivity
+
 set_option maxHeartbeats 400000 in
-/-- **Steps 2–4 of the proof of Theorem 1.17** for fixed data. -/
-theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) (hUcube : U ⊆ cube 0 1) :
-    ∃ c : ℝ, 0 ≤ c ∧ ∀ (V : Set (Vec d)), U ⊆ V → 1 ≤ (volume V).toReal → volume V ≠ ⊤ →
+/-- **Steps 2–4 of the proof of Theorem 1.17** for fixed data, with the constant
+`twoScaleStepsConstant d Λ C8 |U|` for a given energy constant `C8` of (C.17) on `U` (Filled gap
+(L331-unif): the class form of Theorem 1.17 needs the constant as a function of `C8` and `|U|`). -/
+theorem twoScale_steps_of_energy [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) (hUcube : U ⊆ cube 0 1) {C8 : ℝ}
+    (hC8 : 0 < C8)
+    (h8 : ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d)
+      (f : Vec d → ℝ) (F : Vec d → Vec d), H01 U u g →
+      MemLp f 2 (volume.restrict U) →
+      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
+      HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
+      ENNReal.ofReal (vectorRms volume U g) ≤
+        ENNReal.ofReal C8 * negativeSobolevOneNorm 2 U f F) :
+    ∀ (V : Set (Vec d)), U ⊆ V → 1 ≤ (volume V).toReal → volume V ≠ ⊤ →
       ∀ (b : CoefficientField d Λ) (A : Mat d),
       ∀ (u uε η : Vec d → ℝ) (g gε : Vec d → Vec d) (G Φ : Fin d → Vec d → ℝ)
         (DΦ : Fin d → Vec d → Vec d) (M : ℝ) (N : Fin d → Fin d → ℝ),
@@ -366,14 +394,16 @@ theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
         (fun x => ((b x).mulVec (unitVector j + DΦ j x) - A.mulVec (unitVector j)) i) 0 ≤
           ENNReal.ofReal (N j i)) →
       scalarRms volume U (fun x => uε x - u x) ≤
-          c * (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j)) ∧
+          twoScaleStepsConstant d Λ C8 (volume U).toReal *
+            (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j)) ∧
         vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ≤
-          ENNReal.ofReal (c * (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j))) ∧
+          ENNReal.ofReal (twoScaleStepsConstant d Λ C8 (volume U).toReal *
+            (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j))) ∧
         vectorHatNegativeSobolevNorm U (fun x => (b x).mulVec (gε x) - A.mulVec (g x)) ≤
-          ENNReal.ofReal (c * (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j))) := by
+          ENNReal.ofReal (twoScaleStepsConstant d Λ C8 (volume U).toReal *
+            (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j))) := by
   have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
-  obtain ⟨C8, hC8, h8⟩ := lemma_C_8_energy hΛ hUo hUb hU0
   set CP := testPoincareConstant d with hCP
   have hCP0 : 0 ≤ CP := testPoincareConstant_nonneg d
   set R := (volume U).toReal ^ ((1 : ℝ) / d) with hR
@@ -397,9 +427,11 @@ theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
   have c4 : d * s⁻¹ ≤ c := by rw [hc]; linarith
   have c5 : d * R * (Λ * (C8 * cU)) + R * s⁻¹ + s⁻¹ * ((1 + d) * R + d) ≤ c := by
     rw [hc]; linarith
+  have hcc : twoScaleStepsConstant d Λ C8 (volume U).toReal = c := by rw [hc]; rfl
   clear hc
-  refine ⟨c, hc0, fun V hUV hV1 hVt b A u uε η g gε G Φ DΦ M N hg hu hε hdivε hη hη01
-    hG hGc hGU hGη hΦ hDΦ hΦw hflux hM hM0 hM1 hM2 hN0 hN => ?_⟩
+  rw [hcc]
+  refine fun V hUV hV1 hVt b A u uε η g gε G Φ DΦ M N hg hu hε hdivε hη hη01
+    hG hGc hGU hGη hΦ hDΦ hΦw hflux hM hM0 hM1 hM2 hN0 hN => ?_
   set K1 := stepOneConstant U V b A η g G Φ M N with hK1def
   have hK1 : 0 ≤ K1 := stepOneConstant_nonneg U V b A η g G Φ hM hN0
   -- Step 1 in normalized form
@@ -530,6 +562,42 @@ theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
       _ = (d * R * (Λ * (C8 * cU)) + R * s⁻¹ + s⁻¹ * ((1 + d) * R + d)) * K1 := by ring
       _ ≤ c * K1 := mul_le_mul_of_nonneg_right c5 hK1
       _ ≤ c * (K1 + M * ∑ j, l2 U (Φ j)) := mul_le_mul_of_nonneg_left (by linarith) hc0
+
+/-- **Steps 2–4 of the proof of Theorem 1.17** for fixed data. -/
+theorem exists_twoScale_steps [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) (hUcube : U ⊆ cube 0 1) :
+    ∃ c : ℝ, 0 ≤ c ∧ ∀ (V : Set (Vec d)), U ⊆ V → 1 ≤ (volume V).toReal → volume V ≠ ⊤ →
+      ∀ (b : CoefficientField d Λ) (A : Mat d),
+      ∀ (u uε η : Vec d → ℝ) (g gε : Vec d → Vec d) (G Φ : Fin d → Vec d → ℝ)
+        (DΦ : Fin d → Vec d → Vec d) (M : ℝ) (N : Fin d → Fin d → ℝ),
+      (∀ i, MemLp (fun x => g x i) 2 (volume.restrict U)) →
+      HasWeakDivergence U (fun x => A.mulVec (g x)) (fun _ => 0) →
+      H01 U (fun x => uε x - u x) (fun x => gε x - g x) →
+      HasWeakDivergence U (fun x => (b x).mulVec (gε x)) (fun _ => 0) →
+      Continuous η → (∀ x, 0 ≤ η x ∧ η x ≤ 1) →
+      (∀ j, ContDiff ℝ (⊤ : ℕ∞) (G j)) → (∀ j, HasCompactSupport (G j)) →
+      (∀ j, tsupport (G j) ⊆ U) →
+      (∀ᵐ x ∂(volume.restrict U), (fun j => G j x) = η x • g x) →
+      (∀ j, MemLp (Φ j) 2 (volume.restrict U)) →
+      (∀ j i, MemLp (fun x => DΦ j x i) 2 (volume.restrict U)) →
+      (∀ j, HasWeakGradient U (Φ j) (DΦ j)) →
+      (∀ j, HasWeakDivergence U (fun x => (b x).mulVec (unitVector j + DΦ j x))
+        (fun _ => 0)) →
+      0 ≤ M → (∀ j x, |G j x| ≤ M) → (∀ j i x, |coordinateDerivative i (G j) x| ≤ M) →
+      (∀ j i k x, |coordinateDerivative k (coordinateDerivative i (G j)) x| ≤ M) →
+      (∀ j i, 0 ≤ N j i) →
+      (∀ j i, negativeSobolevOneNorm 2 V
+        (fun x => ((b x).mulVec (unitVector j + DΦ j x) - A.mulVec (unitVector j)) i) 0 ≤
+          ENNReal.ofReal (N j i)) →
+      scalarRms volume U (fun x => uε x - u x) ≤
+          c * (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j)) ∧
+        vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ≤
+          ENNReal.ofReal (c * (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j))) ∧
+        vectorHatNegativeSobolevNorm U (fun x => (b x).mulVec (gε x) - A.mulVec (g x)) ≤
+          ENNReal.ofReal (c * (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j))) := by
+  obtain ⟨C8, hC8, h8⟩ := lemma_C_8_energy hΛ hUo hUb hU0
+  exact ⟨_, twoScaleStepsConstant_nonneg (by linarith) hC8.le ENNReal.toReal_nonneg,
+    twoScale_steps_of_energy hΛ hUo hUb hU0 hUcube hC8 h8⟩
 
 end TwoScale
 

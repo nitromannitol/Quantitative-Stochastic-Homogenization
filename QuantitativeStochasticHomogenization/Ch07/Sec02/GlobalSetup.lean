@@ -723,9 +723,12 @@ private theorem boundary_radius_gs {U : Set (Vec d)} (hUo : IsOpen U) {u : Vec d
 * if `B_r(x) ⊇ U`, the global estimate `‖∇u‖_{L²(U)} ≤ C ‖F‖_{L²(U)}` (Lemma C.8);
 * if `B_{2r}(x) ⊆ U`, the interior Caccioppoli inequality on `B_{2r}(x)`;
 * otherwise Lemma C.8 at a point `z ∈ ∂U ∩ B_{2r}(x)` on `B_{6r}(z) ⊆ B_{8r}(x)`, the lower
-  density of `U` at `z`, and the reabsorption on `B_{8r}(x)` with the exterior density of `U`. -/
-theorem coarsenedMaximalFunction_le_lemma715F {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
-    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+  density of `U` at `z`, and the reabsorption on `B_{8r}(x)` with the exterior density of `U`.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `coarsenedMaximalFunction_le_lemma715F`. -/
+theorem coarsenedMaximalFunction_le_lemma715F_of_isLipschitzOpenSet {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {U : Set (Vec d)} (hU : IsCkAlphaOpenSet 0 1 U) (hne : U.Nonempty) (hUb : Bornology.IsBounded U) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (ρ : Vec d → ℝ) (u : Vec d → ℝ)
       (g F : Vec d → Vec d), IsDivergenceFormSolution a.field U u g F → H01 U u g →
       ∀ x ∈ U, 0 < ρ x →
@@ -733,11 +736,11 @@ theorem coarsenedMaximalFunction_le_lemma715F {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : S
           ENNReal.ofReal C * (ENNReal.ofReal (lemma715F ρ (U.indicator u) x ^ 2) +
             coarsenedMaximalFunction ρ (indicatorSqNorm U F) x) := by
   obtain ⟨D, hD, hUD⟩ := exists_euclideanNorm_sub_lt_of_isBounded hUb
-  obtain ⟨Cg, hCg, hC8⟩ := lemma_C_8 hΛ hU hUb
+  obtain ⟨Cg, hCg, hC8⟩ := lemma_C_8_of_isLipschitzOpenSet hΛ hU hne hUb
   obtain ⟨Cc, hCc, hcacc⟩ := interiorCaccioppoli (d := d) hΛ
-  obtain ⟨c₁, hc₁, -, hext⟩ := exists_volume_real_ball_diff_ge_of_isLipschitzDomain hU hUb (4 * D)
+  obtain ⟨c₁, hc₁, -, hext⟩ := exists_volume_real_ball_diff_ge_of_isLipschitzOpenSet hU hUb (4 * D)
   obtain ⟨c₂, hc₂, -, hlow⟩ :=
-    exists_volume_real_ball_inter_ge_of_isLipschitzDomain hU hUb (R₀ := 6 * D) (by positivity)
+    exists_volume_real_ball_inter_ge_of_isLipschitzOpenSet hU hUb (R₀ := 6 * D) (by positivity)
   obtain ⟨KC, hKCdef⟩ : ∃ KC : ℝ, KC = 3 ^ d * Cg ^ 2 * ((4 / 3) ^ d / c₂) * (4 * meanAbsorptionFactor (1 - c₁) ^ 2) :=
     ⟨_, rfl⟩
   have hKf := meanAbsorptionFactor_pos (θ := 1 - c₁) (by linarith)
@@ -844,6 +847,19 @@ theorem coarsenedMaximalFunction_le_lemma715F {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : S
             ((volume.real (ball x s))⁻¹ * ∫ y in ball x s ∩ U, euclideanSq (F y))) := by
         rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_add (sq_nonneg _) (hJ0 s)]
     _ ≤ _ := mul_le_mul' le_rfl (add_le_add le_rfl (hMF s hs hρs))
+
+/-- `coarsenedMaximalFunction_le_lemma715F_of_isLipschitzOpenSet` for a Lipschitz domain
+(Definition B.1). -/
+theorem coarsenedMaximalFunction_le_lemma715F {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (ρ : Vec d → ℝ) (u : Vec d → ℝ)
+      (g F : Vec d → Vec d), IsDivergenceFormSolution a.field U u g F → H01 U u g →
+      ∀ x ∈ U, 0 < ρ x →
+        coarsenedMaximalFunction ρ (indicatorSqNorm U g) x ≤
+          ENNReal.ofReal C * (ENNReal.ofReal (lemma715F ρ (U.indicator u) x ^ 2) +
+            coarsenedMaximalFunction ρ (indicatorSqNorm U F) x) :=
+  coarsenedMaximalFunction_le_lemma715F_of_isLipschitzOpenSet hΛ
+    (IsCkAlphaDomain.isCkAlphaOpenSet hU) hU.2.1.nonempty hUb
 
 /-! ## `f` is comparable on balls below the scale -/
 
