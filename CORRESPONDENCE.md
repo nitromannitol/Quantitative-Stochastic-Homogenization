@@ -4470,4 +4470,6 @@ side is $O(L^{-2})$.
   `ς(λ)² ≤ K`; fills); the decomposition of the main sum, `mainSum526_eq`; the variance limit,
   `mainVar526_eq`, `tendsto_mainVar526` (`→ Σ_{b,b'} E_μ[Q_b Q_{b'}] ∫ f_b f_{b'}`, `polarMoment526`); the
   Gaussian limit with converging variances, `tendstoInDistribution_gaussianReal_of_isNearGaussian_tendsto_526`
-  (steps 10-11; fill).
+  (steps 10-11; fill). Steps 3-5 at a polarization point for the localized family,
+  `tendstoInMeasure_weightedFluct526_familyJ1_sub_526` ((5.88) from `LocalizedAdditivityInput` at `r₁ = t₁(r)`,
+  `R = r^η`, `ρ = √(R² - r₁²)`; `rpow_half_mul_inv_pow_526`).

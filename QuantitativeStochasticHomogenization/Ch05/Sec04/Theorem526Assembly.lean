@@ -44,7 +44,10 @@ assembly:
   combination (`eq_integral_sq_polarCombo_526`);
 * the main sum `mainSum526` along the parameters (`eventually_isNearGaussian_mainSum526`), its
   decomposition (`mainSum526_eq`), and the limit of its variance `mainVar526`
-  (`mainVar526_eq`, `tendsto_mainVar526`).
+  (`mainVar526_eq`, `tendsto_mainVar526`);
+* steps 3-5 at a polarization point for the localized family
+  (`tendstoInMeasure_weightedFluct526_familyJ1_sub_526`, with (5.88) from
+  `LocalizedAdditivityInput`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -1559,5 +1562,98 @@ theorem tendsto_mainVar526 {μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d)
   exact (mainVar526_eq hμ h81 hf1 hf hf0 hr ht hL (by linarith) hs).symm
 
 end VarianceLimit
+
+section Step345Polar
+
+variable {Λ δ γ α σ θ C₀ : ℝ}
+
+/-- `r^{d/2} r^{-d} = r^{-d/2}`. -/
+theorem rpow_half_mul_inv_pow_526 {r : ℝ} (hr : 0 < r) :
+    r ^ ((d : ℝ) / 2) * (r ^ d)⁻¹ = r ^ (-(d : ℝ) / 2) := by
+  rw [← Real.rpow_natCast, ← Real.rpow_neg hr.le, ← Real.rpow_add hr]
+  congr 1
+  ring
+
+/-- **Steps 3-5 at a polarization point** ((5.88) by `LocalizedAdditivityInput`, Lemma A.4 and
+the change of variables, `tendstoInMeasure_weightedFluct526_sub_weight`): for `t₁(r) ≥ 2`,
+`t₁(r) < r^η`, `ρ(r) = √(r^{2η} - t₁(r)²)` and `r^{d/2} t₁(r)^{-γ} → 0`, the weighted
+fluctuation of `9 J₁^{(δ)}(·, r^η, p, q)` and `9 r^{-d/2} ∫ g J̄₁^{(δ)}(·, t₁, p, q)`,
+`g = weight526 f r ρ²`, differ by a quantity tending to zero in probability. -/
+theorem tendstoInMeasure_weightedFluct526_familyJ1_sub_526 {s η₀ C' : ℝ} (hd : 2 ≤ d)
+    (hΛ : 1 < Λ) (hw : BlockWindow d s δ γ η₀) (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {p q : Vec d} (hp : euclideanNorm p < 1) (hq : euclideanNorm q < 1) {η : ℝ} (hη : 0 < η)
+    {t₁ ρ : ℝ → ℝ} (hρ : ∀ r, 0 < ρ r)
+    (hpar : ∀ᶠ r in atTop, 2 ≤ t₁ r ∧ t₁ r < r ^ η ∧
+      ρ r = Real.sqrt ((r ^ η) ^ 2 - t₁ r ^ 2))
+    (ht₁ : Tendsto (fun r => r ^ ((d : ℝ) / 2) * t₁ r ^ (-γ)) atTop (𝓝 0))
+    {f : Vec d → ℝ} (hfm : Measurable f) (hf : Integrable f) :
+    TendstoInMeasure P (fun r a =>
+      weightedFluct526 P (fun a z => 9 * familyJ1 W a z (r ^ η) p q) r f a -
+        9 * r ^ (-(d : ℝ) / 2) *
+          ∫ y, weight526 f r (ρ r ^ 2) y * centeredJ1 P W (t₁ r) p q a y) atTop 0 := by
+  obtain ⟨-, -, -, hσc, -, hθc, -, hC₀c, -⟩ := id hc
+  have hΛ0 : 0 ≤ Λ := by linarith
+  obtain ⟨M, hM, hloc⟩ := localizedFieldInput d hd Λ s δ γ η₀ hΛ hw α σ θ C₀ C' hc
+  obtain ⟨CA, hCA, hadd⟩ := localizedAdditivityInput_of_uniformAdditivityJ1
+    uniformAdditivityJ1_holds homogenizationDataExists d hd Λ s δ γ η₀ hΛ hw α σ θ C₀ C' hc
+  have hs : 1 ≤ s := hw.1.le
+  have hrη : ∀ᶠ r : ℝ in atTop, 2 ≤ r ^ η := (tendsto_rpow_atTop hη).eventually_ge_atTop 2
+  have hc9 : Tendsto (fun r => r ^ ((d : ℝ) / 2) * (9 * (CA * t₁ r ^ (-γ)))) atTop (𝓝 0) := by
+    have h := ht₁.const_mul (9 * CA)
+    rw [mul_zero] at h
+    exact h.congr fun r => by ring
+  have hmain := tendstoInMeasure_weightedFluct526_sub_weight (P := P) (M := 9 * M) (s := s)
+    (F := fun r a z => 9 * familyJ1 W a z (r ^ η) p q)
+    (J := fun r a y => 9 * familyJ1 W a y (t₁ r) p q)
+    (c := fun r => 9 * (CA * t₁ r ^ (-γ))) (ρ := ρ) hs hρ
+    (fun r => (measurable_familyJ1_prod hΛ0 hσc hθc hC₀c W (r ^ η) p q).const_mul 9)
+    (fun r => (measurable_familyJ1_prod hΛ0 hσc hθc hC₀c W (t₁ r) p q).const_mul 9)
+    (hrη.mono fun r hr a z => by
+      rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 9)]
+      exact mul_le_mul_of_nonneg_left ((hloc P hP W hW (r ^ η) hr p q hp hq).1 a z)
+        (by norm_num))
+    (hpar.mono fun r hr a z => by
+      rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 9)]
+      exact mul_le_mul_of_nonneg_left ((hloc P hP W hW (t₁ r) hr.1 p q hp hq).1 a z)
+        (by norm_num))
+    (hpar.mono fun r hr z => by
+      obtain ⟨h2, hlt, hρr⟩ := hr
+      have h := (hadd P hP W hW z (t₁ r) (r ^ η) h2 hlt p q hp hq).const_mul
+        (by norm_num : (0 : ℝ) < 9)
+      have e : (fun a => |9 * familyJ1 W a z (r ^ η) p q -
+          ∫ y, heatKernel z (ρ r) y * (9 * familyJ1 W a y (t₁ r) p q)|) =
+          fun a => 9 * |familyJ1 W a z (r ^ η) p q -
+            ∫ y, heatKernel z (Real.sqrt ((r ^ η) ^ 2 - t₁ r ^ 2)) y *
+              familyJ1 W a y (t₁ r) p q| := by
+        funext a
+        rw [hρr]
+        have hi : ∫ y, heatKernel z (Real.sqrt ((r ^ η) ^ 2 - t₁ r ^ 2)) y *
+            (9 * familyJ1 W a y (t₁ r) p q) =
+            9 * ∫ y, heatKernel z (Real.sqrt ((r ^ η) ^ 2 - t₁ r ^ 2)) y *
+              familyJ1 W a y (t₁ r) p q := by
+          rw [← integral_const_mul]
+          exact integral_congr_ae (Eventually.of_forall fun y => by ring)
+        rw [hi, ← mul_sub, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 9)]
+      rw [e]
+      exact h)
+    hc9 hfm hf
+  refine hmain.congr' ?_ (ae_of_all _ fun _ => rfl)
+  filter_upwards [eventually_gt_atTop 0] with r hr
+  refine ae_of_all _ fun a => ?_
+  have hcen : ∀ y, centered526 P (fun a y => 9 * familyJ1 W a y (t₁ r) p q) a y =
+      9 * centeredJ1 P W (t₁ r) p q a y := fun y => by
+    simp only [centered526, centeredJ1, integral_const_mul, mul_sub]
+  have hint : ∫ y, weight526 f r (ρ r ^ 2) y *
+      centered526 P (fun a y => 9 * familyJ1 W a y (t₁ r) p q) a y =
+      9 * ∫ y, weight526 f r (ρ r ^ 2) y * centeredJ1 P W (t₁ r) p q a y := by
+    rw [← integral_const_mul]
+    exact integral_congr_ae (Eventually.of_forall fun y => by simp only [hcen]; ring)
+  simp only
+  rw [hint, ← mul_assoc, ← mul_assoc, rpow_half_mul_inv_pow_526 hr]
+  ring
+
+end Step345Polar
 
 end QSH
