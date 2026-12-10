@@ -29,8 +29,8 @@ graph function), whose derivative is `DΦ(x) = S(Qx) Q` with the shear matrix
   `0 ∈ ∂U` with `∇γ(0) = 0`.
 
 The normalization `∇γ(0) = 0` (the book's "the normal vector to `∂U` at the origin is `e_d`") is a
-hypothesis here: obtaining it from an arbitrary chart of Definition B.1 needs a rotation and the
-implicit function theorem.
+hypothesis here; a chart with it, from a rotation and the implicit function theorem, is
+`exists_c1HolderChartBall_fderiv_eq_zero` (Ch03/Sec05/BoundaryChartNormal.lean).
 -/
 
 open Set
