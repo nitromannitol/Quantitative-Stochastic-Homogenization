@@ -221,15 +221,23 @@ def FlucApproximationEstimates (d : ℕ) (Λ : ℝ) : Prop :=
       ∀ CF : ℝ, 0 < CF → ∃ C : ℝ, 0 < C ∧
         LocalizationApproximationUniformOn (FlucLaw (d := d) (Λ := Λ) s α CF) s δ γ α σ θ C₀ C
 
-/-- **Proposition 4.11 at the exponents of the bootstrap, by the printed route** (AKM 10050-10079,
-10474-10552): fix (4.84) with `γ = (α(1+δ) + δ) ∧ d/s - η` and suppose `Fluc(s, α)` (4.85); the
-localized families are built at the same `α` (`α_c := α`), and Lemmas 4.21-4.22 on the class
-`FlucLaw s α C` give the localization estimate with one constant `D` for all laws. For `γ ≤ 0` the
-localization error is bounded by `localizationCap d Λ`. -/
-theorem pilotLocalizationEstimates_of_flucApproximation (hΛ : 1 < Λ)
-    (h : FlucApproximationEstimates d Λ) : PilotLocalizationEstimates d Λ := by
-  intro s α δ η C hs1 hs2 hα0 hα hδ hη hC
-  have hs0 : 0 < s := by linarith
+/-- **Proposition 4.11 for the localized energies, by the printed route** (AKM 10050-10079,
+10474-10552), in the range (4.84) `s ∈ (0, 2)`: fix (4.84) with
+`γ = (α(1+δ) + δ) ∧ d/s - η` and suppose `Fluc(s, α)` (4.85); the localized families are built at
+the same `α` (`α_c := α`), and Lemmas 4.21-4.22 on the class `FlucLaw s α C` give the
+localization estimate with one constant `D` for all laws. For `γ ≤ 0` the localization error is
+bounded by `localizationCap d Λ`. -/
+theorem localizationEstimates_of_flucApproximation (hΛ : 1 < Λ)
+    (h : FlucApproximationEstimates d Λ) {s α δ η C : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hδ : 0 < δ) (hη : 0 < η) (hC : 0 < C) :
+    ∃ αc σ θ C₀ D : ℝ, 0 < σ ∧ 0 < θ ∧ 0 < C₀ ∧ 0 < D ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α C →
+        ∀ W : LocalizedFamily d Λ δ (min (α * (1 + δ) + δ) ((d : ℝ) / s) - η) αc σ θ C₀,
+        ∀ (z : Vec d) (r : ℝ) (hr : 2 ≤ r) (p q : Vec d),
+          euclideanNorm p < 1 → euclideanNorm q < 1 →
+          AEOsBound P (fun a => |J1Heat a z r p q - localizedJ1 (W a z r hr) r p q|) s
+            (D * r ^ (-(min (α * (1 + δ) + δ) ((d : ℝ) / s) - η))) := by
   have hΛ0 : 0 ≤ Λ := by linarith
   obtain ⟨hαγ, hγs⟩ := pilot_exponent_bounds (d := d) (α := α) (δ := δ) hs0 hη
   by_cases hγ : 0 < min (α * (1 + δ) + δ) ((d : ℝ) / s) - η
@@ -246,6 +254,13 @@ theorem pilotLocalizationEstimates_of_flucApproximation (hΛ : 1 < Λ)
       by positivity, fun P hP _ _ _ W z r hr p q hp hq =>
         localizationEstimate_of_nonpos hΛ0 hs0 (not_lt.mp hγ) one_pos one_pos one_pos hP W z r
           hr p q hp hq⟩
+
+/-- **Proposition 4.11 at the exponents of the bootstrap, by the printed route**
+(`localizationEstimates_of_flucApproximation` for `s ∈ (1, 2)`). -/
+theorem pilotLocalizationEstimates_of_flucApproximation (hΛ : 1 < Λ)
+    (h : FlucApproximationEstimates d Λ) : PilotLocalizationEstimates d Λ :=
+  fun _ _ _ _ _ hs1 hs2 hα0 hα hδ hη hC =>
+    localizationEstimates_of_flucApproximation hΛ h (by linarith) hs2 hα0 hα hδ hη hC
 
 /-- **Proposition 4.11 with constants chosen before the law, by the printed route**: the
 localized field of one localized family built at the same `α` (AKM 10474-10552, "complete the
