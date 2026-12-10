@@ -51,14 +51,14 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 1.1 | Basic properties of μ | proved for bounded sets of positive measure (`lemma_1_1`: the matrix `a(U)` of (1.9)–(1.10), `coarseMatrix`; the subadditivity (1.11) for partitions by disjoint open sets; the existence, uniqueness and first variation (1.12) of the minimizer; the quadratic response (1.13)); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 1.1 | Basic properties of μ | proved for bounded sets of positive measure (`lemma_1_1`: the matrix `a(U)` of (1.9)–(1.10), `coarseMatrix`; the subadditivity (1.11) for partitions by disjoint open sets; the existence, uniqueness and first variation (1.12) of the minimizer; the quadratic response (1.13)); see CORRESPONDENCE.md — printed route; FORM F-1.1-aU (DEVIATIONS.md) |
 
 ### 1.3 Convergence of the Subadditive Quantity, module `Ch01/Sec03ConvergenceOfSubadditiveQuantity.lean` (proofs in `Ch01/Sec03/ParallelogramQuadratic.lean`, `Ch01/Sec03/SubadditiveLimit.lean`, `Ch01/Sec03/DirichletEnergyCorrectorBounds.lean`, `Ch01/Sec03/LocalMeasurability.lean`, `Ch01/Sec03/TriadicPartition.lean`, `Ch01/Sec03/Proposition17.lean`, `Ch01/Sec03/MinimizerOscillation.lean` and `Ch01/Sec03/Proposition18.lean`)
 
 | Result | Name | Status |
 | --- | --- | --- |
 | Definition 1.2 | Homogenized coefficients | defined (the limit (1.22) exists and equals `½ e·āe` with `ā` symmetric, `exists_homogenizedMatrix`; the bounds (1.25) for homogenization data, `HomogenizationData.homogenizedMatrixBounds`; see CORRESPONDENCE.md) |
-| Proposition 1.7 |  | proved (`proposition_1_7`, for the Frobenius norm of matrices, with `C(d, Λ)` chosen before the law; `homogenizedMatrix`, and the modulus `ω` of (1.27), `omegaModulus`; the measurability (1.29), `measurable_dirichletEnergy_localSigma`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Proposition 1.7 |  | proved (`proposition_1_7`, for the Frobenius norm of matrices, with `C(d, Λ)` chosen before the law; `homogenizedMatrix`, and the modulus `ω` of (1.27), `omegaModulus`; the measurability (1.29), `measurable_dirichletEnergy_localSigma`); see CORRESPONDENCE.md |
 | Proposition 1.8 |  | proved (`proposition_1_8`, for every choice of the minimizers, with `C(d, Λ)` chosen before the law; the estimate (1.35), `minimizer_setAverage_sq_le`); see CORRESPONDENCE.md |
 
 ### 1.4 Weak Convergence of Gradients and Fluxes, module `Ch01/Sec04WeakConvergenceOfGradientsAndFluxes.lean` (proofs in `Ch01/Sec04/Proposition111.lean`, `Ch01/Sec04/HatNegativeSobolev.lean`, `Ch01/Sec04/CubePoincare.lean`, `Ch01/Sec04/TriadicChildren.lean`, `Ch01/Sec04/Proposition112.lean`, `Ch01/Sec04/FluxAverage.lean`, `Ch01/Sec04/SubcubeAverages.lean`, `Ch01/Sec04/Proposition110.lean`, `Ch01/Sec04/Lemma113.lean`, `Ch01/Sec04/Corollary114.lean` and `Ch01/Sec04/Proposition115.lean`)
@@ -86,7 +86,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Lemma 2.1 |  | proved for bounded open convex sets (`lemma_2_1`: (2.9) with `dualityDefect`, the quantity `J` of (2.6), and `dualEnergy`, the quantity `μ*` of (2.1); the maximizer of (2.1) exists, `exists_isDualMaximizer`, and the maximizer of (2.9) is its difference with the minimizer of (1.7)); see CORRESPONDENCE.md |
-| Lemma 2.2 | Basic properties of J | proved for bounded open convex sets (`lemma_2_2`: the matrices `coarseDualMatrix` `a*(U)` and `coarseDualInvMatrix` `a*⁻¹(U)`, (2.11)–(2.17)); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 2.2 | Basic properties of J | proved for bounded open convex sets (`lemma_2_2`: the matrices `coarseDualMatrix` `a*(U)` and `coarseDualInvMatrix` `a*⁻¹(U)`, (2.11)–(2.17)); see CORRESPONDENCE.md — printed route |
 | Theorem 2.4 |  | proved for `Λ > 1` and the Frobenius norm (`theorem_2_4`; the proof uses the first-order and flux correctors above a random scale, not Proposition 2.11, which the book uses; `X ≤ A + O₁(θ)` is `OsBound P (X - A) 1 θ`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 2.7 |  | proved for bounded open convex sets (`lemma_2_7`, for the Frobenius norm); see CORRESPONDENCE.md |
 
@@ -215,7 +215,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 4.23 |  | proved, in the form of Proposition 4.12 (`lemma_4_23`; see CORRESPONDENCE.md) — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 4.23 |  | proved (`lemma_4_23`), printed route |
 
 ### 4.6 Corrector Estimates in Weak Norms, module `Ch04/Sec06CorrectorEstimatesInWeakNorms.lean`
 
