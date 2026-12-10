@@ -3629,8 +3629,11 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
       `δ′ = min(2β, 2(1 − 1/q))`.
     - `ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two_of_rpow_le` (`d = 2`, with erratum E3): the same
       bound for `G − c(y) − Ḡ`.
-- **The inputs of (8.50) in `d = 2` (`Corollary821Two.lean`).** Filled gap: the print says "The convergence of this
-  limit is a consequence of Nash's Hölder estimate" (AKM 19918-19919); here it comes from the decay of the integrands.
+- **The inputs of (8.50) in `d = 2` (`Corollary821Two.lean`).** The print says "The convergence of this limit is a
+  consequence of Nash's Hölder estimate" (AKM 19918-19919).
+  - Existence of `Ḡ` for `d = 2`: filled gap, by the mean value theorem for `P̄(t, ·)` (the Lipschitz bound of the explicit
+    kernel, in the role of the Hölder estimate).
+  - Existence of `G(x, y)` for `d = 2`: by the E3 decomposition (route of erratum E3), not by Nash's Hölder estimate.
   - The heat averages of `P(t, ·, y)` are bounded by `sup Φ(1, ·)` (mass one, (E.4)) and measurable in `t` (continuity).
   - `Ḡ(w)` exists by the mean value theorem for `P̄(t, ·)` and the first moment of `Φ(1, ·)`.
   - The limit defining `c(y)` exists by the mean value theorem and (8.70) at every point above the scale.

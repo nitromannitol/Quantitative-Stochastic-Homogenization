@@ -14,9 +14,10 @@ which the print does not state (filled gap: differentiation under the integral, 
 Gaussian bounds of `∇P̄` and `∇²P̄` of `HomogenizedHeatKernel.lean` as dominating functions on a
 neighbourhood of `w`).
 
-* `hasFDerivAt_setIntegral_Ioi_of_gaussian`: the general step, for a family `f(t, ·)` of
-  differentiable functions with `|f(t, w)| ⩽ K₀ t^{-γ₀} gaussianDecay α t w` and
-  `|∂_kf(t, w)| ⩽ K₁ t^{-γ₁} gaussianDecay α t w`.
+* `hasFDerivAt_setIntegral_Ioi_of_integrable`: the general step, for a family `f(t, ·)` of
+  differentiable functions with `t ↦ f(t, w)` integrable and
+  `|∂_kf(t, w)| ⩽ K₁ t^{-γ₁} gaussianDecay α t w`; `hasFDerivAt_setIntegral_Ioi_of_gaussian`, the
+  same with `|f(t, w)| ⩽ K₀ t^{-γ₀} gaussianDecay α t w` for the integrability.
 * `coordinateDerivative_homogenizedEllipticGreen` and
   `coordinateDerivative_two_homogenizedEllipticGreen`: the two identities above.
 -/
@@ -114,22 +115,19 @@ theorem aestronglyMeasurable_coordinateDerivative_time {g : ℝ → Vec d → �
 
 /-! ## Differentiation under the time integral -/
 
-/-- **Differentiation under `∫_0^∞`**: for `d ⩾ 1`, `w ≠ 0` and a family `f(t, ·)` of
-differentiable functions, measurable in `t`, with `|f(t, w')| ⩽ K₀ t^{-γ₀} gaussianDecay α t w'`
-and `|∂_kf(t, w')| ⩽ K₁ t^{-γ₁} gaussianDecay α t w'` (`d/2 + γ - 1 > 0`), the function
+/-- **Differentiation under `∫_0^∞`**: for `w ≠ 0` and a family `f(t, ·)` of differentiable
+functions, measurable in `t`, with `t ↦ f(t, w)` integrable on `(0, ∞)` and
+`|∂_kf(t, w')| ⩽ K₁ t^{-γ₁} gaussianDecay α t w'` (`d/2 + γ₁ - 1 > 0`), the function
 `w' ↦ ∫_0^∞ f(t, w') dt` is differentiable at `w` and `∂_k ∫_0^∞ f(t, ·) dt = ∫_0^∞ ∂_kf(t, ·) dt`
 there. On `|w' - w| < |w|/2`, `gaussianDecay α t w' ⩽ gaussianDecay (α/4) t w` dominates. -/
-theorem hasFDerivAt_setIntegral_Ioi_of_gaussian {f : ℝ → Vec d → ℝ}
+theorem hasFDerivAt_setIntegral_Ioi_of_integrable {f : ℝ → Vec d → ℝ}
     (hfm : ∀ w, AEStronglyMeasurable (fun t => f t w) (volume.restrict (Ioi (0 : ℝ))))
     (hdiff : ∀ t : ℝ, 0 < t → Differentiable ℝ (f t))
-    {α γ₀ γ₁ K₀ K₁ : ℝ} (hα : 0 < α) (hK₁ : 0 ≤ K₁)
-    (hγ₀ : 0 < (d : ℝ) / 2 + γ₀ - 1) (hγ₁ : 0 < (d : ℝ) / 2 + γ₁ - 1)
-    (h0 : ∀ t : ℝ, 0 < t → ∀ w, |f t w| ≤ K₀ * (t ^ (-γ₀) * gaussianDecay α t w))
+    {α γ₁ K₁ : ℝ} (hα : 0 < α) (hK₁ : 0 ≤ K₁) (hγ₁ : 0 < (d : ℝ) / 2 + γ₁ - 1)
     (h1 : ∀ t : ℝ, 0 < t → ∀ w (k : Fin d),
       |coordinateDerivative k (f t) w| ≤ K₁ * (t ^ (-γ₁) * gaussianDecay α t w))
-    {w : Vec d} (hw : 0 < euclideanNorm w) :
-    IntegrableOn (fun t => f t w) (Ioi 0) ∧
-      HasFDerivAt (fun w' => ∫ t in Ioi (0 : ℝ), f t w')
+    {w : Vec d} (hw : 0 < euclideanNorm w) (hFi : IntegrableOn (fun t => f t w) (Ioi 0)) :
+    HasFDerivAt (fun w' => ∫ t in Ioi (0 : ℝ), f t w')
         (∫ t in Ioi (0 : ℝ), fderiv ℝ (f t) w) w ∧
       ∀ k : Fin d, IntegrableOn (fun t => coordinateDerivative k (f t) w) (Ioi 0) ∧
         coordinateDerivative k (fun w' => ∫ t in Ioi (0 : ℝ), f t w') w =
@@ -180,11 +178,6 @@ theorem hasFDerivAt_setIntegral_Ioi_of_gaussian {f : ℝ → Vec d → ℝ}
     rw [e]
     exact Finset.aestronglyMeasurable_fun_sum _ fun k _ =>
       (aestronglyMeasurable_coordinateDerivative_time hfm hdiff k w).smul_const _
-  have hFi : IntegrableOn (fun t => f t w) (Ioi 0) := by
-    refine Integrable.mono' ((integral_rpow_mul_gaussianDecay (β := γ₀) hα hw hγ₀).1.const_mul K₀)
-      (hfm w) ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_))
-    rw [Real.norm_eq_abs]
-    exact h0 t ht w
   have hbound : ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))), ∀ x ∈ s,
       ‖fderiv ℝ (f t) x‖ ≤ (d : ℝ) * K₁ * (t ^ (-γ₁) * gaussianDecay (α / 4) t w) :=
     (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht x hx => hb t ht x hx)
@@ -196,7 +189,7 @@ theorem hasFDerivAt_setIntegral_Ioi_of_gaussian {f : ℝ → Vec d → ℝ}
     (Eventually.of_forall hfm) hFi hF'm hbound hbi hdiff'
   have hF'i : Integrable (fun t => fderiv ℝ (f t) w) (volume.restrict (Ioi 0)) :=
     Integrable.mono' hbi hF'm (hbound.mono fun t ht => ht w (mem_of_mem_nhds hs))
-  refine ⟨hFi, H, fun k => ⟨?_, ?_⟩⟩
+  refine ⟨H, fun k => ⟨?_, ?_⟩⟩
   · refine Integrable.mono'
       ((integral_rpow_mul_gaussianDecay (β := γ₁) hα hw hγ₁).1.const_mul K₁)
       (aestronglyMeasurable_coordinateDerivative_time hfm hdiff k w)
@@ -206,6 +199,30 @@ theorem hasFDerivAt_setIntegral_Ioi_of_gaussian {f : ℝ → Vec d → ℝ}
   · show fderiv ℝ (fun w' => ∫ t in Ioi (0 : ℝ), f t w') w (unitVector k) = _
     rw [H.fderiv, ContinuousLinearMap.integral_apply hF'i]
     rfl
+
+/-- **Differentiation under `∫_0^∞`**, with `|f(t, w')| ⩽ K₀ t^{-γ₀} gaussianDecay α t w'` for the
+integrability (`hasFDerivAt_setIntegral_Ioi_of_integrable`). -/
+theorem hasFDerivAt_setIntegral_Ioi_of_gaussian {f : ℝ → Vec d → ℝ}
+    (hfm : ∀ w, AEStronglyMeasurable (fun t => f t w) (volume.restrict (Ioi (0 : ℝ))))
+    (hdiff : ∀ t : ℝ, 0 < t → Differentiable ℝ (f t))
+    {α γ₀ γ₁ K₀ K₁ : ℝ} (hα : 0 < α) (hK₁ : 0 ≤ K₁)
+    (hγ₀ : 0 < (d : ℝ) / 2 + γ₀ - 1) (hγ₁ : 0 < (d : ℝ) / 2 + γ₁ - 1)
+    (h0 : ∀ t : ℝ, 0 < t → ∀ w, |f t w| ≤ K₀ * (t ^ (-γ₀) * gaussianDecay α t w))
+    (h1 : ∀ t : ℝ, 0 < t → ∀ w (k : Fin d),
+      |coordinateDerivative k (f t) w| ≤ K₁ * (t ^ (-γ₁) * gaussianDecay α t w))
+    {w : Vec d} (hw : 0 < euclideanNorm w) :
+    IntegrableOn (fun t => f t w) (Ioi 0) ∧
+      HasFDerivAt (fun w' => ∫ t in Ioi (0 : ℝ), f t w')
+        (∫ t in Ioi (0 : ℝ), fderiv ℝ (f t) w) w ∧
+      ∀ k : Fin d, IntegrableOn (fun t => coordinateDerivative k (f t) w) (Ioi 0) ∧
+        coordinateDerivative k (fun w' => ∫ t in Ioi (0 : ℝ), f t w') w =
+          ∫ t in Ioi (0 : ℝ), coordinateDerivative k (f t) w := by
+  have hFi : IntegrableOn (fun t => f t w) (Ioi 0) := by
+    refine Integrable.mono' ((integral_rpow_mul_gaussianDecay (β := γ₀) hα hw hγ₀).1.const_mul K₀)
+      (hfm w) ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_))
+    rw [Real.norm_eq_abs]
+    exact h0 t ht w
+  exact ⟨hFi, hasFDerivAt_setIntegral_Ioi_of_integrable hfm hdiff hα hK₁ hγ₁ h1 hw hFi⟩
 
 /-! ## The derivatives of `Ḡ` -/
 
