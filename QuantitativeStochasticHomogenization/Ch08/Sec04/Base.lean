@@ -43,7 +43,9 @@ and `B_{2^{-j-1}R}` compared by Jensen's inequality), with the volume exponent `
 cylinders in place of `d` (`abs_setAverage_parabolicCylinder_sub_le_of_decay`,
 `scalarRms_sub_setAverage_parabolicCylinder_scale_le`). That an element of `A(Q_R)`, a weak
 solution on `B_R × (-R², 0]`, is a weak solution on `B_R × (-R², 0)`, where (8.24) is stated, is a
-filled gap (`isParabolicSolution_restrict`).
+filled gap (`isParabolicSolution_restrict`). The comparison of averages is used for (iii)_0 only;
+(i)_0 uses (8.24) as printed, and the matching of the constants `(u)_{Q_r}` on nested cylinders
+("We deduce …") is a filled gap.
 -/
 
 open MeasureTheory Filter Set Topology
@@ -384,7 +386,9 @@ variable {Λ : ℝ}
 coefficient field with (8.24) above `r₀` (`ParabolicLipschitzEstimateFrom`), and every matrix `A`:
 
 * (i)_0: every `u ∈ A_0(Q_∞)` agrees almost everywhere on `Q_∞` with a constant in `Ā_0(Q_∞)`
-  (the book: "(1/r) ‖u − (u)_{Q_r}‖ ⩽ C lim sup_{R→∞} (1/R) ‖u − (u)_{Q_R}‖ = 0");
+  (the book: "(1/r) ‖u − (u)_{Q_r}‖ ⩽ C lim sup_{R→∞} (1/R) ‖u − (u)_{Q_R}‖ = 0", by (8.24) for
+  `R ⩾ r ⩾ r₀`; so `u = (u)_{Q_r}` almost everywhere on `Q_r`; filled gap: the constants agree on
+  nested cylinders, `(u)_{Q_r} = (u)_{Q_{r₀}}`, and `Q_∞` is covered by the `Q_{r₀+n}`);
 * (ii)_0: `Ā_0(Q_∞) ⊆ A_0(Q_∞)` ("trivial, since `Ā_0` contains only constants");
 * (iii)_0: for `R ≥ r₀` and `u ∈ A(Q_R)` the constant `φ = (u)_{Q_{r₀}} ∈ A_0(Q_∞)` satisfies
   `‖u - φ‖_{L̲²(Q_r)} ≤ C (1 + 3 · 2^{(d+2)/2}) (r/R) ‖u‖_{L̲²(Q_R)}` for `r ∈ [r₀, R]`
@@ -417,21 +421,66 @@ theorem caloric_base_zero {a : CoefficientField d Λ} {r₀ C : ℝ} (hr₀ : 0 
   · -- (i)_0
     obtain ⟨hcal, hgrow⟩ := hu
     refine ⟨fun _ => ⨍ y in parabolicCylinder d r₀, u y, const_mem_caloricPolys A 0 _, ?_⟩
-    have hzero : ∀ r : ℝ, r₀ ≤ r →
+    -- the printed display: by (8.24), `(1/r) ‖u − (u)_{Q_r}‖ ⩽ (C/R) ‖u − (u)_{Q_R}‖ ⩽
+    -- (C/R) ‖u‖_{L̲²(Q_R)} for every `R ⩾ r`, and the right side tends to `0`
+    have hosc : ∀ r : ℝ, r₀ ≤ r →
         scalarRms volume (parabolicCylinder d r)
-          (fun z => u z - ⨍ y in parabolicCylinder d r₀, u y) = 0 := by
+          (fun z => u z - ⨍ y in parabolicCylinder d r, u y) = 0 := by
       intro r hr
       have hr0 : 0 < r := lt_of_lt_of_le hr₀ hr
-      have hlim : Tendsto (fun R : ℝ => C' * r *
+      have hlim : Tendsto (fun R : ℝ => r * C *
           ((R ^ (0 + 1))⁻¹ * scalarRms volume (parabolicCylinder d R) u)) atTop (𝓝 0) := by
-        have h := hgrow.const_mul (C' * r)
+        have h := hgrow.const_mul (r * C)
         rwa [mul_zero] at h
       refine le_antisymm (ge_of_tendsto hlim ?_) (Real.sqrt_nonneg _)
       filter_upwards [eventually_ge_atTop r] with R hrR
-      refine (h838 R (hr.trans hrR) u (hcal R (lt_of_lt_of_le hr0 hrR)) r hr hrR).trans
-        (le_of_eq ?_)
-      rw [zero_add, pow_one, div_eq_mul_inv]
-      ring
+      have hR0 : 0 < R := lt_of_lt_of_le hr0 hrR
+      obtain ⟨hmem, hdec⟩ :=
+        memLp_and_decay_of_isCaloricCylinder hr₀ h824 (hr.trans hrR) (hcal R hR0)
+      have h1 := hdec r hr hrR
+      have h2 := scalarRms_sub_average_cylinder_le_sub_const hR0 hmem 0
+      simp only [sub_zero] at h2
+      rw [zero_add, pow_one]
+      calc scalarRms volume (parabolicCylinder d r)
+            (fun z => u z - ⨍ y in parabolicCylinder d r, u y)
+          = r * (1 / r * scalarRms volume (parabolicCylinder d r)
+            (fun z => u z - ⨍ y in parabolicCylinder d r, u y)) := by
+            field_simp
+        _ ≤ r * (C / R * scalarRms volume (parabolicCylinder d R)
+            (fun z => u z - ⨍ y in parabolicCylinder d R, u y)) :=
+            mul_le_mul_of_nonneg_left h1 hr0.le
+        _ ≤ r * (C / R * scalarRms volume (parabolicCylinder d R) u) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 (div_nonneg hC hR0.le))
+              hr0.le
+        _ = r * C * (R⁻¹ * scalarRms volume (parabolicCylinder d R) u) := by
+            rw [div_eq_mul_inv]
+            ring
+    -- hence `u = (u)_{Q_r}` almost everywhere on `Q_r`, for every `r ⩾ r₀`
+    have hae : ∀ r : ℝ, r₀ ≤ r → ∀ᵐ z ∂(volume.restrict (parabolicCylinder d r)),
+        u z = ⨍ y in parabolicCylinder d r, u y := by
+      intro r hr
+      have hpos : 0 < r := lt_of_lt_of_le hr₀ hr
+      have hmem := (memLp_and_decay_of_isCaloricCylinder hr₀ h824 hr (hcal _ hpos)).1
+      have : IsFiniteMeasure (volume.restrict (parabolicCylinder d r)) :=
+        isFiniteMeasure_restrict.mpr (volume_parabolicCylinder_ne_top_base _)
+      have h0 := ae_eq_zero_of_scalarRms_parabolicCylinder_eq_zero hpos
+        (hmem.sub (memLp_const _)) (hosc r hr)
+      filter_upwards [h0] with z hz
+      exact sub_eq_zero.1 hz
+    -- Filled gap ("We deduce that A_0 = Ā_0 is the set of constant functions"): the constants
+    -- agree on nested cylinders, `(u)_{Q_r} = (u)_{Q_{r₀}}`, since `u = (u)_{Q_r}` almost
+    -- everywhere on `Q_{r₀} ⊆ Q_r`
+    have havg : ∀ r : ℝ, r₀ ≤ r →
+        (⨍ y in parabolicCylinder d r, u y) = ⨍ y in parabolicCylinder d r₀, u y := by
+      intro r hr
+      have h1 := ae_restrict_of_ae_restrict_of_subset (parabolicCylinder_subset hr₀.le hr)
+        (hae r hr)
+      have hp := volume_real_parabolicCylinder_pos (d := d) hr₀
+      rw [average_congr h1, setAverage_const]
+      · intro h
+        simp [measureReal_def, h] at hp
+      · intro h
+        simp [measureReal_def, h] at hp
     have hsub : infiniteParabolicCylinder d ⊆ ⋃ n : ℕ, parabolicCylinder d (r₀ + n) := by
       intro z hz
       have ht : z.2 ≤ 0 := hz.2
@@ -449,14 +498,8 @@ theorem caloric_base_zero {a : CoefficientField d Λ} {r₀ C : ℝ} (hr₀ : 0 
     rw [ae_restrict_iUnion_iff]
     intro n
     have hrn : r₀ ≤ r₀ + n := le_add_of_nonneg_right (Nat.cast_nonneg n)
-    have hpos : 0 < r₀ + n := lt_of_lt_of_le hr₀ hrn
-    have hmem := (memLp_and_decay_of_isCaloricCylinder hr₀ h824 hrn (hcal _ hpos)).1
-    have : IsFiniteMeasure (volume.restrict (parabolicCylinder d (r₀ + n))) :=
-      isFiniteMeasure_restrict.mpr (volume_parabolicCylinder_ne_top_base _)
-    have h0 := ae_eq_zero_of_scalarRms_parabolicCylinder_eq_zero hpos
-      (hmem.sub (memLp_const _)) (hzero _ hrn)
-    filter_upwards [h0] with z hz
-    exact sub_eq_zero.1 hz
+    filter_upwards [hae _ hrn] with z hz
+    exact hz.trans (havg _ hrn)
   · -- (ii)_0
     obtain ⟨c, rfl⟩ := eq_const_of_mem_caloricPolys_zero hp
     exact const_mem_caloricGrowthSpace a c
