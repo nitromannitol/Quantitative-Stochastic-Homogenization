@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.MatchedColumnDistances
+import QuantitativeStochasticHomogenization.Ch03.Sec01.BallScaling
 
 /-!
 # Lemma 4.21, Step 6: the conclusion (4.91) from matched columns in `L²(Φ_r^δ)`
@@ -44,7 +45,8 @@ def truncatedHeatSq {d : ℕ} (r T : ℝ) (f : Vec d → Vec d) : ℝ :=
 def localizationDistance491 {d : ℕ} {Λ : ℝ} {a : CoefficientField d Λ} {T S σ θ C₀ : ℝ}
     (W : LocalizedBasis a 0 T S σ θ C₀) (r : ℝ) : ℝ≥0∞ :=
   (⨆ (u : HarmonicA1 a) (_ : truncatedHeatSq r T u.grad ≤ 1), ⨅ c : Vec d,
-      ENNReal.ofReal (Real.sqrt (truncatedHeatSq r T fun x => u.grad x - localizedGradient W c x))) +
+      ENNReal.ofReal
+        (Real.sqrt (truncatedHeatSq r T fun x => u.grad x - localizedGradient W c x))) +
   (⨆ (c : Vec d) (_ : truncatedHeatSq r T (localizedGradient W c) ≤ 1), ⨅ u : HarmonicA1 a,
       ENNReal.ofReal (Real.sqrt (truncatedHeatSq r T fun x => u.grad x - localizedGradient W c x)))
 
@@ -170,5 +172,131 @@ theorem localizationDistance491_le_of_matched {Λ : ℝ} {a : CoefficientField d
     refine iInf_le_of_le u (ENNReal.ofReal_le_ofReal ?_)
     rw [hdiff, norm_sub_rev]
     exact hx
+
+/-! ## The cap of (4.91), and Step 6 without the smallness condition -/
+
+private theorem euclideanSq_nonneg_s6 (v : Vec d) : 0 ≤ euclideanSq v := by
+  unfold euclideanSq dot
+  exact Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
+
+private theorem euclideanSq_neg_s6 (v : Vec d) : euclideanSq (-v) = euclideanSq v := by
+  simp only [euclideanSq, dot, Pi.neg_apply, neg_mul_neg]
+
+theorem localizedGradient_zero {Λ : ℝ} {a : CoefficientField d Λ} {S σ θ C : ℝ}
+    (W : LocalizedBasis a 0 T S σ θ C) : localizedGradient W 0 = fun _ => 0 := by
+  funext x
+  simp [localizedGradient]
+
+/-- **The left-hand side of (4.91) is at most `2`**: in each term the infimum is at most the
+value at `w = 0`, resp. `u = 0`, which is the norm of an element of the unit ball. -/
+theorem localizationDistance491_le_two {Λ : ℝ} {a : CoefficientField d Λ} {S σ θ C₀ : ℝ}
+    (W : LocalizedBasis a 0 T S σ θ C₀) (r : ℝ) : localizationDistance491 W r ≤ 2 := by
+  rw [localizationDistance491, show (2 : ℝ≥0∞) = 1 + 1 by norm_num]
+  refine add_le_add (iSup₂_le fun u hu => ?_) (iSup₂_le fun c hc => ?_)
+  · refine iInf_le_of_le 0 ?_
+    rw [localizedGradient_zero]
+    simp only [sub_zero]
+    exact ENNReal.ofReal_le_one.mpr (Real.sqrt_le_one.mpr hu)
+  · refine iInf_le_of_le (zeroHarmonicA1' a) ?_
+    have he : (fun x => (zeroHarmonicA1' a).grad x - localizedGradient W c x) =
+        fun x => -localizedGradient W c x := by
+      funext x
+      simp [zeroHarmonicA1']
+    rw [he]
+    unfold truncatedHeatSq at hc ⊢
+    simp only [euclideanSq_neg_s6]
+    exact ENNReal.ofReal_le_one.mpr (Real.sqrt_le_one.mpr hc)
+
+/-- **Step 6 without the condition `ρ ≤ μ/2`**: for `ρ > μ/2` the cap `2 < 4ρ/μ` applies. -/
+theorem localizationDistance491_le_of_matched' {Λ : ℝ} {a : CoefficientField d Λ} (hr : r ≠ 0)
+    {S σ θ C₀ : ℝ} (W : LocalizedBasis a 0 T S σ θ C₀) (G : Fin d → GradL2 d T) {μ ρ : ℝ}
+    (hμ : 0 < μ) (hρ0 : 0 ≤ ρ)
+    (hspan : ∀ u : HarmonicA1 a, ∃ c : Vec d, heatTuple hr (u.ballGrad 0 T) = ∑ i, c i • G i)
+    (hmem : ∀ c : Vec d, ∃ u : HarmonicA1 a, heatTuple hr (u.ballGrad 0 T) = ∑ i, c i • G i)
+    (hclose : ∀ i, ‖heatTuple hr (W.coordinate i).toPair.2 - G i‖ ≤ ρ)
+    (hlow : ∀ c : Vec d, μ * ∑ i, |c i| ≤ ‖∑ i, c i • G i‖) :
+    localizationDistance491 W r ≤ ENNReal.ofReal (4 * ρ / μ) := by
+  by_cases hρ : ρ ≤ μ / 2
+  · exact localizationDistance491_le_of_matched hr W G hμ hρ0 hρ hspan hmem hclose hlow
+  · refine (localizationDistance491_le_two W r).trans ?_
+    rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [le_div_iff₀ hμ]
+    linarith
+
+/-! ## (4.102) for one basis vector in the norm of `GradL2` -/
+
+/-- `‖f‖²_{L²(Φ_r^δ)}` is at most the lower integral on the left of (4.102)
+(`estimate_4_102_det`). -/
+theorem ofReal_truncatedHeatSq_le (hr : r ≠ 0) (f : Vec d → Vec d) :
+    ENNReal.ofReal (truncatedHeatSq r T f) ≤
+      ∫⁻ x, ENNReal.ofReal (heatKernel 0 r x) *
+        (ball (0 : Vec d) T).indicator (fun x => ENNReal.ofReal (euclideanSq (f x))) x := by
+  have hnn : ∀ x, 0 ≤ heatKernel 0 r x * euclideanSq (f x) := fun x =>
+    mul_nonneg (heatKernel_pos_of_ne 0 hr x).le (euclideanSq_nonneg_s6 _)
+  unfold truncatedHeatSq
+  calc ENNReal.ofReal (∫ x in ball (0 : Vec d) T, heatKernel 0 r x * euclideanSq (f x))
+      ≤ ‖∫ x in ball (0 : Vec d) T, heatKernel 0 r x * euclideanSq (f x)‖ₑ := by
+        rw [Real.enorm_eq_ofReal_abs]
+        exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+    _ ≤ ∫⁻ x in ball (0 : Vec d) T, ‖heatKernel 0 r x * euclideanSq (f x)‖ₑ :=
+        enorm_integral_le_lintegral_enorm _
+    _ = ∫⁻ x in ball (0 : Vec d) T,
+          ENNReal.ofReal (heatKernel 0 r x) * ENNReal.ofReal (euclideanSq (f x)) := by
+        refine lintegral_congr fun x => ?_
+        rw [Real.enorm_of_nonneg (hnn x), ENNReal.ofReal_mul (heatKernel_pos_of_ne 0 hr x).le]
+    _ = _ := by
+        rw [← lintegral_indicator (measurableSet_ball' 0 T)]
+        refine lintegral_congr fun x => ?_
+        by_cases hx : x ∈ ball (0 : Vec d) T
+        · simp only [Set.indicator_of_mem hx]
+        · simp only [Set.indicator_of_notMem hx, mul_zero]
+
+/-- **(4.102) for one basis vector, in `GradL2`**: if the left side of `estimate_4_102_det` for
+`F = |∇w − ∇u|²` is at most `Q`, then `‖√Φ_r ∇w − √Φ_r ∇u‖ ≤ Q^{1/2}`. -/
+theorem norm_heatTuple_sub_le {Λ : ℝ} {a : CoefficientField d Λ} (hr : r ≠ 0)
+    (w : LocalHarmonic a 0 T) (u : HarmonicA1 a) {Q : ℝ} (hQ0 : 0 ≤ Q)
+    (hQ : ∫⁻ x, ENNReal.ofReal (heatKernel 0 r x) * (ball (0 : Vec d) T).indicator
+        (fun x => ENNReal.ofReal (euclideanSq (w.grad x - u.grad x))) x ≤ ENNReal.ofReal Q) :
+    ‖heatTuple hr w.toPair.2 - heatTuple hr (u.ballGrad 0 T)‖ ≤ Real.sqrt Q := by
+  rw [← heatTuple_sub, ← sqrt_truncatedHeatSq_eq hr (f := fun x => w.grad x - u.grad x)]
+  · exact Real.sqrt_le_sqrt ((ENNReal.ofReal_le_ofReal_iff hQ0).1
+      ((ofReal_truncatedHeatSq_le hr _).trans hQ))
+  · intro k
+    filter_upwards [Lp.coeFn_sub (w.toPair.2 k) (u.ballGrad 0 T k), w.toPair_snd_ae k,
+      u.ballGrad_ae k] with x h1 h2 h3
+    rw [Pi.sub_apply, h1, Pi.sub_apply, h2, h3, Pi.sub_apply]
+
+/-! ## The `O_s` bookkeeping of the conclusion -/
+
+/-- **The conclusion in `O_s` form** (with the minimal scale of (4.24)): if `D ≤ 2` always,
+`D ≤ Z` on the event `X ≤ r`, `0 ≤ Z ≤ O_s(C_Z r^{-γ})` and `0 ≤ X ≤ O_{γs}(C_X)`, then
+`D ≤ Y` almost surely for some `Y ≤ O_s(2^{1/s} max(2 C_X^γ, C_Z) r^{-γ})`: below the scale,
+`D ≤ 2 · 1{r ≤ X} ≤ 2 (X/r)^γ`. -/
+theorem exists_osBound_of_cap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {D : Ω → ℝ≥0∞} {X Z : Ω → ℝ} {s γ r CX CZ : ℝ} (hr : 0 < r) (hγ : 0 < γ)
+    (hX : OsBound P X (γ * s) CX) (hX0 : ∀ ω, 0 ≤ X ω) (hZ : OsBound P Z s (CZ * r ^ (-γ)))
+    (hcap : ∀ ω, D ω ≤ 2) (hgood : ∀ᵐ ω ∂P, X ω ≤ r → D ω ≤ ENNReal.ofReal (Z ω)) :
+    ∃ Y : Ω → ℝ, OsBound P Y s ((2 : ℝ) ^ s⁻¹ * max (2 * CX ^ γ) CZ * r ^ (-γ)) ∧
+      ∀ᵐ ω ∂P, D ω ≤ ENNReal.ofReal (Y ω) := by
+  have hCX : 0 < CX := hX.scale_pos
+  have hI := hX.indicator_le_of hX0 hr hγ
+  rw [mul_div_cancel_left₀ s hγ.ne'] at hI
+  have hI2 := hI.const_mul two_pos
+  have hmax := osBound_max hI2 hZ
+  have hscale : (2 : ℝ) ^ s⁻¹ * max (2 * (CX / r) ^ γ) (CZ * r ^ (-γ)) =
+      (2 : ℝ) ^ s⁻¹ * max (2 * CX ^ γ) CZ * r ^ (-γ) := by
+    rw [Real.div_rpow hCX.le hr.le, div_eq_mul_inv, ← Real.rpow_neg hr.le, ← mul_assoc,
+      ← max_mul_of_nonneg _ _ (Real.rpow_nonneg hr.le _), mul_assoc]
+  rw [hscale] at hmax
+  refine ⟨_, hmax, ?_⟩
+  filter_upwards [hgood] with ω hω
+  by_cases hXr : X ω ≤ r
+  · exact (hω hXr).trans (ENNReal.ofReal_le_ofReal (le_max_right _ _))
+  · have hm : r ≤ X ω := (not_le.mp hXr).le
+    refine (hcap ω).trans ?_
+    refine le_trans ?_ (ENNReal.ofReal_le_ofReal (le_max_left _ _))
+    rw [Set.indicator_of_mem (show ω ∈ {ω | r ≤ X ω} from hm), mul_one]
+    norm_num
 
 end QSH
