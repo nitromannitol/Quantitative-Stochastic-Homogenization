@@ -6,7 +6,10 @@ import QuantitativeStochasticHomogenization.AppD.FractionalHardyGeometry
 FILL (library, D6-frac repair (i)); see AppD/FractionalZeroExtension.lean. For `x ∈ B₁` near
 `∂B₁`, with `δ = 1 - |x|`, the average of `|h|^q` is taken over the ball
 `E_x = B(c_x, Lδ/2)`, `c_x = x - Lδ x/|x|` (`hardyCenter`), which lies deeper in `B₁`.
-This file first records the elementary geometry of `E_x` (`hardyCenter_facts`).
+The results: `lintegral_hardyPreimage_le`, `ofReal_rpow_mul_le_average`,
+`ofReal_rpow_mul_hardyWeight_le`, `lintegral_hardy_returning_le`, `lintegral_hardy_weight_le`
+(the Hardy inequality, `βq < 1`) and `fractionalSeminorm_rpow_le_of_test_of_lt_one` (the zero
+extension for tests).
 -/
 
 open MeasureTheory Set
