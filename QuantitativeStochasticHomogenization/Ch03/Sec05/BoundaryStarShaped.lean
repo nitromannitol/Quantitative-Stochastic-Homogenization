@@ -242,8 +242,16 @@ theorem exists_starShaped_ball_inter {U : Set (Vec d)} {γ : NNReal}
         ((ℓ1 - (fderiv ℝ ψ c0).comp ℓ2).comp
           ((toE d).symm : EuclideanSpace ℝ (Fin d) →L[ℝ] Vec d)) 0 :=
       hFv'.comp (0 : EuclideanSpace ℝ (Fin d)) (toE d).symm.hasFDerivAt
-    rw [hLdef, hF'.fderiv]
-    simp [hℓ1, hℓ2, hA, hv, coordsExceptCLM_apply, coordsExcept_single_self]
+    have e1 : (ContinuousLinearMap.proj i : Vec d →L[ℝ] ℝ) (A (Qᵀ *ᵥ Pi.single i 1)) = 1 := by
+      rw [hA, hv]
+      simp
+    have e2 : ℓ2 (Qᵀ *ᵥ Pi.single i 1) = 0 := by
+      rw [hℓ2, ContinuousLinearMap.comp_apply, hA, hv, coordsExceptCLM_apply,
+        coordsExcept_single_self]
+    rw [hLdef, hF'.fderiv, ContinuousLinearMap.comp_apply]
+    change (ℓ1 - (fderiv ℝ ψ c0).comp ℓ2) ((toE d).symm (toE d (Qᵀ *ᵥ Pi.single i 1))) = 1
+    rw [(toE d).symm_apply_apply, sub_apply, ContinuousLinearMap.comp_apply,
+      e1, ContinuousLinearMap.comp_apply, e2, map_zero, sub_zero]
   set m : EuclideanSpace ℝ (Fin d) := (InnerProductSpace.toDual ℝ _).symm L with hmdef
   have hmL : ∀ v, ⟪m, v⟫ = L v := fun v => by
     rw [hmdef, InnerProductSpace.toDual_symm_apply]
