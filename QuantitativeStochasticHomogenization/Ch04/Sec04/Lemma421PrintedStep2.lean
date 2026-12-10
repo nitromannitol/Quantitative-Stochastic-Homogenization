@@ -550,4 +550,89 @@ theorem IsCoordinateMinimizer.le_of_harmonicA1 {Λ : ℝ} {a : CoefficientField 
       localizationObjective 0 T S σ θ (fun x => u.potential x - c - (x - 0) i) :=
   hw.2 (u.restrictBall hT c) hadm
 
+/-! ## (4.87): the gradient of a corrected field on large balls -/
+
+private theorem euclideanSq_sum_smul_le_421 (ξ : Vec d) (c : Fin d → Vec d) :
+    euclideanSq (∑ i, ξ i • c i) ≤ euclideanSq ξ * ∑ i, euclideanSq (c i) := by
+  have hk : ∀ k, (∑ i, ξ i * c i k) ^ 2 ≤ (∑ i, ξ i ^ 2) * ∑ i, c i k ^ 2 := fun k =>
+    Finset.sum_mul_sq_le_sq_mul_sq _ _ _
+  have e1 : euclideanSq (∑ i, ξ i • c i) = ∑ k, (∑ i, ξ i * c i k) ^ 2 := by
+    simp only [euclideanSq, dot, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, sq]
+  have e2 : euclideanSq ξ = ∑ i, ξ i ^ 2 := by simp only [euclideanSq, dot, sq]
+  have e3 : ∑ i, euclideanSq (c i) = ∑ k, ∑ i, c i k ^ 2 := by
+    simp only [euclideanSq, dot, sq]
+    exact Finset.sum_comm
+  rw [e1, e2, e3, Finset.mul_sum]
+  exact Finset.sum_le_sum fun k _ => hk k
+
+private theorem euclideanSq_unitVector_421 (i : Fin d) :
+    euclideanSq (unitVector i : Vec d) = 1 := by
+  simp [euclideanSq, dot, unitVector, Pi.single_apply]
+
+/-- **The gradient of a corrected field on a ball** (the inclusion (4.87) via (3.86)): if
+`∇u = Σ ξ_i (e_i + ∇φ_{e_i})` almost everywhere and `⨍_{B_ρ} |∇φ_{e_i}|² ≤ C₃²` for each `i`,
+then `‖∇u‖_{L̲²(B_ρ)} ≤ |ξ| (2d(1 + C₃²))^{1/2}`. -/
+theorem vectorRms_le_of_ae_eq_correctedField {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    {S : HomogenizationData P} {a : CoefficientField d Λ} {u : Vec d → Vec d} {ξ : Vec d}
+    {ρ C₃ : ℝ} (hρ : 0 < ρ) (hu : u =ᵐ[volume] correctedField S a ξ)
+    (hint : ∀ i, IntegrableOn (fun x => euclideanSq ((S.corrector (unitVector i)).grad a x))
+      (ball 0 ρ))
+    (hC : ∀ i, ⨍ x in ball 0 ρ, euclideanSq ((S.corrector (unitVector i)).grad a x) ≤ C₃ ^ 2) :
+    vectorRms volume (ball 0 ρ) u ≤ euclideanNorm ξ * Real.sqrt (2 * d * (1 + C₃ ^ 2)) := by
+  set B : Set (Vec d) := ball 0 ρ with hBdef
+  have hB0 : volume B ≠ 0 := volume_ball_ne_zero' 0 hρ
+  have hBt : volume B ≠ ⊤ := volume_ball_ne_top' 0 ρ
+  have hfin : IsFiniteMeasure (volume.restrict B) := isFiniteMeasure_restrict.mpr hBt
+  have hv0 : 0 < volume.real B := ENNReal.toReal_pos hB0 hBt
+  set g : Fin d → Vec d → ℝ := fun i x => euclideanSq ((S.corrector (unitVector i)).grad a x)
+    with hg
+  have hpt : ∀ x, euclideanSq (correctedField S a ξ x) ≤
+      euclideanSq ξ * ∑ i, (2 + 2 * g i x) := by
+    intro x
+    refine (euclideanSq_sum_smul_le_421 ξ _).trans (mul_le_mul_of_nonneg_left
+      (Finset.sum_le_sum fun i _ => ?_) (euclideanSq_nonneg_421 _))
+    refine (euclideanSq_add_le_421 _ _).trans ?_
+    rw [euclideanSq_unitVector_421]
+    simp only [hg]
+    linarith
+  have hRint : IntegrableOn (fun x => euclideanSq ξ * ∑ i, (2 + 2 * g i x)) B :=
+    (integrable_finsetSum _ fun i _ =>
+      (integrable_const (2 : ℝ)).add ((hint i).const_mul 2)).const_mul _
+  have hRav : (volume.real B)⁻¹ * ∫ x in B, euclideanSq ξ * ∑ i, (2 + 2 * g i x) =
+      euclideanSq ξ * ∑ i, (2 + 2 * ⨍ x in B, g i x) := by
+    rw [integral_const_mul, integral_finsetSum Finset.univ (f := fun i x => 2 + 2 * g i x)
+      fun i _ => (integrable_const (2 : ℝ)).add ((hint i).const_mul 2)]
+    simp only [setAverage_eq, smul_eq_mul]
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [integral_add (integrable_const _) ((hint i).const_mul 2), setIntegral_const,
+      integral_const_mul, smul_eq_mul]
+    field_simp
+    rfl
+  have hav : ⨍ x in B, euclideanSq (u x) ≤ euclideanSq ξ * (2 * d * (1 + C₃ ^ 2)) := by
+    have hcongr : ∫ x in B, euclideanSq (u x) = ∫ x in B, euclideanSq (correctedField S a ξ x) :=
+      integral_congr_ae (ae_restrict_of_ae (hu.mono fun x hx => by simp only [hx]))
+    rw [setAverage_eq, smul_eq_mul, hcongr]
+    have hK : euclideanSq ξ * ∑ i, (2 + 2 * ⨍ x in B, g i x) ≤
+        euclideanSq ξ * (2 * d * (1 + C₃ ^ 2)) := by
+      refine mul_le_mul_of_nonneg_left ?_ (euclideanSq_nonneg_421 _)
+      calc ∑ i, (2 + 2 * ⨍ x in B, g i x) ≤ ∑ _i : Fin d, (2 + 2 * C₃ ^ 2) :=
+            Finset.sum_le_sum fun i _ => by linarith [hC i]
+        _ = 2 * d * (1 + C₃ ^ 2) := by
+            rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
+    by_cases hi : IntegrableOn (fun x => euclideanSq (correctedField S a ξ x)) B
+    · calc (volume.real B)⁻¹ * ∫ x in B, euclideanSq (correctedField S a ξ x)
+          ≤ (volume.real B)⁻¹ * ∫ x in B, euclideanSq ξ * ∑ i, (2 + 2 * g i x) :=
+            mul_le_mul_of_nonneg_left
+              (setIntegral_mono_on hi hRint (measurableSet_ball 0 ρ) fun x _ => hpt x)
+              (inv_nonneg.2 measureReal_nonneg)
+        _ = _ := hRav
+        _ ≤ _ := hK
+    · rw [integral_undef hi, mul_zero]
+      exact mul_nonneg (euclideanSq_nonneg_421 _) (by positivity)
+  unfold vectorRms
+  calc Real.sqrt (⨍ x in B, euclideanSq (u x))
+      ≤ Real.sqrt (euclideanSq ξ * (2 * d * (1 + C₃ ^ 2))) := Real.sqrt_le_sqrt hav
+    _ = _ := by rw [Real.sqrt_mul (euclideanSq_nonneg_421 _)]; rfl
+
 end QSH
