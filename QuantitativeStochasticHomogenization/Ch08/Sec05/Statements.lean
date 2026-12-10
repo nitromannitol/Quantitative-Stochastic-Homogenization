@@ -195,12 +195,17 @@ the elliptic Green function given by (8.49)/(8.50), every weak gradient `DG = �
 mixed derivative `DDG x y i j = ∂_{y_j}∂_{x_i} G(x, y)` with `y ↦ ∂_{x_i} G(x, y)` a solution in
 `ℝ^d \ {x}`, both solutions in the printed sense (0.38), `A(U) ⊂ H¹_loc(U)` (AKM 1304): besides the
 weak equation, the gradient is in `L²` of every ball whose closure avoids the pole (`R < |x - y|`)
-(ruling lc-coord 9 Dec 22:56Z), and every scale `X ≥ 1` above which (3.17)-(3.18) hold at every centre:
+(ruling lc-coord 9 Dec 22:56Z); `DG` and `DDG` are jointly a.e.-strongly measurable on `ℝ^d × ℝ^d`
+(product measure), since (8.57) is a norm on products of balls and its printed proof integrates
+`|∇_x G(x', y'')|²` over a product (rulings lc-coord 10 Dec 01:30Z, 01:35Z); and every scale
+`X ≥ 1` above which (3.17)-(3.18) hold at every centre:
 
 * (8.55) for `½|x - y| > X(x)` and `r ∈ [X(x), ½|x - y|]`, `‖∇_x G(·, y)‖_{L̲²(B_r(x))} ≤ C|x - y|^{1-d}`;
 * (8.56) is (8.55) with `x` and `y` exchanged (erratum 8.5-a): for `½|y - x| > X(y)` and
   `r ∈ [X(y), ½|y - x|]`, `‖∇_x G(·, x)‖_{L̲²(B_r(y))} ≤ C|y - x|^{1-d}`;
-* (8.57) for `½|x - y| > X(x) ∨ X(y)`, `‖∇_x∇_y G‖_{L̲²(B_r(x) × B_{r'}(y))} ≤ C|x - y|^{-d}`.
+* (8.57) for `¼|x - y| > X(x) ∨ X(y)` and `r ∈ [X(x), ¼|x - y|]`, `r' ∈ [X(y), ¼|x - y|]` (erratum 8.16-r:
+  the print's `½` lets the two balls touch, where the mixed derivative is not square integrable),
+  `‖∇_x∇_y G‖_{L̲²(B_r(x) × B_{r'}(y))} ≤ C|x - y|^{-d}`.
 
 Each conclusion states that the gradient is in `L²` of the ball together with the bound on its
 normalized norm `setMeanLpNorm`.
@@ -227,6 +232,8 @@ def theorem_8_16_statement : Prop :=
       HasWeakDivergence {x}ᶜ (fun y => (a y).mulVec (fun j => DDG x y i j)) (fun _ => 0)) ∧
       ∀ (y' : Vec d) (R : ℝ), R < euclideanNorm (y' - x) →
         ∀ i j : Fin d, MemLp (fun y => DDG x y i j) 2 (volume.restrict (ball y' R))) →
+    AEStronglyMeasurable (fun q : Vec d × Vec d => DG q.1 q.2) volume →
+    AEStronglyMeasurable (fun q : Vec d × Vec d => DDG q.1 q.2) volume →
     (∀ x, 1 ≤ X x) → LipschitzEstimateAbove a X CL →
     (∀ x y : Vec d, X x < euclideanNorm (x - y) / 2 →
       ∀ r : ℝ, X x ≤ r → r ≤ euclideanNorm (x - y) / 2 →
@@ -238,9 +245,9 @@ def theorem_8_16_statement : Prop :=
         MemLp (fun y' => DG y' x) 2 (volume.restrict (ball y r)) ∧
         setMeanLpNorm volume (ball y r) 2 (fun y' => euclideanNorm (DG y' x)) ≤
           ENNReal.ofReal (C * euclideanNorm (y - x) ^ (1 - (d : ℝ)))) ∧
-    ∀ x y : Vec d, max (X x) (X y) < euclideanNorm (x - y) / 2 →
-      ∀ r r' : ℝ, X x ≤ r → r ≤ euclideanNorm (x - y) / 2 →
-        X y ≤ r' → r' ≤ euclideanNorm (x - y) / 2 →
+    ∀ x y : Vec d, max (X x) (X y) < euclideanNorm (x - y) / 4 →
+      ∀ r r' : ℝ, X x ≤ r → r ≤ euclideanNorm (x - y) / 4 →
+        X y ≤ r' → r' ≤ euclideanNorm (x - y) / 4 →
         MemLp (fun q : Vec d × Vec d => fun i j => DDG q.1 q.2 i j) 2
           (volume.restrict (ball x r ×ˢ ball y r')) ∧
         setMeanLpNorm volume (ball x r ×ˢ ball y r') 2 (fun q => matFrobeniusNorm (DDG q.1 q.2)) ≤

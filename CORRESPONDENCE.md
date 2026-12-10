@@ -351,18 +351,19 @@ Lean: `QSH.fluctuationEstimatesFor_locFieldEstimate`
 
 ## Section 4.5: Lemma 4.23 (`Ch04/Sec05/Lemma423.lean`)
 
-- Status: route deviation, rework pending (RW-4.23, DEVIATIONS.md).
-- Lean: `QSH.lemma_4_23`, for `s ∈ (1, 2]`, `β ∈ (0, α ∧ d/2)` and
-  `δ ∈ (0, (α − β)(d − 2β)/(βd))`, in the form of Proposition 4.12
-  (`QSH.exists_flucEstimateAt_of_add_local`): a bounded jointly measurable `J`, unit range of
-  dependence, `AddEstimateAt P J s α CA` and `LocFieldEstimateAt P F J s δ α CL` give
-  `FlucEstimateAt P J s β CF` with `CF` chosen before the law.
+- Status: printed route (reworked by qa-0r22, qa-222; route audit qa-240).
+- Lean: `QSH.lemma_4_23` (Ch04/Sec05/Lemma423.lean), in the form of Proposition 4.12 (constant
+  before the law, bounded jointly measurable J, unit range of dependence). (4.106)-(4.108):
+  `exists_flucEstimateAt_of_centeredFieldBound`. A(R₁, C) = `PointBound`, base case
+  `pointBound_base`. Step (4.110)-(4.112): `exists_centeredOsBound_field_step`
+  (r = R^{β/α}, all cells of r^{1+δ}ℤ^d, A.10 per cell, A.12 by its proof with the colouring
+  mod 8 and the limit over finite boxes by Fatou: fill, since the cell integrals depend on a
+  half-width 3L/2 > L). ε > 0 iff δ < (α−β)(d−2β)/(βd) (`lemma423Exponent`). Iteration:
+  `exists_centeredOsBound_field_of_induction`.
 - The hypotheses `α > 0` and `d ≥ 1` of the book follow from `0 < β < α` and `β < d/2` and are not
   separate hypotheses. The book writes `Loc(s, α, δ)` in Lemma 4.23 and `Loc(s, δ, α)` in
   Definition 4.9 and Proposition 4.12; its proof of Lemma 4.23 uses `δ` as the localization
   exponent, as in Definition 4.9, which is the order used here.
-- The proof: since `0 < d − 2β < d`, the range of `δ` gives `δ < (α − β)/β`, that is
-  `β(1 + δ) < α`, the hypothesis of Proposition 4.12.
 
 ## Section 5.4: Lemma 5.29
 
@@ -1234,13 +1235,14 @@ Proofs so far:
   corrector’s joint measurability, weak gradient and local square integrability
   to give membership in `L²pot` in the sense of Definition 3.15.
 
-## Lemma 1.1: basic properties of μ (`Ch01/Sec02/Lemma11.lean`, `Ch01/Sec02/DirichletMinimizer.lean`, `Ch01/Sec02/TestPoincare.lean`)
+## Lemma 1.1: basic properties of μ (`Ch01/Sec02/Lemma11.lean`, `Ch01/Sec02/DirichletMinimizer.lean`, `Ch01/Sec02/DirichletMinimizerExt.lean`, `Ch01/Sec02/H01Gluing.lean`, `Ch01/Sec02/TestPoincare.lean`)
 
-- Status: route deviation, rework pending (RW-1.1, DEVIATIONS.md).
+- Status: printed route (reworks qa-0r01, qa-0r01b; route audits qa-168, qa-208); FORM F-1.1-aU (DEVIATIONS.md).
 - Lean: `QSH.lemma_1_1`, with `coarseMatrix` (the matrix `a(U)` of (1.10)),
   `exists_isDirichletMinimizer`, `IsDirichletMinimizer.ae_eq`,
-  `isDirichletMinimizer_iff_solvesDirichletProblem`, `IsDirichletMinimizer.integral_dot_eq_zero`
-  and `IsDirichletMinimizer.quadraticResponse`.
+  `isDirichletMinimizer_iff_solvesDirichletProblem_of_isBounded`, `SolvesDirichletProblem.ae_eq`,
+  `IsDirichletMinimizer.integral_dot_eq_zero`, `IsDirichletMinimizer.quadraticResponse` and
+  `dirichletEnergy_le_sum_of_partition_of_isBounded`.
 - Domain. The book fixes a bounded Lipschitz domain; the Lean statement holds for every bounded set
   `U` of positive measure in dimension `d ≥ 1`, and the subadditivity (1.11) for partitions of `U`,
   up to a null set, by pairwise disjoint open sets.
@@ -1252,12 +1254,20 @@ Proofs so far:
   inequality for the tests of a cube containing `U` (from the zero-trace Poincaré inequality on axis
   cubes of the coarse-graining library, `Homogenization.scaled_dirichlet_poincare`). The limit lies
   in `H¹₀(U)` and has energy `μ(U, p)`.
-- (1.9)–(1.10): `a(U)_{ij} = 2B(e_i, e_j)` for the polarization `B` of `p ↦ μ(U, p)`, which is a
-  quadratic form by the parallelogram identity (see Section 1.3 below), in place of the linearity
-  (1.15) of the minimizer.
-- First variation: the minimizers are exactly the solutions of (1.12) in the weak sense, the test
-  functions ranging over `H¹₀(U)`; the proof expands `t ↦ E(g + t h)` and uses that a quadratic
-  polynomial `A t² + B t ≥ 0` has `B = 0`. Quadratic response: the exact identity
+- (1.9)–(1.10), Step 3: follows the printed proof. (1.12) gives the linearity (1.15) of the minimizer
+  (`solvesDirichletProblem_sum`), so `μ(U,p) = ½ p·Bp` with `Bᵢⱼ = ⨍_U ∇v(·,U,eᵢ)·a∇v(·,U,eⱼ)`
+  ((1.16)-(1.17)). `coarseMatrix` (the polarization matrix of `μ(U,·)`) equals `B`
+  (FORM F-1.1-aU, checked lc-chk3). The parallelogram forms `dirichletEnergy_eq_coarseMatrix`,
+  `coarseMatrix_bounds` and `dirichletEnergy_parallelogram` are library forms, not used by `lemma_1_1`.
+- First variation (Step 1, as printed): the energy of `v + t w` for `t > 0` is expanded, divided by
+  `t`, `t → 0`, with `w` and `-w`; the solution of (1.12) is unique by testing both equations with
+  the difference and subtracting (`SolvesDirichletProblem.ae_eq`; the functions then agree by the
+  Poincaré inequality); so the minimizers are exactly the solutions of (1.12) in the weak sense,
+  the test functions ranging over `H¹₀(U)`. The general-finite-measure library forms
+  `isDirichletMinimizer_iff_solvesDirichletProblem` and `dirichletEnergy_le_sum_of_partition`
+  (used for the triadic cubes of Section 1.3) are not used by `lemma_1_1`.
+- Subadditivity (Step 5, as printed): the minimizers `v(·, Uᵢ, p)` glued as in (1.18) lie in
+  `ℓ_p + H¹₀(U)` (`H01.sum_indicator_of_subset`) and test `μ(U, p)`. Quadratic response: the exact identity
   `⨍_U ½(p + h)·a(p + h) - μ(U, p) = ⨍_U ½(h - g)·a(h - g)` (`IsDirichletMinimizer.trialEnergy_sub_eq`).
 
 ## Section 1.3: Propositions 1.7 and 1.8 (`Ch01/Sec03/Proposition17.lean`, `Ch01/Sec03/Proposition18.lean`, `Ch01/Sec03/MinimizerOscillation.lean`, `Ch01/Sec03/LocalMeasurability.lean`, `Ch01/Sec03/TriadicPartition.lean`)
@@ -1278,8 +1288,9 @@ Proofs so far:
   independent when their indices differ by at least `3` in one coordinate (distance at least `2`),
   and each subcube has at most `5^d` other ones (`card_near_le`). Step 2 uses
   `E|μ(□_m, p) - μ̄(p)| ≤ 2 E[(μ(□_m, p) - E μ(□_n, p))₊] + 2ω(n)`, from the same facts as the
-  book's `… + ω(m) + 2ω(n)`.
-  Status: route deviation, rework pending (RW-1.7, DEVIATIONS.md).
+  book's `… + ω(m) + 2ω(n)`. Step 1 as printed: for neighbouring subcubes, Hölder's inequality,
+  stationarity and (1.14) give `cov ≤ var[μ(□_n, p)] ≤ (½Λ|p|²)²` (`integral_sq_posPart_le`).
+  Status: printed route (rework qa-224, route audit qa-239 PASS).
 - Proposition 1.8. The minimizer is `v(·, □_m, p) = ℓ_p + u a` for any family of minimizers
   `a ↦ (u a, g a)` (unique up to null sets by Lemma 1.1). The book does not discuss the
   measurability of `a ↦ ⨍_{□_m} |v - ℓ_p|²`; it is proved (`measurable_setIntegral_sq_minimizer`):
@@ -1394,25 +1405,11 @@ Proofs so far:
   companions (`Ch05/Sec04/BlockEstimatesFromCorrectors.lean`) give Lemma 5.29 (i)–(iii) from
   Theorem 4.6 (i) with constants uniform over the laws.
 
-## Remark 3.13: Theorem 3.8 for `k = 1` on balls centred at other points (`Ch03/Sec03/Theorem38Translate.lean`, `Ch03/Sec03/Theorem38Lattice.lean`, `Ch03/Sec03/Theorem38Round.lean`, `Ch03/Sec03/Theorem38RoundIII.lean`)
+## Remark 3.13: Theorem 3.8 on balls centred at other points (`Ch03/Sec03/Theorem38Translate.lean`, `Ch03/Sec03/Theorem38Lattice.lean`, `Ch03/Sec03/Theorem38Round.lean`, `Ch03/Sec03/Theorem38RoundIII.lean`, `Ch03/Sec03/Theorem38AllKAtRound.lean`, `Ch03/Sec03/Theorem38AllKAt.lean`)
 
-- Lean: `QSH.theorem_3_8_i_one_lattice`, `QSH.theorem_3_8_ii_one_lattice` and
-  `QSH.theorem_3_8_iii_one_lattice` are `theorem_3_8_i_one`, `theorem_3_8_ii_one` and
-  `theorem_3_8_iii_one` on balls centred at a lattice point `z`, above the scale `X ∘ T_z`, with
-  the same exponent and constants (the event depends on `z`).
-  `QSH.theorem_3_8_i_one_at`, `QSH.theorem_3_8_ii_one_at` and `QSH.theorem_3_8_iii_one_at` hold on
-  balls centred at every `x ∈ ℝ^d` above one jointly measurable scale `X(a, x) ≥ 1` with
-  `X(·, x) = O_s(C)` for every `x`, on one event for all `x`; the constants are chosen before the
-  law. This is the first paragraph of Remark 3.13 (Section 3.3).
-- Difference: the stationarity of the law is only under the shifts by `ℤ^d`, so the scale at `x`
-  is built from the nearest lattice point `v`: `X(a, x) = 2 max(X₀(T_v a), √d)` for (i)₁ and (ii)₁
-  and `4 max(X_i(T_v a), X_iii(T_v a), c₀)` for (iii)₁, and the estimates at `x` follow from those
-  at `v` by comparing `B_r(x)` with `B_{r±|x−v|}(v)` (`QSH.scalarRms_iii_round` for (iii)₁, with the
-  doubling estimate `QSH.scalarRms_growth_of_close`). This is the book's comparison
-  `X̃(x) ≤ 2 + √d + X_s(⌊x⌉)`. The scale is constant on the cells of the lattice rounding, so the
-  2-Lipschitz regularity (3.84), `|X(x) − X(y)| ≤ 2|x − y|`, is NOT part of these statements.
-  Before anything uses (3.84) (for example the scale of Theorem 7.1 in Section 7.1), the book's
-  infimum construction `inf_y (X(y) + 2|x − y|)` has to be added on top of this scale.
+- Lean: `QSH.stationaryScale X₀ a x = 2 + inf_{y ∈ ℤ^d}(2|y − x| + X₀(T_y a))` is the stationary extension `X̃_s`. `QSH.abs_stationaryScale_sub_le` is (3.84); `QSH.osBound_stationaryScale` is (3.77) for `X̃_s(x)` via `X̃_s(x) ≤ 2 + 2√d + X_s(T_{⌊x⌉} a)`; `QSH.measurable_stationaryScale` gives joint measurability; `QSH.exists_centre_stationaryScale` is "find y" (with slack 1). `QSH.scalarRms_ball_le_of_nearby_centre` (for (i)_k and (ii)_k) and `QSH.scalarRms_iii_two_ball` (for (iii)_k) compare `B_r(x) ⊆ B_{2r}(y)` and `B_r(y) ⊆ B_{2r}(x)` with the factor `2^d`. `QSH.ae_{i,ii,iii}_at_stationaryScale` pass from the origin to every centre (one null set for all `x`, by `ℤ^d`-stationarity). `QSH.theorem_3_8_origin_scale` is the single scale `X_s` of (i)_k–(iii)_k at the origin. `QSH.theorem_3_8_{i,ii,iii}_one_at`, `QSH.theorem_3_8_{i,ii,iii}_at` and `QSH.theorem_3_8_at` hold with the scale `X̃_s`; their statements carry joint measurability, `≥ 1` and `O_s(C)` at every `x`. The constants are chosen before the law.
+- ROUTE DEVIATION (erratum E-3.13-lattice): the infimum is over `y ∈ ℤ^d`, not `y ∈ ℝ^d` (measurability of `X̃_s`; attainment of "find y"). Everything else is as printed.
+- Difference (fill): for (iii)_k the book treats `r ∈ [X̃_s(x), R/4]`; for `R/4 < r ≤ R` the estimate follows from the triangle inequality and the doubling estimate `QSH.scalarRms_growth_of_close_of_deg`. The (3.84) property is proved about `stationaryScale`; the public statements do not export it (they are the approved batch qa-146 statements).
 
 ## Section 4.1: the inclusions (4.25) (`Ch04/Sec01/MinimalScaleInclusions.lean`)
 
@@ -2095,12 +2092,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   every minimizer `ℓ_p + u` of (1.7), as the pair `(u_* - ℓ_p - u, g_* - (p + g))`; the gradient of
   the maximizer of (2.9) is unique up to null sets (the book: unique up to additive constants).
   Status: printed route (rework qa-0r03, route audit qa-170 PASS; the BddAbove of the (2.9) set is the printed comparison, lc-chk3 02:07Z).
-- Lemma 2.2. The quadratic form (2.20) of `μ*(U, ·) = J(U, 0, ·)` is obtained from its parallelogram
-  identity, which follows from the linearity (2.18) and the identity (2.19), and `a*⁻¹(U)` is its
-  polarization matrix, as for `a(U)` in Lemma 1.1. The first variation (2.16) and the quadratic
-  response (2.17) are stated with averages over `U`, the test functions ranging over
+- Lemma 2.2. Step 2 as printed: by (2.18) the maximizer
+  `v(·, U, 0, q)` is `Σᵢ qᵢ v(·, U, 0, eᵢ)`, so by (2.6) and (2.19) `μ*(U, q) = ½ q·Bq` with
+  `B_{ij} = ⨍_U ∇v(·, U, 0, eᵢ)·a∇v(·, U, 0, eⱼ)` (2.20), and `a*⁻¹(U) = B` (`coarseDualInvMatrix`, the
+  symmetric matrix of the form); then `p·a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, p)·a∇v(·, U, 0, q)` and (2.14) by (2.16).
+  Fill: the book defines `a*(U)` through `a*⁻¹(U)` (AKM 3723-3728) without showing that the matrix of
+  `μ*(U, ·)` is invertible; `Λ⁻¹ Id ≤ a*⁻¹(U)` by (2.4) and Lemma 1.1. The first variation (2.16) and the
+  quadratic response (2.17) are stated with averages over `U`, the test functions ranging over
   `A(U) ∩ H¹(U)`; (2.13) and (2.14) are stated for every maximizer, componentwise.
-  Status: route deviation, rework pending (RW-2.2, DEVIATIONS.md).
+  Status: printed route (reworks qa-0r04, qa-221, route audit qa-238 PASS).
 - Lemma 2.7 (`lemma_2_7`, Ch02/Sec01/Lemma27.lean): for the Frobenius norm, with the supremum over the open ball `B₁` of
   `J(U, p, āp)^{1/2}` (a set bounded above, which the statement includes; (2.25) prints this supremum of `J^{1/2}`). The proof
   follows the printed proof: the a*(U) half minimizes `q ↦ J(U,p,q)` at `q̂ = a*(U)p` (`dualityDefect_eq_completedSquare`); the
@@ -3769,6 +3769,14 @@ extraction of AKM.
   `σ/q = (d − σ)/(4d) < 1`, with its constant `C_s` (`averageConstant`).
 - Not part of `remark_8_14_statement`: the closing sentence (AKM 20005-20010) that Theorems 3.8, 8.12, Lemma 3.17 and
   Proposition 6.2 hold with the new `X_σ`. Its users apply `2dY(z) ≥ Y(z)` and the monotonicity of the scales in `σ`.
+- **Erratum 8.16-r ((8.57)).** The printed range lets `r = r' = ½|x − y|`; the balls then touch at `(x + y)/2` and, for
+  `a = I`, `|∇_x∇_y G(x', y')| ≈ |x' − y'|^{-d}` makes the double integral diverge (each dyadic scale near the contact point
+  adds a fixed amount; for `r + r' → |x − y|` the norm grows like a logarithm). The statement uses radii up to `¼|x − y|`,
+  with `max(X(x), X(y)) < ¼|x − y|`; the printed proof pattern (AKM 20134-20181) is unchanged. (8.55)/(8.56) keep `½`.
+  Ruling lc-coord 10 Dec 01:35Z, checked by lc-chk2.
+- **Theorem 8.16, joint measurability.** `DG` and `DDG` are jointly a.e.-strongly measurable (product measure); the
+  section-wise clauses do not give measurability on products. The M10 bridge supplies both for the Green function of
+  Proposition E.1. Rulings lc-coord 10 Dec 01:30Z, 01:35Z, checked by lc-chk.
 
 ## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
 
@@ -3867,6 +3875,10 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 
   The constant depends on `(d, Λ, θ, α, C_A, K)`. Form: (8.82) is used at the time `t` of the statement; private copies
   (`…_g5`) of four facts of `GreenInputs.lean`. Route audit ra99: PASS.
+- **Theorem 8.20, the exposure of `Y_σ`.** `∃ θ > 0` (chosen with `C₀`, before the law), `Y_σ ≥ 1` and `Y_σ^{1/(1+θ)}`
+  1-Lipschitz for the Euclidean norm, from the printed definition `Y_σ := X_{(σ+d)/2}^{1+θ}` (AKM 21125) and Remark 8.14.
+  A fill of the exposure used by Lemma 9.9 Step 2, not an erratum (rulings lc-coord 10 Dec 00:42Z-00:47Z, checked by
+  lc-chk).
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
