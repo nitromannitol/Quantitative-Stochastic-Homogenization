@@ -3659,6 +3659,37 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   audit ra81. Form: `|∇^kP̄|` is stated per coordinate (equivalent up to `d^{k/2}`), and the display at `x` stands
   for the print's `x − y`.
 
+## Lemma 8.24, the identity (8.83) (`Ch08/Sec06/Lemma824HeatAverage.lean`, `Ch08/Sec06/Lemma824Identity.lean`)
+
+`lemma824_weak_identity` is the first conjunct of `lemma_8_24_statement` after its `HasHeatAverage` hypothesis
+(integrability and vanishing of the weak form of (8.83) for every `C¹` test function compactly supported in
+`ℝ^d × (1, ∞)`), for `ā` symmetric with `det ā ≠ 0`.
+
+- **Route (as printed: "a computation very similar to the one in the proof of Lemma 6.7").**
+  - `greenFieldSum_eq`: pointwise, `a∇H + F = ∑_k (∂_kP̄ āe_k + ∂_kP̄ (a(e_k + ∇φ_{e_k}) − āe_k) + S̃_{e_k}∇∂_kP̄)`,
+    the algebra of Lemma 6.7 (`greenField_algebra`).
+  - `hasWeakDivergence_greenFieldSum`: at each fixed `t`, the divergence of this field is `∑_k āe_k · ∇∂_kP̄`.
+    The middle term and the last term cancel, by the flux corrector identity (6.6) for `S̃ = S − (S)_{B_√t(y)}` and by
+    the skew-symmetry of `S`, as in Lemma 6.7 with `ε = 1`.
+  - `hasDerivAt_greenTwoScaleExpansion`: `∂ₜH = ∂ₜP̄ + f` with `∂ₜP̄ = ∑ ā_ij ∂_i∂_jP̄` (8.46).
+  - Assembly (`lemma824_weak_identity`), with Fubini. In space, at each time, the weak divergence is tested against the
+    slice of `ψ`. In time, at each point, `∫ ∂ₜ(Hψ) dt = 0`. The two `∑ ā_ij ∂_i∂_jP̄ ψ` terms cancel.
+- **Filled gaps.**
+  - The time derivative of the heat average `t ↦ (φ_{e_k} ∗ Φ(t, ·))(y)`, which the definition of `f` uses
+    (`hasDerivAt_heatKernelConvolution_of_hasHeatAverage`). It follows from differentiation under the integral with the
+    domination `|∂ₜΦ(τ, ·)| ≤ 2^d (24 + d) t⁻¹ Φ(2t, ·)` for `τ ∈ (t/2, 3t/2)` (`abs_heatKernelTimeDeriv_le`), and it
+    uses the existence of the heat averages at every `t > 0`.
+  - Continuity in `t` of that derivative and of `(S)_{B_√t(y)}` (`continuousAt_heatAverageTimeDeriv`,
+    `continuousAt_ballMean_sqrt`).
+  - The explicit form of `f` (`greenSourceExplicit`, `greenExpansionSource_eq`).
+  - Integrability of every term: each is `L¹_loc` in `x` times a function continuous on `{t > 0}` multiplied by a
+    derivative of the test function (`integrable_fst_mul_posTime`).
+- **Not yet formalized here.** The remaining conjuncts of the first part of `lemma_8_24_statement`:
+  - `IntegrableOn` of `S` on `B_√t(y)`;
+  - `MemLp 2` of `F` and `f` on the cylinders `B_R × (T₀, T₁)`.
+
+  The bound (8.84) is task G7.
+
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
 - The set Ω of (10.2) is `QSH.GeneralCoefficientField d Λ`: fields `a : ℝ^d → ℝ^{d×d}` with a.e.
