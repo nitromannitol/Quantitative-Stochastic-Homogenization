@@ -3535,6 +3535,30 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - `Integrable` for the Duhamel integrands of `Q` and `v`;
   - `MemLp` with every `L̲²` bound.
 
+## Theorem 8.20, the random scale and (8.76) (`Ch08/Sec06/Theorem820Random.lean`)
+
+- **`theorem_8_20_of_inputs : Theorem820Inputs → theorem_8_20_statement`.**
+  - Proved here: the scale `Y_σ = X_{(σ+d)/2}^p` (`theorem820Scale`) and (8.76).
+  - Inputs: (8.70) (`Theorem820PointwiseAbove`, Steps 1-2, plan row G9) and (8.71) (`Theorem820GradientAbove`,
+    Step 3, row G10, which needs Theorem 8.12). Both hold above the scale, for a lattice family
+    `Y(z) ≤ O_{((σ+d)/2+d)/2}(C₀)` with `Y ≥ 1`.
+- **Route (AKM 21119-21137, 20706-20715).**
+  - `X_{(σ+d)/2}` is `latticeSupScale` of Remark 8.14.
+  - `Y_σ = O_{(σ+d)/(2p)}` follows from Remark 8.14 and the power rule `OsBound.rpow`. Then `(σ+d)/(2p) ⩾ σ` gives
+    `O_σ` by `OsBound.mono_exponent`.
+  - The print has `p = 1 + θ`, with `θ ⩽ (d−σ)/(2σ)`. Its last inequality is printed `⩽`; the inequality used, and
+    true, is `⩾`. The print's `θ` is named `κ`, and the power is a parameter `p` with `1 ⩽ p`, `pσ ⩽ (σ+d)/2`.
+  - (8.76) comes from the `|P − P̄|` part of (8.70), by the symmetry (E.3) of `P` and the evenness of `P̄(t, ·)` and of
+    the Gaussian (`abs_sub_homogenizedHeatKernel_le_of_min_le`).
+- **Filled gaps.**
+  - Joint measurability of `Y_σ`: a countable supremum.
+  - Continuity in `y`: Remark 8.14, `X` is 1-Lipschitz for every realization.
+  - `X ⩾ 0` off the null set where the supremum is infinite.
+- **Open route question (task report q31g11).** The print says "√t ⩾ Y_σ(y) implies √s ⩾ X_{(σ+d)/2}(y)" with
+  `s = t^{1−θ}` (AKM 21146-21153). From `√t ⩾ X^{1+θ}` it only follows that `√s ⩾ X^{1−θ²}`. Example: `X = 2`,
+  `θ = ½`, `t = Y_σ² = 8` gives `√s = 8^{1/4} ≈ 1.68 < 2`. The reduction is stated for a general power `p`, so it does
+  not depend on how this question is ruled.
+
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
 - The set Ω of (10.2) is `QSH.GeneralCoefficientField d Λ`: fields `a : ℝ^d → ℝ^{d×d}` with a.e.
