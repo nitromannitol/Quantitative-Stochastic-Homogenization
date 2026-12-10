@@ -2881,6 +2881,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
+- Lemma 9.10, Step 1 (AKM 22659-22668): ROUTE DEVIATION L910-input (approved, lc-coord2 10 Dec 00:39Z; batch b22,
+  approved 00:44Z): the quenched bound is the named library statement `quenchedGreenGradient_9_10_statement`
+  (`Ch09/Sec01/QuenchedGreenGradientStatement.lean`, open input, proof from Proposition E.1), deterministic and for
+  every `s ⩾ t`, in place of Lemma 8.19 (which needs `s ⩾ X_σ(y)²`); it implies the printed bound at time `t/2`.
 
 ## Section 9.1: Theorem 9.1 and Lemma 9.5 from their inputs (`Ch09/Sec01/Theorem91Of.lean`, `Ch09/Sec01/Lemma95Of.lean`)
 
@@ -2907,6 +2911,27 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - (9.73): "`T, C ≥ C̄`" is read as both `T ≥ C̄` and `C ≥ C̄`, as its proof uses. Lemma 9.14 includes the
   differentiability of `t ↦ m(t, y)`, which "`∂_t m`" presupposes. Definition 9.16 takes `T ∈ [1, ∞]`.
 - Lemma 9.19: `(∂_t − ∇·a∇)K` is paired with `P` in weak form (the correctors are only `H¹_loc`).
+- Lemma 9.18: `lemma_9_18_of` (`Ch09/Sec02/Lemma918Of.lean`), printed step proved; inputs open ((8.76) as `greenScale_8_76`, the
+  form it takes for Section 9.2 data, to be derived from `theorem_8_20_statement`; Lemma 9.15 with `(σ + 2)/2`; (9.70); Proposition E.1;
+  `parabolicGreenFunction_unique_statement`). As printed (AKM.txt 23520-23632): `τ = d(2 + σ)/4`; on `{Y_τ(z) ⩽ √s}` (8.76) with
+  `S(T, C, σ, α)` (9.79); on `{Y_τ(z) > √s}` `|P − K| ⩽ |P − Q| + |Q − K|`, the Nash–Aronson bounds, `1 ⩽ (Y_τ²/s)^{τ/(2σ)}` (9.80) and
+  Lemma 9.15 with Lemma A.3 (9.81). The three terms are summed before one application of Lemma A.4 (`core_A4`), with no indicators
+  (the pointwise inequality `pointwise_9_18` is split on `Y_τ(z) ⩽ √s`); for (9.81) the exponent is `q = τ/m`, `m = τ(2 − σ)/(σ(σ + 2))`,
+  so that Lemma A.3 gives exactly `σ`. FILL: the Gaussian integral (`gauss_prod`), `log^{1/2}(1 + t)` (d = 2) absorbed by halving `δ`
+  (`dimLog_le_rpow`), the measurability in `(a, z)`, the positive part of `Y_τ`.
+- Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved; inputs open ((9.73), Lemma 9.15, (9.66),
+  (9.70), Proposition E.1, `parabolicGreenFunction_unique_statement`, b19 `measurableCorrectors_statement`). The proof is the end of
+  the printed one (AKM.txt 24197-24204): base case `S(T₀, C)` (FILL: the book cites Nash–Aronson (E.7) for `P` only; `K` is bounded
+  by (9.70) for `Q` and Lemma 9.15 for `K − Q`), induction by (9.73) to `S(∞, C)`, then (9.62) with the triangle inequality, (9.66)
+  and (9.71). The statement of Theorem 9.12 has no corrector; b19 supplies `φ_{e_k}` with jointly measurable potentials
+  (`theorem_9_12_of_correctors` takes them as a parameter).
+- Lemma 9.17: `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement` (`Ch09/Sec02/Lemma917Of.lean`),
+  printed step proved; inputs open (Lemma 9.15), so Lemma 9.17 is not complete until Lemma 9.15 is. The proof is the
+  printed one (AKM.txt 23396-23507): (9.76) from `∫P = 1` and (9.60)-(9.61); Taylor's theorem for `P̄(s, · − x)` at
+  `y`, its remainder bounded through `∇²P̄` (two mean value steps on `[0, 1]`, the same bound as the printed double
+  integral); Lemmas 9.15 and A.4 (`osBound_integral`, `osBound_integral_of_lt_one`) with `S(T)`; `M` enlarged so that
+  `C(t/s)^{1/2} ≤ 1/4`. FILL (not written in the book): the integrability of `(P − Q)(t, ·, y)` and of its first
+  moments, and the joint measurability in `(a, z)` of `P`, `Q` and `K` needed by Lemma A.4.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 

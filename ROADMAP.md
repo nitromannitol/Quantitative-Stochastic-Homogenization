@@ -410,13 +410,13 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`) |
+| Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `theorem_9_12_of`, `Ch09/Sec02/Theorem912Of.lean`; inputs open: (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1, uniqueness of the parabolic Green function, and the library statement b19 `measurableCorrectors_statement`; not complete until they are) |
 | Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; `d = 2` restated by erratum C913-d2: the random additive constant `c(y)`, `greenConstant2`) |
 | Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`) |
 | Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`) |
 | Definition 9.16 |  | defined (`greenExpansionBound`, `Ch09/Sec02/Statements.lean`) |
-| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`) |
-| Lemma 9.18 |  | in progress (statement approved, `lemma_9_18_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`; printed step proved from Lemma 9.15, `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement`, `Ch09/Sec02/Lemma917Of.lean`; inputs open: not complete until Lemma 9.15 is) |
+| Lemma 9.18 |  | in progress (statement approved, `lemma_9_18_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `lemma_9_18_of`, `Ch09/Sec02/Lemma918Of.lean`; inputs open: (8.76) of Theorem 8.20 in the form `greenScale_8_76` (a hypothesis of the file, to be derived from `theorem_8_20_statement`), Lemma 9.15, (9.70), Proposition E.1, uniqueness of the parabolic Green function; not complete until they are) |
 | Lemma 9.19 |  | in progress (statement approved, `lemma_9_19_statement`, `Ch09/Sec02/Statements.lean`) |
 
 ## Chapter 10: Linear Equations with Nonsymmetric Coefficients
