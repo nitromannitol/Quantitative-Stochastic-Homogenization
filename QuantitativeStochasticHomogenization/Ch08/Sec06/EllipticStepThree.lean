@@ -6,16 +6,20 @@ import QuantitativeStochasticHomogenization.Ch03.Sec02.Lemma34
 # The elliptic Step 3: general pieces
 
 Armstrong–Kuusi–Mourrat, the proof of (8.71) (Step 3 of the proof of Theorem 8.20, AKM.txt
-21274–21426) and its elliptic repetition for (8.75) (AKM.txt 21443–21445; ruling of lc-coord,
-10 Dec 09:51Z, provisional). The pieces here do not depend on the Green function; they are
-kept general so that the parabolic Step 3 (plan row G10) can use the same statements:
+21274–21426) and its elliptic repetition for (8.75) (AKM.txt 21443–21445). The pieces here do
+not depend on the Green function; they are kept general so that the parabolic Step 3 can use
+the same statements:
 
 * `vectorRms_le_caccioppoli_of_solution`: the Caccioppoli inequality in `L̲²` form,
   `‖∇v‖_{L̲²(B_ρ(x))} ⩽ (C/ρ) ‖v - k‖_{L̲²(B_{2ρ}(x))}`, for every weak solution in `B_{2ρ}(x)`
   (the normalized form of `caccioppoli_ball`, as `caccioppoli_rms` for `A₁`);
 * `norm_le_scalarRms_dot_sub_ball`: `r ‖η‖ ⩽ K ‖z ↦ η·(z - x)‖_{L̲²(B_r(x))}` (the step "the
   `L̲²` norm of a linear function controls its slope" between (8.94) and the bound on
-  `∇P̄ - ξ`).
+  `∇P̄ - ξ`);
+* `scalarRms_dot_le_affine_ball`: `‖z ↦ η·(z - x)‖_{L̲²(B_r(x))} ⩽ ‖z ↦ η·(z - x) + c‖_{L̲²(B_r(x))}`
+  (the constant is removed by the symmetry `z - x ↦ x - z` of the ball);
+* `norm_le_of_affine_eq_add`: if `η·(z - x) + c = h₁(z) + h₂(z)` on `B_ρ(x)`, then
+  `ρ ‖η‖ ⩽ K (‖h₁‖_{L̲²(B_ρ(x))} + ‖h₂‖_{L̲²(B_ρ(x))})`.
 -/
 
 open MeasureTheory Set Filter

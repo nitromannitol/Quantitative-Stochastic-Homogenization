@@ -6,8 +6,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821Gradient
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 (8.49)–(8.50) (AKM.txt 19906–19920) and the proof of (8.75) by the elliptic analogue of Step 3
-of the proof of Theorem 8.20 (AKM.txt 21443–21445 and 21274–21426; ruling of lc-coord, 10 Dec
-09:51Z, provisional). In that argument the role of (8.92) for `P̄` is played by the bounds
+of the proof of Theorem 8.20 (AKM.txt 21443–21445 and 21274–21426). In that argument the role of (8.92) for `P̄` is played by the bounds
 `|∇Ḡ(w)| ⩽ C |w|^{1-d}` and `|∇²Ḡ(w)| ⩽ C |w|^{-d}` and the expansion
 `|Ḡ(w + v) - Ḡ(w) - ∇Ḡ(w)·v| ⩽ C |v|² |w|^{-d}` for `2|v| ⩽ |w|`. The print uses these without
 proof (filled gap):
@@ -22,8 +21,8 @@ proof (filled gap):
   `abs_coordinateDerivative_two_homogenizedEllipticGreen_le`: the two bounds;
 * `abs_sub_le_of_coordinateDerivative_le_segment`, `abs_sub_sub_fderiv_le_of_coordinateDerivative_le`:
   the mean value theorem and the second-order expansion on a segment;
-* `abs_homogenizedEllipticGreen_sub_le`, `abs_coordinateDerivative_homogenizedEllipticGreen_sub_le`,
-  `abs_homogenizedEllipticGreen_taylor_le`: their application to `Ḡ`.
+* `homogenizedEllipticGreen_segment_bounds`: their application to `Ḡ` (the three conjuncts: the
+  mean value bound for `Ḡ`, for each `∂_kḠ`, and the second-order expansion of `Ḡ`).
 -/
 
 open MeasureTheory Set Filter
@@ -68,7 +67,9 @@ theorem half_le_euclideanNorm_add_smul {w v : Vec d} (hv : 2 * euclideanNorm v �
 
 /-! ## The mean value theorem and the second-order expansion on a segment -/
 
-theorem abs_sum_mul_le_of_le {v : Vec d} {g : Fin d → ℝ} {B : ℝ} (hg : ∀ k, |g k| ≤ B) :
+/-- `|∑_k v_k g_k| ⩽ d B |v|` when every `|g_k| ⩽ B` (used for the directional derivative along a
+segment). -/
+private theorem abs_sum_mul_le_of_le_c821h {v : Vec d} {g : Fin d → ℝ} {B : ℝ} (hg : ∀ k, |g k| ≤ B) :
     |∑ k : Fin d, v k * g k| ≤ (d : ℝ) * B * euclideanNorm v := by
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   have hk : ∀ k : Fin d, |v k * g k| ≤ euclideanNorm v * B := fun k => by
@@ -98,7 +99,7 @@ theorem abs_sub_le_of_coordinateDerivative_le_segment {f : Vec d → ℝ} {w v :
     (fun s hs => hasDerivAt_segment (hdiff s (Ioo_subset_Icc_self hs)))
   simp only [one_smul, zero_smul, add_zero, sub_zero, div_one] at hslope
   rw [← hslope, fderiv_apply_eq_sum_coordinateDerivative]
-  exact abs_sum_mul_le_of_le (hB c (Ioo_subset_Icc_self hc))
+  exact abs_sum_mul_le_of_le_c821h (hB c (Ioo_subset_Icc_self hc))
 
 /-- **The second-order expansion on a segment**: if `f` and its coordinate derivatives are
 differentiable on `[w, w + v]`, with `|∂_i∂_kf| ⩽ B` there, then
@@ -125,7 +126,7 @@ theorem abs_sub_sub_fderiv_le_of_coordinateDerivative_le {f : Vec d → ℝ} {w 
   rw [← hslope, fderiv_apply_eq_sum_coordinateDerivative,
     show D = _ from fderiv_apply_eq_sum_coordinateDerivative (χ := f) w v, ← Finset.sum_sub_distrib]
   simp_rw [← mul_sub]
-  refine abs_sum_mul_le_of_le fun k => ?_
+  refine abs_sum_mul_le_of_le_c821h fun k => ?_
   -- the coordinate derivative on the segment `[w, w + c v]`
   have hc' := Ioo_subset_Icc_self hc
   have hseg : ∀ s ∈ Icc (0 : ℝ) 1, s * c ∈ Icc (0 : ℝ) 1 := fun s hs =>
