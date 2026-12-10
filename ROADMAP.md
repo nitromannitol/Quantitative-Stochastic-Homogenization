@@ -377,7 +377,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 8.15 | Parabolic Green function decay bounds | in progress (statements approved, `Ch08/Sec05/Statements.lean`: the deterministic (8.51)-(8.53) `theorem_8_15_statement` above a scale `X` at which (8.24) holds, with the Nash–Aronson bound as a hypothesis; the printed random (8.54) `theorem_8_15_random_statement`) |
 | Theorem 8.16 | Elliptic Green function decay bounds | in progress (statement approved, `Ch08/Sec05/Statements.lean` (`theorem_8_16_statement`), with `G = ellipticGreenOf P` of (8.49)/(8.50) and (8.56) as (8.55) with `x` and `y` exchanged, erratum 8.5-a; see [CORRESPONDENCE.md](CORRESPONDENCE.md)) |
-| Lemma 8.19 |  | in progress (statement approved, `Ch08/Sec05/Statements.lean` (`lemma_8_19_statement`), deterministic form; the layer-cake step (8.61)-(8.62) is `heatKernel_layerCake_statement`) |
+| Lemma 8.19 |  | in progress (statement approved, `Ch08/Sec05/Statements.lean` (`lemma_8_19_statement`), deterministic form; the layer-cake step (8.61)-(8.62) is `heatKernel_layerCake_statement`; for the data of Section 9.2, (8.60) is the open input `greenConvolution_8_19`, `Ch09/Sec02/GreenConvolutionStatement.lean`, batch b25, approved, a hypothesis of the Lemma 9.19 files) |
 
 ### 8.6 Homogenization of the Green Functions, module `Ch08/Sec06HomogenizationOfGreenFunctions.lean`
 

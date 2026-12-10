@@ -3014,6 +3014,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   team B; Proposition E.1). `Λ = 1`: `greenScale_8_76_one_proved`; `Λ > 1`: the last conjunct (8.76) of Theorem 8.20 at
   `σ := τ`, with `CA` the constant of Proposition E.1 (`green_gaussian_bound`), homogenization data with continuous potentials
   (`homogenizationDataExists_continuous`), the Green family of the data and its semigroup property (bridges B2-B4).
+- `greenConvolution_8_19` (`Ch09/Sec02/GreenConvolutionStatement.lean`, open input b25, approved): (8.60) of Lemma 8.19
+  (AKM.txt 20338-20375) with the scale `X_σ` of Remark 8.14 (AKM.txt 19935-19955), in the form it takes for the data of
+  Section 9.2 (`IsGreenFunctionData`); the integrand, `lemma819Gamma` and `euclideanHeatKernel (s / β)` are those of
+  `lemma_8_19_statement`, with `P, DyP` replaced by `G a, DyG a`; a lintegral on the left. A hypothesis of the Lemma 9.19
+  files ((9.91), (9.98), (9.100)), to be derived from `lemma_8_19_statement` (Theorem 8.7, Remark 8.14, Proposition E.1,
+  uniqueness); `Λ = 1`: `X ≡ 1`. Only `s ≥ X(y)²` as printed; the regime `s < X(y)²` is filled in the Lemma 9.19 files.
 - Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved; inputs open ((9.73), Lemma 9.15, (9.66),
   (9.70), Proposition E.1, `parabolicGreenFunction_unique_statement`, b19 `measurableCorrectors_statement`). The proof is the end of
   the printed one (AKM.txt 24197-24204): base case `S(T₀, C)` (FILL: the book cites Nash–Aronson (E.7) for `P` only; `K` is bounded
