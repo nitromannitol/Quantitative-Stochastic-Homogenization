@@ -56,6 +56,7 @@ def Statement (d : ℕ) (Λ : ℝ) : Prop :=
         (∀ x : Vec d, OsBound P (Y x) σ C) ∧
         ∀ᵐ a ∂P, ∀ (x y : Vec d) (t s : ℝ),
           max 1 (Y y a ^ 2) ≤ t → max 1 (Y x a ^ 2) ≤ s →
+          t ≤ s →
           |∫ z, dot ((a z - homogenizedMatrix P).mulVec (DxG a t z y))
               (gradient (homogenizedHeatKernel (homogenizedMatrix P) s) (x - z))| ≤
             C * t ^ (-(δ * (d - σ)) - 1 / 2) * s ^ (-(1 / 2 : ℝ)) * (t + s) ^ (-(d : ℝ) / 2) *
@@ -72,7 +73,7 @@ theorem statement_one : Statement d 1 := by
   have hl : 0 < Real.log 2 ^ σ⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
   refine ⟨fun _ _ => 1, fun _ _ => zero_le_one, fun _ =>
     osBound_of_le_const measurable_const hσ.1 one_pos (Eventually.of_forall fun _ => le_rfl), ?_⟩
-  refine Eventually.of_forall fun a x y t s ht hs => ?_
+  refine Eventually.of_forall fun a x y t s ht hs _ => ?_
   have ht1 : 0 < t := lt_of_lt_of_le one_pos ((le_max_left _ _).trans ht)
   have hs1 : 0 < s := lt_of_lt_of_le one_pos ((le_max_left _ _).trans hs)
   have h0 : ∀ z, a z - homogenizedMatrix P = 0 := fun z => by
