@@ -7,25 +7,28 @@ import EllipticRegularity.Parabolic.WeakSliceProof
 import EllipticRegularity.Parabolic.LocalMax.RenormalizationPointwise
 import QuantitativeStochasticHomogenization.Ch08.Sec03.Equation826
 import QuantitativeStochasticHomogenization.Ch08.Sec03.CylinderOscillation
-import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
 
 /-!
-# Compactness of caloric functions: the uniform bounds and the slice increments
+# Compactness of caloric functions
 
 Filled gap: Step 2 of the proof of (3.46) (AKM 6127-6135, "Weak compactness in H¹ and Rellich's
 theorem"), transposed to parabolic cylinders for Theorem 8.12 (AKM 19806-19814), uses a
 compactness theorem of Rellich type for caloric functions which the library does not have
 (ruling of 10 Dec 08:37Z). Its proof is a discrete Fréchet–Kolmogorov argument (cell averages in
-space, slice values in time) with the tools of `CompactnessTools.lean`. This file holds its two
-inputs from the equation:
+space, slice values in time) with the tools of `CompactnessTools.lean`. The file holds:
 
-* `caloricCompact_uniform_bounds`, (a): Lemma 8.1 on `Q_R` bounds every slice
-  `∫_{□} v(s)²`, `s ∈ (-R²/4, 0]`, and `∫_{□ × (-R²/4, 0]} |∇v|²` by `C R⁻² ∫_{Q_R} v²`, on the cube
-  `□ = □_{R/(2d)}(0) ⊆ B_{R/2}`;
-* `caloricCompact_slicePairing_sq_le`, (b): the weak slice identity and the Cauchy–Schwarz
-  inequality bound the increment in time of the pairing `∫ v(t) ζ` of a caloric function with a
-  `C¹` bump `ζ` supported in `K`:
-  `(∫ v(t)ζ - ∫ v(s)ζ)² ≤ Λ² (t - s) ∫_K |∇ζ|² ∫_{K × (s,t]} |∇v|²`.
+* the inputs from the equation:
+  - `caloricCompact_uniform_bounds`, (a): Lemma 8.1 on `Q_R` bounds every slice
+    `∫_{□} v(s)²`, `s ∈ (-R²/4, 0]`, and `∫_{□ × (-R²/4, 0]} |∇v|²` by `C R⁻² ∫_{Q_R} v²`, on the
+    cube `□ = □_{R/(2d)}(0) ⊆ B_{R/2}`;
+  - `caloricCompact_slicePairing_sq_le`, (b): the weak slice identity and the Cauchy–Schwarz
+    inequality bound the increment in time of the pairing `∫ v(t) ζ` with a `C¹` bump `ζ`
+    supported in `K`: `(∫ v(t)ζ - ∫ v(s)ζ)² ≤ Λ² (t - s) ∫_K |∇ζ|² ∫_{K × (s,t]} |∇v|²`;
+* the three error terms on a cell (cell Poincaré inequality, bump error, time increment):
+  `caloricCompact_cell_poincare`, `caloricCompact_cell_three_terms`, `caloricCompact_cell_bound`,
+  summed in `caloricCompact_slice_sum` and integrated in time in `caloricCompact_error`;
+* the approximation by finitely many block indicators, `caloricCompact_approx`;
+* the compactness theorem `caloricCompact_exists_subseq_cauchy`.
 
 The compactness theorem lives on `Q_{R/(4d)} ⊆ □ × (-R²/4, 0]`, not on `Q_{R/2}` as in the print;
 this is a change of constant only, immaterial after the diagonal argument over `r_j → ∞` of
@@ -42,8 +45,17 @@ variable {d : ℕ}
 
 /-! ## Two elementary facts -/
 
+private theorem isOpen_ball_compact (x : Vec d) (r : ℝ) : IsOpen (ball x r) := by
+  have hc : Continuous fun y : Vec d => euclideanNorm (y - x) := by
+    unfold euclideanNorm euclideanSq dot
+    fun_prop
+  exact isOpen_lt hc continuous_const
+
+private theorem measurableSet_ball_compact (x : Vec d) (r : ℝ) : MeasurableSet (ball x r) :=
+  (isOpen_ball_compact x r).measurableSet
+
 /-- The Cauchy–Schwarz inequality for integrals, on a general measure space. -/
-private theorem sq_integral_mul_le_q32n9c {X : Type*} [MeasurableSpace X] {ν : Measure X}
+private theorem sq_integral_mul_le_integral_sq {X : Type*} [MeasurableSpace X] {ν : Measure X}
     {f h : X → ℝ} (hf : MemLp f 2 ν) (hh : MemLp h 2 ν) :
     (∫ x, f x * h x ∂ν) ^ 2 ≤ (∫ x, f x ^ 2 ∂ν) * ∫ x, h x ^ 2 ∂ν := by
   have hff : Integrable (fun x => f x ^ 2) ν := hf.integrable_sq
@@ -69,7 +81,7 @@ private theorem sq_integral_mul_le_q32n9c {X : Type*} [MeasurableSpace X] {ν : 
   nlinarith
 
 /-- A point whose coordinates are at most `R/(4d)` in absolute value lies in `B_{R/2}`. -/
-private theorem mem_ball_of_abs_le_q32n9c (hd : 0 < d) {R : ℝ} (hR : 0 < R) {x : Vec d}
+private theorem mem_ball_half_of_abs_coord_le (hd : 0 < d) {R : ℝ} (hR : 0 < R) {x : Vec d}
     (hxi : ∀ i, |x i| ≤ R / (2 * d) / 2) : x ∈ ball 0 (R / 2) := by
   have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
   show euclideanNorm (x - 0) < R / 2
@@ -85,7 +97,7 @@ private theorem mem_ball_of_abs_le_q32n9c (hd : 0 < d) {R : ℝ} (hR : 0 < R) {x
 /-- The cube `□_{R/(2d)}(0)` lies in the ball `B_{R/2}`. -/
 theorem cube_subset_ball_caloricCompact (hd : 0 < d) {R : ℝ} (hR : 0 < R) :
     cube (0 : Vec d) (R / (2 * d)) ⊆ ball 0 (R / 2) := fun x hx =>
-  mem_ball_of_abs_le_q32n9c hd hR fun i => by
+  mem_ball_half_of_abs_coord_le hd hR fun i => by
     have h : |x i - (0 : Vec d) i| < R / (2 * d) / 2 := hx i
     simp only [Pi.zero_apply, sub_zero] at h
     exact h.le
@@ -99,7 +111,7 @@ theorem memLp_slice_cube_caloricCompact (hd : 0 < d) {R : ℝ} (hR : 0 < R) {I :
   have hKc : IsCompact K := isCompact_univ_pi fun _ => isCompact_Icc
   have hKU : K ⊆ ball 0 R := fun x hx => by
     have h : euclideanNorm (x - 0) < R / 2 :=
-      mem_ball_of_abs_le_q32n9c hd hR fun i => abs_le.2 (mem_univ_pi.1 hx i)
+      mem_ball_half_of_abs_coord_le hd hR fun i => abs_le.2 (mem_univ_pi.1 hx i)
     show euclideanNorm (x - 0) < R
     linarith
   have hcK : cube (0 : Vec d) (R / (2 * d)) ⊆ K := fun x hx => mem_univ_pi.2 fun i => by
@@ -136,7 +148,7 @@ theorem caloricCompact_uniform_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     unfold parabolicCylinderAt parabolicCylinder
     rw [show 2 * (R / 2) = R by ring, zero_sub]
   have hsub := cube_subset_ball_caloricCompact hd hR
-  have hcube : MeasurableSet (cube (0 : Vec d) (R / (2 * d))) := measurableSet_cube_q32n9c _ _
+  have hcube : MeasurableSet (cube (0 : Vec d) (R / (2 * d))) := measurableSet_cube_center _ _
   have hconst : C₀ * ((R / 2) ^ 2)⁻¹ = 4 * C₀ * (R ^ 2)⁻¹ := by
     field_simp
     ring
@@ -260,7 +272,7 @@ theorem caloricCompact_slicePairing_sq_le {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coeff
   have hbound := norm_integral_le_of_norm_le ((hm₁.integrable_mul hm₂).const_mul Λ)
     (ae_of_all _ hpt)
   rw [integral_const_mul, Real.norm_eq_abs] at hbound
-  have hcs := sq_integral_mul_le_q32n9c hm₁ hm₂
+  have hcs := sq_integral_mul_le_integral_sq hm₁ hm₂
   have hI₁ : ∫ z, g₁ z ^ 2 ∂μ = ∫ z in K ×ˢ Ioc s t, euclideanSq (u.grad z) :=
     integral_congr_ae (ae_of_all _ fun z => hsqrt (u.grad z))
   have hI₂ : ∫ z, g₂ z ^ 2 ∂μ = (t - s) * ∫ x in K, euclideanSq (PDE.spaceGradC1 ζ x) := by
@@ -282,18 +294,18 @@ theorem caloricCompact_slicePairing_sq_le {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coeff
 
 /-! ## The three error terms -/
 
-private theorem volume_real_cube_q32n9c (z : Vec d) {h : ℝ} (hh : 0 < h) :
+private theorem volume_real_cube_eq_pow (z : Vec d) {h : ℝ} (hh : 0 < h) :
     volume.real (cube z h) = h ^ d := by
   rw [measureReal_def, cube_eq_pi_Ioo, Real.volume_pi_Ioo, ENNReal.toReal_prod]
   have e : ∀ i : Fin d, (ENNReal.ofReal (z i + h / 2 - (z i - h / 2))).toReal = h := fun i => by
     rw [show z i + h / 2 - (z i - h / 2) = h by ring, ENNReal.toReal_ofReal hh.le]
   simp only [e, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
-private theorem volume_cube_ne_top_q32n9c (z : Vec d) (h : ℝ) : volume (cube z h) ≠ ⊤ := by
+private theorem volume_cube_ne_top_center (z : Vec d) (h : ℝ) : volume (cube z h) ≠ ⊤ := by
   rw [cube_eq_pi_Ioo, Real.volume_pi_Ioo]
   exact ENNReal.prod_ne_top fun i _ => ENNReal.ofReal_ne_top
 
-private theorem eLpNorm_two_eq_sqrt_integral_q32n9c {X : Type*} [MeasurableSpace X]
+private theorem eLpNorm_two_eq_sqrt_integral_sq {X : Type*} [MeasurableSpace X]
     {ν : Measure X} {g : X → ℝ} (hg : MemLp g 2 ν) :
     eLpNorm g 2 ν = ENNReal.ofReal (Real.sqrt (∫ x, g x ^ 2 ∂ν)) := by
   rw [hg.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
@@ -510,10 +522,10 @@ theorem caloricCompact_cell_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientFi
       exact mul_nonneg (mul_nonneg (mul_nonneg (sq_nonneg Λ) hτ0) hG0) hW
     have hUK : ∀ s, ∫ x in ball (0 : Vec d) R, v.toFun (x, s) * ψ x =
         ∫ x in K, v.toFun (x, s) * ψ x := fun s =>
-      setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (measurableSet_ball 0 R)
+      setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (measurableSet_ball_compact 0 R)
         (hKc.trans hcubeU) fun x hx => by rw [hψ0 x hx.2, mul_zero]
-    have hb := caloricCompact_slicePairing_sq_le hΛ a (isOpen_ball 0 R) ordConnected_Ioc v hv hK
-      (hKc.trans hcubeU) hψ hψc hψK (hTI ht) (hTI hts) hlt
+    have hb := caloricCompact_slicePairing_sq_le hΛ a (isOpen_ball_compact 0 R) ordConnected_Ioc v
+      hv hK (hKc.trans hcubeU) hψ hψc hψK (hTI ht) (hTI hts) hlt
     rw [hUK, hUK] at hb
     have hGK : ∫ x in K, euclideanSq (PDE.spaceGradC1 ψ x) ≤
         ∫ x, euclideanSq (PDE.spaceGradC1 ψ x) :=
@@ -592,7 +604,7 @@ theorem caloricCompact_error {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d
   have hTm : MeasurableSet (Ioc (-T0) (0 : ℝ)) := measurableSet_Ioc
   have hfinD : volume (cube (0 : Vec d) L ×ˢ Ioc (-T0) (0 : ℝ)) ≠ ⊤ := by
     rw [Measure.volume_eq_prod, Measure.prod_prod]
-    exact ENNReal.mul_ne_top (volume_cube_ne_top_q32n9c _ _) measure_Ioc_lt_top.ne
+    exact ENNReal.mul_ne_top (volume_cube_ne_top_center _ _) measure_Ioc_lt_top.ne
   have : IsFiniteMeasure (volume.restrict (cube (0 : Vec d) L ×ˢ Ioc (-T0) (0 : ℝ))) :=
     isFiniteMeasure_restrict.mpr hfinD
   obtain ⟨hcover, hJdisj, htmT⟩ := compactTimePiece_facts hτ hPτ
@@ -652,7 +664,7 @@ theorem caloricCompact_error {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d
     filter_upwards [hH1, ae_restrict_mem hTm] with t hH ht
     obtain ⟨l, hl⟩ := hcover t ht
     have : IsFiniteMeasure (volume.restrict (cube (0 : Vec d) L)) :=
-      isFiniteMeasure_restrict.mpr (volume_cube_ne_top_q32n9c _ _)
+      isFiniteMeasure_restrict.mpr (volume_cube_ne_top_center _ _)
     have hEs : ∀ i : (Fin d → Fin N) × Fin P, MemLp (fun x => compactBlock L N T0 τ i (x, t)) 2
         (volume.restrict (cube (0 : Vec d) L)) := fun i =>
       MemLp.of_bound ((measurable_one.indicator (hEm i)).comp
@@ -672,8 +684,8 @@ theorem caloricCompact_error {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d
       (fun k => ∫ x, euclideanSq (PDE.spaceGradC1 (compactCellBump L N ε k) x)) fun k =>
       caloricCompact_cell_bound hΛ a hW v hv hcubeU hTI hgradI hgrad
         (fun s hs => ⟨hmem s hs, hslice s hs⟩) (measurableSet_cubeGridCell L N k)
-        (cubeGridCell_subset hL hN k) (volume_real_cube_q32n9c _ hh) hV
-        (volume_cube_ne_top_q32n9c _ _) (trapBump_contDiff _ _ _)
+        (cubeGridCell_subset hL hN k) (volume_real_cube_eq_pow _ hh) hV
+        (volume_cube_ne_top_center _ _) (trapBump_contDiff _ _ _)
         (trapBump_hasCompactSupport _ hε h3ε) (tsupport_trapBump_subset _ hε h3ε)
         (trapBump_mem_Icc _ hε h3ε) ht ht' hl2 (by linarith) hτ.le
   have hF := integral_mono_of_nonneg
@@ -738,7 +750,7 @@ theorem caloricCompact_approx {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coef
     linarith
   have hfinD : volume (cube (0 : Vec d) L ×ˢ Ioc (-(R ^ 2 / 4)) (0 : ℝ)) ≠ ⊤ := by
     rw [Measure.volume_eq_prod, Measure.prod_prod]
-    exact ENNReal.mul_ne_top (volume_cube_ne_top_q32n9c _ _) measure_Ioc_lt_top.ne
+    exact ENNReal.mul_ne_top (volume_cube_ne_top_center _ _) measure_Ioc_lt_top.ne
   have : IsFiniteMeasure (volume.restrict (cube (0 : Vec d) L ×ˢ Ioc (-(R ^ 2 / 4)) (0 : ℝ))) :=
     isFiniteMeasure_restrict.mpr hfinD
   have hCP := cubePoincareConstant_nonneg d
@@ -827,7 +839,7 @@ theorem caloricCompact_approx {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coef
     show |compactCoeff (v n).toFun L N ε (R ^ 2 / 4) τ (eqv.symm j)| ≤ _
     generalize eqv.symm j = i
     have : IsFiniteMeasure (volume.restrict (cubeGridCell L N i.1)) :=
-      isFiniteMeasure_restrict.mpr (volume_cube_ne_top_q32n9c _ _)
+      isFiniteMeasure_restrict.mpr (volume_cube_ne_top_center _ _)
     have hsl := memLp_slice_cube_caloricCompact hd hR (v n) (hTI (htmT i.2))
     have hslK := hsl.mono_measure (Measure.restrict_mono (cubeGridCell_subset hL hN0 i.1) le_rfl)
     have hf2 : ∫ x in cubeGridCell L N i.1,
@@ -851,7 +863,7 @@ theorem caloricCompact_approx {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coef
               nlinarith [hb.1, hb.2]
         _ = V := by
             rw [setIntegral_const, smul_eq_mul, mul_one]
-            exact volume_real_cube_q32n9c _ hh
+            exact volume_real_cube_eq_pow _ hh
     have hcs := abs_setIntegral_mul_le hslK hψK
     show |((L / N) ^ d)⁻¹ * ∫ x in cubeGridCell L N i.1,
       (v n).toFun (x, -(R ^ 2 / 4) + ((i.2 : ℕ) : ℝ) * τ + τ) * compactCellBump L N ε i.1 x| ≤ _
@@ -873,7 +885,7 @@ theorem caloricCompact_approx {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coef
       ((v n).memL2.mono_measure (Measure.restrict_mono (prod_mono hcubeU hTI) le_rfl)).sub
         (memLp_finsetSum _ fun i _ => ((memLp_const (1 : ℝ)).indicator
           ((measurableSet_cubeGridCell L N _).prod measurableSet_Ioc)).const_mul _)
-    rw [eLpNorm_two_eq_sqrt_integral_q32n9c hmemg]
+    rw [eLpNorm_two_eq_sqrt_integral_sq hmemg]
     have herr := caloricCompact_error hΛ a hR hW hL hT0 (v n) (hv n) hcubeU hTI
       (fun s hs => memLp_slice_cube_caloricCompact hd hR (v n) (hTI hs)) (hslice n)
       (hgradI n) (hgrad n) hN0 hε h3ε hτ hPτ
@@ -971,7 +983,7 @@ theorem caloricCompact_exists_subseq_cauchy {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 
   have h1 : eLpNorm (fun z => (v (φ m)).toFun z - (v (φ l)).toFun z) 2 (volume.restrict Qs) ≤
       ENNReal.ofReal (Real.sqrt (volume.real Qs) * η) :=
     (eLpNorm_mono_measure _ (Measure.restrict_mono hQD le_rfl)).trans (hN₀ m hm l hl)
-  rw [eLpNorm_two_eq_sqrt_integral_q32n9c hdiffQ,
+  rw [eLpNorm_two_eq_sqrt_integral_sq hdiffQ,
     ENNReal.ofReal_le_ofReal_iff (by positivity)] at h1
   have hI0 : 0 ≤ ∫ z in Qs, ((v (φ m)).toFun z - (v (φ l)).toFun z) ^ 2 :=
     integral_nonneg fun _ => sq_nonneg _

@@ -96,13 +96,13 @@ def cubeGridCenter (L : ℝ) (N : ℕ) (k : Fin d → Fin N) : Vec d :=
 def cubeGridCell (L : ℝ) (N : ℕ) (k : Fin d → Fin N) : Set (Vec d) :=
   cube (cubeGridCenter L N k) (L / N)
 
-theorem measurableSet_cube_q32n9c (z : Vec d) (R : ℝ) : MeasurableSet (cube z R) := by
+theorem measurableSet_cube_center (z : Vec d) (R : ℝ) : MeasurableSet (cube z R) := by
   rw [cube_eq_pi_Ioo]
   exact MeasurableSet.univ_pi fun _ => measurableSet_Ioo
 
 theorem measurableSet_cubeGridCell (L : ℝ) (N : ℕ) (k : Fin d → Fin N) :
     MeasurableSet (cubeGridCell L N k) :=
-  measurableSet_cube_q32n9c _ _
+  measurableSet_cube_center _ _
 
 private theorem natCast_add_one_le_of_lt {m N : ℕ} (h : m < N) : (m : ℝ) + 1 ≤ N := by
   exact_mod_cast h
@@ -291,7 +291,7 @@ theorem integrable_euclideanSq_spaceGradC1 {ζ : Vec d → ℝ} (hζ : ContDiff 
 theorem tendsto_integral_sq_indicator_sub_trapBump (z : Vec d) {h : ℝ} (hh : 0 < h) :
     Tendsto (fun ε => ∫ x, ((cube z h).indicator 1 x - trapBump z h ε x) ^ 2) (𝓝[>] 0)
       (𝓝 0) := by
-  have hcube : MeasurableSet (cube z h) := measurableSet_cube_q32n9c z h
+  have hcube : MeasurableSet (cube z h) := measurableSet_cube_center z h
   have hfin : volume (cube z h) ≠ ⊤ := by
     rw [cube_eq_pi_Ioo, Real.volume_pi_Ioo]
     exact ENNReal.prod_ne_top fun _ _ => ENNReal.ofReal_ne_top
