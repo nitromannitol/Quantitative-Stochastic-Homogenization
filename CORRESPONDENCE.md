@@ -5027,7 +5027,8 @@ side is $O(L^{-2})$.
   `kernelCoeffB_eq_combFun`); the regularity fields of the two-scale class for `B_k` on `[t₀, t₁]`, `t₀ > 0`
   (`kernelCoeffB_regularity`), from the differentiability of `t ↦ m(t, y)` in Lemma 9.14 (AKM.txt 23129–23144);
   its time derivative `B′_k` (`hasDerivAt_kernelCoeffB`); joint measurability of `B_k`, `B′_k` at times clamped to
-  `[t₀, t₁]` (`clampTime`, `measurable_kernelCoeffB_clamp`). Library facts for the class of b20.
+  `[t₀, t₁]` (`clampTime`, `measurable_kernelCoeffB_clamp`); `B_k(t′) = B_k(t₀) + ∫_{t₀}^{t′} B′_k` from the bound
+  (9.63) on `∂ₜm` (`deriv_greenFirstMoment_le`, `kernelCoeffB_absCont`). Library facts for the class of b20.
 - Still to come: `K` in the two-scale class (time derivatives of `m`, `P̄` and the heat averages of `φ_{e_k}`), (9.84)
   for `K̃` and `K`, (9.85), the representative transfer, and Step 1 below the scale (draft `greenConvolution_below_statement`,
   card c95c).

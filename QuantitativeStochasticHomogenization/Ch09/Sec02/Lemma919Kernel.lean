@@ -29,7 +29,9 @@ Second part (step 3 of the setup, for `B_k`):
 * `kernelCoeffBTime`, `hasDerivAt_kernelCoeffB`: the time derivative `B′_k` at positive times;
 * `clampTime` (the time clamped to `[t₀, t₁]`) and `measurable_kernelCoeffB_clamp`: `B_k` and `B′_k`
   at clamped times are jointly measurable on `ℝ × ℝ^d` (the class and `isTwoScaleCoefficients_combo`
-  ask for global measurability; `P̄` itself is not continuous across `t = 0`).
+  ask for global measurability; `P̄` itself is not continuous across `t = 0`);
+* `intervalIntegrable_combFun`, `deriv_greenFirstMoment_le` (the bound (9.63) on `∂ₜm` on `[t₀, t₁]`) and
+  `kernelCoeffB_absCont`: `B_k(t′) = B_k(t₀) + ∫_{t₀}^{t′} B′_k`, the field `absCont` of the class.
 -/
 
 open MeasureTheory Set Filter
@@ -399,6 +401,82 @@ theorem measurable_kernelCoeffB_clamp (A : Mat d) {G : ℝ → Vec d → Vec d �
     rintro (l | l)
     · exact measurable_qCoeffTime_clamp G y t₀ t₁ l
     · exact measurable_qCoeff_clamp hm ht₀ h01 l
+
+/-! ## The time integral of `B′_k` -/
+
+/-- **A combination is interval integrable in time** on `[t₀, t′]`, `t₀ > 0`, if its coefficients
+are. -/
+theorem intervalIntegrable_combFun {c : ι → ℝ → ℝ} {H : ι → ℝ × Vec d → ℝ}
+    (hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (H l) (Ioi (0 : ℝ) ×ˢ univ)) {t₀ t' : ℝ} (ht₀ : 0 < t₀)
+    (h : t₀ ≤ t') (hc : ∀ l, IntervalIntegrable (c l) volume t₀ t') (y z : Vec d) :
+    IntervalIntegrable (fun r => combFun c H y r z) volume t₀ t' := by
+  have hH' : ∀ l, ContinuousOn (fun r => H l (r, z - y)) (uIcc t₀ t') := fun l =>
+    (hH l).continuousOn.comp (continuous_id.prodMk continuous_const).continuousOn fun r hr => by
+      rw [uIcc_of_le h] at hr
+      exact ⟨lt_of_lt_of_le ht₀ hr.1, mem_univ _⟩
+  have hs := IntervalIntegrable.sum Finset.univ (f := fun l r => c l r * H l (r, z - y))
+    fun l _ => (hc l).mul_continuousOn (hH' l)
+  convert hs using 1
+  funext r
+  simp only [combFun, Finset.sum_apply]
+
+/-- The time derivatives of the coefficients of `Q` are interval integrable on `[t₀, t′]`, given a
+bound on `∂ₜm` there (from (9.63)). -/
+theorem intervalIntegrable_qCoeffTime {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d} {t₀ t' M : ℝ}
+    (h : t₀ ≤ t')
+    (hmb : ∀ r ∈ Icc t₀ t', euclideanNorm (deriv (fun τ => greenFirstMoment G τ y) r) ≤ M)
+    (l : Option (Fin d)) : IntervalIntegrable (qCoeffTime G y l) volume t₀ t' := by
+  cases l with
+  | none => exact intervalIntegrable_const
+  | some j =>
+    have h1 : Measurable (deriv fun τ => greenFirstMoment G τ y) := measurable_deriv _
+    have hmeas : Measurable (qCoeffTime G y (some j)) := (measurable_pi_iff.1 h1 j).neg
+    rw [intervalIntegrable_iff_integrableOn_Icc_of_le h]
+    refine Measure.integrableOn_of_bounded (M := M) measure_Icc_lt_top.ne
+      hmeas.aestronglyMeasurable ?_
+    refine ae_restrict_of_forall_mem measurableSet_Icc fun r hr => ?_
+    rw [Real.norm_eq_abs]
+    exact (abs_neg _).le.trans ((abs_apply_le_euclideanNorm _ j).trans (hmb r hr))
+
+/-- The bound `t |∂ₜm(t, y)| ≤ C t^{1/2}` of (9.63) gives `|∂ₜm| ≤ |C| t₁^{1/2} / t₀` on `[t₀, t₁]`. -/
+theorem deriv_greenFirstMoment_le {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d} {C t₀ t₁ : ℝ}
+    (ht₀ : 0 < t₀)
+    (h914 : ∀ t, 0 < t →
+      t * euclideanNorm (deriv (fun τ => greenFirstMoment G τ y) t) ≤ C * t ^ (1 / 2 : ℝ)) :
+    ∀ r ∈ Icc t₀ t₁, euclideanNorm (deriv (fun τ => greenFirstMoment G τ y) r) ≤
+      |C| * t₁ ^ (1 / 2 : ℝ) / t₀ := by
+  intro r hr
+  have hr0 : 0 < r := lt_of_lt_of_le ht₀ hr.1
+  have hN := euclidNorm_nonneg (deriv (fun τ => greenFirstMoment G τ y) r)
+  have h1 : C * r ^ (1 / 2 : ℝ) ≤ |C| * t₁ ^ (1 / 2 : ℝ) :=
+    mul_le_mul (le_abs_self C) (Real.rpow_le_rpow hr0.le hr.2 (by norm_num))
+      (Real.rpow_nonneg hr0.le _) (abs_nonneg C)
+  have h2 := le_trans (mul_le_mul_of_nonneg_right hr.1 hN) ((h914 r hr0).trans h1)
+  rw [le_div_iff₀ ht₀]
+  linarith
+
+/-- **`B_k` is absolutely continuous in time on `[t₀, t₁]`**, `t₀ > 0`, with density `B′_k`
+(the field `absCont` of the two-scale class). -/
+theorem kernelCoeffB_absCont (A : Mat d) {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d}
+    (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)
+    {t₀ t₁ M : ℝ} (ht₀ : 0 < t₀)
+    (hmb : ∀ r ∈ Icc t₀ t₁, euclideanNorm (deriv (fun τ => greenFirstMoment G τ y) r) ≤ M)
+    (k : Fin d) (z : Vec d) {t' : ℝ} (ht' : t' ∈ Icc t₀ t₁) :
+    kernelCoeffB A G y k t' z =
+      kernelCoeffB A G y k t₀ z + ∫ r in t₀..t', kernelCoeffBTime A G y k r z := by
+  have hint : IntervalIntegrable (fun r => kernelCoeffBTime A G y k r z) volume t₀ t' := by
+    refine intervalIntegrable_combFun (contDiffOn_kernelCoeffBTime_fun A k) ht₀ ht'.1 ?_ y z
+    rintro (l | l)
+    · exact intervalIntegrable_qCoeffTime ht'.1
+        (fun r hr => hmb r ⟨hr.1, hr.2.trans ht'.2⟩) l
+    · exact (continuousOn_qCoeff hm ht₀ l).intervalIntegrable_of_Icc ht'.1
+  have hd : ∀ r ∈ uIcc t₀ t',
+      HasDerivAt (fun r => kernelCoeffB A G y k r z) (kernelCoeffBTime A G y k r z) r := by
+    intro r hr
+    rw [uIcc_of_le ht'.1] at hr
+    exact hasDerivAt_kernelCoeffB A hm k (lt_of_lt_of_le ht₀ hr.1) z
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hint]
+  ring
 
 end Lemma919
 
