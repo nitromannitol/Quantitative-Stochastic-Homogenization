@@ -22,7 +22,8 @@ for every `e ∈ ∂B₁` and `r ≥ X_s`,
 
 The proof is the printed one.
 * (3.95): the De Giorgi–Nash estimate (3.2) (`exists_ball_holder`, on a ball, `d ≥ 2`) for
-  `w = ℓ_e + φ_e - (φ_e)_{B_{4r}}`, which solves `-∇·(a∇w) = 0` (`ae_exists_harmonicA1_correctedAffine`),
+  `w = ℓ_e + φ_e - (φ_e)_{B_{4r}}`, which solves `-∇·(a∇w) = 0`
+  (`ae_exists_harmonicA1_correctedAffine`),
   on `B_{4r}`, with `‖w‖_{L̲²(B_{4r})} ≤ 4r + ‖φ_e - (φ_e)_{B_{4r}}‖_{L̲²(B_{4r})} ≤ Cr` by the
   triangle inequality and (3.85) (`lemma_3_17_oscillation_gradient`). Subtracting `ℓ_e` gives a
   representative `V` of `φ_e - (φ_e)_{B_{4r}}` on `B_{2r}` with

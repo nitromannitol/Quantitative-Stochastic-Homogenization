@@ -385,6 +385,7 @@ Lean: `QSH.fluctuationEstimatesFor_locFieldEstimate`
   `QSH.iIndepFun_of_localSigma`. Each side of `□_{r₀}(z)` is moved in by `2ρ + 2` (`trimWidth`,
   as ruled: ruling R3, item 2) instead of the printed `□_{r₀ − ρ}(z)`, so that the
   `ρ`-neighbourhoods of distinct trimmed cubes are separated; only the exponents change.
+- Status: printed route ((5.72) reworked by qa-0r13, re-audit qa-178 PASS; the ×9 scaling is a fill).
 
 ## Section 5.4: Lemma 5.29
 
@@ -1431,6 +1432,7 @@ Proofs so far:
 - Lean: `QSH.stationaryScale X₀ a x = 2 + inf_{y ∈ ℤ^d}(2|y − x| + X₀(T_y a))` is the stationary extension `X̃_s`. `QSH.abs_stationaryScale_sub_le` is (3.84); `QSH.osBound_stationaryScale` is (3.77) for `X̃_s(x)` via `X̃_s(x) ≤ 2 + 2√d + X_s(T_{⌊x⌉} a)`; `QSH.measurable_stationaryScale` gives joint measurability; `QSH.exists_centre_stationaryScale` is "find y" (with slack 1). `QSH.scalarRms_ball_le_of_nearby_centre` (for (i)_k and (ii)_k) and `QSH.scalarRms_iii_two_ball` (for (iii)_k) compare `B_r(x) ⊆ B_{2r}(y)` and `B_r(y) ⊆ B_{2r}(x)` with the factor `2^d`. `QSH.ae_{i,ii,iii}_at_stationaryScale` pass from the origin to every centre (one null set for all `x`, by `ℤ^d`-stationarity). `QSH.theorem_3_8_origin_scale` is the single scale `X_s` of (i)_k–(iii)_k at the origin. `QSH.theorem_3_8_{i,ii,iii}_one_at`, `QSH.theorem_3_8_{i,ii,iii}_at` and `QSH.theorem_3_8_at` hold with the scale `X̃_s`; their statements carry joint measurability, `≥ 1` and `O_s(C)` at every `x`. The constants are chosen before the law.
 - ROUTE DEVIATION (erratum E-3.13-lattice): the infimum is over `y ∈ ℤ^d`, not `y ∈ ℝ^d` (measurability of `X̃_s`; attainment of "find y"). Everything else is as printed.
 - Difference (fill): for (iii)_k the book treats `r ∈ [X̃_s(x), R/4]`; for `R/4 < r ≤ R` the estimate follows from the triangle inequality and the doubling estimate `QSH.scalarRms_growth_of_close_of_deg`. The (3.84) property is proved about `stationaryScale`; the public statements do not export it (they are the approved batch qa-146 statements).
+- Status: route deviation, approved erratum E-3.13-lattice (DEVIATIONS.md); route audit qa-236 PASS.
 
 ## Section 4.1: the inclusions (4.25) (`Ch04/Sec01/MinimalScaleInclusions.lean`)
 
@@ -4349,6 +4351,14 @@ side is $O(L^{-2})$.
   `Y ≤ O_{2+ε}(D)`. `β, C, ε, D` depend on `(d, Λ)` only; the prefactor `A` of (i)₁ depends on `s`, as in `theorem_3_8_i_one`.
 - As in the earlier forms, `X_s` is chosen after the corrector package `S : HomogenizationData P` (the correctors are those of
   `S.linearize`, `φ_e = Σᵢ eᵢ φ_{eᵢ}`); the (i)₁ and (3.13) clauses do not involve `S`, and corrector gradients are a.s. unique.
+
+- **Remark 3.19, (3.94)** (`remark_3_19`, module `Ch03/Sec04/Remark319.lean`): for `d ≥ 2`, `Λ > 1`, there are
+  `β(d, Λ) > 0`, `C(d, Λ)` such that for every `s ∈ (0, d)` one scale `X_s ≥ 1`, `X_s ≤ O_s(C_s)`, carries both the `L²`
+  bound of (3.85) and `‖φ_e − (φ_e)_{B_r}‖_{L^∞(B_r)} ≤ C r^{1−β(d−s)}` for `|e| = 1`, `r ≥ X_s`, almost surely
+  (essential supremum; Euclidean balls). `β, C` are chosen before `s`, which is stronger than the printed `β(s, d, Λ)`.
+  Route: the printed one: (3.95) by the De Giorgi–Nash estimate (3.2) (`exists_ball_holder`) for `w = ℓ_e + φ_e − (φ_e)_{B_{4r}}`,
+  the triangle inequality and (3.85), then the interpolation (3.96) of Exercise 3.20, proved pointwise (a stated fill).
+  Status: proved (statement approved qa-294, 2026-12-09T22:12Z; route audit qa-313 PASS).
 
 ## Section 3.4: Lemma 3.22 (`Ch03/Sec04/Lemma322.lean`)
 
