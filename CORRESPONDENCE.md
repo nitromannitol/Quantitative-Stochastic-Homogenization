@@ -3011,6 +3011,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Fubini (`lintegral_lintegral_gradY_gauss_lt_top`, from (9.9)). Localization error (`Ch09/Sec01/Lemma910Step2Local.lean`):
   `abs_flux_sub_localized_le`, `|W(z) − W_r(z)| ⩽ 2ΛC_w e^{-β|x−z|²/(8s)} K τ^{-1/2} e^{-r²/(2C′τ)}` from (9.14)
   (`lintegral_gradY_sub_localized_mul_exp_le`), and `abs_mul_sub_mul_localized_le` (`|uW − u′W_r|` from (9.23)).
+  Gaussian form `exists_abs_localizedFlux_sub_le`: `|u(τ,z)W(z) − u′(r,τ,z)W_r(z)| ⩽ Kτ^{-1}e^{-r²/(cτ)}s^{-1/2}
+  ((τ+s)^{-d/2}e^{-|z−x|²/(8Λ(τ+s))} + s^{-d/2}e^{-β|x−z|²/(8s)})` from (9.23) (two-conjunct Lemma 9.4, erratum L94-grad),
+  `|u| ⩽ C/√τ`, the quenched bound and (9.14).
   Open: locality of the cube integrals of `h_r` (waits for the locality of `coefficientVersion`), the centring, the
   sum (9.47) with Lemma A.12, `lemma_9_10_of`.
 

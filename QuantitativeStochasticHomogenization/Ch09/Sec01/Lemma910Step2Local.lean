@@ -352,4 +352,182 @@ theorem abs_mul_sub_mul_localized_le {u u' W Wr e₁ M w₀ e₂ : ℝ} (h₁ : 
   exact add_le_add (mul_le_mul h₁ hW (abs_nonneg _) ((abs_nonneg _).trans h₁))
     (mul_le_mul hu' h₂ (abs_nonneg _) ((abs_nonneg _).trans hu'))
 
+/-- `C τ′ e^{-v/(Ct)} ≤ max C 1 · τ′ e^{-v/(max C 1 · t)}` (real form of `ofReal_mul_exp_le_max_one`). -/
+theorem mul_exp_le_max_one_l910 {C τ v t : ℝ} (hτ : 0 ≤ τ) (hv : 0 ≤ v) (ht : 0 < t) :
+    C * τ * Real.exp (-v / (C * t)) ≤ max C 1 * τ * Real.exp (-v / (max C 1 * t)) :=
+  (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (mul_nonneg
+    (zero_le_one.trans (le_max_right _ _)) hτ) (Real.exp_pos _).le)).1
+    (ofReal_mul_exp_le_max_one hτ hv ht)
+
+/-- `e^{-r²/(c₁t)} ≤ e^{-r²/(c₂t)}` for `0 < c₁ ≤ c₂`, `t > 0`. -/
+theorem exp_neg_sq_div_le_l910 (r : ℝ) {c₁ c₂ t : ℝ} (hc₁ : 0 < c₁) (h : c₁ ≤ c₂) (ht : 0 < t) :
+    Real.exp (-(r ^ 2) / (c₁ * t)) ≤ Real.exp (-(r ^ 2) / (c₂ * t)) := by
+  refine Real.exp_le_exp.2 ?_
+  rw [neg_div, neg_div, neg_le_neg_iff]
+  exact div_le_div_of_nonneg_left (sq_nonneg r) (by positivity)
+    (mul_le_mul_of_nonneg_right h ht.le)
+
+/-- **The localization error of `h(z) = u(t/2, z)W(z)`, Gaussian form** (Step 2, erratum L910-S2):
+there are `K, c, β > 0` (depending on `d, Λ, C₀`) such that, for the Section 9.1 data, every `Pr` with the
+conclusions of Lemma 9.3 (constant `C₀`, radius `r ≥ 2`), every `A` with the bounds of `ā`, `0 < τ ≤ min(r², s)`,
+`|u(τ, z)W(z) − u′(r, τ, z)W_r(z)| ≤ K τ^{-1} e^{-r²/(cτ)} s^{-1/2}
+  ((τ + s)^{-d/2} e^{-|z−x|²/(8Λ(τ+s))} + s^{-d/2} e^{-β|x−z|²/(8s)})`.
+From (9.23) (Lemma 9.4, second conjunct), `|u| ≤ C/√τ` (`exists_abs_semigroupSolution_le`), the quenched
+bound for `|W|` and `abs_flux_sub_localized_le` for `|W − W_r|`, with `abs_mul_sub_mul_localized_le`. -/
+theorem exists_abs_localizedFlux_sub_le (hE1 : propositionE1_statement d Λ) (hd : 2 ≤ d)
+    (hΛ : 1 ≤ Λ) (hq : quenchedGreenGradient_9_10_statement) (h94 : lemma_9_4_statement)
+    (C₀ : ℝ) :
+    ∃ K c β : ℝ, 0 ≤ K ∧ 0 < c ∧ 0 < β ∧
+      ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
+        (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+        (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+        (Du : CoefficientField d Λ → ℝ → Vec d → Vec d),
+        IsSemigroupDecayData P g G DxG DyG → IsSolutionGradient (semigroupSolution g DyG) Du →
+        ∀ r : ℝ, 2 ≤ r → ∀ (Pr : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+          (DPr : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
+          IsLocalizedGreenFunction C₀ r G DyG Pr DPr →
+          ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+          ∀ τ s : ℝ, τ ∈ Ioc (0 : ℝ) (r ^ 2) → τ ≤ s →
+          ∀ (a : CoefficientField d Λ) (x z : Vec d),
+            |semigroupSolution g DyG a τ z * (∫ y, dot ((A - a y).mulVec (DxG a τ y z))
+                (gradient (homogenizedHeatKernel A s) (x - y))) -
+              semigroupSolution g DPr a τ z * ∫ y, dot ((A - a y).mulVec (DPr a τ z y))
+                (gradient (homogenizedHeatKernel A s) (x - y))| ≤
+            K / τ * Real.exp (-(r ^ 2) / (c * τ)) * s ^ (-(1 / 2 : ℝ)) *
+              ((τ + s) ^ (-(d : ℝ) / 2) *
+                  Real.exp (-((2 * Λ)⁻¹ * euclideanSq (z - x)) / (4 * (τ + s))) +
+                s ^ (-(d : ℝ) / 2) * Real.exp (-β * euclideanSq (x - z) / (8 * s))) := by
+  have hΛ0 : 0 < Λ := by linarith
+  have hα : (2 * Λ)⁻¹ ∈ Ioo (0 : ℝ) Λ⁻¹ := ⟨by positivity, inv_strictAnti₀ hΛ0 (by linarith)⟩
+  obtain ⟨Cq, hCq, hqb⟩ := hq d hd Λ hΛ _ hα
+  obtain ⟨Cg, hCg, hgb⟩ := exists_gradient_homogenizedHeatKernel_le_uniform (d := d) hα
+  obtain ⟨Mu, hMu, hub⟩ := exists_abs_semigroupSolution_le hE1 hΛ
+  obtain ⟨C₄, h4⟩ := h94 d hd Λ hΛ C₀
+  obtain ⟨C', hC'def⟩ : ∃ C' : ℝ, C' = max C₀ 1 := ⟨_, rfl⟩
+  have hC' : 0 < C' := by rw [hC'def]; exact lt_of_lt_of_le one_pos (le_max_right _ _)
+  obtain ⟨c4, hc4def⟩ : ∃ c4 : ℝ, c4 = max C₄ 1 := ⟨_, rfl⟩
+  have hc4 : 0 < c4 := by rw [hc4def]; exact lt_of_lt_of_le one_pos (le_max_right _ _)
+  obtain ⟨β, hβdef⟩ : ∃ β : ℝ, β = min (2 * Λ)⁻¹ (1 / C') := ⟨_, rfl⟩
+  have hβ : 0 < β := by rw [hβdef]; exact lt_min (by positivity) (by positivity)
+  have hβα : β ≤ (2 * Λ)⁻¹ := by rw [hβdef]; exact min_le_left _ _
+  have hβC : β * C' ≤ 1 := by
+    have h := mul_le_mul_of_nonneg_right (by rw [hβdef]; exact min_le_right _ _ : β ≤ 1 / C') hC'.le
+    rwa [one_div_mul_cancel hC'.ne'] at h
+  obtain ⟨K₁, hK₁def⟩ : ∃ K₁ : ℝ,
+      K₁ = Real.exp (β / 2) * C' * (Real.pi * (2 * C')) ^ ((d : ℝ) / 2) := ⟨_, rfl⟩
+  have hK₁ : 0 ≤ K₁ := by rw [hK₁def]; positivity
+  obtain ⟨c, hcdef⟩ : ∃ c : ℝ, c = max c4 (2 * C') := ⟨_, rfl⟩
+  have hc : 0 < c := by rw [hcdef]; exact lt_of_lt_of_le hc4 (le_max_left _ _)
+  set X1 : ℝ := Cq * c4 with hX1
+  set X2 : ℝ := (Mu + c4) * (2 * Λ * Cg * K₁) with hX2
+  have hX10 : 0 ≤ X1 := by positivity
+  have hX20 : 0 ≤ X2 := by positivity
+  refine ⟨X1 + X2, c, β, by positivity, hc, hβ, ?_⟩
+  intro P g G DxG DyG Du hD hDu r hr Pr DPr hL A hAs hAb τ s hτ hτs a x z
+  have hτ0 := hτ.1
+  have hs : 0 < s := hτ0.trans_le hτs
+  have hst : 0 < Real.sqrt τ := Real.sqrt_pos.2 hτ0
+  set p : ℝ := 1 / Real.sqrt τ with hpdef
+  have hp0 : 0 ≤ p := by positivity
+  have hτh : τ ^ (-(1 / 2 : ℝ)) = p := by
+    rw [Real.rpow_neg hτ0.le, ← Real.sqrt_eq_rpow, hpdef, one_div]
+  have hpp : p * p = 1 / τ := by
+    rw [hpdef, div_mul_div_comm, one_mul, Real.mul_self_sqrt hτ0.le]
+  set Ec : ℝ := Real.exp (-(r ^ 2) / (c * τ)) with hEc
+  have hEc0 : 0 ≤ Ec := (Real.exp_pos _).le
+  set sh : ℝ := s ^ (-(1 / 2 : ℝ)) with hsh
+  have hsh0 : 0 ≤ sh := by positivity
+  set T1 : ℝ := (τ + s) ^ (-(d : ℝ) / 2) *
+    Real.exp (-((2 * Λ)⁻¹ * euclideanSq (z - x)) / (4 * (τ + s))) with hT1
+  have hT10 : 0 ≤ T1 := by positivity
+  set S2 : ℝ := s ^ (-(d : ℝ) / 2) * Real.exp (-β * euclideanSq (x - z) / (8 * s)) with hS2
+  have hS20 : 0 ≤ S2 := by positivity
+  -- (9.23)
+  set E4 : ℝ := Real.exp (-(r ^ 2) / (c4 * τ)) with hE4
+  have hu1 : |semigroupSolution g DyG a τ z - semigroupSolution g DPr a τ z| ≤ c4 * p * E4 := by
+    have h := (h4 P g G DxG DyG Du hD hDu r hr Pr DPr hL τ hτ).2 a z
+    have h' := h.trans (mul_exp_le_max_one_l910 (C := C₄) (Real.rpow_nonneg hτ0.le _)
+      (sq_nonneg r) hτ0)
+    rw [← hc4def, hτh] at h'
+    exact h'
+  have hE4c : E4 ≤ Ec := exp_neg_sq_div_le_l910 r hc4 (by rw [hcdef]; exact le_max_left _ _) hτ0
+  have hE41 : E4 ≤ 1 := Real.exp_le_one_iff.2 (by
+    rw [neg_div]; exact neg_nonpos.2 (div_nonneg (sq_nonneg r) (by positivity)))
+  -- `|u| ≤ M`
+  have hu0 : |semigroupSolution g DyG a τ z| ≤ Mu * p := by
+    rw [hpdef, ← div_eq_mul_one_div]
+    exact hub P g G DxG DyG hD a τ hτ0 z
+  -- the quenched bound for `|W|`
+  have hAb' : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (A.mulVec ξ) ∧
+      dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ := hAb
+  have hq' := hqb a A hAs hAb' (G a) (DxG a) (DyG a) (hD.green a) (hD.sliceGradX a) τ s hτ0 hτs x z
+  have hW : |∫ y, dot ((A - a y).mulVec (DxG a τ y z))
+      (gradient (homogenizedHeatKernel A s) (x - y))| ≤ Cq * p * sh * T1 := by
+    have h1 := norm_integral_le_lintegral_norm (μ := volume)
+      (fun y => dot ((A - a y).mulVec (DxG a τ y z)) (gradient (homogenizedHeatKernel A s) (x - y)))
+    simp only [Real.norm_eq_abs] at h1
+    refine h1.trans (ENNReal.toReal_le_of_le_ofReal (by positivity) (hq'.trans (le_of_eq ?_)))
+    congr 1
+    rw [hτh]
+    simp only [hsh, hT1]
+    ring
+  -- `|W − W_r|`
+  have hwm : Measurable (gradient (homogenizedHeatKernel A s)) :=
+    (measurable_gradient_homogenizedHeatKernel_comp (τ := fun _ => s) continuous_const
+      (fun _ => hs) A).comp ((measurable_const (a := (0 : ℝ))).prodMk measurable_id)
+  have hw : ∀ w : Vec d, euclideanNorm (gradient (homogenizedHeatKernel A s) w) ≤
+      (Cg * sh * s ^ (-(d : ℝ) / 2)) * Real.exp (-β * euclideanSq w / (4 * s)) := by
+    intro w
+    refine (hgb A hAs hAb s hs w).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_)
+      (by positivity))
+    have hq0 := euclideanSq_nonneg_l910 w
+    have : β * euclideanSq w ≤ (2 * Λ)⁻¹ * euclideanSq w := mul_le_mul_of_nonneg_right hβα hq0
+    exact div_le_div_of_nonneg_right (by rw [neg_mul, neg_mul]; linarith) (by positivity)
+  have hAb0 : ∀ ξ : Vec d, 0 ≤ dot ξ (A.mulVec ξ) ∧ dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ :=
+    fun ξ => ⟨(euclideanSq_nonneg_l910 ξ).trans (hAb ξ).1, (hAb ξ).2⟩
+  have hfin := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hq'
+  have hWW := abs_flux_sub_localized_le hD hL hΛ0.le a hτ z hβ.le (by rw [← hC'def]; exact hβC) A hAs hAb0 hτs
+    hw hwm x hfin
+  rw [← hC'def] at hWW
+  have hE2c : Real.exp (-(r ^ 2) / (2 * C' * τ)) ≤ Ec :=
+    exp_neg_sq_div_le_l910 r (by positivity) (by rw [hcdef]; exact le_max_right _ _) hτ0
+  have hcomb := abs_mul_sub_mul_localized_le hu1 hu0 hW hWW
+  -- the bookkeeping
+  have hMe : Mu * p + c4 * p * E4 ≤ (Mu + c4) * p := by
+    have : c4 * p * E4 ≤ c4 * p := mul_le_of_le_one_right (by positivity) hE41
+    linarith
+  have hexx : Real.exp (-β * euclideanSq (x - z) / (8 * s)) ≥ 0 := (Real.exp_pos _).le
+  have h1 : c4 * p * E4 * (Cq * p * sh * T1) ≤ X1 * (p * p) * Ec * sh * T1 := by
+    have e : c4 * p * E4 * (Cq * p * sh * T1) = X1 * (p * p) * E4 * sh * T1 := by
+      rw [hX1]; ring
+    rw [e]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hE4c (by positivity)) hsh0) hT10
+  have h2 : (Mu * p + c4 * p * E4) * (2 * Λ * (Cg * sh * s ^ (-(d : ℝ) / 2)) *
+      Real.exp (-β * euclideanSq (x - z) / (8 * s)) *
+      (Real.exp (β / 2) * C' * (Real.pi * (2 * C')) ^ ((d : ℝ) / 2) / Real.sqrt τ *
+        Real.exp (-(r ^ 2) / (2 * C' * τ)))) ≤ X2 * (p * p) * Ec * sh * S2 := by
+    have e : 2 * Λ * (Cg * sh * s ^ (-(d : ℝ) / 2)) *
+        Real.exp (-β * euclideanSq (x - z) / (8 * s)) *
+        (Real.exp (β / 2) * C' * (Real.pi * (2 * C')) ^ ((d : ℝ) / 2) / Real.sqrt τ *
+          Real.exp (-(r ^ 2) / (2 * C' * τ))) =
+        (2 * Λ * Cg * K₁) * p * Real.exp (-(r ^ 2) / (2 * C' * τ)) * sh * S2 := by
+      rw [hK₁def, hS2, hpdef]; ring
+    rw [e]
+    calc (Mu * p + c4 * p * E4) * ((2 * Λ * Cg * K₁) * p * Real.exp (-(r ^ 2) / (2 * C' * τ)) *
+          sh * S2)
+        ≤ ((Mu + c4) * p) * ((2 * Λ * Cg * K₁) * p * Ec * sh * S2) := by
+          refine mul_le_mul hMe (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hE2c (by positivity)) hsh0) hS20) (by positivity)
+            (by positivity)
+      _ = X2 * (p * p) * Ec * sh * S2 := by rw [hX2]; ring
+  have e : (X1 + X2) / τ * Ec * sh * (T1 + S2) =
+      X1 * (p * p) * Ec * sh * T1 + X2 * (p * p) * Ec * sh * S2 +
+        (X2 * (p * p) * Ec * sh * T1 + X1 * (p * p) * Ec * sh * S2) := by
+    rw [hpp]; ring
+  have h3 : 0 ≤ X2 * (p * p) * Ec * sh * T1 + X1 * (p * p) * Ec * sh * S2 := by positivity
+  refine hcomb.trans ((add_le_add h1 h2).trans ?_)
+  rw [e]
+  linarith
+
 end QSH
