@@ -26,7 +26,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-theorem memLp_euclideanNorm_of_coord' {μ : Measure (Vec d)} {G : Vec d → Vec d}
+private theorem memLp_euclideanNorm_of_coord' {μ : Measure (Vec d)} {G : Vec d → Vec d}
     (hG : ∀ i, MemLp (fun x => G x i) 2 μ) : MemLp (fun x => euclideanNorm (G x)) 2 μ := by
   have hm : AEStronglyMeasurable (fun x => euclideanNorm (G x)) μ := by
     unfold euclideanNorm euclideanSq dot
@@ -187,12 +187,46 @@ theorem ball_two_pow_succ_div_two (j : ℕ) (r₀ : ℝ) :
   rw [pow_succ]
   ring
 
-/-- **The limit of Step 2 with a right-hand side, by compactness**: if `v_n ∈ A[p](B_{2^n r₀})`
-with gradient `g_n`, `∇p` is continuous, and `‖v_n‖_{L̲²(B_{2^j r₀})} ≤ B_j` for `j ≤ n`, then a
-subsequence `v_{φ(k)}` converges in `L̲²(B_{2^j r₀})` for every `j` to some `u ∈ A[p](B_R)` for every
-`R > 0`. -/
-theorem solution_limit_source_compact {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
-    (A : Mat d) {p : Vec d → ℝ} (hp : Continuous (gradient p)) {r₀ : ℝ} (hr₀ : 0 < r₀)
+/-- Limits in `L²(B_{2^j r₀})` of one sequence, for every `j`, agree a.e. on the smaller balls. -/
+theorem ae_eq_of_tendsto_dyadic {r₀ : ℝ} (hr₀ : 0 < r₀) {w F : ℕ → Vec d → ℝ}
+    (hw : ∀ j k, j ≤ k → MemLp (w k) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))))
+    (hF : ∀ j, MemLp (F j) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))))
+    (hconv : ∀ j, Tendsto (fun k => eLpNorm (fun x => w k x - F j x) 2
+      (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀)))) atTop (𝓝 0)) :
+    ∀ m J, m ≤ J → ∀ᵐ x ∂volume, x ∈ ball (0 : Vec d) (2 ^ m * r₀) → F m x = F J x := by
+  have hres : ∀ m n : ℕ, m ≤ n → volume.restrict (ball (0 : Vec d) (2 ^ m * r₀)) ≤
+      volume.restrict (ball 0 (2 ^ n * r₀)) := fun m n h => by
+    refine Measure.restrict_mono (ball_zero_subset_ball_zero ?_) le_rfl
+    have : (2 : ℝ) ^ m ≤ 2 ^ n := pow_le_pow_right₀ (by norm_num) h
+    nlinarith
+  intro m J hmJ
+  set μm := volume.restrict (ball (0 : Vec d) (2 ^ m * r₀))
+  have hFJm : MemLp (F J) 2 μm := (hF J).mono_measure (hres m J hmJ)
+  have hlimJ : Tendsto (fun k => eLpNorm (fun x => w k x - F J x) 2 μm) atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hconv J)
+      (fun _ => zero_le) fun k => eLpNorm_mono_measure _ (hres m J hmJ)
+  have hzero : eLpNorm (fun x => F m x - F J x) 2 μm = 0 := by
+    have h := (hconv m).add hlimJ
+    rw [add_zero] at h
+    refine le_antisymm (ge_of_tendsto h ?_) zero_le
+    filter_upwards [eventually_ge_atTop m] with k hk
+    have hvk : MemLp (w k) 2 μm := hw m k hk
+    have e : (fun x => F m x - F J x) =
+        fun x => (w k x - F J x) - (w k x - F m x) := by
+      funext x; ring
+    rw [e, add_comm]
+    exact eLpNorm_sub_le (f := fun x => w k x - F J x) (g := fun x => w k x - F m x)
+      (by norm_num)
+  have hae := (eLpNorm_eq_zero_iff two_ne_zero).1 hzero
+  filter_upwards [(ae_restrict_iff' (measurableSet_ball (0 : Vec d) (2 ^ m * r₀))).1 hae]
+    with x hx hxm
+  exact sub_eq_zero.1 (hx hxm)
+
+/-- **The gradient bound of Step 2**: for `v_n ∈ A[p](B_{2^n r₀})` bounded in `L̲²(B_{2^j r₀})` by
+`B_j` for `n ≥ j`, the Caccioppoli inequality for `v_n - v_{j+1}` (which solve the equation without
+right-hand side) bounds the gradients in `L²(B_{2^j r₀})` for `n ≥ j + 1`. -/
+theorem exists_gradient_bound_of_source {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
+    (A : Mat d) {p : Vec d → ℝ} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (v : ℕ → Vec d → ℝ) (g : ℕ → Vec d → Vec d)
     (hv : ∀ n, MemLp (v n) 2 (volume.restrict (ball 0 (2 ^ n * r₀))) ∧
       (∀ i, MemLp (fun x => g n x i) 2 (volume.restrict (ball 0 (2 ^ n * r₀)))) ∧
@@ -200,9 +234,8 @@ theorem solution_limit_source_compact {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coefficie
       HasWeakDivergence (ball 0 (2 ^ n * r₀))
         (fun x => (a x).mulVec (g n x) - A.mulVec (gradient p x)) (fun _ => 0))
     (B : ℕ → ℝ) (hB : ∀ j n, j ≤ n → scalarRms volume (ball 0 (2 ^ j * r₀)) (v n) ≤ B j) :
-    ∃ u : Vec d → ℝ, (∀ R : ℝ, 0 < R → IsSourceSolutionBall a A p R u) ∧
-      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ j, Tendsto (fun k => scalarRms volume (ball 0 (2 ^ j * r₀))
-        (fun x => v (φ k) x - u x)) atTop (𝓝 0) := by
+    ∃ Mg : ℕ → ℝ, ∀ j n, j + 1 ≤ n → eLpNorm (fun x => euclideanNorm (g n x)) 2
+      (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))) ≤ ENNReal.ofReal (Mg j) := by
   obtain ⟨Cc, hCc, hcacc⟩ := vectorRms_grad_sub_le_of_source (d := d) hΛ
   have hρ : ∀ j : ℕ, 0 < (2 : ℝ) ^ j * r₀ := fun j => by positivity
   have hρmono : ∀ m n : ℕ, m ≤ n → (2 : ℝ) ^ m * r₀ ≤ 2 ^ n * r₀ := fun m n h => by
@@ -217,19 +250,9 @@ theorem solution_limit_source_compact {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coefficie
     volume_real_ball_pos 0 (hρ j)
   have hρ2 : ∀ j : ℕ, (2 : ℝ) ^ (j + 1) * r₀ / 2 = 2 ^ j * r₀ := fun j => by
     rw [pow_succ]; ring
-  -- the values on `B_{r_j}` and `B_{r_j}` restrictions of `v n`, `g n`, `n ≥ j`
-  have hvj : ∀ j n, j ≤ n → MemLp (v n) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))) :=
-    fun j n h => (hv n).1.mono_measure (hres j n h)
   have hgj : ∀ j n, j ≤ n → ∀ i,
       MemLp (fun x => g n x i) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))) :=
     fun j n h i => ((hv n).2.1 i).mono_measure (hres j n h)
-  -- the bound of the values in `L²(B_{r_j})`
-  have hvM : ∀ j n, j ≤ n → eLpNorm (v n) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))) ≤
-      ENNReal.ofReal (Real.sqrt (volume.real (ball (0 : Vec d) (2 ^ j * r₀))) * B j) :=
-    fun j n h => by
-      rw [eLpNorm_eq_ofReal_sqrt_mul_scalarRms (hV j) (hvj j n h)]
-      exact ENNReal.ofReal_le_ofReal
-        (mul_le_mul_of_nonneg_left (hB j n h) (Real.sqrt_nonneg _))
   -- the bound of the gradients in `L²(B_{r_j})` (Caccioppoli for `v_n - v_{j+1}`)
   obtain ⟨Mg, hMg⟩ : ∃ Mg : ℕ → ℝ, ∀ j, Mg j =
       Real.sqrt (volume.real (ball (0 : Vec d) (2 ^ j * r₀))) *
@@ -272,7 +295,8 @@ theorem solution_limit_source_compact {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coefficie
     calc eLpNorm (fun x => euclideanNorm (g n x)) 2 μ
         ≤ eLpNorm (fun x => euclideanNorm (g n x - g (j + 1) x) +
             euclideanNorm (g (j + 1) x)) 2 μ :=
-          eLpNorm_mono (memLp_euclideanNorm_of_coord' (μ := μ) (hgj j n (by omega))).aestronglyMeasurable hpt
+          eLpNorm_mono (memLp_euclideanNorm_of_coord' (μ := μ)
+            (hgj j n (by omega))).aestronglyMeasurable hpt
       _ ≤ eLpNorm (fun x => euclideanNorm (g n x - g (j + 1) x)) 2 μ +
             eLpNorm (fun x => euclideanNorm (g (j + 1) x)) 2 μ :=
           eLpNorm_add_le (by norm_num)
@@ -286,6 +310,52 @@ theorem solution_limit_source_compact {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coefficie
           rw [hMg j, ENNReal.ofReal_add (mul_nonneg (Real.sqrt_nonneg _) (mul_nonneg hCc.le
             (mul_nonneg (inv_nonneg.2 (hρ (j + 1)).le) (add_nonneg hBj hBj))))
             ENNReal.toReal_nonneg]
+  exact ⟨Mg, hgM⟩
+
+/-- **The limit of Step 2 with a right-hand side, by compactness**: if `v_n ∈ A[p](B_{2^n r₀})`
+with gradient `g_n`, `∇p` is continuous, and `‖v_n‖_{L̲²(B_{2^j r₀})} ≤ B_j` for `j ≤ n`, then a
+subsequence `v_{φ(k)}` converges in `L̲²(B_{2^j r₀})` for every `j` to some `u ∈ A[p](B_R)` for every
+`R > 0`. -/
+theorem solution_limit_source_compact {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
+    (A : Mat d) {p : Vec d → ℝ} (hp : Continuous (gradient p)) {r₀ : ℝ} (hr₀ : 0 < r₀)
+    (v : ℕ → Vec d → ℝ) (g : ℕ → Vec d → Vec d)
+    (hv : ∀ n, MemLp (v n) 2 (volume.restrict (ball 0 (2 ^ n * r₀))) ∧
+      (∀ i, MemLp (fun x => g n x i) 2 (volume.restrict (ball 0 (2 ^ n * r₀)))) ∧
+      HasWeakGradient (ball 0 (2 ^ n * r₀)) (v n) (g n) ∧
+      HasWeakDivergence (ball 0 (2 ^ n * r₀))
+        (fun x => (a x).mulVec (g n x) - A.mulVec (gradient p x)) (fun _ => 0))
+    (B : ℕ → ℝ) (hB : ∀ j n, j ≤ n → scalarRms volume (ball 0 (2 ^ j * r₀)) (v n) ≤ B j) :
+    ∃ u : Vec d → ℝ, (∀ R : ℝ, 0 < R → IsSourceSolutionBall a A p R u) ∧
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ j, Tendsto (fun k => scalarRms volume (ball 0 (2 ^ j * r₀))
+        (fun x => v (φ k) x - u x)) atTop (𝓝 0) := by
+  have hρ : ∀ j : ℕ, 0 < (2 : ℝ) ^ j * r₀ := fun j => by positivity
+  have hρmono : ∀ m n : ℕ, m ≤ n → (2 : ℝ) ^ m * r₀ ≤ 2 ^ n * r₀ := fun m n h => by
+    have : (2 : ℝ) ^ m ≤ 2 ^ n := pow_le_pow_right₀ (by norm_num) h
+    nlinarith
+  have hsub : ∀ m n : ℕ, m ≤ n → ball (0 : Vec d) (2 ^ m * r₀) ⊆ ball 0 (2 ^ n * r₀) :=
+    fun m n h => ball_zero_subset_ball_zero (hρmono m n h)
+  have hres : ∀ m n : ℕ, m ≤ n → volume.restrict (ball (0 : Vec d) (2 ^ m * r₀)) ≤
+      volume.restrict (ball 0 (2 ^ n * r₀)) := fun m n h =>
+    Measure.restrict_mono (hsub m n h) le_rfl
+  have hV : ∀ j : ℕ, 0 < volume.real (ball (0 : Vec d) (2 ^ j * r₀)) := fun j =>
+    volume_real_ball_pos 0 (hρ j)
+  have hρ2 : ∀ j : ℕ, (2 : ℝ) ^ (j + 1) * r₀ / 2 = 2 ^ j * r₀ := fun j => by
+    rw [pow_succ]; ring
+  -- the values on `B_{r_j}` and `B_{r_j}` restrictions of `v n`, `g n`, `n ≥ j`
+  have hvj : ∀ j n, j ≤ n → MemLp (v n) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))) :=
+    fun j n h => (hv n).1.mono_measure (hres j n h)
+  have hgj : ∀ j n, j ≤ n → ∀ i,
+      MemLp (fun x => g n x i) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))) :=
+    fun j n h i => ((hv n).2.1 i).mono_measure (hres j n h)
+  -- the bound of the values in `L²(B_{r_j})`
+  have hvM : ∀ j n, j ≤ n → eLpNorm (v n) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))) ≤
+      ENNReal.ofReal (Real.sqrt (volume.real (ball (0 : Vec d) (2 ^ j * r₀))) * B j) :=
+    fun j n h => by
+      rw [eLpNorm_eq_ofReal_sqrt_mul_scalarRms (hV j) (hvj j n h)]
+      exact ENNReal.ofReal_le_ofReal
+        (mul_le_mul_of_nonneg_left (hB j n h) (Real.sqrt_nonneg _))
+  -- the bound of the gradients in `L²(B_{r_j})` (Caccioppoli for `v_n - v_{j+1}`)
+  obtain ⟨Mg, hgM⟩ := exists_gradient_bound_of_source hΛ a A hr₀ v g hv B hB
   -- the sequences in `L²(B_{r_{j+1}/2})`
   have hf : ∀ j n, MemLp (v (max n (j + 2))) 2
       (volume.restrict (ball (0 : Vec d) (2 ^ (j + 1) * r₀ / 2))) := fun j n => by
@@ -354,30 +424,8 @@ theorem solution_limit_source_compact {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coefficie
     filter_upwards [eventually_ge_atTop (j + 2)] with k hk
     rw [max_eq_left (hk.trans (hφ.id_le k))]
   -- the limits agree on the smaller balls
-  have hcons : ∀ m J, m ≤ J → ∀ᵐ x ∂volume, x ∈ ball (0 : Vec d) (2 ^ m * r₀) →
-      F m x = F J x := by
-    intro m J hmJ
-    set μm := volume.restrict (ball (0 : Vec d) (2 ^ m * r₀))
-    have hFJm : MemLp (F J) 2 μm := (hFmem J).mono_measure (hres m J hmJ)
-    have hlimJ : Tendsto (fun k => eLpNorm (fun x => v (φ k) x - F J x) 2 μm) atTop (𝓝 0) :=
-      tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hconvF J)
-        (fun _ => zero_le) fun k => eLpNorm_mono_measure _ (hres m J hmJ)
-    have hzero : eLpNorm (fun x => F m x - F J x) 2 μm = 0 := by
-      have h := (hconvF m).add hlimJ
-      rw [add_zero] at h
-      refine le_antisymm (ge_of_tendsto h ?_) zero_le
-      filter_upwards [eventually_ge_atTop m] with k hk
-      have hvk : MemLp (v (φ k)) 2 μm := hvj m (φ k) (hk.trans (hφ.id_le k))
-      have e : (fun x => F m x - F J x) =
-          fun x => (v (φ k) x - F J x) - (v (φ k) x - F m x) := by
-        funext x; ring
-      rw [e, add_comm]
-      exact eLpNorm_sub_le (f := fun x => v (φ k) x - F J x) (g := fun x => v (φ k) x - F m x)
-        (by norm_num)
-    have hae := (eLpNorm_eq_zero_iff two_ne_zero).1 hzero
-    filter_upwards [(ae_restrict_iff' (measurableSet_ball (0 : Vec d) (2 ^ m * r₀))).1 hae]
-      with x hx hxm
-    exact sub_eq_zero.1 (hx hxm)
+  have hcons := ae_eq_of_tendsto_dyadic hr₀ (w := fun k => v (φ k))
+    (fun j k h => hvj j (φ k) (h.trans (hφ.id_le k))) hFmem hconvF
   -- the limit `u`
   have hex : ∀ x : Vec d, ∃ j : ℕ, x ∈ ball (0 : Vec d) (2 ^ j * r₀) := fun x => by
     obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt (euclideanNorm (x - 0) / r₀)

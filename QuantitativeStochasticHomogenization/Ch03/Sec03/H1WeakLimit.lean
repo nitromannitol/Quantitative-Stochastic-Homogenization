@@ -6,8 +6,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.KernelSmoothing
 
 For the compactness step of the proof of Lemma 3.9 (AKM.txt 6127-6131): if `f_n → F` in `L²(U)`
 and the weak gradients `∇f_n` are bounded in `L²(U)`, then `F` has a weak gradient `G ∈ L²(U)` and
-`∇f_n ⇀ G` weakly in `L²(U)` (`exists_weakGradient_of_tendsto`). The weak limit is built by the Riesz
-representation from the limits of the pairings on the dense set of test functions
+`∇f_n ⇀ G` weakly in `L²(U)` (`exists_weakGradient_of_tendsto`). The weak limit is built by the
+Riesz representation from the limits of the pairings on the dense set of test functions
 (`exists_tendsto_inner_of_dense`), in place of the weak compactness of bounded sets.
 -/
 
@@ -80,11 +80,11 @@ theorem exists_tendsto_inner_of_dense {E : Type*} [NormedAddCommGroup E] [InnerP
   rw [InnerProductSpace.toDual_symm_apply]
   exact hlim w
 
-theorem memLp_two_of_isSpatialTest' {U : Set (Vec d)} {φ : Vec d → ℝ}
+private theorem memLp_two_of_isSpatialTest' {U : Set (Vec d)} {φ : Vec d → ℝ}
     (hφ : IsSpatialTest U φ) (V : Set (Vec d)) : MemLp φ 2 (volume.restrict V) :=
   (hφ.1.continuous.memLp_of_hasCompactSupport hφ.2.1).restrict V
 
-theorem memLp_two_coordinateDerivative' {U : Set (Vec d)} {φ : Vec d → ℝ}
+private theorem memLp_two_coordinateDerivative' {U : Set (Vec d)} {φ : Vec d → ℝ}
     (hφ : IsSpatialTest U φ) (k : Fin d) (V : Set (Vec d)) :
     MemLp (coordinateDerivative k φ) 2 (volume.restrict V) :=
   (((hφ.1.continuous_fderiv (by simp)).clm_apply continuous_const).memLp_of_hasCompactSupport

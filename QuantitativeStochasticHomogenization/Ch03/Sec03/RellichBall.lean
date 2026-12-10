@@ -12,8 +12,9 @@ bounded in `L²(B_R)` whose weak gradients are bounded in `L²(B_R)` has a subse
 The proof is the classical one. On each lattice cube of side `s` meeting `B_{R/2}`, the Poincaré
 inequality on cubes (`eLpNorm_sub_setAverage_cube_le_gradient_of_ne_top`) puts `f` within
 `C s ‖∇f‖_{L²(B_R)}` of its step function of cube averages (`eLpNorm_sub_rellichStep_le`). The step
-functions lie in a bounded set of a finite-dimensional space (`rellichStepSpace`), so the range of the
-sequence in `L²(B_{R/2})` is totally bounded (`totallyBounded_range_toLp_ball`), and its closure is
+functions lie in a bounded set of a finite-dimensional space (`rellichStepSpace`), so the range of
+the sequence in `L²(B_{R/2})` is totally bounded (`totallyBounded_range_toLp_ball`), and its closure
+is
 compact since `L²` is complete.
 -/
 
@@ -219,7 +220,8 @@ theorem eLpNorm_sub_rellichStep_le {R s C : ℝ} (hs : 0 < s) (hsR : Real.sqrt d
 
 /-- The step functions of side `s` form a finite-dimensional subspace of `L²(B_{R/2})`: the span
 of the indicator functions of the cubes of `rellichCubes R s`. -/
-def rellichStepSpace (R s : ℝ) : Submodule ℝ (Lp ℝ 2 (volume.restrict (ball (0 : Vec d) (R / 2)))) :=
+def rellichStepSpace (R s : ℝ) :
+    Submodule ℝ (Lp ℝ 2 (volume.restrict (ball (0 : Vec d) (R / 2)))) :=
   Submodule.span ℝ (Set.range fun n : rellichCubes (d := d) R s =>
     indicatorConstLp 2 (measurableSet_cube_eq (s • latticeShift n.1) s)
       (by
@@ -256,7 +258,8 @@ theorem exists_rellichStepSpace_coeFn (R s : ℝ) (f : Vec d → ℝ) :
     | insert m t hm ih =>
       rw [Finset.sum_insert hm]
       filter_upwards [Lp.coeFn_add (c m • I m) (∑ n ∈ t, c n • I n), Lp.coeFn_smul (c m) (I m),
-        indicatorConstLp_coeFn (p := 2) (μ := μ) (hs := measurableSet_cube_eq (s • latticeShift m) s)
+        indicatorConstLp_coeFn (p := 2) (μ := μ)
+          (hs := measurableSet_cube_eq (s • latticeShift m) s)
           (hμs := hfin m) (c := (1 : ℝ)), ih] with x h1 h2 h3 h4
       rw [h1, Pi.add_apply, h2, Pi.smul_apply, h3, h4, Finset.sum_insert hm]
       congr 1

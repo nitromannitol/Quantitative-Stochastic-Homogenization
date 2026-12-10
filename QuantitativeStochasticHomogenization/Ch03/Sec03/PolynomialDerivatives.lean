@@ -134,8 +134,8 @@ theorem eq_zero_of_scalarRms_eq_zero {k : ℕ} {Q : MvPolynomial (Fin d) ℝ} (h
   · exact MvPolynomial.homogeneousComponent_eq_zero m Q (by
       have := Finset.mem_range.1 hm; omega)
 
-/-- **Norm equivalence for polynomials of degree at most `k`**: every linear functional is bounded by
-the normalized `L²(B_r)` norm. -/
+/-- **Norm equivalence for polynomials of degree at most `k`**: every linear functional is bounded
+by the normalized `L²(B_r)` norm. -/
 theorem exists_abs_le_scalarRms_of_linear (k : ℕ) {r : ℝ} (hr : 0 < r)
     (ℓ : MvPolynomial (Fin d) ℝ →ₗ[ℝ] ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ Q : MvPolynomial (Fin d) ℝ, Q.totalDegree ≤ k →
@@ -221,7 +221,8 @@ theorem exists_eval_le_scalarRms (k : ℕ) {r : ℝ} (hr : 0 < r)
     (hD : ∀ Q, (D Q).totalDegree ≤ Q.totalDegree) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ Q : MvPolynomial (Fin d) ℝ, Q.totalDegree ≤ k → ∀ x : Vec d,
       euclideanNorm x ≤ 1 →
-      |MvPolynomial.eval x (D Q)| ≤ C * scalarRms volume (ball 0 r) (fun x => MvPolynomial.eval x Q) := by
+      |MvPolynomial.eval x (D Q)| ≤
+        C * scalarRms volume (ball 0 r) (fun x => MvPolynomial.eval x Q) := by
   obtain ⟨S, hS⟩ := exists_finset_exponents (d := d) k
   choose C hC0 hC using fun s : Fin d →₀ ℕ =>
     exists_abs_le_scalarRms_of_linear (d := d) k hr (MvPolynomial.lcoeff ℝ s ∘ₗ D)
@@ -252,8 +253,8 @@ theorem exists_rescaled_polynomial {k : ℕ} {Q : MvPolynomial (Fin d) ℝ} (hQ 
   · rw [eval_smul_eq_sum hQ, map_sum]
     simp only [map_mul, MvPolynomial.eval_C]
 
-/-- **The first three derivatives of a polynomial of degree at most `k` on the unit ball**, bounded by
-its `L̲²(B_r)` norm. -/
+/-- **The first three derivatives of a polynomial of degree at most `k` on the unit ball**, bounded
+by its `L̲²(B_r)` norm. -/
 theorem exists_polynomial_derivatives_le (k : ℕ) {r : ℝ} (hr : 0 < r) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ Q : MvPolynomial (Fin d) ℝ, Q.totalDegree ≤ k → ∀ x : Vec d,
       euclideanNorm x ≤ 1 → ∀ i j l : Fin d,

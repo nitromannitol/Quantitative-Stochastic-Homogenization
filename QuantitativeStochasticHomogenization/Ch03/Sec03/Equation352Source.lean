@@ -10,8 +10,9 @@ import QuantitativeStochasticHomogenization.Ch11.Sec05.BallLipschitzDomain
 
 Armstrong–Kuusi–Mourrat, Lemma 3.9 (AKM.txt 6736-6744): "the proof is almost identical to that of
 (3.46), except that it requires a version of Theorem 2.18 with (smooth) right-hand sides". Step 1 of
-the proof of (3.46), (3.52), for a polynomial `p` of degree at most `k`: the solution `u ∈ p + H¹₀(B_r)`
-of `-∇·(a∇u) = -∇·(ā∇p)` in `B_r` satisfies `‖u - p‖_{L̲²(B_r)} ≤ C r^{-γ} ‖p‖_{L̲²(B_r)}`
+the proof of (3.46), (3.52), for a polynomial `p` of degree at most `k`: the solution
+`u ∈ p + H¹₀(B_r)` of `-∇·(a∇u) = -∇·(ā∇p)` in `B_r` satisfies
+`‖u - p‖_{L̲²(B_r)} ≤ C r^{-γ} ‖p‖_{L̲²(B_r)}`
 (`equation_3_52_source`), by `theorem_2_18_smooth_source` after the dilation `x ↦ 2r x`, as
 `equation_3_52` is obtained from Theorem 2.18.
 
@@ -85,13 +86,14 @@ theorem aemeasurable_coefficient_inv_entry (a : CoefficientField d Λ) (i j : Fi
   · simp only [hk, ite_false]; exact ha k l
 
 /-- A smooth function has its classical gradient as weak gradient. -/
-theorem hasWeakGradient_gradient_of_contDiff' {G : Vec d → ℝ} (hG : ContDiff ℝ (⊤ : ℕ∞) G)
+private theorem hasWeakGradient_gradient_of_contDiff' {G : Vec d → ℝ} (hG : ContDiff ℝ (⊤ : ℕ∞) G)
     (U : Set (Vec d)) : HasWeakGradient U G (gradient G) := fun i =>
   ⟨hG.continuous.locallyIntegrable.locallyIntegrableOn U,
-    (continuous_coordinateDerivative (hG.of_le (by simp)) i).locallyIntegrable.locallyIntegrableOn U,
+    (continuous_coordinateDerivative (hG.of_le (by simp)) i).locallyIntegrable.locallyIntegrableOn
+      U,
     fun φ hφ => setIntegral_mul_coordinateDerivative_of_contDiff hG hφ i⟩
 
-theorem continuous_euclideanNorm' : Continuous (euclideanNorm : Vec d → ℝ) := by
+private theorem continuous_euclideanNorm' : Continuous (euclideanNorm : Vec d → ℝ) := by
   unfold euclideanNorm euclideanSq dot
   exact Real.continuous_sqrt.comp
     (continuous_finsetSum _ fun i _ => (continuous_apply i).mul (continuous_apply i))
@@ -162,8 +164,9 @@ theorem exists_ballDirichlet_source (hΛ : 1 ≤ Λ) (hd : 0 < d) {ρ : ℝ} (h�
   abel
 
 /-- **(3.52) with a right-hand side at one scale**, for one coefficient field, from the estimate
-of Theorem 2.18 with smooth right-hand side on `B_{1/2}`: for `r ≥ 1/2` and a polynomial `p` of degree
-at most `k` there is `u ∈ A[p](B_r)` (the solution of the Dirichlet problem in `B_r` with the values
+of Theorem 2.18 with smooth right-hand side on `B_{1/2}`: for `r ≥ 1/2` and a polynomial `p` of
+degree at most `k` there is `u ∈ A[p](B_r)` (the solution of the Dirichlet problem in `B_r` with the
+values
 of `p`) with `‖u - p‖²_{L̲²(B_r)} ≤ C₂ (C_d ‖p‖_{L̲²(B_r)})² ((2r)^{-β(d-s')} + X (2r)^{-s'})`. -/
 theorem sourceApprox_at_scale (hΛ : 1 ≤ Λ) (hd0 : 0 < d) (a : CoefficientField d Λ) (A : Mat d)
     {C₂ β s' X Cd : ℝ} {k : ℕ}

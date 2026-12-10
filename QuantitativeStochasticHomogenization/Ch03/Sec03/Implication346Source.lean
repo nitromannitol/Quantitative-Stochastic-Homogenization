@@ -75,7 +75,8 @@ theorem implication_346_source {k : ℕ} (hk : 1 ≤ k) {δ C₅₂ C₃ : ℝ} 
     rw [← hpP, show t * ρ / ρ = t by field_simp] at h
     exact h
   obtain ⟨hA53, hB53⟩ := bound_353 (a := a) (A := A) hk hq hqL2 hr₀ hδ0 hδ1 hC₅₂ hC₃ hC₁ hC₂₇
-    hsmall u φ p (fun m => ⟨(hu m).1.1, (hu m).2⟩) (fun m => ⟨hφA m, hφ m⟩) (fun m => ⟨hpA m, hp m⟩) hgrow
+    hsmall u φ p (fun m => ⟨(hu m).1.1, (hu m).2⟩) (fun m => ⟨hφA m, hφ m⟩)
+    (fun m => ⟨hpA m, hp m⟩) hgrow
   -- Step 2: the limit, by compactness
   have hvsol : ∀ n, IsSourceSolutionBall a A q (2 ^ n * r₀)
       (fun x => u n x - ∑ m ∈ Finset.range n, φ m x) := fun n => by

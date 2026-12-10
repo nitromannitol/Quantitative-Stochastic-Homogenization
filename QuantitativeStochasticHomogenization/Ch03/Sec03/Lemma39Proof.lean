@@ -1,21 +1,23 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Implication346Source
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Equation352Source
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38UniformScale
+import QuantitativeStochasticHomogenization.Ch03.Sec03.FirstOrderLiouvilleReduction
+import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakLocalization
 
 /-!
 # Lemma 3.9
 
 Armstrong–Kuusi–Mourrat, Section 3.3, Lemma 3.9 (p. 95): for each `s ∈ (0, d)` there are
 `δ(s, d, Λ) > 0` and a random variable `X_s ≤ O_s(C)` such that for every `k` and every polynomial
-`p` of degree at most `k` there is `u ∈ A_k[p]` with `‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for
-every `R ≥ X_s` (`lemma_3_9`).
+`p` of degree at most `k` there is `u ∈ A_k[p]` with
+`‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for every `R ≥ X_s` (`lemma_3_9`).
 
 The proof is that of (3.46), as the book says: the reduction to homogeneous parts, Step 1 with
 (3.52) for the right-hand side `-∇·(ā∇p)` (`equation_3_52_source`) and Step 2 by compactness
 (`implication_346_source`), with `(i)_{k-1}` and `(iii)_{k-1}` from Theorem 3.8
 (`theorem_3_8_uniform`). The scale and the exponent are those of Theorem 3.8 and (3.52); the scale
-`r₀ = X_s ∨ H(k)` with `C(k - 1) H(k)^{-δ} ≤ ½` makes Step 1 contract, and below `H(k)` the constant is
-enlarged, as in the proof of Theorem 3.8.
+`r₀ = X_s ∨ H(k)` with `C(k - 1) H(k)^{-δ} ≤ ½` makes Step 1 contract, and below `H(k)` the
+constant is enlarged, as in the proof of Theorem 3.8.
 -/
 
 open MeasureTheory Filter Set Topology
@@ -82,10 +84,11 @@ theorem const_mem_solutionGrowthSpaceSource (a : CoefficientField d Λ) (A : Mat
   refine ⟨fun R hR => ?_, ?_⟩
   · have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) R)) :=
       isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 R)
-    have hg := hasWeakGradient_gradient_of_contDiff' (contDiff_const (c := c)) (ball (0 : Vec d) R)
-    rw [hgrad0] at hg
+    have hg : HasWeakGradient (ball (0 : Vec d) R) (fun _ => c) (fun _ => 0) :=
+      hasWeakGradient_mono (subset_univ _) (hasWeakGradient_const c)
     refine ⟨memLp_const c, fun _ => 0, fun _ => MemLp.zero, hg, ?_⟩
-    simpa only [hgrad0, Matrix.mulVec_zero, sub_zero] using hasWeakDivergence_zero (ball (0 : Vec d) R)
+    simpa only [hgrad0, Matrix.mulVec_zero, sub_zero] using
+      hasWeakDivergence_zero (ball (0 : Vec d) R)
   · -- `‖c‖_{L̲²(B_r)} ≤ |c|`
     have hb : ∀ r : ℝ, 0 < r → scalarRms volume (ball 0 r) (fun _ : Vec d => c) ≤ |c| := by
       intro r hr
@@ -106,8 +109,8 @@ theorem const_mem_solutionGrowthSpaceSource (a : CoefficientField d Λ) (A : Mat
               _ ≤ r ^ (k + 1) := pow_le_pow_right₀ hr (by omega)
         _ = |c| * r⁻¹ := mul_comm _ _
 
-/-- **From the dyadic radii to every radius**: the estimate on `B_{2^j r₀}` for every `j` gives it on
-`B_R` for `R ≥ 1` with `r₀ ≤ H R`, with the constant enlarged by `(2H)^{d/2 + m}`. -/
+/-- **From the dyadic radii to every radius**: the estimate on `B_{2^j r₀}` for every `j` gives it
+on `B_R` for `R ≥ 1` with `r₀ ≤ H R`, with the constant enlarged by `(2H)^{d/2 + m}`. -/
 theorem scalarRms_le_of_dyadic {m : ℕ} {q f : Vec d → ℝ}
     (hq : ∀ t : ℝ, 0 < t → ∀ x, q (t • x) = t ^ m * q x)
     (hfL2 : ∀ r : ℝ, 0 < r → MemLp f 2 (volume.restrict (ball (0 : Vec d) r)))
@@ -150,7 +153,8 @@ theorem scalarRms_le_of_dyadic {m : ℕ} {q f : Vec d → ℝ}
   have hs := Real.sqrt_nonneg ((2 * H) ^ d)
   calc scalarRms volume (ball 0 R) f
       ≤ Real.sqrt ((ρ / R) ^ d) * scalarRms volume (ball 0 ρ) f := h1
-    _ ≤ Real.sqrt ((2 * H) ^ d) * (K * R ^ (-δ) * ((2 * H) ^ m * scalarRms volume (ball 0 R) q)) := by
+    _ ≤ Real.sqrt ((2 * H) ^ d) *
+          (K * R ^ (-δ) * ((2 * H) ^ m * scalarRms volume (ball 0 R) q)) := by
         refine mul_le_mul h2 ((hdy j).trans ?_) (scalarRms_nonneg _ _) hs
         exact mul_le_mul (mul_le_mul_of_nonneg_left h3 hK) h4 (scalarRms_nonneg _ _)
           (mul_nonneg hK (Real.rpow_nonneg hR0.le _))
