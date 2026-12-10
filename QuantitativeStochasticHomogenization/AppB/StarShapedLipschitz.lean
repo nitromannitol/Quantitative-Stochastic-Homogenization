@@ -283,8 +283,9 @@ theorem sInf_slice_le (h : StarChartData U Q i x₀ δ w₀ t₂ C) {w w' : {j :
         (2 * d * dist w w' / δ) := this
     _ = sInf (slice U Q i w) + 4 * d * (d * C) / δ * dist w w' := by ring
 
-/-- The chart of a bounded set star-shaped with respect to `B_δ(x₀)`: over the horizontal ball of radius `radius d δ` around `w₀`
-and below the height `t₂`, `U` is the region above a Lipschitz graph. -/
+/-- The chart of a bounded set star-shaped with respect to `B_δ(x₀)`: over the horizontal ball of
+radius `radius d δ` around `w₀` and below the height `t₂`, `U` is the region above a Lipschitz
+graph. -/
 theorem exists_graph (h : StarChartData U Q i x₀ δ w₀ t₂ C) :
     ∃ (N : Set (Vec d)) (W : Set ({j : Fin d // j ≠ i} → ℝ))
       (γ : ({j : Fin d // j ≠ i} → ℝ) → ℝ) (L : ℝ≥0),

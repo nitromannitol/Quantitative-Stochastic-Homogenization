@@ -81,8 +81,9 @@ theorem tendsto_integral_sq_comp_smul_sub {f : Vec d → ℝ} (hf : MemLp f 2 vo
       norm_num
   have hbound : Integrable ((Metric.closedBall (0 : Vec d) R).indicator fun _ => (2 * M) ^ 2)
       volume :=
-    (integrableOn_const (measure_closedBall_lt_top (x := (0 : Vec d)) (r := R)).ne).integrable_indicator
-      measurableSet_closedBall
+    (integrableOn_const
+      (measure_closedBall_lt_top (x := (0 : Vec d)) (r := R)).ne).integrable_indicator
+        measurableSet_closedBall
   have hI : Tendsto (fun n => ∫ x, (g (c n • x) - g x) ^ 2) atTop (𝓝 0) := by
     have hlim : ∀ x, Tendsto (fun n => (g (c n • x) - g x) ^ 2) atTop (𝓝 0) := fun x => by
       have h1 : Tendsto (fun n => c n • x) atTop (𝓝 x) := by
@@ -151,7 +152,8 @@ theorem memLp_comp_dilate {f : Vec d → ℝ} (hf : MemLp f 2 volume) (p : Vec d
     hf.comp_measurePreserving (measurePreserving_add_left volume p)
   have h2 : MemLp (fun y => f (p + c • y)) 2 volume := by
     have hm : AEStronglyMeasurable (fun y => f (p + c • y)) volume :=
-      h1.aestronglyMeasurable.comp_quasiMeasurePreserving (Measure.quasiMeasurePreserving_smul (μ := volume) hc)
+      h1.aestronglyMeasurable.comp_quasiMeasurePreserving
+        (Measure.quasiMeasurePreserving_smul (μ := volume) hc)
     rw [memLp_two_iff_integrable_sq hm]
     exact h1.integrable_sq.comp_smul hc
   exact h2.comp_measurePreserving (measurePreserving_sub_right volume p)

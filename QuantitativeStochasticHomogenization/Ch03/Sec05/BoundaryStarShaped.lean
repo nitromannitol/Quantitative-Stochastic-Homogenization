@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 3.5. This is the standard fill behind the boundary Caccioppoli inequality of Remark 3.27
 (3.115) and the proof of Lemma 3.31 (3.136): there the test function `(u - g)φ²` must be an
-`H¹₀(B_R ∩ U)` function, and the dilation argument (`Ch03/Sec05/BoundaryDilation.lean`) uses
+`H¹₀(B_R ∩ U)` function, and the dilation argument (`Ch03/Sec05/StarShapedH01.lean`) uses
 that `B_ρ ∩ U` is star-shaped with respect to a ball for small `ρ`.
 
 Let `U` be a `C^{1,γ}` domain (Definition B.1; only the `C¹` regularity of the chart is used) with
@@ -289,8 +289,9 @@ theorem exists_starShaped_ball_inter {U : Set (Vec d)} {γ : NNReal}
         L.hasFDerivAt).hasFDerivWithinAt
     have hGb : ∀ v ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ρ,
         ‖fderiv ℝ F v - L‖ ≤ ‖m‖ / 16 := fun v hv => (hball (hBsub hv)).2.le
-    have hmv := (convex_ball (0 : EuclideanSpace ℝ (Fin d)) ρ).norm_image_sub_le_of_norm_hasFDerivWithin_le
-      hGd hGb hy hx
+    have hmv :=
+      (convex_ball (0 : EuclideanSpace ℝ (Fin d)) ρ).norm_image_sub_le_of_norm_hasFDerivWithin_le
+        hGd hGb hy hx
     rw [Real.norm_eq_abs] at hmv
     simpa only [hGdef, hmL] using hmv
   have hη0 : (0 : ℝ) ≤ ‖m‖ / 16 := by positivity

@@ -15,9 +15,10 @@ taking the normal `m = e_i − ℓ` to `|m| e_i` (a Householder reflection) and 
 theorem in the normal direction give a new chart `(RQ, i, ψ)` with `ψ` of class `C^{1,γ}`,
 `ψ(0) = 0` and `∇ψ(0) = 0`:
 
-* `BoundaryChartNormal.exists_implicitGraph`, `BoundaryChartNormal.isCkAlphaOn_graph`: the implicit graph
-  `t = ψ(z)` of a function `G(z, t)` with `∂_t G ≥ c > 0` and a Hölder derivative on a cylinder
-  (unique zero in `t`, intermediate value theorem; derivative by the implicit function theorem
+* `BoundaryChartNormal.exists_implicitGraph`, `BoundaryChartNormal.isCkAlphaOn_graph`: the
+  implicit graph `t = ψ(z)` of a function `G(z, t)` with `∂_t G ≥ c > 0` and a Hölder derivative
+  on a cylinder (unique zero in `t`, intermediate value theorem; derivative by the implicit
+  function theorem
   `HasStrictFDerivAt.implicitFunctionOfProdDomain` at every point and uniqueness);
 * `exists_c1HolderChartBall_fderiv_eq_zero`: a `C^{1,γ}` chart ball at `0 ∈ ∂U` whose graph
   function has `∇ψ(0) = 0`;
@@ -93,7 +94,8 @@ omit [CompleteSpace E] in
 /-- **The implicit graph.** If `G(0, 0) = 0`, `∂_t G ≥ c > 0` and `|∂_z G| ≤ M` on the cylinder,
 then on a smaller ball `B_κ'` the zero set of `G` in the cylinder is a graph `t = ψ(z)` and
 `G > 0` exactly above it. -/
-theorem exists_implicitGraph (hκ : 0 < κ) (hδ : 0 < δ) (hc : 0 < c) (hM : 0 ≤ M) (hG0 : G (0, 0) = 0)
+theorem exists_implicitGraph (hκ : 0 < κ) (hδ : 0 < δ) (hc : 0 < c) (hM : 0 ≤ M)
+    (hG0 : G (0, 0) = 0)
     (hD : ∀ p ∈ cyl κ δ, HasFDerivAt G (DG p) p) (ha : ∀ p ∈ cyl κ δ, c ≤ DG p (0, 1))
     (hB : ∀ p ∈ cyl κ δ, ‖(DG p).comp (ContinuousLinearMap.inl ℝ E ℝ)‖ ≤ M) :
     ∃ κ' : ℝ, 0 < κ' ∧ κ' ≤ κ ∧ ∃ ψ : E → ℝ, ∀ z ∈ Metric.ball (0 : E) κ',
@@ -381,8 +383,9 @@ theorem isCkAlphaOn_graph (hDs : ∀ p ∈ cyl κ δ, HasStrictFDerivAt G (DG p)
     have hfc : ContinuousOn (fderiv ℝ ψ) (Metric.ball (0 : E) κ') :=
       hgc.congr fun z hz => hfd z hz
     have := (contDiffOn_succ_iff_fderiv_of_isOpen (𝕜 := ℝ) (n := 0) (f := ψ)
-      Metric.isOpen_ball).2 ⟨fun z hz => (hder z hz).hasFDerivAt.differentiableAt.differentiableWithinAt,
-        by simp, contDiffOn_zero.2 hfc⟩
+      Metric.isOpen_ball).2
+        ⟨fun z hz => (hder z hz).hasFDerivAt.differentiableAt.differentiableWithinAt,
+          by simp, contDiffOn_zero.2 hfc⟩
     simpa using this
   · exact ⟨_, holderOnWith_iteratedFDeriv_one (mul_nonneg
       (add_nonneg (inv_nonneg.2 hc.le) (div_nonneg hM (sq_nonneg _)))
@@ -524,27 +527,31 @@ end Normal
 end BoundaryChartNormal
 
 open BoundaryChartNormal ConvexChart in
-/-- **The boundary chart with a horizontal tangent** (proof of Lemma 3.29, Step 1). At a boundary
-point `0` of a `C^{1,α}` domain there is a `C^{1,α}` chart ball `(Q, i, ψ)` whose graph function
-has `∇ψ(0) = 0`, i.e. the normal to `∂U` at `0` is the `i`-th direction of the chart
-coordinates.
-
-Filled gap: the printed WLOG (AKM 7511-7516). Starting from any chart `(Q, i, γ)` of
-Definition B.1 with `∇γ(0) = ℓ`, the Householder rotation `R` with `R(e_i − ℓ) = |e_i − ℓ| e_i`
-gives the coordinates `z = RQy`; in them `U = {G(z', z_i) > 0}` with
-`G(z', t) = (Rᵀ(z', t))_i − γ((Rᵀ(z', t))')`, `∂_t G(0) = |e_i − ℓ| ≥ 1` and `∂_{z'} G(0) = 0`,
-and the implicit function theorem gives `ψ` with `G(z', ψ(z')) = 0`. -/
-theorem exists_c1HolderChartBall_fderiv_eq_zero {d : ℕ} {α : ℝ≥0} {U : Set (Vec d)}
-    (hU : IsCkAlphaDomain 1 α U) (h0 : (0 : Vec d) ∈ frontier U) :
-    ∃ (H ρ ε : ℝ) (Q : Mat d) (i : Fin d) (ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ),
-      0 ≤ H ∧ IsC1HolderChartBall U α H 0 ρ Q i ψ ε ∧ fderiv ℝ ψ 0 = 0 := by
-  obtain ⟨H, ρ, ε, Q, i, γ, hH0, hch⟩ := exists_c1HolderChartBall hU h0
+/-- **The chart function in the normal coordinates** (proof of
+`exists_c1HolderChartBall_fderiv_eq_zero`). For a chart ball `(Q, i, γ)` at `0 ∈ ∂U` with
+`γ(0) = 0`, the rotation `R` taking the normal `e_i − ∇γ(0)` to a multiple of `e_i` and the
+function `G(z', t) = (Rᵀ(z', t))_i − γ((Rᵀ(z', t))')` satisfy on a cylinder `B_r × (−r, r)` the
+hypotheses of `BoundaryChartNormal.exists_implicitGraph` and
+`BoundaryChartNormal.isCkAlphaOn_graph`, with
+`∂_t G ≥ 1/2`, `G(0, 0) = 0`, `∂_{z'} G(0, 0) = 0`, and `G((RQy)', (RQy)_i) = (Qy)_i − γ((Qy)')`. -/
+theorem exists_chartFunction {d : ℕ} {α : ℝ≥0} {U : Set (Vec d)} {H ρ ε : ℝ} {Q : Mat d}
+    {i : Fin d} {γ : ({k : Fin d // k ≠ i} → ℝ) → ℝ}
+    (hch : IsC1HolderChartBall U α H 0 ρ Q i γ ε) (hH0 : 0 ≤ H) (hγ0 : γ 0 = 0) :
+    ∃ (R : Mat d) (r Mb K : ℝ) (G : ({k : Fin d // k ≠ i} → ℝ) × ℝ → ℝ)
+      (DG : ({k : Fin d // k ≠ i} → ℝ) × ℝ → ((({k : Fin d // k ≠ i} → ℝ) × ℝ) →L[ℝ] ℝ)),
+      R ∈ Matrix.orthogonalGroup (Fin d) ℝ ∧ 0 < r ∧ 0 ≤ Mb ∧ 0 ≤ K ∧
+      (∀ p ∈ cyl r r, HasStrictFDerivAt G (DG p) p) ∧ ContinuousOn DG (cyl r r) ∧
+      (∀ p ∈ cyl r r, 1 / 2 ≤ DG p (0, 1)) ∧
+      (∀ p ∈ cyl r r,
+        ‖(DG p).comp (ContinuousLinearMap.inl ℝ ({k : Fin d // k ≠ i} → ℝ) ℝ)‖ ≤ Mb) ∧
+      (∀ p ∈ cyl r r, ∀ q ∈ cyl r r, ‖DG p - DG q‖ ≤ K * ‖p - q‖ ^ (α : ℝ)) ∧
+      G (0, 0) = 0 ∧
+      (DG (0, 0)).comp (ContinuousLinearMap.inl ℝ ({k : Fin d // k ≠ i} → ℝ) ℝ) = 0 ∧
+      ∀ y : Vec d, G (coordsExcept i ((R * Q) *ᵥ y), ((R * Q) *ᵥ y) i) =
+        (Q *ᵥ y) i - γ (coordsExcept i (Q *ᵥ y)) := by
   have hz0 : ∀ M : Mat d, coordsExcept i (M *ᵥ (0 : Vec d)) = 0 := fun M => by
     rw [Matrix.mulVec_zero]; rfl
-  have hγ0 : γ 0 = 0 := by
-    have h := hch.apply_eq hU.1 h0
-    rwa [hz0, Matrix.mulVec_zero, Pi.zero_apply] at h
-  obtain ⟨hρ, hQ, hmapsQ, hγ, hHolγ, hset⟩ := hch
+  obtain ⟨hρ, -, hmapsQ, hγ, hHolγ, -⟩ := hch
   rw [hz0] at hmapsQ hγ hHolγ
   have h0ρ : (0 : Vec d) ∈ ball 0 ρ := by
     show euclideanNorm (0 - 0) < ρ
@@ -689,8 +696,48 @@ theorem exists_c1HolderChartBall_fderiv_eq_zero {d : ℕ} {α : ℝ≥0} {U : Se
   have hG0 : G (0, 0) = 0 := by
     rw [hG, hπ', Prod.mk_zero_zero, map_zero]
     rw [show coordsExcept i (0 : Vec d) = 0 from rfl, hγ0, Pi.zero_apply, sub_zero]
+  have hDG00 : (DG (0, 0)).comp (ContinuousLinearMap.inl ℝ ({k : Fin d // k ≠ i} → ℝ) ℝ) = 0 := by
+    ext v
+    have hp0 : π' (0, 0) = 0 := by rw [Prod.mk_zero_zero, map_zero]
+    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply, hDGv, hp0, ← hℓ,
+      hπ' (v, 0), hm, hA, dot_transpose_mulVec, hRm]
+    simp [dot, Pi.single_apply, embed_apply_self]
+  have hGy : ∀ y : Vec d, G (coordsExcept i ((R * Q) *ᵥ y), ((R * Q) *ᵥ y) i) =
+      (Q *ᵥ y) i - γ (coordsExcept i (Q *ᵥ y)) := fun y => by
+    have hAz : A (coordsExcept i ((R * Q) *ᵥ y), ((R * Q) *ᵥ y) i) = Q *ᵥ y := by
+      rw [hA]
+      simp only
+      rw [embed_coordsExcept, ← Matrix.mulVec_mulVec, hRR]
+    rw [hG, hπ', hAz]
+  exact ⟨R, r, Mb, K, G, DG, hR, hr, hMb0, hK0, hDs, hDc, ha, hB, hH, hG0, hDG00, hGy⟩
+
+open BoundaryChartNormal ConvexChart in
+/-- **The boundary chart with a horizontal tangent** (proof of Lemma 3.29, Step 1). At a boundary
+point `0` of a `C^{1,α}` domain there is a `C^{1,α}` chart ball `(Q, i, ψ)` whose graph function
+has `∇ψ(0) = 0`, i.e. the normal to `∂U` at `0` is the `i`-th direction of the chart
+coordinates.
+
+Filled gap: the printed WLOG (AKM 7511-7516). Starting from any chart `(Q, i, γ)` of
+Definition B.1 with `∇γ(0) = ℓ`, the Householder rotation `R` with `R(e_i − ℓ) = |e_i − ℓ| e_i`
+gives the coordinates `z = RQy`; in them `U = {G(z', z_i) > 0}` with
+`G(z', t) = (Rᵀ(z', t))_i − γ((Rᵀ(z', t))')`, `∂_t G(0) = |e_i − ℓ| ≥ 1` and `∂_{z'} G(0) = 0`,
+and the implicit function theorem gives `ψ` with `G(z', ψ(z')) = 0`. -/
+theorem exists_c1HolderChartBall_fderiv_eq_zero {d : ℕ} {α : ℝ≥0} {U : Set (Vec d)}
+    (hU : IsCkAlphaDomain 1 α U) (h0 : (0 : Vec d) ∈ frontier U) :
+    ∃ (H ρ ε : ℝ) (Q : Mat d) (i : Fin d) (ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ),
+      0 ≤ H ∧ IsC1HolderChartBall U α H 0 ρ Q i ψ ε ∧ fderiv ℝ ψ 0 = 0 := by
+  obtain ⟨H, ρ, ε, Q, i, γ, hH0, hch⟩ := exists_c1HolderChartBall hU h0
+  have hz0 : ∀ M : Mat d, coordsExcept i (M *ᵥ (0 : Vec d)) = 0 := fun M => by
+    rw [Matrix.mulVec_zero]; rfl
+  have hγ0 : γ 0 = 0 := by
+    have h := hch.apply_eq hU.1 h0
+    rwa [hz0, Matrix.mulVec_zero, Pi.zero_apply] at h
+  obtain ⟨R, r, Mb, K, G, DG, hR, hr, hMb0, hK0, hDs, hDc, ha, hB, hH, hG0, hDG00, hGy⟩ :=
+    exists_chartFunction hch hH0 hγ0
+  obtain ⟨hρ, hQ, -, -, -, hset⟩ := hch
   -- the graph
-  obtain ⟨κ', hκ', hκ'r, ψ, hψ⟩ := exists_implicitGraph hr hr (by norm_num : (0 : ℝ) < 1 / 2) hMb0 hG0
+  obtain ⟨κ', hκ', hκ'r, ψ, hψ⟩ :=
+    exists_implicitGraph hr hr (by norm_num : (0 : ℝ) < 1 / 2) hMb0 hG0
     (fun p hp => (hDs p hp).hasFDerivAt) ha hB
   obtain ⟨hfd, hHolψ, hCk⟩ := isCkAlphaOn_graph hDs hDc ha hB (by norm_num) hMb0 hK0 hH hκ'r
     (fun z hz => ⟨(hψ z hz).1, (hψ z hz).2.1⟩)
@@ -708,13 +755,7 @@ theorem exists_c1HolderChartBall_fderiv_eq_zero {d : ℕ} {α : ℝ≥0} {U : Se
       nlinarith
   have hd0 : fderiv ℝ ψ 0 = 0 := by
     rw [hfd 0 h0κ, graphDeriv, hψ00]
-    have : (DG (0, 0)).comp (ContinuousLinearMap.inl ℝ ({k : Fin d // k ≠ i} → ℝ) ℝ) = 0 := by
-      ext v
-      have hp0 : π' (0, 0) = 0 := by rw [Prod.mk_zero_zero, map_zero]
-      rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply, hDGv, hp0, ← hℓ,
-        hπ' (v, 0), hm, hA, dot_transpose_mulVec, hRm]
-      simp [dot, Pi.single_apply, embed_apply_self]
-    rw [this, smul_zero]
+    rw [hDG00, smul_zero]
   -- the chart ball
   have hz0' := hz0 (R * Q)
   have hball' : ∀ y ∈ ball (0 : Vec d) (min ρ κ'), euclideanNorm ((R * Q) *ᵥ y) < κ' :=
@@ -728,21 +769,14 @@ theorem exists_c1HolderChartBall_fderiv_eq_zero {d : ℕ} {α : ℝ≥0} {U : Se
     have hyρ : y ∈ ball (0 : Vec d) ρ := by
       have : euclideanNorm (y - 0) < min ρ κ' := hy
       exact lt_of_lt_of_le this (min_le_left _ _)
-    set z := (R * Q) *ᵥ y with hzdef
-    have hz' : coordsExcept i z ∈ Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) κ' :=
+    have hz' : coordsExcept i ((R * Q) *ᵥ y) ∈ Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) κ' :=
       mem_ball_zero_iff.2 ((norm_coordsExcept_le i _).trans_lt (hball' y hy))
-    have hzi : z i ∈ Ioo (-r) r := by
-      have h := (abs_apply_le' z i).trans_lt ((hball' y hy).trans_le hκ'r)
+    have hzi : ((R * Q) *ᵥ y) i ∈ Ioo (-r) r := by
+      have h := (abs_apply_le' ((R * Q) *ᵥ y) i).trans_lt ((hball' y hy).trans_le hκ'r)
       exact abs_lt.1 h
-    have hAz : A (coordsExcept i z, z i) = Q *ᵥ y := by
-      rw [hA]
-      simp only
-      rw [embed_coordsExcept, hzdef, ← Matrix.mulVec_mulVec, hRR]
-    have hGz : G (coordsExcept i z, z i) = (Q *ᵥ y) i - γ (coordsExcept i (Q *ᵥ y)) := by
-      rw [hG, hπ', hAz]
     have hUy := Set.ext_iff.1 hset y
     simp only [mem_inter_iff] at hUy
-    rw [← (hψ _ hz').2.2 _ hzi, hGz, sub_pos]
+    rw [← (hψ _ hz').2.2 _ hzi, hGy y, sub_pos]
     constructor
     · intro hyU
       exact (hUy.1 ⟨hyU, hyρ⟩).2

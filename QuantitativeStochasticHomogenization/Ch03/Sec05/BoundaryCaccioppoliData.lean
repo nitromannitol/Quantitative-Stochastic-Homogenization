@@ -92,9 +92,10 @@ theorem negativeSobolevOneNorm_congr {U : Set (Vec d)} (hU : MeasurableSet U) {s
 theorem memLp_mul_of_bound {S : Set (Vec d)} (hS : MeasurableSet S) {f c : Vec d → ℝ}
     (hf : MemLp f 2 (volume.restrict S)) (hc : AEStronglyMeasurable c (volume.restrict S))
     {M : ℝ} (hM : ∀ x ∈ S, |c x| ≤ M) : MemLp (fun x => c x * f x) 2 (volume.restrict S) :=
-  hf.of_le_mul (hc.mul hf.aestronglyMeasurable) ((ae_restrict_iff' hS).2 (Eventually.of_forall fun x hx => by
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
-    exact mul_le_mul_of_nonneg_right (hM x hx) (abs_nonneg _)))
+  hf.of_le_mul (hc.mul hf.aestronglyMeasurable) ((ae_restrict_iff' hS).2
+    (Eventually.of_forall fun x hx => by
+      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
+      exact mul_le_mul_of_nonneg_right (hM x hx) (abs_nonneg _)))
 
 /-- A bounded measurable function is in `L²(S)` for `|S| < ∞`. -/
 theorem memLp_of_bound {S : Set (Vec d)} (hS : MeasurableSet S) (hSt : volume S ≠ ⊤)
@@ -123,34 +124,33 @@ theorem exists_bound_ball {c : Vec d → ℝ} (hc : Continuous c) (R : ℝ) :
     have := hM x (mem_closedBall_of_mem_ball hx)
     rwa [Real.norm_eq_abs] at this⟩
 
-end BoundaryCaccioppoliData
+/-- A bounded vector field stays bounded under a coefficient field: if every `|v(x)_j| ≤ M_j`,
+then `|(a(x) v(x))_i| ≤ M` for some `M`. -/
+theorem exists_bound_mulVec {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {v : Vec d → Vec d}
+    (hv : ∀ j, ∃ M, ∀ x, |v x j| ≤ M) (i : Fin d) :
+    ∃ M, ∀ x, |(a x).mulVec (v x) i| ≤ M := by
+  choose M hM using hv
+  refine ⟨∑ j, Λ * M j, fun x => ?_⟩
+  calc |(a x).mulVec (v x) i| = |∑ j, a x i j * v x j| := rfl
+    _ ≤ ∑ j, |a x i j * v x j| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j, Λ * M j := Finset.sum_le_sum fun j _ => by
+        rw [abs_mul]
+        exact mul_le_mul (a.abs_apply_le x i j) (hM j x) (abs_nonneg _) (by linarith)
 
-open BoundaryCaccioppoliData
-
-variable {d : ℕ}
-
-/-- **The boundary Caccioppoli inequality with Dirichlet data `g`** (Remark 3.27, the standard
-fill behind (3.115)/(3.136)): the test `(u - g)φ²` of the print, through Lemma C.8 on
-`B_ρ ∩ U`, star-shaped with respect to `B_{ρ'}(p)`. -/
-theorem boundaryCaccioppoli_data (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (a : CoefficientField d Λ) {R ρ : ℝ} (hρR : ρ ≤ R)
+/-- **The test function `ζ(u − g)` of Remark 3.27 is in `H¹₀(B_ρ ∩ U)`** (proof of
+`boundaryCaccioppoli_data`): for a smooth cut-off `ζ` supported in `B_ρ`, `ρ ≤ R`, `u − g`
+vanishing on `∂U` within `B_R`, and `B_ρ ∩ U` star-shaped with respect to `B_{ρ'}(p)`. -/
+theorem h01_cutoff_sub {U : Set (Vec d)} (hUo : IsOpen U) {R ρ : ℝ} (hρR : ρ ≤ R)
     {p : Vec d} {ρ' : ℝ} (hρ' : 0 < ρ') (hpV : ball p ρ' ⊆ ball 0 ρ ∩ U)
     (hstar : ∀ y ∈ ball 0 ρ ∩ U, ∀ w ∈ ball p ρ', segment ℝ w y ⊆ ball 0 ρ ∩ U)
     {u : Vec d → ℝ} {G : Vec d → Vec d} (hu : H1 (ball 0 R ∩ U) u G)
-    (hdiv : HasWeakDivergence (ball 0 R ∩ U) (fun x => (a x).mulVec (G x)) (fun _ => 0))
     {g : Vec d → ℝ} (hg : ContDiff ℝ 1 g)
     (hbc : VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x)
       (fun x => G x - gradient g x))
-    {r : ℝ} (hr : 0 < r) (h2r : 2 * r < ρ) (hW0 : volume (ball 0 r ∩ U) ≠ 0) :
-    ENNReal.ofReal (vectorRms volume (ball 0 r ∩ U) (fun x => G x - gradient g x)) ≤
-      ENNReal.ofReal (Real.sqrt (volume.real (ball 0 (2 * r) ∩ U) / volume.real (ball 0 r ∩ U) *
-        (2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 +
-          16384 * Λ)))) *
-        (ENNReal.ofReal (r⁻¹ * scalarRms volume (ball 0 (2 * r) ∩ U) (fun x => u x - g x)) +
-          PDE.eLpMeanNormOn (ball 0 (2 * r) ∩ U) 2
-            (fun x => euclideanNorm ((a x).mulVec (gradient g x)))) := by
-  have h2r0 : 0 < 2 * r := by positivity
-  have hρ : 0 < ρ := h2r0.trans h2r
+    {z : Vec d → ℝ} (hzs : ContDiff ℝ (⊤ : ℕ∞) z) (hzc : HasCompactSupport z)
+    (hzsupp : tsupport z ⊆ ball (0 : Vec d) ρ) :
+    H01 (ball 0 ρ ∩ U) (fun x => z x * (u x - g x))
+      (fun x => z x • (G x - gradient g x) + (u x - g x) • gradient z x) := by
   set S := ball (0 : Vec d) R ∩ U with hSdef
   set V := ball (0 : Vec d) ρ ∩ U with hVdef
   have hSm : MeasurableSet S := ((isOpen_ball_vitali 0 R).inter hUo).measurableSet
@@ -160,35 +160,11 @@ theorem boundaryCaccioppoli_data (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U :
     have h : euclideanNorm (x - 0) < ρ := hx
     show euclideanNorm (x - 0) < R
     linarith
-  have hVS : V ⊆ S := inter_subset_inter_left U hρRsub
   have hVb : Bornology.IsBounded V :=
     (Metric.isBounded_closedBall (x := (0 : Vec d)) (r := ρ)).subset
       fun x hx => mem_closedBall_of_mem_ball hx.1
   have hSt : volume S ≠ ⊤ :=
     ((measure_mono inter_subset_left).trans_lt (volume_ball_ne_top' 0 R).lt_top).ne
-  have hVt : volume V ≠ ⊤ := ((measure_mono hVS).trans_lt hSt.lt_top).ne
-  -- the cut-off: `ζ = 1` on `B_{2r}`, supported in `B_ρ`
-  let ζc := PDE.quantitativeBallCutoff (0 : Vec d) h2r0.le h2r
-  set z : Vec d → ℝ := ζc.toFun with hzdef
-  have hzs : ContDiff ℝ (⊤ : ℕ∞) z := ζc.smooth
-  have hzc : HasCompactSupport z := ζc.hasCompactSupport
-  have hzsupp : tsupport z ⊆ ball (0 : Vec d) ρ := by
-    rw [ball_eq_euclideanBall 0 hρ]
-    exact ζc.tsupport_subset
-  have hz01 : ∀ x, |z x| ≤ 1 := fun x => by
-    rw [abs_of_nonneg (ζc.nonneg x)]
-    exact ζc.le_one x
-  have hz1 : ∀ x ∈ ball (0 : Vec d) (2 * r), ∀ᶠ y in 𝓝 x, z y = 1 := fun x hx =>
-    Filter.eventually_of_mem ((isOpen_ball_vitali 0 _).mem_nhds hx) fun y hy => by
-      apply ζc.eq_one_on_inner
-      rw [← ball_eq_euclideanBall 0 h2r0]
-      exact hy
-  have hzg1 : ∀ x ∈ ball (0 : Vec d) (2 * r), gradient z x = 0 := fun x hx => by
-    have hev : z =ᶠ[𝓝 x] fun _ => 1 := hz1 x hx
-    funext i
-    unfold gradient coordinateDerivative
-    rw [hev.fderiv_eq]
-    simp
   have hzout : ∀ x ∉ tsupport z, z x = 0 ∧ gradient z x = 0 := fun x hx => by
     refine ⟨image_eq_zero_of_notMem_tsupport hx, ?_⟩
     have hev : z =ᶠ[𝓝 x] fun _ => 0 := notMem_tsupport_iff_eventuallyEq.1 hx
@@ -196,13 +172,6 @@ theorem boundaryCaccioppoli_data (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U :
     unfold gradient coordinateDerivative
     rw [hev.fderiv_eq]
     simp
-  -- bounds for `∇z`, `g` and `∇g`
-  have hdz : ∀ i, Continuous fun x => gradient z x i := fun i =>
-    (contDiff_top_coordinateDerivative hzs i).continuous
-  have hdzb : ∀ i, ∃ M, ∀ x, |gradient z x i| ≤ M := fun i => by
-    obtain ⟨M, hM⟩ := (hdz i).bounded_above_of_compact_support
-      (HasCompactSupport.coordinateDerivative hzc i)
-    exact ⟨M, fun x => by simpa [Real.norm_eq_abs] using hM x⟩
   have hdg : ∀ i, Continuous fun x => gradient g x i := fun i =>
     (hg.continuous_fderiv one_ne_zero).clm_apply continuous_const
   obtain ⟨Mg, hMg⟩ := exists_bound_ball hg.continuous R
@@ -277,6 +246,95 @@ theorem boundaryCaccioppoli_data (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U :
       ((ae_restrict_iff' hVm).2 (Eventually.of_forall fun x hx => ?_))
     · simp only [hWdef, hwdef, indicator_of_mem hx.2]
     · simp only [hDWdef, hDwdef, indicator_of_mem hx.2]
+  exact hH0w
+
+end BoundaryCaccioppoliData
+
+open BoundaryCaccioppoliData
+
+variable {d : ℕ}
+
+/-- **The boundary Caccioppoli inequality with Dirichlet data `g`** (Remark 3.27, the standard
+fill behind (3.115)/(3.136)): the test `(u - g)φ²` of the print, through Lemma C.8 on
+`B_ρ ∩ U`, star-shaped with respect to `B_{ρ'}(p)`. -/
+theorem boundaryCaccioppoli_data (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) (a : CoefficientField d Λ) {R ρ : ℝ} (hρR : ρ ≤ R)
+    {p : Vec d} {ρ' : ℝ} (hρ' : 0 < ρ') (hpV : ball p ρ' ⊆ ball 0 ρ ∩ U)
+    (hstar : ∀ y ∈ ball 0 ρ ∩ U, ∀ w ∈ ball p ρ', segment ℝ w y ⊆ ball 0 ρ ∩ U)
+    {u : Vec d → ℝ} {G : Vec d → Vec d} (hu : H1 (ball 0 R ∩ U) u G)
+    (hdiv : HasWeakDivergence (ball 0 R ∩ U) (fun x => (a x).mulVec (G x)) (fun _ => 0))
+    {g : Vec d → ℝ} (hg : ContDiff ℝ 1 g)
+    (hbc : VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x)
+      (fun x => G x - gradient g x))
+    {r : ℝ} (hr : 0 < r) (h2r : 2 * r < ρ) (hW0 : volume (ball 0 r ∩ U) ≠ 0) :
+    ENNReal.ofReal (vectorRms volume (ball 0 r ∩ U) (fun x => G x - gradient g x)) ≤
+      ENNReal.ofReal (Real.sqrt (volume.real (ball 0 (2 * r) ∩ U) / volume.real (ball 0 r ∩ U) *
+        (2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 +
+          16384 * Λ)))) *
+        (ENNReal.ofReal (r⁻¹ * scalarRms volume (ball 0 (2 * r) ∩ U) (fun x => u x - g x)) +
+          PDE.eLpMeanNormOn (ball 0 (2 * r) ∩ U) 2
+            (fun x => euclideanNorm ((a x).mulVec (gradient g x)))) := by
+  have h2r0 : 0 < 2 * r := by positivity
+  have hρ : 0 < ρ := h2r0.trans h2r
+  set S := ball (0 : Vec d) R ∩ U with hSdef
+  set V := ball (0 : Vec d) ρ ∩ U with hVdef
+  have hSm : MeasurableSet S := ((isOpen_ball_vitali 0 R).inter hUo).measurableSet
+  have hVo : IsOpen V := (isOpen_ball_vitali 0 ρ).inter hUo
+  have hVm : MeasurableSet V := hVo.measurableSet
+  have hρRsub : ball (0 : Vec d) ρ ⊆ ball 0 R := fun x hx => by
+    have h : euclideanNorm (x - 0) < ρ := hx
+    show euclideanNorm (x - 0) < R
+    linarith
+  have hVS : V ⊆ S := inter_subset_inter_left U hρRsub
+  have hSt : volume S ≠ ⊤ :=
+    ((measure_mono inter_subset_left).trans_lt (volume_ball_ne_top' 0 R).lt_top).ne
+  have hVt : volume V ≠ ⊤ := ((measure_mono hVS).trans_lt hSt.lt_top).ne
+  -- the cut-off: `ζ = 1` on `B_{2r}`, supported in `B_ρ`
+  let ζc := PDE.quantitativeBallCutoff (0 : Vec d) h2r0.le h2r
+  set z : Vec d → ℝ := ζc.toFun with hzdef
+  have hzs : ContDiff ℝ (⊤ : ℕ∞) z := ζc.smooth
+  have hzc : HasCompactSupport z := ζc.hasCompactSupport
+  have hzsupp : tsupport z ⊆ ball (0 : Vec d) ρ := by
+    rw [ball_eq_euclideanBall 0 hρ]
+    exact ζc.tsupport_subset
+  have hz01 : ∀ x, |z x| ≤ 1 := fun x => by
+    rw [abs_of_nonneg (ζc.nonneg x)]
+    exact ζc.le_one x
+  have hz1 : ∀ x ∈ ball (0 : Vec d) (2 * r), ∀ᶠ y in 𝓝 x, z y = 1 := fun x hx =>
+    Filter.eventually_of_mem ((isOpen_ball_vitali 0 _).mem_nhds hx) fun y hy => by
+      apply ζc.eq_one_on_inner
+      rw [← ball_eq_euclideanBall 0 h2r0]
+      exact hy
+  have hzg1 : ∀ x ∈ ball (0 : Vec d) (2 * r), gradient z x = 0 := fun x hx => by
+    have hev : z =ᶠ[𝓝 x] fun _ => 1 := hz1 x hx
+    funext i
+    unfold gradient coordinateDerivative
+    rw [hev.fderiv_eq]
+    simp
+  -- bounds for `∇z`, `g` and `∇g`
+  have hdz : ∀ i, Continuous fun x => gradient z x i := fun i =>
+    (contDiff_top_coordinateDerivative hzs i).continuous
+  have hdzb : ∀ i, ∃ M, ∀ x, |gradient z x i| ≤ M := fun i => by
+    obtain ⟨M, hM⟩ := (hdz i).bounded_above_of_compact_support
+      (HasCompactSupport.coordinateDerivative hzc i)
+    exact ⟨M, fun x => by simpa [Real.norm_eq_abs] using hM x⟩
+  have hdg : ∀ i, Continuous fun x => gradient g x i := fun i =>
+    (hg.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  obtain ⟨Mg, hMg⟩ := exists_bound_ball hg.continuous R
+  have hdgb : ∀ i, ∃ M, ∀ x ∈ ball (0 : Vec d) R, |gradient g x i| ≤ M := fun i =>
+    exists_bound_ball (hdg i) R
+  -- `e = u - g` and `E = G - ∇g` on `S`
+  have hgS : MemLp g 2 (volume.restrict S) :=
+    memLp_of_bound hSm hSt hg.continuous.aestronglyMeasurable fun x hx => hMg x hx.1
+  have hdgS : ∀ i, MemLp (fun x => gradient g x i) 2 (volume.restrict S) := fun i => by
+    obtain ⟨M, hM⟩ := hdgb i
+    exact memLp_of_bound hSm hSt (hdg i).aestronglyMeasurable fun x hx => hM x hx.1
+  have heS : MemLp (fun x => u x - g x) 2 (volume.restrict S) := hu.1.sub hgS
+  -- the test `z (u - g)` in `H¹₀(B_ρ ∩ U)`
+  set w : Vec d → ℝ := fun x => z x * (u x - g x) with hwdef
+  set Dw : Vec d → Vec d := fun x => z x • (G x - gradient g x) + (u x - g x) • gradient z x
+    with hDwdef
+  have hH0w : H01 V w Dw := h01_cutoff_sub hUo hρR hρ' hpV hstar hu hg hbc hzs hzc hzsupp
   -- its equation in `B_ρ ∩ U`
   set F : Vec d → Vec d := fun x => z x • (a x).mulVec (gradient g x) -
     (u x - g x) • (a x).mulVec (gradient z x) with hFdef
@@ -317,19 +375,11 @@ theorem boundaryCaccioppoli_data (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U :
     have h1 : MemLp (fun x => z x * (a x).mulVec (gradient g x) i) 2 (volume.restrict V) :=
       memLp_mul_of_bound hVm (memLp_coefficient_mulVec_apply a hdgV i)
         hzs.continuous.aestronglyMeasurable fun x _ => hz01 x
-    have hb : ∃ M, ∀ x, |(a x).mulVec (gradient z x) i| ≤ M := by
-      choose M hM using hdzb
-      refine ⟨∑ j, Λ * M j, fun x => ?_⟩
-      calc |(a x).mulVec (gradient z x) i| = |∑ j, a x i j * gradient z x j| := rfl
-        _ ≤ ∑ j, |a x i j * gradient z x j| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ j, Λ * M j := Finset.sum_le_sum fun j _ => by
-            rw [abs_mul]
-            exact mul_le_mul (a.abs_apply_le x i j) (hM j x) (abs_nonneg _)
-              (by linarith)
-    obtain ⟨M, hM⟩ := hb
+    obtain ⟨M, hM⟩ := exists_bound_mulVec hΛ a hdzb i
     have h2 : MemLp (fun x => (a x).mulVec (gradient z x) i * (u x - g x)) 2
         (volume.restrict V) :=
-      memLp_mul_of_bound hVm heV (memLp_coefficient_mulVec_apply a hdzV i).aestronglyMeasurable fun x _ => hM x
+      memLp_mul_of_bound hVm heV (memLp_coefficient_mulVec_apply a hdzV i).aestronglyMeasurable
+        fun x _ => hM x
     have heq : (fun x => F x i) = fun x => z x * (a x).mulVec (gradient g x) i -
         (a x).mulVec (gradient z x) i * (u x - g x) := by
       funext x
