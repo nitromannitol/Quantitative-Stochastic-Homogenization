@@ -17,7 +17,8 @@ and `x, y ∈ ℝ^d`, with the integrand `I(s, z) = ∇_z P(t − s, y, z) · (b
   its own reflected transpose). The gradients of the columns are those of (E.1); by (E.3) and the
   uniqueness of weak gradients they agree almost everywhere with the gradients `DyQ`, `DyP` of
   (E.2) used by `I` (`ae_eq_grad_univ`).
-* `tendsto_duhamel` (every `d`): `∫_{(ε, t−ε) × ℝ^d} I → P(t, x, y) − Q(t, x, y)` as `ε ↓ 0`. For
+* `tendsto_duhamel_pos` (`d > 0`) and `duhamel_limit` (every `d`):
+  `∫_{(ε, t−ε) × ℝ^d} I → P(t, x, y) − Q(t, x, y)` as `ε ↓ 0`. For
   `d > 0` the two terms above tend to `P(t, x, y)` and `Q(t, y, x) = Q(t, x, y)` by the initial
   traces (E.1) tested with the moving functions `P(t − ε, ·, y)`, `Q(t − ε, ·, x)`
   (`tendsto_integral_mul_of_hasInitialDirac_moving`, uniform convergence on balls by continuity,

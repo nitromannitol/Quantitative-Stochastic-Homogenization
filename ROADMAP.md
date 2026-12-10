@@ -397,11 +397,11 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 9.1 | Optimal decay of the parabolic semigroup | in progress (statement approved, `theorem_9_1_statement`, `Ch09/Sec01/Statements.lean`) |
-| Lemma 9.2 |  | in progress (statement approved, `lemma_9_2_statement`, `Ch09/Sec01/Statements.lean`) |
-| Lemma 9.3 | Localization of P | in progress (statement approved, `lemma_9_3_statement`, `Ch09/Sec01/Statements.lean`) |
-| Lemma 9.4 | Localization of u | in progress (statement approved, `lemma_9_4_statement`, `Ch09/Sec01/Statements.lean`) |
-| Lemma 9.5 |  | in progress (statement approved, `lemma_9_5_statement`, `Ch09/Sec01/Statements.lean`) |
+| Theorem 9.1 | Optimal decay of the parabolic semigroup | in progress (statement approved, `theorem_9_1_statement`, `Ch09/Sec01/Statements.lean`; printed step proved, `theorem_9_1_of`, `Ch09/Sec01/Theorem91Of.lean`; inputs open: b16, Lemmas 9.2, 9.5, 9.7, 9.8, 9.10) |
+| Lemma 9.2 |  | in progress (statement approved, `lemma_9_2_statement`, `Ch09/Sec01/Statements.lean`, gradient half restated by statement erratum L92-grad; proved from Proposition E.1, `lemma_9_2_of`, `Ch09/Sec01/Lemma92Of.lean`; input open) |
+| Lemma 9.3 | Localization of P | in progress (statement approved, `lemma_9_3_statement`, `Ch09/Sec01/Statements.lean`; printed step proved with route deviations 9.16-t, 9.16-t2, L93-norm, `lemma_9_3_of_duhamel`, `Ch09/Sec01/Lemma93Step1.lean`; inputs open: Proposition E.1, `greenDuhamel_statement` (b17), `greenHolderGain_statement` (b24)) |
+| Lemma 9.4 | Localization of u | in progress (statement approved, `lemma_9_4_statement`, `Ch09/Sec01/Statements.lean`; (9.24) omitted, statement erratum L94-grad; proved from Proposition E.1, `lemma_9_4_of`, `Ch09/Sec01/Lemma94Of.lean`; input open) |
+| Lemma 9.5 |  | in progress (statement approved, `lemma_9_5_statement`, `Ch09/Sec01/Statements.lean`; printed step proved, `lemma_9_5_of`, `Ch09/Sec01/Lemma95Of.lean`; inputs open: b16, Proposition E.1, Lemmas 9.2, 9.6) |
 | Lemma 9.6 |  | in progress (statement approved, `lemma_9_6_statement`, `Ch09/Sec01/Statements.lean`; printed step proved, inputs open: `lemma_9_6_of`, `Ch09/Sec01/Lemma96Of.lean`) |
 | Lemma 9.7 |  | printed steps proved from inputs (`lemma_9_7_of`, `Ch09/Sec01/Lemma97Proof.lean`); inputs open: b16, E.1, Lemma 9.3 |
 | Lemma 9.8 |  | in progress (statement approved, `lemma_9_8_statement`, `Ch09/Sec01/Statements.lean`) |
@@ -412,7 +412,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `theorem_9_12_of`, `Ch09/Sec02/Theorem912Of.lean`; inputs open: (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1, uniqueness of the parabolic Green function, and the library statement b19 `measurableCorrectors_statement`; not complete until they are) |
+| Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`; printed step proved, `theorem_9_12_of`, `Ch09/Sec02/Theorem912Of.lean`; `theorem_9_12_of_inputs`, `Ch09/Sec02/MeasurableCorrectorsProof.lean`, with uniqueness and b19 (`measurableCorrectors`) supplied; inputs open: (9.73), Lemma 9.15, (9.66) (from Lemma 9.14, `estimate_9_66_of_lemma_9_14`), (9.70), Proposition E.1; not complete until they are) |
 | Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; `d = 2` restated by erratum C913-d2: the random additive constant `c(y)`, `greenConstant2`) |
 | Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`; `d > 2`: printed step proved; inputs open (Proposition E.1, Theorem 9.1), `lemma_9_14_three_le_of`, `Ch09/Sec02/Lemma914Bound.lean`; `d = 2` open; the consequence (9.70) of (9.63), `estimate_9_70_of_lemma_9_14`, `Ch09/Sec02/Estimates966970Of.lean`: printed step proved; inputs open; the consequence (9.66) of (9.65) and (9.63), `estimate_9_66_of_lemma_9_14`, `Ch09/Sec02/Estimate966Of.lean`: printed step proved; inputs open) |
 | Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 5; printed step proved, `Lemma915.lemma_9_15_of`, `Ch09/Sec02/Lemma915Local.lean`, `Lemma915ThreeLe.lean`, `Lemma915Two.lean`; inputs open: (9.70) (via Lemma 9.14), (4.147) of Proposition 4.27 (team A, qa-269) for d = 2; not complete until they are) |

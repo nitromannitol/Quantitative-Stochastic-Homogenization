@@ -26,7 +26,8 @@ ROUTE TABLE (book step | Lean):
 - "η − 1 is larger than the constant M in Lemma 9.17" (24134–24136) | `η := max 2 (M + 2)`.
 - "T ⩾ C₀ with C₀ large enough that t ⩾ η⁻¹C₀ and s ⩾ ηt imply C (s/t)^{1/2} s^{−δ} ⩽ 1/4"
   (24137–24142) | `C₀ ⩾ η r^{−1/δ}` and `hsδ`, with `1/4` replaced by the parameter `ε` of the
-  closing rule (`ε = 1/4` for `σ ⩾ 1`, as printed).
+  closing rule (`ε = 1/4` for `σ ⩾ 1`, as printed). The printed "s ⩾ ηt" is read with the book's
+  later "t ⩽ s ⩽ Ct" (24148), here `s ≤ ηt`: the proof uses `s ≤ ηt` (`hsη`).
 - the second term, Lemma 9.19, "since s ⩽ Ct" (24150–24160) | `h19` and `rpow_split`
   (`t^{−1/2} = η^{1/2}(t + s)^{−1/2}`).
 - "Comparing the previous two displays with (9.103) ... if C ⩾ C₀ ... C̄ ⩽ ½C" (24161–24184) |

@@ -464,7 +464,8 @@ for `β ∈ (0, 1)`, `q > 1`, `βq > 1` there is `C < ∞` with
 `[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for every `h ∈ C_c^∞(B₁)`.
 
 Filled gap (AKM.txt 30096-30097): the zero extension bound behind "localize in (D.22)", proved for
-`βq < 1` in FractionalHardy.lean, and for `βq > 1` in FractionalHardyGT1.lean (`zeroExtensionBoundGT1`).
+`βq < 1` in FractionalHardy.lean, and for `βq > 1` in FractionalHardyGT1.lean
+(`zeroExtensionBoundGT1`).
 At `βq = 1` it does not hold (STATEMENT ERRATUM D6-frac, AppD/RemarkD6Statements.lean). -/
 def ZeroExtensionBoundGT1 (d : ℕ) : Prop :=
   1 ≤ d → ∀ β q : ℝ, 0 < β → β < 1 → 1 < q → 1 < β * q →

@@ -10,8 +10,8 @@ Appendix A, (A.1)–(A.2). For `s ≥ 1` the triangle inequality `X + Y ≤ O_s(
   `X ≤ O_s(θ₁)`, `Y ≤ O_s(θ₂)` ⟹ `X + Y ≤ O_s((θ₁^s + θ₂^s)^{1/s})`,
 
 by `(u + v)^s ≤ u^s + v^s` and the convexity of `exp`, with weights `θᵢ^s / (θ₁^s + θ₂^s)`.
-This is the sum rule of the closing step of the induction (9.73) for `σ < 1` (erratum candidate
-E-9.73-sum, pending). A helper of the library: no printed statement.
+This is the sum rule of the closing step of the induction (9.73) for `σ < 1` (approved erratum
+E-9.73-sum). A helper of the library: no printed statement.
 -/
 
 open MeasureTheory

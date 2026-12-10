@@ -45,10 +45,11 @@ variable {d : ℕ}
 
 /-- **(8.76) for the data of Section 9.2** (AKM.txt 20707-20713, with the random scale of
 Theorem 8.20 and Remark 8.14): the form (8.76) takes for Section 9.2 data; derived from
-`theorem_8_20_statement` in a later card, together with Proposition E.1 and uniqueness (the
-Nash–Aronson constant `CA` of 8.20 is fixed as the E.1 constant), the existence of homogenization
-data with a.s. continuous corrector potentials, and, for `Λ = 1` (8.20 assumes `1 < Λ`), a separate
-argument (`a = Id`) (ruling lc-team-c, 9 Dec; not a named input). For every `τ ∈ (0, d)` there
+`theorem_8_20_statement` by `greenScale_8_76_of` (`Ch09/Sec02/GreenScale876Of.lean`), together
+with Proposition E.1 and uniqueness (the Nash–Aronson constant `CA` of 8.20 is fixed as the E.1
+constant), the existence of homogenization data with a.s. continuous corrector potentials, and, for
+`Λ = 1` (8.20 assumes `1 < Λ`), a separate argument (`a = Id`)
+(ruling lc-team-c, 9 Dec; not a named input). For every `τ ∈ (0, d)` there
 is a random field `Y` with `Y(y) ⩽ O_τ(C₀)`, jointly measurable and continuous in `y`, such that,
 for `√t ⩾ Y(x) ∧ Y(y)`,
 `|P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−δ(d−τ)} t^{−d/2} exp(−α|x − y|²/(4t))`. -/

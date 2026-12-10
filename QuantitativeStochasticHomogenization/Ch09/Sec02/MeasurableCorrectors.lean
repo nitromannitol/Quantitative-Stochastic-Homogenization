@@ -2,7 +2,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04FirstOrderCorrectors
 import QuantitativeStochasticHomogenization.Front.Assumptions
 
 /-!
-# First-order correctors with jointly measurable potentials (library statement, batch b19)
+# First-order correctors with jointly measurable, a.s. continuous potentials
+
+Library statement, batch b19.
 
 Armstrong–Kuusi–Mourrat, Lemma 3.16 (AKM.txt 6929-6937) and Definition 3.14 (AKM.txt 6900-6905):
 "Lemma 3.16 There exists a family {∇φ_e : e ∈ R^d} ⊆ L²_pot such that ∇A₁ := {∇u : u ∈ A₁} =
@@ -15,7 +17,8 @@ presupposes a version of the potential `φ_e` measurable in `(a, x)`; the librar
 asks the measurability of the gradient only (`measurable_grad`). Theorem 9.12 has no corrector in
 its statement while its proof (through `S(T, C, σ, α)`, (9.59)) uses one. This named statement
 supplies correctors in the coordinate directions with jointly measurable potentials; it is a
-hypothesis of `theorem_9_12_of` until proved (library FILL, not a numbered result).
+hypothesis of `theorem_9_12_of`, proved as `measurableCorrectors` (`MeasurableCorrectorsProof.lean`)
+and supplied in `theorem_9_12_of_inputs` (library FILL, not a numbered result).
 -/
 
 open MeasureTheory

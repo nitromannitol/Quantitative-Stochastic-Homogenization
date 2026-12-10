@@ -828,10 +828,10 @@ theorem lintegral_rpow_two_eq_l93 (U : Set (Vec d)) (F : Vec d → Vec d) :
 ROUTE DEVIATION (erratum L93-norm): the printed normalization is used only for `t ⩽ c r²`, where
 `|N − 1| ⩽ 1/2`; for larger `t` the deterministic kernel replaces it (`Lemma93Bump`).
 
-ROUTE DEVIATION (erratum 9.16-t): Step 1 ((9.15), AKM.txt 21733-21790) uses the Duhamel formula
-(9.16) with the time argument `t − s` (the book prints `s`), and the bound after it (AKM.txt
+ROUTE DEVIATION (errata 9.16-t, 9.16-t2): Step 1 ((9.15), AKM.txt 21733-21790) uses the Duhamel
+formula (9.16) with the time argument `t − s` (the book prints `s`), and the bound after it (AKM.txt
 21750-21770) is computed as printed on `s ∈ (0, t/2]`, and on `(t/2, t)` with balls of radius
-`√(t − s)` and the Hölder gain of the Green function (row 9.16-t2). Here (9.15) enters as the
+`√(t − s)/16` and the Hölder gain of the Green function (row 9.16-t2). Here (9.15) enters as the
 hypothesis `greenLocalization_statement`. -/
 theorem lemma_9_3_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)
     (h915 : ∀ (d : ℕ) (Λ : ℝ) (hΛ : 1 ≤ Λ), greenLocalization_statement d Λ hΛ) :

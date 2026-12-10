@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppD.FractionalHardyOuter
 /-!
 # The fractional Hardy inequality on `B₁` for `βq > 1`, part 3: the sum over the chain
 
-FILL (library, D6-frac repair (ii), card c52ii); see AppD/FractionalHardyChain.lean and
+FILL (library, D6-frac repair (i), card c52ii); see AppD/FractionalHardyChain.lean and
 AppD/FractionalHardyOuter.lean. The near-boundary bound (`ofReal_rpow_mul_le_outer_sum`) and the
 Tonelli bound per step are summed with the geometric weights `σ^k 2^{-ks} 2^k = σ (σ 2^{1-s})^k`,
 `σ = 2^{(s-1)/2}`, so `σ 2^{1-s} = 2^{(1-s)/2} < 1` because `s = βq > 1`. Results:
@@ -86,7 +86,7 @@ theorem ofReal_rpow_mul_le_outer_sum {q s σ : ℝ} (hq : 1 < q) (hs : 0 ≤ s) 
             (ENNReal.sum_le_tsum _)))
 
 /-- **The fractional Hardy inequality on `B₁` for `βq > 1`** (card c52ii, library FILL for
-Remark D.6, D6-frac repair (ii)): there is `C(d, β, q) < ∞` such that for every test
+Remark D.6, D6-frac repair (i)): there is `C(d, β, q) < ∞` such that for every test
 `h ∈ C_c^∞(B₁)`, `∫_{B₁} |h|^q (1 - |x|)^{-βq} ≤
 C (∫_{B₁} |h|^q + ∫_{B₁} ∫_{B₁} |h(x) - h(y)|^q / |x - y|^{d+βq})`. -/
 theorem lintegral_hardy_weight_le_of_one_lt (hd : 1 ≤ d) {β q : ℝ} (_hβ : 0 < β) (hq : 1 < q)
@@ -238,7 +238,7 @@ theorem lintegral_hardy_weight_le_of_one_lt (hd : 1 ≤ d) {β q : ℝ} (_hβ : 
         exact le_self_add
 
 /-- **The zero extension from `B₁` for `βq > 1`** (card c52ii; library FILL for Remark D.6,
-D6-frac repair (ii)): for `β ∈ (0, 1)`, `q > 1`, `βq > 1` there is `C(d, β, q) < ∞` with
+D6-frac repair (i)): for `β ∈ (0, 1)`, `q > 1`, `βq > 1` there is `C(d, β, q) < ∞` with
 `[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for every `h ∈ C_c^∞(B₁)`.
 Proof: `fractionalSeminorm_rpow_le_of_support` (c52a) and `lintegral_hardy_weight_le_of_one_lt`,
 as `fractionalSeminorm_rpow_le_of_test_of_lt_one` (AppD/FractionalHardy.lean). -/

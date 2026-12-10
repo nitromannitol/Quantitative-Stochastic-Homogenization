@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppD.RemarkD6Fractional
 /-!
 # The fractional Hardy inequality on `B₁` for `βq > 1`, part 2, and the zero extension
 
-FILL (library, D6-frac repair (ii), card c52ii); see AppD/FractionalHardyChain.lean. With
+FILL (library, D6-frac repair (i), card c52ii); see AppD/FractionalHardyChain.lean. With
 `s = βq > 1` and `δ(x) = 1 - |x|`, the chain of AppD/FractionalHardyChain.lean, Hölder's inequality
 with the weights `σ^k`, `σ = 2^{(s-1)/2}`, and Jensen's inequality give, for `x` with `δ(x) ≤ 1/4`,
 * `δ^{-s} (⨍_{Q_0} |h(y) - h(x)|)^q ≤ |B₁|^{-1} ∫_{B₁} K(x, y) dy`

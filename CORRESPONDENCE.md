@@ -1480,6 +1480,14 @@ Proofs so far:
   (0.10)–(0.11) has homogenization data, and `blockCLT_of_uniformAdditivity` and its two
   companions (`Ch05/Sec04/BlockEstimatesFromCorrectors.lean`) give Lemma 5.29 (i)–(iii) from
   Theorem 4.6 (i) with constants uniform over the laws.
+- **Continuous, jointly measurable corrector potentials** (library FILL B1; `Ch03/Sec04/ContinuousCorrectorsLocal.lean`,
+  `Ch03/Sec04/ContinuousCorrectors.lean`). The book never chooses a representative of `φ_e`; Lemmas 9.15, 9.17, 9.18, (9.73)
+  (Statements: joint measurability and a.s. continuity of `(a, x) ↦ φ_{e_k}(a, x)`) and Theorem 8.20 use one.
+  `exists_continuousPotentials`: from any homogenization data, data with the same `ā` and the same gradients whose potentials
+  `Ψ(a, x) = limsup_n ∫₀¹ (ζ_{1/(n+1)} ∗ ∇φ_e(a))(t x) · x dt` (`continuousPotential`) are jointly measurable
+  (`measurable_lineMollified`, no measurable selection) and a.s. continuous (`exists_ball_holder` on `B_{2(n+1)}`); they differ
+  from the given ones a.s. by a constant, a.e. in `x`. `homogenizationDataExists_continuous(_unitVector)`: such data for every
+  law, `d ≥ 2`, `Λ > 1` (the case `Λ = 1` is not covered; the consumers have the same range). Status: proved (library).
 
 ## Remark 3.13: Theorem 3.8 on balls centred at other points (`Ch03/Sec03/Theorem38Translate.lean`, `Ch03/Sec03/Theorem38Lattice.lean`, `Ch03/Sec03/Theorem38Round.lean`, `Ch03/Sec03/Theorem38RoundIII.lean`, `Ch03/Sec03/Theorem38AllKAtRound.lean`, `Ch03/Sec03/Theorem38AllKAt.lean`)
 
@@ -1863,7 +1871,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Proofs: (D.27) `remarkD6_D27` and (D.28) `remarkD6_D28` without hypothesis; the zero extension bound
   `[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for tests `h` of `B₁`, `βq > 1`, behind "This allows us to localize in (D.22)" (AKM.txt 30096-30097),
   formerly the hypothesis `ZeroExtensionBoundGT1` of `remarkD6_D27_of_zeroExtension` and `remarkD6_D28_of_zeroExtension`, is
-  proved (`zeroExtensionBoundGT1`, `AppD/FractionalHardyGT1.lean`, via the fractional Hardy inequality
+  proved (`zeroExtensionBoundGT1` (library FILL), `AppD/FractionalHardyGT1.lean`, via the fractional Hardy inequality
   `fractionalSeminorm_rpow_le_of_test_of_one_lt`, `AppD/FractionalHardyChain.lean`, `AppD/FractionalHardyOuter.lean`).
 
 - **Lemma D.4** (`lemmaD4`). The maximal function `maximalFunction f` is the centered maximal
@@ -3076,11 +3084,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   route deviation, STATEMENT ERRATUM L92-grad (approved lc-coord2 2026-12-09T19:23Z; batch b14a).
 - Lemma 9.3: the localized Green function is locally bounded for each `a`, and `Pr` and `∇_y Pr` are jointly
   `F(B_r(x)) ⊗ Borel`-measurable: the form that the proof of Lemma 9.4 uses.
-  Proof (in progress, `Ch09/Sec01/Lemma93*.lean`): route deviation, errata 9.16-t and L93-norm, filled gap
-  L93-gap (pending check). 9.16-t: the identity (9.16) is the library statement `greenDuhamel_statement`
+  Proof: proved as `lemma_9_3_of_duhamel` (`Ch09/Sec01/Lemma93Step1.lean`) from Proposition E.1,
+  `greenDuhamel_statement` (b17) and `greenHolderGain_statement` (b24): route deviation, errata 9.16-t, 9.16-t2 and
+  L93-norm. 9.16-t: the identity (9.16) is the library statement `greenDuhamel_statement`
   (batch b17), the book's `∇_z P(s, y, z)` is `∇_z P(t − s, y, z)`, limit form. L93-norm: the normalized
-  construction for `t ⩽ c r²`, a deterministic unit-mass bump `φ(x − y)` for `t > c r²`. L93-gap: the bound
-  after (9.16) near `s = t` uses the interior Hölder estimate (Proposition E.3 on balls). Filled gap (Minkowski):
+  construction for `t ⩽ c r²`, a deterministic unit-mass bump `φ(x − y)` for `t > c r²`. 9.16-t2 (supersedes the
+  earlier L93-gap): the bound after (9.16) near `s = t` uses the Hölder gain of the Green function (b24), since
+  Proposition E.3 on balls does not apply to the Green function. Filled gap (Minkowski):
   the bound of `∇_y ∫ P̃_r dx'` (AKM.txt 21962-21970) uses (9.19), an `L²` bound on balls, through Minkowski's
   integral inequality (`lintegral_euclideanSq_integral_le`, `Ch09/Sec01/Lemma93Gradient.lean`); the weak
   gradient of `P̃_r / N` uses the Sobolev quotient rule (`HasWeakGradient.div_of_ge`, `AppB/SobolevQuotient.lean`, card cQR).
@@ -3101,6 +3111,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   random variable" (accepted by lc-coord, 2026-12-08).
   (9.24) is omitted: route deviation, STATEMENT ERRATUM L94-grad (approved lc-coord2 2026-12-10): it bounds
   `∇ₓ(u − u′)` while (9.14) is a `∇_y` bound; no consumer uses it (Lemma 9.10, Step 2, uses (9.23) and the measurability).
+  Proof: `lemma_9_4_of` (`Ch09/Sec01/Lemma94Of.lean`), printed step proved from Proposition E.1 (input open); route audit
+  ra-wave6 PASS. FILL (form): `g` is not given jointly `F(B_r(x)) ⊗ Borel`-measurable, so the `y`-integral of the
+  per-`y` `F(B_r(x))`-measurable integrands is shown almost surely equal to `E[u′ | F(B_r(x))]` (Fubini and pull-out,
+  `exists_localSigma_ae_eq_semigroupSolution_localized`). FILL: the integrability of `∇P(t, x, ·)` and `∇P_r(t, x, ·)`
+  by (9.9) (`exists_lintegral_greenGradient_le`, from Proposition E.1) and (9.36) (`lintegral_gradY_localized_le`).
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
@@ -3129,9 +3144,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deliverable), `heatKernelIsGreen_statement` (the case `Λ = 1`). As printed (AKM.txt 22045-22075): `θ = d(σ + 2)/4`; on
   `{Y_θ(y) ⩽ √s}` the second summand of (8.70) and Lemma A.4 with (9.26); on `{Y_θ(y) > √s}` the Nash–Aronson bound (E.7),
   the Gaussian bound of `P̄`, `1{Y_θ ⩾ √s} ⩽ (Y_θ/√s)^{θ/σ}` with `Y_θ = O_θ(C)`, the deterministic half of (9.26) and
-  Lemma A.4. `δ_{9.6} = min(δ_{8.20} d/4, d/16)`. FILL: the measurability of the left side of (9.27) (the semigroup
+  Lemma A.4. `δ_{9.6} = min(δ_{8.20} d/4, d/16)`. Typo reading: AKM 22051 prints `s^{−δ(d−σ)}`; Theorem 8.20 at the
+  exponent `θ` gives `δ(d−θ) = δ·d(2−σ)/4` (`σ` for `θ`). FILL: the measurability of the left side of (9.27) (the semigroup
   identity of Proposition E.1 and the joint measurability of `u`); the deterministic half of (9.26) for a.e. `y`, a.s.
-  (`ae_ae_comm`). For `Λ = 1` (8.20 is stated for `Λ > 1`) the integrand is `0` (`P = P̄` by uniqueness).
+  (`ae_ae_comm`). FILL (Theorem 8.20 is stated for `Λ > 1`): for `Λ = 1` the integrand is `0` (`P = P̄` by uniqueness).
 
 ## Section 9.1: Lemma 9.7 from its inputs (`Ch09/Sec01/Lemma97*.lean`)
 
@@ -3195,14 +3211,17 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Lemma 9.15 with Lemma A.3 (9.81). The three terms are summed before one application of Lemma A.4 (`core_A4`), with no indicators
   (the pointwise inequality `pointwise_9_18` is split on `Y_τ(z) ⩽ √s`); for (9.81) the exponent is `q = τ/m`, `m = τ(2 − σ)/(σ(σ + 2))`,
   so that Lemma A.3 gives exactly `σ`. FILL: the Gaussian integral (`gauss_prod`), `log^{1/2}(1 + t)` (d = 2) absorbed by halving `δ`
-  (`dimLog_le_rpow`), the measurability in `(a, z)`, the positive part of `Y_τ`.
+  (`dimLog_le_rpow`), the measurability in `(a, z)`, the positive part of `Y_τ`. Bridge B5 (`Λ = 1`, no book step: Theorem 8.20
+  assumes `1 < Λ`): `heatKernelIsGreen` (`Ch09/Sec02/HeatKernelGreen.lean`, the heat kernel is the Green function of `a = Id`)
+  and `greenScale_8_76_one_proved` (the case `Λ = 1` of `greenScale_8_76`, no hypothesis); uniqueness is
+  `parabolicGreenFunction_unique` (proved).
 - Lemma 9.15: `Lemma915.lemma_9_15_of` (`Ch09/Sec02/Lemma915Local.lean`, `Lemma915ThreeLe.lean`, `Lemma915Two.lean`), printed step
   proved; inputs open ((9.70) via Lemma 9.14; (4.147) of Proposition 4.27, team A's approved statement qa-269, for d = 2, as a
   hypothesis in that form). As printed (AKM.txt 23291-23312): the identity for `K − Q` (`twoScaleFirstMoment_sub`), the corrector
   term by Theorem 4.1 and Remark 3.19, then (9.70) for `∂_{x_k}Q` (`assemble`). Filled gaps: the corrector term is split into the
   local term `φ(x) − (φ ∗ Φ_{x,1})(x)` (Remark 3.19 at the centre `x`, `local_term`, continuous potentials), the change of scale
   (d ≥ 3: the large-scale limit at dyadic radii and two steps to `√t`; d = 2: (4.148) and (4.147)) and the change of centre ((4.133),
-  (4.2)); Theorem 4.1 is applied to `φ_{e_k}/2` (slope in `B₁`); (4.147) at the centre `x` by stationarity (ruling lc-coord2 07:05Z,
+  (4.2)); Theorem 4.1 is applied to `φ_{e_k}/2` (slope in `B₁`); (4.147) at the centre `x` by stationarity from the centre `0` (qa-269) (ruling lc-coord2 07:05Z,
   10 Dec); the factor `1 + |x − y|/√t` absorbed by `exp(−(α' − α)|x − y|²/(4t))`, `α' = (α + Λ⁻¹)/2`; `Λ = 1`: constant potentials.
   The printed exponent `O_{2+δ}` (d > 2) is not needed (the statement has `σ < 2`).
 - `greenScale_8_76_of : theorem_8_20_statement → (∀ d Λ, propositionE1_statement d Λ) → greenScale_8_76` and
@@ -3210,12 +3229,14 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   team B; Proposition E.1). `Λ = 1`: `greenScale_8_76_one_proved`; `Λ > 1`: the last conjunct (8.76) of Theorem 8.20 at
   `σ := τ`, with `CA` the constant of Proposition E.1 (`green_gaussian_bound`), homogenization data with continuous potentials
   (`homogenizationDataExists_continuous`), the Green family of the data and its semigroup property (bridges B2-B4).
-- Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved; inputs open ((9.73), Lemma 9.15, (9.66),
-  (9.70), Proposition E.1, `parabolicGreenFunction_unique_statement`, b19 `measurableCorrectors_statement`). The proof is the end of
+- Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved. `theorem_9_12_of_inputs`
+  (`Ch09/Sec02/MeasurableCorrectorsProof.lean`): `theorem_9_12_of` with b19 (`measurableCorrectors`, proved: for `1 < Λ`
+  coordinate correctors with continuous, jointly measurable potentials; for `Λ = 1` the zero corrector) and uniqueness
+  (`parabolicGreenFunction_unique`) supplied; inputs open (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1. The proof is the end of
   the printed one (AKM.txt 24197-24204): base case `S(T₀, C)` (FILL: the book cites Nash–Aronson (E.7) for `P` only; `K` is bounded
   by (9.70) for `Q` and Lemma 9.15 for `K − Q`), induction by (9.73) to `S(∞, C)`, then (9.62) with the triangle inequality, (9.66)
-  and (9.71). The statement of Theorem 9.12 has no corrector; b19 supplies `φ_{e_k}` with jointly measurable potentials
-  (`theorem_9_12_of_correctors` takes them as a parameter).
+  and (9.71). The statement of Theorem 9.12 has no corrector; b19 supplies `φ_{e_k}` with jointly measurable, a.s. continuous
+  potentials (`theorem_9_12_of_correctors` takes them as a parameter).
 - Lemma 9.17: `lemma_9_17_of : lemma_9_15_statement → lemma_9_17_statement` (`Ch09/Sec02/Lemma917Of.lean`),
   printed step proved; inputs open (Lemma 9.15), so Lemma 9.17 is not complete until Lemma 9.15 is. The proof is the
   printed one (AKM.txt 23396-23507): (9.76) from `∫P = 1` and (9.60)-(9.61); Taylor's theorem for `P̄(s, · − x)` at
@@ -3301,6 +3322,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `propositionE3_statement` the exponent is `γ(U, d, Λ)`, chosen after `U` (the book: `γ(d, Λ)`), since in `d ≥ 3` a
   uniform exponent fails for Lipschitz domains (thin-cone complement). The ball case keeps one `γ` for every ball,
   `γ := γ(B₁)` (`E3Balls.balls_of_E3_pos`).
+- `greenHolderGain_statement` (`AppE/GreenHolderGainStatement.lean`, named input b24, ruling lc-coord2 10 Dec 04:55Z):
+  a library statement, not a numbered result of the book. The interior Hölder gain of the parabolic Green function,
+  `osc_{Q_ρ(s, y)} P(·, x, ·) ⩽ C (ρ/√s)^γ s^{-d/2} exp(−α|x − y|²/(4s))` for `ρ ∈ (0, √s/2]`, `γ(d, Λ)` before `α`,
+  `C(α, d, Λ)` before `a` (the interior part of Proposition E.3 for `P(·, x, ·)` with (E.7)); used by row 9.16-t2
+  (Lemma 9.3, Step 1, `s ∈ (t/2, t)`).
+- `isHalfSpaceParabolicSolution_of_classical` (`AppE/ClassicalParabolicSolution.lean`, library adapter with no printed
+  proof): for a coefficient field equal to a constant `A` and `W` `C²` on `ℝ^d × (0, ∞)` with `∂ₜW = ∇·(A∇W)` pointwise,
+  `IsHalfSpaceParabolicSolution a W (∇W)`; `parH1OfContDiffOnSet` (H¹_par on `B_R × I` for any measurable `I`), the weak
+  identity by integration by parts (`integral_weakIntegrand_eq_zero_of_classical`). Used by `heatKernelIsGreen`.
 - `QSH.E3Balls.propositionE3_balls_of_propositionE3 : propositionE3_statement d Λ → propositionE3_balls_statement d Λ`
   (library; Proposition E.3 has no printed proof): printed step proved; inputs open. For `d ⩾ 1` the parabolic scaling
   `(t, x) ↦ (R²t, y + Rx)` from `B₁` (`balls_of_E3_pos`); for `d = 0` directly (`balls_zero`).

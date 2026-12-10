@@ -785,7 +785,7 @@ theorem final_constant_le_s1 {Λ B C₁ t r X : ℝ} (hΛ0 : 0 < Λ) (ht : 0 < t
 
 /-! ## (9.15) -/
 
-/-- ROUTE DEVIATION (erratum 9.16-t): **(9.15), Step 1 of the proof of Lemma 9.3** (AKM.txt
+/-- ROUTE DEVIATION (errata 9.16-t, 9.16-t2): **(9.15), Step 1 of the proof of Lemma 9.3** (AKM.txt
 21726-21790). The printed identity (9.16) (AKM.txt 21739-21748) carries `∇_z P(s, y, z)`; the time
 argument is `t − s` (`greenDuhamel_statement`, batch b17). The printed bound of the slice integral
 after it (AKM.txt 21750-21780), `C r^d s^{-d-1} exp(…)` for every `s ∈ (0, t]`, then fails near

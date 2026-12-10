@@ -21,10 +21,12 @@ Each row: book step (AKM.txt) — Lean — status.
   with the constant of Proposition E.1 (`Lemma918Bridges.green_gaussian_bound`) — as printed.
 * `|P(s, x, y) − P̄(s, x − y)| 1{Y_θ(y) ≤ √s} ≤ C s^{−δ(d−θ)} s^{−d/2} exp(−|x − y|²/(Cs))`
   (22048–22053) — the second summand of (8.70) at `α = Λ⁻¹/2` (the clause `Y y a ≤ √s`) — as
-  printed.
+  printed, with a typo reading: AKM 22051 prints `δ(d−σ)`; Theorem 8.20 at the exponent `θ` gives
+  `δ(d−θ) = δ·d(2−σ)/4` (`σ` for `θ`).
 * `∫ u(t, y)(P − P̄) 1{Y_θ(y) ≤ √s} dy = O_σ(C s^{−δ(d−θ)} K t^{−1/2−d/4})` from (9.26) and
   Lemma A.4 (22055–22058) — `osBound_integral_lemmaA4` applied to
-  `y ↦ C s^{−δ(d−θ)} Γ(y) |u(t, y)|`, `Γ(y) = s^{−d/2} exp(−α|x − y|²/(4s))` — as printed.
+  `y ↦ C s^{−δ(d−θ)} Γ(y) |u(t, y)|`, `Γ(y) = s^{−d/2} exp(−α|x − y|²/(4s))` — as printed
+  (`δ(d−θ)` for the printed `δ(d−σ)`, the typo reading above).
 * `|P − P̄| 1{Y_θ(y) > √s} ≤ C (Y_θ(y)/√s)^{θ/σ} s^{−d/2} exp(−|x − y|²/(Cs))` by the
   Nash–Aronson bound (E.7) and the Gaussian bound of `P̄` (22060–22066) — `|P| ≤ C_A Γ`
   (`IsNashAronsonBounded`), `P̄ ≤ (4π)^{−d/2} Γ` (`Lemma917.homogenizedHeatKernel_le_gauss`),
@@ -43,8 +45,8 @@ first half is `u(t + s, x)`, measurable by `measurable_semigroupSolution_coeffic
 is measurable by the joint measurability of `(a, y) ↦ u(a, t, y)`. The "∀ x, a.s." deterministic
 bound of (9.26) becomes "a.s., for a.e. y" by the same joint measurability (`ae_ae_comm`).
 
-The case `Λ = 1` (Theorem 8.20 is stated for `Λ > 1`): every coefficient field is the identity,
-`ā = Id`, and, by `heatKernelIsGreen_statement` and the uniqueness of the Green function,
+FILL (Theorem 8.20 is stated for `Λ > 1`): the case `Λ = 1`: every coefficient field is the
+identity, `ā = Id`, and, by `heatKernelIsGreen_statement` and the uniqueness of the Green function,
 `P(s, x, y) = P̄(s, x − y)`, so the integrand is `0`.
 -/
 
