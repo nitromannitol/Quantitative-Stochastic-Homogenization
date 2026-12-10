@@ -28,13 +28,15 @@ Filled gap (convergence of (8.50), erratum E11 of the plan): for `t ≥ 1`,
 Nash's Hölder estimate at radius `t^{1/4}` and (8.47) outside that ball.
 
 The covering step of (8.59) in `d = 2` (AKM.txt 20248-20249, "Covering `B_{2r} \ B_r` with `C`
-many such balls") is done with the single ball `B_{2Mr}(y)` that contains the annulus: the display
-above is proved on every ball whose points are at distance `≥ δ` from the pole, and Nash's Hölder
-estimate (`NashHolderOscillation`) holds on every ball.
+many such balls") as printed: two points of the annulus `r ≤ |x - y| ≤ M r` are joined by a chain
+of at most `3(⌊16M⌋ + 1)` balls `B_{r/2}(y_i)` with centres in the annulus, consecutive ones
+intersecting (a radial segment and at most two arcs of a circle), and the display bounds the
+oscillation on each ball (`ellipticGreenOf_two_sub_le_of_annulus`). Filled gap: the book does not
+construct the chain.
 -/
 
 open MeasureTheory Set Filter
-open scoped ENNReal Topology
+open scoped ENNReal Topology RealInnerProductSpace
 
 noncomputable section
 
@@ -617,6 +619,295 @@ theorem ellipticGreenOf_two_osc_ball_le {P : ℝ → Vec 2 → Vec 2 → ℝ} {�
     field_simp
   rwa [he] at h
 
+/-! ## The covering step of (8.59) in `d = 2`: chains of balls `B_{r/2}` in the annulus -/
+
+section Chain
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+omit [InnerProductSpace ℝ E] in
+/-- **Chaining.** If consecutive points of `z 0, …, z N` are at distance `< r/2`, the earlier
+one outside `B_r`, and `h` changes by at most `C₀` between such points, then
+`|h (z 0) - h (z N)| ≤ N C₀`. -/
+private theorem abs_sub_le_of_chain {h : E → ℝ} {r C₀ : ℝ}
+    (hstep : ∀ v v' : E, r ≤ ‖v‖ → ‖v' - v‖ < r / 2 → |h v - h v'| ≤ C₀)
+    (z : ℕ → E) (N : ℕ) (hz : ∀ k < N, r ≤ ‖z k‖ ∧ ‖z (k + 1) - z k‖ < r / 2) :
+    |h (z 0) - h (z N)| ≤ N * C₀ := by
+  have htel : h (z 0) - h (z N) = ∑ k ∈ Finset.range N, (h (z k) - h (z (k + 1))) :=
+    (Finset.sum_range_sub' (fun k => h (z k)) N).symm
+  rw [htel]
+  calc |∑ k ∈ Finset.range N, (h (z k) - h (z (k + 1)))|
+      ≤ ∑ k ∈ Finset.range N, |h (z k) - h (z (k + 1))| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _k ∈ Finset.range N, C₀ := Finset.sum_le_sum fun k hk => by
+        have hk' := Finset.mem_range.1 hk
+        exact hstep _ _ (hz k hk').1 (hz k hk').2
+    _ = N * C₀ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+
+omit [InnerProductSpace ℝ E] in
+/-- **Chaining along a path.** For an `L`-Lipschitz path `γ : [0, 1] → E` outside `B_r` and
+`2L < N r`, the points `γ(k/N)` form a chain of the previous lemma. -/
+private theorem abs_sub_le_of_path {h : E → ℝ} {r C₀ L : ℝ}
+    (hstep : ∀ v v' : E, r ≤ ‖v‖ → ‖v' - v‖ < r / 2 → |h v - h v'| ≤ C₀)
+    (γ : ℝ → E) (hγ : ∀ t ∈ Icc (0 : ℝ) 1, r ≤ ‖γ t‖)
+    (hL : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, ‖γ s - γ t‖ ≤ L * |s - t|)
+    {N : ℕ} (hN : 2 * L < N * r) :
+    |h (γ 0) - h (γ 1)| ≤ N * C₀ := by
+  have hNpos : (0 : ℝ) < N := by
+    rcases Nat.eq_zero_or_pos N with h0 | h0
+    · subst h0
+      have h01 := hL 0 ⟨le_rfl, zero_le_one⟩ 1 ⟨zero_le_one, le_rfl⟩
+      norm_num at hN h01
+      linarith [norm_nonneg (γ 0 - γ 1)]
+    · exact_mod_cast h0
+  have hmem : ∀ k : ℕ, k ≤ N → (k : ℝ) / N ∈ Icc (0 : ℝ) 1 := fun k hk =>
+    ⟨by positivity, (div_le_one hNpos).2 (by exact_mod_cast hk)⟩
+  have h := abs_sub_le_of_chain hstep (fun k => γ ((k : ℝ) / N)) N fun k hk => by
+    refine ⟨hγ _ (hmem k hk.le), ?_⟩
+    have hle := hL _ (hmem (k + 1) hk) _ (hmem k hk.le)
+    have hdiff : |((k + 1 : ℕ) : ℝ) / N - (k : ℝ) / N| = 1 / N := by
+      rw [Nat.cast_add, Nat.cast_one, ← sub_div, add_sub_cancel_left,
+        abs_of_pos (by positivity)]
+    rw [hdiff] at hle
+    calc ‖γ (((k + 1 : ℕ) : ℝ) / N) - γ ((k : ℝ) / N)‖ ≤ L * (1 / N) := hle
+      _ < r / 2 := by
+        rw [mul_one_div, div_lt_iff₀ hNpos]
+        linarith
+  simpa [Nat.cast_zero, zero_div, div_self hNpos.ne'] using h
+
+/-- The normalization `v ↦ (R/|v|) v` is `2R/m`-Lipschitz on `{|v| ≥ m}`. -/
+private theorem norm_normalize_sub_le {R m : ℝ} (hR : 0 ≤ R) (hm : 0 < m) {v w : E}
+    (hv : m ≤ ‖v‖) (hw : m ≤ ‖w‖) :
+    ‖(R / ‖v‖) • v - (R / ‖w‖) • w‖ ≤ 2 * R / m * ‖v - w‖ := by
+  have hv0 : 0 < ‖v‖ := hm.trans_le hv
+  have hw0 : 0 < ‖w‖ := hm.trans_le hw
+  have hsplit : (R / ‖v‖) • v - (R / ‖w‖) • w =
+      (R / ‖v‖) • (v - w) + (R * (‖w‖ - ‖v‖) / (‖v‖ * ‖w‖)) • w := by
+    have hc : R / ‖v‖ - R / ‖w‖ = R * (‖w‖ - ‖v‖) / (‖v‖ * ‖w‖) := by
+      rw [div_sub_div _ _ hv0.ne' hw0.ne']
+      ring
+    rw [← hc, smul_sub, sub_smul]
+    abel
+  have h1 : ‖(R / ‖v‖) • (v - w)‖ = R / ‖v‖ * ‖v - w‖ := by
+    rw [norm_smul, Real.norm_of_nonneg (div_nonneg hR hv0.le)]
+  have h2 : ‖(R * (‖w‖ - ‖v‖) / (‖v‖ * ‖w‖)) • w‖ ≤ R / ‖v‖ * ‖v - w‖ := by
+    rw [norm_smul, Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg hR,
+      abs_of_pos (mul_pos hv0 hw0)]
+    have hd : |‖w‖ - ‖v‖| ≤ ‖v - w‖ := by
+      rw [abs_sub_comm]
+      exact abs_norm_sub_norm_le v w
+    calc R * |‖w‖ - ‖v‖| / (‖v‖ * ‖w‖) * ‖w‖ = R / ‖v‖ * |‖w‖ - ‖v‖| := by
+          field_simp
+      _ ≤ R / ‖v‖ * ‖v - w‖ := mul_le_mul_of_nonneg_left hd (div_nonneg hR hv0.le)
+  have h3 : R / ‖v‖ ≤ R / m := div_le_div_of_nonneg_left hR hm hv
+  have h4 := mul_le_mul_of_nonneg_right h3 (norm_nonneg (v - w))
+  rw [hsplit]
+  calc ‖(R / ‖v‖) • (v - w) + (R * (‖w‖ - ‖v‖) / (‖v‖ * ‖w‖)) • w‖
+      ≤ ‖(R / ‖v‖) • (v - w)‖ + ‖(R * (‖w‖ - ‖v‖) / (‖v‖ * ‖w‖)) • w‖ := norm_add_le _ _
+    _ ≤ R / m * ‖v - w‖ + R / m * ‖v - w‖ := by linarith
+    _ = 2 * R / m * ‖v - w‖ := by ring
+
+/-- **The arc.** For `|A| = |B| = R ≥ r` with `⟨A, B⟩ ≥ 0`, the path `(R/|w_t|) w_t`,
+`w_t = A + t (B - A)`, lies on the sphere of radius `R` and is `8R`-Lipschitz; so
+`|h A - h B| ≤ N C₀` when `16 R < N r`. -/
+private theorem abs_sub_le_of_arc {h : E → ℝ} {r C₀ : ℝ} (hr : 0 < r)
+    (hstep : ∀ v v' : E, r ≤ ‖v‖ → ‖v' - v‖ < r / 2 → |h v - h v'| ≤ C₀)
+    {R : ℝ} (hrR : r ≤ R) {A B : E} (hA : ‖A‖ = R) (hB : ‖B‖ = R) (hAB : 0 ≤ ⟪A, B⟫)
+    {N : ℕ} (hN : 16 * R < N * r) :
+    |h A - h B| ≤ N * C₀ := by
+  have hR : 0 < R := hr.trans_le hrR
+  set w : ℝ → E := fun t => A + t • (B - A) with hw_def
+  have hwlow : ∀ t ∈ Icc (0 : ℝ) 1, R / 2 ≤ ‖w t‖ := by
+    intro t ht
+    have he : w t = (1 - t) • A + t • B := by
+      simp only [hw_def, smul_sub, sub_smul, one_smul]
+      abel
+    have hsq : ‖w t‖ ^ 2 = (1 - t) ^ 2 * R ^ 2 + t ^ 2 * R ^ 2 + 2 * (t * (1 - t)) * ⟪A, B⟫ := by
+      rw [he, norm_add_sq_real]
+      simp only [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hA, hB, real_inner_smul_left,
+        real_inner_smul_right]
+      ring
+    have hge : (R / 2) ^ 2 ≤ ‖w t‖ ^ 2 := by
+      rw [hsq]
+      have h1 : 0 ≤ t * (1 - t) := mul_nonneg ht.1 (sub_nonneg.2 ht.2)
+      nlinarith [mul_nonneg h1 hAB, mul_nonneg (sq_nonneg (2 * t - 1)) (sq_nonneg R)]
+    nlinarith [norm_nonneg (w t)]
+  set γ : ℝ → E := fun t => (R / ‖w t‖) • w t with hγ_def
+  have hγnorm : ∀ t ∈ Icc (0 : ℝ) 1, ‖γ t‖ = R := by
+    intro t ht
+    have hpos : 0 < ‖w t‖ := (half_pos hR).trans_le (hwlow t ht)
+    rw [hγ_def, norm_smul, Real.norm_of_nonneg (div_nonneg hR.le hpos.le),
+      div_mul_cancel₀ R hpos.ne']
+  have hBA : ‖B - A‖ ≤ 2 * R := by
+    calc ‖B - A‖ ≤ ‖B‖ + ‖A‖ := norm_sub_le B A
+      _ = 2 * R := by rw [hA, hB]; ring
+  have hlip : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, ‖γ s - γ t‖ ≤ 8 * R * |s - t| := by
+    intro s hs t ht
+    have h := norm_normalize_sub_le hR.le (half_pos hR) (hwlow s hs) (hwlow t ht)
+    have hst : w s - w t = (s - t) • (B - A) := by
+      simp only [hw_def, sub_smul]
+      abel
+    rw [hst, norm_smul, Real.norm_eq_abs] at h
+    calc ‖γ s - γ t‖ ≤ 2 * R / (R / 2) * (|s - t| * ‖B - A‖) := h
+      _ = 4 * (|s - t| * ‖B - A‖) := by field_simp; ring
+      _ ≤ 4 * (|s - t| * (2 * R)) := by gcongr
+      _ = 8 * R * |s - t| := by ring
+  have h := abs_sub_le_of_path hstep γ (fun t ht => (hγnorm t ht).symm ▸ hrR) hlip
+    (by linarith : 2 * (8 * R) < N * r)
+  have h0 : γ 0 = A := by
+    rw [hγ_def]
+    simp only [hw_def, zero_smul, add_zero, hA]
+    rw [div_self hR.ne', one_smul]
+  have h1 : γ 1 = B := by
+    rw [hγ_def]
+    simp only [hw_def, one_smul, add_sub_cancel, hB]
+    rw [div_self hR.ne', one_smul]
+  rwa [h0, h1] at h
+
+/-- **The radial segment.** For `r ≤ |A|, R ≤ M r`, the segment from `A` to `(R/|A|) A` stays
+outside `B_r`; so `|h A - h ((R/|A|) A)| ≤ N C₀` when `2 M < N`. -/
+private theorem abs_sub_le_of_radial {h : E → ℝ} {r C₀ M : ℝ} (hr : 0 < r)
+    (hstep : ∀ v v' : E, r ≤ ‖v‖ → ‖v' - v‖ < r / 2 → |h v - h v'| ≤ C₀)
+    {A : E} {R : ℝ} (hA1 : r ≤ ‖A‖) (hA2 : ‖A‖ ≤ M * r) (hR1 : r ≤ R) (hR2 : R ≤ M * r)
+    {N : ℕ} (hN : 2 * M < N) :
+    |h A - h ((R / ‖A‖) • A)| ≤ N * C₀ := by
+  have hA0 : 0 < ‖A‖ := hr.trans_le hA1
+  set c := R / ‖A‖ with hc
+  set γ : ℝ → E := fun t => ((1 - t) + t * c) • A with hγ_def
+  have hcA : c * ‖A‖ = R := div_mul_cancel₀ R hA0.ne'
+  have hc0 : 0 ≤ c := div_nonneg (hr.le.trans hR1) hA0.le
+  have hγnorm : ∀ t ∈ Icc (0 : ℝ) 1, ‖γ t‖ = (1 - t) * ‖A‖ + t * R := by
+    intro t ht
+    have hnn : 0 ≤ (1 - t) + t * c := by nlinarith [ht.1, ht.2]
+    rw [hγ_def, norm_smul, Real.norm_of_nonneg hnn, ← hcA]
+    ring
+  have hlip : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, ‖γ s - γ t‖ ≤ (M * r) * |s - t| := by
+    intro s _ t _
+    have he : γ s - γ t = ((s - t) * (c - 1)) • A := by
+      simp only [hγ_def, ← sub_smul]
+      congr 1
+      ring
+    have hk : |(s - t) * (c - 1)| * ‖A‖ = |s - t| * |R - ‖A‖| := by
+      rw [abs_mul, mul_assoc, ← abs_of_pos hA0, ← abs_mul, abs_of_pos hA0, sub_mul, hcA,
+        one_mul]
+    have hRA : |R - ‖A‖| ≤ M * r := by
+      rw [abs_le]
+      constructor <;> linarith
+    rw [he, norm_smul, Real.norm_eq_abs, hk]
+    calc |s - t| * |R - ‖A‖| ≤ |s - t| * (M * r) := mul_le_mul_of_nonneg_left hRA (abs_nonneg _)
+      _ = M * r * |s - t| := by ring
+  have h := abs_sub_le_of_path hstep γ
+    (fun t ht => by rw [hγnorm t ht]; nlinarith [ht.1, ht.2]) hlip
+    (by nlinarith : 2 * (M * r) < N * r)
+  have h0 : γ 0 = A := by simp [hγ_def]
+  have h1 : γ 1 = c • A := by simp [hγ_def]
+  rwa [h0, h1] at h
+
+end Chain
+
+/-- **The annulus in the plane.** In `ℝ²`, if `h` changes by at most `C₀` between points at
+distance `< r/2`, the first one outside `B_r`, then `|h A - h B| ≤ 3 N C₀` for `A`, `B` in the
+annulus `r ≤ |·| ≤ M r`, `N = ⌊16 M⌋ + 1`: a radial segment to the circle of radius `|B|` and at
+most two arcs of it, cut into steps of length `< r/2`. -/
+private theorem abs_sub_le_of_annulus_two {h : EuclideanSpace ℝ (Fin 2) → ℝ} {r C₀ M : ℝ}
+    (hr : 0 < r) (hC₀ : 0 ≤ C₀) (hM : 1 ≤ M)
+    (hstep : ∀ v v' : EuclideanSpace ℝ (Fin 2), r ≤ ‖v‖ → ‖v' - v‖ < r / 2 →
+      |h v - h v'| ≤ C₀)
+    {A B : EuclideanSpace ℝ (Fin 2)} (hA1 : r ≤ ‖A‖) (hA2 : ‖A‖ ≤ M * r) (hB1 : r ≤ ‖B‖)
+    (hB2 : ‖B‖ ≤ M * r) :
+    |h A - h B| ≤ 3 * ((⌊16 * M⌋₊ : ℝ) + 1) * C₀ := by
+  set N : ℕ := ⌊16 * M⌋₊ + 1 with hN_def
+  have hN : 16 * M < N := by
+    rw [hN_def, Nat.cast_add, Nat.cast_one]
+    exact Nat.lt_floor_add_one _
+  have hNcast : ((⌊16 * M⌋₊ : ℝ) + 1) = N := by rw [hN_def, Nat.cast_add, Nat.cast_one]
+  rw [hNcast]
+  set R := ‖B‖ with hR_def
+  have hR : 0 < R := hr.trans_le hB1
+  have hA0 : 0 < ‖A‖ := hr.trans_le hA1
+  set A' := (R / ‖A‖) • A with hA'_def
+  have hA'n : ‖A'‖ = R := by
+    rw [hA'_def, norm_smul, Real.norm_of_nonneg (div_nonneg hR.le hA0.le),
+      div_mul_cancel₀ R hA0.ne']
+  have h1 := abs_sub_le_of_radial hr hstep hA1 hA2 hB1 hB2 (by linarith : 2 * M < N)
+  have hNr : 16 * R < N * r := by nlinarith
+  have hNC : 0 ≤ (N : ℝ) * C₀ := by positivity
+  have h2 : |h A' - h B| ≤ 2 * (N * C₀) := by
+    by_cases hAB : 0 ≤ ⟪A', B⟫
+    · have := abs_sub_le_of_arc hr hstep hB1 hA'n rfl hAB hNr
+      linarith
+    · -- a quarter turn of `A'`
+      set J : EuclideanSpace ℝ (Fin 2) := !₂[-(A' 1), A' 0] with hJ_def
+      have hJn : ‖J‖ = R := by
+        rw [← hA'n, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+        congr 1
+        simp [hJ_def, Fin.sum_univ_two]
+        ring
+      have hJi : ⟪A', J⟫ = 0 := by
+        rw [hJ_def, PiLp.inner_apply, Fin.sum_univ_two]
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+          RCLike.inner_apply, conj_trivial]
+        ring
+      obtain ⟨C, hCn, hAC, hCB⟩ : ∃ C : EuclideanSpace ℝ (Fin 2), ‖C‖ = R ∧ 0 ≤ ⟪A', C⟫ ∧
+          0 ≤ ⟪C, B⟫ := by
+        by_cases hJB : 0 ≤ ⟪J, B⟫
+        · exact ⟨J, hJn, hJi.ge, hJB⟩
+        · refine ⟨-J, by rw [norm_neg, hJn], by rw [inner_neg_right, hJi, neg_zero], ?_⟩
+          rw [inner_neg_left]
+          linarith
+      have h3 := abs_sub_le_of_arc hr hstep hB1 hA'n hCn hAC hNr
+      have h4 := abs_sub_le_of_arc hr hstep hB1 hCn rfl hCB hNr
+      calc |h A' - h B| = |(h A' - h C) + (h C - h B)| := by ring_nf
+        _ ≤ |h A' - h C| + |h C - h B| := abs_add_le _ _
+        _ ≤ 2 * (N * C₀) := by linarith
+  calc |h A - h B| = |(h A - h A') + (h A' - h B)| := by ring_nf
+    _ ≤ |h A - h A'| + |h A' - h B| := abs_add_le _ _
+    _ ≤ 3 * N * C₀ := by linarith
+
+/-- **The covering step of (8.59), `d = 2`** (AKM.txt 20248-20252): for `x, x'` in the annulus
+`r ≤ |· - y| ≤ M r`, `|G(x, y) - G(x', y)| ≤ 3(⌊16M⌋ + 1)(8K/α + K_H/γ)`. The two points are
+joined by a chain of at most `3(⌊16M⌋ + 1)` balls `B_{r/2}(y_i)` with centres in the annulus,
+consecutive ones intersecting, and the display (`ellipticGreenOf_two_osc_ball_le`) bounds the
+oscillation on each. -/
+theorem ellipticGreenOf_two_sub_le_of_annulus {P : ℝ → Vec 2 → Vec 2 → ℝ} {α K γ KH M : ℝ}
+    (hα : 0 < α) (hK : 0 ≤ K) (hγ : 0 < γ) (hKH : 0 ≤ KH) (hM : 1 ≤ M)
+    (hcont : ContinuousOn (fun p : ℝ × Vec 2 × Vec 2 => P p.1 p.2.1 p.2.2) (Ioi 0 ×ˢ univ))
+    (hnonneg : ∀ t : ℝ, 0 < t → ∀ x y : Vec 2, 0 ≤ P t x y)
+    (hmass : ∀ t : ℝ, 0 < t → ∀ y : Vec 2, ∫⁻ x, ENNReal.ofReal |P t x y| = 1)
+    (hNA : NashAronsonUpperBound P α K) (hH : NashHolderOscillation P γ KH)
+    {r : ℝ} (hr : 0 < r) {y x x' : Vec 2}
+    (hx1 : r ≤ euclideanNorm (x - y)) (hx2 : euclideanNorm (x - y) ≤ M * r)
+    (hx'1 : r ≤ euclideanNorm (x' - y)) (hx'2 : euclideanNorm (x' - y) ≤ M * r) :
+    |ellipticGreenOf P x y - ellipticGreenOf P x' y| ≤
+      3 * ((⌊16 * M⌋₊ : ℝ) + 1) * (8 * K / α + KH / γ) := by
+  set g : EuclideanSpace ℝ (Fin 2) → ℝ := fun v => ellipticGreenOf P (WithLp.ofLp v + y) y
+    with hg_def
+  have hnorm : ∀ v : EuclideanSpace ℝ (Fin 2), euclideanNorm (WithLp.ofLp v) = ‖v‖ := by
+    intro v
+    rw [euclideanNorm_eq_norm, WithLp.toLp_ofLp]
+  have hstep : ∀ v v' : EuclideanSpace ℝ (Fin 2), r ≤ ‖v‖ → ‖v' - v‖ < r / 2 →
+      |g v - g v'| ≤ 8 * K / α + KH / γ := by
+    intro v v' hv hvv'
+    refine ellipticGreenOf_two_osc_ball_le hα hK hγ hKH hcont hnonneg hmass hNA hH hr
+      (y₀ := WithLp.ofLp v + y) ?_ ?_ ?_
+    · rw [add_sub_cancel_right, hnorm]
+      exact hv
+    · show euclideanNorm (WithLp.ofLp v + y - (WithLp.ofLp v + y)) < r / 2
+      rw [sub_self, ← WithLp.ofLp_zero 2, hnorm, norm_zero]
+      positivity
+    · show euclideanNorm (WithLp.ofLp v' + y - (WithLp.ofLp v + y)) < r / 2
+      rw [add_sub_add_right_eq_sub, ← WithLp.ofLp_sub, hnorm]
+      exact hvv'
+  have hC₀ : 0 ≤ 8 * K / α + KH / γ := by positivity
+  have hpt : ∀ z : Vec 2, WithLp.ofLp (WithLp.toLp 2 (z - y)) + y = z := by
+    intro z
+    rw [WithLp.ofLp_toLp, sub_add_cancel]
+  have hn : ∀ z : Vec 2, ‖WithLp.toLp 2 (z - y)‖ = euclideanNorm (z - y) := fun z =>
+    (euclideanNorm_eq_norm _).symm
+  have h := abs_sub_le_of_annulus_two hr hC₀ hM hstep (A := WithLp.toLp 2 (x - y))
+    (B := WithLp.toLp 2 (x' - y)) (by rw [hn]; exact hx1) (by rw [hn]; exact hx2)
+    (by rw [hn]; exact hx'1) (by rw [hn]; exact hx'2)
+  simpa only [hg_def, hpt] using h
+
 /-! ## (8.59) -/
 
 /-- **(8.59)**, `d ≥ 2`: there is `C(d, α, K, γ, K_H, M)` such that for every parabolic Green
@@ -626,7 +917,8 @@ every `y`, every
 `|G(x, y) - G(x', y)| ≤ C r^{2-d}` for `G = ellipticGreenOf P`. With `M = 2` this is
 `osc_{B_{2r}(y) \ B_r(y)} G(·, y) ≤ C r^{2-d}` (AKM.txt 20248-20252). For `d > 2` it is
 `osc ≤ sup` and
-(8.58); for `d = 2` it is the display on the ball `B_{2Mr}(y)` with `δ = r`. -/
+(8.58); for `d = 2` it is the display on balls `B_{r/2}(y_i)` chained across the annulus
+(`ellipticGreenOf_two_sub_le_of_annulus`). -/
 theorem ellipticGreenOf_osc_annulus_le {Λ α K γ KH M : ℝ} (hd : 2 ≤ d) (hα : 0 < α) (hK : 0 ≤ K)
     (hγ : 0 < γ) (hKH : 0 ≤ KH) (hM : 1 ≤ M) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
@@ -638,7 +930,7 @@ theorem ellipticGreenOf_osc_annulus_le {Λ α K γ KH M : ℝ} (hd : 2 ≤ d) (h
         r ≤ euclideanNorm (x' - y) → euclideanNorm (x' - y) ≤ M * r →
         |ellipticGreenOf P x y - ellipticGreenOf P x' y| ≤ C * r ^ (2 - (d : ℝ)) := by
   set C₃ := K * Real.Gamma ((d : ℝ) / 2 - 1) * (α / 4) ^ (1 - (d : ℝ) / 2) with hC₃
-  set C₂ := 32 * K * M ^ 2 / α + KH / γ with hC₂
+  set C₂ := 3 * ((⌊16 * M⌋₊ : ℝ) + 1) * (8 * K / α + KH / γ) with hC₂
   have hC₃0 : 0 ≤ C₃ := by
     have : 0 ≤ (d : ℝ) / 2 - 1 := by
       have : (2 : ℝ) ≤ d := by exact_mod_cast hd
@@ -657,17 +949,8 @@ theorem ellipticGreenOf_osc_annulus_le {Λ α K γ KH M : ℝ} (hd : 2 ≤ d) (h
   · subst hd2
     have hr0 : r ^ (2 - ((2 : ℕ) : ℝ)) = 1 := by norm_num
     rw [hr0, mul_one]
-    have hMr : 0 < M * r := by positivity
-    have hball : ∀ {w : Vec 2}, euclideanNorm (w - y) ≤ M * r → w ∈ ball y (2 * M * r) := by
-      intro w hw
-      show euclideanNorm (w - y) < 2 * M * r
-      linarith
-    have h := ellipticGreenOf_two_sub_le_of_ball hα hK hγ hKH hP.continuousOn hP.nonneg
-      hP.mass_fst hNA hH (by positivity : 0 < 2 * M * r) hr (hball hx2) (hball hx'2) hx1 hx'1
-    have he : 8 * K * (2 * M * r) ^ 2 / (α * r ^ 2) = 32 * K * M ^ 2 / α := by
-      field_simp
-      ring
-    rw [he] at h
+    have h := ellipticGreenOf_two_sub_le_of_annulus hα hK hγ hKH hM hP.continuousOn hP.nonneg
+      hP.mass_fst hNA hH hr hx1 hx2 hx'1 hx'2
     linarith
 
 end QSH
