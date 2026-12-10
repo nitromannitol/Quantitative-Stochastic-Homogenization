@@ -4489,3 +4489,9 @@ side is $O(L^{-2})$.
   `tendstoInDistribution_version_whiteNoise_526` (step 2 by `tendstoInDistribution_of_entryWeights_526`; fills
   `tendstoInDistribution_congr_limit_526`, `tendstoInDistribution_congr_eventually_526`,
   `tendstoInDistribution_zero_526`, `weightedFluct526_const_mul`, `memLp_two_of_abs_le_one_526`).
+  (5.77) jointly for `J₁` (`Ch05/Sec04/Theorem526.lean`): `j1WeightedFluctuation`, `j1PointFluctuation` (the
+  approved definitions), `tendstoInDistribution_j1WeightedFluctuation_526` for `η > etaPrime526 d = η₁(1 + δ)` with
+  the window of `proposition_5_25` (κ = (η₁(1+δ) + η)/2, b = η₁/κ, β = (b(1+δ) + 1)/2), `J₁ = V` a.s.
+  (`tendstoInDistribution_congr_ae_526`) and bounded representatives of `f_k ∈ L¹ ∩ L^∞`
+  (`exists_bounded_rep_526`). Step 12 ((5.78)) and step 13: pending erratum question E-5.26-S12
+  (Theorem 4.6 (iii) in step 12 closes only for d ≤ 3).
