@@ -45,7 +45,7 @@ variable {d : ℕ}
 def gaussMoment421 (n : ℕ) : ℝ := ∫ t in Ioi (0 : ℝ), t ^ (n : ℝ) * Real.exp (-(1 / 4) * t ^ 2)
 
 theorem gaussMoment421_nonneg (n : ℕ) : 0 ≤ gaussMoment421 n :=
-  setIntegral_nonneg measurableSet_Ioi fun t ht =>
+  setIntegral_nonneg measurableSet_Ioi fun _ ht =>
     mul_nonneg (Real.rpow_nonneg (le_of_lt ht) _) (Real.exp_pos _).le
 
 /-- `∫_1^∞ t^n e^{-t²/4} dt ≤ ∫_0^∞ t^n e^{-t²/4} dt < ∞`. -/
