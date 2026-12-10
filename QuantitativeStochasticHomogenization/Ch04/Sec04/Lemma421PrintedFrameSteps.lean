@@ -32,7 +32,7 @@ Contents (deterministic, for one corrector family `F` above its scale `R₀`):
 -/
 
 open MeasureTheory Filter Set
-open scoped ENNReal
+open scoped ENNReal Topology
 
 noncomputable section
 
@@ -1435,5 +1435,104 @@ theorem localizationDistance491_le_on_event {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 
     div_pos (Real.sqrt_pos.2 (heatGramConstant_pos d)) (Nat.cast_pos.2 hd)
   exact localizationDistance491_le_of_corrected_frame hJ hr.ne' W u u' hμ₀ (le_of_eq (by ring))
     hρ0 hframe hκ hρi
+
+/-! ## The deterministic scale `r₀` -/
+
+/-- `r / r^{1+δ−ε} → 0` for `ε < δ`. -/
+theorem tendsto_div_intermediate_421 {δ ε : ℝ} (hεδ : ε < δ) :
+    Tendsto (fun r : ℝ => r / r ^ (1 + δ - ε)) atTop (𝓝 0) := by
+  refine (tendsto_rpow_neg_atTop (sub_pos.2 hεδ)).congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
+  calc r ^ (-(δ - ε)) = r ^ ((1 : ℝ) - (1 + δ - ε)) := by congr 1; ring
+    _ = r ^ (1 : ℝ) / r ^ (1 + δ - ε) := Real.rpow_sub hr _ _
+    _ = r / r ^ (1 + δ - ε) := by rw [Real.rpow_one]
+
+/-- **The smallness conditions of the frame bound hold above a deterministic scale** (condition 2
+of the ruling qa-249h3: `r₀(γ, δ, s, α, d, Λ)`): with `S = r^{1+δ−ε}`, `T = r^{1+δ}`,
+`0 < ε < δ`, `μ > 0`, `m ≥ 1` and `ζ(r) = (K (S^{−2μ} + r^{−2εm}))^{1/2}` (so that
+`Z_b = S ζ`), eventually in `r`: `2r ≤ S`, `A₁ S^{−μ} ≤ 1/2`, the tail of Step 3
+`A₂ e^{−(T/S)²/A₃} ≤ B`, the sublinearity bound `A₄ ζ (1 + C₁ r^{−μ}) + C₁ r^{−μ} ≤ ε₀` and the
+column bound `(A₅ (G₁ (A₆ (r/S) ζ)² + G₂ e^{−S/(2r)} (T/r)^d (A₇ + A₈ ζ (2 + 2C₁ (2T)^{−μ}))²))^{1/2}
+≤ κ₀`. -/
+theorem eventually_smallness_421 {δ ε μ : ℝ} (hε : 0 < ε) (hεδ : ε < δ) (hμ : 0 < μ) {m : ℕ}
+    (hm : 1 ≤ m) (K A₁ A₂ A₃ B A₄ C₁ A₅ G₁ A₆ G₂ A₇ A₈ ε₀ κ₀ : ℝ) (hA₃ : 0 < A₃) (hB : 0 < B)
+    (hε₀ : 0 < ε₀) (hκ₀ : 0 < κ₀) :
+    ∀ᶠ r : ℝ in atTop, 2 * r ≤ r ^ (1 + δ - ε) ∧ A₁ * (r ^ (1 + δ - ε)) ^ (-μ) ≤ 1 / 2 ∧
+      A₂ * Real.exp (-(r ^ (1 + δ) / r ^ (1 + δ - ε)) ^ 2 / A₃) ≤ B ∧
+      A₄ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) * (1 + C₁ * r ^ (-μ)) + C₁ * r ^ (-μ) ≤ ε₀ ∧
+      Real.sqrt (A₅ * (G₁ * (A₆ * (r / r ^ (1 + δ - ε)) * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m)))) ^ 2 +
+        G₂ * (Real.exp (-(r ^ (1 + δ - ε) / (2 * r))) * (r ^ (1 + δ) / r) ^ d) *
+          (A₇ + A₈ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) * (2 + 2 * C₁ * (2 * r ^ (1 + δ)) ^ (-μ))) ^ 2)) ≤ κ₀ := by
+  have hδ : 0 < δ := hε.trans hεδ
+  have ha : 0 < 1 + δ - ε := by linarith
+  have hb : 0 < 1 + δ := by linarith
+  have hS : Tendsto (fun r : ℝ => r ^ (1 + δ - ε)) atTop atTop := tendsto_rpow_atTop ha
+  have f1 : Tendsto (fun r : ℝ => (r ^ (1 + δ - ε)) ^ (-μ)) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop hμ).comp hS
+  have f2 : Tendsto (fun r : ℝ => r ^ (-ε)) atTop (𝓝 0) := tendsto_rpow_neg_atTop hε
+  have fμ : Tendsto (fun r : ℝ => r ^ (-μ)) atTop (𝓝 0) := tendsto_rpow_neg_atTop hμ
+  have f2T : Tendsto (fun r : ℝ => (2 * r ^ (1 + δ)) ^ (-μ)) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop hμ).comp ((tendsto_rpow_atTop hb).const_mul_atTop two_pos)
+  have hζ : Tendsto (fun r : ℝ => Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m)))) atTop (𝓝 0) := by
+    have h := (((f1.pow 2).add (f2.pow (2 * m))).const_mul K).sqrt
+    have e : Real.sqrt (K * ((0 : ℝ) ^ 2 + (0 : ℝ) ^ (2 * m))) = 0 := by
+      rw [zero_pow two_ne_zero, zero_pow (by omega), add_zero, mul_zero, Real.sqrt_zero]
+    rwa [e] at h
+  have fdiv := tendsto_div_intermediate_421 hεδ
+  have ftail : Tendsto (fun r : ℝ => Real.exp (-(r ^ (1 + δ - ε) / (2 * r))) *
+      (r ^ (1 + δ) / r) ^ d) atTop (𝓝 0) := by
+    obtain ⟨C, -, h⟩ := tail_4_102 (d := d) (γ := 1) hεδ
+    have hp : Tendsto (fun r : ℝ => C * r ^ (-2 * (1 : ℝ))) atTop (𝓝 0) := by
+      have h0 := (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2)).const_mul C
+      rw [mul_zero] at h0
+      refine h0.congr' (Eventually.of_forall fun r => ?_)
+      norm_num
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hp ?_ ?_
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
+      have := Real.rpow_nonneg hr.le (1 + δ)
+      positivity
+    · filter_upwards [eventually_ge_atTop (1 : ℝ)] with r hr
+      exact h r hr
+  have hTS : Tendsto (fun r : ℝ => r ^ (1 + δ) / r ^ (1 + δ - ε)) atTop atTop := by
+    refine (tendsto_rpow_atTop hε).congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
+    rw [← Real.rpow_sub hr]
+    congr 1
+    ring
+  -- the five conditions
+  have c1 : ∀ᶠ r : ℝ in atTop, 2 * r ≤ r ^ (1 + δ - ε) := by
+    filter_upwards [eventually_gt_atTop (0 : ℝ),
+      (tendsto_rpow_atTop (sub_pos.2 hεδ)).eventually_ge_atTop 2] with r hr h2
+    rw [show 1 + δ - ε = 1 + (δ - ε) by ring, Real.rpow_add hr, Real.rpow_one]
+    nlinarith
+  have c2 : ∀ᶠ r : ℝ in atTop, A₁ * (r ^ (1 + δ - ε)) ^ (-μ) ≤ 1 / 2 := by
+    have h := f1.const_mul A₁
+    rw [mul_zero] at h
+    exact (h.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))).mono fun r hr => hr.le
+  have c3 : ∀ᶠ r : ℝ in atTop, A₂ * Real.exp (-(r ^ (1 + δ) / r ^ (1 + δ - ε)) ^ 2 / A₃) ≤ B := by
+    have h1 : Tendsto (fun r : ℝ => -(r ^ (1 + δ) / r ^ (1 + δ - ε)) ^ 2 / A₃) atTop atBot :=
+      (tendsto_neg_atTop_atBot.comp ((tendsto_pow_atTop two_ne_zero).comp hTS)).atBot_div_const hA₃
+    have h := (Real.tendsto_exp_atBot.comp h1).const_mul A₂
+    rw [mul_zero] at h
+    exact (h.eventually (gt_mem_nhds hB)).mono fun r hr => hr.le
+  have c4 : ∀ᶠ r : ℝ in atTop, A₄ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) * (1 + C₁ * r ^ (-μ)) + C₁ * r ^ (-μ) ≤ ε₀ := by
+    have h := ((hζ.const_mul A₄).mul ((fμ.const_mul C₁).const_add 1)).add (fμ.const_mul C₁)
+    have e : A₄ * 0 * (1 + C₁ * 0) + C₁ * 0 = (0 : ℝ) := by ring
+    rw [e] at h
+    exact (h.eventually (gt_mem_nhds hε₀)).mono fun r hr => hr.le
+  have c5 : ∀ᶠ r : ℝ in atTop,
+      Real.sqrt (A₅ * (G₁ * (A₆ * (r / r ^ (1 + δ - ε)) * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m)))) ^ 2 +
+        G₂ * (Real.exp (-(r ^ (1 + δ - ε) / (2 * r))) * (r ^ (1 + δ) / r) ^ d) *
+          (A₇ + A₈ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) * (2 + 2 * C₁ * (2 * r ^ (1 + δ)) ^ (-μ))) ^ 2)) ≤ κ₀ := by
+    have h := ((((((fdiv.const_mul A₆).mul hζ).pow 2).const_mul G₁).add ((ftail.const_mul G₂).mul
+      ((((hζ.const_mul A₈).mul ((f2T.const_mul (2 * C₁)).const_add 2)).const_add A₇).pow 2))).const_mul
+        A₅).sqrt
+    have e : Real.sqrt (A₅ * (G₁ * (A₆ * 0 * 0) ^ 2 + G₂ * 0 * (A₇ + A₈ * 0 * (2 + 2 * C₁ * 0)) ^ 2)) =
+        0 := by
+      simp
+    rw [e] at h
+    exact (h.eventually (gt_mem_nhds hκ₀)).mono fun r hr => hr.le
+  filter_upwards [c1, c2, c3, c4, c5] with r h1 h2 h3 h4 h5
+  exact ⟨h1, h2, h3, h4, h5⟩
 
 end QSH
