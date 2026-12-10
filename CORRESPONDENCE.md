@@ -3699,18 +3699,39 @@ Statements approved by the coordinator after an independent review. Book lines a
   summability among the conclusions. The middle norm of Step 2 is read on `Q_{r_j}`; the printed `B_{r_{j+1}}`
   (6221-6223) is a misprint (lc-chk3, ra165 item 3). Route audit ra165: PASS.
 - **Step 3 of the proof of (3.47)** (`Ch08/Sec04/Implication347.lean`, `caloric_347_step3`, `caloric_347_omega_bounds`).
-  As printed (6288-6440), with cylinders: `Ê_k(r_m)`, the sums `ω_h(m)` and `ω(m)`, (3.61)/(3.64), (3.65), (3.66), (3.67),
-  (3.68), the reabsorption for `h ≤ k − 1`, (3.69), (3.70), and the limit `q` of `(π_k − π_{k−1})p_m` (3.71). Form: the
-  three conclusions are stated as limits (what Step 4 uses), not with the printed rates; the product in (3.67) is bounded by
-  `∏(1 + x_i) ≤ exp(∑ x_i)`, so the smallness of `r₀` used there is not needed; `δ < 1`. `π_k p` is the evaluation of the
-  truncation `parabolicTruncPoly`, an element of `Ā_k`. Not yet audited.
+  As printed (6288-6462), with cylinders: `Ê_k(r_m)`, the sums `ω_h(m)` and `ω(m)`, (3.61)/(3.64), (3.65), (3.66), (3.67),
+  (3.68), the reabsorption for `h ≤ k − 1`, (3.69), (3.70), and the limit `q` of `(π_k − π_{k−1})p_m` (3.71). Notes on the
+  print (not differences, lc-chk3 on ra177): the three conclusions are stated as limits (what Step 4 uses), not with the
+  printed rates; the product in (3.67) is bounded by `∏(1 + x_i) ≤ exp(∑ x_i)`, so the smallness of `r₀` used there is
+  not needed; `δ < 1`. `π_k p` is the evaluation of the truncation `parabolicTruncPoly`, an element of `Ā_k`. (3.70) is
+  used with (3.67) at base `0`, i.e. (3.68), the bound the print uses in Step 4. The print's `ω(m) := Σ_{h≤k} ω_h(k)` (6316) is a misprint, read as `ω_h(m)`. Route audit
+  ra177: PASS.
 - **Step 4 of the proof of (3.47), and (3.47)** (`Ch08/Sec04/Implication347.lean`, `caloric_implication_347`). As printed
-  (6442-6522), with cylinders: `φ_q` from `(ii)_k`, `r_j^{−k}‖u − φ_q‖ → 0` by the triangle inequality with (3.70), (3.71),
+  (6464-6516), with cylinders: `φ_q` from `(ii)_k`, `r_j^{−k}‖u − φ_q‖ → 0` by the triangle inequality with (3.70), (3.71),
   (3.68), (3.69), so `u − φ_q ∈ A_{k−1}`; `q̃` from `(i)_{k−1}`; `p = q + q̃` and the triangle inequality with (3.27).
   Filled gap: the print reads `u − φ_q ∈ A_{k−1}` off the radii `r_j`; the passage to all radii
-  (`tendsto_scalarRms_of_tendsto_geometric`) uses the volume factor between `θ r_j ≤ r ≤ r_j`. Form: `k ≥ 1`; `(i)_{k−1}`,
+  (`tendsto_scalarRms_of_tendsto_geometric`) uses the volume factor between `θ r_j ≤ r ≤ r_j`. Statement: `k ≥ 1`; `(i)_{k−1}`,
   `(ii)_k`, the parabolic (3.51) at the degree `k+1`, (3.55) and (3.59) are hypotheses above one scale `r₀`, in the form of
-  `caloric_implication_348`; the constant is `C₂C₂₇ + C₁(1 + C₂₇)`. Not yet audited.
+  `caloric_implication_348`; the constant is `C₂C₂₇ + C₁(1 + C₂₇)`. Route audit ra177: PASS.
+- **(3.49)** (`Ch08/Sec04/Implication349.lean`, `caloric_implication_349`). As printed (6624-6680), with cylinders: `ψ` from
+  `(iii')_{k+1}` (3.74), `p_ψ` from `(i)_{k+1}`, `ψ̃` from `(ii)_{k+1}` for `(π_{k+1} − π_k)p_ψ` (the part of parabolic
+  weight `k+1`), the growth (3.75) by homogeneity and (3.27), `φ := ψ − ψ̃ ∈ A_k` from
+  `‖φ‖ ≤ ‖ψ − p_ψ‖ + ‖ψ̃ − (π_{k+1} − π_k)p_ψ‖ + ‖π_k p_ψ‖`, and the estimate by (3.74), (3.75) and the triangle inequality.
+  The growth of `φ` is written with the finite constants `Σ_m ‖P_m‖_{L̲²(Q_1)}`, `‖q‖_{L̲²(Q_1)}` and a factor `r^{−1}`;
+  only the decay is used (6669). Note on the print (not a difference, lc-chk3 on ra179): in (3.75) the print's factor `2`
+  (from `Cr^{−δ} ≤ 1`) is `1 + C₂` (from `r^{−δ} ≤ 1`, `r₀ ≥ 1`); filled gap:
+  `‖p_ψ‖_{L̲²(Q_R)} ≤ C‖u‖_{L̲²(Q_R)}` is (3.74) at `r = R` with `(i)_{k+1}` and `C₁r₀^{−δ} ≤ 1/2` (the choice of `H`,
+  6082). Hypotheses above one scale `r₀ ≥ 1`, one `δ ∈ (0, 2]`; the constant is `C₃ + 2(1 + C₂)C₂₇(1 + C₃)`, `C₂₇` that of
+  (3.27) at the degree `k+1`. Route audit ra179: PASS.
+- **The induction on `k`** (`Ch08/Sec04/Theorem812.lean`, `parabolic_statements_all`, `theorem_8_12_per_k`). As printed
+  (5991-6028): the case `k = 0`, then for each `k` (3.46) gives `(ii)_{k+1}` (`parabolicStatementII_succ`), (3.47) gives
+  `(i)_{k+1}` (`parabolicStatementI_succ`), (3.48) gives `(iii')_{k+1}` from `(i)_{k+1}` and `(ii)_{k+1}`
+  (`parabolicStatementIIIPrime_of`), and (3.49) gives `(iii)_k` from the statements for `k+1` (`parabolicStatementIII_of`).
+  Each random scale is the maximum of the input scales and a constant `H` for the smallness conditions (`r₀ := H ∨ X_s`,
+  (3.43)); the exponent is the minimum of the input exponents. Per-`k` form (plan D1). Inputs taken as named hypotheses
+  until merged: the case `k = 0` (`ParabolicBase`, Theorem 8.7, N8), the parabolic (3.50) and (3.52) above a random scale
+  (`ParabolicEquation350`, `ParabolicEquation352`, the forms of `equation_3_50`, `equation_3_52`), and the deterministic
+  (3.46) (`CaloricImplication346`, N9). Not yet audited.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
