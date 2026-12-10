@@ -207,7 +207,7 @@ theorem exists_mem_latticeBox (k : LatticeIndex d) : ∃ N, k ∈ latticeBox d N
   rw [Int.abs_eq_natAbs]
   exact_mod_cast Finset.le_sup (f := fun i => (k i).natAbs) (Finset.mem_univ i)
 
-private theorem measurable_fluxPairing {P : Measure (CoefficientField d Λ)}
+theorem measurable_fluxPairing {P : Measure (CoefficientField d Λ)}
     {g : CoefficientField d Λ → Vec d → Vec d} {D : CoefficientField d Λ → Vec d → Vec d → Vec d}
     {ρ M : ℝ} (hk : IsRandomCellKernel P ρ M g D) {K : Vec d → ℝ} (hKm : Measurable K) :
     Measurable (fluxPairing g D K) := by
