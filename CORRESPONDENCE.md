@@ -4442,4 +4442,7 @@ side is $O(L^{-2})$.
   `nine_mul_comboBlock_polar_526`, `Negligible.tendstoInMeasure_526`.
 - Step 9 (c), started (Theorem526Assembly.lean): step 1 for one weight as a difference tending to zero in
   probability, `tendstoInMeasure_weightedFluct526_sub` (any weight; `weightedFluct526_eq_zero_of_integral_abs`
-  for `∫ |f| = 0`).
+  for `∫ |f| = 0`); steps 3-5 for one weight in the same form,
+  `tendstoInMeasure_weightedFluct526_sub_weight` (the difference is `r^{d/2} (D - E D)`,
+  `weightedFluct526_sub_eq_centered`, Fubini `integrable_integral_mul_and_swap_526`; `D` bounded by
+  `osBound_step345_526`).
