@@ -17,7 +17,7 @@ Proposition E.3, the norm of u_δ in the spaces indicated in (E.28) is uniformly
 -/
 
 open MeasureTheory Set Filter
-open scoped ENNReal Topology
+open scoped ENNReal Topology ContDiff
 
 noncomputable section
 
@@ -291,6 +291,101 @@ theorem uDelta_energy_le {δ α C t₀ t₁ R : ℝ} (hα : 0 ≤ α) (hC : 0 �
         have h4 := Real.rpow_le_rpow (by positivity) hT2 (by positivity : 0 ≤ (d : ℝ) / 4)
         exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hb0
           (mul_le_mul_of_nonneg_left h4 (by positivity)) 2) (by positivity)
+
+/-- `s^{d/2} e^{a/s} ⩾ aᵈ/d! · 2^{-d/2}` for `0 < s ⩽ 2`, `a ⩾ 0` (from `e^x ⩾ xᵈ/d!`): the weight
+`ψ_{α,δ}` of (E.35) is bounded below near `t = 0` away from the pole. -/
+theorem rpow_mul_exp_ge {a s : ℝ} (ha : 0 ≤ a) (hs : 0 < s) (hs2 : s ≤ 2) :
+    a ^ d / d.factorial * 2 ^ (-(d : ℝ) / 2) ≤ s ^ ((d : ℝ) / 2) * Real.exp (a / s) := by
+  have he := Real.pow_div_factorial_le_exp (a / s) (div_nonneg ha hs.le) d
+  have hsd : s ^ ((d : ℝ) / 2) * (a / s) ^ d = a ^ d * s ^ (-(d : ℝ) / 2) := by
+    rw [div_pow, ← Real.rpow_natCast s d, mul_div_assoc', mul_comm, mul_div_assoc,
+      ← Real.rpow_sub hs]
+    ring_nf
+  calc a ^ d / d.factorial * 2 ^ (-(d : ℝ) / 2)
+      ≤ a ^ d / d.factorial * s ^ (-(d : ℝ) / 2) := by
+        have hz : -(d : ℝ) / 2 ≤ 0 := by
+          have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+          linarith
+        exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hs hs2 hz) (by positivity)
+    _ = s ^ ((d : ℝ) / 2) * ((a / s) ^ d / d.factorial) := by
+        rw [mul_div_assoc', hsd]; ring
+    _ ≤ s ^ ((d : ℝ) / 2) * Real.exp (a / s) := by gcongr
+
+/-- `s^{d/2} e^{a/s} ⩾ min(1, aᵈ/d! · 2^{-d/2})` for every `s > 0`, `a ⩾ 0`. -/
+theorem rpow_mul_exp_ge' {a s : ℝ} (ha : 0 ≤ a) (hs : 0 < s) :
+    min 1 (a ^ d / d.factorial * 2 ^ (-(d : ℝ) / 2)) ≤ s ^ ((d : ℝ) / 2) * Real.exp (a / s) := by
+  by_cases hs2 : s ≤ 2
+  · exact (min_le_right _ _).trans (rpow_mul_exp_ge ha hs hs2)
+  · refine (min_le_left _ _).trans (one_le_mul_of_one_le_of_one_le ?_ ?_)
+    · exact Real.one_le_rpow (by linarith) (by positivity)
+    · exact Real.one_le_exp (div_nonneg ha hs.le)
+
+/-- **Proposition E.3 (ball case) for `u_δ` away from the pole, down to `t = 0`**: with the datum
+`ψ = γ_δ(x)`, which vanishes on `B_{2r}(x)` when `δ + 2r ⩽ |x|`, the `L^∞` and Hölder norms of `u_δ`
+on `Q_r(t, x) ∩ (B_{1/δ} × (0, t + 4r²))` are bounded by its mean `L²` norm on the same
+intersection with `Q_{2r}(t, x)`, for every `t > 0`. -/
+theorem uDelta_E3_bound_far {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) :
+    ∃ γ₃ : ℝ, 0 < γ₃ ∧ ∃ C : ℝ, ∀ δ (hδ : 0 < δ), δ < 1 → ∀ (a : CoefficientField d Λ)
+      (u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)),
+      IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ici 0) u (fun _ => 0) →
+      (∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))),
+        H01 (ball (0 : Vec d) (1 / δ)) (PDE.parSlice u.toFun t) (PDE.parSlice u.grad t)) →
+      (∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) (1 / δ))), u.toFun (x, 0) = gammaDelta hδ x) →
+      ∀ x ∈ ball (0 : Vec d) (1 / δ), ∀ t r : ℝ, 0 < r → r ≤ 1 / δ → 0 < t →
+        δ + 2 * r ≤ euclideanNorm x →
+        essSupNorm (backwardCylinder x t r ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 (t + 4 * r ^ 2))
+            u.toFun +
+          ENNReal.ofReal (r ^ min γ₃ 1) * essParabolicHolderSeminorm (min γ₃ 1)
+            (backwardCylinder x t r ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 (t + 4 * r ^ 2)) u.toFun ≤
+        ENNReal.ofReal C * spaceTimeMeanLpNorm
+          (backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 (t + 4 * r ^ 2)) 2
+          u.toFun := by
+  obtain ⟨γ₃, hγ₃, C, hC⟩ := hE3
+  refine ⟨γ₃, hγ₃, C, fun δ hδ hδ1 a u hu hH01 hinit x hx t r hr hrR ht hxδ => ?_⟩
+  have hR : 0 < 1 / δ := one_div_pos.2 hδ
+  set t₁ : ℝ := t + 4 * r ^ 2
+  have ht₁ : 0 < t₁ := by simp only [t₁]; positivity
+  have hsub : Ioo (0 : ℝ) t₁ ⊆ Ici 0 := fun τ hτ => mem_Ici.2 hτ.1.le
+  set v := PDE.Parabolic.NashLower.restrictParH1 subset_rfl hsub u
+  have hv : IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ioo 0 t₁) v (fun _ => 0) :=
+    E7.isParabolicSolution_restrict subset_rfl hsub hu
+  set ψ : Vec d × ℝ → ℝ := fun z => (fun _ : ℝ => (1 : ℝ)) z.2 * gammaDelta hδ z.1 with hψ
+  have hψc : ContDiff ℝ ∞ ψ := contDiff_const.mul ((gammaDelta_contDiff hδ).comp contDiff_fst)
+  have hK : ∃ K : Set (Vec d), IsCompact K ∧ K ⊆ ball (0 : Vec d) (1 / δ) ∧
+      ∀ z : Vec d × ℝ, z.1 ∉ K → ψ z = 0 :=
+    ⟨tsupport (gammaDelta hδ), hasCompactSupport_gammaDelta hδ,
+      tsupport_gammaDelta_subset_ball hδ hδ1, fun z hz => by
+        simp only [hψ, image_eq_zero_of_notMem_tsupport hz, mul_zero]⟩
+  have htmem : t ∈ Ioo (0 : ℝ) t₁ := ⟨ht, by simp only [t₁]; nlinarith⟩
+  have hr' : r ≤ min (2 * (1 / δ)) (Real.sqrt (t₁ - 0)) := by
+    refine le_min (by linarith) ?_
+    rw [sub_zero]
+    refine Real.le_sqrt_of_sq_le ?_
+    simp only [t₁]
+    nlinarith
+  have hbound := hC 0 (1 / δ) hR 0 t₁ ht₁ 1 ⟨one_pos, le_rfl⟩ a ψ hψc hK v hv
+    (uDelta_dirichletZero_eta hδ hδ1 continuous_const rfl hH01 hinit)
+    x hx t htmem r hr hr'
+  have hzero : ∀ z ∈ backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t₁,
+      ψ z = 0 := by
+    intro z hz
+    have h1 : euclideanNorm (z.1 - x) < 2 * r := hz.1.1
+    have h2 : z.1 ∉ ball (0 : Vec d) δ := fun h => by
+      have h3 : euclideanNorm (z.1 - 0) < δ := h
+      rw [sub_zero] at h3
+      have h4 := euclideanNorm_add_le z.1 (x - z.1)
+      rw [add_sub_cancel, HolderRep.euclideanNorm_sub_comm] at h4
+      linarith
+    simp only [hψ, gammaDelta_eq_zero hδ h2, mul_zero]
+  have hsup0 : (⨆ z ∈ backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t₁,
+      ENNReal.ofReal |ψ z|) = 0 :=
+    le_antisymm (iSup₂_le fun z hz => by rw [hzero z hz]; simp) bot_le
+  have hhol0 : parabolicHolderSeminorm 1
+      (backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 t₁) ψ = 0 :=
+    le_antisymm (iSup₂_le fun z hz => iSup₂_le fun w hw => by
+      rw [hzero z hz, hzero w hw]; simp) bot_le
+  rw [hsup0, hhol0, mul_zero, add_zero, add_zero] at hbound
+  exact hbound
 
 end E8
 

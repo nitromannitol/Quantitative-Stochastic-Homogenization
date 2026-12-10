@@ -208,7 +208,10 @@ theorem uDelta_init_bounds {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (I
 
 /-- **"By the maximum principle, 0 ⩽ u_δ ⩽ 2|B_δ|⁻¹"** (AKM.txt 30666-30667): at every time `t ⩾ 0`,
 almost everywhere in `B_{1/δ}`. The maximum and minimum principles on `[0, T] × B_{1/δ}`,
-`T = t + 1`, applied to the restriction of `u_δ`. -/
+`T = t + 1`, applied to the restriction of `u_δ`.
+Filled gap: the library maximum principle assumes `1 ⩽ Λ`, which the book does not mention; it holds
+for `d ⩾ 1` (`|ξ|² ⩽ ξ·aξ ⩽ Λ|ξ|²`), so the case `d = 0` is treated separately
+(`lemma_E_8_zero`). -/
 theorem uDelta_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
     {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)}
     (hu : IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ici 0) u (fun _ => 0))
@@ -243,7 +246,9 @@ omit hδ in
 /-- **(E.35)**: "Lemma E.7 then yields that, for every t > 0,
 ‖ψα,δ ∇u_δ‖_{L²((0,t)×B1/δ)} + ‖u_δ(t, ·)ψα,δ(t, ·)‖_{L²(B1/δ)} ⩽ C(t + δ²)^{d/4}"
 (AKM.txt 30668-30670),
-for `δ ⩽ δ₀(d, Λ)` and `α ∈ (0, Λ⁻¹)`; Lemma E.7 with `M = 2`. -/
+for `δ ⩽ δ₀(d, Λ)` and `α ∈ (0, Λ⁻¹)`; Lemma E.7 with `M = 2`.
+Filled gap: the book uses Lemma E.7 for its `δ ∈ (0, ½]`; Lemma E.7 holds for `δ ⩽ δ₀(d, Λ)`, and
+since `δ → 0` the restriction to `δ ⩽ min(δ₀, ½)` is harmless. -/
 theorem uDelta_E35 {Λ : ℝ} :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ, ∀ δ (hδ : 0 < δ), δ ≤ δ₀ →
       ∀ (a : CoefficientField d Λ)
