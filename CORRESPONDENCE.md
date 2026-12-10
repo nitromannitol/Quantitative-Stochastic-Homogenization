@@ -4009,6 +4009,9 @@ side is $O(L^{-2})$.
 - Proposition 5.21, the translation-invariance remark (the law of `W` is invariant under translations): `Ch05/Sec02/Proposition521Translate.lean`,
   `translateNoiseCLM` (`f ↦ f(· + p)` on tests), `shiftSample` (`g ↦ W(g(· − p))`), `isVectorWhiteNoiseLaw_map_shiftSample`
   (`∫ f · Q f` is translation invariant) and `smoothSobolevOneNorm_translateNoiseTest` (the `W^{α,1}` norm is translation invariant).
+- Proposition 5.21, the majorants at every center (translation-invariance remark): `Ch05/Sec02/Proposition521Center.lean`,
+  `exists_vecWhiteNoise_center_majorants` (Proposition 5.14 on `{‖y − c‖ ≤ 9}`, `c ∈ ℤ^d`), `shiftSample_step_majorants` (Steps 1-2
+  hypotheses for `W(·(· − p))`, `‖p − c‖ ≤ 1`) and `exists_osBound_dyadicSeries_center` (the series majorant of (5.50)-(5.51) at every `p`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
