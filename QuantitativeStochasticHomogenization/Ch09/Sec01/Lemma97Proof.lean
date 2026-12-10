@@ -9,7 +9,7 @@ involve the cells of Step 2:
 * Step 1 ((9.32)): `|E ∫ u(t, y) P̄(s, x - y) dy| ≤ C t^{d/4} s^{-1/2-d/4}`
   (`exists_abs_integral_expectation_le`), from (9.33)
   (`abs_integral_expectation_mul_homogenizedHeatKernel_le`) and the periodization error
-  (`periodizationError_le_rpow`); for `s < 2` from the bound `|u(t, ·)| ≤ C t^{-1/2}` (9.9).
+  (`periodizationError_le_rpow`); for `s < 2` from the bound `|u(t, ·)| ≤ C t^{-1/2}` (9.8).
 * Step 4 ((9.31) and Lemma A.4): if `|Y + V_k| ≤ ε_k → 0`, `|E Y| ≤ c`, `|V_0 - E V_0| ≤ O₂(θ₀)` and
   `|(V_{k+1} - V_k) - E(V_{k+1} - V_k)| ≤ O₂(θ_k)` with `∑ θ_k < ∞`, then
   `|Y| ≤ O₂(c (log 2)^{-1/2} + θ₀ + ∑ θ_k)` (`osBound_of_telescope`).
@@ -26,7 +26,12 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-- **Step 4 of Lemma 9.7** ((9.31) with Lemma A.4): the splitting
 `Y - E Y = -(Ṽ_0 + ∑_k (Ṽ_{k+1} - Ṽ_k))`, `Ṽ_k = V_k - E V_k`, used as the inequality
-`|Y| ≤ |E Y| + |Ṽ_0| + ∑_k |Ṽ_{k+1} - Ṽ_k|` and summed by Lemma A.4. -/
+`|Y| ≤ |E Y| + |Ṽ_0| + ∑_k |Ṽ_{k+1} - Ṽ_k|` and summed by Lemma A.4.
+
+Filled gap: (9.31) is used in this inequality form (the printed equality needs the limit
+`Ṽ_k → -(Y - E Y)`, which is `hYV` with `ε_k → 0`). At the assembly the scales are
+`r_k = 2^{k+1} √t`, starting at `r₀ = 2√t` instead of the printed `√t`, since Lemma 9.3 as stated
+needs `r ≥ 2`. -/
 theorem osBound_of_telescope {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {Y : Ω → ℝ} {V D : ℕ → Ω → ℝ} {ε θ : ℕ → ℝ} {c θ₀ : ℝ}
     (hYm : Measurable Y) (hYi : Integrable Y P) (hVi : ∀ k, Integrable (V k) P)
@@ -92,7 +97,12 @@ theorem cellScale_eq {Cc M m σ c A : ℝ} (hM : M * σ = m) (hc : 0 ≤ c) (k :
   rw [e1, Real.sqrt_mul (mul_nonneg (by positivity) hc), Real.sqrt_mul (by positivity), ← hM]
   ring
 
-/-- **Step 1 of Lemma 9.7** ((9.32)): `|E ∫ u(t, y) P̄(s, x - y) dy| ≤ C t^{d/4} s^{-1/2-d/4}`. -/
+/-- **Step 1 of Lemma 9.7** ((9.32)): `|E ∫ u(t, y) P̄(s, x - y) dy| ≤ C t^{d/4} s^{-1/2-d/4}`.
+
+Filled gap: the print states (9.32) with the rate `C t^{-1/2} exp(-s/C)` "arguing as in
+Exercise 3.24"; here the rate is the polynomial `C t^{d/4} s^{-1/2-d/4}` (periodization error
+`≤ C r^{-β}` with `β = 1 + d/2`), which is what Step 4 uses. For `s < 2` it is the sup
+bound (9.8). -/
 theorem exists_abs_integral_expectation_le (hreg : semigroupSolution_regular_statement d Λ)
     (hE1 : propositionE1_statement d Λ) (hd : 0 < d) (hΛ : 1 ≤ Λ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
@@ -118,7 +128,7 @@ theorem exists_abs_integral_expectation_le (hreg : semigroupSolution_regular_sta
   have hs0 : 0 < s := by linarith
   have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht0
   have hst1 : 1 ≤ Real.sqrt t := Real.one_le_sqrt.2 ht
-  obtain ⟨Du, hDu, hsol, hcont⟩ := hreg P g G DxG DyG hD
+  obtain ⟨Du, hDu, hsol, -⟩ := hreg P g G DxG DyG hD
   have hsym : (homogenizedMatrix P).transpose = homogenizedMatrix P :=
     homogenizedMatrix_transpose hD.law hΛ0
   have hbd : HomogenizedMatrixBounds (homogenizedMatrix P) Λ := fun ξ =>
@@ -163,7 +173,7 @@ theorem exists_abs_integral_expectation_le (hreg : semigroupSolution_regular_sta
             integral_integral_swap (f := fun a y => u a t y * K y) hint
         _ = ∫ y, (∫ a, u a t y ∂P) * K y :=
             integral_congr_ae (Eventually.of_forall fun y => integral_mul_const _ _)
-    have hS1 := abs_integral_expectation_mul_homogenizedHeatKernel_le hd hΛ hD hDu hsol hcont
+    have hS1 := abs_integral_expectation_mul_homogenizedHeatKernel_le hΛ hD hDu hsol
       hCu.le (fun a τ hτ y => hUb P g G DxG DyG hD a τ hτ y) hKg.le
       (fun a τ hτ y => hloc P g G DxG DyG Du hD hDu hsol a τ hτ y) hsym hbd ht hs0 x
     have hr : 1 ≤ Real.sqrt (s / 2) := Real.one_le_sqrt.2 (by linarith)

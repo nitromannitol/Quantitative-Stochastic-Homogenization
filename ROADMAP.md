@@ -403,7 +403,7 @@ No numbered result.
 | Lemma 9.4 | Localization of u | in progress (statement approved, `lemma_9_4_statement`, `Ch09/Sec01/Statements.lean`) |
 | Lemma 9.5 |  | in progress (statement approved, `lemma_9_5_statement`, `Ch09/Sec01/Statements.lean`) |
 | Lemma 9.6 |  | in progress (statement approved, `lemma_9_6_statement`, `Ch09/Sec01/Statements.lean`) |
-| Lemma 9.7 |  | in progress (statement approved, `lemma_9_7_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.7 |  | printed steps proved from inputs (`lemma_9_7_of`, `Ch09/Sec01/Lemma97Proof.lean`); inputs open: b16, E.1, Lemma 9.3 |
 | Lemma 9.8 |  | in progress (statement approved, `lemma_9_8_statement`, `Ch09/Sec01/Statements.lean`) |
 | Lemma 9.9 |  | in progress (statement approved, `lemma_9_9_statement`, `Ch09/Sec01/Statements.lean`) |
 | Lemma 9.10 |  | in progress (statement approved, `lemma_9_10_statement`, `Ch09/Sec01/Statements.lean`) |

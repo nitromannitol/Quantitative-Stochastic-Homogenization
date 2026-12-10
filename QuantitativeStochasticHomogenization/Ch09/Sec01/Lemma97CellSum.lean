@@ -232,7 +232,12 @@ sublattices), the Poincaré inequality is the `L²` one (1.43) on the cube `Q_j`
 Cauchy–Schwarz on `Q_j`, and the overlap of the cubes `Q_j` is `3^d`. The pieces are made
 `F(Q_j)`-measurable up to a null set (`IsRandomCellKernel.exists_local_cellPiece`), clamped and
 centered; their scales get a positive term `B₀ w_j` (`w_j² = ∫_{cell j} P̄_1`) so that every scale
-is positive, as Lemma A.12 requires. -/
+is positive, as Lemma A.12 requires.
+
+Differences of form: the cells of side `4r` with the colour classes of Lemma A.12 in place of the
+`3^d` sublattices, and the `L²` Poincaré inequality after Cauchy–Schwarz in place of the `L¹`
+Poincaré inequality and Hölder. Filled gaps: the positive scales `B₀ w_j`, and the infinite lattice
+sum through finite sums and the almost sure limit (`osBound_abs_of_tendsto_lattice_sum`). -/
 theorem exists_osBound_fluxPairing_sub :
     ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
       (g : CoefficientField d Λ → Vec d → Vec d)
