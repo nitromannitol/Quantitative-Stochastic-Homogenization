@@ -150,7 +150,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 3.26 | Quenched C^{0,1}-type estimate, boundary version | not started |
-| Lemma 3.29 |  | not started |
+| Lemma 3.29 |  | proved (`Lemma329.lemma_3_29`, Ch03/Sec05/Lemma329.lean; see CORRESPONDENCE.md) |
 | Lemma 3.30 |  | not started |
 | Lemma 3.31 | Harmonic approximation, boundary version | not started |
 | Lemma 3.32 |  | not started |
