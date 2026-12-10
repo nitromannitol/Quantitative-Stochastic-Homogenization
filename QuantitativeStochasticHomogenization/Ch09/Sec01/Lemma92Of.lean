@@ -1344,4 +1344,23 @@ theorem exists_solutionGradient_eLpMeanNorm_le (hE1 : propositionE1_statement d 
 
 end Gradient
 
+/-- **Lemma 9.2 from Proposition E.1** (AKM.txt 21650-21681). The printed step is proved: (9.9)
+from (E.8) and Lemma 8.2 (`exists_greenGradient_ball_bound`), the `L∞` bound on `u` from
+`|g| ≤ 1` and (9.9) (`exists_abs_semigroupSolution_le`; the passage from (9.9) on balls to the
+`L¹` norm of `∇_yP(t, x, ·)` is done by averaging over the centres of the balls), and the gradient
+bound by Lemma 8.1 (`exists_solutionGradient_eLpMeanNorm_le`). The input Proposition E.1 is open.
+-/
+theorem lemma_9_2_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ) :
+    lemma_9_2_statement := by
+  intro d hd Λ hΛ
+  obtain ⟨C₁, hC₁, h1⟩ := exists_abs_semigroupSolution_le (hE1 d Λ) hΛ
+  obtain ⟨C₂, hC₂, h2⟩ := exists_solutionGradient_eLpMeanNorm_le (hE1 d Λ) hΛ (by omega)
+  refine ⟨max C₁ C₂, fun P g G DxG DyG Du hD hSG hH a t ht => ⟨?_, fun x => ?_⟩⟩
+  · refine essSup_le_of_ae_le _ (Eventually.of_forall fun x => ENNReal.ofReal_le_ofReal ?_)
+    refine (h1 P g G DxG DyG hD a t ht x).trans ?_
+    rw [Real.rpow_neg ht.le, ← Real.sqrt_eq_rpow, div_eq_mul_inv]
+    exact mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+  · refine (h2 P g G DxG DyG Du hD hSG hH a t ht x).trans (ENNReal.ofReal_le_ofReal ?_)
+    exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+
 end QSH

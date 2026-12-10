@@ -33,7 +33,8 @@ def greenDuhamelIntegrand {Λ : ℝ} (a b : CoefficientField d Λ) (DyP DyQ : �
   = lim_{ε → 0+} ∫_ε^{t−ε} ∫_{ℝ^d} ∇_z P(t − s, y, z) · (b(z) − a(z)) ∇_z Q(s, x, z) dz ds`.
 
 With `b = a_{x',r}` this is (9.16). The book prints `∇_z P(s, y, z)` in the integrand; the time
-argument is `t − s` (erratum 9.16-t): `w(s, ·) = P(s, x, ·) − Q(s, x, ·)` solves
+argument is `t − s` (ROUTE DEVIATION (erratum 9.16-t), approved by lc-coord2
+2026-12-09T21:18Z): `w(s, ·) = P(s, x, ·) − Q(s, x, ·)` solves
 `(∂_s − ∇·a∇) w = ∇·((a − b)∇Q(s, x, ·))` with `w(0, ·) = 0`, and Duhamel's formula with the
 kernel `P(t − s, ·, y)` of `a`, (E.3) and an integration by parts in `z` give the display.
 

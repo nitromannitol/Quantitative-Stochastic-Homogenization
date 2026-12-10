@@ -3064,8 +3064,32 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   every time slice, so that `u(t, x)` is defined at every fixed time. `P̄` is the heat kernel (8.45) of the homogenized
   matrix `ā` (`homogenizedHeatKernel`).
 - `X = O_σ(θ)` is `AEOsBound P |X| σ θ`; "`|X| ≤ A ∧ O_σ(B)`" in (9.26) and (9.44) is "a.s. `|X| ≤ A`, and `O_σ(B)`".
+- Lemma 9.2: `u` solves (9.1) weakly in `H¹_par,loc((0, ∞) × ℝ^d)` with gradient `Du` (`IsHalfSpaceParabolicSolution`; FILL,
+  batch b14), and the gradient half of (9.8) is in the local form `t^{1/2}‖∇u(t, ·)‖_{L̲²(B_{√t}(x))} ⩽ Ct^{−1/2}` for every `x`:
+  route deviation, STATEMENT ERRATUM L92-grad (approved lc-coord2 2026-12-09T19:23Z; batch b14a).
 - Lemma 9.3: the localized Green function is locally bounded for each `a`, and `Pr` and `∇_y Pr` are jointly
   `F(B_r(x)) ⊗ Borel`-measurable: the form that the proof of Lemma 9.4 uses.
+  Proof (in progress, `Ch09/Sec01/Lemma93*.lean`): route deviation, errata 9.16-t and L93-norm, filled gap
+  L93-gap (pending check). 9.16-t: the identity (9.16) is the library statement `greenDuhamel_statement`
+  (batch b17), the book's `∇_z P(s, y, z)` is `∇_z P(t − s, y, z)`, limit form. L93-norm: the normalized
+  construction for `t ⩽ c r²`, a deterministic unit-mass bump `φ(x − y)` for `t > c r²`. L93-gap: the bound
+  after (9.16) near `s = t` uses the interior Hölder estimate (Proposition E.3 on balls). Filled gap (Minkowski):
+  the bound of `∇_y ∫ P̃_r dx'` (AKM.txt 21962-21970) uses (9.19), an `L²` bound on balls, through Minkowski's
+  integral inequality (`lintegral_euclideanSq_integral_le`, `Ch09/Sec01/Lemma93Gradient.lean`); the weak
+  gradient of `P̃_r / N` uses the Sobolev quotient rule (`HasWeakGradient.div_of_ge`, `AppB/SobolevQuotient.lean`, card cQR).
+  Filled gap (measurability of the normalizer): the book takes the `F(B_r(x))`-measurability of `P_r = P̃_r / N`
+  as clear; `N(y) = ∫ P̃_r(t, x', y) dx'` and `∇N` are, on `x + 12ρ□₀` (the support of `P̃_r(t, x, ·)`), integrals in
+  `x'` of finite sums over the boxes inside `B_r(x)` (`measurable_localizedGreen`, `Ch09/Sec01/Lemma93Measurable.lean`);
+  jointly in `(x', y)` on `x' ∈ B_s(x)` for repair G2 (`measurable_indicator_localizedGreen`).
+  Assembly: `lemma_9_3_of` (`Ch09/Sec01/Lemma93Of.lean`), from Proposition E.1 and (9.15) as the hypothesis
+  `greenLocalization_statement` (Step 1: route deviation, errata 9.16-t and 9.16-t2, the bound after (9.16) split at
+  `s = t/2`, the Hölder gain of b24 on `(t/2, t)`); lattice scale `ρ = r/(36(d + 1))` (the reindexing of AKM.txt
+  21712-21716). Step 1: `greenLocalization_of` (`Ch09/Sec01/Lemma93Step1.lean`) proves (9.15) from Proposition E.1,
+  `greenDuhamel_statement` (b17) and `greenHolderGain_statement` (b24): the integrand of (9.16) vanishes on `B_{3r}(x)`
+  (the fields agree there; the book's `ℝ^d \ (x' + 2r□₀)`), the covering by balls of radius `√s/4` with (9.9) for both
+  gradients on `s ∈ (0, t/2]`, balls of radius `√(t − s)/16` with Lemmas 8.1-8.2 and the Hölder gain (cylinder
+  `Q_{5R}(s + R², z')`) on `(t/2, t)`, then `∫_{t/2}^t (t − s)^{γ/2 − 1} ds`. `lemma_9_3_of_duhamel` assembles Lemma 9.3
+  from Proposition E.1, b17 and b24.
 - Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
   random variable" (accepted by lc-coord, 2026-12-08).
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
