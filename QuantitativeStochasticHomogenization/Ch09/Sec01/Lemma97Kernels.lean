@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma97CellSum
+import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Dimension
 
 /-!
 # Lemma 9.7, Steps 2-3: the localized kernels and the test function
@@ -294,5 +295,116 @@ theorem isRandomCellKernel_localized (hD : IsSemigroupDecayData P g G DxG DyG)
         exact hz i hzR }
 
 end Localized
+
+/-! ## The test function `y ↦ P̄(s, x - y)` -/
+
+section Test
+
+private theorem euclideanSq_nonneg_k (v : Vec d) : 0 ≤ euclideanSq v := by
+  unfold euclideanSq dot
+  exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+
+private theorem sq_euclideanNorm_k (v : Vec d) : euclideanNorm v ^ 2 = euclideanSq v :=
+  Real.sq_sqrt (euclideanSq_nonneg_k v)
+
+/-- **The test function of Steps 2-3** (AKM.txt 22322-22339): `y ↦ P̄(s, x - y)` is in `H¹` of every
+cube, and `∫ |∇P̄(s, x - ·)|² ≤ C s^{-1-d/2}` (the book's `‖∇P̄(s, ·)‖²_{L²(ℝ^d)} ≤ C s^{-1-d/2}`). -/
+theorem exists_heatKernel_test_bounds {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ}
+    (hΛ' : 1 ≤ Λ') (hA : HomogenizedMatrixBounds A Λ') :
+    ∃ cΓ : ℝ, 0 < cΓ ∧ ∀ s : ℝ, 1 ≤ s → ∀ x : Vec d,
+      (∀ (z : Vec d) (R : ℝ), 0 < R → H1 (cube z R) (fun y => homogenizedHeatKernel A s (x - y))
+        (gradient fun y => homogenizedHeatKernel A s (x - y))) ∧
+      ∫⁻ y, ENNReal.ofReal
+          (euclideanSq (gradient (fun y => homogenizedHeatKernel A s (x - y)) y)) ≤
+        ENNReal.ofReal (cΓ * s ^ (-1 - (d : ℝ) / 2)) := by
+  have hΛ0 : 0 < Λ' := by linarith
+  have hα : (2 * Λ')⁻¹ ∈ Ioo (0 : ℝ) Λ'⁻¹ :=
+    ⟨by positivity, (inv_lt_inv₀ (by positivity) hΛ0).2 (by linarith)⟩
+  set α := (2 * Λ')⁻¹ with hαdef
+  have hα0 : 0 < α := hα.1
+  obtain ⟨Cu, hCu0, hub⟩ := exists_kernel_le_uniform hsymm hA hΛ'
+  obtain ⟨Cg, hCg0, hg⟩ := exists_gradient_homogenizedHeatKernel_le hsymm hA hα
+  set q : ℝ := (d : ℝ) / 2 with hq
+  refine ⟨Cg ^ 2 * (2 * Real.pi / α) ^ q + 1, by positivity, fun s hs x => ⟨fun z R hR => ?_, ?_⟩⟩
+  · have hs0 : 0 < s := by linarith
+    have hcd := contDiff_kernelSlice A s x
+    have hE : ∀ w : Vec d, Cu * Real.exp (-(2 * Λ')⁻¹ * euclideanSq w / (4 * s)) ≤ Cu :=
+      fun w => mul_le_of_le_one_right hCu0 (Real.exp_le_one_iff.2
+        (div_nonpos_of_nonpos_of_nonneg (by
+          have h1 : 0 ≤ (2 * Λ')⁻¹ * euclideanSq w :=
+            mul_nonneg (by positivity) (euclideanSq_nonneg_k w)
+          linarith) (by positivity)))
+    have hfin : IsFiniteMeasure (volume.restrict (cube z R)) :=
+      isFiniteMeasure_restrict.2 (by
+        rw [volume_cube_eq_ofReal_pow]
+        exact ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
+    have hgc : Continuous (gradient fun y => homogenizedHeatKernel A s (x - y)) :=
+      continuous_pi fun i => (contDiff_coordinateDerivative' hcd i).continuous
+    refine ⟨MemLp.of_bound hcd.continuous.aestronglyMeasurable Cu
+      (Eventually.of_forall fun y => ?_), MemLp.of_bound hgc.aestronglyMeasurable Cu
+      (Eventually.of_forall fun y => ?_), hasWeakGradient_of_contDiff hcd⟩
+    · rw [Real.norm_eq_abs]
+      exact ((hub s s hs le_rfl (x - y)).1).trans (hE _)
+    · refine (pi_norm_le_iff_of_nonneg hCu0).2 fun i => ?_
+      rw [Real.norm_eq_abs]
+      refine (abs_apply_le_euclideanNorm_k _ i).trans ?_
+      rw [gradient_kernelSlice, euclideanNorm_neg_k]
+      exact ((hub s s hs le_rfl (x - y)).2).trans (hE _)
+  · have hs0 : 0 < s := by linarith
+    have hsq : 0 < Real.sqrt s := Real.sqrt_pos.2 hs0
+    set b := α / (2 * s) with hb
+    have hb0 : 0 < b := by positivity
+    set B := Cg ^ 2 * (s ^ (-(d : ℝ) / 2)) ^ 2 / s with hB
+    have hB0 : 0 ≤ B := by rw [hB]; positivity
+    have hpt : ∀ y, euclideanSq (gradient (fun y => homogenizedHeatKernel A s (x - y)) y) ≤
+        B * Real.exp (-b * euclideanSq (x - y)) := fun y => by
+      rw [gradient_kernelSlice, ← sq_euclideanNorm_k, euclideanNorm_neg_k]
+      have h1 : euclideanNorm (gradient (homogenizedHeatKernel A s) (x - y)) ≤
+          Cg * s ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (x - y) / (4 * s)) /
+            Real.sqrt s := by
+        rw [le_div_iff₀ hsq, mul_comm]
+        exact hg s hs0 (x - y)
+      refine (pow_le_pow_left₀ (euclideanNorm_nonneg _) h1 2).trans (le_of_eq ?_)
+      have hu : -α * euclideanSq (x - y) / (4 * s) + -α * euclideanSq (x - y) / (4 * s) =
+          -b * euclideanSq (x - y) := by
+        rw [hb]
+        field_simp
+        ring
+      rw [div_pow, mul_pow, mul_pow, Real.sq_sqrt hs0.le, sq (Real.exp _), ← Real.exp_add, hu,
+        hB]
+      ring
+    have hint : Integrable fun y : Vec d => B * Real.exp (-b * euclideanSq (x - y)) :=
+      ((integrable_exp_neg_mul_euclideanSq hb0).comp_sub_left x).const_mul B
+    have hval : ∫ y, B * Real.exp (-b * euclideanSq (x - y)) = B * (Real.pi / b) ^ q := by
+      rw [integral_const_mul,
+        integral_sub_left_eq_self (fun z => Real.exp (-b * euclideanSq z)) volume x,
+        integral_exp_neg_mul_euclideanSq hb0]
+    have e1 : Real.pi / b = 2 * Real.pi / α * s := by
+      rw [hb]
+      field_simp
+    have e3 : s ^ (-1 - q) = (s ^ (-(d : ℝ) / 2)) ^ 2 / s * s ^ q := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hs0.le, div_eq_mul_inv, ← Real.rpow_neg_one,
+        ← Real.rpow_add hs0, ← Real.rpow_add hs0]
+      congr 1
+      rw [hq]
+      push_cast
+      ring
+    have e2 : B * (Real.pi / b) ^ q = Cg ^ 2 * (2 * Real.pi / α) ^ q * s ^ (-1 - q) := by
+      rw [e1, Real.mul_rpow (by positivity) hs0.le, hB, e3]
+      ring
+    have hS : 0 ≤ s ^ (-1 - q) := Real.rpow_nonneg hs0.le _
+    calc ∫⁻ y, ENNReal.ofReal
+          (euclideanSq (gradient (fun y => homogenizedHeatKernel A s (x - y)) y))
+        ≤ ∫⁻ y, ENNReal.ofReal (B * Real.exp (-b * euclideanSq (x - y))) :=
+          lintegral_mono fun y => ENNReal.ofReal_le_ofReal (hpt y)
+      _ = ENNReal.ofReal (B * (Real.pi / b) ^ q) := by
+          rw [← ofReal_integral_eq_lintegral_ofReal hint
+            (Eventually.of_forall fun y => mul_nonneg hB0 (Real.exp_pos _).le), hval]
+      _ ≤ ENNReal.ofReal ((Cg ^ 2 * (2 * Real.pi / α) ^ q + 1) * s ^ (-1 - q)) := by
+          refine ENNReal.ofReal_le_ofReal ?_
+          rw [e2, add_mul, one_mul]
+          linarith
+
+end Test
 
 end QSH
