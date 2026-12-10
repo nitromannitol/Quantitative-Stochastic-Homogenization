@@ -89,7 +89,12 @@ coefficient field `a`, `w ∈ W^{1,p}(U)` with gradient `G`, every distribution 
 finite `W^{-1,p}(U)` norm and every `u ∈ w + H¹₀(U)` with gradient `g` solving
 `-∇·(a∇u) = h` in `U`, in the sense `∫_U a∇u · ∇φ = ⟨h, φ⟩` for every test `φ` of `U`, one has
 `u ∈ W^{1,(2+δ)∧p}(U)` and
-`‖∇u‖_{L̲^{(2+δ)∧p}(U)} ≤ C (‖∇w‖_{L̲^{(2+δ)∧p}(U)} + ‖h‖_{W̲^{-1,(2+δ)∧p}(U)})`. -/
+`‖∇u‖_{L̲^{(2+δ)∧p}(U)} ≤ C (‖∇w‖_{L̲^{(2+δ)∧p}(U)} + ‖h‖_{W̲^{-1,(2+δ)∧p}(U)})`.
+
+ROUTE DEVIATION (erratum E-1.62-delta0, approved 2026-12-10T03:54Z): (1.62) (AKM 3083-3086)
+cites this theorem for a Meyers exponent `δ₀(d, Λ)` independent of `U`; the theorem (AKM 29007)
+and this statement give `δ(U, d, Λ)`, which Theorems 1.17 and 2.18 use with `β` chosen after
+`U`. -/
 theorem theorem_C_7 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
     (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
     ∃ δ C : ℝ, 0 < δ ∧ 0 ≤ C ∧ ∀ p : ℝ, 2 < p → ∀ (a : CoefficientField d Λ)
