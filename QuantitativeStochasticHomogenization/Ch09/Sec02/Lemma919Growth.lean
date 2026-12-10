@@ -15,7 +15,10 @@ Contents:
 * `gradCoeff`, `timeCoeff`: `∂_{x_i}P̄ = P̄ · gradCoeff`, `∂ₜP̄ = P̄ · timeCoeff`;
 * `GaussClass A F`: `F = g P̄` at positive times with `g` as above; it contains `P̄`, is closed under
   `∂_{x_i}` and `∂ₜ` (`GaussClass.sliceD`, `GaussClass.sliceT`), and has polynomial growth on
-  `[t₀, t₁] × ℝ^d` (`GaussClass.growth`).
+  `[t₀, t₁] × ℝ^d` (`GaussClass.growth`);
+* `PolyBound` (`S ≤ M(1 + |z|)^N` on `[t₀, t₁] × ℝ^d`), `polyBound_combFun` (combinations with bounded
+  coefficients) and `kernelCoeffB_growth`: the growth field of the class for `B_k`,
+  `|B_k| + |∇B_k| + |B′_k| ≤ M(1 + |z|)^N`, from (9.63) and the bounds of `ā`.
 -/
 
 open MeasureTheory Set Filter
@@ -328,6 +331,152 @@ theorem GaussClass.growth {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
       ≤ (M * (1 + euclideanNorm w) ^ N) * (C * t₀ ^ (-(d : ℝ) / 2)) :=
         mul_le_mul (hM t ht w) hP hP0 ((abs_nonneg _).trans (hM t ht w))
     _ = _ := by ring
+
+/-! ## Polynomial bounds, growth of combinations and of `B_k` -/
+
+/-- `S ≤ M(1 + |z|)^N` on `[t₀, t₁] × ℝ^d`. -/
+def PolyBound (t₀ t₁ : ℝ) (S : ℝ → Vec d → ℝ) : Prop :=
+  ∃ M : ℝ, ∃ N : ℕ, ∀ t ∈ Icc t₀ t₁, ∀ z, S t z ≤ M * (1 + euclideanNorm z) ^ N
+
+namespace PolyBound
+
+variable {t₀ t₁ : ℝ}
+
+theorem mono {S S' : ℝ → Vec d → ℝ} (h : PolyBound t₀ t₁ S)
+    (hle : ∀ t ∈ Icc t₀ t₁, ∀ z, S' t z ≤ S t z) : PolyBound t₀ t₁ S' := by
+  obtain ⟨M, N, hM⟩ := h
+  exact ⟨M, N, fun t ht z => (hle t ht z).trans (hM t ht z)⟩
+
+theorem add {S₁ S₂ : ℝ → Vec d → ℝ} (h₁ : PolyBound t₀ t₁ S₁) (h₂ : PolyBound t₀ t₁ S₂) :
+    PolyBound t₀ t₁ fun t z => S₁ t z + S₂ t z := by
+  obtain ⟨M₁, N₁, h₁⟩ := h₁
+  obtain ⟨M₂, N₂, h₂⟩ := h₂
+  refine ⟨|M₁| + |M₂|, N₁ + N₂, fun t ht z => ?_⟩
+  have hw : 1 ≤ 1 + euclideanNorm z := by linarith [euclidNorm_nonneg z]
+  have e1 := mul_pow_le_abs_mul_pow_add (M := M₁) hw N₁ N₂
+  have e2 := mul_pow_le_abs_mul_pow_add (M := M₂) hw N₂ N₁
+  rw [add_comm N₂ N₁] at e2
+  nlinarith [h₁ t ht z, h₂ t ht z]
+
+theorem sum {S : Fin d → ℝ → Vec d → ℝ} (h : ∀ i, PolyBound t₀ t₁ (S i)) :
+    PolyBound t₀ t₁ fun t z => ∑ i, S i t z := by
+  have hs : ∀ s : Finset (Fin d), PolyBound t₀ t₁ fun t z => ∑ i ∈ s, S i t z := by
+    intro s
+    refine Finset.induction_on s ⟨0, 0, fun t _ z => by simp⟩ fun i s hi ih => ?_
+    simp_rw [Finset.sum_insert hi]
+    exact (h i).add ih
+  exact hs Finset.univ
+
+end PolyBound
+
+variable {ι : Type*} [Fintype ι]
+
+theorem one_add_norm_sub_le (z y : Vec d) :
+    1 + euclideanNorm (z - y) ≤ (1 + euclideanNorm y) * (1 + euclideanNorm z) := by
+  have h := euclidNorm_sub_le z y
+  have hy := euclidNorm_nonneg y
+  have hz := euclidNorm_nonneg z
+  nlinarith [mul_nonneg hy hz]
+
+/-- **A combination with bounded coefficients of functions of polynomial growth has polynomial
+growth.** -/
+theorem polyBound_combFun {c : ι → ℝ → ℝ} {H : ι → ℝ × Vec d → ℝ} {t₀ t₁ : ℝ}
+    (hc : ∀ l, ∃ C, ∀ t ∈ Icc t₀ t₁, |c l t| ≤ C)
+    (hH : ∀ l, ∃ M : ℝ, ∃ N : ℕ, ∀ t ∈ Icc t₀ t₁, ∀ w,
+      |H l (t, w)| ≤ M * (1 + euclideanNorm w) ^ N)
+    (y : Vec d) : PolyBound t₀ t₁ fun t z => |combFun c H y t z| := by
+  choose C hC using hc
+  choose M N hMN using hH
+  refine ⟨∑ l, |C l| * |M l| * (1 + euclideanNorm y) ^ (∑ l, N l), ∑ l, N l,
+    fun t ht z => ?_⟩
+  set N₀ := ∑ l, N l
+  have hw : 1 ≤ 1 + euclideanNorm (z - y) := by linarith [euclidNorm_nonneg (z - y)]
+  have hterm : ∀ l, |c l t * H l (t, z - y)| ≤
+      |C l| * |M l| * (1 + euclideanNorm y) ^ N₀ * (1 + euclideanNorm z) ^ N₀ := by
+    intro l
+    have hNl : N l ≤ N₀ := Finset.single_le_sum (fun l _ => Nat.zero_le (N l)) (Finset.mem_univ l)
+    have h1 : |H l (t, z - y)| ≤ |M l| * (1 + euclideanNorm (z - y)) ^ N₀ := by
+      have := mul_pow_le_abs_mul_pow_add (M := M l) hw (N l) (N₀ - N l)
+      rw [Nat.add_sub_cancel' hNl] at this
+      exact (hMN l t ht (z - y)).trans this
+    have h2 : (1 + euclideanNorm (z - y)) ^ N₀ ≤
+        (1 + euclideanNorm y) ^ N₀ * (1 + euclideanNorm z) ^ N₀ := by
+      rw [← mul_pow]
+      exact pow_le_pow_left₀ (by linarith) (one_add_norm_sub_le z y) N₀
+    rw [abs_mul]
+    calc |c l t| * |H l (t, z - y)|
+        ≤ |C l| * (|M l| * ((1 + euclideanNorm y) ^ N₀ * (1 + euclideanNorm z) ^ N₀)) :=
+          mul_le_mul ((hC l t ht).trans (le_abs_self _))
+            (h1.trans (mul_le_mul_of_nonneg_left h2 (abs_nonneg _))) (abs_nonneg _)
+            (abs_nonneg _)
+      _ = _ := by ring
+  calc |combFun c H y t z| = |∑ l, c l t * H l (t, z - y)| := rfl
+    _ ≤ ∑ l, |c l t * H l (t, z - y)| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ l, |C l| * |M l| * (1 + euclideanNorm y) ^ N₀ * (1 + euclideanNorm z) ^ N₀ :=
+        Finset.sum_le_sum fun l _ => hterm l
+    _ = _ := by rw [Finset.sum_mul]
+
+theorem gaussClass_qFun {A : Mat d} (hsymm : A.transpose = A) (l : Option (Fin d)) :
+    GaussClass A (qFun A l) := by
+  cases l with
+  | none => exact gaussClass_kernelST A
+  | some j => exact (gaussClass_kernelST A).sliceD hsymm j
+
+theorem bound_qCoeff {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d}
+    (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)
+    {t₀ t₁ : ℝ} (ht₀ : 0 < t₀) (l : Option (Fin d)) :
+    ∃ C, ∀ t ∈ Icc t₀ t₁, |qCoeff G y l t| ≤ C := by
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (continuousOn_qCoeff hm ht₀ l)
+  exact ⟨C, fun t ht => by simpa [Real.norm_eq_abs] using hC t ht⟩
+
+theorem bound_qCoeffTime {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d} {t₀ t₁ M : ℝ}
+    (hmb : ∀ r ∈ Icc t₀ t₁, euclideanNorm (deriv (fun τ => greenFirstMoment G τ y) r) ≤ M)
+    (l : Option (Fin d)) : ∃ C, ∀ t ∈ Icc t₀ t₁, |qCoeffTime G y l t| ≤ C := by
+  cases l with
+  | none => exact ⟨0, fun t _ => by simp [qCoeffTime]⟩
+  | some j =>
+    exact ⟨M, fun t ht => (abs_neg _).le.trans ((abs_apply_le_euclideanNorm _ j).trans (hmb t ht))⟩
+
+/-- **`B_k` (9.59): the growth field of the two-scale class** on `[t₀, t₁]`, `t₀ > 0`:
+`|B_k| + |∇B_k| + |B′_k| ≤ M(1 + |z|)^N`. -/
+theorem kernelCoeffB_growth {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+    (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {G : ℝ → Vec d → Vec d → ℝ} {y : Vec d}
+    (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)
+    {t₀ t₁ M : ℝ} (ht₀ : 0 < t₀)
+    (hmb : ∀ r ∈ Icc t₀ t₁, euclideanNorm (deriv (fun τ => greenFirstMoment G τ y) r) ≤ M)
+    (k : Fin d) :
+    PolyBound t₀ t₁ fun t z => |kernelCoeffB A G y k t z| +
+      euclideanNorm (gradient (kernelCoeffB A G y k t) z) + |kernelCoeffBTime A G y k t z| := by
+  have hH : ∀ l, ContDiffOn ℝ (⊤ : ℕ∞) (sliceD k (qFun A l)) (Ioi (0 : ℝ) ×ˢ univ) :=
+    fun l => contDiffOn_sliceD (contDiffOn_qFun A l) k
+  have hG : ∀ l, GaussClass A (sliceD k (qFun A l)) :=
+    fun l => (gaussClass_qFun hsymm l).sliceD hsymm k
+  have h₁ := polyBound_combFun (bound_qCoeff hm ht₀ (t₁ := t₁))
+    (fun l => (hG l).growth hsymm hA hΛ ht₀) y
+  have h₂ : ∀ i : Fin d, PolyBound t₀ t₁ fun t z =>
+      |combFun (qCoeff G y) (fun l => sliceD i (sliceD k (qFun A l))) y t z| := fun i =>
+    polyBound_combFun (bound_qCoeff hm ht₀ (t₁ := t₁))
+      (fun l => ((hG l).sliceD hsymm i).growth hsymm hA hΛ ht₀) y
+  have h₃ := polyBound_combFun (c := Sum.elim (qCoeffTime G y) (qCoeff G y))
+    (H := Sum.elim (fun l => sliceD k (qFun A l)) fun l => sliceT (sliceD k (qFun A l)))
+    (t₀ := t₀) (t₁ := t₁)
+    (by rintro (l | l); exacts [bound_qCoeffTime hmb l, bound_qCoeff hm ht₀ l])
+    (by
+      rintro (l | l)
+      · exact (hG l).growth hsymm hA hΛ ht₀
+      · exact (hG l).sliceT.growth hsymm hA hΛ ht₀) y
+  refine ((h₁.add (PolyBound.sum h₂)).add h₃).mono fun t ht z => ?_
+  have htpos : 0 < t := lt_of_lt_of_le ht₀ ht.1
+  have e : kernelCoeffB A G y k t = combFun (qCoeff G y) (fun l => sliceD k (qFun A l)) y t :=
+    funext (kernelCoeffB_eq_combFun A G y k htpos)
+  have hgrad := euclideanNorm_le_sum_abs_apply
+    (gradient (combFun (qCoeff G y) (fun l => sliceD k (qFun A l)) y t) z)
+  have hsum : ∑ j, |gradient (combFun (qCoeff G y) (fun l => sliceD k (qFun A l)) y t) z j| =
+      ∑ i, |combFun (qCoeff G y) (fun l => sliceD i (sliceD k (qFun A l))) y t z| :=
+    Finset.sum_congr rfl fun j _ => congrArg abs (coordinateDerivative_combFun hH htpos y z j)
+  rw [e]
+  unfold kernelCoeffBTime
+  linarith
 
 end Lemma919
 

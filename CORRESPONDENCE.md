@@ -5031,7 +5031,8 @@ side is $O(L^{-2})$.
   (9.63) on `∂ₜm` (`deriv_greenFirstMoment_le`, `kernelCoeffB_absCont`). Library facts for the class of b20.
 - `Ch09/Sec02/Lemma919Growth.lean`: polynomials in `x` with coefficients smooth in `t > 0` (`IsPolyCoeff`) and the
   class `GaussClass` of their products with `P̄`, closed under `∂_{x_i}` and `∂ₜ`, with polynomial growth on
-  `[t₀, t₁] × ℝ^d` (`GaussClass.growth`), for the growth field of the class of b20. Library facts.
+  `[t₀, t₁] × ℝ^d` (`GaussClass.growth`), for the growth field of the class of b20; with it, the growth field for
+  `B_k` (`kernelCoeffB_growth`). Library facts.
 - Still to come: `K` in the two-scale class (time derivatives of `m`, `P̄` and the heat averages of `φ_{e_k}`), (9.84)
   for `K̃` and `K`, (9.85), the representative transfer, and Step 1 below the scale (draft `greenConvolution_below_statement`,
   card c95c).
