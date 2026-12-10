@@ -4012,6 +4012,9 @@ side is $O(L^{-2})$.
 - Proposition 5.21, the majorants at every center (translation-invariance remark): `Ch05/Sec02/Proposition521Center.lean`,
   `exists_vecWhiteNoise_center_majorants` (Proposition 5.14 on `{‖y − c‖ ≤ 9}`, `c ∈ ℤ^d`), `shiftSample_step_majorants` (Steps 1-2
   hypotheses for `W(·(· − p))`, `‖p − c‖ ≤ 1`) and `exists_osBound_dyadicSeries_center` (the series majorant of (5.50)-(5.51) at every `p`).
+- Proposition 5.21, the limit field as a random distribution (filled gap: the gluing over centers): `Ch05/Sec02/Proposition521Sample.lean`,
+  `gridCenter` (`p_z = z/(d+1)`), `gridPieceCLM` (`ψ f(· + p_z)`), `gridLimit` (`lim_k ∇_{r_k}` at `p_z`) and
+  `exists_measurable_gradientSample` (a measurable vector sample `S_j(f) = Σ_z gridLimit`, with `M_z ≤ O₂(C)`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
