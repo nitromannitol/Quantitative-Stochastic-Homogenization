@@ -3161,8 +3161,17 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma E.8 at the pole `0`, `d ⩾ 1` (`AppE/LemmaE8Assembly.lean`, `E8.exists_limit_with_column`): the limit of Step 1
   with every clause of `lemmaE8_statement`; (E.28) `limit_E28` (`LemmaE8Far.lean`), (E.31) `E31_every`
   (`LemmaE8E31.lean`; Step 3, AKM.txt 30691-30715, one ball for `r < √t/8`, the covering above). Status: FILLED GAP
-  (ruling pending): the gradient at every `t > 0` (`exists_slice_grad`, `exists_regrad`), see DEVIATIONS.md. Translation
-  to the pole `y` and `lemma_E_8_of`: open.
+  (ruled accepted by lc-team-c, book silent): the gradient at every `t > 0` (`exists_slice_grad`, `exists_regrad`), see
+  DEVIATIONS.md.
+- Lemma E.8 at the pole `y` (`AppE/LemmaE8Pole.lean`): `E8.lemma_E_8_pos` (`d ⩾ 1`) applies
+  `E8.exists_limit_with_column` to the translated field `T_y a = a(y + ·)` (0.9) and shifts the limit by `y`
+  (the printed proof is written at a general pole, AKM.txt 30665; every clause is translation invariant:
+  `isHalfSpaceParabolicSolution_translate`, `hasInitialDirac_translate`, `parH1SpaceShift`, `normalizedLqNorm_translate`,
+  `parabolicHolderNorm_translate_le`, `setAverage_translate`). Same route, no deviation.
+  `E8.lemma_E_8_of`: `lemmaE8_statement d Λ` from `1 ⩽ Λ`, `cauchyDirichletBall_existence_statement d Λ` and
+  `propositionE3_balls_statement d Λ` (`d = 0`: `lemma_E_8_zero`). `E8.lemma_E_8_of_E3`: the same with
+  `CauchyDirichlet.cauchyDirichletBall_existence`; Lemma E.8 is proved conditional on the ball case of Proposition E.3
+  only. Axioms: [propext, Classical.choice, Quot.sound]. Route audit: owed.
 
 ## Appendix E: Lemma E.4 (`AppE/EnergyEstimate.lean`, `AppE/LemmaE4.lean`)
 
