@@ -1242,6 +1242,7 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.UtildeDomain
 import QuantitativeStochasticHomogenization.Ch08.Sec05.ExactTimeSlice
 import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenSliceLargeRadius
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Slice
+import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenOscillation
 import QuantitativeStochasticHomogenization.Ch08.Sec06.GreenInputs
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma823
 

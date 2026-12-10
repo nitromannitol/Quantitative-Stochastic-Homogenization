@@ -3731,6 +3731,20 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
     split at `√t/8`. Route audit ra102: PASS. `ExactTimeSlice.lean` (M4) has no route audit of its own; ra102 checked
     its use as the ruled fill.
 
+## Section 8.5: (8.58)-(8.59), the elliptic Green function (`Ch08/Sec05/GreenOscillation.lean`)
+
+- (8.58), upper bound for `d > 2`: `ellipticGreenOf_le_of_two_lt`, from `G = ∫_0^∞ P dt` and (8.47).
+- The limit (8.50) for `d = 2`: `tendsto_ellipticGreenOf_two`. Filled gap E11 (convergence of (8.50)), by Nash's
+  Hölder estimate at radius `t^{1/4}` and (8.47) outside that ball.
+- The display (AKM 20229-20243): `ellipticGreenOf_two_sub_le_of_ball`, `ellipticGreenOf_two_osc_ball_le`.
+- (8.59): `ellipticGreenOf_osc_annulus_le`, on the annuli `r ≤ |x - y| ≤ M r`. For `d = 2`, the printed covering
+  (AKM 20248-20249) joins two points of the annulus by a chain of at most `3(⌊16M⌋ + 1)` balls `B_{r/2}` (a radial
+  segment and at most two arcs; `ellipticGreenOf_two_sub_le_of_annulus`). Filled gap: the book does not construct
+  the chain.
+- The lower bound of (8.58) needs the Nash–Aronson lower bound, which is not among the data of Section 8.5; it is not
+  used in the proof of Theorem 8.16 and is not stated.
+- Route audits: ra95 + ra110 PASS.
+
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
 `remark_8_14 : remark_8_14_statement`, by the printed argument (AKM 19934-20010). Book lines are those of the text
