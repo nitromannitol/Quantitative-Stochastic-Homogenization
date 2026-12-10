@@ -4344,3 +4344,18 @@ side is $O(L^{-2})$.
   t ∈ [2^m, 2^{m+1}). The shell B₂∖B₁ (t = 1) is a fill (limit t ↓ 1 of (3.104)). ROUTE DEVIATION (erratum E-3.22-C): the
   constant is C(d, k, β), not the printed C(d).
   Status: partial form; printed route (route audit qa-216 PASS).
+
+## Section 8.6: Theorem 8.20, Steps 1-2 (`Ch08/Sec06/Theorem820Pointwise.lean`, `Ch08/Sec06/Theorem820FirstTerm.lean`)
+
+- **(8.90), Step 1** (`QSH.theorem_8_20_L2_of_scale`): deterministic form, in the style of Lemmas 8.22-8.25; Lemmas 8.22 and
+  8.25 are hypotheses (`lemma_8_22_statement`, `lemma_8_25_statement`), Lemma 8.23 is `lemma_8_23`. The book's split parameter `θ`
+  is `κ = θ/(d + 4)` (`theorem820SplitExponent`), `θ` being the corrector exponent; the exponent of (8.90) is `κ/2`. Printed route:
+  `s = t^{1−κ}`, the decomposition into `v`, `P − Q`, `w`, `H − P̄` (with `−v`: `w = H − Q − v` by (8.85)), Lemmas 8.23, 8.22,
+  8.25 (`ε = ½`) and (3.94). Filled gaps: the bound of `H − P̄` from (8.82) at the time `t` with the absorption of
+  `1 + |x − y|/√t`; the times `t^κ < 3` (Lemma 8.22 needs `t ⩾ 3s`) by (8.47).
+  ROUTE DEVIATION (erratum 8.20-s): the hypothesis `X² ⩽ t^{1−κ}` replaces `√t ⩾ Y_σ(y)`, whose printed implication fails for
+  `Y_σ = X^{1+θ}`; with the ruled `Y_σ = X^{1/(1−θ)}` it holds (DEVIATIONS.md, 8.20-s).
+- **(8.70), Step 2, term 1** (`QSH.theorem_8_20_first_term_of_scale`): ROUTE DEVIATION (erratum 8.20-x, fill (c)): (8.91) at the
+  times `(T, τ) = (t − τ, τ)` with the pairing swapped; term 1 `∫ P(τ, x, z)(P − P̄)(T, z, y) dz` as the printed first integral
+  (Hölder with (8.90) at `(T, y)`), the second factor by (8.47) (filled gap: its `L²` norm, the print's "Observe that").
+  Term 2 and the assembly of (8.70): in progress.
