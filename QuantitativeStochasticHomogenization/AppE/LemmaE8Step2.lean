@@ -351,6 +351,76 @@ theorem uDelta_E30 {Λ γ₃ CE : ℝ} (hγ₃ : 0 < γ₃) (hC : propositionE3_
   rw [hkey] at hsq
   exact (pow_le_pow_iff_left₀ (abs_nonneg _) (by positivity) two_ne_zero).1 hsq
 
+/-- **(E.30) passes to the limit** (AKM.txt 30681-30690; FILLED GAP of the module docstring: the
+book states (E.30) for `u` directly; it is proved for `u_δ` uniformly in `δ` (`uDelta_E30`) and
+passes to the locally uniform limit). -/
+theorem E30_limit {Λ γ₃ CE : ℝ} (hγ₃ : 0 < γ₃) (hC : propositionE3_balls_inner d Λ γ₃ CE)
+    {α α' C' : ℝ} (hα : 0 < α) (hαα' : α < α') :
+    ∃ K : ℝ, ∀ (δs : ℕ → ℝ) (hδs : ∀ k, 0 < δs k), Tendsto δs atTop (𝓝 0) →
+      ∀ (a : CoefficientField d Λ)
+        (us : ∀ k, PDE.ParH1Function (ball (0 : Vec d) (1 / δs k)) (Ici 0)),
+      (∀ k, IsUDelta Λ α' C' (hδs k) a (us k)) → ∀ u : Vec d × ℝ → ℝ,
+      (∀ K ⊆ univ ×ˢ Ioi (0 : ℝ), IsCompact K →
+        TendstoUniformlyOn (fun k => HolderRep.holderRep (us k).toFun) u atTop K) →
+      ∀ (x : Vec d) (t : ℝ), 0 < t →
+        |u (x, t)| ≤ K * t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq x / (4 * t))) := by
+  obtain ⟨η, hη, K, hK⟩ := uDelta_E30 hγ₃ hC hα hαα' (C' := C')
+  refine ⟨K, fun δs hδs hlim a us hU u hconv x t ht => ?_⟩
+  have hz : (x, t) ∈ univ ×ˢ Ioi (0 : ℝ) := ⟨mem_univ _, ht⟩
+  have hpt : Tendsto (fun k => HolderRep.holderRep (us k).toFun (x, t)) atTop (𝓝 (u (x, t))) :=
+    (hconv {(x, t)} (singleton_subset_iff.2 hz) isCompact_singleton).tendsto_at
+      (mem_singleton _)
+  set ρ : ℝ := Real.sqrt (η * t) with hρ
+  have hρ0 : 0 < ρ := Real.sqrt_pos.2 (by positivity)
+  have hx0 : 0 ≤ euclideanNorm x := Real.sqrt_nonneg _
+  set B : ℝ := euclideanNorm x + 2 * ρ + 1 with hB
+  have hB0 : 0 < B := by positivity
+  have e1 := hlim.eventually (Iio_mem_nhds (one_pos : (0 : ℝ) < 1))
+  have e2 := hlim.eventually (Iio_mem_nhds hρ0)
+  have e3 := hlim.eventually (Iio_mem_nhds (one_div_pos.2 hB0))
+  refine le_of_tendsto ((continuous_abs.tendsto _).comp hpt) ?_
+  filter_upwards [e1, e2, e3] with k h1 h2 h3
+  have hδ0 := hδs k
+  have hBδ : B < 1 / δs k := (lt_one_div hδ0 hB0).1 h3
+  have hsq : δs k ^ 2 ≤ η * t := by
+    have := pow_le_pow_left₀ hδ0.le h2.le 2
+    rwa [hρ, Real.sq_sqrt (by positivity)] at this
+  exact hK (δs k) hδ0 h1 a (us k) (hU k) x t ht hsq (by linarith) (by linarith)
+
+/-- **From slices to space-time** (Fubini for a null set): if `f(·, t) ⩾ 0` almost everywhere on
+`B` for every `t ∈ S`, then `f ⩾ 0` almost everywhere on `B × S`. -/
+theorem ae_nonneg_of_slices {f : Vec d × ℝ → ℝ} {B : Set (Vec d)} {S : Set ℝ}
+    (hS : MeasurableSet S) (hf : AEStronglyMeasurable f (volume.restrict (B ×ˢ S)))
+    (h : ∀ t ∈ S, ∀ᵐ x ∂(volume.restrict B), 0 ≤ f (x, t)) :
+    ∀ᵐ p ∂(volume.restrict (B ×ˢ S)), 0 ≤ f p := by
+  have hμ : volume.restrict (B ×ˢ S) = (volume.restrict B).prod (volume.restrict S) := by
+    rw [Measure.volume_eq_prod, Measure.prod_restrict]
+  rw [hμ] at hf ⊢
+  set g := hf.mk f
+  have hg : StronglyMeasurable g := hf.stronglyMeasurable_mk
+  have hfg := hf.ae_eq_mk
+  obtain ⟨T, hNT, hTm, hT0⟩ := exists_measurable_superset_of_null (ae_iff.1 hfg)
+  have h1 : ∀ᵐ p ∂((volume.restrict B).prod (volume.restrict S)), p ∈ Tᶜ :=
+    ae_iff.2 (by simpa using hT0)
+  have h2 : ∀ᵐ t ∂(volume.restrict S), ∀ᵐ x ∂(volume.restrict B), (x, t) ∈ Tᶜ :=
+    (Measure.ae_ae_comm (p := fun x t => (x, t) ∈ Tᶜ) hTm.compl).1
+      ((Measure.ae_prod_iff_ae_ae hTm.compl).1 h1)
+  have h3 : ∀ᵐ t ∂(volume.restrict S), ∀ᵐ x ∂(volume.restrict B), 0 ≤ g (x, t) := by
+    filter_upwards [h2, ae_restrict_mem hS] with t ht htS
+    filter_upwards [ht, h t htS] with x hx hfx
+    have he : f (x, t) = g (x, t) := by
+      by_contra hne
+      exact hx (hNT hne)
+    linarith
+  have hm : MeasurableSet {p : Vec d × ℝ | 0 ≤ g p} :=
+    measurableSet_le measurable_const hg.measurable
+  have h4 : ∀ᵐ p ∂((volume.restrict B).prod (volume.restrict S)), 0 ≤ g p :=
+    (Measure.ae_prod_iff_ae_ae hm).2
+      ((Measure.ae_ae_comm (p := fun x t => 0 ≤ g (x, t)) hm).2 h3)
+  filter_upwards [h4, hfg] with p hp hfp
+  rw [hfp]
+  exact hp
+
 end E8
 
 end QSH
