@@ -4344,6 +4344,11 @@ side is $O(L^{-2})$.
   (`HasGaussianTail`). Only the linear link (5.137) ⇐ (5.138) is split: `F` by `tendstoInMeasure_correctorFluctuation_sub_smoothed`,
   `Φ_m v` by `tendstoInMeasure_correctorFluctuation_sub_smoothed_heatKernel` (Theorem 4.1 at every centre, Lemma A.4, the heat
   semigroup); together `tendstoInMeasure_correctorFluctuation_sub_smoothed_meanPart`.
+- **Theorem 5.32 for `F ∈ C_c^∞`, (5.144)-(5.145)** (`theorem_5_32_testFunctions_of_lemma_5_35`,
+  `Ch05/Sec05/Theorem532NonzeroMean.lean`): the approved statement of `theorem_5_32_testFunctions` from Lemma 5.35
+  (hypothesis `Lemma535Statement`). The printed route: the zero-mean argument applied to `F_m = F − Φ_{m+1}∫F`
+  (`theorem_5_32_testFunctions_gaussianTail_of_lemma_5_35`), `Y_m → Y` (`P_ā F_m − P_ā F = P_ā(−Φ_m∫F)` a.e., (5.47),
+  the white noise continuous in `L²` in probability), (5.145), [26, Thm 3.2] (`tendstoInDistribution_of_approx`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 

@@ -653,6 +653,145 @@ theorem lemma536Kappa_one_pos (hd : 0 < d) : 0 < lemma536Kappa d 1 := by
   unfold lemma536Kappa
   exact lt_min (by positivity) (by norm_num; positivity)
 
+/-- **Theorem 5.32, (5.137) jointly with (5.77)-(5.78), for test fields of mean zero with Gaussian
+tails, from Lemma 5.35, given the reduction (5.137) ⇐ (5.138)** (`hsub`; used for `F_m`,
+AKM 15134-15137). The proof is that of the `C_c^∞` case below (Filled gap (AKM 15134-15137,
+'elementary to verify'): the arguments for `F_m = F − Φ_m∫F`, verified by linearity: the compactly
+supported part by the `C_c^∞` chain, the heat-kernel part by Theorem 4.1-type bounds).
+For the `C_c^∞` case: (`theorem_5_32_testFunctions` of `drafts/ch5-516-525-526-532-statements.lean:247` with
+the extra hypothesis `∫ F_j = 0`): for `F_j ∈ C_c^∞(ℝᵈ; ℝᵈ)` of mean zero and `G_j = P_ā F_j`,
+the vector of the left sides of (5.77), (5.78) and (5.137) converges in law to
+`(W(f ⊗ c(p, q)), W(Φ ⊗ c(p, q)), -W(L_{e_j} G_j))`.
+
+Proof (AKM 15041-15124): `η' = max(η'_{5.35}, d/(d + 2κ))`. With `h_j = u^ā_{F_j}`, `∇h_j = G_j`
+almost everywhere (`isHelmholtzProjection_gradient_constantCoefficientPotential`,
+`ae_eq_of_isHelmholtzProjection`), and `∇h_j ∈ L¹ ∩ L^∞` (5.140). Lemma 5.35 with `F = ∇h_j` gives
+the limit of the vector with the coordinates `r^{d/2} ∫ ∇h_j·b_{r^η}(r·) e_j`; their negatives
+differ from `r^{d/2} ∫ F_j·∇φ_{e_j}(r·)` by a quantity tending to `0` in probability
+(`tendstoInMeasure_correctorFluctuation_add_coarsened`), and Slutsky's lemma
+(`tendstoInDistribution_of_tendstoInMeasure_sub`) concludes. -/
+theorem theorem_5_32_testFunctions_gaussianTail_of_lemma_5_35 (hd : 2 ≤ d)
+    (h535 : Lemma535Statement.{u} d) :
+    ∃ η' : ℝ, 1 / 2 < η' ∧ η' < 1 ∧
+      ∀ (Λ : ℝ), 1 < Λ → ∀ (P : Measure (CoefficientField d Λ)) (hP : LawHypotheses P)
+        (S : HomogenizationData P), haveI := hP.1;
+        ∀ (η₁ : ℝ), η₁ < 1 → ∀ μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ),
+          IsGaussianQuadraticForm μ → IsJ1QuadraticLimit P η₁ μ →
+        ∀ (Ω : Type u) [MeasurableSpace Ω] (Pw : Measure Ω) [IsProbabilityMeasure Pw]
+          (W : Lp (EuclideanSpace ℝ (Fin ((d + d) * (d + d)))) 2 (volume : Measure (Vec d)) →
+            Ω → ℝ),
+          WhiteNoise.IsVectorWhiteNoise d ((d + d) * (d + d)) Pw (quadFormCovariance μ) W →
+        ∀ η : ℝ, η' < η → η < 1 →
+        ∀ (m n k : ℕ) (f : Fin m → Lp ℝ 2 (volume : Measure (Vec d))),
+          (∀ i, Integrable (f i : Vec d → ℝ) ∧ MemLp (f i : Vec d → ℝ) ⊤ volume) →
+        ∀ (pf qf : Fin m → Vec d) (z pz qz : Fin n → Vec d)
+          (φ : Fin n → Lp ℝ 2 (volume : Measure (Vec d))),
+          (∀ l, (φ l : Vec d → ℝ) =ᵐ[volume] heatKernel (z l) 1) →
+        ∀ (F : Fin k → Vec d → Vec d) (e : Fin k → Vec d)
+          (G : Fin k → Lp (EuclideanSpace ℝ (Fin d)) 2 (volume : Measure (Vec d))),
+          (∀ j, HasGaussianTail (F j)) →
+          (∀ j i, ∫ y, F j y i = 0) →
+          (∀ j (T : HomogenizationData P) (e' : Vec d), euclideanNorm e' < 1 →
+            TendstoInMeasure P (fun r a => correctorFluctuation T e' r (F j) a -
+              smoothedCorrectorFluctuation T e' η r (F j) a) atTop 0) →
+          (∀ j, WhiteNoise.IsHelmholtzProjection S.homogenized (F j) (fun x => (G j x).ofLp)) →
+        TendstoInDistribution
+          (fun (r : ℝ) (a : CoefficientField d Λ) =>
+            Sum.elim
+              (Sum.elim
+                (fun i => r ^ ((d : ℝ) / 2) * ∫ x, (f i : Vec d → ℝ) x *
+                  (J1Heat a (r • x) (r ^ η) (pf i) (qf i) -
+                    ∫ a', J1Heat a' (r • x) (r ^ η) (pf i) (qf i) ∂P))
+                (fun l => r ^ ((d : ℝ) / 2) * (J1Heat a (r • z l) r (pz l) (qz l) -
+                  ∫ a', J1Heat a' (r • z l) r (pz l) (qz l) ∂P)))
+              (fun j => correctorFluctuation S (e j) r (F j) a))
+          atTop
+          (fun o => Sum.elim
+            (Sum.elim (fun i => W (quadNoiseTest (f i) (pf i) (qf i)) o)
+              (fun l => W (quadNoiseTest (φ l) (pz l) (qz l)) o))
+            (fun j => -W ((correctorNoiseMap S.homogenized (e j)).compLp (G j)) o))
+          (fun _ => P) Pw := by
+  obtain ⟨η₀, hη₀a, hη₀b, H⟩ := h535
+  have hd0 : 0 < d := by omega
+  have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
+  set κ := lemma536Kappa d 1 with hκdef
+  have hκ : 0 < κ := lemma536Kappa_one_pos hd0
+  have hq1 : (d : ℝ) / (d + 2 * κ) < 1 := by
+    rw [div_lt_one (by positivity)]
+    linarith
+  refine ⟨max η₀ ((d : ℝ) / (d + 2 * κ)), lt_of_lt_of_le hη₀a (le_max_left _ _),
+    max_lt hη₀b hq1, ?_⟩
+  intro Λ hΛ P hP S
+  have := hP.1
+  intro η₁ hη₁ μ hμ hQ Ω _ Pw _ W hW η hη hη1 m n k f hf pf qf z pz qz φ hφ F e G hF hmean hsub hG
+  have hη0 : η₀ < η := lt_of_le_of_lt (le_max_left _ _) hη
+  have hηq : (d : ℝ) / (d + 2 * κ) < η := lt_of_le_of_lt (le_max_right _ _) hη
+  have hη2 : 1 / 2 < η := by linarith
+  have hηκ : (d : ℝ) / 2 < η * ((d : ℝ) / 2 + κ) := by
+    rw [div_lt_iff₀ (by positivity)] at hηq
+    linarith
+  have ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (S.homogenized.mulVec ξ) := fun ξ =>
+    (S.homogenizedMatrixBounds (by linarith) ξ).1
+  -- `∇h_j` in `L²`
+  have hL := fun j => memLp_toLp_gradient_helmholtzPotential hd0 S.symmetric ha (hF j) (hmean j)
+  set Gt : Fin k → Lp (EuclideanSpace ℝ (Fin d)) 2 (volume : Measure (Vec d)) :=
+    fun j => (hL j).2.2.toLp _ with hGtdef
+  have hGt : ∀ j, (Gt j : Vec d → EuclideanSpace ℝ (Fin d)) =ᵐ[volume] fun x =>
+      WithLp.toLp 2 (gradient (WhiteNoise.constantCoefficientPotential S.homogenized (F j)) x) :=
+    fun j => (hL j).2.2.coeFn_toLp
+  have hGtG : ∀ j, Gt j = G j := fun j => by
+    have h1 := WhiteNoise.ae_eq_of_isHelmholtzProjection hd0 S.symmetric ha (hG j)
+      (isHelmholtzProjection_gradient_constantCoefficientPotential_of_hasGaussianTail hd0
+        S.symmetric ha (hF j))
+    refine Lp.ext ((hGt j).trans ?_)
+    filter_upwards [h1] with x hx
+    rw [← hx, WithLp.toLp_ofLp]
+  have hcv := H Λ hΛ P hP S η₁ hη₁ μ hμ hQ Ω Pw W hW η hη0 hη1 m n k f hf pf qf z pz qz φ hφ Gt e
+    fun j => ⟨(hL j).1.congr (hGt j).symm, (hL j).2.1.ae_eq (hGt j).symm⟩
+  -- negate the last block
+  set g : ((Fin m ⊕ Fin n) ⊕ Fin k → ℝ) → ((Fin m ⊕ Fin n) ⊕ Fin k → ℝ) :=
+    fun v => Sum.elim (fun i => v (Sum.inl i)) (fun j => -v (Sum.inr j)) with hgdef
+  have hgc : Continuous g := by
+    refine continuous_pi fun i => ?_
+    rcases i with i | j
+    · exact continuous_apply _
+    · exact (continuous_apply _).neg
+  have hcv' := hcv.continuous_comp hgc
+  have hlim : (g ∘ fun o => Sum.elim
+      (Sum.elim (fun i => W (quadNoiseTest (f i) (pf i) (qf i)) o)
+        (fun l => W (quadNoiseTest (φ l) (pz l) (qz l)) o))
+      (fun j => W ((correctorNoiseMap S.homogenized (e j)).compLp (Gt j)) o)) =
+      fun o => Sum.elim
+        (Sum.elim (fun i => W (quadNoiseTest (f i) (pf i) (qf i)) o)
+          (fun l => W (quadNoiseTest (φ l) (pz l) (qz l)) o))
+        (fun j => -W ((correctorNoiseMap S.homogenized (e j)).compLp (G j)) o) := by
+    funext o i
+    rcases i with i | j
+    · rfl
+    · simp only [Function.comp, hgdef, Sum.elim_inr, hGtG]
+  rw [hlim] at hcv'
+  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ hcv' ?_ fun r => ?_
+  · refine tendstoInMeasure_pi_526 fun i => ?_
+    rcases i with i | j
+    · intro ε hε
+      refine (tendsto_congr fun r => ?_).2 tendsto_const_nhds
+      simp [Pi.sub_apply, Function.comp, hgdef, hε.not_ge]
+    · refine (tendstoInMeasure_correctorFluctuation_add_coarsened_of_sub_smoothed hd hΛ hP S (hF j)
+        (hmean j) (e j) hη2 hηκ (hsub j)).congr' (Eventually.of_forall fun r =>
+          Eventually.of_forall fun a => ?_) EventuallyEq.rfl
+      simp only [Pi.sub_apply, Function.comp, hgdef, Sum.elim_inr, sub_neg_eq_add]
+      congr 1
+      unfold helmholtzCoarsenedFluctuation
+      congr 1
+      refine integral_congr_ae ?_
+      filter_upwards [hGt j] with x hx
+      rw [hx]
+  · rw [aemeasurable_pi_iff]
+    intro i
+    rcases i with i | j
+    · exact (measurable_pi_apply (Sum.inl i)).comp_aemeasurable (hcv.forall_aemeasurable r)
+    · exact (measurable_correctorFluctuation S (e j) r (hF j).continuous).aemeasurable
+
 /-- **Theorem 5.32, (5.137) jointly with (5.77)-(5.78), for test fields of mean zero, from
 Lemma 5.35** (`theorem_5_32_testFunctions` of `drafts/ch5-516-525-526-532-statements.lean:247` with
 the extra hypothesis `∫ F_j = 0`): for `F_j ∈ C_c^∞(ℝᵈ; ℝᵈ)` of mean zero and `G_j = P_ā F_j`,
@@ -704,86 +843,13 @@ theorem theorem_5_32_testFunctions_zeroMean_of_lemma_5_35 (hd : 2 ≤ d)
               (fun l => W (quadNoiseTest (φ l) (pz l) (qz l)) o))
             (fun j => -W ((correctorNoiseMap S.homogenized (e j)).compLp (G j)) o))
           (fun _ => P) Pw := by
-  obtain ⟨η₀, hη₀a, hη₀b, H⟩ := h535
-  have hd0 : 0 < d := by omega
-  have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
-  set κ := lemma536Kappa d 1 with hκdef
-  have hκ : 0 < κ := lemma536Kappa_one_pos hd0
-  have hq1 : (d : ℝ) / (d + 2 * κ) < 1 := by
-    rw [div_lt_one (by positivity)]
-    linarith
-  refine ⟨max η₀ ((d : ℝ) / (d + 2 * κ)), lt_of_lt_of_le hη₀a (le_max_left _ _),
-    max_lt hη₀b hq1, ?_⟩
-  intro Λ hΛ P hP S
+  obtain ⟨η', h1, h2, H⟩ := theorem_5_32_testFunctions_gaussianTail_of_lemma_5_35 hd h535
+  refine ⟨η', h1, h2, fun Λ hΛ P hP S => ?_⟩
   have := hP.1
   intro η₁ hη₁ μ hμ hQ Ω _ Pw _ W hW η hη hη1 m n k f hf pf qf z pz qz φ hφ F e G hF hmean hG
-  have hη0 : η₀ < η := lt_of_le_of_lt (le_max_left _ _) hη
-  have hηq : (d : ℝ) / (d + 2 * κ) < η := lt_of_le_of_lt (le_max_right _ _) hη
-  have hη2 : 1 / 2 < η := by linarith
-  have hηκ : (d : ℝ) / 2 < η * ((d : ℝ) / 2 + κ) := by
-    rw [div_lt_iff₀ (by positivity)] at hηq
-    linarith
-  have ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (S.homogenized.mulVec ξ) := fun ξ =>
-    (S.homogenizedMatrixBounds (by linarith) ξ).1
-  -- `∇h_j` in `L²`
-  have hL := fun j => memLp_toLp_gradient_helmholtzPotential hd0 S.symmetric ha
-    (hasGaussianTail_of_hasCompactSupport (hF j).1 (hF j).2) (hmean j)
-  set Gt : Fin k → Lp (EuclideanSpace ℝ (Fin d)) 2 (volume : Measure (Vec d)) :=
-    fun j => (hL j).2.2.toLp _ with hGtdef
-  have hGt : ∀ j, (Gt j : Vec d → EuclideanSpace ℝ (Fin d)) =ᵐ[volume] fun x =>
-      WithLp.toLp 2 (gradient (WhiteNoise.constantCoefficientPotential S.homogenized (F j)) x) :=
-    fun j => (hL j).2.2.coeFn_toLp
-  have hGtG : ∀ j, Gt j = G j := fun j => by
-    have h1 := WhiteNoise.ae_eq_of_isHelmholtzProjection hd0 S.symmetric ha (hG j)
-      (WhiteNoise.isHelmholtzProjection_gradient_constantCoefficientPotential hd0 S.symmetric ha
-        (hF j).1 (hF j).2)
-    refine Lp.ext ((hGt j).trans ?_)
-    filter_upwards [h1] with x hx
-    rw [← hx, WithLp.toLp_ofLp]
-  have hcv := H Λ hΛ P hP S η₁ hη₁ μ hμ hQ Ω Pw W hW η hη0 hη1 m n k f hf pf qf z pz qz φ hφ Gt e
-    fun j => ⟨(hL j).1.congr (hGt j).symm, (hL j).2.1.ae_eq (hGt j).symm⟩
-  -- negate the last block
-  set g : ((Fin m ⊕ Fin n) ⊕ Fin k → ℝ) → ((Fin m ⊕ Fin n) ⊕ Fin k → ℝ) :=
-    fun v => Sum.elim (fun i => v (Sum.inl i)) (fun j => -v (Sum.inr j)) with hgdef
-  have hgc : Continuous g := by
-    refine continuous_pi fun i => ?_
-    rcases i with i | j
-    · exact continuous_apply _
-    · exact (continuous_apply _).neg
-  have hcv' := hcv.continuous_comp hgc
-  have hlim : (g ∘ fun o => Sum.elim
-      (Sum.elim (fun i => W (quadNoiseTest (f i) (pf i) (qf i)) o)
-        (fun l => W (quadNoiseTest (φ l) (pz l) (qz l)) o))
-      (fun j => W ((correctorNoiseMap S.homogenized (e j)).compLp (Gt j)) o)) =
-      fun o => Sum.elim
-        (Sum.elim (fun i => W (quadNoiseTest (f i) (pf i) (qf i)) o)
-          (fun l => W (quadNoiseTest (φ l) (pz l) (qz l)) o))
-        (fun j => -W ((correctorNoiseMap S.homogenized (e j)).compLp (G j)) o) := by
-    funext o i
-    rcases i with i | j
-    · rfl
-    · simp only [Function.comp, hgdef, Sum.elim_inr, hGtG]
-  rw [hlim] at hcv'
-  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ hcv' ?_ fun r => ?_
-  · refine tendstoInMeasure_pi_526 fun i => ?_
-    rcases i with i | j
-    · intro ε hε
-      refine (tendsto_congr fun r => ?_).2 tendsto_const_nhds
-      simp [Pi.sub_apply, Function.comp, hgdef, hε.not_ge]
-    · refine (tendstoInMeasure_correctorFluctuation_add_coarsened hd hΛ hP S (hF j).1 (hF j).2
-        (hmean j) (e j) hη1 hη2 hηκ).congr' (Eventually.of_forall fun r =>
-          Eventually.of_forall fun a => ?_) EventuallyEq.rfl
-      simp only [Pi.sub_apply, Function.comp, hgdef, Sum.elim_inr, sub_neg_eq_add]
-      congr 1
-      unfold helmholtzCoarsenedFluctuation
-      congr 1
-      refine integral_congr_ae ?_
-      filter_upwards [hGt j] with x hx
-      rw [hx]
-  · rw [aemeasurable_pi_iff]
-    intro i
-    rcases i with i | j
-    · exact (measurable_pi_apply (Sum.inl i)).comp_aemeasurable (hcv.forall_aemeasurable r)
-    · exact (measurable_correctorFluctuation S (e j) r (hF j).1.continuous).aemeasurable
+  exact H Λ hΛ P hP S η₁ hη₁ μ hμ hQ Ω Pw W hW η hη hη1 m n k f hf pf qf z pz qz φ hφ F e G
+    (fun j => hasGaussianTail_of_hasCompactSupport (hF j).1 (hF j).2) hmean
+    (fun j T e' _ => tendstoInMeasure_correctorFluctuation_sub_smoothed hd hΛ hP T e' (hF j).1
+      (hF j).2 hη1) hG
 
 end QSH
