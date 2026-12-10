@@ -1934,21 +1934,23 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `Φ(t) ∗ g ≤ C(d) Mg` ((D.9)), Hölder and Lemma D.4 (`lintegral_heatSmooth_mul_heatGradSq_le`),
   so the second constant of (D.13) is `C(d, q) 2^k` and the factor of (D.12) changes accordingly.
 - **Proposition D.2, (D.4)** (`propositionD2_fractional`, `AppD/PropositionD2Fractional.lean`) is
-  proved for `α = m + β`, `m ∈ ℕ`, `β ∈ (0, 1)`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`. The space
+  proved for `α = m + β`, `m ∈ ℕ`, `β ∈ (0, 1)` and `k ∈ ℕ ∩ (α, ∞)`, with `C(k, α, d)` chosen before
+  `q ∈ (1, ∞)` as printed. The space
   `W^{α,q}(ℝ^d)` is given as `u ∈ W^{m,q}(ℝ^d)` with its weak derivatives `g l` along lists of
   coordinates (`IsSobolevFamilyLp`), and `[u]_{W^{α,q}(ℝ^d)}` is `∑_{|w| = m} [∂_w u]_{W^{β,q}(ℝ^d)}`
   with the seminorm (B.2), `[v]^q_{W^{β,q}} = (1 - β) ∫∫ |v(x) - v(y)|^q / |x - y|^{d+βq}` (`fractionalSeminorm`,
   `fractionalSobolevSeminorm`); the sum over lists counts each multi-index of (B.3) with its
-  multiplicity, which changes the constant only. The constant depends on `k`, `α`, `q` and `d`: the
-  book states `C(k, α, d)`, but its proof of (D.7) bounds `‖·‖^q` by
-  `C^q ∫_0^∞ s^{d+qα} exp(-s²/16) ds/s` times the seminorm, a Gamma integral that is not bounded by
-  `C(d)^q` uniformly in `q`, so the proof gives a constant depending on `q`. The proof follows the
-  book's (D.7) with two changes: instead of reducing to `k = 1` by the semigroup property and Young's
-  inequality, it uses for every `k ≥ 1` the Gaussian majorant `|∂^w Φ(t, z)| ≤ C (2t)^{-k/2} Φ(2t, z)`
-  (`abs_multiIndexDerivative_euclideanHeatKernel_le`) and `∫ ∂^w Φ(t, ·) = 0`, then Jensen's
-  inequality for the probability density `Φ(2t, x - ·)` in place of the annular decomposition, and
-  the time integral `∫_0^∞ t^{-a-1} Φ(2t, z) dt = K |z|^{-d-2a}` (a Gamma integral). The reduction
-  from `α` to `α - m` moves the `m` derivatives onto `u` as in the book. Status: route deviation, rework pending (sweep-rework); see DEVIATIONS.md, row `rework-prop-D2-fractional`.
+  multiplicity, which changes the constant only. The proof follows the book: the reduction R1 from
+  `k` to `m + 1` by the semigroup property `∂_j ∂^l Φ(t) ∗ u = ∂_j Φ(t/2) ∗ (∂^l Φ(t/2) ∗ u)` and
+  Young's inequality with `‖∂_j Φ(t/2)‖_{L¹} = C t^{-1/2}` (`timeIntegral_le`); the reduction R2
+  to `∇^m u`, which moves the `m` derivatives onto `u` (`timeIntegral_add_one_le`); and (D.7) for
+  `k = 1` (`lintegral_heatGradSq_one_le_fractional`) by the explicit gradient of the heat kernel,
+  the annuli of radii `2^k √t`, Jensen's inequality, the comparison of the sum with an integral in
+  `s`, Tonelli's theorem, the change of variables `r = s √t` and the integral in `r`. Status: route
+  deviation, erratum D.2-frac: the annulus weights are `2^{k(d+1)} e^{-4^{k-2}}` (printed
+  `2^{kd} e^{-4^{k-1}}`), the weight of the integral in `s` is `s^d e^{-s²/64}`, and Jensen's
+  inequality takes the weights `2^{k(d+1+α)} e^{-4^{k-2}}`, so that the constant depends only on
+  `k`, `α` and `d`.
 - **Proposition D.1, the first inequality of (D.2)** (`propositionD1_distribution`,
   `AppD/PropositionD1Distribution.lean`) is proved for `α = m + β`, `m ∈ ℕ`, `β ∈ (0, 1)`, every
   `p ∈ (1, ∞)`, on the class of Remark B.6: `u = ∑_{l ∈ S} ∂^l f_l` with `f_l ∈ L^p(ℝ^d)` and `S` a finite set of
