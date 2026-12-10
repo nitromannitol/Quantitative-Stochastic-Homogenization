@@ -2888,7 +2888,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   gradient of `P̃_r / N` uses the Sobolev quotient rule (`HasWeakGradient.div_of_ge`, `AppB/SobolevQuotient.lean`, card cQR).
   Filled gap (measurability of the normalizer): the book takes the `F(B_r(x))`-measurability of `P_r = P̃_r / N`
   as clear; `N(y) = ∫ P̃_r(t, x', y) dx'` and `∇N` are, on `x + 12ρ□₀` (the support of `P̃_r(t, x, ·)`), integrals in
-  `x'` of finite sums over the boxes inside `B_r(x)` (`measurable_localizedGreen`, `Ch09/Sec01/Lemma93Measurable.lean`).
+  `x'` of finite sums over the boxes inside `B_r(x)` (`measurable_localizedGreen`, `Ch09/Sec01/Lemma93Measurable.lean`);
+  jointly in `(x', y)` on `x' ∈ B_s(x)` for repair G2 (`measurable_indicator_localizedGreen`).
+  Assembly: `lemma_9_3_of` (`Ch09/Sec01/Lemma93Of.lean`), from Proposition E.1 and (9.15) as the hypothesis
+  `greenLocalization_statement` (Step 1: route deviation, errata 9.16-t and 9.16-t2, the bound after (9.16) split at
+  `s = t/2`, the Hölder gain of b24 on `(t/2, t)`); lattice scale `ρ = r/(36(d + 1))` (the reindexing of AKM.txt
+  21712-21716).
 - Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
   random variable" (accepted by lc-coord, 2026-12-08).
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random

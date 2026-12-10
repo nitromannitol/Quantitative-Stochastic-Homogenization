@@ -287,4 +287,264 @@ theorem measurable_localizedGreen (hΛ : 1 ≤ Λ) {G : CoefficientField d Λ �
     rw [h]
     exact (hN.inv.smul hPg).sub ((hP.mul (hN.mul hN).inv).smul hNg)
 
+/-! ## Joint measurability in `(x', y)` with locality (repair G2) -/
+
+/-- `q ↦ F(a_U(q), t, x(q), y(q))` is measurable for any σ-algebra on the parameter space in which
+`q ↦ a(q)` is `F(B)`-measurable for a ball `B ⊇ U`. -/
+theorem measurable_modifiedField_comp_of {α β : Type*} [MeasurableSpace β] (mα : MeasurableSpace α)
+    (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : MeasurableSet U) {z : Vec d} {T : ℝ}
+    (hUB : U ⊆ ball z T) {F : CoefficientField d Λ → ℝ → Vec d → Vec d → β}
+    (hF : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      F p.1 p.2.1 p.2.2.1 p.2.2.2)) (t : ℝ) {fa : α → CoefficientField d Λ}
+    (hfa : @Measurable α _ mα (localSigma (ball z T)) fa) {fx fy : α → Vec d}
+    (hfx : Measurable[mα] fx) (hfy : Measurable[mα] fy) :
+    Measurable[mα] (fun q => F (modifiedField hΛ hU (fa q)) t (fx q) (fy q)) :=
+  hF.comp (((measurable_modifiedField hΛ hU hUB).comp hfa).prodMk
+    (measurable_const.prodMk (hfx.prodMk hfy)))
+
+/-- `P̃_ρ(t, x', y)` is the finite sum over the lattice points of `cutoffWindow ρ R` whose boxes lie
+in `B`, when `|y_i| ⩽ R` and every box with `|y − ρk|_∞ ⩽ 5ρ` lies in `B`. -/
+theorem preLocalizedGreen_eq_localGreenSum_of (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) {ρ R : ℝ} (hρ : 0 < ρ) {B : Set (Vec d)}
+    (a : CoefficientField d Λ) (t : ℝ) {y : Vec d} (hR : ∀ i, |y i| ≤ R)
+    (hB : ∀ k : LatticeIndex d, (∀ i, |(y - ρ • latticeShift k) i| ≤ 5 * ρ) →
+      localizationBox ρ k ⊆ B)
+    (x' : Vec d) [DecidablePred fun k : LatticeIndex d => localizationBox ρ k ⊆ B] :
+    preLocalizedGreen hΛ G ρ a t x' y = localGreenSum hΛ G ρ
+      ((cutoffWindow ρ R).filter fun k => localizationBox ρ k ⊆ B) a t x' y := by
+  rw [preLocalizedGreen_eq_sum_cutoffWindow hΛ G hρ a t x' hR, localGreenSum]
+  refine (Finset.sum_filter_of_ne fun k _ hne => ?_).symm
+  refine hB k fun i => ?_
+  by_contra hlt
+  exact hne (by rw [latticeCutoff_eq_zero hρ (not_le.1 hlt).le, mul_zero, zero_mul])
+
+/-- `∇_yP̃_ρ(t, x', y)` is the finite sum over the lattice points of `cutoffWindow ρ R` whose boxes
+lie in `B`, under the hypotheses of `preLocalizedGreen_eq_localGreenSum_of`. -/
+theorem preLocalizedGreenGrad_eq_localGreenGradSum_of (hΛ : 1 ≤ Λ)
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d) {ρ R : ℝ} (hρ : 0 < ρ)
+    {B : Set (Vec d)} (a : CoefficientField d Λ) (t : ℝ) {y : Vec d} (hR : ∀ i, |y i| ≤ R)
+    (hB : ∀ k : LatticeIndex d, (∀ i, |(y - ρ • latticeShift k) i| ≤ 5 * ρ) →
+      localizationBox ρ k ⊆ B)
+    (x' : Vec d) [DecidablePred fun k : LatticeIndex d => localizationBox ρ k ⊆ B] :
+    preLocalizedGreenGrad hΛ G DyG ρ a t x' y = localGreenGradSum hΛ G DyG ρ
+      ((cutoffWindow ρ R).filter fun k => localizationBox ρ k ⊆ B) a t x' y := by
+  rw [preLocalizedGreenGrad_eq_sum_cutoffWindow hΛ G DyG hρ a t x' hR, localGreenGradSum]
+  refine (Finset.sum_filter_of_ne fun k _ hne => ?_).symm
+  refine hB k fun i => ?_
+  by_contra hlt
+  have hlt' : 5 * ρ < |(y - ρ • latticeShift k) i| := not_le.1 hlt
+  have h0 : shiftedCutoff ρ k y = 0 := latticeCutoff_eq_zero hρ hlt'.le
+  exact hne (by rw [h0, gradient_shiftedCutoff_eq_zero hρ hlt', zero_smul, smul_zero, zero_add,
+    smul_zero])
+
+/-- `|v_i| ⩽ |v|`. -/
+theorem abs_apply_le_euclideanNorm_l93 (v : Vec d) (i : Fin d) : |v i| ≤ euclideanNorm v := by
+  rw [← Real.sqrt_sq_eq_abs]
+  exact Real.sqrt_le_sqrt (sq_apply_le_euclideanSq_l93 v i)
+
+/-- For `x' ∈ B_s(x)` and `y ∈ x' + 12ρ□₀`: `|y_i| ⩽ ∑_j |x_j| + s + 6ρ`. -/
+theorem abs_le_of_mem_ball_of_mem_cube {ρ s : ℝ} {x x' y : Vec d} (hx' : x' ∈ ball x s)
+    (hy : y ∈ cube x' (12 * ρ)) (i : Fin d) : |y i| ≤ ∑ j, |x j| + s + 6 * ρ := by
+  have h1 : |y i - x' i| < 12 * ρ / 2 := hy i
+  have h2 : |x' i - x i| < s :=
+    (abs_apply_le_euclideanNorm_l93 (x' - x) i).trans_lt hx'
+  have h3 : |x i| ≤ ∑ j, |x j| :=
+    Finset.single_le_sum (f := fun j => |x j|) (fun j _ => abs_nonneg _) (Finset.mem_univ i)
+  have h4 : |y i| ≤ |y i - x' i| + |x' i - x i| + |x i| := by
+    calc |y i| = |(y i - x' i) + (x' i - x i) + x i| := by congr 1; ring
+      _ ≤ _ := abs_add_three _ _ _
+  linarith
+
+/-- For `x' ∈ B_s(x)`, `y ∈ x' + 12ρ□₀` and `17(d + 1)ρ ⩽ r`, every box `ρk + 12ρ□₀` with
+`|y − ρk|_∞ ⩽ 5ρ` lies in `B_{s+r}(x)`. -/
+theorem localizationBox_subset_ball_add_of_near {ρ r s : ℝ} (hρ : 0 < ρ)
+    (hρr : 17 * (d + 1) * ρ ≤ r) {x x' y : Vec d} (hx' : x' ∈ ball x s)
+    (hy : y ∈ cube x' (12 * ρ)) (k : LatticeIndex d)
+    (hk : ∀ i, |(y - ρ • latticeShift k) i| ≤ 5 * ρ) : localizationBox ρ k ⊆ ball x (s + r) := by
+  intro w hw
+  have h1 : euclideanNorm (w - x') < r := localizationBox_subset_ball_of_near hρ hρr hy hk hw
+  have h2 : euclideanNorm (x' - x) < s := hx'
+  have h3 := euclideanNorm_add_le' (w - x') (x' - x)
+  rw [sub_add_sub_cancel] at h3
+  show euclideanNorm (w - x) < s + r
+  linarith
+
+/-- The set `{(a, x', y) : x' ∈ B_s(x), y ∈ x' + 12ρ□₀}` is measurable (for any σ-algebra on the
+field space). -/
+theorem measurableSet_ball_cube_l93 (mα : MeasurableSpace (CoefficientField d Λ)) (x : Vec d)
+    (s ρ : ℝ) :
+    MeasurableSet[mα.prod inferInstance]
+      {p : CoefficientField d Λ × (Vec d × Vec d) | p.2.1 ∈ ball x s ∧ p.2.2 ∈ cube p.2.1 (12 * ρ)} := by
+  have hE : IsOpen {q : Vec d × Vec d | q.1 ∈ ball x s ∧ q.2 ∈ cube q.1 (12 * ρ)} := by
+    have h1 : {q : Vec d × Vec d | q.2 ∈ cube q.1 (12 * ρ)} =
+        ⋂ i : Fin d, {q : Vec d × Vec d | |q.2 i - q.1 i| < 12 * ρ / 2} := by
+      ext q; simp [cube]
+    have h2 : IsOpen {q : Vec d × Vec d | q.2 ∈ cube q.1 (12 * ρ)} := by
+      rw [h1]
+      exact isOpen_iInter_of_finite fun i => isOpen_lt (by fun_prop) continuous_const
+    exact ((isOpen_ball_l93 x s).preimage continuous_fst).inter h2
+  exact (@measurable_snd _ _ mα _) hE.measurableSet
+
+/-- **(9.10), joint form with locality (repair G2), for the printed division**: for
+`17(d + 1)ρ ⩽ r` and `s > 0`, on `x' ∈ B_s(x)` the maps `(a, x', y) ↦ P_ρ(t, x', y)` and
+`(a, x', y) ↦ ∇_yP_ρ(t, x', y)` are `F(B_{s+r}(x)) ⊗ Borel`-measurable (AKM.txt 21855-21858): for
+`y ∈ x' + 12ρ□₀` only the boxes inside `B_{s+r}(x)` of one fixed finite window contribute. -/
+theorem measurable_indicator_localizedGreen (hΛ : 1 ≤ Λ)
+    {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+    {DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+    (hG : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      G p.1 p.2.1 p.2.2.1 p.2.2.2))
+    (hD : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      DyG p.1 p.2.1 p.2.2.1 p.2.2.2)) {ρ r : ℝ} (hρ : 0 < ρ) (hρr : 17 * (d + 1) * ρ ≤ r)
+    (t : ℝ) (x : Vec d) (s : ℝ) :
+    Measurable[(localSigma (ball x (s + r))).prod inferInstance]
+        (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+          (ball x s).indicator (fun x' => localizedGreen hΛ G ρ p.1 t x' p.2.2) p.2.1) ∧
+      Measurable[(localSigma (ball x (s + r))).prod inferInstance]
+        (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+          (ball x s).indicator (fun x' => localizedGreenGrad hΛ G DyG ρ p.1 t x' p.2.2) p.2.1) := by
+  classical
+  set B := ball x (s + r) with hBdef
+  set m : MeasurableSpace (CoefficientField d Λ × (Vec d × Vec d)) :=
+    (localSigma B).prod inferInstance with hm
+  set S := (cutoffWindow ρ (∑ j, |x j| + s + 6 * ρ)).filter fun k => localizationBox ρ k ⊆ B
+    with hS
+  have hSb : ∀ k ∈ S, localizationBox ρ k ⊆ B := fun k hk => (Finset.mem_filter.1 hk).2
+  set E := {p : CoefficientField d Λ × (Vec d × Vec d) |
+    p.2.1 ∈ ball x s ∧ p.2.2 ∈ cube p.2.1 (12 * ρ)} with hEdef
+  have hE : MeasurableSet[m] E := measurableSet_ball_cube_l93 (localSigma B) x s ρ
+  -- the measurable building blocks
+  have hfst : @Measurable ((CoefficientField d Λ × (Vec d × Vec d)) × Vec d)
+      (CoefficientField d Λ × (Vec d × Vec d)) (m.prod inferInstance) m (fun q => q.1) :=
+    @measurable_fst _ _ m _
+  have ha3 : @Measurable ((CoefficientField d Λ × (Vec d × Vec d)) × Vec d) (CoefficientField d Λ)
+      (m.prod inferInstance) (localSigma B) (fun q => q.1.1) :=
+    (@measurable_fst _ _ (localSigma B) _).comp hfst
+  have hy3 : Measurable[m.prod inferInstance]
+      (fun q : (CoefficientField d Λ × (Vec d × Vec d)) × Vec d => q.1.2.2) :=
+    measurable_snd.comp ((@measurable_snd _ _ (localSigma B) _).comp hfst)
+  have hx3 : Measurable[m.prod inferInstance]
+      (fun q : (CoefficientField d Λ × (Vec d × Vec d)) × Vec d => q.2) := @measurable_snd _ _ m _
+  have ha2 : @Measurable (CoefficientField d Λ × (Vec d × Vec d)) (CoefficientField d Λ) m
+      (localSigma B) (fun p => p.1) := @measurable_fst _ _ (localSigma B) _
+  have hx2 : Measurable[m] (fun p : CoefficientField d Λ × (Vec d × Vec d) => p.2.1) :=
+    measurable_fst.comp (@measurable_snd _ _ (localSigma B) _)
+  have hy2 : Measurable[m] (fun p : CoefficientField d Λ × (Vec d × Vec d) => p.2.2) :=
+    measurable_snd.comp (@measurable_snd _ _ (localSigma B) _)
+  have hψc : Continuous (latticePartition (d := d) ρ) :=
+    (contDiff_latticePartition ρ (n := 0)).continuous
+  have hζc : Continuous (latticeCutoff (d := d) ρ) := (contDiff_latticeCutoff ρ (n := 0)).continuous
+  have hsc : ∀ k : LatticeIndex d, Continuous (shiftedCutoff ρ k) := fun k =>
+    (contDiff_shiftedCutoff ρ k (n := 1)).continuous
+  have hgc : ∀ k : LatticeIndex d, Continuous (gradient (shiftedCutoff ρ k)) := fun k =>
+    continuous_pi fun i => continuous_coordinateDerivative (contDiff_shiftedCutoff ρ k) i
+  have hsum : ∀ {α : Type _} (mα : MeasurableSpace α) {fa : α → CoefficientField d Λ}
+      (_ : @Measurable α _ mα (localSigma B) fa) {fx fy : α → Vec d}
+      (_ : Measurable[mα] fx) (_ : Measurable[mα] fy),
+      Measurable[mα] (fun q => localGreenSum hΛ G ρ S (fa q) t (fx q) (fy q)) := by
+    intro α mα fa hfa fx fy hfx hfy
+    simp only [localGreenSum]
+    refine Finset.measurable_sum _ fun k hk => ?_
+    exact ((hψc.measurable.comp (hfx.sub_const _)).mul (hζc.measurable.comp (hfy.sub_const _))).mul
+      (measurable_modifiedField_comp_of mα hΛ (measurableSet_localizationBox ρ k) (hSb k hk) hG t
+        hfa hfx hfy)
+  have hgsum : ∀ {α : Type _} (mα : MeasurableSpace α) {fa : α → CoefficientField d Λ}
+      (_ : @Measurable α _ mα (localSigma B) fa) {fx fy : α → Vec d}
+      (_ : Measurable[mα] fx) (_ : Measurable[mα] fy),
+      Measurable[mα] (fun q => localGreenGradSum hΛ G DyG ρ S (fa q) t (fx q) (fy q)) := by
+    intro α mα fa hfa fx fy hfx hfy
+    simp only [localGreenGradSum]
+    refine Finset.measurable_sum _ fun k hk => ?_
+    exact (hψc.measurable.comp (hfx.sub_const _)).smul
+      ((((hsc k).measurable.comp hfy).smul
+        (measurable_modifiedField_comp_of mα hΛ (measurableSet_localizationBox ρ k) (hSb k hk) hD t
+          hfa hfx hfy)).add
+        ((measurable_modifiedField_comp_of mα hΛ (measurableSet_localizationBox ρ k) (hSb k hk) hG t
+          hfa hfx hfy).smul ((hgc k).measurable.comp hfy)))
+  have hN : Measurable[m] (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+      ∫ x'', localGreenSum hΛ G ρ S p.1 t x'' p.2.2) :=
+    (stronglyMeasurable_integral_snd_l93 m
+      (F := fun q : (CoefficientField d Λ × (Vec d × Vec d)) × Vec d =>
+        localGreenSum hΛ G ρ S q.1.1 t q.2 q.1.2.2)
+      (hsum (m.prod inferInstance) ha3 hx3 hy3).stronglyMeasurable).measurable
+  have hNg : Measurable[m] (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+      (fun i => ∫ x'', localGreenGradSum hΛ G DyG ρ S p.1 t x'' p.2.2 i : Vec d)) :=
+    measurable_pi_iff.2 fun i =>
+      (stronglyMeasurable_integral_snd_l93 m
+        (F := fun q : (CoefficientField d Λ × (Vec d × Vec d)) × Vec d =>
+          localGreenGradSum hΛ G DyG ρ S q.1.1 t q.2 q.1.2.2 i)
+        ((measurable_pi_apply i).comp
+          (hgsum (m.prod inferInstance) ha3 hx3 hy3)).stronglyMeasurable).measurable
+  have hP : Measurable[m] (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+      localGreenSum hΛ G ρ S p.1 t p.2.1 p.2.2) := hsum m ha2 hx2 hy2
+  have hPg : Measurable[m] (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+      localGreenGradSum hΛ G DyG ρ S p.1 t p.2.1 p.2.2) := hgsum m ha2 hx2 hy2
+  -- the identities on `E`
+  have heq : ∀ (a : CoefficientField d Λ) (x' y : Vec d), x' ∈ ball x s → y ∈ cube x' (12 * ρ) →
+      ∀ x'', preLocalizedGreen hΛ G ρ a t x'' y = localGreenSum hΛ G ρ S a t x'' y :=
+    fun a x' y hx' hy x'' => preLocalizedGreen_eq_localGreenSum_of hΛ G hρ a t
+      (abs_le_of_mem_ball_of_mem_cube hx' hy)
+      (localizationBox_subset_ball_add_of_near hρ hρr hx' hy) x''
+  have heqg : ∀ (a : CoefficientField d Λ) (x' y : Vec d), x' ∈ ball x s →
+      y ∈ cube x' (12 * ρ) → ∀ x'',
+      preLocalizedGreenGrad hΛ G DyG ρ a t x'' y = localGreenGradSum hΛ G DyG ρ S a t x'' y :=
+    fun a x' y hx' hy x'' => preLocalizedGreenGrad_eq_localGreenGradSum_of hΛ G DyG hρ a t
+      (abs_le_of_mem_ball_of_mem_cube hx' hy)
+      (localizationBox_subset_ball_add_of_near hρ hρr hx' hy) x''
+  refine ⟨?_, ?_⟩
+  · have h : (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+          (ball x s).indicator (fun x' => localizedGreen hΛ G ρ p.1 t x' p.2.2) p.2.1) =
+        E.indicator fun p => (∫ x'', localGreenSum hΛ G ρ S p.1 t x'' p.2.2)⁻¹ *
+          localGreenSum hΛ G ρ S p.1 t p.2.1 p.2.2 := by
+      funext p
+      obtain ⟨a, x', y⟩ := p
+      dsimp only
+      by_cases hx' : x' ∈ ball x s
+      · rw [indicator_of_mem hx']
+        by_cases hy : y ∈ cube x' (12 * ρ)
+        · rw [indicator_of_mem (show (a, (x', y)) ∈ E from ⟨hx', hy⟩), localizedGreen,
+            heq a x' y hx' hy x', show (fun x'' => preLocalizedGreen hΛ G ρ a t x'' y) =
+              fun x'' => localGreenSum hΛ G ρ S a t x'' y from funext (heq a x' y hx' hy)]
+        · rw [indicator_of_notMem (show (a, (x', y)) ∉ E from fun h => hy h.2),
+            localizedGreen_eq_zero hΛ G hρ a t hy]
+      · rw [indicator_of_notMem hx', indicator_of_notMem (show (a, (x', y)) ∉ E from
+          fun h => hx' h.1)]
+    rw [h]
+    exact (hN.inv.mul hP).indicator hE
+  · have h : (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+          (ball x s).indicator (fun x' => localizedGreenGrad hΛ G DyG ρ p.1 t x' p.2.2) p.2.1) =
+        E.indicator fun p => (∫ x'', localGreenSum hΛ G ρ S p.1 t x'' p.2.2)⁻¹ •
+            localGreenGradSum hΛ G DyG ρ S p.1 t p.2.1 p.2.2 -
+          (localGreenSum hΛ G ρ S p.1 t p.2.1 p.2.2 /
+            (∫ x'', localGreenSum hΛ G ρ S p.1 t x'' p.2.2) ^ 2) •
+            (fun i => ∫ x'', localGreenGradSum hΛ G DyG ρ S p.1 t x'' p.2.2 i : Vec d) := by
+      funext p
+      obtain ⟨a, x', y⟩ := p
+      dsimp only
+      by_cases hx' : x' ∈ ball x s
+      · rw [indicator_of_mem hx']
+        by_cases hy : y ∈ cube x' (12 * ρ)
+        · have hNe : (∫ x'', preLocalizedGreen hΛ G ρ a t x'' y) =
+              ∫ x'', localGreenSum hΛ G ρ S a t x'' y := by
+            rw [show (fun x'' => preLocalizedGreen hΛ G ρ a t x'' y) =
+              fun x'' => localGreenSum hΛ G ρ S a t x'' y from funext (heq a x' y hx' hy)]
+          have hNg' : normalizerGrad hΛ G DyG ρ a t y =
+              fun i => ∫ x'', localGreenGradSum hΛ G DyG ρ S a t x'' y i := by
+            funext i
+            simp only [normalizerGrad]
+            congr 1
+            funext x''
+            rw [heqg a x' y hx' hy x'']
+          rw [indicator_of_mem (show (a, (x', y)) ∈ E from ⟨hx', hy⟩), localizedGreenGrad, hNe,
+            hNg', heq a x' y hx' hy x', heqg a x' y hx' hy x']
+        · rw [indicator_of_notMem (show (a, (x', y)) ∉ E from fun h => hy h.2), localizedGreenGrad,
+            preLocalizedGreen_eq_zero hΛ G hρ a t hy,
+            preLocalizedGreenGrad_eq_zero hΛ G DyG hρ a t hy]
+          simp
+      · rw [indicator_of_notMem hx', indicator_of_notMem (show (a, (x', y)) ∉ E from
+          fun h => hx' h.1)]
+    rw [h]
+    exact ((hN.inv.smul hPg).sub ((hP.div (hN.pow_const 2)).smul hNg)).indicator hE
+
 end QSH
