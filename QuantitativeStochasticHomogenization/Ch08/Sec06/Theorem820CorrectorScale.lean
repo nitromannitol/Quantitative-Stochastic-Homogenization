@@ -6,11 +6,11 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPotentialTra
 import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
 
 /-!
-# Theorem 8.20: (3.85) and (6.8) above the lattice scale, from the library
+# Theorem 8.20: (3.85) and (6.13) above the lattice scale, from the library
 
 Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (AKM.txt 21119-21153), with the minimal
 scales of Remark 8.14 (AKM 19935-19960). The proof of Theorem 8.20 uses (3.85) (Lemma 3.17) and
-(6.8) (Proposition 6.2) at every centre `y`, above `X_{(σ+d)/2}(y)`. This file derives them for the
+(6.13) (Proposition 6.2) at every centre `y`, above `X_{(σ+d)/2}(y)`. This file derives them for the
 given homogenization data `S`, which reduces the named input `Theorem820ScaleInputs` of
 `Theorem820Instantiation.lean` to (3.94), (8.52) and (E.8) (`Theorem820NamedScaleInputs`).
 
@@ -24,9 +24,9 @@ given homogenization data `S`, which reduces the named input `Theorem820ScaleInp
 * `exists_lattice_correctorL2Above`: (3.85) at every `y` above the lattice scale, from
   `exists_translated_corrector_bounds` (Lemma 3.17 at the lattice points `z`, radius `2r`, with
   `|y - z| ⩽ d ⩽ r`).
-* `exists_lattice_fluxCorrectorL2Above`: (6.8) at every `y` above the lattice scale, from the common
-  scale of the flux correctors (`exists_basis_fluxCorrector_common_scale`, (6.13) at the origin for
-  the given flux correctors), transported to the lattice points by stationarity
+* `exists_lattice_fluxCorrectorL2Above`: (6.13) at every `y` above the lattice scale, from the
+  common scale of the flux correctors (`exists_basis_fluxCorrector_common_scale`, (6.13) at the
+  origin for the given flux correctors), transported to the lattice points by stationarity
   (`FluxCorrector.ae_potential_add_latticeShift`).
 * `theorem820ScaleInputs_of_named`: the three lattice families combined by their maximum.
 
@@ -200,7 +200,7 @@ theorem sqrt_setAverage_sq_sub_le_of_integral {f : Vec d → ℝ} {y z : Vec d} 
 
 /-- The nearest lattice point and the lattice scale: if `Y ⩾ 1` and the supremum is finite, then
 for `r ⩾ latticeSupScale Y y` there is a lattice point `v` with `|y - v| ⩽ d ⩽ r` and
-`Y(v) - d ⩽ r`, `2d(Y(v)) - d ⩽ r`. -/
+`Y(v) ⩽ r` and `2dY(v) - d ⩽ r`. -/
 theorem exists_latticeShift_near_le_scale (hd : 2 ≤ d) {Y : LatticeIndex d → ℝ}
     (hY : ∀ z, 1 ≤ Y z)
     (hb : BddAbove (range fun z => 2 * d * Y z - euclideanNorm (latticeShift z))) {y : Vec d}
@@ -282,7 +282,7 @@ theorem exists_lattice_correctorL2Above (hd : 2 ≤ d) (hΛ : 1 < Λ) :
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h4 hC.le) (by positivity)
     _ = 4 * 2 ^ d * C * r ^ (1 - θ) := by ring
 
-/-! ## (6.8) above the lattice scale -/
+/-! ## (6.13) above the lattice scale -/
 
 /-- `|B_{ij}|² ⩽ |B|²_F`. -/
 theorem sq_apply_le_frobeniusNorm_sq (B : Mat d) (i j : Fin d) :
@@ -309,12 +309,12 @@ theorem integrableOn_frobeniusNorm_sub_sq {F : Vec d → Mat d} (M : Mat d) {U :
   refine integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => ?_
   exact ((hF i j).sub (memLp_const (M i j))).integrable_sq
 
-/-- **(6.8) at every centre above the lattice scale** ((6.13) of Proposition 6.2 for the given flux
+/-- **(6.13) at every centre above the lattice scale** ((6.13) of Proposition 6.2 for the given flux
 correctors, `exists_basis_fluxCorrector_common_scale`, at the origin, transported to the lattice
 points by stationarity, `FluxCorrector.ae_potential_add_latticeShift`): there are `β, K > 0` such
 that for `s ∈ (0, d)`, every law, homogenization data `S` and flux correctors `T` of its coordinate
 correctors, there is a lattice family `Y ⩾ 1`, `Y(z) ≤ O_s(C₂)`, such that almost surely, if the
-lattice supremum is finite, (6.8) holds at every `y` above `latticeSupScale Y y` with exponent
+lattice supremum is finite, (6.13) holds at every `y` above `latticeSupScale Y y` with exponent
 `β(d - s)` for every field of matrices equal to the skew representatives of `T` at the unit
 slopes. -/
 theorem exists_lattice_fluxCorrectorL2Above (hd : 2 ≤ d) (hΛ : 1 < Λ) :
@@ -519,7 +519,7 @@ def Theorem820NamedScaleInputs : Prop :=
       ∀ α' : ℝ, 0 < α' → α' < Λ⁻¹ → GreenGradientEnergyBound (DPg a) (DyPg a) α' (CE α')
 
 /-- **`Theorem820ScaleInputs` from (3.94), (8.52), (E.8) and the library**: (3.85) by
-`exists_lattice_correctorL2Above`, (6.8) by `exists_lattice_fluxCorrectorL2Above` for the flux
+`exists_lattice_correctorL2Above`, (6.13) by `exists_lattice_fluxCorrectorL2Above` for the flux
 correctors `T i` of the coordinate correctors of `S`, the `CorrectorData` by
 `ae_exists_correctorData_of_fluxCorrectors` with the same `T`. The three lattice families are
 combined by their maximum (`osBound_max`), the finiteness of its supremum is Remark 8.14, and the
@@ -615,7 +615,7 @@ theorem theorem820ScaleInputs_of_named (h : Theorem820NamedScaleInputs) :
       (hY₂1 a) y) (latticeSupScale_mono h2le hb y) hθ2 hK2
 
 /-- **Theorem 8.20 from Lemmas 8.22, 8.25 and the named inputs (3.94), (8.52), (E.8) and
-(8.71)**: (3.85), (6.8) and the `CorrectorData` come from the library
+(8.71)**: (3.85), (6.13) and the `CorrectorData` come from the library
 (`theorem820ScaleInputs_of_named`). -/
 theorem theorem_8_20_of_lemmas_and_named_inputs (h822 : lemma_8_22_statement)
     (h825 : lemma_8_25_statement) (hN : Theorem820NamedScaleInputs)

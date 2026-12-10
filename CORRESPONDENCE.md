@@ -4483,12 +4483,12 @@ side is $O(L^{-2})$.
   the lattice supremum is finite (Remark 8.14) and the correctors are continuous (a hypothesis of the statement).
   `Theorem820ScaleAt` asks the `CorrectorData` to agree with the correctors of `S` at the unit slopes only (the
   potentials of a `CorrectorData` are linear in the slope, those of `S` need not be off the unit slopes).
-- **(3.85), (6.8) and the `CorrectorData` from the library** (`Ch08/Sec06/Theorem820CorrectorScale.lean`):
+- **(3.85), (6.13) and the `CorrectorData` from the library** (`Ch08/Sec06/Theorem820CorrectorScale.lean`):
   `QSH.ae_exists_correctorData_of_fluxCorrectors` (the construction of `Ch06/Sec02/Bridge.lean` with the given `S`
   and given flux correctors `T`: potentials of `S` at `e_k`, flux correctors the skew representatives of `T k`);
   `QSH.exists_lattice_correctorL2Above` ((3.85) at every `y` above the lattice scale, from
   `exists_translated_corrector_bounds` at the lattice point `v` nearest to `y`, radius `2r`, `|y − v| ⩽ d ⩽ r`, the
-  mean as the best constant, `|B_{2r}| = 2^d|B_r|`); `QSH.exists_lattice_fluxCorrectorL2Above` ((6.8) likewise, from
+  mean as the best constant, `|B_{2r}| = 2^d|B_r|`); `QSH.exists_lattice_fluxCorrectorL2Above` ((6.13) likewise, from
   (6.13) at the origin for the given flux correctors, `exists_basis_fluxCorrector_common_scale`, carried to `v` by
   `FluxCorrector.ae_potential_add_latticeShift`; the scale at `v` is `X ∘ translate v`, stationarity);
   `QSH.theorem820ScaleInputs_of_named`: `Theorem820ScaleInputs` from `Theorem820NamedScaleInputs` ((3.94), (8.52),
@@ -4497,6 +4497,17 @@ side is $O(L^{-2})$.
   `QSH.theorem_8_20_of_lemmas_and_named_inputs`. Inherited route: both library inputs come from `sublinearCorrectors`
   (high-contrast homogenization at a polynomial scale, see Section 6.1 above); for (6.13) this is the ROUTE DEVIATION
   (rework pending) of `proposition_6_2_oscillation`.
+- **(3.94) from (3.85), Remark 3.19** (`Ch08/Sec06/Theorem820CorrectorOscillation.lean`,
+  `QSH.exists_correctorOscillationAbove_of_correctorL2Above`): for one coefficient field, (3.85) at `y` above `X ⩾ 1`
+  with exponent `θ` gives (3.94) at `y` above `X` with exponent `γθ`, `γ = β/(β + d)`, `β` the De Giorgi–Nash exponent
+  of `exists_ball_holder` (the book's (3.2), "after shrinking the exponent", AKM 7082-7115). The De Giorgi–Nash
+  estimate in `B_{4r}(y)` for `w − e·y − (φ_e)_{B_{4r}}`, `w = e·x + φ_e`, whose `L̲²` norm is `⩽ 2(1 + K)4r` by (3.85)
+  (the book's (3.95)). Filled gap: the interpolation (3.96) (Exercise 3.20) in the form used: `(M − D)²|B_ρ| ⩽
+  ∫_{B_{4r}} (φ_e − c)²` for `M = |φ_e(z) − c|`, `D` the oscillation on `B_ρ(z)`, with `ρ = r^{1−θ/(β+d)}`.
+  `QSH.theorem820NamedScaleInputs_of_green`: `Theorem820NamedScaleInputs` from `Theorem820GreenScaleInputs` ((8.52)
+  and (E.8) only), with (3.85) from `exists_lattice_correctorL2Above`, exponent `β(d − σ)`, `β = γβ₁/4`;
+  `QSH.theorem_8_20_of_lemmas_and_green_inputs`: Theorem 8.20 from Lemmas 8.22, 8.25 and the named inputs (8.52),
+  (E.8), (8.71).
 
 ## Section 3.3: (3.42) and (3.76) for every k (`Ch03/Sec03/Theorem38DimensionInduction.lean`)
 
