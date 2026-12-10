@@ -4457,4 +4457,5 @@ side is $O(L^{-2})$.
   `isNearGaussian_tsum_526`; fill), `exists_centeredOsBound_mul_comboIntegral_526` (Lemma 5.29 (i) and A.9 for a
   block); step 10 for the trimmed blocks at one scale, `isNearGaussian_tsum_trimmedCombo526`, with Remark 5.31 on
   each trimmed block, `isNearGaussian_trimmedCombo_of_remark_526`; the lattice bounds of the vector weight,
-  `latticeBound_weight526` (fill).
+  `latticeBound_weight526` (fill); the main sum at one scale, `isNearGaussian_mainSum526`
+  (`N(Σ_k a_k² ς(g(Lk)/m_k)², l/2, 81 |B| e^{5d} Σ_b ∫ |f_b| c + ε)`, with `abs_comboIntegral_le_526`).

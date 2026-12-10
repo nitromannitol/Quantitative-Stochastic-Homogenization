@@ -32,7 +32,8 @@ assembly:
   a block (`exists_centeredOsBound_mul_comboIntegral_526`), and step 10 for the trimmed blocks at
   one scale (`isNearGaussian_tsum_trimmedCombo526`), with the blocks of Remark 5.31 on the trimmed
   cubes (`isNearGaussian_trimmedCombo_of_remark_526`) and the lattice bounds `m_k` of the vector
-  weight (`latticeBound_weight526`).
+  weight (`latticeBound_weight526`); the main sum at one scale for the vector weight
+  (`isNearGaussian_mainSum526`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -605,6 +606,76 @@ theorem tendstoInMeasure_tsum_frameTerm526 {s η β : ℝ} (hd : 2 ≤ d) (hΛ :
 
 end Negligible
 
+section LatticeBounds
+
+/-- For `|f| ≤ 1`, `∫ |f(x/r)| Φ(s, x - z) dx ≤ 1`. -/
+theorem integral_abs_comp_mul_heat_le_one_526 {f : Vec d → ℝ} (hf1 : ∀ x, |f x| ≤ 1)
+    (hf : Integrable f) {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (z : Vec d) :
+    ∫ x, |f (r⁻¹ • x)| * euclideanHeatKernel s (x - z) ≤ 1 := by
+  have hfr : Integrable fun x : Vec d => f (r⁻¹ • x) := hf.comp_smul (inv_ne_zero hr.ne')
+  have hK : Integrable fun x : Vec d => euclideanHeatKernel s (x - z) :=
+    (integrable_euclideanHeatKernel hs).comp_sub_right z
+  calc ∫ x, |f (r⁻¹ • x)| * euclideanHeatKernel s (x - z)
+      ≤ ∫ x, euclideanHeatKernel s (x - z) :=
+        integral_mono (integrable_abs_mul_heat_526 hfr hs z) hK fun x =>
+          mul_le_of_le_one_left (euclideanHeatKernel_nonneg hs.le _) (hf1 _)
+    _ = 1 := by
+        rw [integral_sub_right_eq_self (μ := volume) (fun w => euclideanHeatKernel s w) z]
+        exact integral_euclideanHeatKernel hs
+
+/-- **The lattice bounds of the vector weight** `g_b = weight526 f_b r t` at the cube centers:
+`I_b(k) = ∫ |f_b(x/r)| Φ(t, x - Lk) dx` bounds `|g_b(Lk)|`, lies in `[0, 1]` for `|f_b| ≤ 1`, and
+`m_k = Σ_b I_b(k)` is summable, with `Σ_k m_k² ≤ n (e⁵/L)^d r^d Σ_b ∫ |f_b|` for `L² ≤ 4t`. -/
+theorem latticeBound_weight526 {n : ℕ} {f : Fin n → Vec d → ℝ} (hf1 : ∀ b x, |f b x| ≤ 1)
+    (hf : ∀ b, Integrable (f b)) {r t L : ℝ} (hr : 0 < r) (ht : 0 < t) (hL : 0 < L)
+    (hLt : L ^ 2 ≤ 4 * t) :
+    (∀ b k, |weight526 (f b) r t (L • latticeShift k)| ≤
+        ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k)) ∧
+    (∀ k, ∑ b, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k) ≤ n) ∧
+    Summable (fun k : LatticeIndex d =>
+      ∑ b, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k)) ∧
+    Summable (fun k : LatticeIndex d =>
+      (∑ b, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k)) ^ 2) ∧
+    ∑' k : LatticeIndex d,
+        (∑ b, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k)) ^ 2 ≤
+      n * ((Real.exp 5 / L) ^ d * (r ^ d * ∑ b, ∫ x, |f b x|)) := by
+  set I : Fin n → LatticeIndex d → ℝ := fun b k =>
+    ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k) with hIdef
+  have hI0 : ∀ b k, 0 ≤ I b k := fun b k =>
+    integral_nonneg fun x => mul_nonneg (abs_nonneg _) (euclideanHeatKernel_nonneg ht.le _)
+  have hI1 : ∀ b k, I b k ≤ 1 := fun b k =>
+    integral_abs_comp_mul_heat_le_one_526 (hf1 b) (hf b) hr ht _
+  have hIs : ∀ b, Summable (I b) ∧ ∑' k, I b k ≤ (Real.exp 5 / L) ^ d * (r ^ d * ∫ x, |f b x|) := by
+    intro b
+    obtain ⟨h1, h2⟩ := summable_and_tsum_integral_heat_lattice_le_526 hL ht hLt
+      ((hf b).comp_smul (inv_ne_zero hr.ne'))
+    refine ⟨h1, h2.trans_eq ?_⟩
+    have hsub := Measure.integral_comp_inv_smul_of_nonneg volume (fun x => |f b x|) hr.le
+    rw [Module.finrank_fin_fun, smul_eq_mul] at hsub
+    rw [hsub]
+  have hsq : ∀ k, (∑ b, I b k) ^ 2 ≤ n * ∑ b, I b k := fun k => by
+    refine (sq_sum_le_card_mul_sum_sq (s := Finset.univ)).trans ?_
+    rw [Finset.card_univ, Fintype.card_fin]
+    refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun b _ => ?_) (Nat.cast_nonneg _)
+    rw [sq]
+    exact mul_le_of_le_one_left (hI0 b k) (hI1 b k)
+  have hsumI : Summable fun k => ∑ b, I b k := summable_sum fun b _ => (hIs b).1
+  refine ⟨fun b k => abs_weight526_le_526 _ _ ht _, fun k => ?_, hsumI, ?_, ?_⟩
+  · calc ∑ b, I b k ≤ ∑ _b : Fin n, (1 : ℝ) := Finset.sum_le_sum fun b _ => hI1 b k
+      _ = n := by simp
+  · exact Summable.of_nonneg_of_le (fun k => sq_nonneg _) hsq (hsumI.mul_left _)
+  · calc ∑' k, (∑ b, I b k) ^ 2 ≤ ∑' k, (n : ℝ) * ∑ b, I b k :=
+          (Summable.of_nonneg_of_le (fun k => sq_nonneg _) hsq (hsumI.mul_left _)).tsum_le_tsum
+            hsq (hsumI.mul_left _)
+      _ = n * ∑ b, ∑' k, I b k := by
+          rw [tsum_mul_left, Summable.tsum_finsetSum fun b _ => (hIs b).1]
+      _ ≤ n * ∑ b, (Real.exp 5 / L) ^ d * (r ^ d * ∫ x, |f b x|) :=
+          mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun b _ => (hIs b).2) (Nat.cast_nonneg _)
+      _ = n * ((Real.exp 5 / L) ^ d * (r ^ d * ∑ b, ∫ x, |f b x|)) := by
+          rw [← Finset.mul_sum, ← Finset.mul_sum]
+
+end LatticeBounds
+
 section MainSum
 
 variable {Λ δ γ α σ θ C₀ : ℝ}
@@ -816,74 +887,158 @@ theorem isNearGaussian_trimmedCombo_of_remark_526 {P : Measure (CoefficientField
   rw [abs_of_pos hpos, le_div_iff₀ hpos]
   exact mul_le_of_le_one_right hl (ha k)
 
-end MainSum
+/-- `|∫_S Σ_b c_b J̄₁^{(δ)}(·, t, p_b, q_b)| ≤ Σ_b |c_b| ℓ(p_b, q_b)² |S|`. -/
+theorem abs_comboIntegral_le_526 (hΛ : 0 ≤ Λ) (W : LocalizedFamily d Λ δ γ α σ θ C₀)
+    (P : Measure (CoefficientField d Λ)) [IsProbabilityMeasure P] (t : ℝ) {n : ℕ}
+    (c : Fin n → ℝ) (p q : Fin n → Vec d) {S : Set (Vec d)} (hS : volume S < ⊤)
+    (a : CoefficientField d Λ) :
+    |comboIntegral P W t c p q S a| ≤
+      ∑ b, |c b| * (linearCoefficient d Λ (p b) (q b) ^ 2 * volume.real S) := by
+  unfold comboIntegral
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b _ => ?_)
+  rw [abs_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+  rw [← Real.norm_eq_abs]
+  exact norm_setIntegral_le_of_norm_le_const hS fun x _ => by
+    rw [Real.norm_eq_abs]
+    exact abs_centeredJ1_le_526 hΛ W P t (p b) (q b) a x
 
-section LatticeBounds
+theorem sq_rpow_neg_half_526 {x : ℝ} (hx : 0 < x) : (x ^ (-(d : ℝ) / 2)) ^ 2 = (x ^ d)⁻¹ := by
+  rw [← Real.rpow_natCast (x ^ _) 2, ← Real.rpow_mul hx.le, ← Real.rpow_natCast x d,
+    ← Real.rpow_neg hx.le]
+  congr 1
+  push_cast
+  ring
 
-/-- For `|f| ≤ 1`, `∫ |f(x/r)| Φ(s, x - z) dx ≤ 1`. -/
-theorem integral_abs_comp_mul_heat_le_one_526 {f : Vec d → ℝ} (hf1 : ∀ x, |f x| ≤ 1)
-    (hf : Integrable f) {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (z : Vec d) :
-    ∫ x, |f (r⁻¹ • x)| * euclideanHeatKernel s (x - z) ≤ 1 := by
-  have hfr : Integrable fun x : Vec d => f (r⁻¹ • x) := hf.comp_smul (inv_ne_zero hr.ne')
-  have hK : Integrable fun x : Vec d => euclideanHeatKernel s (x - z) :=
-    (integrable_euclideanHeatKernel hs).comp_sub_right z
-  calc ∫ x, |f (r⁻¹ • x)| * euclideanHeatKernel s (x - z)
-      ≤ ∫ x, euclideanHeatKernel s (x - z) :=
-        integral_mono (integrable_abs_mul_heat_526 hfr hs z) hK fun x =>
-          mul_le_of_le_one_left (euclideanHeatKernel_nonneg hs.le _) (hf1 _)
-    _ = 1 := by
-        rw [integral_sub_right_eq_self (μ := volume) (fun w => euclideanHeatKernel s w) z]
-        exact integral_euclideanHeatKernel hs
+theorem sq_rpow_half_526 {x : ℝ} (hx : 0 < x) : (x ^ ((d : ℝ) / 2)) ^ 2 = x ^ d := by
+  rw [← Real.rpow_natCast (x ^ _) 2, ← Real.rpow_mul hx.le, ← Real.rpow_natCast x d]
+  congr 1
+  push_cast
+  ring
 
-/-- **The lattice bounds of the vector weight** `g_b = weight526 f_b r t` at the cube centers:
-`I_b(k) = ∫ |f_b(x/r)| Φ(t, x - Lk) dx` bounds `|g_b(Lk)|`, lies in `[0, 1]` for `|f_b| ≤ 1`, and
-`m_k = Σ_b I_b(k)` has `Σ_k m_k² ≤ n (e⁵/L)^d r^d Σ_b ∫ |f_b|` for `L² ≤ 4t`. -/
-theorem latticeBound_weight526 {n : ℕ} {f : Fin n → Vec d → ℝ} (hf1 : ∀ b x, |f b x| ≤ 1)
-    (hf : ∀ b, Integrable (f b)) {r t L : ℝ} (hr : 0 < r) (ht : 0 < t) (hL : 0 < L)
-    (hLt : L ^ 2 ≤ 4 * t) :
-    (∀ b k, |weight526 (f b) r t (L • latticeShift k)| ≤
-        ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k)) ∧
-    (∀ k, ∑ b, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k) ≤ n) ∧
-    Summable (fun k : LatticeIndex d =>
-      (∑ b, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k)) ^ 2) ∧
-    ∑' k : LatticeIndex d,
-        (∑ b, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k)) ^ 2 ≤
-      n * ((Real.exp 5 / L) ^ d * (r ^ d * ∑ b, ∫ x, |f b x|)) := by
-  set I : Fin n → LatticeIndex d → ℝ := fun b k =>
+/-- **The main sum of step 9 (c) at one scale** (steps 9-10 for the vector weight): with
+`g_b = weight526 f_b r t`, the lattice bounds `m_k` of `latticeBound_weight526` and
+`A = 9 r^{-d/2}`, if the blocks of Remark 5.31 at the scale `L` are `N(ς(e)², l, c)` with
+`ς(e)² ≤ K` for `|e| ≤ 1`, then
+`Σ_k A ∫_{□̃_k} Σ_b g_b(Lk) J̄₁^{(δ)}(·, t₁, v_b/3, v'_b/3) = N(Σ_k a_k² ς(g(Lk)/m_k)², l/2,
+81 |B| e^{5d} (Σ_b ∫ |f_b|) c + ε)` with `a_k = A m_k L^{d/2}`. -/
+theorem isNearGaussian_mainSum526 {s η b β C' : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η) (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {f : Fin (polarCount d) → Vec d → ℝ} (hf1 : ∀ b x, |f b x| ≤ 1) (hf : ∀ b, Integrable (f b))
+    {b₀ : Fin (polarCount d)} (hf0 : 0 < ∫ x, |f b₀ x|)
+    {ς : (Fin (polarCount d) → ℝ) → ℝ} {K l cc : ℝ}
+    (hςK : ∀ e : Fin (polarCount d) → ℝ, (∀ b, |e b| ≤ 1) → ς e ^ 2 ≤ K) (hl : 0 < l)
+    (hcc : 0 ≤ cc) {r t t₁ L : ℝ} (hr : 0 < r) (ht : 0 < t) (hL : 0 < L) (hLt : L ^ 2 ≤ 4 * t)
+    (hrem : ∀ t : ℝ, L ^ η ≤ t → t ≤ L ^ b → ∀ (z : Vec d) (S : Set (Vec d)), MeasurableSet S →
+      cube z (L - L ^ β) ⊆ S → S ⊆ cube z L → ∀ e : Fin (polarCount d) → ℝ, (∀ k, |e k| ≤ 1) →
+        IsNearGaussian P (fun a => L ^ (-(d : ℝ) / 2) *
+          comboIntegral P W t e polarP3 polarQ3 S a) (ς e ^ 2) l cc)
+    (ht₁ : L ^ η ≤ t₁) (ht₁b : t₁ ≤ L ^ b) (hwβ : 2 * trimWidth δ t₁ ≤ L ^ β)
+    (hL1 : 1 ≤ L - 2 * trimWidth δ t₁) (ht₁2 : 2 ≤ t₁)
+    (hLη : (L - 2 * trimWidth δ t₁) ^ η ≤ t₁) (ht₁L : t₁ ≤ L - 2 * trimWidth δ t₁)
+    (ha : 9 * r ^ (-(d : ℝ) / 2) * polarCount d * L ^ ((d : ℝ) / 2) ≤ 1)
+    {ε : ℝ} (hε : 0 < ε) :
+    IsNearGaussian P (fun a => ∑' k, 9 * r ^ (-(d : ℝ) / 2) * comboIntegral P W t₁
+        (fun b => weight526 (f b) r t (L • latticeShift k)) polarP3 polarQ3
+        (trimmedCube (L • latticeShift k) L (trimWidth δ t₁)) a)
+      (∑' k, (9 * r ^ (-(d : ℝ) / 2) *
+          (∑ b, ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k)) *
+          L ^ ((d : ℝ) / 2)) ^ 2 *
+        ς (fun b => (∑ b', ∫ x, |f b' (r⁻¹ • x)| *
+          euclideanHeatKernel t (x - L • latticeShift k))⁻¹ *
+          weight526 (f b) r t (L • latticeShift k)) ^ 2)
+      (l / 2) (81 * polarCount d * Real.exp 5 ^ d * (∑ b, ∫ x, |f b x|) * cc + ε) := by
+  obtain ⟨-, -, -, hσc, -, hθc, -, hC₀c, -⟩ := id hc
+  have hΛ0 : 0 ≤ Λ := by linarith
+  have := hP.1
+  obtain ⟨hgm, hmB, hms, hm2s, hm2le⟩ := latticeBound_weight526 (L := L) hf1 hf hr ht hL hLt
+  set I : Fin (polarCount d) → LatticeIndex d → ℝ := fun b k =>
     ∫ x, |f b (r⁻¹ • x)| * euclideanHeatKernel t (x - L • latticeShift k) with hIdef
+  set m : LatticeIndex d → ℝ := fun k => ∑ b, I b k with hmdef
+  set c : LatticeIndex d → Fin (polarCount d) → ℝ := fun k b =>
+    weight526 (f b) r t (L • latticeShift k) with hcdef
+  set A : ℝ := 9 * r ^ (-(d : ℝ) / 2) with hAdef
+  set w : ℝ := trimWidth δ t₁ with hwdef
   have hI0 : ∀ b k, 0 ≤ I b k := fun b k =>
     integral_nonneg fun x => mul_nonneg (abs_nonneg _) (euclideanHeatKernel_nonneg ht.le _)
-  have hI1 : ∀ b k, I b k ≤ 1 := fun b k =>
-    integral_abs_comp_mul_heat_le_one_526 (hf1 b) (hf b) hr ht _
-  have hIs : ∀ b, Summable (I b) ∧ ∑' k, I b k ≤ (Real.exp 5 / L) ^ d * (r ^ d * ∫ x, |f b x|) := by
-    intro b
-    obtain ⟨h1, h2⟩ := summable_and_tsum_integral_heat_lattice_le_526 hL ht hLt
-      ((hf b).comp_smul (inv_ne_zero hr.ne'))
-    refine ⟨h1, h2.trans_eq ?_⟩
-    have hsub := Measure.integral_comp_inv_smul_of_nonneg volume (fun x => |f b x|) hr.le
-    rw [Module.finrank_fin_fun, smul_eq_mul] at hsub
-    rw [hsub]
-  have hsq : ∀ k, (∑ b, I b k) ^ 2 ≤ n * ∑ b, I b k := fun k => by
-    refine (sq_sum_le_card_mul_sum_sq (s := Finset.univ)).trans ?_
-    rw [Finset.card_univ, Fintype.card_fin]
-    refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun b _ => ?_) (Nat.cast_nonneg _)
-    rw [sq]
-    exact mul_le_of_le_one_left (hI0 b k) (hI1 b k)
-  have hsumI : Summable fun k => ∑ b, I b k := summable_sum fun b _ => (hIs b).1
-  refine ⟨fun b k => abs_weight526_le_526 _ _ ht _, fun k => ?_, ?_, ?_⟩
-  · calc ∑ b, I b k ≤ ∑ _b : Fin n, (1 : ℝ) := Finset.sum_le_sum fun b _ => hI1 b k
-      _ = n := by simp
-  · exact Summable.of_nonneg_of_le (fun k => sq_nonneg _) hsq (hsumI.mul_left _)
-  · calc ∑' k, (∑ b, I b k) ^ 2 ≤ ∑' k, (n : ℝ) * ∑ b, I b k :=
-          (Summable.of_nonneg_of_le (fun k => sq_nonneg _) hsq (hsumI.mul_left _)).tsum_le_tsum
-            hsq (hsumI.mul_left _)
-      _ = n * ∑ b, ∑' k, I b k := by
-          rw [tsum_mul_left, Summable.tsum_finsetSum fun b _ => (hIs b).1]
-      _ ≤ n * ∑ b, (Real.exp 5 / L) ^ d * (r ^ d * ∫ x, |f b x|) :=
-          mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun b _ => (hIs b).2) (Nat.cast_nonneg _)
-      _ = n * ((Real.exp 5 / L) ^ d * (r ^ d * ∑ b, ∫ x, |f b x|)) := by
-          rw [← Finset.mul_sum, ← Finset.mul_sum]
+  have hIm : ∀ b k, I b k ≤ m k := fun b k =>
+    Finset.single_le_sum (f := fun b => I b k) (fun b _ => hI0 b k) (Finset.mem_univ b)
+  have hm : ∀ k, 0 < m k := fun k =>
+    (integral_abs_comp_mul_heat_pos_526 (hf b₀) hf0 hr ht _).trans_le (hIm b₀ k)
+  have hcm : ∀ k b, |c k b| ≤ m k := fun k b => (hgm b k).trans (hIm b k)
+  have hA : 0 < A := by have := Real.rpow_pos_of_pos hr (-(d : ℝ) / 2); positivity
+  have hLd : 0 < L ^ ((d : ℝ) / 2) := Real.rpow_pos_of_pos hL _
+  have hak : ∀ k, A * m k * L ^ ((d : ℝ) / 2) ≤ 1 := fun k =>
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hmB k) hA.le) hLd.le).trans ha
+  have hw0 : 0 ≤ w := by
+    have : 0 ≤ localizationOuterRadius δ t₁ := Real.rpow_nonneg (by linarith) _
+    simp only [hwdef, trimWidth]
+    linarith
+  have hN := isNearGaussian_trimmedCombo_of_remark_526 W polarP3 polarQ3 hL hrem ht₁ ht₁b hw0
+    hwβ hm hcm hak hA hl.le
+  set G : ℝ := (A * L ^ ((d : ℝ) / 2)) ^ 2 with hGdef
+  have hsqk : ∀ k, (A * m k * L ^ ((d : ℝ) / 2)) ^ 2 = G * m k ^ 2 := fun k => by
+    simp only [hGdef]; ring
+  have hv : ∀ k, 0 ≤ (A * m k * L ^ ((d : ℝ) / 2)) ^ 2 * ς (fun b => (m k)⁻¹ * c k b) ^ 2 :=
+    fun k => by positivity
+  have hc' : ∀ k, 0 ≤ (A * m k * L ^ ((d : ℝ) / 2)) ^ 2 * cc := fun k => by positivity
+  have he1 : ∀ k b, |(m k)⁻¹ * c k b| ≤ 1 := fun k b => by
+    rw [abs_mul, abs_of_pos (inv_pos.2 (hm k)), inv_mul_le_iff₀ (hm k), mul_one]
+    exact hcm k b
+  have hvs : Summable fun k =>
+      (A * m k * L ^ ((d : ℝ) / 2)) ^ 2 * ς (fun b => (m k)⁻¹ * c k b) ^ 2 := by
+    refine Summable.of_nonneg_of_le hv (fun k => ?_) (hm2s.mul_left (G * K))
+    rw [hsqk]
+    have := hςK _ (he1 k)
+    have : 0 ≤ G * m k ^ 2 := by positivity
+    nlinarith
+  have hcs : Summable fun k => (A * m k * L ^ ((d : ℝ) / 2)) ^ 2 * cc :=
+    (hm2s.mul_left (G * cc)).congr fun k => by rw [hsqk]; ring
+  -- pathwise summability
+  set V : ℝ := ∑ b, linearCoefficient d Λ (polarP3 b) (polarQ3 b) ^ 2 *
+    volume.real (trimmedCube (0 : Vec d) L w) with hVdef
+  have hvol : ∀ k, volume.real (cube (L • latticeShift k) (L - 2 * w)) =
+      volume.real (trimmedCube (0 : Vec d) L w) := fun k => by
+    simp only [trimmedCube, measureReal_def]
+    rw [toReal_volume_cube _ (by linarith), toReal_volume_cube _ (by linarith)]
+  have hsum : ∀ a, Summable fun k => A * comboIntegral P W t₁ (c k) polarP3 polarQ3
+      (trimmedCube (L • latticeShift k) L w) a := by
+    intro a
+    refine Summable.of_norm_bounded (hms.mul_left (A * V)) fun k => ?_
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos hA, mul_assoc A V (m k)]
+    refine mul_le_mul_of_nonneg_left ?_ hA.le
+    refine (abs_comboIntegral_le_526 hΛ0 W P t₁ (c k) polarP3 polarQ3
+      (volume_cube_lt_top _ _) a).trans ?_
+    rw [mul_comm V (m k), hVdef, Finset.mul_sum]
+    refine Finset.sum_le_sum fun b _ => ?_
+    rw [hvol k]
+    exact mul_le_mul_of_nonneg_right (hcm k b) (mul_nonneg (sq_nonneg _) measureReal_nonneg)
+  have hmain := isNearGaussian_tsum_trimmedCombo526 hd hΛ hw hc hP W hW
+    (p := polarP3) (q := polarQ3) norm_pairFst_polarPoint_lt norm_pairSnd_polarPoint_lt hm hcm
+    hm2s hA hL1 ht₁2 hLη ht₁L hsum hl hv hc' hvs hcs hN hε
+  refine hmain.mono le_rfl ?_
+  -- the constant
+  have hG : G * ((Real.exp 5 / L) ^ d * r ^ d) = 81 * Real.exp 5 ^ d := by
+    simp only [hGdef, hAdef]
+    rw [mul_pow, mul_pow, sq_rpow_neg_half_526 hr, sq_rpow_half_526 hL, div_pow]
+    field_simp
+    norm_num
+  have h1 : ∑' k, (A * m k * L ^ ((d : ℝ) / 2)) ^ 2 * cc = G * cc * ∑' k, m k ^ 2 := by
+    rw [← tsum_mul_left]
+    exact tsum_congr fun k => by rw [hsqk]; ring
+  rw [h1]
+  have h2 : G * cc * ∑' k, m k ^ 2 ≤
+      G * cc * (polarCount d * ((Real.exp 5 / L) ^ d * (r ^ d * ∑ b, ∫ x, |f b x|))) :=
+    mul_le_mul_of_nonneg_left hm2le (by positivity)
+  have h3 : G * cc * (polarCount d * ((Real.exp 5 / L) ^ d * (r ^ d * ∑ b, ∫ x, |f b x|))) =
+      81 * polarCount d * Real.exp 5 ^ d * (∑ b, ∫ x, |f b x|) * cc := by
+    rw [show (81 : ℝ) * polarCount d * Real.exp 5 ^ d * (∑ b, ∫ x, |f b x|) * cc =
+      81 * Real.exp 5 ^ d * (polarCount d * (∑ b, ∫ x, |f b x|) * cc) by ring, ← hG]
+    ring
+  linarith
 
-end LatticeBounds
+end MainSum
 
 end QSH
