@@ -2887,6 +2887,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   approved 00:44Z): the quenched bound is the named library statement `quenchedGreenGradient_9_10_statement`
   (`Ch09/Sec01/QuenchedGreenGradientStatement.lean`, open input, proof from Proposition E.1), deterministic and for
   every `s ⩾ t`, in place of Lemma 8.19 (which needs `s ⩾ X_σ(y)²`); it implies the printed bound at time `t/2`.
+  Filled gap: proved from Proposition E.1 as `quenchedGreenGradient_9_10`
+  (`Ch09/Sec01/QuenchedGreenGradient.lean`; from (E.7)-(E.8), (9.9) with any exponent `α₁ < Λ⁻¹` and Lemma 8.2).
 
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 
