@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821GreenBar
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821RegimeLIdentity
+import QuantitativeStochasticHomogenization.Ch03.Sec03.TestMollification
 
 /-!
 # Corollary 8.21, (8.75), regime L: `Ḡ` is smooth and `ā`-harmonic away from `0`
@@ -12,9 +13,15 @@ without proof that `Ḡ` is smooth away from the pole and solves `∇ · ā∇�
   Γ(d/2 - 1) (4/(w·ā⁻¹w))^{d/2-1}` for `w ≠ 0`, from `Ḡ = ∫_0^∞ P̄(t, ·) dt` and the Gamma
   integral (`integral_rpow_mul_gaussianDecay` with the exponent `α = w·ā⁻¹w/|w|²`);
 * `regL_contDiffAt_homogenizedEllipticGreen`: `Ḡ` is `C^∞` near every `w ≠ 0` (closed form);
-* `regL_sum_hessian_homogenizedEllipticGreen_eq_zero` (`d > 2`): `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for
-  `w ≠ 0`: `∂_i∂_jḠ = ∫_0^∞ ∂_i∂_jP̄ dt` (`coordinateDerivative_two_homogenizedEllipticGreen`), the
-  heat equation `∂_tP̄ = ∑ ā_{ij} ∂_i∂_jP̄` (`hasDerivAt_homogenizedHeatKernel_heat`), and
+* `regL_coordinateDerivative_homogenizedEllipticGreen_eq_closedForm` (`d ⩾ 2`): `∂_kḠ(w) =
+  -½ (4π)^{-d/2} (det ā)^{-1/2} Γ(d/2) (ā⁻¹w)_k (4/(w·ā⁻¹w))^{d/2}` for `w ≠ 0`, from
+  `∂_kḠ = ∫_0^∞ ∂_kP̄ dt` and the Gamma integral; hence `Ḡ` is `C^∞` on `{w ≠ 0}` for
+  `d ⩾ 2` (`regL_contDiffOn_homogenizedEllipticGreen`,
+  `regL_contDiffAt_homogenizedEllipticGreen_of_two_le`);
+* `regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le` (`d ⩾ 2`):
+  `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0`: `∂_i∂_jḠ = ∫_0^∞ ∂_i∂_jP̄ dt`
+  (`coordinateDerivative_two_homogenizedEllipticGreen_of_two_le`), the heat equation
+  `∂_tP̄ = ∑ ā_{ij} ∂_i∂_jP̄` (`hasDerivAt_homogenizedHeatKernel_heat`), and
   `P̄(t, w) → 0` as `t → 0⁺` and as `t → ∞` for `w ≠ 0`.
 -/
 
@@ -135,10 +142,10 @@ private theorem regL_tendsto_gaussianDecay_zero {α : ℝ} (hα : 0 < α) {w : V
   · ring
   · field_simp
 
-/-- **`∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0`** (`d > 2`). Filled gap: by
-`∂_i∂_jḠ = ∫_0^∞ ∂_i∂_jP̄ dt`, the heat equation of `P̄` (8.46) and `P̄(t, w) → 0` as `t → 0⁺`,
-`t → ∞`. -/
-theorem regL_sum_hessian_homogenizedEllipticGreen_eq_zero (hd : 2 < d) {A : Mat d}
+/-- **`∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0`** (`d ⩾ 2`). Filled gap: by
+`∂_i∂_jḠ = ∫_0^∞ ∂_i∂_jP̄ dt` (`coordinateDerivative_two_homogenizedEllipticGreen_of_two_le`), the
+heat equation of `P̄` (8.46) and `P̄(t, w) → 0` as `t → 0⁺`, `t → ∞`. -/
+theorem regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le (hd : 2 ≤ d) {A : Mat d}
     (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') {w : Vec d}
     (hw : 0 < euclideanNorm w) :
     ∑ i, ∑ j, A i j * coordinateDerivative i (coordinateDerivative j
@@ -150,7 +157,8 @@ theorem regL_sum_hessian_homogenizedEllipticGreen_eq_zero (hd : 2 < d) {A : Mat 
   have hS : 0 < euclideanSq w := by
     unfold euclideanNorm at hw
     exact Real.sqrt_pos.1 hw
-  have H := fun i j => coordinateDerivative_two_homogenizedEllipticGreen hd hsymm hA hα hw i j
+  have H := fun i j =>
+    (coordinateDerivative_two_homogenizedEllipticGreen_of_two_le hd hsymm hA hα hw j).2 i
   set f' : ℝ → ℝ := fun t => ∑ i, ∑ j, A i j *
     coordinateDerivative i (coordinateDerivative j (homogenizedHeatKernel A t)) w with hf'
   have hint : IntegrableOn f' (Ioi 0) :=
@@ -199,5 +207,114 @@ theorem regL_sum_hessian_homogenizedEllipticGreen_eq_zero (hd : 2 < d) {A : Mat 
       rw [neg_div]
       linarith
   rw [hsum, integral_Ioi_of_hasDerivAt_of_tendsto hcont hderiv hint htop, hf0, sub_zero]
+
+/-- **`∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0`** (`d > 2`): the case `d > 2` of
+`regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le`. -/
+theorem regL_sum_hessian_homogenizedEllipticGreen_eq_zero (hd : 2 < d) {A : Mat d}
+    (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') {w : Vec d}
+    (hw : 0 < euclideanNorm w) :
+    ∑ i, ∑ j, A i j * coordinateDerivative i (coordinateDerivative j
+      (homogenizedEllipticGreen A)) w = 0 :=
+  regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le hd.le hsymm hA hw
+
+
+/-! ## `Ḡ` is `C^∞` away from `0` for `d ⩾ 2` -/
+
+/-- The constant of the closed form of `∇Ḡ`: `-½ (4π)^{-d/2} (det ā)^{-1/2} Γ(d/2)`. -/
+def regLGreenGradConst (A : Mat d) : ℝ :=
+  -(1 / 2) * ((4 * Real.pi) ^ (-(d : ℝ) / 2) * A.det ^ (-(1 / 2 : ℝ))) * Real.Gamma ((d : ℝ) / 2)
+
+/-- **The closed form of `∂_kḠ`** (`d ⩾ 2`, `w ≠ 0`): `∂_kḠ(w) = c (ā⁻¹w)_k (4/(w·ā⁻¹w))^{d/2}`,
+from `∂_kḠ = ∫_0^∞ ∂_kP̄ dt` (`coordinateDerivative_homogenizedEllipticGreen_of_two_le`),
+`∂_kP̄(t, w) = -P̄(t, w) (ā⁻¹w)_k/(2t)` and the Gamma integral. Filled gap; for `d = 2` it is the
+gradient of the logarithmic `Ḡ` of (8.50). -/
+theorem regL_coordinateDerivative_homogenizedEllipticGreen_eq_closedForm (hd : 2 ≤ d)
+    {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ')
+    {w : Vec d} (hw : 0 < euclideanNorm w) (k : Fin d) :
+    coordinateDerivative k (homogenizedEllipticGreen A) w =
+      regLGreenGradConst A * (Matrix.mulVec A⁻¹ w) k *
+        (4 / dot w (Matrix.mulVec A⁻¹ w)) ^ ((d : ℝ) / 2) := by
+  have hd0 : 0 < d := by omega
+  have hΛ := regL_one_le_of_homogenizedMatrixBounds hd0 hA
+  have hα₀ : Λ'⁻¹ / 2 ∈ Ioo (0 : ℝ) Λ'⁻¹ :=
+    ⟨by positivity, by linarith [inv_pos.2 (show (0 : ℝ) < Λ' by linarith)]⟩
+  have H := ((coordinateDerivative_homogenizedEllipticGreen_of_two_le hd hsymm hA hα₀ hw).2 k).2
+  have hq := regL_quadForm_pos hd0 hsymm hA hw
+  have hS : 0 < euclideanSq w := by
+    unfold euclideanNorm at hw
+    exact Real.sqrt_pos.1 hw
+  set q := dot w (Matrix.mulVec A⁻¹ w) with hqdef
+  set α := q / euclideanSq w with hαdef
+  have hα : 0 < α := div_pos hq hS
+  have hαq : α * euclideanSq w = q := by rw [hαdef]; field_simp
+  have hd' : (0 : ℝ) < d := by exact_mod_cast hd0
+  have hpt : ∀ t ∈ Ioi (0 : ℝ), coordinateDerivative k (homogenizedHeatKernel A t) w =
+      ((4 * Real.pi) ^ (-(d : ℝ) / 2) * A.det ^ (-(1 / 2 : ℝ)) *
+        (-(Matrix.mulVec A⁻¹ w) k / 2)) * (t ^ (-(1 : ℝ)) * gaussianDecay α t w) := by
+    intro t ht
+    have ht' : 0 < t := ht
+    rw [coordinateDerivative_homogenizedHeatKernel hsymm]
+    unfold homogenizedHeatKernel gaussianDecay
+    rw [Real.mul_rpow (by positivity) ht'.le, Real.rpow_neg_one, hαq]
+    field_simp
+    ring
+  rw [H, setIntegral_congr_fun measurableSet_Ioi hpt, integral_const_mul,
+    (integral_rpow_mul_gaussianDecay (β := 1) hα hw (by linarith)).2, hαq,
+    show (d : ℝ) / 2 + 1 - 1 = (d : ℝ) / 2 by ring]
+  unfold regLGreenGradConst
+  ring
+
+private theorem regL_contDiff_mulVec_apply (A : Mat d) (k : Fin d) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun w : Vec d => (Matrix.mulVec A⁻¹ w) k) := by
+  simp only [Matrix.mulVec, dotProduct]
+  exact ContDiff.sum fun j _ => contDiff_const.mul (contDiff_apply ℝ ℝ j)
+
+private theorem regL_contDiffAt_gradClosedForm (A : Mat d) (k : Fin d) {w : Vec d}
+    (hq : 0 < dot w (Matrix.mulVec A⁻¹ w)) :
+    ContDiffAt ℝ (⊤ : ℕ∞) (fun w' : Vec d => regLGreenGradConst A * (Matrix.mulVec A⁻¹ w') k *
+      (4 / dot w' (Matrix.mulVec A⁻¹ w')) ^ ((d : ℝ) / 2)) w := by
+  refine (contDiffAt_const.mul (regL_contDiff_mulVec_apply A k).contDiffAt).mul ?_
+  refine ContDiffAt.rpow_const_of_ne ?_ (div_pos (by norm_num) hq).ne'
+  exact contDiffAt_const.div (regL_contDiff_quadForm A).contDiffAt hq.ne'
+
+/-- **`Ḡ` is `C^∞` on `{w ≠ 0}`** (`d ⩾ 2`): `Ḡ` is differentiable there
+(`coordinateDerivative_homogenizedEllipticGreen_of_two_le`) and its derivative is
+`∑_k ∂_kḠ(w) e_k*` with the smooth closed forms of `∂_kḠ`. Filled gap. -/
+theorem regL_contDiffOn_homogenizedEllipticGreen (hd : 2 ≤ d) {A : Mat d}
+    (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') :
+    ContDiffOn ℝ (⊤ : ℕ∞) (homogenizedEllipticGreen A) {w : Vec d | 0 < euclideanNorm w} := by
+  have hd0 : 0 < d := by omega
+  have hΛ := regL_one_le_of_homogenizedMatrixBounds hd0 hA
+  have hα₀ : Λ'⁻¹ / 2 ∈ Ioo (0 : ℝ) Λ'⁻¹ :=
+    ⟨by positivity, by linarith [inv_pos.2 (show (0 : ℝ) < Λ' by linarith)]⟩
+  have hU : IsOpen {w : Vec d | 0 < euclideanNorm w} :=
+    isOpen_lt continuous_const (by unfold euclideanNorm euclideanSq dot; fun_prop)
+  set g : Fin d → Vec d → ℝ := fun k w' => regLGreenGradConst A * (Matrix.mulVec A⁻¹ w') k *
+    (4 / dot w' (Matrix.mulVec A⁻¹ w')) ^ ((d : ℝ) / 2) with hg
+  have hgs : ∀ k, ContDiffOn ℝ (⊤ : ℕ∞) (g k) {w : Vec d | 0 < euclideanNorm w} :=
+    fun k w hw =>
+      (regL_contDiffAt_gradClosedForm A k (regL_quadForm_pos hd0 hsymm hA hw)).contDiffWithinAt
+  have hfd : ∀ w ∈ {w : Vec d | 0 < euclideanNorm w}, fderiv ℝ (homogenizedEllipticGreen A) w =
+      ∑ k : Fin d, g k w • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) k := by
+    intro w hw
+    refine ContinuousLinearMap.ext fun v => ?_
+    rw [fderiv_apply_eq_sum_coordinateDerivative, sum_apply]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [regL_coordinateDerivative_homogenizedEllipticGreen_eq_closedForm hd hsymm hA hw k]
+    simp only [hg, smul_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
+    ring
+  have h := (contDiffOn_infty_iff_fderiv_of_isOpen hU).2 ⟨fun w hw =>
+    (coordinateDerivative_homogenizedEllipticGreen_of_two_le hd hsymm hA hα₀ hw).1
+      |>.differentiableWithinAt,
+    (ContDiffOn.sum fun k _ => (hgs k).smul contDiffOn_const).congr hfd⟩
+  exact h
+
+/-- **`Ḡ` is `C^∞` near every `w ≠ 0`** for `d ⩾ 2`. -/
+theorem regL_contDiffAt_homogenizedEllipticGreen_of_two_le (hd : 2 ≤ d) {A : Mat d}
+    (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') {w : Vec d}
+    (hw : 0 < euclideanNorm w) :
+    ContDiffAt ℝ (⊤ : ℕ∞) (homogenizedEllipticGreen A) w :=
+  (regL_contDiffOn_homogenizedEllipticGreen hd hsymm hA).contDiffAt
+    ((isOpen_lt continuous_const (by unfold euclideanNorm euclideanSq dot; fun_prop)).mem_nhds hw)
 
 end QSH

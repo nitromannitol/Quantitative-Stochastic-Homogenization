@@ -4484,20 +4484,31 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - closed form `Ḡ(w) = (4π)^{−d/2} (det ā)^{−1/2} Γ(d/2 − 1) (4/(w·ā⁻¹w))^{d/2−1}` for `w ≠ 0`
     (`regL_homogenizedEllipticGreen_eq_closedForm`), from `Ḡ = ∫_0^∞ P̄(t, ·) dt` and the Gamma integral;
   - `Ḡ` is `C^∞` near every `w ≠ 0` (`regL_contDiffAt_homogenizedEllipticGreen`);
-  - `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0` (`regL_sum_hessian_homogenizedEllipticGreen_eq_zero`): differentiation
-    under the time integral, the heat equation of `P̄` and `P̄(t, w) → 0` as `t → 0⁺` and `t → ∞`.
+  - `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0`, `d ⩾ 2` (`regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le`;
+    `regL_sum_hessian_homogenizedEllipticGreen_eq_zero` is its case `d > 2`): differentiation under the time integral,
+    the heat equation of `P̄` and `P̄(t, w) → 0` as `t → 0⁺` and `t → ∞`.
+- **`Ḡ` away from the pole for `d ⩾ 2`, including `d = 2`** (filled gap; ra187 F1): there is no closed form of `Ḡ` at
+  `d = 2` (logarithmic), but its gradient has one for every `d ⩾ 2`:
+  `∂_kḠ(w) = −½ (4π)^{−d/2} (det ā)^{−1/2} Γ(d/2) (ā⁻¹w)_k (4/(w·ā⁻¹w))^{d/2}` for `w ≠ 0`
+  (`regL_coordinateDerivative_homogenizedEllipticGreen_eq_closedForm`), from `∂_kḠ = ∫_0^∞ ∂_kP̄ dt`
+  (`coordinateDerivative_homogenizedEllipticGreen_of_two_le`), `∂_kP̄ = −P̄ (ā⁻¹w)_k/(2t)` and the Gamma integral with
+  `β = 1`. Since `Ḡ` is differentiable off `0` with this smooth derivative, `Ḡ` is `C^∞` on `{w ≠ 0}`
+  (`regL_contDiffOn_homogenizedEllipticGreen`, `regL_contDiffAt_homogenizedEllipticGreen_of_two_le`).
 - **The elliptic Lemma 8.24** (`Corollary821RegimeLIdentity.lean`): for a smooth `v`, potentials `φ_k` with weak
   gradients `Dφ_k` and skew fields `S_k` whose rows have the weak divergences `(a(e_k + Dφ_k))_i − (ā e_k)_i`, the
   expansion `v + ∑_k φ_k ∂_k v` has the weak gradient `∇v + ∑_k (∂_k v ∇φ_k + φ_k ∇∂_k v)` and
   `∇ · (a∇F̂ + 𝐅) = ∑_{i,j} ā_{ij} ∂_i∂_j v` with `𝐅_i = ∑_{j,k} ∂_j∂_k v (S_{k,ij} − a_{ij} φ_k)`
   (`regL_hasWeakGradient_twoScale_smooth`, `regL_hasWeakDivergence_frozen`). The computation is that of the proof of
-  Lemma 6.7 (`hasWeakDivergence_twoScale_explicit`) at `ε = 1`.
+  Lemma 6.7 (`hasWeakDivergence_twoScale_explicit`) at `ε = 1`; `regL_hasWeakDivergence_twoScale_smooth` is called
+  "the identity of Lemma 6.7 at `ε = 1`", and "the elliptic Lemma 8.24" names only the ball statements below (ra187 F2).
 - **On `B_{R/2}(x)`, `R = |x − y|`** (`Corollary821RegimeLBall.lean`): with `v = χ Ḡ(· − y)` for a smooth cutoff `χ`
   equal to `1` on `B_{R/2}(x)` and `0` where `|z − x| ⩾ 3R/4` (so `v` is smooth on `ℝ^d`), the frozen expansion
   `F̃ = Ḡ(· − y) + ∑_k (φ_{e_k} − m_k) ∂_kḠ(· − y)` satisfies `∇ · (a∇F̃ + 𝐅) = 0` weakly on `B_{R/2}(x)`, with
   `S_k = S_{e_k} − c_k` for constants `m_k` and skew constant matrices `c_k`
-  (`regL_frozenExpansion_ball`, `regL_frozenExpansion_ball_correctorData`).
-- Status: `d = 2`, the Caccioppoli step for `G − F̃` and the bounds on `𝐅` are pending.
+  (`regL_frozenExpansion_ball_of_two_le`, `regL_frozenExpansion_ball_correctorData_of_two_le` for `d ⩾ 2`; the
+  statements without `_of_two_le` are their cases `d > 2`).
+- Status: L1 and L2 hold for every `d ⩾ 2` (ra187 F1 closed for L1-L2). The Caccioppoli step for `G − F̃` and the
+  bounds on `𝐅` (`Corollary821LargeRadius.lean`) take `d > 2`; `d = 2` there is open (`Corollary821GradientInputsTwo`).
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
