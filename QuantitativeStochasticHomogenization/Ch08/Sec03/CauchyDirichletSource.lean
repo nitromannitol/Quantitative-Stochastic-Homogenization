@@ -12,7 +12,7 @@ The difference `z = f - u` solves `∂ₜz = ∇·(A∇z + H)` with zero lateral
 file gives the parts of its construction with the source `H` that follow the source-free ones of
 `AppE/CauchyDirichletLions.lean`:
 
-* `exists_domain_lions_pair_source`: Lions' projection theorem on the tests of `U` with the datum
+* `exists_domain_lions_pair_sourceDatum`: Lions' projection theorem on the tests of `U` with the datum
   `(F, f)` in place of `(0, f)`: `⟪u, Tφ⟫ = ⟪F, Jφ⟫ + ⟪f, γφ⟫`
   (`lions_representation_with_norm_bound` for the joint graph map, as in
   `lions_representation_initial_trace_components_norm_bound`);
@@ -36,7 +36,7 @@ open PDE.Parabolic.Lions
 variable {d : ℕ}
 
 /-- The representation property with the source datum `F` against the tests of `U`. -/
-def DomainRepresentsSource (U : Set (Vec d)) {lam Lam s T : ℝ} {a : PDE.ParCoeffField d}
+def DomainRepresentsSourceDatum (U : Set (Vec d)) {lam Lam s T : ℝ} {a : PDE.ParCoeffField d}
     (ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T)) (f : Vec d → ℝ)
     (hf : MemLp f 2 (volume : Measure (Vec d))) (F u : CauchyX d s T) : Prop :=
   ∀ φ : domainTestSpace U s T,
@@ -101,12 +101,12 @@ end Abstract
 /-- **Lions' projection theorem on the tests of `U` with a source**: for `F ∈ X` and `f ∈ L²` there
 is a pair `(u, u₀)` in the closure of the joint graph over the tests of `U` with
 `⟪u, Tφ⟫ = ⟪F, Jφ⟫ + ⟪f, γφ⟫` for every test `φ` of `U`, and `‖(u, u₀)‖ ≤ ‖(F, f)‖ / min(λ, 1/2)`. -/
-theorem exists_domain_lions_pair_source (U : Set (Vec d)) {lam Lam s T : ℝ}
+theorem exists_domain_lions_pair_sourceDatum (U : Set (Vec d)) {lam Lam s T : ℝ}
     {a : PDE.ParCoeffField d} (hsT : s < T) (ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T))
     (F : CauchyX d s T) (f : Vec d → ℝ) (hf : MemLp f 2 (volume : Measure (Vec d))) :
     ∃ u : CauchyX d s T, ∃ u₀ : CauchyY d,
       WithLp.toLp 2 (u, u₀) ∈ (LinearMap.range (domainTraceMap U s T)).topologicalClosure ∧
-      DomainRepresentsSource U ha f hf F u ∧
+      DomainRepresentsSourceDatum U ha f hf F u ∧
       ‖WithLp.toLp 2 (u, u₀)‖ ≤ ‖WithLp.toLp 2 (F, hf.toLp f)‖ / min lam (1 / 2 : ℝ) := by
   obtain ⟨hα, hcoer⟩ := cauchy_coercivity hsT ha
   obtain ⟨u, u₀, hclose, hrep, hnorm⟩ := lions_representation_source_restrict
@@ -253,7 +253,7 @@ theorem domain_testIdentity_source (U : Set (Vec d)) {lam Lam s T : ℝ} {a : PD
     (ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T))
     (f : Vec d → ℝ) (hf : MemLp f 2 (volume : Measure (Vec d))) (H : Vec d × ℝ → Vec d)
     (F : CauchyX d s T) (hF : F =ᵐ[slabMeasure d s T] domainSourceFun s H)
-    (u : CauchyX d s T) (hrep : DomainRepresentsSource U ha f hf F u)
+    (u : CauchyX d s T) (hrep : DomainRepresentsSourceDatum U ha f hf F u)
     (φ : domainTestSpace U s T) :
     ∫ z in (univ : Set (Vec d)) ×ˢ Icc s T,
       -(cauchyEnergyValue u z *
@@ -353,7 +353,7 @@ theorem domain_interiorWeakEquation_source (U : Set (Vec d)) {lam Lam s T : ℝ}
     {a : PDE.ParCoeffField d} (ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T))
     (f : Vec d → ℝ) (hf : MemLp f 2 (volume : Measure (Vec d))) (H : Vec d × ℝ → Vec d)
     (F : CauchyX d s T) (hF : F =ᵐ[slabMeasure d s T] domainSourceFun s H)
-    (u : CauchyX d s T) (hrep : DomainRepresentsSource U ha f hf F u)
+    (u : CauchyX d s T) (hrep : DomainRepresentsSourceDatum U ha f hf F u)
     (φ : PDE.ParTestFunction U (interior (Icc s T))) :
     ∫ z in (univ : Set (Vec d)) ×ˢ Icc s T,
       -(cauchyEnergyValue u z * PDE.parTimeDeriv φ.toFun z) +

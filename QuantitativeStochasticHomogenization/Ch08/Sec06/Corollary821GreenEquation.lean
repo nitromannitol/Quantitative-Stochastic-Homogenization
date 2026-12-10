@@ -457,7 +457,7 @@ theorem greenGradient_equation_of_nashAronson (hd : 2 < d) (hΛ : 1 < Λ) {CA : 
   have heq : ∀ᵐ x, x ∈ ({y}ᶜ : Set (Vec d)) → DG x = greenGradOf DxP x y :=
     HasWeakGradient.ae_eq hU hDG (hasWeakGradient_ellipticGreenOf_of_grad hd hP hR1 hNA' hK hα hT)
   refine ⟨hT, heq.mono fun x hx hxy => hx hxy, ?_⟩
-  have H := hasWeakDivergence_greenGradOf (a := a) hd hP hNA' hK hα hT
+  have H := hasWeakDivergence_greenGradOf (a := a) (by omega) hP hNA' hK hα hT
   have hF : ∀ᵐ x ∂(volume.restrict ({y}ᶜ : Set (Vec d))),
       (a x).mulVec (greenGradOf DxP x y) = (a x).mulVec (DG x) := by
     rw [ae_restrict_iff' hU.measurableSet]

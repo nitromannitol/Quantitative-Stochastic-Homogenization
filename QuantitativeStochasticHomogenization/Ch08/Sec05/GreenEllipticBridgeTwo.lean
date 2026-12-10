@@ -125,12 +125,12 @@ theorem green_ball_ae_holder {C₁ C₂ γ K : ℝ} (h81 : CentredLemma81 d Λ C
   have hfin : volume (ball x₀ (2 * (2 * ρ)) ×ˢ Ioc (t₀ - (2 * (2 * ρ)) ^ 2) t₀) ≠ ⊤ :=
     volume_ball_prod_ne_top x₀ _ measure_Ioc_lt_top.ne
   set c := P (t₀ - ρ ^ 2) x₀ y with hc
-  set v := subConstParH1 (measurableSet_ball' x₀ _) hfin u₁ c with hv
-  have hvs := isParabolicSolution_subConstParH1 (measurableSet_ball' x₀ _) hfin hu₁2 c
+  set v := subConstParH1Fin (measurableSet_ball' x₀ _) hfin u₁ c with hv
+  have hvs := isParabolicSolution_subConstParH1Fin (measurableSet_ball' x₀ _) hfin hu₁2 c
   have h1 := vectorRms_grad_le_of_centredLemma81 h81 hC₁ a x₀ t₀ (2 * ρ) (by positivity) v hvs
   have hsc : scalarRms volume (backwardCylinder x₀ t₀ (2 * (2 * ρ))) v.toFun ≤ m := by
     refine scalarRms_le_of_abs_le hm0 fun z hz => ?_
-    rw [hv, subConstParH1_toFun, (hu₁1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).1, hc]
+    rw [hv, subConstParH1Fin_toFun, (hu₁1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).1, hc]
     exact hH t₀ (2 * (2 * ρ)) x₀ y (by positivity) (by nlinarith) z hz (x₀, t₀ - ρ ^ 2)
       ⟨mem_ball_self_two x₀ (by positivity), by constructor <;> nlinarith⟩
   -- Lemma 8.2 at `(t₀, x₀)` with radius `ρ`
@@ -145,7 +145,7 @@ theorem green_ball_ae_holder {C₁ C₂ γ K : ℝ} (h81 : CentredLemma81 d Λ C
         constructor
         · nlinarith [hz.2.1]
         · exact hz.2.2.le⟩
-    rw [(hu₂1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).2, hv, subConstParH1_grad,
+    rw [(hu₂1 z ⟨hz.1, Ioo_subset_Ioc_self hz.2⟩).2, hv, subConstParH1Fin_grad,
       (hu₁1 z hz1).2]
   have hsub : Ioo t (t + δ) ⊆ Ioc (t₀ - ρ ^ 2) t₀ := fun τ hτ =>
     ⟨by linarith [hτ.1], hτ.2.le⟩
