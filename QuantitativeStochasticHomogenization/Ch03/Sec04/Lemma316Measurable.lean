@@ -24,7 +24,9 @@ statement is for any field with the S3 properties, so it does not depend on how 
 built. The proof is the argument of `highContrastCorrectorMeasurable`, with the two uses of the
 external theorem (existence and uniqueness on the fiber) replaced by the S3 properties.
 
-* The coefficient field is encoded in the Polish space `∏ₙ L²(B̄ₙ)` (`coarseGaussian_hencoding`).
+* The coefficient field is encoded in the Polish space `∏ₙ L²([−n, n]^d)`
+  (`coarseGaussian_hencoding`; `Metric.closedBall 0 n` is the cube `[−n, n]^d` for the sup norm
+  of `Vec d`).
 * The pairs of a field and an element of `A₁` with sublinear part form a Borel set `Γ`
   (`coarseGaussian_hgraph`, `coarseGaussian_hfiber`).
 * By S3, `{g ∈ B}` is, up to a null set, the preimage of the projection of `Γ ∩ {v ∈ B}`, an
@@ -165,7 +167,7 @@ theorem exists_measurable_version_of_S3 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ)
       ∃ w : HarmonicA1 a, ∀ n, (v n).1 =ᵐ[μ n] w.potential ∧
         ∀ i, (v n).2 i =ᵐ[μ n] (fun x => w.grad x i) :=
     coarseGaussian_hfiber (by linarith) a (Cenc a) (hCa a) (fun n => (v n).1) (fun n => (v n).2)
-  -- the linear function of slope `e` on the closed balls
+  -- the linear function of slope `e` on the cubes `[−n, n]^d`
   have hℓ (n : ℕ) : MemLp (fun x : Vec d => dot e x) 2 (μ n) :=
     (memLp_dot_ball e (((d : ℝ) + 1) * ((n : ℝ) + 1))).mono_measure
       (Measure.restrict_mono (closedBall_subset_ball_dimension n) le_rfl)
@@ -229,7 +231,7 @@ theorem exists_measurable_version_of_S3 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ)
     refine ⟨v, ⟨hvG, hvS⟩, fun n i => ?_⟩
     filter_upwards [(hUH n).2 i, ae_restrict_of_ae hwg] with x hx hx'
     rw [hx, hx']
-  -- the gradient as an element of `∏ₙ L²(B̄ₙ)^d`
+  -- the gradient as an element of `∏ₙ L²([−n, n]^d)^d`
   let ĝ : CoefficientField d Λ → Fg := fun a =>
     if h : ∀ n i, MemLp (fun x => gfull a x i) 2 (μ n) then
       fun n i => (h n i).toLp (fun x => gfull a x i)

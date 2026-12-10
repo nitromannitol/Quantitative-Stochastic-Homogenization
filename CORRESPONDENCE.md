@@ -135,7 +135,7 @@ of each module names the source files and commits.
   `LocEstimate` (`LocFieldEstimate.locEstimate`).
 
 
-## Theorem 4.6 with constants chosen before the law (`Ch04/Sec02/UniformBootstrap.lean`, `Ch04/Sec02/Theorem46Uniform.lean`, `Ch04/Sec02/Theorem46UniformBase.lean`, `Ch04/Sec03/Proposition410Uniform.lean`, `Ch04/Sec04/LocalizationUniform.lean`, `Ch04/Sec06/UniformCorrectorEstimates.lean`, `Ch05/Sec03/UniformEnergyEstimate.lean`, `Ch04/Sec04/PilotLocalization.lean`, `Ch05/Sec04/FrozenFromInputs.lean`, `Ch05/Sec04/FrozenFromSlope.lean`, `Ch05/Sec04/FrozenFromCompactTests.lean`)
+## Theorem 4.6 with constants chosen before the law (`Ch04/Sec02/UniformBootstrap.lean`, `Ch04/Sec02/Theorem46Uniform.lean`, `Ch04/Sec02/Theorem46UniformBase.lean`, `Ch04/Sec03/Proposition410Uniform.lean`, `Ch04/Sec04/LocalizationUniform.lean`, `Ch04/Sec06/UniformCorrectorEstimates.lean`, `Ch05/Sec03/UniformEnergyEstimate.lean`, `Ch04/Sec04/PilotLocalization.lean`, `Ch05/Sec04/FrozenFromInputs.lean`, `Ch05/Sec04/FrozenFromSlope.lean`, `Ch05/Sec04/FrozenFromCompactTests.lean`, `Ch04/Sec02/Theorem46Corner2.lean`)
 
 - **The quantifier order.** The book's constants depend only on `(s, d, Λ)`. In the bootstrap this
   is the statement that each of Propositions 4.3, 4.10, 4.11 and 4.12 turns a constant of its
@@ -224,6 +224,20 @@ of each module names the source files and commits.
   `s'' ≥ s` and `s''γ < d` (such an `s''` exists exactly outside the corner), a construction exponent `α < d/2`
   with `γ < α(1+δ) + δ`, the localization of Lemma 4.22's case, and `O_{s''} ⟹ O_s`; for `r ∈ [1, 2)` and
   for `γ ≤ 0`, `J₁^{(δ)} = 0` and `J₁` is bounded on the unit ball.
+- **Theorem 4.6 (iv) in the book's ranges** (`QSH.UniformLocalizationJ1Full`, `QSH.PilotLocalizationEstimatesAll`,
+  `QSH.uniformLocalizationJ1Full_of_pilotAll`, `Ch04/Sec02/Theorem46Corner2.lean`; statements approved and frozen
+  2026-12-10, qa-328): `UniformLocalizationJ1Full` is `UniformLocalizationJ1` without the hypothesis
+  `¬ (s ≤ 1 ∧ d ≤ γ)` (the book has no such exclusion, AKM 8669-8674), and `PilotLocalizationEstimatesAll` is
+  `PilotLocalizationEstimates` (Proposition 4.11 for the localized energies) for `s ∈ (0, 2)` instead of `1 < s`, the
+  range of the proof of Proposition 4.11 ((4.84), AKM 10052-10053). `uniformLocalizationJ1Full_of_pilotAll` is Step 4 of
+  the proof of Theorem 4.6 as printed (AKM 8776-8779): Proposition 4.11 at the exponent `s` of the statement and
+  `α = d/2`, with `Fluc(s, d/2)` for every `s < 2` (`exists_uniform_flucEstimateAt_half_dim`) and `η = ε`; no
+  intermediate exponent, so the corner `s ≤ 1`, `γ ≥ d` is covered. Fills: for `r ∈ [1, 2)` and for `γ ≤ 0` the
+  localization is `0` and `J₁` is bounded on the unit ball, as in `uniformLocalizationJ1_holds`. Its hypothesis
+  `PilotLocalizationEstimatesAll` is Proposition 4.11 for `s ≤ 1`, the conclusion of the printed rework of Lemma 4.21
+  and Proposition 4.11 (RW-4.11, RW-4.21); until then `UniformLocalizationJ1` (with the corner excluded) remains the
+  proved form.
+  Status: printed route, conditional on `PilotLocalizationEstimatesAll` (route audit qa-328b PASS).
 - **Lemma 4.22, a case** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`): `Fluc(s, β)` for a bounded jointly
   measurable version of `J₁` gives `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every localized
   family with the chosen constants, when the construction exponent `α` lies strictly below `β`, `β ≤ d/2`,
@@ -579,8 +593,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
     `2^{d/2}e²`, `heatKernel_expWeight_integral_le`), valid for `t ≤ 1`, which is every use; (3.87) on `B₁(x/ε)` is
     `unitBallColumnEnergy_osBound`; Lemma A.4 is `osBound_integral_lemmaA4` with the measure `Ψ dx` (route audit qa-234a PASS).
   - The statements take `ε < 1/2` where the book writes `ε ≤ 1/2`, the convention of E7.
-  - The rescaled form (4.149) is held: only Proposition 4.27 uses it, and that proposition rests on the step (4.140)
-    of Lemma 4.25, which is wrong for `α > d/2` (Lemma 4.25 section).
+  - The rescaled form (4.149) (`negativeSobolevCorrectorRescaled_holds`, `Ch04/Sec06/NegativeSobolevRescaled.lean`,
+    qa-328): (4.126) at `ε = 1/(3L)`, the change of variables `x = ε⁻¹y`, the duality of (0.29) and the scaling of
+    (0.26), `|e| ≤ 1` through the data `HomogenizationData.doubleHalf`. Only Proposition 4.27 uses it, and that
+    proposition rests on the step (4.140) of Lemma 4.25, which is wrong for `α > d/2` (Lemma 4.25 section).
 
 ## Proposition 4.3, Proposition 4.10 and Theorem 4.6 (ii) (`Ch04/Sec01/`, `Ch04/Sec02/`, `Ch04/Sec03/`)
 
@@ -1136,6 +1152,17 @@ Proofs so far:
 - **`C^{1,α}` domains are Lipschitz domains** (`isLipschitzDomain_of_isCkAlphaDomain_one`, `AppB/C11Lipschitz.lean`): each chart
   is restricted to a ball of horizontal coordinates on which the derivative of the graph is bounded (mean value inequality); with
   the convex case, `isLipschitzDomain_of_isConvexOrC11Domain`.
+- **L-H01: `H¹₀` from the zero extension** (`AppB/LipschitzDirichlet.lean`): on a bounded Lipschitz domain `U`, if the
+  zero extension `1_U u` has the weak gradient `1_U g` in `ℝ^d` (`VanishesOnFrontierWithin univ U u g`), or in an open
+  `V ⊇ Ū` (`VanishesOnFrontierWithin V U u g`, as in Theorem 3.26 with `V = B_R`, `R` large), then `u ∈ H¹₀(U)`
+  (`H01_of_isLipschitzDomain`, `H01_of_vanishesOnFrontierWithin`; for `C^{1,γ}` domains
+  `H01_of_isCkAlphaDomain`, `H01_of_isCkAlphaDomain_of_vanishesOnFrontierWithin`). Proof: a partition of unity on
+  chart balls, each chart piece translated into `U` along the chart direction, with the `L²` continuity of
+  translations; the remainder vanishes off a compact subset of `U`. With it: uniqueness for the Dirichlet problem
+  (`ae_eq_zero_of_H01_of_hasWeakDivergence`, `ae_eq_zero_of_vanishesOnFrontierWithin`) and the weak maximum
+  principle (`ae_le_of_H01_posPart`, `ae_le_of_vanishesOnFrontierWithin_posPart`), standard facts used by (3.114) at
+  large scales. Status: filled gap L-H01 (ruling 2026-12-10T03:10Z, chart-translation route accepted 04:55Z;
+  route audits qa-346, qa-347).
 
 ## Section 3.3, (3.38)–(3.39), and Section 4.1, (4.8): the class A₁ and the energy J₁
 
@@ -1389,7 +1416,8 @@ Proofs so far:
 
 - Lean: `QSH.exists_homogenizedMatrix` (`Ch01/Sec03/SubadditiveLimit.lean`),
   `QSH.homogenizationDataExists_of_measurable` (`Ch03/Sec04/HomogenizationDataExistence.lean`) and
-  `QSH.homogenizationDataExists` (`Ch03/Sec04/CorrectorMeasurability.lean`).
+  `QSH.homogenizationDataExists` (`Ch03/Sec04/Lemma316Corrector.lean`, printed route), with
+  `Ch03/Sec04/Lemma316Printed.lean`, `Lemma316Bridge.lean`, `Lemma316Measurable.lean`, `Lemma316Liouville.lean`.
 - Section 1.3, (1.21)–(1.22) and Definition 1.2. Route. The book obtains the quadratic form (1.10)
   from the existence and the linearity (1.15) of the minimizer (1.8). Here `μ(U, e)` is the infimum
   of the energies of the smooth compactly supported tests of `U` (by the approximation in the
@@ -1411,7 +1439,17 @@ Proofs so far:
   its event of full probability for `T_z a` (in place of Theorem 3.8) identifies its gradient with
   `∇φ_e(T_z a)` (`undilatedGradient_translate_ae_eq`). The homogenized matrix of
   `HomogenizationData` is the matrix of Definition 1.2 given by (1.22).
-  Status: route deviation, rework pending (RW-3.16, DEVIATIONS.md).
+  Status: replaced for the lemma by the printed route below; `firstOrderLiouville` and the high-contrast correctors
+  stay for their other users until the refactor (RW-3.16, DEVIATIONS.md).
+- Lemma 3.16, printed route (AKM 6939-6969; route audits qa-342, qa-344): `IsSlopeCorrected a ξ u` (`u ∈ A₁`,
+  `u − ℓ_ξ` sublinear); S1 (i)_1 every `u ∈ A₁` is `ℓ_ξ + φ_ξ` (`ae_exists_isSlopeCorrected`); S2 (ii)_1 every slope
+  is reached (`ae_exists_isSlopeCorrected_of_slope`); S3 uniqueness up to constants by (i)_0
+  (`IsSlopeCorrected.ae_eq_add_const`), linearity in `ξ` and the mean-subtracted sublinearity
+  (`Lemma316Bridge.lean`), and the jointly measurable version (`exists_measurable_version_of_S3`); S4 stationarity
+  by translation (`ae_isSlopeCorrected_translate_eq`). `homogenizationDataExists` assembles these with
+  `exists_homogenizedMatrix`; `ae_gradientsOfA1AreCorrected_printed` (with `firstOrderLiouville_printed`) is the
+  second half of the lemma. No result of the high-contrast theory is used.
+  Status: printed route (RW-3.16 closed for the lemma).
 - Measurability. Definition 3.14 asks the stationary field to be measurable for `B × F`; the
   proof of Lemma 3.16 does not address the measurability of `(x, a) ↦ ∇φ_e(x, a)`, and the
   high-contrast theorem exports none for its corrector gradients. It is proved in
@@ -1571,9 +1609,20 @@ Proofs so far:
 - The statement quantifies over every homogenization datum `S`; the proof compares its correctors with those of the
   minimal scale's datum by `QSH.Corrector.ae_grad_eq` (as for Lemma 4.16).
 
-## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`)
+## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`, `Ch03/Sec04/Proposition321Printed.lean`)
 
 - Status: route deviation, rework pending (RW-3.21, DEVIATIONS.md).
+- Printed route, in progress (`Ch03/Sec04/Proposition321Printed.lean`, qa-248c; route audit qa-328a PASS): the proof
+  of AKM 7186-7197, Lemma 3.22 with `β = 2d`, `ψ(x) = exp(−|x|²/4)` and Lemma 3.17 (3.85) under the `t`-integral.
+  Proved: `p321Gauss`, `heatKernel_eq_p321Gauss` (`Φ_{c,r} = (4π)^{-d/2} r^{-d} ψ_b(x/r)`, `b = c/r`; the shift
+  `ψ_b` is a fill for centres `c ≠ 0`); `p321_lintegral_le` (the printed `r^{-1}∫₁^∞ t^{-d-1}(tr)^{1−δ} dt/t ≤
+  C r^{-δ}`, the power integral a fill); `p321_pairing_le` (Lemma 3.22 at `k = 1`, `β = 2d`, any `p ≥ 1`, then that
+  computation; the printed `k = 2` is not used, FORM ruling qa-228 item 2, drafts/coord-check-qa-228-form.md);
+  `p321_homogenized_eq_homogenizedMatrix`, `p321_eq_of_dot_mulVec_eq` (fill: the matrix of the data is that of
+  Definition 1.2, both given by (1.22)); `p321_add_linearize_grad_eq` (fill: `e + ∇φ_e` of `S.linearize` is the
+  corrected field of `S`). Not yet written: (3.104) for the Gaussian on `B₁` and the shells, the comparisons of the
+  `H^{-1}` norms (N1, N2), the integrability, (3.102), (3.103) at `p = 1`, all `ξ` by homogeneity, the centres, the
+  measurability of `X`, and `proposition_3_21_printed` with the statement of `uniformGaussianCorrectorRate`.
 - Lean: `QSH.uniformGaussianCorrectorRate` (for `d ≥ 2`, `Λ > 1`: `C(τ), μ(τ) > 0` for
   `0 < τ < d`, and for every law homogenization data `S` with `GaussianCorrectorRate P S τ C(τ) μ(τ)`).
 - Route. The book proves (3.101)–(3.103) from the quantitative convergence of the subadditive
@@ -2124,7 +2173,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma 2.1 and its maximizer: the maximizer is stated for every maximizer `(u_*, g_*)` of (2.1) and
   every minimizer `ℓ_p + u` of (1.7), as the pair `(u_* - ℓ_p - u, g_* - (p + g))`; the gradient of
   the maximizer of (2.9) is unique up to null sets (the book: unique up to additive constants).
-  Status: printed route (rework qa-0r03, route audit qa-170 PASS; the BddAbove of the (2.9) set is the printed comparison, lc-chk3 02:07Z).
+  Status: printed route (rework qa-0r03, route audit qa-170 PASS; the BddAbove of the (2.9) set is the printed comparison, lc-chk3 02:07Z); the bound `≤` of (2.9),
+  `defectTrialEnergy_le_dualityDefect`, by the printed route on every bounded `U` (the minimizer `v` of `μ(U, p)`,
+  (2.10) at `w + v` and (2.1)), qa-337b, lc-chk3 03:30Z NOT FORCED; RW-2.1 closed).
 - Lemma 2.2. Step 2 as printed: by (2.18) the maximizer
   `v(·, U, 0, q)` is `Σᵢ qᵢ v(·, U, 0, eᵢ)`, so by (2.6) and (2.19) `μ*(U, q) = ½ q·Bq` with
   `B_{ij} = ⨍_U ∇v(·, U, 0, eᵢ)·a∇v(·, U, 0, eⱼ)` (2.20), and `a*⁻¹(U) = B` (`coarseDualInvMatrix`, the
@@ -4560,6 +4611,10 @@ side is $O(L^{-2})$.
   for `u^ε - w^ε` and the bound of `w^ε - u` instead of Lemma 1.13. The energy densities follow from
   Lemma 1.16 with exponent `1` and the energy estimate (Lemma C.8) for `∇u^ε`.
 
+- Status: route deviation, approved erratum E-1.62-delta0 (DEVIATIONS.md): the Meyers exponent of (1.62) is
+  `δ₀(U, d, Λ)` from Theorem C.7 (the print: `δ₀(d, Λ)`, AKM 3083-3086, while C.7 gives `δ(U, d, Λ)`, AKM 29007),
+  so `β(δ, U, d, Λ)` is chosen after `U` (departure (i)); otherwise the printed route.
+
 ## Section 1.5, (1.57), and Section 2.3: Theorem 2.18 (`Ch01/Sec05/TwoScaleDeviationBound.lean`, `Ch02/Sec03/CoarseDeviationRate.lean`, `Ch02/Sec03/Theorem218.lean`)
 
 - (1.57): `QSH.TwoScale.twoScaleDeviation_le`, `E′(ε) ≤ C (3^{-2m} + E(m))` with `m = m(ε)`, for every
@@ -4592,6 +4647,9 @@ side is $O(L^{-2})$.
   gives `r^{-4-d}`, which is smaller for `r < 1`). (2.68) at `(s + d)/2`, the choice
   `r = 3^{-(m+1)α(d-s)/(4(4+d))}` and Lemma A.4 give the random variable (`exists_random_rate`), with
   `β = β₁ α / (4(4 + d))`.
+
+- Status: route deviation, approved erratum E-1.62-delta0 (DEVIATIONS.md): `β(δ, U, d, Λ)` chosen after `U`
+  (departure (i); the print `β(δ, d, Λ)`, AKM 4944, rests on (1.62) with `δ₀(d, Λ)`); otherwise the printed route.
 
 ## Section 3.1: Proposition 3.2 (`Ch03/Sec01/`)
 

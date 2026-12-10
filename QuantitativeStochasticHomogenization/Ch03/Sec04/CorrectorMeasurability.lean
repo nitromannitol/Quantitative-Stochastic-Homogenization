@@ -31,7 +31,8 @@ version required by Definition 3.14.
 * `tendsto_sublinear_of_closedBall`, `tendsto_closedBall_of_sublinear`: sublinearity on the
   Euclidean balls `B_R` and on the closed sup-norm balls `B̄ₙ`.
 * `highContrastCorrectorMeasurable`: the jointly measurable version.
-* `homogenizationDataExists`: every law satisfying (0.10)-(0.11) has homogenization data.
+* `homogenizationDataExists` itself is proved by the printed route in
+  `Ch03/Sec04/Lemma316Corrector.lean`.
 -/
 
 open MeasureTheory Filter Set
@@ -625,17 +626,5 @@ theorem highContrastCorrectorMeasurable : HighContrastCorrectorMeasurable := by
     funext i
     simp only [Gm, hx i, gfull, Pi.add_apply]
     ring
-
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-3.16, the printed route (the correctors defined by the bijection A_1 ↔ Ā₁ of Theorem 3.8 (i)_1,
-(ii)_1, with their sublinearity and uniqueness) is replaced by: correctors, sublinearity and
-uniqueness from the high-contrast homogenization theorem of Armstrong–Kuusi–Loher (external);
-∇A_1 = {e + ∇φ_e} by a first-order Liouville theorem; only the stationarity argument is the
-book's; the printed step is correct.
-
-**Existence of homogenization data for every law**: correctors in every direction and the
-homogenized matrix with the limit (1.22). -/
-theorem homogenizationDataExists : HomogenizationDataExists :=
-  homogenizationDataExists_of_measurable highContrastCorrectorMeasurable
 
 end QSH
