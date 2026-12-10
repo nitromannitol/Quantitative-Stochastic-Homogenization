@@ -356,4 +356,86 @@ theorem lintegral_euclideanSq_integral_le {F : Vec d → Vec d → Vec d}
     (fun x => (ENNReal.ofReal_pos.2 (hb x)).ne') (fun _ => ENNReal.ofReal_ne_top)
     fun x' => (h x').trans_eq (by rw [ENNReal.ofReal_pow (hb x').le]; rfl)
 
+/-! ## (9.21): the gradient of the quotient against the gradient of `P̃_r` -/
+
+theorem euclideanSq_smul_l93 (c : ℝ) (u : Vec d) : euclideanSq (c • u) = c ^ 2 * euclideanSq u := by
+  simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+theorem euclideanSq_sub_le_l93 (u v : Vec d) :
+    euclideanSq (u - v) ≤ 2 * euclideanSq u + 2 * euclideanSq v := by
+  simp only [euclideanSq, dot, Pi.sub_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (u i + v i)]
+
+theorem euclideanSq_nonneg_l93 (u : Vec d) : 0 ≤ euclideanSq u :=
+  Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_self_nonneg (u i)
+
+/-- **The step (9.21)** (AKM.txt 21930-21938) in `L²(B)`: on `B`, if `|N − 1| ⩽ η ⩽ 1/2` and
+`|f| ⩽ p`, then `∇(f/N) − ∇f = (N⁻¹ − 1)∇f − (f/N²)∇N` has
+`∫_B |∇(f/N) − ∇f|² ⩽ |B| (2(2ηA + 4pD))²` when `∫_B |∇f|² ⩽ |B| A²`, `∫_B |∇N|² ⩽ |B| D²`. -/
+theorem lintegral_quotientGrad_sub_le {B : Set (Vec d)} (hB : MeasurableSet B)
+    {g h : Vec d → Vec d} {N f : Vec d → ℝ} {η p A D : ℝ} (hη : 0 ≤ η) (hη2 : η ≤ 1 / 2)
+    (hp : 0 ≤ p) (hA : 0 ≤ A) (hD : 0 ≤ D) (hN : ∀ y ∈ B, |N y - 1| ≤ η)
+    (hf : ∀ y ∈ B, |f y| ≤ p)
+    (hgm : AEMeasurable (fun y => ENNReal.ofReal (euclideanSq (g y))) (volume.restrict B))
+    (hg : ∫⁻ y in B, ENNReal.ofReal (euclideanSq (g y)) ≤ volume B * ENNReal.ofReal (A ^ 2))
+    (hh : ∫⁻ y in B, ENNReal.ofReal (euclideanSq (h y)) ≤ volume B * ENNReal.ofReal (D ^ 2)) :
+    ∫⁻ y in B, ENNReal.ofReal
+        (euclideanSq (((N y)⁻¹ • g y - (f y / N y ^ 2) • h y) - g y)) ≤
+      volume B * ENNReal.ofReal ((2 * (2 * η * A + 4 * p * D)) ^ 2) := by
+  have hpt : ∀ y ∈ B, ENNReal.ofReal
+      (euclideanSq (((N y)⁻¹ • g y - (f y / N y ^ 2) • h y) - g y)) ≤
+      ENNReal.ofReal (8 * η ^ 2) * ENNReal.ofReal (euclideanSq (g y)) +
+        ENNReal.ofReal (32 * p ^ 2) * ENNReal.ofReal (euclideanSq (h y)) := by
+    intro y hy
+    have hN1 := hN y hy
+    have hNlo : 1 / 2 ≤ N y := by
+      have := (abs_le.1 hN1).1; linarith
+    have hNpos : 0 < N y := by linarith
+    have h1 : |(N y)⁻¹ - 1| ≤ 2 * η := by
+      rw [show (N y)⁻¹ - 1 = (1 - N y) / N y by field_simp, abs_div, abs_of_pos hNpos,
+        div_le_iff₀ hNpos, abs_sub_comm]
+      nlinarith [abs_nonneg (N y - 1)]
+    have h2 : |f y / N y ^ 2| ≤ 4 * p := by
+      rw [abs_div, abs_of_pos (by positivity : 0 < N y ^ 2), div_le_iff₀ (by positivity)]
+      have := hf y hy
+      have hN2 : 1 / 4 ≤ N y ^ 2 := by nlinarith
+      nlinarith [mul_le_mul_of_nonneg_left hN2 hp]
+    have heq : ((N y)⁻¹ • g y - (f y / N y ^ 2) • h y) - g y =
+        ((N y)⁻¹ - 1) • g y - (f y / N y ^ 2) • h y := by
+      rw [sub_smul, one_smul]; abel
+    rw [heq, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_add (by positivity [euclideanSq_nonneg_l93 (g y)])
+        (by positivity [euclideanSq_nonneg_l93 (h y)])]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hs := euclideanSq_sub_le_l93 (((N y)⁻¹ - 1) • g y) ((f y / N y ^ 2) • h y)
+    rw [euclideanSq_smul_l93, euclideanSq_smul_l93] at hs
+    have hg0 := euclideanSq_nonneg_l93 (g y)
+    have hh0 := euclideanSq_nonneg_l93 (h y)
+    have e1 : ((N y)⁻¹ - 1) ^ 2 ≤ (2 * η) ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h1 2
+    have e2 : (f y / N y ^ 2) ^ 2 ≤ (4 * p) ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h2 2
+    nlinarith [mul_le_mul_of_nonneg_right e1 hg0, mul_le_mul_of_nonneg_right e2 hh0]
+  calc ∫⁻ y in B, ENNReal.ofReal
+        (euclideanSq (((N y)⁻¹ • g y - (f y / N y ^ 2) • h y) - g y))
+      ≤ ∫⁻ y in B, (ENNReal.ofReal (8 * η ^ 2) * ENNReal.ofReal (euclideanSq (g y)) +
+          ENNReal.ofReal (32 * p ^ 2) * ENNReal.ofReal (euclideanSq (h y))) :=
+        setLIntegral_mono' hB hpt
+    _ = ENNReal.ofReal (8 * η ^ 2) * (∫⁻ y in B, ENNReal.ofReal (euclideanSq (g y))) +
+          ENNReal.ofReal (32 * p ^ 2) * ∫⁻ y in B, ENNReal.ofReal (euclideanSq (h y)) := by
+        rw [lintegral_add_left' (hgm.const_mul _), lintegral_const_mul'' _ hgm,
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    _ ≤ ENNReal.ofReal (8 * η ^ 2) * (volume B * ENNReal.ofReal (A ^ 2)) +
+          ENNReal.ofReal (32 * p ^ 2) * (volume B * ENNReal.ofReal (D ^ 2)) := by
+        gcongr
+    _ = volume B * ENNReal.ofReal (8 * η ^ 2 * A ^ 2 + 32 * p ^ 2 * D ^ 2) := by
+        rw [ENNReal.ofReal_add (by positivity) (by positivity),
+          ENNReal.ofReal_mul (p := 8 * η ^ 2) (q := A ^ 2) (by positivity),
+          ENNReal.ofReal_mul (p := 32 * p ^ 2) (q := D ^ 2) (by positivity)]
+        ring
+    _ ≤ volume B * ENNReal.ofReal ((2 * (2 * η * A + 4 * p * D)) ^ 2) := by
+        gcongr
+        nlinarith [mul_nonneg (mul_nonneg hη hA) (mul_nonneg hp hD)]
+
 end QSH
