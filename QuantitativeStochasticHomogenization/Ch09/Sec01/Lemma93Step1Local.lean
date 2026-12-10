@@ -36,7 +36,7 @@ variable {d : ℕ}
 /-! ## Constants are solutions -/
 
 /-- The constant `c` as a parabolic energy function on `U × I` (`U × I` of finite measure). -/
-def constParH1 {U : Set (Vec d)} {I : Set ℝ} (hfin : volume (U ×ˢ I) ≠ ∞) (c : ℝ) :
+def constParH1Local {U : Set (Vec d)} {I : Set ℝ} (hfin : volume (U ×ˢ I) ≠ ∞) (c : ℝ) :
     PDE.ParH1Function U I where
   toFun _ := c
   grad _ := 0
@@ -63,14 +63,15 @@ theorem isHalfSpaceParabolicSolution_const {Λ : ℝ} (b : CoefficientField d Λ
   have hfin : volume (ball (0 : Vec d) R ×ˢ Icc t₀ t₁) ≠ ∞ := by
     rw [Measure.volume_eq_prod, Measure.prod_prod]
     exact ENNReal.mul_ne_top (volume_ball_ne_top' 0 R) (by simp)
-  refine ⟨constParH1 hfin c, fun z _ => ⟨rfl, rfl⟩, fun φ => ?_⟩
+  refine ⟨constParH1Local hfin c, fun z _ => ⟨rfl, rfl⟩, fun φ => ?_⟩
   have hint : Integrable (PDE.parTimeDeriv φ.toFun) :=
     PDE.Parabolic.Chain.integrable_parTimeDeriv φ.toFun φ.contDiff φ.hasCompactSupport
-  have heq : (fun z : Vec d × ℝ => -((constParH1 hfin c).toFun z * PDE.parTimeDeriv φ.toFun z) +
-      dot ((b z.1).mulVec ((constParH1 hfin c).grad z) + (fun _ => (0 : Vec d)) z)
+  have heq : (fun z : Vec d × ℝ =>
+      -((constParH1Local hfin c).toFun z * PDE.parTimeDeriv φ.toFun z) +
+      dot ((b z.1).mulVec ((constParH1Local hfin c).grad z) + (fun _ => (0 : Vec d)) z)
         (PDE.parSpaceGrad φ.toFun z)) = fun z => -c * PDE.parTimeDeriv φ.toFun z := by
     funext z
-    simp only [constParH1, Matrix.mulVec_zero, add_zero]
+    simp only [constParH1Local, Matrix.mulVec_zero, add_zero]
     rw [show dot (0 : Vec d) (PDE.parSpaceGrad φ.toFun z) = 0 by simp [dot]]
     ring
   rw [heq]

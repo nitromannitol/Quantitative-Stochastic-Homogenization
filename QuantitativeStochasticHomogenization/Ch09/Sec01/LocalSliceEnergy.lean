@@ -32,7 +32,7 @@ variable {d : ℕ}
 section Difference
 
 /-- **The difference `u − v` of two parabolic energy functions** on `U × I`, `U` measurable. -/
-def subParH1 {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
+def subParH1Local {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
     (u v : PDE.ParH1Function U I) : PDE.ParH1Function U I where
   toFun z := u.toFun z - v.toFun z
   grad z := u.grad z - v.grad z
@@ -69,11 +69,11 @@ def subParH1 {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
 
 @[simp] theorem subParH1_toFun {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
     (u v : PDE.ParH1Function U I) (z : Vec d × ℝ) :
-    (subParH1 hU u v).toFun z = u.toFun z - v.toFun z := rfl
+    (subParH1Local hU u v).toFun z = u.toFun z - v.toFun z := rfl
 
 @[simp] theorem subParH1_grad {U : Set (Vec d)} (hU : MeasurableSet U) {I : Set ℝ}
     (u v : PDE.ParH1Function U I) (z : Vec d × ℝ) :
-    (subParH1 hU u v).grad z = u.grad z - v.grad z := rfl
+    (subParH1Local hU u v).grad z = u.grad z - v.grad z := rfl
 
 /-- **The difference of two solutions for two fields that agree on `U`** solves the equation of
 the first field in `U × I`: if `(∂ₜ − ∇·a∇)u = 0` and `(∂ₜ − ∇·b∇)v = 0` weakly in `I × U` and
@@ -82,14 +82,14 @@ theorem isParabolicSolution_subParH1 {Λ : ℝ} {a b : CoefficientField d Λ} {U
     (hU : MeasurableSet U) {I : Set ℝ} (hI : MeasurableSet I) (hab : ∀ x ∈ U, a x = b x)
     {u v : PDE.ParH1Function U I} (hu : IsParabolicSolution a U I u (fun _ => 0))
     (hv : IsParabolicSolution b U I v (fun _ => 0)) :
-    IsParabolicSolution a U I (subParH1 hU u v) (fun _ => 0) := by
+    IsParabolicSolution a U I (subParH1Local hU u v) (fun _ => 0) := by
   intro φ
   obtain ⟨hi1, he1⟩ := hu φ
   obtain ⟨hi2, he2⟩ := hv φ
   have hm : MeasurableSet (U ×ˢ I) := hU.prod hI
   have heq : EqOn
-      (fun z => -((subParH1 hU u v).toFun z * PDE.parTimeDeriv φ.toFun z) +
-        dot ((a z.1).mulVec ((subParH1 hU u v).grad z) + (fun _ => (0 : Vec d)) z)
+      (fun z => -((subParH1Local hU u v).toFun z * PDE.parTimeDeriv φ.toFun z) +
+        dot ((a z.1).mulVec ((subParH1Local hU u v).grad z) + (fun _ => (0 : Vec d)) z)
           (PDE.parSpaceGrad φ.toFun z))
       (fun z => (-(u.toFun z * PDE.parTimeDeriv φ.toFun z) +
           dot ((a z.1).mulVec (u.grad z) + (fun _ => (0 : Vec d)) z)
@@ -303,21 +303,21 @@ theorem exists_lintegral_ball_slice_sub_le (hΛ : 1 ≤ Λ) (hd : 0 < d) :
   have hsol' := isParabolicSolution_subParH1 (hBm _) measurableSet_Ioc
     (habT (2 * (2 * R)) le_rfl) hs₁' hs₂'
   have h1 := hsl (translate y a) (fun z => v₁ z - v₂ z) (fun z => Dv₁ z - Dv₂ z)
-    (hDm₁.sub hDm₂) t y R hR (hasWeakGradient_sub hw₁ hw₂) (subParH1 (hBm _) u₁ u₂)
+    (hDm₁.sub hDm₂) t y R hR (hasWeakGradient_sub hw₁ hw₂) (subParH1Local (hBm _) u₁ u₂)
     (fun w hw => ⟨by simp [(hu₁ w hw).1, (hu₂ w hw).1], by simp [(hu₁ w hw).2, (hu₂ w hw).2]⟩)
     hsol
   refine h1.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (mul_nonneg hC₂.le (Real.sqrt_nonneg _)) ?_ 2) measureReal_nonneg))
-  have hc := (h81 (translate y a) (2 * R) hR2 (subParH1 (hBm _) w₁ w₂) (fun _ => 0)
+  have hc := (h81 (translate y a) (2 * R) hR2 (subParH1Local (hBm _) w₁ w₂) (fun _ => 0)
     (fun i => MemLp.zero) hsol').1
   rw [timeNegativeSobolevNorm_zero_l93, mul_zero, add_zero,
     ENNReal.ofReal_le_ofReal_iff (mul_nonneg (by positivity) (Real.sqrt_nonneg _) :
       (0 : ℝ) ≤ C₁ * (2 * R)⁻¹ *
-        scalarRms volume (parabolicCylinder d (2 * (2 * R))) (subParH1 (hBm _) w₁ w₂).toFun)]
+        scalarRms volume (parabolicCylinder d (2 * (2 * R))) (subParH1Local (hBm _) w₁ w₂).toFun)]
     at hc
   have hQ2m : MeasurableSet (parabolicCylinder d (2 * R)) :=
     (isOpen_ball (0 : Vec d) (2 * R)).measurableSet.prod measurableSet_Ioc
-  have hgr : vectorRms volume (parabolicCylinder d (2 * R)) (subParH1 (hBm _) w₁ w₂).grad =
+  have hgr : vectorRms volume (parabolicCylinder d (2 * R)) (subParH1Local (hBm _) w₁ w₂).grad =
       vectorRms volume (parabolicCylinder d (2 * R))
         (fun w => Dv₁ (y + w.1, w.2 + t) - Dv₂ (y + w.1, w.2 + t)) := by
     unfold vectorRms
@@ -331,7 +331,7 @@ theorem exists_lintegral_ball_slice_sub_le (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     rw [parabolicCylinder, Measure.volume_eq_prod, Measure.prod_prod]
     exact ENNReal.mul_lt_top (volume_ball_ne_top' 0 _).lt_top measure_Ioc_lt_top
   have hsc : scalarRms volume (parabolicCylinder d (2 * (2 * R)))
-      (subParH1 (hBm _) w₁ w₂).toFun ≤ M := by
+      (subParH1Local (hBm _) w₁ w₂).toFun ≤ M := by
     refine scalarRms_le_of_abs_le_l93 hfin hM fun w hw => ?_
     have hwI : w ∈ ball (0 : Vec d) (2 * (2 * R)) ×ˢ Icc (-(2 * (2 * R)) ^ 2) 0 :=
       ⟨hw.1, Ioc_subset_Icc_self hw.2⟩

@@ -90,7 +90,7 @@ theorem mem_backwardCylinder_iff {x : Vec d} {t R : ℝ} {p : Vec d × ℝ} :
   Iff.rfl
 
 /-- The backward cylinder Q_R(x, t) is measurable. -/
-theorem measurableSet_backwardCylinder (x : Vec d) (t R : ℝ) :
+theorem measurableSet_backwardCylinder_E3 (x : Vec d) (t R : ℝ) :
     MeasurableSet (backwardCylinder x t R) :=
   (measurableSet_lt (continuous_euclideanNorm_e36.comp
     (continuous_id.sub continuous_const)).measurable measurable_const).prod measurableSet_Ioo
@@ -491,8 +491,8 @@ theorem essParabolicHolderSeminorm_le_of_decay {θ : ℝ} (hθ0 : 0 < θ) (hθ1 
   have hα1 : α ≤ 1 := (min_le_right _ _).trans hβ.2
   set W := backwardCylinder x₀ t₀ r ∩ Ω with hW
   set W' := backwardCylinder x₀ t₀ (3 * r / 2) ∩ Ω with hW'
-  have hWm : MeasurableSet W := (measurableSet_backwardCylinder _ _ _).inter hΩ
-  have hW'm : MeasurableSet W' := (measurableSet_backwardCylinder _ _ _).inter hΩ
+  have hWm : MeasurableSet W := (measurableSet_backwardCylinder_E3 _ _ _).inter hΩ
+  have hW'm : MeasurableSet W' := (measurableSet_backwardCylinder_E3 _ _ _).inter hΩ
   have hWW' : W ⊆ W' := by
     refine inter_subset_inter_left Ω fun w hw => ?_
     obtain ⟨h1, h2, h3⟩ := mem_backwardCylinder_iff.1 hw
@@ -517,7 +517,7 @@ theorem essParabolicHolderSeminorm_le_of_decay {θ : ℝ} (hθ0 : 0 < θ) (hθ1 
         ∀ z : D, ∀ j : ℕ, p ∈ cell z j ×ˢ cell z j →
           ENNReal.ofReal |u p.1 - u p.2| ≤ parEssOsc (cell z j) u :=
       ae_all_iff.2 fun z => ae_all_iff.2 fun j =>
-        ae_le_parEssOsc_of_mem ((measurableSet_backwardCylinder _ _ _).inter hΩ) u
+        ae_le_parEssOsc_of_mem ((measurableSet_backwardCylinder_E3 _ _ _).inter hΩ) u
     filter_upwards [hmem, ae_le_parEssOsc_of_mem (W := W) hW'm u, hcells] with p h1 h2 h3
     exact ⟨h1, h2, h3⟩
   -- the pointwise bound for an ordered pair

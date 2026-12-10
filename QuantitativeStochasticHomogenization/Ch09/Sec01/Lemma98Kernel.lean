@@ -48,8 +48,8 @@ theorem coordinateDerivative_sum_apply {ι : Type*} (s : Finset ι) {f : ι → 
   rw [(HasFDerivAt.fun_sum fun k hk => (hf k hk y).hasFDerivAt).fderiv]
   simp
 
-theorem coordinateDerivative_const_mul_apply {f : Vec d → ℝ} (hf : Differentiable ℝ f) (c : ℝ)
-    (i : Fin d) (y : Vec d) :
+theorem coordinateDerivative_const_mul_apply_of_differentiable {f : Vec d → ℝ}
+    (hf : Differentiable ℝ f) (c : ℝ) (i : Fin d) (y : Vec d) :
     coordinateDerivative i (fun y => c * f y) y = c * coordinateDerivative i f y := by
   unfold coordinateDerivative
   rw [((hf y).hasFDerivAt.const_mul c).fderiv]
@@ -119,7 +119,8 @@ theorem integral_mul_hessian_eq {u : Vec d → ℝ} {Du : Vec d → Vec d}
     rw [coordinateDerivative_sum_apply _ (fun j _ =>
       (contDiff_const.mul (hfj j)).differentiable (by simp))]
     refine Finset.sum_congr rfl fun j _ => ?_
-    exact coordinateDerivative_const_mul_apply ((hfj j).differentiable (by simp)) _ i y
+    exact coordinateDerivative_const_mul_apply_of_differentiable
+      ((hfj j).differentiable (by simp)) _ i y
   have key : ∀ i, Integrable (fun y => u y * (χ y * T i y)) ∧
       Integrable (fun y => u y * (coordinateDerivative i χ y * S i y)) ∧
       Integrable (fun y => Du y i * (χ y * S i y)) ∧
@@ -479,17 +480,18 @@ theorem isCompact_euclideanNorm_le (r : ℝ) : IsCompact {y : Vec d | euclideanN
       exact (norm_le_euclideanNorm_k y).trans hy)
 
 /-- A smooth time variable, `≥ c/4`, equal to `r` for `r ≥ c/2`. -/
-def posTime (c r : ℝ) : ℝ := c / 4 + (r - c / 4) * Real.smoothTransition ((r - c / 4) / (c / 4))
+def smoothPosTime (c r : ℝ) : ℝ :=
+  c / 4 + (r - c / 4) * Real.smoothTransition ((r - c / 4) / (c / 4))
 
-theorem posTime_eq {c r : ℝ} (hc : 0 < c) (hr : c / 2 ≤ r) : posTime c r = r := by
-  unfold posTime
+theorem posTime_eq {c r : ℝ} (hc : 0 < c) (hr : c / 2 ≤ r) : smoothPosTime c r = r := by
+  unfold smoothPosTime
   rw [Real.smoothTransition.one_of_one_le, mul_one]
   · ring
   · rw [le_div_iff₀ (by positivity)]
     linarith
 
-theorem posTime_pos {c : ℝ} (hc : 0 < c) (r : ℝ) : 0 < posTime c r := by
-  unfold posTime
+theorem posTime_pos {c : ℝ} (hc : 0 < c) (r : ℝ) : 0 < smoothPosTime c r := by
+  unfold smoothPosTime
   rcases le_or_gt (c / 4) r with h | h
   · have := mul_nonneg (sub_nonneg.2 h) (Real.smoothTransition.nonneg ((r - c / 4) / (c / 4)))
     linarith
@@ -497,25 +499,25 @@ theorem posTime_pos {c : ℝ} (hc : 0 < c) (r : ℝ) : 0 < posTime c r := by
       (by positivity)), mul_zero, add_zero]
     positivity
 
-theorem contDiff_posTime (c : ℝ) : ContDiff ℝ 1 (posTime c) := by
-  unfold posTime
+theorem contDiff_posTime (c : ℝ) : ContDiff ℝ 1 (smoothPosTime c) := by
+  unfold smoothPosTime
   exact contDiff_const.add ((contDiff_id.sub contDiff_const).mul
     (Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const _)))
 
 /-- The test `P̄(s + T - t, x - y)` of Lemma 9.8, with the time made positive and smooth beyond
 `t = T + s/2` (it is used for `t ≤ T`). -/
 def kernelTest (A : Mat d) (s T : ℝ) (x : Vec d) (z : Vec d × ℝ) : ℝ :=
-  homogenizedHeatKernel A (posTime s (s + T - z.2)) (x - z.1)
+  homogenizedHeatKernel A (smoothPosTime s (s + T - z.2)) (x - z.1)
 
 theorem contDiff_kernelTest (A : Mat d) {s : ℝ} (hs : 0 < s) (T : ℝ) (x : Vec d) :
     ContDiff ℝ 1 (kernelTest A s T x) := by
-  have hτ : ContDiff ℝ 1 (fun z : Vec d × ℝ => posTime s (s + T - z.2)) :=
+  have hτ : ContDiff ℝ 1 (fun z : Vec d × ℝ => smoothPosTime s (s + T - z.2)) :=
     (contDiff_posTime s).comp (contDiff_const.sub contDiff_snd)
-  have hpos : ∀ z : Vec d × ℝ, 0 < posTime s (s + T - z.2) := fun z => posTime_pos hs _
+  have hpos : ∀ z : Vec d × ℝ, 0 < smoothPosTime s (s + T - z.2) := fun z => posTime_pos hs _
   unfold kernelTest homogenizedHeatKernel
-  have h4 : ContDiff ℝ 1 (fun z : Vec d × ℝ => 4 * Real.pi * posTime s (s + T - z.2)) :=
+  have h4 : ContDiff ℝ 1 (fun z : Vec d × ℝ => 4 * Real.pi * smoothPosTime s (s + T - z.2)) :=
     contDiff_const.mul hτ
-  have h4' : ContDiff ℝ 1 (fun z : Vec d × ℝ => 4 * posTime s (s + T - z.2)) :=
+  have h4' : ContDiff ℝ 1 (fun z : Vec d × ℝ => 4 * smoothPosTime s (s + T - z.2)) :=
     contDiff_const.mul hτ
   have hq : ContDiff ℝ 1 (fun z : Vec d × ℝ => -(dot (x - z.1) (A⁻¹.mulVec (x - z.1)))) := by
     unfold dot Matrix.mulVec dotProduct

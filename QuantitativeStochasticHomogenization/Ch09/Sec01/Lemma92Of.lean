@@ -315,7 +315,7 @@ end Duality
 
 section TimeShift
 
-theorem preimage_timeShift_prod (h ε T : ℝ) (U : Set (Vec d)) :
+theorem preimage_timeShift_prod_Icc (h ε T : ℝ) (U : Set (Vec d)) :
     (fun z : Vec d × ℝ => (z.1, z.2 + h)) ⁻¹' (U ×ˢ Icc (ε + h) (T + h)) = U ×ˢ Icc ε T := by
   ext z
   simp
@@ -328,11 +328,11 @@ def parH1TimeShiftOn {U : Set (Vec d)} (hU : MeasurableSet U) {ε T : ℝ} (h : 
   memL2 := by
     have := u.memL2.comp_measurePreserving
       ((measurePreserving_timeShift (d := d) h).restrict_preimage (hU.prod measurableSet_Icc))
-    rwa [preimage_timeShift_prod] at this
+    rwa [preimage_timeShift_prod_Icc] at this
   gradMemL2 i := by
     have := (u.gradMemL2 i).comp_measurePreserving
       ((measurePreserving_timeShift (d := d) h).restrict_preimage (hU.prod measurableSet_Icc))
-    rwa [preimage_timeShift_prod] at this
+    rwa [preimage_timeShift_prod_Icc] at this
   sliceWeakGradient := by
     have hmt : MeasurePreserving (fun τ : ℝ => τ + h) (volume.restrict (Icc ε T))
         (volume.restrict (Icc (ε + h) (T + h))) := by
@@ -406,7 +406,7 @@ theorem isParabolicSolution_parH1TimeShiftOn {Λ : ℝ} (a : CoefficientField d 
   have hmp := measurePreserving_timeShift (d := d) h
   have hemb : MeasurableEmbedding (fun z : Vec d × ℝ => (z.1, z.2 + h)) :=
     (timeShiftEquiv h).measurableEmbedding
-  have hS := preimage_timeShift_prod (d := d) h ε T U
+  have hS := preimage_timeShift_prod_Icc (d := d) h ε T U
   refine ⟨?_, ?_⟩
   · have := (hmp.integrableOn_comp_preimage hemb).2 hI
     rw [hS] at this

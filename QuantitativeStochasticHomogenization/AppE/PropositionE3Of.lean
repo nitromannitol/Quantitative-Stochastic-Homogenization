@@ -224,12 +224,12 @@ theorem essSupNorm_le_of_localLinftyBound {Ω : Set (Vec d × ℝ)} (hΩ : Measu
     by_cases hz : (z : Vec d × ℝ).2 ≤ t ∧ euclideanNorm ((z : Vec d × ℝ).1 - x) < 3 * r / 2 ∧
         t - 15 * r ^ 2 / 4 ≤ (z : Vec d × ℝ).2
     · have h := hgood z hz.1 hz.2.1 hz.2.2
-      rw [ae_restrict_iff' ((measurableSet_backwardCylinder _ _ _).inter hΩ)] at h
+      rw [ae_restrict_iff' ((measurableSet_backwardCylinder_E3 _ _ _).inter hΩ)] at h
       filter_upwards [h] with w hw _ hw'
       exact hw hw'
     · exact Eventually.of_forall fun w h => absurd h hz
   filter_upwards [ae_restrict_of_ae hall,
-    ae_restrict_mem ((measurableSet_backwardCylinder x t (3 * r / 2)).inter hΩ)] with w hw hwV
+    ae_restrict_mem ((measurableSet_backwardCylinder_E3 x t (3 * r / 2)).inter hΩ)] with w hw hwV
   obtain ⟨hw1, hw2, hw3⟩ := mem_backwardCylinder_iff.1 hwV.1
   have hr2 : (0 : ℝ) < r ^ 2 := by positivity
   set m := min t (w.2 + r ^ 2 / 16) with hm
