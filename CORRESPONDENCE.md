@@ -3751,7 +3751,26 @@ Statements approved by the coordinator after an independent review. Book lines a
   (3.43)); the exponent is the minimum of the input exponents. Per-`k` form (plan D1). Inputs taken as named hypotheses
   until merged: the case `k = 0` (`ParabolicBase`, Theorem 8.7, N8), the parabolic (3.50) and (3.52) above a random scale
   (`ParabolicEquation350`, `ParabolicEquation352`, the forms of `equation_3_50`, `equation_3_52`), and the deterministic
-  (3.46) (`CaloricImplication346`, N9). Not yet audited.
+  (3.46) (`CaloricImplication346`, N9). Route audit ra183: PASS.
+- **The case `k = 0` above a random scale** (`Ch08/Sec04/Theorem812Inputs.lean`, `parabolicBase_of_theorem_8_7`). As
+  printed (6015-6027, Theorem 8.7 in place of Theorem 3.3): (8.24) above `X_s` (`theorem_8_7_statement`, a hypothesis) is
+  `ParabolicLipschitzEstimateFrom a (X_s a) C`, and `caloric_base_zero_above` (N8) at `r₀ = X_s a` gives `(i)_0`, `(ii)_0`
+  and `(iii')_0`. Not yet audited.
+- **The parabolic (3.50) above a random scale** (`Ch08/Sec04/Theorem812Inputs.lean`,
+  `parabolicEquation350_of_caloric_approximation`, `caloricApproximationHyp_of_approximation`). As printed (6033-6041,
+  "Proposition 3.2 and Lemma 3.6 yield"), with cylinders: the caloric approximation
+  (`section_8_3_caloric_approximation_statement`, the parabolic Proposition 3.2, a hypothesis) gives (8.34) for
+  `v ∈ A(Q_r)` on `[X_s, r]` (the restriction of `v` to `B_{r'} × (−r'², 0)` is a weak solution), and Lemma 8.11
+  (`lemma_8_11_unconditional`, `α := δ`, in place of Lemma 3.6) gives (3.50) for `δ ≤ ½ ∧ α₀(d − s)`, with
+  `‖v − (v)_{Q_r}‖ ≤ ‖v‖`. Not yet audited.
+- **The parabolic (3.52) above a random scale** (`Ch08/Sec04/Theorem812Equation352.lean`,
+  `parabolicEquation352_of_scale_reduction`). As printed (6054-6064, "by Theorem 2.18, after appropriate rescaling"), with
+  cylinders: Theorem 8.3 (`theorem_8_3_random_statement`, a hypothesis) with `δ = 1`, `U = B_{1/2}`, `I = (−1/4, 0)`,
+  `σ = (s + d)/2`, `ε = (2R)⁻¹`; the heterogeneous solution with data `f = q((2R)·, (2R)²·)` (the printed "solution of the
+  Dirichlet problem", existence `cauchy_dirichlet_existence_field_statement`, a missing-tool hypothesis) and the homogenized
+  solution `f` itself. Filled gap: the random scale `X_σ^{1/s} ∨ 2` and the exponent `γ = (β ∧ 1)(d − s)/2`, as in the
+  caloric approximation. The deterministic rescaling (`caloric_352_scale_reduction_statement`) is not yet proved.
+  Not yet audited.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
