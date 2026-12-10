@@ -60,7 +60,8 @@ theorem green_integrable_fst {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ →
   rw [hP.mass_fst t ht y]
   exact ENNReal.one_lt_top
 
-/-- **B2: the semigroup property** in the form of team B's `HasGreenSemigroupProperty`: for
+/-- **B2: the semigroup property** in the form of team B's `HasGreenSemigroupProperty` (for
+`0 < d`, needed by `exists_green_le`; 8.20 has `2 ≤ d`): for
 `t, s > 0`, `z ↦ P(t, x, z)P(s, z, y)` is integrable and
 `P(t + s, x, y) = ∫ P(t, x, z)P(s, z, y) dz`
 (`parabolicGreenFunction_semigroup`; integrability: `P(t, x, ·)` is bounded (`exists_green_le`) and
@@ -174,7 +175,8 @@ theorem homogenizedHeatKernel_one (t : ℝ) (v : Vec d) :
   rfl
 
 /-- **The standard heat kernel is the Green function of the identity** (open; the piece of B5 not
-proved here): for every coefficient field `a` equal to the identity, `Φ(t, x − y)` satisfies
+proved here): for every coefficient field `a` with `Λ = 1` (each is the identity,
+`coefficientField_one_eq`), `Φ(t, x − y)` satisfies
 (E.1)-(E.4) with continuity (`IsParabolicGreenFunction`), for some gradients. -/
 def heatKernelIsGreen_statement (d : ℕ) : Prop :=
   ∀ a : CoefficientField d 1, ∃ DxP DyP : ℝ → Vec d → Vec d → Vec d,
