@@ -568,13 +568,34 @@ theorem uDelta_dirichletZero_eta (hδ1 : δ < 1) {T : ℝ} {η : ℝ → ℝ} (h
     funext x
     ring
 
+/-- The body of `propositionE3_balls_statement` for given `γ` and `C` (definitionally equal), so
+that the bounds below share one exponent `γ` and one constant `C`. -/
+def propositionE3_balls_inner (d : ℕ) (Λ γ C : ℝ) : Prop :=
+  ∀ (y : Vec d) (R : ℝ), 0 < R → ∀ t₀ t₁ : ℝ, t₀ < t₁ →
+    ∀ β ∈ Ioc (0 : ℝ) 1, ∀ (a : CoefficientField d Λ) (ψ : Vec d × ℝ → ℝ), ContDiff ℝ ∞ ψ →
+    (∃ K : Set (Vec d), IsCompact K ∧ K ⊆ ball y R ∧ ∀ z : Vec d × ℝ, z.1 ∉ K → ψ z = 0) →
+    ∀ u : PDE.ParH1Function (ball y R) (Ioo t₀ t₁),
+      IsParabolicSolution a (ball y R) (Ioo t₀ t₁) u (fun _ => 0) →
+      IsParabolicDirichletZero (ball y R) t₀ t₁ (fun z => u.toFun z - ψ z)
+        (fun z => u.grad z - gradient (fun x' => ψ (x', z.2)) z.1) →
+      ∀ x ∈ ball y R, ∀ t ∈ Ioo t₀ t₁, ∀ r : ℝ, 0 < r → r ≤ min (2 * R) (Real.sqrt (t₁ - t₀)) →
+        essSupNorm (backwardCylinder x t r ∩ ball y R ×ˢ Ioo t₀ t₁) u.toFun +
+            ENNReal.ofReal (r ^ min γ β) *
+              essParabolicHolderSeminorm (min γ β) (backwardCylinder x t r ∩ ball y R ×ˢ Ioo t₀ t₁)
+                u.toFun ≤
+          ENNReal.ofReal C *
+            (spaceTimeMeanLpNorm (backwardCylinder x t (2 * r) ∩ ball y R ×ˢ Ioo t₀ t₁) 2 u.toFun +
+              ((⨆ z ∈ backwardCylinder x t (2 * r) ∩ ball y R ×ˢ Ioo t₀ t₁, ENNReal.ofReal |ψ z|) +
+                ENNReal.ofReal (R ^ β) * parabolicHolderSeminorm β
+                  (backwardCylinder x t (2 * r) ∩ ball y R ×ˢ Ioo t₀ t₁) ψ))
+
 omit hδ in
 /-- **Proposition E.3 (ball case) for `u_δ` after a time `s > 0`**: with the datum
 `ψ = η_s(t)γ_δ(x)` (`etaCut`), which vanishes at times `⩾ s`, so on `Q_{2r}(t, x)` when
 `t - 4r² ⩾ s`, the `L^∞` and Hölder norms of `u_δ` on `Q_r(t, x)` are bounded by its mean `L²`
 norm on `Q_{2r}(t, x)` (intersected with `B_{1/δ} × (0, t + 4r²)`), with `C(d, Λ)`. -/
-theorem uDelta_E3_bound {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) :
-    ∃ γ₃ : ℝ, 0 < γ₃ ∧ ∃ C : ℝ, ∀ δ (hδ : 0 < δ), δ < 1 → ∀ (a : CoefficientField d Λ)
+theorem uDelta_E3_bound {Λ γ₃ C : ℝ} (hC : propositionE3_balls_inner d Λ γ₃ C) :
+    ∀ δ (hδ : 0 < δ), δ < 1 → ∀ (a : CoefficientField d Λ)
       (u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)),
       IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ici 0) u (fun _ => 0) →
       (∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))),
@@ -589,8 +610,7 @@ theorem uDelta_E3_bound {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) :
         ENNReal.ofReal C * spaceTimeMeanLpNorm
           (backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 (t + 4 * r ^ 2)) 2
           u.toFun := by
-  obtain ⟨γ₃, hγ₃, C, hC⟩ := hE3
-  refine ⟨γ₃, hγ₃, C, fun δ hδ hδ1 a u hu hH01 hinit s hs x hx t r hr hrR hst => ?_⟩
+  intro δ hδ hδ1 a u hu hH01 hinit s hs x hx t r hr hrR hst
   have hR : 0 < 1 / δ := one_div_pos.2 hδ
   set t₁ : ℝ := t + 4 * r ^ 2
   have ht₁ : 0 < t₁ := by simp only [t₁]; nlinarith

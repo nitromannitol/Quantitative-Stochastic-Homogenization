@@ -65,7 +65,8 @@ theorem uDelta_local_bounds {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ
           |HolderRep.holderRep u.toFun z| ≤ M ∧
             |HolderRep.holderRep u.toFun z - HolderRep.holderRep u.toFun w| ≤
               M * parabolicDist z w ^ β := by
-  obtain ⟨γ₃, hγ₃, CE, hCE⟩ := uDelta_E3_bound hE3
+  obtain ⟨γ₃, hγ₃, CE, hC⟩ := hE3
+  have hCE := uDelta_E3_bound (d := d) hC
   set β := min γ₃ 1 with hβdef
   have hβ : 0 < β := lt_min hγ₃ one_pos
   refine ⟨β, hβ, fun C α hα t₀ R₀ ht₀ hR₀ => ?_⟩
@@ -324,8 +325,8 @@ theorem rpow_mul_exp_ge' {a s : ℝ} (ha : 0 ≤ a) (hs : 0 < s) :
 `ψ = γ_δ(x)`, which vanishes on `B_{2r}(x)` when `δ + 2r ⩽ |x|`, the `L^∞` and Hölder norms of `u_δ`
 on `Q_r(t, x) ∩ (B_{1/δ} × (0, t + 4r²))` are bounded by its mean `L²` norm on the same
 intersection with `Q_{2r}(t, x)`, for every `t > 0`. -/
-theorem uDelta_E3_bound_far {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) :
-    ∃ γ₃ : ℝ, 0 < γ₃ ∧ ∃ C : ℝ, ∀ δ (hδ : 0 < δ), δ < 1 → ∀ (a : CoefficientField d Λ)
+theorem uDelta_E3_bound_far {Λ γ₃ C : ℝ} (hC : propositionE3_balls_inner d Λ γ₃ C) :
+    ∀ δ (hδ : 0 < δ), δ < 1 → ∀ (a : CoefficientField d Λ)
       (u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)),
       IsParabolicSolution a (ball (0 : Vec d) (1 / δ)) (Ici 0) u (fun _ => 0) →
       (∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))),
@@ -340,8 +341,7 @@ theorem uDelta_E3_bound_far {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ
         ENNReal.ofReal C * spaceTimeMeanLpNorm
           (backwardCylinder x t (2 * r) ∩ ball (0 : Vec d) (1 / δ) ×ˢ Ioo 0 (t + 4 * r ^ 2)) 2
           u.toFun := by
-  obtain ⟨γ₃, hγ₃, C, hC⟩ := hE3
-  refine ⟨γ₃, hγ₃, C, fun δ hδ hδ1 a u hu hH01 hinit x hx t r hr hrR ht hxδ => ?_⟩
+  intro δ hδ hδ1 a u hu hH01 hinit x hx t r hr hrR ht hxδ
   have hR : 0 < 1 / δ := one_div_pos.2 hδ
   set t₁ : ℝ := t + 4 * r ^ 2
   have ht₁ : 0 < t₁ := by simp only [t₁]; positivity
