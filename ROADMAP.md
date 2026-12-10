@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 143 of them are proved or defined and 64 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 145 of them are proved or defined and 65 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -21,9 +21,9 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 11 | 2 |
+| 3 | Regularity on Large Scales | 23 | 12 | 3 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 14 | 2 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 4 | 15 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **143** | **64** |
+| | **Total** | **226** | **145** | **65** |
 
 ## Front matter
 
@@ -81,20 +81,20 @@ No numbered result.
 
 ## Chapter 2: Convergence of the Subadditive Quantities
 
-### 2.1 The Dual Subadditive Quantity μ*, module `Ch02/Sec01DualSubadditiveQuantity.lean` (proofs in `Ch02/Sec01/DualEnergy.lean`, `Ch02/Sec01/DualMaximizer.lean`, `Ch02/Sec01/Lemma21.lean`, `Ch02/Sec01/DefectMaximizer.lean`, `Ch02/Sec01/Lemma22.lean` and `Ch02/Sec01/Lemma27.lean`; Theorem 2.4 in `Ch02/Sec01/DualEnergyMeasurability.lean`, `Ch02/Sec01/DefectTrials.lean`, `Ch02/Sec01/SkewCutoff.lean`, `Ch02/Sec01/CorrectorTrials.lean`, `Ch02/Sec01/CubeCorrectorDefect.lean` and `Ch02/Sec01/Theorem24.lean`)
+### 2.1 The Dual Subadditive Quantity μ*, module `Ch02/Sec01DualSubadditiveQuantity.lean` (proofs in `Ch02/Sec01/DualEnergy.lean`, `Ch02/Sec01/DualMaximizer.lean`, `Ch02/Sec01/Lemma21.lean`, `Ch02/Sec01/DefectMaximizer.lean`, `Ch02/Sec01/Lemma22.lean` and `Ch02/Sec01/Lemma27.lean`; Theorem 2.4 in `Ch02/Sec01/DualEnergyMeasurability.lean`, `Ch02/Sec01/DefectTrials.lean`, `Ch02/Sec01/SkewCutoff.lean`, `Ch02/Sec01/CorrectorTrials.lean`, `Ch02/Sec01/CubeCorrectorDefect.lean`, `Ch02/Sec01/Theorem24Prelim.lean`, `Ch02/Sec02/Theorem24Printed.lean`, `Ch02/Sec02/Theorem24Printed2.lean` and `Ch02/Sec01/Theorem24.lean`)
 
 | Result | Name | Status |
 | --- | --- | --- |
 | Lemma 2.1 |  | proved for bounded open convex sets (`lemma_2_1`: (2.9) with `dualityDefect`, the quantity `J` of (2.6), and `dualEnergy`, the quantity `μ*` of (2.1); the maximizer of (2.1) exists, `exists_isDualMaximizer`, and the maximizer of (2.9) is its difference with the minimizer of (1.7)); see CORRESPONDENCE.md |
 | Lemma 2.2 | Basic properties of J | proved for bounded open convex sets (`lemma_2_2`: the matrices `coarseDualMatrix` `a*(U)` and `coarseDualInvMatrix` `a*⁻¹(U)`, (2.11)–(2.17)); see CORRESPONDENCE.md — printed route |
-| Theorem 2.4 |  | proved for `Λ > 1` and the Frobenius norm (`theorem_2_4`; the proof uses the first-order and flux correctors above a random scale, not Proposition 2.11, which the book uses; `X ≤ A + O₁(θ)` is `OsBound P (X - A) 1 θ`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Theorem 2.4 |  | proved for `Λ > 1` and the Frobenius norm (`theorem_2_4`, by the printed proof from Proposition 2.11: Lemma A.7, `osBound_dualityDefect_sub_two_integral`; (2.64), `estimate_2_64`; Lemma 2.7 and (2.65), `estimate_step_3`; the choice of `m`, `theorem_2_4_printed`; modules `Ch02/Sec02/Theorem24Printed.lean`, `Ch02/Sec02/Theorem24Printed2.lean`; `X ≤ A + O₁(θ)` is `OsBound P (X - A) 1 θ`); see CORRESPONDENCE.md |
 | Lemma 2.7 |  | proved for bounded open convex sets (`lemma_2_7`, for the Frobenius norm); see CORRESPONDENCE.md |
 
-### 2.2 Quantitative Convergence of the Subadditive Quantities, module `Ch02/Sec02QuantitativeConvergence.lean` (proofs in `Ch02/Sec02/Proposition211.lean`, `Ch02/Sec02/Lemma212.lean`, `Ch02/Sec02/Definition214.lean`, `Ch02/Sec02/MaximizerAverage.lean`, `Ch02/Sec02/DualEnergyLocal.lean`, `Ch02/Sec02/DualEnergyTranslation.lean`, `Ch02/Sec02/AdditivityDefect.lean`, `Ch02/Sec02/SubcubeMeanGradient.lean`, `Ch02/Sec02/SubcubeVariance.lean`, `Ch02/Sec02/Lemma213.lean`, `Ch02/Sec02/MaximizerMeasurability.lean`, `Ch02/Sec02/PartitionMeanGradient.lean`, `Ch02/Sec02/SubcubeDeviation.lean`, `Ch02/Sec02/Lemma215.lean`, `Ch02/Sec02/CubeCaccioppoli.lean` and `Ch02/Sec02/Lemma216.lean`)
+### 2.2 Quantitative Convergence of the Subadditive Quantities, module `Ch02/Sec02QuantitativeConvergence.lean` (proofs in `Ch02/Sec02/Proposition211.lean`, `Ch02/Sec02/Proposition211Iteration.lean`, `Ch02/Sec02/Proposition211Iteration2.lean`, `Ch02/Sec02/Proposition211Iteration3.lean`, `Ch02/Sec02/Proposition211Iteration4.lean`, `Ch02/Sec02/Proposition211Iteration5.lean`, `Ch02/Sec02/DualityDefectMeasurable.lean`, `Ch02/Sec02/Lemma212.lean`, `Ch02/Sec02/Definition214.lean`, `Ch02/Sec02/MaximizerAverage.lean`, `Ch02/Sec02/DualEnergyLocal.lean`, `Ch02/Sec02/DualEnergyTranslation.lean`, `Ch02/Sec02/AdditivityDefect.lean`, `Ch02/Sec02/SubcubeMeanGradient.lean`, `Ch02/Sec02/SubcubeVariance.lean`, `Ch02/Sec02/Lemma213.lean`, `Ch02/Sec02/MaximizerMeasurability.lean`, `Ch02/Sec02/PartitionMeanGradient.lean`, `Ch02/Sec02/SubcubeDeviation.lean`, `Ch02/Sec02/Lemma215.lean`, `Ch02/Sec02/CubeCaccioppoli.lean` and `Ch02/Sec02/Lemma216.lean`)
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 2.11 |  | proved for `Λ > 1` (`proposition_2_11`, from Theorem 2.4 and (2.12); the book proves Theorem 2.4 from it); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Proposition 2.11 |  | proved for `Λ > 1` (`proposition_2_11`, by the printed iteration: `F_n`, `F̃_n` and (2.61), `propIterFTilde_succ_le`; (2.56), `estimate_2_56`; (2.63), `propIter_estimate_2_63`; Lemma 2.7 and `â = ā`, `propIter_estimate_2_29`; modules `Ch02/Sec02/Proposition211Iteration.lean` to `Ch02/Sec02/Proposition211Iteration5.lean`); see CORRESPONDENCE.md — errata E-2.62a and E-2.56-alpha (DEVIATIONS.md) |
 | Lemma 2.12 |  | proved for bounded open sets and partitions by open sets, for given maximizers (they exist on bounded open convex sets, `exists_isDefectMaximizer`) (`lemma_2_12`); see CORRESPONDENCE.md |
 | Lemma 2.13 |  | proved (`lemma_2_13`, with `C` depending only on `d`; `τ_n` is `additivityDefect`, `var` is `vecVariance`); see CORRESPONDENCE.md |
 | Definition 2.14 |  | defined for bounded open convex sets (`averagedDualMatrix`, the inverse of the entrywise expectation `expectedDualInvMatrix` of `a*⁻¹(U)`; (2.42), `averagedDualMatrix_bounds`); see CORRESPONDENCE.md |
@@ -122,15 +122,15 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 3.3 | Quenched C^{0,1}-type estimate | proved, for `Λ > 1` (the hypothesis of Proposition 3.2), with (3.17)–(3.18) for almost every coefficient field and `X_s ≥ 1` real valued (`theorem_3_3`, module `Ch03/Sec02/Theorem33.lean`), from Proposition 3.2 and Lemma 3.4 with the approximations on half balls (`lemma_3_4_halfBall`); see CORRESPONDENCE.md |
 | Lemma 3.4 |  | proved, for every symmetric `A` with `1 ≤ A ≤ Λ` (in particular `ā`), with a constant depending only on `α, K, d, Λ` (`lemma_3_4`, module `Ch03/Sec02/Lemma34.lean`; the proof needs the approximations only on the half balls, `lemma_3_4_halfBall`), from the harmonic expansion on balls (`harmonicExpansionBall`); see CORRESPONDENCE.md |
-| Lemma 3.6 |  | proved, for every `k` and `α > 0`, with `Ā_k` the polynomials of degree at most `k` that are weakly `ā`-harmonic (`lemma_3_6`, module `Ch03/Sec02/Lemma36.lean`), and as printed, with `Ā_k` the space (3.23), as `lemma_3_6_growth` (module `Ch03/Sec02/HarmonicGrowth.lean`, which identifies (3.23) with these polynomials up to almost everywhere equality), from (3.24) at every order (`exists_harmonicPoly_scalarRms_ball_le`, module `Ch03/Sec02/HarmonicPolynomials.lean`), which rests on the pointwise derivative bounds for harmonic functions of the elliptic regularity library and the harmonicity of Taylor polynomials (Exercise 3.5, `laplacian_eval_taylorPoly`); the case `k = 1` is also `lemma_3_6_one`, module `Ch03/Sec02/Lemma34.lean`; see CORRESPONDENCE.md |
+| Lemma 3.6 |  | proved, for every `k` and `α > 0`, with `Ā_k` the polynomials of degree at most `k` that are weakly `ā`-harmonic (`lemma_3_6`, module `Ch03/Sec02/Lemma36.lean`), and as printed, with `Ā_k` the space (3.23), as `lemma_3_6_growth` (module `Ch03/Sec02/HarmonicGrowth.lean`, which identifies (3.23) with these polynomials up to almost everywhere equality), from (3.24) at every order (`exists_harmonicPoly_scalarRms_ball_le`, module `Ch03/Sec02/HarmonicPolynomials.lean`), which rests on the pointwise derivative bounds for harmonic functions of the elliptic regularity library and the harmonicity of Taylor polynomials (Exercise 3.5, `laplacian_eval_taylorPoly`); the case `k = 1` is also `lemma_3_6_one`, module `Ch03/Sec02/Lemma34.lean`; for `α = 0`, `lemma_3_6_alpha_zero` at `θ = 1/4` (erratum E-3.6-alpha0, DEVIATIONS.md); see CORRESPONDENCE.md |
 
 ### 3.3 Higher-Order Regularity Theory and Liouville Theorems, module `Ch03/Sec03HigherOrderRegularityAndLiouville.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 3.8 | Higher regularity theory | in progress (case `k = 1`, the classification of `A₁`, proved as `firstOrderLiouville` from the harmonic approximation on ellipsoids `harmonicApproximation`; the case `k = 0`, (i)₀–(iii)₀ from Theorem 3.3, as `theorem_3_8_zero`, module `Ch03/Sec03/Theorem38Base.lean`; the implication (3.48) for every `k`, deterministic, from (3.50) and (ii)_k, as `implication_348`, module `Ch03/Sec03/Implication348.lean`, and (3.50) above the random scale of Proposition 3.2 with its combination with (3.48), `equation_3_50` and `implication_348_random`, module `Ch03/Sec03/Equation350.lean`, and (3.52), Step 1 of (3.46), `equation_3_52`, module `Ch03/Sec03/Equation352.lean`, and (3.53), `bound_353`, module `Ch03/Sec03/Bound353.lean`, with the reduction to homogeneous `q`, `homogeneousComponent_mem_harmonicPolys`, (3.46) for homogeneous `q`, `implication_346_homogeneous`, module `Ch03/Sec03/Implication346.lean`, with the limit of Step 2 without compactness, `solution_limit`, and statement (ii)₁ above a random scale, `theorem_3_8_ii_one`, module `Ch03/Sec03/Theorem38IIOne.lean`, and the estimate (iii')₁, `theorem_3_8_iii_prime_one`, module `Ch03/Sec03/Theorem38IIIPrimeOne.lean`, and statement (i)₁ above a random scale, (3.47) for `k = 1`, `theorem_3_8_i_one`, module `Ch03/Sec03/Theorem38IOne.lean`, with the growth iteration `exists_dot_growth`, module `Ch03/Sec03/GrowthIteration.lean`, and the linear functions of `Ch03/Sec03/LinearCoefficients.lean`, and statement (ii)₂ above a random scale, `theorem_3_8_ii_two`, module `Ch03/Sec03/Theorem38IITwo.lean`, and the estimate (iii')₂, `theorem_3_8_iii_prime_two`, through (3.48) above a random scale for every `k`, `iii_prime_of_ii`, modules `Ch03/Sec03/Theorem38IIIPrimeOne.lean` and `Ch03/Sec03/Theorem38IIIPrimeTwo.lean`, and statement (i)₂ above a random scale, `theorem_3_8_i_two`, through (3.47) for every `k ≥ 1`, deterministic, `implication_347`, module `Ch03/Sec03/Theorem38ITwo.lean`, with the growth iteration for every `k`, `exists_homogeneous_growth`, module `Ch03/Sec03/GrowthIterationHigher.lean`, and statement (iii)₁ above a random scale, `theorem_3_8_iii_one`, through (3.49) for every `k`, deterministic, `implication_349`, module `Ch03/Sec03/Theorem38IIIOne.lean`, and statements (i)_k, (ii)_k and (iii)_k for every `k` by induction over `k`, `theorem_3_8`, module `Ch03/Sec03/Theorem38AllK.lean`, with a random scale depending on `k`; and, as in the first paragraph of Remark 3.13, (i)₁–(iii)₁ on balls centred at a lattice point, `theorem_3_8_i_one_lattice`, `theorem_3_8_ii_one_lattice`, `theorem_3_8_iii_one_lattice`, module `Ch03/Sec03/Theorem38Lattice.lean`, with the translation of the statements, module `Ch03/Sec03/Theorem38Translate.lean`, and on balls centred at every `x ∈ ℝ^d` with one jointly measurable scale `X(a, x)`, `theorem_3_8_i_one_at`, `theorem_3_8_ii_one_at`, module `Ch03/Sec03/Theorem38Round.lean`, and `theorem_3_8_iii_one_at`, module `Ch03/Sec03/Theorem38RoundIII.lean` (the 2-Lipschitz regularity (3.84) of the scale is not part of them); and one exponent with one random scale for every `k`, `theorem_3_8_uniform`, module `Ch03/Sec03/Theorem38UniformScale.lean` (route deviation, erratum E-T38c-enlarge); and (3.76), (3.42) for every `k` almost surely, by induction on `k`, `equation_3_76`, `equation_3_42`, module `Ch03/Sec03/Theorem38DimensionInduction.lean` (dimensions modulo a.e. equality; `k = 0` included); see CORRESPONDENCE.md) |
-| Lemma 3.9 |  | not started |
-| Corollary 3.10 | Higher regularity theory, generalized | not started |
+| Lemma 3.9 |  | proved (`lemma_3_9`, module `Ch03/Sec03/Lemma39Proof.lean`, with `A[p]` and `A_k[p]` as `IsSourceSolutionBall` and `solutionGrowthSpaceSource`, module `Ch03/Sec03/Lemma39.lean`: one exponent `δ(s, d, Λ)` and one random scale `X_s ≤ O_s(C)` for every `k`, by the printed route, the proof of (3.46) with the right-hand side `-∇·(ā∇p)`: (3.52) for it, `equation_3_52_source`, and Step 2 by compactness, `implication_346_source`; see CORRESPONDENCE.md) |
+| Corollary 3.10 | Higher regularity theory, generalized | in progress (partial form proved: `corollary_3_10`, `corollary_3_10_affine`, module `Ch03/Sec03/Corollary310.lean`: (i)_k, (ii)_k and (iii)_k with one `δ` and one random scale for every `k`, by the printed route; (3.79) with the scale `R^{j+2}`, erratum E-3.10-scale; of (3.80) only the affine part `A_k[p] = v + A_k` for `v ∈ A_k[p]`, the dimension count is open; see CORRESPONDENCE.md) |
 
 ### 3.4 The First-Order Correctors, module `Ch03/Sec04FirstOrderCorrectors.lean`
 
@@ -140,6 +140,7 @@ No numbered result.
 | Definition 3.15 | Stationary random potential field | defined (`IsStationaryPotentialField`, module `Ch03/Sec04/StationaryFields.lean`, with `H¹_loc(ℝ^d)` as a weak gradient on `ℝ^d` square integrable on balls together with its potential; the gradients of the correctors belong to `L²_pot`, `Corrector.isStationaryPotentialField_grad`) |
 | Lemma 3.16 |  | proved (every law satisfying (0.10)–(0.11) has correctors with jointly measurable stationary gradients and homogenization data, `homogenizationDataExists`; the gradients of `A₁` are the corrected fields for all homogenization data, `ae_gradientsOfA1AreCorrected_of_liouville` with `firstOrderLiouville`; see CORRESPONDENCE.md) — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 3.17 |  | proved (`lemma_3_17`, module `Ch03/Sec04/Lemma317.lean`): (3.85), (3.86) and (3.87) on one scale `X_s ≤ O_s(C(s, d, Λ))` above which Theorem 3.8 (i)₁ and the harmonic approximation (3.13) of Proposition 3.2 hold; the book's "X_s as in Theorem 3.8" is read as a scale for (i)₁ that also dominates the scale of Proposition 3.2; the earlier forms `lemma_3_17_*` remain; see CORRESPONDENCE.md — |
+| Remark 3.19 | Pointwise bounds for scalar equations | proved (`remark_3_19`, module `Ch03/Sec04/Remark319.lean`: (3.94) with `β(d, Λ)`, `C(d, Λ)` chosen before `s`, by the printed route; see CORRESPONDENCE.md) |
 | Proposition 3.21 |  | proved, with constants chosen before the law and at every center (`uniformGaussianCorrectorRate`), from the homogenization theorem at a polynomial scale in high contrast; the identification of the homogenized matrix of the homogenization data with the matrix of the bounds, `homogenized_eq_of_basisBounds`, is not in the book (see CORRESPONDENCE.md) — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 3.22 |  | in progress (partial form proved: `QSH.lemma_3_22`, `Ch03/Sec04/Lemma322.lean`, ψ smooth; the printed class W^{k,p'}_loc open; constant C(d, k, β), erratum E-3.22-C) |
 | Lemma 3.23 |  | proved (`lemma_3_23`, (3.106)–(3.108) with the rate `C exp(-c r²)`, `c = 4π²`, and constants chosen before the law, for the homogenization data of Proposition 3.21, from the periodized heat kernel bound `periodizationError_le_exp` and `expectedAveragesBounds_of_energy_and_rate`; see CORRESPONDENCE.md) |
@@ -261,7 +262,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 5.25 |  | not started |
+| Proposition 5.25 |  | proved (`proposition_5_25`, module `Ch05/Sec04/Proposition525.lean`, with the trimmed blocks of `Ch05/Sec04/TrimmedBlocks.lean`; see CORRESPONDENCE.md) |
 | Theorem 5.26 |  | not started |
 | Lemma 5.27 |  | proved (`lemma_5_27`, for the notation (5.79), `IsNearGaussian`; see CORRESPONDENCE.md) |
 | Lemma 5.28 |  | proved (`lemma_5_28`, for independent `X : Fin k → Ω → ℝ`; see CORRESPONDENCE.md) |
@@ -413,12 +414,12 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 9.12 | Optimal convergence of the parabolic Green function | in progress (statement approved, `theorem_9_12_statement`, `Ch09/Sec02/Statements.lean`) |
 | Corollary 9.13 | Optimal convergence of the elliptic Green function | in progress (statement approved, `corollary_9_13_statement`, `Ch09/Sec02/Statements.lean`; `d = 2` restated by erratum C913-d2: the random additive constant `c(y)`, `greenConstant2`) |
-| Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`) |
-| Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.14 |  | in progress (statement approved, `lemma_9_14_statement`, `Ch09/Sec02/Statements.lean`; the consequence (9.70) of (9.63), `estimate_9_70_of_lemma_9_14`, `Ch09/Sec02/Estimates966970Of.lean`: printed step proved; inputs open) |
+| Lemma 9.15 |  | in progress (statement approved, `lemma_9_15_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 5) |
 | Definition 9.16 |  | defined (`greenExpansionBound`, `Ch09/Sec02/Statements.lean`) |
-| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.17 |  | in progress (statement approved, `lemma_9_17_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 4) |
 | Lemma 9.18 |  | in progress (statement approved, `lemma_9_18_statement`, `Ch09/Sec02/Statements.lean`) |
-| Lemma 9.19 |  | in progress (statement approved, `lemma_9_19_statement`, `Ch09/Sec02/Statements.lean`) |
+| Lemma 9.19 |  | in progress (statement approved, `lemma_9_19_statement`, `Ch09/Sec02/Statements.lean`, with the measurability of the corrector potentials in `(a, x)` as a filled hypothesis, batch b11 Part 4) |
 
 ## Chapter 10: Linear Equations with Nonsymmetric Coefficients
 
@@ -564,7 +565,7 @@ Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean
 | Lemma D.3 |  | proved (`lemmaD3`; see CORRESPONDENCE.md) |
 | Lemma D.4 |  | proved (`lemmaD4`; see CORRESPONDENCE.md) |
 | Proposition D.5 |  | in progress (`α ∉ ℕ`: `propositionD5_fractional_of_lifting`, from the observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α-k,q}}` of the book's proof, which the book does not prove, taken as a hypothesis; the first inequality of (D.2) for `∇^k u`: `propositionD1_fractional_foldr`; `α ∈ ℕ` not proved; see CORRESPONDENCE.md) |
-| Remark D.6 |  | in progress (the local statements approved: (D.26) for `p > 2` `remarkD6_D26_statement`, (D.27) `remarkD6_D27_statement` and (D.28) `remarkD6_D28_statement` restated under STATEMENT ERRATUM D6-frac (critical exponent `(α − ⌊α⌋)p/(p−1) = 1`, resp. `α − ⌊α⌋ = 1/2`, excluded; b8 approval withdrawn, batch b12, approved by lc-coord 2026-12-09T04:31Z (replaces b8 for (D.27)/(D.28))), with the norm of `W^{-α,p}(B₁)` `negativeSobolevNormBall`, `AppD/RemarkD6Statements.lean`; the integer case of (D.26) at `p = 2` is proved, `negativeIntegerSobolevNorm_le_heatSquareFunction`) |
+| Remark D.6 |  | in progress (the local statements approved: (D.26) for `p > 2` `remarkD6_D26_statement`, (D.27) `remarkD6_D27_statement` and (D.28) `remarkD6_D28_statement` restated under STATEMENT ERRATUM D6-frac (critical exponent `(α − ⌊α⌋)p/(p−1) = 1`, resp. `α − ⌊α⌋ = 1/2`, excluded; b8 approval withdrawn, batch b12, approved by lc-coord 2026-12-09T04:31Z (replaces b8 for (D.27)/(D.28))), with the norm of `W^{-α,p}(B₁)` `negativeSobolevNormBall`, `AppD/RemarkD6Statements.lean`; the integer case of (D.26) at `p = 2` is proved, `negativeIntegerSobolevNorm_le_heatSquareFunction`; for repair (i) of D6-frac, the extension by zero from `B₁` in `W^{β,q}` for `βq < 1`, `fractionalSeminorm_rpow_le_of_test_of_lt_one`, with the fractional Hardy inequality `lintegral_hardy_weight_le`, library, `AppD/FractionalZeroExtension.lean`, `AppD/FractionalHardyGeometry.lean`, `AppD/FractionalHardy.lean`; `βq > 1` not done) |
 
 ## Appendix E: Parabolic Green Functions
 
@@ -572,10 +573,10 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`) |
-| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires) |
+| Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`; (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`, `AppE/GreenBoundsOfE1.lean`, library: printed step proved; inputs open) |
+| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires; range of `r` restated by erratum E3-r; ball case `propositionE3_balls_statement`, `AppE/PropositionE3Balls.lean`, batch b6 approved; the ball case from Proposition E.3, `propositionE3_balls_of_propositionE3`, library: printed step proved; inputs open) |
 | Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
 | Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
 | Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
 | Lemma E.7 | `AppE/LemmaE7.lean`, `AppE/LemmaE7Steps.lean`, `AppE/LemmaE7Tools.lean`, `AppE/LemmaE7Early.lean`, `AppE/LemmaE7Late.lean`, `AppE/LemmaE7Every.lean` | proved (`lemma_E_7`; route deviation erratum E7-1 for t ⩾ cδ⁻², approved by lc-coord 2026-12-09; (E.25) filled gap, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
-| Lemma E.8 |  | in progress (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`) |
+| Lemma E.8 |  | in progress (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`; for the existence input of Step 1, the `L²` energy bound of the Cauchy–Dirichlet problem on `(0, T) × B_R`, `CauchyDirichlet.lintegral_sq_le_initial`, library, `AppE/CauchyDirichletEnergy.lean`) |
