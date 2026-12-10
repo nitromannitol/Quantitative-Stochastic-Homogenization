@@ -3894,6 +3894,21 @@ side is $O(L^{-2})$.
   `|u(x)| ≤ C|x|^{1-d}‖f‖₁`, `|∇u(x)| ≤ C|x|^{-d}‖f‖₁`, `|∇²u(x)| ≤ C|x|^{-d-1}‖f‖₁` for `|x| ≥ 2R` (`supp f ⊆ B_R`), with an extra
   factor `R|x|^{-1}` in the first two when `∫ f = 0`, `C = C(d, ā)`, is the form used in (5.140).
 
+## Proposition 5.21, Step 1, (5.54) (`Ch05/Sec02/Proposition521Increment.lean`)
+
+- Proposition 5.21 Step 1: difference of form (qa-275c); erratum (mesh misprint). (5.54) (AKM 13389-13399) is
+  `exists_abs_cutoffGradientField_cutoffHeat_sub_le`, with the `C^N` norm, `N = ⌊α⌋ + 2`, in place of `W^{d,1}`
+  (FORM checked lc-chk3 2026-12-09T23:34Z, FORCED: the bound `‖χ₄P_ā h‖_{W^{α,1}} ≤ C‖h‖_{W^{d,1}}` needs `L^p`
+  Calderón-Zygmund theory, not in the library): `|W(χ₄P_ā(χ[Φ(t,·−y) − Φ(t,·−x)]e_j))| ≤ C X t^{−(d+N+1)/2}|x − y|`; the mesh
+  is then `t^M ℤ^d`, `M = ⌈(d+N+1)/2⌉`. The printed mesh `t^{−d}ℤ^d` (13404) is read `t^d ℤ^d` (mesh misprint; ruling of
+  lc-coord asked).
+- Filled gap: the majorant `X` on the closed Euclidean ball `B̄₈ ⊇ supp χ₄` ("by Proposition 5.14") is a hypothesis of the
+  lemma (`|W(f)| ≤ X‖f‖_{W^{α,1}}` for tests supported in `B̄₈`); its passage from the unit-ball majorant of Exercise 5.20 is
+  not done here. The constant depends on `d`, `α` and `ā` (uniformity in `ā`: E-5.21-U, Step 5).
+- Deterministic pieces: `exists_fractionalSeminorm_le_of_lipschitz`, `exists_smoothSobolevOneNorm_le` (the `W^{α,1}` norm by
+  the `C^{⌊α⌋+1}` norm on a fixed ball), `exists_abs_heatKernelDeriv_le`, `exists_abs_foldr_cutoffHeat_sub_le` (the `C^N`
+  increment of `χΦ(t, · − x)` in `x`).
+
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
 - `lemma_3_17` reads the book's "X_s as in Theorem 3.8" as a scale for Theorem 3.8 (i)₁ that also dominates the scale of
