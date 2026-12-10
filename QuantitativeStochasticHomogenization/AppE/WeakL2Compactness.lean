@@ -136,7 +136,8 @@ theorem norm_toLp_two_sq {f : X → E} (hf : MemLp f 2 μ) :
   simp_rw [real_inner_self_eq_norm_sq]
 
 /-- **Weak sequential compactness in `L²(μ; E)`.** Filled gap for AKM.txt 30667–30700 (the weak
-limit of the bounded gradients in Lemma E.8; `E = ℝ^d`, `μ` the Lebesgue measure on a compact):
+limit of the bounded gradients in Lemma E.8; `E = EuclideanSpace ℝ (Fin d)`, `μ` the Lebesgue
+measure on a compact):
 a sequence of square integrable `f n` with `∫ ‖f n‖² ≤ M` has a subsequence `f ∘ φ` and a square
 integrable `g` with `∫ ‖g‖² ≤ M` such that `∫ ⟪f (φ n), ψ⟫ → ∫ ⟪g, ψ⟫` for every square
 integrable `ψ`, and `(∫ ‖g‖²)^{1/2} ≤ liminf (∫ ‖f (φ n)‖²)^{1/2}`. -/

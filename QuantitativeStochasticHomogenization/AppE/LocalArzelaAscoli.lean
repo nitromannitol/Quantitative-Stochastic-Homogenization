@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Arzelà–Ascoli on compacts of an open set, with a diagonal extraction
+# Arzelà–Ascoli on the compacts of a set with a compact exhaustion
 
 Library FILL (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (AKM.txt
 30667–30700): the approximations `u^δ` are uniformly bounded and equicontinuous on every compact
@@ -135,10 +135,11 @@ theorem ioiProdExhaustion_props (E : Type*) [NormedAddCommGroup E] [ProperSpace 
       mem_ball_zero_iff.2 (by linarith [le_max_right τ ‖y‖])
     exact mem_of_superset (isOpen_ball.mem_nhds hy) ball_subset_closedBall
 
-/-- **Arzelà–Ascoli on `(0, ∞) × E`** (for Lemma E.8, `E = ℝ^d`): a sequence `f n : ℝ × E → ℝ`
-that is uniformly bounded and equicontinuous on every compact subset of `(0, ∞) × E` has a
-subsequence converging uniformly on every compact subset, and locally uniformly on `(0, ∞) × E`, to
-a function continuous on `(0, ∞) × E`. -/
+/-- **Arzelà–Ascoli on `(0, ∞) × E`** (for Lemma E.8, `E = Vec d`, time first: compose with
+`Prod.swap` for functions on `Vec d × ℝ`): a sequence `f n : ℝ × E → ℝ` that is uniformly bounded
+and equicontinuous on every compact subset of `(0, ∞) × E` has a subsequence converging uniformly
+on every compact subset, and locally uniformly on `(0, ∞) × E`, to a function continuous on
+`(0, ∞) × E`. -/
 theorem exists_subseq_tendstoUniformlyOn_Ioi_prod {E : Type*} [NormedAddCommGroup E]
     [ProperSpace E] (f : ℕ → ℝ × E → ℝ)
     (hbdd : ∀ K, IsCompact K → K ⊆ Ioi (0 : ℝ) ×ˢ (univ : Set E) →
