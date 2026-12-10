@@ -1,5 +1,10 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma416Steps
-import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAverage
+import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorGradAeEq
+import QuantitativeStochasticHomogenization.Ch05.Sec04.UniformGaussianInputsHolds
+import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevLinearEstimates
+import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFiniteBallProof
+import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeEstimatesFromLinear
+import QuantitativeStochasticHomogenization.Ch04.Sec04.FiniteBallObservationAbsorption
 
 /-!
 # The (4.27) identity and the energy (3.87) of the corrected fields

@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenFromSlope
+import QuantitativeStochasticHomogenization.Ch05.Sec04.UniformGaussianInputsHolds
 import QuantitativeStochasticHomogenization.Ch04.Sec01.MinimalScaleInclusions
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectedSpanEnergy
 import QuantitativeStochasticHomogenization.Ch04.Opening.Theorem41Energy

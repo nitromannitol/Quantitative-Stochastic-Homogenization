@@ -1,5 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Proposition410Interpolation
-import QuantitativeStochasticHomogenization.Ch04.Sec03.Proposition410Uniform
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Proposition410Base
 
 /-!
 # Proposition 4.10 by the printed route, with constants chosen before the law
