@@ -3972,6 +3972,13 @@ side is $O(L^{-2})$.
   Gaussian weight `Φ(s, y − ·)` (semigroup) gives `∫ u_ε f = L(χ(Φ(ε) ∗ f))` and `Φ(s) ∗ u_t = u_{t+s}`; the endpoint lemma
   `abs_integral_mul_le_heatTimeIntegral_of_norm_le`; then `ε → 0` through the finitely many derivative norms bounding `L`
   on `𝓓_{B̄₂}` and `|Φ(ε) ∗ φ − φ| ≤ ε sup|Δφ|` (the heat equation). No DEVIATIONS row.
+- Proposition 5.21 Step 3, the maximum over the mesh (AKM 13481-13497): `exists_osBound_iSup_annulus_mesh`
+  (`Ch05/Sec02/Proposition521Step3Mesh.lean`): over the mesh `t r^{−d/2} ℤ^d` the maximum of
+  `|W((χ_{2r} − χ_r) P_ā(χΦ(t, · − z) e_j))|` is `O₂(C r^{−d/2} (log(1 + t^{−1}) + log r)^{1/2})`. "As before" is the union
+  bound of Step 1, written once for a variance scale `τ` (`exists_osBound_iSup_mesh_of_tail`); the variance is
+  `≤ C r^{−d} ‖χΦ(t, · − z)‖₁² ≤ C r^{−d} e^{−(|z|−2)₊²/(4t)}` (`exists_integral_sq_annulus_le`, from the Green bound
+  `|∇u(z)| ≤ C|z|^{−d}‖F‖₁` on the annulus; `integral_euclideanNorm_cutoffHeatVecTest_le`). The `log r` in the level is
+  the count `δ^{−d} = t^{−d} r^{d²/2}` of the mesh; it is the `log^{1/2} r` of (5.51).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
