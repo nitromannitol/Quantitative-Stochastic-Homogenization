@@ -1747,6 +1747,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Proposition 4.11 at the exponents of the bootstrap, Theorem 4.6 (i) and (iii) and (5.58) with
   constants chosen before the law. They are stated in `Ch05/Sec04/FrozenProved.lean` and not after
   the markers of the frozen files, since each frozen file is imported by the modules of its proof.
+- **Lemma 4.21 as printed, Step 6: quantitative (4.88)** (`Ch04/Sec04/Lemma421PrintedFrame.lean`, qa-249h4; ruling
+  coord-check qa-249h3, FILL). Filled gap (qa-249h3): the frame constant `√m/(2d)` on `{r ⩾ r₀ ∨ Y_γs}`, by (4.87),
+  minimality, corrector sublinearity (Theorem 3.8 (i)₁, library `exists_ae_sublinearCorrectorFamily` at `γs`), Step 3 and
+  Step 4 at `v = ℓ_{e_j} + φ_{e_j}`. Note: `Y_γs` includes the sublinearity scale of the corrector family, as in
+  Definition 4.5 (`r ⩾ Y_s` implies the conclusions of Theorem 3.8); `Y_γs` does not occur in (4.91). Done so far: the frame
+  of the corrected coordinates above the family's scale (`QSH.SublinearCorrectorFamily.frame_column`), its perturbation
+  (`QSH.frame_of_perturb`), and the span from a frame (`QSH.matchedColumns_of_frame`).
 
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
 
