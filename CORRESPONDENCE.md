@@ -371,6 +371,28 @@ Lean: `QSH.fluctuationEstimatesFor_locFieldEstimate`
   Definition 4.9 and Proposition 4.12; its proof of Lemma 4.23 uses `δ` as the localization
   exponent, as in Definition 4.9, which is the order used here.
 
+## Section 5.4: Proposition 5.25 (`Ch05/Sec04/Proposition525.lean`, `Ch05/Sec04/Proposition525Steps.lean`, `Ch05/Sec04/Proposition525Induction*.lean`, `Ch05/Sec04/TrimmedBlocks.lean`)
+
+- Lean: `QSH.proposition_5_25`: there is `η₁(d) ∈ (1/2, 1)` such that for every `Λ > 1`, every law
+  with `LawHypotheses` and every homogenization datum `S` there is a Gaussian quadratic form `Q`
+  (`IsGaussianQuadraticForm`, of law `μ` on matrices) with `Q(p, āp) = 0` almost surely (5.71)
+  and (5.72) jointly over finitely many `(p, q)` (`IsJ1QuadraticLimit`). (5.71):
+  `QSH.negligible_j1CubeFluctuation_homogenized`, from Lemma 4.17 and (4.14)
+  (`QSH.exists_aeOsBound_J1Heat_homogenized`). (5.72): `QSH.tendstoInDistribution_j1CubeFluctuation`,
+  from (5.85), Lemma 5.29 (iii) and the induction (5.106)-(5.115)
+  (`QSH.exists_tendstoInDistribution_polarBlocks`); `Q` is Gaussian by
+  `QSH.isGaussianQuadraticForm_map_polarMatrix`.
+- (5.72): the matrix entries from the printed bilinear form
+  ¼[J(p+p′,q+q′) − J(p−p′,q−q′)] at p, q, p′, q′ ∈ B₀, i.e. at (v, v′) = fᵢ ± fⱼ ∈ B₁² (`polarPoint`, `polarMatrix`,
+  symmetrized in (i, j)). FILL: J₁^{(δ)}(·, v, v′) = 9 J₁^{(δ)}(·, v/3, v′/3) (`localizedJ1_smul`), through which (5.85),
+  Lemma 5.29 and (5.106) are used at the points of B₁², stated for the unit ball (coord-check qa-116 FORM verdict).
+- Independence of the trimmed blocks, (5.112) and (5.125) (`Ch05/Sec04/TrimmedBlocks.lean`):
+  `QSH.iIndepFun_trimmedBlock`, from `QSH.separatedByUnit_trimmedCube` and
+  `QSH.iIndepFun_of_localSigma`. Each side of `□_{r₀}(z)` is moved in by `2ρ + 2` (`trimWidth`,
+  as ruled: ruling R3, item 2) instead of the printed `□_{r₀ − ρ}(z)`, so that the
+  `ρ`-neighbourhoods of distinct trimmed cubes are separated; only the exponents change.
+- Status: printed route ((5.72) reworked by qa-0r13, re-audit qa-178 PASS; the ×9 scaling is a fill).
+
 ## Section 5.4: Lemma 5.29
 
 Lean: (i) `QSH.exists_blockBound_all_scales`
@@ -1416,6 +1438,7 @@ Proofs so far:
 - Lean: `QSH.stationaryScale X₀ a x = 2 + inf_{y ∈ ℤ^d}(2|y − x| + X₀(T_y a))` is the stationary extension `X̃_s`. `QSH.abs_stationaryScale_sub_le` is (3.84); `QSH.osBound_stationaryScale` is (3.77) for `X̃_s(x)` via `X̃_s(x) ≤ 2 + 2√d + X_s(T_{⌊x⌉} a)`; `QSH.measurable_stationaryScale` gives joint measurability; `QSH.exists_centre_stationaryScale` is "find y" (with slack 1). `QSH.scalarRms_ball_le_of_nearby_centre` (for (i)_k and (ii)_k) and `QSH.scalarRms_iii_two_ball` (for (iii)_k) compare `B_r(x) ⊆ B_{2r}(y)` and `B_r(y) ⊆ B_{2r}(x)` with the factor `2^d`. `QSH.ae_{i,ii,iii}_at_stationaryScale` pass from the origin to every centre (one null set for all `x`, by `ℤ^d`-stationarity). `QSH.theorem_3_8_origin_scale` is the single scale `X_s` of (i)_k–(iii)_k at the origin. `QSH.theorem_3_8_{i,ii,iii}_one_at`, `QSH.theorem_3_8_{i,ii,iii}_at` and `QSH.theorem_3_8_at` hold with the scale `X̃_s`; their statements carry joint measurability, `≥ 1` and `O_s(C)` at every `x`. The constants are chosen before the law.
 - ROUTE DEVIATION (erratum E-3.13-lattice): the infimum is over `y ∈ ℤ^d`, not `y ∈ ℝ^d` (measurability of `X̃_s`; attainment of "find y"). Everything else is as printed.
 - Difference (fill): for (iii)_k the book treats `r ∈ [X̃_s(x), R/4]`; for `R/4 < r ≤ R` the estimate follows from the triangle inequality and the doubling estimate `QSH.scalarRms_growth_of_close_of_deg`. The (3.84) property is proved about `stationaryScale`; the public statements do not export it (they are the approved batch qa-146 statements).
+- Status: route deviation, approved erratum E-3.13-lattice (DEVIATIONS.md); route audit qa-236 PASS.
 
 ## Section 4.1: the inclusions (4.25) (`Ch04/Sec01/MinimalScaleInclusions.lean`)
 
@@ -1763,6 +1786,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
 
+- **Remark D.6, D6-frac repair (i), the extension by zero for `βq < 1`** (`AppD/FractionalZeroExtension.lean`,
+  `AppD/FractionalHardyGeometry.lean`, `AppD/FractionalHardy.lean`; library, FILL). The proof of Remark D.6 (AKM.txt 30094)
+  uses that a test `h ∈ C_c^∞(B₁)` has `[h]_{W^{β,q}(ℝ^d)} ≤ C ‖h‖_{W^{β,q}(B₁)}` for `βq ≠ 1`. Proved for `βq < 1`:
+  the split of the Gagliardo integral with the tail `∫_{ℝ^d \ B₁} |x − y|^{-d-βq} dy ≤ C (1 − |x|)^{-βq}`
+  (`fractionalSeminorm_rpow_le_of_support`), the fractional Hardy inequality on `B₁` by averaging over balls deeper in `B₁`
+  (`lintegral_hardy_weight_le`; the cone volume bound `volume_hardyCone_shell_le` by scaling), and the zero extension for
+  tests (`fractionalSeminorm_rpow_le_of_test_of_lt_one`). `βq > 1` is not done.
 - **Remark D.6, local statements** (`AppD/RemarkD6Statements.lean`; approved by lc-coord, batch b8). `sobolevNormOn` and
   `negativeSobolevNormBall` are the norms (B.3)/(B.4) on `B₁`, unnormalized, summed over multi-indices (a factor `C(α, d)` from
   the book's sum over words). The class of `u` in (D.26)-(D.28) is narrower than all distributions in `W^{-α,p}(B₁)`: `u` is a
@@ -2130,10 +2160,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (2.42) comes from `Λ⁻¹ Id ≤ a*⁻¹(U) ≤ Id` and the bounds of the inverse of a symmetric positive
   definite matrix (`inv_mulVec_bounds`).
 
-## Section 2.1: Theorem 2.4, and Section 2.2: Proposition 2.11 (`Ch02/Sec01/CubeCorrectorDefect.lean`, `Ch02/Sec01/Theorem24.lean`, `Ch02/Sec02/Proposition211.lean`)
+## Section 2.1: Theorem 2.4 (`Ch02/Sec01/CubeCorrectorDefect.lean`, `Ch02/Sec01/Theorem24.lean`)
 
-- Lean: `QSH.theorem_2_4` and `QSH.proposition_2_11`, for `d ≥ 2` and `Λ > 1` (the book: `Λ ≥ 1`;
-  `Λ > 1` as in the frozen statements), with the Frobenius norm of matrices as in Lemma 2.7.
+- Lean: `QSH.theorem_2_4`, for `d ≥ 2` and `Λ > 1` (the book: `Λ ≥ 1`; `Λ > 1` as in the frozen
+  statements), with the Frobenius norm of matrices as in Lemma 2.7.
 - Theorem 2.4, (2.21): `∃ α ∈ (0, ½], ∀ s ∈ (0, d), ∃ C > 0`, for every law satisfying (0.10)–(0.11)
   and every `n`, `OsBound P (X - C 3^{-nα(d-s)}) 1 (C 3^{-ns})` with
   `X = |a(□_n) - ā| + |a*(□_n) - ā|`: the inequality `X ≤ A + O₁(θ)` of (0.42) is `X - A ≤ O₁(θ)`.
@@ -2155,13 +2185,56 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   constant `C(d, Λ)` (`frobeniusNorm_sub_homogenizedMatrix_add_le`) and
   `1{R ≥ 3ⁿ} ≤ (R/3ⁿ)^s = O₁((C_s/3ⁿ)^s)` (`OsBound.indicator_le_of`). The exponent is
   `α = min(β/3, ½)`.
-- Proposition 2.11, (2.29): `∃ α ∈ (0, ½], C ≥ 0`, for every law and every `n`, the expectations
-  `E[J(□_n, p, ā p)]`, `p ∈ B₁`, are of integrable variables, their set is bounded above and its
-  supremum is at most `C 3^{-nα}`. Proof: from Theorem 2.4 at `s = d/2` (the book's order is the
-  reverse): by the completed square (2.12), `0 ≤ J(□_n, p, ā p) ≤ ½(1 + C)X` for `p ∈ B₁`
-  (`dualityDefect_homogenizedMatrix_le`), and `X ≤ A + O₁(θ)` gives `E[X] ≤ A + 2θ`
-  (`OsBound.integral_le_add_two_mul`).
-  Status: route deviation, rework pending (RW-2.11, DEVIATIONS.md).
+
+## Section 2.2: Proposition 2.11 (`Ch02/Sec02/Proposition211Iteration.lean`, `Ch02/Sec02/Proposition211Iteration2.lean`, `Ch02/Sec02/Proposition211Iteration3.lean`, `Ch02/Sec02/Proposition211Iteration4.lean`, `Ch02/Sec02/Proposition211Iteration5.lean`, `Ch02/Sec02/DualityDefectMeasurable.lean`, `Ch02/Sec02/Proposition211.lean`)
+
+- Lean: `QSH.proposition_2_11`, for `d ≥ 2` and `Λ > 1` (the book: `Λ ≥ 1`; `Λ > 1` as in the
+  frozen statements). (2.29): `∃ α ∈ (0, ½], C ≥ 0`, for every law satisfying (0.10)–(0.11) and
+  every `n`, the expectations `E[J(□_n, p, ā p)]`, `p ∈ B₁`, are of integrable variables, their set
+  is bounded above and its supremum is at most `C 3^{-nα}`. The constants are chosen before the
+  law. The steps of the iteration hold for `Λ ≥ 1`.
+- Proof: the book's iteration (AKM 4594-4788).
+  - The quantities `E_n`, `F_n` of (2.57) and `F̃_n` (`propIterE`, `propIterF`, `propIterFTilde`),
+    with `ā_n` the matrix of Definition 2.14.
+  - (2.45)-(2.46): `integral_dualityDefect_eq`, `integral_dualityDefect_bounds`. The integrability
+    of `J(□_n, p, q)` for all `p, q` is added; the book does not discuss it.
+  - (2.58): `propIterE_le_and_propIterF_le`.
+  - (2.59) through (2.60) and (2.42): `additivityDefect_le_two_pow_mul_propIterF_sub`, with
+    `c = 2^{-d}`.
+  - `F_0 ≤ C` and the lower bound of `F̃_n − F̃_{n+1}`: `propIterF_le_const`,
+    `propIterFTilde_sub_succ_ge`.
+  - Lemma 2.16 summed over the `eᵢ`: `propIterF_le_four_mul_of_forall`. The `eᵢ` are not in the
+    open ball `B₁`, so Lemma 2.16 is used at `eᵢ/2` and transported by 2-homogeneity.
+  - The double sum (2.62): `propIter_tilde_le`, `propIterFTilde_le`.
+  - (2.61) with `θ ∈ [½, 1)`: `propIterFTilde_succ_le`. `θ` is raised through `max c₁ 1`, using
+    `F̃_n ≥ 0`.
+  - The iteration `F̃_n ≤ C θ^n` and (2.56) `E_n ≤ C 3^{-nα}`: `propIter_iterate`,
+    `propIter_sum_pow_le`, `estimate_2_56`.
+  - `τ_n ≤ C 3^{-nα}`: `propIter_estimate_tau`.
+  - (2.44) and `|ā_n − ā_m|² ≤ C 3^{-nα}`: `propIter_averagedDualMatrix_sub_le`. (2.44) is stated
+    for `ā⁻¹` and is moved to `ā` by (2.42).
+  - The matrix `â` as a limit: `propIter_mat_limit`, `propIter_limit_matrix`.
+  - (2.63): `propIter_estimate_2_63`.
+  - Lemma 2.7 for `â`: `propIter_limit_symm_bounds`, `propIter_estimate_lemma_2_7`. Lean proves
+    `E|a(□_n) − â| ≤ C 3^{-nα/2}`; the `a*`-part of the printed display is kept pointwise, and its
+    expectation is not formed, since it is not used afterwards.
+  - `â = ā` by Definition 1.2, and (2.63) gives (2.29): `propIter_tendsto_expectedDirichletEnergy`,
+    `propIter_eq_of_dot_eq`, `propIter_estimate_2_29`. `α` is replaced by `α ∧ ½`, as (2.29) asks
+    `α ≤ ½`.
+  - The measurability of `J(U, p, q)` (`measurable_dualityDefect`) is in
+    `DualityDefectMeasurable.lean`, a module below the additivity defect.
+- Erratum E-2.62a (AKM 4699): the display (2.62) opens with `F̃_{n+1} ⩽ F̃_n`, which the cited
+  facts do not give (`F̃_{n+1} = 3^{-κ/2} F̃_n + F_{n+1}`).
+  - Lean uses `F̃_{n+1} ≤ 2 F̃_n` (`propIterFTilde_succ_le_two_mul`), from `F_{n+1} ≤ F_n` ((2.59)
+    and `τ_n ≥ 0`) and `F_n ≤ F̃_n`.
+  - The constant of the comparison (AKM 4726-4729) doubles; (2.61) is unchanged.
+- Erratum E-2.56-alpha (AKM 4757): "α := log 3/|log θ| so that θ = 3^{-α}" has the quotient
+  inverted. `3^{-log 3/|log θ|} ≠ θ`, and for `θ ∈ (1/3, 1)` the printed `α` does not give
+  `F̃_n ≤ C 3^{-nα}`.
+  - Lean takes `α := |log θ'|/log 3` (`estimate_2_56`), i.e. the stated property `θ' = 3^{-α}`.
+  - Compare AKM 4236, `κ := log θ/log 3` (E-2.13-kappa).
+- Status: printed route (qa-226, qa-226b-g, audit qa-241); errata E-2.62a and E-2.56-alpha
+  (DEVIATIONS.md).
 
 ## Section 2.2: Lemma 2.13 (`Ch02/Sec02/AdditivityDefect.lean`, `Ch02/Sec02/MaximizerAverage.lean`, `Ch02/Sec02/DualEnergyLocal.lean`, `Ch02/Sec02/DualEnergyTranslation.lean`, `Ch02/Sec02/SubcubeMeanGradient.lean`, `Ch02/Sec02/SubcubeVariance.lean`, `Ch02/Sec02/Lemma213.lean`)
 
@@ -2283,9 +2356,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `|det M| ≥ 1` and `Σ (M⁻¹)²_{ij} = tr A⁻¹ ≤ d`.
 - Lemma 3.6, `k = 1`: `QSH.lemma_3_6_one`, with `affineFlatness u r = inf_ℓ ‖u - ℓ‖_{L̲²(B_r)}` over the
   affine functions (the `ā`-harmonic polynomials of degree at most one), for `α > 0` (the book has
-  `α ∈ [0, 1]`; for `α = 0` and `K ≥ 1` the inequality is immediate from
-  `inf_ℓ ‖u - ℓ‖_{L̲²(B_{θr})} ≤ θ^{-d/2} ‖u - (u)_{B_r}‖_{L̲²(B_r)}`, and the book's choice
-  `θ = (C_k 2^{2+d/2})^{-2/α}` needs `α > 0`). The proof is the book's, through the improvement step
+  `α ∈ [0, 1]`; for `α = 0` see `QSH.lemma_3_6_alpha_zero` below, erratum E-3.6-alpha0). The proof is the book's, through the improvement step
   for a given affine function (`QSH.exists_affine_improvement`), with `θ ≤ (16 (C + 1) 2^{d/2})^{-2/α}`
   and `θ < 1/(2√Λ)`.
 - Lemma 3.6, every `k`: `QSH.lemma_3_6` (`Ch03/Sec02/Lemma36.lean`), for `α > 0`, with
@@ -2318,6 +2389,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `Ch03/Sec02/TaylorHarmonic.lean`, from the symmetry of the derivatives of an analytic function and
   `∑ᵢ Dᵐ⁺²f(0)(x, …, x, eᵢ, eᵢ) = Dᵐ(Δf)(0)(x, …, x)`). The passage to `A` is the change of variables
   `x = M y`, `M Mᵀ = A` (`Ch03/Sec02/HarmonicPolynomials.lean`), as for `k = 1`.
+- Lemma 3.6 at `α = 0`: `QSH.lemma_3_6_alpha_zero` (`Ch03/Sec02/Lemma36.lean`, `K ≥ 1`).
+  ROUTE DEVIATION (erratum E-3.6-alpha0): the book's `θ = (C_k 2^{2+d/2})^{-2/α}` is undefined at
+  `α = 0`. The printed chain is used at the fixed `θ = 1/4` (`t = r/4`, the end of the printed range
+  `t ∈ (0, r/4]`, with (3.24) on the printed range `t ≤ ρ/2`,
+  `QSH.exists_harmonicPoly_scalarRms_ball_le_half`), and its first term is absorbed by
+  `inf_p ‖u − p‖_{L̲²(B_r)} ≤ ‖u − (u)_{B_r}‖_{L̲²(B_r)}` and `K ≥ 1`.
 - (3.26)–(3.27): `QSH.equation_3_27` (`Ch03/Sec03/HomogeneousParts.lean`), for `p ∈ Ā_k`, every center
   `y` and `r > 0`, with the Taylor parts `(π_{m,y} - π_{m-1,y}) p (x) = (1/m!) ∇^m p(y) (x - y)^{⊗m}`
   written with `iteratedFDeriv`, and `C(k, d)` (the book's `C_k` comes from (3.7) and depends on `Λ`;
@@ -2970,6 +3047,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   integral); Lemmas 9.15 and A.4 (`osBound_integral`, `osBound_integral_of_lt_one`) with `S(T)`; `M` enlarged so that
   `C(t/s)^{1/2} ≤ 1/4`. FILL (not written in the book): the integrability of `(P − Q)(t, ·, y)` and of its first
   moments, and the joint measurability in `(a, z)` of `P`, `Q` and `K` needed by Lemma A.4.
+- Lemmas 9.15, 9.17 and 9.19 take the measurability of `(a, x) ↦ φ_{e_k}(a, x)` for every `k` as a filled hypothesis
+  (batch b11 Parts 4 and 5, approved by lc-coord 2026-12-09): it is used by Lemma A.4 in the proofs of 9.17 and 9.19 and
+  for the measurability in `a` of the conclusions (integrands containing `φ_{e_k}(z)` through `K`). A plain hypothesis:
+  `Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`.
+
+## Section 9.2: the estimate (9.70) from Lemma 9.14 (`Ch09/Sec02/Estimates966970Of.lean`)
+
+- `QSH.estimate_9_70_of_lemma_9_14 : lemma_9_14_statement → estimate_9_70_statement` (AKM.txt 23257-23266): printed step
+  proved; inputs open. The printed step: the product rule on `Q(t, x, y) = P̄(t, x − y) − m(t, y)·∇P̄(t, x − y)`, the bound
+  (9.63) `|m| + t|∂ₜm| ≤ Ct^{1/2}`, and the Gaussian bounds of the derivatives of `P̄`.
+- FILL: the derivative bounds on `P̄` (not written in the book) are the direct computation on the Gaussian, with the constant
+  depending only on `(α, d, Λ)`, including the third spatial derivatives of `P̄` that `∇²Q` contains. Route audit ra-c42 PASS.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
@@ -2998,7 +3087,23 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `t → 0` against continuous functions of compact support (`HasInitialDirac`); (E.3); (E.4). The book's definite
   article is the library statement `parabolicGreenFunction_unique_statement` (not a numbered result).
 - `propositionE3_statement`: `U` a bounded Lipschitz domain, as in (8.2), which defines `H¹_par(I × U)` for bounded
-  `U`; `C(U, d, Λ)` is chosen before the interval `I`.
+  `U`; `C(U, d, Λ)` is chosen before the interval `I`. Erratum E3-r (approved by lc-coord, 2026-12-09): `r` ranges over
+  `(0, diam U ∧ |I|^{1/2}]` (Euclidean diameter, `|I| = t₁ − t₀`), since the printed "every r > 0" fails for large `r`
+  (`u = ψ = x₁`, `a = Id`). The ball case used by Lemma E.8 is `propositionE3_balls_statement`
+  (`AppE/PropositionE3Balls.lean`, a named hypothesis): `C(d, Λ)` for every ball `B_R(y)`, `ψ` smooth and vanishing near
+  the lateral boundary, the Hölder seminorm of `ψ` scaled by `R^β`, and `r ≤ 2R ∧ |I|^{1/2}`.
+- `QSH.E3Balls.propositionE3_balls_of_propositionE3 : propositionE3_statement d Λ → propositionE3_balls_statement d Λ`
+  (library; Proposition E.3 has no printed proof): printed step proved; inputs open. For `d ⩾ 1` the parabolic scaling
+  `(t, x) ↦ (R²t, y + Rx)` from `B₁` (`balls_of_E3_pos`); for `d = 0` directly (`balls_zero`).
+- `QSH.greenBounds_of_propositionE1` (`AppE/GreenBoundsOfE1.lean`, library): printed step proved; inputs open. From
+  `propositionE1_statement`, every parabolic Green function `G` of the field satisfies (E.7) and (E.8): `G = P` at every
+  `t > 0` by `parabolicGreenFunction_unique`, and the spatial gradients agree almost everywhere on every bounded cylinder
+  `B_R × [ε, T]` by the uniqueness of weak gradients (`ae_eq_grad_of_isHalfSpaceParabolicSolution`). (E.9) is not
+  transferred (it needs the joint measurability of `DxG`).
+- `QSH.CauchyDirichlet.lintegral_sq_le_initial` (`AppE/CauchyDirichletEnergy.lean`, library, for the existence input of
+  Lemma E.8, Step 1, AKM.txt 30656-30667): the `L²` energy bound `∫_{B_R} u(·, t)² ≤ ∫_{B_R} u(·, 0)²` for a solution on
+  `(0, T) × B_R` whose slices lie in `H¹₀(B_R)` for almost every time, from `lintegral_F_le_initial` (convex profiles `F`)
+  with the quadratic profiles `F_M(s) = 2M(√(M² + s²) − M)`.
 - `lemmaE5_statement`, `lemmaE7_statement`: the carriers `(-εr², 0]` and `[0, ∞)` include the end time, so that
   `u(0, ·)` is the weakly continuous representative.
 - `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
@@ -3457,7 +3562,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   the Sec 8.3 cutoff/heat-kernel representation (`caloricUnitCommutatorIntegral`). Ruling: coord-check-q25b-form (lc-chk3).
 - **E3, print slip ((8.16)).** The right side should be `‖f‖_{H¹_par(I × U)}`, not `‖∇f‖_{L²(I × U)}`: for `f = t - t₀`, `∇f = 0` while
   `∇u ≢ 0`. The proofs of Lemmas 8.4 and 8.6 use the corrected form. No statement changes.
-- **E4 ((8.17)).** The global Meyers exponent depends on `U`: the deterministic forms carry `δ ≤ δ₀(U, d, Λ)`, and in (8.13) `β`
+- **E4 ((8.17)).** The global Meyers exponent depends on `U` (erratum E-1.62-delta0, ruling lc-coord 10 Dec 03:54Z: (1.62) cites
+  Theorem C.7, which gives `δ₀(U, d, Λ)`): the deterministic forms carry `δ ≤ δ₀(U, d, Λ)`, and in (8.13) `β`
   depends on `U`, as in `theorem_2_18`. The book cites (8.17) ([7, Prop. B.2]); it is used only for the constant-coefficient solution
   `u` (Lemmas 8.4 and 8.6, 19303-19309 and 19446-19453).
 - **`U ⊆ □₀`** instead of the print's `U ⊆ B_{1/2}` (stronger, with the same proof; as Theorem 2.18).
@@ -3531,6 +3637,91 @@ Statements approved by the coordinator after an independent review. Book lines a
   `Q_r`, and the conclusion (8.29) holds for `r ∈ [X, R]`, with normalized norms and averages
   over `Q_r`. The proof is that of Lemma 3.4 (`lemma_3_4_aux` mirrored as `lemma_8_9_aux`),
   with the generic iteration lemmas of `Ch03/Sec02/Lemma34.lean` reused.
+
+## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
+
+Statements approved by the coordinator after an independent review (with three conditions: the almost sure `BddAbove` in
+Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines are those of the text extraction of AKM
+(19820-20606).
+
+- **Form.** As in Sections 6.3, 7.1 and 8.2, the main statements are deterministic. The parabolic Green function is the
+  predicate `IsParabolicGreenFunction a P DxP DyP` of Appendix E (`AppE/Statements.lean`), with the regularity used in the
+  proofs (`IsParabolicGreenRegular`: gradients at every time, the mixed derivative `DDP`). The bounds of Proposition E.1
+  are explicit hypotheses with an exponent `α₁` and a constant `K`: (8.47)/(E.7) `NashAronsonUpperBound`, (E.8)
+  `GreenGradientEnergyBound`, and for Theorem 8.16 Nash's Hölder estimate `NashHolderOscillation`. The random scale
+  `X_σ(x)` of Remark 8.14 is replaced by a scale `X ≥ 1` above which (8.24) of Theorem 8.7 holds at every centre
+  (`ParabolicLipschitzEstimateAbove`), or (3.17) of Theorem 3.3 for Theorem 8.16 (`LipschitzEstimateAbove`). The printed
+  random (8.54) is `theorem_8_15_random_statement`. The construction of `X_σ` in Remark 8.14 is `remark_8_14_statement`
+  (`latticeSupScale`). The layer-cake step (8.61)-(8.62) of Lemma 8.19, used again in Sections 8.6 and 9.1, is
+  `heatKernel_layerCake_statement`.
+- **Norms.** The normalized norm `‖f‖_{L̲²(U)}` is `setMeanLpNorm` (in `[0, ∞]`), always stated together with `MemLp`. The
+  pointwise norms are `euclideanNorm` and the Frobenius norm `matFrobeniusNorm`.
+- **The elliptic Green function** is `ellipticGreenOf P` of Section 9.2 (`Ch09/Sec02/Statements.lean`), the formulas
+  (8.49)-(8.50). Compared with the approved draft, the statement changed only by this substitution: the draft's predicate
+  on `G` is replaced by the definition.
+- **Erratum 8.5-a ((8.56)).** The print reads `‖∇_y G(·, y)‖_{L̲²(B_r(y))}`. The statement is (8.55) with `x` and `y`
+  exchanged, `‖∇_x G(·, x)‖_{L̲²(B_r(y))} ≤ C|y − x|^{1−d}`, which is what "by symmetry" proves. It is not rewritten as
+  `∇_y G(x, ·)`, because `G` of (8.50) is not symmetric in `d = 2`. In (8.57) the print's `B_r(y) × B_{r'}(y)` is read
+  as `B_r(x) × B_{r'}(y)`.
+- **Theorem 8.15, joint measurability.** `DxP` is jointly measurable in `(x', y', τ)` and `DDP t` in `(x', y')` for every `t`
+  (`Measurable`, not a.e.: (8.53) is at a single time). The printed proof of (8.53) uses Tonelli on products (AKM 20150-20168);
+  `IsParabolicGreenRegular` fixes both only section-wise, and a modification on a product-non-measurable set with null sections
+  keeps every hypothesis. A completion of the formalized object, not an erratum; the Green function of Proposition E.1 has Borel
+  versions (E.1 bridge). Ruling lc-coord 10 Dec 03:32Z, checked by lc-chk.
+- **Theorem 8.16, `H¹_loc` away from the pole.** The printed "solution" is (0.38), `A(U) ⊂ H¹_loc(U)` (AKM 1304). The
+  weak gradient and weak divergence of the library are `L¹_loc` notions, so the statement adds the `H¹_loc` half:
+  `∇_x G(·, y)` is in `L²` of every ball `B_R(x)` with `R < |x − y|`, and `∇_y ∂_{x_i} G(x, ·)` in `L²` of every ball
+  `B_R(y')` with `R < |y' − x|` (for almost every `x`). No erratum. The Green function of Proposition E.1 satisfies it
+  through the identification `∇G = ∫ ∇_x P dt` (AKM 20070). Ruling lc-coord 9 Dec 22:56Z, checked by lc-chk.
+- **Erratum 8.16-r ((8.57)).** The printed range lets `r = r' = ½|x − y|`; the balls then touch at `(x + y)/2` and, for
+  `a = I`, `|∇_x∇_y G(x', y')| ≈ |x' − y'|^{-d}` makes the double integral diverge (each dyadic scale near the contact point
+  adds a fixed amount; for `r + r' → |x − y|` the norm grows like a logarithm). The statement uses radii up to `¼|x − y|`,
+  with `max(X(x), X(y)) < ¼|x − y|`; the printed proof pattern (AKM 20134-20181) is unchanged. (8.55)/(8.56) keep `½`.
+  Ruling lc-coord 10 Dec 01:35Z, checked by lc-chk2.
+- **Theorem 8.16, joint measurability.** `DG` and `DDG` are jointly a.e.-strongly measurable (product measure); the
+  section-wise clauses do not give measurability on products. The M10 bridge supplies both for the Green function of
+  Proposition E.1. Rulings lc-coord 10 Dec 01:30Z, 01:35Z, checked by lc-chk.
+
+## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
+
+Statements approved by the coordinator after an independent review (8 Dec 23:23Z).
+
+- **Form.** The four lemmas are deterministic. The minimal scale `X_σ(y)` enters only through the bounds that hold
+  above it, which are hypotheses:
+  - (3.94) `CorrectorOscillationAbove`;
+  - (3.85) and Proposition 6.2 `CorrectorL2Above`, `FluxCorrectorL2Above`;
+  - (8.52) `GreenGradientDecayAbove`.
+  
+  The exponent `θ` stands for the book's `β(d − σ)`. Theorem 8.20 (with (8.76)) and Corollary 8.21 are in their printed
+  random form. The two properties of the Green function that the section uses are explicit hypotheses:
+  - the semigroup property `HasGreenSemigroupProperty`;
+  - the Nash–Aronson bound (8.47) `IsNashAronsonBounded`.
+- **Definitions.**
+  - `homogenizedHeatKernel` (8.45) is imported from `Ch09/Sec01/Statements.lean`.
+  - `G` is `ellipticGreenOf (Pg a)` (`Ch09/Sec02/Statements.lean`).
+  - `Ḡ(x − y)` is `homogenizedEllipticGreen ā (x − y)`, which is `ellipticGreenOf` for `P̄` at the pole `0`.
+  - Their existence is stated: `HasEllipticGreenOf` and `HasHomogenizedEllipticGreen`.
+  - Defined here: the two-scale expansions (8.68) and (8.73) and their gradients; `Q` of (8.77), `v` of (8.79), `w` of
+    (8.85); `F` and `f` of Lemma 8.24.
+- **One `Y`.** `corollary_8_21_statement` states the conclusions of Theorem 8.20 and of Corollary 8.21 under the one random
+  scale `Y` of Theorem 8.20 (the pattern of Remark 8.8).
+- **Erratum E3 ((8.74) in `d = 2`).** With `G` of (8.50), `G − Ḡ` is, in `x`, a constant `c(y)` that is not small. For
+  `a ≡ Id` it is `∫_0^∞ (Φ(t+1, 0) − Φ(t+1, y)) dt > 0`. In `d = 2`, (8.74) is stated for `G(x, y) − c(y) − Ḡ(x − y)` with
+  `∃ c`; for `d ≥ 3`, `c = 0` as printed. This erratum has the same source as 8.5-a.
+- **The constants.** The printed list is "δ(d, Λ)". The printed proof chooses `δ` after `σ`, so the statement chooses
+  `δ'` after `σ` (a correction of the dependence list).
+- **Existence.** Every integral, average and `L²` norm with a default value comes with its existence:
+  - `HasHeatAverage` for the heat averages of the correctors;
+  - `Integrable` for the Duhamel integrands of `Q` and `v`;
+  - `MemLp` with every `L̲²` bound.
+- **Lemma 8.22, (E.8).** (E.8) of Proposition E.1 for every `α' ∈ (0, Λ⁻¹)` is an explicit hypothesis
+  (`GreenGradientEnergyBound`, constant `CE α'`), as in `lemma_8_19_statement`; the printed proof uses it through (8.65) and
+  erratum 8.5-e. A completion of the encoded hypotheses of the printed `P` (Proposition E.1), not an erratum (ruling
+  lc-coord 9 Dec 23:47Z, checked by lc-chk).
+- **Theorem 8.20, the exposure of `Y_σ`.** `∃ θ > 0` (chosen with `C₀`, before the law), `Y_σ ≥ 1` and `Y_σ^{1/(1+θ)}`
+  1-Lipschitz for the Euclidean norm, from the printed definition `Y_σ := X_{(σ+d)/2}^{1+θ}` (AKM 21125) and Remark 8.14.
+  A fill of the exposure used by Lemma 9.9 Step 2, not an erratum (rulings lc-coord 10 Dec 00:42Z-00:47Z, checked by
+  lc-chk).
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
@@ -4340,6 +4531,14 @@ side is $O(L^{-2})$.
   `Y ≤ O_{2+ε}(D)`. `β, C, ε, D` depend on `(d, Λ)` only; the prefactor `A` of (i)₁ depends on `s`, as in `theorem_3_8_i_one`.
 - As in the earlier forms, `X_s` is chosen after the corrector package `S : HomogenizationData P` (the correctors are those of
   `S.linearize`, `φ_e = Σᵢ eᵢ φ_{eᵢ}`); the (i)₁ and (3.13) clauses do not involve `S`, and corrector gradients are a.s. unique.
+
+- **Remark 3.19, (3.94)** (`remark_3_19`, module `Ch03/Sec04/Remark319.lean`): for `d ≥ 2`, `Λ > 1`, there are
+  `β(d, Λ) > 0`, `C(d, Λ)` such that for every `s ∈ (0, d)` one scale `X_s ≥ 1`, `X_s ≤ O_s(C_s)`, carries both the `L²`
+  bound of (3.85) and `‖φ_e − (φ_e)_{B_r}‖_{L^∞(B_r)} ≤ C r^{1−β(d−s)}` for `|e| = 1`, `r ≥ X_s`, almost surely
+  (essential supremum; Euclidean balls). `β, C` are chosen before `s`, which is stronger than the printed `β(s, d, Λ)`.
+  Route: the printed one: (3.95) by the De Giorgi–Nash estimate (3.2) (`exists_ball_holder`) for `w = ℓ_e + φ_e − (φ_e)_{B_{4r}}`,
+  the triangle inequality and (3.85), then the interpolation (3.96) of Exercise 3.20, proved pointwise (a stated fill).
+  Status: proved (statement approved qa-294, 2026-12-09T22:12Z; route audit qa-313 PASS).
 
 ## Section 3.4: Lemma 3.22 (`Ch03/Sec04/Lemma322.lean`)
 

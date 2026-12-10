@@ -242,29 +242,6 @@ theorem exists_harmonicPoly_ae_of_growth (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (k : �
       Matrix.mul_nonsing_inv M (isUnit_iff_ne_zero.2 hdet), Matrix.one_mulVec] at hx
     exact hx
 
-theorem abs_eval_mvPolynomial_le {P : MvPolynomial (Fin d) ℝ} {k : ℕ} (hP : P.totalDegree ≤ k) {r : ℝ}
-    (hr : 1 ≤ r) {x : Vec d} (hx : euclideanNorm x ≤ r) :
-    |MvPolynomial.eval x P| ≤ (∑ s ∈ P.support, |P.coeff s|) * r ^ k := by
-  have hxi : ∀ i, |x i| ≤ r := fun i => by
-    have h : x i ^ 2 ≤ euclideanSq x := by
-      rw [euclideanSq, dot, sq]
-      exact Finset.single_le_sum (f := fun j => x j * x j) (fun j _ => mul_self_nonneg _)
-        (Finset.mem_univ i)
-    exact (Real.abs_le_sqrt h).trans hx
-  conv_lhs => rw [P.as_sum, map_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun s hs => ?_
-  rw [MvPolynomial.eval_monomial, abs_mul]
-  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-  rw [Finsupp.prod, Finset.abs_prod]
-  calc ∏ i ∈ s.support, |x i ^ s i| ≤ ∏ i ∈ s.support, r ^ s i :=
-        by
-          gcongr with i hi
-          rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hxi i) _
-    _ = r ^ (s.sum fun _ e => e) := by rw [Finset.prod_pow_eq_pow_sum]; rfl
-    _ ≤ r ^ k := pow_le_pow_right₀ hr ((MvPolynomial.le_totalDegree hs).trans hP)
-
 /-- The `A`-harmonic polynomials of degree at most `k` belong to (3.23). -/
 theorem harmonicPolys_subset_growthHarmonicSpace (A : Mat d) (k : ℕ) :
     harmonicPolys A k ⊆ growthHarmonicSpace A k := by
