@@ -174,7 +174,7 @@ theorem exists_lintegral_ball_sqrt_greenGradient_le (hE1 : propositionE1_stateme
     ENNReal.measurable_ofReal.comp (continuous_euclideanSq.measurable.comp
       (hmP.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))))
   have h := lintegral_ball_sqrt_le_of_small hf ht0 x y hK₁ hT fun z _ => hball z
-  refine h.trans (mul_le_mul_left' (ENNReal.ofReal_le_ofReal ?_) _)
+  refine h.trans (mul_le_mul_right (ENNReal.ofReal_le_ofReal ?_) _)
   have hA : 0 ≤ (0 : ℝ) ^ 2 + euclideanSq (x - y) := by
     have := euclideanSq_nonneg' (x - y); positivity
   have hmono := gaussian_factor_mono (K₁ := (9 / 8 : ℝ) ^ d * K₁ * Real.exp (2 / K₁)) (K := K)
@@ -236,6 +236,22 @@ theorem measurable_preLocalizedGreen_prod (hΛ : 1 ≤ Λ)
         ((((hsc k).measurable.comp measurable_snd).smul (hDk _)).add
           ((hGk _).smul ((hgc k).measurable.comp measurable_snd)))
 
+/-- `y' ↦ ∇_yP̃_ρ(t, x, y')` is measurable (the second part of
+`measurable_preLocalizedGreen_prod` at a fixed `x`). -/
+theorem measurable_preLocalizedGreenGrad_right (hΛ : 1 ≤ Λ)
+    {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+    {DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+    (hG : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      G p.1 p.2.1 p.2.2.1 p.2.2.2))
+    (hD : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
+      DyG p.1 p.2.1 p.2.2.1 p.2.2.2)) {ρ : ℝ} (hρ : 0 < ρ) (a : CoefficientField d Λ) (t : ℝ)
+    (x : Vec d) : Measurable fun y' => preLocalizedGreenGrad hΛ G DyG ρ a t x y' := by
+  have e : (fun y' => preLocalizedGreenGrad hΛ G DyG ρ a t x y') =
+      (fun p : Vec d × Vec d => preLocalizedGreenGrad hΛ G DyG ρ a t p.1 p.2) ∘ Prod.mk x := by
+    funext y'
+    simp only [Function.comp_apply]
+  rw [e]
+  exact (measurable_preLocalizedGreen_prod hΛ hG hD hρ a t).2.comp measurable_prodMk_left
 /-- `(y, x') ↦ P(t, x', y)` is integrable on `K × ℝ^d` (from (E.7)). -/
 theorem integrableOn_green_of_green (hE1 : propositionE1_statement d Λ)
     (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -351,7 +367,7 @@ theorem two_mul_add_two_mul_le_l93 (V : ℝ≥0∞) {u v : ℝ} (hu : 0 ≤ u) (
         ring
     _ = V * ENNReal.ofReal (2 * u ^ 2 + 2 * v ^ 2) := by
         rw [ENNReal.ofReal_add (by positivity) (by positivity)]
-    _ ≤ _ := mul_le_mul_left' (ENNReal.ofReal_le_ofReal (by nlinarith [mul_nonneg hu hv])) V
+    _ ≤ _ := mul_le_mul_right (ENNReal.ofReal_le_ofReal (by nlinarith [mul_nonneg hu hv])) V
 
 /-- **(9.14) for `P_ρ = P̃_ρ / N`** (AKM.txt 21880-21975), in `L²(B_√t(y))`: from (9.19) at `x`
 (`a₁`) and at every `x'` (`b(x')`), the slice bound of `∇_yP` (`aₛ`), `|N − 1| ⩽ η ⩽ 1/2`,
@@ -394,7 +410,7 @@ theorem lintegral_greenGrad_sub_localizedGreenGrad_le (hΛ : 1 ≤ Λ)
       volume B * ENNReal.ofReal ((2 * (aₛ + a₁)) ^ 2) := by
     have h := lintegral_euclideanSq_sub_le (B := B) hmD (fun y' => DyG a t x y' - g y')
     simp only [sub_sub_cancel] at h
-    exact h.trans ((add_le_add (mul_le_mul_left' hs 2) (mul_le_mul_left' h919x 2)).trans
+    exact h.trans ((add_le_add (mul_le_mul_right hs 2) (mul_le_mul_right h919x 2)).trans
       (two_mul_add_two_mul_le_l93 _ haₛ ha₁))
   -- `∫_B |∇N|² ⩽ |B| D²` (Minkowski)
   have hD : ∫⁻ y' in B, ENNReal.ofReal (euclideanSq (normalizerGrad hΛ G DyG ρ a t y')) ≤
@@ -402,7 +418,7 @@ theorem lintegral_greenGrad_sub_localizedGreenGrad_le (hΛ : 1 ≤ Λ)
     have hcongr : ∫⁻ y' in B, ENNReal.ofReal (euclideanSq (normalizerGrad hΛ G DyG ρ a t y')) =
         ∫⁻ y' in B, ENNReal.ofReal (euclideanSq (fun i =>
           ∫ x', (preLocalizedGreenGrad hΛ G DyG ρ a t x' y' - DyG a t x' y') i)) :=
-      lintegral_congr_ae (hae.mono fun y' hy' => by rw [hy'])
+      lintegral_congr_ae (hae.mono fun y' hy' => by dsimp only; rw [hy'])
     rw [hcongr]
     refine (lintegral_euclideanSq_integral_le (F := fun x' y' =>
       preLocalizedGreenGrad hΛ G DyG ρ a t x' y' - DyG a t x' y') hF hbm hb h919).trans_eq ?_
@@ -416,8 +432,8 @@ theorem lintegral_greenGrad_sub_localizedGreenGrad_le (hΛ : 1 ≤ Λ)
     hA hD
   have hfin := lintegral_euclideanSq_sub_le (B := B) (hmD.sub hmg)
     (fun y' => localizedGreenGrad hΛ G DyG ρ a t x y' - g y')
-  simp only [sub_sub_sub_cancel_right] at hfin
-  refine hfin.trans ((add_le_add (mul_le_mul_left' h919x 2) (mul_le_mul_left' hq 2)).trans ?_)
+  simp only [Pi.sub_apply, sub_sub_sub_cancel_right] at hfin
+  refine hfin.trans ((add_le_add (mul_le_mul_right h919x 2) (mul_le_mul_right hq 2)).trans ?_)
   exact two_mul_add_two_mul_le_l93 _ ha₁ (by positivity)
 
 /-! ## Gaussian bookkeeping -/
@@ -503,8 +519,13 @@ theorem exp_le_of_mem_ball_sqrt_l93 {M t : ℝ} (hM : 0 < M) (ht : 0 < t) (x y :
   rw [← Real.exp_add]
   refine Real.exp_le_exp.2 ?_
   have hMt : 0 < M * t := mul_pos hM ht
-  rw [div_add_div _ _ hM.ne' (by positivity), div_le_div_iff₀ hMt (by positivity)]
-  nlinarith [euclideanSq_nonneg' (x - y'), mul_pos hM ht]
+  have e : 1 / M + -euclideanSq (x - y) / (2 * M * t) - -euclideanSq (x - y') / (M * t) =
+      (2 * t - euclideanSq (x - y) + 2 * euclideanSq (x - y')) / (2 * M * t) := by
+    field_simp
+    ring
+  have hnum : 0 ≤ (2 * t - euclideanSq (x - y) + 2 * euclideanSq (x - y')) / (2 * M * t) :=
+    div_nonneg (by linarith) (by positivity)
+  linarith
 
 /-- **(9.12)-(9.14) for the printed division, `t ⩽ c₀ρ²`** (AKM.txt 21838-21975): from (9.15)
 (hypothesis, constant `C₁`), (E.7), (9.9) and (9.19): the normalizer is in `[1/2, 3/2]`,
@@ -670,7 +691,7 @@ theorem exists_localizedGreen_estimates (hE1 : propositionE1_statement d Λ) (h�
       hmD.comp (measurable_const.prodMk (measurable_const.prodMk (measurable_const.prodMk
         measurable_id)))
     have hmg : Measurable fun y' => preLocalizedGreenGrad hΛ G DyG ρ a t x y' :=
-      hmP.2.comp (measurable_const.prodMk measurable_id)
+      measurable_preLocalizedGreenGrad_right hΛ hmG hmD hρ a t x
     have hF : Measurable fun q : Vec d × Vec d =>
         preLocalizedGreenGrad hΛ G DyG ρ a t q.1 q.2 - DyG a t q.1 q.2 :=
       hmP.2.sub (hmD.comp (measurable_const.prodMk (measurable_const.prodMk
@@ -701,8 +722,8 @@ theorem exists_localizedGreen_estimates (hE1 : propositionE1_statement d Λ) (h�
     have hlhs0 : 0 ≤ 2 * (a₁ + 2 * (2 * η * (2 * (aₛ + a₁)) + 4 * pB * ∫ x', bf x')) := by
       have h1 := mul_nonneg hη0 (add_nonneg haₛ0 ha₁0)
       have h2 := mul_nonneg hpB0 hbint0
-      nlinarith
-    refine hmain.trans (mul_le_mul_left' (ENNReal.ofReal_le_ofReal
+      linarith
+    refine hmain.trans (mul_le_mul_right (ENNReal.ofReal_le_ofReal
       (pow_le_pow_left₀ hlhs0 ?_ 2)) _)
     -- the real inequality
     have hint_b : ∫ x', bf x' = K₉ * T' * (Real.pi * K₉) ^ ((d : ℝ) / 2) * t ^ ((d : ℝ) / 2) *
@@ -759,7 +780,8 @@ theorem gaussian_rescale_l93 {K L C T X ρ r t : ℝ} (hK : 0 < K) (hL : 1 ≤ L
     rw [neg_div, neg_div, neg_le_neg_iff, div_le_div_iff₀ (by positivity) (by positivity)]
     have h1 : 0 ≤ X * (L - 1) * (K * t) :=
       mul_nonneg (mul_nonneg hX (by linarith)) (by positivity)
-    nlinarith
+    have h2 : ρ ^ 2 * L * (K * t) = r ^ 2 * (K * t) := by rw [hρ]
+    nlinarith [h1, h2]
   calc K * T * Real.exp (-(ρ ^ 2 + X) / (K * t))
       ≤ K * T * Real.exp (-(r ^ 2 + X) / (L * K * t)) :=
         mul_le_mul_of_nonneg_left e (by positivity)
@@ -792,8 +814,8 @@ theorem lintegral_rpow_two_eq_l93 (U : Set (Vec d)) (F : Vec d → Vec d) :
     ∫⁻ y in U, ENNReal.ofReal (euclideanNorm (F y)) ^ (2 : ℝ) =
       ∫⁻ y in U, ENNReal.ofReal (euclideanSq (F y)) :=
   lintegral_congr fun y => by
-    rw [ENNReal.ofReal_rpow_of_nonneg (Real.sqrt_nonneg _) (by norm_num), Real.rpow_two,
-      euclideanNorm, Real.sq_sqrt (euclideanSq_nonneg' _)]
+    rw [euclideanNorm, ENNReal.ofReal_rpow_of_nonneg (Real.sqrt_nonneg _) (by norm_num),
+      Real.rpow_two, Real.sq_sqrt (euclideanSq_nonneg' _)]
 
 /-- **Lemma 9.3 (Localization of `P`)**, AKM.txt 21688-21975, from Proposition E.1 and the estimate
 (9.15) of Step 1 (`greenLocalization_statement`).
@@ -981,7 +1003,7 @@ theorem lemma_9_3_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d 
         (by positivity) ?_
       refine (le_of_eq (lintegral_rpow_two_eq_l93 _ (fun y' =>
         DyG a t x y' - localizedGreenGrad hΛ G DyG ρ a t x y'))).trans ?_
-      exact (h14 x y).trans (mul_le_mul_left' (ENNReal.ofReal_le_ofReal
+      exact (h14 x y).trans (mul_le_mul_right (ENNReal.ofReal_le_ofReal
         (pow_le_pow_left₀ (by positivity) hres 2)) _)
     · simp only [htc, ↓reduceIte]
       have h := hbump r t c Kₛ hr hc hKₛ (not_le.1 htc) ht.2 x y (DyG a t x)
