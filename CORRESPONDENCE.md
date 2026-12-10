@@ -4462,6 +4462,26 @@ side is $O(L^{-2})$.
     (`le_of_ae_le_of_continuous`); the statement of Theorem 8.20 assumes continuous correctors almost surely.
   - `QSH.theorem_8_20_pointwise_of_scale`: (8.70), `|H − P| + |P − P̄| ⩽ C t^{−κ/(2(d + 2))} gaussianDecay α t (x − y)`, by
     `|H − P| ⩽ |H − P̄| + |P − P̄|` (AKM 21262-21265); the exponent `δ(d − σ)` of the statement is `κ/(2(d + 2))`.
+  - The three modules take (E.8) (`GreenGradientEnergyBound`, constant `CE α'`) as a hypothesis, as
+    `lemma_8_22_statement` does (ruling lc-coord 9 Dec 23:47Z).
+- **(8.70) above `Y_σ`, one realization** (`Ch08/Sec06/Theorem820Instantiation.lean`,
+  `QSH.theorem820PointwiseAbove_of_scale`): the input `Theorem820PointwiseAbove` of `theorem_8_20_of_inputs`
+  from `theorem_8_20_pointwise_of_scale`, with `X = latticeSupScale (Yl a)` (Remark 8.14) as the scale of
+  (3.94), (3.85), (6.8) at every `y` and of (8.52) (`Xf = X`). `√t ⩾ X^p` gives `X² ⩽ t^{1/p} ⩽ t^{1−κ}` for
+  `p(1 − κ) ⩾ 1` (erratum 8.20-s, fix (a); `exists_theorem820Power`: `p = 1/(1 − κ)` for
+  `κ ⩽ (d − σ)/(2d)`), and the rate `t^{−κ/(2(d + 2))} ⩽ t^{−δ(d−σ)}` for `δ(d − σ) ⩽ κ/(2(d + 2))`. Filled gap: the heat
+  average at every `t > 0`, below the scale from `Φ(t, ·) ⩽ (t/s)^{−d/2} Φ(s, ·)` for `t ⩽ s`
+  (`hasHeatAverage_of_le`).
+- **Theorem 8.20 from Lemmas 8.22, 8.25 and named inputs** (same module, `QSH.theorem820Inputs_of_lemmas`,
+  `QSH.theorem_8_20_of_lemmas_and_inputs`): `Theorem820Inputs`, hence `theorem_8_20_statement` by
+  `theorem_8_20_of_inputs`. Constants: `δ = β/(4(d + 2)²)` before `σ` (the print's "after shrinking δ", AKM 21225),
+  `θ = β(d − σ)`, `κ = θ/(2(d + 2)) ⩽ (d − σ)/(2d)`, `p = 1/(1 − κ)`. Named inputs, as hypotheses:
+  `Theorem820ScaleInputs` (the lattice family of the minimal scales, AKM 19935-19960, with (3.94), (3.85), (6.8) at
+  every centre, (8.52) and (E.8) almost surely, `Theorem820ScaleAt`) and `Theorem820GradientInput` ((8.71), Step 3,
+  plan row G10). (3.94) at every centre, (8.52) (Theorem 8.15 needs `IsParabolicGreenRegular`, not a hypothesis of
+  Theorem 8.20) and (E.8) do not follow from the hypotheses of `theorem_8_20_statement` in the library. Almost surely:
+  the lattice supremum is finite (Remark 8.14) and the correctors are continuous (a hypothesis of the statement).
+
 ## Section 3.3: (3.42) and (3.76) for every k (`Ch03/Sec03/Theorem38DimensionInduction.lean`)
 
 - (3.42) and (3.76) (`equation_3_42`, `equation_3_76`, module `Ch03/Sec03/Theorem38DimensionInduction.lean`): the book's
