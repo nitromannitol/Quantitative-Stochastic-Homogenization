@@ -1,5 +1,8 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.HatNegativeSobolev
-import QuantitativeStochasticHomogenization.Ch01.Sec03.MinimizerOscillation
+import QuantitativeStochasticHomogenization.Ch01.Sec03.MinimizerOscillationCore
+import QuantitativeStochasticHomogenization.Ch01.Sec02.TestPoincare
+import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
+import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
 
 /-!
 # The Poincaré inequality for `H¹` functions on cubes

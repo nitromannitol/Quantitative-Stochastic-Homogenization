@@ -29,14 +29,20 @@ Section 4.1. For a mask `Ψ ≥ 0` with `∫ Ψ = 1` such that `∇A₁` is a `d
 * the derivatives (4.20)–(4.21) (`IsJ1Maximizer.hasFDerivAt_left`,
   `IsJ1Maximizer.hasFDerivAt_right`).
 
-The book obtains the maximizer from `∇A₁` being a `d`-dimensional subspace of `L²(Ψ)` (Theorem 3.8).
-Here, almost surely, `A₁` is the set of corrected affine functions `ℓ_c + φ_c` (the first-order
-Liouville theorem `firstOrderLiouville`, `J1Structure`), and the objective of (4.8) at the slope
-`c` is `b·c - ½ c·Mc` with the Gram matrix `M_{ij} = ∫ Ψ Wᵢ·a Wⱼ` and the load
-`bᵢ = ∫ Ψ (-p·a Wᵢ + q·Wᵢ)`, `Wᵢ = eᵢ + ∇φ_{eᵢ}` (`J1Objective_eq_quadratic`). That `∇A₁` is
-`d`-dimensional in `L²(Ψ)` is the invertibility of `M`; the maximizers are the elements of `A₁` of
-slope `M⁻¹ b` (`J1Slope`), and every property is an identity for the quadratic `b·c - ½ c·Mc`,
-whose maximum is `½ b·M⁻¹ b` (`J1_eq_half_dot_slope`).
+The maximizer exists because `∇A₁` is a `d`-dimensional subspace of `L²(Ψ)` (Theorem 3.8, the
+remark after Definition 4.2). Almost surely `A₁` is the set of corrected affine functions
+`ℓ_c + φ_c` (the first-order Liouville theorem `firstOrderLiouville`, `J1Structure`), and that
+`∇A₁` is `d`-dimensional in `L²(Ψ)` is the invertibility of the Gram matrix
+`M_{ij} = ∫ Ψ Wᵢ·a Wⱼ`, `Wᵢ = eᵢ + ∇φ_{eᵢ}`; the maximizers are the elements of `A₁` of slope
+`M⁻¹ b`, `bᵢ = ∫ Ψ (-p·a Wᵢ + q·Wᵢ)` (`J1Slope`, `exists_isJ1Maximizer`).
+
+The proof of Lemma 4.4 follows the printed proof: (4.13) by testing (4.8) with `w = v + t u`,
+dividing by `t` and sending `t → 0` (`isJ1Maximizer_iff_firstVariation`); (4.19) from (4.13) and
+the same display with `t = 1` (`IsJ1Maximizer.secondVariation`), which also gives the
+characterization by (4.13) and the uniqueness; the linearity of `(p, q) ↦ ∇v` and (4.14) from
+(4.13); (4.22) by Young's inequality (`J1_le`) and hence (4.15); (4.23) and (4.16) from (4.13)
+and (4.14); (4.20)–(4.21) from (4.16) and (4.22); (4.17)–(4.18) from (4.23), linearity, (4.9)
+and (4.22).
 
 In the left inequality of (4.15) the book has `‖∇v‖²_{L²(Ψ)} ≤ J₁(Ψ, p, q)`; it holds with the
 factor `½`, `½ ‖∇v‖²_{L²(Ψ)} ≤ J₁(Ψ, p, q)`, which follows from (4.14) and `a ≥ 1` (for `a = 1`
@@ -473,15 +479,123 @@ theorem IsJ1Maximizer.grad_ae_eq {p q : Vec d} {v : HarmonicA1 a}
   subst h
   exact hc
 
-/-- **Uniqueness of the maximizer**: two maximizers have the same gradient. -/
-theorem IsJ1Maximizer.grad_ae_eq_of_isJ1Maximizer {p q : Vec d} {v v' : HarmonicA1 a}
-    (hv : IsJ1Maximizer a Ψ p q v) (hv' : IsJ1Maximizer a Ψ p q v') (hS : J1Structure S a)
-    (hΨ : J1Mask S a Ψ) : v.grad =ᵐ[volume] v'.grad := by
-  filter_upwards [hv.grad_ae_eq hS hΨ, hv'.grad_ae_eq hS hΨ] with x h1 h2
-  rw [h1, h2]
+/-! ### The variation `v + t u` (proof of Lemma 4.4) -/
 
-/-- **First variation (4.13)**: `v ∈ A₁` maximizes `J₁(Ψ, p, q)` if and only if
-`∫ Ψ ∇w·a∇v = ∫ Ψ (-p·a∇w + q·∇w)` for every `w ∈ A₁`; both integrands are integrable. -/
+/-- `A₁` is a vector space: for `v, u ∈ A₁` and `s, t ∈ ℝ` some `w ∈ A₁` has `∇w = s∇v + t∇u`
+(the elements of `A₁` are the corrected affine functions). -/
+private theorem J1Structure.exists_grad_comb (hS : J1Structure S a) (v u : HarmonicA1 a)
+    (s t : ℝ) : ∃ w : HarmonicA1 a,
+      ∀ᵐ x ∂(volume : Measure (Vec d)), w.grad x = s • v.grad x + t • u.grad x := by
+  obtain ⟨cv, hv⟩ := hS.liouville v
+  obtain ⟨cu, hu⟩ := hS.liouville u
+  obtain ⟨w, hw⟩ := hS.exists_affine (s • cv + t • cu)
+  refine ⟨w, ?_⟩
+  filter_upwards [hv, hu] with x h1 h2
+  rw [hw, correctedAffineGrad_add, correctedAffineGrad_smul, correctedAffineGrad_smul, h1, h2]
+
+/-- `∇A₁ ⊆ L²(Ψ)`: `Ψ ∇u·a∇w` is integrable for `u, w ∈ A₁`. -/
+private theorem J1Structure.integrable_dot (hS : J1Structure S a) (hΨ : J1Mask S a Ψ)
+    (u w : HarmonicA1 a) :
+    Integrable (fun x => Ψ x * dot (u.grad x) ((a x).mulVec (w.grad x))) := by
+  obtain ⟨cu, hu⟩ := hS.liouville u
+  obtain ⟨cw, hw⟩ := hS.liouville w
+  exact (hΨ.integral_grad_dot_eq hu hw).1
+
+private theorem J1Structure.integrable_load (hS : J1Structure S a) (hΨ : J1Mask S a Ψ)
+    (p q : Vec d) (u : HarmonicA1 a) :
+    Integrable (fun x => Ψ x * (-dot p ((a x).mulVec (u.grad x)) + dot q (u.grad x))) := by
+  obtain ⟨cu, hu⟩ := hS.liouville u
+  exact (hΨ.integral_load_grad_eq p q hu).1
+
+private theorem J1Structure.integrable_j1Integrand (hS : J1Structure S a) (hΨ : J1Mask S a Ψ)
+    (p q : Vec d) (w : HarmonicA1 a) :
+    Integrable (fun x => Ψ x * (-(1 / 2 : ℝ) * dot (w.grad x) ((a x).mulVec (w.grad x)) -
+      dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x))) := by
+  have e : (fun x => Ψ x * (-(1 / 2 : ℝ) * dot (w.grad x) ((a x).mulVec (w.grad x)) -
+      dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x))) = fun x =>
+      -(1 / 2 : ℝ) * (Ψ x * dot (w.grad x) ((a x).mulVec (w.grad x))) +
+        Ψ x * (-dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x)) := funext fun x => by ring
+  rw [e]
+  exact ((hS.integrable_dot hΨ w w).const_mul _).add (hS.integrable_load hΨ p q w)
+
+/-- The objective of (4.8) at `g + t h`, pointwise. -/
+private theorem j1Integrand_add_smul {A : Mat d} (hA : A.transpose = A) (ψ : ℝ) (p q g h : Vec d)
+    (t : ℝ) :
+    ψ * (-(1 / 2 : ℝ) * dot (g + t • h) (A.mulVec (g + t • h)) - dot p (A.mulVec (g + t • h)) +
+      dot q (g + t • h)) =
+      ψ * (-(1 / 2 : ℝ) * dot g (A.mulVec g) - dot p (A.mulVec g) + dot q g) +
+        t * (ψ * (-dot p (A.mulVec h) + dot q h)) - t * (ψ * dot h (A.mulVec g)) -
+          t ^ 2 / 2 * (ψ * dot h (A.mulVec h)) := by
+  have hs := dot_mulVec_comm_of_symm hA g h
+  simp only [dot_eq_dotProduct, Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add,
+    add_dotProduct, dotProduct_smul, smul_dotProduct, smul_eq_mul] at hs ⊢
+  linear_combination (-(1 / 2 : ℝ) * ψ * t) * hs
+
+/-- The objective of (4.8) at `w = v + t u`:
+`∫ Ψ (-½∇w·a∇w - p·a∇w + q·∇w) = ∫ Ψ (-½∇v·a∇v - p·a∇v + q·∇v)
+  + t ∫ Ψ (-a∇v - a p + q)·∇u - (t²/2) ∫ Ψ ∇u·a∇u`. -/
+private theorem J1Structure.j1Functional_variation (hS : J1Structure S a) (hΨ : J1Mask S a Ψ)
+    (p q : Vec d) {v u w : HarmonicA1 a} {t : ℝ}
+    (hw : ∀ᵐ x ∂(volume : Measure (Vec d)), w.grad x = v.grad x + t • u.grad x) :
+    j1Functional a Ψ p q w.grad = j1Functional a Ψ p q v.grad +
+      t * ((∫ x, Ψ x * (-dot p ((a x).mulVec (u.grad x)) + dot q (u.grad x))) -
+        ∫ x, Ψ x * dot (u.grad x) ((a x).mulVec (v.grad x))) -
+      t ^ 2 / 2 * ∫ x, Ψ x * dot (u.grad x) ((a x).mulVec (u.grad x)) := by
+  have iV := hS.integrable_j1Integrand hΨ p q v
+  have iA := (hS.integrable_load hΨ p q u).const_mul t
+  have iB := (hS.integrable_dot hΨ u v).const_mul t
+  have iQ := (hS.integrable_dot hΨ u u).const_mul (t ^ 2 / 2)
+  unfold j1Functional
+  have hpt : (fun x => Ψ x * (-(1 / 2 : ℝ) * dot (w.grad x) ((a x).mulVec (w.grad x)) -
+      dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x))) =ᵐ[volume] fun x =>
+      Ψ x * (-(1 / 2 : ℝ) * dot (v.grad x) ((a x).mulVec (v.grad x)) -
+        dot p ((a x).mulVec (v.grad x)) + dot q (v.grad x)) +
+      t * (Ψ x * (-dot p ((a x).mulVec (u.grad x)) + dot q (u.grad x))) -
+      t * (Ψ x * dot (u.grad x) ((a x).mulVec (v.grad x))) -
+      t ^ 2 / 2 * (Ψ x * dot (u.grad x) ((a x).mulVec (u.grad x))) := by
+    filter_upwards [hw] with x hx
+    rw [hx]
+    exact j1Integrand_add_smul (a.symmetric x) (Ψ x) p q _ _ t
+  rw [integral_congr_ae hpt, integral_sub, integral_sub, integral_add, integral_const_mul,
+    integral_const_mul, integral_const_mul]
+  · ring
+  all_goals first | exact iV | exact iA | exact iB | exact iQ | exact iV.add iA |
+    exact (iV.add iA).sub iB
+
+/-- Every competitor of (4.8) is at most `J₁(Ψ, p, q)`. -/
+private theorem J1Mask.j1Functional_le_J1 (hΨ : J1Mask S a Ψ) (p q : Vec d) (w : HarmonicA1 a) :
+    j1Functional a Ψ p q w.grad ≤ J1 a Ψ p q := by
+  rw [J1_eq_sSup_j1Functional]
+  refine le_csSup ⟨Λ * euclideanSq p + euclideanSq q, ?_⟩ ⟨w, rfl⟩
+  rintro e ⟨w', rfl⟩
+  exact j1Functional_le a hΨ.nonneg hΨ.integrable hΨ.integral_eq_one.le p q w'.grad
+
+private theorem J1Mask.integral_dot_self_nonneg (hΨ : J1Mask S a Ψ) (u : HarmonicA1 a) :
+    0 ≤ ∫ x, Ψ x * dot (u.grad x) ((a x).mulVec (u.grad x)) :=
+  integral_nonneg fun x =>
+    mul_nonneg (hΨ.nonneg x) ((BaseExponent.euclideanSq_nonneg _).trans (a.elliptic x _).1)
+
+/-- `∇A₁` is a `d`-dimensional subspace of `L²(Ψ)`: `c·Mc = 0` forces `c = 0`. -/
+private theorem J1Mask.eq_zero_of_dot_mulVec_eq_zero (hΨ : J1Mask S a Ψ) {c : Vec d}
+    (h : dot c ((J1Gram S a Ψ).mulVec c) = 0) : c = 0 := by
+  have hdet : IsUnit (J1Gram S a Ψ).det := (Matrix.isUnit_iff_isUnit_det _).mp hΨ.gram_isUnit
+  have hz : (J1Gram S a Ψ).mulVec c = 0 := by
+    funext i
+    have hcs := sq_dot_mulVec_le (J1Gram_transpose S a Ψ)
+      (J1Gram_nonneg S a _ hΨ.nonneg hΨ.integrable_gram) c (unitVector i)
+    rw [h, mul_zero] at hcs
+    have : dot (unitVector i) ((J1Gram S a Ψ).mulVec c) = 0 := by
+      nlinarith [sq_nonneg (dot (unitVector i) ((J1Gram S a Ψ).mulVec c))]
+    simpa [dot, unitVector, Pi.single_apply] using this
+  rw [← Matrix.one_mulVec c, ← Matrix.nonsing_inv_mul _ hdet, ← Matrix.mulVec_mulVec, hz,
+    Matrix.mulVec_zero]
+
+/-- **First variation (4.13)**, as printed: `v ∈ A₁` maximizes `J₁(Ψ, p, q)` if and only if
+`∫ Ψ ∇w·a∇v = ∫ Ψ (-p·a∇w + q·∇w)` for every `w ∈ A₁`; both integrands are integrable. For a
+maximizer `v` and `u ∈ A₁`, testing (4.8) with `w = v + t u` gives
+`0 ≤ J₁ - ∫ Ψ (-½∇w·a∇w - p·a∇w + q·∇w) = -t ∫ Ψ (-a∇v - a p + q)·∇u + (t²/2) ∫ Ψ ∇u·a∇u`;
+dividing by `t` and sending `t → 0` gives (4.13). Conversely, under (4.13) the same display with
+`t = 1` and `u = w - v` gives `∫ Ψ (-½∇w·a∇w - p·a∇w + q·∇w) ≤ ∫ Ψ (-½∇v·a∇v - p·a∇v + q·∇v)`. -/
 theorem J1Structure.isJ1Maximizer_iff_firstVariation (hS : J1Structure S a) (hΨ : J1Mask S a Ψ)
     (p q : Vec d) (v : HarmonicA1 a) :
     (∀ w : HarmonicA1 a, Integrable (fun x => Ψ x * dot (w.grad x) ((a x).mulVec (v.grad x))) ∧
@@ -489,61 +603,145 @@ theorem J1Structure.isJ1Maximizer_iff_firstVariation (hS : J1Structure S a) (hΨ
     (IsJ1Maximizer a Ψ p q v ↔ ∀ w : HarmonicA1 a,
       ∫ x, Ψ x * dot (w.grad x) ((a x).mulVec (v.grad x)) =
         ∫ x, Ψ x * (-dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x))) := by
-  have hdet : IsUnit (J1Gram S a Ψ).det := (Matrix.isUnit_iff_isUnit_det _).mp hΨ.gram_isUnit
-  obtain ⟨cv, hcv⟩ := hS.liouville v
-  refine ⟨fun w => ?_, ?_⟩
-  · obtain ⟨cw, hcw⟩ := hS.liouville w
-    exact ⟨(hΨ.integral_grad_dot_eq hcw hcv).1, (hΨ.integral_load_grad_eq p q hcw).1⟩
-  have key : ∀ (w : HarmonicA1 a) (cw : Vec d),
-      (∀ᵐ x ∂(volume : Measure (Vec d)), w.grad x = correctedAffineGrad S a cw x) →
-      ((∫ x, Ψ x * dot (w.grad x) ((a x).mulVec (v.grad x)) =
-        ∫ x, Ψ x * (-dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x))) ↔
-        dot cw ((J1Gram S a Ψ).mulVec cv) = dot (J1Load S a Ψ p q) cw) := by
-    intro w cw hcw
-    rw [(hΨ.integral_grad_dot_eq hcw hcv).2, (hΨ.integral_load_grad_eq p q hcw).2]
-  rw [hS.isJ1Maximizer_iff hΨ hcv]
-  constructor
-  · rintro rfl w
-    obtain ⟨cw, hcw⟩ := hS.liouville w
-    rw [key w cw hcw, hΨ.mulVec_J1Slope, dot_eq_dotProduct, dot_eq_dotProduct, dotProduct_comm]
+  refine ⟨fun w => ⟨hS.integrable_dot hΨ w v, hS.integrable_load hΨ p q w⟩, ⟨fun hv u => ?_, ?_⟩⟩
+  · set A := ∫ x, Ψ x * (-dot p ((a x).mulVec (u.grad x)) + dot q (u.grad x)) with hA
+    set B := ∫ x, Ψ x * dot (u.grad x) ((a x).mulVec (v.grad x)) with hB
+    set Q := ∫ x, Ψ x * dot (u.grad x) ((a x).mulVec (u.grad x)) with hQ
+    -- test `J₁(Ψ, p, q)` with `w = v + t u`
+    have key : ∀ t : ℝ, t * (A - B) ≤ t * (t / 2 * Q) := by
+      intro t
+      obtain ⟨w, hw⟩ := hS.exists_grad_comb v u 1 t
+      have hw' : ∀ᵐ x ∂(volume : Measure (Vec d)), w.grad x = v.grad x + t • u.grad x := by
+        filter_upwards [hw] with x hx
+        rw [hx, one_smul]
+      have h1 := hS.j1Functional_variation hΨ p q hw'
+      have h2 := hΨ.j1Functional_le_J1 p q w
+      unfold IsJ1Maximizer at hv
+      rw [h1, hv] at h2
+      linarith
+    -- divide by `t` and send `t → 0`
+    have hlim : Tendsto (fun t : ℝ => t / 2 * Q) (𝓝 0) (𝓝 0) := by
+      have hc : Continuous fun t : ℝ => t / 2 * Q := by fun_prop
+      simpa using hc.tendsto 0
+    have hle : A - B ≤ 0 := ge_of_tendsto (hlim.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0)))
+      (eventually_nhdsWithin_of_forall fun t (ht : t ∈ Set.Ioi 0) =>
+        le_of_mul_le_mul_left (key t) ht)
+    have hge : 0 ≤ A - B := le_of_tendsto (hlim.mono_left (nhdsWithin_le_nhds (s := Set.Iio 0)))
+      (eventually_nhdsWithin_of_forall fun t (ht : t ∈ Set.Iio 0) => by
+        have h := key t
+        have ht' : t < 0 := ht
+        nlinarith)
+    linarith
   · intro h
-    have hM : (J1Gram S a Ψ).mulVec cv = J1Load S a Ψ p q := by
-      funext i
-      obtain ⟨w, hw⟩ := hS.exists_affine (unitVector i)
-      have h1 := (key w _ (Eventually.of_forall fun x => by rw [hw])).mp (h w)
-      have e1 : ∀ y : Vec d, dot (unitVector i) y = y i := fun y => by
-        unfold dot unitVector
-        simp [Pi.single_apply]
-      have e2 : ∀ y : Vec d, dot y (unitVector i) = y i := fun y => by
-        unfold dot unitVector
-        simp [Pi.single_apply]
-      rwa [e1, e2] at h1
-    rw [J1Slope, ← hM, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
+    unfold IsJ1Maximizer
+    refine le_antisymm (hΨ.j1Functional_le_J1 p q v) ?_
+    rw [J1_eq_sSup_j1Functional]
+    refine csSup_le ⟨_, v, rfl⟩ ?_
+    rintro e ⟨w, rfl⟩
+    -- the display with `t = 1` and `u = w - v`
+    obtain ⟨u, hu⟩ := hS.exists_grad_comb w v 1 (-1)
+    have hw : ∀ᵐ x ∂(volume : Measure (Vec d)), w.grad x = v.grad x + (1 : ℝ) • u.grad x := by
+      filter_upwards [hu] with x hx
+      rw [hx, one_smul, one_smul, neg_one_smul]
+      abel
+    rw [hS.j1Functional_variation hΨ p q hw, h u]
+    have := hΨ.integral_dot_self_nonneg u
+    linarith
 
-/-- **(4.14)**: `J₁(Ψ, p, q) = ½ ∫ Ψ ∇v·a∇v` at a maximizer. -/
+/-- **Second variation (4.19)**: for every `w ∈ A₁`,
+`½ ∫ Ψ (∇w - ∇v)·a(∇w - ∇v) = J₁(Ψ, p, q) - ∫ Ψ (-½ ∇w·a∇w - p·a∇w + q·∇w)`; as printed, from
+(4.13) and the display of the first variation with `t = 1`. -/
+theorem IsJ1Maximizer.secondVariation {p q : Vec d} {v : HarmonicA1 a}
+    (hv : IsJ1Maximizer a Ψ p q v) (hS : J1Structure S a) (hΨ : J1Mask S a Ψ)
+    (w : HarmonicA1 a) :
+    Integrable (fun x => Ψ x * dot (w.grad x - v.grad x) ((a x).mulVec (w.grad x - v.grad x))) ∧
+    Integrable (fun x => Ψ x * (-(1 / 2 : ℝ) * dot (w.grad x) ((a x).mulVec (w.grad x)) -
+      dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x))) ∧
+    (1 / 2 : ℝ) * ∫ x, Ψ x * dot (w.grad x - v.grad x) ((a x).mulVec (w.grad x - v.grad x)) =
+      J1 a Ψ p q - j1Functional a Ψ p q w.grad := by
+  have h13 := (hS.isJ1Maximizer_iff_firstVariation hΨ p q v).2.mp hv
+  obtain ⟨u, hu⟩ := hS.exists_grad_comb w v 1 (-1)
+  have hu' : ∀ᵐ x ∂(volume : Measure (Vec d)), u.grad x = w.grad x - v.grad x := by
+    filter_upwards [hu] with x hx
+    rw [hx, one_smul, neg_one_smul, sub_eq_add_neg]
+  have hw : ∀ᵐ x ∂(volume : Measure (Vec d)), w.grad x = v.grad x + (1 : ℝ) • u.grad x := by
+    filter_upwards [hu'] with x hx
+    rw [hx, one_smul]
+    abel
+  have hQ : (fun x => Ψ x * dot (w.grad x - v.grad x) ((a x).mulVec (w.grad x - v.grad x)))
+      =ᵐ[volume]
+      fun x => Ψ x * dot (u.grad x) ((a x).mulVec (u.grad x)) := by
+    filter_upwards [hu'] with x hx
+    rw [hx]
+  refine ⟨(hS.integrable_dot hΨ u u).congr hQ.symm, hS.integrable_j1Integrand hΨ p q w, ?_⟩
+  rw [integral_congr_ae hQ, hS.j1Functional_variation hΨ p q hw, h13 u]
+  unfold IsJ1Maximizer at hv
+  rw [hv]
+  ring
+
+/-- **Uniqueness of the maximizer**: two maximizers have the same gradient. By (4.19) with
+`w = v'`, `∇v' - ∇v` vanishes in `L²(Ψ)`, and `∇A₁` is a `d`-dimensional subspace of `L²(Ψ)`. -/
+theorem IsJ1Maximizer.grad_ae_eq_of_isJ1Maximizer {p q : Vec d} {v v' : HarmonicA1 a}
+    (hv : IsJ1Maximizer a Ψ p q v) (hv' : IsJ1Maximizer a Ψ p q v') (hS : J1Structure S a)
+    (hΨ : J1Mask S a Ψ) : v.grad =ᵐ[volume] v'.grad := by
+  have h2 := (hv.secondVariation hS hΨ v').2.2
+  unfold IsJ1Maximizer at hv'
+  rw [hv', sub_self] at h2
+  obtain ⟨u, hu⟩ := hS.exists_grad_comb v' v 1 (-1)
+  have hu' : ∀ᵐ x ∂(volume : Measure (Vec d)), u.grad x = v'.grad x - v.grad x := by
+    filter_upwards [hu] with x hx
+    rw [hx, one_smul, neg_one_smul, sub_eq_add_neg]
+  obtain ⟨c, hc⟩ := hS.liouville u
+  have hQ : ∫ x, Ψ x * dot (u.grad x) ((a x).mulVec (u.grad x)) = 0 := by
+    have e : (fun x => Ψ x * dot (u.grad x) ((a x).mulVec (u.grad x))) =ᵐ[volume]
+        fun x => Ψ x * dot (v'.grad x - v.grad x) ((a x).mulVec (v'.grad x - v.grad x)) := by
+      filter_upwards [hu'] with x hx
+      rw [hx]
+    rw [integral_congr_ae e]
+    linarith
+  rw [(hΨ.integral_grad_dot_eq hc hc).2] at hQ
+  have hc0 := hΨ.eq_zero_of_dot_mulVec_eq_zero hQ
+  subst hc0
+  filter_upwards [hu', hc] with x h1 h2
+  have h0 : correctedAffineGrad S a 0 x = 0 := by
+    simpa using correctedAffineGrad_smul S a 0 0 x
+  rw [h2, h0] at h1
+  exact (sub_eq_zero.mp h1.symm).symm
+
+/-- **(4.14)**: `J₁(Ψ, p, q) = ½ ∫ Ψ ∇v·a∇v` at a maximizer, from (4.13) with `w = v`. -/
 theorem IsJ1Maximizer.J1_eq_integral {p q : Vec d} {v : HarmonicA1 a}
     (hv : IsJ1Maximizer a Ψ p q v) (hS : J1Structure S a) (hΨ : J1Mask S a Ψ) :
     Integrable (fun x => Ψ x * dot (v.grad x) ((a x).mulVec (v.grad x))) ∧
     J1 a Ψ p q = (1 / 2 : ℝ) * ∫ x, Ψ x * dot (v.grad x) ((a x).mulVec (v.grad x)) := by
-  have hg := hv.grad_ae_eq hS hΨ
-  obtain ⟨hi, he⟩ := hΨ.integral_grad_dot_eq hg hg
-  refine ⟨hi, ?_⟩
-  rw [he, hΨ.mulVec_J1Slope, hS.J1_eq_half_dot_slope hΨ, dot_eq_dotProduct, dot_eq_dotProduct,
-    dotProduct_comm]
+  have h13 := (hS.isJ1Maximizer_iff_firstVariation hΨ p q v).2.mp hv v
+  have i1 := hS.integrable_dot hΨ v v
+  have i2 := hS.integrable_load hΨ p q v
+  refine ⟨i1, ?_⟩
+  unfold IsJ1Maximizer j1Functional at hv
+  rw [← hv]
+  have e : (fun x => Ψ x * (-(1 / 2 : ℝ) * dot (v.grad x) ((a x).mulVec (v.grad x)) -
+      dot p ((a x).mulVec (v.grad x)) + dot q (v.grad x))) = fun x =>
+      -(1 / 2 : ℝ) * (Ψ x * dot (v.grad x) ((a x).mulVec (v.grad x))) +
+        Ψ x * (-dot p ((a x).mulVec (v.grad x)) + dot q (v.grad x)) := funext fun x => by ring
+  rw [e, integral_add (i1.const_mul _) i2, integral_const_mul, ← h13]
+  ring
 
-/-- **(4.15)**: `½ ‖∇v‖²_{L²(Ψ)} ≤ J₁(Ψ, p, q) ≤ Λ |p|² + |q|²` at a maximizer. -/
+/-- **(4.15)**: `½ ‖∇v‖²_{L²(Ψ)} ≤ J₁(Ψ, p, q) ≤ Λ |p|² + |q|²` at a maximizer: the left side from
+(4.14) and `a ≥ 1`, the right side from Young's inequality (4.22).
+
+ROUTE DEVIATION (erratum E-4.15-half): AKM 8499-8503 prints ‖∇v‖² ≤ J1; (4.14) with a ≥ Id
+gives ½‖∇v‖² ≤ J1 (a = Id: J1 = ½|q−p|²). -/
 theorem IsJ1Maximizer.bounds {p q : Vec d} {v : HarmonicA1 a} (hv : IsJ1Maximizer a Ψ p q v)
     (hS : J1Structure S a) (hΨ : J1Mask S a Ψ) :
     Integrable (fun x => Ψ x * euclideanSq (v.grad x)) ∧
     (1 / 2 : ℝ) * ∫ x, Ψ x * euclideanSq (v.grad x) ≤ J1 a Ψ p q ∧
     J1 a Ψ p q ≤ Λ * euclideanSq p + euclideanSq q := by
   obtain ⟨hi, hJ⟩ := hv.J1_eq_integral hS hΨ
-  have hg := hv.grad_ae_eq hS hΨ
+  obtain ⟨c, hg⟩ := hS.liouville v
   have hc : Continuous fun u : Vec d => euclideanSq u := by unfold euclideanSq dot; fun_prop
   have hm : AEStronglyMeasurable (fun x => Ψ x * euclideanSq (v.grad x)) volume := by
     refine (hΨ.integrable.aestronglyMeasurable.mul
-      (hc.measurable.comp
-        (measurable_correctedAffineGrad S a (J1Slope S a Ψ p q))).aestronglyMeasurable).congr ?_
+      (hc.measurable.comp (measurable_correctedAffineGrad S a c)).aestronglyMeasurable).congr ?_
     filter_upwards [hg] with x hx
     simp only [Pi.mul_apply, Function.comp_apply, hx]
   have hle : ∀ x, Ψ x * euclideanSq (v.grad x) ≤
@@ -560,89 +758,127 @@ theorem IsJ1Maximizer.bounds {p q : Vec d} {v : HarmonicA1 a} (hv : IsJ1Maximize
   have := integral_mono hi2 hi hle
   linarith
 
-/-- **Linearity of `∇v` in `(p, q)`**:
-`∇v(·, Ψ, p + p', q + q') = ∇v(·, Ψ, p, q) + ∇v(·, Ψ, p', q')`. -/
+/-- **Linearity of `∇v` in `(p, q)`**, from (4.13):
+`∇v(·, Ψ, p + p', q + q') = ∇v(·, Ψ, p, q) + ∇v(·, Ψ, p', q')`. The sum of the right side
+satisfies (4.13) for `(p + p', q + q')`. -/
 theorem IsJ1Maximizer.grad_add {p q p' q' : Vec d} {v₁ v₂ v₃ : HarmonicA1 a}
     (hv₁ : IsJ1Maximizer a Ψ p q v₁) (hv₂ : IsJ1Maximizer a Ψ p' q' v₂)
     (hv₃ : IsJ1Maximizer a Ψ (p + p') (q + q') v₃) (hS : J1Structure S a) (hΨ : J1Mask S a Ψ) :
     ∀ᵐ x ∂(volume : Measure (Vec d)), v₃.grad x = v₁.grad x + v₂.grad x := by
-  filter_upwards [hv₁.grad_ae_eq hS hΨ, hv₂.grad_ae_eq hS hΨ, hv₃.grad_ae_eq hS hΨ]
-    with x h1 h2 h3
-  rw [h1, h2, h3, ← correctedAffineGrad_add]
-  congr 1
-  simpa using hΨ.J1Slope_add_smul 1 1 p q p' q'
+  have h1 := (hS.isJ1Maximizer_iff_firstVariation hΨ p q v₁).2.mp hv₁
+  have h2 := (hS.isJ1Maximizer_iff_firstVariation hΨ p' q' v₂).2.mp hv₂
+  obtain ⟨u, hu⟩ := hS.exists_grad_comb v₁ v₂ 1 1
+  have hu' : ∀ᵐ x ∂(volume : Measure (Vec d)), u.grad x = v₁.grad x + v₂.grad x := by
+    filter_upwards [hu] with x hx
+    rw [hx, one_smul, one_smul]
+  have hmax : IsJ1Maximizer a Ψ (p + p') (q + q') u := by
+    refine (hS.isJ1Maximizer_iff_firstVariation hΨ (p + p') (q + q') u).2.mpr fun w => ?_
+    have eL : (fun x => Ψ x * dot (w.grad x) ((a x).mulVec (u.grad x))) =ᵐ[volume] fun x =>
+        Ψ x * dot (w.grad x) ((a x).mulVec (v₁.grad x)) +
+          Ψ x * dot (w.grad x) ((a x).mulVec (v₂.grad x)) := by
+      filter_upwards [hu'] with x hx
+      rw [hx, Matrix.mulVec_add, dot_eq_dotProduct, dot_eq_dotProduct, dot_eq_dotProduct,
+        dotProduct_add, mul_add]
+    have eR : (fun x => Ψ x * (-dot (p + p') ((a x).mulVec (w.grad x)) +
+        dot (q + q') (w.grad x))) = fun x =>
+        Ψ x * (-dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x)) +
+          Ψ x * (-dot p' ((a x).mulVec (w.grad x)) + dot q' (w.grad x)) := by
+      funext x
+      simp only [dot_eq_dotProduct, add_dotProduct]
+      ring
+    rw [integral_congr_ae eL, eR, integral_add (hS.integrable_dot hΨ w v₁)
+      (hS.integrable_dot hΨ w v₂), integral_add (hS.integrable_load hΨ p q w)
+      (hS.integrable_load hΨ p' q' w), h1 w, h2 w]
+  filter_upwards [hv₃.grad_ae_eq_of_isJ1Maximizer hmax hS hΨ, hu'] with x h3 hx
+  rw [h3, hx]
 
-/-- **Linearity of `∇v` in `(p, q)`**: `∇v(·, Ψ, t p, t q) = t ∇v(·, Ψ, p, q)`. -/
+/-- **Linearity of `∇v` in `(p, q)`**, from (4.13): `∇v(·, Ψ, t p, t q) = t ∇v(·, Ψ, p, q)`. -/
 theorem IsJ1Maximizer.grad_smul {p q : Vec d} {t : ℝ} {v v' : HarmonicA1 a}
     (hv : IsJ1Maximizer a Ψ p q v) (hv' : IsJ1Maximizer a Ψ (t • p) (t • q) v')
     (hS : J1Structure S a) (hΨ : J1Mask S a Ψ) :
     ∀ᵐ x ∂(volume : Measure (Vec d)), v'.grad x = t • v.grad x := by
-  filter_upwards [hv.grad_ae_eq hS hΨ, hv'.grad_ae_eq hS hΨ] with x h1 h2
-  rw [h1, h2, ← correctedAffineGrad_smul]
-  congr 1
-  simpa using hΨ.J1Slope_add_smul t 0 p q 0 0
+  have h1 := (hS.isJ1Maximizer_iff_firstVariation hΨ p q v).2.mp hv
+  obtain ⟨u, hu⟩ := hS.exists_grad_comb v v t 0
+  have hu' : ∀ᵐ x ∂(volume : Measure (Vec d)), u.grad x = t • v.grad x := by
+    filter_upwards [hu] with x hx
+    rw [hx, zero_smul, add_zero]
+  have hmax : IsJ1Maximizer a Ψ (t • p) (t • q) u := by
+    refine (hS.isJ1Maximizer_iff_firstVariation hΨ (t • p) (t • q) u).2.mpr fun w => ?_
+    have eL : (fun x => Ψ x * dot (w.grad x) ((a x).mulVec (u.grad x))) =ᵐ[volume] fun x =>
+        t * (Ψ x * dot (w.grad x) ((a x).mulVec (v.grad x))) := by
+      filter_upwards [hu'] with x hx
+      rw [hx, Matrix.mulVec_smul, dot_eq_dotProduct, dot_eq_dotProduct, dotProduct_smul,
+        smul_eq_mul]
+      ring
+    have eR : (fun x => Ψ x * (-dot (t • p) ((a x).mulVec (w.grad x)) +
+        dot (t • q) (w.grad x))) = fun x =>
+        t * (Ψ x * (-dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x))) := by
+      funext x
+      simp only [dot_eq_dotProduct, smul_dotProduct, smul_eq_mul]
+      ring
+    rw [integral_congr_ae eL, eR, integral_const_mul, integral_const_mul, h1 w]
+  filter_upwards [hv'.grad_ae_eq_of_isJ1Maximizer hmax hS hΨ, hu'] with x h3 hx
+  rw [h3, hx]
 
-/-- **`J₁` is quadratic**: `J₁(Ψ, t p, t q) = t² J₁(Ψ, p, q)`. -/
+/-- **`J₁` is quadratic**: `J₁(Ψ, t p, t q) = t² J₁(Ψ, p, q)`, from (4.14) and the linearity of
+`∇v`. -/
 theorem J1Structure.J1_smul_smul (hS : J1Structure S a) (hΨ : J1Mask S a Ψ) (t : ℝ)
     (p q : Vec d) : J1 a Ψ (t • p) (t • q) = t ^ 2 * J1 a Ψ p q := by
-  have hs : J1Slope S a Ψ (t • p) (t • q) = t • J1Slope S a Ψ p q := by
-    simpa using hΨ.J1Slope_add_smul t 0 p q 0 0
-  rw [hS.J1_eq_half_dot_slope hΨ, hS.J1_eq_half_dot_slope hΨ, hs, hΨ.J1Load_smul]
-  simp only [dot_eq_dotProduct, smul_dotProduct, dotProduct_smul, smul_eq_mul]
+  obtain ⟨v, hv, -⟩ := hS.exists_isJ1Maximizer hΨ p q
+  obtain ⟨v', hv', -⟩ := hS.exists_isJ1Maximizer hΨ (t • p) (t • q)
+  have hg := hv.grad_smul hv' hS hΨ
+  have e : (fun x => Ψ x * dot (v'.grad x) ((a x).mulVec (v'.grad x))) =ᵐ[volume] fun x =>
+      t ^ 2 * (Ψ x * dot (v.grad x) ((a x).mulVec (v.grad x))) := by
+    filter_upwards [hg] with x hx
+    rw [hx, Matrix.mulVec_smul, dot_eq_dotProduct, dot_eq_dotProduct, dotProduct_smul,
+      smul_dotProduct, smul_eq_mul, smul_eq_mul]
+    ring
+  rw [(hv'.J1_eq_integral hS hΨ).2, (hv.J1_eq_integral hS hΨ).2, integral_congr_ae e,
+    integral_const_mul]
   ring
 
-/-- **Polarization (4.16)**:
-`J₁(Ψ, p + p', q + q') = J₁(Ψ, p, q) + J₁(Ψ, p', q') + ∫ Ψ (-a p' + q')·∇v(·, Ψ, p, q)`. -/
+/-- `Ψ (-a p' + q')·∇w = Ψ (-p'·a∇w + q'·∇w)`. -/
+private theorem cross_eq_load (p' q' g : Vec d) (A : Mat d) (hA : A.transpose = A) (ψ : ℝ) :
+    ψ * dot (-A.mulVec p' + q') g = ψ * (-dot p' (A.mulVec g) + dot q' g) := by
+  have hs := dot_mulVec_comm_of_symm hA p' g
+  simp only [dot_eq_dotProduct] at hs ⊢
+  rw [add_dotProduct, neg_dotProduct, dotProduct_comm (A.mulVec p'), ← hs]
+
+/-- **Polarization (4.16)**, as printed through (4.23):
+`J₁(Ψ, p + p', q + q') = J₁(Ψ, p, q) + J₁(Ψ, p', q') + ∫ Ψ (-a p' + q')·∇v(·, Ψ, p, q)`. By (4.14)
+at `(p + p', q + q')` and the linearity of `∇v`, the left side is
+`½ ∫ Ψ ∇v·a∇v + ½ ∫ Ψ ∇v'·a∇v' + ∫ Ψ ∇v·a∇v'`, and (4.13) for `v' = v(·, Ψ, p', q')` tested with
+`w = v` turns the last term into `∫ Ψ (-a p' + q')·∇v`. -/
 theorem IsJ1Maximizer.J1_add_add {p q : Vec d} {v : HarmonicA1 a} (hv : IsJ1Maximizer a Ψ p q v)
     (hS : J1Structure S a) (hΨ : J1Mask S a Ψ) (p' q' : Vec d) :
     Integrable (fun x => Ψ x * dot (-(a x).mulVec p' + q') (v.grad x)) ∧
     J1 a Ψ (p + p') (q + q') = J1 a Ψ p q + J1 a Ψ p' q' +
       ∫ x, Ψ x * dot (-(a x).mulVec p' + q') (v.grad x) := by
-  have hg := hv.grad_ae_eq hS hΨ
-  obtain ⟨hi, he⟩ := hΨ.integral_load_grad_eq p' q' hg
   have hpt : (fun x => Ψ x * dot (-(a x).mulVec p' + q') (v.grad x)) =
-      fun x => Ψ x * (-dot p' ((a x).mulVec (v.grad x)) + dot q' (v.grad x)) := by
-    funext x
-    have hs := dot_mulVec_comm_of_symm (a.symmetric x) p' (v.grad x)
-    simp only [dot_eq_dotProduct] at hs ⊢
-    rw [add_dotProduct, neg_dotProduct, dotProduct_comm ((a x).mulVec p'), ← hs]
+      fun x => Ψ x * (-dot p' ((a x).mulVec (v.grad x)) + dot q' (v.grad x)) :=
+    funext fun x => cross_eq_load p' q' (v.grad x) (a x) (a.symmetric x) (Ψ x)
   rw [hpt]
-  refine ⟨hi, ?_⟩
-  have hadd : J1Slope S a Ψ (p + p') (q + q') = J1Slope S a Ψ p q + J1Slope S a Ψ p' q' := by
-    simpa using hΨ.J1Slope_add_smul 1 1 p q p' q'
-  have hsym : dot (J1Load S a Ψ p q) (J1Slope S a Ψ p' q') =
-      dot (J1Load S a Ψ p' q') (J1Slope S a Ψ p q) := by
-    unfold J1Slope
-    exact dot_mulVec_comm_of_symm (J1Gram_inv_transpose S a Ψ) _ _
-  rw [he, hS.J1_eq_half_dot_slope hΨ, hS.J1_eq_half_dot_slope hΨ p q,
-    hS.J1_eq_half_dot_slope hΨ p' q', hΨ.J1Load_add, hadd]
-  simp only [dot_eq_dotProduct, add_dotProduct, dotProduct_add] at hsym ⊢
-  linarith
-
-/-- **Second variation (4.19)**: for every `w ∈ A₁`,
-`½ ∫ Ψ (∇w - ∇v)·a(∇w - ∇v) = J₁(Ψ, p, q) - ∫ Ψ (-½ ∇w·a∇w - p·a∇w + q·∇w)`. -/
-theorem IsJ1Maximizer.secondVariation {p q : Vec d} {v : HarmonicA1 a}
-    (hv : IsJ1Maximizer a Ψ p q v) (hS : J1Structure S a) (hΨ : J1Mask S a Ψ)
-    (w : HarmonicA1 a) :
-    Integrable (fun x => Ψ x * dot (w.grad x - v.grad x) ((a x).mulVec (w.grad x - v.grad x))) ∧
-    Integrable (fun x => Ψ x * (-(1 / 2 : ℝ) * dot (w.grad x) ((a x).mulVec (w.grad x)) -
-      dot p ((a x).mulVec (w.grad x)) + dot q (w.grad x))) ∧
-    (1 / 2 : ℝ) * ∫ x, Ψ x * dot (w.grad x - v.grad x) ((a x).mulVec (w.grad x - v.grad x)) =
-      J1 a Ψ p q - j1Functional a Ψ p q w.grad := by
-  have hg := hv.grad_ae_eq hS hΨ
-  obtain ⟨cw, hcw⟩ := hS.liouville w
-  have hd : ∀ᵐ x ∂(volume : Measure (Vec d)), w.grad x - v.grad x =
-      correctedAffineGrad S a (cw - J1Slope S a Ψ p q) x := by
-    filter_upwards [hg, hcw] with x h1 h2
-    rw [h1, h2, correctedAffineGrad_sub]
-  obtain ⟨i1, e1⟩ := hΨ.integral_grad_dot_eq (g := fun x => w.grad x - v.grad x)
-    (g' := fun x => w.grad x - v.grad x) hd hd
-  obtain ⟨i2, e2⟩ := hΨ.j1Functional_eq p q hcw
-  refine ⟨i1, i2, ?_⟩
-  rw [e1, e2, hS.J1_eq_half_dot_slope hΨ,
-    slopeQuadratic_eq _ (J1Gram_transpose S a Ψ) hΨ.gram_isUnit]
-  unfold J1Slope
-  ring
+  refine ⟨hS.integrable_load hΨ p' q' v, ?_⟩
+  obtain ⟨v', hv', -⟩ := hS.exists_isJ1Maximizer hΨ p' q'
+  obtain ⟨v₃, hv₃, -⟩ := hS.exists_isJ1Maximizer hΨ (p + p') (q + q')
+  have hadd := hv.grad_add hv' hv₃ hS hΨ
+  have e13 := (hS.isJ1Maximizer_iff_firstVariation hΨ p' q' v').2.mp hv' v
+  have e : (fun x => Ψ x * dot (v₃.grad x) ((a x).mulVec (v₃.grad x))) =ᵐ[volume] fun x =>
+      Ψ x * dot (v.grad x) ((a x).mulVec (v.grad x)) +
+        Ψ x * dot (v'.grad x) ((a x).mulVec (v'.grad x)) +
+          2 * (Ψ x * dot (v.grad x) ((a x).mulVec (v'.grad x))) := by
+    filter_upwards [hadd] with x hx
+    rw [hx]
+    have hs := dot_mulVec_comm_of_symm (a.symmetric x) (v.grad x) (v'.grad x)
+    simp only [dot_eq_dotProduct, Matrix.mulVec_add, dotProduct_add, add_dotProduct] at hs ⊢
+    linear_combination (-Ψ x) * hs
+  have i1 := hS.integrable_dot hΨ v v
+  have i2 := hS.integrable_dot hΨ v' v'
+  have i3 := (hS.integrable_dot hΨ v v').const_mul 2
+  rw [(hv₃.J1_eq_integral hS hΨ).2, integral_congr_ae e, integral_add, integral_add,
+    integral_const_mul, (hv.J1_eq_integral hS hΨ).2, (hv'.J1_eq_integral hS hΨ).2, e13]
+  · ring
+  all_goals first | exact i1 | exact i2 | exact i3 | exact i1.add i2
 
 /-- `|h|² ≤ d ‖h‖²` for the sup norm. -/
 private theorem euclideanSq_le_card_mul_sq_norm (u : Vec d) : euclideanSq u ≤ d * ‖u‖ ^ 2 := by
@@ -659,7 +895,7 @@ theorem IsJ1Maximizer.hasFDerivAt_left {p q : Vec d} {v : HarmonicA1 a}
     (∀ i, Integrable (fun x => Ψ x * ((a x).mulVec (v.grad x)) i)) ∧
     HasFDerivAt (fun p' => J1 a Ψ p' q)
       (dotContinuousLinearMap fun i => -∫ x, Ψ x * ((a x).mulVec (v.grad x)) i) p := by
-  have hg := hv.grad_ae_eq hS hΨ
+  obtain ⟨c, hg⟩ := hS.liouville v
   have hint : ∀ i, Integrable (fun x => Ψ x * ((a x).mulVec (v.grad x)) i) := fun i => by
     have e : ∀ y z : Vec d, -dot (-unitVector i) y + dot 0 z = y i := fun y z => by
       have h1 : dot (unitVector i) y = y i := by
@@ -715,7 +951,7 @@ theorem IsJ1Maximizer.hasFDerivAt_right {p q : Vec d} {v : HarmonicA1 a}
     (∀ i, Integrable (fun x => Ψ x * v.grad x i)) ∧
     HasFDerivAt (fun q' => J1 a Ψ p q')
       (dotContinuousLinearMap fun i => ∫ x, Ψ x * v.grad x i) q := by
-  have hg := hv.grad_ae_eq hS hΨ
+  obtain ⟨c, hg⟩ := hS.liouville v
   have hint : ∀ i, Integrable (fun x => Ψ x * v.grad x i) := fun i => by
     have e : ∀ y z : Vec d, -dot 0 y + dot (unitVector i) z = z i := fun y z => by
       have h1 : dot (unitVector i) z = z i := by
@@ -758,27 +994,62 @@ theorem IsJ1Maximizer.hasFDerivAt_right {p q : Vec d} {v : HarmonicA1 a}
   rw [h0, mul_zero, zero_add] at h1
   exact h1.trans (euclideanSq_le_card_mul_sq_norm h)
 
+/-- The cross term of (4.16) scales with `(p', q')`. -/
+private theorem integral_cross_smul (v : HarmonicA1 a) (s : ℝ) (k l : Vec d) :
+    ∫ x, Ψ x * dot (-(a x).mulVec (s • k) + s • l) (v.grad x) =
+      s * ∫ x, Ψ x * dot (-(a x).mulVec k + l) (v.grad x) := by
+  rw [← integral_const_mul]
+  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  simp only [Matrix.mulVec_smul, dot_eq_dotProduct, add_dotProduct, neg_dotProduct,
+    smul_dotProduct, smul_eq_mul]
+  ring
+
 /-- The midpoint identity of the quadratic `J₁`:
-`½ J₁(Ψ, p₁, q₁) + ½ J₁(Ψ, p₂, q₂) - J₁(Ψ, ½(p₁ + p₂), ½(q₁ + q₂)) = ¼ J₁(Ψ, p₁ - p₂, q₁ - q₂)`. -/
+`½ J₁(Ψ, p₁, q₁) + ½ J₁(Ψ, p₂, q₂) - J₁(Ψ, ½(p₁ + p₂), ½(q₁ + q₂)) = ¼ J₁(Ψ, p₁ - p₂, q₁ - q₂)`.
+As printed: (4.23) at `(p₁, q₁)` with `(p', q') = -½(p₁ - p₂, q₁ - q₂)` and at `(p₂, q₂)` with
+`(p', q') = ½(p₁ - p₂, q₁ - q₂)`, the linearity of `∇v`, and the quadraticity of `J₁`. -/
 theorem J1Structure.J1_midpoint (hS : J1Structure S a) (hΨ : J1Mask S a Ψ)
     (p₁ q₁ p₂ q₂ : Vec d) :
     (1 / 2 : ℝ) * J1 a Ψ p₁ q₁ + (1 / 2 : ℝ) * J1 a Ψ p₂ q₂ -
       J1 a Ψ ((1 / 2 : ℝ) • (p₁ + p₂)) ((1 / 2 : ℝ) • (q₁ + q₂)) =
       (1 / 4 : ℝ) * J1 a Ψ (p₁ - p₂) (q₁ - q₂) := by
-  have hm : ∀ u w : Vec d, (1 / 2 : ℝ) • (u + w) = (1 / 2 : ℝ) • u + (1 / 2 : ℝ) • w :=
-    fun u w => smul_add _ _ _
-  have hs : ∀ u w : Vec d, u - w = (1 : ℝ) • u + (-1 : ℝ) • w := fun u w => by
-    rw [one_smul, neg_one_smul, sub_eq_add_neg]
-  have hsym : dot (J1Load S a Ψ p₁ q₁) (J1Slope S a Ψ p₂ q₂) =
-      dot (J1Load S a Ψ p₂ q₂) (J1Slope S a Ψ p₁ q₁) := by
-    unfold J1Slope
-    exact dot_mulVec_comm_of_symm (J1Gram_inv_transpose S a Ψ) _ _
-  rw [hS.J1_eq_half_dot_slope hΨ p₁ q₁, hS.J1_eq_half_dot_slope hΨ p₂ q₂,
-    hS.J1_eq_half_dot_slope hΨ, hS.J1_eq_half_dot_slope hΨ, hm p₁ p₂, hm q₁ q₂, hs p₁ p₂,
-    hs q₁ q₂, hΨ.J1Load_add_smul, hΨ.J1Load_add_smul, hΨ.J1Slope_add_smul,
-    hΨ.J1Slope_add_smul]
-  simp only [dot_eq_dotProduct, add_dotProduct, dotProduct_add, smul_dotProduct,
-    dotProduct_smul, smul_eq_mul] at hsym ⊢
+  obtain ⟨v₁, hv₁, -⟩ := hS.exists_isJ1Maximizer hΨ p₁ q₁
+  obtain ⟨v₂, hv₂, -⟩ := hS.exists_isJ1Maximizer hΨ p₂ q₂
+  obtain ⟨vd, hvd, -⟩ := hS.exists_isJ1Maximizer hΨ (p₁ - p₂) (q₁ - q₂)
+  set C : HarmonicA1 a → ℝ := fun w =>
+    ∫ x, Ψ x * dot (-(a x).mulVec (p₁ - p₂) + (q₁ - q₂)) (w.grad x) with hC
+  -- (4.23) at `(p₁, q₁)` and at `(p₂, q₂)`
+  have e1 := (hv₁.J1_add_add hS hΨ ((-1 / 2 : ℝ) • (p₁ - p₂)) ((-1 / 2 : ℝ) • (q₁ - q₂))).2
+  have e2 := (hv₂.J1_add_add hS hΨ ((1 / 2 : ℝ) • (p₁ - p₂)) ((1 / 2 : ℝ) • (q₁ - q₂))).2
+  have m1 : ∀ u w : Vec d, u + (-1 / 2 : ℝ) • (u - w) = (1 / 2 : ℝ) • (u + w) := fun u w => by
+    module
+  have m2 : ∀ u w : Vec d, w + (1 / 2 : ℝ) • (u - w) = (1 / 2 : ℝ) • (u + w) := fun u w => by
+    module
+  rw [m1, m1, hS.J1_smul_smul hΨ (-1 / 2) (p₁ - p₂) (q₁ - q₂), integral_cross_smul] at e1
+  rw [m2, m2, hS.J1_smul_smul hΨ (1 / 2) (p₁ - p₂) (q₁ - q₂), integral_cross_smul] at e2
+  -- linearity: `∇v₁ = ∇v₂ + ∇v(·, Ψ, p₁ - p₂, q₁ - q₂)`
+  have hv₁' : IsJ1Maximizer a Ψ (p₂ + (p₁ - p₂)) (q₂ + (q₁ - q₂)) v₁ := by
+    rwa [add_sub_cancel, add_sub_cancel]
+  have hlin := hv₂.grad_add hvd hv₁' hS hΨ
+  have hC1 : C v₁ = C v₂ + C vd := by
+    have i2 := (hv₂.J1_add_add hS hΨ (p₁ - p₂) (q₁ - q₂)).1
+    have i3 := (hvd.J1_add_add hS hΨ (p₁ - p₂) (q₁ - q₂)).1
+    simp only [hC]
+    rw [← integral_add i2 i3]
+    refine integral_congr_ae ?_
+    filter_upwards [hlin] with x hx
+    rw [hx, dot_eq_dotProduct, dot_eq_dotProduct, dot_eq_dotProduct, dotProduct_add, mul_add]
+  -- (4.16) at `(p₁ - p₂, q₁ - q₂)` with `(p', q') = -(p₁ - p₂, q₁ - q₂)`:
+  -- `C vd = 2 J₁(Ψ, p₁ - p₂, q₁ - q₂)`
+  have hCd : C vd = 2 * J1 a Ψ (p₁ - p₂) (q₁ - q₂) := by
+    have e3 := (hvd.J1_add_add hS hΨ ((-1 : ℝ) • (p₁ - p₂)) ((-1 : ℝ) • (q₁ - q₂))).2
+    rw [hS.J1_smul_smul hΨ (-1) (p₁ - p₂) (q₁ - q₂), integral_cross_smul, neg_one_smul,
+      neg_one_smul, add_neg_cancel, add_neg_cancel] at e3
+    have h0 : J1 a Ψ 0 0 = 0 := by simpa using hS.J1_smul_smul hΨ 0 p₁ q₁
+    rw [h0] at e3
+    simp only [hC]
+    linarith
+  simp only [hC] at hC1 hCd
   linarith
 
 /-- `|q|² ≤ Λ q·A⁻¹q` for a symmetric matrix with `1 ≤ A ≤ Λ`. -/
@@ -853,13 +1124,9 @@ section Lemma44
 
 variable {P : Measure (CoefficientField d Λ)}
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-4.4, the printed route ((4.13) by testing with v + tu and t → 0; linearity and (4.14) from the
-first variation; (4.19) at t = 1; (4.22), (4.23); (4.17)-(4.21) from these) is replaced by: a
-finite-dimensional quadratic computation on A_1 = corrected affine functions (almost surely, by
-first-order Liouville); the printed step is correct.
-
-**Lemma 4.4 (basic properties of `J₁`).** Almost surely, for every mask `Ψ` of (4.8):
+/-- **Lemma 4.4 (basic properties of `J₁`)**, following the printed proof (the variation
+`v + t u` for (4.13), (4.19); (4.13)–(4.14) for linearity, (4.16), (4.23); (4.22) for (4.15),
+(4.20)–(4.21); (4.23), (4.9) for (4.17)–(4.18)). Almost surely, for every mask `Ψ` of (4.8):
 a maximizer `v(·, Ψ, p, q) ∈ A₁` exists and is characterized by the first variation (4.13), its
 gradient is unique, (4.14), (4.15), the polarization (4.16), the second variation (4.19) and the
 derivatives (4.20)–(4.21) hold at it, `(p, q) ↦ ∇v(·, Ψ, p, q)` is linear and `J₁` is quadratic,
