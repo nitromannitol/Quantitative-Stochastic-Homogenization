@@ -2,6 +2,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Implication347
 import QuantitativeStochasticHomogenization.Ch08.Sec04.Implication348Tools
 import QuantitativeStochasticHomogenization.Ch08.Sec04.Bound353
 import QuantitativeStochasticHomogenization.Ch08.Sec04.SolutionLimit
+import QuantitativeStochasticHomogenization.Ch08.Sec04.Theorem812
+import QuantitativeStochasticHomogenization.Ch01.Sec02.Lemma11
 
 /-!
 # Section 8.4: the implication (3.46) for Theorem 8.12
@@ -394,5 +396,42 @@ theorem caloric_implication_346 (d : ℕ) {Λ' : ℝ} (hΛ' : 1 ≤ Λ') (k : �
           (mul_le_mul_of_nonneg_left (hn' s hs0) (mul_nonneg hC₂ hsδ))
     _ = (Ch * C₂₇ + C₂ * (1 + C₂₇)) * s ^ (-δ) *
           scalarRms volume (parabolicCylinder d s) (evalSpaceTime P) := by ring
+
+/-! ## The named hypothesis of the induction -/
+
+/-- `C₁ r₀^{-δ} ≤ 1/2` for `r₀ ≥ (2 C₁)^{1/δ}` ("If H in (3.43) is sufficiently large, depending
+only on (δ, k, d, Λ), then C r₀^{-δ} ≤ 1/2", AKM 6079-6080). -/
+theorem caloric346_rpow_small {C₁ δ r₀ : ℝ} (hC₁ : 0 ≤ C₁) (hδ0 : 0 < δ)
+    (h : (2 * C₁) ^ (1 / δ) ≤ r₀) : C₁ * r₀ ^ (-δ) ≤ 1 / 2 := by
+  rcases hC₁.eq_or_lt with h0 | hpos
+  · rw [← h0, zero_mul]; norm_num
+  have h2 : 0 < 2 * C₁ := by positivity
+  have hle : r₀ ^ (-δ) ≤ ((2 * C₁) ^ (1 / δ)) ^ (-δ) :=
+    Real.rpow_le_rpow_of_nonpos (Real.rpow_pos_of_pos h2 _) h (by linarith)
+  rw [← Real.rpow_mul h2.le, show 1 / δ * -δ = -1 by field_simp, Real.rpow_neg_one] at hle
+  calc C₁ * r₀ ^ (-δ) ≤ C₁ * (2 * C₁)⁻¹ := mul_le_mul_of_nonneg_left hle hC₁
+    _ = 1 / 2 := by field_simp
+
+/-- **`CaloricImplication346`**, the deterministic (3.46) named as a hypothesis of the induction
+(`Theorem812.lean`), from `caloric_implication_346`, for `d ≥ 1` and `k ≥ 1`. The ratio is
+`θ = 1/2`; the scale `H = max 1 (2 C₁)^{1/δ}` makes `C₁ r₀^{-δ} ≤ 1/2` for `r₀ ≥ H`
+(`caloric346_rpow_small`); `1 ≤ Λ` holds for every coefficient field when `d ≥ 1`. -/
+theorem caloricImplication346_holds (hd : 0 < d) {Λ' : ℝ} (hΛ' : 1 ≤ Λ') {k : ℕ} (hk : 1 ≤ k) :
+    CaloricImplication346 d Λ' k := by
+  obtain ⟨C₂₇, hC₂₇, Cg, hCg, h346⟩ := caloric_implication_346 d hΛ' k hk
+  intro δ C₅₂ C₁ C₂ C₃ hδ0 hδ1 hC₅₂ hC₁ hC₂ hC₃
+  have hθ0 : (0 : ℝ) < 1 / 2 := by norm_num
+  have hθ1 : (1 / 2 : ℝ) < 1 := by norm_num
+  have hK : 0 ≤ caloric346Constant d k (1 / 2) δ C₅₂ C₃ Cg := mul_nonneg (by positivity)
+    (caloric353Constant_nonneg hθ0 hθ1 hδ0 hδ1 hC₅₂ hC₃ hCg)
+  refine ⟨caloric346Constant d k (1 / 2) δ C₅₂ C₃ Cg * C₂₇ + C₂ * (1 + C₂₇),
+    max 1 ((2 * C₁) ^ (1 / δ)), by positivity, le_max_left _ _, ?_⟩
+  intro Λ a A hAs hbA r₀ hr₀ H52 Hi Hii Hiii
+  have : NeZero d := ⟨hd.ne'⟩
+  have hr₀pos : 0 < r₀ := lt_of_lt_of_le one_pos ((le_max_left _ _).trans hr₀)
+  exact h346 (one_le_of_coefficientField a) hd a A hAs hbA (1 / 2) δ r₀ C₅₂ C₁ C₂ C₃ hθ0 hθ1
+    hδ0 hδ1 hr₀pos hC₅₂ hC₁ hC₂ hC₃
+    (caloric346_rpow_small hC₁ hδ0 ((le_max_right _ _).trans hr₀))
+    (fun q hq r hr => H52 r hr q hq) Hi Hii Hiii
 
 end QSH
