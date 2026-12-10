@@ -72,6 +72,12 @@ of each module names the source files and commits.
   constant. The passage from finite subsets of a class to the class (`L²` Cauchy, a.s. subsequence, Fatou) is a fill of
   the printed proof, which applies Lemma A.11 to possibly infinite classes (statement batch qa-222a, approved by lc-coord
   9 Dec; route audit qa-234b PASS).
+  For the pointwise sum `ω ↦ ∑' k, X k ω` (as in (9.47), where each summand is an integral over one cube of a
+  partition and the series converges absolutely): `centeredOsBound_tsum_lattice` (`AppA/OsNotationCountableTsum.lean`),
+  under the extra hypothesis that the series converges almost surely, with the same constant `(2 · 4^d)^{1/2}`. The partial
+  sums converge to it almost surely, in `L²(P)` and in `L¹(P)`. The `L²` sum is identified with the pointwise sum by
+  `ae_eq_tsum_of_tendsto_eLpNorm` (a subsequence converges a.s.). The general form for any countable family whose finite
+  partial sums are `𝒪_s(C (Σθ²)^{1/2})` is `centeredOsBound_tsum_of_finset` (fill for Lemma 9.10 Step 2, card c73).
 - **Lemma A.5.** (A.4) is `exists_log_integral_exp_le_of_osBound`, with the integrability of
   `exp(λ X)` stated, and is proved from the large-parameter bound of the moment generating
   function of the library CoarseGraining applied to `X₊`, not by the computation of the book.
