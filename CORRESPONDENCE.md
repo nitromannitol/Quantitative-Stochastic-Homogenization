@@ -4325,15 +4325,27 @@ side is $O(L^{-2})$.
   `m ⩾ d` (lc-chk3, coord-check-qa-341-form; no DEVIATIONS row).
   Status: as printed; filled gap: Morrey (box Sobolev) (route audit qa-341, fixes qa-257b).
 
-## Section 3.5: Lemma 3.29 (`Ch03/Sec05/Boundary*.lean`, `Ch03/Sec05/Lemma329*.lean`), in progress
+## Section 3.5: Lemma 3.29 (`Ch03/Sec05/Boundary*.lean`, `Ch03/Sec05/Lemma329*.lean`)
 
-- **Lemma 3.29** (frozen `lemma_3_29_statement`, Ch03/Sec05/Lemma329to332Statements.lean, AKM 7437-7456): not yet proved.
+- **Lemma 3.29** (frozen `lemma_3_29_statement`, Ch03/Sec05/Lemma329to332Statements.lean, AKM 7437-7456): proved,
+  `QSH.Lemma329.lemma_3_29` (Ch03/Sec05/Lemma329.lean), from `upToFlat` ((3.119) for `R ≤ R₀`, `g(0) = 0`,
+  `∇g(0) = 0`), `upTo_of_upToFlat` (subtracting the tangent plane of `g`) and `lemma_3_29_of_upTo` (large `R`).
 - Steps 1-2 (AKM 7509-7563): chart with `∇ψ(0) = 0`, (3.124)-(3.127), the flattened equation (BoundaryChartNormal,
   BoundaryFlattening; qa-272a, qa-272b).
 - Step 3 (AKM 7566-7600), in part (Lemma329Comparison.lean): the Dirichlet problems (3.128), (3.130) on a bounded open
   set for a symmetric elliptic field (`exists_fieldDirichlet_solution`); the `H¹₀` energy estimate behind (3.129) and
   (3.131) (`integral_euclideanSq_le_of_H01`); "the ellipticity of b is dictated by a" from (3.126)
   (`flattenedCoefficient_elliptic_of_chartBall`).
+- Step 3 (AKM 7564-7636, (3.128)-(3.133)): `Lemma329.step3` (Lemma329Small.lean), on the flat half ball `E_{R/8}`
+  with `ā = QAQᵀ`; the Caccioppoli step (3.129) is done in the `x` coordinates on `B_{R/2} ∩ U`
+  (`integral_caccioppoli`) and transported by the volume-preserving `Ψ`; Poincaré on a cube containing `E_{R/8}`.
+- Step 4 (AKM 7637-7642): `Lemma329.flat_decay` (Lemma329FlatDecay.lean, qa-272f5) proves `FlatDecayStatement`.
+- Filled gap (affine classes under the chart, Lemma329.lean `transfer_top`, `transfer_small`, `bound_Ir`,
+  `bound_J`): the book passes between the excesses of `u` on `B_s ∩ U` and of `ũ = u ∘ Ψ` on half balls without
+  comment; here `|(Qᵀp)·Ψ(y) − p·y| ≤ |p| H s^{1+γ}` (3.124), `|p|` is bounded by the slope of a linear function on a
+  half ball and absorbed for `R ≤ R₀`, and the volumes of `Φ(B_s ∩ U)` are compared with half balls through
+  `E_{s/2} ⊆ Φ(B_s ∩ U) ⊆ E_{2s}`. The scales `θ ∈ (1/16, 1/8]` use `regime3` (volume ratios only). No erratum id,
+  no statement change.
 - Filled gap (3.29, R beyond the chart scale; coord-check-qa-272f, lc-coord 07:48Z): the printed proof covers
   `R ≤ c r₀`; `R > c r₀` by volume ratios and the `L²` Poincaré bound on `U`, using that `U` is connected
   (`Lemma329.lemma_3_29_of_upTo`, Lemma329Large.lean: (3.119) for `R ≤ R₀` gives it for every `R`). No erratum id,
