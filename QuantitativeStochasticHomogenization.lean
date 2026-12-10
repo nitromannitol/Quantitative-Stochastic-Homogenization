@@ -1245,6 +1245,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.BallNeumann
 import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricPolynomialEstimate
 import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricPolynomialInputs
 import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricUnitPointwise
+import QuantitativeStochasticHomogenization.Ch08.Sec05.Statements
+import QuantitativeStochasticHomogenization.Ch08.Sec06.Statements
 
 /-!
 # Quantitative Stochastic Homogenization and Large-Scale Regularity
