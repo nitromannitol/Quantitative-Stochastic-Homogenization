@@ -326,8 +326,8 @@ def parH1TimeShiftOn {U : Set (Vec d)} (hU : MeasurableSet U) {ε T : ℝ} (h : 
   toFun z := u.toFun (z.1, z.2 + h)
   grad z := u.grad (z.1, z.2 + h)
   memL2 := by
-    have := u.memL2.comp_measurePreserving ((measurePreserving_timeShift (d := d) h).restrict_preimage
-      (hU.prod measurableSet_Icc))
+    have := u.memL2.comp_measurePreserving
+      ((measurePreserving_timeShift (d := d) h).restrict_preimage (hU.prod measurableSet_Icc))
     rwa [preimage_timeShift_prod] at this
   gradMemL2 i := by
     have := (u.gradMemL2 i).comp_measurePreserving
@@ -479,7 +479,8 @@ theorem abs_sum_integral_mul_le_of_lintegral {B : Set (Vec d)} (hB : MeasurableS
     |∑ i, ∫ x, G x i * φ i x| ≤ M * Real.sqrt (∫ x, ∑ i, (φ i x) ^ 2) := by
   set Φ : Vec d → Vec d := fun x i => φ i x with hΦ
   have hΦc : Continuous Φ := continuous_pi hφc
-  have hGsq_meas : Measurable fun x => euclideanSq (G x) := continuous_euclideanSq'.measurable.comp hGm
+  have hGsq_meas : Measurable fun x => euclideanSq (G x) :=
+    continuous_euclideanSq'.measurable.comp hGm
   have hGsq : IntegrableOn (fun x => euclideanSq (G x)) B := by
     refine ⟨hGsq_meas.aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun x => euclideanSq_nonneg' (G x))]
@@ -636,7 +637,8 @@ theorem lintegral_ball_le_of_ae_slice {ρ R M : ℝ} (hR : 0 < R) (hRρ : R ≤ 
       refine Finset.sum_congr rfl fun i _ => ?_
       have hw := hs i (φ i) (hφ i).1 (hφ i).2.1 ((hφ i).2.2.trans hBR)
       have e1 : ∫ x in ball (0 : Vec d) ρ, u.toFun (x, s) * ψ i x =
-          ∫ x in ball (0 : Vec d) ρ, PDE.parSlice u.toFun s x * fderiv ℝ (φ i) x (PDE.basisVec i) := rfl
+          ∫ x in ball (0 : Vec d) ρ,
+            PDE.parSlice u.toFun s x * fderiv ℝ (φ i) x (PDE.basisVec i) := rfl
       rw [e1, hw]
       congr 1
       have hcg : EqOn (fun x => (fun x => PDE.parSlice u.grad s x i) x * φ i x)
@@ -689,7 +691,8 @@ private theorem integrableOn_euclideanSq_grad {U : Set (Vec d)} {I : Set ℝ}
 /-- **Lemma 8.2 at a fixed time, for a solution in `(0, ∞) × ℝ^d`** (library form of the step
 "Lemma 8.2" of AKM.txt 21667-21678): if `(∂ₜ - ∇·a∇)v = 0` in `(0, ∞) × ℝ^d` with a measurable
 gradient `Dv`, `(2R)² < t` and `Dv(·, t)` is the weak gradient of `v(·, t)`, then
-`∫_{B_R(y)} |∇v(t, ·)|² ≤ |B_R| (C₂ ‖∇v‖_{L̲²(Q_{2R}(t, y))})²`, with `C₂` the constant of Lemma 8.2. -/
+`∫_{B_R(y)} |∇v(t, ·)|² ≤ |B_R| (C₂ ‖∇v‖_{L̲²(Q_{2R}(t, y))})²`, with `C₂` the constant of
+Lemma 8.2. -/
 theorem exists_lintegral_ball_slice_le (d : ℕ) (Λ : ℝ) :
     ∃ C₂ : ℝ, 0 < C₂ ∧ ∀ (a : CoefficientField d Λ) (v : Vec d × ℝ → ℝ)
       (Dv : Vec d × ℝ → Vec d), IsHalfSpaceParabolicSolution a v Dv → Measurable Dv →
@@ -722,10 +725,12 @@ theorem exists_lintegral_ball_slice_le (d : ℕ) (Λ : ℝ) :
   have hQint : IntegrableOn (fun w => euclideanSq (Gf w)) Q :=
     (integrableOn_euclideanSq_grad u).congr_fun (fun w hw => by simp only [hugrad w hw]) hQm
   have hprod : volume.restrict Q =
-      (volume.restrict (ball (0 : Vec d) (2 * R))).prod (volume.restrict (Ioc (-(2 * R) ^ 2) 0)) := by
+      (volume.restrict (ball (0 : Vec d) (2 * R))).prod
+        (volume.restrict (Ioc (-(2 * R) ^ 2) 0)) := by
     rw [hQdef, parabolicCylinder, Measure.volume_eq_prod, Measure.prod_restrict]
   have hslice : ∀ᵐ s ∂(volume.restrict (Ioc (-(2 * R) ^ 2) (0 : ℝ))),
-      Integrable (fun x => euclideanSq (Gf (x, s))) (volume.restrict (ball (0 : Vec d) (2 * R))) := by
+      Integrable (fun x => euclideanSq (Gf (x, s)))
+        (volume.restrict (ball (0 : Vec d) (2 * R))) := by
     have h := hQint
     rw [IntegrableOn, hprod] at h
     exact h.prod_left_ae
@@ -776,7 +781,8 @@ theorem exists_lintegral_ball_slice_le (d : ℕ) (Λ : ℝ) :
     ext x
     show euclideanNorm (y + x - y) < R ↔ euclideanNorm (x - 0) < R
     rw [add_sub_cancel_left, sub_zero]
-  have hcv := (measurePreserving_add_left (volume : Measure (Vec d)) y).setLIntegral_comp_preimage_emb
+  have hcv :=
+    (measurePreserving_add_left (volume : Measure (Vec d)) y).setLIntegral_comp_preimage_emb
     (MeasurableEquiv.addLeft y).measurableEmbedding
     (fun z => ENNReal.ofReal (euclideanSq (Dv (z, t)))) (ball y R)
   rw [hpre] at hcv
@@ -815,7 +821,8 @@ theorem vectorRms_parabolicCylinder_le_of_spaceTimeMean {f : Vec d × ℝ → Ve
   have hmp : MeasurePreserving T volume volume :=
     (measurePreserving_add_left volume y).prod (measurePreserving_add_right volume t)
   have hemb : MeasurableEmbedding T :=
-    (MeasurableEquiv.prodCongr (MeasurableEquiv.addLeft y) (MeasurableEquiv.addRight t)).measurableEmbedding
+    (MeasurableEquiv.prodCongr (MeasurableEquiv.addLeft y)
+      (MeasurableEquiv.addRight t)).measurableEmbedding
   have hpre : T ⁻¹' (ball y r ×ˢ Ioc (t - r ^ 2) t) = Q := by
     ext w
     simp only [hT, hQ, parabolicCylinder, mem_preimage, mem_prod, mem_Ioc]
@@ -951,7 +958,8 @@ theorem lintegral_lintegral_ball (f : Vec d → ℝ≥0∞) (hf : Measurable f) 
     ∫⁻ y, ∫⁻ y' in ball y ρ, f y' = volume (ball (0 : Vec d) ρ) * ∫⁻ y', f y' := by
   set S : Set (Vec d × Vec d) := {p | euclideanNorm (p.2 - p.1) < ρ} with hS
   have hSm : MeasurableSet S :=
-    measurableSet_lt (continuous_euclideanNorm_vec.comp (continuous_snd.sub continuous_fst)).measurable
+    measurableSet_lt
+      (continuous_euclideanNorm_vec.comp (continuous_snd.sub continuous_fst)).measurable
       measurable_const
   have h1 : ∀ y, ∫⁻ y' in ball y ρ, f y' = ∫⁻ y', S.indicator (fun p => f p.2) (y, y') := by
     intro y
@@ -1185,7 +1193,8 @@ theorem lintegral_ball_le_of_local (f : Vec d → ℝ≥0∞) (hf : Measurable f
         linarith)) _
     exact (setLIntegral_congr_fun (isOpen_ball y ρ).measurableSet hz).trans_le (by simp)
 
-/-- **The gradient on small balls**, AKM.txt 21678-21681 ("by Lemma 8.1 and the `L∞` bound on `u`"):
+/-- **The gradient on small balls**, AKM.txt 21677-21678 ("By the Caccioppoli inequality
+(Lemma 8.1) and Lemma 8.2, we deduce the gradient bound on u in (9.8)"), with the `L∞` bound on `u`:
 with `R = √t/6`, Lemma 8.2 at the time `t` on `B_R(y)` (`exists_lintegral_ball_slice_le`), the
 Caccioppoli inequality (8.8) of Lemma 8.1 on `Q_{4R}(t, y)` (`(4R)² < t`) and the bound
 `|u| ≤ C s^{-1/2} ≤ 2C t^{-1/2}` at the times `s ∈ [5t/9, t]` (`exists_abs_semigroupSolution_le`)
@@ -1223,7 +1232,8 @@ theorem exists_lintegral_ball_solutionGradient_le (hE1 : propositionE1_statement
     (fun i => MemLp.zero) hsol).1
   rw [timeNegativeSobolevNorm_zero, mul_zero, add_zero,
     ENNReal.ofReal_le_ofReal_iff (mul_nonneg (by positivity) (Real.sqrt_nonneg _) :
-      (0 : ℝ) ≤ C₁ * (2 * R)⁻¹ * scalarRms volume (parabolicCylinder d (2 * (2 * R))) u.toFun)] at hc
+      (0 : ℝ) ≤ C₁ * (2 * R)⁻¹ *
+        scalarRms volume (parabolicCylinder d (2 * (2 * R))) u.toFun)] at hc
   have hQ2m : MeasurableSet (parabolicCylinder d (2 * R)) :=
     (isOpen_ball (0 : Vec d) (2 * R)).measurableSet.prod measurableSet_Ioc
   have hgr : vectorRms volume (parabolicCylinder d (2 * R)) u.grad =
@@ -1344,12 +1354,12 @@ theorem exists_solutionGradient_eLpMeanNorm_le (hE1 : propositionE1_statement d 
 
 end Gradient
 
-/-- **Lemma 9.2 from Proposition E.1** (AKM.txt 21650-21681). The printed step is proved: (9.9)
+/-- **Lemma 9.2 from Proposition E.1** (AKM.txt 21661-21678). The printed step is proved: (9.9)
 from (E.8) and Lemma 8.2 (`exists_greenGradient_ball_bound`), the `L∞` bound on `u` from
 `|g| ≤ 1` and (9.9) (`exists_abs_semigroupSolution_le`; the passage from (9.9) on balls to the
 `L¹` norm of `∇_yP(t, x, ·)` is done by averaging over the centres of the balls), and the gradient
-bound by Lemma 8.1 (`exists_solutionGradient_eLpMeanNorm_le`). The input Proposition E.1 is open.
--/
+bound by Lemmas 8.1 and 8.2 (`exists_solutionGradient_eLpMeanNorm_le`). The input Proposition E.1
+is open. -/
 theorem lemma_9_2_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ) :
     lemma_9_2_statement := by
   intro d hd Λ hΛ

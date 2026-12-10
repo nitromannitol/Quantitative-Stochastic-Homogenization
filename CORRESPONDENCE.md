@@ -3092,6 +3092,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   from Proposition E.1, b17 and b24.
 - Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
   random variable" (accepted by lc-coord, 2026-12-08).
+  (9.24) is omitted: route deviation, STATEMENT ERRATUM L94-grad (approved lc-coord2 2026-12-10): it bounds
+  `∇ₓ(u − u′)` while (9.14) is a `∇_y` bound; no consumer uses it (Lemma 9.10, Step 2, uses (9.23) and the measurability).
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
@@ -3099,6 +3101,19 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   exchanges the integration domains (the cube belongs on `y`), so the printed estimates give the z-localized (9.46′); Step 2
   runs on the z-side with `h(z) = u(t/2, z)W(z)`, localized by `u′` (9.23) and `Pr` (9.14). The statement (9.45) is
   unchanged; the proof `lemma_9_10_of` carries a `ROUTE DEVIATION (erratum L910-S2)` docstring.
+
+## Section 9.1: Theorem 9.1 and Lemma 9.5 from their inputs (`Ch09/Sec01/Theorem91Of.lean`, `Ch09/Sec01/Lemma95Of.lean`)
+
+- `theorem_9_1_of`: printed step proved; inputs open: `semigroupSolution_regular_statement` (b16, obligation card c54),
+  `lemma_9_2_statement`, `lemma_9_5_statement`, `lemma_9_7_statement`, `lemma_9_8_statement`, `lemma_9_10_statement`.
+  Step 1 is (9.48) (`step48`, Lemma A.4 as `osBound_integral` over the window `[t, 2t]`); Step 2 starts the recursion at
+  `T = 4` from Lemma 9.7 instead of `T = 1` (difference of form: Step 1 needs `t ≥ 1` and `t′/2 ≥ 1`); exponents
+  `σ ≤ 1` come from `σ = 3/2` by `AEOsBound.mono_exponent`.
+- `lemma_9_5_of`: printed step proved; inputs open: `semigroupSolution_regular_statement` (b16, obligation card c54),
+  `propositionE1_statement` (Proposition E.1), `lemma_9_2_statement`, `lemma_9_6_statement`. The first equality of
+  (9.29), `u(2t, x) = ∫ u(t, y) P(t, x, y) dy` (AKM.txt 22091–22100), is stated without proof in the book: filled gap,
+  `SemigroupRegularity.semigroupSolution_semigroup` (from Proposition E.1). The `L^∞` bound of Lemma 9.2 is used at
+  every point through the continuity in b16 (`abs_le_of_essSup_le`).
 
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 
