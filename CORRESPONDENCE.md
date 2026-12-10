@@ -2880,6 +2880,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
+- Lemma 9.10: Status: proof erratum L910-S2 (lc-coord2, 2026-12-10; DEVIATIONS.md). Step 1's representation display
+  exchanges the integration domains (the cube belongs on `y`), so the printed estimates give the z-localized (9.46′); Step 2
+  runs on the z-side with `h(z) = u(t/2, z)W(z)`, localized by `u′` (9.23) and `Pr` (9.14). The statement (9.45) is
+  unchanged; the proof `lemma_9_10_of` carries a `ROUTE DEVIATION (erratum L910-S2)` docstring.
 
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 
