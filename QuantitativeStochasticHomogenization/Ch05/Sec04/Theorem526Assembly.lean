@@ -20,7 +20,12 @@ assembly:
   (`weightedFluct526_sub_eq_centered`, by Fubini in `integrable_integral_mul_and_swap_526`), with
   `|D| ≤ O_s(c_s c ∫ |f|)` by `osBound_step345_526`;
 * step 1 at a polarization point (`tendstoInMeasure_weightedFluct526_version_sub_familyJ1`): the
-  version `J₁(·, r^η, v_b, v'_b)` against `9 J₁^{(δ)}(·, r^η, v_b/3, v'_b/3)`, for `ηγ > d/2`.
+  version `J₁(·, r^η, v_b, v'_b)` against `9 J₁^{(δ)}(·, r^η, v_b/3, v'_b/3)`, for `ηγ > d/2`;
+* the decomposition of `∫ g J̄` into the cell terms (5.124), the frame terms (5.125) and the
+  trimmed blocks, pathwise (`hasSum_trimmedTerm526`);
+* the cell and frame series are negligible after the factor `r^{-d/2}`
+  (`tendstoInMeasure_tsum_cellDiff526`, `tendstoInMeasure_tsum_frameTerm526`), along parameters
+  `t(r)`, `t₁(r)`, `L(r)`, `w(r)` satisfying the hypotheses of (5.124) and (5.125).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -235,6 +240,32 @@ theorem tendstoInMeasure_weightedFluct526_sub_weight {F J : ℝ → Ω → Vec d
     rw [mul_zero] at h
     exact h.congr fun r => by ring
 
+/-- A centered `𝒪_s` family with scale tending to zero tends to zero in probability
+(Lemma A.1 through `CenteredOsBound.osBound_abs`). -/
+theorem tendstoInMeasure_of_centeredOsBound_526 {X : ℝ → Ω → ℝ} {s : ℝ} {θ : ℝ → ℝ}
+    (hX : ∀ᶠ r in atTop, CenteredOsBound P (X r) s (θ r)) (hθ : Tendsto θ atTop (𝓝 0)) :
+    TendstoInMeasure P X atTop 0 := by
+  obtain ⟨r₀, hr₀⟩ := hX.exists
+  have hs : 0 < s := by linarith [(hr₀).2.1]
+  refine tendstoInMeasure_of_osBound_526 (s := s) hs (Y := fun r a => |X r a|)
+    (θ := fun r => (8 : ℝ) ^ s⁻¹ * (4 * θ r)) (b := fun _ => 0)
+    (Eventually.of_forall fun r a => by simp) ?_ ?_ tendsto_const_nhds
+  · filter_upwards [hX] with r hr
+    exact hr.osBound_abs
+  · simpa using (hθ.const_mul 4).const_mul ((8 : ℝ) ^ s⁻¹)
+
+/-- `r^{-d/2} K (r^d A)^{1/2} = K A^{1/2}` for `r > 0`, `A ≥ 0`. -/
+theorem rpow_neg_half_mul_sqrt_526 {r : ℝ} (hr : 0 < r) (K A : ℝ) :
+    r ^ (-(d : ℝ) / 2) * (K * Real.sqrt (r ^ d * A)) = K * Real.sqrt A := by
+  have h1 : r ^ (-(d : ℝ) / 2) * Real.sqrt (r ^ d) = 1 := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hr.le, ← Real.rpow_add hr]
+    have e : -(d : ℝ) / 2 + (d : ℝ) * (1 / 2) = 0 := by ring
+    rw [e, Real.rpow_zero]
+  rw [Real.sqrt_mul (pow_nonneg hr.le d)]
+  calc r ^ (-(d : ℝ) / 2) * (K * (Real.sqrt (r ^ d) * Real.sqrt A))
+      = K * Real.sqrt A * (r ^ (-(d : ℝ) / 2) * Real.sqrt (r ^ d)) := by ring
+    _ = K * Real.sqrt A := by rw [h1, mul_one]
+
 end Fluct
 
 section Localization
@@ -317,5 +348,142 @@ theorem tendstoInMeasure_weightedFluct526_version_sub_familyJ1 (hs : 1 ≤ s) (h
     · rw [hV9 a z _ ht, ← mul_sub, abs_mul, abs_of_pos h9]
 
 end Localization
+
+section Decomposition
+
+variable {Λ δ γ α σ θ C₀ : ℝ}
+
+/-- **The decomposition of step 9 (c)**, pathwise ((5.122), then (5.124) and (5.125) on each
+cell): with `g = weight526 f r t`, the cubes `□_L(Lk)` and their trimmings `□̃_k` of width `w`,
+`∫_{□(Lk)} g J̄ = ∫_{□(Lk)} (g - g(Lk)) J̄ + g(Lk) ∫_{□_L(Lk) \ □̃_k} J̄ + g(Lk) ∫_{□̃_k} J̄`.
+When the series of the first two terms (`cellDiff526`, `frameTerm526`) converge, the series of
+the trimmed blocks converges to `∫ g J̄` minus their sums. -/
+theorem hasSum_trimmedTerm526 (hΛ : 0 ≤ Λ) (hσ : 0 < σ) (hθ : 0 < θ) (hC₀ : 0 < C₀)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (P : Measure (CoefficientField d Λ))
+    [IsProbabilityMeasure P] {f : Vec d → ℝ} (hfm : Measurable f) (hf : Integrable f)
+    {r t t₁ L w : ℝ} (hr : 0 < r) (ht : 0 < t) (hL : 0 < L) (hw : 0 ≤ w) (p q : Vec d)
+    (a : CoefficientField d Λ)
+    (hcs : Summable fun k => cellDiff526 P W f r t t₁ L p q k a)
+    (hfs : Summable fun k => frameTerm526 P W f r t t₁ L w p q k a) :
+    HasSum (fun k => weight526 f r t (L • latticeShift k) *
+        ∫ y in trimmedCube (L • latticeShift k) L w, centeredJ1 P W t₁ p q a y)
+      ((∫ y, weight526 f r t y * centeredJ1 P W t₁ p q a y) -
+        ((∑' k, cellDiff526 P W f r t t₁ L p q k a) +
+          ∑' k, frameTerm526 P W f r t t₁ L w p q k a)) := by
+  set g : Vec d → ℝ := weight526 f r t with hgdef
+  set J : Vec d → ℝ := centeredJ1 P W t₁ p q a with hJdef
+  have hg : Integrable g := integrable_weight526 hfm hf hr ht
+  have hJm : Measurable J :=
+    ((measurable_familyJ1_prod hΛ hσ hθ hC₀ W t₁ p q).comp
+      (measurable_const.prodMk measurable_id)).sub
+      (measurable_integral_familyJ1 hΛ hσ hθ hC₀ W t₁ p q P)
+  have hgJ : Integrable fun y => g y * J y :=
+    hg.mul_bdd hJm.aestronglyMeasurable (Eventually.of_forall fun y => by
+      rw [Real.norm_eq_abs]; exact abs_centeredJ1_le_526 hΛ W P t₁ p q a y)
+  have hcell : ∀ k : LatticeIndex d, volume (latticeCell L k) < ⊤ := fun k => by
+    rw [volume_latticeCell hL]
+    exact ENNReal.ofReal_lt_top
+  have hk : ∀ k, ∫ y in latticeCell L k, g y * J y =
+      cellDiff526 P W f r t t₁ L p q k a + frameTerm526 P W f r t t₁ L w p q k a +
+        g (L • latticeShift k) * ∫ y in trimmedCube (L • latticeShift k) L w, J y := by
+    intro k
+    have hJc : IntegrableOn J (latticeCell L k) :=
+      integrableOn_centeredJ1 hΛ hσ hθ hC₀ W P t₁ p q a (hcell k)
+    have hJq : IntegrableOn J (cube (L • latticeShift k) L) :=
+      integrableOn_centeredJ1 hΛ hσ hθ hC₀ W P t₁ p q a (volume_cube_lt_top _ _)
+    have e : ∫ y in latticeCell L k, (g y - g (L • latticeShift k)) * J y =
+        (∫ y in latticeCell L k, g y * J y) -
+          g (L • latticeShift k) * ∫ y in latticeCell L k, J y := by
+      rw [← integral_const_mul, ← integral_sub hgJ.integrableOn (hJc.const_mul _)]
+      exact setIntegral_congr_fun (measurableSet_latticeCell L k) fun y _ => by ring
+    rw [cellDiff526, frameTerm526, setIntegral_sdiff (measurableSet_trimmedCube _ _ _) hJq
+      (trimmedCube_subset_cube _ hw), setIntegral_congr_set (cube_ae_eq_latticeCell_526 hL k)]
+    rw [e]
+    ring
+  have h2 := (hasSum_integral_latticeCell_of_pos hgJ hL).sub (hcs.hasSum.add hfs.hasSum)
+  convert h2 using 1
+  funext k
+  rw [hk k]
+  ring
+
+end Decomposition
+
+section Negligible
+
+variable {Λ δ γ α σ θ C₀ C' : ℝ}
+
+/-- **(5.124) is negligible**: along parameters `t(r)`, `t₁(r)`, `L(r)` satisfying the
+hypotheses of `exists_centeredOsBound_tsum_cellDiff526` for large `r`, with `L/√t → 0`, the
+series of the cell terms converges for every field and `r^{-d/2} Σ_k cellDiff526 → 0` in
+probability (its scale is `C (L/√t) (∫ f²)^{1/2}`). -/
+theorem tendstoInMeasure_tsum_cellDiff526 {s η : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η) (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {p q : Vec d} (hp : euclideanNorm p < 1) (hq : euclideanNorm q < 1)
+    {f : Vec d → ℝ} (hfm : Measurable f) (hf1 : ∀ x, |f x| ≤ 1) (hf : Integrable f)
+    (hf0 : 0 < ∫ x, |f x|) {t t₁ L : ℝ → ℝ}
+    (hpar : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ η ≤ t₁ r ∧ t₁ r ≤ L r ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ (d : ℝ) * L r ^ 2 ≤ t r)
+    (hLt : Tendsto (fun r => L r / Real.sqrt (t r)) atTop (𝓝 0)) :
+    (∀ᶠ r in atTop, ∀ a, Summable fun k => cellDiff526 P W f r (t r) (t₁ r) (L r) p q k a) ∧
+      TendstoInMeasure P (fun r a =>
+        r ^ (-(d : ℝ) / 2) * ∑' k, cellDiff526 P W f r (t r) (t₁ r) (L r) p q k a) atTop 0 := by
+  obtain ⟨C, -, hB⟩ := exists_centeredOsBound_tsum_cellDiff526 hd hΛ hw hc
+  have hB' : ∀ᶠ r in atTop, 0 < r ∧
+      (∀ a, Summable fun k => cellDiff526 P W f r (t r) (t₁ r) (L r) p q k a) ∧
+      CenteredOsBound P (fun a => ∑' k, cellDiff526 P W f r (t r) (t₁ r) (L r) p q k a) s
+        (C * (L r / Real.sqrt (t r)) * Real.sqrt (r ^ d * ∫ x, f x ^ 2)) := by
+    filter_upwards [eventually_gt_atTop 0, hpar] with r hr hpr
+    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hpr
+    exact ⟨hr, hB P hP W hW p q hp hq f hfm hf1 hf hf0 r (t r) (t₁ r) (L r) hr h1 h2 h3 h4 h5 h6⟩
+  refine ⟨hB'.mono fun r h => h.2.1, tendstoInMeasure_of_centeredOsBound_526 (s := s)
+    (θ := fun r => C * (L r / Real.sqrt (t r)) * Real.sqrt (∫ x, f x ^ 2)) ?_ ?_⟩
+  · filter_upwards [hB'] with r hrh
+    obtain ⟨hr, -, h⟩ := hrh
+    have h2 := h.const_mul (Real.rpow_pos_of_pos hr (-(d : ℝ) / 2))
+    rwa [rpow_neg_half_mul_sqrt_526 hr] at h2
+  · simpa using (hLt.const_mul C).mul_const (Real.sqrt (∫ x, f x ^ 2))
+
+/-- **(5.125) is negligible**: along parameters `t(r)`, `t₁(r)`, `L(r) → ∞`, `w(r)` satisfying
+the hypotheses of `exists_centeredOsBound_tsum_frameTerm526` for large `r`, with `β < 1`, the
+series of the frame terms converges for every field and `r^{-d/2} Σ_k frameTerm526 → 0` in
+probability (its scale is `C L^{-(1-β)/2} (∫ f²)^{1/2}`). -/
+theorem tendstoInMeasure_tsum_frameTerm526 {s η β : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η) (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {p q : Vec d} (hp : euclideanNorm p < 1) (hq : euclideanNorm q < 1)
+    {f : Vec d → ℝ} (hfm : Measurable f) (hf1 : ∀ x, |f x| ≤ 1) (hf : Integrable f)
+    (hf0 : 0 < ∫ x, |f x|) {t t₁ L w : ℝ → ℝ}
+    (hpar : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ (β * η) ≤ t₁ r ∧
+      t₁ r ≤ L r ^ (β / (1 + δ)) ∧ 2 * w r ≤ L r ^ β ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ L r ^ 2 ≤ 4 * t r)
+    (hL : Tendsto L atTop atTop) :
+    (∀ᶠ r in atTop, ∀ a, Summable fun k =>
+        frameTerm526 P W f r (t r) (t₁ r) (L r) (w r) p q k a) ∧
+      TendstoInMeasure P (fun r a => r ^ (-(d : ℝ) / 2) *
+        ∑' k, frameTerm526 P W f r (t r) (t₁ r) (L r) (w r) p q k a) atTop 0 := by
+  obtain ⟨C, -, hB⟩ := exists_centeredOsBound_tsum_frameTerm526 hd hΛ hw hβ0 hβ1.le hc
+  have hB' : ∀ᶠ r in atTop, 0 < r ∧
+      (∀ a, Summable fun k => frameTerm526 P W f r (t r) (t₁ r) (L r) (w r) p q k a) ∧
+      CenteredOsBound P (fun a => ∑' k, frameTerm526 P W f r (t r) (t₁ r) (L r) (w r) p q k a) s
+        (C * L r ^ (-((1 - β) / 2)) * Real.sqrt (r ^ d * ∫ x, f x ^ 2)) := by
+    filter_upwards [eventually_gt_atTop 0, hpar] with r hr hpr
+    obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hpr
+    exact ⟨hr, hB P hP W hW p q hp hq f hfm hf1 hf hf0 r (t r) (t₁ r) (L r) (w r) hr h1 h2 h3 h4
+      h5 h6 h7⟩
+  refine ⟨hB'.mono fun r h => h.2.1, tendstoInMeasure_of_centeredOsBound_526 (s := s)
+    (θ := fun r => C * L r ^ (-((1 - β) / 2)) * Real.sqrt (∫ x, f x ^ 2)) ?_ ?_⟩
+  · filter_upwards [hB'] with r hrh
+    obtain ⟨hr, -, h⟩ := hrh
+    have h2 := h.const_mul (Real.rpow_pos_of_pos hr (-(d : ℝ) / 2))
+    rwa [rpow_neg_half_mul_sqrt_526 hr] at h2
+  · have hLβ : Tendsto (fun r => L r ^ (-((1 - β) / 2))) atTop (𝓝 0) :=
+      (tendsto_rpow_neg_atTop (by linarith : 0 < (1 - β) / 2)).comp hL
+    simpa using (hLβ.const_mul C).mul_const (Real.sqrt (∫ x, f x ^ 2))
+
+end Negligible
 
 end QSH

@@ -4448,4 +4448,7 @@ side is $O(L^{-2})$.
   `osBound_step345_526`); step 1 at the polarization points,
   `tendstoInMeasure_weightedFluct526_version_sub_familyJ1` (the version at `(v_b, v'_b)` is 9 times the version at
   `(v_b/3, v'_b/3)`, then (5.85) there: `osBound_abs_heatVersion_sub_familyJ1`, now public in
-  Proposition525Steps.lean).
+  Proposition525Steps.lean); the decomposition (5.122) + (5.124) + (5.125) + trimmed blocks, pathwise,
+  `hasSum_trimmedTerm526`; the cell and frame series times `r^{-d/2}` tend to zero in probability,
+  `tendstoInMeasure_tsum_cellDiff526`, `tendstoInMeasure_tsum_frameTerm526` (with
+  `tendstoInMeasure_of_centeredOsBound_526`).
