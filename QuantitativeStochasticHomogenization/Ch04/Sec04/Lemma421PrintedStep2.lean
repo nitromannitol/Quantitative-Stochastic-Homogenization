@@ -40,15 +40,6 @@ variable {d : ℕ}
 
 /-! ## The first term of (4.97) -/
 
-private theorem euclideanSq_nonneg_421 (v : Vec d) : 0 ≤ euclideanSq v := by
-  unfold euclideanSq dot
-  exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
-
-private theorem euclideanSq_add_le_421 (a b : Vec d) :
-    euclideanSq (a + b) ≤ 2 * euclideanSq a + 2 * euclideanSq b := by
-  simp only [euclideanSq, dot, Pi.add_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (a i - b i)]
-
 /-- A continuous function is in `L²` of every ball. -/
 private theorem memLp_ball_of_continuous_421 {E : Type*} [NormedAddCommGroup E] {f : Vec d → E}
     (hf : Continuous f) (z : Vec d) (R : ℝ) {p : ℝ≥0∞} :
@@ -77,7 +68,7 @@ theorem integral_ball_heatSmooth_sq_le_poincare {F : Vec d → ℝ} {G : Vec d �
   have hA : 0 ≤ ∫ x in ball 0 R, heatSmooth t F x ^ 2 :=
     setIntegral_nonneg (measurableSet_ball 0 R) fun _ _ => sq_nonneg _
   have hB : 0 ≤ ∫ x in ball 0 R, euclideanSq (fun j => heatSmooth t (fun y => G y j) x) :=
-    setIntegral_nonneg (measurableSet_ball 0 R) fun _ _ => euclideanSq_nonneg_421 _
+    setIntegral_nonneg (measurableSet_ball 0 R) fun _ _ => zero_le_euclideanSq _
   calc ∫ x in ball 0 R, heatSmooth t F x ^ 2
       = Real.sqrt (∫ x in ball 0 R, heatSmooth t F x ^ 2) ^ 2 := (Real.sq_sqrt hA).symm
     _ ≤ ((2 ^ d * 2) * R * Real.sqrt
@@ -208,9 +199,9 @@ theorem first_term_4_97 {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1) (
   set b : Vec d → Vec d := fun y => ∫ x, heatKernel y (σ * S) x • (G x - A x) with hb
   set X₂ : ℝ := ∫ y, heatKernel 0 S' y * euclideanSq (b y) with hX₂
   have hX₁0 : 0 ≤ X₁ := integral_nonneg fun x =>
-    mul_nonneg (heatKernel_nonneg _ _ _) (euclideanSq_nonneg_421 _)
+    mul_nonneg (heatKernel_nonneg _ _ _) (zero_le_euclideanSq _)
   have hX₂0 : 0 ≤ X₂ := integral_nonneg fun x =>
-    mul_nonneg (heatKernel_nonneg _ _ _) (euclideanSq_nonneg_421 _)
+    mul_nonneg (heatKernel_nonneg _ _ _) (zero_le_euclideanSq _)
   -- the gradient of `Φ_{σS} ∗ F`
   set g : Vec d → Vec d := fun x j => heatSmooth ((σ * S) ^ 2) (fun y => G y j) x with hg
   have hgrad : ∀ x, g x = ∫ z, heatKernel x (σ * S) z • G z := fun x => by
@@ -226,8 +217,8 @@ theorem first_term_4_97 {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1) (
         ((continuous_euclideanSq (d := d)).comp_aestronglyMeasurable hAm))
         (Eventually.of_forall fun z => ?_)
       rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (heatKernel_nonneg _ _ _)
-        (euclideanSq_nonneg_421 _)), ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (hcomp z) (euclideanSq_nonneg_421 _)
+        (zero_le_euclideanSq _)), ← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (hcomp z) (zero_le_euclideanSq _)
     have hAi : Integrable fun z => heatKernel y (σ * S) z • A z :=
       integrable_heatKernel_smul_of_euclideanSq y hσS hAm hAy
     have hGi := H.integrable_heatKernel_smul_grad y hσS
@@ -243,14 +234,14 @@ theorem first_term_4_97 {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1) (
       rw [hX₁, ← integral_const_mul]
       refine integral_mono hAy (hA.const_mul C₁) fun z => ?_
       rw [← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (hcomp z) (euclideanSq_nonneg_421 _)
+      exact mul_le_mul_of_nonneg_right (hcomp z) (zero_le_euclideanSq _)
     have hlow := one_le_mul_heatKernel_sqrt (d := d) (σ := σ) hσ2 hθ hS hy
     have hbb : euclideanSq (b y) ≤ (4 * Real.pi * S ^ 2) ^ ((d : ℝ) / 2) * E *
         (heatKernel 0 S' y * euclideanSq (b y)) := by
       rw [← mul_assoc]
-      exact le_mul_of_one_le_left (euclideanSq_nonneg_421 _) hlow
+      exact le_mul_of_one_le_left (zero_le_euclideanSq _) hlow
     rw [hsplit]
-    refine (euclideanSq_add_le_421 _ _).trans ?_
+    refine (euclideanSq_add_le _ _).trans ?_
     linarith
   -- integrate over `B_R`
   have hfin : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) R)) :=
@@ -280,7 +271,7 @@ theorem first_term_4_97 {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1) (
       _ ≤ _ := by
           gcongr
           exact setIntegral_le_integral hB (Eventually.of_forall fun y =>
-            mul_nonneg (heatKernel_nonneg _ _ _) (euclideanSq_nonneg_421 _))
+            mul_nonneg (heatKernel_nonneg _ _ _) (zero_le_euclideanSq _))
   have hP := integral_ball_heatSmooth_sq_le_poincare H ht hR hmean
   rw [setAverage_eq, smul_eq_mul]
   have hDv : D / volume.real (ball (0 : Vec d) R) = C₂ := by
@@ -360,9 +351,9 @@ theorem estimate_4_97_det {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1)
   set X₂ : ℝ := ∫ y, heatKernel 0 (Real.sqrt (S ^ 2 - (σ * S) ^ 2)) y *
     euclideanSq (∫ x, heatKernel y (σ * S) x • (G x - A x)) with hX₂
   have hX₁0 : 0 ≤ X₁ := integral_nonneg fun x =>
-    mul_nonneg (heatKernel_nonneg _ _ _) (euclideanSq_nonneg_421 _)
+    mul_nonneg (heatKernel_nonneg _ _ _) (zero_le_euclideanSq _)
   have hX₂0 : 0 ≤ X₂ := integral_nonneg fun x =>
-    mul_nonneg (heatKernel_nonneg _ _ _) (euclideanSq_nonneg_421 _)
+    mul_nonneg (heatKernel_nonneg _ _ _) (zero_le_euclideanSq _)
   -- (4.93)
   have hFi : ∀ y, Integrable fun x => euclideanHeatKernel ((σ * S) ^ 2) (x - y) * F x :=
     fun y => H.integrable_heatKernel_mul y hσS
@@ -501,10 +492,6 @@ private theorem euclideanSq_sum_smul_le_421 (ξ : Vec d) (c : Fin d → Vec d) :
   rw [e1, e2, e3, Finset.mul_sum]
   exact Finset.sum_le_sum fun k _ => hk k
 
-private theorem euclideanSq_unitVector_421 (i : Fin d) :
-    euclideanSq (unitVector i : Vec d) = 1 := by
-  simp [euclideanSq, dot, unitVector, Pi.single_apply]
-
 /-- **The gradient of a corrected field on a ball** (the inclusion (4.87) via (3.86)): if
 `∇u = Σ ξ_i (e_i + ∇φ_{e_i})` almost everywhere and `⨍_{B_ρ} |∇φ_{e_i}|² ≤ C₃²` for each `i`,
 then `‖∇u‖_{L̲²(B_ρ)} ≤ |ξ| (2d(1 + C₃²))^{1/2}`. -/
@@ -526,9 +513,9 @@ theorem vectorRms_le_of_ae_eq_correctedField {Λ : ℝ} {P : Measure (Coefficien
       euclideanSq ξ * ∑ i, (2 + 2 * g i x) := by
     intro x
     refine (euclideanSq_sum_smul_le_421 ξ _).trans (mul_le_mul_of_nonneg_left
-      (Finset.sum_le_sum fun i _ => ?_) (euclideanSq_nonneg_421 _))
-    refine (euclideanSq_add_le_421 _ _).trans ?_
-    rw [euclideanSq_unitVector_421]
+      (Finset.sum_le_sum fun i _ => ?_) (zero_le_euclideanSq _))
+    refine (euclideanSq_add_le _ _).trans ?_
+    rw [euclideanSq_unitVector]
     simp only [hg]
     linarith
   have hRint : IntegrableOn (fun x => euclideanSq ξ * ∑ i, (2 + 2 * g i x)) B :=
@@ -551,7 +538,7 @@ theorem vectorRms_le_of_ae_eq_correctedField {Λ : ℝ} {P : Measure (Coefficien
     rw [setAverage_eq, smul_eq_mul, hcongr]
     have hK : euclideanSq ξ * ∑ i, (2 + 2 * ⨍ x in B, g i x) ≤
         euclideanSq ξ * (2 * d * (1 + C₃ ^ 2)) := by
-      refine mul_le_mul_of_nonneg_left ?_ (euclideanSq_nonneg_421 _)
+      refine mul_le_mul_of_nonneg_left ?_ (zero_le_euclideanSq _)
       calc ∑ i, (2 + 2 * ⨍ x in B, g i x) ≤ ∑ _i : Fin d, (2 + 2 * C₃ ^ 2) :=
             Finset.sum_le_sum fun i _ => by linarith [hC i]
         _ = 2 * d * (1 + C₃ ^ 2) := by
@@ -565,11 +552,11 @@ theorem vectorRms_le_of_ae_eq_correctedField {Λ : ℝ} {P : Measure (Coefficien
         _ = _ := hRav
         _ ≤ _ := hK
     · rw [integral_undef hi, mul_zero]
-      exact mul_nonneg (euclideanSq_nonneg_421 _) (by positivity)
+      exact mul_nonneg (zero_le_euclideanSq _) (by positivity)
   unfold vectorRms
   calc Real.sqrt (⨍ x in B, euclideanSq (u x))
       ≤ Real.sqrt (euclideanSq ξ * (2 * d * (1 + C₃ ^ 2))) := Real.sqrt_le_sqrt hav
-    _ = _ := by rw [Real.sqrt_mul (euclideanSq_nonneg_421 _)]; rfl
+    _ = _ := by rw [Real.sqrt_mul (zero_le_euclideanSq _)]; rfl
 
 /-! ## The tail of (4.97): growth of `v_j - ℓ_{e_j} + c` -/
 
@@ -637,7 +624,7 @@ theorem tail_growth_4_97 {σ θ : ℝ} (hσ : 0 < σ) (hσ2 : 2 * σ ^ 2 ≤ 1) 
     have hA : 0 ≤ ∫ x in ball 0 ρ, (F x - ⨍ y in ball 0 ρ, F y) ^ 2 :=
       setIntegral_nonneg (measurableSet_ball 0 ρ) fun _ _ => sq_nonneg _
     have hB : 0 ≤ ∫ x in ball 0 ρ, euclideanSq (G x) :=
-      setIntegral_nonneg (measurableSet_ball 0 ρ) fun _ _ => euclideanSq_nonneg_421 _
+      setIntegral_nonneg (measurableSet_ball 0 ρ) fun _ _ => zero_le_euclideanSq _
     have hsq : ∫ x in ball 0 ρ, (F x - ⨍ y in ball 0 ρ, F y) ^ 2 ≤
         (KP * ρ) ^ 2 * ∫ x in ball 0 ρ, euclideanSq (G x) := by
       calc _ = Real.sqrt (∫ x in ball 0 ρ, (F x - ⨍ y in ball 0 ρ, F y) ^ 2) ^ 2 :=
@@ -821,7 +808,7 @@ private theorem abs_heatSmooth_sq_le_421 {r : ℝ} {h : Vec d → ℝ} (hh : Int
     unfold heatKernelPeak; exact Real.rpow_nonneg (by positivity) _
   have he : Real.exp (-(euclideanSq (x - y)) / (4 * r ^ 2)) ≤ 1 := by
     rw [Real.exp_le_one_iff, neg_div]
-    exact neg_nonpos.mpr (div_nonneg (euclideanSq_nonneg_421 _) (by positivity))
+    exact neg_nonpos.mpr (div_nonneg (zero_le_euclideanSq _) (by positivity))
   exact mul_le_of_le_one_right hp he
 
 /-- **The objective `I` as a localized average** (for Step 3, which takes (4.94) in this form):
@@ -869,7 +856,7 @@ private theorem integrable_heatKernel_mul_of_integrable_421 {μ : Measure (Vec d
     unfold heatKernelPeak; exact Real.rpow_nonneg (by positivity) _
   have he : Real.exp (-(euclideanSq (x - y)) / (4 * r ^ 2)) ≤ 1 := by
     rw [Real.exp_le_one_iff, neg_div]
-    exact neg_nonpos.mpr (div_nonneg (euclideanSq_nonneg_421 _) (by positivity))
+    exact neg_nonpos.mpr (div_nonneg (zero_le_euclideanSq _) (by positivity))
   exact mul_le_of_le_one_right hp he
 
 /-- Minkowski's inequality for normalized `L²` averages. -/
