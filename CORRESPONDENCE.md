@@ -4456,4 +4456,5 @@ side is $O(L^{-2})$.
   `centeredOsBound_tsum_sub_sum_526` (the tails of a series of Lemma A.12 are `𝒪_s`-small, the hypothesis of
   `isNearGaussian_tsum_526`; fill), `exists_centeredOsBound_mul_comboIntegral_526` (Lemma 5.29 (i) and A.9 for a
   block); step 10 for the trimmed blocks at one scale, `isNearGaussian_tsum_trimmedCombo526`, with Remark 5.31 on
-  each trimmed block, `isNearGaussian_trimmedCombo_of_remark_526`.
+  each trimmed block, `isNearGaussian_trimmedCombo_of_remark_526`; the lattice bounds of the vector weight,
+  `latticeBound_weight526` (fill).
