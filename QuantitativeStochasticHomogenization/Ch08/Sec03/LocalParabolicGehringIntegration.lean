@@ -150,16 +150,16 @@ theorem force_term_st {B : Set (Vec d × ℝ)} {κ ε c : ℝ} (hκ : 1 ≤ κ) 
 /-! ## The integrated level set estimate -/
 
 /-- **The integrated level set estimate.** If the level set estimate on `Q_{σR}` holds at every
-level `λ > λ₀`, then, with `Ψ(σ) = ∫_{Q_{σR}} g² (|g| ∧ m)^ε` and `c₁ = 2^{N(d+2)} · 8 (4K)²`,
+level `λ > λ₀`, then, with `Ψ(σ) = ∫_{Q_{σR}} g² (|g| ∧ m)^ε` and `c₁ = 5^{d+2} · 8 (4K)²`,
 `Ψ(σ) ≤ λ₀^ε ∫_{Q_{σR}} g² + ε/(2+ε-q) c₁ (16K)^{2+ε-q} Ψ(τ) + c₁ (16K)^ε ∫_{Q_{τR}} |f|^{2+ε}`. -/
-theorem localGehring_step {q K L R σ τ ε m L₀ c₁ : ℝ} {N : ℕ} (hq1 : 1 ≤ q) (hq2 : q < 2)
-    (hK : 1 ≤ K) (hL : 1 ≤ L) (hN : 5 * L ≤ 2 ^ N) (hR : 0 < R) (hσ : 0 ≤ σ) (hστ : σ < τ)
+theorem localGehring_step {q K L R σ τ ε m L₀ c₁ : ℝ} (hq1 : 1 ≤ q) (hq2 : q < 2)
+    (hK : 1 ≤ K) (hL : 1 ≤ L) (hR : 0 < R) (hσ : 0 ≤ σ) (hστ : σ < τ)
     (hτ : τ ≤ 1) (hε : 0 < ε) (hm : 0 < m) (hL₀ : 0 ≤ L₀)
-    (hc₁ : c₁ = (2 : ℝ) ^ (N * (d + 2)) * 2 * 2 * (4 * K) ^ 2)
+    (hc₁ : c₁ = (5 : ℝ) ^ (d + 2) * 2 * 2 * (4 * K) ^ 2)
     {f g : Vec d × ℝ → ℝ} (hfm : Measurable f) (hgm : Measurable g) (hg : MemLp g 2 volume)
-    (hRH : IsTruncatedReverseHolder R (1 / (2 * ((2 : ℝ) ^ (N * (d + 2)) * 2))) q K L f g)
+    (hRH : IsTruncatedReverseHolder R (1 / (8 * ((5 : ℝ) ^ (d + 2) * 2))) q K L f g)
     (hlev : ∀ l : ℝ, L₀ < l → ∫⁻ x in parabolicCylinder d R, ‖g x‖ₑ ^ (2 : ℝ) ≤
-      ENNReal.ofReal (l ^ 2 * ((τ - σ) * R * (1 / 2) ^ N) ^ (d + 2)) *
+      ENNReal.ofReal (l ^ 2 * ((τ - σ) * R / (25 * L)) ^ (d + 2)) *
         volume (PDE.euclideanBall (0 : Vec d) 1)) :
     ∫⁻ x in parabolicCylinder d (σ * R), ‖g x‖ₑ ^ (2 : ℝ) * ENNReal.ofReal (min |g x| m ^ ε) ≤
       (∫⁻ x in parabolicCylinder d (σ * R), ‖g x‖ₑ ^ (2 : ℝ)) * ENNReal.ofReal (L₀ ^ ε) +
@@ -210,7 +210,7 @@ theorem localGehring_step {q K L R σ τ ε m L₀ c₁ : ℝ} {N : ℕ} (hq1 : 
         ext x
         simp only [mem_ofPred_eq, lt_min_iff]
         exact ⟨fun h => ⟨h, htm⟩, fun h => h.1⟩
-      have h10 := localParabolicLevelSet_estimate hq1 hq2 hK hL hN hR hσ hστ hτ htpos hfm hgm hg
+      have h10 := localParabolicLevelSet_estimate hq1 hq2 hK hL hR hσ hστ hτ htpos hfm hgm hg
         hRH (hlev t ht)
       rw [← hc₁, hset2] at h10
       rw [hset]
@@ -307,19 +307,19 @@ theorem meanNorm_ne_top {V : Set (Vec d × ℝ)} (hV0 : volume V ≠ 0) {s : ℝ
 /-! ## The iteration -/
 
 /-- **The truncated estimate on `Q_{R/2}`.** Under the hypotheses of the level set estimate, with
-`n_g = ‖g‖_{L̲²(Q_R)}`, `n_f = ‖f‖_{L̲^{2+ε}(Q_R)}`, `M = (2^N)^{(d+2)/2}` and `ε` small enough that
+`n_g = ‖g‖_{L̲²(Q_R)}`, `n_f = ‖f‖_{L̲^{2+ε}(Q_R)}`, `M = (25L)^{(d+2)/2}` and `ε` small enough that
 the coefficient of `Ψ(τ)` in `localGehring_step` is at most `½`, Lemma C.6 gives
 `∫_{Q_{R/2}} (|g| ∧ m)^{2+ε} ≤ |Q_R| C₆ (M n_g^{2+ε} + c₀ n_f^{2+ε})` for every `m > 0`. -/
-theorem localGehring_truncated {q K L R ε c₁ c₀ nf nfe vQr vB M C₆ : ℝ} {N : ℕ}
-    (hq1 : 1 ≤ q) (hq2 : q < 2) (hK : 1 ≤ K) (hL : 1 ≤ L) (hN : 5 * L ≤ 2 ^ N) (hR : 0 < R)
+theorem localGehring_truncated {q K L R ε c₁ c₀ nf nfe vQr vB M C₆ : ℝ}
+    (hq1 : 1 ≤ q) (hq2 : q < 2) (hK : 1 ≤ K) (hL : 1 ≤ L) (hR : 0 < R)
     (hε0 : 0 < ε) (hε1 : ε ≤ 1)
-    (hc₁ : c₁ = (2 : ℝ) ^ (N * (d + 2)) * 2 * 2 * (4 * K) ^ 2) (hc₀0 : 0 ≤ c₀)
+    (hc₁ : c₁ = (5 : ℝ) ^ (d + 2) * 2 * 2 * (4 * K) ^ 2) (hc₀0 : 0 ≤ c₀)
     (hθ : ε / (2 + ε - q) * (c₁ * (16 * K) ^ (2 + ε - q)) ≤ 1 / 2)
-    (hcf : c₁ * (16 * K) ^ ε ≤ c₀) (hM : M = ((2 : ℝ) ^ N) ^ (((d : ℝ) + 2) / 2))
+    (hcf : c₁ * (16 * K) ^ ε ≤ c₀) (hM : M = (25 * L) ^ (((d : ℝ) + 2) / 2))
     (hvB : ENNReal.ofReal vB = volume (PDE.euclideanBall (0 : Vec d) 1)) (hvB0 : 0 < vB)
     (hvQr_eq : vQr = R ^ (d + 2) * vB) (hnf0 : 0 ≤ nf) (hnfe0 : 0 ≤ nfe)
     {f g : Vec d × ℝ → ℝ} (hfm : Measurable f) (hgm : Measurable g) (hg : MemLp g 2 volume)
-    (hRH : IsTruncatedReverseHolder R (1 / (2 * ((2 : ℝ) ^ (N * (d + 2)) * 2))) q K L f g)
+    (hRH : IsTruncatedReverseHolder R (1 / (8 * ((5 : ℝ) ^ (d + 2) * 2))) q K L f g)
     (hIg : ∫⁻ x in parabolicCylinder d R, ‖g x‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (vQr * nf ^ 2))
     (hIf : ∫⁻ x in parabolicCylinder d R, ‖f x‖ₑ ^ (2 + ε) =
       ENNReal.ofReal (vQr * nfe ^ (2 + ε)))
@@ -331,11 +331,12 @@ theorem localGehring_truncated {q K L R ε c₁ c₀ nf nfe vQr vB M C₆ : ℝ}
     ∀ m : ℝ, 0 < m → ∫⁻ x in parabolicCylinder d (R / 2), ENNReal.ofReal (min |g x| m ^ (2 + ε)) ≤
       ENNReal.ofReal (vQr * (C₆ * (M * nf ^ (2 + ε) + c₀ * nfe ^ (2 + ε)))) := by
   intro m hm
+  have hLpos : 0 < L := by linarith
   have hvQr : 0 < vQr := by rw [hvQr_eq]; positivity
   set A : ℝ := M * nf ^ (2 + ε) + c₀ * nfe ^ (2 + ε) with hA
   have hM1 : 1 ≤ M := by
     rw [hM]
-    exact Real.one_le_rpow (one_le_pow₀ (by norm_num)) (by positivity)
+    exact Real.one_le_rpow (by linarith) (by positivity)
   have hA0 : 0 ≤ A := by positivity
   set Ψ : ℝ → ℝ≥0∞ := fun s => ∫⁻ x in parabolicCylinder d (s * R), ‖g x‖ₑ ^ (2 : ℝ) *
     ENNReal.ofReal (min |g x| m ^ ε) with hΨ
@@ -376,15 +377,15 @@ theorem localGehring_truncated {q K L R ε c₁ c₀ nf nfe vQr vB M C₆ : ℝ}
     intro s t hs hst ht
     have hs0 : 0 ≤ s := by linarith
     have hts : 0 < t - s := by linarith
-    obtain ⟨X, hX⟩ : ∃ x : ℝ, x = (t - s)⁻¹ * 2 ^ N := ⟨_, rfl⟩
+    obtain ⟨X, hX⟩ : ∃ x : ℝ, x = (t - s)⁻¹ * (25 * L) := ⟨_, rfl⟩
     have hX0 : 0 < X := by rw [hX]; positivity
-    obtain ⟨Y, hY⟩ : ∃ y : ℝ, y = (t - s) * R * (1 / 2) ^ N := ⟨_, rfl⟩
+    obtain ⟨Y, hY⟩ : ∃ y : ℝ, y = (t - s) * R / (25 * L) := ⟨_, rfl⟩
     have hY0 : 0 ≤ Y := by rw [hY]; positivity
     obtain ⟨L₀, hL₀⟩ : ∃ l : ℝ, l = X ^ (((d : ℝ) + 2) / 2) * nf := ⟨_, rfl⟩
     have hL₀0 : 0 ≤ L₀ := by rw [hL₀]; positivity
     have hprod : X * Y = R := by
-      have h2 : (2 : ℝ) ^ N * (1 / 2) ^ N = 1 := by rw [← mul_pow]; norm_num
-      calc X * Y = ((t - s)⁻¹ * (t - s)) * ((2 : ℝ) ^ N * (1 / 2) ^ N) * R := by
+      have h2 : (25 * L) * (1 / (25 * L)) = 1 := mul_one_div_cancel (by positivity)
+      calc X * Y = ((t - s)⁻¹ * (t - s)) * ((25 * L) * (1 / (25 * L))) * R := by
             rw [hX, hY]; ring
         _ = R := by rw [inv_mul_cancel₀ hts.ne', h2, one_mul, one_mul]
     have hsq : L₀ ^ 2 = X ^ (d + 2) * nf ^ 2 := by
@@ -395,7 +396,7 @@ theorem localGehring_truncated {q K L R ε c₁ c₀ nf nfe vQr vB M C₆ : ℝ}
         ring
       rw [hL₀, mul_pow, hXX]
     have hlev : ∀ l : ℝ, L₀ < l → ∫⁻ x in parabolicCylinder d R, ‖g x‖ₑ ^ (2 : ℝ) ≤
-        ENNReal.ofReal (l ^ 2 * ((t - s) * R * (1 / 2) ^ N) ^ (d + 2)) *
+        ENNReal.ofReal (l ^ 2 * ((t - s) * R / (25 * L)) ^ (d + 2)) *
           volume (PDE.euclideanBall (0 : Vec d) 1) := by
       intro l hl
       rw [← hY, hIg, ← hvB, ← ENNReal.ofReal_mul (by positivity)]
@@ -407,7 +408,7 @@ theorem localGehring_truncated {q K L R ε c₁ c₀ nf nfe vQr vB M C₆ : ℝ}
       rw [h2]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h1 (pow_nonneg hY0 _))
         hvB0.le
-    have hstep := localGehring_step (d := d) hq1 hq2 hK hL hN hR hs0 hst ht.le hε0 hm hL₀0 hc₁
+    have hstep := localGehring_step (d := d) hq1 hq2 hK hL hR hs0 hst ht.le hε0 hm hL₀0 hc₁
       hfm hgm hg hRH hlev
     have hV : ∫⁻ x in parabolicCylinder d (s * R), ‖g x‖ₑ ^ (2 : ℝ) ≤
         ENNReal.ofReal (vQr * nf ^ 2) :=
@@ -438,20 +439,20 @@ theorem localGehring_truncated {q K L R ε c₁ c₀ nf nfe vQr vB M C₆ : ℝ}
         field_simp
       rw [e] at h
       exact h
-    have hLε : L₀ ^ ε = (t - s) ^ (-ξ) * ((2 : ℝ) ^ N) ^ ξ * nf ^ ε := by
+    have hLε : L₀ ^ ε = (t - s) ^ (-ξ) * (25 * L) ^ ξ * nf ^ ε := by
       rw [hL₀, Real.mul_rpow (by positivity) hnf0, ← Real.rpow_mul hX0.le, ← hξ, hX,
         Real.mul_rpow (inv_nonneg.2 hts.le) (by positivity), Real.inv_rpow hts.le,
         ← Real.rpow_neg hts.le]
-    have hPM : ((2 : ℝ) ^ N) ^ ξ ≤ M := by
+    have hPM : (25 * L) ^ ξ ≤ M := by
       rw [hM]
-      exact Real.rpow_le_rpow_of_exponent_le (one_le_pow₀ (by norm_num)) hξd
+      exact Real.rpow_le_rpow_of_exponent_le (by linarith) hξd
     have hnf2 : nf ^ 2 * nf ^ ε = nf ^ (2 + ε) := by
       rw [Real.rpow_add' hnf0 (by linarith), Real.rpow_two]
     have hpos : 0 ≤ (t - s) ^ (-ξ) := Real.rpow_nonneg hts.le _
     have hfirst : nf ^ 2 * L₀ ^ ε ≤ (t - s) ^ (-ξ) * (M * nf ^ (2 + ε)) := by
       rw [hLε, ← hnf2]
-      calc nf ^ 2 * ((t - s) ^ (-ξ) * ((2 : ℝ) ^ N) ^ ξ * nf ^ ε)
-          = (t - s) ^ (-ξ) * (((2 : ℝ) ^ N) ^ ξ * (nf ^ 2 * nf ^ ε)) := by ring
+      calc nf ^ 2 * ((t - s) ^ (-ξ) * (25 * L) ^ ξ * nf ^ ε)
+          = (t - s) ^ (-ξ) * ((25 * L) ^ ξ * (nf ^ 2 * nf ^ ε)) := by ring
         _ ≤ (t - s) ^ (-ξ) * (M * (nf ^ 2 * nf ^ ε)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hPM (by positivity)) hpos
     have hone : 1 ≤ (t - s) ^ (-ξ) :=
@@ -484,18 +485,18 @@ theorem localGehring_truncated {q K L R ε c₁ c₀ nf nfe vQr vB M C₆ : ℝ}
 
 /-! ## The local parabolic Gehring lemma -/
 
-/-- The local parabolic Gehring lemma for a fixed `N` with `2^N ≥ 5L`, with
-`θ₀ = 1 / (2 · 2^{N(d+2)} · 2)`. -/
-theorem localParabolicGehring_core {L : ℝ} (hL : 1 ≤ L) {N : ℕ} (hN : 5 * L ≤ 2 ^ N)
+/-- The local parabolic Gehring lemma with `θ₀ = 1 / (8 · 5^{d+2} · 2)`. -/
+theorem localParabolicGehring_core {L : ℝ} (hL : 1 ≤ L)
     {q K : ℝ} (hq1 : 1 ≤ q) (hq2 : q < 2) (hK : 1 ≤ K) :
     ∃ δ C : ℝ, 0 < δ ∧ δ < 1 ∧ 0 ≤ C ∧ ∀ (p R : ℝ), 2 < p → 0 < R →
       ∀ f g : Vec d × ℝ → ℝ, Measurable f → Measurable g → MemLp g 2 volume →
       MemLp f (ENNReal.ofReal p) (volume.restrict (parabolicCylinder d R)) →
-      IsTruncatedReverseHolder R (1 / (2 * ((2 : ℝ) ^ (N * (d + 2)) * 2))) q K L f g →
+      IsTruncatedReverseHolder R (1 / (8 * ((5 : ℝ) ^ (d + 2) * 2))) q K L f g →
       spaceTimeMeanLpNorm (parabolicCylinder d (R / 2)) (ENNReal.ofReal (min (2 + δ) p)) g ≤
         ENNReal.ofReal C * (spaceTimeMeanLpNorm (parabolicCylinder d R) 2 g +
           spaceTimeMeanLpNorm (parabolicCylinder d R) (ENNReal.ofReal (min (2 + δ) p)) f) := by
-  obtain ⟨c₁, hc₁⟩ : ∃ c : ℝ, c = (2 : ℝ) ^ (N * (d + 2)) * 2 * 2 * (4 * K) ^ 2 := ⟨_, rfl⟩
+  have hLpos : 0 < L := by linarith
+  obtain ⟨c₁, hc₁⟩ : ∃ c : ℝ, c = (5 : ℝ) ^ (d + 2) * 2 * 2 * (4 * K) ^ 2 := ⟨_, rfl⟩
   have hc₁0 : 0 < c₁ := by rw [hc₁]; positivity
   have hκ : 1 ≤ 16 * K := by linarith
   have hκ0 : 0 < 16 * K := by linarith
@@ -507,7 +508,7 @@ theorem localParabolicGehring_core {L : ℝ} (hL : 1 ≤ L) {N : ℕ} (hN : 5 * 
   have hδ1 : δ ≤ 1 / 2 := by rw [hδdef]; exact min_le_left _ _
   have hδq : δ ≤ (2 - q) / (2 * c₀) := by rw [hδdef]; exact min_le_right _ _
   obtain ⟨C₆, hC₆⟩ := lemma_C_6_uniform (((d : ℝ) + 2) / 2)
-  obtain ⟨M, hM⟩ : ∃ x : ℝ, x = ((2 : ℝ) ^ N) ^ (((d : ℝ) + 2) / 2) := ⟨_, rfl⟩
+  obtain ⟨M, hM⟩ : ∃ x : ℝ, x = (25 * L) ^ (((d : ℝ) + 2) / 2) := ⟨_, rfl⟩
   have hM0 : 0 ≤ M := by rw [hM]; positivity
   obtain ⟨CA, hCA⟩ : ∃ x : ℝ, x = M + c₀ := ⟨_, rfl⟩
   have hCA0 : 0 ≤ CA := by rw [hCA]; positivity
@@ -613,7 +614,7 @@ theorem localParabolicGehring_core {L : ℝ} (hL : 1 ≤ L) {N : ℕ} (hN : 5 * 
   set A : ℝ := M * nf ^ (2 + ε) + c₀ * nfe ^ (2 + ε) with hA
   have hA0 : 0 ≤ A := by positivity
   set C₆' : ℝ := max C₆ 0 with hC₆'
-  have hmain := localGehring_truncated (d := d) hq1 hq2 hK hL hN hR hε0 (by linarith) hc₁
+  have hmain := localGehring_truncated (d := d) hq1 hq2 hK hL hR hε0 (by linarith) hc₁
     hc₀pos.le hθ hcf hM hvB hvB0 hvQr_eq hnf0 hnfe0 hfm hgm hg hRH hIg hIf hC₆
   have hlim : ∫⁻ x in parabolicCylinder d (R / 2), ‖g x‖ₑ ^ (2 + ε) ≤
       ENNReal.ofReal (vQr * (C₆' * A)) := by
@@ -717,8 +718,7 @@ theorem localParabolicGehring {L : ℝ} (hL : 1 ≤ L) :
         spaceTimeMeanLpNorm (parabolicCylinder d (R / 2)) (ENNReal.ofReal (min (2 + δ) p)) g ≤
           ENNReal.ofReal C * (spaceTimeMeanLpNorm (parabolicCylinder d R) 2 g +
             spaceTimeMeanLpNorm (parabolicCylinder d R) (ENNReal.ofReal (min (2 + δ) p)) f) := by
-  obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt (5 * L) (by norm_num : (1 : ℝ) < 2)
-  exact ⟨1 / (2 * ((2 : ℝ) ^ (N * (d + 2)) * 2)), by positivity,
-    fun q K hq1 hq2 hK => localParabolicGehring_core hL hN.le hq1 hq2 hK⟩
+  exact ⟨1 / (8 * ((5 : ℝ) ^ (d + 2) * 2)), by positivity,
+    fun q K hq1 hq2 hK => localParabolicGehring_core hL hq1 hq2 hK⟩
 
 end QSH.LocalGehring
