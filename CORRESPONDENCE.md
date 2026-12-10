@@ -4071,6 +4071,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   form `theorem_8_12_statement` (one scale for every `k`) stays open, as for Theorem 3.8. Route audit ra204: PASS.
   Without the third input: `theorem_8_12_per_k_of_8_7_8_3` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`), conditional on
   `theorem_8_7_statement` and `theorem_8_3_random_statement` only. Route audit ra206: PASS.
+  Conditional on Theorem 8.3 (random) only: `theorem_8_12_per_k_of_8_3` (same module), from
+  `theorem_8_12_per_k_of_8_7_8_3` and `theorem_8_7_of_theorem_8_3_only`; the one-scale form stays open.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)

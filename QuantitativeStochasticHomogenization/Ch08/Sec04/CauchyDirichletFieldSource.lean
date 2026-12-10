@@ -25,7 +25,8 @@ Filled gap: no printed proof.
 * `exists_domain_parH1_solution_source_holds`: the named input `exists_domain_parH1_solution_source`
   of Section 8.3 (Lions' theorem with a source on `U`), by the same extension by zero of the
   source; hence `theorem_8_7_of_theorem_8_3_only` and `remark_8_8_of_theorem_8_3_only`, from
-  Theorem 8.3 (random form) only.
+  Theorem 8.3 (random form) only, and `theorem_8_12_per_k_of_8_3`, Theorem 8.12 for every `k`
+  from Theorem 8.3 (random form) only.
 -/
 
 open MeasureTheory Set
@@ -152,5 +153,12 @@ theorem theorem_8_7_of_theorem_8_3_only (h83 : theorem_8_3_random_statement) :
 theorem remark_8_8_of_theorem_8_3_only (h83 : theorem_8_3_random_statement) :
     remark_8_8_statement :=
   remark_8_8_of_theorem_8_3 h83 exists_domain_parH1_solution_source_holds
+
+/-- **Theorem 8.12 for every `k`, per-`k` form, from Theorem 8.3 (random form) only**
+(AKM.txt 19785-19815): `theorem_8_12_per_k_of_8_7_8_3` with `theorem_8_7_of_theorem_8_3_only`. -/
+theorem theorem_8_12_per_k_of_8_3 (h83 : theorem_8_3_random_statement) {Λ s : ℝ} (k : ℕ) :
+    parabolicStatementI d Λ s k ∧ parabolicStatementII d Λ s k ∧
+      parabolicStatementIII d Λ s k :=
+  theorem_8_12_per_k_of_8_7_8_3 (theorem_8_7_of_theorem_8_3_only h83) h83 k
 
 end QSH
