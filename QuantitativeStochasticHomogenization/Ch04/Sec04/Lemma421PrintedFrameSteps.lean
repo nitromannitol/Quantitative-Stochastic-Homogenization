@@ -1915,4 +1915,162 @@ theorem printed_column_on_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ �
     at hZ hZ0 ⊢
   gcongr
 
+/-! ## The printed `ρ` -/
+
+/-- `√(x² + y²) ≤ x + y` for `x, y ≥ 0`. -/
+theorem sqrt_sq_add_sq_le_421 {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    Real.sqrt (x ^ 2 + y ^ 2) ≤ x + y := by
+  rw [Real.sqrt_le_left (by positivity)]
+  nlinarith [mul_nonneg hx hy]
+
+/-- The square root of the two terms of (4.102): `(c₁ |B₁| (G₁ X² + G₂ e τ M²))^{1/2} ≤
+(c₁|B₁|G₁)^{1/2} X + (c₁|B₁|G₂C_t)^{1/2} g M` when `e τ ≤ C_t g²`. -/
+theorem sqrt_two_terms_le_421 {c₁ vol G₁ G₂ Ct g X M e τ : ℝ} (hc₁ : 0 ≤ c₁) (hvol : 0 ≤ vol)
+    (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂) (hCt : 0 ≤ Ct) (hg : 0 ≤ g) (hX : 0 ≤ X) (hM : 0 ≤ M)
+    (heτ : e * τ ≤ Ct * g ^ 2) :
+    Real.sqrt (c₁ * (vol * (G₁ * X ^ 2 + G₂ * e * τ * M ^ 2))) ≤
+      Real.sqrt (c₁ * vol * G₁) * X + Real.sqrt (c₁ * vol * G₂ * Ct) * g * M := by
+  have h1 : 0 ≤ c₁ * vol * G₁ := mul_nonneg (mul_nonneg hc₁ hvol) hG₁
+  have h2 : 0 ≤ c₁ * vol * G₂ := mul_nonneg (mul_nonneg hc₁ hvol) hG₂
+  have h3 : 0 ≤ c₁ * vol * G₂ * Ct := mul_nonneg h2 hCt
+  have ha := Real.sqrt_nonneg (c₁ * vol * G₁)
+  have hb := Real.sqrt_nonneg (c₁ * vol * G₂ * Ct)
+  rw [Real.sqrt_le_left (add_nonneg (mul_nonneg ha hX) (mul_nonneg (mul_nonneg hb hg) hM))]
+  have hcross : 0 ≤ Real.sqrt (c₁ * vol * G₁) * X * (Real.sqrt (c₁ * vol * G₂ * Ct) * g * M) :=
+    mul_nonneg (mul_nonneg ha hX) (mul_nonneg (mul_nonneg hb hg) hM)
+  have hle : c₁ * vol * G₂ * (e * τ) * M ^ 2 ≤ c₁ * vol * G₂ * (Ct * g ^ 2) * M ^ 2 :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left heτ h2) (sq_nonneg M)
+  have e1 : (Real.sqrt (c₁ * vol * G₁) * X + Real.sqrt (c₁ * vol * G₂ * Ct) * g * M) ^ 2 =
+      c₁ * vol * G₁ * X ^ 2 + c₁ * vol * G₂ * (Ct * g ^ 2) * M ^ 2 +
+        2 * (Real.sqrt (c₁ * vol * G₁) * X * (Real.sqrt (c₁ * vol * G₂ * Ct) * g * M)) := by
+    have := Real.sq_sqrt h1
+    have := Real.sq_sqrt h3
+    linear_combination X ^ 2 * Real.sq_sqrt h1 + g ^ 2 * M ^ 2 * Real.sq_sqrt h3
+  have e2 : c₁ * (vol * (G₁ * X ^ 2 + G₂ * e * τ * M ^ 2)) =
+      c₁ * vol * G₁ * X ^ 2 + c₁ * vol * G₂ * (e * τ) * M ^ 2 := by ring
+  rw [e1, e2]
+  linarith
+
+/-- The final combination of the printed `ρ`:
+`A₁ g (W + 1) + A₂ g (C₀ + C₀' + A₃ (W + 1)) ≤ (C + 1)(A₁ + A₂(C₀ + C₀' + A₃)) g (W/C + 1)`. -/
+theorem rho_combination_le_421 {A₁ A₂ A₃ C₀ C₀' C g W : ℝ} (hA₁ : 0 ≤ A₁) (hA₂ : 0 ≤ A₂)
+    (hA₃ : 0 ≤ A₃) (hC₀ : 0 ≤ C₀) (hC₀' : 0 ≤ C₀') (hC : 0 < C) (hg : 0 ≤ g) (hW : 0 ≤ W) :
+    A₁ * (g * (W + 1)) + A₂ * g * (C₀ + C₀' + A₃ * (W + 1)) ≤
+      (C + 1) * (A₁ + A₂ * (C₀ + C₀' + A₃)) * g * (W / C + 1) := by
+  have hCC : 1 ≤ (C + 1) / C := by rw [le_div_iff₀ hC]; linarith
+  have hXc0 : 0 ≤ (A₁ + A₂ * (C₀ + C₀' + A₃)) * g := by positivity
+  have k1 : (A₁ + A₂ * (C₀ + C₀' + A₃)) * g * W ≤
+      (A₁ + A₂ * (C₀ + C₀' + A₃)) * g * W * ((C + 1) / C) :=
+    le_mul_of_one_le_right (mul_nonneg hXc0 hW) hCC
+  have k2 : (A₁ + A₂ * (C₀ + C₀' + A₃)) * g ≤ (A₁ + A₂ * (C₀ + C₀' + A₃)) * g * (C + 1) :=
+    le_mul_of_one_le_right hXc0 (by linarith)
+  have k3 : 0 ≤ A₂ * g * (C₀ + C₀') * W := by positivity
+  have e : (C + 1) * (A₁ + A₂ * (C₀ + C₀' + A₃)) * g * (W / C + 1) =
+      (A₁ + A₂ * (C₀ + C₀' + A₃)) * g * W * ((C + 1) / C) +
+        (A₁ + A₂ * (C₀ + C₀' + A₃)) * g * (C + 1) := by ring
+  rw [e]
+  linarith
+
+/-- **The right side of (4.102) at `Z_b` is `≤ K r^{−γ} (Z₊/(C S^{1−α}) + 1)`** (Step 5, the
+printed `ρ`): with `g = r^{−γ}`, `p = S^{−α}`, `(r/S) p ≤ g` ((4.102)'s scale), the tail
+`e^{−S/(2r)} (T/r)^d ≤ C_t g²`, the deterministic parts `t` (the tail of (4.97)) and `E` (the last
+term of (4.99)) with `(r/S²)(t + E) ≤ g` and `(t + E)/S ≤ 1`, and `Z_b ≤ K_c^{1/2} (B₀ + E)`,
+`B₀ ≤ Z₊ + t`. -/
+theorem column_rhs_le_421 {c₁ vol G₁ G₂ K₄ Kc Ct CIII C₁ C₀ C₀' k₆ L C : ℝ} {r S T μ α : ℝ}
+    {g p t E B₀ Zb Z : ℝ} (hc₁ : 0 ≤ c₁) (hvol : 0 ≤ vol) (hG₁ : 0 ≤ G₁) (hG₂ : 0 ≤ G₂)
+    (hK₄ : 0 ≤ K₄) (hCt : 0 ≤ Ct) (hCIII : 0 ≤ CIII) (hC₁ : 0 ≤ C₁)
+    (hC₀ : 0 ≤ C₀) (hC₀' : 0 ≤ C₀') (hk₆ : 0 ≤ k₆) (hL : 0 ≤ L) (hC : 0 < C)
+    (hr : 0 < r) (hrS : r ≤ S) (hT1 : 1 ≤ 2 * T) (hST : S ≤ T) (hμ : 0 < μ)
+    (hg : 0 ≤ g) (hp : 0 < p) (hp1 : p ≤ 1) (hSa : S ^ (1 - α) = S * p) (ha : r / S * p ≤ g)
+    (hb : Real.exp (-(S / (2 * r))) * (T / r) ^ d ≤ Ct * g ^ 2)
+    (hc : r / S ^ 2 * (t + E) ≤ g) (hc' : (t + E) / S ≤ 1)
+    (hBZ : B₀ ≤ max Z 0 + t) (hZb0 : 0 ≤ Zb)
+    (hZb : Zb ≤ Real.sqrt Kc * (B₀ + E)) :
+    Real.sqrt (c₁ * (vol * (G₁ * (r * (K₄ * (S ^ 2)⁻¹ * Zb)) ^ 2 +
+      G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d *
+        (C₀ + C₀' + k₆ * (L * ((CIII + 1) * Zb) / S *
+          (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) ≤
+      (C + 1) * (Real.sqrt (c₁ * vol * G₁) * K₄ * Real.sqrt Kc +
+        Real.sqrt (c₁ * vol * G₂ * Ct) *
+          (C₀ + C₀' + k₆ * L * (CIII + 1) * Real.sqrt Kc * (2 + 2 * C₁))) *
+        g * (max Z 0 / (C * S ^ (1 - α)) + 1) := by
+  have hS : 0 < S := hr.trans_le hrS
+  have hT : 0 < T := hS.trans_le hST
+  have hZp0 : 0 ≤ max Z 0 := le_max_right _ _
+  obtain ⟨W, hW⟩ : ∃ W, W = max Z 0 / (S * p) := ⟨_, rfl⟩
+  have hSp : 0 < S * p := mul_pos hS hp
+  have hW0 : 0 ≤ W := hW ▸ div_nonneg hZp0 hSp.le
+  have hZpW : max Z 0 = S * p * W := by rw [hW, mul_div_cancel₀ _ hSp.ne']
+  have hWC : max Z 0 / (C * S ^ (1 - α)) = W / C := by
+    rw [hSa, hW, div_div, mul_comm C]
+  rw [hWC]
+  have hZbY : Zb ≤ Real.sqrt Kc * (max Z 0 + t + E) := hZb.trans
+    (mul_le_mul_of_nonneg_left (by linarith) (Real.sqrt_nonneg _))
+  -- `(r/S²) Y ≤ g (W + 1)` and `Y/S ≤ W + 1`
+  have hrY : r / S ^ 2 * (max Z 0 + t + E) ≤ g * (W + 1) := by
+    have e : r / S ^ 2 * (max Z 0 + t + E) = r / S * p * W + r / S ^ 2 * (t + E) := by
+      rw [hZpW]; field_simp; ring
+    rw [e]
+    have := mul_le_mul_of_nonneg_right ha hW0
+    linarith
+  have hYS : (max Z 0 + t + E) / S ≤ W + 1 := by
+    have e : (max Z 0 + t + E) / S = p * W + (t + E) / S := by rw [hZpW]; field_simp; ring
+    rw [e]
+    have := mul_le_mul_of_nonneg_right hp1 hW0
+    linarith
+  -- `(2T + C₁ (2T)^{1-μ})/T ≤ 2 + 2 C₁`
+  have h2T0 : 0 ≤ (2 * T) ^ (1 - μ) := Real.rpow_nonneg (by linarith) _
+  have hQ : (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T ≤ 2 + 2 * C₁ := by
+    have h1 : (2 * T) ^ (1 - μ) ≤ 2 * T := by
+      calc (2 * T) ^ (1 - μ) ≤ (2 * T) ^ (1 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le hT1 (by linarith)
+        _ = 2 * T := Real.rpow_one _
+    rw [div_le_iff₀ hT]
+    have := mul_le_mul_of_nonneg_left h1 hC₁
+    linarith
+  have hQ0 : 0 ≤ (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T := by positivity
+  -- the two pieces
+  have hX1le : r * (K₄ * (S ^ 2)⁻¹ * Zb) ≤ K₄ * Real.sqrt Kc * (g * (W + 1)) := by
+    have e : r * (K₄ * (S ^ 2)⁻¹ * Zb) = K₄ * (r / S ^ 2 * Zb) := by ring
+    have h1 : r / S ^ 2 * Zb ≤ Real.sqrt Kc * (r / S ^ 2 * (max Z 0 + t + E)) := by
+      have := mul_le_mul_of_nonneg_left hZbY (by positivity : (0 : ℝ) ≤ r / S ^ 2)
+      linarith [show r / S ^ 2 * (Real.sqrt Kc * (max Z 0 + t + E)) =
+        Real.sqrt Kc * (r / S ^ 2 * (max Z 0 + t + E)) by ring]
+    have h2 := mul_le_mul_of_nonneg_left hrY (Real.sqrt_nonneg Kc)
+    rw [e, mul_assoc K₄]
+    exact mul_le_mul_of_nonneg_left (h1.trans h2) hK₄
+  have hX10 : 0 ≤ r * (K₄ * (S ^ 2)⁻¹ * Zb) := by positivity
+  have hMle : C₀ + C₀' + k₆ * (L * ((CIII + 1) * Zb) / S * (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)
+      ≤ C₀ + C₀' + k₆ * L * (CIII + 1) * Real.sqrt Kc * (2 + 2 * C₁) * (W + 1) := by
+    have hZbS : Zb / S ≤ Real.sqrt Kc * (W + 1) := by
+      rw [div_le_iff₀ hS]
+      have e : Real.sqrt Kc * (max Z 0 + t + E) =
+          Real.sqrt Kc * ((max Z 0 + t + E) / S) * S := by field_simp
+      have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hYS (Real.sqrt_nonneg Kc))
+        hS.le
+      linarith
+    have e : k₆ * (L * ((CIII + 1) * Zb) / S * (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T) =
+        k₆ * L * (CIII + 1) * (Zb / S * ((2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) := by ring
+    have h1 := mul_le_mul hZbS hQ hQ0 (by positivity)
+    have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ k₆ * L * (CIII + 1))
+    have e3 : k₆ * L * (CIII + 1) * (Real.sqrt Kc * (W + 1) * (2 + 2 * C₁)) =
+        k₆ * L * (CIII + 1) * Real.sqrt Kc * (2 + 2 * C₁) * (W + 1) := by ring
+    rw [e]
+    linarith
+  have hM0 : 0 ≤ C₀ + C₀' + k₆ * (L * ((CIII + 1) * Zb) / S *
+      (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T) := by positivity
+  have hsq := sqrt_two_terms_le_421 hc₁ hvol hG₁ hG₂ hCt hg hX10 hM0
+    (show Real.exp (-(S / (2 * r))) * (T / r) ^ d ≤ Ct * g ^ 2 from hb)
+  refine hsq.trans ?_
+  have hA₁ : Real.sqrt (c₁ * vol * G₁) * (r * (K₄ * (S ^ 2)⁻¹ * Zb)) ≤
+      Real.sqrt (c₁ * vol * G₁) * K₄ * Real.sqrt Kc * (g * (W + 1)) := by
+    have := mul_le_mul_of_nonneg_left hX1le (Real.sqrt_nonneg (c₁ * vol * G₁))
+    linarith [show Real.sqrt (c₁ * vol * G₁) * (K₄ * Real.sqrt Kc * (g * (W + 1))) =
+      Real.sqrt (c₁ * vol * G₁) * K₄ * Real.sqrt Kc * (g * (W + 1)) by ring]
+  have hA₂ := mul_le_mul_of_nonneg_left hMle
+    (mul_nonneg (Real.sqrt_nonneg (c₁ * vol * G₂ * Ct)) hg)
+  refine (add_le_add hA₁ hA₂).trans ?_
+  exact rho_combination_le_421 (by positivity) (Real.sqrt_nonneg _) (by positivity) hC₀ hC₀' hC
+    hg hW0
+
 end QSH
