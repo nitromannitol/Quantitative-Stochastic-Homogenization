@@ -171,7 +171,7 @@ theorem aestronglyMeasurable_heatAverage {F : ℝ → Vec d → ℝ}
   exact (hF.mul hΦ).integral_prod_right'
 
 /-- `(t, z) ↦ P(t, z, y)` is measurable on `(0, ∞) × ℝ^d` (continuity, Proposition E.1). -/
-theorem aestronglyMeasurable_green_prod {Λ : ℝ} {a : CoefficientField d Λ}
+theorem aestronglyMeasurable_timeGreen_prod {Λ : ℝ} {a : CoefficientField d Λ}
     {P : ℝ → Vec d → Vec d → ℝ} {DxP DyP : ℝ → Vec d → Vec d → Vec d}
     (hP : IsParabolicGreenFunction a P DxP DyP) (y : Vec d) :
     AEStronglyMeasurable (fun p : ℝ × Vec d => P p.1 p.2 y)
@@ -231,7 +231,7 @@ theorem intervalIntegrable_green_heatAverage {Λ : ℝ} {a : CoefficientField d 
   refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 ?_
   refine Integrable.mono'
     (integrableOn_const measure_Ioc_lt_top.ne (C := (4 * Real.pi * 1) ^ (-(d : ℝ) / 2)))
-    ((aestronglyMeasurable_heatAverage (aestronglyMeasurable_green_prod hP y)).mono_set
+    ((aestronglyMeasurable_heatAverage (aestronglyMeasurable_timeGreen_prod hP y)).mono_set
       Ioc_subset_Ioi_self) ?_
   refine (ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht => ?_)
   rw [Real.norm_eq_abs]
@@ -439,7 +439,7 @@ theorem integrableOn_heatAverage_homogenized_sub_green (hd : 2 ≤ d) {Λ : ℝ}
         ∫ z, P t z y * euclideanHeatKernel 1 (0 - z)) (volume.restrict (Ioi 0)) :=
     (aestronglyMeasurable_heatAverage
       (measurable_homogenizedHeatKernel_prod A).aestronglyMeasurable).sub
-      (aestronglyMeasurable_heatAverage (aestronglyMeasurable_green_prod hP y))
+      (aestronglyMeasurable_heatAverage (aestronglyMeasurable_timeGreen_prod hP y))
   have hsmall : IntegrableOn (fun t =>
       (∫ z, homogenizedHeatKernel A t z * euclideanHeatKernel 1 (0 - z)) -
         ∫ z, P t z y * euclideanHeatKernel 1 (0 - z)) (Ioc 0 (ρ ^ 2)) := by
