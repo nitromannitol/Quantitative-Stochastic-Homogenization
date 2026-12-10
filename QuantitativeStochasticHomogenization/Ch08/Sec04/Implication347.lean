@@ -5,21 +5,21 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.GrowthIteration
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
 replaced by parabolic cylinders (AKM.txt 19812-19815): the proof of (3.47), "(i)_{k-1} and (ii)_k
-imply (i)_k" (AKM.txt 6157-6522), Steps 3-4, for one coefficient field `a`, following the print.
+imply (i)_k" (AKM.txt 6157-6516), Steps 3-4, for one coefficient field `a`, following the print.
 Steps 1-2 are `caloric_equation_3_60`.
 
 * `π_k p`, the sum of the parts of parabolic weight at most `k`, is the evaluation of the
   truncation `parabolicTruncPoly P k` (`evalSpaceTime_parabolicTruncPoly`), an element of `Ā_k`
   when `p ∈ Ā_{k+1}`, whose parts of weight `h ≤ k` are those of `P`.
-* Step 3 (AKM 6288-6440), `caloric_347_step3`: `Ê_k(r_m) = r_m^{-k} ‖u - π_k p_m‖`, the sums
+* Step 3 (AKM 6288-6462), `caloric_347_step3`: `Ê_k(r_m) = r_m^{-k} ‖u - π_k p_m‖`, the sums
   `ω_h(m)` and `ω(m)`, (3.61)/(3.64), (3.65), (3.66), (3.67), (3.68), the reabsorption for
   `r_m^{δ-k} ω_h(m)`, `h ≤ k - 1`, (3.69), (3.70) and the limit `q` of `(π_k - π_{k-1}) p_j` in the
   space of `A`-caloric polynomials of parabolic weight `k` (3.71). The part on the real sequences
   `ω_h`, from (3.66) on, is `caloric_347_omega_bounds`.
-* Step 4 (AKM 6442-6522), `caloric_implication_347`: `φ_q` from `(ii)_k`, `u - φ_q ∈ A_{k-1}`, `q̃`
+* Step 4 (AKM 6464-6516), `caloric_implication_347`: `φ_q` from `(ii)_k`, `u - φ_q ∈ A_{k-1}`, `q̃`
   from `(i)_{k-1}`, and `p = q + q̃`, with (3.27).
 
-Differences of form: the three conclusions of Step 3 are limits (what Step 4 uses), not the printed
+Notes on the print: the three conclusions of Step 3 are limits (what Step 4 uses), not the printed
 rates; the product in (3.67) is bounded by `∏ (1 + x_i) ≤ exp (∑ x_i)`, so no smallness of `r₀` is
 used there; `δ < 1`. Filled gap: the print reads `u - φ_q ∈ A_{k-1}` off the radii `r_j`; the
 passage to all radii is `tendsto_scalarRms_of_tendsto_geometric` (a volume factor between `r_j` and
@@ -306,7 +306,7 @@ theorem caloric_347_omega_bounds {k : ℕ} {θ t C : ℝ} (hθ0 : 0 < θ) (hθ1 
 
 /-! ## Step 3 -/
 
-/-- **Step 3 of the proof of (3.47) for Theorem 8.12, by the print** (AKM 6288-6440, with
+/-- **Step 3 of the proof of (3.47) for Theorem 8.12, by the print** (AKM 6288-6462, with
 cylinders). Under the hypotheses of Steps 1-2 (`caloric_equation_3_60`) and `δ < 1`, the minimizers
 `p_j` of `E_{k+1}(r_j)`, `r_j = r₀ / θ^j`, satisfy:
 * `Ê_k(r_j) = r_j^{-k} ‖u - π_k p_j‖_{L̲²(Q_{r_j})} → 0` ((3.64) with (3.68));
@@ -959,7 +959,7 @@ theorem tendsto_scalarRms_of_tendsto_geometric {f : Vec d × ℝ → ℝ} {k : �
     _ < (c + 1) * (ε / (c + 1)) := mul_lt_mul_of_pos_left hgj (by linarith)
     _ = ε := by field_simp
 
-/-- **The implication (3.47) for Theorem 8.12, by the print** (AKM 6157-6522, with cylinders):
+/-- **The implication (3.47) for Theorem 8.12, by the print** (AKM 6157-6516, with cylinders):
 `(i)_{k-1}` and `(ii)_k` imply `(i)_k`. For one coefficient field `a`, the parabolic (3.51) at the
 degree `k + 1` above `r₀` (`H50`), `r₀` large ((3.55) and (3.59)), `(i)_{k-1}` and `(ii)_k` above
 `r₀`: every `u ∈ A_k(Q_∞)` has some `p ∈ Ā_k` with `‖u - p‖_{L̲²(Q_s)} ≤ C s^{-δ} ‖p‖_{L̲²(Q_s)}`

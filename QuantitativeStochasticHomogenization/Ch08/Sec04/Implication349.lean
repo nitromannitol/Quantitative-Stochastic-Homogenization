@@ -16,7 +16,7 @@ print. The printed theorem is `caloric_implication_349`.
 * `φ := ψ - ψ̃ ∈ A_k(Q_∞)`, from `‖φ‖ ≤ ‖ψ - p_ψ‖ + ‖ψ̃ - (π_{k+1} - π_k) p_ψ‖ + ‖π_k p_ψ‖`;
 * the estimate, by (3.74), (3.75) and the triangle inequality.
 
-Differences of form: in (3.75) the factor `2` of the print (from `C r^{-δ} ≤ 1`) is `1 + C₂`
+Notes on the print: in (3.75) the factor `2` of the print (from `C r^{-δ} ≤ 1`) is `1 + C₂`
 (from `r^{-δ} ≤ 1`, `r ≥ r₀ ≥ 1`); `‖p_ψ‖_{L̲²(Q_R)} ≤ C ‖u‖_{L̲²(Q_R)}` is (3.74) at `r = R`
 with `(i)_{k+1}` and the smallness `C₁ r₀^{-δ} ≤ 1/2` (the choice of `H` in (3.43), AKM 6082).
 -/
