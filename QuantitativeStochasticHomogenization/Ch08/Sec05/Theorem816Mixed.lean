@@ -534,4 +534,30 @@ theorem theorem_8_16_mixed (d : ℕ) (Λ α₁ K γ KH CL : ℝ) (hd : 2 ≤ d) 
   exact mixed_le_of_gradient hd hΛ a hCL.le hC₅.le hLip hDDG hDDGm hDGm hX1
     (fun y'' => (h55 a P DxP DyP DG X hP hNA hNH hDG hX1 hLip).1 x y'') hXr hrD hXr' hr'D
 
+/-! ## Theorem 8.16 -/
+
+/-- **Theorem 8.16 (Elliptic Green function decay bounds)**: (8.55) and (8.56) by
+`theorem_8_16_first_second` (erratum 8.5-d, 8.5-a), and (8.57) on `B_r(x) × B_{r'}(y)` for
+`r, r' ≤ ¼|x - y|` by `theorem_8_16_mixed` (erratum 8.16-r, filled gap on the pattern of (8.53)). -/
+theorem theorem_8_16 : theorem_8_16_statement := by
+  intro d Λ α₁ K γ KH CL hd hΛ hα₁ hK hγ hKH hCL
+  obtain ⟨C₁, hC₁, h1⟩ := theorem_8_16_first_second d Λ α₁ K γ KH CL hd hΛ hα₁ hK hγ hKH hCL
+  obtain ⟨C₂, -, h2⟩ := theorem_8_16_mixed d Λ α₁ K γ KH CL hd hΛ hα₁ hK hγ hKH hCL
+  refine ⟨max C₁ C₂, lt_max_of_lt_left hC₁, ?_⟩
+  intro a P DxP DyP _DDP DG DDG X hP _hreg hNA hNH hDG hDDG hDGm hDDGm hX1 hLip
+  obtain ⟨h55, h56⟩ := h1 a P DxP DyP DG X hP hNA hNH hDG hX1 hLip
+  have hle : ∀ (C : ℝ) (z : Vec d) (e : ℝ), C ≤ max C₁ C₂ →
+      ENNReal.ofReal (C * euclideanNorm z ^ e) ≤ ENNReal.ofReal (max C₁ C₂ * euclideanNorm z ^ e) :=
+    fun C z e hC => ENNReal.ofReal_le_ofReal
+      (mul_le_mul_of_nonneg_right hC (Real.rpow_nonneg (euclideanNorm_nonneg _) _))
+  refine ⟨fun x y hXD r hXr hrD => ?_, fun x y hXD r hXr hrD => ?_,
+    fun x y _hXD r r' hXr hrD hXr' hr'D => ?_⟩
+  · obtain ⟨hm, hn⟩ := h55 x y hXD r hXr hrD
+    exact ⟨hm, hn.trans (hle _ _ _ (le_max_left _ _))⟩
+  · obtain ⟨hm, hn⟩ := h56 x y hXD r hXr hrD
+    exact ⟨hm, hn.trans (hle _ _ _ (le_max_left _ _))⟩
+  · obtain ⟨hm, hn⟩ := h2 a P DxP DyP DG DDG X hP hNA hNH hDG hDDG hDDGm hDGm hX1 hLip x y r r'
+      hXr hrD hXr' hr'D
+    exact ⟨hm, hn.trans (hle _ _ _ (le_max_right _ _))⟩
+
 end QSH
