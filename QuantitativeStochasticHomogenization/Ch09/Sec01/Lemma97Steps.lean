@@ -56,6 +56,29 @@ theorem osBound_abs_of_tendsto {X : ℕ → Ω → ℝ} {Y : Ω → ℝ} {s θ :
     _ ≤ 2 := Filter.liminf_le_of_frequently_le'
         (Frequently.of_forall fun n => (hX n).2.2.2)
 
+/-- **Lemma A.12 over all of `ℤ^d`, for the absolute value**: let `X_k` (`k ∈ ℤ^d`) be
+`F(□_{2R}(R k))`-measurable with `X_k = 𝒪_s(θ_k)`, let `I_N` be nonempty finite sets with
+`∑_{k ∈ I_N} θ_k² ≤ S`, and let `∑_{k ∈ I_N} X_k → Y` almost surely. Then
+`|Y| ≤ O_s(8^{1/s} 4 (2 · 4^d)^{1/2} S^{1/2})`. Lemma A.12 on each `I_N`, Lemma A.9
+(`CenteredOsBound.osBound_abs`) and `osBound_abs_of_tendsto`; this is how the sums over all of
+`rℤ^d` in Steps 2-3 (AKM.txt 22292-22339) are bounded. -/
+theorem osBound_abs_of_tendsto_lattice_sum {P : Measure (CoefficientField d Λ)}
+    (hP : LawHypotheses P) {R : ℝ} (hR : 1 ≤ R) {X : LatticeIndex d → CoefficientField d Λ → ℝ}
+    {s S : ℝ} {θ : LatticeIndex d → ℝ} (I : ℕ → Finset (LatticeIndex d)) (hI : ∀ N, (I N).Nonempty)
+    (hXloc : ∀ k, Measurable[localSigma (cube (R • latticeShift k) (2 * R))] (X k))
+    (hX : ∀ k, CenteredOsBound P (X k) s (θ k)) (hS : ∀ N, ∑ k ∈ I N, θ k ^ 2 ≤ S)
+    {Y : CoefficientField d Λ → ℝ} (hY : Measurable Y)
+    (hlim : ∀ᵐ a ∂P, Tendsto (fun N => ∑ k ∈ I N, X k a) atTop (𝓝 (Y a))) :
+    OsBound P (fun a => |Y a|) s
+      ((8 : ℝ) ^ s⁻¹ * (4 * (Real.sqrt (2 * 4 ^ d) * Real.sqrt S))) := by
+  have : IsProbabilityMeasure P := hP.1
+  refine osBound_abs_of_tendsto hY hlim fun N => ?_
+  have h := (centeredOsBound_sum_of_localSigma_cube hP hR (I N) (hI N) (fun k _ => hXloc k)
+    (fun k _ => hX k)).osBound_abs
+  refine h.mono_scale ?_
+  gcongr
+  exact hS N
+
 end Limits
 
 section GradientL1
