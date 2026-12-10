@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Green
 import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521CellMajorant
+import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Mesh
 
 /-!
 # Proposition 5.21, Step 3: the test norms on the annulus with the radius explicit
@@ -17,6 +18,11 @@ integral exponent `d` of (5.55) the test norm has no fractional part, and this f
 * `exists_abs_foldr_annulusGradient_le`: the derivatives of order `m` of `(χ_{2r} − χ_r) ∂ᵢu` are
   `≤ C r^{−d−m} ‖F‖₁`;
 * `exists_vecSmoothSobolevOneNorm_annulus_le`: `‖(χ_{2r} − χ_r) P_ā F‖_{W^{d,1}} ≤ C ‖F‖₁`;
+* `exists_abs_annulusGradientField_le`: with (5.55), `|W((χ_{2r} − χ_r) P_ā G)| ≤ C Y ‖G‖₁`;
+* `exists_abs_annulusGradientField_cutoffHeat_le_mesh`: the first display after the Green bounds,
+  the supremum over `x` by the supremum over the mesh `t r^{−d/2} ℤ^d` plus `C Y r^{−d/2}`;
+* `exists_integral_euclideanNorm_cutoffHeatVecTest_sub_le`: the printed `L¹` increment
+  `‖χ [Φ(t, · − y) − Φ(t, · − x)]‖₁ ≤ C t^{−1/2} |x − y|`.
 * `exists_norm_iteratedFDeriv_euclideanCutoff_le`: `‖∇^m χ_r‖ ≤ C r^{−m}`.
 -/
 
@@ -109,6 +115,205 @@ theorem exists_norm_iteratedFDeriv_euclideanCutoff_le (m : ℕ) :
         rw [norm_norm] at this
         exact mul_le_mul this (pow_le_pow_left₀ (norm_nonneg _) hL m) (by positivity) hM0
     _ = M * ‖E‖ ^ m * r⁻¹ ^ m := by ring
+
+/-! ## The `L¹` norm of `χ [Φ(t, · − y) − Φ(t, · − x)] e_j` -/
+
+theorem euclideanNorm_pi_single (j : Fin d) (c : ℝ) :
+    euclideanNorm (Pi.single j c : Vec d) = |c| := by
+  have h : euclideanSq (Pi.single j c : Vec d) = c ^ 2 := by
+    simp [euclideanSq, dot, Pi.single_apply, sq]
+  rw [euclideanNorm, h, Real.sqrt_sq_eq_abs]
+
+theorem tsupport_cutoffHeatVecTest_sub_subset (t : ℝ) (x y : Vec d) (j k : Fin d) :
+    tsupport ((cutoffHeatVecTest t y j - cutoffHeatVecTest t x j) k : Vec d → ℝ) ⊆
+      {z | euclideanNorm z ≤ 2} := by
+  refine closure_minimal (fun z hz => ?_)
+    (isClosed_le continuous_euclideanNorm_on_vec continuous_const)
+  by_contra h
+  apply hz
+  have h0 : euclideanCutoff 1 z = 0 :=
+    euclideanCutoff_eq_zero one_pos (by
+      have h' : 2 < euclideanNorm z := lt_of_not_ge h
+      linarith)
+  by_cases hk : k = j
+  · subst hk
+    simp [cutoffHeatVecTest, cutoffHeatTest_apply, h0]
+  · simp [cutoffHeatVecTest, hk]
+
+/-! ## The printed `L¹` increment `‖χ [Φ(t, · − y) − Φ(t, · − x)]‖₁ ≤ C t^{−1/2} |x − y|` -/
+
+theorem multiIndexList_single (k : Fin d) :
+    multiIndexList (Pi.single k (1 : Fin 2) : Fin d → Fin 2) = [k] := by
+  have hlen : (multiIndexList (Pi.single k (1 : Fin 2) : Fin d → Fin 2)).length = 1 := by
+    rw [length_multiIndexList]
+    simp [Pi.single_apply, apply_ite]
+  have hmem : ∀ j ∈ multiIndexList (Pi.single k (1 : Fin 2) : Fin d → Fin 2), j = k := by
+    intro j hj
+    simp only [multiIndexList, List.mem_flatMap, List.mem_finRange, true_and,
+      List.mem_replicate] at hj
+    obtain ⟨a, ha, rfl⟩ := hj
+    by_contra h
+    apply ha
+    simp [h]
+  obtain ⟨a, ha⟩ := List.length_eq_one_iff.1 hlen
+  rw [ha] at hmem ⊢
+  rw [hmem a (by simp)]
+
+/-- `‖∂ₖ Φ(t, ·)‖_{L¹} = C t^{−1/2}` and `∂ₖ Φ(t, ·)` is integrable. -/
+theorem exists_integral_abs_coordinateDerivative_euclideanHeatKernel :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 0 < t → ∀ k : Fin d,
+      Integrable (coordinateDerivative k (euclideanHeatKernel (d := d) t)) ∧
+      ∫ z, |coordinateDerivative k (euclideanHeatKernel (d := d) t) z| ≤
+        C * t ^ (-(1 : ℝ) / 2) := by
+  have e : ∀ (t : ℝ) (k : Fin d), coordinateDerivative k (euclideanHeatKernel (d := d) t) =
+      multiIndexDerivative (Pi.single k (1 : Fin 2) : Fin d → Fin 2)
+        (euclideanHeatKernel (d := d) t) := fun t k => by
+    change _ = (multiIndexList (Pi.single k (1 : Fin 2) : Fin d → Fin 2)).foldr
+      coordinateDerivative _
+    rw [multiIndexList_single]
+    rfl
+  set c : Fin d → ℝ := fun k =>
+    ∏ i, heatDerivConst ((Pi.single k (1 : Fin 2) : Fin d → Fin 2) i).val
+  have hc0 : ∀ k, 0 ≤ c k := fun k => Finset.prod_nonneg fun i _ => heatDerivConst_nonneg _
+  refine ⟨∑ k, c k, Finset.sum_nonneg fun k _ => hc0 k, fun t ht k => ⟨?_, ?_⟩⟩
+  · rw [e]
+    exact integrable_multiIndexDerivative_euclideanHeatKernel ht _
+  · rw [e, integral_abs_multiIndexDerivative_euclideanHeatKernel_eq ht]
+    have hs : (∑ i, ((Pi.single k (1 : Fin 2) : Fin d → Fin 2) i).val : ℕ) = 1 := by
+      simp [Pi.single_apply, apply_ite]
+    rw [hs, Nat.cast_one]
+    exact mul_le_mul_of_nonneg_right (Finset.single_le_sum (f := c) (fun k _ => hc0 k)
+      (Finset.mem_univ k)) (Real.rpow_nonneg ht.le _)
+
+/-- **The `L¹` increment of the translated heat kernel**:
+`∫ |Φ(t, z − y) − Φ(t, z − x)| dz ≤ d C t^{−1/2} ‖x − y‖`, by the fundamental theorem of calculus
+on the segment and Tonelli. -/
+theorem exists_integral_abs_euclideanHeatKernel_sub_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 0 < t → ∀ x y : Vec d,
+      ∫ z, |euclideanHeatKernel t (z - y) - euclideanHeatKernel t (z - x)| ≤
+        C * (t ^ (-(1 : ℝ) / 2) * ‖x - y‖) := by
+  obtain ⟨C, hC0, hC⟩ := exists_integral_abs_coordinateDerivative_euclideanHeatKernel (d := d)
+  refine ⟨d * C, by positivity, fun t ht x y => ?_⟩
+  set Φ : Vec d → ℝ := euclideanHeatKernel (d := d) t
+  have hΦ : ContDiff ℝ (⊤ : ℕ∞) Φ := contDiff_euclideanHeatKernel_top t
+  set v : Vec d := x - y
+  set D : Vec d → ℝ := fun w => ∑ k, |coordinateDerivative k Φ w|
+  have hDc : Continuous D := continuous_finsetSum _ fun k _ => (by
+    simpa using (foldr_coordinateDerivative_contDiff hΦ [k]).continuous.abs)
+  have hD0 : ∀ w, 0 ≤ D w := fun w => Finset.sum_nonneg fun k _ => abs_nonneg _
+  have hDint : Integrable D := integrable_finsetSum _ fun k _ => (hC t ht k).1.abs
+  have hDI : ∫ w, D w ≤ d * (C * t ^ (-(1 : ℝ) / 2)) := by
+    rw [integral_finsetSum _ fun k _ => (hC t ht k).1.abs]
+    calc ∑ k, ∫ w, |coordinateDerivative k Φ w| ≤ ∑ _k : Fin d, C * t ^ (-(1 : ℝ) / 2) :=
+          Finset.sum_le_sum fun k _ => (hC t ht k).2
+      _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  -- the derivative along the segment `s ↦ z − x + s v`
+  have hfd : ∀ w (u : Vec d), |fderiv ℝ Φ w u| ≤ D w * ‖u‖ := fun w u => by
+    have hu : u = ∑ k, u k • unitVector (d := d) k := by
+      funext i
+      simp [Finset.sum_apply, unitVector, Pi.single_apply]
+    rw [hu, map_sum]
+    simp only [map_smul, smul_eq_mul]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun k _ => ?_
+    rw [abs_mul, mul_comm]
+    have : |u k| ≤ ‖∑ k, u k • unitVector (d := d) k‖ := by
+      rw [← hu]; exact (Real.norm_eq_abs _).symm.le.trans (norm_le_pi_norm u k)
+    exact mul_le_mul_of_nonneg_left this (abs_nonneg _)
+  have hpt : ∀ z, |Φ (z - y) - Φ (z - x)| ≤ ∫ s in (0 : ℝ)..1, D (z - x + s • v) * ‖v‖ := by
+    intro z
+    have hderiv : ∀ s : ℝ, HasDerivAt (fun s : ℝ => Φ (z - x + s • v))
+        (fderiv ℝ Φ (z - x + s • v) v) s := fun s => by
+      have h1 : HasDerivAt (fun s : ℝ => z - x + s • v) v s := by
+        simpa using ((hasDerivAt_id s).smul_const v).const_add (z - x)
+      exact ((hΦ.differentiable (by simp)) _).hasFDerivAt.comp_hasDerivAt s h1
+    have hcont : Continuous fun s : ℝ => fderiv ℝ Φ (z - x + s • v) v :=
+      ((hΦ.continuous_fderiv (by simp)).comp (continuous_const.add
+        (continuous_id.smul continuous_const))).clm_apply continuous_const
+    have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hderiv s)
+      (hcont.intervalIntegrable 0 1)
+    have e1 : z - x + (1 : ℝ) • v = z - y := by simp [v]
+    have e0 : z - x + (0 : ℝ) • v = z - x := by simp
+    simp only [e1, e0] at hFTC
+    rw [← hFTC]
+    refine (intervalIntegral.abs_integral_le_integral_abs zero_le_one).trans ?_
+    refine intervalIntegral.integral_mono_on zero_le_one (hcont.abs.intervalIntegrable 0 1)
+      ((hDc.comp (continuous_const.add (continuous_id.smul continuous_const))).mul
+        continuous_const |>.intervalIntegrable 0 1) fun s _ => hfd _ _
+  -- Tonelli
+  have hmeas : Measurable fun p : Vec d × ℝ => ENNReal.ofReal (D (p.1 - x + p.2 • v) * ‖v‖) :=
+    ENNReal.measurable_ofReal.comp ((hDc.comp ((continuous_fst.sub continuous_const).add
+      (continuous_snd.smul continuous_const))).mul continuous_const).measurable
+  have hlin : ∀ z, ENNReal.ofReal (∫ s in (0 : ℝ)..1, D (z - x + s • v) * ‖v‖) =
+      ∫⁻ s in Set.Ioc (0 : ℝ) 1, ENNReal.ofReal (D (z - x + s • v) * ‖v‖) := fun z => by
+    rw [intervalIntegral.integral_of_le zero_le_one, ofReal_integral_eq_lintegral_ofReal]
+    · exact (((hDc.comp (continuous_const.add (continuous_id.smul continuous_const))).mul
+        continuous_const).integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self
+    · exact Eventually.of_forall fun s => mul_nonneg (hD0 _) (norm_nonneg _)
+  have hshift : ∀ s : ℝ, ∫⁻ z, ENNReal.ofReal (D (z - x + s • v) * ‖v‖) =
+      ENNReal.ofReal ((∫ w, D w) * ‖v‖) := fun s => by
+    have : (fun z => ENNReal.ofReal (D (z - x + s • v) * ‖v‖)) =
+        fun z => (fun w => ENNReal.ofReal (D w * ‖v‖)) (z + (s • v - x)) := by
+      funext z; congr 2; abel_nf
+    rw [this, lintegral_add_right_eq_self (fun w => ENNReal.ofReal (D w * ‖v‖)),
+      ← ofReal_integral_eq_lintegral_ofReal (hDint.mul_const _)
+        (Eventually.of_forall fun w => mul_nonneg (hD0 _) (norm_nonneg _)), integral_mul_const]
+  have hfint : Integrable fun z => |Φ (z - y) - Φ (z - x)| :=
+    (((integrable_euclideanHeatKernel ht).comp_sub_right y).sub
+      ((integrable_euclideanHeatKernel ht).comp_sub_right x)).abs
+  have hle : ENNReal.ofReal (∫ z, |Φ (z - y) - Φ (z - x)|) ≤
+      ENNReal.ofReal ((∫ w, D w) * ‖v‖) := by
+    rw [ofReal_integral_eq_lintegral_ofReal hfint (Eventually.of_forall fun z => abs_nonneg _)]
+    calc ∫⁻ z, ENNReal.ofReal |Φ (z - y) - Φ (z - x)|
+        ≤ ∫⁻ z, ∫⁻ s in Set.Ioc (0 : ℝ) 1, ENNReal.ofReal (D (z - x + s • v) * ‖v‖) :=
+          lintegral_mono fun z => (ENNReal.ofReal_le_ofReal (hpt z)).trans_eq (hlin z)
+      _ = ∫⁻ s in Set.Ioc (0 : ℝ) 1, ∫⁻ z, ENNReal.ofReal (D (z - x + s • v) * ‖v‖) :=
+          lintegral_lintegral_swap hmeas.aemeasurable
+      _ = ∫⁻ _s in Set.Ioc (0 : ℝ) 1, ENNReal.ofReal ((∫ w, D w) * ‖v‖) := by
+          simp_rw [hshift]
+      _ = ENNReal.ofReal ((∫ w, D w) * ‖v‖) := by
+          rw [lintegral_const, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter,
+            Real.volume_Ioc, sub_zero, ENNReal.ofReal_one, mul_one]
+  have h := (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (integral_nonneg hD0) (norm_nonneg _))).1 hle
+  calc ∫ z, |Φ (z - y) - Φ (z - x)| ≤ (∫ w, D w) * ‖v‖ := h
+    _ ≤ d * (C * t ^ (-(1 : ℝ) / 2)) * ‖v‖ := mul_le_mul_of_nonneg_right hDI (norm_nonneg _)
+    _ = _ := by ring
+
+/-- **The `L¹` increment of the test** (AKM 13462-13470, the second inequality):
+`‖χ [Φ(t, · − y) − Φ(t, · − x)] e_j‖_{L¹} ≤ C t^{−1/2} |x − y|`. -/
+theorem exists_integral_euclideanNorm_cutoffHeatVecTest_sub_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 0 < t → ∀ (x y : Vec d) (j : Fin d),
+      ∫ z, euclideanNorm (fun k => (cutoffHeatVecTest t y j - cutoffHeatVecTest t x j) k z) ≤
+        C * (t ^ (-(1 : ℝ) / 2) * ‖x - y‖) := by
+  obtain ⟨C, hC0, hC⟩ := exists_integral_abs_euclideanHeatKernel_sub_le (d := d)
+  refine ⟨C, hC0, fun t ht x y j => ?_⟩
+  set g : NoiseTest d := cutoffHeatTest t y - cutoffHeatTest t x
+  have hpt : ∀ z, euclideanNorm (fun k => (cutoffHeatVecTest t y j - cutoffHeatVecTest t x j) k z)
+      = |g z| := fun z => by
+    have e : (fun k => (cutoffHeatVecTest t y j - cutoffHeatVecTest t x j) k z) =
+        (Pi.single j (g z) : Vec d) := by
+      funext k
+      by_cases hk : k = j
+      · subst hk; simp [cutoffHeatVecTest, g]
+      · simp [cutoffHeatVecTest, g, hk]
+    rw [e, euclideanNorm_pi_single]
+  have hg : ∀ z, |g z| ≤ |euclideanHeatKernel t (z - y) - euclideanHeatKernel t (z - x)| :=
+    fun z => by
+      have e : g z = euclideanCutoff 1 z *
+          (euclideanHeatKernel t (z - y) - euclideanHeatKernel t (z - x)) := by
+        simp only [g, FunLike.coe_sub, Pi.sub_apply, cutoffHeatTest_apply]
+        ring
+      rw [e, abs_mul, abs_of_nonneg (euclideanCutoff_nonneg 1 z)]
+      exact mul_le_of_le_one_left (abs_nonneg _) (euclideanCutoff_le_one 1 z)
+  have hint : Integrable fun z => |g z| :=
+    (g.continuous.abs).integrable_of_hasCompactSupport g.hasCompactSupport.abs
+  have hfint : Integrable fun z =>
+      |euclideanHeatKernel (d := d) t (z - y) - euclideanHeatKernel t (z - x)| :=
+    (((integrable_euclideanHeatKernel ht).comp_sub_right y).sub
+      ((integrable_euclideanHeatKernel ht).comp_sub_right x)).abs
+  simp_rw [hpt]
+  exact (integral_mono hint hfint hg).trans (hC t ht x y)
 
 section Annulus
 
@@ -313,6 +518,108 @@ theorem exists_vecSmoothSobolevOneNorm_annulus_le :
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
           ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
         ring_nf
+
+/-- **The annulus field** `W((χ_{2r} − χ_r) P_ā f) = ∇_{2r}(f) − ∇_r(f)` (AKM 13471-13476). -/
+def annulusGradientField {r : ℝ} (hr : 0 < r) (w : VecNoiseSample d) (f : Fin d → NoiseTest d) :
+    ℝ :=
+  cutoffGradientField hd hsym ha (mul_pos two_pos hr) w f - cutoffGradientField hd hsym ha hr w f
+
+/-- **(5.55) applied to the annulus increment**: for `W` and `Y` as in (5.55) on `B_{4r}`
+(`annulus_majorant`) and every vector test `G` supported in `B̄₂`,
+`|W((χ_{2r} − χ_r) P_ā G)| ≤ C Y ‖G‖₁`, `C = C(d, ā)`. -/
+theorem exists_abs_annulusGradientField_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : VecNoiseSample d) (Y r : ℝ) (hr : 4 ≤ r),
+      (∀ f : Fin d → NoiseTest d, (∀ i, tsupport (f i : Vec d → ℝ) ⊆ Metric.closedBall 0 (4 * r)) →
+        |vecPairing w f| ≤ Y * (vecSmoothSobolevOneNorm (d : ℝ≥0) f).toReal) →
+      ∀ G : Fin d → NoiseTest d, (∀ k, tsupport (G k : Vec d → ℝ) ⊆ {y | euclideanNorm y ≤ 2}) →
+        |annulusGradientField hd hsym ha (by linarith : (0 : ℝ) < r) w G| ≤
+          C * max Y 0 * ∫ y, euclideanNorm (fun k => G k y) := by
+  obtain ⟨C, hC0, hC⟩ := exists_vecSmoothSobolevOneNorm_annulus_le hd hsym ha (d := d)
+  refine ⟨C, hC0, fun w Y r hr hY G hG => ?_⟩
+  obtain ⟨hsupp, hnorm⟩ := hC G hG r hr
+  have hN : 0 ≤ ∫ y, euclideanNorm (fun k => G k y) :=
+    integral_nonneg fun _ => PDE.vecEuclideanNorm_nonneg _
+  have e : annulusGradientField hd hsym ha (by linarith : (0 : ℝ) < r) w G =
+      vecPairing w (cutoffProjection hd hsym ha (by linarith : (0 : ℝ) < 2 * r) G -
+        cutoffProjection hd hsym ha (by linarith : (0 : ℝ) < r) G) := by
+    rw [vecPairing_sub]
+    rfl
+  rw [e]
+  refine (hY _ hsupp).trans ?_
+  have h1 := ENNReal.toReal_le_of_le_ofReal (by positivity) hnorm
+  calc Y * (vecSmoothSobolevOneNorm (d : ℝ≥0) _).toReal
+      ≤ max Y 0 * (vecSmoothSobolevOneNorm (d : ℝ≥0) _).toReal :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) ENNReal.toReal_nonneg
+    _ ≤ max Y 0 * (C * ∫ y, euclideanNorm (fun k => G k y)) :=
+        mul_le_mul_of_nonneg_left h1 (le_max_right _ _)
+    _ = _ := by ring
+
+/-- **The first display of AKM 13476-13480 ((5.57) with the mesh)**: with the mesh `δ ℤ^d`,
+`δ = t r^{−d/2}` (ruling R3 item 4), for `W`, `Y` as in (5.55), every
+`t ∈ (0, 1]` and direction `j`, if the values on the mesh are bounded, then
+`|W((χ_{2r} − χ_r) P_ā(χ Φ(t, · − x) e_j))| ≤ sup_{mesh} |…| + C Y r^{−d/2}` for every `x`. -/
+theorem exists_abs_annulusGradientField_cutoffHeat_le_mesh :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : VecNoiseSample d) (Y r : ℝ) (hr : 4 ≤ r),
+      (∀ f : Fin d → NoiseTest d, (∀ i, tsupport (f i : Vec d → ℝ) ⊆ Metric.closedBall 0 (4 * r)) →
+        |vecPairing w f| ≤ Y * (vecSmoothSobolevOneNorm (d : ℝ≥0) f).toReal) →
+      ∀ t : ℝ, 0 < t → t ≤ 1 → ∀ j : Fin d,
+        BddAbove (range fun k : LatticeIndex d =>
+          |annulusGradientField hd hsym ha (by linarith : (0 : ℝ) < r) w (cutoffHeatVecTest t
+            ((t * r ^ (-(d : ℝ) / 2)) • latticeShift k) j)|) →
+        ∀ x : Vec d,
+          |annulusGradientField hd hsym ha (by linarith : (0 : ℝ) < r) w
+            (cutoffHeatVecTest t x j)| ≤
+            (⨆ k : LatticeIndex d,
+              |annulusGradientField hd hsym ha (by linarith : (0 : ℝ) < r) w (cutoffHeatVecTest t
+                ((t * r ^ (-(d : ℝ) / 2)) • latticeShift k) j)|) +
+              C * max Y 0 * r ^ (-(d : ℝ) / 2) := by
+  obtain ⟨C₁, hC₁0, hC₁⟩ := exists_abs_annulusGradientField_le hd hsym ha (d := d)
+  obtain ⟨C₂, hC₂0, hC₂⟩ := exists_integral_euclideanNorm_cutoffHeatVecTest_sub_le (d := d)
+  refine ⟨C₁ * C₂, by positivity, fun w Y r hr hY t ht ht1 j hbdd x => ?_⟩
+  have hr0 : (0 : ℝ) < r := by linarith
+  set δ : ℝ := t * r ^ (-(d : ℝ) / 2)
+  have hδ : 0 < δ := mul_pos ht (Real.rpow_pos_of_pos hr0 _)
+  obtain ⟨k, hk⟩ := exists_norm_sub_smul_latticeShift_le hδ x
+  set A : Vec d → ℝ := fun z =>
+    annulusGradientField hd hsym ha (by linarith : (0 : ℝ) < r) w (cutoffHeatVecTest t z j)
+  -- the increment between `x` and the mesh point
+  have hinc : |A x - A (δ • latticeShift k)| ≤ C₁ * C₂ * max Y 0 * r ^ (-(d : ℝ) / 2) := by
+    have hlin : A x - A (δ • latticeShift k) = annulusGradientField hd hsym ha
+        (by linarith : (0 : ℝ) < r) w
+        (cutoffHeatVecTest t x j - cutoffHeatVecTest t (δ • latticeShift k) j) := by
+      simp only [A, annulusGradientField, cutoffGradientField, map_sub, vecPairing_sub]
+      ring
+    rw [hlin]
+    refine (hC₁ w Y r hr hY _ fun k' =>
+      tsupport_cutoffHeatVecTest_sub_subset t _ x j k').trans ?_
+    have hI := hC₂ t ht (δ • latticeShift k) x j
+    have hmesh : t ^ (-(1 : ℝ) / 2) * ‖δ • latticeShift k - x‖ ≤ r ^ (-(d : ℝ) / 2) := by
+      rw [norm_sub_rev]
+      have htM : t ^ (-(1 : ℝ) / 2) * t ≤ 1 := by
+        rw [show t ^ (-(1 : ℝ) / 2) * t = t ^ (-(1 : ℝ) / 2 + 1) by
+          rw [Real.rpow_add ht, Real.rpow_one]]
+        exact Real.rpow_le_one ht.le ht1 (by norm_num)
+      calc t ^ (-(1 : ℝ) / 2) * ‖x - δ • latticeShift k‖
+          ≤ t ^ (-(1 : ℝ) / 2) * δ :=
+            mul_le_mul_of_nonneg_left hk (Real.rpow_nonneg ht.le _)
+        _ = (t ^ (-(1 : ℝ) / 2) * t) * r ^ (-(d : ℝ) / 2) := by simp only [δ]; ring
+        _ ≤ 1 * r ^ (-(d : ℝ) / 2) :=
+            mul_le_mul_of_nonneg_right htM (Real.rpow_nonneg hr0.le _)
+        _ = _ := one_mul _
+    have hY0 : 0 ≤ C₁ * max Y 0 := mul_nonneg hC₁0 (le_max_right _ _)
+    calc C₁ * max Y 0 * ∫ y, euclideanNorm (fun k' =>
+          (cutoffHeatVecTest t x j - cutoffHeatVecTest t (δ • latticeShift k) j) k' y)
+        ≤ C₁ * max Y 0 * (C₂ * (t ^ (-(1 : ℝ) / 2) * ‖δ • latticeShift k - x‖)) :=
+          mul_le_mul_of_nonneg_left hI hY0
+      _ ≤ C₁ * max Y 0 * (C₂ * r ^ (-(d : ℝ) / 2)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hmesh hC₂0) hY0
+      _ = _ := by ring
+  have hle : |A (δ • latticeShift k)| ≤ ⨆ k : LatticeIndex d, |A (δ • latticeShift k)| :=
+    le_ciSup hbdd k
+  have := abs_sub_abs_le_abs_sub (A x) (A (δ • latticeShift k))
+  change |A x| ≤ (⨆ k : LatticeIndex d, |A (δ • latticeShift k)|) +
+    C₁ * C₂ * max Y 0 * r ^ (-(d : ℝ) / 2)
+  linarith
 
 end Annulus
 

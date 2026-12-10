@@ -3954,6 +3954,13 @@ side is $O(L^{-2})$.
   independent of `r`: the derivatives of order `m` are `≤ C r^{−d−m} ‖F‖₁` (`exists_abs_foldr_annulusGradient_le`, the
   Green bounds with `‖∇^m χ_r‖ ≤ C r^{−m}`, `exists_norm_iteratedFDeriv_euclideanCutoff_le`), and the integral-order norm
   is bounded with the volume `(8r)^d` explicit (`smoothSobolevOneNorm_natCast_le_of_foldr_le`).
+- Proposition 5.21 Step 3, the first display after the Green bounds (AKM 13476-13480): `annulusGradientField`
+  (`∇_{2r} − ∇_r = W((χ_{2r} − χ_r) P_ā ·)`), `exists_abs_annulusGradientField_le` (with (5.55):
+  `|W((χ_{2r} − χ_r) P_ā G)| ≤ C Y ‖G‖₁` for `G` supported in `B̄₂`) and `exists_abs_annulusGradientField_cutoffHeat_le_mesh`
+  (the value at `x` by the maximum over the mesh `t r^{−d/2} ℤ^d` (ruling R3 item 4) plus `C Y r^{−d/2}`), with the
+  printed `L¹` increment `‖χ[Φ(t, · − y) − Φ(t, · − x)]‖₁ ≤ C t^{−1/2}|x − y|`
+  (`exists_integral_euclideanNorm_cutoffHeatVecTest_sub_le`, from `‖∂ₖΦ(t)‖₁ = C t^{−1/2}` and the fundamental theorem
+  of calculus on the segment, `exists_integral_abs_euclideanHeatKernel_sub_le`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
