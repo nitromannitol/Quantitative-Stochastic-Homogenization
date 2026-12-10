@@ -14,21 +14,23 @@ import QuantitativeStochasticHomogenization.AppB.TheoremB10
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 3.5. The proof of Lemma 3.32 follows the proof of Lemma 3.4: the approximations `w_r` of
 (3.137)-(3.138) give the decay (3.140); (3.119) of Lemma 3.29 applied to `w_r` gives (3.141); with
-`E₁(r) = r⁻¹ inf_{p ∈ L_g} ‖u - p‖_{L̲²(B_r ∩ U)}` and `E₀(r) = r⁻¹ ‖u - g(0)‖_{L̲²(B_r ∩ U)}` this is the
-recursion `E₁(θr) ≤ ½ E₁(r) + C (r^γ + (ε/r)^α) E₀(r) + …`; the sums over the radii `θ^j r₀`, the slopes
-`∇p_j` of the minimizing affine functions and the reabsorption of `M = max E₀` give (3.139).
+`E₁(r) = r⁻¹ inf_{p ∈ L_g} ‖u - p‖_{L̲²(B_r ∩ U)}` and `E₀(r) = r⁻¹ ‖u - g(0)‖_{L̲²(B_r ∩ U)}`
+this is the recursion `E₁(θr) ≤ ½ E₁(r) + C (r^γ + (ε/r)^α) E₀(r) + …`; the sums over the radii
+`θ^j r₀`, the slopes `∇p_j` of the minimizing affine functions and the reabsorption of
+`M = max E₀` give (3.139).
 
 The geometric facts about `B_r ∩ U` used along the way (implicit in the print) come from the
 Lipschitz chart of the `C^{1,γ}` domain `U` at `0` (`exists_chart_at_zero`):
-* an interior ball `B_{r/(2(L+2))}((r/2)ν) ⊆ B_r ∩ U` (so `|B_r ∩ U| ≥ c |B_r|` and the volume ratios of
-  the sets `B_r ∩ U` at comparable radii are bounded, and an affine function `c + q·x` has
+* an interior ball `B_{r/(2(L+2))}((r/2)ν) ⊆ B_r ∩ U` (so `|B_r ∩ U| ≥ c |B_r|` and the volume
+  ratios of the sets `B_r ∩ U` at comparable radii are bounded, and an affine function `c + q·x` has
   `‖c + q·x‖_{L̲²(B_r ∩ U)} ≥ c |q| r`);
 * a path from `0` to `x ∈ B_r ∩ U` of length `≤ C|x|` in `B_{C|x|} ∩ Ū`, so
   `|g(x) - g(0)| ≤ C |x| ‖∇g‖_{L^∞(B_R ∩ U)}`.
 
 Here everything is proved for radii `R ≤ R₀` with `C` depending on `R₀` (`lemma_3_32_le`): the
 reabsorption needs `r₀` below a scale of `U`, and the passage from `r₀` to `R` uses the volume ratio
-`|B_R ∩ U| / |B_{r₀} ∩ U|` (question qa-272j on the last printed step, for `R → ∞`).
+`|B_R ∩ U| / |B_{r₀} ∩ U|`. Radii `R > R₀` (the filled gap for the last printed step) are treated
+in `Lemma332Large`.
 -/
 
 open MeasureTheory Set Filter
@@ -348,7 +350,8 @@ theorem volume_real_ratio (hL : 0 ≤ L)
     _ = _ := e
     _ ≤ _ := mul_le_mul_of_nonneg_left h2 (by positivity)
 
-/-- `‖f‖_{L̲²(B_r ∩ U)} ≤ ((t/s)^d (2(L+2))^d)^{1/2} ‖f‖_{L̲²(B_t ∩ U)}` for `s ≤ r ≤ t`, `s ≤ δ`. -/
+/-- `‖f‖_{L̲²(B_r ∩ U)} ≤ ((t/s)^d (2(L+2))^d)^{1/2} ‖f‖_{L̲²(B_t ∩ U)}` for `s ≤ r ≤ t`,
+`s ≤ δ`. -/
 theorem scalarRms_ratio_le (hL : 0 ≤ L)
     (hcork : ∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U)
     {s r t : ℝ} (hs : 0 < s) (hsδ : s ≤ δ) (hsr : s ≤ r) (hrt : r ≤ t) {f : Vec d → ℝ}
@@ -375,7 +378,8 @@ theorem dot_smul_right'' (q v : Vec d) (a : ℝ) : dot q (a • v) = a * dot q v
 
 /-- **The slope of an affine function from its size on `B_ρ ∩ U`**: with `κ = (8(L+2))⁻¹`,
 `κ (κ^d)^{1/2} ρ |q| ≤ ‖c + q·x‖_{L̲²(B_ρ ∩ U)}`. On one of two balls of radius `s/4` in the
-interior ball `B_s((ρ/2)ν)`, `s = ρ/(2(L+2))`, the affine function has modulus at least `|q| s/4`. -/
+interior ball `B_s((ρ/2)ν)`, `s = ρ/(2(L+2))`, the affine function has modulus at least
+`|q| s/4`. -/
 theorem slope_le_scalarRms (hL : 0 ≤ L)
     (hcork : ∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U)
     {ρ : ℝ} (hρ : 0 < ρ) (hρδ : ρ ≤ δ) (q : Vec d) (c : ℝ) :
@@ -432,7 +436,8 @@ theorem slope_le_scalarRms (hL : 0 ≤ L)
     have h2 : nq * s / 4 ≤ |c + dot q y| := by
       rw [e]
       rw [abs_le] at h1
-      have h3 : σ * (c' + dot q (y - z') + σ * (s / 2 * nq)) ≤ |c' + dot q (y - z') + σ * (s / 2 * nq)| := by
+      have h3 : σ * (c' + dot q (y - z') + σ * (s / 2 * nq)) ≤
+          |c' + dot q (y - z') + σ * (s / 2 * nq)| := by
         refine (le_abs_self _).trans ?_
         rw [abs_mul, hσ1, one_mul]
       have h4 : σ * (c' + dot q (y - z') + σ * (s / 2 * nq)) =
@@ -660,7 +665,8 @@ theorem step (hUo : IsOpen U) (hL : 0 ≤ L) (hν : euclideanNorm ν = 1)
       have e : (fun x => w x - (g 0 + dot q x)) =
           fun x => (u x - (g 0 + dot q x)) - (u x - w x) := by funext x; ring
       rw [e]
-      exact scalarRms_sub_le (msub (huV _ (by linarith)) (haff _ _ _)) (msub (huV _ (by linarith)) hw)
+      exact scalarRms_sub_le (msub (huV _ (by linarith)) (haff _ _ _))
+        (msub (huV _ (by linarith)) hw)
     have h4 := scalarRms_ratio_le hL hcork hρ hρδ' le_rfl h2ρ
       (msub (huV (2 * ρ) h2ρR) (haff (2 * ρ) (g 0) q))
     rw [show 2 * ρ / ρ = 2 by field_simp] at h4
@@ -1354,7 +1360,8 @@ theorem iteration {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d} {Λ α K C₂ θ �
 /-- **Lemma 3.32 for radii up to `R₀`, in real numbers** (the `g`-seminorms bounded by `S` and `H`).
 There is `C`, depending on `α, K, U, d, Λ` (through Lemma 3.29) and `R₀`, such that (3.137)-(3.138)
 for every `r ∈ [Xε, R/2]`, `R ≤ R₀`, give
-`r⁻¹ ‖u - g(0)‖_{L̲²(B_r ∩ U)} ≤ C R⁻¹ ‖u - g(0)‖_{L̲²(B_R ∩ U)} + C S + C R^γ H` for `r ∈ [εX, R]`. -/
+`r⁻¹ ‖u - g(0)‖_{L̲²(B_r ∩ U)} ≤ C R⁻¹ ‖u - g(0)‖_{L̲²(B_R ∩ U)} + C S + C R^γ H` for
+`r ∈ [εX, R]`. -/
 theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥0}
     {U : Set (Vec d)} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα0 : 0 < α) (hK : 1 ≤ K)
     (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U)
