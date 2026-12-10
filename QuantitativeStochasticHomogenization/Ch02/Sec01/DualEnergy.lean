@@ -489,28 +489,30 @@ theorem dualTrialEnergy_add_eq (a : CoefficientField d Λ) {U : Set (Vec d)} (hU
   field_simp
   ring
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-2.1, the printed route (the proof of (2.9): fix the minimizer v of μ(U, p), prove (2.10) for u
-in A(U), take the supremum with (2.3) and the change of variable u → u - v) is replaced by: an
-identity for an arbitrary competitor l_p + u with μ(U, p) recovered as an infimum (inequality
-≤), and evaluation at the single function u_* - v (inequality ≥); (2.3) is not used; the printed
-step is correct.
-
-**The inequality `≤` of (2.9)**: every `w ∈ A(U) ∩ H¹(U)` has
-`⨍_U (-½ ∇w·a∇w - p·a∇w + q·∇w) ≤ J(U, p, q)`. -/
+/-- **The inequality `≤` of (2.9)** (AKM 3549-3579): every `w ∈ A(U) ∩ H¹(U)` has
+`⨍_U (-½ ∇w·a∇w - p·a∇w + q·∇w) ≤ J(U, p, q)`. The book's proof: with the minimizer `v` of
+`μ(U, p)` and `u = w + v`, (2.10) and `μ*(U, q) ≥` the value at `u` ((2.1); this is (2.3)'s
+inequality `≤`, since `A(U) ⊆ H¹(U)`). The maximizer of (2.1) is not needed for this half, so it
+holds for every bounded `U`. -/
 theorem defectTrialEnergy_le_dualityDefect (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) {w : Vec d → ℝ} {h : Vec d → Vec d}
     (hw : IsAHarmonic a U w h) (p q : Vec d) :
     defectTrialEnergy a U p q h ≤ dualityDefect a U p q := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  -- the minimizer `v = ℓ_p + u` of `μ(U, p)` (for `d = 0` the zero function)
+  obtain ⟨u, g, hD⟩ : ∃ (u : Vec d → ℝ) (g : Vec d → Vec d), IsDirichletMinimizer a U p u g := by
+    rcases Nat.eq_zero_or_pos d with rfl | hd
+    · have h0 : trialEnergy a U p (fun _ => 0) = 0 := by simp [trialEnergy, dot]
+      refine ⟨fun _ => 0, fun _ => 0, H01_zero U, le_antisymm ?_ ?_⟩
+      · rw [h0]
+        exact dirichletEnergy_nonneg a U p
+      · exact dirichletEnergy_le_of_H01 a p (H01_zero U)
+    · have : NeZero d := ⟨hd.ne'⟩
+      exact exists_isDirichletMinimizer a hUb hU0 p
+  -- (2.1) at `w + v`, then (2.10)
+  have hle := dualTrialEnergy_le_dualEnergy a hU0 hU q (hw.1.add ((H1.linear hUb p).add hD.1.h1))
+  rw [dualTrialEnergy_add_eq a hU0 hU hD.1 hw p q, dot_comm' q p, hD.2] at hle
   unfold dualityDefect
-  suffices hs : defectTrialEnergy a U p q h - dualEnergy a U q + dot p q ≤ dirichletEnergy a U p by
-    linarith
-  refine le_csInf ⟨_, _, _, H01_zero U, rfl⟩ ?_
-  rintro E ⟨u, g, hu, rfl⟩
-  have hle := dualTrialEnergy_le_dualEnergy a hU0 hU q (hw.1.add ((H1.linear hUb p).add hu.h1))
-  rw [dualTrialEnergy_add_eq a hU0 hU hu hw p q, dot_comm' q p] at hle
-  change _ ≤ trialEnergy a U p g
   linarith
 
 /-- **The maximizer of (2.9) is the maximizer of (2.1) minus the minimizer of (1.7)**: for a

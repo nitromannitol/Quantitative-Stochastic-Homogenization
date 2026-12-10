@@ -309,10 +309,10 @@ theorem IsSlopeCorrected.comp_add {a : CoefficientField d Λ} {ξ : Vec d} {u : 
             r⁻¹ * |b| := by ring
 
 /-- **S4, stationarity, following the printed proof**: for every `z ∈ ℤ^d`, P-a.s., the corrector
-of slope `ξ` for the shifted field `T_z a` is `u(z + ·)` up to an additive constant, where `u` is the
-corrector of slope `ξ` for `a`: `u(z + ·)` is a corrector for `T_z a` (`IsSlopeCorrected.comp_add`),
-and the corrector is unique up to constants by (i)_0 for `T_z a`, which holds P-a.s. since `T_z`
-preserves `P`. In other words `∇φ_ξ(x + z, a) = ∇φ_ξ(x, T_z a)`. -/
+of slope `ξ` for the shifted field `T_z a` is `u(z + ·)` up to an additive constant, where `u` is
+the corrector of slope `ξ` for `a`: `u(z + ·)` is a corrector for `T_z a`
+(`IsSlopeCorrected.comp_add`), and the corrector is unique up to constants by (i)_0 for `T_z a`,
+which holds P-a.s. since `T_z` preserves `P`. In other words `∇φ_ξ(x + z, a) = ∇φ_ξ(x, T_z a)`. -/
 theorem ae_isSlopeCorrected_translate_eq (hd : 2 ≤ d) (hΛ : 1 < Λ)
     (P : Measure (CoefficientField d Λ)) (hP : LawHypotheses P) (z : LatticeIndex d) :
     ∀ᵐ a ∂P, ∀ (ξ : Vec d) (u u' : Vec d → ℝ), IsSlopeCorrected a ξ u →

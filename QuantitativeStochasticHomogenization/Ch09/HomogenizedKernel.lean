@@ -110,7 +110,7 @@ theorem homogenizedHeatKernel_eq_anisoKernel {A Q : Mat d} {lam : Fin d → ℝ}
 /-! ## Derivatives -/
 
 /-- The coordinate derivative is the derivative along the coordinate line. -/
-private theorem coordinateDerivative_eq_of_hasDerivAt_line {f : Vec d → ℝ} {x : Vec d} {i : Fin d}
+theorem coordinateDerivative_eq_of_hasDerivAt_line {f : Vec d → ℝ} {x : Vec d} {i : Fin d}
     {D : ℝ} (hf : DifferentiableAt ℝ f x)
     (h : HasDerivAt (fun s : ℝ => f (x + s • unitVector i)) D 0) :
     coordinateDerivative i f x = D := by
@@ -122,7 +122,7 @@ private theorem coordinateDerivative_eq_of_hasDerivAt_line {f : Vec d → ℝ} {
   exact (hf'.comp_hasDerivAt (0 : ℝ) hl).unique h
 
 /-- The derivative of `(B γ(r))_a` along a path. -/
-private theorem hasDerivAt_mulVec_apply (B : Mat d) {γ : ℝ → Vec d} {v : Vec d} {s : ℝ}
+theorem hasDerivAt_mulVec_apply (B : Mat d) {γ : ℝ → Vec d} {v : Vec d} {s : ℝ}
     (hγ : HasDerivAt γ v s) (a : Fin d) :
     HasDerivAt (fun r => (B *ᵥ γ r) a) ((B *ᵥ v) a) s := by
   simp only [Matrix.mulVec, dotProduct]
@@ -303,17 +303,20 @@ theorem hasDerivAt_homogenizedHeatKernel_heat {A : Mat d} (hsymm : A.transpose =
 
 /-! ## Gaussian bounds -/
 
-private theorem euclideanSq_nonneg_hk (v : Vec d) : 0 ≤ euclideanSq v := by
+/-- `|v|² ≥ 0` for the coordinate sum of squares `euclideanSq`. -/
+theorem euclideanSq_nonneg_hk (v : Vec d) : 0 ≤ euclideanSq v := by
   unfold euclideanSq dot
   exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
 
-private theorem sq_apply_le_euclideanSq_hk (v : Vec d) (i : Fin d) : v i ^ 2 ≤ euclideanSq v := by
+/-- One coordinate squared is at most `euclideanSq`. -/
+theorem sq_apply_le_euclideanSq_hk (v : Vec d) (i : Fin d) : v i ^ 2 ≤ euclideanSq v := by
   unfold euclideanSq dot
   rw [sq]
   exact Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg _)
     (Finset.mem_univ i)
 
-private theorem euclideanNorm_sq_hk (v : Vec d) : euclideanNorm v ^ 2 = euclideanSq v :=
+/-- `euclideanNorm v ^ 2 = euclideanSq v`. -/
+theorem euclideanNorm_sq_hk (v : Vec d) : euclideanNorm v ^ 2 = euclideanSq v :=
   Real.sq_sqrt (euclideanSq_nonneg_hk v)
 
 /-- **The frame bounds**: `|x|²/Λ ≤ x·A⁻¹x ≤ |x|²` and `|A⁻¹x|² ≤ |x|²`. -/
@@ -371,7 +374,7 @@ theorem homogenizedHeatKernel_nonneg {A : Mat d} (hdet : 0 ≤ A.det) {t : ℝ} 
     (Real.exp_pos _).le
 
 /-- `r^m e^{-εr} ≤ m!/ε^m`. -/
-private theorem pow_mul_exp_neg_le (m : ℕ) {ε r : ℝ} (hε : 0 < ε) (hr : 0 ≤ r) :
+theorem pow_mul_exp_neg_le (m : ℕ) {ε r : ℝ} (hε : 0 < ε) (hr : 0 ≤ r) :
     r ^ m * Real.exp (-(ε * r)) ≤ m.factorial / ε ^ m := by
   have h := Real.pow_div_factorial_le_exp (ε * r) (mul_nonneg hε.le hr) m
   have hf : (0 : ℝ) < m.factorial := by exact_mod_cast Nat.factorial_pos m

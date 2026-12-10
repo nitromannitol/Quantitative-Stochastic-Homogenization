@@ -624,7 +624,13 @@ Theorem 1.17) such that for every `s ∈ (0, d)` there is `C < ∞` with, for ev
 almost every coefficient field `a`, every `ε ∈ (0, 1]`, every `f ∈ W^{1,2+δ}(U)` of gradient
 `∇f` and the solutions `u^ε, u ∈ f + H¹₀(U)` of (2.71),
 `‖u^ε - u‖²_{L̲²(U)} + ‖∇u^ε - ∇u‖²_{Ĥ̲⁻¹(U)} + ‖a(·/ε)∇u^ε - ā∇u‖²_{Ĥ̲⁻¹(U)}
-+ ‖½∇u^ε·a(·/ε)∇u^ε - ½∇u·ā∇u‖_{W̲^{-2,1}(U)} ≤ C ‖∇f‖²_{L̲^{2+δ}(U)} (ε^{β(d-s)} + X ε^s)`. -/
++ ‖½∇u^ε·a(·/ε)∇u^ε - ½∇u·ā∇u‖_{W̲^{-2,1}(U)} ≤ C ‖∇f‖²_{L̲^{2+δ}(U)} (ε^{β(d-s)} + X ε^s)`.
+
+ROUTE DEVIATION (erratum E-1.62-delta0, approved 2026-12-10T03:54Z): (1.62) (AKM 3083-3086)
+prints the Meyers exponent `δ₀(d, Λ)` citing Theorem C.7, which gives `δ(U, d, Λ)` (AKM 29007);
+so `δ₀ = δ₀(U, d, Λ)` and `β(δ, U, d, Λ)` is chosen after `U` (the print: `β(δ, d, Λ)`,
+AKM 4944). A `U`-independent exponent for constant coefficients is a standard result outside the
+book, not formalized; on the class `G_η` the printed order is used for Lemma 3.31. -/
 theorem theorem_2_18 (hd : 2 ≤ d) (hΛ : 1 < Λ) {U : Set (Vec d)} (hUo : IsOpen U)
     (hUc : Convex ℝ U) (hUne : U.Nonempty) (hU : U ⊆ triadicCube d 0) {δ : ℝ} (hδ : 0 < δ) :
     ∃ β : ℝ, 0 < β ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
