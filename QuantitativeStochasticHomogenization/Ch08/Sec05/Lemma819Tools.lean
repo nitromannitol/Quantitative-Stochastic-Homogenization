@@ -471,7 +471,7 @@ The print uses, for `R ≤ √t`, (8.52) at `z` on `B_R(z)`, which needs `X(z) �
 factor.
 
 The case `√t ≤ R` is the hypothesis `Hbig` (the bound on `B_{√t}(z)` at time `t`, no scale), line
-20513; for the Green function it is `green_slice_dy_sqrt` (file `Lemma819Near`, with the F1 line and
+20513; for the Green function it is `green_slice_dy_sqrt` (file `Lemma819Near`, from (E.8), with
 the filled gap there). -/
 theorem normalizedLqNorm_two_ball_min_le {α C52 Cb t s R : ℝ} (ht : 0 < t)
     {DyP : ℝ → Vec d → Vec d → Vec d} {X : Vec d → ℝ} (hX1 : ∀ x, 1 ≤ X x)
