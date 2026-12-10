@@ -3560,6 +3560,13 @@ Statements approved by the coordinator after an independent review. Book lines a
   (`equation_8_27_statement`, 19540-19560) for every `ϕ ∈ C¹_c(B_R)` with `|∇ϕ| ≤ K R^{-(d+1)}`, `K` explicit (the
   normalization `∫ϕ = 1` is not used by (8.27)), and the print's right side read with the normalized norm, which is what its
   proof gives.
+- **Theorem 8.7 / Remark 8.8: proved given the caloric approximation (plan T8)** (`Ch08/Sec03/Theorem87.lean`).
+  `theorem_8_7_of_caloric : section_8_3_caloric_approximation_statement → theorem_8_7_statement` follows the route of
+  `theorem_3_3` (19589, 5529): the caloric approximation at every `ρ ∈ [X, R/2]` (for the restriction of `u` to
+  `B_ρ × (-ρ², 0)`) is the hypothesis of `lemma_8_9_halfCylinder` with exponent `α(d - s)` and constant `max C 1`; the scale is
+  `2X` (`O_s(2C)`). `remark_8_8_of_theorem_8_7 : theorem_8_7_statement → remark_8_8_statement` is Theorem 8.7 followed by
+  `remark_8_8_of_estimate` (19517-19588), for a solution on `(-R², 0]` through its restriction to `(-R², 0)`. Reduction: the
+  caloric approximation is a hypothesis.
 
 ## Section 8.3 and Lemma 8.9
 
