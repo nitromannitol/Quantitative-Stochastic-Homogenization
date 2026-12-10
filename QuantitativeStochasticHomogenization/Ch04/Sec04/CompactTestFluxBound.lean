@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationProof
 import QuantitativeStochasticHomogenization.Ch04.Sec04.BallCaccioppoli
 import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
+import QuantitativeStochasticHomogenization.Ch03.Sec02.Lemma34Inputs
 
 /-!
 # The pairing of a local solution with second derivatives of compact tests
@@ -30,21 +31,6 @@ theorem matrixEllipsoid_one (R : ℝ) : matrixEllipsoid (1 : Mat d) R = ball 0 R
   unfold matrixEllipsoid
   simp [Matrix.toLin'_one]
 
-/-- Restriction of a weak divergence to a smaller domain. -/
-theorem HasWeakDivergence.mono' {U V : Set (Vec d)} (hVU : V ⊆ U) {F : Vec d → Vec d}
-    {h : Vec d → ℝ} (H : HasWeakDivergence U F h) : HasWeakDivergence V F h := by
-  refine ⟨fun i => (H.1 i).mono_set hVU, H.2.1.mono_set hVU, fun ψ hψ => ?_⟩
-  have hψU : IsSpatialTest U ψ := ⟨hψ.1, hψ.2.1, hψ.2.2.trans hVU⟩
-  have h1 := H.2.2 ψ hψU
-  have e : ∀ W : Set (Vec d), tsupport ψ ⊆ W →
-      ∫ x in W, dot (F x) (gradient ψ x) = ∫ x, dot (F x) (gradient ψ x) := fun W hW => by
-    refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_
-    have hx' : x ∉ tsupport ψ := fun h => hx (hW h)
-    unfold dot gradient
-    exact Finset.sum_eq_zero fun k _ => by
-      rw [coordinateDerivative_eq_zero_of_notMem_tsupport hx' k, mul_zero]
-  rw [e V hψ.2.2, ← e U hψU.2.2, h1, setIntegral_eq_integral_of_tsupport_subset hψU.2.2,
-    setIntegral_eq_integral_of_tsupport_subset hψ.2.2]
 
 /-- **The pairing with second derivatives of a test on a ball**, from the tensor identity. -/
 theorem abs_setIntegral_mul_secondOrder_le {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)

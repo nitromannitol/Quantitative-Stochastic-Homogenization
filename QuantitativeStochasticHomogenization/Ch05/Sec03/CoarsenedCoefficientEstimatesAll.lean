@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Gradient
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem46Localization
 import QuantitativeStochasticHomogenization.Ch03.Sec03.QuarterExcessStep
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationProof
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Lemma 5.24 for every `s ∈ (0, 2)`, and `H_r(z) ≤ C`
@@ -46,7 +47,7 @@ private theorem lemma524_inputs (hd : 2 ≤ d) (hΛ : 1 < Λ) {P : Measure (Coef
   have hJm : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
       AEMeasurable (fun a => J1Heat a z r p q) P := fun z r hr p q =>
     (aestronglyMeasurable_J1Heat (by linarith) P z r (by linarith) p q).aemeasurable
-  have hcorr := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hcorr := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   have hen := hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S
   refine ⟨hJm, fun z r hr => ?_, fun z r hr =>
     aemeasurable_coarseFluxDefect S S.homogenized z (by linarith) (hJm z r hr) hcorr hen⟩

@@ -7,6 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.EnergyFromRate
 import QuantitativeStochasticHomogenization.Ch04.Sec03.AverageMeasurability
 import QuantitativeStochasticHomogenization.Ch04.Sec01.Definition45
 import QuantitativeStochasticHomogenization.Ch04.Sec01.HomogenizedFluxIdentification
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Lemma 4.16, first part: (4.58), the Cauchy step and `ξ(∞) = 0`, at a centre `x`
@@ -592,7 +593,7 @@ private theorem correctedAffineGrad_eq_field_l416 (S : HomogenizationData P)
 private theorem ae_gradientsOfA1AreCorrected_l416 (hd : 2 ≤ d) (hΛ : 1 < Λ)
     (hP : LawHypotheses P) (S : HomogenizationData P) :
     ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a := by
-  filter_upwards [ae_gradients_harmonicA1 firstOrderLiouville hd hΛ hP S] with a ha
+  filter_upwards [ae_gradients_harmonicA1 firstOrderLiouville_printed hd hΛ hP S] with a ha
   refine ⟨fun w => ?_, fun ξ => ?_⟩
   · obtain ⟨c, hc, -⟩ := ha.1 w
     refine ⟨c, ?_⟩

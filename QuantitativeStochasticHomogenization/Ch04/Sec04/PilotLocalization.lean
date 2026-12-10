@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizationUniform
 import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeLocalization
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizationEstimateReduction
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Proposition 4.11 at the exponents of the bootstrap from the single-slope estimate
@@ -76,7 +77,7 @@ theorem localizationEstimateOn_of_slopeOn (hd : 2 ≤ d) (hΛ : 1 < Λ)
   have hΛ0 : 0 ≤ Λ := by linarith
   obtain ⟨C, hC, happ⟩ := localizationApproximationUniformOn_of_ballGrowthOn hLP (by omega) hΛ0
     hs hδ hγ.le (localizationBallGrowthEstimateOn_of_innerSlopeOn hδ hα hαγ
-      (localizationInnerSlopeEstimateOn_of_correctorSlopeOn firstOrderLiouville hd hΛ hLP
+      (localizationInnerSlopeEstimateOn_of_correctorSlopeOn firstOrderLiouville_printed hd hΛ hLP
         (localizationCorrectorSlopeEstimateOn_of_slopeOn hd hΛ hLP hs hδ hγ hγs h)))
   refine ⟨C, hC, fun P hLP' W z r hr p q hp hq => ?_⟩
   obtain ⟨Z, hZ, hae⟩ := happ P hLP' W z r hr p q hp hq
@@ -264,7 +265,7 @@ theorem localizedEnergy_of_rate_heat_slope
     QSH.Frozen.localizedEnergy := by
   have hG := uniformLinearAverageEstimate_of_rate_heat_pilot hrate hH
     (pilotLocalizationEstimates_of_rate_heat_slope hrate hH hS)
-  refine localizedEnergy_of_slope firstOrderLiouville
+  refine localizedEnergy_of_slope firstOrderLiouville_printed
     fun d hd Λ s δ γ hΛ hs1 hs2 hδ hγ1 hγ2 => ?_
   have hs0 : 0 < s := by linarith
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd

@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch11.Sec04.LocalGradientHolder
 import QuantitativeStochasticHomogenization.Ch11.Sec04.HolderGluing
+import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeFromObservation
 
 /-!
 # The interior estimate for the gradient of an `L̄`-minimizer
