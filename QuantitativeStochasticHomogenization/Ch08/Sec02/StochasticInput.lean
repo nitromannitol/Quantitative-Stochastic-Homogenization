@@ -12,6 +12,7 @@ import QuantitativeStochasticHomogenization.AppB.TheoremB9
 import QuantitativeStochasticHomogenization.Ch03.Sec01.BallScaling
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientEstimates
 import QuantitativeStochasticHomogenization.Ch01.Sec03.SubadditiveLimit
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Section 8.2: the stochastic input `E(ε) ≤ C ε^{β(d - s)}`

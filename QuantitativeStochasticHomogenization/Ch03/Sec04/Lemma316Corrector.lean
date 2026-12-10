@@ -23,10 +23,8 @@ joined here into the corrector of Definition 3.14 in every direction `e`:
   (`IsSlopeCorrected.tendsto_sub_average`).
 
 With the homogenized matrix of Definition 1.2 (`exists_homogenizedMatrix`), this gives
-`homogenizationDataExists_printed`. It does not replace `homogenizationDataExists`: Theorem 3.8,
-used here, reaches `homogenizationDataExists` itself (through `theorem_2_4`, by
-`exists_ae_sublinearCorrectorFamily`, and through `Theorem38Round`, by `UniformGaussianRate`), so
-the replacement would be circular until those two uses are rerouted.
+`homogenizationDataExists`, Lemma 3.16 by the printed route: no corrector of the high-contrast
+theorem (Armstrong–Kuusi–Loher) is used.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -207,7 +205,7 @@ def printedCorrector (e : Vec d) : Corrector P e where
 /-- **Existence of homogenization data for every law**, Lemma 3.16 by the printed route
 (correctors from (i)_1, (ii)_1 and (i)_0 of Theorem 3.8, stationarity by translation, joint
 measurability by step S3) and Definition 1.2 (the homogenized matrix with the limit (1.22)). -/
-theorem homogenizationDataExists_printed : HomogenizationDataExists := by
+theorem homogenizationDataExists : HomogenizationDataExists := by
   intro d hd Λ hΛ P hP
   obtain ⟨A, hA, hlim⟩ := exists_homogenizedMatrix hP (by linarith : (0 : ℝ) ≤ Λ)
   exact ⟨{

@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.LocalizedAdditivityProof
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Lemma 5.29 from Theorem 4.6 (i)

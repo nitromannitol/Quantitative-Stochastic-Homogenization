@@ -10,6 +10,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorLinearFamily
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorSkewRepresentative
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUnitEllipticity
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUnitHomogenized
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Section 6.2: the stochastic input of Theorem 6.4
