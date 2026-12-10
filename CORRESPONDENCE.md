@@ -2981,6 +2981,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `F(B_r(x)) ⊗ Borel`-measurable: the form that the proof of Lemma 9.4 uses.
 - Lemma 9.4: "`u'(r, t, x)` is `F(B_r(x))`-measurable" is read as "almost surely equal to an `F(B_r(x))`-measurable
   random variable" (accepted by lc-coord, 2026-12-08).
+  (9.24) is omitted: route deviation, STATEMENT ERRATUM L94-grad (approved lc-coord2 2026-12-10): it bounds
+  `∇ₓ(u − u′)` while (9.14) is a `∇_y` bound; no consumer uses it (Lemma 9.10, Step 2, uses (9.23) and the measurability).
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.

@@ -261,9 +261,10 @@ variable u′(r, t, x) is F(Br(x))-measurable and satisfies the estimates
 (`C` depends on `C₀(d, Λ)`). "`F(B_r(x))`-measurable" is: almost surely equal to an
 `F(B_r(x))`-measurable random variable (the integral (9.22) of the jointly measurable integrand
 is `F(B_r(x))`-measurable up to a null set; the book does not discuss the exceptional set).
-`∇u′(r, t, ·)` is a weak gradient of `u′(r, t, ·)`, which the statement asserts to exist; (9.23)
-holds for every `a`, and (9.24) for every `a` and almost every `x` (both gradients are
-`L^∞` classes). -/
+(9.23) holds for every `a`.
+
+Statement erratum L94-grad: (9.24) is omitted: it bounds `∇ₓ(u − u′)` while (9.14) is a `∇_y`
+bound; not true for the interface (check errata/L94-grad.md); no consumer uses it. -/
 def lemma_9_4_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ C₀ : ℝ, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
@@ -277,12 +278,9 @@ def lemma_9_4_statement : Prop :=
         ∀ t ∈ Ioc (0 : ℝ) (r ^ 2),
           (∀ x : Vec d, ∃ X : CoefficientField d Λ → ℝ, Measurable[localSigma (ball x r)] X ∧
             (fun a => semigroupSolution g DPr a t x) =ᵐ[P] X) ∧
-          (∀ a, ∀ x : Vec d,
+          ∀ a, ∀ x : Vec d,
             |semigroupSolution g DyG a t x - semigroupSolution g DPr a t x| ≤
-              C * t ^ (-(1 / 2 : ℝ)) * Real.exp (-(r ^ 2) / (C * t))) ∧
-          ∀ a, ∃ Du' : Vec d → Vec d, HasWeakGradient univ (semigroupSolution g DPr a t) Du' ∧
-            ∀ᵐ x ∂(volume : Measure (Vec d)),
-              euclideanNorm (Du a t x - Du' x) ≤ C * t ^ (-(1 : ℝ)) * Real.exp (-(r ^ 2) / (C * t))
+              C * t ^ (-(1 / 2 : ℝ)) * Real.exp (-(r ^ 2) / (C * t))
 
 /-! ## The statement `S(T, K, σ)` and Lemma 9.5 -/
 
