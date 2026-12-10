@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820GradientLarge
+import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820CorrectorScale
 
 /-!
 # Theorem 8.20: the random layer of (8.71) for all radii
@@ -178,6 +179,23 @@ theorem Theorem820ScaleAt.nonneg_const {Λ : ℝ} {Pr : Measure (CoefficientFiel
   by_contra hK
   rw [not_le] at hK
   linarith [mul_neg_of_neg_of_pos hK hpos]
+
+/-- **`Theorem820ScaleAt` is monotone in the lattice family**: for `Yl ⩽ Yl'` with the supremum of
+Remark 8.14 of `Yl'` finite, `latticeSupScale Yl ⩽ latticeSupScale Yl'`
+(`latticeSupScale_mono`), and
+the bounds above the smaller scale hold above the larger one. -/
+theorem Theorem820ScaleAt.mono_family {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
+    {S : HomogenizationData Pr} {DPg DyPg : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+    {Yl Yl' : CoefficientField d Λ → LatticeIndex d → ℝ} {θ K : ℝ} {CG CE : ℝ → ℝ}
+    {a : CoefficientField d Λ} (h : Theorem820ScaleAt S DPg DyPg Yl θ K CG CE a)
+    (hle : ∀ z, Yl a z ≤ Yl' a z)
+    (hb : BddAbove (range fun z => 2 * d * Yl' a z - euclideanNorm (latticeShift z))) :
+    Theorem820ScaleAt S DPg DyPg Yl' θ K CG CE a := by
+  obtain ⟨⟨cd, hcd, hc⟩, hG, hE⟩ := h
+  have hX : ∀ y, latticeSupScale (Yl a) y ≤ latticeSupScale (Yl' a) y := latticeSupScale_mono hle hb
+  exact ⟨⟨cd, hcd, fun y => ⟨fun r hr => (hc y).1 r ((hX y).trans hr),
+    fun r hr => (hc y).2.1 r ((hX y).trans hr), fun r hr => (hc y).2.2 r ((hX y).trans hr)⟩⟩,
+    hG.mono hX, hE⟩
 
 /-! ## The scale -/
 
@@ -665,16 +683,26 @@ symmetry. The O_σ check uses `q(σ + d)/2 ⩽ ((σ + d)/2 + d)/2`, from `θ₃(
 The Step 3 input is used only at the exponent `θ = β(d - σ) > 0` of `Theorem820ScaleInputs` and
 where the supremum of Remark 8.14 at the origin is finite (almost surely), so it is assumed in that
 form: `Theorem820StepThreeInputs` with the hypotheses `0 < θ` and `BddAbove (…)` added
-(`theorem_8_20_of_envelope_inputs` is the corollary for the named input). -/
-theorem theorem_8_20_of_envelope_inputs_pos (h822 : lemma_8_22_statement)
+(`theorem_8_20_of_envelope_inputs` is the corollary for the named input). The Step 3 conclusions
+are asked only for the lattice families above a lower family `Z ⩾ 1` with `Z(z) ⩽ O_s(C_Z)`, `C_Z`
+chosen after `s` and before `θ, K, CG, CE` (the device of
+`corollary821GradientInputs_of_scaleInputs`):
+the proof takes `s = ((σ + d)/2 + d)/2` and the family `max(Yl, Z)`, `Yl` from
+`Theorem820ScaleInputs` (`osBound_max`, `Theorem820ScaleAt.mono_family`), so the
+constant `C₀` of the family, `2^{1/s} max(C₀, C_Z)`, is still chosen before `CA`. -/
+theorem theorem_8_20_of_envelope_inputs_above (h822 : lemma_8_22_statement)
     (h825 : lemma_8_25_statement) (hS : Theorem820ScaleInputs)
     (hT : ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ C81 C82 : ℝ, 0 ≤ C81 ∧ 0 ≤ C82 ∧
       CentredLemma81 d Λ C81 ∧ CentredLemma82 d Λ C82 ∧
+      ∀ s : ℝ, 0 < s → s < d → ∃ CZ : ℝ, 0 < CZ ∧
       ∀ (θ K : ℝ) (CG CE : ℝ → ℝ), 0 < θ → ∃ C₁ L : ℝ, 0 ≤ C₁ ∧ 0 ≤ L ∧
       ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
+      ∃ Z : CoefficientField d Λ → LatticeIndex d → ℝ, (∀ a z, 1 ≤ Z a z) ∧
+        (∀ z, OsBound Pr (fun a => Z a z) s CZ) ∧
       ∀ (S : HomogenizationData Pr) (DPg DyPg : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
         (Yl : CoefficientField d Λ → LatticeIndex d → ℝ), (∀ a z, 1 ≤ Yl a z) →
-      ∀ᵐ a ∂Pr, BddAbove (range fun z => 2 * d * Yl a z - euclideanNorm (latticeShift z)) →
+      ∀ᵐ a ∂Pr, (∀ z, Z a z ≤ Yl a z) →
+        BddAbove (range fun z => 2 * d * Yl a z - euclideanNorm (latticeShift z)) →
         Theorem820ScaleAt S DPg DyPg Yl θ K CG CE a →
         (∀ x, CaloricC11At S a (latticeSupScale (Yl a) x) C₁ x) ∧
         (∀ x r, latticeSupScale (Yl a) x ≤ r → (∀ (k i : Fin d),
@@ -700,21 +728,33 @@ theorem theorem_8_20_of_envelope_inputs_pos (h822 : lemma_8_22_statement)
   have hθ0 : 0 < δ' * ((d : ℝ) - σ) := mul_pos hδ' hD
   have hp0 : 0 < p := by linarith
   set q := theorem820EnvelopePower d (δ' * ((d : ℝ) - σ)) δ' σ
-  obtain ⟨C₀, K, hC₀, hS2⟩ := hS1 σ hσ hσd
+  obtain ⟨C₀l, K, hC₀l, hS2⟩ := hS1 σ hσ hσd
+  obtain ⟨CZ, hCZ, hT1'⟩ := hT1 (((σ + d) / 2 + d) / 2) (by linarith) (by linarith)
+  set C₀ := (2 : ℝ) ^ (((σ + d) / 2 + d) / 2)⁻¹ * max C₀l CZ
+  have hC₀ : 0 < C₀ := mul_pos (Real.rpow_pos_of_pos two_pos _) (lt_max_of_lt_left hC₀l)
   obtain ⟨Cos, hCos, hOs⟩ := osBound_theorem820EnvelopeRandomScale hd1 hσ hσd hC₀ hp1.le hpσ hq1 hqσ
   obtain ⟨C814, -, h814⟩ := remark_8_14 d ((σ + d) / 2) C₀ hd1 hσ' hσ'd hC₀
   refine ⟨Cos, p - 1, hCos, by linarith, fun CA => ?_⟩
   obtain ⟨CG, CE, hS3⟩ := hS2 CA
-  obtain ⟨C₁, L, hC₁, hL, hT2⟩ := hT1 (β * ((d : ℝ) - σ)) K CG CE hθc
+  obtain ⟨C₁, L, hC₁, hL, hT2⟩ := hT1' (β * ((d : ℝ) - σ)) K CG CE hθc
   have key := fun (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) =>
     theorem820_envelope_constant h822 h825 hd hΛ (K := K) CA CG CE h81 h82 hC81 hC82 hC₁ hL hθc
       hθc1 hpκ hδ1 hδ2 hδ' hσ hσd hθ0 hδrate hα hαΛ
   choose! Cf hCf0 hCf using key
   refine ⟨fun α => max (Cf α) 1, fun α => lt_of_lt_of_le one_pos (le_max_right _ _),
     fun Pr hLaw S Pg DPg DyPg hcont hgreen hgrad hsemi hNA => ?_⟩
-  obtain ⟨Yl, hY1, hYos, hae⟩ := hS3 Pr hLaw S Pg DPg DyPg hcont hgreen hgrad hsemi hNA
-  have hT3 := hT2 Pr hLaw S DPg DyPg Yl hY1
+  obtain ⟨Yl0, hY10, hYos0, hae0⟩ := hS3 Pr hLaw S Pg DPg DyPg hcont hgreen hgrad hsemi hNA
+  obtain ⟨Z, hZ1, hZos, hT2'⟩ := hT2 Pr hLaw
+  -- the lattice family above `Z`
+  set Yl : CoefficientField d Λ → LatticeIndex d → ℝ := fun a z => max (Yl0 a z) (Z a z)
+  have hY1 : ∀ a z, 1 ≤ Yl a z := fun a z => le_max_of_le_left (hY10 a z)
+  have hYos : ∀ z, OsBound Pr (fun a => Yl a z) (((σ + d) / 2 + d) / 2) C₀ := fun z =>
+    osBound_max (hYos0 z) (hZos z)
+  have hT3 := hT2' S DPg DyPg Yl hY1
   obtain ⟨hbdd, -⟩ := h814 Pr hLaw.1 Yl (fun a z => zero_le_one.trans (hY1 a z)) hYos
+  have hae : ∀ᵐ a ∂Pr, Theorem820ScaleAt S DPg DyPg Yl (β * ((d : ℝ) - σ)) K CG CE a := by
+    filter_upwards [hae0, hbdd] with a ha hb
+    exact ha.mono_family (fun z => le_max_left _ _) hb
   obtain ⟨hbcx, hbEx, hos⟩ := hOs Pr hLaw.1 Yl hY1 hYos
   have hcont' : ∀ᵐ a ∂Pr, ∀ k : Fin d, Continuous ((S.corrector (unitVector k)).potential a) :=
     ae_all_iff.2 fun k => hcont (unitVector k)
@@ -731,7 +771,7 @@ theorem theorem_8_20_of_envelope_inputs_pos (h822 : lemma_8_22_statement)
       theorem820EnvelopeRandomScale_rpow_inv hp0]
     exact abs_theorem820EnvelopeRandomBase_sub_le hp1.le q Yl a x x'
   · filter_upwards [hae, hT3, hbdd, hbcx, hbEx, hcont'] with a hsc hTa hb hbc hbE hc
-    obtain ⟨hC11, hDφ, hφg⟩ := hTa hb hsc
+    obtain ⟨hC11, hDφ, hφg⟩ := hTa (fun z => le_max_right _ _) hb hsc
     obtain ⟨hP, hG⟩ := hCf α hα hαΛ Pr S Pg DPg DyPg Yl a hLaw (hgreen a)
       (fun t ht x => hgrad a t ht x) (hsemi a) (hNA a) hc (hY1 a) hb hbE hsc hC11 hDφ hφg
     have hlo := fun y => le_theorem820EnvelopeRandomScale hd1 hp0 q (hY1 a) hbc y
@@ -753,6 +793,39 @@ theorem theorem_8_20_of_envelope_inputs_pos (h822 : lemma_8_22_statement)
     exact abs_sub_homogenizedHeatKernel_le_of_min_le (A := homogenizedMatrix Pr)
       (Y := fun y' => theorem820EnvelopeRandomScale p q Yl y' a)
       (c := max (Cf α) 1 * t ^ (-(δ' / 2) * ((d : ℝ) - σ))) ((hgreen a).symm t ht) hdiff hmin
+
+/-- **Theorem 8.20 from Lemmas 8.22, 8.25, `Theorem820ScaleInputs` and the Step 3 input at `θ > 0`
+for every lattice family**: the corollary of `theorem_8_20_of_envelope_inputs_above` with the lower
+family `Z = 1` (`O_s` by `osBound_of_le_const`). -/
+theorem theorem_8_20_of_envelope_inputs_pos (h822 : lemma_8_22_statement)
+    (h825 : lemma_8_25_statement) (hS : Theorem820ScaleInputs)
+    (hT : ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ C81 C82 : ℝ, 0 ≤ C81 ∧ 0 ≤ C82 ∧
+      CentredLemma81 d Λ C81 ∧ CentredLemma82 d Λ C82 ∧
+      ∀ (θ K : ℝ) (CG CE : ℝ → ℝ), 0 < θ → ∃ C₁ L : ℝ, 0 ≤ C₁ ∧ 0 ≤ L ∧
+      ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
+      ∀ (S : HomogenizationData Pr) (DPg DyPg : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+        (Yl : CoefficientField d Λ → LatticeIndex d → ℝ), (∀ a z, 1 ≤ Yl a z) →
+      ∀ᵐ a ∂Pr, BddAbove (range fun z => 2 * d * Yl a z - euclideanNorm (latticeShift z)) →
+        Theorem820ScaleAt S DPg DyPg Yl θ K CG CE a →
+        (∀ x, CaloricC11At S a (latticeSupScale (Yl a) x) C₁ x) ∧
+        (∀ x r, latticeSupScale (Yl a) x ≤ r → (∀ (k i : Fin d),
+          MemLp (fun z => (S.corrector (unitVector k)).grad a z i) 2
+            (volume.restrict (ball x r))) ∧
+          ∀ k : Fin d, vectorRms volume (ball x r) ((S.corrector (unitVector k)).grad a) ≤ L) ∧
+        (∀ k : Fin d, HasWeakGradient univ ((S.corrector (unitVector k)).potential a)
+          ((S.corrector (unitVector k)).grad a))) :
+    theorem_8_20_statement := by
+  refine theorem_8_20_of_envelope_inputs_above h822 h825 hS fun d Λ hd hΛ => ?_
+  obtain ⟨C81, C82, hC81, hC82, h81, h82, hT1⟩ := hT d Λ hd hΛ
+  refine ⟨C81, C82, hC81, hC82, h81, h82, fun s hs _ =>
+    ⟨1 / Real.log 2 ^ s⁻¹, div_pos one_pos (Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _),
+      fun θ K CG CE hθ => ?_⟩⟩
+  obtain ⟨C₁, L, hC₁, hL, hT2⟩ := hT1 θ K CG CE hθ
+  refine ⟨C₁, L, hC₁, hL, fun Pr hLaw => ⟨fun _ _ => 1, fun _ _ => le_rfl, fun _ => ?_,
+    fun S DPg DyPg Yl hY1 => (hT2 Pr hLaw S DPg DyPg Yl hY1).mono fun _ ha _ => ha⟩⟩
+  have : IsProbabilityMeasure Pr := hLaw.1
+  exact osBound_of_le_const measurable_const hs one_pos
+    (Filter.Eventually.of_forall fun _ => le_rfl)
 
 /-- **Theorem 8.20 from Lemmas 8.22, 8.25 and the named inputs** `Theorem820ScaleInputs` and
 `Theorem820StepThreeInputs`: the corollary of `theorem_8_20_of_envelope_inputs_pos` (the named input
