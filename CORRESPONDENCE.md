@@ -3583,6 +3583,29 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   `B_R(y')` with `R < |y' − x|` (for almost every `x`). No erratum. The Green function of Proposition E.1 satisfies it
   through the identification `∇G = ∫ ∇_x P dt` (AKM 20070). Ruling lc-coord 9 Dec 22:56Z, checked by lc-chk.
 
+## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
+
+`remark_8_14 : remark_8_14_statement`, by the printed argument (AKM 19934-20010). Book lines are those of the text
+extraction of AKM.
+
+- **Route.**
+  1. The 1-Lipschitz bound and `X(z) ≥ 2d Y(z)` are read off the supremum (`abs_latticeSupScale_sub_le`,
+     `le_latticeSupScale_latticeShift`). Boundedness of `2d Y(z) − |x − z|` does not depend on `x`, so the junk value `0`
+     of `⨆` is taken at every `x` or at none.
+  2. The dyadic bound `(2dY − r)₊ ≤ ∑_k 2^k r 1{2dY > 2^k r} ≤ C r^{−(d−σ)/(2σ)} Y^{(σ+d)/(2σ)}` for `r ≥ ½`
+     (`max_sub_le_dyadic`), then `(1 + |x − z|)^{(d−σ)/(2σ)} (2dY(z) − |x − z|)₊ ≤ O_σ(C)` (`osBound_supWeightTerm`).
+     Filled gap: the case `|x − z| < ½`, which the print leaves out, is bounded by `(3/2)^{(d−σ)/(2σ)} 2d Y(z)`, and
+     the two cases are combined with the maximum rule of `O_σ` (`osBound_max`).
+  3. The supremum is at most the `ℓ^q` norm, with the weights `(1 + |x − z|)^{−2d}` and Lemma A.4 for the series
+     (`osBound_tsum_nat`, on an enumeration of `ℤ^d`), then the power `1/q` (`remark814_key`). The sum of the weights is
+     bounded uniformly in `x` by a product of one-dimensional sums (`tsum_latticeDecayWeight_le`).
+  4. The almost sure finiteness of the supremum (first conclusion) is step 3 at `x = 0`. `X ≥ 1` when `Y ≥ 1` uses the
+     nearest lattice point (`|x − z| ≤ √d ≤ d`).
+- **Erratum 8.5-b (`q`, 19987-19988).** The print takes `q = (d − σ)/(4dσ)`. The next display needs
+  `q (d − σ)/(2σ) = 2d`, so `q = 4dσ/(d − σ)` (`remark814Exponent`), the reciprocal of the printed value. Approved in
+  coord-check-qsh-section-8-5-s8 (a note here suffices). Lemma A.4 is then used with the exponent
+  `σ/q = (d − σ)/(4d) < 1`, with its constant `C_s` (`averageConstant`).
+
 ## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
 
 Statements approved by the coordinator after an independent review (8 Dec 23:23Z).
