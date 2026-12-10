@@ -30,9 +30,11 @@ The proof of the bound:
   `∫ φ(w) F(c + ρ w) dw ≤ M ρ^{-d} ∫_{|y - c|_∞ < ρ} F`.
 * `steinSample_geometry`: a sample `y` of `x` (`|y - c_λ(x)|_∞ < ρ(x)`) has `B_{δ(x)/2}(y) ⊆ U` and
   `|x - y| ≤ K δ(x)`, `K = (4/r)(r/8 + R₀) + 1/2` (`steinSpread`).
-* `exists_lintegral_steinRegion_bump_le`: Tonelli. For a fixed `y`, all `x ∈ T` of which `y` is a
+* `exists_lintegral_steinRegion_cube_le`: Tonelli. For a fixed `y`, all `x ∈ T` of which `y` is a
   sample have comparable `δ(x)` (within the factor `2K`) and lie in a ball around `y` of radius
-  comparable to `δ(x)`, so `∫_T ρ(x)^{-d} 1[y sample of x] dx ≤ C`.
+  comparable to `δ(x)`, so `∫_T ρ(x)^{-d} 1[y sample of x] dx ≤ C`: the bound
+  `∫_T ρ(x)^{-d} ∫_{|y - c_λ(x)|_∞ < ρ(x)} F ≤ C ∫_U F` for the cubes of the samples.
+* `exists_lintegral_steinRegion_bump_le`: the same for the average against `φ`.
 * `exists_lintegral_steinRegion_sq_steinAvg_le`, `exists_lintegral_steinRegion_sq_steinRaw_le`:
   the bounds.
 -/
@@ -233,16 +235,18 @@ theorem lintegral_steinBump_mul_comp_le (F : Vec d → ℝ≥0∞) (c : Vec d) {
       ≤ ∫⁻ w, ENNReal.ofReal M * (Metric.ball c ρ).indicator F (c + ρ • w) := lintegral_mono h1
     _ = _ := by rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, hscale, mul_assoc]
 
-/-- **The kernel bound** (Tonelli): there is `C` with
-`∫_T ∫ φ(w) F(c_λ(x) + ρ(x) w) dw dx ≤ C ∫_U F` for every measurable `F ≥ 0` and `λ ∈ [1, 2]`. -/
-theorem exists_lintegral_steinRegion_bump_le (hU : Convex ℝ U) (hUo : IsOpen U)
+/-- **The kernel bound for the cubes of the samples** (Tonelli): there is `C` with
+`∫_T ρ(x)^{-d} ∫_{|y - c_λ(x)|_∞ < ρ(x)} F(y) dy dx ≤ C ∫_U F` for every measurable `F ≥ 0` and
+`λ ∈ [1, 2]`. For a fixed `y`, the `x ∈ T` whose cube contains `y` have comparable `δ(x)` and lie
+in a ball around `y` of radius comparable to `δ(x)` (`steinSample_geometry`). -/
+theorem exists_lintegral_steinRegion_cube_le (hU : Convex ℝ U) (hUo : IsOpen U)
     (hne : U.Nonempty) (hr : 0 < r) (ha : ball a r ⊆ U) {R₀ : ℝ} (hR : U ⊆ ball a R₀) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ lam : ℝ, 1 ≤ lam → lam ≤ 2 → ∀ F : Vec d → ℝ≥0∞, Measurable F →
-      ∫⁻ x in steinRegion U r, ∫⁻ w, ENNReal.ofReal (steinBump d w) *
-          F (steinCenter U a r lam x + steinRadius U x • w) ≤
+      ∫⁻ x in steinRegion U r, ENNReal.ofReal ((steinRadius U x ^ d)⁻¹) *
+          ∫⁻ y, (Metric.ball (steinCenter U a r lam x) (steinRadius U x)).indicator F y ≤
         ENNReal.ofReal C * ∫⁻ y in U, F y := by
-  obtain ⟨M, hM⟩ := exists_abs_steinBump_le (d := d)
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  obtain ⟨M, hM1⟩ : ∃ M : ℝ, M = 1 := ⟨1, rfl⟩
+  have hM0 : 0 ≤ M := hM1 ▸ zero_le_one
   have hR0 : 0 < R₀ := by
     have haU : a ∈ U := ha (show euclideanNorm (a - a) < r by
       simpa [euclideanNorm, euclideanSq, dot] using hr)
@@ -271,18 +275,17 @@ theorem exists_lintegral_steinRegion_bump_le (hU : Convex ℝ U) (hUo : IsOpen U
       (steinRegion U r).indicator
         (fun x => ENNReal.ofReal M * ENNReal.ofReal ((steinRadius U x ^ d)⁻¹)) x *
       (Metric.ball (steinCenter U a r lam x) (steinRadius U x)).indicator F y := ⟨_, rfl⟩
-  -- the average in `w` by the change of variables
-  have hstep1 : ∀ x, (steinRegion U r).indicator (fun x => ∫⁻ w, ENNReal.ofReal (steinBump d w) *
-      F (steinCenter U a r lam x + steinRadius U x • w)) x ≤ ∫⁻ y, H x y := by
+  -- the weight `ρ^{-d}`
+  have hstep1 : ∀ x, (steinRegion U r).indicator (fun x =>
+      ENNReal.ofReal ((steinRadius U x ^ d)⁻¹) *
+        ∫⁻ y, (Metric.ball (steinCenter U a r lam x) (steinRadius U x)).indicator F y) x ≤
+      ∫⁻ y, H x y := by
     intro x
     simp only [hH]
     by_cases hx : x ∈ steinRegion U r
-    · have hδ0 : 0 < euclideanInfDist U x := (euclideanInfDist_pos_iff hne).2 hx.1
-      have hρ : 0 < steinRadius U x := div_pos hδ0 hd2
-      simp only [indicator_of_mem hx]
+    · simp only [indicator_of_mem hx]
       rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-        ENNReal.ofReal_ne_top)]
-      exact lintegral_steinBump_mul_comp_le F _ hρ hM
+        ENNReal.ofReal_ne_top), hM1, ENNReal.ofReal_one, one_mul]
     · simp only [indicator_of_notMem hx, zero_mul, lintegral_zero, le_refl]
   -- measurability for Tonelli
   have hHm : AEMeasurable (Function.uncurry H) (volume.prod volume) := by
@@ -391,10 +394,11 @@ theorem exists_lintegral_steinRegion_bump_le (hU : Convex ℝ U) (hUo : IsOpen U
         · rw [indicator_of_notMem hx, zero_mul]
       rw [lintegral_congr h0, lintegral_zero]
       exact zero_le
-  calc ∫⁻ x in steinRegion U r, ∫⁻ w, ENNReal.ofReal (steinBump d w) *
-        F (steinCenter U a r lam x + steinRadius U x • w)
-      = ∫⁻ x, (steinRegion U r).indicator (fun x => ∫⁻ w, ENNReal.ofReal (steinBump d w) *
-          F (steinCenter U a r lam x + steinRadius U x • w)) x := (lintegral_indicator hT _).symm
+  calc ∫⁻ x in steinRegion U r, ENNReal.ofReal ((steinRadius U x ^ d)⁻¹) *
+        ∫⁻ y, (Metric.ball (steinCenter U a r lam x) (steinRadius U x)).indicator F y
+      = ∫⁻ x, (steinRegion U r).indicator (fun x => ENNReal.ofReal ((steinRadius U x ^ d)⁻¹) *
+          ∫⁻ y, (Metric.ball (steinCenter U a r lam x) (steinRadius U x)).indicator F y) x :=
+        (lintegral_indicator hT _).symm
     _ ≤ ∫⁻ x, ∫⁻ y, H x y := lintegral_mono hstep1
     _ = ∫⁻ y, ∫⁻ x, H x y := lintegral_lintegral_swap hHm
     _ ≤ ∫⁻ y, U.indicator (fun y => ENNReal.ofReal (M * ((2 * d + 2) * (2 * K) *
@@ -402,6 +406,35 @@ theorem exists_lintegral_steinRegion_bump_le (hU : Convex ℝ U) (hUo : IsOpen U
     _ = ∫⁻ y in U, ENNReal.ofReal (M * ((2 * d + 2) * (2 * K) * (8 * K ^ 2)) ^ d) * F y :=
         lintegral_indicator hUo.measurableSet _
     _ = _ := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+
+/-- **The kernel bound** (Tonelli): there is `C` with
+`∫_T ∫ φ(w) F(c_λ(x) + ρ(x) w) dw dx ≤ C ∫_U F` for every measurable `F ≥ 0` and `λ ∈ [1, 2]`. -/
+theorem exists_lintegral_steinRegion_bump_le (hU : Convex ℝ U) (hUo : IsOpen U)
+    (hne : U.Nonempty) (hr : 0 < r) (ha : ball a r ⊆ U) {R₀ : ℝ} (hR : U ⊆ ball a R₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ lam : ℝ, 1 ≤ lam → lam ≤ 2 → ∀ F : Vec d → ℝ≥0∞, Measurable F →
+      ∫⁻ x in steinRegion U r, ∫⁻ w, ENNReal.ofReal (steinBump d w) *
+          F (steinCenter U a r lam x + steinRadius U x • w) ≤
+        ENNReal.ofReal C * ∫⁻ y in U, F y := by
+  obtain ⟨M, hM⟩ := exists_abs_steinBump_le (d := d)
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  obtain ⟨C, hC, hK⟩ := exists_lintegral_steinRegion_cube_le hU hUo hne hr ha hR
+  refine ⟨M * C, mul_nonneg hM0 hC, fun lam h1 h2 F hF => ?_⟩
+  have hd2 : (0 : ℝ) < 2 * d + 2 := by positivity
+  calc ∫⁻ x in steinRegion U r, ∫⁻ w, ENNReal.ofReal (steinBump d w) *
+        F (steinCenter U a r lam x + steinRadius U x • w)
+      ≤ ∫⁻ x in steinRegion U r, ENNReal.ofReal M * (ENNReal.ofReal ((steinRadius U x ^ d)⁻¹) *
+          ∫⁻ y, (Metric.ball (steinCenter U a r lam x) (steinRadius U x)).indicator F y) :=
+        setLIntegral_mono' (measurableSet_steinRegion U r) fun x hx => by
+          rw [← mul_assoc]
+          exact lintegral_steinBump_mul_comp_le F _
+            (div_pos ((euclideanInfDist_pos_iff hne).2 hx.1) hd2) hM
+    _ = ENNReal.ofReal M * ∫⁻ x in steinRegion U r, ENNReal.ofReal ((steinRadius U x ^ d)⁻¹) *
+          ∫⁻ y, (Metric.ball (steinCenter U a r lam x) (steinRadius U x)).indicator F y :=
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+    _ ≤ ENNReal.ofReal M * (ENNReal.ofReal C * ∫⁻ y in U, F y) :=
+        mul_le_mul_right (hK lam h1 h2 F hF) _
+    _ = ENNReal.ofReal (M * C) * ∫⁻ y in U, F y := by
+        rw [← mul_assoc, ENNReal.ofReal_mul hM0]
 
 /-! ## The `L²` bounds -/
 
