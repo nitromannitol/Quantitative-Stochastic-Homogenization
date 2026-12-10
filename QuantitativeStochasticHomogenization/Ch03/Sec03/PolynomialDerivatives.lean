@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HomogeneousParts
 import QuantitativeStochasticHomogenization.Ch03.Sec03.SolutionLimit
+import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Dimension
 
 /-!
 # Derivatives of polynomials
@@ -18,38 +19,6 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ}
-
-/-- The derivative of a polynomial function is given by its formal partial derivatives. -/
-theorem hasFDerivAt_eval_mvPolynomial (Q : MvPolynomial (Fin d) ℝ) (x : Vec d) :
-    HasFDerivAt (fun y => MvPolynomial.eval y Q)
-      (∑ i, MvPolynomial.eval x (MvPolynomial.pderiv i Q) •
-        (ContinuousLinearMap.proj i : Vec d →L[ℝ] ℝ)) x := by
-  induction Q using MvPolynomial.induction_on with
-  | C a =>
-    simp only [MvPolynomial.eval_C, MvPolynomial.pderiv_C, map_zero, zero_smul,
-      Finset.sum_const_zero]
-    exact hasFDerivAt_const a x
-  | add p q hp hq =>
-    simp only [map_add, add_smul, Finset.sum_add_distrib]
-    exact hp.add hq
-  | mul_X p j hp =>
-    have hX : HasFDerivAt (fun y : Vec d => y j) (ContinuousLinearMap.proj j : Vec d →L[ℝ] ℝ) x :=
-      hasFDerivAt_apply j x
-    have h := hp.mul hX
-    simp only [map_mul, MvPolynomial.eval_X]
-    refine h.congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
-    classical
-    have e : ∀ i, MvPolynomial.eval x (MvPolynomial.pderiv i (MvPolynomial.X j :
-        MvPolynomial (Fin d) ℝ)) = if j = i then 1 else 0 := fun i => by
-      rw [MvPolynomial.pderiv_X, Pi.single_apply]
-      split_ifs <;> simp
-    simp only [_root_.add_apply, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
-      ContinuousLinearMap.proj_apply, smul_eq_mul, MvPolynomial.pderiv_mul, map_add, map_mul,
-      MvPolynomial.eval_X, e, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, add_mul,
-      Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.mul_sum]
-    rw [add_comm]
-    congr 1
-    exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem differentiable_eval_mvPolynomial (Q : MvPolynomial (Fin d) ℝ) :
     Differentiable ℝ fun y : Vec d => MvPolynomial.eval y Q := fun x =>
