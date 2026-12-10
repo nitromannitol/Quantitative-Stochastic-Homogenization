@@ -47,7 +47,12 @@ assembly:
   (`mainVar526_eq`, `tendsto_mainVar526`);
 * steps 3-5 at a polarization point for the localized family
   (`tendstoInMeasure_weightedFluct526_familyJ1_sub_526`, with (5.88) from
-  `LocalizedAdditivityInput`).
+  `LocalizedAdditivityInput`);
+* the chain of steps 1-9 for a bounded vector weight: the sum of the weighted fluctuations of the
+  version at the polarization points minus the main sum tends to zero in probability
+  (`tendstoInMeasure_sum_version_sub_mainSum526`; helpers `measurable_tsum_of_summable_526`,
+  `negligible_of_tendstoInMeasure_526`, `negligible_of_eventually_zero_526`,
+  `weight526_eq_zero_of_integral_abs`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -1655,5 +1660,164 @@ theorem tendstoInMeasure_weightedFluct526_familyJ1_sub_526 {s η₀ C' : ℝ} (h
   ring
 
 end Step345Polar
+
+section VectorChain
+
+section General
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+
+/-- A series of measurable functions converging at every point is measurable. -/
+theorem measurable_tsum_of_summable_526 {ι : Type*} [Countable ι] {Y : ι → Ω → ℝ}
+    (hY : ∀ k, Measurable (Y k)) (hs : ∀ a, Summable fun k => Y k a) :
+    Measurable fun a => ∑' k, Y k a :=
+  measurable_of_tendsto_metrizable' (SummationFilter.unconditional ι).filter
+    (f := fun s a => ∑ k ∈ s, Y k a) (fun s => Finset.measurable_sum s fun k _ => hY k)
+    (tendsto_pi_nhds.2 fun a => (hs a).hasSum)
+
+/-- Convergence to zero in probability is `Negligible`. -/
+theorem negligible_of_tendstoInMeasure_526 {X : ℝ → Ω → ℝ} (h : TendstoInMeasure P X atTop 0) :
+    Negligible P X := by
+  rw [tendstoInMeasure_iff_norm] at h
+  intro ε hε
+  simpa only [Pi.zero_apply, sub_zero, Real.norm_eq_abs] using h ε hε
+
+/-- A family that vanishes for large `r` is `Negligible`. -/
+theorem negligible_of_eventually_zero_526 {X : ℝ → Ω → ℝ} (h : ∀ᶠ r in atTop, ∀ ω, X r ω = 0) :
+    Negligible P X := by
+  intro ε hε
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [h] with r hr
+  have e : {ω | ε ≤ |X r ω|} = ∅ := by
+    ext ω
+    simp [hr ω, not_le.2 hε]
+  rw [e, measure_empty]
+
+end General
+
+/-- The weight of a function with `∫ |f| = 0` vanishes. -/
+theorem weight526_eq_zero_of_integral_abs {f : Vec d → ℝ} (hf : Integrable f)
+    (h0 : ∫ x, |f x| = 0) {r : ℝ} (hr : 0 < r) (t : ℝ) (y : Vec d) : weight526 f r t y = 0 := by
+  have hsub := Measure.integral_comp_inv_smul_of_nonneg volume (fun x => |f x|) hr.le
+  have h1 : ∫ x, |f (r⁻¹ • x)| = 0 := hsub.trans (by simp only [h0, smul_zero])
+  have hae : (fun x => f (r⁻¹ • x)) =ᵐ[volume] 0 := by
+    filter_upwards [(integral_eq_zero_iff_of_nonneg (fun x => abs_nonneg (f (r⁻¹ • x)))
+      (hf.comp_smul (inv_ne_zero hr.ne')).abs).1 h1] with x hx
+    simpa using hx
+  unfold weight526
+  refine integral_eq_zero_of_ae (hae.mono fun x hx => ?_)
+  simp only [Pi.zero_apply] at hx ⊢
+  rw [hx, zero_mul]
+
+variable {Λ δ γ α σ θ C₀ : ℝ}
+
+/-- **Steps 1-9 for a bounded vector weight** (the negligible terms): with
+`J_b = V(·, r^η, v_b, v'_b)`, the sum `Σ_b` of the weighted fluctuations of `J_b` against `F_b`
+(`|F_b| ≤ 1`) and the main sum `mainSum526` at the parameters `t = ρ²`, `t₁`, `L` differ by a
+quantity tending to zero in probability: step 1 at the polarization points
+(`tendstoInMeasure_weightedFluct526_version_sub_familyJ1`), steps 3-5
+(`tendstoInMeasure_weightedFluct526_familyJ1_sub_526`), the decomposition (`mainSum526_eq`) and
+the cell and frame series (`tendstoInMeasure_tsum_cellDiff526`,
+`tendstoInMeasure_tsum_frameTerm526`; for `∫ |F_b| = 0` they vanish). -/
+theorem tendstoInMeasure_sum_version_sub_mainSum526 {s η₀ β C' : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hw : BlockWindow d s δ γ η₀) (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (hc : LocalizationConstants d δ γ α σ θ C₀ C')
+    {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P] (hP : LawHypotheses P)
+    (W : LocalizedFamily d Λ δ γ α σ θ C₀) (hW : IsLocalization P s δ γ α σ θ C₀ C' W)
+    {V : CoefficientField d Λ → HeatObservationIndex d → ℝ}
+    (hVm : Measurable (Function.uncurry V))
+    (hV : ∀ᵐ a ∂P, ∀ i, V a i = J1Heat a i.1 i.2.1 i.2.2.1 i.2.2.2)
+    (hVb : ∀ a x t, 0 < t → ∀ p q, 0 ≤ V a (x, t, p, q) ∧
+      V a (x, t, p, q) ≤ Λ * euclideanSq p + euclideanSq q)
+    (hVq : ∀ a x t, 0 < t → ∀ p q, V a (x, t, p, q) = quadFormValue (polarMatrix fun k =>
+      V a (x, t, pairFst (polarPoint k), pairSnd (polarPoint k))) p q)
+    {η : ℝ} (hη : 0 < η) (hηγ : (d : ℝ) / 2 < η * γ)
+    {F : Fin (polarCount d) → Vec d → ℝ} (hFm : ∀ b, Measurable (F b))
+    (hF1 : ∀ b x, |F b x| ≤ 1) (hF : ∀ b, Integrable (F b))
+    {t₁ ρ L : ℝ → ℝ} (hρ : ∀ r, 0 < ρ r)
+    (hpar : ∀ᶠ r in atTop, 2 ≤ t₁ r ∧ t₁ r < r ^ η ∧
+      ρ r = Real.sqrt ((r ^ η) ^ 2 - t₁ r ^ 2))
+    (ht₁ : Tendsto (fun r => r ^ ((d : ℝ) / 2) * t₁ r ^ (-γ)) atTop (𝓝 0))
+    (hparC : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ η₀ ≤ t₁ r ∧ t₁ r ≤ L r ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ (d : ℝ) * L r ^ 2 ≤ ρ r ^ 2)
+    (hLt : Tendsto (fun r => L r / Real.sqrt (ρ r ^ 2)) atTop (𝓝 0))
+    (hparF : ∀ᶠ r in atTop, 1 ≤ L r ∧ 2 ≤ t₁ r ∧ L r ^ (β * η₀) ≤ t₁ r ∧
+      t₁ r ≤ L r ^ (β / (1 + δ)) ∧ 2 * trimWidth δ (t₁ r) ≤ L r ^ β ∧
+      2 * localizationOuterRadius δ (t₁ r) ≤ L r ∧ L r ^ 2 ≤ 4 * ρ r ^ 2)
+    (hL : Tendsto L atTop atTop) :
+    TendstoInMeasure P (fun r a =>
+      (∑ b, weightedFluct526 P (fun a z => V a (z, r ^ η, pairFst (polarPoint b),
+        pairSnd (polarPoint b))) r (F b) a) -
+      mainSum526 P W F r (ρ r ^ 2) (t₁ r) (L r) a) atTop 0 := by
+  obtain ⟨-, -, -, hσc, -, hθc, -, hC₀c, -⟩ := id hc
+  have hΛ0 : 0 ≤ Λ := by linarith
+  have hs : 1 ≤ s := hw.1.le
+  -- step 1 and steps 3-5 at each polarization point
+  have hD1 := fun b : Fin (polarCount d) => negligible_of_tendstoInMeasure_526
+    (tendstoInMeasure_weightedFluct526_version_sub_familyJ1 hs hΛ0 hσc hθc hC₀c W hW hVm hV hVb
+      hVq hη hηγ b (hFm b) (hF b))
+  have hD2 := fun b : Fin (polarCount d) => negligible_of_tendstoInMeasure_526
+    (tendstoInMeasure_weightedFluct526_familyJ1_sub_526 hd hΛ hw hc hP W hW
+      (p := polarP3 b) (q := polarQ3 b) (norm_pairFst_polarPoint_lt b)
+      (norm_pairSnd_polarPoint_lt b) hη hρ hpar ht₁ (hFm b) (hF b))
+  -- the cell and frame series
+  have hCF : ∀ b : Fin (polarCount d),
+      (∀ᶠ r in atTop, ∀ a, Summable fun k =>
+        cellDiff526 P W (F b) r (ρ r ^ 2) (t₁ r) (L r) (polarP3 b) (polarQ3 b) k a) ∧
+      (∀ᶠ r in atTop, ∀ a, Summable fun k => frameTerm526 P W (F b) r (ρ r ^ 2) (t₁ r) (L r)
+        (trimWidth δ (t₁ r)) (polarP3 b) (polarQ3 b) k a) ∧
+      Negligible P (fun r a => r ^ (-(d : ℝ) / 2) *
+        ∑' k, cellDiff526 P W (F b) r (ρ r ^ 2) (t₁ r) (L r) (polarP3 b) (polarQ3 b) k a) ∧
+      Negligible P (fun r a => r ^ (-(d : ℝ) / 2) * ∑' k, frameTerm526 P W (F b) r (ρ r ^ 2)
+        (t₁ r) (L r) (trimWidth δ (t₁ r)) (polarP3 b) (polarQ3 b) k a) := by
+    intro b
+    have hI0 : (0 : ℝ) ≤ ∫ x, |F b x| := integral_nonneg fun x => abs_nonneg _
+    rcases hI0.eq_or_lt with h0 | h0
+    · have hz : ∀ᶠ r : ℝ in atTop, (∀ a k,
+          cellDiff526 P W (F b) r (ρ r ^ 2) (t₁ r) (L r) (polarP3 b) (polarQ3 b) k a = 0) ∧
+          ∀ a k, frameTerm526 P W (F b) r (ρ r ^ 2) (t₁ r) (L r) (trimWidth δ (t₁ r))
+            (polarP3 b) (polarQ3 b) k a = 0 := by
+        filter_upwards [eventually_gt_atTop 0] with r hr
+        refine ⟨fun a k => ?_, fun a k => ?_⟩
+        · simp only [cellDiff526, weight526_eq_zero_of_integral_abs (hF b) h0.symm hr, sub_self,
+            zero_mul, integral_zero]
+        · simp only [frameTerm526, weight526_eq_zero_of_integral_abs (hF b) h0.symm hr, zero_mul]
+      refine ⟨hz.mono fun r hr a => ?_, hz.mono fun r hr a => ?_,
+        negligible_of_eventually_zero_526 (hz.mono fun r hr a => ?_),
+        negligible_of_eventually_zero_526 (hz.mono fun r hr a => ?_)⟩
+      · simp only [hr.1 a]
+        exact summable_zero
+      · simp only [hr.2 a]
+        exact summable_zero
+      · simp only [hr.1 a, tsum_zero, mul_zero]
+      · simp only [hr.2 a, tsum_zero, mul_zero]
+    · obtain ⟨hcs, hcn⟩ := tendstoInMeasure_tsum_cellDiff526 hd hΛ hw hc hP W hW
+        (norm_pairFst_polarPoint_lt b) (norm_pairSnd_polarPoint_lt b) (hFm b) (hF1 b) (hF b) h0
+        (t := fun r => ρ r ^ 2) (t₁ := t₁) (L := L) hparC hLt
+      obtain ⟨hfs, hfn⟩ := tendstoInMeasure_tsum_frameTerm526 hd hΛ hw hβ0 hβ1 hc hP W hW
+        (norm_pairFst_polarPoint_lt b) (norm_pairSnd_polarPoint_lt b) (hFm b) (hF1 b) (hF b) h0
+        (t := fun r => ρ r ^ 2) (t₁ := t₁) (L := L) (w := fun r => trimWidth δ (t₁ r)) hparF hL
+      exact ⟨hcs, hfs, negligible_of_tendstoInMeasure_526 hcn,
+        negligible_of_tendstoInMeasure_526 hfn⟩
+  have hN := negligible_finset_sum (Finset.univ : Finset (Fin (polarCount d))) fun b _ =>
+    (((hD1 b).add (hD2 b)).add ((hCF b).2.2.1.const_mul 9)).add ((hCF b).2.2.2.const_mul 9)
+  refine hN.tendstoInMeasure_526.congr' ?_ (ae_of_all _ fun _ => rfl)
+  have hcs := eventually_all.2 fun b => (hCF b).1
+  have hfs := eventually_all.2 fun b => (hCF b).2.1
+  filter_upwards [eventually_gt_atTop 0, hcs, hfs, hparC] with r hr hc' hf' hp
+  refine ae_of_all _ fun a => ?_
+  have hL0 : 0 < L r := by linarith [hp.1]
+  have hw0 : 0 ≤ trimWidth δ (t₁ r) := by
+    have : 0 ≤ localizationOuterRadius δ (t₁ r) := Real.rpow_nonneg (by linarith [hp.2.1]) _
+    simp only [trimWidth]
+    linarith
+  have hρ2 : 0 < ρ r ^ 2 := by have := hρ r; positivity
+  simp only
+  rw [mainSum526_eq hΛ0 hσc hθc hC₀c W P hFm hF hr hρ2 hL0 hw0 a (fun b => hc' b a)
+    (fun b => hf' b a), Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  ring
+
+end VectorChain
 
 end QSH

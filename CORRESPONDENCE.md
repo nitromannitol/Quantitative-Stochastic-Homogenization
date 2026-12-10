@@ -4472,4 +4472,8 @@ side is $O(L^{-2})$.
   Gaussian limit with converging variances, `tendstoInDistribution_gaussianReal_of_isNearGaussian_tendsto_526`
   (steps 10-11; fill). Steps 3-5 at a polarization point for the localized family,
   `tendstoInMeasure_weightedFluct526_familyJ1_sub_526` ((5.88) from `LocalizedAdditivityInput` at `r₁ = t₁(r)`,
-  `R = r^η`, `ρ = √(R² - r₁²)`; `rpow_half_mul_inv_pow_526`).
+  `R = r^η`, `ρ = √(R² - r₁²)`; `rpow_half_mul_inv_pow_526`). Steps 1-9 for a bounded vector weight: the sum of the
+  weighted fluctuations of the version at the polarization points minus the main sum tends to zero in probability,
+  `tendstoInMeasure_sum_version_sub_mainSum526` (step 1, steps 3-5, `mainSum526_eq`, (5.124), (5.125); the
+  components with `∫ |F_b| = 0` by `weight526_eq_zero_of_integral_abs`; fills `measurable_tsum_of_summable_526`,
+  `negligible_of_tendstoInMeasure_526`, `negligible_of_eventually_zero_526`).
