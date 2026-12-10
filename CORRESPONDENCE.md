@@ -3979,6 +3979,15 @@ side is $O(L^{-2})$.
   `≤ C r^{−d} ‖χΦ(t, · − z)‖₁² ≤ C r^{−d} e^{−(|z|−2)₊²/(4t)}` (`exists_integral_sq_annulus_le`, from the Green bound
   `|∇u(z)| ≤ C|z|^{−d}‖F‖₁` on the annulus; `integral_euclideanNorm_cutoffHeatVecTest_le`). The `log r` in the level is
   the count `δ^{−d} = t^{−d} r^{d²/2}` of the mesh; it is the `log^{1/2} r` of (5.51).
+- Proposition 5.21 Steps 1 and 3, the `O₂` bounds of the time integrals (5.52) and (5.56) (Lemma A.4): the integrand must
+  be jointly measurable in `(t, ω)`. `continuous_cutoffHeatK_exp` (`Ch05/Sec02/Proposition521HeatMeasurability.lean`): the
+  tests `χΦ(e^s, · − x)` are continuous in `(s, x)` in `𝓓_{B̄₂}` (a jointly smooth family with supports in a fixed compact,
+  `continuous_testDerivBCF_of_contDiff`); hence `(s, ω) ↦ L_ω(χΦ(e^s, · − c(s)))` is measurable
+  (`measurable_map_cutoffHeatTest_exp`, Carathéodory), for `L_ω = ∇₄(· e_j)` and `∇_{2r} − ∇_r`
+  (`cutoffGradientFieldCLM`, `annulusGradientFieldCLM`). `exists_osBound_timeIntegral_of_majorant`
+  (`Ch05/Sec02/Proposition521RandomFactor.lean`): Lemma A.4 (`osBound_integral`) for `∫_0^1 t^{β−1} I(t) dt` with a pathwise
+  majorant `I(t) ≤ S(t) + Z` (mesh maximum plus majorant), valid where the mesh maximum is finite; that event has full
+  measure for each `t`, hence for a.e. `t` almost surely (Fubini, `Measure.ae_ae_comm`).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
