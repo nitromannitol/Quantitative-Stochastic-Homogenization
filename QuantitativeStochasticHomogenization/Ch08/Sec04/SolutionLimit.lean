@@ -44,8 +44,9 @@ has no counterpart of these two fields (in the elliptic setting there are no tim
 are obtained from Lemma 8.1 applied to the differences `v_n - v_m`, which bounds the slices of
 the differences uniformly in time (`caloricLimit_diff_slice_le`); a fast subsequence then
 converges in `L²` of every slice, uniformly in time (`caloricLimit_fast_limit`). The gradient
-bound of the same lemma is not used for the gradients: their limit is the weak limit of the print
-(ruling of 10 Dec, Q-C1).
+bound of Lemma 8.1 on the differences is not used; the gradients are bounded by Lemma 8.1 on each
+`v_n` (the printed Caccioppoli step) and their limit is the weak limit of the print (ruling of
+10 Dec, Q-C1).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -1344,7 +1345,7 @@ theorem caloric_solution_limit {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coe
   have hwae : ∀ j n, j ≤ n → ∀ᵐ z ∂(volume.restrict (parabolicCylinder d (r j))),
       (w n).toFun z = v n z := fun j n h =>
     ae_restrict_of_ae_restrict_of_subset (hQ (hr j) (hrm h)) (hwv n)
-  -- the bound on each cylinder (AKM 6121-6126)
+  -- the bound on each cylinder (AKM 6121-6124)
   set M : ℕ → ℝ := fun j => K * r j ^ (-δ) * scalarRms volume (parabolicCylinder d (r j)) q +
     scalarRms volume (parabolicCylinder d (r j)) q
   have hM : ∀ j n, j ≤ n → scalarRms volume (parabolicCylinder d (r j)) (w n).toFun ≤ M j := by
@@ -1361,7 +1362,7 @@ theorem caloric_solution_limit {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coe
     obtain ⟨W, hWu, hWs⟩ := caloricLimit_witness hΛ hd a hr hrm w hw M hM hφ n (hu n)
     exact ⟨PDE.Parabolic.NashLower.restrictParH1 (hball hn) (hIoc hR hn) W,
       isParabolicSolution_restrict a _ _ hWs, ae_of_all _ fun z => congrFun hWu z⟩
-  · -- the bound passes to the limit (AKM 6136-6140)
+  · -- the bound passes to the limit (AKM 6133-6137)
     obtain ⟨k0, hk0⟩ := hσtop (r j)
     have hσk0 : 0 < r k0 / (4 * d) / (4 * d) := (hr j).trans_le hk0
     obtain ⟨huL, -, -⟩ := caloricLimit_slice_fields hd hr hrm w hφ k0 (hu k0)
