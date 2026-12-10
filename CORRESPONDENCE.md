@@ -3000,6 +3000,20 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (the pointwise inequality `pointwise_9_18` is split on `Y_τ(z) ⩽ √s`); for (9.81) the exponent is `q = τ/m`, `m = τ(2 − σ)/(σ(σ + 2))`,
   so that Lemma A.3 gives exactly `σ`. FILL: the Gaussian integral (`gauss_prod`), `log^{1/2}(1 + t)` (d = 2) absorbed by halving `δ`
   (`dimLog_le_rpow`), the measurability in `(a, z)`, the positive part of `Y_τ`.
+- Lemma 9.15: `Lemma915.lemma_9_15_of` (`Ch09/Sec02/Lemma915Local.lean`, `Lemma915ThreeLe.lean`, `Lemma915Two.lean`), printed step
+  proved; inputs open ((9.70) via Lemma 9.14; (4.147) of Proposition 4.27, team A's approved statement qa-269, for d = 2, as a
+  hypothesis in that form). As printed (AKM.txt 23291-23312): the identity for `K − Q` (`twoScaleFirstMoment_sub`), the corrector
+  term by Theorem 4.1 and Remark 3.19, then (9.70) for `∂_{x_k}Q` (`assemble`). Filled gaps: the corrector term is split into the
+  local term `φ(x) − (φ ∗ Φ_{x,1})(x)` (Remark 3.19 at the centre `x`, `local_term`, continuous potentials), the change of scale
+  (d ≥ 3: the large-scale limit at dyadic radii and two steps to `√t`; d = 2: (4.148) and (4.147)) and the change of centre ((4.133),
+  (4.2)); Theorem 4.1 is applied to `φ_{e_k}/2` (slope in `B₁`); (4.147) at the centre `x` by stationarity (ruling lc-coord2 07:05Z,
+  10 Dec); the factor `1 + |x − y|/√t` absorbed by `exp(−(α' − α)|x − y|²/(4t))`, `α' = (α + Λ⁻¹)/2`; `Λ = 1`: constant potentials.
+  The printed exponent `O_{2+δ}` (d > 2) is not needed (the statement has `σ < 2`).
+- `greenScale_8_76_of : theorem_8_20_statement → (∀ d Λ, propositionE1_statement d Λ) → greenScale_8_76` and
+  `lemma_9_18_of_8_20` (`Ch09/Sec02/GreenScale876Of.lean`): library bridge (no book step); inputs open (`theorem_8_20_statement`,
+  team B; Proposition E.1). `Λ = 1`: `greenScale_8_76_one_proved`; `Λ > 1`: the last conjunct (8.76) of Theorem 8.20 at
+  `σ := τ`, with `CA` the constant of Proposition E.1 (`green_gaussian_bound`), homogenization data with continuous potentials
+  (`homogenizationDataExists_continuous`), the Green family of the data and its semigroup property (bridges B2-B4).
 - Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved; inputs open ((9.73), Lemma 9.15, (9.66),
   (9.70), Proposition E.1, `parabolicGreenFunction_unique_statement`, b19 `measurableCorrectors_statement`). The proof is the end of
   the printed one (AKM.txt 24197-24204): base case `S(T₀, C)` (FILL: the book cites Nash–Aronson (E.7) for `P` only; `K` is bounded
