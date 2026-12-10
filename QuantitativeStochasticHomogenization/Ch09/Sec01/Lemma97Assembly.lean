@@ -6,10 +6,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.StochasticSeries
 
 Armstrong–Kuusi–Mourrat, Lemma 9.7, AKM.txt 22172-22366. With `r_k = 2^{k+1} √t`,
 `V_k = ∫∫ g(z)·∇_z P_{r_k}(t, y, z) P̄(s, x - y) dz dy` and `Ṽ_k = V_k - E[V_k]`, the splitting
-(9.31)
-reads `∫ u(t, y) P̄(s, x - y) dy = E[...] - Ṽ_0 - ∑_k (Ṽ_{k+1} - Ṽ_k)`; here it is used as
-the
-inequality `|Y| ≤ |E Y| + |Ṽ_0| + ∑_k |Ṽ_{k+1} - Ṽ_k|` (`abs_le_of_tendsto_telescope`), with
+(9.31) reads `∫ u(t, y) P̄(s, x - y) dy = E[...] - Ṽ_0 - ∑_k (Ṽ_{k+1} - Ṽ_k)`; here it is used as
+the inequality `|Y| ≤ |E Y| + |Ṽ_0| + ∑_k |Ṽ_{k+1} - Ṽ_k|` (`abs_le_of_tendsto_telescope`), with
 `Ṽ_k → -(Y - E Y)` from (9.13)-(9.14) (`abs_semigroupSolution_sub_le`,
 `lintegral_gradY_sub_localized_le`). The terms are bounded by (9.32) (Step 1), (9.34) (Step 2) and
 (9.37) (Step 3), all through `exists_osBound_fluxPairing_sub`, and summed by Lemma A.4
