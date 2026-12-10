@@ -38,7 +38,8 @@ Let `I(t, ω) ∈ [0, ∞]` be the integrand, `S(t, ω) ≥ 0` a jointly measura
 `S(t) ≤ O₂(θ(t))` for every `t ∈ (0, 1]`, and `Z ≤ O₂(θ_Z)`, such that, almost surely,
 `I(t) ≤ S(t) + Z` for every `t ∈ (0, 1]` at which `(t, ω)` lies in a measurable set `B` which, for
 every fixed `t`, contains almost every `ω` (the event that the maximum over the mesh is finite).
-Then `∫_0^1 t^{β-1} I(t) dt ≤ R` almost surely for some `R ≤ O₂(∫_0^1 t^{β-1} θ(t) dt + β⁻¹ θ_Z)`. -/
+Then `∫_0^1 t^{β-1} I(t) dt ≤ R` almost surely for some
+`R ≤ O₂(∫_0^1 t^{β-1} θ(t) dt + β⁻¹ θ_Z)`. -/
 theorem exists_osBound_timeIntegral_of_majorant {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {β : ℝ} (hβ : 0 < β) (I : ℝ → Ω → ℝ≥0∞) (S : ℝ → Ω → ℝ)
     (Z : Ω → ℝ) (θ : ℝ → ℝ) (θZ : ℝ) (hSm : Measurable (Function.uncurry S))

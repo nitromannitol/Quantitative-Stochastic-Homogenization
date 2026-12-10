@@ -6,7 +6,8 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521HeatMeasura
 
 Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (AKM 13373-13410):
 "it suffices to show `∫_0^1 t^{α/2-1} sup_x |G₄(Φ(t, · - x))| dt ≤ O₂(C)`" (5.52), proved by the
-maximum over the mesh (the first display after (5.54), `exists_abs_cutoffGradientField_cutoffHeat_le_mesh`;
+maximum over the mesh (the first display after (5.54),
+`exists_abs_cutoffGradientField_cutoffHeat_le_mesh`;
 its `O₂` bound `exists_osBound_iSup_mesh`), the majorant `X` of (5.54) and Lemma A.4
 (`exists_osBound_timeIntegral_of_majorant`). With the endpoint duality bound
 (`exists_abs_map_cutoffTest_le_heatTimeIntegral`) this is (5.50): for every direction `j`,

@@ -4,7 +4,8 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Step1Bound
 # Proposition 5.21, Step 3: (5.56) and (5.51) as random bounds
 
 Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 3 (AKM 13456-13497): "it
-suffices to show `∫_0^1 t^{α/2-1} sup_x |(G_{2r} − G_r)(Φ(t, · - x))| dt ≤ O₂(C r^{-d/2} log^{1/2} r)`"
+suffices to show
+`∫_0^1 t^{α/2-1} sup_x |(G_{2r} − G_r)(Φ(t, · - x))| dt ≤ O₂(C r^{-d/2} log^{1/2} r)`"
 (5.56), proved by the maximum over the mesh `t r^{-d/2} ℤ^d` (the first display after the Green
 bounds, `exists_abs_annulusGradientField_cutoffHeat_le_mesh`; its `O₂` bound
 `exists_osBound_iSup_annulus_mesh`), the majorant `Y` of (5.55) and Lemma A.4
@@ -51,7 +52,8 @@ theorem annulusGradientFieldCLM_cutoffHeatTest {r : ℝ} (hr : 0 < r) (w : VecNo
 /-- **(5.56) as a random bound** (AKM 13456-13497): for a vector white noise `W` of covariance
 `Q`, `|Q| ≤ 1`, every `r ≥ 4` with the majorant `Y ≤ O₂(θ_Y)` of (5.55) on `B_{4r}`, and every
 direction `j`, the random factor of the endpoint duality bound for `(G_{2r} − G_r)(· e_j)`,
-`∫_0^1 t^{α/2-1} sup_x |(G_{2r} − G_r)(χΦ(t, · - x) e_j)| dt + sup_x |(G_{2r} − G_r)(χΦ(1, · - x) e_j)|`,
+`∫_0^1 t^{α/2-1} sup_x |(G_{2r} − G_r)(χΦ(t, · - x) e_j)| dt`
+`+ sup_x |(G_{2r} − G_r)(χΦ(1, · - x) e_j)|`,
 is at most `R ≤ O₂(C r^{-d/2}(log^{1/2} r + θ_Y))`, `C = C(d, α, ā)`. -/
 theorem exists_osBound_annulusGradientField_heatTimeIntegral (α : ℝ≥0) (hα : 0 < (α : ℝ)) :
     ∃ C : ℝ, 0 < C ∧ ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -141,7 +143,8 @@ theorem exists_osBound_annulusGradientField_heatTimeIntegral (α : ℝ≥0) (hα
       (c := fun s => (Real.exp s * ρ) • latticeShift k) (by fun_prop)).comp
         ((Real.measurable_log.comp measurable_fst).prodMk measurable_snd))
   have hF : ∀ k, ∀ t ∈ Ioc (0 : ℝ) 1, ∀ ω, F k t ω =
-      |annulusGradientField hd hsym ha h4r (W ω) (cutoffHeatVecTest t ((t * ρ) • latticeShift k) j)| :=
+      |annulusGradientField hd hsym ha h4r (W ω)
+        (cutoffHeatVecTest t ((t * ρ) • latticeShift k) j)| :=
     fun k t ht ω => by
       simp only [F, L, Real.exp_log ht.1, annulusGradientFieldCLM_cutoffHeatTest]
   set S : ℝ → Ω → ℝ := fun t ω => ⨆ k, F k t ω
@@ -150,7 +153,8 @@ theorem exists_osBound_annulusGradientField_heatTimeIntegral (α : ℝ≥0) (hα
   set B : Set (ℝ × Ω) := {p | BddAbove (range fun k => F k p.1 p.2)}
   have hB : MeasurableSet B := measurableSet_bddAbove_range hFm
   have hSt : ∀ t ∈ Ioc (0 : ℝ) 1, S t = fun ω => ⨆ k : LatticeIndex d,
-      |annulusGradientField hd hsym ha h4r (W ω) (cutoffHeatVecTest t ((t * ρ) • latticeShift k) j)| :=
+      |annulusGradientField hd hsym ha h4r (W ω)
+        (cutoffHeatVecTest t ((t * ρ) • latticeShift k) j)| :=
     fun t ht => funext fun ω => iSup_congr fun k => hF k t ht ω
   have hBt : ∀ t ∈ Ioc (0 : ℝ) 1, ∀ ω, (t, ω) ∈ B ↔ BddAbove (range fun k : LatticeIndex d =>
       |annulusGradientField hd hsym ha h4r (W ω)
