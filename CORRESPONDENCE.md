@@ -4006,6 +4006,9 @@ side is $O(L^{-2})$.
   `M = Σ_j (R_4^j + Σ_k R_{r_k}^j) ≤ O₂(C(1 + θ_X + C₀))` (Lemma A.4 on `ℕ`, `osBound_tsum_nat_of_summable_scale`; the scales
   `r_k^{−d/2} log^{1/2} r_k` are summable); `exists_tendsto_cutoffGradientField_dyadicRadius`: almost surely `G_{r_k}(f e_j)`
   converges for every test `f`, with `|G_{r_k}(f e_j)|` and the limit `≤ M ‖f‖_{W^{α,1}}`.
+- Proposition 5.21, the translation-invariance remark (the law of `W` is invariant under translations): `Ch05/Sec02/Proposition521Translate.lean`,
+  `translateNoiseCLM` (`f ↦ f(· + p)` on tests), `shiftSample` (`g ↦ W(g(· − p))`), `isVectorWhiteNoiseLaw_map_shiftSample`
+  (`∫ f · Q f` is translation invariant) and `smoothSobolevOneNorm_translateNoiseTest` (the `W^{α,1}` norm is translation invariant).
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
