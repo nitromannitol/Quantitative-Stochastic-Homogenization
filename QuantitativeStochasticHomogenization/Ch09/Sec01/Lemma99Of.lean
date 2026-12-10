@@ -8,6 +8,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Translate
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizationTranslation
 import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62Oscillation
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorGradientStationarity
+import QuantitativeStochasticHomogenization.Ch03.Sec04.ContinuousCorrectors
 
 /-!
 # Lemma 9.9 from Theorem 8.20, Lemma 3.17 and Proposition 6.2 (pieces)
@@ -786,6 +787,107 @@ theorem fluxCorrector_stationary (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
           rw [mul_assoc]
           refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
           nlinarith [Real.rpow_nonneg hr0.le (1 - β * ((d : ℝ) - s))]
+
+/-! ## Data alignment: Theorem 8.20 for the data of Section 9.1 -/
+
+/-- **Theorem 8.20 for the data of Section 9.1** (`IsSemigroupDecayData`): the hypotheses of
+`theorem_8_20_statement` hold for `Pg := G`, `DPg := DxG`. The data are homogenization data with
+continuous potentials (`homogenizationDataExists_continuous`). The semigroup property is
+`green_semigroup_integrable`. The bound (8.47) holds with a constant function `CA` from Proposition E.1,
+chosen before the law (`green_gaussian_bound`). -/
+theorem theorem_8_20_semigroupData {Λ : ℝ} (h820 : theorem_8_20_statement)
+    (hE1 : propositionE1_statement d Λ) (hd : 2 ≤ d) (hΛ : 1 < Λ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ σ : ℝ, 0 < σ → σ < d →
+    ∃ C₀ θ : ℝ, 0 < C₀ ∧ 0 < θ ∧ ∃ C : ℝ → ℝ, (∀ α, 0 < C α) ∧
+    ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
+      (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
+      IsSemigroupDecayData P g G DxG DyG →
+    ∃ S : HomogenizationData P, HasContinuousPotentials S ∧
+    ∃ Y : Vec d → CoefficientField d Λ → ℝ,
+    Measurable (fun p : Vec d × CoefficientField d Λ => Y p.1 p.2) ∧
+    (∀ a, Continuous (fun y => Y y a)) ∧ (∀ y, OsBound P (Y y) σ C₀) ∧
+    (∀ y a, 1 ≤ Y y a) ∧
+    (∀ a (x x' : Vec d), |Y x a ^ (1 / (1 + θ)) - Y x' a ^ (1 / (1 + θ))| ≤ euclideanNorm (x - x')) ∧
+    ∀ α : ℝ, 0 < α → α < Λ⁻¹ → ∀ᵐ a ∂P,
+      ∀ (x y : Vec d) (t : ℝ), 0 < t →
+        (∀ k : Fin d, HasHeatAverage ((S.corrector (unitVector k)).potential a) t y) ∧
+        (Y y a ≤ Real.sqrt t →
+          |greenTwoScaleExpansion (homogenizedMatrix P)
+              (fun e => (S.corrector e).potential a) t x y - G a t x y| +
+            |G a t x y - homogenizedHeatKernel (homogenizedMatrix P) t (x - y)| ≤
+          C α * t ^ (-δ * ((d : ℝ) - σ)) * gaussianDecay α t (x - y)) ∧
+        (Y y a ≤ Real.sqrt t → ∀ r : ℝ, Y x a ≤ r → r ≤ Real.sqrt t / 2 →
+          MemLp (fun z => DxG a t z y -
+            greenTwoScaleExpansionGrad (homogenizedMatrix P)
+              (fun e => (S.corrector e).potential a) (fun e => (S.corrector e).grad a) t z y) 2
+            (volume.restrict (ball x r)) ∧
+          vectorRms volume (ball x r) (fun z => DxG a t z y -
+            greenTwoScaleExpansionGrad (homogenizedMatrix P)
+              (fun e => (S.corrector e).potential a) (fun e => (S.corrector e).grad a) t z y) ≤
+          C α * t ^ (-δ * ((d : ℝ) - σ)) * t ^ (-(1 : ℝ) / 2) * gaussianDecay α t (x - y)) ∧
+        (min (Y x a) (Y y a) ≤ Real.sqrt t →
+          |G a t x y - homogenizedHeatKernel (homogenizedMatrix P) t (x - y)| ≤
+          C α * t ^ (-δ * ((d : ℝ) - σ)) * gaussianDecay α t (x - y))
+ := by
+  obtain ⟨δ, hδ, h⟩ := h820 d Λ hd hΛ
+  obtain ⟨CA, hCA⟩ := Lemma918Bridges.green_gaussian_bound hE1
+  refine ⟨δ, hδ, fun σ hσ hσd => ?_⟩
+  obtain ⟨C₀, θ, hC₀, hθ, h'⟩ := h σ hσ hσd
+  obtain ⟨C, hC, h''⟩ := h' CA
+  refine ⟨C₀, θ, hC₀, hθ, C, hC, fun P g G DxG DyG hD => ?_⟩
+  obtain ⟨S, hS⟩ := homogenizationDataExists_continuous d hd Λ hΛ P hD.law
+  refine ⟨S, hS, h'' P hD.law S G DxG DyG (fun e => (hS e).2) hD.green hD.sliceGradX
+    (fun a => Lemma918Bridges.green_semigroup_integrable (by omega) a (hD.green a)) ?_⟩
+  intro a α hα hα' t ht x y
+  exact hCA a (G a) (DxG a) (DyG a) (hD.green a) α hα hα' t ht x y
+
+/-! ## The property of the scale used by Step 2 (fill (F2)) -/
+
+/-- **The reach property of the scale**, almost surely at every pair of points: if `Z ≥ 1`,
+`Z^{1/(1+θ)}` is 1-Lipschitz and `Z(z) ≤ O_{σ₈}(C₀)`, then with `c₁ = (1 + √d)^{1+θ}`,
+`Z(z) ≤ max(Y(x)/2, c₁ (|z − x| + √d)^{1/2})` for `Y = scale X Z (2c₁)`. The proof uses
+`le_reachSup_of_lipschitz` and the almost sure finiteness `ae_forall_bddAbove_reach`. -/
+theorem ae_le_scale_reach {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ θ : ℝ} (hσ₈ : 0 < σ₈)
+    (hC₀ : 0 < C₀) (hθ : 0 < θ) (P : Measure Ω) [IsProbabilityMeasure P] (Z X : Vec d → Ω → ℝ)
+    (hZ : ∀ z, OsBound P (Z z) σ₈ C₀) (hZ1 : ∀ z ω, 1 ≤ Z z ω)
+    (hZL : ∀ ω (x x' : Vec d),
+      |Z x ω ^ (1 / (1 + θ)) - Z x' ω ^ (1 / (1 + θ))| ≤ euclideanNorm (x - x')) :
+    ∀ᵐ ω ∂P, ∀ x z : Vec d, Z z ω ≤
+      max (scale (fun w => X w ω) (fun w => Z w ω) (2 * (1 + Real.sqrt d) ^ (1 + θ)) x / 2)
+        ((1 + Real.sqrt d) ^ (1 + θ) * Real.sqrt (euclideanNorm (z - x) + Real.sqrt d)) := by
+  filter_upwards [ae_forall_bddAbove_reach hσ₈ hC₀ P Z hZ hZ1] with ω hω x z
+  have hc₁0 : 0 ≤ (1 + Real.sqrt d) ^ (1 + θ) := by positivity
+  have h := le_reachSup_of_lipschitz hθ (fun w => hZ1 w ω) (hZL ω) (hω x) z
+  rw [mul_max_of_nonneg _ _ hc₁0] at h
+  refine h.trans (max_le_max ?_ le_rfl)
+  have : 2 * (1 + Real.sqrt d) ^ (1 + θ) * reachSup (fun w => Z w ω) x ≤
+      scale (fun w => X w ω) (fun w => Z w ω) (2 * (1 + Real.sqrt d) ^ (1 + θ)) x :=
+    (le_max_right _ _).trans (le_max_right _ _)
+  linarith
+
+/-! ## Step 1: the one place where `t ≤ s` enters (statement repair L99-ts, pending)
+
+After integration by parts, the middle term `ā∇(φ̃_k ∂_kP̄(t))·∇P̄(s)` of Step 1 is
+`∫ φ̃_k ∂_kP̄(t, · − y) ∂_sP̄(s, x − ·)`, weighted by `t^{-1/2} s^{-1}`. The print bounds every term by
+`t^{-1} s^{-1/2}` (AKM.txt 22516-22520), and this is where it uses `t ≤ s`. Step 1 takes this as its only hypothesis
+relating `t` and `s`. -/
+
+/-- `t^{-1/2} s^{-1} ≤ t^{-1} s^{-1/2}` for `0 < t ≤ s`. -/
+theorem middleTerm_weight_le {t s : ℝ} (ht : 0 < t) (hts : t ≤ s) :
+    t ^ (-(1 / 2 : ℝ)) * s ^ (-(1 : ℝ)) ≤ t ^ (-(1 : ℝ)) * s ^ (-(1 / 2 : ℝ)) := by
+  have hs : 0 < s := ht.trans_le hts
+  have h1 : t ^ (-(1 / 2 : ℝ)) * s ^ (-(1 : ℝ)) =
+      (t ^ (-(1 : ℝ)) * s ^ (-(1 / 2 : ℝ))) * (t ^ (1 / 2 : ℝ) * s ^ (-(1 / 2 : ℝ))) := by
+    rw [show t ^ (-(1 / 2 : ℝ)) = t ^ (-(1 : ℝ)) * t ^ (1 / 2 : ℝ) by
+        rw [← Real.rpow_add ht]; norm_num,
+      show s ^ (-(1 : ℝ)) = s ^ (-(1 / 2 : ℝ)) * s ^ (-(1 / 2 : ℝ)) by
+        rw [← Real.rpow_add hs]; norm_num]
+    ring
+  rw [h1]
+  refine mul_le_of_le_one_right (by positivity) ?_
+  rw [Real.rpow_neg hs.le, ← div_eq_mul_inv, div_le_one (by positivity)]
+  exact Real.rpow_le_rpow ht.le hts (by norm_num)
 
 end Lemma99Of
 
