@@ -15,7 +15,9 @@ Section 8.6, the last step of Step 3 in the proof of Theorem 8.20 in elliptic fo
 (8.70) and Lemma 8.24"), as used for (8.75) (AKM.txt 21443–21445). Filled gap: the details,
 deterministic, for a fixed coefficient field and `d ⩾ 2` (the `_of_two_le` statements; the
 statements without the suffix are their cases `d > 2`). For `d = 2`, `Ḡ` is the limit (8.50)
-and its derivatives obey the same bounds (`Corollary821GreenBar.lean`).
+and its derivatives obey the same bounds (`Corollary821GreenBar.lean`), and the combination applies
+these bounds to `G(·, y) − c(y)`, which has the same weak gradient (erratum E3,
+`vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le` in `Corollary821Combination.lean`).
 
 With `R = |x − y|`, constants `m_k` and skew matrices `c_k`, the frozen expansion
 `F̃ = Ḡ(· − y) + ∑_k (φ_k − m_k) ∂_kḠ(· − y)` has the weak gradient `regLFrozenGrad` and

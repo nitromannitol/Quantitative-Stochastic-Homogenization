@@ -4583,9 +4583,10 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
     (`exists_lattice_parabolicLipschitzEstimateAbove`), Remark 8.14 (`remark_8_14`) for its finiteness, and the power
     rule for `X^{d/2}`, index `σd/2` (`osBound_theorem820Scale`). Filled gap: the hypothesis asks for a real scale `≥ 1`
     everywhere, jointly measurable, with `OsBound`; `X = max 1 (latticeSupScale Y)` equals the scale of Remark 8.14
-    almost surely. Filled gap, `Λ = 1` (`theorem_8_7_statement` is stated for `1 < Λ`): a field with `Λ = 1` is a field
-    with `Λ = 2` (`coefficientFieldWiden`, the same matrix field); the law is carried over (`lawHypotheses_map_widen`)
-    and the scale for `Λ = 2` is pulled back. Neither changes the printed route.
+    almost surely. Filled gap, `Λ = 1` (the print fixes `Λ ⩾ 1`, AKM 523; `theorem_8_7_statement` is stated
+    for `1 < Λ`): a field with `Λ = 1` is a field with `Λ = 2` (`coefficientFieldWiden`, the same matrix field); the
+    law is carried over (`lawHypotheses_map_widen`) and the scale for `Λ = 2` is pulled back. Neither changes the
+    printed route.
 
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
@@ -4888,7 +4889,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - **`Ḡ` away from the pole** (`d > 2`; the print uses `Ḡ` only through (8.49), AKM 19906-19920):
   - closed form `Ḡ(w) = (4π)^{−d/2} (det ā)^{−1/2} Γ(d/2 − 1) (4/(w·ā⁻¹w))^{d/2−1}` for `w ≠ 0`
     (`regL_homogenizedEllipticGreen_eq_closedForm`), from `Ḡ = ∫_0^∞ P̄(t, ·) dt` and the Gamma integral;
-  - `Ḡ` is `C^∞` near every `w ≠ 0` (`regL_contDiffAt_homogenizedEllipticGreen`);
+  - `Ḡ` is `C^∞` near every `w ≠ 0` (`regL_contDiffAt_homogenizedEllipticGreen`, the case `d > 2` of
+    `regL_contDiffAt_homogenizedEllipticGreen_of_two_le` below);
   - `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0`, `d ⩾ 2` (`regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le`;
     `regL_sum_hessian_homogenizedEllipticGreen_eq_zero` is its case `d > 2`): differentiation under the time integral,
     the heat equation of `P̄` and `P̄(t, w) → 0` as `t → 0⁺` and `t → ∞`.
