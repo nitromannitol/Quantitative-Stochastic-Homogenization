@@ -3355,6 +3355,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `bound_9_69_finite` along `T = n + 3` and (9.3) in the limit form of b23
   (`correctorRepresentation_9_3_statement`, open input), with `e = Λ⁻¹e_k`. Inputs open
   (Proposition E.1, Theorem 9.1, Lemma 9.6, b23).
+- `QSH.Lemma914.estimate_9_69_smul_of`: (9.69) for `e = (cΛ⁻¹)e_k`, `0 < c ≤ 1` (in D5 `c = 1/2`,
+  so that `e ∈ B₁` for every `Λ ≥ 1`), `φ_e ∗ (P̄(s') − P̄(s)) − c∫_{1+s'}^{1+s} u = O_σ(C)`. Filled
+  gap (as for `semigroupSolution_b23_eq`): b23's `u_e = c·momentSolution` by linearity of (9.2) in the
+  datum (`semigroupSolution_b23_smul_eq`). Inputs open (Proposition E.1, Theorem 9.1, Lemma 9.6, b23).
 - `QSH.Lemma914.estimate_9_65_bounded_time`: filled gap: the step "|m(1, x)| ⩽ C" (AKM.txt 23214;
   `|m(1, y)|` at 23196 for `d > 2`) in the form `t ∈ [1, T₀]`, from (9.63), every `d`.
 - Filled gaps: "sending `T → ∞`" in an `O_σ` bound is Fatou's lemma (`aeOsBound_abs_of_tendsto`;
