@@ -27,7 +27,7 @@ variable {d : ℕ}
 def trigFactor (b : Bool) (n : ℤ) (t : ℝ) : ℂ :=
   if b then -Complex.I * (Real.sin (Real.pi * n * t) : ℂ) else (Real.cos (Real.pi * n * t) : ℂ)
 
-theorem cellExp_two_eq_prod (k : Fin d → ℤ) (x : Vec d) :
+private theorem cellExp_two_eq_prod (k : Fin d → ℤ) (x : Vec d) :
     cellExp 2 k x = ∏ i, Complex.exp (-(Real.pi * Complex.I) * (((k i : ℝ) * x i : ℝ) : ℂ)) := by
   rw [← Complex.exp_sum]
   unfold cellExp
@@ -70,7 +70,7 @@ private theorem sum_bool_factor (b : Bool) (n : ℤ) (t : ℝ) :
       Complex.I_sq
 
 /-- **The sum of the characters over the reflected copies.** -/
-theorem sum_flip_cellExp (p : Fin d → Bool) (k : Fin d → ℤ) (y : Vec d) :
+private theorem sum_flip_cellExp (p : Fin d → Bool) (k : Fin d → ℤ) (y : Vec d) :
     ∑ ε : Fin d → Bool, (paritySign p ε : ℂ) * cellExp 2 k (flip ε y) =
       2 ^ d * ∏ i, trigFactor (p i) (k i) (y i) := by
   have e : ∀ ε : Fin d → Bool, (paritySign p ε : ℂ) * cellExp 2 k (flip ε y) =
@@ -128,24 +128,26 @@ theorem cellCoeff_parityRefl (p : Fin d → Bool) {g : Vec d → ℝ}
 /-- The reflected frequency `σ_ε k`. -/
 def flipFreq (ε : Fin d → Bool) (k : Fin d → ℤ) : Fin d → ℤ := fun i => if ε i then -k i else k i
 
-theorem flipFreq_cast (ε : Fin d → Bool) (k : Fin d → ℤ) (i : Fin d) :
+private theorem flipFreq_cast (ε : Fin d → Bool) (k : Fin d → ℤ) (i : Fin d) :
     ((flipFreq ε k i : ℤ) : ℝ) = flipSign ε i * k i := by
   unfold flipFreq flipSign
   split_ifs <;> push_cast <;> ring
 
+/-- The frequencies of `σ_ε k` are those of `k` with the signs of `σ_ε`. -/
 theorem cellFreq_flipFreq (ε : Fin d → Bool) (k : Fin d → ℤ) (l : Fin d) :
     cellFreq 2 (flipFreq ε k) l = flipSign ε l * cellFreq 2 k l := by
   unfold cellFreq
   rw [flipFreq_cast]
   ring
 
+/-- `|ξ_{σ_ε k}|² = |ξ_k|²`. -/
 theorem cellSq_flipFreq (ε : Fin d → Bool) (k : Fin d → ℤ) : cellSq (flipFreq ε k) = cellSq k := by
   unfold cellSq
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [cellFreq_flipFreq]
   linear_combination (cellFreq 2 k l ^ 2) * flipSign_mul_self ε l
 
-theorem cellExp_flip (ε : Fin d → Bool) (k : Fin d → ℤ) (x : Vec d) :
+private theorem cellExp_flip (ε : Fin d → Bool) (k : Fin d → ℤ) (x : Vec d) :
     cellExp 2 (flipFreq ε k) (flip ε x) = cellExp 2 k x := by
   have h : (∑ i, ((flipFreq ε k i : ℤ) : ℝ) * flip ε x i) = ∑ i, (k i : ℝ) * x i :=
     Finset.sum_congr rfl fun i _ => by
@@ -154,10 +156,11 @@ theorem cellExp_flip (ε : Fin d → Bool) (k : Fin d → ℤ) (x : Vec d) :
   unfold cellExp
   rw [h]
 
-theorem preimage_flip_reflCell (ε : Fin d → Bool) : flip ε ⁻¹' reflCell d = reflCell d := by
+private theorem preimage_flip_reflCell (ε : Fin d → Bool) : flip ε ⁻¹' reflCell d = reflCell d := by
   ext x
   simp only [Set.mem_preimage, mem_reflCell, abs_flip_apply]
 
+/-- The reflection `σ_ε` preserves the Lebesgue measure on `□̃ = (-1, 1)^d`. -/
 theorem measurePreserving_flip_reflCell (ε : Fin d → Bool) :
     MeasurePreserving (flip ε) (volume.restrict (reflCell d)) (volume.restrict (reflCell d)) := by
   have h := (measurePreserving_flip (d := d) ε).restrict_preimage_emb
@@ -175,6 +178,7 @@ theorem cellCoeff_comp_flip (ε : Fin d → Bool) (g : Vec d → ℂ) (k : Fin d
     simp only
     rw [flip_flip, ← cellExp_flip ε k (flip ε x), flip_flip])
 
+/-- The Fourier coefficients on `□̃` are linear under multiplication by a constant. -/
 theorem cellCoeff_const_mul (c : ℂ) (g : Vec d → ℂ) (k : Fin d → ℤ) :
     cellCoeff 2 (fun x => c * g x) k = c * cellCoeff 2 g k := by
   rw [cellCoeff_eq, cellCoeff_eq, cellInt, cellInt, mul_smul_comm, ← integral_const_mul]

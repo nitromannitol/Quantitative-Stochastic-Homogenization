@@ -38,16 +38,16 @@ variable {d : ℕ}
 /-! ## The test `ψ_{k,l}` -/
 
 /-- The factors `sin(π k_l t)` (`i = l`) and `cos(π k_i t)` (`i ≠ l`). -/
-def faceTestFactor (k : Fin d → ℤ) (l i : Fin d) (t : ℝ) : ℝ :=
+private def faceTestFactor (k : Fin d → ℤ) (l i : Fin d) (t : ℝ) : ℝ :=
   if i = l then Real.sin (Real.pi * k i * t) else Real.cos (Real.pi * k i * t)
 
 /-- `ψ_{k,l}(y) = sin(π k_l y_l) ∏_{i ≠ l} cos(π k_i y_i)`. -/
-def faceTest (k : Fin d → ℤ) (l : Fin d) : Vec d → ℝ := prodFun (faceTestFactor k l)
+private def faceTest (k : Fin d → ℤ) (l : Fin d) : Vec d → ℝ := prodFun (faceTestFactor k l)
 
 /-- `∏_i cos(π k_i y_i)`. -/
-def cosProd (k : Fin d → ℤ) (y : Vec d) : ℝ := ∏ i, Real.cos (Real.pi * k i * y i)
+private def cosProd (k : Fin d → ℤ) (y : Vec d) : ℝ := ∏ i, Real.cos (Real.pi * k i * y i)
 
-theorem contDiff_faceTestFactor (k : Fin d → ℤ) (l i : Fin d) :
+private theorem contDiff_faceTestFactor (k : Fin d → ℤ) (l i : Fin d) :
     ContDiff ℝ (⊤ : ℕ∞) (faceTestFactor k l i) := by
   unfold faceTestFactor
   by_cases h : i = l
@@ -56,11 +56,12 @@ theorem contDiff_faceTestFactor (k : Fin d → ℤ) (l i : Fin d) :
   · simp only [h, ite_false]
     exact Real.contDiff_cos.comp (contDiff_const.mul contDiff_id)
 
-theorem contDiff_faceTest (k : Fin d → ℤ) (l : Fin d) : ContDiff ℝ (⊤ : ℕ∞) (faceTest k l) := by
+private theorem contDiff_faceTest (k : Fin d → ℤ) (l : Fin d) :
+    ContDiff ℝ (⊤ : ℕ∞) (faceTest k l) := by
   show ContDiff ℝ _ fun y : Vec d => ∏ i, faceTestFactor k l i (y i)
   exact contDiff_prod fun i _ => (contDiff_faceTestFactor k l i).comp (contDiff_apply ℝ ℝ i)
 
-theorem coordinateDerivative_faceTest (k : Fin d → ℤ) (l : Fin d) (y : Vec d) :
+private theorem coordinateDerivative_faceTest (k : Fin d → ℤ) (l : Fin d) (y : Vec d) :
     coordinateDerivative l (faceTest k l) y = Real.pi * k l * cosProd k y := by
   rw [faceTest, coordinateDerivative_prodFun
     (fun i => (contDiff_faceTestFactor k l i).differentiable (by simp)), prodFun, cosProd]
@@ -85,7 +86,7 @@ theorem coordinateDerivative_faceTest (k : Fin d → ℤ) (l : Fin d) (y : Vec d
   rw [Finset.prod_congr rfl fun i _ => e i, Finset.prod_mul_distrib, Finset.prod_ite_eq']
   simp
 
-theorem abs_faceTest_le_abs_sin (k : Fin d → ℤ) (l : Fin d) (y : Vec d) :
+private theorem abs_faceTest_le_abs_sin (k : Fin d → ℤ) (l : Fin d) (y : Vec d) :
     |faceTest k l y| ≤ |Real.sin (Real.pi * k l * y l)| := by
   have h := abs_prod_le_abs_of_abs_le_one (fun i => faceTestFactor k l i (y i)) l fun i hi => by
     simp only [faceTestFactor, ite_eq_right hi]
@@ -94,24 +95,24 @@ theorem abs_faceTest_le_abs_sin (k : Fin d → ℤ) (l : Fin d) (y : Vec d) :
   rw [e] at h
   exact h
 
-theorem abs_sin_pi_mul_le_left (n : ℤ) {t : ℝ} (ht : 0 ≤ t) :
+private theorem abs_sin_pi_mul_le_left (n : ℤ) {t : ℝ} (ht : 0 ≤ t) :
     |Real.sin (Real.pi * n * t)| ≤ Real.pi * |(n : ℝ)| * t := by
   refine Real.abs_sin_le_abs.trans_eq ?_
   rw [abs_mul, abs_mul, abs_of_pos Real.pi_pos, abs_of_nonneg ht]
 
-theorem abs_sin_pi_mul_le_right (n : ℤ) {t : ℝ} (ht : t ≤ 1) :
+private theorem abs_sin_pi_mul_le_right (n : ℤ) {t : ℝ} (ht : t ≤ 1) :
     |Real.sin (Real.pi * n * t)| ≤ Real.pi * |(n : ℝ)| * (1 - t) := by
   have e : Real.pi * n * t = n * Real.pi - Real.pi * n * (1 - t) := by ring
   rw [e, Real.sin_int_mul_pi_sub, abs_neg, abs_mul, abs_neg_one_zpow, one_mul]
   refine Real.abs_sin_le_abs.trans_eq ?_
   rw [abs_mul, abs_mul, abs_of_pos Real.pi_pos, abs_of_nonneg (show (0 : ℝ) ≤ 1 - t by linarith)]
 
-theorem abs_cosProd_le_one (k : Fin d → ℤ) (y : Vec d) : |cosProd k y| ≤ 1 := by
+private theorem abs_cosProd_le_one (k : Fin d → ℤ) (y : Vec d) : |cosProd k y| ≤ 1 := by
   rw [cosProd, Finset.abs_prod]
   exact Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun _ _ => Real.abs_cos_le_one _
 
 /-- `∫_□ ∂_l φ ψ_{k,l} = -π k_l ∫_□ φ ∏ cos(π k_i y_i)`. -/
-theorem integral_grad_mul_faceTest {φ : Vec d → ℝ} {Dφ : Vec d → Vec d}
+private theorem integral_grad_mul_faceTest {φ : Vec d → ℝ} {Dφ : Vec d → Vec d}
     (hφ : IsW1p (unitCube d) 2 φ Dφ) (k : Fin d → ℤ) (l : Fin d) :
     ∫ y in unitCube d, Dφ y l * faceTest k l y =
       -(Real.pi * k l * ∫ y in unitCube d, φ y * cosProd k y) := by
@@ -136,11 +137,11 @@ theorem integral_grad_mul_faceTest {φ : Vec d → ℝ} {Dφ : Vec d → Vec d}
 
 /-! ## Coefficients of the reflections of `φ` and `∂_l φ` -/
 
-theorem prod_trigFactor_even (k : Fin d → ℤ) (y : Vec d) :
+private theorem prod_trigFactor_even (k : Fin d → ℤ) (y : Vec d) :
     ∏ i, trigFactor false (k i) (y i) = (cosProd k y : ℂ) := by
   simp only [trigFactor, Bool.false_eq_true, ite_false, cosProd, Complex.ofReal_prod]
 
-theorem prod_trigFactor_odd (k : Fin d → ℤ) (l : Fin d) (y : Vec d) :
+private theorem prod_trigFactor_odd (k : Fin d → ℤ) (l : Fin d) (y : Vec d) :
     ∏ i, trigFactor (decide (i = l)) (k i) (y i) = -Complex.I * (faceTest k l y : ℂ) := by
   have e : ∀ i, trigFactor (decide (i = l)) (k i) (y i) =
       (if i = l then -Complex.I else 1) * ((faceTestFactor k l i (y i) : ℝ) : ℂ) := by
@@ -184,18 +185,18 @@ theorem isW1p_evenRefl {φ : Vec d → ℝ} {Dφ : Vec d → Vec d} (hφ : IsW1p
 
 /-! ## The symmetries of `∂_l w̃` -/
 
-theorem evenRefl_flip (f : Vec d → ℝ) (ε : Fin d → Bool) (x : Vec d) :
+private theorem evenRefl_flip (f : Vec d → ℝ) (ε : Fin d → Bool) (x : Vec d) :
     evenRefl f (flip ε x) = evenRefl f x := by
   simp only [evenRefl, parityRefl, Bool.false_eq_true, false_and, ite_false,
     Finset.prod_const_one, one_mul, abs_flip_apply]
 
-theorem cellCoeff_evenRefl_flipFreq (f : Vec d → ℝ) (ε : Fin d → Bool) (k : Fin d → ℤ) :
+private theorem cellCoeff_evenRefl_flipFreq (f : Vec d → ℝ) (ε : Fin d → Bool) (k : Fin d → ℤ) :
     cellCoeff 2 (fun x => (evenRefl f x : ℂ)) (flipFreq ε k) =
       cellCoeff 2 (fun x => (evenRefl f x : ℂ)) k := by
   rw [← cellCoeff_comp_flip ε (fun x => (evenRefl f x : ℂ))]
   simp only [evenRefl_flip]
 
-theorem gradSolCoeff_flipFreq {c : (Fin d → ℤ) → ℂ} (hc : ∀ ε k, c (flipFreq ε k) = c k)
+private theorem gradSolCoeff_flipFreq {c : (Fin d → ℤ) → ℂ} (hc : ∀ ε k, c (flipFreq ε k) = c k)
     (ε : Fin d → Bool) (l : Fin d) (k : Fin d → ℤ) :
     gradSolCoeff c l (flipFreq ε k) = flipSign ε l * gradSolCoeff c l k := by
   rw [gradSolCoeff, gradSolCoeff, solCoeff, solCoeff, hc, cellSq_flipFreq, cellFreq_flipFreq]
@@ -204,7 +205,8 @@ theorem gradSolCoeff_flipFreq {c : (Fin d → ℤ) → ℂ} (hc : ∀ ε k, c (f
 
 /-- An `L²(□̃)` function whose coefficients satisfy `û(σ_ε k) = s û(k)` satisfies
 `u ∘ σ_ε = s u` almost everywhere in `□`. -/
-theorem flip_ae_eq_of_cellCoeff {u : Vec d → ℝ} (hu : MemLp u 2 (volume.restrict (reflCell d)))
+private theorem flip_ae_eq_of_cellCoeff {u : Vec d → ℝ}
+    (hu : MemLp u 2 (volume.restrict (reflCell d)))
     (ε : Fin d → Bool) (s : ℝ)
     (hc : ∀ k, cellCoeff 2 (fun x => (u x : ℂ)) (flipFreq ε k) =
       s * cellCoeff 2 (fun x => (u x : ℂ)) k) :
@@ -221,7 +223,7 @@ theorem flip_ae_eq_of_cellCoeff {u : Vec d → ℝ} (hu : MemLp u 2 (volume.rest
   filter_upwards [hQ] with y hy
   exact Complex.ofReal_injective hy
 
-theorem paritySign_odd (l : Fin d) (ε : Fin d → Bool) :
+private theorem paritySign_odd (l : Fin d) (ε : Fin d → Bool) :
     paritySign (fun i => decide (i = l)) ε = flipSign ε l := by
   rw [paritySign, Finset.prod_eq_single l]
   · simp [flipSign]
@@ -229,7 +231,7 @@ theorem paritySign_odd (l : Fin d) (ε : Fin d → Bool) :
     simp [hi]
   · simp
 
-theorem solCoeff_mul_cellSq {c : (Fin d → ℤ) → ℂ} (hc0 : c 0 = 0) (k : Fin d → ℤ) :
+private theorem solCoeff_mul_cellSq {c : (Fin d → ℤ) → ℂ} (hc0 : c 0 = 0) (k : Fin d → ℤ) :
     (cellSq k : ℂ) * solCoeff c k = c k := by
   by_cases hk : k = 0
   · subst hk

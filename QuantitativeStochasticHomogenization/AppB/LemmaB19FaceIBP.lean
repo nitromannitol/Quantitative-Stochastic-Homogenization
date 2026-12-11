@@ -26,22 +26,22 @@ namespace QSH.LemmaB19
 variable {d : ℕ}
 
 /-- The smooth one-sided step: `0` on `(-∞, 1]` and `1` on `[2, ∞)`. -/
-def faceStep (s : ℝ) : ℝ := Real.smoothTransition (s - 1)
+private def faceStep (s : ℝ) : ℝ := Real.smoothTransition (s - 1)
 
-theorem contDiff_faceStep : ContDiff ℝ (⊤ : ℕ∞) faceStep :=
+private theorem contDiff_faceStep : ContDiff ℝ (⊤ : ℕ∞) faceStep :=
   Real.smoothTransition.contDiff.comp (contDiff_id.sub contDiff_const)
 
-theorem faceStep_eq_zero {s : ℝ} (hs : s ≤ 1) : faceStep s = 0 :=
+private theorem faceStep_eq_zero {s : ℝ} (hs : s ≤ 1) : faceStep s = 0 :=
   Real.smoothTransition.zero_of_nonpos (by linarith)
 
-theorem faceStep_eq_one {s : ℝ} (hs : 2 ≤ s) : faceStep s = 1 :=
+private theorem faceStep_eq_one {s : ℝ} (hs : 2 ≤ s) : faceStep s = 1 :=
   Real.smoothTransition.one_of_one_le (by linarith)
 
-theorem faceStep_nonneg (s : ℝ) : 0 ≤ faceStep s := Real.smoothTransition.nonneg _
+private theorem faceStep_nonneg (s : ℝ) : 0 ≤ faceStep s := Real.smoothTransition.nonneg _
 
-theorem faceStep_le_one (s : ℝ) : faceStep s ≤ 1 := Real.smoothTransition.le_one _
+private theorem faceStep_le_one (s : ℝ) : faceStep s ≤ 1 := Real.smoothTransition.le_one _
 
-theorem deriv_faceStep_eq_zero {s : ℝ} (hs : s < 1 ∨ 2 < s) : deriv faceStep s = 0 := by
+private theorem deriv_faceStep_eq_zero {s : ℝ} (hs : s < 1 ∨ 2 < s) : deriv faceStep s = 0 := by
   rcases hs with hs | hs
   · have h : faceStep =ᶠ[𝓝 s] fun _ => (0 : ℝ) := by
       filter_upwards [Iio_mem_nhds hs] with r hr
@@ -52,7 +52,7 @@ theorem deriv_faceStep_eq_zero {s : ℝ} (hs : s < 1 ∨ 2 < s) : deriv faceStep
       exact faceStep_eq_one (le_of_lt hr)
     rw [h.deriv_eq, deriv_const]
 
-theorem exists_bound_deriv_faceStep : ∃ C : ℝ, 0 ≤ C ∧ ∀ s, |deriv faceStep s| ≤ C := by
+private theorem exists_bound_deriv_faceStep : ∃ C : ℝ, 0 ≤ C ∧ ∀ s, |deriv faceStep s| ≤ C := by
   have hc : HasCompactSupport (deriv faceStep) := by
     refine HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := (1 : ℝ)) (b := 2))
       fun s hs => ?_
@@ -64,24 +64,24 @@ theorem exists_bound_deriv_faceStep : ∃ C : ℝ, 0 ≤ C ∧ ∀ s, |deriv fac
   exact ⟨C, (norm_nonneg _).trans (hC 0), fun s => by simpa only [Real.norm_eq_abs] using hC s⟩
 
 /-- The one-dimensional cutoff `h_δ(t) = s(t/δ) s((1 - t)/δ)`. -/
-def faceCut (δ t : ℝ) : ℝ := faceStep (t / δ) * faceStep ((1 - t) / δ)
+private def faceCut (δ t : ℝ) : ℝ := faceStep (t / δ) * faceStep ((1 - t) / δ)
 
-theorem contDiff_faceCut (δ : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (faceCut δ) :=
+private theorem contDiff_faceCut (δ : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (faceCut δ) :=
   (contDiff_faceStep.comp (contDiff_id.div_const δ)).mul
     (contDiff_faceStep.comp ((contDiff_const.sub contDiff_id).div_const δ))
 
-theorem faceCut_nonneg (δ t : ℝ) : 0 ≤ faceCut δ t :=
+private theorem faceCut_nonneg (δ t : ℝ) : 0 ≤ faceCut δ t :=
   mul_nonneg (faceStep_nonneg _) (faceStep_nonneg _)
 
-theorem faceCut_le_one (δ t : ℝ) : faceCut δ t ≤ 1 :=
+private theorem faceCut_le_one (δ t : ℝ) : faceCut δ t ≤ 1 :=
   (mul_le_mul (faceStep_le_one _) (faceStep_le_one _) (faceStep_nonneg _) zero_le_one).trans_eq
     (one_mul 1)
 
-theorem abs_faceCut_le_one (δ t : ℝ) : |faceCut δ t| ≤ 1 := by
+private theorem abs_faceCut_le_one (δ t : ℝ) : |faceCut δ t| ≤ 1 := by
   rw [abs_of_nonneg (faceCut_nonneg δ t)]
   exact faceCut_le_one δ t
 
-theorem hasDerivAt_faceCut (δ t : ℝ) :
+private theorem hasDerivAt_faceCut (δ t : ℝ) :
     HasDerivAt (faceCut δ) (deriv faceStep (t / δ) * (1 / δ) * faceStep ((1 - t) / δ) +
       faceStep (t / δ) * (deriv faceStep ((1 - t) / δ) * (-1 / δ))) t := by
   have hd := contDiff_faceStep.differentiable (by simp)
@@ -93,19 +93,19 @@ theorem hasDerivAt_faceCut (δ t : ℝ) :
     exact (hd _).hasDerivAt.comp t (by simpa using this)
   exact h1.mul h2
 
-theorem faceCut_eq_one {δ t : ℝ} (hδ : 0 < δ) (h1 : 2 * δ ≤ t) (h2 : 2 * δ ≤ 1 - t) :
+private theorem faceCut_eq_one {δ t : ℝ} (hδ : 0 < δ) (h1 : 2 * δ ≤ t) (h2 : 2 * δ ≤ 1 - t) :
     faceCut δ t = 1 := by
   rw [faceCut, faceStep_eq_one (by rw [le_div_iff₀ hδ]; linarith),
     faceStep_eq_one (by rw [le_div_iff₀ hδ]; linarith), mul_one]
 
-theorem deriv_faceCut_eq_zero {δ t : ℝ} (hδ : 0 < δ) (h1 : 2 * δ < t) (h2 : 2 * δ < 1 - t) :
+private theorem deriv_faceCut_eq_zero {δ t : ℝ} (hδ : 0 < δ) (h1 : 2 * δ < t) (h2 : 2 * δ < 1 - t) :
     deriv (faceCut δ) t = 0 := by
   rw [(hasDerivAt_faceCut δ t).deriv, deriv_faceStep_eq_zero (Or.inr (by
     rw [lt_div_iff₀ hδ]; linarith)), deriv_faceStep_eq_zero (Or.inr (by
     rw [lt_div_iff₀ hδ]; linarith))]
   ring
 
-theorem faceCut_eq_zero_of_le {δ t : ℝ} (hδ : 0 < δ) (h : t ≤ δ ∨ 1 - t ≤ δ) :
+private theorem faceCut_eq_zero_of_le {δ t : ℝ} (hδ : 0 < δ) (h : t ≤ δ ∨ 1 - t ≤ δ) :
     faceCut δ t = 0 := by
   rcases h with h | h
   · rw [faceCut, faceStep_eq_zero (by rw [div_le_iff₀ hδ]; linarith), zero_mul]
@@ -169,24 +169,24 @@ private theorem abs_mul_deriv_faceCut_le {L C δ : ℝ} (hδ : 0 < δ) (hC : ∀
     _ ≤ 4 * L * C := by linarith
 
 /-- The cutoff `η_δ(y) = ∏_i h_δ(y_i)`. -/
-def cubeCut (δ : ℝ) (y : Vec d) : ℝ := prodFun (fun _ => faceCut δ) y
+private def cubeCut (δ : ℝ) (y : Vec d) : ℝ := prodFun (fun _ => faceCut δ) y
 
-theorem contDiff_cubeCut (δ : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (cubeCut (d := d) δ) := by
+private theorem contDiff_cubeCut (δ : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (cubeCut (d := d) δ) := by
   show ContDiff ℝ _ fun y : Vec d => ∏ i, faceCut δ (y i)
   exact contDiff_prod fun i _ => (contDiff_faceCut δ).comp (contDiff_apply ℝ ℝ i)
 
-theorem abs_cubeCut_le_one (δ : ℝ) (y : Vec d) : |cubeCut δ y| ≤ 1 := by
+private theorem abs_cubeCut_le_one (δ : ℝ) (y : Vec d) : |cubeCut δ y| ≤ 1 := by
   rw [cubeCut, prodFun, Finset.abs_prod]
   exact Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun i _ => abs_faceCut_le_one δ (y i)
 
-theorem coordinateDerivative_cubeCut (δ : ℝ) (l : Fin d) (y : Vec d) :
+private theorem coordinateDerivative_cubeCut (δ : ℝ) (l : Fin d) (y : Vec d) :
     coordinateDerivative l (cubeCut δ) y =
       ∏ i, Function.update (fun _ => faceCut δ) l (deriv (faceCut δ)) i (y i) := by
   have h := coordinateDerivative_prodFun (h := fun _ : Fin d => faceCut δ)
     (fun _ => (contDiff_faceCut δ).differentiable (by simp)) l y
   exact h
 
-theorem abs_coordinateDerivative_cubeCut_le (δ : ℝ) (l : Fin d) (y : Vec d) :
+private theorem abs_coordinateDerivative_cubeCut_le (δ : ℝ) (l : Fin d) (y : Vec d) :
     |coordinateDerivative l (cubeCut δ) y| ≤ |deriv (faceCut δ) (y l)| := by
   rw [coordinateDerivative_cubeCut]
   have h := abs_prod_le_abs_of_abs_le_one
@@ -196,7 +196,7 @@ theorem abs_coordinateDerivative_cubeCut_le (δ : ℝ) (l : Fin d) (y : Vec d) :
       exact abs_faceCut_le_one δ (y i)
   simpa only [Function.update_self] using h
 
-theorem support_cubeCut_subset {δ : ℝ} (hδ : 0 < δ) :
+private theorem support_cubeCut_subset {δ : ℝ} (hδ : 0 < δ) :
     Function.support (cubeCut (d := d) δ) ⊆ Set.pi univ fun _ => Icc δ (1 - δ) := by
   intro y hy i _
   by_contra h
@@ -208,7 +208,7 @@ theorem support_cubeCut_subset {δ : ℝ} (hδ : 0 < δ) :
   · exact Or.inl h.le
   · exact Or.inr (by linarith)
 
-theorem isSpatialTest_mul_cubeCut {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) {δ : ℝ}
+private theorem isSpatialTest_mul_cubeCut {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) {δ : ℝ}
     (hδ : 0 < δ) : IsSpatialTest (unitCube d) (fun y => ψ y * cubeCut δ y) := by
   have hK : IsCompact (Set.pi univ fun _ : Fin d => Icc δ (1 - δ)) :=
     isCompact_univ_pi fun _ => isCompact_Icc

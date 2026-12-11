@@ -33,10 +33,12 @@ abbrev unitCube (d : ℕ) : Set (Vec d) := cube (halfVec d) 1
 /-- The periodic cell `□̃ = (-1, 1)^d`. -/
 abbrev reflCell (d : ℕ) : Set (Vec d) := cube (0 : Vec d) 2
 
+/-- `y ∈ □` iff `0 < y_i < 1` for every `i`. -/
 theorem mem_unitCube {y : Vec d} : y ∈ unitCube d ↔ ∀ i, 0 < y i ∧ y i < 1 := by
   simp only [unitCube, cube, Set.mem_ofPred_eq, halfVec, abs_lt]
   exact forall_congr' fun i => by constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
 
+/-- `x ∈ □̃` iff `|x_i| < 1` for every `i`. -/
 theorem mem_reflCell {x : Vec d} : x ∈ reflCell d ↔ ∀ i, |x i| < 1 := by
   simp only [reflCell, cube, Set.mem_ofPred_eq, Pi.zero_apply, sub_zero]
   exact forall_congr' fun i => by norm_num
@@ -47,26 +49,29 @@ def flipSign (ε : Fin d → Bool) (i : Fin d) : ℝ := if ε i then -1 else 1
 /-- The reflection `σ_ε x = (flipSign ε i * x i)_i`. -/
 def flip (ε : Fin d → Bool) (x : Vec d) : Vec d := fun i => flipSign ε i * x i
 
+/-- The signs of `σ_ε` square to `1`. -/
 theorem flipSign_mul_self (ε : Fin d → Bool) (i : Fin d) : flipSign ε i * flipSign ε i = 1 := by
   unfold flipSign
   split_ifs <;> norm_num
 
-theorem abs_flipSign (ε : Fin d → Bool) (i : Fin d) : |flipSign ε i| = 1 := by
+private theorem abs_flipSign (ε : Fin d → Bool) (i : Fin d) : |flipSign ε i| = 1 := by
   unfold flipSign
   split_ifs <;> norm_num
 
+/-- `σ_ε` is an involution. -/
 theorem flip_flip (ε : Fin d → Bool) (x : Vec d) : flip ε (flip ε x) = x := by
   funext i
   simp only [flip, ← mul_assoc, flipSign_mul_self, one_mul]
 
+/-- `σ_ε` preserves the absolute values of the coordinates. -/
 theorem abs_flip_apply (ε : Fin d → Bool) (x : Vec d) (i : Fin d) : |flip ε x i| = |x i| := by
   simp only [flip, abs_mul, abs_flipSign, one_mul]
 
-theorem continuous_flip (ε : Fin d → Bool) : Continuous (flip ε) :=
+private theorem continuous_flip (ε : Fin d → Bool) : Continuous (flip ε) :=
   continuous_pi fun i => continuous_const.mul (continuous_apply i)
 
 /-- `σ_ε` as a measurable equivalence (an involution). -/
-def flipEquiv (ε : Fin d → Bool) : Vec d ≃ᵐ Vec d where
+private def flipEquiv (ε : Fin d → Bool) : Vec d ≃ᵐ Vec d where
   toFun := flip ε
   invFun := flip ε
   left_inv := flip_flip ε
@@ -74,6 +79,7 @@ def flipEquiv (ε : Fin d → Bool) : Vec d ≃ᵐ Vec d where
   measurable_toFun := (continuous_flip ε).measurable
   measurable_invFun := (continuous_flip ε).measurable
 
+/-- `σ_ε` preserves the Lebesgue measure on `ℝ^d`. -/
 theorem measurePreserving_flip (ε : Fin d → Bool) :
     MeasurePreserving (flip ε) (volume : Measure (Vec d)) volume := by
   have h : ∀ i : Fin d, MeasurePreserving (fun t : ℝ => flipSign ε i * t) volume volume := by
@@ -86,7 +92,7 @@ theorem measurePreserving_flip (ε : Fin d → Bool) :
   exact volume_preserving_pi h
 
 /-- The reflected copy `σ_ε □ = σ_ε⁻¹ □`. -/
-theorem map_flip_restrict_unitCube (ε : Fin d → Bool) :
+private theorem map_flip_restrict_unitCube (ε : Fin d → Bool) :
     Measure.map (flip ε) (volume.restrict (unitCube d)) =
       volume.restrict (flip ε ⁻¹' unitCube d) := by
   have h := (measurePreserving_flip (d := d) ε).restrict_preimage_emb
@@ -151,9 +157,11 @@ theorem restrict_cell_eq_sum :
     (isOpen_cube _ _).measurableSet.preimage (continuous_flip ε).measurable]
   exact Measure.restrict_congr_set iUnion_flip_preimage_ae_eq.symm
 
+/-- `σ_ε` is a measurable embedding. -/
 theorem measurableEmbedding_flip (ε : Fin d → Bool) : MeasurableEmbedding (flip ε) :=
   (flipEquiv ε).measurableEmbedding
 
+/-- Integrability on `□̃` is integrability of `H ∘ σ_ε` on `□` for every `ε`. -/
 theorem integrable_cell_iff {E : Type*} [NormedAddCommGroup E] {H : Vec d → E} :
     Integrable H (volume.restrict (reflCell d)) ↔
       ∀ ε : Fin d → Bool, Integrable (fun y => H (flip ε y)) (volume.restrict (unitCube d)) := by
@@ -170,7 +178,7 @@ theorem integral_cell_eq_sum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   exact Finset.sum_congr rfl fun ε _ => (measurableEmbedding_flip ε).integral_map _
 
 /-- Square integrability on `□̃` from square integrability of the reflected pieces. -/
-theorem memLp_cell_of_forall {H : Vec d → ℝ}
+private theorem memLp_cell_of_forall {H : Vec d → ℝ}
     (h : ∀ ε : Fin d → Bool, MemLp (fun y => H (flip ε y)) 2 (volume.restrict (unitCube d))) :
     MemLp H 2 (volume.restrict (reflCell d)) := by
   have hm : AEStronglyMeasurable H (volume.restrict (reflCell d)) := by
@@ -196,7 +204,7 @@ theorem integral_cell_of_flip_ae_eq {H G : Vec d → ℝ}
 /-- The sign `∏_{i : p i, ε i} (-1)` of a reflection with parities `p` on the copy `σ_ε □`. -/
 def paritySign (p ε : Fin d → Bool) : ℝ := ∏ i, if p i = true ∧ ε i = true then -1 else 1
 
-theorem paritySign_mul_self (p ε : Fin d → Bool) : paritySign p ε * paritySign p ε = 1 := by
+private theorem paritySign_mul_self (p ε : Fin d → Bool) : paritySign p ε * paritySign p ε = 1 := by
   rw [paritySign, ← Finset.prod_mul_distrib]
   exact Finset.prod_eq_one fun i _ => by split_ifs <;> norm_num
 
@@ -206,7 +214,7 @@ even reflection `f̃` of the book. -/
 def parityRefl (p : Fin d → Bool) (g : Vec d → ℝ) (x : Vec d) : ℝ :=
   (∏ i, if p i = true ∧ x i < 0 then (-1 : ℝ) else 1) * g fun i => |x i|
 
-theorem parityRefl_flip (p ε : Fin d → Bool) (g : Vec d → ℝ) {y : Vec d}
+private theorem parityRefl_flip (p ε : Fin d → Bool) (g : Vec d → ℝ) {y : Vec d}
     (hy : y ∈ unitCube d) : parityRefl p g (flip ε y) = paritySign p ε * g y := by
   have hy' := mem_unitCube.1 hy
   have habs : (fun i => |flip ε y i|) = y := funext fun i => by
@@ -220,12 +228,14 @@ theorem parityRefl_flip (p ε : Fin d → Bool) (g : Vec d → ℝ) {y : Vec d}
     cases ε i <;> simp [(hy' i).1, (hy' i).1.le]
   simp only [hneg]
 
+/-- On the copy `σ_ε □` the reflection with parities `p` is `paritySign p ε` times `g`. -/
 theorem parityRefl_flip_ae (p ε : Fin d → Bool) (g : Vec d → ℝ) :
     (fun y => parityRefl p g (flip ε y)) =ᵐ[volume.restrict (unitCube d)]
       fun y => paritySign p ε * g y := by
   filter_upwards [ae_restrict_mem (isOpen_cube _ _).measurableSet] with y hy
   exact parityRefl_flip p ε g hy
 
+/-- The reflection with parities of `g ∈ L²(□)` is in `L²(□̃)`. -/
 theorem memLp_parityRefl (p : Fin d → Bool) {g : Vec d → ℝ}
     (hg : MemLp g 2 (volume.restrict (unitCube d))) :
     MemLp (parityRefl p g) 2 (volume.restrict (reflCell d)) :=

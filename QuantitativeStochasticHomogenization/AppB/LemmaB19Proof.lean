@@ -47,7 +47,7 @@ theorem neumann_H2_unitCube {f w : Vec d → ℝ} {Dw : Vec d → Vec d}
     neumann_weak_form_unitCube hf h0 hv hc hφ
   exact ⟨h, IsW2p.of_grad_ae_eq hw hae.symm hWQ.2, hb⟩
 
-theorem memLp_sqrt_sum_sq {U : Set (Vec d)} {G : Fin d → Vec d → Vec d}
+private theorem memLp_sqrt_sum_sq {U : Set (Vec d)} {G : Fin d → Vec d → Vec d}
     (hG : ∀ k, MemLp (G k) 2 (volume.restrict U)) :
     MemLp (fun x => Real.sqrt (∑ k, ∑ j, G k x j ^ 2)) 2 (volume.restrict U) := by
   have hm : ∀ k j, MemLp (fun x => G k x j) 2 (volume.restrict U) := fun k j => (hG k).eval j

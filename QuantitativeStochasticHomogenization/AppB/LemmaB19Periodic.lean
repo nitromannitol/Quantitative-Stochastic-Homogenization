@@ -36,9 +36,10 @@ variable {d : ℕ}
 /-- `|ξ_k|²` for the cell of side `2`. -/
 def cellSq (k : Fin d → ℤ) : ℝ := ∑ l, cellFreq 2 k l ^ 2
 
-theorem cellSq_nonneg (k : Fin d → ℤ) : 0 ≤ cellSq k :=
+private theorem cellSq_nonneg (k : Fin d → ℤ) : 0 ≤ cellSq k :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- `|ξ_k|² ≥ 1` for `k ≠ 0`. -/
 theorem one_le_cellSq {k : Fin d → ℤ} (hk : k ≠ 0) : 1 ≤ cellSq k := by
   unfold cellSq
   rw [sum_cellFreq_sq]
@@ -48,11 +49,11 @@ theorem one_le_cellSq {k : Fin d → ℤ} (hk : k ≠ 0) : 1 ≤ cellSq k := by
     nlinarith [Real.pi_gt_three]
   nlinarith
 
-theorem cellSq_neg (k : Fin d → ℤ) : cellSq (-k) = cellSq k := by
+private theorem cellSq_neg (k : Fin d → ℤ) : cellSq (-k) = cellSq k := by
   unfold cellSq
   simp only [cellFreq_neg, neg_sq]
 
-theorem sq_cellFreq_le_cellSq (k : Fin d → ℤ) (l : Fin d) : cellFreq 2 k l ^ 2 ≤ cellSq k :=
+private theorem sq_cellFreq_le_cellSq (k : Fin d → ℤ) (l : Fin d) : cellFreq 2 k l ^ 2 ≤ cellSq k :=
   Finset.single_le_sum (f := fun l => cellFreq 2 k l ^ 2) (fun _ _ => sq_nonneg _)
     (Finset.mem_univ l)
 
@@ -64,7 +65,7 @@ def gradSolCoeff (c : (Fin d → ℤ) → ℂ) (l : Fin d) (k : Fin d → ℤ) :
   Complex.I * (cellFreq 2 k l : ℂ) * solCoeff c k
 
 /-- The coefficients `(i ξ_j)(i ξ_l) ŵ(k)` of `∂_j ∂_l w̃`. -/
-def hessSolCoeff (c : (Fin d → ℤ) → ℂ) (l j : Fin d) (k : Fin d → ℤ) : ℂ :=
+private def hessSolCoeff (c : (Fin d → ℤ) → ℂ) (l j : Fin d) (k : Fin d → ℤ) : ℂ :=
   Complex.I * (cellFreq 2 k j : ℂ) * gradSolCoeff c l k
 
 section Bounds
@@ -95,29 +96,31 @@ private theorem normSq_solCoeff_facts (hc0 : c 0 = 0) (k : Fin d → ℤ) :
     · nlinarith [mul_le_mul_of_nonneg_right hS2 ha]
     · nlinarith [mul_le_mul_of_nonneg_right hS3 ha]
 
-theorem normSq_gradSolCoeff (l : Fin d) (k : Fin d → ℤ) :
+private theorem normSq_gradSolCoeff (l : Fin d) (k : Fin d → ℤ) :
     ‖gradSolCoeff c l k‖ ^ 2 = cellFreq 2 k l ^ 2 * ‖solCoeff c k‖ ^ 2 := by
   rw [gradSolCoeff, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
     Real.norm_eq_abs, mul_pow, sq_abs]
 
-theorem normSq_hessSolCoeff (l j : Fin d) (k : Fin d → ℤ) :
+private theorem normSq_hessSolCoeff (l j : Fin d) (k : Fin d → ℤ) :
     ‖hessSolCoeff c l j k‖ ^ 2 =
       cellFreq 2 k j ^ 2 * (cellFreq 2 k l ^ 2 * ‖solCoeff c k‖ ^ 2) := by
   rw [hessSolCoeff, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
     Real.norm_eq_abs, mul_pow, sq_abs, normSq_gradSolCoeff]
 
-theorem summable_solCoeff (hc0 : c 0 = 0) (hc : Summable fun k => ‖c k‖ ^ 2) :
+private theorem summable_solCoeff (hc0 : c 0 = 0) (hc : Summable fun k => ‖c k‖ ^ 2) :
     Summable fun k => ‖solCoeff c k‖ ^ 2 :=
   hc.of_nonneg_of_le (fun _ => sq_nonneg _) fun k => (normSq_solCoeff_facts hc0 k).1
 
-theorem summable_gradSolCoeff (hc0 : c 0 = 0) (hc : Summable fun k => ‖c k‖ ^ 2) (l : Fin d) :
+private theorem summable_gradSolCoeff (hc0 : c 0 = 0) (hc : Summable fun k => ‖c k‖ ^ 2)
+    (l : Fin d) :
     Summable fun k => ‖gradSolCoeff c l k‖ ^ 2 :=
   hc.of_nonneg_of_le (fun _ => sq_nonneg _) fun k => by
     rw [normSq_gradSolCoeff]
     exact (mul_le_mul_of_nonneg_right (sq_cellFreq_le_cellSq k l) (sq_nonneg _)).trans
       (normSq_solCoeff_facts hc0 k).2
 
-theorem summable_hessSolCoeff (hc0 : c 0 = 0) (hc : Summable fun k => ‖c k‖ ^ 2) (l j : Fin d) :
+private theorem summable_hessSolCoeff (hc0 : c 0 = 0) (hc : Summable fun k => ‖c k‖ ^ 2)
+    (l j : Fin d) :
     Summable fun k => ‖hessSolCoeff c l j k‖ ^ 2 :=
   hc.of_nonneg_of_le (fun _ => sq_nonneg _) fun k => by
     rw [normSq_hessSolCoeff, ← sq_cellSq_mul_normSq_solCoeff hc0 k, ← mul_assoc,
@@ -126,7 +129,7 @@ theorem summable_hessSolCoeff (hc0 : c 0 = 0) (hc : Summable fun k => ‖c k‖ 
       (sq_cellFreq_le_cellSq k l) (sq_nonneg _) (cellSq_nonneg k)) (sq_nonneg _)
 
 /-- `∑_{l,j} |ξ_j ξ_l ŵ(k)|² = |c(k)|²`. -/
-theorem sum_normSq_hessSolCoeff (hc0 : c 0 = 0) (k : Fin d → ℤ) :
+private theorem sum_normSq_hessSolCoeff (hc0 : c 0 = 0) (k : Fin d → ℤ) :
     ∑ l, ∑ j, ‖hessSolCoeff c l j k‖ ^ 2 = ‖c k‖ ^ 2 := by
   simp only [normSq_hessSolCoeff]
   rw [← sq_cellSq_mul_normSq_solCoeff hc0 k, cellSq, pow_two (∑ l, _), Finset.sum_mul,
@@ -135,17 +138,17 @@ theorem sum_normSq_hessSolCoeff (hc0 : c 0 = 0) (k : Fin d → ℤ) :
   rw [Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _ => by ring
 
-theorem solCoeff_neg (hsym : ∀ k, c (-k) = conj (c k)) (k : Fin d → ℤ) :
+private theorem solCoeff_neg (hsym : ∀ k, c (-k) = conj (c k)) (k : Fin d → ℤ) :
     solCoeff c (-k) = conj (solCoeff c k) := by
   rw [solCoeff, solCoeff, hsym, cellSq_neg, map_div₀, Complex.conj_ofReal]
 
-theorem gradSolCoeff_neg (hsym : ∀ k, c (-k) = conj (c k)) (l : Fin d) (k : Fin d → ℤ) :
+private theorem gradSolCoeff_neg (hsym : ∀ k, c (-k) = conj (c k)) (l : Fin d) (k : Fin d → ℤ) :
     gradSolCoeff c l (-k) = conj (gradSolCoeff c l k) := by
   rw [gradSolCoeff, gradSolCoeff, solCoeff_neg hsym, cellFreq_neg, map_mul, map_mul,
     Complex.conj_I, Complex.conj_ofReal, Complex.ofReal_neg]
   ring
 
-theorem hessSolCoeff_neg (hsym : ∀ k, c (-k) = conj (c k)) (l j : Fin d) (k : Fin d → ℤ) :
+private theorem hessSolCoeff_neg (hsym : ∀ k, c (-k) = conj (c k)) (l j : Fin d) (k : Fin d → ℤ) :
     hessSolCoeff c l j (-k) = conj (hessSolCoeff c l j k) := by
   rw [hessSolCoeff, hessSolCoeff, gradSolCoeff_neg hsym, cellFreq_neg, map_mul, map_mul,
     Complex.conj_I, Complex.conj_ofReal, Complex.ofReal_neg]
@@ -153,6 +156,7 @@ theorem hessSolCoeff_neg (hsym : ∀ k, c (-k) = conj (c k)) (l j : Fin d) (k : 
 
 end Bounds
 
+/-- The Lebesgue measure on `□` is finite. -/
 instance isFiniteMeasure_restrict_unitCube : IsFiniteMeasure (volume.restrict (unitCube d)) :=
   isFiniteMeasure_restrict.2 (ne_top_of_le_ne_top (volume_cube_zero_lt_top (d := d) 2).ne
     (measure_mono fun y hy => mem_reflCell.2 fun i => by
@@ -163,12 +167,14 @@ instance isFiniteMeasure_restrict_unitCube : IsFiniteMeasure (volume.restrict (u
 /-- The even reflection `f̃` of `f`. -/
 abbrev evenRefl (f : Vec d → ℝ) : Vec d → ℝ := parityRefl (fun _ => false) f
 
+/-- `□ ⊆ □̃`. -/
 theorem unitCube_subset_reflCell : unitCube d ⊆ reflCell d := fun y hy =>
   mem_reflCell.2 fun i => by
     have := (mem_unitCube.1 hy) i
     rw [abs_lt]
     constructor <;> linarith
 
+/-- `|□̃| = 2^d`. -/
 theorem measureReal_restrict_reflCell :
     (volume.restrict (reflCell d)).real Set.univ = 2 ^ d := by
   rw [measureReal_restrict_apply_univ]
