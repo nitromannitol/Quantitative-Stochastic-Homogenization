@@ -318,7 +318,7 @@ theorem halfSpaceProj_of_dot_eq_zero {e x : Vec d} (hx : dot x e = 0) : halfSpac
   rw [halfSpaceProj_apply, hx, zero_smul, sub_zero]
 
 /-- `Dg(x) v = ∇g(x) · v`. -/
-theorem fderiv_apply_eq_dot_gradient (g : Vec d → ℝ) (x v : Vec d) :
+private theorem fderiv_apply_eq_dot_gradient_hs (g : Vec d → ℝ) (x v : Vec d) :
     fderiv ℝ g x v = dot (gradient g x) v := by
   conv_lhs => rw [← Finset.univ_sum_single v]
   rw [map_sum]
@@ -343,7 +343,7 @@ theorem gradient_comp_halfSpaceProj {e : Vec d} {g : Vec d → ℝ}
     ((hg _).hasFDerivAt.comp x (halfSpaceProj e).hasFDerivAt).fderiv
   show fderiv ℝ (fun y => g (halfSpaceProj e y)) x (unitVector i) = _
   rw [hfd, ContinuousLinearMap.comp_apply, halfSpaceProj_apply e (unitVector i), map_sub,
-    map_smul, smul_eq_mul, fderiv_apply_eq_dot_gradient g _ e]
+    map_smul, smul_eq_mul, fderiv_apply_eq_dot_gradient_hs g _ e]
   have hu : dot (unitVector i) e = e i := by simp [dot, unitVector, Pi.single_apply]
   have hg' : gradient g (halfSpaceProj e x) i =
       fderiv ℝ g (halfSpaceProj e x) (unitVector i) := rfl

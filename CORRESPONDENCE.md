@@ -6332,6 +6332,12 @@ side is $O(L^{-2})$.
   (`vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`); the bridge `g ∘ π_e` (plan gap G2:
   `vanishesOnFrontierWithin_sub_comp_halfSpaceProj`, `gradient_comp_halfSpaceProj`); `[∇^k (g − P)]_{C^{0,γ}} =
   [∇^k g]_{C^{0,γ}}` for `deg P ≤ k` (`iteratedHolderSeminorm_sub_poly`).
+- **Polynomial traces on `∂H_e`** (`Ch03/Sec05/Lemma335Trace.lean`, plan row H2, gap G3b), filled gap (AKM
+  7849-7850, "an `ā`-harmonic polynomial `q ∈ Ā_k` agreeing with the `k`-th degree Taylor series of `g`"; (3.142) is
+  for `A = I`): `exists_harmonicPolys_trace`, every polynomial of degree `≤ k` on `∂H_e` is the trace of some
+  `q ∈ Ā_k`, with `|q| ≤ C(k, d, Λ) ‖τ‖_r` on `B_r` (`‖τ‖_r = ∑ |τ_u| r^{|u|}`, `polyWeightedL1`); the correction
+  `x_{i₀}² M` by the downward induction of `monomial_mem_map_polyDivGrad` (`exists_harmonic_flat_correction`) after
+  the rotation `halfSpaceFrame`; the bound is used for the erratum E-3.35-q.
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
