@@ -238,14 +238,12 @@ of each module names the source files and commits.
   and Proposition 4.11 (RW-4.11, RW-4.21); until then `UniformLocalizationJ1` (with the corner excluded) remains the
   proved form.
   Status: printed route, conditional on `PilotLocalizationEstimatesAll` (route audit qa-328b PASS).
-- **Lemma 4.22, a case** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`): `Fluc(s, β)` for a bounded jointly
-  measurable version of `J₁` gives `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every localized
-  family with the chosen constants, when the construction exponent `α` lies strictly below `β`, `β ≤ d/2`,
-  `s ∈ (1, 2)`, `0 < γ < α(1+δ) + δ`, `sγ < d` and `r ≥ 2`, with constants chosen before the law. The book
-  states the lemma with `α = β` and for every `s`; that statement is not proved here (the row stays in progress).
-  The proof composes the linear estimate from the fluctuations
-  (`exists_uniform_commutator_linear_of_fluctuations`), the single-slope estimate of Lemma 4.21
-  (`uniformLinearSlopeEstimates_holds`) and the localization from it (`localizationEstimateOn_of_slopeOn`).
+- **Lemma 4.22** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`; frozen statement `lemma_4_22_statement_l270`):
+  under `Fluc(s, α)` with a bounded jointly measurable version of `J₁`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ > 0`,
+  `0 < γ < α(1+δ) + δ`, `sγ < d` and `r ≥ 2`, `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every
+  localized family with the chosen constants, constants chosen before the law. Proof as printed (AKM 10501-10552):
+  Lemma 4.21 ((4.91), `flucApproximationEstimates_holds`, row "Lemma 4.22 from (4.91), at every centre") and the
+  perturbation of the supremum over `V_r^δ` (`lemma_4_22_of_flucApproximation`). Status: proved.
 
 ## Section 4.4: the localization of pp. 155-156
 
