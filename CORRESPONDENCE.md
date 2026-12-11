@@ -127,7 +127,10 @@ of each module names the source files and commits.
   the law is proved (`uniformEnergyEstimate_holds`). Part (i) with its constant `C(s, d, Λ)` chosen
   before the law is the statement `QSH.UniformAdditivityJ1` (`Ch04/Sec02/UniformAdditivity.lean`),
   proved with no hypothesis (`QSH.uniformAdditivityJ1_holds`, `Ch05/Sec04/FrozenProved.lean`); it is
-  the hypothesis of the Section 5.4 block estimates for the localized energy.
+  the hypothesis of the Section 5.4 block estimates for the localized energy. Parts (i) and (iii)
+  with constants chosen before the law (`QSH.uniformAdditivityJ1_holds`,
+  `QSH.uniformFluctuationJ1_holds`) use Proposition 4.11 by the printed route
+  (`pilotLocalizationEstimates_of_flucApproximation`, `uniformLocalizationEstimates_holds`, qa-334c).
 - **`LocFieldEstimate`.** The proof of Proposition 4.12 integrates the localized variables
   `x ↦ J₁^{(δ)}(x, r, p, q)` over boxes and uses the independence of integrals over boxes at
   distance larger than one, which needs a family that is jointly measurable in the coefficients

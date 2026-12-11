@@ -12,9 +12,9 @@ The estimate with compact tests holds for every `d ≥ 2`, `Λ > 1` and `k > 0`
 (`compactTestFiniteBall`), so `UniformCompactTestFiniteBall` holds and the theorems of
 `FrozenFromCompactTests` have no hypothesis: the finite-ball observation at every order, the
 single-slope estimate on the classes `LinearLaw`, the Gaussian gradient bound at the exponent
-`d/2`, Theorem 4.6 (i) and (iii), (5.58), and the frozen statements E1–E7. Proposition 4.11 at
-the exponents of the bootstrap is proved by the printed route, from Lemmas 4.21-4.22 on the
-classes `FlucLaw` (`flucApproximationEstimates_holds`).
+`d/2`, (5.58), and the frozen statements E1–E7. Proposition 4.11 at the exponents of the
+bootstrap is proved by the printed route, from Lemmas 4.21-4.22 on the classes `FlucLaw`
+(`flucApproximationEstimates_holds`), and so are Theorem 4.6 (i) and (iii) from it.
 
 The proofs of E1–E7 are stated here and not after the markers of the files under `Frozen/`: each
 of these files is imported by the modules of its proof, whose last steps have the frozen
@@ -67,13 +67,20 @@ theorem uniformLocalizationEstimates_holds {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (
 theorem uniformLinearAverageEstimate_holds : UniformLinearAverageEstimate :=
   uniformLinearAverageEstimate_of_compactTests uniformCompactTestFiniteBall
 
-/-- **Theorem 4.6 (i) with constants chosen before the law**. -/
+/-- **Theorem 4.6 (i) with constants chosen before the law**: Proposition 3.21, the heat
+identity (H) and Proposition 4.11 by the printed route (Lemmas 4.21-4.22 on the classes `FlucLaw`,
+`flucApproximationEstimates_holds`). -/
 theorem uniformAdditivityJ1_holds : UniformAdditivityJ1 :=
-  uniformAdditivityJ1_of_compactTests uniformCompactTestFiniteBall
+  uniformAdditivityJ1_of_rate_heat_pilot uniformGaussianCorrectorRate_holds
+    uniformHeatPathwiseKernel fun _ hd _ hΛ =>
+      pilotLocalizationEstimates_of_flucApproximation hΛ (flucApproximationEstimates_holds hd hΛ)
 
-/-- **Theorem 4.6 (iii) with constants chosen before the law**. -/
+/-- **Theorem 4.6 (iii) with constants chosen before the law**: the Gaussian inputs, Proposition
+4.10 and Proposition 4.11 by the printed route (`uniformLocalizationEstimates_holds`). -/
 theorem uniformFluctuationJ1_holds : UniformFluctuationJ1 :=
-  uniformFluctuationJ1_of_compactTests uniformCompactTestFiniteBall
+  uniformFluctuationJ1_of_uniform_inputs fun _ hd _ hΛ =>
+    ⟨uniformGaussianInputs_holds hd hΛ, uniformImprovementOfAdditivity_holds hd hΛ,
+      uniformLocalizationEstimates_holds hd hΛ⟩
 
 /-- **(5.58) with a constant chosen before the law**. -/
 theorem uniformEnergyEstimate_holds :
