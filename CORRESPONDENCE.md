@@ -6373,9 +6373,12 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   deviation, erratum L919-S2 (R5).
 - The bound at one time (S2-P), `step2_pointwise` (`Lemma919Step2B.lean`, N10): for `1 ≤ t′`, `0 < r ≤ 2`,
   `∫|(K(t′, z, y) − K̄(z))P(r, x, z)| dz ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))` (`integral_step2_le` adds the
-  three parts). It also covers `t′ = t`, `r = s ∈ [1, 2)` (L919-tau). Status: route deviation, erratum L919-S2 (R6).
+  three parts; `step2_det`: the deterministic bound at one field, with the integrability of the corrector factors of
+  `B`, `B̄` as hypotheses). It also covers `t′ = t`, `r = s ∈ [1, 2)` (L919-tau). Status: route deviation, erratum L919-S2 (R6).
 - (9.102) after integration in time (AKM.txt 24099), `display_9_102` (`Lemma919Step2.lean`, N11), for `s ≥ 2`:
-  Lemma A.4 on `[T − 2, T − 1] × ℝ^d`. Status: route deviation, erratum L919-S2 (R6).
+  `step2_det` at every `t′`, Lemma A.4 on `[T − 2, T − 1] × ℝ^d` (`aeOsBound_integral_abs_sub_mul_prod`, with (9.94)
+  at times `t′` and `T`; slices by `integrable_prod_Ioc_le`). The right side has `dimLog(1 + t + s)` for the printed
+  `log^{1/2}(1 + t)`. Status: route deviation, erratum L919-S2 (R6).
 - Print slip (F2, recorded in erratum L919-S2): the right side of (9.102) reads `Φ((t + s)/α, z − y)` (AKM.txt 24044,
   24051) with `z` integrated out; read `x − y`, as in (9.82) and (9.86). The same slip is on the right of (9.98),
   (9.100) and (9.101); the Lean reads `x − y` throughout.
