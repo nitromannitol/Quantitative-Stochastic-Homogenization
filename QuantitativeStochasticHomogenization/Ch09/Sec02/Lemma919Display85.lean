@@ -330,6 +330,168 @@ theorem display_9_85_of {Λ : ℝ} (a : CoefficientField d Λ) (G : ℝ → Vec 
     exact (abs_add_le _ _).trans (add_le_add partA partB)
   exact key
 
+/-- **(E.7) against a standard Gaussian**: with the constant of Proposition E.1 at `α = 1/(2Λ)`,
+`|P(r, x, z)| ≤ C Φ(2Λr, x − z)` for every Green function of every coefficient field. -/
+theorem green_le_heatKernel {Λ : ℝ} (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) :
+    ∃ C : ℝ, ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d), IsParabolicGreenFunction a P DxP DyP →
+      ∀ r : ℝ, 0 < r → ∀ x z : Vec d,
+        |P r x z| ≤ C * euclideanHeatKernel (2 * Λ * r) (x - z) := by
+  obtain ⟨CA, hCA⟩ := Lemma918Bridges.green_gaussian_bound hE1
+  have hΛ0 : 0 < Λ := lt_of_lt_of_le one_pos hΛ
+  set α : ℝ := (2 * Λ)⁻¹ with hα
+  have hα0 : 0 < α := by positivity
+  have hα1 : α < Λ⁻¹ := inv_strictAnti₀ hΛ0 (by linarith)
+  refine ⟨CA α * (8 * Real.pi * Λ) ^ ((d : ℝ) / 2), fun a P DxP DyP hP r hr x z => ?_⟩
+  refine (hCA a P DxP DyP hP α hα0 hα1 r hr x z).trans (le_of_eq ?_)
+  unfold euclideanHeatKernel
+  have e1 : (4 * Real.pi * (2 * Λ * r)) ^ (-(d : ℝ) / 2) =
+      (8 * Real.pi * Λ) ^ (-(d : ℝ) / 2) * r ^ (-(d : ℝ) / 2) := by
+    rw [show 4 * Real.pi * (2 * Λ * r) = (8 * Real.pi * Λ) * r by ring,
+      Real.mul_rpow (by positivity) hr.le]
+  have e2 : -(α * euclideanSq (x - z)) / (4 * r) = -euclideanSq (x - z) / (4 * (2 * Λ * r)) := by
+    rw [hα]
+    field_simp
+  have e3 : (8 * Real.pi * Λ) ^ ((d : ℝ) / 2) * (8 * Real.pi * Λ) ^ (-(d : ℝ) / 2) = 1 := by
+    rw [← Real.rpow_add (by positivity), show (d : ℝ) / 2 + -(d : ℝ) / 2 = 0 by ring,
+      Real.rpow_zero]
+  rw [e1, e2]
+  calc CA α * (r ^ (-(d : ℝ) / 2) * Real.exp (-euclideanSq (x - z) / (4 * (2 * Λ * r))))
+      = CA α * (r ^ (-(d : ℝ) / 2) * Real.exp (-euclideanSq (x - z) / (4 * (2 * Λ * r)))) *
+          ((8 * Real.pi * Λ) ^ ((d : ℝ) / 2) * (8 * Real.pi * Λ) ^ (-(d : ℝ) / 2)) := by
+        rw [e3, mul_one]
+    _ = _ := by ring
+
+/-- **(9.85)**, AKM.txt 23716-23729, almost surely, in the objects of `lemma_9_19_statement`: for
+continuous potentials, every `y` at which `t ↦ m(t, y)` is differentiable at positive times,
+`0 < t`, `s ≥ 2` with `∂ₜm(·, y)` bounded on `[t, t + s]` (by (9.63)), and every `x`,
+`|∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K(t′, z, y) P(t + s − t′, x, z) dz dt′|
+  ≤ ∫_t^{t+s−1} |∫ (∂t − ∇z · a∇z)K(t′, z, y) P(t + s − t′, x, z) dz| dt′
+  + ∫_{t+s−2}^{t+s−1} |∫ (K(t′, z, y) − K̄(z)) P(t + s − t′, x, z) dz| dt′`,
+with `K̄ = terminalExpansion` and the space integrals in the weak form of the statement. The left
+side is that of (9.85) by (9.84) (`duhamel_9_84`). Inputs: b20 (for `K`, `K̃` and `K̄`), the
+Gaussian bound (E.7) (Proposition E.1), and the filled gap `∫ a∇K̄ · ∇zP = 0`
+(`ae_integral_flux_greenGradY_eq_zero`). -/
+theorem display_9_85 (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ}
+    (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ) (P : Measure (CoefficientField d Λ))
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+    (φ : (k : Fin d) → Corrector P (unitVector k)) (hG : IsGreenFunctionData P G DxG DyG)
+    (hsymm : (homogenizedMatrix P).transpose = homogenizedMatrix P)
+    (hA : HomogenizedMatrixBounds (homogenizedMatrix P) Λ) :
+    ∀ᵐ a ∂P, (∀ k : Fin d, Continuous ((φ k).potential a)) → ∀ y : Vec d,
+      (∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment (G a) τ y) t) →
+      ∀ t s : ℝ, 0 < t → 2 ≤ s → ∀ M : ℝ,
+      (∀ r ∈ Icc t (t + s), euclideanNorm (deriv (fun τ => greenFirstMoment (G a) τ y) r) ≤ M) →
+      ∀ x : Vec d,
+        |∫ t' in t..(t + s), ∫ z,
+            (deriv (fun τ => twoScaleFirstMoment (homogenizedMatrix P) (G a)
+                (fun k => (φ k).potential a) τ z y) t' * G a (t + s - t') x z +
+              dot ((a z).mulVec (twoScaleFirstMomentGrad (homogenizedMatrix P) (G a)
+                  (fun k => (φ k).potential a) (fun k => (φ k).grad a) t' z y))
+                (DyG a (t + s - t') x z))| ≤
+          (∫ t' in t..(t + s - 1), |∫ z,
+            (deriv (fun τ => twoScaleFirstMoment (homogenizedMatrix P) (G a)
+                (fun k => (φ k).potential a) τ z y) t' * G a (t + s - t') x z +
+              dot ((a z).mulVec (twoScaleFirstMomentGrad (homogenizedMatrix P) (G a)
+                  (fun k => (φ k).potential a) (fun k => (φ k).grad a) t' z y))
+                (DyG a (t + s - t') x z))|) +
+          ∫ t' in (t + s - 2)..(t + s - 1), |∫ z,
+            (twoScaleFirstMoment (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) t' z y -
+              terminalExpansion (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) (t + s)
+                x y z) * G a (t + s - t') x z| := by
+  have hΛ0 : 0 < Λ := lt_of_lt_of_le one_pos hΛ
+  obtain ⟨CG, hCG⟩ := green_le_heatKernel hE1 hΛ
+  filter_upwards [hb20 d hd Λ hΛ P G DxG DyG φ hG,
+    ae_all_iff.2 fun k => (φ k).ae_heatCalculusData hΛ,
+    ae_all_iff.2 fun k => (φ k).harmonic,
+    ae_all_iff.2 fun k => (φ k).locally_square_integrable,
+    duhamel_9_84 hb20 hd hΛ P G DxG DyG φ hG hsymm hA]
+    with a hD hH hharm hloc h84 hcont y hm t s ht hs M hmb x
+  have hs0 : 0 < s := by linarith
+  have hts : t ≤ t + s := by linarith
+  have hh := fun k => (hasDerivAt_correctorHeatAverage (hH k) y).1
+  have hh' := fun k => (hasDerivAt_correctorHeatAverage (hH k) y).2
+  have hK := kernel_isTwoScaleCoefficients (A := homogenizedMatrix P) (G := G a)
+    (φ := fun k => (φ k).potential a) (y := y)
+    (h' := fun k r => heatAverageTimeDeriv ((φ k).potential a) r y) hsymm hA hΛ0 hm
+    (fun k r hr => hh k r hr) (fun k r hr => hh' k r hr) ht hts hmb
+  have hC := combo_isTwoScaleCoefficients (A := homogenizedMatrix P) (G := G a)
+    (φ := fun k => (φ k).potential a) (y := y)
+    (h' := fun k r => heatAverageTimeDeriv ((φ k).potential a) r y) hsymm hA hΛ0 hm
+    (fun k r hr => hh k r hr) (fun k r hr => hh' k r hr) ht hts hmb t s (t + s) x
+  obtain ⟨ha₀, hb₀, hg₀⟩ := terminalCoeff_hyps (homogenizedMatrix P) (G a)
+    (fun k => (φ k).potential a) (t + s) x y
+  have hKb := isTwoScaleCoefficients_const (t₀ := t) (t₁ := t + s) ha₀ hb₀ hg₀
+  have bK := hD hcont t s ht hs0 x _ _ _ _ hK
+  have bC := hD hcont t s ht hs0 x _ _ _ _ hC
+  have bKb := hD hcont t s ht hs0 x _ _ _ _ hKb
+  -- the flux term of `K̄` vanishes at almost every time
+  set b : Fin d → ℝ := fun k => terminalCoeffB (homogenizedMatrix P) (G a) (t + s) x y k x
+    with hb
+  have hzero : ∀ᵐ t' ∂(volume : Measure ℝ), t' ∈ Ioo t (t + s) →
+      ∫ z, classIntegrand a (G a) (DyG a) (fun k => (φ k).potential a) (fun k => (φ k).grad a)
+        (fun _ => terminalCoeffA (homogenizedMatrix P) (G a) (fun k => (φ k).potential a)
+          (t + s) x y) (fun _ _ => 0)
+        (fun k _ => terminalCoeffB (homogenizedMatrix P) (G a) (t + s) x y k) (fun _ _ _ => 0)
+        (t + s) x t' z = 0 := by
+    have hq := hasWeakDivergence_terminalFlux (fun k => (φ k).grad a) a b hharm
+    have hqL := memLp_terminalFlux (fun k => (φ k).grad a) hΛ a b (fun k R hR => (hloc k R hR).2)
+    have hfill := ae_integral_flux_greenGradY_eq_zero (hG.family.green a)
+      (hG.family.sliceGradY a) x hq hqL
+    have hfill' := (Measure.measurePreserving_sub_left volume (t + s)).quasiMeasurePreserving.ae
+      hfill
+    filter_upwards [hfill'] with t' h ht'
+    have hr : 0 < t + s - t' := by linarith [ht'.2]
+    have hpt : ∀ z, classIntegrand a (G a) (DyG a) (fun k => (φ k).potential a)
+        (fun k => (φ k).grad a)
+        (fun _ => terminalCoeffA (homogenizedMatrix P) (G a) (fun k => (φ k).potential a)
+          (t + s) x y) (fun _ _ => 0)
+        (fun k _ => terminalCoeffB (homogenizedMatrix P) (G a) (t + s) x y k) (fun _ _ _ => 0)
+        (t + s) x t' z =
+          dot ((a z).mulVec (∑ k, b k • (unitVector k + (φ k).grad a z)))
+            (DyG a (t + s - t') x z) := fun z => by
+      simp only [classIntegrand, terminalGrad_eq]
+      simp [twoScaleClassTime, hb]
+    rw [integral_congr_ae (Eventually.of_forall hpt)]
+    refine h hr ?_ ?_
+    · exact (bKb.1 t' ⟨ht'.1.le, ht'.2⟩).congr (Eventually.of_forall hpt)
+    · intro k
+      exact integrable_green_mul_terminalFlux (fun k => (φ k).grad a) a b hH x
+        (Lemma918Bridges.green_continuous_snd (hG.family.green a) hr x)
+        (by positivity : (0 : ℝ) < 2 * Λ * (t + s - t'))
+        (fun z => hCG a (G a) (DxG a) (DyG a) (hG.family.green a) _ hr x z) k
+  have main := display_9_85_of a (G a) (DyG a) (fun k => (φ k).potential a)
+    (fun k => (φ k).grad a) x hs
+    (fun t' ht' z => ⟨((hK.contDiff t' ht').1.differentiable one_ne_zero) z,
+      fun k => ((hK.contDiff t' ht').2 k).differentiable one_ne_zero z⟩)
+    (ha₀.differentiable one_ne_zero) (fun k => (hb₀ k).differentiable one_ne_zero)
+    ⟨bK.1, bK.2.1⟩ ⟨bC.1, bC.2.1⟩ bKb.1 hzero
+  have hc : ∀ r ∈ Icc t (t + s), clampTime t (t + s) r = r := fun r hr => clampTime_of_mem hr
+  rw [← (h84 hcont y hm t s ht hs0 M hmb x).2.2]
+  refine main.trans (le_of_eq ?_)
+  congr 1
+  · refine intervalIntegral.integral_congr fun t' ht' => ?_
+    rw [uIcc_of_le (by linarith)] at ht'
+    have ht'' : t' ∈ Icc t (t + s) := ⟨ht'.1, by linarith [ht'.2]⟩
+    have ht'0 : 0 < t' := lt_of_lt_of_le ht ht''.1
+    congr 1
+    refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+    simp only [classIntegrand]
+    rw [deriv_twoScaleFirstMoment (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) y hm
+        (fun k r hr => hh k r hr) ht'0 z,
+      twoScaleFirstMomentGrad_eq (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) y
+        (fun k => (φ k).grad a) ht'0 z]
+    simp only [twoScaleClassTime, twoScaleClassGrad, hc t' ht'']
+  · refine intervalIntegral.integral_congr fun t' ht' => ?_
+    rw [uIcc_of_le (by linarith)] at ht'
+    have ht'' : t' ∈ Icc t (t + s) := ⟨by linarith [ht'.1], by linarith [ht'.2]⟩
+    congr 1
+    refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+    beta_reduce
+    rw [kernel_eq_twoScaleClass, terminalExpansion_eq_twoScaleClass _ _ _ _ _ _ t']
+    simp only [twoScaleClass, hc t' ht'']
+
 end Lemma919
 
 end QSH
