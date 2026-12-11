@@ -6598,3 +6598,14 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
 - **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.
+
+## Appendix B: Lemma B.19 (`AppB/LemmaB19Statement.lean`, `AppB/LemmaB19.lean`)
+
+- **Lemma B.19** (`QSH.LemmaB19Statement`, approved qa-363): the Neumann problem (B.15) on an axis-parallel cube
+  `cube z R` (every centre and side), in the weak form tested against all of H¹(□), with f ∈ L²(□), ∫ f = 0; conclusion
+  w ∈ H²(□) (`IsW2p`) with the Frobenius L² bound (B.16), C(d). Route (lc-chk3 ruling qa-363): the printed reflection of
+  f to (−1,1)^d and the periodic solution (AKM 28602-28646); the H² identity of the periodic solution by Fourier/Parseval
+  is a filled gap (the printed testing presupposes ∂_j w̃ ∈ H¹); the boundary condition is checked by the symmetry of the
+  weak form (even reflection of the tests) instead of the normal trace, a difference of form (forced), see DEVIATIONS.md.
+  The uniqueness up to constants (`neumann_grad_ae_eq`, `IsW2p.of_grad_ae_eq`) is route independent.
+  Status: statement only.
