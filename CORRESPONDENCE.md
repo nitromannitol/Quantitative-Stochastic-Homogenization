@@ -3319,6 +3319,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `lemma_8_19_statement`, with `P, DyP` replaced by `G a, DyG a`; a lintegral on the left. A hypothesis of the Lemma 9.19
   files ((9.91), (9.98), (9.100)), to be derived from `lemma_8_19_statement` (Theorem 8.7, Remark 8.14, Proposition E.1,
   uniqueness); `Λ = 1`: `X ≡ 1`. Only `s ≥ X(y)²` as printed; the regime `s < X(y)²` is filled in the Lemma 9.19 files.
+  Proof in progress. Its scale is proved: `exists_scale_8_19` (`Ch09/Sec02/GreenConvolutionScale.lean`), the scale `X_σ` of Remark 8.14
+  (AKM.txt 19935-20010) from the lattice scales of Theorem 8.7 (`exists_lattice_parabolicLipschitzEstimateAbove theorem_8_7`,
+  exponent `(σ + d)/2`), `remark_8_14` and `osBound_theorem820Scale` at `p = 1`, as in `theorem87Scale_of_one_lt`. It is
+  jointly measurable, `≥ 1`, 1-Lipschitz, `X(y) ≤ O_σ(C₀)`, and (8.24) holds above it almost surely. Only the Theorem 8.7 component of
+  Remark 8.14's maximum is used. Filled gaps: (i) `X = max 1 (latticeSupScale Y ·)`, which equals Remark 8.14's `X_σ` almost
+  surely; (ii) `Λ = 1` by widening to `Λ = 2` (`lawHypotheses_map_widen`). This is a valid scale; the statement's docstring
+  remark `X ≡ 1` would need (8.24) for the heat equation above scale 1, which is not on main.
 - `lemma_8_19_noScale_statement`, `greenConvolution_8_19_noScale` (`Ch09/Sec02/GreenConvolutionNoScaleStatement.lean`,
   batch b26; FILL c95f): (8.60) for every `t, s > 0`, without the scale, with `(t ∧ s)^{1/2}` in place of `t^{1/2}`; the
   hypotheses of `lemma_8_19_statement` minus `X`, `CL` and `ParabolicLipschitzEstimateAbove`. Source: the proof of Lemma 8.19,
