@@ -746,7 +746,20 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   (`TrialExpectationEstimate`), which are hypotheses, together with the inputs of Proposition 4.3,
   the almost sure integrability of the trial (`TrialIntegrable`) and the joint measurability of
   `(a, x) ↦ J₁(Φ_{x,r}, p, q)`.
-  Status: route deviation, rework pending (RW-4.10, DEVIATIONS.md).
+  This was the earlier route; Proposition 4.10 with constants chosen before the law now follows the printed
+  proof (next entry). RW-4.10 reworked (DEVIATIONS.md).
+- **Proposition 4.10 by the printed route** (AKM 9579-9706; `Ch04/Sec03/Proposition410Printed.lean`,
+  `Proposition410Interpolation.lean`, `Proposition410PrintedUniform.lean`, `Remark418Printed.lean`, qa-229,
+  qa-229b/c, route audits qa-242, qa-325). `Fluc(s, α)` gives `Add(s/2, 2α)` by Lemma 4.17 (4.59), the triangle
+  inequality (4.66) and quadratic response (4.67) (`addEstimateAt_half_of_lemma_4_17`); `Add(s, α + η)` with
+  `η = ½ min(μ(t), (2 − s)/4)`, `t = d(2 + s)/4`, by the interpolation (4.68)-(4.69) with Proposition 4.3 and
+  Lemma A.3 (i) (`addEstimateAt_improved_of_lemma_4_17`); `uniformImprovementOfAdditivity_of_gaussianInputs_printed`.
+  (4.70) is Remark 4.18 from Lemma 4.17 and Lemma 3.23 (`uniformExpectationEstimates_printed`). The statements
+  `uniformImprovementOfAdditivity_of_gaussianInputs` and `uniformExpectationEstimates_of_gaussianInputs`
+  (`Proposition410Uniform.lean`) are unchanged and are proved by these. The homogenized matrix identity
+  `HomogenizationData.homogenized_eq` (`Proposition410Base.lean`) and the Gaussian inputs
+  (`uniformGaussianInputs_holds`, `uniformHeatPathwiseKernel`, `Ch05/Sec04/UniformGaussianInputsHolds.lean`) moved
+  verbatim below the chain.
 - **The trial gap estimate (Step 2 of the route of Proposition 4.10).** On a linear family of
   gradients spanning `A₁`, the functional of (4.8) is `-½ ξ·Aξ + l·ξ` (`j1Functional_fieldOf`),
   `J₁ = ½ l·A⁻¹l` and the gap to the trial at a slope `k` is `½ (k - c)·A(k - c)`
@@ -1512,7 +1525,7 @@ Proofs so far:
   the energy bound (3.103) and the ellipticity of `a` and `ā`. The bound (4.24) of the indicator
   `1{𝒴ₛ ≥ r}` is `QSH.OsBound.indicator_le_of` (`AppA/OsNotation.lean`).
 
-## Section 4.3: Definition 4.5, Lemma 4.13 in the printed form and Lemma 4.14 (`Ch04/Sec01/Definition45.lean`, `Ch04/Sec03/Lemma413Sup.lean`, `Ch04/Sec03/Lemma414*.lean`)
+## Section 4.3: Definition 4.5, Lemma 4.13 in the printed form and Lemma 4.14 (`Ch04/Sec01/Definition45.lean`, `Ch04/Sec03/Lemma413Sup.lean`, `Ch04/Sec03/Lemma413Printed.lean`, `Ch04/Sec03/Lemma414*.lean`)
 
 - Definition 4.5: `QSH.IsMinimalScale P S s δ μ C Y` records what the book uses of `𝒴ₛ(x)`: `Y` is
   jointly measurable in `(a, x)`, at least `1` and `O_s(C)` at every `x`, `S.homogenized = ā`, and
@@ -1525,15 +1538,21 @@ Proofs so far:
   not a field (see Remark 3.13 above).
 - Lemma 4.13, printed form (4.34): `QSH.commutatorSup a A z r` is `H_r(z)`, the supremum over
   `w ∈ A₁` with `‖∇w‖_{L²(Φ_{z,r})} ≤ 1` (integrable energy) of `|∫Φ_{z,r}(a − A)∇w|`;
-  `QSH.lemma_4_13`: under `Fluc(s, α)` for a bounded jointly measurable version of `J₁`,
-  `H_r(z) = O_s(C r^{-α})` for every `z` and `r ≥ 1`. Proof: the book's Step 3 on top of the
-  corrected-coordinate estimate (Steps 1, 2 and 4, `exists_uniform_commutator_linear`): above the
-  scale, (4.25) reduces the supremum to the corrected fields with `|ξ| ≤ √(2Λ)`
-  (`QSH.commutatorSup_le_of_gaussianAverageBounds`); below it, `H_r(z) ≤ 2Λ` for every coefficient
-  field (`QSH.commutatorSup_le`) and (4.24). The scale used is the part of `𝒴_{sα}(z)` that Step 3
-  needs, the scale of Proposition 3.21 at the exponent `sα`. The bound is `AEOsBound` (the
-  measurability of a supremum over the uncountable `A₁` is only almost sure, as in Remark 5.17).
-  Status: route deviation, rework pending (RW-4.13, DEVIATIONS.md).
+  `QSH.lemma_4_13` (`Lemma413Printed.lean`): under `Fluc(s, α)` for a bounded jointly measurable version of
+  `J₁`, `H_r(z) = O_s(C r^{-α})` for every `z` and `r ≥ 1`. Proof: the printed Steps 1-4 (AKM 8841-8991,
+  `lemma_4_13_printed`; qa-225c-h, route audits qa-243, qa-317). Step 1 (`Lemma413Step1.lean`,
+  `Lemma413Step1Matrix.lean`): `J₁` is quadratic in the loads, the expected polarization matrices, invertibility
+  above `r₀` by (4.28), `a_{x,r}`, (4.35) and (4.36) (assembled in `lemma_4_13_step_1_at`). Step 2 (`Lemma413Step2.lean`):
+  (4.38)-(4.39) from `Fluc(s, α)` and (4.16), and (4.37) (`lemma_4_13_step_2_at`). Step 3 (`Lemma413Step3.lean`):
+  (4.40) from (4.27), (4.41) and (4.24) (`lemma_4_13_step_3`). Step 4 (`Lemma413Step4.lean`,
+  `Lemma413Step4Energy.lean`): (4.44) with `‖e + ∇φ_e‖_{L²(Φ_{x,r})} ≤ C` from (3.86) of Lemma 3.17 at the
+  translated scale, by stationarity and the dyadic shells of the heat kernel (two filled gaps), and (4.42) from
+  Lemma 3.23, Lemma A.3 and (4.44) (`lemma_4_13_step_4`; Lemma 3.23 used in the library's form,
+  FORM-4.13-S4 in DEVIATIONS.md). Below `r₀`, the deterministic bound (4.15) (`commutatorSup_le`). The (4.27)
+  identity and the energy bound (3.87) sit in `Lemma413Inputs.lean`, below Lemma 4.14. The bound is `AEOsBound`
+  (the measurability of a supremum over the uncountable `A₁` is only almost sure, as in Remark 5.17). RW-4.13
+  reworked for the lemma; the earlier corrected-coordinate estimate `exists_uniform_commutator_of_fluctuations`
+  keeps its marker (DEVIATIONS.md).
 - Lemma 4.14: `QSH.lemma_4_14`, (4.45) with `0 ≤ H_r(x) ≤ C` for every coefficient field and
   `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `r ≥ 1`, `u ∈ A₁` and `ψ ∈ H¹(ℝ^d)`
   with compact support and weak gradient `g`, with the integrability of the right side stated. The
@@ -1702,7 +1721,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   - Proposition 4.27, step (4.165), uses Lemma 4.25 with `α = 1 + δ₁ > d/2` in `d = 2`. Its left side equals
     `-e_j·∫Φ(∇v(·, Φ, -e, 0) - G_e)`, which is (4.140), of order `T^{-1/2}`. So the book's proof of Proposition 4.27
     is incomplete. So are the proofs of Theorem 4.1 (4.7) with `log^{1/2}` in `d = 2`, of Remark 4.28 (4.169) and of
-    (6.16), which rest on it. (4.148) gives (4.7) with `log` in place of `log^{1/2}`. Proposition 4.27 is not started.
+    (6.16), which rest on it. (4.148) gives (4.7) with `log` in place of `log^{1/2}`. Proposition 4.27 is in
+    progress under the gap erratum E-4.27-S6 (next item).
+- **Proposition 4.27 (`d = 2`), in progress, under the gap erratum E-4.27-S6** (approved 9 Dec; DEVIATIONS.md). The
+  replacement of Step 6 works in the metric of `ā` (`Q = ā^{1/2}`, `D = det Q`); every lemma that uses it is marked
+  `ROUTE DEVIATION (erratum E-4.27-S6)`. Done: the kernels `Φ^ā`, `H^ā`, `G^ā`, the cutoffs `η^ā` and the potential
+  `Ψ ∈ C_c^∞` of item 4 (`Ch04/Sec06/Proposition427Kernels.lean`); pointwise heat kernel bounds
+  (`HeatKernelPointwise.lean`); Steps 1-2, the partition (4.151), (4.152^ā) and the reduction by (4.149)
+  (`Proposition427Steps.lean`); the bounds (4.155) and (4.155^ā) (`Proposition427Bounds.lean`); Step 3, (4.158)
+  and (4.158^ā), with `G = −(2π)⁻¹ log|x|` and (4.156) for derivatives of order `m ≥ 1` only (erratum E-4.156: the
+  printed `∫_0^∞ Φ dt` diverges in `d = 2`; `p427_iteratedFDeriv_logGreen`, `Proposition427Green.lean`); item 6, the
+  `J₁` block algebra (`Proposition427Blocks.lean`); item 7, the interpolation of a coarse and a fine `O_s` bound
+  (`OsInterpolation.lean`). Open: Step 0 of the erratum, Steps 4-7 and the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and

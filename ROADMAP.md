@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 167 of them are proved or defined and 51 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 167 of them are proved or defined and 52 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -22,7 +22,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 17 | 3 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 21 | 3 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 21 | 4 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 18 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **167** | **51** |
+| | **Total** | **226** | **167** | **52** |
 
 ## Front matter
 
@@ -189,7 +189,7 @@ No numbered result.
 | Definition 4.7 | Add(s, α) | defined (see CORRESPONDENCE.md) |
 | Definition 4.8 | Fluc(s, α) | defined (see CORRESPONDENCE.md) |
 | Definition 4.9 | Loc(s, δ, α) | defined (see CORRESPONDENCE.md) |
-| Proposition 4.10 | Improvement of additivity | proved, for bounded jointly measurable versions of `J₁` and with constants chosen before the law, with (4.70) (`uniformImprovementOfAdditivity_holds`, `uniformExpectationEstimates_holds`), from Proposition 3.21 and the heat identity (H) (`uniformGaussianInputs_holds`); also: the heat identity (H) of the route and the pathwise heat bound for every law and all homogenization data, `heatPathwiseBound_of_lawHypotheses`, with a kernel of mass `(d + 1)/u` in `exists_heatPathwiseKernel`; (5.58) for every law from Proposition 3.21, the Borel joint measurability of `J1Heat` and the conclusions of Propositions 4.11 and 4.12, `estimate558_of_law`, with a constant that depends on the law; with constants chosen before the law, the Borel measurability being replaced by bounded jointly measurable versions of `J₁`, from Proposition 3.21 with constants chosen before the law and the heat identity, `uniformImprovementOfAdditivity_of_gaussianInputs`; see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Proposition 4.10 | Improvement of additivity | proved, for bounded jointly measurable versions of `J₁` and with constants chosen before the law, with (4.70) (`uniformImprovementOfAdditivity_holds`, `uniformExpectationEstimates_holds`), from Proposition 3.21 and the heat identity (H) (`uniformGaussianInputs_holds`); also: the heat identity (H) of the route and the pathwise heat bound for every law and all homogenization data, `heatPathwiseBound_of_lawHypotheses`, with a kernel of mass `(d + 1)/u` in `exists_heatPathwiseKernel`; (5.58) for every law from Proposition 3.21, the Borel joint measurability of `J1Heat` and the conclusions of Propositions 4.11 and 4.12, `estimate558_of_law`, with a constant that depends on the law; with constants chosen before the law, the Borel measurability being replaced by bounded jointly measurable versions of `J₁`, from Proposition 3.21 with constants chosen before the law and the heat identity, `uniformImprovementOfAdditivity_of_gaussianInputs`, by the printed route (Lemma 4.17, (4.66)-(4.69), Lemma A.3 (i); (4.70) by Remark 4.18 with Lemma 3.23; `uniformImprovementOfAdditivity_of_gaussianInputs_printed`, `uniformExpectationEstimates_printed`, modules `Ch04/Sec03/Proposition410Printed.lean`, `Proposition410Interpolation.lean`, `Proposition410PrintedUniform.lean`, `Remark418Printed.lean`; RW-4.10 reworked, qa-229c); see CORRESPONDENCE.md |
 | Proposition 4.11 | Localization estimates | proved, at the exponents of the bootstrap, with constants chosen before the law, for bounded jointly measurable versions of `J₁` (`uniformLocalizationEstimates_holds`), by the printed route: `Fluc(s, α)` feeds Lemma 4.21 directly and the localized families are built at the same `α`, from Lemmas 4.21-4.22 on the classes `FlucLaw` (`uniformLocalizationEstimates_of_flucApproximation`, `flucApproximationEstimates_holds`; RW-4.11 reworked, qa-334c); the earlier form from the single-slope estimate on the classes of laws with the linear estimate (`uniformLocalizationEstimates_of_linearSlope`) remains; see CORRESPONDENCE.md |
 | Proposition 4.12 | Fluctuation estimates | proved, with the constant of the conclusion chosen before the law (`exists_flucEstimateAt_of_add_local`; see CORRESPONDENCE.md) |
 
@@ -197,7 +197,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 4.13 |  | proved, from `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`, with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations` with Proposition 3.21 and the expectations (1)); and the printed form (4.34), the supremum `H_r(z)` over `A₁(Φ_{z,r})` of `|∫Φ_{z,r}(a − ā)∇u|`, `commutatorSup`, `lemma_4_13`, module `Ch04/Sec03/Lemma413Sup.lean`; see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 4.13 |  | proved by the printed Steps 1-4 (`lemma_4_13`, from `lemma_4_13_printed`, module `Ch04/Sec03/Lemma413Printed.lean`, steps in `Lemma413Step1.lean`, `Lemma413Step1Matrix.lean`, `Lemma413Step2.lean`, `Lemma413Step3.lean`, `Lemma413Step4.lean`, `Lemma413Step4Energy.lean`, inputs in `Lemma413Inputs.lean`), the printed form (4.34): the supremum `H_r(z)` over `A₁(Φ_{z,r})` of `|∫Φ_{z,r}(a − ā)∇u|` (`commutatorSup`, module `Ch04/Sec03/Lemma413Sup.lean`), `O_s(C r^{-α})` under `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`; one difference of form in Step 4 (FORM-4.13-S4); RW-4.13 reworked for the lemma; the earlier linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations`) remains, with its marker; see CORRESPONDENCE.md |
 | Lemma 4.14 |  | proved (`lemma_4_14`: (4.45), `0 ≤ H_r(x) ≤ C` for every coefficient field and `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `u ∈ A₁` and `ψ ∈ H¹` with compact support; modules `Ch04/Sec03/Lemma414.lean`, `Ch04/Sec03/Lemma414Bound.lean`, `Ch04/Sec03/Lemma414Flux.lean`, `Ch04/Sec03/Lemma414Gradient.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.15 |  | proved (`lemma_4_15`: (4.47) at every centre `z` (the book prints `z = 0`), the left side `smoothingDefect a z R r` as an `AEOsBound` at the exponent `s/2`; module `Ch04/Sec03/Lemma415.lean`, steps in `Ch04/Sec03/Lemma415*.lean`, `Ch04/Sec03/CommutatorJointMeasurable.lean` and `Ch04/Sec01/MinimalScaleMaximizers.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.16 |  | proved (`lemma_4_16`: for the corrector gradient, at every centre `x`, from `lemma_4_15`; `ξ(∞) = 0` from Proposition 3.21 at the centre instead of the ergodic theorem; module `Ch04/Sec03/Lemma416.lean`, steps in `Ch04/Sec03/Lemma416Steps.lean`; see CORRESPONDENCE.md) |
@@ -229,7 +229,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 4.27 |  | not started (its step (4.165) uses Lemma 4.25 for `α > d/2`, whose proof step (4.140) is wrong, so the book's proof is incomplete; Theorem 4.1 (4.7) with `log^{1/2}` in `d = 2`, Remark 4.28 (4.169) and (6.16) rest on it; (4.148) gives `log` in place of `log^{1/2}`; see CORRESPONDENCE.md) |
+| Proposition 4.27 |  | in progress (`d = 2`, under the gap erratum E-4.27-S6 for Step 6 (its step (4.165) uses Lemma 4.25 for `α > d/2`, whose proof step (4.140) is wrong) and the erratum E-4.156: kernels, cutoffs and the potential `Ψ` in the metric of `ā` (`Ch04/Sec06/Proposition427Kernels.lean`), pointwise heat kernel bounds (`HeatKernelPointwise.lean`), Steps 1-3 with (4.151), (4.152^ā), (4.155^ā), (4.158) and (4.158^ā) (`Proposition427Steps.lean`, `Proposition427Bounds.lean`, `Proposition427Green.lean`), items 6-7 of the replacement (`Proposition427Blocks.lean`, `OsInterpolation.lean`); open: Step 0 of the erratum, Steps 4-7 and the proposition; Theorem 4.1 (4.7) with `log^{1/2}` in `d = 2`, Remark 4.28 (4.169) and (6.16) rest on it; see CORRESPONDENCE.md and DEVIATIONS.md) |
 
 ## Chapter 5: Scaling Limits of First-Order Correctors
 
