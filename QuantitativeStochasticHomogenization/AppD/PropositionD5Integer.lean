@@ -17,8 +17,10 @@ hypothesis), then "By Proposition D.1, for `α ∈ ℕ`", the first inequality o
 of Remark B.6 with `S = {w}`, `f_w = u`), and `Φ(t, ·) ∗ ∇^k u = ∇^k Φ(t, ·) ∗ u`
 (`∂_w Φ(t, ·) ∗ u` for each word `w`, by the definition of `distribHeatFlow`). The last step,
 `|∂_w Φ(t, ·) ∗ u| ⩽ |∇^k Φ(t, ·) ∗ u|` for each of the `d^k` words `w` and the sum over `w`, is
-the passage from the components of the tensor `∇^k u` to its norm (a filled gap, as in
-`propositionD5_fractional_of_lifting`).
+the passage from the components of the tensor `∇^k u` to its norm.
+
+Filled gap: the passage from the components `∂_w` of `∇^k u` to the norm `|∇^k·|` (one word `≤`
+the sum of squares, `sq_kconv_heatKernelDeriv_le_heatGradSq`, then the sum over the `d^k` words).
 -/
 
 open MeasureTheory Set
@@ -42,7 +44,10 @@ variable {d : ℕ}
 Form: `(t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|(x))² = t^{k−α} heatGradSq k t u x`, with `heatGradSq` the
 squared norm of the tensor `∇^k Φ(t, ·) ∗ u` and `t ^ (k − α)` a natural power, as in
 `heatSquareFunctionDistrib`. This is the `L²(dt/t)` square function of (D.1), not the `L^q(dt/t)`
-form of the case `α ∉ ℕ`. The case `α = 0` (`W^{0,q} = L^q`) is included. -/
+form of the case `α ∉ ℕ`. The case `α = 0` (`W^{0,q} = L^q`) is included.
+
+Filled gap: the passage from the components `∂_w` of `∇^k u` to the norm `|∇^k·|` (one word `≤`
+the sum of squares, `sq_kconv_heatKernelDeriv_le_heatGradSq`, then the sum over the `d^k` words). -/
 theorem propositionD5_integer_of_lifting (α : ℕ) {k : ℕ} (hk : α < k) {q : ℝ} (hq : 1 < q)
     (hlift : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ (u : Vec d → ℝ) (G : List (Fin d) → Vec d → ℝ),
       IsSobolevFamilyLp q α u G →
