@@ -671,10 +671,10 @@ theorem p427_integerSobolevTestNorm_le [NeZero d] (m : ℕ) {L ρ K : ℝ} (hρ 
   have hd : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_neZero d
   have hV := volumeReal_originBall_one_pos (d := d)
   have hfin : volume (originBall d L) < ⊤ := by
-    have hsub : originBall d L ⊆ Metric.ball (0 : Vec d) L := fun x hx => by
-      rw [Metric.mem_ball, dist_zero_right]
-      exact (p427_norm_le_euclideanNorm x).trans_lt hx
-    exact (measure_mono hsub).trans_lt measure_ball_lt_top
+    have hbd : Bornology.IsBounded (originBall d L) :=
+      isBounded_iff_forall_norm_le.mpr ⟨L, fun x hx =>
+        (p427_norm_le_euclideanNorm x).trans (le_of_lt hx)⟩
+    exact hbd.measure_lt_top
   unfold integerSobolevTestNorm p427TestConst
   rw [Finset.sum_mul, Finset.sum_mul]
   refine Finset.sum_le_sum fun β _ => ?_
