@@ -4508,4 +4508,9 @@ side is $O(L^{-2})$.
   from `L¹` bounds (`tendstoInMeasure_of_integral_abs_le_526`); fills `integrable_of_abs_le_526`,
   `measurable_integral_mul_526`, `measurable_integral_left_526`, `abs_integral_mul_le_526`,
   `integrable_mul_of_abs_le_526`, `integral_integral_mul_swap_526`, `eventually_rpow_sq_le_half_526`,
-  `rpow_half_mul_rpow_rpow_526`, `rpow_step12_heat_526`, `heatL1Const526`. Step 13 (the joint vector): pending.
+  `rpow_half_mul_rpow_rpow_526`, `rpow_step12_heat_526`, `heatL1Const526`.
+  Theorem 5.26 (statement verbatim from drafts/ch5-516-525-526-532-statements.lean:188-216): `theorem_5_26`, with
+  `η' = etaPrime526 d` (`etaPrime526_mem`); step 13 (the joint vector, Remark 5.4) by Slutsky's lemma
+  (`tendstoInDistribution_of_tendstoInMeasure_sub`, `tendstoInMeasure_pi_526`) from (5.77) jointly for the weights
+  `(f_k)_k` and `(φ_l)_l` (`tendstoInDistribution_j1WeightedFluctuation_526`; `φ_l ∈ L¹ ∩ L^∞` by
+  `heatKernel_le_526`) and step 12 for each `l`.

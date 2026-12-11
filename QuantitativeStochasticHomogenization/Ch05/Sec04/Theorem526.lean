@@ -21,6 +21,8 @@ Theorem 5.26 (AKM 14520-14796).
   `√(r² + r^{2η})`, (5.87) for `J₁(Φ_{rz,r})` and `J₁(Φ_{rz,√(r²+r^{2η})})` at the inner scale
   `r^{η'}`, Theorem 4.6 (iii) at `r^{η'}` and the heat-kernel bound
   `‖Φ(t₁) - Φ(t₀)‖_{L¹} ≤ C (t₁ - t₀)/t₀` (`integral_abs_euclideanHeatKernel_sub_le_526`).
+* `theorem_5_26`: (5.77) and (5.78) jointly, with `η' = etaPrime526 d`, by Slutsky's lemma
+  (Remark 5.4) from (5.77) for the weights `(f_k)_k` and `(Φ(1, · - z_l))_l` and step 12.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Function
@@ -975,4 +977,113 @@ theorem tendstoInMeasure_j1PointFluctuation_sub_526 (hd : 2 ≤ d) (hΛ : 1 < Λ
     (hmain.mono fun r h => h.2) hB0
 
 end Step12Main
+universe u
+
+section Theorem526
+
+
+/-- `1/2 < η' < 1` for `η' = etaPrime526 d`. -/
+theorem etaPrime526_mem (hd : 2 ≤ d) : 1 / 2 < etaPrime526 d ∧ etaPrime526 d < 1 := by
+  have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  have hA : (0 : ℝ) < 162 * d + 18 := by linarith
+  unfold etaPrime526
+  rw [div_mul_eq_mul_div, lt_div_iff₀ hA, div_lt_one hA]
+  constructor <;> nlinarith
+
+/-- `Φ_{z,r}` is bounded by `(4π r²)^{-d/2}`. -/
+theorem heatKernel_le_526 (z : Vec d) (r : ℝ) (x : Vec d) :
+    heatKernel z r x ≤ (4 * Real.pi * r ^ 2) ^ (-(d : ℝ) / 2) := by
+  unfold heatKernel euclideanHeatKernel
+  refine mul_le_of_le_one_right (Real.rpow_nonneg (by positivity) _) (Real.exp_le_one_iff.2 ?_)
+  have := euclideanSq_nonneg (x - z)
+  have : 0 ≤ 4 * r ^ 2 := by positivity
+  exact div_nonpos_of_nonpos_of_nonneg (by linarith) this
+
+/-- **Theorem 5.26** (AKM 13810-13835, proof 14520-14796): (5.77) and (5.78) jointly.
+Steps 1-11 are `tendstoInDistribution_j1WeightedFluctuation_526`, step 12 ((5.78) from (5.77)) is
+`tendstoInMeasure_j1PointFluctuation_sub_526` (ROUTE DEVIATION (erratum E-5.26-S12), see there),
+and the joint law (Remark 5.4) is Slutsky's lemma
+(`tendstoInDistribution_of_tendstoInMeasure_sub`) applied to the vector of (5.77) for the weights
+`(f_k)_k` and `(Φ(1, · - z_l))_l`. -/
+theorem theorem_5_26 (hd : 2 ≤ d) :
+    ∃ η' : ℝ, 1 / 2 < η' ∧ η' < 1 ∧
+      ∀ (Λ : ℝ), 1 < Λ → ∀ (P : Measure (CoefficientField d Λ)) (hP : LawHypotheses P),
+        haveI := hP.1;
+        ∀ (η₁ : ℝ), η₁ < 1 → ∀ μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d) → ℝ),
+          IsGaussianQuadraticForm μ → IsJ1QuadraticLimit P η₁ μ →
+        ∀ (Ω : Type u) [MeasurableSpace Ω] (Pw : Measure Ω) [IsProbabilityMeasure Pw]
+          (W : Lp (EuclideanSpace ℝ (Fin ((d + d) * (d + d)))) 2 (volume : Measure (Vec d)) →
+            Ω → ℝ),
+          WhiteNoise.IsVectorWhiteNoise d ((d + d) * (d + d)) Pw (quadFormCovariance μ) W →
+        ∀ η : ℝ, η' < η → η < 1 →
+        ∀ (m n : ℕ) (f : Fin m → Lp ℝ 2 (volume : Measure (Vec d))),
+          (∀ k, Integrable (f k : Vec d → ℝ) ∧ MemLp (f k : Vec d → ℝ) ⊤ volume) →
+        ∀ (pf qf : Fin m → Vec d) (z pz qz : Fin n → Vec d)
+          (φ : Fin n → Lp ℝ 2 (volume : Measure (Vec d))),
+          (∀ l, (φ l : Vec d → ℝ) =ᵐ[volume] heatKernel (z l) 1) →
+        TendstoInDistribution
+          (fun (r : ℝ) (a : CoefficientField d Λ) =>
+            Sum.elim (fun k => j1WeightedFluctuation P η r (f k) (pf k) (qf k) a)
+              (fun l => j1PointFluctuation P r (z l) (pz l) (qz l) a))
+          atTop
+          (fun o => Sum.elim (fun k => W (quadNoiseTest (f k) (pf k) (qf k)) o)
+            (fun l => W (quadNoiseTest (φ l) (pz l) (qz l)) o))
+          (fun _ => P) Pw := by
+  obtain ⟨h12, h1⟩ := etaPrime526_mem hd
+  refine ⟨etaPrime526 d, h12, h1, ?_⟩
+  intro Λ hΛ P hP
+  have := hP.1
+  intro η₁ hη₁ μ hμG hμ Ω _ Pw _ W hW η hη' hη1 m n f hf pf qf z pz qz φ hφ
+  -- (5.77) for the weights `(f_k)_k` and `(φ_l)_l`
+  have hφ' : ∀ l, Integrable (φ l : Vec d → ℝ) ∧ MemLp (φ l : Vec d → ℝ) ⊤ volume := fun l =>
+    ⟨(integrable_heatKernel (z l) one_pos).congr (hφ l).symm,
+      (memLp_top_of_bound (C := (4 * Real.pi * 1 ^ 2) ^ (-(d : ℝ) / 2))
+        (Lp.aestronglyMeasurable _) ((hφ l).mono fun x hx => by
+          rw [hx, Real.norm_eq_abs, abs_of_nonneg (heatKernel_nonneg _ _ _)]
+          exact heatKernel_le_526 _ _ _))⟩
+  have hX := tendstoInDistribution_j1WeightedFluctuation_526 hd hΛ hP hη₁ μ hμG hμ Pw W hW hη'
+    hη1 (Sum.elim f φ) (fun k => Sum.rec (fun k => hf k) (fun l => hφ' l) k)
+    (Sum.elim pf pz) (Sum.elim qf qz)
+  have hZ : (fun o (k : Fin m ⊕ Fin n) =>
+      W (quadNoiseTest (Sum.elim f φ k) (Sum.elim pf pz k) (Sum.elim qf qz k)) o) =
+      fun o => Sum.elim (fun k => W (quadNoiseTest (f k) (pf k) (qf k)) o)
+        (fun l => W (quadNoiseTest (φ l) (pz l) (qz l)) o) := by
+    funext o k
+    cases k <;> rfl
+  rw [hZ] at hX
+  -- step 12 for each `l`, and Slutsky
+  obtain ⟨V, hVm, hV, -, -⟩ :=
+    exists_quadratic_heatVersion hd hΛ hP (homogenizationDataExists d hd Λ hΛ P hP).some
+  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ hX ?_ fun r => ?_
+  · refine tendstoInMeasure_pi_526 fun k => ?_
+    cases k with
+    | inl k =>
+      refine tendstoInMeasure_of_integral_abs_le_526 (B := fun _ => 0)
+        (Eventually.of_forall fun r => ?_) (Eventually.of_forall fun r => ?_) tendsto_const_nhds
+      · simp only [Pi.sub_apply, Sum.elim_inl, sub_self]
+        exact integrable_zero _ _ _
+      · simp only [Pi.sub_apply, Sum.elim_inl, sub_self, abs_zero, integral_zero, le_refl]
+    | inr l =>
+      have h := tendstoInMeasure_j1PointFluctuation_sub_526 hd hΛ hP (h12.trans hη') hη1
+        (z l) (pz l) (qz l)
+      refine h.congr' (Eventually.of_forall fun r => ae_of_all _ fun a => ?_)
+        (ae_of_all _ fun _ => rfl)
+      simp only [Pi.sub_apply, Sum.elim_inr]
+      congr 1
+      unfold j1WeightedFluctuation
+      congr 1
+      exact integral_congr_ae ((hφ l).mono fun x hx => by simp only [hx])
+  · refine aemeasurable_pi_iff.2 fun k => ?_
+    cases k with
+    | inl k => exact (hX.forall_aemeasurable r).eval (Sum.inl k)
+    | inr l =>
+      have hVi : Measurable fun a : CoefficientField d Λ => V a (r • z l, r, pz l, qz l) :=
+        hVm.comp (f := fun a => (a, ((r • z l, r, pz l, qz l) : HeatObservationIndex d)))
+          (measurable_id.prodMk measurable_const)
+      refine ((hVi.sub_const (∫ a', J1Heat a' (r • z l) r (pz l) (qz l) ∂P)).const_mul
+        (r ^ ((d : ℝ) / 2))).aemeasurable.congr (hV.mono fun a ha => ?_)
+      simp only [Sum.elim_inr, j1PointFluctuation, ha]
+
+end Theorem526
+
 end QSH
