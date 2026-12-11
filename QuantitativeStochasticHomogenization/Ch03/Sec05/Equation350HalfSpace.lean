@@ -8,8 +8,8 @@ Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (AKM 7962-7966: "Having 
 in hand, the proof of Theorem 3.38 follows closely that of Theorem 3.8"), plan row H7: the analogue
 on `E_r = B_r ∩ H_e` of (3.50)-(3.51) (AKM 6028-6047, "Proposition 3.2 and Lemma 3.6 yield the
 existence of `θ(s, k, d, Λ) ∈ (0, 1)` such that, for every `r ⩾ r₀`, `u ∈ A(B_r)`, `k ∈ ℕ`,
-`E_k(θr) ⩽ ¼ θ^{1−δ/2} E_k(r) + C_{s,k} r^{−(k+δ)} ‖u‖_{L̲²(B_r)}` (3.50) and the same with
-`k + 1` (3.51)"). The library model is `equation_3_50` (Ch03/Sec03/Equation350.lean): Proposition
+`E_k(θr) ⩽ ¼ θ^{1−δ/2} E_k(r) + C_{s,k} r^{−(k+δ)} ‖u‖_{L̲²(B_r)}` (3.50)"), and the same
+with `k + 1` (3.51). The library model is `equation_3_50` (Ch03/Sec03/Equation350.lean): Proposition
 3.2 at every radius above the random scale gives the harmonic approximations of Lemma 3.6, which
 concludes. Here Lemma 3.31 at `U = H_e` (`lemma_3_31_half_space`) gives the hypothesis (3.145) of
 Lemma 3.37 at every radius `r ∈ [X, R]`, and Lemma 3.37 (`lemma337_of_le`) concludes, with
@@ -214,7 +214,8 @@ theorem exists_approx (hd : 0 < d) {Λ : ℝ} {P : Measure (CoefficientField d �
 
 /-- **(3.50) and (3.51) on half balls above the random scale** (Exercise 3.39, plan row H7):
 for `d ⩾ 2`, `Λ > 1`, `s ∈ (0, d)` and every exponent `δ ∈ (0, δ₀]`, `δ₀ = min(α(d − s), 1)`
-(`α` of Lemma 3.31), there are `θ(δ, k, m, d, Λ) ∈ (0, ½)` and `C(s, δ, k, m, d, Λ)` such that,
+(`α` of Lemma 3.31; the book's δ (3.44), `α(d − s) ∧ ½`, is an admissible δ), there
+are `θ(δ, k, m, d, Λ) ∈ (0, ½)` and `C(s, δ, k, m, d, Λ)` such that,
 for every unit `e`, above the random scale `X` of `lemma_3_31_half_space` (`X ⩽ O_s(C)`), for
 a.e. `a`, every `1 ⩽ k ⩽ m`, `γ ∈ (0, 1]`, `R ⩾ 2X`, `g ∈ C^k`, every `a`-harmonic `u ∈ H¹(E_R)`
 with `u = g` on `B_R ∩ ∂H_e` and every `r ∈ [X, R]`, (3.146) holds with `Ā_m`:
