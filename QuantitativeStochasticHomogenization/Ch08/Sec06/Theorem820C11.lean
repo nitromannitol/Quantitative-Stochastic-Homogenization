@@ -52,7 +52,8 @@ every law satisfying the standing assumptions and every homogenization data `S`,
 every element `φ` of `A_1(Q_∞)` is, almost everywhere on `Q_∞ = ℝ^d × (-∞, 0]`, of the form
 `c + ℓ_ξ + φ_ξ` (`correctedAffine`) for some `ξ ∈ ℝ^d` and `c ∈ ℝ`. Only the inclusion
 `A_1(Q_∞) ⊆ {c + ℓ_ξ + φ_ξ}` is stated; the printed equality follows with (8.39). A named input
-(card ruling (c)), discharged by plan rows N12/N13. -/
+(card ruling (c)); proved from Theorem 8.3 (random form) in
+`caloricA1Classification_of_8_3` (`CaloricDimensionRandom.lean`, plan row N12). -/
 def CaloricA1Classification : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
   ∀ S : HomogenizationData Pr, ∀ᵐ a ∂Pr, ∀ φ ∈ caloricGrowthSpace a 1,

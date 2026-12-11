@@ -6030,6 +6030,7 @@ side is $O(L^{-2})$.
   `ae_eq_zero_of_correctedAffineGrad_ae_eq_zero`, then `c = 0`), so they span `A_1(Q_∞)` by (8.39) with `k = 1`.
   `QSH.theorem_8_20_of_scaleInputs_8_3_only (hS : Theorem820ScaleInputs) (h83 : theorem_8_3_random_statement) :
   theorem_8_20_statement`.
+  Route audit ra220: PASS (both proofs).
 - **The adapter to `CaloricC11At`.** `QSH.caloricC11At_of_approx`: `ψ = c + ℓ_ξ + φ_ξ` as an element of
   `H¹_par(B_R(x) × (t₀ − R², t₀])` (`correctedAffineParH1`, gradient `correctedAffineGrad`); its equation comes from
   the witness of `ψ ∈ A(Q_{|x|+R})`, restricted and shifted to the final time `t₀` (`exists_timeShift_solution`),
