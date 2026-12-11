@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 154 of them are proved or defined and 61 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 155 of them are proved or defined and 61 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -23,7 +23,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 17 | 3 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 15 | 1 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 16 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 7 | 12 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **154** | **61** |
+| | **Total** | **226** | **155** | **61** |
 
 ## Front matter
 
@@ -263,7 +263,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition 5.25 |  | proved (`proposition_5_25`, module `Ch05/Sec04/Proposition525.lean`, with the trimmed blocks of `Ch05/Sec04/TrimmedBlocks.lean`; see CORRESPONDENCE.md) |
-| Theorem 5.26 |  | not started |
+| Theorem 5.26 |  | proved (`theorem_5_26`, module `Ch05/Sec04/Theorem526.lean`, steps 1-12 in `Ch05/Sec04/Theorem526*.lean`; step 2 by erratum E-5.26-S2 and step 12 by erratum E-5.26-S12, see DEVIATIONS.md and CORRESPONDENCE.md) |
 | Lemma 5.27 |  | proved (`lemma_5_27`, for the notation (5.79), `IsNearGaussian`; see CORRESPONDENCE.md) |
 | Lemma 5.28 |  | proved (`lemma_5_28`, for independent `X : Fin k → Ω → ℝ`; see CORRESPONDENCE.md) |
 | Lemma 5.29 |  | proved: (i)-(iii) for centered local additive fields, and for the localized energy the frozen statements E4, E2 and E3 with no hypothesis (`blockCLT_holds`, `blockBoundary_holds`, `blockChange_holds`), from Theorem 4.6 (i) with constants chosen before the law (`uniformAdditivityJ1_holds`, `blockCLT_of_uniformAdditivity`, `blockBoundary_of_uniformAdditivity`, `blockChange_of_uniformAdditivity`); see CORRESPONDENCE.md |
