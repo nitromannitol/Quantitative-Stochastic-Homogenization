@@ -3323,6 +3323,27 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   difference quotients of `P`) is such a version; it equals every weak `y`-gradient almost
   everywhere, and `P` is again a parabolic Green function with it. No statement was changed.
 
+## Section 9.2: Lemma 9.14 for `d = 2`, the estimate (9.69) (`Ch09/Sec02/Lemma914TwoDimIdentity.lean`, `Lemma914TwoDimLimit.lean`)
+
+- `QSH.Lemma914.estimate_identity_9_69`: AKM.txt 23214-23237, `∫ u(t, y)P̄(s, x − y) dy =
+  u(t + s, x) + O_σ(Ct^{−δ(2−σ)−1/2−d/4})` for `t ≥ 2`, from the semigroup property of (9.2),
+  Lemma 9.6 at `(t/2, t/2)` and `(t/2, s + t/2)` and Lemma A.4 in `y`. Printed step proved;
+  inputs open (Proposition E.1, Theorem 9.1, Lemma 9.6).
+- `QSH.Lemma914.bound_9_69_finite`: AKM.txt 23238-23255, the finite-`T` form, by
+  `abs_le_pieces_9_69` (change of variables, (9.8) on `[0, 2]`), `aeOsBound_tail_9_69`
+  (Theorem 9.1 and Lemma A.4 on `∫_{T+s}^{T+s'} u`) and `aeOsBound_err_9_69` (Lemma A.4 on the
+  errors).
+- `QSH.Lemma914.estimate_9_69_of`: (9.69), from `bound_9_69_finite` along `T = n + 3` and (9.3)
+  in the limit form of b23 (`correctorRepresentation_9_3_statement`, open input), with
+  `e = Λ⁻¹e_k`. Inputs open (Proposition E.1, Theorem 9.1, Lemma 9.6, b23).
+- `QSH.Lemma914.estimate_9_65_bounded_time`: (9.65) for `1 ≤ t ≤ T₀` from (9.63), every `d`.
+- Filled gaps: the split point is `2` (the print's `1`), since the identity needs `t ≥ 2`; (9.69)
+  reads `∫_{2+s'}^{2+s}`. "Sending `T → ∞`" in an `O_σ` bound is Fatou's lemma
+  (`aeOsBound_abs_of_tendsto`). b23's `u_e` with `e = Λ⁻¹e_k` agrees with `momentSolution` for
+  `t > 0` (`semigroupSolution_b23_eq`).
+- Not yet done: (9.65) for `d = 2` from (9.69); it needs (4.169) of Remark 4.28 (statement
+  draft b23b) for `f = P̄(1, ·)`.
+
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
 - `QSH.lemma_E_6`: for `0 < p < q < r ≤ ∞` (exponents in `ℝ≥0∞`) and `A, a > 0` there is
