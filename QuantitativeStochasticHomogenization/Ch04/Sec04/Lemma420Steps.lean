@@ -291,7 +291,7 @@ private theorem lintegral_Ioi_zero_weight {r : ℝ} (hr : 0 < r) :
   simp
 
 /-- `∫_{B_r} v² ≤ e r^d ∫ Ψ_r v²`: `Ψ_r ≥ e^{-1} r^{-d}` on `B_r`. -/
-private theorem ballMass_le_expMask {r : ℝ} (hr : 0 < r) (v : Vec d → ℝ) :
+theorem ballMass_le_expMask {r : ℝ} (hr : 0 < r) (v : Vec d → ℝ) :
     ∫⁻ y in ball 0 r, ENNReal.ofReal (v y ^ 2) ≤
       ENNReal.ofReal (Real.exp 1 * r ^ (d : ℝ)) *
         ∫⁻ y, ENNReal.ofReal (expMask d r y * v y ^ 2) := by

@@ -127,22 +127,21 @@ theorem volume_le_ofReal_mul_of_real {A B : Set (Vec d)} (hAt : volume A ≠ ⊤
   rw [← ENNReal.ofReal_toReal hAt, ← ENNReal.ofReal_toReal hBt, ← ENNReal.ofReal_mul hM]
   exact ENNReal.ofReal_le_ofReal h
 
-/-- **Corollary C.9, from `B_{ρ/8}(y)` to `B_ρ(y)`.** For `d ≥ 2`, an open set `U` with boundary
-density `c ∈ (0, 1]` up to the scale `R₀`, and `u ∈ H¹₀(U)` solving `-∇·(a∇u) = ∇·H` in `U` with
-`H ∈ L²(U; ℝ^d)`, the zero extensions of `|∇u|` and `|H|` to `ℝ^d` satisfy, for every
-ball `B_ρ(y)` with `ρ ≤ R₀`,
-`‖∇u‖_{L̲²(B_{ρ/8}(y))} ≤ K (‖∇u‖_{L̲^{2_*}(B_ρ(y))} + ‖H‖_{L̲²(B_ρ(y))})` with `K(d, Λ, c)`. -/
-theorem reverseHolder_eighth_global (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) {c R₀ : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) (hden : HasBoundaryDensity U c R₀) :
-    ∃ K : ℝ, 0 < K ∧ ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g H : Vec d → Vec d),
-      H01 U u g → (∀ i, MemLp (fun x => H x i) 2 (volume.restrict U)) →
-      HasWeakDivergence U (fun x => (a x).mulVec (g x) + H x) (fun _ => 0) →
-      ∀ (y : Vec d) (ρ : ℝ), 0 < ρ → ρ ≤ R₀ →
-        PDE.eLpMeanNormOn (ball y (ρ / 8)) 2 (fun x => euclideanNorm (U.indicator g x)) ≤
-          ENNReal.ofReal K *
-            (PDE.eLpMeanNormOn (ball y ρ) (ENNReal.ofReal (2 * d / (d + 2)))
-                (fun x => euclideanNorm (U.indicator g x)) +
-              PDE.eLpMeanNormOn (ball y ρ) 2 (fun x => euclideanNorm (U.indicator H x))) := by
+/-- **Corollary C.9, from `B_{ρ/8}(y)` to `B_ρ(y)`, with `K` before the domain**: the constant
+`K(d, Λ, c)` of `reverseHolder_eighth_global` serves every open set `U` with boundary density `c`
+up to any scale `R₀`. -/
+theorem reverseHolder_eighth_global_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {c : ℝ}
+    (hc : 0 < c) (hc1 : c ≤ 1) :
+    ∃ K : ℝ, 0 < K ∧ ∀ U : Set (Vec d), IsOpen U → ∀ R₀ : ℝ, HasBoundaryDensity U c R₀ →
+      ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g H : Vec d → Vec d),
+        H01 U u g → (∀ i, MemLp (fun x => H x i) 2 (volume.restrict U)) →
+        HasWeakDivergence U (fun x => (a x).mulVec (g x) + H x) (fun _ => 0) →
+        ∀ (y : Vec d) (ρ : ℝ), 0 < ρ → ρ ≤ R₀ →
+          PDE.eLpMeanNormOn (ball y (ρ / 8)) 2 (fun x => euclideanNorm (U.indicator g x)) ≤
+            ENNReal.ofReal K *
+              (PDE.eLpMeanNormOn (ball y ρ) (ENNReal.ofReal (2 * d / (d + 2)))
+                  (fun x => euclideanNorm (U.indicator g x)) +
+                PDE.eLpMeanNormOn (ball y ρ) 2 (fun x => euclideanNorm (U.indicator H x))) := by
   obtain ⟨C₃, hC₃, h3⟩ := interiorReverseHolder hd hΛ
   obtain ⟨Cv, hCv, hSP⟩ := sobolevPoincare_of_vanishing hd
   have hd0 : 0 < d := by omega
@@ -163,7 +162,7 @@ theorem reverseHolder_eighth_global (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {
   set K₂ := 3 ^ d * Cb * (Mu + MH) with hK₂
   have hK₁0 : 0 < K₁ := by positivity
   have hK₂0 : 0 ≤ K₂ := by positivity
-  refine ⟨K₁ + K₂, by positivity, fun a u g H hu hH hdiv y ρ hρ hρR => ?_⟩
+  refine ⟨K₁ + K₂, by positivity, fun U hUo R₀ hden a u g H hu hH hdiv y ρ hρ hρR => ?_⟩
   set P := ENNReal.ofReal (2 * d / (d + 2)) with hPdef
   have hP1 : (1 : ℝ≥0∞) ≤ P := by
     rw [hPdef, ← ENNReal.ofReal_one]
@@ -369,5 +368,24 @@ theorem reverseHolder_eighth_global (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {
       _ = ENNReal.ofReal K₂ * (A + Bn) := by
           rw [hK₂, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity)]
           ring
+
+/-- **Corollary C.9, from `B_{ρ/8}(y)` to `B_ρ(y)`.** For `d ≥ 2`, an open set `U` with boundary
+density `c ∈ (0, 1]` up to the scale `R₀`, and `u ∈ H¹₀(U)` solving `-∇·(a∇u) = ∇·H` in `U` with
+`H ∈ L²(U; ℝ^d)`, the zero extensions of `|∇u|` and `|H|` to `ℝ^d` satisfy, for every
+ball `B_ρ(y)` with `ρ ≤ R₀`,
+`‖∇u‖_{L̲²(B_{ρ/8}(y))} ≤ K (‖∇u‖_{L̲^{2_*}(B_ρ(y))} + ‖H‖_{L̲²(B_ρ(y))})` with `K(d, Λ, c)`. -/
+theorem reverseHolder_eighth_global (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) {c R₀ : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) (hden : HasBoundaryDensity U c R₀) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g H : Vec d → Vec d),
+      H01 U u g → (∀ i, MemLp (fun x => H x i) 2 (volume.restrict U)) →
+      HasWeakDivergence U (fun x => (a x).mulVec (g x) + H x) (fun _ => 0) →
+      ∀ (y : Vec d) (ρ : ℝ), 0 < ρ → ρ ≤ R₀ →
+        PDE.eLpMeanNormOn (ball y (ρ / 8)) 2 (fun x => euclideanNorm (U.indicator g x)) ≤
+          ENNReal.ofReal K *
+            (PDE.eLpMeanNormOn (ball y ρ) (ENNReal.ofReal (2 * d / (d + 2)))
+                (fun x => euclideanNorm (U.indicator g x)) +
+              PDE.eLpMeanNormOn (ball y ρ) 2 (fun x => euclideanNorm (U.indicator H x))) := by
+  obtain ⟨K, hK, h⟩ := reverseHolder_eighth_global_uniform (d := d) hd hΛ hc hc1
+  exact ⟨K, hK, h U hUo R₀ hden⟩
 
 end QSH

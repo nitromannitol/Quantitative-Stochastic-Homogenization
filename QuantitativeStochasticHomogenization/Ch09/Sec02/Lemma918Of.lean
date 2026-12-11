@@ -45,10 +45,11 @@ variable {d : ℕ}
 
 /-- **(8.76) for the data of Section 9.2** (AKM.txt 20707-20713, with the random scale of
 Theorem 8.20 and Remark 8.14): the form (8.76) takes for Section 9.2 data; derived from
-`theorem_8_20_statement` in a later card, together with Proposition E.1 and uniqueness (the
-Nash–Aronson constant `CA` of 8.20 is fixed as the E.1 constant), the existence of homogenization
-data with a.s. continuous corrector potentials, and, for `Λ = 1` (8.20 assumes `1 < Λ`), a separate
-argument (`a = Id`) (ruling lc-team-c, 9 Dec; not a named input). For every `τ ∈ (0, d)` there
+`theorem_8_20_statement` by `greenScale_8_76_of` (`Ch09/Sec02/GreenScale876Of.lean`), together
+with Proposition E.1 and uniqueness (the Nash–Aronson constant `CA` of 8.20 is fixed as the E.1
+constant), the existence of homogenization data with a.s. continuous corrector potentials, and, for
+`Λ = 1` (8.20 assumes `1 < Λ`), a separate argument (`a = Id`)
+(ruling lc-team-c, 9 Dec; not a named input). For every `τ ∈ (0, d)` there
 is a random field `Y` with `Y(y) ⩽ O_τ(C₀)`, jointly measurable and continuous in `y`, such that,
 for `√t ⩾ Y(x) ∧ Y(y)`,
 `|P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−δ(d−τ)} t^{−d/2} exp(−α|x − y|²/(4t))`. -/
@@ -559,7 +560,7 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
   refine ⟨cA * (4 * Real.pi / α) ^ ((d : ℝ) / 2) *
       (2 * 2 ^ σ⁻¹ * (2 * 2 ^ σ⁻¹ * (C8 α + Gq * Nc * C₀ ^ p / l2) + |Nc * C15 * C₀ ^ m|)) *
       cL * Real.sqrt 2, ?_⟩
-  intro P G DxG DyG φ hdata hφ Cs T hCs hT hS x y t ht s hs
+  intro P G DxG DyG φ hdata hφ hcont Cs T hCs hT hS x y t ht s hs
   have : IsProbabilityMeasure P := hdata.law.1
   obtain ⟨Y, hYm, -, hYos, hY876⟩ := h876'' P G DxG DyG hdata
   have hΛ0 : 0 < Λ := by linarith
@@ -636,7 +637,7 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
     have := hl20.trans_le hl2L
     positivity
   have hC15 : 0 < C15 := by
-    have h := (h915' P G DxG DyG φ hdata hφ y y t ht1).2.2.1
+    have h := (h915' P G DxG DyG φ hdata hφ hcont y y t ht1).2.2.1
     have h' : 0 < dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
         Real.exp (-α * euclideanSq (y - y) / (4 * t)) := by
       have := hl20.trans_le hl2L
@@ -726,7 +727,7 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
         Nc * s ^ (-(d : ℝ) / 2) * s ^ (-(m / 2)) *
           (C15 * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) * C₀ ^ m)))
     (fun z => hS t ht1 (ENNReal.ofReal_le_ofReal ht.2) z y)
-    (fun z => h915' P G DxG DyG φ hdata hφ z y t ht1) hYos hUm hWm hYm'
+    (fun z => h915' P G DxG DyG φ hdata hφ hcont z y t ht1) hYos hUm hWm hYm'
     (fun _ _ => abs_nonneg _) (fun _ _ => abs_nonneg _)
     (continuous_const.mul hesc).measurable ((continuous_const.mul hetc).mul hesc).measurable
     (continuous_const.mul hesc).measurable

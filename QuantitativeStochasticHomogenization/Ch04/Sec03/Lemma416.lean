@@ -2,7 +2,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma416Steps
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415
 import QuantitativeStochasticHomogenization.Ch04.Sec02.Theorem46Uniform
 import QuantitativeStochasticHomogenization.Ch04.Sec02.UniformBootstrap
-import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAverage
+import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorGradAeEq
 
 /-!
 # Lemma 4.16 from the conclusion of Lemma 4.15
