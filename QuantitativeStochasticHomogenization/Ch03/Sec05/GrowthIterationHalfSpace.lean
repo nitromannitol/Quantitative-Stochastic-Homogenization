@@ -1,13 +1,11 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec03.GrowthIterationHigher
-import QuantitativeStochasticHomogenization.Ch03.Sec05.Implication346HalfSpaceRandom
-import QuantitativeStochasticHomogenization.Ch03.Sec05.Equation350HalfSpace
 
 /-!
-# Steps 1–2 of the proof of (3.47) on a family of sets, and on half balls (plan row H11a1)
+# Steps 1–2 of the proof of (3.47) on a family of sets, for the half balls (plan row H11a1)
 
 Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
 Theorem 3.8"), Steps 1–2 of the proof of (3.47) (AKM 6157-6230, (3.54)–(3.60)) and (3.61)–(3.64)
-(AKM 6231-6262), on the half balls `E_r = B_r ∩ H_e`. The library model is the first half of
+(AKM 6231-6262), for the half balls `E_r = B_r ∩ H_e`. The library model is the first half of
 Ch03/Sec03/GrowthIterationHigher.lean (`exists_eq_harmonicFlatness`, `step_356`,
 `step_2_increment`, `steps_354_358`, `step_361`, `step_363_364`, `steps_12_347`), which uses the
 balls `B_r` only through three facts; here they are the fields of `Family347 E D`:
@@ -19,22 +17,23 @@ step by step, generalized to such a family (the library keeps its own proofs).
 
 * `familyFlatness A m E u r = inf_{p ∈ Ā_m} ‖u − p‖_{L̲²(E_r)}` (the `E_m(r)` of the print on
   `E_r`); `exists_eq_familyFlatness`: the minimizer.
-* `step_356`, `step_2_increment`, `steps_354_358`, `step_361`, `step_363_364`, `steps_12_347`.
-* `family347_halfBall`: the half balls are such a family, `D = d/2`.
+* `step_356`, `step_2_increment`, `steps_354_358`, `step_361`, `step_363_364`, `data_term_sum`,
+  `steps_12_347`.
 
 Filled gap (G9: the data term of (3.146)): on half balls the hypothesis (3.51) of Step 1 is
 (3.146) at `m = k + 1` (`HalfSpace350.equation_3_50_halfSpace`), whose right side has the data
 term `C r^{−δ} (‖u − P(0)‖_{L̲²(E_r)} + r ‖∇_{e⊥} P‖_{L^∞})` for the trace `P` of `u ∈ A_k(H_e)`
 (and `r^{k+γ} [∇^k P]_{C^{0,γ}} = 0`, since `P` has degree `⩽ k`). The print does not say how
-Steps 1–2 absorb it: it is at most `C r^{−δ} ‖u‖_{L̲²(E_r)} + C₆ r^{k−δ}` for `r ⩾ 1`
-(`data_term_le`), the first part is the term of (3.51), and the second, `C₆ r^{k−δ}`, is carried
-through (3.56) as `c r_{j+1}^{−(1+δ)}` (it is summable), so that (3.64) holds with the extra term
+Steps 1–2 absorb it. For `r ⩾ 1` it is at most `C r^{−δ} ‖u‖_{L̲²(E_r)} + C₆ r^{k−δ}`
+(`|P(0)| ⩽ |P(0)| r^k`, `r |∇P| ⩽ C_P r^k` on `B_r`; this bound and the half balls as a
+`Family347` are the next item of plan row H11a1, not in this file). The first part is the term
+of (3.51). The second, `C₆ r^{k−δ}`, is the extra term of the hypothesis `H50` here, carried
+through (3.56) as `c r_{j+1}^{−(1+δ)}` (summable). So (3.64) holds with the extra term
 `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}`, i.e. `‖u − π_k p_m‖ ⩽ … + C r_m^{k−δ}`, the order of the
 conclusion `‖u − q‖_{L̲²(E_r)} ⩽ M r^{k−δ}` of Step 3.
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial
-open scoped ENNReal
 
 noncomputable section
 
@@ -564,6 +563,34 @@ theorem step_363_364 (hE : Family347 E D) {θ δ r₀ C1 B : ℝ} {k : ℕ} (hθ
     linarith
   exact hfin
 
+/-- The data term in (3.64): along `r_j = r₀ θ^{-j}`, `r_j^{-(1+δ)} ⩽ r₀^{-1} r_j^{-δ}`, and the
+geometric sum `r_m C₁ Σ_{j ⩾ 0} r_{m+j}^{-(1+δ)} = C₁ (1 − θ^{1+δ})^{-1} r_m^{-δ}`. -/
+theorem data_term_sum {θ δ r₀ C1 : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hδ0 : 0 < δ) (hr₀ : 0 < r₀) :
+    (∀ j : ℕ, (r₀ / θ ^ j) ^ (-(1 + δ)) ≤ (r₀ / θ ^ j) ^ (-δ) * r₀⁻¹) ∧
+    ∀ m : ℕ, r₀ / θ ^ m * (C1 * ∑' j, (r₀ / θ ^ (m + j)) ^ (-(1 + δ))) =
+      C1 / (1 - θ ^ (1 + δ)) * (r₀ / θ ^ m) ^ (-δ) := by
+  have hR : ∀ j, 0 < r₀ / θ ^ j := fun j => div_pos hr₀ (pow_pos hθ0 j)
+  refine ⟨fun j => ?_, fun m => ?_⟩
+  · have hRr : r₀ ≤ r₀ / θ ^ j := by
+      rw [le_div_iff₀ (pow_pos hθ0 j)]
+      have : θ ^ j ≤ 1 := pow_le_one₀ hθ0.le hθ1.le
+      nlinarith
+    rw [show -(1 + δ) = -δ + -1 by ring, Real.rpow_add (hR j), Real.rpow_neg_one]
+    exact mul_le_mul_of_nonneg_left (inv_anti₀ hr₀ hRr) (Real.rpow_nonneg (hR j).le _)
+  have hρ0 : 0 < θ ^ (1 + δ) := Real.rpow_pos_of_pos hθ0 _
+  have hρ1 : θ ^ (1 + δ) < 1 := Real.rpow_lt_one hθ0.le hθ1 (by linarith)
+  have e : ∀ j, (r₀ / θ ^ (m + j)) ^ (-(1 + δ)) =
+      (r₀ / θ ^ m) ^ (-(1 + δ)) * (θ ^ (1 + δ)) ^ j := fun j => by
+    have h := radius_rpow hθ0 (hR m) (-(1 + δ)) j
+    rw [neg_neg] at h
+    rw [pow_add, ← div_div]
+    exact h
+  rw [tsum_congr e, tsum_mul_left, tsum_geometric_of_lt_one hρ0.le hρ1,
+    show -(1 + δ) = -δ + -1 by ring, Real.rpow_add (hR m), Real.rpow_neg_one]
+  have hRm := (hR m).ne'
+  have hρ := (sub_pos.2 hρ1).ne'
+  field_simp
+
 /-- **Steps 1–2 of the proof of (3.47), and (3.61), (3.63), (3.64)**, on the family, with the data
 term of (3.146) (as `steps_12_347`). Along `r_j = r₀ θ^{-j}`, with `p_j = P_j` the minimizers in
 `E_{k+1}(r_j)`: (3.56) with the extra term `c r_{j+1}^{-(1+δ)}` (`step_356`); (3.57)–(3.60) by
@@ -605,11 +632,6 @@ theorem steps_12_347 (hE : Family347 E D) {A : Mat d} {θ C₅ C₆ δ X r₀ C2
   have hr₀ : 0 < r₀ := by linarith
   set R : ℕ → ℝ := fun j => r₀ / θ ^ j with hRdef
   have hR : ∀ j, 0 < R j := fun j => div_pos hr₀ (pow_pos hθ0 j)
-  have hRr : ∀ j, r₀ ≤ R j := fun j => by
-    simp only [hRdef]
-    rw [le_div_iff₀ (pow_pos hθ0 j)]
-    have : θ ^ j ≤ 1 := pow_le_one₀ hθ0.le hθ1.le
-    nlinarith
   set τ := θ ^ δ with hτ
   have hτ0 : 0 < τ := Real.rpow_pos_of_pos hθ0 _
   have hτ1 : τ < 1 := Real.rpow_lt_one hθ0.le hθ1 hδ0
@@ -686,12 +708,8 @@ theorem steps_12_347 (hE : Family347 E D) {A : Mat d} {θ C₅ C₆ δ X r₀ C2
     rw [tsum_congr htj, tsum_mul_left, tsum_geometric_of_lt_one hτ0.le hτ1]; ring)
   have hnP0 : ∀ j, 0 ≤ nP j := fun j => scalarRms_nonneg _ _
   have ha'0 : ∀ j, 0 ≤ a' j := fun j => add_nonneg (mul_nonneg (hwR _ j) (hnP0 j)) (hs₁0 j)
-  have hs₁t : ∀ j, s₁ j ≤ t j * r₀⁻¹ := fun j => by
-    have e : s₁ j = t j * (R j)⁻¹ := by
-      simp only [hs₁, ht]
-      rw [show -(1 + δ) = -δ + -1 by ring, Real.rpow_add (hR j), Real.rpow_neg_one]
-    rw [e]
-    exact mul_le_mul_of_nonneg_left (inv_anti₀ hr₀ (hRr j)) (ht0 j)
+  obtain ⟨hs₁t', hgeo'⟩ := data_term_sum (C1 := C1) hθ0 hθ1 hδ0 hr₀
+  have hs₁t : ∀ j, s₁ j ≤ t j * r₀⁻¹ := hs₁t'
   have ha'le : ∀ j, a' j ≤ t j * (2 * B0 + r₀⁻¹) := fun j => by
     have e : R j ^ (-((k : ℝ) + 1 + δ)) * nP j = t j * (R j ^ (-((k : ℝ) + 1)) * nP j) := by
       simp only [ht]; rw [← hRkd]; ring
@@ -770,20 +788,7 @@ theorem steps_12_347 (hE : Family347 E D) {A : Mat d} {θ C₅ C₆ δ X r₀ C2
     ((summable_nat_add_iff m).2 hf).congr fun j => by rw [add_comm]
   have hsum : ∑' j, b (m + j) = ∑' j, b₁ (m + j) + ∑' j, s₁ (m + j) :=
     (hsm b₁ hsb₁).tsum_add (hsm s₁ hss₁)
-  have hρ0 : 0 < θ ^ (1 + δ) := Real.rpow_pos_of_pos hθ0 _
-  have hρ1 : θ ^ (1 + δ) < 1 := Real.rpow_lt_one hθ0.le hθ1 (by linarith)
-  have hgeo : R m * (C1 * ∑' j, s₁ (m + j)) = C1 / (1 - θ ^ (1 + δ)) * R m ^ (-δ) := by
-    have e : ∀ j, s₁ (m + j) = R m ^ (-(1 + δ)) * (θ ^ (1 + δ)) ^ j := fun j => by
-      have h := radius_rpow hθ0 (hR m) (-(1 + δ)) j
-      rw [neg_neg] at h
-      simp only [hs₁, hRdef] at h ⊢
-      rw [pow_add, ← div_div]
-      exact h
-    rw [tsum_congr e, tsum_mul_left, tsum_geometric_of_lt_one hρ0.le hρ1,
-      show -(1 + δ) = -δ + -1 by ring, Real.rpow_add (hR m), Real.rpow_neg_one]
-    have hRm := (hR m).ne'
-    have hρ := (sub_pos.2 hρ1).ne'
-    field_simp
+  have hgeo : R m * (C1 * ∑' j, s₁ (m + j)) = C1 / (1 - θ ^ (1 + δ)) * R m ^ (-δ) := hgeo' m
   have h63 := step_363_364 hE hθ0 hθ1 hδ0 hr₀ hC10 hxB hsb₁ m
   rw [hsum, mul_add, mul_add, hgeo] at hEt2
   exact hEt2.trans (add_le_add h63 le_rfl)

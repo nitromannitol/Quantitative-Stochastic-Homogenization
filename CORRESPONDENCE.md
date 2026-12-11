@@ -6529,6 +6529,18 @@ side is $O(L^{-2})$.
   (ii)_k; `u = u_q + v` with trace `q`; the dyadic radii `R ⩽ 2^j r₀ ⩽ 2R`. `halfStatements_zero`: (i)₀, (ii)₀,
   (iii')₀ in these forms (from `HalfSpace338.statementI_zero`, G3 with `Ā_0` = constants, `statementIIIPrime_zero` at
   `c = 0`); `halfStatementII_one`: (ii)₁.
+- **Steps 1–2 of (3.47) on a family of sets, for the half balls** (`Ch03/Sec05/GrowthIterationHalfSpace.lean`, plan
+  row H11a1, gap G9), namespace `QSH.HalfSpace347`: `Family347 E D` (the facts on the sets `E_r` used by Steps 1–2
+  of the library proof: polynomials in `L²(E_r)`, `‖Q_m‖_{L̲²(E_r)} = r^m ‖Q_m‖_{L̲²(E_1)}` for homogeneous components,
+  `‖f‖_{L̲²(E_r)} ⩽ (t/r)^D ‖f‖_{L̲²(E_t)}`); `familyFlatness` (`E_m(r)` on `E_r`), `exists_eq_familyFlatness`;
+  `step_356`, `step_2_increment`, `steps_354_358`, `step_361`, `step_363_364`, `steps_12_347`: the library lemmas of
+  GrowthIterationHigher.lean ((3.54)–(3.64), AKM 6157-6262) step by step on such a family (a generalization; the
+  library keeps its own proofs), with `iteration_356_360` reused as is. Filled gap (G9: the data term of (3.146),
+  which the print does not mention): the hypothesis (3.51) carries the extra term `C₆ r^{k−δ}` (the data term
+  `C r^{−δ}(‖u − P(0)‖ + r ‖∇_{e⊥}P‖)` of (3.146) for a trace `P` of degree `⩽ k`, minus its part `C r^{−δ} ‖u‖`),
+  carried through (3.56) as `c r_{j+1}^{−(1+δ)}` (`data_term_sum`), so (3.64) holds with the extra term
+  `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}`. The half balls as a `Family347` and the bound of the data term from (3.146):
+  next item (OPEN).
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
