@@ -6427,6 +6427,38 @@ side is $O(L^{-2})$.
   Status: printed route with the filled gap L331-unif and the approved errata E-3.31-bc, E3-31-large
   (DEVIATIONS.md); route audit qa-r14 PASS.
 
+## Section 3.5: Lemma 3.31 at the half space (`Ch03/Sec05/Lemma331HalfSpace*.lean`)
+
+- **Lemma 3.31 at `U = H_e`** (approved `lemma_3_31_half_space_statement`, Ch03/Sec05/Theorem338Statements.lean,
+  AKM 7650-7688 with `U = H_e`, AKM 7815): proved, `QSH.lemma_3_31_half_space` (Ch03/Sec05/Lemma331HalfSpace.lean).
+- Route: the printed one, as in the library's proof of `lemma_3_31_statement` (`lemma_3_31_of_class`): the boundary
+  Meyers and Caccioppoli estimates (the two displays, AKM 7679-7687) and Theorem 2.18 on the class `G_{1/20}` on the
+  sandwich domain `B_{t/2} ∩ H_e ⊆ 2tV ⊆ B_{7t/8} ∩ H_e`, `t = εR` (`lemma331_at_scale`, `lemma331HalfSpaceSmall`,
+  Lemma331HalfSpaceSmall.lean). `H_e` is a `C^{1,1}` domain with `∂H_e = {x·e = 0}` (Lemma331HalfSpaceGeometry.lean).
+- Filled gap (AKM 7679-7687 at `U = H_e`): the boundary Meyers estimate with `δ(d, Λ)`, `C(d, Λ)` independent of `e`
+  (`halfSpaceMeyers`, Lemma331HalfSpaceMeyers.lean): the library's `boundaryMeyers_holds` step by step, with the
+  extension `g ∘ π_e` of the boundary data (`π_e` the orthogonal projection onto `∂H_e`, `|∇(g ∘ π_e)| ≤ |∇g ∘ π_e|`,
+  `u = g` on `B_t ∩ ∂H_e` gives `u = g ∘ π_e` there; Lemma331HalfSpaceExtension.lean) in place of the chart extension
+  (which is for bounded `U` and has a constant depending on `U`).
+- Filled gap (AKM 7650-7688, all scales): the small-scale result holds for `εR ≤ T(e)`; for `εR > T` the dilation
+  `x ↦ λx`, `λ = εR/T`, preserves `H_e`, `R` and the random scale, maps `a(·/ε)` to `a(·/(ε/λ))`, and multiplies every
+  term of (3.136) by `λ⁻¹` (`lemma_3_31_half_space`, module docstring of Lemma331HalfSpace.lean).
+  Status: printed route with the filled gaps above; no erratum, no statement change.
+
+## Section 3.5: Lemma 3.35, Lemma 3.37 and Theorem 3.38 (`Ch03/Sec05/Theorem338Statements.lean`)
+
+- Status: statements approved (lc-coord2 2026-12-11, statement batch qa-358; checks lc-chk MATCH, lc-chk2
+  `drafts/coord-check-qa-358.md`), proofs not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
+  `halfSpaceHarmonicSpace` and `halfSpaceGrowthSpace` are `Ā_k(H_e)` and `A_k(H_e)` (AKM 7819, 7918-7922; the
+  first display's `u ∈ A(ℝ^d)` read as `Ā(H_e)`, reading D1). `Lemma335Statement` (3.144), `Lemma337Statement`
+  (3.145)-(3.146), with `γ ∈ (0, 1]` and `g` of class `C^k` quantified, `Theorem338Statement` (3.147)-(3.150) in the
+  form of `theorem_3_8_uniform`, its constants depending on `s` (E-T38c-enlarge, extended to Theorem 3.38; DEVIATIONS
+  row). `lemma_3_31_half_space_statement`: the printed Lemma 3.31 at `U = H_e` (needed by Exercise 3.39).
+- Rulings for the proofs (lc-coord2 2026-12-11): erratum E-3.35-q (the step "we may assume `q = 0`", AKM
+  7855-7856, needs `‖q‖_{L̲²(E_r)} ⩽ C ‖u‖_{L̲²(E_r)} + C r^{k+γ} [∇^k g]_{C^{0,γ}}`, which is not printed; filled by a
+  Green-identity duality bound); the display of Lemma 3.37 has print slips (`B_t` for `E_t`, the power of `2`, `α = 0`);
+  Exercise 3.39 uses mixed-degree forms of Lemmas 3.35 and 3.37 (filled gap).
+
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
 - **Lemma 3.32** (frozen `lemma_3_32_statement`, AKM 7690-7781): proved, `QSH.lemma_3_32`
