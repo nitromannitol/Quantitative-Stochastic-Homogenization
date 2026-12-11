@@ -6,9 +6,12 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Display101
 Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 24035-24037: "integrating over time and
 applying Lemma A.4, we obtain (9.86)". The weights of (9.101), (9.91) and (9.97) in `t′`, with
 `T = t + s`, are `(t′)^{−1}(t′ ∧ (T − t′))^{−1/2}` and `(t′)^{−3/2}`; their integrals over
-`(t, b)`, `b < T`, are at most `6t^{−1/2}` and `2t^{−1/2}` (c95f §3: `∫ t′^{−1}(t′ ∧ (T − t′))^{−1/2}
-dt′ ≲ t^{−1/2}`, split at `T/2`). The factor `dimLog(1 + t′)` is at most `dimLog(1 + T)`
-(`dimLog_mono`).
+`(t, b)`, `b < T`, are at most `6t^{−1/2}` and `2t^{−1/2}` (c95f §3:
+`∫ t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≲ t^{−1/2}`, split at `T/2`).
+
+Filled gap (b26, c95f §3): the weight `(t′ ∧ (T − t′))^{−1/2}` is that of FILLED GAP b26 (the
+printed `(T − t′)^{−1/2}` for `t′ ⩾ T − t′`); its time integral is the payment of that fill. The
+`(t′)^{−3/2}` integral is as printed.
 -/
 
 open MeasureTheory Set Filter intervalIntegral
@@ -90,7 +93,8 @@ theorem integral_weight_101_le {t b T : ℝ} (ht : 0 < t) (htb : t ≤ b) (hbT :
     exact (Real.sqrt_pos.2 (lt_min (hpos t' h).2 (hpos t' h).1)).ne'
   have hle : ∫ t' in t..b, t'⁻¹ * (Real.sqrt (min (T - t') t'))⁻¹ ≤
       ∫ t' in t..b, (t' ^ (-(3 / 2 : ℝ)) + 2 / T * (T - t') ^ (-(1 / 2 : ℝ))) := by
-    refine integral_mono_on htb (hcf.intervalIntegrable) ((hc1.add (hc2.const_smul (2 / T))).intervalIntegrable) ?_
+    refine integral_mono_on htb (hcf.intervalIntegrable) ((hc1.add
+        (hc2.const_smul (2 / T))).intervalIntegrable) ?_
     intro t' h
     have h' : t' ∈ uIcc t b := by rw [uIcc_of_le htb]; exact h
     exact weight_101_le (hpos t' h').1 (by linarith [(hpos t' h').2])
@@ -110,14 +114,6 @@ theorem integral_weight_101_le {t b T : ℝ} (ht : 0 < t) (htb : t ≤ b) (hbT :
       (inv_anti₀ (Real.sqrt_pos.2 ht) (Real.sqrt_le_sqrt (by linarith))) (by norm_num)
   have h4 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 2 / T)
   linarith
-
-/-- `dimLog d` is monotone on `[1, ∞)`. -/
-theorem dimLog_mono {r r' : ℝ} (hr : 1 ≤ r) (hrr : r ≤ r') : dimLog d r ≤ dimLog d r' := by
-  unfold dimLog
-  split_ifs
-  · exact le_rfl
-  · exact Real.rpow_le_rpow (Real.log_nonneg hr) (Real.log_le_log (by linarith) hrr)
-      (by norm_num)
 
 end Lemma919
 

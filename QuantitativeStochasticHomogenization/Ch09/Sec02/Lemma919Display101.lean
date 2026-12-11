@@ -67,13 +67,15 @@ theorem lintegral_add_split_le {f g hq D : Vec d → ℝ}
         (ENNReal.ofReal_add (le_max_right _ _) (le_max_right _ _)).symm
 
 /-- **(9.101)** (AKM.txt 24018-24034), in the book's sense, with `T = t + s`: for `1 ≤ t′` and
-`t′ + 1 ≤ T`, the first term of (9.87), `∫ (|f| + |g|)(t′, z, y)|∇²_z Q(t′, z, y)||∇_y P(T − t′, x, z)| dz`
-with `f` centred at the averages over `E_{t′}` (`fluxAverage919`), is almost surely at most
-`X ≤ O_σ(C dimLog(1 + t′)(t′)^{−1}(t′ ∧ (T − t′))^{−1/2}T^{−d/2}exp(−α|x − y|²/(4T)))`: the sum of (9.98)
-(`display_9_98`) and (9.100) (`display_9_100`, with (9.99) as the hypothesis `h99`, here at the
-exponent `max σ 1`; proved by `Lemma919Display99`). The right side has the argument `(T/α, x − y)` in
-place of the printed `(·, z − y)`: print slip (RULING L919-S2, F2). FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19
-(b25) as printed for t' >= X_sigma(y)^2: the factor `(t′ ∧ (T − t′))^{−1/2}`. -/
+`t′ + 1 ≤ T`, the first term of (9.87),
+`∫ (|f| + |g|)(t′, z, y)|∇²_z Q(t′, z, y)||∇_y P(T − t′, x, z)| dz` with `f` centred at the averages
+over `E_{t′}` (`fluxAverage919`), is almost surely at most
+`X ≤ O_σ(C dimLog(1 + t′)(t′)^{−1}(t′ ∧ (T − t′))^{−1/2}T^{−d/2}exp(−α|x − y|²/(4T)))`: the sum of
+(9.98) (`display_9_98`) and (9.100) (`display_9_100`, with (9.99) as the hypothesis `h99`, here at
+the exponent `max σ 1`; proved by `Lemma919Display99`). The right side has the argument
+`(T/α, x − y)` in place of the printed `(·, z − y)`: print slip (RULING L919-S2, F2). FILLED GAP: on
+{t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2: the factor
+`(t′ ∧ (T − t′))^{−1/2}`. -/
 theorem display_9_101 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →

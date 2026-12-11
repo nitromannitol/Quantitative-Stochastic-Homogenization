@@ -18,17 +18,18 @@ Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23967-23996:
 ⩽ O_{2+δ}(C) if d > 2, O_σ(C log^{1/2}(1 + t′)) if d = 2, (9.99)
 where E_{t′,r} := B_{r√(t+s−t′)}(x) if t + s − t′ ⩽ t′, B_{r√t′}(y) if t + s − t′ > t′."
 
-Here `f(t′, z, y) = Σ_{k,i,j} |S_{e_k,ij}(z) − (S_{e_k,ij})_{E_{t′}}|` (the flux correctors centred at their
-averages over `E_{t′} = E_{t′,1}`, `fluxAverage919`), with the weight of `Γ₂` (`greenTailLpNorm 2`,
-RULING c95e Q4), in the form of the hypothesis `h99` of `display_9_100` / `display_9_101`.
+Here `f(t′, z, y) = Σ_{k,i,j} |S_{e_k,ij}(z) − (S_{e_k,ij})_{E_{t′}}|` (the flux correctors centred
+at their averages over `E_{t′} = E_{t′,1}`, `fluxAverage919`), with the weight of `Γ₂`
+(`greenTailLpNorm 2`, RULING c95e Q4), in the form of the hypothesis `h99` of `display_9_100` /
+`display_9_101`.
 
 The case `d > 2` (`Λ > 1`): Proposition 6.2 (`proposition_6_2_stationary`) gives the stationary flux
 correctors `S_{e_k}` with `‖S_{e_k}‖_{L²(□₀)} ⩽ O_{2+δ}(C)`. By stationarity the cell norms over the
 cells `z + □₀` have the law of the one over `□₀`, and Lemma A.4 (in the form of the series of
 `osBound_tsum_of_summable_scale`) bounds the Gaussian-weighted energy
-`∫ Φ(λ²ρ², z − c)|S_{e_k}(z)|² dz ⩽ O_{1+δ/2}(C)` (`aeOsBound_gaussEnergy_stationary`). The weight of the
-tail and the centring at the averages over `B_ρ(c)` are bounded by that Gaussian deterministically
-(`greenTailLpNorm_flux_le`).
+`∫ Φ(λ²ρ², z − c)|S_{e_k}(z)|² dz ⩽ O_{1+δ/2}(C)` (`aeOsBound_gaussEnergy_stationary`). The weight
+of the tail and the centring at the averages over `B_ρ(c)` are bounded by that Gaussian
+deterministically (`greenTailLpNorm_flux_le`).
 
 * `greenTailLpNorm_flux_le`: the deterministic bound of the tail by the Gaussian energies.
 * `aeOsBound_gaussEnergy_stationary`: the Gaussian energy of a stationary flux corrector.
@@ -179,7 +180,8 @@ theorem continuous_entry_mat (i j : Fin d) : Continuous (fun M : Mat d => M i j)
 theorem ofReal_sum_sum_mul_self (f : Fin d → Fin d → ℝ) :
     ENNReal.ofReal (∑ i : Fin d, ∑ j : Fin d, f i j * f i j) =
       ∑ i : Fin d, ∑ j : Fin d, ENNReal.ofReal (f i j ^ 2) := by
-  rw [ENNReal.ofReal_sum_of_nonneg (fun i _ => Finset.sum_nonneg (fun j _ => mul_self_nonneg (f i j)))]
+  rw [ENNReal.ofReal_sum_of_nonneg
+      (fun i _ => Finset.sum_nonneg (fun j _ => mul_self_nonneg (f i j)))]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [ENNReal.ofReal_sum_of_nonneg (fun j _ => mul_self_nonneg (f i j))]
   exact Finset.sum_congr rfl fun j _ => by rw [sq]
@@ -260,7 +262,8 @@ theorem greenTailLpNorm_flux_le {κ ρ : ℝ} (hκ : 0 < κ) (hρ : 1 ≤ ρ) (c
     exact Finset.sum_le_sum fun j _ => ofReal_sq_setAverage_le hBρ0 hBρt (hUm k i j)
   -- (e) the Gaussian majorant on `B_{rρ}(c)`
   have hgauss : ∀ k, ∀ r : ℝ, 0 < r → ∫⁻ z in ball c (r * ρ), ENNReal.ofReal (g k z) ≤
-      ENNReal.ofReal (Real.exp (γ * r ^ 2) * (4 * Real.pi * (l * ρ) ^ 2) ^ ((d : ℝ) / 2) * G k) := by
+      ENNReal.ofReal
+          (Real.exp (γ * r ^ 2) * (4 * Real.pi * (l * ρ) ^ 2) ^ ((d : ℝ) / 2) * G k) := by
     intro k r hr
     set E := Real.exp (γ * r ^ 2) * (4 * Real.pi * (l * ρ) ^ 2) ^ ((d : ℝ) / 2) with hE
     have hE0 : 0 ≤ E := by positivity
@@ -484,7 +487,8 @@ theorem aeOsBound_gaussEnergy_stationary {Λ : ℝ} {P : Measure (CoefficientFie
     ae_all_iff.2 fun z => ae_of_ae_map (measurable_translateCoefficient _).aemeasurable
       (by rw [hP.2.1 z]; exact hint)
   have hgm : ∀ a, Measurable (fun x => frobeniusSq (T.potential a x)) := fun a =>
-    measurable_frobeniusSq_comp (T.measurable_potential.comp (measurable_const.prodMk measurable_id))
+    measurable_frobeniusSq_comp (T.measurable_potential.comp
+        (measurable_const.prodMk measurable_id))
   have hpoint : ∀ᵐ a ∂P,
       Integrable (fun x => heatKernel y r x * frobeniusSq (T.potential a x)) ∧
       (∫ x, heatKernel y r x * frobeniusSq (T.potential a x)) ≤
@@ -545,10 +549,10 @@ theorem one_le_tailScale {κ : ℝ} (hκ : 0 < κ) : 1 ≤ tailScale κ := by
 
 /-- **(9.99) for `d > 2`** (AKM.txt 23967-23996), `Λ > 1`: "Proposition 6.2 for the flux correctors
 and Lemma A.4 yield" the bound `O_{2+δ}(C)` of the `Γ₂`-weighted tail of
-`f = Σ_{k,i,j} |S_{e_k,ij} − (S_{e_k,ij})_{B_ρ(c)}|` on the balls `B_{rρ}(c)`, here at every exponent
-`σ ⩽ 2 < 2 + δ`, on every ball with `ρ ⩾ 1`. The flux correctors `S_{e_k}` are the stationary
-ones of Proposition 6.2 (`proposition_6_2_stationary`), with the same gradients as any flux
-correctors of `φ_{e_k}`. -/
+`f = Σ_{k,i,j} |S_{e_k,ij} − (S_{e_k,ij})_{B_ρ(c)}|` on the balls `B_{rρ}(c)`, here at every
+exponent `σ ⩽ 2 < 2 + δ`, on every ball with `ρ ⩾ 1`. The flux correctors `S_{e_k}` are the
+stationary ones of Proposition 6.2 (`proposition_6_2_stationary`), with the same gradients as any
+flux correctors of `φ_{e_k}`. -/
 theorem display_9_99_three (hd : 3 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ)
     (hσ2 : σ ≤ 2) :
     ∃ C99 : ℝ → ℝ, ∀ (P : Measure (CoefficientField d Λ)), LawHypotheses P →
@@ -617,8 +621,8 @@ theorem one_le_sqrt_side {t' T : ℝ} (ht' : 1 ≤ t') (htT : t' + 1 ≤ T) :
 
 /-- **(9.99) for `d > 2`, in the form of the hypothesis `h99` of `display_9_100` /
 `display_9_101`**: the balls `E_{t′,r} = B_{r√t′}(y)` if `t′ < T − t′`, `B_{r√(T−t′)}(x)` else (the
-book's `E_{t′,r}` with `T = t + s`), the flux correctors of Proposition 6.2 centred at their averages
-over `E_{t′}` (`fluxAverage919`), `dimLog d (1 + t′) = 1`. -/
+book's `E_{t′,r}` with `T = t + s`), the flux correctors of Proposition 6.2 centred at their
+averages over `E_{t′}` (`fluxAverage919`), `dimLog d (1 + t′) = 1`. -/
 theorem h99_three (hd : 3 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ) (hσ2 : σ ≤ 2) :
     ∃ C99 : ℝ → ℝ, ∀ (P : Measure (CoefficientField d Λ)), LawHypotheses P →
       ∀ φ : (k : Fin d) → Corrector P (unitVector k),
@@ -655,7 +659,8 @@ theorem h99_unit {P : Measure (CoefficientField d 1)} (hP : LawHypotheses P) {σ
             (if t' < T - t' then y else x)
             (fun z => ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
               |(fun (_ : CoefficientField d 1) (_ : Fin d) (_ : Vec d) => (0 : Mat d)) a k z i j -
-                fluxAverage919 (fun (_ : CoefficientField d 1) (_ : Fin d) (_ : Vec d) => (0 : Mat d))
+                fluxAverage919 (fun (_ : CoefficientField d 1) (_ : Fin d) (_ : Vec d) =>
+                    (0 : Mat d))
                   a (if t' < T - t' then y else x)
                   (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) k i j|) ≤
             ENNReal.ofReal (Yf a)) ∧
@@ -684,17 +689,6 @@ theorem h99_unit {P : Measure (CoefficientField d 1)} (hP : LawHypotheses P) {σ
   simp
 
 /-! ## The case `d = 2`: oscillations on balls -/
-
-/-- Centring at a constant matrix: `(U_{ij} − M_{ij})_{B} = (U_{ij})_B − M_{ij}` for `U_{ij}`
-integrable on `B`, `0 < |B| < ∞`. -/
-theorem setAverage_sub_const' {B : Set (Vec d)} (hB0 : volume B ≠ 0) (hBt : volume B ≠ ⊤)
-    {f : Vec d → ℝ} (hf : IntegrableOn f B) (m : ℝ) :
-    (⨍ w in B, f w) - m = ⨍ w in B, (f w - m) := by
-  have : IsFiniteMeasure (volume.restrict B) := ⟨by
-    rw [Measure.restrict_apply_univ]; exact lt_top_iff_ne_top.2 hBt⟩
-  rw [setAverage_eq, setAverage_eq, integral_sub hf (integrable_const m), setIntegral_const,
-    smul_sub, smul_eq_mul, smul_eq_mul, smul_eq_mul, measureReal_def, ← mul_assoc,
-    inv_mul_cancel₀ (ENNReal.toReal_pos hB0 hBt).ne', one_mul]
 
 /-- **The normalized `L²` norm of `f` on one ball `B_{rρ}(c)` by oscillations on a larger ball**:
 for constant matrices `M_k`, a point `z` with `|c − z| ⩽ δ` and `R ⩾ rρ + δ`, `r ⩾ 1`,
@@ -771,7 +765,7 @@ theorem normSq_flux_le_ball {ρ r R δ : ℝ} (hρ : 0 < ρ) (hr : 1 ≤ r) {c z
           |D k x i j - ⨍ w in ball c ρ, D k w i j| := by
       refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ =>
         Finset.sum_congr rfl fun j _ => ?_
-      have h := setAverage_sub_const' hBρ0 hBρt (hUi k i j) (M k i j)
+      have h := (setAverage_sub_const hBρ0 hBρt (hUi k i j) (M k i j)).symm
       simp only [hD, Matrix.sub_apply]
       rw [← h]
       congr 1
@@ -860,8 +854,8 @@ theorem euclideanSq_sub_cellIndex_le (c : Vec d) :
     _ = d := by simp
 
 /-- **The flux corrector on a shifted ball**: almost surely, for every lattice point `z`, radius
-`R` and matrix `G`, `∫_{B_R(z)} |S(x) − G − o_z|² dx = ∫_{B_R(0)} |S[a(· + z)](x) − G|² dx`, with the
-offset `o_z` of `FluxCorrector.ae_potential_add_latticeShift` (`S(x + z) = S[a(· + z)](x) + o_z`
+`R` and matrix `G`, `∫_{B_R(z)} |S(x) − G − o_z|² dx = ∫_{B_R(0)} |S[a(· + z)](x) − G|² dx`, with
+the offset `o_z` of `FluxCorrector.ae_potential_add_latticeShift` (`S(x + z) = S[a(· + z)](x) + o_z`
 almost everywhere: the gradients are stationary). -/
 theorem ae_lintegral_ball_shift {Λ : ℝ} {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
     (hd : 1 ≤ d) {e : Vec d} {φ : Corrector P e} (S : FluxCorrector φ) :
@@ -1048,7 +1042,8 @@ theorem theta99_props {κ ρ C c2 : ℝ} (hκ : 0 < κ) (hρ : 1 ≤ ρ) (hC : 0
     rw [hθ]; unfold theta99 w99
     rw [max_eq_left hr1.le]
     exact h
-  have hmaj : Integrable (fun r : ℝ => K6 * (r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) * Lρ) μ := by
+  have hmaj : Integrable
+      (fun r : ℝ => K6 * (r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) * Lρ) μ := by
     rw [hμ]
     exact ((hI6i.mono_set (Ioi_subset_Ioi zero_le_one)).const_mul K6).mul_const Lρ
   have hθi : Integrable θ μ := by
@@ -1079,7 +1074,8 @@ theorem theta99_props {κ ρ C c2 : ℝ} (hκ : 0 < κ) (hρ : 1 ≤ ρ) (hC : 0
 
 /-- The `d = 2` series term: `X(r) = w(r) Σ_k osc(S_{e_k}, R(r))(a(· + z))²`. -/
 def X99 {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)} {φ : (k : Fin 2) → Corrector P (unitVector k)}
-    (Sf : (k : Fin 2) → FluxCorrector (φ k)) (v : Vec 2) (κ ρ r : ℝ) (a : CoefficientField 2 Λ) : ℝ :=
+    (Sf : (k : Fin 2) → FluxCorrector (φ k)) (v : Vec 2) (κ ρ r : ℝ)
+    (a : CoefficientField 2 Λ) : ℝ :=
   w99 κ ρ r * ∑ k : Fin 2, planarOscillation (Sf k) (radius99 ρ r) (translate v a) ^ 2
 
 theorem measurable_X99 {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)}
@@ -1093,7 +1089,8 @@ theorem measurable_X99 {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)}
       show Measurable fun a => ∑ k : Fin 2,
         planarOscillation (Sf k) (((n : ℝ) + 1) * ρ + 2) (translate v a) ^ 2
       exact Finset.measurable_sum _ fun k _ =>
-        ((measurable_planarOscillation (Sf k) _).comp (measurable_translateCoefficient _)).pow_const 2
+        ((measurable_planarOscillation (Sf k) _).comp
+            (measurable_translateCoefficient _)).pow_const 2
   have e : (fun p : CoefficientField 2 Λ × ℝ => X99 Sf v κ ρ p.2 p.1) = fun p =>
       w99 κ ρ p.2 * (fun p : CoefficientField 2 Λ × ℕ => ∑ k : Fin 2,
         planarOscillation (Sf k) (((p.2 : ℝ) + 1) * ρ + 2) (translate v p.1) ^ 2)
@@ -1193,7 +1190,8 @@ theorem greenTailLpNorm_le_X99 {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)}
         (((continuous_entry_mat i j).measurable.comp (hUm k)).sub measurable_const).abs
   have hX0 : ∀ r, 0 ≤ X99 Sf v κ ρ r a := fun r =>
     mul_nonneg (w99_pos hρ0 r).le (Finset.sum_nonneg fun k _ => sq_nonneg _)
-  rw [greenTailLpNorm_two_eq hρ0 c hFm, lintegral_tailMeasure hρ0 c (hFm.pow_const 2).ennreal_ofReal]
+  rw [greenTailLpNorm_two_eq hρ0 c hFm, lintegral_tailMeasure hρ0 c
+      (hFm.pow_const 2).ennreal_ofReal]
   have hper : ∀ r ∈ Ioi (1 : ℝ), ENNReal.ofReal (tailW 2 κ r) *
       ((volume (ball c (r * ρ)))⁻¹ * ∫⁻ x in ball c (r * ρ), ENNReal.ofReal
         ((∑ k : Fin 2, ∑ i : Fin 2, ∑ j : Fin 2, |(Sf k).potential a x i j -
@@ -1307,7 +1305,8 @@ theorem display_9_99_two {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ1 : 1 ≤ σ) 
   refine ⟨fun a => Real.sqrt (∫ r, X99 Sf v κ ρ r a ∂(volume.restrict (Ioi (1 : ℝ)))), ?_, ?_⟩
   · have h3 : ∀ k : Fin 2, ∀ n : ℕ, ∀ᵐ a ∂P, IntegrableOn (fun x =>
         frobeniusNorm ((Sf k).potential (translate v a) x - Matrix.of fun j k' =>
-          ∫ y, heatKernel 0 (((n : ℝ) + 1) * ρ + 2) y * (Sf k).potential (translate v a) y j k') ^ 2)
+          ∫ y, heatKernel 0 (((n : ℝ) + 1) * ρ + 2) y *
+              (Sf k).potential (translate v a) y j k') ^ 2)
         (ball 0 (((n : ℝ) + 1) * ρ + 2)) := by
       intro k n
       have hRn : 1 ≤ ((n : ℝ) + 1) * ρ + 2 := by
