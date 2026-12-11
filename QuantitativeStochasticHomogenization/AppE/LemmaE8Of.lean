@@ -7,12 +7,13 @@ import QuantitativeStochasticHomogenization.AppE.CauchyDirichletSlices
 import QuantitativeStochasticHomogenization.Ch08.Sec02.DirichletZero
 
 /-!
-# Appendix E: Lemma E.8 from Proposition E.3 (the printed proof; inputs open)
+# Appendix E: Lemma E.8 from Proposition E.3 (the printed proof)
 
 Armstrong–Kuusi–Mourrat, Lemma E.8 and its proof, AKM.txt 30603-30752. The printed step is
-proved; its inputs are open: the ball case of Proposition E.3 (`propositionE3_balls_statement`,
-which has no printed proof) and the solvability of the Cauchy–Dirichlet problem (E.34) on a ball
-(`cauchyDirichletBall_existence_statement`, library statement behind AKM.txt 30656-30667).
+proved; input: the ball case of Proposition E.3 (`propositionE3_balls_statement`, which has no
+printed proof). The Cauchy–Dirichlet problem (E.34) on a ball
+(`cauchyDirichletBall_existence_statement`, AKM.txt 30656-30667) is proved
+(`CauchyDirichlet.cauchyDirichletBall_existence`).
 
 This file is written step by step, in the order of the printed proof.
 
@@ -368,7 +369,7 @@ theorem parabolicHolderSeminorm_gammaDelta_lt_top (V : Set (Vec d × ℝ)) :
     linarith [Real.sqrt_nonneg |z.2 - w.2|]
 
 /-- **"By Proposition E.3, u_δ is continuous"** (AKM.txt 30667), on `(0, ∞) × B_{1/δ}`:
-DEVIATION: the book says continuous on [0, ∞) × ℝ^d; only the interior (0, ∞) × B_{1/δ} is
+Filled gap: the book says continuous on [0, ∞) × ℝ^d; only the interior (0, ∞) × B_{1/δ} is
 proved (no boundary or initial-time regularity), which is what the limit δ → 0 on
 (0, ∞) × ℝ^d (E.28) uses.
 the canonical representative `HolderRep.holderRep u_δ` is continuous there and equals `u_δ`
@@ -502,7 +503,10 @@ theorem uDelta_continuous {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) 
   · rw [hcover, Filter.EventuallyEq, ae_restrict_iUnion_iff]
     exact fun n => HolderRep.holderRep_ae_eq (hWo n) hβ' (hWint n) (hess n)
 
-/-! ## Step 1: the bounds uniform in `δ` ("by Lemma E.4 and Proposition E.3") -/
+/-! ## Step 1: the bounds uniform in `δ` ("by Lemma E.4 and Proposition E.3")
+
+Lemma E.4 is not needed: the energy bound uniform in `δ` is the first term of (E.35)
+(`uDelta_energy_le`, `uDelta_energy_le_far`); Proposition E.3 gives the rest. -/
 
 omit hδ in
 /-- The time cutoff `η_s`: `1` on `(-∞, s/2]`, `0` on `[s, ∞)`. -/

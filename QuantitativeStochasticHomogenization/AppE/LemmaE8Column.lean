@@ -10,7 +10,7 @@ Armstrong–Kuusi–Mourrat, Lemma E.8 (AKM.txt 30603-30660) and its proof (AKM.
   limit `u` of Step 1 (`uDelta_limit`) is nonnegative (E.27), solves the equation in
   `(0, ∞) × ℝ^d`, has unit mass (E.29), the Gaussian bound (E.30) for every `α ∈ (0, Λ⁻¹)`, the
   initial value `δ_0` and the limit (E.33). The clauses (E.28), (E.31) and the weak gradient of
-  `u(t, ·)` for every `t > 0` are the remaining ones of `PropositionE1.E8Column`.
+  `u(t, ·)` for every `t > 0` are the remaining ones of the body of `lemmaE8_statement` at `y = 0`.
 -/
 
 open MeasureTheory Set Filter

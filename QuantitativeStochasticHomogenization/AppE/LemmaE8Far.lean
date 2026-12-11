@@ -10,7 +10,7 @@ Armstrong–Kuusi–Mourrat, Lemma E.8 (AKM.txt 30603-30660), Step 1 of the proo
 spaces indicated in (E.28) is uniformly bounded in δ. This implies that there is a u satisfying
 (E.28) ...".
 
-The two `H¹_par` clauses of (E.28) at the pole `0`, as `PropositionE1.E8Column` states them
+The two `H¹_par` clauses of (E.28) at the pole `0`, as the body of `lemmaE8_statement` at `y = 0` states them
 (local in space, AKM.txt 18748-18754):
 * on `B_R × [t₀, t₁]` with `0 < t₀ < t₁`: the witness of the equation (`IsHalfSpaceParabolicSolution`);
 * on `(B_R \ B̄_ε) × (0, t₁]` (`limit_far_H1`): the gradient energy of `u_δ` there is bounded

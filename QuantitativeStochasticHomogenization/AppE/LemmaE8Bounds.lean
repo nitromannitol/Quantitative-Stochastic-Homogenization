@@ -14,6 +14,9 @@ Proposition E.3, the norm of u_δ in the spaces indicated in (E.28) is uniformly
   hypothesis of the local Arzelà–Ascoli theorem (`localArzelaAscoli_statement`).
 * `uDelta_energy_le`: `∫∫_{B_R × [t₀, t₁]} |∇u_δ|²` bounded uniformly in `δ` (first term of
   (E.35)), the energy hypothesis of `weakL2Compactness_statement`.
+
+Lemma E.4 is not needed: the energy bound uniform in `δ` comes from the first term of (E.35)
+(`uDelta_energy_le`), and the sup and Hölder bounds from Proposition E.3.
 -/
 
 open MeasureTheory Set Filter

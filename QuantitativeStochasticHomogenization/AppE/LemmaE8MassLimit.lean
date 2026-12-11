@@ -200,7 +200,9 @@ theorem limit_mass_cutoff {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ) (hγ₃ : 0 < γ�
   linarith [forall_of_ae_Ioi hφ hae ht]
 
 open MaximumPrinciple in
-/-- **(E.29) for the limit** (AKM.txt 30716-30729): `∫ u(t, x) dx = 1` for every `t > 0`. -/
+/-- **(E.29) for the limit** (AKM.txt 30716-30729): `∫ u(t, x) dx = 1` for every `t > 0`.
+Filled gap: the book's interchange of the limit `δ → 0` with the test at `R = 1/δ`; here `R` is
+fixed while `δ → 0` (`limit_mass_cutoff`), then `R → ∞`, and the flux is bounded by (E.35). -/
 theorem limit_mass {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ) (hγ₃ : 0 < γ₃)
     (hC : propositionE3_balls_inner d Λ γ₃ CE) {α C : ℝ} (hα : 0 < α) (hC0 : 0 ≤ C)
     (δs : ℕ → ℝ) (hδs : ∀ k, 0 < δs k) (hlim : Tendsto δs atTop (𝓝 0))

@@ -15,6 +15,9 @@ with `{|x| ⩽ R₀}` (`δ ⩽ 1/(R₀ + 3)`); the constant does not depend on `
   vanishes near `x` (`uDelta_E3_bound_far`), down to `t = 0`, and the weighted slices of (E.35)
   away from the pole (`slice_lintegral_le_far`). The two are combined by
   `holderRep_bounds_of_cylinders`.
+
+Lemma E.4 is not needed: the energy bound uniform in `δ` comes from the first term of (E.35)
+(`uDelta_energy_le`, `uDelta_energy_le_far`), and the bounds here from Proposition E.3.
 -/
 
 open MeasureTheory Set Filter

@@ -19,9 +19,10 @@ bounds (E.30)-(E.31) and (E.33) by the translation invariance of the Lebesgue me
 
 * `lemma_E_8_pos`: `lemmaE8_statement d Λ` for `d ⩾ 1` from the Cauchy–Dirichlet problem on balls
   and the ball case of Proposition E.3 (with one exponent and one constant).
-* `lemma_E_8_of`: `lemmaE8_statement d Λ` for every `d`, from `1 ⩽ Λ`,
+* `lemma_E_8_of`: `lemmaE8_statement d Λ` for every `d`, from
   `cauchyDirichletBall_existence_statement d Λ` and `propositionE3_balls_statement d Λ`
-  (`d = 0`: `lemma_E_8_zero`).
+  (`d = 0`: `lemma_E_8_zero`; for `d ⩾ 1` and `Λ < 1` there is no coefficient field,
+  `one_le_of_coefficientField`).
 * `lemma_E_8_of_E3`: the same with the Cauchy–Dirichlet input discharged
   (`CauchyDirichlet.cauchyDirichletBall_existence`); the one input left is the ball case of Proposition E.3.
 -/
@@ -191,18 +192,22 @@ theorem lemma_E_8_pos (hd : 1 ≤ d) {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ)
 /-- **Lemma E.8** (AKM.txt 30603-30660) from the Cauchy–Dirichlet problem on balls (E.34) and the
 ball case of Proposition E.3, the two inputs of the printed proof (AKM.txt 30656-30667); `d = 0`
 by `lemma_E_8_zero`. -/
-theorem lemma_E_8_of {Λ : ℝ} (hΛ : 1 ≤ Λ) (hCD : cauchyDirichletBall_existence_statement d Λ)
+theorem lemma_E_8_of {Λ : ℝ} (hCD : cauchyDirichletBall_existence_statement d Λ)
     (hE3 : propositionE3_balls_statement d Λ) : lemmaE8_statement d Λ := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · exact lemma_E_8_zero Λ
   · obtain ⟨γ₃, hγ₃, CE, hC⟩ := hE3
-    exact lemma_E_8_pos hd hΛ hCD hγ₃ hC
+    by_cases hΛ : 1 ≤ Λ
+    · exact lemma_E_8_pos hd hΛ hCD hγ₃ hC
+    · have : NeZero d := ⟨hd.ne'⟩
+      exact ⟨1 / 2, ⟨by norm_num, by norm_num⟩, fun _ => 0,
+        fun a _ => absurd (one_le_of_coefficientField a) hΛ⟩
 
 /-- **Lemma E.8** from the ball case of Proposition E.3 only: the Cauchy–Dirichlet problem (E.34)
 on balls is `CauchyDirichlet.cauchyDirichletBall_existence`. -/
-theorem lemma_E_8_of_E3 {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE3 : propositionE3_balls_statement d Λ) :
+theorem lemma_E_8_of_E3 {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) :
     lemmaE8_statement d Λ :=
-  lemma_E_8_of hΛ (CauchyDirichlet.cauchyDirichletBall_existence d Λ) hE3
+  lemma_E_8_of (CauchyDirichlet.cauchyDirichletBall_existence d Λ) hE3
 
 end E8
 

@@ -3364,25 +3364,59 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   with the Poincaré inequality on the `H¹₀(B_R)` slices (`E7.poincare_H01_ball`). Library, no erratum, no deviation. The
   same chain with a flux or source term (`exists_domain_parH1_solution_of_flux`, `…Assembly.lean`;
   `exists_domain_parH1_solution_source(_initial)`, `…Source.lean`) is a library fill with no book step.
+- Compactness inputs of the limit `δ → 0` in Lemma E.8 (AKM.txt 30672-30676; library FILL, statements in
+  `AppE/LemmaE8Interfaces.lean`): `localArzelaAscoli` (`AppE/LocalArzelaAscoliInterface.lean`, `AppE/LocalArzelaAscoli.lean`:
+  Mathlib's Arzelà–Ascoli in the uniformity on the compacts of an open set with a compact exhaustion);
+  `exists_subseq_weakly_tendsto_L2` (`AppE/WeakL2Compactness.lean`: sequential Banach–Alaoglu and Riesz);
+  `weakL2Compactness` (`AppE/WeakL2CompactnessInterface.lean`, `…Glue.lean`, `…Slices.lean`, `…Assembly.lean`: weak `L²`
+  limits of the gradients on cylinders identified as the weak gradient of the limit, glued over `B_{n+1} × [1/(n+2), n+2]`,
+  slice gradients for a.e. `t > 0`, the equation in the limit by symmetry of `a` and `|a_ij| ≤ Λ`, energy below the
+  `liminf`); `weakGradient_limit` (`AppE/WeakGradientLimit.lean`: from a.e. `t` to every `t`). The book's "and hence"
+  (30675) is this chain. Consumer: `lemma_E_8_of` (lc/qsh-c-cE8).
 - `lemmaE5_statement`, `lemmaE7_statement`: the carriers `(-εr², 0]` and `[0, ∞)` include the end time, so that
   `u(0, ·)` is the weakly continuous representative.
 - `lemmaE8_statement`: the memberships `u ∈ H¹_par((ε², ∞) × ℝ^d) ∩ H¹_par((0, ∞) × (ℝ^d \ B_ε(y)))` of (E.28) are read
   locally (on every `B_R(y) × [t₀, t₁]`, `ε² < t₀`, and every `(B_R(y) \ B̄_ε(y)) × (0, t₁]`), since (8.2) defines
   `H¹_par(I × U)` only for bounded `U`; the global reading fails for `d ≤ 2` (`‖Φ(t)‖²_{L²} = (8πt)^{-d/2}`).
+- FORM (forced): Lemma E.8 for `d = 0` is the separate case `QSH.lemma_E_8_zero` (`AppE/LemmaE8Zero.lean`): `u = 1`, `∇u = 0`,
+  (E.28)-(E.33) by direct computation with `β = 1/2`, `C = 1` (filled gap).
 - Lemma E.8 at the pole `0`, `d ⩾ 1` (`AppE/LemmaE8Assembly.lean`, `E8.exists_limit_with_column`): the limit of Step 1
   with every clause of `lemmaE8_statement`; (E.28) `limit_E28` (`LemmaE8Far.lean`), (E.31) `E31_every`
   (`LemmaE8E31.lean`; Step 3, AKM.txt 30691-30715, one ball for `r < √t/8`, the covering above). Status: FILLED GAP
   (ruled accepted by lc-team-c, book silent): the gradient at every `t > 0` (`exists_slice_grad`, `exists_regrad`), see
   DEVIATIONS.md.
+- Lemma E.8, Step 1, "by Proposition E.3, u_δ is continuous on [0, ∞) × ℝ^d" (AKM.txt 30666-30667),
+  `E8.uDelta_continuous` (`AppE/LemmaE8Of.lean`): the continuous representative `HolderRep.holderRep u_δ` on
+  `(0, ∞) × B_{1/δ}` only; every later step uses the interior. Status: filled gap (DEVIATIONS.md).
+- Lemma E.8, Step 1, "by Lemma E.4 and Proposition E.3 … uniformly bounded in δ" (AKM.txt 30671-30672),
+  `AppE/LemmaE8Bounds.lean`, `AppE/LemmaE8Region.lean`, `AppE/LemmaE8Far.lean`: Lemma E.4 is not needed; the energy
+  bound uniform in `δ` is the first term of (E.35) (`uDelta_energy_le`, `uDelta_energy_le_far`), the sup and Hölder
+  bounds come from Proposition E.3 (`uDelta_E3_bound`, `uDelta_E3_bound_far`). Same route with one cited lemma unused.
+- Lemma E.8, Step 2, (E.30) (AKM.txt 30677-30694), `E8.uDelta_E30`, `E8.E30_limit` (`AppE/LemmaE8Step2.lean`). Status:
+  difference of form (forced by propositionE3_balls_statement: smooth data supported in the ball); E8-Q1, lc-chk2
+  FORM: FORCED (`coord-check-ra-E8-Q1.md`), not an erratum. The print applies the interior L∞–L² estimate of E.3 to the
+  limit `u` (ψ = cutoff·u); the Lean ball form admits only smooth data supported in the ball, so the same estimate is
+  applied to `u_δ` (data vanishing on `Q_2r`), uniformly in `δ² ≤ ηt`, and passed to the pointwise limit.
+- Lemma E.8, Step 4, (E.29) (AKM.txt 30716-30729), `AppE/LemmaE8Mass.lean`, `AppE/LemmaE8MassLimit.lean`
+  (`uDelta_mass_identity`, `uDelta_mass_le`, `limit_mass_cutoff`, `limit_mass`): the test with `ζ_R²`. Status: filled
+  gap: the book's interchange of the limit `δ → 0` with the test at `R = 1/δ`; here `R` is fixed while `δ → 0`, then
+  `R → ∞`, and the flux is bounded by (E.35).
+- Lemma E.8, small fills, each marked in its docstring: `uDelta_bounds` (the library maximum principle assumes `1 ⩽ Λ`,
+  which holds for every coefficient field when `d ⩾ 1`); `uDelta_E35` (Lemma E.7 for `δ ⩽ δ₀(d, Λ)`, the book's
+  `δ ∈ (0, ½]`); `hasInitialDirac_of_gaussian` (`AppE/GaussianDirac.lean`: the initial value `δ_y` of (E.27) from (E.29)
+  and (E.30), against continuous compactly supported tests; not proved separately in the print);
+  `tendsto_integral_mul_of_gaussian` (`AppE/GaussianDirac.lean`: Step 5, the layer cake in discrete form over dyadic
+  shells; (E.32) is not used since `f ∈ L¹`); the library `HolderRepresentative` (`AppE/HolderRepresentative.lean`: the
+  continuous representative of a function with finite essential parabolic Hölder seminorm, by averages on cubes).
 - Lemma E.8 at the pole `y` (`AppE/LemmaE8Pole.lean`): `E8.lemma_E_8_pos` (`d ⩾ 1`) applies
   `E8.exists_limit_with_column` to the translated field `T_y a = a(y + ·)` (0.9) and shifts the limit by `y`
   (the printed proof is written at a general pole, AKM.txt 30665; every clause is translation invariant:
   `isHalfSpaceParabolicSolution_translate`, `hasInitialDirac_translate`, `parH1SpaceShift`, `normalizedLqNorm_translate`,
   `parabolicHolderNorm_translate_le`, `setAverage_translate`). Same route, no deviation.
-  `E8.lemma_E_8_of`: `lemmaE8_statement d Λ` from `1 ⩽ Λ`, `cauchyDirichletBall_existence_statement d Λ` and
+  `E8.lemma_E_8_of`: `lemmaE8_statement d Λ` from `cauchyDirichletBall_existence_statement d Λ` and
   `propositionE3_balls_statement d Λ` (`d = 0`: `lemma_E_8_zero`). `E8.lemma_E_8_of_E3`: the same with
   `CauchyDirichlet.cauchyDirichletBall_existence`; Lemma E.8 is proved conditional on the ball case of Proposition E.3
-  only. Axioms: [propext, Classical.choice, Quot.sound]. Route audit: owed.
+  only. Axioms: [propext, Classical.choice, Quot.sound]. Route audit: ra-E8.
 
 ## Appendix E: Lemma E.4 (`AppE/EnergyEstimate.lean`, `AppE/LemmaE4.lean`)
 

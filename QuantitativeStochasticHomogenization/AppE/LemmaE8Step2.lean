@@ -8,11 +8,13 @@ pointwise convergence, we obtain (E.36) ... Replacing α with α' := ½(α + Λ�
 small enough ε(α, Λ) > 0 such that ‖u‖_{L²((t−εt,t)×B_{(εt)^{1/2}})} ⩽ C t^{-d/2} exp(−α|x−y|²/4t).
 Now, the L^∞–L² estimate provided by Proposition E.3 implies (E.30)."
 
-FILLED GAP (route): the ball case of Proposition E.3 available here is a boundary-value estimate
-(it needs `u - ψ ∈ H¹₀` on the ball), which the interior limit `u` does not provide; the same two
-ingredients — Proposition E.3 on `Q_r` and (E.35) with `α'` on `Q_{2r}`, `r = (ηt)^{1/2}`, with the
-printed convexity `|z|² ⩾ (1 − η')|x|² − |x − z|²/η'·(1 − η')` — are applied to `u_δ`, uniformly in
-`δ² ⩽ ηt`, and (E.30) for `u` follows in the pointwise limit (`uDelta_E30`).
+FORM (forced by `propositionE3_balls_statement`): the print applies the interior
+L∞–L² estimate of E.3 to the limit u (ψ = cutoff·u); the Lean ball form admits only smooth data
+supported in the ball, so the same estimate is applied to u_δ (data vanishing on Q_2r), uniformly
+in δ² ≤ ηt, and passed to the pointwise limit.
+The ingredients are the printed ones: Proposition E.3 on `Q_r` and (E.35) with `α'` on `Q_{2r}`,
+`r = (ηt)^{1/2}`, with the printed convexity `|z|² ⩾ (1 − η')|x|² − |x − z|²/η'·(1 − η')`
+(`uDelta_E30`), then the pointwise limit (`E30_limit`).
 -/
 
 open MeasureTheory Set Filter
@@ -169,8 +171,8 @@ theorem slice_le_E30 {δ α α' C' η η' t τ r : ℝ} (hα : 0 < α) (hα' : 0
         · rw [ENNReal.ofReal_of_nonpos (not_le.1 hC).le]
           simp
 
-/-- **(E.30) for `u_δ`, uniformly in `δ² ⩽ ηt`** (AKM.txt 30681-30690; FILLED GAP of the module
-docstring): `|u_δ(t, x)| ⩽ K t^{-d/2} exp(−α|x|²/(4t))` for the continuous representative, with
+/-- **(E.30) for `u_δ`, uniformly in `δ² ⩽ ηt`** (AKM.txt 30681-30690; difference of form, see the
+module docstring): `|u_δ(t, x)| ⩽ K t^{-d/2} exp(−α|x|²/(4t))` for the continuous representative, with
 `K, η` depending on `d, Λ, α, α'` and the constants of Proposition E.3 and (E.35) only. -/
 theorem uDelta_E30 {Λ γ₃ CE : ℝ} (hγ₃ : 0 < γ₃) (hC : propositionE3_balls_inner d Λ γ₃ CE)
     {α α' C' : ℝ} (hα : 0 < α) (hαα' : α < α') :
@@ -351,9 +353,11 @@ theorem uDelta_E30 {Λ γ₃ CE : ℝ} (hγ₃ : 0 < γ₃) (hC : propositionE3_
   rw [hkey] at hsq
   exact (pow_le_pow_iff_left₀ (abs_nonneg _) (by positivity) two_ne_zero).1 hsq
 
-/-- **(E.30) passes to the limit** (AKM.txt 30681-30690; FILLED GAP of the module docstring: the
-book states (E.30) for `u` directly; it is proved for `u_δ` uniformly in `δ` (`uDelta_E30`) and
-passes to the locally uniform limit). -/
+/-- **(E.30) passes to the limit** (AKM.txt 30681-30690).
+FORM (forced by `propositionE3_balls_statement`): the print applies the interior
+L∞–L² estimate of E.3 to the limit u (ψ = cutoff·u); the Lean ball form admits only smooth data
+supported in the ball, so the same estimate is applied to u_δ (data vanishing on Q_2r), uniformly
+in δ² ≤ ηt, and passed to the pointwise limit. -/
 theorem E30_limit {Λ γ₃ CE : ℝ} (hγ₃ : 0 < γ₃) (hC : propositionE3_balls_inner d Λ γ₃ CE)
     {α α' C' : ℝ} (hα : 0 < α) (hαα' : α < α') :
     ∃ K : ℝ, ∀ (δs : ℕ → ℝ) (hδs : ∀ k, 0 < δs k), Tendsto δs atTop (𝓝 0) →
