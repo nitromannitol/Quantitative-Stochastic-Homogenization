@@ -75,13 +75,15 @@ theorem uniformLinearAverageEstimate_of_compactTests (hT : UniformCompactTestFin
       (uniformLinearSlopeEstimates_of_compactTests hT))
 
 /-- **Theorem 4.6 (i) with constants chosen before the law** from the estimate with compact
-tests. -/
+tests. Kept for the compact-test route; the library's Theorem 4.6 (i) is `uniformAdditivityJ1_holds`
+(FrozenProved), which follows the printed route. -/
 theorem uniformAdditivityJ1_of_compactTests (hT : UniformCompactTestFiniteBall) :
     UniformAdditivityJ1 :=
   uniformAdditivityJ1_of_linearSlope (uniformLinearSlopeEstimates_of_compactTests hT)
 
 /-- **Theorem 4.6 (iii) with constants chosen before the law** from the estimate with compact
-tests. -/
+tests. Kept for the compact-test route; the library's Theorem 4.6 (iii) is
+`uniformFluctuationJ1_holds` (FrozenProved), which follows the printed route. -/
 theorem uniformFluctuationJ1_of_compactTests (hT : UniformCompactTestFiniteBall) :
     UniformFluctuationJ1 :=
   uniformFluctuationJ1_of_linearSlope (uniformLinearSlopeEstimates_of_compactTests hT)

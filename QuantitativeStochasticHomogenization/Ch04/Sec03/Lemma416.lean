@@ -3,6 +3,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415
 import QuantitativeStochasticHomogenization.Ch04.Sec02.Theorem46Uniform
 import QuantitativeStochasticHomogenization.Ch04.Sec02.UniformBootstrap
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorGradAeEq
+import QuantitativeStochasticHomogenization.Ch05.Sec04.UniformGaussianInputsHolds
+import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevLinearEstimates
+import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFiniteBallProof
+import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeEstimatesFromLinear
+import QuantitativeStochasticHomogenization.Ch04.Sec04.FiniteBallObservationAbsorption
 
 /-!
 # Lemma 4.16 from the conclusion of Lemma 4.15

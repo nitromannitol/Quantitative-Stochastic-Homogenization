@@ -128,7 +128,8 @@ open HalfSpaceL331 in
 /-- **Lemma 3.31 at the half space** (3.134)-(3.136) at `U = H_e`
 (`lemma_3_31_half_space_statement`, AKM 7650-7688): the printed proof (as in the library's
 `lemma_3_31_of_class`) at the scales `εR ≤ T(e)` (`lemma331HalfSpaceSmall`), and every scale by
-the dilation `x ↦ λx`, `λ = εR/T`, which preserves `H_e` and `R` and maps `a(·/ε)` to `a(·/(ε/λ))`.
+the dilation `x ↦ λx`, `λ = max 1 (εR/T)`, which preserves `H_e` and `R` and maps `a(·/ε)` to
+`a(·/(ε/λ))`.
 
 Filled gap (AKM 7650-7688 at `U = H_e`): the boundary Meyers estimate of the printed proof with
 constants independent of `e` (`halfSpaceMeyers`) and the scaling step (module docstring). -/

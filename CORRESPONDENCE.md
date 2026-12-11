@@ -752,7 +752,20 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   (`TrialExpectationEstimate`), which are hypotheses, together with the inputs of Proposition 4.3,
   the almost sure integrability of the trial (`TrialIntegrable`) and the joint measurability of
   `(a, x) ↦ J₁(Φ_{x,r}, p, q)`.
-  Status: route deviation, rework pending (RW-4.10, DEVIATIONS.md).
+  This was the earlier route; Proposition 4.10 with constants chosen before the law now follows the printed
+  proof (next entry). RW-4.10 reworked (DEVIATIONS.md).
+- **Proposition 4.10 by the printed route** (AKM 9579-9706; `Ch04/Sec03/Proposition410Printed.lean`,
+  `Proposition410Interpolation.lean`, `Proposition410PrintedUniform.lean`, `Remark418Printed.lean`, qa-229,
+  qa-229b/c, route audits qa-242, qa-325). `Fluc(s, α)` gives `Add(s/2, 2α)` by Lemma 4.17 (4.59), the triangle
+  inequality (4.66) and quadratic response (4.67) (`addEstimateAt_half_of_lemma_4_17`); `Add(s, α + η)` with
+  `η = ½ min(μ(t), (2 − s)/4)`, `t = d(2 + s)/4`, by the interpolation (4.68)-(4.69) with Proposition 4.3 and
+  Lemma A.3 (i) (`addEstimateAt_improved_of_lemma_4_17`); `uniformImprovementOfAdditivity_of_gaussianInputs_printed`.
+  (4.70) is Remark 4.18 from Lemma 4.17 and Lemma 3.23 (`uniformExpectationEstimates_printed`). The statements
+  `uniformImprovementOfAdditivity_of_gaussianInputs` and `uniformExpectationEstimates_of_gaussianInputs`
+  (`Proposition410Uniform.lean`) are unchanged and are proved by these. The homogenized matrix identity
+  `HomogenizationData.homogenized_eq` (`Proposition410Base.lean`) and the Gaussian inputs
+  (`uniformGaussianInputs_holds`, `uniformHeatPathwiseKernel`, `Ch05/Sec04/UniformGaussianInputsHolds.lean`) moved
+  verbatim below the chain.
 - **The trial gap estimate (Step 2 of the route of Proposition 4.10).** On a linear family of
   gradients spanning `A₁`, the functional of (4.8) is `-½ ξ·Aξ + l·ξ` (`j1Functional_fieldOf`),
   `J₁ = ½ l·A⁻¹l` and the gap to the trial at a slope `k` is `½ (k - c)·A(k - c)`
@@ -1558,7 +1571,7 @@ Proofs so far:
   the energy bound (3.103) and the ellipticity of `a` and `ā`. The bound (4.24) of the indicator
   `1{𝒴ₛ ≥ r}` is `QSH.OsBound.indicator_le_of` (`AppA/OsNotation.lean`).
 
-## Section 4.3: Definition 4.5, Lemma 4.13 in the printed form and Lemma 4.14 (`Ch04/Sec01/Definition45.lean`, `Ch04/Sec03/Lemma413Sup.lean`, `Ch04/Sec03/Lemma414*.lean`)
+## Section 4.3: Definition 4.5, Lemma 4.13 in the printed form and Lemma 4.14 (`Ch04/Sec01/Definition45.lean`, `Ch04/Sec03/Lemma413Sup.lean`, `Ch04/Sec03/Lemma413Printed.lean`, `Ch04/Sec03/Lemma414*.lean`)
 
 - Definition 4.5: `QSH.IsMinimalScale P S s δ μ C Y` records what the book uses of `𝒴ₛ(x)`: `Y` is
   jointly measurable in `(a, x)`, at least `1` and `O_s(C)` at every `x`, `S.homogenized = ā`, and
@@ -1571,15 +1584,21 @@ Proofs so far:
   not a field (see Remark 3.13 above).
 - Lemma 4.13, printed form (4.34): `QSH.commutatorSup a A z r` is `H_r(z)`, the supremum over
   `w ∈ A₁` with `‖∇w‖_{L²(Φ_{z,r})} ≤ 1` (integrable energy) of `|∫Φ_{z,r}(a − A)∇w|`;
-  `QSH.lemma_4_13`: under `Fluc(s, α)` for a bounded jointly measurable version of `J₁`,
-  `H_r(z) = O_s(C r^{-α})` for every `z` and `r ≥ 1`. Proof: the book's Step 3 on top of the
-  corrected-coordinate estimate (Steps 1, 2 and 4, `exists_uniform_commutator_linear`): above the
-  scale, (4.25) reduces the supremum to the corrected fields with `|ξ| ≤ √(2Λ)`
-  (`QSH.commutatorSup_le_of_gaussianAverageBounds`); below it, `H_r(z) ≤ 2Λ` for every coefficient
-  field (`QSH.commutatorSup_le`) and (4.24). The scale used is the part of `𝒴_{sα}(z)` that Step 3
-  needs, the scale of Proposition 3.21 at the exponent `sα`. The bound is `AEOsBound` (the
-  measurability of a supremum over the uncountable `A₁` is only almost sure, as in Remark 5.17).
-  Status: route deviation, rework pending (RW-4.13, DEVIATIONS.md).
+  `QSH.lemma_4_13` (`Lemma413Printed.lean`): under `Fluc(s, α)` for a bounded jointly measurable version of
+  `J₁`, `H_r(z) = O_s(C r^{-α})` for every `z` and `r ≥ 1`. Proof: the printed Steps 1-4 (AKM 8841-8991,
+  `lemma_4_13_printed`; qa-225c-h, route audits qa-243, qa-317). Step 1 (`Lemma413Step1.lean`,
+  `Lemma413Step1Matrix.lean`): `J₁` is quadratic in the loads, the expected polarization matrices, invertibility
+  above `r₀` by (4.28), `a_{x,r}`, (4.35) and (4.36) (assembled in `lemma_4_13_step_1_at`). Step 2 (`Lemma413Step2.lean`):
+  (4.38)-(4.39) from `Fluc(s, α)` and (4.16), and (4.37) (`lemma_4_13_step_2_at`). Step 3 (`Lemma413Step3.lean`):
+  (4.40) from (4.27), (4.41) and (4.24) (`lemma_4_13_step_3`). Step 4 (`Lemma413Step4.lean`,
+  `Lemma413Step4Energy.lean`): (4.44) with `‖e + ∇φ_e‖_{L²(Φ_{x,r})} ≤ C` from (3.86) of Lemma 3.17 at the
+  translated scale, by stationarity and the dyadic shells of the heat kernel (two filled gaps), and (4.42) from
+  Lemma 3.23, Lemma A.3 and (4.44) (`lemma_4_13_step_4`; Lemma 3.23 used in the library's form,
+  FORM-4.13-S4 in DEVIATIONS.md). Below `r₀`, the deterministic bound (4.15) (`commutatorSup_le`). The (4.27)
+  identity and the energy bound (3.87) sit in `Lemma413Inputs.lean`, below Lemma 4.14. The bound is `AEOsBound`
+  (the measurability of a supremum over the uncountable `A₁` is only almost sure, as in Remark 5.17). RW-4.13
+  reworked for the lemma; the earlier corrected-coordinate estimate `exists_uniform_commutator_of_fluctuations`
+  keeps its marker (DEVIATIONS.md).
 - Lemma 4.14: `QSH.lemma_4_14`, (4.45) with `0 ≤ H_r(x) ≤ C` for every coefficient field and
   `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `r ≥ 1`, `u ∈ A₁` and `ψ ∈ H¹(ℝ^d)`
   with compact support and weak gradient `g`, with the integrability of the right side stated. The
@@ -1748,7 +1767,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   - Proposition 4.27, step (4.165), uses Lemma 4.25 with `α = 1 + δ₁ > d/2` in `d = 2`. Its left side equals
     `-e_j·∫Φ(∇v(·, Φ, -e, 0) - G_e)`, which is (4.140), of order `T^{-1/2}`. So the book's proof of Proposition 4.27
     is incomplete. So are the proofs of Theorem 4.1 (4.7) with `log^{1/2}` in `d = 2`, of Remark 4.28 (4.169) and of
-    (6.16), which rest on it. (4.148) gives (4.7) with `log` in place of `log^{1/2}`. Proposition 4.27 is not started.
+    (6.16), which rest on it. (4.148) gives (4.7) with `log` in place of `log^{1/2}`. Proposition 4.27 is in
+    progress under the gap erratum E-4.27-S6 (next item).
+- **Proposition 4.27 (`d = 2`), in progress, under the gap erratum E-4.27-S6** (approved 9 Dec; DEVIATIONS.md). The
+  replacement of Step 6 works in the metric of `ā` (`Q = ā^{1/2}`, `D = det Q`); every lemma that uses it is marked
+  `ROUTE DEVIATION (erratum E-4.27-S6)`. Done: the kernels `Φ^ā`, `H^ā`, `G^ā`, the cutoffs `η^ā` and the potential
+  `Ψ ∈ C_c^∞` of item 4 (`Ch04/Sec06/Proposition427Kernels.lean`); pointwise heat kernel bounds
+  (`HeatKernelPointwise.lean`); Steps 1-2, the partition (4.151), (4.152^ā) and the reduction by (4.149)
+  (`Proposition427Steps.lean`); the bounds (4.155) and (4.155^ā) (`Proposition427Bounds.lean`); Step 3, (4.158)
+  and (4.158^ā), with `G = −(2π)⁻¹ log|x|` and (4.156) for derivatives of order `m ≥ 1` only (erratum E-4.156: the
+  printed `∫_0^∞ Φ dt` diverges in `d = 2`; `p427_iteratedFDeriv_logGreen`, `Proposition427Green.lean`); item 6, the
+  `J₁` block algebra (`Proposition427Blocks.lean`); item 7, the interpolation of a coarse and a fine `O_s` bound
+  (`OsInterpolation.lean`). Open: Step 0 of the erratum, Steps 4-7 and the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and
@@ -3696,6 +3726,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `osc_{Q_ρ(s, y)} P(·, x, ·) ⩽ C (ρ/√s)^γ s^{-d/2} exp(−α|x − y|²/(4s))` for `ρ ∈ (0, √s/2]`, `γ(d, Λ)` before `α`,
   `C(α, d, Λ)` before `a` (the interior part of Proposition E.3 for `P(·, x, ·)` with (E.7)); used by row 9.16-t2
   (Lemma 9.3, Step 1, `s ∈ (t/2, t)`).
+- `E8.greenHolderGain_of` (`AppE/GreenHolderGainOf.lean`, `AppE/GreenHolderGainApprox.lean`): b24 from
+  `propositionE3_balls_statement` and `cauchyDirichletBall_existence_statement`; `E8.greenHolderGain_of_E3` from
+  the first alone (the second is `CauchyDirichlet.cauchyDirichletBall_existence`). Status: filled gap (the inequality
+  is not printed), with the book's tool (AKM.txt 30671-30676, "by Lemma E.4 and Proposition E.3 ... uniformly bounded",
+  on interior cylinders where `ψ = 0`): Proposition E.3 on balls for the approximants `u_δ` of Lemma E.8 at the pole `0`
+  with the datum cut off in time (`uDelta_osc_le`), passed to the locally uniform limit `u` (`limit_osc_le`,
+  `limit_gain`); `P(t, 0, x) = u(x, t)` by the duality (E.3) of two columns (AKM.txt 30757-30790,
+  `IsGreenColumn.symm`); the supremum of `|u|` on `Q_{√s/2}(s, y)` by (E.30) at `α' = (α + Λ⁻¹)/2` and the shift of
+  the Gaussian centre (`gauss_shift`); the pole `x` by translation of the field. No printed step changed; input open:
+  `propositionE3_balls_statement`.
 - `isHalfSpaceParabolicSolution_of_classical` (`AppE/ClassicalParabolicSolution.lean`, library adapter with no printed
   proof): for a coefficient field equal to a constant `A` and `W` `C²` on `ℝ^d × (0, ∞)` with `∂ₜW = ∇·(A∇W)` pointwise,
   `IsHalfSpaceParabolicSolution a W (∇W)`; `parH1OfContDiffOnSet` (H¹_par on `B_R × I` for any measurable `I`), the weak
@@ -3774,8 +3814,52 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `parabolicHolderNorm_translate_le`, `setAverage_translate`). Same route, no deviation.
   `E8.lemma_E_8_of`: `lemmaE8_statement d Λ` from `cauchyDirichletBall_existence_statement d Λ` and
   `propositionE3_balls_statement d Λ` (`d = 0`: `lemma_E_8_zero`). `E8.lemma_E_8_of_E3`: the same with
-  `CauchyDirichlet.cauchyDirichletBall_existence`; Lemma E.8 is proved conditional on the ball case of Proposition E.3
-  only. Axioms: [propext, Classical.choice, Quot.sound]. Route audit: ra-E8.
+  `CauchyDirichlet.cauchyDirichletBall_existence`; Lemma E.8 holds unconditionally:
+  `lemma_E_8_holds` (`AppE/LemmaE8Holds.lean`), from `propositionE3_holds`. Axioms: [propext, Classical.choice, Quot.sound]. Route audit: ra-E8.
+
+## Appendix E: Proposition E.1 from Lemma E.8 (`AppE/GreenColumn.lean`, `AppE/PropositionE1{Columns,Green,Gradient,Pole*,Of}.lean`)
+
+- `propositionE1_of : (∀ d Λ, lemmaE8_statement d Λ) → propositionE1_statement d Λ` (`AppE/PropositionE1Of.lean`),
+  the proof of Proposition E.1 (AKM.txt 30754-30810). Printed step proved; input `lemmaE8_statement` proved by
+  `lemma_E_8_holds` (`AppE/LemmaE8Holds.lean`). Proposition E.1 for every `d, Λ`: `propositionE1_holds`
+  (`AppE/PropositionE1Holds.lean`), the composition of the two. Axioms:
+  [propext, Classical.choice, Quot.sound]. Constant `propositionE1Const d Λ C (K₁ K₂)`: `C(α)` for (E.7), `C(α')`,
+  `α' = (α + Λ⁻¹)/2`, for (E.8)-(E.9), `K₁`, `K₂` the constants of the two applications of Lemma E.4. `d = 0` inside (no
+  separate case). Route audit ra-c60; (E.9) reworked by the print, ruling c60fix-F1 (coord-check-c60fix-F1).
+- Step 1, same route:
+  - `P(t, x, y) := u_y(x, t)` (30791-30793): `PropositionE1.green`.
+  - the duality (30763-30789): `IsGreenColumn.symm` by `PDE.cauchyDuality` for two columns, the two limits along one
+    `ε`; (E.3) `green_symm`.
+  - "(E.2) is valid, and (E.3) and (E.4) follow by Lemma E.8" (30799): `isParabolicGreenFunction_green`.
+- Step 2 (30800-30810):
+  - (E.7) = (E.30): `abs_green_le`. Same.
+  - (E.8): `gradY_cylinder_le`. Filled gap (F4): the averaging over the centres of the balls `B_{r/2}(c)` and the shift
+    of the Gaussian centre.
+  - (E.11): `tendsto_integral_green_mul`. Filled gap (F3): (E.33) is for `f ∈ L¹`, (E.11) for `f ∈ L¹_loc`.
+  - (E.9): `gradYX` (`∇_y∇ₓP`), `ae_hasWeakGradient_gradYX` (the `D2` clause), `gradYX_cylinder_le` (the bound). Status:
+    printed route, filled gap c60fix-F1. "wᵢ := ∂_{yᵢ}P(·, ·, y) still solves": the print differentiates the equation in
+    the pole without argument (AKM 30801-30802); here Lemma E.4 is applied to the difference quotients `wᵢʰ`
+    (`poleQuot`, `isHalfSpaceParabolicSolution_poleQuot`), which solve exactly, on the printed cylinders
+    (`lintegral_poleQuotGrad_le`), and the inequality (integrated over the pole, the form used for (E.9)) passes to the
+    limit `h → 0` by weak compactness and lower semicontinuity (`exists_weakLimit_poleQuotGrad`, `exists_poleLimit`).
+    The weak-limit identification: tests `φ(z) ψ(x, s)` (`integral_poleQuotGrad_mul`,
+    `integral_differenceQuotient_green_mul`, `integral_green_mul_deriv`), then the slices for a countable family of
+    tests in `z` (`ae_hasWeakGradient_of_forall_test`, `setIntegral_identity_of_dense`), the balls `B_N` glued
+    (`hasWeakGradient_univ_repGrad`). "By (E.3) ... applying E.4 once more, after integrating in y": Lemma E.4 for
+    `(x, s) ↦ P(s, x, z)` (`isHalfSpaceParabolicSolution_green_fst`, `lintegral_gradX_le_E4`). Radius bookkeeping
+    (coord-check-E1-E9): `B_r ⊂ B_{3r/2} ⊂ B_{2r}`, `(t - r², t) ⊂ (t - 3r²/2, t) ⊂ (t - 2r², t)`, then (E.7) for
+    `s ∈ (t/2, t)` with the shift of the Gaussian centre (`green_sq_le`). No DEVIATIONS row.
+- Filled gaps (no DEVIATIONS rows, c95g/L919 convention):
+  - `H¹_par` on `ℝ^d × [ε, T]` ("since u, v ∈ H¹_par((t₁, t₂) × ℝ^d)", 30770-30772) rebuilt by Lemma E.4:
+    `IsGreenColumn.columnParH1`, `IsGreenColumn.isCauchySolution` (F1).
+  - the continuity of `P` in `(t, x, y)` (30198) by the semigroup property and (E.30): `continuousOn_green` (F2).
+  - a jointly measurable gradient representative (Lemma E.8 gives one gradient per pole): `repGrad`,
+    `isHalfSpaceParabolicSolution_congr` (F3).
+- Library helpers: `IsGreenColumn` (structure); `IsGreenColumn.semigroup` / `green_add` (the semigroup property of
+  AKM 30171-30173, stated in the book without proof, proved here from the duality); `repGrad`. Library alternative for
+  (E.9), NOT the printed route and not used by `propositionE1_of`: `D2`, `D2_cylinder_le`
+  (`AppE/PropositionE1Mixed.lean`), `ae_hasWeakGradient_D2` (`AppE/PropositionE1MixedGradient.lean`), by the
+  semigroup representation `∇_y∇ₓP(t) = ∫ ∇ₓP(t/2) ⊗ ∇_yP(t/2)`.
 
 ## Appendix E: Lemma E.4 (`AppE/EnergyEstimate.lean`, `AppE/LemmaE4.lean`)
 
@@ -6921,7 +7005,9 @@ side is $O(L^{-2})$.
 ## Section 3.5: Lemma 3.35, Lemma 3.37 and Theorem 3.38 (`Ch03/Sec05/Theorem338Statements.lean`)
 
 - Status: statements approved (lc-coord2 2026-12-11, statement batch qa-358; checks lc-chk MATCH, lc-chk2
-  `drafts/coord-check-qa-358.md`), proofs not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
+  `drafts/coord-check-qa-358.md`); Lemma 3.35 proved (`lemma_3_35`, `lemma335Statement_holds`,
+  `Ch03/Sec05/Lemma335.lean`), Lemma 3.37 proved (`lemma_3_37`, `lemma337Statement_holds`,
+  `Ch03/Sec05/Lemma337.lean`), Theorem 3.38 not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
   `halfSpaceHarmonicSpace` and `halfSpaceGrowthSpace` are `Ā_k(H_e)` and `A_k(H_e)` (AKM 7819, 7918-7922; the
   first display's `u ∈ A(ℝ^d)` read as `Ā(H_e)`, reading D1). `Lemma335Statement` (3.144), `Lemma337Statement`
   (3.145)-(3.146), with `γ ∈ (0, 1]` and `g` of class `C^k` quantified, `Theorem338Statement` (3.147)-(3.150) in the
@@ -6931,6 +7017,106 @@ side is $O(L^{-2})$.
   7855-7856, needs `‖q‖_{L̲²(E_r)} ⩽ C ‖u‖_{L̲²(E_r)} + C r^{k+γ} [∇^k g]_{C^{0,γ}}`, which is not printed; filled by a
   Green-identity duality bound); the display of Lemma 3.37 has print slips (`B_t` for `E_t`, the power of `2`, `α = 0`);
   Exercise 3.39 uses mixed-degree forms of Lemmas 3.35 and 3.37 (filled gap).
+- Names: the helpers of the Lemma 3.35/3.37 files shared between files are in the namespace `QSH.HalfSpace335`
+  (`GramIndex`, `gramMono`, `gramMatrix`, `gramConst`, `gramCoeff`, `hyperplaneBump`, `continuous_euclideanSq_gr`,
+  `contDiff_euclideanSq_gr`, `testOp`, `testHessBound`, `comparisonConst`, `exists_comparison`, `abs_ext_le`,
+  `h1_eval_poly`, `dot_add_smul_left`, `hasCompactSupport_finset_sum'`, `abs_apply_le_frob`, `polyDivGrad_symmPart`,
+  `symmPart_entries_of_bounds`, `polyWeightedL1`, `flatTraceConst`, `traceBoundConst`, `traceBound`,
+  `gradient_sub_of_differentiable`, shared by Lemmas 3.35 and 3.37; `dot_self_eq_one`, also used by (3.52) on half
+  balls, whose step `(c x) · e = c (x · e)` is `TwoScale.dot_smul_left'`); helpers used
+  in one file only are private.
+- **Half-space facts** (`Ch03/Sec05/Lemma335HalfSpace.lean`, plan row H1): `H_e` open and convex, its frontier the
+  hyperplane `{x · e = 0}`; the divergence theorem on `H_e` (`integral_halfSpace_div`), filled gap (AKM 7856-7880 use
+  integration by parts on `E_r` without comment): `kadlec_flat_divergence` with `γ = 0` after the orthonormal chart
+  `halfSpaceChart`; a `C¹` function vanishing on `∂H_e` has zero trace there
+  (`vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`); the bridge `g ∘ π_e` (plan gap G2:
+  `vanishesOnFrontierWithin_sub_comp_halfSpaceProj`, `gradient_comp_halfSpaceProj`); `[∇^k (g − P)]_{C^{0,γ}} =
+  [∇^k g]_{C^{0,γ}}` for `deg P ≤ k` (`iteratedHolderSeminorm_sub_poly`).
+- **Polynomial traces on `∂H_e`** (`Ch03/Sec05/Lemma335Trace.lean`, plan row H2, gap G3b), filled gap (AKM
+  7849-7850, "an `ā`-harmonic polynomial `q ∈ Ā_k` agreeing with the `k`-th degree Taylor series of `g`"; (3.142) is
+  for `A = I`): `exists_harmonicPolys_trace`, every polynomial of degree `≤ k` on `∂H_e` is the trace of some
+  `q ∈ Ā_k`, with `|q| ≤ C(k, d, Λ) ‖τ‖_r` on `B_r` (`‖τ‖_r = ∑ |τ_u| r^{|u|}`, `polyWeightedL1`); the correction
+  `x_{i₀}² M` by the downward induction of `monomial_mem_map_polyDivGrad` (`exists_harmonic_flat_correction`) after
+  the rotation `halfSpaceFrame`; the bound is used for the erratum E-3.35-q.
+- **Taylor polynomial at the boundary point** (`Ch03/Sec05/Lemma335Taylor.lean`, plan row H2, gap G5), filled gap
+  (AKM 7878-7880, "Lemma 3.30 and the previous display imply the result": the Taylor polynomial of `v_r` at `0 ∈ ∂E_r`
+  and its `ā`-harmonicity are not printed): `exists_boundaryTaylorPoly`, for `v` smooth on a convex open `U` with
+  `‖D^m v‖ ≤ M_m` on `U` (`m ≤ k + 1`) the limits of the derivatives along `y₀/(n + 1) → 0` give `P` of degree `≤ k`,
+  `|v − P| ≤ M_{k+1}‖x‖^{k+1}/(k+1)!` on `U`, and `P ∈ Ā_k` when `∑ A_{ij}∂_i∂_j v = 0` on `U`
+  (`sum_fderiv_fderiv_eq_zero_of_hasWeakDivergence` from the weak equation).
+- **Step 35.1: Taylor remainders with a Hölder seminorm** (`Ch03/Sec05/Lemma335Holder.lean`, plan row H3), filled
+  gap (AKM 7851-7853, `‖q − g‖_{L^∞(B_s ∩ ∂H_e)} ⩽ C s^{k+γ}[∇^k g]` stated without proof):
+  `abs_sub_taylorPoly_le` (`|g(p) − T(p)| ⩽ H|p|^{k+γ}/k!`) and `abs_fderiv_sub_taylorPoly_le`
+  (`|D(g − T)(p)w| ⩽ H|p|^{k−1+γ}|w|/(k−1)!`) for the degree-`k` Taylor polynomial `T = PDE.taylorPoly g k`, by
+  Taylor's formula with Lagrange remainder along `s ↦ sp` (`taylor_ray_of_contDiff`); the symmetry of the iterated
+  derivatives of a `C^n` function (`isSymm_iteratedFDeriv_of_contDiff`) and the Frobenius bound
+  `|B(m)| ⩽ |B| ∏|m_l|` (`abs_apply_le_frob`).
+- **Steps 35.3-35.5: the extension and the comparison** (`Ch03/Sec05/Lemma335Comparison.lean`, plan row H3), filled
+  gap (AKM 7856-7876, the extension and "by testing" are not spelled out): `Ext(R) = R ∘ π_e` with
+  `|Ext| ⩽ H r^{k+γ}/k!`, `|∇Ext| ⩽ H r^{k−1+γ}/(k−1)!` on `B_r` (`abs_ext_le`, `euclideanNorm_gradient_ext_le`;
+  only `j ⩽ 1` of the printed `∑_j r^j‖∇^j Ext‖_∞` is used); `frob_sub_le_of_iteratedHolderSeminorm` turns a finite
+  `[∇^k g]_{C^{0,γ}}` into the pointwise bound; `exists_comparison`: `v_r ∈ u − Ext + H¹₀(O)` `ā`-harmonic with
+  `∫_O (u − v_r)² ⩽ C(M₀² + r²M₁²)|O|`, testing by `Lemma329.flat_comparison` (`δ = 0`, symmetric part of `ā`) and
+  Poincaré's inequality `setIntegral_sq_le_of_H01`.
+- **Bound on the trace of `q` (erratum E-3.35-q)** (`Ch03/Sec05/Lemma335Gram.lean`, `Lemma335TestFn.lean`,
+  `Lemma335Duality.lean`, `Lemma335TraceBound.lean`, plan row H4, fill (b) of E-3.35-q): `traceBound`, for a
+  symmetric `S` with `|ξ|² ⩽ ξ·Sξ ⩽ Λ|ξ|²`, an `S`-harmonic polynomial `q` with trace `τ` on `∂H_e` and `w`
+  vanishing on `B_r ∩ ∂H_e` with `−∇·(S∇w) = 0` in `E_r`, `∑_u |τ_u| r^{|u|} ⩽ C(d, k, Λ) ‖q + w‖_{L̲²(E_r)}`;
+  by duality with `Φ_ι(x) = Ψ_ι(r⁻¹Fx)` (`traceTestFn`), Green's identity on `H_e`
+  (`setIntegral_eval_mul_testOp`, from `integral_halfSpace_div`), the weak equation tested with
+  `Φ_ι ∈ H¹₀(E_r)` (`setIntegral_mul_testOp_eq_zero`), and the invertible Gram matrix of the monomials
+  against `θ(|z|²)` (`gramMatrix_isUnit`, `sum_abs_le_gramConst_mul`).
+- **Step 35.6: Lemma 3.30 and the Taylor polynomial of `v_r`** (`Ch03/Sec05/Lemma335Interior.lean`, plan row H4,
+  gap G5), filled gap (AKM 7878-7880, "by Lemma 3.30"): `exists_halfBallTaylorPoly`, Lemma 3.30 for every order
+  `m ⩽ k + 1` (the representatives agree on `E_r`, being continuous and a.e. equal), `‖D^m v‖ ⩽ d^m |D^m v|_F`
+  (`norm_le_card_pow_mul_frob`) and `exists_boundaryTaylorPoly` on `E_{r/2}`: `P ∈ Ā_k`, `sup_{B_r} |P| ⩽ C‖v_r‖`,
+  `‖v_r − P‖_{L̲²(E_s)} ⩽ C(s/r)^{k+1}‖v_r‖_{L̲²(E_r)}` for `s ⩽ r/2`.
+- **Assembly of Lemma 3.35** (`Ch03/Sec05/Lemma335Pieces.lean`, `Ch03/Sec05/Lemma335.lean`, plan row H4):
+  `exists_chartTrace` (the trace of `T_k g` on `∂H_e`), `scalarRms_halfBall_dir_le`
+  (`‖f‖_{L̲²(E_s)} ⩽ (r/s)^{d/2}‖f‖_{L̲²(E_r)}`, AKM 7874-7876), `vanishesOnFrontierWithin_replacement` (filled gap,
+  AKM 7860-7866: `v_r = (v_r − (u − q) + Ext) + (u − g) + (R − R ∘ π_e) + (T − q)` vanishes on `B_r ∩ ∂H_e`);
+  `exists_replacement` (Steps 35.1-35.5 with the ROUTE DEVIATION of erratum E-3.35-q: `q` is kept and bounded by
+  `traceBound`; DEVIATIONS rows), `lemma335_real` (the triangle inequality of AKM 7874-7876 with `p = q + P`, for
+  `s ⩽ r/2` by the Taylor remainder and for `s > r/2` by `sup_{B_r}|P|`), `lemma_3_35` (the case
+  `[∇^k g]_{C^{0,γ}} = ∞` is trivial) and `lemma335Statement_holds`.
+- **Lemma 3.35 with `Ā_m`, `m ⩾ k`, and data `g − P₀`** (`Ch03/Sec05/Lemma335.lean`, plan row H5): `exists_replacement`
+  and `lemma335_real` for data `g − P₀`, `P₀` a polynomial of degree `⩽ m`, the polynomial `q ∈ Ā_m` with trace
+  `T_k g − P₀` and the decay `(s/r)^{m+1}` (the printed proof verbatim; `lemma_3_35` is `m = k`, `P₀ = 0`), and
+  `lemma335_of_le` (the form (3.144) with `Ā_m`). Used by Lemma 3.37 (`g − p`, `p ∈ Ā_m`) and by Exercise 3.39 (Q6).
+- **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
+  radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
+  (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
+  `lemma337_of_le`, `lemma_3_37`, `lemma337Statement_holds`. Print slips (ruling Q3, CORRESPONDENCE notes, no
+  erratum): (a) the left side of the display is on `E_t` (printed `B_t`), the right side on `E_{r/2}`; (b) `θ`: the
+  printed `(C 2^{k+3+d/2})^{−2/α}` is read with the generic `C` absorbing the factor `2^{k+1}` from radius `r/2`
+  (θ form either way); (c) `α = 0`: the printed `θ` is undefined, and (3.146) holds with `p = g(0)` (constants are in
+  `Ā_k`), `θ = 1/4`, `C = 4^{d/2}` (the term `CK r^{−α}‖u − g(0)‖_{L̲²(E_r)}`, `K ⩾ 1`); (d) `E_r ∩ ∂H_e` in (3.145)
+  is read `B_r ∩ ∂H_e`.
+- **Mixed-degree forms (Exercise 3.39, Q6)**: private `lemma_3_35_mixed` (`Lemma335.lean`) and `lemma_3_37_mixed`
+  (`Lemma337.lean`), filled gap: Lemmas 3.35/3.37 with `Ā_{k+1}` and `C^{k,γ}` data, the printed proof verbatim with
+  the degree-`(k+1)` Taylor polynomial of `v_r` (decay `(s/r)^{k+2}`, `θ^{k+2−α/2}`; data term
+  `C r^{k+γ}[∇^k g]_{C^{0,γ}}`). In the iteration over `r = θ^j R` the data terms sum geometrically to
+  `C R^{k+γ}[∇^k g]_{C^{0,γ}(B_R ∩ ∂H_e)}` (`r^{k+γ}` with `k + γ > 0`); the formal sum belongs to Theorem 3.38.
+  Status of lc-chk2's Q6 requirements: (1) met (private lemmas, this docstring and item); (2) argued above for the
+  iterated quantity only, the (3.49)-analogue bookkeeping at level `k + 1` is checked in the Theorem 3.38 card;
+  (3) OPEN for Theorem 3.38: whether the iteration delivers the (3.149) data term without the `(R/r)^{d/2}`
+  factor; if it does not, the statement point goes to lc-chk.
+- **`k = 0` with constant data (plan gap G8)**: private `lemma_3_35_zero`, `lemma_3_37_zero` (`Lemma337.lean`),
+  filled gap: Lemmas 3.35/3.37 with `k = 0` and `g = c` (the statements have `k ⩾ 1`), by the printed proof through
+  the forms above at `k = 1`, `m = 0` (`totalDegree_taylorPoly_const`, `iteratedHolderSeminorm_const`: the data terms
+  vanish).
+- **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
+  `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
+  scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
+  a.e. `a`, every unit `e`, `k`, `r ≥ X` and `q ∈ Ā_k` there is `u ∈ H¹(E_r)`, `−∇·(a∇u) = 0` in `E_r`, `u = q` on
+  `B_r ∩ ∂H_e`, with `‖u − q‖_{L̲²(E_r)} ⩽ C_k r^{−α(d−s)} ‖q‖_{L̲²(E_r)}`. Filled gap (G7, AKM 6054-6067, 7962-7966):
+  (3.52) is printed on balls only; the route of `dirichletApproximation`/`equation_3_52_exponent` (Meyers for `ā`,
+  the Dirichlet problem with the values of `q`, Theorem 2.18 after the dilation, growth (3.27)), with Theorem 2.18 on
+  the flat cylinder `V ∈ G_0` (`exists_flatCylinder`, `B_{1/4} ∩ H_e ⊆ V ⊆ B_{1/2} ∩ H_e`) through
+  `Theorem218ClassStatement` so that `β` and the random variable do not depend on `e` (`theorem_2_18` on `E_{1/2}`
+  gives `β(δ, E_{1/2}, d, Λ)` after the domain, erratum E-1.62-delta0), the solution on `4rV ⊇ E_r` restricted to
+  `E_r`, and `‖q‖_{L̲²(B_{4r})} ⩽ C(k, d) ‖q‖_{L̲²(E_r)}` (`scalarRms_ball_le_halfBall`). The data is `q ∈ Ā_k`
+  restricted to `E_r`, as the printed Step 1 (`q ∈ A_k`); `Ā_k(H_e)` = restrictions of `Ā_k` is (3.143) (gap G3).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
@@ -7115,3 +7301,46 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
 - **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.
+
+## Appendix B: Lemma B.19 (`AppB/LemmaB19Statement.lean`, `AppB/LemmaB19.lean`, `AppB/LemmaB19Proof.lean`)
+
+- **Lemma B.19** (`QSH.LemmaB19Statement`, approved qa-363): the Neumann problem (B.15) on an axis-parallel cube
+  `cube z R` (every centre and side), in the weak form tested against all of H¹(□), with f ∈ L²(□), ∫ f = 0; conclusion
+  w ∈ H²(□) (`IsW2p`) with the Frobenius L² bound (B.16), C(d). Route (lc-chk3 ruling qa-363): the printed reflection of
+  f to (−1,1)^d and the periodic solution (AKM 28602-28646); the H² identity of the periodic solution by Fourier/Parseval
+  is a filled gap (the printed testing presupposes ∂_j w̃ ∈ H¹); the boundary condition is checked by the symmetry of the
+  weak form (even reflection of the tests) instead of the normal trace, a difference of form (forced), see DEVIATIONS.md.
+  The uniqueness up to constants (`neumann_grad_ae_eq`, `IsW2p.of_grad_ae_eq`) is route independent.
+  Proof (`QSH.lemma_B_19`, `AppB/LemmaB19Proof.lean`), C(d) = 2^{d/2}, by the printed steps; this constant is not
+  sharp (the reflection symmetry gives ∫_□ |∇²w̃|² = 2^{-d} ∫_□̃ |∇²w̃|², i.e. C = 1), and (B.16) needs only some
+  C(d):
+  P1 translation and scaling `y ↦ (z − R/2) + R y` to □ = (0,1)^d (`AppB/LemmaB19Transport.lean`:
+  `setIntegral_comp_affine`, `IsW1p.comp_affine`, `IsW2p.comp_affine`); P2 the even reflection f̃ to □̃ = (−1,1)^d,
+  through the decomposition of □̃ into the 2^d reflected copies of □ (`AppB/LemmaB19Orthants.lean`:
+  `restrict_cell_eq_sum`, `parityRefl`, `integral_cell_parityRefl_mul`); P3-P4 the periodic mean-zero solution w̃
+  by its Fourier coefficients f̂̃(k)/|ξ_k|², w̃ ∈ H²(□̃) and ∫_□ |∇²w̃|² ≤ ∫_□̃ |∇²w̃|² = ∫_□̃ f̃² = 2^d ∫_□ f²
+  (`AppB/LemmaB19Periodic.lean`: `periodicSolution_exists`); P5 the restriction of w̃ solves (B.15)
+  (`AppB/LemmaB19Neumann.lean`: `neumann_weak_form_unitCube`); P6 the given w has the gradient of w̃ on □
+  (`neumann_H2_unitCube`).
+  Names: the step helpers of P2-P6 and of the marks below, with `halfVec` and the cube maps of P1, are in the
+  namespace `QSH.LemmaB19` (e.g. `QSH.LemmaB19.periodicSolution_exists`); `lemma_B_19`, `LemmaB19Statement`,
+  the P1 transport lemmas, `neumann_grad_ae_eq` and `IsW2p.of_grad_ae_eq` are `QSH.` names (qa-363c).
+  Marks:
+  - Filled gap (AKM 28620-28630, the printed testing of −Δ∂_j w̃ = ∂_j f̃ presupposes ∂_j w̃ ∈ H¹): the H² bound
+    is the testing identity in Fourier coefficients, Σ_k |ξ_k|⁴|ŵ(k)|² = Σ_k |f̂̃(k)|², which also gives the
+    existence of w̃ (P3) (module docstring of `AppB/LemmaB19Periodic.lean`).
+  - ROUTE DEVIATION (form, forced; qa-363): the printed normal-trace argument (AKM 28637-28646: continuity of
+    ∂_ν : H²_per → L²(∂□) and a symmetric smooth approximation) is replaced by the weak form: for φ ∈ H¹(□) the even
+    reflection φ̃ is tested in the periodic equation, and the reflection symmetries of ∂_l w̃ (odd in x_l, even in
+    the other coordinates) reduce both sides to 2^d times the integrals over □; reason: (B.15) of the approved
+    statement is the weak form and the library has no H² normal trace on cubes. DEVIATIONS.md row F-B.19-P5.
+  - Filled gap (the coefficient formula of a periodic H¹ function): the coefficients of the odd reflection of
+    ∂_l φ are iξ_l times those of φ̃ (`cellCoeff_reflected_gradient`), by integration by parts on □ against
+    sin(πk_l y_l) Π_{i≠l} cos(πk_i y_i), which vanishes on the faces y_l ∈ {0, 1}
+    (`integral_unitCube_mul_coordinateDerivative`, `AppB/LemmaB19FaceIBP.lean`; `cellCoeff_parityRefl`,
+    `AppB/LemmaB19Coefficients.lean`).
+  - Filled gap (the H¹_per membership of φ̃): `isW1p_evenRefl`, from that formula and the multiplier theorem.
+  - Filled gap (AKM 28646, the identification of the given w with w̃|_□): `neumann_grad_ae_eq` and
+    `IsW2p.of_grad_ae_eq` in `neumann_H2_unitCube`.
+  Lemma 1.13 is not rewired to `lemma_B_19` (qa-363).
+  Status: proved (qa-363b).

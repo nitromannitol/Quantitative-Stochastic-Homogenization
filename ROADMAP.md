@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 175 of them are proved or defined and 43 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 179 of them are proved or defined and 44 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -21,8 +21,8 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 19 | 1 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 21 | 3 |
+| 3 | Regularity on Large Scales | 23 | 21 | 2 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 21 | 4 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 18 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 8 | 5 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
@@ -31,11 +31,11 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
-| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 6 | 6 |
+| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 7 | 6 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 3 | 2 |
-| Appendix E | Parabolic Green Functions | 7 | 6 | 1 |
-| | **Total** | **226** | **175** | **43** |
+| Appendix E | Parabolic Green Functions | 7 | 7 | 0 |
+| | **Total** | **226** | **179** | **44** |
 
 ## Front matter
 
@@ -154,9 +154,9 @@ No numbered result.
 | Lemma 3.30 |  | proved (`QSH.lemma_3_30`, Ch03/Sec05/Lemma330.lean; see CORRESPONDENCE.md) |
 | Lemma 3.31 | Harmonic approximation, boundary version | proved (`QSH.lemma_3_31`, Ch03/Sec05/Lemma331Final.lean; see CORRESPONDENCE.md) |
 | Lemma 3.32 |  | proved (`QSH.lemma_3_32`, Ch03/Sec05/Theorem326Final.lean; see CORRESPONDENCE.md) |
-| Lemma 3.35 |  | not started |
-| Lemma 3.37 |  | not started |
-| Theorem 3.38 | Higher regularity theory in half spaces | not started |
+| Lemma 3.35 |  | proved (`lemma_3_35`, `lemma335Statement_holds`, module `Ch03/Sec05/Lemma335.lean` with `Lemma335*.lean`; printed route with the erratum E-3.35-q: `q` kept and bounded by `traceBound`; see CORRESPONDENCE.md and DEVIATIONS.md) |
+| Lemma 3.37 |  | proved (`lemma_3_37`, `lemma337Statement_holds`, module `Ch03/Sec05/Lemma337.lean`; printed route; see CORRESPONDENCE.md) |
+| Theorem 3.38 | Higher regularity theory in half spaces | in progress (statements approved, `Ch03/Sec05/Theorem338Statements.lean`; Lemmas 3.35 and 3.37 and (3.52) on half balls (`Ch03/Sec05/Equation352HalfSpace.lean`) done; see CORRESPONDENCE.md) |
 
 ### 3.6 Optimality of the Regularity Theory, module `Ch03/Sec06OptimalityOfRegularityTheory.lean`
 
@@ -189,7 +189,7 @@ No numbered result.
 | Definition 4.7 | Add(s, α) | defined (see CORRESPONDENCE.md) |
 | Definition 4.8 | Fluc(s, α) | defined (see CORRESPONDENCE.md) |
 | Definition 4.9 | Loc(s, δ, α) | defined (see CORRESPONDENCE.md) |
-| Proposition 4.10 | Improvement of additivity | proved, for bounded jointly measurable versions of `J₁` and with constants chosen before the law, with (4.70) (`uniformImprovementOfAdditivity_holds`, `uniformExpectationEstimates_holds`), from Proposition 3.21 and the heat identity (H) (`uniformGaussianInputs_holds`); also: the heat identity (H) of the route and the pathwise heat bound for every law and all homogenization data, `heatPathwiseBound_of_lawHypotheses`, with a kernel of mass `(d + 1)/u` in `exists_heatPathwiseKernel`; (5.58) for every law from Proposition 3.21, the Borel joint measurability of `J1Heat` and the conclusions of Propositions 4.11 and 4.12, `estimate558_of_law`, with a constant that depends on the law; with constants chosen before the law, the Borel measurability being replaced by bounded jointly measurable versions of `J₁`, from Proposition 3.21 with constants chosen before the law and the heat identity, `uniformImprovementOfAdditivity_of_gaussianInputs`; see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Proposition 4.10 | Improvement of additivity | proved, for bounded jointly measurable versions of `J₁` and with constants chosen before the law, with (4.70) (`uniformImprovementOfAdditivity_holds`, `uniformExpectationEstimates_holds`), from Proposition 3.21 and the heat identity (H) (`uniformGaussianInputs_holds`); also: the heat identity (H) of the route and the pathwise heat bound for every law and all homogenization data, `heatPathwiseBound_of_lawHypotheses`, with a kernel of mass `(d + 1)/u` in `exists_heatPathwiseKernel`; (5.58) for every law from Proposition 3.21, the Borel joint measurability of `J1Heat` and the conclusions of Propositions 4.11 and 4.12, `estimate558_of_law`, with a constant that depends on the law; with constants chosen before the law, the Borel measurability being replaced by bounded jointly measurable versions of `J₁`, from Proposition 3.21 with constants chosen before the law and the heat identity, `uniformImprovementOfAdditivity_of_gaussianInputs`, by the printed route (Lemma 4.17, (4.66)-(4.69), Lemma A.3 (i); (4.70) by Remark 4.18 with Lemma 3.23; `uniformImprovementOfAdditivity_of_gaussianInputs_printed`, `uniformExpectationEstimates_printed`, modules `Ch04/Sec03/Proposition410Printed.lean`, `Proposition410Interpolation.lean`, `Proposition410PrintedUniform.lean`, `Remark418Printed.lean`; RW-4.10 reworked, qa-229c); see CORRESPONDENCE.md |
 | Proposition 4.11 | Localization estimates | proved, at the exponents of the bootstrap, with constants chosen before the law, for bounded jointly measurable versions of `J₁` (`uniformLocalizationEstimates_holds`), by the printed route: `Fluc(s, α)` feeds Lemma 4.21 directly and the localized families are built at the same `α`, from Lemmas 4.21-4.22 on the classes `FlucLaw` (`uniformLocalizationEstimates_of_flucApproximation`, `flucApproximationEstimates_holds`; RW-4.11 reworked, qa-334c); the earlier form from the single-slope estimate on the classes of laws with the linear estimate (`uniformLocalizationEstimates_of_linearSlope`) remains; see CORRESPONDENCE.md |
 | Proposition 4.12 | Fluctuation estimates | proved, with the constant of the conclusion chosen before the law (`exists_flucEstimateAt_of_add_local`; see CORRESPONDENCE.md) |
 
@@ -197,7 +197,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Lemma 4.13 |  | proved, from `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`, with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations` with Proposition 3.21 and the expectations (1)); and the printed form (4.34), the supremum `H_r(z)` over `A₁(Φ_{z,r})` of `|∫Φ_{z,r}(a − ā)∇u|`, `commutatorSup`, `lemma_4_13`, module `Ch04/Sec03/Lemma413Sup.lean`; see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 4.13 |  | proved by the printed Steps 1-4 (`lemma_4_13`, from `lemma_4_13_printed`, module `Ch04/Sec03/Lemma413Printed.lean`, steps in `Lemma413Step1.lean`, `Lemma413Step1Matrix.lean`, `Lemma413Step2.lean`, `Lemma413Step3.lean`, `Lemma413Step4.lean`, `Lemma413Step4Energy.lean`, inputs in `Lemma413Inputs.lean`), the printed form (4.34): the supremum `H_r(z)` over `A₁(Φ_{z,r})` of `|∫Φ_{z,r}(a − ā)∇u|` (`commutatorSup`, module `Ch04/Sec03/Lemma413Sup.lean`), `O_s(C r^{-α})` under `Fluc(s, α)` with the constant chosen before the law, for bounded jointly measurable versions of `J₁`; one difference of form in Step 4 (FORM-4.13-S4); RW-4.13 reworked for the lemma; the earlier linear estimate (`exists_uniform_commutator_linear_of_fluctuations`, through `exists_uniform_commutator_of_fluctuations`) remains, with its marker; see CORRESPONDENCE.md |
 | Lemma 4.14 |  | proved (`lemma_4_14`: (4.45), `0 ≤ H_r(x) ≤ C` for every coefficient field and `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `u ∈ A₁` and `ψ ∈ H¹` with compact support; modules `Ch04/Sec03/Lemma414.lean`, `Ch04/Sec03/Lemma414Bound.lean`, `Ch04/Sec03/Lemma414Flux.lean`, `Ch04/Sec03/Lemma414Gradient.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.15 |  | proved (`lemma_4_15`: (4.47) at every centre `z` (the book prints `z = 0`), the left side `smoothingDefect a z R r` as an `AEOsBound` at the exponent `s/2`; module `Ch04/Sec03/Lemma415.lean`, steps in `Ch04/Sec03/Lemma415*.lean`, `Ch04/Sec03/CommutatorJointMeasurable.lean` and `Ch04/Sec01/MinimalScaleMaximizers.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.16 |  | proved (`lemma_4_16`: for the corrector gradient, at every centre `x`, from `lemma_4_15`; `ξ(∞) = 0` from Proposition 3.21 at the centre instead of the ergodic theorem; module `Ch04/Sec03/Lemma416.lean`, steps in `Ch04/Sec03/Lemma416Steps.lean`; see CORRESPONDENCE.md) |
@@ -229,7 +229,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition 4.27 |  | not started (its step (4.165) uses Lemma 4.25 for `α > d/2`, whose proof step (4.140) is wrong, so the book's proof is incomplete; Theorem 4.1 (4.7) with `log^{1/2}` in `d = 2`, Remark 4.28 (4.169) and (6.16) rest on it; (4.148) gives `log` in place of `log^{1/2}`; see CORRESPONDENCE.md) |
+| Proposition 4.27 |  | in progress (`d = 2`, under the gap erratum E-4.27-S6 for Step 6 (its step (4.165) uses Lemma 4.25 for `α > d/2`, whose proof step (4.140) is wrong) and the erratum E-4.156: kernels, cutoffs and the potential `Ψ` in the metric of `ā` (`Ch04/Sec06/Proposition427Kernels.lean`), pointwise heat kernel bounds (`HeatKernelPointwise.lean`), Steps 1-3 with (4.151), (4.152^ā), (4.155^ā), (4.158) and (4.158^ā) (`Proposition427Steps.lean`, `Proposition427Bounds.lean`, `Proposition427Green.lean`), items 6-7 of the replacement (`Proposition427Blocks.lean`, `OsInterpolation.lean`); open: Step 0 of the erratum, Steps 4-7 and the proposition; Theorem 4.1 (4.7) with `log^{1/2}` in `d = 2`, Remark 4.28 (4.169) and (6.16) rest on it; see CORRESPONDENCE.md and DEVIATIONS.md) |
 
 ## Chapter 5: Scaling Limits of First-Order Correctors
 
@@ -537,7 +537,7 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Proposition B.16 |  | not started |
 | Lemma B.17 | Interior H² estimate | in progress (the second derivatives for `-∇·(B∇u) = h` with `B` elliptic and Lipschitz on balls, bounded by `‖∇u‖_{L²(B_R)} + ‖h‖_{L²(B_R)}`: `exists_isW2p_ball_of_hasWeakDivergence`, module `AppB/InteriorH2.lean`; the printed (B.12), with `‖u‖_{H²(B_{1/2})}` bounded by `‖u‖_{L²(B_1)} + ‖f‖_{L²(B_1)}`, needs in addition the Caccioppoli estimate (Lemma C.2)) |
 | Proposition B.18 | Global H² estimate | proved (`proposition_B_18 : proposition_B_18_statement`, module `AppB/KadlecApproximation.lean`, and `proposition_B_18_matrix : proposition_B_18_matrix_statement`, module `Ch06/Sec04/DualRegularityConvex.lean`, from `proposition_B_18_matrix_of_kadlec` and Kadlec's inequality on bounded smooth convex domains, `kadlecInequality_of_isSmoothConvexDomain`; statements `proposition_B_18_statement` (the print, `-Δ`) and `proposition_B_18_matrix_statement` (`-∇·A∇`, one constant for every symmetric `A` with ellipticity `[1, Λ]`, the form (6.77) uses), module `AppB/H2Statements.lean`, with `W^{2,p}` in `AppB/W2p.lean`; `proposition_B_18_of_matrix` reduces the first to the second; proofs by Grisvard 2.4.2.5 (`C^{1,1}`, flattening and tangential difference quotients) and 3.1.2.1 (convex, smooth convex approximation and Kadlec's inequality), `C^{1,1}` first; proved so far: the basic facts on `W^{2,p}` (`AppB/W2pBasic.lean`), uniqueness, the energy bound and localization for the `H¹₀` problem (`AppB/H2Energy.lean`), difference quotients in `H¹` and their converse (`AppB/DifferenceQuotientH1.lean`), the interior `H²` estimate for Lipschitz coefficients (`AppB/InteriorH2.lean`), the `H²` estimate on a half-ball with zero data on the flat part (`AppB/HalfBallH2.lean`, `AppB/HalfBallH2Normal.lean`), the flattening of a `C^{1,1}` chart and the transport of `H¹`, `H¹₀`, the equation and `W^{2,2}` (`AppB/C11Flattening.lean`, `AppB/C11FlatteningH01.lean`, `AppB/C11FlatteningH2.lean`, with weak gradients of Lipschitz functions `AppB/LipschitzProduct.lean`), a finite `C^{1,1}` chart cover with a partition of unity (`AppB/C11ChartCover.lean`), and **the matrix form on bounded `C^{1,1}` domains** (`proposition_B_18_matrix_c11`, module `AppB/PropositionB18C11.lean`, with the local step `AppB/C11LocalH2.lean`); for the convex case, the smooth convex approximation `exists_smoothConvexDomain_approx` (`AppB/SmoothConvexApprox.lean`), Kadlec's identity and its sign on one convex chart (`kadlec_identity_chart_nonneg`, `AppB/KadlecIdentity.lean`) and summed over the charts of a bounded smooth convex domain (`integral_sum_sq_hess_le_of_isSmoothConvexDomain`, `AppB/KadlecIdentitySign.lean`; the bridge to `KadlecIdentitySign` and the approximation step of K3 remain), Kadlec's inequality given the boundary-identity sign and the approximation step as hypotheses (`kadlec_inequality_of_identitySign`, `AppB/KadlecInequality.lean`), and the convex case conditional on Kadlec's inequality on smooth convex domains (`proposition_B_18_convex_of_kadlec`, module `AppB/PropositionB18Convex.lean`, conditional on K2/K3), and for `-∇·A∇` by the change of variables `x ↦ A^{1/2}x` (`proposition_B_18_matrix_of_kadlec`, module `AppB/PropositionB18ConvexMatrix.lean`, conditional on K2/K3, the condition now discharged); see CORRESPONDENCE.md) |
-| Lemma B.19 |  | not started |
+| Lemma B.19 |  | proved as `lemma_B_19` (`LemmaB19Statement`, approved qa-363), module `AppB/LemmaB19Proof.lean`, by the printed route: translation and scaling to `(0,1)^d` (`AppB/LemmaB19Transport.lean`), the even reflection of `f` to `(-1,1)^d` (`AppB/LemmaB19Orthants.lean`), the periodic solution and its H² bound by Fourier coefficients and Parseval (`AppB/LemmaB19Periodic.lean`), the boundary condition by symmetry in the weak form (`AppB/LemmaB19FaceIBP.lean`, `AppB/LemmaB19Coefficients.lean`, `AppB/LemmaB19Neumann.lean`; form (forced), DEVIATIONS.md row F-B.19-P5), and the uniqueness up to constants (`neumann_grad_ae_eq`, `AppB/LemmaB19.lean`); C(d) = 2^{d/2}; see CORRESPONDENCE.md |
 
 ## Appendix C: The Meyers L^{2+δ} Estimate
 
@@ -574,7 +574,7 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`; (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`, `AppE/GreenBoundsOfE1.lean`, library: printed step proved; inputs open) |
+| Proposition E.1 |  | proved (`propositionE1_holds`, `AppE/PropositionE1Holds.lean`, from `propositionE1_of` (`AppE/PropositionE1Of.lean`; printed steps, (E.9) by the printed route with Lemma E.4 on the pole difference quotients as a filled gap, ruling c60fix-F1; route audits ra-c60, ra-c60fix) and `lemma_E_8_holds`; statement `propositionE1_statement`, `AppE/Statements.lean`; (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`; see CORRESPONDENCE.md) |
 | Proposition E.3 |  | proved (`propositionE3_holds`, `AppE/PropositionE3Holds.lean`, filled gap, De Giorgi–Nash–Moser route; statement `propositionE3_statement`, `AppE/Statements.lean`, with errata E3-r, E3-gamma; ball case `propositionE3_balls_statement` by `propositionE3_balls_of_propositionE3`; route audits ra-E3a, ra-E3b) |
 | Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
 | Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |

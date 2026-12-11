@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenFromInputs
 import QuantitativeStochasticHomogenization.Ch04.Sec01.UniformGaussianRate
+import QuantitativeStochasticHomogenization.Ch05.Sec04.UniformGaussianInputsHolds
 
 /-!
 # The frozen statements from the single-slope estimate
@@ -19,6 +20,7 @@ bounded jointly measurable versions of `J₁`:
   (`uniformExpectationEstimates_holds`);
 * Lemma 4.13 with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`).
 
+On this file's route (the printed route is in Lemma421Bridge / FrozenProved),
 Proposition 4.11 at the exponents of the bootstrap needs in addition the single-slope estimate of
 Lemma 4.21 on the classes of laws with the linear estimate (`UniformLinearSlopeEstimates`,
 `uniformLocalizationEstimates_of_linearSlope`), and so do Theorem 4.6 (i) and (iii)
@@ -40,27 +42,13 @@ variable {d : ℕ} {Λ : ℝ}
 theorem uniformGaussianCorrectorRate_holds : UniformGaussianCorrectorRate :=
   uniformGaussianCorrectorRate
 
-/-- **The Gaussian inputs of the bootstrap** hold: Proposition 3.21 and the heat identity (H),
-with constants chosen before the law. -/
-theorem uniformGaussianInputs_holds (hd : 2 ≤ d) (hΛ : 1 < Λ) : UniformGaussianInputs d Λ :=
-  uniformGaussianInputs_of_rate_heat hd hΛ (uniformGaussianCorrectorRate d hd Λ hΛ)
-    (uniformHeatPathwiseKernel d hd Λ hΛ)
-
 /-- **Proposition 4.3 with constants chosen before the law** for the bounded jointly measurable
 versions of `J₁`. -/
 theorem uniformBaseFluctuation_holds (hd : 2 ≤ d) (hΛ : 1 < Λ) : UniformBaseFluctuation d Λ :=
   (uniformGaussianInputs_holds hd hΛ).uniformBaseFluctuation hd hΛ
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
-Proposition 4.10, the printed route (Add(s/2, 2 α) from Lemma 4.17 (4.59), the triangle
-inequality (4.66) and quadratic response (4.67); interpolation with Proposition 4.3 by
-(4.68)-(4.69) and Lemma A.3(i); (4.70) from Lemma 4.17 and Lemma 3.23) is replaced by: no Lemma
-4.17: Lemma 4.13 and the heat identity give a linear estimate, the trial gap at the
-deterministic slope c* and the squeeze 0 ≤ Δ ≤ (trial gap)_+; min(a, b) ≤ √(ab) for Lemma
-A.3(i); (4.70) by Poisson summation; the printed step is correct.
-
-**Proposition 4.10 with constants chosen before the law** for the bounded jointly measurable
-versions of `J₁`. -/
+/-- **Proposition 4.10 with constants chosen before the law** for the bounded jointly measurable
+versions of `J₁`, by the printed route (`uniformImprovementOfAdditivity_of_gaussianInputs`). -/
 theorem uniformImprovementOfAdditivity_holds (hd : 2 ≤ d) (hΛ : 1 < Λ) :
     UniformImprovementOfAdditivity d Λ :=
   uniformImprovementOfAdditivity_of_gaussianInputs hd hΛ (uniformGaussianInputs_holds hd hΛ)
