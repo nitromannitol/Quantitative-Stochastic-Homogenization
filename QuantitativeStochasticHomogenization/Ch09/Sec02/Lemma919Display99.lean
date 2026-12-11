@@ -5,6 +5,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.StochasticSeries
 import QuantitativeStochasticHomogenization.Ch06.Sec01.LatticeCellNorms
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem46Localization
 import QuantitativeStochasticHomogenization.Ch07.Sec01.CoarsenedMaximal
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPotentialTranslation
+import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62PlanarOscillation
 
 /-!
 # Lemma 9.19, Step 1: (9.99), the flux correctors on the balls `E_{t′,r}`, `d > 2`
@@ -694,11 +696,11 @@ theorem setAverage_sub_const' {B : Set (Vec d)} (hB0 : volume B ≠ 0) (hBt : vo
     inv_mul_cancel₀ (ENNReal.toReal_pos hB0 hBt).ne', one_mul]
 
 /-- **The normalized `L²` norm of `f` on one ball `B_{rρ}(c)` by oscillations on a larger ball**:
-for constant matrices `M_k`, a point `z` with `|c − z| ⩽ 1` and `R ⩾ rρ + 1`, `r ⩾ 1`,
+for constant matrices `M_k`, a point `z` with `|c − z| ⩽ δ` and `R ⩾ rρ + δ`, `r ⩾ 1`,
 `‖f‖²_{L̲²(B_{rρ}(c))} ⩽ 4d³(R/ρ)^d Σ_k ‖U_k − M_k‖²_{L̲²(B_R(z))}`, where
 `f = Σ_{k,i,j} |U_{k,ij} − (U_{k,ij})_{B_ρ(c)}|`. -/
-theorem normSq_flux_le_ball {ρ r R : ℝ} (hρ : 0 < ρ) (hr : 1 ≤ r) {c z : Vec d}
-    (hcz : euclideanNorm (c - z) ≤ 1) (hR : r * ρ + 1 ≤ R)
+theorem normSq_flux_le_ball {ρ r R δ : ℝ} (hρ : 0 < ρ) (hr : 1 ≤ r) {c z : Vec d}
+    (hcz : euclideanNorm (c - z) ≤ δ) (hR : r * ρ + δ ≤ R)
     (U : Fin d → Vec d → Mat d) (hU : ∀ k, Measurable (U k))
     (hUi : ∀ k i j, IntegrableOn (fun w => U k w i j) (ball c ρ)) (M : Fin d → Mat d) :
     (volume (ball c (r * ρ)))⁻¹ * ∫⁻ x in ball c (r * ρ), ENNReal.ofReal
@@ -706,6 +708,7 @@ theorem normSq_flux_le_ball {ρ r R : ℝ} (hρ : 0 < ρ) (hr : 1 ≤ r) {c z : 
       ENNReal.ofReal (4 * (d : ℝ) ^ 3 * (R / ρ) ^ d) * ∑ k : Fin d,
         ((volume (ball z R))⁻¹ * ∫⁻ x in ball z R, ENNReal.ofReal (frobeniusSq (U k x - M k))) := by
   have hrρ : 0 < r * ρ := mul_pos (by linarith) hρ
+  have hδ : 0 ≤ δ := (Real.sqrt_nonneg _).trans hcz
   have hR0 : 0 < R := by linarith
   have hBρ0 := volume_ball_ne_zero' c hρ
   have hBρt := volume_ball_ne_top' c ρ
@@ -839,6 +842,52 @@ theorem normSq_flux_le_ball {ρ r R : ℝ} (hρ : 0 < ρ) (hr : 1 ≤ r) {c z : 
           ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat,
           ENNReal.ofReal_ofNat]
         ring
+
+/-- A lattice point within distance `√d` of `c`: the centre of the unit cell of `c`. -/
+theorem euclideanSq_sub_cellIndex_le (c : Vec d) :
+    euclideanSq (c - latticeShift (cellIndex 1 c)) ≤ d := by
+  have hc : c ∈ latticeCell 1 (cellIndex 1 c) := (mem_latticeCell_iff one_pos).2 rfl
+  have hi : ∀ i, (c i - (cellIndex 1 c i : ℝ)) * (c i - (cellIndex 1 c i : ℝ)) ≤ 1 := by
+    intro i
+    have h := hc i
+    simp only [one_mul] at h
+    nlinarith [h.1, h.2]
+  unfold euclideanSq dot
+  calc ∑ i, (c - latticeShift (cellIndex 1 c)) i * (c - latticeShift (cellIndex 1 c)) i
+      ≤ ∑ _i : Fin d, (1 : ℝ) := Finset.sum_le_sum fun i _ => by
+        simp only [Pi.sub_apply, latticeShift]; exact hi i
+    _ = d := by simp
+
+/-- **The flux corrector on a shifted ball**: almost surely, for every lattice point `z`, radius
+`R` and matrix `G`, `∫_{B_R(z)} |S(x) − G − o_z|² dx = ∫_{B_R(0)} |S[a(· + z)](x) − G|² dx`, with the
+offset `o_z` of `FluxCorrector.ae_potential_add_latticeShift` (`S(x + z) = S[a(· + z)](x) + o_z`
+almost everywhere: the gradients are stationary). -/
+theorem ae_lintegral_ball_shift {Λ : ℝ} {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
+    (hd : 1 ≤ d) {e : Vec d} {φ : Corrector P e} (S : FluxCorrector φ) :
+    ∀ᵐ a ∂P, ∀ (z : LatticeIndex d) (R : ℝ) (G : Mat d),
+      ∫⁻ x in ball (latticeShift z) R, ENNReal.ofReal (frobeniusSq (S.potential a x -
+          (G + Matrix.of fun i j => S.latticePotentialOffset z i j a))) =
+        ∫⁻ x in ball 0 R, ENNReal.ofReal
+          (frobeniusSq (S.potential (translate (latticeShift z) a) x - G)) := by
+  filter_upwards [S.ae_potential_add_latticeShift hd hP] with a ha z R G
+  set v := latticeShift z with hv
+  have hmpv := measurePreserving_add_right (volume : Measure (Vec d)) v
+  have hemb : MeasurableEmbedding (fun x : Vec d => x + v) := measurableEmbedding_addRight v
+  have hpre : (fun x : Vec d => x + v) ⁻¹' ball v R = ball 0 R := by
+    ext x
+    simp only [Set.mem_preimage, ball, Set.mem_setOf_eq, add_sub_cancel_right, sub_zero]
+  rw [← hmpv.setLIntegral_comp_preimage_emb hemb, hpre]
+  have hae : ∀ᵐ x ∂(volume : Measure (Vec d)), S.potential a (x + v) -
+      (G + Matrix.of fun i j => S.latticePotentialOffset z i j a) =
+      S.potential (translate v a) x - G := by
+    filter_upwards [ae_all_iff.2 fun i => ae_all_iff.2 fun j => ha z i j] with x hx
+    ext i j
+    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.of_apply]
+    rw [hv, hx i j]
+    ring
+  refine setLIntegral_congr_fun_ae (measurableSet_ball 0 R) ?_
+  filter_upwards [hae] with x hx _
+  rw [hx]
 
 end Lemma919
 
