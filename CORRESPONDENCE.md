@@ -4248,6 +4248,11 @@ Audits: ra141, ra150, ra159 (T8), ra149 (T9), ra153 (T7), ra127/ra145 ((3.14)); 
   - Route audit ra75: PASS for this module. The route of the scaling and change-of-matrix step in
     `CaloricPolynomialEstimate.lean` (`caloricPolyApproximation_small`, `_of_small`) is audited separately
     (coord-check-ra75 P1).
+  - Filled gap (AKM 19729-19735, Exercise 8.10), `CaloricPolynomialEstimate.lean`: the hint is applied to the heat
+    equation on the unit cylinder; (8.33) for `ā` on `Q_r` follows by the parabolic dilation and `x = My`, `MMᵀ = ā`
+    (AKM 19135-19136), which gives `s ≤ r/(2√Λ)` (`caloricPolyApproximation_small`); for `s ∈ (r/(2√Λ), r/2]`,
+    `|w − p| ≤ |w| + |p|` with (8.30) at order zero and the equivalence of norms on the polynomials of parabolic
+    degree at most `k` (`caloricPolyApproximation_of_small`). Route audit ra224: PASS.
 - Lemma 8.9 (`lemma_8_9`) is proved for every `α > 0` (the book has `α ∈ (0, 1]`), `K ≥ 1`,
   `X ≥ 1` and `R ≥ 2X`. The hypothesis holds for `r ∈ [X, R/2]` with `w` a weak solution on
   `Q_r`, and the conclusion (8.29) holds for `r ∈ [X, R]`, with normalized norms and averages
