@@ -923,6 +923,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec04.Proposition618
 import QuantitativeStochasticHomogenization.Ch06.Sec04.Proposition619
 import QuantitativeStochasticHomogenization.Ch06.Sec04.Theorem617
 import QuantitativeStochasticHomogenization.Ch06.Sec04.DualRegularityC11
+import QuantitativeStochasticHomogenization.Ch06.Sec04.DualRegularityConvex
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Estimate652
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Theorem611
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Theorem611Final
