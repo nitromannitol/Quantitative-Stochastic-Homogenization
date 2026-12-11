@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Mixed
+import QuantitativeStochasticHomogenization.Ch08.Sec05.SolutionSlice
 
 /-!
 # Section 8.5: the assembly of Theorem 8.15
@@ -11,10 +11,10 @@ Chapter 8, Section 8.5, Theorem 8.15 (AKM.txt 20010-20046), proof 20097-20181.
   `green_slice_large`) and `SolutionSliceBound` (step 2 of the proof of (8.53));
 * `theorem_8_15_of_parts`: (8.51)-(8.53) with one constant.
 
-Both carry the hypothesis `GreenDerivMeasurable` (ROUTE QUESTION of the report): the exchange of
-integrals of AKM 20158-20168 and the `MemLp` part of (8.53) need the joint measurability of
-`∇ₓP` and of `∇ₓ∇_yP`, which `IsParabolicGreenRegular` does not state. With it added there,
-`theorem_8_15_of_parts` is `theorem_8_15_statement`.
+The exchange of integrals of AKM 20158-20168 and the `MemLp` part of (8.53) need the joint
+measurability of `∇ₓP` and of `∇ₓ∇_yP`. As ruled (lc-coord, 10 Dec), `theorem_8_15_statement`
+takes it as two hypotheses right after `IsParabolicGreenRegular`; `theorem_8_15_of_parts` has
+them in that place, and `GreenDerivMeasurable` is their conjunction.
 -/
 
 open MeasureTheory Set Filter
@@ -28,7 +28,7 @@ open Theorem815Mixed Theorem815Random in
 /-- **(8.53)** (AKM 20034-20046, proof 20134-20181), with the constant chosen before the data as
 in `theorem_8_15_statement`, from (8.51) (`Theorem815FirstSecond`), the large-radius bound
 (`GreenSliceLargeBound`) and the slice bound for a general solution (`SolutionSliceBound`), under
-the joint measurability `GreenDerivMeasurable` (ROUTE QUESTION). The exponent of (8.51) is
+the joint measurability `GreenDerivMeasurable` (ruled, 10 Dec). The exponent of (8.51) is
 `β = (α + α₁)/2` and the cylinder is `B_{2√t}(y) × (t/2, (1+ε)t)` with `ε = min(1, (β-α)/(3α))`. -/
 theorem theorem_8_15_mixed_of_parts (h815 : Theorem815FirstSecond)
     (hlarge : GreenSliceLargeBound) (hsol : SolutionSliceBound) (d : ℕ) (Λ α α₁ K CL : ℝ)
@@ -79,17 +79,18 @@ theorem Theorem815Mixed.ofReal_mono_const {c c' A B : ℝ} (hA : 0 ≤ A) (hB : 
 
 open Theorem815Mixed Theorem815Random in
 /-- **Theorem 8.15, (8.51)-(8.53)**, the three conjuncts of `theorem_8_15_statement` with one
-constant (the maximum of the constants of (8.51)-(8.52) and of (8.53)), under the joint
-measurability `GreenDerivMeasurable` (ROUTE QUESTION). With that measurability added to
-`IsParabolicGreenRegular`, this is `theorem_8_15_statement`. -/
+constant (the maximum of the constants of (8.51)-(8.52) and of (8.53)). The two measurability
+hypotheses after `IsParabolicGreenRegular` are the two lines of the ruled statement (lc-coord,
+10 Dec); together they are `GreenDerivMeasurable DxP DDP`. -/
 theorem theorem_8_15_of_parts (h815 : Theorem815FirstSecond) (hlarge : GreenSliceLargeBound)
     (hsol : SolutionSliceBound) (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
       (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d) (X : Vec d → ℝ),
       IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+      (∀ i : Fin d, Measurable (fun p : Vec d × (Vec d × ℝ) => DxP p.2.2 p.1 p.2.1 i)) →
+      (∀ (t : ℝ) (i j : Fin d), Measurable (fun q : Vec d × Vec d => DDP t q.1 q.2 i j)) →
       NashAronsonUpperBound P α₁ K → (∀ x, 1 ≤ X x) → ParabolicLipschitzEstimateAbove a X CL →
-      GreenDerivMeasurable DxP DDP →
       (∀ (x y : Vec d) (t : ℝ), 0 < t → X x ≤ Real.sqrt t →
         ∀ r : ℝ, X x ≤ r → r ≤ Real.sqrt t →
           MemLp (fun x' => DxP t x' y) 2 (volume.restrict (ball x r)) ∧
@@ -114,7 +115,8 @@ theorem theorem_8_15_of_parts (h815 : Theorem815FirstSecond) (hlarge : GreenSlic
   obtain ⟨C₃, -, h3⟩ :=
     theorem_8_15_mixed_of_parts h815 hlarge hsol d Λ α α₁ K CL hd hΛ hα hαα hK hCL
   refine ⟨max C C₃, lt_max_of_lt_left hC, ?_⟩
-  intro a P DxP DyP DDP X hG hR hNA hX1 hL hmeas
+  intro a P DxP DyP DDP X hG hR hm1 hm2 hNA hX1 hL
+  have hmeas : GreenDerivMeasurable DxP DDP := ⟨hm1, hm2⟩
   obtain ⟨h1, h2⟩ := h12 a P DxP DyP DDP X hG hR hNA hX1 hL
   refine ⟨fun x y t ht hx r hr1 hr2 => ?_, fun x y t ht hy r hr1 hr2 => ?_,
     fun x y t ht hxy r r' a1 a2 a3 a4 => ?_⟩
@@ -127,5 +129,42 @@ theorem theorem_8_15_of_parts (h815 : Theorem815FirstSecond) (hlarge : GreenSlic
   · obtain ⟨hm, hb⟩ := h3 a P DxP DyP DDP X hG hR hNA hX1 hL hmeas x y t ht hxy r r' a1 a2 a3 a4
     exact ⟨hm, hb.trans (ofReal_mono_const (Real.rpow_nonneg ht.le _) (Real.exp_pos _).le
       (le_max_right _ _))⟩
+
+open Theorem815Mixed Theorem815Random in
+/-- **Theorem 8.15, (8.51)-(8.53)**, the conclusion of `theorem_8_15_statement` in the ruled form
+(lc-coord, 10 Dec), from (8.51)-(8.52) (`Theorem815FirstSecond`, p30m5's
+`theorem_8_15_first_second`) and the large-radius bound (`GreenSliceLargeBound`, p30m5's
+`green_slice_large`) only: step 2 of the proof of (8.53) is `SolutionSlice.solutionSliceBound`. -/
+theorem theorem_8_15_of_first_second (h815 : Theorem815FirstSecond)
+    (hlarge : GreenSliceLargeBound) (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+    (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+      (∀ i : Fin d, Measurable (fun p : Vec d × (Vec d × ℝ) => DxP p.2.2 p.1 p.2.1 i)) →
+      (∀ (t : ℝ) (i j : Fin d), Measurable (fun q : Vec d × Vec d => DDP t q.1 q.2 i j)) →
+      NashAronsonUpperBound P α₁ K → (∀ x, 1 ≤ X x) → ParabolicLipschitzEstimateAbove a X CL →
+      (∀ (x y : Vec d) (t : ℝ), 0 < t → X x ≤ Real.sqrt t →
+        ∀ r : ℝ, X x ≤ r → r ≤ Real.sqrt t →
+          MemLp (fun x' => DxP t x' y) 2 (volume.restrict (ball x r)) ∧
+          setMeanLpNorm volume (ball x r) 2 (fun x' => euclideanNorm (DxP t x' y)) ≤
+            ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+              Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) ∧
+      (∀ (x y : Vec d) (t : ℝ), 0 < t → X y ≤ Real.sqrt t →
+        ∀ r : ℝ, X y ≤ r → r ≤ Real.sqrt t →
+          MemLp (fun y' => DyP t x y') 2 (volume.restrict (ball y r)) ∧
+          setMeanLpNorm volume (ball y r) 2 (fun y' => euclideanNorm (DyP t x y')) ≤
+            ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+              Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) ∧
+      ∀ (x y : Vec d) (t : ℝ), 0 < t → max (X x) (X y) ≤ Real.sqrt t →
+        ∀ r r' : ℝ, X x ≤ r → r ≤ Real.sqrt t → X y ≤ r' → r' ≤ Real.sqrt t →
+          MemLp (fun q : Vec d × Vec d => fun i j => DDP t q.1 q.2 i j) 2
+            (volume.restrict (ball x r ×ˢ ball y r')) ∧
+          setMeanLpNorm volume (ball x r ×ˢ ball y r') 2
+              (fun q => matFrobeniusNorm (DDP t q.1 q.2)) ≤
+            ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1) *
+              Real.exp (-(α * euclideanSq (x - y)) / (4 * t))) :=
+  theorem_8_15_of_parts h815 hlarge SolutionSlice.solutionSliceBound d Λ α α₁ K CL hd hΛ hα hαα
+    hK hCL
 
 end QSH

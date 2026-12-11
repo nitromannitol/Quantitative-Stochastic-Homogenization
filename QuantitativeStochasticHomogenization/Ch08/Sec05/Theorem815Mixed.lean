@@ -18,17 +18,19 @@ The printed route, at the exact time `t` (statement `theorem_8_15_statement`, th
    each time `τ` of `Q` (`bracket_le`);
 4. (20181) sum over `i` (`fiber_bound`: the Frobenius norm is the sum of the rows).
 
-Filled gap (AKM 20150-20179): (8.51) at time `τ` needs `r ≤ √τ`, and the times of `Q` go below
-`t`. For `√τ < r ≤ √t` the ball `B_r(x)` is covered by `(16(d+1))^d` balls of radius `√t/8`
-(`ball_subset_iUnion_cover`), on each of which the deterministic large-radius bound
-(`GreenSliceLargeBound`, erratum 8.5-c (ii)) holds at time `τ`; the shifts of centre, of `y'` and of
-time are absorbed by an exponent `β ∈ (α, α₁)` (`gauss_shift`, `green_factor_le`).
+ROUTE DEVIATION (erratum 8.5-c (ii)) (AKM 20136-20150 vs 20034-20046): the printed display covers
+only `r ≤ ½√(t−s)`, while (8.53) claims `r ∈ [X(x), √t]`; (8.51) at time `τ` needs `r ≤ √τ`, and
+the times of `Q` go below `t`. For `√τ < r ≤ √t` the ball `B_r(x)` is covered by `(16(d+1))^d`
+balls of radius `√t/8` (`ball_subset_iUnion_cover`), on each of which the deterministic
+large-radius bound (`GreenSliceLargeBound`, erratum 8.5-c (ii)) holds at time `τ`; the shifts of
+centre, of `y'` and of time are absorbed by an exponent `β ∈ (α, α₁)` (`gauss_shift`,
+`green_factor_le`).
 
 The exchange of integrals needs `∇ₓP` jointly measurable in `(x', y', τ)` and `DDP t` jointly
-measurable in `(x', y')`; `IsParabolicGreenRegular` does not state it (`GreenDerivMeasurable`,
-ROUTE QUESTION in the report). The result here is `mixed_bound`, at one coefficient field; the
-statements with the constant chosen first (`theorem_8_15_mixed_of_parts`, `theorem_8_15_of_parts`)
-are in `Theorem815.lean`.
+measurable in `(x', y')` (`GreenDerivMeasurable`, the two measurability hypotheses of
+`theorem_8_15_statement`, ruled 10 Dec). The result here is `mixed_bound`, at one coefficient
+field; the statements with the constant chosen first (`theorem_8_15_mixed_of_parts`,
+`theorem_8_15_of_parts`) are in `Theorem815.lean`.
 -/
 
 open MeasureTheory Set Filter
@@ -472,10 +474,14 @@ theorem one_le_coverCount (d : ℕ) : 1 ≤ coverCount d := by
 
 /-! ## Step 3: (8.51) at the times of the cylinder -/
 
-/-- **Step 3 of the proof of (8.53)** (AKM 20168-20179): for `(y', τ)` in the cylinder,
+/-- ROUTE DEVIATION (erratum 8.5-c (ii)): the printed step covers only `r ≤ ½√(t−s)`
+(AKM 20136-20150), while (8.53) claims `r ∈ [X(x), √t]` (AKM 20034-20046); here, for `√τ < r`,
+the cover and the large-radius bound of 8.5-c (ii) replace (8.51).
+
+**Step 3 of the proof of (8.53)** (AKM 20168-20179): for `(y', τ)` in the cylinder,
 `|B_r(x)|⁻¹ ∫_{B_r(x)} |∇ₓP(τ, ·, y')|² ≤ (16(d+1))^d (C' t^{-d/2-1/2} exp(-α|x-y|²/(4t)))²`. If
-`r ≤ √τ` this is (8.51) at time `τ`. Filled gap: if `√τ < r` (then `τ < t`), `B_r(x)` is covered
-by `(16(d+1))^d` balls of radius `√t/8 ∈ [√τ/8, √τ]`, on which the large-radius bound holds. -/
+`r ≤ √τ` this is (8.51) at time `τ`. If `√τ < r` (then `τ < t`), `B_r(x)` is covered by
+`(16(d+1))^d` balls of radius `√t/8 ∈ [√τ/8, √τ]`, on which the large-radius bound holds. -/
 theorem bracket_le {DxP : ℝ → Vec d → Vec d → Vec d} {X : Vec d → ℝ}
     {α β ε C C₁ t τ r : ℝ} {x y y' : Vec d} (hα : 0 ≤ α) (hε : 0 < ε)
     (hαβ : α * (1 + ε) ^ 2 ≤ β) (hC : 0 ≤ C)
