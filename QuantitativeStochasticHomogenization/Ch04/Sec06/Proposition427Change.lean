@@ -151,7 +151,8 @@ def p427CovTimes (lam : Fin d → ℝ) (r u : ℝ) : Fin d → ℝ :=
   fun k => p427CovAlpha r k + p427CovBeta lam r k * u
 
 /-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
-W in place of V₁. The times of the covariance path: `t_k(u) = (1 + (λ_k − 1)u) r²`, i.e. `2r²Σ(u)` in the frame. -/
+W in place of V₁. The times of the covariance path: `t_k(u) = (1 + (λ_k − 1)u) r²`,
+i.e. `2r²Σ(u)` in the frame. -/
 theorem p427CovTimes_eq (lam : Fin d → ℝ) (r u : ℝ) :
     p427CovTimes lam r u = fun k => (1 + (lam k - 1) * u) * r ^ 2 := by
   funext k
