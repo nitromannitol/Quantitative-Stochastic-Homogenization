@@ -1183,6 +1183,13 @@ Proofs so far:
   (`proposition_B_14_H2_c11`) and the embedding `H¹ ⊆ W^{3/4, p₁}` applied to `Ψ` and to each `∂_kΨ`. The two results are
   `proposition_6_19_statement` and `theorem_6_17_statement` with `IsCkAlphaDomain 1 1 U` in place of `IsConvexOrC11Domain U`;
   the convex case needs Propositions B.18 and B.14 on convex domains.
+- **Proposition 6.19 and Theorem 6.17 as stated** (`proposition_B_18_matrix`, `dualRegularity_convexOrC11`,
+  `dual_regularity_convexOrC11`, `proposition_6_19`, `theorem_6_17`, `Ch06/Sec04/DualRegularityConvex.lean`): the same proof of
+  (6.78) (AKM 16969–16983) on bounded convex or `C^{1,1}` domains, with the full statements `proposition_B_18_matrix`
+  (`proposition_B_18_matrix_of_kadlec` and `kadlecInequality_of_isSmoothConvexDomain`) and `proposition_B_14_H2`, gives
+  `dual_regularity_convexOrC11_statement`; with `proposition_6_19_of_dual_regularity_convexOrC11` and
+  `theorem_6_17_of_dual_regularity_convexOrC11` it gives `proposition_6_19_statement` and `theorem_6_17_statement`. Composition
+  only, as printed. The random forms (`proposition_6_19_random_statement`, `theorem_6_17_random_statement`) are not proved.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
@@ -5411,7 +5418,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   `exists_generalTwoScaleDeviation_le`), and the squared estimate of Theorem 1.17 is made linear in `E'(ε)^{1/2}` with
   it (`dirichlet_bound_general_real`, `exists_dirichlet_bound_general`). The field is relaxed to `Λ' = max(Λ, C₁₇)` (`relaxEllipticity`) so
   that `|āξ| ≤ Λ'|ξ|`. As recorded above, `β` is chosen after `U`: it comes from the Meyers exponent of `U`.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  Route: as printed since rw07 (91d298f8) and rw07c (6af83402), route audit ra30; rework pending (lc-coord 2026-12-08T20:37Z)
+  only for the step inherited from Theorem 1.17 (R3 of ra14), see DEVIATIONS.md.
 
 ## Section 10.2: Lemma 10.8, the periodic route (`Ch10/Sec02/Periodic*.lean`)
 
@@ -5577,6 +5585,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
     change of variables `x ↦ A^{1/2}x` of plan row K5 (`plans/qsh-appB-18-14-plan.md` 129-130): the Laplacian case (K4)
     on the convex `A^{-1/2}U`, then back on `U`; the Jacobians cancel and the entries of `A^{-1/2}` are at most `1`.
     With `proposition_B_18_matrix_c11` this gives `proposition_B_18_matrix_statement` under the same hypothesis.
+    The hypothesis is discharged by `kadlecInequality_of_isSmoothConvexDomain`: `proposition_B_18_matrix`
+    (`Ch06/Sec04/DualRegularityConvex.lean`).
     Constant `C₁ + d⁴`, with `C₁(U, d)` from the energy bound. Form: an entrywise bound `d²` in place of the operator
     norm. Route audit ra107: PASS.
   - X4 (`AppB/SteinExtensionConvex.lean` through `AppB/SteinExtensionConvexH2.lean`). Filled gap (AKM 28493-28505 cite
