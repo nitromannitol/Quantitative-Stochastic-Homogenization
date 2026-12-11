@@ -222,8 +222,8 @@ theorem lemma331_at_scale {Λ : ℝ} (hΛ : 1 < Λ) {P : Measure (CoefficientFie
 
 /-- **Lemma 3.31 at `U = H_e`, for `εR ≤ T(e)`** (`lemma_3_31_half_space_statement` with the
 extra hypothesis `εR ≤ T`; `α(d, Λ)` before `s`, `C(s, d, Λ)` before `e`, `T` after `e`).
-Filled gap: the route of `lemma_3_31_of_class` at `U = H_e`, with the half-space Meyers estimate
-`halfSpaceMeyers` (constants uniform in `e`). -/
+Printed route (as `lemma_3_31_of_class`), with the filled gap `halfSpaceMeyers` (the half-space
+Meyers estimate, constants uniform in `e`). -/
 theorem lemma331HalfSpaceSmall (d : ℕ) (Λ : ℝ) (hd : 2 ≤ d) (hΛ : 1 < Λ) :
     ∃ α : ℝ, 0 < α ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
     ∀ e : Vec d, euclideanNorm e = 1 → ∃ T : ℝ, 0 < T ∧
