@@ -6325,6 +6325,13 @@ side is $O(L^{-2})$.
   7855-7856, needs `‖q‖_{L̲²(E_r)} ⩽ C ‖u‖_{L̲²(E_r)} + C r^{k+γ} [∇^k g]_{C^{0,γ}}`, which is not printed; filled by a
   Green-identity duality bound); the display of Lemma 3.37 has print slips (`B_t` for `E_t`, the power of `2`, `α = 0`);
   Exercise 3.39 uses mixed-degree forms of Lemmas 3.35 and 3.37 (filled gap).
+- **Half-space facts** (`Ch03/Sec05/Lemma335HalfSpace.lean`, plan row H1): `H_e` open and convex, its frontier the
+  hyperplane `{x · e = 0}`; the divergence theorem on `H_e` (`integral_halfSpace_div`), filled gap (AKM 7856-7880 use
+  integration by parts on `E_r` without comment): `kadlec_flat_divergence` with `γ = 0` after the orthonormal chart
+  `halfSpaceChart`; a `C¹` function vanishing on `∂H_e` has zero trace there
+  (`vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`); the bridge `g ∘ π_e` (plan gap G2:
+  `vanishesOnFrontierWithin_sub_comp_halfSpaceProj`, `gradient_comp_halfSpaceProj`); `[∇^k (g − P)]_{C^{0,γ}} =
+  [∇^k g]_{C^{0,γ}}` for `deg P ≤ k` (`iteratedHolderSeminorm_sub_poly`).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
