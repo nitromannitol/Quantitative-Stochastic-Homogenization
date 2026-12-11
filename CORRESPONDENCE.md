@@ -4567,10 +4567,18 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   - **Final names.** `theorem_8_15 : theorem_8_15_statement` (`Ch08/Sec05/Theorem815Proved.lean`), with
     `Theorem815FirstSecond` discharged by `theorem_8_15_first_second` (`theorem815FirstSecond_holds`) and
     `GreenSliceLargeBound` by `green_slice_large` with `lemma_8_1_at`, `lemma_8_2_at` and `ε = min(1, (α₁ − α)/(3α))`
-    (`greenSliceLargeBound_holds`). (8.54): `theorem_8_15_random_of_scale` (`Ch08/Sec05/Theorem815Random.lean`), the
-    two events of Remark 8.18 bounded separately and the `O_σ` bounds added (`osBound_add_le_sum`); its hypothesis
-    `Theorem87Scale` is open (`theorem_8_7_statement` is for `Λ > 1` and gives a scale at the origin; the lattice
-    supremum of Remark 8.14, `remark_8_14`, is an `AEOsBound` with a junk value off a null set).
+    (`greenSliceLargeBound_holds`). (8.54): `theorem_8_15_random : theorem_8_15_random_statement` (same module), i.e.
+    `theorem_8_15_random_of_scale` (`Ch08/Sec05/Theorem815Random.lean`: the two events of Remark 8.18 bounded
+    separately and the `O_σ` bounds added, `osBound_add_le_sum`) with the scale `theorem87Scale_holds`
+    (`Ch08/Sec05/Theorem815RandomScale.lean`).
+  - **The scale of (8.54)** (Remark 8.14 with Theorem 8.7, AKM 19935-20010 and 19483-19499). For `1 < Λ`
+    (`theorem87Scale_of_one_lt`): Theorem 8.7 (`theorem_8_7`) at every centre above the lattice supremum
+    (`exists_lattice_parabolicLipschitzEstimateAbove`), Remark 8.14 (`remark_8_14`) for its finiteness, and the power
+    rule for `X^{d/2}`, index `σd/2` (`osBound_theorem820Scale`). Filled gap: the hypothesis asks for a real scale `≥ 1`
+    everywhere, jointly measurable, with `OsBound`; `X = max 1 (latticeSupScale Y)` equals the scale of Remark 8.14
+    almost surely. Filled gap, `Λ = 1` (`theorem_8_7_statement` is stated for `1 < Λ`): a field with `Λ = 1` is a field
+    with `Λ = 2` (`coefficientFieldWiden`, the same matrix field); the law is carried over (`lawHypotheses_map_widen`)
+    and the scale for `Λ = 2` is pulled back. Neither changes the printed route.
 
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
