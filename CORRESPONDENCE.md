@@ -3208,6 +3208,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Lemma A.9 (`exists_centeredOsBound_sub_integral`) on each cell and Lemma A.12 over the boxes with the a.s. limit
   (`osBound_abs_of_tendsto_lattice_sum`). Difference of form as in Lemma 9.7: cells of side `L ⩾ 4(R + 1)` in place of
   `r` and `2^k r`.
+- Lemma 9.10, Step 2, the sizes of the cube sums (`Ch09/Sec01/Lemma910Step2Sizes.lean`,
+  `Ch09/Sec01/Lemma910Step2Family.lean`); status: proved, Filled gap (L910 S2d) for the centring.
+  `sum_sq_setIntegral_latticeCell_le`: `∑_j (∫_{cell j} f)² ⩽ L^d ∫ f²` (the step "`= O_σ(… r^{d/2} ‖Φ‖_{L²})`",
+  AKM 22795-22800); `integral_sq_exp_neg_euclideanSq_sub` (Gaussian `L²` norms); `exists_rpow_mul_exp_neg_le`
+  (`exp(−C⁻¹t^ε)` against powers of `t`); `exists_osBound_family_l910`: one family of cube integrals with
+  `|∫_{cell j} H| ⩽ Z_j + ∫_{cell j} F`, `Z_j ⩽ O_σ(θ_j)` (the `O_σ` bound of Step 1 for `f(r, ·)`; none for `g_k`)
+  and `F` the bound of Lemma 9.4: `|∫H − E∫H| ⩽ O_σ(C((∑θ_j²)^{1/2} + L^{d/2}‖F‖_{L²}))`.
 
 ## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
 
