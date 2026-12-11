@@ -431,6 +431,255 @@ theorem greenTailLpNorm_flux_le {κ ρ : ℝ} (hκ : 0 < κ) (hρ : 1 ≤ ρ) (c
         rw [ENNReal.ofReal_rpow_of_nonneg (mul_nonneg hK10 hI0) (by norm_num),
           ← Real.sqrt_eq_rpow, hconst]
 
+/-! ## Stochastic part, `d > 2`: Proposition 6.2, stationarity and Lemma A.4 -/
+
+/-- **The Gaussian energy of a stationary flux corrector** (Proposition 6.2 and Lemma A.4): if the
+potential of `T` is stationary, square integrable on `□₀` almost surely, and
+`‖T‖_{L²(□₀)} ⩽ O_s(C)`, `s ⩾ 2`, then for every `y` and `r ⩾ 1`,
+`∫ Φ(r², x − y)|T(x)|² dx ⩽ O_{s/2}(C_d C²)`: by stationarity the norm over the cell `z + □₀` is the
+norm over `□₀` of the translated field, which has the same law, and the cells are summed with the
+Gaussian weights (`osBound_tsum_of_summable_scale`, Lemma A.4 for a series). -/
+theorem aeOsBound_gaussEnergy_stationary {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    (hP : LawHypotheses P) {e : Vec d} {φ : Corrector P e} (T : FluxCorrector φ) {s C : ℝ}
+    (hs : 2 ≤ s) (hC : 0 < C)
+    (hst : ∀ᵐ a ∂P, ∀ (z : LatticeIndex d) (x : Vec d),
+      T.potential a (x + latticeShift z) = T.potential (translate (latticeShift z) a) x)
+    (hint : ∀ᵐ a ∂P, IntegrableOn (fun x => frobeniusSq (T.potential a x)) (unitCell d) volume)
+    (hW : OsBound P (fun a => Real.sqrt (∫ x in unitCell d, frobeniusSq (T.potential a x))) s C)
+    (y : Vec d) {r : ℝ} (hr : 1 ≤ r) :
+    (∀ᵐ a ∂P, Integrable (fun x => heatKernel y r x * frobeniusSq (T.potential a x))) ∧
+      OsBound P (fun a => ∫ x, heatKernel y r x * frobeniusSq (T.potential a x)) (s / 2)
+        (gaussianLatticeCellSumBound d * C ^ 2) := by
+  have : IsProbabilityMeasure P := hP.1
+  set W : CoefficientField d Λ → ℝ :=
+    fun a => Real.sqrt (∫ x in unitCell d, frobeniusSq (T.potential a x)) with hWdef
+  have hmp : ∀ z : LatticeIndex d, MeasurePreserving (translate (latticeShift z)) P P :=
+    fun z => ⟨measurable_translateCoefficient _, hP.2.1 z⟩
+  have hWz : ∀ z : LatticeIndex d, OsBound P (fun a => W (translate (latticeShift z) a)) s C :=
+    fun z => hW.comp_measurePreserving (hmp z)
+  have hW0 : ∀ a, 0 ≤ W a := fun a => Real.sqrt_nonneg _
+  have hr0 : 0 < r := zero_lt_one.trans_le hr
+  have hwpos (z : LatticeIndex d) : 0 < gaussianLatticeCellWeight y r z := by
+    unfold gaussianLatticeCellWeight
+    exact mul_pos (gaussianLatticeCellFactor_pos d)
+      (heatKernel_pos y (show 0 < 2 * r by positivity) (latticeShift z))
+  have hscales : Summable (fun z => gaussianLatticeCellWeight y r z * C ^ 2) :=
+    (summable_gaussianLatticeCellWeight y hr0).mul_right (C ^ 2)
+  have hscalespos : 0 < ∑' z, gaussianLatticeCellWeight y r z * C ^ 2 :=
+    hscales.tsum_pos (fun z => (mul_pos (hwpos z) (sq_pos_of_pos hC)).le) 0
+      (mul_pos (hwpos 0) (sq_pos_of_pos hC))
+  have hseries := osBound_tsum_of_summable_scale (P := P)
+    (X := fun z a => gaussianLatticeCellWeight y r z * W (translate (latticeShift z) a) ^ 2)
+    (θ := fun z => gaussianLatticeCellWeight y r z * C ^ 2)
+    (s := s / 2) (by linarith)
+    (fun z a => mul_nonneg (hwpos z).le (sq_nonneg _)) hscales hscalespos
+    (fun z => by
+      have h := ((hWz z).rpow (fun a => hW0 _) (by norm_num : (0 : ℝ) < 2)).const_mul (hwpos z)
+      convert h using 1 <;> norm_num [Real.rpow_two])
+  -- the cells
+  have hintz : ∀ᵐ a ∂P, ∀ z : LatticeIndex d, IntegrableOn
+      (fun x => frobeniusSq (T.potential (translate (latticeShift z) a) x)) (unitCell d) volume :=
+    ae_all_iff.2 fun z => ae_of_ae_map (measurable_translateCoefficient _).aemeasurable
+      (by rw [hP.2.1 z]; exact hint)
+  have hgm : ∀ a, Measurable (fun x => frobeniusSq (T.potential a x)) := fun a =>
+    measurable_frobeniusSq_comp (T.measurable_potential.comp (measurable_const.prodMk measurable_id))
+  have hpoint : ∀ᵐ a ∂P,
+      Integrable (fun x => heatKernel y r x * frobeniusSq (T.potential a x)) ∧
+      (∫ x, heatKernel y r x * frobeniusSq (T.potential a x)) ≤
+        ∑' z, gaussianLatticeCellWeight y r z * W (translate (latticeShift z) a) ^ 2 := by
+    filter_upwards [hseries.1, hst, hintz] with a ha hsta hia
+    have hfi (z : LatticeIndex d) :
+        IntegrableOn (fun x => frobeniusSq (T.potential a x)) (latticeCell 1 z) ∧
+          (∫ x in latticeCell 1 z, frobeniusSq (T.potential a x)) ≤
+            W (translate (latticeShift z) a) ^ 2 := by
+      set v := latticeShift z with hv
+      have hmpv := measurePreserving_add_right (volume : Measure (Vec d)) v
+      have hemb : MeasurableEmbedding (fun x : Vec d => x + v) := measurableEmbedding_addRight v
+      have hpre : (fun x : Vec d => x + v) ⁻¹' latticeCell 1 z = unitCell d := by
+        ext x
+        rw [mem_preimage, latticeCell_one_eq_translate_unitCell, mem_setOf_eq, ← hv,
+          add_sub_cancel_right]
+      have hcomp : (fun x => frobeniusSq (T.potential a x)) ∘ (fun x : Vec d => x + v) =
+          fun x => frobeniusSq (T.potential (translate (latticeShift z) a) x) := by
+        funext x
+        simp only [Function.comp_apply, hv, hsta z x]
+      have hI1 : IntegrableOn (fun x => frobeniusSq (T.potential a x)) (latticeCell 1 z) := by
+        rw [← hmpv.integrableOn_comp_preimage hemb, hpre, hcomp]
+        exact hia z
+      refine ⟨hI1, le_of_eq ?_⟩
+      have h := hmpv.setIntegral_preimage_emb hemb (fun x => frobeniusSq (T.potential a x))
+        (latticeCell 1 z)
+      rw [hpre] at h
+      rw [← h, hWdef]
+      simp only [hv, hsta z]
+      rw [Real.sq_sqrt (setIntegral_nonneg_of_ae_restrict
+        (ae_of_all _ fun x => ?_))]
+      simp only [frobeniusSq]
+      exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => mul_self_nonneg _
+    exact integrable_heatKernel_mul_and_integral_le_tsum y hr (hgm a)
+      (fun x => by
+        simp only [frobeniusSq]
+        exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => mul_self_nonneg _)
+      (fun z => W (translate (latticeShift z) a) ^ 2)
+      (fun z => sq_nonneg _) (fun z => (hfi z).1) (fun z => (hfi z).2) ha
+  have hmeas : Measurable (fun a => ∫ x, heatKernel y r x * frobeniusSq (T.potential a x)) := by
+    have hg : Measurable (fun p : CoefficientField d Λ × Vec d =>
+        frobeniusSq (T.potential p.1 p.2)) := measurable_frobeniusSq_comp T.measurable_potential
+    have hm := ((measurable_heatKernel_fixed y r).comp measurable_snd).mul hg
+    exact (hm.stronglyMeasurable.integral_prod_right'
+      (ν := (volume : Measure (Vec d)))).measurable
+  refine ⟨hpoint.mono fun a ha => ha.1, ?_⟩
+  apply (hseries.2.of_le_ae hmeas (hpoint.mono fun a ha => ha.2)).mono_scale
+  calc
+    (∑' z, gaussianLatticeCellWeight y r z * C ^ 2) =
+        (∑' z, gaussianLatticeCellWeight y r z) * C ^ 2 := by rw [tsum_mul_right]
+    _ ≤ gaussianLatticeCellSumBound d * C ^ 2 :=
+      mul_le_mul_of_nonneg_right (tsum_gaussianLatticeCellWeight_le y hr) (sq_nonneg C)
+
+theorem one_le_tailScale {κ : ℝ} (hκ : 0 < κ) : 1 ≤ tailScale κ := by
+  unfold tailScale
+  have : 0 < (κ / 8)⁻¹ := by positivity
+  linarith
+
+/-- **(9.99) for `d > 2`** (AKM.txt 23967-23996), `Λ > 1`: "Proposition 6.2 for the flux correctors
+and Lemma A.4 yield" the bound `O_{2+δ}(C)` of the `Γ₂`-weighted tail of
+`f = Σ_{k,i,j} |S_{e_k,ij} − (S_{e_k,ij})_{B_ρ(c)}|` on the balls `B_{rρ}(c)`, here at every exponent
+`σ ⩽ 2 < 2 + δ`, on every ball with `ρ ⩾ 1`. The flux correctors `S_{e_k}` are the stationary
+ones of Proposition 6.2 (`proposition_6_2_stationary`), with the same gradients as any flux
+correctors of `φ_{e_k}`. -/
+theorem display_9_99_three (hd : 3 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ)
+    (hσ2 : σ ≤ 2) :
+    ∃ C99 : ℝ → ℝ, ∀ (P : Measure (CoefficientField d Λ)), LawHypotheses P →
+      ∀ φ : (k : Fin d) → Corrector P (unitVector k),
+      ∃ T : (k : Fin d) → FluxCorrector (φ k),
+        ∀ κ : ℝ, 0 < κ → ∀ (ρ : ℝ) (c : Vec d), 1 ≤ ρ →
+          ∃ Yf : CoefficientField d Λ → ℝ,
+            (∀ᵐ a ∂P, greenTailLpNorm 2 κ ρ c
+                (fun z => ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
+                  |(T k).potential a z i j -
+                    fluxAverage919 (fun a k => (T k).potential a) a c ρ k i j|) ≤
+                ENNReal.ofReal (Yf a)) ∧
+            AEOsBound P Yf σ (C99 κ) := by
+  obtain ⟨s, C, hs, hC, H⟩ := proposition_6_2_stationary d hd Λ hΛ
+  have hd0 : 0 < (d : ℝ) := by exact_mod_cast (show 0 < d by omega)
+  set B := gaussianLatticeCellSumBound d with hB
+  have hB0 : 0 < B := gaussianLatticeCellSumBound_pos d
+  refine ⟨fun κ => (2 * Real.exp 1 - 1) ^ σ⁻¹ *
+    (((tailFluxConst d κ + 1) * ((d : ℝ) * (B * C ^ 2))) ^ (1 / 2 : ℝ)), ?_⟩
+  intro P hP φ
+  have : IsProbabilityMeasure P := hP.1
+  have Sk : ∀ k : Fin d, FluxCorrector (φ k) := fun k =>
+    (nonempty_fluxCorrector (by omega) hΛ hP (euclideanNorm_unitVector k) (φ k)).some
+  have HT := fun k : Fin d => H P hP (unitVector k) (euclideanNorm_unitVector k) (φ k) (Sk k)
+  choose T _ hst hmean hint hW _ using HT
+  refine ⟨T, fun κ hκ ρ c hρ => ?_⟩
+  set l := tailScale κ with hl
+  have hlρ : 1 ≤ l * ρ := one_le_mul_of_one_le_of_one_le (one_le_tailScale hκ) hρ
+  set G : Fin d → CoefficientField d Λ → ℝ :=
+    fun k a => ∫ x, heatKernel c (l * ρ) x * frobeniusSq ((T k).potential a x) with hG
+  have hE := fun k : Fin d => aeOsBound_gaussEnergy_stationary hP (T k) hs.le hC (hst k)
+    (hint k) (hW k) c hlρ
+  have hne : (Finset.univ : Finset (Fin d)).Nonempty := ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+  have hsum : OsBound P (fun a => ∑ k ∈ Finset.univ, G k a) (s / 2)
+      (∑ k ∈ (Finset.univ : Finset (Fin d)), B * C ^ 2) :=
+    osBound_finset_sum Finset.univ hne (by linarith) fun k _ => (hE k).2
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
+  have hG0 : ∀ k a, 0 ≤ G k a := fun k a => integral_nonneg fun x =>
+    mul_nonneg (heatKernel_pos c (by linarith) x).le (by
+      simp only [frobeniusSq]
+      exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => mul_self_nonneg _)
+  set K := tailFluxConst d κ + 1 with hK
+  have hK0 : 0 < K := by rw [hK]; linarith [tailFluxConst_nonneg d κ]
+  refine ⟨fun a => Real.sqrt (K * ∑ k : Fin d, G k a), ?_, ?_⟩
+  · filter_upwards [ae_all_iff.2 fun k => (hE k).1] with a ha
+    have h := greenTailLpNorm_flux_le hκ hρ c (fun k => (T k).potential a)
+      (fun k => (T k).measurable_potential.comp (measurable_const.prodMk measurable_id)) ha
+    refine h.trans (ENNReal.ofReal_le_ofReal (Real.sqrt_le_sqrt ?_))
+    have : 0 ≤ ∑ k : Fin d, G k a := Finset.sum_nonneg fun k _ => hG0 k a
+    exact mul_le_mul_of_nonneg_right (by rw [hK]; linarith) this
+  · have h1 : OsBound P (fun a => K * ∑ k ∈ Finset.univ, G k a) (s / 2)
+        (K * ((d : ℝ) * (B * C ^ 2))) := hsum.const_mul hK0
+    have h2 := Lemma919.aeOsBound_rpow (h1.aeOsBound_of_ae_eq (Eventually.of_forall fun _ => rfl))
+      (Eventually.of_forall fun a => mul_nonneg hK0.le
+        (Finset.sum_nonneg fun k _ => hG0 k a)) (by norm_num : (0 : ℝ) < 1 / 2)
+    rw [show s / 2 / (1 / 2) = s by ring] at h2
+    have h3 := h2.mono_exponent hσ0 (by linarith)
+    convert h3 using 2
+    rw [Real.sqrt_eq_rpow]
+
+theorem one_le_sqrt_side {t' T : ℝ} (ht' : 1 ≤ t') (htT : t' + 1 ≤ T) :
+    1 ≤ (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) := by
+  split_ifs
+  · exact Real.one_le_sqrt.2 ht'
+  · exact Real.one_le_sqrt.2 (by linarith)
+
+/-- **(9.99) for `d > 2`, in the form of the hypothesis `h99` of `display_9_100` /
+`display_9_101`**: the balls `E_{t′,r} = B_{r√t′}(y)` if `t′ < T − t′`, `B_{r√(T−t′)}(x)` else (the
+book's `E_{t′,r}` with `T = t + s`), the flux correctors of Proposition 6.2 centred at their averages
+over `E_{t′}` (`fluxAverage919`), `dimLog d (1 + t′) = 1`. -/
+theorem h99_three (hd : 3 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ) (hσ2 : σ ≤ 2) :
+    ∃ C99 : ℝ → ℝ, ∀ (P : Measure (CoefficientField d Λ)), LawHypotheses P →
+      ∀ φ : (k : Fin d) → Corrector P (unitVector k),
+      ∃ Sf : (k : Fin d) → FluxCorrector (φ k),
+        ∀ κ : ℝ, 0 < κ → ∀ (x y : Vec d) (T t' : ℝ), 1 ≤ t' → t' + 1 ≤ T →
+          ∃ Yf : CoefficientField d Λ → ℝ,
+            (∀ᵐ a ∂P, greenTailLpNorm 2 κ
+                (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t'))
+                (if t' < T - t' then y else x)
+                (fun z => ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
+                  |(fun a k => (Sf k).potential a) a k z i j -
+                    fluxAverage919 (fun a k => (Sf k).potential a) a
+                      (if t' < T - t' then y else x)
+                      (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) k i j|) ≤
+                ENNReal.ofReal (Yf a)) ∧
+            AEOsBound P Yf σ (C99 κ * dimLog d (1 + t')) := by
+  obtain ⟨C99, h⟩ := display_9_99_three hd hΛ hσ0 hσ2
+  refine ⟨C99, fun P hP φ => ?_⟩
+  obtain ⟨Sf, hS⟩ := h P hP φ
+  refine ⟨Sf, fun κ hκ x y T t' ht' htT => ?_⟩
+  have hdl : dimLog d (1 + t') = 1 := by
+    unfold dimLog; rw [if_pos (by exact_mod_cast (show 2 < d by omega))]
+  rw [hdl, mul_one]
+  exact hS κ hκ _ _ (one_le_sqrt_side ht' htT)
+
+/-- **(9.99) for `Λ = 1`**: the flux correctors are `0` (`ae_fluxHyps_unit`), so the tail is `0`. -/
+theorem h99_unit {P : Measure (CoefficientField d 1)} (hP : LawHypotheses P) {σ : ℝ}
+    (hσ0 : 0 < σ) (C99 : ℝ → ℝ) (hC99 : ∀ κ, 0 < C99 κ) :
+    ∀ κ : ℝ, 0 < κ → ∀ (x y : Vec d) (T t' : ℝ), 1 ≤ t' → t' + 1 ≤ T →
+      ∃ Yf : CoefficientField d 1 → ℝ,
+        (∀ᵐ a ∂P, greenTailLpNorm 2 κ
+            (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t'))
+            (if t' < T - t' then y else x)
+            (fun z => ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
+              |(fun (_ : CoefficientField d 1) (_ : Fin d) (_ : Vec d) => (0 : Mat d)) a k z i j -
+                fluxAverage919 (fun (_ : CoefficientField d 1) (_ : Fin d) (_ : Vec d) => (0 : Mat d))
+                  a (if t' < T - t' then y else x)
+                  (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) k i j|) ≤
+            ENNReal.ofReal (Yf a)) ∧
+        AEOsBound P Yf σ (C99 κ * dimLog d (1 + t')) := by
+  intro κ hκ x y T t' ht' htT
+  have : IsProbabilityMeasure P := hP.1
+  have hdl : 0 < dimLog d (1 + t') := by
+    unfold dimLog
+    split_ifs
+    · exact one_pos
+    · exact Real.rpow_pos_of_pos (Real.log_pos (by linarith)) _
+  refine ⟨fun _ => 0, Eventually.of_forall fun a => ?_,
+    Lemma915.aeOsBound_of_ae_eq_zero (Eventually.of_forall fun _ => rfl) hσ0
+      (mul_pos (hC99 κ) hdl)⟩
+  have h0 : (fun z : Vec d => ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
+      |(fun (_ : CoefficientField d 1) (_ : Fin d) (_ : Vec d) => (0 : Mat d)) a k z i j -
+        fluxAverage919 (fun (_ : CoefficientField d 1) (_ : Fin d) (_ : Vec d) => (0 : Mat d))
+          a (if t' < T - t' then y else x)
+          (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) k i j|) = fun _ => 0 := by
+    funext z
+    simp [fluxAverage919]
+  rw [h0]
+  have hρ : 0 < (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) :=
+    zero_lt_one.trans_le (one_le_sqrt_side ht' htT)
+  rw [greenTailLpNorm_two_eq hρ _ measurable_const]
+  simp
+
 end Lemma919
 
 end QSH
