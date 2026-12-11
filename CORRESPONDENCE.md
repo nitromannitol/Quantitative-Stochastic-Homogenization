@@ -3341,6 +3341,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   reads `∫_{2+s'}^{2+s}`. "Sending `T → ∞`" in an `O_σ` bound is Fatou's lemma
   (`aeOsBound_abs_of_tendsto`). b23's `u_e` with `e = Λ⁻¹e_k` agrees with `momentSolution` for
   `t > 0` (`semigroupSolution_b23_eq`).
+- `QSH.Lemma914.homogenizedHeatKernel_one_remark428_hyps` (`Ch09/Sec02/Lemma914TwoDimKernel.lean`):
+  filled gap, not printed: `f = P̄(1, ·)` satisfies the hypotheses of Remark 4.28 in the form of
+  erratum E-4.28-f: `IsSobolevFamily 2 f g` for the classical derivatives `g`, `∫ f = 1`, (A1)
+  `∀ i, g [i] ∈ L¹` and (A2) `∫ |z| f(z) dz < ∞` (all from `|∂^l P̄(1, x)| ≤ c(1 + |x|²)P̄(1, x)`,
+  `|l| ≤ 2`, and the Gaussian bounds); `homogenizedMatrix_heatKernel_one_remark428_hyps` for `ā`.
 - Not yet done: (9.65) for `d = 2` from (9.69); it needs (4.169) of Remark 4.28 (statement
   draft b23b) for `f = P̄(1, ·)`.
 
