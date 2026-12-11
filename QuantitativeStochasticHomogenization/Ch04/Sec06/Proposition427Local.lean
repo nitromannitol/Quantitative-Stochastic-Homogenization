@@ -36,8 +36,11 @@ Defined and proved here:
   (`p427_abs_sub_hatX_le`); `𝕏̂(J̄) = 0`, `P_qq(J̄) = ā⁻¹` for `J̄ = homogenizedJ1 ā`
   (`p427HatX_homogenizedJ1`); and `|𝕏 − 𝕏̂(J₁)| = O_s(C T^{-(1+δ₃)/2})` (`p427_step6_quadratic`).
 
-Open (item 9): the measurability of `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` in `F(Ã_k)` (joint measurability
-in the centre), and (4.163^ā).
+* Item 9 in part: `(a, x) ↦ 1_U(x) S(T, x)` is `F(V) ⊗ Borel`-measurable (filled gap, the joint
+  clause of `p427_step6_localization`), so `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` is `F(Ã_k)`-measurable
+  (`p427_measurable_integral_mul_of_joint`); `Ξ_e = Σ e_j Ξ_{e_j}` (`p427_ae_xi_doubleHalf_eq_sum`).
+
+Open (item 9): (4.163^ā).
 -/
 
 open MeasureTheory Matrix
@@ -293,18 +296,25 @@ with `1 + 2δ ≤ 2/s` (so that the exponent of (iv) is `γ = 1 + 3δ/2`, the bo
 `ā` with entries bounded by `A`, every `x` and `T ≥ 1`, `S(T, x)` (`p427LocalS`) is
 `F(B_{T^{(1+δ)/2}}(x))`-measurable and differs from `𝕏̂` of `J₁(Φ_{x,√T}, ·, ·)` by
 `O_s(C T^{-(1 + 3δ/2)/2})`. The proof sums the errors of (iv) over the `16` loads of
-`p427HatX` (`p427_abs_hatX_sub_le` and the triangle inequality of `O_s` for `s ≥ 1`). -/
+`p427HatX` (`p427_abs_hatX_sub_le` and the triangle inequality of `O_s` for `s ≥ 1`). Moreover
+(filled gap, E-4.27-S6 item 9) `(a, x) ↦ 1_U(x) S(T, x)` is `F(V) ⊗ Borel`-measurable when
+`B_{T^{(1+δ)/2}}(x) ⊆ V` for `x ∈ U` (`uniformLocalizationJ1Full_holds_measurable`). -/
 theorem p427_step6_localization {Λ : ℝ} (hΛ : 1 < Λ) {s δ : ℝ} (hs1 : 1 ≤ s) (hs2 : s < 2)
     (hδ : 0 < δ) (hδs : 1 + 2 * δ ≤ 2 / s) (A : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∃ Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ,
-      ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ abar : Mat 2,
+      (∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ abar : Mat 2,
         (∀ i j, |abar i j| ≤ A) → ∀ (x : Vec 2) (T : ℝ), 1 ≤ T → ∀ i j : Fin 2,
         @Measurable (CoefficientField 2 Λ) ℝ (localSigma (ball x (T ^ ((1 + δ) / 2))))
           inferInstance (fun a => p427LocalS Jδ abar a x T i j) ∧
         AEOsBound P (fun a => |p427HatX (J1Heat a x (Real.sqrt T)) abar i j -
-          p427LocalS Jδ abar a x T i j|) s (C * T ^ (-(1 + 3 * δ / 2) / 2)) := by
-  obtain ⟨C₀, hC₀, Jδ, hJ⟩ := uniformLocalizationJ1Full_holds 2 le_rfl Λ s δ (δ / 2) hΛ
-    (by linarith) hs2 hδ (by linarith)
+          p427LocalS Jδ abar a x T i j|) s (C * T ^ (-(1 + 3 * δ / 2) / 2))) ∧
+      ∀ (abar : Mat 2) (T : ℝ), 0 ≤ T → ∀ (U V : Set (Vec 2)), MeasurableSet U →
+        (∀ x ∈ U, ball x (T ^ ((1 + δ) / 2)) ⊆ V) → ∀ i j : Fin 2,
+        @Measurable (CoefficientField 2 Λ × Vec 2) ℝ
+          (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+          (fun w => U.indicator (fun x => p427LocalS Jδ abar w.1 x T i j) w.2) := by
+  obtain ⟨C₀, hC₀, Jδ, hJ, hJm⟩ := uniformLocalizationJ1Full_holds_measurable 2 le_rfl Λ s δ
+    (δ / 2) hΛ (by linarith) hs2 hδ (by linarith)
   have hγ : min (((2 : ℕ) : ℝ) / s) (((2 : ℕ) : ℝ) / 2 * (1 + δ) + δ) - δ / 2 =
       1 + 3 * δ / 2 := by
     push_cast
@@ -312,7 +322,24 @@ theorem p427_step6_localization {Λ : ℝ} (hΛ : 1 < Λ) {s δ : ℝ} (hs1 : 1 
     ring
   set K : ℝ := (2 : ℕ) * ((12 + (2 : ℕ) * (|A| * 24)) * |A|) + 1 with hK
   have hK0 : 0 < K := by positivity
-  refine ⟨K * (16 * C₀), by positivity, Jδ, ?_⟩
+  refine ⟨K * (16 * C₀), by positivity, Jδ, ?_, ?_⟩
+  swap
+  · -- joint measurability (filled gap, E-4.27-S6 item 9)
+    intro abar T hT0 U V hU hV i j
+    have hV' : ∀ x ∈ U, ball x (Real.sqrt T ^ (1 + δ)) ⊆ V := fun x hx => by
+      rw [sqrt_rpow_l369 hT0]; exact hV x hx
+    have hm := measurable_hatX_l369 (m := @Prod.instMeasurableSpace _ _ (localSigma V) _)
+      (J := fun w p q => U.indicator (fun x => Jδ w.1 x (Real.sqrt T) p q) w.2)
+      (fun p q _ _ => hJm (Real.sqrt T) p q U V hU hV') abar i j
+    convert hm using 1
+    funext w
+    by_cases hw : w.2 ∈ U
+    · simp only [Set.indicator_of_mem hw, p427LocalS]
+    · have hB : (p427HatB fun _ _ => (0 : ℝ) : Mat 2) = 0 := by
+        funext k l; simp [p427HatB]
+      have hQ : (p427HatPqq fun _ _ => (0 : ℝ) : Mat 2) = 0 := by
+        funext k l; simp [p427HatPqq]
+      simp [Set.indicator_of_notMem hw, p427HatX, hB, hQ]
   intro P hP abar hA x T hT i j
   have hPr := hP.1
   have hΛ0 : (0 : ℝ) ≤ Λ := by linarith
@@ -881,5 +908,53 @@ theorem p427_step6_quadratic {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (
   have : -(1 : ℝ) / 2 * (1 + δ₃) = -(1 + δ₃) / 2 := by ring
   rw [this]
   ring
+
+/-! ## Item 9: the measurability of `S_k` and the linearity of `Ξ_e` -/
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **the `F(V)`-measurability of `S_k`**. If
+`(a, x) ↦ 1_U(x) F(a, x)` is `F(V) ⊗ Borel`-measurable (for `F = S(T, ·)_{ij}`: the joint clause of
+`p427_step6_localization`) and `g` is measurable and vanishes off `U`, then `a ↦ ∫ g F(a, ·)` is
+`F(V)`-measurable. With `g = ∂_iΨ_k` this is `S_k = −∫ ∇Ψ_k · S(T_k, ·)e`, and `V = Ã_k`. -/
+theorem p427_measurable_integral_mul_of_joint {Λ : ℝ} {U V : Set (Vec d)}
+    {F : CoefficientField d Λ → Vec d → ℝ}
+    (hF : @Measurable (CoefficientField d Λ × Vec d) ℝ
+      (@Prod.instMeasurableSpace _ _ (localSigma V) _) _ (fun w => U.indicator (F w.1) w.2))
+    {g : Vec d → ℝ} (hg : Measurable g) (hgU : ∀ x, x ∉ U → g x = 0) :
+    @Measurable (CoefficientField d Λ) ℝ (localSigma V) _ (fun a => ∫ x, g x * F a x) := by
+  let _ : MeasurableSpace (CoefficientField d Λ) := localSigma V
+  have he : (fun a => ∫ x, g x * F a x) = fun a => ∫ x,
+      (fun w : CoefficientField d Λ × Vec d => g w.2 * U.indicator (F w.1) w.2) (a, x) := by
+    funext a
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    by_cases hx : x ∈ U
+    · simp [Set.indicator_of_mem hx]
+    · simp [hgU x hx]
+  rw [he]
+  exact ((hg.comp measurable_snd).mul hF).stronglyMeasurable.integral_prod_right'.measurable
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: almost surely, `Ξ_e = Σ_j e_j Ξ_{e_j}` almost
+everywhere for the correctors of `S.doubleHalf` (linearity of the corrected fields in the slope,
+`ae_corrector_ae_eq_correctedField_l417`); so `Φ(T) ∗ Ξ_e(x) = 𝕏(x) e` with the columns of
+`p427XiAvg`. -/
+theorem p427_ae_xi_doubleHalf_eq_sum {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P)
+    (e : Vec d) :
+    ∀ᵐ a ∂P, ∀ᵐ y ∂(volume : Measure (Vec d)),
+      p427Xi S.doubleHalf a e y = ∑ j, e j • p427Xi S.doubleHalf a (unitVector j) y := by
+  filter_upwards [ae_corrector_ae_eq_correctedField_l417 hd hΛ hP S S ((1 / 2 : ℝ) • e),
+    ae_all_iff.2 fun j : Fin d => ae_corrector_ae_eq_correctedField_l417 hd hΛ hP S S
+      ((1 / 2 : ℝ) • unitVector j)] with a h0 hj
+  filter_upwards [h0, ae_all_iff.2 hj] with y hy0 hyj
+  have hXi : ∀ v, p427Xi S a v y =
+      (a.field y - S.homogenized) *ᵥ (v + (S.corrector v).grad a y) := fun v => by
+    simp only [p427Xi, Matrix.sub_mulVec]
+  have hcf : correctedField S a ((1 / 2 : ℝ) • e) y =
+      ∑ j, e j • correctedField S a ((1 / 2 : ℝ) • unitVector j) y := by
+    simp only [correctedField, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp [unitVector, Pi.single_apply, smul_ite, smul_smul, mul_comm]
+  simp only [p427Xi_doubleHalf, hXi, hy0, hyj, hcf, Matrix.mulVec_sum, Matrix.mulVec_smul,
+    Finset.smul_sum]
+  exact Finset.sum_congr rfl fun j _ => smul_comm _ _ _
 
 end QSH

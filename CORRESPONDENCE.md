@@ -1763,8 +1763,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   with (4.2), (4.3) and Theorem 4.6 (ii)-(iii) (`J1Heat_sub_homogenizedJ1`) at `s₁ = (s + 2)/2` and the
   interpolation lemma, `|𝕏 − 𝕏̂| = O_s(C T^{-(1+δ₃)/2})`, `δ₃ = (2 − s)/8`, for the correctors of `S.doubleHalf`
   (`p427_step6_quadratic`).
-  Open: in Step 6 the `F(Ã_k)`-measurability of `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` (joint measurability of `J₁^{(δ)}` in the centre) and
-  (4.163^ā); the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
+  Item 9 in part: `S_k` is `F(Ã_k)`-measurable from the joint measurability of `S(T, ·)` (filled gap,
+  `uniformLocalizationJ1Full_holds_measurable`, `p427_measurable_integral_mul_of_joint`) and `Ξ_e = Σ e_j Ξ_{e_j}`
+  (`p427_ae_xi_doubleHalf_eq_sum`); open: in Step 6 (4.163^ā); the bound of `Σ E S_k` in Step 7 and the assembly
+  of the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and
