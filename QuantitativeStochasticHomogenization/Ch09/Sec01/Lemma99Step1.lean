@@ -370,6 +370,74 @@ theorem gaussian_amgm {α γ t s lam : ℝ} (hα : 0 < α) (hγ : 0 < γ) (ht : 
         simp only [hQ]
         rw [integral_const_mul, hQv]
 
+/-! ## The weighted bound of `f` (AKM.txt 22528-22531: "By Lemma 3.17, Proposition 6.2 and the fact
+that `Y_σ(y) ⩽ t^{1/2}`, we have that `‖f‖_{L̲²(B_{rt^{1/2}}(y))} ⩽ C(r t^{1/2})^{1-δ(d-σ)}`"), integrated
+against `Φ(t/γ, · − y)` with the layer cake (8.61) (`exists_integral_heatKernel_mul_sq_sub_ballAverage_le`). -/
+
+/-- Moving the centring constant: `∫ w (g − c)² ≤ 2 ∫ w (g − m)² + 2 (m − c)²` for a probability
+density `w`. -/
+theorem integral_mul_sq_sub_const_le {w g : Vec d → ℝ} (hw0 : ∀ z, 0 ≤ w z) (hw : Integrable w)
+    (hw1 : ∫ z, w z = 1) {m c : ℝ} (hgm : AEStronglyMeasurable g volume)
+    (hi : Integrable fun z => w z * (g z - m) ^ 2) :
+    Integrable (fun z => w z * (g z - c) ^ 2) ∧
+    ∫ z, w z * (g z - c) ^ 2 ≤ 2 * (∫ z, w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 := by
+  have hpt : ∀ z, w z * (g z - c) ^ 2 ≤ 2 * (w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 * w z := by
+    intro z
+    have h : (g z - c) ^ 2 ≤ 2 * (g z - m) ^ 2 + 2 * (m - c) ^ 2 := by
+      nlinarith [sq_nonneg (g z - m - (m - c))]
+    nlinarith [hw0 z]
+  have hR : Integrable fun z => 2 * (w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 * w z :=
+    (hi.const_mul 2).add (hw.const_mul _)
+  have hL : Integrable fun z => w z * (g z - c) ^ 2 := by
+    refine hR.mono' (hw.aestronglyMeasurable.mul ((hgm.sub aestronglyMeasurable_const).pow 2))
+      (Eventually.of_forall fun z => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hw0 z) (sq_nonneg _))]
+    exact hpt z
+  refine ⟨hL, ?_⟩
+  calc ∫ z, w z * (g z - c) ^ 2 ≤ ∫ z, (2 * (w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 * w z) :=
+        integral_mono hL hR hpt
+    _ = 2 * (∫ z, w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 := by
+        rw [integral_add (hi.const_mul 2) (hw.const_mul _), integral_const_mul, integral_const_mul,
+          hw1, mul_one]
+
+/-- **The weighted bound of `f`**, for one entry, centred at the ball mean on `B_{√t}(y)` (the `S̃`
+of the print) or at the heat average `(g ∗ Φ(t, ·))(y)` (the `φ̃`): for `t ≥ X²` and `γ > 0`,
+`∫ Φ(t/γ, z − y)(g(z) − c)² dz ≤ C (K √t^{1-θ})²`, `C(d, γ)`, with the integrability. -/
+theorem exists_weighted_sq_le (hd : 1 ≤ d) {γ : ℝ} (hγ : 0 < γ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (g : Vec d → ℝ) (y : Vec d) (X θ K t : ℝ), 0 < θ → θ ≤ 1 → 0 ≤ K →
+      0 < X → X ^ 2 ≤ t → L2OscillationAbove g y X θ K →
+      ∀ c ∈ ({(⨍ z in ball y (Real.sqrt t), g z), heatKernelConvolution t g y} : Set ℝ),
+      Integrable (fun z => euclideanHeatKernel (t / γ) (z - y) * (g z - c) ^ 2) ∧
+      ∫ z, euclideanHeatKernel (t / γ) (z - y) * (g z - c) ^ 2 ≤
+        C * (K * Real.sqrt t ^ (1 - θ)) ^ 2 := by
+  obtain ⟨C₁, hC₁, h₁⟩ := exists_integral_heatKernel_mul_sq_sub_ballAverage_le hd hγ
+  obtain ⟨C₂, hC₂, h₂⟩ := exists_heatAverage_sub_ballAverage_sq_le (d := d) hd
+  refine ⟨2 * C₁ + 2 * C₂, by positivity, fun g y X θ K t hθ0 hθ1 hK hX hXt hg c hc => ?_⟩
+  have ht : 0 < t := lt_of_lt_of_le (by positivity) hXt
+  have hXs : X ≤ Real.sqrt t := Real.le_sqrt_of_sq_le hXt
+  obtain ⟨hi, hle⟩ := h₁ g y X θ K (Real.sqrt t) hθ0 hθ1 hK hX hXs hg
+  rw [Real.sq_sqrt ht.le] at hi hle
+  have hB : 0 ≤ C₁ * (K * Real.sqrt t ^ (1 - θ)) ^ 2 := by positivity
+  rcases hc with rfl | hc
+  · exact ⟨hi, hle.trans (by nlinarith [sq_nonneg (K * Real.sqrt t ^ (1 - θ))])⟩
+  · rw [Set.mem_singleton_iff] at hc
+    subst hc
+    have hw0 : ∀ z, 0 ≤ euclideanHeatKernel (t / γ) (z - y) := fun z =>
+      (euclideanHeatKernel_pos' (div_pos ht hγ) _).le
+    have hw : Integrable fun z => euclideanHeatKernel (t / γ) (z - y) :=
+      (integrable_euclideanHeatKernel (div_pos ht hγ)).comp_sub_right y
+    obtain ⟨hL, hLle⟩ := integral_mul_sq_sub_const_le hw0 hw
+      (integral_euclideanHeatKernel_sub_right (div_pos ht hγ) y) hg.aestronglyMeasurable
+      (c := heatKernelConvolution t g y) hi
+    refine ⟨hL, hLle.trans ?_⟩
+    have h2 := h₂ g y X θ K t hθ0 hθ1 hK hX hXt hg
+    have h2' : ((⨍ z in ball y (Real.sqrt t), g z) - heatKernelConvolution t g y) ^ 2 ≤
+        C₂ * (K * Real.sqrt t ^ (1 - θ)) ^ 2 := by
+      rw [show ((⨍ z in ball y (Real.sqrt t), g z) - heatKernelConvolution t g y) ^ 2 =
+        (heatKernelConvolution t g y - ⨍ z in ball y (Real.sqrt t), g z) ^ 2 by ring]
+      exact h2
+    linarith
+
 end Lemma99Step1
 
 end QSH
