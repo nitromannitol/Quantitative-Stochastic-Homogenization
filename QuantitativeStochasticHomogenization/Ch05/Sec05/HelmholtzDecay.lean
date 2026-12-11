@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec02.ConstantCoefficientGreen
+import QuantitativeStochasticHomogenization.Ch05.Sec05.GaussianTailEnergy
 import QuantitativeStochasticHomogenization.Ch05.Sec05.Lemma536Joint
 
 /-!
@@ -7,7 +8,8 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Lemma536Joint
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 5.5, proof of Theorem 5.32, (5.139)–(5.143).
 
-For `ā` symmetric with (5.46), `0 < d` and `F ∈ C_c^∞(ℝᵈ; ℝᵈ)`, let `h = u^ā_F` be the
+For `ā` symmetric with (5.46), `0 < d` and `F` with Gaussian tails (`HasGaussianTail`; this
+covers `F ∈ C_c^∞(ℝᵈ; ℝᵈ)` and the fields `F_m` of (5.144)), let `h = u^ā_F` be the
 constant-coefficient potential of `F` (`WhiteNoise.constantCoefficientPotential`: the solution of
 `∇·ā∇h = ∇·F` given by the Green representation formula) and `g = F - ā∇h`
 (`helmholtzSolenoidalPart`). Then
@@ -26,9 +28,9 @@ constant-coefficient potential of `F` (`WhiteNoise.constantCoefficientPotential`
 
 The book attributes (5.140) to Lemma 5.27; the decay comes instead from the Green-function
 expansion with `∫ F = 0` (the dipole bounds
-`WhiteNoise.exists_abs_constantCoefficientPotential_le_of_integral_eq_zero` and
-`WhiteNoise.exists_abs_coordinateDerivative_constantCoefficientPotential_le_of_integral_eq_zero`),
-and from continuity on bounded sets. Here `|·|` is the Euclidean norm.
+`exists_abs_constantCoefficientPotential_le_of_hasGaussianTail_of_integral_eq_zero`), and from
+continuity on bounded sets. Here `|·|` is the Euclidean norm. Filled gap: (AKM 15134-15137) the
+arguments apply to `F_m` with Gaussian tails.
 -/
 
 open MeasureTheory Filter Set
@@ -53,29 +55,31 @@ theorem helmholtz_decomposition (a : Mat d) (F : Vec d → Vec d) (x : Vec d) :
       helmholtzSolenoidalPart a F x :=
   (add_sub_cancel _ _).symm
 
-private theorem exists_support_euclideanNorm_le' {F : Vec d → Vec d} (hFc : HasCompactSupport F) :
-    ∃ R : ℝ, 1 ≤ R ∧ ∀ y, F y ≠ 0 → euclideanNorm y ≤ R := by
-  obtain ⟨r, hr⟩ := hFc.isCompact.isBounded.subset_closedBall 0
-  refine ⟨(d + 1) * (|r| + 1), ?_, fun y hy => ?_⟩
-  · have h1 : (1 : ℝ) ≤ d + 1 := by linarith [(Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
-    have h2 : (1 : ℝ) ≤ |r| + 1 := by linarith [abs_nonneg r]
-    nlinarith
-  have hy' := hr (subset_tsupport F hy)
-  rw [Metric.mem_closedBall, dist_zero_right] at hy'
-  refine (euclideanNorm_le_succ_mul_norm y).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-  linarith [le_abs_self r]
+/-- A field with Gaussian tails is in `L²(ℝᵈ)`. -/
+theorem HasGaussianTail.memLp_two {F : Vec d → Vec d} (hF : HasGaussianTail F) :
+    MemLp F 2 volume := by
+  refine memLp_pi_iff.2 fun k => ?_
+  refine (memLp_two_iff_integrable_sq (hF k).continuous.aestronglyMeasurable).2 ?_
+  obtain ⟨D, hD, hDb⟩ := (hF k).exists_abs_le
+  have hb : ∀ᵐ x ∂(volume : Measure (Vec d)), ‖F x k‖ ≤ D := Eventually.of_forall fun x => by
+    rw [Real.norm_eq_abs]
+    refine (hDb x).trans (mul_le_of_le_one_right hD.le ?_)
+    rw [Real.exp_le_one_iff, neg_div, neg_nonpos]
+    exact div_nonneg (euclideanSq_nonneg_gt x) hD.le
+  simpa only [sq] using (hF k).integrable.bdd_mul (hF k).continuous.aestronglyMeasurable hb
 
 section Decomposition
 
 variable {a : Mat d} (hd : 0 < d) (hsym : a.IsSymm)
   (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
-  {F : Vec d → Vec d} (hF : ContDiff ℝ (⊤ : ℕ∞) F) (hFc : HasCompactSupport F)
-include hd hsym ha hF hFc
+  {F : Vec d → Vec d} (hF : HasGaussianTail F)
+include hd hsym ha hF
 
 /-- **(5.139)**: `g = F - ā∇h` is solenoidal, `∇·g = 0` weakly on `ℝᵈ`. -/
 theorem hasWeakDivergence_helmholtzSolenoidalPart :
     HasWeakDivergence Set.univ (helmholtzSolenoidalPart a F) (fun _ => 0) := by
-  obtain ⟨h1, h2, h3⟩ := hasWeakDivergence_constantCoefficientPotential hd hsym ha hF hFc
+  obtain ⟨h1, h2, h3⟩ :=
+    hasWeakDivergence_constantCoefficientPotential_of_hasGaussianTail hd hsym ha hF
   refine ⟨fun i => ?_, h2, fun φ hφ => ?_⟩
   · have e : (fun x => helmholtzSolenoidalPart a F x i) =
         fun x => -(a.mulVec (gradient (constantCoefficientPotential a F) x) - F x) i := by
@@ -96,20 +100,19 @@ theorem hasWeakDivergence_helmholtzSolenoidalPart :
 /-- **(5.139)**: `g = F - ā∇h ∈ L²(ℝᵈ)`; with `hasWeakDivergence_helmholtzSolenoidalPart`,
 `g ∈ L²_sol(ℝᵈ)`. -/
 theorem memLp_helmholtzSolenoidalPart : MemLp (helmholtzSolenoidalPart a F) 2 volume := by
-  have hG := memLp_gradient_constantCoefficientPotential hd hsym ha hF hFc
+  have hG := memLp_gradient_constantCoefficientPotential_of_hasGaussianTail hd hsym ha hF
   have hA : MemLp (fun x => a.mulVec (gradient (constantCoefficientPotential a F) x)) 2 volume :=
     by
     refine memLp_pi_iff.2 fun i => ?_
     simp only [Matrix.mulVec, dotProduct]
     exact memLp_finsetSum _ fun j _ => (memLp_pi_iff.1 hG j).const_mul (a i j)
-  exact (hF.continuous.memLp_of_hasCompactSupport hFc).sub hA
+  exact hF.memLp_two.sub hA
 
 /-- ROUTE DEVIATION (erratum T32a-5.140): AKM.txt 15066–15069, proof of Theorem 5.32, (5.140)
 "Using also the fact that F is of zero mean and Lemma 5.27": Lemma 5.27 is the near-Gaussian
 criterion `X = N(E X², λ₁, Cλ₁)` for random variables and says nothing about the deterministic `h`;
 it is replaced by the dipole decay of the Green representation with `∫ F = 0`
-(`WhiteNoise.exists_abs_constantCoefficientPotential_le_of_integral_eq_zero`,
-`WhiteNoise.exists_abs_coordinateDerivative_constantCoefficientPotential_le_of_integral_eq_zero`).
+(`exists_abs_constantCoefficientPotential_le_of_hasGaussianTail_of_integral_eq_zero`).
 
 **(5.140)**, weighted form: for `F` of mean zero,
 `(1 + |x|)^d |h(x)| + (1 + |x|)^{d+1} |∇h(x)| ≤ K` on `ℝᵈ`. Far away this is the dipole decay of
@@ -120,14 +123,14 @@ theorem exists_helmholtzPotential_decay (hmean : ∀ i, ∫ y, F y i = 0) :
         (1 + euclideanNorm x) ^ (d + 1) *
           euclideanNorm (gradient (constantCoefficientPotential a F) x) ≤ K := by
   set h := constantCoefficientPotential a F
-  have hh := contDiff_constantCoefficientPotential hd hsym ha hF hFc
-  obtain ⟨R, hR1, hFR⟩ := exists_support_euclideanNorm_le' hFc
-  have hR : 0 < R := by linarith
-  obtain ⟨Cu, hCu, hu⟩ := exists_abs_constantCoefficientPotential_le_of_integral_eq_zero hd hsym ha
-  obtain ⟨Cg, hCg, hg⟩ :=
-    exists_abs_coordinateDerivative_constantCoefficientPotential_le_of_integral_eq_zero hd hsym ha
-  set F1 := ∫ y, euclideanNorm (F y)
-  have hF1 : 0 ≤ F1 := integral_nonneg fun _ => PDE.vecEuclideanNorm_nonneg _
+  have hh := contDiff_constantCoefficientPotential_of_hasGaussianTail hd hsym ha hF
+  obtain ⟨C, hC, hdec⟩ :=
+    exists_abs_constantCoefficientPotential_le_of_hasGaussianTail_of_integral_eq_zero hd hsym ha
+      hF hmean
+  set R : ℝ := 6 * ((d : ℝ) + 1) with hRdef
+  have hR1 : 1 ≤ R := by
+    have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+    linarith
   -- the bounded part
   set φ : Vec d → ℝ := fun x => (1 + euclideanNorm x) ^ d * |h x| +
     (1 + euclideanNorm x) ^ (d + 1) * euclideanNorm (gradient h x)
@@ -137,53 +140,51 @@ theorem exists_helmholtzPotential_decay (hmean : ∀ i, ∫ y, F y i = 0) :
     exact ((h1.pow d).mul (continuous_abs.comp hh.continuous)).add ((h1.pow (d + 1)).mul
       (continuous_euclideanNorm_on_vec.comp
         (continuous_gradient_of_contDiff (hh.of_le (by simp)))))
-  obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : Vec d) (2 * R)).exists_bound_of_continuousOn
+  obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : Vec d) R).exists_bound_of_continuousOn
     hφc.continuousOn
-  refine ⟨max M (2 ^ d * (Cu * R * F1) + 2 ^ (d + 1) * ((d + 1) * (Cg * R * F1))),
-    fun x => ?_⟩
-  by_cases hx : euclideanNorm x < 2 * R
-  · have hxB : x ∈ Metric.closedBall (0 : Vec d) (2 * R) := by
+  refine ⟨max M (2 ^ d * C + 2 ^ (d + 1) * ((d + 1) * C)), fun x => ?_⟩
+  by_cases hx : euclideanNorm x < R
+  · have hxB : x ∈ Metric.closedBall (0 : Vec d) R := by
       rw [Metric.mem_closedBall, dist_zero_right]
       exact (norm_le_euclideanNorm' x).trans hx.le
     exact (le_abs_self _).trans ((Real.norm_eq_abs (φ x)) ▸ hM x hxB) |>.trans (le_max_left _ _)
   refine le_trans ?_ (le_max_right _ _)
   rw [not_lt] at hx
+  obtain ⟨hu, hg⟩ := hdec x hx
   set ρ := euclideanNorm x
   have hρ1 : 1 ≤ ρ := by linarith
   have hρ : 0 < ρ := by linarith
   have h1ρ : 1 + ρ ≤ 2 * ρ := by linarith
   -- the potential
-  have hU : (1 + ρ) ^ d * |h x| ≤ 2 ^ d * (Cu * R * F1) := by
-    have hb := hu F hF.continuous hFc R hR hFR hmean x hx
-    rw [Real.rpow_neg hρ.le, Real.rpow_natCast] at hb
-    calc (1 + ρ) ^ d * |h x| ≤ (2 * ρ) ^ d * (Cu * R * (ρ ^ d)⁻¹ * F1) :=
-          mul_le_mul (pow_le_pow_left₀ (by positivity) h1ρ d) hb (abs_nonneg _) (by positivity)
-      _ = 2 ^ d * (Cu * R * F1) := by
+  have hU : (1 + ρ) ^ d * |h x| ≤ 2 ^ d * C := by
+    rw [Real.rpow_neg hρ.le, Real.rpow_natCast] at hu
+    calc (1 + ρ) ^ d * |h x| ≤ (2 * ρ) ^ d * (C * (ρ ^ d)⁻¹) :=
+          mul_le_mul (pow_le_pow_left₀ (by positivity) h1ρ d) hu (abs_nonneg _) (by positivity)
+      _ = 2 ^ d * C := by
           rw [mul_pow]
           field_simp
   -- the gradient
-  have hgrad : euclideanNorm (gradient h x) ≤ (d + 1) * (Cg * R * (ρ ^ (d + 1))⁻¹ * F1) := by
+  have hgrad : euclideanNorm (gradient h x) ≤ (d + 1) * (C * (ρ ^ (d + 1))⁻¹) := by
     refine (euclideanNorm_le_succ_mul_norm _).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun k => ?_
     rw [Real.norm_eq_abs]
-    have hb := hg F hF.continuous hFc R hR hFR hmean x hx k
+    have hb := hg k
     rwa [show -(d : ℝ) - 1 = -((d + 1 : ℕ) : ℝ) by push_cast; ring, Real.rpow_neg hρ.le,
       Real.rpow_natCast] at hb
   have hG : (1 + ρ) ^ (d + 1) * euclideanNorm (gradient h x) ≤
-      2 ^ (d + 1) * ((d + 1) * (Cg * R * F1)) := by
+      2 ^ (d + 1) * ((d + 1) * C) := by
     calc (1 + ρ) ^ (d + 1) * euclideanNorm (gradient h x)
-        ≤ (2 * ρ) ^ (d + 1) * ((d + 1) * (Cg * R * (ρ ^ (d + 1))⁻¹ * F1)) :=
+        ≤ (2 * ρ) ^ (d + 1) * ((d + 1) * (C * (ρ ^ (d + 1))⁻¹)) :=
           mul_le_mul (pow_le_pow_left₀ (by positivity) h1ρ _) hgrad
             (PDE.vecEuclideanNorm_nonneg _) (by positivity)
-      _ = 2 ^ (d + 1) * ((d + 1) * (Cg * R * F1)) := by
+      _ = 2 ^ (d + 1) * ((d + 1) * C) := by
           rw [mul_pow]
           field_simp
   exact add_le_add hU hG
 
 /-- ROUTE DEVIATION (erratum T32a-5.140): as `exists_helmholtzPotential_decay` (AKM.txt
 15066–15069: Lemma 5.27 replaced by the Green dipole decay with `∫ F = 0`,
-`WhiteNoise.exists_abs_constantCoefficientPotential_le_of_integral_eq_zero` and
-`WhiteNoise.exists_abs_coordinateDerivative_constantCoefficientPotential_le_of_integral_eq_zero`).
+`exists_abs_constantCoefficientPotential_le_of_hasGaussianTail_of_integral_eq_zero`).
 
 **(5.140)** in the book's form: for `F` of mean zero,
 `sup_x |x|^d |h(x)| + |x|^{d+1} |∇h(x)| < ∞`. -/
@@ -192,7 +193,7 @@ theorem exists_sup_helmholtzPotential_le (hmean : ∀ i, ∫ y, F y i = 0) :
       euclideanNorm x ^ d * |constantCoefficientPotential a F x| +
         euclideanNorm x ^ (d + 1) *
           euclideanNorm (gradient (constantCoefficientPotential a F) x) ≤ K := by
-  obtain ⟨K, hK⟩ := exists_helmholtzPotential_decay hd hsym ha hF hFc hmean
+  obtain ⟨K, hK⟩ := exists_helmholtzPotential_decay hd hsym ha hF hmean
   refine ⟨K, fun x => le_trans ?_ (hK x)⟩
   have h0 := PDE.vecEuclideanNorm_nonneg x
   have h1 : euclideanNorm x ≤ 1 + euclideanNorm x := by linarith
@@ -203,15 +204,15 @@ theorem exists_sup_helmholtzPotential_le (hmean : ∀ i, ∫ y, F y i = 0) :
 /-- **(5.140)** as the decay hypothesis of Lemma 5.36, used for `h` in (5.141)–(5.143). -/
 theorem decaysAtInfinity_helmholtzPotential (hmean : ∀ i, ∫ y, F y i = 0) :
     ∃ K : ℝ, DecaysAtInfinity (constantCoefficientPotential a F) K := by
-  obtain ⟨K, hK⟩ := exists_sup_helmholtzPotential_le hd hsym ha hF hFc hmean
+  obtain ⟨K, hK⟩ := exists_sup_helmholtzPotential_le hd hsym ha hF hmean
   exact ⟨K, fun x _ => hK x⟩
 
 /-- For `F` of mean zero, `∇h ∈ L¹(ℝᵈ)` (from (5.140), since `d + 1 > d`): the weight `∫ |∇h|`
 of Lemma 5.36 in (5.142)–(5.143) is finite. -/
 theorem integrable_euclideanNorm_gradient_helmholtzPotential (hmean : ∀ i, ∫ y, F y i = 0) :
     Integrable fun x => euclideanNorm (gradient (constantCoefficientPotential a F) x) := by
-  obtain ⟨K, hK⟩ := exists_helmholtzPotential_decay hd hsym ha hF hFc hmean
-  have hh := contDiff_constantCoefficientPotential hd hsym ha hF hFc
+  obtain ⟨K, hK⟩ := exists_helmholtzPotential_decay hd hsym ha hF hmean
+  have hh := contDiff_constantCoefficientPotential_of_hasGaussianTail hd hsym ha hF
   have hc : Continuous fun x => euclideanNorm (gradient (constantCoefficientPotential a F) x) :=
     continuous_euclideanNorm_on_vec.comp (continuous_gradient_of_contDiff (hh.of_le (by simp)))
   have hint : Integrable fun x : Vec d => K * (1 + ‖x‖) ^ (-((d + 1 : ℕ) : ℝ)) :=
@@ -238,9 +239,9 @@ theorem integrable_euclideanNorm_gradient_helmholtzPotential (hmean : ∀ i, ∫
 /-- For `F` of mean zero, each `∂ₖh` is integrable. -/
 theorem integrable_coordinateDerivative_helmholtzPotential (hmean : ∀ i, ∫ y, F y i = 0)
     (k : Fin d) : Integrable fun x => coordinateDerivative k (constantCoefficientPotential a F) x :=
-  (integrable_euclideanNorm_gradient_helmholtzPotential hd hsym ha hF hFc hmean).mono'
+  (integrable_euclideanNorm_gradient_helmholtzPotential hd hsym ha hF hmean).mono'
     ((continuous_coordinateDerivative
-      ((contDiff_constantCoefficientPotential hd hsym ha hF hFc).of_le (by simp))
+      ((contDiff_constantCoefficientPotential_of_hasGaussianTail hd hsym ha hF).of_le (by simp))
         k).aestronglyMeasurable)
     (Eventually.of_forall fun x => by
       rw [Real.norm_eq_abs]
@@ -254,10 +255,10 @@ theorem integral_coordinateDerivative_helmholtzPotential_eq_zero
     (hmean : ∀ i, ∫ y, F y i = 0) (k : Fin d) :
     ∫ x, coordinateDerivative k (constantCoefficientPotential a F) x = 0 := by
   set h := constantCoefficientPotential a F
-  have hh := contDiff_constantCoefficientPotential hd hsym ha hF hFc
-  obtain ⟨K, hK⟩ := exists_helmholtzPotential_decay hd hsym ha hF hFc hmean
+  have hh := contDiff_constantCoefficientPotential_of_hasGaussianTail hd hsym ha hF
+  obtain ⟨K, hK⟩ := exists_helmholtzPotential_decay hd hsym ha hF hmean
   obtain ⟨M, hM0, hM⟩ := exists_scaledCutoff_deriv_bounds (d := d)
-  have hgi := integrable_coordinateDerivative_helmholtzPotential hd hsym ha hF hFc hmean k
+  have hgi := integrable_coordinateDerivative_helmholtzPotential hd hsym ha hF hmean k
   have hK0 : 0 ≤ K := by
     refine le_trans (add_nonneg (mul_nonneg ?_ (abs_nonneg _)) (mul_nonneg ?_
       (PDE.vecEuclideanNorm_nonneg _))) (hK 0) <;>
@@ -349,10 +350,10 @@ theorem integral_dot_gradient_helmholtzPotential_eq_zero (hmean : ∀ i, ∫ y, 
     (v : Vec d) : ∫ x, dot (gradient (constantCoefficientPotential a F) x) v = 0 := by
   simp only [dot, gradient]
   rw [integral_finsetSum _ fun i _ =>
-    (integrable_coordinateDerivative_helmholtzPotential hd hsym ha hF hFc hmean i).mul_const _]
+    (integrable_coordinateDerivative_helmholtzPotential hd hsym ha hF hmean i).mul_const _]
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [integral_mul_const,
-    integral_coordinateDerivative_helmholtzPotential_eq_zero hd hsym ha hF hFc hmean i, zero_mul]
+    integral_coordinateDerivative_helmholtzPotential_eq_zero hd hsym ha hF hmean i, zero_mul]
 
 end Decomposition
 
