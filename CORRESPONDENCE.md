@@ -6623,7 +6623,8 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   Repair L99-ts (statement erratum, lc-coord2 10 Dec 11:22Z, check coord-check-L99-ts.md): the hypothesis
   `t ≤ s` in (9.40). Without it, (9.40) fails for `s` fixed and `t → ∞`: the leading term is
   `−Σ_k ∂_kP̄(t, x − y) ∂_s(φ_{e_k} ∗ P̄(s))(x)`, with no gain `t^{-δ}`. The printed Step 1 uses `t ≤ s` in its bound
-  `Ct^{-1}s^{-1/2}` (AKM.txt 22516-22520). The only consumer, Lemma 9.10, has `s ⩾ t`.
+  `Ct^{-1}s^{-1/2}` (AKM.txt 22516-22520), and the passage from (9.42) to (9.40) bounds `((t+s)/s)^{d/4}` by
+  `2^{d/4}`, again for `t ≤ s`. The only consumer, Lemma 9.10, has `s ⩾ t`.
 - **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.

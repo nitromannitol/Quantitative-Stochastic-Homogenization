@@ -14,7 +14,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.ContinuousCorrectors
 # Lemma 9.9 from Theorem 8.20, Lemma 3.17 and Proposition 6.2 (pieces)
 
 Armstrong–Kuusi–Mourrat, Lemma 9.9, (9.39)-(9.40), AKM.txt 22415-22427; printed proof AKM.txt
-22430-22566. Printed step proved; inputs open.
+22430-22566. Pieces of the proof; `lemma_9_9_of` is not yet proved.
 
 This file holds the pieces of `lemma_9_9_of` that are done:
 * `Lemma99Of.Statement`: the conclusion of `lemma_9_9_statement` for one `d` and `Λ`;
@@ -66,7 +66,8 @@ theorem lemma_9_9_statement_of_forall (h : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ
     lemma_9_9_statement :=
   h
 
-/-- **Lemma 9.9 for `Λ = 1`**: `a = Id = ā`, so the left side of (9.40) is `0`; `Y ≡ 1`. -/
+/-- **Lemma 9.9 for `Λ = 1`**: `a = Id = ā`, so the left side of (9.40) is `0`; `Y ≡ 1`. No book step:
+the book does not treat `Λ = 1` (Theorem 8.20 assumes `1 < Λ`); as Bridge B5 (ruling lc-team-c, 9 Dec). -/
 theorem statement_one : Statement d 1 := by
   refine ⟨1, one_pos, fun σ hσ α _ => ⟨1 / Real.log 2 ^ σ⁻¹, fun P g G DxG DyG hD => ?_⟩⟩
   have : IsProbabilityMeasure P := hD.law.1
@@ -146,12 +147,7 @@ theorem le_reachSup_of_lipschitz {Z : Vec d → ℝ} {θ : ℝ} (hθ : 0 < θ) (
     have h := euclideanNorm_add_le (x - z) (z - latticeShift k)
     rw [sub_add_sub_cancel] at h
     have hn := euclideanNorm_sub_latticeRound_le z
-    have hsym : euclideanNorm (x - z) = euclideanNorm (z - x) := by
-      unfold euclideanNorm euclideanSq dot
-      congr 1
-      refine Finset.sum_congr rfl fun i _ => ?_
-      simp only [Pi.sub_apply]
-      ring
+    have hsym : euclideanNorm (x - z) = euclideanNorm (z - x) := euclideanNorm_sub_comm x z
     linarith
 
 /-! ## The stochastic bound (9.39) of the reach envelope
@@ -867,12 +863,13 @@ theorem ae_le_scale_reach {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ θ : ℝ
     (le_max_right _ _).trans (le_max_right _ _)
   linarith
 
-/-! ## Step 1: the one place where `t ≤ s` enters (statement repair L99-ts, pending)
+/-! ## Step 1: where `t ≤ s` enters (statement repair L99-ts)
 
 After integration by parts, the middle term `ā∇(φ̃_k ∂_kP̄(t))·∇P̄(s)` of Step 1 is
 `∫ φ̃_k ∂_kP̄(t, · − y) ∂_sP̄(s, x − ·)`, weighted by `t^{-1/2} s^{-1}`. The print bounds every term by
-`t^{-1} s^{-1/2}` (AKM.txt 22516-22520), and this is where it uses `t ≤ s`. Step 1 takes this as its only hypothesis
-relating `t` and `s`. -/
+`t^{-1} s^{-1/2}` (AKM.txt 22516-22520), and this is the first place where it uses `t ≤ s`. The second is the
+passage from (9.42) to (9.40), which bounds the factor `((t+s)/s)^{d/4}` of (9.42) (AKM.txt 22545-22562) by
+`2^{d/4}`, again for `t ≤ s`. -/
 
 /-- `t^{-1/2} s^{-1} ≤ t^{-1} s^{-1/2}` for `0 < t ≤ s`. -/
 theorem middleTerm_weight_le {t s : ℝ} (ht : 0 < t) (hts : t ≤ s) :

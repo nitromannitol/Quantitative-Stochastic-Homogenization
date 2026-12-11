@@ -44,7 +44,7 @@ namespace Lemma99Step1
 variable {d : ℕ}
 
 /-- `|∂_iψ| ≤ |∇ψ|`. -/
-theorem abs_coordinateDerivative_le (ψ : Vec d → ℝ) (z : Vec d) (i : Fin d) :
+theorem abs_coordinateDerivative_le_gradNorm (ψ : Vec d → ℝ) (z : Vec d) (i : Fin d) :
     |coordinateDerivative i ψ z| ≤ euclideanNorm (gradient ψ z) :=
   abs_component_le_euclideanNorm (gradient ψ z) i
 
@@ -102,7 +102,7 @@ theorem flux_ibp {M : Vec d → Mat d} {f : Vec d → Vec d} {g ψ : Vec d → �
   have hMm : ∀ i j, AEStronglyMeasurable (fun z => M z i j) volume := fun i j =>
     (locallyIntegrableOn_univ.mp ((hrow i).1 j)).aestronglyMeasurable
   have hψle : ∀ i z, |coordinateDerivative i ψ z| ≤ B' * euclideanHeatKernel s (x₀ - z) :=
-    fun i z => (abs_coordinateDerivative_le ψ z i).trans (hψg z)
+    fun i z => (abs_coordinateDerivative_le_gradNorm ψ z i).trans (hψg z)
   -- the term `g f·∇ψ`
   have hI1 : Integrable fun z => g z * dot (f z) (gradient ψ z) := by
     have hsum : Integrable fun z => ∑ i, B' * (euclideanHeatKernel s (x₀ - z) * |g z * f z i|) :=
@@ -204,13 +204,13 @@ theorem corrector_ibp {u : Vec d → ℝ} {Du : Vec d → Vec d} (hw : HasWeakGr
 
 /-! ## Hölder's inequality against the two Gaussians (AKM.txt 22521-22545) -/
 
-theorem euclideanSq_sub_comm₉ (u v : Vec d) : euclideanSq (u - v) = euclideanSq (v - u) := by
+theorem euclideanSq_sub_comm_l99 (u v : Vec d) : euclideanSq (u - v) = euclideanSq (v - u) := by
   unfold euclideanSq dot
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Pi.sub_apply]
   ring
 
-theorem continuous_gaussianDecay₉ (α t : ℝ) : Continuous (gaussianDecay α t : Vec d → ℝ) := by
+theorem continuous_gaussianDecay_l99 (α t : ℝ) : Continuous (gaussianDecay α t : Vec d → ℝ) := by
   show Continuous fun x : Vec d => t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq x) / (4 * t))
   unfold euclideanSq dot
   fun_prop
@@ -218,12 +218,12 @@ theorem continuous_gaussianDecay₉ (α t : ℝ) : Continuous (gaussianDecay α 
 theorem gaussianDecay_sub_comm (β t : ℝ) (u v : Vec d) :
     gaussianDecay β t (u - v) = gaussianDecay β t (v - u) := by
   unfold gaussianDecay
-  rw [euclideanSq_sub_comm₉]
+  rw [euclideanSq_sub_comm_l99]
 
 theorem euclideanHeatKernel_sub_comm (t : ℝ) (u v : Vec d) :
     euclideanHeatKernel t (u - v) = euclideanHeatKernel t (v - u) := by
   unfold euclideanHeatKernel
-  rw [euclideanSq_sub_comm₉]
+  rw [euclideanSq_sub_comm_l99]
 
 /-- **The Gaussian convolution** (8.62) is integrable:
 `z ↦ G_β(t, z − y) G_β(s, x − z)`, `G_β(t, w) = t^{-d/2} e^{-β|w|²/(4t)}`. Its value is main's
@@ -241,7 +241,7 @@ theorem integrable_gaussianDecay_mul {β t s : ℝ} (hβ : 0 < β) (ht : 0 < t) 
   have hlin := lintegral_heatKernel_mul_gaussianDecay (d := d) hβ ht hs x y
   have hcont : Continuous fun z => euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) :=
     ((continuous_euclideanHeatKernel_space _).comp (continuous_const.sub continuous_id)).mul
-      ((continuous_gaussianDecay₉ β s).comp (continuous_id.sub continuous_const))
+      ((continuous_gaussianDecay_l99 β s).comp (continuous_id.sub continuous_const))
   have hnn : ∀ z, 0 ≤ euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) := fun z =>
     mul_nonneg (euclideanHeatKernel_pos' (div_pos ht hβ) _).le (gaussianDecay_pos hs _).le
   have hlin' : ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (t / β) (y - z) *
@@ -283,7 +283,7 @@ theorem gaussianDecay_mul_eq_sq (α γ t : ℝ) (v : Vec d) :
     _ = _ := by rw [he]; ring
 
 /-- `G_{α'}(s, u)² ≤ s^{-d/2} G_{2α}(s, u)` for `α ≤ α'`. -/
-theorem gaussianDecay_sq_le {α α' s : ℝ} (hαα' : α ≤ α') (hs : 0 < s) (u : Vec d) :
+theorem gaussianDecay_sq_le_mul {α α' s : ℝ} (hαα' : α ≤ α') (hs : 0 < s) (u : Vec d) :
     gaussianDecay α' s u ^ 2 ≤ s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) s u := by
   unfold gaussianDecay
   have hq : 0 ≤ euclideanSq u := by
@@ -336,7 +336,7 @@ theorem gaussian_amgm {α γ t s lam : ℝ} (hα : 0 < α) (hγ : 0 < γ) (ht : 
     have hE1 : cγ * gaussianDecay (2 * α) t (z - y) * w = gaussianDecay α' t (z - y) ^ 2 := by
       rw [← gaussianDecay_mul_eq_sq α γ t (z - y), gaussianDecay_eq_mul_euclideanHeatKernel hγ ht]
       ring
-    have hE2 := gaussianDecay_sq_le (d := d) (α := α) (α' := α') (by linarith) hs (x - z)
+    have hE2 := gaussianDecay_sq_le_mul (d := d) (α := α) (α' := α') (by linarith) hs (x - z)
     have hQw : P ^ 2 ≤ Q z * w := by
       have h0 : 0 ≤ gaussianDecay α' t (z - y) ^ 2 := sq_nonneg _
       calc P ^ 2 = gaussianDecay α' t (z - y) ^ 2 * gaussianDecay α' s (x - z) ^ 2 := by ring
@@ -358,9 +358,9 @@ theorem gaussian_amgm {α γ t s lam : ℝ} (hα : 0 < α) (hγ : 0 < γ) (ht : 
       (2 * lam)⁻¹ * Q z := (hF2.const_mul _).add (hQi'.const_mul _)
   have hLm : AEStronglyMeasurable (fun z => F z * gaussianDecay α' t (z - y) *
       gaussianDecay α' s (x - z)) volume :=
-    (hFm.mul ((continuous_gaussianDecay₉ α' t).comp
+    (hFm.mul ((continuous_gaussianDecay_l99 α' t).comp
       (continuous_id.sub continuous_const)).aestronglyMeasurable).mul
-      ((continuous_gaussianDecay₉ α' s).comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+      ((continuous_gaussianDecay_l99 α' s).comp (continuous_const.sub continuous_id)).aestronglyMeasurable
   have hLi : Integrable fun z => F z * gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z) := by
     refine hRi.mono' hLm (Eventually.of_forall fun z => ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (mul_nonneg (hF0 z)
@@ -450,8 +450,9 @@ theorem exists_weighted_sq_le (hd : 1 ≤ d) {γ : ℝ} (hγ : 0 < γ) :
 /-- **`∇φ_e` against a Gaussian centred at `y`**: for a corrector `φ` with the oscillation bound of
 Lemma 3.17 at `y` above `X ≥ 1`, `z ↦ Φ(τ, z − y) (∂_iφ(z))²` is integrable for every `τ > 0`. The
 Caccioppoli inequality (`corrector_grad_bound_of_correctorL2`, AKM 21428-21432) bounds
-`‖∇φ‖_{L̲²(B_R(y))}` for `R ≥ X`, and the layer cake (8.61) integrates it against the Gaussian. This
-justifies the splitting of the integral in Step 1 (the print integrates by parts without comment). -/
+`‖∇φ‖_{L̲²(B_R(y))}` for `R ≥ X`, and the layer cake (8.61) integrates it against the Gaussian.
+Filled gap (integrability; not printed): this justifies the splitting of the integral in Step 1 (the print
+integrates by parts without comment). -/
 theorem integrable_heatKernel_mul_grad_sq (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (a : CoefficientField d Λ) (e : Vec d) {φ : Vec d → ℝ} {Dφ : Vec d → Vec d}
     (hw : HasWeakGradient univ φ Dφ)
