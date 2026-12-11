@@ -50,7 +50,7 @@ theorem exists_exp_neg_mul_sq_le {c β : ℝ} (hc : 0 < c) :
     _ ≤ (N.factorial : ℝ) / c ^ N * (r ^ β)⁻¹ :=
         mul_le_mul_of_nonneg_left (inv_anti₀ (Real.rpow_pos_of_pos hr0 _) hrb) (by positivity)
 
-theorem euclideanNorm_pos_of_ne_zero {ξ : Vec d} (h : ξ ≠ 0) : 0 < euclideanNorm ξ := by
+private theorem euclideanNorm_pos_of_ne_zero {ξ : Vec d} (h : ξ ≠ 0) : 0 < euclideanNorm ξ := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp h
   have hi' : ξ i ≠ 0 := by simpa using hi
   unfold euclideanNorm
