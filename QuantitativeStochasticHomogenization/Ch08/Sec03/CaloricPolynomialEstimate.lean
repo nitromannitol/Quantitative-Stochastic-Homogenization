@@ -5,7 +5,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec02.HarmonicPolynomials
 /-!
 # (8.33) for every `k`: from the unit cylinder to `Q_r` and to a constant matrix
 
-Armstrong–Kuusi–Mourrat, Exercise 8.10, (8.33). The estimate is reduced, as for `k = 1`
+Armstrong–Kuusi–Mourrat, Exercise 8.10, (8.33) (AKM 19722-19735; the change of variables of
+AKM 19135-19136). The estimate is reduced, as for `k = 1`
 (`exists_affine_ae_caloric_identity_estimate`, `exists_affine_ae_caloric_const_estimate`), to the
 heat equation on the unit cylinder, where it is the parabolic Taylor estimate of the hint of
 Exercise 8.10; that unit-scale estimate is the input `caloricPolyUnitEstimate_statement`.
@@ -487,7 +488,11 @@ theorem exists_caloricPoly_ae_identity_estimate {k : ℕ}
 /-- **(8.33) at small ratios for a constant symmetric matrix** `1 ≤ A ≤ Λ`
 (`caloricPolyApproximation_small_statement`), from the unit-cylinder estimate: with `A = M Mᵀ`,
 `v (y, t) = w (M y, t)` solves the heat equation on `Q_{r/√Λ}`, and the polynomial is
-`P (M⁻¹ x, t)`. For `k = 1` this is `exists_affine_ae_caloric_const_estimate`. -/
+`P (M⁻¹ x, t)`. For `k = 1` this is `exists_affine_ae_caloric_const_estimate`.
+
+Filled gap (AKM 19729-19735, Exercise 8.10): the hint is applied to the heat equation on the unit
+cylinder; (8.33) for `ā` on `Q_r` follows by the parabolic dilation and `x = My`, `MMᵀ = ā`
+(AKM 19135-19136), which gives `s ≤ r/(2√Λ)`. Route audit ra224: PASS. -/
 theorem caloricPolyApproximation_small {Λ : ℝ} (hΛ : 1 ≤ Λ) {k : ℕ}
     (hunit : caloricPolyUnitEstimate_statement d k) :
     caloricPolyApproximation_small_statement d Λ k := by
@@ -583,7 +588,11 @@ theorem caloricPolyApproximation_small {Λ : ℝ} (hΛ : 1 ≤ Λ) {k : ℕ}
 `|w - p| ≤ |w| + |p|` on `Q_s ⊆ Q_{r/2}`, where `|w| ≤ C ‖w‖_{L̲²(Q_r)}` by (8.30) and
 `|p| ≤ C ‖p‖_{L̲²(Q_{θ₀ r})} ≤ C (‖w‖_{L̲²(Q_{θ₀ r})} + ‖w - p‖_{L̲²(Q_{θ₀ r})}) ≤ C ‖w‖_{L̲²(Q_r)}`
 by the equivalence of norms on the polynomials of parabolic degree at most `k`; and
-`(s/r)^{k+1} ≥ θ₀^{k+1}`. -/
+`(s/r)^{k+1} ≥ θ₀^{k+1}`.
+
+Filled gap (AKM 19729-19735, Exercise 8.10): for `s ∈ (r/(2√Λ), r/2]`, `|w − p| ≤ |w| + |p|`
+with (8.30) at order zero and the equivalence of norms on the polynomials of parabolic degree at
+most `k`. Route audit ra224: PASS. -/
 theorem caloricPolyApproximation_of_small {Λ : ℝ} {k : ℕ}
     (hsmall : caloricPolyApproximation_small_statement d Λ k)
     (hbd : caloricInteriorBound_statement d Λ) (hnorm : parabolicPolyNormEquiv_statement d k) :

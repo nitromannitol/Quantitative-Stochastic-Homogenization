@@ -477,19 +477,6 @@ private theorem le_of_le_add_tendsto_b14 {x c W : ℝ≥0∞} (hc : c ≠ ⊤) {
   have := ge_of_tendsto' hlim h
   rwa [zero_add, add_zero] at this
 
-private theorem norm_le_euclideanNorm_b14 (v : Vec d) : ‖v‖ ≤ euclideanNorm v :=
-  (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => by
-    rw [Real.norm_eq_abs]
-    exact coordinate_abs_le_euclideanNorm v i
-
-private theorem euclideanNorm_le_mul_norm_b14 (v : Vec d) : euclideanNorm v ≤ d * ‖v‖ := by
-  have h2 : euclideanNorm v ≤ ∑ j, |v j| := euclideanNorm_le_sum_abs_apply v
-  have h3 : ∑ j, |v j| ≤ ∑ _j : Fin d, ‖v‖ := Finset.sum_le_sum fun j _ => by
-    rw [← Real.norm_eq_abs]
-    exact norm_le_pi_norm v j
-  have h4 : ∑ _j : Fin d, ‖v‖ = d * ‖v‖ := by simp
-  linarith
-
 private theorem euclideanNorm_le_sub_add_b14 (x a : Vec d) :
     euclideanNorm x ≤ euclideanNorm (x - a) + euclideanNorm a := by
   have h := euclideanNorm_add_le (x - a) a
@@ -519,7 +506,7 @@ theorem proposition_B_14_H2_convex {U : Set (Vec d)} (hUb : Bornology.IsBounded 
   obtain ⟨ε, hε, hεU⟩ := Metric.isOpen_iff.1 hUo a haU
   have hball : ball a ε ⊆ U := fun x hx => hεU (by
     rw [Metric.mem_ball, dist_eq_norm]
-    exact (norm_le_euclideanNorm_b14 (x - a)).trans_lt hx)
+    exact (norm_le_euclideanNorm (x - a)).trans_lt hx)
   obtain ⟨ρ, hρ⟩ := hUb.subset_closedBall a
   set R₀ : ℝ := d * |ρ| + 1 with hR₀def
   have hR : U ⊆ ball a R₀ := fun x hx => by
@@ -528,7 +515,7 @@ theorem proposition_B_14_H2_convex {U : Set (Vec d)} (hUb : Bornology.IsBounded 
       rw [Metric.mem_closedBall, dist_eq_norm] at this
       exact this.trans (le_abs_self ρ)
     show euclideanNorm (x - a) < R₀
-    have h1 := euclideanNorm_le_mul_norm_b14 (x - a)
+    have h1 := euclideanNorm_le_mul_norm (x - a)
     have h2 : (d : ℝ) * ‖x - a‖ ≤ d * |ρ| := mul_le_mul_of_nonneg_left hxρ (Nat.cast_nonneg d)
     linarith
   have hne : U.Nonempty := ⟨a, haU⟩

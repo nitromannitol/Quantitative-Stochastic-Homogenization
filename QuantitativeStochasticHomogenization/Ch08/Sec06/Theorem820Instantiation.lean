@@ -233,9 +233,12 @@ and family `P_a` as in `theorem_8_20_statement` there is a lattice family `Yl �
 `Yl(z) ≤ O_{((σ+d)/2+d)/2}(C₀)`, with `Theorem820ScaleAt` almost surely at the corrector exponent
 `θ = β(d - σ)` (the print's `δ(d - σ)` read at the scale `X_{(σ+d)/2}`).
 
-Three of its parts are not consequences of the hypotheses of `theorem_8_20_statement` in the
-library: (3.94) at every centre (Remark 3.19), (8.52) (Theorem 8.15 needs `IsParabolicGreenRegular`
-and the scale of Theorem 8.7) and (E.8) (Proposition E.1, the construction of `P`). -/
+When this input was introduced, three of its parts were not consequences of the hypotheses of
+`theorem_8_20_statement` in the library: (3.94) at every centre (Remark 3.19), (8.52) (Theorem
+8.15 and the scale of Theorem 8.7) and (E.8) (Proposition E.1, the construction of `P`). (3.94)
+and (8.52) are now proved (`theorem820NamedScaleInputs_of_green`,
+`theorem820LipschitzScaleInput_holds`), and `theorem820ScaleInputs_of`
+(`Theorem820ScaleInputsProved.lean`) reduces the whole input to `propositionE1_statement`. -/
 def Theorem820ScaleInputs : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ β : ℝ, 0 < β ∧ β * d ≤ 1 ∧ ∀ σ : ℝ, 0 < σ → σ < d →
   ∃ C₀ K : ℝ, 0 < C₀ ∧ ∀ CA : ℝ → ℝ, ∃ CG CE : ℝ → ℝ,
