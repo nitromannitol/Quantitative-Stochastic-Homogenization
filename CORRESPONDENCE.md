@@ -243,6 +243,12 @@ of each module names the source files and commits.
   from Lemmas 4.21-4.22 on the classes `FlucLaw` (`uniformLocalizationJ1Full_of_flucApproximation`), and these from
   (4.91) (`flucApproximationEstimates_holds`): `uniformLocalizationJ1Full_holds`.
   Status: proved, printed route (route audit qa-328b PASS for Step 4).
+  Filled gap (E-4.27-S6 item 9), an internal strengthening (director's decision on qa-369 RESUME item 1; the frozen
+  statement is unchanged): the same construction (`familyJ1` of a localized family) gives a localized energy that is
+  moreover jointly measurable, `(a, x) ↦ 1_U(x) J₁^{(δ)}(a, x, r, p, q)` `F(V) ⊗ Borel`-measurable when
+  `B_{r^{1+δ}}(x) ⊆ V` for `x ∈ U` (`uniformLocalizationJ1Full_of_loc_pilotAll_measurable`,
+  `uniformLocalizationJ1Full_holds_measurable`, from `measurable_indicator_familyJ1`); the proof of
+  `uniformLocalizationJ1Full_of_loc_pilotAll` is now its first clause.
 - **Lemma 4.22** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`; frozen statement `lemma_4_22_statement_l270`):
   under `Fluc(s, α)` with a bounded jointly measurable version of `J₁`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ > 0`,
   `0 < γ < α(1+δ) + δ`, `sγ < d` and `r ≥ 2`, `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every

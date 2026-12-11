@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem46Localization
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421Bridge
 import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenFromSlope
+import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizedEnergyJointMeasurability
 
 /-!
 # Theorem 4.6 (iv) without the excluded corner: Step 4 of the printed proof at the exponent `s`
@@ -30,6 +31,12 @@ its proof fixes `s ∈ (0, 2)`, (4.84), AKM 10052-10053) at the exponent `s` of 
   `uniformLocalizationJ1Full_of_flucApproximation`, and with `FlucApproximationEstimates` from
   (4.91) (`flucApproximationEstimates_holds`): `uniformLocalizationJ1Full_holds`, and
   `uniformLocalizationJ1_holds` (the statement with the corner excluded) from it.
+* Filled gap (E-4.27-S6 item 9): the same construction gives a localized `J₁^{(δ)}` that is
+  jointly measurable in the coefficients and the centre, `(a, x) ↦ 1_U(x) J₁^{(δ)}(a, x, r, p, q)`
+  `F(V) ⊗ Borel`-measurable when `B_{r^{1+δ}}(x) ⊆ V` for `x ∈ U`
+  (`uniformLocalizationJ1Full_of_loc_pilotAll_measurable`,
+  `uniformLocalizationJ1Full_holds_measurable`; `measurable_indicator_familyJ1`). An internal
+  strengthening; the frozen statement is unchanged.
 -/
 
 open MeasureTheory
@@ -66,17 +73,33 @@ def UniformLocalizationJ1Full : Prop :=
           AEOsBound P (fun a => |J1Heat a z r p q - Jδ a z r p q|) s
             (C * r ^ (-(min ((d : ℝ) / s) ((d : ℝ) / 2 * (1 + δ) + δ) - ε)))
 
-/-- **Step 4 of the proof of Theorem 4.6** (AKM 8776-8779), part (iv), from Proposition 4.11 in
-the two forms it is used in: at the exponents of the bootstrap (`hloc`, which gives `Fluc(s, d/2)`
-for `s ∈ (0, 2)`) and at the exponent `s` of the statement and `α = d/2` (`hpilot`), with
-`Fluc(s, d/2)` for `s ∈ (0, 2)`
-(`exists_uniform_flucEstimateAt_half_dim`), and `η = ε`. Below `r = 2`, and for `γ ≤ 0`, the
-localization is `0` and `J₁` is bounded (fill, `aeOsBound_abs_J1Heat_sub_zero`). -/
-theorem uniformLocalizationJ1Full_of_loc_pilotAll
+/-- Filled gap (E-4.27-S6 item 9): joint measurability of the localized J₁, from the construction
+of Theorem 4.6 (iv). **Step 4 of the proof of Theorem 4.6** (AKM 8776-8779), part (iv), with the
+localized energy of the construction (`familyJ1` of a localized family), which is moreover jointly
+measurable in the coefficients and the centre (`measurable_indicator_familyJ1`). From Proposition
+4.11 in the two forms it is used in: at the exponents of the bootstrap (`hloc`, which gives
+`Fluc(s, d/2)` for `s ∈ (0, 2)`) and at the exponent `s` of the statement and `α = d/2`
+(`hpilot`), with `Fluc(s, d/2)` for `s ∈ (0, 2)` (`exists_uniform_flucEstimateAt_half_dim`), and
+`η = ε`. Below `r = 2`, and for `γ ≤ 0`, the localization is `0` and `J₁` is bounded (fill,
+`aeOsBound_abs_J1Heat_sub_zero`). -/
+theorem uniformLocalizationJ1Full_of_loc_pilotAll_measurable
     (hloc : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → UniformLocalizationEstimates d Λ)
-    (hpilot : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → PilotLocalizationEstimatesAll d Λ) :
-    UniformLocalizationJ1Full := by
-  intro d hd Λ s δ ε hΛ hs0 hs2 hδ hε
+    (hpilot : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → PilotLocalizationEstimatesAll d Λ)
+    (d : ℕ) (hd : 2 ≤ d) (Λ s δ ε : ℝ) (hΛ : 1 < Λ) (hs0 : 0 < s) (hs2 : s < 2) (hδ : 0 < δ)
+    (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∃ Jδ : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ,
+      (∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
+          euclideanNorm p < 1 → euclideanNorm q < 1 →
+          @Measurable (CoefficientField d Λ) ℝ (localSigma (ball z (r ^ (1 + δ))))
+            inferInstance (fun a => Jδ a z r p q) ∧
+          AEOsBound P (fun a => |J1Heat a z r p q - Jδ a z r p q|) s
+            (C * r ^ (-(min ((d : ℝ) / s) ((d : ℝ) / 2 * (1 + δ) + δ) - ε)))) ∧
+      ∀ (r : ℝ) (p q : Vec d) (U V : Set (Vec d)), MeasurableSet U →
+        (∀ x ∈ U, ball x (r ^ (1 + δ)) ⊆ V) →
+        @Measurable (CoefficientField d Λ × Vec d) ℝ
+          (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+          (fun w => U.indicator (fun x => Jδ w.1 x r p q) w.2) := by
   have hΛ0 : 0 ≤ Λ := by linarith
   have hd0 : 0 < d := by omega
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
@@ -89,7 +112,13 @@ theorem uniformLocalizationJ1Full_of_loc_pilotAll
   by_cases hγ0 : γ ≤ 0
   · -- `γ ≤ 0`: the localization `0` works, `J₁` being bounded on the unit ball
     refine ⟨(|Λ| + 1) / Real.log 2 ^ s⁻¹, hBpos, fun _ _ _ _ _ => 0,
-      fun P hP z r hr p q hp hq => ⟨measurable_const, ?_⟩⟩
+      fun P hP z r hr p q hp hq => ⟨measurable_const, ?_⟩, fun r p q U V _ _ => ?_⟩
+    swap
+    · have h0 : (fun w : CoefficientField d Λ × Vec d =>
+          U.indicator (fun _ => (0 : ℝ)) w.2) = fun _ => 0 :=
+        funext fun w => by simp
+      rw [h0]
+      exact @measurable_const _ _ _ (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
     have : IsProbabilityMeasure P := hP.1
     refine (aeOsBound_abs_J1Heat_sub_zero hd0 hΛ0 hs0 z (by linarith) hp hq).mono_scale ?_
     exact le_mul_of_one_le_right hBpos.le (Real.one_le_rpow hr (by linarith))
@@ -104,7 +133,8 @@ theorem uniformLocalizationJ1Full_of_loc_pilotAll
   obtain ⟨W, hWm⟩ := exists_localizedFamily_measurable d hΛ0 δ
     (min ((d : ℝ) / 2 * (1 + δ) + δ) ((d : ℝ) / s) - ε) αc hσ hθ hC₀
   refine ⟨max D ((|Λ| + 1) / Real.log 2 ^ s⁻¹ * 2 ^ γ), lt_max_of_lt_left hD, familyJ1 W,
-    fun P hP z r hr p q hp hq => ⟨?_, ?_⟩⟩
+    fun P hP z r hr p q hp hq => ⟨?_, ?_⟩,
+    fun r p q U V hU hV => measurable_indicator_familyJ1 hΛ0 hσ hθ hC₀ W r p q hU hV⟩
   · by_cases hr2 : 2 ≤ r
     · have he : (fun a => familyJ1 W a z r p q) = fun a => localizedJ1 (W a z r hr2) r p q := by
         funext a
@@ -151,6 +181,18 @@ theorem uniformLocalizationJ1Full_of_loc_pilotAll
             rw [Real.rpow_neg hr0.le]; ring
         _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) hpos.le
 
+/-- **Step 4 of the proof of Theorem 4.6** (AKM 8776-8779), part (iv), from Proposition 4.11 in
+the two forms it is used in (`uniformLocalizationJ1Full_of_loc_pilotAll_measurable`, its first
+clause). -/
+theorem uniformLocalizationJ1Full_of_loc_pilotAll
+    (hloc : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → UniformLocalizationEstimates d Λ)
+    (hpilot : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → PilotLocalizationEstimatesAll d Λ) :
+    UniformLocalizationJ1Full := by
+  intro d hd Λ s δ ε hΛ hs0 hs2 hδ hε
+  obtain ⟨C, hC, Jδ, h, -⟩ := uniformLocalizationJ1Full_of_loc_pilotAll_measurable hloc hpilot
+    d hd Λ s δ ε hΛ hs0 hs2 hδ hε
+  exact ⟨C, hC, Jδ, h⟩
+
 /-- **Proposition 4.11 for the localized energies in the range (4.84)**, `s ∈ (0, 2)`, by the
 printed route (AKM 8713-8717, 10050-10079, 10474-10552): the localized families are built at the
 same `α` as `Fluc(s, α)`, from Lemmas 4.21-4.22 on the classes `FlucLaw`
@@ -183,5 +225,32 @@ hypothesis (`UniformLocalizationJ1`): `uniformLocalizationJ1Full_holds`, the hyp
 theorem uniformLocalizationJ1_holds : UniformLocalizationJ1 :=
   fun d hd Λ s δ ε hΛ hs0 hs2 hδ hε _ =>
     uniformLocalizationJ1Full_holds d hd Λ s δ ε hΛ hs0 hs2 hδ hε
+
+/-- Filled gap (E-4.27-S6 item 9): joint measurability of the localized J₁, from the construction
+of Theorem 4.6 (iv). **Theorem 4.6 (iv)** (AKM 8666-8674) as in `uniformLocalizationJ1Full_holds`,
+with a localized energy `J₁^{(δ)}` such that moreover, for every measurable set `U` of centres and
+every `V ⊇ B_{r^{1+δ}}(x)` (`x ∈ U`), `(a, x) ↦ 1_U(x) J₁^{(δ)}(a, x, r, p, q)` is
+`F(V) ⊗ Borel`-measurable. Same construction (`familyJ1` of a localized family,
+`measurable_indicator_familyJ1`); an internal strengthening, the frozen statement is unchanged. -/
+theorem uniformLocalizationJ1Full_holds_measurable (d : ℕ) (hd : 2 ≤ d) (Λ s δ ε : ℝ)
+    (hΛ : 1 < Λ) (hs0 : 0 < s) (hs2 : s < 2) (hδ : 0 < δ) (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∃ Jδ : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ,
+      (∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
+          euclideanNorm p < 1 → euclideanNorm q < 1 →
+          @Measurable (CoefficientField d Λ) ℝ (localSigma (ball z (r ^ (1 + δ))))
+            inferInstance (fun a => Jδ a z r p q) ∧
+          AEOsBound P (fun a => |J1Heat a z r p q - Jδ a z r p q|) s
+            (C * r ^ (-(min ((d : ℝ) / s) ((d : ℝ) / 2 * (1 + δ) + δ) - ε)))) ∧
+      ∀ (r : ℝ) (p q : Vec d) (U V : Set (Vec d)), MeasurableSet U →
+        (∀ x ∈ U, ball x (r ^ (1 + δ)) ⊆ V) →
+        @Measurable (CoefficientField d Λ × Vec d) ℝ
+          (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+          (fun w => U.indicator (fun x => Jδ w.1 x r p q) w.2) :=
+  uniformLocalizationJ1Full_of_loc_pilotAll_measurable
+    (fun _ hd' _ hΛ' => uniformLocalizationEstimates_of_flucApproximation hΛ'
+      (flucApproximationEstimates_holds hd' hΛ'))
+    (fun _ hd' _ hΛ' => pilotLocalizationEstimatesAll_of_flucApproximation hΛ'
+      (flucApproximationEstimates_holds hd' hΛ')) d hd Λ s δ ε hΛ hs0 hs2 hδ hε
 
 end QSH
