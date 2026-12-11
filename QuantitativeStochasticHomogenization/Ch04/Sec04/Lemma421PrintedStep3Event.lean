@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep3Assembly
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma420
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38AllK
+import QuantitativeStochasticHomogenization.Ch03.Sec03.Implication348
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38IIIPrimeOne
 import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianCorrectorBounds
 
@@ -39,12 +40,6 @@ theorem neg_mem_solutionGrowthSpace {a : CoefficientField d Λ} {k : ℕ} {ψ : 
   rw [e]
   exact ⟨fun R hR => (isSolutionBall_of_mem_solutionGrowthSpace hψ hR).const_mul (-1),
     by simpa only [e2] using hψ.2⟩
-
-theorem sub_mem_solutionGrowthSpace {a : CoefficientField d Λ} {k : ℕ} {φ ψ : Vec d → ℝ}
-    (hφ : φ ∈ solutionGrowthSpace a k) (hψ : ψ ∈ solutionGrowthSpace a k) :
-    (fun x => φ x - ψ x) ∈ solutionGrowthSpace a k := by
-  have h := add_mem_solutionGrowthSpace hφ (neg_mem_solutionGrowthSpace hψ)
-  simpa only [← sub_eq_add_neg] using h
 
 /-- The event of Step 3 above the scale `X`: Theorem 3.8 (i)_m and (iii)_m, Lemma 4.20 at
 `k = m`, and `C_I R^{-δ} ≤ ½` for `R ≥ X`. -/
