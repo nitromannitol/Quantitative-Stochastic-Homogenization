@@ -268,13 +268,67 @@ theorem SublinearCorrectorFamily.sqrt_objective_minimizer_le {Λ : ℝ} {a : Coe
   have h := Real.sqrt_le_sqrt hmin
   linarith
 
+/-- **The absorption of Step 3** (the real algebra closing `estimate_4_99_absorbed`): from (4.99)
+in real form `|B₁| Z² ≤ C(1 + C₂₀)(B + J₀ + K₁(1 + C_I)² G² (S/T)^{2m} e)`, the growth
+`G ≤ 3 C_P (T/S)^m F`, the triangle inequality `F ≤ a' + Z`, (4.100) at `t = S`
+(`|B₁| a'² ≤ J₀`) and the smallness `C(1 + C₂₀)(18 C_P² K₁)(1 + C_I)² e ≤ |B₁|/2`:
+`Z² ≤ (2C(1 + C₂₀) + 1)/|B₁| · (B + J₀)`. -/
+theorem absorb_4_99 {C C20 K₁ CI CP B J0 B1 S T Z G F a' e : ℝ} {m : ℕ} (hS : 0 < S) (hT : 0 < T)
+    (hB10 : 0 < B1) (hC : 0 ≤ C) (hC20 : 0 ≤ C20) (hK₁ : 0 ≤ K₁) (hCI : 0 ≤ CI) (hB : 0 ≤ B)
+    (hJ0nn : 0 ≤ J0) (he0 : 0 ≤ e) (hG0 : 0 ≤ G) (hF0 : 0 ≤ F)
+    (hG2 : G ≤ 3 * CP * (T / S) ^ m * F) (hF2 : F ≤ a' + Z) (ha'2 : B1 * a' ^ 2 ≤ J0)
+    (h1 : B1 * Z ^ 2 ≤ C * (1 + C20) * (B + J0 + K₁ * (1 + CI) ^ 2 * G ^ 2 *
+      (S / T) ^ (2 * m) * e))
+    (hexp : C * (1 + C20) * (18 * CP ^ 2 * K₁) * (1 + CI) ^ 2 * e ≤ B1 / 2) :
+    Z ^ 2 ≤ (2 * C * (1 + C20) + 1) / B1 * (B + J0) := by
+  have hGsq : G ^ 2 * (S / T) ^ (2 * m) ≤ 9 * CP ^ 2 * F ^ 2 := by
+    have hsq : G ^ 2 ≤ (3 * CP * (T / S) ^ m * F) ^ 2 := pow_le_pow_left₀ hG0 hG2 2
+    have e1 : ((T / S) ^ m) ^ 2 * (S / T) ^ (2 * m) = 1 := by
+      rw [← pow_mul, mul_comm m 2, ← mul_pow, div_mul_div_comm, mul_comm T S,
+        div_self (mul_pos hS hT).ne', one_pow]
+    calc G ^ 2 * (S / T) ^ (2 * m) ≤ (3 * CP * (T / S) ^ m * F) ^ 2 * (S / T) ^ (2 * m) :=
+          mul_le_mul_of_nonneg_right hsq (by positivity)
+      _ = 9 * CP ^ 2 * F ^ 2 * (((T / S) ^ m) ^ 2 * (S / T) ^ (2 * m)) := by ring
+      _ = 9 * CP ^ 2 * F ^ 2 := by rw [e1, mul_one]
+  have hFsq : F ^ 2 ≤ 2 * a' ^ 2 + 2 * Z ^ 2 := by
+    have := pow_le_pow_left₀ hF0 hF2 2
+    linarith [sq_nonneg (a' - Z)]
+  set Q : ℝ := C * (1 + C20) * K₁ * (1 + CI) ^ 2 * e with hQ
+  have hQ0 : 0 ≤ Q := by positivity
+  have hexp' : Q * (18 * CP ^ 2) ≤ B1 / 2 := by
+    have : C * (1 + C20) * (18 * CP ^ 2 * K₁) * (1 + CI) ^ 2 * e = Q * (18 * CP ^ 2) := by
+      rw [hQ]
+      ring
+    rw [← this]
+    exact hexp
+  have hlast : C * (1 + C20) * (K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e) ≤
+      B1 / 2 * (a' ^ 2 + Z ^ 2) := by
+    calc C * (1 + C20) * (K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e)
+        = Q * (G ^ 2 * (S / T) ^ (2 * m)) := by rw [hQ]; ring
+      _ ≤ Q * (9 * CP ^ 2 * (2 * a' ^ 2 + 2 * Z ^ 2)) := by
+          refine mul_le_mul_of_nonneg_left (hGsq.trans ?_) hQ0
+          exact mul_le_mul_of_nonneg_left hFsq (by positivity)
+      _ = Q * (18 * CP ^ 2) * (a' ^ 2 + Z ^ 2) := by ring
+      _ ≤ B1 / 2 * (a' ^ 2 + Z ^ 2) := mul_le_mul_of_nonneg_right hexp' (by positivity)
+  have hmain : B1 * Z ^ 2 ≤ (2 * C * (1 + C20) + 1) * (B + J0) := by
+    have hCB : 0 ≤ C * (1 + C20) * (B + J0) := by positivity
+    have e1 : C * (1 + C20) * (B + J0 + K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e) =
+        C * (1 + C20) * (B + J0) +
+          C * (1 + C20) * (K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e) := by ring
+    rw [e1] at h1
+    linarith [h1, hlast, ha'2]
+  rw [div_mul_eq_mul_div, le_div_iff₀ hB10]
+  linarith
+
 /-- **(4.99) on the event of Step 3, with the remainder absorbed** (item C of the quantitative
 (4.88)): the hypotheses of `estimate_4_99_on_event`, plus the smallness
 `C (1 + C₂₀) K₁ (1 + C_I)² e^{−(T/S)²/(2c)} ≤ |B₁|/2` of the factor of the last term (it holds for
-`T/S = r^ε` large). The last term `K₁ (1 + C_I)² ‖ũ − (v − c)‖²_{L̲²(B_T)} (S/T)^{2m} e^{−(T/S)²/(2c)}`
-of (4.99) is bounded through `ũ − (v − c) ∈ A_m`:
+`T/S = r^ε` large). The last term
+`K₁ (1 + C_I)² ‖ũ − (v − c)‖²_{L̲²(B_T)} (S/T)^{2m} e^{−(T/S)²/(2c)}` of (4.99) is bounded through
+`ũ − (v − c) ∈ A_m`:
 * Theorem 3.8 (i)_m on the event (`statementI`, `C_I R^{−δ} ≤ ½`) and the growth of polynomials of
-  degree `≤ m` (`scalarRms_poly_growth`): `‖ũ − (v − c)‖_{L̲²(B_T)} ≤ 3 C_P (T/S)^m ‖ũ − (v − c)‖_{L̲²(B_S)}`;
+  degree `≤ m` (`scalarRms_poly_growth`):
+  `‖ũ − (v − c)‖_{L̲²(B_T)} ≤ 3 C_P (T/S)^m ‖ũ − (v − c)‖_{L̲²(B_S)}`;
 * (4.100) at `t = S`: `‖ũ − w‖_{L̲²(B_S)} ≤ |B₁|^{−1/2} K₀ C_III C_w (S/T)^m S`;
 and is absorbed into the left side. The conclusion is
 `‖w − (v − c)‖²_{L̲²(B_S)} ≤ (2C(1 + C₂₀) + 1)/|B₁| · (B + (K₀ C_III C_w)² (S/T)^{2m} S²)`. -/
@@ -464,45 +518,8 @@ theorem estimate_4_99_absorbed {Λ : ℝ} (hd : 2 ≤ d) {σ θ : ℝ} (hσ : 0 
     calc S ^ d * (B1 * a' ^ 2) = S ^ d * B1 * a' ^ 2 := by ring
       _ ≤ S ^ d * J0 := h'
   -- (5) absorption
-  have hGsq : G ^ 2 * (S / T) ^ (2 * m) ≤ 9 * CP ^ 2 * F ^ 2 := by
-    have hsq : G ^ 2 ≤ (3 * CP * (T / S) ^ m * F) ^ 2 := pow_le_pow_left₀ hG0 hG2 2
-    have e1 : ((T / S) ^ m) ^ 2 * (S / T) ^ (2 * m) = 1 := by
-      rw [← pow_mul, mul_comm m 2, ← mul_pow, div_mul_div_comm, mul_comm T S,
-        div_self (mul_pos hS hT).ne', one_pow]
-    calc G ^ 2 * (S / T) ^ (2 * m) ≤ (3 * CP * (T / S) ^ m * F) ^ 2 * (S / T) ^ (2 * m) :=
-          mul_le_mul_of_nonneg_right hsq (by positivity)
-      _ = 9 * CP ^ 2 * F ^ 2 * (((T / S) ^ m) ^ 2 * (S / T) ^ (2 * m)) := by ring
-      _ = 9 * CP ^ 2 * F ^ 2 := by rw [e1, mul_one]
-  have hFsq : F ^ 2 ≤ 2 * a' ^ 2 + 2 * Z ^ 2 := by
-    have := pow_le_pow_left₀ hF0 hF2 2
-    linarith [sq_nonneg (a' - Z)]
-  set Q : ℝ := C * (1 + C20) * K₁ * (1 + CI) ^ 2 * e with hQ
-  have hQ0 : 0 ≤ Q := by positivity
-  have hexp' : Q * (18 * CP ^ 2) ≤ B1 / 2 := by
-    have : C * (1 + C20) * (18 * CP ^ 2 * K₁) * (1 + CI) ^ 2 * e = Q * (18 * CP ^ 2) := by
-      rw [hQ]
-      ring
-    rw [← this]
-    exact hexp
-  have hlast : C * (1 + C20) * (K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e) ≤
-      B1 / 2 * (a' ^ 2 + Z ^ 2) := by
-    calc C * (1 + C20) * (K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e)
-        = Q * (G ^ 2 * (S / T) ^ (2 * m)) := by rw [hQ]; ring
-      _ ≤ Q * (9 * CP ^ 2 * (2 * a' ^ 2 + 2 * Z ^ 2)) := by
-          refine mul_le_mul_of_nonneg_left (hGsq.trans ?_) hQ0
-          exact mul_le_mul_of_nonneg_left hFsq (by positivity)
-      _ = Q * (18 * CP ^ 2) * (a' ^ 2 + Z ^ 2) := by ring
-      _ ≤ B1 / 2 * (a' ^ 2 + Z ^ 2) := mul_le_mul_of_nonneg_right hexp' (by positivity)
-  have hmain : B1 * Z ^ 2 ≤ (2 * C * (1 + C20) + 1) * (B + J0) := by
-    have hCB : 0 ≤ C * (1 + C20) * (B + J0) := by positivity
-    have e1 : C * (1 + C20) * (B + J0 + K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e) =
-        C * (1 + C20) * (B + J0) +
-          C * (1 + C20) * (K₁ * (1 + CI) ^ 2 * G ^ 2 * (S / T) ^ (2 * m) * e) := by ring
-    rw [e1] at h1
-    have hJ0nn : 0 ≤ J0 := by positivity
-    linarith [h1, hlast, ha'2]
-  rw [div_mul_eq_mul_div, le_div_iff₀ hB10]
-  linarith
+  have hJ0nn : 0 ≤ J0 := by positivity
+  exact absorb_4_99 hS hT hB10 hC.le hC20 hK₁ hCI hB hJ0nn he0 hG0 hF0 hG2 hF2 ha'2 h1 hexp
 
 /-- **Step 3 at `v = ℓ_{e_j} + φ_{e_j}`** (item C of the quantitative (4.88)): on the event of
 Step 3 above `X ≤ S`, above the scale `R₀ ≤ S` of the corrector family, for the coordinate
@@ -525,7 +542,8 @@ theorem SublinearCorrectorFamily.step3_bound {Λ : ℝ} (hd : 2 ≤ d) {σ θ : 
       scalarRms volume (ball 0 S) (fun x => w.potential x -
           ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)) ^ 2 ≤
         (2 * C * (1 + C20) + 1) / volume.real (ball (0 : Vec d) 1) *
-          (4 * C₂ * (C₁ * S ^ (-μ) * S) ^ 2 + (K₀ * CIII * C₀) ^ 2 * (S / T) ^ (2 * m) * S ^ 2) := by
+          (4 * C₂ * (C₁ * S ^ (-μ) * S) ^ 2 +
+            (K₀ * CIII * C₀) ^ 2 * (S / T) ^ (2 * m) * S ^ 2) := by
   obtain ⟨C₂, hC₂, hobj⟩ := SublinearCorrectorFamily.objective_le (d := d) hσ hθ hθ1 hdm
   obtain ⟨C, c, K₁, K₀, hC, hc, hK₁, hK₀, h99⟩ := estimate_4_99_absorbed (Λ := Λ) hd hσ hθ hθ1 hm
   refine ⟨C₂, C, c, K₁, K₀, hC₂, hC, hc, hK₁, hK₀, fun a D μ C₁ R₀ F hμ hC₁ A CI δ CIII C20 σ₀
@@ -562,10 +580,11 @@ theorem SublinearCorrectorFamily.step3_bound {Λ : ℝ} (hd : 2 ≤ d) {σ θ : 
     (by positivity) hexp w (F.harmonicA1 hμ j) hw.1 h94
 
 /-- **Decay of an element of `A₁` to a constant on smaller balls**, from Theorem 3.8 (i)₁ above
-`X` (an affine `p ∈ Ā₁` with `‖f − p‖_{L̲²(B_R)} ≤ C_I R^{−δ} ‖p‖_{L̲²(B_R)}`, `C_I R^{−δ} ≤ ½`): there is
-a constant `c'` (the value `p(0)`) with, for every `ρ ≥ X`,
-`‖f − c'‖_{L̲²(B_ρ)} ≤ (C_I ρ^{−δ} (1 + ρ/S) + ρ/S) · 2 C_h ‖f‖_{L̲²(B_S)}`, `C_h(d)` the constant of
-(3.27) for degree `≤ 1` (the linear part of `p` scales like `ρ`, its constant part not at all). -/
+`X` (an affine `p ∈ Ā₁` with `‖f − p‖_{L̲²(B_R)} ≤ C_I R^{−δ} ‖p‖_{L̲²(B_R)}`, `C_I R^{−δ} ≤ ½`):
+there is a constant `c'` (the value `p(0)`) with, for every `ρ ≥ X`,
+`‖f − c'‖_{L̲²(B_ρ)} ≤ (C_I ρ^{−δ} (1 + ρ/S) + ρ/S) · 2 C_h ‖f‖_{L̲²(B_S)}`, `C_h(d)` the constant
+of (3.27) for degree `≤ 1` (the linear part of `p` scales like `ρ`, its constant part not at
+all). -/
 theorem decay_of_statementI_one :
     ∃ Ch : ℝ, 0 ≤ Ch ∧ ∀ {A : Mat d} {CI δ X S : ℝ} {f p : Vec d → ℝ}, 0 < X → X ≤ S → 0 ≤ CI →
       (∀ R : ℝ, MemLp f 2 (volume.restrict (ball (0 : Vec d) R))) → p ∈ harmonicPolys A 1 →
@@ -855,7 +874,8 @@ theorem norm_heatTuple_sub_of_4101 :
 
 /-- The triangle inequality for `‖·‖_{L̲²(U)}` on differences. -/
 theorem vectorRms_sub_le_421 {U : Set (Vec d)} (h0 : volume U ≠ 0) (ht : volume U ≠ ⊤)
-    {F G : Vec d → Vec d} (hF : MemLp F 2 (volume.restrict U)) (hG : MemLp G 2 (volume.restrict U)) :
+    {F G : Vec d → Vec d} (hF : MemLp F 2 (volume.restrict U))
+    (hG : MemLp G 2 (volume.restrict U)) :
     vectorRms volume U (fun y => F y - G y) ≤ vectorRms volume U F + vectorRms volume U G := by
   have h := Lemma415Iteration.vectorRms_add_le h0 ht hF hG.neg
   have e1 : (fun y => F y + (-G) y) = fun y => F y - G y := funext fun y => by
@@ -1198,15 +1218,18 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd :
       ∃ (u : HarmonicA1 a) (c'' : ℝ),
         scalarRms volume (ball 0 r) (fun x => u.potential x - (x - 0) j - c'') ≤
           d * 2 ^ (d + 2) * ((CIII + 1) * scalarRms volume (ball 0 S) (fun x => w.potential x -
-                ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y))) / S * (r + C₁ * r ^ (1 - μ)) +
+                ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y))) / S *
+              (r + C₁ * r ^ (1 - μ)) +
             C₁ * r ^ (1 - μ) ∧
         ‖heatTuple hr.ne' w.toPair.2 - heatTuple hr.ne' (u.ballGrad 0 T)‖ ≤
           Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * (volume.real (ball (0 : Vec d) 1) *
-            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ * scalarRms volume (ball 0 S) (fun x => w.potential x -
-                ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)))) ^ 2 +
+            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ * scalarRms volume (ball 0 S)
+                (fun x => w.potential x -
+                  ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y)))) ^ 2 +
               G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d *
                 (2 * C₀ + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) *
-                  (d * 2 ^ (d + 2) * ((CIII + 1) * scalarRms volume (ball 0 S) (fun x => w.potential x -
+                  (d * 2 ^ (d + 2) * ((CIII + 1) * scalarRms volume (ball 0 S)
+                    (fun x => w.potential x -
                 ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y))) / S *
                     (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) := by
   obtain ⟨G₁, G₂, hG1, hG2, h45⟩ := norm_heatTuple_sub_of_4101 (d := d)
@@ -1359,8 +1382,8 @@ theorem localizationDistance491_le_of_corrected_frame {Λ : ℝ}
       linarith
     have hμ2 : 0 < μ₀ / 2 := by linarith
     obtain ⟨hspan, hmem⟩ := matchedColumns_of_frame hJ hr u hμ2 hlowG
-    have h := localizationDistance491_le_of_matched' hr W (fun i => heatTuple hr ((u i).ballGrad 0 T))
-      hμ2 hρ0 hspan hmem hρi hlowG
+    have h := localizationDistance491_le_of_matched' hr W
+      (fun i => heatTuple hr ((u i).ballGrad 0 T)) hμ2 hρ0 hspan hmem hρi hlowG
     refine h.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
     field_simp
     ring
@@ -1373,11 +1396,11 @@ theorem localizationDistance491_le_of_corrected_frame {Λ : ℝ}
 /-- **The left side of (4.91) on the good event, given (4.102) for the printed columns**
 (route steps 4-5 of qa-249h3, deterministic): on the events of Step 3 at `m = 1` above `X ≤ r`
 and of the description of `A₁`, above the scale `R₀ ≤ r` of the corrector family with
-`d 2^{d+1} C₁ S^{−μ} ≤ 1/2` and (4.87) for the `v_j`, if `Z_j = ‖w_j − (v_j − c_j)‖_{L̲²(B_S)} ≤ Z_b`
-for the coordinates `w_j` of `V_r^δ`, the sublinearity bound of `column_bounds` at `Z_b` is
-`≤ ε₀ r` (`d ε₀² ≤ 4^{−d}/16`) and its column bound at `Z_b` is `≤ μ₀/4` (`μ₀ = √m/d`,
-`m = heatGramConstant d`), and the printed columns satisfy `‖√Φ_r ∇w_i − √Φ_r ∇u_i‖ ≤ ρ`, then
-the left side of (4.91) is at most `8ρ/μ₀`. -/
+`d 2^{d+1} C₁ S^{−μ} ≤ 1/2` and (4.87) for the `v_j`, if
+`Z_j = ‖w_j − (v_j − c_j)‖_{L̲²(B_S)} ≤ Z_b` for the coordinates `w_j` of `V_r^δ`, the
+sublinearity bound of `column_bounds` at `Z_b` is `≤ ε₀ r` (`d ε₀² ≤ 4^{−d}/16`) and its column
+bound at `Z_b` is `≤ μ₀/4` (`μ₀ = √m/d`, `m = heatGramConstant d`), and the printed columns
+satisfy `‖√Φ_r ∇w_i − √Φ_r ∇u_i‖ ≤ ρ`, then the left side of (4.91) is at most `8ρ/μ₀`. -/
 theorem localizationDistance491_le_on_event {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     ∃ G₁ G₂ : ℝ, 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
     ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
@@ -1399,7 +1422,8 @@ theorem localizationDistance491_le_on_event {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 
               G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d *
                 (2 * C₀ + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) *
                   (d * 2 ^ (d + 2) * ((CIII + 1) * Zb) / S *
-                    (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) ≤ Real.sqrt (heatGramConstant d) / d / 4 →
+                    (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) ≤
+        Real.sqrt (heatGramConstant d) / d / 4 →
       0 ≤ ρ →
       (∀ i, ‖heatTuple hr.ne' (W.coordinate i).toPair.2 - heatTuple hr.ne' ((u i).ballGrad 0 T)‖ ≤
         ρ) →
@@ -1425,7 +1449,8 @@ theorem localizationDistance491_le_on_event {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 
     gcongr
   have hframe := frame_of_sublinear_columns hd hr hrT u' c'' hsub hε
   have hκ : ∀ j, ‖heatTuple hr.ne' (W.coordinate j).toPair.2 -
-      heatTuple hr.ne' ((u' j).ballGrad 0 T)‖ ≤ Real.sqrt (heatGramConstant d) / d / 4 := fun j => by
+      heatTuple hr.ne' ((u' j).ballGrad 0 T)‖ ≤ Real.sqrt (heatGramConstant d) / d / 4 :=
+      fun j => by
     refine (hκ' j).trans (le_trans ?_ hκb)
     have hZj := hZ j
     have hZ0 : 0 ≤ scalarRms volume (ball 0 S) (fun x => (W.coordinate j).potential x -
@@ -1456,17 +1481,20 @@ of the ruling qa-249h3: `r₀(γ, δ, s, α, d, Λ)`): with `S = r^{1+δ−ε}`,
 `0 < ε < δ`, `μ > 0`, `m ≥ 1` and `ζ(r) = (K (S^{−2μ} + r^{−2εm}))^{1/2}` (so that
 `Z_b = S ζ`), eventually in `r`: `2r ≤ S`, `A₁ S^{−μ} ≤ 1/2`, the tail of Step 3
 `A₂ e^{−(T/S)²/A₃} ≤ B`, the sublinearity bound `A₄ ζ (1 + C₁ r^{−μ}) + C₁ r^{−μ} ≤ ε₀` and the
-column bound `(A₅ (G₁ (A₆ (r/S) ζ)² + G₂ e^{−S/(2r)} (T/r)^d (A₇ + A₈ ζ (2 + 2C₁ (2T)^{−μ}))²))^{1/2}
-≤ κ₀`. -/
+column bound
+`(A₅ (G₁ (A₆ (r/S) ζ)² + G₂ e^{−S/(2r)} (T/r)^d (A₇ + A₈ ζ (2 + 2C₁ (2T)^{−μ}))²))^{1/2} ≤ κ₀`. -/
 theorem eventually_smallness_421 {δ ε μ : ℝ} (hε : 0 < ε) (hεδ : ε < δ) (hμ : 0 < μ) {m : ℕ}
     (hm : 1 ≤ m) (K A₁ A₂ A₃ B A₄ C₁ A₅ G₁ A₆ G₂ A₇ A₈ ε₀ κ₀ : ℝ) (hA₃ : 0 < A₃) (hB : 0 < B)
     (hε₀ : 0 < ε₀) (hκ₀ : 0 < κ₀) :
     ∀ᶠ r : ℝ in atTop, 2 * r ≤ r ^ (1 + δ - ε) ∧ A₁ * (r ^ (1 + δ - ε)) ^ (-μ) ≤ 1 / 2 ∧
       A₂ * Real.exp (-(r ^ (1 + δ) / r ^ (1 + δ - ε)) ^ 2 / A₃) ≤ B ∧
-      A₄ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) * (1 + C₁ * r ^ (-μ)) + C₁ * r ^ (-μ) ≤ ε₀ ∧
-      Real.sqrt (A₅ * (G₁ * (A₆ * (r / r ^ (1 + δ - ε)) * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m)))) ^ 2 +
+      A₄ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) *
+          (1 + C₁ * r ^ (-μ)) + C₁ * r ^ (-μ) ≤ ε₀ ∧
+      Real.sqrt (A₅ * (G₁ * (A₆ * (r / r ^ (1 + δ - ε)) *
+          Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m)))) ^ 2 +
         G₂ * (Real.exp (-(r ^ (1 + δ - ε) / (2 * r))) * (r ^ (1 + δ) / r) ^ d) *
-          (A₇ + A₈ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) * (2 + 2 * C₁ * (2 * r ^ (1 + δ)) ^ (-μ))) ^ 2)) ≤ κ₀ := by
+          (A₇ + A₈ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) *
+            (2 + 2 * C₁ * (2 * r ^ (1 + δ)) ^ (-μ))) ^ 2)) ≤ κ₀ := by
   have hδ : 0 < δ := hε.trans hεδ
   have ha : 0 < 1 + δ - ε := by linarith
   have hb : 0 < 1 + δ := by linarith
@@ -1477,7 +1505,9 @@ theorem eventually_smallness_421 {δ ε μ : ℝ} (hε : 0 < ε) (hεδ : ε < �
   have fμ : Tendsto (fun r : ℝ => r ^ (-μ)) atTop (𝓝 0) := tendsto_rpow_neg_atTop hμ
   have f2T : Tendsto (fun r : ℝ => (2 * r ^ (1 + δ)) ^ (-μ)) atTop (𝓝 0) :=
     (tendsto_rpow_neg_atTop hμ).comp ((tendsto_rpow_atTop hb).const_mul_atTop two_pos)
-  have hζ : Tendsto (fun r : ℝ => Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m)))) atTop (𝓝 0) := by
+  have hζ :
+      Tendsto (fun r : ℝ => Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 +
+        (r ^ (-ε)) ^ (2 * m)))) atTop (𝓝 0) := by
     have h := (((f1.pow 2).add (f2.pow (2 * m))).const_mul K).sqrt
     have e : Real.sqrt (K * ((0 : ℝ) ^ 2 + (0 : ℝ) ^ (2 * m))) = 0 := by
       rw [zero_pow two_ne_zero, zero_pow (by omega), add_zero, mul_zero, Real.sqrt_zero]
@@ -1519,20 +1549,24 @@ theorem eventually_smallness_421 {δ ε μ : ℝ} (hε : 0 < ε) (hεδ : ε < �
     have h := (Real.tendsto_exp_atBot.comp h1).const_mul A₂
     rw [mul_zero] at h
     exact (h.eventually (gt_mem_nhds hB)).mono fun r hr => hr.le
-  have c4 : ∀ᶠ r : ℝ in atTop, A₄ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) * (1 + C₁ * r ^ (-μ)) + C₁ * r ^ (-μ) ≤ ε₀ := by
+  have c4 : ∀ᶠ r : ℝ in atTop,
+      A₄ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) *
+      (1 + C₁ * r ^ (-μ)) + C₁ * r ^ (-μ) ≤ ε₀ := by
     have h := ((hζ.const_mul A₄).mul ((fμ.const_mul C₁).const_add 1)).add (fμ.const_mul C₁)
     have e : A₄ * 0 * (1 + C₁ * 0) + C₁ * 0 = (0 : ℝ) := by ring
     rw [e] at h
     exact (h.eventually (gt_mem_nhds hε₀)).mono fun r hr => hr.le
   have c5 : ∀ᶠ r : ℝ in atTop,
-      Real.sqrt (A₅ * (G₁ * (A₆ * (r / r ^ (1 + δ - ε)) * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m)))) ^ 2 +
+      Real.sqrt (A₅ * (G₁ * (A₆ * (r / r ^ (1 + δ - ε)) *
+          Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m)))) ^ 2 +
         G₂ * (Real.exp (-(r ^ (1 + δ - ε) / (2 * r))) * (r ^ (1 + δ) / r) ^ d) *
-          (A₇ + A₈ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) * (2 + 2 * C₁ * (2 * r ^ (1 + δ)) ^ (-μ))) ^ 2)) ≤ κ₀ := by
+          (A₇ + A₈ * Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) *
+            (2 + 2 * C₁ * (2 * r ^ (1 + δ)) ^ (-μ))) ^ 2)) ≤ κ₀ := by
     have h := ((((((fdiv.const_mul A₆).mul hζ).pow 2).const_mul G₁).add ((ftail.const_mul G₂).mul
-      ((((hζ.const_mul A₈).mul ((f2T.const_mul (2 * C₁)).const_add 2)).const_add A₇).pow 2))).const_mul
-        A₅).sqrt
-    have e : Real.sqrt (A₅ * (G₁ * (A₆ * 0 * 0) ^ 2 + G₂ * 0 * (A₇ + A₈ * 0 * (2 + 2 * C₁ * 0)) ^ 2)) =
-        0 := by
+      ((((hζ.const_mul A₈).mul ((f2T.const_mul (2 * C₁)).const_add 2)).const_add A₇).pow 2))
+        ).const_mul A₅).sqrt
+    have e : Real.sqrt (A₅ * (G₁ * (A₆ * 0 * 0) ^ 2 +
+        G₂ * 0 * (A₇ + A₈ * 0 * (2 + 2 * C₁ * 0)) ^ 2)) = 0 := by
       simp
     rw [e] at h
     exact (h.eventually (gt_mem_nhds hκ₀)).mono fun r hr => hr.le
@@ -1602,9 +1636,12 @@ theorem localizationDistance491_le_eventually {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1
   have hζ0 : 0 ≤ ζ := Real.sqrt_nonneg _
   have hrS : r ≤ (r ^ (1 + δ - ε)) := by linarith
   -- (4.99) at `Z_b = (r ^ (1 + δ - ε)) ζ`
-  have hZ : ∀ j, scalarRms volume (ball 0 (r ^ (1 + δ - ε))) (fun x => (W.coordinate j).potential x -
-      ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 (r ^ (1 + δ - ε)), F.φ j y)) ≤ (r ^ (1 + δ - ε)) * ζ := fun j => by
-    have h := h3 a F hμ hC₁ Am CIm δm CIIIm C20m σ₀m Xm (r ^ (1 + δ - ε)) (r ^ (1 + δ)) C₀ j (W.coordinate j) hEm hCIm hδm
+  have hZ : ∀ j, scalarRms volume (ball 0 (r ^ (1 + δ - ε)))
+      (fun x => (W.coordinate j).potential x -
+        ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 (r ^ (1 + δ - ε)), F.φ j y)) ≤
+      (r ^ (1 + δ - ε)) * ζ := fun j => by
+    have h := h3 a F hμ hC₁ Am CIm δm CIIIm C20m σ₀m Xm (r ^ (1 + δ - ε)) (r ^ (1 + δ)) C₀ j
+      (W.coordinate j) hEm hCIm hδm
       hCIIIm hC20m hσm hSp hXm (hR₀.trans hrS) hST h3'
       (W.selected j).1 (hcol j)
     have hST' : (r ^ (1 + δ - ε)) / (r ^ (1 + δ)) = r ^ (-ε) := by
@@ -1612,16 +1649,20 @@ theorem localizationDistance491_le_eventually {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1
       congr 1
       ring
     have hle : (2 * C * (1 + C20m) + 1) / V1 *
-        (4 * C₂ * (C₁ * (r ^ (1 + δ - ε)) ^ (-μ) * (r ^ (1 + δ - ε))) ^ 2 + (K₀ * CIIIm * C₀) ^ 2 * ((r ^ (1 + δ - ε)) / (r ^ (1 + δ))) ^ (2 * m) * (r ^ (1 + δ - ε)) ^ 2) ≤
+        (4 * C₂ * (C₁ * (r ^ (1 + δ - ε)) ^ (-μ) * (r ^ (1 + δ - ε))) ^ 2 +
+          (K₀ * CIIIm * C₀) ^ 2 * ((r ^ (1 + δ - ε)) / (r ^ (1 + δ))) ^ (2 * m) *
+            (r ^ (1 + δ - ε)) ^ 2) ≤
         ((r ^ (1 + δ - ε)) * ζ) ^ 2 := by
-      rw [show ((r ^ (1 + δ - ε)) * ζ) ^ 2 = (r ^ (1 + δ - ε)) ^ 2 * ζ ^ 2 by ring, hζ, Real.sq_sqrt (mul_nonneg hK0 (add_nonneg (sq_nonneg _)
+      rw [show ((r ^ (1 + δ - ε)) * ζ) ^ 2 = (r ^ (1 + δ - ε)) ^ 2 * ζ ^ 2 by ring, hζ,
+        Real.sq_sqrt (mul_nonneg hK0 (add_nonneg (sq_nonneg _)
         (pow_nonneg (Real.rpow_nonneg hr0.le _) _))), hST']
       have hm1 := le_max_left (4 * C₂ * C₁ ^ 2) ((K₀ * CIIIm * C₀) ^ 2)
       have hm2 := le_max_right (4 * C₂ * C₁ ^ 2) ((K₀ * CIIIm * C₀) ^ 2)
       have hp1 : 0 ≤ ((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 := sq_nonneg _
       have hp2 : 0 ≤ (r ^ (-ε)) ^ (2 * m) := pow_nonneg (Real.rpow_nonneg hr0.le _) _
       have e : (2 * C * (1 + C20m) + 1) / V1 *
-          (4 * C₂ * (C₁ * (r ^ (1 + δ - ε)) ^ (-μ) * (r ^ (1 + δ - ε))) ^ 2 + (K₀ * CIIIm * C₀) ^ 2 * (r ^ (-ε)) ^ (2 * m) * (r ^ (1 + δ - ε)) ^ 2) =
+          (4 * C₂ * (C₁ * (r ^ (1 + δ - ε)) ^ (-μ) * (r ^ (1 + δ - ε))) ^ 2 +
+            (K₀ * CIIIm * C₀) ^ 2 * (r ^ (-ε)) ^ (2 * m) * (r ^ (1 + δ - ε)) ^ 2) =
           (r ^ (1 + δ - ε)) ^ 2 * (Kc * (4 * C₂ * C₁ ^ 2 * ((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 +
             (K₀ * CIIIm * C₀) ^ 2 * (r ^ (-ε)) ^ (2 * m))) := by
         rw [hKc]; ring
@@ -1632,17 +1673,21 @@ theorem localizationDistance491_le_eventually {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1
       refine le_trans (le_of_eq (by ring)) (le_trans (add_le_add
         (mul_le_mul_of_nonneg_right hm1 hp1) (mul_le_mul_of_nonneg_right hm2 hp2))
         (le_of_eq (by ring)))
-    have hZ0 : 0 ≤ scalarRms volume (ball (0 : Vec d) (r ^ (1 + δ - ε))) (fun x => (W.coordinate j).potential x -
-      ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 (r ^ (1 + δ - ε)), F.φ j y)) := scalarRms_nonneg _ _
+    have hZ0 : 0 ≤ scalarRms volume (ball (0 : Vec d) (r ^ (1 + δ - ε)))
+      (fun x => (W.coordinate j).potential x -
+        ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 (r ^ (1 + δ - ε)), F.φ j y)) :=
+      scalarRms_nonneg _ _
     exact (pow_le_pow_iff_left₀ hZ0 (by positivity) two_ne_zero).1 (h.trans hle)
   have hrμ : r ^ (1 - μ) = r * r ^ (-μ) := by
     rw [show 1 - μ = 1 + -μ by ring, Real.rpow_add hr0, Real.rpow_one]
   have h2Tμ : (2 * (r ^ (1 + δ))) ^ (1 - μ) = 2 * (r ^ (1 + δ)) * (2 * (r ^ (1 + δ))) ^ (-μ) := by
     rw [show 1 - μ = 1 + -μ by ring, Real.rpow_add (by positivity), Real.rpow_one]
-  refine hev H a hJ F hμ A1 CI1 δ1 CIII1 C201 σ₀1 θ1 X1 r (r ^ (1 + δ - ε)) (r ^ (1 + δ)) C₀ ((r ^ (1 + δ - ε)) * ζ) ε₀ ρ σ θ hr0 W u hE1 hCIII1
+  refine hev H a hJ F hμ A1 CI1 δ1 CIII1 C201 σ₀1 θ1 X1 r (r ^ (1 + δ - ε)) (r ^ (1 + δ)) C₀
+    ((r ^ (1 + δ - ε)) * ζ) ε₀ ρ σ θ hr0 W u hE1 hCIII1
     hX1 hR₀ h1 hST hC₀ hC₁ (by linarith [h2]) hcol hZ hε₀d ?_ ?_ hρ0 hρi
   · -- sublinearity
-    have e : (d : ℝ) * 2 ^ (d + 2) * ((CIII1 + 1) * ((r ^ (1 + δ - ε)) * ζ)) / (r ^ (1 + δ - ε)) * (r + C₁ * r ^ (1 - μ)) +
+    have e : (d : ℝ) * 2 ^ (d + 2) * ((CIII1 + 1) * ((r ^ (1 + δ - ε)) * ζ)) / (r ^ (1 + δ - ε)) *
+          (r + C₁ * r ^ (1 - μ)) +
         C₁ * r ^ (1 - μ) = r * (A₄ * ζ * (1 + C₁ * r ^ (-μ)) + C₁ * r ^ (-μ)) := by
       rw [hrμ, hA₄]
       field_simp
@@ -1661,7 +1706,11 @@ scale `R₀ ≤ r` of the corrector family with `d 2^{d+1} C₁ S^{−μ} ≤ 1/
 `‖∇w‖_{L̲²(B_T)} ≤ C₀`, Step 4 at `v − c` gives `u ∈ A₁` with, for
 `Z = ‖w − (v − c)‖_{L̲²(B_S)}` and `Q = d 2^{d+2} (C_III + 1) Z / S`,
 `‖√Φ_r ∇w − √Φ_r ∇u‖ ≤ (c_d |B₁| (G₁ (rK)² + G₂ e^{−S/(2r)} (T/r)^d M²))^{1/2}`, `K = C S⁻² Z`,
-`M = C₀ + C₀' + 64 Λ^{1/2} 2^{d/2} Q (2T + C₁ (2T)^{1−μ}) / T`. -/
+`M = C₀ + C₀' + 64 Λ^{1/2} 2^{d/2} Q (2T + C₁ (2T)^{1−μ}) / T`.
+
+Filled gap: the print's `‖∇u_j‖_{L̲²(B_T)} ⩽ C` (Step 5, AKM 10424-10428) is bounded through the
+slope of the Step-4 correction (`exists_ae_eq_slope`, `slope_le`); the bound is random through `Z`
+and enters `ρ`. -/
 theorem HarmonicA1.column_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     ∃ G₁ G₂ : ℝ, 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
     ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
@@ -1677,10 +1726,13 @@ theorem HarmonicA1.column_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
       ∃ u : HarmonicA1 a,
         ‖heatTuple hr.ne' w.toPair.2 - heatTuple hr.ne' (u.ballGrad 0 T)‖ ≤
           Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * (volume.real (ball (0 : Vec d) 1) *
-            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ * scalarRms volume (ball 0 S) (fun x => w.potential x - (v.potential x - c)))) ^ 2 +
+            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ *
+                scalarRms volume (ball 0 S) (fun x => w.potential x - (v.potential x - c)))) ^ 2 +
               G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d *
                 (C₀ + C₀' + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) *
-                  (d * 2 ^ (d + 2) * ((CIII + 1) * scalarRms volume (ball 0 S) (fun x => w.potential x - (v.potential x - c))) / S *
+                  (d * 2 ^ (d + 2) * ((CIII + 1) *
+                    scalarRms volume (ball 0 S) (fun x => w.potential x - (v.potential x - c))) /
+                      S *
                     (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) := by
   obtain ⟨G₁, G₂, hG1, hG2, h45⟩ := norm_heatTuple_sub_of_4101 (d := d)
   refine ⟨G₁, G₂, hG1, hG2, fun H a hJ D μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ C₀' c v w
@@ -1773,7 +1825,8 @@ theorem HarmonicA1.column_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
 /-- The Gaussian pairing of `u − x_j` is integrable for `u ∈ A₁`. -/
 theorem HarmonicA1.integrable_heatKernel_mul_sub_coordinate {Λ : ℝ} {a : CoefficientField d Λ}
     (u : HarmonicA1 a) (j : Fin d) {t : ℝ} (ht : 0 < t) (x : Vec d) :
-    Integrable (fun y => euclideanHeatKernel t (y - x) * (u.potential y - dot (unitVector j) y)) := by
+    Integrable
+      (fun y => euclideanHeatKernel t (y - x) * (u.potential y - dot (unitVector j) y)) := by
   -- the potential
   obtain ⟨R₀, hR₀, hball⟩ := u.exists_integral_ball_sq_potential_le
   have hu := integrable_heatKernel_mul_abs_of_sq ht u.aestronglyMeasurable_potential
@@ -1848,8 +1901,8 @@ theorem HarmonicA1.exists_normalization {Λ : ℝ} {a : CoefficientField d Λ} (
 /-! ## One printed column on the good event -/
 
 /-- **Steps 3-5 for one printed column on the good event**: if the objective of (4.94) at
-`w_j − (v_j + c)` is at most `B₀` (Step 2), then (4.99) with the absorption of Step 3 (at the exponent
-`m`) bounds `Z = ‖w_j − (v_j + c)‖_{L̲²(B_S)}` by
+`w_j − (v_j + c)` is at most `B₀` (Step 2), then (4.99) with the absorption of Step 3 (at the
+exponent `m`) bounds `Z = ‖w_j − (v_j + c)‖_{L̲²(B_S)}` by
 `Z_b = ((2C(1 + C₂₀) + 1)|B₁|⁻¹ (B₀² + (K₀ C_III C₀)² (S/T)^{2m} S²))^{1/2}`, and Steps 4-5
 (`HarmonicA1.column_bound`) give `u_j ∈ A₁` with `‖√Φ_r ∇w_j − √Φ_r ∇u_j‖` bounded by the
 right side of (4.102) at `Z_b`. -/
@@ -1876,11 +1929,13 @@ theorem printed_column_on_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ �
       ∃ u : HarmonicA1 a,
         ‖heatTuple hr.ne' w.toPair.2 - heatTuple hr.ne' (u.ballGrad 0 T)‖ ≤
           Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * (volume.real (ball (0 : Vec d) 1) *
-            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ * Real.sqrt ((2 * C * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1) *
+            (G₁ * (r * (constant4101 d Λ CIII * (S ^ 2)⁻¹ *
+                Real.sqrt ((2 * C * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1) *
                   (B₀ ^ 2 + (K₀ * CIIIm * C₀) ^ 2 * (S / T) ^ (2 * m) * S ^ 2)))) ^ 2 +
               G₂ * Real.exp (-(S / (2 * r))) * (T / r) ^ d *
                 (C₀ + C₀' + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) *
-                  (d * 2 ^ (d + 2) * ((CIII + 1) * Real.sqrt ((2 * C * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1) *
+                  (d * 2 ^ (d + 2) * ((CIII + 1) *
+                    Real.sqrt ((2 * C * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1) *
                   (B₀ ^ 2 + (K₀ * CIIIm * C₀) ^ 2 * (S / T) ^ (2 * m) * S ^ 2))) / S *
                     (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) := by
   obtain ⟨C, c', K₁, K₀, hC, hc, hK₁, hK₀, h499⟩ := estimate_4_99_absorbed (Λ := Λ) hd hσ hθ hθ1 hm

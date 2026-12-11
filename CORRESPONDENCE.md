@@ -1766,7 +1766,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   of the deterministic `r₀`; all are `O_γs(C)`. Route (qa-249h3 route, step 4, slope form): the energy of `u_j` on `B_T`
   in (4.102) is bounded through the slope of the Step-4 correction, `φ' = k + Σ b_i (x_i + φ_i)` a.e. on the event of the
   description of `A₁` (`SublinearCorrectorFamily.exists_ae_eq_slope`), with `Σ|b_i| ≤ d 2^{d+2} ‖φ'‖_{L̲²(B_S)}/S`
-  (`SublinearCorrectorFamily.slope_le`). The constant `C₀` of (4.87) is
+  (`SublinearCorrectorFamily.slope_le`). Filled gap (Step 5): the print's `‖∇u_j‖_{L̲²(B_T)} ⩽ C` (AKM 10424-10428) is
+  bounded through that slope; the bound is random through `Z` and enters `ρ` (`HarmonicA1.column_bound`). Filled gap
+  (audit qa-310, Step 3): Lemma 4.20 has no `1_{B_T}`; the remainder of (4.93) for `ũ_j − v_j` is bounded by
+  Theorem 3.8 (i)_m, (3.27) and the Gaussian tail, and absorbed (`estimate_4_99_absorbed`). The constant `C₀` of (4.87) is
   `max(4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2}, 128 Λ^{1/2} 2^{d/2}(1 + C₁))`, `C₃` of (3.86) and `C₁` of the corrector family.
 
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)

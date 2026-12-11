@@ -17,8 +17,8 @@ The proof follows the book: Step 2 ((4.94), `estimate_4_94`), Step 3 ((4.99) wit
 (`localizationDistance491_le_eventually`), on the event `{Y_{γs} ≤ r}`; off this event the left
 side of (4.91) is at most `2` (`exists_osBound_of_cap`).
 
-Filled gap (ruling qa-249h3): the book's (4.88) is used in a quantitative form, a deterministic lower
-bound of the frame of the localized basis on `{r ≥ r₀} ∩ {Y_{γs} ≤ r}`.
+Filled gap (ruling qa-249h3): the book's (4.88) is used in a quantitative form, a deterministic
+lower bound of the frame of the localized basis on `{r ≥ r₀} ∩ {Y_{γs} ≤ r}`.
 CORRESPONDENCE: `Y_{γs}` includes the sublinearity scale of the correctors (Definition 4.5); here
 it is the maximum of the scales of Lemma 4.20 (at `k = m` and `k = 1`), of the corrector family at
 the exponent `γs`, of Definition 4.5, of Lemma 3.17 and the deterministic `r₀`.
@@ -70,22 +70,16 @@ theorem h386_of_lemma317 {d : ℕ} {Λ : ℝ} {P : Measure (CoefficientField d �
   simp only [HomogenizationData.linearize_grad_unitVector] at h1
   exact (Real.sqrt_le_left hC).1 h1
 
-/-- **Lemma 4.21**, (4.91), as printed: under (4.84) and `Fluc(s, α)`, for every localized family
-`W` with the constants `σ, θ` of Lemma 4.20 at `k = m` (4.86) and the constant `C₀` of (4.87), and
-every `r ≥ 2`, the left-hand side of (4.91) is at most `O_s(C r^{-γ})`. -/
-theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (δ s α γ : ℝ)
-    (hδ : 0 < δ) (hs : 0 < s) (hs2 : s < 2) (hα : 0 < α) (hαd : α ≤ (d : ℝ) / 2)
-    (hγ : 0 < γ) (hγ1 : γ < α * (1 + δ) + δ) (hγ2 : γ < (d : ℝ) / s) :
-    ∃ σ θ C₀ : ℝ, 0 < σ ∧ σ ≤ 1 / 2 ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < C₀ ∧
-      ∀ CF : ℝ, 0 < CF → ∃ C : ℝ, 0 < C ∧
-        ∀ P : Measure (CoefficientField d Λ), FlucLaw s α CF P →
-        ∀ W : LocalizedFamily d Λ δ γ α σ θ C₀, ∀ (r : ℝ) (hr : 2 ≤ r),
-          ∃ Y : CoefficientField d Λ → ℝ, OsBound P Y s (C * r ^ (-γ)) ∧
-            ∀ᵐ a ∂P, localizationDistance491 (W a 0 r hr) r ≤ ENNReal.ofReal (Y a) := by
-  have hΛ0 : 0 < Λ := by linarith
+/-- The exponents of the proof of Lemma 4.21: `ε` of (4.84), with `0 < ε < δ` and
+`ε ≤ (α(1 + δ) + δ − γ)/(1 + α)`, and `m = ⌈d(1 + δ)/ε⌉` of (4.86), with `1 ≤ m`, `d ≤ 2m` and
+`γ < εm`. -/
+theorem exponents_421 {d : ℕ} (hd : 2 ≤ d) {δ α γ : ℝ} (hδ : 0 < δ) (hα : 0 < α)
+    (hαd : α ≤ (d : ℝ) / 2) (hγ1 : γ < α * (1 + δ) + δ) :
+    localizationEpsilon δ α γ ≤ (α * (1 + δ) + δ - γ) / (1 + α) ∧
+      0 < localizationEpsilon δ α γ ∧ localizationEpsilon δ α γ < δ ∧
+      ∃ m : ℕ, 1 ≤ m ∧ d ≤ 2 * m ∧ γ < localizationEpsilon δ α γ * m := by
   have hd0 : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hdpos : (0 : ℝ) < d := by linarith
-  -- the exponents `ε` and `m` of (4.84) and (4.86)
   set ε := localizationEpsilon δ α γ with hεdef
   have hε1 : ε ≤ (α * (1 + δ) + δ - γ) / (1 + α) := min_le_left _ _
   have hε2 : ε ≤ δ / 2 := min_le_right _ _
@@ -106,6 +100,166 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
   have hγm : γ < ε * m := by
     have h1 : α * (1 + δ) ≤ (d : ℝ) / 2 * (1 + δ) := mul_le_mul_of_nonneg_right hαd (by linarith)
     nlinarith
+  exact ⟨hε1, hε0, hεδ, m, hm1, hdm, hγm⟩
+
+/-- A positive upper bound of a real number. -/
+theorem exists_pos_ge_421 (x : ℝ) : ∃ K : ℝ, 0 < K ∧ x ≤ K :=
+  ⟨max x 0 + 1, add_pos_of_nonneg_of_pos (le_max_right _ _) one_pos,
+    by linarith [le_max_left x 0]⟩
+
+/-- The deterministic conditions of the scale `r₀` used in Step 2 of Lemma 4.21: eventually in
+`r`, with `S = r^b`, `1 ≤ σ S`, `C_M S^{−μ_M} ≤ 1/(4Λ)`, `C_M S^{−μ_M} ≤ 1/4` and `1 ≤ r`. -/
+theorem eventually_scale_421 {σ CM μM Λ b : ℝ} (hσ : 0 < σ) (hμM : 0 < μM) (hΛ0 : 0 < Λ)
+    (hb : 0 < b) :
+    ∀ᶠ r : ℝ in atTop, 1 ≤ σ * r ^ b ∧
+      CM * (r ^ b) ^ (-μM) ≤ 1 / (4 * Λ) ∧ CM * (r ^ b) ^ (-μM) ≤ 1 / 4 ∧
+      1 ≤ r := by
+  have hS := tendsto_rpow_atTop hb
+  have f1 := (hS.const_mul_atTop hσ).eventually_ge_atTop 1
+  have f2 : Tendsto (fun r : ℝ => CM * (r ^ b) ^ (-μM)) atTop (𝓝 0) := by
+    have := ((tendsto_rpow_neg_atTop hμM).comp hS).const_mul CM
+    rwa [mul_zero] at this
+  filter_upwards [f1, f2.eventually (Iic_mem_nhds (show (0 : ℝ) < 1 / (4 * Λ) by positivity)),
+    f2.eventually (Iic_mem_nhds (show (0 : ℝ) < 1 / 4 by norm_num)),
+    eventually_ge_atTop (1 : ℝ)] with r h1 h2 h3 h4
+  exact ⟨h1, h2, h3, h4⟩
+
+/-- The maximizers of Step 2 of the proof of Lemma 4.21: for each `j` and `a`, a maximizer `v'_j`
+of `J₁(·, Φ_{0,S}, 0, (2Λ)⁻¹ ā e_j)` wherever the structure of `J₁` and the mask hold (an element
+of `A₁` elsewhere); it is a maximizer almost surely. -/
+theorem exists_maximizers_421 {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ)
+    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (H : HomogenizationData P)
+    {S : ℝ} (hS0 : 0 < S) :
+    ∃ vmax : Fin d → (a : CoefficientField d Λ) → HarmonicA1 a,
+      (∀ j a, J1Structure H a → J1Mask H a (heatKernel 0 S) →
+        IsJ1Maximizer a (heatKernel 0 S) 0
+          ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) (vmax j a)) ∧
+      ∀ j, ∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel 0 S) 0
+        ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) (vmax j a) := by
+  have hex : ∀ (j : Fin d) (a : CoefficientField d Λ), ∃ v : HarmonicA1 a,
+      J1Structure H a → J1Mask H a (heatKernel 0 S) →
+      IsJ1Maximizer a (heatKernel 0 S) 0
+        ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) v := by
+    intro j a
+    by_cases h : J1Structure H a ∧ J1Mask H a (heatKernel 0 S)
+    · obtain ⟨v, hv, -⟩ := h.1.exists_isJ1Maximizer h.2 0
+        ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j))
+      exact ⟨v, fun _ _ => hv⟩
+    · exact ⟨HarmonicA1.ofMem (solutionGrowthSpace_mono (Nat.zero_le 1)
+        (const_mem_solutionGrowthSpace a 0)), fun h1 h2 => absurd ⟨h1, h2⟩ h⟩
+  choose vmax hvmax using hex
+  refine ⟨vmax, hvmax, fun j => ?_⟩
+  filter_upwards [ae_j1Structure hd hΛ hP H, ae_j1Mask_heatKernel hd hΛ hP H] with a h1 h2
+  exact hvmax j a h1 (h2 0 _ hS0)
+
+/-- The `O_s` bound of the printed `ρ` of Lemma 4.21: if `Z'_j ≤ O_s(c₀)` for every `j`, then
+`K r^{−γ} (Σ_j max(c₀⁻¹ Z'_j, 0) + 1) ≤ O_s(K θ_S r^{−γ})`, `θ_S` the constant of the finite sum
+of `O_s(1)` terms and of the constant `1`. -/
+theorem osBound_printed_rho_421 {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {s c₀ K8 r γ : ℝ} (hs : 0 < s) (hc₀0 : 0 < c₀) (hK80 : 0 < K8)
+    (hr0 : 0 < r) {Z' : Fin d → Ω → ℝ} (hZ'Os : ∀ j, OsBound P (Z' j) s c₀) :
+    OsBound P (fun a => K8 * r ^ (-γ) * (∑ j, max (c₀⁻¹ * Z' j a) 0 + 1)) s
+      (K8 * (2 * ((2 : ℝ) ^ s⁻¹ * max
+        ((2 * (2 : ℝ) ^ s⁻¹) ^ (Finset.univ : Finset (Fin d)).card * 1)
+        (1 / Real.log 2 ^ s⁻¹))) * r ^ (-γ)) := by
+  have hj : ∀ j ∈ (Finset.univ : Finset (Fin d)),
+      OsBound P (fun a => max (c₀⁻¹ * Z' j a) 0) s 1 := by
+    intro j _
+    have h := ((hZ'Os j).const_mul (inv_pos.2 hc₀0)).max_zero
+    rwa [inv_mul_cancel₀ hc₀0.ne'] at h
+  have hsum := osBound_finset_sum_of_pos Finset.univ hs one_pos hj
+  have hadd := osBound_add_of_pos hsum (osBound_const_421 (P := P) one_pos hs)
+  have hmul := hadd.const_mul (mul_pos hK80 (Real.rpow_pos_of_pos hr0 (-γ)))
+  refine hmul.mono_scale (le_of_eq ?_)
+  ring
+
+/-- Step 6 of Lemma 4.21 at the printed `ρ`: if the printed columns satisfy
+`‖√Φ_r ∇w_j − √Φ_r ∇u_j‖ ≤ K_ρ r^{−γ} (max(Z_j, 0)/c₀ + 1)` and the left side of (4.91) is at most
+`8ρ/μ₀` whenever every column is within `ρ`, then it is at most
+`8 K_ρ/μ₀ · r^{−γ} (Σ_j max(c₀⁻¹ Z'_j, 0) + 1)` for `Z_j = Z'_j`. -/
+theorem localizationDistance491_le_printed_rho {d : ℕ} {Λ : ℝ} {a : CoefficientField d Λ}
+    {T S σ θ C₀ r γ Kρ c₀ μ₀ : ℝ} (hr0 : 0 < r) (hKρ0 : 0 < Kρ) (hc₀0 : 0 < c₀)
+    (W' : LocalizedBasis a 0 T S σ θ C₀) (u : Fin d → HarmonicA1 a) (Z Z' : Fin d → ℝ)
+    (hZZ : ∀ j, Z j = Z' j)
+    (hu : ∀ j, ‖heatTuple hr0.ne' (W'.coordinate j).toPair.2 -
+        heatTuple hr0.ne' ((u j).ballGrad 0 T)‖ ≤ Kρ * r ^ (-γ) * (max (Z j) 0 / c₀ + 1))
+    (hD : ∀ ρ, 0 ≤ ρ → (∀ i, ‖heatTuple hr0.ne' (W'.coordinate i).toPair.2 -
+        heatTuple hr0.ne' ((u i).ballGrad 0 T)‖ ≤ ρ) →
+      localizationDistance491 W' r ≤ ENNReal.ofReal (8 * ρ / μ₀)) :
+    localizationDistance491 W' r ≤
+      ENNReal.ofReal (8 * Kρ / μ₀ * r ^ (-γ) * (∑ j, max (c₀⁻¹ * Z' j) 0 + 1)) := by
+  set ρ : ℝ := Kρ * r ^ (-γ) * (∑ j, max (Z j) 0 / c₀ + 1) with hρ
+  have hterm : ∀ j, 0 ≤ max (Z j) 0 / c₀ := fun j => div_nonneg (le_max_right _ _) hc₀0.le
+  have hρ0 : 0 ≤ ρ := by
+    have := Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) => hterm j
+    have := Real.rpow_nonneg hr0.le (-γ)
+    positivity
+  have hρi : ∀ i, ‖heatTuple hr0.ne' (W'.coordinate i).toPair.2 -
+      heatTuple hr0.ne' ((u i).ballGrad 0 T)‖ ≤ ρ := fun i => by
+    refine (hu i).trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg hKρ0.le
+      (Real.rpow_nonneg hr0.le _)))
+    have := Finset.single_le_sum (fun j (_ : j ∈ Finset.univ) => hterm j) (Finset.mem_univ i)
+    linarith
+  refine (hD ρ hρ0 hρi).trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
+  have hsum : ∑ j, max (Z j) 0 / c₀ = ∑ j, max (c₀⁻¹ * Z' j) 0 := by
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [hZZ j, ← max_div_div_right hc₀0.le, zero_div, div_eq_inv_mul]
+  rw [hρ, hsum]
+  ring
+
+/-- The scales below the maximum `Y_{γs}` in the proof of Lemma 4.21. -/
+theorem le_of_max_le_421 {x₁ x₂ x₃ x₄ x₅ x₆ r : ℝ}
+    (hXr : max (max (max x₁ x₂) (max x₃ x₄)) (max x₅ x₆) ≤ r) :
+    x₁ ≤ r ∧ x₂ ≤ r ∧ x₃ ≤ r ∧ x₄ ≤ r ∧ x₅ ≤ r := by
+  have hXmr : x₁ ≤ r := le_trans (le_trans (le_max_left _ _) (le_max_left _ _))
+    (le_trans (le_max_left _ _) hXr)
+  have hX1r : x₂ ≤ r := le_trans (le_trans (le_max_right _ _) (le_max_left _ _))
+    (le_trans (le_max_left _ _) hXr)
+  have hRfr : x₃ ≤ r := le_trans (le_trans (le_max_left _ _) (le_max_right _ _))
+    (le_trans (le_max_left _ _) hXr)
+  have hYr : x₄ ≤ r := le_trans (le_trans (le_max_right _ _) (le_max_right _ _))
+    (le_trans (le_max_left _ _) hXr)
+  have hX3r : x₅ ≤ r := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hXr)
+  exact ⟨hXmr, hX1r, hRfr, hYr, hX3r⟩
+
+/-- The scales `S = r^{1+δ−ε}` and `T = r^{1+δ}` of the proof of Lemma 4.21 for `r ≥ 1`:
+`0 < S`, `r ≤ S ≤ T`, `S^{−α} ≤ 1` and `S^{1−α} = S S^{−α}`. -/
+theorem scale_facts_421 {r δ ε α : ℝ} (hr1 : 1 ≤ r) (hε0 : 0 < ε) (hεδ : ε < δ) (hα : 0 < α) :
+    0 < r ^ (1 + δ - ε) ∧ r ≤ r ^ (1 + δ - ε) ∧ r ^ (1 + δ - ε) ≤ r ^ (1 + δ) ∧
+      (r ^ (1 + δ - ε)) ^ (-α) ≤ 1 ∧
+      (r ^ (1 + δ - ε)) ^ (1 - α) = r ^ (1 + δ - ε) * (r ^ (1 + δ - ε)) ^ (-α) := by
+  have hr0 : 0 < r := zero_lt_one.trans_le hr1
+  have hS0 : 0 < r ^ (1 + δ - ε) := Real.rpow_pos_of_pos hr0 _
+  have hrS : r ≤ r ^ (1 + δ - ε) := by
+    calc r = r ^ (1 : ℝ) := (Real.rpow_one r).symm
+      _ ≤ r ^ (1 + δ - ε) := Real.rpow_le_rpow_of_exponent_le hr1 (by linarith)
+  have hST : r ^ (1 + δ - ε) ≤ r ^ (1 + δ) :=
+    Real.rpow_le_rpow_of_exponent_le hr1 (by linarith)
+  have hp1 : (r ^ (1 + δ - ε)) ^ (-α) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos (hr1.trans hrS) (by linarith)
+  have hSa : (r ^ (1 + δ - ε)) ^ (1 - α) =
+      r ^ (1 + δ - ε) * (r ^ (1 + δ - ε)) ^ (-α) := by
+    rw [show (1 : ℝ) - α = 1 + -α by ring, Real.rpow_add hS0, Real.rpow_one]
+  exact ⟨hS0, hrS, hST, hp1, hSa⟩
+
+/-- **Lemma 4.21**, (4.91), as printed: under (4.84) and `Fluc(s, α)`, for every localized family
+`W` with the constants `σ, θ` of Lemma 4.20 at `k = m` (4.86) and the constant `C₀` of (4.87), and
+every `r ≥ 2`, the left-hand side of (4.91) is at most `O_s(C r^{-γ})`. -/
+theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (δ s α γ : ℝ)
+    (hδ : 0 < δ) (hs : 0 < s) (hs2 : s < 2) (hα : 0 < α) (hαd : α ≤ (d : ℝ) / 2)
+    (hγ : 0 < γ) (hγ1 : γ < α * (1 + δ) + δ) (hγ2 : γ < (d : ℝ) / s) :
+    ∃ σ θ C₀ : ℝ, 0 < σ ∧ σ ≤ 1 / 2 ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < C₀ ∧
+      ∀ CF : ℝ, 0 < CF → ∃ C : ℝ, 0 < C ∧
+        ∀ P : Measure (CoefficientField d Λ), FlucLaw s α CF P →
+        ∀ W : LocalizedFamily d Λ δ γ α σ θ C₀, ∀ (r : ℝ) (hr : 2 ≤ r),
+          ∃ Y : CoefficientField d Λ → ℝ, OsBound P Y s (C * r ^ (-γ)) ∧
+            ∀ᵐ a ∂P, localizationDistance491 (W a 0 r hr) r ≤ ENNReal.ofReal (Y a) := by
+  have hΛ0 : 0 < Λ := by linarith
+  have hd0 : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  have hdpos : (0 : ℝ) < d := by linarith
+  -- the exponents `ε` and `m` of (4.84) and (4.86)
+  obtain ⟨hε1, hε0, hεδ, m, hm1, hdm, hγm⟩ := exponents_421 hd hδ hα hαd hγ1
+  set ε := localizationEpsilon δ α γ with hεdef
   have hsγ0 : 0 < γ * s := mul_pos hγ hs
   have hsγd : γ * s < d := (lt_div_iff₀ hs).1 hγ2
   -- Lemma 4.20 at `k = m` and `k = 1` (Step 3), at the exponent `γs`
@@ -138,28 +292,14 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
   obtain ⟨Cp, cₑ, K₁, K₀, G₁, G₂, hCp, hcₑ, hK₁, hK₀, hG₁, hG₂, hcol⟩ :=
     printed_column_on_good_event (d := d) hd hΛ.le hσ₀m hθm hθ1 hm1
   obtain ⟨Ct, hCt, htail⟩ := tail_4_102 (d := d) (γ := γ) hεδ
-  obtain ⟨Kρ, hKρdef⟩ : ∃ Kρ : ℝ, Kρ = max ((Cz + 1) * (Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) *
+  obtain ⟨Kρ, hKρ0, hKρ⟩ := exists_pos_ge_421 ((Cz + 1) *
+        (Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) *
           volume.real (ball (0 : Vec d) 1) * G₁) * constant4101 d Λ CIII1 *
           Real.sqrt ((2 * Cp * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) +
         Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * volume.real (ball (0 : Vec d) 1) * G₂ *
           Ct) * (C₀ + C₀ + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) * ((d : ℝ) * 2 ^ (d + 2)) *
             (CIII1 + 1) * Real.sqrt ((2 * Cp * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) *
-              (2 + 2 * ((1 + (d : ℝ) ^ 2) * CF0))))) 0 + 1 := ⟨_, rfl⟩
-  have hKρ0 : 0 < Kρ := by rw [hKρdef]; exact add_pos_of_nonneg_of_pos (le_max_right _ _) one_pos
-  have hKρ : (Cz + 1) * (Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) *
-          volume.real (ball (0 : Vec d) 1) * G₁) * constant4101 d Λ CIII1 *
-          Real.sqrt ((2 * Cp * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) +
-        Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * volume.real (ball (0 : Vec d) 1) * G₂ *
-          Ct) * (C₀ + C₀ + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) * ((d : ℝ) * 2 ^ (d + 2)) *
-            (CIII1 + 1) * Real.sqrt ((2 * Cp * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) *
-              (2 + 2 * ((1 + (d : ℝ) ^ 2) * CF0)))) ≤ Kρ := by
-    rw [hKρdef]; linarith [le_max_left ((Cz + 1) * (Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) *
-          volume.real (ball (0 : Vec d) 1) * G₁) * constant4101 d Λ CIII1 *
-          Real.sqrt ((2 * Cp * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) +
-        Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * volume.real (ball (0 : Vec d) 1) * G₂ *
-          Ct) * (C₀ + C₀ + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) * ((d : ℝ) * 2 ^ (d + 2)) *
-            (CIII1 + 1) * Real.sqrt ((2 * Cp * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) *
-              (2 + 2 * ((1 + (d : ℝ) ^ 2) * CF0))))) 0]
+              (2 + 2 * ((1 + (d : ℝ) ^ 2) * CF0)))))
   -- the deterministic scale `r₀`
   have hvol : 0 < volume.real (ball (0 : Vec d) 1) := volume_real_ball_pos (0 : Vec d) one_pos
   have ev1 := localizationDistance491_le_eventually (Λ := Λ) hd hΛ.le hσ₀m hθm hθ1 hm1 hdm hε0
@@ -172,18 +312,7 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
     ((d : ℝ) * 2 ^ (d + 1) * ((1 + (d : ℝ) ^ 2) * CF0)) (Cp * (1 + C20m) * K₁ * (1 + CIm) ^ 2)
     (2 * cₑ) (volume.real (ball (0 : Vec d) 1) / 2) 0 0 0 0 0 0 0 0 1 1 (by positivity)
     (by linarith) one_pos one_pos
-  have ev4 : ∀ᶠ r : ℝ in atTop, 1 ≤ σ₀m * r ^ (1 + δ - ε) ∧
-      CM * (r ^ (1 + δ - ε)) ^ (-μM) ≤ 1 / (4 * Λ) ∧ CM * (r ^ (1 + δ - ε)) ^ (-μM) ≤ 1 / 4 ∧
-      1 ≤ r := by
-    have hS := tendsto_rpow_atTop (show 0 < 1 + δ - ε by linarith)
-    have f1 := (hS.const_mul_atTop hσ₀m).eventually_ge_atTop 1
-    have f2 : Tendsto (fun r : ℝ => CM * (r ^ (1 + δ - ε)) ^ (-μM)) atTop (𝓝 0) := by
-      have := ((tendsto_rpow_neg_atTop hμM).comp hS).const_mul CM
-      rwa [mul_zero] at this
-    filter_upwards [f1, f2.eventually (Iic_mem_nhds (show (0 : ℝ) < 1 / (4 * Λ) by positivity)),
-      f2.eventually (Iic_mem_nhds (show (0 : ℝ) < 1 / 4 by norm_num)),
-      eventually_ge_atTop (1 : ℝ)] with r h1 h2 h3 h4
-    exact ⟨h1, h2, h3, h4⟩
+  have ev4 := eventually_scale_421 (CM := CM) hσ₀m hμM hΛ0 (show 0 < 1 + δ - ε by linarith)
   obtain ⟨r₀, hr₀⟩ := eventually_atTop.1 (ev1.and (ev2.and (ev3.and ev4)))
   have hr₁ : 0 < max r₀ 1 := lt_max_of_lt_right one_pos
   -- the constants of the scale and of the printed `ρ`
@@ -235,30 +364,10 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
     have hr₀r : r₀ ≤ r := (le_max_left _ _).trans hrr
     have hr1 : 1 ≤ r := (le_max_right _ _).trans hrr
     obtain ⟨hev1, ⟨hc, hc'⟩, ⟨h2rS, hsmallA, hexpA, -, -⟩, ⟨hσS, hεJ, hε'J, -⟩⟩ := hr₀ r hr₀r
-    have hS0 : 0 < r ^ (1 + δ - ε) := Real.rpow_pos_of_pos hr0 _
-    have hrS : r ≤ r ^ (1 + δ - ε) := by
-      calc r = r ^ (1 : ℝ) := (Real.rpow_one r).symm
-        _ ≤ r ^ (1 + δ - ε) := Real.rpow_le_rpow_of_exponent_le hr1 (by linarith)
-    have hST : r ^ (1 + δ - ε) ≤ r ^ (1 + δ) :=
-      Real.rpow_le_rpow_of_exponent_le hr1 (by linarith)
+    obtain ⟨hS0, hrS, hST, hp1, hSa⟩ := scale_facts_421 hr1 hε0 hεδ hα
     have hT1 : 1 ≤ 2 * r ^ (1 + δ) := by linarith
     -- the maximizers of Step 2
-    have hex : ∀ (j : Fin d) (a : CoefficientField d Λ), ∃ v : HarmonicA1 a,
-        J1Structure H a → J1Mask H a (heatKernel 0 (r ^ (1 + δ - ε))) →
-        IsJ1Maximizer a (heatKernel 0 (r ^ (1 + δ - ε))) 0
-          ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) v := by
-      intro j a
-      by_cases h : J1Structure H a ∧ J1Mask H a (heatKernel 0 (r ^ (1 + δ - ε)))
-      · obtain ⟨v, hv, -⟩ := h.1.exists_isJ1Maximizer h.2 0
-          ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j))
-        exact ⟨v, fun _ _ => hv⟩
-      · exact ⟨HarmonicA1.ofMem (solutionGrowthSpace_mono (Nat.zero_le 1)
-          (const_mem_solutionGrowthSpace a 0)), fun h1 h2 => absurd ⟨h1, h2⟩ h⟩
-    choose vmax hvmax using hex
-    have hvae : ∀ j, ∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel 0 (r ^ (1 + δ - ε))) 0
-        ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) (vmax j a) := fun j => by
-      filter_upwards [ae_j1Structure hd hΛ hP H, ae_j1Mask_heatKernel hd hΛ hP H] with a h1 h2
-      exact hvmax j a h1 (h2 0 _ hS0)
+    obtain ⟨vmax, hvmax, hvae⟩ := exists_maximizers_421 hd hΛ hP H hS0
     -- Step 2, (4.94)
     have h4 := fun j => h494 P hP H J hJv hFlJ (r ^ (1 + δ - ε)) (r ^ (1 + δ)) hσS hST j
       (vmax j) (hvae j)
@@ -269,17 +378,8 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
     have hc₀0 : 0 < c₀ := mul_pos hCz (Real.rpow_pos_of_pos hS0 _)
     refine ⟨fun a => K8 * r ^ (-γ) * (∑ j, max (c₀⁻¹ * Z' j a) 0 + 1), ?_, ?_⟩
     · -- the `O_s` bound of the printed `ρ`
-      have hj : ∀ j ∈ (Finset.univ : Finset (Fin d)),
-          OsBound P (fun a => max (c₀⁻¹ * Z' j a) 0) s 1 := by
-        intro j _
-        have h := ((hZ'Os j).const_mul (inv_pos.2 hc₀0)).max_zero
-        rwa [inv_mul_cancel₀ hc₀0.ne'] at h
-      have hsum := osBound_finset_sum_of_pos Finset.univ hs one_pos hj
-      have hadd := osBound_add_of_pos hsum (osBound_const_421 (P := P) one_pos hs)
-      have hmul := hadd.const_mul (mul_pos hK80 (Real.rpow_pos_of_pos hr0 (-γ)))
-      refine hmul.mono_scale (le_of_eq ?_)
       rw [hθS]
-      ring
+      exact osBound_printed_rho_421 hs hc₀0 hK80 hr0 hZ'Os
     · -- the good event
       filter_upwards [hXm, hX1, hFam, h317a, hY.prop43 0, hY.prop321 0,
         ae_j1Structure hd hΛ hP H, ae_j1Mask_heatKernel hd hΛ hP H,
@@ -287,26 +387,13 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
         ae_all_iff.2 fun i : Fin d => (H.corrector (unitVector i)).locally_square_integrable]
         with a hEm hE1 hFa h317 h43 h321 hJ hMask hev hZZ hloc
       intro hXr
-      have hXmr : Xm a ≤ r := le_trans (le_trans (le_max_left _ _) (le_max_left _ _))
-        (le_trans (le_max_left _ _) hXr)
-      have hX1r : X1 a ≤ r := le_trans (le_trans (le_max_right _ _) (le_max_left _ _))
-        (le_trans (le_max_left _ _) hXr)
-      have hRfr : Rf a ≤ r := le_trans (le_trans (le_max_left _ _) (le_max_right _ _))
-        (le_trans (le_max_left _ _) hXr)
-      have hYr : Y a 0 ≤ r := le_trans (le_trans (le_max_right _ _) (le_max_right _ _))
-        (le_trans (le_max_left _ _) hXr)
-      have hX3r : X3 a ≤ r := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hXr)
+      obtain ⟨hXmr, hX1r, hRfr, hYr, hX3r⟩ := le_of_max_le_421 hXr
       obtain ⟨F⟩ := hFa
       let W' : LocalizedBasis a 0 (r ^ (1 + δ)) (r ^ (1 + δ - ε)) σ₀m θm C₀ := W a 0 r hr2
       have hA := H.homogenizedMatrixBounds hΛ0.le
       have hMaskS := hMask 0 _ hS0
       have h386 := h386_of_lemma317 (hX3r.trans hrS) hS0 hC3.le hloc
         (fun r' hr' e he => (h317.2.2.1 r' hr' e he).2)
-      have hp1 : (r ^ (1 + δ - ε)) ^ (-α) ≤ 1 :=
-        Real.rpow_le_one_of_one_le_of_nonpos (hr1.trans hrS) (by linarith)
-      have hSa : (r ^ (1 + δ - ε)) ^ (1 - α) =
-          r ^ (1 + δ - ε) * (r ^ (1 + δ - ε)) ^ (-α) := by
-        rw [show (1 : ℝ) - α = 1 + -α by ring, Real.rpow_add hS0, Real.rpow_one]
       have hb : Real.exp (-(r ^ (1 + δ - ε) / (2 * r))) * (r ^ (1 + δ) / r) ^ d ≤
           Ct * (r ^ (-γ)) ^ 2 := by
         have h := htail r hr1
@@ -337,30 +424,15 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
           (Real.rpow_nonneg hr0.le _) (Real.rpow_pos_of_pos hS0 _) hp1 hSa
           (scale_sqrt_421 hr1 hα.le hε1) hb hc hc' hKρ
       choose u hu using hcolj
-      set ρ : ℝ := Kρ * r ^ (-γ) * (∑ j, max (Z j a) 0 / c₀ + 1) with hρ
-      have hterm : ∀ j, 0 ≤ max (Z j a) 0 / c₀ := fun j => div_nonneg (le_max_right _ _) hc₀0.le
-      have hρ0 : 0 ≤ ρ := by
-        have := Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) => hterm j
-        have := Real.rpow_nonneg hr0.le (-γ)
-        positivity
-      have hρi : ∀ i, ‖heatTuple hr0.ne' (W'.coordinate i).toPair.2 -
-          heatTuple hr0.ne' ((u i).ballGrad 0 _)‖ ≤ ρ := fun i => by
-        refine (hu i).trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg hKρ0.le
-          (Real.rpow_nonneg hr0.le _)))
-        have := Finset.single_le_sum (fun j (_ : j ∈ Finset.univ) => hterm j) (Finset.mem_univ i)
-        linarith
       have h487 : ∀ j, vectorRms volume (ball 0 (r ^ (1 + δ)))
           (fun x => unitVector j + F.gφ j x) ≤ C₀ := fun j =>
         (F.vectorRms_column_le hΛ.le hμ hC₁ (by positivity) (by linarith) hT1 j).trans
           (le_max_right _ _)
-      have hD := hev1 hr0 H a hJ F (homogenizedMatrix P) (homogenizedMatrix P) (Xm a) (X1 a) ρ
-        W' u hEm (hXmr.trans hrS) hE1 hX1r hRfr h487 hρ0 hρi
-      refine hD.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
-      have hsum : ∑ j, max (Z j a) 0 / c₀ = ∑ j, max (c₀⁻¹ * Z' j a) 0 := by
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [hZZ j, ← max_div_div_right hc₀0.le, zero_div, div_eq_inv_mul]
-      rw [hρ, hsum, hK8]
-      ring
+      rw [hK8]
+      exact localizationDistance491_le_printed_rho hr0 hKρ0 hc₀0 W' u (fun j => Z j a)
+        (fun j => Z' j a) hZZ hu fun ρ hρ0 hρi => hev1 hr0 H a hJ F (homogenizedMatrix P)
+          (homogenizedMatrix P) (Xm a) (X1 a) ρ W' u hEm (hXmr.trans hrS) hE1 hX1r hRfr h487
+          hρ0 hρi
   -- Step 6 with the cap
   exact exists_osBound_of_cap hr0 hγ hXsOs hXs0 hZfOs
     (fun a => localizationDistance491_le_two (W a 0 r hr2) r) hgood

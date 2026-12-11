@@ -41,8 +41,9 @@ The deterministic parts in this file:
   `v = ℓ_{e_j} + φ_{e_j}`, `norm_heatTuple_sub_fieldColumn_le`);
 * `SublinearCorrectorFamily.harmonicA1`: the function `v_j = ℓ_{e_j} + φ_{e_j}` of the family as an
   element of `A₁` (growth `o(R²)` from the oscillation bound, `growth_coordinate`), and
-  `SublinearCorrectorFamily.vectorRms_column_le`: (4.87) for it, `‖e_j + ∇φ_{e_j}‖_{L̲²(B_T)} ≤ C(d, Λ)`
-  above the scale of the family (Caccioppoli on `B_T ⊂ B_{2T}`).
+  `SublinearCorrectorFamily.vectorRms_column_le`: (4.87) for it,
+  `‖e_j + ∇φ_{e_j}‖_{L̲²(B_T)} ≤ C(d, Λ)` above the scale of the family (Caccioppoli on
+  `B_T ⊂ B_{2T}`).
 -/
 
 open MeasureTheory Filter
@@ -97,7 +98,8 @@ theorem matchedColumns_of_frame {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
       heatTuple hr (w.ballGrad 0 T) = ∑ i, c i • heatTuple hr ((u i).ballGrad 0 T)) := by
   -- the slopes of the `u_i`
   choose ξ hξ using fun i => hJ.liouville (u i)
-  have hall : ∀ᵐ x ∂(volume : Measure (Vec d)), ∀ i, (u i).grad x = correctedAffineGrad H a (ξ i) x :=
+  have hall :
+      ∀ᵐ x ∂(volume : Measure (Vec d)), ∀ i, (u i).grad x = correctedAffineGrad H a (ξ i) x :=
     ae_all_iff.2 hξ
   -- a combination of the `u_i` has the combined slope
   have hcomb : ∀ c : Vec d, ∀ᵐ x ∂(volume : Measure (Vec d)),
@@ -424,7 +426,8 @@ theorem SublinearCorrectorFamily.vectorRms_column_le {Λ : ℝ} (hΛ : 1 ≤ Λ)
         (fun x => F.σ j x i l - ⨍ y in ball 0 (2 * T), F.σ j y i l) :=
       Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun l _ => Real.sqrt_nonneg _
     have hosc := F.oscillation j (2 * T) hR
-    have hc : scalarRms volume (ball 0 (2 * T)) (fun x => F.φ j x - k) ≤ C₁ * (2 * T) ^ (1 - μ) := by
+    have hc :
+        scalarRms volume (ball 0 (2 * T)) (fun x => F.φ j x - k) ≤ C₁ * (2 * T) ^ (1 - μ) := by
       rw [hk]
       linarith
     linarith [hM]

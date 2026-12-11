@@ -126,8 +126,8 @@ theorem osBound_const_421 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [Is
 /-! ## One printed column -/
 
 /-- **The printed column `j` on the good event** (Steps 2-5): if the objective of (4.94) at
-`w_j − (v_j + c)` is at most `Z + t` (Step 2, `t` the tail of (4.97)), then (4.99) with the absorption
-of Step 3, Step 4 and (4.102) give `u_j ∈ A₁` with
+`w_j − (v_j + c)` is at most `Z + t` (Step 2, `t` the tail of (4.97)), then (4.99) with the
+absorption of Step 3, Step 4 and (4.102) give `u_j ∈ A₁` with
 `‖√Φ_r ∇w_j − √Φ_r ∇u_j‖ ≤ K_ρ g (Z₊/(C_z S^{1−α}) + 1)`, under the deterministic conditions of
 `column_rhs_le_421` with `E = K₀ C_III C₀ (S/T)^m S`. -/
 theorem printed_column_rho_le {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ θ : ℝ} (hσ : 0 < σ)
@@ -227,7 +227,8 @@ theorem IsJ1Maximizer.vectorRms_smul_grad_le {Λ : ℝ} {P : Measure (Coefficien
     {j : Fin d} {v : HarmonicA1 a}
     (hv : IsJ1Maximizer a (heatKernel 0 S) 0 ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) v)
     {ρ : ℝ} (hρ : S ≤ ρ) :
-    vectorRms volume (ball 0 ρ) (v.smul (2 * Λ)).grad ≤ 4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) := by
+    vectorRms volume (ball 0 ρ) (v.smul (2 * Λ)).grad ≤
+      4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) := by
   have hΛ0 : 0 < Λ := by linarith
   have hκ0 : 0 < (2 * Λ)⁻¹ := by positivity
   have hq'2 : euclideanNorm ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) ≤ 1 / 2 := by
@@ -288,8 +289,11 @@ theorem printed_column_on_good_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) 
       (∀ c : ℝ, (⨍ x in ball 0 (S / θ), heatSmooth ((σ * S) ^ 2)
           (fun x => (v.smul (2 * Λ)).potential x - dot (unitVector j) x + c) x = 0) →
         Real.sqrt (localizationObjective 0 T S σ θ
-          (fun x => w.potential x - ((v.smul (2 * Λ)).potential x + c))) ≤ Z + Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz)) →
-      4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) ≤ C₀ → IsCoordinateMinimizer S σ θ C₀ j w →
+          (fun x => w.potential x - ((v.smul (2 * Λ)).potential x + c))) ≤
+          Z + Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) *
+            Real.exp (-(T / S) ^ 2 / Cz)) →
+      4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) ≤ C₀ →
+      IsCoordinateMinimizer S σ θ C₀ j w →
       Step3Event a m Am CIm δm CIIIm C20m σ₀m θ Xm → 0 ≤ CIm → 0 < δm → 0 ≤ CIIIm →
       0 ≤ C20m → σ ≤ σ₀m → Xm ≤ S →
       C * (1 + C20m) * K₁ * (1 + CIm) ^ 2 * Real.exp (-(T / S) ^ 2 / (2 * cₑ)) ≤
@@ -299,8 +303,10 @@ theorem printed_column_on_good_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) 
       (d : ℝ) * 2 ^ (d + 1) * (C₁ * S ^ (-μ)) ≤ 1 / 2 →
       0 < Cz → 0 ≤ Ct → 0 ≤ g → 0 < p → p ≤ 1 → S ^ (1 - α) = S * p →
       r / S * p ≤ g → Real.exp (-(S / (2 * r))) * (T / r) ^ d ≤ Ct * g ^ 2 →
-      r / S ^ 2 * (Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz) + K₀ * CIIIm * C₀ * (S / T) ^ m * S) ≤ g →
-      (Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz) + K₀ * CIIIm * C₀ * (S / T) ^ m * S) / S ≤ 1 →
+      r / S ^ 2 * (Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) *
+          Real.exp (-(T / S) ^ 2 / Cz) + K₀ * CIIIm * C₀ * (S / T) ^ m * S) ≤ g →
+      (Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) *
+          Real.exp (-(T / S) ^ 2 / Cz) + K₀ * CIIIm * C₀ * (S / T) ^ m * S) / S ≤ 1 →
       (Cz + 1) * (Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) *
           volume.real (ball (0 : Vec d) 1) * G₁) * constant4101 d Λ CIII *
           Real.sqrt ((2 * C * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) +
@@ -324,9 +330,12 @@ theorem printed_column_on_good_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) 
   have hobj := hev c hc0
   have hvT := hv.vectorRms_smul_grad_le hS hJ hΨ hA hΛ hε hJε hε' hG h386 hST
   have hR0 : 0 ≤ 4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) := by positivity
-  have ht : 0 ≤ Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz) := by positivity
+  have ht : 0 ≤ Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) *
+      Real.exp (-(T / S) ^ 2 / Cz) := by positivity
   exact hcol H a hJ F hμ Am CIm δm CIIIm C20m σ₀m Xm A1 CI δ CIII C20 σ₀ θ1 X r S T C₀ C₀ c Z
-    (Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) * Real.exp (-(T / S) ^ 2 / Cz)) Cz Ct g p α Kρ j (v.smul (2 * Λ)) w hr hEm hCIm hδm hCIIIm hC20m hσm hXmS hexp hE hCIII
+    (Cz * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) *
+      Real.exp (-(T / S) ^ 2 / Cz)) Cz Ct g p α Kρ j (v.smul (2 * Λ)) w hr hEm hCIm hδm hCIIIm
+    hC20m hσm hXmS hexp hE hCIII
     hXr hRr h2rS hST hT1 (hR0.trans hRC₀) (hR0.trans hRC₀) hC₁ hsmall hmin (hvT.trans hRC₀) hobj
     ht hCz hCt hg hp hp1 hSa ha hb hc hc' hKρ
 

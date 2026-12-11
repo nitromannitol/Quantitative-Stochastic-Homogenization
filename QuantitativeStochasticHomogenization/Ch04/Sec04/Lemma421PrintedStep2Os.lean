@@ -132,7 +132,7 @@ private theorem euclideanNorm_unitVector_os (j : Fin d) :
 
 /-- **(4.94) of Step 2 of the proof of Lemma 4.21** (pp. 158-159), under `Fluc(s, α)`. Let
 `v'(a)` be the maximizer `v(·, Φ_{0,S}, 0, (2Λ)⁻¹ ā e_j)` (Lemma 4.17 needs `|q| < 1`, so the book's
-`v_j = v(·, Φ_{0,S}, 0, ā e_j)` is `2Λ v'`, up to an element of `A₁` with zero gradient), and let
+`v_j = v(·, Φ_{0,S}, 0, ā e_j)` is `2Λ v'`, up to an additive constant), and let
 `Z = C S (2Λ X₁^{1/2} + X₂^{1/2})` with `X₁` and `X₂` the quantities of Lemmas 4.17 and 4.16 (at
 `r = S`, and at `r = σS`, `R = S`). Then `Z ≤ O_s(C S^{1-α})`, and almost surely, on the event
 where Proposition 4.3 and (3.101)-(3.103) hold at `Φ_{0,S}` and (3.86) holds on the balls `B_ρ`,
