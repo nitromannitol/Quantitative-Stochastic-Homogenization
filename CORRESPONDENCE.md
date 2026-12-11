@@ -6250,7 +6250,29 @@ side is $O(L^{-2})$.
   `−m(t′, y) · ∂ₜ∇P̄(t′, z − y)`; it is added, and its convolution with `P(T − t′, x, ·)` is bounded by (9.91).
   Note (RULING c95h, Q2): d > 2 proved at O_σ (σ < 2); the printed O_{2+δ} is not supported by (9.91)/(9.93), which
   are O_σ; (9.82) needs only O_σ.
-- Still to come: Step 1 ((9.98)-(9.101), the split, Lemma A.4 in time, the transfer to the potentials of
+- `Ch09/Sec02/Lemma919Display98.lean` (c95n, (9.98), (9.100), AKM.txt 23940-24016): `lintegral_gradGreen_le`: Lemma
+  8.19 with `p = 2` for `|h||∇_yP(r, x, ·)|` against `Φ(t′/β, · − y)`, by b25 where `t′ ≥ X_σ(y)²` and by b26 where
+  `t′ < X_σ(y)²`, with the factor `(r ∧ t′)^{−1/2}`; `lemma819Gamma_two_le`: `Γ₂[h] ≤ 2^{d/4}` times the tail on the
+  balls of the book's `E_{t′,r}` (`B_{r√t′}(y)` if `t′ < r`, `B_{r√r}(x)` else). Filled gap (Lemma A.4 for `Γ₂`):
+  `tailMeasure`, `greenTailLpNorm_two_eq` write the tail of `Γ₂` as an `L²` norm on `(1, ∞) × ℝ^d` (Tonelli), and
+  `aeOsBound_greenTailLpNorm_two` is Lemma A.4 for it (pointwise `O_s` bounds `θ ≤ B(1 + r)` on `B_{rρ}(c)` give the
+  tail `≤ O_s(C B)`). `display_9_98`: (9.98) for the `g`-part, by (9.90) (`display_9_90_Q`, `hess_le_98`), (9.94)
+  (`display_9_94`) and Lemmas 8.19 and A.4 as above; on the balls `B_{r√(T−t′)}(x)` the factor `1 + |z − y|/√t′` of
+  (9.94) is at most `(1 + r)(1 + √2|x − y|/√T)` (`one_add_div_le_98`), absorbed by the Gaussian (`exp_absorb_98`).
+  `display_9_100`: (9.100) for the `f`-part centred at the averages over `E_{t′}` (`fluxAverage919`), from (9.99) taken
+  as the hypothesis `h99` (the tail of `Γ₂` of `f`, with the `Γ₂` weight `exp(−2(β − α)r²/8)`, is `O_σ(C dimLog(1 + t′))`;
+  RULING c95e Q4: (9.99) proved with the Gamma_2 weight of (8.60); printed proof verbatim; the proof of (9.99) from
+  Proposition 6.2 is the next card).
+- `Ch09/Sec02/Lemma919Display101.lean` (c95n, (9.101), AKM.txt 24018-24034): `display_9_101`: the first term of
+  (9.87) with `f` centred at the averages over `E_{t′}`: the sum of `display_9_98` and `display_9_100` (`h99` at the
+  exponent `max σ 1`), for `1 ≤ t′`, `t′ + 1 ≤ T`. The right side has the argument `(T/α, x − y)` (the printed
+  `(·, z − y)`, minor slip as in (9.91), RULING c95h).
+  Status (Step 1, the regime of Lemma 8.19): FILLED GAP (c95f, RULING c95e): on {t' < X_sigma(y)^2} only (b26);
+  Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2. The print applies Lemma 8.19 at weight times below its scale;
+  (9.91), (9.97) need only Nash–Aronson; (9.98), (9.100) use (8.60) with `(t′ ∧ (t + s − t′))^{1/2}` and no scale
+  (`greenConvolution_8_19_noScale`: Lemma 8.2 and (E.8) in place of (8.52)), and
+  `∫ t′^{−1}(t′ ∧ (t + s − t′))^{−1/2} dt′ ≤ 5t^{−1/2}`.
+- Still to come: Step 1 ((9.99) from Proposition 6.2, Lemma A.4 in time, the transfer to the potentials of
   `lemma_9_19_statement`), Step 2 and the assembly.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
