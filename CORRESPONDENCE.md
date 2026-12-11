@@ -4583,9 +4583,10 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
     (`exists_lattice_parabolicLipschitzEstimateAbove`), Remark 8.14 (`remark_8_14`) for its finiteness, and the power
     rule for `X^{d/2}`, index `σd/2` (`osBound_theorem820Scale`). Filled gap: the hypothesis asks for a real scale `≥ 1`
     everywhere, jointly measurable, with `OsBound`; `X = max 1 (latticeSupScale Y)` equals the scale of Remark 8.14
-    almost surely. Filled gap, `Λ = 1` (`theorem_8_7_statement` is stated for `1 < Λ`): a field with `Λ = 1` is a field
-    with `Λ = 2` (`coefficientFieldWiden`, the same matrix field); the law is carried over (`lawHypotheses_map_widen`)
-    and the scale for `Λ = 2` is pulled back. Neither changes the printed route.
+    almost surely. Filled gap, `Λ = 1` (the print fixes `Λ ⩾ 1`, AKM 523; `theorem_8_7_statement` is stated
+    for `1 < Λ`): a field with `Λ = 1` is a field with `Λ = 2` (`coefficientFieldWiden`, the same matrix field); the
+    law is carried over (`lawHypotheses_map_widen`) and the scale for `Λ = 2` is pulled back. Neither changes the
+    printed route.
 
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
@@ -4879,6 +4880,14 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; for `d = 2` also from
   Proposition E.1 (`d = 2`) and `NashHolderOscillationPar` (`corollary821GradientInputsTwo_of_holder`; route audit
   ra219: PASS). Route audit ra207: PASS.
+- **Corollary 8.21 given Proposition E.1** (`Ch08/Sec06/Theorem820ScaleInputsProved.lean`, card q37c21), with
+  `theorem_8_20_of_E1` and `theorem820ScaleInputs_of` (card q37s20, route audit ra229 PASS):
+  `QSH.corollary_8_21_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → Corollary821GradientInputsTwo →
+  corollary_8_21_statement` (`corollary_8_21_of_scaleInputs`; the statement covers every `d ⩾ 2`, so the named case
+  `d = 2` stays a hypothesis of this form) and `QSH.corollary_8_21_of_E1_holder : (∀ d Λ, propositionE1_statement d Λ)
+  → [NashHolderOscillationPar in d = 2, as in corollary_8_21_of_scaleInputs_holder] → corollary_8_21_statement`.
+  Compositions only; inherited ROUTE DEVIATIONS errata 8.21-small and E3. Open inputs: `propositionE1_statement`
+  (team C) and `NashHolderOscillationPar` (from team C's `greenHolderGain_statement`).
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
@@ -4888,7 +4897,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - **`Ḡ` away from the pole** (`d > 2`; the print uses `Ḡ` only through (8.49), AKM 19906-19920):
   - closed form `Ḡ(w) = (4π)^{−d/2} (det ā)^{−1/2} Γ(d/2 − 1) (4/(w·ā⁻¹w))^{d/2−1}` for `w ≠ 0`
     (`regL_homogenizedEllipticGreen_eq_closedForm`), from `Ḡ = ∫_0^∞ P̄(t, ·) dt` and the Gamma integral;
-  - `Ḡ` is `C^∞` near every `w ≠ 0` (`regL_contDiffAt_homogenizedEllipticGreen`);
+  - `Ḡ` is `C^∞` near every `w ≠ 0` (`regL_contDiffAt_homogenizedEllipticGreen`, the case `d > 2` of
+    `regL_contDiffAt_homogenizedEllipticGreen_of_two_le` below);
   - `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0`, `d ⩾ 2` (`regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le`;
     `regL_sum_hessian_homogenizedEllipticGreen_eq_zero` is its case `d > 2`): differentiation under the time integral,
     the heat equation of `P̄` and `P̄(t, w) → 0` as `t → 0⁺` and `t → ∞`.
@@ -6094,6 +6104,17 @@ side is $O(L^{-2})$.
   ra198), joined with `theorem_8_20_of_lipschitzScale_E1` (route audit ra200) and the proved `lemma_8_22` and `lemma_8_25`.
   Open inputs: `theorem_8_7_statement`, `propositionE1_statement` and the gradient input (8.71) of Step 3
   (`Theorem820GradientInput`).
+- **The scale inputs of Theorem 8.20 from Proposition E.1** (`Ch08/Sec06/Theorem820ScaleInputsProved.lean`, card
+  q37s20). `QSH.theorem820LipschitzScaleInput_holds : Theorem820LipschitzScaleInput` is
+  `exists_lattice_parabolicLipschitzEstimateAbove` with the proved `theorem_8_7`.
+  `QSH.theorem820ScaleInputs_of : (∀ d Λ, propositionE1_statement d Λ) → Theorem820ScaleInputs` composes the library
+  reductions: `theorem820GreenScaleInputs_of_lipschitzScale_E1` ((8.52) from (8.51) of Theorem 8.15 above the lattice
+  scale of Theorem 8.7, (E.8) from Proposition E.1), `theorem820NamedScaleInputs_of_green` ((3.94) from (3.85) by
+  Remark 3.19), `theorem820ScaleInputs_of_named` ((3.85), (6.13), the `CorrectorData`; lattice families by their
+  maximum, `β = β₀ ∧ β₁/4 ∧ β₂/4 ∧ 1/d`, `Yl(z) ≤ O_{((σ+d)/2+d)/2}(C₀)`, `θ = β(d − σ)`).
+  `QSH.theorem_8_20_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → theorem_8_20_statement` with
+  `theorem_8_20_of_scaleInputs`. No route change of its own; inherited: (3.85), (6.13) from `sublinearCorrectors`
+  (ROUTE DEVIATION, rework pending, at `proposition_6_2_oscillation`). Open input: `propositionE1_statement` (team C).
 
 ## Section 8.6: Lemmas 8.24 and 8.25, proofs (`Ch08/Sec06/Lemma824*.lean`, `Ch08/Sec06/Lemma825*.lean`)
 
