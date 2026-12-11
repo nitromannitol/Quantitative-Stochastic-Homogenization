@@ -607,8 +607,9 @@ universe u
 such that, for `η ∈ (η', 1)`, finitely many observations of (5.77)-(5.78) and finitely many
 `(F_j, e_j)` with `F_j ∈ L¹ ∩ L^∞(ℝᵈ; ℝᵈ)`, the vector of the left sides of (5.77), (5.78) and
 (5.128) converges in law to `(W(f ⊗ c(p, q)), W(Φ ⊗ c(p, q)), W(L_{e_j} F_j))`. The fluctuations
-`j1WeightedFluctuation`, `j1PointFluctuation` and `coarsenedFluctuation` of the drafts are written
-out (they are not yet library definitions). -/
+`j1WeightedFluctuation`, `j1PointFluctuation` and `coarsenedFluctuation` are written out here;
+`lemma535Statement_holds` (Ch05/Sec05/Lemma535.lean)
+proves this statement from `lemma_5_35`. -/
 def Lemma535Statement (d : ℕ) : Prop :=
   ∃ η' : ℝ, 1 / 2 < η' ∧ η' < 1 ∧
     ∀ (Λ : ℝ), 1 < Λ → ∀ (P : Measure (CoefficientField d Λ)) (hP : LawHypotheses P)
