@@ -3200,6 +3200,14 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   uniqueness of weak gradients; `ae_coefficientVersion_add`) replaced by its periodic version
   (`exists_periodic_ae_eq_l910`), `‖m‖_{L¹(□)} ⩽ C t^{d/4}` (`integrableOn_expectation_cell` and
   `exists_integral_solutionGradient_mul_gauss_le`, from the local `L²` bound of Lemma 9.2).
+- Lemma 9.10, Step 2, the cube sums (9.47) with Lemma A.12 (`Ch09/Sec01/Lemma910Step2Cells.lean`); status: Filled gap
+  (L910 S2d) for the per-cube centring. `exists_local_setIntegral_latticeCell`: from the locality of the integrals over
+  subsets of balls (the form of `exists_localSigma_ae_eq_setIntegral_localizedFlux`), the integral over `latticeCell L j`
+  is a.s. `F(□_{2L}(L j))`-measurable when `4(R + 1) ⩽ L` (subcells of side `L/(4d + 2)`).
+  `exists_osBound_integral_sub_of_local`: `|∫H − E∫H| ⩽ O_σ(C (∑_j θ_j²)^{1/2})` from `|∫_{cell j} H| ⩽ O_σ(θ_j)`, by
+  Lemma A.9 (`exists_centeredOsBound_sub_integral`) on each cell and Lemma A.12 over the boxes with the a.s. limit
+  (`osBound_abs_of_tendsto_lattice_sum`). Difference of form as in Lemma 9.7: cells of side `L ⩾ 4(R + 1)` in place of
+  `r` and `2^k r`.
 
 ## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
 
