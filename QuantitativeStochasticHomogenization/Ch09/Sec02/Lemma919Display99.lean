@@ -889,6 +889,103 @@ theorem ae_lintegral_ball_shift {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
   filter_upwards [hae] with x hx _
   rw [hx]
 
+/-- `|B_R|⁻¹ ∫_{B_R} |S − (S ∗ Φ_R)(0)|² = (planar oscillation)²`, given the integrability of
+Proposition 6.2 (6.15). -/
+theorem lintegral_eq_planarOscillation_sq {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)}
+    {e : Vec 2} {φ : Corrector P e} (S : FluxCorrector φ) {R : ℝ} (hR : 0 < R)
+    (a : CoefficientField 2 Λ)
+    (hi : IntegrableOn (fun x => frobeniusNorm (S.potential a x -
+      Matrix.of fun j k => ∫ y, heatKernel 0 R y * S.potential a y j k) ^ 2) (ball 0 R)) :
+    (volume (ball (0 : Vec 2) R))⁻¹ * ∫⁻ x in ball 0 R, ENNReal.ofReal (frobeniusSq
+        (S.potential a x - Matrix.of fun j k => ∫ y, heatKernel 0 R y * S.potential a y j k)) =
+      ENNReal.ofReal (planarOscillation S R a ^ 2) := by
+  have hB0 := volume_ball_ne_zero' (0 : Vec 2) hR
+  have hBt := volume_ball_ne_top' (0 : Vec 2) R
+  have e1 : ∀ A : Mat 2, frobeniusSq A = frobeniusNorm A ^ 2 := fun A => by
+    rw [frobeniusNorm, Real.sq_sqrt (frobeniusSq_nonneg A)]
+  simp only [e1]
+  have hav0 : 0 ≤ ⨍ x in ball 0 R, frobeniusNorm (S.potential a x -
+      Matrix.of fun j k => ∫ y, heatKernel 0 R y * S.potential a y j k) ^ 2 :=
+    by
+      rw [setAverage_eq, smul_eq_mul]
+      exact mul_nonneg (inv_nonneg.2 measureReal_nonneg)
+        (setIntegral_nonneg (measurableSet_ball 0 R) fun x _ => sq_nonneg _)
+  rw [planarOscillation, Real.sq_sqrt hav0, setAverage_eq, smul_eq_mul, measureReal_def,
+    ENNReal.ofReal_mul (inv_nonneg.2 ENNReal.toReal_nonneg),
+    ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun _ => sq_nonneg _),
+    ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hB0 hBt), ENNReal.ofReal_toReal hBt]
+
+/-- The radius `R(r) = (⌊r⌋ + 1)ρ + 2` of the oscillation used for the ball `B_{rρ}(c)`. -/
+def radius99 (ρ r : ℝ) : ℝ := ((⌊r⌋₊ : ℝ) + 1) * ρ + 2
+
+theorem radius99_ge {ρ r : ℝ} (hρ : 0 < ρ) : r * ρ + 2 ≤ radius99 ρ r := by
+  unfold radius99
+  have := Nat.lt_floor_add_one r
+  nlinarith
+
+theorem radius99_le {ρ r : ℝ} (hρ : 1 ≤ ρ) (hr : 0 ≤ r) : radius99 ρ r ≤ (r + 1) * ρ + 2 := by
+  unfold radius99
+  have := Nat.floor_le hr
+  nlinarith
+
+/-- The weight of the `d = 2` series, bounded by `K r⁶ e^{−κr²/4} log(1 + ρ)` for `r > 1`. -/
+theorem theta99_le {κ ρ r C c2 : ℝ} (hρ : 1 ≤ ρ) (hr : 1 < r) (hC : 0 < C) (hc2 : 0 ≤ c2) :
+    tailW 2 κ r * (32 * (radius99 ρ r / ρ) ^ 2) *
+        (c2 * (C * Real.sqrt (Real.log (1 + radius99 ρ r))) ^ (2 : ℝ)) ≤
+      (512 * c2 * C ^ 2 * (5 / Real.log 2)) *
+        (r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) * Real.log (1 + ρ) := by
+  have hρ0 : 0 < ρ := by linarith
+  have hr0 : 0 < r := by linarith
+  set R := radius99 ρ r with hRdef
+  have hR1 := radius99_ge (r := r) hρ0
+  have hR2 := radius99_le hρ hr0.le
+  have hR0 : 0 < R := by nlinarith
+  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hl2' : Real.log 2 < 1 := by
+    have := Real.log_two_lt_d9; linarith
+  have hlρ : Real.log 2 ≤ Real.log (1 + ρ) := Real.log_le_log (by norm_num) (by linarith)
+  have hLR : 0 ≤ Real.log (1 + R) := Real.log_nonneg (by linarith)
+  -- `(R/ρ)² ≤ 16r²`
+  have hq : R / ρ ≤ 4 * r := by
+    rw [div_le_iff₀ hρ0]; nlinarith
+  have hq0 : 0 ≤ R / ρ := by positivity
+  have hq2 : (R / ρ) ^ 2 ≤ 16 * r ^ 2 := by nlinarith
+  -- `log(1 + R) ≤ (5r/log 2) log(1 + ρ)`
+  have hL : Real.log (1 + R) ≤ 5 * r / Real.log 2 * Real.log (1 + ρ) := by
+    have h1 : 1 + R ≤ (r + 4) * (1 + ρ) := by nlinarith
+    have h2 : Real.log (1 + R) ≤ Real.log (r + 4) + Real.log (1 + ρ) := by
+      rw [← Real.log_mul (by linarith) (by linarith)]
+      exact Real.log_le_log (by linarith) h1
+    have h3 : Real.log (r + 4) ≤ r + 3 := by
+      have := Real.log_le_sub_one_of_pos (show 0 < r + 4 by linarith); linarith
+    have h4 : r + 3 ≤ 4 * r / Real.log 2 * Real.log (1 + ρ) := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
+      nlinarith [mul_le_mul_of_nonneg_left hlρ (show (0 : ℝ) ≤ 4 * r by linarith)]
+    have h5 : Real.log (1 + ρ) ≤ r / Real.log 2 * Real.log (1 + ρ) := by
+      have : 1 ≤ r / Real.log 2 := by rw [le_div_iff₀ hl2]; linarith
+      nlinarith
+    have : 5 * r / Real.log 2 * Real.log (1 + ρ) =
+        4 * r / Real.log 2 * Real.log (1 + ρ) + r / Real.log 2 * Real.log (1 + ρ) := by ring
+    linarith
+  have hsq : (C * Real.sqrt (Real.log (1 + R))) ^ (2 : ℝ) = C ^ 2 * Real.log (1 + R) := by
+    rw [Real.rpow_two, mul_pow, Real.sq_sqrt hLR]
+  have hW : tailW 2 κ r = r ^ 3 * Real.exp (-(κ / 4) * r ^ 2) := by
+    unfold tailW; congr 1; congr 1; ring
+  have h6 : r ^ (6 : ℝ) = r ^ 3 * r ^ 2 * r := by
+    rw [show (6 : ℝ) = ((6 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]; ring
+  rw [hsq, hW, h6]
+  have hE : 0 < Real.exp (-(κ / 4) * r ^ 2) := Real.exp_pos _
+  have hA : 0 ≤ r ^ 3 * Real.exp (-(κ / 4) * r ^ 2) := by positivity
+  have hB : 0 ≤ c2 * C ^ 2 := by positivity
+  calc r ^ 3 * Real.exp (-(κ / 4) * r ^ 2) * (32 * (R / ρ) ^ 2) * (c2 * (C ^ 2 * Real.log (1 + R)))
+      = (r ^ 3 * Real.exp (-(κ / 4) * r ^ 2)) * (32 * (c2 * C ^ 2)) *
+          ((R / ρ) ^ 2 * Real.log (1 + R)) := by ring
+    _ ≤ (r ^ 3 * Real.exp (-(κ / 4) * r ^ 2)) * (32 * (c2 * C ^ 2)) *
+          ((16 * r ^ 2) * (5 * r / Real.log 2 * Real.log (1 + ρ))) := by
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+        exact mul_le_mul hq2 hL hLR (by positivity)
+    _ = _ := by field_simp; ring
+
 end Lemma919
 
 end QSH
