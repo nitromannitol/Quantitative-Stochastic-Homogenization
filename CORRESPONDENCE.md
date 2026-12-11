@@ -4547,6 +4547,23 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   `p < ∞` and `p = ∞`, and the closing step, as printed (AKM 20538-20583). Form (plan E7): the tail weight `/8`; for
   `p = ∞`, Hölder with `L¹ × L^∞` and `Γ_∞` without prefactor; the constant `(β/α)^{d/2}` folded into `h`. Not written:
   the `∇_y P` term, (8.67) (AKM 20584-20602; erratum 8.19-g for `t > 4s`). Route audit ra106: PASS.
+- **Theorem 8.15, (8.53) and the assembly (`Ch08/Sec05/Theorem815Mixed.lean`, `Ch08/Sec05/Theorem815.lean`,
+  `Ch08/Sec05/SolutionSlice.lean`).** (8.53) is `Theorem815.theorem_8_15_mixed_of_parts` (deterministic, the constant
+  chosen first), proved at one field by `Theorem815Mixed.mixed_bound`.
+  - Route: `∂_{x_i}P(·, x', ·)` solves the equation (`IsParabolicGreenRegular`); the slice bound in `y` for a general
+    solution (`SolutionSliceBound`, proved by `SolutionSlice.solutionSliceBound`); Tonelli (`avg_prod`, `avg_swap`);
+    (8.51) at each time of the cylinder (`bracket_le`); the sum over rows (`frob_sq`).
+  - **Erratum 8.5-c (ii) applied to (8.53)** (route deviation, erratum 8.5-c (ii); AKM 20136-20150 vs 20034-20046): the
+    printed display covers only `r ⩽ ½√(t − s)`, while (8.53) claims `r ∈ [X(x), √t]`. For `√τ < r ≤ √t` the ball
+    `B_r(x)` is covered by `(16(d+1))^d` balls of radius `√t/8` and the large-radius bound of 8.5-c (ii)
+    (`GreenSliceLargeBound`) is used at the time `τ` (`bracket_le`); the same replacement gives the radii
+    `r' ∈ [√t/8, √t]` of the slice bound in `y` (`SolutionSlice.solution_slice_large`). The exact-time slice is the fill
+    8.5-c (i), with the weak continuity in time of `H¹_par` (`SolutionSlice.solution_slice_le_of_ae`).
+  - The joint measurability of `∇ₓP` and `∇ₓ∇_yP` (exchange of integrals, AKM 20158-20168, and the `MemLp` part) is
+    the pair of hypotheses of `theorem_8_15_statement` right after `IsParabolicGreenRegular` (ruled, lc-coord 10 Dec);
+    `GreenDerivMeasurable` is their conjunction.
+  - Theorem 8.15, (8.51)-(8.53) with one constant: `Theorem815.theorem_8_15_of_parts`, and
+    `theorem_8_15_of_first_second` from `Theorem815FirstSecond` and `GreenSliceLargeBound` only.
 
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
