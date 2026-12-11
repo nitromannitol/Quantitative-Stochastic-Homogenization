@@ -501,7 +501,13 @@ and a smooth test `f` supported in the ball `{‖z‖ ≤ R}`, `R ≥ 0`,
 `|∫ u f| ≤ C (∫_0^1 t^{α/2-1} ‖Φ(t) ∗ u‖_∞ dt + ‖Φ(1) ∗ u‖_∞) ‖f‖_{W^{α,1}}`, with the test norm
 of (5.20) (`smoothSobolevOneNorm`). The time integral is the left side of (5.34). This is the
 endpoint `p = ∞` of the first inequality of (D.2), which Proposition D.1 does not cover. The
-constant does not depend on `R`: the support enters only through the Taylor formula. -/
+constant does not depend on `R`: the support enters only through the Taylor formula.
+
+Filled gap: (5.52) ⟹ (5.50) "by Propositions B.13 and D.1" (AKM 13375-13382): the first
+inequality of (D.2) at p = ∞, applied to the heat mollification of G₄ through the endpoint lemma of
+Proposition 5.14, ε → 0; B.13 is not needed at p = ∞; the boundary term t = 1 is bounded by (5.53).
+This lemma is that endpoint lemma; the same reading serves the identical words in Proposition 5.14
+(ruling of lc-chk3 on qa-275f2-form). -/
 theorem abs_integral_mul_le_heatTimeIntegral_of_norm_le (α : ℝ≥0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {R : ℝ}, 0 ≤ R → ∀ {p : ℝ}, 1 < p → ∀ u : Vec d → ℝ,
       MemLp u (ENNReal.ofReal p) volume →
