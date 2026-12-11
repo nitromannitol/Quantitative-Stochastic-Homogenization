@@ -1747,7 +1747,14 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   composed with `x ↦ (r2^k)⁻¹Q⁻¹x` (`p427Psi_scale_eq`), so `|Δ∂_jΨ_k| ≤ C (r2^k)^{-3}` (`p427_abs_coordLaplacian_psi_le`),
   and the rate `O_s(C T^{1/2}(r2^k)^{-1})` for the correctors of `S.doubleHalf` by linearity in `e`
   (`p427Xi_doubleHalf`, `p427_step5_psi`; Step 5 on the Euclidean ball `QSH.ball`).
-  Open: Step 6, the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
+  Step 6, item 8 of the replacement (`Proposition427Local.lean`): `P_qq`, `B` and `𝕏̂ = (Bᵀ − āP_qq)ā` read off
+  the values of `J₁` at loads in `B₁` (`p427HatX`, `p427HatX_blockJ1`), Lipschitz in those values
+  (`p427_abs_hatX_sub_le`), and `S(T, x)` = `𝕏̂` of `J₁^{(δ)}(x, √T, ·, ·)` (`p427LocalS`):
+  `F(B_{T^{(1+δ)/2}}(x))`-measurable and `O_s(C T^{-(1+3δ/2)/2})` from `𝕏̂` of `J₁(Φ_{x,√T}, ·, ·)` by Theorem 4.6 (iv)
+  as printed with `ε = δ/2`, `1 + 2δ ≤ 2/s` (`p427_step6_localization`).
+  Open: in Step 6 the quadratic error `𝕏 − 𝕏̂` (item 7 applied to the heat matrices, with Theorem 4.6 (ii)-(iii)),
+  the `F(Ã_k)`-measurability of `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` (joint measurability of `J₁^{(δ)}` in the centre) and
+  (4.163^ā); the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and
