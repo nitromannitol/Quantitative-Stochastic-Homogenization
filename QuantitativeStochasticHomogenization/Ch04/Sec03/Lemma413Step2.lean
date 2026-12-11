@@ -7,7 +7,8 @@ Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 2 (AKM 8850-
 and `r ≥ r₀`, `|∫ Φ_{x,r}(a - a_{x,r})∇v(·, Φ_{x,r}, 0, q)| = O_s(C r^{-α})` (4.37). By (4.35) it
 suffices that the averages of the gradient (4.38) and of the flux (4.39) are within `O_s(C r^{-α})`
 of their expectations; for the flux,
-`p·∫ Φ a∇v(·, Φ, 0, q) = -J₁(Φ, p, q) + J₁(Φ, 0, q) + J₁(Φ, p, 0)` (4.16), `Fluc(s, α)` on each term, and the supremum over `p ∈ B₁` bounded by
+`p·∫ Φ a∇v(·, Φ, 0, q) = -J₁(Φ, p, q) + J₁(Φ, 0, q) + J₁(Φ, p, 0)` (4.16),
+`Fluc(s, α)` on each term, and the supremum over `p ∈ B₁` bounded by
 the sum over `eᵢ`.
 
 The averages are, as in Step 1, the polarizations `polarizationVectorOf`,
