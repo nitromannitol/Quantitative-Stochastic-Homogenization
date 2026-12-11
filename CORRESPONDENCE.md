@@ -3247,6 +3247,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `lemma_8_19_statement`, with `P, DyP` replaced by `G a, DyG a`; a lintegral on the left. A hypothesis of the Lemma 9.19
   files ((9.91), (9.98), (9.100)), to be derived from `lemma_8_19_statement` (Theorem 8.7, Remark 8.14, Proposition E.1,
   uniqueness); `Λ = 1`: `X ≡ 1`. Only `s ≥ X(y)²` as printed; the regime `s < X(y)²` is filled in the Lemma 9.19 files.
+- `lemma_8_19_noScale_statement`, `greenConvolution_8_19_noScale` (`Ch09/Sec02/GreenConvolutionNoScaleStatement.lean`,
+  batch b26; FILL c95f): (8.60) for every `t, s > 0`, without the scale, with `(t ∧ s)^{1/2}` in place of `t^{1/2}`; the
+  hypotheses of `lemma_8_19_statement` minus `X`, `CL` and `ParabolicLipschitzEstimateAbove`. Source: the proof of Lemma 8.19,
+  Steps 3-4 (AKM.txt 20458-20603), with Lemma 8.2 and (E.8) in place of (8.52) for `R = r√s < √t/4` (as in (8.67),
+  Remark 8.18, (9.9)) and the balls `B_{√s/4}(z)` for `s < t`. `greenConvolution_8_19_noScale` is the open input (b26)
+  of Step 1 of Lemma 9.19 on `{t′ < X_σ(y)²}` only; on `{t′ ≥ X_σ(y)²}` Step 1 uses b25, Lemma 8.19 as printed.
 - Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved. `theorem_9_12_of_inputs`
   (`Ch09/Sec02/MeasurableCorrectorsProof.lean`): `theorem_9_12_of` with b19 (`measurableCorrectors`, proved: for `1 < Λ`
   coordinate correctors with continuous, jointly measurable potentials; for `Λ = 1` the zero corrector) and uniqueness
