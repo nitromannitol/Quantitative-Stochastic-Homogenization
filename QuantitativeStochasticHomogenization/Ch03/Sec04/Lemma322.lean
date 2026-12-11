@@ -44,18 +44,23 @@ def negativeSobolevNormK (k : ℕ) (p : ℝ≥0∞) (U : Set (Vec d)) (f : Vec d
 
 /-! ### Elementary facts -/
 
-private theorem one_le_conjExponent' (p : ℝ≥0∞) : 1 ≤ p.conjExponent := by
+namespace Lemma322
+
+/-- `1 ≤ p'` for the Hölder conjugate `p'` of any `p`. -/
+theorem one_le_conjExponent' (p : ℝ≥0∞) : 1 ≤ p.conjExponent := by
   unfold ENNReal.conjExponent
   exact le_self_add
 
-private theorem rpow_le_rpow_of_nonpos' {x y : ℝ≥0∞} {z : ℝ} (hz : z ≤ 0) (h : x ≤ y) :
+/-- `y^z ≤ x^z` for `x ≤ y` and `z ≤ 0` in `ℝ≥0∞`. -/
+theorem rpow_le_rpow_of_nonpos' {x y : ℝ≥0∞} {z : ℝ} (hz : z ≤ 0) (h : x ≤ y) :
     y ^ z ≤ x ^ z := by
   have e : ∀ w : ℝ≥0∞, w ^ z = w⁻¹ ^ (-z) := fun w => by
     rw [ENNReal.inv_rpow, ← ENNReal.rpow_neg, neg_neg]
   rw [e x, e y]
   exact ENNReal.rpow_le_rpow (ENNReal.inv_le_inv.2 h) (neg_nonneg.2 hz)
 
-private theorem rpow_le_one_add {x : ℝ≥0∞} {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
+/-- `x^s ≤ 1 + x` for `s ∈ [0, 1]`. -/
+theorem rpow_le_one_add {x : ℝ≥0∞} {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
     x ^ s ≤ 1 + x := by
   rcases le_total x 1 with h | h
   · exact (ENNReal.rpow_le_one h hs0).trans le_self_add
@@ -63,44 +68,52 @@ private theorem rpow_le_one_add {x : ℝ≥0∞} {s : ℝ} (hs0 : 0 ≤ s) (hs1 
       _ = x := ENNReal.rpow_one x
       _ ≤ 1 + x := le_add_self
 
-private theorem toReal_one_div_le_one {q : ℝ≥0∞} (hq : 1 ≤ q) : (1 / q).toReal ≤ 1 := by
+/-- `1/q ≤ 1` for `q ≥ 1`. -/
+theorem toReal_one_div_le_one {q : ℝ≥0∞} (hq : 1 ≤ q) : (1 / q).toReal ≤ 1 := by
   have : 1 / q ≤ 1 := by rw [one_div]; exact ENNReal.inv_le_one.2 hq
   simpa using ENNReal.toReal_mono ENNReal.one_ne_top this
 
-private theorem rpow_ne_top' {x : ℝ≥0∞} (h0 : x ≠ 0) (ht : x ≠ ⊤) (y : ℝ) : x ^ y ≠ ⊤ := by
+/-- A power of a nonzero finite `x : ℝ≥0∞` is finite. -/
+theorem rpow_ne_top' {x : ℝ≥0∞} (h0 : x ≠ 0) (ht : x ≠ ⊤) (y : ℝ) : x ^ y ≠ ⊤ := by
   simp [ENNReal.rpow_eq_top_iff, h0, ht]
 
-private theorem contDiff_nat {g : Vec d → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) (j : ℕ) :
+/-- A smooth function is `C^j` for every `j`. -/
+theorem lemma322_contDiff_nat {g : Vec d → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) (j : ℕ) :
     ContDiff ℝ j g :=
   hg.of_le (by exact_mod_cast le_top)
 
-private theorem continuous_normD {g : Vec d → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) (j : ℕ) :
+/-- `x ↦ |∇^j g(x)|` is continuous for `g` smooth. -/
+theorem continuous_normD {g : Vec d → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) (j : ℕ) :
     Continuous fun x => ‖iteratedFDeriv ℝ j g x‖ :=
   (hg.continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm
 
-private theorem volume_ball_ne {ρ : ℝ} (hρ : 0 < ρ) :
+/-- The ball `B_ρ`, `ρ > 0`, has positive finite volume. -/
+theorem volume_ball_ne {ρ : ℝ} (hρ : 0 < ρ) :
     volume (ball (0 : Vec d) ρ) ≠ 0 ∧ volume (ball (0 : Vec d) ρ) ≠ ⊤ := by
   have h := ball_volume_pos_finite d ρ hρ
   rw [Measure.real] at h
   exact ⟨fun h0 => by simp [h0] at h, fun ht => by simp [ht] at h⟩
 
-private theorem volume_smul_set {c : ℝ} (hc : 0 < c) (U : Set (Vec d)) :
+/-- `|cU| = c^d |U|` for `c > 0`. -/
+theorem lemma322_volume_smul_set {c : ℝ} (hc : 0 < c) (U : Set (Vec d)) :
     volume (c • U) = ENNReal.ofReal (c ^ d) * volume U := by
   rw [Measure.addHaar_smul, Module.finrank_fin_fun, abs_of_pos (pow_pos hc d)]
 
-private theorem ball_subset_ball {ρ ρ' : ℝ} (h : ρ ≤ ρ') :
+/-- `B_ρ ⊆ B_ρ'` for `ρ ≤ ρ'`. -/
+theorem lemma322_ball_subset_ball {ρ ρ' : ℝ} (h : ρ ≤ ρ') :
     ball (0 : Vec d) ρ ⊆ ball 0 ρ' := fun x hx => by
   rw [mem_ball_zero_iff'] at hx ⊢
   linarith
 
 
-private theorem volume_shell_ne (hd : 1 ≤ d) {t : ℝ} (ht : 0 < t) :
+/-- The shell `B_{2t} ∖ B_t`, `t > 0`, has positive volume. -/
+theorem volume_shell_ne (hd : 1 ≤ d) {t : ℝ} (ht : 0 < t) :
     volume (ball (0 : Vec d) (2 * t) \ ball 0 t) ≠ 0 := by
   obtain ⟨h0, htop⟩ := volume_ball_ne (d := d) ht
   have h2 : volume (ball (0 : Vec d) (2 * t)) =
       ENNReal.ofReal (2 ^ d) * volume (ball (0 : Vec d) t) := by
-    rw [← smul_ball_zero two_pos, volume_smul_set two_pos]
-  rw [measure_sdiff (ball_subset_ball (by linarith))
+    rw [← smul_ball_zero two_pos, lemma322_volume_smul_set two_pos]
+  rw [measure_sdiff (lemma322_ball_subset_ball (by linarith))
       (measurableSet_ball' _ _).nullMeasurableSet htop,
     h2]
   intro hz
@@ -111,7 +124,8 @@ private theorem volume_shell_ne (hd : 1 ≤ d) {t : ℝ} (ht : 0 < t) :
   rw [mul_one, mul_comm] at hlt
   exact absurd hle (not_le.2 hlt)
 
-private theorem volume_shell_ne_top (t : ℝ) :
+/-- The shell `B_{2t} ∖ B_t` has finite volume. -/
+theorem volume_shell_ne_top (t : ℝ) :
     volume (ball (0 : Vec d) (2 * t) \ ball 0 t) ≠ ⊤ := by
   rcases le_or_gt (2 * t) 0 with h | h
   · have : ball (0 : Vec d) (2 * t) = ∅ := by
@@ -121,9 +135,14 @@ private theorem volume_shell_ne_top (t : ℝ) :
     simp [this]
   · exact ne_top_of_le_ne_top (volume_ball_ne h).2 (measure_mono sdiff_subset)
 
-private theorem measurableSet_shell (t : ℝ) :
+/-- The shell `B_{2t} ∖ B_t` is measurable. -/
+theorem measurableSet_shell (t : ℝ) :
     MeasurableSet (ball (0 : Vec d) (2 * t) \ ball 0 t) :=
   (measurableSet_ball' _ _).diff (measurableSet_ball' _ _)
+
+end Lemma322
+
+open Lemma322
 
 /-! ### Scaling and the pairing -/
 
@@ -139,7 +158,7 @@ theorem sobolevTestNormK_comp_inv_smul (hd : 1 ≤ d) {g : Vec d → ℝ}
   have hD : (fun x => ‖iteratedFDeriv ℝ j (fun y => g (c⁻¹ • y)) x‖) =
       fun x => c⁻¹ ^ j • ‖iteratedFDeriv ℝ j g (c⁻¹ • x)‖ := by
     funext x
-    rw [iteratedFDeriv_comp_const_smul c⁻¹ (contDiff_nat hg j)]
+    rw [iteratedFDeriv_comp_const_smul c⁻¹ (lemma322_contDiff_nat hg j)]
     simp only [norm_smul, norm_pow, Real.norm_of_nonneg (inv_nonneg.2 hc.le), smul_eq_mul]
   have hmeas : AEStronglyMeasurable (fun y => ‖iteratedFDeriv ℝ j g y‖)
       (PDE.normalizedVolumeOn U) := (continuous_normD hg j).aestronglyMeasurable
@@ -149,7 +168,7 @@ theorem sobolevTestNormK_comp_inv_smul (hd : 1 ≤ d) {g : Vec d → ℝ}
   have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast (show d ≠ 0 by omega)
   have hvol : volume (c • U) ^ (((j : ℝ) - k) / d) =
       ENNReal.ofReal (c ^ ((j : ℝ) - k)) * volume U ^ (((j : ℝ) - k) / d) := by
-    rw [volume_smul_set hc, ENNReal.mul_rpow_of_ne_zero
+    rw [lemma322_volume_smul_set hc, ENNReal.mul_rpow_of_ne_zero
       (ENNReal.ofReal_pos.2 (pow_pos hc d)).ne' hU, ENNReal.ofReal_rpow_of_pos (pow_pos hc d),
       ← Real.rpow_natCast, ← Real.rpow_mul hc.le, mul_div_cancel₀ _ hd']
   have hreal : c ^ ((j : ℝ) - k) * c⁻¹ ^ j = c ^ (-(k : ℝ)) := by
@@ -168,7 +187,7 @@ private theorem sobolevTestNormK_const_smul (k : ℕ) (q : ℝ≥0∞) (U : Set 
   refine Finset.sum_congr rfl fun j _ => ?_
   have hD : (fun x => ‖iteratedFDeriv ℝ j (a • φ) x‖) = a • fun x => ‖iteratedFDeriv ℝ j φ x‖ := by
     funext x
-    rw [iteratedFDeriv_const_smul_apply ((contDiff_nat hφ j).contDiffAt), norm_smul,
+    rw [iteratedFDeriv_const_smul_apply ((lemma322_contDiff_nat hφ j).contDiffAt), norm_smul,
       Real.norm_of_nonneg ha, Pi.smul_apply, smul_eq_mul]
   rw [hD]
   simp only [PDE.eLpMeanNormOn, eLpNorm_const_smul, Real.enorm_eq_ofReal ha]
@@ -212,7 +231,10 @@ theorem ofReal_abs_average_le_of_sobolevTestNormK_le {k : ℕ} {p : ℝ≥0∞} 
 
 /-! ### Localization by a cutoff (the Leibniz step) -/
 
-private theorem inv_rpow_mul_eLpNorm_indicator_le {q : ℝ≥0∞} {B R : Set (Vec d)}
+namespace Lemma322
+
+/-- `|B|^{-1/q} ‖1_R h‖_{L^q(B)} ≤ ‖h‖_{L̲^q(R)}` for `R` of volume at most `|B|`. -/
+theorem inv_rpow_mul_eLpNorm_indicator_le {q : ℝ≥0∞} {B R : Set (Vec d)}
     (hR : MeasurableSet R) (hRB : volume R ≤ volume B) (hRt : volume R ≠ ⊤) (h : Vec d → ℝ) :
     (volume B)⁻¹ ^ (1 / q).toReal * eLpNorm (R.indicator h) q (volume.restrict B) ≤
       PDE.eLpMeanNormOn R q h := by
@@ -221,6 +243,8 @@ private theorem inv_rpow_mul_eLpNorm_indicator_le {q : ℝ≥0∞} {B R : Set (V
   · exact ENNReal.rpow_le_rpow (ENNReal.inv_le_inv.2 hRB) ENNReal.toReal_nonneg
   · exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
       (eLpNorm_indicator_eq_eLpNorm_restrict hR).le
+
+end Lemma322
 
 private theorem eLpMeanNormOn_le_sobolevTestNormK {k i : ℕ} (hik : i ≤ k) (q : ℝ≥0∞)
     {R : Set (Vec d)} (hR0 : volume R ≠ 0) (hRt : volume R ≠ ⊤) (g : Vec d → ℝ) :
@@ -262,7 +286,7 @@ private theorem sobolevTestNormK_mul_le {k : ℕ} {q : ℝ≥0∞} (hq : 1 ≤ q
       locConst d k M * ∑ l, sobolevTestNormK k q (R l) g := by
   set B := ball (0 : Vec d) τ
   set ω := volume (ball (0 : Vec d) 1)
-  have hB1 : ball (0 : Vec d) 1 ⊆ B := ball_subset_ball hτ
+  have hB1 : ball (0 : Vec d) 1 ⊆ B := lemma322_ball_subset_ball hτ
   have hBt : volume B ≠ ⊤ := (volume_ball_ne (by linarith)).2
   have hRt : ∀ l, volume (R l) ≠ ⊤ := fun l =>
     ne_top_of_le_ne_top (volume_ball_ne one_pos).2 (measure_mono (hR1 l))
@@ -383,7 +407,10 @@ private theorem sobolevTestNormK_mul_le {k : ℕ} {q : ℝ≥0∞} (hq : 1 ≤ q
 
 /-! ### The unit sphere and the shell `B₂ ∖ B₁` -/
 
-private theorem volume_unitSphere :
+namespace Lemma322
+
+/-- The unit sphere is a null set. -/
+theorem volume_unitSphere :
     volume {x : Vec d | euclideanNorm x = 1} = 0 := by
   set S := {x : Vec d | euclideanNorm x = 1}
   obtain ⟨h0, ht⟩ := volume_ball_ne (d := d) one_pos
@@ -398,10 +425,10 @@ private theorem volume_unitSphere :
       · rw [mem_ball_zero_iff', hx']
         exact lt_irrefl 1
     have hvol : volume (ball (0 : Vec d) (1 + ε)) = ENNReal.ofReal ((1 + ε) ^ d) * ω := by
-      rw [← volume_smul_set (by linarith), smul_ball_zero (by linarith), mul_one]
+      rw [← lemma322_volume_smul_set (by linarith), smul_ball_zero (by linarith), mul_one]
     calc volume S ≤ volume (ball (0 : Vec d) (1 + ε) \ ball 0 1) := measure_mono hsub
       _ = ENNReal.ofReal ((1 + ε) ^ d) * ω - ω := by
-          rw [measure_sdiff (ball_subset_ball (by linarith))
+          rw [measure_sdiff (lemma322_ball_subset_ball (by linarith))
             (measurableSet_ball' _ _).nullMeasurableSet ht, hvol]
       _ = ENNReal.ofReal ((1 + ε) ^ d - 1) * ω := by
           rw [ENNReal.ofReal_sub _ zero_le_one, ENNReal.ofReal_one,
@@ -418,47 +445,50 @@ private theorem volume_unitSphere :
   exact le_antisymm
     (ge_of_tendsto htend (eventually_nhdsWithin_of_forall fun ε hε => hb ε hε)) (by simp)
 
-/-- The constant of the limit `t ↓ 1` at the shell `B₂ ∖ B₁`. -/
-private def limConst (d k : ℕ) : ℝ≥0∞ :=
-  ∑ j ∈ Finset.range (k + 1),
-    volume (ball (0 : Vec d) (2 * 1) \ ball 0 1) ^ (((j : ℝ) - k) / d) *
-      ((1 + (volume (ball (0 : Vec d) (2 * 1) \ ball 0 1))⁻¹ * volume (ball (0 : Vec d) 4)) *
-        volume (ball (0 : Vec d) 4) ^ (((k : ℝ) - j) / d))
+end Lemma322
 
-private theorem limConst_ne_top (hd : 1 ≤ d) (k : ℕ) : limConst d k ≠ ⊤ := by
+namespace Lemma322
+
+/-- The `j`-th term of the constant of the limit `t ↓ 1` at the shell `B₂ ∖ B₁`. -/
+def limTerm (d k j : ℕ) : ℝ≥0∞ :=
+  volume (ball (0 : Vec d) (2 * 1) \ ball 0 1) ^ (((j : ℝ) - k) / d) *
+    ((1 + (volume (ball (0 : Vec d) (2 * 1) \ ball 0 1))⁻¹ * volume (ball (0 : Vec d) 4)) *
+      volume (ball (0 : Vec d) 4) ^ (((k : ℝ) - j) / d))
+
+/-- Each term of the constant of the limit `t ↓ 1` is finite. -/
+theorem limTerm_ne_top (hd : 1 ≤ d) (k j : ℕ) : limTerm d k j ≠ ⊤ := by
   have hS0 := volume_shell_ne (d := d) hd one_pos
   have hSt := volume_shell_ne_top (d := d) 1
   have h4 := volume_ball_ne (d := d) (show (0 : ℝ) < 4 by norm_num)
-  unfold limConst
-  refine ENNReal.sum_ne_top.2 fun j _ => ENNReal.mul_ne_top ?_ (ENNReal.mul_ne_top ?_ ?_)
+  refine ENNReal.mul_ne_top ?_ (ENNReal.mul_ne_top ?_ ?_)
   · exact rpow_ne_top' hS0 hSt _
   · exact ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top,
       ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hS0) h4.2⟩
   · exact rpow_ne_top' h4.1 h4.2 _
 
-/-- The shell `t = 1` from the shells `t ∈ (1, 2]` (the hypothesis (3.104) has `t > 1`): a fill
-of the printed proof, by the limit `t ↓ 1`. -/
-private theorem sobolevTestNormK_shell_one_le (hd : 1 ≤ d) {k : ℕ} {q : ℝ≥0∞} (hq : 1 ≤ q)
-    {g : Vec d → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) {L : ℝ≥0∞}
-    (hL : ∀ t : ℝ, 1 < t → t ≤ 2 → sobolevTestNormK k q (ball 0 (2 * t) \ ball 0 t) g ≤ L) :
-    sobolevTestNormK k q (ball 0 (2 * 1) \ ball 0 1) g ≤ limConst d k * L := by
+/-- The shell `t = 1` from the shells `t ∈ (1, 2]`, one term (a fill of the printed proof, by
+the limit `t ↓ 1`; the hypothesis (3.104) has `t > 1`): if
+`‖h‖_{L̲^q(B_{2t} ∖ B_t)} ≤ |B_{2t} ∖ B_t|^{(k-j)/d} L` for `t ∈ (1, 2]`, then
+`|B₂ ∖ B₁|^{(j-k)/d} ‖h‖_{L̲^q(B₂ ∖ B₁)} ≤ limTerm d k j L`. -/
+theorem eLpMeanNormOn_shell_one_le (hd : 1 ≤ d) {k j : ℕ} (hjk : j ≤ k) {q : ℝ≥0∞}
+    (hq : 1 ≤ q) {h : Vec d → ℝ}
+    (hh : AEStronglyMeasurable h (volume.restrict (ball (0 : Vec d) (2 * 1) \ ball 0 1)))
+    {L : ℝ≥0∞} (hL : ∀ t : ℝ, 1 < t → t ≤ 2 → PDE.eLpMeanNormOn (ball 0 (2 * t) \ ball 0 t) q h ≤
+      volume (ball (0 : Vec d) (2 * t) \ ball 0 t) ^ (((k : ℝ) - j) / d) * L) :
+    volume (ball (0 : Vec d) (2 * 1) \ ball 0 1) ^ (((j : ℝ) - k) / d) *
+      PDE.eLpMeanNormOn (ball 0 (2 * 1) \ ball 0 1) q h ≤ limTerm d k j * L := by
   set S1 := ball (0 : Vec d) (2 * 1) \ ball 0 1
   set B4 := ball (0 : Vec d) 4
   have hSt := volume_shell_ne_top (d := d) 1
   set s := (1 / q).toReal
   have hs0 : 0 ≤ s := ENNReal.toReal_nonneg
   have hs1 : s ≤ 1 := toReal_one_div_le_one hq
-  unfold sobolevTestNormK
-  rw [limConst, Finset.sum_mul]
-  refine Finset.sum_le_sum fun j hj => ?_
-  have hjk : j ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
-  set h : Vec d → ℝ := fun x => ‖iteratedFDeriv ℝ j g x‖ with hh
   set Y := volume B4 ^ s * (volume B4 ^ (((k : ℝ) - j) / d) * L)
   have hshell : ∀ t : ℝ, 1 < t → t ≤ 2 →
       eLpNorm h q (volume.restrict (ball 0 (2 * t) \ ball 0 t)) ≤ Y := by
     intro t ht1 ht2
     have hsub : ball (0 : Vec d) (2 * t) \ ball 0 t ⊆ B4 :=
-      sdiff_subset.trans (ball_subset_ball (by linarith))
+      sdiff_subset.trans (lemma322_ball_subset_ball (by linarith))
     have hS0' := volume_shell_ne (d := d) hd (by linarith : (0 : ℝ) < t)
     have hSt' := volume_shell_ne_top (d := d) t
     calc eLpNorm h q (volume.restrict (ball 0 (2 * t) \ ball 0 t)) =
@@ -467,12 +497,10 @@ private theorem sobolevTestNormK_shell_one_le (hd : 1 ≤ d) {k : ℕ} {q : ℝ�
           PDE.eLpNormOn_eq_volume_rpow_mul_eLpMeanNormOn (pos_iff_ne_zero.2 hS0')
             (lt_top_iff_ne_top.2 hSt') q h
       _ ≤ volume B4 ^ s * (volume (ball (0 : Vec d) (2 * t) \ ball 0 t) ^ (((k : ℝ) - j) / d) *
-            sobolevTestNormK k q (ball 0 (2 * t) \ ball 0 t) g) := by
-          exact mul_le_mul' (ENNReal.rpow_le_rpow (measure_mono hsub) hs0)
-            (eLpMeanNormOn_le_sobolevTestNormK hjk q hS0' hSt' g)
+            L) := mul_le_mul' (ENNReal.rpow_le_rpow (measure_mono hsub) hs0) (hL t ht1 ht2)
       _ ≤ Y := by
-          exact mul_le_mul_right (mul_le_mul' (ENNReal.rpow_le_rpow (measure_mono hsub)
-            (div_nonneg (sub_nonneg.2 (Nat.cast_le.2 hjk)) (Nat.cast_nonneg d))) (hL t ht1 ht2)) _
+          exact mul_le_mul_right (mul_le_mul_left (ENNReal.rpow_le_rpow (measure_mono hsub)
+            (div_nonneg (sub_nonneg.2 (Nat.cast_le.2 hjk)) (Nat.cast_nonneg d))) _) _
   have hS1 : eLpNorm h q (volume.restrict S1) ≤ Y := by
     set t : ℕ → ℝ := fun n => 1 + 1 / ((n : ℝ) + 2)
     have ht1 : ∀ n, 1 < t n := fun n => by
@@ -487,8 +515,7 @@ private theorem sobolevTestNormK_shell_one_le (hd : 1 ≤ d) {k : ℕ} {q : ℝ�
       linarith
     set F : ℕ → Vec d → ℝ := fun n => (ball (0 : Vec d) 2 \ ball 0 (t n)).indicator h
     have hmeasF : ∀ n, AEStronglyMeasurable (F n) (volume.restrict S1) := fun n =>
-      (continuous_normD hg j).aestronglyMeasurable.indicator
-        ((measurableSet_ball' _ _).diff (measurableSet_ball' _ _))
+      hh.indicator ((measurableSet_ball' _ _).diff (measurableSet_ball' _ _))
     have hlim : ∀ᵐ x ∂(volume.restrict S1), Tendsto (fun n => F n x) atTop (𝓝 (h x)) := by
       have hae : ∀ᵐ x ∂(volume : Measure (Vec d)), x ∉ {x : Vec d | euclideanNorm x = 1} :=
         measure_eq_zero_iff_ae_notMem.1 (volume_unitSphere (d := d))
@@ -527,12 +554,11 @@ private theorem sobolevTestNormK_shell_one_le (hd : 1 ≤ d) {k : ℕ} {q : ℝ�
               ((measurableSet_ball' _ _).diff (measurableSet_ball' _ _))
         _ ≤ eLpNorm h q (volume.restrict (ball (0 : Vec d) (2 * t n) \ ball 0 (t n))) :=
             eLpNorm_mono_measure _ (Measure.restrict_mono
-              (sdiff_subset_sdiff_left (ball_subset_ball (by linarith [ht1 n]))) le_rfl)
+              (sdiff_subset_sdiff_left (lemma322_ball_subset_ball (by linarith [ht1 n]))) le_rfl)
         _ ≤ Y := hshell _ (ht1 n) (ht2 n)
     calc eLpNorm h q (volume.restrict S1) ≤
           atTop.liminf fun n => eLpNorm (F n) q (volume.restrict S1) :=
-          Lp.eLpNorm_lim_le_liminf_eLpNorm hmeasF h (continuous_normD hg j).aestronglyMeasurable
-            hlim
+          Lp.eLpNorm_lim_le_liminf_eLpNorm hmeasF h hh hlim
       _ ≤ Y := liminf_le_of_frequently_le' (Frequently.of_forall hbd)
   have hmean : PDE.eLpMeanNormOn S1 q h ≤
       (1 + (volume S1)⁻¹ * volume B4) * volume B4 ^ (((k : ℝ) - j) / d) * L := by
@@ -547,65 +573,106 @@ private theorem sobolevTestNormK_shell_one_le (hd : 1 ≤ d) {k : ℕ} {q : ℝ�
       _ = _ := by ring
   calc _ ≤ volume S1 ^ (((j : ℝ) - k) / d) * ((1 + (volume S1)⁻¹ * volume B4) *
         volume B4 ^ (((k : ℝ) - j) / d) * L) := mul_le_mul_right hmean _
-    _ = _ := by ring
+    _ = _ := by unfold limTerm; ring
+
+end Lemma322
+
+/-- The constant of the limit `t ↓ 1` at the shell `B₂ ∖ B₁`. -/
+private def limConst (d k : ℕ) : ℝ≥0∞ :=
+  ∑ j ∈ Finset.range (k + 1), limTerm d k j
+
+private theorem limConst_ne_top (hd : 1 ≤ d) (k : ℕ) : limConst d k ≠ ⊤ :=
+  ENNReal.sum_ne_top.2 fun j _ => limTerm_ne_top hd k j
+
+/-- The shell `t = 1` from the shells `t ∈ (1, 2]` (the hypothesis (3.104) has `t > 1`): a fill
+of the printed proof, by the limit `t ↓ 1`. -/
+private theorem sobolevTestNormK_shell_one_le (hd : 1 ≤ d) {k : ℕ} {q : ℝ≥0∞} (hq : 1 ≤ q)
+    {g : Vec d → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) {L : ℝ≥0∞}
+    (hL : ∀ t : ℝ, 1 < t → t ≤ 2 → sobolevTestNormK k q (ball 0 (2 * t) \ ball 0 t) g ≤ L) :
+    sobolevTestNormK k q (ball 0 (2 * 1) \ ball 0 1) g ≤ limConst d k * L := by
+  unfold sobolevTestNormK
+  rw [limConst, Finset.sum_mul]
+  refine Finset.sum_le_sum fun j hj => ?_
+  have hjk : j ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+  refine eLpMeanNormOn_shell_one_le hd hjk hq (continuous_normD hg j).aestronglyMeasurable
+    fun t ht1 ht2 => ?_
+  have hS0' := volume_shell_ne (d := d) hd (by linarith : (0 : ℝ) < t)
+  have hSt' := volume_shell_ne_top (d := d) t
+  exact (eLpMeanNormOn_le_sobolevTestNormK hjk q hS0' hSt' g).trans
+    (mul_le_mul_right (hL t ht1 ht2) _)
+
 
 /-! ### The cutoffs `η₀` and `η₀ - η₀(2 ·)` -/
 
-private theorem contDiff_euclideanSq' : ContDiff ℝ (⊤ : ℕ∞) (euclideanSq : Vec d → ℝ) := by
+namespace Lemma322
+
+/-- `x ↦ |x|²` is smooth. -/
+theorem contDiff_euclideanSq' : ContDiff ℝ (⊤ : ℕ∞) (euclideanSq : Vec d → ℝ) := by
   unfold euclideanSq dot
   exact ContDiff.sum fun i _ => (contDiff_apply ℝ ℝ i).mul (contDiff_apply ℝ ℝ i)
 
-private theorem sq_nonneg_vec (x : Vec d) : 0 ≤ euclideanSq x := by
+/-- `0 ≤ |x|²`. -/
+theorem sq_nonneg_vec (x : Vec d) : 0 ≤ euclideanSq x := by
   unfold euclideanSq dot
   exact Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
 
-private theorem mem_ball_iff_sq {x : Vec d} {ρ : ℝ} (hρ : 0 < ρ) :
+/-- `x ∈ B_ρ ↔ |x|² < ρ²` for `ρ > 0`. -/
+theorem mem_ball_iff_sq {x : Vec d} {ρ : ℝ} (hρ : 0 < ρ) :
     x ∈ ball (0 : Vec d) ρ ↔ euclideanSq x < ρ ^ 2 := by
   rw [mem_ball_zero_iff', euclideanNorm, Real.sqrt_lt' hρ]
 
 /-- The cutoff `η₀`: `1` on `B_{1/2}`, `0` off `{|x|² < 3/4}`. -/
-private def cutoff0 (x : Vec d) : ℝ := Real.smoothTransition (3 - 4 * euclideanSq x)
+def cutoff0 (x : Vec d) : ℝ := Real.smoothTransition (3 - 4 * euclideanSq x)
 
 /-- The dyadic difference `η₀ - η₀(2 ·)`, living on `{1/4 ≤ |x| < 1}`. -/
-private def shellCutoff (x : Vec d) : ℝ := cutoff0 x - cutoff0 ((2 : ℝ) • x)
+def shellCutoff (x : Vec d) : ℝ := cutoff0 x - cutoff0 ((2 : ℝ) • x)
 
-private theorem contDiff_cutoff0 : ContDiff ℝ (⊤ : ℕ∞) (cutoff0 : Vec d → ℝ) :=
+/-- `η₀` is smooth. -/
+theorem contDiff_cutoff0 : ContDiff ℝ (⊤ : ℕ∞) (cutoff0 : Vec d → ℝ) :=
   Real.smoothTransition.contDiff.comp
     (contDiff_const.sub (contDiff_const.mul contDiff_euclideanSq'))
 
-private theorem contDiff_shellCutoff : ContDiff ℝ (⊤ : ℕ∞) (shellCutoff : Vec d → ℝ) :=
+/-- `η₀ - η₀(2 ·)` is smooth. -/
+theorem contDiff_shellCutoff : ContDiff ℝ (⊤ : ℕ∞) (shellCutoff : Vec d → ℝ) :=
   contDiff_cutoff0.sub (contDiff_cutoff0.comp (contDiff_const_smul _))
 
-private theorem cutoff0_mem (x : Vec d) : 0 ≤ cutoff0 x ∧ cutoff0 x ≤ 1 :=
+/-- `0 ≤ η₀ ≤ 1`. -/
+theorem cutoff0_mem (x : Vec d) : 0 ≤ cutoff0 x ∧ cutoff0 x ≤ 1 :=
   ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
 
-private theorem cutoff0_eq_one {x : Vec d} (hx : euclideanSq x ≤ 1 / 4) : cutoff0 x = 1 :=
+/-- `η₀ = 1` on `{|x|² ≤ 1/4}`. -/
+theorem cutoff0_eq_one {x : Vec d} (hx : euclideanSq x ≤ 1 / 4) : cutoff0 x = 1 :=
   Real.smoothTransition.one_of_one_le (by linarith)
 
-private theorem cutoff0_eq_zero {x : Vec d} (hx : 3 / 4 ≤ euclideanSq x) : cutoff0 x = 0 :=
+/-- `η₀ = 0` off `{|x|² < 3/4}`. -/
+theorem cutoff0_eq_zero {x : Vec d} (hx : 3 / 4 ≤ euclideanSq x) : cutoff0 x = 0 :=
   Real.smoothTransition.zero_of_nonpos (by linarith)
 
-private theorem abs_shellCutoff_le (x : Vec d) : |shellCutoff x| ≤ 1 := by
+/-- `|η₀ - η₀(2 ·)| ≤ 1`. -/
+theorem abs_shellCutoff_le (x : Vec d) : |shellCutoff x| ≤ 1 := by
   have h1 := cutoff0_mem x
   have h2 := cutoff0_mem ((2 : ℝ) • x)
   rw [shellCutoff, abs_sub_le_iff]
   constructor <;> linarith
 
-private theorem shellCutoff_eq_zero_out {x : Vec d} (hx : 3 / 4 ≤ euclideanSq x) :
+/-- `η₀ - η₀(2 ·) = 0` off `{|x|² < 3/4}`. -/
+theorem shellCutoff_eq_zero_out {x : Vec d} (hx : 3 / 4 ≤ euclideanSq x) :
     shellCutoff x = 0 := by
   have h2 : 3 / 4 ≤ euclideanSq ((2 : ℝ) • x) := by
     rw [euclideanSq_smul]
     nlinarith [sq_nonneg_vec x]
   rw [shellCutoff, cutoff0_eq_zero hx, cutoff0_eq_zero h2, sub_zero]
 
-private theorem shellCutoff_eq_zero_in {x : Vec d} (hx : euclideanSq x ≤ 1 / 16) :
+/-- `η₀ - η₀(2 ·) = 0` on `{|x|² ≤ 1/16}`. -/
+theorem shellCutoff_eq_zero_in {x : Vec d} (hx : euclideanSq x ≤ 1 / 16) :
     shellCutoff x = 0 := by
   have h2 : euclideanSq ((2 : ℝ) • x) ≤ 1 / 4 := by
     rw [euclideanSq_smul]
     linarith
   rw [shellCutoff, cutoff0_eq_one (by linarith), cutoff0_eq_one h2, sub_self]
 
-private theorem hasCompactSupport_of_sq {χ : Vec d → ℝ}
+/-- A function vanishing off `{|x|² < 3/4}` has compact support. -/
+theorem hasCompactSupport_of_sq {χ : Vec d → ℝ}
     (h : ∀ x, 3 / 4 ≤ euclideanSq x → χ x = 0) : HasCompactSupport χ := by
   refine HasCompactSupport.intro (isCompact_closedBall (0 : Vec d) 1) fun x hx => h x ?_
   rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg zero_le_one] at hx
@@ -616,7 +683,8 @@ private theorem hasCompactSupport_of_sq {χ : Vec d → ℝ}
     (fun j _ => mul_self_nonneg _) (Finset.mem_univ i)
   nlinarith [abs_mul_abs_self (x i)]
 
-private theorem tsupport_subset_sq {χ : Vec d → ℝ} {a : ℝ}
+/-- The support of a function vanishing off `{a < |x|² < 3/4}` lies in `{a ≤ |x|² ≤ 3/4}`. -/
+theorem tsupport_subset_sq {χ : Vec d → ℝ} {a : ℝ}
     (h0 : ∀ x, 3 / 4 ≤ euclideanSq x → χ x = 0) (h1 : ∀ x, euclideanSq x ≤ a → χ x = 0) :
     tsupport χ ⊆ {x | a ≤ euclideanSq x ∧ euclideanSq x ≤ 3 / 4} := by
   have hcont := contDiff_euclideanSq' (d := d) |>.continuous
@@ -627,7 +695,8 @@ private theorem tsupport_subset_sq {χ : Vec d → ℝ} {a : ℝ}
     exact hx (h0 x (not_le.1 hc).le)
   · exact (isClosed_le continuous_const hcont).inter (isClosed_le hcont continuous_const)
 
-private theorem exists_iteratedFDeriv_bound {χ : Vec d → ℝ} (hχ : ContDiff ℝ (⊤ : ℕ∞) χ)
+/-- A smooth compactly supported `χ` has `|∇^j χ| ≤ M` for `j ≤ k`. -/
+theorem exists_iteratedFDeriv_bound {χ : Vec d → ℝ} (hχ : ContDiff ℝ (⊤ : ℕ∞) χ)
     (hc : HasCompactSupport χ) (k : ℕ) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j χ x‖ ≤ M := by
   have hb : ∀ j : ℕ, ∃ C, ∀ x, ‖iteratedFDeriv ℝ j χ x‖ ≤ C := fun j =>
@@ -650,14 +719,18 @@ private theorem exists_iteratedFDeriv_bound {χ : Vec d → ℝ} (hχ : ContDiff
 
 /-! ### One dyadic piece -/
 
-private theorem inv_smul_ball {c : ℝ} (hc : 0 < c) (ρ : ℝ) :
+/-- `c⁻¹ B_{cρ} = B_ρ`. -/
+theorem inv_smul_ball {c : ℝ} (hc : 0 < c) (ρ : ℝ) :
     c⁻¹ • ball (0 : Vec d) (c * ρ) = ball 0 ρ := by
   rw [smul_ball_zero (inv_pos.2 hc), ← mul_assoc, inv_mul_cancel₀ hc.ne', one_mul]
 
-private theorem inv_smul_shell {c : ℝ} (hc : 0 < c) (σ : ℝ) :
+/-- `c⁻¹ (B_{2cσ} ∖ B_{cσ}) = B_{2σ} ∖ B_σ`. -/
+theorem inv_smul_shell {c : ℝ} (hc : 0 < c) (σ : ℝ) :
     c⁻¹ • (ball (0 : Vec d) (2 * (c * σ)) \ ball 0 (c * σ)) = ball 0 (2 * σ) \ ball 0 σ := by
   rw [Set.smul_set_sdiff₀ (inv_ne_zero hc.ne'), inv_smul_ball hc,
     show 2 * (c * σ) = c * (2 * σ) by ring, inv_smul_ball hc]
+
+end Lemma322
 
 /-- `‖ψ(c ·)‖_{W̲^{k,q}(U)} = c^k ‖ψ‖_{W̲^{k,q}(cU)}` on balls and shells. -/
 private theorem sobolevTestNormK_comp_smul (hd : 1 ≤ d) {ψ : Vec d → ℝ}
@@ -724,7 +797,7 @@ private theorem piece_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} {ζ ψ f : Ve
   have hvolr : volume.real B = (t * r) ^ d * volume.real (ball (0 : Vec d) 1) := by
     have hB : B = (t * r) • ball (0 : Vec d) 1 := by
       rw [smul_ball_zero (mul_pos ht hr), mul_one]
-    rw [hB, measureReal_def, volume_smul_set (mul_pos ht hr), ENNReal.toReal_mul,
+    rw [hB, measureReal_def, lemma322_volume_smul_set (mul_pos ht hr), ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (by positivity), measureReal_def]
   have hB0 : volume.real B ≠ 0 := (ball_volume_pos_finite d _ (mul_pos ht hr)).ne'
   have hint : ∫ x, f x * (r ^ (-(d : ℝ)) * ψ (r⁻¹ • x)) * ζ ((c * r)⁻¹ • x) =
@@ -809,16 +882,390 @@ private theorem ofReal_mul' {a b : ℝ} (ha : 0 ≤ a) :
     ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (a * b) :=
   (ENNReal.ofReal_mul ha).symm
 
+namespace Lemma322
+
+/-- The decomposition (3.105) and the sum over `m` in the proof of Lemma 3.22 (AKM 7230-7262): if
+the dyadic pieces `T η₀(·/r)`, `T (η₁ - η₀)(·/r)` and `T (η_{i+2} - η_{i+1})(·/r)` of an
+integrable `T` are bounded by `K ∫_{[2^m, 2^{m+1})} G`, then `|∫ T| ≤ K ∫_1^∞ G` (dominated
+convergence for `T η_{n+1}(·/r) → T`). -/
+theorem ofReal_abs_integral_le_of_dyadic {T : Vec d → ℝ} (hT : Integrable T) {r : ℝ}
+    (hr : 0 < r) {K : ℝ≥0∞} {G : ℝ → ℝ≥0∞}
+    (h0 : ENNReal.ofReal |∫ x, T x * cutoff0 ((1 * r)⁻¹ • x)| ≤
+      K * ∫⁻ t in Ico 1 (2 * 1), G t)
+    (h1 : ENNReal.ofReal |∫ x, T x * shellCutoff ((2 * r)⁻¹ • x)| ≤
+      K * ∫⁻ t in Ico 2 (2 * 2), G t)
+    (hs : ∀ i : ℕ, ENNReal.ofReal |∫ x, T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x)| ≤
+      K * ∫⁻ t in Ico (2 ^ (i + 2)) (2 * 2 ^ (i + 2)), G t) :
+    ENNReal.ofReal |∫ x, T x| ≤ K * ∫⁻ t in Set.Ioi (1 : ℝ), G t := by
+  -- the decomposition (3.105): `η_{n+1} = η₀ + (η₁ - η₀) + ∑_{i<n} (η_{i+2} - η_{i+1})`
+  have h21 : (2 : ℝ) * (2 * r)⁻¹ = (1 * r)⁻¹ := by
+    rw [one_mul, mul_inv, ← mul_assoc, mul_inv_cancel₀ two_ne_zero, one_mul]
+  have htel : ∀ n : ℕ, ∀ x : Vec d, cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x) =
+      cutoff0 ((1 * r)⁻¹ • x) + shellCutoff ((2 * r)⁻¹ • x) +
+        ∑ i ∈ Finset.range n, shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x) := by
+    intro n x
+    induction n with
+    | zero =>
+      simp only [zero_add, pow_one, Finset.sum_range_zero, add_zero]
+      rw [shellCutoff, smul_smul, h21]
+      ring
+    | succ n ih =>
+      rw [Finset.sum_range_succ, ← add_assoc, ← ih, shellCutoff, smul_smul,
+        show (2 : ℝ) * (2 ^ (n + 2) * r)⁻¹ = (2 ^ (n + 1) * r)⁻¹ by
+          have := hr.ne'
+          rw [pow_succ]
+          field_simp,
+        show n + 1 + 1 = n + 2 by ring]
+      try ring
+  have hcont : ∀ a : ℝ, Continuous fun x : Vec d => cutoff0 (a • x) := fun a =>
+    contDiff_cutoff0.continuous.comp (continuous_const_smul a)
+  have hcontχ : ∀ a : ℝ, Continuous fun x : Vec d => shellCutoff (a • x) := fun a =>
+    contDiff_shellCutoff.continuous.comp (continuous_const_smul a)
+  have habsη : ∀ y : Vec d, |cutoff0 y| ≤ 1 := fun y => by
+    rw [abs_of_nonneg (cutoff0_mem y).1]
+    exact (cutoff0_mem y).2
+  -- the sum over `m`: the intervals `[2^m, 2^{m+1})` tile `[1, 2^{n+2})`
+  have hunion : ∀ n : ℕ, (∫⁻ t in Ico 1 (2 * 1), G t) + (∫⁻ t in Ico 2 (2 * 2), G t) +
+      ∑ i ∈ Finset.range n, ∫⁻ t in Ico (2 ^ (i + 2)) (2 * 2 ^ (i + 2)), G t =
+        ∫⁻ t in Ico 1 (2 ^ (n + 2)), G t := by
+    intro n
+    induction n with
+    | zero =>
+      rw [Finset.sum_range_zero, add_zero, show (2 : ℝ) * 1 = 2 by norm_num,
+        show (2 : ℝ) * 2 = 2 ^ (0 + 2) by norm_num,
+        ← lintegral_union measurableSet_Ico Ico_disjoint_Ico_same,
+        Ico_union_Ico_eq_Ico (by norm_num) (by norm_num)]
+    | succ n ih =>
+      rw [Finset.sum_range_succ, ← add_assoc, ih, ← lintegral_union measurableSet_Ico
+        Ico_disjoint_Ico_same, Ico_union_Ico_eq_Ico (one_le_pow₀ one_le_two) (by
+          have : (0 : ℝ) < 2 ^ (n + 2) := by positivity
+          linarith), show (2 : ℝ) * 2 ^ (n + 2) = 2 ^ (n + 1 + 2) by ring]
+  have hbound : ∀ n : ℕ, ENNReal.ofReal |∫ x, T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)| ≤
+      K * ∫⁻ t in Set.Ioi (1 : ℝ), G t := by
+    intro n
+    have hsplit : (fun x => T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)) =
+        fun x => T x * cutoff0 ((1 * r)⁻¹ • x) + T x * shellCutoff ((2 * r)⁻¹ • x) +
+          ∑ i ∈ Finset.range n, T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x) := by
+      funext x
+      rw [htel n x, mul_add, mul_add, Finset.mul_sum]
+    have hi0 : Integrable fun x => T x * cutoff0 ((1 * r)⁻¹ • x) :=
+      integrable_mul_cutoff hT (hcont _) fun x => habsη _
+    have hi1 : Integrable fun x => T x * shellCutoff ((2 * r)⁻¹ • x) :=
+      integrable_mul_cutoff hT (hcontχ _) fun x => abs_shellCutoff_le _
+    have hi : ∀ i ∈ Finset.range n,
+        Integrable fun x => T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x) :=
+      fun i _ => integrable_mul_cutoff hT (hcontχ _) fun x => abs_shellCutoff_le _
+    have hi01 : Integrable fun x =>
+        T x * cutoff0 ((1 * r)⁻¹ • x) + T x * shellCutoff ((2 * r)⁻¹ • x) := hi0.add hi1
+    rw [hsplit, integral_add hi01 (integrable_finsetSum _ hi), integral_add hi0 hi1,
+      integral_finsetSum _ hi]
+    calc ENNReal.ofReal |(∫ x, T x * cutoff0 ((1 * r)⁻¹ • x)) +
+          (∫ x, T x * shellCutoff ((2 * r)⁻¹ • x)) +
+          ∑ i ∈ Finset.range n, ∫ x, T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x)| ≤
+        ENNReal.ofReal |∫ x, T x * cutoff0 ((1 * r)⁻¹ • x)| +
+          ENNReal.ofReal |∫ x, T x * shellCutoff ((2 * r)⁻¹ • x)| +
+          ∑ i ∈ Finset.range n,
+            ENNReal.ofReal |∫ x, T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x)| := by
+          rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => abs_nonneg _,
+            ← ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _),
+            ← ENNReal.ofReal_add (by positivity) (Finset.sum_nonneg fun i _ => abs_nonneg _)]
+          exact ENNReal.ofReal_le_ofReal ((abs_add_le _ _).trans
+            (add_le_add (abs_add_le _ _) (Finset.abs_sum_le_sum_abs _ _)))
+      _ ≤ K * (∫⁻ t in Ico 1 (2 * 1), G t) +
+          K * (∫⁻ t in Ico 2 (2 * 2), G t) +
+          ∑ i ∈ Finset.range n,
+            K * ∫⁻ t in Ico (2 ^ (i + 2)) (2 * 2 ^ (i + 2)), G t :=
+          add_le_add (add_le_add h0 h1) (Finset.sum_le_sum fun i _ => hs i)
+      _ = K * ∫⁻ t in Ico 1 (2 ^ (n + 2)), G t := by
+          rw [← Finset.mul_sum, ← mul_add, ← mul_add, hunion n]
+      _ ≤ K * ∫⁻ t in Set.Ioi (1 : ℝ), G t := by
+          refine mul_le_mul_right ((lintegral_mono_set Ico_subset_Ici_self).trans_eq ?_) _
+          exact (setLIntegral_congr Ioi_ae_eq_Ici).symm
+  -- the limit `n → ∞` (dominated convergence)
+  have hDCT : Tendsto (fun n : ℕ => ∫ x, T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)) atTop
+      (𝓝 (∫ x, T x)) := by
+    refine tendsto_integral_of_dominated_convergence (fun x => ‖T x‖)
+      (fun n => hT.aestronglyMeasurable.mul (hcont _).aestronglyMeasurable) hT.norm
+      (fun n => ae_of_all _ fun x => ?_) (ae_of_all _ fun x => ?_)
+    · rw [norm_mul]
+      calc ‖T x‖ * ‖cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)‖ ≤ ‖T x‖ * 1 := by
+            refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+            rw [Real.norm_eq_abs]
+            exact habsη _
+        _ = ‖T x‖ := mul_one _
+    · obtain ⟨N, hN⟩ := exists_nat_gt ((4 * euclideanSq x + 1) / r)
+      refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨N, fun n hn => ?_⟩)
+      rw [div_lt_iff₀ hr] at hN
+      have hn : (N : ℝ) ≤ n := Nat.cast_le.2 hn
+      have h2n : (n : ℝ) ≤ 2 ^ (n + 1) := by
+        have h1 : (n : ℝ) < 2 ^ n := by exact_mod_cast Nat.lt_two_pow_self
+        have h2 : (2 : ℝ) ^ n ≤ 2 ^ (n + 1) := pow_le_pow_right₀ one_le_two (by omega)
+        linarith
+      set a : ℝ := 2 ^ (n + 1) * r
+      have ha : 4 * euclideanSq x + 1 ≤ a := by
+        simp only [a]
+        nlinarith
+      have ha0 : 0 < a := by positivity
+      have hsq : euclideanSq (a⁻¹ • x) ≤ 1 / 4 := by
+        rw [euclideanSq_smul, inv_pow, ← div_eq_inv_mul, div_le_iff₀ (by positivity)]
+        nlinarith [sq_nonneg_vec x]
+      show T x = T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)
+      rw [show 2 ^ (n + 1) * r = a from rfl, cutoff0_eq_one hsq, mul_one]
+  have hT' : Tendsto (fun n : ℕ => ENNReal.ofReal |∫ x, T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)|)
+      atTop (𝓝 (ENNReal.ofReal |∫ x, T x|)) :=
+    ((ENNReal.continuous_ofReal.comp continuous_abs).tendsto _).comp hDCT
+  exact le_of_tendsto' hT' hbound
+
+end Lemma322
+
+/-- One dyadic piece, `t ∈ [a, 2a)`: from `P ≤ X(t) N(t)` and `X(t) ≤ K t^{d-β-k}` to
+`P ≤ 2 K ∫_{[a, 2a)} t^{d-β-k} N(t) dt/t`. -/
+private theorem le_two_mul_setLIntegral_of_piece {P : ℝ≥0∞} {a Kr β : ℝ} {k : ℕ} (ha : 0 < a)
+    (hKr : 0 < Kr) {N : ℝ → ℝ≥0∞} {X : ℝ → ℝ}
+    (hP : ∀ t, a ≤ t → t < 2 * a → P ≤ ENNReal.ofReal (X t) * N t)
+    (hX : ∀ t, a ≤ t → t < 2 * a → X t ≤ Kr * t ^ ((d : ℝ) - β - k)) :
+    P ≤ 2 * ENNReal.ofReal Kr *
+      ∫⁻ t in Ico a (2 * a), ENNReal.ofReal (t ^ ((d : ℝ) - β - k) / t) * N t := by
+  refine le_two_mul_setLIntegral ENNReal.ofReal_ne_top ha fun t ht => ?_
+  have ht0 : 0 < t := ha.trans_le ht.1
+  calc P * ENNReal.ofReal (1 / t) ≤ ENNReal.ofReal (Kr * t ^ ((d : ℝ) - β - k)) * N t *
+        ENNReal.ofReal (1 / t) := by
+        exact mul_le_mul_left ((hP t ht.1 ht.2).trans
+          (mul_le_mul_left (ENNReal.ofReal_le_ofReal (hX t ht.1 ht.2)) _)) _
+    _ = ENNReal.ofReal Kr * (ENNReal.ofReal (t ^ ((d : ℝ) - β - k) / t) * N t) := by
+        rw [div_eq_mul_one_div (t ^ _), ENNReal.ofReal_mul hKr.le,
+          ENNReal.ofReal_mul (Real.rpow_nonneg ht0.le _)]
+        ring
+
+namespace Lemma322
+
+/-- The assembly of the proof of Lemma 3.22 (AKM 7230-7262): from the bounds (P2)-(P3) on the
+dyadic pieces `m = 0`, `m = 1` and `m = i + 2`, each paired against `f` on the balls `B_{tr}`,
+`t ∈ [2^m, 2^{m+1})`, to `|∫ T| ≤ C A r^{-k} ∫₁^∞ t^{d-β-k} N(t) dt/t` with
+`C = 2 |B₁| 8^{β+k} (K_η + 3 K_χ (1 + L))` (the decomposition (3.105) and the sum over `m`). -/
+theorem ofReal_abs_integral_le_of_pieces {k : ℕ} {β : ℝ} (hβ : 0 < β) {Kη Kχ Lc r A : ℝ}
+    (hKη : 0 < Kη) (hKχ : 0 < Kχ) (hLc : 0 ≤ Lc) (hr : 0 < r) (hA : 0 < A) {T : Vec d → ℝ}
+    (hT : Integrable T) {N : ℝ → ℝ≥0∞}
+    (h0 : ∀ t, 1 ≤ t → t < 2 → ENNReal.ofReal |∫ x, T x * cutoff0 ((1 * r)⁻¹ • x)| ≤
+      ENNReal.ofReal (t ^ d * volume.real (ball (0 : Vec d) 1) *
+        ((1 * r) ^ (-(k : ℝ)) * (Kη * A))) * N t)
+    (h1 : ∀ t, 2 ≤ t → t < 4 → ENNReal.ofReal |∫ x, T x * shellCutoff ((2 * r)⁻¹ • x)| ≤
+      ENNReal.ofReal (t ^ d * volume.real (ball (0 : Vec d) 1) *
+        ((2 * r) ^ (-(k : ℝ)) * (Kχ * ((2 : ℝ) ^ (k : ℝ) * (A * (1 + Lc)))))) * N t)
+    (hs : ∀ i : ℕ, ∀ t, 2 ^ (i + 2) ≤ t → t < 2 * 2 ^ (i + 2) →
+      ENNReal.ofReal |∫ x, T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x)| ≤
+        ENNReal.ofReal (t ^ d * volume.real (ball (0 : Vec d) 1) *
+          ((2 ^ (i + 2) * r) ^ (-(k : ℝ)) * (Kχ * ((2 ^ (i + 2) : ℝ) ^ (k : ℝ) *
+            (2 * (A * (1 + Lc) * ((2 ^ (i + 2) : ℝ) / 4) ^ (-(β + k)))))))) * N t) :
+    ENNReal.ofReal |∫ x, T x| ≤
+      ENNReal.ofReal (2 * (volume.real (ball (0 : Vec d) 1) * 8 ^ (β + k) *
+        (Kη + 3 * Kχ * (1 + Lc))) * A * r ^ (-(k : ℝ))) *
+        ∫⁻ t in Set.Ioi (1 : ℝ), ENNReal.ofReal (t ^ ((d : ℝ) - β - k) / t) * N t := by
+  set ω : ℝ := volume.real (ball (0 : Vec d) 1)
+  have hω : 0 < ω := ball_volume_pos_finite d 1 one_pos
+  have hγ : 0 ≤ β + k := by positivity
+  set K₁ : ℝ := ω * 8 ^ (β + k) * (Kη + 3 * Kχ * (1 + Lc))
+  set Kr : ℝ := K₁ * A * r ^ (-(k : ℝ))
+  have hKr : 0 < Kr := by positivity
+  have hK : ENNReal.ofReal (2 * K₁ * A * r ^ (-(k : ℝ))) = 2 * ENNReal.ofReal Kr := by
+    rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
+    congr 1
+    simp only [Kr]
+    ring
+  rw [hK]
+  refine ofReal_abs_integral_le_of_dyadic hT hr ?_ ?_ fun i => ?_
+  · refine le_two_mul_setLIntegral_of_piece one_pos hKr
+      (fun t ht1 ht2 => h0 t ht1 (by linarith)) fun t ht1 ht2 => ?_
+    have ht0 : 0 < t := by linarith
+    have h8 := rpow_neg_le_eight (a := 1) ht0 (by linarith) hγ
+    rw [Real.one_rpow] at h8
+    have he := mul_rpow_neg_mul_rpow one_pos hr k
+    have hpt := pow_mul_rpow_neg (d := d) (β := β) ht0 k
+    have htd : 0 ≤ t ^ d := by positivity
+    calc t ^ d * ω * ((1 * r) ^ (-(k : ℝ)) * (Kη * A)) =
+          ω * Kη * A * r ^ (-(k : ℝ)) * t ^ d * 1 := by
+          rw [← he, Real.one_rpow]
+          ring
+      _ ≤ ω * Kη * A * r ^ (-(k : ℝ)) * t ^ d * (8 ^ (β + k) * t ^ (-(β + k))) := by
+          gcongr
+      _ ≤ ω * (Kη + 3 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d *
+            (8 ^ (β + k) * t ^ (-(β + k))) := by
+          gcongr
+          nlinarith
+      _ = Kr * t ^ ((d : ℝ) - β - k) := by
+          rw [← hpt]
+          simp only [Kr, K₁]
+          ring
+  · refine le_two_mul_setLIntegral_of_piece two_pos hKr
+      (fun t ht1 ht2 => h1 t ht1 (by linarith)) fun t ht1 ht2 => ?_
+    have ht0 : 0 < t := by linarith
+    have h8 := rpow_neg_le_eight (a := 1) ht0 (by linarith) hγ
+    rw [Real.one_rpow] at h8
+    have he := mul_rpow_neg_mul_rpow two_pos hr k
+    have hpt := pow_mul_rpow_neg (d := d) (β := β) ht0 k
+    have htd : 0 ≤ t ^ d := by positivity
+    calc t ^ d * ω * ((2 * r) ^ (-(k : ℝ)) * (Kχ * ((2 : ℝ) ^ (k : ℝ) * (A * (1 + Lc))))) =
+          ω * (Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d * 1 := by
+          rw [← he]
+          ring
+      _ ≤ ω * (Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d * (8 ^ (β + k) * t ^ (-(β + k))) := by
+          gcongr
+      _ ≤ ω * (Kη + 3 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d *
+            (8 ^ (β + k) * t ^ (-(β + k))) := by
+          gcongr
+          nlinarith
+      _ = Kr * t ^ ((d : ℝ) - β - k) := by
+          rw [← hpt]
+          simp only [Kr, K₁]
+          ring
+  · set c : ℝ := 2 ^ (i + 2)
+    have hc4 : 4 ≤ c := by
+      have : (1 : ℝ) ≤ 2 ^ i := one_le_pow₀ one_le_two
+      simp only [c, pow_add]
+      nlinarith
+    have hc : 0 < c := by linarith
+    refine le_two_mul_setLIntegral_of_piece hc hKr (fun t ht1 ht2 => hs i t ht1 ht2)
+      fun t hct ht2 => ?_
+    have ht0 : 0 < t := by linarith
+    have h8 := rpow_neg_le_eight (a := c / 4) ht0 (by linarith) hγ
+    have he := mul_rpow_neg_mul_rpow hc hr k
+    have hpt := pow_mul_rpow_neg (d := d) (β := β) ht0 k
+    have htd : 0 ≤ t ^ d := by positivity
+    calc t ^ d * ω * ((c * r) ^ (-(k : ℝ)) *
+          (Kχ * (c ^ (k : ℝ) * (2 * (A * (1 + Lc) * (c / 4) ^ (-(β + k))))))) =
+          ω * (2 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d * (c / 4) ^ (-(β + k)) := by
+          rw [← he]
+          ring
+      _ ≤ ω * (2 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d *
+            (8 ^ (β + k) * t ^ (-(β + k))) := by
+          gcongr
+      _ ≤ ω * (Kη + 3 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d *
+            (8 ^ (β + k) * t ^ (-(β + k))) := by
+          gcongr
+          nlinarith
+      _ = Kr * t ^ ((d : ℝ) - β - k) := by
+          rw [← hpt]
+          simp only [Kr, K₁]
+          ring
+
+end Lemma322
+
+/-- The pieces `m = i + 2 ≥ 2` of `lemma_3_22`, `ψ (η_m - η_{m-1})`, paired on `B_{tr}`,
+`t ∈ [2^m, 2^{m+1})` (AKM 7236-7250). -/
+private theorem smooth_piece_shell_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} {β : ℝ} (hβ : 0 < β)
+    {ψ f : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) {r A Kχ Mχ Lc : ℝ} (hr : 0 < r) (hA : 0 < A)
+    (hKχ : 0 < Kχ) (hLc : 0 ≤ Lc) (hMχ0 : 0 ≤ Mχ)
+    (hMχ : ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (shellCutoff : Vec d → ℝ) x‖ ≤ Mχ)
+    (hlocχ : locConst d k Mχ ≤ ENNReal.ofReal Kχ)
+    (hshAll : ∀ s : ℝ, 1 ≤ s → sobolevTestNormK k p.conjExponent (ball 0 (2 * s) \ ball 0 s) ψ ≤
+      ENNReal.ofReal (A * (1 + Lc) * s ^ (-(β + k)))) :
+    ∀ i : ℕ, ∀ t, 2 ^ (i + 2) ≤ t → t < 2 * 2 ^ (i + 2) →
+      ENNReal.ofReal |∫ x, f x * (r ^ (-(d : ℝ)) * ψ (r⁻¹ • x)) *
+          shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x)| ≤
+        ENNReal.ofReal (t ^ d * volume.real (ball (0 : Vec d) 1) *
+          ((2 ^ (i + 2) * r) ^ (-(k : ℝ)) * (Kχ * ((2 ^ (i + 2) : ℝ) ^ (k : ℝ) *
+            (2 * (A * (1 + Lc) * ((2 ^ (i + 2) : ℝ) / 4) ^ (-(β + k)))))))) *
+          negativeSobolevNormK k p (ball 0 (t * r)) f := by
+  set q := p.conjExponent with hqdef
+  have hq : 1 ≤ q := one_le_conjExponent' p
+  have hγ : 0 ≤ β + k := by positivity
+  have hχ0 : ∀ x : Vec d, 3 / 4 ≤ euclideanSq x → shellCutoff x = 0 :=
+    fun _ hx => shellCutoff_eq_zero_out hx
+  have hsuppχ : tsupport (shellCutoff : Vec d → ℝ) ⊆
+      {x | 1 / 16 ≤ euclideanSq x ∧ euclideanSq x ≤ 3 / 4} :=
+    tsupport_subset_sq hχ0 fun _ hy => shellCutoff_eq_zero_in hy
+  have hχ1 : tsupport (shellCutoff : Vec d → ℝ) ⊆ ball 0 1 := hsuppχ.trans fun x hx => by
+    rw [mem_ball_iff_sq one_pos]
+    linarith [hx.2]
+  intro i t hct ht2
+  set c : ℝ := 2 ^ (i + 2)
+  have hc4 : 4 ≤ c := by
+    have : (1 : ℝ) ≤ 2 ^ i := one_le_pow₀ one_le_two
+    simp only [c, pow_add]
+    nlinarith
+  have hc : 0 < c := by linarith
+  set R : Fin 2 → Set (Vec d) := ![ball 0 (2 * 4⁻¹) \ ball 0 4⁻¹, ball 0 (2 * 2⁻¹) \ ball 0 2⁻¹]
+  have hRm : ∀ l, MeasurableSet (R l) := by
+    intro l
+    fin_cases l
+    · exact measurableSet_shell _
+    · exact measurableSet_shell _
+  have hR1 : ∀ l, R l ⊆ ball 0 1 := by
+    intro l
+    fin_cases l
+    · exact sdiff_subset.trans (lemma322_ball_subset_ball (by norm_num))
+    · exact sdiff_subset.trans (lemma322_ball_subset_ball (by norm_num))
+  have hR0 : ∀ l, volume (R l) ≠ 0 := by
+    intro l
+    fin_cases l
+    · exact volume_shell_ne hd (by norm_num)
+    · exact volume_shell_ne hd (by norm_num)
+  have hsupp : tsupport (shellCutoff : Vec d → ℝ) ⊆ ⋃ l, R l := by
+    intro x hx
+    have hx' := hsuppχ hx
+    have hx1 : euclideanNorm x < 1 := by
+      rw [← mem_ball_zero_iff', mem_ball_iff_sq one_pos]
+      linarith [hx'.2]
+    have hx4 : ¬ euclideanNorm x < 4⁻¹ := by
+      rw [← mem_ball_zero_iff', mem_ball_iff_sq (by norm_num)]
+      norm_num
+      linarith [hx'.1]
+    rcases lt_or_ge (euclideanNorm x) 2⁻¹ with h2 | h2
+    · refine mem_iUnion.2 ⟨0, show x ∈ ball 0 (2 * 4⁻¹) \ ball 0 4⁻¹ from ⟨?_, ?_⟩⟩
+      · rw [mem_ball_zero_iff']
+        linarith
+      · rw [mem_ball_zero_iff']
+        exact hx4
+    · refine mem_iUnion.2 ⟨1, show x ∈ ball 0 (2 * 2⁻¹) \ ball 0 2⁻¹ from ⟨?_, ?_⟩⟩
+      · rw [mem_ball_zero_iff']
+        linarith
+      · rw [mem_ball_zero_iff']
+        exact not_lt.2 h2
+  have hψc : ContDiff ℝ (⊤ : ℕ∞) (fun y => ψ (c • y)) := hψ.comp (contDiff_const_smul _)
+  have hLoc := sobolevTestNormK_mul_le hq contDiff_shellCutoff hψc hMχ0 hMχ hRm hR1 hR0 hsupp
+    (τ := t / c) (by rw [le_div_iff₀ hc]; linarith)
+  have hck : 0 ≤ c ^ (k : ℝ) := by positivity
+  have hσ : ∀ σ : ℝ, 4⁻¹ ≤ σ → sobolevTestNormK k q (ball 0 (2 * σ) \ ball 0 σ)
+      (fun y => ψ (c • y)) ≤ ENNReal.ofReal (c ^ (k : ℝ)) *
+        ENNReal.ofReal (A * (1 + Lc) * (c / 4) ^ (-(β + k))) := by
+    intro σ hσ
+    have hcσ : 1 ≤ c * σ := by nlinarith
+    rw [sobolevTestNormK_comp_smul hd hψ hc k q (inv_smul_shell hc σ)
+      (volume_shell_ne hd (by nlinarith))]
+    refine mul_le_mul_right ((hshAll _ hcσ).trans (ENNReal.ofReal_le_ofReal ?_)) _
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    exact Real.rpow_le_rpow_of_nonpos (by positivity) (by nlinarith) (neg_nonpos.2 hγ)
+  set Bd : ℝ := Kχ * (c ^ (k : ℝ) * (2 * (A * (1 + Lc) * (c / 4) ^ (-(β + k)))))
+  have hN : sobolevTestNormK k q (ball 0 (t / c)) (fun y => ψ (c • y) * shellCutoff y) ≤
+      ENNReal.ofReal Bd := by
+    refine hLoc.trans ?_
+    rw [Fin.sum_univ_two]
+    calc _ ≤ ENNReal.ofReal Kχ * (ENNReal.ofReal (c ^ (k : ℝ)) *
+            ENNReal.ofReal (A * (1 + Lc) * (c / 4) ^ (-(β + k))) +
+          ENNReal.ofReal (c ^ (k : ℝ)) *
+            ENNReal.ofReal (A * (1 + Lc) * (c / 4) ^ (-(β + k)))) :=
+        mul_le_mul' hlocχ (add_le_add (hσ _ le_rfl) (hσ _ (by norm_num)))
+      _ = ENNReal.ofReal Bd := by
+        rw [ofReal_mul' hck, ← ENNReal.ofReal_add (by positivity) (by positivity),
+          ofReal_mul' hKχ.le]
+        congr 1
+        simp only [Bd]
+        ring
+  exact piece_le (f := f) hd contDiff_shellCutoff hψ (hasCompactSupport_of_sq hχ0) hχ1
+    hc hr hct (by positivity) hN
+
 /-- ROUTE DEVIATION (erratum E-3.22-C): the printed C(d) (AKM 7207-7221) depends also on k and
 beta (Leibniz step and dyadic sum); the constant is C(d,k,beta).
 
-**Lemma 3.22**, partial form of Lemma 3.22: psi smooth (the printed W^{k,p'}_loc open). Under
-(3.104), `|∫ f r^{-d} ψ(·/r)| ≤ C A r^{-k} ∫₁^∞ t^{d-β-k} ‖f‖_{W̲^{-k,p}(B_{tr})} dt/t`, with
+**Lemma 3.22**, partial form of Lemma 3.22: psi smooth (the printed class W^{k,p'}_loc:
+`lemma_3_22_sobolev`). Under (3.104),
+`|∫ f r^{-d} ψ(·/r)| ≤ C A r^{-k} ∫₁^∞ t^{d-β-k} ‖f‖_{W̲^{-k,p}(B_{tr})} dt/t`, with
 `C(d, k, β)`. Following the printed proof: the decomposition
 (3.105) `ψ = ∑_{m ≥ 0} ψ (η_m - η_{m-1})`, each term `m` paired against `f` in `B_{2^m r}` and
 bounded by (3.104) and `‖η₀‖_{W^{k,∞}}`, then the sum over `m`, written as an integral over
 `t ∈ [2^m, 2^{m+1})`. The shell `B₂ ∖ B₁` (`t = 1`, used by the terms `m = 1, 2`) is a fill: it
-is obtained from the shells `t > 1` of (3.104) by the limit `t ↓ 1`. -/
+is obtained from the shells `t > 1` of (3.104) by the limit `t ↓ 1`. The decomposition and the
+sum over `m` are `Lemma322.ofReal_abs_integral_le_of_pieces`, shared with `lemma_3_22_sobolev`. -/
 theorem lemma_3_22 (hd : 1 ≤ d) (k : ℕ) {β : ℝ} (hβ : 0 < β) :
     ∃ C : ℝ, 0 < C ∧ ∀ (p : ℝ≥0∞), 1 ≤ p → ∀ (r A : ℝ), 0 < r → 0 < A →
       ∀ (ψ f : Vec d → ℝ), ContDiff ℝ (⊤ : ℕ∞) ψ →
@@ -907,30 +1354,13 @@ theorem lemma_3_22 (hd : 1 ≤ d) (k : ℕ) {β : ℝ} (hβ : 0 < β) :
     linarith [hx.2]
   -- notation
   set N : ℝ → ℝ≥0∞ := fun t => negativeSobolevNormK k p (ball 0 (t * r)) f
-  set G : ℝ → ℝ≥0∞ := fun t => ENNReal.ofReal (t ^ ((d : ℝ) - β - k) / t) * N t
-  set Kr : ℝ := K₁ * A * r ^ (-(k : ℝ))
-  have hKr : 0 < Kr := by positivity
   set T : Vec d → ℝ := fun x => f x * (r ^ (-(d : ℝ)) * ψ (r⁻¹ • x))
   have hT : Integrable T := (hfi.const_mul (r ^ (-(d : ℝ)))).congr
     (ae_of_all _ fun x => by beta_reduce; ring)
-  have hconv : ∀ {P : ℝ≥0∞} {t X : ℝ}, 0 < t → X ≤ Kr * t ^ ((d : ℝ) - β - k) →
-      P ≤ ENNReal.ofReal X * N t → P * ENNReal.ofReal (1 / t) ≤ ENNReal.ofReal Kr * G t := by
-    intro P t X ht hX hP
-    calc P * ENNReal.ofReal (1 / t) ≤ ENNReal.ofReal (Kr * t ^ ((d : ℝ) - β - k)) * N t *
-          ENNReal.ofReal (1 / t) := by
-          exact mul_le_mul_left (hP.trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal hX) _)) _
-      _ = ENNReal.ofReal Kr * G t := by
-          simp only [G]
-          rw [div_eq_mul_one_div (t ^ _), ENNReal.ofReal_mul hKr.le,
-            ENNReal.ofReal_mul (Real.rpow_nonneg ht.le _)]
-          ring
   -- the piece `m = 0`: `ψ η₀`, paired on `B_{tr}`, `t ∈ [1, 2)`
-  have hcore : ENNReal.ofReal |∫ x, T x * cutoff0 ((1 * r)⁻¹ • x)| ≤
-      2 * ENNReal.ofReal Kr * ∫⁻ t in Ico 1 (2 * 1), G t := by
-    refine le_two_mul_setLIntegral ENNReal.ofReal_ne_top one_pos fun t ht => ?_
-    have ht1 : 1 ≤ t := ht.1
-    have ht2 : t < 2 := by linarith [ht.2]
-    have ht0 : 0 < t := by linarith
+  have hcore : ∀ t, 1 ≤ t → t < 2 → ENNReal.ofReal |∫ x, T x * cutoff0 ((1 * r)⁻¹ • x)| ≤
+      ENNReal.ofReal (t ^ d * ω * ((1 * r) ^ (-(k : ℝ)) * (Kη * A))) * N t := by
+    intro t ht1 ht2
     set R : Fin 1 → Set (Vec d) := ![ball 0 1]
     have hRm : ∀ l, MeasurableSet (R l) := fun l => by
       fin_cases l
@@ -955,36 +1385,13 @@ theorem lemma_3_22 (hd : 1 ≤ d) (k : ℕ) {β : ℝ} (hβ : 0 < β) :
       refine mul_le_mul' hlocη ?_
       exact (show sobolevTestNormK k q (ball 0 1) (fun y => ψ ((1 : ℝ) • y)) ≤ ENNReal.ofReal A by
         simpa only [one_smul] using hB1)
-    have hP := piece_le (f := f) hd contDiff_cutoff0 hψ (hasCompactSupport_of_sq hη0) hη1
+    exact piece_le (f := f) hd contDiff_cutoff0 hψ (hasCompactSupport_of_sq hη0) hη1
       one_pos hr ht1 (by positivity) hN
-    refine hconv ht0 ?_ hP
-    have h8 := rpow_neg_le_eight (a := 1) ht0 (by linarith) hγ
-    rw [Real.one_rpow] at h8
-    have he := mul_rpow_neg_mul_rpow one_pos hr k
-    have hpt := pow_mul_rpow_neg (d := d) (β := β) ht0 k
-    have htd : 0 ≤ t ^ d := by positivity
-    calc t ^ d * ω * ((1 * r) ^ (-(k : ℝ)) * Bd) =
-          ω * Kη * A * r ^ (-(k : ℝ)) * t ^ d * 1 := by
-          simp only [Bd]
-          rw [← he, Real.one_rpow]
-          ring
-      _ ≤ ω * Kη * A * r ^ (-(k : ℝ)) * t ^ d * (8 ^ (β + k) * t ^ (-(β + k))) := by
-          gcongr
-      _ ≤ ω * (Kη + 3 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d *
-            (8 ^ (β + k) * t ^ (-(β + k))) := by
-          gcongr
-          nlinarith
-      _ = Kr * t ^ ((d : ℝ) - β - k) := by
-          rw [← hpt]
-          simp only [Kr, K₁]
-          ring
   -- the piece `m = 1`: `ψ (η₁ - η₀)`, paired on `B_{tr}`, `t ∈ [2, 4)`
-  have hone : ENNReal.ofReal |∫ x, T x * shellCutoff ((2 * r)⁻¹ • x)| ≤
-      2 * ENNReal.ofReal Kr * ∫⁻ t in Ico 2 (2 * 2), G t := by
-    refine le_two_mul_setLIntegral ENNReal.ofReal_ne_top two_pos fun t ht => ?_
-    have ht2 : 2 ≤ t := ht.1
-    have ht4 : t < 4 := by linarith [ht.2]
-    have ht0 : 0 < t := by linarith
+  have hone : ∀ t, 2 ≤ t → t < 4 → ENNReal.ofReal |∫ x, T x * shellCutoff ((2 * r)⁻¹ • x)| ≤
+      ENNReal.ofReal (t ^ d * ω *
+        ((2 * r) ^ (-(k : ℝ)) * (Kχ * ((2 : ℝ) ^ (k : ℝ) * (A * (1 + Lc)))))) * N t := by
+    intro t ht2 ht4
     set R : Fin 2 → Set (Vec d) := ![ball 0 2⁻¹, ball 0 (2 * 2⁻¹) \ ball 0 2⁻¹]
     have hRm : ∀ l, MeasurableSet (R l) := by
       intro l
@@ -994,8 +1401,8 @@ theorem lemma_3_22 (hd : 1 ≤ d) (k : ℕ) {β : ℝ} (hβ : 0 < β) :
     have hR1 : ∀ l, R l ⊆ ball 0 1 := by
       intro l
       fin_cases l
-      · exact ball_subset_ball (by norm_num)
-      · exact sdiff_subset.trans (ball_subset_ball (by norm_num))
+      · exact lemma322_ball_subset_ball (by norm_num)
+      · exact sdiff_subset.trans (lemma322_ball_subset_ball (by norm_num))
     have hR0 : ∀ l, volume (R l) ≠ 0 := by
       intro l
       fin_cases l
@@ -1043,257 +1450,10 @@ theorem lemma_3_22 (hd : 1 ≤ d) (k : ℕ) {β : ℝ} (hβ : 0 < β) :
           congr 1
           simp only [Bd]
           ring
-    have hP := piece_le (f := f) hd contDiff_shellCutoff hψ (hasCompactSupport_of_sq hχ0) hχ1
+    exact piece_le (f := f) hd contDiff_shellCutoff hψ (hasCompactSupport_of_sq hχ0) hχ1
       two_pos hr ht2 (by positivity) hN
-    refine hconv ht0 ?_ hP
-    have h8 := rpow_neg_le_eight (a := 1) ht0 (by linarith) hγ
-    rw [Real.one_rpow] at h8
-    have he := mul_rpow_neg_mul_rpow two_pos hr k
-    have hpt := pow_mul_rpow_neg (d := d) (β := β) ht0 k
-    have htd : 0 ≤ t ^ d := by positivity
-    calc t ^ d * ω * ((2 * r) ^ (-(k : ℝ)) * Bd) =
-          ω * (Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d * 1 := by
-          simp only [Bd]
-          rw [← he]
-          ring
-      _ ≤ ω * (Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d * (8 ^ (β + k) * t ^ (-(β + k))) := by
-          gcongr
-      _ ≤ ω * (Kη + 3 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d *
-            (8 ^ (β + k) * t ^ (-(β + k))) := by
-          gcongr
-          nlinarith
-      _ = Kr * t ^ ((d : ℝ) - β - k) := by
-          rw [← hpt]
-          simp only [Kr, K₁]
-          ring
-  -- the pieces `m ≥ 2`: `ψ (η_m - η_{m-1})`, paired on `B_{tr}`, `t ∈ [2^m, 2^{m+1})`
-  have hshellp : ∀ i : ℕ, ENNReal.ofReal |∫ x, T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x)| ≤
-      2 * ENNReal.ofReal Kr * ∫⁻ t in Ico (2 ^ (i + 2)) (2 * 2 ^ (i + 2)), G t := by
-    intro i
-    set c : ℝ := 2 ^ (i + 2)
-    have hc4 : 4 ≤ c := by
-      have : (1 : ℝ) ≤ 2 ^ i := one_le_pow₀ one_le_two
-      simp only [c, pow_add]
-      nlinarith
-    have hc : 0 < c := by linarith
-    refine le_two_mul_setLIntegral ENNReal.ofReal_ne_top hc fun t ht => ?_
-    have hct : c ≤ t := ht.1
-    have ht2 : t < 2 * c := ht.2
-    have ht0 : 0 < t := by linarith
-    set R : Fin 2 → Set (Vec d) := ![ball 0 (2 * 4⁻¹) \ ball 0 4⁻¹, ball 0 (2 * 2⁻¹) \ ball 0 2⁻¹]
-    have hRm : ∀ l, MeasurableSet (R l) := by
-      intro l
-      fin_cases l
-      · exact measurableSet_shell _
-      · exact measurableSet_shell _
-    have hR1 : ∀ l, R l ⊆ ball 0 1 := by
-      intro l
-      fin_cases l
-      · exact sdiff_subset.trans (ball_subset_ball (by norm_num))
-      · exact sdiff_subset.trans (ball_subset_ball (by norm_num))
-    have hR0 : ∀ l, volume (R l) ≠ 0 := by
-      intro l
-      fin_cases l
-      · exact volume_shell_ne hd (by norm_num)
-      · exact volume_shell_ne hd (by norm_num)
-    have hsupp : tsupport (shellCutoff : Vec d → ℝ) ⊆ ⋃ l, R l := by
-      intro x hx
-      have hx' := hsuppχ hx
-      have hx1 : euclideanNorm x < 1 := by
-        rw [← mem_ball_zero_iff', mem_ball_iff_sq one_pos]
-        linarith [hx'.2]
-      have hx4 : ¬ euclideanNorm x < 4⁻¹ := by
-        rw [← mem_ball_zero_iff', mem_ball_iff_sq (by norm_num)]
-        norm_num
-        linarith [hx'.1]
-      rcases lt_or_ge (euclideanNorm x) 2⁻¹ with h2 | h2
-      · refine mem_iUnion.2 ⟨0, show x ∈ ball 0 (2 * 4⁻¹) \ ball 0 4⁻¹ from ⟨?_, ?_⟩⟩
-        · rw [mem_ball_zero_iff']
-          linarith
-        · rw [mem_ball_zero_iff']
-          exact hx4
-      · refine mem_iUnion.2 ⟨1, show x ∈ ball 0 (2 * 2⁻¹) \ ball 0 2⁻¹ from ⟨?_, ?_⟩⟩
-        · rw [mem_ball_zero_iff']
-          linarith
-        · rw [mem_ball_zero_iff']
-          exact not_lt.2 h2
-    have hψc : ContDiff ℝ (⊤ : ℕ∞) (fun y => ψ (c • y)) := hψ.comp (contDiff_const_smul _)
-    have hLoc := sobolevTestNormK_mul_le hq contDiff_shellCutoff hψc hMχ0 hMχ hRm hR1 hR0 hsupp
-      (τ := t / c) (by rw [le_div_iff₀ hc]; linarith)
-    have hck : 0 ≤ c ^ (k : ℝ) := by positivity
-    have hσ : ∀ σ : ℝ, 4⁻¹ ≤ σ → sobolevTestNormK k q (ball 0 (2 * σ) \ ball 0 σ)
-        (fun y => ψ (c • y)) ≤ ENNReal.ofReal (c ^ (k : ℝ)) *
-          ENNReal.ofReal (A * (1 + Lc) * (c / 4) ^ (-(β + k))) := by
-      intro σ hσ
-      have hcσ : 1 ≤ c * σ := by nlinarith
-      rw [sobolevTestNormK_comp_smul hd hψ hc k q (inv_smul_shell hc σ)
-        (volume_shell_ne hd (by nlinarith))]
-      refine mul_le_mul_right ((hshAll _ hcσ).trans (ENNReal.ofReal_le_ofReal ?_)) _
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      exact Real.rpow_le_rpow_of_nonpos (by positivity) (by nlinarith) (neg_nonpos.2 hγ)
-    set Bd : ℝ := Kχ * (c ^ (k : ℝ) * (2 * (A * (1 + Lc) * (c / 4) ^ (-(β + k)))))
-    have hN : sobolevTestNormK k q (ball 0 (t / c)) (fun y => ψ (c • y) * shellCutoff y) ≤
-        ENNReal.ofReal Bd := by
-      refine hLoc.trans ?_
-      rw [Fin.sum_univ_two]
-      calc _ ≤ ENNReal.ofReal Kχ * (ENNReal.ofReal (c ^ (k : ℝ)) *
-              ENNReal.ofReal (A * (1 + Lc) * (c / 4) ^ (-(β + k))) +
-            ENNReal.ofReal (c ^ (k : ℝ)) *
-              ENNReal.ofReal (A * (1 + Lc) * (c / 4) ^ (-(β + k)))) :=
-          mul_le_mul' hlocχ (add_le_add (hσ _ le_rfl) (hσ _ (by norm_num)))
-        _ = ENNReal.ofReal Bd := by
-          rw [ofReal_mul' hck, ← ENNReal.ofReal_add (by positivity) (by positivity),
-            ofReal_mul' hKχ.le]
-          congr 1
-          simp only [Bd]
-          ring
-    have hP := piece_le (f := f) hd contDiff_shellCutoff hψ (hasCompactSupport_of_sq hχ0) hχ1
-      hc hr hct (by positivity) hN
-    refine hconv ht0 ?_ hP
-    have h8 := rpow_neg_le_eight (a := c / 4) ht0 (by linarith) hγ
-    have he := mul_rpow_neg_mul_rpow hc hr k
-    have hpt := pow_mul_rpow_neg (d := d) (β := β) ht0 k
-    have htd : 0 ≤ t ^ d := by positivity
-    calc t ^ d * ω * ((c * r) ^ (-(k : ℝ)) * Bd) =
-          ω * (2 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d * (c / 4) ^ (-(β + k)) := by
-          simp only [Bd]
-          rw [← he]
-          ring
-      _ ≤ ω * (2 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d *
-            (8 ^ (β + k) * t ^ (-(β + k))) := by
-          gcongr
-      _ ≤ ω * (Kη + 3 * Kχ * (1 + Lc)) * A * r ^ (-(k : ℝ)) * t ^ d *
-            (8 ^ (β + k) * t ^ (-(β + k))) := by
-          gcongr
-          nlinarith
-      _ = Kr * t ^ ((d : ℝ) - β - k) := by
-          rw [← hpt]
-          simp only [Kr, K₁]
-          ring
-  -- the decomposition (3.105): `η_{n+1} = η₀ + (η₁ - η₀) + ∑_{i<n} (η_{i+2} - η_{i+1})`
-  have h21 : (2 : ℝ) * (2 * r)⁻¹ = (1 * r)⁻¹ := by
-    rw [one_mul, mul_inv, ← mul_assoc, mul_inv_cancel₀ two_ne_zero, one_mul]
-  have htel : ∀ n : ℕ, ∀ x : Vec d, cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x) =
-      cutoff0 ((1 * r)⁻¹ • x) + shellCutoff ((2 * r)⁻¹ • x) +
-        ∑ i ∈ Finset.range n, shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x) := by
-    intro n x
-    induction n with
-    | zero =>
-      simp only [zero_add, pow_one, Finset.sum_range_zero, add_zero]
-      rw [shellCutoff, smul_smul, h21]
-      ring
-    | succ n ih =>
-      rw [Finset.sum_range_succ, ← add_assoc, ← ih, shellCutoff, smul_smul,
-        show (2 : ℝ) * (2 ^ (n + 2) * r)⁻¹ = (2 ^ (n + 1) * r)⁻¹ by
-          have := hr.ne'
-          rw [pow_succ]
-          field_simp,
-        show n + 1 + 1 = n + 2 by ring]
-      try ring
-  have hcont : ∀ a : ℝ, Continuous fun x : Vec d => cutoff0 (a • x) := fun a =>
-    contDiff_cutoff0.continuous.comp (continuous_const_smul a)
-  have hcontχ : ∀ a : ℝ, Continuous fun x : Vec d => shellCutoff (a • x) := fun a =>
-    contDiff_shellCutoff.continuous.comp (continuous_const_smul a)
-  have habsη : ∀ y : Vec d, |cutoff0 y| ≤ 1 := fun y => by
-    rw [abs_of_nonneg (cutoff0_mem y).1]
-    exact (cutoff0_mem y).2
-  -- the sum over `m`: the intervals `[2^m, 2^{m+1})` tile `[1, 2^{n+2})`
-  have hunion : ∀ n : ℕ, (∫⁻ t in Ico 1 (2 * 1), G t) + (∫⁻ t in Ico 2 (2 * 2), G t) +
-      ∑ i ∈ Finset.range n, ∫⁻ t in Ico (2 ^ (i + 2)) (2 * 2 ^ (i + 2)), G t =
-        ∫⁻ t in Ico 1 (2 ^ (n + 2)), G t := by
-    intro n
-    induction n with
-    | zero =>
-      rw [Finset.sum_range_zero, add_zero, show (2 : ℝ) * 1 = 2 by norm_num,
-        show (2 : ℝ) * 2 = 2 ^ (0 + 2) by norm_num,
-        ← lintegral_union measurableSet_Ico Ico_disjoint_Ico_same,
-        Ico_union_Ico_eq_Ico (by norm_num) (by norm_num)]
-    | succ n ih =>
-      rw [Finset.sum_range_succ, ← add_assoc, ih, ← lintegral_union measurableSet_Ico
-        Ico_disjoint_Ico_same, Ico_union_Ico_eq_Ico (one_le_pow₀ one_le_two) (by
-          have : (0 : ℝ) < 2 ^ (n + 2) := by positivity
-          linarith), show (2 : ℝ) * 2 ^ (n + 2) = 2 ^ (n + 1 + 2) by ring]
-  have hbound : ∀ n : ℕ, ENNReal.ofReal |∫ x, T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)| ≤
-      ENNReal.ofReal (2 * K₁ * A * r ^ (-(k : ℝ))) *
-        ∫⁻ t in Set.Ioi (1 : ℝ), G t := by
-    intro n
-    have hsplit : (fun x => T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)) =
-        fun x => T x * cutoff0 ((1 * r)⁻¹ • x) + T x * shellCutoff ((2 * r)⁻¹ • x) +
-          ∑ i ∈ Finset.range n, T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x) := by
-      funext x
-      rw [htel n x, mul_add, mul_add, Finset.mul_sum]
-    have hi0 : Integrable fun x => T x * cutoff0 ((1 * r)⁻¹ • x) :=
-      integrable_mul_cutoff hT (hcont _) fun x => habsη _
-    have hi1 : Integrable fun x => T x * shellCutoff ((2 * r)⁻¹ • x) :=
-      integrable_mul_cutoff hT (hcontχ _) fun x => abs_shellCutoff_le _
-    have hi : ∀ i ∈ Finset.range n,
-        Integrable fun x => T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x) :=
-      fun i _ => integrable_mul_cutoff hT (hcontχ _) fun x => abs_shellCutoff_le _
-    have hi01 : Integrable fun x =>
-        T x * cutoff0 ((1 * r)⁻¹ • x) + T x * shellCutoff ((2 * r)⁻¹ • x) := hi0.add hi1
-    rw [hsplit, integral_add hi01 (integrable_finsetSum _ hi), integral_add hi0 hi1,
-      integral_finsetSum _ hi]
-    calc ENNReal.ofReal |(∫ x, T x * cutoff0 ((1 * r)⁻¹ • x)) +
-          (∫ x, T x * shellCutoff ((2 * r)⁻¹ • x)) +
-          ∑ i ∈ Finset.range n, ∫ x, T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x)| ≤
-        ENNReal.ofReal |∫ x, T x * cutoff0 ((1 * r)⁻¹ • x)| +
-          ENNReal.ofReal |∫ x, T x * shellCutoff ((2 * r)⁻¹ • x)| +
-          ∑ i ∈ Finset.range n,
-            ENNReal.ofReal |∫ x, T x * shellCutoff ((2 ^ (i + 2) * r)⁻¹ • x)| := by
-          rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => abs_nonneg _,
-            ← ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _),
-            ← ENNReal.ofReal_add (by positivity) (Finset.sum_nonneg fun i _ => abs_nonneg _)]
-          exact ENNReal.ofReal_le_ofReal ((abs_add_le _ _).trans
-            (add_le_add (abs_add_le _ _) (Finset.abs_sum_le_sum_abs _ _)))
-      _ ≤ 2 * ENNReal.ofReal Kr * (∫⁻ t in Ico 1 (2 * 1), G t) +
-          2 * ENNReal.ofReal Kr * (∫⁻ t in Ico 2 (2 * 2), G t) +
-          ∑ i ∈ Finset.range n,
-            2 * ENNReal.ofReal Kr * ∫⁻ t in Ico (2 ^ (i + 2)) (2 * 2 ^ (i + 2)), G t :=
-          add_le_add (add_le_add hcore hone) (Finset.sum_le_sum fun i _ => hshellp i)
-      _ = 2 * ENNReal.ofReal Kr * ∫⁻ t in Ico 1 (2 ^ (n + 2)), G t := by
-          rw [← Finset.mul_sum, ← mul_add, ← mul_add, hunion n]
-      _ ≤ 2 * ENNReal.ofReal Kr * ∫⁻ t in Set.Ioi (1 : ℝ), G t := by
-          refine mul_le_mul_right ((lintegral_mono_set Ico_subset_Ici_self).trans_eq ?_) _
-          exact (setLIntegral_congr Ioi_ae_eq_Ici).symm
-      _ = _ := by
-          congr 1
-          rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
-          congr 1
-          show 2 * (K₁ * A * r ^ (-(k : ℝ))) = _
-          ring
-  -- the limit `n → ∞` (dominated convergence)
-  have hDCT : Tendsto (fun n : ℕ => ∫ x, T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)) atTop
-      (𝓝 (∫ x, T x)) := by
-    refine tendsto_integral_of_dominated_convergence (fun x => ‖T x‖)
-      (fun n => hT.aestronglyMeasurable.mul (hcont _).aestronglyMeasurable) hT.norm
-      (fun n => ae_of_all _ fun x => ?_) (ae_of_all _ fun x => ?_)
-    · rw [norm_mul]
-      calc ‖T x‖ * ‖cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)‖ ≤ ‖T x‖ * 1 := by
-            refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-            rw [Real.norm_eq_abs]
-            exact habsη _
-        _ = ‖T x‖ := mul_one _
-    · obtain ⟨N, hN⟩ := exists_nat_gt ((4 * euclideanSq x + 1) / r)
-      refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨N, fun n hn => ?_⟩)
-      rw [div_lt_iff₀ hr] at hN
-      have hn : (N : ℝ) ≤ n := Nat.cast_le.2 hn
-      have h2n : (n : ℝ) ≤ 2 ^ (n + 1) := by
-        have h1 : (n : ℝ) < 2 ^ n := by exact_mod_cast Nat.lt_two_pow_self
-        have h2 : (2 : ℝ) ^ n ≤ 2 ^ (n + 1) := pow_le_pow_right₀ one_le_two (by omega)
-        linarith
-      set a : ℝ := 2 ^ (n + 1) * r
-      have ha : 4 * euclideanSq x + 1 ≤ a := by
-        simp only [a]
-        nlinarith
-      have ha0 : 0 < a := by positivity
-      have hsq : euclideanSq (a⁻¹ • x) ≤ 1 / 4 := by
-        rw [euclideanSq_smul, inv_pow, ← div_eq_inv_mul, div_le_iff₀ (by positivity)]
-        nlinarith [sq_nonneg_vec x]
-      show T x = T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)
-      rw [show 2 ^ (n + 1) * r = a from rfl, cutoff0_eq_one hsq, mul_one]
-  have hT' : Tendsto (fun n : ℕ => ENNReal.ofReal |∫ x, T x * cutoff0 ((2 ^ (n + 1) * r)⁻¹ • x)|)
-      atTop (𝓝 (ENNReal.ofReal |∫ x, T x|)) :=
-    ((ENNReal.continuous_ofReal.comp continuous_abs).tendsto _).comp hDCT
-  exact le_of_tendsto' hT' hbound
+  -- the decomposition (3.105) and the sum over `m`
+  exact ofReal_abs_integral_le_of_pieces hβ hKη hKχ hLc hr hA hT hcore hone
+    (smooth_piece_shell_le hd hβ hψ hr hA hKχ hLc hMχ0 hMχ hlocχ hshAll)
 
 end QSH

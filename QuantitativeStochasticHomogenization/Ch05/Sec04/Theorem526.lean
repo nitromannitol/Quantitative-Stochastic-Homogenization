@@ -19,7 +19,8 @@ Theorem 5.26 (AKM 14520-14796).
 * Step 12 ((5.78) from (5.77)), `tendstoInMeasure_j1PointFluctuation_sub_526`, by the approved
   erratum E-5.26-S12 (ROUTE DEVIATION, see its docstring), in `O_s` bounds: (5.87)
   (`JointVersionAdditivity`) at the outer scale `√(r² + r^{2η})`, (5.87) for `J₁(Φ_{rz,r})` and
-  `J₁(Φ_{rz,√(r²+r^{2η})})` at the inner scale `r^{η'}`, Theorem 4.6 (iii) at `r^{η'}` with
+  `J₁(Φ_{rz,√(r²+r^{2η})})` at the inner scale `r^ζ` (`ζ` the intermediate exponent, as in the
+  docstring of `tendstoInMeasure_j1PointFluctuation_sub_526`), Theorem 4.6 (iii) at `r^ζ` with
   Lemma A.4 and the heat-kernel bound `‖Φ(t₁) - Φ(t₀)‖_{L¹} ≤ C (t₁ - t₀)/t₀`
   (`integral_abs_euclideanHeatKernel_sub_le_526`), the triangle inequality for `O_s`.
 * `theorem_5_26`: (5.77) and (5.78) jointly, with `η' = etaPrime526 d`, by Slutsky's lemma
@@ -920,15 +921,15 @@ at r^{η'}.
 Here (5.87) is `JointVersionAdditivity` (from `jointVersionAdditivity`) at the window of
 `proposition_5_25` (`blockWindow_526`: `s = 3/2`, `γ = (9d+1)/16`, so that `ηγ > d/2`,
 `half_lt_mul_gamma_526`), an `O_s(K ρ^{-γ})` bound for a version of `J₁`, used three times: at the
-scales `(r^η, R)` with `R = √(r² + r^{2η})` (so that `√(R² - r^{2η}) = r`), `(r^{η'}, r)` and
-`(r^{η'}, R)`; Theorem 4.6 (iii) is `uniformFluctuationJ1_holds` at the scale `r^{η'}`, integrated
-against `|Φ(r² - r^{2η'}) - Φ(R² - r^{2η'})|` by Lemma A.4 (`osBound_integral_mul_lemma536`), with
+scales `(r^η, R)` with `R = √(r² + r^{2η})` (so that `√(R² - r^{2η}) = r`), `(r^ζ, r)` and
+`(r^ζ, R)`; Theorem 4.6 (iii) is `uniformFluctuationJ1_holds` at the scale `r^ζ`, integrated
+against `|Φ(r² - r^{2ζ}) - Φ(R² - r^{2ζ})|` by Lemma A.4 (`osBound_integral_mul_lemma536`), with
 the heat-kernel bound `integral_abs_euclideanHeatKernel_sub_le_526`; the four bounds are added by
 the triangle inequality for `O_s` (`osBound_add`), the centring costs the mean of the sum
 (`abs_step12_le_526`, `osBound_step12_526`), and the error is `O_s(θ_r)` with `θ_r → 0`, hence
-tends to zero in probability (`tendstoInMeasure_of_osBound_526`). We take
-`η' = (max(η, 1 - 4(1-η)/d) + 1)/2`. The general `p, q` reduce to the unit ball by the quadratic
-dependence of the version `V` of `J₁`. -/
+tends to zero in probability (`tendstoInMeasure_of_osBound_526`). Here the intermediate exponent
+is `ζ = (max(η, 1 - 4(1-η)/d) + 1)/2` (written η' in the ROUTE DEVIATION sentence). The general
+`p, q` reduce to the unit ball by the quadratic dependence of the version `V` of `J₁`. -/
 theorem tendstoInMeasure_j1PointFluctuation_sub_526 (hd : 2 ≤ d) (hΛ : 1 < Λ)
     {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) {η : ℝ}
     (hη : etaPrime526 d < η) (hη1 : η < 1) (z p q : Vec d) :

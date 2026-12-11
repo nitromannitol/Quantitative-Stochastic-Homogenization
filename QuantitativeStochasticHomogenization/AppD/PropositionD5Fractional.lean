@@ -74,7 +74,10 @@ def fractionalSobolevFamilyNorm (m : ℕ) (β q : ℝ) (G : List (Fin d) → Vec
 `‖u‖_{W^{α,q}(ℝ^d)} ≤ C₀ (‖u‖_{L^q(ℝ^d)} + ∑_{|w| = k} ‖∂_w u‖_{W^{α-k,q}(ℝ^d)})` for every
 `u ∈ W^{m,q}(ℝ^d)` given with its weak derivatives (the book's observation, with `C₀` on both terms,
 not proved in the book; for `u ∉ W^{α,q}(ℝ^d)` it says that the right-hand side is infinite), then
-`‖u‖_{W^{α,q}(ℝ^d)} ≤ C ‖u‖_{L^q(ℝ^d)} + C (∫_0^1 (t^{(k-α)/2} ‖∇^k Φ(t, ·) ∗ u‖_{L^q(ℝ^d)})^q dt/t)^{1/q}`. -/
+`‖u‖_{W^{α,q}(ℝ^d)} ≤ C ‖u‖_{L^q(ℝ^d)} + C (∫_0^1 (t^{(k-α)/2} ‖∇^k Φ(t, ·) ∗ u‖_{L^q(ℝ^d)})^q dt/t)^{1/q}`.
+
+Filled gap: the passage from the components `∂_w` of `∇^k u` to the norm `|∇^k·|` (one word `≤`
+the sum of squares, `sq_kconv_heatKernelDeriv_le_heatGradSq`, then the sum over the `d^k` words). -/
 theorem propositionD5_fractional_of_lifting (m : ℕ) {β : ℝ} (hβ : 0 < β) (hβ1 : β < 1) {k : ℕ}
     (hk : m < k) {q : ℝ} (hq : 1 < q)
     (hlift : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ (u : Vec d → ℝ) (G : List (Fin d) → Vec d → ℝ),

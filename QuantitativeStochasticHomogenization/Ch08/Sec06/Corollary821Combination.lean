@@ -32,7 +32,8 @@ radii by "the Caccioppoli inequality, (8.70) and Lemma 8.24". In elliptic form t
   `min(δ, θ) - δ₁ d/2` (large radii; the factor `(R/r)^{d/2} ⩽ R^{δ₁ d/2}` of the cover). It is
   positive exactly under the condition `δ₁ d/2 < min(δ, θ)` together with `0 < θ' < δ`, `θ' < 1`,
   `δ₁ > 0` (`corollary821Exponent_pos`).
-* `vectorRms_grad_sub_ellipticTwoScale_le`: (8.75) for one coefficient field, `d > 2`. Small radii
+* `vectorRms_grad_sub_ellipticTwoScale_le`: (8.75) for one coefficient field, `d > 2` (proved
+  through the `d ⩾ 2` form `vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le`). Small radii
   `r ⩽ R^{1 - δ₁}`: `vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales` with the `C^{1,1}`
   estimate for `G(·, y) - Ḡ(x - y)` on `B_{3R/4 - √d}(z)` (Theorem 3.8 `(iii)₁`), the element of
   `A₁` written as a corrected affine function (first-order Liouville), and the bounds of `Ḡ` on

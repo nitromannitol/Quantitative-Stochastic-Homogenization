@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenProved
 import QuantitativeStochasticHomogenization.Ch04.Sec06.UniformCorrectorEstimates
 import QuantitativeStochasticHomogenization.Frozen.NegativeSobolevCorrector
+import QuantitativeStochasticHomogenization.Ch04.Sec06.UniformCommutatorLinear
 
 /-!
 # (4.126) at every stochastic exponent `s ∈ (0, 2)`
