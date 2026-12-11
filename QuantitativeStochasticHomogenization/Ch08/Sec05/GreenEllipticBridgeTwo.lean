@@ -94,6 +94,69 @@ theorem nashHolderOscillationPar_of_holderGain (hP : IsParabolicGreenFunction a 
           (mul_nonneg (le_max_right _ _) hX)
     _ = _ := by ring
 
+/-- **The spatial oscillation `NashHolderOscillation` from `NashHolderOscillationPar` and (8.47)**:
+for `4r² ≤ t` the points `(x, t)`, `(x', t)` lie in the cylinder `Q_r(t + r²/2, x₀)`, and
+`(r²/s)^γ s^{-d/2}` decreases in `s`; for `r² ≤ t < 4r²` both values are at most `K t^{-d/2}` by
+(8.47) and `(r²/t)^γ ≥ 4^{-γ}`. Filled gap: the print uses Nash's estimate on balls at a fixed
+time; here it is read off the oscillation on parabolic cylinders. -/
+theorem nashHolderOscillation_of_par {α K γ Kp : ℝ} (hNA : NashAronsonUpperBound P α K)
+    (hα : 0 ≤ α) (hK : 0 ≤ K) (hγ : 0 ≤ γ) (hKp : 0 ≤ Kp) (hH : NashHolderOscillationPar P γ Kp) :
+    NashHolderOscillation P γ (max Kp (2 * K * 4 ^ γ)) := by
+  intro t r x₀ y hr hrt x hx x' hx'
+  have hr2 : 0 < r ^ 2 := pow_pos hr 2
+  have ht : 0 < t := lt_of_lt_of_le hr2 hrt
+  have hT : 0 ≤ t ^ (-(d : ℝ) / 2) := Real.rpow_nonneg ht.le _
+  have hQ : 0 ≤ (r ^ 2 / t) ^ γ := Real.rpow_nonneg (div_nonneg hr2.le ht.le) _
+  have hd0 : -(d : ℝ) / 2 ≤ 0 := by
+    have := (Nat.cast_nonneg d : (0 : ℝ) ≤ d)
+    linarith
+  rcases le_or_gt (4 * r ^ 2) t with h4 | h4
+  · set s := t + r ^ 2 / 2 with hs
+    have hts : t ≤ s := by linarith
+    have hs0 : 0 < s := by linarith
+    have hz : ((x, t) : Vec d × ℝ) ∈ backwardCylinder x₀ s r :=
+      ⟨hx, by show s - r ^ 2 < t; linarith, by show t < s; linarith⟩
+    have hz' : ((x', t) : Vec d × ℝ) ∈ backwardCylinder x₀ s r :=
+      ⟨hx', by show s - r ^ 2 < t; linarith, by show t < s; linarith⟩
+    have h := hH s r x₀ y hr (by linarith) _ hz _ hz'
+    have h1 : (r ^ 2 / s) ^ γ ≤ (r ^ 2 / t) ^ γ :=
+      Real.rpow_le_rpow (div_nonneg hr2.le hs0.le) (div_le_div_of_nonneg_left hr2.le ht hts) hγ
+    have h2 : s ^ (-(d : ℝ) / 2) ≤ t ^ (-(d : ℝ) / 2) := Real.rpow_le_rpow_of_nonpos ht hts hd0
+    calc |P t x y - P t x' y| ≤ Kp * (r ^ 2 / s) ^ γ * s ^ (-(d : ℝ) / 2) := h
+      _ ≤ Kp * (r ^ 2 / t) ^ γ * t ^ (-(d : ℝ) / 2) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left h1 hKp) h2 (Real.rpow_nonneg hs0.le _)
+            (mul_nonneg hKp hQ)
+      _ ≤ max Kp (2 * K * 4 ^ γ) * (r ^ 2 / t) ^ γ * t ^ (-(d : ℝ) / 2) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) hQ) hT
+  · have hb : ∀ w : Vec d, |P t w y| ≤ K * t ^ (-(d : ℝ) / 2) := fun w => by
+      have h := hNA t w y ht
+      have he : Real.exp (-(α * euclideanSq (w - y)) / (4 * t)) ≤ 1 :=
+        Real.exp_le_one_iff.2 (div_nonpos_of_nonpos_of_nonneg
+          (neg_nonpos.2 (mul_nonneg hα (euclideanSq_nonneg _))) (by positivity))
+      calc |P t w y| ≤ K * t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (w - y)) / (4 * t)) :=
+            h
+        _ ≤ K * t ^ (-(d : ℝ) / 2) * 1 := mul_le_mul_of_nonneg_left he (mul_nonneg hK hT)
+        _ = K * t ^ (-(d : ℝ) / 2) := mul_one _
+    obtain ⟨hb1, hb2⟩ := abs_le.1 (hb x)
+    obtain ⟨hb3, hb4⟩ := abs_le.1 (hb x')
+    have hdiff : |P t x y - P t x' y| ≤ 2 * K * t ^ (-(d : ℝ) / 2) :=
+      abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
+    have hq4 : (1 / 4 : ℝ) ≤ r ^ 2 / t := by
+      rw [le_div_iff₀ ht]
+      linarith
+    have hpow : (1 / 4 : ℝ) ^ γ ≤ (r ^ 2 / t) ^ γ := Real.rpow_le_rpow (by norm_num) hq4 hγ
+    have h44 : (4 : ℝ) ^ γ * (1 / 4 : ℝ) ^ γ = 1 := by
+      rw [← Real.mul_rpow (by norm_num) (by norm_num)]
+      norm_num
+    have h4γ : 0 ≤ (4 : ℝ) ^ γ := Real.rpow_nonneg (by norm_num) _
+    calc |P t x y - P t x' y| ≤ 2 * K * t ^ (-(d : ℝ) / 2) := hdiff
+      _ = 2 * K * 4 ^ γ * (1 / 4 : ℝ) ^ γ * t ^ (-(d : ℝ) / 2) := by
+          rw [show 2 * K * 4 ^ γ * (1 / 4 : ℝ) ^ γ = 2 * K * ((4 : ℝ) ^ γ * (1 / 4 : ℝ) ^ γ) by
+            ring, h44, mul_one]
+      _ ≤ max Kp (2 * K * 4 ^ γ) * (r ^ 2 / t) ^ γ * t ^ (-(d : ℝ) / 2) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul (le_max_right _ _) hpow
+            (Real.rpow_nonneg (by norm_num) _) (le_max_of_le_left hKp)) hT
+
 /-! ## The slice bound on balls of a fixed radius -/
 
 private theorem mem_ball_self_two (y : Vec d) {r : ℝ} (hr : 0 < r) : y ∈ ball y r := by
@@ -176,10 +239,12 @@ theorem greenHolderSliceConst_nonneg {C₁ C₂ K γ ρ : ℝ} (hC₁ : 0 ≤ C�
 
 /-- **The slice bound at the exact time `t`** on `B_ρ(z)`, `64ρ² ≤ t`:
 `‖∇ₓP(t, ·, y)‖_{L̲²(B_ρ(z))} ≤ L t^{-γ-d/2}`, from `green_ball_ae_holder` with `δ = ρ²` and the
-exact-time step (erratum 8.5-c (i), `green_slice_le_of_ae`). -/
-theorem green_slice_holder {C₁ C₂ γ K : ℝ} (h81 : CentredLemma81 d Λ C₁) (hC₁ : 0 ≤ C₁)
-    (h82 : CentredLemma82 d Λ C₂) (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hγ : 0 ≤ γ)
-    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+exact-time step (erratum 8.5-c (i), `green_slice_le_of_ae_of_grad`). Only the weak gradients of
+the slices `P(t, ·, y)` are used. -/
+theorem green_slice_holder_of_weakGradient {C₁ C₂ γ K : ℝ} (h81 : CentredLemma81 d Λ C₁)
+    (hC₁ : 0 ≤ C₁) (h82 : CentredLemma82 d Λ C₂) (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hγ : 0 ≤ γ)
+    (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
     (hH : NashHolderOscillationPar P γ K) {y z : Vec d} {ρ t : ℝ} (hρ : 0 < ρ)
     (ht : 64 * ρ ^ 2 ≤ t) :
     (∀ i, MemLp (fun x => DxP t x y i) 2 (volume.restrict (ball z ρ))) ∧
@@ -189,7 +254,7 @@ theorem green_slice_holder {C₁ C₂ γ K : ℝ} (h81 : CentredLemma81 d Λ C�
   have ht0 : 0 < t := by linarith
   have hL := greenHolderSliceConst_nonneg (γ := γ) hC₁ hC₂ hK hρ
   have hae := green_ball_ae_holder (x₀ := z) (y := y) h81 hC₁ h82 hC₂ hK hP hH hρ ht hρ2 le_rfl
-  refine green_slice_le_of_ae hP hR y z (isOpen_ball z ρ) subset_rfl
+  refine green_slice_le_of_ae_of_grad hP hRx y z (isOpen_ball z ρ) subset_rfl
     (volume_ball_pos z hρ).ne' ht0 hρ2 (by positivity) ?_
   have ht1 : 0 < t + ρ ^ 2 := by linarith
   have hmono : (t + ρ ^ 2) ^ (-γ - (d : ℝ) / 2) ≤ t ^ (-γ - (d : ℝ) / 2) :=
@@ -206,12 +271,26 @@ theorem green_slice_holder {C₁ C₂ γ K : ℝ} (h81 : CentredLemma81 d Λ C�
   rw [heq] at hτ
   exact hτ.trans (mul_le_mul_of_nonneg_left hmono hL)
 
+/-- **The slice bound at the exact time `t`** (`green_slice_holder_of_weakGradient` with the slice
+gradients of `IsParabolicGreenRegular`). -/
+theorem green_slice_holder {C₁ C₂ γ K : ℝ} (h81 : CentredLemma81 d Λ C₁) (hC₁ : 0 ≤ C₁)
+    (h82 : CentredLemma82 d Λ C₂) (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hγ : 0 ≤ γ)
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hH : NashHolderOscillationPar P γ K) {y z : Vec d} {ρ t : ℝ} (hρ : 0 < ρ)
+    (ht : 64 * ρ ^ 2 ≤ t) :
+    (∀ i, MemLp (fun x => DxP t x y i) 2 (volume.restrict (ball z ρ))) ∧
+      vectorRms volume (ball z ρ) (fun x => DxP t x y) ≤
+        greenHolderSliceConst C₁ C₂ K γ ρ * t ^ (-γ - (d : ℝ) / 2) :=
+  green_slice_holder_of_weakGradient h81 hC₁ h82 hC₂ hK hγ hP (fun t y ht => hR.1 t y ht) hH hρ ht
+
 /-- **One time slice on the annulus**, `t ≥ 64ρ²`: `∫_A |∂_iP(t, ·, y)|² ≤ |A_ρ| (L t^{-γ-d/2})²`,
-`A_ρ` the annulus enlarged by `ρ`, by averaging over the centres. -/
-theorem lintegral_greenDxP_sq_poleAnnulus_le_holder {C₁ C₂ γ K : ℝ}
+`A_ρ` the annulus enlarged by `ρ`, by averaging over the centres. Only the weak gradients of the
+slices `P(t, ·, y)` are used. -/
+theorem lintegral_greenDxP_sq_poleAnnulus_le_holder_of_weakGradient {C₁ C₂ γ K : ℝ}
     (h81 : CentredLemma81 d Λ C₁) (hC₁ : 0 ≤ C₁) (h82 : CentredLemma82 d Λ C₂) (hC₂ : 0 ≤ C₂)
     (hK : 0 ≤ K) (hγ : 0 ≤ γ) (hP : IsParabolicGreenFunction a P DxP DyP)
-    (hR : IsParabolicGreenRegular a P DxP DyP DDP) (hH : NashHolderOscillationPar P γ K)
+    (hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
+    (hH : NashHolderOscillationPar P γ K)
     {y : Vec d} {δ M ρ t : ℝ} (hρ : 0 < ρ) (ht : 64 * ρ ^ 2 ≤ t) (i : Fin d) :
     ∫⁻ w in poleAnnulus y δ M, ‖DxP t w y i‖ₑ ^ 2 ≤
       volume (poleAnnulus y (δ - ρ) (M + ρ)) *
@@ -224,13 +303,14 @@ theorem lintegral_greenDxP_sq_poleAnnulus_le_holder {C₁ C₂ γ K : ℝ}
   have hVz : ∀ z : Vec d, volume (ball z ρ) = V := fun z => by
     rw [hV, ← preimage_add_right_ball z, measure_preimage_add_right]
   have hg : AEMeasurable (fun w => ‖DxP t w y i‖ₑ ^ 2) volume := by
-    have h := ((hR.1 t y ht0) i).2.1.aestronglyMeasurable
+    have h := ((hRx t y ht0) i).2.1.aestronglyMeasurable
     rw [Measure.restrict_univ] at h
     exact h.enorm.pow_const 2
   have hball : ∀ z ∈ poleAnnulus y (δ - ρ) (M + ρ),
       ∫⁻ w in ball z ρ, ‖DxP t w y i‖ₑ ^ 2 ≤ V * ENNReal.ofReal (B ^ 2) := by
     intro z _
-    have hs := green_slice_holder (z := z) (y := y) h81 hC₁ h82 hC₂ hK hγ hP hR hH hρ ht
+    have hs := green_slice_holder_of_weakGradient (z := z) (y := y) h81 hC₁ h82 hC₂ hK hγ hP hRx hH
+      hρ ht
     have h := lintegral_sq_apply_le_of_vectorRms (volume_ball_ne_top' z _) hs.1 hs.2 i
     refine h.trans (le_of_eq ?_)
     rw [ENNReal.ofReal_mul measureReal_nonneg, measureReal_def, hVz, ENNReal.ofReal_toReal hVt]
@@ -242,6 +322,20 @@ theorem lintegral_greenDxP_sq_poleAnnulus_le_holder {C₁ C₂ γ K : ℝ}
     _ = _ := by
         rw [setLIntegral_const, ← mul_assoc, ← mul_assoc, ENNReal.inv_mul_cancel hV0 hVt, one_mul,
           mul_comm]
+
+/-- **One time slice on the annulus**, `t ≥ 64ρ²`
+(`lintegral_greenDxP_sq_poleAnnulus_le_holder_of_weakGradient` with the slice gradients of
+`IsParabolicGreenRegular`). -/
+theorem lintegral_greenDxP_sq_poleAnnulus_le_holder {C₁ C₂ γ K : ℝ}
+    (h81 : CentredLemma81 d Λ C₁) (hC₁ : 0 ≤ C₁) (h82 : CentredLemma82 d Λ C₂) (hC₂ : 0 ≤ C₂)
+    (hK : 0 ≤ K) (hγ : 0 ≤ γ) (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hR : IsParabolicGreenRegular a P DxP DyP DDP) (hH : NashHolderOscillationPar P γ K)
+    {y : Vec d} {δ M ρ t : ℝ} (hρ : 0 < ρ) (ht : 64 * ρ ^ 2 ≤ t) (i : Fin d) :
+    ∫⁻ w in poleAnnulus y δ M, ‖DxP t w y i‖ₑ ^ 2 ≤
+      volume (poleAnnulus y (δ - ρ) (M + ρ)) *
+        ENNReal.ofReal ((greenHolderSliceConst C₁ C₂ K γ ρ * t ^ (-γ - (d : ℝ) / 2)) ^ 2) :=
+  lintegral_greenDxP_sq_poleAnnulus_le_holder_of_weakGradient h81 hC₁ h82 hC₂ hK hγ hP
+    (fun t y ht => hR.1 t y ht) hH hρ ht i
 
 end Green
 
@@ -369,10 +463,12 @@ and `|A'| L₂² t^{-2γ-d}` for `t > 64` (`lintegral_greenDxP_sq_poleAnnulus_le
 `ω_γ(t) t^{-2γ-d}` is integrable at `∞` for `d ≥ 2`.
 
 Filled gap (ruling lc-coord 10 Dec 2026 09:24Z, option (1)): the input of the step "G is a
-solution with gradient DG" in `d = 2`, which the print does not write. -/
-theorem greenGradientTimeSq_of_holder (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {K α₁ γ KH : ℝ} (hK : 0 ≤ K)
-    (hα₁ : 0 < α₁) (hγ : 0 < γ) (hKH : 0 ≤ KH)
-    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+solution with gradient DG" in `d = 2`, which the print does not write. Only the weak gradients
+of the slices `P(t, ·, y)` are used. -/
+theorem greenGradientTimeSq_of_holder_of_weakGradient (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {K α₁ γ KH : ℝ}
+    (hK : 0 ≤ K) (hα₁ : 0 < α₁) (hγ : 0 < γ) (hKH : 0 ≤ KH)
+    (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
     (hE8 : GreenGradientEnergyBound DxP DyP α₁ K) (hH : NashHolderOscillationPar P γ KH)
     (y : Vec d) : GreenGradientTimeSq DxP y := by
   intro δ M hδ i
@@ -404,7 +500,8 @@ theorem greenGradientTimeSq_of_holder (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {K α₁ �
     have hst : Real.sqrt t ≤ δ / 2 := by
       rw [show δ / 2 = Real.sqrt ((δ / 2) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
       exact Real.sqrt_le_sqrt (by nlinarith)
-    have h := lintegral_greenDxP_sq_poleAnnulus_le hd0 h82 hC₂.le hK hα₁ hP hR hE8 ht.1
+    have h := lintegral_greenDxP_sq_poleAnnulus_le_of_weakGradient hd0 h82 hC₂.le hK hα₁ hP hRx
+      hE8 ht.1
       (y := y) (M := M) (δ := δ) (m := δ / 2) (by positivity) (fun z hz => by linarith [hz.1]) i
     have hvol : volume (poleAnnulus y (δ - Real.sqrt t) (M + Real.sqrt t)) ≤
         volume (ball y (M + δ / 2 + 1)) :=
@@ -446,7 +543,8 @@ theorem greenGradientTimeSq_of_holder (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {K α₁ �
     have hs8 : Real.sqrt t ≤ 8 := by
       have h1 := Real.sqrt_le_sqrt ht.2
       rwa [show (64 : ℝ) = 8 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)] at h1
-    have h := lintegral_greenDxP_sq_poleAnnulus_le hd0 h82 hC₂.le hK hα₁ hP hR hE8 ht0
+    have h := lintegral_greenDxP_sq_poleAnnulus_le_of_weakGradient hd0 h82 hC₂.le hK hα₁ hP hRx
+      hE8 ht0
       (y := y) (M := M) (δ := δ) (m := 0) le_rfl (fun z _ => Real.sqrt_nonneg _) i
     have h0 : Real.exp (-(α₁ / 4 * (0 : ℝ) ^ 2) / (4 * t)) = 1 := by simp
     rw [h0] at h
@@ -484,8 +582,8 @@ theorem greenGradientTimeSq_of_holder (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {K α₁ �
     intro t ht
     have ht' : (64 : ℝ) * 1 ^ 2 ≤ t := by rw [one_pow, mul_one]; exact le_of_lt ht
     have ht0 : 0 < t := by linarith
-    have h := lintegral_greenDxP_sq_poleAnnulus_le_holder h81' hC₁.le h82 hC₂.le hKH hγ.le hP hR
-      hH (y := y) (δ := δ) (M := M) one_pos ht' i
+    have h := lintegral_greenDxP_sq_poleAnnulus_le_holder_of_weakGradient h81' hC₁.le h82 hC₂.le
+      hKH hγ.le hP hRx hH (y := y) (δ := δ) (M := M) one_pos ht' i
     calc ENNReal.ofReal (holderTimeWeight γ t) * H t
         ≤ ENNReal.ofReal (holderTimeWeight γ t) * (volume (poleAnnulus y (δ - 1) (M + 1)) *
             ENNReal.ofReal ((L₂ * t ^ (-γ - (d : ℝ) / 2)) ^ 2)) := by
@@ -559,6 +657,17 @@ theorem greenGradientTimeSq_of_holder (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {K α₁ �
         congr 1
         refine lintegral_congr fun t => ?_
         exact lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+
+/-- **The weighted time bound of `∇ₓP` near the pole for `d ≥ 2`**
+(`greenGradientTimeSq_of_holder_of_weakGradient` with the slice gradients of
+`IsParabolicGreenRegular`). -/
+theorem greenGradientTimeSq_of_holder (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {K α₁ γ KH : ℝ} (hK : 0 ≤ K)
+    (hα₁ : 0 < α₁) (hγ : 0 < γ) (hKH : 0 ≤ KH)
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hE8 : GreenGradientEnergyBound DxP DyP α₁ K) (hH : NashHolderOscillationPar P γ KH)
+    (y : Vec d) : GreenGradientTimeSq DxP y :=
+  greenGradientTimeSq_of_holder_of_weakGradient hd hΛ hK hα₁ hγ hKH hP
+    (fun t y ht => hR.1 t y ht) hE8 hH y
 
 end TimeSq
 

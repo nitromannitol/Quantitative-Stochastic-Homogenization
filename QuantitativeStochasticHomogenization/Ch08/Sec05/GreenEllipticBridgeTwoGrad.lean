@@ -396,9 +396,11 @@ theorem integrableOn_ellipticGreenOf_poleAnnulus_two (hd : d = 2) {α K γ KH : 
 /-- **The weak gradient of `G(·, y)` on `ℝ^d \ {y}` is `DG(·, y)`** (`d = 2`), given the weighted
 time bound `GreenGradientTimeSq`: `G = ∫_0^∞ (P - c) dt` on the support of the test function, Fubini
 in `(x, t)` dominated by the envelope of `P - c`, `∫ c(t, y) ∂_iφ = 0`, and the weak gradient of
-every slice `P(t, ·, y)`. Filled gap (ruling lc-coord 10 Dec 2026 09:24Z, option (1)). -/
-theorem hasWeakGradient_ellipticGreenOf_two (hd : d = 2) {α K γ KH : ℝ}
-    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+every slice `P(t, ·, y)`. Filled gap (ruling lc-coord 10 Dec 2026 09:24Z, option (1)). Only the
+weak gradients of the slices `P(t, ·, y)` are used. -/
+theorem hasWeakGradient_ellipticGreenOf_two_of_weakGradient (hd : d = 2) {α K γ KH : ℝ}
+    (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
     (hNA : NashAronsonUpperBound P α K) (hK : 0 ≤ K) (hα : 0 < α)
     (hH : NashHolderOscillation P γ KH) (hKH : 0 ≤ KH) (hγ : 0 < γ) {y : Vec d}
     (hT : GreenGradientTimeSq DxP y) :
@@ -485,7 +487,7 @@ theorem hasWeakGradient_ellipticGreenOf_two (hd : d = 2) {α K γ KH : ℝ}
   have hslice : ∀ t ∈ Ioi (0 : ℝ), ∫ x, (P t x y - greenRenorm P t y) *
       coordinateDerivative i φ x = -(∫ x, DxP t x y i * φ x) := by
     intro t ht
-    have h := ((hR.1 t y ht) i).2.2 φ hφU
+    have h := ((hRx t y ht) i).2.2 φ hφU
     simp only [Measure.restrict_univ] at h
     have hA : Integrable (fun x => P t x y * coordinateDerivative i φ x) :=
       ((integral_green_slice_eq_one hP ht y).1.mul_const (max C₁ 0)).mono'
@@ -518,6 +520,18 @@ theorem hasWeakGradient_ellipticGreenOf_two (hd : d = 2) {α K γ KH : ℝ}
     _ = -(∫ x, (∫ t in Ioi (0 : ℝ), DxP t x y i) * φ x) :=
         congrArg Neg.neg
           (integral_greenGradOf_mul hP hT hδ i hφc.aestronglyMeasurable hφC hφA).symm
+
+/-- **The weak gradient of `G(·, y)` on `ℝ^d \ {y}` is `DG(·, y)`** (`d = 2`)
+(`hasWeakGradient_ellipticGreenOf_two_of_weakGradient` with the slice gradients of
+`IsParabolicGreenRegular`). -/
+theorem hasWeakGradient_ellipticGreenOf_two (hd : d = 2) {α K γ KH : ℝ}
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hNA : NashAronsonUpperBound P α K) (hK : 0 ≤ K) (hα : 0 < α)
+    (hH : NashHolderOscillation P γ KH) (hKH : 0 ≤ KH) (hγ : 0 < γ) {y : Vec d}
+    (hT : GreenGradientTimeSq DxP y) :
+    HasWeakGradient {y}ᶜ (fun x => ellipticGreenOf P x y) (fun x => greenGradOf DxP x y) :=
+  hasWeakGradient_ellipticGreenOf_two_of_weakGradient hd hP (fun t y ht => hR.1 t y ht) hNA hK hα
+    hH hKH hγ hT
 
 /-- **The `DG` clause of Theorem 8.16 for `G = ellipticGreenOf P` in `d = 2`**, with
 `DG = ∫_0^∞ ∇ₓP dt` (`greenGradOf`): for every pole `y`, the weak gradient of `G(·, y)` on
