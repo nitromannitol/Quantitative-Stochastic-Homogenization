@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Slice
+import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815RandomScale
 
 /-!
 # Section 8.5: Theorem 8.15
@@ -15,9 +16,11 @@ The two hypotheses of `theorem_8_15_of_first_second` are discharged by the prove
   (`lemma_8_1_at`, `lemma_8_2_at`), the exponent gap `ε = min(1, (α₁ - α)/(3α))` (so that
   `α(1+ε)² ≤ α₁`) and `setMeanLpNorm_eq_ofReal_vectorRms`.
 
-Then `theorem_8_15 : theorem_8_15_statement`. The random form (8.54) is reduced in
-`Theorem815Random.lean` (`theorem_8_15_random_of_scale`) to the scale hypothesis
-`Theorem87Scale`, which is not discharged here.
+Then `theorem_8_15 : theorem_8_15_statement`. The random form (8.54) (Remark 8.18) is
+`theorem_8_15_random : theorem_8_15_random_statement`: the reduction
+`theorem_8_15_random_of_scale` (`Theorem815Random.lean`) with the three hypotheses discharged,
+the scale `Theorem87Scale` by `theorem87Scale_holds` (`Theorem815RandomScale.lean`, the scale of
+Remark 8.14 built from Theorem 8.7).
 -/
 
 open MeasureTheory Set Filter
@@ -71,5 +74,12 @@ theorem theorem_8_15 : theorem_8_15_statement :=
   fun d Λ α α₁ K CL hd hΛ hα hαα hK hCL =>
     theorem_8_15_of_first_second theorem815FirstSecond_holds greenSliceLargeBound_holds d Λ α α₁
       K CL hd hΛ hα hαα hK hCL
+
+/-- **Theorem 8.15, (8.54)** (AKM 20048-20061, Remark 8.18 at AKM 20279-20332):
+`theorem_8_15_random_of_scale` with the scale of Remark 8.14 (`theorem87Scale_holds`), (8.51)-(8.52)
+(`theorem815FirstSecond_holds`) and the large-radius bound (`greenSliceLargeBound_holds`). -/
+theorem theorem_8_15_random : theorem_8_15_random_statement :=
+  theorem_8_15_random_of_scale theorem87Scale_holds theorem815FirstSecond_holds
+    greenSliceLargeBound_holds
 
 end QSH
