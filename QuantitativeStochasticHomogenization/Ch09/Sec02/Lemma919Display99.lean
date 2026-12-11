@@ -499,7 +499,7 @@ theorem aeOsBound_gaussEnergy_stationary {Λ : ℝ} {P : Measure (CoefficientFie
       have hemb : MeasurableEmbedding (fun x : Vec d => x + v) := measurableEmbedding_addRight v
       have hpre : (fun x : Vec d => x + v) ⁻¹' latticeCell 1 z = unitCell d := by
         ext x
-        rw [mem_preimage, latticeCell_one_eq_translate_unitCell, mem_setOf_eq, ← hv,
+        rw [mem_preimage, latticeCell_one_eq_translate_unitCell, mem_ofPred_eq, ← hv,
           add_sub_cancel_right]
       have hcomp : (fun x => frobeniusSq (T.potential a x)) ∘ (fun x : Vec d => x + v) =
           fun x => frobeniusSq (T.potential (translate (latticeShift z) a) x) := by
@@ -640,7 +640,8 @@ theorem h99_three (hd : 3 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 
   obtain ⟨Sf, hS⟩ := h P hP φ
   refine ⟨Sf, fun κ hκ x y T t' ht' htT => ?_⟩
   have hdl : dimLog d (1 + t') = 1 := by
-    unfold dimLog; rw [if_pos (by exact_mod_cast (show 2 < d by omega))]
+    have h2 : (2 : ℕ) < d := by omega
+    unfold dimLog; simp only [h2, ↓reduceIte]
   rw [hdl, mul_one]
   exact hS κ hκ _ _ (one_le_sqrt_side ht' htT)
 
@@ -875,7 +876,7 @@ theorem ae_lintegral_ball_shift {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
   have hemb : MeasurableEmbedding (fun x : Vec d => x + v) := measurableEmbedding_addRight v
   have hpre : (fun x : Vec d => x + v) ⁻¹' ball v R = ball 0 R := by
     ext x
-    simp only [Set.mem_preimage, ball, Set.mem_setOf_eq, add_sub_cancel_right, sub_zero]
+    simp only [Set.mem_preimage, ball, Set.mem_ofPred_eq, add_sub_cancel_right, sub_zero]
   rw [← hmpv.setLIntegral_comp_preimage_emb hemb, hpre]
   have hae : ∀ᵐ x ∂(volume : Measure (Vec d)), S.potential a (x + v) -
       (G + Matrix.of fun i j => S.latticePotentialOffset z i j a) =
@@ -1336,6 +1337,46 @@ theorem display_9_99_two {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ1 : 1 ≤ σ) 
     rw [show cA * (K6 * I6 κ * Real.log (1 + ρ)) = (cA * (K6 * I6 κ)) * Real.log (1 + ρ) by ring,
       Real.mul_rpow (by positivity) hLρ0.le]
     ring
+
+/-- **(9.99) for `d = 2`, in the form of the hypothesis `h99` of `display_9_101`**, `σ ∈ [1, 2)`:
+the balls `E_{t′,r}`, the flux correctors centred at their averages over `E_{t′}`,
+`dimLog 2 (1 + t′) = log^{1/2}(1 + t′)` (the radius `ρ ⩽ √t′ ⩽ t′`). -/
+theorem h99_two {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ1 : 1 ≤ σ) (hσ2 : σ < 2) :
+    ∃ C99 : ℝ → ℝ, ∀ (P : Measure (CoefficientField 2 Λ)), LawHypotheses P →
+      ∀ φ : (k : Fin 2) → Corrector P (unitVector k), ∀ Sf : (k : Fin 2) → FluxCorrector (φ k),
+        ∀ κ : ℝ, 0 < κ → ∀ (x y : Vec 2) (T t' : ℝ), 1 ≤ t' → t' + 1 ≤ T →
+          ∃ Yf : CoefficientField 2 Λ → ℝ,
+            (∀ᵐ a ∂P, greenTailLpNorm 2 κ
+                (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t'))
+                (if t' < T - t' then y else x)
+                (fun z => ∑ k : Fin 2, ∑ i : Fin 2, ∑ j : Fin 2,
+                  |(fun a k => (Sf k).potential a) a k z i j -
+                    fluxAverage919 (fun a k => (Sf k).potential a) a
+                      (if t' < T - t' then y else x)
+                      (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) k i j|) ≤
+                ENNReal.ofReal (Yf a)) ∧
+            AEOsBound P Yf σ (C99 κ * dimLog 2 (1 + t')) := by
+  obtain ⟨C99, h⟩ := display_9_99_two hΛ hσ1 hσ2
+  refine ⟨C99, fun P hP φ Sf κ hκ x y T t' ht' htT => ?_⟩
+  set ρ := (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) with hρdef
+  have hρ1 : 1 ≤ ρ := one_le_sqrt_side ht' htT
+  have hρt : ρ ≤ t' := by
+    have hs : Real.sqrt t' ≤ t' := by
+      rw [Real.sqrt_le_left (by linarith)]; nlinarith
+    rw [hρdef]; split_ifs with hlt
+    · exact hs
+    · exact (Real.sqrt_le_sqrt (by linarith)).trans hs
+  obtain ⟨Yf, h1, h2⟩ := h P hP φ Sf κ hκ ρ _ hρ1
+  refine ⟨Yf, h1, h2.mono_scale ?_⟩
+  have hdl : dimLog 2 (1 + t') = Real.log (1 + t') ^ (1 / 2 : ℝ) := by
+    unfold dimLog; simp
+  rw [hdl]
+  have hL0 : 0 < Real.log (1 + ρ) := Real.log_pos (by linarith)
+  have hC : 0 < C99 κ := by
+    have := h2.2.2.1
+    exact pos_of_mul_pos_left this (Real.rpow_nonneg hL0.le _)
+  refine mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hL0.le
+    (Real.log_le_log (by linarith) (by linarith)) (by norm_num)) hC.le
 
 end Lemma919
 

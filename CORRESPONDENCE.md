@@ -6280,8 +6280,28 @@ side is $O(L^{-2})$.
   (9.91), (9.97) need only Nash–Aronson; (9.98), (9.100) use (8.60) with `(t′ ∧ (t + s − t′))^{1/2}` and no scale
   (`greenConvolution_8_19_noScale`: Lemma 8.2 and (E.8) in place of (8.52)), and
   `∫ t′^{−1}(t′ ∧ (t + s − t′))^{−1/2} dt′ ≤ 5t^{−1/2}`.
-- Still to come: Step 1 ((9.99) from Proposition 6.2, Lemma A.4 in time, the transfer to the potentials of
-  `lemma_9_19_statement`), Step 2 and the assembly.
+- `Ch09/Sec02/Lemma919Display99.lean` (c95o, (9.99), AKM.txt 23967-23996): "Proposition 6.2 for the flux
+  correctors and Lemma A.4 yield" the bound of the `Γ₂`-weighted tail of `f = Σ_{k,i,j} |S_{e_k,ij} − (S_{e_k,ij})_{E_{t′}}|`
+  on the balls `E_{t′,r}`, in the form of the hypothesis `h99` of `display_9_100` / `display_9_101` (`h99_three`,
+  `h99_two`, `h99_unit`). `d > 2`, `Λ > 1` (`display_9_99_three`): the stationary flux correctors of Proposition 6.2
+  (`proposition_6_2_stationary`, (6.14) `‖S_e‖_{L²(□₀)} ≤ O_{2+δ}(C)`); by stationarity the norm on the cell `z + □₀` is
+  the norm on `□₀` of the translated field, with the same law, and Lemma A.4 for the series of the cells with the
+  Gaussian weights (`aeOsBound_gaussEnergy_stationary`) bounds `∫ Φ(λ²ρ², z − c)|S_e(z)|² dz ≤ O_{1+δ/2}(C)`; the tail
+  of `Γ₂` with the centring at the averages over `B_ρ(c)` is bounded by these Gaussian energies deterministically
+  (`greenTailLpNorm_flux_le`: Jensen for the averages, `1_{B_{rρ}(c)} ≤ e^{γr²}e^{−γ|z−c|²/ρ²}`). Proved at every
+  `σ ≤ 2 < 2 + δ`. `d = 2`, `Λ > 1` (`display_9_99_two`, `σ ∈ [1, 2)`): Proposition 6.2 in two dimensions, (6.15)
+  (`proposition_6_2_planar_oscillation`: the oscillation on `B_R(0)` about the Gaussian average is
+  `O_s(C log^{1/2}(1 + R))`, `s < 2`), for any flux correctors; `B_{rρ}(c) ⊂ B_R(z)` with `z` the lattice point of the
+  cell of `c`, `R = (⌊r⌋ + 1)ρ + 2` (`normSq_flux_le_ball`); the oscillation on `B_R(z)` about a constant is that on
+  `B_R(0)` of the translated field (`ae_lintegral_ball_shift`, from the stationarity of the gradients,
+  `FluxCorrector.ae_potential_add_latticeShift`), with the same law; Lemma A.4 (`Induction973.lemmaA4`) in `r` against
+  the weight of `Γ₂`; `log(1 + R) ≤ (5r/log 2) log(1 + ρ)`, `ρ ≤ √t′ ≤ t′`. `Λ = 1`: `S = 0`
+  (`ae_fluxHyps_unit`), the tail is `0`.
+  Status: as printed (Proposition 6.2 and Lemma A.4); Filled gap: the passage from the cell bound (6.14) and the
+  ball oscillations (6.15) at the origin to the `Γ₂` tail on `E_{t′,r}` (stationarity, the Gaussian majorant of the
+  weight, the centring at the averages over `E_{t′}`), which the print does not write out.
+- Still to come: Step 1 (Lemma A.4 in time, the transfer to the potentials of `lemma_9_19_statement`), Step 2 and the
+  assembly.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
 
