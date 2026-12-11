@@ -1697,6 +1697,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Proved
 import QuantitativeStochasticHomogenization.AppB.KadlecIdentity
 import QuantitativeStochasticHomogenization.AppB.KadlecIdentitySign
 import QuantitativeStochasticHomogenization.AppB.LemmaB19
+import QuantitativeStochasticHomogenization.AppB.LemmaB19Transport
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Statement
 
 /-!
