@@ -3187,8 +3187,17 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Gaussian form `exists_abs_localizedFlux_sub_le`: `|u(τ,z)W(z) − u′(r,τ,z)W_r(z)| ⩽ Kτ^{-1}e^{-r²/(cτ)}s^{-1/2}
   ((τ+s)^{-d/2}e^{-|z−x|²/(8Λ(τ+s))} + s^{-d/2}e^{-β|x−z|²/(8s)})` from (9.23) (two-conjunct Lemma 9.4, erratum L94-grad),
   `|u| ⩽ C/√τ`, the quenched bound and (9.14).
-  Open: locality of the cube integrals of `h_r` (waits for the locality of `coefficientVersion`), the centring, the
-  sum (9.47) with Lemma A.12, `lemma_9_10_of`.
+  Open: locality of the cube integrals of `h_r` (library input `measurable_coefficientVersion_local` is in), the
+  per-cube centring, the sum (9.47) with Lemma A.12, `lemma_9_10_of`.
+- Lemma 9.10, Step 2, the mean term of the centring; status: Filled gap (L910 S2d) (check coord-check-L910-S2d,
+  approved lc-coord2 10 Dec 11:22Z; DEVIATIONS.md row L910-S2d). The print (AKM 22786) applies Lemma A.12 to uncentred
+  cube integrals; under ℤ^d-stationarity the total of the means `E∫h = ∫ m(y)·∇P̄(s, x − y) dy`,
+  `m(y) = E[(ā − a(y))∇u(t, y)]` ℤ^d-periodic, is bounded by periodization (`Ch09/Sec01/Lemma910Step2Mean.lean`):
+  `exists_abs_integral_dot_gradient_homogenizedHeatKernel_of_periodic_le`,
+  `|∫ F(y)·∇P̄(s, x − y) dy| ⩽ C‖F‖_{L¹(□)}((1 + θ(s/4))^d − 1)` for `s ⩾ 1`, from
+  `∂_iP̄(2τ) = P̄(τ) ∗ ∂_iP̄(τ)` (`coordinateDerivative_homogenizedHeatKernel_two_mul`, the semigroup property of `P̄`),
+  the bounded, periodic, mean-zero `H = F ∗ ∂_iP̄(τ)` (`abs_integral_mul_coordinateDerivative_of_periodic_le`) and (3.109)
+  for `P̄` (`abs_integral_mul_homogenizedHeatKernel_of_periodic_le`, Lemma 9.7).
 
 ## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
 
