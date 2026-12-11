@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem526CellSums
 /-!
 # Lemma 9.10
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10 (AKM.txt 22560-22810), assembled from Step 1
+Armstrong–Kuusi–Mourrat, Lemma 9.10 (AKM.txt 22586-22827), assembled from Step 1
 (`lemma_9_10_step1_of`) and Step 2 on the `z`-side (erratum L910-S2): the representation
 `∫ f·∇P̄ = ∫ h` (`integral_flux_eq_integral_semigroup`), the localized densities `h_r` (Lemmas 9.3 and
 9.4, `exists_abs_localizedFlux_sub_le`), their locality (`exists_localSigma_ae_eq_setIntegral_localizedFlux`),
@@ -25,9 +25,10 @@ set_option maxHeartbeats 8000000 in
 (Fubini, `integral_flux_eq_integral_semigroup`), localized by `h_r(z) = u′(r, t/2, z)W_r(z)` (Lemma 9.3,
 (9.23), (9.14)); Step 1 gives the bound (9.46′) on the cubes in `z`. Filled gap L910-S2d: each cube
 integral is centred before Lemma A.12, and the total of the means is bounded by periodization
-(exponentially small in `s`).
+(exponentially small in `s`). Difference of form (lc-chk2 L910-RQ1, FORCED): Lemma A.12 is applied to
+the local versions of the cube integrals, equal almost surely (`exists_local_setIntegral_latticeCell`).
 
-**Lemma 9.10** (AKM.txt 22560-22578): (9.44) implies (9.45). Step 2 as printed otherwise:
+**Lemma 9.10** (AKM.txt 22586-22602): (9.44) implies (9.45). Step 2 as printed otherwise:
 `r = M t^{(1+ε)/2}`, `ε = δ₁(2−σ)/d` (`δ₁` of Step 1), the families `f(r, ·)` on the cubes of side
 `4(r + 2)` and `g_k = f(2^{k+1}r, ·) − f(2^k r, ·)` on the cubes of side `4(2^{k+1}r + 2)` (difference of
 form, as in Lemma 9.7: side `4(R + 1)` for the locality radius `R`, and `M ⩾ 2` with `M² ⩾ cd`,

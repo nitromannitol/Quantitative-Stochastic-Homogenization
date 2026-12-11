@@ -255,7 +255,9 @@ theorem aestronglyMeasurable_flux_l910 (a : CoefficientField d Λ) (A : Mat d) {
   exact (aestronglyMeasurable_const.sub (a.locally_integrable i j).aestronglyMeasurable).mul
     ((measurable_pi_apply i).comp hw).aestronglyMeasurable
 
-/-- **`|W(z) − W_r(z)|`** (Step 2, erratum L910-S2): with `W(z) = ∫ (A − a(y))∇ₓP(τ, y, z)·∇P̄_A(s, x − y) dy`
+/-- ROUTE DEVIATION (erratum L910-S2): the localization of `W` on the `z`-side.
+
+**`|W(z) − W_r(z)|`** (Step 2): with `W(z) = ∫ (A − a(y))∇ₓP(τ, y, z)·∇P̄_A(s, x − y) dy`
 and `W_r(z) = ∫ (A − a(y))∇_yP_r(τ, z, y)·∇P̄_A(s, x − y) dy`, for `0 < τ ≤ min(r², s)`, `βC′ ≤ 1`
 and `∫ |(A − a(y))∇ₓP(τ, y, z)·∇P̄_A(s, x − y)| dy < ∞` (the quenched bound):
 `|W(z) − W_r(z)| ≤ 2ΛC_w e^{-β|x−z|²/(8s)} e^{β/2}C′(2πC′)^{d/2} τ^{-1/2} e^{-r²/(2C′τ)}`.
@@ -367,8 +369,9 @@ theorem exp_neg_sq_div_le_l910 (r : ℝ) {c₁ c₂ t : ℝ} (hc₁ : 0 < c₁) 
   exact div_le_div_of_nonneg_left (sq_nonneg r) (by positivity)
     (mul_le_mul_of_nonneg_right h ht.le)
 
-/-- **The localization error of `h(z) = u(t/2, z)W(z)`, Gaussian form** (Step 2, erratum L910-S2):
-there are `K, c, β > 0` (depending on `d, Λ, C₀`) such that, for the Section 9.1 data, every `Pr` with the
+/-- ROUTE DEVIATION (erratum L910-S2): the localization of `h` on the `z`-side.
+
+**The localization error of `h(z) = u(t/2, z)W(z)`, Gaussian form** (Step 2): there are `K, c, β > 0` (depending on `d, Λ, C₀`) such that, for the Section 9.1 data, every `Pr` with the
 conclusions of Lemma 9.3 (constant `C₀`, radius `r ≥ 2`), every `A` with the bounds of `ā`, `0 < τ ≤ min(r², s)`,
 `|u(τ, z)W(z) − u′(r, τ, z)W_r(z)| ≤ K τ^{-1} e^{-r²/(cτ)} s^{-1/2}
   ((τ + s)^{-d/2} e^{-|z−x|²/(8Λ(τ+s))} + s^{-d/2} e^{-β|x−z|²/(8s)})`.

@@ -290,7 +290,9 @@ theorem dot_mulVec_eq_sum_l910 (M : Mat d) (v w : Vec d) :
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
 
-/-- **The representation of Step 2 (erratum L910-S2)**: for every coefficient field `a`, `t, s > 0`
+/-- ROUTE DEVIATION (erratum L910-S2): Step 2 on the `z`-side, through this representation.
+
+**The representation of Step 2**: for every coefficient field `a`, `t, s > 0`
 and `x`, with `A` a matrix whose heat kernel gradient has a Gaussian bound,
 `∫ (A − a(y))∇u(t, y)·∇P̄_A(s, x − y) dy = ∫ u(t/2, z) (∫ (A − a(y))∇ₓP(t/2, y, z)·∇P̄_A(s, x − y) dy) dz`.
 From the semigroup identity `u(t, y) = ∫ P(t/2, y, z) u(t/2, z) dz` (the first equality of (9.29),

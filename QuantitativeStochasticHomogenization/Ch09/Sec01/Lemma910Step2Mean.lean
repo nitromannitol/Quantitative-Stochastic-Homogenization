@@ -6,8 +6,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.QuenchedGreenGradient
 
 Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22760-22800.
 
-Filled gap (L910 S2d) (check coord-check-L910-S2d, approved lc-coord2 10 Dec 11:22Z): the printed
-application of Lemma A.12 (AKM 22786) omits the centring. Under `ℤ^d`-stationarity the mean
+Filled gap (L910 S2d) (check coord-check-L910-S2d, approved lc-coord2 10 Dec 11:22Z): the print
+centres `f`, `f(r)` per point (AKM 22713-22716) and drops the mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`,
+which is not 0: under `ℤ^d`-stationarity the mean
 `m(y) = E[(ā − a(y))∇u(t, y)]` is only `ℤ^d`-periodic, so the total of the means
 `E ∫ h = ∫ m(y)·∇P̄(s, x − y) dy` is in general not zero; it is bounded here by periodization.
 
@@ -276,7 +277,8 @@ section Mean
 
 variable {A : Mat d} {Λ : ℝ}
 
-/-- Filled gap (L910 S2d): AKM 22786 applies Lemma A.12 without centring; this bounds the mean.
+/-- Filled gap (L910 S2d): the print centres `f`, `f(r)` per point (AKM 22713-22716) and drops the mean
+`∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; this bounds the mean.
 
 **The periodic mean against `∂_iP̄(2τ)`**: for a measurable, `ℤ^d`-periodic `F ∈ L¹(□)` and
 `S` bounding the lattice sums of `|∂_iP̄(τ)|`,
@@ -497,7 +499,8 @@ theorem exists_tsum_coordinateDerivative_homogenizedHeatKernel_le {Λ : ℝ} (h�
         exact periodizedHeatKernel_le 0 hr0 z
     _ = _ := by rw [← ENNReal.ofReal_mul hκ'0, hr2]
 
-/-- Filled gap (L910 S2d): AKM 22786 applies Lemma A.12 without centring; this bounds the total of
+/-- Filled gap (L910 S2d): the print centres `f`, `f(r)` per point (AKM 22713-22716) and drops the mean
+`∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; this bounds the total of
 the means `E∫h = ∫ m(y)·∇P̄(s, x − y) dy`, `m` periodic.
 
 **The mean term, vector form, for `s ⩾ 1`**: for `1 ⩽ Λ` there is `C = C(d, Λ)` such that for

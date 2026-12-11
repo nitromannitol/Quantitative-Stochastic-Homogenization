@@ -10,8 +10,9 @@ import QuantitativeStochasticHomogenization.Ch02.Sec03.HomogenizedInverse
 
 Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22760-22800.
 
-Filled gap (L910 S2d) (check coord-check-L910-S2d, approved lc-coord2 10 Dec 11:22Z): the printed
-application of Lemma A.12 (AKM 22786) omits the centring. The total of the means is
+Filled gap (L910 S2d) (check coord-check-L910-S2d, approved lc-coord2 10 Dec 11:22Z): the print
+centres `f`, `f(r)` per point (AKM 22713-22716) and drops the mean
+`∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity. The total of the means is
 `E ∫ (ā − a(y))∇u(t, y)·∇P̄(s, x − y) dy = ∫ m(y)·∇P̄(s, x − y) dy`,
 `m(y) = E[(ā − a(y))∇u(t, y)]`, and `m` is only `ℤ^d`-periodic. This file proves:
 
@@ -274,8 +275,9 @@ theorem measurable_dot_exp {α : Type*} [MeasurableSpace α] {f h : α → Vec d
     ((measurable_pi_apply i).comp hf).mul ((measurable_pi_apply i).comp hh)
 
 set_option maxHeartbeats 1000000 in
-/-- Filled gap (L910 S2d): AKM 22786 applies Lemma A.12 without centring; this bounds the total of
-the means.
+/-- Filled gap (L910 S2d): the print centres `f`, `f(r)` per point (AKM 22713-22716) and drops the
+mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; this bounds the total
+of the means.
 
 **The expectation of the flux pairing**: for `t, s ⩾ 1`, the pairing
 `I(a) = ∫ (ā − a(y))∇u(t, y)·∇P̄(s, x − y) dy` is integrable in `a` and

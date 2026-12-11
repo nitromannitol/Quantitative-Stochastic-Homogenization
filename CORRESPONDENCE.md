@@ -3182,13 +3182,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Locality (`Ch09/Sec01/Lemma910Step2Locality.lean`): `exists_localSigma_ae_eq_setIntegral_localizedFlux`, for measurable
   `Q ⊆ B_ρ(z′)` the integral `∫_Q u′(r, τ, z)W_r(z) dz` is almost surely equal to an `F(B_{ρ+r+1}(z′))`-measurable
   random variable: each integrand `g(y)·∇_yP_r(τ, z, y)W_r(z)`, `|y − z| ⩽ r − 1`, is local (`localDependence`, (9.10),
-  `measurable_coefficientVersionEntry_local` for `W_r`), the integrands vanish a.e. off `B̄_{r−1}(z)` ((9.11)); FILL of
-  form as in Lemma 9.4: `g` is not jointly `F(U) ⊗ Borel`-measurable, so by conditional expectation
+  `measurable_coefficientVersionEntry_local` for `W_r`), the integrands vanish a.e. off `B̄_{r−1}(z)` ((9.11)); difference of
+  form (lc-chk2 FORCED, L910-RQ1; DEVIATIONS.md row L910-RQ1), as in Lemma 9.4: `g` is not jointly `F(U) ⊗ Borel`-measurable, so by conditional expectation
   (`integral_mul_integral_eq_condExp_mul_l910`, `ae_eq_condExp_of_forall_integral_mul_eq`).
   The per-cube centring, the sum (9.47) with Lemma A.12 and `lemma_9_10_of`: below.
 - Lemma 9.10, Step 2, the mean term of the centring; status: Filled gap (L910 S2d) (check coord-check-L910-S2d,
-  approved lc-coord2 10 Dec 11:22Z; DEVIATIONS.md row L910-S2d). The print (AKM 22786) applies Lemma A.12 to uncentred
-  cube integrals; under ℤ^d-stationarity the total of the means `E∫h = ∫ m(y)·∇P̄(s, x − y) dy`,
+  approved lc-coord2 10 Dec 11:22Z; DEVIATIONS.md row L910-S2d). The print centres `f`, `f(r)` per point (AKM 22713-22716)
+  and drops the mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under ℤ^d-stationarity: the total of the means `E∫h = ∫ m(y)·∇P̄(s, x − y) dy`,
   `m(y) = E[(ā − a(y))∇u(t, y)]` ℤ^d-periodic, is bounded by periodization (`Ch09/Sec01/Lemma910Step2Mean.lean`):
   `exists_abs_integral_dot_gradient_homogenizedHeatKernel_of_periodic_le`,
   `|∫ F(y)·∇P̄(s, x − y) dy| ⩽ C‖F‖_{L¹(□)}((1 + θ(s/4))^d − 1)` for `s ⩾ 1`, from
@@ -3204,7 +3204,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma 9.10, Step 2, the cube sums (9.47) with Lemma A.12 (`Ch09/Sec01/Lemma910Step2Cells.lean`); status: Filled gap
   (L910 S2d) for the per-cube centring. `exists_local_setIntegral_latticeCell`: from the locality of the integrals over
   subsets of balls (the form of `exists_localSigma_ae_eq_setIntegral_localizedFlux`), the integral over `latticeCell L j`
-  is a.s. `F(□_{2L}(L j))`-measurable when `4(R + 1) ⩽ L` (subcells of side `L/(4d + 2)`).
+  is a.s. `F(□_{2L}(L j))`-measurable when `4(R + 1) ⩽ L` (subcells of side `L/(4d + 2)`); difference of form
+  (lc-chk2 FORCED, L910-RQ1): Lemma A.12 is applied to the local versions, a.s. equal to the cell integrals.
   `exists_osBound_integral_sub_of_local`: `|∫H − E∫H| ⩽ O_σ(C (∑_j θ_j²)^{1/2})` from `|∫_{cell j} H| ⩽ O_σ(θ_j)`, by
   Lemma A.9 (`exists_centeredOsBound_sub_integral`) on each cell and Lemma A.12 over the boxes with the a.s. limit
   (`osBound_abs_of_tendsto_lattice_sum`). Difference of form as in Lemma 9.7: cells of side `L ⩾ 4(R + 1)` in place of
@@ -3216,9 +3217,6 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`exp(−C⁻¹t^ε)` against powers of `t`); `exists_osBound_family_l910`: one family of cube integrals with
   `|∫_{cell j} H| ⩽ Z_j + ∫_{cell j} F`, `Z_j ⩽ O_σ(θ_j)` (the `O_σ` bound of Step 1 for `f(r, ·)`; none for `g_k`)
   and `F` the bound of Lemma 9.4: `|∫H − E∫H| ⩽ O_σ(C((∑θ_j²)^{1/2} + L^{d/2}‖F‖_{L²}))`.
-
-## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
-
 - Lemma 9.10, Step 2, the families and the dyadic sum (`Ch09/Sec01/Lemma910Step2Apply.lean`,
   `Ch09/Sec01/Lemma910Step2Dyadic.lean`, `Ch09/Sec01/Lemma910Bounds.lean`); status: proved, route deviation L910-S2 and
   Filled gap L910-S2d. `exists_abs_fluxDensity_le` (`|h(z)| ⩽ Mt^{−1}s^{−1/2}(t/2+s)^{−d/2}e^{−α|z−x|²/(4(t/2+s))}`),
@@ -3235,6 +3233,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   only), Lemma A.12 on each (centred), Lemma A.4 over `k`, the mean by periodization, `δ = δ₁/2` ("shrinking δ").
   Difference of form (constants only), as in Lemma 9.7: the cube side `4(R + 1)` for the locality radius `R = r + 1`, and
   `M = 2 + (cd)^{1/2}` (`c` of Lemma 9.4's Gaussian form) so that `r ⩾ 2` (Lemma 9.3) and the `g_k` scales are geometric.
+
+## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
+
 - `semigroupSolution_regular_statement` (`Ch09/Sec01/SemigroupRegularity.lean`, named input b16, approved): a library
   statement, not a numbered result of the book; FILL behind AKM.txt 21516–21526 (the solution (9.2) of (9.1) is taken as a
   solution without proof). Status: proved from Proposition E.1 as `semigroupSolution_regular_of`
@@ -3247,7 +3248,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 ## Section 9.1: Theorem 9.1 and Lemma 9.5 from their inputs (`Ch09/Sec01/Theorem91Of.lean`, `Ch09/Sec01/Lemma95Of.lean`)
 
 - `theorem_9_1_of`: printed step proved; input `semigroupSolution_regular_statement` (b16) proved from Proposition E.1
-  as `semigroupSolution_regular_of`; inputs open: `propositionE1_statement` (through b16), `lemma_9_2_statement`, `lemma_9_5_statement`, `lemma_9_7_statement`, `lemma_9_8_statement`, `lemma_9_10_statement`.
+  as `semigroupSolution_regular_of`; inputs open: `propositionE1_statement` (through b16), `lemma_9_2_statement`, `lemma_9_5_statement`, `lemma_9_7_statement`, `lemma_9_8_statement`, `lemma_9_10_statement` (proved from inputs: `lemma_9_10_of`).
   Step 1 is (9.48) (`step48`, Lemma A.4 as `osBound_integral` over the window `[t, 2t]`); Step 2 starts the recursion at
   `T = 4` from Lemma 9.7 instead of `T = 1` (difference of form: Step 1 needs `t ≥ 1` and `t′/2 ≥ 1`); exponents
   `σ ≤ 1` come from `σ = 3/2` by `AEOsBound.mono_exponent`.

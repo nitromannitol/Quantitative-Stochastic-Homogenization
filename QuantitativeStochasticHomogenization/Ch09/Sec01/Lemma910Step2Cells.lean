@@ -16,14 +16,23 @@ This file gives that step in an abstract form, for one family of summands at a t
   `F(□_{2L}(L j))`-measurable when `R + 1 ⩽ L/4`. The cell is cut into the cells of side
   `L/(4d + 2)`, which lie in balls of radius `L√d/(4d + 2)`.
 * `exists_osBound_integral_sub_of_local`: Lemma A.12 (`osBound_abs_of_tendsto_lattice_sum`) on the
-  centred cell integrals (Filled gap L910-S2d: the print applies A.12 to the uncentred cube integrals;
-  here each summand is centred, `exists_centeredOsBound_sub_integral`), the sum over all cells being
+  centred cell integrals (Filled gap L910-S2d: the print centres `f`, `f(r)` per point (22713-22716) and
+  drops the mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; here each
+  summand is centred, `exists_centeredOsBound_sub_integral`), the sum over all cells being
   the almost sure limit over the boxes `|j| ⩽ N`:
   `|∫ H − E ∫ H| ⩽ O_σ(C (∑_j θ_j²)^{1/2})` when `|∫_{cell j} H| ⩽ O_σ(θ_j)`.
 
 Difference of form, as in Lemma 9.7 (`exists_osBound_fluxPairing_sub`): the cells have side `L`
 with `L ⩾ 4(R + 1)` in place of the printed `r` and `2^k r`, so that the colour classes of Lemma A.12
 apply to the locality radius `R`; only the constant changes.
+
+Difference of form (lc-chk2 L910-RQ1, FORCED): AKM 22785-22786 "For each y ∈ ℝ^d, the random
+variables f(r, y) and g_k(r, y) are F(B_r(y))-measurable and F(B_{2^k r}(y))-measurable, respectively.
+We may therefore apply Lemmas A.12 and A.4" passes from per-point measurability to the cube
+integrals; the printed per-point locality of `g` (21646, `localDependence`) gives no jointly
+`F(U) ⊗ Borel`-measurable version, so the cube integrals are almost surely equal to local variables
+(conditional expectation, as in Lemma 9.4), not local themselves, and Lemma A.12 is applied to the
+local versions, equal almost surely.
 -/
 
 open MeasureTheory Set Filter
@@ -96,7 +105,15 @@ theorem ball_subset_cube_l910 (hd : 0 < d) {L R : ℝ} (hL : 0 < L) (hR : 4 * (R
 
 /-- **The cell integral is almost surely local**: from the locality of the integrals over measurable
 subsets of balls (radius `ρ`, reach `ρ + R`), the integral of `H` over `latticeCell L j` is almost
-surely equal to an `F(□_{2L}(L j))`-measurable random variable, for `4(R + 1) ⩽ L`. -/
+surely equal to an `F(□_{2L}(L j))`-measurable random variable, for `4(R + 1) ⩽ L`.
+
+Difference of form (lc-chk2 L910-RQ1, FORCED): AKM 22785-22786 "For each y ∈ ℝ^d, the random
+variables f(r, y) and g_k(r, y) are F(B_r(y))-measurable and F(B_{2^k r}(y))-measurable, respectively.
+We may therefore apply Lemmas A.12 and A.4" passes from per-point measurability to the cube
+integrals; the printed per-point locality of `g` (21646, `localDependence`) gives no jointly
+`F(U) ⊗ Borel`-measurable version, so the cube integrals are almost surely equal to local variables
+(conditional expectation, as in Lemma 9.4), not local themselves, and Lemma A.12 is applied to the
+local versions, equal almost surely. -/
 theorem exists_local_setIntegral_latticeCell (hd : 0 < d) {P : Measure (CoefficientField d Λ)}
     {H : CoefficientField d Λ → Vec d → ℝ} (hHi : ∀ a, Integrable (H a)) {R L : ℝ} (hL : 0 < L)
     (hRL : 4 * (R + 1) ≤ L)
@@ -147,8 +164,17 @@ theorem localSigma_le_cells (U : Set (Vec d)) :
   unfold localSigma
   exact iSup_le fun u => le_iSup_of_le u.1 le_rfl
 
-/-- Filled gap (L910 S2d): AKM 22786 applies Lemma A.12 to the uncentred cube integrals; here each
-cell integral is centred.
+/-- Filled gap (L910 S2d): the print centres `f`, `f(r)` per point (AKM 22713-22716) and drops the
+mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; here each cell
+integral is centred.
+
+Difference of form (lc-chk2 L910-RQ1, FORCED): AKM 22785-22786 "For each y ∈ ℝ^d, the random
+variables f(r, y) and g_k(r, y) are F(B_r(y))-measurable and F(B_{2^k r}(y))-measurable, respectively.
+We may therefore apply Lemmas A.12 and A.4" passes from per-point measurability to the cube
+integrals; the printed per-point locality of `g` (21646, `localDependence`) gives no jointly
+`F(U) ⊗ Borel`-measurable version, so the cube integrals are almost surely equal to local variables
+(conditional expectation, as in Lemma 9.4), not local themselves, and Lemma A.12 is applied to the
+local versions, equal almost surely.
 
 **Lemma A.12 on the centred cell integrals of a local density**: let `H(a, ·)` be integrable with
 `|H(a, z)| ⩽ B(z)`, `B` integrable, let its integrals over measurable subsets of balls `B_ρ(z′)` be
