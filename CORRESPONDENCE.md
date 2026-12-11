@@ -1719,6 +1719,29 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
+## Section 4.6: Remark 4.28, (4.169), named input b23b (`Ch04/Sec06/Remark428Statement.lean`)
+
+- `QSH.remark_4_28_statement`: (4.169), AKM.txt 12097-12104, in `d = 2`: for `f ∈ H²(ℝ²)` with
+  `∫ f = 1` and `s ∈ (0, 2)` there is `C(f, s, Λ)` with `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ f_r)(x)| ≤ O_s(C)`
+  for `e ∈ B₁`, `r ≥ 1` and every `x`, `f_r = r^{−2}f(·/r)`; both convolutions exist a.s. (first
+  conjunct, as in `theorem_4_1_oscillation_log`).
+- ERRATUM (E-4.28-f): the printed `f ∈ H²(R²)` is too weak for the printed proof; hypotheses (A1)
+  `∀ i, Integrable (g [i])` (`∇f ∈ L¹`, used at ≈12130) and (A2) `∫ |z||f(z)| dz < ∞` added (binder
+  `∀ g, IsSobolevFamily 2 f g → …`). The exercise estimate (≈12145) is used in its `L¹` form
+  `‖w(t, ·)‖_{L¹} ≤ C r t^{−1/2}` (mass zero and (A2)), which is what the printed display for
+  `t > r²` consumes. The closing paragraph ("by density, we only require that f ∈ W^{1,1}") is not
+  formalized; `W^{1,1}` alone also lacks (A2).
+- Quantifier order (ruling D5-unif, bounded-class form): `C = C(M, s, Λ)` is chosen before `f` and
+  the law, uniform over `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M` (`‖f‖_{H²}` as the sum of the `L²` norms
+  of the family entries of length `≤ 2`); the printed `C(f, s, Λ)` depends on `f` through these
+  quantities, and Lemma 9.14 for `d = 2` uses it at `f = P̄(1, ·)`, which depends on the law.
+  Stronger than printed (uniform `C` over a bounded class): the printed proof gives it; Lemma 9.14 for `d = 2` needs it.
+- Status: named input b23b (open; team A's chapter, proof "as in the proof of Proposition 4.27");
+  erratum approved (lc-coord2 2026-12-11); bounded-class form b23b-u approved (lc-coord2, check
+  lc-chk coord-check-b23b-u, lc-chk2 b23b-u-chk2: statement form folded into E-4.28-f); parse fix of
+  the class bound (b23b-u PARSE FIX) under re-check by lc-chk.
+  Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
+
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
 - **What is proved.** (4.2) and (4.3) for every `s ∈ (0, 2)` (`theorem_4_1_gradient`, `theorem_4_1_flux`) and (4.4) for
@@ -3458,6 +3481,59 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `IsGreenFamily` does not provide. `GreenGradientVersion.gradYVersion` (limits of mollified
   difference quotients of `P`) is such a version; it equals every weak `y`-gradient almost
   everywhere, and `P` is again a parabolic Green function with it. No statement was changed.
+
+## Section 9.2: Lemma 9.14 for `d = 2`, the estimate (9.69) and (9.65) (`Ch09/Sec02/Lemma914TwoDimIdentity.lean`, `Lemma914TwoDimLimit.lean`, `Lemma914TwoDimKernel.lean`, `Lemma914TwoDimAssembly.lean`)
+
+- `QSH.Lemma914.estimate_identity_9_69`: AKM.txt 23215-23237, `∫ u(t, y)P̄(s, x − y) dy =
+  u(t + s, x) + O_σ(Ct^{−δ(2−σ)−1/2−d/4})` for `t ≥ 1`, as printed. For `t ≥ 2`
+  (`estimate_identity_9_69_two_le`): the semigroup property of (9.2), Lemma 9.6 at `(t/2, t/2)` and
+  `(t/2, s + t/2)` and Lemma A.4 in `y`. Filled gap: Lemma 9.6 at time `t/2` needs `t ≥ 2`; for
+  `t ∈ [1, 2)` the error is bounded by (9.8) (`abs_err969_le`). Printed step proved; inputs open
+  (Proposition E.1, Theorem 9.1, Lemma 9.6).
+- `QSH.Lemma914.bound_9_69_finite`: AKM.txt 23239-23254, the finite-`T` form, split at `1` as
+  printed, by `abs_le_pieces_9_69` (change of variables, (9.8) on `[0, 1]`, 23251-23254),
+  `aeOsBound_tail_9_69` (Theorem 9.1 and Lemma A.4 on `∫_{T+s}^{T+s'} u`) and
+  `aeOsBound_err_9_69` (Lemma A.4 on the errors over `(1, T]`, 23239-23250).
+- `QSH.Lemma914.estimate_9_69_of`: (9.69) with `∫_{1+s'}^{1+s}` as printed, with `e = Λ⁻¹e_k`:
+  the case `c = 1` of `estimate_9_69_smul_of` (from `bound_9_69_finite` along `T = n + 3` and (9.3)
+  in the limit form of b23, `correctorRepresentation_9_3_statement`, open input). Inputs open
+  (Proposition E.1, Theorem 9.1, Lemma 9.6, b23).
+- `QSH.Lemma914.estimate_9_69_smul_of`: (9.69) for `e = (cΛ⁻¹)e_k`, `0 < c ≤ 1` (in D5 `c = 1/2`,
+  so that `e ∈ B₁` for every `Λ ≥ 1`), `φ_e ∗ (P̄(s') − P̄(s)) − c∫_{1+s'}^{1+s} u = O_σ(C)`. Filled
+  gap (as for `semigroupSolution_b23_eq`): b23's `u_e = c·momentSolution` by linearity of (9.2) in the
+  datum (`semigroupSolution_b23_smul_eq`). Inputs open (Proposition E.1, Theorem 9.1, Lemma 9.6, b23).
+- `QSH.Lemma914.estimate_9_65_bounded_time`: filled gap: the step "|m(1, x)| ⩽ C" (AKM.txt 23214;
+  `|m(1, y)|` at 23196 for `d > 2`) in the form `t ∈ [1, T₀]`, from (9.63), every `d`.
+- Filled gaps: "sending `T → ∞`" in an `O_σ` bound is Fatou's lemma (`aeOsBound_abs_of_tendsto`;
+  the fixed-scale case is `osBound_abs_of_tendsto`). b23's `u_e` with `e = Λ⁻¹e_k` agrees with
+  `momentSolution` for `t > 0` (`semigroupSolution_b23_eq`). The identity for `t ∈ [1, 2)` by (9.8).
+- `QSH.Lemma914.homogenizedHeatKernel_one_remark428_hyps` (`Ch09/Sec02/Lemma914TwoDimKernel.lean`):
+  filled gap, not printed: `f = P̄(1, ·)` satisfies the hypotheses of Remark 4.28 in the form of
+  erratum E-4.28-f: `IsSobolevFamily 2 f g` for the classical derivatives `g`, `∫ f = 1`, (A1)
+  `∀ i, g [i] ∈ L¹` and (A2) `∫ |z| f(z) dz < ∞` (all from `|∂^l P̄(1, x)| ≤ c(1 + |x|²)P̄(1, x)`,
+  `|l| ≤ 2`, and the Gaussian bounds); `homogenizedMatrix_heatKernel_one_remark428_hyps` for `ā`.
+- `QSH.Lemma914.homogenizedHeatKernel_one_class_le` (`Ch09/Sec02/Lemma914TwoDimKernel.lean`):
+  filled gap (ruling D5-unif; AKM.txt 23207-23212 applies Remark 4.28 to `f = P̄(1, ·)`, which
+  depends on the law through `ā`, with a constant independent of the law): `P̄_A(1, ·)` with its
+  classical derivatives lies in the bounded class of (4.169) (b23b-u),
+  `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M(d, Λ)`, for every symmetric `A` with `1 ≤ A ≤ Λ`.
+- `QSH.Lemma914.estimate_9_65_two_of` (`Ch09/Sec02/Lemma914TwoDimAssembly.lean`): (9.65) for `d = 2`,
+  AKM.txt 23207-23214, from (9.69) at `s = 1`, `s' = t - 1` (`estimate_9_69_smul_of`, `e = (2Λ)⁻¹e_k`),
+  Remark 4.28 at `f = P̄(1, ·)` (`comparison_of_remark428`, with `P̄(r², ·) = f_r`,
+  `homogenizedHeatKernel_sq_eq`) and (4.7) at a general centre (`Lemma915.scale_centre_two`, from
+  (4.147) in the qa-269 form). Filled gaps: Remark 4.28 uniformly in the law through the bounded
+  class (ruling D5-unif, `homogenizedHeatKernel_one_class_le`); `e = (2Λ)⁻¹e_k` (R1); the display at
+  `s = 1` only, with `|m(2, x)| ≤ C√2` by (9.63); `t ≤ 3` by (9.63); `Λ = 1` by the zero corrector
+  (`QSH.zeroCorrectorOne`, `Ch09/Sec02/MeasurableCorrectorsProof.lean`); (4.7) below its printed
+  range `r ∈ [2, ∞)` (AKM.txt 8281-8291; the print applies it at `r = √s' ≥ 1`):
+  `Lemma915.scale_centre_two` goes from scale `1` to `2` by the argument of (4.148) with (4.2)
+  (AKM.txt 11650-11689, `aeOsBound_abs_heatAverage_sub_log`) and from `2` to `√(t - 1)` by (4.147),
+  the fill marked in `Lemma915Two`'s route table. Printed step proved; inputs open.
+- `QSH.Lemma914.lemma_9_14_of`: `lemma_9_14_statement` from Proposition E.1
+  (`propositionE1_statement`), Theorem 9.1 (`theorem_9_1_statement`), Lemma 9.6
+  (`lemma_9_6_statement`), (9.3) (b23, `correctorRepresentation_9_3_statement`), Remark 4.28 (b23b,
+  `remark_4_28_statement`) and (4.147) (`h427`, qa-269, as in `lemma_9_15_of`); `d > 2` by
+  `lemma_9_14_three_le_of`. Printed steps proved; inputs open.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
@@ -6793,6 +6869,18 @@ side is $O(L^{-2})$.
   (hA1 : CaloricA1Classification) : theorem_8_20_statement`, through `theorem_8_20_of_envelope_inputs_above` with
   `lemma_8_22`, `lemma_8_25`, `lemma_8_1_at`, `lemma_8_2_at`, `ae_theorem820StepThree_corrector`.
 - Status: route audit ra218: PASS.
+
+## Section 9.1: the representation (9.3) of the corrector, named input b23 (`Ch09/Sec01/CorrectorRepresentationStatement.lean`)
+
+- `QSH.correctorRepresentation_9_3_statement` (b23): (9.3)-(9.4), AKM.txt 21580-21595, where the
+  print writes φ_e = ∫_0^∞ u_e(t, ·) dt only "formally" ("the integral in (9.3) may not converge").
+  Its only use is AKM.txt 23239-23256 (Lemma 9.14, (9.65) for d = 2: "by sending T → ∞ and using
+  (9.3)"), so the statement is that limit form: for d ≥ 2, 1 ≤ Λ, almost surely, for every x and
+  s, s' > 0, ∫_0^T (u_e(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt → (φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x)
+  as T → ∞ (with the integrabilities). Status: open input (b23), approved by lc-coord2 on lc-chk
+  (batches/coord-check-b23.md, MATCH WITH NOTE: the standing 2 ≤ d, 1 ≤ Λ added). Consumer: Lemma
+  9.14, d = 2 (card c64d). Proof: card c80, a filled gap (E.1, E.8 and the corrector fields), to
+  lc-chk2 as a FILL check before landing.
 
 ## Section 9.2: the continuity of the corrector potentials (`Ch09/Sec02/Statements.lean`)
 
