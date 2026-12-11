@@ -6731,3 +6731,46 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
 - **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.
+
+## Appendix B: Lemma B.19 (`AppB/LemmaB19Statement.lean`, `AppB/LemmaB19.lean`, `AppB/LemmaB19Proof.lean`)
+
+- **Lemma B.19** (`QSH.LemmaB19Statement`, approved qa-363): the Neumann problem (B.15) on an axis-parallel cube
+  `cube z R` (every centre and side), in the weak form tested against all of H¹(□), with f ∈ L²(□), ∫ f = 0; conclusion
+  w ∈ H²(□) (`IsW2p`) with the Frobenius L² bound (B.16), C(d). Route (lc-chk3 ruling qa-363): the printed reflection of
+  f to (−1,1)^d and the periodic solution (AKM 28602-28646); the H² identity of the periodic solution by Fourier/Parseval
+  is a filled gap (the printed testing presupposes ∂_j w̃ ∈ H¹); the boundary condition is checked by the symmetry of the
+  weak form (even reflection of the tests) instead of the normal trace, a difference of form (forced), see DEVIATIONS.md.
+  The uniqueness up to constants (`neumann_grad_ae_eq`, `IsW2p.of_grad_ae_eq`) is route independent.
+  Proof (`QSH.lemma_B_19`, `AppB/LemmaB19Proof.lean`), C(d) = 2^{d/2}, by the printed steps; this constant is not
+  sharp (the reflection symmetry gives ∫_□ |∇²w̃|² = 2^{-d} ∫_□̃ |∇²w̃|², i.e. C = 1), and (B.16) needs only some
+  C(d):
+  P1 translation and scaling `y ↦ (z − R/2) + R y` to □ = (0,1)^d (`AppB/LemmaB19Transport.lean`:
+  `setIntegral_comp_affine`, `IsW1p.comp_affine`, `IsW2p.comp_affine`); P2 the even reflection f̃ to □̃ = (−1,1)^d,
+  through the decomposition of □̃ into the 2^d reflected copies of □ (`AppB/LemmaB19Orthants.lean`:
+  `restrict_cell_eq_sum`, `parityRefl`, `integral_cell_parityRefl_mul`); P3-P4 the periodic mean-zero solution w̃
+  by its Fourier coefficients f̂̃(k)/|ξ_k|², w̃ ∈ H²(□̃) and ∫_□ |∇²w̃|² ≤ ∫_□̃ |∇²w̃|² = ∫_□̃ f̃² = 2^d ∫_□ f²
+  (`AppB/LemmaB19Periodic.lean`: `periodicSolution_exists`); P5 the restriction of w̃ solves (B.15)
+  (`AppB/LemmaB19Neumann.lean`: `neumann_weak_form_unitCube`); P6 the given w has the gradient of w̃ on □
+  (`neumann_H2_unitCube`).
+  Names: the step helpers of P2-P6 and of the marks below, with `halfVec` and the cube maps of P1, are in the
+  namespace `QSH.LemmaB19` (e.g. `QSH.LemmaB19.periodicSolution_exists`); `lemma_B_19`, `LemmaB19Statement`,
+  the P1 transport lemmas, `neumann_grad_ae_eq` and `IsW2p.of_grad_ae_eq` are `QSH.` names (qa-363c).
+  Marks:
+  - Filled gap (AKM 28620-28630, the printed testing of −Δ∂_j w̃ = ∂_j f̃ presupposes ∂_j w̃ ∈ H¹): the H² bound
+    is the testing identity in Fourier coefficients, Σ_k |ξ_k|⁴|ŵ(k)|² = Σ_k |f̂̃(k)|², which also gives the
+    existence of w̃ (P3) (module docstring of `AppB/LemmaB19Periodic.lean`).
+  - ROUTE DEVIATION (form, forced; qa-363): the printed normal-trace argument (AKM 28637-28646: continuity of
+    ∂_ν : H²_per → L²(∂□) and a symmetric smooth approximation) is replaced by the weak form: for φ ∈ H¹(□) the even
+    reflection φ̃ is tested in the periodic equation, and the reflection symmetries of ∂_l w̃ (odd in x_l, even in
+    the other coordinates) reduce both sides to 2^d times the integrals over □; reason: (B.15) of the approved
+    statement is the weak form and the library has no H² normal trace on cubes. DEVIATIONS.md row F-B.19-P5.
+  - Filled gap (the coefficient formula of a periodic H¹ function): the coefficients of the odd reflection of
+    ∂_l φ are iξ_l times those of φ̃ (`cellCoeff_reflected_gradient`), by integration by parts on □ against
+    sin(πk_l y_l) Π_{i≠l} cos(πk_i y_i), which vanishes on the faces y_l ∈ {0, 1}
+    (`integral_unitCube_mul_coordinateDerivative`, `AppB/LemmaB19FaceIBP.lean`; `cellCoeff_parityRefl`,
+    `AppB/LemmaB19Coefficients.lean`).
+  - Filled gap (the H¹_per membership of φ̃): `isW1p_evenRefl`, from that formula and the multiplier theorem.
+  - Filled gap (AKM 28646, the identification of the given w with w̃|_□): `neumann_grad_ae_eq` and
+    `IsW2p.of_grad_ae_eq` in `neumann_H2_unitCube`.
+  Lemma 1.13 is not rewired to `lemma_B_19` (qa-363).
+  Status: proved (qa-363b).

@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 175 of them are proved or defined and 43 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 176 of them are proved or defined and 43 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -31,11 +31,11 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
-| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 5 | 7 |
+| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 6 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 6 | 1 |
-| | **Total** | **226** | **175** | **43** |
+| | **Total** | **226** | **176** | **43** |
 
 ## Front matter
 
@@ -537,7 +537,7 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Proposition B.16 |  | not started |
 | Lemma B.17 | Interior H² estimate | in progress (the second derivatives for `-∇·(B∇u) = h` with `B` elliptic and Lipschitz on balls, bounded by `‖∇u‖_{L²(B_R)} + ‖h‖_{L²(B_R)}`: `exists_isW2p_ball_of_hasWeakDivergence`, module `AppB/InteriorH2.lean`; the printed (B.12), with `‖u‖_{H²(B_{1/2})}` bounded by `‖u‖_{L²(B_1)} + ‖f‖_{L²(B_1)}`, needs in addition the Caccioppoli estimate (Lemma C.2)) |
 | Proposition B.18 | Global H² estimate | in progress (statements `proposition_B_18_statement` (the print, `-Δ`) and `proposition_B_18_matrix_statement` (`-∇·A∇`, one constant for every symmetric `A` with ellipticity `[1, Λ]`, the form (6.77) uses), module `AppB/H2Statements.lean`, with `W^{2,p}` in `AppB/W2p.lean`; `proposition_B_18_of_matrix` reduces the first to the second; proofs by Grisvard 2.4.2.5 (`C^{1,1}`, flattening and tangential difference quotients) and 3.1.2.1 (convex, smooth convex approximation and Kadlec's inequality), `C^{1,1}` first; proved so far: the basic facts on `W^{2,p}` (`AppB/W2pBasic.lean`), uniqueness, the energy bound and localization for the `H¹₀` problem (`AppB/H2Energy.lean`), difference quotients in `H¹` and their converse (`AppB/DifferenceQuotientH1.lean`), the interior `H²` estimate for Lipschitz coefficients (`AppB/InteriorH2.lean`), the `H²` estimate on a half-ball with zero data on the flat part (`AppB/HalfBallH2.lean`, `AppB/HalfBallH2Normal.lean`), the flattening of a `C^{1,1}` chart and the transport of `H¹`, `H¹₀`, the equation and `W^{2,2}` (`AppB/C11Flattening.lean`, `AppB/C11FlatteningH01.lean`, `AppB/C11FlatteningH2.lean`, with weak gradients of Lipschitz functions `AppB/LipschitzProduct.lean`), a finite `C^{1,1}` chart cover with a partition of unity (`AppB/C11ChartCover.lean`), and **the matrix form on bounded `C^{1,1}` domains** (`proposition_B_18_matrix_c11`, module `AppB/PropositionB18C11.lean`, with the local step `AppB/C11LocalH2.lean`); for the convex case, the smooth convex approximation `exists_smoothConvexDomain_approx` (`AppB/SmoothConvexApprox.lean`), Kadlec's identity and its sign on one convex chart (`kadlec_identity_chart_nonneg`, `AppB/KadlecIdentity.lean`) and summed over the charts of a bounded smooth convex domain (`integral_sum_sq_hess_le_of_isSmoothConvexDomain`, `AppB/KadlecIdentitySign.lean`; the bridge to `KadlecIdentitySign` and the approximation step of K3 remain), Kadlec's inequality given the boundary-identity sign and the approximation step as hypotheses (`kadlec_inequality_of_identitySign`, `AppB/KadlecInequality.lean`), and the convex case conditional on Kadlec's inequality on smooth convex domains (`proposition_B_18_convex_of_kadlec`, module `AppB/PropositionB18Convex.lean`, conditional on K2/K3), and for `-∇·A∇` by the change of variables `x ↦ A^{1/2}x` (`proposition_B_18_matrix_of_kadlec`, module `AppB/PropositionB18ConvexMatrix.lean`, conditional on K2/K3); the convex case remains; see CORRESPONDENCE.md) |
-| Lemma B.19 |  | not started |
+| Lemma B.19 |  | proved as `lemma_B_19` (`LemmaB19Statement`, approved qa-363), module `AppB/LemmaB19Proof.lean`, by the printed route: translation and scaling to `(0,1)^d` (`AppB/LemmaB19Transport.lean`), the even reflection of `f` to `(-1,1)^d` (`AppB/LemmaB19Orthants.lean`), the periodic solution and its H² bound by Fourier coefficients and Parseval (`AppB/LemmaB19Periodic.lean`), the boundary condition by symmetry in the weak form (`AppB/LemmaB19FaceIBP.lean`, `AppB/LemmaB19Coefficients.lean`, `AppB/LemmaB19Neumann.lean`; form (forced), DEVIATIONS.md row F-B.19-P5), and the uniqueness up to constants (`neumann_grad_ae_eq`, `AppB/LemmaB19.lean`); C(d) = 2^{d/2}; see CORRESPONDENCE.md |
 
 ## Appendix C: The Meyers L^{2+δ} Estimate
 
