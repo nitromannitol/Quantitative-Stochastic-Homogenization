@@ -6218,8 +6218,8 @@ side is $O(L^{-2})$.
   (`m(t′, y) · ∂ₜ∇P̄(t′, z − y) = ∇·ā∇²P̄(t′, z − y)m(t′, y)`, the identity of erratum E-9.92-m), and
   `deriv_twoScaleFirstMoment_sub_heatT`: `∂ₜK − ∂ₜP̄ = −∂ₜm · ∇P̄ − ∇·ā∇²P̄ m + ∑_k (φ_{e_k}(z) − h_k)∂ₜ∂_kQ −
   ∑_k h′_k ∂_kQ`, `h_k = (φ_{e_k} ∗ Φ(t′, ·))(y)` (the book's `∂ₜ(∑_k (φ_{e_k} − h_k)∂_{z_k}Q)` written out). The
-  second term is the one missing from the printed (9.92) (erratum E-9.92-m, RULING c95h; its marks go on the (9.97)
-  lemma, not yet written). Minor slip (RULING c95h, CORRESPONDENCE only): the printed `φ_{e_k}(x)` in (9.92) reads
+  second term is the one missing from the printed (9.92) (erratum E-9.92-m, RULING c95h; its marks are on the (9.97)
+  lemma, `display_9_97`). Minor slip (RULING c95h, CORRESPONDENCE only): the printed `φ_{e_k}(x)` in (9.92) reads
   `φ_{e_k}(z)`.
 - `Ch09/Sec02/Lemma919Display90Q.lean` (c95l, (9.90) second display, AKM.txt 23800-23803): `display_9_90_Q` (Lemma
   9.14 a hypothesis): `t|∂ₜQ| + t|∇_z²Q| ≤ CΦ(t/β, z − y)` is (9.70) at the exponent `β`; `t^{1/2}|∂_{z_k}Q| ≤ CΦ`
@@ -6227,7 +6227,31 @@ side is $O(L^{-2})$.
   is not in (9.70), although the book cites (9.70) for it; proved as (9.70) is, from (9.63) and the product rule
   (`kernelCoeffBTime_eq`, `abs_kernelCoeffBTime_le`), with `∂ₜ∂_kP̄`, `∂ₜ∂_k∂_jP̄` from (8.46) and Schwarz and the new
   bound `|∇⁴P̄(t, w)| ≤ Ct^{−2}Φ(t/β, w)` (`pw_fourth`, `display_9_90_fourth`, direct computation).
-- Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
+- `Ch09/Sec02/Lemma919Display94.lean` (c95m, (9.94)-(9.96), AKM.txt 23858-23906): `display_9_94`: (9.94) for every
+  `d ≥ 2`, `Λ ≥ 1`, at exponents `s ∈ [1, 2)`: `|φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)| ≤ O_s(M dimLog(1 + t′)(1 +
+  |z − y|/√t′))`, by Theorem 4.1 and Remark 3.19 through the corrector bounds of Lemma 9.15 (`corrector_bound_three_le`,
+  `corrector_bound_two` with (4.147) a hypothesis, `corrector_zero_one`). Filled gap (as in Lemma 9.15): the change of
+  centre gives `1 + |z − y|/√t′`, absorbed by `Φ(t′/β, ·) ≤ cΦ(t′/α, ·)`, `α < β` (`one_add_mul_phiShort_le`); for
+  `d = 2` the factor `log^{1/2}(1 + t′)(1 + |z − y|/√t′)` replaces the printed `log^{1/2}(1 + t′ + |z − y|)`.
+  `abs_heatAverageTimeDeriv_le`: `|∂ₜ(φ ∗ Φ(t′, ·))(y)| ≤ 2^d(24 + d)(t′)^{−1}∫|φ − (φ ∗ Φ(t′, ·))(y)|Φ(2t′, · − y)`
+  (`∫∂ₜΦ = 0`), the step "by (9.94)" of (9.96). Filled gap: Lemma A.4 integrates (9.94) in `z`
+  (`aeOsBound_integral_abs_sub_mul`, `integral_9_95` against `Φ(t′/β, z − y)` and the Nash–Aronson majorant
+  `greenGauss`, `integral_9_96` against `Φ(2t′, · − y)`); the book uses it without naming it here (it names it at (9.98)).
+  The potentials are assumed almost surely continuous (as in Lemma 9.15); the transfer to the potentials of
+  `lemma_9_19_statement` belongs to the assembly of Step 1.
+- `Ch09/Sec02/Lemma919Display97.lean` (c95m, (9.97), AKM.txt 23907-23939): `display_9_97`: for `1 ≤ t′ < T = t + s`,
+  almost surely (given the differentiability of `m(·, y)`, Lemma 9.14) `|∫(∂ₜK − ∂ₜP̄)(t′, z, y)P(T − t′, x, z) dz| ≤ X`,
+  `X ≤ O_σ(C dimLog(1 + t′)(t′)^{−3/2}T^{−d/2}exp(−α|x − y|²/(4T)))`, from the expansion
+  `deriv_twoScaleFirstMoment_sub_heatT`: (9.93) (`display_9_93`), the term of erratum E-9.92-m by (9.91)
+  (`display_9_91`), (9.95) (`display_9_90_Q`, `integral_9_95`) and (9.96) (`display_9_90_Q`,
+  `abs_heatAverageTimeDeriv_le`, `integral_9_96`), with the Nash–Aronson bound (`abs_green_le_greenGauss`) and the
+  semigroup property (`integral_phiShort_mul_gauss_le`). If the integrand is not integrable its integral is `0`.
+  Status: route deviation, erratum E-9.92-m (approved, RULING c95h; DEVIATIONS.md): the printed (9.92) misses
+  `−m(t′, y) · ∂ₜ∇P̄(t′, z − y)`; it is added, and its convolution with `P(T − t′, x, ·)` is bounded by (9.91).
+  Note (RULING c95h, Q2): d > 2 proved at O_σ (σ < 2); the printed O_{2+δ} is not supported by (9.91)/(9.93), which
+  are O_σ; (9.82) needs only O_σ.
+- Still to come: Step 1 ((9.98)-(9.101), the split, Lemma A.4 in time, the transfer to the potentials of
+  `lemma_9_19_statement`), Step 2 and the assembly.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
 
