@@ -22,8 +22,11 @@ Hence, for every law satisfying the assumptions and all homogenization data, `He
 holds with the explicit kernel `k(r, u, x) = (8Λ + 1) v⁻¹ (4πv)^{-d/2} e^{-|x|²/(16Λv)}`,
 `v = max(u, 1)`, of mass `(8Λ + 1)(4Λ)^{d/2}/u` for `u ≥ 1` (`heatPathwiseBound_of_lawHypotheses`),
 the sharp kernel `u⁻¹(1 + ½ x·E⁻¹x)G_E(x)` has mass `(d + 1)/u` (`exists_heatPathwiseKernel`,
-`heatIdentityBound_succ_of_rate`), and (5.58) follows from Proposition 3.21, the measurability of `J₁`
-and Propositions 4.11 and 4.12 (`estimate558_of_law`).
+`heatIdentityBound_succ_of_rate`).
+
+The per-law forms of (5.58) that this module proved were retired with the old route of
+Lemma 4.13 (DEVIATIONS RW-4.13). (5.58) and Theorem 4.6 (ii) are `J1Heat_sub_homogenizedJ1`
+and `uniformExpectationJ1_holds`, with constants chosen before the law.
 -/
 
 open MeasureTheory Filter Set
@@ -443,31 +446,6 @@ theorem heatIdentityBound_succ_of_rate (hd : 2 ≤ d) (hΛ : 1 < Λ)
   have : IsProbabilityMeasure P := hP.1
   obtain ⟨k, hkm, hk0, hki, hpath⟩ := exists_heatPathwiseKernel d hd Λ hΛ P hP S
   exact heatIdentityBound_of_pathwise_of_rate S (by linarith) hkm hk0 hki hpath hτ hμ hrate
-
-/-- **(5.58) and Theorem 4.6 (ii)** for a law satisfying (0.10)–(0.11), from Proposition 3.21 at
-every exponent in `(0, d)`, the measurability of `J₁` and the conclusions of Propositions 4.11 and
-4.12; the heat identity (H) is `heatPathwiseBound_of_lawHypotheses` and (4.12) is the first-order
-Liouville theorem. -/
-theorem estimate558_of_law {P : Measure (CoefficientField d Λ)}
-    (hP : LawHypotheses P) (hd : 2 ≤ d) (S : HomogenizationData P) (hΛ : 1 < Λ)
-    (hrate : ∀ τ : ℝ, 0 < τ → τ < d → ∃ C μ : ℝ, 0 < C ∧ 0 < μ ∧
-      GaussianCorrectorRate P S τ C μ)
-    (hmeasJ : ∀ (r : ℝ) (p q : Vec d),
-      Measurable fun w : CoefficientField d Λ × Vec d => J1Heat w.1 w.2 r p q)
-    (h411 : LocalizationEstimates P localSigma J1Heat)
-    (h412 : FluctuationEstimates P localSigma J1Heat) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
-    ExpectationJ1Estimate P S.homogenized d ∧
-      ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
-        euclideanNorm p < 1 → euclideanNorm q < 1 →
-        OsBound P (fun a => |J1Heat a z r p q - homogenizedJ1 S.homogenized p q|) s
-          (C * r ^ (-((d : ℝ) / 2))) := by
-  have hΛ0 : 0 < Λ := by linarith
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
-  exact estimate558_of_pathwise_and_law hP hd S hΛ0 hspan hrate hmeasJ
-    (measurable_heatPathwiseKernel_uncurry (d := d) (Λ := Λ))
-    (heatPathwiseKernel_pos hΛ0) (fun r u hu => heatPathwiseKernel_mass hΛ0 r hu)
-    (heatPathwiseBound_of_lawHypotheses hd hΛ hP S) h411 h412 hs0 hs2
-
 end Estimate558
 
 end QSH
