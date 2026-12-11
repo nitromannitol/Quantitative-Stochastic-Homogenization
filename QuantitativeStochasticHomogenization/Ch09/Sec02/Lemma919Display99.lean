@@ -680,6 +680,166 @@ theorem h99_unit {P : Measure (CoefficientField d 1)} (hP : LawHypotheses P) {σ
   rw [greenTailLpNorm_two_eq hρ _ measurable_const]
   simp
 
+/-! ## The case `d = 2`: oscillations on balls -/
+
+/-- Centring at a constant matrix: `(U_{ij} − M_{ij})_{B} = (U_{ij})_B − M_{ij}` for `U_{ij}`
+integrable on `B`, `0 < |B| < ∞`. -/
+theorem setAverage_sub_const' {B : Set (Vec d)} (hB0 : volume B ≠ 0) (hBt : volume B ≠ ⊤)
+    {f : Vec d → ℝ} (hf : IntegrableOn f B) (m : ℝ) :
+    (⨍ w in B, f w) - m = ⨍ w in B, (f w - m) := by
+  have : IsFiniteMeasure (volume.restrict B) := ⟨by
+    rw [Measure.restrict_apply_univ]; exact lt_top_iff_ne_top.2 hBt⟩
+  rw [setAverage_eq, setAverage_eq, integral_sub hf (integrable_const m), setIntegral_const,
+    smul_sub, smul_eq_mul, smul_eq_mul, smul_eq_mul, measureReal_def, ← mul_assoc,
+    inv_mul_cancel₀ (ENNReal.toReal_pos hB0 hBt).ne', one_mul]
+
+/-- **The normalized `L²` norm of `f` on one ball `B_{rρ}(c)` by oscillations on a larger ball**:
+for constant matrices `M_k`, a point `z` with `|c − z| ⩽ 1` and `R ⩾ rρ + 1`, `r ⩾ 1`,
+`‖f‖²_{L̲²(B_{rρ}(c))} ⩽ 4d³(R/ρ)^d Σ_k ‖U_k − M_k‖²_{L̲²(B_R(z))}`, where
+`f = Σ_{k,i,j} |U_{k,ij} − (U_{k,ij})_{B_ρ(c)}|`. -/
+theorem normSq_flux_le_ball {ρ r R : ℝ} (hρ : 0 < ρ) (hr : 1 ≤ r) {c z : Vec d}
+    (hcz : euclideanNorm (c - z) ≤ 1) (hR : r * ρ + 1 ≤ R)
+    (U : Fin d → Vec d → Mat d) (hU : ∀ k, Measurable (U k))
+    (hUi : ∀ k i j, IntegrableOn (fun w => U k w i j) (ball c ρ)) (M : Fin d → Mat d) :
+    (volume (ball c (r * ρ)))⁻¹ * ∫⁻ x in ball c (r * ρ), ENNReal.ofReal
+        ((∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |U k x i j - ⨍ w in ball c ρ, U k w i j|) ^ 2) ≤
+      ENNReal.ofReal (4 * (d : ℝ) ^ 3 * (R / ρ) ^ d) * ∑ k : Fin d,
+        ((volume (ball z R))⁻¹ * ∫⁻ x in ball z R, ENNReal.ofReal (frobeniusSq (U k x - M k))) := by
+  have hrρ : 0 < r * ρ := mul_pos (by linarith) hρ
+  have hR0 : 0 < R := by linarith
+  have hBρ0 := volume_ball_ne_zero' c hρ
+  have hBρt := volume_ball_ne_top' c ρ
+  have hB0 := volume_ball_ne_zero' c hrρ
+  have hBt := volume_ball_ne_top' c (r * ρ)
+  have hBR0 := volume_ball_ne_zero' z hR0
+  have hBRt := volume_ball_ne_top' z R
+  have hsub1 : ball c ρ ⊆ ball c (r * ρ) := fun x hx =>
+    lt_of_lt_of_le hx (le_mul_of_one_le_left hρ.le hr)
+  have hsubR : ball c (r * ρ) ⊆ ball z R := by
+    intro x hx
+    have hx' : euclideanNorm (x - c) < r * ρ := hx
+    show euclideanNorm (x - z) < R
+    have htri := euclideanNorm_add_le (x - c) (c - z)
+    rw [show x - c + (c - z) = x - z by abel] at htri
+    linarith
+  set D : Fin d → Vec d → Mat d := fun k x => U k x - M k with hD
+  have hDm : ∀ k i j, Measurable fun x => D k x i j := fun k i j =>
+    ((continuous_entry_mat i j).measurable.comp (hU k)).sub measurable_const
+  have hgm : ∀ k, Measurable fun x => frobeniusSq (D k x) := fun k =>
+    measurable_frobeniusSq_comp ((hU k).sub measurable_const)
+  set J : Fin d → ℝ≥0∞ := fun k => ∫⁻ x in ball z R, ENNReal.ofReal (frobeniusSq (D k x)) with hJ
+  set a : Fin d → ℝ := fun k => ∑ i : Fin d, ∑ j : Fin d,
+    (⨍ w in ball c ρ, D k w i j) * (⨍ w in ball c ρ, D k w i j) with ha
+  have ha0 : ∀ k, 0 ≤ a k := fun k =>
+    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => mul_self_nonneg _
+  -- the averages
+  have hav : ∀ k, ENNReal.ofReal (a k) ≤ (volume (ball c ρ))⁻¹ * J k := by
+    intro k
+    rw [ha, ofReal_sum_sum_mul_self (fun i j => ⨍ w in ball c ρ, D k w i j)]
+    have e2 : ∫⁻ x in ball c ρ, ENNReal.ofReal (frobeniusSq (D k x)) =
+        ∑ i : Fin d, ∑ j : Fin d, ∫⁻ x in ball c ρ, ENNReal.ofReal (D k x i j ^ 2) := by
+      have : ∀ x, ENNReal.ofReal (frobeniusSq (D k x)) =
+          ∑ i : Fin d, ∑ j : Fin d, ENNReal.ofReal (D k x i j ^ 2) := fun x =>
+        ofReal_sum_sum_mul_self (fun i j => D k x i j)
+      simp only [this]
+      rw [lintegral_finsetSum _ fun i _ => Finset.measurable_sum _ fun j _ =>
+        ((hDm k i j).pow_const 2).ennreal_ofReal]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      exact lintegral_finsetSum _ fun j _ => ((hDm k i j).pow_const 2).ennreal_ofReal
+    calc ∑ i : Fin d, ∑ j : Fin d, ENNReal.ofReal ((⨍ w in ball c ρ, D k w i j) ^ 2)
+        ≤ ∑ i : Fin d, ∑ j : Fin d,
+            (volume (ball c ρ))⁻¹ * ∫⁻ x in ball c ρ, ENNReal.ofReal (D k x i j ^ 2) :=
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+            ofReal_sq_setAverage_le hBρ0 hBρt (hDm k i j)
+      _ = (volume (ball c ρ))⁻¹ * ∫⁻ x in ball c ρ, ENNReal.ofReal (frobeniusSq (D k x)) := by
+          rw [e2, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
+      _ ≤ (volume (ball c ρ))⁻¹ * J k :=
+          mul_le_mul' le_rfl (lintegral_mono_set (hsub1.trans hsubR))
+  -- pointwise
+  have hpt : ∀ x, ENNReal.ofReal
+      ((∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |U k x i j - ⨍ w in ball c ρ, U k w i j|) ^ 2) ≤
+      ENNReal.ofReal (2 * (d : ℝ) ^ 3) *
+        ∑ k : Fin d, (ENNReal.ofReal (frobeniusSq (D k x)) + ENNReal.ofReal (a k)) := by
+    intro x
+    have e : (∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |U k x i j - ⨍ w in ball c ρ, U k w i j|) =
+        ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
+          |D k x i j - ⨍ w in ball c ρ, D k w i j| := by
+      refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ =>
+        Finset.sum_congr rfl fun j _ => ?_
+      have h := setAverage_sub_const' hBρ0 hBρt (hUi k i j) (M k i j)
+      simp only [hD, Matrix.sub_apply]
+      rw [← h]
+      congr 1
+      ring
+    have h := sq_sum_abs_sub_le (fun k i j => D k x i j) (fun k i j => ⨍ w in ball c ρ, D k w i j)
+    rw [e]
+    calc _ ≤ ENNReal.ofReal (2 * (d : ℝ) ^ 3 * ∑ k : Fin d, (frobeniusSq (D k x) + a k)) :=
+          ENNReal.ofReal_le_ofReal h
+      _ = _ := by
+          rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_sum_of_nonneg fun k _ =>
+            add_nonneg (frobeniusSq_nonneg _) (ha0 k)]
+          congr 1
+          exact Finset.sum_congr rfl fun k _ =>
+            ENNReal.ofReal_add (frobeniusSq_nonneg _) (ha0 k)
+  have hint : ∫⁻ x in ball c (r * ρ), ENNReal.ofReal
+      ((∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |U k x i j - ⨍ w in ball c ρ, U k w i j|) ^ 2) ≤
+      ENNReal.ofReal (2 * (d : ℝ) ^ 3) *
+        ∑ k : Fin d, (J k + ENNReal.ofReal (a k) * volume (ball c (r * ρ))) := by
+    calc _ ≤ ∫⁻ x in ball c (r * ρ), ENNReal.ofReal (2 * (d : ℝ) ^ 3) *
+              ∑ k : Fin d, (ENNReal.ofReal (frobeniusSq (D k x)) + ENNReal.ofReal (a k)) :=
+          setLIntegral_mono' (measurableSet_ball c (r * ρ)) fun x _ => hpt x
+      _ = ENNReal.ofReal (2 * (d : ℝ) ^ 3) * ∑ k : Fin d,
+            ((∫⁻ x in ball c (r * ρ), ENNReal.ofReal (frobeniusSq (D k x))) +
+              ENNReal.ofReal (a k) * volume (ball c (r * ρ))) := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+            lintegral_finsetSum _ fun k _ => (hgm k).ennreal_ofReal.add_const _]
+          congr 1
+          refine Finset.sum_congr rfl fun k _ => ?_
+          rw [lintegral_add_right _ measurable_const, setLIntegral_const]
+      _ ≤ _ := mul_le_mul' le_rfl (Finset.sum_le_sum fun k _ =>
+          add_le_add (lintegral_mono_set hsubR) le_rfl)
+  have hinv : (volume (ball c (r * ρ)))⁻¹ ≤ (volume (ball c ρ))⁻¹ :=
+    ENNReal.inv_le_inv.2 (measure_mono hsub1)
+  -- `|B_ρ|⁻¹ = (R/ρ)^d |B_R|⁻¹`
+  have hvol : (volume (ball c ρ))⁻¹ = ENNReal.ofReal ((R / ρ) ^ d) * (volume (ball z R))⁻¹ := by
+    have hωt := volume_ball_ne_top' (0 : Vec d) 1
+    have hω0 : 0 < (volume (ball (0 : Vec d) 1)).toReal :=
+      ENNReal.toReal_pos (volume_ball_ne_zero' (0 : Vec d) one_pos) hωt
+    rw [volume_ball_eq_ofReal_pow_mul c hρ, volume_ball_eq_ofReal_pow_mul z hR0,
+      ← ENNReal.ofReal_toReal hωt, ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_inv_of_pos (by positivity),
+      ← ENNReal.ofReal_inv_of_pos (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+    congr 1
+    rw [div_pow]
+    field_simp
+  calc (volume (ball c (r * ρ)))⁻¹ * ∫⁻ x in ball c (r * ρ), ENNReal.ofReal
+        ((∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |U k x i j - ⨍ w in ball c ρ, U k w i j|) ^ 2)
+      ≤ (volume (ball c (r * ρ)))⁻¹ * (ENNReal.ofReal (2 * (d : ℝ) ^ 3) *
+          ∑ k : Fin d, (J k + ENNReal.ofReal (a k) * volume (ball c (r * ρ)))) :=
+        mul_le_mul' le_rfl hint
+    _ = ENNReal.ofReal (2 * (d : ℝ) ^ 3) * ∑ k : Fin d,
+          ((volume (ball c (r * ρ)))⁻¹ * J k + ENNReal.ofReal (a k)) := by
+        rw [mul_left_comm, Finset.mul_sum]
+        congr 1
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [mul_add, mul_comm (ENNReal.ofReal (a k)), ← mul_assoc,
+          ENNReal.inv_mul_cancel hB0 hBt, one_mul]
+    _ ≤ ENNReal.ofReal (2 * (d : ℝ) ^ 3) * ∑ k : Fin d,
+          (2 * ((volume (ball c ρ))⁻¹ * J k)) := by
+        refine mul_le_mul' le_rfl (Finset.sum_le_sum fun k _ => ?_)
+        rw [two_mul]
+        exact add_le_add (mul_le_mul' hinv le_rfl) (hav k)
+    _ = ENNReal.ofReal (4 * (d : ℝ) ^ 3 * (R / ρ) ^ d) * ∑ k : Fin d,
+          ((volume (ball z R))⁻¹ * J k) := by
+        rw [hvol, Finset.mul_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 4 * (d : ℝ) ^ 3),
+          ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 4),
+          ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat,
+          ENNReal.ofReal_ofNat]
+        ring
+
 end Lemma919
 
 end QSH
