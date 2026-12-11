@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 160 of them are proved or defined and 56 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 161 of them are proved or defined and 55 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 16 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
-| 8 | Estimates for Parabolic Problems | 19 | 12 | 7 |
+| 8 | Estimates for Parabolic Problems | 19 | 13 | 6 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **160** | **56** |
+| | **Total** | **226** | **161** | **55** |
 
 ## Front matter
 
@@ -378,7 +378,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 8.15 | Parabolic Green function decay bounds | in progress (statements approved, `Ch08/Sec05/Statements.lean`: the deterministic (8.51)-(8.53) `theorem_8_15_statement` above a scale `X` at which (8.24) holds, with the Nash–Aronson bound as a hypothesis; the printed random (8.54) `theorem_8_15_random_statement`; proved so far: Lemmas 8.1 and 8.2 at a general centre, `lemma_8_1_at`, `lemma_8_2_at` (module `Ch08/Sec05/CentredCaccioppoli.lean`), and (8.51)-(8.52), `theorem_8_15_first_second` (modules `Ch08/Sec05/Theorem815Slice.lean`, `Ch08/Sec05/GreenSliceLargeRadius.lean`, `Ch08/Sec05/ExactTimeSlice.lean`; large radii by erratum 8.5-c (ii)); (8.53) remains; see CORRESPONDENCE.md and DEVIATIONS.md) |
 | Theorem 8.16 | Elliptic Green function decay bounds | in progress (statement approved, `Ch08/Sec05/Statements.lean` (`theorem_8_16_statement`), with `G = ellipticGreenOf P` of (8.49)/(8.50) and (8.56) as (8.55) with `x` and `y` exchanged, erratum 8.5-a; see [CORRESPONDENCE.md](CORRESPONDENCE.md); proved so far: (8.58) upper bound for `d > 2`, (8.50) for `d = 2`, (8.59), module `Ch08/Sec05/GreenOscillation.lean`; for `G = ellipticGreenOf P`: `theorem_8_16_ellipticGreenOf` (`d ≥ 3`) and `theorem_8_16_ellipticGreenOf_two` (`d = 2`), module `Ch08/Sec05/Theorem816Green.lean`, conditional on named hypotheses; open input of 8.16 at `d = 2`: `NashHolderOscillationPar` (the oscillation of `P` on backward cylinders, team C's b24 with (E.3), not merged)) |
-| Lemma 8.19 |  | in progress (statement approved, `Ch08/Sec05/Statements.lean` (`lemma_8_19_statement`), deterministic form; the layer-cake step (8.61)-(8.62) is `heatKernel_layerCake_statement`, proved as printed (`heatKernel_layerCake`, module `Ch08/Sec05/HeatKernelLayerCake.lean`); proved so far: Steps 2-3 ((8.63), (8.64)-(8.65), the `B_{r√s}(y)` branch `lemma819_near`, with erratum 8.5-e; modules `Ch08/Sec05/Lemma819Tools.lean`, `Ch08/Sec05/Lemma819Near.lean`) and the `P` term of the `B_{r√t}(x)` branch of Step 4 (`lemma819_far_green`, module `Ch08/Sec05/Lemma819Far.lean`); open: the `∇_y P` term (8.67) (erratum 8.19-g for `t > 4s`) and the assembly `lemma_8_19`) |
+| Lemma 8.19 |  | proved (`lemma_8_19`, module `Ch08/Sec05/Lemma819.lean`, by the printed proof: the `B_{r√s}(y)` branch (`lemma819_near_all`) and the `B_{r√t}(x)` branch (`lemma819_far_all`: `lemma819_far_green` for `P`, the `∇_y P` term (8.67) as printed for `t ≤ 4s`, `Ch08/Sec05/Lemma819FarGrad.lean`, and by erratum 8.19-g for `t > 4s`, `Ch08/Sec05/Lemma819FarAnnuli.lean`, `Ch08/Sec05/Lemma819FarLarge.lean`), combined by the minimum in `Γ_p`; route audits ra119, ra129 PASS; before: in progress (statement approved, `Ch08/Sec05/Statements.lean` (`lemma_8_19_statement`), deterministic form; the layer-cake step (8.61)-(8.62) is `heatKernel_layerCake_statement`, proved as printed (`heatKernel_layerCake`, module `Ch08/Sec05/HeatKernelLayerCake.lean`); Steps 2-3 ((8.63), (8.64)-(8.65), `lemma819_near`, with erratum 8.5-e; modules `Ch08/Sec05/Lemma819Tools.lean`, `Ch08/Sec05/Lemma819Near.lean`); see CORRESPONDENCE.md and DEVIATIONS.md) |
 
 ### 8.6 Homogenization of the Green Functions, module `Ch08/Sec06HomogenizationOfGreenFunctions.lean`
 
