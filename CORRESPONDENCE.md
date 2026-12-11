@@ -3364,6 +3364,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `osc_{Q_ρ(s, y)} P(·, x, ·) ⩽ C (ρ/√s)^γ s^{-d/2} exp(−α|x − y|²/(4s))` for `ρ ∈ (0, √s/2]`, `γ(d, Λ)` before `α`,
   `C(α, d, Λ)` before `a` (the interior part of Proposition E.3 for `P(·, x, ·)` with (E.7)); used by row 9.16-t2
   (Lemma 9.3, Step 1, `s ∈ (t/2, t)`).
+- `E8.greenHolderGain_of` (`AppE/GreenHolderGainOf.lean`, `AppE/GreenHolderGainApprox.lean`): b24 from
+  `propositionE3_balls_statement` and `cauchyDirichletBall_existence_statement`; `E8.greenHolderGain_of_E3` from
+  the first alone (the second is `CauchyDirichlet.cauchyDirichletBall_existence`). Status: filled gap (the inequality
+  is not printed), with the book's tool (AKM.txt 30671-30676, "by Lemma E.4 and Proposition E.3 ... uniformly bounded",
+  on interior cylinders where `ψ = 0`): Proposition E.3 on balls for the approximants `u_δ` of Lemma E.8 at the pole `0`
+  with the datum cut off in time (`uDelta_osc_le`), passed to the locally uniform limit `u` (`limit_osc_le`,
+  `limit_gain`); `P(t, 0, x) = u(x, t)` by the duality (E.3) of two columns (AKM.txt 30757-30790,
+  `IsGreenColumn.symm`); the supremum of `|u|` on `Q_{√s/2}(s, y)` by (E.30) at `α' = (α + Λ⁻¹)/2` and the shift of
+  the Gaussian centre (`gauss_shift`); the pole `x` by translation of the field. No printed step changed; input open:
+  `propositionE3_balls_statement`.
 - `isHalfSpaceParabolicSolution_of_classical` (`AppE/ClassicalParabolicSolution.lean`, library adapter with no printed
   proof): for a coefficient field equal to a constant `A` and `W` `C²` on `ℝ^d × (0, ∞)` with `∂ₜW = ∇·(A∇W)` pointwise,
   `IsHalfSpaceParabolicSolution a W (∇W)`; `parH1OfContDiffOnSet` (H¹_par on `B_R × I` for any measurable `I`), the weak
