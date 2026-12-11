@@ -5741,6 +5741,14 @@ side is $O(L^{-2})$.
   `Σ_j ½(W(F_j ⊗ c(e_j + e, āe_j)) − W(F_j ⊗ c(e_j − e, āe_j))) = W(L_e F)` almost surely
   (`whiteNoise_correctorNoiseMap_ae`), from `L_e F = Σ_j ½(F_j ⊗ c⁺_j − F_j ⊗ c⁻_j)` in `L²`
   (`correctorNoiseMap_compLp_eq_sum`) and the linearity of the white noise.
+- **Step 3, Theorem 5.26 and Remark 5.4** (`lemma_5_35`, `Ch05/Sec05/Lemma535.lean`; statement token-identical to the approved
+  draft): `theorem_5_26` for the given observations jointly with `(F_{j,l}, e_l ± e_j, āe_l)` (`ObsIndex535`), the continuous
+  linear map `obsMap535` (continuous mapping theorem), and Slutsky's lemma (`tendstoInDistribution_of_tendstoInMeasure_sub`)
+  for the difference `(0, 0, m_r)`, which tends to `0` (steps 1-2); the limit by step 4. `η'` is that of `theorem_5_26`. The
+  measurability of the left side of (5.128) at every `r` is `aemeasurable_coarsenedFluctuation` (the version of `b_ρ`).
+- **Theorem 5.32 for `F ∈ C_c^∞`, now unconditional**: `lemma535Statement_holds` (the hypothesis `Lemma535Statement` of
+  `theorem_5_32_testFunctions_of_lemma_5_35`, by `lemma_5_35`), and `theorem_5_32_testFunctions` (`Ch05/Sec05/Lemma535.lean`,
+  statement token-identical to the approved draft).
 
 ## Proposition 5.21, Step 1, (5.54) (`Ch05/Sec02/Proposition521Increment.lean`)
 
