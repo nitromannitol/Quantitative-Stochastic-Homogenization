@@ -6485,7 +6485,13 @@ side is $O(L^{-2})$.
   `q ∈ L²(E_r)`); `Family353.increment_le/correction_small/correction_large/bound_353`: (B1), (B2), (B4) and
   `bound_353` (AKM 6068-6092) for such a family, step by step (a generalization of the ball proof rather than a copy:
   the balls enter it only through these facts); `family353_halfBall`: the half balls `B_r ∩ H_e` are a family with
-  `D = 2^{d/2}` (`H_e` a cone).
+  `D = 2^{d/2}` (`H_e` a cone). `implication_346_homogeneous_halfSpace`: `implication_346_homogeneous` (AKM 6051-6156)
+  on half balls, deterministic, step by step: from (3.52) on half balls (data `q`), `(iii')_{k−1}` with zero data
+  (corrections `φ ∈ A_{k−1}(H_e)` with zero trace), `(i)_{k−1}` (into `Ā_{k−1}(H_e)`) and the growth (3.27) of
+  `Ā_{k−1}(H_e)` (from (3.143), gap G3) as hypotheses, some `u ∈ A_k(H_e)` with the trace `q` and
+  `‖u − q‖_{L̲²(E_{2^j r₀})} ⩽ C (2^j r₀)^{−δ} ‖q‖_{L̲²(E_{2^j r₀})}`. Filled gap (G9: the print does not say which
+  trace the solution of (ii)_k has): the differences `u_{m+1} − u_m` have zero trace, so `(iii')_{k−1}` is used with
+  zero data, every `v_n` has the trace `q`, and the limit (`solution_limit_isSolutionHalfBall`) keeps it.
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for

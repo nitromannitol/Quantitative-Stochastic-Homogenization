@@ -429,6 +429,263 @@ theorem family353_halfBall {n k : ℕ} {e : Vec (n + 1)} (he : euclideanNorm e =
     rwa [show 2 * r / r = 2 by field_simp] at h
   nonneg := by positivity
   memLp := hqL2
+/-- The growth of the limit (the last step of `implication_346_homogeneous`, on half balls): from
+the estimate on the half balls `E_{2^j r₀}`, `r^{−(k+1)} ‖u‖_{L̲²(E_r)} → 0`. -/
+private theorem tendsto_of_estimate {n k : ℕ} {e : Vec (n + 1)} (he : euclideanNorm e = 1)
+    {q ul : Vec (n + 1) → ℝ} {r₀ δ K : ℝ}
+    (hE : Family353 (fun r => ball (0 : Vec (n + 1)) r ∩ halfSpace e) k q
+      ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) / 2)))
+    (hr₀ : 0 < r₀) (hδ0 : 0 < δ) (hK : 0 ≤ K)
+    (hul : ∀ R : ℝ, 0 < R → MemLp ul 2 (volume.restrict (ball 0 R ∩ halfSpace e)))
+    (hest : ∀ j : ℕ, scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e)
+      (fun x => ul x - q x) ≤
+        K * (2 ^ j * r₀) ^ (-δ) * scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e) q) :
+    Tendsto (fun r : ℝ => (r ^ (k + 1))⁻¹ * scalarRms volume (ball 0 r ∩ halfSpace e) ul)
+      atTop (𝓝 0) := by
+  set D : ℝ := (2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) / 2) with hD
+  have hD0 : 0 ≤ D := hE.nonneg
+  have hρ : ∀ j : ℕ, 0 < (2 : ℝ) ^ j * r₀ := fun j => by positivity
+  have hr₀ρ : ∀ m : ℕ, r₀ ≤ (2 : ℝ) ^ m * r₀ := fun m => by
+    have : (1 : ℝ) ≤ 2 ^ m := one_le_pow₀ (by norm_num)
+    nlinarith
+  have hq1 : ∀ t : ℝ, 0 < t → scalarRms volume (ball 0 t ∩ halfSpace e) q =
+      t ^ k * scalarRms volume (ball (0 : Vec (n + 1)) 1 ∩ halfSpace e) q := fun t ht => by
+    have h := hE.hom t ht 1
+    simpa only [mul_one] using h
+  obtain ⟨Cg, hCg⟩ : ∃ C : ℝ, C = (1 + D * K * r₀ ^ (-δ) * 2 ^ k) *
+      scalarRms volume (ball (0 : Vec (n + 1)) 1 ∩ halfSpace e) q := ⟨_, rfl⟩
+  have hq10 := scalarRms_nonneg (ball (0 : Vec (n + 1)) 1 ∩ halfSpace e) q
+  have hCg0 : 0 ≤ Cg := by
+    rw [hCg]; have := Real.rpow_nonneg hr₀.le (-δ); positivity
+  have hbound : ∀ r : ℝ, r₀ ≤ r →
+      scalarRms volume (ball 0 r ∩ halfSpace e) ul ≤ Cg * r ^ k := by
+    intro r hr
+    have hr0 : 0 < r := lt_of_lt_of_le hr₀ hr
+    classical
+    have hex : ∃ j : ℕ, r ≤ 2 ^ j * r₀ := by
+      obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt (r / r₀) (one_lt_two : (1 : ℝ) < 2)
+      exact ⟨j, by rw [div_lt_iff₀ hr₀] at hj; linarith⟩
+    obtain ⟨j, hjdef⟩ : ∃ j, j = Nat.find hex := ⟨_, rfl⟩
+    have hj1 : r ≤ 2 ^ j * r₀ := by rw [hjdef]; exact Nat.find_spec hex
+    have hj2 : 2 ^ j * r₀ ≤ 2 * r := by
+      rcases Nat.eq_zero_or_pos j with h0 | hpos
+      · rw [h0, pow_zero, one_mul]; linarith
+      · have h := Nat.find_min hex (show j - 1 < Nat.find hex by rw [← hjdef]; omega)
+        push Not at h
+        have e : (2 : ℝ) ^ j = 2 * 2 ^ (j - 1) := by
+          rw [← pow_succ', Nat.sub_add_cancel hpos]
+        rw [e]; nlinarith
+    have hulr := hul r hr0
+    have hqr : MemLp q 2 (volume.restrict (ball 0 r ∩ halfSpace e)) := hE.memLp r hr0
+    have hqj : MemLp q 2 (volume.restrict (ball 0 (2 ^ j * r₀) ∩ halfSpace e)) :=
+      hE.memLp _ (hρ j)
+    have hsplit : scalarRms volume (ball 0 r ∩ halfSpace e) ul ≤
+        scalarRms volume (ball 0 r ∩ halfSpace e) q +
+          scalarRms volume (ball 0 r ∩ halfSpace e) (fun x => ul x - q x) := by
+      have h := scalarRms_add_le (f := q) (g := fun x => ul x - q x) hqr (hulr.sub hqr)
+      simpa only [add_sub_cancel] using h
+    have h1 := scalarRms_halfBall_dir_le he hr0 hj1 ((hul _ (hρ j)).sub hqj).integrable_sq
+    have hratio : (2 ^ j * r₀ / r) ^ (((n + 1 : ℕ) : ℝ) / 2) ≤ D :=
+      Real.rpow_le_rpow (by positivity) (by rw [div_le_iff₀ hr0]; linarith) (by positivity)
+    have hpow : (2 ^ j * r₀ : ℝ) ^ (-δ) ≤ r₀ ^ (-δ) :=
+      Real.rpow_le_rpow_of_nonpos hr₀ (hr₀ρ j) (by linarith)
+    have hqj' : scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e) q ≤ 2 ^ k * r ^ k *
+        scalarRms volume (ball (0 : Vec (n + 1)) 1 ∩ halfSpace e) q := by
+      rw [hq1 _ (hρ j), ← mul_pow]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (hρ j).le hj2 k) hq10
+    calc scalarRms volume (ball 0 r ∩ halfSpace e) ul
+        ≤ r ^ k * scalarRms volume (ball (0 : Vec (n + 1)) 1 ∩ halfSpace e) q +
+            D * (K * r₀ ^ (-δ) * (2 ^ k * r ^ k *
+              scalarRms volume (ball (0 : Vec (n + 1)) 1 ∩ halfSpace e) q)) := by
+          rw [← hq1 r hr0]
+          refine hsplit.trans (add_le_add le_rfl ?_)
+          refine h1.trans (mul_le_mul hratio ((hest j).trans ?_) (scalarRms_nonneg _ _) hD0)
+          exact mul_le_mul (mul_le_mul_of_nonneg_left hpow hK) hqj' (scalarRms_nonneg _ _)
+            (mul_nonneg hK (Real.rpow_nonneg hr₀.le _))
+      _ = Cg * r ^ k := by rw [hCg]; ring
+  have hup : Tendsto (fun r : ℝ => Cg * r⁻¹) atTop (𝓝 0) := by
+    simpa using tendsto_inv_atTop_zero.const_mul Cg
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hup ?_ ?_
+  · filter_upwards [eventually_gt_atTop 0] with r hr
+    exact mul_nonneg (by positivity) (scalarRms_nonneg _ _)
+  · filter_upwards [eventually_ge_atTop r₀] with r hr
+    have hr0 : 0 < r := lt_of_lt_of_le hr₀ hr
+    calc (r ^ (k + 1))⁻¹ * scalarRms volume (ball 0 r ∩ halfSpace e) ul ≤
+          (r ^ (k + 1))⁻¹ * (Cg * r ^ k) :=
+          mul_le_mul_of_nonneg_left (hbound r hr) (by positivity)
+      _ = Cg * r⁻¹ := by field_simp; ring
+
+/-- **(3.46) on half balls for homogeneous `q`**, deterministic (the analogue of
+`implication_346_homogeneous`, plan row H10b; AKM 6051-6156 on `E_r = B_r ∩ H_e`). For
+`q ∈ Ā_k` homogeneous of degree `k ⩾ 1`, given above a scale `r₀`:
+* (3.52) on half balls: solutions `u ∈ A(E_r)` with `u = q` on `B_r ∩ ∂H_e` and
+  `‖u − q‖_{L̲²(E_r)} ⩽ C₅₂ r^{−δ} ‖q‖_{L̲²(E_r)}` (the form of
+  `HalfSpace352.equation_3_52_halfSpace`);
+* `(iii')_{k−1}` with zero data: for `w ∈ A(E_R)` with `w = 0` on `B_R ∩ ∂H_e`, some
+  `φ ∈ A_{k−1}(H_e)` with zero trace and `‖w − φ‖_{L̲²(E_r)} ⩽ C₃ (r/R)^{k−δ/2} ‖w‖_{L̲²(E_R)}`;
+* `(i)_{k−1}`: every `φ ∈ A_{k−1}(H_e)` is `C₁ R^{−δ}`-close to some `p ∈ Ā_{k−1}(H_e)`;
+* the growth (3.27) of `Ā_{k−1}(H_e)`, `‖p‖_{L̲²(E_{tρ})} ⩽ C₂₇ t^{k−1} ‖p‖_{L̲²(E_ρ)}` (for the
+  polynomials of `Ā_{k−1}` it is `scalarRms_poly_growth`; on `Ā_{k−1}(H_e)` it follows from (3.143),
+  plan gap G3, card H11);
+there is `u ∈ A_k(H_e)` with the trace `q` on `∂H_e` and
+`‖u − q‖_{L̲²(E_{2^j r₀})} ⩽ C (2^j r₀)^{−δ} ‖q‖_{L̲²(E_{2^j r₀})}` for every `j`.
+
+The steps of `implication_346_homogeneous`: Step 1 the sequences `u_m`, `w_m = u_{m+1} − u_m`,
+`φ_m`, `p_m` on the radii `2^m r₀` and (3.53) (`Family353.bound_353` for the half balls); Step 2
+the limit of `v_n = u_n − ∑_{m<n} φ_m` (`solution_limit_isSolutionHalfBall`), its estimate and its
+growth. Filled gap (G9: the print does not say which trace the solution of (ii)_k has, nor which
+data `(iii')_{k−1}` is used with): the `u_m` all have the trace `q`, so `w_m` has zero trace and
+`(iii')_{k−1}` is used with zero data; the corrections `φ_m` have zero trace, so every `v_n` has
+the trace `q`, the limit keeps it, and `u ∈ A_k(H_e)` with the same trace as `q`. -/
+theorem implication_346_homogeneous_halfSpace {n k : ℕ} (hk : 1 ≤ k) {δ C₅₂ C₃ C₂₇ : ℝ}
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hC₅₂ : 0 ≤ C₅₂) (hC₃ : 0 ≤ C₃) (hC₂₇ : 0 ≤ C₂₇) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {Λ : ℝ}, 1 ≤ Λ → ∀ (a : CoefficientField (n + 1) Λ) (A : Mat (n + 1))
+      (e : Vec (n + 1)), euclideanNorm e = 1 → ∀ q : Vec (n + 1) → ℝ,
+      q ∈ harmonicPolys A k → (∀ t : ℝ, 0 < t → ∀ x, q (t • x) = t ^ k * q x) →
+      ∀ r₀ C₁ : ℝ, 0 < r₀ → 0 ≤ C₁ → C₁ * r₀ ^ (-δ) ≤ 1 / 2 →
+      (∀ r : ℝ, r₀ ≤ r → ∃ u, IsSolutionHalfBall a e r q u ∧
+        scalarRms volume (ball 0 r ∩ halfSpace e) (fun x => u x - q x) ≤
+          C₅₂ * r ^ (-δ) * scalarRms volume (ball 0 r ∩ halfSpace e) q) →
+      (∀ R : ℝ, r₀ ≤ R → ∀ w, IsSolutionHalfBall a e R (fun _ => 0) w →
+        ∃ φ ∈ halfSpaceGrowthSpace a e (k - 1),
+          (∀ R' : ℝ, 0 < R' → IsSolutionHalfBall a e R' (fun _ => 0) φ) ∧
+          ∀ r : ℝ, r₀ ≤ r → r ≤ R →
+            scalarRms volume (ball 0 r ∩ halfSpace e) (fun x => w x - φ x) ≤
+              C₃ * (r / R) ^ ((k : ℝ) - δ / 2) * scalarRms volume (ball 0 R ∩ halfSpace e) w) →
+      (∀ φ ∈ halfSpaceGrowthSpace a e (k - 1), ∃ p ∈ halfSpaceHarmonicSpace A e (k - 1),
+        ∀ R : ℝ, r₀ ≤ R → scalarRms volume (ball 0 R ∩ halfSpace e) (fun x => φ x - p x) ≤
+          C₁ * R ^ (-δ) * scalarRms volume (ball 0 R ∩ halfSpace e) p) →
+      (∀ p ∈ halfSpaceHarmonicSpace A e (k - 1), ∀ t ρ : ℝ, 0 < ρ → 1 ≤ t →
+        scalarRms volume (ball 0 (t * ρ) ∩ halfSpace e) p ≤
+          C₂₇ * t ^ (k - 1) * scalarRms volume (ball 0 ρ ∩ halfSpace e) p) →
+      ∃ u ∈ halfSpaceGrowthSpace a e k, (∀ R : ℝ, 0 < R → IsSolutionHalfBall a e R q u) ∧
+        ∀ j : ℕ, scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e) (fun x => u x - q x) ≤
+          C * (2 ^ j * r₀) ^ (-δ) * scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e) q := by
+  obtain ⟨K₁, hK₁⟩ : ∃ K₁ : ℝ,
+      K₁ = C₅₂ * ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) / 2) * 2 ^ k + 1) := ⟨_, rfl⟩
+  have hK₁0 : 0 ≤ K₁ := by rw [hK₁]; positivity
+  obtain ⟨K₅₃, hK₅₃⟩ : ∃ K : ℝ, K = C₅₂ + C₃ * K₁ / (1 - (2 : ℝ) ^ (-(δ / 2))) +
+      4 * C₂₇ * (1 + C₃) * K₁ / (1 - (2 : ℝ) ^ (δ - 1)) := ⟨_, rfl⟩
+  have hx2' : (2 : ℝ) ^ (δ - 1) < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith)
+  have hε1 : (2 : ℝ) ^ (-(δ / 2)) < 1 :=
+    Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith)
+  have hK₅₃0 : 0 ≤ K₅₃ := by
+    rw [hK₅₃]
+    have h1 : 0 < 1 - (2 : ℝ) ^ (-(δ / 2)) := by linarith
+    have h2 : 0 < 1 - (2 : ℝ) ^ (δ - 1) := by linarith
+    positivity
+  refine ⟨K₅₃, hK₅₃0, ?_⟩
+  intro Λ hΛ a A e he q hqA hq r₀ C₁ hr₀ hC₁ hsmall H52 Hiii Hi Hgrow
+  have hρ : ∀ m : ℕ, 0 < (2 : ℝ) ^ m * r₀ := fun m => by positivity
+  have hr₀ρ : ∀ m : ℕ, r₀ ≤ (2 : ℝ) ^ m * r₀ := fun m => by
+    have : (1 : ℝ) ≤ 2 ^ m := one_le_pow₀ (by norm_num)
+    nlinarith
+  have hρmono : ∀ m N : ℕ, m ≤ N → (2 : ℝ) ^ m * r₀ ≤ 2 ^ N * r₀ := fun m N h => by
+    have : (2 : ℝ) ^ m ≤ 2 ^ N := pow_le_pow_right₀ (by norm_num) h
+    nlinarith
+  obtain ⟨⟨P, hP, hPe⟩, -⟩ := hqA
+  have hqP : q = fun x => eval x P := funext hPe
+  have hqd : Differentiable ℝ q := by
+    rw [hqP]; exact (contDiff_eval_mvPolynomial P (n := 1)).differentiable one_ne_zero
+  have hqL2 : ∀ R : ℝ, MemLp q 2 (volume.restrict (ball 0 R ∩ halfSpace e)) ∧
+      MemLp (gradient q) 2 (volume.restrict (ball 0 R ∩ halfSpace e)) := fun R => by
+    rw [hqP]; exact memLp_eval_halfBall P e R
+  have hE := family353_halfBall he hq (fun r _ => (hqL2 r).1)
+  -- Step 1: the sequences
+  choose u hu using fun m : ℕ => H52 _ (hr₀ρ m)
+  have huL2 : ∀ m, MemLp (u m) 2 (volume.restrict (ball 0 (2 ^ m * r₀) ∩ halfSpace e)) :=
+    fun m => by obtain ⟨G, hG⟩ := (hu m).1; exact hG.1.1
+  have hw : ∀ m, IsSolutionHalfBall a e (2 ^ m * r₀) (fun _ => 0)
+      (fun x => u (m + 1) x - u m x) := fun m => by
+    have h := ((hu (m + 1)).1.mono (hρmono m (m + 1) (Nat.le_succ m))).sub hqd hqd (hu m).1
+    simpa only [sub_self] using h
+  choose φ hφA hφ0 hφ using fun m : ℕ => Hiii _ (hr₀ρ m) _ (hw m)
+  choose p hpA hp using fun m : ℕ => Hi (φ m) (hφA m)
+  have hφL2 : ∀ m (r : ℝ), 0 < r →
+      MemLp (φ m) 2 (volume.restrict (ball 0 r ∩ halfSpace e)) :=
+    fun m r hr => by obtain ⟨G, hG⟩ := hφ0 m r hr; exact hG.1.1
+  have hpL2 : ∀ m (r : ℝ), 0 < r →
+      MemLp (p m) 2 (volume.restrict (ball 0 r ∩ halfSpace e)) := fun m r hr => by
+    obtain ⟨⟨P', -, hP'⟩, -⟩ := hpA m
+    obtain ⟨G, hG, -⟩ := hP' r hr
+    exact hG.1
+  obtain ⟨hA53, hB53⟩ := hE.bound_353 hk hr₀ hδ0 hδ1 hC₅₂ hC₃ hC₁ hC₂₇ hsmall u φ p
+    (fun m => ⟨huL2 m, (hu m).2⟩) hφL2 hφ hpL2 hp (fun m => Hgrow (p m) (hpA m))
+  rw [← hK₁] at hA53 hB53
+  rw [← hK₅₃] at hA53
+  -- Step 2: the limit
+  have hsum : ∀ N (R : ℝ), 0 < R → IsSolutionHalfBall a e R (fun _ => 0)
+      (fun x => ∑ m ∈ Finset.range N, φ m x) := by
+    intro N R hR
+    induction N with
+    | zero =>
+      have h := (hφ0 0 R hR).const_mul (differentiable_const (0 : ℝ)) 0
+      simpa only [zero_mul, Finset.range_zero, Finset.sum_empty] using h
+    | succ N ih =>
+      have h := ih.add (differentiable_const (0 : ℝ)) (differentiable_const (0 : ℝ))
+        (hφ0 N R hR)
+      simpa only [add_zero, Finset.sum_range_succ] using h
+  have hvsol : ∀ N, IsSolutionHalfBall a e (2 ^ N * r₀) q
+      (fun x => u N x - ∑ m ∈ Finset.range N, φ m x) := fun N => by
+    have h := (hu N).1.sub hqd (differentiable_const (0 : ℝ)) (hsum N _ (hρ N))
+    simpa only [sub_zero] using h
+  have hvL2 : ∀ N, MemLp (fun x => u N x - ∑ m ∈ Finset.range N, φ m x) 2
+      (volume.restrict (ball 0 (2 ^ N * r₀) ∩ halfSpace e)) :=
+    fun N => by obtain ⟨G, hG⟩ := hvsol N; exact hG.1.1
+  have hε0 : (0 : ℝ) ≤ (2 : ℝ) ^ (-(δ / 2)) := (Real.rpow_pos_of_pos two_pos _).le
+  obtain ⟨ul, hul, hlim⟩ := solution_limit_isSolutionHalfBall hΛ a he hr₀ hε0 hε1 hqL2
+    (fun N x => u N x - ∑ m ∈ Finset.range N, φ m x) hvsol
+    (fun j => C₃ * K₁ * (2 ^ j * r₀) ^ (-δ) *
+      scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e) q)
+    (fun j => by
+      have := Real.rpow_nonneg (hρ j).le (-δ)
+      have := scalarRms_nonneg (ball (0 : Vec (n + 1)) (2 ^ j * r₀) ∩ halfSpace e) q
+      positivity)
+    (fun j N hjN => by
+      have h := hB53 j N hjN
+      have hfe : (fun x => (u (N + 1) x - ∑ m ∈ Finset.range (N + 1), φ m x) -
+          (u N x - ∑ m ∈ Finset.range N, φ m x)) = fun x => (u (N + 1) x - u N x) - φ N x := by
+        funext x; rw [Finset.sum_range_succ]; ring
+      rw [hfe]
+      refine h.trans (le_of_eq ?_)
+      ring)
+  have hulL2 : ∀ R : ℝ, 0 < R → MemLp ul 2 (volume.restrict (ball 0 R ∩ halfSpace e)) :=
+    fun R hR => by obtain ⟨G, hG⟩ := hul R hR; exact hG.1.1
+  -- the estimate for the limit
+  have hest : ∀ j : ℕ, scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e)
+      (fun x => ul x - q x) ≤
+        K₅₃ * (2 ^ j * r₀) ^ (-δ) * scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e) q := by
+    intro j
+    have hle : ∀ N, j ≤ N → scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e)
+        (fun x => ul x - q x) ≤
+        scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e)
+          (fun x => (u N x - ∑ m ∈ Finset.range N, φ m x) - ul x) +
+        K₅₃ * (2 ^ j * r₀) ^ (-δ) * scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e) q :=
+        fun N hjN => by
+      have hvj : MemLp (fun x => u N x - ∑ m ∈ Finset.range N, φ m x) 2
+          (volume.restrict (ball 0 (2 ^ j * r₀) ∩ halfSpace e)) :=
+        (hvL2 N).mono_measure (Measure.restrict_mono (hE.mono _ _ (hρmono j N hjN)) le_rfl)
+      have hfe : (fun x => ul x - q x) = fun x =>
+          ((u N x - ∑ m ∈ Finset.range N, φ m x) - q x) -
+            ((u N x - ∑ m ∈ Finset.range N, φ m x) - ul x) := by funext x; ring
+      rw [hfe]
+      refine (scalarRms_sub_le (f := fun x => (u N x - ∑ m ∈ Finset.range N, φ m x) - q x)
+        (g := fun x => (u N x - ∑ m ∈ Finset.range N, φ m x) - ul x)
+        (hvj.sub (hqL2 _).1) (hvj.sub (hulL2 _ (hρ j)))).trans ?_
+      have h := hA53 j N hjN
+      linarith
+    have hT := (hlim j).add_const (K₅₃ * (2 ^ j * r₀) ^ (-δ) *
+      scalarRms volume (ball 0 (2 ^ j * r₀) ∩ halfSpace e) q)
+    rw [zero_add] at hT
+    refine ge_of_tendsto hT ?_
+    filter_upwards [eventually_ge_atTop j] with N hN
+    exact hle N hN
+  -- the trace and the growth of the limit
+  refine ⟨ul, ⟨⟨P, hP, fun R hR => ?_⟩, tendsto_of_estimate he hE hr₀ hδ0 hK₅₃0 hulL2 hest⟩,
+    hul, hest⟩
+  have h := hul R hR
+  rw [hqP] at h
+  exact h
 
 end HalfSpace346
 
