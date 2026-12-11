@@ -213,17 +213,15 @@ of each module names the source files and commits.
   (`uniformExpectationEstimates_holds`) give `|E J₁(Φ_{z,r}, p, q) − (½ p·āp + ½ q·ā⁻¹q − p·q)| ≤ C r^{-d}`
   for `r ≥ 1` and `p, q` in the open unit ball, as in the book. The integrability of `J₁(Φ_{z,r}, p, q)` is part
   of the statement (as for `UniformFluctuationJ1`), and `ā` is the homogenized matrix of any homogenization datum.
-- **Theorem 4.6 (iv)** (`QSH.UniformLocalizationJ1`, `QSH.uniformLocalizationJ1_holds`,
-  `Ch05/Sec04/Theorem46Localization.lean`): for `s ∈ (0, 2)`, `δ, ε > 0` and
+- **Theorem 4.6 (iv)** (`QSH.UniformLocalizationJ1`, `Ch05/Sec04/Theorem46Localization.lean`;
+  `QSH.uniformLocalizationJ1_holds`, `Ch04/Sec02/Theorem46Corner2.lean`): for `s ∈ (0, 2)`, `δ, ε > 0` and
   `γ = (d/s ∧ (d/2 (1+δ) + δ)) − ε`, one function `J₁^{(δ)}` of the coefficient field, the same for every law,
   `F(B_{r^{1+δ}}(z))`-measurable, with `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for `r ≥ 1` and
   `p, q` in the open unit ball, `C` chosen before the law. `ε` is subtracted from the whole minimum, as in the open
   range of (4.84); the text extraction loses the brackets, and the other reading would claim `γ = d/s` exactly,
   which the proof does not give. The corner `s ≤ 1`, `γ ≥ d` (possible only when `δ > d/(d+2)`) is excluded by
-  a hypothesis: it needs Lemma 4.22 at `s ≤ 1`. Proof: `Fluc(s'', d/2)` for every law at an `s'' ∈ (1, 2)` with
-  `s'' ≥ s` and `s''γ < d` (such an `s''` exists exactly outside the corner), a construction exponent `α < d/2`
-  with `γ < α(1+δ) + δ`, the localization of Lemma 4.22's case, and `O_{s''} ⟹ O_s`; for `r ∈ [1, 2)` and
-  for `γ ≤ 0`, `J₁^{(δ)} = 0` and `J₁` is bounded on the unit ball.
+  a hypothesis. Proof: `uniformLocalizationJ1Full_holds` (next row), the hypothesis unused; the earlier proof
+  through a construction exponent `α < d/2` and Lemma 4.22's case is removed.
 - **Theorem 4.6 (iv) in the book's ranges** (`QSH.UniformLocalizationJ1Full`, `QSH.PilotLocalizationEstimatesAll`,
   `QSH.uniformLocalizationJ1Full_of_pilotAll`, `Ch04/Sec02/Theorem46Corner2.lean`; statements approved and frozen
   2026-12-10, qa-328): `UniformLocalizationJ1Full` is `UniformLocalizationJ1` without the hypothesis
@@ -233,11 +231,10 @@ of each module names the source files and commits.
   the proof of Theorem 4.6 as printed (AKM 8776-8779): Proposition 4.11 at the exponent `s` of the statement and
   `α = d/2`, with `Fluc(s, d/2)` for every `s < 2` (`exists_uniform_flucEstimateAt_half_dim`) and `η = ε`; no
   intermediate exponent, so the corner `s ≤ 1`, `γ ≥ d` is covered. Fills: for `r ∈ [1, 2)` and for `γ ≤ 0` the
-  localization is `0` and `J₁` is bounded on the unit ball, as in `uniformLocalizationJ1_holds`. Its hypothesis
-  `PilotLocalizationEstimatesAll` is Proposition 4.11 for `s ≤ 1`, the conclusion of the printed rework of Lemma 4.21
-  and Proposition 4.11 (RW-4.11, RW-4.21); until then `UniformLocalizationJ1` (with the corner excluded) remains the
-  proved form.
-  Status: printed route, conditional on `PilotLocalizationEstimatesAll` (route audit qa-328b PASS).
+  localization is `0` and `J₁` is bounded on the unit ball (`aeOsBound_abs_J1Heat_sub_zero`). Its hypotheses come
+  from Lemmas 4.21-4.22 on the classes `FlucLaw` (`uniformLocalizationJ1Full_of_flucApproximation`), and these from
+  (4.91) (`flucApproximationEstimates_holds`): `uniformLocalizationJ1Full_holds`.
+  Status: proved, printed route (route audit qa-328b PASS for Step 4).
 - **Lemma 4.22** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`; frozen statement `lemma_4_22_statement_l270`):
   under `Fluc(s, α)` with a bounded jointly measurable version of `J₁`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ > 0`,
   `0 < γ < α(1+δ) + δ`, `sγ < d` and `r ≥ 2`, `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every
