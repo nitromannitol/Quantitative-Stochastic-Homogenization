@@ -20,7 +20,14 @@ wording of the statement:
   `sobolevTestNormK`: `∂_w ψ(x) = ∇^j ψ(x)(e_{w₁}, …, e_{w_j})` (`listDerivative_ofFn`),
   `|∂_w ψ| ≤ |∇^j ψ| ≤ Σ_w |∂_w ψ|`, and
   `sobolevTestNormK k q U ψ ≤ wkpNormRescaled U q k (∂ ψ) ≤ d^k sobolevTestNormK k q U ψ`
-  (`sobolevTestNormK_le_wkpNormRescaled`, `wkpNormRescaled_le_pow_mul_sobolevTestNormK`).
+  (`sobolevTestNormK_le_wkpNormRescaled`, `wkpNormRescaled_le_pow_mul_sobolevTestNormK`);
+* mollification `ρ_a ⋆ φ` (`PDE.wholeSpaceMollify`) of `φ ∈ W^{k,q}(ℝ^d)`: `|ρ_a ⋆ h| ≤ ‖h‖_{L^∞}`,
+  Young's inequality for every `q ∈ [1, ∞]`, `∂_l (ρ_a ⋆ φ) = ρ_a ⋆ ∂_l φ`;
+* the density step of the pairing in the printed proof (a fill: the print pairs `f ∈ W^{-k,p}`
+  with the non-smooth pieces `ψ (η_m - η_{m-1})`; Remark B.5 notes that `C_c^∞` is not dense in
+  `W^{k,∞}`): `|⨍_U f φ| ≤ c ‖f‖_{W̲^{-k,p}(U)}` for `φ ∈ W^{k,p'}` with weak derivatives
+  vanishing off a compact subset of `U`, `‖φ‖_{W̲^{k,p'}(U)} ≤ c` and `f ∈ L^p(U)`, every
+  `p ∈ [1, ∞]` (`ofReal_abs_average_le_of_wkpNormRescaled_le`).
 -/
 
 open MeasureTheory Filter Set
@@ -321,5 +328,166 @@ theorem IsWkp.listDerivative_wholeSpaceMollify {q : ℝ≥0∞} (hq : 1 ≤ q) {
     exact PDE.euclideanCoordDeriv_convolution_eq_of_hasWeakPartialDerivOn
       (PDE.hasCompactSupport_scaledConvexApproxKernel hρ.compactSupport ha)
       (PDE.contDiff_scaledConvexApproxKernel hρ a) hloc hw'
+
+/-! ### The pairing with a compactly supported `W^{k,p'}` function (the density step) -/
+
+private theorem eq_one_of_conjExponent_eq_top {p : ℝ≥0∞} (hp : 1 ≤ p)
+    (h : p.conjExponent = ∞) : p = 1 := by
+  have h0 : 1 + (p - 1)⁻¹ = ∞ := h
+  have h1 : (p - 1)⁻¹ = ∞ := by
+    by_contra hne
+    exact ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hne⟩ h0
+  rw [ENNReal.inv_eq_top, tsub_eq_zero_iff_le] at h1
+  exact le_antisymm h1 hp
+
+/-- `∫_U f (ρ_{a_n} ⋆ φ) → ∫_U f φ` along a subsequence, for `f ∈ L^p(U)`, `φ ∈ L^{p'} ∩ L^1` and
+scales `a_n → 0`: for `p' < ∞` by `ρ_{a_n} ⋆ φ → φ` in `L^{p'}` and Hölder; for `p' = ∞` by
+`ρ_{a_n} ⋆ φ → φ` in `L^1`, hence a.e. along a subsequence, `|ρ_{a_n} ⋆ φ| ≤ ‖φ‖_{L^∞}` and
+dominated convergence. -/
+theorem exists_tendsto_setIntegral_mul_wholeSpaceMollify {p : ℝ≥0∞} (hp : 1 ≤ p)
+    {U : Set (Vec d)} {φ f : Vec d → ℝ} (hφ : MemLp φ p.conjExponent volume)
+    (hφ1 : MemLp φ 1 volume) (hf : MemLp f p (volume.restrict U)) {a : ℕ → ℝ}
+    (ha : ∀ n, 0 < a n) (ha1 : ∀ n, a n ≤ 1) (ha0 : Tendsto a atTop (𝓝 0)) :
+    ∃ ns : ℕ → ℕ, StrictMono ns ∧
+      Tendsto (fun n => ∫ x in U, f x * PDE.wholeSpaceMollify (a (ns n)) φ x) atTop
+        (𝓝 (∫ x in U, f x * φ x)) := by
+  set q := p.conjExponent with hqdef
+  have hq : 1 ≤ q := le_self_add
+  have hloc : LocallyIntegrable φ volume := hφ1.locallyIntegrable le_rfl
+  have hcont : ∀ n, Continuous (PDE.wholeSpaceMollify (a n) φ) := fun n =>
+    (contDiff_wholeSpaceMollify' (ha n) hloc).continuous
+  rcases eq_or_ne q ∞ with hqt | hqt
+  · have hp1 : p = 1 := eq_one_of_conjExponent_eq_top hp hqt
+    rw [hp1] at hf
+    have hf1 : Integrable f (volume.restrict U) := memLp_one_iff_integrable.1 hf
+    rw [hqt] at hφ
+    have hL1 := PDE.tendsto_eLpNorm_wholeSpaceMollify_sub le_rfl ENNReal.one_ne_top hφ1 ha ha1 ha0
+    obtain ⟨ns, hns, hae⟩ :=
+      (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hL1).exists_seq_tendsto_ae
+    refine ⟨ns, hns, ?_⟩
+    set M := (eLpNorm φ ∞ volume).toReal
+    refine tendsto_integral_of_dominated_convergence (fun x => ‖f x‖ * M)
+      (fun n => hf1.aestronglyMeasurable.mul (hcont (ns n)).aestronglyMeasurable)
+      (hf1.norm.mul_const M) (fun n => Eventually.of_forall fun x => ?_)
+      (ae_restrict_of_ae (hae.mono fun x hx => tendsto_const_nhds.mul hx))
+    rw [norm_mul, Real.norm_eq_abs (PDE.wholeSpaceMollify _ φ x)]
+    exact mul_le_mul_of_nonneg_left (abs_wholeSpaceMollify_le (ha (ns n)) hφ x) (norm_nonneg _)
+  · have : p.HolderConjugate q := ENNReal.HolderConjugate.conjExponent hp
+    have hLq := PDE.tendsto_eLpNorm_wholeSpaceMollify_sub hq hqt hφ ha ha1 ha0
+    have hmol : ∀ n, MemLp (PDE.wholeSpaceMollify (a n) φ) q volume := fun n =>
+      (eLpNorm_wholeSpaceMollify_le_of_memLp (ha n) hq hφ).trans_lt hφ.eLpNorm_lt_top
+    refine ⟨id, strictMono_id, tendsto_integral_of_L1' (fun x => f x * φ x)
+      (Eventually.of_forall fun n => hf.integrable_mul ((hmol n).restrict U)) ?_⟩
+    have hfin : eLpNorm f p (volume.restrict U) ≠ ∞ := hf.eLpNorm_lt_top.ne
+    have hlim : Tendsto (fun n => eLpNorm f p (volume.restrict U) *
+        eLpNorm (PDE.wholeSpaceMollify (a n) φ - φ) q volume) atTop (𝓝 0) := by
+      simpa using ENNReal.Tendsto.const_mul hLq (Or.inr hfin)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
+      fun n => ?_
+    have e : (fun x => f x * PDE.wholeSpaceMollify (a (id n)) φ x) - (fun x => f x * φ x) =
+        fun x => f x * (PDE.wholeSpaceMollify (a n) φ - φ) x := by
+      funext x
+      simp only [Pi.sub_apply, id]
+      ring
+    rw [e]
+    calc eLpNorm (fun x => f x * (PDE.wholeSpaceMollify (a n) φ - φ) x) 1 (volume.restrict U)
+        ≤ 1 * eLpNorm f p (volume.restrict U) *
+            eLpNorm (PDE.wholeSpaceMollify (a n) φ - φ) q (volume.restrict U) :=
+          eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (fun a b : ℝ => a * b) 1
+            continuous_mul hf.aestronglyMeasurable
+            (((hcont n).aestronglyMeasurable.sub hφ.aestronglyMeasurable).restrict)
+            (Eventually.of_forall fun x => by simp [nnnorm_mul])
+      _ ≤ eLpNorm f p (volume.restrict U) *
+            eLpNorm (PDE.wholeSpaceMollify (a n) φ - φ) q volume := by
+          rw [one_mul]
+          exact mul_le_mul_right (eLpNorm_restrict_le _ _ _ _) _
+
+private theorem eLpMeanNormOn_wholeSpaceMollify_le {U : Set (Vec d)} (hUt : volume U ≠ ∞)
+    {a : ℝ} (ha : 0 < a) {q : ℝ≥0∞} (hq : 1 ≤ q) {h : Vec d → ℝ} (hh : MemLp h q volume)
+    (hU : Function.support h ⊆ U) :
+    PDE.eLpMeanNormOn U q (PDE.wholeSpaceMollify a h) ≤ PDE.eLpMeanNormOn U q h := by
+  rw [PDE.eLpMeanNormOn_eq_volume_inv_rpow_mul_eLpNormOn hUt.lt_top,
+    PDE.eLpMeanNormOn_eq_volume_inv_rpow_mul_eLpNormOn hUt.lt_top]
+  refine mul_le_mul_right ?_ _
+  calc eLpNorm (PDE.wholeSpaceMollify a h) q (volume.restrict U)
+      ≤ eLpNorm (PDE.wholeSpaceMollify a h) q volume := eLpNorm_restrict_le _ _ _ _
+    _ ≤ eLpNorm h q volume := eLpNorm_wholeSpaceMollify_le_of_memLp ha hq hh
+    _ = eLpNorm h q (volume.restrict U) :=
+        (eLpNorm_restrict_eq_of_support_subset hh.aestronglyMeasurable hU).symm
+
+/-- **The pairing bound for a compactly supported `W^{k,p'}` function** (the density step of the
+pairing in the proof of Lemma 3.22): if `φ ∈ W^{k,p'}(ℝ^d)` with weak derivatives `G` vanishing
+off a compact `K ⊆ U`, `U` open of finite measure, and `f ∈ L^p(U)`, then
+`|⨍_U f φ| ≤ c ‖f‖_{W̲^{-k,p}(U)}` whenever `‖φ‖_{W̲^{k,p'}(U)} ≤ c` (rescaled norm of
+Definition B.2). By the mollifications `ρ_{a_n} ⋆ φ ∈ C_c^∞(U)`, whose norms are at most that of
+`φ` (no convergence in the `W^{k,p'}` norm is used, so `p' = ∞` is included), and
+`∫_U f (ρ_{a_n} ⋆ φ) → ∫_U f φ`. -/
+theorem ofReal_abs_average_le_of_wkpNormRescaled_le {k : ℕ} {p : ℝ≥0∞} (hp : 1 ≤ p)
+    {U : Set (Vec d)} (hU : IsOpen U) (hUt : volume U ≠ ∞) {K : Set (Vec d)} (hK : IsCompact K)
+    (hKU : K ⊆ U) {φ : Vec d → ℝ} {G : List (Fin d) → Vec d → ℝ}
+    (hφ : IsWkp univ p.conjExponent k φ G) (hGK : ∀ l, ∀ x ∉ K, G l x = 0) {f : Vec d → ℝ}
+    (hf : MemLp f p (volume.restrict U)) {c : ℝ} (hc : 0 < c)
+    (hW : wkpNormRescaled U p.conjExponent k G ≤ ENNReal.ofReal c) :
+    ENNReal.ofReal |⨍ x in U, f x * φ x| ≤ ENNReal.ofReal c * negativeSobolevNormK k p U f := by
+  set q := p.conjExponent with hqdef
+  have hq : 1 ≤ q := le_self_add
+  obtain ⟨δ, hδ, hδU⟩ := hK.exists_cthickening_subset_open hU hKU
+  set δ' := min δ 1
+  have hδ' : 0 < δ' := lt_min hδ one_pos
+  set a : ℕ → ℝ := fun n => δ' * (1 / ((n : ℝ) + 1))
+  have ha : ∀ n, 0 < a n := fun n => by positivity
+  have haδ : ∀ n, a n ≤ δ' := fun n => mul_le_of_le_one_right hδ'.le
+    (by rw [div_le_one (by positivity)]; linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+  have ha1 : ∀ n, a n ≤ 1 := fun n => (haδ n).trans (min_le_right _ _)
+  have ha0 : Tendsto a atTop (𝓝 0) := by
+    have := tendsto_one_div_add_atTop_nhds_zero_nat.const_mul δ'
+    rwa [mul_zero] at this
+  have hφ0 : ∀ x ∉ K, φ x = 0 := fun x hx => by rw [← hφ.nil]; exact hGK [] x hx
+  have hGU : ∀ l, Function.support (G l) ⊆ U := fun l x hx =>
+    hKU (by by_contra h; exact hx (hGK l x h))
+  have hGq : ∀ l : List (Fin d), l.length ≤ k → MemLp (G l) q volume := fun l hl => by
+    have := hφ.memLp l hl
+    rwa [Measure.restrict_univ] at this
+  have hφq : MemLp φ q volume := by simpa [hφ.nil] using hGq [] (Nat.zero_le _)
+  have hφ1 : MemLp φ 1 volume := by
+    have hKm : MeasurableSet K := hK.isClosed.measurableSet
+    have : IsFiniteMeasure (volume.restrict K) :=
+      isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
+    have heq : K.indicator φ = φ := indicator_eq_self.2 fun x hx => by
+      by_contra h; exact hx (hφ0 x h)
+    rw [← heq]
+    exact (memLp_indicator_iff_restrict hKm).2 ((hφq.restrict K).mono_exponent hq)
+  have hloc : LocallyIntegrable φ volume := hφ1.locallyIntegrable le_rfl
+  have htsφ : tsupport φ ⊆ K :=
+    closure_minimal (fun x hx => by by_contra h; exact hx (hφ0 x h)) hK.isClosed
+  have htest : ∀ n, IsSpatialTest U (PDE.wholeSpaceMollify (a n) φ) := fun n => by
+    have hsupp : Function.support (PDE.wholeSpaceMollify (a n) φ) ⊆ Metric.cthickening δ K :=
+      (PDE.Ch4Infra.support_wholeSpaceMollify_subset_cthickening (ha n)).trans
+        ((Metric.cthickening_subset_of_subset _ htsφ).trans
+          (Metric.cthickening_mono ((haδ n).trans (min_le_left _ _)) _))
+    refine ⟨contDiff_wholeSpaceMollify' (ha n) hloc, HasCompactSupport.intro
+      (hK.cthickening (r := δ)) fun x hx => Function.notMem_support.1 fun h => hx (hsupp h),
+      (closure_minimal hsupp Metric.isClosed_cthickening).trans hδU⟩
+  have hnorm : ∀ n, sobolevTestNormK k q U (PDE.wholeSpaceMollify (a n) φ) ≤
+      ENNReal.ofReal c := fun n => by
+    refine (sobolevTestNormK_le_wkpNormRescaled (contDiff_wholeSpaceMollify' (ha n) hloc) k hq
+      U).trans (le_trans ?_ hW)
+    unfold wkpNormRescaled
+    refine Finset.sum_le_sum fun j hj => Finset.sum_le_sum fun w _ => mul_le_mul_right ?_ _
+    have hjk : (List.ofFn w).length ≤ k := by
+      rw [List.length_ofFn]; exact Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+    dsimp only
+    rw [hφ.listDerivative_wholeSpaceMollify hq (ha n) _ hjk]
+    exact eLpMeanNormOn_wholeSpaceMollify_le hUt (ha n) hq (hGq _ hjk) (hGU _)
+  have hbd : ∀ n, ENNReal.ofReal |⨍ x in U, f x * PDE.wholeSpaceMollify (a n) φ x| ≤
+      ENNReal.ofReal c * negativeSobolevNormK k p U f := fun n =>
+    ofReal_abs_average_le_of_sobolevTestNormK_le (htest n) hc (hnorm n)
+  obtain ⟨ns, -, hlim⟩ := exists_tendsto_setIntegral_mul_wholeSpaceMollify hp hφq hφ1 hf ha ha1 ha0
+  have hlimavg : Tendsto (fun n => ENNReal.ofReal |⨍ x in U, f x * PDE.wholeSpaceMollify
+      (a (ns n)) φ x|) atTop (𝓝 (ENNReal.ofReal |⨍ x in U, f x * φ x|)) := by
+    simp_rw [setAverage_eq]
+    exact (ENNReal.continuous_ofReal.tendsto _).comp
+      ((continuous_abs.tendsto _).comp (hlim.const_smul _))
+  exact le_of_tendsto' hlimavg fun n => hbd (ns n)
 
 end QSH
