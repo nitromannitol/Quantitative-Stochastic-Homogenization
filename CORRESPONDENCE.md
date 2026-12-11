@@ -6157,7 +6157,7 @@ side is $O(L^{-2})$.
   quantity on the left and the absolute values inside the time integrals on the right (needed because `τ ∈ [0, 1]`
   multiplies the first integrand on `[t + s − 2, t + s − 1]`; Step 1 bounds that integrand pointwise in `t′`). `K̄` is in
   the class of b20 (`isTwoScaleCoefficients_const`); the Gaussian bound (E.7) is used as `|P(r, x, z)| ≤ CΦ(2Λr, x − z)`
-  (`green_le_heatKernel`, Proposition E.1).
+  (`green_le_heatKernel`, Proposition E.1). Status: as printed (AKM.txt drops the bars, as in (9.82)).
 - `Ch09/Sec02/Lemma919Transfer.lean`, FILL (c95g, filled gap, the representative transfer): the statement of Lemma 9.19
   has no continuity hypothesis, b20 needs it (ruling L915-cont). Two correctors of the same slope have a.s. the same
   gradient (`Corrector.ae_grad_eq`), so their potentials differ by a constant a.e.

@@ -23,7 +23,7 @@ the computation is done directly for `K`, by the same identity (6.27): with the 
 `a∇K = ā∇Q + ∑_k ∂_kQ (a(e_k + ∇φ_k) − ā e_k) + ∑_k (φ_k − c_k) a∇∂_kQ`
 (`mulVec_twoScaleGrad`, pointwise), and the field
 `∂_kQ (a(e_k + ∇φ_k) − ā e_k) + (S_k − c)∇∂_kQ` (the row divergence of the skew field
-`∂_kQ (S_k − c)`) is weakly divergence free (`hasWeakDivergence_skewFluxField`), so that, tested
+`∂_kQ (S_k − c)`) is weakly divergence free (`hasWeakDivergence_fluxField`), so that, tested
 against `P(t + s − t′, x, ·)`, the flux term is `−∫ (S_k − c)∇∂_kQ · ∇_zP` with any constant
 matrix `c` (`integral_dot_eq_zero_of_divFree`); this is the replacement of the remark, since the
 divergence-free field does not see `c`.

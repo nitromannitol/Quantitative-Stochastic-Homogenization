@@ -299,7 +299,8 @@ theorem lemma819Gamma_top_one_le {α β : ℝ} (hαβ : α < β) (t s : ℝ) (x 
 for all `x, y`, `r, t′ > 0`,
 `(Φ(t′/β, ·) ∗ |P(r, x, ·)|)(y) ≤ C(r + t′)^{−d/2}exp(−α|x − y|²/(4(r + t′)))`.
 By (8.60) in the form `greenConvolution_8_19` (b25) where `t′ ≥ X(y)²` and in the form
-`greenConvolution_8_19_noScale` (b26) where `t′ < X(y)²`, with `p = ∞` and `Γ_∞[1] ≤ 1`. -/
+`greenConvolution_8_19_noScale` (b26) where `t′ < X(y)²`, with `p = ∞` and `Γ_∞[1] ≤ 1`.
+FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2. -/
 theorem lintegral_heatKernel_green_le (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {α β : ℝ}
     (hα : 0 < α) (hαβ : α < β) (hβ : β < Λ⁻¹) :
