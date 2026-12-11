@@ -3187,8 +3187,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Gaussian form `exists_abs_localizedFlux_sub_le`: `|u(τ,z)W(z) − u′(r,τ,z)W_r(z)| ⩽ Kτ^{-1}e^{-r²/(cτ)}s^{-1/2}
   ((τ+s)^{-d/2}e^{-|z−x|²/(8Λ(τ+s))} + s^{-d/2}e^{-β|x−z|²/(8s)})` from (9.23) (two-conjunct Lemma 9.4, erratum L94-grad),
   `|u| ⩽ C/√τ`, the quenched bound and (9.14).
-  Open: locality of the cube integrals of `h_r` (library input `measurable_coefficientVersion_local` is in), the
-  per-cube centring, the sum (9.47) with Lemma A.12, `lemma_9_10_of`.
+  Locality (`Ch09/Sec01/Lemma910Step2Locality.lean`): `exists_localSigma_ae_eq_setIntegral_localizedFlux`, for measurable
+  `Q ⊆ B_ρ(z′)` the integral `∫_Q u′(r, τ, z)W_r(z) dz` is almost surely equal to an `F(B_{ρ+r+1}(z′))`-measurable
+  random variable: each integrand `g(y)·∇_yP_r(τ, z, y)W_r(z)`, `|y − z| ⩽ r − 1`, is local (`localDependence`, (9.10),
+  `measurable_coefficientVersionEntry_local` for `W_r`), the integrands vanish a.e. off `B̄_{r−1}(z)` ((9.11)); FILL of
+  form as in Lemma 9.4: `g` is not jointly `F(U) ⊗ Borel`-measurable, so by conditional expectation
+  (`integral_mul_integral_eq_condExp_mul_l910`, `ae_eq_condExp_of_forall_integral_mul_eq`).
+  Open: the per-cube centring, the sum (9.47) with Lemma A.12, `lemma_9_10_of`.
 - Lemma 9.10, Step 2, the mean term of the centring; status: Filled gap (L910 S2d) (check coord-check-L910-S2d,
   approved lc-coord2 10 Dec 11:22Z; DEVIATIONS.md row L910-S2d). The print (AKM 22786) applies Lemma A.12 to uncentred
   cube integrals; under ℤ^d-stationarity the total of the means `E∫h = ∫ m(y)·∇P̄(s, x − y) dy`,

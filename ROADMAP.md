@@ -406,7 +406,7 @@ No numbered result.
 | Lemma 9.7 |  | in progress (statement approved, `lemma_9_7_statement`, `Ch09/Sec01/Statements.lean`; printed steps proved from inputs, `lemma_9_7_of`, `Ch09/Sec01/Lemma97Proof.lean`; b16 proved from Proposition E.1 (`semigroupSolution_regular_of`); inputs open: E.1, Lemma 9.3) |
 | Lemma 9.8 |  | in progress (statement approved, `lemma_9_8_statement`, `Ch09/Sec01/Statements.lean`) |
 | Lemma 9.9 |  | in progress (statement approved, `lemma_9_9_statement`, `Ch09/Sec01/Statements.lean`) |
-| Lemma 9.10 |  | in progress (statement approved, `lemma_9_10_statement`, `Ch09/Sec01/Statements.lean`; Step 1 (9.46′) `lemma_9_10_step1_of`, Ch09/Sec01/Lemma910Step1.lean, route deviation L910-S2; quenched bound L910-input proved, QuenchedGreenGradient.lean; Step 2 representation and localization error, Ch09/Sec01/Lemma910Step2.lean, Lemma910Step2Local.lean; mean term of the centring, Filled gap L910-S2d, Lemma910Step2Mean.lean) |
+| Lemma 9.10 |  | in progress (statement approved, `lemma_9_10_statement`, `Ch09/Sec01/Statements.lean`; Step 1 (9.46′) `lemma_9_10_step1_of`, Ch09/Sec01/Lemma910Step1.lean, route deviation L910-S2; quenched bound L910-input proved, QuenchedGreenGradient.lean; Step 2 representation and localization error, Ch09/Sec01/Lemma910Step2.lean, Lemma910Step2Local.lean; mean term of the centring, Filled gap L910-S2d, Lemma910Step2Mean.lean; locality of the cube integrals, Lemma910Step2Locality.lean) |
 
 ### 9.2 Homogenization of the Green Functions: Optimal Scaling, module `Ch09/Sec02OptimalScalingOfGreenFunctions.lean`
 
