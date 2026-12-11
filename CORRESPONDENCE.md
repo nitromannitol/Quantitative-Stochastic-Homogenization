@@ -4880,6 +4880,14 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; for `d = 2` also from
   Proposition E.1 (`d = 2`) and `NashHolderOscillationPar` (`corollary821GradientInputsTwo_of_holder`; route audit
   ra219: PASS). Route audit ra207: PASS.
+- **Corollary 8.21 given Proposition E.1** (`Ch08/Sec06/Theorem820ScaleInputsProved.lean`, card q37c21), with
+  `theorem_8_20_of_E1` and `theorem820ScaleInputs_of` (card q37s20, route audit ra229 PASS):
+  `QSH.corollary_8_21_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → Corollary821GradientInputsTwo →
+  corollary_8_21_statement` (`corollary_8_21_of_scaleInputs`; the statement covers every `d ⩾ 2`, so the named case
+  `d = 2` stays a hypothesis of this form) and `QSH.corollary_8_21_of_E1_holder : (∀ d Λ, propositionE1_statement d Λ)
+  → [NashHolderOscillationPar in d = 2, as in corollary_8_21_of_scaleInputs_holder] → corollary_8_21_statement`.
+  Compositions only; inherited ROUTE DEVIATIONS errata 8.21-small and E3. Open inputs: `propositionE1_statement`
+  (team C) and `NashHolderOscillationPar` (from team C's `greenHolderGain_statement`).
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
