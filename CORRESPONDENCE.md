@@ -4095,8 +4095,10 @@ Statements approved by the coordinator after an independent review. Book lines a
   membership `u - w^ε ∈ H¹_par,⊔` of 19327, a filled gap). Steps in the printed order (19326-19360): the energy chain
   (`lemma85_energy_le`; `∫_I⟨∂ₜz, z⟩ ≥ 0` by E9), step 4 through the `L²` representative of the residual (difference of form,
   DEVIATIONS row "Lemma 8.5, step 4", ruling q25h), the Poincaré step (`lemma85_poincare_step`; constant `C(U)`, DEVIATIONS row
-  "Lemma 8.5"), the time derivative (`lemma85_time_derivative_le`; Status: route deviation, rework pending, DEVIATIONS row
-  "Lemma 8.5, step 6"), the combination (`exists_parH1Norm_sub_le_residual`) and the appeal to Lemma 8.4.
+  "Lemma 8.5"), the time derivative as printed (`lemma85_time_derivative_le`, step 6 = as printed, q35s6:
+  `‖∂ₜz‖ ≤ ‖a^ε∇z‖_{L̲²} + ‖(∂ₜ - ∇·a^ε∇)w^ε‖`, constant 1 on the residual; Filled gap: the triangle inequality of the
+  residual norm `parabolicResidualNorm_add_le` and `res(z) = res(w^ε)` by the equation of `u^ε`, `parabolicResidualNorm_sub_eq`,
+  `Ch08/Sec02/ResidualTriangle.lean`), the combination (`exists_parH1Norm_sub_le_residual`) and the appeal to Lemma 8.4.
 - **Lemma 8.6, proof** (`Ch08/Sec02/Lemma86.lean`). `lemma_8_6_of_inputs : meyers_8_17_statement → lemma_8_6_statement`, as
   `lemma_8_4_of_inputs`: multipliers `ψ_k = η∂_{x_k}u` with (8.16) (`exists_lemma84_multipliers_slices`); step 1
   (`timeVectorNegativeSobolevNorm_lemma86Grad_le`, 19372-19385); step 2 by E7; the fluxes (19389-19453): identity
@@ -4330,6 +4332,11 @@ Audits: ra141, ra150, ra159 (T8), ra149 (T9), ra153 (T7), ra127/ra145 ((3.14)); 
   - Route audit ra75: PASS for this module. The route of the scaling and change-of-matrix step in
     `CaloricPolynomialEstimate.lean` (`caloricPolyApproximation_small`, `_of_small`) is audited separately
     (coord-check-ra75 P1).
+  - Filled gap (AKM 19729-19735, Exercise 8.10), `CaloricPolynomialEstimate.lean`: the hint is applied to the heat
+    equation on the unit cylinder; (8.33) for `ā` on `Q_r` follows by the parabolic dilation and `x = My`, `MMᵀ = ā`
+    (AKM 19135-19136), which gives `s ≤ r/(2√Λ)` (`caloricPolyApproximation_small`); for `s ∈ (r/(2√Λ), r/2]`,
+    `|w − p| ≤ |w| + |p|` with (8.30) at order zero and the equivalence of norms on the polynomials of parabolic
+    degree at most `k` (`caloricPolyApproximation_of_small`). Route audit ra224: PASS.
 - Lemma 8.9 (`lemma_8_9`) is proved for every `α > 0` (the book has `α ∈ (0, 1]`), `K ≥ 1`,
   `X ≥ 1` and `R ≥ 2X`. The hypothesis holds for `r ∈ [X, R/2]` with `w` a weak solution on
   `Q_r`, and the conclusion (8.29) holds for `r ∈ [X, R]`, with normalized norms and averages
@@ -4631,6 +4638,39 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   `p < ∞` and `p = ∞`, and the closing step, as printed (AKM 20538-20583). Form (plan E7): the tail weight `/8`; for
   `p = ∞`, Hölder with `L¹ × L^∞` and `Γ_∞` without prefactor; the constant `(β/α)^{d/2}` folded into `h`. Not written:
   the `∇_y P` term, (8.67) (AKM 20584-20602; erratum 8.19-g for `t > 4s`). Route audit ra106: PASS.
+- **Theorem 8.15, (8.53) and the assembly (`Ch08/Sec05/Theorem815Mixed.lean`, `Ch08/Sec05/Theorem815.lean`,
+  `Ch08/Sec05/SolutionSlice.lean`).** (8.53) is `Theorem815.theorem_8_15_mixed_of_parts` (deterministic, the constant
+  chosen first), proved at one field by `Theorem815Mixed.mixed_bound`.
+  - Route: `∂_{x_i}P(·, x', ·)` solves the equation (`IsParabolicGreenRegular`); the slice bound in `y` for a general
+    solution (`SolutionSliceBound`, proved by `SolutionSlice.solutionSliceBound`); Tonelli (`avg_prod`, `avg_swap`);
+    (8.51) at each time of the cylinder (`bracket_le`); the sum over rows (`frob_sq`).
+  - **Erratum 8.5-c (ii) applied to (8.53)** (route deviation, erratum 8.5-c (ii); AKM 20136-20150 vs 20034-20046): the
+    printed display covers only `r ⩽ ½√(t − s)`, while (8.53) claims `r ∈ [X(x), √t]`. For `√τ < r ≤ √t` the ball
+    `B_r(x)` is covered by `(16(d+1))^d` balls of radius `√t/8` and the large-radius bound of 8.5-c (ii)
+    (`GreenSliceLargeBound`) is used at the time `τ` (`bracket_le`); the same replacement gives the radii
+    `r' ∈ [√t/8, √t]` of the slice bound in `y` (`SolutionSlice.solution_slice_large`). The exact-time slice is the fill
+    8.5-c (i), with the weak continuity in time of `H¹_par` (`SolutionSlice.solution_slice_le_of_ae`).
+  - The joint measurability of `∇ₓP` and `∇ₓ∇_yP` (exchange of integrals, AKM 20158-20168, and the `MemLp` part) is
+    the pair of hypotheses of `theorem_8_15_statement` right after `IsParabolicGreenRegular` (ruled, lc-coord 10 Dec);
+    `GreenDerivMeasurable` is their conjunction.
+  - Theorem 8.15, (8.51)-(8.53) with one constant: `Theorem815.theorem_8_15_of_parts`, and
+    `theorem_8_15_of_first_second` from `Theorem815FirstSecond` and `GreenSliceLargeBound` only.
+  - **Final names.** `theorem_8_15 : theorem_8_15_statement` (`Ch08/Sec05/Theorem815Proved.lean`), with
+    `Theorem815FirstSecond` discharged by `theorem_8_15_first_second` (`theorem815FirstSecond_holds`) and
+    `GreenSliceLargeBound` by `green_slice_large` with `lemma_8_1_at`, `lemma_8_2_at` and `ε = min(1, (α₁ − α)/(3α))`
+    (`greenSliceLargeBound_holds`). (8.54): `theorem_8_15_random : theorem_8_15_random_statement` (same module), i.e.
+    `theorem_8_15_random_of_scale` (`Ch08/Sec05/Theorem815Random.lean`: the two events of Remark 8.18 bounded
+    separately and the `O_σ` bounds added, `osBound_add_le_sum`) with the scale `theorem87Scale_holds`
+    (`Ch08/Sec05/Theorem815RandomScale.lean`).
+  - **The scale of (8.54)** (Remark 8.14 with Theorem 8.7, AKM 19935-20010 and 19483-19499). For `1 < Λ`
+    (`theorem87Scale_of_one_lt`): Theorem 8.7 (`theorem_8_7`) at every centre above the lattice supremum
+    (`exists_lattice_parabolicLipschitzEstimateAbove`), Remark 8.14 (`remark_8_14`) for its finiteness, and the power
+    rule for `X^{d/2}`, index `σd/2` (`osBound_theorem820Scale`). Filled gap: the hypothesis asks for a real scale `≥ 1`
+    everywhere, jointly measurable, with `OsBound`; `X = max 1 (latticeSupScale Y)` equals the scale of Remark 8.14
+    almost surely. Filled gap, `Λ = 1` (the print fixes `Λ ⩾ 1`, AKM 523; `theorem_8_7_statement` is stated
+    for `1 < Λ`): a field with `Λ = 1` is a field with `Λ = 2` (`coefficientFieldWiden`, the same matrix field); the
+    law is carried over (`lawHypotheses_map_widen`) and the scale for `Λ = 2` is pulled back. Neither changes the
+    printed route.
 
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
@@ -4664,6 +4704,14 @@ extraction of AKM.
 - **Theorem 8.16, joint measurability.** `DG` and `DDG` are jointly a.e.-strongly measurable (product measure); the
   section-wise clauses do not give measurability on products. The M10 bridge supplies both for the Green function of
   Proposition E.1. Rulings lc-coord 10 Dec 01:30Z, 01:35Z, checked by lc-chk.
+- **Erratum 8.19-g (Lemma 8.19, (8.67), second line, AKM 20584-20600): route deviation, erratum 8.19-g.** The print bounds
+  `sup_{w ∈ B_{√t/4}(z)} Φ(s/β', y − w)` by `C Φ(s/α', y − z)` for every `z ∈ B_R(x)`; with `|z − y| = √t/8` and `w = y` the
+  ratio is `C e^{α't/(256 s)}`, unbounded in `t/s`. Replacement (lc-chk2's fill, ruled 10 Dec 01:42Z): for `t ≤ 4s` the printed
+  line (`Ch08/Sec05/Lemma819FarGrad.lean`, `average_green_grad_fg`); for `t > 4s`, `h^q` is split at `N = B_{√t/4}(y)`. Away
+  from `y`: balls of radius `ε√t/4`, `|y − z| ≤ (1 + ε)|y − w|`, and the printed energy bound on each ball. Near `y`: (8.52) at
+  the centre `y` on `B_{r√s}(y)`, summed by the layer cake (8.61) at `y`, and the near mass reaches `B_{r√t}(x)` only if
+  `|x − y|² ≤ (1 + θ)r²t + c_θ t`; `t + s ≍ t`. (8.60) is unchanged. Lean: `Ch08/Sec05/Lemma819FarAnnuli.lean`,
+  `Ch08/Sec05/Lemma819FarLarge.lean` (`lemma819_far_grad_large_finite`, `lemma819_far_grad_large_top`).
 
 ## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
 
@@ -4916,6 +4964,14 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; for `d = 2` also from
   Proposition E.1 (`d = 2`) and `NashHolderOscillationPar` (`corollary821GradientInputsTwo_of_holder`; route audit
   ra219: PASS). Route audit ra207: PASS.
+- **Corollary 8.21 given Proposition E.1** (`Ch08/Sec06/Theorem820ScaleInputsProved.lean`, card q37c21), with
+  `theorem_8_20_of_E1` and `theorem820ScaleInputs_of` (card q37s20, route audit ra229 PASS):
+  `QSH.corollary_8_21_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → Corollary821GradientInputsTwo →
+  corollary_8_21_statement` (`corollary_8_21_of_scaleInputs`; the statement covers every `d ⩾ 2`, so the named case
+  `d = 2` stays a hypothesis of this form) and `QSH.corollary_8_21_of_E1_holder : (∀ d Λ, propositionE1_statement d Λ)
+  → [NashHolderOscillationPar in d = 2, as in corollary_8_21_of_scaleInputs_holder] → corollary_8_21_statement`.
+  Compositions only; inherited ROUTE DEVIATIONS errata 8.21-small and E3. Open inputs: `propositionE1_statement`
+  (team C) and `NashHolderOscillationPar` (from team C's `greenHolderGain_statement`).
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
@@ -4925,7 +4981,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - **`Ḡ` away from the pole** (`d > 2`; the print uses `Ḡ` only through (8.49), AKM 19906-19920):
   - closed form `Ḡ(w) = (4π)^{−d/2} (det ā)^{−1/2} Γ(d/2 − 1) (4/(w·ā⁻¹w))^{d/2−1}` for `w ≠ 0`
     (`regL_homogenizedEllipticGreen_eq_closedForm`), from `Ḡ = ∫_0^∞ P̄(t, ·) dt` and the Gamma integral;
-  - `Ḡ` is `C^∞` near every `w ≠ 0` (`regL_contDiffAt_homogenizedEllipticGreen`);
+  - `Ḡ` is `C^∞` near every `w ≠ 0` (`regL_contDiffAt_homogenizedEllipticGreen`, the case `d > 2` of
+    `regL_contDiffAt_homogenizedEllipticGreen_of_two_le` below);
   - `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0`, `d ⩾ 2` (`regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le`;
     `regL_sum_hessian_homogenizedEllipticGreen_eq_zero` is its case `d > 2`): differentiation under the time integral,
     the heat equation of `P̄` and `P̄(t, w) → 0` as `t → 0⁺` and `t → ∞`.
@@ -6131,6 +6188,17 @@ side is $O(L^{-2})$.
   ra198), joined with `theorem_8_20_of_lipschitzScale_E1` (route audit ra200) and the proved `lemma_8_22` and `lemma_8_25`.
   Open inputs: `theorem_8_7_statement`, `propositionE1_statement` and the gradient input (8.71) of Step 3
   (`Theorem820GradientInput`).
+- **The scale inputs of Theorem 8.20 from Proposition E.1** (`Ch08/Sec06/Theorem820ScaleInputsProved.lean`, card
+  q37s20). `QSH.theorem820LipschitzScaleInput_holds : Theorem820LipschitzScaleInput` is
+  `exists_lattice_parabolicLipschitzEstimateAbove` with the proved `theorem_8_7`.
+  `QSH.theorem820ScaleInputs_of : (∀ d Λ, propositionE1_statement d Λ) → Theorem820ScaleInputs` composes the library
+  reductions: `theorem820GreenScaleInputs_of_lipschitzScale_E1` ((8.52) from (8.51) of Theorem 8.15 above the lattice
+  scale of Theorem 8.7, (E.8) from Proposition E.1), `theorem820NamedScaleInputs_of_green` ((3.94) from (3.85) by
+  Remark 3.19), `theorem820ScaleInputs_of_named` ((3.85), (6.13), the `CorrectorData`; lattice families by their
+  maximum, `β = β₀ ∧ β₁/4 ∧ β₂/4 ∧ 1/d`, `Yl(z) ≤ O_{((σ+d)/2+d)/2}(C₀)`, `θ = β(d − σ)`).
+  `QSH.theorem_8_20_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → theorem_8_20_statement` with
+  `theorem_8_20_of_scaleInputs`. No route change of its own; inherited: (3.85), (6.13) from `sublinearCorrectors`
+  (ROUTE DEVIATION, rework pending, at `proposition_6_2_oscillation`). Open input: `propositionE1_statement` (team C).
 
 ## Section 8.6: Lemmas 8.24 and 8.25, proofs (`Ch08/Sec06/Lemma824*.lean`, `Ch08/Sec06/Lemma825*.lean`)
 

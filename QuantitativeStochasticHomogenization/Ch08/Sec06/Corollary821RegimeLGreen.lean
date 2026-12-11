@@ -1,6 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821GreenBar
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821RegimeLIdentity
-import QuantitativeStochasticHomogenization.Ch03.Sec03.TestMollification
 
 /-!
 # Corollary 8.21, (8.75), regime L: `Ḡ` is smooth and `ā`-harmonic away from `0`
@@ -12,12 +11,12 @@ without proof that `Ḡ` is smooth away from the pole and solves `∇ · ā∇�
 * `regL_homogenizedEllipticGreen_eq_closedForm` (`d > 2`): `Ḡ(w) = (4π)^{-d/2} (det ā)^{-1/2}
   Γ(d/2 - 1) (4/(w·ā⁻¹w))^{d/2-1}` for `w ≠ 0`, from `Ḡ = ∫_0^∞ P̄(t, ·) dt` and the Gamma
   integral (`integral_rpow_mul_gaussianDecay` with the exponent `α = w·ā⁻¹w/|w|²`);
-* `regL_contDiffAt_homogenizedEllipticGreen`: `Ḡ` is `C^∞` near every `w ≠ 0` (closed form);
 * `regL_coordinateDerivative_homogenizedEllipticGreen_eq_closedForm` (`d ⩾ 2`): `∂_kḠ(w) =
   -½ (4π)^{-d/2} (det ā)^{-1/2} Γ(d/2) (ā⁻¹w)_k (4/(w·ā⁻¹w))^{d/2}` for `w ≠ 0`, from
   `∂_kḠ = ∫_0^∞ ∂_kP̄ dt` and the Gamma integral; hence `Ḡ` is `C^∞` on `{w ≠ 0}` for
   `d ⩾ 2` (`regL_contDiffOn_homogenizedEllipticGreen`,
-  `regL_contDiffAt_homogenizedEllipticGreen_of_two_le`);
+  `regL_contDiffAt_homogenizedEllipticGreen_of_two_le`, and its case `d > 2`
+  `regL_contDiffAt_homogenizedEllipticGreen`);
 * `regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le` (`d ⩾ 2`):
   `∑_{i,j} ā_{ij} ∂_i∂_jḠ(w) = 0` for `w ≠ 0`: `∂_i∂_jḠ = ∫_0^∞ ∂_i∂_jP̄ dt`
   (`coordinateDerivative_two_homogenizedEllipticGreen_of_two_le`), the heat equation
@@ -105,25 +104,6 @@ theorem regL_homogenizedEllipticGreen_eq_closedForm (hd : 2 < d) {A : Mat d}
   unfold regLGreenConst
   rw [add_zero]
   ring
-
-/-- **`Ḡ` is `C^∞` near every `w ≠ 0`** (`d > 2`), by the closed form. -/
-theorem regL_contDiffAt_homogenizedEllipticGreen (hd : 2 < d) {A : Mat d}
-    (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') {w : Vec d}
-    (hw : 0 < euclideanNorm w) :
-    ContDiffAt ℝ (⊤ : ℕ∞) (homogenizedEllipticGreen A) w := by
-  have hd0 : 0 < d := by omega
-  have hq := regL_quadForm_pos hd0 hsymm hA hw
-  have hopen : IsOpen {w' : Vec d | 0 < euclideanNorm w'} :=
-    isOpen_lt continuous_const (by unfold euclideanNorm euclideanSq dot; fun_prop)
-  have hloc : (fun w' => regLGreenConst A * (4 / dot w' (Matrix.mulVec A⁻¹ w')) ^
-      ((d : ℝ) / 2 - 1)) =ᶠ[𝓝 w]
-      homogenizedEllipticGreen A := by
-    filter_upwards [hopen.mem_nhds hw] with w' hw'
-    exact (regL_homogenizedEllipticGreen_eq_closedForm hd hsymm hA hw').symm
-  refine ContDiffAt.congr_of_eventuallyEq ?_ hloc.symm
-  refine contDiffAt_const.mul ?_
-  refine ContDiffAt.rpow_const_of_ne ?_ (div_pos (by norm_num) hq).ne'
-  exact contDiffAt_const.div (regL_contDiff_quadForm A).contDiffAt hq.ne'
 
 /-! ## `Ḡ` is `ā`-harmonic away from `0` -/
 
@@ -316,5 +296,13 @@ theorem regL_contDiffAt_homogenizedEllipticGreen_of_two_le (hd : 2 ≤ d) {A : M
     ContDiffAt ℝ (⊤ : ℕ∞) (homogenizedEllipticGreen A) w :=
   (regL_contDiffOn_homogenizedEllipticGreen hd hsymm hA).contDiffAt
     ((isOpen_lt continuous_const (by unfold euclideanNorm euclideanSq dot; fun_prop)).mem_nhds hw)
+
+/-- **`Ḡ` is `C^∞` near every `w ≠ 0`** (`d > 2`): the case `d > 2` of
+`regL_contDiffAt_homogenizedEllipticGreen_of_two_le`. -/
+theorem regL_contDiffAt_homogenizedEllipticGreen (hd : 2 < d) {A : Mat d}
+    (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') {w : Vec d}
+    (hw : 0 < euclideanNorm w) :
+    ContDiffAt ℝ (⊤ : ℕ∞) (homogenizedEllipticGreen A) w :=
+  regL_contDiffAt_homogenizedEllipticGreen_of_two_le hd.le hsymm hA hw
 
 end QSH
