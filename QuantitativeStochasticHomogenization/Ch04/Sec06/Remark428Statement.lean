@@ -111,7 +111,7 @@ def remark_4_28_statement : Prop :=
     Integrable (fun z => euclideanNorm z * f z) volume →
     (eLpNorm (g []) 2 volume).toReal + ∑ i : Fin 2, (eLpNorm (g [i]) 2 volume).toReal +
         ∑ i : Fin 2, ∑ j : Fin 2, (eLpNorm (g [i, j]) 2 volume).toReal +
-        ∑ i : Fin 2, ∫ z, |g [i] z| + ∫ z, euclideanNorm z * |f z| ≤ M →
+        (∑ i : Fin 2, ∫ z, |g [i] z|) + ∫ z, euclideanNorm z * |f z| ≤ M →
     ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
       ∀ S : HomogenizationData P, ∀ e : Vec 2, euclideanNorm e < 1 →
       ∀ r : ℝ, 1 ≤ r → ∀ x : Vec 2,
