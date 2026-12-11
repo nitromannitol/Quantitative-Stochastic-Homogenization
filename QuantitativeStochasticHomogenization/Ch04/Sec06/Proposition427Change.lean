@@ -135,7 +135,8 @@ theorem p427AdaptedHeatKernel_frameRoot {U : Mat d} (hU : U.transpose * U = 1)
 
 /-! ## The covariance Gaussians `G_u` -/
 
-/-- The initial times `α_k = r²` of the covariance path. -/
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. The initial times `α_k = r²` of the covariance path. -/
 def p427CovAlpha (r : ℝ) : Fin d → ℝ := fun _ => r ^ 2
 
 /-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
@@ -149,6 +150,8 @@ covariance `2r²Σ(u)`. -/
 def p427CovTimes (lam : Fin d → ℝ) (r u : ℝ) : Fin d → ℝ :=
   fun k => p427CovAlpha r k + p427CovBeta lam r k * u
 
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. The times of the covariance path: `t_k(u) = (1 + (λ_k − 1)u) r²`, i.e. `2r²Σ(u)` in the frame. -/
 theorem p427CovTimes_eq (lam : Fin d → ℝ) (r u : ℝ) :
     p427CovTimes lam r u = fun k => (1 + (lam k - 1) * u) * r ^ 2 := by
   funext k
@@ -268,6 +271,8 @@ theorem p427_integral_rotKernel_two_eq {U : Mat d} (hU : U.transpose * U = 1)
           integral_finsetSum _ fun j _ => (hint2 j).const_mul _]
         exact Finset.sum_congr rfl fun j _ => integral_const_mul _ _
 
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. The times of the covariance path are measurable in `u`. -/
 theorem p427_measurable_covTimes (lam : Fin d → ℝ) (r : ℝ) :
     Measurable fun p : Vec d × ℝ => p427CovTimes lam r p.2 := by
   show Measurable fun p : Vec d × ℝ => fun k => p427CovAlpha r k + p427CovBeta lam r k * p.2
@@ -450,10 +455,13 @@ theorem p427_norm_mulVecCLM_le (A : Mat d) : ‖p427MulVecCLM A‖ ≤ ∑ i, �
           (fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _) (Finset.mem_univ i))
           (norm_nonneg _)
 
-/-- The linear map `y ↦ −diag(σ(u)^{-1/2}) U y`, `σ_k(u) = 1 + (λ_k − 1)u`. -/
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. The linear map `y ↦ −diag(σ(u)^{-1/2}) U y`, `σ_k(u) = 1 + (λ_k − 1)u`. -/
 def p427CovMat (U : Mat d) (lam : Fin d → ℝ) (u : ℝ) : Mat d :=
   -(Matrix.diagonal (fun k => (Real.sqrt (1 + (lam k - 1) * u))⁻¹) * U)
 
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. The coordinates of `p427CovMat U lam u y`. -/
 theorem p427CovMat_mulVec_apply (U : Mat d) (lam : Fin d → ℝ) (u : ℝ) (y : Vec d) (k : Fin d) :
     (p427CovMat U lam u *ᵥ y) k = -((Real.sqrt (1 + (lam k - 1) * u))⁻¹ * (U *ᵥ y) k) := by
   rw [p427CovMat, Matrix.neg_mulVec, ← Matrix.mulVec_mulVec, Pi.neg_apply,
