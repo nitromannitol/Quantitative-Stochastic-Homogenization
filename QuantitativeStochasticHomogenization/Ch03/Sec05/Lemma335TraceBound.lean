@@ -87,8 +87,7 @@ theorem HalfSpace335.traceBound {Λ : ℝ} (hΛ : 1 ≤ Λ) {S : Mat (n + 1)} (h
     euclideanNorm_mulVec_le_of_abs_dot_le hSs hΛ0 fun η => by
       rw [abs_of_nonneg ((euclideanSq_nonneg η).trans (hS η).1)]; exact (hS η).2
   have hSe : 1 ≤ dot (S.mulVec e) e := by
-    have hee : euclideanSq e = 1 := by
-      have h := he; unfold euclideanNorm at h; rwa [Real.sqrt_eq_one] at h
+    have hee : euclideanSq e = 1 := dot_self_eq_one he
     rw [dot_comm', ← hee]; exact (hS e).1
   -- `V ∈ L²(U)`
   have hq2 : MemLp (fun x => eval x q) 2 (volume.restrict U) := by

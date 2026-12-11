@@ -160,15 +160,8 @@ theorem dirichletApprox_dilated (hΛ : 1 ≤ Λ) {δ C₁ β s' X : ℝ} (hδ : 
 
 /-! ### The flat cylinder of `H_e` -/
 
-/-- `e · e = 1` for a Euclidean unit vector. -/
-theorem dot_self_eq_one {e : Vec d} (he : euclideanNorm e = 1) : dot e e = 1 := by
-  have h := he
-  unfold euclideanNorm at h
-  rw [Real.sqrt_eq_one] at h
-  exact h
-
 /-- `x · e ≤ |x|` for a Euclidean unit vector `e`. -/
-theorem dot_le_euclideanNorm {e : Vec d} (he : euclideanNorm e = 1) (x : Vec d) :
+private theorem dot_le_euclideanNorm {e : Vec d} (he : euclideanNorm e = 1) (x : Vec d) :
     dot x e ≤ euclideanNorm x := by
   have h := DefiningFunction.abs_dot_le x e
   rw [he, mul_one] at h
@@ -220,12 +213,9 @@ theorem exists_flatCylinder (hd : 2 ≤ d) {e : Vec d} (he : euclideanNorm e = 1
 
 /-! ### Volumes and polynomials on half balls -/
 
-/-- `(c x) · e = c (x · e)`. -/
-theorem dot_smul_left_e (c : ℝ) (x e : Vec d) : dot (c • x) e = c * dot x e := by
-  simp only [dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
-
 /-- The ball `B_{r/2}((r/2) e)` lies in the half ball `E_r = B_r ∩ H_e`. -/
-theorem ball_center_subset_halfBall {e : Vec d} (he : euclideanNorm e = 1) {r : ℝ} (hr : 0 < r) :
+private theorem ball_center_subset_halfBall {e : Vec d} (he : euclideanNorm e = 1) {r : ℝ}
+    (hr : 0 < r) :
     ball ((r / 2) • e) (r / 2) ⊆ ball 0 r ∩ halfSpace e := fun x hx => by
   have hx' : euclideanNorm (x - (r / 2) • e) < r / 2 := hx
   have hzn : euclideanNorm ((r / 2) • e) = r / 2 := by
@@ -240,7 +230,7 @@ theorem ball_center_subset_halfBall {e : Vec d} (he : euclideanNorm e = 1) {r : 
   have e1 : dot ((r / 2) • e - x) e = r / 2 - dot x e := by
     have : dot ((r / 2) • e - x) e = dot ((r / 2) • e) e - dot x e := by
       simp only [dot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
-    rw [this, dot_smul_left_e, dot_self_eq_one he, mul_one]
+    rw [this, TwoScale.dot_smul_left', HalfSpace335.dot_self_eq_one he, mul_one]
   linarith
 
 /-- `|B_{2r}| ≤ 4^d |E_r|`: `|B_{2r}| = 4^d |B_{r/2}|` and `B_{r/2}((r/2) e) ⊆ E_r`. -/
@@ -324,7 +314,7 @@ theorem scalarRms_ball_le_halfBall (k : ℕ) :
 weak gradient, and by the Meyers estimate (3.14) for the constant field `A` (hypothesis `hMey`, the
 form of `meyers_halfBall`) `q ∈ W^{1,2+δ}(B_{2r})` with
 `‖∇q‖_{L̲^{2+δ}(B_{2r})} ≤ C_M (4r)⁻¹ ‖q‖_{L̲²(B_{4r})}`, as in `dirichletApprox_of_bound`. -/
-theorem polyData (hd : 2 ≤ d) {δ CM : ℝ} (hδd : δ ≤ 1 / d) (hCM : 0 ≤ CM) (A : Mat d)
+private theorem polyData (hd : 2 ≤ d) {δ CM : ℝ} (hδd : δ ≤ 1 / d) (hCM : 0 ≤ CM) (A : Mat d)
     (hMey : ∀ R : ℝ, 0 < R → ∀ (u : Vec d → ℝ) (g : Vec d → Vec d),
       MemLp u 2 (volume.restrict (ball 0 R)) →
       (∀ i, MemLp (fun x => g x i) 2 (volume.restrict (ball 0 R))) →
@@ -387,7 +377,7 @@ theorem polyData (hd : 2 ≤ d) {δ CM : ℝ} (hδd : δ ≤ 1 / d) (hCM : 0 ≤
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hosc (by positivity)) hCM
 
 /-- The dilated flat cylinder `W = 4r V` lies between `E_r` and `B_{2r} ∩ H_e`. -/
-theorem dilated_cylinder_props {e : Vec d} {V : Set (Vec d)}
+private theorem dilated_cylinder_props {e : Vec d} {V : Set (Vec d)}
     (hV1 : ball 0 (1 / 4) ∩ halfSpace e ⊆ V) (hV2 : V ⊆ ball 0 (1 / 2) ∩ halfSpace e)
     {r : ℝ} (hr : 0 < r) :
     ball 0 r ∩ halfSpace e ⊆ (4 * r) • V ∧ (4 * r) • V ⊆ ball 0 (2 * r) ∩ halfSpace e := by
@@ -399,7 +389,7 @@ theorem dilated_cylinder_props {e : Vec d} {V : Set (Vec d)}
     rw [inv_mul_lt_iff₀ hc]
     linarith
   · show 0 < dot ((4 * r)⁻¹ • x) e
-    rw [dot_smul_left_e]
+    rw [TwoScale.dot_smul_left']
     exact mul_pos (inv_pos.2 hc) hx.2
   · obtain ⟨y, hy, rfl⟩ := Set.mem_smul_set.1 hx
     obtain ⟨hy1, hy2⟩ := hV2 hy
@@ -408,7 +398,7 @@ theorem dilated_cylinder_props {e : Vec d} {V : Set (Vec d)}
       have h := mem_ball_zero_iff''.1 hy1
       nlinarith
     · show 0 < dot ((4 * r) • y) e
-      rw [dot_smul_left_e]
+      rw [TwoScale.dot_smul_left']
       exact mul_pos hc hy2
 
 /-- **(3.52) on `E_r` at one scale**, for one coefficient field (the step of
@@ -555,7 +545,7 @@ theorem dirichletApprox_halfBall (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {δ CM C₁ β 
 
 /-- The rate of (3.52) on `E_r`: from `‖u - q‖² ≤ C₁ (K ρ)² ρ'` and `ρ' ≤ 2 F²`,
 `‖u - q‖ ≤ √(2C₁) K F ρ`. -/
-theorem rate_of_sq {x C₁ K ρ ρ' F : ℝ} (hx : 0 ≤ x) (hC₁ : 0 ≤ C₁) (hK : 0 ≤ K) (hρ : 0 ≤ ρ)
+private theorem rate_of_sq {x C₁ K ρ ρ' F : ℝ} (hx : 0 ≤ x) (hC₁ : 0 ≤ C₁) (hK : 0 ≤ K) (hρ : 0 ≤ ρ)
     (hF : 0 ≤ F) (h : x ^ 2 ≤ C₁ * (K * ρ) ^ 2 * ρ') (h' : ρ' ≤ 2 * F ^ 2) :
     x ≤ Real.sqrt (2 * C₁) * K * F * ρ := by
   have hsq : x ^ 2 ≤ (Real.sqrt (2 * C₁) * K * F * ρ) ^ 2 := by
