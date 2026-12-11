@@ -87,7 +87,8 @@ Refute-first notes:
 
 Open input (b23b): a hypothesis of Lemma 9.14 for `d = 2` ((9.65), AKM.txt 23207–23213), with
 `f = P̄(1, ·)`; team A's chapter (proof as in AKM.txt 12104 ff., "we argue as in the proof of
-Proposition 4.27"); statement draft for review, not approved.
+Proposition 4.27"); statement approved and frozen at d1cbc781 (lc-coord2 2026-12-11; erratum
+E-4.28-f, bounded-class form).
 -/
 
 open MeasureTheory
@@ -107,7 +108,8 @@ bounded-class form (ruling D5-unif): `C` is chosen before `f` and before the law
 printed (uniform `C` over a bounded class): the printed proof gives it; Lemma 9.14 for `d = 2`
 needs it.
 
-Open input (b23b); statement draft for review, not approved. -/
+Open input (b23b); statement approved and frozen at d1cbc781 (lc-coord2 2026-12-11; erratum
+E-4.28-f, bounded-class form). -/
 def remark_4_28_statement : Prop :=
   ∀ Λ : ℝ, 1 ≤ Λ → ∀ M : ℝ, ∀ s : ℝ, 0 < s → s < 2 →
     ∃ C : ℝ, 0 < C ∧ ∀ (f : Vec 2 → ℝ) (g : List (Fin 2) → Vec 2 → ℝ), IsSobolevFamily 2 f g →
