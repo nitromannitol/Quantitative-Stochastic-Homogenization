@@ -225,15 +225,13 @@ theorem euclideanHeatKernel_sub_comm (t : ℝ) (u v : Vec d) :
   unfold euclideanHeatKernel
   rw [euclideanSq_sub_comm₉]
 
-/-- **The Gaussian convolution** (8.62): `∫ G_β(t, z − y) G_β(s, x − z) dz = (4π/β)^{d/2} G_β(t + s, y − x)`
-for `G_β(t, w) = t^{-d/2} e^{-β|w|²/(4t)}`, with the integrability. -/
-theorem integral_gaussianDecay_mul {β t s : ℝ} (hβ : 0 < β) (ht : 0 < t) (hs : 0 < s)
+/-- **The Gaussian convolution** (8.62) is integrable:
+`z ↦ G_β(t, z − y) G_β(s, x − z)`, `G_β(t, w) = t^{-d/2} e^{-β|w|²/(4t)}`. Its value is main's
+`QSH.integral_gaussianDecay_mul` (`Ch08/Sec06/GreenInputs.lean`), used in `integral_gaussianDecay_mul_comm`. -/
+theorem integrable_gaussianDecay_mul {β t s : ℝ} (hβ : 0 < β) (ht : 0 < t) (hs : 0 < s)
     (x y : Vec d) :
-    Integrable (fun z => gaussianDecay β t (z - y) * gaussianDecay β s (x - z)) ∧
-    ∫ z, gaussianDecay β t (z - y) * gaussianDecay β s (x - z) =
-      (4 * Real.pi / β) ^ ((d : ℝ) / 2) * gaussianDecay β (t + s) (y - x) := by
+    Integrable (fun z => gaussianDecay β t (z - y) * gaussianDecay β s (x - z)) := by
   set c := (4 * Real.pi / β) ^ ((d : ℝ) / 2) with hc
-  have hc0 : 0 ≤ c := Real.rpow_nonneg (by positivity) _
   have hpt : ∀ z, gaussianDecay β t (z - y) * gaussianDecay β s (x - z) =
       c * (euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x)) := by
     intro z
@@ -255,12 +253,18 @@ theorem integral_gaussianDecay_mul {β t s : ℝ} (hβ : 0 < β) (ht : 0 < t) (h
     refine ⟨hcont.aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hnn), hlin']
     exact ENNReal.ofReal_lt_top
-  have hval : ∫ z, euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) =
-      gaussianDecay β (t + s) (y - x) := by
-    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hnn) hcont.aestronglyMeasurable,
-      hlin', ENNReal.toReal_ofReal (gaussianDecay_pos (by linarith) _).le]
-  refine ⟨(hint.const_mul c).congr (Eventually.of_forall fun z => (hpt z).symm), ?_⟩
-  rw [integral_congr_ae (Eventually.of_forall hpt), integral_const_mul, hval]
+  exact (hint.const_mul c).congr (Eventually.of_forall fun z => (hpt z).symm)
+
+/-- Main's Gaussian convolution `QSH.integral_gaussianDecay_mul`, with the arguments in the order of
+Step 1: `∫ G_β(t, z − y) G_β(s, x − z) dz = (4π/β)^{d/2} G_β(t + s, y − x)`. -/
+theorem integral_gaussianDecay_mul_comm {β t s : ℝ} (hβ : 0 < β) (ht : 0 < t) (hs : 0 < s)
+    (x y : Vec d) :
+    ∫ z, gaussianDecay β t (z - y) * gaussianDecay β s (x - z) =
+      (4 * Real.pi / β) ^ ((d : ℝ) / 2) * gaussianDecay β (t + s) (y - x) := by
+  rw [← QSH.integral_gaussianDecay_mul hβ ht hs y x]
+  refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+  simp only
+  rw [gaussianDecay_sub_comm β t z y, gaussianDecay_sub_comm β s x z]
 
 /-- `G_{2α}(t, v) G_γ(t, v) = G_{α+γ/2}(t, v)²`. -/
 theorem gaussianDecay_mul_eq_sq (α γ t : ℝ) (v : Vec d) :
@@ -317,7 +321,8 @@ theorem gaussian_amgm {α γ t s lam : ℝ} (hα : 0 < α) (hγ : 0 < γ) (ht : 
   set cγ := (4 * Real.pi / γ) ^ ((d : ℝ) / 2) with hcγ
   have hcγ0 : 0 ≤ cγ := Real.rpow_nonneg (by positivity) _
   have hsd : 0 ≤ s ^ (-(d : ℝ) / 2) := Real.rpow_nonneg hs.le _
-  obtain ⟨hQi, hQv⟩ := integral_gaussianDecay_mul (d := d) (by positivity : 0 < 2 * α) ht hs x y
+  have hQi := integrable_gaussianDecay_mul (d := d) (by positivity : 0 < 2 * α) ht hs x y
+  have hQv := integral_gaussianDecay_mul_comm (d := d) (by positivity : 0 < 2 * α) ht hs x y
   set Q : Vec d → ℝ := fun z => cγ * s ^ (-(d : ℝ) / 2) *
     (gaussianDecay (2 * α) t (z - y) * gaussianDecay (2 * α) s (x - z)) with hQ
   have hQi' : Integrable Q := hQi.const_mul _
