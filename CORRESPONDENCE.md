@@ -3194,6 +3194,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `∂_iP̄(2τ) = P̄(τ) ∗ ∂_iP̄(τ)` (`coordinateDerivative_homogenizedHeatKernel_two_mul`, the semigroup property of `P̄`),
   the bounded, periodic, mean-zero `H = F ∗ ∂_iP̄(τ)` (`abs_integral_mul_coordinateDerivative_of_periodic_le`) and (3.109)
   for `P̄` (`abs_integral_mul_homogenizedHeatKernel_of_periodic_le`, Lemma 9.7).
+  The mean itself (`Ch09/Sec01/Lemma910Step2Expect.lean`): `exists_abs_integral_expectation_flux_le`, for `t, s ⩾ 1` the
+  pairing `∫ (ā − a(y))∇u(t, y)·∇P̄(s, x − y) dy` is integrable in `a` and its expectation is
+  `⩽ C t^{d/4}((1 + θ(s/4))^d − 1)`: Fubini, `m` periodic a.e. (`ae_solutionGradient_translate`: stationarity of `u` and
+  uniqueness of weak gradients; `ae_coefficientVersion_add`) replaced by its periodic version
+  (`exists_periodic_ae_eq_l910`), `‖m‖_{L¹(□)} ⩽ C t^{d/4}` (`integrableOn_expectation_cell` and
+  `exists_integral_solutionGradient_mul_gauss_le`, from the local `L²` bound of Lemma 9.2).
 
 ## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
 
