@@ -6173,7 +6173,7 @@ side is $O(L^{-2})$.
   `correctorHeatAverage_eq_add_const`), so the integrand in `z` is unchanged a.e. (`integrand_eq_of_ae_sub_const`) and
   the random variable of the statement is the same a.s. (`ae_integral_transfer`); `exists_continuous_transfer` gives the
   correctors with continuous, jointly measurable potentials of `measurableCorrectors` (b19) for which this holds.
-- `Ch09/Sec02/Lemma919Flux.lean`, FILL (c95h, (9.87), "some computations omitted for brevity", AKM.txt 23766-23790):
+- `Ch09/Sec02/Lemma919Flux.lean`, difference of form (lc-chk2 FORCED, L919-RQ2) (c95h, (9.87), "some computations omitted for brevity", AKM.txt 23766-23790):
   the computation (6.27) of Lemma 6.7 done directly for `K` (no mollifier, no ε-scaling; `lemma_6_7_statement` is the
   mollified expansion). Pointwise `a∇K = ā∇Q + ∑_k ∂_kQ (a(e_k + ∇φ_k) − āe_k) + ∑_k (φ_k − c_k) a∇∂_kQ`
   (`mulVec_twoScaleGrad`); by (6.6) and (6.5) the row divergence of the skew field `∂_kQ (S_k − c)` is weakly divergence

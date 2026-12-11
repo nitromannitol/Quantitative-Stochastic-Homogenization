@@ -16,7 +16,9 @@ S_{e_k,ji}(z) − (S_{e_k,ji} ∗ Φ(t′, ·))(0) rather than S_{e_k,ji}(z) −
 are free to make this replacement while keeping the validity of the lemma by the skew-symmetry of
 S_{e_k}."
 
-FILL (c95 scout (i), card c95h item (1)): the computation the book omits. Lemma 6.7 in the
+Difference of form (lc-chk2 L919-RQ2, FORCED): Lemma 6.7 cannot be applied literally to K (no
+mollifier); its identity (6.30) is done for K. The ∂ₜ/ā∇Q computations the book omits are written
+out. Lemma 6.7 in the
 library (`lemma_6_7_statement`) is the ε-scaled, mollified expansion, which `K` (9.59) is not, so
 the computation is done directly for `K`, by the same identity (6.27): with the flux identity
 `a(e_k + ∇φ_k) − ā e_k = ∇·S_k` (6.6) and the skew-symmetry of `S_k` (6.5),
@@ -455,7 +457,10 @@ derivative `∂ₜK` (`τK`), a slice `u = P(t + s − t′, x, ·)` with weak g
 heat equation `∇·ā∇Q = ∂ₜP̄ − ∇·ā∇²P̄ m` written as `divMulVecGrad A Q = τP − W`,
 `|∫ (∂ₜK u + a∇K · g)| ≤ ∫ (f + g)|∇²Q||∇_zP| + |∫ W u| + |∫ (∂ₜK − ∂ₜP̄) u|`,
 with `f = ∑_{i,j,k} |S_{k,ij} − c'_{k,ij}|` (9.88) and `g = ∑_{i,j,k} |a_ij(φ_k − c_k)|` (9.89); the
-first term on the right is a `lintegral`, so no integrability of `(f + g)|∇²Q||∇_zP|` is needed. -/
+first term on the right is a `lintegral`, so no integrability of `(f + g)|∇²Q||∇_zP|` is needed.
+Difference of form (lc-chk2 L919-RQ2, FORCED): Lemma 6.7 cannot be applied literally to K (no
+mollifier); its identity (6.30) is done for K. The ∂ₜ/ā∇Q computations the book omits are written
+out. -/
 theorem abs_integral_le_9_87 (a : Vec d → Mat d) (A : Mat d) {Q : Vec d → ℝ}
     (hQ : ContDiff ℝ (⊤ : ℕ∞) Q) (φv : Fin d → Vec d → ℝ) (Dφ : Fin d → Vec d → Vec d)
     (c : Fin d → ℝ) (S : Fin d → Vec d → Mat d) (cS : Fin d → Mat d)
