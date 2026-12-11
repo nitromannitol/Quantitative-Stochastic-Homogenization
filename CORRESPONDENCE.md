@@ -4669,7 +4669,17 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   (`hasWeakGradient_ellipticGreenOf`, `greenGradientTimeSq_of_energyBound`), repeated with the weak gradient of
   `P(t, ·, y)` in place of `IsParabolicGreenRegular` and the (8.51) slice bound at `r = √t` (erratum 8.5-c (ii),
   `green_slice_large_of_grad`) in place of (E.8): `GreenGradientTimeSq`, `DG = ∫_0^∞ ∇ₓP dt` a.e. (uniqueness of weak
-  gradients), `∇·(a DG) = 0` off `y`. `d = 2` pending.
+  gradients), `∇·(a DG) = 0` off `y`.
+- **The equation of `G(·, y)` off `y` for `d = 2`** (`Corollary821GreenEquation.lean`,
+  `greenGradient_equation_of_holder_two`; filled gap, ruling lc-coord 10 Dec 2026 09:24Z, option (1), the `d = 2` route
+  of Theorem 8.16): the time bound `GreenGradientTimeSq` from (E.8) and the oscillation on cylinders
+  `NashHolderOscillationPar` (`greenGradientTimeSq_of_holder_of_weakGradient`), and `DG = ∫_0^∞ ∇ₓP dt` from
+  `hasWeakGradient_ellipticGreenOf_two_of_weakGradient`, with the spatial oscillation `NashHolderOscillation` read off
+  the oscillation on cylinders and (8.47) (`nashHolderOscillation_of_par`, filled gap N4). The Section 8.5 lemmas take
+  only the weak gradients of the slices `P(t, ·, y)` (`_of_weakGradient` versions of `green_slice_sqrt_energy`,
+  `lintegral_greenDxP_sq_poleAnnulus_le`, `green_slice_holder`, `lintegral_greenDxP_sq_poleAnnulus_le_holder`,
+  `greenGradientTimeSq_of_holder`, `hasWeakGradient_ellipticGreenOf_two`; the statements with
+  `IsParabolicGreenRegular` are unchanged, now their corollaries; lead ruling N3).
 - **The random assembly** (`Ch08/Sec06/Corollary821Assembly.lean`, `corollary_8_21_of_gradientInputs`): ROUTE
   DEVIATION, erratum 8.21-small. `corollary_8_21_statement` from `theorem_8_20_statement` and the named input
   `Corollary821GradientInputs` ((8.75) above a random field `Y_g`), with `δ = δ₂₀/2`,
@@ -4687,8 +4697,20 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   - (8.74) at every `w` with `|w − y| ⩾ R/4` (audit ra205 N3; `Y₂₀` at `σ′ = (σ+d)/2`, `q = σ′/σ`);
   - `p = 1/(1−θ′)`, `θ′ = min(δ₇₄/2, (d−σ)/(2d))`, `pσ ⩽ σ′`, `δ₁ = min(δ₇₄, θ)/d`.
   `δ_g`, `C₀g` are chosen before `CA`. `corollary_8_21_of_scaleInputs`: `corollary_8_21_statement` from the same inputs.
-- Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; `d = 2` named
-  (`Corollary821GradientInputsTwo`). Route audit ra207: PASS.
+- **The random layer for `d = 2`** (`Corollary821Random.lean`, `corollary821GradientInputsTwo_of_holder`): route
+  deviation, erratum E3 (and 8.21-small). The `d > 2` proof with three replacements:
+  - the combination `vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le`, applied to `u = G(·, y) − c(y)`,
+    `c(y) = ellipticGreenConstantTwo`, which has the weak gradient `DG(·, y)` (erratum E3);
+  - (8.74) up to `c(y)` (`ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two_of_rpow_le`);
+  - the equation of `G(·, y)` by `greenGradient_equation_of_holder_two`, with (E.8) at `α₀ = (2Λ)⁻¹` from
+    `greenGradientEnergyBound_of_propositionE1`.
+  Named inputs (lead rulings N1, N2): `propositionE1_statement 2 Λ` and `NashHolderOscillationPar` for every parabolic
+  Green function, with `γ_p, K_p` depending only on `Λ` (team C's `greenHolderGain_statement` with (E.3),
+  `nashHolderOscillationPar_of_holderGain`). `corollary_8_21_of_scaleInputs_holder`: `corollary_8_21_statement` from
+  `theorem_8_20_statement`, `Theorem820ScaleInputs` and these two inputs, without `Corollary821GradientInputsTwo`.
+- Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; for `d = 2` also from
+  Proposition E.1 (`d = 2`) and `NashHolderOscillationPar` (`corollary821GradientInputsTwo_of_holder`; route audit
+  pending). Route audit ra207: PASS.
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
@@ -4725,7 +4747,7 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - Status: L1 and L2 hold for every `d ⩾ 2` (ra187 F1 closed for L1-L2). The Caccioppoli step for `G − F̃` and the
   bounds on `𝐅` (`Corollary821LargeRadius.lean`) and the combination hold for `d ⩾ 2` (`_of_two_le` versions; the `d > 2`
   statements are their cases; for `d = 2` the combination is applied to `G(·, y) − c(y)`, erratum E3); the random layer at
-  `d = 2` (`Corollary821GradientInputsTwo`) is open. Route audits ra212, ra214: PASS.
+  `d = 2` is `corollary821GradientInputsTwo_of_holder` (see the section on (8.75) above). Route audits ra212, ra214: PASS.
 
 ## Section 10.1: Proposition 10.3 (`Ch10/Sec01/GeneralCoefficients.lean`, `Ch10/Sec01/Proposition103.lean`)
 
