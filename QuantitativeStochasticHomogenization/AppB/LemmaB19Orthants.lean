@@ -244,7 +244,7 @@ theorem integral_cell_parityRefl_mul (p : Fin d → Bool) {g h : Vec d → ℝ}
   linear_combination (g y * h y) * paritySign_mul_self p ε
 
 /-- `∫_□̃ f̃ = 2^d ∫_□ f` for the even reflection. -/
-theorem integral_cell_parityRefl_false {g : Vec d → ℝ}
+theorem integral_cell_parityRefl_even {g : Vec d → ℝ}
     (hg : Integrable g (volume.restrict (unitCube d))) :
     ∫ x in reflCell d, parityRefl (fun _ => false) g x = 2 ^ d * ∫ y in unitCube d, g y := by
   refine integral_cell_of_flip_ae_eq hg fun ε => ?_

@@ -190,7 +190,7 @@ theorem evenRefl_coeff_facts {f : Vec d → ℝ} (hf : MemLp f 2 (volume.restric
   have hm : MemLp (fun x => (evenRefl f x : ℂ)) 2 (volume.restrict (reflCell d)) :=
     (memLp_parityRefl _ hf).ofReal
   refine ⟨hm, ?_, summable_sq_norm_cellCoeff (by norm_num) hm, fun k => ?_⟩
-  · rw [cellCoeff_ofReal_zero, average_reflCell, integral_cell_parityRefl_false
+  · rw [cellCoeff_ofReal_zero, average_reflCell, integral_cell_parityRefl_even
       (hf.integrable one_le_two), h0, mul_zero, smul_zero, Complex.ofReal_zero]
   · have h := cellCoeff_conj (R := 2) (fun x => (evenRefl f x : ℂ)) k
     simp only [Complex.conj_ofReal] at h

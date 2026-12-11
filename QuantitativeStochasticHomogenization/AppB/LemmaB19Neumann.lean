@@ -136,7 +136,7 @@ theorem integral_grad_mul_faceTest {φ : Vec d → ℝ} {Dφ : Vec d → Vec d}
 
 /-! ## Coefficients of the reflections of `φ` and `∂_l φ` -/
 
-theorem prod_trigFactor_false (k : Fin d → ℤ) (y : Vec d) :
+theorem prod_trigFactor_even (k : Fin d → ℤ) (y : Vec d) :
     ∏ i, trigFactor false (k i) (y i) = (cosProd k y : ℂ) := by
   simp only [trigFactor, Bool.false_eq_true, ite_false, cosProd, Complex.ofReal_prod]
 
@@ -160,7 +160,7 @@ theorem cellCoeff_reflected_gradient {φ : Vec d → ℝ} {Dφ : Vec d → Vec d
     cellCoeff 2 (fun x => (reflectedGrad Dφ l x : ℂ)) k =
       Complex.I * cellFreq 2 k l * cellCoeff 2 (fun x => (evenRefl φ x : ℂ)) k := by
   rw [cellCoeff_parityRefl _ (hφ.2.1.eval l) k, cellCoeff_parityRefl _ hφ.1 k]
-  simp only [prod_trigFactor_odd, prod_trigFactor_false]
+  simp only [prod_trigFactor_odd, prod_trigFactor_even]
   have h := integral_grad_mul_faceTest hφ k l
   have e1 : ∫ y in unitCube d, (Dφ y l : ℂ) * (-Complex.I * (faceTest k l y : ℂ)) =
       -Complex.I * ((∫ y in unitCube d, Dφ y l * faceTest k l y : ℝ) : ℂ) := by
