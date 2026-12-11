@@ -4,6 +4,7 @@ import QuantitativeStochasticHomogenization.AppB.W2pBasic
 import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectedAffine
 import PDEFoundation.Sobolev.Inequalities.SobolevWholeSpaceCutoff
 import PDEFoundation.Sobolev.Inequalities.SobolevWholeSpaceMollify
+import PDEFoundation.Sobolev.Ch4.Compact
 
 /-!
 # Lemma 3.22 for `ψ ∈ W^{k,p'}_loc`: lemmas independent of the statement
@@ -249,5 +250,76 @@ theorem wkpNormRescaled_le_pow_mul_sobolevTestNormK (hd : 1 ≤ d) {ψ : Vec d �
     _ ≤ (d : ℝ≥0∞) ^ k * (volume U ^ (((j : ℝ) - k) / d) *
         PDE.eLpMeanNormOn U q (fun x => ‖iteratedFDeriv ℝ j ψ x‖)) :=
         mul_le_mul_left (pow_le_pow_right₀ (by exact_mod_cast hd) hjk) _
+
+/-! ### Mollification of a `W^{k,q}` function -/
+
+private theorem contDiff_wholeSpaceMollify' {a : ℝ} (ha : 0 < a) {h : Vec d → ℝ}
+    (hh : LocallyIntegrable h volume) : ContDiff ℝ (⊤ : ℕ∞) (PDE.wholeSpaceMollify a h) :=
+  have hρ := PDE.isConvexApproxKernel_unitConvexApproxKernel (d := d)
+  (PDE.hasCompactSupport_scaledConvexApproxKernel hρ.compactSupport ha).contDiff_convolution_left
+    (ContinuousLinearMap.lsmul ℝ ℝ) (PDE.contDiff_scaledConvexApproxKernel hρ a) hh
+
+/-- `|ρ_a ⋆ h| ≤ ‖h‖_{L^∞}` pointwise. -/
+theorem abs_wholeSpaceMollify_le {a : ℝ} (ha : 0 < a) {h : Vec d → ℝ} (hh : MemLp h ∞ volume)
+    (x : Vec d) : |PDE.wholeSpaceMollify a h x| ≤ (eLpNorm h ∞ volume).toReal := by
+  have hρ := PDE.isConvexApproxKernel_unitConvexApproxKernel (d := d)
+  set K := PDE.scaledConvexApproxKernel (PDE.unitConvexApproxKernel (d := d)) a
+  set M := (eLpNorm h ∞ volume).toReal
+  have hK0 : ∀ y, 0 ≤ K y := PDE.scaledConvexApproxKernel_nonneg hρ ha
+  have hae : ∀ᵐ y ∂(volume : Measure (Vec d)), ‖h y‖ ≤ M := by
+    filter_upwards [ae_le_eLpNormEssSup (f := h) (μ := volume)] with y hy
+    rw [← eLpNorm_exponent_top hh.aestronglyMeasurable] at hy
+    rw [← toReal_enorm]
+    exact ENNReal.toReal_mono hh.eLpNorm_lt_top.ne hy
+  have hae' : ∀ᵐ t ∂(volume : Measure (Vec d)), ‖K t * h (x - t)‖ ≤ K t * M := by
+    filter_upwards [(Measure.measurePreserving_sub_left volume x).quasiMeasurePreserving.ae
+      hae] with t ht
+    rw [norm_mul, Real.norm_of_nonneg (hK0 t)]
+    exact mul_le_mul_of_nonneg_left ht (hK0 t)
+  have e : PDE.wholeSpaceMollify a h x = ∫ t, K t * h (x - t) := by
+    simp [PDE.wholeSpaceMollify, convolution_def, K]
+  rw [e, ← Real.norm_eq_abs]
+  calc ‖∫ t, K t * h (x - t)‖ ≤ ∫ t, K t * M :=
+        norm_integral_le_of_norm_le ((PDE.integrable_scaledConvexApproxKernel hρ ha).mul_const M)
+          hae'
+    _ = M := by rw [integral_mul_const, PDE.integral_scaledConvexApproxKernel hρ ha, one_mul]
+
+/-- Young's inequality for the mollifier, every `q ∈ [1, ∞]`: `‖ρ_a ⋆ h‖_{L^q} ≤ ‖h‖_{L^q}`. -/
+theorem eLpNorm_wholeSpaceMollify_le_of_memLp {a : ℝ} (ha : 0 < a) {q : ℝ≥0∞} (hq : 1 ≤ q)
+    {h : Vec d → ℝ} (hh : MemLp h q volume) :
+    eLpNorm (PDE.wholeSpaceMollify a h) q volume ≤ eLpNorm h q volume := by
+  rcases eq_or_ne q ∞ with rfl | hqt
+  · have hc := (contDiff_wholeSpaceMollify' ha (hh.locallyIntegrable le_top)).continuous
+    rw [eLpNorm_exponent_top hc.aestronglyMeasurable]
+    refine (eLpNormEssSup_le_of_ae_bound (C := (eLpNorm h ∞ volume).toReal)
+      (Eventually.of_forall fun x => ?_)).trans_eq (ENNReal.ofReal_toReal hh.eLpNorm_lt_top.ne)
+    rw [Real.norm_eq_abs]
+    exact abs_wholeSpaceMollify_le ha hh x
+  · exact (PDE.contDiff_memLp_convolution_scaledConvexApproxKernel
+      PDE.isConvexApproxKernel_unitConvexApproxKernel ha hq hqt hh).2.2
+
+/-- The classical derivatives of the mollification of `φ ∈ W^{k,q}(ℝ^d)` are the mollifications of
+its weak derivatives. -/
+theorem IsWkp.listDerivative_wholeSpaceMollify {q : ℝ≥0∞} (hq : 1 ≤ q) {k : ℕ}
+    {φ : Vec d → ℝ} {G : List (Fin d) → Vec d → ℝ} (hφ : IsWkp univ q k φ G) {a : ℝ}
+    (ha : 0 < a) :
+    ∀ l : List (Fin d), l.length ≤ k →
+      listDerivative l (PDE.wholeSpaceMollify a φ) = PDE.wholeSpaceMollify a (G l)
+  | [], _ => by rw [hφ.nil]; rfl
+  | i :: l, hl => by
+    have hl' : l.length < k := by simpa using hl
+    have hρ := PDE.isConvexApproxKernel_unitConvexApproxKernel (d := d)
+    show coordinateDerivative i (listDerivative l _) = _
+    rw [IsWkp.listDerivative_wholeSpaceMollify hq hφ ha l hl'.le]
+    have hw := hφ.weak l i hl'
+    have hw' : PDE.HasWeakPartialDerivOn univ i (G l) (G (i :: l)) :=
+      fun ψ h1 h2 h3 => hw.2.2 ψ ⟨h1, h2, h3⟩
+    have hloc : LocallyIntegrable (G l) volume := by
+      have := hφ.memLp l hl'.le
+      rw [Measure.restrict_univ] at this
+      exact this.locallyIntegrable hq
+    exact PDE.euclideanCoordDeriv_convolution_eq_of_hasWeakPartialDerivOn
+      (PDE.hasCompactSupport_scaledConvexApproxKernel hρ.compactSupport ha)
+      (PDE.contDiff_scaledConvexApproxKernel hρ a) hloc hw'
 
 end QSH
