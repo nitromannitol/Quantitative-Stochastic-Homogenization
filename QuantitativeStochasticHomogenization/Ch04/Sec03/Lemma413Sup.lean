@@ -18,10 +18,10 @@ Section 4.3, Lemma 4.13, (4.34):
 `A₁(z, r) = {u ∈ A₁ : ‖∇u‖_{L²(Φ_{z,r})} ≤ 1}` and the supremum is
 `commutatorSup a ā z r`.
 
-The commutator estimate for the corrected coordinates `eⱼ + ∇φ_{eⱼ}`
-(`CommutatorEstimateAt`, with constants chosen before the law in
-`exists_uniform_commutator_linear`) is Steps 1, 2 and 4 of the book's proof. This file adds
-Step 3, the passage to the supremum over `A₁(z, r)`:
+The commutator estimate for the corrected coordinates `eⱼ + ∇φ_{eⱼ}` (`CommutatorEstimateAt`,
+with constants chosen before the law) is derived from `lemma_4_13` in
+`Ch04/Sec06/UniformCommutatorLinear.lean`. This file adds Step 3, the passage to the supremum
+over `A₁(z, r)`:
 
 * `commutatorSup_le`: the deterministic bound `commutatorSup ≤ 2Λ` (used for `r < r₀` in the proof of Lemma 4.13), for every
   coefficient field;

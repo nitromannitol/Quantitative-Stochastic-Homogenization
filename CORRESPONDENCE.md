@@ -121,10 +121,10 @@ of each module names the source files and commits.
   book with two changes: Proposition 4.12 is stated for `s ∈ (1, 2]`, so Steps 1 and 2 are run for
   `s ∈ (1, 2)` and the exponents `s ≤ 1` are reached by `OsBound.mono_exponent`; in Step 3 the
   auxiliary exponent is `α = d/2 - δ/(2(1+δ))`, for which `α(1+δ) + δ = d/2 (1+δ) + δ/2 >
-  d/2 (1+δ)`. Part (ii) is formalized only conditionally, together with (5.58), in the forms listed
-  in the entry for Proposition 4.3, Proposition 4.10 and Theorem 4.6 (ii) below
-  (`theorem46_expectation_and_558`, `estimate558_of_law`); (5.58) at `s = 1` with a constant chosen before
-  the law is proved (`uniformEnergyEstimate_holds`). Part (i) with its constant `C(s, d, Λ)` chosen
+  d/2 (1+δ)`. Part (ii) and (5.58) are proved with constants chosen before the law
+  (`uniformExpectationJ1_holds`, `J1Heat_sub_homogenizedJ1`; at `s = 1`, `uniformEnergyEstimate_holds`);
+  the conditional form `theorem46_expectation_and_558` is listed in the entry for Proposition 4.3,
+  Proposition 4.10 and Theorem 4.6 (ii) below. Part (i) with its constant `C(s, d, Λ)` chosen
   before the law is the statement `QSH.UniformAdditivityJ1` (`Ch04/Sec02/UniformAdditivity.lean`),
   proved with no hypothesis (`QSH.uniformAdditivityJ1_holds`, `Ch05/Sec04/FrozenProved.lean`); it is
   the hypothesis of the Section 5.4 block estimates for the localized energy. Parts (i) and (iii)
@@ -138,7 +138,7 @@ of each module names the source files and commits.
   `LocEstimate` (`LocFieldEstimate.locEstimate`).
 
 
-## Theorem 4.6 with constants chosen before the law (`Ch04/Sec02/UniformBootstrap.lean`, `Ch04/Sec02/Theorem46Uniform.lean`, `Ch04/Sec02/Theorem46UniformBase.lean`, `Ch04/Sec03/Proposition410Uniform.lean`, `Ch04/Sec04/LocalizationUniform.lean`, `Ch04/Sec06/UniformCorrectorEstimates.lean`, `Ch05/Sec03/UniformEnergyEstimate.lean`, `Ch04/Sec04/PilotLocalization.lean`, `Ch05/Sec04/FrozenFromInputs.lean`, `Ch05/Sec04/FrozenFromSlope.lean`, `Ch05/Sec04/FrozenFromCompactTests.lean`, `Ch04/Sec02/Theorem46Corner2.lean`)
+## Theorem 4.6 with constants chosen before the law (`Ch04/Sec02/UniformBootstrap.lean`, `Ch04/Sec02/Theorem46Uniform.lean`, `Ch04/Sec02/Theorem46UniformBase.lean`, `Ch04/Sec03/Proposition410Uniform.lean`, `Ch04/Sec04/LocalizationUniform.lean`, `Ch04/Sec06/UniformCorrectorEstimates.lean`, `Ch04/Sec06/UniformCommutatorLinear.lean`, `Ch05/Sec03/UniformEnergyEstimate.lean`, `Ch04/Sec04/PilotLocalization.lean`, `Ch05/Sec04/FrozenFromInputs.lean`, `Ch05/Sec04/FrozenFromSlope.lean`, `Ch05/Sec04/FrozenFromCompactTests.lean`, `Ch04/Sec02/Theorem46Corner2.lean`)
 
 - **The quantifier order.** The book's constants depend only on `(s, d, Λ)`. In the bootstrap this
   is the statement that each of Propositions 4.3, 4.10, 4.11 and 4.12 turns a constant of its
@@ -574,8 +574,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   constants chosen before the law for every `s ∈ (0, 2)` (`exists_uniform_commutator_linear_half_dim`,
   from the Gaussian inputs and Propositions 4.10 and 4.11 with constants chosen before the law,
   which are proved by `uniformGaussianInputs_holds`, `uniformImprovementOfAdditivity_holds` and
-  `uniformLocalizationEstimates_holds`; `negativeSobolevCorrector_of_uniform_inputs`), and for a
-  single law with a constant that depends on the law (`commutator_linearAverage_half_dim`).
+  `uniformLocalizationEstimates_holds`; `negativeSobolevCorrector_of_uniform_inputs`).
 - **The bounds `1 ≤ ā ≤ Λ`** (`HomogenizationData.homogenizedMatrixBounds`) use the measurability of
   `a ↦ μ(U, e)`, which the book takes for granted. It is proved in
   `Ch01/Sec02/DirichletEnergyMeasurability.lean`: the infimum (1.7) over the gradients of `H¹₀(U)`
@@ -624,7 +623,9 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `2 √d (Λ + 1)`, of the averaged gradients and fluxes of the maximizers at the loads `(0, eᵢ/2)`,
   which are polarization vectors of `J₁` (`integral_maximizer_eq_polarizationVector`,
   `integral_flux_maximizer_eq_fluxPolarizationVector`).
-- **Lemma 4.13.** `lemma413` (`Ch04/Sec03/Lemma413Statement.lean`) proves (4.34) for the corrected
+- **Lemma 4.13, earlier route (superseded; DEVIATIONS.md RW-4.13).** Lemma 4.13 is `lemma_4_13`, by the
+  printed Steps 1-4 (entry below). `exists_uniform_commutator_of_fluctuations`
+  (`Ch04/Sec03/Lemma413Statement.lean`, no users) proves (4.34) for the corrected
   coordinates with the Gaussian masks, `|∫ Φ_{z,r} (a - ā)(eⱼ + ∇φ_{eⱼ})| ≤ O_s(C r^{-α})`
   (`CommutatorEstimate`), under `Fluc(s, α)` with `α ≤ d/2`, from Proposition 3.21 and the energy
   bound below the scale at one exponent `τ ≥ s d/2`, the expectations of the averages at the rate
@@ -636,8 +637,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `D₀` is bounded pointwise by the fluctuations and, at bad scales, by the energy
   (`commutator_matching_le`); the expectations of the averages give `|D₀ - ā| ≤ C r^{-α}`
   (`matching_matrix_near`, `commutator_assembly`); below the threshold the energy bound suffices
-  (`commutator_small`). `commutatorEstimate_of_flucJ1` and `estimate558_of_commutator` insert it in
-  the proof of (5.58).
+  (`commutator_small`). The per-law form `lemma413` and the forms of (5.58) built on this route
+  (`estimate558_of_law` and the others listed in RW-4.13) were retired; (5.58) and Theorem 4.6 (ii)
+  are `J1Heat_sub_homogenizedJ1` and `uniformExpectationJ1_holds`, with constants chosen before the
+  law.
 - **The linear estimate (Step 1 of the route of Proposition 4.10).** `HeatIdentityBound` records,
   as a hypothesis, the bound that the heat identity (H) of the route gives for `r ≥ 2`:
   `|∫ Φ_{z,r} (eᵢ + ∇φ_{eᵢ}) - eᵢ| ≤ ∫_{u > r²/2} ∫ k_r(u, x) |commutator at (z - x, √u)| dx du`
@@ -645,8 +648,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   Lemma A.4 on the product of the time and space measures gives
   `|∫ Φ_{z,r} (eᵢ + ∇φ_{eᵢ}) - eᵢ| ≤ O_s(C r^{-α})` (`gradient_sub_osBound_of_heat`,
   `gradient_sub_osBound`), and linearity in the slope gives `LinearAverageEstimate`
-  (`linearAverageEstimate_of_heat`). `estimate558_of_heatIdentity` proves (5.58) with this
-  hypothesis in place of the linear estimate. The identity (H) itself is formalized below
+  (`linearAverageEstimate_of_heat`). The identity (H) itself is formalized below
   (**The heat identity (H)**).
 - **Integrability and measurability of the averages.** The gradient averages are jointly
   measurable in the center, the radius and the coefficient field (`measurable_gradientAverage_uncurry`,
@@ -655,17 +657,12 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   scales `r ≥ 1` under the energy bound (`averagesIntegrable_of_energyBound`,
   `trialIntegrable_of_energyBound`). The energy bound below the scale follows from Proposition 3.21
   and the bounds on `ā` (`gaussianEnergyBound_of_rate`), by `Φ_{z,r} ≤ (R/r)^d Φ_{z,R}` for `r ≤ R`
-  (`heatKernel_le_mul`); `estimate558_of_heatIdentityBound` is (5.58) without these hypotheses.
+  (`heatKernel_le_mul`).
 - **The bounds `I ≤ ā ≤ Λ I` from the expectations (1).** Jensen's inequality for the heat kernel
   average and for the expectation (`euclideanSq_integral_le`), with `|av|² ≤ Λ v·av`
   (`euclideanSq_coefficient_mulVec_le`), gives `|E P ξ|² ≤ E[E ξ]` and `|E F ξ|² ≤ Λ E[E ξ]`; the
   limit `r → ∞` in (1) gives `|ξ|² ≤ ξ·āξ` and `|āξ|² ≤ Λ ξ·āξ`
-  (`homogenizedMatrixBounds_of_expectedAverages`). `estimate558_of_heatBound_and_rate` is (5.58)
-  from the structure (4.12) of `A₁`, Proposition 3.21 at every exponent `τ ∈ (0, d)`, the
-  expectations (1) of the averages, the measurability of `J₁`, of the trial and of the flux
-  averages, `HeatIdentityBound`, and the conclusions of Propositions 4.11 and 4.12. From the same
-  inputs, Theorem 4.6 (i) gives `Fluc(s, d/2)` (`flucJ1_half_dim_of_heat`), and Lemma 4.13 and
-  the linear estimate hold at the exponent `d/2` (`linearAverageEstimate_half_dim`).
+  (`homogenizedMatrixBounds_of_expectedAverages`).
 - **The expectations (1) (in the book, Lemma 3.23 and (3.92)–(3.93)).**
   `expectedAveragesEstimate_of_rate` (`Ch04/Sec03/ExpectedAveragesFromRate.lean`) proves
   `ExpectedAveragesEstimate P S β` for every `β > 0`, for a law satisfying (0.10)–(0.11), from
@@ -680,16 +677,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   averages at the origin converge almost surely to these values by Proposition 3.21, with the
   envelopes `|ξ|(1 + C(1 + X^d))/2`, `Λ|ξ|(1 + C(1 + X^d))/2`, `C(1 + X^d)|ξ|²` of the energy
   bound below the scale (dominated convergence, `norm_expectation_average_sub_le`). The error is
-  `O(e^{-4π²r²})`, hence `O(r^{-β})` for every `β`. `estimate558_of_heatBound_and_law` is (5.58)
-  without the expectations (1) as a hypothesis.
+  `O(e^{-4π²r²})`, hence `O(r^{-β})` for every `β`.
 - **The heat identity: absolute convergence of the time integral.** `HeatPathwiseBound` is the
   bound of `HeatIdentityBound` with lower integrals, which is what (H) and the triangle inequality
   give; `heatIdentityBound_of_pathwise_of_rate` derives `HeatIdentityBound` from it and
   Proposition 3.21: the expected commutator at scale `ρ` is `O(ρ^{-μ})` uniformly in the center
   (`expectedCommutatorDecay_of_rate`, using that a nonnegative `O_s(θ)` variable has mean at most
   `θ(1 + 2⌈1/s⌉!)`), so by Tonelli the first moment of the time integral is finite and the lower
-  integral is almost surely the Bochner integral. `estimate558_of_pathwise_and_law` is (5.58) with
-  `HeatPathwiseBound` in place of `HeatIdentityBound`.
+  integral is almost surely the Bochner integral.
 - **The heat identity (H).** Not the book's argument for the linear estimate (the book uses the
   multiscale estimates of Lemmas 4.14–4.16): `heatIdentity_bound`
   (`Ch04/Sec03/HeatIdentityDeterministic.lean`) proves (H) and the resulting bound for a fixed
@@ -711,8 +706,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   sharp kernel `u⁻¹(1 + ½ x·E⁻¹x)G_E(x)`, `E = B(u) - uI`, of mass `(d + 1)/u`
   (`exists_heatPathwiseKernel`). For every law satisfying the assumptions and all homogenization
   data the almost sure inputs are the fields of `Corrector`, the finite Gaussian energy of the
-  corrected coordinates (Lemma 3.17) and the bounds `1 ≤ ā ≤ Λ`. `estimate558_of_law` is (5.58)
-  without the heat bound as a hypothesis.
+  corrected coordinates (Lemma 3.17) and the bounds `1 ≤ ā ≤ Λ`.
 - **(4.15), (4.22).** `J1_nonneg` and `J1_le`: `0 ≤ J₁(Ψ, p, q) ≤ Λ|p|² + |q|²` for every
   coefficient field and every nonnegative integrable mask of mass at most one, with the explicit
   constant and without Theorem 3.8 (the zero element of `A₁` and the Cauchy–Schwarz inequality
@@ -1557,8 +1551,9 @@ Proofs so far:
   scaling bound `|∫Φ(a − ā)∇u| ≤ ‖∇u‖_{L²(Φ)} H_r(z)`, (3.86) at `σ = s d/2` above the scale `Y`, and below it
   `Φ_{z,r} ≤ (Y/r)^d Φ_{z,Y}` with (4.15), so the commutator is at most `2Λ√K Y^{d/2} r^{-α}`); with it
   `exists_uniform_commutator_linear` (now with `s < 2`) and its downstream theorems moved to that module. The
-  earlier `exists_uniform_commutator_of_fluctuations` keeps its marker only for the per-law (5.58) chain
-  (`lemma413`, `commutatorEstimate_of_flucJ1`, ..., `estimate558_of_law`; DEVIATIONS.md RW-4.13).
+  per-law (5.58) chain of the earlier route (`lemma413`, `commutatorEstimate_of_flucJ1`, ...,
+  `estimate558_of_law`) was retired; the earlier `exists_uniform_commutator_of_fluctuations` has no users
+  (DEVIATIONS.md RW-4.13).
 - Lemma 4.14: `QSH.lemma_4_14`, (4.45) with `0 ≤ H_r(x) ≤ C` for every coefficient field and
   `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `r ≥ 1`, `u ∈ A₁` and `ψ ∈ H¹(ℝ^d)`
   with compact support and weak gradient `g`, with the integrability of the right side stated. The

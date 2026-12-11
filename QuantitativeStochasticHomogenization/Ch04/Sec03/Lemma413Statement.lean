@@ -7,15 +7,16 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.EstimateWitnesses
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 4.3, Lemma 4.13, (4.34), for the corrected coordinates `eⱼ + ∇φ_{eⱼ}`.
 
-`lemma413`: under `Fluc(s, α)` (`α ≤ d/2`), Proposition 3.21 (`GaussianCorrectorRate`) and the
-energy bound below the scale (`GaussianEnergyBound`) at an exponent `τ ≥ s d/2`, the expectations
-of the averages at the rate `r^{-α}` (`ExpectedAveragesEstimate`), their integrability and
-measurability, the commutator estimate `CommutatorEstimate P S s α` holds.
+Lemma 4.13 is `lemma_4_13` (Lemma413Printed.lean, the printed Steps 1-4), and its form for the
+corrected coordinates is `exists_uniform_commutatorEstimateAt_of_lemma_4_13`. The theorems of this
+module are the earlier route (DEVIATIONS RW-4.13); its per-law statement and the theorems built on
+it were retired.
 
-`exists_uniform_commutator_of_fluctuations`: the constant of the commutator estimate depends only
-on `d, Λ, s, α, τ, μ` and the constants of `Fluc(s, α)`, of Proposition 3.21, of the energy bound
-and of the expectations, not on the law; and `Fluc(s, α)` may be assumed for a jointly measurable
-field `J` equal to `J₁` at all parameters almost surely, in place of `J₁` itself.
+`exists_uniform_commutator_of_fluctuations` (earlier route, superseded, no users): the constant
+of the commutator estimate depends only on `d, Λ, s, α, τ, μ` and the constants of `Fluc(s, α)`,
+of Proposition 3.21, of the energy bound and of the expectations, not on the law; and
+`Fluc(s, α)` may be assumed for a jointly measurable field `J` equal to `J₁` at all parameters
+almost surely, in place of `J₁` itself.
 
 At large scales the bound is `commutator_osBound_large`; below the threshold where the means of
 the polarization vectors are close to `ā⁻¹ eᵢ`, the commutator is bounded by the energy
@@ -100,7 +101,9 @@ theorem measureReal_le_of_osBound [IsProbabilityMeasure P] {X : CoefficientField
   rw [← div_eq_mul_inv, le_div_iff₀ hr, mul_comm]
   exact hmk.trans hXm
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+/-- ROUTE DEVIATION (earlier route, superseded by `lemma_4_13` and
+`exists_uniform_commutatorEstimateAt_of_lemma_4_13`; no users; lc-coord 2026-12-08 route-sweep
+ruling, RW-4.13): in the proof of Lemma
 4.13, the printed route (Step 1 a_{x,r} from (4.28), (4.20) with (4.36); Steps 2-3 (4.40)
 against a_{x,r} via (4.37)-(4.41), (4.27), (4.24); Step 4 (4.42) by Lemma 3.23, (3.86)-(3.87),
 Lemma A.3, (4.44)) is replaced by: a matching matrix D_0 from the bounds of Proposition 3.21;
@@ -260,33 +263,6 @@ theorem exists_uniform_commutator_of_fluctuations (hd : 1 ≤ d) (hΛ : 0 < Λ)
       _ = θ₀ * R ^ α * r ^ (-α) := by ring
       _ ≤ max (commutatorScale d Λ s α CF CM CN τ CE 1) (θ₀ * R ^ α) * r ^ (-α) :=
         mul_le_mul_of_nonneg_right (le_max_right _ _) hρα
-
-/-- **Lemma 4.13**: the commutator estimate (4.34) under `Fluc(s, α)` and the inputs listed in the
-module docstring. -/
-theorem lemma413 [IsProbabilityMeasure P] (hd : 1 ≤ d) (S : HomogenizationData P) (hΛ : 0 < Λ)
-    (hA : HomogenizedMatrixBounds S.homogenized Λ)
-    (hspan : ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a)
-    (hmeasJ : ∀ (r : ℝ) (p q : Vec d),
-      Measurable fun w : CoefficientField d Λ × Vec d => J1Heat w.1 w.2 r p q)
-    {s α CF : ℝ} (hs0 : 0 < s) (hα0 : 0 ≤ α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF)
-    (hF : ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
-      euclideanNorm p < 1 → euclideanNorm q < 1 →
-      Integrable (fun a => J1Heat a z r p q) P ∧
-      OsBound P (fun a => |J1Heat a z r p q - ∫ a', J1Heat a' z r p q ∂P|) s (CF * r ^ (-α)))
-    {τ CR μ CN : ℝ} (hμ : 0 < μ) (hrate : GaussianCorrectorRate P S τ CR μ)
-    (hN : GaussianEnergyBound P S τ CN) (hτs : s ≤ τ / ((d : ℝ) / 2))
-    (hint : AveragesIntegrable P S) (hexp : ExpectedAveragesEstimate P S α)
-    (hmeasA : ∀ (z : Vec d) (r : ℝ) (ξ : Vec d), Measurable (fun a => gradientAverage S a z r ξ) ∧
-      Measurable (fun a => fluxAverage S a z r ξ)) :
-    CommutatorEstimate P S s α := by
-  obtain ⟨CE, hCE, hE⟩ := hexp
-  obtain ⟨Xg, -, hXg⟩ := id hrate
-  obtain ⟨XN, -, -, hXNos, -⟩ := id hN
-  obtain ⟨CC, hCC, h⟩ := exists_uniform_commutator_of_fluctuations hd hΛ hs0 hα0 hα hCF hμ
-    (hXg 0).1.scale_pos (hXNos 0).scale_pos hCE hτs
-  exact ⟨CC, hCC, h P S hA hspan J1Heat hmeasJ (ae_of_all _ fun _ _ _ _ _ => rfl) hF hrate hN hint
-    hE hmeasA⟩
-
 end Conclusion
 
 end QSH
