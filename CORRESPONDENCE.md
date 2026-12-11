@@ -2533,6 +2533,29 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   in `QSH.lemma_3_30`). Their proofs follow the print: (3.7) at the centre `y`, then the Taylor parts
   summed over `m ⩽ k`. The present `QSH.equation_3_27` and the call sites of
   `QSH.scalarRms_homogeneousComponents_zero` are unchanged until a separate ruling.
+- (3.7): `QSH.equation_3_7` (`Ch03/Sec03/Equation37.lean`, AKM 5262-5270), and
+  `QSH.equation37Statement_holds : Equation37Statement d`. Filled gap (AKM 5263-5266, cited from [53],
+  [79]): the book cites the estimate; the proof is the one of the cited sources. The smooth
+  representative on `B_R` is `QSH.exists_contDiffOn_of_constant`. For `x ∈ B_{R/2}`, the change of
+  variables `x' = M y + x`, `M Mᵀ = ā` (`|M⁻¹ x'| ⩽ |x'|`, `M B_ρ ⊆ B_{Λ^{1/2} ρ}`), makes
+  `y ↦ v(M y + x)` weakly harmonic on `B_ρ`, `ρ = R / (2 Λ^{1/2})`
+  (`QSH.Equation37.isL2HarmonicOn_comp_affine`); the bound at the centre of `B_ρ` is the Laplacian
+  estimate (`PDE.harmonicPointwise_of_representative` through `TaylorHarmonic.frob_iteratedFDeriv_le`
+  for `k ⩾ 1`, the mean value bound `PDE.abs_harmonic_le_pow_mul_sqrt_integralAverage_sq` for `k = 0`,
+  on the representative of `PDE.exists_harmonicWeylRepresentative`;
+  `QSH.Equation37.frob_iteratedFDeriv_zero_le`); the derivatives return through `M⁻¹`, whose entries
+  are at most `1` (`QSH.Equation37.frob_iteratedFDeriv_comp_mulVec_le`), and
+  `‖·‖_{L̲²(M B_ρ + x)} ⩽ (Λ^{d/2} 2^d)^{1/2} ‖·‖_{L̲²(B_R)}` (`QSH.Equation37.scalarRms_comp_affine_le`).
+  `C = d^{2k} K_k (2 Λ^{1/2})^k Λ^{d/4} 2^{d/2}`, `K_k = K(k, d)` of the Laplacian.
+- (3.27) restated: `QSH.equation_3_27_symmetric` (`Ch03/Sec03/Equation327.lean`, AKM 5585-5616), and
+  `QSH.equation327Statement_holds : Equation327Statement d`. The proof is the printed one: the first
+  inequality is the triangle inequality for the exact Taylor expansion `p = ∑_{m ⩽ k} (π_{m,y} −
+  π_{m−1,y}) p`; the second is the sum over `m ⩽ k` of
+  `‖(π_{m,y} − π_{m−1,y}) p‖_{L̲²(B_r(y))} ⩽ r^m |∇^m p(y)|` (`QSH.Equation327.scalarRms_taylorPart_le`)
+  and `r^m |∇^m p(y)| ⩽ C_m ‖p‖_{L̲²(B_r(y))}` by (3.7) at the centre `y` of `B_r(y)` after a translation
+  (`QSH.Equation327.pow_mul_frob_le`), so `C_k = ∑_{m ⩽ k} C_m`, `C_m = C(m, d, Λ)` of (3.7);
+  `|∇^m p(y)|` is the Euclidean (Frobenius) tensor norm, as in (3.7). It does not use
+  `QSH.scalarRms_homogeneousComponents_zero`.
 - Lemma 3.4: `QSH.lemma_3_4`: `α > 0` (the bound `α ≤ 1` of the book is not used), `K ≥ 1`, `X ≥ 1`,
   `R ≥ 2X`, `u ∈ L²(B_R)` with the approximation (3.21) for `r ∈ [X, R/2]`; then (3.22) for every
   `r ∈ [X, R]`. The proof is the book's improvement-of-flatness iteration along the radii
