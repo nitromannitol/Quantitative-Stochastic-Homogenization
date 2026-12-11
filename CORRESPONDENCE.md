@@ -6314,6 +6314,10 @@ side is $O(L^{-2})$.
   DyG term is derived, no new hypothesis), `a(z)` by `coefficientVersion`, `K` and `∇K` as combinations
   `∑_l c_l(t′)H_l(t′, z − y)` (`measurable_kernelPos`, `measurable_kernelGradPos`), `∂ₜK` as the limit of difference
   quotients (`derivPos`).
+- `Ch09/Sec02/Lemma919TimeWeights.lean` (c95o, AKM.txt 24035-24037, c95f §3): the time integrals of the weights,
+  `∫_t^b t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≤ 6t^{−1/2}` (`integral_weight_101_le`, split at `T/2`: `weight_101_le`) and
+  `∫_t^b t′^{−3/2} dt′ ≤ 2t^{−1/2}`; `dimLog(1 + t′) ≤ dimLog(1 + T)` (`dimLog_mono`). Status: as printed (the book
+  leaves the integration to the reader).
 - Still to come: Step 1 (Lemma A.4 in time, the transfer to the potentials of `lemma_9_19_statement`), Step 2 and the
   assembly.
 
