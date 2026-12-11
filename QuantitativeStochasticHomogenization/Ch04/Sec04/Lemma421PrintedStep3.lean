@@ -1,0 +1,252 @@
+import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421Printed
+import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma419
+import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma420Steps
+import QuantitativeStochasticHomogenization.AppD.MaximalFunction
+
+/-!
+# Lemma 4.21 by the printed route: Step 3
+
+Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
+Section 4.4, proof of Lemma 4.21 (pp. 159-160), Step 3, the claim (4.99): the bound (4.94) on
+the objective `I[w_j - v_j]` is upgraded to the strong bound `‖w_j - v_j‖_{L̲²(B_S)} ≤ O C S^{1-α}`
+by the regularity theory and Lemma 4.20.
+
+As printed:
+* Theorem 3.8 (iii) at order `m` gives `ũ_j ∈ A_m` with (4.100) (`estimate_4_100`, in
+  `Lemma421PrintedStep3Regularity`),
+  `‖w_j - ũ_j‖_{L̲²(B_t)} ≤ C (t/T)^{m+1} ‖w_j - (w_j)_{B_T}‖_{L̲²(B_T)} ≤ C (t/T)^{m+1} T` for
+  `t ∈ [S, T]`;
+* with Jensen's inequality and the layer-cake formula (4.90), `I[w_j - ũ_j] ≤ C (S/T)^{2m} S²`
+  (`objective_le_of_estimate_4_100`);
+* the triangle inequality with (4.94) bounds `I[ũ_j - v_j]`, Lemma 4.20 applies to
+  `ũ_j - v_j ∈ A_m`, and the triangle inequality with (4.100) gives (4.99)
+  (`estimate_4_99_of_steps`, in `Lemma421PrintedStep3Transfer`).
+
+This file has the layer-cake chain and the measure-theoretic helpers of the transfer.
+
+Conventions, as in Step 1 (`estimate_4_93`): `Φ_{y,σS} ∗ h = heatSmooth ((σS)²) h y`, the objective
+`I[f]` is `|B_{S/θ}(z)|⁻¹ ∫_{B_{S/θ}(z)} |Φ_{σS} ∗ (f 1_{B_T(z)})|²`, the squared normalized norms
+`‖f‖²_{L̲²(B_t)}` are written `t^{-d} ∫_{B_t} f²` (the factor `|B_1|` is part of the constants),
+and the integrals are lower Lebesgue integrals, so that no integrability is assumed where none is
+used.
+-/
+
+open MeasureTheory Set Filter Topology
+open scoped ENNReal
+
+noncomputable section
+
+namespace QSH
+
+variable {d : ℕ}
+
+/-! ## The Gaussian moments -/
+
+/-- The Gaussian moment `∫_0^∞ t^n e^{-t²/4} dt`. -/
+def gaussMoment421 (n : ℕ) : ℝ := ∫ t in Ioi (0 : ℝ), t ^ (n : ℝ) * Real.exp (-(1 / 4) * t ^ 2)
+
+private theorem gaussMoment421_nonneg (n : ℕ) : 0 ≤ gaussMoment421 n :=
+  setIntegral_nonneg measurableSet_Ioi fun _ ht =>
+    mul_nonneg (Real.rpow_nonneg (le_of_lt ht) _) (Real.exp_pos _).le
+
+/-- `∫_1^∞ t^n e^{-t²/4} dt ≤ ∫_0^∞ t^n e^{-t²/4} dt < ∞`. -/
+theorem lintegral_Ioi_one_pow_mul_exp_le (n : ℕ) :
+    ∫⁻ t in Ioi (1 : ℝ), ENNReal.ofReal (t ^ n * Real.exp (-t ^ 2 / 4)) ≤
+      ENNReal.ofReal (gaussMoment421 n) := by
+  have hint := integrableOn_rpow_mul_exp_neg_mul_sq (b := 1 / 4) (by norm_num) (s := (n : ℝ))
+    (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
+  calc ∫⁻ t in Ioi (1 : ℝ), ENNReal.ofReal (t ^ n * Real.exp (-t ^ 2 / 4))
+      ≤ ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ n * Real.exp (-t ^ 2 / 4)) :=
+        lintegral_mono_set (Ioi_subset_Ioi zero_le_one)
+    _ = ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (n : ℝ) * Real.exp (-(1 / 4) * t ^ 2)) := by
+        refine setLIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+        rw [Real.rpow_natCast]
+        congr 3
+        ring
+    _ = ENNReal.ofReal (gaussMoment421 n) := by
+        refine (ofReal_integral_eq_lintegral_ofReal hint ?_).symm
+        filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+        exact mul_nonneg (Real.rpow_nonneg (le_of_lt ht) _) (Real.exp_pos _).le
+
+/-! ## The layer-cake chain of Step 3 -/
+
+/-- The algebra of the layer-cake chain: with `ρ = σS` and `a = tσ + θ⁻¹`,
+`t^{d+1} e (tρ)^{-d} (aS)^d (K (aS/T)^{m+1} T)² = t e σ^{-d} a^{d+2m+2} K² (S/T)^{2m} S²`. -/
+private theorem layerCake_algebra {t σ S T K a e : ℝ} (ht : 0 < t) (hσ : 0 < σ) (hS : 0 < S)
+    (hT : 0 < T) (m : ℕ) :
+    t ^ (d + 1) * e * (t * (σ * S)) ^ (-(d : ℝ)) *
+        ((a * S) ^ d * (K * (a * S / T) ^ (m + 1) * T) ^ 2) =
+      t * e * σ⁻¹ ^ d * a ^ (d + 2 * m + 2) * (K ^ 2 * (S / T) ^ (2 * m) * S ^ 2) := by
+  rw [Real.rpow_neg (by positivity), Real.rpow_natCast]
+  have h1 : T ^ 2 * T⁻¹ ^ 2 = 1 := by rw [← mul_pow, mul_inv_cancel₀ hT.ne', one_pow]
+  have h2 : σ ^ d * σ⁻¹ ^ d = 1 := by rw [← mul_pow, mul_inv_cancel₀ hσ.ne', one_pow]
+  field_simp
+  linear_combination (t * t ^ d * e * S ^ 2 * S ^ d * S ^ (m * 2) * a ^ 2 * a ^ d * a ^ (m * 2) *
+    K ^ 2 * T⁻¹ ^ (m * 2)) * (h1 - h2)
+
+/-- **Step 3 of the proof of Lemma 4.21, the layer-cake chain after (4.100)**: if
+`‖f‖²_{L̲²(B_t(z))} ≤ (K (t/T)^{m+1} T)²` for every `t ∈ [S, T]` (this is (4.100) for
+`f = w_j - ũ_j`), then `I[f] ≤ C K² (S/T)^{2m} S²`, with `C(d, m, σ, θ)`.
+
+Proof as printed: Jensen's inequality and the layer-cake formula (4.90) bound
+`|Φ_{y,σS} ∗ (f 1_{B_T})|²` by `C ∫_1^∞ t^{d+1} e^{-t²/4} ‖f 1_{B_T}‖²_{L̲²(B_{tσS}(y))} dt`; for
+`y ∈ B_{S/θ}`, `B_{tσS}(y) ∩ B_T ⊆ B_{(tσ + θ⁻¹)S ∧ T}`, where (4.100) applies (the radius is at
+least `S` since `θ ≤ 1`); finally `(tσ + θ⁻¹) ≤ (σ + θ⁻¹) t` for `t ≥ 1` and the Gaussian moments
+are finite. -/
+theorem objective_le_of_estimate_4_100 {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1 : θ ≤ 1)
+    (m : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (S T K : ℝ), 0 < S → S ≤ T → ∀ f : Vec d → ℝ,
+      AEStronglyMeasurable f volume →
+      (∀ t, S ≤ t → t ≤ T → ∫⁻ x in ball z t, ENNReal.ofReal (f x ^ 2) ≤
+        ENNReal.ofReal (t ^ d * (K * (t / T) ^ (m + 1) * T) ^ 2)) →
+      (volume (ball z (S / θ)))⁻¹ * ∫⁻ y in ball z (S / θ),
+          ENNReal.ofReal (heatSmooth ((σ * S) ^ 2) ((ball z T).indicator f) y ^ 2) ≤
+        ENNReal.ofReal (C * (K ^ 2 * (S / T) ^ (2 * m) * S ^ 2)) := by
+  set κ : ℝ := σ + θ⁻¹ with hκ
+  have hκ0 : 0 < κ := by positivity
+  set N : ℕ := d + 2 * m + 2 with hN
+  set c₀ : ℝ := 2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) with hc₀
+  have hc₀0 : 0 ≤ c₀ := by positivity
+  set G : ℝ := gaussMoment421 (N + 1) with hG
+  have hG0 : 0 ≤ G := gaussMoment421_nonneg _
+  set C' : ℝ := c₀ * (σ⁻¹ ^ d * κ ^ N * G) with hC'
+  have hC'0 : 0 ≤ C' := by positivity
+  refine ⟨C' + 1, by positivity, fun z S T K hS hST f hf h4100 => ?_⟩
+  have hT : 0 < T := lt_of_lt_of_le hS hST
+  set ρ : ℝ := σ * S with hρ
+  have hρ0 : 0 < ρ := mul_pos hσ hS
+  set W : ℝ := K ^ 2 * (S / T) ^ (2 * m) * S ^ 2 with hW
+  have hW0 : 0 ≤ W := by positivity
+  set g : Vec d → ℝ := (ball z T).indicator f with hg
+  have hgm : AEStronglyMeasurable g volume := hf.indicator (measurableSet_ball' z T)
+  -- the pointwise bound, uniformly in `y ∈ B_{S/θ}`
+  have hpt : ∀ y ∈ ball z (S / θ), ENNReal.ofReal (heatSmooth (ρ ^ 2) g y ^ 2) ≤
+      ENNReal.ofReal c₀ * (ENNReal.ofReal (σ⁻¹ ^ d * κ ^ N * W) *
+        ∫⁻ t in Ioi (1 : ℝ), ENNReal.ofReal (t ^ (N + 1) * Real.exp (-t ^ 2 / 4))) := by
+    intro y hy
+    have hy' : euclideanNorm (y - z) < S / θ := hy
+    refine (ofReal_heatSmooth_sq_le_lintegral (pow_pos hρ0 2) hgm y).trans ?_
+    refine (lintegral_heatKernel_mul_le_layerCake hρ0 y
+      ((hgm.aemeasurable.pow_const 2).ennreal_ofReal)).trans ?_
+    refine mul_le_mul_of_nonneg_left ?_ zero_le
+    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine setLIntegral_mono' measurableSet_Ioi fun t ht => ?_
+    have ht1 : (1 : ℝ) < t := ht
+    have ht0 : 0 < t := lt_trans zero_lt_one ht1
+    set a : ℝ := t * σ + θ⁻¹ with ha
+    have hθinv : 1 ≤ θ⁻¹ := one_le_inv_iff₀.mpr ⟨hθ, hθ1⟩
+    have ha1 : 1 ≤ a := by
+      have : 0 ≤ t * σ := by positivity
+      linarith
+    have ha0 : 0 < a := by linarith
+    have haκ : a ≤ κ * t := by
+      have : θ⁻¹ ≤ θ⁻¹ * t := le_mul_of_one_le_right (by positivity) ht1.le
+      rw [hκ, ha]
+      nlinarith
+    set τ : ℝ := min (a * S) T with hτ
+    have hSτ : S ≤ τ := le_min (le_mul_of_one_le_left hS.le ha1) hST
+    have hτT : τ ≤ T := min_le_right _ _
+    have hτa : τ ≤ a * S := min_le_left _ _
+    have hτ0 : 0 ≤ τ := hS.le.trans hSτ
+    -- `B_{tρ}(y) ∩ B_T ⊆ B_τ(z)`
+    have hball : ∫⁻ x in ball y (t * ρ), ENNReal.ofReal (g x ^ 2) ≤
+        ∫⁻ x in ball z τ, ENNReal.ofReal (f x ^ 2) := by
+      rw [← lintegral_indicator (measurableSet_ball' _ _),
+        ← lintegral_indicator (measurableSet_ball' _ _)]
+      refine lintegral_mono fun x => ?_
+      by_cases hx : x ∈ ball y (t * ρ)
+      · rw [indicator_of_mem hx]
+        by_cases hxT : x ∈ ball z T
+        · have hxτ : x ∈ ball z τ := by
+            have hx' : euclideanNorm (x - y) < t * ρ := hx
+            have hxT' : euclideanNorm (x - z) < T := hxT
+            have htri := euclideanNorm_le_add_euclideanNorm_sub (x - z) (x - y)
+            rw [show x - z - (x - y) = y - z by abel] at htri
+            have hS' : S / θ = θ⁻¹ * S := by rw [div_eq_inv_mul]
+            show euclideanNorm (x - z) < τ
+            refine lt_min ?_ hxT'
+            rw [ha, hρ] at *
+            nlinarith
+          rw [indicator_of_mem hxτ, hg, indicator_of_mem hxT]
+        · rw [hg, indicator_of_notMem hxT]
+          simp
+      · rw [indicator_of_notMem hx]
+        exact zero_le
+    have hB := h4100 τ hSτ hτT
+    have hmono : τ ^ d * (K * (τ / T) ^ (m + 1) * T) ^ 2 ≤
+        (a * S) ^ d * (K * (a * S / T) ^ (m + 1) * T) ^ 2 := by
+      have e1 : ∀ x : ℝ,
+          (K * (x / T) ^ (m + 1) * T) ^ 2 = K ^ 2 * ((x / T) ^ (m + 1)) ^ 2 * T ^ 2 :=
+        fun x => by ring
+      rw [e1, e1]
+      gcongr
+    have hfac : 0 ≤ t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * ρ) ^ (-(d : ℝ)) := by positivity
+    calc ENNReal.ofReal (t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * ρ) ^ (-(d : ℝ))) *
+          ∫⁻ x in ball y (t * ρ), ENNReal.ofReal (g x ^ 2)
+        ≤ ENNReal.ofReal (t ^ (d + 1) * Real.exp (-t ^ 2 / 4) * (t * ρ) ^ (-(d : ℝ))) *
+            ENNReal.ofReal ((a * S) ^ d * (K * (a * S / T) ^ (m + 1) * T) ^ 2) :=
+          mul_le_mul_of_nonneg_left
+            (hball.trans (hB.trans (ENNReal.ofReal_le_ofReal hmono))) zero_le
+      _ = ENNReal.ofReal (t * Real.exp (-t ^ 2 / 4) * σ⁻¹ ^ d * a ^ N * W) := by
+          rw [← ENNReal.ofReal_mul hfac, hρ, layerCake_algebra ht0 hσ hS hT m]
+      _ ≤ ENNReal.ofReal (σ⁻¹ ^ d * κ ^ N * W) *
+            ENNReal.ofReal (t ^ (N + 1) * Real.exp (-t ^ 2 / 4)) := by
+          rw [← ENNReal.ofReal_mul (by positivity)]
+          refine ENNReal.ofReal_le_ofReal ?_
+          have haN : a ^ N ≤ κ ^ N * t ^ N := by
+            rw [← mul_pow]
+            exact pow_le_pow_left₀ ha0.le haκ N
+          have e2 : t * Real.exp (-t ^ 2 / 4) * σ⁻¹ ^ d * a ^ N * W =
+              (t * Real.exp (-t ^ 2 / 4) * σ⁻¹ ^ d * W) * a ^ N := by ring
+          have e3 : σ⁻¹ ^ d * κ ^ N * W * (t ^ (N + 1) * Real.exp (-t ^ 2 / 4)) =
+              (t * Real.exp (-t ^ 2 / 4) * σ⁻¹ ^ d * W) * (κ ^ N * t ^ N) := by ring
+          rw [e2, e3]
+          exact mul_le_mul_of_nonneg_left haN (by positivity)
+  -- the average over `B_{S/θ}`
+  have hvol0 : volume (ball z (S / θ)) ≠ 0 := volume_ball_ne_zero' z (by positivity)
+  have hvoltop : volume (ball z (S / θ)) ≠ ⊤ := volume_ball_ne_top' z _
+  calc (volume (ball z (S / θ)))⁻¹ * ∫⁻ y in ball z (S / θ),
+        ENNReal.ofReal (heatSmooth ((σ * S) ^ 2) ((ball z T).indicator f) y ^ 2)
+      ≤ (volume (ball z (S / θ)))⁻¹ * ∫⁻ _ in ball z (S / θ),
+          ENNReal.ofReal c₀ * (ENNReal.ofReal (σ⁻¹ ^ d * κ ^ N * W) *
+            ∫⁻ t in Ioi (1 : ℝ), ENNReal.ofReal (t ^ (N + 1) * Real.exp (-t ^ 2 / 4))) :=
+        mul_le_mul_of_nonneg_left (setLIntegral_mono' (measurableSet_ball' _ _) hpt) zero_le
+    _ = ENNReal.ofReal c₀ * (ENNReal.ofReal (σ⁻¹ ^ d * κ ^ N * W) *
+          ∫⁻ t in Ioi (1 : ℝ), ENNReal.ofReal (t ^ (N + 1) * Real.exp (-t ^ 2 / 4))) := by
+        rw [setLIntegral_const, mul_left_comm, ENNReal.inv_mul_cancel hvol0 hvoltop, mul_one]
+    _ ≤ ENNReal.ofReal c₀ * (ENNReal.ofReal (σ⁻¹ ^ d * κ ^ N * W) * ENNReal.ofReal G) := by
+        gcongr
+        exact lintegral_Ioi_one_pow_mul_exp_le _
+    _ = ENNReal.ofReal (C' * W) := by
+        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hc₀0, hC']
+        congr 1
+        ring
+    _ ≤ ENNReal.ofReal ((C' + 1) * W) :=
+        ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (by linarith) hW0)
+
+/-! ## The transfer by Lemma 4.20, (4.99) -/
+
+/-- A function in `L²(B_T)`, extended by zero, is in `L²(Ψ_R)`. -/
+theorem lintegral_expMask_indicator_lt_top {R T : ℝ} (hR : 0 < R) (z : Vec d)
+    {h : Vec d → ℝ} (hh : ∫⁻ x in ball z T, ENNReal.ofReal (h x ^ 2) < ⊤) :
+    ∫⁻ y, ENNReal.ofReal (expMask d R y * (ball z T).indicator h y ^ 2) < ⊤ := by
+  calc ∫⁻ y, ENNReal.ofReal (expMask d R y * (ball z T).indicator h y ^ 2)
+      ≤ ∫⁻ y, ENNReal.ofReal (R ^ (-(d : ℝ))) *
+          (ball z T).indicator (fun x => ENNReal.ofReal (h x ^ 2)) y := by
+        refine lintegral_mono fun y => ?_
+        by_cases hy : y ∈ ball z T
+        · rw [indicator_of_mem hy, indicator_of_mem hy, ← ENNReal.ofReal_mul (by positivity)]
+          refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
+          unfold expMask
+          refine mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.mpr ?_)
+          have : 0 ≤ euclideanNorm y / R := div_nonneg (euclideanNorm_nonneg _) hR.le
+          rw [neg_div]
+          linarith
+        · rw [indicator_of_notMem hy, indicator_of_notMem hy]
+          simp
+    _ = ENNReal.ofReal (R ^ (-(d : ℝ))) * ∫⁻ x in ball z T, ENNReal.ofReal (h x ^ 2) := by
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+          lintegral_indicator (measurableSet_ball' z T)]
+    _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hh
+
+end QSH
