@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 176 of them are proved or defined and 44 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 178 of them are proved or defined and 45 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -21,7 +21,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 19 | 1 |
+| 3 | Regularity on Large Scales | 23 | 21 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 21 | 4 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 18 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 6 | 1 |
-| | **Total** | **226** | **176** | **44** |
+| | **Total** | **226** | **178** | **45** |
 
 ## Front matter
 
@@ -154,9 +154,9 @@ No numbered result.
 | Lemma 3.30 |  | proved (`QSH.lemma_3_30`, Ch03/Sec05/Lemma330.lean; see CORRESPONDENCE.md) |
 | Lemma 3.31 | Harmonic approximation, boundary version | proved (`QSH.lemma_3_31`, Ch03/Sec05/Lemma331Final.lean; see CORRESPONDENCE.md) |
 | Lemma 3.32 |  | proved (`QSH.lemma_3_32`, Ch03/Sec05/Theorem326Final.lean; see CORRESPONDENCE.md) |
-| Lemma 3.35 |  | not started |
-| Lemma 3.37 |  | not started |
-| Theorem 3.38 | Higher regularity theory in half spaces | not started |
+| Lemma 3.35 |  | proved (`lemma_3_35`, `lemma335Statement_holds`, module `Ch03/Sec05/Lemma335.lean` with `Lemma335*.lean`; printed route with the erratum E-3.35-q: `q` kept and bounded by `traceBound`; see CORRESPONDENCE.md and DEVIATIONS.md) |
+| Lemma 3.37 |  | proved (`lemma_3_37`, `lemma337Statement_holds`, module `Ch03/Sec05/Lemma337.lean`; printed route; see CORRESPONDENCE.md) |
+| Theorem 3.38 | Higher regularity theory in half spaces | in progress (statements approved, `Ch03/Sec05/Theorem338Statements.lean`; Lemmas 3.35 and 3.37 and (3.52) on half balls (`Ch03/Sec05/Equation352HalfSpace.lean`) done; see CORRESPONDENCE.md) |
 
 ### 3.6 Optimality of the Regularity Theory, module `Ch03/Sec06OptimalityOfRegularityTheory.lean`
 
