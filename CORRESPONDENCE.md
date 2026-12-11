@@ -6079,8 +6079,33 @@ side is $O(L^{-2})$.
   of `K` clamped to `[t, t + s]` (`duhamel_kernel_of`, and `duhamel_kernel` almost surely, for continuous potentials);
   (9.83) for `K̃` (`tilde_left`, `tilde_right`; for `s < 2` by L919-tau) and (9.84) for `K̃` (`duhamel_9_84`: the integral
   for `K̃` equals that for `K`, both `K(t + s, x, y) − ∫ K(t, z, y)P(s, x, z) dz` by b20).
-- Still to come: (9.85) (with `∇·a∇K̄ = 0`), the representative transfer, and Step 1 (b25 on
-  `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`).
+- `Ch09/Sec02/Lemma919Terminal.lean`: `∇K̄ = ∑_k ∂_{x_k}Q(t + s, x, y)(e_k + ∇φ_{e_k})` (`terminalGrad_eq`); the flux
+  `a∇K̄` is weakly divergence-free (`hasWeakDivergence_terminalFlux`, AKM.txt 23717 "∇z · a∇z K̄(z) = 0 by the equation
+  for the first-order correctors"), in `L²_loc` (`memLp_terminalFlux`), and `P(r, x, ·)a∇K̄` is integrable under a
+  Gaussian bound on `P` (`integrable_green_mul_terminalFlux`).
+- FILL (c95g, filled gap, the K̄ flux term of (9.85)): `∫ a∇K̄ · ∇zP(r, x, z) dz = 0` for almost every `r > 0`
+  (`ae_integral_flux_greenGradY_eq_zero`): the corrector equation, stated for smooth compactly supported tests, is tested
+  against `χ(·/R)P(r, x, ·)`, `R → ∞` (`integral_mul_dot_grad_eq_neg` with `Φ ≡ 1`); `∇zP(r, x, ·) ∈ L²_loc` for almost
+  every `r` by Fubini on the `H¹_par` cylinders of (E.2) (`ae_memLp_greenGradY_slice`). Same route as the book's
+  sentence; almost every `t′` suffices for the time integral.
+- `Ch09/Sec02/Lemma919Display85.lean`: (9.85), AKM.txt 23716-23729, for `s ≥ 2` (`display_9_85_of` at one field,
+  `display_9_85` almost surely in the objects of `lemma_9_19_statement`): the integrand of `K̃` is
+  `τ · (integrand of K) + τ′(K − K̄)P + (1 − τ) · (flux term of K̄)` (`classIntegrand_combo`), the last term vanishes
+  (FILL c95g above), `τ = 0` after `t + s − 1`, `τ′ = −1` on `[t + s − 2, t + s − 1)` and `0` elsewhere. Form of the
+  display in Lean: `|∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K P dz dt′| ≤ ∫_t^{t+s−1} |∫ (∂t − ∇z · a∇z)K P dz| dt′
+  + ∫_{t+s−2}^{t+s−1} |∫ (K(t′, z, y) − K̄(z))P dz| dt′`: the printed display with the absolute value of the bounded
+  quantity on the left and the absolute values inside the time integrals on the right (needed because `τ ∈ [0, 1]`
+  multiplies the first integrand on `[t + s − 2, t + s − 1]`; Step 1 bounds that integrand pointwise in `t′`). `K̄` is in
+  the class of b20 (`isTwoScaleCoefficients_const`); the Gaussian bound (E.7) is used as `|P(r, x, z)| ≤ CΦ(2Λr, x − z)`
+  (`green_le_heatKernel`, Proposition E.1).
+- `Ch09/Sec02/Lemma919Transfer.lean`, FILL (c95g, filled gap, the representative transfer): the statement of Lemma 9.19
+  has no continuity hypothesis, b20 needs it (ruling L915-cont). Two correctors of the same slope have a.s. the same
+  gradient (`Corrector.ae_grad_eq`), so their potentials differ by a constant a.e.
+  (`ae_sub_const_of_hasWeakGradient_919`); the heat averages shift by the same constant (`∫ Φ = 1`,
+  `correctorHeatAverage_eq_add_const`), so the integrand in `z` is unchanged a.e. (`integrand_eq_of_ae_sub_const`) and
+  the random variable of the statement is the same a.s. (`ae_integral_transfer`); `exists_continuous_transfer` gives the
+  correctors with continuous, jointly measurable potentials of `measurableCorrectors` (b19) for which this holds.
+- Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
 
 ## Section 3.3: Lemma 3.9 (`Ch03/Sec03/Lemma39.lean`, `Ch03/Sec03/Lemma39Proof.lean`)
 
