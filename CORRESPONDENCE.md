@@ -2030,7 +2030,23 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   which the book's proof begins ("We simply observe that"), which the book does not prove; the rest
   of the proof is the book's: the first inequality of (D.2) for `∂_w u` with the order `k - α`
   (`propositionD1_fractional_foldr`) and `|∂_w Φ(t, ·) ∗ u| ≤ |∇^k Φ(t, ·) ∗ u|`. The case `α ∈ ℕ`
-  is not formalized.
+  is `propositionD5_integer_of_lifting` (below).
+- **Proposition D.5 for `α ∈ ℕ`** (`propositionD5_integer_of_lifting`, `AppD/PropositionD5Integer.lean`): for
+  `q ∈ (1, ∞)` and `α, k ∈ ℕ`, `α < k`, `u ∈ W^{α,q}(ℝ^d)` with its weak derivatives (`IsSobolevFamilyLp`) and the norm
+  (B.1) of the family along words (`integerSobolevFamilyNorm`), from the first conjunct of the observation at
+  `(q, k, α)` as hypothesis: the first inequality of (D.1) for `∂_w u` with the order `k − α ≥ 1`
+  (`propositionD1_integer_lower`, the class of Remark B.6 with `S = {w}`, `f_w = u`), `Φ(t, ·) ∗ ∂_w u =
+  ∂_w Φ(t, ·) ∗ u` (the definition of `distribHeatFlow`; the equality of AKM.txt 30022-30036), and
+  `|∂_w Φ(t, ·) ∗ u|² ≤ |∇^k Φ(t, ·) ∗ u|²` summed over the `d^k` words (filled gap: the passage from the components of
+  `∇^k u` to its norm). The right-hand side is the `L²(dt/t)` square function of (D.1) with
+  `(t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|)² = t^{k−α} heatGradSq k t u x`. `α = 0` is included.
+- **The observation of the proof of Proposition D.5** (`liftingObservation_statement`, `AppD/LiftingObservation.lean`;
+  named input, ruling D5-obs, batch st-lift, statement draft for review, not approved): AKM.txt 30018-30020, "We simply
+  observe that `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`", part of the heat kernel characterization cited from
+  Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29118, 29993-29995). One conjunct per case of D.5, each exactly the
+  hypothesis of `propositionD5_integer_of_lifting` resp. `propositionD5_fractional_of_lifting`: `C₀` on the whole
+  right-hand side (weaker than the printed form), `‖∇^k u‖_{W^{α−k,q}}` as the sum over the words `w` of the norms
+  (B.4) of `∂_w u`, quantifiers as in D.5 (`q`, `k`, `α`, then `C₀(k, α, q, d)`, then `u`). Status: open input.
 
 ## Appendix B: Definition B.4 for `α = 1` and Remark B.6 on balls and on open subsets of a ball (`AppB/DivergenceRepresentation.lean`)
 
