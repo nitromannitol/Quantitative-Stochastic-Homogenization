@@ -187,7 +187,8 @@ theorem meyers_8_17 : meyers_8_17_statement := by
         _ ≤ Nf + Na + Nb := le_self_add
   calc spaceTimeMeanLpNorm Ω (ENNReal.ofReal s) (fun z => euclideanNorm (u.grad z))
       ≤ ENNReal.ofReal (CG ^ (1 / s)) * (ENNReal.ofReal (|Λ| + 1) * (Na + Nb)) + Na :=
-        hstep_u.trans (add_le_add_left (hstep_v.trans (mul_le_mul_of_nonneg_left hstep_F (by positivity))) _)
+        hstep_u.trans (add_le_add_left
+          (hstep_v.trans (mul_le_mul_of_nonneg_left hstep_F (by positivity))) _)
     _ ≤ _ := hfin
 
 end QSH

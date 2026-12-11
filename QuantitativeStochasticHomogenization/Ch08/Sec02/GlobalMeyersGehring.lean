@@ -168,7 +168,8 @@ theorem ofReal_sqrt_le_of_le_reverseHolder {A B P Φ θ' C' θ₀ K p : ℝ} (hB
     _ = _ := by
         rw [ENNReal.ofReal_add (mul_nonneg hθ₀0 (Real.sqrt_nonneg _))
             (mul_nonneg hK0 (add_nonneg hc (Real.sqrt_nonneg _))),
-          ENNReal.ofReal_mul hθ₀0, ENNReal.ofReal_mul hK0, ENNReal.ofReal_add hc (Real.sqrt_nonneg _)]
+          ENNReal.ofReal_mul hθ₀0, ENNReal.ofReal_mul hK0,
+          ENNReal.ofReal_add hc (Real.sqrt_nonneg _)]
 
 /-! ## Backward and centered cylinders -/
 
@@ -292,7 +293,8 @@ theorem setAverage_parabolicCylinderAt_le_centeredCylinder {h : Vec d × ℝ →
 /-- **The reverse Hölder inequality on centered cylinders** for the extensions cut at `c < t₁`,
 from the reverse Hölder inequality on backward cylinders (in the form of
 `parabolicBackwardReverseHolder`): with `M = cylinderComparisonConstant d`,
-`⨍_{C_r} G_c ≤ M²θ ⨍_{C_{17r}} G_c + M³C_θ ((⨍_{C_{17r}} P_c)^{2/p} + ⨍_{C_{17r}} Φ_c)`. -/
+`⨍_{C_r} G_c ≤ M²θ ⨍_{C_{17r}} G_c + M³C_θ ((⨍_{C_{17r}} P_c)^{2/p} + ⨍_{C_{17r}} Φ_c)`.
+Filled gap: a step of (8.17), which the book cites (AKM 19150-19162); route of Theorem C.7. -/
 theorem centeredReverseHolder_of_backward {U : Set (Vec d)} {t₀ t₁ c θ Cθ p : ℝ} (hc : c < t₁)
     (hθ : 0 ≤ θ) (hCθ : 0 ≤ Cθ) (hp : 1 ≤ p) {G P Φ : Vec d × ℝ → ℝ} (hG0 : ∀ z, 0 ≤ G z)
     (hP0 : ∀ z, 0 ≤ P z) (hΦ0 : ∀ z, 0 ≤ Φ z) (hGi : Integrable (cutZeroExt U t₀ c G))

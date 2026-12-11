@@ -17,7 +17,8 @@ inequality for the zero extensions (`zeroExt`) of `∇v` and `F` outside `U × (
   Jensen's inequality;
 * `parabolicBackwardReverseHolder`: for every backward cylinder `Q_{2r}(x, s)` with `s < t₁` there
   is `ρ ∈ [2r, 4r]` with
-  `⨍_{Q_ρ} |∇v|₀² ≤ θ ⨍_{Q_{4ρ}} |∇v|₀² + C_θ ((⨍_{Q_{4ρ}} |∇v|₀^{2_*})^{2/2_*} + ⨍_{Q_{4ρ}} |F|₀²)`:
+  `⨍_{Q_ρ} |∇v|₀² ≤ θ ⨍_{Q_{4ρ}} |∇v|₀²
+    + C_θ ((⨍_{Q_{4ρ}} |∇v|₀^{2_*})^{2/2_*} + ⨍_{Q_{4ρ}} |F|₀²)`:
   `ρ = 2r` with the interior (`parabolicInteriorReverseHolder`) or the initial
   (`parabolicInitialReverseHolder`) case when `B_{8r}(x) ⊆ U`, and `ρ = 4r` with the lateral case
   (`parabolicLateralReverseHolder`) when `B_{8r}(x) ⊄ U`, through the exterior density of `U` at
@@ -103,7 +104,8 @@ theorem sq_setAverage_le_rpow_brh {Q : Set (Vec d × ℝ)} (hQ0 : volume Q ≠ 0
   have hA0 : 0 ≤ ⨍ z in Q, h z := setAverage_nonneg_brh h0
   have hJ : (⨍ z in Q, h z) ^ p ≤ ⨍ z in Q, h z ^ p :=
     ConvexOn.map_set_average_le (convexOn_rpow hp)
-      (Real.continuous_rpow_const hp0.le).continuousOn isClosed_Ici hQ0 hQt (Eventually.of_forall fun z => (h0 z : h z ∈ Ici (0 : ℝ))) hi hip
+      (Real.continuous_rpow_const hp0.le).continuousOn isClosed_Ici hQ0 hQt
+      (Eventually.of_forall fun z => (h0 z : h z ∈ Ici (0 : ℝ))) hi hip
   have e : p * (2 / p) = 2 := by field_simp
   calc (⨍ z in Q, h z) ^ 2 = ((⨍ z in Q, h z) ^ p) ^ (2 / p) := by
         rw [← Real.rpow_mul hA0, e, Real.rpow_two]
@@ -153,7 +155,8 @@ theorem volume_parabolicCylinderAt_ne_zero_brh (x : Vec d) (s : ℝ) {ρ : ℝ} 
 /-- **The `L¹` term of the flux.** With `G = ā∇v + F`,
 `(⨍_Q |G|₀)² ≤ 2Λ² (⨍_Q |∇v|₀^{2_*})^{2/2_*} + 2 ⨍_Q |F|₀²` on every `Q` with `0 < |Q| < ∞`:
 `|G| ≤ |Λ| |∇v| + |F|` (`euclideanNorm_mulVec_le_brh`) and Jensen's inequality
-(`sq_setAverage_le_rpow_brh`) with the exponents `2_*` and `2`. -/
+(`sq_setAverage_le_rpow_brh`) with the exponents `2_*` and `2`.
+Filled gap: a step of (8.17), which the book cites (AKM 19150-19162); route of Theorem C.7. -/
 theorem sq_setAverage_zeroExt_flux_le {U : Set (Vec d)} (hU : IsOpen U) {t₀ t₁ Λ : ℝ}
     {aBar : Mat d} (hsym : aBar.transpose = aBar)
     (hā : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (aBar.mulVec ξ) ∧
