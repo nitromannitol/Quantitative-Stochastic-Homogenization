@@ -5728,6 +5728,16 @@ side is $O(L^{-2})$.
   (`theorem_5_32_testFunctions_gaussianTail_of_lemma_5_35`), `Y_m → Y` (`P_ā F_m − P_ā F = P_ā(−Φ_m∫F)` a.e., (5.47),
   the white noise continuous in `L²` in probability), (5.145), [26, Thm 3.2] (`tendstoInDistribution_of_approx`).
 
+## Section 5.5: Lemma 5.35 (`Ch05/Sec05/Lemma535*.lean`)
+
+- **Step 1, the definition of `b_r(z)`** (AKM 14877-14880, Definition 5.23, (5.62); `Ch05/Sec05/Lemma535Steps.lean`):
+  `coarsenedFluctuation` is the approved left side of (5.128). (5.62) with `p = e_j`, `p' = e`, summed against `F`
+  (`dot_coarsenedCoefficient_mulVec_eq_sum`), on the event of (4.12), from `dot_coarsenedCoefficient_mulVec`.
+- **Step 2, centring** (`coarsenedFluctuation_eq`, `coarsenedMean`, `tendsto_coarsenedMean`). Status: filled gap (AKM
+  14877-14880, "immediate"): the left side of (5.128) is `Σ_j ½(X_j⁺ − X_j⁻) + m_r` with `X_j^±` the left sides of (5.77) at
+  `(F_j, e_j ± e, āe_j)`; `m_r → 0` for `η > 1/2` by Theorem 4.6 (ii) (`uniformExpectationJ1_holds`) and the symmetry of `ā`
+  (`homogenizedJ1_add_sub_sub`).
+
 ## Proposition 5.21, Step 1, (5.54) (`Ch05/Sec02/Proposition521Increment.lean`)
 
 - Proposition 5.21 Step 1: difference of form (qa-275c); erratum E-5.21-mesh (mesh misprint, approved lc-coord 04:55Z). (5.54) (AKM 13389-13399) is
