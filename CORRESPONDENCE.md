@@ -6356,8 +6356,11 @@ side is $O(L^{-2})$.
 - **Corollary 3.10** (`QSH.corollary_3_10`, `QSH.corollary_3_10_affine`): (i)_k, (ii)_k and (iii)_k
   with one `δ ∈ (0, ½]` and one random scale `X_s ≤ O_s(C)` for every `k`, the constants `C(k)`
   chosen before the law; `A[p]`, `A_k[p]` are `IsSourceSolutionBall`, `solutionGrowthSpaceSource`
-  of Lemma 3.9 and `P_k` is `polynomialFunctions`. (3.80) is a partial form: only the affine part
-  `A_k[p] = v + A_k` for `v ∈ A_k[p]`; the dimension count from (3.42) (`equation_3_42`) is not joined yet.
+  of Lemma 3.9 and `P_k` is `polynomialFunctions`. (3.80) is `equation_3_80` (`Equation380Statement`,
+  approved qa-365; Ch03/Sec03/Corollary310Dimension.lean): almost surely, for every `k` and `p ∈ P_k`, `A_k[p]` is
+  nonempty and the dimension of its direction modulo a.e. equality (`vectorSpan` of its image in the quotient) is
+  `dim A_k` with the count of (3.42); by the printed route: (ii)_k (Lemma 3.9), linearity
+  (`vectorSpan_mkQ_solutionGrowthSpaceSource`, from `A_k[p] = v + A_k`) and `equation_3_42` (Theorem 3.8).
 - Route: the printed one ("the lemma and linearity reduce the statement to Theorem 3.8"). (ii)_k is
   Lemma 3.9. For (i)_k and (iii)_k, `p` is replaced by its projection `Tp` onto a complement of the
   `ā`-harmonic polynomials (`A_k[p]` depends only on `∇·ā∇p`), Lemma 3.9 is applied to `Tp` and
@@ -6370,8 +6373,8 @@ side is $O(L^{-2})$.
   like ‖u‖, since u(R·) solves an equation with right side R²f(R·)); the Hölder term
   R^{k−1+β}[∇^{k−1}f]_{C^{0,β}(B_R)} is omitted because ∇^{k−1}f ≡ 0 for f = −∇·(ā∇p), p ∈ P_k.
   The printed R^j form is plausible for the corollary but unproved; it is false for (3.83).
-  Status: partial form; printed route except the approved erratum E-3.10-scale (DEVIATIONS.md); route audit
-  qa-319b PASS; (3.80) partial form, row open.
+  Status: proved; printed route except the approved erratum E-3.10-scale (DEVIATIONS.md); route audit
+  qa-319b PASS; (3.80) by `equation_3_80` (qa-365).
 ## Section 3.5: Lemma 3.30 (`Ch03/Sec05/HalfBall*.lean`, `Ch03/Sec05/Lemma330.lean`)
 
 - **Lemma 3.30** (`QSH.lemma_3_30`, Ch03/Sec05/Lemma330.lean, AKM 7458-7508): the approved statement (qa-257); the

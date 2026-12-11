@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 167 of them are proved or defined and 51 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 168 of them are proved or defined and 50 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -21,7 +21,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 17 | 3 |
+| 3 | Regularity on Large Scales | 23 | 18 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 21 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 18 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **167** | **51** |
+| | **Total** | **226** | **168** | **50** |
 
 ## Front matter
 
@@ -130,7 +130,7 @@ No numbered result.
 | --- | --- | --- |
 | Theorem 3.8 | Higher regularity theory | in progress (case `k = 1`, the classification of `A₁`, proved as `firstOrderLiouville` from the harmonic approximation on ellipsoids `harmonicApproximation`; the case `k = 0`, (i)₀–(iii)₀ from Theorem 3.3, as `theorem_3_8_zero`, module `Ch03/Sec03/Theorem38Base.lean`; the implication (3.48) for every `k`, deterministic, from (3.50) and (ii)_k, as `implication_348`, module `Ch03/Sec03/Implication348.lean`, and (3.50) above the random scale of Proposition 3.2 with its combination with (3.48), `equation_3_50` and `implication_348_random`, module `Ch03/Sec03/Equation350.lean`, and (3.52), Step 1 of (3.46), `equation_3_52`, module `Ch03/Sec03/Equation352.lean`, and (3.53), `bound_353`, module `Ch03/Sec03/Bound353.lean`, with the reduction to homogeneous `q`, `homogeneousComponent_mem_harmonicPolys`, (3.46) for homogeneous `q`, `implication_346_homogeneous`, module `Ch03/Sec03/Implication346.lean`, with the limit of Step 2 without compactness, `solution_limit`, and statement (ii)₁ above a random scale, `theorem_3_8_ii_one`, module `Ch03/Sec03/Theorem38IIOne.lean`, and the estimate (iii')₁, `theorem_3_8_iii_prime_one`, module `Ch03/Sec03/Theorem38IIIPrimeOne.lean`, and statement (i)₁ above a random scale, (3.47) for `k = 1`, `theorem_3_8_i_one`, module `Ch03/Sec03/Theorem38IOne.lean`, with Steps 1–3 of the proof of (3.47) `exists_homogeneous_growth`, modules `Ch03/Sec03/GrowthIteration.lean` and `Ch03/Sec03/GrowthIterationHigher.lean`, and the linear functions of `Ch03/Sec03/LinearCoefficients.lean`, and statement (ii)₂ above a random scale, `theorem_3_8_ii_two`, module `Ch03/Sec03/Theorem38IITwo.lean`, and the estimate (iii')₂, `theorem_3_8_iii_prime_two`, through (3.48) above a random scale for every `k`, `iii_prime_of_ii`, modules `Ch03/Sec03/Theorem38IIIPrimeOne.lean` and `Ch03/Sec03/Theorem38IIIPrimeTwo.lean`, and statement (i)₂ above a random scale, `theorem_3_8_i_two`, through (3.47) for every `k ≥ 1`, deterministic, `implication_347`, module `Ch03/Sec03/Theorem38ITwo.lean`, with the growth iteration for every `k`, `exists_homogeneous_growth`, module `Ch03/Sec03/GrowthIterationHigher.lean`, and statement (iii)₁ above a random scale, `theorem_3_8_iii_one`, through (3.49) for every `k`, deterministic, `implication_349`, module `Ch03/Sec03/Theorem38IIIOne.lean`, and statements (i)_k, (ii)_k and (iii)_k for every `k` by induction over `k`, `theorem_3_8`, module `Ch03/Sec03/Theorem38AllK.lean`, with a random scale depending on `k`; and, as in the first paragraph of Remark 3.13, (i)₁–(iii)₁ on balls centred at a lattice point, `theorem_3_8_i_one_lattice`, `theorem_3_8_ii_one_lattice`, `theorem_3_8_iii_one_lattice`, module `Ch03/Sec03/Theorem38Lattice.lean`, with the translation of the statements, module `Ch03/Sec03/Theorem38Translate.lean`, and on balls centred at every `x ∈ ℝ^d` with one jointly measurable scale `X(a, x)`, `theorem_3_8_i_one_at`, `theorem_3_8_ii_one_at`, module `Ch03/Sec03/Theorem38Round.lean`, and `theorem_3_8_iii_one_at`, module `Ch03/Sec03/Theorem38RoundIII.lean` (the 2-Lipschitz regularity (3.84) of the scale is not part of them); and one exponent with one random scale for every `k`, `theorem_3_8_uniform`, module `Ch03/Sec03/Theorem38UniformScale.lean` (route deviation, erratum E-T38c-enlarge); and (3.76), (3.42) for every `k` almost surely, by induction on `k`, `equation_3_76`, `equation_3_42`, module `Ch03/Sec03/Theorem38DimensionInduction.lean` (dimensions modulo a.e. equality; `k = 0` included); see CORRESPONDENCE.md) |
 | Lemma 3.9 |  | proved (`lemma_3_9`, module `Ch03/Sec03/Lemma39Proof.lean`, with `A[p]` and `A_k[p]` as `IsSourceSolutionBall` and `solutionGrowthSpaceSource`, module `Ch03/Sec03/Lemma39.lean`: one exponent `δ(s, d, Λ)` and one random scale `X_s ≤ O_s(C)` for every `k`, by the printed route, the proof of (3.46) with the right-hand side `-∇·(ā∇p)`: (3.52) for it, `equation_3_52_source`, and Step 2 by compactness, `implication_346_source`; see CORRESPONDENCE.md) |
-| Corollary 3.10 | Higher regularity theory, generalized | in progress (partial form proved: `corollary_3_10`, `corollary_3_10_affine`, module `Ch03/Sec03/Corollary310.lean`: (i)_k, (ii)_k and (iii)_k with one `δ` and one random scale for every `k`, by the printed route; (3.79) with the scale `R^{j+2}`, erratum E-3.10-scale; of (3.80) only the affine part `A_k[p] = v + A_k` for `v ∈ A_k[p]`, the dimension count is open; see CORRESPONDENCE.md) |
+| Corollary 3.10 | Higher regularity theory, generalized | proved (`corollary_3_10`, `corollary_3_10_affine`, module `Ch03/Sec03/Corollary310.lean`: (i)_k, (ii)_k and (iii)_k with one `δ` and one random scale for every `k`, by the printed route; (3.79) with the scale `R^{j+2}`, erratum E-3.10-scale; (3.80), the dimension count modulo a.e. equality, `equation_3_80`, module `Ch03/Sec03/Corollary310Dimension.lean`; see CORRESPONDENCE.md) |
 
 ### 3.4 The First-Order Correctors, module `Ch03/Sec04FirstOrderCorrectors.lean`
 

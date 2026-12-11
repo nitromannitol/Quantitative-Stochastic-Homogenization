@@ -79,4 +79,20 @@ def Equation380Statement (d : ℕ) : Prop :=
       finrank ℝ (classSpan (solutionGrowthSpace a k)) =
         if k = 0 then 1 else (d + k - 1).choose k + (d + k - 2).choose (k - 1)
 
+/-- **(3.80)** of Corollary 3.10 (AKM 6774-6781), `Equation380Statement`, by the printed route:
+"immediate from Theorem 3.8 and Lemma 3.9 ... the lemma and linearity": `A_k[p]` is nonempty by
+(ii)_k of `corollary_3_10` (Lemma 3.9), its direction modulo a.e. equality is `classSpan A_k`
+(`vectorSpan_mkQ_solutionGrowthSpaceSource`, linearity), and `dim A_k` with its count is
+`equation_3_42` (Theorem 3.8). -/
+theorem equation_3_80 (d : ℕ) : Equation380Statement d := by
+  intro hd Λ hΛ P hP
+  have hs : (1 : ℝ) < d := by exact_mod_cast (by omega : 1 < d)
+  obtain ⟨_, _, _, _, _, _, _, h310⟩ := corollary_3_10 hd hΛ one_pos hs
+  obtain ⟨X, -, -, hX⟩ := h310 P hP
+  filter_upwards [hX, equation_3_42 hd hΛ P hP] with a ha h42 k p hp
+  obtain ⟨v, hv, -⟩ := (ha k).2.1 p hp
+  obtain ⟨hfin, hrank, hbar⟩ := h42 k
+  rw [vectorSpan_mkQ_solutionGrowthSpaceSource hv]
+  exact ⟨⟨v, hv⟩, hfin, rfl, hrank.trans hbar⟩
+
 end QSH
