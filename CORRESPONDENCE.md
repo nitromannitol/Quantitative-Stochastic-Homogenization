@@ -4496,16 +4496,22 @@ side is $O(L^{-2})$.
   (`exists_bounded_rep_526`).
   Theorem 5.26 step 12 ((5.78) from (5.77), AKM 14772-14791; ROUTE DEVIATION, approved erratum E-5.26-S12,
   lc-coord2 2026-12-10, DEVIATIONS row): `tendstoInMeasure_j1PointFluctuation_sub_526` (`Ch05/Sec04/Theorem526.lean`),
-  for every `p, q` and `η ∈ (1/2, 1)`, with `η' = (max(η, 1 − 4(1−η)/d) + 1)/2`: (5.87) (Theorem 4.6 (i) with
-  constants chosen before the law, `uniformAdditivityJ1_holds`) at the scales `(r^η, √(r² + r^{2η}))`,
-  `(r^{η'}, r)` and `(r^{η'}, √(r² + r^{2η}))`, Theorem 4.6 (iii) at `r^{η'}` (`uniformFluctuationJ1_holds`), the
-  means of the `O_s` bounds (`integral_le_of_aeOsBound_526`), the integration of the pointwise bounds
-  (`integral_abs_step12_le_526`, `integral_abs_step12_rpow_le_526`, `step12_scales_526`), the heat-kernel bound
-  `∫ |Φ(t₁, x) − Φ(t₀, x)| dx ≤ C (t₁ − t₀)/t₀` for `t₀ ≤ t₁ ≤ 2t₀` (`integral_abs_euclideanHeatKernel_sub_le_526`, by
-  the mean value inequality with `euclideanHeatKernel_le_of_mem_Icc_526`, `abs_heatKernel_timeDeriv_le_526`,
-  `le_exp_half_526`), the change of variables `x ↦ r x` (`integral_heatKernel_one_mul_smul_526`), `J₁ = V` a.s.
-  with the quadratic dependence on `(p, q)` (`j1Point_sub_j1Weighted_ae_eq_526`), and convergence in probability
-  from `L¹` bounds (`tendstoInMeasure_of_integral_abs_le_526`); fills `integrable_of_abs_le_526`,
+  for every `p, q` and `η ∈ (η', 1)`, `η' = etaPrime526 d`, with the intermediate exponent
+  `ζ = (max(η, 1 − 4(1−η)/d) + 1)/2`, in `O_s` bounds as in the repair: (5.87) in `O_s` form,
+  `JointVersionAdditivity` (from `jointVersionAdditivity`, Theorem 4.6 (i) + the bounded version) at the window of
+  `proposition_5_25` (`blockWindow_526`: `s = 3/2`, `γ = (9d+1)/16`, `ηγ > d/2` by `half_lt_mul_gamma_526`), three
+  times, at the scales `(r^η, √(r² + r^{2η}))`, `(r^ζ, r)` and `(r^ζ, √(r² + r^{2η}))`; Theorem 4.6 (iii) at `r^ζ`
+  (`uniformFluctuationJ1_holds`) integrated against `|Φ(r² − r^{2ζ}) − Φ(r² + r^{2η} − r^{2ζ})|` by Lemma A.4
+  (`osBound_integral_mul_lemma536`); the heat-kernel bound `∫ |Φ(t₁, x) − Φ(t₀, x)| dx ≤ C (t₁ − t₀)/t₀` for
+  `t₀ ≤ t₁ ≤ 2t₀` (`integral_abs_euclideanHeatKernel_sub_le_526`, by the mean value inequality with
+  `euclideanHeatKernel_le_of_mem_Icc_526`, `abs_heatKernel_timeDeriv_le_526`, `le_exp_half_526`); the triangle
+  inequality for `O_s` (`osBound_add`); the centring `|E X| ≤ E|X| ≤ C θ` for `X = O_s(θ)`
+  (`OsBound.integral_le_of_nonneg`): the decomposition `abs_step12_le_526` (majorant `step12Majorant526`) and the bound
+  at one scale `osBound_step12_526` (rate `step12Rate526`, `step12_scales_526`), so `D_r = O_s(θ_r) + C θ_r` with
+  `θ_r → 0`, and convergence in probability by `tendstoInMeasure_of_osBound_526`. Also the change of variables
+  `x ↦ r x` (`integral_heatKernel_one_mul_smul_526`), `J₁ = V` a.s. with the quadratic dependence on `(p, q)`
+  (`j1Point_sub_j1Weighted_ae_eq_526`), the transfer from the version of `JointVersionAdditivity` to `V`
+  (`ae_ae_eq_of_forall_ae_eq_526`, `osBound_of_aeOsBound_ae_eq_526`); fills `integrable_of_abs_le_526`,
   `measurable_integral_mul_526`, `measurable_integral_left_526`, `abs_integral_mul_le_526`,
   `integrable_mul_of_abs_le_526`, `integral_integral_mul_swap_526`, `eventually_rpow_sq_le_half_526`,
   `rpow_half_mul_rpow_rpow_526`, `rpow_step12_heat_526`, `heatL1Const526`.
