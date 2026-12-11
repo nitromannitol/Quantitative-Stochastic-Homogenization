@@ -6431,6 +6431,23 @@ side is $O(L^{-2})$.
   filled gap: Lemmas 3.35/3.37 with `k = 0` and `g = c` (the statements have `k ⩾ 1`), by the printed proof through
   the forms above at `k = 1`, `m = 0` (`totalDegree_taylorPoly_const`, `iteratedHolderSeminorm_const`: the data terms
   vanish).
+- **(3.50)-(3.51) on half balls** (`Ch03/Sec05/Equation350HalfSpace.lean`, plan row H7, gaps G1, G2):
+  `QSH.HalfSpace350.equation_3_50_halfSpace` (the form of `equation_3_50`, AKM 6028-6047): `δ₀ = min(α(d − s), 1)`
+  (`α` of Lemma 3.31) before every exponent `δ ∈ (0, δ₀]`; `θ(δ, k, m, d, Λ) ∈ (0, ½)`, `C(s, δ, k, m, d, Λ)` and
+  `C_X` before `e` and the law; the random scale `X ⩽ O_s(C_X)` of `lemma_3_31_half_space`, independent of `k`;
+  for a.e. `a`, `1 ⩽ k ⩽ m`, `γ ∈ (0, 1]`, `R ⩾ 2X`, `g ∈ C^k`, `a`-harmonic `u ∈ H¹(E_R)` with `u = g` on
+  `B_R ∩ ∂H_e` and `r ∈ [X, R]`: (3.146) with `Ā_m`, decay `¼θ^{m+1−δ/2}`, data `C r^{k+γ}[∇^k g]_{C^{0,γ}}` and
+  `C r^{−δ}(‖u − g(0)‖_{L̲²(E_r)} + r‖∇_{e⊥} g‖_{L^∞(B_r ∩ ∂H_e)})`. `m = k` is (3.50) (times `(θr)^k`, as
+  `equation_3_50`), `m = k + 1` is (3.51) (at `k + 1` for `g ∈ C^{k+1}`, or the mixed-degree form of Q6 at `k`).
+  Proof as `equation_3_50` with Proposition 3.2 + Lemma 3.6 replaced by Lemma 3.31 at `H_e` + Lemma 3.37
+  (`lemma337_of_le`, `α = δ`, `K = max(C_{3.31}, 1)`). Filled gap G1 (`exists_approx`): Lemma 3.31 at `H_e` is
+  stated for `a(·/ε)` on `B_{εR}`; at each radius `t ∈ [X, R]` it is applied with `ε = ½`, `R = t` to the dilation
+  `½u(2·)` (data `½(g ∘ π_e)(2·)`), and `w_t = 2ū(·/2)` on `E_{t/2}` gives (3.145) (every term scales by `½`;
+  the helpers `HalfSpaceL331.H1_smul`, `divergence_smul`, `vanishes_smul`, `scalarRms_smul`,
+  `iSup_gradient_smul`). Filled gap G2: (3.136) has `sup|∇g|`, (3.145) the tangential `sup|∇_{e⊥}g|`
+  (`tangentialGradientSup`, which is the smaller, `tangentialGradientSup_le`); Lemma 3.31 is applied to the data
+  `g ∘ π_e` (same trace, `vanishesOnFrontierWithin_comp_proj`), whose full gradient on `∂H_e` is `∇_{e⊥}g`
+  (`iSup_gradient_comp_proj`).
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
