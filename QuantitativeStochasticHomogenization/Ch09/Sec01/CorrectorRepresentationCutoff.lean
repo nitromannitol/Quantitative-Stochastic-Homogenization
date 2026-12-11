@@ -233,6 +233,9 @@ theorem cutoff_identity_corrector (hE1 : propositionE1_statement d Λ) (hΛ : 1 
       MemLp g 2 (volume.restrict (ball 0 r)))
     (hdiv : HasWeakDivergence univ (fun x => (a x).mulVec (e + g x)) (fun _ => 0))
     (y : Vec d) {t₁ t₂ : ℝ} (ht₁ : 0 < t₁) (h12 : t₁ < t₂) {R : ℝ} (hR : 0 < R) :
+    IntegrableOn (fun t => ∫ x, (Lemma914.cutoff R hR x * dot ((a x).mulVec e) (D t y x) +
+        G t y x * dot ((a x).mulVec (e + g x)) (gradient (Lemma914.cutoff R hR) x) -
+        φ x * dot ((a x).mulVec (D t y x)) (gradient (Lemma914.cutoff R hR) x))) (Ioc t₁ t₂) ∧
     (∫ x, G t₂ y x * (Lemma914.cutoff R hR x * φ x)) -
         (∫ x, G t₁ y x * (Lemma914.cutoff R hR x * φ x)) =
       ∫ t in Ioc t₁ t₂, ∫ x, (Lemma914.cutoff R hR x * dot ((a x).mulVec e) (D t y x) +
@@ -267,7 +270,6 @@ theorem cutoff_identity_corrector (hE1 : propositionE1_statement d Λ) (hΛ : 1 
       simp only [(hu (x, t) ⟨hx, ht⟩).1]]
     exact setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by rw [hχ0 x hx]; ring
   rw [hpair t₁ ⟨le_rfl, h12.le⟩, hpair t₂ ⟨h12.le, le_rfl⟩] at hA
-  rw [hA]
   -- the flux in iterated form
   set h : Vec d → Vec d := fun x => χ x • g x + φ x • gradient χ x with hh
   have hprod : (volume : Measure (Vec d × ℝ)).restrict (U ×ˢ Ioc t₁ t₂) =
@@ -281,45 +283,55 @@ theorem cutoff_identity_corrector (hE1 : propositionE1_statement d Λ) (hΛ : 1 
     rw [← hprod]
     exact (integrable_flux_slab a u hψ.2.1).congr
       (ae_restrict_of_forall_mem (hUm.prod measurableSet_Ioc) hEq)
-  rw [setIntegral_congr_fun (hUm.prod measurableSet_Ioc) hEq, hprod,
-    integral_prod_symm _ hint, ← integral_neg]
-  refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
-  have ht0 : 0 < t := ht₁.trans ht.1
-  simp only
-  -- R2 with `ψ = χ P(t, y, ·)`
-  have hDt : MemLp (D t y) 2 (volume.restrict U) :=
-    (memLp_gradY hE1 hΛ hG hm hY y ht0).restrict U
-  have hGt : MemLp (G t y) 2 (volume.restrict U) :=
-    memLp_ball_of_continuous (continuous_green_slice hG ht0 y) (3 * R)
-  have hψt := h01_cutoff_mul hUo hGt hDt (hY t ht0 y) (cutoff_smooth R hR)
-    (cutoff_hasCompactSupport R hR) (tsupport_cutoff_subset_ball R hR)
-  have hR2 := setIntegral_flux_dot_eq_zero_of_H01 a e hdiv hUf hgU hψt
-  have heg : MemLp (fun x => e + g x) 2 (volume.restrict U) := (memLp_const e).add hgU
-  have hQ : Integrable (fun x => dot ((a x).mulVec (e + g x))
-      (χ x • D t y x + G t y x • gradient χ x)) (volume.restrict U) :=
-    integrable_dot_of_memLp_two (memLp_pi_iff.2 fun i => memLp_coefficient_mulVec_apply a heg i)
-      hψt.2.1
-  have hP : Integrable (fun x => dot ((a x).mulVec (D t y x)) (h x)) (volume.restrict U) :=
-    integrable_dot_of_memLp_two (memLp_pi_iff.2 fun i => memLp_coefficient_mulVec_apply a hDt i)
-      hψ.2.1
-  have hT : ∫ x in U, (χ x * dot ((a x).mulVec e) (D t y x) +
+  have hΦ : ∀ t ∈ Ioc t₁ t₂, (∫ x, (χ x * dot ((a x).mulVec e) (D t y x) +
       G t y x * dot ((a x).mulVec (e + g x)) (gradient χ x) -
-      φ x * dot ((a x).mulVec (D t y x)) (gradient χ x)) =
+      φ x * dot ((a x).mulVec (D t y x)) (gradient χ x))) =
       -∫ x in U, dot ((a x).mulVec (D t y x)) (h x) := by
-    rw [integral_congr_ae (g := fun x => dot ((a x).mulVec (e + g x))
-      (χ x • D t y x + G t y x • gradient χ x) - dot ((a x).mulVec (D t y x)) (h x))
-      (Eventually.of_forall fun x => combination_eq a x e (g x) (D t y x) (gradient χ x)
-        (χ x) (G t y x) (φ x)), integral_sub hQ hP, hR2, zero_sub]
-  have hTT : ∫ x in U, (χ x * dot ((a x).mulVec e) (D t y x) +
-      G t y x * dot ((a x).mulVec (e + g x)) (gradient χ x) -
-      φ x * dot ((a x).mulVec (D t y x)) (gradient χ x)) =
-      ∫ x, (χ x * dot ((a x).mulVec e) (D t y x) +
-      G t y x * dot ((a x).mulVec (e + g x)) (gradient χ x) -
-      φ x * dot ((a x).mulVec (D t y x)) (gradient χ x)) :=
-    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
-      rw [hχ0 x hx, hdχ0 x hx]
-      simp [dot]
-  rw [← hTT, hT]
+    intro t ht
+    have ht0 : 0 < t := ht₁.trans ht.1
+    -- R2 with `ψ = χ P(t, y, ·)`
+    have hDt : MemLp (D t y) 2 (volume.restrict U) :=
+      (memLp_gradY hE1 hΛ hG hm hY y ht0).restrict U
+    have hGt : MemLp (G t y) 2 (volume.restrict U) :=
+      memLp_ball_of_continuous (continuous_green_slice hG ht0 y) (3 * R)
+    have hψt := h01_cutoff_mul hUo hGt hDt (hY t ht0 y) (cutoff_smooth R hR)
+      (cutoff_hasCompactSupport R hR) (tsupport_cutoff_subset_ball R hR)
+    have hR2 := setIntegral_flux_dot_eq_zero_of_H01 a e hdiv hUf hgU hψt
+    have heg : MemLp (fun x => e + g x) 2 (volume.restrict U) := (memLp_const e).add hgU
+    have hQ : Integrable (fun x => dot ((a x).mulVec (e + g x))
+        (χ x • D t y x + G t y x • gradient χ x)) (volume.restrict U) :=
+      integrable_dot_of_memLp_two
+        (memLp_pi_iff.2 fun i => memLp_coefficient_mulVec_apply a heg i)
+        hψt.2.1
+    have hP : Integrable (fun x => dot ((a x).mulVec (D t y x)) (h x)) (volume.restrict U) :=
+      integrable_dot_of_memLp_two
+        (memLp_pi_iff.2 fun i => memLp_coefficient_mulVec_apply a hDt i)
+        hψ.2.1
+    have hT : ∫ x in U, (χ x * dot ((a x).mulVec e) (D t y x) +
+        G t y x * dot ((a x).mulVec (e + g x)) (gradient χ x) -
+        φ x * dot ((a x).mulVec (D t y x)) (gradient χ x)) =
+        -∫ x in U, dot ((a x).mulVec (D t y x)) (h x) := by
+      rw [integral_congr_ae (g := fun x => dot ((a x).mulVec (e + g x))
+        (χ x • D t y x + G t y x • gradient χ x) - dot ((a x).mulVec (D t y x)) (h x))
+        (Eventually.of_forall fun x => combination_eq a x e (g x) (D t y x) (gradient χ x)
+          (χ x) (G t y x) (φ x)), integral_sub hQ hP, hR2, zero_sub]
+    have hTT : ∫ x in U, (χ x * dot ((a x).mulVec e) (D t y x) +
+        G t y x * dot ((a x).mulVec (e + g x)) (gradient χ x) -
+        φ x * dot ((a x).mulVec (D t y x)) (gradient χ x)) =
+        ∫ x, (χ x * dot ((a x).mulVec e) (D t y x) +
+        G t y x * dot ((a x).mulVec (e + g x)) (gradient χ x) -
+        φ x * dot ((a x).mulVec (D t y x)) (gradient χ x)) :=
+      setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
+        rw [hχ0 x hx, hdχ0 x hx]
+        simp [dot]
+    rw [← hTT, hT]
+  refine ⟨?_, ?_⟩
+  · have hI := hint.swap.integral_prod_left.neg
+    refine hI.congr (ae_restrict_of_forall_mem measurableSet_Ioc fun t ht => ?_)
+    exact (hΦ t ht).symm
+  · rw [hA, setIntegral_congr_fun (hUm.prod measurableSet_Ioc) hEq, hprod,
+      integral_prod_symm _ hint, ← integral_neg]
+    exact setIntegral_congr_fun measurableSet_Ioc fun t ht => (hΦ t ht).symm
 
 end Identity
 
