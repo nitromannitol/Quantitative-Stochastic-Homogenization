@@ -1257,9 +1257,16 @@ Proofs so far:
   `FluxCorrector.ae_hasWeakDivergence_homogenized_all_slopes` gives the row divergence
   `(a(e + ∇φ_e))_j - (ā e)_j` for every fixed slope and the supplied correctors, with all
   rows on one almost-sure event. Here `ā` is the homogenized matrix of any supplied
-  `HomogenizationData`. The large-time heat averages of the flux converge to the
-  high-contrast package's constant, and the first-order variational limit identifies this
-  matrix with `ā`. The identity also applies to the skew representative.
+  `HomogenizationData`. The route is Step 4 of the printed proof (AKM 15561-15574): the
+  solenoidal term vanishes by the trace identity of the truncations of (6.7)
+  (`tendsto_integral_mul_heatConv_succ_of_isHeatSelectedFluxGradient`), and the large-time
+  endpoint vanishes since `g_e = a(e + ∇φ_e) − ā e` has zero mean: tested against `ψ`,
+  `∫ g_e (Φ(n+1) * ψ)` tends to `0` in `L¹(P)` by the decay of the Gaussian averages of `g_e`
+  (Theorem 4.1, (4.3), `exists_corrector_flux_gaussian_average_bound_homogenized`)
+  (`FluxCorrector.ae_trace_identity_of_test`). Filled gap: the almost sure statement for all
+  tests at once, from a countable family of bumps and the Lebesgue differentiation theorem
+  (`ae_eq_zero_of_integral_bumpTest_mul_eq_zero`). The identity also applies to the skew
+  representative.
 
 - Sign in (6.10). With the ordering of (6.7), the weak Poisson equation is
   `−ΔSᵢⱼ = ∂ᵢgⱼ − ∂ⱼgᵢ`. Indeed, applying `−Δ` to the heat convolution and using
@@ -1281,16 +1288,37 @@ Proofs so far:
   determines the majorant before the unit slope and the given first-order and flux
   correctors. For each such choice, one almost-sure event bounds the normalized
   unit-ball `L²` norm of every entry gradient of the given flux corrector. The proof
-  combines a local flux bound, Gaussian averaging and the pairing estimate beyond the
-  random radius.
+  follows Step 1 as printed (AKM 15426-15440): the heat formula (6.7) is split at `t = 1`
+  only. The times `t < 1` are bounded by the local flux bound. The times `t ≥ 1` are bounded
+  by `∫_{t>1} |∂ᵢ∂ⱼΦ_t * g_k| dt ≤ O_{2+δ}(C)`, from the `O_{2+δ}` branch of (6.11) and
+  Lemma A.4 in time (`exists_osBound_eLpNorm_heatHessian_largeTime`), then Lemma A.4 over
+  `B₁` for the square. The majorant precedes the slope and the correctors: it is built from
+  the correctors of the basis slopes, and for a unit slope `e` the flux `a(e + ∇φ_e)` is
+  almost surely the combination `Σ_m e_m a(e_m + ∇φ_{e_m})`, by the uniqueness of the
+  corrector gradient (`Corrector.ae_grad_eq`) (filled gap, forced by the order of the
+  quantifiers in the statement). Assembly:
+  `exists_fluxCorrector_gradient_component_bound_largeTime`.
+  In the near part of Step 2 (AKM 15462-15548), the small-time window
+  `∫_{ε₁}^{ε₂} ∂ᵢ∂ⱼΦ_t * (1_{B2} g) dt` is `∂ᵢ∂ⱼG * (Φ_{ε₂} − Φ_{ε₁}) * (1_{B2} g)`; it is
+  bounded in `L²` by Plancherel's formula, as in (6.12), since the Fourier multiplier
+  `ξᵢξⱼ/|ξ|²` of `∂ᵢ∂ⱼG` is bounded by one (`integral_heatHessianWindow_sq_le_of_smooth`,
+  `Ch06/Sec01/HeatHessianSmoothL2.lean`, for smooth compactly supported inputs, then
+  `eLpNorm_heatHessianWindow_le` in `Ch06/Sec01/HeatHessianCauchy.lean` by density), and
+  `‖Φ_{ε₂} * f − Φ_{ε₁} * f‖₂ ≤ 2‖f‖₂` bounds the second term
+  (`exists_eLpNorm_heatHessianWindow_smallTime_ball_le`,
+  `Ch06/Sec01/HeatFormulaSmallTimeBound.lean`). The bound is on all of `ℝ^d`, without the
+  `B3` localization and its residual `R`: difference of form (ra77 F1, lc-chk3 9 Dec,
+  coord-check-ra77-F1.md; the print's own proof of (6.12) uses the multiplier on `ℝ^d`, and
+  nothing after Step 2 uses `R` or `B3`), no longer rework pending.
 - Lemma 6.1, (6.9). For `d ≥ 2`, `Λ > 1`, and `0 < s < 2`,
   `QSH.exists_fluxCorrector_gradient_gaussian_decay` bounds the Euclidean norm of the
   radius-`r` Gaussian convolution of each entry gradient by `O_s(C r^{-d/2})`. The
   constant depends on `d, Λ, s` and precedes the law and the actual unit-slope and
   flux correctors. For each fixed center and `r ≥ 1`, the vector Gaussian pairing
-  is integrable almost surely. Uniform polynomial ball bounds justify passing the
-  Gaussian through the local `L²` limit. Time splitting and lattice stationarity
-  then bound the shifted Hessian integrals.
+  is integrable almost surely. Uniform polynomial ball bounds
+  (`exists_corrector_flux_pairing_radius`, filled gap) justify passing the Gaussian through
+  the local `L²` limit. The shifted Hessian integrals are bounded by (6.11) integrated in `t`
+  (`exists_corrector_flux_integrated_heatHessian_bound`), as in Step 3 (AKM 15555-15559).
 - Lemma 6.1, (6.11). For `d ≥ 2`, `Λ > 1` and `0 < s < 2`,
   `exists_corrector_flux_heatHessian_vector_bounds` gives both stochastic
   estimates for the gradient of a coordinate derivative of a heat-smoothed
@@ -1299,8 +1327,10 @@ Proofs so far:
   `O_{2+δ}(C₂ t^(-5/4))`. The exponent improvement `δ` precedes `s`, and the
   constants precede the law and the unit slope. Each spatial Hessian integrand is
   almost surely integrable.
-  The energy estimate at exponent `2 + ε` and scale `t⁻¹` is combined with
-  the sharp scalar decay using the geometric mean, then the coordinates are summed.
+  The `O_s` branch is Theorem 4.24 at `α = m = d` for every `t ≥ 1`, as printed.
+  The `O_{2+δ}` branch combines the energy estimate at exponent `2 + ε` and scale `t⁻¹`
+  with the sharp scalar decay using the geometric mean, then the coordinates are summed;
+  rework pending (it waits for Theorem 4.24 at `α = 1/2`), see DEVIATIONS.md.
 - Lemma 6.1 at unit ellipticity. For `d ≥ 2` and `Λ = 1`, each coefficient is
   the identity and the gradients of the supplied first-order and heat-selected flux
   correctors vanish almost everywhere. The normalized unit-ball bound (6.8) and
@@ -1320,7 +1350,10 @@ Proofs so far:
   representative with the same gradient. The cases `Λ > 1` and `Λ = 1` come from the results
   listed in this section; at `Λ = 1` the stronger unit-ellipticity forms are used only in
   the common form.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  Route: as printed since rw08 (rw08a-rw08f, landed together; route audit ra139), with the
+  Step 2 near part a difference of form (lc-chk3, 9 Dec); rework pending (lc-coord
+  2026-12-08T20:37Z) only for the `O_{2+δ}` branch of (6.11), which waits for Theorem 4.24
+  at `α = 1/2`, see DEVIATIONS.md.
 - Lemma 6.1, stationary potential field. Under the law hypotheses,
   `FluxCorrector.grad_stationary` gives lattice stationarity for the gradient of
   each entry of the given heat-selected flux corrector. It translates the finite

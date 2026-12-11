@@ -229,4 +229,86 @@ theorem exists_eLpNorm_heatHessianWindow_truncation_le (d : ℕ) :
   have hR2 : (1 : ℝ) ≤ R₀ ^ 2 := by nlinarith
   exact h hfm hloc hf hM0 hB0 hR hA0 hκ hM hB hpair hε0 hε1 (hR2.trans hT) i j
 
+/-! ### Step 1 of Lemma 6.1: the times `t ≥ 1` in one piece
+
+AKM Lemma 6.1, Step 1 (AKM 15426-15440): the piece `t ∈ (1, ∞)` of (6.7) is bounded by the time
+integral of `|∂ⱼ∂ᵢΦ_t * f|` over `t > 1`, which (6.11) and Lemma A.4 control. The window `[ε, T]`
+is split at `t = 1` only. -/
+
+/-- The window `[1, T]` of the heat Hessian is bounded by the time integral of its modulus over
+`t > 1`. -/
+theorem enorm_heatHessianWindow_one_le_lintegral {f : Vec d → ℝ} {T : ℝ} (i j : Fin d)
+    (x : Vec d) :
+    ‖heatHessianWindow 1 T i j f x‖ₑ ≤ ∫⁻ t in Ioi 1, ‖heatHessianConv t i j f x‖ₑ := by
+  rw [setLIntegral_congr (Ioi_ae_eq_Ici (a := (1 : ℝ)))]
+  exact (enorm_integral_le_lintegral_enorm _).trans
+    (lintegral_mono_set Icc_subset_Ici_self)
+
+/-- On `t > 1`, the modulus of the heat Hessian of a measurable function is a.e. measurable in
+time. -/
+theorem aemeasurable_enorm_heatHessianConv_Ioi {f : Vec d → ℝ} (hf : Measurable f)
+    (i j : Fin d) (x : Vec d) :
+    AEMeasurable (fun t => ‖heatHessianConv t i j f x‖ₑ) (volume.restrict (Ioi 1)) := by
+  have hm : Measurable (fun t : ℝ => ‖∫ y, heatHessianKernel t i j (x - y) * f y‖ₑ) :=
+    measurable_enorm.comp ((stronglyMeasurable_heatHessianKernelConv i j hf).measurable.comp
+      (measurable_id.prodMk measurable_const))
+  refine hm.aemeasurable.congr ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  rw [heatHessianConv_eq_kernel (lt_trans one_pos ht)]
+
+/-- The time integral over `t > 1` of the modulus of the heat Hessian of a measurable function
+is measurable in space. -/
+theorem measurable_lintegral_enorm_heatHessianConv_Ioi {f : Vec d → ℝ} (hf : Measurable f)
+    (i j : Fin d) :
+    Measurable (fun x => ∫⁻ t in Ioi 1, ‖heatHessianConv t i j f x‖ₑ) := by
+  have hm : Measurable (fun q : Vec d × ℝ =>
+      ‖∫ y, heatHessianKernel q.2 i j (q.1 - y) * f y‖ₑ) :=
+    measurable_enorm.comp ((stronglyMeasurable_heatHessianKernelConv i j hf).measurable.comp
+      measurable_swap)
+  have heq : (fun x => ∫⁻ t in Ioi 1, ‖heatHessianConv t i j f x‖ₑ) =
+      fun x => ∫⁻ t in Ioi 1, ‖∫ y, heatHessianKernel t i j (x - y) * f y‖ₑ := by
+    funext x
+    refine setLIntegral_congr_fun measurableSet_Ioi (fun t ht => ?_)
+    show ‖heatHessianConv t i j f x‖ₑ = ‖∫ y, heatHessianKernel t i j (x - y) * f y‖ₑ
+    rw [heatHessianConv_eq_kernel (lt_trans one_pos ht)]
+  rw [heq]
+  exact hm.lintegral_prod_right' (ν := volume.restrict (Ioi 1))
+
+/-- **Step 1 of Lemma 6.1 on the unit ball, deterministic part.** A truncated heat Hessian with
+`ε ≤ 1 ≤ T` is bounded on `B₁` by the small-time bound of the window `[ε, 1]` plus the `L²(B₁)` norm
+of `x ↦ ∫_{t > 1} |∂ⱼ∂ᵢΦ_t * f|(x) dt`. -/
+theorem exists_eLpNorm_heatHessianWindow_le_add_largeTime (d : ℕ) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧
+      ∀ {f : Vec d → ℝ}, Measurable f →
+        MemLp f 2 (volume.restrict (ball 0 2)) → HasGaussianMoments f →
+        ∀ {M : ℝ}, 0 ≤ M →
+          (∀ x : Vec d, euclideanNorm x ≤ 1 →
+            Integrable (fun y => euclideanHeatKernel 4 (x - y) * |f y|) ∧
+              ∫ y, euclideanHeatKernel 4 (x - y) * |f y| ≤ M) →
+          ∀ {ε T : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ T → ∀ i j : Fin d,
+            eLpNorm (heatHessianWindow ε T i j f) 2 (volume.restrict (ball 0 1)) ≤
+              2 * eLpNorm f 2 (volume.restrict (ball 0 2)) +
+                ENNReal.ofReal (C₀ * M) * volume (ball (0 : Vec d) 1) ^ ((1 : ℝ) / 2) +
+                eLpNorm (fun x => ∫⁻ t in Ioi 1, ‖heatHessianConv t i j f x‖ₑ) 2
+                  (volume.restrict (ball 0 1)) := by
+  obtain ⟨C₀, hC₀, hsmall⟩ := exists_eLpNorm_heatHessianWindow_smallTime_ball_le d
+  refine ⟨C₀, hC₀, ?_⟩
+  intro f hfm hloc hf M hM0 hM ε T hε0 hε1 hT i j
+  have hloc' : MemLp f 2 (volume.restrict (ball 0 ((1 : ℝ) + 1))) := by
+    simpa only [show (1 : ℝ) + 1 = 2 by norm_num] using hloc
+  have hsmall' := hsmall 1 hfm hloc' hf hM0 hM hε0 hε1 le_rfl i j
+  rw [show (1 : ℝ) + 1 = 2 by norm_num] at hsmall'
+  have hlarge : eLpNorm (heatHessianWindow 1 T i j f) 2 (volume.restrict (ball 0 1)) ≤
+      eLpNorm (fun x => ∫⁻ t in Ioi 1, ‖heatHessianConv t i j f x‖ₑ) 2
+        (volume.restrict (ball 0 1)) :=
+    eLpNorm_mono_enorm (stronglyMeasurable_heatHessianWindow one_pos i j hfm).aestronglyMeasurable
+      (fun x => (enorm_heatHessianWindow_one_le_lintegral i j x).trans (enorm_eq_self _).ge)
+  have hsplit : heatHessianWindow ε T i j f =
+      heatHessianWindow ε 1 i j f + heatHessianWindow 1 T i j f := by
+    funext x
+    simp only [Pi.add_apply]
+    exact (hf.heatHessianWindow_add hε0 hε1 hT i j hfm x).symm
+  rw [hsplit]
+  exact (eLpNorm_add_le (by norm_num)).trans (add_le_add hsmall' hlarge)
+
 end QSH
