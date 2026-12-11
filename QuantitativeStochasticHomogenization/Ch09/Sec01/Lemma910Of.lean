@@ -27,12 +27,18 @@ set_option maxHeartbeats 8000000 in
 integral is centred before Lemma A.12, and the total of the means is bounded by periodization
 (exponentially small in `s`). Difference of form (lc-chk2 L910-RQ1, FORCED): Lemma A.12 is applied to
 the local versions of the cube integrals, equal almost surely (`exists_local_setIntegral_latticeCell`).
+ROUTE DEVIATION (errata E-L910-r, E-L910-A12): E-L910-r (AKM 22704-22706; Lemma 9.3 is
+stated for `r ∈ [2, ∞)`, 21683-21684): the printed `r := t^{(1+ε)/2}` is `< 2` for
+`t ∈ [1, 2^{2/(1+ε)})`; here `r = M t^{(1+ε)/2}`, `M = 2 + √(cd)` (`M ⩾ 2` for Lemma 9.3, `M² ⩾ cd`
+for the constant-free geometric sum `geom_exp_le_l910`). E-L910-A12 (AKM 22785-22800; Lemma A.12:
+28199-28203): no `R` admits Lemma A.12 at the printed lattices `rℤ^d` and `2^k rℤ^d`; here the cells
+have side `4(R + 1)`, `R = r + 1` for `f(r, ·)` and `R = 2^{k+1}r + 1` for `g_k`. Print slip (22786):
+`g_k(r, y)` is `F(B_{2^{k+1}r}(y))`-measurable, not `F(B_{2^k r}(y))`-measurable.
 
 **Lemma 9.10** (AKM.txt 22586-22602): (9.44) implies (9.45). Step 2 as printed otherwise:
 `r = M t^{(1+ε)/2}`, `ε = δ₁(2−σ)/d` (`δ₁` of Step 1), the families `f(r, ·)` on the cubes of side
-`4(r + 2)` and `g_k = f(2^{k+1}r, ·) − f(2^k r, ·)` on the cubes of side `4(2^{k+1}r + 2)` (difference of
-form, as in Lemma 9.7: side `4(R + 1)` for the locality radius `R`, and `M ⩾ 2` with `M² ⩾ cd`,
-constant factors only), Lemma A.12 on each family, Lemma A.4 over `k`, and `δ = δ₁/2`
+`4(r + 2)` and `g_k = f(2^{k+1}r, ·) − f(2^k r, ·)` on the cubes of side `4(2^{k+1}r + 2)` (errata
+E-L910-r, E-L910-A12), Lemma A.12 on each family, Lemma A.4 over `k`, and `δ = δ₁/2`
 ("shrinking δ"). -/
 theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)
     (h93 : lemma_9_3_statement) (h94 : lemma_9_4_statement) (h99 : lemma_9_9_statement)

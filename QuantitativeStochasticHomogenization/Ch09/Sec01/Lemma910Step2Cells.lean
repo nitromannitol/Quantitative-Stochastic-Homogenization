@@ -22,9 +22,15 @@ This file gives that step in an abstract form, for one family of summands at a t
   the almost sure limit over the boxes `|j| ⩽ N`:
   `|∫ H − E ∫ H| ⩽ O_σ(C (∑_j θ_j²)^{1/2})` when `|∫_{cell j} H| ⩽ O_σ(θ_j)`.
 
-Difference of form, as in Lemma 9.7 (`exists_osBound_fluxPairing_sub`): the cells have side `L`
-with `L ⩾ 4(R + 1)` in place of the printed `r` and `2^k r`, so that the colour classes of Lemma A.12
-apply to the locality radius `R`; only the constant changes.
+ROUTE DEVIATION (errata E-L910-r, E-L910-A12): E-L910-r (AKM 22704-22706; Lemma 9.3 is
+stated for `r ∈ [2, ∞)`, 21683-21684): the printed `r := t^{(1+ε)/2}` is `< 2` for
+`t ∈ [1, 2^{2/(1+ε)})`; here `r = M t^{(1+ε)/2}`, `M = 2 + √(cd)` (`M ⩾ 2` for Lemma 9.3, `M² ⩾ cd`
+for the constant-free geometric sum `geom_exp_le_l910`). E-L910-A12 (AKM 22785-22800; Lemma A.12:
+28199-28203): no `R` admits Lemma A.12 at the printed lattices `rℤ^d` and `2^k rℤ^d`; here the cells
+have side `4(R + 1)`, `R = r + 1` for `f(r, ·)` and `R = 2^{k+1}r + 1` for `g_k`. Print slip (22786):
+`g_k(r, y)` is `F(B_{2^{k+1}r}(y))`-measurable, not `F(B_{2^k r}(y))`-measurable.
+In this file: the cells have side `L ⩾ 4(R + 1)` for the locality radius `R`, so that the colour
+classes of Lemma A.12 apply.
 
 Difference of form (lc-chk2 L910-RQ1, FORCED): AKM 22785-22786 "For each y ∈ ℝ^d, the random
 variables f(r, y) and g_k(r, y) are F(B_r(y))-measurable and F(B_{2^k r}(y))-measurable, respectively.

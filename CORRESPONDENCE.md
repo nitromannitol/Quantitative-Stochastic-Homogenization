@@ -3202,14 +3202,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`exists_periodic_ae_eq_l910`), `‖m‖_{L¹(□)} ⩽ C t^{d/4}` (`integrableOn_expectation_cell` and
   `exists_integral_solutionGradient_mul_gauss_le`, from the local `L²` bound of Lemma 9.2).
 - Lemma 9.10, Step 2, the cube sums (9.47) with Lemma A.12 (`Ch09/Sec01/Lemma910Step2Cells.lean`); status: Filled gap
-  (L910 S2d) for the per-cube centring. `exists_local_setIntegral_latticeCell`: from the locality of the integrals over
+  (L910 S2d) for the per-cube centring; route deviation, errata E-L910-r / E-L910-A12 for the cube lattice. `exists_local_setIntegral_latticeCell`: from the locality of the integrals over
   subsets of balls (the form of `exists_localSigma_ae_eq_setIntegral_localizedFlux`), the integral over `latticeCell L j`
   is a.s. `F(□_{2L}(L j))`-measurable when `4(R + 1) ⩽ L` (subcells of side `L/(4d + 2)`); difference of form
   (lc-chk2 FORCED, L910-RQ1): Lemma A.12 is applied to the local versions, a.s. equal to the cell integrals.
   `exists_osBound_integral_sub_of_local`: `|∫H − E∫H| ⩽ O_σ(C (∑_j θ_j²)^{1/2})` from `|∫_{cell j} H| ⩽ O_σ(θ_j)`, by
   Lemma A.9 (`exists_centeredOsBound_sub_integral`) on each cell and Lemma A.12 over the boxes with the a.s. limit
-  (`osBound_abs_of_tendsto_lattice_sum`). Difference of form as in Lemma 9.7: cells of side `L ⩾ 4(R + 1)` in place of
-  `r` and `2^k r`.
+  (`osBound_abs_of_tendsto_lattice_sum`). Route deviation, erratum E-L910-A12 (RULING L910-B, lc-coord2 11 Dec; DEVIATIONS.md):
+  cells of side `L ⩾ 4(R + 1)` in place of the printed lattices `rℤ^d` and `2^k rℤ^d`, at which no `R` admits A.12.
+  Print slip (cited in E-L910-A12): AKM 22786 says `g_k(r, y)` is `F(B_{2^k r}(y))`-measurable; it is
+  `F(B_{2^{k+1}r}(y))`-measurable (`g_k = f(2^{k+1}r, ·) − f(2^k r, ·)`).
 - Lemma 9.10, Step 2, the sizes of the cube sums (`Ch09/Sec01/Lemma910Step2Sizes.lean`,
   `Ch09/Sec01/Lemma910Step2Family.lean`); status: proved, Filled gap (L910 S2d) for the centring.
   `sum_sq_setIntegral_latticeCell_le`: `∑_j (∫_{cell j} f)² ⩽ L^d ∫ f²` (the step "`= O_σ(… r^{d/2} ‖Φ‖_{L²})`",
@@ -3231,8 +3233,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (AKM 22704-22810): `r = M t^{(1+ε)/2}`, `ε = δ₁(2−σ)/d` (`δ₁` of Step 1), the family `f(r, ·)` on cubes of side
   `4(r + 2)` (Step 1 (9.46′) plus Lemma 9.4 on each cube), the families `g_k` on cubes of side `4(2^{k+1}r + 2)` (Lemma 9.4
   only), Lemma A.12 on each (centred), Lemma A.4 over `k`, the mean by periodization, `δ = δ₁/2` ("shrinking δ").
-  Difference of form (constants only), as in Lemma 9.7: the cube side `4(R + 1)` for the locality radius `R = r + 1`, and
-  `M = 2 + (cd)^{1/2}` (`c` of Lemma 9.4's Gaussian form) so that `r ⩾ 2` (Lemma 9.3) and the `g_k` scales are geometric.
+  Status for Step 2's `r` and cube lattice: route deviation, errata E-L910-r / E-L910-A12 (RULING L910-B, lc-coord2 11 Dec;
+  docstring `ROUTE DEVIATION (errata E-L910-r, E-L910-A12):`): `M = 2 + (cd)^{1/2}` (`c` of Lemma 9.4's Gaussian form)
+  so that `r ⩾ 2` (Lemma 9.3, the printed `r < 2` for `t < 2^{2/(1+ε)}`) and the `g_k` scales are geometric; the cube
+  side `4(R + 1)` for the locality radius `R = r + 1` (`f(r, ·)`), `R = 2^{k+1}r + 1` (`g_k`, print slip 22786 above).
 
 ## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
 
