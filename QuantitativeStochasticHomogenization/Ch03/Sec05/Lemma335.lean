@@ -17,9 +17,11 @@ noncomputable section
 
 namespace QSH
 
+open HalfSpace335
+
 variable {n : ℕ}
 
-theorem comparisonConst_nonneg' {Λ : ℝ} (hΛ : 1 ≤ Λ) : 0 ≤ comparisonConst (n + 1) Λ := by
+private theorem comparisonConst_nonneg' {Λ : ℝ} (hΛ : 1 ≤ Λ) : 0 ≤ comparisonConst (n + 1) Λ := by
   unfold comparisonConst
   have := testPoincareConstant_nonneg (d := n + 1)
   have : 0 ≤ Λ := by linarith
@@ -33,7 +35,7 @@ theorem traceBoundConst_nonneg {k : ℕ} {Λ : ℝ} (hΛ : 0 ≤ Λ) : 0 ≤ tra
   positivity
 
 /-- The constant `(1 + C_trace) C_D` bounding `q` on `B_r`. -/
-def replacementConst (n k : ℕ) (Λ : ℝ) : ℝ :=
+private def replacementConst (n k : ℕ) (Λ : ℝ) : ℝ :=
   (1 + flatTraceConst (n + 1) k Λ) * traceBoundConst n k Λ
 
 theorem replacementConst_nonneg {k : ℕ} {Λ : ℝ} (hΛ : 0 ≤ Λ) : 0 ≤ replacementConst n k Λ :=
@@ -47,7 +49,7 @@ replacement `w` of `u − q` with data `E = (g − T_k g) ∘ π_e`
 (`exists_comparison`): `w` vanishes on `B_r ∩ ∂H_e`,
 `‖u − q − w‖_{L̲²(E_r)} ⩽ √(5C) r^{k+γ} [∇^k g]`, and (ROUTE DEVIATION, erratum E-3.35-q, fill
 (b)) `sup_{B_r} |q| ⩽ C (‖u‖_{L̲²(E_r)} + ‖u − q − w‖_{L̲²(E_r)})` by `traceBound`. -/
-theorem exists_replacement {Λ : ℝ} (hΛ : 1 ≤ Λ) {k m : ℕ} (hk : 1 ≤ k)
+private theorem exists_replacement {Λ : ℝ} (hΛ : 1 ≤ Λ) {k m : ℕ} (hk : 1 ≤ k)
     {P₀ : MvPolynomial (Fin (n + 1)) ℝ} (hP₀ : P₀.totalDegree ≤ m) {A : Mat (n + 1)}
     (hA : HomogenizedMatrixBounds A Λ) {e : Vec (n + 1)} (he : euclideanNorm e = 1) {γ : ℝ}
     (hγ : 0 < γ) {r : ℝ} (hr : 0 < r) {g : Vec (n + 1) → ℝ} (hg : ContDiff ℝ k g)

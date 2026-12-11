@@ -19,6 +19,8 @@ noncomputable section
 
 namespace QSH
 
+open HalfSpace335
+
 variable {d : ℕ}
 
 private theorem norm_le_euclideanNorm_in (v : Vec d) : ‖v‖ ≤ euclideanNorm v :=
@@ -26,7 +28,7 @@ private theorem norm_le_euclideanNorm_in (v : Vec d) : ‖v‖ ≤ euclideanNorm
     rw [Real.norm_eq_abs]; exact abs_apply_le_euclideanNorm v i
 
 /-- `‖B‖ ⩽ d^m |B|_F` for the operator norm with respect to the sup norm. -/
-theorem norm_le_card_pow_mul_frob {m : ℕ}
+private theorem norm_le_card_pow_mul_frob {m : ℕ}
     (B : ContinuousMultilinearMap ℝ (fun _ : Fin m => Vec d) ℝ) :
     ‖B‖ ≤ (d : ℝ) ^ m * Real.sqrt (∑ ι : Fin m → Fin d, (B fun l => Pi.single (ι l) 1) ^ 2) := by
   refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun v => ?_
@@ -45,7 +47,7 @@ theorem norm_le_card_pow_mul_frob {m : ℕ}
         rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
         ring
 
-/-- **Step 35.6 of Lemma 3.35.** Filled gap (AKM lines 7872-7876): the printed "by Lemma 3.30"
+/-- **Step 35.6 of Lemma 3.35.** Filled gap (AKM lines 7878-7880): the printed "by Lemma 3.30"
 is applied to `v_r` for every order `m ⩽ k + 1` (the representatives agree on `E_r`, being
 continuous and a.e. equal), the operator norm is bounded by `d^m` times the Frobenius norm, and
 the Taylor polynomial of `v_r` at the boundary point `0` is `exists_boundaryTaylorPoly`; it is

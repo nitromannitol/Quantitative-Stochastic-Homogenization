@@ -6327,6 +6327,12 @@ side is $O(L^{-2})$.
   7855-7856, needs `‖q‖_{L̲²(E_r)} ⩽ C ‖u‖_{L̲²(E_r)} + C r^{k+γ} [∇^k g]_{C^{0,γ}}`, which is not printed; filled by a
   Green-identity duality bound); the display of Lemma 3.37 has print slips (`B_t` for `E_t`, the power of `2`, `α = 0`);
   Exercise 3.39 uses mixed-degree forms of Lemmas 3.35 and 3.37 (filled gap).
+- Names: the helpers of the Lemma 3.35/3.37 files shared between files are in the namespace `QSH.HalfSpace335`
+  (`GramIndex`, `gramMono`, `gramMatrix`, `gramConst`, `gramCoeff`, `hyperplaneBump`, `continuous_euclideanSq_gr`,
+  `contDiff_euclideanSq_gr`, `testOp`, `testHessBound`, `comparisonConst`, `exists_comparison`, `abs_ext_le`,
+  `h1_eval_poly`, `dot_add_smul_left`, `hasCompactSupport_finset_sum'`, `abs_apply_le_frob`, `polyDivGrad_symmPart`,
+  `symmPart_entries_of_bounds`, `polyWeightedL1`, `flatTraceConst`, `traceBoundConst`, `traceBound`); helpers used
+  in one file only are private.
 - **Half-space facts** (`Ch03/Sec05/Lemma335HalfSpace.lean`, plan row H1): `H_e` open and convex, its frontier the
   hyperplane `{x · e = 0}`; the divergence theorem on `H_e` (`integral_halfSpace_div`), filled gap (AKM 7856-7880 use
   integration by parts on `E_r` without comment): `kadlec_flat_divergence` with `γ = 0` after the orthonormal chart
@@ -6353,8 +6359,8 @@ side is $O(L^{-2})$.
   Taylor's formula with Lagrange remainder along `s ↦ sp` (`taylor_ray_of_contDiff`); the symmetry of the iterated
   derivatives of a `C^n` function (`isSymm_iteratedFDeriv_of_contDiff`) and the Frobenius bound
   `|B(m)| ⩽ |B| ∏|m_l|` (`abs_apply_le_frob`).
-- **Steps 35.2-35.5: the extension and the comparison** (`Ch03/Sec05/Lemma335Comparison.lean`, plan row H3), filled
-  gap (AKM 7856-7873, the extension and "by testing" are not spelled out): `Ext(R) = R ∘ π_e` with
+- **Steps 35.3-35.5: the extension and the comparison** (`Ch03/Sec05/Lemma335Comparison.lean`, plan row H3), filled
+  gap (AKM 7856-7876, the extension and "by testing" are not spelled out): `Ext(R) = R ∘ π_e` with
   `|Ext| ⩽ H r^{k+γ}/k!`, `|∇Ext| ⩽ H r^{k−1+γ}/(k−1)!` on `B_r` (`abs_ext_le`, `euclideanNorm_gradient_ext_le`;
   only `j ⩽ 1` of the printed `∑_j r^j‖∇^j Ext‖_∞` is used); `frob_sub_le_of_iteratedHolderSeminorm` turns a finite
   `[∇^k g]_{C^{0,γ}}` into the pointwise bound; `exists_comparison`: `v_r ∈ u − Ext + H¹₀(O)` `ā`-harmonic with
@@ -6369,7 +6375,7 @@ side is $O(L^{-2})$.
   `Φ_ι ∈ H¹₀(E_r)` (`setIntegral_mul_testOp_eq_zero`), and the invertible Gram matrix of the monomials
   against `θ(|z|²)` (`gramMatrix_isUnit`, `sum_abs_le_gramConst_mul`).
 - **Step 35.6: Lemma 3.30 and the Taylor polynomial of `v_r`** (`Ch03/Sec05/Lemma335Interior.lean`, plan row H4,
-  gap G5), filled gap (AKM 7872-7876, "by Lemma 3.30"): `exists_halfBallTaylorPoly`, Lemma 3.30 for every order
+  gap G5), filled gap (AKM 7878-7880, "by Lemma 3.30"): `exists_halfBallTaylorPoly`, Lemma 3.30 for every order
   `m ⩽ k + 1` (the representatives agree on `E_r`, being continuous and a.e. equal), `‖D^m v‖ ⩽ d^m |D^m v|_F`
   (`norm_le_card_pow_mul_frob`) and `exists_boundaryTaylorPoly` on `E_{r/2}`: `P ∈ Ā_k`, `sup_{B_r} |P| ⩽ C‖v_r‖`,
   `‖v_r − P‖_{L̲²(E_s)} ⩽ C(s/r)^{k+1}‖v_r‖_{L̲²(E_r)}` for `s ⩽ r/2`.

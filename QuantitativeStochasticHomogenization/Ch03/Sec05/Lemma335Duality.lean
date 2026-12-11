@@ -23,6 +23,8 @@ noncomputable section
 
 namespace QSH
 
+open HalfSpace335
+
 variable {n k : ℕ}
 
 /-! ## Calculus helpers -/

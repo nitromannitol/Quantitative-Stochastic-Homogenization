@@ -18,6 +18,8 @@ noncomputable section
 
 namespace QSH
 
+open HalfSpace335
+
 variable {n k : ℕ}
 
 theorem continuous_testOp_traceTestFn {e : Vec (n + 1)} (he : euclideanNorm e = 1)
@@ -36,13 +38,13 @@ theorem hasCompactSupport_testOp_traceTestFn {e : Vec (n + 1)} (he : euclideanNo
     testOp_eq_zero_of_notMem S hx
 
 /-- The constant of the trace bound. -/
-def traceBoundConst (n k : ℕ) (Λ : ℝ) : ℝ :=
+def HalfSpace335.traceBoundConst (n k : ℕ) (Λ : ℝ) : ℝ :=
   gramConst n k * (((n + 1 : ℕ) : ℝ) ^ 2 * Λ * (∑ ι : GramIndex n k, testHessBound ι) *
     2 ^ (n + 1))
 
 /-- **The trace bound** (filled gap for the erratum E-3.35-q, by duality with Green's identity on
 `H_e`). -/
-theorem traceBound {Λ : ℝ} (hΛ : 1 ≤ Λ) {S : Mat (n + 1)} (hSs : S.transpose = S)
+theorem HalfSpace335.traceBound {Λ : ℝ} (hΛ : 1 ≤ Λ) {S : Mat (n + 1)} (hSs : S.transpose = S)
     (hS : HomogenizedMatrixBounds S Λ) {e : Vec (n + 1)} (he : euclideanNorm e = 1) {r : ℝ}
     (hr : 0 < r) {τ : MvPolynomial (Fin n) ℝ} (hτ : τ.totalDegree ≤ k)
     {q : MvPolynomial (Fin (n + 1)) ℝ} (hq : polyDivGrad S q = 0)
@@ -65,16 +67,15 @@ theorem traceBound {Λ : ℝ} (hΛ : 1 ≤ Λ) {S : Mat (n + 1)} (hSs : S.transp
     (hUo.measure_pos volume ⟨_, smul_mem_ball_halfSpace he hr⟩).ne' hUt.ne
   -- `|U| ⩽ (2r)^{n+1}`
   have hUvol : volume.real U ≤ (2 * r) ^ (n + 1) := by
-    have hsub : U ⊆ Metric.ball (0 : Vec (n + 1)) r := fun x hx => by
-      rw [Metric.mem_ball, dist_zero_right]
+    have hsub : U ⊆ cube (0 : Vec (n + 1)) (2 * r) := fun x hx i => by
+      rw [Pi.zero_apply, sub_zero, show 2 * r / 2 = r by ring]
       have h1 : euclideanNorm (x - 0) < r := hx.1
       rw [sub_zero] at h1
-      exact lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => by
-        rw [Real.norm_eq_abs]; exact abs_apply_le_euclideanNorm x i) h1
-    have h := measureReal_mono hsub (measure_ne_top_of_subset subset_rfl
-      (by rw [Real.volume_pi_ball 0 hr]; exact ENNReal.ofReal_ne_top))
+      exact lt_of_le_of_lt (abs_apply_le_euclideanNorm x i) h1
+    have h := measureReal_mono hsub (by
+      rw [volume_cube_eq_ofReal_pow]; exact ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
     simp only [Measure.real] at h
-    rwa [Real.volume_pi_ball 0 hr, Fintype.card_fin,
+    rwa [volume_cube_eq_ofReal_pow, ENNReal.toReal_pow,
       ENNReal.toReal_ofReal (by positivity)] at h
   -- the matrix
   have hSent : ∀ i j, |S i j| ≤ Λ := by
@@ -91,15 +92,11 @@ theorem traceBound {Λ : ℝ} (hΛ : 1 ≤ Λ) {S : Mat (n + 1)} (hSs : S.transp
     rw [dot_comm', ← hee]; exact (hS e).1
   -- `V ∈ L²(U)`
   have hq2 : MemLp (fun x => eval x q) 2 (volume.restrict U) := by
-    obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : Vec (n + 1)) r).exists_bound_of_continuousOn
+    obtain ⟨M, hM⟩ := hUb.isCompact_closure.exists_bound_of_continuousOn
       (contDiff_eval_mvPolynomial q (n := 0)).continuous.continuousOn
-    refine MemLp.of_bound (contDiff_eval_mvPolynomial q (n := 0)).continuous.aestronglyMeasurable
-      M ((ae_restrict_iff' hUo.measurableSet).2 (Eventually.of_forall fun x hx => hM x ?_))
-    rw [Metric.mem_closedBall, dist_zero_right]
-    have h1 : euclideanNorm (x - 0) < r := hx.1
-    rw [sub_zero] at h1
-    exact ((pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => by
-      rw [Real.norm_eq_abs]; exact abs_apply_le_euclideanNorm x i).trans h1.le
+    exact MemLp.of_bound (contDiff_eval_mvPolynomial q (n := 0)).continuous.aestronglyMeasurable
+      M ((ae_restrict_iff' hUo.measurableSet).2 (Eventually.of_forall fun x hx =>
+        hM x (subset_closure hx)))
   have hV2 : MemLp V 2 (volume.restrict U) := hq2.add hw
   set B : ℝ := ((n + 1 : ℕ) : ℝ) ^ 2 * Λ * (∑ ι : GramIndex n k, testHessBound ι) *
     2 ^ (n + 1) * scalarRms volume U V

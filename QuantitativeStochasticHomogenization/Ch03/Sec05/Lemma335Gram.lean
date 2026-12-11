@@ -19,6 +19,8 @@ noncomputable section
 
 namespace QSH
 
+open HalfSpace335
+
 variable {n k : ℕ}
 
 /-! ## The bump -/
@@ -38,16 +40,16 @@ theorem traceBumpProfile_eq_zero {t : ℝ} (ht : 1 / 2 ≤ t) : traceBumpProfile
 theorem contDiff_traceBumpProfile {m : ℕ∞} : ContDiff ℝ m traceBumpProfile :=
   expNegInvGlue.contDiff.comp (contDiff_const.sub contDiff_id)
 
-theorem continuous_euclideanSq_gr : Continuous fun z : Vec n => euclideanSq z := by
+theorem HalfSpace335.continuous_euclideanSq_gr : Continuous fun z : Vec n => euclideanSq z := by
   unfold euclideanSq dot; fun_prop
 
-theorem contDiff_euclideanSq_gr {m : WithTop ℕ∞} :
+theorem HalfSpace335.contDiff_euclideanSq_gr {m : WithTop ℕ∞} :
     ContDiff ℝ m fun z : Vec n => euclideanSq z := by
   unfold euclideanSq dot
   exact ContDiff.sum fun i _ => (contDiff_apply ℝ ℝ i).mul (contDiff_apply ℝ ℝ i)
 
 /-- `θ(|z|²)` on the hyperplane. -/
-def hyperplaneBump (z : Vec n) : ℝ := traceBumpProfile (euclideanSq z)
+def HalfSpace335.hyperplaneBump (z : Vec n) : ℝ := traceBumpProfile (euclideanSq z)
 
 theorem hyperplaneBump_nonneg (z : Vec n) : 0 ≤ hyperplaneBump z := traceBumpProfile_nonneg _
 
@@ -71,10 +73,10 @@ theorem hasCompactSupport_hyperplaneBump : HasCompactSupport (hyperplaneBump (n 
 /-! ## The Gram matrix -/
 
 /-- The exponents `ι ∈ {0, …, k}^n`. -/
-abbrev GramIndex (n k : ℕ) := Fin n → Fin (k + 1)
+abbrev HalfSpace335.GramIndex (n k : ℕ) := Fin n → Fin (k + 1)
 
 /-- The exponent `ι` as a finitely supported function. -/
-def gramExp (ι : GramIndex n k) : Fin n →₀ ℕ :=
+private def gramExp (ι : GramIndex n k) : Fin n →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun j => (ι j : ℕ)
 
 theorem gramExp_apply (ι : GramIndex n k) (j : Fin n) : gramExp ι j = (ι j : ℕ) := rfl
@@ -85,7 +87,7 @@ theorem gramExp_injective : Function.Injective (gramExp (n := n) (k := k)) := by
   exact Fin.ext (by have := DFunLike.congr_fun h j; simpa [gramExp_apply] using this)
 
 /-- The monomial `z^ι`. -/
-def gramMono (ι : GramIndex n k) (z : Vec n) : ℝ := ∏ j, z j ^ (ι j : ℕ)
+def HalfSpace335.gramMono (ι : GramIndex n k) (z : Vec n) : ℝ := ∏ j, z j ^ (ι j : ℕ)
 
 theorem continuous_gramMono (ι : GramIndex n k) : Continuous (gramMono ι) := by
   unfold gramMono; fun_prop
@@ -96,7 +98,7 @@ theorem eval_monomial_gramExp (ι : GramIndex n k) (c : ℝ) (z : Vec n) :
   rfl
 
 /-- `G_{ιι'} = ∫ θ(|z|²) z^ι z^{ι'} dz`. -/
-def gramMatrix (n k : ℕ) : Matrix (GramIndex n k) (GramIndex n k) ℝ :=
+def HalfSpace335.gramMatrix (n k : ℕ) : Matrix (GramIndex n k) (GramIndex n k) ℝ :=
   fun ι ι' => ∫ z, hyperplaneBump z * gramMono ι z * gramMono ι' z
 
 theorem integrable_hyperplaneBump_mul {f : Vec n → ℝ} (hf : Continuous f) :
@@ -105,7 +107,7 @@ theorem integrable_hyperplaneBump_mul {f : Vec n → ℝ} (hf : Continuous f) :
     (hasCompactSupport_hyperplaneBump.mul_right)
 
 /-- The polynomial `∑_ι c_ι z^ι`. -/
-def gramPoly (c : GramIndex n k → ℝ) : MvPolynomial (Fin n) ℝ :=
+private def gramPoly (c : GramIndex n k → ℝ) : MvPolynomial (Fin n) ℝ :=
   ∑ ι, monomial (gramExp ι) (c ι)
 
 theorem eval_gramPoly (c : GramIndex n k → ℝ) (z : Vec n) :
@@ -205,7 +207,8 @@ theorem gramMatrix_isUnit : IsUnit (gramMatrix n k) := by
   exact sub_eq_zero.1 this
 
 /-- `C(n, k) = ∑_{ι, ι'} |(G⁻¹)_{ιι'}|`. -/
-def gramConst (n k : ℕ) : ℝ := ∑ ι : GramIndex n k, ∑ ι' : GramIndex n k, |(gramMatrix n k)⁻¹ ι ι'|
+def HalfSpace335.gramConst (n k : ℕ) : ℝ :=
+  ∑ ι : GramIndex n k, ∑ ι' : GramIndex n k, |(gramMatrix n k)⁻¹ ι ι'|
 
 theorem gramConst_nonneg (n k : ℕ) : 0 ≤ gramConst n k :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
@@ -229,7 +232,7 @@ theorem sum_abs_le_gramConst_mul (a : GramIndex n k → ℝ) {B : ℝ}
 /-! ## The coefficients of a polynomial of degree `≤ k` -/
 
 /-- `a_ι = τ_ι r^{|ι|}`. -/
-def gramCoeff (r : ℝ) (τ : MvPolynomial (Fin n) ℝ) (ι : GramIndex n k) : ℝ :=
+def HalfSpace335.gramCoeff (r : ℝ) (τ : MvPolynomial (Fin n) ℝ) (ι : GramIndex n k) : ℝ :=
   τ.coeff (gramExp ι) * r ^ (gramExp ι).degree
 
 theorem support_subset_image_gramExp {τ : MvPolynomial (Fin n) ℝ} (hτ : τ.totalDegree ≤ k) :

@@ -19,6 +19,8 @@ noncomputable section
 
 namespace QSH
 
+open HalfSpace335
+
 variable {n : ℕ}
 
 /-! ## Traces of polynomials on `∂H_e` -/
@@ -151,7 +153,8 @@ theorem scalarRms_halfBall_dir_le {e : Vec (n + 1)} (he : euclideanNorm e = 1) {
 
 /-! ## `ā`-harmonic polynomials on `E_r` -/
 
-theorem h1_eval_poly {U : Set (Vec (n + 1))} (hUo : IsOpen U) (hUb : Bornology.IsBounded U)
+theorem HalfSpace335.h1_eval_poly {U : Set (Vec (n + 1))} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U)
     (q : MvPolynomial (Fin (n + 1)) ℝ) :
     H1 U (fun x => eval x q) (gradient fun x => eval x q) := by
   have hq : ContDiff ℝ 1 (fun x : Vec (n + 1) => eval x q) :=

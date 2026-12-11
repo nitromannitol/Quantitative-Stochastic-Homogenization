@@ -146,7 +146,8 @@ theorem isSymm_iteratedFDeriv_of_contDiff {n : ℕ} {f : Vec d → ℝ} (hf : Co
 /-! ## The Frobenius bound for multilinear forms -/
 
 /-- `|B(m₁, …, mₙ)| ≤ (∑_ι B(e_ι)²)^{1/2} ∏ |m_l|`. -/
-theorem abs_apply_le_frob {n : ℕ} (B : ContinuousMultilinearMap ℝ (fun _ : Fin n => Vec d) ℝ)
+theorem HalfSpace335.abs_apply_le_frob {n : ℕ}
+    (B : ContinuousMultilinearMap ℝ (fun _ : Fin n => Vec d) ℝ)
     (m : Fin n → Vec d) :
     |B m| ≤ Real.sqrt (∑ ι : Fin n → Fin d, (B fun l => Pi.single (ι l) 1) ^ 2) *
       ∏ l, euclideanNorm (m l) := by
@@ -172,6 +173,8 @@ theorem abs_apply_le_frob {n : ℕ} (B : ContinuousMultilinearMap ℝ (fun _ : F
     exact Finset.prod_congr rfl fun l _ => by rw [euclideanNorm, Real.sq_sqrt (hsq l)]
   rw [Real.sqrt_mul (Finset.sum_nonneg fun ι _ => sq_nonneg _), hprod, e,
     Real.sqrt_sq (Finset.prod_nonneg fun l _ => by unfold euclideanNorm; exact Real.sqrt_nonneg _)]
+
+open HalfSpace335
 
 /-! ## Taylor's formula along a ray for `C^{m+1}` functions -/
 

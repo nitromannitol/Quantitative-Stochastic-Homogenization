@@ -35,8 +35,10 @@ section Size
 variable {σ : Type*}
 
 /-- `∑_u |P_u| r^{|u|}`: the weighted `ℓ¹` size of a real polynomial. -/
-def polyWeightedL1 (r : ℝ) (P : MvPolynomial σ ℝ) : ℝ :=
+def HalfSpace335.polyWeightedL1 (r : ℝ) (P : MvPolynomial σ ℝ) : ℝ :=
   ∑ u ∈ P.support, |P.coeff u| * r ^ u.degree
+
+open HalfSpace335
 
 theorem polyWeightedL1_eq_of_subset {r : ℝ} {P : MvPolynomial σ ℝ} {s : Finset (σ →₀ ℕ)}
     (hs : P.support ⊆ s) : polyWeightedL1 r P = ∑ u ∈ s, |P.coeff u| * r ^ u.degree := by
@@ -99,6 +101,8 @@ theorem abs_eval_le_polyWeightedL1 {r : ℝ} {x : σ → ℝ} (hx : ∀ i, |x i|
   exact pow_le_pow_left₀ (abs_nonneg _) (hx i) _
 
 end Size
+
+open HalfSpace335
 
 /-! ## Preimages under `∇ · A∇ (x_{i₀}² ·)` with bounds -/
 
@@ -204,7 +208,7 @@ private theorem abs_coeff_term_le {A : Mat d} {L : ℝ} (hL : ∀ i j, |A i j| �
     (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (by positivity) ((abs_nonneg _).trans (hL i j))
 
 /-- The constant of the quantitative preimage: `1 + (d + d²) L (k + 2)²`. -/
-def flatPreimageConst (d k : ℕ) (L : ℝ) : ℝ := 1 + (d + d * d) * L * ((k : ℝ) + 2) ^ 2
+private def flatPreimageConst (d k : ℕ) (L : ℝ) : ℝ := 1 + (d + d * d) * L * ((k : ℝ) + 2) ^ 2
 
 theorem one_le_flatPreimageConst {k : ℕ} {L : ℝ} (hL : 0 ≤ L) : 1 ≤ flatPreimageConst d k L := by
   unfold flatPreimageConst
@@ -439,7 +443,7 @@ theorem polyWeightedL1_polyDivGrad_le {A : Mat d} {L : ℝ} (hL0 : 0 ≤ L)
     _ = d * d * (L * (k : ℝ) ^ 2) * (|P.coeff u| * r ^ u.degree) := by ring
 
 /-- The constant of the trace correction: `c^{k+1} d² L k²`, `c = flatPreimageConst d k L`. -/
-def flatTraceConst (d k : ℕ) (L : ℝ) : ℝ :=
+def HalfSpace335.flatTraceConst (d k : ℕ) (L : ℝ) : ℝ :=
   flatPreimageConst d k L ^ (k + 1) * (d * d * (L * (k : ℝ) ^ 2))
 
 theorem flatTraceConst_nonneg {k : ℕ} {L : ℝ} (hL : 0 ≤ L) : 0 ≤ flatTraceConst d k L := by
@@ -514,7 +518,7 @@ private theorem pderiv_pderiv_comm' (i j : Fin d) (P : MvPolynomial (Fin d) ℝ)
     ring
 
 /-- `∇ · A∇` only sees the symmetric part of `A`. -/
-theorem polyDivGrad_symmPart (M : Mat d) :
+theorem HalfSpace335.polyDivGrad_symmPart (M : Mat d) :
     polyDivGrad ((1 / 2 : ℝ) • (M + M.transpose)) = polyDivGrad M := by
   refine LinearMap.ext fun P => ?_
   rw [polyDivGrad_apply, polyDivGrad_apply]
@@ -552,7 +556,7 @@ private theorem euclideanSq_unitVector_add {a b : Fin d} (hab : a ≠ b) :
 
 /-- The entries of the symmetric part of a matrix with the bounds (3.5): `1 ≤ S_{ii}` and
 `|S_{ij}| ≤ Λ`. -/
-theorem symmPart_entries_of_bounds {A : Mat d} {Λ : ℝ}
+theorem HalfSpace335.symmPart_entries_of_bounds {A : Mat d} {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) :
     (∀ i, 1 ≤ ((1 / 2 : ℝ) • (A + A.transpose)) i i) ∧
       ∀ i j, |((1 / 2 : ℝ) • (A + A.transpose)) i j| ≤ Λ := by

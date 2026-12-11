@@ -18,6 +18,8 @@ noncomputable section
 
 namespace QSH
 
+open HalfSpace335
+
 theorem iteratedHolderSeminorm_mono {d k : ℕ} {γ : ℝ} {S' S : Set (Vec d)} (h : S' ⊆ S)
     (g : Vec d → ℝ) : iteratedHolderSeminorm k γ S' g ≤ iteratedHolderSeminorm k γ S g := by
   unfold iteratedHolderSeminorm

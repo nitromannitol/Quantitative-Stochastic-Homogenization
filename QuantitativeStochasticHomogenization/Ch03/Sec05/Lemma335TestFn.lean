@@ -18,12 +18,14 @@ noncomputable section
 
 namespace QSH
 
+open HalfSpace335
+
 variable {n k : ℕ}
 
 /-! ## The profile `Ψ_ι` -/
 
 /-- `Ψ_ι(y) = θ(|y|²) y_0 (y')^ι`. -/
-def testProfile (ι : GramIndex n k) (y : Vec (n + 1)) : ℝ :=
+private def testProfile (ι : GramIndex n k) (y : Vec (n + 1)) : ℝ :=
   hyperplaneBump y * (y 0 * gramMono ι (Fin.tail y))
 
 theorem contDiff_hyperplaneBump {m : ℕ∞} : ContDiff ℝ m (hyperplaneBump (n := n)) :=
@@ -75,7 +77,7 @@ theorem exists_bound_fderiv_fderiv_testProfile (ι : GramIndex n k) :
     (((hasCompactSupport_testProfile ι).fderiv (𝕜 := ℝ)).fderiv (𝕜 := ℝ))
 
 /-- The bound `K_ι` on `‖D²Ψ_ι‖`. -/
-def testHessBound (ι : GramIndex n k) : ℝ :=
+def HalfSpace335.testHessBound (ι : GramIndex n k) : ℝ :=
   Classical.choose (exists_bound_fderiv_fderiv_testProfile ι)
 
 theorem norm_fderiv_fderiv_testProfile_le (ι : GramIndex n k) (p : Vec (n + 1)) :
@@ -91,7 +93,7 @@ theorem testHessBound_nonneg (ι : GramIndex n k) : 0 ≤ testHessBound ι :=
 variable {e : Vec (n + 1)} (he : euclideanNorm e = 1)
 
 /-- `ℓ(x) = r⁻¹ F x`. -/
-def testScale (r : ℝ) : Vec (n + 1) →L[ℝ] Vec (n + 1) :=
+private def testScale (r : ℝ) : Vec (n + 1) →L[ℝ] Vec (n + 1) :=
   r⁻¹ • LinearMap.toContinuousLinearMap (Matrix.toLin' (halfSpaceFrame he))
 
 theorem testScale_apply (r : ℝ) (x : Vec (n + 1)) :
@@ -234,7 +236,7 @@ theorem coordinateDerivative_coordinateDerivative_traceTestFn (r : ℝ) (ι : Gr
   simp
 
 /-- `L* f = ∑_{ij} S_{ij} ∂_i ∂_j f`. -/
-def testOp (S : Mat (n + 1)) (f : Vec (n + 1) → ℝ) (x : Vec (n + 1)) : ℝ :=
+def HalfSpace335.testOp (S : Mat (n + 1)) (f : Vec (n + 1) → ℝ) (x : Vec (n + 1)) : ℝ :=
   ∑ i, ∑ j, S i j * coordinateDerivative i (coordinateDerivative j f) x
 
 /-- `|L* Φ_ι| ⩽ (n+1)² Λ K_ι r⁻²` when `|S_{ij}| ⩽ Λ`. -/

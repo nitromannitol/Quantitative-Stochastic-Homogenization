@@ -32,7 +32,7 @@ variable {d : ℕ}
 
 /-! ## The half space and its frontier -/
 
-theorem continuous_dot_right (e : Vec d) : Continuous fun x : Vec d => dot x e :=
+private theorem continuous_dot_right (e : Vec d) : Continuous fun x : Vec d => dot x e :=
   continuous_finsetSum _ fun i _ => (continuous_apply i).mul continuous_const
 
 theorem halfSpace_isOpen (e : Vec d) : IsOpen (halfSpace e) :=
@@ -41,11 +41,13 @@ theorem halfSpace_isOpen (e : Vec d) : IsOpen (halfSpace e) :=
 theorem halfSpace_measurableSet (e : Vec d) : MeasurableSet (halfSpace e) :=
   (halfSpace_isOpen e).measurableSet
 
-theorem dot_add_smul_left (x y e : Vec d) (a b : ℝ) :
+theorem HalfSpace335.dot_add_smul_left (x y e : Vec d) (a b : ℝ) :
     dot (a • x + b • y) e = a * dot x e + b * dot y e := by
   simp only [dot, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum,
     ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ => by ring
+
+open HalfSpace335
 
 theorem halfSpace_convex (e : Vec d) : Convex ℝ (halfSpace e) := by
   intro x hx y hy a b ha hb hab
@@ -57,7 +59,7 @@ theorem halfSpace_convex (e : Vec d) : Convex ℝ (halfSpace e) := by
   · rw [zero_add] at hab; subst hab; simpa using hy'
   · nlinarith [mul_pos ha' hx', mul_nonneg hb hy'.le]
 
-theorem dot_self_pos {e : Vec d} (he : e ≠ 0) : 0 < dot e e := by
+private theorem dot_self_pos {e : Vec d} (he : e ≠ 0) : 0 < dot e e := by
   have h0 : 0 ≤ dot e e := Finset.sum_nonneg fun i _ => mul_self_nonneg (e i)
   rcases h0.eq_or_lt with h | h
   · exfalso
@@ -95,7 +97,7 @@ theorem frontier_halfSpace_eq {e : Vec d} (he : e ≠ 0) :
     rw [e1, dot_add_smul_left, hx, mul_zero, zero_add]
     exact mul_pos htp (dot_self_pos he)
 
-theorem euclideanNorm_ne_zero_of_eq_one {e : Vec d} (he : euclideanNorm e = 1) : e ≠ 0 := by
+private theorem euclideanNorm_ne_zero_of_eq_one {e : Vec d} (he : euclideanNorm e = 1) : e ≠ 0 := by
   rintro rfl
   simp [euclideanNorm, euclideanSq, dot] at he
 
@@ -139,7 +141,7 @@ theorem halfSpaceFrame_mulVec_zero {e : Vec (n + 1)} (he : euclideanNorm e = 1)
   rw [mulVec_mulVec_self_of_orth hQQ] at h
   exact h.symm
 
-theorem hasCompactSupport_finset_sum' {ι X : Type*} [TopologicalSpace X] (s : Finset ι)
+theorem HalfSpace335.hasCompactSupport_finset_sum' {ι X : Type*} [TopologicalSpace X] (s : Finset ι)
     {f : ι → X → ℝ} (hf : ∀ i ∈ s, HasCompactSupport (f i)) :
     HasCompactSupport fun x => ∑ i ∈ s, f i x := by
   classical
@@ -370,7 +372,7 @@ theorem vanishesOnFrontierWithin_sub_comp_halfSpaceProj (hd : 0 < d) {e : Vec d}
 /-! ## `∇^k` of a polynomial of degree at most `k` is constant -/
 
 /-- Formal partial derivatives lower the total degree by one. -/
-theorem totalDegree_pderiv_le_sub_one (Q : MvPolynomial (Fin d) ℝ) (i : Fin d) :
+private theorem totalDegree_pderiv_le_sub_one (Q : MvPolynomial (Fin d) ℝ) (i : Fin d) :
     (MvPolynomial.pderiv i Q).totalDegree ≤ Q.totalDegree - 1 := by
   refine Finset.sup_le fun s hs => ?_
   rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_pderiv] at hs

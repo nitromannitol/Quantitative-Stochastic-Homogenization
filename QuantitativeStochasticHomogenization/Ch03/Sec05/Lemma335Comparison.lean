@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch01.Sec02.TestPoincare
 import QuantitativeStochasticHomogenization.Ch10.Sec04.SymmetricPart
 
 /-!
-# Steps 35.2-35.5 of the proof of Lemma 3.35: the extension and the comparison
+# Steps 35.3-35.5 of the proof of Lemma 3.35: the extension and the comparison
 
-AKM 7856-7873. With `R = g − T` (`T` the degree-`k` Taylor polynomial of `g` at `0`) the extension
+AKM 7856-7876. With `R = g − T` (`T` the degree-`k` Taylor polynomial of `g` at `0`) the extension
 `Ext(R) = R ∘ π_e` (`π_e` the orthogonal projection onto `∂H_e`) satisfies, on `E_r`,
 `|Ext(R)| ⩽ H r^{k+γ}/k!` and `|∇Ext(R)| ⩽ H r^{k−1+γ}/(k−1)!` when `[∇^k g]_{C^{0,γ}} ⩽ H` on
 `B_r ∩ ∂H_e` (`abs_ext_le`, `euclideanNorm_gradient_ext_le`); the printed bound is
@@ -23,6 +23,8 @@ open scoped ENNReal
 noncomputable section
 
 namespace QSH
+
+open HalfSpace335
 
 variable {d : ℕ}
 
@@ -128,8 +130,8 @@ private theorem fderiv_apply_eq_dot_gradient_cmp (v : Vec d → ℝ) (x h : Vec 
   rw [e, map_smul, smul_eq_mul, mul_comm]
   rfl
 
-/-- **Step 35.2, values of `Ext`** (AKM 7856-7860): `|R(π_e x)| ⩽ H r^{k+γ}/k!` on `B_r`. -/
-theorem abs_ext_le {g : Vec d → ℝ} {k : ℕ} (hk : 1 ≤ k) (hg : ContDiff ℝ k g)
+/-- **Step 35.3, values of `Ext`** (AKM 7856-7864): `|R(π_e x)| ⩽ H r^{k+γ}/k!` on `B_r`. -/
+theorem HalfSpace335.abs_ext_le {g : Vec d → ℝ} {k : ℕ} (hk : 1 ≤ k) (hg : ContDiff ℝ k g)
     {e : Vec d} (he : euclideanNorm e = 1) {r γ H : ℝ} (hγ : 0 ≤ γ) (hH0 : 0 ≤ H)
     (hH : ∀ x ∈ ball 0 r ∩ frontier (halfSpace e), ∀ y ∈ ball 0 r ∩ frontier (halfSpace e),
       Real.sqrt (∑ ι : Fin k → Fin d,
@@ -145,7 +147,7 @@ theorem abs_ext_le {g : Vec d → ℝ} {k : ℕ} (hk : 1 ≤ k) (hg : ContDiff �
   exact Real.rpow_le_rpow (Real.sqrt_nonneg _)
     ((euclideanNorm_halfSpaceProj_le he x).trans hx.le) (by positivity)
 
-/-- **Step 35.2, gradient of `Ext`** (AKM 7856-7860): `|∇(R ∘ π_e)(x)| ⩽ H r^{k−1+γ}/(k−1)!` on
+/-- **Step 35.3, gradient of `Ext`** (AKM 7856-7864): `|∇(R ∘ π_e)(x)| ⩽ H r^{k−1+γ}/(k−1)!` on
 `B_r`. -/
 theorem euclideanNorm_gradient_ext_le {g : Vec d → ℝ} {k : ℕ} (hk : 1 ≤ k)
     (hg : ContDiff ℝ k g) {e : Vec d} (he : euclideanNorm e = 1) {r γ H : ℝ} (hγ : 0 < γ)
@@ -198,18 +200,18 @@ theorem euclideanNorm_gradient_ext_le {g : Vec d → ℝ} {k : ℕ} (hk : 1 ≤ 
   · rw [show euclideanNorm v = 0 from h.symm]; exact hB0
   · nlinarith
 
-/-! ## The comparison (AKM 7861-7873) -/
+/-! ## The comparison (AKM 7865-7876) -/
 
 /-- The constant of the comparison step. -/
-def comparisonConst (d : ℕ) [NeZero d] (Λ : ℝ) : ℝ :=
+def HalfSpace335.comparisonConst (d : ℕ) [NeZero d] (Λ : ℝ) : ℝ :=
   2 + 2 * testPoincareConstant d * (2 * (2 * (2 * (1 + Λ ^ 2))) + 2)
 
-/-- **Steps 35.4-35.5** (AKM 7861-7873): on a bounded open `O ⊆ □_r`, for an `ā`-harmonic
+/-- **Steps 35.4-35.5** (AKM 7865-7876): on a bounded open `O ⊆ □_r`, for an `ā`-harmonic
 `u ∈ H¹(O)` and `E ∈ H¹(O)` with `|E| ⩽ M₀` and `|∇E| ⩽ M₁` on `O`, the `ā`-harmonic
 `v_r ∈ u − E + H¹₀(O)` satisfies `∫_O (u − v_r)² ⩽ C (M₀² + r² M₁²) |O|`: testing gives
 `∫|∇u − ∇v_r|² ⩽ C ∫|∇E|²` (`Lemma329.flat_comparison` with `δ = 0`), and Poincaré's inequality
 (`setIntegral_sq_le_of_H01`) is applied to `v_r − u + E ∈ H¹₀(O)`. -/
-theorem exists_comparison [NeZero d] {O : Set (Vec d)} (hOo : IsOpen O)
+theorem HalfSpace335.exists_comparison [NeZero d] {O : Set (Vec d)} (hOo : IsOpen O)
     (hOb : Bornology.IsBounded O) {r : ℝ} (hr : 0 < r) (hOc : O ⊆ cube 0 r) {Λ : ℝ}
     (hΛ : 1 ≤ Λ) {A : Mat d} (hA : HomogenizedMatrixBounds A Λ)
     {u : Vec d → ℝ} {Gu : Vec d → Vec d} (hu : H1 O u Gu)
