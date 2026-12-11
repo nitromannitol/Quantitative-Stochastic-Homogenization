@@ -35,18 +35,6 @@ variable {d : ℕ} {Λ : ℝ} {β : ℝ} {C : ℝ → ℝ} {a : CoefficientField
 
 /-! ### Tests -/
 
-/-- `tsupport ∂ⱼφ ⊆ tsupport φ`. -/
-theorem tsupport_coordinateDerivative_subset (φ : Vec d → ℝ) (j : Fin d) :
-    tsupport (coordinateDerivative j φ) ⊆ tsupport φ := by
-  show tsupport ((fun L : Vec d →L[ℝ] ℝ => L (unitVector j)) ∘ fderiv ℝ φ) ⊆ _
-  exact (tsupport_comp_subset (g := fun L : Vec d →L[ℝ] ℝ => L (unitVector j)) (by simp) _).trans
-    (tsupport_fderiv_subset ℝ)
-
-/-- `∂ⱼφ` has compact support. -/
-theorem hasCompactSupport_coordinateDerivative {φ : Vec d → ℝ} (hφc : HasCompactSupport φ)
-    (j : Fin d) : HasCompactSupport (coordinateDerivative j φ) :=
-  hφc.mono' ((subset_tsupport _).trans (tsupport_coordinateDerivative_subset φ j))
-
 /-- A locally integrable function times a continuous function with compact support is
 integrable. -/
 theorem integrable_mul_of_locallyIntegrable {g b : Vec d → ℝ} (hg : LocallyIntegrable g volume)

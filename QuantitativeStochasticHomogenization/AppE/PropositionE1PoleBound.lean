@@ -80,7 +80,7 @@ theorem lintegral_gradYX_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) (i : Fi
       ∀ᵐ z, z ∈ ball y (σ' * R) → gradYX u q.2 q.1 z i = G ((q.1, z), q.2) := by
     filter_upwards [ae_hasWeakGradient_gradYX hE, ae_all_iff.2 hk] with q hq hqk hqU
     have hpos : 0 < q.2 := ht₀.trans hqU.2.1
-    have hz := fun k : ℕ => ae_eq_of_hasWeakGradient (isOpen_ball y _)
+    have hz := fun k : ℕ => HasWeakGradient.ae_eq (isOpen_ball y _)
       ((hq hpos i).mono (subset_univ _)) (hqk k hqU)
     filter_upwards [ae_all_iff.2 hz] with z hz' hzB
     have hzB' : euclideanNorm (z - y) < σ' * R := hzB
@@ -111,15 +111,6 @@ theorem lintegral_gradYX_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) (i : Fi
           rw [hz hzB]
     _ = _ := (lintegral_xzs_eq_slices hm2 _ _ _).symm
     _ ≤ _ := hGb
-
-/-- `|a + b|² ≤ 2|a|² + 2|b|²`. -/
-theorem euclideanSq_add_le_two (a b : Vec d) :
-    euclideanSq (a + b) ≤ 2 * euclideanSq a + 2 * euclideanSq b := by
-  unfold euclideanSq dot
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun i _ => ?_
-  simp only [Pi.add_apply]
-  nlinarith [sq_nonneg (a i - b i)]
 
 /-- `|-a|² = |a|²`. -/
 theorem euclideanSq_neg (a : Vec d) : euclideanSq (-a) = euclideanSq a := by

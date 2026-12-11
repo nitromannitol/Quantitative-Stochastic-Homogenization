@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1PoleSliceAe
 `gradYX u t x y`: the row `i` is the measurable representative (`repGrad`, mollifier limits) of
 the weak `y`-gradient of `∇ₓP(t, x, ·)ᵢ`. Weak gradients on the balls `B_N` glue to a weak
 gradient on `ℝ^d`, which `repGrad` represents (`hasWeakGradient_univ_repGrad`); weak gradients are
-unique (`ae_eq_of_hasWeakGradient`).
+unique (`HasWeakGradient.ae_eq`).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -21,34 +21,6 @@ namespace PropositionE1
 open WeakL2Interface WeakGradientLimit WeakL2Slices
 
 variable {d : ℕ}
-
-/-- **Weak gradients are unique** on an open set. -/
-theorem ae_eq_of_hasWeakGradient {U : Set (Vec d)} (hU : IsOpen U) {f : Vec d → ℝ}
-    {H H' : Vec d → Vec d} (h : HasWeakGradient U f H) (h' : HasWeakGradient U f H') :
-    ∀ᵐ y, y ∈ U → H y = H' y := by
-  have hi : ∀ i : Fin d, ∀ᵐ y, y ∈ U → H y i - H' y i = 0 := by
-    intro i
-    obtain ⟨-, h2, h3⟩ := h i
-    obtain ⟨-, h2', h3'⟩ := h' i
-    refine hU.ae_eq_zero_of_integral_contDiff_smul_eq_zero (h2.sub h2') fun g hg hgc hgU => ?_
-    have hgt : IsSpatialTest U g := ⟨hg, hgc, hgU⟩
-    have e := (h3 g hgt).symm.trans (h3' g hgt)
-    have hI : ∀ {k : Vec d → ℝ}, LocallyIntegrableOn k U →
-        Integrable (fun x => k x * g x) ∧ ∫ x, k x * g x = ∫ x in tsupport g, k x * g x :=
-      fun hk => integrable_mul_of_integrableOn hgc.isCompact
-        (hk.integrableOn_compact_subset hgU hgc.isCompact) hg.continuous subset_rfl
-    have hg0 : ∀ x ∉ U, g x = 0 := fun x hx => image_eq_zero_of_notMem_tsupport fun h => hx (hgU h)
-    have eU : ∀ {k : Vec d → ℝ}, ∫ x in U, k x * g x = ∫ x, k x * g x := fun {k} =>
-      setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by rw [hg0 x hx, mul_zero]
-    rw [eU, eU, neg_inj] at e
-    simp only [smul_eq_mul, mul_sub]
-    rw [integral_sub ((hI h2).1.congr (Eventually.of_forall fun x => mul_comm _ _))
-      ((hI h2').1.congr (Eventually.of_forall fun x => mul_comm _ _))]
-    simp only [mul_comm (g _)]
-    rw [e, sub_self]
-  filter_upwards [ae_all_iff.2 hi] with y hy hyU
-  funext i
-  exact sub_eq_zero.1 (hy i hyU)
 
 /-- A compact set lies in a ball `B_N` centred at `0`. -/
 theorem exists_nat_subset_ball {K : Set (Vec d)} (hK : IsCompact K) :
@@ -78,7 +50,7 @@ theorem hasWeakGradient_univ_repGrad {f : Vec d → ℝ}
     intro m N
     have hsub1 : ball (0 : Vec d) (min (m : ℝ) N) ⊆ ball 0 m := ball_mono' 0 (min_le_left _ _)
     have hsub2 : ball (0 : Vec d) (min (m : ℝ) N) ⊆ ball 0 N := ball_mono' 0 (min_le_right _ _)
-    filter_upwards [ae_eq_of_hasWeakGradient (isOpen_ball 0 _) ((hH m).mono hsub1)
+    filter_upwards [HasWeakGradient.ae_eq (isOpen_ball 0 _) ((hH m).mono hsub1)
       ((hH N).mono hsub2)] with y hy hym hyN
     exact hy (show euclideanNorm (y - 0) < min (m : ℝ) N from lt_min hym hyN)
   -- the glued gradient
