@@ -46,14 +46,14 @@ section NegativeSobolevDuality
 variable {d : ℕ}
 
 /-- Iterated coordinate derivatives of a smooth function are smooth. -/
-theorem contDiff_foldr_coordinateDerivative (L : List (Fin d)) {ψ : Vec d → ℝ}
+private theorem contDiff_foldr_coordinateDerivative (L : List (Fin d)) {ψ : Vec d → ℝ}
     (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) : ContDiff ℝ (⊤ : ℕ∞) (L.foldr coordinateDerivative ψ) := by
   induction L with
   | nil => simpa using hψ
   | cons i L ih => simpa only [List.foldr_cons] using contDiff_coordinateDerivative_top ih i
 
 /-- Iterated coordinate derivatives commute with multiplication by a constant. -/
-theorem foldr_coordinateDerivative_const_mul (L : List (Fin d)) {ψ : Vec d → ℝ}
+private theorem foldr_coordinateDerivative_const_mul (L : List (Fin d)) {ψ : Vec d → ℝ}
     (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (c : ℝ) :
     L.foldr coordinateDerivative (fun x => c * ψ x) =
       fun x => c * L.foldr coordinateDerivative ψ x := by
@@ -65,7 +65,7 @@ theorem foldr_coordinateDerivative_const_mul (L : List (Fin d)) {ψ : Vec d → 
     exact coordinateDerivative_const_mul (contDiff_foldr_coordinateDerivative L hψ) c i
 
 /-- The normalized `H^m(U)` norm (0.26) is positively homogeneous. -/
-theorem integerSobolevTestNorm_const_mul (m : ℕ) (U : Set (Vec d)) {ψ : Vec d → ℝ}
+private theorem integerSobolevTestNorm_const_mul (m : ℕ) (U : Set (Vec d)) {ψ : Vec d → ℝ}
     (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) {c : ℝ} (hc : 0 ≤ c) :
     integerSobolevTestNorm m U (fun x => c * ψ x) = c * integerSobolevTestNorm m U ψ := by
   simp only [integerSobolevTestNorm, multiIndexDerivative,
@@ -200,7 +200,7 @@ section IteratedCoordinateDerivatives
 variable {d : ℕ}
 
 /-- Iterated coordinate derivatives are additive on smooth functions. -/
-theorem foldr_coordinateDerivative_add (L : List (Fin d)) {f g : Vec d → ℝ}
+private theorem foldr_coordinateDerivative_add (L : List (Fin d)) {f g : Vec d → ℝ}
     (hf : ContDiff ℝ (⊤ : ℕ∞) f) (hg : ContDiff ℝ (⊤ : ℕ∞) g) :
     L.foldr coordinateDerivative (fun x => f x + g x) =
       fun x => L.foldr coordinateDerivative f x + L.foldr coordinateDerivative g x := by
@@ -522,8 +522,8 @@ section TestNorm
 variable {d : ℕ}
 
 /-- The normalized `L²(U)` norm of a function bounded by `B` is at most `B`. -/
-theorem scalarRms_le_of_forall_abs_le {U : Set (Vec d)} (hU : volume U < ⊤) {h : Vec d → ℝ}
-    {B : ℝ} (hB : 0 ≤ B) (hh : ∀ x, |h x| ≤ B) : scalarRms volume U h ≤ B := by
+private theorem scalarRms_le_of_forall_abs_le {U : Set (Vec d)} (hU : volume U < ⊤)
+    {h : Vec d → ℝ} {B : ℝ} (hB : 0 ≤ B) (hh : ∀ x, |h x| ≤ B) : scalarRms volume U h ≤ B := by
   unfold scalarRms
   rw [← Real.sqrt_sq hB]
   apply Real.sqrt_le_sqrt
