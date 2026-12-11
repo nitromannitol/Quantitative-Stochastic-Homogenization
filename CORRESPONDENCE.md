@@ -1713,7 +1713,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
-## Section 4.6: Remark 4.28, (4.169) (in progress)
+## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`)
 
 - **Remark 4.28 (in progress).** Team C's statement `remark_4_28_statement` (erratum E-4.28-f, ruling b23b-u);
   proof by team A, plan qa-368. Done so far: `Ch04/Sec06/Remark428Kernel.lean`, the deterministic side of the
@@ -1723,6 +1723,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   the weak gradient and the heat calculus of `g`, and the filled gap (E-4.28-f, lc-chk2 aside) of the small times:
   the unit-ball Sobolev sum `∫ ‖u‖_{L²(B₁(w))} dw ≤ C(‖u‖_{L¹} + ‖∇u‖_{L¹})` in `d = 2`
   (`Remark428.exists_lintegral_eLpNorm_ball_le`). `f` enters only through `‖f‖₂`, `‖∇f‖_{L¹}` and `∫|z||f|`.
+  Also `Ch04/Sec06/Remark428Heat.lean` (card B, deterministic, every `d`): the heat-flow identity of AKM 12104-12116 on
+  a time window `[t₁, t₂]`, `∫ g (φ ∗ Φ(t₁) − φ ∗ Φ(t₂)) = ∫_{t₁}^{t₂} ∫ ∑_j ∂_jg (Φ(t) ∗ ∂_jφ) dt`
+  (`Remark428.integral_mul_heatSmooth_sub_eq`), for `φ` with `HeatCalculusData φ ∇φ` and `g, ∇g ∈ L¹`, under the
+  integrability of `|g| (Φ(2t₂) ∗ |∂_jφ|)` and `|∂_jg| (Φ(2t₂) ∗ |∂_jφ|)`. Filled gap (E-4.28-f): the print takes
+  the identity for granted; proof by `∂_tΦ = ΔΦ`, one weak integration by parts of `φ` against `∂_jΦ(t, z − ·)`,
+  one of `g` against `Φ(t, · − y)`, and Fubini in `(y, t)`, `(z, y)`, `(z, t)`. `f` does not enter this module.
 
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
