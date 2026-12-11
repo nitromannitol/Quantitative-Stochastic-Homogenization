@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821Random
 # Theorem 8.20: the scale inputs from Theorem 8.7 and Proposition E.1
 
 Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (AKM.txt 21266-21300), with the
-minimal scales of Remark 8.14 (AKM 19935-19960). The proof uses, above `X_{(σ+d)/2}(y)` at every
+minimal scales of Remark 8.14 (AKM 19935-20010). The proof uses, above `X_{(σ+d)/2}(y)` at every
 centre `y`: (3.94) (Remark 3.19), (3.85) (Lemma 3.17), (6.13) (Proposition 6.2), (8.52)
 (Theorem 8.15) and (E.8) (Proposition E.1). The named input `Theorem820ScaleInputs` collects them
 over a lattice family `Yl`, `Yl(z) ≤ O_{((σ+d)/2+d)/2}(C₀)`, at the exponent `θ = β(d - σ)`.
