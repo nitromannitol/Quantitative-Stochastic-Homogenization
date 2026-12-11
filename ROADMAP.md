@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 153 of them are proved or defined and 62 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 154 of them are proved or defined and 61 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -23,7 +23,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
 | 3 | Regularity on Large Scales | 23 | 17 | 3 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 14 | 2 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 15 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 7 | 12 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **153** | **62** |
+| | **Total** | **226** | **154** | **61** |
 
 ## Front matter
 
@@ -209,7 +209,7 @@ No numbered result.
 | --- | --- | --- |
 | Lemma 4.19 | Multiscale Poincaré inequality, heat kernel version | proved (`lemma_4_19`, (4.72) for the heat extension `w(t) = Φ(t) ∗ f` of every `f` with `∫ Ψ_R f² < ∞`, `Ch04/Sec04/Lemma419.lean`; see CORRESPONDENCE.md) |
 | Lemma 4.20 |  | proved at the origin (`lemma_4_20`, modules `Ch04/Sec04/Lemma420.lean`, `Ch04/Sec04/Lemma420Steps.lean`; route deviations, errata L420-4.82 and E-4.20-scale; for Lemma 4.21 the finite-ball observation `finiteBallObservation_of_compactTests` remains the form used; see CORRESPONDENCE.md) |
-| Lemma 4.21 |  | proved, on the classes of laws with the linear estimate at an exponent above the construction exponent, with constants chosen before the law (`uniformLinearSlopeEstimates_holds`), and (5.85): the frozen statement E6 with no hypothesis (`localizedEnergy_holds`); the single-slope estimate from the excess decay of one slope in high contrast (`ballExcessDecay`), the observation of the smoothed correctors (`smoothedCorrectorObservation_of_gaussianGradient`) and the finite-ball observation (`slopeEstimateOnClass_of_linear_finiteBall`), the finite-ball observation from the estimate with compact tests (`finiteBallObservation_of_compactTests`, `compactTestFiniteBall`), and (5.85) from the single-slope estimate (`localizedEnergy_of_linearSlope`, `localizedEnergy_of_compactTests`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
+| Lemma 4.21 |  | proved as printed, (4.91) for the printed class A₁(Φ_r) (`lemma_4_21_printed`, module `Ch04/Sec04/Lemma421PrintedStatement.lean`, route audit qa-r18); also proved, on the classes of laws with the linear estimate at an exponent above the construction exponent, with constants chosen before the law (`uniformLinearSlopeEstimates_holds`), and (5.85): the frozen statement E6 with no hypothesis (`localizedEnergy_holds`); the single-slope estimate from the excess decay of one slope in high contrast (`ballExcessDecay`), the observation of the smoothed correctors (`smoothedCorrectorObservation_of_gaussianGradient`) and the finite-ball observation (`slopeEstimateOnClass_of_linear_finiteBall`), the finite-ball observation from the estimate with compact tests (`finiteBallObservation_of_compactTests`, `compactTestFiniteBall`), and (5.85) from the single-slope estimate (`localizedEnergy_of_linearSlope`, `localizedEnergy_of_compactTests`); see CORRESPONDENCE.md — route deviation, rework pending (DEVIATIONS.md) |
 | Lemma 4.22 |  | in progress: the deterministic form (`abs_J1Heat_sub_localizedJ1_le`, from the approximation property of Lemma 4.21 and (4.104)), and the stochastic bound as (5.85), the frozen statement E6 with no hypothesis (`localizedEnergy_holds`), for `s ∈ (1, 2)` and `d(1+δ)/2 < γ < d/s ∧ (d(1+δ)/2 + δ)`, with the construction exponent `α` chosen with the constants; the case where the construction exponent `α` lies strictly below the exponent `β` of `Fluc(s, β)`, with `β ≤ d/2`, `s ∈ (1, 2)` and `r ≥ 2`, for every localized family with the chosen constants and constants chosen before the law (`lemma_4_22`, module `Ch05/Sec04/Lemma422.lean`); the book's statement (`α = β`, every `s`) remains open; see CORRESPONDENCE.md |
 
 ### 4.5 Fluctuation Estimates, module `Ch04/Sec05FluctuationEstimates.lean`
@@ -249,7 +249,7 @@ No numbered result.
 | --- | --- | --- |
 | Proposition 5.14 | Construction of white noise | in progress (the corrected smooth-test form of (5.20), `QSH.WhiteNoise.SmoothUnitBallSobolevMajorant`, is proved (`QSH.WhiteNoise.smoothUnitBallSobolevMajorant`): a joint law of scalar white noise and a measurable `O₂(C(d, α))` majorant bounding every smooth test supported in the unit ball with `‖f‖_{W^{α,1}} ≤ 1`, for every `α > d/2`, by the book's construction from the Haar coefficients (Steps 1-2, (5.29)-(5.38)); scalar white noise also exists by another construction (`QSH.WhiteNoise.whiteNoiseExistence`). Open: the extension to compactly supported `W^{α,1}` tests and to every ball, i.e. `W ∈ W^{-α,∞}_loc`); see CORRESPONDENCE.md |
 | Lemma 5.16 |  | proved, in the reading of Remark 5.17 (`QSH.WhiteNoise.lemma_5_16`, module `Ch05/Sec02/Lemma516.lean`): for `α < d/2`, almost every sample of scalar white noise is unbounded on the smooth tests supported in `B₁` with `‖f‖_{W^{α,∞}} ≤ 1` (`smoothSobolevInftyNorm`), with the printed scaling corrected (variance `ε^{2d}`); see CORRESPONDENCE.md |
-| Proposition 5.21 | Construction of gradient GFF | in progress (inputs proved: Exercise 5.20 with (5.44) on smooth tests, vector white noise of covariance `Q` with an `O₂(θ)` majorant for every `θ > C(d, α)|Q|^{1/2}` (`QSH.WhiteNoise.smoothUnitBallVectorWhiteNoiseMajorant`, module `Ch05/Sec02/VectorWhiteNoiseMajorant.lean`, for `n = d` components); the Helmholtz projection `P_ā` of (5.11) on smooth compactly supported fields, its existence, uniqueness among `L²` gradients and (5.47) (`isHelmholtzProjection_gradient_constantCoefficientPotential`, `ae_eq_of_isHelmholtzProjection`, `integral_euclideanSq_gradient_constantCoefficientPotential_le`), with the decay used in (5.140) (module `Ch05/Sec02/ConstantCoefficientGreen.lean`); see CORRESPONDENCE.md) |
+| Proposition 5.21 | Construction of gradient GFF | proved for smooth tests supported in the unit ball, with C(d, α) uniform in ā (`QSH.WhiteNoise.smoothUnitBallGradientGFFMajorant`, module `Ch05/Sec02/Proposition521.lean`; Steps 1-3 as printed in the C^N form (FORM qa-275c, erratum E-5.21-mesh), the limit r → ∞ by the translation remark, the Helmholtz projection on L² (5.9)-(5.11) as a filled gap, (5.48) by erratum E-5.21-U; route audit qa-r19); the extension to W^{α,1} tests and balls B_R is not formalized; see CORRESPONDENCE.md and DEVIATIONS.md) |
 
 ### 5.3 Heuristic Derivation of the Scaling Limit, module `Ch05/Sec03HeuristicScalingLimit.lean`
 
