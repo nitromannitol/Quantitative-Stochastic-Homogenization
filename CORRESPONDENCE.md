@@ -5844,9 +5844,15 @@ side is $O(L^{-2})$.
   class `GaussClass` of their products with `P̄`, closed under `∂_{x_i}` and `∂ₜ`, with polynomial growth on
   `[t₀, t₁] × ℝ^d` (`GaussClass.growth`), for the growth field of the class of b20; with it, the growth field for
   `B_k` (`kernelCoeffB_growth`). Library facts.
-- Still to come: `K` in the two-scale class (time derivatives of `m`, `P̄` and the heat averages of `φ_{e_k}`), (9.84)
-  for `K̃` and `K`, (9.85), the representative transfer, and Step 1 below the scale (draft `greenConvolution_below_statement`,
-  card c95c).
+- `Ch09/Sec02/Lemma919KernelA.lean`: `A = Q − ∑_k h_k ∂_{x_k}Q` (9.59) as a combination (`kernelCoeffA_eq_combFun`,
+  coefficients `aCoeff`, functions `aFun`), with `h_k(t) = (φ_{e_k} ∗ Φ(t, ·))(y)`; the fields of the two-scale class for
+  `A` on `[t₀, t₁]`, `t₀ > 0` (`kernelCoeffA_regularity`, `hasDerivAt_kernelCoeffA`, `measurable_kernelCoeffA_clamp`,
+  `kernelCoeffA_absCont`, `kernelCoeffA_growth`); the time regularity of `h_k` from the heat calculus of Section 4.4
+  (`hasDerivAt_correctorHeatAverage`, `HeatCalculusData`, a.s. for the correctors by `Corrector.ae_heatCalculusData`;
+  derivative `heatAverageTimeDeriv` of Lemma 8.24's file); `K` in the class at clamped times
+  (`kernel_isTwoScaleCoefficients`) and `K̃` (`combo_isTwoScaleCoefficients`, with `K̄` and the cut-off `τ`). Library facts.
+- Still to come: (9.84) for `K̃` and `K`, (9.85), the representative transfer, and Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on
+  `t′ < X_σ(y)²`).
 
 ## Section 3.3: Lemma 3.9 (`Ch03/Sec03/Lemma39.lean`, `Ch03/Sec03/Lemma39Proof.lean`)
 
