@@ -467,8 +467,9 @@ theorem solution_slice_small {C₁ C₂ CL ε : ℝ} (h81 : CentredLemma81 d Λ 
 
 /-! ## Radii `r' ∈ [√t/8, √t]`: erratum 8.5-c (ii) -/
 
-/-- On one ball `B_ρ(x₀)`, `ρ = √t/8`, `|x₀ - y| ≤ 3√t/2` (as `green_ball_ae_large`): Lemma 8.2 at
-the centre `(t + δ, x₀)` and Lemma 8.1 at radius `2ρ`, for almost every time of `(t, t + δ)`. -/
+/-- On one ball `B_ρ(x₀)`, `ρ = √t/8`, `|x₀ - y| ≤ 3√t/2` (as `green_ball_ae_large`; erratum
+8.5-c (ii)): Lemma 8.2 at the centre `(t + δ, x₀)` and Lemma 8.1 at radius `2ρ`, for almost every
+time of `(t, t + δ)`. -/
 theorem solution_ball_ae_large {C₁ C₂ ε : ℝ} (h81 : CentredLemma81 d Λ C₁)
     (h82 : CentredLemma82 d Λ C₂) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (hε1 : ε ≤ 1)
     (hv : IsHalfSpaceParabolicSolution a v Dv) {y x₀ : Vec d} {t δ : ℝ} (ht : 0 < t)
@@ -522,9 +523,12 @@ theorem solution_ball_ae_large {C₁ C₂ ε : ℝ} (h81 : CentredLemma81 d Λ C
   have := inv_nonneg.2 (show (0 : ℝ) ≤ 2 * ρ by positivity)
   positivity
 
-/-- **Radii `r' ∈ [√t/8, √t]`** (ROUTE DEVIATION (erratum 8.5-c (ii)), as `green_slice_large`):
-`B_{r'}(y)` is covered by the lattice balls `B_{√t/8}(c_k)` within `9√t/8` of `y`, on each of
-which `solution_ball_ae_large` holds; the exact time `t` by `solution_slice_le_of_ae`. -/
+/-- ROUTE DEVIATION (erratum 8.5-c (ii)): the printed display reaches only `r' ⩽ ½√(t − s)`
+(AKM 20136-20148), while (8.53) claims `r' ∈ [X(y), √t]`.
+
+**Radii `r' ∈ [√t/8, √t]`** (as `green_slice_large`): `B_{r'}(y)` is covered by the lattice
+balls `B_{√t/8}(c_k)` within `9√t/8` of `y`, on each of which `solution_ball_ae_large` holds; the
+exact time `t` by `solution_slice_le_of_ae`. -/
 theorem solution_slice_large {C₁ C₂ ε : ℝ} (hd : 0 < d) (h81 : CentredLemma81 d Λ C₁)
     (h82 : CentredLemma82 d Λ C₂) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hv : IsHalfSpaceParabolicSolution a v Dv)

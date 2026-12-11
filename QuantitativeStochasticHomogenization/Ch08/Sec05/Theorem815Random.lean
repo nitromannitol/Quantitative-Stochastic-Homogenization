@@ -15,7 +15,7 @@ The statement `theorem_8_15_random_statement` needs the random scale `X_{σd/2}`
 of Theorem 8.7 (Section 8.3). So this module proves the reduction `theorem_8_15_random_of_scale`,
 from three explicit hypotheses, each a `def` with its source:
 * `Theorem87Scale`: the random scale of Theorem 8.7 (AKM 19483-19499) with Remark 8.14
-  (AKM 19934-20010);
+  (AKM 19935-20010);
 * `Theorem815FirstSecond`: (8.51) and (8.52), word for word the first two conjuncts of
   `theorem_8_15_statement` (the conclusion of `theorem_8_15_first_second`, p30m5);
 * `GreenSliceLargeBound`: a consequence of the deterministic large-radius bound of
@@ -53,7 +53,7 @@ variable {d : ℕ}
 
 /-! ## The hypotheses -/
 
-/-- **The random scale of Theorem 8.7** (AKM 19483-19499, with Remark 8.14 at AKM 19934-20010; the
+/-- **The random scale of Theorem 8.7** (AKM 19483-19499, with Remark 8.14 at AKM 19935-20010; the
 scale `X_{σd/2}` used in Remark 8.18): for `d ≥ 2`, `Λ ≥ 1` and `σ ∈ (0, 2)` there are
 `CL, C₀ > 0` such that for every law satisfying (0.10)-(0.11) there is an `X` above which the
 parabolic estimate (8.24) holds at every centre with constant `CL`, for almost every `a`. Form:

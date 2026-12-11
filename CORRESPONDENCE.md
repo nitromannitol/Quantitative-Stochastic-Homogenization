@@ -4564,6 +4564,13 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
     `GreenDerivMeasurable` is their conjunction.
   - Theorem 8.15, (8.51)-(8.53) with one constant: `Theorem815.theorem_8_15_of_parts`, and
     `theorem_8_15_of_first_second` from `Theorem815FirstSecond` and `GreenSliceLargeBound` only.
+  - **Final names.** `theorem_8_15 : theorem_8_15_statement` (`Ch08/Sec05/Theorem815Proved.lean`), with
+    `Theorem815FirstSecond` discharged by `theorem_8_15_first_second` (`theorem815FirstSecond_holds`) and
+    `GreenSliceLargeBound` by `green_slice_large` with `lemma_8_1_at`, `lemma_8_2_at` and `ε = min(1, (α₁ − α)/(3α))`
+    (`greenSliceLargeBound_holds`). (8.54): `theorem_8_15_random_of_scale` (`Ch08/Sec05/Theorem815Random.lean`), the
+    two events of Remark 8.18 bounded separately and the `O_σ` bounds added (`osBound_add_le_sum`); its hypothesis
+    `Theorem87Scale` is open (`theorem_8_7_statement` is for `Λ > 1` and gives a scale at the origin; the lattice
+    supremum of Remark 8.14, `remark_8_14`, is an `AEOsBound` with a junk value off a null set).
 
 ## Remark 8.14, proof (`Ch08/Sec05/Remark814.lean`)
 
