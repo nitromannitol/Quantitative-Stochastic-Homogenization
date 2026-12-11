@@ -6305,6 +6305,15 @@ side is $O(L^{-2})$.
   Status: as printed (Proposition 6.2 and Lemma A.4); Filled gap: the passage from the cell bound (6.14) and the
   ball oscillations (6.15) at the origin to the `Γ₂` tail on `E_{t′,r}` (stationarity, the Gaussian majorant of the
   weight, the centring at the averages over `E_{t′}`), which the print does not write out.
+- `Ch09/Sec02/Lemma919Measurability.lean` (c95o): the measurability in `(a, t′)` of the space integral
+  `I(a, t′) = ∫ (∂ₜK P + a∇K · ∇_zP) dz` of `lemma_9_19_statement`, needed by "integrating over time and applying
+  Lemma A.4" (AKM.txt 24035-24037) and by the measurability of the random variable of the statement. Filled gap
+  (the book does not discuss it): `exists_measurable_integrand_9_19`, a measurable `Ĩ(a, t′)` equal to `I(a, t′)` for
+  `t′ ∈ (0, t + s)` wherever `m(·, y)` and the heat averages of the correctors are differentiable; `∇_zP` by its
+  mollified version (`gradYVersion`, measurable in `(a, t, x, y)` from `measurable_green`: the a-measurability of the
+  DyG term is derived, no new hypothesis), `a(z)` by `coefficientVersion`, `K` and `∇K` as combinations
+  `∑_l c_l(t′)H_l(t′, z − y)` (`measurable_kernelPos`, `measurable_kernelGradPos`), `∂ₜK` as the limit of difference
+  quotients (`derivPos`).
 - Still to come: Step 1 (Lemma A.4 in time, the transfer to the potentials of `lemma_9_19_statement`), Step 2 and the
   assembly.
 
