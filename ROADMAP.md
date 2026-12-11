@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 175 of them are proved or defined and 43 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 176 of them are proved or defined and 42 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -33,9 +33,9 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 5 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
-| Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
+| Appendix D | Sobolev Norms and Heat Flow | 5 | 3 | 2 |
 | Appendix E | Parabolic Green Functions | 7 | 6 | 1 |
-| | **Total** | **226** | **175** | **43** |
+| | **Total** | **226** | **176** | **42** |
 
 ## Front matter
 
@@ -404,7 +404,7 @@ No numbered result.
 | Lemma 9.5 |  | in progress (statement approved, `lemma_9_5_statement`, `Ch09/Sec01/Statements.lean`; printed step proved, `lemma_9_5_of`, `Ch09/Sec01/Lemma95Of.lean`; b16 proved from Proposition E.1 (`semigroupSolution_regular_of`); inputs open: Proposition E.1, Lemmas 9.2, 9.6) |
 | Lemma 9.6 |  | in progress (statement approved, `lemma_9_6_statement`, `Ch09/Sec01/Statements.lean`; printed step proved, inputs open: `lemma_9_6_of`, `Ch09/Sec01/Lemma96Of.lean`) |
 | Lemma 9.7 |  | in progress (statement approved, `lemma_9_7_statement`, `Ch09/Sec01/Statements.lean`; printed steps proved from inputs, `lemma_9_7_of`, `Ch09/Sec01/Lemma97Proof.lean`; b16 proved from Proposition E.1 (`semigroupSolution_regular_of`); inputs open: E.1, Lemma 9.3) |
-| Lemma 9.8 |  | in progress (statement approved, `lemma_9_8_statement`, `Ch09/Sec01/Statements.lean`) |
+| Lemma 9.8 |  | in progress (statement approved, `lemma_9_8_statement`, `Ch09/Sec01/Statements.lean`; printed step proved, `lemma_9_8_of`, `Ch09/Sec01/Lemma98Kernel.lean` (with `Ch09/Sec01/Lemma98Of.lean`), the test cut off by `χ_R` on cylinders and `R → ∞` by dominated convergence (filled gap), route audit ra-c59 (FIX: docstrings); b16 proved from Proposition E.1 (`semigroupSolution_regular_of`); input open: Proposition E.1) |
 | Lemma 9.9 |  | in progress (statement approved, `lemma_9_9_statement`, `Ch09/Sec01/Statements.lean`) |
 | Lemma 9.10 |  | in progress (statement approved, `lemma_9_10_statement`, `Ch09/Sec01/Statements.lean`; Step 1 (9.46′) `lemma_9_10_step1_of`, Ch09/Sec01/Lemma910Step1.lean, route deviation L910-S2; quenched bound L910-input proved, QuenchedGreenGradient.lean; Step 2 representation and localization error, Ch09/Sec01/Lemma910Step2.lean, Lemma910Step2Local.lean; mean term of the centring, Filled gap L910-S2d, Lemma910Step2Mean.lean; locality of the cube integrals, Lemma910Step2Locality.lean; expectation of the pairing, cube sums with the per-cube centring, sizes, dyadic sum, Lemma910Step2Expect/Cells/Sizes/Family/Apply/Dyadic.lean, Lemma910Bounds.lean; proved from inputs: `lemma_9_10_of` (Proposition E.1, Lemmas 9.3, 9.4, 9.9, quenched bound), Ch09/Sec01/Lemma910Of.lean, route deviation L910-S2, errata E-L910-r, E-L910-A12, Filled gap L910-S2d) |
 
@@ -561,8 +561,8 @@ Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition D.1 |  | in progress (the first inequality of (D.2), `α ∉ ℕ`, every `p ∈ (1, ∞)`, on the class of Remark B.6 (`∑ ∂^l f_l`, `f_l ∈ L^p(ℝ^d)`): `propositionD1_distribution`, with the cases `u ∈ L^p` (`propositionD1_fractional`) and `∂^l u` (`propositionD1_fractional_foldr`); the second inequality of (D.2) and (D.1) for `α ∈ ℕ` not proved; a variant of the first inequality of (D.1) for `p = 2` and integer orders, with the normalized norm of `H^{-m}(B_1)`, is used for (4.126): `negativeIntegerSobolevNorm_le_heatBracket`; see CORRESPONDENCE.md) |
-| Proposition D.2 |  | in progress ((D.4), `α ∉ ℕ`, every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`: `propositionD2_fractional`, with `C(k, α, d)` chosen before `q` as printed, by the printed route with erratum D.2-frac (rework fx05, audit ra19); (D.3), `α ∈ ℕ`, every `q ∈ (1, ∞)`: `propositionD2_integer` (Step 4 by the Marcinkiewicz interpolation theorem, `marcinkiewicz_interpolation_strong`), route deviation, erratum D2-reverse in Step 3; (D.3) for `q = 2` is also `propositionD2_two`, which is Lemma D.3; see CORRESPONDENCE.md) |
+| Proposition D.1 |  | in progress (the first inequality of (D.2), `α ∉ ℕ`, every `p ∈ (1, ∞)`, on the class of Remark B.6 (`∑ ∂^l f_l`, `f_l ∈ L^p(ℝ^d)`): `propositionD1_distribution`, with the cases `u ∈ L^p` (`propositionD1_fractional`) and `∂^l u` (`propositionD1_fractional_foldr`); the first inequality of (D.1), `α ∈ ℕ`, every `p ∈ (1, ∞)`, on the same class: `propositionD1_integer_lower` (statement `propositionD1_integer_lower_statement`, batch b7; route audit ra20); the second inequality of (D.1) stated (`propositionD1_integer_upper_statement`, batch b7) and not proved (Step 1 needs Remark B.6 on `ℝ^d` at order `α`); the second inequality of (D.2) not stated (Step 2 needs (D.25), cited from [128]); a variant of the first inequality of (D.1) for `p = 2` and integer orders, with the normalized norm of `H^{-m}(B_1)`, is used for (4.126): `negativeIntegerSobolevNorm_le_heatBracket`; see CORRESPONDENCE.md) |
+| Proposition D.2 |  | proved ((D.3), `α ∈ ℕ` (`α = 0` included), every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`: `propositionD2_integer`, statement `propositionD2_integer_statement` (batch b2), Step 4 by the Marcinkiewicz interpolation theorem (`marcinkiewicz_interpolation_strong`), route deviation, erratum D2-reverse in Step 3, route audits ra11, ra13; (D.4), `α ∉ ℕ`, every `k ∈ ℕ ∩ (α, ∞)`, with `C(k, α, d)` chosen before `q` as printed (batch b4): `propositionD2_fractional`, route deviation, erratum D.2-frac (rework fx05, audit ra19); (D.3) for `q = 2` is also `propositionD2_two`, which is Lemma D.3; see CORRESPONDENCE.md) |
 | Lemma D.3 |  | proved (`lemmaD3`; see CORRESPONDENCE.md) |
 | Lemma D.4 |  | proved (`lemmaD4`; see CORRESPONDENCE.md) |
 | Proposition D.5 |  | in progress (`α ∉ ℕ`: `propositionD5_fractional_of_lifting`, from the observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α-k,q}}` of the book's proof, which the book does not prove, taken as a hypothesis; the first inequality of (D.2) for `∇^k u`: `propositionD1_fractional_foldr`; `α ∈ ℕ` not proved; see CORRESPONDENCE.md) |
