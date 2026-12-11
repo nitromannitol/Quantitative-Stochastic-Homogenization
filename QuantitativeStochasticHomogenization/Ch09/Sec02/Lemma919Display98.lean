@@ -645,6 +645,11 @@ theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19
   set E' := T ^ (-(d : ℝ) / 2) * Real.exp (-(α' * euclideanSq (x - y)) / (4 * T)) with hE'
   have hE'0 : 0 < E' := mul_pos (Real.rpow_pos_of_pos hT0 _) (Real.exp_pos _)
   set F := 1 + Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T with hFdef
+  have hF1 : 1 ≤ F := by
+    rw [hFdef]
+    have : 0 ≤ Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T :=
+      div_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)
+    linarith
   -- the side of `E_{t′,r}`
   set c0 := if t' < r then y else x with hc0def
   set ρ0 := if t' < r then Real.sqrt t' else Real.sqrt r with hρ0def
