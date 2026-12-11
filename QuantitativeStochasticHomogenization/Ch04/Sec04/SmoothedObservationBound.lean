@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.SmoothedObservationDifference
+import QuantitativeStochasticHomogenization.Front.BallBasics
 
 /-!
 # The truncated Gaussian observation of a function by its Gaussian gradient averages
@@ -20,14 +21,6 @@ namespace QSH
 
 variable {d : ℕ}
 
-theorem ball_subset_metric_closedBall (z : Vec d) (T : ℝ) :
-    ball z T ⊆ Metric.closedBall z T := by
-  intro x hx
-  rw [Metric.mem_closedBall, dist_eq_norm]
-  refine (pi_norm_le_iff_of_nonneg (le_of_lt (lt_of_le_of_lt (zero_le_euclideanNorm _) hx))).2
-    fun i => ?_
-  rw [Real.norm_eq_abs]
-  exact (abs_coord_le_euclideanNorm (x - z) i).trans (le_of_lt hx)
 
 theorem integrableOn_ball_heatKernel_mul {f : Vec d → ℝ} (hf : LocallyIntegrable f volume)
     (p z : Vec d) (ρ T : ℝ) :

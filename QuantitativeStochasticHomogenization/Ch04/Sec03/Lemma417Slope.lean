@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma416
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma323
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientEstimatesLiouville
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Lemma 4.17, Step 3: the identification of the slope (4.65)
@@ -326,7 +327,7 @@ theorem lemma_4_17_slope (hd : 2 ≤ d) (hΛ : 1 < Λ) :
   have hpath : ∀ᵐ a ∂P, j1Functional a (heatKernel x r) p q (correctedField S' a ξs) ≤
       j1Functional a (heatKernel x r) p q (correctedField S' a L) + Λ / 2 * Y a := by
     filter_upwards [ae_j1Structure hd hΛ hP S', ae_j1Mask_heatKernel hd hΛ hP S',
-      ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S', hv, hY]
+      ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S', hv, hY]
       with a h1 h2 h3 h4 h5
     rw [h5]
     exact j1Functional_le_add_energy S' a h1 hr0 (h2 x r hr0) h3 h4 ξs L

@@ -86,12 +86,6 @@ theorem rescaledFlux_one (S : HomogenizationData P) (e : Vec d) (j : Fin d)
   funext y
   simp only [rescaledFlux, inv_one, one_smul]
 
-/-- `∫ Φ_{z,ρ} F = (Φ(ρ²) ∗ F)(z)`. -/
-theorem integral_heatKernel_mul_eq_heatSmooth (z : Vec d) (ρ : ℝ) (F : Vec d → ℝ) :
-    ∫ y, heatKernel z ρ y * F y = heatSmooth (ρ ^ 2) F z := by
-  rw [heatSmooth_eq_integral_kernel_sub]
-  rfl
-
 theorem measurable_integral_heatKernel_grad_apply (S : HomogenizationData P) (e z : Vec d)
     (ρ : ℝ) (j : Fin d) :
     Measurable fun a => |∫ y, heatKernel z ρ y * (S.corrector e).grad a y j| := by

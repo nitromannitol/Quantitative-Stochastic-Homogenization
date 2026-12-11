@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.AppC.BallLebesgueDifferentiation
 import QuantitativeStochasticHomogenization.AppC.VitaliCovering
 import PDEFoundation.Measure.NormalizedLp
 import PDEFoundation.Sobolev.Mean
+import QuantitativeStochasticHomogenization.Front.BallBasics
 
 /-!
 # Estimates on single balls for Gehring's lemma
@@ -42,11 +43,6 @@ theorem volume_ball_mul (z : Vec d) {c r : ℝ} (hc : 0 < c) (hr : 0 < r) :
     PDE.volume_euclideanBall_eq_unit_mul_of_pos z hr, mul_pow,
     ENNReal.ofReal_mul (pow_nonneg hc.le d), mul_assoc]
 
-theorem volume_ball_ne_zero' (z : Vec d) {r : ℝ} (hr : 0 < r) : volume (ball z r) ≠ 0 :=
-  (volume_ball_pos z hr).ne'
-
-theorem volume_ball_ne_top' (z : Vec d) (r : ℝ) : volume (ball z r) ≠ ⊤ :=
-  (volume_ball_lt_top z r).ne
 
 theorem ofReal_setAverage_abs_le_eLpMeanNormOn_two {U : Set (Vec d)} (hU0 : volume U ≠ 0)
     (hUt : volume U ≠ ⊤) {h : Vec d → ℝ} (hint : IntegrableOn h U) :

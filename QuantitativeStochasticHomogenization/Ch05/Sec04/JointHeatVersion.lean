@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.AverageMeasurability
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientEstimatesLiouville
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationProof
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # A jointly measurable version of the energy `J₁(Φ_{z,r}, p, q)`
@@ -244,7 +245,7 @@ theorem hasJointHeatVersion_of_lawHypotheses (hd : 2 ≤ d) (hΛ : 1 < Λ)
     {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S : HomogenizationData P) :
     HasJointHeatVersion P :=
   hasJointHeatVersion_of_corrector_energy (by omega) S
-    (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S)
+    (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S)
     (hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S)
 
 /-- A version can be chosen to satisfy at every sample a pathwise property that holds almost
