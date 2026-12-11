@@ -1751,9 +1751,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   the values of `J₁` at loads in `B₁` (`p427HatX`, `p427HatX_blockJ1`), Lipschitz in those values
   (`p427_abs_hatX_sub_le`), and `S(T, x)` = `𝕏̂` of `J₁^{(δ)}(x, √T, ·, ·)` (`p427LocalS`):
   `F(B_{T^{(1+δ)/2}}(x))`-measurable and `O_s(C T^{-(1+3δ/2)/2})` from `𝕏̂` of `J₁(Φ_{x,√T}, ·, ·)` by Theorem 4.6 (iv)
-  as printed with `ε = δ/2`, `1 + 2δ ≤ 2/s` (`p427_step6_localization`).
-  Open: in Step 6 the quadratic error `𝕏 − 𝕏̂` (item 7 applied to the heat matrices, with Theorem 4.6 (ii)-(iii)),
-  the `F(Ã_k)`-measurability of `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` (joint measurability of `J₁^{(δ)}` in the centre) and
+  as printed with `ε = δ/2`, `1 + 2δ ≤ 2/s` (`p427_step6_localization`). Item 7 applied to the heat matrices:
+  almost surely `J₁(Φ_{x,r}, ·, ·) = blockJ1 𝔾 𝔽 M⁻¹` and `𝕏 = 𝔽 − ā𝔾` (`p427_ae_blocks`, from (4.8)); on
+  `Σ|𝔾 − I| ≤ 1/2`, `|𝕏 − 𝕏̂| ≤ 4Σ|𝕏|(Σ|𝔾 − I| + Σ|P_qq − ā⁻¹| Σ|ā|)` (`p427_abs_sub_hatX_le`, Neumann series);
+  with (4.2), (4.3) and Theorem 4.6 (ii)-(iii) (`J1Heat_sub_homogenizedJ1`) at `s₁ = (s + 2)/2` and the
+  interpolation lemma, `|𝕏 − 𝕏̂| = O_s(C T^{-(1+δ₃)/2})`, `δ₃ = (2 − s)/8`, for the correctors of `S.doubleHalf`
+  (`p427_step6_quadratic`).
+  Open: in Step 6 the `F(Ã_k)`-measurability of `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` (joint measurability of `J₁^{(δ)}` in the centre) and
   (4.163^ā); the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
