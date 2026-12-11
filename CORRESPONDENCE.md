@@ -6136,6 +6136,16 @@ side is $O(L^{-2})$.
   correctors of Section 6.1 for `Λ > 1`, `S = 0` for `Λ = 1`); `ae_abs_integral_le_9_87`: (9.87) almost surely, for
   every `y` with `m(·, y)` differentiable (Lemma 9.14), every `x`, `T`, almost every `t′ ∈ (0, T)` and every choice of
   the constants of (9.88), with `r = T − t′`.
+- `Ch09/Sec02/Lemma919Display91.lean` (c95k, (9.90) for `P̄` and (9.91), AKM.txt 23792-23834): `phiShort β t w` is the
+  book's shorthand `Φ(t/β, w) = t^{−d/2}exp(−β|w|²/(4t))`. FILL: the bounds on `∇P̄`, `∇²P̄`, `∇³P̄` of the first display
+  (`display_9_90_first`, `_second`, `_third`, constant `2K(β, d, Λ)`), from the pointwise bounds of the proof of (9.70)
+  (`Estimate970.pw_*`, made public) at `s = √t′`. The bound before (9.91) at one coefficient field
+  (`abs_heatW_le`: `|∇·ā∇²P̄ m| ≤ C|m(t′, y)|(t′)^{−3/2}Φ(t′/β, z − y)`); the first application of Lemma 8.19 with
+  `g ≡ 1`, `p = ∞`, `Γ_∞[1] ≤ 1` (`lintegral_heatKernel_green_le`: b25 where `t′ ≥ X(y)²`, b26 where `t′ < X(y)²`);
+  (9.91) pathwise (`abs_integral_heatW_le`) and in the book's sense, a majorant `X ≤ O_σ(C dimLog(1 + t′)(t′)^{−3/2}
+  T^{−d/2}exp(−α|x − y|²/(4T)))` by (9.65) (`display_9_91`; Lemma 9.14 a hypothesis). Minor slip (RULING c95h,
+  CORRESPONDENCE only): the right side of (9.91) has the argument `((t + s)/α, x − y)`, not the printed
+  `(t′/β, z − y)`; it is proved with `T = t + s`.
 - Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)

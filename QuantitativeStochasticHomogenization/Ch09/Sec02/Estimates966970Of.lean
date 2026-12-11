@@ -205,7 +205,7 @@ private theorem abs_second_factor_le {A : Mat d} (hsymm : A.transpose = A) {Λ :
     (div_le_div_of_nonneg_right (hA1 i j) (by positivity))
 
 /-- `|∂_i∂_jP̄(s², z)| ≤ P̄(s², z)(1 + (|z|/s)⁴)/s²`. -/
-private theorem pw_second {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem pw_second {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d)
     (i j : Fin d) :
     |coordinateDerivative i (coordinateDerivative j (homogenizedHeatKernel A (s ^ 2))) z| ≤
@@ -265,7 +265,7 @@ private theorem coordinateDerivative_three_hk {A : Mat d} (hsymm : A.transpose =
   simp only [Pi.mul_apply, zero_smul, add_zero, mulVec_unitVector_apply_hk]
 
 /-- `|∂_i∂_j∂_kP̄(s², z)| ≤ 2P̄(s², z)(1 + (|z|/s)⁴)/s³`. -/
-private theorem pw_third {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem pw_third {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d)
     (i j k : Fin d) :
     |coordinateDerivative i (coordinateDerivative j (coordinateDerivative k
@@ -340,7 +340,7 @@ private theorem abs_time_factor_le {A : Mat d} (hsymm : A.transpose = A) {Λ : �
   exact add_le_add le_rfl (div_le_div_of_nonneg_right (hq1 z) (by positivity))
 
 /-- `|∂ₜP̄(s², z)| ≤ (d + 2)P̄(s², z)(1 + (|z|/s)⁴)/s²`, on the explicit value. -/
-private theorem pw_time {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem pw_time {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d) :
     |homogenizedHeatKernel A (s ^ 2) z *
         (-(d : ℝ) / (2 * s ^ 2) + dot z (A⁻¹ *ᵥ z) / (4 * (s ^ 2) ^ 2))| ≤
@@ -366,7 +366,7 @@ private theorem pw_time {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
         nlinarith [mul_nonneg hd (mul_nonneg hp0 hu4), mul_nonneg hp0 hu4]
 
 /-- `|∂ₜ∂_kP̄(s², z)| ≤ (d + 2)P̄(s², z)(1 + (|z|/s)⁴)/s³`, on the explicit value. -/
-private theorem pw_time_first {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem pw_time_first {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d)
     (k : Fin d) :
     |homogenizedHeatKernel A (s ^ 2) z *
