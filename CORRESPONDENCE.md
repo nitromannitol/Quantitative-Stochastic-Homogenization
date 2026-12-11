@@ -6608,7 +6608,9 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   is a filled gap (the printed testing presupposes ∂_j w̃ ∈ H¹); the boundary condition is checked by the symmetry of the
   weak form (even reflection of the tests) instead of the normal trace, a difference of form (forced), see DEVIATIONS.md.
   The uniqueness up to constants (`neumann_grad_ae_eq`, `IsW2p.of_grad_ae_eq`) is route independent.
-  Proof (`QSH.lemma_B_19`, `AppB/LemmaB19Proof.lean`), C(d) = 2^{d/2}, by the printed steps:
+  Proof (`QSH.lemma_B_19`, `AppB/LemmaB19Proof.lean`), C(d) = 2^{d/2}, by the printed steps; this constant is not
+  sharp (the reflection symmetry gives ∫_□ |∇²w̃|² = 2^{-d} ∫_□̃ |∇²w̃|², i.e. C = 1), and (B.16) needs only some
+  C(d):
   P1 translation and scaling `y ↦ (z − R/2) + R y` to □ = (0,1)^d (`AppB/LemmaB19Transport.lean`:
   `setIntegral_comp_affine`, `IsW1p.comp_affine`, `IsW2p.comp_affine`); P2 the even reflection f̃ to □̃ = (−1,1)^d,
   through the decomposition of □̃ into the 2^d reflected copies of □ (`AppB/LemmaB19Orthants.lean`:
