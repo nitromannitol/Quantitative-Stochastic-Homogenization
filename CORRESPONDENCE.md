@@ -7587,6 +7587,13 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   Step 1 (`Ch09/Sec01/Lemma99Step1.lean`): PRINT SLIP Q3 (lc-chk2, coord-check-L99-Q123): the print centres the flux
   corrector at `(S_{e_k})_{B_{√s}(y)}` (AKM.txt 22513, 22521); the Lean centres it at `B_{√t}(y)` (`greenFluxShift`), as
   Section 8.6 does (AKM.txt 20920) and as the next printed bound `‖f‖_{L̲²(B_{r√t}(y))} ⩽ C(r√t)^{1−δ(d−σ)}` requires.
+  Step 1 in the printed order (ruling L99-Q, Q1; `Ch09/Sec01/Lemma99Step1Bound.lean`, `exists_step1_bound`): the
+  decomposition, the integrations by parts (with (6.6) for the flux term), (8.61) on `|f|·Φ(s/β, · − x)`, Hölder on each
+  `B_{r√t}(y)` with the `L²` bounds (3.85) and (6.8), Hölder in `r`, (8.62) (`exists_printed_holder`,
+  `exists_step1_f_bound`). Status: done.
+  The scale `X_σ` (`Ch09/Sec01/Lemma99Scale.lean`, `exists_scale_X_sigma`): FORM (FORCED), difference of form (L99-Q
+  Q2): 'its stationary extension, see Remark 3.13' (AKM 22430-22432) is taken in the book's lattice-supremum form of
+  Remark 8.14 (AKM 19935-19945); the library has no Remark 3.13 form of the (3.85) bound at every centre. Status: done.
 - **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.

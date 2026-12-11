@@ -2,13 +2,8 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Statements
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma918Bridges
 import QuantitativeStochasticHomogenization.AppA.OsNotation
 import QuantitativeStochasticHomogenization.Ch04.Sec01.UniformGaussianRate
-import QuantitativeStochasticHomogenization.Ch03.Sec04.Remark319Stationary
-import QuantitativeStochasticHomogenization.Ch03.Sec02.Lemma34
-import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Translate
-import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizationTranslation
-import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62Oscillation
-import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorGradientStationarity
 import QuantitativeStochasticHomogenization.Ch03.Sec04.ContinuousCorrectors
+import QuantitativeStochasticHomogenization.Ch08.Sec06.Statements
 
 /-!
 # Lemma 9.9 from Theorem 8.20, Lemma 3.17 and Proposition 6.2 (pieces)
@@ -26,9 +21,9 @@ This file holds the pieces of `lemma_9_9_of` that are done:
   constant times `max(reachSup(x), (|z′ − x| + √d)^{1/2})`;
 * `Lemma99Of.osBound_reachSup`: the stochastic bound (9.39) of the reach envelope, by the union
   bound over the lattice points of the reach and a lattice sum uniform in the centre;
-* `Lemma99Of.fluxCorrector_stationary`: Proposition 6.2 at every centre (`FluxCorrectorL2Above`)
-  above the stationary extension of its scale (AKM.txt 22431-22433, Remark 3.13), from
-  `proposition_6_2_oscillation` by lattice translation (`FluxCorrector.grad_stationary`).
+* the scale `X_σ` of Lemma 3.17 and Proposition 6.2 at every centre is
+  `Lemma99Scale.exists_scale_X_sigma` (`Ch09/Sec01/Lemma99Scale.lean`), in the lattice-supremum
+  form of Remark 8.14 (ruling L99-Q, Q2, difference of form).
 
 The case `Λ > 1` follows the printed proof with the gap erratum L99-step2 (the reach envelope (F1)
 in the scale of Lemma 9.9 and the cover (F2) in Step 2); see the report of card c68b.
@@ -519,7 +514,8 @@ theorem ae_forall_bddAbove_reach {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ :
 /-! ## The scale of Lemma 9.9 (fill (F1) of erratum L99-step2)
 
 `Y(x) = max(1, X(x), c · reachSup Y₈ x)`, with `X` the stationary extension of the scales of
-Lemma 3.17 and Proposition 6.2 (AKM.txt 22430-22434) and `Y₈` the scale of Theorem 8.20 at
+Lemma 3.17 and Proposition 6.2 (AKM.txt 22430-22434; in the lattice-supremum form of Remark 8.14,
+`Lemma99Scale.exists_scale_X_sigma`) and `Y₈` the scale of Theorem 8.20 at
 `σ₈ = (σ + d)/2`. The book's `Y_σ = max(X_σ, Y₈)`; the reach envelope replaces `Y₈` (fill (F1)). -/
 
 /-- **The scale of Lemma 9.9**: `max(1, X(x), c · reachSup Z x)`. -/
@@ -542,248 +538,6 @@ theorem osBound_scale {Ω : Type*} [MeasurableSpace Ω] {σ σ₈ C₀ C₁ c : 
       (lt_max_of_lt_left hC₁))), fun P _ X Z hZ hX x => ?_⟩
   exact osBound_max (osBound_of_le_const measurable_const hσ one_pos
     (Eventually.of_forall fun _ => le_rfl)) (osBound_max (hX x) ((h P Z hZ x).const_mul hc))
-
-/-! ## Proposition 6.2 at every centre (the stationary extension of its scale)
-
-Section 9.1 uses (6.8) at the centre `y` above "the stationary extension" of the scale of
-Proposition 6.2 (AKM.txt 22431-22433, Remark 3.13). `proposition_6_2_oscillation` is stated at the
-centre `0`; as for `remark_3_19_stationary`, the flux correctors at `a` are, entrywise and up to
-additive constants, the translates by `k ∈ ℤᵈ` of those at `T_k a` (`FluxCorrector.grad_stationary`,
-`exists_ae_eq_comp_sub_add_const`), and the scale at `y` is the lattice infimum
-`X(y) = inf_k (3 + 2|y − k| + max(X₀(T_k a), 1))`. -/
-
-/-- Averages over balls are translation invariant: `⨍_{B_ρ(k)} F = ⨍_{B_ρ(0)} F(k + ·)`. -/
-theorem average_ball_add (k : Vec d) (ρ : ℝ) (F : Vec d → ℝ) :
-    ⨍ x in ball k ρ, F x = ⨍ x in ball 0 ρ, F (k + x) := by
-  have hm := measurePreserving_add_ball (c := k) (z := k) (z' := 0) (by simp) ρ
-  have he := measurableEmbedding_addLeft k
-  rw [show volume.restrict (ball k ρ) = ballMeasure k ρ from rfl, ← hm.map_eq, average_eq,
-    average_eq, he.integral_map, measureReal_def, measureReal_def,
-    Measure.map_apply he.measurable MeasurableSet.univ, preimage_univ]
-
-theorem scalarRms_ball_add (k : Vec d) (ρ : ℝ) (F : Vec d → ℝ) :
-    scalarRms volume (ball k ρ) F = scalarRms volume (ball 0 ρ) (fun x => F (k + x)) := by
-  unfold scalarRms
-  rw [average_ball_add k ρ (fun x => F x ^ 2)]
-
-theorem scalarRms_congr_ae {U : Set (Vec d)} {F G : Vec d → ℝ} (h : F =ᵐ[volume] G) :
-    scalarRms volume U F = scalarRms volume U G := by
-  unfold scalarRms
-  congr 1
-  exact average_congr (ae_restrict_of_ae (h.mono fun x hx => by simp only [hx]))
-
-theorem ball_subset_ball_of_le {y z : Vec d} {r ρ : ℝ} (h : euclideanNorm (y - z) + r ≤ ρ) :
-    ball y r ⊆ ball z ρ := fun x hx => by
-  have h1 := euclideanNorm_add_le (x - y) (y - z)
-  rw [sub_add_sub_cancel] at h1
-  have hx' : euclideanNorm (x - y) < r := hx
-  show euclideanNorm (x - z) < ρ
-  linarith
-
-theorem memLp_ball_of_local {f : Vec d → ℝ}
-    (h : ∀ R : ℝ, 0 < R → MemLp f 2 (volume.restrict (ball 0 R))) (z : Vec d) (ρ : ℝ) :
-    MemLp f 2 (volume.restrict (ball z ρ)) := by
-  have hz : 0 ≤ euclideanNorm (z - 0) := Real.sqrt_nonneg _
-  refine (h (euclideanNorm (z - 0) + |ρ| + 1) (by positivity)).mono_measure
-    (Measure.restrict_mono (ball_subset_ball_of_le ?_) le_rfl)
-  linarith [le_abs_self ρ]
-
-/-- An entry of the oscillation of a matrix field is bounded by its Frobenius oscillation. -/
-theorem scalarRms_entry_le {M : Vec d → Mat d} {r B : ℝ}
-    (hM : ∀ i j, MemLp (fun x => M x i j) 2 (volume.restrict (ball 0 r)))
-    (hB : Real.sqrt (⨍ x in ball 0 r, frobeniusNorm (M x -
-      Matrix.of fun i j => ⨍ y in ball 0 r, M y i j) ^ 2) ≤ B) (i j : Fin d) :
-    scalarRms volume (ball 0 r) (fun x => M x i j - ⨍ y in ball 0 r, M y i j) ≤ B := by
-  refine le_trans ?_ hB
-  unfold scalarRms
-  refine Real.sqrt_le_sqrt ?_
-  set c : Mat d := Matrix.of fun i j => ⨍ y in ball 0 r, M y i j with hc
-  have hint : ∀ a b, Integrable (fun x => (M x a b - c a b) ^ 2) (volume.restrict (ball 0 r)) :=
-    fun a b => ((hM a b).sub (memLp_const _)).integrable_sq
-  have hpt : ∀ x, (M x i j - c i j) ^ 2 ≤ frobeniusNorm (M x - c) ^ 2 := fun x => by
-    rw [frobeniusNorm, Real.sq_sqrt (frobeniusSq_nonneg _), frobeniusSq]
-    have h1 := Finset.single_le_sum (f := fun b => (M x - c) i b * (M x - c) i b)
-      (fun b _ => mul_self_nonneg _) (Finset.mem_univ j)
-    have h2 := Finset.single_le_sum (f := fun a => ∑ b, (M x - c) a b * (M x - c) a b)
-      (fun a _ => Finset.sum_nonneg fun b _ => mul_self_nonneg _) (Finset.mem_univ i)
-    simp only [Matrix.sub_apply] at h1 h2 ⊢
-    nlinarith
-  have hF : ∀ x, frobeniusNorm (M x - c) ^ 2 = ∑ a, ∑ b, (M x a b - c a b) ^ 2 := fun x => by
-    rw [frobeniusNorm, Real.sq_sqrt (frobeniusSq_nonneg _), frobeniusSq]
-    simp only [Matrix.sub_apply, sq]
-  have hintF : Integrable (fun x => frobeniusNorm (M x - c) ^ 2) (volume.restrict (ball 0 r)) := by
-    simp only [hF]
-    exact integrable_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ => hint a b
-  show ⨍ x in ball 0 r, (M x i j - c i j) ^ 2 ≤ _
-  rw [average_eq, average_eq]
-  exact smul_le_smul_of_nonneg_left (integral_mono (hint i j) hintF hpt)
-    (inv_nonneg.2 measureReal_nonneg)
-
-/-- **Proposition 6.2 at every centre**, for `Λ > 1`: the flux correctors of
-`proposition_6_2_oscillation` satisfy (6.8) on every ball `B_r(y)` with `r` above a jointly
-measurable stationary extension `X(y) ≥ 1` of the scale, `X(y) ≤ O_s(C_s)` for every `y`
-(`FluxCorrectorL2Above`, Section 8.6), with `θ = β(d − s)`. -/
-theorem fluxCorrector_stationary (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
-    ∃ β C : ℝ, 0 < β ∧ 0 < C ∧ ∀ s : ℝ, 0 < s → s < d → ∃ Cs : ℝ, 0 < Cs ∧
-    ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
-    ∃ H : HomogenizationData P, ∃ S : ∀ e : Vec d, FluxCorrector (H.linearize.corrector e),
-    ∃ X : Vec d → CoefficientField d Λ → ℝ,
-      Measurable (fun p : Vec d × CoefficientField d Λ => X p.1 p.2) ∧
-      (∀ y : Vec d, OsBound P (X y) s Cs) ∧
-      ∀ᵐ a ∂P, (∀ e : Vec d, IsHeatSelectedFluxGradient
-          (centeredFlux (H.linearize.corrector e) a) ((S e).grad a)) ∧
-        ∀ y : Vec d, 1 ≤ X y a ∧
-          FluxCorrectorL2Above (fun e => (S e).potential a) y (X y a) (β * ((d : ℝ) - s)) C := by
-  obtain ⟨β, C, hβ, hC, Cs, hCs, h62⟩ := proposition_6_2_oscillation d hd Λ hΛ
-  refine ⟨β, Real.sqrt (2 ^ d) * (2 * C), hβ, by positivity, fun s hs hsd => ?_⟩
-  set s' : Set.Ioo (0 : ℝ) (d : ℝ) := ⟨s, hs, hsd⟩
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 3 + 2 * Real.sqrt d := ⟨_, rfl⟩
-  have hc0 : 0 < c := by rw [hc]; positivity
-  have hc1 : 1 ≤ c := by rw [hc]; have := Real.sqrt_nonneg (d : ℝ); linarith
-  have hl : 0 < Real.log 2 ^ s⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
-  have hmx : 0 < max (Cs s') (c / Real.log 2 ^ s⁻¹) := lt_max_of_lt_left (hCs s')
-  refine ⟨2 * (2 ^ s⁻¹ * max (Cs s') (c / Real.log 2 ^ s⁻¹)), by positivity, fun P hP => ?_⟩
-  have : IsProbabilityMeasure P := hP.1
-  obtain ⟨H, S, hHS⟩ := h62 P hP
-  obtain ⟨X₀, hX₀m, hX₀os, hX₀ae⟩ := hHS s'
-  refine ⟨H, S, ?_⟩
-  have hTmp : ∀ k : LatticeIndex d, MeasurePreserving (translate (latticeShift k)) P P :=
-    fun k => ⟨measurable_translateCoefficient _, hP.2.1 k⟩
-  obtain ⟨F, hFe⟩ : ∃ F : Vec d → CoefficientField d Λ → LatticeIndex d → ℝ, ∀ y a k,
-      F y a k = 3 + 2 * euclideanNorm (y - latticeShift k) +
-        max (X₀ (translate (latticeShift k) a)) 1 :=
-    ⟨_, fun _ _ _ => rfl⟩
-  have hF1 : ∀ y a k, 4 ≤ F y a k := fun y a k => by
-    have h1 := le_max_right (X₀ (translate (latticeShift k) a)) 1
-    have h2 : 0 ≤ euclideanNorm (y - latticeShift k) := Real.sqrt_nonneg _
-    rw [hFe]
-    linarith
-  have hbdd : ∀ y a, BddBelow (Set.range (F y a)) := fun y a =>
-    ⟨4, by rintro _ ⟨k, rfl⟩; exact hF1 y a k⟩
-  have hmeas : Measurable (fun p : Vec d × CoefficientField d Λ => ⨅ k, F p.1 p.2 k) := by
-    refine Measurable.iInf fun k => ?_
-    simp only [hFe]
-    have h1 : Measurable fun p : Vec d × CoefficientField d Λ =>
-        euclideanNorm (p.1 - latticeShift k) :=
-      (Remark319Stationary.continuous_euclideanNorm_sub (latticeShift k)).measurable.comp
-        measurable_fst
-    have h2 : Measurable fun p : Vec d × CoefficientField d Λ =>
-        max (X₀ (translate (latticeShift k) p.2)) 1 :=
-      ((hX₀m.comp (measurable_translateCoefficient _)).comp measurable_snd).max measurable_const
-    exact (measurable_const.add (h1.const_mul 2)).add h2
-  refine ⟨fun y a => ⨅ k, F y a k, hmeas, fun y => ?_, ?_⟩
-  · have h2 : OsBound P (fun _ : CoefficientField d Λ => c) s (c / Real.log 2 ^ s⁻¹) :=
-      osBound_of_le_const measurable_const hs hc0 (Eventually.of_forall fun _ => le_rfl)
-    have hmax := ((osBound_max hX₀os h2).comp_measurePreserving
-      (hTmp (latticeRound y))).const_mul two_pos
-    refine hmax.of_le (hmeas.comp (measurable_const.prodMk measurable_id)) fun a => ?_
-    have hk := ciInf_le (hbdd y a) (latticeRound y)
-    rw [hFe] at hk
-    have hr := euclideanNorm_sub_latticeRound_le y
-    have hm2 := le_max_right (X₀ (translate (latticeShift (latticeRound y)) a)) c
-    have hm3 : max (X₀ (translate (latticeShift (latticeRound y)) a)) 1 ≤
-        max (X₀ (translate (latticeShift (latticeRound y)) a)) c := max_le_max le_rfl hc1
-    show (⨅ k, F y a k) ≤ 2 * max (X₀ (translate (latticeShift (latticeRound y)) a)) c
-    linarith
-  · have hall : ∀ᵐ a ∂P, ∀ k : LatticeIndex d, ∀ m : Fin d,
-        (∀ r : ℝ, X₀ (translate (latticeShift k) a) ≤ r →
-          Real.sqrt (⨍ x in ball 0 r,
-            frobeniusNorm ((S (unitVector m)).potential (translate (latticeShift k) a) x -
-              (Matrix.of fun i j => ⨍ w in ball 0 r,
-                (S (unitVector m)).potential (translate (latticeShift k) a) w i j)) ^ 2) ≤
-            C * r ^ (1 - β * ((d : ℝ) - s))) ∧
-        (∀ i j, HasWeakGradient univ
-          (fun x => (S (unitVector m)).potential (translate (latticeShift k) a) x i j)
-          ((S (unitVector m)).grad (translate (latticeShift k) a) i j)) ∧
-        (∀ R : ℝ, 0 < R → ∀ i j, MemLp
-          (fun x => (S (unitVector m)).potential (translate (latticeShift k) a) x i j) 2
-            (volume.restrict (ball 0 R))) ∧
-        (∀ᵐ x ∂(volume : Measure (Vec d)), ∀ i j,
-          (S (unitVector m)).grad a i j (x + latticeShift k) =
-            (S (unitVector m)).grad (translate (latticeShift k) a) i j x) := by
-      refine ae_all_iff.2 fun k => ae_all_iff.2 fun m => ?_
-      have hq := (hTmp k).quasiMeasurePreserving
-      filter_upwards [hq.ae hX₀ae, hq.ae (S (unitVector m)).weak_gradient,
-        hq.ae (S (unitVector m)).locally_square_integrable,
-        (S (unitVector m)).grad_stationary hP k] with a h1 h2 h3 h4
-      exact ⟨fun r hr => h1.2.2 (unitVector m) (euclideanNorm_unitVector m) r hr, h2,
-        fun R hR i j => (h3 R hR i j).1, h4⟩
-    have hloc : ∀ᵐ a ∂P, ∀ m : Fin d, (∀ i j, HasWeakGradient univ
-          (fun x => (S (unitVector m)).potential a x i j) ((S (unitVector m)).grad a i j)) ∧
-        ∀ R : ℝ, 0 < R → ∀ i j, MemLp (fun x => (S (unitVector m)).potential a x i j) 2
-          (volume.restrict (ball 0 R)) :=
-      ae_all_iff.2 fun m => by
-        filter_upwards [(S (unitVector m)).weak_gradient,
-          (S (unitVector m)).locally_square_integrable] with a h1 h2
-        exact ⟨h1, fun R hR i j => (h2 R hR i j).1⟩
-    filter_upwards [hall, hloc, hX₀ae] with a ha hla hha
-    refine ⟨hha.2.1, fun y => ?_⟩
-    have hX4 : 4 ≤ ⨅ k, F y a k := le_ciInf fun k => hF1 y a k
-    refine ⟨by linarith, fun r hr m i j => ?_⟩
-    have hr' : (⨅ k, F y a k) ≤ r := hr
-    have hr0 : 0 < r := by linarith
-    obtain ⟨k, hk⟩ := exists_lt_of_ciInf_lt (lt_add_one (⨅ k, F y a k))
-    rw [hFe] at hk
-    have hmx1 := le_max_left (X₀ (translate (latticeShift k) a)) 1
-    have hmx2 := le_max_right (X₀ (translate (latticeShift k) a)) 1
-    have hn0 : 0 ≤ euclideanNorm (y - latticeShift k) := Real.sqrt_nonneg _
-    have hyk : euclideanNorm (y - latticeShift k) < r := by linarith
-    have hXk : X₀ (translate (latticeShift k) a) ≤ 2 * r := by linarith
-    obtain ⟨hA, hwg, hLg, hst⟩ := ha k m
-    obtain ⟨hwf, hLf⟩ := hla m
-    set f : Vec d → ℝ := fun x => (S (unitVector m)).potential a x i j with hf
-    set g : Vec d → ℝ := fun x =>
-      (S (unitVector m)).potential (translate (latticeShift k) a) x i j with hg
-    have hmp := (measurePreserving_sub_right (volume : Measure (Vec d))
-      (latticeShift k)).quasiMeasurePreserving
-    have hG : ∀ᵐ x ∂volume, (S (unitVector m)).grad a i j x =
-        (S (unitVector m)).grad (translate (latticeShift k) a) i j (x - latticeShift k) := by
-      filter_upwards [hmp.ae hst] with x hx
-      have := hx i j
-      simp only [sub_add_cancel] at this
-      exact this
-    obtain ⟨cc, hcc⟩ := exists_ae_eq_comp_sub_add_const (by omega) (hwf i j) (hwg i j) _ hG
-    have hfL : ∀ z ρ, MemLp f 2 (volume.restrict (ball z ρ)) :=
-      fun z ρ => memLp_ball_of_local (fun R hR => hLf R hR i j) z ρ
-    have hgL : MemLp g 2 (volume.restrict (ball 0 (2 * r))) := hLg (2 * r) (by linarith) i j
-    set m₀ : ℝ := (⨍ w in ball 0 (2 * r), g w) + cc with hm₀
-    have hsub : ball y r ⊆ ball (latticeShift k) (2 * r) := ball_subset_ball_of_le (by linarith)
-    have htr : (fun x => f (latticeShift k + x) - m₀) =ᵐ[volume]
-        fun x => g x - ⨍ w in ball 0 (2 * r), g w := by
-      filter_upwards [(measurePreserving_add_left volume (latticeShift k)).quasiMeasurePreserving.ae
-        hcc] with x hx
-      simp only [add_sub_cancel_left] at hx
-      simp only [hf, hg, hm₀]
-      rw [hx]
-      ring
-    have hent := scalarRms_entry_le (fun i j => hLg (2 * r) (by linarith) i j) (hA (2 * r) hXk) i j
-    have hθ0 : 0 ≤ β * ((d : ℝ) - s) := mul_nonneg hβ.le (by linarith)
-    have hθ : (2 * r) ^ (1 - β * ((d : ℝ) - s)) ≤ 2 * r ^ (1 - β * ((d : ℝ) - s)) := by
-      rw [Real.mul_rpow (by norm_num) hr0.le]
-      have h2 : (2 : ℝ) ^ (1 - β * ((d : ℝ) - s)) ≤ 2 := by
-        have := Real.rpow_le_rpow_of_exponent_le (show (1 : ℝ) ≤ 2 by norm_num)
-          (show 1 - β * ((d : ℝ) - s) ≤ 1 by linarith)
-        rwa [Real.rpow_one] at this
-      exact mul_le_mul_of_nonneg_right h2 (Real.rpow_nonneg hr0.le _)
-    have hvol : (2 * r) ^ d / r ^ d = 2 ^ d := by
-      rw [mul_pow]
-      field_simp
-    refine ⟨hfL y r, ?_⟩
-    calc scalarRms volume (ball y r) (fun z => f z - ⨍ w in ball y r, f w)
-        ≤ scalarRms volume (ball y r) (fun z => f z - m₀) :=
-          scalarRms_sub_setAverage_le_sub_const (volume_ball_ne_top' y r) (hfL y r) m₀
-      _ ≤ Real.sqrt ((2 * r) ^ d / r ^ d) *
-            scalarRms volume (ball (latticeShift k) (2 * r)) (fun z => f z - m₀) :=
-          scalarRms_ball_le_of_subset hr0 hsub ((hfL _ _).sub (memLp_const _))
-      _ = Real.sqrt (2 ^ d) * scalarRms volume (ball 0 (2 * r))
-            (fun z => g z - ⨍ w in ball 0 (2 * r), g w) := by
-          rw [hvol, scalarRms_ball_add, scalarRms_congr_ae htr]
-      _ ≤ Real.sqrt (2 ^ d) * (C * (2 * r) ^ (1 - β * ((d : ℝ) - s))) :=
-          mul_le_mul_of_nonneg_left hent (Real.sqrt_nonneg _)
-      _ ≤ Real.sqrt (2 ^ d) * (2 * C) * r ^ (1 - β * ((d : ℝ) - s)) := by
-          rw [mul_assoc]
-          refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
-          nlinarith [Real.rpow_nonneg hr0.le (1 - β * ((d : ℝ) - s))]
 
 /-! ## Data alignment: Theorem 8.20 for the data of Section 9.1 -/
 
