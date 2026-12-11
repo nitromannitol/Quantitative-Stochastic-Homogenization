@@ -46,14 +46,14 @@ The deterministic pieces are:
 
 Item 5 of the erratum is Step 5 (AKM 11900-11947) for `Ξ_e` in `d = 2`, with (4.2) and (4.3) of
 Theorem 4.1 in place of (4.144) (`p427_step5_l267`): for `T ≥ 1` and `χ ∈ C_c^∞` supported in
-`B̄_ρ` with `|Δχ| ≤ M`, `|∫ Ξ_{e,j} χ − ∫ Ξ_{e,j} Φ(T) ∗ χ| ≤ O_σ(C M T^{1/2} |B_ρ|)`. Its pieces:
+`B_ρ` with `|Δχ| ≤ M`, `|∫ Ξ_{e,j} χ − ∫ Ξ_{e,j} Φ(T) ∗ χ| ≤ O_σ(C M T^{1/2} |B_ρ|)`. Its pieces:
 * (4.161) paired with a field at a time `T` (`integral_mul_eq_heatSmooth_sub_l267`), and the
   deterministic bound of the time integral (`abs_integral_time_le_l267`);
 * the heat averages of `Ξ_e` are `O_σ(C s^{-1/2})` at every time `s > 0`
   (`p427_xi_heat_all_l267`): by (4.2), (4.3) for `s ≥ 1`, and for `s < 1` by (4.4) at `r = 1`
   (a fill, `p427_xi_heat_small_l267`: Theorem 4.1 holds for `r ≥ 1` only);
 * the Gaussian integrability of `Ξ_e`, almost surely (`ae_integrable_p427XiVersion_mul_exp_l267`);
-* Lemma A.4 on `(0, T] × B̄_ρ` with the weight `s^{-1/2}` (`p427StepWeight_l267`,
+* Lemma A.4 on `(0, T] × B_ρ` with the weight `s^{-1/2}` (`p427StepWeight_l267`,
   `p427_step_X_l267`).
 -/
 
@@ -250,8 +250,8 @@ theorem heatSmooth_sub_eq_integral_l267 {χ : Vec d → ℝ} (hχ : ContDiff ℝ
   rw [heatKernelConvolution_eq_heatSmooth_l267 ht.1]
   rfl
 
-/-- **Uniform Gaussian decay of heat-smoothed functions supported in a ball** (fill): for
-`0 < s ≤ T`, `|f| ≤ M` and `f = 0` outside `B_ρ`,
+/-- **Uniform Gaussian decay of heat-smoothed functions supported in a cube** (fill): for
+`0 < s ≤ T`, `|f| ≤ M` and `f = 0` outside the cube `‖z‖ ≤ ρ` (sup norm),
 `|Φ(s) ∗ f (x)| ≤ M 2^{d/2} exp(ρ²/(8T)) exp(−‖x‖²/(16T))`. -/
 theorem abs_heatSmooth_le_l267 {s T ρ : ℝ} (hs : 0 < s) (hsT : s ≤ T) {f : Vec d → ℝ} {M : ℝ}
     (hM : ∀ z, |f z| ≤ M) (hsupp : ∀ z, f z ≠ 0 → ‖z‖ ≤ ρ) (x : Vec d) :
@@ -457,34 +457,36 @@ theorem integral_mul_heatSmooth_comm_l267 {F : Vec d → ℝ} (hFm : AEStronglyM
     ring
   rw [e1, e2, integral_integral_swap hKi]
 
-/-- The time-space integrand `M |Φ(s) ∗ F (y)|` of Step 5 on `(0, T] × B̄_ρ`. -/
+/-- The time-space integrand `M |Φ(s) ∗ F (y)|` of Step 5 on `(0, T] × B_ρ`. -/
 def p427StepIntegrand (F : Vec d → ℝ) (T M : ℝ) (p : ℝ × Vec d) : ℝ :=
   if p.1 ∈ Ioc (0 : ℝ) T then M * |heatSmooth p.1 F p.2| else 0
 
 /-- **The deterministic bound of Step 5** (fill, AKM 11932-11947 before Lemma A.4):
-`|∫_0^T ∫ F (Φ(s) ∗ g)| ≤ ∫_{(0,T] × B̄_ρ} M |Φ(s) ∗ F (y)| dy ds`, for `|g| ≤ M` supported in
-`B̄_ρ`, when the right side is integrable. -/
+`|∫_0^T ∫ F (Φ(s) ∗ g)| ≤ ∫_{(0,T] × B_ρ} M |Φ(s) ∗ F (y)| dy ds`, for `|g| ≤ M` supported in
+the Euclidean ball `B_ρ`, when the right side is integrable. -/
 theorem abs_integral_time_le_l267 {F : Vec d → ℝ} (hFm : AEStronglyMeasurable F volume)
     {T ρ : ℝ} (hT : 0 < T) (hF : Integrable fun x => F x * Real.exp (-(‖x‖ ^ 2) / (16 * T)))
     {g : Vec d → ℝ} (hg : Measurable g) {M : ℝ} (hM : ∀ z, |g z| ≤ M)
-    (hsupp : ∀ z, g z ≠ 0 → ‖z‖ ≤ ρ)
+    (hsupp : ∀ z, g z ≠ 0 → z ∈ ball (0 : Vec d) ρ)
     (hX : Integrable (p427StepIntegrand F T M)
-      ((volume.restrict (Ioc (0 : ℝ) T)).prod (volume.restrict (Metric.closedBall 0 ρ)))) :
+      ((volume.restrict (Ioc (0 : ℝ) T)).prod (volume.restrict (ball (0 : Vec d) ρ)))) :
     |∫ s in (0 : ℝ)..T, ∫ x, F x * heatSmooth s g x| ≤
       ∫ p, p427StepIntegrand F T M p
-        ∂((volume.restrict (Ioc (0 : ℝ) T)).prod (volume.restrict (Metric.closedBall 0 ρ))) := by
-  set K := Metric.closedBall (0 : Vec d) ρ with hKdef
+        ∂((volume.restrict (Ioc (0 : ℝ) T)).prod (volume.restrict (ball (0 : Vec d) ρ))) := by
+  set K := ball (0 : Vec d) ρ with hKdef
+  have hsupp' : ∀ z, g z ≠ 0 → ‖z‖ ≤ ρ := fun z hz =>
+    mem_closedBall_zero_iff.mp (ball_subset_closedBall 0 ρ (hsupp z hz))
   rw [integral_prod _ hX, intervalIntegral.integral_of_le hT.le]
   refine (abs_integral_le_integral_abs (μ := volume.restrict (Ioc (0 : ℝ) T))
     (f := fun s => ∫ x, F x * heatSmooth s g x)).trans (integral_mono_of_nonneg
     (Eventually.of_forall fun _ => abs_nonneg _) hX.integral_prod_left ?_)
   filter_upwards [ae_restrict_mem measurableSet_Ioc, hX.prod_right_ae] with s hs hsec
   simp only [p427StepIntegrand, hs, ↓reduceIte] at hsec ⊢
-  rw [integral_mul_heatSmooth_comm_l267 hFm hF hg hM hsupp hs.1 hs.2]
+  rw [integral_mul_heatSmooth_comm_l267 hFm hF hg hM hsupp' hs.1 hs.2]
   have hzero : ∀ y ∉ K, g y * heatSmooth s F y = 0 := fun y hy => by
     by_cases h0 : g y = 0
     · rw [h0, zero_mul]
-    · exact absurd (mem_closedBall_zero_iff.mpr (hsupp y h0)) hy
+    · exact absurd (hsupp y h0) hy
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
   rw [← Real.norm_eq_abs]
   refine norm_integral_le_of_norm_le (f := fun y => g y * heatSmooth s F y) hsec
@@ -907,21 +909,22 @@ theorem integrable_mul_exp_l267 {F : Vec 2 → ℝ} (hFm : AEStronglyMeasurable 
 def p427StepWeight (T K : ℝ) (p : ℝ × Vec d) : ℝ :=
   if p.1 ∈ Ioc (0 : ℝ) T then K * p.1 ^ (-(1 / 2 : ℝ)) else 1
 
-/-- The time weight is measurable and integrable on `(0, T] × B̄_ρ`, with integral
+/-- The time weight is measurable and integrable on `(0, T] × B_ρ` (Euclidean ball), with
+integral
 `K · 2T^{1/2} · |B_ρ|`. -/
 theorem p427StepWeight_l267 {T : ℝ} (hT : 0 < T) (K ρ : ℝ) :
     Measurable (p427StepWeight (d := d) T K) ∧
     Integrable (p427StepWeight (d := d) T K) ((volume.restrict (Ioc (0 : ℝ) T)).prod
-      (volume.restrict (Metric.closedBall (0 : Vec d) ρ))) ∧
+      (volume.restrict (ball (0 : Vec d) ρ))) ∧
     ∫ p, p427StepWeight T K p ∂((volume.restrict (Ioc (0 : ℝ) T)).prod
-      (volume.restrict (Metric.closedBall (0 : Vec d) ρ))) =
-      K * (2 * T ^ (1 / 2 : ℝ)) * volume.real (Metric.closedBall (0 : Vec d) ρ) := by
+      (volume.restrict (ball (0 : Vec d) ρ))) =
+      K * (2 * T ^ (1 / 2 : ℝ)) * volume.real (ball (0 : Vec d) ρ) := by
   have hae : ∀ᵐ p ∂((volume.restrict (Ioc (0 : ℝ) T)).prod
-      (volume.restrict (Metric.closedBall (0 : Vec d) ρ))), p.1 ∈ Ioc (0 : ℝ) T :=
+      (volume.restrict (ball (0 : Vec d) ρ))), p.1 ∈ Ioc (0 : ℝ) T :=
     Measure.QuasiMeasurePreserving.ae (p := fun s : ℝ => s ∈ Ioc (0 : ℝ) T)
       Measure.quasiMeasurePreserving_fst (ae_restrict_mem measurableSet_Ioc)
   have hθθ' : p427StepWeight (d := d) T K =ᵐ[(volume.restrict (Ioc (0 : ℝ) T)).prod
-      (volume.restrict (Metric.closedBall (0 : Vec d) ρ))]
+      (volume.restrict (ball (0 : Vec d) ρ))]
       fun p => K * p.1 ^ (-(1 / 2 : ℝ)) := by
     filter_upwards [hae] with p hp
     simp only [p427StepWeight, hp, ↓reduceIte]
@@ -931,13 +934,11 @@ theorem p427StepWeight_l267 {T : ℝ} (hT : 0 < T) (K ρ : ℝ) :
       (by norm_num)
     exact Integrable.const_mul ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).mp h) _
   have hg1 : Integrable (fun _ : Vec d => (1 : ℝ))
-      (volume.restrict (Metric.closedBall (0 : Vec d) ρ)) := by
-    have : IsFiniteMeasure (volume.restrict (Metric.closedBall (0 : Vec d) ρ)) :=
-      ⟨by rw [Measure.restrict_apply_univ]; exact (isCompact_closedBall _ _).measure_lt_top⟩
+      (volume.restrict (ball (0 : Vec d) ρ)) := by
     exact integrable_const _
   have hθ'i : Integrable (fun p : ℝ × Vec d => K * p.1 ^ (-(1 / 2 : ℝ)))
       ((volume.restrict (Ioc (0 : ℝ) T)).prod
-        (volume.restrict (Metric.closedBall (0 : Vec d) ρ))) := by
+        (volume.restrict (ball (0 : Vec d) ρ))) := by
     simpa only [mul_one] using hf1.mul_prod hg1
   refine ⟨?_, hθ'i.congr hθθ'.symm, ?_⟩
   · show Measurable fun p : ℝ × Vec d =>
@@ -945,7 +946,7 @@ theorem p427StepWeight_l267 {T : ℝ} (hT : 0 < T) (K ρ : ℝ) :
     exact Measurable.ite (measurable_fst measurableSet_Ioc)
       (measurable_const.mul (measurable_fst.pow_const _)) measurable_const
   · have h := integral_prod_mul (μ := volume.restrict (Ioc (0 : ℝ) T))
-      (ν := volume.restrict (Metric.closedBall (0 : Vec d) ρ))
+      (ν := volume.restrict (ball (0 : Vec d) ρ))
       (fun s : ℝ => K * s ^ (-(1 / 2 : ℝ))) (fun _ : Vec d => (1 : ℝ))
     simp only [mul_one] at h
     rw [integral_congr_ae hθθ', h, integral_const_mul, ← intervalIntegral.integral_of_le hT.le,
@@ -1092,18 +1093,23 @@ theorem ae_integrable_p427XiVersion_mul_exp_l267 {Λ : ℝ} (hΛ : 1 < Λ)
 
 /-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: **Step 5 for `Ξ_e`** in `d = 2` (AKM
 11900-11947, with (4.2) and (4.3) in place of (4.144)): for `T ≥ 1` and `χ ∈ C_c^∞` supported in
-`B̄_ρ` with `|Δχ| ≤ M`, `|∫ Ξ_{e,j} χ − ∫ Ξ_{e,j} Φ(T) ∗ χ| ≤ O_σ(C M T^{1/2} |B_ρ|)`. The proof
+the Euclidean ball `B_ρ` with `|Δχ| ≤ M`,
+`|∫ Ξ_{e,j} χ − ∫ Ξ_{e,j} Φ(T) ∗ χ| ≤ O_σ(C M T^{1/2} |B_ρ|)`. The proof
 is (4.161) (`integral_mul_eq_heatSmooth_sub_l267`), the deterministic bound
 (`abs_integral_time_le_l267`), the bound `O_σ(C s^{-1/2})` of the heat averages at each time
-(`p427_xi_heat_all_l267`) and Lemma A.4 on `(0, T] × B̄_ρ`, with `∫_0^T s^{-1/2} ds = 2T^{1/2}`. -/
+(`p427_xi_heat_all_l267`) and Lemma A.4 on `(0, T] × B_ρ`, with `∫_0^T s^{-1/2} ds = 2T^{1/2}`.
+Here `Φ(T)` is on `χ` (the printed second integral); the form `∫ χ (Φ(T) ∗ Ξ_{e,j})` of the gap
+replacement (item 5) follows by the symmetry of the heat semigroup,
+`integral_mul_heatSmooth_comm_l267`. -/
 theorem p427_step5_l267 {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ) (hσ2 : σ < 2) :
     ∃ C, 0 < C ∧ ∀ (P : Measure (CoefficientField 2 Λ)), LawHypotheses P →
       ∀ (S : HomogenizationData P) (e : Vec 2), euclideanNorm e < 1 → ∀ (j : Fin 2) (T : ℝ),
       1 ≤ T → ∀ (ρ : ℝ), 0 < ρ → ∀ (χ : Vec 2 → ℝ), ContDiff ℝ ∞ χ → HasCompactSupport χ →
-      (∀ z ∈ tsupport χ, ‖z‖ ≤ ρ) → ∀ (M : ℝ), 0 < M → (∀ z, |coordLaplacian χ z| ≤ M) →
+      (∀ z ∈ tsupport χ, z ∈ ball (0 : Vec 2) ρ) → ∀ (M : ℝ), 0 < M →
+      (∀ z, |coordLaplacian χ z| ≤ M) →
         AEOsBound P (fun a => |(∫ x, p427Xi S a e x j * χ x) -
           ∫ x, p427Xi S a e x j * heatSmooth T χ x|) σ
-          (C * M * T ^ (1 / 2 : ℝ) * volume.real (Metric.closedBall (0 : Vec 2) ρ)) := by
+          (C * M * T ^ (1 / 2 : ℝ) * volume.real (ball (0 : Vec 2) ρ)) := by
   obtain ⟨C₀, hC₀0, hC₀⟩ := p427_xi_heat_all_l267 hΛ hσ0 hσ2
   refine ⟨|lemmaA4Const σ| * C₀ * 2 + 1, by positivity, ?_⟩
   intro P hP S e he j T hT ρ hρ χ hχ hcχ hsupp M hM0 hM
@@ -1112,16 +1118,16 @@ theorem p427_step5_l267 {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ) (h�
   have hsm := iterLaplacian_smooth hχ hcχ
   have hgsm : ContDiff ℝ ∞ (coordLaplacian χ) ∧ HasCompactSupport (coordLaplacian χ) := hsm 1
   have hmg : Measurable (coordLaplacian χ) := hgsm.1.continuous.measurable
-  have hsg : ∀ z, coordLaplacian χ z ≠ 0 → ‖z‖ ≤ ρ := fun z hz =>
+  have hsg : ∀ z, coordLaplacian χ z ≠ 0 → z ∈ ball (0 : Vec 2) ρ := fun z hz =>
     hsupp z (tsupport_iterLaplacian_subset χ 1 (subset_tsupport _ hz))
-  have hV : 0 < volume.real (Metric.closedBall (0 : Vec 2) ρ) :=
-    ENNReal.toReal_pos (Metric.measure_closedBall_pos volume 0 hρ).ne'
-      (isCompact_closedBall (0 : Vec 2) ρ).measure_lt_top.ne
+  have hsupp' : ∀ z ∈ tsupport χ, ‖z‖ ≤ ρ := fun z hz =>
+    mem_closedBall_zero_iff.mp (ball_subset_closedBall 0 ρ (hsupp z hz))
+  have hV : 0 < volume.real (ball (0 : Vec 2) ρ) := volume_real_ball_pos 0 hρ
   obtain ⟨hθm, hθi, hθint⟩ := p427StepWeight_l267 (d := 2) hT0 (M * C₀) ρ
   obtain ⟨hXm, hX0, hXos⟩ := p427_step_X_l267 S e j (T := T) hσ0 hM0
     (fun y s hs => hC₀ P hP S e he j y s hs)
   have hθpos : 0 < ∫ p, p427StepWeight T (M * C₀) p ∂((volume.restrict (Ioc (0 : ℝ) T)).prod
-      (volume.restrict (Metric.closedBall (0 : Vec 2) ρ))) := by
+      (volume.restrict (ball (0 : Vec 2) ρ))) := by
     rw [hθint]
     exact mul_pos (mul_pos (mul_pos hM0 hC₀0) (by positivity)) hV
   obtain ⟨hXi, hXos'⟩ := osBound_integral_lemmaA4 hXm hX0 hθm hθi hθpos hXos
@@ -1133,16 +1139,16 @@ theorem p427_step5_l267 {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ) (h�
     have hFva : Measurable fun x => p427XiVersion S a e x j :=
       (measurable_p427XiVersion S e j).of_uncurry_left
     have h5a := integral_mul_eq_heatSmooth_sub_l267 hFva.aestronglyMeasurable hT0 hEa hχ hcχ
-      hsupp
+      hsupp'
     have hstep := abs_integral_time_le_l267 hFva.aestronglyMeasurable hT0 hEa hmg hM hsg hXa
     rw [integral_p427Xi_mul_eq_l267 S a e j χ, integral_p427Xi_mul_eq_l267 S a e j,
       h5a, sub_sub_cancel_left, abs_neg]
     exact hstep
   · rw [hθint]
-    have hk : 0 ≤ M * T ^ (1 / 2 : ℝ) * volume.real (Metric.closedBall (0 : Vec 2) ρ) := by
+    have hk : 0 ≤ M * T ^ (1 / 2 : ℝ) * volume.real (ball (0 : Vec 2) ρ) := by
       positivity
     have h1 : 0 ≤ (|lemmaA4Const σ| - lemmaA4Const σ) * (C₀ * (2 * (M * T ^ (1 / 2 : ℝ) *
-        volume.real (Metric.closedBall (0 : Vec 2) ρ)))) :=
+        volume.real (ball (0 : Vec 2) ρ)))) :=
       mul_nonneg (sub_nonneg.mpr (le_abs_self _)) (by positivity)
     nlinarith [h1, hk]
 

@@ -22,7 +22,8 @@ The covariance field. In an orthonormal frame `U` of `ā` (`U ā v = λ ⊙ U v`
 `G_u(y) = ∏_k Φ₁(t_k(u), (U(0 − y))_k)` with the times `t_k(u) = r² + r²(λ_k − 1)u` along the
 frame (`rotKernel U (p427CovTimes lam r u) 0 0`). Then `G_0 = Φ_r`, `G_1 = Φ^ā_r`, and
 `∂_u G_u = ∇·(r²(ā − I)∇G_u)`. The covariance field is `W := r² ∫₀¹ (ā − I)∇G_u du`, written in
-the frame (`p427CovField`). Proved here:
+the frame (`p427CovField`); the frame kernel is `D G_u(−q_m)`, so `p427CovField` is `−W(y) = W(−y)`
+and the identity below carries `+∫ p427CovField · ∇φ` for `∫ Φ^ā_r φ − ∫ Φ_r φ`. Proved here:
 
 * the Gaussian of a diagonal covariance is an adapted heat kernel (`p427_anisoKernel_zero_mul_eq`),
   and the bridge to `p427AdaptedHeatKernel` of `Proposition427Kernels.lean`:
@@ -54,7 +55,7 @@ variable {d : ℕ}
 /-! ## The Gaussian of a diagonal covariance -/
 
 /-- `Φ₁(cs, w) = c^{-1/2} Φ₁(s, c^{-1/2} w)`. -/
-theorem p427_heatKernel1_mul_eq {c s : ℝ} (hc : 0 < c) (hs : 0 < s) (w : ℝ) :
+private theorem p427_heatKernel1_mul_eq {c s : ℝ} (hc : 0 < c) (hs : 0 < s) (w : ℝ) :
     heatKernel1 (c * s) w = (Real.sqrt c)⁻¹ * heatKernel1 s ((Real.sqrt c)⁻¹ * w) := by
   have hsc : 0 < Real.sqrt c := Real.sqrt_pos.mpr hc
   have hcs : Real.sqrt c * Real.sqrt c = c := Real.mul_self_sqrt hc.le
@@ -103,7 +104,7 @@ theorem p427FrameRoot_inv {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d �
   funext k
   exact inv_mul_cancel₀ (Real.sqrt_pos.mpr (hlam k)).ne'
 
-theorem p427_abs_det_of_orthogonal {U : Mat d} (hU : U.transpose * U = 1) : |U.det| = 1 := by
+private theorem p427_abs_det_of_orthogonal {U : Mat d} (hU : U.transpose * U = 1) : |U.det| = 1 := by
   have h : U.det * U.det = 1 := by
     have := congrArg Matrix.det hU
     rwa [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at this
@@ -204,7 +205,10 @@ def p427CovGrad (U : Mat d) (lam : Fin d → ℝ) (r u : ℝ) (m : Fin d) (y : V
 
 /-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
 W in place of V₁. **The covariance field** `W = r² ∫₀¹ (ā − I)∇G_u du`, written in the frame:
-`W_j(y) = ∑_m β_m U_{mj} ∫₀¹ ∂^{(m)}G_u(y) du`, `β_m = r²(λ_m − 1)`. -/
+`W_j(y) = ∑_m β_m U_{mj} ∫₀¹ ∂^{(m)}G_u(y) du`, `β_m = r²(λ_m − 1)`. Sign: the frame kernel is
+`∂^{(m)}G_u(y) = D G_u(y)(−q_m)` (`p427_covGrad_eq_fderiv`), so this field is
+`−r² ∫₀¹ (ā − I)∇G_u(y) du = W(−y)`, and the identity proved reads
+`∫ Φ^ā_r φ − ∫ Φ_r φ = +∫ p427CovField · ∇φ`, i.e. the check's `∫ Φ_r φ − ∫ Φ^ā_r φ = ∫ W · ∇φ`. -/
 def p427CovField (U : Mat d) (lam : Fin d → ℝ) (r : ℝ) (y : Vec d) : Vec d :=
   fun j => ∑ m, p427CovBeta lam r m * U m j * ∫ u in Ioc (0 : ℝ) 1, p427CovGrad U lam r u m y
 
@@ -428,7 +432,7 @@ theorem p427_integral_covGaussian_sub_eq {U : Mat d} (hU : U.transpose * U = 1)
 
 /-! ## The scaling: derivative bounds of `∂^{(m)}G_u` -/
 
-theorem p427_abs_entry_le_one {U : Mat d} (hU : U.transpose * U = 1) (i j : Fin d) :
+private theorem p427_abs_entry_le_one {U : Mat d} (hU : U.transpose * U = 1) (i j : Fin d) :
     |U i j| ≤ 1 := by
   have h := congrFun (congrFun hU j) j
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply_eq] at h
@@ -437,7 +441,7 @@ theorem p427_abs_entry_le_one {U : Mat d} (hU : U.transpose * U = 1) (i j : Fin 
   nlinarith [abs_nonneg (U i j), abs_mul_abs_self (U i j)]
 
 /-- `‖x ↦ Ax‖ ≤ ∑_{i,j} |A_{ij}|` for the sup norm of `Vec d`. -/
-theorem p427_norm_mulVecCLM_le (A : Mat d) : ‖p427MulVecCLM A‖ ≤ ∑ i, ∑ j, |A i j| := by
+private theorem p427_norm_mulVecCLM_le (A : Mat d) : ‖p427MulVecCLM A‖ ≤ ∑ i, ∑ j, |A i j| := by
   have h0 : 0 ≤ ∑ i, ∑ j, |A i j| :=
     Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _
   refine ContinuousLinearMap.opNorm_le_bound _ h0 fun v => ?_
@@ -483,7 +487,7 @@ theorem p427_covGaussian_eq (U : Mat d) {lam : Fin d → ℝ} {u : ℝ}
   funext k
   rw [p427CovMat_mulVec_apply, zero_sub, Matrix.mulVec_neg, Pi.neg_apply, mul_neg]
 
-theorem p427_rpow_sq_eq_inv_pow {r : ℝ} (hr : 0 < r) (n : ℕ) :
+private theorem p427_rpow_sq_eq_inv_pow {r : ℝ} (hr : 0 < r) (n : ℕ) :
     (r ^ 2) ^ (-((d : ℝ) + n) / 2) = r⁻¹ ^ (d + n) := by
   rw [show r ^ 2 = r ^ (2 : ℝ) by norm_cast, ← Real.rpow_mul hr.le,
     show (2 : ℝ) * (-((d : ℝ) + n) / 2) = -((d + n : ℕ) : ℝ) by push_cast; ring,
@@ -638,7 +642,7 @@ theorem p427_exists_norm_iteratedFDeriv_covGrad_le (n : ℕ) : ∃ C : ℝ, 0 �
 
 /-! ## The normalized `H^m` norm of a smooth function with scaled derivative bounds -/
 
-theorem p427_scalarRms_le {U : Set (Vec d)} (hU : volume U < ⊤) {f : Vec d → ℝ} {M : ℝ}
+private theorem p427_scalarRms_le {U : Set (Vec d)} (hU : volume U < ⊤) {f : Vec d → ℝ} {M : ℝ}
     (hM : 0 ≤ M) (hf : ∀ x, |f x| ≤ M) : scalarRms volume U f ≤ M := by
   unfold scalarRms
   rw [setAverage_eq, smul_eq_mul]
@@ -725,14 +729,10 @@ theorem p427_integerSobolevTestNorm_le [NeZero d] (m : ℕ) {L ρ K : ℝ} (hρ 
 
 /-! ## The dyadic pieces -/
 
-theorem p427_continuous_euclideanNorm : Continuous fun y : Vec d => euclideanNorm y := by
-  unfold euclideanNorm euclideanSq dot
-  fun_prop
-
-theorem p427_smul_one_mulVec (c : ℝ) (y : Vec d) : (c • (1 : Mat d)) *ᵥ y = c • y := by
+private theorem p427_smul_one_mulVec (c : ℝ) (y : Vec d) : (c • (1 : Mat d)) *ᵥ y = c • y := by
   rw [Matrix.smul_mulVec, Matrix.one_mulVec]
 
-theorem p427_norm_mulVecCLM_smul_one_le (c : ℝ) : ‖p427MulVecCLM (c • (1 : Mat d))‖ ≤ |c| :=
+private theorem p427_norm_mulVecCLM_smul_one_le (c : ℝ) : ‖p427MulVecCLM (c • (1 : Mat d))‖ ≤ |c| :=
   ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg c) fun v => by
     rw [p427MulVecCLM_apply, p427_smul_one_mulVec, norm_smul, Real.norm_eq_abs]
 
@@ -914,7 +914,7 @@ theorem p427_exists_covGrad_piece_bounds (d M : ℕ) [NeZero d] :
   set E : ℝ := Real.exp (-(k : ℝ) / (2 * Λ)) with hE
   have hsupp : ∀ y ∈ tsupport (ringPiece χ r k), 2 * ((k : ℝ) * r) ≤ euclideanNorm y := by
     have hcl : IsClosed {y : Vec d | 2 * ((k : ℝ) * r) ≤ euclideanNorm y} :=
-      isClosed_le continuous_const p427_continuous_euclideanNorm
+      isClosed_le continuous_const euclideanNorm_continuous
     refine fun y hy => (closure_minimal (fun x hx => ?_) hcl) hy
     by_contra hlt
     exact hx (hp0 x (not_le.mp hlt))
@@ -1080,13 +1080,13 @@ theorem p427FrameRoot_mul_transpose {U : Mat d} (hU : U.transpose * U = 1) {A : 
   funext k
   exact Real.mul_self_sqrt (hlam k)
 
-theorem p427_osBound_max_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}
+private theorem p427_osBound_max_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}
     {s θ : ℝ} (h : OsBound P X s θ) : OsBound P (fun x => max (X x) 0) s θ := by
   obtain ⟨hm, hs, hθ, hint⟩ := h
   have e : ∀ x, max (max (X x) 0) 0 = max (X x) 0 := fun x => max_eq_left (le_max_right _ _)
   exact ⟨hm.max measurable_const, hs, hθ, by simpa only [e] using hint⟩
 
-theorem p427_summable_succ_pow_mul_exp (n : ℕ) {c : ℝ} (hc : 0 < c) :
+private theorem p427_summable_succ_pow_mul_exp (n : ℕ) {c : ℝ} (hc : 0 < c) :
     Summable (fun k : ℕ => ((k : ℝ) + 1) ^ n * Real.exp (-(k : ℝ) / c)) := by
   have h := Real.summable_pow_mul_exp_neg_nat_mul n (inv_pos.mpr hc)
   have h1 := (summable_nat_add_iff 1).mpr h
