@@ -1726,8 +1726,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   the law, uniform over `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M` (`‖f‖_{H²}` as the sum of the `L²` norms
   of the family entries of length `≤ 2`); the printed `C(f, s, Λ)` depends on `f` through these
   quantities, and Lemma 9.14 for `d = 2` uses it at `f = P̄(1, ·)`, which depends on the law.
+  Stronger than printed (uniform `C` over a bounded class): the printed proof gives it; Lemma 9.14 for `d = 2` needs it.
 - Status: named input b23b (open; team A's chapter, proof "as in the proof of Proposition 4.27");
-  statement draft, erratum approved (lc-coord2 2026-12-11), f-binder re-check by lc-chk pending.
+  erratum approved (lc-coord2 2026-12-11); bounded-class form b23b-u approved (lc-coord2, check
+  lc-chk coord-check-b23b-u, lc-chk2 b23b-u-chk2: statement form folded into E-4.28-f); parse fix of
+  the class bound (b23b-u PARSE FIX) under re-check by lc-chk.
   Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
 
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)

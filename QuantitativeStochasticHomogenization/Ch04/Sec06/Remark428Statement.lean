@@ -15,7 +15,10 @@ chosen before `f` and before the law, uniform over the `f` with `∫ f = 1`, (A1
 `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f(z)| dz ≤ M`; the printed `C(f, s, Λ)` read through the quantities on
 which the printed proof makes it depend (`‖∇f‖_{L¹}` at AKM.txt 12130, `∫ |z||f|` through the `L¹`
 form of the exercise estimate at 12145). Lemma 9.14 for `d = 2` uses (4.169) with `f = P̄(1, ·)`,
-which depends on the law through `ā`.
+which depends on the law through `ā`. Stronger than printed (uniform `C` over a bounded class):
+the printed proof gives it; Lemma 9.14 for `d = 2` needs it.
+The class bound is `(∑ᵢ ∫ |g [i]|) + ∫ |z||f| ≤ …` with the sum bracketed (an unbracketed `∫` binder
+would take the `+ ∫ |z||f|` into its body).
 
 Armstrong–Kuusi–Mourrat, Section 4.6, AKM.txt 12097–12104, verbatim (text extraction):
 
@@ -100,7 +103,9 @@ namespace QSH
 `C(M, s, Λ)` such that for every `f ∈ H²(ℝ²)` with `∫ f = 1`, (A1), (A2) and
 `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f(z)| dz ≤ M`, with `f_r(x) = r^{−2} f(x/r)`, for every `e ∈ B₁`,
 `r ≥ 1` and `x`, `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ f_r)(x)| ≤ O_s(C)`. The printed `C(f, s, Λ)` in the
-bounded-class form (ruling D5-unif): `C` is chosen before `f` and before the law.
+bounded-class form (ruling D5-unif): `C` is chosen before `f` and before the law. Stronger than
+printed (uniform `C` over a bounded class): the printed proof gives it; Lemma 9.14 for `d = 2`
+needs it.
 
 Open input (b23b); statement draft for review, not approved. -/
 def remark_4_28_statement : Prop :=
