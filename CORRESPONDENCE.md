@@ -147,8 +147,8 @@ of each module names the source files and commits.
   as an argument, and `uniform_flucEstimate_half_dim` runs the induction for a family of laws with
   these implications; composing the per-law statements of Section 4.2 would not give this.
   Proposition 4.12 with its constant chosen before the law is `exists_flucEstimateAt_of_add_local`;
-  Lemma 4.13, the linear estimate and the energy bound below the scale are
-  `exists_uniform_commutator_of_fluctuations`, `exists_uniform_linear_of_heat` and
+  Lemma 4.13 for the corrected coordinates, the linear estimate and the energy bound below the scale are
+  `exists_uniform_commutatorEstimateAt_of_lemma_4_13`, `exists_uniform_linear_of_heat` and
   `gaussianEnergyBound_of_rate_at`; Proposition 4.3 is `flucEstimateAt_of_gaussianCorrectorRate`.
 - **The exponents.** Theorem 4.6 (iii)/(i) with constants chosen before the law follow the printed Steps 1-3 at the
   stochastic exponent `u` (`uniform_flucEstimate_step`, `uniform_flucEstimate_lt_half_dim`, `uniform_flucEstimate_half_dim`);
@@ -1551,8 +1551,14 @@ Proofs so far:
   FORM-4.13-S4 in DEVIATIONS.md). Below `r₀`, the deterministic bound (4.15) (`commutatorSup_le`). The (4.27)
   identity and the energy bound (3.87) sit in `Lemma413Inputs.lean`, below Lemma 4.14. The bound is `AEOsBound`
   (the measurability of a supremum over the uncountable `A₁` is only almost sure, as in Remark 5.17). RW-4.13
-  reworked for the lemma; the earlier corrected-coordinate estimate `exists_uniform_commutator_of_fluctuations`
-  keeps its marker (DEVIATIONS.md).
+  reworked for the lemma. The commutator estimate for the corrected coordinates `eⱼ + ∇φ_{eⱼ}` with the
+  constant chosen before the law (`exists_uniform_commutatorEstimateAt_of_lemma_4_13`,
+  `Ch04/Sec06/UniformCommutatorLinear.lean`, for `0 < s < 2`) is derived from `lemma_4_13` (filled gap: the
+  scaling bound `|∫Φ(a − ā)∇u| ≤ ‖∇u‖_{L²(Φ)} H_r(z)`, (3.86) at `σ = s d/2` above the scale `Y`, and below it
+  `Φ_{z,r} ≤ (Y/r)^d Φ_{z,Y}` with (4.15), so the commutator is at most `2Λ√K Y^{d/2} r^{-α}`); with it
+  `exists_uniform_commutator_linear` (now with `s < 2`) and its downstream theorems moved to that module. The
+  earlier `exists_uniform_commutator_of_fluctuations` keeps its marker only for the per-law (5.58) chain
+  (`lemma413`, `commutatorEstimate_of_flucJ1`, ..., `estimate558_of_law`; DEVIATIONS.md RW-4.13).
 - Lemma 4.14: `QSH.lemma_4_14`, (4.45) with `0 ≤ H_r(x) ≤ C` for every coefficient field and
   `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `r ≥ 1`, `u ∈ A₁` and `ψ ∈ H¹(ℝ^d)`
   with compact support and weak gradient `g`, with the integrability of the right side stated. The
