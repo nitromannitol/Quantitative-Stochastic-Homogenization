@@ -416,6 +416,192 @@ theorem abs_corrector_dot_le (a : Mat d) (r : ℝ) (Q : Vec d → ℝ) (k : Fin 
   rw [abs_mul]
   exact mul_le_mul_of_nonneg_left (hH j) (abs_nonneg _)
 
+/-! ## The term `ā∇Q`, and (9.87) at one time slice -/
+
+/-- `∇·(ā∇Q)`, the divergence of the smooth field `ā∇Q`. -/
+def divMulVecGrad (A : Mat d) (Q : Vec d → ℝ) (z : Vec d) : ℝ :=
+  ∑ k : Fin d, coordinateDerivative k (fun z' => A.mulVec (gradient Q z') k) z
+
+theorem contDiff_mulVec_gradient (A : Mat d) {Q : Vec d → ℝ} (hQ : ContDiff ℝ (⊤ : ℕ∞) Q)
+    (k : Fin d) : ContDiff ℝ (⊤ : ℕ∞) (fun z => A.mulVec (gradient Q z) k) := by
+  simp only [Matrix.mulVec, dotProduct, gradient]
+  exact ContDiff.sum fun j _ => contDiff_const.mul (contDiff_top_coordinateDerivative hQ j)
+
+/-- **`∫ ā∇Q · ∇u = −∫ ∇·(ā∇Q) u`** for a smooth `Q` and `u` with weak gradient `g`, under the
+integrability of the terms (`integral_mul_grad_eq_neg` coordinatewise). -/
+theorem integral_mulVec_gradient_dot (A : Mat d) {Q : Vec d → ℝ} (hQ : ContDiff ℝ (⊤ : ℕ∞) Q)
+    {u : Vec d → ℝ} {g : Vec d → Vec d} (hw : HasWeakGradient univ u g)
+    (h1 : ∀ k, Integrable fun z => A.mulVec (gradient Q z) k * g z k)
+    (h2 : ∀ k, Integrable fun z =>
+      u z * coordinateDerivative k (fun z' => A.mulVec (gradient Q z') k) z)
+    (h3 : ∀ k, Integrable fun z => A.mulVec (gradient Q z) k * u z) :
+    ∫ z, dot (A.mulVec (gradient Q z)) (g z) = -∫ z, divMulVecGrad A Q z * u z := by
+  have hk : ∀ k, ∫ z, A.mulVec (gradient Q z) k * g z k =
+      -∫ z, u z * coordinateDerivative k (fun z' => A.mulVec (gradient Q z') k) z := fun k =>
+    integral_mul_grad_eq_neg hw k (contDiff_mulVec_gradient A hQ k) (h1 k) (h2 k) (h3 k)
+  have e1 : (fun z => dot (A.mulVec (gradient Q z)) (g z)) =
+      fun z => ∑ k : Fin d, A.mulVec (gradient Q z) k * g z k := rfl
+  have e2 : (fun z => divMulVecGrad A Q z * u z) = fun z => ∑ k : Fin d,
+      u z * coordinateDerivative k (fun z' => A.mulVec (gradient Q z') k) z := by
+    funext z
+    simp only [divMulVecGrad, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun k _ => mul_comm _ _
+  rw [e1, e2, integral_finsetSum _ fun k _ => h1 k, integral_finsetSum _ fun k _ => h2 k,
+    ← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl fun k _ => hk k
+
+/-- **(9.87) at one time slice**, deterministic: for `K = Q + ∑_k (φ_k − c_k)∂_kQ` with time
+derivative `∂ₜK` (`τK`), a slice `u = P(t + s − t′, x, ·)` with weak gradient `g = ∇_zP`, and the
+heat equation `∇·ā∇Q = ∂ₜP̄ − ∇·ā∇²P̄ m` written as `divMulVecGrad A Q = τP − W`,
+`|∫ (∂ₜK u + a∇K · g)| ≤ ∫ (f + g)|∇²Q||∇_zP| + |∫ W u| + |∫ (∂ₜK − ∂ₜP̄) u|`,
+with `f = ∑_{i,j,k} |S_{k,ij} − c'_{k,ij}|` (9.88) and `g = ∑_{i,j,k} |a_ij(φ_k − c_k)|` (9.89); the
+first term on the right is a `lintegral`, so no integrability of `(f + g)|∇²Q||∇_zP|` is needed. -/
+theorem abs_integral_le_9_87 (a : Vec d → Mat d) (A : Mat d) {Q : Vec d → ℝ}
+    (hQ : ContDiff ℝ (⊤ : ℕ∞) Q) (φv : Fin d → Vec d → ℝ) (Dφ : Fin d → Vec d → Vec d)
+    (c : Fin d → ℝ) (S : Fin d → Vec d → Mat d) (cS : Fin d → Mat d)
+    (hrow : ∀ k i, HasWeakDivergence univ (fun x m => S k x i m)
+      (fun x => (a x).mulVec (unitVector k + Dφ k x) i - A.mulVec (unitVector k) i))
+    (hsym : ∀ k i j, ∃ C : ℝ, ∀ᵐ x ∂(volume : Measure (Vec d)), S k x i j + S k x j i = C)
+    {u : Vec d → ℝ} {g : Vec d → Vec d} (hw : HasWeakGradient univ u g)
+    (huL : ∀ R : ℝ, 0 < R → MemLp u 2 (volume.restrict (ball 0 R)))
+    (hgL : ∀ R : ℝ, 0 < R → ∀ i, MemLp (fun x => g x i) 2 (volume.restrict (ball 0 R)))
+    (hqL : ∀ k, ∀ R : ℝ, 0 < R → ∀ i, MemLp (fun x => fluxField (S k) (cS k)
+      (fun x => (a x).mulVec (unitVector k + Dφ k x) - A.mulVec (unitVector k))
+      (coordinateDerivative k Q) x i) 2 (volume.restrict (ball 0 R)))
+    (hq : ∀ k, Integrable fun x => dot (fluxField (S k) (cS k)
+      (fun x => (a x).mulVec (unitVector k + Dφ k x) - A.mulVec (unitVector k))
+      (coordinateDerivative k Q) x) (g x))
+    (huq : ∀ k i, Integrable fun x => u x * fluxField (S k) (cS k)
+      (fun x => (a x).mulVec (unitVector k + Dφ k x) - A.mulVec (unitVector k))
+      (coordinateDerivative k Q) x i)
+    (hS : ∀ k, Integrable fun x =>
+      dot ((skewCentered (S k) (cS k) x).mulVec (gradient (coordinateDerivative k Q) x)) (g x))
+    (hφ : ∀ k, Integrable fun x =>
+      (φv k x - c k) * dot ((a x).mulVec (gradient (coordinateDerivative k Q) x)) (g x))
+    (h1 : ∀ k, Integrable fun z => A.mulVec (gradient Q z) k * g z k)
+    (h2 : ∀ k, Integrable fun z =>
+      u z * coordinateDerivative k (fun z' => A.mulVec (gradient Q z') k) z)
+    (h3 : ∀ k, Integrable fun z => A.mulVec (gradient Q z) k * u z)
+    (τK τP W : Vec d → ℝ) (hheat : ∀ z, divMulVecGrad A Q z = τP z - W z)
+    (hτK : Integrable fun z => τK z * u z) (hτP : Integrable fun z => τP z * u z)
+    (hW : Integrable fun z => W z * u z) :
+    ENNReal.ofReal |∫ z, (τK z * u z + dot ((a z).mulVec (gradient Q z + ∑ k : Fin d,
+        (coordinateDerivative k Q z • Dφ k z +
+          (φv k z - c k) • gradient (coordinateDerivative k Q) z))) (g z))| ≤
+      (∫⁻ z, ENNReal.ofReal ((∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |S k z i j - cS k i j| +
+          ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |a z i j * (φv k z - c k)|) *
+          hessianNorm Q z * euclideanNorm (g z))) +
+        ENNReal.ofReal |∫ z, W z * u z| + ENNReal.ofReal |∫ z, (τK z - τP z) * u z| := by
+  have hA : Integrable fun x => dot (A.mulVec (gradient Q x)) (g x) :=
+    integrable_finsetSum _ fun k _ => h1 k
+  have hid := integral_flux_identity a A hQ φv Dφ c S cS hrow hsym hw huL hgL hqL hq huq hS hA hφ
+  have hAQ := integral_mulVec_gradient_dot A hQ hw h1 h2 h3
+  have hdiv : (fun z => divMulVecGrad A Q z * u z) = fun z => τP z * u z - W z * u z := by
+    funext z
+    rw [hheat z, sub_mul]
+  rw [hdiv, integral_sub hτP hW] at hAQ
+  -- the integrand of `a∇K · g` is integrable, as a combination of integrable terms
+  set X : Vec d → ℝ := fun z => dot ((a z).mulVec (gradient Q z + ∑ k : Fin d,
+      (coordinateDerivative k Q z • Dφ k z +
+        (φv k z - c k) • gradient (coordinateDerivative k Q) z))) (g z) with hXdef
+  have hXi : Integrable X := by
+    have hpt : ∀ z, X z = dot (A.mulVec (gradient Q z)) (g z) +
+        ∑ k : Fin d, (dot (fluxField (S k) (cS k)
+          (fun x => (a x).mulVec (unitVector k + Dφ k x) - A.mulVec (unitVector k))
+          (coordinateDerivative k Q) z) (g z) -
+          dot ((skewCentered (S k) (cS k) z).mulVec (gradient (coordinateDerivative k Q) z))
+            (g z)) +
+        ∑ k : Fin d,
+          (φv k z - c k) * dot ((a z).mulVec (gradient (coordinateDerivative k Q) z)) (g z) := by
+      intro z
+      have hdot_add : ∀ v w x : Vec d, dot (v + w) x = dot v x + dot w x := fun v w x => by
+        simp only [dot, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+      have hdot_sum : ∀ (f : Fin d → Vec d) (x : Vec d), dot (∑ k, f k) x = ∑ k, dot (f k) x :=
+        fun f x => by
+          simp only [dot, Finset.sum_apply, Finset.sum_mul]
+          exact Finset.sum_comm
+      have hdot_smul : ∀ (r : ℝ) (v x : Vec d), dot (r • v) x = r * dot v x := fun r v x => by
+        simp only [dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
+      simp only [hXdef]
+      rw [mulVec_twoScaleGrad (a z) A Q (fun k => φv k z) c (fun k => Dφ k z) z, hdot_add,
+        hdot_add, hdot_sum, hdot_sum]
+      simp only [hdot_smul, dot_fluxField]
+      congr 2
+      refine Finset.sum_congr rfl fun k _ => ?_
+      ring
+    have hsum1 : Integrable fun z => ∑ k : Fin d, (dot (fluxField (S k) (cS k)
+          (fun x => (a x).mulVec (unitVector k + Dφ k x) - A.mulVec (unitVector k))
+          (coordinateDerivative k Q) z) (g z) -
+          dot ((skewCentered (S k) (cS k) z).mulVec (gradient (coordinateDerivative k Q) z))
+            (g z)) := integrable_finsetSum _ fun k _ => (hq k).sub (hS k)
+    have hsum2 : Integrable fun z => ∑ k : Fin d,
+        (φv k z - c k) * dot ((a z).mulVec (gradient (coordinateDerivative k Q) z)) (g z) :=
+      integrable_finsetSum _ fun k _ => hφ k
+    exact ((hA.add hsum1).add hsum2).congr (Eventually.of_forall fun z => (hpt z).symm)
+  have hsplit : ∫ z, (τK z * u z + X z) =
+      (∫ z, (τK z - τP z) * u z) + (∫ z, W z * u z) -
+        ∑ k : Fin d, (∫ x, dot ((skewCentered (S k) (cS k) x).mulVec
+          (gradient (coordinateDerivative k Q) x)) (g x)) +
+        ∑ k : Fin d, ∫ x,
+          (φv k x - c k) * dot ((a x).mulVec (gradient (coordinateDerivative k Q) x)) (g x) := by
+    have e : (fun z => (τK z - τP z) * u z) = fun z => τK z * u z - τP z * u z := by
+      funext z; ring
+    rw [integral_add hτK hXi, e, integral_sub hτK hτP]
+    simp only [hXdef]
+    rw [hid, hAQ]
+    ring
+  -- bound the flux and corrector sums by the lintegral
+  set Sk : Fin d → Vec d → ℝ := fun k x => dot ((skewCentered (S k) (cS k) x).mulVec
+    (gradient (coordinateDerivative k Q) x)) (g x) with hSk
+  set Pk : Fin d → Vec d → ℝ := fun k x =>
+    (φv k x - c k) * dot ((a x).mulVec (gradient (coordinateDerivative k Q) x)) (g x) with hPk
+  have hbound : |(∑ k : Fin d, ∫ x, Pk k x) - ∑ k : Fin d, ∫ x, Sk k x| ≤
+      ∫ z, (∑ k : Fin d, |Sk k z| + ∑ k : Fin d, |Pk k z|) := by
+    rw [integral_add (integrable_finsetSum _ fun k _ => (hS k).abs)
+      (integrable_finsetSum _ fun k _ => (hφ k).abs),
+      integral_finsetSum _ fun k _ => (hS k).abs, integral_finsetSum _ fun k _ => (hφ k).abs]
+    refine (abs_sub _ _).trans ?_
+    rw [add_comm]
+    refine add_le_add ?_ ?_
+    · refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+      exact abs_integral_le_integral_abs
+    · refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+      exact abs_integral_le_integral_abs
+  have hmaj : ∀ z, ∑ k : Fin d, |Sk k z| + ∑ k : Fin d, |Pk k z| ≤
+      (∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |S k z i j - cS k i j| +
+          ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |a z i j * (φv k z - c k)|) *
+          hessianNorm Q z * euclideanNorm (g z) := by
+    intro z
+    rw [add_mul, add_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul]
+    exact add_le_add (Finset.sum_le_sum fun k _ => abs_dot_skewCentered_le (S k) (cS k) Q k z (g z))
+      (Finset.sum_le_sum fun k _ => abs_corrector_dot_le (a z) (φv k z - c k) Q k z (g z))
+  have hI : Integrable fun z => ∑ k : Fin d, |Sk k z| + ∑ k : Fin d, |Pk k z| :=
+    (integrable_finsetSum _ fun k _ => (hS k).abs).add
+      (integrable_finsetSum _ fun k _ => (hφ k).abs)
+  have hlin : ENNReal.ofReal (∫ z, (∑ k : Fin d, |Sk k z| + ∑ k : Fin d, |Pk k z|)) ≤
+      ∫⁻ z, ENNReal.ofReal ((∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |S k z i j - cS k i j| +
+          ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |a z i j * (φv k z - c k)|) *
+          hessianNorm Q z * euclideanNorm (g z)) := by
+    rw [ofReal_integral_eq_lintegral_ofReal hI (Eventually.of_forall fun z => by positivity)]
+    exact lintegral_mono fun z => ENNReal.ofReal_le_ofReal (hmaj z)
+  show ENNReal.ofReal |∫ z, (τK z * u z + X z)| ≤ _
+  rw [hsplit]
+  have hreal : |(∫ z, (τK z - τP z) * u z) + (∫ z, W z * u z) - ∑ k : Fin d, (∫ x, Sk k x) +
+        ∑ k : Fin d, ∫ x, Pk k x| ≤
+      (∫ z, (∑ k : Fin d, |Sk k z| + ∑ k : Fin d, |Pk k z|)) +
+        |∫ z, W z * u z| + |∫ z, (τK z - τP z) * u z| := by
+    have e : (∫ z, (τK z - τP z) * u z) + (∫ z, W z * u z) - ∑ k : Fin d, (∫ x, Sk k x) +
+        ∑ k : Fin d, ∫ x, Pk k x = ((∑ k : Fin d, ∫ x, Pk k x) - ∑ k : Fin d, ∫ x, Sk k x) +
+          (∫ z, W z * u z) + (∫ z, (τK z - τP z) * u z) := by ring
+    rw [e]
+    refine (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add hbound le_rfl)) le_rfl)
+  refine (ENNReal.ofReal_le_ofReal hreal).trans ?_
+  have h0 : 0 ≤ ∫ z, (∑ k : Fin d, |Sk k z| + ∑ k : Fin d, |Pk k z|) :=
+    integral_nonneg fun z => by positivity
+  rw [ENNReal.ofReal_add (by positivity) (abs_nonneg _),
+    ENNReal.ofReal_add h0 (abs_nonneg _)]
+  gcongr
+
 end Lemma919
 
 end QSH

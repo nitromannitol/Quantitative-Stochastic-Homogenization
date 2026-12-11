@@ -6112,7 +6112,9 @@ side is $O(L^{-2})$.
   free (`hasWeakDivergence_fluxField`, with `hasWeakDivergence_zero_of_skew_rows` of Lemma 6.7's proof), so tested
   against `P(t + s − t′, x, ·)` the flux term is `−∫ (S_k − c)∇∂_kQ · ∇_zP` for any constant `c`, the book's remark that
   `(S_k)_{E_{t′}}` may replace `(S_k ∗ Φ)(0)` (`integral_flux_identity`); the pointwise bounds by `f` (9.88), `g` (9.89)
-  and `|∇²Q|` (`abs_dot_skewCentered_le`, `abs_corrector_dot_le`).
+  and `|∇²Q|` (`abs_dot_skewCentered_le`, `abs_corrector_dot_le`); `∫ ā∇Q · ∇_zP = −∫ ∇·(ā∇Q) P`
+  (`integral_mulVec_gradient_dot`); (9.87) at one slice (`abs_integral_le_9_87`), with the first term on the right
+  as a `lintegral` and the heat equation of `P̄` as a hypothesis `∇·ā∇Q = ∂ₜP̄ − ∇·ā∇²P̄ m`.
 - Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
 
 ## Section 3.3: Lemma 3.9 (`Ch03/Sec03/Lemma39.lean`, `Ch03/Sec03/Lemma39Proof.lean`)
