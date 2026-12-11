@@ -45,9 +45,13 @@ that (9.69).", with `P` the heat kernel `P̄` of `ā`, the bar lost in the text 
   `Integrable` stated), which is exactly what "sending T → ∞ and using (9.3)" uses.
 * Almost surely in `a`, for every `x` and `s, s' > 0`: `φ_e` enters only integrated against the
   smooth `P̄`, and `u_e(t, y)` is the pointwise formula (9.2), so no value of an a.e.-class is
-  evaluated at a point. -/
+  evaluated at a point.
+* Standing assumptions `2 ≤ d` (AKM.txt 523) and `1 ≤ Λ`, as in b25 (lc-chk NOTE, coord-check-b23).
+
+Open input (b23): a hypothesis of Lemma 9.14 for d = 2 ((9.65), AKM.txt 23239-23256); proof card c80
+(a filled gap: the identity is only stated "formally" in the print). -/
 def correctorRepresentation_9_3_statement (d : ℕ) (Λ : ℝ) : Prop :=
-  ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+  2 ≤ d → 1 ≤ Λ → ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
     (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
     IsGreenFunctionData P G DxG DyG → ∀ (e : Vec d) (φ : Corrector P e),
       ∀ᵐ a ∂P, ∀ x : Vec d, ∀ s s' : ℝ, 0 < s → 0 < s' →
