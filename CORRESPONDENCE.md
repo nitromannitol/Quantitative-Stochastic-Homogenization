@@ -6126,6 +6126,16 @@ side is $O(L^{-2})$.
   `weightedL2_grad_of_corrector`, `Corrector.ae_weightedL2`). `abs_integral_le_9_87_slice`: (9.87) at one coefficient
   field and one time slice for `K` (9.59), `∇K = twoScaleFirstMomentGrad`, `c_k = (φ_{e_k} ∗ Φ(t′, ·))(y)`; the
   flux-corrector equations (6.5)-(6.6), the heat equation of `Q` and the time terms against `P` are still hypotheses there.
+- `Ch09/Sec02/Lemma919Heat.lean`, `Lemma919Time.lean`, `Lemma919SliceAE.lean`, FILL (c95j, the computations omitted
+  before (9.87), AKM.txt 23743-23771): the heat equation of `Q`, `∇·ā∇Q(t′, ·, y)(z) = ∂ₜP̄(t′, z − y) −
+  ∇·ā∇²P̄(t′, z − y)m(t′, y)` (`divMulVecGrad_firstMoment`, from (8.46) and the linearity of `∇·ā∇`; the book's
+  `∇·ā∇²P̄ m` is `heatW`, `∂ₜP̄(t′, z − y)` is `heatT`, both bounded at a fixed time); `∂ₜK` (9.59) against `P(r, x, ·)`
+  integrable (`integrable_deriv_twoScaleFirstMoment_mul`: `|A′| ≤ M`, `|B′_k| ≤ Mω`, `φ_{e_k}` against `ω`);
+  `abs_integral_le_9_87_time`: (9.87) at one slice with the statement's `∂ₜK` and no integrability hypothesis left;
+  `FluxHyps` ((6.5), (6.6), `S_{e_k}` against `ω`) almost surely for every `Λ ≥ 1` (`exists_ae_fluxHyps`: the flux
+  correctors of Section 6.1 for `Λ > 1`, `S = 0` for `Λ = 1`); `ae_abs_integral_le_9_87`: (9.87) almost surely, for
+  every `y` with `m(·, y)` differentiable (Lemma 9.14), every `x`, `T`, almost every `t′ ∈ (0, T)` and every choice of
+  the constants of (9.88), with `r = T − t′`.
 - Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
