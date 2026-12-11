@@ -3944,6 +3944,18 @@ Statements approved by the coordinator after an independent review. Book lines a
   `ae_flux_sub_eq_lemma86` (E6), terms 1-2 (`negativeSobolevOneNorm_lemma86Flux_le`), term 3 by Hölder with `|{η ≠ 1}| ≤ Cr` (E5)
   and (8.17) (`timeMeanL2_lemma84Term4_le`); `‖∇u‖_{L̲²}` by the energy estimate (E3). All multiplier bounds are taken at the
   largest power `r^{-2-(2+d)/2}` (`r < 1`).
+- **The expansion as an `H¹_par` function** (`Ch08/Sec02/Expansion.lean`). Lemmas 8.4-8.6 take `w ∈ H¹_par(I × U)` equal almost
+  everywhere to (8.14); the print uses `w^ε` as such a function without comment (19091-19095). Filled gap: `expansion_exists`
+  (`expansion_exists_statement`), with `w = u + ∑_k ψ_k Φ_k`, the multipliers `ψ_k = η∂_{x_k}u` of (8.16)
+  (`exists_lemma84_multipliers_slices`) and `Φ_k = εφ̃^ε_{e_k}`: the gradient by the product rule with a `C¹` factor
+  (`HasWeakGradient.mul_contDiff_one`), the weak continuity in time by dominated convergence.
+- **Theorem 8.3, proof of (8.21)** (`Ch08/Sec02/Theorem83.lean`, 19460-19466). `theorem_8_3_of_meyers : meyers_8_17_statement →
+  theorem_8_3_statement`, proved given (8.17), through `theorem_8_3_of_inputs` with `expansion_exists`. As printed: "we deduce from
+  Lemmas 8.5 and 8.6", by the triangle inequality through `w^ε` with the cutoff of (8.15) (`exists_cauchyDirichletCutoff`, `K = K₀`),
+  `δ₀` the smaller of the two exponents, `‖∇g‖_{L̲²(I; H̲⁻¹(U))} ≤ d|U|^{1/d}‖∇g‖_{L̲²}` and `|(a^ε∇g)_i| ≤ dΛ|∇g|` for the parts
+  `∇(u^ε - w^ε)` (`timeVectorNegativeSobolevNorm_sub_le`), and `r^{-2-(2+d)/2} ≤ r^{-3-(2+d)/2}` (`r < 1`). The time norm is a
+  lower integral (the `H̲⁻¹(U)` norms of slices are not known to be measurable); its triangle inequality with one measurable
+  summand is `timeMeanL2_add_le_of_aemeasurable`. The passage from (8.21) to (8.13) (19467-19476) is `theorem_8_3_random_of`.
 - **E9, minor.** Lemma 8.5's chain drops a sign; the first and third bounds of Lemma 8.4 are not sharp; the energy argument uses
   `∫_I⟨∂ₜz, z⟩ = ½‖z(t₁)‖² ≥ 0` for `z ∈ H¹_par,⊔`, not said.
 - **E10.** The `1 + X` correction of (6.24) does not recur: the term `(1 - η)(a^ε - ā)∇u` is bounded separately by `r^{δ/(4+2δ)}`.
