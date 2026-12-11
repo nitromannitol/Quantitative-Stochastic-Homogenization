@@ -6465,6 +6465,20 @@ side is $O(L^{-2})$.
   `C r^{−δ} ⩽ ½θ^{1−δ/2}`, and `decay_of_step` over `θ^j R`). (i)₀ (`A_0(H_e)` = constants) is OPEN: the
   growth `o(r)` of `A_0(H_e)` needs decay with exponent exactly `1` (the print's Theorem 3.3); (iii')₀ gives
   `1 − δ/2` (report qa-358f).
+- **Tools of (3.46) on half balls** (`Ch03/Sec05/Implication346HalfSpace.lean`, plan row H10a, gap G9), namespace
+  `QSH.HalfSpace346`: `HalfBallSolution a e R q gq u G` (`u ∈ H¹(E_R)` with gradient `G`, `−∇·(aG) = 0` in `E_R`,
+  `u = q` on `B_R ∩ ∂H_e` as `VanishesOnFrontierWithin` of `u − q`, `G − gq`) and `IsSolutionHalfBall a e R q u`
+  (`gq = ∇q`); `mem_halfSpaceGrowthSpace_iff`; the algebra of `A_k(H_e)` as Implication348.lean for `A_k`:
+  `HalfBallSolution.mono/add/const_mul/sub/sub_same`, `IsSolutionHalfBall.mono/add/const_mul/sub` (differentiable
+  traces), `zero_mem_`, `add_mem_`, `const_mul_mem_`, `sub_mem_`, `sum_mem_halfSpaceGrowthSpace` (the trace
+  polynomials add: `P + Q`, `C c * P`); `memLp_eval_halfBall`. `hasWeakGradient_of_tendsto`,
+  `hasWeakDivergence_of_tendsto` (the limit step of `solution_limit`, on a set of finite measure).
+  `solution_limit_halfSpace` (and the `IsSolutionHalfBall` form `solution_limit_isSolutionHalfBall`): the analogue
+  of `solution_limit` (Step 2 of (3.46), AKM 6094-6110) on `E_{2^n r₀}`, solutions with the same trace `q`. Filled
+  gap (G9: the print is silent on the boundary condition of the limit): the increments have zero trace, so
+  `halfBall_caccioppoli` (σ = ½) replaces the interior Caccioppoli for the gradients; the limit keeps `H¹(E_R)`, the
+  equation and the trace `q` (the zero extensions of `v_n − q`, `g_n − gq` converge in `L²(B_R)`). Hypothesis
+  `q, gq ∈ L²(E_R)` for every `R` (polynomial traces: `memLp_eval_halfBall`).
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
