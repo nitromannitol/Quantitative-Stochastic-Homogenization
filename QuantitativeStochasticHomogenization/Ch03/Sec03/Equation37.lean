@@ -64,9 +64,10 @@ theorem isL2HarmonicOn_congr_ae {A : Mat d} {U : Set (Vec d)} (hU : IsOpen U) {u
   have h' : u =ᵐ[volume.restrict U] v := h.mono fun _ hx => hx.symm
   exact ⟨hL2.ae_eq h', g, hg, hasWeakGradient_congr_ae hU hgrad h' Filter.EventuallyEq.rfl, hdiv⟩
 
-/-- **The centre estimate for harmonic functions** ((3.7) for `ā = Id` at the centre): for `u`
-weakly harmonic in `B_ρ` and a representative `v` smooth in `B_ρ`,
-`|∇^m v(0)| ⩽ K ρ^{-m} ‖u‖_{L̲²(B_ρ)}` with `K(m, d)`. -/
+/-- **The centre estimate for harmonic functions** ((3.7) for `ā = Id` at the point `0`, the centre
+of the ball; `zero` in the name is this point, not the order `m`): for `u` weakly harmonic in
+`B_ρ` and a representative `v` smooth in `B_ρ`, `|∇^m v(0)| ⩽ K ρ^{-m} ‖u‖_{L̲²(B_ρ)}` with
+`K(m, d)`. -/
 theorem frob_iteratedFDeriv_zero_le (hd : 0 < d) (m : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ ρ : ℝ, 0 < ρ → ∀ u v : Vec d → ℝ,
       IsL2HarmonicOn 1 (ball (0 : Vec d) ρ) u → ContDiffOn ℝ (⊤ : ℕ∞) v (ball 0 ρ) →
