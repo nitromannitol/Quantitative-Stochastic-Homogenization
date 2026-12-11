@@ -19,7 +19,8 @@ The supremum over `t` is an essential supremum, written as an estimate for almos
   `r_ε² = 4R² - ε`, which is an energy function, a solution, and has a weak time derivative that is
   an energy function (`exists_mollify_pair`);
 * the estimate for solutions whose time derivative is an energy function solving the same equation,
-  with the time derivative of `κ_ε ⋆ₜ ∇u` given by `κ_ε' ⋆ₜ ∇u` (`timeMollify_hasDerivAt_ae`), by the
+  with the time derivative of `κ_ε ⋆ₜ ∇u` given by `κ_ε' ⋆ₜ ∇u` (`timeMollify_hasDerivAt_ae`), by
+  the
   printed proof of Lemma 8.2 (`lemma_8_2_of_weakTimeDerivative`), on the ball of radius
   `3 r_ε / 4 ≥ R`;
 * the contraction of the time mollification in `L²` (Jensen), which bounds the gradient energy of
@@ -567,7 +568,13 @@ time-independent coefficient field `a`, every `R > 0` and every `u ∈ H¹_par(Q
 `∂ₜu - ∇·(a∇u) = 0` in `Q_{2R}`, (8.10) holds:
 `‖∇u(t, ·)‖_{L̲²(B_R)} ≤ C ‖∇u‖_{L̲²(Q_{2R})}` for almost every `t ∈ (-R², 0]`. The supremum
 over `t` of the book is the essential supremum, since `∇u` is an almost everywhere defined
-function of `(t, x)`. -/
+function of `(t, x)`.
+
+FORM (checked lc-chk3, ra44-F1): the book justifies `∂ₜu ∈ H¹_par` by difference quotients in time,
+details left to the reader (AKM 18961-18969); here steps 2-7 are run for the time mollification
+`u_ε = κ_ε ⋆ₜ u` (a smooth-kernel version of the difference quotient) on `Q_{r_ε}`, and the bound
+passes to `u` as `ε → 0`; the printed hint also needs `∂ₜu ∈ L²_loc`, which these steps provide at
+the regularized level. -/
 theorem lemma_8_2 (d : ℕ) (Λ : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (R : ℝ), 0 < R →
       ∀ u : PDE.ParH1Function (ball (0 : Vec d) (2 * R)) (Ioc (-(2 * R) ^ 2) 0),

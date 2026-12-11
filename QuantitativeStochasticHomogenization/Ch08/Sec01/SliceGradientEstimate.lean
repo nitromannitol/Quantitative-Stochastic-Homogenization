@@ -9,7 +9,8 @@ import EllipticRegularity.Parabolic.Rescale.Affine
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.1, Lemma 8.2. For a solution `u ∈ H¹_par(Q_r)` of `∂ₜu - ∇·(a∇u) = 0` in `Q_r`, with a
-time-independent coefficient field `a`, whose weak time derivative `v` is itself in `H¹_par(Q_r)` and
+time-independent coefficient field `a`, whose weak time derivative `v` is itself in `H¹_par(Q_r)`
+and
 solves the same equation, `‖∇u(t, ·)‖_{L̲²(B_{3r/4})} ≤ C ‖∇u‖_{L̲²(Q_r)}` for almost every
 `t ∈ (-(3r/4)², 0]`, with `C(d, Λ)` independent of `v` (`lemma_8_2_of_weakTimeDerivative`).
 
@@ -23,8 +24,10 @@ parabolic rescaling `ũ(y, s) = u(r y, r² s)`, `ṽ(y, s) = r² v(r y, r² s)`:
 * the test of the equation of `u` with `η ∂ₜu`, `η = ζ²` for a cutoff `ζ` of `B_s` in `B_{2s}`, and
   Cauchy-Schwarz (`dt_test_bound`); then (8.11) for `∂ₜu` on `Q_{4s}` and Young's inequality
   (`dt_local_bound`);
-* the covering of `Q_{4σ'r}` by translated cylinders `Q_s(t_j, z_j)`, `s = (σ - σ') r / 2`, with overlap
-  `N(d)` (`exists_cylinder_cover`), `ε = 1/(2N(d))` and Lemma C.6 (`covering_step`, `iteration_bound_lemma_C_6`);
+* the covering of `Q_{4σ'r}` by translated cylinders `Q_s(t_j, z_j)`, `s = (σ - σ') r / 2`, with
+  overlap
+  `N(d)` (`exists_cylinder_cover`), `ε = 1/(2N(d))` and Lemma C.6 (`covering_step`,
+  `iteration_bound_lemma_C_6`);
   combined with (8.11) and (8.12) (`slice_local_bound`);
 * the covering of `B_{3/4} × (-9/16, 0]` for (8.10) (`slice_estimate_unit`).
 
@@ -54,7 +57,8 @@ theorem isParabolicWeakSolution_of_isParabolicSolution {Λ : ℝ} (a : Coefficie
   obtain ⟨hint, hzero⟩ := hu φ
   have hfun : PDE.parWeakIntegrand (fun z : Vec d × ℝ => a z.1) u φ.toFun =
       fun z => -(u.toFun z * PDE.parTimeDeriv φ.toFun z) +
-        dot ((a z.1).mulVec (u.grad z) + (fun _ => (0 : Vec d)) z) (PDE.parSpaceGrad φ.toFun z) := by
+        dot ((a z.1).mulVec (u.grad z) + (fun _ => (0 : Vec d)) z)
+          (PDE.parSpaceGrad φ.toFun z) := by
     funext z
     simp only [PDE.parWeakIntegrand, add_zero]
     rfl
@@ -290,7 +294,8 @@ def coefficientFieldAffine {Λ Λ' : ℝ} (hΛ : Λ ≤ Λ') (a : CoefficientFie
       (hf _ (hK.image (continuous_spaceMap c r)))
   symmetric y := a.symmetric _
   elliptic y ξ := ⟨(a.elliptic _ ξ).1, (a.elliptic _ ξ).2.trans
-    (mul_le_mul_of_nonneg_right hΛ (by unfold euclideanSq dot; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _))⟩
+    (mul_le_mul_of_nonneg_right hΛ (by
+      unfold euclideanSq dot; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _))⟩
 
 /-- A weak solution of the elliptic regularity library for the coefficient `A z = b z.1` is a weak
 solution in the sense of `IsParabolicSolution` with zero right-hand side. -/
@@ -302,7 +307,8 @@ theorem isParabolicSolution_of_isParabolicWeakSolution {Λ : ℝ} (b : Coefficie
   obtain ⟨hint, hzero⟩ := hu φ
   have hfun : PDE.parWeakIntegrand A u φ.toFun =
       fun z => -(u.toFun z * PDE.parTimeDeriv φ.toFun z) +
-        dot ((b z.1).mulVec (u.grad z) + (fun _ => (0 : Vec d)) z) (PDE.parSpaceGrad φ.toFun z) := by
+        dot ((b z.1).mulVec (u.grad z) + (fun _ => (0 : Vec d)) z)
+          (PDE.parSpaceGrad φ.toFun z) := by
     funext z
     simp only [PDE.parWeakIntegrand, add_zero, hA]
     rfl
@@ -385,7 +391,8 @@ theorem caccioppoli_sliceCyl {Λ : ℝ} (hd : 0 < d) :
   have hP1 := volume_real_sliceCyl (0 : Vec d) 0 (ρ := 1) one_pos
   rw [← hωdef] at hPh hP1
   have hG : ∫ z in sliceCyl 0 0 (1 / 2), euclideanSq (vt.grad z) =
-      (2 * ρ) ^ 2 * (((2 * ρ) ^ (d + 2))⁻¹ * ∫ z in sliceCyl x₀ t₀ ρ, PDE.vecNormSq (v.grad z)) := by
+      (2 * ρ) ^ 2 * (((2 * ρ) ^ (d + 2))⁻¹ *
+        ∫ z in sliceCyl x₀ t₀ ρ, PDE.vecNormSq (v.grad z)) := by
     have := integral_sliceCyl_comp_cylMap x₀ h2ρ t₀ (1 / 2) (fun w => PDE.vecNormSq (v.grad w))
     rw [show 2 * ρ * (1 / 2) = ρ by ring] at this
     rw [← this, ← integral_const_mul]
@@ -417,7 +424,8 @@ theorem caccioppoli_sliceCyl {Λ : ℝ} (hd : 0 < d) :
     integral_nonneg fun z => PDE.vecNormSq_nonneg _
   have hk : 0 < ((2 * ρ) ^ (d + 2))⁻¹ := by positivity
   have hA : 0 ≤ ((1 / 2) ^ d * ω * (1 / 2) ^ 2)⁻¹ *
-      ((2 * ρ) ^ 2 * (((2 * ρ) ^ (d + 2))⁻¹ * ∫ z in sliceCyl x₀ t₀ ρ, PDE.vecNormSq (v.grad z))) := by
+      ((2 * ρ) ^ 2 * (((2 * ρ) ^ (d + 2))⁻¹ *
+        ∫ z in sliceCyl x₀ t₀ ρ, PDE.vecNormSq (v.grad z))) := by
     positivity
   have hB' : 0 ≤ (1 ^ d * ω * 1 ^ 2)⁻¹ *
       (((2 * ρ) ^ (d + 2))⁻¹ * ∫ z in sliceCyl x₀ t₀ (2 * ρ), v.toFun z ^ 2) := by
@@ -425,7 +433,8 @@ theorem caccioppoli_sliceCyl {Λ : ℝ} (hd : 0 < d) :
   have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hreal 2
   rw [Real.sq_sqrt hA, mul_pow (C * (1 / 2)⁻¹), Real.sq_sqrt hB'] at hsq
   rw [one_pow] at hsq
-  exact cacc_algebra (s := (1 / 2) ^ d) hk hω (by positivity) (pow_le_one₀ (by norm_num) (by norm_num)) hρ hY hC
+  exact cacc_algebra (s := (1 / 2) ^ d) hk hω (by positivity)
+    (pow_le_one₀ (by norm_num) (by norm_num)) hρ hY hC
     (by simpa only [one_pow] using hsq)
 
 
@@ -1194,7 +1203,8 @@ theorem exists_cylinder_cover (hd : 0 < d) (x₀ : Vec d) (t₀ : ℝ) {r σ' σ
     have hcoord : ∀ i, |x i - x₀ i| < 4 * r := fun i => by
       have h1' := sq_apply_le_vecNormSq' (x - x₀) i
       have h2' : (4 * σ' * r) ^ 2 ≤ (4 * r) ^ 2 := by
-        have : 4 * σ' * r ≤ 4 * r := by nlinarith [mul_le_mul_of_nonneg_right (show σ' ≤ 1 by linarith) hr.le]
+        have : 4 * σ' * r ≤ 4 * r := by
+          nlinarith [mul_le_mul_of_nonneg_right (show σ' ≤ 1 by linarith) hr.le]
         exact pow_le_pow_left₀ (by nlinarith) this 2
       have h3' : (x i - x₀ i) ^ 2 < (4 * r) ^ 2 := by
         simp only [Pi.sub_apply] at h1'
@@ -1250,7 +1260,8 @@ theorem exists_cylinder_cover (hd : 0 < d) (x₀ : Vec d) (t₀ : ℝ) {r σ' σ
             refine div_le_div_of_nonneg_right ?_ hs2.le
             have := ht.1
             have : (4 * σ' * r) ^ 2 ≤ 16 * r ^ 2 := by
-              have : 4 * σ' * r ≤ 4 * r := by nlinarith [mul_le_mul_of_nonneg_right (show σ' ≤ 1 by linarith) hr.le]
+              have : 4 * σ' * r ≤ 4 * r := by
+                nlinarith [mul_le_mul_of_nonneg_right (show σ' ≤ 1 by linarith) hr.le]
               have h0 : 0 ≤ 4 * σ' * r := by nlinarith
               calc (4 * σ' * r) ^ 2 ≤ (4 * r) ^ 2 := pow_le_pow_left₀ h0 this 2
                 _ = 16 * r ^ 2 := by ring
@@ -1306,7 +1317,8 @@ theorem exists_cylinder_cover (hd : 0 < d) (x₀ : Vec d) (t₀ : ℝ) {r σ' σ
       by_cases hx : x ∈ PDE.euclideanBall (y p) (4 * s) <;>
         by_cases ht : t ∈ Ioc (τ p - (4 * s) ^ 2) (τ p) <;>
         simp [sliceCyl, indicator, hx, ht]
-    have hspace : ∀ k : Fin d → ℤ, (if x ∈ PDE.euclideanBall (y (k, 0)) (4 * s) then (1 : ℝ) else 0) ≤
+    have hspace : ∀ k : Fin d → ℤ,
+        (if x ∈ PDE.euclideanBall (y (k, 0)) (4 * s) then (1 : ℝ) else 0) ≤
         ∏ i, (if x i - x₀ i - 4 * s ≤ (k i : ℝ) * h ∧ (k i : ℝ) * h ≤ x i - x₀ i + 4 * s
           then (1 : ℝ) else 0) := by
       intro k
@@ -1440,7 +1452,8 @@ theorem sliceCyl_mono (y : Vec d) (τ : ℝ) {ρ₁ ρ₂ : ℝ} (h0 : 0 ≤ ρ�
 /-- **The covering step.** If on every cylinder `Q_{4s}(t, z) ⊆ Q_{4r}`,
 `∫_{Q_s} f ≤ ε ∫_{Q_{4s}} f + C s⁻² ∫_{Q_{2s}} g` (the previous estimate, with `f = |∂ₜu|²`,
 `g = |∇u|²`), then for `1/2 ≤ σ' < σ ≤ 1`, by the covering of `Q_{4σ'r}` by the cylinders
-`Q_s(t_j, z_j)`, `s = (σ - σ') r / 2`, whose cylinders `Q_{4s}(t_j, z_j)` lie in `Q_{4σr}` and overlap
+`Q_s(t_j, z_j)`, `s = (σ - σ') r / 2`, whose cylinders `Q_{4s}(t_j, z_j)` lie in `Q_{4σr}` and
+overlap
 at most `N(d)` times:
 `∫_{Q_{4σ'r}} f ≤ ε N ∫_{Q_{4σr}} f + 4 C N (σ - σ')⁻² r⁻² ∫_{Q_{4r}} g`. -/
 theorem covering_step (hd : 0 < d) {f g : Vec d × ℝ → ℝ} (hf0 : ∀ z, 0 ≤ f z)
@@ -1682,7 +1695,8 @@ theorem dt_local_bound {Λ : ℝ} (hd : 0 < d) :
 
 /-- **Steps 5 and 6 of the proof of Lemma 8.2.** By the covering of `Q_{4σ'r}` by translated
 cylinders with overlap `N(d)`, `ε = 1/(2N(d))` and Lemma C.6:
-`∫_{Q_{2r}} |∂ₜu|² ≤ C r⁻² ∫_{Q_{4r}} |∇u|²`; then (8.11) for `∂ₜu` and (8.12) give, for almost every
+`∫_{Q_{2r}} |∂ₜu|² ≤ C r⁻² ∫_{Q_{4r}} |∇u|²`; then (8.11) for `∂ₜu` and (8.12) give, for almost
+every
 time `t` of `Q_r(τ, y)`, `∫_{B_r(y)} |∇u(t)|² ≤ C r⁻² ∫_{Q_{4r}(τ, y)} |∇u|²`. -/
 theorem slice_local_bound {Λ : ℝ} (hd : 0 < d) :
     ∃ K₁ : ℝ, 0 < K₁ ∧ ∀ (a : CoefficientField d Λ)
@@ -1785,7 +1799,8 @@ theorem ae_integrableOn_slice
     ∀ᵐ t ∂(volume.restrict (Ioc (-1 : ℝ) 0)),
       IntegrableOn (fun x => PDE.vecNormSq (u.grad (x, t))) (PDE.euclideanBall (0 : Vec d) 1) := by
   have h : Integrable (fun z => PDE.vecNormSq (u.grad z))
-      ((volume.restrict (PDE.euclideanBall (0 : Vec d) 1)).prod (volume.restrict (Ioc (-1 : ℝ) 0))) := by
+      ((volume.restrict (PDE.euclideanBall (0 : Vec d) 1)).prod
+        (volume.restrict (Ioc (-1 : ℝ) 0))) := by
     rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
     have := integrableOn_vecNormSq_of_unit u (subset_refl _)
     rwa [sliceCyl_zero_one] at this
@@ -1853,7 +1868,8 @@ theorem slice_estimate_unit {Λ : ℝ} :
       (sliceCyl_subset_unit (by norm_num) (hsub p hp)).1
   have hcover := setIntegral_le_sum_of_cover (μ := volume) F'
     (fun p => PDE.euclideanBall (yc p) s₀) (fun x => PDE.vecNormSq_nonneg (u.grad (x, t))) hti
-    (PDE.isOpen_euclideanBall _ _).measurableSet (PDE.euclideanBall_mono (r := 3 / 4) (R := 1) (by norm_num) (by norm_num))
+    (PDE.isOpen_euclideanBall _ _).measurableSet
+      (PDE.euclideanBall_mono (r := 3 / 4) (R := 1) (by norm_num) (by norm_num))
     (fun p _ => (PDE.isOpen_euclideanBall _ _).measurableSet)
     (fun p hp => hballs p (Finset.mem_filter.1 hp).1)
     (by
