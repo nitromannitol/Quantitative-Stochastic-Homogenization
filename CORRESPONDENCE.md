@@ -72,6 +72,12 @@ of each module names the source files and commits.
   constant. The passage from finite subsets of a class to the class (`L²` Cauchy, a.s. subsequence, Fatou) is a fill of
   the printed proof, which applies Lemma A.11 to possibly infinite classes (statement batch qa-222a, approved by lc-coord
   9 Dec; route audit qa-234b PASS).
+  For the pointwise sum `ω ↦ ∑' k, X k ω` (as in (9.47), where each summand is an integral over one cube of a
+  partition and the series converges absolutely): `centeredOsBound_tsum_lattice` (`AppA/OsNotationCountableTsum.lean`),
+  under the extra hypothesis that the series converges almost surely, with the same constant `(2 · 4^d)^{1/2}`. The partial
+  sums converge to it almost surely, in `L²(P)` and in `L¹(P)`. The `L²` sum is identified with the pointwise sum by
+  `ae_eq_tsum_of_tendsto_eLpNorm` (a subsequence converges a.s.). The general form for any countable family whose finite
+  partial sums are `𝒪_s(C (Σθ²)^{1/2})` is `centeredOsBound_tsum_of_finset` (fill for Lemma 9.10 Step 2, card c73).
 - **Lemma A.5.** (A.4) is `exists_log_integral_exp_le_of_osBound`, with the integrability of
   `exp(λ X)` stated, and is proved from the large-parameter bound of the moment generating
   function of the library CoarseGraining applied to `X₊`, not by the computation of the book.
@@ -1743,6 +1749,30 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
+## Section 4.6: Remark 4.28, (4.169), named input b23b (`Ch04/Sec06/Remark428Statement.lean`)
+
+- `QSH.remark_4_28_statement`: (4.169), AKM.txt 12097-12104, in `d = 2`: for `f ∈ H²(ℝ²)` with
+  `∫ f = 1` and `s ∈ (0, 2)` there is `C(f, s, Λ)` with `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ f_r)(x)| ≤ O_s(C)`
+  for `e ∈ B₁`, `r ≥ 1` and every `x`, `f_r = r^{−2}f(·/r)`; both convolutions exist a.s. (first
+  conjunct, as in `theorem_4_1_oscillation_log`).
+- ERRATUM (E-4.28-f): the printed `f ∈ H²(R²)` is too weak for the printed proof; hypotheses (A1)
+  `∀ i, Integrable (g [i])` (`∇f ∈ L¹`, used at ≈12130) and (A2) `∫ |z||f(z)| dz < ∞` added (binder
+  `∀ g, IsSobolevFamily 2 f g → …`). The exercise estimate (≈12145) is used in its `L¹` form
+  `‖w(t, ·)‖_{L¹} ≤ C r t^{−1/2}` (mass zero and (A2)), which is what the printed display for
+  `t > r²` consumes. The closing paragraph ("by density, we only require that f ∈ W^{1,1}") is not
+  formalized; `W^{1,1}` alone also lacks (A2).
+- Quantifier order (ruling D5-unif, bounded-class form): `C = C(M, s, Λ)` is chosen before `f` and
+  the law, uniform over `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M` (`‖f‖_{H²}` as the sum of the `L²` norms
+  of the family entries of length `≤ 2`); the printed `C(f, s, Λ)` depends on `f` through these
+  quantities, and Lemma 9.14 for `d = 2` uses it at `f = P̄(1, ·)`, which depends on the law.
+  Stronger than printed (uniform `C` over a bounded class): the printed proof gives it; Lemma 9.14 for `d = 2` needs it.
+- Status: named input b23b (open; team A's chapter, proof "as in the proof of Proposition 4.27");
+  erratum approved (lc-coord2 2026-12-11); bounded-class form b23b-u approved (lc-coord2, check
+  lc-chk coord-check-b23b-u, lc-chk2 b23b-u-chk2: statement form folded into E-4.28-f); parse fix
+  b6334fe9 passed (lc-chk); statement approved and frozen at d1cbc781 (lc-coord2 2026-12-11; erratum
+  E-4.28-f, bounded-class form).
+  Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
+
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
 - **What is proved.** (4.2) and (4.3) for every `s ∈ (0, 2)` (`theorem_4_1_gradient`, `theorem_4_1_flux`) and (4.4) for
@@ -3221,10 +3251,93 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
+- Lemma 9.10, Step 1 (AKM 22659-22668): ROUTE DEVIATION L910-input (approved, lc-coord2 10 Dec 00:39Z; batch b22,
+  approved 00:44Z): the quenched bound is the named library statement `quenchedGreenGradient_9_10_statement`
+  (`Ch09/Sec01/QuenchedGreenGradientStatement.lean`, open input, proof from Proposition E.1), deterministic and for
+  every `s ⩾ t`, in place of Lemma 8.19 (which needs `s ⩾ X_σ(y)²`); it implies the printed bound at time `t/2`.
+  Filled gap: proved from Proposition E.1 as `quenchedGreenGradient_9_10`
+  (`Ch09/Sec01/QuenchedGreenGradient.lean`; from (E.7)-(E.8), (9.9) with any exponent `α₁ < Λ⁻¹` and Lemma 8.2).
 - Lemma 9.10: Status: proof erratum L910-S2 (lc-coord2, 2026-12-10; DEVIATIONS.md). Step 1's representation display
   exchanges the integration domains (the cube belongs on `y`), so the printed estimates give the z-localized (9.46′); Step 2
   runs on the z-side with `h(z) = u(t/2, z)W(z)`, localized by `u′` (9.23) and `Pr` (9.14). The statement (9.45) is
-  unchanged; the proof `lemma_9_10_of` carries a `ROUTE DEVIATION (erratum L910-S2)` docstring.
+  unchanged; Step 1 (`lemma_9_10_step1_of`) carries a `ROUTE DEVIATION (erratum L910-S2)` docstring; the proof
+  `lemma_9_10_of` (`Ch09/Sec01/Lemma910Of.lean`) carries it too (its docstring begins
+  `ROUTE DEVIATION (erratum L910-S2):`).
+- Lemma 9.10, Step 1 (9.46′): `lemma_9_10_step1_of` (`Ch09/Sec01/Lemma910Step1.lean`), from `lemma_9_9_statement`
+  (with repair S1) and `quenchedGreenGradient_9_10_statement`. Status: route deviation, erratum L910-S2 (the z-localized
+  bound; the estimates as printed: (9.40) on the good event `{Y_θ(z) ∨ Y_θ(x) ⩽ t^{1/2}}` at time `t/2`, the quenched bound
+  on the bad event with `1{bad} ⩽ (2/t)^{θ/(2σ)}(1 + Y_θ(z)^{θ/σ} + Y_θ(x)^{θ/σ})`, Lemma A.4 twice, `δ = min(δ₉d/4, d/16)`).
+  The bad event enters through the jointly measurable event `{|W(z)| > D(z)}`; `W` is jointly measurable via
+  `∇ₓP(t/2, y, z) = ∇_yP(t/2, z, y)` (symmetry (E.3) and uniqueness of weak gradients).
+- Lemma 9.10, Step 2 (z-side), first pieces; status: route deviation, erratum L910-S2. Representation
+  (`Ch09/Sec01/Lemma910Step2.lean`): `integral_flux_eq_integral_semigroup`,
+  `∫ (A − a(y))∇u(t, y)·∇P̄_A(s, x − y) dy = ∫ u(t/2, z) W(z) dz`, from the first equality of (9.29)
+  (`semigroupSolution_semigroup`), the symmetry (E.3), the weak gradient of a superposition against a Gaussian weight
+  (`hasWeakGradient_superposition_weighted`; `u(t/2, ·)` is bounded, not integrable), uniqueness of weak gradients and
+  Fubini (`lintegral_lintegral_gradY_gauss_lt_top`, from (9.9)). Localization error (`Ch09/Sec01/Lemma910Step2Local.lean`):
+  `abs_flux_sub_localized_le`, `|W(z) − W_r(z)| ⩽ 2ΛC_w e^{-β|x−z|²/(8s)} K τ^{-1/2} e^{-r²/(2C′τ)}` from (9.14)
+  (`lintegral_gradY_sub_localized_mul_exp_le`), and `abs_mul_sub_mul_localized_le` (`|uW − u′W_r|` from (9.23)).
+  Gaussian form `exists_abs_localizedFlux_sub_le`: `|u(τ,z)W(z) − u′(r,τ,z)W_r(z)| ⩽ Kτ^{-1}e^{-r²/(cτ)}s^{-1/2}
+  ((τ+s)^{-d/2}e^{-|z−x|²/(8Λ(τ+s))} + s^{-d/2}e^{-β|x−z|²/(8s)})` from (9.23) (two-conjunct Lemma 9.4, erratum L94-grad),
+  `|u| ⩽ C/√τ`, the quenched bound and (9.14).
+  Locality (`Ch09/Sec01/Lemma910Step2Locality.lean`): `exists_localSigma_ae_eq_setIntegral_localizedFlux`, for measurable
+  `Q ⊆ B_ρ(z′)` the integral `∫_Q u′(r, τ, z)W_r(z) dz` is almost surely equal to an `F(B_{ρ+r+1}(z′))`-measurable
+  random variable: each integrand `g(y)·∇_yP_r(τ, z, y)W_r(z)`, `|y − z| ⩽ r − 1`, is local (`localDependence`, (9.10),
+  `measurable_coefficientVersionEntry_local` for `W_r`), the integrands vanish a.e. off `B̄_{r−1}(z)` ((9.11)); difference of
+  form (lc-chk2 FORCED, L910-RQ1; DEVIATIONS.md row L910-RQ1), as in Lemma 9.4: `g` is not jointly `F(U) ⊗ Borel`-measurable, so by conditional expectation
+  (`integral_mul_integral_eq_condExp_mul_l910`, `ae_eq_condExp_of_forall_integral_mul_eq`).
+  The per-cube centring, the sum (9.47) with Lemma A.12 and `lemma_9_10_of`: below.
+- Lemma 9.10, Step 2, the mean term of the centring; status: Filled gap (L910 S2d) (check coord-check-L910-S2d,
+  approved lc-coord2 10 Dec 11:22Z; DEVIATIONS.md row L910-S2d). The print centres `f`, `f(r)` per point (AKM 22713-22716)
+  and drops the mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under ℤ^d-stationarity: the total of the means `E∫h = ∫ m(y)·∇P̄(s, x − y) dy`,
+  `m(y) = E[(ā − a(y))∇u(t, y)]` ℤ^d-periodic, is bounded by periodization (`Ch09/Sec01/Lemma910Step2Mean.lean`):
+  `exists_abs_integral_dot_gradient_homogenizedHeatKernel_of_periodic_le`,
+  `|∫ F(y)·∇P̄(s, x − y) dy| ⩽ C‖F‖_{L¹(□)}((1 + θ(s/4))^d − 1)` for `s ⩾ 1`, from
+  `∂_iP̄(2τ) = P̄(τ) ∗ ∂_iP̄(τ)` (`coordinateDerivative_homogenizedHeatKernel_two_mul`, the semigroup property of `P̄`),
+  the bounded, periodic, mean-zero `H = F ∗ ∂_iP̄(τ)` (`abs_integral_mul_coordinateDerivative_of_periodic_le`) and (3.109)
+  for `P̄` (`abs_integral_mul_homogenizedHeatKernel_of_periodic_le`, Lemma 9.7).
+  The mean itself (`Ch09/Sec01/Lemma910Step2Expect.lean`): `exists_abs_integral_expectation_flux_le`, for `t, s ⩾ 1` the
+  pairing `∫ (ā − a(y))∇u(t, y)·∇P̄(s, x − y) dy` is integrable in `a` and its expectation is
+  `⩽ C t^{d/4}((1 + θ(s/4))^d − 1)`: Fubini, `m` periodic a.e. (`ae_solutionGradient_translate`: stationarity of `u` and
+  uniqueness of weak gradients; `ae_coefficientVersion_add`) replaced by its periodic version
+  (`exists_periodic_ae_eq_l910`), `‖m‖_{L¹(□)} ⩽ C t^{d/4}` (`integrableOn_expectation_cell` and
+  `exists_integral_solutionGradient_mul_gauss_le`, from the local `L²` bound of Lemma 9.2).
+- Lemma 9.10, Step 2, the cube sums (9.47) with Lemma A.12 (`Ch09/Sec01/Lemma910Step2Cells.lean`); status: Filled gap
+  (L910 S2d) for the per-cube centring; route deviation, errata E-L910-r / E-L910-A12 for the cube lattice. `exists_local_setIntegral_latticeCell`: from the locality of the integrals over
+  subsets of balls (the form of `exists_localSigma_ae_eq_setIntegral_localizedFlux`), the integral over `latticeCell L j`
+  is a.s. `F(□_{2L}(L j))`-measurable when `4(R + 1) ⩽ L` (subcells of side `L/(4d + 2)`); difference of form
+  (lc-chk2 FORCED, L910-RQ1): Lemma A.12 is applied to the local versions, a.s. equal to the cell integrals.
+  `exists_osBound_integral_sub_of_local`: `|∫H − E∫H| ⩽ O_σ(C (∑_j θ_j²)^{1/2})` from `|∫_{cell j} H| ⩽ O_σ(θ_j)`, by
+  Lemma A.9 (`exists_centeredOsBound_sub_integral`) on each cell and Lemma A.12 over the boxes with the a.s. limit
+  (`osBound_abs_of_tendsto_lattice_sum`). Route deviation, erratum E-L910-A12 (RULING L910-B, lc-coord2 11 Dec; DEVIATIONS.md):
+  cells of side `L ⩾ 4(R + 1)` in place of the printed lattices `rℤ^d` and `2^k rℤ^d`, at which no `R` admits A.12.
+  Print slip (cited in E-L910-A12): AKM 22786 says `g_k(r, y)` is `F(B_{2^k r}(y))`-measurable; it is
+  `F(B_{2^{k+1}r}(y))`-measurable (`g_k = f(2^{k+1}r, ·) − f(2^k r, ·)`).
+- Lemma 9.10, Step 2, the sizes of the cube sums (`Ch09/Sec01/Lemma910Step2Sizes.lean`,
+  `Ch09/Sec01/Lemma910Step2Family.lean`); status: proved, Filled gap (L910 S2d) for the centring.
+  `sum_sq_setIntegral_latticeCell_le`: `∑_j (∫_{cell j} f)² ⩽ L^d ∫ f²` (the step "`= O_σ(… r^{d/2} ‖Φ‖_{L²})`",
+  AKM 22795-22800); `integral_sq_exp_neg_euclideanSq_sub` (Gaussian `L²` norms); `exists_rpow_mul_exp_neg_le`
+  (`exp(−C⁻¹t^ε)` against powers of `t`); `exists_osBound_family_l910`: one family of cube integrals with
+  `|∫_{cell j} H| ⩽ Z_j + ∫_{cell j} F`, `Z_j ⩽ O_σ(θ_j)` (the `O_σ` bound of Step 1 for `f(r, ·)`; none for `g_k`)
+  and `F` the bound of Lemma 9.4: `|∫H − E∫H| ⩽ O_σ(C((∑θ_j²)^{1/2} + L^{d/2}‖F‖_{L²}))`.
+- Lemma 9.10, Step 2, the families and the dyadic sum (`Ch09/Sec01/Lemma910Step2Apply.lean`,
+  `Ch09/Sec01/Lemma910Step2Dyadic.lean`, `Ch09/Sec01/Lemma910Bounds.lean`); status: proved, route deviation L910-S2 and
+  Filled gap L910-S2d. `exists_abs_fluxDensity_le` (`|h(z)| ⩽ Mt^{−1}s^{−1/2}(t/2+s)^{−d/2}e^{−α|z−x|²/(4(t/2+s))}`),
+  `measurable_fluxDensity_l910`, `measurable_localizedDensity_l910`; `integral_sq_errorGauss_le`,
+  `integral_sq_heatKernel_le` (`L²` norms `⩽ Cs^{−d/2}`); `thetaError_le_mul_exp_quarter`, `one_add_pow_sub_one_le_l910`
+  (the mean term `(1 + θ(s/4))^d − 1 ⩽ Ce^{−π²s}`); `osBound_abs_of_dyadic_l910` ((9.47): the centred `f(r, ·)` family,
+  the `g_k` families with scales `B2^{−k}` summed by Lemma A.4, the means adding up to `E∫h`); `geom_exp_le_l910`
+  (`(2^k)^{d/2}e^{−4^k y} ⩽ 2^{−k}e^{−y}`, `y ⩾ 2d`), `sqrt_pow_cell_le_l910`.
+- Lemma 9.10 (`Ch09/Sec01/Lemma910Of.lean`): `lemma_9_10_of`, from Proposition E.1, `lemma_9_3_statement`,
+  `lemma_9_4_statement`, `lemma_9_9_statement` and `quenchedGreenGradient_9_10_statement`; status: route deviation,
+  erratum L910-S2 (docstring begins `ROUTE DEVIATION (erratum L910-S2):`), with Filled gap L910-S2d. Step 2 as printed
+  (AKM 22704-22810): `r = M t^{(1+ε)/2}`, `ε = δ₁(2−σ)/d` (`δ₁` of Step 1), the family `f(r, ·)` on cubes of side
+  `4(r + 2)` (Step 1 (9.46′) plus Lemma 9.4 on each cube), the families `g_k` on cubes of side `4(2^{k+1}r + 2)` (Lemma 9.4
+  only), Lemma A.12 on each (centred), Lemma A.4 over `k`, the mean by periodization, `δ = δ₁/2` ("shrinking δ").
+  Status for Step 2's `r` and cube lattice: route deviation, errata E-L910-r / E-L910-A12 (RULING L910-B, lc-coord2 11 Dec;
+  docstring `ROUTE DEVIATION (errata E-L910-r, E-L910-A12):`): `M = 2 + (cd)^{1/2}` (`c` of Lemma 9.4's Gaussian form)
+  so that `r ⩾ 2` (Lemma 9.3, the printed `r < 2` for `t < 2^{2/(1+ε)}`) and the `g_k` scales are geometric; the cube
+  side `4(R + 1)` for the locality radius `R = r + 1` (`f(r, ·)`), `R = 2^{k+1}r + 1` (`g_k`, print slip 22786 above).
 
 ## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
 
@@ -3240,7 +3353,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 ## Section 9.1: Theorem 9.1 and Lemma 9.5 from their inputs (`Ch09/Sec01/Theorem91Of.lean`, `Ch09/Sec01/Lemma95Of.lean`)
 
 - `theorem_9_1_of`: printed step proved; input `semigroupSolution_regular_statement` (b16) proved from Proposition E.1
-  as `semigroupSolution_regular_of`; inputs open: `propositionE1_statement` (through b16), `lemma_9_2_statement`, `lemma_9_5_statement`, `lemma_9_7_statement`, `lemma_9_8_statement`, `lemma_9_10_statement`.
+  as `semigroupSolution_regular_of`; inputs open: `propositionE1_statement` (through b16), `lemma_9_2_statement`, `lemma_9_5_statement`, `lemma_9_7_statement`, `lemma_9_8_statement`, `lemma_9_10_statement` (proved from inputs: `lemma_9_10_of`).
   Step 1 is (9.48) (`step48`, Lemma A.4 as `osBound_integral` over the window `[t, 2t]`); Step 2 starts the recursion at
   `T = 4` from Lemma 9.7 instead of `T = 1` (difference of form: Step 1 needs `t ≥ 1` and `t′/2 ≥ 1`); exponents
   `σ ≤ 1` come from `σ = 3/2` by `AEOsBound.mono_exponent`.
@@ -3399,6 +3512,59 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `IsGreenFamily` does not provide. `GreenGradientVersion.gradYVersion` (limits of mollified
   difference quotients of `P`) is such a version; it equals every weak `y`-gradient almost
   everywhere, and `P` is again a parabolic Green function with it. No statement was changed.
+
+## Section 9.2: Lemma 9.14 for `d = 2`, the estimate (9.69) and (9.65) (`Ch09/Sec02/Lemma914TwoDimIdentity.lean`, `Lemma914TwoDimLimit.lean`, `Lemma914TwoDimKernel.lean`, `Lemma914TwoDimAssembly.lean`)
+
+- `QSH.Lemma914.estimate_identity_9_69`: AKM.txt 23215-23237, `∫ u(t, y)P̄(s, x − y) dy =
+  u(t + s, x) + O_σ(Ct^{−δ(2−σ)−1/2−d/4})` for `t ≥ 1`, as printed. For `t ≥ 2`
+  (`estimate_identity_9_69_two_le`): the semigroup property of (9.2), Lemma 9.6 at `(t/2, t/2)` and
+  `(t/2, s + t/2)` and Lemma A.4 in `y`. Filled gap: Lemma 9.6 at time `t/2` needs `t ≥ 2`; for
+  `t ∈ [1, 2)` the error is bounded by (9.8) (`abs_err969_le`). Printed step proved; inputs open
+  (Proposition E.1, Theorem 9.1, Lemma 9.6).
+- `QSH.Lemma914.bound_9_69_finite`: AKM.txt 23239-23254, the finite-`T` form, split at `1` as
+  printed, by `abs_le_pieces_9_69` (change of variables, (9.8) on `[0, 1]`, 23251-23254),
+  `aeOsBound_tail_9_69` (Theorem 9.1 and Lemma A.4 on `∫_{T+s}^{T+s'} u`) and
+  `aeOsBound_err_9_69` (Lemma A.4 on the errors over `(1, T]`, 23239-23250).
+- `QSH.Lemma914.estimate_9_69_of`: (9.69) with `∫_{1+s'}^{1+s}` as printed, with `e = Λ⁻¹e_k`:
+  the case `c = 1` of `estimate_9_69_smul_of` (from `bound_9_69_finite` along `T = n + 3` and (9.3)
+  in the limit form of b23, `correctorRepresentation_9_3_statement`, open input). Inputs open
+  (Proposition E.1, Theorem 9.1, Lemma 9.6, b23).
+- `QSH.Lemma914.estimate_9_69_smul_of`: (9.69) for `e = (cΛ⁻¹)e_k`, `0 < c ≤ 1` (in D5 `c = 1/2`,
+  so that `e ∈ B₁` for every `Λ ≥ 1`), `φ_e ∗ (P̄(s') − P̄(s)) − c∫_{1+s'}^{1+s} u = O_σ(C)`. Filled
+  gap (as for `semigroupSolution_b23_eq`): b23's `u_e = c·momentSolution` by linearity of (9.2) in the
+  datum (`semigroupSolution_b23_smul_eq`). Inputs open (Proposition E.1, Theorem 9.1, Lemma 9.6, b23).
+- `QSH.Lemma914.estimate_9_65_bounded_time`: filled gap: the step "|m(1, x)| ⩽ C" (AKM.txt 23214;
+  `|m(1, y)|` at 23196 for `d > 2`) in the form `t ∈ [1, T₀]`, from (9.63), every `d`.
+- Filled gaps: "sending `T → ∞`" in an `O_σ` bound is Fatou's lemma (`aeOsBound_abs_of_tendsto`;
+  the fixed-scale case is `osBound_abs_of_tendsto`). b23's `u_e` with `e = Λ⁻¹e_k` agrees with
+  `momentSolution` for `t > 0` (`semigroupSolution_b23_eq`). The identity for `t ∈ [1, 2)` by (9.8).
+- `QSH.Lemma914.homogenizedHeatKernel_one_remark428_hyps` (`Ch09/Sec02/Lemma914TwoDimKernel.lean`):
+  filled gap, not printed: `f = P̄(1, ·)` satisfies the hypotheses of Remark 4.28 in the form of
+  erratum E-4.28-f: `IsSobolevFamily 2 f g` for the classical derivatives `g`, `∫ f = 1`, (A1)
+  `∀ i, g [i] ∈ L¹` and (A2) `∫ |z| f(z) dz < ∞` (all from `|∂^l P̄(1, x)| ≤ c(1 + |x|²)P̄(1, x)`,
+  `|l| ≤ 2`, and the Gaussian bounds); `homogenizedMatrix_heatKernel_one_remark428_hyps` for `ā`.
+- `QSH.Lemma914.homogenizedHeatKernel_one_class_le` (`Ch09/Sec02/Lemma914TwoDimKernel.lean`):
+  filled gap (ruling D5-unif; AKM.txt 23207-23212 applies Remark 4.28 to `f = P̄(1, ·)`, which
+  depends on the law through `ā`, with a constant independent of the law): `P̄_A(1, ·)` with its
+  classical derivatives lies in the bounded class of (4.169) (b23b-u),
+  `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M(d, Λ)`, for every symmetric `A` with `1 ≤ A ≤ Λ`.
+- `QSH.Lemma914.estimate_9_65_two_of` (`Ch09/Sec02/Lemma914TwoDimAssembly.lean`): (9.65) for `d = 2`,
+  AKM.txt 23207-23214, from (9.69) at `s = 1`, `s' = t - 1` (`estimate_9_69_smul_of`, `e = (2Λ)⁻¹e_k`),
+  Remark 4.28 at `f = P̄(1, ·)` (`comparison_of_remark428`, with `P̄(r², ·) = f_r`,
+  `homogenizedHeatKernel_sq_eq`) and (4.7) at a general centre (`Lemma915.scale_centre_two`, from
+  (4.147) in the qa-269 form). Filled gaps: Remark 4.28 uniformly in the law through the bounded
+  class (ruling D5-unif, `homogenizedHeatKernel_one_class_le`); `e = (2Λ)⁻¹e_k` (R1); the display at
+  `s = 1` only, with `|m(2, x)| ≤ C√2` by (9.63); `t ≤ 3` by (9.63); `Λ = 1` by the zero corrector
+  (`QSH.zeroCorrectorOne`, `Ch09/Sec02/MeasurableCorrectorsProof.lean`); (4.7) below its printed
+  range `r ∈ [2, ∞)` (AKM.txt 8281-8291; the print applies it at `r = √s' ≥ 1`):
+  `Lemma915.scale_centre_two` goes from scale `1` to `2` by the argument of (4.148) with (4.2)
+  (AKM.txt 11650-11689, `aeOsBound_abs_heatAverage_sub_log`) and from `2` to `√(t - 1)` by (4.147),
+  the fill marked in `Lemma915Two`'s route table. Printed step proved; inputs open.
+- `QSH.Lemma914.lemma_9_14_of`: `lemma_9_14_statement` from Proposition E.1
+  (`propositionE1_statement`), Theorem 9.1 (`theorem_9_1_statement`), Lemma 9.6
+  (`lemma_9_6_statement`), (9.3) (b23, `correctorRepresentation_9_3_statement`), Remark 4.28 (b23b,
+  `remark_4_28_statement`) and (4.147) (`h427`, qa-269, as in `lemma_9_15_of`); `d > 2` by
+  `lemma_9_14_three_le_of`. Printed steps proved; inputs open.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
@@ -4611,6 +4777,9 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   - Form: `α₁ > α` (plan E10) in place of `α' = ½(α + Λ⁻¹)`, the shift absorbed by `α(1 + ε)² ≤ α₁`; the (8.51) range is
     split at `√t/8`. Route audit ra102: PASS. `ExactTimeSlice.lean` (M4) has no route audit of its own; ra102 checked
     its use as the ruled fill.
+  - Slice gradients only: `theorem_8_15_first_second_of_grad`, `theorem_8_15_first_second_of_centred_of_grad`
+    (`Theorem815Slice.lean`) take the weak gradients of every slice in `x` and in `y` in place of
+    `IsParabolicGreenRegular`; clause 3 of `IsParabolicGreenRegular` unused (old names are corollaries).
 
 ## Section 8.5: (8.58)-(8.59), the elliptic Green function (`Ch08/Sec05/GreenOscillation.lean`)
 
@@ -4730,6 +4899,9 @@ extraction of AKM.
   the centre `y` on `B_{r√s}(y)`, summed by the layer cake (8.61) at `y`, and the near mass reaches `B_{r√t}(x)` only if
   `|x − y|² ≤ (1 + θ)r²t + c_θ t`; `t + s ≍ t`. (8.60) is unchanged. Lean: `Ch08/Sec05/Lemma819FarAnnuli.lean`,
   `Ch08/Sec05/Lemma819FarLarge.lean` (`lemma819_far_grad_large_finite`, `lemma819_far_grad_large_top`).
+- **Lemma 8.19 from the slice gradients only.** `lemma_8_19_of_grad` (`Ch08/Sec05/Lemma819.lean`, with the `_of_grad`
+  forms of its helpers): the body of `lemma_8_19_statement` with the weak gradients of every slice in `x` and in `y` in
+  place of `IsParabolicGreenRegular`; clause 3 of `IsParabolicGreenRegular` unused; `lemma_8_19` is its corollary.
 
 ## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
 
@@ -6836,6 +7008,18 @@ side is $O(L^{-2})$.
   (hA1 : CaloricA1Classification) : theorem_8_20_statement`, through `theorem_8_20_of_envelope_inputs_above` with
   `lemma_8_22`, `lemma_8_25`, `lemma_8_1_at`, `lemma_8_2_at`, `ae_theorem820StepThree_corrector`.
 - Status: route audit ra218: PASS.
+
+## Section 9.1: the representation (9.3) of the corrector, named input b23 (`Ch09/Sec01/CorrectorRepresentationStatement.lean`)
+
+- `QSH.correctorRepresentation_9_3_statement` (b23): (9.3)-(9.4), AKM.txt 21580-21595, where the
+  print writes φ_e = ∫_0^∞ u_e(t, ·) dt only "formally" ("the integral in (9.3) may not converge").
+  Its only use is AKM.txt 23239-23256 (Lemma 9.14, (9.65) for d = 2: "by sending T → ∞ and using
+  (9.3)"), so the statement is that limit form: for d ≥ 2, 1 ≤ Λ, almost surely, for every x and
+  s, s' > 0, ∫_0^T (u_e(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt → (φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x)
+  as T → ∞ (with the integrabilities). Status: open input (b23), approved by lc-coord2 on lc-chk
+  (batches/coord-check-b23.md, MATCH WITH NOTE: the standing 2 ≤ d, 1 ≤ Λ added). Consumer: Lemma
+  9.14, d = 2 (card c64d). Proof: card c80, a filled gap (E.1, E.8 and the corrector fields), to
+  lc-chk2 as a FILL check before landing.
 
 ## Section 9.2: the continuity of the corrector potentials (`Ch09/Sec02/Statements.lean`)
 
