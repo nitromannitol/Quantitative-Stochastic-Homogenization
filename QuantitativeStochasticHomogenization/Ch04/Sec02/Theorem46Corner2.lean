@@ -18,12 +18,11 @@ its proof fixes `s ∈ (0, 2)`, (4.84), AKM 10052-10053) at the exponent `s` of 
   `s ∈ (0, 2)` of (4.84). This is the body of `PilotLocalizationEstimates`, which assumes `1 < s`.
 * `UniformLocalizationJ1Full`: the statement of `UniformLocalizationJ1` without the hypothesis
   `¬ (s ≤ 1 ∧ d ≤ γ)`.
-* `uniformLocalizationJ1Full_of_pilotAll`: Step 4. `Fluc(s, d/2)` for `s ∈ (0, 2)`
+* `uniformLocalizationJ1Full_of_loc_pilotAll`: Step 4, from the bootstrap form of
+  Proposition 4.11 and `PilotLocalizationEstimatesAll`. `Fluc(s, d/2)` for `s ∈ (0, 2)`
   (`exists_uniform_flucEstimateAt_half_dim`) and Proposition 4.11 at `(s, d/2, δ, ε)` give
   Theorem 4.6 (iv) for all `s ∈ (0, 2)` and `δ, ε > 0`. Below `r = 2` and for `γ ≤ 0` the
   localization is `0` and `J₁` is bounded (`aeOsBound_abs_J1Heat_sub_zero`).
-  `uniformLocalizationJ1Full_of_loc_pilotAll` takes the bootstrap form of Proposition 4.11 as a
-  hypothesis too.
 * By the printed route of Proposition 4.11 (localized families at the same `α`), from
   Lemmas 4.21-4.22 on the classes `FlucLaw` (`FlucApproximationEstimates`):
   `pilotLocalizationEstimatesAll_of_flucApproximation`,
@@ -150,14 +149,6 @@ theorem uniformLocalizationJ1Full_of_loc_pilotAll
         _ = (|Λ| + 1) / Real.log 2 ^ s⁻¹ * 2 ^ γ * r ^ (-γ) := by
             rw [Real.rpow_neg hr0.le]; ring
         _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) hpos.le
-
-/-- **Step 4 of the proof of Theorem 4.6**, part (iv), with `Fluc(s, d/2)` from
-`uniformLocalizationEstimates_holds`. -/
-theorem uniformLocalizationJ1Full_of_pilotAll
-    (hpilot : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → PilotLocalizationEstimatesAll d Λ) :
-    UniformLocalizationJ1Full :=
-  uniformLocalizationJ1Full_of_loc_pilotAll
-    (fun _ hd _ hΛ => uniformLocalizationEstimates_holds hd hΛ) hpilot
 
 /-- **Proposition 4.11 for the localized energies in the range (4.84)**, `s ∈ (0, 2)`, by the
 printed route (AKM 8713-8717, 10050-10079, 10474-10552): the localized families are built at the

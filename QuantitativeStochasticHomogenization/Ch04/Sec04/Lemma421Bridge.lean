@@ -579,12 +579,13 @@ every law of the class, every localized family, every `r ≥ 2` and `|p|, |q| < 
 `|J₁(Φ_r, p, q) − J₁^{(δ)}(0, r, p, q)| ≤ O_s(C r^{−γ})`.
 
 The proof is the printed one: (4.91) from `lemma_4_21_printed`, (4.104) from (3.86) (Lemma 3.17
-at the exponent `γs`) through the Gaussian energies of the corrected coordinates, and the
-perturbation lemma `LocalizationApproximationAtUniform.abs_sub_le`.
+at the exponent `γs`) and (4.25) (`A₁` spanned by the corrected coordinates for `r ≥ X`) through
+the Gaussian energies of the corrected coordinates, and the perturbation lemma
+`LocalizationApproximationAtUniform.abs_sub_le`.
 Filled gap: the minimal scale `X` of Lemma 3.17 and a deterministic radius `R` (the smallness of
-the Gaussian mass outside `B_{r^{1+δ}}` and of the corrector oscillation) give the event
+the Gaussian mass outside `B_{r^{1+δ}}` and of the corrector oscillation (3.85)) give the event
 `{X ≤ r} ∩ {R ≤ r}`; off it the error is at most `localizationCap d Λ`, and
-`1_{r ≤ X} ≤ O_s((C/r)^γ)` (`OsBound.indicator_le_of` at the exponent `γs`). -/
+`1_{r ≤ X} ≤ O_s((C/r)^γ)` ((4.24), `OsBound.indicator_le_of` at the exponent `γs`). -/
 theorem lemma_4_22_origin (hd : 2 ≤ d) (hΛ : 1 < Λ) {δ s α γ : ℝ} (hδ : 0 < δ) (hs : 0 < s)
     (hs2 : s < 2) (hα : 0 < α) (hαd : α ≤ (d : ℝ) / 2) (hγ : 0 < γ)
     (hγ1 : γ < α * (1 + δ) + δ) (hγ2 : γ < (d : ℝ) / s) :
@@ -602,7 +603,7 @@ theorem lemma_4_22_origin (hd : 2 ≤ d) (hΛ : 1 < Λ) {δ s α γ : ℝ} (hδ 
     lemma_4_21_printed d hd Λ hΛ δ s α γ hδ hs hs2 hα hαd hγ hγ1 hγ2
   refine ⟨σ, θ, C₀, hσ, hσ2, hθ, hθ2, hC₀, fun CF hCF => ?_⟩
   obtain ⟨C, hC, h421'⟩ := h421 CF hCF
-  -- (3.86): Lemma 3.17 at the exponent `γs`
+  -- (3.85)-(3.86): Lemma 3.17 at the exponent `γs`
   have hsγ0 : 0 < γ * s := mul_pos hγ hs
   have hsγd : γ * s < d := (lt_div_iff₀ hs).1 hγ2
   obtain ⟨β3, C3, ε3, D3, α3, hβ3, hC3, _, _, _, h317⟩ := lemma_3_17 d hd Λ hΛ
@@ -699,7 +700,7 @@ theorem lemma_4_22_origin (hd : 2 ≤ d) (hΛ : 1 < Λ) {δ s α γ : ℝ} (hδ 
         rw [Finset.sum_eq_single i (fun j _ hj => by simp [unitVector, hj])
           (by simp)]
         simp [unitVector, hφ]
-      -- the oscillation of the correctors on `B_r` ((3.86))
+      -- the oscillation of the correctors on `B_r` ((3.85))
       have hvr := volume_real_ball_pos (0 : Vec d) hr0
       have hosc : ∀ i, ∫ x in ball 0 r, (φ i x - ⨍ y in ball 0 r, φ i y) ^ 2 ≤
           (C3 * r ^ (-μ)) ^ 2 * r ^ 2 * volume.real (ball (0 : Vec d) r) := fun i => by

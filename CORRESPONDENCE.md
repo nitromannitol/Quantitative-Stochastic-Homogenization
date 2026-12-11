@@ -127,7 +127,10 @@ of each module names the source files and commits.
   the law is proved (`uniformEnergyEstimate_holds`). Part (i) with its constant `C(s, d, Λ)` chosen
   before the law is the statement `QSH.UniformAdditivityJ1` (`Ch04/Sec02/UniformAdditivity.lean`),
   proved with no hypothesis (`QSH.uniformAdditivityJ1_holds`, `Ch05/Sec04/FrozenProved.lean`); it is
-  the hypothesis of the Section 5.4 block estimates for the localized energy.
+  the hypothesis of the Section 5.4 block estimates for the localized energy. Parts (i) and (iii)
+  with constants chosen before the law (`QSH.uniformAdditivityJ1_holds`,
+  `QSH.uniformFluctuationJ1_holds`) use Proposition 4.11 by the printed route
+  (`pilotLocalizationEstimates_of_flucApproximation`, `uniformLocalizationEstimates_holds`, qa-334c).
 - **`LocFieldEstimate`.** The proof of Proposition 4.12 integrates the localized variables
   `x ↦ J₁^{(δ)}(x, r, p, q)` over boxes and uses the independence of integrals over boxes at
   distance larger than one, which needs a family that is jointly measurable in the coefficients
@@ -171,7 +174,12 @@ of each module names the source files and commits.
   exponents `α ∈ (0, d/2]` of the bootstrap, with the localized energies of one localized family of
   Section 4.4 as the localized fields (`uniformLocalizationEstimates_of_pilot`,
   `Ch04/Sec04/LocalizationUniform.lean`); the family is chosen independently of the law.
-  Status: route deviation, rework pending (RW-4.11, DEVIATIONS.md).
+  `uniformLocalizationEstimates_holds` (`Ch05/Sec04/FrozenProved.lean`) follows the printed route
+  (AKM 10050-10118, 10139-10470, 10474-10552): `Fluc(s, α)` (4.85) feeds Lemma 4.21 directly, the
+  localized families `V_r^δ` are built at the same `α`, and Lemmas 4.21-4.22 on the classes `FlucLaw`
+  come from (4.91) (`flucApproximationEstimates_holds`, from `lemma_4_21_printed` through
+  `lemma_4_22_origin`); the proof is `uniformLocalizationEstimates_of_flucApproximation`.
+  Status: proved, printed route (RW-4.11 reworked, qa-334c; P1 qa-339, bridge qa-r24).
 - **Lemmas 4.21–4.22 for a class of laws.** The reduction of (5.85) to the single-slope estimate of
   Lemma 4.21 uses the law only through that estimate, so it is stated for every class `L` of laws
   (`LocalizationSlopeEstimateOn L`, `localizationEstimateOn_of_slopeOn`). Proposition 4.11 at the
@@ -223,11 +231,11 @@ of each module names the source files and commits.
   a hypothesis. Proof: `uniformLocalizationJ1Full_holds` (next row), the hypothesis unused; the earlier proof
   through a construction exponent `α < d/2` and Lemma 4.22's case is removed.
 - **Theorem 4.6 (iv) in the book's ranges** (`QSH.UniformLocalizationJ1Full`, `QSH.PilotLocalizationEstimatesAll`,
-  `QSH.uniformLocalizationJ1Full_of_pilotAll`, `Ch04/Sec02/Theorem46Corner2.lean`; statements approved and frozen
+  `QSH.uniformLocalizationJ1Full_of_loc_pilotAll`, `Ch04/Sec02/Theorem46Corner2.lean`; statements approved and frozen
   2026-12-10, qa-328): `UniformLocalizationJ1Full` is `UniformLocalizationJ1` without the hypothesis
   `¬ (s ≤ 1 ∧ d ≤ γ)` (the book has no such exclusion, AKM 8669-8674), and `PilotLocalizationEstimatesAll` is
   `PilotLocalizationEstimates` (Proposition 4.11 for the localized energies) for `s ∈ (0, 2)` instead of `1 < s`, the
-  range of the proof of Proposition 4.11 ((4.84), AKM 10052-10053). `uniformLocalizationJ1Full_of_pilotAll` is Step 4 of
+  range of the proof of Proposition 4.11 ((4.84), AKM 10052-10053). `uniformLocalizationJ1Full_of_loc_pilotAll` is Step 4 of
   the proof of Theorem 4.6 as printed (AKM 8776-8779): Proposition 4.11 at the exponent `s` of the statement and
   `α = d/2`, with `Fluc(s, d/2)` for every `s < 2` (`exists_uniform_flucEstimateAt_half_dim`) and `η = ε`; no
   intermediate exponent, so the corner `s ≤ 1`, `γ ≥ d` is covered. Fills: for `r ∈ [1, 2)` and for `γ ≤ 0` the
