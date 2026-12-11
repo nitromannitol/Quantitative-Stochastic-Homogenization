@@ -6504,9 +6504,10 @@ side is $O(L^{-2})$.
   library proof of (3.53): monotone, `‖q‖_{L̲²(E_{tr})} = t^k ‖q‖_{L̲²(E_r)}`, doubling `‖f‖_{E_r} ⩽ D ‖f‖_{E_{2r}}`,
   `q ∈ L²(E_r)`); `Family353.increment_le/correction_small/correction_large/bound_353`: (B1), (B2), (B4) and
   `bound_353` (AKM 6068-6092) for such a family, step by step (a generalization of the ball proof, which
-  uses the balls only through these facts; the library `bound_353` keeps its own proof); `family353_halfBall`: the half balls `B_r ∩ H_e` are a family with
-  `D = 2^{d/2}` (`H_e` a cone). `implication_346_homogeneous_halfSpace`: `implication_346_homogeneous` (AKM 6051-6156)
-  on half balls, deterministic, step by step: from (3.52) on half balls (data `q`), `(iii')_{k−1}` with zero data
+  uses the balls only through these facts; the library `bound_353` keeps its own proof); `family353_halfBall`:
+  the half balls `B_r ∩ H_e` are a family with `D = 2^{d/2}` (`H_e` a cone).
+  `implication_346_homogeneous_halfSpace`: `implication_346_homogeneous` (AKM 6051-6156) on half balls,
+  deterministic, step by step: from (3.52) on half balls (data `q`), `(iii')_{k−1}` with zero data
   (corrections `φ ∈ A_{k−1}(H_e)` with zero trace), `(i)_{k−1}` (into `Ā_{k−1}(H_e)`) and the growth (3.27) of
   `Ā_{k−1}(H_e)` (from (3.143), gap G3) as hypotheses, some `u ∈ A_k(H_e)` with the trace `q` and
   `‖u − q‖_{L̲²(E_{2^j r₀})} ⩽ C (2^j r₀)^{−δ} ‖q‖_{L̲²(E_{2^j r₀})}`. Filled gap (G9: the print does not say which
@@ -6522,7 +6523,7 @@ side is $O(L^{-2})$.
   with `A_k(H_e)`, `Ā_k(H_e)` (unit `e` before the law); filled gap (G9): in (ii)_k the solution has the trace of
   every `q ∈ Ā_k` with `p = q` a.e. on `H_e`, and (iii')_k is stated for zero data and zero-trace corrections (N2 of
   qa-358j; the form `implication_346_homogeneous_halfSpace` uses). `statementII_succ_halfSpace`: (i)_k, (ii)_k,
-  (iii')_k ⇒ (ii)_{k+1}, the proof of `statementII_succ` (AKM 6051-6156 via AKM 7926-7934) step by step on `E_R`:
+  (iii')_k ⇒ (ii)_{k+1}, the proof of `statementII_succ` (AKM 6051-6156 via AKM 7962-7963) step by step on `E_R`:
   `δ = min(δ₁, δ₂, δ₃, γ)`, (3.52) on half balls, the scale `max(X₁, X₂, X₃, X₅, H)`; `p = q` a.e. (G3), `q` = (parts
   of degree `⩽ k`) + (part of degree `k+1`), the latter by `implication_346_homogeneous_halfSpace`, the former by
   (ii)_k; `u = u_q + v` with trace `q`; the dyadic radii `R ⩽ 2^j r₀ ⩽ 2R`. `halfStatements_zero`: (i)₀, (ii)₀,

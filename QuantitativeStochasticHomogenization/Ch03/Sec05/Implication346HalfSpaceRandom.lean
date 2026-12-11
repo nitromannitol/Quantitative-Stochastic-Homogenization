@@ -6,8 +6,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Equation352HalfSpace
 /-!
 # (3.46) on half balls above a random scale, for every `p ∈ Ā_k(H_e)` (plan row H10c, gap G9)
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7926-7934: "the proof of Theorem 3.8 with
-`B_r` replaced by `E_r`"), the step (3.46) of the proof of Theorem 3.8 (AKM 6051-6156) in the
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
+Theorem 3.8"), the step (3.46) of the proof of Theorem 3.8 (AKM 6051-6156) in the
 random form of `statementII_succ`, on the half balls `E_r = B_r ∩ H_e`:
 `(i)_k`, `(ii)_k` and `(iii')_k` on half balls give `(ii)_{k+1}` on half balls.
 
@@ -27,8 +27,9 @@ random form of `statementII_succ`, on the half balls `E_r = B_r ∩ H_e`:
   `statementII_succ`: `p = q` a.e. (G3), `q` = (part of degree `≤ k`) + (part of degree `k+1`),
   the first by `(ii)_k`, the second by `implication_346_homogeneous_halfSpace` with (3.52) on half
   balls (`HalfSpace352.equation_3_52_halfSpace`), the sum by the algebra of `A_k(H_e)`.
-* `halfStatements_zero` (`(i)₀`, `(ii)₀`, `(iii')₀` from `HalfSpace338.statementI_zero`,
-  `statementII_zero` and `statementIIIPrime_zero`) and `halfStatementII_one`: `(ii)₁`.
+* `halfStatements_zero` (`(i)₀` from `HalfSpace338.statementI_zero`, `(ii)₀` directly from G3
+  and the constant solution, `(iii')₀` from `statementIIIPrime_zero`) and
+  `halfStatementII_one`: `(ii)₁`.
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial
