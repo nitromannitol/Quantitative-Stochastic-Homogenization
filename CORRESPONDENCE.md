@@ -6399,6 +6399,10 @@ side is $O(L^{-2})$.
   the degree-`(k+1)` Taylor polynomial of `v_r` (decay `(s/r)^{k+2}`, `θ^{k+2−α/2}`; data term
   `C r^{k+γ}[∇^k g]_{C^{0,γ}}`). In the iteration over `r = θ^j R` the data terms sum geometrically to
   `C R^{k+γ}[∇^k g]_{C^{0,γ}(B_R ∩ ∂H_e)}` (`r^{k+γ}` with `k + γ > 0`); the formal sum belongs to Theorem 3.38.
+  Status of lc-chk2's Q6 requirements: (1) met (private lemmas, this docstring and item); (2) argued above for the
+  iterated quantity only, the (3.49)-analogue bookkeeping at level `k + 1` is checked in the Theorem 3.38 card;
+  (3) OPEN for Theorem 3.38: whether the iteration delivers the (3.149) data term without the `(R/r)^{d/2}`
+  factor; if it does not, the statement point goes to lc-chk.
 - **`k = 0` with constant data (plan gap G8)**: private `lemma_3_35_zero`, `lemma_3_37_zero` (`Lemma337.lean`),
   filled gap: Lemmas 3.35/3.37 with `k = 0` and `g = c` (the statements have `k ⩾ 1`), by the printed proof through
   the forms above at `k = 1`, `m = 0` (`totalDegree_taylorPoly_const`, `iteratedHolderSeminorm_const`: the data terms
