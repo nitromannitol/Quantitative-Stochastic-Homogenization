@@ -35,8 +35,8 @@ the lemma and linearity to reduce the statement of the corollary to Theorem 3.8.
    R^{k−1+β}[∇^{k−1}f]_{C^{0,β}(B_R)} is omitted because ∇^{k−1}f ≡ 0 for f = −∇·(ā∇p),
    p ∈ P_k. The printed R^j form is plausible for the corollary but unproved; it is false for
    (3.83).
-5. (3.80): only the affine part `A_k[p] = v + A_k` for `v ∈ A_k[p]` is stated here
-   (`corollary_3_10_affine`); the dimension count waits for (3.42).
+5. (3.80): the affine part `A_k[p] = v + A_k` for `v ∈ A_k[p]` is stated here
+   (`corollary_3_10_affine`); the dimension count is `equation_3_80` (Corollary310Dimension.lean).
 
 **The reduction by linearity.** Write `L = ∇·ā∇` on polynomials (`polyDivGrad`). A projection `T`
 of `P_k` onto a complement of the `ā`-harmonic polynomials, with `L(Tp) = Lp`, `T² = T`, `T = 0`
