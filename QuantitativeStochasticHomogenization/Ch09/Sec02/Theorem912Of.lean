@@ -19,7 +19,8 @@ the estimates (9.66) and (9.71) and the validity of S(∞, C, σ, α)."
 (`propositionE1_statement`) and the uniqueness of the parabolic Green function give the bound (9.51)
 for every law and every family of first-order correctors `φ_{e_k}` with measurable potentials.
 `theorem_9_12_of`: with correctors from `measurableCorrectors_statement` (batch b19), Theorem 9.12.
-Printed step proved; inputs open.
+Printed step proved; inputs open. The uniqueness and b19 are discharged in `theorem_9_12_of_inputs`
+(`MeasurableCorrectorsProof.lean`).
 -/
 
 open MeasureTheory Set Filter
@@ -307,7 +308,9 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
 /-- **Theorem 9.12** (AKM.txt 22920-22936; proof AKM.txt 24197-24204): printed step proved; inputs
 open: (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1, the uniqueness of the parabolic Green
 function, and the correctors with jointly measurable potentials of batch b19, which supply the
-`φ_{e_k}` of `S(T, C, σ, α)` and (9.59) (`theorem_9_12_of_correctors`). -/
+`φ_{e_k}` of `S(T, C, σ, α)` and (9.59) (`theorem_9_12_of_correctors`). The uniqueness
+(`parabolicGreenFunction_unique`) and b19 (`measurableCorrectors`) are discharged in
+`theorem_9_12_of_inputs` (`MeasurableCorrectorsProof.lean`). -/
 theorem theorem_9_12_of (h973 : induction_9_73_statement)
     (h915 : lemma_9_15_statement) (h966 : estimate_9_66_statement)
     (h970 : estimate_9_70_statement) (hE1 : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ →

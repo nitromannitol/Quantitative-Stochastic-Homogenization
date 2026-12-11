@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.ContinuousCorrectorsLocal
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakCongruence
 import QuantitativeStochasticHomogenization.Ch03.Sec03.FirstOrderLiouvilleReduction
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Homogenization data with continuous, jointly measurable corrector potentials

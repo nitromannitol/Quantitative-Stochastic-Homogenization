@@ -129,7 +129,20 @@ The bound is deterministic (for every `a`). The book's `u` is "the solution of (
 21516-21526: (9.1) and the formula (9.2)), and its proof (AKM.txt 21667-21678) uses `∇u` without
 constructing it. So the gradient is given data, as in Lemma 9.8: `Du` with
 `IsSolutionGradient (semigroupSolution g DyG) Du` is a hypothesis (FILL of the book's implicit
-setting, batch b13), and the bound is for that `Du`. -/
+setting, batch b13), and the bound is for that `Du`.
+
+FILL (batch b14, lc-coord2 2026-12-09T18:55Z): the book's u is the solution of (9.1)
+(AKM.txt 21516-21526); Lemma 8.2 is applied to it in the proof (21667-21678). So, for every `a`,
+`u = semigroupSolution g DyG a` solves (9.1) weakly in `H¹_par,loc((0, ∞) × ℝ^d)` with spatial
+gradient `Du a` (`IsHalfSpaceParabolicSolution`: on every bounded cylinder `B_R × [t₀, t₁]`,
+`0 < t₀ < t₁`, a `PDE.ParH1Function` that is a weak solution, `IsParabolicSolution` with `F = 0`,
+the form Lemma 8.2 (`lemma_8_2`) consumes).
+
+STATEMENT ERRATUM (L92-grad): the printed L∞ gradient bound is replaced by the local L² form the
+proof (AKM.txt 21677-21678, Lemmas 8.1, 8.2) gives; L∞ is false for measurable a (lc-chk 19:21Z
+REAL ERROR); approved lc-coord2 2026-12-09T19:23Z. The gradient half reads: for every `x`,
+`t^{1/2} ‖∇u(t, ·)‖_{L̲²(B_{√t}(x))} ⩽ C t^{-1/2}` (`PDE.eLpMeanNormOn`, volume-normalized, of the
+Euclidean norm of `Du a t`); the `L∞` bound on `u` is kept as printed. -/
 def lemma_9_2_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
@@ -137,11 +150,14 @@ def lemma_9_2_statement : Prop :=
       (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
       (Du : CoefficientField d Λ → ℝ → Vec d → Vec d),
       IsSemigroupDecayData P g G DxG DyG → IsSolutionGradient (semigroupSolution g DyG) Du →
+      (∀ a : CoefficientField d Λ, IsHalfSpaceParabolicSolution a
+        (fun z => semigroupSolution g DyG a z.2 z.1) (fun z => Du a z.2 z.1)) →
       ∀ (a : CoefficientField d Λ) (t : ℝ), 0 < t →
-        essSup (fun x => ENNReal.ofReal |semigroupSolution g DyG a t x|) volume +
-            ENNReal.ofReal (t ^ (1 / 2 : ℝ)) *
-              essSup (fun x => ENNReal.ofReal (euclideanNorm (Du a t x))) volume ≤
-          ENNReal.ofReal (C * t ^ (-(1 / 2 : ℝ)))
+        essSup (fun x => ENNReal.ofReal |semigroupSolution g DyG a t x|) volume ≤
+            ENNReal.ofReal (C * t ^ (-(1 / 2 : ℝ))) ∧
+          ∀ x : Vec d, ENNReal.ofReal (t ^ (1 / 2 : ℝ)) *
+              PDE.eLpMeanNormOn (ball x (Real.sqrt t)) 2 (fun y => euclideanNorm (Du a t y)) ≤
+            ENNReal.ofReal (C * t ^ (-(1 / 2 : ℝ)))
 
 /-! ## Lemma 9.3 -/
 
@@ -245,9 +261,10 @@ variable u′(r, t, x) is F(Br(x))-measurable and satisfies the estimates
 (`C` depends on `C₀(d, Λ)`). "`F(B_r(x))`-measurable" is: almost surely equal to an
 `F(B_r(x))`-measurable random variable (the integral (9.22) of the jointly measurable integrand
 is `F(B_r(x))`-measurable up to a null set; the book does not discuss the exceptional set).
-`∇u′(r, t, ·)` is a weak gradient of `u′(r, t, ·)`, which the statement asserts to exist; (9.23)
-holds for every `a`, and (9.24) for every `a` and almost every `x` (both gradients are
-`L^∞` classes). -/
+(9.23) holds for every `a`.
+
+Statement erratum L94-grad: (9.24) is omitted: it bounds `∇ₓ(u − u′)` while (9.14) is a `∇_y`
+bound; not true for the interface (check errata/L94-grad.md); no consumer uses it. -/
 def lemma_9_4_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ C₀ : ℝ, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
@@ -261,12 +278,9 @@ def lemma_9_4_statement : Prop :=
         ∀ t ∈ Ioc (0 : ℝ) (r ^ 2),
           (∀ x : Vec d, ∃ X : CoefficientField d Λ → ℝ, Measurable[localSigma (ball x r)] X ∧
             (fun a => semigroupSolution g DPr a t x) =ᵐ[P] X) ∧
-          (∀ a, ∀ x : Vec d,
+          ∀ a, ∀ x : Vec d,
             |semigroupSolution g DyG a t x - semigroupSolution g DPr a t x| ≤
-              C * t ^ (-(1 / 2 : ℝ)) * Real.exp (-(r ^ 2) / (C * t))) ∧
-          ∀ a, ∃ Du' : Vec d → Vec d, HasWeakGradient univ (semigroupSolution g DPr a t) Du' ∧
-            ∀ᵐ x ∂(volume : Measure (Vec d)),
-              euclideanNorm (Du a t x - Du' x) ≤ C * t ^ (-(1 : ℝ)) * Real.exp (-(r ^ 2) / (C * t))
+              C * t ^ (-(1 / 2 : ℝ)) * Real.exp (-(r ^ 2) / (C * t))
 
 /-! ## The statement `S(T, K, σ)` and Lemma 9.5 -/
 

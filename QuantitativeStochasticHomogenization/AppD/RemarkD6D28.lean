@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.AppD.RemarkD6Fractional
+import QuantitativeStochasticHomogenization.AppD.FractionalHardyGT1
 
 /-!
 # Remark D.6, (D.28): `p = 2`, every `α > 0` with `α - ⌊α⌋ ≠ 1/2`
@@ -11,7 +12,8 @@ The proof of the Remark (AKM.txt 30096-30124) is the proof of Proposition D.1 lo
   AppD/RemarkD6Fractional.lean);
   the exponent `(α - ⌊α⌋) q = 2(α - ⌊α⌋)` is `≠ 1` exactly when `α - ⌊α⌋ ≠ 1/2` (STATEMENT ERRATUM
   D6-frac), and the zero extension bound for `2(α - ⌊α⌋) > 1` is the hypothesis
-  `ZeroExtensionBoundGT1`;
+  `ZeroExtensionBoundGT1` of `remarkD6_D28_of_zeroExtension`, proved in
+  AppD/FractionalHardyGT1.lean (`zeroExtensionBoundGT1`), whence `remarkD6_D28`;
 * `α = m ∈ ℕ`: Step 2 of Proposition D.1 for `α ∈ ℕ` (AKM.txt 29794-29913) at `p = 2`,
   with the steps
   of the `p > 2` proof of (D.26) (AppD/RemarkD6Local.lean), which use `p > 2` only to get
@@ -264,5 +266,10 @@ theorem remarkD6_D28_of_zeroExtension (hZ : ZeroExtensionBoundGT1 d) :
       integral_congr_ae (by filter_upwards [huu'] with x hx; rw [hx])
     rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero, hint, ← Real.enorm_eq_ofReal_abs]
     exact hb u' hu'm hu' g.1 g.2.1 g.2.2
+
+/-- **Remark D.6, (D.28)** (AKM.txt 30089-30094, proof 30096-30124):
+`remarkD6_D28_of_zeroExtension` with the zero extension bound `zeroExtensionBoundGT1`. -/
+theorem remarkD6_D28 : remarkD6_D28_statement d :=
+  remarkD6_D28_of_zeroExtension (zeroExtensionBoundGT1 d)
 
 end QSH

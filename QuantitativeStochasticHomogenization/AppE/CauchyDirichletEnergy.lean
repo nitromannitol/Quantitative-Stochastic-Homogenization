@@ -390,32 +390,32 @@ section QuadProfile
 variable {M : ℝ} (hM : 0 < M)
 include hM
 
-private theorem quadProfile_sqrt_pos (s : ℝ) : 0 < Real.sqrt (M ^ 2 + s ^ 2) :=
+theorem quadProfile_sqrt_pos (s : ℝ) : 0 < Real.sqrt (M ^ 2 + s ^ 2) :=
   Real.sqrt_pos.2 (by positivity)
 
-private theorem quadProfile_le_sqrt (s : ℝ) : M ≤ Real.sqrt (M ^ 2 + s ^ 2) :=
+theorem quadProfile_le_sqrt (s : ℝ) : M ≤ Real.sqrt (M ^ 2 + s ^ 2) :=
   calc M = Real.sqrt (M ^ 2) := (Real.sqrt_sq hM.le).symm
     _ ≤ Real.sqrt (M ^ 2 + s ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg s])
 
-private theorem quadProfile_sq_sqrt (s : ℝ) : Real.sqrt (M ^ 2 + s ^ 2) ^ 2 = M ^ 2 + s ^ 2 :=
+theorem quadProfile_sq_sqrt (s : ℝ) : Real.sqrt (M ^ 2 + s ^ 2) ^ 2 = M ^ 2 + s ^ 2 :=
   Real.sq_sqrt (by positivity)
 
-private theorem quadProfile_nonneg (s : ℝ) : 0 ≤ quadProfile M s := by
+theorem quadProfile_nonneg (s : ℝ) : 0 ≤ quadProfile M s := by
   unfold quadProfile
   have := quadProfile_le_sqrt hM s
   have : 0 ≤ 2 * M := by linarith
   nlinarith
 
-private theorem quadProfile_zero : quadProfile M 0 = 0 := by
+theorem quadProfile_zero : quadProfile M 0 = 0 := by
   simp [quadProfile, Real.sqrt_sq hM.le]
 
-private theorem quadProfile_le_sq (s : ℝ) : quadProfile M s ≤ s ^ 2 := by
+theorem quadProfile_le_sq (s : ℝ) : quadProfile M s ≤ s ^ 2 := by
   unfold quadProfile
   set q := Real.sqrt (M ^ 2 + s ^ 2)
   have hq2 : q ^ 2 = M ^ 2 + s ^ 2 := quadProfile_sq_sqrt hM s
   nlinarith [sq_nonneg (q - M)]
 
-private theorem sq_sub_quadProfile_le (s : ℝ) : s ^ 2 - quadProfile M s ≤ s ^ 4 / (4 * M ^ 2) := by
+theorem sq_sub_quadProfile_le (s : ℝ) : s ^ 2 - quadProfile M s ≤ s ^ 4 / (4 * M ^ 2) := by
   unfold quadProfile
   have hqM := quadProfile_le_sqrt hM s
   set q := Real.sqrt (M ^ 2 + s ^ 2)
@@ -425,11 +425,11 @@ private theorem sq_sub_quadProfile_le (s : ℝ) : s ^ 2 - quadProfile M s ≤ s 
   rw [le_div_iff₀ (by positivity), hs4, hs2]
   nlinarith [mul_nonneg (pow_nonneg (sub_nonneg.2 hqM) 3) (by linarith : (0 : ℝ) ≤ q + 3 * M)]
 
-private theorem contDiff_quadProfile : ContDiff ℝ 2 (quadProfile M) := by
+theorem contDiff_quadProfile : ContDiff ℝ 2 (quadProfile M) := by
   have h1 : ContDiff ℝ 2 (fun s : ℝ => M ^ 2 + s ^ 2) := contDiff_const.add (contDiff_id.pow 2)
   exact contDiff_const.mul ((h1.sqrt fun s => by positivity).sub contDiff_const)
 
-private theorem hasDerivAt_quadProfile_sqrt (s : ℝ) :
+theorem hasDerivAt_quadProfile_sqrt (s : ℝ) :
     HasDerivAt (fun y => Real.sqrt (M ^ 2 + y ^ 2)) (s / Real.sqrt (M ^ 2 + s ^ 2)) s := by
   have h1 : HasDerivAt (fun y : ℝ => M ^ 2 + y ^ 2) (2 * s) s := by
     simpa using ((hasDerivAt_id s).pow 2).const_add (M ^ 2)
@@ -437,11 +437,11 @@ private theorem hasDerivAt_quadProfile_sqrt (s : ℝ) :
   convert h2 using 1
   exact (mul_div_mul_left s _ two_ne_zero).symm
 
-private theorem deriv_quadProfile :
+theorem deriv_quadProfile :
     deriv (quadProfile M) = fun s => 2 * M * (s / Real.sqrt (M ^ 2 + s ^ 2)) :=
   funext fun s => (((hasDerivAt_quadProfile_sqrt hM s).sub_const M).const_mul (2 * M)).deriv
 
-private theorem deriv_deriv_quadProfile (s : ℝ) :
+theorem deriv_deriv_quadProfile (s : ℝ) :
     deriv (deriv (quadProfile M)) s = 2 * (M / Real.sqrt (M ^ 2 + s ^ 2)) ^ 3 := by
   rw [deriv_quadProfile hM]
   have hq := quadProfile_sqrt_pos hM s
@@ -458,7 +458,7 @@ private theorem deriv_deriv_quadProfile (s : ℝ) :
   rw [e1]
   field_simp
 
-private theorem abs_deriv_quadProfile_le (s : ℝ) :
+theorem abs_deriv_quadProfile_le (s : ℝ) :
     |deriv (quadProfile M) s| ≤ 2 * M ∧ |deriv (quadProfile M) s| ≤ 2 * |s| := by
   rw [deriv_quadProfile hM]
   have hq := quadProfile_sqrt_pos hM s
@@ -474,7 +474,7 @@ private theorem abs_deriv_quadProfile_le (s : ℝ) :
         mul_le_mul_of_nonneg_left (div_le_one_of_le₀ hqM hq.le) (by positivity)
       _ = 2 * |s| := mul_one _
 
-private theorem deriv_deriv_quadProfile_mem (s : ℝ) :
+theorem deriv_deriv_quadProfile_mem (s : ℝ) :
     0 ≤ deriv (deriv (quadProfile M)) s ∧ deriv (deriv (quadProfile M)) s ≤ 2 := by
   rw [deriv_deriv_quadProfile hM]
   have hq := quadProfile_sqrt_pos hM s
@@ -482,7 +482,7 @@ private theorem deriv_deriv_quadProfile_mem (s : ℝ) :
   have h1 : M / Real.sqrt (M ^ 2 + s ^ 2) ≤ 1 := div_le_one_of_le₀ (quadProfile_le_sqrt hM s) hq.le
   exact ⟨by positivity, by nlinarith [pow_le_one₀ h0 h1 (n := 3)]⟩
 
-private theorem lipschitzWith_quadProfile : LipschitzWith (Real.toNNReal (2 * M)) (quadProfile M) := by
+theorem lipschitzWith_quadProfile : LipschitzWith (Real.toNNReal (2 * M)) (quadProfile M) := by
   refine lipschitzWith_of_nnnorm_deriv_le
     ((contDiff_quadProfile hM).differentiable (by norm_num)) fun s => ?_
   rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (by positivity), Real.norm_eq_abs]
@@ -490,7 +490,7 @@ private theorem lipschitzWith_quadProfile : LipschitzWith (Real.toNNReal (2 * M)
 
 end QuadProfile
 
-private theorem tendsto_quadProfile (s : ℝ) :
+theorem tendsto_quadProfile (s : ℝ) :
     Tendsto (fun n : ℕ => quadProfile ((n : ℝ) + 1) s) atTop (𝓝 (s ^ 2)) := by
   have hlow : Tendsto (fun n : ℕ => s ^ 2 - s ^ 4 * (1 / ((n : ℝ) + 1))) atTop (𝓝 (s ^ 2)) := by
     simpa using (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (s ^ 4)).const_sub (s ^ 2)

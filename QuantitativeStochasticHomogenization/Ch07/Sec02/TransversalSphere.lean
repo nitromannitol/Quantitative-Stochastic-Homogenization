@@ -21,7 +21,9 @@ The surface is a general piece `S` given by hypotheses: `S` is compact and Lebes
 * The angle: by compactness, there is `θ₀ > 0` with `abs(n(p) · (p - c)) ≤ (1 - 2θ₀) r` on
   `S ∩ ∂B_r(c)` (`exists_transversal_sphere`). The thickening lemma
   `exists_thickening_forall_lt_of_isCompact` carries a strict lower bound from a compact set to a
-  neighbourhood; the smooth maximum step uses it.
+  neighbourhood; the smooth maximum step uses its Euclidean form
+  `exists_euclidean_nhds_forall_lt_of_isCompact`. (`Metric.thickening` and `Metric.ball` on
+  `Vec d` are in the sup metric, that is, cubes.)
 
 Spheres and the scalar product are Euclidean (`dot`, `euclideanSq`, `euclideanNorm`,
 `originBall`). The norm of `Vec d` is the sup norm; it enters only through the topology.
@@ -181,6 +183,30 @@ theorem exists_thickening_forall_lt_of_isCompact {T W : Set (Vec d)} {F : Vec d 
   have hTO : T ⊆ W ∩ F ⁻¹' Ioi θ := fun p hp => ⟨hTW hp, hθ p hp⟩
   obtain ⟨η₀, hη₀, hsub⟩ := hT.exists_thickening_subset_open hO hTO
   exact ⟨η₀, hη₀, fun x hx => (hsub hx).1, fun x hx => (hsub hx).2⟩
+
+/-- The sup norm of `Vec d` is at most the Euclidean norm. -/
+theorem norm_le_euclideanNorm_ts (v : Vec d) : ‖v‖ ≤ euclideanNorm v := by
+  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
+  rw [Real.norm_eq_abs]
+  unfold euclideanSq dot
+  have h := Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg (v j))
+    (Finset.mem_univ i)
+  exact Real.abs_le_sqrt (by rw [sq]; exact h)
+
+/-- **The neighbourhood `η₀` with Euclidean balls.** Under the hypotheses of
+`exists_thickening_forall_lt_of_isCompact`, there is `η₀ > 0` such that every `x` with
+`abs(x - p) < η₀` (Euclidean) for some `p ∈ T` lies in `W` and satisfies `θ < F x`. The
+thickening of `Vec d` is in the sup metric (cubes); a Euclidean ball lies in the cube of the same
+radius, so the conclusion holds for Euclidean balls. -/
+theorem exists_euclidean_nhds_forall_lt_of_isCompact {T W : Set (Vec d)} {F : Vec d → ℝ}
+    {θ : ℝ} (hT : IsCompact T) (hW : IsOpen W) (hTW : T ⊆ W) (hF : ContinuousOn F W)
+    (hθ : ∀ p ∈ T, θ < F p) :
+    ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ x p, p ∈ T → euclideanNorm (x - p) < η₀ → x ∈ W ∧ θ < F x := by
+  obtain ⟨η₀, hη₀, hW', hF'⟩ := exists_thickening_forall_lt_of_isCompact hT hW hTW hF hθ
+  have hmem : ∀ x p, p ∈ T → euclideanNorm (x - p) < η₀ → x ∈ thickening η₀ T :=
+    fun x p hp h => mem_thickening_iff.2
+      ⟨p, hp, by rw [dist_eq_norm]; exact (norm_le_euclideanNorm_ts _).trans_lt h⟩
+  exact ⟨η₀, hη₀, fun x p hp h => ⟨hW' (hmem x p hp h), hF' x (hmem x p hp h)⟩⟩
 
 /-- The contact set `S ∩ ∂B_r(c)` of a compact `S` is compact. -/
 theorem isCompact_inter_sphere_ts {S : Set (Vec d)} (hS : IsCompact S) (c : Vec d) (r : ℝ) :
