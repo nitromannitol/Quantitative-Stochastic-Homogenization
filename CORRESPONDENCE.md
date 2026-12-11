@@ -5381,8 +5381,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - Definition B.2, the case `k = 1`: `QSH.IsW1p U p u g` (`u` and `g` in `L^p(U)`, `∇u = g` weakly in
   `U` in the sense of `HasWeakGradient`), the norm (B.1) `QSH.w1pNorm U p u g =
   ‖u‖_{L^p(U)} + ∑ᵢ ‖gᵢ‖_{L^p(U)}` with values in `[0, ∞]`, and `QSH.IsW01p U p u g`, the closure of
-  the test functions `IsSpatialTest U` for this norm. The spaces with `k ≥ 2`, the rescaled norm
-  `‖v‖_{W̲^{k,p}(U)}` for `|U| < ∞` and `W^{k,p}_loc(U)` are not defined.
+  the test functions `IsSpatialTest U` for this norm. The spaces for every `k`, the rescaled norm
+  and `W^{k,p}_loc(U)`: see the next section.
 - Norms: the volume-normalized norm `‖f‖_{L̲^q(U)}` of the book is `PDE.eLpMeanNormOn U q f` of the
   elliptic regularity library (the `L^q` norm for the normalized restricted volume); `|∇v|` is the
   Euclidean norm. In (B.7) and (B.8) the norms of `v - w` and `∇v` are the normalized ones: this
@@ -5412,6 +5412,64 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   `C(p, U, d)`. Proof: `PDE.exists_convexSobolevPoincare_constant` and the passage between
   normalized and unnormalized norms. Bounded Lipschitz domains (Definition B.1) and the fractional
   case (Definition B.3) are not done.
+
+## Appendix B: Definition B.2 for every `k`, Theorems B.8, B.9 and B.10 for every `k` (`AppB/SobolevSpacesK.lean`, `AppB/TheoremB8K.lean`, `AppB/PolynomialCorrection.lean`, `AppB/TheoremB9K.lean`, `AppB/TheoremB10K.lean`)
+
+Statements: the approved draft qa-155 (batch qa-198), token for token.
+- Definition B.2 (AKM 28241-28264): `QSH.IsWkp U p k u g`, `u ∈ W^{k,p}(U)` given with its weak
+  derivatives `g l = ∂_{l₁} ⋯ ∂_{l_m} u` along the lists `l` of coordinates, `|l| ≤ k` (each `g l`
+  in `L^p(U)`, `g (i :: l) = ∂_i (g l)` weakly in `U`, `g [] = u`); the norm (B.1) `QSH.wkpNorm`,
+  summed over lists, so a multi-index `β` is counted `|β|!/β!` times (a norm equivalent to the
+  printed one up to `C(k, d)`); the rescaled norm `QSH.wkpNormRescaled`; `QSH.IsW0kp`, the closure
+  of `IsSpatialTest U` for (B.1), the derivatives of a test being `QSH.listDerivative`;
+  `QSH.IsWkpLoc`; `|∇^k u|` as `QSH.kGradNorm k g = (Σ_{|l| = k} |g l|²)^{1/2}`. The case `k = 1`
+  is `IsW1p` and `w1pNorm` (`QSH.isWkp_one_iff`, `QSH.wkpNorm_one`), the case `k = 2` gives `IsW2p`
+  (`QSH.IsWkp.isW2p`).
+- Theorem B.8 (AKM 28409-28413): `QSH.theorem_B_8`, every `k ≥ 1`, `p ∈ [1, d/k)`, `C(k, p, d)`,
+  with the norm `wkpNorm`. Filled gap (AKM 28266, cited from [96]): induction on `k` from
+  `theorem_B_8_one`; every `g l`, `|l| ≤ k - 1`, is in `W^{1,p}(ℝ^d)`, hence in `L^{p₁}`,
+  `p₁ = dp/(d - p)`, so the family is in `W^{k-1,p₁}(ℝ^d)` with norm `≤ 2C ‖v‖_{W^{k,p}}`
+  (`QSH.IsWkp.lift_exponent`), and `(k - 1) p₁ < d`, `dp₁/(d - (k - 1)p₁) = dp/(d - kp)`
+  (`QSH.appB_sobolev_exponent_step`).
+- Theorem B.9 (AKM 28419-28427): `QSH.theorem_B_9`, every `k ≥ 1`, `p ∈ [1, d/k)`, on the balls
+  `B_r(z)`; the infimum runs over the polynomials `P` of total degree `≤ k - 1` (`MvPolynomial`),
+  the norms of `v - P` and `|∇^k v|` are the normalized ones (the lost underlines, read from the
+  factor `r^k`); the second conjunct is the `W^{k,p}_0(B_r(z))` statement with `w = 0`. Filled gap
+  (AKM 28266, cited from [96]): induction on `k` from `theorem_B_9_one`, with `p₁ = dp/(d - p)`.
+  For (B.7), the weak derivatives along permuted lists agree (`QSH.IsWkp.ae_eq_of_perm`), so there
+  is a polynomial of degree `≤ k - 1` whose derivatives of order `k - 1` are the averages of those
+  of `v` (`QSH.IsWkp.exists_polynomial_correction`, built from `QSH.topPolynomial`); the
+  Sobolev–Poincaré inequality with the average (`QSH.exists_mean_poincare_one`) bounds those of
+  `v - P` in `L̲^{p₁}` by `C r ‖∇^k v‖_{L̲^p}`, and `v - P ∈ W^{k-1,p₁}(B_r(z))`
+  (`QSH.appB_poincare_step`). For `W^{k,p}_0`, every `∂^l v`, `|l| ≤ k - 1`, is in `W^{1,p}_0(B_r(z))`
+  (`QSH.IsW0kp.isW01p`), so the zero-boundary `k = 1` inequality applies, and
+  `v ∈ W^{k-1,p₁}_0(B_r(z))` (`QSH.IsW0kp.lift_exponent`, `QSH.appB_zero_step`).
+- Theorem B.10 (AKM 28433-28442): `QSH.theorem_B_10`, every `k ≥ 1`, `d ≥ 1`, `p ∈ [1, ∞]` (an
+  element of `[0, ∞]`) with `d < kp`, `C(k, p, d)`. The three conjuncts are (B.8) on the balls
+  `B_r(z)` (infimum over the polynomials of total degree `≤ k - 1`, `L^∞` norm of `v - P`,
+  normalized norm of `|∇^k v|`), (B.8) with `w = 0` on `W^{k,p}_0(B_r(z))`, and (B.9) with the norm
+  `wkpNorm`. Filled gap (AKM 28266, cited from [96]): induction on `k` from `theorem_B_10_one`.
+  - A Morrey exponent is `d < p`, or `d = p = 1`. For it, `‖f - (f)_{B_r}‖_{L^∞(B_r)} ≤ C r
+    ‖∇f‖_{L̲^p(B_r)}` on `W^{1,p}(B_r(z))` (`QSH.exists_morrey_average`) and `‖f‖_{L^∞(B_r)} ≤ C r
+    ‖∇f‖_{L̲^p(B_r)}` on `W^{1,p}_0(B_r(z))` (`QSH.exists_morrey_zero`). For `d = p = 1` (allowed
+    when `k ≥ 2`; `theorem_B_10_one` needs `d < p` and Theorem B.9 needs `p < d`) these are the
+    fundamental theorem of calculus on a line (`QSH.ofReal_abs_sub_le_lintegral_fderiv_one`),
+    passed to `W^{1,1}` by the smooth convex approximants (`QSH.ae_abs_sub_integralAverage_le_one`)
+    and to `W^{1,1}_0` along the approximating test functions
+    (`QSH.eLpNorm_top_le_of_isW01p_of_test`).
+  - One step from order `k + 1` at `p` to order `k` at `q` with `1 ≤ q`, `d < kq`: for a Morrey
+    exponent `q = ∞`, subtracting the polynomial of degree `≤ k` whose derivatives of order `k` are
+    the averages of those of `v` (`QSH.morrey_step`; zero-boundary: `QSH.morrey_zero_step`, no
+    polynomial); otherwise `p ≤ d`, the exponent is lowered to `p' = p` if `p < d` and to
+    `p' = d - 1/2` if `p = d ≥ 2` (`QSH.exists_lower_exponent`, Hölder on the ball), and
+    `q = dp'/(d - p')` by `QSH.appB_poincare_step`, `QSH.appB_zero_step`, `QSH.IsW0kp.lift_exponent`
+    (`QSH.exists_ball_step`, `QSH.exists_ball_zero_step`). The inductions are
+    `QSH.theorem_B_10_ball` and `QSH.theorem_B_10_zero`.
+  - (B.9): `L^d(ℝ^d)` is not contained in `L^{p'}(ℝ^d)` for `p' < d`, so the case `p = d` is done
+    locally: on the balls `B = B_{√d}(z)`, `‖v‖_{L^∞(B)} ≤ C Σ_{|l| ≤ k} ‖∂^l v‖_{L̲^p(B)}`
+    (`QSH.wkpMeanNorm`) by the same induction (`QSH.exists_morrey_local`, `QSH.lift_exponent_local`,
+    `QSH.exists_eLpNorm_top_le_wkpMeanNorm_ball`); these balls, `z ∈ ℤ^d`, cover `ℝ^d` and have
+    volume at least `1` (`QSH.eLpNorm_top_le_wkpNorm_univ`).
 
 ## Appendix B: Proposition B.11 on bounded Lipschitz domains for `H¹` functions (`AppB/StarShapedRiesz.lean`, `AppB/RieszPotentialBound.lean`, `AppB/StarShapedSobolevPoincare.lean`, `AppB/LipschitzStarShapedCover.lean`, `AppB/SobolevPoincareGluing.lean`, `AppB/LipschitzSobolevPoincare.lean`)
 
