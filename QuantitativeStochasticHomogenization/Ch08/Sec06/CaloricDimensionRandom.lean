@@ -784,15 +784,17 @@ theorem ae_caloricGrowthSpace_span_of_independent_of_8_3 (h83 : theorem_8_3_rand
 
 /-! ## `c + ℓ_ξ + φ_ξ` belongs to `A_1(Q_∞)`
 
-A time-independent function whose slice solves the elliptic equation solves the parabolic
-equation: the time term vanishes by the fundamental theorem of calculus on each line `{x} × I`
-(the test vanishes at both ends of `I`), the space term vanishes on each slice `U × {t}`, the slice
-of the test being `C¹` with compact support in `U`, hence in `H¹₀(U)` (`H01_of_contDiff_one`).
+Filled gap: the print uses `c + ℓ_ξ + φ_ξ ∈ A_1(Q_∞)` in (8.93) (AKM 21294-21300) without proof
+(route audit ra220). A time-independent function whose slice solves the elliptic equation solves the
+parabolic equation: the time term vanishes by the fundamental theorem of calculus on each line `{x}
+× I` (the test vanishes at both ends of `I`), the space term vanishes on each slice `U × {t}`, the
+slice of the test being `C¹` with compact support in `U`, hence in `H¹₀(U)` (`H01_of_contDiff_one`).
 The growth `o(r²)` of `c + ℓ_ξ + φ_ξ` is the growth of the element of `A_1` of Section 3.3
 (`ae_exists_harmonicA1_correctedAffine`). -/
 
 /-- **A time-independent solution of `∇·F = 0` solves `∂ₜu = ∇·F`**: if `u(x, t) = f(x)` on
-`U × (t₁, t₂]` with `f, F ∈ L²(U)` and `∇·F = 0` weakly in `U`, then `∂ₜu = ∇·F` weakly. -/
+`U × (t₁, t₂]` with `f, F ∈ L²(U)` and `∇·F = 0` weakly in `U`, then `∂ₜu = ∇·F` weakly.
+Filled gap (not printed; used in (8.93), AKM 21294-21300). -/
 theorem isParabolicFluxSolution_of_time_independent {U : Set (Vec d)} (hU : IsOpen U)
     (hUf : volume U ≠ ⊤) {t₁ t₂ : ℝ} (u : PDE.ParH1Function U (Ioc t₁ t₂)) {f : Vec d → ℝ}
     {F : Vec d → Vec d} (hu : ∀ z, u.toFun z = f z.1) (hf : MemLp f 2 (volume.restrict U))
@@ -962,7 +964,8 @@ theorem isParabolicSolution_correctedAffineCylinderParH1 (S : HomogenizationData
 /-- **`c + ℓ_ξ + φ_ξ ∈ A_1(Q_∞)`**: it solves the equation in every `Q_R`
 (`isParabolicSolution_correctedAffineCylinderParH1`), and `r⁻² ‖c + ℓ_ξ + φ_ξ‖_{L̲²(Q_r)}`, the
 same quantity on `B_r` (`scalarRms_prod_comp_fst`), tends to `0` by the growth of the element `w`
-of `A_1` of Section 3.3 with potential `ℓ_ξ + φ_ξ`. -/
+of `A_1` of Section 3.3 with potential `ℓ_ξ + φ_ξ`. Filled gap (not printed; used in (8.93),
+AKM 21294-21300). -/
 theorem correctedAffine_mem_caloricGrowthSpace (S : HomogenizationData Pr)
     (a : CoefficientField d Λ)
     (hloc : ∀ k : Fin d, ∀ R : ℝ, 0 < R →
