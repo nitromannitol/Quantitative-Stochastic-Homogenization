@@ -200,6 +200,176 @@ theorem corrector_ibp {u : Vec d → ℝ} {Du : Vec d → Vec d} (hw : HasWeakGr
   rw [integral_add (h1 i) (h2 i), hi i]
   ring
 
+/-! ## Hölder's inequality against the two Gaussians (AKM.txt 22521-22545) -/
+
+theorem euclideanSq_sub_comm₉ (u v : Vec d) : euclideanSq (u - v) = euclideanSq (v - u) := by
+  unfold euclideanSq dot
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [Pi.sub_apply]
+  ring
+
+theorem continuous_gaussianDecay₉ (α t : ℝ) : Continuous (gaussianDecay α t : Vec d → ℝ) := by
+  show Continuous fun x : Vec d => t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq x) / (4 * t))
+  unfold euclideanSq dot
+  fun_prop
+
+theorem gaussianDecay_sub_comm (β t : ℝ) (u v : Vec d) :
+    gaussianDecay β t (u - v) = gaussianDecay β t (v - u) := by
+  unfold gaussianDecay
+  rw [euclideanSq_sub_comm₉]
+
+theorem euclideanHeatKernel_sub_comm (t : ℝ) (u v : Vec d) :
+    euclideanHeatKernel t (u - v) = euclideanHeatKernel t (v - u) := by
+  unfold euclideanHeatKernel
+  rw [euclideanSq_sub_comm₉]
+
+/-- **The Gaussian convolution** (8.62): `∫ G_β(t, z − y) G_β(s, x − z) dz = (4π/β)^{d/2} G_β(t + s, y − x)`
+for `G_β(t, w) = t^{-d/2} e^{-β|w|²/(4t)}`, with the integrability. -/
+theorem integral_gaussianDecay_mul {β t s : ℝ} (hβ : 0 < β) (ht : 0 < t) (hs : 0 < s)
+    (x y : Vec d) :
+    Integrable (fun z => gaussianDecay β t (z - y) * gaussianDecay β s (x - z)) ∧
+    ∫ z, gaussianDecay β t (z - y) * gaussianDecay β s (x - z) =
+      (4 * Real.pi / β) ^ ((d : ℝ) / 2) * gaussianDecay β (t + s) (y - x) := by
+  set c := (4 * Real.pi / β) ^ ((d : ℝ) / 2) with hc
+  have hc0 : 0 ≤ c := Real.rpow_nonneg (by positivity) _
+  have hpt : ∀ z, gaussianDecay β t (z - y) * gaussianDecay β s (x - z) =
+      c * (euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x)) := by
+    intro z
+    rw [gaussianDecay_eq_mul_euclideanHeatKernel hβ ht, euclideanHeatKernel_sub_comm,
+      gaussianDecay_sub_comm β s x z]
+    ring
+  have hlin := lintegral_heatKernel_mul_gaussianDecay (d := d) hβ ht hs x y
+  have hcont : Continuous fun z => euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) :=
+    ((continuous_euclideanHeatKernel_space _).comp (continuous_const.sub continuous_id)).mul
+      ((continuous_gaussianDecay₉ β s).comp (continuous_id.sub continuous_const))
+  have hnn : ∀ z, 0 ≤ euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) := fun z =>
+    mul_nonneg (euclideanHeatKernel_pos' (div_pos ht hβ) _).le (gaussianDecay_pos hs _).le
+  have hlin' : ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (t / β) (y - z) *
+      gaussianDecay β s (z - x)) = ENNReal.ofReal (gaussianDecay β (t + s) (y - x)) := by
+    rw [← hlin]
+    refine lintegral_congr fun z => ?_
+    rw [ENNReal.ofReal_mul (euclideanHeatKernel_pos' (div_pos ht hβ) _).le]
+  have hint : Integrable fun z => euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) := by
+    refine ⟨hcont.aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hnn), hlin']
+    exact ENNReal.ofReal_lt_top
+  have hval : ∫ z, euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) =
+      gaussianDecay β (t + s) (y - x) := by
+    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hnn) hcont.aestronglyMeasurable,
+      hlin', ENNReal.toReal_ofReal (gaussianDecay_pos (by linarith) _).le]
+  refine ⟨(hint.const_mul c).congr (Eventually.of_forall fun z => (hpt z).symm), ?_⟩
+  rw [integral_congr_ae (Eventually.of_forall hpt), integral_const_mul, hval]
+
+/-- `G_{2α}(t, v) G_γ(t, v) = G_{α+γ/2}(t, v)²`. -/
+theorem gaussianDecay_mul_eq_sq (α γ t : ℝ) (v : Vec d) :
+    gaussianDecay (2 * α) t v * gaussianDecay γ t v = gaussianDecay (α + γ / 2) t v ^ 2 := by
+  unfold gaussianDecay
+  have he : Real.exp (-(2 * α * euclideanSq v) / (4 * t)) * Real.exp (-(γ * euclideanSq v) / (4 * t)) =
+      Real.exp (-((α + γ / 2) * euclideanSq v) / (4 * t)) *
+        Real.exp (-((α + γ / 2) * euclideanSq v) / (4 * t)) := by
+    rw [← Real.exp_add, ← Real.exp_add]
+    congr 1
+    ring
+  calc t ^ (-(d : ℝ) / 2) * Real.exp (-(2 * α * euclideanSq v) / (4 * t)) *
+        (t ^ (-(d : ℝ) / 2) * Real.exp (-(γ * euclideanSq v) / (4 * t)))
+      = t ^ (-(d : ℝ) / 2) * t ^ (-(d : ℝ) / 2) * (Real.exp (-(2 * α * euclideanSq v) / (4 * t)) *
+          Real.exp (-(γ * euclideanSq v) / (4 * t))) := by ring
+    _ = _ := by rw [he]; ring
+
+/-- `G_{α'}(s, u)² ≤ s^{-d/2} G_{2α}(s, u)` for `α ≤ α'`. -/
+theorem gaussianDecay_sq_le {α α' s : ℝ} (hαα' : α ≤ α') (hs : 0 < s) (u : Vec d) :
+    gaussianDecay α' s u ^ 2 ≤ s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) s u := by
+  unfold gaussianDecay
+  have hq : 0 ≤ euclideanSq u := by
+    unfold euclideanSq dot
+    exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+  have he : Real.exp (-(α' * euclideanSq u) / (4 * s)) ^ 2 ≤
+      Real.exp (-(2 * α * euclideanSq u) / (4 * s)) := by
+    rw [sq, ← Real.exp_add]
+    refine Real.exp_le_exp.2 ?_
+    rw [← add_div, div_le_div_iff_of_pos_right (by positivity)]
+    nlinarith
+  have hp : 0 ≤ s ^ (-(d : ℝ) / 2) := Real.rpow_nonneg hs.le _
+  calc (s ^ (-(d : ℝ) / 2) * Real.exp (-(α' * euclideanSq u) / (4 * s))) ^ 2
+      = s ^ (-(d : ℝ) / 2) * (s ^ (-(d : ℝ) / 2) * Real.exp (-(α' * euclideanSq u) / (4 * s)) ^ 2) := by
+        ring
+    _ ≤ s ^ (-(d : ℝ) / 2) * (s ^ (-(d : ℝ) / 2) * Real.exp (-(2 * α * euclideanSq u) / (4 * s))) := by
+        gcongr
+
+/-- **Hölder's inequality of Step 1** (AKM.txt 22521-22545), in the form `ab ≤ λa²/2 + b²/(2λ)`
+with `a = F Φ(t/γ, · − y)^{1/2}` (the factor bounded by Lemma 3.17, Proposition 6.2 and (8.61))
+and `b` the rest of the two Gaussians: for `α' = α + γ/2`,
+`∫ F G_{α'}(t, · − y) G_{α'}(s, x − ·) ≤ (λ/2) ∫ Φ(t/γ, · − y) F² +
+  (2λ)⁻¹ (4π/γ)^{d/2} (4π/(2α))^{d/2} s^{-d/2} G_{2α}(t + s, y − x)`, with the integrability. -/
+theorem gaussian_amgm {α γ t s lam : ℝ} (hα : 0 < α) (hγ : 0 < γ) (ht : 0 < t) (hs : 0 < s)
+    (hlam : 0 < lam) (x y : Vec d) {F : Vec d → ℝ} (hF0 : ∀ z, 0 ≤ F z)
+    (hFm : AEStronglyMeasurable F volume)
+    (hF2 : Integrable fun z => euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) :
+    Integrable (fun z => F z * gaussianDecay (α + γ / 2) t (z - y) *
+      gaussianDecay (α + γ / 2) s (x - z)) ∧
+    ∫ z, F z * gaussianDecay (α + γ / 2) t (z - y) * gaussianDecay (α + γ / 2) s (x - z) ≤
+      lam / 2 * (∫ z, euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) +
+        (2 * lam)⁻¹ * ((4 * Real.pi / γ) ^ ((d : ℝ) / 2) * s ^ (-(d : ℝ) / 2) *
+          ((4 * Real.pi / (2 * α)) ^ ((d : ℝ) / 2) * gaussianDecay (2 * α) (t + s) (y - x))) := by
+  set α' := α + γ / 2 with hα'
+  set cγ := (4 * Real.pi / γ) ^ ((d : ℝ) / 2) with hcγ
+  have hcγ0 : 0 ≤ cγ := Real.rpow_nonneg (by positivity) _
+  have hsd : 0 ≤ s ^ (-(d : ℝ) / 2) := Real.rpow_nonneg hs.le _
+  obtain ⟨hQi, hQv⟩ := integral_gaussianDecay_mul (d := d) (by positivity : 0 < 2 * α) ht hs x y
+  set Q : Vec d → ℝ := fun z => cγ * s ^ (-(d : ℝ) / 2) *
+    (gaussianDecay (2 * α) t (z - y) * gaussianDecay (2 * α) s (x - z)) with hQ
+  have hQi' : Integrable Q := hQi.const_mul _
+  -- the pointwise inequality
+  have hpt : ∀ z, F z * gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z) ≤
+      lam / 2 * (euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) + (2 * lam)⁻¹ * Q z := by
+    intro z
+    set w := euclideanHeatKernel (t / γ) (z - y)
+    have hw : 0 < w := euclideanHeatKernel_pos' (div_pos ht hγ) _
+    set P := gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z)
+    have hE1 : cγ * gaussianDecay (2 * α) t (z - y) * w = gaussianDecay α' t (z - y) ^ 2 := by
+      rw [← gaussianDecay_mul_eq_sq α γ t (z - y), gaussianDecay_eq_mul_euclideanHeatKernel hγ ht]
+      ring
+    have hE2 := gaussianDecay_sq_le (d := d) (α := α) (α' := α') (by linarith) hs (x - z)
+    have hQw : P ^ 2 ≤ Q z * w := by
+      have h0 : 0 ≤ gaussianDecay α' t (z - y) ^ 2 := sq_nonneg _
+      calc P ^ 2 = gaussianDecay α' t (z - y) ^ 2 * gaussianDecay α' s (x - z) ^ 2 := by ring
+        _ ≤ gaussianDecay α' t (z - y) ^ 2 *
+            (s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) s (x - z)) :=
+          mul_le_mul_of_nonneg_left hE2 h0
+        _ = Q z * w := by rw [← hE1]; simp only [hQ]; ring
+    have hkey : 2 * lam * w * (F z * P) ≤ lam ^ 2 * w ^ 2 * F z ^ 2 + Q z * w := by
+      nlinarith [sq_nonneg (lam * w * F z - P)]
+    have h2 : 0 < 2 * lam * w := by positivity
+    have : F z * P ≤ (lam ^ 2 * w ^ 2 * F z ^ 2 + Q z * w) / (2 * lam * w) := by
+      rw [le_div_iff₀ h2]
+      linarith
+    calc F z * gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z) = F z * P := by ring
+      _ ≤ (lam ^ 2 * w ^ 2 * F z ^ 2 + Q z * w) / (2 * lam * w) := this
+      _ = lam / 2 * (w * F z ^ 2) + (2 * lam)⁻¹ * Q z := by
+          field_simp
+  have hRi : Integrable fun z => lam / 2 * (euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) +
+      (2 * lam)⁻¹ * Q z := (hF2.const_mul _).add (hQi'.const_mul _)
+  have hLm : AEStronglyMeasurable (fun z => F z * gaussianDecay α' t (z - y) *
+      gaussianDecay α' s (x - z)) volume :=
+    (hFm.mul ((continuous_gaussianDecay₉ α' t).comp
+      (continuous_id.sub continuous_const)).aestronglyMeasurable).mul
+      ((continuous_gaussianDecay₉ α' s).comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+  have hLi : Integrable fun z => F z * gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z) := by
+    refine hRi.mono' hLm (Eventually.of_forall fun z => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (mul_nonneg (hF0 z)
+      (gaussianDecay_pos ht _).le) (gaussianDecay_pos hs _).le)]
+    exact hpt z
+  refine ⟨hLi, ?_⟩
+  calc ∫ z, F z * gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z)
+      ≤ ∫ z, (lam / 2 * (euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) + (2 * lam)⁻¹ * Q z) :=
+        integral_mono hLi hRi hpt
+    _ = lam / 2 * (∫ z, euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) + (2 * lam)⁻¹ * ∫ z, Q z := by
+        rw [integral_add (hF2.const_mul _) (hQi'.const_mul _), integral_const_mul,
+          integral_const_mul]
+    _ = _ := by
+        simp only [hQ]
+        rw [integral_const_mul, hQv]
+
 end Lemma99Step1
 
 end QSH
