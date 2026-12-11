@@ -6312,6 +6312,20 @@ side is $O(L^{-2})$.
   Status: printed route with the filled gap L331-unif and the approved errata E-3.31-bc, E3-31-large
   (DEVIATIONS.md); route audit qa-r14 PASS.
 
+## Section 3.5: Lemma 3.35, Lemma 3.37 and Theorem 3.38 (`Ch03/Sec05/Theorem338Statements.lean`)
+
+- Status: statements approved (lc-coord2 2026-12-11, statement batch qa-358; checks lc-chk MATCH, lc-chk2
+  `drafts/coord-check-qa-358.md`), proofs not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
+  `halfSpaceHarmonicSpace` and `halfSpaceGrowthSpace` are `Ā_k(H_e)` and `A_k(H_e)` (AKM 7819, 7918-7922; the
+  first display's `u ∈ A(ℝ^d)` read as `Ā(H_e)`, reading D1). `Lemma335Statement` (3.144), `Lemma337Statement`
+  (3.145)-(3.146), with `γ ∈ (0, 1]` and `g` of class `C^k` quantified, `Theorem338Statement` (3.147)-(3.150) in the
+  form of `theorem_3_8_uniform`, its constants depending on `s` (E-T38c-enlarge, extended to Theorem 3.38; DEVIATIONS
+  row). `lemma_3_31_half_space_statement`: the printed Lemma 3.31 at `U = H_e` (needed by Exercise 3.39).
+- Rulings for the proofs (lc-coord2 2026-12-11): erratum E-3.35-q (the step "we may assume `q = 0`", AKM
+  7855-7856, needs `‖q‖_{L̲²(E_r)} ⩽ C ‖u‖_{L̲²(E_r)} + C r^{k+γ} [∇^k g]_{C^{0,γ}}`, which is not printed; filled by a
+  Green-identity duality bound); the display of Lemma 3.37 has print slips (`B_t` for `E_t`, the power of `2`, `α = 0`);
+  Exercise 3.39 uses mixed-degree forms of Lemmas 3.35 and 3.37 (filled gap).
+
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
 - **Lemma 3.32** (frozen `lemma_3_32_statement`, AKM 7690-7781): proved, `QSH.lemma_3_32`
