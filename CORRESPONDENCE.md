@@ -624,8 +624,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   which are polarization vectors of `J₁` (`integral_maximizer_eq_polarizationVector`,
   `integral_flux_maximizer_eq_fluxPolarizationVector`).
 - **Lemma 4.13, earlier route (superseded; DEVIATIONS.md RW-4.13).** Lemma 4.13 is `lemma_4_13`, by the
-  printed Steps 1-4 (entry below). `exists_uniform_commutator_of_fluctuations`
-  (`Ch04/Sec03/Lemma413Statement.lean`, no users) proves (4.34) for the corrected
+  printed Steps 1-4 (entry below). The earlier route (`Ch04/Sec03/Lemma413Statement.lean`, whose
+  statements of the lemma were retired; the steps below remain) proved (4.34) for the corrected
   coordinates with the Gaussian masks, `|∫ Φ_{z,r} (a - ā)(eⱼ + ∇φ_{eⱼ})| ≤ O_s(C r^{-α})`
   (`CommutatorEstimate`), under `Fluc(s, α)` with `α ≤ d/2`, from Proposition 3.21 and the energy
   bound below the scale at one exponent `τ ≥ s d/2`, the expectations of the averages at the rate
@@ -637,7 +637,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   `D₀` is bounded pointwise by the fluctuations and, at bad scales, by the energy
   (`commutator_matching_le`); the expectations of the averages give `|D₀ - ā| ≤ C r^{-α}`
   (`matching_matrix_near`, `commutator_assembly`); below the threshold the energy bound suffices
-  (`commutator_small`). The per-law form `lemma413` and the forms of (5.58) built on this route
+  (`commutator_small`). Its statements `lemma413` and `exists_uniform_commutator_of_fluctuations`,
+  and the forms of (5.58) built on this route
   (`estimate558_of_law` and the others listed in RW-4.13) were retired; (5.58) and Theorem 4.6 (ii)
   are `J1Heat_sub_homogenizedJ1` and `uniformExpectationJ1_holds`, with constants chosen before the
   law.
@@ -1552,7 +1553,7 @@ Proofs so far:
   `Φ_{z,r} ≤ (Y/r)^d Φ_{z,Y}` with (4.15), so the commutator is at most `2Λ√K Y^{d/2} r^{-α}`); with it
   `exists_uniform_commutator_linear` (now with `s < 2`) and its downstream theorems moved to that module. The
   per-law (5.58) chain of the earlier route (`lemma413`, `commutatorEstimate_of_flucJ1`, ...,
-  `estimate558_of_law`) was retired; the earlier `exists_uniform_commutator_of_fluctuations` has no users
+  `estimate558_of_law`) and the earlier `exists_uniform_commutator_of_fluctuations` were retired
   (DEVIATIONS.md RW-4.13).
 - Lemma 4.14: `QSH.lemma_4_14`, (4.45) with `0 ≤ H_r(x) ≤ C` for every coefficient field and
   `H_r(x) = O_s(C r^{-α})`; (4.46) for every coefficient field, `r ≥ 1`, `u ∈ A₁` and `ψ ∈ H¹(ℝ^d)`
