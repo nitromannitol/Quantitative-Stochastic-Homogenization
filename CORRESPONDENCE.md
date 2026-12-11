@@ -6477,6 +6477,17 @@ side is $O(L^{-2})$.
   gives `β(δ, E_{1/2}, d, Λ)` after the domain, erratum E-1.62-delta0), the solution on `4rV ⊇ E_r` restricted to
   `E_r`, and `‖q‖_{L̲²(B_{4r})} ⩽ C(k, d) ‖q‖_{L̲²(E_r)}` (`scalarRms_ball_le_halfBall`). The data is `q ∈ Ā_k`
   restricted to `E_r`, as the printed Step 1 (`q ∈ A_k`); `Ā_k(H_e)` = restrictions of `Ā_k` is (3.143) (gap G3).
+- **(3.143), Exercise 3.36: `Ā_k(H_e)` = restrictions of `Ā_k`** (`Ch03/Sec05/HalfSpacePolynomials.lean`, plan gaps
+  G3, G10). Filled gap (G3, Exercise 3.36, AKM 7817-7828, 7882 "Verify (3.143) using Lemma 3.35"):
+  `QSH.HalfSpace338.exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace` (`d ⩾ 2`, `HomogenizedMatrixBounds A Λ`,
+  every `k ⩾ 0`): every `u ∈ Ā_k(H_e)` agrees a.e. on `H_e` with some `q ∈ Ā_k`, and `q` has every polynomial trace
+  `P` of `u` (`VanishesOnFrontierWithin` for `q − P` on every `B_R`). Route: Lemma 3.35 with data the trace `P`
+  (seminorm `0`; `lemma335_real` with `g = 0`, `P₀ = −P`) on `E_r` gives `p_r ∈ Ā_k` with
+  `‖u − p_r‖_{L̲²(E_s)} ⩽ C (s/r)^{k+1} ‖u‖_{L̲²(E_r)} → 0` (`r → ∞`, growth of `u`); the image of `Ā_k` in `L²(E_s)`
+  is finite dimensional, hence closed, so `u = q_s` a.e. on `E_s`, and `q_s = q_1` by G10. Conversely
+  `mem_halfSpaceHarmonicSpace_of_mem_harmonicPolys` (`Ā_k ⊆ Ā_k(H_e)`, trace `q` itself).
+  Filled gap (G10): `mvPolynomial_eq_zero_of_eqOn_open`, `mvPolynomial_eq_zero_of_ae_restrict`,
+  `eq_zero_of_mem_harmonicPolys_of_ae_restrict` (a polynomial vanishing (a.e.) on a nonempty open set is `0`).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
