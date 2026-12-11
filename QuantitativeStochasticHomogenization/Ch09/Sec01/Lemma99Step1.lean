@@ -39,7 +39,9 @@ After the integrations by parts, the print bounds the two Gaussian integrals in 
   `Y_σ(y) ⩽ t^{1/2}`, ... `‖f‖_{L̲²(B_{rt^{1/2}}(y))} ⩽ C(rt^{1/2})^{1-δ(d-σ)}`", for one entry of `f`;
 * `exists_printed_holder`: "Step 1 of the proof of Lemma 8.19" ((8.61) on `f Φ(s/β, · − x)` around
   `y`), "Hölder's inequality" on each ball `B_{r√t}(y)`, "another application of Hölder's
-  inequality" in `r`, and (8.61)/(8.62) at `2α`.
+  inequality" in `r`, and (8.61)/(8.62) at `2α`;
+* `exists_step1_f_bound`: the two together for `f = Σ_k |φ̃_k| + Σ_{k,i,j} |S̃_{k,ij}|`, and
+  `sqrt_gaussian_le_l99`: the passage from (9.42) to (9.40) for `t ≤ s`.
 -/
 
 open MeasureTheory Filter Set
@@ -682,6 +684,127 @@ theorem exists_ballAverage_sq_sub_le_l99 (hd : 1 ≤ d) :
             have := mul_le_mul_of_nonneg_left this (mul_nonneg hC₂.le hQ0)
             nlinarith
           nlinarith
+
+/-- **The Gaussian integral of `f` in Step 1** (AKM.txt 22521-22562, the printed order): for a
+finite family `g_ι` of entries of the correctors and flux correctors, each with the bound (3.85) /
+(6.8) at `y` above `X` (Lemma 3.17, Proposition 6.2), `t ≥ X²`, and the centring constants of the
+print (`c_ι` the mean on `B_{√t}(y)` or the heat average at `y`), `f = Σ_ι |g_ι − c_ι|` satisfies
+`∫ f(z) G_β(t, z − y) G_β(s, x − z) dz ≤ C #ι K √t^{1-θ} (s^{-d/2} G_{2α}(t + s, y − x))^{1/2}`.
+The `L̲²` bound of `f` on `B_{r√t}(y)` (`exists_ballAverage_sq_sub_le_l99`, with
+`(Σ_ι |a_ι|)² ≤ #ι Σ_ι a_ι²`), then `exists_printed_holder`. -/
+theorem exists_step1_f_bound (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ : α < β) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (ι : Type) [Fintype ι] (g : ι → Vec d → ℝ) (c : ι → ℝ) (x y : Vec d)
+      (X θ K t s : ℝ), 0 < θ → θ ≤ 1 → 0 ≤ K → 0 < X → X ^ 2 ≤ t → 0 < s →
+      (∀ i, L2OscillationAbove (g i) y X θ K) →
+      (∀ i, c i ∈ ({(⨍ z in ball y (Real.sqrt t), g i z), heatKernelConvolution t (g i) y} :
+        Set ℝ)) →
+      Integrable (fun z => (∑ i, |g i z - c i|) * gaussianDecay β t (z - y) *
+        gaussianDecay β s (x - z)) ∧
+      ∫ z, (∑ i, |g i z - c i|) * gaussianDecay β t (z - y) * gaussianDecay β s (x - z) ≤
+        C * (Fintype.card ι : ℝ) * (K * Real.sqrt t ^ (1 - θ)) *
+          Real.sqrt (s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) (t + s) (y - x)) := by
+  obtain ⟨C₁, hC₁, h₁⟩ := exists_ballAverage_sq_sub_le_l99 (d := d) hd
+  obtain ⟨C₂, hC₂, h₂⟩ := exists_printed_holder (d := d) hd hα hαβ (2 * (d + 2))
+  refine ⟨C₂ * Real.sqrt C₁, by positivity, fun ι _ g c x y X θ K t s hθ0 hθ1 hK hX hXt hs hg hc => ?_⟩
+  have ht : 0 < t := lt_of_lt_of_le (by positivity) hXt
+  set N : ℝ := (Fintype.card ι : ℝ) with hN
+  have hN0 : 0 ≤ N := Nat.cast_nonneg _
+  set Q : ℝ := K * Real.sqrt t ^ (1 - θ) with hQ
+  have hQ0 : 0 ≤ Q := mul_nonneg hK (Real.rpow_nonneg (Real.sqrt_nonneg _) _)
+  set F : Vec d → ℝ := fun z => ∑ i, |g i z - c i| with hF
+  have hF0 : ∀ z, 0 ≤ F z := fun z => Finset.sum_nonneg fun i _ => abs_nonneg _
+  have hFm : AEStronglyMeasurable F volume :=
+    Finset.aestronglyMeasurable_fun_sum _ fun i _ =>
+      ((hg i).aestronglyMeasurable.sub aestronglyMeasurable_const).norm
+  set A : ℝ := N * Real.sqrt C₁ * Q with hA
+  have hA0 : 0 ≤ A := by positivity
+  have hball : ∀ r : ℝ, 1 ≤ r → (volume (ball y (r * Real.sqrt t)))⁻¹ *
+      ∫⁻ z in ball y (r * Real.sqrt t), ENNReal.ofReal (F z ^ 2) ≤
+        ENNReal.ofReal ((A * r ^ (2 * (d + 2))) ^ 2) := by
+    intro r hr
+    set B := ball y (r * Real.sqrt t)
+    have hpt : ∀ z, ENNReal.ofReal (F z ^ 2) ≤
+        ENNReal.ofReal N * ∑ i, ENNReal.ofReal ((g i z - c i) ^ 2) := fun z => by
+      rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => sq_nonneg _), ← ENNReal.ofReal_mul hN0]
+      refine ENNReal.ofReal_le_ofReal ?_
+      have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i => |g i z - c i|)
+      simp only [Finset.card_univ, sq_abs] at h
+      exact h
+    have hmeas : ∀ i, AEMeasurable (fun z => ENNReal.ofReal ((g i z - c i) ^ 2))
+        (volume.restrict B) := fun i =>
+      (ENNReal.measurable_ofReal.comp_aemeasurable
+        (((hg i).aestronglyMeasurable.aemeasurable.sub aemeasurable_const).pow_const 2)).restrict
+    calc (volume B)⁻¹ * ∫⁻ z in B, ENNReal.ofReal (F z ^ 2)
+        ≤ (volume B)⁻¹ * ∫⁻ z in B, ENNReal.ofReal N * ∑ i, ENNReal.ofReal ((g i z - c i) ^ 2) := by
+          gcongr with z
+          exact hpt z
+      _ = ENNReal.ofReal N * ∑ i, (volume B)⁻¹ * ∫⁻ z in B, ENNReal.ofReal ((g i z - c i) ^ 2) := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+            lintegral_finsetSum' _ fun i _ => hmeas i, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          ring
+      _ ≤ ENNReal.ofReal N * ∑ _i : ι, ENNReal.ofReal (C₁ * r ^ (d + 2) * Q ^ 2) := by
+          gcongr with i
+          exact h₁ (g i) y X θ K t hθ0 hθ1 hK hX hXt (hg i) (c i) (hc i) r hr
+      _ = ENNReal.ofReal (N * (N * (C₁ * r ^ (d + 2) * Q ^ 2))) := by
+          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+            ← ENNReal.ofReal_mul hN0, ← ENNReal.ofReal_mul hN0]
+      _ ≤ ENNReal.ofReal ((A * r ^ (2 * (d + 2))) ^ 2) := by
+          refine ENNReal.ofReal_le_ofReal ?_
+          have hr1 : r ^ (d + 2) ≤ (r ^ (2 * (d + 2))) ^ 2 := by
+            rw [← pow_mul]
+            exact pow_le_pow_right₀ hr (by omega)
+          have e : (A * r ^ (2 * (d + 2))) ^ 2 = N * (N * (C₁ * (r ^ (2 * (d + 2))) ^ 2 * Q ^ 2)) := by
+            rw [hA, mul_pow, mul_pow, mul_pow, Real.sq_sqrt hC₁.le]
+            ring
+          rw [e]
+          gcongr
+  obtain ⟨hint, hle⟩ := h₂ F x y t s A ht hs hA0 hFm hF0 hball
+  refine ⟨hint, hle.trans (le_of_eq ?_)⟩
+  rw [hA]
+  ring
+
+/-- **From (9.42) to (9.40)** (AKM.txt 22545-22562 and the L99-ts repair, its second use of `t ≤ s`):
+`(s^{-d/2} G_{2α}(t + s, u))^{1/2} ≤ 2^{d/4} (t + s)^{-d/2} e^{-α|u|²/(4(t+s))}` for `0 < t ≤ s`. -/
+theorem sqrt_gaussian_le_l99 {α t s : ℝ} (ht : 0 < t) (hts : t ≤ s) (u : Vec d) :
+    Real.sqrt (s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) (t + s) u) ≤
+      2 ^ ((d : ℝ) / 4) * ((t + s) ^ (-(d : ℝ) / 2) *
+        Real.exp (-(α * euclideanSq u) / (4 * (t + s)))) := by
+  have hs : 0 < s := ht.trans_le hts
+  have hts' : 0 < t + s := by linarith
+  have hE : Real.exp (-(2 * α * euclideanSq u) / (4 * (t + s))) =
+      Real.exp (-(α * euclideanSq u) / (4 * (t + s))) ^ 2 := by
+    rw [sq, ← Real.exp_add]
+    congr 1
+    ring
+  have hP : s ^ (-(d : ℝ) / 2) * (t + s) ^ (-(d : ℝ) / 2) =
+      (s ^ (-(d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4)) ^ 2 := by
+    rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_natCast (_ ^ _), ← Real.rpow_mul hs.le,
+      ← Real.rpow_mul hts'.le]
+    norm_num
+    ring_nf
+  unfold gaussianDecay
+  rw [hE, show s ^ (-(d : ℝ) / 2) * ((t + s) ^ (-(d : ℝ) / 2) *
+      Real.exp (-(α * euclideanSq u) / (4 * (t + s))) ^ 2) =
+      (s ^ (-(d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) *
+        Real.exp (-(α * euclideanSq u) / (4 * (t + s)))) ^ 2 by rw [← mul_assoc, hP]; ring,
+    Real.sqrt_sq (by positivity)]
+  -- `s^{-d/4} ≤ 2^{d/4} (t + s)^{-d/4}`
+  have hs4 : s ^ (-(d : ℝ) / 4) ≤ 2 ^ ((d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) := by
+    have h2 : t + s ≤ 2 * s := by linarith
+    have hd4 : 0 ≤ (d : ℝ) / 4 := by positivity
+    rw [show -(d : ℝ) / 4 = -((d : ℝ) / 4) by ring, Real.rpow_neg hs.le, Real.rpow_neg hts'.le,
+      ← div_eq_mul_inv, le_div_iff₀ (Real.rpow_pos_of_pos hts' _),
+      inv_mul_le_iff₀ (Real.rpow_pos_of_pos hs _), ← Real.mul_rpow hs.le zero_le_two]
+    exact Real.rpow_le_rpow hts'.le (by linarith) hd4
+  have hq : (t + s) ^ (-(d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) = (t + s) ^ (-(d : ℝ) / 2) := by
+    rw [← Real.rpow_add hts']
+    ring_nf
+  calc s ^ (-(d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) * Real.exp (-(α * euclideanSq u) / (4 * (t + s)))
+      ≤ 2 ^ ((d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) *
+          Real.exp (-(α * euclideanSq u) / (4 * (t + s))) := by
+        gcongr
+    _ = _ := by rw [mul_assoc (2 ^ _), hq]; ring
 
 /-! ## The gradient of a corrector against a Gaussian -/
 
