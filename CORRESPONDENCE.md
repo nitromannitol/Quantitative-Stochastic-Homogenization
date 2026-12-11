@@ -6579,7 +6579,9 @@ side is $O(L^{-2})$.
 ## Section 3.5: Lemma 3.35, Lemma 3.37 and Theorem 3.38 (`Ch03/Sec05/Theorem338Statements.lean`)
 
 - Status: statements approved (lc-coord2 2026-12-11, statement batch qa-358; checks lc-chk MATCH, lc-chk2
-  `drafts/coord-check-qa-358.md`), proofs not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
+  `drafts/coord-check-qa-358.md`); Lemma 3.35 proved (`lemma_3_35`, `lemma335Statement_holds`,
+  `Ch03/Sec05/Lemma335.lean`), Lemma 3.37 proved (`lemma_3_37`, `lemma337Statement_holds`,
+  `Ch03/Sec05/Lemma337.lean`), Theorem 3.38 not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
   `halfSpaceHarmonicSpace` and `halfSpaceGrowthSpace` are `Ā_k(H_e)` and `A_k(H_e)` (AKM 7819, 7918-7922; the
   first display's `u ∈ A(ℝ^d)` read as `Ā(H_e)`, reading D1). `Lemma335Statement` (3.144), `Lemma337Statement`
   (3.145)-(3.146), with `γ ∈ (0, 1]` and `g` of class `C^k` quantified, `Theorem338Statement` (3.147)-(3.150) in the
@@ -6589,6 +6591,106 @@ side is $O(L^{-2})$.
   7855-7856, needs `‖q‖_{L̲²(E_r)} ⩽ C ‖u‖_{L̲²(E_r)} + C r^{k+γ} [∇^k g]_{C^{0,γ}}`, which is not printed; filled by a
   Green-identity duality bound); the display of Lemma 3.37 has print slips (`B_t` for `E_t`, the power of `2`, `α = 0`);
   Exercise 3.39 uses mixed-degree forms of Lemmas 3.35 and 3.37 (filled gap).
+- Names: the helpers of the Lemma 3.35/3.37 files shared between files are in the namespace `QSH.HalfSpace335`
+  (`GramIndex`, `gramMono`, `gramMatrix`, `gramConst`, `gramCoeff`, `hyperplaneBump`, `continuous_euclideanSq_gr`,
+  `contDiff_euclideanSq_gr`, `testOp`, `testHessBound`, `comparisonConst`, `exists_comparison`, `abs_ext_le`,
+  `h1_eval_poly`, `dot_add_smul_left`, `hasCompactSupport_finset_sum'`, `abs_apply_le_frob`, `polyDivGrad_symmPart`,
+  `symmPart_entries_of_bounds`, `polyWeightedL1`, `flatTraceConst`, `traceBoundConst`, `traceBound`,
+  `gradient_sub_of_differentiable`, shared by Lemmas 3.35 and 3.37; `dot_self_eq_one`, also used by (3.52) on half
+  balls, whose step `(c x) · e = c (x · e)` is `TwoScale.dot_smul_left'`); helpers used
+  in one file only are private.
+- **Half-space facts** (`Ch03/Sec05/Lemma335HalfSpace.lean`, plan row H1): `H_e` open and convex, its frontier the
+  hyperplane `{x · e = 0}`; the divergence theorem on `H_e` (`integral_halfSpace_div`), filled gap (AKM 7856-7880 use
+  integration by parts on `E_r` without comment): `kadlec_flat_divergence` with `γ = 0` after the orthonormal chart
+  `halfSpaceChart`; a `C¹` function vanishing on `∂H_e` has zero trace there
+  (`vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`); the bridge `g ∘ π_e` (plan gap G2:
+  `vanishesOnFrontierWithin_sub_comp_halfSpaceProj`, `gradient_comp_halfSpaceProj`); `[∇^k (g − P)]_{C^{0,γ}} =
+  [∇^k g]_{C^{0,γ}}` for `deg P ≤ k` (`iteratedHolderSeminorm_sub_poly`).
+- **Polynomial traces on `∂H_e`** (`Ch03/Sec05/Lemma335Trace.lean`, plan row H2, gap G3b), filled gap (AKM
+  7849-7850, "an `ā`-harmonic polynomial `q ∈ Ā_k` agreeing with the `k`-th degree Taylor series of `g`"; (3.142) is
+  for `A = I`): `exists_harmonicPolys_trace`, every polynomial of degree `≤ k` on `∂H_e` is the trace of some
+  `q ∈ Ā_k`, with `|q| ≤ C(k, d, Λ) ‖τ‖_r` on `B_r` (`‖τ‖_r = ∑ |τ_u| r^{|u|}`, `polyWeightedL1`); the correction
+  `x_{i₀}² M` by the downward induction of `monomial_mem_map_polyDivGrad` (`exists_harmonic_flat_correction`) after
+  the rotation `halfSpaceFrame`; the bound is used for the erratum E-3.35-q.
+- **Taylor polynomial at the boundary point** (`Ch03/Sec05/Lemma335Taylor.lean`, plan row H2, gap G5), filled gap
+  (AKM 7878-7880, "Lemma 3.30 and the previous display imply the result": the Taylor polynomial of `v_r` at `0 ∈ ∂E_r`
+  and its `ā`-harmonicity are not printed): `exists_boundaryTaylorPoly`, for `v` smooth on a convex open `U` with
+  `‖D^m v‖ ≤ M_m` on `U` (`m ≤ k + 1`) the limits of the derivatives along `y₀/(n + 1) → 0` give `P` of degree `≤ k`,
+  `|v − P| ≤ M_{k+1}‖x‖^{k+1}/(k+1)!` on `U`, and `P ∈ Ā_k` when `∑ A_{ij}∂_i∂_j v = 0` on `U`
+  (`sum_fderiv_fderiv_eq_zero_of_hasWeakDivergence` from the weak equation).
+- **Step 35.1: Taylor remainders with a Hölder seminorm** (`Ch03/Sec05/Lemma335Holder.lean`, plan row H3), filled
+  gap (AKM 7851-7853, `‖q − g‖_{L^∞(B_s ∩ ∂H_e)} ⩽ C s^{k+γ}[∇^k g]` stated without proof):
+  `abs_sub_taylorPoly_le` (`|g(p) − T(p)| ⩽ H|p|^{k+γ}/k!`) and `abs_fderiv_sub_taylorPoly_le`
+  (`|D(g − T)(p)w| ⩽ H|p|^{k−1+γ}|w|/(k−1)!`) for the degree-`k` Taylor polynomial `T = PDE.taylorPoly g k`, by
+  Taylor's formula with Lagrange remainder along `s ↦ sp` (`taylor_ray_of_contDiff`); the symmetry of the iterated
+  derivatives of a `C^n` function (`isSymm_iteratedFDeriv_of_contDiff`) and the Frobenius bound
+  `|B(m)| ⩽ |B| ∏|m_l|` (`abs_apply_le_frob`).
+- **Steps 35.3-35.5: the extension and the comparison** (`Ch03/Sec05/Lemma335Comparison.lean`, plan row H3), filled
+  gap (AKM 7856-7876, the extension and "by testing" are not spelled out): `Ext(R) = R ∘ π_e` with
+  `|Ext| ⩽ H r^{k+γ}/k!`, `|∇Ext| ⩽ H r^{k−1+γ}/(k−1)!` on `B_r` (`abs_ext_le`, `euclideanNorm_gradient_ext_le`;
+  only `j ⩽ 1` of the printed `∑_j r^j‖∇^j Ext‖_∞` is used); `frob_sub_le_of_iteratedHolderSeminorm` turns a finite
+  `[∇^k g]_{C^{0,γ}}` into the pointwise bound; `exists_comparison`: `v_r ∈ u − Ext + H¹₀(O)` `ā`-harmonic with
+  `∫_O (u − v_r)² ⩽ C(M₀² + r²M₁²)|O|`, testing by `Lemma329.flat_comparison` (`δ = 0`, symmetric part of `ā`) and
+  Poincaré's inequality `setIntegral_sq_le_of_H01`.
+- **Bound on the trace of `q` (erratum E-3.35-q)** (`Ch03/Sec05/Lemma335Gram.lean`, `Lemma335TestFn.lean`,
+  `Lemma335Duality.lean`, `Lemma335TraceBound.lean`, plan row H4, fill (b) of E-3.35-q): `traceBound`, for a
+  symmetric `S` with `|ξ|² ⩽ ξ·Sξ ⩽ Λ|ξ|²`, an `S`-harmonic polynomial `q` with trace `τ` on `∂H_e` and `w`
+  vanishing on `B_r ∩ ∂H_e` with `−∇·(S∇w) = 0` in `E_r`, `∑_u |τ_u| r^{|u|} ⩽ C(d, k, Λ) ‖q + w‖_{L̲²(E_r)}`;
+  by duality with `Φ_ι(x) = Ψ_ι(r⁻¹Fx)` (`traceTestFn`), Green's identity on `H_e`
+  (`setIntegral_eval_mul_testOp`, from `integral_halfSpace_div`), the weak equation tested with
+  `Φ_ι ∈ H¹₀(E_r)` (`setIntegral_mul_testOp_eq_zero`), and the invertible Gram matrix of the monomials
+  against `θ(|z|²)` (`gramMatrix_isUnit`, `sum_abs_le_gramConst_mul`).
+- **Step 35.6: Lemma 3.30 and the Taylor polynomial of `v_r`** (`Ch03/Sec05/Lemma335Interior.lean`, plan row H4,
+  gap G5), filled gap (AKM 7878-7880, "by Lemma 3.30"): `exists_halfBallTaylorPoly`, Lemma 3.30 for every order
+  `m ⩽ k + 1` (the representatives agree on `E_r`, being continuous and a.e. equal), `‖D^m v‖ ⩽ d^m |D^m v|_F`
+  (`norm_le_card_pow_mul_frob`) and `exists_boundaryTaylorPoly` on `E_{r/2}`: `P ∈ Ā_k`, `sup_{B_r} |P| ⩽ C‖v_r‖`,
+  `‖v_r − P‖_{L̲²(E_s)} ⩽ C(s/r)^{k+1}‖v_r‖_{L̲²(E_r)}` for `s ⩽ r/2`.
+- **Assembly of Lemma 3.35** (`Ch03/Sec05/Lemma335Pieces.lean`, `Ch03/Sec05/Lemma335.lean`, plan row H4):
+  `exists_chartTrace` (the trace of `T_k g` on `∂H_e`), `scalarRms_halfBall_dir_le`
+  (`‖f‖_{L̲²(E_s)} ⩽ (r/s)^{d/2}‖f‖_{L̲²(E_r)}`, AKM 7874-7876), `vanishesOnFrontierWithin_replacement` (filled gap,
+  AKM 7860-7866: `v_r = (v_r − (u − q) + Ext) + (u − g) + (R − R ∘ π_e) + (T − q)` vanishes on `B_r ∩ ∂H_e`);
+  `exists_replacement` (Steps 35.1-35.5 with the ROUTE DEVIATION of erratum E-3.35-q: `q` is kept and bounded by
+  `traceBound`; DEVIATIONS rows), `lemma335_real` (the triangle inequality of AKM 7874-7876 with `p = q + P`, for
+  `s ⩽ r/2` by the Taylor remainder and for `s > r/2` by `sup_{B_r}|P|`), `lemma_3_35` (the case
+  `[∇^k g]_{C^{0,γ}} = ∞` is trivial) and `lemma335Statement_holds`.
+- **Lemma 3.35 with `Ā_m`, `m ⩾ k`, and data `g − P₀`** (`Ch03/Sec05/Lemma335.lean`, plan row H5): `exists_replacement`
+  and `lemma335_real` for data `g − P₀`, `P₀` a polynomial of degree `⩽ m`, the polynomial `q ∈ Ā_m` with trace
+  `T_k g − P₀` and the decay `(s/r)^{m+1}` (the printed proof verbatim; `lemma_3_35` is `m = k`, `P₀ = 0`), and
+  `lemma335_of_le` (the form (3.144) with `Ā_m`). Used by Lemma 3.37 (`g − p`, `p ∈ Ā_m`) and by Exercise 3.39 (Q6).
+- **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
+  radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
+  (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
+  `lemma337_of_le`, `lemma_3_37`, `lemma337Statement_holds`. Print slips (ruling Q3, CORRESPONDENCE notes, no
+  erratum): (a) the left side of the display is on `E_t` (printed `B_t`), the right side on `E_{r/2}`; (b) `θ`: the
+  printed `(C 2^{k+3+d/2})^{−2/α}` is read with the generic `C` absorbing the factor `2^{k+1}` from radius `r/2`
+  (θ form either way); (c) `α = 0`: the printed `θ` is undefined, and (3.146) holds with `p = g(0)` (constants are in
+  `Ā_k`), `θ = 1/4`, `C = 4^{d/2}` (the term `CK r^{−α}‖u − g(0)‖_{L̲²(E_r)}`, `K ⩾ 1`); (d) `E_r ∩ ∂H_e` in (3.145)
+  is read `B_r ∩ ∂H_e`.
+- **Mixed-degree forms (Exercise 3.39, Q6)**: private `lemma_3_35_mixed` (`Lemma335.lean`) and `lemma_3_37_mixed`
+  (`Lemma337.lean`), filled gap: Lemmas 3.35/3.37 with `Ā_{k+1}` and `C^{k,γ}` data, the printed proof verbatim with
+  the degree-`(k+1)` Taylor polynomial of `v_r` (decay `(s/r)^{k+2}`, `θ^{k+2−α/2}`; data term
+  `C r^{k+γ}[∇^k g]_{C^{0,γ}}`). In the iteration over `r = θ^j R` the data terms sum geometrically to
+  `C R^{k+γ}[∇^k g]_{C^{0,γ}(B_R ∩ ∂H_e)}` (`r^{k+γ}` with `k + γ > 0`); the formal sum belongs to Theorem 3.38.
+  Status of lc-chk2's Q6 requirements: (1) met (private lemmas, this docstring and item); (2) argued above for the
+  iterated quantity only, the (3.49)-analogue bookkeeping at level `k + 1` is checked in the Theorem 3.38 card;
+  (3) OPEN for Theorem 3.38: whether the iteration delivers the (3.149) data term without the `(R/r)^{d/2}`
+  factor; if it does not, the statement point goes to lc-chk.
+- **`k = 0` with constant data (plan gap G8)**: private `lemma_3_35_zero`, `lemma_3_37_zero` (`Lemma337.lean`),
+  filled gap: Lemmas 3.35/3.37 with `k = 0` and `g = c` (the statements have `k ⩾ 1`), by the printed proof through
+  the forms above at `k = 1`, `m = 0` (`totalDegree_taylorPoly_const`, `iteratedHolderSeminorm_const`: the data terms
+  vanish).
+- **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
+  `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
+  scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
+  a.e. `a`, every unit `e`, `k`, `r ≥ X` and `q ∈ Ā_k` there is `u ∈ H¹(E_r)`, `−∇·(a∇u) = 0` in `E_r`, `u = q` on
+  `B_r ∩ ∂H_e`, with `‖u − q‖_{L̲²(E_r)} ⩽ C_k r^{−α(d−s)} ‖q‖_{L̲²(E_r)}`. Filled gap (G7, AKM 6054-6067, 7962-7966):
+  (3.52) is printed on balls only; the route of `dirichletApproximation`/`equation_3_52_exponent` (Meyers for `ā`,
+  the Dirichlet problem with the values of `q`, Theorem 2.18 after the dilation, growth (3.27)), with Theorem 2.18 on
+  the flat cylinder `V ∈ G_0` (`exists_flatCylinder`, `B_{1/4} ∩ H_e ⊆ V ⊆ B_{1/2} ∩ H_e`) through
+  `Theorem218ClassStatement` so that `β` and the random variable do not depend on `e` (`theorem_2_18` on `E_{1/2}`
+  gives `β(δ, E_{1/2}, d, Λ)` after the domain, erratum E-1.62-delta0), the solution on `4rV ⊇ E_r` restricted to
+  `E_r`, and `‖q‖_{L̲²(B_{4r})} ⩽ C(k, d) ‖q‖_{L̲²(E_r)}` (`scalarRms_ball_le_halfBall`). The data is `q ∈ Ā_k`
+  restricted to `E_r`, as the printed Step 1 (`q ∈ A_k`); `Ā_k(H_e)` = restrictions of `Ā_k` is (3.143) (gap G3).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
