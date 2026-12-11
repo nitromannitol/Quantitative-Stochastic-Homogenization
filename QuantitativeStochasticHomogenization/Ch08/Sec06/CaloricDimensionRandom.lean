@@ -24,7 +24,8 @@ The elliptic model is `Ch03/Sec03/Theorem38DimensionInduction.lean`.
 Dimensions are taken modulo almost-everywhere equality on `Q_∞` (`classSpanQ`). The isomorphism is
 `u ↦ p_k`, the part of parabolic weight `k` (`parabolicPartₗ`) of the polynomial `p` of `(i)_k`:
 
-* `p_k` is determined by `u` (`parabolicPartₗ_eq_zero_of_tendsto`, by the parabolic (3.27) and the
+* `p_k` is determined by `u` (`parabolicPartₗ_eq_zero_of_tendsto`, by the parabolic (3.27),
+  `scalarRms_parabolicPart_le_of_caloric` in `Ch08/Sec04/CaloricPartsBound.lean`, and the
   homogeneity of `p_k`), and `u ↦ p_k` is linear (`exists_caloricDegreeMap`);
 * `p_k = 0` exactly when `u ∈ A_{k−1}` (`caloricDegreeRel_zero_iff`);
 * every `q_k`, `q ∈ Ā_k`, is reached, by `(ii)_k`.
