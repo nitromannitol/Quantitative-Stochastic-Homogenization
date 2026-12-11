@@ -62,8 +62,8 @@ theorem aemeasurable_greenDyP_ns
 
 end Green
 
-/-- `ofReal(Φ |g| F) = ofReal Φ (‖g‖ₑ ofReal F)` for `Φ, F ≥ 0`. -/
-theorem ofReal_heatKernel_mul_eq_ns {Φ F : ℝ} (hΦ : 0 ≤ Φ) (hF : 0 ≤ F) (gz : ℝ) :
+/-- `ofReal(Φ |g| F) = ofReal Φ (‖g‖ₑ ofReal F)` for `Φ ≥ 0`. -/
+theorem ofReal_heatKernel_mul_eq_ns {Φ F : ℝ} (hΦ : 0 ≤ Φ) (gz : ℝ) :
     ENNReal.ofReal (Φ * |gz| * F) = ENNReal.ofReal Φ * (‖gz‖ₑ * ENNReal.ofReal F) := by
   rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (abs_nonneg _), ← ENNReal.ofReal_mul hΦ,
     mul_assoc]
@@ -138,7 +138,7 @@ theorem noScale_near_green (hd : 1 ≤ d) {α β α₁ K : ℝ} {p : ℝ≥0∞}
         ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (s / β) (y - z)) *
           (‖g z‖ₑ * ENNReal.ofReal |P t x z|) := fun P x y t s g hs =>
     lintegral_congr fun z => ofReal_heatKernel_mul_eq_ns
-      (euclideanHeatKernel_nonneg (div_pos hs hβ).le _) (abs_nonneg _) (g z)
+      (euclideanHeatKernel_nonneg (div_pos hs hβ).le _) (g z)
   by_cases hpt' : p = ∞
   · subst hpt'
     obtain ⟨CG, hCG, hG⟩ := lintegral_heatKernel_mul_le_noScale_top hd hα hαβ
@@ -147,13 +147,14 @@ theorem noScale_near_green (hd : 1 ≤ d) {α β α₁ K : ℝ} {p : ℝ≥0∞}
     have h := hG s t hs ht y x g hg (fun z => ENNReal.ofReal |P t x z|)
       (continuous_abs.measurable.comp_aemeasurable hPm).ennreal_ofReal cP hcP0.le
       (fun r _ => by
-        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_left_comm]
-        refine mul_le_mul_left' (lintegral_mono fun w => ?_) _
+        rw [mul_left_comm, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        refine mul_le_mul' le_rfl (lintegral_mono fun w => ?_)
         rw [← ENNReal.ofReal_mul hcP0.le, euclideanHeatKernel_sub_comm_far _ w x]
         exact ENNReal.ofReal_le_ofReal (hpt P hNA x w t ht))
+    rw [gauss_comm_ns] at h
     refine h.trans (le_of_eq ?_)
-    rw [mul_assoc CG cP, gauss_comm_ns]
-    ring_nf
+    congr 2
+    ring
   · have hp := toReal_ge_two_ns hp2 hpt'
     obtain ⟨hpq, hq, -⟩ := holderConjugate_ns hp
     set q := p.toReal / (p.toReal - 1) with hqdef
@@ -165,19 +166,19 @@ theorem noScale_near_green (hd : 1 ≤ d) {α β α₁ K : ℝ} {p : ℝ≥0∞}
     have h := hG s t hs ht y x g hg (fun z => ENNReal.ofReal |P t x z|)
       (continuous_abs.measurable.comp_aemeasurable hPm).ennreal_ofReal M hM0
       (fun r _ => by
-        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_left_comm]
-        refine mul_le_mul_left' (lintegral_mono fun w => ?_) _
+        rw [mul_left_comm, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        refine mul_le_mul' le_rfl (lintegral_mono fun w => ?_)
         calc ENNReal.ofReal |P t x w| ^ q
             ≤ ENNReal.ofReal (cP * euclideanHeatKernel (t / α) (x - w)) ^ q :=
               ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (hpt P hNA x w t ht)) hq.le
           _ = _ := by
-              rw [ofReal_mul_heatKernel_rpow_ns hcP0.le ht hα hq x w, ← hM,
-                ← ENNReal.ofReal_mul hM0])
+              rw [ofReal_mul_heatKernel_rpow_ns hcP0.le ht hα hq x w, ← hM])
+    rw [gauss_comm_ns, add_comm s t] at h
     refine h.trans (le_of_eq ?_)
-    rw [gauss_comm_ns, add_comm s t]
-    ring_nf
+    congr 2
+    ring
 
-/-- **The gradient term, Step 3, without the scale** (FILLED GAP c95f): for `p ∈ [2, ∞]`,
+/-- **The gradient term, Step 3, without the scale** (Filled gap (c95f)): for `p ∈ [2, ∞]`,
 `∫ Φ(s/β, y - z) |g(z)| (t ∧ s)^{1/2} |∇_y P(t, x, z)| dz ≤ C ((t+s)/t)^{d/(2p)} (t + s)^{-d/2}
   e^{-α|x-y|²/(4(t+s))} greenTailLpNorm p (β - α) √s y g`: (8.64) and the end of Step 3 with
 (8.65) in the form `average_near_grad_noScale` (Lemma 8.2 and (E.8) in place of (8.52)). -/
@@ -206,8 +207,7 @@ theorem noScale_near_grad {Λ α β α₁ K : ℝ} {p : ℝ≥0∞} (hd : 2 ≤ 
         ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (s / β) (y - z)) *
           (‖g z‖ₑ * ENNReal.ofReal (Real.sqrt (min t s) * euclideanNorm (DyP t x z))) :=
     fun DyP x y t s g hs => lintegral_congr fun z => ofReal_heatKernel_mul_eq_ns
-      (euclideanHeatKernel_nonneg (div_pos hs hβ).le _)
-      (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (g z)
+      (euclideanHeatKernel_nonneg (div_pos hs hβ).le _) (g z)
   have hR : ∀ s r : ℝ, 1 < r → Real.sqrt s ≤ r * Real.sqrt s := fun s r hr => by
     have := Real.sqrt_nonneg s
     nlinarith
@@ -228,9 +228,10 @@ theorem noScale_near_grad {Λ α β α₁ K : ℝ} {p : ℝ≥0∞} (hd : 2 ≤ 
         simp only [ENNReal.rpow_one, Real.rpow_one, one_mul, sub_self, zero_mul, neg_zero,
           zero_div, Real.rpow_zero, mul_one, Real.one_rpow] at h1
         exact h1)
+    rw [gauss_comm_ns] at h
     refine h.trans (le_of_eq ?_)
-    rw [gauss_comm_ns]
-    ring_nf
+    congr 2
+    ring
   · have hp := toReal_ge_two_ns hp2 hpt'
     obtain ⟨hpq, hq, hq2⟩ := holderConjugate_ns hp
     set q := p.toReal / (p.toReal - 1) with hqdef
@@ -247,9 +248,10 @@ theorem noScale_near_grad {Λ α β α₁ K : ℝ} {p : ℝ≥0∞} (hd : 2 ≤ 
       ((continuous_const.measurable.aemeasurable.mul hDm).ennreal_ofReal) M hM0
       (fun r hr => hN a P DxP DyP hP hRx hRy hE8 x y t s q (r * Real.sqrt s) ht hs hq hq2
         (hR s r hr) hDm)
+    rw [gauss_comm_ns, add_comm s t] at h
     refine h.trans (le_of_eq ?_)
-    rw [gauss_comm_ns, add_comm s t]
-    ring_nf
+    congr 2
+    ring
 
 end Near
 
@@ -257,7 +259,7 @@ end Near
 
 section Far
 
-/-- **The gradient term, Step 4, without the scale** (AKM 20538-20603; FILLED GAP c95f for
+/-- **The gradient term, Step 4, without the scale** (AKM 20538-20603; Filled gap (c95f) for
 `s < t`): for `p ∈ [2, ∞]`,
 `∫ Φ(s/β, y - z) |g(z)| (t ∧ s)^{1/2} |∇_y P(t, x, z)| dz ≤ C ((t+s)/s)^{d/(2p)} (t + s)^{-d/2}
   e^{-α|x-y|²/(4(t+s))} greenTailLpNorm p (β - α) √t x g`: the factorization of Step 4
@@ -330,11 +332,13 @@ theorem noScale_far_grad {Λ α β α₁ K : ℝ} {p : ℝ≥0∞} (hd : 2 ≤ d
             (volume.restrict (ball x (r * Real.sqrt t)))) ≤
         ⨆ (r : ℝ) (_ : 1 ≤ r), ENNReal.ofReal (Real.exp (-((β - α) * r ^ 2) / 8)) *
           eLpNorm g ∞ (volume.restrict (ball x (r * Real.sqrt t))) :=
-      iSup₂_mono fun r _ => mul_le_mul_left' (eLpNorm_mono_ae (ae_of_all _ fun z => by
-        rw [Real.norm_eq_abs, Real.norm_eq_abs]
-        exact abs_exp_mul_le_far (exponent_nonpos_far hα'β hs (z - y)) (g z))) _
-    refine h.trans ((mul_le_mul_left' hS _).trans (le_of_eq ?_))
-    ring_nf
+      iSup₂_mono fun r _ => mul_le_mul' le_rfl (eLpNorm_mono
+        (hgt y s g hs hg).aestronglyMeasurable fun z => by
+          rw [Real.norm_eq_abs, Real.norm_eq_abs]
+          exact abs_exp_mul_le_far (exponent_nonpos_far hα'β hs (z - y)) (g z))
+    refine h.trans ((mul_le_mul' le_rfl hS).trans (le_of_eq ?_))
+    congr 2
+    ring
   · have hp := toReal_ge_two_ns hp2 hpt'
     obtain ⟨hpq, hq, hq2⟩ := holderConjugate_ns hp
     have hp0 : 0 < p.toReal := by linarith
@@ -359,12 +363,13 @@ theorem noScale_far_grad {Λ α β α₁ K : ℝ} {p : ℝ≥0∞} (hd : 2 ≤ d
           Real.exp (-(p.toReal * (β - α) * r ^ 2) / 8)) *
           normalizedLqNorm (ball x (r * Real.sqrt t)) p.toReal (fun z => ‖g z‖ₑ) ^ p.toReal) ^
             (1 / p.toReal) :=
-      ENNReal.rpow_le_rpow (lintegral_mono fun r => mul_le_mul_left' (ENNReal.rpow_le_rpow
+      ENNReal.rpow_le_rpow (lintegral_mono fun r => mul_le_mul' le_rfl (ENNReal.rpow_le_rpow
         (normalizedLqNorm_mono_far _ hp0.le fun z =>
-          enorm_exp_mul_le_far (exponent_nonpos_far hα'β hs (z - y)) (g z)) hp0.le) _)
+          enorm_exp_mul_le_far (exponent_nonpos_far hα'β hs (z - y)) (g z)) hp0.le))
         (one_div_nonneg.2 hp0.le)
-    refine h.trans ((mul_le_mul_left' (mul_le_mul_left' hY _) _).trans (le_of_eq ?_))
-    ring_nf
+    refine h.trans ((mul_le_mul' le_rfl (mul_le_mul' le_rfl hY)).trans (le_of_eq ?_))
+    congr 2
+    ring
 
 end Far
 
@@ -379,7 +384,7 @@ theorem add_le_ofReal_mul_ns {A B X : ℝ≥0∞} {a b E : ℝ} (ha : 0 ≤ a) (
   ring_nf
 
 /-- **(8.60) without the scale, with `(t ∧ s)^{1/2}`, from the weak gradients of the time slices**
-(FILLED GAP c95f, Lemma 9.19 Step 1 below `X_σ(y)²`; as in (8.67), Remark 8.18, (9.9)): the
+(Filled gap (c95f), Lemma 9.19 Step 1 below `X_σ(y)²`; as in (8.67), Remark 8.18, (9.9)): the
 printed proof of Lemma 8.19, Steps 1-2 unchanged, Steps 3-4 with Lemma 8.2 and (E.8) at radius
 `ρ ≤ √t` in place of (8.52) (`noScale_near_green`, `noScale_near_grad`, `lemma819_far_green`,
 `noScale_far_grad`), combined by the minimum in `Γ_p` (`lemma819Gamma`). Of
@@ -425,7 +430,10 @@ theorem lemma_8_19_noScale_core (d : ℕ) (Λ α β α₁ K : ℝ) (p : ℝ≥0�
           (Real.sqrt (min t s) * euclideanNorm (DyP t x z))) := by
     intro z
     have hΦ := euclideanHeatKernel_nonneg (div_pos hs hβ).le (y - z)
-    rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+    rw [← ENNReal.ofReal_add (mul_nonneg (mul_nonneg hΦ (abs_nonneg (g z)))
+        (abs_nonneg (P t x z)))
+      (mul_nonneg (mul_nonneg hΦ (abs_nonneg (g z)))
+        (mul_nonneg (Real.sqrt_nonneg (min t s)) (euclideanNorm_nonneg (DyP t x z))))]
     congr 1
     ring
   have hm1 : AEMeasurable (fun z =>
@@ -452,7 +460,7 @@ theorem lemma_8_19_noScale_core (d : ℕ) (Λ α β α₁ K : ℝ) (p : ℝ≥0�
     have a2 := h2 a P DxP DyP hP hRx hRy hE8 x y t s ht hs g hg
     rw [hrw] at a1 a2
     refine (add_le_ofReal_mul_ns hC1.le hC2.le hE0 a1 a2).trans
-      (mul_le_mul_right' (ENNReal.ofReal_le_ofReal ?_) _)
+      (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
     exact mul_le_mul_of_nonneg_right (by linarith) hE0
   have hx : ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (s / β) (y - z) * |g z| *
       (|P t x z| + Real.sqrt (min t s) * euclideanNorm (DyP t x z))) ≤
@@ -462,14 +470,16 @@ theorem lemma_8_19_noScale_core (d : ℕ) (Λ α β α₁ K : ℝ) (p : ℝ≥0�
     have a4 := h4 a P DxP DyP hP hRx hRy hE8 x y t s ht hs g hg
     rw [hrw] at a3 a4
     refine (add_le_ofReal_mul_ns hC3.le hC4.le hE0 a3 a4).trans
-      (mul_le_mul_right' (ENNReal.ofReal_le_ofReal ?_) _)
+      (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
     exact mul_le_mul_of_nonneg_right (by linarith) hE0
-  rw [hrw, lemma819Gamma, ← hΓy, ← hΓx,
-    (fun _ _ h => mul_le_mul_left' h _ : Monotone fun X : ℝ≥0∞ =>
-      ENNReal.ofReal ((C1 + C2 + C3 + C4) * E) * X).map_min]
-  exact le_min hy hx
+  rw [hrw, lemma819Gamma, ← hΓy, ← hΓx]
+  rcases le_total Γy Γx with hyx | hyx
+  · rw [min_eq_left hyx]
+    exact hy
+  · rw [min_eq_right hyx]
+    exact hx
 
-/-- **`lemma_8_19_noScale_statement`** (batch b26; FILLED GAP c95f): (8.60) for every `t, s > 0`,
+/-- **`lemma_8_19_noScale_statement`** (batch b26; Filled gap (c95f)): (8.60) for every `t, s > 0`,
 with no scale and `(t ∧ s)^{1/2}` in place of `t^{1/2}`, by the printed proof of Lemma 8.19 with
 Lemma 8.2 and (E.8) in place of (8.52), as in (8.67), Remark 8.18, (9.9)
 (`lemma_8_19_noScale_core`, with the weak gradients of the slices from `IsParabolicGreenRegular`). -/
@@ -515,7 +525,7 @@ theorem green_bounds_E1_ns {Λ : ℝ} (hE1 : propositionE1_statement d Λ) :
           mul_le_mul_of_nonneg_right (by linarith [abs_nonneg (CN α₁)]) hS
       _ = _ := by ring
 
-/-- **`greenConvolution_8_19_noScale` from Proposition E.1** (batch b26; FILLED GAP c95f): for the
+/-- **`greenConvolution_8_19_noScale` from Proposition E.1** (batch b26; Filled gap (c95f)): for the
 data of Section 9.2, `lemma_8_19_noScale_core` at `α₁ = ½(β + Λ⁻¹)`, with (E.7) and (E.8) for every
 Green function `G a` from Proposition E.1 and the uniqueness of the parabolic Green function
 (`greenBounds_of_propositionE1`, `greenGradientEnergyBound_of_propositionE1`), and the weak
@@ -549,14 +559,14 @@ theorem greenConvolution_8_19_noScale_of
   refine ⟨fun p α β => if h : ok p α β then (hex p α β h).choose else 1,
     fun p α β => by
       by_cases h : ok p α β
-      · rw [dif_pos h]; exact (hex p α β h).choose_spec.1
-      · rw [dif_neg h]; exact one_pos,
+      · simp only [ok, h]; exact (hex p α β h).choose_spec.1
+      · simp only [ok, h, ↓reduceDIte]; exact one_pos,
     fun P G DxG DyG hdata p α β hp hα hαβ hβΛ => ae_of_all _ fun a x y t s ht hs g hg => ?_⟩
   have h : ok p α β := ⟨hp, hα, hαβ, hβΛ⟩
   have hα₁0 : 0 < (β + Λ⁻¹) / 2 := by linarith
   have hα₁Λ : (β + Λ⁻¹) / 2 < Λ⁻¹ := by linarith
   obtain ⟨hNA, hE8⟩ := hKb a (G a) (DxG a) (DyG a) (hdata.family.green a) _ hα₁0 hα₁Λ
-  simp only [dif_pos h]
+  simp only [ok, h]
   exact (hex p α β h).choose_spec.2 a (G a) (DxG a) (DyG a) (hdata.family.green a)
     (fun t y ht => hdata.family.sliceGradX a t ht y) (fun t x ht => hdata.family.sliceGradY a t ht x)
     hNA hE8 x y t s ht hs g hg

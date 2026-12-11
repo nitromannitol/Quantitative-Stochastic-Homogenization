@@ -3287,6 +3287,23 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Steps 3-4 (AKM.txt 20458-20603), with Lemma 8.2 and (E.8) in place of (8.52) for `R = r√s < √t/4` (as in (8.67),
   Remark 8.18, (9.9)) and the balls `B_{√s/4}(z)` for `s < t`. `greenConvolution_8_19_noScale` is the open input (b26)
   of Step 1 of Lemma 9.19 on `{t′ < X_σ(y)²}` only; on `{t′ ≥ X_σ(y)²}` Step 1 uses b25, Lemma 8.19 as printed.
+  Status: proved from Proposition E.1 (Filled gap c95f, checked by lc-chk2, coord-check-c95f; no DEVIATIONS row).
+  `lemma_8_19_noScale_of : lemma_8_19_noScale_statement` and
+  `greenConvolution_8_19_noScale_of : (∀ d Λ, propositionE1_statement d Λ) → greenConvolution_8_19_noScale`
+  (`Ch09/Sec02/GreenConvolutionNoScaleOf.lean`), both from `lemma_8_19_noScale_core` (hypotheses: the Green function, the
+  weak gradients of its time slices, (E.7), (E.8); the third clause of `IsParabolicGreenRegular` is not used, so the
+  Section 9.2 form takes the slice gradients from `IsGreenFamily`, and (E.7), (E.8) at `α₁ = ½(β + Λ⁻¹)` from
+  Proposition E.1 with uniqueness, `greenBounds_of_propositionE1`, `greenGradientEnergyBound_of_propositionE1`).
+  Route: the printed proof of Lemma 8.19. Steps 1-2 as printed ((8.61)-(8.62), (8.63)). Step 3, (8.64)-(8.65): the three
+  inequalities of (8.65) on the balls `B_ρ(z)`, `ρ = R ∧ √t` (`average_near_grad_noScale`), the third with Lemma 8.2
+  and (E.8) at radius `ρ ≤ √t` (`green_slice_dy_radius`, `GreenConvolutionNoScaleSlice.lean`; `green_slice_dy_sqrt` is
+  the case `ρ = √t`) in place of (8.52), as in (8.67), Remark 8.18, (9.9); `(t ∧ s)^{1/2} ≤ ρ`. Step 4, (8.66)-(8.67):
+  `h` with `α' = ½(α + β)`, (8.63) on the balls `B_ρ(z)`, `ρ = (t ∧ s)^{1/2}/4` (the print's `B_{√t/4}(z)` for
+  `s ≥ t`, `B_{√s/4}(z)` for `s < t`), Lemma 8.2 and (E.8) at radius `ρ`, `β₂ = ½(β + α₁)` for the print's `β'`
+  (`average_far_grad_noScale`). The `P` terms by Nash–Aronson as printed (`noScale_near_green`, `lemma819_far_green`).
+  The end of Steps 3 and 4 ((8.61) again, Hölder, the semigroup property) once for both branches and `p < ∞`, `p = ∞`
+  (`GreenConvolutionNoScaleClose.lean`, from `lintegral_heatKernel_mul_le_holder_far`, `_sup_far`,
+  `lintegral_average_le_heatKernel_far`); the two branches combined by the minimum in `Γ_p`.
 - Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved. `theorem_9_12_of_inputs`
   (`Ch09/Sec02/MeasurableCorrectorsProof.lean`): `theorem_9_12_of` with b19 (`measurableCorrectors`, proved: for `1 < Λ`
   coordinate correctors with continuous, jointly measurable potentials; for `Λ = 1` the zero corrector) and uniqueness

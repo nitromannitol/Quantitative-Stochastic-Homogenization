@@ -102,7 +102,8 @@ theorem lintegral_heatKernel_mul_le_noScale_finite (hd : 1 ≤ d) {α β p q : �
           ENNReal.ofReal_rpow_of_nonneg (mul_nonneg (mul_nonneg hMu0 hCB.le) hΦ0)
             (one_div_nonneg.2 hq.le), hW, ← ENNReal.ofReal_mul hCA.le]
     _ = _ := by
-        rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+        rw [← mul_assoc (ENNReal.ofReal (CA * k ^ (1 / q) * M ^ (1 / q) *
+          ((τ + u) ^ (-(d : ℝ) / 2) * E))), ← ENNReal.ofReal_mul (by positivity)]
         congr 2
         ring
 

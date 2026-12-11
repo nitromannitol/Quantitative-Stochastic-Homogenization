@@ -76,21 +76,20 @@ theorem average_const_mul_rpow_le_ns {U : Set (Vec d)} (hU0 : volume U ≠ 0) (h
       ((normalizedLqNorm_two_le_setMeanLpNorm _ hD0).trans hB)
   calc (volume U)⁻¹ * ∫⁻ w in U, ENNReal.ofReal (A * D w) ^ q
       = ENNReal.ofReal A ^ q * normalizedLqNorm U q (fun w => ENNReal.ofReal (D w)) ^ q := by
-        rw [normalizedLqNorm_rpow_self _ hq, ← lintegral_const_mul' _ _
+        rw [normalizedLqNorm_rpow_self _ hq, mul_left_comm, ← lintegral_const_mul' _ _
           (ENNReal.rpow_ne_top_of_nonneg hq.le ENNReal.ofReal_ne_top)]
-        rw [mul_left_comm]
         congr 1
         refine lintegral_congr fun w => ?_
         rw [ENNReal.ofReal_mul hA, ENNReal.mul_rpow_of_nonneg _ _ hq.le]
     _ ≤ ENNReal.ofReal A ^ q * ENNReal.ofReal B ^ q :=
-        mul_le_mul_left' (ENNReal.rpow_le_rpow hN hq.le) _
+        mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hN hq.le)
     _ = ENNReal.ofReal (A * B) ^ q := by
         rw [ENNReal.ofReal_mul hA, ENNReal.mul_rpow_of_nonneg _ _ hq.le]
 
 /-- The first inequality of (8.65) followed by a bound on each small ball:
 if `⨍_{B_ρ(z)} h ≤ ofReal(k) Φ(u/γ, z - c')` for `z ∈ B_R(c)`, `0 < ρ ≤ R`, then
 `⨍_{B_R(c)} h ≤ ofReal(2^d k) ⨍_{B_R(c)} Φ(u/γ, · - c')`. -/
-theorem average_le_of_small_balls_ns {R ρ k u γ : ℝ} (hρ : 0 < ρ) (hρR : ρ ≤ R) (hk : 0 ≤ k)
+theorem average_le_of_small_balls_ns {R ρ k u γ : ℝ} (hρ : 0 < ρ) (hρR : ρ ≤ R)
     (c c' : Vec d) {h : Vec d → ℝ≥0∞} (hh : AEMeasurable h volume)
     (hb : ∀ z ∈ ball c R, (volume (ball z ρ))⁻¹ * ∫⁻ w in ball z ρ, h w ≤
       ENNReal.ofReal k * ENNReal.ofReal (euclideanHeatKernel (u / γ) (z - c'))) :
@@ -102,8 +101,8 @@ theorem average_le_of_small_balls_ns {R ρ k u γ : ℝ} (hρ : 0 < ρ) (hρR : 
         ∫⁻ z in ball c R, (volume (ball z ρ))⁻¹ * ∫⁻ w in ball z ρ, h w)
       ≤ 2 ^ d * ((volume (ball c R))⁻¹ * ∫⁻ z in ball c R,
           ENNReal.ofReal k * ENNReal.ofReal (euclideanHeatKernel (u / γ) (z - c'))) := by
-        gcongr ?_ * (?_ * ?_)
-        exact setLIntegral_mono' (measurableSet_ball' c R) hb
+        exact mul_le_mul' le_rfl (mul_le_mul' le_rfl
+          (setLIntegral_mono' (measurableSet_ball' c R) hb))
     _ = _ := by
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ENNReal.ofReal_mul (by positivity),
           ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat]
@@ -111,7 +110,7 @@ theorem average_le_of_small_balls_ns {R ρ k u γ : ℝ} (hρ : 0 < ρ) (hρR : 
 
 section Green
 
-/-- **(8.65) without the scale, with `(t ∧ s)^{1/2}`** (FILLED GAP c95f): for `R ≥ √s` and
+/-- **(8.65) without the scale, with `(t ∧ s)^{1/2}`** (Filled gap (c95f)): for `R ≥ √s` and
 `q ∈ (0, 2]`,
 `⨍_{B_R(y)} ((t ∧ s)^{1/2} |∇_y P(t, x, ·)|)^q ≤ C' t^{-(q-1)d/2} ⨍_{B_R(y)} Φ(t/(qα), · - x)`,
 `C' = 2^d C₀^q q^{-d/2} (4π/α)^{-(q-1)d/2}`. The print's three inequalities on the balls `B_ρ(z)`,
@@ -150,11 +149,10 @@ theorem average_near_grad_noScale {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 
   have hm0 : 0 ≤ Real.sqrt m := Real.sqrt_nonneg _
   set k : ℝ := (Cs * (4 * Real.pi / α) ^ ((d : ℝ) / 2)) ^ q * q ^ (-(d : ℝ) / 2) *
     (4 * Real.pi / α) ^ (-((q - 1) * d) / 2) * t ^ (-((q - 1) * d) / 2) with hk
-  have hk0 : 0 ≤ k := by positivity
   have hhm : AEMeasurable (fun w =>
       ENNReal.ofReal (Real.sqrt m * euclideanNorm (DyP t x w)) ^ q) volume :=
     ((continuous_const.measurable.aemeasurable.mul hDm).ennreal_ofReal).pow_const q
-  have key := average_le_of_small_balls_ns (d := d) hρ hρR hk0 y x (u := t) (γ := q * α) hhm
+  have key := average_le_of_small_balls_ns (d := d) (k := k) hρ hρR y x (u := t) (γ := q * α) hhm
     (fun z _ => by
       have hz := hsl a P DxP DyP hP hRx hRy hE8 x z t ρ ht hρ hρt
       have h1 := average_const_mul_rpow_le_ns (volume_ball_ne_zero_l819 z hρ)
@@ -193,14 +191,14 @@ theorem average_near_grad_noScale {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 
   ring
 
 /-- **(8.67) on a ball `B_ρ(z)`, `ρ = (t ∧ s)^{1/2}/4`** (AKM 20584-20600, the first two lines;
-FILLED GAP c95f for `s < t`, where the print's `B_{√t/4}(z)` becomes `B_{√s/4}(z)`): for
+Filled gap (c95f) for `s < t`, where the print's `B_{√t/4}(z)` becomes `B_{√s/4}(z)`): for
 `w ∈ B_ρ(z)`, `Φ(s/α', y - w) ≤ C Φ(s/α, y - z)` and `Φ(t/β, x - w)⁻¹ ≤ C Φ(t/β₂, x - z)⁻¹`
 ((8.63), since `ρ ≤ √s` and `ρ ≤ √t`); Hölder `L̲^q ≤ L̲²`; and the slice bound on `B_ρ(z)` at the
 time `t` with decay `β₂` (`hslice`, from `green_slice_dy_radius`). With
 `h(w) = c Φ(s/α', y - w) (t ∧ s)^{1/2} D(w) / Φ(t/β, x - w)`:
 `⨍_{B_ρ(z)} h^q ≤ (4 c C C C_b (4π/β₂)^{d/2} Φ(s/α, y - z))^q`. -/
 theorem average_ratio_grad_le_noScale {α α' β β₂ Cb t s : ℝ} (hα : 0 < α) (hαα' : α < α')
-    (hβ : 0 < β) (hββ₂ : β < β₂) (hCb : 0 ≤ Cb) (ht : 0 < t) (hs : 0 < s)
+    (hβ : 0 < β) (hββ₂ : β < β₂) (ht : 0 < t) (hs : 0 < s)
     {q : ℝ} (hq : 0 < q) (hq2 : q ≤ 2) {D : Vec d → ℝ} (hD0 : ∀ w, 0 ≤ D w)
     (hDm : AEMeasurable D volume) (x y z : Vec d)
     (hslice : setMeanLpNorm volume (ball z (Real.sqrt (min t s) / 4)) 2 D ≤
@@ -272,11 +270,11 @@ theorem average_ratio_grad_le_noScale {α α' β β₂ Cb t s : ℝ} (hα : 0 < 
         ENNReal.ofReal (c * euclideanHeatKernel (s / α') (y - w) * (μ * D w) /
           euclideanHeatKernel (t / β) (x - w)) ^ q
       ≤ (volume (ball z (μ / 4)))⁻¹ * ∫⁻ w in ball z (μ / 4), ENNReal.ofReal (A * D w) ^ q :=
-        mul_le_mul_left' (setLIntegral_mono' (measurableSet_ball' z _) hpt) _
+        mul_le_mul' le_rfl (setLIntegral_mono' (measurableSet_ball' z _) hpt)
     _ ≤ _ := hmain
     _ = _ := by rw [hfin]
 
-/-- **(8.67) without the scale, with `(t ∧ s)^{1/2}`** (AKM 20584-20600; FILLED GAP c95f for
+/-- **(8.67) without the scale, with `(t ∧ s)^{1/2}`** (AKM 20584-20600; Filled gap (c95f) for
 `s < t`): for `R ≥ √t` and `q ∈ (0, 2]`, with `α' = ½(α + β)`,
 `⨍_{B_R(x)} h^q ≤ C' s^{-(q-1)d/2} ⨍_{B_R(x)} Φ(s/(qα), · - y)`,
 `h(w) = (β/α')^{d/2} Φ(s/α', y - w) (t ∧ s)^{1/2} |∇_y P(t, x, w)| / Φ(t/β, x - w)`,
@@ -333,16 +331,15 @@ theorem average_far_grad_noScale {Λ α β α₁ K : ℝ} (hd : 2 ≤ d) (hα : 
     linarith
   set k : ℝ := C₀ ^ q * q ^ (-(d : ℝ) / 2) * (4 * Real.pi / α) ^ (-((q - 1) * d) / 2) *
     s ^ (-((q - 1) * d) / 2) with hk
-  have hk0 : 0 ≤ k := by positivity
   have hhm : AEMeasurable (fun w => ENNReal.ofReal (c * euclideanHeatKernel (s / α') (y - w) *
       (μ * euclideanNorm (DyP t x w)) / euclideanHeatKernel (t / β) (x - w)) ^ q) volume :=
     ((((continuous_const.mul (continuous_euclideanHeatKernel_sub_far (s / α') y)).measurable
       |>.aemeasurable).mul (continuous_const.measurable.aemeasurable.mul hDm)).div
       (continuous_euclideanHeatKernel_sub_far (t / β) x).measurable.aemeasurable
       |>.ennreal_ofReal).pow_const q
-  have key := average_le_of_small_balls_ns (d := d) hρ hρR hk0 x y (u := s) (γ := q * α) hhm
+  have key := average_le_of_small_balls_ns (d := d) (k := k) hρ hρR x y (u := s) (γ := q * α) hhm
     (fun z _ => by
-      have h1 := average_ratio_grad_le_noScale hα hαα' hβ hββ₂ hCb.le ht hs hq hq2
+      have h1 := average_ratio_grad_le_noScale hα hαα' hβ hββ₂ ht hs hq hq2
         (fun w => Real.sqrt_nonneg _) hDm x y z
         (hb a P DxP DyP hP hRx hRy hE8 x z t (μ / 4) ht hρ hρt) hc0
       refine h1.trans (le_of_eq ?_)

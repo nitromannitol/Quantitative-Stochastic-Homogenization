@@ -153,7 +153,7 @@ theorem green_slice_radius_energy {C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h82 :
 
 end Green
 
-/-- **The slice bound below `√t`** (FILLED GAP c95f; Lemma 8.2 and (E.8) in place of (8.52), as in
+/-- **The slice bound below `√t`** (Filled gap (c95f); Lemma 8.2 and (E.8) in place of (8.52), as in
 (8.67), Remark 8.18, (9.9)): for `α < α₁` there is `C` such that for every Green function with the
 weak gradients of its time slices and (E.8), every `x, z`, `t > 0` and `0 < ρ ≤ √t`,
 `‖∇_y P(t, x, ·)‖_{L̲²(B_ρ(z))} ≤ C ρ⁻¹ t^{-d/2} exp(-α|x - z|²/(4t))`, with `∇_y P(t, x, ·)` in
