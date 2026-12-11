@@ -6009,6 +6009,14 @@ side is $O(L^{-2})$.
   t ∈ [2^m, 2^{m+1}). The shell B₂∖B₁ (t = 1) is a fill (limit t ↓ 1 of (3.104)). ROUTE DEVIATION (erratum E-3.22-C): the
   constant is C(d, k, β), not the printed C(d).
   Status: partial form; printed route (route audit qa-216 PASS).
+- **Lemma 3.22 in the printed class** (`QSH.Lemma322SobolevStatement`, Ch03/Sec04/Lemma322SobolevStatement.lean;
+  statement approved qa-362): ψ ∈ W^{k,p'}_loc(ℝ^d) as `IsWkpLoc univ p' k ψ g` (Definition B.2, list-indexed weak
+  derivatives), the norms of (3.104) as `wkpNormRescaled`. Difference with the print: the added hypothesis f ∈ L^p_loc (not
+  printed; a reading of the unprinted class of f, so that the Lebesgue pairing is the pairing of (B.4) extended to the
+  compactly supported W^{k,p'} pieces ψ(η_m − η_{m−1}), Remark B.5, AKM 28341-28348); forced by the Lebesgue pairing
+  (FORM ruling qa-362). Constant C(d, k, β) (erratum E-3.22-C). The density step of the pairing (mollification, Young,
+  convergence of the pairing; Ch03/Sec04/Lemma322Sobolev.lean) is a filled gap (AKM 7240-7245, 28341-28348).
+  Status: statement only; the proof follows the printed decomposition (3.105).
 
 ## Section 8.6: Theorem 8.20, Steps 1-2 (`Ch08/Sec06/Theorem820Pointwise.lean`, `Ch08/Sec06/Theorem820FirstTerm.lean`)
 
