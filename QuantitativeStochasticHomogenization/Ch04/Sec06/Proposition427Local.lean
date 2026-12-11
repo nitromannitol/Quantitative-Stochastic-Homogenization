@@ -19,7 +19,7 @@ ROUTE DEVIATION (erratum E-4.27-S6): the printed Step 6 localizes `Φ(T) ∗ ∇
 (4.165), and (4.165) is (4.140), which fails. The replacement localizes the commutator average
 `𝕏 = Φ(T) ∗ Ξ_e` through the fixed combination `𝕏̂ = (Bᵀ − āP_qq)ā` of values of `J₁` of item 6
 (`Proposition427Blocks.lean`), each value replaced by the localized `J₁^{(δ)}` of Theorem 4.6 (iv)
-as printed (AKM 8669-8674), at the scale `ρ = √T` with range `ρ^{1+δ} = T^{(1+δ)/2}`.
+as printed (AKM 8666-8674), at the scale `ρ = √T` with range `ρ^{1+δ} = T^{(1+δ)/2}`.
 
 Defined and proved here:
 * `p427HatPqq`, `p427HatB`, `p427HatX`: the matrices `P_qq`, `B` and `𝕏̂` read off a function `J`
@@ -204,28 +204,15 @@ theorem p427_abs_hatX_sub_le (J J' : Vec d → Vec d → ℝ) {abar : Mat d} {A 
 
 /-! ## Item 8: the localized `S(T, x)` -/
 
-private theorem euclideanNorm_smul_l369' (c : ℝ) (v : Vec d) :
-    euclideanNorm (c • v) = |c| * euclideanNorm v := by
-  unfold euclideanNorm
-  have h : euclideanSq (c • v) = c ^ 2 * euclideanSq v := by
-    simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  rw [h, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
-
-private theorem euclideanNorm_unitVector_l369 (i : Fin d) : euclideanNorm (unitVector i) = 1 := by
-  have h : euclideanSq (unitVector i : Vec d) = 1 := by
-    simp [euclideanSq, dot, unitVector, Pi.single_apply]
-  rw [euclideanNorm, h, Real.sqrt_one]
-
 /-- The loads of `p427HatX` lie in the open unit ball. -/
 private theorem loads_lt_one_l369 (i j : Fin d) :
     euclideanNorm (0 : Vec d) < 1 ∧ euclideanNorm ((1 / 2 : ℝ) • unitVector i) < 1 ∧
       euclideanNorm ((1 / 4 : ℝ) • (unitVector i + unitVector j)) < 1 := by
   refine ⟨by simp [euclideanNorm, euclideanSq, dot], ?_, ?_⟩
-  · rw [euclideanNorm_smul_l369', euclideanNorm_unitVector_l369]; norm_num
-  · rw [euclideanNorm_smul_l369']
+  · rw [euclideanNorm_smul_abs, euclideanNorm_unitVector_eq_one]; norm_num
+  · rw [euclideanNorm_smul_abs]
     have h := euclideanNorm_add_le_add (unitVector i : Vec d) (unitVector j)
-    rw [euclideanNorm_unitVector_l369, euclideanNorm_unitVector_l369] at h
+    rw [euclideanNorm_unitVector_eq_one, euclideanNorm_unitVector_eq_one] at h
     rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
     linarith
 
@@ -299,7 +286,7 @@ private theorem sqrt_rpow_l369 {T : ℝ} (hT : 0 ≤ T) (δ : ℝ) :
   congr 1
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), **item 8** (Theorem 4.6 (iv) as printed, AKM 8669-8674,
+/-- ROUTE DEVIATION (erratum E-4.27-S6), **item 8** (Theorem 4.6 (iv) as printed, AKM 8666-8674,
 at the scale `ρ = √T` with range `ρ^{1+δ} = T^{(1+δ)/2}`, `ε = δ/2`): for `1 ≤ s < 2`, `δ > 0`
 with `1 + 2δ ≤ 2/s` (so that the exponent of (iv) is `γ = 1 + 3δ/2`, the book's exponent of
 (4.166)), there are `C` and the localized energies `J₁^{(δ)}` such that for every law, every

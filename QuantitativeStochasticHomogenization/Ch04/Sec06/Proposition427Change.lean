@@ -104,7 +104,8 @@ theorem p427FrameRoot_inv {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d â†
   funext k
   exact inv_mul_cancelâ‚€ (Real.sqrt_pos.mpr (hlam k)).ne'
 
-private theorem p427_abs_det_of_orthogonal {U : Mat d} (hU : U.transpose * U = 1) : |U.det| = 1 := by
+private theorem p427_abs_det_of_orthogonal {U : Mat d} (hU : U.transpose * U = 1) :
+    |U.det| = 1 := by
   have h : U.det * U.det = 1 := by
     have := congrArg Matrix.det hU
     rwa [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at this
