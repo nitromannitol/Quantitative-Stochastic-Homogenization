@@ -4390,13 +4390,14 @@ side is $O(L^{-2})$.
     parts on coordinate lines.
   - The statement adds that u is not a.e. zero.
 
-## Section 5.4: Theorem 5.26, steps 1-5, 7, 8, 9 (a)-(b), 10 (Lemma 5.28 part) and 11 (`Ch05/Sec04/Theorem526*.lean`)
+## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
 
 - Status: printed route for steps 1, 3-5, 7, 8, 10 (the countable Lemma 5.28) and 11 (fills stated below); step 2:
   ROUTE DEVIATION (erratum E-5.26-S2), DEVIATIONS.md; step 9 (a) (Remark 5.31, uniformly): the same erratum;
-  step 9 (b) (the variance). Step 9 (c) and `theorem_5_26` are not written yet.
-- `theorem_5_26` is not in Lean yet; these modules prove the steps of the printed proof for abstract fields
-  (jointly measurable, bounded), which the assembly takes from the joint version of `J₁` and `LocalizedFieldInput`.
+  step 9 (b) (the variance); step 9 (c) by `exists_parameters_526`; step 12: ROUTE DEVIATION (erratum E-5.26-S12).
+- `theorem_5_26` is in Lean (`Ch05/Sec04/Theorem526.lean`, rows below); these modules prove the steps of the printed
+  proof for abstract fields (jointly measurable, bounded), which the assembly takes from the joint version of `J₁` and
+  `LocalizedFieldInput`.
 - Step 1 ((5.85)): `tendstoInDistribution_of_localization_526`. The difference of the weighted fluctuations is bounded by
   Lemma A.4 (`abs_weightedFluct526_sub_le`), tends to zero in probability when `r^{d/2} c(r) → 0`
   (`tendstoInMeasure_of_osBound_526`, by Lemma A.1), and Slutsky's lemma transfers the convergence in law.
@@ -4484,7 +4485,7 @@ side is $O(L^{-2})$.
   `tendstoInDistribution_sum_version_bdd_526`. The parameters of step 9 (c), `t₁ = r^e`, `L = r^κ`,
   `t = r^{2η} - r^{2e}`: `exists_parameters_526` (fills `eventually_const_mul_rpow_le_526`, `trimWidth_rpow_le_526`,
   `sq_bounds_526`, `tendsto_sq_div_sq_526`, `tendsto_rpow_div_sqrt_526`, `eventually_parM_526`). The white noise
-  (step 13 for (5.77)): the variance identity `sum_integral_inner_quadNoiseTest_eq_526`
+  (the white-noise form of (5.77)): the variance identity `sum_integral_inner_quadNoiseTest_eq_526`
   (`integral_quadFormValue_mul_eq_526`) and (5.77) jointly for the version,
   `tendstoInDistribution_version_whiteNoise_526` (step 2 by `tendstoInDistribution_of_entryWeights_526`; fills
   `tendstoInDistribution_congr_limit_526`, `tendstoInDistribution_congr_eventually_526`,
@@ -4516,7 +4517,8 @@ side is $O(L^{-2})$.
   `integrable_mul_of_abs_le_526`, `integral_integral_mul_swap_526`, `eventually_rpow_sq_le_half_526`,
   `rpow_half_mul_rpow_rpow_526`, `rpow_step12_heat_526`, `heatL1Const526`.
   Theorem 5.26 (statement verbatim from drafts/ch5-516-525-526-532-statements.lean:188-216): `theorem_5_26`, with
-  `η' = etaPrime526 d` (`etaPrime526_mem`); step 13 (the joint vector, Remark 5.4) by Slutsky's lemma
+  `η' = etaPrime526 d` (`etaPrime526_mem`); the last sentence of step 12 (the joint law, Remark 5.4, AKM 14789-14791)
+  by Slutsky's lemma
   (`tendstoInDistribution_of_tendstoInMeasure_sub`, `tendstoInMeasure_pi_526`) from (5.77) jointly for the weights
   `(f_k)_k` and `(φ_l)_l` (`tendstoInDistribution_j1WeightedFluctuation_526`; `φ_l ∈ L¹ ∩ L^∞` by
   `heatKernel_le_526`) and step 12 for each `l`.
