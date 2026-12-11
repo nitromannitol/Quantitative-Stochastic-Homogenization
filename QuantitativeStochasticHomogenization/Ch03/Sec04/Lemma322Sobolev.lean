@@ -179,8 +179,8 @@ theorem norm_listDerivative_ofFn_le {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (�
     _ = ‖iteratedFDeriv ℝ j ψ x‖ := mul_one _
 
 /-- `‖∇^j ψ(x)‖ ≤ Σ_{w} |∂_w ψ(x)|` (the operator norm for the sup norm of `Vec d`). -/
-theorem norm_iteratedFDeriv_le_sum {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (j : ℕ)
-    (x : Vec d) :
+theorem norm_iteratedFDeriv_le_sum_listDerivative {ψ : Vec d → ℝ}
+    (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (j : ℕ) (x : Vec d) :
     ‖iteratedFDeriv ℝ j ψ x‖ ≤ ∑ w : Fin j → Fin d, ‖listDerivative (List.ofFn w) ψ x‖ := by
   set T := iteratedFDeriv ℝ j ψ x
   refine T.opNorm_le_bound (Finset.sum_nonneg fun _ _ => norm_nonneg _) fun m => ?_
@@ -215,7 +215,7 @@ theorem sobolevTestNormK_le_wkpNormRescaled {ψ : Vec d → ℝ} (hψ : ContDiff
         refine eLpNorm_mono_real ((hψ.continuous_iteratedFDeriv
           (by exact_mod_cast le_top)).norm.aestronglyMeasurable) fun x => ?_
         rw [Finset.sum_apply, norm_norm]
-        exact norm_iteratedFDeriv_le_sum hψ j x
+        exact norm_iteratedFDeriv_le_sum_listDerivative hψ j x
     _ ≤ ∑ w : Fin j → Fin d, eLpNorm (fun x => ‖listDerivative (List.ofFn w) ψ x‖) q
           (PDE.normalizedVolumeOn U) := eLpNorm_sum_le hq
     _ = ∑ w : Fin j → Fin d, PDE.eLpMeanNormOn U q (listDerivative (List.ofFn w) ψ) :=
