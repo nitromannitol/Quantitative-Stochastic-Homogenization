@@ -1633,44 +1633,35 @@ Proofs so far:
 - The statement quantifies over every homogenization datum `S`; the proof compares its correctors with those of the
   minimal scale's datum by `QSH.Corrector.ae_grad_eq` (as for Lemma 4.16).
 
-## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`, `Ch03/Sec04/Proposition321Printed.lean`)
+## Proposition 3.21 with constants chosen before the law (`Ch04/Sec01/UniformGaussianRate.lean`, `Ch03/Sec04/Proposition321Printed.lean`, `Proposition321Printed2.lean`, `Proposition321Printed3.lean`, `Ch04/Sec01/UniformGaussianRatePrelim.lean`)
 
-- Status: route deviation, rework pending (RW-3.21, DEVIATIONS.md).
-- Printed route, in progress (`Ch03/Sec04/Proposition321Printed.lean`, qa-248c; route audit qa-328a PASS): the proof
-  of AKM 7186-7197, Lemma 3.22 with `β = 2d`, `ψ(x) = exp(−|x|²/4)` and Lemma 3.17 (3.85) under the `t`-integral.
-  Proved: `p321Gauss`, `heatKernel_eq_p321Gauss` (`Φ_{c,r} = (4π)^{-d/2} r^{-d} ψ_b(x/r)`, `b = c/r`; the shift
-  `ψ_b` is a fill for centres `c ≠ 0`); `p321_lintegral_le` (the printed `r^{-1}∫₁^∞ t^{-d-1}(tr)^{1−δ} dt/t ≤
-  C r^{-δ}`, the power integral a fill); `p321_pairing_le` (Lemma 3.22 at `k = 1`, `β = 2d`, any `p ≥ 1`, then that
-  computation; the printed `k = 2` is not used, FORM ruling qa-228 item 2, drafts/coord-check-qa-228-form.md);
-  `p321_homogenized_eq_homogenizedMatrix`, `p321_eq_of_dot_mulVec_eq` (fill: the matrix of the data is that of
-  Definition 1.2, both given by (1.22)); `p321_add_linearize_grad_eq` (fill: `e + ∇φ_e` of `S.linearize` is the
-  corrected field of `S`). Not yet written: (3.104) for the Gaussian on `B₁` and the shells, the comparisons of the
-  `H^{-1}` norms (N1, N2), the integrability, (3.102), (3.103) at `p = 1`, all `ξ` by homogeneity, the centres, the
-  measurability of `X`, and `proposition_3_21_printed` with the statement of `uniformGaussianCorrectorRate`.
-- Lean: `QSH.uniformGaussianCorrectorRate` (for `d ≥ 2`, `Λ > 1`: `C(τ), μ(τ) > 0` for
-  `0 < τ < d`, and for every law homogenization data `S` with `GaussianCorrectorRate P S τ C(τ) μ(τ)`).
-- Route. The book proves (3.101)–(3.103) from the quantitative convergence of the subadditive
-  quantities of Chapter 2. Here the correctors are those of the homogenization theorem of
-  Armstrong, Kuusi and Loher, and the bounds are proved at a realization, above `Y = B X` (`X` the
-  homogenization scale of that theorem, `B` dimensional), at every mask `Φ_{x₀,r}` with `|x₀| ≤ r`
-  (`gaussianBasisBounds_of_realization`, `exists_ae_gaussianBasisBounds`):
-  `∫ Φ ∂ₖφ = -∫ (φ - c) ∂ₖΦ` and the dyadic telescoping of the oscillation bound of Lemma 3.17 give
-  `|∫ Φ ∇φ| ≤ C (Y/r)^θ` (`Ch03/Sec04/GaussianSublinearity.lean`, `GaussianCorrectorBounds.lean`);
-  the flux follows from the pairing bound of the fluxes (`exists_uniform_flux_pairing`) and
-  `exists_heatConv_le`; the energy from `∫ Φ ∇φₗ · a Gᵢ = -∫ (φₗ - c) a Gᵢ · ∇Φ`, the test identity
-  for `η (φ - c) ∈ H¹₀` (`CutoffTestIdentity.lean`, `GaussianTestExtension.lean`). The matrix of
-  these bounds is the high-contrast homogenized matrix `ā`.
-- Departure: the identification `S.homogenized = ā` (`homogenized_eq_of_basisBounds`,
-  `Ch04/Sec01/HomogenizedFluxIdentification.lean`) is not in the book, whose matrix is defined by
-  (1.22) and whose correctors are built from it. Lower bound: `μ(□ₙ, e) ≥ ⨍ (e·aG − ½ G·aG)` (the
-  dual bound, `Ch01/Sec03/DirichletEnergyCorrectorBounds.lean`), whose expectation is the cell mean
-  `½ e·āe` of a stationary density (`StationaryCubeAverages.lean`, `HomogenizedGaussianLimits.lean`).
-  Upper bound: the trial function `η (φ_e − c)` with the inner cutoff of relative width `τ`, the
-  error `4dτ|e|² + K E ψₙ(Y) → 4dτ|e|²` by the sublinearity of the correctors and dominated
-  convergence.
-- Centers: for a center `z` the bounds are transported from the nearest lattice point by
-  stationarity, with the scale `X(a, z) = max(Y(T_k a), √d)^p`, `p = 2d/(d+τ)`, `O_τ(C)` by the
-  tail `exp(-t^d)` of the high-contrast scale; the rate is `μ = θ (d − τ)/(2d)`.
+- Status: proved as printed (RW-3.21 reworked by the printed route, DEVIATIONS.md; qa-248c, qa-255a, route audits
+  qa-328a, qa-r13).
+- Lean: `QSH.uniformGaussianCorrectorRate` (for `d ≥ 2`, `Λ > 1`: `C(τ), μ(τ) > 0` for `0 < τ < d`, and for every law
+  homogenization data `S` with `GaussianCorrectorRate P S τ C(τ) μ(τ)`) is `proposition_3_21_printed`.
+- Proof (AKM 7163-7203): Lemma 3.22 with `β = 2d`, `ψ(x) = exp(−|x|²/4)` and Lemma 3.17 (3.85) at `s = τ` under the
+  printed `t`-integral.
+  - `Proposition321Printed.lean`: `p321Gauss`, `heatKernel_eq_p321Gauss` (`Φ_{c,r} = (4π)^{-d/2} r^{-d} ψ_b(x/r)`,
+    `b = c/r`; the shift `ψ_b` is a fill for centres `c ≠ 0`); `p321_lintegral_le` (the printed
+    `r^{-1}∫₁^∞ t^{-d-1}(tr)^{1−δ} dt/t ≤ C r^{-δ}`, the power integral a fill); `p321_pairing_le` (Lemma 3.22 at
+    `k = 1`, `β = 2d`, any `p ≥ 1`; the printed `k = 2` is not used, FORM ruling qa-228 item 2,
+    drafts/coord-check-qa-228-form.md); `p321_homogenized_eq_homogenizedMatrix`, `p321_eq_of_dot_mulVec_eq` (fill: the
+    matrix of the data is that of Definition 1.2, both given by (1.22)).
+  - `Proposition321Printed2.lean`: (3.104) for `ψ_b` at `k = 1`, `β = 2d`, one constant `A(d)` for every exponent and
+    every centre `|b| ≤ 1` (`p321Gauss_decay`); the norms of Lemma 3.22 against the norms of (3.85): at `p = 2` the
+    `Ĥ⁻¹` norm (N1, `negativeSobolevNormK_two_le_hat`, `negativeSobolevNormK_two_le_vectorHat`), at `p = 1` the
+    `W^{-1,1}` norm (N2, `negativeSobolevNormK_one_le_endpoint`).
+  - `Proposition321Printed3.lean`: Lemma 3.22 at the mask `Φ_{c,r}`, `|c| ≤ r` (`p321_heatKernel_pairing_le`);
+    (3.101), (3.102) at `p = 2` and (3.103) at `p = 1` for a unit direction (`p321_unit_bounds`); every `ξ` by
+    `G(tξ) = t G(ξ)` (fill F2) with the integrability of the three averages (fill I1)
+    (`p321_gaussianAverageBounds`); every centre `z` from the lattice point nearest to `z` by stationarity, with the
+    jointly measurable scale `max(X(T_k a), √d)` as in Definition 4.5 (fills F3/F4, translation tools in
+    `UniformGaussianRatePrelim.lean`, `latticeRound` in `Ch03/Sec03/LatticeRound.lean`). The rate is the printed
+    `δ = β(d − τ)` of (3.85) at `s = τ`, and `ā = S.homogenized`.
+- The former route (correctors of the Armstrong–Kuusi–Loher high-contrast theorem, (3.101)-(3.103) by integration by
+  parts with the identification `homogenized_eq_of_basisBounds`) is no longer used for Proposition 3.21; its
+  declarations in `UniformGaussianRate.lean` (`gaussianCorrectorRate_of_basisBounds`, `ratePower`,
+  `rateScaleConst`) are removed.
 
 ## Section 4.6: Lemma 4.25 (`Ch05/Sec04/Lemma425.lean`), and what it means for Proposition 4.27 and Theorem 4.1
 
@@ -5760,6 +5751,41 @@ side is $O(L^{-2})$.
 - **(5.140)** (`Ch05/Sec05/HelmholtzDecay.lean`). Status: route deviation, erratum T32a-5.140 (citation): the printed proof
   cites Lemma 5.27 (a random-variable criterion) for the decay; the Lean uses the Green dipole decay with zero mean from the
   two library lemmas named in the docstring (approved erratum, lc-coord, 8 Dec).
+- **(5.144)-(5.145), "the arguments exposed above also apply to F_m"** (`Ch05/Sec05/Theorem532HeatPart.lean`, the Helmholtz
+  section of `Theorem532Solenoidal.lean`, `theorem_5_32_eq_5_143_helmholtz`, `Theorem532Law.lean`). Status: filled gap (AKM
+  15134-15137, 'elementary to verify'; route (B), lc-chk3 ruling on qa-258g G6, 10 Dec): the arguments for `F_m = F − Φ_m∫F`,
+  verified by linearity: the compactly supported part by the `C_c^∞` chain, the heat-kernel part by Theorem 4.1-type bounds.
+  The zero-mean steps ((5.139), (5.140), step 6, (5.143)) are applied to `F_m` as a whole, for fields with Gaussian tails
+  (`HasGaussianTail`). Only the linear link (5.137) ⇐ (5.138) is split: `F` by `tendstoInMeasure_correctorFluctuation_sub_smoothed`,
+  `Φ_m v` by `tendstoInMeasure_correctorFluctuation_sub_smoothed_heatKernel` (Theorem 4.1 at every centre, Lemma A.4, the heat
+  semigroup); together `tendstoInMeasure_correctorFluctuation_sub_smoothed_meanPart`.
+- **Theorem 5.32 for `F ∈ C_c^∞`, (5.144)-(5.145)** (`theorem_5_32_testFunctions_of_lemma_5_35`,
+  `Ch05/Sec05/Theorem532NonzeroMean.lean`): the approved statement of `theorem_5_32_testFunctions` from Lemma 5.35
+  (hypothesis `Lemma535Statement`). The printed route: the zero-mean argument applied to `F_m = F − Φ_{m+1}∫F`
+  (`theorem_5_32_testFunctions_gaussianTail_of_lemma_5_35`), `Y_m → Y` (`P_ā F_m − P_ā F = P_ā(−Φ_m∫F)` a.e., (5.47),
+  the white noise continuous in `L²` in probability), (5.145), [26, Thm 3.2] (`tendstoInDistribution_of_approx`).
+
+## Section 5.5: Lemma 5.35 (`Ch05/Sec05/Lemma535*.lean`)
+
+- **Step 1, the definition of `b_r(z)`** (AKM 14877-14880, Definition 5.23, (5.62); `Ch05/Sec05/Lemma535Steps.lean`):
+  `coarsenedFluctuation` is the approved left side of (5.128). (5.62) with `p = e_j`, `p' = e`, summed against `F`
+  (`dot_coarsenedCoefficient_mulVec_eq_sum`), on the event of (4.12), from `dot_coarsenedCoefficient_mulVec`.
+- **Step 2, centring** (`coarsenedFluctuation_eq`, `coarsenedMean`, `tendsto_coarsenedMean`). Status: filled gap (AKM
+  14877-14880, "immediate"): the left side of (5.128) is `Σ_j ½(X_j⁺ − X_j⁻) + m_r` with `X_j^±` the left sides of (5.77) at
+  `(F_j, e_j ± e, āe_j)`; `m_r → 0` for `η > 1/2` by Theorem 4.6 (ii) (`uniformExpectationJ1_holds`) and the symmetry of `ā`
+  (`homogenizedJ1_add_sub_sub`).
+- **Step 4, the limit** (Section 5.5, the definition of `V(·, e)` before (5.126); `Ch05/Sec05/Lemma535Limit.lean`):
+  `Σ_j ½(W(F_j ⊗ c(e_j + e, āe_j)) − W(F_j ⊗ c(e_j − e, āe_j))) = W(L_e F)` almost surely
+  (`whiteNoise_correctorNoiseMap_ae`), from `L_e F = Σ_j ½(F_j ⊗ c⁺_j − F_j ⊗ c⁻_j)` in `L²`
+  (`correctorNoiseMap_compLp_eq_sum`) and the linearity of the white noise.
+- **Step 3, Theorem 5.26 and Remark 5.4** (`lemma_5_35`, `Ch05/Sec05/Lemma535.lean`; statement token-identical to the approved
+  draft): `theorem_5_26` for the given observations jointly with `(F_{j,l}, e_l ± e_j, āe_l)` (`ObsIndex535`), the continuous
+  linear map `obsMap535` (continuous mapping theorem), and Slutsky's lemma (`tendstoInDistribution_of_tendstoInMeasure_sub`)
+  for the difference `(0, 0, m_r)`, which tends to `0` (steps 1-2); the limit by step 4. `η'` is that of `theorem_5_26`. The
+  measurability of the left side of (5.128) at every `r` is `aemeasurable_coarsenedFluctuation` (the version of `b_ρ`).
+- **Theorem 5.32 for `F ∈ C_c^∞`, now unconditional**: `lemma535Statement_holds` (the hypothesis `Lemma535Statement` of
+  `theorem_5_32_testFunctions_of_lemma_5_35`, by `lemma_5_35`), and `theorem_5_32_testFunctions` (`Ch05/Sec05/Lemma535.lean`,
+  statement token-identical to the approved draft).
 
 ## Proposition 5.21, Step 1, (5.54) (`Ch05/Sec02/Proposition521Increment.lean`)
 

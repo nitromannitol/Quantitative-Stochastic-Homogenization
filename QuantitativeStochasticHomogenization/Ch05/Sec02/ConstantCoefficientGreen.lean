@@ -146,7 +146,7 @@ private theorem exists_support_euclideanNorm_le {f : Vec d → Vec d} (hfc : Has
   linarith [le_abs_self r]
 
 /-- A continuous function with `|g(x)| ≤ A |x|^{-2d}` for `|x| ≥ 2R` is integrable. -/
-private theorem integrable_of_abs_le_rpow (hd : 0 < d) {g : Vec d → ℝ} (hg : Continuous g) {R A : ℝ}
+theorem integrable_of_abs_le_rpow (hd : 0 < d) {g : Vec d → ℝ} (hg : Continuous g) {R A : ℝ}
     (hR : 0 < R) (hdec : ∀ x, 2 * R ≤ euclideanNorm x →
       |g x| ≤ A * euclideanNorm x ^ (-(2 * d : ℝ))) : Integrable g := by
   set K : Set (Vec d) := {x | euclideanNorm x ≤ 2 * R}
@@ -204,15 +204,15 @@ private theorem integrable_of_abs_le_rpow (hd : 0 < d) {g : Vec d → ℝ} (hg :
   have := hK.union hKcpl
   rwa [Set.union_compl_self, integrableOn_univ] at this
 
-private theorem rpow_one_sub_natCast_eq {ρ : ℝ} (hρ : 0 < ρ) :
+theorem rpow_one_sub_natCast_eq {ρ : ℝ} (hρ : 0 < ρ) :
     ρ ^ ((1 : ℝ) - d) = ρ * (ρ ^ d)⁻¹ := by
   rw [sub_eq_add_neg, Real.rpow_add hρ, Real.rpow_one, Real.rpow_neg hρ.le, Real.rpow_natCast]
 
-private theorem rpow_neg_natCast_eq {ρ : ℝ} (hρ : 0 < ρ) : ρ ^ (-(d : ℝ)) = (ρ ^ d)⁻¹ := by
+theorem rpow_neg_natCast_eq {ρ : ℝ} (hρ : 0 < ρ) : ρ ^ (-(d : ℝ)) = (ρ ^ d)⁻¹ := by
   rw [Real.rpow_neg hρ.le, Real.rpow_natCast]
 
 /-- The flux pairing `(āG - f)·G` is integrable when `G, f ∈ L²` are continuous. -/
-private theorem integrable_dot_flux {a : Mat d} {G f : Vec d → Vec d}
+theorem integrable_dot_flux {a : Mat d} {G f : Vec d → Vec d}
     (hGk : ∀ k, Continuous fun x => G x k) (hfk : ∀ k, Continuous fun x => f x k)
     (hG2 : ∀ k, Integrable fun x => G x k ^ 2) (hf2 : ∀ k, Integrable fun x => f x k ^ 2) :
     Integrable fun x => dot (a.mulVec (G x) - f x) (G x) := by
@@ -285,19 +285,19 @@ private theorem integral_scaledCutoff_mul_dot_flux {a : Mat d} {u : Vec d → �
   rw [integral_add hI1 hI2] at h0
   linarith
 
-/-- If `∇·(ā∇u - f) = 0` weakly, `f = 0`, `|u| ≤ C₀ ρ^{1-d}` and `|∇u| ≤ C₁ ρ^{-d}` on
+/-- If `∇·(ā∇u - f) = 0` weakly, `|f| ≤ C₁ ρ^{-d}`, `|u| ≤ C₀ ρ^{1-d}` and `|∇u| ≤ C₁ ρ^{-d}` on
 `{‖x‖ ≥ ρ}` for large `ρ`, and the flux pairing is integrable, then `∫ (ā∇u - f)·∇u = 0`: the
-boundary term `∫ u (ā∇u)·∇χ_ρ` is `O(ρ^{-d})`. -/
+boundary term `∫ u (ā∇u - f)·∇χ_ρ` is `O(ρ^{-d})`. -/
 theorem integral_dot_flux_eq_zero_of_decay {a : Mat d} {u : Vec d → ℝ} {f : Vec d → Vec d}
     (hd : 0 < d) (hu : ContDiff ℝ (⊤ : ℕ∞) u) (hfk : ∀ k, Continuous fun x => f x k)
     (hF : Integrable fun x => dot (a.mulVec (gradient u x) - f x) (gradient u x))
     (hJ : HasWeakDivergence Set.univ (fun x => a.mulVec (gradient u x) - f x) (fun _ => 0))
     {R C₀ C₁ : ℝ} (hR : 0 < R) (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁)
-    (hdec : ∀ ρ, R ≤ ρ → ∀ x : Vec d, ρ ≤ ‖x‖ → f x = 0 ∧ |u x| ≤ C₀ * (ρ * (ρ ^ d)⁻¹) ∧
-      ∀ j, |gradient u x j| ≤ C₁ * (ρ ^ d)⁻¹) :
+    (hdec : ∀ ρ, R ≤ ρ → ∀ x : Vec d, ρ ≤ ‖x‖ → (∀ k, |f x k| ≤ C₁ * (ρ ^ d)⁻¹) ∧
+      |u x| ≤ C₀ * (ρ * (ρ ^ d)⁻¹) ∧ ∀ j, |gradient u x j| ≤ C₁ * (ρ ^ d)⁻¹) :
     ∫ x, dot (a.mulVec (gradient u x) - f x) (gradient u x) = 0 := by
   obtain ⟨M, hM, hMb⟩ := exists_scaledCutoff_deriv_bounds (d := d)
-  set A : ℝ := ∑ k, ∑ j, |a k j|
+  set A : ℝ := ∑ k, (∑ j, |a k j| + 1)
   have hA : 0 ≤ A := by positivity
   set K : ℝ := C₀ * (A * C₁ * M)
   have hK : 0 ≤ K := by positivity
@@ -324,8 +324,10 @@ theorem integral_dot_flux_eq_zero_of_decay {a : Mat d} {u : Vec d → ℝ} {f : 
       rw [Set.indicator_of_mem hxin]
       obtain ⟨hfx, hu1, hG1⟩ := hdec ρ hρR x hx1
       have hJ1 : ∀ k, |(a.mulVec (gradient u x) - f x) k| ≤
-          (∑ j, |a k j|) * (C₁ * (ρ ^ d)⁻¹) := fun k => by
-        simp only [hfx, Pi.sub_apply, Pi.zero_apply, sub_zero, Matrix.mulVec, dotProduct]
+          (∑ j, |a k j| + 1) * (C₁ * (ρ ^ d)⁻¹) := fun k => by
+        rw [Pi.sub_apply, add_mul, one_mul]
+        refine (abs_sub _ _).trans (add_le_add ?_ (hfx k))
+        simp only [Matrix.mulVec, dotProduct]
         refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
         rw [Finset.sum_mul]
         exact Finset.sum_le_sum fun j _ => by
@@ -336,7 +338,7 @@ theorem integral_dot_flux_eq_zero_of_decay {a : Mat d} {u : Vec d → ℝ} {f : 
         refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
         simp only [A, Finset.sum_mul]
         refine Finset.sum_le_sum fun k _ => ?_
-        rw [abs_mul, ← Finset.sum_mul, ← Finset.sum_mul]
+        rw [abs_mul]
         exact mul_le_mul (hJ1 k) ((hMb ρ hρ x).1 k) (abs_nonneg _) (by positivity)
       rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
       calc |u x| * |dot (a.mulVec (gradient u x) - f x) (gradient (scaledCutoff ρ) x)|
@@ -577,8 +579,15 @@ theorem integral_euclideanSq_gradient_constantCoefficientPotential_le {f : Vec d
     integrable_dot_flux hGk hfk hG2 hf2
   have hJ : HasWeakDivergence Set.univ (fun x => a.mulVec (G x) - f x) (fun _ => 0) :=
     hasWeakDivergence_constantCoefficientPotential hd hsym ha hf hfc
+  have hdec' : ∀ ρ, R ≤ ρ → ∀ x : Vec d, ρ ≤ ‖x‖ → (∀ k, |f x k| ≤ C₁ * (ρ ^ d)⁻¹) ∧
+      |u x| ≤ C₀ * (ρ * (ρ ^ d)⁻¹) ∧ ∀ j, |gradient u x j| ≤ C₁ * (ρ ^ d)⁻¹ :=
+    fun ρ hρ x hx => by
+      obtain ⟨h0, h1, h2⟩ := hdec ρ hρ x hx
+      refine ⟨fun k => ?_, h1, h2⟩
+      rw [h0, Pi.zero_apply, abs_zero]
+      exact mul_nonneg hC₁ (inv_nonneg.2 (pow_nonneg (by linarith) _))
   have hF0 : ∫ x, dot (a.mulVec (G x) - f x) (G x) = 0 :=
-    integral_dot_flux_eq_zero_of_decay (u := u) hd hu hfk hF hJ hR hC₀ hC₁ hdec
+    integral_dot_flux_eq_zero_of_decay (u := u) hd hu hfk hF hJ hR hC₀ hC₁ hdec'
   exact integral_euclideanSq_le_of_integral_dot_flux_eq_zero ha hGk hfk hG2 hf2 hF0
 
 end Energy
