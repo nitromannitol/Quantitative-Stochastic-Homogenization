@@ -3993,14 +3993,28 @@ Statements approved by the coordinator after an independent review. Book lines a
 
 ## Section 8.1: Lemma 8.2 (`Ch08/Sec01/Lemma82.lean`, `Ch08/Sec01/TimeMollification*.lean`, `Ch08/Sec01/SliceGradientEstimate.lean`)
 
-- The book's proof applies the slice estimate to difference quotients in time. Here time
-  derivatives are handled by backward mollification in time, `κ ⋆ₜ u (x, t) = ∫ κ(s) u(x, t − s) ds`
-  with `κ` supported in `[0, ε]` (`timeMollify`), which only uses `u` on the cylinder.
+- As printed (rework rw10 1216ed03, route audit ra44 PASS; DEVIATIONS rows "Lemma 8.2" done and
+  "Lemma 8.2, step 1"). The proof is the printed proof (AKM 18954-19038). The library slice estimate
+  `PDE.Parabolic.slice_estimate` is no longer used. Step 1 is a marked difference of form (ra44-F1,
+  FORCED, lc-chk3): the book obtains `∂ₜu ∈ H¹_par` from difference quotients in time, details left to
+  the reader (AKM 18961-18969); here time derivatives are handled by backward mollification in time,
+  `κ ⋆ₜ u (x, t) = ∫ κ(s) u(x, t − s) ds` with `κ` supported in `[0, ε]` (`timeMollify`), which only uses
+  `u` on the cylinder; `κ' ⋆ₜ u` is the weak time derivative, an energy function and a solution, and
+  `κ ⋆ₜ ∇u` is differentiable in time with derivative `κ' ⋆ₜ ∇u` (`timeMollify_hasDerivAt_ae`).
 - `lemma_8_2_of_weakTimeDerivative`: for a solution in `Q_r` with zero right-hand side whose weak time
-  derivative (`IsWeakTimeDerivative`) is in `H¹_par`, for almost every `t ∈ (−(3r/4)², 0]`, the
-  normalized `L²(B_{3r/4})` norm of `∇u(·, t)` is at most `C` times the normalized `L²(Q_r)` norm of
-  `∇u`, with `C` depending only on `d` and `Λ`. It rescales to the unit cylinder and applies the
-  slice estimate of the parabolic regularity library with a cutoff.
+  derivative (`IsWeakTimeDerivative`) is in `H¹_par` and solves the same equation, and with the time
+  derivative of a representative of `∇u` given by a representative of `∇∂ₜu`, for almost every
+  `t ∈ (−(3r/4)², 0]`, the normalized `L²(B_{3r/4})` norm of `∇u(·, t)` is at most `C` times the
+  normalized `L²(Q_r)` norm of `∇u`, with `C` depending only on `d` and `Λ`. It rescales to the unit
+  cylinder and follows the printed steps there (`slice_estimate_unit`):
+  (8.11) for `∂ₜu` on translated cylinders by Lemma 8.1 (`caccioppoli_sliceCyl`); (8.12) by the time
+  integration of `d/dt ∫_{B_ρ} |∇u|²` (`slice_energy_time_bound`); the test with `η∂ₜu`, `η = ζ²`,
+  Cauchy-Schwarz, (8.11) with `Q_{4s}` and Young (`dt_test_bound`, `dt_local_bound`); the covering with
+  overlap `N(d)` (`exists_cylinder_cover`), `ε = 1/(2N(d))` and Lemma C.6 (`covering_step`,
+  `iteration_bound_lemma_C_6`), combined with (8.11) and (8.12) (`slice_local_bound`); the covering for
+  (8.10).
+  Print slip: in "using again (8.11)" (19001-19009), `⨍_{Q_{2s}} |∇∂ₜu|²` is bounded by
+  `⨍_{Q_{4s}} |∂ₜu|²`, not `⨍_{Q_{2s}}`; the covering works unchanged with `Q_{4s}(t_j, z_j) ⊂ Q_{4σr}`.
 - `timeMollify_isWeakTimeDerivative`: the weak time derivative of `κ ⋆ₜ u` is `κ' ⋆ₜ u`;
   `timeMollify_slice_limit`: a bound on the time slices of `κ_ε ⋆ₜ F` uniform in `ε` passes to `F`
   for almost every time. `exists_timeMollify_parH1` and `timeMollify_isParabolicSolution`: `κ ⋆ₜ u` is an
@@ -4010,7 +4024,6 @@ Statements approved by the coordinator after an independent review. Book lines a
   over `t` becomes an essential supremum, since `∇u` is defined up to null sets of `Q_{2R}`. The proof
   applies `lemma_8_2_of_weakTimeDerivative` to `ρ_ε ⋆ₜ u` on `Q_{r_ε}`, `r_ε² = 4R² − ε`, bounds its
   energy by that of `u` (Jensen, `integral_euclideanSq_grad_mollify_le`), and lets `ε → 0`.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
 
 ## Section 8.2: Theorem 8.3 and Lemmas 8.4-8.6, statements (`Ch08/Sec02/Statements.lean`)
 

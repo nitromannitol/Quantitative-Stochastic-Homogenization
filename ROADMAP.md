@@ -346,7 +346,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Lemma 8.1 | Parabolic Caccioppoli inequality | proved, with `u* = ∇·F` and (8.9) in the form given by its proof, `C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖` on the right (`lemma_8_1`, module `Ch08/Sec01/Lemma81.lean`); see CORRESPONDENCE.md |
-| Lemma 8.2 | L² gradient estimate in time slices | proved, for almost every time slice (`lemma_8_2`, module `Ch08/Sec01/Lemma82.lean`), through the slice estimate for solutions whose time derivative is in `H¹_par` (`lemma_8_2_of_weakTimeDerivative`, module `Ch08/Sec01/SliceGradientEstimate.lean`) and backward mollification in time (modules `Ch08/Sec01/TimeMollification*.lean`; see CORRESPONDENCE.md) |
+| Lemma 8.2 | L² gradient estimate in time slices | proved, for almost every time slice (`lemma_8_2`, module `Ch08/Sec01/Lemma82.lean`), by the printed proof (rework rw10 1216ed03, route audit ra44): the printed steps for solutions whose time derivative is in `H¹_par` (`lemma_8_2_of_weakTimeDerivative`, module `Ch08/Sec01/SliceGradientEstimate.lean`: (8.11) by Lemma 8.1, (8.12), the test with `η∂ₜu`, the covering and Lemma C.6) and backward mollification in time for step 1 (modules `Ch08/Sec01/TimeMollification*.lean`; difference of form ra44-F1; see CORRESPONDENCE.md and DEVIATIONS.md) |
 
 ### 8.2 Homogenization of the Cauchy–Dirichlet Problem, module `Ch08/Sec02CauchyDirichletHomogenization.lean`
 
