@@ -986,6 +986,357 @@ theorem theta99_le {κ ρ r C c2 : ℝ} (hρ : 1 ≤ ρ) (hr : 1 < r) (hC : 0 < 
         exact mul_le_mul hq2 hL hLR (by positivity)
     _ = _ := by field_simp; ring
 
+/-- The weight `r^3e^{−κr²/4} · 32(R(r)/ρ)²` of the `d = 2` series (with `r ∨ 1`). -/
+def w99 (κ ρ r : ℝ) : ℝ := tailW 2 κ (max r 1) * (32 * (radius99 ρ r / ρ) ^ 2)
+
+theorem radius99_pos {ρ : ℝ} (hρ : 0 < ρ) (r : ℝ) : 0 < radius99 ρ r := by
+  unfold radius99; positivity
+
+theorem w99_pos {κ ρ : ℝ} (hρ : 0 < ρ) (r : ℝ) : 0 < w99 κ ρ r := by
+  have h1 : (1 : ℝ) ≤ max r 1 := le_max_right _ _
+  have : 0 < radius99 ρ r / ρ := div_pos (radius99_pos hρ r) hρ
+  unfold w99 tailW; positivity
+
+theorem measurable_radius99 (ρ : ℝ) : Measurable fun r : ℝ => radius99 ρ r := by
+  unfold radius99
+  have : Measurable fun r : ℝ => ((⌊r⌋₊ : ℕ) : ℝ) :=
+    measurable_from_nat.comp (Nat.measurable_floor (R := ℝ))
+  exact ((this.add measurable_const).mul measurable_const).add measurable_const
+
+theorem measurable_w99 (κ ρ : ℝ) : Measurable fun r => w99 κ ρ r := by
+  unfold w99 tailW
+  have hm : Measurable fun r : ℝ => max r 1 := measurable_id.max measurable_const
+  exact ((hm.pow_const _).mul (Real.measurable_exp.comp
+    (((hm.pow_const 2).const_mul _).neg.div_const _))).mul
+    (measurable_const.mul (((measurable_radius99 ρ).div_const _).pow_const 2))
+
+/-- The majorant `θ(r) = w(r) c₂ (C log^{1/2}(1 + R(r)))²` of the `d = 2` series. -/
+def theta99 (κ ρ C c2 r : ℝ) : ℝ :=
+  w99 κ ρ r * (c2 * (C * Real.sqrt (Real.log (1 + radius99 ρ r))) ^ (2 : ℝ))
+
+/-- The integral of `θ` over `(1, ∞)`: `θ` is measurable, positive, integrable, and
+`∫_1^∞ θ ⩽ K₆ I₆ log(1 + ρ)`. -/
+theorem theta99_props {κ ρ C c2 : ℝ} (hκ : 0 < κ) (hρ : 1 ≤ ρ) (hC : 0 < C) (hc2 : 0 < c2) :
+    Measurable (theta99 κ ρ C c2) ∧ (∀ r, 0 < theta99 κ ρ C c2 r) ∧
+      Integrable (theta99 κ ρ C c2) (volume.restrict (Ioi (1 : ℝ))) ∧
+      0 < ∫ r, theta99 κ ρ C c2 r ∂(volume.restrict (Ioi (1 : ℝ))) ∧
+      ∫ r, theta99 κ ρ C c2 r ∂(volume.restrict (Ioi (1 : ℝ))) ≤
+        (512 * c2 * C ^ 2 * (5 / Real.log 2)) *
+          (∫ r in Ioi (0 : ℝ), r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) * Real.log (1 + ρ) := by
+  have hρ0 : 0 < ρ := by linarith
+  set K6 := 512 * c2 * C ^ 2 * (5 / Real.log 2) with hK6
+  set Lρ := Real.log (1 + ρ) with hLρ
+  set θ := theta99 κ ρ C c2 with hθ
+  set μ : Measure ℝ := volume.restrict (Ioi (1 : ℝ)) with hμ
+  have hθm : Measurable θ := by
+    rw [hθ]; unfold theta99
+    exact (measurable_w99 κ ρ).mul (measurable_const.mul ((measurable_const.mul
+      (Real.continuous_sqrt.measurable.comp (Real.measurable_log.comp
+        (measurable_const.add (measurable_radius99 ρ))))).pow_const _))
+  have hθ0 : ∀ r, 0 < θ r := fun r => by
+    have hL : 0 < Real.log (1 + radius99 ρ r) :=
+      Real.log_pos (by linarith [radius99_pos hρ0 r])
+    exact mul_pos (w99_pos hρ0 r) (mul_pos hc2
+      (Real.rpow_pos_of_pos (mul_pos hC (Real.sqrt_pos.2 hL)) _))
+  have hI6i : IntegrableOn (fun r : ℝ => r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) (Ioi 0) :=
+    integrableOn_rpow_mul_exp_neg_mul_sq (by positivity) (by norm_num)
+  have hθle : ∀ r ∈ Ioi (1 : ℝ), θ r ≤ K6 * (r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) * Lρ := by
+    intro r hr
+    have hr1 : 1 < r := hr
+    have h := theta99_le (κ := κ) hρ hr1 hC hc2.le
+    rw [hθ]; unfold theta99 w99
+    rw [max_eq_left hr1.le]
+    exact h
+  have hmaj : Integrable (fun r : ℝ => K6 * (r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) * Lρ) μ := by
+    rw [hμ]
+    exact ((hI6i.mono_set (Ioi_subset_Ioi zero_le_one)).const_mul K6).mul_const Lρ
+  have hθi : Integrable θ μ := by
+    refine hmaj.mono' hθm.aestronglyMeasurable ?_
+    rw [hμ]
+    refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun r hr => ?_)
+    rw [Real.norm_eq_abs, abs_of_pos (hθ0 r)]
+    exact hθle r hr
+  refine ⟨hθm, hθ0, hθi, ?_, ?_⟩
+  · rw [integral_pos_iff_support_of_nonneg (fun r => (hθ0 r).le) hθi]
+    have : Function.support θ = univ := eq_univ_of_forall fun r => (hθ0 r).ne'
+    rw [this, hμ, Measure.restrict_apply MeasurableSet.univ, univ_inter, Real.volume_Ioi]
+    exact ENNReal.zero_lt_top
+  · calc ∫ r, θ r ∂μ ≤ ∫ r, K6 * (r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) * Lρ ∂μ := by
+          refine integral_mono_ae hθi hmaj ?_
+          rw [hμ]
+          exact (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun r hr => hθle r hr)
+      _ ≤ ∫ r in Ioi (0 : ℝ), K6 * (r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) * Lρ := by
+          rw [hμ]
+          refine setIntegral_mono_set ((hI6i.const_mul K6).mul_const Lρ)
+            ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun r hr => ?_))
+            (Eventually.of_forall (Ioi_subset_Ioi zero_le_one))
+          have : 0 < r := hr
+          have : 0 < Lρ := Real.log_pos (by linarith)
+          positivity
+      _ = K6 * (∫ r in Ioi (0 : ℝ), r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)) * Lρ := by
+          rw [integral_mul_const, integral_const_mul]
+
+/-- The `d = 2` series term: `X(r) = w(r) Σ_k osc(S_{e_k}, R(r))(a(· + z))²`. -/
+def X99 {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)} {φ : (k : Fin 2) → Corrector P (unitVector k)}
+    (Sf : (k : Fin 2) → FluxCorrector (φ k)) (v : Vec 2) (κ ρ r : ℝ) (a : CoefficientField 2 Λ) : ℝ :=
+  w99 κ ρ r * ∑ k : Fin 2, planarOscillation (Sf k) (radius99 ρ r) (translate v a) ^ 2
+
+theorem measurable_X99 {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)}
+    {φ : (k : Fin 2) → Corrector P (unitVector k)} (Sf : (k : Fin 2) → FluxCorrector (φ k))
+    (v : Vec 2) (κ ρ : ℝ) :
+    Measurable fun p : CoefficientField 2 Λ × ℝ => X99 Sf v κ ρ p.2 p.1 := by
+  have hg : Measurable fun p : CoefficientField 2 Λ × ℕ => ∑ k : Fin 2,
+      planarOscillation (Sf k) (((p.2 : ℝ) + 1) * ρ + 2) (translate v p.1) ^ 2 :=
+    by
+      refine measurable_from_prod_countable_left fun n => ?_
+      show Measurable fun a => ∑ k : Fin 2,
+        planarOscillation (Sf k) (((n : ℝ) + 1) * ρ + 2) (translate v a) ^ 2
+      exact Finset.measurable_sum _ fun k _ =>
+        ((measurable_planarOscillation (Sf k) _).comp (measurable_translateCoefficient _)).pow_const 2
+  have e : (fun p : CoefficientField 2 Λ × ℝ => X99 Sf v κ ρ p.2 p.1) = fun p =>
+      w99 κ ρ p.2 * (fun p : CoefficientField 2 Λ × ℕ => ∑ k : Fin 2,
+        planarOscillation (Sf k) (((p.2 : ℝ) + 1) * ρ + 2) (translate v p.1) ^ 2)
+        (p.1, ⌊p.2⌋₊) := by
+    funext p
+    rfl
+  rw [e]
+  exact ((measurable_w99 κ ρ).comp measurable_snd).mul (hg.comp (measurable_fst.prodMk
+    ((Nat.measurable_floor (R := ℝ)).comp measurable_snd)))
+
+/-- Each `X(r)` is `O_{s/2}(θ(r))`, by (6.15) at `R(r)` and stationarity. -/
+theorem aeOsBound_X99 {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)} (hP : LawHypotheses P)
+    {φ : (k : Fin 2) → Corrector P (unitVector k)} (Sf : (k : Fin 2) → FluxCorrector (φ k))
+    (z : LatticeIndex 2) {κ ρ s C : ℝ} (hρ : 1 ≤ ρ) (hs0 : 0 < s) (hC : 0 < C)
+    (Hpl : ∀ (k : Fin 2) (R : ℝ), 1 ≤ R → OsBound P (fun a => planarOscillation (Sf k) R a) s
+      (C * Real.sqrt (Real.log (1 + R)))) (r : ℝ) :
+    AEOsBound P (X99 Sf (latticeShift z) κ ρ r) (s / 2)
+      (theta99 κ ρ C ((2 * 2 ^ (s / 2)⁻¹) ^ 2) r) := by
+  have : IsProbabilityMeasure P := hP.1
+  have hρ0 : 0 < ρ := by linarith
+  have hmp : MeasurePreserving (translate (latticeShift z)) P P :=
+    ⟨measurable_translateCoefficient _, hP.2.1 z⟩
+  have hR1 : 1 ≤ radius99 ρ r := by
+    unfold radius99; have : (0 : ℝ) ≤ ⌊r⌋₊ := Nat.cast_nonneg _; nlinarith
+  have hL : 0 < Real.log (1 + radius99 ρ r) := Real.log_pos (by linarith)
+  have hk : ∀ k ∈ (Finset.univ : Finset (Fin 2)), AEOsBound P
+      (fun a => planarOscillation (Sf k) (radius99 ρ r) (translate (latticeShift z) a) ^ 2) (s / 2)
+      ((C * Real.sqrt (Real.log (1 + radius99 ρ r))) ^ (2 : ℝ)) := by
+    intro k _
+    have h2 := ((Hpl k _ hR1).comp_measurePreserving hmp).rpow (fun a => Real.sqrt_nonneg _)
+      (by norm_num : (0 : ℝ) < 2)
+    refine h2.aeOsBound_of_ae_eq (Eventually.of_forall fun a => ?_)
+    simp only [Real.rpow_two]
+  have hpos : 0 < (C * Real.sqrt (Real.log (1 + radius99 ρ r))) ^ (2 : ℝ) :=
+    Real.rpow_pos_of_pos (mul_pos hC (Real.sqrt_pos.2 hL)) _
+  have hsum := aeOsBound_finset_sum_of_pos Finset.univ (by positivity) hpos hk
+  refine (hsum.const_mul (w99_pos hρ0 r)).mono_scale (le_of_eq ?_)
+  simp only [Finset.card_univ, Fintype.card_fin, theta99]
+
+/-- **The `d = 2` tail, pointwise**: at a coefficient field where the shift identity, the
+integrability of (6.15) at every `R(n)`, the local square integrability, and the integrability of
+`X(·)` hold, the `Γ₂`-tail of `f` is at most `(∫_1^∞ X)^{1/2}`. -/
+theorem greenTailLpNorm_le_X99 {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)}
+    {φ : (k : Fin 2) → Corrector P (unitVector k)} (Sf : (k : Fin 2) → FluxCorrector (φ k))
+    {κ ρ : ℝ} (hρ : 1 ≤ ρ) (c : Vec 2) (a : CoefficientField 2 Λ)
+    (hsh : ∀ k : Fin 2, ∀ (z : LatticeIndex 2) (R : ℝ) (G : Mat 2),
+      ∫⁻ x in ball (latticeShift z) R, ENNReal.ofReal (frobeniusSq ((Sf k).potential a x -
+          (G + Matrix.of fun i j => (Sf k).latticePotentialOffset z i j a))) =
+        ∫⁻ x in ball 0 R, ENNReal.ofReal
+          (frobeniusSq ((Sf k).potential (translate (latticeShift z) a) x - G)))
+    (hosc : ∀ k : Fin 2, ∀ n : ℕ, IntegrableOn (fun x =>
+        frobeniusNorm ((Sf k).potential (translate (latticeShift (cellIndex 1 c)) a) x -
+          Matrix.of fun j k' => ∫ y, heatKernel 0 (((n : ℝ) + 1) * ρ + 2) y *
+            (Sf k).potential (translate (latticeShift (cellIndex 1 c)) a) y j k') ^ 2)
+        (ball 0 (((n : ℝ) + 1) * ρ + 2)))
+    (hloc : ∀ k : Fin 2, ∀ R : ℝ, 0 < R → ∀ i j,
+      MemLp (fun x => (Sf k).potential a x i j) 2 (volume.restrict (ball 0 R)) ∧
+      MemLp ((Sf k).grad a i j) 2 (volume.restrict (ball 0 R)))
+    (hXi : Integrable (fun r => X99 Sf (latticeShift (cellIndex 1 c)) κ ρ r a)
+      (volume.restrict (Ioi (1 : ℝ)))) :
+    greenTailLpNorm 2 κ ρ c
+        (fun z => ∑ k : Fin 2, ∑ i : Fin 2, ∑ j : Fin 2,
+          |(Sf k).potential a z i j - fluxAverage919 (fun a k => (Sf k).potential a) a c ρ k i j|) ≤
+      ENNReal.ofReal (Real.sqrt
+        (∫ r, X99 Sf (latticeShift (cellIndex 1 c)) κ ρ r a ∂(volume.restrict (Ioi (1 : ℝ))))) := by
+  have hρ0 : 0 < ρ := by linarith
+  set z := cellIndex 1 c with hz
+  set v := latticeShift z with hv
+  have hcz : euclideanNorm (c - v) ≤ 2 := by
+    have h := euclideanSq_sub_cellIndex_le c
+    have h4 : euclideanSq (c - v) ≤ 2 ^ 2 := by
+      rw [hv, hz]; refine h.trans ?_; norm_num
+    exact (Real.sqrt_le_sqrt h4).trans_eq (Real.sqrt_sq (by norm_num))
+  set U : Fin 2 → Vec 2 → Mat 2 := fun k => (Sf k).potential a with hU
+  have hUm : ∀ k, Measurable (U k) := fun k =>
+    (Sf k).measurable_potential.comp (measurable_const.prodMk measurable_id)
+  have hUi : ∀ k i j, IntegrableOn (fun x => U k x i j) (ball c ρ) := by
+    intro k i j
+    set R' := euclideanNorm c + ρ + 1 with hR'
+    have hc0 : 0 ≤ euclideanNorm c := Real.sqrt_nonneg _
+    have hR'0 : 0 < R' := by rw [hR']; linarith
+    have hsub : ball c ρ ⊆ ball 0 R' := by
+      intro x hx
+      have hx' : euclideanNorm (x - c) < ρ := hx
+      show euclideanNorm (x - 0) < R'
+      have htri := euclideanNorm_add_le (x - c) c
+      rw [show x - c + c = x - 0 by abel] at htri
+      rw [hR']; linarith
+    have hL2 := (hloc k R' hR'0 i j).1
+    have : IsFiniteMeasure (volume.restrict (ball (0 : Vec 2) R')) := ⟨by
+      rw [Measure.restrict_apply_univ]; exact lt_top_iff_ne_top.2 (volume_ball_ne_top' 0 R')⟩
+    exact IntegrableOn.mono_set (hL2.integrable (by norm_num)) hsub
+  have hFm : Measurable fun z => ∑ k : Fin 2, ∑ i : Fin 2, ∑ j : Fin 2,
+      |(Sf k).potential a z i j - fluxAverage919 (fun a k => (Sf k).potential a) a c ρ k i j| :=
+    Finset.measurable_sum _ fun k _ => Finset.measurable_sum _ fun i _ =>
+      Finset.measurable_sum _ fun j _ =>
+        (((continuous_entry_mat i j).measurable.comp (hUm k)).sub measurable_const).abs
+  have hX0 : ∀ r, 0 ≤ X99 Sf v κ ρ r a := fun r =>
+    mul_nonneg (w99_pos hρ0 r).le (Finset.sum_nonneg fun k _ => sq_nonneg _)
+  rw [greenTailLpNorm_two_eq hρ0 c hFm, lintegral_tailMeasure hρ0 c (hFm.pow_const 2).ennreal_ofReal]
+  have hper : ∀ r ∈ Ioi (1 : ℝ), ENNReal.ofReal (tailW 2 κ r) *
+      ((volume (ball c (r * ρ)))⁻¹ * ∫⁻ x in ball c (r * ρ), ENNReal.ofReal
+        ((∑ k : Fin 2, ∑ i : Fin 2, ∑ j : Fin 2, |(Sf k).potential a x i j -
+          fluxAverage919 (fun a k => (Sf k).potential a) a c ρ k i j|) ^ 2)) ≤
+      ENNReal.ofReal (X99 Sf v κ ρ r a) := by
+    intro r hr
+    have hr1 : 1 < r := hr
+    set R := radius99 ρ r with hRdef
+    have hR0 : 0 < R := radius99_pos hρ0 r
+    set G : Fin 2 → Mat 2 := fun k => Matrix.of fun j k' =>
+      ∫ y, heatKernel 0 R y * (Sf k).potential (translate v a) y j k' with hGdef
+    set M : Fin 2 → Mat 2 := fun k =>
+      G k + Matrix.of fun i j => (Sf k).latticePotentialOffset z i j a with hM
+    have hb := normSq_flux_le_ball (d := 2) hρ0 hr1.le hcz (radius99_ge (r := r) hρ0) U hUm hUi M
+    have hvol : volume (ball v R) = volume (ball (0 : Vec 2) R) := by
+      rw [volume_ball_eq_ofReal_pow_mul v hR0, volume_ball_eq_ofReal_pow_mul 0 hR0]
+    have hk : ∀ k : Fin 2, (volume (ball v R))⁻¹ *
+        ∫⁻ x in ball v R, ENNReal.ofReal (frobeniusSq (U k x - M k)) =
+        ENNReal.ofReal (planarOscillation (Sf k) R (translate v a) ^ 2) := by
+      intro k
+      rw [hvol]
+      have e := hsh k z R (G k)
+      simp only [hU, hM]
+      rw [e]
+      exact lintegral_eq_planarOscillation_sq (Sf k) hR0 (translate v a) (hosc k ⌊r⌋₊)
+    have hsum : ∑ k : Fin 2, (volume (ball v R))⁻¹ *
+        ∫⁻ x in ball v R, ENNReal.ofReal (frobeniusSq (U k x - M k)) =
+        ENNReal.ofReal (∑ k : Fin 2, planarOscillation (Sf k) R (translate v a) ^ 2) := by
+      rw [ENNReal.ofReal_sum_of_nonneg fun k _ => sq_nonneg _]
+      exact Finset.sum_congr rfl fun k _ => hk k
+    have hW0 : 0 ≤ tailW 2 κ r := by unfold tailW; positivity
+    calc ENNReal.ofReal (tailW 2 κ r) *
+          ((volume (ball c (r * ρ)))⁻¹ * ∫⁻ x in ball c (r * ρ), ENNReal.ofReal
+            ((∑ k : Fin 2, ∑ i : Fin 2, ∑ j : Fin 2, |(Sf k).potential a x i j -
+              fluxAverage919 (fun a k => (Sf k).potential a) a c ρ k i j|) ^ 2))
+        ≤ ENNReal.ofReal (tailW 2 κ r) * (ENNReal.ofReal (4 * ((2 : ℕ) : ℝ) ^ 3 * (R / ρ) ^ 2) *
+            ∑ k : Fin 2, ((volume (ball v R))⁻¹ *
+              ∫⁻ x in ball v R, ENNReal.ofReal (frobeniusSq (U k x - M k)))) :=
+          mul_le_mul' le_rfl hb
+      _ = ENNReal.ofReal (X99 Sf v κ ρ r a) := by
+          rw [hsum, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hW0]
+          congr 1
+          unfold X99 w99
+          rw [max_eq_left hr1.le]
+          norm_num
+          ring
+  have hXint : ∫⁻ r in Ioi (1 : ℝ), ENNReal.ofReal (X99 Sf v κ ρ r a) =
+      ENNReal.ofReal (∫ r, X99 Sf v κ ρ r a ∂(volume.restrict (Ioi (1 : ℝ)))) :=
+    (ofReal_integral_eq_lintegral_ofReal hXi (Eventually.of_forall fun r => hX0 r)).symm
+  calc _ ≤ (∫⁻ r in Ioi (1 : ℝ), ENNReal.ofReal (X99 Sf v κ ρ r a)) ^ (1 / 2 : ℝ) :=
+        ENNReal.rpow_le_rpow (setLIntegral_mono' measurableSet_Ioi hper) (by norm_num)
+    _ = _ := by
+        rw [hXint, ENNReal.ofReal_rpow_of_nonneg (integral_nonneg fun r => hX0 r)
+          (by norm_num), Real.sqrt_eq_rpow]
+
+/-- **(9.99) for `d = 2`** (AKM.txt 23967-23996), `Λ > 1`: "Proposition 6.2 for the flux correctors
+and Lemma A.4 yield" the bound `O_σ(C log^{1/2}(1 + ρ))` of the `Γ₂`-weighted tail of
+`f = Σ_{k,i,j} |S_{e_k,ij} − (S_{e_k,ij})_{B_ρ(c)}|` on the balls `B_{rρ}(c)`, for every flux
+correctors `S_{e_k}` and `σ ∈ [1, 2)`. Proposition 6.2 in two dimensions is (6.15)
+(`proposition_6_2_planar_oscillation`, the oscillation on `B_R(0)` about the Gaussian average is
+`O_s(C log^{1/2}(1 + R))`, `s < 2`). The ball `B_{rρ}(c)` lies in `B_R(z)`, `z` the lattice point of
+the cell of `c` and `R = (⌊r⌋ + 1)ρ + 2` (`normSq_flux_le_ball`); by the stationarity of the
+gradients, the oscillation on `B_R(z)` is that on `B_R(0)` of the translated field
+(`ae_lintegral_ball_shift`), with the same law; Lemma A.4 (`Induction973.lemmaA4`) integrates the
+bounds in `r` against the weight of `Γ₂`. -/
+theorem display_9_99_two {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ1 : 1 ≤ σ) (hσ2 : σ < 2) :
+    ∃ C99 : ℝ → ℝ, ∀ (P : Measure (CoefficientField 2 Λ)), LawHypotheses P →
+      ∀ φ : (k : Fin 2) → Corrector P (unitVector k), ∀ Sf : (k : Fin 2) → FluxCorrector (φ k),
+        ∀ κ : ℝ, 0 < κ → ∀ (ρ : ℝ) (c : Vec 2), 1 ≤ ρ →
+          ∃ Yf : CoefficientField 2 Λ → ℝ,
+            (∀ᵐ a ∂P, greenTailLpNorm 2 κ ρ c
+                (fun z => ∑ k : Fin 2, ∑ i : Fin 2, ∑ j : Fin 2,
+                  |(Sf k).potential a z i j -
+                    fluxAverage919 (fun a k => (Sf k).potential a) a c ρ k i j|) ≤
+                ENNReal.ofReal (Yf a)) ∧
+            AEOsBound P Yf σ (C99 κ * Real.log (1 + ρ) ^ (1 / 2 : ℝ)) := by
+  set s := (σ + 2) / 2 with hsdef
+  have hs1 : σ ≤ s := by rw [hsdef]; linarith
+  have hs2 : s < 2 := by rw [hsdef]; linarith
+  have hs0 : 0 < s := by linarith
+  have hσ0 : 0 < σ := by linarith
+  set q := s / 2 with hq
+  have hq0 : 0 < q := by positivity
+  have hq1 : q < 1 := by rw [hq]; linarith
+  obtain ⟨C, hC, Hpl⟩ := proposition_6_2_planar_oscillation Λ s hΛ.le hs0 hs2
+  set cA : ℝ := (if q < 1 then (1 + (1 - q) / (q * Real.log 2)) ^ q⁻¹ else 1) with hcA
+  have hcA0 : 0 < cA := by
+    rw [hcA]; simp only [hq1, ↓reduceIte]; exact lemmaA4Constant_pos hq0 hq1
+  set c2 : ℝ := (2 * 2 ^ q⁻¹) ^ 2 with hc2
+  have hc20 : 0 < c2 := by positivity
+  set I6 : ℝ → ℝ := fun κ => ∫ r in Ioi (0 : ℝ), r ^ (6 : ℝ) * Real.exp (-(κ / 4) * r ^ 2)
+    with hI6
+  set K6 := 512 * c2 * C ^ 2 * (5 / Real.log 2) with hK6
+  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hK60 : 0 < K6 := by rw [hK6]; positivity
+  refine ⟨fun κ => (2 * Real.exp 1 - 1) ^ σ⁻¹ * (cA * (K6 * I6 κ)) ^ (1 / 2 : ℝ), ?_⟩
+  intro P hP φ Sf κ hκ ρ c hρ
+  have : IsProbabilityMeasure P := hP.1
+  have hρ0 : 0 < ρ := by linarith
+  set z := cellIndex 1 c with hz
+  set v := latticeShift z with hv
+  have Hpl' : ∀ (k : Fin 2) (R : ℝ), 1 ≤ R → OsBound P (fun a => planarOscillation (Sf k) R a) s
+      (C * Real.sqrt (Real.log (1 + R))) := fun k R hR =>
+    (Hpl P hP (unitVector k) (euclideanNorm_unitVector k) (φ k) (Sf k) R hR).2
+  obtain ⟨hθm, hθ0, hθi, hθpos, hθint⟩ := theta99_props (κ := κ) (C := C) hκ hρ hC hc20
+  have hX0 : ∀ r a, 0 ≤ X99 Sf v κ ρ r a := fun r a =>
+    mul_nonneg (w99_pos hρ0 r).le (Finset.sum_nonneg fun k _ => sq_nonneg _)
+  have hA4 := Induction973.lemmaA4 (P := P) (μ := volume.restrict (Ioi (1 : ℝ)))
+    (X := fun r a => X99 Sf v κ ρ r a) (θ := theta99 κ ρ C c2) (measurable_X99 Sf v κ ρ) hX0
+    hθm hθi hθpos (fun r => aeOsBound_X99 hP Sf z hρ hs0 hC Hpl' r)
+  refine ⟨fun a => Real.sqrt (∫ r, X99 Sf v κ ρ r a ∂(volume.restrict (Ioi (1 : ℝ)))), ?_, ?_⟩
+  · have h3 : ∀ k : Fin 2, ∀ n : ℕ, ∀ᵐ a ∂P, IntegrableOn (fun x =>
+        frobeniusNorm ((Sf k).potential (translate v a) x - Matrix.of fun j k' =>
+          ∫ y, heatKernel 0 (((n : ℝ) + 1) * ρ + 2) y * (Sf k).potential (translate v a) y j k') ^ 2)
+        (ball 0 (((n : ℝ) + 1) * ρ + 2)) := by
+      intro k n
+      have hRn : 1 ≤ ((n : ℝ) + 1) * ρ + 2 := by
+        have : (0 : ℝ) ≤ n := Nat.cast_nonneg n; nlinarith
+      have h := (Hpl P hP (unitVector k) (euclideanNorm_unitVector k) (φ k) (Sf k) _ hRn).1
+      exact ae_of_ae_map (measurable_translateCoefficient _).aemeasurable
+        (by rw [hP.2.1 z]; exact h.mono fun a ha => ha.2)
+    filter_upwards [hA4.1, ae_all_iff.2 fun k => ae_lintegral_ball_shift hP (by norm_num) (Sf k),
+      ae_all_iff.2 fun k => ae_all_iff.2 fun n => h3 k n,
+      ae_all_iff.2 fun k => (Sf k).locally_square_integrable] with a hXi hsh hosc hloc
+    exact greenTailLpNorm_le_X99 Sf hρ c a hsh hosc hloc hXi
+  · have h1 := Lemma919.aeOsBound_rpow hA4.2
+      (Eventually.of_forall fun a => integral_nonneg fun r => hX0 r a)
+      (by norm_num : (0 : ℝ) < 1 / 2)
+    rw [show q / (1 / 2) = s by rw [hq]; ring] at h1
+    have hLρ0 : 0 < Real.log (1 + ρ) := Real.log_pos (by linarith)
+    have h2 := (h1.mono_scale (Real.rpow_le_rpow (by positivity)
+      (mul_le_mul_of_nonneg_left hθint hcA0.le) (by norm_num : (0 : ℝ) ≤ 1 / 2))).mono_exponent
+        hσ0 hs1
+    have hfun : (fun a => Real.sqrt (∫ r, X99 Sf v κ ρ r a ∂(volume.restrict (Ioi (1 : ℝ))))) =
+        fun a => (∫ r, X99 Sf v κ ρ r a ∂(volume.restrict (Ioi (1 : ℝ)))) ^ (1 / 2 : ℝ) :=
+      funext fun a => Real.sqrt_eq_rpow _
+    rw [hfun]
+    refine h2.mono_scale (le_of_eq ?_)
+    have hI60 : 0 ≤ I6 κ := setIntegral_nonneg measurableSet_Ioi fun r hr =>
+      mul_nonneg (Real.rpow_nonneg (le_of_lt hr) _) (Real.exp_pos _).le
+    rw [show cA * (K6 * I6 κ * Real.log (1 + ρ)) = (cA * (K6 * I6 κ)) * Real.log (1 + ρ) by ring,
+      Real.mul_rpow (by positivity) hLρ0.le]
+    ring
+
 end Lemma919
 
 end QSH
