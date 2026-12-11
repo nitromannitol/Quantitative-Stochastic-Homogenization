@@ -455,7 +455,9 @@ theorem lemma335Statement_holds (d : ℕ) : Lemma335Statement d :=
 /-- Filled gap (Exercise 3.39, Q6): Lemma 3.35/3.37 with Ā_{k+1} and C^{k,γ} data; printed proof
 verbatim, degree-(k+1) Taylor polynomial of v_r. (Lemma 3.35 form: `lemma335_of_le` at
 `m = k + 1`; `q ∈ Ā_{k+1}` matches `T_k g` on `∂H_e`, `P` is the degree-`(k+1)` Taylor polynomial of
-`v_r` at `0`.) -/
+`v_r` at `0`.) Unlike the sketch of the Q6 ruling (`q ∈ Ā_k` with trace `T_k g`), `q` is built by
+`exists_harmonicPolys_trace` at degree `k + 1` with the same trace `T_k g`; either gives
+`p = q + P ∈ Ā_{k+1}`, and `traceBound` is used at degree `k + 1` with its own constant. -/
 private theorem lemma_3_35_mixed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k : ℕ) (hk : 1 ≤ k) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, HomogenizedMatrixBounds A Λ →
       ∀ e : Vec d, euclideanNorm e = 1 → ∀ γ : ℝ, 0 < γ → γ ≤ 1 → ∀ r : ℝ, 0 < r →

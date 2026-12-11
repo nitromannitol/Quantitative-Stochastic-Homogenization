@@ -183,8 +183,9 @@ theorem hasWeakDivergence_eval_of_harmonicPolys {A : Mat (n + 1)} {k : ℕ}
 
 /-! ## The boundary values of the replacement -/
 
-private theorem gradient_sub_pc {f g : Vec (n + 1) → ℝ} (hf : Differentiable ℝ f)
-    (hg : Differentiable ℝ g) (x : Vec (n + 1)) :
+/-- The gradient of a difference of differentiable functions. -/
+theorem HalfSpace335.gradient_sub_of_differentiable {f g : Vec (n + 1) → ℝ}
+    (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (x : Vec (n + 1)) :
     gradient (fun y => f y - g y) x = gradient f x - gradient g x := by
   funext i
   simp only [gradient, coordinateDerivative, Pi.sub_apply]
@@ -245,7 +246,8 @@ theorem vanishesOnFrontierWithin_replacement (hd : 0 < n + 1) {e : Vec (n + 1)}
     · simp only [indicator_of_notMem hx]; ring
   · by_cases hx : x ∈ halfSpace e
     · simp only [indicator_of_mem hx]
-      rw [gradient_sub_pc d1 dT x, gradient_sub_pc dT dq x]
+      rw [gradient_sub_of_differentiable d1 dT x,
+        gradient_sub_of_differentiable dT dq x]
       abel
     · simp only [indicator_of_notMem hx]; abel
 

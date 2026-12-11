@@ -6331,7 +6331,8 @@ side is $O(L^{-2})$.
   (`GramIndex`, `gramMono`, `gramMatrix`, `gramConst`, `gramCoeff`, `hyperplaneBump`, `continuous_euclideanSq_gr`,
   `contDiff_euclideanSq_gr`, `testOp`, `testHessBound`, `comparisonConst`, `exists_comparison`, `abs_ext_le`,
   `h1_eval_poly`, `dot_add_smul_left`, `hasCompactSupport_finset_sum'`, `abs_apply_le_frob`, `polyDivGrad_symmPart`,
-  `symmPart_entries_of_bounds`, `polyWeightedL1`, `flatTraceConst`, `traceBoundConst`, `traceBound`); helpers used
+  `symmPart_entries_of_bounds`, `polyWeightedL1`, `flatTraceConst`, `traceBoundConst`, `traceBound`,
+  `gradient_sub_of_differentiable`, shared by Lemmas 3.35 and 3.37); helpers used
   in one file only are private.
 - **Half-space facts** (`Ch03/Sec05/Lemma335HalfSpace.lean`, plan row H1): `H_e` open and convex, its frontier the
   hyperplane `{x · e = 0}`; the divergence theorem on `H_e` (`integral_halfSpace_div`), filled gap (AKM 7856-7880 use
