@@ -1732,7 +1732,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   and (4.158^ā), with `G = −(2π)⁻¹ log|x|` and (4.156) for derivatives of order `m ≥ 1` only (erratum E-4.156: the
   printed `∫_0^∞ Φ dt` diverges in `d = 2`; `p427_iteratedFDeriv_logGreen`, `Proposition427Green.lean`); item 6, the
   `J₁` block algebra (`Proposition427Blocks.lean`); item 7, the interpolation of a coarse and a fine `O_s` bound
-  (`OsInterpolation.lean`). Open: Step 0 of the erratum, Steps 4-7 and the proposition.
+  (`OsInterpolation.lean`); Step 0 of the erratum (amended 2026-12-10T02:41Z), the change of Gaussian at one
+  scale with the covariance field `W` in place of `V₁`: the bridge `p427AdaptedHeatKernel_frameRoot`, the identity
+  `∫ Φ^ā_r φ − ∫ Φ_r φ = ∫ W · ∇φ` (`p427_integral_covGaussian_sub_eq`), the scaling of `W` as derivative bounds of
+  its kernels, and `|∫ W · ∇φ_e| ≤ O_s(C)` through (4.149) on dyadic pieces (`p427_step0`;
+  `Proposition427Change.lean`). Open: Steps 4-7 and the proposition (of Step 4 only the triangle inequality
+  `p427_step4_triangle` is done).
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and
