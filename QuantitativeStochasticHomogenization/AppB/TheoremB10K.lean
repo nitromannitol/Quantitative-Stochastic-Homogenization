@@ -19,10 +19,10 @@ on `k`. Call `p` a Morrey exponent if `d < p`, or `d = p = 1`. For a Morrey expo
 - for a Morrey exponent, subtracting the polynomial whose derivatives of order `k` are the
   averages of those of `v`, `v - P ∈ W^{k,∞}(B_r)` (`morrey_step`, `morrey_zero_step`);
 - otherwise `p ≤ d`, and with `p' = p` if `p < d`, `p' = d - 1/2` if `p = d ≥ 2`, the exponent
-  `p₁ = dp'/(d - p')` of `poincare_step` and `zero_step` satisfies `d < k p₁`.
+  `p₁ = dp'/(d - p')` of `appB_poincare_step` and `appB_zero_step` satisfies `d < k p₁`.
 (B.9) on `ℝ^d` follows from the inhomogeneous bound `‖v‖_{L^∞(B)} ≤ C ‖v‖_{W^{k,p}(B)}` on the balls
-`B = B_{√d}(z)`, proved by the same induction (`exists_eLpNorm_top_le_wkpNorm_ball`), since these
-balls cover `ℝ^d`.
+`B = B_{√d}(z)`, proved by the same induction (`exists_eLpNorm_top_le_wkpMeanNorm_ball`), since
+these balls cover `ℝ^d`.
 -/
 
 open MeasureTheory Filter MvPolynomial
@@ -291,6 +291,7 @@ theorem eLpNorm_top_le_of_isW01p_of_test {U : Set (Vec d)} (hB0 : volume U ≠ 0
 
 /-! ### Morrey exponents: `d < p`, or `d = p = 1` -/
 
+/-- On a set of finite measure, the normalized `L^∞` norm is the `L^∞` norm on it. -/
 theorem eLpMeanNormOn_top_eq {U : Set (Vec d)} (hUt : volume U ≠ ⊤) {E : Type*}
     [NormedAddCommGroup E] (f : Vec d → E) :
     PDE.eLpMeanNormOn U ⊤ f = eLpNorm f ⊤ (volume.restrict U) := by
@@ -299,7 +300,7 @@ theorem eLpMeanNormOn_top_eq {U : Set (Vec d)} (hUt : volume U ≠ ⊤) {E : Typ
 
 /-- For a Morrey exponent `p`, `‖f - (f)_{B_r}‖_{L^∞(B_r)} ≤ C r ‖∇f‖_{L̲^p(B_r)}` for
 `f ∈ W^{1,p}(B_r(z))`. -/
-theorem exists_morrey_average (hd : 0 < d) {p : ℝ≥0∞}
+private theorem exists_morrey_average (hd : 0 < d) {p : ℝ≥0∞}
     (hM : (d : ℝ≥0∞) < p ∨ (d = 1 ∧ p = 1)) :
     ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (r : ℝ), 0 < r → ∀ (f : Vec d → ℝ) (G : Vec d → Vec d),
       IsW1p (ball z r) p f G →
@@ -374,7 +375,7 @@ theorem IsW1p.memLp_top_of_morrey (hd : 0 < d) {p : ℝ≥0∞}
   exact h1.add (memLp_const _)
 
 /-- For a Morrey exponent, `‖f‖_{L^∞(B_r)} ≤ C r ‖∇f‖_{L̲^p(B_r)}` for `f ∈ W^{1,p}_0(B_r(z))`. -/
-theorem exists_morrey_zero (hd : 0 < d) {p : ℝ≥0∞}
+private theorem exists_morrey_zero (hd : 0 < d) {p : ℝ≥0∞}
     (hM : (d : ℝ≥0∞) < p ∨ (d = 1 ∧ p = 1)) :
     ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (r : ℝ), 0 < r → ∀ (f : Vec d → ℝ) (G : Vec d → Vec d),
       IsW01p (ball z r) p f G →
@@ -414,7 +415,7 @@ theorem exists_morrey_zero (hd : 0 < d) {p : ℝ≥0∞}
 /-- One step for (B.8) with a Morrey exponent: for `v ∈ W^{k+1,p}(B_r)` and the polynomial `P` of
 degree `≤ k` with `∂^l P = (∂^l v)_{B_r}`, `|l| = k`, `v - P ∈ W^{k,∞}(B_r)` and
 `‖∇^k (v - P)‖_{L^∞} ≤ d^k C r ‖∇^{k+1} v‖_{L̲^p}`. -/
-theorem morrey_step (hd : 0 < d) {p : ℝ≥0∞} (hM : (d : ℝ≥0∞) < p ∨ (d = 1 ∧ p = 1)) :
+private theorem morrey_step (hd : 0 < d) {p : ℝ≥0∞} (hM : (d : ℝ≥0∞) < p ∨ (d = 1 ∧ p = 1)) :
     ∃ C : ℝ, 0 < C ∧ ∀ (k : ℕ) (z : Vec d) (r : ℝ), 0 < r →
       ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
       IsWkp (ball z r) p (k + 1) v g →
@@ -458,7 +459,7 @@ theorem morrey_step (hd : 0 < d) {p : ℝ≥0∞} (hM : (d : ℝ≥0∞) < p ∨
         rw [Real.norm_of_nonneg (show 0 ≤ kGradNorm k h x from Real.sqrt_nonneg _)]
         exact kGradNorm_le_sum_abs k h x
     _ ≤ ∑ w : Fin k → Fin d, PDE.eLpMeanNormOn (ball z r) ⊤ (h (List.ofFn w)) :=
-        eLpMeanNormOn_sum_abs_le le_top _ fun w _ =>
+        appB_eLpMeanNormOn_sum_abs_le le_top _ fun w _ =>
           (hw.memLp (List.ofFn w) (by simp)).aestronglyMeasurable
     _ ≤ ∑ _w : Fin k → Fin d, ENNReal.ofReal (CA * r) *
           PDE.eLpMeanNormOn (ball z r) p (kGradNorm (k + 1) g) :=
@@ -473,7 +474,7 @@ theorem morrey_step (hd : 0 < d) {p : ℝ≥0∞} (hM : (d : ℝ≥0∞) < p ∨
 
 /-- One step for the zero-boundary case with a Morrey exponent: `W^{k+1,p}_0(B_r) ⊂ W^{k,∞}_0(B_r)`
 and `‖∇^k v‖_{L^∞} ≤ d^k C r ‖∇^{k+1} v‖_{L̲^p}`. -/
-theorem morrey_zero_step (hd : 0 < d) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
+private theorem morrey_zero_step (hd : 0 < d) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
     (hM : (d : ℝ≥0∞) < p ∨ (d = 1 ∧ p = 1)) :
     ∃ C : ℝ, 0 < C ∧ ∀ (k : ℕ) (z : Vec d) (r : ℝ), 0 < r →
       ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
@@ -544,7 +545,7 @@ theorem morrey_zero_step (hd : 0 < d) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
           rw [Real.norm_of_nonneg (show 0 ≤ kGradNorm k g x from Real.sqrt_nonneg _)]
           exact kGradNorm_le_sum_abs k g x
       _ ≤ ∑ w : Fin k → Fin d, PDE.eLpMeanNormOn (ball z r) ⊤ (g (List.ofFn w)) :=
-          eLpMeanNormOn_sum_abs_le le_top _ fun w _ =>
+          appB_eLpMeanNormOn_sum_abs_le le_top _ fun w _ =>
             (hw.memLp (List.ofFn w) (by simp)).aestronglyMeasurable
       _ ≤ ∑ _w : Fin k → Fin d, ENNReal.ofReal (C0 * r) *
             PDE.eLpMeanNormOn (ball z r) p (kGradNorm (k + 1) g) :=
@@ -559,12 +560,14 @@ theorem morrey_zero_step (hd : 0 < d) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
 
 /-! ### Lowering the exponent on a ball -/
 
+/-- `W^{k,p}(U) ⊂ W^{k,q}(U)` for `q ≤ p` and `|U| < ∞`. -/
 theorem IsWkp.mono_exponent {U : Set (Vec d)} (hUt : volume U ≠ ⊤) {p q : ℝ≥0∞} (hqp : q ≤ p)
     {k : ℕ} {v : Vec d → ℝ} {g : List (Fin d) → Vec d → ℝ} (hv : IsWkp U p k v g) :
     IsWkp U q k v g := by
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.2 hUt
   exact ⟨hv.nil, fun l hl => (hv.memLp l hl).mono_exponent hqp, hv.weak⟩
 
+/-- `‖f‖_{L̲^q(U)} ≤ ‖f‖_{L̲^p(U)}` for `q ≤ p` and `0 < |U| < ∞`. -/
 theorem eLpMeanNormOn_le_eLpMeanNormOn_of_le {U : Set (Vec d)} (hU0 : volume U ≠ 0)
     (hUt : volume U ≠ ⊤)
     {p q : ℝ≥0∞} (hqp : q ≤ p) {E : Type*} [NormedAddCommGroup E] (f : Vec d → E) :
@@ -599,7 +602,7 @@ theorem IsW0kp.mono_exponent {U : Set (Vec d)} (hUt : volume U ≠ ⊤) {p q : �
 
 /-- Outside the Morrey exponents, `d < (k + 1) p` with `1 ≤ p` leaves room for an exponent
 `p' ∈ [1, d)` with `p' ≤ p` and `d < (k + 1) p'`: `p' = p` if `p < d`, `p' = d - 1/2` if `p = d`. -/
-theorem exists_lower_exponent (k : ℕ) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
+private theorem exists_lower_exponent (k : ℕ) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
     (hkp : (d : ℝ≥0∞) < (k + 1 : ℕ) * p) (hM : ¬((d : ℝ≥0∞) < p ∨ (d = 1 ∧ p = 1))) :
     ∃ p' : ℝ, 1 ≤ p' ∧ p' < d ∧ ENNReal.ofReal p' ≤ p ∧ (d : ℝ) < (k + 1 : ℕ) * p' := by
   have hpd : p ≤ d := not_lt.1 fun h => hM (Or.inl h)
@@ -634,7 +637,7 @@ theorem exists_lower_exponent (k : ℕ) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
 
 /-- The exponent `p₁ = dp'/(d - p')` of one Sobolev step from `p' ∈ [1, d)` with
 `d < (k + 1) p'`: `1 ≤ p₁` and `d < k p₁`. -/
-theorem sobolevConjugate_exponent_step (k : ℕ) {p' : ℝ} (hp1 : 1 ≤ p') (hpd : p' < d)
+private theorem sobolevConjugate_exponent_step (k : ℕ) {p' : ℝ} (hp1 : 1 ≤ p') (hpd : p' < d)
     (hkp : (d : ℝ) < (k + 1 : ℕ) * p') :
     1 ≤ ENNReal.ofReal (d * p' / (d - p')) ∧
       (d : ℝ≥0∞) < k * ENNReal.ofReal (d * p' / (d - p')) := by
@@ -654,7 +657,7 @@ theorem sobolevConjugate_exponent_step (k : ℕ) {p' : ℝ} (hp1 : 1 ≤ p') (hp
 
 /-- One step of the induction for (B.8): from order `k + 1` at `p` to order `k` at an exponent
 `q ≥ 1` with `d < k q`, subtracting a polynomial of degree `≤ k`. -/
-theorem exists_ball_step (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
+private theorem exists_ball_step (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
     (hkp : (d : ℝ≥0∞) < (k + 1 : ℕ) * p) :
     ∃ q : ℝ≥0∞, 1 ≤ q ∧ (d : ℝ≥0∞) < k * q ∧ ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (r : ℝ), 0 < r →
       ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ), IsWkp (ball z r) p (k + 1) v g →
@@ -672,7 +675,7 @@ theorem exists_ball_step (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) {p : ℝ≥0∞} 
     exact ENNReal.natCast_lt_top d
   · obtain ⟨p', hp'1, hp'd, hp'p, hkp'⟩ := exists_lower_exponent k hp1 hkp hM
     obtain ⟨hq1, hkq⟩ := sobolevConjugate_exponent_step k hp'1 hp'd hkp'
-    obtain ⟨C, hC, hS⟩ := poincare_step p' hp'1 hp'd
+    obtain ⟨C, hC, hS⟩ := appB_poincare_step p' hp'1 hp'd
     refine ⟨_, hq1, hkq, (d : ℝ) ^ k * C, by positivity, fun z r hr v g hv => ?_⟩
     have hBt := volume_ball_ne_top_of_pos z hr
     have hB0 := (volume_ball_pos_of_pos z hr).ne'
@@ -682,7 +685,7 @@ theorem exists_ball_step (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) {p : ℝ≥0∞} 
 
 /-- One step of the induction for the zero-boundary case: from order `k + 1` at `p` to order `k`
 at an exponent `q ≥ 1` with `d < k q`. -/
-theorem exists_ball_zero_step (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
+private theorem exists_ball_zero_step (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
     (hkp : (d : ℝ≥0∞) < (k + 1 : ℕ) * p) :
     ∃ q : ℝ≥0∞, 1 ≤ q ∧ (d : ℝ≥0∞) < k * q ∧ ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (r : ℝ), 0 < r →
       ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ), IsW0kp (ball z r) p (k + 1) v g →
@@ -697,7 +700,7 @@ theorem exists_ball_zero_step (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) {p : ℝ≥0
     exact ENNReal.natCast_lt_top d
   · obtain ⟨p', hp'1, hp'd, hp'p, hkp'⟩ := exists_lower_exponent k hp1 hkp hM
     obtain ⟨hq1, hkq⟩ := sobolevConjugate_exponent_step k hp'1 hp'd hkp'
-    obtain ⟨C, hC, hS⟩ := zero_step p' hp'1 hp'd
+    obtain ⟨C, hC, hS⟩ := appB_zero_step p' hp'1 hp'd
     have hpt : p ≠ ⊤ := by
       rintro rfl
       exact hM (Or.inl (ENNReal.natCast_lt_top d))
@@ -795,16 +798,19 @@ theorem theorem_B_10_zero (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) (p : ℝ≥0∞)
 def wkpMeanNorm (U : Set (Vec d)) (p : ℝ≥0∞) (k : ℕ) (g : List (Fin d) → Vec d → ℝ) : ℝ≥0∞ :=
   ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d, PDE.eLpMeanNormOn U p (g (List.ofFn w))
 
+/-- `wkpMeanNorm U p k g` is monotone in the order `k`. -/
 theorem wkpMeanNorm_mono_order (U : Set (Vec d)) (p : ℝ≥0∞) (g : List (Fin d) → Vec d → ℝ)
     {k k' : ℕ} (hk : k ≤ k') : wkpMeanNorm U p k g ≤ wkpMeanNorm U p k' g :=
   Finset.sum_le_sum_of_subset (Finset.range_subset_range.2 (by omega))
 
+/-- `wkpMeanNorm U q k g ≤ wkpMeanNorm U p k g` for `q ≤ p` and `0 < |U| < ∞`. -/
 theorem wkpMeanNorm_mono_exponent {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤)
     {p q : ℝ≥0∞} (hqp : q ≤ p) (k : ℕ) (g : List (Fin d) → Vec d → ℝ) :
     wkpMeanNorm U q k g ≤ wkpMeanNorm U p k g :=
   Finset.sum_le_sum fun _ _ => Finset.sum_le_sum fun _ _ =>
     eLpMeanNormOn_le_eLpMeanNormOn_of_le hU0 hUt hqp _
 
+/-- `wkpMeanNorm U p 1 g = ‖g []‖_{L̲^p(U)} + Σ_i ‖g [i]‖_{L̲^p(U)}`. -/
 theorem wkpMeanNorm_one (U : Set (Vec d)) (p : ℝ≥0∞) (g : List (Fin d) → Vec d → ℝ) :
     wkpMeanNorm U p 1 g =
       PDE.eLpMeanNormOn U p (g []) + ∑ i : Fin d, PDE.eLpMeanNormOn U p (g [i]) := by
@@ -815,7 +821,7 @@ theorem wkpMeanNorm_one (U : Set (Vec d)) (p : ℝ≥0∞) (g : List (Fin d) →
       simp [List.ofFn_succ]
 
 /-- `Σ_{|l| ≤ k} (a l + Σ_i a (i :: l)) ≤ 2 Σ_{|l| ≤ k+1} a l`. -/
-theorem sum_add_sum_cons_le (k : ℕ) (a : List (Fin d) → ℝ≥0∞) :
+private theorem sum_add_sum_cons_le (k : ℕ) (a : List (Fin d) → ℝ≥0∞) :
     ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d,
         (a (List.ofFn w) + ∑ i : Fin d, a (i :: List.ofFn w)) ≤
       2 * ∑ j ∈ Finset.range (k + 1 + 1), ∑ w : Fin j → Fin d, a (List.ofFn w) := by
@@ -824,7 +830,7 @@ theorem sum_add_sum_cons_le (k : ℕ) (a : List (Fin d) → ℝ≥0∞) :
     Finset.sum_le_sum_of_subset (Finset.range_subset_range.2 (Nat.le_succ _))
   have h2 : ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d, ∑ i : Fin d, a (i :: List.ofFn w) ≤
       ∑ j ∈ Finset.range (k + 1 + 1), ∑ w : Fin j → Fin d, a (List.ofFn w) := by
-    simp_rw [sum_sum_cons_ofFn a]
+    simp_rw [appB_sum_sum_cons_ofFn a]
     rw [Finset.sum_range_succ' _ (k + 1)]
     exact le_self_add
   rw [Finset.sum_congr rfl fun j _ => Finset.sum_add_distrib, Finset.sum_add_distrib, two_mul]
@@ -835,7 +841,7 @@ theorem eLpMeanNormOn_euclideanNorm_le_sum {U : Set (Vec d)} {q : ℝ≥0∞} (h
     {G : Vec d → Vec d} (hG : AEStronglyMeasurable G (volume.restrict U)) :
     PDE.eLpMeanNormOn U q (fun x => euclideanNorm (G x)) ≤
       ∑ i : Fin d, PDE.eLpMeanNormOn U q (fun x => G x i) := by
-  refine le_trans ?_ (eLpMeanNormOn_sum_abs_le hq Finset.univ fun i _ =>
+  refine le_trans ?_ (appB_eLpMeanNormOn_sum_abs_le hq Finset.univ fun i _ =>
     (continuous_apply i).comp_aestronglyMeasurable hG)
   refine eLpNorm_mono_real
     ((PDE.continuous_vecEuclideanNorm.comp_aestronglyMeasurable hG).smul_measure _) fun x => ?_
@@ -843,7 +849,7 @@ theorem eLpMeanNormOn_euclideanNorm_le_sum {U : Set (Vec d)} {q : ℝ≥0∞} (h
   exact PDE.vecEuclideanNorm_le_sum_abs (G x)
 
 /-- A constant has normalized `L^q` norm at most its absolute value. -/
-theorem eLpMeanNormOn_const_le {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤)
+private theorem eLpMeanNormOn_const_le {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤)
     (q : ℝ≥0∞) (a : ℝ) : PDE.eLpMeanNormOn U q (fun _ => a) ≤ ‖a‖ₑ := by
   refine (eLpMeanNormOn_le_eLpMeanNormOn_of_le hU0 hUt le_top _).trans ?_
   rw [PDE.eLpMeanNormOn, eLpNorm_exponent_top aestronglyMeasurable_const]
@@ -851,7 +857,7 @@ theorem eLpMeanNormOn_const_le {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt : v
 
 /-- For a Morrey exponent and `k ≥ 1`, `‖v‖_{L^∞(B)} ≤ C Σ_{|l| ≤ k} ‖∂^l v‖_{L̲^p(B)}` on the balls
 `B = B_{√d}(z)`: `‖v - (v)_B‖_{L^∞(B)} ≤ C √d ‖∇v‖_{L̲^p(B)}` and `|(v)_B| ≤ ‖v‖_{L̲^p(B)}`. -/
-theorem exists_morrey_local (hd : 0 < d) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
+private theorem exists_morrey_local (hd : 0 < d) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
     (hM : (d : ℝ≥0∞) < p ∨ (d = 1 ∧ p = 1)) :
     ∃ C : ℝ, 0 < C ∧ ∀ (k : ℕ), 1 ≤ k → ∀ (z : Vec d) (v : Vec d → ℝ)
       (g : List (Fin d) → Vec d → ℝ), IsWkp (ball z (Real.sqrt d)) p k v g →
@@ -897,7 +903,7 @@ theorem exists_morrey_local (hd : 0 < d) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
 /-- One step on `B = B_{√d}(z)`: `W^{k+1,p}(B) ⊂ W^{k,p₁}(B)`, `p₁ = dp/(d - p)`, with
 `Σ_{|l| ≤ k} ‖∂^l v‖_{L̲^{p₁}(B)} ≤ C Σ_{|l| ≤ k+1} ‖∂^l v‖_{L̲^p(B)}` (Sobolev–Poincaré with the
 average, `exists_mean_poincare_one`, and `|(f)_B| ≤ ‖f‖_{L̲^p(B)}`). -/
-theorem lift_exponent_local (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
+private theorem lift_exponent_local (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (k : ℕ) (z : Vec d) (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
       IsWkp (ball z (Real.sqrt d)) (ENNReal.ofReal p) (k + 1) v g →
         IsWkp (ball z (Real.sqrt d)) (ENNReal.ofReal (d * p / (d - p))) k v g ∧

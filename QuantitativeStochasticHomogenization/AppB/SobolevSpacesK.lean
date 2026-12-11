@@ -53,8 +53,8 @@ def IsW0kp (U : Set (Vec d)) (p : ℝ≥0∞) (k : ℕ) (u : Vec d → ℝ)
   IsWkp U p k u g ∧ ∃ φ : ℕ → Vec d → ℝ, (∀ n, IsSpatialTest U (φ n)) ∧
     Tendsto (fun n => wkpNorm U p k (fun l x => listDerivative l (φ n) x - g l x)) atTop (𝓝 0)
 
-/-- `u ∈ W^{k,p}_loc(U)`: `u ∈ W^{k,p}(V)` for every compact `V ⊆ U` (the derivatives of `u` taken
-on `U`). -/
+/-- `u ∈ W^{k,p}_loc(U)`: `u ∈ W^{k,p}(V)` for every compact `V ⊆ U` (the derivatives of `u` on
+`U`). -/
 def IsWkpLoc (U : Set (Vec d)) (p : ℝ≥0∞) (k : ℕ) (u : Vec d → ℝ)
     (g : List (Fin d) → Vec d → ℝ) : Prop :=
   g [] = u ∧
