@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec02.Lemma84
 import QuantitativeStochasticHomogenization.Ch08.Sec02.FluxPairingSign
 import QuantitativeStochasticHomogenization.Ch08.Sec02.ResidualRepresentative
+import QuantitativeStochasticHomogenization.Ch08.Sec02.ResidualTriangle
 
 /-!
 # Section 8.2: Lemma 8.5
@@ -23,8 +24,9 @@ The proof in the book's order, with `z = u^ε - w^ε` (`parH1Sub`):
 3. the energy chain (AKM 19330-19340), `lemma85_energy_le`:
    `‖∇z‖² ≤ ⨍ ∇z · a^ε∇z ≤ ⨍ F · ∇z ≤ ‖F‖ ‖∇z‖ ≤ ‖F‖ ‖z‖_{L²(I; H¹(U))}`;
 4. the Poincaré inequality (AKM 19342-19344), `lemma85_poincare_step`;
-5. the time derivative (AKM 19346-19351), `lemma85_time_derivative_le`:
-   `‖∂ₜz‖ ≤ ‖a^ε∇z - F‖_{L̲²} ≤ ‖a^ε∇z‖_{L̲²} + ‖F‖_{L̲²}`;
+5. the time derivative (AKM 19346-19351), `lemma85_time_derivative_le`, as printed:
+   `‖∂ₜz‖ ≤ ‖(∂ₜ - ∇·a^ε∇)z‖ + ‖∇·a^ε∇z‖ ≤ ‖(∂ₜ - ∇·a^ε∇)w^ε‖ + ‖a^ε∇z‖_{L̲²}`
+   (`parabolicResidualNorm_add_le`, `parabolicResidualNorm_sub_eq`);
 6. the combination (AKM 19353-19356), `exists_parH1Norm_sub_le_residual`, and the
    appeal to Lemma 8.4 (AKM 19360), `lemma_8_5_of_inputs`.
 
@@ -447,26 +449,24 @@ theorem lemma85_poincare_step {S N Fn CP : ℝ} (hN : 0 ≤ N) (hFn : 0 ≤ Fn) 
 
 /-! ## Item 5 of the proof: the time derivative -/
 
-/-- ROUTE DEVIATION (rework pending, lc-chk3 coord-check-ra63 item 2): step 6 (AKM 19346-19351)
-splits `‖(∂ₜ - ∇·a^ε∇)z‖ + ‖∇·a^ε∇z‖` in `L²(I; H⁻¹(U))` (the triangle inequality of the residual
-norm and `res(z) = -res(w^ε)`) replaced by `H̲⁻¹ ≤ L̲²` on the admissible field `a^ε∇z - F` with
-the `L²` representative `F`, then Minkowski in `L̲²` (a factor `C_rep` on the first term); the
-printed step is correct (to do: `parabolicResidualNorm_add_le`).
-
-**The time derivative** (AKM 19346-19351). If `∂ₜz = ∇·(X - F)` weakly in `I × U`
-with `X, F ∈ L²`, then `‖∂ₜz‖_{L̲²(I; H̲⁻¹(U))} ≤ ‖X‖_{L̲²} + ‖F‖_{L̲²}`: the field
-`X - F` is admissible (`parabolicResidualNorm_le`), at almost every time its `H̲⁻¹(U)`
-norm is at most its `L̲²(U)` norm (`negativeSobolevOneNorm_two_zero_le`), and Minkowski's
-inequality splits the two terms of the print, `‖(∂ₜ - ∇·a^ε∇)z‖ + ‖∇·a^ε∇z‖` (with
-`X = a^ε∇z` and `F` the representative). -/
+/-- **The time derivative** (AKM 19346-19351), as printed: for `z = u^ε - w` with
+`∂ₜu^ε = ∇·(A∇u^ε)` weakly in `I × U` and `A∇z ∈ L²`,
+`‖∂ₜz‖_{L̲²(I; H̲⁻¹(U))} ≤ ‖(∂ₜ - ∇·A∇)z‖ + ‖∇·A∇z‖ ≤ ‖A∇z‖_{L̲²} + ‖(∂ₜ - ∇·A∇)w‖`.
+The first inequality is the triangle inequality of the residual norm with
+`‖∇·A∇z‖_{L̲²(I; H̲⁻¹(U))} ≤ ‖A∇z‖_{L̲²}` (`parabolicResidualNorm_add_le`, filled gap);
+the second is the identity `‖(∂ₜ - ∇·A∇)z‖ = ‖(∂ₜ - ∇·A∇)w‖` given by the equation of `u^ε`
+(`parabolicResidualNorm_sub_eq`, filled gap). With `A = a^ε` and `‖a^ε∇z‖ ≤ dΛ ‖∇z‖`
+(`vectorRms_mulVec_le`) this is the printed `‖(∂ₜ - ∇·a^ε∇)w^ε‖ + C ‖z‖_{L²(I; H¹(U))}`. -/
 theorem lemma85_time_derivative_le {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤)
-    {t₀ t₁ : ℝ} (ht : t₀ < t₁) (z : PDE.ParH1Function U (Ioo t₀ t₁)) {X F : Vec d × ℝ → Vec d}
-    (hX : ∀ i, MemLp (fun q => X q i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)))
-    (hF : ∀ i, MemLp (fun q => F q i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)))
-    (heq : IsParabolicFluxSolution U (Ioo t₀ t₁) z (fun q => X q - F q)) :
-    parabolicResidualNorm U (Ioo t₀ t₁) z.toFun 0 ≤
-      ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) X +
-        vectorRms volume (U ×ˢ Ioo t₀ t₁) F) := by
+    {t₀ t₁ : ℝ} (ht : t₀ < t₁) (uε w : PDE.ParH1Function U (Ioo t₀ t₁))
+    {A : Vec d × ℝ → Mat d}
+    (hAz : ∀ i, MemLp (fun q => (A q).mulVec ((parH1Sub uε w).grad q) i) 2
+      (volume.restrict (U ×ˢ Ioo t₀ t₁)))
+    (huε : IsParabolicFluxSolution U (Ioo t₀ t₁) uε (fun q => (A q).mulVec (uε.grad q))) :
+    parabolicResidualNorm U (Ioo t₀ t₁) (parH1Sub uε w).toFun 0 ≤
+      ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁)
+          (fun q => (A q).mulVec ((parH1Sub uε w).grad q))) +
+        parabolicResidualNorm U (Ioo t₀ t₁) w.toFun (fun q => (A q).mulVec (w.grad q)) := by
   have hVeq : volume (U ×ˢ Ioo t₀ t₁) = volume U * volume (Ioo t₀ t₁) := by
     rw [Measure.volume_eq_prod, Measure.prod_prod]
   have hI0 : volume (Ioo t₀ t₁) ≠ 0 := by
@@ -475,41 +475,20 @@ theorem lemma85_time_derivative_le {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt
   have hV0 : volume (U ×ˢ Ioo t₀ t₁) ≠ 0 := by
     rw [hVeq]
     exact mul_ne_zero hU0 hI0
-  have hG : ∀ i, MemLp (fun q => (X q - F q) i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)) :=
-    fun i => (hX i).sub (hF i)
-  have hdiv : HasTimeDerivativeDivergence U (Ioo t₀ t₁) z.toFun
-      (fun q => (0 : Vec d × ℝ → Vec d) q + (X q - F q)) := by
-    have e : (fun q => (0 : Vec d × ℝ → Vec d) q + (X q - F q)) = fun q => X q - F q := by
+  -- the triangle inequality: `‖∂ₜz‖ ≤ ‖∇·A∇z‖ + ‖(∂ₜ - ∇·A∇)z‖`
+  have h1 := parabolicResidualNorm_add_le hU0 hUt (v := (parH1Sub uε w).toFun) (Φ := 0) hAz
+  -- the residual of `z` is that of `w` (the equation of `u^ε`)
+  have h2 : parabolicResidualNorm U (Ioo t₀ t₁) (parH1Sub uε w).toFun
+        (fun q => (0 : Vec d × ℝ → Vec d) q + (A q).mulVec ((parH1Sub uε w).grad q)) =
+      parabolicResidualNorm U (Ioo t₀ t₁) w.toFun (fun q => (A q).mulVec (w.grad q)) := by
+    have e : (fun q => (0 : Vec d × ℝ → Vec d) q + (A q).mulVec ((parH1Sub uε w).grad q)) =
+        fun q => (A q).mulVec (uε.grad q) - (A q).mulVec (w.grad q) := by
       funext q
-      simp
-    rw [e]
-    exact heq
-  have hslice : ∀ᵐ t ∂(volume.restrict (Ioo t₀ t₁)),
-      ∀ i, MemLp (fun x => (X (x, t) - F (x, t)) i) 2 (volume.restrict U) := by
-    rw [ae_all_iff]
-    intro i
-    exact ae_memLp_parSlice_of_memLp (hG i)
-  have hint : Integrable (fun q => euclideanSq (X q - F q))
-      (volume.restrict (U ×ˢ Ioo t₀ t₁)) := integrable_dot_l85 hG hG
-  have hm : AEStronglyMeasurable (fun q => euclideanNorm (X q - F q))
-      (volume.restrict (U ×ˢ Ioo t₀ t₁)) :=
-    Real.continuous_sqrt.comp_aestronglyMeasurable hint.aestronglyMeasurable
-  calc parabolicResidualNorm U (Ioo t₀ t₁) z.toFun 0
-      ≤ timeNegativeSobolevNorm (Ioo t₀ t₁) U (fun q => X q - F q) :=
-        parabolicResidualNorm_le hdiv
-    _ ≤ timeMeanL2 (Ioo t₀ t₁)
-          (fun t => PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (X (x, t) - F (x, t)))) := by
-        rw [timeNegativeSobolevNorm_eq_timeMeanL2]
-        refine timeMeanL2_mono_ae ?_
-        filter_upwards [hslice] with t ht
-        exact negativeSobolevOneNorm_two_zero_le hU0 ht
-    _ = spaceTimeMeanLpNorm (U ×ˢ Ioo t₀ t₁) 2 (fun q => euclideanNorm (X q - F q)) :=
-        (timeMeanL2_eLpMeanNormOn_eq hU0 hUt hm).2
-    _ = ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) (fun q => X q - F q)) :=
-        spaceTimeMeanLpNorm_two_euclideanNorm_eq hV0 hG
-    _ ≤ ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) X +
-          vectorRms volume (U ×ˢ Ioo t₀ t₁) F) :=
-        ENNReal.ofReal_le_ofReal (vectorRms_sub_le hX hF)
+      rw [parH1Sub_grad, Pi.zero_apply, zero_add, Matrix.mulVec_sub]
+    rw [e, parH1Sub_toFun]
+    exact parabolicResidualNorm_sub_eq huε
+  rw [h2, spaceTimeMeanLpNorm_two_euclideanNorm_eq hV0 hAz] at h1
+  exact h1
 
 /-! ## Item 6 of the proof: the combination -/
 
@@ -521,10 +500,10 @@ bounded `U` of positive measure there is `C(U, d, Λ)` such that for `u^ε` solv
 
 The steps: the representative `F` of the residual
 (`parabolicResidualNorm_l2Representative`, `‖F‖ ≤ C_rep ‖(∂ₜ - ∇·a^ε∇)w‖`), the
-equation of `z = u^ε - w`, the energy chain, the Poincaré step, the time derivative with
-`‖a^ε∇z‖ ≤ d Λ ‖∇z‖` (`vectorRms_mulVec_le`), and the sum
-`‖z‖ + ‖∇z‖ + ‖∂ₜz‖ ≤ ((C_P + 1)² + d Λ (C_P + 1) + 1) ‖F‖`. The constant is
-`C = ((C_P + 1)² + d Λ₊ (C_P + 1) + 1) C_rep`. -/
+equation of `z = u^ε - w`, the energy chain, the Poincaré step, the time derivative as printed
+(`‖∂ₜz‖ ≤ ‖a^ε∇z‖ + ‖(∂ₜ - ∇·a^ε∇)w‖`) with `‖a^ε∇z‖ ≤ d Λ ‖∇z‖` (`vectorRms_mulVec_le`), and
+the sum `‖z‖ + ‖∇z‖ + ‖∂ₜz‖ ≤ ((C_P + 1)² + d Λ (C_P + 1)) ‖F‖ + ‖(∂ₜ - ∇·a^ε∇)w‖`. The
+constant is `C = ((C_P + 1)² + d Λ₊ (C_P + 1)) C_rep + 1`. -/
 theorem exists_parH1Norm_sub_le_residual {Λ : ℝ} (hd : 0 < d) {U : Set (Vec d)} (hU : IsOpen U)
     (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (ε : ℝ), 0 < ε → ∀ t₀ t₁ : ℝ, t₀ < t₁ →
@@ -545,11 +524,13 @@ theorem exists_parH1Norm_sub_le_residual {Λ : ℝ} (hd : 0 < d) {U : Set (Vec d
     ⟨max Λ 0, le_max_right _ _, le_max_left _ _⟩
   have hd0' : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have hdΛ : 0 ≤ (d : ℝ) * Λ' := mul_nonneg hd0' hΛ'0
-  have hK : 0 < (CP + 1) ^ 2 + d * Λ' * (CP + 1) + 1 := by
+  have hK : 0 < (CP + 1) ^ 2 + d * Λ' * (CP + 1) := by
     have := mul_nonneg hdΛ (by linarith : (0 : ℝ) ≤ CP + 1)
     nlinarith [sq_nonneg (CP + 1)]
-  have hC : 0 < ((CP + 1) ^ 2 + d * Λ' * (CP + 1) + 1) * Crep := mul_pos hK hCrep
-  refine ⟨((CP + 1) ^ 2 + d * Λ' * (CP + 1) + 1) * Crep, hC, ?_⟩
+  have hC : 0 < ((CP + 1) ^ 2 + d * Λ' * (CP + 1)) * Crep + 1 := by
+    have := mul_pos hK hCrep
+    linarith
+  refine ⟨((CP + 1) ^ 2 + d * Λ' * (CP + 1)) * Crep + 1, hC, ?_⟩
   intro a ε hε t₀ t₁ ht uε w hz huε
   by_cases hRt : parabolicResidualNorm U (Ioo t₀ t₁) w.toFun
       (fun z => (a (ε⁻¹ • z.1)).mulVec (w.grad z)) = ⊤
@@ -581,16 +562,17 @@ theorem exists_parH1Norm_sub_le_residual {Λ : ℝ} (hd : 0 < d) {U : Set (Vec d
   have hF0 : 0 ≤ vectorRms volume (U ×ˢ Ioo t₀ t₁) F := Real.sqrt_nonneg _
   obtain ⟨hN, hSN⟩ := lemma85_poincare_step hN0 hF0 hCP hE hPv
   -- item 5: the time derivative
-  have hT := lemma85_time_derivative_le hU0 hUt ht v hAv hF hveq
+  have hT := lemma85_time_derivative_le hU0 hUt ht uε w hAv huε
   have hAN := vectorRms_mulVec_le (V := U ×ˢ Ioo t₀ t₁) hΛ'0 hΛa v.gradMemL2 hAv
   -- item 6: the combination
+  set R := parabolicResidualNorm U (Ioo t₀ t₁) w.toFun
+    (fun z => (a (ε⁻¹ • z.1)).mulVec (w.grad z)) with hR
   have hX0 : 0 ≤ vectorRms volume (U ×ˢ Ioo t₀ t₁)
       (fun q => (a (ε⁻¹ • q.1)).mulVec (v.grad q)) := Real.sqrt_nonneg _
   have hreal : scalarRms volume (U ×ˢ Ioo t₀ t₁) v.toFun +
       vectorRms volume (U ×ˢ Ioo t₀ t₁) v.grad +
-      (vectorRms volume (U ×ˢ Ioo t₀ t₁) (fun q => (a (ε⁻¹ • q.1)).mulVec (v.grad q)) +
-        vectorRms volume (U ×ˢ Ioo t₀ t₁) F) ≤
-      ((CP + 1) ^ 2 + d * Λ' * (CP + 1) + 1) * vectorRms volume (U ×ˢ Ioo t₀ t₁) F := by
+      vectorRms volume (U ×ˢ Ioo t₀ t₁) (fun q => (a (ε⁻¹ • q.1)).mulVec (v.grad q)) ≤
+      ((CP + 1) ^ 2 + d * Λ' * (CP + 1)) * vectorRms volume (U ×ˢ Ioo t₀ t₁) F := by
     have h1 := mul_le_mul_of_nonneg_left hN hdΛ
     linarith
   show parH1Norm U (Ioo t₀ t₁) v.toFun v.grad ≤ _
@@ -600,28 +582,27 @@ theorem exists_parH1Norm_sub_le_residual {Λ : ℝ} (hd : 0 < d) {U : Set (Vec d
         parabolicResidualNorm U (Ioo t₀ t₁) v.toFun 0
       ≤ ENNReal.ofReal (scalarRms volume (U ×ˢ Ioo t₀ t₁) v.toFun) +
         ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) v.grad) +
-        ENNReal.ofReal
-          (vectorRms volume (U ×ˢ Ioo t₀ t₁) (fun q => (a (ε⁻¹ • q.1)).mulVec (v.grad q)) +
-            vectorRms volume (U ×ˢ Ioo t₀ t₁) F) := add_le_add le_rfl hT
+        (ENNReal.ofReal
+          (vectorRms volume (U ×ˢ Ioo t₀ t₁) (fun q => (a (ε⁻¹ • q.1)).mulVec (v.grad q))) +
+            R) := add_le_add le_rfl hT
     _ = ENNReal.ofReal (scalarRms volume (U ×ˢ Ioo t₀ t₁) v.toFun +
           vectorRms volume (U ×ˢ Ioo t₀ t₁) v.grad +
-          (vectorRms volume (U ×ˢ Ioo t₀ t₁) (fun q => (a (ε⁻¹ • q.1)).mulVec (v.grad q)) +
-            vectorRms volume (U ×ˢ Ioo t₀ t₁) F)) := by
-        rw [ENNReal.ofReal_add (add_nonneg hS0 hN0) (add_nonneg hX0 hF0),
-          ENNReal.ofReal_add hS0 hN0]
-    _ ≤ ENNReal.ofReal (((CP + 1) ^ 2 + d * Λ' * (CP + 1) + 1) *
-          vectorRms volume (U ×ˢ Ioo t₀ t₁) F) := ENNReal.ofReal_le_ofReal hreal
-    _ = ENNReal.ofReal ((CP + 1) ^ 2 + d * Λ' * (CP + 1) + 1) *
-          ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) F) := ENNReal.ofReal_mul hK.le
-    _ ≤ ENNReal.ofReal ((CP + 1) ^ 2 + d * Λ' * (CP + 1) + 1) *
-          (ENNReal.ofReal Crep * parabolicResidualNorm U (Ioo t₀ t₁) w.toFun
-            (fun z => (a (ε⁻¹ • z.1)).mulVec (w.grad z))) :=
-        mul_le_mul_of_nonneg_left hFR zero_le
-    _ = ENNReal.ofReal (((CP + 1) ^ 2 + d * Λ' * (CP + 1) + 1) * Crep) *
-          parabolicResidualNorm U (Ioo t₀ t₁) w.toFun
-            (fun z => (a (ε⁻¹ • z.1)).mulVec (w.grad z)) := by
+          vectorRms volume (U ×ˢ Ioo t₀ t₁) (fun q => (a (ε⁻¹ • q.1)).mulVec (v.grad q))) +
+          R := by
+        rw [ENNReal.ofReal_add (add_nonneg hS0 hN0) hX0, ENNReal.ofReal_add hS0 hN0]
+        ring
+    _ ≤ ENNReal.ofReal (((CP + 1) ^ 2 + d * Λ' * (CP + 1)) *
+          vectorRms volume (U ×ˢ Ioo t₀ t₁) F) + R :=
+        add_le_add (ENNReal.ofReal_le_ofReal hreal) le_rfl
+    _ = ENNReal.ofReal ((CP + 1) ^ 2 + d * Λ' * (CP + 1)) *
+          ENNReal.ofReal (vectorRms volume (U ×ˢ Ioo t₀ t₁) F) + R := by
         rw [ENNReal.ofReal_mul hK.le]
-        exact (mul_assoc _ _ _).symm
+    _ ≤ ENNReal.ofReal ((CP + 1) ^ 2 + d * Λ' * (CP + 1)) * (ENNReal.ofReal Crep * R) + R :=
+        add_le_add (mul_le_mul_of_nonneg_left hFR zero_le) le_rfl
+    _ = ENNReal.ofReal (((CP + 1) ^ 2 + d * Λ' * (CP + 1)) * Crep + 1) * R := by
+        rw [ENNReal.ofReal_add (mul_nonneg hK.le hCrep.le) zero_le_one,
+          ENNReal.ofReal_mul hK.le, ENNReal.ofReal_one]
+        ring
 
 /-! ## The proof of Lemma 8.5 -/
 
