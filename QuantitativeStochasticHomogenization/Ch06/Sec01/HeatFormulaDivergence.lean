@@ -35,19 +35,17 @@ private theorem memLp_ball_of_nat {u : Vec d → ℝ}
   obtain ⟨N, hN⟩ := exists_nat_gt R
   exact (h N).mono_measure (Measure.restrict_mono (ball_subset_ball_origin (by linarith)) le_rfl)
 
-/-- **Lemma 6.1, (6.6), deterministic form.** -/
-theorem hasWeakDivergence_row_of_isHeatSelectedFluxGradient {g : Vec d → Vec d}
+/-- **Lemma 6.1, (6.6), the trace of the truncations of (6.7)**: for a weakly divergence-free
+field `g` satisfying the hypotheses of the heat formula, with gradient `G` selected by (6.7), and a
+test `ψ`, the trace of the truncation `∫_{1/(n+1)}^{n+1}` tested against `ψ` is
+`∫ g (Φ_{1/(n+1)} * ψ) - ∫ g (Φ_{n+1} * ψ)`; so `∫ g_j (Φ_{n+1} * ψ)` converges to
+`∫ g_j ψ - Σ_k ∫ G_{jk,k} ψ`. -/
+theorem tendsto_integral_mul_heatConv_succ_of_isHeatSelectedFluxGradient {g : Vec d → Vec d}
     (hg : HeatFormulaHypotheses g) (hdiv : HasWeakDivergence Set.univ g (fun _ => 0))
-    {G : Fin d → Fin d → Vec d → Vec d} (hG : IsHeatSelectedFluxGradient g G)
-    {σ : Vec d → Mat d} (hσ : ∀ j k, HasWeakGradient Set.univ (fun x => σ x j k) (G j k))
-    {c : Vec d} {R₀ A κ : ℝ} (hpair : ∀ j, HasScalePairingBound (fun y => g y j - c j) R₀ A κ)
-    (hR₀ : 0 < R₀) (hA : 0 ≤ A) (hκ : 0 < κ)
-    (hmomc : ∀ j, HasGaussianMoments fun y => g y j - c j) (j : Fin d) :
-    HasWeakDivergence Set.univ (fun x k => σ x j k) (fun x => g x j - c j) := by
-  have hloc : LocallyIntegrable (fun x => g x j - c j) volume :=
-    (locallyIntegrable_of_memLp_ball (hg.memLp_ball j)).sub (locallyIntegrable_const _)
-  refine ⟨fun k => ((hσ j k) j).1, hloc.locallyIntegrableOn _, ?_⟩
-  intro ψ hψ
+    {G : Fin d → Fin d → Vec d → Vec d} (hG : IsHeatSelectedFluxGradient g G) (j : Fin d)
+    {ψ : Vec d → ℝ} (hψ : IsSpatialTest Set.univ ψ) :
+    Tendsto (fun n : ℕ => ∫ y, g y j * heatConv ((n + 1 : ℕ) : ℝ) ψ y) atTop
+      (𝓝 ((∫ y, g y j * ψ y) - ∑ k, ∫ x, G j k x k * ψ x)) := by
   have hψs : IsSmoothCompact ψ := ⟨hψ.1, hψ.2.1⟩
   have hψc : Continuous ψ := hψ.1.continuous
   obtain ⟨ρ, hρ0, hρ⟩ := hψs.exists_support_ball
@@ -137,15 +135,27 @@ theorem hasWeakDivergence_row_of_isHeatSelectedFluxGradient {g : Vec d → Vec d
     simp only [mul_sub]
     rw [integral_sub (hI (by positivity)) (hI hε₁)]
     ring
-  have hlimit : Tendsto (fun n : ℕ => (∫ y, g y j * heatConv (((n + 1 : ℕ) : ℝ)⁻¹) ψ y) -
-      ∫ y, g y j * heatConv ((n + 1 : ℕ) : ℝ) ψ y) atTop
-      (𝓝 ((∫ y, g y j * ψ y) - c j * ∫ x, ψ x)) :=
-    (tendsto_integral_mul_heatConv_zero hgjm (hg.moments j) hψs).sub
-      (tendsto_integral_mul_heatConv_atTop hgjm (hg.moments j) hψs (hpair j) hR₀ hA hκ
-        (hmomc j))
-  have hkey : ∑ k, ∫ x, G j k x k * ψ x = (∫ y, g y j * ψ y) - c j * ∫ x, ψ x :=
-    tendsto_nhds_unique hsum (hlimit.congr fun n => (hident n).symm)
-  -- conclusion
+  have hA := tendsto_integral_mul_heatConv_zero hgjm (hg.moments j) hψs
+  refine (hA.sub hsum).congr fun n => ?_
+  have h := hident n
+  linarith
+
+/-- **Lemma 6.1, (6.6), the divergence from the trace identity**: if `σ` has weak gradients `G`
+and `Σ_k ∫ G_{jk,k} ψ = ∫ (g_j - c_j) ψ` for every test `ψ`, then the row `j` of `σ` has weak
+divergence `g_j - c_j`. -/
+theorem hasWeakDivergence_row_of_integral_eq {g : Vec d → Vec d}
+    (hg : HeatFormulaHypotheses g) {G : Fin d → Fin d → Vec d → Vec d}
+    {σ : Vec d → Mat d} (hσ : ∀ j k, HasWeakGradient Set.univ (fun x => σ x j k) (G j k))
+    (c : Vec d) (j : Fin d)
+    (hkey' : ∀ ψ : Vec d → ℝ, IsSpatialTest Set.univ ψ →
+      ∑ k, ∫ x, G j k x k * ψ x = (∫ y, g y j * ψ y) - c j * ∫ x, ψ x) :
+    HasWeakDivergence Set.univ (fun x k => σ x j k) (fun x => g x j - c j) := by
+  have hloc : LocallyIntegrable (fun x => g x j - c j) volume :=
+    (locallyIntegrable_of_memLp_ball (hg.memLp_ball j)).sub (locallyIntegrable_const _)
+  refine ⟨fun k => ((hσ j k) j).1, hloc.locallyIntegrableOn _, ?_⟩
+  intro ψ hψ
+  have hψc : Continuous ψ := hψ.1.continuous
+  have hkey := hkey' ψ hψ
   have hgψ : Integrable fun x => g x j * ψ x := by
     have h := integrableOn_mul_spatialTest ((locallyIntegrable_of_memLp_ball
       (hg.memLp_ball j)).locallyIntegrableOn Set.univ) hψ
@@ -165,5 +175,23 @@ theorem hasWeakDivergence_row_of_isHeatSelectedFluxGradient {g : Vec d → Vec d
   simp only [hw, Finset.sum_neg_distrib, hkey]
   simp only [sub_mul]
   rw [integral_sub hgψ (hψint.const_mul (c j)), integral_const_mul]
+
+
+/-- **Lemma 6.1, (6.6), deterministic form.** -/
+theorem hasWeakDivergence_row_of_isHeatSelectedFluxGradient {g : Vec d → Vec d}
+    (hg : HeatFormulaHypotheses g) (hdiv : HasWeakDivergence Set.univ g (fun _ => 0))
+    {G : Fin d → Fin d → Vec d → Vec d} (hG : IsHeatSelectedFluxGradient g G)
+    {σ : Vec d → Mat d} (hσ : ∀ j k, HasWeakGradient Set.univ (fun x => σ x j k) (G j k))
+    {c : Vec d} {R₀ A κ : ℝ} (hpair : ∀ j, HasScalePairingBound (fun y => g y j - c j) R₀ A κ)
+    (hR₀ : 0 < R₀) (hA : 0 ≤ A) (hκ : 0 < κ)
+    (hmomc : ∀ j, HasGaussianMoments fun y => g y j - c j) (j : Fin d) :
+    HasWeakDivergence Set.univ (fun x k => σ x j k) (fun x => g x j - c j) := by
+  refine hasWeakDivergence_row_of_integral_eq hg hσ c j fun ψ hψ => ?_
+  have hψs : IsSmoothCompact ψ := ⟨hψ.1, hψ.2.1⟩
+  have h1 := tendsto_integral_mul_heatConv_succ_of_isHeatSelectedFluxGradient hg hdiv hG j hψ
+  have h2 := tendsto_integral_mul_heatConv_atTop (hg.measurable j) (hg.moments j) hψs (hpair j)
+    hR₀ hA hκ (hmomc j)
+  have h := tendsto_nhds_unique h1 h2
+  linarith
 
 end QSH

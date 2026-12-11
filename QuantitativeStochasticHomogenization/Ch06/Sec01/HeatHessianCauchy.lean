@@ -8,7 +8,9 @@ Moved from einstein-relation-lean c97689e `EinsteinFull/Homogenization/HeatHessi
 
 For `f ∈ L²(ℝ^d)` the heat smoothings `Φ_ε * f` converge to `f` in `L²` as `ε → 0`, and the
 time-truncated heat Hessian satisfies `‖∫_{ε₁}^{ε₂} ∂ⱼ∂ᵢΦ_t * f dt‖₂ ≤ ‖Φ_{ε₂} * f - Φ_{ε₁} * f‖₂`.
-Both follow from the smooth case by density of smooth compactly supported functions. Hence the
+Both follow from the smooth case by density of smooth compactly supported functions; the smooth
+case of the Hessian bound is Plancherel's formula, as in (6.12)
+(`integral_heatHessianWindow_sq_le_of_smooth`). Hence the
 truncations of the heat formula (6.7) in Armstrong, Kuusi and Mourrat, *Quantitative Stochastic
 Homogenization and Large-Scale Regularity*, at small times are Cauchy in `L²`.
 -/
@@ -65,7 +67,9 @@ theorem tendsto_eLpNorm_heatConv_sub {f : Vec d → ℝ} (hfm : Measurable f)
           exact hfψ.trans hr2.le
     _ = δ := ENNReal.add_thirds δ
 
-/-- **`L²` bound of the time-truncated heat Hessian** by the difference of heat smoothings. -/
+/-- **`L²` bound of the time-truncated heat Hessian** by the difference of heat smoothings: the
+singular integral of (6.12), bounded by Plancherel's formula on smooth compactly supported
+functions (`eLpNorm_heatHessianWindow_le_of_smooth`) and extended by density. -/
 theorem eLpNorm_heatHessianWindow_le {ε₁ ε₂ : ℝ} (hε₁ : 0 < ε₁) (hε : ε₁ ≤ ε₂) (i j : Fin d)
     {f : Vec d → ℝ} (hfm : Measurable f) (hf : MemLp f 2 volume) :
     eLpNorm (heatHessianWindow ε₁ ε₂ i j f) 2 volume ≤
