@@ -3379,7 +3379,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   locally (on every `B_R(y) × [t₀, t₁]`, `ε² < t₀`, and every `(B_R(y) \ B̄_ε(y)) × (0, t₁]`), since (8.2) defines
   `H¹_par(I × U)` only for bounded `U`; the global reading fails for `d ≤ 2` (`‖Φ(t)‖²_{L²} = (8πt)^{-d/2}`).
 - FORM (forced): Lemma E.8 for `d = 0` is the separate case `QSH.lemma_E_8_zero` (`AppE/LemmaE8Zero.lean`): `u = 1`, `∇u = 0`,
-  (E.28)-(E.33) by direct computation with `β = 1/2`, `C = 1` (filled gap).
+  (E.28)-(E.33) by direct computation with `β = 1/2`, `C = 1` (filled gap). The print (statement AKM 30603-30660, proof
+  30655-30750) works in `ℝ^d`, `d ≥ 1`; at `d = 0` every `Λ` is allowed. Approved: ruling E8-d0 (lc-coord2 2026-12-11,
+  lc-chk3 FORM: FORCED, coord-check-E8-d0.md).
 - Lemma E.8 at the pole `0`, `d ⩾ 1` (`AppE/LemmaE8Assembly.lean`, `E8.exists_limit_with_column`): the limit of Step 1
   with every clause of `lemmaE8_statement`; (E.28) `limit_E28` (`LemmaE8Far.lean`), (E.31) `E31_every`
   (`LemmaE8E31.lean`; Step 3, AKM.txt 30691-30715, one ball for `r < √t/8`, the covering above). Status: FILLED GAP

@@ -4,9 +4,10 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Interfaces
 /-!
 # Lemma E.8 for `d = 0`
 
-Armstrong–Kuusi–Mourrat, Appendix E, Lemma E.8 (AKM.txt 30603–30660), in the separate case
-`d = 0`, outside the printed proof (whose Step 1 uses the maximum principle with `1 ⩽ Λ` and the
-balls of Proposition E.3, for `d ≥ 1`). Here `ℝ^0` is a single point carrying the unit Dirac mass,
+Armstrong–Kuusi–Mourrat, Appendix E, Lemma E.8 (statement AKM.txt 30603–30660, proof
+30655–30750), in the separate case `d = 0`: the print works in `ℝ^d`, `d ≥ 1`, where ellipticity
+forces `Λ ≥ 1` (the library route `lemma_E_8_pos` takes `0 < d`, `1 ⩽ Λ`); at `d = 0` every `Λ`
+is allowed. Here `ℝ^0` is a single point carrying the unit Dirac mass,
 so the solution of (E.27) is the constant `u = 1` with `∇u = 0`: the equation reduces to
 `∂ₜu = 0`, the mass (E.29) is `1`, the bounds (E.30)–(E.31) hold with `C = 1` (both
 `t^{-d/2}` and the Gaussian factor are `1`, and `∇u = 0`), and (E.33) is `f(0) = f(y)`.
@@ -113,9 +114,10 @@ end E8Zero
 
 open E8Zero
 
-/-- **Lemma E.8 for `d = 0`** (AKM.txt 30603–30660). FORM (forced): `d = 0` is outside the
-printed proof (Step 1 uses `1 ⩽ Λ` in the maximum principle and the balls of Proposition E.3,
-both for `d ≥ 1`); it is the separate case of `ℝ^0`, a single point with the unit Dirac mass.
+/-- **Lemma E.8 for `d = 0`** (statement AKM.txt 30603–30660, proof 30655–30750). FORM (forced,
+ruling E8-d0): the print works in `ℝ^d`, `d ≥ 1`, where ellipticity forces `Λ ≥ 1` (the library
+route `lemma_E_8_pos` takes `0 < d`, `1 ⩽ Λ`); at `d = 0` every `Λ` is allowed. It is the
+separate case of `ℝ^0`, a single point with the unit Dirac mass.
 Filled gap: the solution of (E.27) is `u = 1`, `∇u = 0`, a weak solution on every cylinder
 (`oneParH1_isParabolicSolution`); (E.28) holds with the same constant function of `H¹_par` and
 `β = 1/2` (a constant has Hölder seminorm `0`); (E.29) is the unit mass of the point; (E.30)
