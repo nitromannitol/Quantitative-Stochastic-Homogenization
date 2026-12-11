@@ -6003,7 +6003,7 @@ side is $O(L^{-2})$.
 
 ## Section 3.4: Lemma 3.22 (`Ch03/Sec04/Lemma322.lean`)
 
-- **Lemma 3.22** (`QSH.lemma_3_22`, Ch03/Sec04/Lemma322.lean): partial form (ψ smooth; the printed class W^{k,p'}_loc open), with the
+- **Lemma 3.22** (`QSH.lemma_3_22`, Ch03/Sec04/Lemma322.lean): partial form (ψ smooth; the printed class W^{k,p'}_loc: `lemma_3_22_sobolev`, below), with the
   integral of f ψ(·/r) assumed to exist. Follows the printed proof: the decomposition (3.105) by the cutoffs η_m − η_{m-1}, each
   term m = 0, 1, ≥ 2 paired against f and bounded by (3.104) and ‖η₀‖_{W^{k,∞}}, then the sum over m written as the integral over
   t ∈ [2^m, 2^{m+1}). The shell B₂∖B₁ (t = 1) is a fill (limit t ↓ 1 of (3.104)). ROUTE DEVIATION (erratum E-3.22-C): the
@@ -6016,7 +6016,14 @@ side is $O(L^{-2})$.
   compactly supported W^{k,p'} pieces ψ(η_m − η_{m−1}), Remark B.5, AKM 28341-28348); forced by the Lebesgue pairing
   (FORM ruling qa-362). Constant C(d, k, β) (erratum E-3.22-C). The density step of the pairing (mollification, Young,
   convergence of the pairing; Ch03/Sec04/Lemma322Sobolev.lean) is a filled gap (AKM 7240-7245, 28341-28348).
-  Status: statement only; the proof follows the printed decomposition (3.105).
+  Proof (`QSH.lemma_3_22_sobolev`, Ch03/Sec04/Lemma322SobolevProof.lean): the printed proof, as `lemma_3_22`, whose
+  assembly it shares (`Lemma322.ofReal_abs_integral_le_of_pieces`: the decomposition (3.105) and the sum over m as the
+  integral over t ∈ [2^m, 2^{m+1}), now also the body of `lemma_3_22`); each piece ψ(η_m − η_{m−1}) is paired with f on
+  B_{2^m r} by the filled gap above (`ofReal_abs_integral_piece_le`) and bounded by (3.104) and ‖η₀‖_{W^{k,∞}} through
+  the dilation of the weak derivatives (`IsWkpLoc.comp_smul`, `wkpNormRescaled_scaledFamily`) and the Leibniz rule
+  (`IsWkpLoc.isWkp_mul`, `wkpNormRescaled_leibnizFamily_le`). The shell B₂∖B₁ (t = 1) is a fill (limit t ↓ 1 of
+  (3.104), `wkpNormRescaled_shell_one_le`, as in `lemma_3_22`). ROUTE DEVIATION (erratum E-3.22-C): constant C(d, k, β).
+  Status: proved.
 
 ## Section 8.6: Theorem 8.20, Steps 1-2 (`Ch08/Sec06/Theorem820Pointwise.lean`, `Ch08/Sec06/Theorem820FirstTerm.lean`)
 
