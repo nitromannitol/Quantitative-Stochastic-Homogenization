@@ -3974,6 +3974,28 @@ Statements approved by the coordinator after an independent review. Book lines a
     equation tested with the Steklov average in time of the cut-off solution, then the limit of the averages. Form: a
     general flux `∂ₜv = ∇·G`, `G ∈ L²` (used with `G = ā∇v + F`); the Steklov average on all of `ℝ` with the zero
     extension. Route audit ra111: PASS.
+  - The reverse Hölder inequality on every backward cylinder (`parabolicBackwardReverseHolder`,
+    `Ch08/Sec02/GlobalMeyersBackwardReverseHolder.lean`): for `Q_{2r}(x, s)`, `s < t₁`, some `ρ ∈ [2r, 4r]` with
+    `⨍_{Q_ρ}|∇v|₀² ≤ θ⨍_{Q_{4ρ}}|∇v|₀² + C_θ((⨍_{Q_{4ρ}}|∇v|₀^{2_*})^{2/2_*} + ⨍_{Q_{4ρ}}|F|₀²)` for the zero extensions;
+    the interior, initial (`ρ = 2r`, `B_{8r} ⊆ U`) and lateral (`ρ = 4r`, exterior density at the scale `16r`) cases, the
+    flux term by Jensen (`sq_setAverage_zeroExt_flux_le`). Filled gap.
+  - The global Gehring step (`globalParabolicGehring`, `Ch08/Sec02/GlobalMeyersGehring.lean`): the route of Theorem C.7
+    (AKM 19159-19162). The extensions are cut at `c < t₁` (`cutZeroExt`), since the backward cylinders need a top below `t₁`;
+    `C_r(x, t) ∩ {τ ≤ s} ⊆ Q_ρ(x, s)` and `Q_{4ρ}(x, s) ⊆ C_{17r}(x, t)` with `s = min(t + r², c)`, volume ratios at most
+    `M = 2·17^{d+2}` (`cylinderComparisonConstant`); then `parabolicGehring_of_absorb` with `L = 17`, `q = 2_*`,
+    `θ = θ₀²/M²`, `K = max 1 √(M³C_θ)`, and `c ↑ t₁` by monotone convergence. Result:
+    `∫_{U×I}|∇v|^{2+ε} ≤ C∫_{U×I}|F|^{2+ε}`, `ε ∈ (0, δ]`, with `δ, C` depending on `d, Λ` and the density `a` of `U`.
+    Filled gap.
+  - (8.17) itself (`meyers_8_17 : meyers_8_17_statement`, `Ch08/Sec02/GlobalMeyersEstimate.lean`): `v = u - f`
+    (`subParH1`) solves `∂ₜv = ∇·(ā∇v + F)`, `F = ā∇f - G`; the Gehring step with the exterior density of the bounded
+    Lipschitz `U` (`exists_exterior_density_of_not_subset`), then `|∇u| ≤ |∇v| + |∇f|` and
+    `|F| ≤ (|Λ| + 1)(|∇f| + |G|)`; `C = C_G^{1/(2+δ)}(|Λ| + 1) + 1`. Filled gap; no route deviation.
+- **Theorem 8.3, Lemmas 8.4-8.6, proved** (`Ch08/Sec02/Theorem83Proved.lean`): `lemma_8_4`, `lemma_8_5_holds` (the name
+  `lemma_8_5` is the conditional form), `lemma_8_6`, `theorem_8_3` ((8.21)), `theorem_8_3_random` ((8.13)), each the
+  reduction above applied to `meyers_8_17`. Lemma 8.5 keeps its DEVIATIONS rows ("Lemma 8.5, step 6": status rework).
+  Consequences in the same module, each the existing reduction applied to `theorem_8_3_random`: `theorem_8_7`,
+  `remark_8_8`, `theorem_8_12_per_k_holds` (per-`k` form), `caloricGrowthSpace_dimension` (random half of (8.39)),
+  `caloricA1Classification`, `theorem_8_20_of_scaleInputs` (Theorem 8.20 given `Theorem820ScaleInputs`).
 
 ## Section 8.3: Theorem 8.7 and Remark 8.8, statements (`Ch08/Sec03/Statements.lean`)
 
