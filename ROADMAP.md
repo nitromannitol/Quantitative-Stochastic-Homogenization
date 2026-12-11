@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 171 of them are proved or defined and 47 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 172 of them are proved or defined and 46 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -21,7 +21,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
 | 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 17 | 3 |
+| 3 | Regularity on Large Scales | 23 | 18 | 2 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 21 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 18 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **171** | **47** |
+| | **Total** | **226** | **172** | **46** |
 
 ## Front matter
 
@@ -142,7 +142,7 @@ No numbered result.
 | Lemma 3.17 |  | proved (`lemma_3_17`, module `Ch03/Sec04/Lemma317.lean`): (3.85), (3.86) and (3.87) on one scale `X_s ≤ O_s(C(s, d, Λ))` above which Theorem 3.8 (i)₁ and the harmonic approximation (3.13) of Proposition 3.2 hold; the book's "X_s as in Theorem 3.8" is read as a scale for (i)₁ that also dominates the scale of Proposition 3.2; the earlier forms `lemma_3_17_*` remain; see CORRESPONDENCE.md — |
 | Remark 3.19 | Pointwise bounds for scalar equations | proved (`remark_3_19`, module `Ch03/Sec04/Remark319.lean`: (3.94) with `β(d, Λ)`, `C(d, Λ)` chosen before `s`, by the printed route; see CORRESPONDENCE.md) |
 | Proposition 3.21 |  | proved as printed, with constants chosen before the law and at every center (`uniformGaussianCorrectorRate` = `proposition_3_21_printed`): Lemma 3.22 with `β = 2d`, `ψ = exp(−|x|²/4)` and Lemma 3.17 (3.85) under the printed `t`-integral; modules `Ch03/Sec04/Proposition321Printed.lean`, `Proposition321Printed2.lean`, `Proposition321Printed3.lean`, `Ch04/Sec01/UniformGaussianRatePrelim.lean`, `Ch04/Sec01/UniformGaussianRate.lean`; see CORRESPONDENCE.md |
-| Lemma 3.22 |  | in progress (partial form proved: `QSH.lemma_3_22`, `Ch03/Sec04/Lemma322.lean`, ψ smooth; the printed class W^{k,p'}_loc open; constant C(d, k, β), erratum E-3.22-C) |
+| Lemma 3.22 |  | proved in the printed class ψ ∈ W^{k,p'}_loc (`QSH.lemma_3_22_sobolev`, statement `Lemma322SobolevStatement` approved qa-362, modules `Ch03/Sec04/Lemma322SobolevProof.lean`, `Ch03/Sec04/Lemma322Sobolev.lean`), with the added hypothesis f ∈ L^p_loc (not printed, forced by the Lebesgue pairing) and the constant C(d, k, β) (erratum E-3.22-C); the form with ψ smooth is `QSH.lemma_3_22` (`Ch03/Sec04/Lemma322.lean`); see CORRESPONDENCE.md |
 | Lemma 3.23 |  | proved (`lemma_3_23`, (3.106)–(3.108) with the rate `C exp(-c r²)`, `c = 4π²`, and constants chosen before the law, for the homogenization data of Proposition 3.21, from the periodized heat kernel bound `periodizationError_le_exp` and `expectedAveragesBounds_of_energy_and_rate`; see CORRESPONDENCE.md) |
 
 ### 3.5 Boundary Regularity, module `Ch03/Sec05BoundaryRegularity.lean`
