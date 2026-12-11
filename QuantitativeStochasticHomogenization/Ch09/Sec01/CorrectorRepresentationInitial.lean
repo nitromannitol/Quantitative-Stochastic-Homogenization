@@ -445,6 +445,57 @@ theorem integral_flux_kernel_eq (hE1 : propositionE1_statement d Λ) (hΛ : 1 �
   rw [sub_zero] at hR
   exact (tendsto_nhds_unique (hL.congr' hid) hR).symm
 
+/-! ## `(I_T)` for the corrector -/
+
+/-- **The identity `(I_T)` for the corrector, almost surely** (in the notation of b23): for every
+`x`, `s, s' > 0` and `T > 0`, with `K(y) = P̄(s', x - y) - P̄(s, x - y)` and
+`u_e = semigroupSolution (a ·) e`,
+`∫_0^T ∫ u_e(t, y) K(y) dy dt = ∫ φ_e K - ∫ φ_e(z) ∫ P(T, z, y) K(y) dy dz`. -/
+theorem corrector_ae_integral_semigroupSolution_eq (hE1 : propositionE1_statement d Λ)
+    (hΛ : 1 ≤ Λ) {P : Measure (CoefficientField d Λ)}
+    {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+    {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+    (hdata : IsGreenFunctionData P G DxG DyG) (e : Vec d) (φ : Corrector P e) :
+    ∀ᵐ a ∂P, ∀ x : Vec d, ∀ s s' : ℝ, 0 < s → 0 < s' → ∀ T : ℝ, 0 < T →
+      ∫ t in (0 : ℝ)..T, ∫ y, semigroupSolution (fun a y => (a y).mulVec e) DyG a t y *
+          (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
+            homogenizedHeatKernel (homogenizedMatrix P) s (x - y)) =
+        (∫ y, φ.potential a y * (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
+            homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) -
+          ∫ z, φ.potential a z * ∫ y, G a T z y *
+            (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
+              homogenizedHeatKernel (homogenizedMatrix P) s (x - y)) := by
+  obtain ⟨hsymm, hA⟩ := Estimate970.homogenizedMatrix_symm_bounds hdata.law hΛ
+  filter_upwards [φ.weak_gradient, φ.locally_square_integrable, φ.harmonic,
+    corrector_ae_expWeight hΛ φ, corrector_ae_gaussWeight_grad hΛ φ]
+    with a hw hloc hdiv hφ hgw
+  intro x s s' hs hs' T hT
+  obtain ⟨hφm, hφw⟩ := hφ
+  obtain ⟨CK, hCK, hKb⟩ := exists_kernelDiff_gaussBound hsymm hΛ hA x hs hs'
+  obtain ⟨D, hD, hDY, hDm, hDe⟩ := GreenGradientVersion.exists_measurable_gradY
+    (hdata.family.green a) (hdata.family.sliceGradY a)
+  have hgm : AEStronglyMeasurable (φ.grad a) volume :=
+    (φ.measurable_grad.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
+  have h := integral_flux_kernel_eq hE1 hΛ a hD hDm hDY e hw hloc hdiv hφm hφw hgm hgw
+    (continuous_kernelDiff _ x s s') hCK hKb hT
+  set K := kernelDiff (homogenizedMatrix P) x s s' with hKdef
+  show ∫ t in (0 : ℝ)..T, ∫ y, semigroupSolution (fun a y => (a y).mulVec e) DyG a t y * K y =
+    (∫ y, φ.potential a y * K y) - ∫ z, φ.potential a z * ∫ y, G a T z y * K y
+  have hcongr : ∫ t in (0 : ℝ)..T, ∫ y, semigroupSolution (fun a y => (a y).mulVec e) DyG a t y *
+      K y = -∫ t in (0 : ℝ)..T, ∫ y, (∫ z, dot ((a z).mulVec e) (D t y z)) * K y := by
+    rw [← intervalIntegral.integral_neg]
+    refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht => ?_)
+    have ht0 : 0 < t := by
+      rw [uIoc_of_le hT.le] at ht
+      exact ht.1
+    rw [← integral_neg]
+    refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+    simp only [semigroupSolution]
+    rw [integral_coeff_dot_congr (hDe t ht0 y).symm]
+    ring
+  rw [hcongr, h]
+  ring
+
 end CorrectorRepresentation
 
 end QSH
