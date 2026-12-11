@@ -617,6 +617,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec02.Lemma36
 import QuantitativeStochasticHomogenization.Ch03.Sec02.HarmonicGrowth
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Base
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HomogeneousParts
+import QuantitativeStochasticHomogenization.Ch03.Sec03.Equation327Statement
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Implication348
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Equation350
 import QuantitativeStochasticHomogenization.Ch03.Sec03.BallDirichletField

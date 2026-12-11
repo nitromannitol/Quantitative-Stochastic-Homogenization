@@ -2525,6 +2525,14 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   coefficients of the inverse Vandermonde matrix, and `‖Q(t ·)‖_{L̲²(B_r)} ≤ t^{-d/2} ‖Q‖_{L̲²(B_r)}`.
   The Taylor part of degree `m` at the origin is the homogeneous component of degree `m`
   (`QSH.eval_homogeneousComponent_eq_iteratedFDeriv`); the center `y` is reached by translation.
+  Status (restatement, approved lc-coord2 2026-12-11, statement batch qa-353b; checks lc-chk3 FORM NOT
+  FORCED option (b), lc-chk MATCH): (3.27) is restated in the book's setting, `d ⩾ 2`, `1 ⩽ Λ`, `ā` symmetric
+  with `HomogenizedMatrixBounds ā Λ` and `C(k, d, Λ)` chosen before `ā` (`QSH.Equation327Statement`,
+  `Ch03/Sec03/Equation327Statement.lean`; the conclusion is unchanged), and (3.7) is stated as a library
+  lemma (`QSH.Equation37Statement`, AKM 5262-5270: smooth representative on `B_R`, bound on `B_{R/2}`, as
+  in `QSH.lemma_3_30`). Their proofs follow the print: (3.7) at the centre `y`, then the Taylor parts
+  summed over `m ⩽ k`. The present `QSH.equation_3_27` and the call sites of
+  `QSH.scalarRms_homogeneousComponents_zero` are unchanged until a separate ruling.
 - Lemma 3.4: `QSH.lemma_3_4`: `α > 0` (the bound `α ≤ 1` of the book is not used), `K ≥ 1`, `X ≥ 1`,
   `R ≥ 2X`, `u ∈ L²(B_R)` with the approximation (3.21) for `r ∈ [X, R/2]`; then (3.22) for every
   `r ∈ [X, R]`. The proof is the book's improvement-of-flatness iteration along the radii
