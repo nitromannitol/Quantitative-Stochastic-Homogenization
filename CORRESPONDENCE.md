@@ -3275,6 +3275,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   team B; Proposition E.1). `Λ = 1`: `greenScale_8_76_one_proved`; `Λ > 1`: the last conjunct (8.76) of Theorem 8.20 at
   `σ := τ`, with `CA` the constant of Proposition E.1 (`green_gaussian_bound`), homogenization data with continuous potentials
   (`homogenizationDataExists_continuous`), the Green family of the data and its semigroup property (bridges B2-B4).
+- `greenConvolution_8_19` (`Ch09/Sec02/GreenConvolutionStatement.lean`, open input b25, approved): (8.60) of Lemma 8.19
+  (AKM.txt 20338-20375) with the scale `X_σ` of Remark 8.14 (AKM.txt 19935-19955), in the form it takes for the data of
+  Section 9.2 (`IsGreenFunctionData`); the integrand, `lemma819Gamma` and `euclideanHeatKernel (s / β)` are those of
+  `lemma_8_19_statement`, with `P, DyP` replaced by `G a, DyG a`; a lintegral on the left. A hypothesis of the Lemma 9.19
+  files ((9.91), (9.98), (9.100)), to be derived from `lemma_8_19_statement` (Theorem 8.7, Remark 8.14, Proposition E.1,
+  uniqueness); `Λ = 1`: `X ≡ 1`. Only `s ≥ X(y)²` as printed; the regime `s < X(y)²` is filled in the Lemma 9.19 files.
+- `lemma_8_19_noScale_statement`, `greenConvolution_8_19_noScale` (`Ch09/Sec02/GreenConvolutionNoScaleStatement.lean`,
+  batch b26; FILL c95f): (8.60) for every `t, s > 0`, without the scale, with `(t ∧ s)^{1/2}` in place of `t^{1/2}`; the
+  hypotheses of `lemma_8_19_statement` minus `X`, `CL` and `ParabolicLipschitzEstimateAbove`. Source: the proof of Lemma 8.19,
+  Steps 3-4 (AKM.txt 20458-20603), with Lemma 8.2 and (E.8) in place of (8.52) for `R = r√s < √t/4` (as in (8.67),
+  Remark 8.18, (9.9)) and the balls `B_{√s/4}(z)` for `s < t`. `greenConvolution_8_19_noScale` is the open input (b26)
+  of Step 1 of Lemma 9.19 on `{t′ < X_σ(y)²}` only; on `{t′ ≥ X_σ(y)²}` Step 1 uses b25, Lemma 8.19 as printed.
 - Theorem 9.12: `theorem_9_12_of` (`Ch09/Sec02/Theorem912Of.lean`), printed step proved. `theorem_9_12_of_inputs`
   (`Ch09/Sec02/MeasurableCorrectorsProof.lean`): `theorem_9_12_of` with b19 (`measurableCorrectors`, proved: for `1 < Λ`
   coordinate correctors with continuous, jointly measurable potentials; for `Λ = 1` the zero corrector) and uniqueness
@@ -6158,6 +6170,96 @@ side is $O(L^{-2})$.
   (`tendstoInDistribution_of_tendstoInMeasure_sub`, `tendstoInMeasure_pi_526`) from (5.77) jointly for the weights
   `(f_k)_k` and `(φ_l)_l` (`tendstoInDistribution_j1WeightedFluctuation_526`; `φ_l ∈ L¹ ∩ L^∞` by
   `heatKernel_le_526`) and step 12 for each `l`.
+
+## Section 9.2: Lemma 9.19, setup (`Ch09/Sec02/Lemma919Setup.lean`, `Lemma919Coeff.lean`, in progress)
+
+- (9.83), AKM.txt 23711-23720: the cut-off `τ` (`QSH.Lemma919.cutoff`, right derivative `cutoffDeriv`,
+  `hasDerivWithinAt_cutoff`) and the combination `K̃ = τK + (1 − τ)K̄` coefficient by coefficient (`combo`, `comboTime`,
+  `twoScaleClass_combo`); the endpoint values `τ(t) = 1` (`cutoff_left`) and `τ(t + s) = 0` for `s ≥ 2` (`cutoff_right`).
+- FILL (L919-tau, DEVIATIONS.md): for `s ∈ [1, 2)` the printed `τ` breaks (9.83); `τ ≡ 1` there (`K̃ = K`).
+- (9.84) prerequisite: `isTwoScaleCoefficients_combo`, the coefficients of `K̃` are in the two-scale class of
+  `duhamelTwoScale_statement` (b20) when those of `K` are (FILL: fundamental theorem of calculus with right derivatives,
+  `combo_absCont`).
+- `Ch09/Sec02/Lemma919Coeff.lean`: `K̄` (AKM.txt 23705-23709, `terminalExpansion`, terminal time `T = t + s`) with its
+  coefficients `terminalCoeffA` (affine in `z`) and `terminalCoeffB` (constant), `terminalExpansion_eq_twoScaleClass`;
+  `K̄(x) = K(T, x, y)` (`terminalExpansion_self`); the hypotheses of `isTwoScaleCoefficients_combo` on them
+  (`terminalCoeff_hyps`); the coefficients `kernelCoeffA`, `kernelCoeffB` of `K` (9.59), `kernel_eq_twoScaleClass`.
+- `Ch09/Sec02/Lemma919Kernel.lean` (first part): `(t, x) ↦ P̄(t, x)` is `C^∞` at positive times
+  (`contDiffAt_homogenizedHeatKernel_joint`); partial derivatives as slices of the space-time derivative and their
+  `C^∞` regularity on open sets (`contDiffOn_coordinateDerivative_slice`, `contDiffOn_deriv_slice`). Library facts.
+- `Ch09/Sec02/Lemma919Kernel.lean` (second part): `Q = P̄ − m · ∇P̄` (9.57) and `B_k = ∂_{x_k}Q` (9.59) as
+  combinations `∑_l c_l(t) H_l(t, z − y)` of space-time `C^∞` functions (`firstMomentHeatKernel_eq_combFun`,
+  `kernelCoeffB_eq_combFun`); the regularity fields of the two-scale class for `B_k` on `[t₀, t₁]`, `t₀ > 0`
+  (`kernelCoeffB_regularity`), from the differentiability of `t ↦ m(t, y)` in Lemma 9.14 (AKM.txt 23129–23144);
+  its time derivative `B′_k` (`hasDerivAt_kernelCoeffB`); joint measurability of `B_k`, `B′_k` at times clamped to
+  `[t₀, t₁]` (`clampTime`, `measurable_kernelCoeffB_clamp`); `B_k(t′) = B_k(t₀) + ∫_{t₀}^{t′} B′_k` from the bound
+  (9.63) on `∂ₜm` (`deriv_greenFirstMoment_le`, `kernelCoeffB_absCont`). Library facts for the class of b20.
+- `Ch09/Sec02/Lemma919Growth.lean`: polynomials in `x` with coefficients smooth in `t > 0` (`IsPolyCoeff`) and the
+  class `GaussClass` of their products with `P̄`, closed under `∂_{x_i}` and `∂ₜ`, with polynomial growth on
+  `[t₀, t₁] × ℝ^d` (`GaussClass.growth`), for the growth field of the class of b20; with it, the growth field for
+  `B_k` (`kernelCoeffB_growth`). Library facts.
+- `Ch09/Sec02/Lemma919KernelA.lean`: `A = Q − ∑_k h_k ∂_{x_k}Q` (9.59) as a combination (`kernelCoeffA_eq_combFun`,
+  coefficients `aCoeff`, functions `aFun`), with `h_k(t) = (φ_{e_k} ∗ Φ(t, ·))(y)`; the fields of the two-scale class for
+  `A` on `[t₀, t₁]`, `t₀ > 0` (`kernelCoeffA_regularity`, `hasDerivAt_kernelCoeffA`, `measurable_kernelCoeffA_clamp`,
+  `kernelCoeffA_absCont`, `kernelCoeffA_growth`); the time regularity of `h_k` from the heat calculus of Section 4.4
+  (`hasDerivAt_correctorHeatAverage`, `HeatCalculusData`, a.s. for the correctors by `Corrector.ae_heatCalculusData`;
+  derivative `heatAverageTimeDeriv` of Lemma 8.24's file); `K` in the class at clamped times
+  (`kernel_isTwoScaleCoefficients`) and `K̃` (`combo_isTwoScaleCoefficients`, with `K̄` and the cut-off `τ`). Library facts.
+- `Ch09/Sec02/Lemma919Duhamel.lean`: at positive times `∂ₜK` and `∇ₓK` of `lemma_9_19_statement` are the time derivative and
+  the gradient of the two-scale class of the coefficients of `K` (`deriv_twoScaleFirstMoment`, `twoScaleFirstMomentGrad_eq`);
+  (9.84) for `K` (AKM.txt 23676-23693, the outer equality `∫∫ (∂t − ∇·a∇)K P = K(t + s, x, y) − ∫ K(t, z, y)P(s, x, z) dz`),
+  with the interval integrability of the integrand, from b20 (`duhamelTwoScale_statement`, open input) for the coefficients
+  of `K` clamped to `[t, t + s]` (`duhamel_kernel_of`, and `duhamel_kernel` almost surely, for continuous potentials);
+  (9.83) for `K̃` (`tilde_left`, `tilde_right`; for `s < 2` by L919-tau) and (9.84) for `K̃` (`duhamel_9_84`: the integral
+  for `K̃` equals that for `K`, both `K(t + s, x, y) − ∫ K(t, z, y)P(s, x, z) dz` by b20).
+- `Ch09/Sec02/Lemma919Terminal.lean`: `∇K̄ = ∑_k ∂_{x_k}Q(t + s, x, y)(e_k + ∇φ_{e_k})` (`terminalGrad_eq`); the flux
+  `a∇K̄` is weakly divergence-free (`hasWeakDivergence_terminalFlux`, AKM.txt 23717 "∇z · a∇z K̄(z) = 0 by the equation
+  for the first-order correctors"), in `L²_loc` (`memLp_terminalFlux`), and `P(r, x, ·)a∇K̄` is integrable under a
+  Gaussian bound on `P` (`integrable_green_mul_terminalFlux`).
+- FILL (c95g, filled gap, the K̄ flux term of (9.85)): `∫ a∇K̄ · ∇zP(r, x, z) dz = 0` for almost every `r > 0`
+  (`ae_integral_flux_greenGradY_eq_zero`): the corrector equation, stated for smooth compactly supported tests, is tested
+  against `χ(·/R)P(r, x, ·)`, `R → ∞` (`integral_mul_dot_grad_eq_neg` with `Φ ≡ 1`); `∇zP(r, x, ·) ∈ L²_loc` for almost
+  every `r` by Fubini on the `H¹_par` cylinders of (E.2) (`ae_memLp_greenGradY_slice`). Same route as the book's
+  sentence; almost every `t′` suffices for the time integral.
+- `Ch09/Sec02/Lemma919Display85.lean`: (9.85), AKM.txt 23716-23729, for `s ≥ 2` (`display_9_85_of` at one field,
+  `display_9_85` almost surely in the objects of `lemma_9_19_statement`): the integrand of `K̃` is
+  `τ · (integrand of K) + τ′(K − K̄)P + (1 − τ) · (flux term of K̄)` (`classIntegrand_combo`), the last term vanishes
+  (FILL c95g above), `τ = 0` after `t + s − 1`, `τ′ = −1` on `[t + s − 2, t + s − 1)` and `0` elsewhere. Form of the
+  display in Lean: `|∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K P dz dt′| ≤ ∫_t^{t+s−1} |∫ (∂t − ∇z · a∇z)K P dz| dt′
+  + ∫_{t+s−2}^{t+s−1} |∫ (K(t′, z, y) − K̄(z))P dz| dt′`: the printed display with the absolute value of the bounded
+  quantity on the left and the absolute values inside the time integrals on the right (needed because `τ ∈ [0, 1]`
+  multiplies the first integrand on `[t + s − 2, t + s − 1]`; Step 1 bounds that integrand pointwise in `t′`). `K̄` is in
+  the class of b20 (`isTwoScaleCoefficients_const`); the Gaussian bound (E.7) is used as `|P(r, x, z)| ≤ CΦ(2Λr, x − z)`
+  (`green_le_heatKernel`, Proposition E.1).
+- `Ch09/Sec02/Lemma919Transfer.lean`, FILL (c95g, filled gap, the representative transfer): the statement of Lemma 9.19
+  has no continuity hypothesis, b20 needs it (ruling L915-cont). Two correctors of the same slope have a.s. the same
+  gradient (`Corrector.ae_grad_eq`), so their potentials differ by a constant a.e.
+  (`ae_sub_const_of_hasWeakGradient_919`); the heat averages shift by the same constant (`∫ Φ = 1`,
+  `correctorHeatAverage_eq_add_const`), so the integrand in `z` is unchanged a.e. (`integrand_eq_of_ae_sub_const`) and
+  the random variable of the statement is the same a.s. (`ae_integral_transfer`); `exists_continuous_transfer` gives the
+  correctors with continuous, jointly measurable potentials of `measurableCorrectors` (b19) for which this holds.
+- `Ch09/Sec02/Lemma919Flux.lean`, FILL (c95h, (9.87), "some computations omitted for brevity", AKM.txt 23766-23790):
+  the computation (6.27) of Lemma 6.7 done directly for `K` (no mollifier, no ε-scaling; `lemma_6_7_statement` is the
+  mollified expansion). Pointwise `a∇K = ā∇Q + ∑_k ∂_kQ (a(e_k + ∇φ_k) − āe_k) + ∑_k (φ_k − c_k) a∇∂_kQ`
+  (`mulVec_twoScaleGrad`); by (6.6) and (6.5) the row divergence of the skew field `∂_kQ (S_k − c)` is weakly divergence
+  free (`hasWeakDivergence_fluxField`, with `hasWeakDivergence_zero_of_skew_rows` of Lemma 6.7's proof), so tested
+  against `P(t + s − t′, x, ·)` the flux term is `−∫ (S_k − c)∇∂_kQ · ∇_zP` for any constant `c`, the book's remark that
+  `(S_k)_{E_{t′}}` may replace `(S_k ∗ Φ)(0)` (`integral_flux_identity`); the pointwise bounds by `f` (9.88), `g` (9.89)
+  and `|∇²Q|` (`abs_dot_skewCentered_le`, `abs_corrector_dot_le`); `∫ ā∇Q · ∇_zP = −∫ ∇·(ā∇Q) P`
+  (`integral_mulVec_gradient_dot`); (9.87) at one slice (`abs_integral_le_9_87`), with the first term on the right
+  as a `lintegral` and the heat equation of `P̄` as a hypothesis `∇·ā∇Q = ∂ₜP̄ − ∇·ā∇²P̄ m`.
+- `Ch09/Sec02/Lemma919FluxWeighted.lean`, `Lemma919GreenL2.lean`, `Lemma919QBounds.lean`, `Lemma919Weights.lean`,
+  `Lemma919Slice.lean`, FILL (c95i, the integrability that (9.87) uses without comment, AKM.txt 23766-23790): every field
+  paired with `P(t + s − t′, x, ·)` or `∇_zP` in the computation is in `L²(ℝ^d)` once the derivatives of `Q` of order one
+  and two are at most `Mω`, `ω(z) = exp(−|z − y|²/(16Λt′))`, and `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}` are square integrable
+  against `ω` (`abs_integral_le_9_87_of_weight`); `∇_zP(r, x, ·) ∈ L²(ℝ^d)` for almost every `r > 0` from (E.8) squared,
+  averaged over the cylinder centers, and Tonelli on rational slabs (`ae_memLp_gradY_of_E1`); the Gaussian class decays
+  like a Gaussian at each fixed time (`GaussClass.decay`, `firstMoment_bounds`); the correctors and the flux correctors
+  against `ω` from the heat calculus data and the Gaussian energy of `e·x + φ_e` (`weightedL2_of_heatCalculusData`,
+  `weightedL2_grad_of_corrector`, `Corrector.ae_weightedL2`). `abs_integral_le_9_87_slice`: (9.87) at one coefficient
+  field and one time slice for `K` (9.59), `∇K = twoScaleFirstMomentGrad`, `c_k = (φ_{e_k} ∗ Φ(t′, ·))(y)`; the
+  flux-corrector equations (6.5)-(6.6), the heat equation of `Q` and the time terms against `P` are still hypotheses there.
+- Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
 
 ## Section 3.3: Lemma 3.9 (`Ch03/Sec03/Lemma39.lean`, `Ch03/Sec03/Lemma39Proof.lean`)
 
