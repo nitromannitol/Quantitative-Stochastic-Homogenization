@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 173 of them are proved or defined and 45 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 175 of them are proved or defined and 43 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -34,8 +34,8 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 5 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
-| Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **173** | **45** |
+| Appendix E | Parabolic Green Functions | 7 | 6 | 1 |
+| | **Total** | **226** | **175** | **43** |
 
 ## Front matter
 
@@ -346,7 +346,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Lemma 8.1 | Parabolic Caccioppoli inequality | proved, with `u* = ∇·F` and (8.9) in the form given by its proof, `C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖` on the right (`lemma_8_1`, module `Ch08/Sec01/Lemma81.lean`); see CORRESPONDENCE.md |
-| Lemma 8.2 | L² gradient estimate in time slices | proved, for almost every time slice (`lemma_8_2`, module `Ch08/Sec01/Lemma82.lean`), through the slice estimate for solutions whose time derivative is in `H¹_par` (`lemma_8_2_of_weakTimeDerivative`, module `Ch08/Sec01/SliceGradientEstimate.lean`) and backward mollification in time (modules `Ch08/Sec01/TimeMollification*.lean`; see CORRESPONDENCE.md) |
+| Lemma 8.2 | L² gradient estimate in time slices | proved, for almost every time slice (`lemma_8_2`, module `Ch08/Sec01/Lemma82.lean`), by the printed proof (rework rw10 1216ed03, route audit ra44): the printed steps for solutions whose time derivative is in `H¹_par` (`lemma_8_2_of_weakTimeDerivative`, module `Ch08/Sec01/SliceGradientEstimate.lean`: (8.11) by Lemma 8.1, (8.12), the test with `η∂ₜu`, the covering and Lemma C.6) and backward mollification in time for step 1 (modules `Ch08/Sec01/TimeMollification*.lean`; difference of form ra44-F1; see CORRESPONDENCE.md and DEVIATIONS.md) |
 
 ### 8.2 Homogenization of the Cauchy–Dirichlet Problem, module `Ch08/Sec02CauchyDirichletHomogenization.lean`
 
@@ -575,9 +575,9 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`; (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`, `AppE/GreenBoundsOfE1.lean`, library: printed step proved; inputs open) |
-| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires; range of `r` restated by erratum E3-r; `γ` chosen after `U` by erratum E3-gamma; ball case `propositionE3_balls_statement`, `AppE/PropositionE3Balls.lean`, batch b6 approved; the ball case from Proposition E.3, `propositionE3_balls_of_propositionE3`, library: printed step proved; inputs open) |
+| Proposition E.3 |  | proved (`propositionE3_holds`, `AppE/PropositionE3Holds.lean`, filled gap, De Giorgi–Nash–Moser route; statement `propositionE3_statement`, `AppE/Statements.lean`, with errata E3-r, E3-gamma; ball case `propositionE3_balls_statement` by `propositionE3_balls_of_propositionE3`; route audits ra-E3a, ra-E3b) |
 | Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
 | Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
 | Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
 | Lemma E.7 | `AppE/LemmaE7.lean`, `AppE/LemmaE7Steps.lean`, `AppE/LemmaE7Tools.lean`, `AppE/LemmaE7Early.lean`, `AppE/LemmaE7Late.lean`, `AppE/LemmaE7Every.lean` | proved (`lemma_E_7`; route deviation erratum E7-1 for t ⩾ cδ⁻², approved by lc-coord 2026-12-09; (E.25) filled gap, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
-| Lemma E.8 | `AppE/LemmaE8Pole.lean`, `AppE/LemmaE8Assembly.lean`, `AppE/LemmaE8Of.lean`, `AppE/LemmaE8Bounds.lean`, `AppE/LemmaE8Region.lean`, `AppE/LemmaE8Limit.lean`, `AppE/LemmaE8Step2.lean`, `AppE/LemmaE8Mass.lean`, `AppE/LemmaE8MassLimit.lean`, `AppE/LemmaE8Column.lean`, `AppE/LemmaE8Holder.lean`, `AppE/LemmaE8Far.lean`, `AppE/LemmaE8Grad.lean`, `AppE/LemmaE8Every.lean`, `AppE/LemmaE8E31.lean`, `AppE/LemmaE8Interfaces.lean`, `AppE/LemmaE8Zero.lean` | proved conditional on `propositionE3_balls_statement` (`E8.lemma_E_8_of_E3`, `AppE/LemmaE8Pole.lean`; `E8.lemma_E_8_of` with both inputs; d = 0 separate case, form forced (`lemma_E_8_zero`); route audit ra-E8) (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`; for the existence input of Step 1, the `L²` energy bound of the Cauchy–Dirichlet problem on `(0, T) × B_R`, `CauchyDirichlet.lintegral_sq_le_initial`, library, `AppE/CauchyDirichletEnergy.lean`; existence input (E.34): `cauchyDirichletBall_existence` (`AppE/CauchyDirichletBall.lean`, library, b15a, proved)) |
+| Lemma E.8 | `AppE/LemmaE8Pole.lean`, `AppE/LemmaE8Assembly.lean`, `AppE/LemmaE8Of.lean`, `AppE/LemmaE8Bounds.lean`, `AppE/LemmaE8Region.lean`, `AppE/LemmaE8Limit.lean`, `AppE/LemmaE8Step2.lean`, `AppE/LemmaE8Mass.lean`, `AppE/LemmaE8MassLimit.lean`, `AppE/LemmaE8Column.lean`, `AppE/LemmaE8Holder.lean`, `AppE/LemmaE8Far.lean`, `AppE/LemmaE8Grad.lean`, `AppE/LemmaE8Every.lean`, `AppE/LemmaE8E31.lean`, `AppE/LemmaE8Interfaces.lean`, `AppE/LemmaE8Zero.lean` | proved (`lemma_E_8_holds`, `AppE/LemmaE8Holds.lean`, from `E8.lemma_E_8_of_E3` and `propositionE3_balls_holds`; before Proposition E.3 it was proved conditional on `propositionE3_balls_statement` (`E8.lemma_E_8_of_E3`, `AppE/LemmaE8Pole.lean`; `E8.lemma_E_8_of` with both inputs; d = 0 separate case, form forced (`lemma_E_8_zero`); route audit ra-E8) (statement approved, `lemmaE8_statement`, `AppE/Statements.lean`, with the memberships in `H¹_par` of (E.28) on unbounded sets read locally, as (8.2) defines `H¹_par(I × U)` for bounded `U`; for the existence input of Step 1, the `L²` energy bound of the Cauchy–Dirichlet problem on `(0, T) × B_R`, `CauchyDirichlet.lintegral_sq_le_initial`, library, `AppE/CauchyDirichletEnergy.lean`; existence input (E.34): `cauchyDirichletBall_existence` (`AppE/CauchyDirichletBall.lean`, library, b15a, proved)) |
