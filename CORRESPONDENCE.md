@@ -6503,8 +6503,8 @@ side is $O(L^{-2})$.
   plan row H10b, gap G9), namespace `QSH.HalfSpace346`: `Family353 E k q D` (the facts on the sets `E_r` used by the
   library proof of (3.53): monotone, `‖q‖_{L̲²(E_{tr})} = t^k ‖q‖_{L̲²(E_r)}`, doubling `‖f‖_{E_r} ⩽ D ‖f‖_{E_{2r}}`,
   `q ∈ L²(E_r)`); `Family353.increment_le/correction_small/correction_large/bound_353`: (B1), (B2), (B4) and
-  `bound_353` (AKM 6068-6092) for such a family, step by step (a generalization of the ball proof rather than a copy:
-  the balls enter it only through these facts); `family353_halfBall`: the half balls `B_r ∩ H_e` are a family with
+  `bound_353` (AKM 6068-6092) for such a family, step by step (a generalization of the ball proof, which
+  uses the balls only through these facts; the library `bound_353` keeps its own proof); `family353_halfBall`: the half balls `B_r ∩ H_e` are a family with
   `D = 2^{d/2}` (`H_e` a cone). `implication_346_homogeneous_halfSpace`: `implication_346_homogeneous` (AKM 6051-6156)
   on half balls, deterministic, step by step: from (3.52) on half balls (data `q`), `(iii')_{k−1}` with zero data
   (corrections `φ ∈ A_{k−1}(H_e)` with zero trace), `(i)_{k−1}` (into `Ā_{k−1}(H_e)`) and the growth (3.27) of
@@ -6512,6 +6512,22 @@ side is $O(L^{-2})$.
   `‖u − q‖_{L̲²(E_{2^j r₀})} ⩽ C (2^j r₀)^{−δ} ‖q‖_{L̲²(E_{2^j r₀})}`. Filled gap (G9: the print does not say which
   trace the solution of (ii)_k has): the differences `u_{m+1} − u_m` have zero trace, so `(iii')_{k−1}` is used with
   zero data, every `v_n` has the trace `q`, and the limit (`solution_limit_isSolutionHalfBall`) keeps it.
+- **(3.46) on half balls above a random scale, for every `p ∈ Ā_{k+1}(H_e)`; (ii)₁**
+  (`Ch03/Sec05/Implication346HalfSpaceRandom.lean`, plan row H10c, gaps G3, G9), namespace `QSH.HalfSpace346`:
+  `scalarRms_homogeneousComponents_halfBall`, `scalarRms_poly_growth_halfBall` ((3.27) for polynomials on `E_r`,
+  the proof of `scalarRms_homogeneousComponents_zero`: Vandermonde combination of the dilates `Q(t_j ·)`,
+  `t_j E_r ⊆ E_r`); `growth_halfSpaceHarmonicSpace` (the growth (3.27) of `Ā_k(H_e)`, `C(k, d)` uniform in `A`, `e`,
+  from (3.143) (G3); discharges N1 of report qa-358j); `halfSpaceGrowthSpace_succ`, `eq_of_ae_eq_halfSpace` (G10),
+  `isSolutionHalfBall_const`. `HalfStatementI/II/IIIPrime d Λ s k`: the forms of `StatementI/II/IIIPrime` on `E_R`
+  with `A_k(H_e)`, `Ā_k(H_e)` (unit `e` before the law); filled gap (G9): in (ii)_k the solution has the trace of
+  every `q ∈ Ā_k` with `p = q` a.e. on `H_e`, and (iii')_k is stated for zero data and zero-trace corrections (N2 of
+  qa-358j; the form `implication_346_homogeneous_halfSpace` uses). `statementII_succ_halfSpace`: (i)_k, (ii)_k,
+  (iii')_k ⇒ (ii)_{k+1}, the proof of `statementII_succ` (AKM 6051-6156 via AKM 7926-7934) step by step on `E_R`:
+  `δ = min(δ₁, δ₂, δ₃, γ)`, (3.52) on half balls, the scale `max(X₁, X₂, X₃, X₅, H)`; `p = q` a.e. (G3), `q` = (parts
+  of degree `⩽ k`) + (part of degree `k+1`), the latter by `implication_346_homogeneous_halfSpace`, the former by
+  (ii)_k; `u = u_q + v` with trace `q`; the dyadic radii `R ⩽ 2^j r₀ ⩽ 2R`. `halfStatements_zero`: (i)₀, (ii)₀,
+  (iii')₀ in these forms (from `HalfSpace338.statementI_zero`, G3 with `Ā_0` = constants, `statementIIIPrime_zero` at
+  `c = 0`); `halfStatementII_one`: (ii)₁.
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
