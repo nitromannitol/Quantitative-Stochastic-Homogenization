@@ -22,10 +22,11 @@ rows (3.47) and (3.42)/(3.76) of the Theorem 3.8 table for Theorem 3.38, and of 
   `p_r ∈ Ā_k` with `‖u − p_r‖_{L̲²(E_s)} ⩽ C (s/r)^{k+1} ‖u‖_{L̲²(E_r)} → 0` as `r → ∞`; the
   restrictions of `Ā_k` to `E_s` form a finite-dimensional, hence closed, subspace of `L²(E_s)`,
   so `u` agrees on `E_s` with an element of `Ā_k`, which does not depend on `s` by G10.
-* (3.143) modulo almost-everywhere equality and the dimension count of (3.150)
-  (`classSpan_halfSpaceHarmonicSpace_eq_map`, `finrank_classSpan_halfSpaceHarmonicSpace`): the
-  classes of `1_{H_e} u`, `u ∈ Ā_k(H_e)`, are the image of `Ā_k` under the restriction to `H_e`,
-  which is injective by G10, so `dim Ā_k(H_e) = dim Ā_k`.
+* (3.143) modulo almost-everywhere equality (`classSpan_halfSpaceHarmonicSpace_eq`) and the
+  dimension count of (3.150) for `Ā_k(H_e)` (`finrank_classSpan_halfSpaceHarmonicSpace`,
+  `finrank_classSpan_halfSpaceHarmonicSpace_eq`): the classes of `1_{H_e} u`, `u ∈ Ā_k(H_e)`, are
+  the image of `Ā_k` under the restriction to `H_e`, which is injective by G10, so
+  `dim Ā_k(H_e) = dim Ā_k`.
 -/
 
 open MeasureTheory Filter Set MvPolynomial
@@ -378,6 +379,99 @@ theorem exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace (hd : 2 ≤ n +
     rw [show q = fun x => eval x Q from funext hQe]
     exact PDE.contDiff_eval_mvPolynomial Q
   exact ⟨q, hq, hae, fun P' R G hG1 hvan => vanishes_of_ae_eq hqs hG1.2.2 hae hvan⟩
+
+/-! ## (3.143) modulo almost-everywhere equality and `dim Ā_k(H_e) = dim Ā_k` -/
+
+private theorem indicator_ae_eq_of_ae_restrict {e : Vec (n + 1)} {u q : Vec (n + 1) → ℝ}
+    (h : u =ᵐ[volume.restrict (halfSpace e)] q) :
+    (halfSpace e).indicator u =ᵐ[volume] (halfSpace e).indicator q := by
+  filter_upwards [(ae_restrict_iff' (halfSpace_measurableSet e)).1 h] with x hx
+  by_cases hxH : x ∈ halfSpace e
+  · simp only [indicator_of_mem hxH, hx hxH]
+  · simp only [indicator_of_notMem hxH]
+
+/-- **(3.143) modulo almost-everywhere equality** (filled gap G3, Exercise 3.36): the classes of
+`1_{H_e} u`, `u ∈ Ā_k(H_e)`, span the same space as the classes of the restrictions `1_{H_e} q`,
+`q ∈ Ā_k`. -/
+theorem classSpan_halfSpaceHarmonicSpace_eq (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {A : Mat (n + 1)} (hA : HomogenizedMatrixBounds A Λ) {e : Vec (n + 1)}
+    (he : euclideanNorm e = 1) (k : ℕ) :
+    classSpan ((halfSpace e).indicator '' halfSpaceHarmonicSpace A e k) =
+      classSpan ((halfSpace e).indicator '' harmonicPolys A k) := by
+  refine le_antisymm ?_
+    (classSpan_mono (image_mono fun q hq => mem_halfSpaceHarmonicSpace_of_mem_harmonicPolys he hq))
+  rw [classSpan, Submodule.map_le_iff_le_comap, Submodule.span_le]
+  rintro _ ⟨u, hu, rfl⟩
+  obtain ⟨q, hq, hae, -⟩ :=
+    exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace hd hΛ hA he hu
+  rw [SetLike.mem_coe, Submodule.mem_comap, mkQ_eq_iff.2 (indicator_ae_eq_of_ae_restrict hae)]
+  exact ⟨_, Submodule.subset_span ⟨q, hq, rfl⟩, rfl⟩
+
+/-- The multiplication by `1_S`, as a linear map. -/
+private def indicatorₗ (S : Set (Vec (n + 1))) : (Vec (n + 1) → ℝ) →ₗ[ℝ] (Vec (n + 1) → ℝ) where
+  toFun f := S.indicator f
+  map_add' f g := by
+    funext x
+    by_cases hx : x ∈ S <;> simp [hx]
+  map_smul' c f := by
+    funext x
+    by_cases hx : x ∈ S <;> simp [hx]
+
+/-- The restriction `Ā_k → L²(H_e)`, `Q ↦ [1_{H_e} Q]`. -/
+private def restrictMap (e : Vec (n + 1)) :
+    MvPolynomial (Fin (n + 1)) ℝ →ₗ[ℝ] (Vec (n + 1) → ℝ) ⧸ aeNullSubmodule (n + 1) :=
+  (aeNullSubmodule (n + 1)).mkQ ∘ₗ (indicatorₗ (halfSpace e) ∘ₗ polyEvalₗ (n + 1))
+
+/-- Filled gap (G10): the restriction to `H_e` is injective on polynomials. -/
+private theorem restrictMap_injective {e : Vec (n + 1)} (he : euclideanNorm e = 1) :
+    Function.Injective (restrictMap e) := by
+  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+  intro Q hQ
+  have h0 : (aeNullSubmodule (n + 1)).mkQ ((halfSpace e).indicator fun x => eval x Q) =
+      (aeNullSubmodule (n + 1)).mkQ 0 := by
+    rw [map_zero]
+    exact hQ
+  refine mvPolynomial_eq_zero_of_ae_restrict (halfSpace_isOpen e)
+    ⟨_, (smul_mem_ball_halfSpace he one_pos).2⟩ ?_
+  refine (ae_restrict_iff' (halfSpace_measurableSet e)).2 ?_
+  filter_upwards [mkQ_eq_iff.1 h0] with x hx hxH
+  simpa [indicator_of_mem hxH] using hx
+
+private theorem classSpan_harmonicPolys_eq_map (A : Mat (n + 1)) (e : Vec (n + 1)) (k : ℕ) :
+    classSpan ((halfSpace e).indicator '' harmonicPolys A k) =
+      (harmonicPolySpace A k).map (restrictMap e) := by
+  have h1 : (halfSpace e).indicator '' harmonicPolys A k =
+      (indicatorₗ (halfSpace e) ∘ₗ polyEvalₗ (n + 1)) '' (harmonicPolySpace A k) := by
+    rw [harmonicPolys_eq_image, Submodule.map_coe, ← Set.image_comp]
+    rfl
+  rw [classSpan, h1, Submodule.span_image, Submodule.span_eq, restrictMap]
+  simp only [Submodule.map_comp]
+
+/-- **`dim Ā_k(H_e) = dim Ā_k`** (filled gaps G3, G10; the `Ā` part of (3.150)): the classes of
+`1_{H_e} u`, `u ∈ Ā_k(H_e)`, span a finite-dimensional space of the dimension of `span Ā_k`, by
+(3.143) (`classSpan_halfSpaceHarmonicSpace_eq`) and the injectivity of the restriction of
+polynomials to `H_e` (G10). -/
+theorem finrank_classSpan_halfSpaceHarmonicSpace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {A : Mat (n + 1)} (hA : HomogenizedMatrixBounds A Λ) {e : Vec (n + 1)}
+    (he : euclideanNorm e = 1) (k : ℕ) :
+    FiniteDimensional ℝ (classSpan ((halfSpace e).indicator '' halfSpaceHarmonicSpace A e k)) ∧
+      Module.finrank ℝ (classSpan ((halfSpace e).indicator '' halfSpaceHarmonicSpace A e k)) =
+        Module.finrank ℝ (Submodule.span ℝ (harmonicPolys A k)) := by
+  have := finiteDimensional_harmonicPolySpace A k
+  let φ := (LinearEquiv.ofEq _ _ ((classSpan_halfSpaceHarmonicSpace_eq hd hΛ hA he k).trans
+    (classSpan_harmonicPolys_eq_map A e k))).trans
+    (Submodule.equivMapOfInjective _ (restrictMap_injective he) (harmonicPolySpace A k)).symm
+  exact ⟨LinearEquiv.finiteDimensional φ.symm, by rw [φ.finrank_eq, finrank_span_harmonicPolys_eq]⟩
+
+/-- The count of (3.150) for `Ā_k(H_e)`, for `A` positive definite (as `homogenizedMatrix P`,
+`posDef_homogenizedMatrix`): `C(d+k−1, k) + C(d+k−2, k−1)` for `k ⩾ 1`, and `1` for `k = 0`. -/
+theorem finrank_classSpan_halfSpaceHarmonicSpace_eq (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {A : Mat (n + 1)} (hA : HomogenizedMatrixBounds A Λ) (hApd : A.PosDef) {e : Vec (n + 1)}
+    (he : euclideanNorm e = 1) (k : ℕ) :
+    Module.finrank ℝ (classSpan ((halfSpace e).indicator '' halfSpaceHarmonicSpace A e k)) =
+      if k = 0 then 1 else (n + 1 + k - 1).choose k + (n + 1 + k - 2).choose (k - 1) := by
+  rw [(finrank_classSpan_halfSpaceHarmonicSpace hd hΛ hA he k).2]
+  exact finrank_span_harmonicPolys hApd (Nat.succ_pos n) k
 
 end HalfSpace338
 

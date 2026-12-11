@@ -6488,6 +6488,11 @@ side is $O(L^{-2})$.
   `mem_halfSpaceHarmonicSpace_of_mem_harmonicPolys` (`Ā_k ⊆ Ā_k(H_e)`, trace `q` itself).
   Filled gap (G10): `mvPolynomial_eq_zero_of_eqOn_open`, `mvPolynomial_eq_zero_of_ae_restrict`,
   `eq_zero_of_mem_harmonicPolys_of_ae_restrict` (a polynomial vanishing (a.e.) on a nonempty open set is `0`).
+  (3.143) modulo a.e. equality: `classSpan_halfSpaceHarmonicSpace_eq` (`classSpan (1_{H_e} '' Ā_k(H_e)) =
+  classSpan (1_{H_e} '' Ā_k)`). The `Ā` part of (3.150) (gaps G3, G10): `finrank_classSpan_halfSpaceHarmonicSpace`
+  (finite dimensional, `dim = finrank (span Ā_k)`: the restriction `Q ↦ [1_{H_e} Q]` is injective on polynomials)
+  and `finrank_classSpan_halfSpaceHarmonicSpace_eq` (for `A` positive definite: `C(d+k−1, k) + C(d+k−2, k−1)`,
+  `k ⩾ 1`; `1` for `k = 0`, via `finrank_span_harmonicPolys`).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
