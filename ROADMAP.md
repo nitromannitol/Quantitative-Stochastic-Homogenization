@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 172 of them are proved or defined and 46 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 168 of them are proved or defined and 50 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -24,7 +24,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 3 | Regularity on Large Scales | 23 | 17 | 3 |
 | 4 | Quantitative Description of First-Order Correctors | 25 | 21 | 3 |
 | 5 | Scaling Limits of First-Order Correctors | 19 | 18 | 1 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 12 | 1 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 8 | 5 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 7 | 3 |
 | 8 | Estimates for Parabolic Problems | 19 | 15 | 4 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 6 | 1 |
-| | **Total** | **226** | **172** | **46** |
+| | **Total** | **226** | **168** | **50** |
 
 ## Front matter
 
@@ -299,7 +299,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.11 | Quantitative two-scale expansion for the Dirichlet problem | proved (`theorem_6_11`, module `Ch06/Sec03/Theorem611Final.lean`; statement `theorem_6_11_statement` in `Ch06/Sec03/Statements.lean`, deterministic, with `X_{ε,p}` on `U` and the factor `1 + X_{ε,p}` (erratum); the book's proof: the boundary layer solution `v^ε` (`Ch06/Sec03/BoundaryLayerSolution.lean`), (6.52) (`estimate_6_52`, `Ch06/Sec03/Estimate652.lean`), (6.56) in the corrected form (`estimate_6_56`, `Ch06/Sec03/Estimate656.lean`) and the Poincaré inequality in `H¹₀(U)` (`Ch06/Sec03/Theorem611.lean`); the random form `theorem_6_11_random_statement` waits on the stochastic input of Section 6.3; see CORRESPONDENCE.md) |
+| Theorem 6.11 | Quantitative two-scale expansion for the Dirichlet problem | in progress (deterministic part proved: `theorem_6_11`; the random form is not proved; `theorem_6_11`, module `Ch06/Sec03/Theorem611Final.lean`; statement `theorem_6_11_statement` in `Ch06/Sec03/Statements.lean`, deterministic, with `X_{ε,p}` on `U` and the factor `1 + X_{ε,p}` (erratum); the book's proof: the boundary layer solution `v^ε` (`Ch06/Sec03/BoundaryLayerSolution.lean`), (6.52) (`estimate_6_52`, `Ch06/Sec03/Estimate652.lean`), (6.56) in the corrected form (`estimate_6_56`, `Ch06/Sec03/Estimate656.lean`) and the Poincaré inequality in `H¹₀(U)` (`Ch06/Sec03/Theorem611.lean`); the random form `theorem_6_11_random_statement` waits on the stochastic input of Section 6.3; see CORRESPONDENCE.md) |
 | Lemma 6.13 |  | proved (`lemma_6_13`, module `Ch06/Sec03/Lemma613Final.lean`, from `lemma_6_13_of_lemma_6_14` in `Ch06/Sec03/Lemma613.lean` and Lemma 6.14; statement `lemma_6_13_statement` in `Ch06/Sec03/Statements.lean`, deterministic, `Z_ε` the explicit function `boundaryLayerZ` of the correctors; random form `lemma_6_13_random_statement`; for radii above `1` the bound on the layer is the bound on `ℝ^d`; see CORRESPONDENCE.md) |
 | Lemma 6.14 |  | proved (`lemma_6_14`, module `Ch06/Sec03/Lemma614.lean`; statement `lemma_6_14_statement` in `Ch06/Sec03/Statements.lean`; the book's route, with the gap of Step 1 filled: the level sets near `∂U` are Lipschitz graphs with the chart constants of `U`, the coarea step as an inequality proved chart by chart, and the case of Proposition B.15 below; see CORRESPONDENCE.md) |
 | Theorem 6.15 | Quantitative two-scale expansion for the Neumann problem | proved (`theorem_6_15`, module `Ch06/Sec03/Theorem615.lean`; statement `theorem_6_15_statement` in `Ch06/Sec03/Statements.lean`, deterministic, weak form; the route of the plan (the print has no proof, Exercise 6.16): the skew flux field (`Ch06/Sec03/SkewFluxRepresentation.lean`), the energy step (`Ch06/Sec03/Theorem615Energy.lean`), the bound of `F^ε` in `L²(U)` (`Ch06/Sec03/FluxBoundOn.lean`) and the layer bound of the cut-off skew flux (`Ch06/Sec03/Theorem615Layer.lean`); the random form `theorem_6_15_random_statement` waits on the stochastic input of Section 6.3; see CORRESPONDENCE.md) |
@@ -308,9 +308,9 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 6.17 | Optimal L² homogenization error estimate | proved (`theorem_6_17`, module `Ch06/Sec04/DualRegularityConvex.lean`; statement `theorem_6_17_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains (`IsConvexOrC11Domain`), with the explicit random variable `optimalErrorX`; from `theorem_6_17_of_dual_regularity_convexOrC11` (module `Ch06/Sec04/Theorem617.lean`) and the regularity (6.78) of the dual problem on bounded convex or `C^{1,1}` domains, `dual_regularity_convexOrC11` (from Propositions B.18 and B.14, `proposition_B_18_matrix`, `proposition_B_14_H2`); the `C^{1,1}` case alone is `theorem_6_17_c11`, module `Ch06/Sec04/DualRegularityC11.lean`; the random form `theorem_6_17_random_statement` is not proved; see CORRESPONDENCE.md) |
-| Proposition 6.18 | Dirichlet boundary layer estimate | proved (`proposition_6_18`, module `Ch06/Sec04/Proposition618.lean`; statement `proposition_6_18_statement` in `Ch06/Sec04/Statements.lean`, deterministic, with the explicit random variable `dirichletLayerY` and the corrected power `R(ε)^{-(α∧1/2)}` of its Step 4; the book's route (Theorem 6.11, Lemma 6.14, (6.33), (6.34)); random form `proposition_6_18_random_statement`, which waits on the stochastic input of Section 6.4, with the rate `|log ε|^{(1-α)/2}` for `d = 2`, `α ≤ 1/2`, where the printed `O_s(C)` stays open; see CORRESPONDENCE.md) |
-| Proposition 6.19 | Estimates for v^ε | proved (`proposition_6_19`, module `Ch06/Sec04/DualRegularityConvex.lean`; statement `proposition_6_19_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains, with the explicit random variable `boundaryLayerSolutionX` and the dual problem at `α₁ = 3/4`, `p₁ = 8d/(4d-1)`; from `proposition_6_19_of_dual_regularity_convexOrC11` (module `Ch06/Sec04/Proposition619.lean`) and `dual_regularity_convexOrC11`; the `C^{1,1}` case alone is `proposition_6_19_c11`, module `Ch06/Sec04/DualRegularityC11.lean`; the random form `proposition_6_19_random_statement` is not proved; see CORRESPONDENCE.md) |
+| Theorem 6.17 | Optimal L² homogenization error estimate | in progress (deterministic part proved: `theorem_6_17`, module `Ch06/Sec04/DualRegularityConvex.lean`, on bounded convex or `C^{1,1}` domains; the random form `theorem_6_17_random_statement` is not proved; statement `theorem_6_17_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains (`IsConvexOrC11Domain`), with the explicit random variable `optimalErrorX`; from `theorem_6_17_of_dual_regularity_convexOrC11` (module `Ch06/Sec04/Theorem617.lean`) and the regularity (6.78) of the dual problem on bounded convex or `C^{1,1}` domains, `dual_regularity_convexOrC11` (from Propositions B.18 and B.14, `proposition_B_18_matrix`, `proposition_B_14_H2`); the `C^{1,1}` case alone is `theorem_6_17_c11`, module `Ch06/Sec04/DualRegularityC11.lean`; see CORRESPONDENCE.md) |
+| Proposition 6.18 | Dirichlet boundary layer estimate | in progress (deterministic part proved: `proposition_6_18`; the random form is not proved; `proposition_6_18`, module `Ch06/Sec04/Proposition618.lean`; statement `proposition_6_18_statement` in `Ch06/Sec04/Statements.lean`, deterministic, with the explicit random variable `dirichletLayerY` and the corrected power `R(ε)^{-(α∧1/2)}` of its Step 4; the book's route (Theorem 6.11, Lemma 6.14, (6.33), (6.34)); random form `proposition_6_18_random_statement`, which waits on the stochastic input of Section 6.4, with the rate `|log ε|^{(1-α)/2}` for `d = 2`, `α ≤ 1/2`, where the printed `O_s(C)` stays open; see CORRESPONDENCE.md) |
+| Proposition 6.19 | Estimates for v^ε | in progress (deterministic part proved: `proposition_6_19`, module `Ch06/Sec04/DualRegularityConvex.lean`, on bounded convex or `C^{1,1}` domains; the random form `proposition_6_19_random_statement` is not proved; statement `proposition_6_19_statement`, module `Ch06/Sec04/Statements.lean`, deterministic, for bounded convex or `C^{1,1}` domains, with the explicit random variable `boundaryLayerSolutionX` and the dual problem at `α₁ = 3/4`, `p₁ = 8d/(4d-1)`; from `proposition_6_19_of_dual_regularity_convexOrC11` (module `Ch06/Sec04/Proposition619.lean`) and `dual_regularity_convexOrC11`; the `C^{1,1}` case alone is `proposition_6_19_c11`, module `Ch06/Sec04/DualRegularityC11.lean`; see CORRESPONDENCE.md) |
 
 ## Chapter 7: Calderón–Zygmund Gradient L^p Estimates
 
