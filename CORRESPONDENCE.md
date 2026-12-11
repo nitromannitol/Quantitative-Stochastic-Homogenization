@@ -6315,7 +6315,8 @@ side is $O(L^{-2})$.
 ## Section 3.5: Lemma 3.35, Lemma 3.37 and Theorem 3.38 (`Ch03/Sec05/Theorem338Statements.lean`)
 
 - Status: statements approved (lc-coord2 2026-12-11, statement batch qa-358; checks lc-chk MATCH, lc-chk2
-  `drafts/coord-check-qa-358.md`), proofs not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
+  `drafts/coord-check-qa-358.md`); Lemma 3.35 proved (`lemma_3_35`, `lemma335Statement_holds`,
+  `Ch03/Sec05/Lemma335.lean`), the other proofs not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
   `halfSpaceHarmonicSpace` and `halfSpaceGrowthSpace` are `Ā_k(H_e)` and `A_k(H_e)` (AKM 7819, 7918-7922; the
   first display's `u ∈ A(ℝ^d)` read as `Ā(H_e)`, reading D1). `Lemma335Statement` (3.144), `Lemma337Statement`
   (3.145)-(3.146), with `γ ∈ (0, 1]` and `g` of class `C^k` quantified, `Theorem338Statement` (3.147)-(3.150) in the
@@ -6366,6 +6367,19 @@ side is $O(L^{-2})$.
   (`setIntegral_eval_mul_testOp`, from `integral_halfSpace_div`), the weak equation tested with
   `Φ_ι ∈ H¹₀(E_r)` (`setIntegral_mul_testOp_eq_zero`), and the invertible Gram matrix of the monomials
   against `θ(|z|²)` (`gramMatrix_isUnit`, `sum_abs_le_gramConst_mul`).
+- **Step 35.6: Lemma 3.30 and the Taylor polynomial of `v_r`** (`Ch03/Sec05/Lemma335Interior.lean`, plan row H4,
+  gap G5), filled gap (AKM 7872-7876, "by Lemma 3.30"): `exists_halfBallTaylorPoly`, Lemma 3.30 for every order
+  `m ⩽ k + 1` (the representatives agree on `E_r`, being continuous and a.e. equal), `‖D^m v‖ ⩽ d^m |D^m v|_F`
+  (`norm_le_card_pow_mul_frob`) and `exists_boundaryTaylorPoly` on `E_{r/2}`: `P ∈ Ā_k`, `sup_{B_r} |P| ⩽ C‖v_r‖`,
+  `‖v_r − P‖_{L̲²(E_s)} ⩽ C(s/r)^{k+1}‖v_r‖_{L̲²(E_r)}` for `s ⩽ r/2`.
+- **Assembly of Lemma 3.35** (`Ch03/Sec05/Lemma335Pieces.lean`, `Ch03/Sec05/Lemma335.lean`, plan row H4):
+  `exists_chartTrace` (the trace of `T_k g` on `∂H_e`), `scalarRms_halfBall_dir_le`
+  (`‖f‖_{L̲²(E_s)} ⩽ (r/s)^{d/2}‖f‖_{L̲²(E_r)}`, AKM 7874-7876), `vanishesOnFrontierWithin_replacement` (filled gap,
+  AKM 7860-7866: `v_r = (v_r − (u − q) + Ext) + (u − g) + (R − R ∘ π_e) + (T − q)` vanishes on `B_r ∩ ∂H_e`);
+  `exists_replacement` (Steps 35.1-35.5 with the ROUTE DEVIATION of erratum E-3.35-q: `q` is kept and bounded by
+  `traceBound`; DEVIATIONS rows), `lemma335_real` (the triangle inequality of AKM 7874-7876 with `p = q + P`, for
+  `s ⩽ r/2` by the Taylor remainder and for `s > r/2` by `sup_{B_r}|P|`), `lemma_3_35` (the case
+  `[∇^k g]_{C^{0,γ}} = ∞` is trivial) and `lemma335Statement_holds`.
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
