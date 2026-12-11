@@ -83,40 +83,11 @@ def GreenDerivMeasurable (DxP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ �
 
 /-! ## Euclidean facts -/
 
-theorem euclideanSq_nonneg' (v : Vec d) : 0 ≤ euclideanSq v := by
-  unfold euclideanSq dot
-  exact Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
-
 theorem euclideanSq_eq_sq (v : Vec d) : euclideanSq v = euclideanNorm v ^ 2 :=
-  (Real.sq_sqrt (euclideanSq_nonneg' v)).symm
-
-theorem euclideanNorm_nonneg' (v : Vec d) : 0 ≤ euclideanNorm v := Real.sqrt_nonneg _
+  (Real.sq_sqrt (euclideanSq_nonneg v)).symm
 
 theorem euclideanNorm_zero' : euclideanNorm (0 : Vec d) = 0 := by
   simp [euclideanNorm, euclideanSq, dot]
-
-theorem euclideanNorm_add_le' (u v : Vec d) :
-    euclideanNorm (u + v) ≤ euclideanNorm u + euclideanNorm v := by
-  have hu := euclideanSq_nonneg' u
-  have he : euclideanSq (u + v) = euclideanSq u + 2 * dot u v + euclideanSq v := by
-    simp only [euclideanSq, dot, Pi.add_apply]
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  have hcs : dot u v ^ 2 ≤ euclideanSq u * euclideanSq v := by
-    have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ u v
-    simpa only [euclideanSq, dot, sq] using h
-  have hd : dot u v ≤ euclideanNorm u * euclideanNorm v :=
-    calc dot u v ≤ |dot u v| := le_abs_self _
-      _ = Real.sqrt (dot u v ^ 2) := (Real.sqrt_sq_eq_abs _).symm
-      _ ≤ Real.sqrt (euclideanSq u * euclideanSq v) := Real.sqrt_le_sqrt hcs
-      _ = euclideanNorm u * euclideanNorm v := Real.sqrt_mul hu _
-  have hsq : euclideanSq (u + v) ≤ (euclideanNorm u + euclideanNorm v) ^ 2 := by
-    rw [he, add_sq, ← euclideanSq_eq_sq, ← euclideanSq_eq_sq]
-    linarith
-  calc euclideanNorm (u + v) = Real.sqrt (euclideanSq (u + v)) := rfl
-    _ ≤ Real.sqrt ((euclideanNorm u + euclideanNorm v) ^ 2) := Real.sqrt_le_sqrt hsq
-    _ = euclideanNorm u + euclideanNorm v :=
-        Real.sqrt_sq (add_nonneg (euclideanNorm_nonneg' u) (euclideanNorm_nonneg' v))
 
 theorem coord_abs_le (v : Vec d) (i : Fin d) : |v i| ≤ euclideanNorm v := by
   rw [euclideanNorm, ← Real.sqrt_sq_eq_abs]
@@ -216,8 +187,8 @@ theorem green_factor_le {α β ε t τ : ℝ} {x y c y' : Vec d} (hα : 0 ≤ α
   have hA : euclideanNorm (x - y) ≤
       euclideanNorm (c - y') + (Real.sqrt d + 2) * Real.sqrt t := by
     have e : (x - c) + ((c - y') + (y' - y)) = x - y := by abel
-    have h1 := euclideanNorm_add_le' (x - c) ((c - y') + (y' - y))
-    have h2 := euclideanNorm_add_le' (c - y') (y' - y)
+    have h1 := euclideanNorm_add_le (x - c) ((c - y') + (y' - y))
+    have h2 := euclideanNorm_add_le (c - y') (y' - y)
     rw [e] at h1
     linarith
   have hg := gauss_shift hα hε hαβ ht hτ0 hτ2.le (euclideanNorm_nonneg' _) hA
@@ -453,19 +424,11 @@ theorem volume_ball_ne_top' (x : Vec d) {r : ℝ} (hr : 0 < r) : volume (ball x 
   rw [volume_ball_eq x hr]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top volume_unitBall.2.ne
 
-theorem volume_ball_ne_zero' (x : Vec d) {r : ℝ} (hr : 0 < r) : volume (ball x r) ≠ 0 := by
-  rw [volume_ball_eq x hr]
-  exact mul_ne_zero (ENNReal.ofReal_pos.2 (pow_pos hr d)).ne' volume_unitBall.1.ne'
-
 theorem volume_ball_mono' (x c : Vec d) {ρ r : ℝ} (hρ : 0 < ρ) (h : ρ ≤ r) :
     volume (ball c ρ) ≤ volume (ball x r) := by
   rw [volume_ball_eq c hρ, volume_ball_eq x (hρ.trans_le h)]
   exact mul_le_mul_of_nonneg_right
     (ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ hρ.le h d)) zero_le
-
-theorem isOpen_ball' (x : Vec d) (r : ℝ) : IsOpen (ball x r) :=
-  isOpen_lt (continuous_euclideanNorm_rand.comp (continuous_id.sub continuous_const))
-    continuous_const
 
 /-- The number `(16(d+1))^d` of balls of the cover. -/
 def coverCount (d : ℕ) : ℝ := ((16 * (d + 1)) ^ d : ℕ)
@@ -664,7 +627,7 @@ theorem fiber_bound {Λ ε C₂ t r' : ℝ} {a : CoefficientField d Λ} {X : Vec
   have hF : ∀ y', ENNReal.ofReal (matFrobeniusNorm (DDP t x' y') ^ 2) =
       ∑ i, ENNReal.ofReal (euclideanSq (fun j => DDP t x' y' i j)) := by
     intro y'
-    rw [frob_sq, ENNReal.ofReal_sum_of_nonneg fun i _ => euclideanSq_nonneg' _]
+    rw [frob_sq, ENNReal.ofReal_sum_of_nonneg fun i _ => euclideanSq_nonneg _]
   have hS : ∀ q : Vec d × ℝ, ENNReal.ofReal (euclideanSq (DxP q.2 x' q.1)) =
       ∑ i, ENNReal.ofReal (DxP q.2 x' q.1 i ^ 2) := by
     intro q
@@ -725,7 +688,7 @@ theorem mixed_bound {Λ α β ε C C₁ C₂ : ℝ} {a : CoefficientField d Λ} 
   have hr0 : 0 < r := by linarith [hX1 x]
   have hr'0 : 0 < r' := by linarith [hX1 y]
   have hQ : MeasurableSet (sliceCylinder y t ε) :=
-    (isOpen_ball' y _).measurableSet.prod measurableSet_Ioo
+    (isOpen_ball y _).measurableSet.prod measurableSet_Ioo
   obtain ⟨Bnd, hBnd⟩ : ∃ B : ℝ, B = max C C₁ * greenShift d β ε *
       t ^ (-(d : ℝ) / 2 - 1 / 2) * Real.exp (-(α * euclideanSq (x - y)) / (4 * t)) := ⟨_, rfl⟩
   have hFrm : Measurable fun q : Vec d × Vec d => matFrobeniusNorm (DDP t q.1 q.2) := by
