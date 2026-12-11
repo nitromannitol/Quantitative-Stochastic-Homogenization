@@ -3,6 +3,8 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma918Bridges
 import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianTestExtension
 import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectedAffine
 import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricPolynomialWeak
+import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationData
+import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianTestPairing
 import EllipticRegularity.Parabolic.Energy.Slab
 
 /-!
@@ -109,6 +111,138 @@ theorem ae_integral_flux_greenGradY_eq_zero {Λ : ℝ} {a : CoefficientField d �
     (by simp only [hg0]; simp [dot])
     (fun k => by simpa using hF' k)
   simpa [hg0, dot] using h
+
+/-! ## The flux `a∇K̄` -/
+
+section TerminalFlux
+
+variable (Dφ : Fin d → Vec d → Vec d)
+
+theorem sum_smul_unitVector_919 (v : Vec d) : ∑ i, v i • unitVector i = v := by
+  funext j
+  simp [unitVector, Finset.sum_apply, Pi.single_apply]
+
+/-- **`∇K̄ = ∑_k ∂_{x_k}Q(T, x, y)(e_k + ∇φ_{e_k})`**: the gradient of the two-scale function of the
+coefficients of `K̄` (`terminalExpansion`). -/
+theorem terminalGrad_eq (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (φ : Fin d → Vec d → ℝ)
+    (T : ℝ) (x y : Vec d) (t' : ℝ) (z : Vec d) :
+    twoScaleClassGrad (fun _ => terminalCoeffA A G φ T x y)
+        (fun k _ => terminalCoeffB A G T x y k) φ Dφ t' z =
+      ∑ k, terminalCoeffB A G T x y k x • (unitVector k + Dφ k z) := by
+  have hA : gradient (terminalCoeffA A G φ T x y) z =
+      gradient (fun x' => firstMomentHeatKernel A G T x' y) x := by
+    exact gradient_affine (firstMomentHeatKernel A G T x y -
+      ∑ k, correctorHeatAverage (φ k) T y * terminalCoeffB A G T x y k x) _ x z
+  have hB : ∀ k, gradient (terminalCoeffB A G T x y k) z = 0 := fun k => by
+    have e : terminalCoeffB A G T x y k = fun _ => terminalCoeffB A G T x y k x := rfl
+    funext i
+    rw [e]
+    simp [gradient, coordinateDerivative]
+  simp only [twoScaleClassGrad, hA, hB, smul_zero, zero_add, smul_add, Finset.sum_add_distrib]
+  congr 1
+  conv_lhs => rw [← sum_smul_unitVector_919
+    (gradient (fun x' => firstMomentHeatKernel A G T x' y) x)]
+  rfl
+
+/-- **`∇ · a∇K̄ = 0`**, AKM.txt 23717 ("by the equation for the first-order correctors"): the
+flux `a(∑_k b_k(e_k + ∇φ_{e_k}))` is weakly divergence-free when each `a(e_k + ∇φ_{e_k})` is. -/
+theorem hasWeakDivergence_terminalFlux {Λ : ℝ} (a : CoefficientField d Λ) (b : Fin d → ℝ)
+    (hharm : ∀ k, HasWeakDivergence univ (fun z => (a z).mulVec (unitVector k + Dφ k z))
+      (fun _ => 0)) :
+    HasWeakDivergence univ (fun z => (a z).mulVec (∑ k, b k • (unitVector k + Dφ k z)))
+      (fun _ => 0) := by
+  have h := hasWeakDivergence_finset_sum Finset.univ
+    (F := fun k z => b k • (a z).mulVec (unitVector k + Dφ k z))
+    (fun k _ => by simpa using hasWeakDivergence_const_smul (hharm k) (b k))
+  convert h using 1
+  funext z
+  rw [Matrix.mulVec_sum]
+  simp only [Matrix.mulVec_smul]
+
+/-- The flux `a∇K̄` is in `L²_loc` when the gradients of the potentials are. -/
+theorem memLp_terminalFlux {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) (b : Fin d → ℝ)
+    (hDφ : ∀ k, ∀ R : ℝ, 0 < R → MemLp (Dφ k) 2 (volume.restrict (ball 0 R)))
+    (R : ℝ) (hR : 0 < R) (i : Fin d) :
+    MemLp (fun z => (a z).mulVec (∑ k, b k • (unitVector k + Dφ k z)) i) 2
+      (volume.restrict (ball 0 R)) := by
+  have hfin : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) R)) :=
+    isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 R)
+  refine memLp_coefficient_mulVec (g := fun z => ∑ k, b k • (unitVector k + Dφ k z)) hΛ a
+    (measurableSet_ball _ _) (fun j => ?_) i
+  have hc : ∀ k, MemLp (fun z => Dφ k z j) 2 (volume.restrict (ball (0 : Vec d) R)) := fun k =>
+    MemLp.of_le (hDφ k R hR)
+      ((continuous_apply j).comp_aestronglyMeasurable (hDφ k R hR).aestronglyMeasurable)
+      (Eventually.of_forall fun z => norm_le_pi_norm (Dφ k z) j)
+  have h2 : ∀ k, MemLp (fun z => b k * (unitVector k j + Dφ k z j)) 2
+      (volume.restrict (ball (0 : Vec d) R)) := fun k => by
+    have h1 : MemLp (fun z => unitVector k j + Dφ k z j) 2
+        (volume.restrict (ball (0 : Vec d) R)) := (memLp_const (unitVector k j)).add (hc k)
+    exact h1.const_mul (b k)
+  have h3 := memLp_finsetSum (μ := volume.restrict (ball (0 : Vec d) R)) (p := 2)
+    Finset.univ fun k _ => h2 k
+  refine h3.ae_eq (Eventually.of_forall fun z => ?_)
+  simp only [Finset.sum_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+
+/-- **`P(r, x, ·) a∇K̄` is integrable** when `P(r, x, ·)` has a Gaussian bound and the gradients
+of the potentials are integrable against Gaussians (`HeatCalculusData.integrable_grad`). -/
+theorem integrable_green_mul_terminalFlux {Λ : ℝ} (a : CoefficientField d Λ) (b : Fin d → ℝ)
+    {f : Fin d → Vec d → ℝ} (hH : ∀ k, HeatCalculusData (f k) (Dφ k)) (x : Vec d)
+    {u : Vec d → ℝ} (hu : Continuous u) {K s : ℝ} (hs : 0 < s)
+    (hb : ∀ z, |u z| ≤ K * euclideanHeatKernel s (x - z)) (i : Fin d) :
+    Integrable fun z => u z * (a z).mulVec (∑ k, b k • (unitVector k + Dφ k z)) i := by
+  set Φ : Vec d → ℝ := fun z => euclideanHeatKernel s (x - z) with hΦ
+  have hΦ0 : ∀ z, 0 ≤ Φ z := fun z => by
+    simp only [hΦ, euclideanHeatKernel]
+    exact mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.exp_pos _).le
+  have hΦi : Integrable Φ := integrable_euclideanHeatKernel_sub hs x
+  have hgi : ∀ k l, Integrable fun z => Φ z * |Dφ k z l| := fun k l =>
+    (hH k).integrable_grad s hs x l
+  set H : Vec d → ℝ := fun z => |K| * (Λ * ∑ l, ∑ k, |b k| * (Φ z + Φ z * |Dφ k z l|)) with hH'
+  have hHi : Integrable H :=
+    ((integrable_finsetSum _ fun l _ => integrable_finsetSum _ fun k _ =>
+      (hΦi.add (hgi k l)).const_mul |b k|).const_mul Λ).const_mul |K|
+  have hmeasD : ∀ k l, AEStronglyMeasurable (fun z => Dφ k z l) volume := fun k l =>
+    (locallyIntegrableOn_univ.1 ((hH k).weak_gradient l).2.1).aestronglyMeasurable
+  have hmeasA : ∀ i' l, AEStronglyMeasurable (fun z => a z i' l) volume := fun i' l =>
+    (a.locally_integrable i' l).aestronglyMeasurable
+  have hmeas : AEStronglyMeasurable
+      (fun z => u z * (a z).mulVec (∑ k, b k • (unitVector k + Dφ k z)) i) volume := by
+    have e : (fun z => u z * (a z).mulVec (∑ k, b k • (unitVector k + Dφ k z)) i) =
+        fun z => u z * ∑ l, a z i l * ∑ k, b k * ((unitVector k : Vec d) l + Dφ k z l) := by
+      funext z
+      simp [Matrix.mulVec, dotProduct, Finset.sum_apply, mul_add]
+    rw [e]
+    refine hu.aestronglyMeasurable.mul (Finset.aestronglyMeasurable_fun_sum _ fun l _ =>
+      (hmeasA i l).mul (Finset.aestronglyMeasurable_fun_sum _ fun k _ =>
+        aestronglyMeasurable_const.mul (aestronglyMeasurable_const.add (hmeasD k l))))
+  have hΛ0 : 0 ≤ Λ := (abs_nonneg _).trans (abs_coefficient_entry_le a 0 i i)
+  refine hHi.mono' hmeas (Eventually.of_forall fun z => ?_)
+  rw [Real.norm_eq_abs, abs_mul]
+  have hq : |(a z).mulVec (∑ k, b k • (unitVector k + Dφ k z)) i| ≤
+      Λ * ∑ l, ∑ k, |b k| * (1 + |Dφ k z l|) := by
+    have e : (a z).mulVec (∑ k, b k • (unitVector k + Dφ k z)) i =
+        ∑ l, a z i l * ∑ k, b k * ((unitVector k : Vec d) l + Dφ k z l) := by
+      simp [Matrix.mulVec, dotProduct, Finset.sum_apply, mul_add]
+    rw [e, Finset.mul_sum]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun l _ => ?_)
+    rw [abs_mul]
+    refine mul_le_mul (abs_coefficient_entry_le a z i l) ?_ (abs_nonneg _) hΛ0
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+    rw [abs_mul]
+    refine mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans ?_) (abs_nonneg _)
+    have : |(unitVector k : Vec d) l| ≤ 1 := by
+      simp only [unitVector, Pi.single_apply]
+      split_ifs <;> simp
+    linarith
+  have hu' : |u z| ≤ |K| * Φ z := (hb z).trans (mul_le_mul_of_nonneg_right (le_abs_self K) (hΦ0 z))
+  calc |u z| * |(a z).mulVec (∑ k, b k • (unitVector k + Dφ k z)) i|
+      ≤ (|K| * Φ z) * (Λ * ∑ l, ∑ k, |b k| * (1 + |Dφ k z l|)) :=
+        mul_le_mul hu' hq (abs_nonneg _) (mul_nonneg (abs_nonneg _) (hΦ0 z))
+    _ = H z := by
+        simp only [hH', Finset.mul_sum]
+        exact Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun k _ => by ring
+
+end TerminalFlux
 
 end Lemma919
 
