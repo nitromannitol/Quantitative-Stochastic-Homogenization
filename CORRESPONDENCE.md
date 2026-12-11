@@ -1713,7 +1713,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
-## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`)
+## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`,
+`Ch04/Sec06/Remark428Rough.lean`)
 
 - **Remark 4.28 (in progress).** Team C's statement `remark_4_28_statement` (erratum E-4.28-f, ruling b23b-u);
   proof by team A, plan qa-368. Done so far: `Ch04/Sec06/Remark428Kernel.lean`, the deterministic side of the
@@ -1729,6 +1730,17 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   integrability of `|g| (Φ(2t₂) ∗ |∂_jφ|)` and `|∂_jg| (Φ(2t₂) ∗ |∂_jφ|)`. Filled gap (E-4.28-f): the print takes
   the identity for granted; proof by `∂_tΦ = ΔΦ`, one weak integration by parts of `φ` against `∂_jΦ(t, z − ·)`,
   one of `g` against `Φ(t, · − y)`, and Fubini in `(y, t)`, `(z, y)`, `(z, t)`. `f` does not enter this module.
+  Also `Ch04/Sec06/Remark428Rough.lean` (card D, `d = 2`), the filled gap (E-4.28-f, lc-chk2 aside) of the small
+  times `t < 1` (the printed bound uses (4.2) at scale `√t`, valid only for `√t ⩾ 1`, AKM 12118-12130, 8250): for
+  every `t ∈ (0, 1]`, `∫ |g (φ_e − Φ(t) ∗ φ_e)| ≤ Z ≤ O_s(K c (‖f‖_{L¹} + ‖∇f‖_{L¹} + 9))` almost surely
+  (`Remark428.exists_osBound_rough`; at `t = 1` this bounds `I₀ = ∫ g(φ − φ ∗ Φ(1))`), by Hölder on unit balls, the
+  average over the centres, Lemma A.4 in the centre `w` on the measurable majorant
+  `θ(w)(∫ Φ(2, y − w)|∇φ_e|²)^{1/2}`, (4.4) at radius `√2` (`Remark428.exists_osBound_sqrt_gaussEnergy`; `∇φ_e = 0`
+  at `Λ = 1`) and the unit-ball Sobolev sum. Within the fill, the Gaussian Poincaré inequality is taken at time `2`
+  with Jensen and a kernel bound, which gives `∫_{B₁(w)} (u − Φ(t) ∗ u)² ≤ C ∫ Φ(2, y − w)|∇u|²` for all
+  `t ∈ (0, 1]` at once, so (4.133) does not enter; the same majorant gives the limit `t → 0`
+  (`Remark428.tendsto_lintegral_mul_sub_heatSmooth`). Still to do: the a.e. measurability, the first conjunct
+  and the assembly.
 
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
