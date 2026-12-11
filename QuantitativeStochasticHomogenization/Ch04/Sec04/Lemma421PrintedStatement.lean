@@ -1,3 +1,4 @@
+import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestRandomFamily
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedAssembly
 import QuantitativeStochasticHomogenization.Ch04.Sec04.PilotLocalization
 import QuantitativeStochasticHomogenization.Ch05.Sec04CentralLimitTheoremForJ1
