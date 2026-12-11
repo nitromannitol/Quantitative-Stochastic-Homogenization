@@ -1,4 +1,5 @@
-import QuantitativeStochasticHomogenization.Ch06.Sec04.DualRegularityC11
+import QuantitativeStochasticHomogenization.Ch06.Sec04.Theorem617
+import QuantitativeStochasticHomogenization.AppB.FractionalEmbedding
 import QuantitativeStochasticHomogenization.AppB.KadlecApproximation
 import QuantitativeStochasticHomogenization.AppB.PropositionB18ConvexMatrix
 import QuantitativeStochasticHomogenization.AppB.PropositionB14Convex
@@ -15,8 +16,8 @@ Theorem 6.17 on bounded convex or `C^{1,1}` domains.
   (`kadlecInequality_of_isSmoothConvexDomain`).
 * `dualRegularity_convexOrC11` and `dual_regularity_convexOrC11`: on a bounded convex or `C^{1,1}`
   domain `U` (`d ≥ 2`) there is `C₀` with `DualRegularity U Λ C₀`
-  (`dual_regularity_convexOrC11_statement`). The proof is the one of the book (AKM, (6.76)-(6.78))
-  and the one of `dualRegularity_c11`, with the full statements: for a solution `ψ ∈ H¹₀(U)` of
+  (`dual_regularity_convexOrC11_statement`). The proof is the one of the book (AKM, (6.76)-(6.78)):
+  for a solution `ψ ∈ H¹₀(U)` of
   `-∇·(A∇ψ) = h`, Proposition B.18 (matrix form, `proposition_B_18_matrix`) gives
   `‖ψ‖_{H²(U)} ≤ C ‖h‖_{L²(U)}` (6.77); Proposition B.14 (`H²` case, `proposition_B_14_H2`) gives
   an extension `Ψ = Ext ψ ∈ H²(ℝ^d)` vanishing outside a ball `B_R` with
@@ -49,7 +50,7 @@ variable {d : ℕ}
 
 /-- The seminorm `sobolevSeminorm` at `α = 3/4` is the fractional seminorm, and does not depend on
 the second argument. -/
-private theorem sobolevSeminorm_threeQuarters_congr_convex (p : ℝ≥0∞) (U : Set (Vec d))
+private theorem sobolevSeminorm_threeQuarters_congr (p : ℝ≥0∞) (U : Set (Vec d))
     (g : Vec d → ℝ) (Dg Dg' : Vec d → Vec d) :
     sobolevSeminorm (3 / 4) p U g Dg = sobolevSeminorm (3 / 4) p U g Dg' := by
   have h0 : (3 / 4 : ℝ) ≠ 0 := by norm_num
@@ -57,7 +58,7 @@ private theorem sobolevSeminorm_threeQuarters_congr_convex (p : ℝ≥0∞) (U :
   simp [sobolevSeminorm, h0, h1]
 
 /-- The two `W^{1,2}` norms of `Ψ` and of the `∂_k Ψ` together are at most twice the `H²` norm. -/
-private theorem add_add_le_two_mul_convex (a S T : ℝ≥0∞) : a + S + (S + T) ≤ 2 * (a + S + T) := by
+private theorem add_add_le_two_mul (a S T : ℝ≥0∞) : a + S + (S + T) ≤ 2 * (a + S + T) := by
   calc a + S + (S + T) ≤ (a + S + T) + (a + S + T) :=
         add_le_add le_self_add (by rw [add_assoc]; exact le_add_self)
     _ = 2 * (a + S + T) := (two_mul _).symm
@@ -66,8 +67,8 @@ private theorem add_add_le_two_mul_convex (a S T : ℝ≥0∞) : a + S + (S + T)
 (6.76)-(6.78)): for `d ≥ 2`, a bounded convex or `C^{1,1}` domain `U` and `Λ`, there is `C₀` with
 `DualRegularity U Λ C₀`. By Proposition B.18 (matrix form, `proposition_B_18_matrix`) for `ψ`,
 Proposition B.14 (`H²`, `proposition_B_14_H2`) for its extension `Ψ = Ext ψ`, and the fractional
-embedding `H¹ ⊆ W^{3/4, p₁}` for `Ψ` and each `∂_k Ψ`, which vanish outside a ball; the proof of
-`dualRegularity_c11` with the statements on convex or `C^{1,1}` domains. -/
+embedding `H¹ ⊆ W^{3/4, p₁}` for `Ψ` and each `∂_k Ψ`, which vanish outside a ball. Its `C^{1,1}`
+case is `dualRegularity_c11`. -/
 theorem dualRegularity_convexOrC11 (hd : 2 ≤ d) (Λ : ℝ) {U : Set (Vec d)}
     (hUb : Bornology.IsBounded U) (hU : IsConvexOrC11Domain U) :
     ∃ C₀ : ℝ, DualRegularity U Λ C₀ := by
@@ -85,14 +86,14 @@ theorem dualRegularity_convexOrC11 (hd : 2 ≤ d) (Λ : ℝ) {U : Set (Vec d)}
         ENNReal.ofReal CE * w1pNorm Set.univ 2 (fun x => DΨ x k) (D2Ψ k) := fun k => by
     have := hE (fun x => DΨ x k) (D2Ψ k) (hΨ2.2 k) fun x hx => by
       simp only [(hzero x hx).2.1, Pi.zero_apply]
-    rwa [sobolevSeminorm_threeQuarters_congr_convex _ _ _ (D2Ψ k) (fun _ => 0)] at this
+    rwa [sobolevSeminorm_threeQuarters_congr _ _ _ (D2Ψ k) (fun _ => 0)] at this
   -- the two `W^{1,2}` norms against the `H²` norm
   have hsum : w1pNorm Set.univ 2 (Ext ψ) DΨ +
       ∑ k : Fin d, w1pNorm Set.univ 2 (fun x => DΨ x k) (D2Ψ k) ≤
         2 * w2pNorm Set.univ 2 (Ext ψ) DΨ D2Ψ := by
     unfold w1pNorm w2pNorm
     rw [Finset.sum_add_distrib]
-    exact add_add_le_two_mul_convex _ _ _
+    exact add_add_le_two_mul _ _ _
   have hbound : sobolevOnePlusNorm (3 / 4) (dualProblemExponent d) (Ext ψ) DΨ (fun _ _ => 0) ≤
       ENNReal.ofReal (2 * CE * C14 * C18) * eLpNorm h 2 (volume.restrict U) := by
     unfold sobolevOnePlusNorm
