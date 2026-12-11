@@ -1783,7 +1783,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   tests taken pointwise. Proof: `T` is bounded by finitely many seminorms `sup |D^i f|`, extends by Hahn–Banach from
   the range of `f ↦ (D^i f)_i` to a finite product of Banach spaces, and the derivatives of the pointwise integral
   are the integrals of the derivatives (`iteratedFDeriv_integral_eq`). With it, D.1 covers compactly supported
-  distributions (the case of Proposition 5.21, `G₄`); the application to `G₄` is not yet written (qa-275f2-form).
+  distributions (the case of Proposition 5.21, `G₄`); the application to `G₄` is written in
+  `Ch05/Sec02/Proposition521HeatDuality.lean` (`exists_abs_map_cutoffTest_le_heatTimeIntegral`, qa-275f2-form).
 - **Proposition D.5** (`propositionD5_fractional_of_lifting`) is proved for `α = m + β`, `m ∈ ℕ`,
   `β ∈ (0, 1)`, `k ∈ ℕ ∩ (α, ∞)` and `q ∈ (1, ∞)`, for `u ∈ W^{m,q}(ℝ^d)` with its weak derivatives
   (`IsSobolevFamilyLp`) and the norm (B.3) (`fractionalSobolevFamilyNorm`), under the hypothesis
@@ -3913,7 +3914,7 @@ side is $O(L^{-2})$.
   lc-coord 04:55Z).
 - Filled gap: the majorant `X` on the closed Euclidean ball `B̄₈ ⊇ supp χ₄` ("by Proposition 5.14") is a hypothesis of the
   lemma (`|W(f)| ≤ X‖f‖_{W^{α,1}}` for tests supported in `B̄₈`); its passage from the unit-ball majorant of Exercise 5.20 is
-  not done here. The constant depends on `d`, `α` and `ā`; uniformity in `ā` (E-5.21-U, Step 5): done, by comparison, in
+  in `Ch05/Sec02/Proposition521Majorant.lean` (`exists_vecWhiteNoise_closedBall_eight_majorant`). The constant depends on `d`, `α` and `ā`; uniformity in `ā` (E-5.21-U, Step 5): done, by comparison, in
   `Ch05/Sec02/Proposition521.lean` (`IsGradientGFFLaw.exists_majorant`, `smoothUnitBallGradientGFFMajorant`).
 - Deterministic pieces: `exists_fractionalSeminorm_le_of_lipschitz`, `exists_smoothSobolevOneNorm_le` (the `W^{α,1}` norm by
   the `C^{⌊α⌋+1}` norm on a fixed ball), `exists_abs_heatKernelDeriv_le`, `exists_abs_foldr_cutoffHeat_sub_le` (the `C^N`
@@ -3958,7 +3959,8 @@ side is $O(L^{-2})$.
 - Proposition 5.21 Step 3, the first display after the Green bounds (AKM 13476-13480): `annulusGradientField`
   (`∇_{2r} − ∇_r = W((χ_{2r} − χ_r) P_ā ·)`), `exists_abs_annulusGradientField_le` (with (5.55):
   `|W((χ_{2r} − χ_r) P_ā G)| ≤ C Y ‖G‖₁` for `G` supported in `B̄₂`) and `exists_abs_annulusGradientField_cutoffHeat_le_mesh`
-  (the value at `x` by the maximum over the mesh `t r^{−d/2} ℤ^d` (ruling R3 item 4) plus `C Y r^{−d/2}`), with the
+  (the value at `x` by the maximum over the mesh `t r^{−d/2} ℤ^d` plus `C Y r^{−d/2}`; Filled gap (ruling R3 item 4):
+  the printed mesh `tℤ^d` of (5.57) is refined to `t r^{−d/2} ℤ^d`), with the
   printed `L¹` increment `‖χ[Φ(t, · − y) − Φ(t, · − x)]‖₁ ≤ C t^{−1/2}|x − y|`
   (`exists_integral_euclideanNorm_cutoffHeatVecTest_sub_le`, from `‖∂ₖΦ(t)‖₁ = C t^{−1/2}` and the fundamental theorem
   of calculus on the segment, `exists_integral_abs_euclideanHeatKernel_sub_le`).
@@ -4024,7 +4026,8 @@ side is $O(L^{-2})$.
   the law of the sample is `IsGradientGFFLaw ā Q`: each `∇Ψ(f)` is centred Gaussian of variance `∫ P_ā f · Q P_ā f`; almost surely
   `∇Ψ(f) = lim_k W(T_k)`, `T_k = Σ_z τ_{p_z}(χ_{r_k} P_ā(ψ f(· + p_z)))`, and `T_k → P_ā f` in `L²` since `P_ā` commutes with
   translations, `isHelmholtzProjection_comp_add_right`, and `Σ_z ψ(· − p_z) = 1`); `IsGradientGFFLaw.ae_forall_eq_zero_of_div` ((5.45),
-  the `pot`, on one event).
+  the `pot`, on one event). Filled gap: the print argues (5.45) only for `∇Ψ_r`; for the limit field, `P_ā f = 0` gives
+  variance `0` for each divergence-free test, and a countable dense family of these tests gives one event.
 - Definition 5.8 for the limit field: `Ch05/Sec02/Proposition521GFF.lean`, `gffLimit F` (`W(F) = lim_n ∇Ψ(φ_n)`, `‖φ_n − F‖₂ ≤ 2^{-n}`,
   almost surely and in `L²(P)`, `IsGradientGFFLaw.tendsto_gffLimit`), `IsGradientGFFLaw.gffLimit_smul_add` (linear almost surely),
   `IsGradientGFFLaw.map_gffLimit` (centred Gaussian of variance `∫ P_ā F · Q P_ā F`), `IsGradientGFFLaw.gffLimit_ae_eq` (agrees with

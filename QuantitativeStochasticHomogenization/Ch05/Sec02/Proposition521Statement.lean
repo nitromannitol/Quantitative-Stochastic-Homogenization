@@ -8,9 +8,9 @@ import QuantitativeStochasticHomogenization.Ch05.Sec03HeuristicScalingLimit
 
 Armstrong–Kuusi–Mourrat, Section 5.2, Proposition 5.21 ((5.45)-(5.48)). The statement
 `WhiteNoise.SmoothUnitBallGradientGFFMajorant` is the one approved in Chapter 5 batch 3
-(drafts/ch5-521-535-statements.lean, review qa-105), copied verbatim, with the divergence of a smooth
-vector test (`testDivergence`). `VecNoiseSample`, `vecPairing` and `vecSmoothSobolevOneNorm` of the
-approved batch are those of `VectorWhiteNoiseMajorant` (same definitions).
+(drafts/ch5-521-535-statements.lean, review qa-105), copied verbatim, with the divergence of a
+smooth vector test (`testDivergence`). `VecNoiseSample`, `vecPairing` and `vecSmoothSobolevOneNorm`
+of the approved batch are those of `VectorWhiteNoiseMajorant` (same definitions).
 -/
 
 open MeasureTheory ProbabilityTheory Filter
@@ -66,7 +66,8 @@ def SmoothUnitBallGradientGFFMajorant : Prop :=
         (∃ W : Lp (EuclideanSpace ℝ (Fin d)) 2 (volume : Measure (Vec d)) →
             VecNoiseSample d × ℝ → ℝ,
           IsGradientGFF d P A Q W ∧
-          ∀ (f : Fin d → NoiseTest d) (F : Lp (EuclideanSpace ℝ (Fin d)) 2 (volume : Measure (Vec d))),
+          ∀ (f : Fin d → NoiseTest d)
+            (F : Lp (EuclideanSpace ℝ (Fin d)) 2 (volume : Measure (Vec d))),
             (∀ᵐ x ∂volume, ∀ i, (F x).ofLp i = f i x) →
             W F =ᵐ[P] fun w => vecPairing w.1 f) ∧
         (∀ᵐ w ∂P, ∀ f : Fin d → NoiseTest d, testDivergence f = 0 → vecPairing w.1 f = 0) ∧

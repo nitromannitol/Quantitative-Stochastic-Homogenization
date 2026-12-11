@@ -302,21 +302,23 @@ theorem gradient_constantCoefficientPotential_sub {F G : Vec d → Vec d}
   rw [fderiv_sub (hu.differentiable (by simp) x) (hv.differentiable (by simp) x)]
   rfl
 
-/-- **`P_ā f` for `f ∈ L²(ℝᵈ; ℝᵈ)`, and (5.47) on `L²`** ((5.9)-(5.11), recalled from (0.37);
-filled gap, see the module docstring): there is `G` with `IsHelmholtzProjection ā f G` and
-`∫ |G|² ≤ ∫ |f|²`. -/
-theorem exists_isHelmholtzProjection_of_memLp {f : Vec d → Vec d} (hf : MemLp f 2 volume) :
-    ∃ G : Vec d → Vec d, IsHelmholtzProjection a f G ∧
-      ∫ x, euclideanSq (G x) ≤ ∫ x, euclideanSq (f x) := by
-  -- the approximants `f_n ∈ C_c^∞`, `‖f − f_n‖₂ ≤ 2^{-n}`
-  have happrox : ∀ n : ℕ, ∃ φ : Vec d → Vec d, HasCompactSupport φ ∧ ContDiff ℝ (⊤ : ℕ∞) φ ∧
-      eLpNorm (f - φ) 2 volume ≤ ENNReal.ofReal ((1 / 2 : ℝ) ^ n) := fun n =>
-    hf.exist_eLpNorm_sub_le (by norm_num) (by norm_num) (by positivity)
-  choose φ hφc hφs hφf using happrox
+/-- **Existence on `L²`, part 1: the `L²` Cauchy limit `G`.** For `f_n ∈ C_c^∞` with
+`‖f − f_n‖₂ ≤ 2^{-n}`, the gradients `∇u_n = P_ā f_n` satisfy
+`∫ |∇u_n − ∇u_m|² ≤ 4d 4^{-N}` for `n, m ≥ N` (linearity and (5.47)), so they converge in `L²` to
+some `G`; and `f_n → f` in `L²`, componentwise. -/
+theorem exists_tendsto_gradient_potential_of_approx {f : Vec d → Vec d} (hf : MemLp f 2 volume)
+    {φ : ℕ → Vec d → Vec d}
+    (hφc : ∀ n, HasCompactSupport (φ n)) (hφs : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (φ n))
+    (hφf : ∀ n, eLpNorm (f - φ n) 2 volume ≤ ENNReal.ofReal ((1 / 2 : ℝ) ^ n)) :
+    (∀ N n m, N ≤ n → N ≤ m →
+      ∫ x, euclideanSq (gradient (constantCoefficientPotential a (φ n)) x -
+        gradient (constantCoefficientPotential a (φ m)) x) ≤ 4 * d * (1 / 4 : ℝ) ^ N) ∧
+    (∀ k, Tendsto (fun n => eLpNorm (fun x => φ n x k - f x k) 2 volume) atTop (𝓝 0)) ∧
+    ∃ G : Vec d → Vec d, MemLp G 2 volume ∧
+      ∀ k, Tendsto (fun n => eLpNorm (fun x =>
+          gradient (constantCoefficientPotential a (φ n)) x k - G x k) 2 volume) atTop (𝓝 0) := by
   set u : ℕ → Vec d → ℝ := fun n => constantCoefficientPotential a (φ n) with hudef
   set Gn : ℕ → Vec d → Vec d := fun n => gradient (u n) with hGndef
-  have hu : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (u n) := fun n =>
-    contDiff_constantCoefficientPotential hd hsym ha (hφs n) (hφc n)
   have hGL : ∀ n, MemLp (Gn n) 2 volume := fun n =>
     memLp_gradient_constantCoefficientPotential hd hsym ha (hφs n) (hφc n)
   have hGk : ∀ n k, MemLp (fun x => Gn n x k) 2 volume := fun n k => memLp_pi_iff.1 (hGL n) k
@@ -407,13 +409,32 @@ theorem exists_isHelmholtzProjection_of_memLp {f : Vec d → Vec d} (hf : MemLp 
       simpa using this
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0
       (fun _ => bot_le) (hφfk · k)
-  -- the potentials, normalized on `B_1`
+  exact ⟨hGtot, hft, G, hGL2, hGt⟩
+
+/-- **Existence on `L²`, part 2: the potential.** If the gradients `∇u_n = P_ā f_n` satisfy
+`∫ |∇u_n − ∇u_m|² ≤ 4d 4^{-N}` for `n, m ≥ N`, the potentials `v_n = u_n − (u_n)_{B_1}` are
+Cauchy in `L²(B_{R+1})` for every `R` (Poincaré on the ball, and the mean moved to `B_1`); they
+converge almost everywhere along the diagonal to some `U ∈ L²_loc`, and in `L²(B_{R+1})`. -/
+theorem exists_tendsto_potential_of_approx {φ : ℕ → Vec d → Vec d}
+    (hφc : ∀ n, HasCompactSupport (φ n)) (hφs : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (φ n))
+    (hGtot : ∀ N n m, N ≤ n → N ≤ m →
+      ∫ x, euclideanSq (gradient (constantCoefficientPotential a (φ n)) x -
+        gradient (constantCoefficientPotential a (φ m)) x) ≤ 4 * d * (1 / 4 : ℝ) ^ N) :
+    ∃ U : Vec d → ℝ, LocallyIntegrable U volume ∧
+      (∀ R : ℕ, MemLp U 2 (volume.restrict (ball (0 : Vec d) ((R : ℝ) + 1)))) ∧
+      ∀ R : ℕ, Tendsto (fun n => eLpNorm ((fun x => constantCoefficientPotential a (φ n) x -
+          ⨍ y in ball (0 : Vec d) 1, constantCoefficientPotential a (φ n) y) - U) 2
+        (volume.restrict (ball (0 : Vec d) ((R : ℝ) + 1)))) atTop (𝓝 0) := by
+  set u : ℕ → Vec d → ℝ := fun n => constantCoefficientPotential a (φ n) with hudef
+  set Gn : ℕ → Vec d → Vec d := fun n => gradient (u n) with hGndef
+  have hu : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (u n) := fun n =>
+    contDiff_constantCoefficientPotential hd hsym ha (hφs n) (hφc n)
+  have hGL : ∀ n, MemLp (Gn n) 2 volume := fun n =>
+    memLp_gradient_constantCoefficientPotential hd hsym ha (hφs n) (hφc n)
+  have hGk : ∀ n k, MemLp (fun x => Gn n x k) 2 volume := fun n k => memLp_pi_iff.1 (hGL n) k
   set c : ℕ → ℝ := fun n => ⨍ x in ball (0 : Vec d) 1, u n x with hcdef
   set v : ℕ → Vec d → ℝ := fun n x => u n x - c n with hvdef
   have hv : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (v n) := fun n => (hu n).sub contDiff_const
-  have hvgrad : ∀ n i x, coordinateDerivative i (v n) x = Gn n x i := fun n i x => by
-    simp only [coordinateDerivative, hvdef, Gn, gradient]
-    rw [fderiv_sub_const]
   set ρ : ℕ → ℝ := fun R => (R : ℝ) + 1 with hρdef
   have hρ : ∀ R, 0 < ρ R := fun R => by positivity
   have hρ1 : ∀ R, 1 ≤ ρ R := fun R => by simp [hρdef]
@@ -538,6 +559,47 @@ theorem exists_isHelmholtzProjection_of_memLp {f : Vec d → Vec d} (hf : MemLp 
   have hUloc : LocallyIntegrable U volume := fun x => by
     obtain ⟨R, hR⟩ := hcover x
     exact ⟨ball 0 (ρ R), (isOpen_ball 0 (ρ R)).mem_nhds hR, (hUL R).integrable one_le_two⟩
+  exact ⟨U, hUloc, hUL, hUt⟩
+
+/-- **Existence on `L²`, part 3: the weak relation in the limit.** If `∇u_n = P_ā f_n → G` and
+`f_n → f` in `L²`, and the potentials `v_n = u_n − (u_n)_{B_1}` converge to `U` in
+`L²(B_{R+1})` for every `R`, then `∇U = G` weakly and `∇·(āG − f) = 0` weakly in `ℝᵈ`. -/
+theorem hasWeakGradient_and_divergence_of_approx {f : Vec d → Vec d} (hf : MemLp f 2 volume)
+    {φ : ℕ → Vec d → Vec d}
+    (hφc : ∀ n, HasCompactSupport (φ n)) (hφs : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (φ n))
+    {U : Vec d → ℝ} {G : Vec d → Vec d} (hUloc : LocallyIntegrable U volume)
+    (hUL : ∀ R : ℕ, MemLp U 2 (volume.restrict (ball (0 : Vec d) ((R : ℝ) + 1))))
+    (hUt : ∀ R : ℕ, Tendsto (fun n => eLpNorm ((fun x => constantCoefficientPotential a (φ n) x -
+          ⨍ y in ball (0 : Vec d) 1, constantCoefficientPotential a (φ n) y) - U) 2
+        (volume.restrict (ball (0 : Vec d) ((R : ℝ) + 1)))) atTop (𝓝 0))
+    (hGL2 : MemLp G 2 volume)
+    (hGt : ∀ k, Tendsto (fun n => eLpNorm (fun x =>
+        gradient (constantCoefficientPotential a (φ n)) x k - G x k) 2 volume) atTop (𝓝 0))
+    (hft : ∀ k, Tendsto (fun n => eLpNorm (fun x => φ n x k - f x k) 2 volume) atTop (𝓝 0)) :
+    HasWeakGradient Set.univ U G ∧
+      HasWeakDivergence Set.univ (fun x => a.mulVec (G x) - f x) (fun _ => 0) := by
+  set u : ℕ → Vec d → ℝ := fun n => constantCoefficientPotential a (φ n) with hudef
+  set Gn : ℕ → Vec d → Vec d := fun n => gradient (u n) with hGndef
+  have hu : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (u n) := fun n =>
+    contDiff_constantCoefficientPotential hd hsym ha (hφs n) (hφc n)
+  have hGL : ∀ n, MemLp (Gn n) 2 volume := fun n =>
+    memLp_gradient_constantCoefficientPotential hd hsym ha (hφs n) (hφc n)
+  have hGk : ∀ n k, MemLp (fun x => Gn n x k) 2 volume := fun n k => memLp_pi_iff.1 (hGL n) k
+  have hφL : ∀ n, MemLp (φ n) 2 volume := fun n =>
+    (hφs n).continuous.memLp_of_hasCompactSupport (hφc n)
+  have hφk : ∀ n k, MemLp (fun x => φ n x k) 2 volume := fun n k => memLp_pi_iff.1 (hφL n) k
+  have hfk : ∀ k, MemLp (fun x => f x k) 2 volume := fun k => memLp_pi_iff.1 hf k
+  have hgL : ∀ k, MemLp (fun x => G x k) 2 volume := memLp_pi_iff.1 hGL2
+  set c : ℕ → ℝ := fun n => ⨍ x in ball (0 : Vec d) 1, u n x with hcdef
+  set v : ℕ → Vec d → ℝ := fun n x => u n x - c n with hvdef
+  have hv : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (v n) := fun n => (hu n).sub contDiff_const
+  have hvgrad : ∀ n i x, coordinateDerivative i (v n) x = Gn n x i := fun n i x => by
+    simp only [coordinateDerivative, hvdef, Gn, gradient]
+    rw [fderiv_sub_const]
+  set ρ : ℕ → ℝ := fun R => (R : ℝ) + 1 with hρdef
+  have hρ : ∀ R, 0 < ρ R := fun R => by positivity
+  have hvL : ∀ R n, MemLp (v n) 2 (volume.restrict (ball (0 : Vec d) (ρ R))) := fun R n =>
+    memLp_restrict_ball_of_continuous (hv n).continuous (hρ R)
   -- the tests are supported in some `B_{ρ R}`
   have htest : ∀ ψ : Vec d → ℝ, IsSpatialTest Set.univ ψ → ∃ R : ℕ,
       IsSpatialTest (ball (0 : Vec d) (ρ R)) ψ := by
@@ -645,6 +707,28 @@ theorem exists_isHelmholtzProjection_of_memLp {f : Vec d → Vec d} (hf : MemLp 
       · exact tendsto_integral_mul_of_eLpNorm_sub (hgψ k) (hfk k) (fun n => hφk n k) (hft k)
     rw [hAeq G f hgL hfk]
     exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr fun n => (hn n).symm)
+  exact ⟨hwg, hdiv⟩
+
+/-- **Existence on `L²`, part 4: (5.47) on `L²`.** If `∇u_n = P_ā f_n → G` and `f_n → f` in
+`L²`, then `∫ |G|² ≤ ∫ |f|²`, the limit of (5.47) for the `f_n`. -/
+theorem integral_euclideanSq_le_of_approx {f : Vec d → Vec d} (hf : MemLp f 2 volume)
+    {φ : ℕ → Vec d → Vec d}
+    (hφc : ∀ n, HasCompactSupport (φ n)) (hφs : ∀ n, ContDiff ℝ (⊤ : ℕ∞) (φ n))
+    {G : Vec d → Vec d} (hGL2 : MemLp G 2 volume)
+    (hGt : ∀ k, Tendsto (fun n => eLpNorm (fun x =>
+        gradient (constantCoefficientPotential a (φ n)) x k - G x k) 2 volume) atTop (𝓝 0))
+    (hft : ∀ k, Tendsto (fun n => eLpNorm (fun x => φ n x k - f x k) 2 volume) atTop (𝓝 0)) :
+    ∫ x, euclideanSq (G x) ≤ ∫ x, euclideanSq (f x) := by
+  set u : ℕ → Vec d → ℝ := fun n => constantCoefficientPotential a (φ n) with hudef
+  set Gn : ℕ → Vec d → Vec d := fun n => gradient (u n) with hGndef
+  have hGL : ∀ n, MemLp (Gn n) 2 volume := fun n =>
+    memLp_gradient_constantCoefficientPotential hd hsym ha (hφs n) (hφc n)
+  have hGk : ∀ n k, MemLp (fun x => Gn n x k) 2 volume := fun n k => memLp_pi_iff.1 (hGL n) k
+  have hφL : ∀ n, MemLp (φ n) 2 volume := fun n =>
+    (hφs n).continuous.memLp_of_hasCompactSupport (hφc n)
+  have hφk : ∀ n k, MemLp (fun x => φ n x k) 2 volume := fun n k => memLp_pi_iff.1 (hφL n) k
+  have hfk : ∀ k, MemLp (fun x => f x k) 2 volume := fun k => memLp_pi_iff.1 hf k
+  have hgL : ∀ k, MemLp (fun x => G x k) 2 volume := memLp_pi_iff.1 hGL2
   -- (5.47) on `L²`
   have hnorm : ∫ x, euclideanSq (G x) ≤ ∫ x, euclideanSq (f x) := by
     have h1 : Tendsto (fun n => ∫ x, euclideanSq (Gn n x)) atTop (𝓝 (∫ x, euclideanSq (G x))) := by
@@ -661,7 +745,26 @@ theorem exists_isHelmholtzProjection_of_memLp {f : Vec d → Vec d} (hf : MemLp 
         tendsto_integral_sq_of_eLpNorm_sub (fun n => hφk n k) (hfk k) (hft k)
     exact le_of_tendsto_of_tendsto' h1 h2 fun n =>
       integral_euclideanSq_gradient_constantCoefficientPotential_le hd hsym ha (hφs n) (hφc n)
-  exact ⟨G, ⟨U, hwg, hGL2, hdiv⟩, hnorm⟩
+  exact hnorm
+
+/-- **`P_ā f` for `f ∈ L²(ℝᵈ; ℝᵈ)`, and (5.47) on `L²`** ((5.9)-(5.11), recalled from (0.37);
+filled gap, see the module docstring): there is `G` with `IsHelmholtzProjection ā f G` and
+`∫ |G|² ≤ ∫ |f|²`. -/
+theorem exists_isHelmholtzProjection_of_memLp {f : Vec d → Vec d} (hf : MemLp f 2 volume) :
+    ∃ G : Vec d → Vec d, IsHelmholtzProjection a f G ∧
+      ∫ x, euclideanSq (G x) ≤ ∫ x, euclideanSq (f x) := by
+  -- the approximants `f_n ∈ C_c^∞`, `‖f − f_n‖₂ ≤ 2^{-n}`
+  have happrox : ∀ n : ℕ, ∃ φ : Vec d → Vec d, HasCompactSupport φ ∧ ContDiff ℝ (⊤ : ℕ∞) φ ∧
+      eLpNorm (f - φ) 2 volume ≤ ENNReal.ofReal ((1 / 2 : ℝ) ^ n) := fun n =>
+    hf.exist_eLpNorm_sub_le (by norm_num) (by norm_num) (by positivity)
+  choose φ hφc hφs hφf using happrox
+  obtain ⟨hGtot, hft, G, hGL2, hGt⟩ :=
+    exists_tendsto_gradient_potential_of_approx hd hsym ha hf hφc hφs hφf
+  obtain ⟨U, hUloc, hUL, hUt⟩ := exists_tendsto_potential_of_approx hd hsym ha hφc hφs hGtot
+  obtain ⟨hwg, hdiv⟩ :=
+    hasWeakGradient_and_divergence_of_approx hd hsym ha hf hφc hφs hUloc hUL hUt hGL2 hGt hft
+  exact ⟨G, ⟨U, hwg, hGL2, hdiv⟩,
+    integral_euclideanSq_le_of_approx hd hsym ha hf hφc hφs hGL2 hGt hft⟩
 
 end Existence
 

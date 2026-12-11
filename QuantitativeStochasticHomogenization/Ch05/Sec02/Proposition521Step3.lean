@@ -557,7 +557,10 @@ theorem exists_abs_annulusGradientField_le :
 /-- **The first display of AKM 13476-13480 ((5.57) with the mesh)**: with the mesh `δ ℤ^d`,
 `δ = t r^{−d/2}` (ruling R3 item 4), for `W`, `Y` as in (5.55), every
 `t ∈ (0, 1]` and direction `j`, if the values on the mesh are bounded, then
-`|W((χ_{2r} − χ_r) P_ā(χ Φ(t, · − x) e_j))| ≤ sup_{mesh} |…| + C Y r^{−d/2}` for every `x`. -/
+`|W((χ_{2r} − χ_r) P_ā(χ Φ(t, · − x) e_j))| ≤ sup_{mesh} |…| + C Y r^{−d/2}` for every `x`.
+
+Filled gap (ruling R3 item 4): the print replaces `sup_x` by the supremum over the mesh `tℤ^d`;
+the mesh `t r^{−d/2} ℤ^d` makes the error `O₂(C r^{−d/2} log^{1/2} r)` of (5.57). -/
 theorem exists_abs_annulusGradientField_cutoffHeat_le_mesh :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : VecNoiseSample d) (Y r : ℝ) (hr : 4 ≤ r),
       (∀ f : Fin d → NoiseTest d, (∀ i, tsupport (f i : Vec d → ℝ) ⊆ Metric.closedBall 0 (4 * r)) →

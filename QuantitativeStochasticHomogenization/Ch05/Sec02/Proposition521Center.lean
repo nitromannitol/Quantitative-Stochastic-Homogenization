@@ -15,6 +15,10 @@ hypothesis of Step 1 with `X(α, c)` and the cell hypotheses of Step 2 with `X(d
 (`shiftSample_step_majorants`); it is again a white noise of covariance `Q`, so the dyadic series
 majorant of (5.50) and (5.51) exists at every center, with one constant
 (`exists_osBound_dyadicSeries_center`).
+
+The unit cells of Step 2 are `Metric.ball (intVec z) 1`, which on `Vec d` (sup norm) is the open
+cube `z + (−1, 1)^d`, the support of the book's `θ(· − z)` and the hypothesis of `annulus_majorant`;
+this is intended: Euclidean unit balls centred on `ℤ^d` do not cover `ℝ^d` for `d ≥ 4`.
 -/
 
 open MeasureTheory Filter Set

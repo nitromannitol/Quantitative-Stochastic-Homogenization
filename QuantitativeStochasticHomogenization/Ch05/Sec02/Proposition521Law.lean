@@ -613,7 +613,11 @@ theorem IsGradientGFFLaw.ae_eq_zero_of_div {Q : Mat d} {μ : Measure (VecNoiseSa
 
 include hd hsym ha in
 /-- **(5.45), the `pot` of `W^{-α,∞}_{pot,loc}`, on one event**: `∇Ψ(f) = 0` for every smooth `f`
-with `∇·f = 0` (countable dense families of the divergence-free tests in each `𝓓_{B̄_n}`). -/
+with `∇·f = 0` (countable dense families of the divergence-free tests in each `𝓓_{B̄_n}`).
+
+Filled gap: the print argues (5.45) only for `∇Ψ_r` ("clear from the definition of `P_ā`"); for
+the limit field, `P_ā f = 0` gives variance `0` for each divergence-free test, and a countable dense
+family of these tests gives one event. -/
 theorem IsGradientGFFLaw.ae_forall_eq_zero_of_div {Q : Mat d} {μ : Measure (VecNoiseSample d)}
     (hμ : IsGradientGFFLaw a Q μ) :
     ∀ᵐ s ∂μ, ∀ f : Fin d → NoiseTest d, testDivergence f = 0 → vecPairing s f = 0 := by

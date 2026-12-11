@@ -23,6 +23,10 @@ as in Exercise 5.20. The cell `z` is bounded by the shifted cell majorants
 * `exists_vecWhiteNoise_step_majorants`: the form used in the proof, with `R = 8`: the majorant
   `X(0)` on `B̄₈` at the exponent `α` of (5.54) and the cell majorants `X(z)` at the exponent `d`
   of (5.55) on `z + (−1, 1)^d`, the hypotheses of `annulus_majorant`.
+
+The unit cells of Step 2 are `Metric.ball (intVec z) 1`, which on `Vec d` (sup norm) is the open
+cube `z + (−1, 1)^d`, the support of the book's `θ(· − z)` and the hypothesis of `annulus_majorant`;
+this is intended: Euclidean unit balls centred on `ℤ^d` do not cover `ℝ^d` for `d ≥ 4`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Set

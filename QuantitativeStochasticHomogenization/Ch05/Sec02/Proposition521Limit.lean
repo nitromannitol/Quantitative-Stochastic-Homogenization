@@ -16,6 +16,10 @@ limit bounded by `M ‖f‖_{W^{α,1}}`.
 * `exists_osBound_dyadicSeries`: the majorant `M` (from (5.50), (5.51) and `annulus_majorant`);
 * `cutoffGradientField_dyadicRadius_eq`: the telescoping identity;
 * `exists_tendsto_cutoffGradientField_dyadicRadius`: the limit and its bound.
+
+The unit cells of Step 2 are `Metric.ball (intVec z) 1`, which on `Vec d` (sup norm) is the open
+cube `z + (−1, 1)^d`, the support of the book's `θ(· − z)` and the hypothesis of `annulus_majorant`;
+this is intended: Euclidean unit balls centred on `ℤ^d` do not cover `ℝ^d` for `d ≥ 4`.
 -/
 
 open MeasureTheory Filter Set Topology
