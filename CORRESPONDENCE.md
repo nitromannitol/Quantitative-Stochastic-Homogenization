@@ -1713,7 +1713,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
-## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`)
+## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`, `Ch04/Sec06/Remark428Pieces.lean`)
 
 - **Remark 4.28 (in progress).** Team C's statement `remark_4_28_statement` (erratum E-4.28-f, ruling b23b-u);
   proof by team A, plan qa-368. Done so far: `Ch04/Sec06/Remark428Kernel.lean`, the deterministic side of the
@@ -1729,6 +1729,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   integrability of `|g| (Φ(2t₂) ∗ |∂_jφ|)` and `|∂_jg| (Φ(2t₂) ∗ |∂_jφ|)`. Filled gap (E-4.28-f): the print takes
   the identity for granted; proof by `∂_tΦ = ΔΦ`, one weak integration by parts of `φ` against `∂_jΦ(t, z − ·)`,
   one of `g` against `Φ(t, · − y)`, and Fubini in `(y, t)`, `(z, y)`, `(z, t)`. `f` does not enter this module.
+  Also `Ch04/Sec06/Remark428Pieces.lean` (card C): the piece `t ∈ (1, T)` as printed (AKM 12118-12138,
+  `Remark428.aeOsBound_pieceOne`): `|∫ u (φ ∗ Φ(1) − φ ∗ Φ(T))| ≤ O_s(2C₀√T(∑ⱼ‖∂ⱼu‖_{L¹} + ρ))` from the identity,
+  (4.2) at the scale `√t` (`theorem_4_1_gradient`) and Lemma A.4 in `(t, y)`; the a.s. integrabilities of the
+  identity by Lemma A.4 in `y` with the Gaussian averages of `|∇φ|` in `O_σ` (`Remark428.exists_absGradBound`,
+  from (3.87) on unit balls).
 
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
