@@ -4710,7 +4710,7 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   `theorem_8_20_statement`, `Theorem820ScaleInputs` and these two inputs, without `Corollary821GradientInputsTwo`.
 - Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; for `d = 2` also from
   Proposition E.1 (`d = 2`) and `NashHolderOscillationPar` (`corollary821GradientInputsTwo_of_holder`; route audit
-  pending). Route audit ra207: PASS.
+  ra219: PASS). Route audit ra207: PASS.
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
