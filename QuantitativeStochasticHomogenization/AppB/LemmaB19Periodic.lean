@@ -29,7 +29,7 @@ open scoped ENNReal ComplexConjugate
 
 noncomputable section
 
-namespace QSH
+namespace QSH.LemmaB19
 
 variable {d : ℕ}
 
@@ -259,4 +259,4 @@ theorem periodicSolution_exists {f : Vec d → ℝ} (hf : MemLp f 2 (volume.rest
       Finset.sum_nonneg fun j _ => sq_nonneg _)
     (Filter.Eventually.of_forall unitCube_subset_reflCell)
 
-end QSH
+end QSH.LemmaB19

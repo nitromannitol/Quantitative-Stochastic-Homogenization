@@ -19,7 +19,7 @@ open scoped ComplexConjugate
 
 noncomputable section
 
-namespace QSH
+namespace QSH.LemmaB19
 
 variable {d : ℕ}
 
@@ -181,4 +181,4 @@ theorem cellCoeff_const_mul (c : ℂ) (g : Vec d → ℂ) (k : Fin d → ℤ) :
   congr 1
   exact integral_congr_ae (Filter.Eventually.of_forall fun x => by ring)
 
-end QSH
+end QSH.LemmaB19

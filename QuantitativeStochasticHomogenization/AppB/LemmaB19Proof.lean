@@ -29,6 +29,8 @@ namespace QSH
 
 variable {d : ℕ}
 
+namespace LemmaB19
+
 /-- **Lemma B.19 on `□ = (0, 1)^d`** with the constant `2^d` in the squared form. -/
 theorem neumann_H2_unitCube {f w : Vec d → ℝ} {Dw : Vec d → Vec d}
     (hf : MemLp f 2 (volume.restrict (unitCube d))) (h0 : ∫ y in unitCube d, f y = 0)
@@ -60,6 +62,9 @@ theorem memLp_sqrt_sum_sq {U : Set (Vec d)} {G : Fin d → Vec d → Vec d}
   exact integrable_finsetSum _ fun k _ => integrable_finsetSum _ fun j _ =>
     (hm k j).integrable_sq
 
+end LemmaB19
+
+open LemmaB19 in
 /-- **Lemma B.19** (AKM 28591-28646), with `C(d) = 2^{d/2}`. -/
 theorem lemma_B_19 (d : ℕ) : LemmaB19Statement d := by
   refine ⟨Real.sqrt (2 ^ d), Real.sqrt_nonneg _, ?_⟩

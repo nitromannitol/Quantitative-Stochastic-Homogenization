@@ -6617,6 +6617,9 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   (`AppB/LemmaB19Periodic.lean`: `periodicSolution_exists`); P5 the restriction of w̃ solves (B.15)
   (`AppB/LemmaB19Neumann.lean`: `neumann_weak_form_unitCube`); P6 the given w has the gradient of w̃ on □
   (`neumann_H2_unitCube`).
+  Names: the step helpers of P2-P6 and of the marks below, with `halfVec` and the cube maps of P1, are in the
+  namespace `QSH.LemmaB19` (e.g. `QSH.LemmaB19.periodicSolution_exists`); `lemma_B_19`, `LemmaB19Statement`,
+  the P1 transport lemmas, `neumann_grad_ae_eq` and `IsW2p.of_grad_ae_eq` are `QSH.` names (qa-363c).
   Marks:
   - Filled gap (AKM 28620-28630, the printed testing of −Δ∂_j w̃ = ∂_j f̃ presupposes ∂_j w̃ ∈ H¹): the H² bound
     is the testing identity in Fourier coefficients, Σ_k |ξ_k|⁴|ŵ(k)|² = Σ_k |f̂̃(k)|², which also gives the

@@ -31,7 +31,7 @@ open scoped ComplexConjugate
 
 noncomputable section
 
-namespace QSH
+namespace QSH.LemmaB19
 
 variable {d : ℕ}
 
@@ -310,4 +310,4 @@ theorem neumann_weak_form_unitCube {f : Vec d → ℝ} (hf : MemLp f 2 (volume.r
     fun l _ => (hvQ l).integrable_mul (hDφ l), ← hfφ, ← heq]
   exact Finset.sum_congr rfl fun l _ => (hvG l).symm
 
-end QSH
+end QSH.LemmaB19

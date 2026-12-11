@@ -21,7 +21,7 @@ open scoped Topology
 
 noncomputable section
 
-namespace QSH
+namespace QSH.LemmaB19
 
 variable {d : ℕ}
 
@@ -347,4 +347,4 @@ theorem integral_unitCube_mul_coordinateDerivative {φ : Vec d → ℝ} {Dφ : V
   rw [add_zero] at hlim
   exact hlim
 
-end QSH
+end QSH.LemmaB19

@@ -23,7 +23,7 @@ open scoped ENNReal
 
 noncomputable section
 
-namespace QSH
+namespace QSH.LemmaB19
 
 variable {d : ℕ}
 
@@ -252,4 +252,4 @@ theorem integral_cell_parityRefl_even {g : Vec d → ℝ}
   rw [h1, paritySign]
   simp
 
-end QSH
+end QSH.LemmaB19

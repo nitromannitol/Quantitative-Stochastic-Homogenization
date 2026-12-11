@@ -94,6 +94,8 @@ theorem IsW2p.comp_affine {s : ℝ} (hs : 0 < s) (b : Vec d) {U : Set (Vec d)} (
       (fun k y => s • s • D2u k (b + s • y)) :=
   ⟨hu.1.comp_affine hs b hU, fun k => ((hu.2 k).comp_affine hs b hU).const_mul s⟩
 
+namespace LemmaB19
+
 /-- The center `(1/2, …, 1/2)` of the unit cube `(0, 1)^d = cube (1/2, …, 1/2) 1`. -/
 def halfVec (d : ℕ) : Vec d := fun _ => 1 / 2
 
@@ -140,5 +142,7 @@ theorem affine_cube_cancel (z : Vec d) {R : ℝ} (hR : 0 < R) (x : Vec d) :
   simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   field_simp
   ring
+
+end LemmaB19
 
 end QSH
