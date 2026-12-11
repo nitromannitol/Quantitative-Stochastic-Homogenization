@@ -66,11 +66,7 @@ theorem frob_sub_le_of_iteratedHolderSeminorm {k : ℕ} {γ : ℝ} {S : Set (Vec
 
 theorem euclideanNorm_halfSpaceProj_le {e : Vec d} (he : euclideanNorm e = 1) (x : Vec d) :
     euclideanNorm (halfSpaceProj e x) ≤ euclideanNorm x := by
-  have hee : dot e e = 1 := by
-    have h := he
-    unfold euclideanNorm at h
-    rw [Real.sqrt_eq_one] at h
-    exact h
+  have hee : dot e e = 1 := dot_self_eq_one he
   have h0 := dot_halfSpaceProj he x
   have e1 : halfSpaceProj e x = (1 : ℝ) • x + (-dot x e) • e := by
     rw [halfSpaceProj_apply, one_smul, neg_smul, sub_eq_add_neg]

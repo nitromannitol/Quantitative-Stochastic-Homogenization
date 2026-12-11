@@ -294,6 +294,13 @@ theorem vanishesOnFrontierWithin_of_eq_zero_on_hyperplane (hd : 0 < d) {e : Vec 
 
 /-! ## The bridge `g ∘ π_e` (plan gap G2) -/
 
+/-- `e · e = 1` for a Euclidean unit vector. -/
+theorem HalfSpace335.dot_self_eq_one {e : Vec d} (he : euclideanNorm e = 1) : dot e e = 1 := by
+  have h := he
+  unfold euclideanNorm at h
+  rw [Real.sqrt_eq_one] at h
+  exact h
+
 /-- The orthogonal projection `π_e x = x - (x · e) e` onto `∂H_e`. -/
 def halfSpaceProj (e : Vec d) : Vec d →L[ℝ] Vec d :=
   ContinuousLinearMap.id ℝ (Vec d) -
@@ -305,11 +312,7 @@ theorem halfSpaceProj_apply (e x : Vec d) : halfSpaceProj e x = x - dot x e • 
 
 theorem dot_halfSpaceProj {e : Vec d} (he : euclideanNorm e = 1) (x : Vec d) :
     dot (halfSpaceProj e x) e = 0 := by
-  have hee : dot e e = 1 := by
-    have h := he
-    unfold euclideanNorm at h
-    rw [Real.sqrt_eq_one] at h
-    exact h
+  have hee : dot e e = 1 := dot_self_eq_one he
   rw [halfSpaceProj_apply]
   have e1 : x - dot x e • e = (1 : ℝ) • x + (-dot x e) • e := by
     rw [one_smul, neg_smul, sub_eq_add_neg]

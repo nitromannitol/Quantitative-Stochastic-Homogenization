@@ -20,22 +20,14 @@ namespace QSH
 
 open HalfSpace335
 
-theorem iteratedHolderSeminorm_mono {d k : ℕ} {γ : ℝ} {S' S : Set (Vec d)} (h : S' ⊆ S)
+private theorem iteratedHolderSeminorm_mono {d k : ℕ} {γ : ℝ} {S' S : Set (Vec d)} (h : S' ⊆ S)
     (g : Vec d → ℝ) : iteratedHolderSeminorm k γ S' g ≤ iteratedHolderSeminorm k γ S g := by
   unfold iteratedHolderSeminorm
   exact iSup₂_mono' fun x hx => ⟨x, h hx, iSup₂_mono' fun y hy => ⟨y, h hy, le_rfl⟩⟩
 
 variable {n : ℕ}
 
-private theorem gradient_sub_l337 {f g : Vec (n + 1) → ℝ} (hf : Differentiable ℝ f)
-    (hg : Differentiable ℝ g) (x : Vec (n + 1)) :
-    gradient (fun y => f y - g y) x = gradient f x - gradient g x := by
-  funext i
-  simp only [gradient, coordinateDerivative, Pi.sub_apply]
-  rw [fderiv_fun_sub (hf x) (hg x)]
-  rfl
-
-theorem bddBelow_scalarRms_harmonicPolys (A : Mat (n + 1)) (m : ℕ) (U : Set (Vec (n + 1)))
+private theorem bddBelow_scalarRms_harmonicPolys (A : Mat (n + 1)) (m : ℕ) (U : Set (Vec (n + 1)))
     (u : Vec (n + 1) → ℝ) :
     BddBelow (range fun p : harmonicPolys A m =>
       scalarRms volume U (fun x => u x - (p : Vec (n + 1) → ℝ) x)) :=
@@ -43,7 +35,8 @@ theorem bddBelow_scalarRms_harmonicPolys (A : Mat (n + 1)) (m : ℕ) (U : Set (V
 
 /-- **One step of Lemma 3.37 for `w_r − p`**: Lemma 3.35 at radius `ρ` applied to `w − P` with
 data `g − P`, `P ∈ Ā_m` (AKM 7906-7910). -/
-theorem halfBall_step_sub_poly (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ) (hk : 1 ≤ k) :
+private theorem halfBall_step_sub_poly (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ)
+    (hk : 1 ≤ k) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ A : Mat (n + 1), HomogenizedMatrixBounds A Λ →
       ∀ e : Vec (n + 1), euclideanNorm e = 1 → ∀ γ : ℝ, 0 < γ → ∀ ρ : ℝ, 0 < ρ →
       ∀ g : Vec (n + 1) → ℝ, ContDiff ℝ k g → (PDE.taylorPoly g k).totalDegree ≤ m →
@@ -88,7 +81,7 @@ theorem halfBall_step_sub_poly (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k
       funext fun x => by ring
     have e2 : (fun x => (W x - gradient (fun y => eval y P) x) -
         gradient (fun y => g y - eval y P) x) = fun x => W x - gradient g x :=
-      funext fun x => by rw [gradient_sub_l337 hgd hPd x]; abel
+      funext fun x => by rw [gradient_sub_of_differentiable hgd hPd x]; abel
     rw [e1, e2]; exact hvan
   obtain ⟨p, hp, hps⟩ := h35 A hA e he γ hγ ρ hρ g hg hTm _ ENNReal.toReal_nonneg
     (frob_sub_le_of_iteratedHolderSeminorm hfin) P hPdeg _ _ (hw.sub hP1) hdivP hvanP
@@ -453,7 +446,7 @@ private theorem lemma_3_37_mixed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (α 
 
 /-! ## `k = 0` with constant data (plan gap G8) -/
 
-theorem totalDegree_taylorPoly_const (c : ℝ) (k : ℕ) :
+private theorem totalDegree_taylorPoly_const (c : ℝ) (k : ℕ) :
     (PDE.taylorPoly (fun _ : Vec (n + 1) => c) k).totalDegree ≤ 0 := by
   have h : PDE.taylorPoly (fun _ : Vec (n + 1) => c) k = MvPolynomial.C c := by
     refine MvPolynomial.funext fun x => ?_
@@ -466,7 +459,7 @@ theorem totalDegree_taylorPoly_const (c : ℝ) (k : ℕ) :
       simp at h
   rw [h, totalDegree_C]
 
-theorem iteratedHolderSeminorm_const {k : ℕ} (hk : k ≠ 0) (γ : ℝ) (S : Set (Vec (n + 1)))
+private theorem iteratedHolderSeminorm_const {k : ℕ} (hk : k ≠ 0) (γ : ℝ) (S : Set (Vec (n + 1)))
     (c : ℝ) : iteratedHolderSeminorm k γ S (fun _ => c) = 0 := by
   simp [iteratedHolderSeminorm, iteratedFDeriv_const_of_ne hk]
 

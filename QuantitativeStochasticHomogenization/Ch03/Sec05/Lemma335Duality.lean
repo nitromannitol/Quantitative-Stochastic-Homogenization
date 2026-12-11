@@ -236,11 +236,7 @@ theorem convex_ball_halfSpace (r : ℝ) (e : Vec (n + 1)) :
 theorem smul_mem_ball_halfSpace {e : Vec (n + 1)} (he : euclideanNorm e = 1) {r : ℝ}
     (hr : 0 < r) :
     (r / 2) • e ∈ ball (0 : Vec (n + 1)) r ∩ halfSpace e := by
-  have hee : dot e e = 1 := by
-    have h := he
-    unfold euclideanNorm at h
-    rw [Real.sqrt_eq_one] at h
-    exact h
+  have hee : dot e e = 1 := dot_self_eq_one he
   refine ⟨?_, ?_⟩
   · show euclideanNorm ((r / 2) • e - 0) < r
     have h : euclideanSq ((r / 2) • e) = (r / 2) ^ 2 := by
