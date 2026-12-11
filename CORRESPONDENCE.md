@@ -1753,6 +1753,17 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   mean on `□₀` (the reading `E ⨍_{□₀} φ_e = 0` of (4.5), as ruled), and it is unique by ergodicity
   (`ae_eq_of_stationary_potential`).
 
+## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Heat.lean`)
+
+- **Remark 4.28 (in progress).** Plan qa-368 (cards A-E); statement: team C's frozen `remark_4_28_statement`
+  (erratum E-4.28-f, bounded-class constant b23b-u), not yet on this base. Module so far:
+  `Ch04/Sec06/Remark428Heat.lean` (card B, deterministic, every `d`): the heat-flow identity of AKM 12104-12116 on
+  a time window `[t₁, t₂]`, `∫ g (φ ∗ Φ(t₁) − φ ∗ Φ(t₂)) = ∫_{t₁}^{t₂} ∫ ∑_j ∂_jg (Φ(t) ∗ ∂_jφ) dt`
+  (`Remark428.integral_mul_heatSmooth_sub_eq`), for `φ` with `HeatCalculusData φ ∇φ` and `g, ∇g ∈ L¹`, under the
+  integrability of `|g| (Φ(2t₂) ∗ |∂_jφ|)` and `|∂_jg| (Φ(2t₂) ∗ |∂_jφ|)`. Filled gap (E-4.28-f): the print takes
+  the identity for granted; proof by `∂_tΦ = ΔΦ`, one weak integration by parts of `φ` against `∂_jΦ(t, z − ·)`,
+  one of `g` against `Φ(t, · − y)`, and Fubini in `(y, t)`, `(z, y)`, `(z, t)`. `f` does not enter this module.
+
 ## Section 4.4: Lemma 4.19 (`Ch04/Sec04/MultiscalePoincare*.lean`, `Ch04/Sec04/Lemma419.lean`)
 
 - **What is stated.** (4.72) for the heat extension `w(t) = Φ(t) ∗ f` (`heatSmooth`) of every measurable `f` with
