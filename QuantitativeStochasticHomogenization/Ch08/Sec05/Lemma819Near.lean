@@ -177,11 +177,13 @@ Filled gap: the print bounds a gradient in the time slice `t` by the space-time 
 slice needs Lemma 8.2 (`lemma_8_2_at`, slice gradient on `B_{√t/8}(w)` by the cylinder gradient on
 `Q_{√t/4}`; its proof is the print's "Caccioppoli estimate (Lemma E.4) after integration in time")
 and the exact time step (erratum 8.5-c (i), `green_slice_le_of_ae`). -/
-theorem green_slice_dy_sqrt {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α) (hαα : α < α₁)
+theorem green_slice_dy_sqrt_of_grad {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α) (hαα : α < α₁)
     (hK : 0 < K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
-      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d),
-      IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d),
+      IsParabolicGreenFunction a P DxP DyP →
+      (∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y)) →
+      (∀ t x, 0 < t → HasWeakGradient univ (fun y => P t x y) (fun y => DyP t x y)) →
       GreenGradientEnergyBound DxP DyP α₁ K →
       ∀ (x z : Vec d) (t : ℝ), 0 < t →
         setMeanLpNorm volume (ball z (Real.sqrt t)) 2 (fun y' => euclideanNorm (DyP t x y')) ≤
@@ -201,16 +203,17 @@ theorem green_slice_dy_sqrt {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α) 
   have hG0 : 0 < envelopeConst d α ε := by unfold envelopeConst; positivity
   set C := N * (4 * C₂) * (K * envelopeConst d α ε) + 1 with hCdef
   have hC : 0 < C := by rw [hCdef]; positivity
-  refine ⟨C, hC, fun a P DxP DyP DDP hP hR hE8 x z t ht => ?_⟩
+  refine ⟨C, hC, fun a P DxP DyP hP hDx hDy hE8 x z t ht => ?_⟩
   have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
-  obtain ⟨h1, h2⟩ := green_slice_sqrt_energy (x := z) (y := x) hd0 h82 hC₂.le hK.le hα.le
-    hε hεα hP hR hE8 ht
+  obtain ⟨h1, h2⟩ := green_slice_sqrt_energy_of_weakGradient (x := z) (y := x) hd0 h82 hC₂.le hK.le
+    hα.le
+    hε hεα hP hDx hE8 ht
   have hw : HasWeakGradient univ (fun y' => P t x y') (fun y' => DxP t y' x) := by
-    have h := hR.1 t x ht
+    have h := hDx t x ht
     have e : (fun y' => P t y' x) = fun y' => P t x y' := funext fun y' => hP.symm t ht y' x
     rwa [e] at h
   have heq : ∀ᵐ y', DxP t y' x = DyP t x y' := by
-    filter_upwards [HasWeakGradient.ae_eq isOpen_univ hw (hR.2.1 t x ht)] with y' hy'
+    filter_upwards [HasWeakGradient.ae_eq isOpen_univ hw (hDy t x ht)] with y' hy'
     exact hy' (mem_univ _)
   have hn : (fun y' => euclideanNorm (DxP t y' x)) =ᵐ[((volume (ball z (Real.sqrt t)))⁻¹ •
       volume.restrict (ball z (Real.sqrt t)))] fun y' => euclideanNorm (DyP t x y') :=
@@ -232,16 +235,39 @@ theorem green_slice_dy_sqrt {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α) 
   have : 0 ≤ E / Real.sqrt t := by positivity
   linarith
 
-/-- The gradient `∇_y P(t, x, ·)` of a Green function is a.e. measurable (it is locally
-integrable, being a weak gradient). -/
+/-- `green_slice_dy_sqrt_of_grad` under `IsParabolicGreenRegular` (its first two clauses). -/
+theorem green_slice_dy_sqrt {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α) (hαα : α < α₁)
+    (hK : 0 < K) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d),
+      IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+      GreenGradientEnergyBound DxP DyP α₁ K →
+      ∀ (x z : Vec d) (t : ℝ), 0 < t →
+        setMeanLpNorm volume (ball z (Real.sqrt t)) 2 (fun y' => euclideanNorm (DyP t x y')) ≤
+          ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+            Real.exp (-(α * euclideanSq (x - z)) / (4 * t))) := by
+  obtain ⟨C, hC, h⟩ := green_slice_dy_sqrt_of_grad (Λ := Λ) (α := α) (α₁ := α₁) (K := K) hd hα hαα
+    hK
+  exact ⟨C, hC, fun a P DxP DyP _ hP hR => h a P DxP DyP hP hR.1 hR.2.1⟩
+
+/-- The gradient `∇_y P(t, x, ·)` is a.e. measurable when it is the weak gradient of `P(t, x, ·)`
+at every time (it is locally integrable, being a weak gradient). -/
+theorem aemeasurable_greenDyP_of_grad {P : ℝ → Vec d → Vec d → ℝ} {DyP : ℝ → Vec d → Vec d → Vec d}
+    (hDy : ∀ t x, 0 < t → HasWeakGradient univ (fun y => P t x y) (fun y => DyP t x y))
+    (x : Vec d) {t : ℝ} (ht : 0 < t) :
+    AEMeasurable (fun w => DyP t x w) volume := by
+  refine aemeasurable_pi_iff.2 fun i => ?_
+  have h := ((hDy t x ht) i).2.1.aestronglyMeasurable
+  rw [Measure.restrict_univ] at h
+  exact h.aemeasurable
+
+/-- The gradient `∇_y P(t, x, ·)` of a Green function is a.e. measurable
+(`aemeasurable_greenDyP_of_grad` with the second clause of `IsParabolicGreenRegular`). -/
 theorem aemeasurable_greenDyP {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
     {DxP DyP : ℝ → Vec d → Vec d → Vec d} {DDP : ℝ → Vec d → Vec d → Mat d}
     (hR : IsParabolicGreenRegular a P DxP DyP DDP) (x : Vec d) {t : ℝ} (ht : 0 < t) :
-    AEMeasurable (fun w => DyP t x w) volume := by
-  refine aemeasurable_pi_iff.2 fun i => ?_
-  have h := ((hR.2.1 t x ht) i).2.1.aestronglyMeasurable
-  rw [Measure.restrict_univ] at h
-  exact h.aemeasurable
+    AEMeasurable (fun w => DyP t x w) volume :=
+  aemeasurable_greenDyP_of_grad hR.2.1 x ht
 
 /-- **(8.65)** (AKM.txt 20488-20520) for the Green function, for every `q ∈ (0, 2]` (the print's
 `q = p/(p-1) ∈ [1, 2]`; Lemma 8.22 uses `q = 1`), `t > 0`, `s ≥ X(y)²` and `R ≥ √s`:
@@ -250,6 +276,33 @@ theorem aemeasurable_greenDyP {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ �
 The three printed inequalities are `lemma819_eq865` (ROUTE DEVIATION (erratum 8.5-e) in
 `normalizedLqNorm_two_ball_min_le`), with (8.52) from `theorem_8_15_first_second` and the bound on
 `B_{√t}(z)` from (E.8) (`green_slice_dy_sqrt`). -/
+theorem lemma819_eq865_green_of_grad (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα : 0 <
+    α)
+    (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP →
+      (∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y)) →
+      (∀ t x, 0 < t → HasWeakGradient univ (fun y => P t x y) (fun y => DyP t x y)) →
+      NashAronsonUpperBound P α₁ K → GreenGradientEnergyBound DxP DyP α₁ K → (∀ x, 1 ≤ X x) →
+      (∀ x z, |X x - X z| ≤ euclideanNorm (x - z)) → ParabolicLipschitzEstimateAbove a X CL →
+      ∀ (x y : Vec d) (t s R q : ℝ), 0 < t → 0 < q → q ≤ 2 → X y ^ 2 ≤ s → Real.sqrt s ≤ R →
+        normalizedLqNorm (ball y R) q (fun w => ENNReal.ofReal (euclideanNorm (DyP t x w))) ^ q ≤
+          ENNReal.ofReal (C * t ^ (-q / 2) * t ^ (-(q - 1) * d / 2)) *
+            ((volume (ball y R))⁻¹ * ∫⁻ z in ball y R,
+              ENNReal.ofReal (t ^ (-(d : ℝ) / 2) *
+                Real.exp (-(q * α * euclideanSq (z - x)) / (4 * t)))) := by
+  obtain ⟨C52, -, h52⟩ := theorem_8_15_first_second_of_grad d Λ α α₁ K CL hd hΛ hα hαα hK hCL
+  obtain ⟨Cb, -, hb⟩ := green_slice_dy_sqrt_of_grad (d := d) (Λ := Λ) hd hα hαα hK
+  refine ⟨lemma819Eq865Const d C52 Cb, ?_,
+    fun a P DxP DyP X hP hDx hDy hNA hE8 hX1 hXlip hXL x y t s R q ht hq hq2 hs hR' => ?_⟩
+  · unfold lemma819Eq865Const
+    exact mul_pos (by positivity)
+      (pow_pos (mul_pos (by positivity) (lt_max_of_lt_left one_pos)) 2)
+  exact lemma819_eq865 ht hq hq2 hX1 hXlip (h52 a P DxP DyP X hP hDx hDy hNA hX1 hXL).2
+    (hb a P DxP DyP hP hDx hDy hE8) x y (aemeasurable_greenDyP_of_grad hDy x ht) hs hR'
+
+/-- `lemma819_eq865_green_of_grad` under `IsParabolicGreenRegular` (its first two clauses). -/
 theorem lemma819_eq865_green (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα : 0 < α)
     (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
@@ -263,15 +316,8 @@ theorem lemma819_eq865_green (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (
             ((volume (ball y R))⁻¹ * ∫⁻ z in ball y R,
               ENNReal.ofReal (t ^ (-(d : ℝ) / 2) *
                 Real.exp (-(q * α * euclideanSq (z - x)) / (4 * t)))) := by
-  obtain ⟨C52, -, h52⟩ := theorem_8_15_first_second d Λ α α₁ K CL hd hΛ hα hαα hK hCL
-  obtain ⟨Cb, -, hb⟩ := green_slice_dy_sqrt (d := d) (Λ := Λ) hd hα hαα hK
-  refine ⟨lemma819Eq865Const d C52 Cb, ?_,
-    fun a P DxP DyP DDP X hP hR hNA hE8 hX1 hXlip hXL x y t s R q ht hq hq2 hs hR' => ?_⟩
-  · unfold lemma819Eq865Const
-    exact mul_pos (by positivity)
-      (pow_pos (mul_pos (by positivity) (lt_max_of_lt_left one_pos)) 2)
-  exact lemma819_eq865 ht hq hq2 hX1 hXlip (h52 a P DxP DyP DDP X hP hR hNA hX1 hXL).2
-    (hb a P DxP DyP DDP hP hR hE8) x y (aemeasurable_greenDyP hR x ht) hs hR'
+  obtain ⟨C, hC, h⟩ := lemma819_eq865_green_of_grad d Λ α α₁ K CL hd hΛ hα hαα hK hCL
+  exact ⟨C, hC, fun a P DxP DyP _ X hP hR => h a P DxP DyP X hP hR.1 hR.2.1⟩
 
 /-! ## The `B_{r√s}(y)` branch of (8.60): (8.64) and the semigroup step -/
 
@@ -586,12 +632,14 @@ Both terms as printed: `t^{1/2} ∇_y P` by (8.64)-(8.65) (`lemma819_eq865_green
 `lintegral_heatKernel_mul_le_of_average_bound`); `P` by "directly the Nash–Aronson bound", which
 gives the same form of (8.65) pointwise:
 `|P(t, x, z)|^q ≤ K^q t^{-(q-1)d/2} t^{-d/2} exp(-qα|z - x|²/(4t))`. -/
-theorem lemma819_near (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+theorem lemma819_near_of_grad (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hp : 2 ≤ p) (hpt : p ≠ ∞) (hα : 0 < α) (hαβ : α < β) (hβα₁ : β < α₁) (hK : 0 < K)
     (hCL : 0 < CL) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
-      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d) (X : Vec d → ℝ),
-      IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP →
+      (∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y)) →
+      (∀ t x, 0 < t → HasWeakGradient univ (fun y => P t x y) (fun y => DyP t x y)) →
       NashAronsonUpperBound P α₁ K → GreenGradientEnergyBound DxP DyP α₁ K → (∀ x, 1 ≤ X x) →
       (∀ x z, |X x - X z| ≤ euclideanNorm (x - z)) → ParabolicLipschitzEstimateAbove a X CL →
       ∀ (x y : Vec d) (t s : ℝ), 0 < t → X y ^ 2 ≤ s → ∀ g : Vec d → ℝ, Measurable g →
@@ -612,14 +660,14 @@ theorem lemma819_near (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd
   set q : ℝ := pr / (pr - 1) with hqdef
   have hq0 : 0 < q := div_pos hp0 (by linarith)
   have hq2 : q ≤ 2 := by rw [hqdef, div_le_iff₀ (by linarith)]; linarith
-  obtain ⟨C65, hC65, h65⟩ := lemma819_eq865_green d Λ α α₁ K CL hd hΛ hα hαα₁ hK hCL
+  obtain ⟨C65, hC65, h65⟩ := lemma819_eq865_green_of_grad d Λ α α₁ K CL hd hΛ hα hαα₁ hK hCL
   obtain ⟨Cb, hCb, hbr⟩ :=
     lintegral_heatKernel_mul_le_of_average_bound (d := d) (by omega) hα hαβ hp2
   refine ⟨Cb * (K ^ q) ^ ((pr - 1) / pr) + Cb * C65 ^ ((pr - 1) / pr), by positivity,
-    fun a P DxP DyP DDP X hP hR hNA hE8 hX1 hXlip hXL x y t s ht hs g hg => ?_⟩
+    fun a P DxP DyP X hP hDx hDy hNA hE8 hX1 hXlip hXL x y t s ht hs g hg => ?_⟩
   have hs0 : 0 < s := lt_of_lt_of_le (by nlinarith [hX1 y] : (0 : ℝ) < X y ^ 2) hs
   have hPm : AEMeasurable (fun z => P t x z) volume := by
-    have h := ((hR.2.1 t x ht) ⟨0, hd0⟩).1.aestronglyMeasurable
+    have h := ((hDy t x ht) ⟨0, hd0⟩).1.aestronglyMeasurable
     rw [Measure.restrict_univ] at h
     exact h.aemeasurable
   have hnorm : Continuous fun v : Vec d => euclideanNorm v := by
@@ -632,7 +680,7 @@ theorem lemma819_near (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd
     (continuous_abs.measurable.comp_aemeasurable hPm).ennreal_ofReal
   have hfDm : AEMeasurable fD volume :=
     ((continuous_const.mul hnorm).measurable.comp_aemeasurable
-      (aemeasurable_greenDyP hR x ht)).ennreal_ofReal
+      (aemeasurable_greenDyP_of_grad hDy x ht)).ennreal_ofReal
   -- the `P` term: the form of (8.65) from the Nash–Aronson bound
   have hPq : ∀ z, fP z ^ q ≤ ENNReal.ofReal (K ^ q * t ^ (-(q - 1) * d / 2)) *
       ENNReal.ofReal (t ^ (-(d : ℝ) / 2) *
@@ -682,7 +730,7 @@ theorem lemma819_near (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd
           ((volume (ball y R))⁻¹ * ∫⁻ z in ball y R, ENNReal.ofReal (t ^ (-(d : ℝ) / 2) *
             Real.exp (-(q * α * euclideanSq (z - x)) / (4 * t)))) := by
     intro R hR'
-    have h1 := h65 a P DxP DyP DDP X hP hR hNA hE8 hX1 hXlip hXL x y t s R q ht hq0 hq2 hs hR'
+    have h1 := h65 a P DxP DyP X hP hDx hDy hNA hE8 hX1 hXlip hXL x y t s R q ht hq0 hq2 hs hR'
     have e : (volume (ball y R))⁻¹ * ∫⁻ w in ball y R, fD w ^ q =
         ENNReal.ofReal (t ^ (q / 2)) * normalizedLqNorm (ball y R) q
           (fun w => ENNReal.ofReal (euclideanNorm (DyP t x w))) ^ q := by
@@ -756,5 +804,23 @@ theorem lemma819_near (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd
         rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity)]
         congr 2
         ring
+
+/-- `lemma819_near_of_grad` under `IsParabolicGreenRegular` (its first two clauses). -/
+theorem lemma819_near (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+    (hp : 2 ≤ p) (hpt : p ≠ ∞) (hα : 0 < α) (hαβ : α < β) (hβα₁ : β < α₁) (hK : 0 < K)
+    (hCL : 0 < CL) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+      NashAronsonUpperBound P α₁ K → GreenGradientEnergyBound DxP DyP α₁ K → (∀ x, 1 ≤ X x) →
+      (∀ x z, |X x - X z| ≤ euclideanNorm (x - z)) → ParabolicLipschitzEstimateAbove a X CL →
+      ∀ (x y : Vec d) (t s : ℝ), 0 < t → X y ^ 2 ≤ s → ∀ g : Vec d → ℝ, Measurable g →
+        ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (s / β) (y - z) * |g z| *
+            (|P t x z| + Real.sqrt t * euclideanNorm (DyP t x z))) ≤
+          ENNReal.ofReal (C * ((t + s) / t) ^ ((d : ℝ) / (2 * p.toReal)) *
+            ((t + s) ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (x - y)) / (4 * (t + s))))) *
+          greenTailLpNorm p (β - α) (Real.sqrt s) y g := by
+  obtain ⟨C, hC, h⟩ := lemma819_near_of_grad d Λ α β α₁ K CL p hd hΛ hp hpt hα hαβ hβα₁ hK hCL
+  exact ⟨C, hC, fun a P DxP DyP _ X hP hR => h a P DxP DyP X hP hR.1 hR.2.1⟩
 
 end QSH

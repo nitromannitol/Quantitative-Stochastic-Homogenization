@@ -4747,6 +4747,9 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   - Form: `α₁ > α` (plan E10) in place of `α' = ½(α + Λ⁻¹)`, the shift absorbed by `α(1 + ε)² ≤ α₁`; the (8.51) range is
     split at `√t/8`. Route audit ra102: PASS. `ExactTimeSlice.lean` (M4) has no route audit of its own; ra102 checked
     its use as the ruled fill.
+  - Slice gradients only: `theorem_8_15_first_second_of_grad`, `theorem_8_15_first_second_of_centred_of_grad`
+    (`Theorem815Slice.lean`) take the weak gradients of every slice in `x` and in `y` in place of
+    `IsParabolicGreenRegular`; clause 3 of `IsParabolicGreenRegular` unused (old names are corollaries).
 
 ## Section 8.5: (8.58)-(8.59), the elliptic Green function (`Ch08/Sec05/GreenOscillation.lean`)
 
@@ -4866,6 +4869,9 @@ extraction of AKM.
   the centre `y` on `B_{r√s}(y)`, summed by the layer cake (8.61) at `y`, and the near mass reaches `B_{r√t}(x)` only if
   `|x − y|² ≤ (1 + θ)r²t + c_θ t`; `t + s ≍ t`. (8.60) is unchanged. Lean: `Ch08/Sec05/Lemma819FarAnnuli.lean`,
   `Ch08/Sec05/Lemma819FarLarge.lean` (`lemma819_far_grad_large_finite`, `lemma819_far_grad_large_top`).
+- **Lemma 8.19 from the slice gradients only.** `lemma_8_19_of_grad` (`Ch08/Sec05/Lemma819.lean`, with the `_of_grad`
+  forms of its helpers): the body of `lemma_8_19_statement` with the weak gradients of every slice in `x` and in `y` in
+  place of `IsParabolicGreenRegular`; clause 3 of `IsParabolicGreenRegular` unused; `lemma_8_19` is its corollary.
 
 ## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
 

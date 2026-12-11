@@ -391,12 +391,15 @@ On `N`, `Φ(t/β, x - ·)⁻¹ ≤ C Φ(t/β₂, x - y)⁻¹` ((8.63)); `Φ(s/α
 Φ(s/(qα'), y - ·)`; the layer cake (8.61) at the centre `y`, scale `s`; on each `B_{r√s}(y)`,
 `r ≥ 1`, (8.52) at the centre `y` (`theorem_8_15_first_second`) on the radius `min(r√s, √t)`
 (in `[X(y), √t]`) and Hölder `L̲^q ≤ L̲²`. -/
-theorem lintegral_near_mass_fa (d : ℕ) (Λ α' β β₂ α₃ α₁ K CL c q : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+theorem lintegral_near_mass_fa_of_grad (d : ℕ) (Λ α' β β₂ α₃ α₁ K CL c q : ℝ) (hd : 2 ≤ d) (hΛ : 1
+    ≤ Λ)
     (hα' : 0 < α') (hβ : 0 < β) (hββ₂ : β < β₂) (hβ₂α₃ : β₂ < α₃) (hα₃α₁ : α₃ < α₁)
     (hK : 0 < K) (hCL : 0 < CL) (hc : 0 ≤ c) (hq : 0 < q) (hq2 : q ≤ 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
-      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d) (X : Vec d → ℝ),
-      IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP →
+      (∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y)) →
+      (∀ t x, 0 < t → HasWeakGradient univ (fun y => P t x y) (fun y => DyP t x y)) →
       NashAronsonUpperBound P α₁ K → (∀ x, 1 ≤ X x) → ParabolicLipschitzEstimateAbove a X CL →
       ∀ (x y : Vec d) (t s : ℝ), 0 < t → X y ^ 2 ≤ s → s ≤ t →
         ∫⁻ w, (ball y (Real.sqrt t / 4)).indicator (fun w => ENNReal.ofReal
@@ -407,7 +410,7 @@ theorem lintegral_near_mass_fa (d : ℕ) (Λ α' β β₂ α₃ α₁ K CL c q :
   have hβ₂ : 0 < β₂ := hβ.trans hββ₂
   have hα₃ : 0 < α₃ := hβ₂.trans hβ₂α₃
   have hqα' : 0 < q * α' := mul_pos hq hα'
-  obtain ⟨C52, hC52, h52⟩ := theorem_8_15_first_second d Λ α₃ α₁ K CL hd hΛ hα₃ hα₃α₁ hK hCL
+  obtain ⟨C52, hC52, h52⟩ := theorem_8_15_first_second_of_grad d Λ α₃ α₁ K CL hd hΛ hα₃ hα₃α₁ hK hCL
   obtain ⟨_Cl, Cl', _hCl, hCl', hlc⟩ := heatKernel_layerCake d (q * α') (by omega) hqα'
   obtain ⟨C₀, hC₀, hrad⟩ := lintegral_radialWeight_le_fa (d := d) (by omega) hqα'
   set K2 := lemma819StepTwoConst d β β₂ with hK2
@@ -416,7 +419,7 @@ theorem lintegral_near_mass_fa (d : ℕ) (Λ α' β β₂ α₃ α₁ K CL c q :
   have hQ0 : 0 < Q := by positivity
   refine ⟨(c * K2 * C52 * Q) ^ q * q ^ (-(d : ℝ) / 2) *
       (4 * Real.pi / α') ^ (-((q - 1) * d) / 2) * Cl' * C₀ + 1, by positivity,
-    fun a P DxP DyP DDP X hP hR hNA hX1 hXL x y t s ht hs hst => ?_⟩
+    fun a P DxP DyP X hP hDx hDy hNA hX1 hXL x y t s ht hs hst => ?_⟩
   have hX0 : 0 < X y := lt_of_lt_of_le one_pos (hX1 y)
   have hs0 : 0 < s := lt_of_lt_of_le (by positivity) hs
   have hsqt := Real.sqrt_pos.2 ht
@@ -426,7 +429,8 @@ theorem lintegral_near_mass_fa (d : ℕ) (Λ α' β β₂ α₃ α₁ K CL c q :
   have hsts : Real.sqrt s ≤ Real.sqrt t := Real.sqrt_le_sqrt hst
   set D : Vec d → ℝ := fun w => euclideanNorm (DyP t x w) with hD
   have hDm : AEMeasurable D volume :=
-    continuous_euclideanNorm_fg.measurable.comp_aemeasurable (aemeasurable_greenDyP hR x ht)
+    continuous_euclideanNorm_fg.measurable.comp_aemeasurable
+      (aemeasurable_greenDyP_of_grad hDy x ht)
   set G : ℝ := C52 * t ^ (-(d : ℝ) / 2 - 1 / 2) *
     Real.exp (-(α₃ * euclideanSq (x - y)) / (4 * t)) with hG
   have hG0 : 0 ≤ G := by positivity
@@ -436,7 +440,7 @@ theorem lintegral_near_mass_fa (d : ℕ) (Λ α' β β₂ α₃ α₁ K CL c q :
         ENNReal.ofReal G ^ q := by
     intro ρ hρ1 hρ2
     have hρ : 0 < ρ := hX0.trans_le hρ1
-    have h := ((h52 a P DxP DyP DDP X hP hR hNA hX1 hXL).2 x y t ht (hXs.trans hsts) ρ hρ1
+    have h := ((h52 a P DxP DyP X hP hDx hDy hNA hX1 hXL).2 x y t ht (hXs.trans hsts) ρ hρ1
       hρ2).2
     rw [← normalizedLqNorm_rpow_self _ hq]
     exact ENNReal.rpow_le_rpow ((normalizedLqNorm_le_two (volume_ball_ne_zero_l819 y hρ)
@@ -601,6 +605,24 @@ theorem lintegral_near_mass_fa (d : ℕ) (Λ α' β β₂ α₃ α₁ K CL c q :
         have : 0 ≤ s ^ (-((q - 1) * d) / 2) *
             Real.exp (-(q * (α₃ - β₂) * euclideanSq (x - y)) / (4 * t)) := by positivity
         nlinarith
+
+/-- `lintegral_near_mass_fa_of_grad` under `IsParabolicGreenRegular` (its first two clauses). -/
+theorem lintegral_near_mass_fa (d : ℕ) (Λ α' β β₂ α₃ α₁ K CL c q : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+    (hα' : 0 < α') (hβ : 0 < β) (hββ₂ : β < β₂) (hβ₂α₃ : β₂ < α₃) (hα₃α₁ : α₃ < α₁)
+    (hK : 0 < K) (hCL : 0 < CL) (hc : 0 ≤ c) (hq : 0 < q) (hq2 : q ≤ 2) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP → IsParabolicGreenRegular a P DxP DyP DDP →
+      NashAronsonUpperBound P α₁ K → (∀ x, 1 ≤ X x) → ParabolicLipschitzEstimateAbove a X CL →
+      ∀ (x y : Vec d) (t s : ℝ), 0 < t → X y ^ 2 ≤ s → s ≤ t →
+        ∫⁻ w, (ball y (Real.sqrt t / 4)).indicator (fun w => ENNReal.ofReal
+          (c * euclideanHeatKernel (s / α') (y - w) * (Real.sqrt t * euclideanNorm (DyP t x w)) /
+            euclideanHeatKernel (t / β) (x - w)) ^ q) w ≤
+        ENNReal.ofReal (C * s ^ (-((q - 1) * d) / 2) *
+          Real.exp (-(q * (α₃ - β₂) * euclideanSq (x - y)) / (4 * t))) := by
+  obtain ⟨C, hC, h⟩ := lintegral_near_mass_fa_of_grad d Λ α' β β₂ α₃ α₁ K CL c q hd hΛ hα' hβ hββ₂
+    hβ₂α₃ hα₃α₁ hK hCL hc hq hq2
+  exact ⟨C, hC, fun a P DxP DyP _ X hP hR => h a P DxP DyP X hP hR.1 hR.2.1⟩
 
 end NearMass
 
