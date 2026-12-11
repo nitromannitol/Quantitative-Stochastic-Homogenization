@@ -6903,13 +6903,28 @@ side is $O(L^{-2})$.
   `∑_l c_l(t′)H_l(t′, z − y)` (`measurable_kernelPos`, `measurable_kernelGradPos`), `∂ₜK` as the limit of difference
   quotients (`derivPos`). `ae_ae_memLp_gradY`: the square integrability of `∇_zP(s, x, ·)` (Proposition E.1, a.s. for
   a.e. `s`) holds for a.e. `s` a.s. (Fubini on the measurable set given by `gradYVersion`), so (9.87) holds at a.e.
-  fixed `t′` almost surely, as Lemma A.4 in time needs.
+  fixed `t′` almost surely, as Lemma A.4 in time needs. Lemma A.4 is applied to `1_N|Ĩ|`, with `N` a measurable
+  full-measure set of times on which (9.87) holds a.s.; `∫|I| = ∫1_N|Ĩ|` a.s. (RULING c95-A4t: this is the printed
+  step "integrating over time and applying Lemma A.4", AKM.txt 24035-24037; `lemmaA4_time`, `step1_9_86_of`). The
+  fixed-`t′` form of (9.87), `abs_integral_le_9_87_fixed`, takes `∇_zP(T − t′, x, ·) ∈ L²` as a hypothesis, which the
+  book uses implicitly; it is discharged for `t′ ∈ N` by `ae_ae_memLp_gradY`. Off `N`, `X = 0` satisfies the
+  hypothesis of Lemma A.4 trivially.
 - `Ch09/Sec02/Lemma919TimeWeights.lean` (c95o, AKM.txt 24035-24037, c95f §3): the time integrals of the weights,
   `∫_t^b t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≤ 6t^{−1/2}` (`integral_weight_101_le`, split at `T/2`: `weight_101_le`) and
   `∫_t^b t′^{−3/2} dt′ ≤ 2t^{−1/2}`; `dimLog(1 + t′) ≤ dimLog(1 + T)` (`dimLog_mono`). Status: as printed (the book
   leaves the integration to the reader).
-- Still to come: Step 1 (Lemma A.4 in time, the transfer to the potentials of `lemma_9_19_statement`), Step 2 and the
-  assembly.
+- `Ch09/Sec02/Lemma919Step1Time.lean`, `Ch09/Sec02/Lemma919Step1.lean` (c95q, Step 1 for `s ≥ 2`, (9.86),
+  AKM.txt 23730-24037): `perTime_9_86` combines (9.101), (9.91), (9.97) through (9.87) at one `t′ ∈ N` (the three
+  `O`-bounds added at the exponent `max σ 1`, as in `display_9_101`, and lowered to the common `σ`: the print's
+  `O_σ`, 24036); `lemmaA4_time` is "integrating over time and applying Lemma A.4" (above);
+  `integral_weight_9_86_le`: `∫_t^b dimLog(1 + t′)((t′)^{−1}(t′ ∧ (T − t′))^{−1/2} + 2(t′)^{−3/2}) dt′ ≤
+  42 dimLog(1 + t)t^{−1/2}`, the factor `dimLog(1 + t′)` kept inside (RULING c95-A4t; c95f §2, by
+  `log(1 + t′) ≤ log(1 + t) + log(t′/t)` and `log u ≤ 2u^{1/2}`), which gives the printed `log^{1/2}(1 + t)` of (9.86);
+  `step1_9_86_of` (flux correctors with (6.5), (6.6), (9.99)) and `step1_9_86` (the flux correctors of Section 6.1:
+  `h99_three`, `h99_two`, `h99_unit`). (9.86) is stated with the absolute value inside the time integral, as
+  `display_9_85_of` uses it. Status: as printed.
+- Still to come: the transfer of Step 1 to the potentials of `lemma_9_19_statement` (`Lemma919Transfer`), Step 2 and
+  the assembly.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
 

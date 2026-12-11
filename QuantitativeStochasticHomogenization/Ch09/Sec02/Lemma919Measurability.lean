@@ -28,6 +28,10 @@ coefficient field and almost everywhere in `z`, by jointly measurable versions:
 `exists_measurable_integrand_9_19`: a measurable `Ĩ(a, t′)` equal to `I(a, t′)` for all
 `t′ ∈ (0, t + s)` at every coefficient field where the heat averages of the correctors are
 differentiable.
+Lemma A.4 is applied to `1_N|Ĩ|`, with `N` a measurable full-measure set of times on which (9.87)
+holds a.s.; `∫|I| = ∫1_N|Ĩ|` a.s. (`lemmaA4_time`, `step1_9_86_of`; RULING c95-A4t). `N` is given by
+`ae_ae_memLp_gradY`, and the bound at each `t′ ∈ N` combines (9.101), (9.91), (9.97) through (9.87)
+(`perTime_9_86`).
 -/
 
 open MeasureTheory Set Filter
@@ -296,7 +300,8 @@ theorem measurable_integrandVersion (A : Mat d)
 
 /-- **The space integral of `lemma_9_19_statement` is measurable in `(a, t′)`** (filled gap): a
 measurable `Ĩ` equal to it at every `t′ ∈ (0, T)`, at every coefficient field where `m(·, y)`
-(Lemma 9.14) and the heat averages `(φ_{e_k} ∗ Φ(·))(y)` are differentiable at positive times. -/
+(Lemma 9.14) and the heat averages `(φ_{e_k} ∗ Φ(·))(y)` are differentiable at positive times. Lemma A.4 is applied to `1_N|Ĩ|`, with `N` a measurable
+full-measure set of times on which (9.87) holds a.s.; `∫|I| = ∫1_N|Ĩ|` a.s. (`step1_9_86_of`). -/
 theorem exists_measurable_integrand_9_19 (A : Mat d) {DxG DyG : CoefficientField d Λ → ℝ →
     Vec d → Vec d → Vec d} (hG : IsGreenFamily G DxG DyG)
     {u : Fin d → CoefficientField d Λ → Vec d → ℝ}
@@ -341,7 +346,9 @@ theorem exists_measurable_integrand_9_19 (A : Mat d) {DxG DyG : CoefficientField
 
 /-- **"For almost every `t′`, almost surely" from "almost surely, for almost every `t′`"** for the
 square integrability of `∇_zP(s, x, ·)` (`ae_memLp_gradY_of_E1`, Proposition E.1), by Fubini: the
-set of `(a, s)` where it holds is measurable through `gradYVersion` (filled gap, as above). -/
+set of `(a, s)` where it holds is measurable through `gradYVersion` (filled gap, as above). It gives
+the measurable full-measure set `N` of times of Lemma A.4 in time (`step1_9_86_of`), on which the
+hypothesis of `abs_integral_le_9_87_fixed` is discharged. -/
 theorem ae_ae_memLp_gradY {P : Measure (CoefficientField d Λ)} [SFinite P]
     (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) {DxG DyG : CoefficientField d Λ → ℝ →
     Vec d → Vec d → Vec d} (hG : IsGreenFamily G DxG DyG) (x : Vec d) :
