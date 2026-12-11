@@ -1866,6 +1866,19 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Theorem 3.8 (i)_m, (3.27) and the Gaussian tail, and absorbed (`estimate_4_99_absorbed`). The constant `C₀` of (4.87) is
   `max(4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2}, 128 Λ^{1/2} 2^{d/2}(1 + C₁))`, `C₃` of (3.86) and `C₁` of the corrector family.
 
+- **Lemma 4.22 from (4.91), at every centre** (`QSH.flucApproximationEstimates_holds`, `QSH.lemma_4_22_origin`,
+  `Ch04/Sec04/Lemma421Bridge.lean`, `Ch04/Sec04/Lemma421BridgeTranslate.lean`, qa-334b). The printed proof (AKM
+  10491-10552): (4.91) from `lemma_4_21_printed`; the approximation properties "we can thus find `u ∈ A₁` and
+  `w ∈ V_r^δ`" by homogeneity (`approximation_of_distance491`); (4.104) from (3.86) (Lemma 3.17 at `γs`) through the
+  Gaussian energies of the corrected coordinates and their Gram bound (`integral_heatKernel_correctedColumn_le`,
+  `localizationApproximationAtUniform_of_distance491`); the perturbation lemma
+  (`LocalizationApproximationAtUniform.abs_sub_le`). The approximation clauses come from (4.91), not from the
+  corrected-coordinate closeness. Filled gaps: the sup norm of the library's tuples against `L²(Φ_r^δ)` (factor `√d`)
+  and the full heat norm of `A₁(Φ_r)` against the truncated one (factor `1 + κ`); the event `{X ≤ r} ∩ {R ≤ r}` (minimal
+  scale of Lemma 3.17, deterministic radius), with the cap `localizationCap d Λ` off it; the passage from the origin to
+  the centre `z` by the real translation of the law (`flucLaw_map_translate`, `J1Heat_translate`,
+  `localizedJ1_eq_translate`). Status: proved.
+
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
 
 - **Remark D.6, D6-frac repair (i), the extension by zero for `βq < 1`** (`AppD/FractionalZeroExtension.lean`,
