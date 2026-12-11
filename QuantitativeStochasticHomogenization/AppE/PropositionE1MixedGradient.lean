@@ -3,9 +3,10 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1Mixed
 /-!
 # Proposition E.1 from Lemma E.8: `D2` is the mixed weak derivative
 
-Sixth piece of the proof of Proposition E.1 from Lemma E.8: the first clause of (E.9) in
-`propositionE1_statement`, for almost every `(x, t)` with `t > 0` and every `i`,
-`∇_y (∇ₓP(t, x, ·))_i = D2(t, x, ·)_i` weakly in `ℝ^d`, where
+A library alternative, NOT the printed route (AKM.txt 30800-30810; `propositionE1_of` uses
+`ae_hasWeakGradient_gradYX`, ruling c60fix-F1, route audit ra-c60 RQ1): the first clause of (E.9)
+in `propositionE1_statement` for `D2` (AppE/PropositionE1Mixed.lean), for almost every `(x, t)`
+with `t > 0` and every `i`, `∇_y (∇ₓP(t, x, ·))_i = D2(t, x, ·)_i` weakly in `ℝ^d`, where
 `D2(t, x, y) = ∫ ∇ₓP(t/2, x, ξ) ⊗ ∇_yP(t/2, ξ, y) dξ`.
 
 * The semigroup identity for `∇_yP` (`SemigroupRegularity.gradY_ae_eq_superposition` with the
@@ -20,7 +21,7 @@ Sixth piece of the proof of Proposition E.1 from Lemma E.8: the first clause of 
 * The good set of `(x, t)` is measurable, which turns "for every `t`, for almost every `x`" into
   "for almost every `(x, t)`".
 
-Main result: `ae_hasWeakGradient_D2`.
+Main result (library): `ae_hasWeakGradient_D2`.
 -/
 
 open MeasureTheory Set Filter
@@ -37,25 +38,6 @@ variable {d : ℕ} {Λ β : ℝ} {C : ℝ → ℝ} {a : CoefficientField d Λ} {
 
 /-! ## Tools -/
 
-/-- Weak gradients on `ℝ^d` only see the function up to null sets. -/
-theorem hasWeakGradient_congr_ae {f g : Vec d → ℝ} {Dg : Vec d → Vec d} (hfg : f =ᵐ[volume] g)
-    (h : HasWeakGradient univ g Dg) : HasWeakGradient univ f Dg := by
-  intro i
-  obtain ⟨h1, h2, h3⟩ := h i
-  refine ⟨LocallyIntegrableOn.congr (by rw [Measure.restrict_univ]; exact hfg.symm) h1, h2,
-    fun φ hφ => ?_⟩
-  rw [← h3 φ hφ]
-  refine integral_congr_ae ?_
-  rw [Measure.restrict_univ]
-  filter_upwards [hfg] with y hy
-  rw [hy]
-
-/-- A Euclidean ball is open. -/
-theorem isOpen_ball_g (z : Vec d) (r : ℝ) : IsOpen (ball z r) := by
-  show IsOpen {y : Vec d | euclideanNorm (y - z) < r}
-  exact isOpen_lt (continuous_euclideanNorm'.comp (continuous_id.sub continuous_const))
-    continuous_const
-
 /-- **Almost everywhere from almost everywhere on every ball of a fixed radius** (a countable
 dense set of centres covers `ℝ^d`). -/
 theorem ae_of_ae_restrict_ball {p : Vec d → Prop} {r : ℝ} (hr : 0 < r)
@@ -63,10 +45,10 @@ theorem ae_of_ae_restrict_ball {p : Vec d → Prop} {r : ℝ} (hr : 0 < r)
   obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense (Vec d)
   have hcov : ∀ w, ∃ q ∈ D, w ∈ ball q r := by
     intro w
-    obtain ⟨q, hqD, hqb⟩ := hDd.exists_mem_open (isOpen_ball_g w r) ⟨w, mem_ball_self' w hr⟩
+    obtain ⟨q, hqD, hqb⟩ := hDd.exists_mem_open (isOpen_ball w r) ⟨w, mem_ball_self w hr⟩
     refine ⟨q, hqD, ?_⟩
     show euclideanNorm (w - q) < r
-    rw [euclideanNorm_sub_comm_g]
+    rw [euclideanNorm_sub_comm]
     exact hqb
   have hnull : ∀ q, volume ({w | ¬ p w} ∩ ball q r) = 0 := fun q => by
     have h2 := (ae_restrict_iff' (measurableSet_ball' q r)).1 (h q)
@@ -103,7 +85,8 @@ and Cauchy–Schwarz against `θ⁻¹` gives the `L¹` bound. -/
 theorem ae_lintegral_pole_lt_top (hE : ∀ y, E8Column β C a y (u y) (Du y)) (hd : 0 < d)
     {s : ℝ} (hs : 0 < s) :
     ∀ᵐ w : Vec d, ∫⁻ ξ, ENNReal.ofReal (euclideanNorm (gradY u (s / 2) ξ w)) < ⊤ := by
-  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos (one_le_of_coefficientField' hd a)
+  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos
+      (haveI : NeZero d := ⟨hd.ne'⟩; one_le_of_coefficientField a)
   have hα := half_inv_mem hΛ
   set α := (2 * Λ)⁻¹ with hαdef
   have hα₀ : 0 < α / 2 := by linarith [hα.1]
@@ -126,7 +109,7 @@ theorem ae_lintegral_pole_lt_top (hE : ∀ y, E8Column β C a y (u y) (Du y)) (h
   have hfin : ∫⁻ w in ball q r, ∫⁻ ξ, ENNReal.ofReal (euclideanSq (gradY u (s / 2) ξ w)) *
       ENNReal.ofReal (Real.exp (α₀ * euclideanSq (q - ξ) / (2 * s))) ≠ ⊤ :=
     (lt_of_le_of_lt hB (ENNReal.mul_lt_top (ENNReal.mul_lt_top (ENNReal.mul_lt_top
-      ENNReal.ofReal_lt_top (volume_ball_ne_top_g 0 r).lt_top) ENNReal.ofReal_lt_top)
+      ENNReal.ofReal_lt_top (volume_ball_ne_top' 0 r).lt_top) ENNReal.ofReal_lt_top)
       hRHS)).ne
   have hae := ae_lt_top (measurable_lintegral_pole hE s hθm) hfin
   have hinv : ∫⁻ ξ, ENNReal.ofReal ((Real.exp (α₀ * euclideanSq (q - ξ) / (2 * s)))⁻¹) < ⊤ := by
@@ -171,7 +154,8 @@ constant and one exponent. -/
 theorem semigroup_hyps (hE : ∀ y, E8Column β C a y (u y) (Du y)) (hd : 0 < d) :
     ∃ C₀ α₀ : ℝ, 0 ≤ C₀ ∧ 0 < α₀ ∧ SemigroupRegularity.HasGaussianBound (green u) C₀ α₀ ∧
       SemigroupRegularity.HasGradYCylinderBound (gradY u) C₀ α₀ := by
-  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos (one_le_of_coefficientField' hd a)
+  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos
+      (haveI : NeZero d := ⟨hd.ne'⟩; one_le_of_coefficientField a)
   have hα := half_inv_mem hΛ
   set α := (2 * Λ)⁻¹ with hαdef
   have hα₀ : 0 < α / 2 := by linarith [hα.1]
@@ -222,7 +206,7 @@ theorem gradX_ae_eq_superposed (hE : ∀ y, E8Column β C a y (u y) (Du y)) (hd 
       SemigroupRegularity.greenPos (green u) (t - p.1) y p.2) :=
     (SemigroupRegularity.measurable_greenPos hG.continuousOn).comp
       ((measurable_const.sub measurable_fst).prodMk (measurable_const.prodMk measurable_snd))
-  have hc : Continuous (euclideanNorm : Vec d → ℝ) := continuous_euclideanNorm'
+  have hc : Continuous (euclideanNorm : Vec d → ℝ) := euclideanNorm_continuous
   have hD : Measurable
       (fun p : ℝ × Vec d => ∫⁻ w, ENNReal.ofReal (euclideanNorm (gradY u p.1 p.2 w))) :=
     (ENNReal.measurable_ofReal.comp (hc.measurable.comp
@@ -301,9 +285,11 @@ theorem hasWeakGradient_D2_of (hE : ∀ y, E8Column β C a y (u y) (Du y)) (hd :
     (K := fun ξ => gradY u (t / 2) ξ x i) (F := fun ξ y => green u (t / 2) ξ y)
     (DF := fun ξ y => gradY u (t / 2) ξ y) hKm hF hDF hKF hKDF
     (Eventually.of_forall fun ξ => hY _ hs ξ)
-  exact hasWeakGradient_congr_ae hS hsup
+  exact QSH.hasWeakGradient_congr_ae isOpen_univ hsup
+    (by rw [Measure.restrict_univ]; exact Filter.EventuallyEq.symm hS) EventuallyEq.rfl
 
-/-- **The first clause of (E.9)**: for almost every `(x, t)` with `t > 0` and every `i`,
+/-- **The first clause of (E.9) for `D2`** (library alternative, NOT the printed route; the
+printed route is `ae_hasWeakGradient_gradYX`): for almost every `(x, t)` with `t > 0` and every `i`,
 `D2(t, x, ·)_i` is the weak gradient of `∇ₓP(t, x, ·)_i`. -/
 theorem ae_hasWeakGradient_D2 (hE : ∀ y, E8Column β C a y (u y) (Du y)) :
     ∀ᵐ z : Vec d × ℝ, 0 < z.2 → ∀ i : Fin d,
@@ -312,7 +298,7 @@ theorem ae_hasWeakGradient_D2 (hE : ∀ y, E8Column β C a y (u y) (Du y)) :
   · exact Eventually.of_forall fun z _ i => i.elim0
   obtain ⟨C', α', hC', hα', hG'⟩ := exists_gauss hE
   have hP := measurable_green (fun y => (hE y).isGreenColumn) hC' hα' hG'
-  have hc : Continuous (euclideanNorm : Vec d → ℝ) := continuous_euclideanNorm'
+  have hc : Continuous (euclideanNorm : Vec d → ℝ) := euclideanNorm_continuous
   -- the measurable good set
   set Φ : Vec d × ℝ → ℝ≥0∞ := fun z =>
     ∫⁻ ξ, ENNReal.ofReal (euclideanNorm (gradY u (z.2 / 2) ξ z.1)) with hΦ

@@ -4,12 +4,16 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.SemigroupRegularityIdenti
 /-!
 # Proposition E.1 from Lemma E.8: the mixed second derivative and (E.9)
 
-Fifth piece of the proof of Proposition E.1 from Lemma E.8. The printed proof (AKM.txt 30791)
-gets (E.9) from (E.8) and the semigroup property; the semigroup property gives the representation
+A library alternative for (E.9), NOT the printed route. The printed proof (AKM.txt 30800-30810)
+observes that `wᵢ := ∂_{yᵢ}P(·, ·, y)` solves the equation, applies Lemma E.4 to `wᵢ`, then, by
+(E.3), Lemma E.4 once more after integrating in `y`, and (E.7); `propositionE1_of` follows that
+route (AppE/PropositionE1PoleBound.lean, ruling c60fix-F1, route audit ra-c60 RQ1). This file
+uses instead the representation
 
-  `∇_y ∇ₓP(t, x, y) = ∫ ∇ₓP(t/2, x, ξ) ⊗ ∇_yP(t/2, ξ, y) dξ`,
+  `∇_y ∇ₓP(t, x, y) = ∫ ∇ₓP(t/2, x, ξ) ⊗ ∇_yP(t/2, ξ, y) dξ`
 
-which is the definition of `D2` here. Its bound integrates the bounds (E.31) at time `t/2` of the
+(from the semigroup property, which the print does not use for (E.9)), which is the definition of
+`D2` here. Its bound integrates the bounds (E.31) at time `t/2` of the
 columns with pole `ξ`:
 
 * Cauchy–Schwarz in `ξ` with the weight `θ(ξ) = e^{α₀(|x - ξ|² - |y - ξ|²)/(2s)}` bounds
@@ -19,7 +23,7 @@ columns with pole `ξ`:
   (`lintegral_gradY_ball_le`) leave `∫ e^{-α₀(|x - ξ|² + |y - ξ|²)/(2s)} dξ`, which is
   `e^{-α₀|x - y|²/(4s)} (πs/α₀)^{d/2}`.
 
-Main result: `D2_cylinder_le`, (E.9) with the constant `CE9`.
+Main result (library): `D2_cylinder_le`, the bound of (E.9) for `D2` with the constant `CE9`.
 -/
 
 open MeasureTheory Set Filter
@@ -34,7 +38,8 @@ namespace PropositionE1
 variable {d : ℕ} {Λ β : ℝ} {C : ℝ → ℝ} {a : CoefficientField d Λ} {u : Vec d → Vec d × ℝ → ℝ}
   {Du : Vec d → Vec d × ℝ → Vec d}
 
-/-- The mixed second derivative `∇_y∇ₓP(t, x, y) = ∫ ∇ₓP(t/2, x, ξ) ⊗ ∇_yP(t/2, ξ, y) dξ`. -/
+/-- The mixed second derivative `∇_y∇ₓP(t, x, y) = ∫ ∇ₓP(t/2, x, ξ) ⊗ ∇_yP(t/2, ξ, y) dξ`
+(library alternative, NOT the printed route; see `gradYX`). -/
 def D2 (u : Vec d → Vec d × ℝ → ℝ) (t : ℝ) (x y : Vec d) : Mat d :=
   Matrix.of fun i j => ∫ ξ, gradX u (t / 2) x ξ i * gradY u (t / 2) ξ y j
 
@@ -182,7 +187,7 @@ theorem lintegral_ball_pole_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {s :
             simp
         · rw [hL]
           exact ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-            (volume_ball_ne_top_g 0 r)) ENNReal.ofReal_ne_top
+            (volume_ball_ne_top' 0 r)) ENNReal.ofReal_ne_top
 
 /-- `|x - ξ|² + |y - ξ|² = 2|ξ - m|² + |x - y|²/2`, `m = (x + y)/2`. -/
 theorem euclideanSq_add_euclideanSq (x y ξ : Vec d) :
@@ -266,7 +271,8 @@ def CE9 (d : ℕ) (α₀ α Cα : ℝ) : ℝ :=
   d * (3 / 2) ^ d * (2 * (Cα * (3 / 8 : ℝ) ^ (-(d : ℝ) / 2)) *
     Real.exp (9 * (α * α₀ / (α - α₀)) / 16)) ^ 2 * (Real.pi / α₀) ^ ((d : ℝ) / 2)
 
-/-- **(E.9)** (AKM.txt 30791): `r² ‖∇_y∇ₓP‖_{L̲²((B_r(x) × B_r(y)) × (t - r², t))} ≤
+/-- **(E.9) for `D2`** (library alternative, NOT the printed route of AKM.txt 30800-30810; the
+printed route is `gradYX_cylinder_le`): `r² ‖∇_y∇ₓP‖_{L̲²((B_r(x) × B_r(y)) × (t - r², t))} ≤
 CE9 t^{-d/2} e^{-α₀|x - y|²/(4t)}` for `r ≤ √t/2`, `α₀ < α < Λ⁻¹`. -/
 theorem D2_cylinder_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {α₀ α : ℝ} (hα₀ : 0 < α₀)
     (h01 : α₀ < α) (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) {t : ℝ} (ht : 0 < t) (x y : Vec d) {r : ℝ}
@@ -284,8 +290,8 @@ theorem D2_cylinder_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {α₀ α : 
     rwa [div_pow, Real.sq_sqrt ht.le, show (2 : ℝ) ^ 2 = 4 by norm_num] at h
   have hC := (hE x).C_nonneg hα
   have hX0 : 0 ≤ euclideanSq (x - y) := euclideanSq_nonneg_m _
-  have hV0 : volume (ball (0 : Vec d) r) ≠ 0 := volume_ball_ne_zero_g 0 hr0
-  have hVt : volume (ball (0 : Vec d) r) ≠ ⊤ := volume_ball_ne_top_g 0 r
+  have hV0 : volume (ball (0 : Vec d) r) ≠ 0 := volume_ball_ne_zero' 0 hr0
+  have hVt : volume (ball (0 : Vec d) r) ≠ ⊤ := volume_ball_ne_top' 0 r
   -- the uniform real bound
   obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : ℝ, ℓ = 2 * r⁻¹ * (C α * (3 * t / 8) ^ (-(d : ℝ) / 2)) *
       Real.exp (9 * (α * α₀ / (α - α₀)) / 16) := ⟨_, rfl⟩

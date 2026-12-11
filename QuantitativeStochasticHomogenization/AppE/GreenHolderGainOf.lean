@@ -177,7 +177,7 @@ theorem greenHolderGain_of {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ)
   by_cases hΛ : 1 ≤ Λ
   swap
   · exact ⟨1, one_pos, fun _ => 0, fun a =>
-      absurd (PropositionE1.one_le_of_coefficientField' hd a) hΛ⟩
+      absurd (haveI : NeZero d := ⟨hd.ne'⟩; one_le_of_coefficientField a) hΛ⟩
   obtain ⟨γ, hγ, C, hC⟩ := greenHolderGain_pole_zero hd hΛ hE3 hCD
   refine ⟨γ, hγ, C, fun a P DxP DyP hP α hα s hs x y ρ hρ z hz w hw => ?_⟩
   have h := hC (translate x a) _ _ _ (isParabolicGreenFunction_translate a x hP) α hα s hs

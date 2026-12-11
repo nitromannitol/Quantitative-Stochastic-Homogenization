@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.MeasurableRepresentative
 /-!
 # Proposition E.1 from Lemma E.8: `P` is the parabolic Green function
 
-Third piece of the proof of Proposition E.1 from Lemma E.8 (AKM.txt 30754-30790): with
+Third piece of the proof of Proposition E.1 from Lemma E.8 (AKM.txt 30754-30799): with
 `P(t, x, y) := u_y(x, t)` (`PropositionE1.green`), "(E.2) is valid, and (E.3), (E.4) follow by
 Lemma E.8".
 
@@ -13,7 +13,8 @@ Lemma E.8".
   (`measurable_repGrad`), and it is the weak gradient almost everywhere (`repGrad_ae_eq`,
   Lebesgue differentiation). The gradients of the columns of Lemma E.8 are chosen separately for
   each pole, so they need not be measurable in the pole; (E.9) needs `∇ₓP(t, x, y)` as a function
-  of `y`.
+  of `y`. Filled gap: a jointly measurable gradient representative (Lemma E.8 gives one gradient
+  per pole).
 * `isHalfSpaceParabolicSolution_congr`: a half-space solution keeps solving after changing the
   function at nonpositive times and the gradient on a null set of each slice.
 * `isParabolicGreenFunction_green`: (E.1)-(E.4), with `∇_yP(t, x, ·) := repGrad P(t, x, ·)` and
@@ -40,7 +41,8 @@ def moll (d n : ℕ) : Vec d → ℝ := (representativeBump d n).normed volume
 def gradObs (n : ℕ) (f : Vec d → ℝ) (y : Vec d) (i : Fin d) : ℝ :=
   ∫ w, f w * coordinateDerivative i (moll d n) (y - w)
 
-/-- **The mollified gradient representative** `limsup_n (ρₙ ⋆ ∇f)(y)`. -/
+/-- **The mollified gradient representative** `limsup_n (ρₙ ⋆ ∇f)(y)`. Filled gap: a jointly
+measurable gradient representative (Lemma E.8 gives one gradient per pole). -/
 def repGrad (f : Vec d → ℝ) (y : Vec d) : Vec d :=
   fun i => limsup (fun n => gradObs n f y i) atTop
 
@@ -118,7 +120,8 @@ theorem measurable_repGrad {X : Type*} [MeasurableSpace X] {F : X → Vec d → 
 /-! ## Changing a half-space solution on null sets -/
 
 /-- **A half-space solution keeps solving** after changing the function at nonpositive times and
-the gradient, by a measurable one, on a null set of each slice `t > 0`. -/
+the gradient, by a measurable one, on a null set of each slice `t > 0`. Filled gap: a jointly
+measurable gradient representative (Lemma E.8 gives one gradient per pole). -/
 theorem isHalfSpaceParabolicSolution_congr {a : CoefficientField d Λ} {v v' : Vec d × ℝ → ℝ}
     {Dv Dv' : Vec d × ℝ → Vec d} (h : IsHalfSpaceParabolicSolution a v Dv)
     (hv : ∀ z : Vec d × ℝ, 0 < z.2 → v' z = v z) (hm : Measurable Dv')
@@ -207,7 +210,8 @@ theorem exists_gauss (hE : ∀ y, E8Column β C a y (u y) (Du y)) :
     have hs : euclideanSq (x - y) = 0 := by simp [euclideanSq, dot]
     rw [h1, hs]
     simp
-  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos (one_le_of_coefficientField' hd a)
+  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos
+      (haveI : NeZero d := ⟨hd.ne'⟩; one_le_of_coefficientField a)
   refine ⟨|C (2 * Λ)⁻¹|, (2 * Λ)⁻¹, abs_nonneg _, by positivity, fun y x t ht => ?_⟩
   calc u y (x, t) ≤ |u y (x, t)| := le_abs_self _
     _ ≤ _ := (hE y).gauss ht (half_inv_mem hΛ) x
@@ -270,7 +274,7 @@ theorem hasWeakGradient_gradY (hE : ∀ y, E8Column β C a y (u y) (Du y)) {t : 
   rw [hy]
 
 /-- **(E.1)-(E.4)**: `P` (`green u`), with `∇ₓP = gradX u` and `∇_yP = gradY u`, is a parabolic
-Green function (AKM.txt 30754-30790: "(E.2) is valid, and (E.3), (E.4) follow by Lemma E.8"). -/
+Green function (AKM.txt 30754-30799: "(E.2) is valid, and (E.3), (E.4) follow by Lemma E.8"). -/
 theorem isParabolicGreenFunction_green (hE : ∀ y, E8Column β C a y (u y) (Du y)) :
     IsParabolicGreenFunction a (green u) (gradX u) (gradY u) := by
   have hcol : ∀ y, IsGreenColumn a (u y) (Du y) y := fun y => (hE y).isGreenColumn
@@ -303,7 +307,7 @@ theorem isParabolicGreenFunction_green (hE : ∀ y, E8Column β C a y (u y) (Du 
     refine lintegral_congr fun y => ?_
     rw [green_symm hcol ht, green_of_pos ht]
 
-/-- **(E.7)** = (E.30) (AKM.txt 30791: "(E.7), (E.8), (E.11) are all consequences of
+/-- **(E.7)** = (E.30) (AKM.txt 30800-30801: "(E.7), (E.8), (E.11) are all consequences of
 Lemma E.8"). -/
 theorem abs_green_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {α : ℝ} (hα : α ∈ Ioo 0 Λ⁻¹)
     {t : ℝ} (ht : 0 < t) (x y : Vec d) :
@@ -323,18 +327,6 @@ variable {β : ℝ} {C : ℝ → ℝ} {a : CoefficientField d Λ} {u : Vec d →
 private theorem euclideanSq_nonneg_g (x : Vec d) : 0 ≤ euclideanSq x := by
   unfold euclideanSq dot; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
 
-/-- `B_r(y)` lies in the closed sup-norm ball of radius `r`. -/
-theorem ball_subset_metric_closedBall (y : Vec d) (r : ℝ) :
-    ball y r ⊆ Metric.closedBall y r := fun x (hx : euclideanNorm (x - y) < r) => by
-  rw [Metric.mem_closedBall, dist_eq_norm]
-  exact ((norm_le_euclideanNorm _).trans_lt hx).le
-
-/-- The centre lies in its ball of positive radius. -/
-theorem mem_ball_self' (y : Vec d) {r : ℝ} (hr : 0 < r) : y ∈ ball y r := by
-  show euclideanNorm (y - y) < r
-  rw [sub_self]
-  simpa [euclideanNorm, euclideanSq, dot] using hr
-
 /-- `t^{-d/2} e^{-c/t} → 0` as `t ↓ 0`. -/
 theorem tendsto_rpow_mul_exp_neg_div {c : ℝ} (hc : 0 < c) :
     Tendsto (fun t : ℝ => t ^ (-(d : ℝ) / 2) * Real.exp (-c / t)) (𝓝[>] 0) (𝓝 0) := by
@@ -345,7 +337,8 @@ theorem tendsto_rpow_mul_exp_neg_div {c : ℝ} (hc : 0 < c) :
   simp only [Function.comp]
   rw [Real.inv_rpow ht.le, ← Real.rpow_neg ht.le, neg_div, div_eq_mul_inv (-c) t, neg_mul]
 
-/-- **(E.11)** from (E.33) and (E.30) (AKM.txt 30791): for `f ∈ L¹_loc` with
+/-- Filled gap: (E.33) is for `f ∈ L¹`, (E.11) for `f ∈ L¹_loc`. **(E.11)** from (E.33) and (E.30)
+(AKM.txt 30800-30801): for `f ∈ L¹_loc` with
 `∫ |f| e^{-k|x - y|²} < ∞` and a Lebesgue point `y`, `∫ P(t, x, y) f(x) dx → f(y)`. (E.33) is
 for `f ∈ L¹`: it is applied to `f 1_{B_1(y)}`; on `ℝ^d \ B_1(y)` the bound (E.30) gives
 `P(t, x, y) ≤ C t^{-d/2} e^{-α/(8t)} e^{-k|x - y|²}` for small `t`. -/
@@ -365,7 +358,8 @@ theorem tendsto_integral_green_mul (hE : ∀ y, E8Column β C a y (u y) (Du y)) 
         Subsingleton.elim x y]
     simp_rw [h1]
     rw [integral_const, smul_eq_mul, measureReal_def, hvol, ENNReal.toReal_one, one_mul]
-  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos (one_le_of_coefficientField' hd a)
+  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos
+      (haveI : NeZero d := ⟨hd.ne'⟩; one_le_of_coefficientField a)
   have hα := half_inv_mem hΛ
   set α : ℝ := (2 * Λ)⁻¹ with hαdef
   have hα0 : 0 < α := hα.1
@@ -386,7 +380,7 @@ theorem tendsto_integral_green_mul (hE : ∀ y, E8Column β C a y (u y) (Du y)) 
       (c := 1) (Eventually.of_forall fun x => by
         rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
         nlinarith [euclideanSq_nonneg_g (x - y)])
-  have hfy : f₁ y = f y := indicator_of_mem (mem_ball_self' y one_pos) f
+  have hfy : f₁ y = f y := indicator_of_mem (mem_ball_self y one_pos) f
   have hy1 : Tendsto (fun h => ⨍ x in ball y h, |f₁ x - f₁ y|) (𝓝[>] 0) (𝓝 0) := by
     refine hy.congr' ?_
     filter_upwards [Ioo_mem_nhdsGT one_pos] with h hh

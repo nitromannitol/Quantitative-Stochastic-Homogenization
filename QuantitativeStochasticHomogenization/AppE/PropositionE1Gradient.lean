@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 # Proposition E.1 from Lemma E.8: the gradient bound (E.8)
 
 Fourth piece of the proof of Proposition E.1 from Lemma E.8: "(E.7), (E.8), (E.11) are all
-consequences of Lemma E.8" (AKM.txt 30791). (E.8) is (E.31) integrated over the times of the
-cylinder `Q_r(t, x) = (t - r², t) × B_r(x)`. Two adjustments, not printed:
+consequences of Lemma E.8" (AKM.txt 30800-30801). (E.8) is (E.31) integrated over the times of
+the cylinder `Q_r(t, x) = (t - r², t) × B_r(x)`. Filled gap (two steps the print omits):
 
 * (E.31) bounds `∇u(τ, ·)` on balls of radius at most `√τ/2`, and `τ ∈ (t - r², t)` with
   `r ≤ √t/2` only gives `√τ/2 ≥ (√3/2) r`: the ball `B_r(x)` is covered by the balls `B_{r/2}(c)`,
@@ -32,28 +32,6 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-! ## Tools -/
 
-/-- `euclideanNorm` is continuous. -/
-theorem continuous_euclideanNorm' : Continuous (euclideanNorm : Vec d → ℝ) :=
-  Real.continuous_sqrt.comp (by unfold euclideanSq dot; fun_prop)
-
-/-- `|x - y| = |y - x|`. -/
-theorem euclideanNorm_sub_comm_g (x y : Vec d) : euclideanNorm (x - y) = euclideanNorm (y - x) := by
-  unfold euclideanNorm euclideanSq dot
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring
-
-/-- A ball of positive radius has positive volume. -/
-theorem volume_ball_ne_zero_g (z : Vec d) {r : ℝ} (hr : 0 < r) : volume (ball z r) ≠ 0 := by
-  have ho : IsOpen (ball z r) := by
-    show IsOpen {y : Vec d | euclideanNorm (y - z) < r}
-    exact isOpen_lt (continuous_euclideanNorm'.comp (continuous_id.sub continuous_const))
-      continuous_const
-  exact ho.measure_ne_zero volume ⟨z, mem_ball_self' z hr⟩
-
-/-- A ball has finite volume. -/
-theorem volume_ball_ne_top_g (z : Vec d) (r : ℝ) : volume (ball z r) ≠ ⊤ :=
-  ((measure_mono (ball_subset_metric_closedBall z r)).trans_lt measure_closedBall_lt_top).ne
-
 /-- The weighted triangle inequality `|a + b|² ≤ (1 + η)|a|² + (1 + η⁻¹)|b|²`. -/
 theorem euclideanSq_add_le_weighted {η : ℝ} (hη : 0 < η) (a b : Vec d) :
     euclideanSq (a + b) ≤ (1 + η) * euclideanSq a + (1 + η⁻¹) * euclideanSq b := by
@@ -74,17 +52,6 @@ theorem volume_ball_eq (w : Vec d) (ρ : ℝ) : volume (ball w ρ) = volume (bal
     simp only [ball, mem_ofPred_eq, mem_preimage, sub_zero, ← sub_eq_add_neg]
   rw [this, measure_preimage_add_right]
 
-/-- `|B_{L R}| = L^d |B_R|`. -/
-theorem volume_ball_zero_mul' {L : ℝ} (hL : 0 < L) (R : ℝ) :
-    volume (ball (0 : Vec d) (L * R)) = ENNReal.ofReal (L ^ d) * volume (ball (0 : Vec d) R) := by
-  have hs : ball (0 : Vec d) (L * R) = L • ball (0 : Vec d) R := by
-    ext x
-    rw [Set.mem_smul_set_iff_inv_smul_mem₀ hL.ne']
-    change euclideanNorm (x - 0) < L * R ↔ euclideanNorm (L⁻¹ • x - 0) < R
-    rw [sub_zero, sub_zero, euclideanNorm_smul_of_zero_le _ (inv_nonneg.2 hL.le),
-      inv_mul_lt_iff₀ hL]
-  rw [hs, MeasureTheory.Measure.addHaar_smul, Module.finrank_fin_fun, abs_of_pos (pow_pos hL d)]
-
 /-- **Averaging over the centres**: if every ball `B_ρ(w)`, `w ∈ A`, lies in `A'`, then
 `|B_ρ| ∫_A F ≤ ∫_{c ∈ A'} ∫_{B_ρ(c)} F`. -/
 theorem lintegral_le_lintegral_balls {F : Vec d → ℝ≥0∞} (hF : Measurable F)
@@ -93,7 +60,7 @@ theorem lintegral_le_lintegral_balls {F : Vec d → ℝ≥0∞} (hF : Measurable
     volume (ball (0 : Vec d) ρ) * ∫⁻ w in A, F w ≤ ∫⁻ c in A', ∫⁻ w in ball c ρ, F w := by
   set S : Set (Vec d × Vec d) := {p | euclideanNorm (p.2 - p.1) < ρ ∧ p.2 ∈ A} with hS
   have hSm : MeasurableSet S :=
-    (measurableSet_lt (continuous_euclideanNorm'.comp
+    (measurableSet_lt (euclideanNorm_continuous.comp
       (continuous_snd.sub continuous_fst)).measurable measurable_const).inter (measurable_snd hA)
   set H : Vec d × Vec d → ℝ≥0∞ := S.indicator (fun p => F p.2) with hH
   have hHm : Measurable H := (hF.comp measurable_snd).indicator hSm
@@ -105,9 +72,9 @@ theorem lintegral_le_lintegral_balls {F : Vec d → ℝ≥0∞} (hF : Measurable
       have hcw : ∀ c, H (c, w) = (ball w ρ).indicator (fun _ => F w) c := by
         intro c
         by_cases hc : euclideanNorm (c - w) < ρ
-        · have h1 : (c, w) ∈ S := ⟨(euclideanNorm_sub_comm_g w c).trans_lt hc, hw⟩
+        · have h1 : (c, w) ∈ S := ⟨(euclideanNorm_sub_comm w c).trans_lt hc, hw⟩
           rw [hH, indicator_of_mem h1, indicator_of_mem (show c ∈ ball w ρ from hc)]
-        · have h1 : (c, w) ∉ S := fun h => hc ((euclideanNorm_sub_comm_g c w).trans_lt h.1)
+        · have h1 : (c, w) ∉ S := fun h => hc ((euclideanNorm_sub_comm c w).trans_lt h.1)
           rw [hH, indicator_of_notMem h1, indicator_of_notMem (show c ∉ ball w ρ from hc)]
       simp_rw [hcw]
       rw [lintegral_indicator_const (measurableSet_ball' w ρ), volume_ball_eq w ρ]
@@ -130,7 +97,7 @@ theorem lintegral_le_lintegral_balls {F : Vec d → ℝ≥0∞} (hF : Measurable
       have h0 : ∀ w, H (c, w) = 0 := fun w => by
         rw [hH, indicator_of_notMem]
         rintro ⟨h1, h2⟩
-        exact hc (hAA w h2 c ((euclideanNorm_sub_comm_g c w).trans_lt h1))
+        exact hc (hAA w h2 c ((euclideanNorm_sub_comm c w).trans_lt h1))
       simp [h0]
   exact h1.trans (h2.le.trans h3)
 
@@ -161,9 +128,9 @@ theorem E8Column.lintegral_ball_le {y : Vec d} {u : Vec d × ℝ → ℝ} {Du : 
     positivity
   set B := ball c ρ with hBdef
   have hB0 : volume B ≠ 0 := by
-    exact volume_ball_ne_zero_g _ (by positivity)
+    exact volume_ball_ne_zero' _ (by positivity)
   have hBt : volume B ≠ ⊤ := by
-    exact volume_ball_ne_top_g _ _
+    exact volume_ball_ne_top' _ _
   set I := ∫⁻ w in B, ENNReal.ofReal (euclideanSq (Du (w, s))) with hI
   have hg := h.grad hs hα c hρ
   have hpow : ∀ w, ENNReal.ofReal (euclideanNorm (Du (w, s))) ^ (2 : ℝ) =
@@ -229,9 +196,9 @@ theorem lintegral_gradY_ball_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {s 
     Real.exp (-α₀ * euclideanSq (q - p) / (4 * s)) with hW
   have hρ : r / 2 ∈ Ioc (0 : ℝ) (Real.sqrt s / 2) := ⟨by positivity, by linarith⟩
   have hBρ0 : volume (ball (0 : Vec d) (r / 2)) ≠ 0 := by
-    exact volume_ball_ne_zero_g _ (by positivity)
+    exact volume_ball_ne_zero' _ (by positivity)
   have hBρt : volume (ball (0 : Vec d) (r / 2)) ≠ ⊤ := by
-    exact volume_ball_ne_top_g _ _
+    exact volume_ball_ne_top' _ _
   -- the averaging
   have hAA : ∀ w ∈ ball q r, ∀ c : Vec d, euclideanNorm (c - w) < r / 2 → c ∈ ball q (3 / 2 * r) :=
     fun w hw c hc => by
@@ -320,11 +287,12 @@ theorem lintegral_gradY_ball_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {s 
         (volume (ball q (3 / 2 * r)) * ENNReal.ofReal (W ^ 2)) by ring] at hfin
   have hcancel := (ENNReal.mul_le_mul_iff_right hBρ0 hBρt).1 hfin
   refine hcancel.trans (le_of_eq ?_)
-  rw [volume_ball_eq, volume_ball_zero_mul' (by norm_num : (0 : ℝ) < 3 / 2)]
+  rw [volume_ball_eq, volume_ball_zero_mul (by norm_num : (0 : ℝ) < 3 / 2)]
 
-/-- **(E.8) for `∇_yP(·, p, ·)` on the cylinder `Q_r(t, q)`** (AKM.txt 30791: a consequence of
-(E.31)): for `r ≤ √t/2` every time `τ ∈ (t - r², t)` has `τ > 3t/4`, so `r ≤ √τ` and
-`lintegral_gradY_ball_le` applies at `s = τ`; integrate over `τ`. -/
+/-- **(E.8) for `∇_yP(·, p, ·)` on the cylinder `Q_r(t, q)`** (AKM.txt 30800-30801: a consequence
+of (E.31)): for `r ≤ √t/2` every time `τ ∈ (t - r², t)` has `τ > 3t/4`, so `r ≤ √τ` and
+`lintegral_gradY_ball_le` applies at `s = τ`; integrate over `τ`. Filled gap: the averaging over
+the centres of the balls `B_{r/2}(c)` and the shift of the Gaussian centre (module docstring). -/
 theorem gradY_cylinder_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {α₀ α : ℝ} (hα₀ : 0 < α₀)
     (h01 : α₀ < α) (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) {t : ℝ} (ht : 0 < t) (p q : Vec d) {r : ℝ}
     (hr : r ∈ Ioc (0 : ℝ) (Real.sqrt t / 2)) :
@@ -381,9 +349,9 @@ theorem gradY_cylinder_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {α₀ α
           rw [setLIntegral_const, Real.volume_Ioo, show t - (t - r ^ 2) = r ^ 2 by ring,
             mul_comm]
   have hB0 : volume (ball q r) ≠ 0 := by
-    exact volume_ball_ne_zero_g _ (by positivity)
+    exact volume_ball_ne_zero' _ (by positivity)
   have hBt : volume (ball q r) ≠ ⊤ := by
-    exact volume_ball_ne_top_g _ _
+    exact volume_ball_ne_top' _ _
   have hvolQ : volume (backwardCylinder q t r) = volume (ball q r) * ENNReal.ofReal (r ^ 2) := by
     rw [backwardCylinder, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo,
       show t - (t - r ^ 2) = r ^ 2 by ring]
@@ -410,7 +378,7 @@ theorem gradY_cylinder_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {α₀ α
   have hnorm : spaceTimeMeanLpNorm (backwardCylinder q t r) 2
       (fun z => euclideanNorm (gradY u z.2 p z.1)) ≤ ENNReal.ofReal V := by
     have hmeas : Measurable (fun z : Vec d × ℝ => euclideanNorm (gradY u z.2 p z.1)) :=
-      continuous_euclideanNorm'.measurable.comp
+      euclideanNorm_continuous.measurable.comp
         (measurable_gradY_comp hE (f := fun z : Vec d × ℝ => (z.2, p, z.1)) (by fun_prop))
     rw [spaceTimeMeanLpNorm, eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
       hmeas.aestronglyMeasurable, lintegral_smul_measure]

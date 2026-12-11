@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.HeatKernelMass
 /-!
 # Proposition E.1 from Lemma E.8: the columns and the function `P`
 
-Second piece of the proof of Proposition E.1 from Lemma E.8 (AKM.txt 30754-30790, Step 1): "we
+Second piece of the proof of Proposition E.1 from Lemma E.8 (AKM.txt 30754-30799, Step 1): "we
 define P(t, x, y) := u(t, x), where u is the solution of Lemma E.8 with pole y".
 
 * `E8Column`: the conclusion of Lemma E.8 for one coefficient field and one pole, with
@@ -12,7 +12,7 @@ define P(t, x, y) := u(t, x), where u is the solution of Lemma E.8 with pole y".
 * `E8Column.isGreenColumn`: such a `u` is a column (`IsGreenColumn`, AppE/GreenColumn.lean):
   continuity from the Hölder continuity in (E.28), the bound from (E.30).
 * `green u t x y := u_y(x, t)` (`0` for `t ≤ 0`) for a family of columns: the symmetry (E.3)
-  (`green_symm`, the duality of AKM.txt 30757-30790), the Chapman-Kolmogorov identity
+  (`green_symm`, the duality of AKM.txt 30763-30789), the Chapman-Kolmogorov identity
   `green_add`, and the continuity on `(0, ∞) × ℝ^d × ℝ^d` (`continuousOn_green`: by
   `P(t, x, y) = ∫ P(t/2, w, x) P(t/2, w, y) dw` and dominated convergence with the Gaussian bound
   (E.30)).
@@ -29,7 +29,7 @@ namespace PropositionE1
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **The conclusion of Lemma E.8** (AKM.txt 30603-30660) for the coefficient field `a`, the pole
+/-- **The conclusion of Lemma E.8** (AKM.txt 30603-30654) for the coefficient field `a`, the pole
 `y`, the Hölder exponent `β` and the constants `C α`: (E.27)-(E.33) for `u` with spatial gradient
 `Du`. -/
 def E8Column (β : ℝ) (C : ℝ → ℝ) (a : CoefficientField d Λ) (y : Vec d)
@@ -146,14 +146,6 @@ theorem lintegral_eq_one (h : E8Column β C a y u Du) {t : ℝ} (ht : 0 < t) :
 
 end E8Column
 
-/-- `Λ ≥ 1` in positive dimension (ellipticity at `ξ = (1, …, 1)`). -/
-theorem one_le_of_coefficientField' (hd : 0 < d) (a : CoefficientField d Λ) : 1 ≤ Λ := by
-  have h := (a.elliptic 0 (fun _ => 1)).1.trans (a.elliptic 0 (fun _ => 1)).2
-  have e : euclideanSq (fun _ : Fin d => (1 : ℝ)) = d := by simp [euclideanSq, dot]
-  rw [e] at h
-  have hd' : (0 : ℝ) < d := Nat.cast_pos.2 hd
-  nlinarith
-
 /-- The exponent `α = (2Λ)⁻¹ ∈ (0, Λ⁻¹)` for `Λ > 0`. -/
 theorem half_inv_mem (hΛ : 0 < Λ) : (2 * Λ)⁻¹ ∈ Ioo (0 : ℝ) Λ⁻¹ :=
   ⟨by positivity, inv_strictAnti₀ hΛ (by linarith)⟩
@@ -176,7 +168,8 @@ theorem E8Column.isGreenColumn {β : ℝ} {C : ℝ → ℝ} {a : CoefficientFiel
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · refine ⟨1, fun t ht x => le_of_eq ?_⟩
     exact eq_one_of_dim_zero (f := fun x => u (x, t)) (h.lintegral_eq_one (hτ₀.trans_le ht)) x
-  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos (one_le_of_coefficientField' hd a)
+  have hΛ : 0 < Λ := lt_of_lt_of_le one_pos
+      (haveI : NeZero d := ⟨hd.ne'⟩; one_le_of_coefficientField a)
   refine ⟨|C (2 * Λ)⁻¹| * τ₀ ^ (-(d : ℝ) / 2), fun t ht x => ?_⟩
   have ht0 : 0 < t := hτ₀.trans_le ht
   have hg := h.gauss ht0 (half_inv_mem hΛ) x
@@ -200,7 +193,7 @@ section Family
 
 variable {a : CoefficientField d Λ} {u : Vec d → Vec d × ℝ → ℝ} {Du : Vec d → Vec d × ℝ → Vec d}
 
-/-- **The function `P` of the printed proof** (AKM.txt 30757): `P(t, x, y) := u_y(x, t)` for
+/-- **The function `P` of the printed proof** (AKM.txt 30791-30793): `P(t, x, y) := u_y(x, t)` for
 `t > 0`, `u_y` the column with pole `y`; `0` for `t ≤ 0`. -/
 def green (u : Vec d → Vec d × ℝ → ℝ) (t : ℝ) (x y : Vec d) : ℝ :=
   if 0 < t then u y (x, t) else 0
@@ -217,7 +210,7 @@ theorem green_nonneg (hcol : ∀ y, IsGreenColumn a (u y) (Du y) y) (t : ℝ) (x
   · exact (hcol y).nonneg (x, t) ht
   · exact le_rfl
 
-/-- **The symmetry (E.3)** (AKM.txt 30757-30790): `P(t, x, y) = P(t, y, x)`. -/
+/-- **The symmetry (E.3)** (AKM.txt 30763-30789): `P(t, x, y) = P(t, y, x)`. -/
 theorem green_symm (hcol : ∀ y, IsGreenColumn a (u y) (Du y) y) {t : ℝ} (ht : 0 < t)
     (x y : Vec d) : green u t x y = green u t y x := by
   rw [green_of_pos ht, green_of_pos ht]
@@ -251,7 +244,9 @@ private theorem euclideanSq_sub_comm_c (x y : Vec d) :
 /-- **The continuity of `P` on `(0, ∞) × ℝ^d × ℝ^d`** (part of Proposition E.1): by the symmetry
 and the Chapman-Kolmogorov identity `P(t, x, y) = ∫ u_w(x, t/2) u_w(y, t/2) dw`; each integrand
 is continuous in `(t, x, y)` and, near `(t₀, x₀, y₀)`, it is at most a Gaussian centred at `x₀`
-by (E.30) (dominated convergence). -/
+by (E.30) (dominated convergence). Filled gap: the continuity of `P` in `(t, x, y)` required by
+the statement (AKM 30198) is not argued in the print. It follows by the semigroup property
+(AKM 30171-30173, proved here from the duality: `IsGreenColumn.semigroup`) and (E.30). -/
 theorem continuousOn_green (hcol : ∀ y, IsGreenColumn a (u y) (Du y) y) {C α : ℝ} (hC : 0 ≤ C)
     (hα : 0 < α)
     (hG : ∀ (y x : Vec d) (t : ℝ), 0 < t →

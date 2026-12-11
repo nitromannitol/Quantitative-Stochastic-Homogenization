@@ -574,7 +574,7 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`; (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`, `AppE/GreenBoundsOfE1.lean`, library: printed step proved; inputs open) |
+| Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`; proved from Lemma E.8 (`propositionE1_of`, `AppE/PropositionE1Of.lean`; printed step proved; input `lemmaE8_statement`; route audit ra-c60; (E.9) by the printed route, filled gap c60fix-F1); (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`, `AppE/GreenBoundsOfE1.lean`, library: printed step proved; inputs open) |
 | Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires; range of `r` restated by erratum E3-r; `γ` chosen after `U` by erratum E3-gamma; ball case `propositionE3_balls_statement`, `AppE/PropositionE3Balls.lean`, batch b6 approved; the ball case from Proposition E.3, `propositionE3_balls_of_propositionE3`, library: printed step proved; inputs open) |
 | Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
 | Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
