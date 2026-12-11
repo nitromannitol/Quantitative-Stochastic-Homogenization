@@ -129,7 +129,7 @@ theorem hkPoly_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
   ring
 
 /-- `u^k ≤ 1 + u⁴` for `0 ≤ u` and `k ≤ 4`. -/
-private theorem pow_le_one_add_pow_four' {u : ℝ} (hu : 0 ≤ u) {k : ℕ} (hk : k ≤ 4) :
+theorem pow_le_one_add_pow_four' {u : ℝ} (hu : 0 ≤ u) {k : ℕ} (hk : k ≤ 4) :
     u ^ k ≤ 1 + u ^ 4 := by
   rcases le_total u 1 with h | h
   · linarith [pow_le_one₀ (n := k) hu h, pow_nonneg hu 4]
@@ -144,7 +144,7 @@ theorem weight_eq (z : Vec d) (s : ℝ) :
 /-! ## Pointwise bounds of the derivatives of `P̄` (FILL: direct computation) -/
 
 /-- The frame facts of `A` used below. -/
-private theorem frame_facts {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem frame_facts {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) :
     (∀ z : Vec d, ∀ i, |(A⁻¹ *ᵥ z) i| ≤ euclideanNorm z) ∧ (∀ i j, |A⁻¹ i j| ≤ 1) ∧
       (∀ t : ℝ, 0 < t → ∀ z, 0 ≤ homogenizedHeatKernel A t z) ∧
@@ -185,7 +185,7 @@ theorem pw_first {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     _ ≤ _ := mul_le_mul_of_nonneg_left key hp0
 
 /-- The factor of `∂_i∂_jP̄`: `|b_ib_j/(4s⁴) − (A⁻¹)_{ij}/(2s²)| ≤ ((|z|/s)²/4 + 1/2)/s²`. -/
-private theorem abs_second_factor_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem abs_second_factor_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d)
     (i j : Fin d) :
     |(A⁻¹ *ᵥ z) i * (A⁻¹ *ᵥ z) j / (4 * (s ^ 2) ^ 2) - A⁻¹ i j / (2 * s ^ 2)| ≤
@@ -205,7 +205,7 @@ private theorem abs_second_factor_le {A : Mat d} (hsymm : A.transpose = A) {Λ :
     (div_le_div_of_nonneg_right (hA1 i j) (by positivity))
 
 /-- `|∂_i∂_jP̄(s², z)| ≤ P̄(s², z)(1 + (|z|/s)⁴)/s²`. -/
-private theorem pw_second {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem pw_second {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d)
     (i j : Fin d) :
     |coordinateDerivative i (coordinateDerivative j (homogenizedHeatKernel A (s ^ 2))) z| ≤
@@ -227,13 +227,13 @@ private theorem pw_second {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     _ = _ := by ring
 
 /-- `(B e_i)_j = B_{ji}`. -/
-private theorem mulVec_unitVector_apply_hk (B : Mat d) (i j : Fin d) :
+theorem mulVec_unitVector_apply_hk (B : Mat d) (i j : Fin d) :
     (B *ᵥ unitVector i) j = B j i := by
   simp [unitVector, Matrix.mulVec, dotProduct, Pi.single_apply]
 
 /-- **The third derivatives of `P̄`** (FILL): `∂_i∂_j∂_kP̄ = ∂_iP̄ · (b_jb_k/(4t²) − (A⁻¹)_{jk}/(2t))
 + P̄ ((A⁻¹)_{ji}b_k + b_j(A⁻¹)_{ki})/(4t²)`, `b = A⁻¹x`. -/
-private theorem coordinateDerivative_three_hk {A : Mat d} (hsymm : A.transpose = A) (t : ℝ)
+theorem coordinateDerivative_three_hk {A : Mat d} (hsymm : A.transpose = A) (t : ℝ)
     (x : Vec d) (i j k : Fin d) :
     coordinateDerivative i (coordinateDerivative j (coordinateDerivative k
         (homogenizedHeatKernel A t))) x =
@@ -265,7 +265,7 @@ private theorem coordinateDerivative_three_hk {A : Mat d} (hsymm : A.transpose =
   simp only [Pi.mul_apply, zero_smul, add_zero, mulVec_unitVector_apply_hk]
 
 /-- `|∂_i∂_j∂_kP̄(s², z)| ≤ 2P̄(s², z)(1 + (|z|/s)⁴)/s³`. -/
-private theorem pw_third {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem pw_third {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d)
     (i j k : Fin d) :
     |coordinateDerivative i (coordinateDerivative j (coordinateDerivative k
@@ -340,7 +340,7 @@ private theorem abs_time_factor_le {A : Mat d} (hsymm : A.transpose = A) {Λ : �
   exact add_le_add le_rfl (div_le_div_of_nonneg_right (hq1 z) (by positivity))
 
 /-- `|∂ₜP̄(s², z)| ≤ (d + 2)P̄(s², z)(1 + (|z|/s)⁴)/s²`, on the explicit value. -/
-private theorem pw_time {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem pw_time {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d) :
     |homogenizedHeatKernel A (s ^ 2) z *
         (-(d : ℝ) / (2 * s ^ 2) + dot z (A⁻¹ *ᵥ z) / (4 * (s ^ 2) ^ 2))| ≤
@@ -366,7 +366,7 @@ private theorem pw_time {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
         nlinarith [mul_nonneg hd (mul_nonneg hp0 hu4), mul_nonneg hp0 hu4]
 
 /-- `|∂ₜ∂_kP̄(s², z)| ≤ (d + 2)P̄(s², z)(1 + (|z|/s)⁴)/s³`, on the explicit value. -/
-private theorem pw_time_first {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
+theorem pw_time_first {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d)
     (k : Fin d) :
     |homogenizedHeatKernel A (s ^ 2) z *

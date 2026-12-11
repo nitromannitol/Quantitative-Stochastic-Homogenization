@@ -11,10 +11,6 @@ the jointly measurable version `coefficientVersion a x`, so both integrals are i
 measurable functions: the flux averages are jointly measurable in the center, the radius and the
 coefficient field (`measurable_fluxAverage_uncurry`), and the trial values in the center and the
 coefficient field (`measurable_trialValue_uncurry`).
-
-This removes these two measurability hypotheses from the linear estimate and Lemma 4.13 at the
-exponent `d/2` (`commutator_linearAverage_half_dim`) and from (5.58)
-(`estimate558_of_heatBound_rate_measurable_J1Heat`).
 -/
 
 open MeasureTheory Filter
@@ -94,43 +90,6 @@ theorem measurable_trialValue_uncurry (S : HomogenizationData P) (r : ℝ) (p q 
     simp only [F, Ψ, hx]
   rw [hfun]
   exact (hF.stronglyMeasurable.integral_prod_right' (ν := (volume : Measure (Vec d)))).measurable
-
-/-- **Lemma 4.13 and the linear estimate at the exponent `d/2`** as in
-`linearAverageEstimate_half_dim`, without the measurability hypotheses on the flux averages and the
-trial values. -/
-theorem commutator_linearAverage_half_dim [IsProbabilityMeasure P] (hd : 2 ≤ d)
-    (S : HomogenizationData P) (hΛ : 0 < Λ) (hspan : ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a)
-    (hrate : ∀ τ : ℝ, 0 < τ → τ < d → ∃ C μ : ℝ, 0 < C ∧ 0 < μ ∧
-      GaussianCorrectorRate P S τ C μ)
-    (hexp : ∀ β : ℝ, 0 < β → β ≤ d → ExpectedAveragesEstimate P S β)
-    (hmeasJ : ∀ (r : ℝ) (p q : Vec d),
-      Measurable fun w : CoefficientField d Λ × Vec d => J1Heat w.1 w.2 r p q)
-    {Ck : ℝ} (hheat : HeatIdentityBound P S Ck)
-    (h411 : LocalizationEstimates P localSigma J1Heat)
-    (h412 : FluctuationEstimates P localSigma J1Heat) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
-    CommutatorEstimate P S s ((d : ℝ) / 2) ∧ LinearAverageEstimate P S s ((d : ℝ) / 2) :=
-  linearAverageEstimate_half_dim hd S hΛ hspan hrate hexp hmeasJ
-    (measurable_trialValue_uncurry S) (measurable_fluxAverage_uncurry S) hheat h411 h412 hs0 hs2
-
-/-- **(5.58) and Theorem 4.6 (ii)** as in `estimate558_of_heatBound_and_rate`, without the
-measurability hypotheses on the flux averages and the trial values. -/
-theorem estimate558_of_heatBound_rate_measurable_J1Heat [IsProbabilityMeasure P] (hd : 2 ≤ d)
-    (S : HomogenizationData P) (hΛ : 0 < Λ) (hspan : ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a)
-    (hrate : ∀ τ : ℝ, 0 < τ → τ < d → ∃ C μ : ℝ, 0 < C ∧ 0 < μ ∧
-      GaussianCorrectorRate P S τ C μ)
-    (hexp : ∀ β : ℝ, 0 < β → β ≤ d → ExpectedAveragesEstimate P S β)
-    (hmeasJ : ∀ (r : ℝ) (p q : Vec d),
-      Measurable fun w : CoefficientField d Λ × Vec d => J1Heat w.1 w.2 r p q)
-    {Ck : ℝ} (hheat : HeatIdentityBound P S Ck)
-    (h411 : LocalizationEstimates P localSigma J1Heat)
-    (h412 : FluctuationEstimates P localSigma J1Heat) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
-    ExpectationJ1Estimate P S.homogenized d ∧
-      ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
-        euclideanNorm p < 1 → euclideanNorm q < 1 →
-        OsBound P (fun a => |J1Heat a z r p q - homogenizedJ1 S.homogenized p q|) s
-          (C * r ^ (-((d : ℝ) / 2))) :=
-  estimate558_of_heatBound_and_rate hd S hΛ hspan hrate hexp hmeasJ
-    (measurable_trialValue_uncurry S) (measurable_fluxAverage_uncurry S) hheat h411 h412 hs0 hs2
 
 end Measurability
 

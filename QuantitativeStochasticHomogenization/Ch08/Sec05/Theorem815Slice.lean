@@ -264,6 +264,51 @@ approved deterministic replacement `green_slice_large` (covering by `C(d)` balls
 Lemmas 8.2, 8.1 and (8.47) on each); the radii `r ∈ [X(x), √t/8]` follow the printed display
 (`green_slice_small`). The slice at the exact time `t` (8.5-c (i), a fill) is
 `green_slice_le_of_ae`. (8.52) is (8.51) at `(y, x)` with the symmetry (E.3), as printed (20132). -/
+theorem theorem_8_15_first_second_of_centred_of_grad {Λ α α₁ K CL C₁ C₂ : ℝ} (hd : 2 ≤ d)
+    (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂)
+    (h81 : CentredLemma81 d Λ C₁) (h82 : CentredLemma82 d Λ C₂) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP →
+      (∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y)) →
+      (∀ t x, 0 < t → HasWeakGradient univ (fun y => P t x y) (fun y => DyP t x y)) →
+      NashAronsonUpperBound P α₁ K → (∀ x, 1 ≤ X x) → ParabolicLipschitzEstimateAbove a X CL →
+      (∀ (x y : Vec d) (t : ℝ), 0 < t → X x ≤ Real.sqrt t →
+        ∀ r : ℝ, X x ≤ r → r ≤ Real.sqrt t →
+          MemLp (fun x' => DxP t x' y) 2 (volume.restrict (ball x r)) ∧
+          setMeanLpNorm volume (ball x r) 2 (fun x' => euclideanNorm (DxP t x' y)) ≤
+            ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+              Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) ∧
+      (∀ (x y : Vec d) (t : ℝ), 0 < t → X y ≤ Real.sqrt t →
+        ∀ r : ℝ, X y ≤ r → r ≤ Real.sqrt t →
+          MemLp (fun y' => DyP t x y') 2 (volume.restrict (ball y r)) ∧
+          setMeanLpNorm volume (ball y r) 2 (fun y' => euclideanNorm (DyP t x y')) ≤
+            ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+              Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) := by
+  obtain ⟨C, hC, hfirst⟩ := theorem_8_15_first_of_centred hd hα hαα hK hCL hC₁ hC₂ h81 h82
+  refine ⟨C, hC, fun a P DxP DyP X hP hDx hDy hNA hX1 hX => ?_⟩
+  have first := hfirst a P DxP DyP X hP hDx hNA hX1 hX
+  refine ⟨first, fun x y t ht hXt r hXr hr => ?_⟩
+  obtain ⟨h1, h2⟩ := first y x t ht hXt r hXr hr
+  have hw : HasWeakGradient univ (fun y' => P t x y') (fun y' => DxP t y' x) := by
+    have h := hDx t x ht
+    have e : (fun y' => P t y' x) = fun y' => P t x y' := funext fun y' => hP.symm t ht y' x
+    rwa [e] at h
+  have heq : ∀ᵐ y', DxP t y' x = DyP t x y' := by
+    filter_upwards [HasWeakGradient.ae_eq isOpen_univ hw (hDy t x ht)] with y' hy'
+    exact hy' (mem_univ _)
+  have heqU : (fun y' => DxP t y' x) =ᵐ[volume.restrict (ball y r)] fun y' => DyP t x y' :=
+    ae_restrict_of_ae heq
+  refine ⟨h1.ae_eq heqU, ?_⟩
+  have hn : (fun y' => euclideanNorm (DxP t y' x)) =ᵐ[((volume (ball y r))⁻¹ •
+      volume.restrict (ball y r))] fun y' => euclideanNorm (DyP t x y') :=
+    Measure.ae_smul_measure (heqU.mono fun y' hy' => by simp only [hy']) _
+  unfold setMeanLpNorm at h2 ⊢
+  rw [← eLpNorm_congr_ae hn]
+  rwa [euclideanSq_sub_comm y x] at h2
+
+/-- `theorem_8_15_first_second_of_centred_of_grad` under `IsParabolicGreenRegular` (its first two
+clauses). -/
 theorem theorem_8_15_first_second_of_centred {Λ α α₁ K CL C₁ C₂ : ℝ} (hd : 2 ≤ d)
     (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂)
     (h81 : CentredLemma81 d Λ C₁) (h82 : CentredLemma82 d Λ C₂) :
@@ -283,31 +328,38 @@ theorem theorem_8_15_first_second_of_centred {Λ α α₁ K CL C₁ C₂ : ℝ} 
           setMeanLpNorm volume (ball y r) 2 (fun y' => euclideanNorm (DyP t x y')) ≤
             ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
               Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) := by
-  obtain ⟨C, hC, hfirst⟩ := theorem_8_15_first_of_centred hd hα hαα hK hCL hC₁ hC₂ h81 h82
-  refine ⟨C, hC, fun a P DxP DyP DDP X hP hR hNA hX1 hX => ?_⟩
-  have first := hfirst a P DxP DyP X hP hR.1 hNA hX1 hX
-  refine ⟨first, fun x y t ht hXt r hXr hr => ?_⟩
-  obtain ⟨h1, h2⟩ := first y x t ht hXt r hXr hr
-  have hw : HasWeakGradient univ (fun y' => P t x y') (fun y' => DxP t y' x) := by
-    have h := hR.1 t x ht
-    have e : (fun y' => P t y' x) = fun y' => P t x y' := funext fun y' => hP.symm t ht y' x
-    rwa [e] at h
-  have heq : ∀ᵐ y', DxP t y' x = DyP t x y' := by
-    filter_upwards [HasWeakGradient.ae_eq isOpen_univ hw (hR.2.1 t x ht)] with y' hy'
-    exact hy' (mem_univ _)
-  have heqU : (fun y' => DxP t y' x) =ᵐ[volume.restrict (ball y r)] fun y' => DyP t x y' :=
-    ae_restrict_of_ae heq
-  refine ⟨h1.ae_eq heqU, ?_⟩
-  have hn : (fun y' => euclideanNorm (DxP t y' x)) =ᵐ[((volume (ball y r))⁻¹ •
-      volume.restrict (ball y r))] fun y' => euclideanNorm (DyP t x y') :=
-    Measure.ae_smul_measure (heqU.mono fun y' hy' => by simp only [hy']) _
-  unfold setMeanLpNorm at h2 ⊢
-  rw [← eLpNorm_congr_ae hn]
-  rwa [euclideanSq_sub_comm y x] at h2
+  obtain ⟨C, hC, h⟩ := theorem_8_15_first_second_of_centred_of_grad (Λ := Λ) (α := α) (α₁ := α₁)
+    (K := K) (CL := CL) (C₁ := C₁) (C₂ := C₂) hd hα hαα hK hCL hC₁ hC₂ h81 h82
+  exact ⟨C, hC, fun a P DxP DyP _ X hP hR => h a P DxP DyP X hP hR.1 hR.2.1⟩
 
 /-- **Theorem 8.15, (8.51) and (8.52)** (the first two conjuncts of `theorem_8_15_statement`), with
 Lemmas 8.1 and 8.2 at a general centre (`lemma_8_1_at`, `lemma_8_2_at`); see
 `theorem_8_15_first_second_of_centred` for the route and erratum 8.5-c. -/
+theorem theorem_8_15_first_second_of_grad (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+    (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : ℝ → Vec d → Vec d → Vec d) (X : Vec d → ℝ),
+      IsParabolicGreenFunction a P DxP DyP →
+      (∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y)) →
+      (∀ t x, 0 < t → HasWeakGradient univ (fun y => P t x y) (fun y => DyP t x y)) →
+      NashAronsonUpperBound P α₁ K → (∀ x, 1 ≤ X x) → ParabolicLipschitzEstimateAbove a X CL →
+      (∀ (x y : Vec d) (t : ℝ), 0 < t → X x ≤ Real.sqrt t →
+        ∀ r : ℝ, X x ≤ r → r ≤ Real.sqrt t →
+          MemLp (fun x' => DxP t x' y) 2 (volume.restrict (ball x r)) ∧
+          setMeanLpNorm volume (ball x r) 2 (fun x' => euclideanNorm (DxP t x' y)) ≤
+            ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+              Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) ∧
+      (∀ (x y : Vec d) (t : ℝ), 0 < t → X y ≤ Real.sqrt t →
+        ∀ r : ℝ, X y ≤ r → r ≤ Real.sqrt t →
+          MemLp (fun y' => DyP t x y') 2 (volume.restrict (ball y r)) ∧
+          setMeanLpNorm volume (ball y r) 2 (fun y' => euclideanNorm (DyP t x y')) ≤
+            ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
+              Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) := by
+  obtain ⟨C₁, hC₁, h81⟩ := lemma_8_1_at (d := d) hΛ (by omega)
+  obtain ⟨C₂, hC₂, h82⟩ := lemma_8_2_at d Λ
+  exact theorem_8_15_first_second_of_centred_of_grad hd hα hαα hK hCL hC₁ hC₂ h81 h82
+
+/-- `theorem_8_15_first_second_of_grad` under `IsParabolicGreenRegular` (its first two clauses). -/
 theorem theorem_8_15_first_second (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
@@ -326,9 +378,8 @@ theorem theorem_8_15_first_second (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤
           setMeanLpNorm volume (ball y r) 2 (fun y' => euclideanNorm (DyP t x y')) ≤
             ENNReal.ofReal (C * t ^ (-(d : ℝ) / 2 - 1 / 2) *
               Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) := by
-  obtain ⟨C₁, hC₁, h81⟩ := lemma_8_1_at (d := d) hΛ (by omega)
-  obtain ⟨C₂, hC₂, h82⟩ := lemma_8_2_at d Λ
-  exact theorem_8_15_first_second_of_centred hd hα hαα hK hCL hC₁ hC₂ h81 h82
+  obtain ⟨C, hC, h⟩ := theorem_8_15_first_second_of_grad d Λ α α₁ K CL hd hΛ hα hαα hK hCL
+  exact ⟨C, hC, fun a P DxP DyP _ X hP hR => h a P DxP DyP X hP hR.1 hR.2.1⟩
 
 /-- **Theorem 8.15, (8.51)** with the weak `x`-gradient at every time as the only regularity of
 `P`, with Lemmas 8.1 and 8.2 at a general centre (`lemma_8_1_at`, `lemma_8_2_at`); see

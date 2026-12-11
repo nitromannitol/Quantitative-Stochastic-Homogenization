@@ -12,10 +12,11 @@ The flux averages and the trial values are the averages of the jointly measurabl
 densities (`fluxAverage_eq_integral_fluxDensity`, `trialValue_eq_integral_densities`); they are
 jointly measurable (`measurable_fluxAverage_uncurry`, `measurable_trialValue_uncurry`), and by
 `expectedAveragesEstimate_of_rate` the expectations (1) follow from Proposition 3.21 and the
-assumptions on the law. Hence
-`estimate558_of_heatBound_and_law`: (5.58) and Theorem 4.6 (ii) from (4.12), Proposition 3.21 at
-every exponent in `(0, d)`, the measurability of `J₁`, the bound from the heat identity (H), and the
-conclusions of Propositions 4.11 and 4.12.
+assumptions on the law.
+
+The per-law forms of (5.58) that this module proved were retired with the old route of
+Lemma 4.13 (DEVIATIONS RW-4.13). (5.58) and Theorem 4.6 (ii) are `J1Heat_sub_homogenizedJ1`
+and `uniformExpectationJ1_holds`, with constants chosen before the law.
 -/
 
 open MeasureTheory Filter Set
@@ -47,54 +48,4 @@ theorem trialValue_eq_integral_densities (S : HomogenizationData P) (a : Coeffic
   rw [hx1, hx2]
 
 end Measurability
-
-/-- **(5.58) and Theorem 4.6 (ii)** from the structure (4.12) of `A₁`, Proposition 3.21 at every
-exponent `τ ∈ (0, d)`, the measurability of `J₁`, the bound from the heat identity (H), and the
-conclusions of Propositions 4.11 and 4.12, for a law satisfying (0.10)–(0.11). -/
-theorem estimate558_of_heatBound_and_law {P : Measure (CoefficientField d Λ)}
-    (hP : LawHypotheses P) (hd : 2 ≤ d) (S : HomogenizationData P) (hΛ : 0 < Λ)
-    (hspan : ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a)
-    (hrate : ∀ τ : ℝ, 0 < τ → τ < d → ∃ C μ : ℝ, 0 < C ∧ 0 < μ ∧
-      GaussianCorrectorRate P S τ C μ)
-    (hmeasJ : ∀ (r : ℝ) (p q : Vec d),
-      Measurable fun w : CoefficientField d Λ × Vec d => J1Heat w.1 w.2 r p q)
-    {Ck : ℝ} (hheat : HeatIdentityBound P S Ck)
-    (h411 : LocalizationEstimates P localSigma J1Heat)
-    (h412 : FluctuationEstimates P localSigma J1Heat) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
-    ExpectationJ1Estimate P S.homogenized d ∧
-      ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
-        euclideanNorm p < 1 → euclideanNorm q < 1 →
-        OsBound P (fun a => |J1Heat a z r p q - homogenizedJ1 S.homogenized p q|) s
-          (C * r ^ (-((d : ℝ) / 2))) := by
-  have : IsProbabilityMeasure P := hP.1
-  have hdr : (1 : ℝ) < d := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    linarith
-  obtain ⟨C1, μ1, -, hμ1, hr1⟩ := hrate 1 one_pos hdr
-  exact estimate558_of_heatBound_and_rate hd S hΛ hspan hrate
-    (fun β hβ _ => expectedAveragesEstimate_of_rate hP S hΛ.le one_pos hμ1 hr1 hβ) hmeasJ
-    (measurable_trialValue_uncurry S) (measurable_fluxAverage_uncurry S) hheat h411 h412 hs0 hs2
-
-/-- **Lemma 4.13 and the linear estimate at the exponent `d/2`** without the expectations (1) and
-the measurability of the trial and of the flux averages as hypotheses. -/
-theorem linearAverageEstimate_half_dim_of_law {P : Measure (CoefficientField d Λ)}
-    (hP : LawHypotheses P) (hd : 2 ≤ d) (S : HomogenizationData P) (hΛ : 0 < Λ)
-    (hspan : ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a)
-    (hrate : ∀ τ : ℝ, 0 < τ → τ < d → ∃ C μ : ℝ, 0 < C ∧ 0 < μ ∧
-      GaussianCorrectorRate P S τ C μ)
-    (hmeasJ : ∀ (r : ℝ) (p q : Vec d),
-      Measurable fun w : CoefficientField d Λ × Vec d => J1Heat w.1 w.2 r p q)
-    {Ck : ℝ} (hheat : HeatIdentityBound P S Ck)
-    (h411 : LocalizationEstimates P localSigma J1Heat)
-    (h412 : FluctuationEstimates P localSigma J1Heat) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
-    CommutatorEstimate P S s ((d : ℝ) / 2) ∧ LinearAverageEstimate P S s ((d : ℝ) / 2) := by
-  have : IsProbabilityMeasure P := hP.1
-  have hdr : (1 : ℝ) < d := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    linarith
-  obtain ⟨C1, μ1, -, hμ1, hr1⟩ := hrate 1 one_pos hdr
-  exact linearAverageEstimate_half_dim hd S hΛ hspan hrate
-    (fun β hβ _ => expectedAveragesEstimate_of_rate hP S hΛ.le one_pos hμ1 hr1 hβ) hmeasJ
-    (measurable_trialValue_uncurry S) (measurable_fluxAverage_uncurry S) hheat h411 h412 hs0 hs2
-
 end QSH

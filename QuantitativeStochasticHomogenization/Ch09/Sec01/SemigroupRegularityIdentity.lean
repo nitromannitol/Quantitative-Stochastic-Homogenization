@@ -22,7 +22,7 @@ piece. For one coefficient field, with the parabolic Green function `P` and the 
   gradients), and (E.8) bounds the superposition (`lintegral_gradY_slab_le`).
 * `abs_kernelSolution_le`: the solution `u(t, x) = -∫ g(y) · ∇_yP(t, x, y) dy` is bounded by `M(t)`.
 * `kernelSolution_semigroup`: `u(t, x) = ∫ P(t - s, x, z) u(s, z) dz` for `0 < s < t`, the first
-  equality of (9.29) (AKM.txt 22050–22060); for the random field, `semigroupSolution_semigroup`
+  equality of (9.29) (AKM.txt 22101–22106); for the random field, `semigroupSolution_semigroup`
   (from Proposition E.1).
 -/
 
@@ -657,7 +657,7 @@ theorem kernelSolution_eq_superposition (hG : IsParabolicGreenFunction a G DxG D
         ring
 
 /-- **The semigroup identity for the solution** (the first equality of (9.29),
-AKM.txt 22050–22060): for `0 < s < t`, `u(t, x) = ∫ P(t - s, x, z) u(s, z) dz`. -/
+AKM.txt 22101–22106): for `0 < s < t`, `u(t, x) = ∫ P(t - s, x, z) u(s, z) dz`. -/
 theorem kernelSolution_semigroup (hG : IsParabolicGreenFunction a G DxG DyG)
     (hY : ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G t x) (DyG t x))
     (hm : Measurable (fun p : ℝ × Vec d × Vec d => DyG p.1 p.2.1 p.2.2))
@@ -712,7 +712,7 @@ theorem one_le_of_coefficientField {Λ : ℝ} (hd : 0 < d) (a : CoefficientField
   nlinarith
 
 /-- **The semigroup identity for the solution (9.2)** (the first equality of (9.29),
-AKM.txt 22050–22060), from Proposition E.1: for `0 < s < t` and every `x`,
+AKM.txt 22101–22106), from Proposition E.1: for `0 < s < t` and every `x`,
 `u(t, x) = ∫ P(t - s, x, z) u(s, z) dz`. -/
 theorem semigroupSolution_semigroup {Λ : ℝ} (hE1 : propositionE1_statement d Λ)
     {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Vec d → Vec d}

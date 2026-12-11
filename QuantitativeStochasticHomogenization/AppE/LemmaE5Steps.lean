@@ -640,7 +640,7 @@ private theorem ae_H01_slice {r : ℝ} (hr : 0 < r) {I : Set ℝ}
 def cylSet (r ε σ : ℝ) : Set (Vec d × ℝ) := ball (0 : Vec d) (σ * r) ×ˢ Ioo (-(ε * σ * r ^ 2)) 0
 
 /-- A bound for the derivative of the smooth transition profile. -/
-private theorem exists_abs_deriv_smoothTransition_le :
+theorem exists_abs_deriv_smoothTransition_le :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ s, |deriv Real.smoothTransition s| ≤ B := by
   obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (PDE.Parabolic.WeakSlice.rampDeriv_continuous.continuousOn (s := Icc (0 : ℝ) 1))
@@ -770,7 +770,8 @@ variable {r ε σ' σ : ℝ} (hr : 0 < r) (hε : 0 < ε) (hσ' : 0 < σ') (hσσ
 include hr hε hσ' hσσ hσ1
 
 omit hε hσ1 in
-private theorem cylEta_contDiff : ContDiff ℝ (⊤ : ℕ∞) (cylEta (d := d) r ε σ' σ) :=
+/-- The cutoff `η` of (E.17) is smooth. -/
+theorem cylEta_contDiff : ContDiff ℝ (⊤ : ℕ∞) (cylEta (d := d) r ε σ' σ) :=
   prodCutoff_contDiff (by positivity) (mul_lt_mul_of_pos_right hσσ hr) _ _
 
 omit hr hε in
@@ -809,7 +810,8 @@ private theorem cylEta_eq_zero_of_le {x : Vec d} {t : ℝ} (ht : t ≤ -(ε * ((
   simp [cylEta, prodCutoff, this]
 
 omit hσ1 in
-private theorem cylEta_eq_one {x : Vec d} (hx : x ∈ ball (0 : Vec d) (σ' * r)) {t : ℝ}
+/-- The cutoff `η` of (E.17) is `1` on `σ'V`. -/
+theorem cylEta_eq_one {x : Vec d} (hx : x ∈ ball (0 : Vec d) (σ' * r)) {t : ℝ}
     (ht : -(ε * σ' * r ^ 2) ≤ t) : cylEta (d := d) r ε σ' σ (x, t) = 1 := by
   have hδ : 0 < ε * (σ - σ') * r ^ 2 / 2 := by
     have := sub_pos.2 hσσ; positivity
@@ -943,7 +945,8 @@ private theorem setIntegral_le_of_Ioc {U : Set (Vec d)} (hU : MeasurableSet U) {
 
 /-! ### (E.17): the energy estimate on `σV` from Lemma E.4 -/
 
-private theorem integrable_euclideanSq_grad {U : Set (Vec d)} {I : Set ℝ} (u : PDE.ParH1Function U I) :
+/-- The energy density `|∇u|²` of `u ∈ H¹_par(I × U)` is integrable on `U × I`. -/
+theorem integrable_euclideanSq_grad {U : Set (Vec d)} {I : Set ℝ} (u : PDE.ParH1Function U I) :
     Integrable (fun z => euclideanSq (u.grad z)) (volume.restrict (U ×ˢ I)) := by
   simp only [euclideanSq, dot, ← sq]
   exact integrable_finsetSum _ fun i _ => (u.gradMemL2 i).integrable_sq

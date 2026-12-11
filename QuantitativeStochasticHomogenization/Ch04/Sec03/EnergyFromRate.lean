@@ -6,9 +6,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.AveragesFromEnergy
 The mask `Φ_{z,r}` is at most `(R/r)^d Φ_{z,R}` for `r ≤ R` (`heatKernel_le_mul`). Above the
 scale of Proposition 3.21 the averaged energy is at most `(K + 2C) |ξ|²` when `ξ·āξ ≤ K |ξ|²`;
 below it, comparing with the mask at the scale gives `(X/r)^d (K + 2C) |ξ|²`. Hence Proposition
-3.21 gives the energy bound below the scale (`gaussianEnergyBound_of_rate`), and (5.58) holds
-without it and without the integrability of the averages and of the trial
-(`estimate558_of_heatIdentityBound`).
+3.21 gives the energy bound below the scale (`gaussianEnergyBound_of_rate`).
 -/
 
 open MeasureTheory Filter
@@ -159,43 +157,4 @@ theorem gaussianEnergyBound_of_rate {P : Measure (CoefficientField d Λ)} [IsPro
     (hτ : 0 < τ) (hμ : 0 ≤ μ) (hrate : GaussianCorrectorRate P S τ C μ) :
     ∃ CN : ℝ, 0 < CN ∧ GaussianEnergyBound P S τ CN :=
   ⟨_, gaussianEnergyBound_of_rate_at S hK hτ hμ hrate⟩
-
-/-- **(5.58) and Theorem 4.6 (ii)** from the inputs of `estimate558_of_heat`, without the energy
-bound below the scale and the integrability of the averages and of the trial (consequences of
-Proposition 3.21 and of the bounds on `ā`). -/
-theorem estimate558_of_heatIdentityBound {P : Measure (CoefficientField d Λ)}
-    [IsProbabilityMeasure P] (hd : 2 ≤ d) (S : HomogenizationData P) (hΛ : 0 < Λ)
-    (hμ : ∀ (n : ℕ) (ξ : Vec d),
-      AEStronglyMeasurable (fun a : CoefficientField d Λ => dirichletEnergy a (triadicCube d n) ξ) P)
-    (hspan : ∀ᵐ a ∂P, GradientsOfA1AreCorrected S a)
-    (hrate : ∀ τ : ℝ, 0 < τ → τ < d → ∃ C μ : ℝ, 0 < C ∧ 0 < μ ∧
-      GaussianCorrectorRate P S τ C μ)
-    (hexp : ∀ β : ℝ, 0 < β → β ≤ d → ExpectedAveragesEstimate P S β)
-    (hmeasJ : ∀ (r : ℝ) (p q : Vec d),
-      Measurable fun w : CoefficientField d Λ × Vec d => J1Heat w.1 w.2 r p q)
-    (hmeasL : ∀ (r : ℝ) (p q k : Vec d),
-      Measurable fun w : Vec d × CoefficientField d Λ => trialValue S w.2 w.1 r p q k)
-    (hmeasF : ∀ ξ : Vec d, Measurable fun w : (Vec d × ℝ) × CoefficientField d Λ =>
-      fluxAverage S w.2 w.1.1 w.1.2 ξ)
-    {Ck : ℝ} (hheat : HeatIdentityBound P S Ck)
-    (h411 : LocalizationEstimates P localSigma J1Heat)
-    (h412 : FluctuationEstimates P localSigma J1Heat) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
-    ExpectationJ1Estimate P S.homogenized d ∧
-      ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
-        euclideanNorm p < 1 → euclideanNorm q < 1 →
-        OsBound P (fun a => |J1Heat a z r p q - homogenizedJ1 S.homogenized p q|) s
-          (C * r ^ (-((d : ℝ) / 2))) := by
-  have hA := homogenizedMatrixBounds_of_aestronglyMeasurable S hΛ.le hμ
-  have hN : ∀ τ : ℝ, 0 < τ → τ < d → ∃ CN : ℝ, 0 < CN ∧ GaussianEnergyBound P S τ CN :=
-    fun τ hτ0 hτd => by
-      obtain ⟨C, μ, -, hμ', hr⟩ := hrate τ hτ0 hτd
-      exact gaussianEnergyBound_of_rate S (fun ξ => (hA ξ).2) hτ0 hμ'.le hr
-  have hd1 : (1 : ℝ) < d := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    linarith
-  obtain ⟨CN, -, hN1⟩ := hN 1 one_pos hd1
-  exact estimate558_of_heat hd S hΛ hμ hspan hrate hN hexp
-    (averagesIntegrable_of_energyBound S hΛ.le hN1) (trialIntegrable_of_energyBound S hΛ.le hN1)
-    hmeasJ hmeasL hmeasF hheat h411 h412 hs0 hs2
-
 end QSH

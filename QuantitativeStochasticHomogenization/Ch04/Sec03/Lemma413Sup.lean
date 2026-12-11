@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenFromSlope
+import QuantitativeStochasticHomogenization.Ch05.Sec04.UniformGaussianInputsHolds
 import QuantitativeStochasticHomogenization.Ch04.Sec01.MinimalScaleInclusions
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectedSpanEnergy
 import QuantitativeStochasticHomogenization.Ch04.Opening.Theorem41Energy
@@ -18,10 +18,10 @@ Section 4.3, Lemma 4.13, (4.34):
 `A₁(z, r) = {u ∈ A₁ : ‖∇u‖_{L²(Φ_{z,r})} ≤ 1}` and the supremum is
 `commutatorSup a ā z r`.
 
-The commutator estimate for the corrected coordinates `eⱼ + ∇φ_{eⱼ}`
-(`CommutatorEstimateAt`, with constants chosen before the law in
-`exists_uniform_commutator_linear`) is Steps 1, 2 and 4 of the book's proof. This file adds
-Step 3, the passage to the supremum over `A₁(z, r)`:
+The commutator estimate for the corrected coordinates `eⱼ + ∇φ_{eⱼ}` (`CommutatorEstimateAt`,
+with constants chosen before the law) is derived from `lemma_4_13` in
+`Ch04/Sec06/UniformCommutatorLinear.lean`. This file adds Step 3, the passage to the supremum
+over `A₁(z, r)`:
 
 * `commutatorSup_le`: the deterministic bound `commutatorSup ≤ 2Λ` (used for `r < r₀` in the proof of Lemma 4.13), for every
   coefficient field;
@@ -32,8 +32,9 @@ Step 3, the passage to the supremum over `A₁(z, r)`:
 * below the scale, the deterministic bound and `1{r < 𝒴} ≤ (𝒴/r)^α = O_s(C r^{-α})` ((4.24),
   `OsBound.indicator_le_of`);
 * `aemeasurable_commutatorSup`: the supremum is almost surely measurable (it is the supremum over
-  a dense sequence of slopes of the commutators of the corrected fields);
-* `lemma_4_13`: (4.34), with the constant chosen before the law.
+  a dense sequence of slopes of the commutators of the corrected fields).
+
+`lemma_4_13`, (4.34), is proved by the printed Steps 1-4 in `Lemma413Printed.lean`.
 -/
 
 open MeasureTheory Filter
@@ -442,152 +443,5 @@ theorem aemeasurable_commutatorSup {A : Mat d} (hAs : A.transpose = A)
     (columnCommutator_smul S z r A a) (gramEnergyAt_smul S z r a) hB).symm
 
 end Measurability
-
-/-! ## Lemma 4.13 -/
-
-/-- `C r^{-μ} ≤ 1/4` for `r ≥ max 1 ((4C)^{1/μ})`. -/
-private theorem mul_rpow_neg_le_quarter {C μ r : ℝ} (hC : 0 < C) (hμ : 0 < μ)
-    (hr : max 1 ((4 * C) ^ μ⁻¹) ≤ r) : C * r ^ (-μ) ≤ 1 / 4 := by
-  have hr1 : (4 * C) ^ μ⁻¹ ≤ r := (le_max_right _ _).trans hr
-  have hr0 : 0 < r := zero_lt_one.trans_le ((le_max_left _ _).trans hr)
-  have h4 : 4 * C ≤ r ^ μ := by
-    have := Real.rpow_le_rpow (Real.rpow_nonneg (by positivity) _) hr1 hμ.le
-    rwa [Real.rpow_inv_rpow (by positivity) hμ.ne'] at this
-  have hpos : 0 < r ^ μ := Real.rpow_pos_of_pos hr0 _
-  rw [Real.rpow_neg hr0.le, ← div_eq_mul_inv, div_le_iff₀ hpos]
-  linarith
-
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
-4.13, the printed route (Step 1 a_{x,r} from (4.28), (4.20) with (4.36); Steps 2-3 (4.40)
-against a_{x,r} via (4.37)-(4.41), (4.27), (4.24); Step 4 (4.42) by Lemma 3.23, (3.86)-(3.87),
-Lemma A.3, (4.44)) is replaced by: a matching matrix D_0 from the bounds of Proposition 3.21;
-the analogue of Step 4 for the corrected coordinates first (expectations of averages by Poisson
-summation); then the supremum over A_1 by (4.25) against ā; the printed step is correct.
-
-**Lemma 4.13**, (4.34): under `Fluc(s, α)` (for a bounded jointly measurable version of `J₁`,
-with constant `C_F`), for every `z` and `r ≥ 1`,
-`sup_{u ∈ A₁(z,r)} |∫_{Φ_{z,r}} (a − ā)∇u| = O_s(C r^{-α})`, with `C` chosen before the law.
-
-Step 3 of the book's proof: on `{r ≥ 𝒴_{sα}(z)}` the supremum is at most
-`√(2Λ) Σⱼ |∫ Φ_{z,r} (a - ā)(eⱼ + ∇φ_{eⱼ})|`
-(`commutatorSup_le_of_gaussianAverageBounds`), each term being `O_s(C r^{-α})` by Steps 1, 2
-and 4 (`exists_uniform_commutator_linear`); on `{r < 𝒴_{sα}(z)}` it is at most
-`2Λ 1{r < 𝒴_{sα}(z)} ≤ 2Λ (𝒴_{sα}(z)/r)^α = O_s(C r^{-α})` by `commutatorSup_le` and (4.24). Here
-`𝒴_{sα}(z) = max(X(z), r₀)` with `X` the scale of Proposition 3.21 at the exponent `sα < d` and
-`r₀` the radius above which its error is at most `1/4`. -/
-theorem lemma_4_13 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
-    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
-    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
-      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
-        ∀ (z : Vec d) (r : ℝ), 1 ≤ r →
-          AEOsBound P (fun a => commutatorSup a (homogenizedMatrix P) z r) s (C * r ^ (-α)) := by
-  obtain ⟨Cg, μg, CE, Ck, hCE, hCμ, hG⟩ := uniformGaussianInputs_holds hd hΛ
-  have hΛ0 : 0 < Λ := by linarith
-  have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hb2 : 0 < (d : ℝ) / 2 := by linarith
-  -- Steps 1, 2 and 4: the commutator estimate for the corrected coordinates
-  obtain ⟨τ, hτ⟩ : ∃ τ : ℝ, τ = (s * ((d : ℝ) / 2) + d) / 2 := ⟨_, rfl⟩
-  have hτ1 : s * ((d : ℝ) / 2) ≤ τ := by rw [hτ]; nlinarith
-  have hτ2 : τ < d := by rw [hτ]; nlinarith
-  have hτ0 : 0 < τ := lt_of_lt_of_le (by positivity) hτ1
-  have hτs : s ≤ τ / ((d : ℝ) / 2) := by rw [le_div_iff₀ hb2]; exact hτ1
-  obtain ⟨hCτ, hμτ⟩ := hCμ τ hτ0 hτ2
-  obtain ⟨Cc, Cl, hCc, -, hcomm⟩ := exists_uniform_commutator_linear (Ck := Ck) hd hΛ
-    hs0 hα0 hα hCF hτ0 hCτ hμτ hCE hτs
-  -- the minimal scale `𝒴_{sα}`: Proposition 3.21 at the exponent `sα < d`
-  have hσ0 : 0 < s * α := mul_pos hs0 hα0
-  have hσd : s * α < d := by nlinarith
-  obtain ⟨hCσ, hμσ⟩ := hCμ (s * α) hσ0 hσd
-  set CR := Cg (s * α) with hCR
-  set μ := μg (s * α) with hμ
-  set r₀ : ℝ := max 1 ((4 * CR) ^ μ⁻¹) with hr₀
-  have hr₀0 : 0 < r₀ := zero_lt_one.trans_le (le_max_left _ _)
-  set c : ℝ := 2 * (2 : ℝ) ^ s⁻¹ with hc
-  have hc0 : 0 < c := by positivity
-  have hl : 0 < Real.log 2 ^ s⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
-  have hsq : 0 < Real.sqrt (2 * Λ) := Real.sqrt_pos.mpr (by positivity)
-  set K₁ : ℝ := Real.sqrt (2 * Λ) * (c ^ d * Cc) with hK₁
-  set K₂ : ℝ := 2 * Λ * CR ^ α with hK₂
-  set K₃ : ℝ := 2 * Λ * r₀ ^ α / Real.log 2 ^ s⁻¹ with hK₃
-  have hK₁0 : 0 < K₁ := by positivity
-  have hK₂0 : 0 < K₂ := by positivity
-  have hK₃0 : 0 < K₃ := by positivity
-  refine ⟨c * (K₁ + c * (K₂ + K₃)), by positivity, fun P hP J hJ hF z r hr => ?_⟩
-  have := hP.1
-  have hr0 : 0 < r := zero_lt_one.trans_le hr
-  have hρ : 0 < r ^ (-α) := Real.rpow_pos_of_pos hr0 _
-  obtain ⟨S, hH, hE, hrate⟩ := hG P hP
-  have hc' : CommutatorEstimateAt P S s α Cc :=
-    (hcomm P hP S J hJ.measurable_slice hJ.2.2 hF (hrate τ hτ0 hτ2)
-      (hE.mono hCE.le (by linarith)) hH).1
-  obtain ⟨X, -, hX⟩ := hrate (s * α) hσ0 hσd
-  obtain ⟨hXos, hXae⟩ := hX z
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
-  have hen := hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S
-  have hA := S.homogenizedMatrixBounds hΛ0.le
-  rw [← S.homogenized_eq_homogenizedMatrix hP hΛ0.le]
-  -- the commutators of the corrected coordinates are `O_s(C r^{-α})`
-  set comm : CoefficientField d Λ → ℝ := fun a => ∑ j, euclideanNorm
-      (fluxAverage S a z r (unitVector j) -
-        S.homogenized.mulVec (gradientAverage S a z r (unitVector j))) with hcomm_def
-  have h1 : OsBound P (fun a => Real.sqrt (2 * Λ) * comm a) s (K₁ * r ^ (-α)) := by
-    have hsum := osBound_finset_sum_of_pos (P := P) Finset.univ hs0 (mul_pos hCc hρ)
-      fun j _ => hc' z r hr j
-    rw [Finset.card_univ, Fintype.card_fin] at hsum
-    refine (hsum.const_mul hsq).mono_scale (le_of_eq ?_)
-    rw [hK₁, hc]
-    ring
-  -- `1{r ≤ X} ≤ (X/r)^α = O_s((C/r)^α)`, (4.24)
-  set Y : CoefficientField d Λ → ℝ := fun a => max (X a z) 0 with hY
-  have hYos : OsBound P Y (s * α) CR := by
-    refine ⟨hXos.1.max measurable_const, hXos.2.1, hXos.2.2.1, ?_⟩
-    simpa only [hY, max_assoc, max_self] using hXos.2.2.2
-  have h2 : OsBound P (fun a => 2 * Λ * Set.indicator {a | r ≤ Y a} (fun _ => (1 : ℝ)) a) s
-      (K₂ * r ^ (-α)) := by
-    have hind := hYos.indicator_le_of (fun a => le_max_right _ _) hr0 hα0
-    rw [mul_div_cancel_right₀ s hα0.ne'] at hind
-    refine (hind.const_mul (by positivity : (0 : ℝ) < 2 * Λ)).mono_scale (le_of_eq ?_)
-    rw [Real.div_rpow hCσ.le hr0.le, Real.rpow_neg hr0.le, hK₂]
-    ring
-  -- `1{r < r₀} ≤ (r₀/r)^α`
-  have h3 : OsBound P (fun _ => 2 * Λ * (r₀ / r) ^ α) s (K₃ * r ^ (-α)) := by
-    have hpos : 0 < 2 * Λ * (r₀ / r) ^ α := by positivity
-    refine (osBound_of_le_const measurable_const hs0 hpos
-      (Eventually.of_forall fun _ => le_rfl)).mono_scale (le_of_eq ?_)
-    rw [Real.div_rpow hr₀0.le hr0.le, Real.rpow_neg hr0.le, hK₃]
-    ring
-  have hM := osBound_add_le_sum h1 (osBound_add_le_sum h2 h3)
-  have hMeq : 2 * (2 : ℝ) ^ s⁻¹ * (K₁ * r ^ (-α) +
-      2 * (2 : ℝ) ^ s⁻¹ * (K₂ * r ^ (-α) + K₃ * r ^ (-α))) =
-      c * (K₁ + c * (K₂ + K₃)) * r ^ (-α) := by
-    rw [hc]
-    ring
-  rw [hMeq] at hM
-  refine (hM.aeOsBound_of_ae_eq (EventuallyEq.refl _ _)).of_le_ae
-    (aemeasurable_commutatorSup S S.symmetric hA hΛ0.le hr0 hspan hen) ?_
-  filter_upwards [hspan, hXae] with a hca hXa
-  have hcomm0 : 0 ≤ comm a := Finset.sum_nonneg fun j _ => euclideanNorm_nonneg _
-  have hind0 : 0 ≤ Set.indicator {a | r ≤ Y a} (fun _ => (1 : ℝ)) a :=
-    Set.indicator_nonneg (fun _ _ => zero_le_one) a
-  have hr₀1 : 0 ≤ 2 * Λ * (r₀ / r) ^ α := by positivity
-  have hsqrt0 : 0 ≤ Real.sqrt (2 * Λ) * comm a := mul_nonneg hsq.le hcomm0
-  have hcap := commutatorSup_le a S.symmetric hA hΛ0.le z hr0
-  by_cases hlow : r < r₀
-  · -- below `r₀`: the deterministic bound
-    have h1r : 1 ≤ (r₀ / r) ^ α := Real.one_le_rpow (by rw [le_div_iff₀ hr0]; linarith) hα0.le
-    nlinarith
-  by_cases hbig : r < X a z
-  · -- below the scale of Proposition 3.21: the deterministic bound
-    have h1' : Set.indicator {a | r ≤ Y a} (fun _ => (1 : ℝ)) a = 1 :=
-      Set.indicator_of_mem (show a ∈ {a | r ≤ Y a} from hbig.le.trans (le_max_left _ _)) _
-    rw [h1']
-    nlinarith
-  -- above the minimal scale: Step 3
-  push Not at hlow hbig
-  have hbd := hXa r hr hbig
-  have hε : CR * r ^ (-μ) ≤ 1 / 4 := mul_rpow_neg_le_quarter hCσ hμσ hlow
-  have h4 : commutatorSup a S.homogenized z r ≤ Real.sqrt (2 * Λ) * comm a :=
-    commutatorSup_le_of_gaussianAverageBounds S hca hA hΛ.le hr0 hε hbd
-  exact h4.trans (le_add_of_nonneg_right (add_nonneg (mul_nonneg (by positivity) hind0) hr₀1))
 
 end QSH

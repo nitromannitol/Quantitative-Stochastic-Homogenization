@@ -4,6 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Measurable
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma417Fluctuation
 import QuantitativeStochasticHomogenization.Ch04.Sec05.BlockFields
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Inputs
 
 /-!
 # Lemma 4.17: Steps 2–4 and the lemma
@@ -108,45 +109,6 @@ theorem sqrt_integral_heatKernel_add_le_l417 (x : Vec d) (r : ℝ) {f g : Vec d 
     _ = Real.sqrt 2 * Real.sqrt (Ef + Eg) := Real.sqrt_mul (by norm_num) _
     _ ≤ Real.sqrt 2 * (Real.sqrt Ef + Real.sqrt Eg) :=
         mul_le_mul_of_nonneg_left hsq (Real.sqrt_nonneg _)
-
-/-- `√(m^d) = m^{d/2}` for `m ≥ 0`. -/
-theorem sqrt_pow_eq_rpow_l417 {m : ℝ} (hm : 0 ≤ m) : Real.sqrt (m ^ d) = m ^ ((d : ℝ) / 2) := by
-  rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hm]
-  congr 1
-  ring
-
-/-- The factor `(max(𝒴, r)/r)^{d/2}` is at most `𝒴^{d/2}` when `r, 𝒴 ≥ 1`. -/
-theorem sqrt_max_div_pow_le_l417 {Y₀ r : ℝ} (hY : 1 ≤ Y₀) (hr : 1 ≤ r) :
-    Real.sqrt ((max Y₀ r / r) ^ d) ≤ Y₀ ^ ((d : ℝ) / 2) := by
-  have hr0 : 0 < r := by linarith
-  have hm : 0 ≤ max Y₀ r / r := div_nonneg (by positivity) hr0.le
-  rw [sqrt_pow_eq_rpow_l417 hm]
-  refine Real.rpow_le_rpow hm ?_ (by positivity)
-  rw [div_le_iff₀ hr0]
-  refine max_le ?_ ?_ <;> nlinarith
-
-/-- **(3.103) in norm form**: under (3.101)–(3.103) above `Y₀ ≥ 1`, for every `r > 0`, the
-Gaussian energy of `G_ξ` is finite and `‖G_ξ‖ ≤ (Λ + 2C)^{1/2} (max(Y₀, r)/r)^{d/2} |ξ|`. -/
-theorem sqrt_integral_correctedField_le_l417 (S : HomogenizationData P)
-    (a : CoefficientField d Λ) (x : Vec d) {Y₀ CY μ : ℝ} (hΛ : 0 ≤ Λ) (hY₁ : 1 ≤ Y₀)
-    (hCY : 0 ≤ CY) (hμ : 0 ≤ μ) (hA : HomogenizedMatrixBounds S.homogenized Λ)
-    (hb : ∀ ρ : ℝ, Y₀ ≤ ρ →
-      GaussianAverageBounds a S.homogenized (correctedField S a) x ρ (CY * ρ ^ (-μ)))
-    (ξ : Vec d) {r : ℝ} (hr : 0 < r) :
-    (Integrable fun z => heatKernel x r z * euclideanNorm (correctedField S a ξ z) ^ 2) ∧
-      Real.sqrt (∫ z, heatKernel x r z * euclideanNorm (correctedField S a ξ z) ^ 2) ≤
-        Real.sqrt (Λ + 2 * CY) * Real.sqrt ((max Y₀ r / r) ^ d) * euclideanNorm ξ := by
-  obtain ⟨hi, hle⟩ := integral_heatKernel_mul_euclideanSq_correctedField_le S a x hY₁ hCY hμ hA
-    hb ξ hr
-  simp only [← euclideanNorm_sq] at hi hle
-  refine ⟨hi, ?_⟩
-  have hm : 0 ≤ (max Y₀ r / r) ^ d := pow_nonneg (div_nonneg (by positivity) hr.le) d
-  calc Real.sqrt (∫ z, heatKernel x r z * euclideanNorm (correctedField S a ξ z) ^ 2)
-      ≤ Real.sqrt ((max Y₀ r / r) ^ d * ((Λ + 2 * CY) * euclideanNorm ξ ^ 2)) :=
-        Real.sqrt_le_sqrt hle
-    _ = Real.sqrt (Λ + 2 * CY) * Real.sqrt ((max Y₀ r / r) ^ d) * euclideanNorm ξ := by
-        rw [Real.sqrt_mul hm, Real.sqrt_mul (by linarith), Real.sqrt_sq (euclideanNorm_nonneg ξ)]
-        ring
 
 /-- **(3.101) above the minimal scale**: if `Y₀ ≤ r` and the error `C r^{-μ}` is at most `1/2`,
 then `‖G_ξ‖ ≤ 2 (Λ + 2C)^{1/2} |(G_ξ)_{x,r}|`. -/
@@ -309,21 +271,6 @@ end Deterministic
 
 /-! ## Corrected fields of two data -/
 
-/-- The corrected fields of two homogenization data agree almost everywhere, almost surely, at
-every slope (uniqueness of corrector gradients, `Corrector.ae_grad_eq`). -/
-theorem ae_correctedField_ae_eq_l417 (hd : 2 ≤ d) (hΛ : 1 < Λ)
-    {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) (S S' : HomogenizationData P) :
-    ∀ᵐ a ∂P, ∀ ξ : Vec d, correctedField S a ξ =ᵐ[volume] correctedField S' a ξ := by
-  have h : ∀ᵐ a ∂P, ∀ i : Fin d,
-      (S.corrector (unitVector i)).grad a =ᵐ[volume] (S'.corrector (unitVector i)).grad a :=
-    ae_all_iff.mpr fun i => Corrector.ae_grad_eq hd hΛ.le hP _ _
-  filter_upwards [h] with a ha ξ
-  have h' : ∀ᵐ y ∂(volume : Measure (Vec d)), ∀ i : Fin d,
-      (S.corrector (unitVector i)).grad a y = (S'.corrector (unitVector i)).grad a y :=
-    ae_all_iff.mpr ha
-  filter_upwards [h'] with y hy
-  simp only [correctedField, correctedCoordinate, hy]
-
 /-- `ξ + ∇φ_ξ = G_ξ` almost everywhere, almost surely, with the corrector `φ_ξ` of `S` and the
 corrected field of `S'`. -/
 theorem ae_corrector_ae_eq_correctedField_l417 (hd : 2 ≤ d) (hΛ : 1 < Λ)
@@ -359,47 +306,6 @@ theorem OsBound.div_rpow_l417 {Y : Ω → ℝ} {s CY r α : ℝ} {n : ℕ} (h : 
     (by positivity)
 
 end Os
-
-/-! ## `sup_{|e| = 1} ‖G_e‖ = O_s(C)` -/
-
-/-- **The energy of the corrected fields** ((3.87), (3.103) and the minimal scale): there is
-`X = O_s(C)` with, almost surely, `‖G_ξ‖_{L²(Φ_{x,r})} ≤ X |ξ|` for every `r ≥ 1` and every `ξ`
-(`X = (Λ + 2C)^{1/2} 𝒴_{sd/2}(x)^{d/2}`). -/
-theorem lemma_4_17_corrected_energy (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s)
-    (hs2 : s < 2) :
-    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
-      ∀ (S : HomogenizationData P) (x : Vec d), ∃ X : CoefficientField d Λ → ℝ,
-        OsBound P X s C ∧ (∀ a, 0 ≤ X a) ∧ ∀ᵐ a ∂P, ∀ r : ℝ, 1 ≤ r → ∀ ξ : Vec d,
-          (Integrable fun y => heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) ∧
-          Real.sqrt (∫ y, heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) ≤
-            X a * euclideanNorm ξ := by
-  have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
-  have hsd0 : 0 < s * d / 2 := by positivity
-  have hsd : s * d / 2 < d := by nlinarith
-  obtain ⟨δ, μ, CY, -, -, hμ, hCY, hex⟩ := exists_isMinimalScale hd hΛ hsd0 hsd
-  have hΛ0 : 0 ≤ Λ := by linarith
-  have hsq : 0 < Real.sqrt (Λ + 2 * CY) := Real.sqrt_pos.mpr (by linarith)
-  refine ⟨Real.sqrt (Λ + 2 * CY) * CY ^ ((d : ℝ) / 2), by positivity, ?_⟩
-  intro P hP S x
-  have : IsProbabilityMeasure P := hP.1
-  obtain ⟨S', Y, hY⟩ := hex P hP
-  have h1 := (hY.osBound x).rpow (fun a => zero_le_one.trans (hY.one_le a x))
-    (by positivity : (0 : ℝ) < d / 2)
-  rw [show s * d / 2 / (d / 2) = s by field_simp] at h1
-  refine ⟨fun a => Real.sqrt (Λ + 2 * CY) * Y a x ^ ((d : ℝ) / 2), h1.const_mul hsq,
-    fun a => mul_nonneg hsq.le (Real.rpow_nonneg (zero_le_one.trans (hY.one_le a x)) _), ?_⟩
-  have hA := S'.homogenizedMatrixBounds hΛ0
-  filter_upwards [hY.prop321 x, ae_correctedField_ae_eq_l417 hd hΛ hP S S'] with a hb hGG r hr ξ
-  obtain ⟨hi, hE⟩ := sqrt_integral_correctedField_le_l417 S' a x hΛ0 (hY.one_le a x) hCY.le hμ.le
-    hA hb ξ (by linarith)
-  have heq : (fun y => heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) =ᵐ[volume]
-      fun y => heatKernel x r y * euclideanNorm (correctedField S' a ξ y) ^ 2 := by
-    filter_upwards [hGG ξ] with y hy
-    rw [hy]
-  refine ⟨hi.congr heq.symm, ?_⟩
-  rw [integral_congr_ae heq]
-  refine hE.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-    (sqrt_max_div_pow_le_l417 (hY.one_le a x) hr) hsq.le) (euclideanNorm_nonneg ξ))
 
 /-! ## (4.62) -/
 
