@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919SliceAE
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma914Derivative
 import QuantitativeStochasticHomogenization.Front.Assumptions.MeasurableVersion
+import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919GreenL2
 
 /-!
 # Lemma 9.19: the measurability in `(a, t′)` of the space integral of (9.84)
@@ -337,6 +338,59 @@ theorem exists_measurable_integrand_9_19 (A : Mat d) {DxG DyG : CoefficientField
     congr 1
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [show coefficientVersionEntry i j a z = coefficientVersion a z i j from rfl, hz1]
+
+/-- **"For almost every `t′`, almost surely" from "almost surely, for almost every `t′`"** for the
+square integrability of `∇_zP(s, x, ·)` (`ae_memLp_gradY_of_E1`, Proposition E.1), by Fubini: the
+set of `(a, s)` where it holds is measurable through `gradYVersion` (filled gap, as above). -/
+theorem ae_ae_memLp_gradY {P : Measure (CoefficientField d Λ)} [SFinite P]
+    (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) {DxG DyG : CoefficientField d Λ → ℝ →
+    Vec d → Vec d → Vec d} (hG : IsGreenFamily G DxG DyG) (x : Vec d) :
+    ∀ᵐ s ∂(volume : Measure ℝ), 0 < s → ∀ᵐ a ∂P, ∀ i, MemLp (fun z => DyG a s x z i) 2 volume := by
+  have hgm : ∀ i, Measurable fun q : (CoefficientField d Λ × ℝ) × Vec d =>
+      gradYVersion (G q.1.1) q.1.2 x q.2 i := fun i =>
+    (measurable_pi_apply i).comp ((measurable_gradYVersion_family hG.measurable_green).comp
+      (measurable_fst.fst.prodMk (measurable_fst.snd.prodMk (measurable_const.prodMk
+        measurable_snd))))
+  set S : Set (CoefficientField d Λ × ℝ) := {p | p.2 ≤ 0} ∪
+    ⋂ i, {p | ∫⁻ z, ‖gradYVersion (G p.1) p.2 x z i‖ₑ ^ (2 : ℝ) < ⊤} with hS
+  have hSm : MeasurableSet S :=
+    (measurableSet_le measurable_snd measurable_const).union (MeasurableSet.iInter fun i =>
+      measurableSet_lt ((hgm i).enorm.pow_const _).lintegral_prod_right' measurable_const)
+  have key : ∀ a : CoefficientField d Λ, ∀ s : ℝ, 0 < s →
+      ((∀ i, MemLp (fun z => DyG a s x z i) 2 volume) ↔ (a, s) ∈ S) := by
+    intro a s hs
+    have hae := gradYVersion_ae_eq (hG.sliceGradY a) hs x
+    have hm : ∀ i, Measurable fun z => gradYVersion (G a) s x z i := fun i =>
+      (measurable_pi_apply i).comp ((measurable_gradYVersion_family hG.measurable_green).comp
+        (measurable_const.prodMk (measurable_const.prodMk (measurable_const.prodMk
+          measurable_id))))
+    have hS' : (a, s) ∈ S ↔ ∀ i, ∫⁻ z, ‖gradYVersion (G a) s x z i‖ₑ ^ (2 : ℝ) < ⊤ := by
+      simp only [hS, mem_union, mem_iInter, mem_ofPred_eq, not_le.2 hs, false_or]
+    rw [hS']
+    refine forall_congr' fun i => ?_
+    have hc : (fun z => DyG a s x z i) =ᵐ[volume] fun z => gradYVersion (G a) s x z i :=
+      hae.mono fun z hz => by simp only [hz]
+    rw [memLp_congr_ae hc]
+    show eLpNorm _ 2 volume < ⊤ ↔ _
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+    simp only [ENNReal.toReal_ofNat]
+    constructor
+    · intro h2
+      exact (ENNReal.rpow_lt_top_iff_of_pos (by norm_num)).1 h2
+    · intro h
+      exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne
+    exact (hm i).aestronglyMeasurable
+  have hall : ∀ᵐ a ∂P, ∀ᵐ s ∂(volume : Measure ℝ), (a, s) ∈ S :=
+    Eventually.of_forall fun a => by
+      filter_upwards [ae_memLp_gradY_of_E1 hE1 hΛ (hG.green a) (hG.sliceGradY a) x] with s hs
+      by_cases h0 : 0 < s
+      · exact (key a s h0).1 (hs h0)
+      · exact Or.inl (not_lt.1 h0)
+  have hswap := (Measure.ae_ae_comm (μ := P) (ν := (volume : Measure ℝ))
+    (p := fun a s => (a, s) ∈ S) hSm).1 hall
+  filter_upwards [hswap] with s hs h0
+  filter_upwards [hs] with a ha
+  exact (key a s h0).2 ha
 
 end Lemma919
 
