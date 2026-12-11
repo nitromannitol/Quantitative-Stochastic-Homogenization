@@ -31,9 +31,19 @@ bounds (in Step 1, `ψ(z) = P̄(s, x − z)`):
 * `corrector_ibp`: the middle term. For `u ∈ H¹_loc` (`φ̃_{e_k}`, weak gradient `Du`), a smooth `g`
   and a smooth field `W` (`ā∇ψ`), `∫ (g Du + u ∇g)·W = −∫ u g ∇·W`, that is
   `∫ ∇(u g)·W = −∫ u g ∇·W` (`integral_mul_grad_eq_neg`, coordinate by coordinate).
+
+After the integrations by parts, the print bounds the two Gaussian integrals in this order
+(AKM.txt 22521-22562; ruling L99-Q, Q1: the printed order):
+
+* `exists_ballAverage_sq_sub_le_l99`: "By Lemma 3.17, Proposition 6.2 and the fact that
+  `Y_σ(y) ⩽ t^{1/2}`, ... `‖f‖_{L̲²(B_{rt^{1/2}}(y))} ⩽ C(rt^{1/2})^{1-δ(d-σ)}`", for one entry of `f`;
+* `exists_printed_holder`: "Step 1 of the proof of Lemma 8.19" ((8.61) on `f Φ(s/β, · − x)` around
+  `y`), "Hölder's inequality" on each ball `B_{r√t}(y)`, "another application of Hölder's
+  inequality" in `r`, and (8.61)/(8.62) at `2α`.
 -/
 
 open MeasureTheory Filter Set
+open scoped ENNReal
 
 noncomputable section
 
@@ -225,63 +235,6 @@ theorem euclideanHeatKernel_sub_comm (t : ℝ) (u v : Vec d) :
   unfold euclideanHeatKernel
   rw [euclideanSq_sub_comm_l99]
 
-/-- **The Gaussian convolution** (8.62) is integrable:
-`z ↦ G_β(t, z − y) G_β(s, x − z)`, `G_β(t, w) = t^{-d/2} e^{-β|w|²/(4t)}`. Its value is main's
-`QSH.integral_gaussianDecay_mul` (`Ch08/Sec06/GreenInputs.lean`), used in `integral_gaussianDecay_mul_comm`. -/
-theorem integrable_gaussianDecay_mul {β t s : ℝ} (hβ : 0 < β) (ht : 0 < t) (hs : 0 < s)
-    (x y : Vec d) :
-    Integrable (fun z => gaussianDecay β t (z - y) * gaussianDecay β s (x - z)) := by
-  set c := (4 * Real.pi / β) ^ ((d : ℝ) / 2) with hc
-  have hpt : ∀ z, gaussianDecay β t (z - y) * gaussianDecay β s (x - z) =
-      c * (euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x)) := by
-    intro z
-    rw [gaussianDecay_eq_mul_euclideanHeatKernel hβ ht, euclideanHeatKernel_sub_comm,
-      gaussianDecay_sub_comm β s x z]
-    ring
-  have hlin := lintegral_heatKernel_mul_gaussianDecay (d := d) hβ ht hs x y
-  have hcont : Continuous fun z => euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) :=
-    ((continuous_euclideanHeatKernel_space _).comp (continuous_const.sub continuous_id)).mul
-      ((continuous_gaussianDecay_l99 β s).comp (continuous_id.sub continuous_const))
-  have hnn : ∀ z, 0 ≤ euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) := fun z =>
-    mul_nonneg (euclideanHeatKernel_pos' (div_pos ht hβ) _).le (gaussianDecay_pos hs _).le
-  have hlin' : ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (t / β) (y - z) *
-      gaussianDecay β s (z - x)) = ENNReal.ofReal (gaussianDecay β (t + s) (y - x)) := by
-    rw [← hlin]
-    refine lintegral_congr fun z => ?_
-    rw [ENNReal.ofReal_mul (euclideanHeatKernel_pos' (div_pos ht hβ) _).le]
-  have hint : Integrable fun z => euclideanHeatKernel (t / β) (y - z) * gaussianDecay β s (z - x) := by
-    refine ⟨hcont.aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hnn), hlin']
-    exact ENNReal.ofReal_lt_top
-  exact (hint.const_mul c).congr (Eventually.of_forall fun z => (hpt z).symm)
-
-/-- Main's Gaussian convolution `QSH.integral_gaussianDecay_mul`, with the arguments in the order of
-Step 1: `∫ G_β(t, z − y) G_β(s, x − z) dz = (4π/β)^{d/2} G_β(t + s, y − x)`. -/
-theorem integral_gaussianDecay_mul_comm {β t s : ℝ} (hβ : 0 < β) (ht : 0 < t) (hs : 0 < s)
-    (x y : Vec d) :
-    ∫ z, gaussianDecay β t (z - y) * gaussianDecay β s (x - z) =
-      (4 * Real.pi / β) ^ ((d : ℝ) / 2) * gaussianDecay β (t + s) (y - x) := by
-  rw [← QSH.integral_gaussianDecay_mul hβ ht hs y x]
-  refine integral_congr_ae (Eventually.of_forall fun z => ?_)
-  simp only
-  rw [gaussianDecay_sub_comm β t z y, gaussianDecay_sub_comm β s x z]
-
-/-- `G_{2α}(t, v) G_γ(t, v) = G_{α+γ/2}(t, v)²`. -/
-theorem gaussianDecay_mul_eq_sq (α γ t : ℝ) (v : Vec d) :
-    gaussianDecay (2 * α) t v * gaussianDecay γ t v = gaussianDecay (α + γ / 2) t v ^ 2 := by
-  unfold gaussianDecay
-  have he : Real.exp (-(2 * α * euclideanSq v) / (4 * t)) * Real.exp (-(γ * euclideanSq v) / (4 * t)) =
-      Real.exp (-((α + γ / 2) * euclideanSq v) / (4 * t)) *
-        Real.exp (-((α + γ / 2) * euclideanSq v) / (4 * t)) := by
-    rw [← Real.exp_add, ← Real.exp_add]
-    congr 1
-    ring
-  calc t ^ (-(d : ℝ) / 2) * Real.exp (-(2 * α * euclideanSq v) / (4 * t)) *
-        (t ^ (-(d : ℝ) / 2) * Real.exp (-(γ * euclideanSq v) / (4 * t)))
-      = t ^ (-(d : ℝ) / 2) * t ^ (-(d : ℝ) / 2) * (Real.exp (-(2 * α * euclideanSq v) / (4 * t)) *
-          Real.exp (-(γ * euclideanSq v) / (4 * t))) := by ring
-    _ = _ := by rw [he]; ring
-
 /-- `G_{α'}(s, u)² ≤ s^{-d/2} G_{2α}(s, u)` for `α ≤ α'`. -/
 theorem gaussianDecay_sq_le_mul {α α' s : ℝ} (hαα' : α ≤ α') (hs : 0 < s) (u : Vec d) :
     gaussianDecay α' s u ^ 2 ≤ s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) s u := by
@@ -302,148 +255,433 @@ theorem gaussianDecay_sq_le_mul {α α' s : ℝ} (hαα' : α ≤ α') (hs : 0 <
     _ ≤ s ^ (-(d : ℝ) / 2) * (s ^ (-(d : ℝ) / 2) * Real.exp (-(2 * α * euclideanSq u) / (4 * s))) := by
         gcongr
 
-/-- **Hölder's inequality of Step 1** (AKM.txt 22521-22545), in the form `ab ≤ λa²/2 + b²/(2λ)`
-with `a = F Φ(t/γ, · − y)^{1/2}` (the factor bounded by Lemma 3.17, Proposition 6.2 and (8.61))
-and `b` the rest of the two Gaussians: for `α' = α + γ/2`,
-`∫ F G_{α'}(t, · − y) G_{α'}(s, x − ·) ≤ (λ/2) ∫ Φ(t/γ, · − y) F² +
-  (2λ)⁻¹ (4π/γ)^{d/2} (4π/(2α))^{d/2} s^{-d/2} G_{2α}(t + s, y − x)`, with the integrability. -/
-theorem gaussian_amgm {α γ t s lam : ℝ} (hα : 0 < α) (hγ : 0 < γ) (ht : 0 < t) (hs : 0 < s)
-    (hlam : 0 < lam) (x y : Vec d) {F : Vec d → ℝ} (hF0 : ∀ z, 0 ≤ F z)
-    (hFm : AEStronglyMeasurable F volume)
-    (hF2 : Integrable fun z => euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) :
-    Integrable (fun z => F z * gaussianDecay (α + γ / 2) t (z - y) *
-      gaussianDecay (α + γ / 2) s (x - z)) ∧
-    ∫ z, F z * gaussianDecay (α + γ / 2) t (z - y) * gaussianDecay (α + γ / 2) s (x - z) ≤
-      lam / 2 * (∫ z, euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) +
-        (2 * lam)⁻¹ * ((4 * Real.pi / γ) ^ ((d : ℝ) / 2) * s ^ (-(d : ℝ) / 2) *
-          ((4 * Real.pi / (2 * α)) ^ ((d : ℝ) / 2) * gaussianDecay (2 * α) (t + s) (y - x))) := by
-  set α' := α + γ / 2 with hα'
-  set cγ := (4 * Real.pi / γ) ^ ((d : ℝ) / 2) with hcγ
-  have hcγ0 : 0 ≤ cγ := Real.rpow_nonneg (by positivity) _
-  have hsd : 0 ≤ s ^ (-(d : ℝ) / 2) := Real.rpow_nonneg hs.le _
-  have hQi := integrable_gaussianDecay_mul (d := d) (by positivity : 0 < 2 * α) ht hs x y
-  have hQv := integral_gaussianDecay_mul_comm (d := d) (by positivity : 0 < 2 * α) ht hs x y
-  set Q : Vec d → ℝ := fun z => cγ * s ^ (-(d : ℝ) / 2) *
-    (gaussianDecay (2 * α) t (z - y) * gaussianDecay (2 * α) s (x - z)) with hQ
-  have hQi' : Integrable Q := hQi.const_mul _
-  -- the pointwise inequality
-  have hpt : ∀ z, F z * gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z) ≤
-      lam / 2 * (euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) + (2 * lam)⁻¹ * Q z := by
-    intro z
-    set w := euclideanHeatKernel (t / γ) (z - y)
-    have hw : 0 < w := euclideanHeatKernel_pos' (div_pos ht hγ) _
-    set P := gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z)
-    have hE1 : cγ * gaussianDecay (2 * α) t (z - y) * w = gaussianDecay α' t (z - y) ^ 2 := by
-      rw [← gaussianDecay_mul_eq_sq α γ t (z - y), gaussianDecay_eq_mul_euclideanHeatKernel hγ ht]
-      ring
-    have hE2 := gaussianDecay_sq_le_mul (d := d) (α := α) (α' := α') (by linarith) hs (x - z)
-    have hQw : P ^ 2 ≤ Q z * w := by
-      have h0 : 0 ≤ gaussianDecay α' t (z - y) ^ 2 := sq_nonneg _
-      calc P ^ 2 = gaussianDecay α' t (z - y) ^ 2 * gaussianDecay α' s (x - z) ^ 2 := by ring
-        _ ≤ gaussianDecay α' t (z - y) ^ 2 *
-            (s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) s (x - z)) :=
-          mul_le_mul_of_nonneg_left hE2 h0
-        _ = Q z * w := by rw [← hE1]; simp only [hQ]; ring
-    have hkey : 2 * lam * w * (F z * P) ≤ lam ^ 2 * w ^ 2 * F z ^ 2 + Q z * w := by
-      nlinarith [sq_nonneg (lam * w * F z - P)]
-    have h2 : 0 < 2 * lam * w := by positivity
-    have : F z * P ≤ (lam ^ 2 * w ^ 2 * F z ^ 2 + Q z * w) / (2 * lam * w) := by
-      rw [le_div_iff₀ h2]
-      linarith
-    calc F z * gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z) = F z * P := by ring
-      _ ≤ (lam ^ 2 * w ^ 2 * F z ^ 2 + Q z * w) / (2 * lam * w) := this
-      _ = lam / 2 * (w * F z ^ 2) + (2 * lam)⁻¹ * Q z := by
-          field_simp
-  have hRi : Integrable fun z => lam / 2 * (euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) +
-      (2 * lam)⁻¹ * Q z := (hF2.const_mul _).add (hQi'.const_mul _)
-  have hLm : AEStronglyMeasurable (fun z => F z * gaussianDecay α' t (z - y) *
-      gaussianDecay α' s (x - z)) volume :=
-    (hFm.mul ((continuous_gaussianDecay_l99 α' t).comp
-      (continuous_id.sub continuous_const)).aestronglyMeasurable).mul
-      ((continuous_gaussianDecay_l99 α' s).comp (continuous_const.sub continuous_id)).aestronglyMeasurable
-  have hLi : Integrable fun z => F z * gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z) := by
-    refine hRi.mono' hLm (Eventually.of_forall fun z => ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (mul_nonneg (hF0 z)
-      (gaussianDecay_pos ht _).le) (gaussianDecay_pos hs _).le)]
-    exact hpt z
-  refine ⟨hLi, ?_⟩
-  calc ∫ z, F z * gaussianDecay α' t (z - y) * gaussianDecay α' s (x - z)
-      ≤ ∫ z, (lam / 2 * (euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) + (2 * lam)⁻¹ * Q z) :=
-        integral_mono hLi hRi hpt
-    _ = lam / 2 * (∫ z, euclideanHeatKernel (t / γ) (z - y) * F z ^ 2) + (2 * lam)⁻¹ * ∫ z, Q z := by
-        rw [integral_add (hF2.const_mul _) (hQi'.const_mul _), integral_const_mul,
-          integral_const_mul]
+/-- **Hölder's inequality on a ball**, normalized:
+`⨍_B f g ≤ (⨍_B f²)^{1/2} (⨍_B g²)^{1/2}`, in `ℝ≥0∞`. -/
+theorem ballAverage_mul_le_l99 (B : Set (Vec d)) {f g : Vec d → ℝ≥0∞}
+    (hf : AEMeasurable f (volume.restrict B)) (hg : AEMeasurable g (volume.restrict B)) :
+    (volume B)⁻¹ * ∫⁻ z in B, f z * g z ≤
+      ((volume B)⁻¹ * ∫⁻ z in B, f z ^ (2 : ℝ)) ^ (1 / 2 : ℝ) *
+        ((volume B)⁻¹ * ∫⁻ z in B, g z ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
+  have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict B) Real.HolderConjugate.two_two hf hg
+  set v := (volume B)⁻¹
+  have hv : v ^ (1 / 2 : ℝ) * v ^ (1 / 2 : ℝ) = v := by
+    rw [← ENNReal.rpow_add_of_nonneg _ _ (by norm_num) (by norm_num)]
+    norm_num
+  rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
+  calc v * ∫⁻ z in B, f z * g z
+      ≤ v * ((∫⁻ z in B, f z ^ (2 : ℝ)) ^ (1 / 2 : ℝ) * (∫⁻ z in B, g z ^ (2 : ℝ)) ^ (1 / 2 : ℝ)) := by
+        gcongr
+        exact hH
     _ = _ := by
-        simp only [hQ]
-        rw [integral_const_mul, hQv]
+        rw [mul_mul_mul_comm, hv]
 
-/-! ## The weighted bound of `f` (AKM.txt 22528-22531: "By Lemma 3.17, Proposition 6.2 and the fact
-that `Y_σ(y) ⩽ t^{1/2}`, we have that `‖f‖_{L̲²(B_{rt^{1/2}}(y))} ⩽ C(r t^{1/2})^{1-δ(d-σ)}`"), integrated
-against `Φ(t/γ, · − y)` with the layer cake (8.61) (`exists_integral_heatKernel_mul_sq_sub_ballAverage_le`). -/
+/-- The radial weight of the first Hölder factor is integrable on `(0, ∞)`. -/
+theorem lintegral_radialWeight_lt_top_l99 {c : ℝ} (hc : 0 < c) (n : ℕ) :
+    ∫⁻ r in Ioi (1 : ℝ), ENNReal.ofReal (r ^ n * Real.exp (-c * r ^ 2)) < ⊤ := by
+  have hi := integrableOn_rpow_mul_exp_neg_mul_sq hc (s := (n : ℝ))
+    (lt_of_lt_of_le (by norm_num) (Nat.cast_nonneg n))
+  have hi' : IntegrableOn (fun r : ℝ => r ^ n * Real.exp (-c * r ^ 2)) (Ioi 0) :=
+    hi.congr_fun (fun r _ => by simp only [Real.rpow_natCast]) measurableSet_Ioi
+  exact lt_of_le_of_lt (lintegral_mono_set (Ioi_subset_Ioi zero_le_one)) hi'.lintegral_lt_top
 
-/-- Moving the centring constant: `∫ w (g − c)² ≤ 2 ∫ w (g − m)² + 2 (m − c)²` for a probability
-density `w`. -/
-theorem integral_mul_sq_sub_const_le {w g : Vec d → ℝ} (hw0 : ∀ z, 0 ≤ w z) (hw : Integrable w)
-    (hw1 : ∫ z, w z = 1) {m c : ℝ} (hgm : AEStronglyMeasurable g volume)
-    (hi : Integrable fun z => w z * (g z - m) ^ 2) :
-    Integrable (fun z => w z * (g z - c) ^ 2) ∧
-    ∫ z, w z * (g z - c) ^ 2 ≤ 2 * (∫ z, w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 := by
-  have hpt : ∀ z, w z * (g z - c) ^ 2 ≤ 2 * (w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 * w z := by
-    intro z
-    have h : (g z - c) ^ 2 ≤ 2 * (g z - m) ^ 2 + 2 * (m - c) ^ 2 := by
-      nlinarith [sq_nonneg (g z - m - (m - c))]
-    nlinarith [hw0 z]
-  have hR : Integrable fun z => 2 * (w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 * w z :=
-    (hi.const_mul 2).add (hw.const_mul _)
-  have hL : Integrable fun z => w z * (g z - c) ^ 2 := by
-    refine hR.mono' (hw.aestronglyMeasurable.mul ((hgm.sub aestronglyMeasurable_const).pow 2))
-      (Eventually.of_forall fun z => ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hw0 z) (sq_nonneg _))]
-    exact hpt z
-  refine ⟨hL, ?_⟩
-  calc ∫ z, w z * (g z - c) ^ 2 ≤ ∫ z, (2 * (w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 * w z) :=
-        integral_mono hL hR hpt
-    _ = 2 * (∫ z, w z * (g z - m) ^ 2) + 2 * (m - c) ^ 2 := by
-        rw [integral_add (hi.const_mul 2) (hw.const_mul _), integral_const_mul, integral_const_mul,
-          hw1, mul_one]
+/-- `r ↦ (|B_{r√t}(y)|)⁻¹ ∫_{B_{r√t}(y)} g` is measurable (the volume and the integral are monotone
+in `r`). -/
+theorem measurable_ballAverage_l99 (y : Vec d) (t : ℝ) (g : Vec d → ℝ≥0∞) :
+    Measurable fun r : ℝ => (volume (ball y (r * Real.sqrt t)))⁻¹ *
+      ∫⁻ w in ball y (r * Real.sqrt t), g w := by
+  have hmono : Monotone fun r : ℝ => ball y (r * Real.sqrt t) := fun r r' h => by
+    show ball y (r * Real.sqrt t) ⊆ ball y (r' * Real.sqrt t)
+    exact fun z (hz : euclideanNorm (z - y) < r * Real.sqrt t) =>
+      show euclideanNorm (z - y) < r' * Real.sqrt t from
+        hz.trans_le (mul_le_mul_of_nonneg_right h (Real.sqrt_nonneg t))
+  have h1 : Antitone fun r : ℝ => (volume (ball y (r * Real.sqrt t)))⁻¹ := fun r r' h =>
+    ENNReal.inv_le_inv.2 (measure_mono (hmono h))
+  have h2 : Monotone fun r : ℝ => ∫⁻ w in ball y (r * Real.sqrt t), g w := fun r r' h =>
+    lintegral_mono_set (hmono h)
+  exact h1.measurable.mul h2.measurable
 
-/-- **The weighted bound of `f`**, for one entry, centred at the ball mean on `B_{√t}(y)` (the `S̃`
-of the print) or at the heat average `(g ∗ Φ(t, ·))(y)` (the `φ̃`): for `t ≥ X²` and `γ > 0`,
-`∫ Φ(t/γ, z − y)(g(z) − c)² dz ≤ C (K √t^{1-θ})²`, `C(d, γ)`, with the integrability. -/
-theorem exists_weighted_sq_le (hd : 1 ≤ d) {γ : ℝ} (hγ : 0 < γ) :
+/-- **Step 1 of Lemma 9.9 in the printed order** (AKM.txt 22521-22562). Let `0 < α < β` and `m ∈ ℕ`.
+If `F ≥ 0` has `‖F‖²_{L̲²(B_{r√t}(y))} ≤ (A r^m)²` for every `r ≥ 1`, then
+`∫ F(z) G_β(t, z − y) G_β(s, x − z) dz ≤ C A (s^{-d/2} G_{2α}(t + s, y − x))^{1/2}`, with
+`G_β(τ, w) = τ^{-d/2} e^{-β|w|²/(4τ)}` and `C(d, α, β, m)`. The steps, as printed:
+* "Step 1 of the proof of Lemma 8.19", the layer cake (8.61) (`heatKernel_layerCake`, at `β`, on
+  `(1, ∞)`) applied to `F G_β(s, x − ·)` around `y`, with the `L¹(B_{r√t}(y))` norms;
+* "by Hölder's inequality", on each ball `B_{r√t}(y)`: the `L̲²` norm of `F` by the hypothesis (in
+  Step 1 of Lemma 9.9, Lemma 3.17 and Proposition 6.2 at `y`), and
+  `G_β(s, ·)² ≤ s^{-d/2} G_{2α}(s, ·)` (`gaussianDecay_sq_le_mul`);
+* "another application of Hölder's inequality", in `r`, with
+  `r^{d+1} e^{-βr²/4} r^m = (r^{2m+d+1} e^{-(β−α)r²/2})^{1/2} (r^{d+1} e^{-2αr²/4})^{1/2}`;
+* "Step 1 of the proof of Lemma 8.19" again, the identity (8.61) at `2α` on `(0, ∞)`, and the
+  Gaussian convolution (8.62) (`lintegral_heatKernel_mul_gaussianDecay`). -/
+theorem exists_printed_holder (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ : α < β) (m : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (F : Vec d → ℝ) (x y : Vec d) (t s A : ℝ), 0 < t → 0 < s → 0 ≤ A →
+      AEStronglyMeasurable F volume → (∀ z, 0 ≤ F z) →
+      (∀ r : ℝ, 1 ≤ r → (volume (ball y (r * Real.sqrt t)))⁻¹ *
+          ∫⁻ z in ball y (r * Real.sqrt t), ENNReal.ofReal (F z ^ 2) ≤
+            ENNReal.ofReal ((A * r ^ m) ^ 2)) →
+      Integrable (fun z => F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z)) ∧
+      ∫ z, F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z) ≤
+        C * A * Real.sqrt (s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) (t + s) (y - x)) := by
+  have hβ : 0 < β := hα.trans hαβ
+  have h2α : 0 < 2 * α := by positivity
+  obtain ⟨Cb, Cb', -, hCb', hLb⟩ := heatKernel_layerCake d β hd hβ
+  obtain ⟨Ca, Ca', hCa, -, hLa⟩ := heatKernel_layerCake d (2 * α) hd h2α
+  set c : ℝ := (β - α) / 2 with hcdef
+  have hc : 0 < c := by rw [hcdef]; linarith
+  set n : ℕ := 2 * m + (d + 1) with hn
+  set U : ℝ → ℝ := fun r => r ^ n * Real.exp (-c * r ^ 2) with hU
+  set W : ℝ → ℝ := fun r => r ^ (d + 1) * Real.exp (-(2 * α * r ^ 2) / 4) with hW
+  set IU : ℝ≥0∞ := ∫⁻ r in Ioi (1 : ℝ), ENNReal.ofReal (U r) with hIU
+  have hIU : IU ≠ ⊤ := (lintegral_radialWeight_lt_top_l99 hc n).ne
+  set CU : ℝ := IU.toReal with hCU
+  have hCU0 : 0 ≤ CU := ENNReal.toReal_nonneg
+  set Kβ : ℝ := (4 * Real.pi / β) ^ ((d : ℝ) / 2) with hKβ
+  have hKβ0 : 0 ≤ Kβ := by positivity
+  set C₀ : ℝ := Kβ * Cb' * Real.sqrt CU * Real.sqrt (1 / Ca) with hC₀
+  have hC₀0 : 0 ≤ C₀ := by positivity
+  refine ⟨C₀ + 1, by linarith, fun F x y t s A ht hs hA hFm hF0 hFL => ?_⟩
+  set Gs : Vec d → ℝ := fun z => gaussianDecay β s (x - z) with hGs
+  set G2 : Vec d → ℝ := fun z => gaussianDecay (2 * α) s (z - x) with hG2
+  have hGsc : Continuous Gs := (continuous_gaussianDecay_l99 β s).comp (continuous_const.sub continuous_id)
+  have hG2c : Continuous G2 := (continuous_gaussianDecay_l99 _ s).comp (continuous_id.sub continuous_const)
+  have hGs0 : ∀ z, 0 ≤ Gs z := fun z => (gaussianDecay_pos hs _).le
+  have hG20 : ∀ z, 0 ≤ G2 z := fun z => (gaussianDecay_pos hs _).le
+  set S : ℝ := s ^ (-(d : ℝ) / 2) with hS
+  have hS0 : 0 ≤ S := Real.rpow_nonneg hs.le _
+  have hGsq : ∀ z, Gs z ^ 2 ≤ S * G2 z := fun z => by
+    have h := gaussianDecay_sq_le_mul (d := d) (α := α) (α' := β) hαβ.le hs (x - z)
+    simpa only [hGs, hG2, gaussianDecay_sub_comm (2 * α) s x z] using h
+  -- the function of the layer cake and a measurable version
+  set f : Vec d → ℝ≥0∞ := fun z => ENNReal.ofReal (F z * Gs z) with hf
+  have hFae := hFm.aemeasurable
+  set F₀ := hFae.mk F
+  have hF₀m : Measurable F₀ := hFae.measurable_mk
+  set f₀ : Vec d → ℝ≥0∞ := fun z => ENNReal.ofReal (F₀ z * Gs z) with hf₀
+  have hf₀m : Measurable f₀ := ENNReal.measurable_ofReal.comp (hF₀m.mul hGsc.measurable)
+  have hff₀ : f₀ =ᵐ[volume] f := hFae.ae_eq_mk.mono fun z hz => by
+    show ENNReal.ofReal (F₀ z * Gs z) = ENNReal.ofReal (F z * Gs z)
+    rw [hz]
+  -- the layer cake (8.61) at `β` on `(1, ∞)`
+  have hL1 := (hLb t ht f₀ hf₀m y).2
+  have hL1' : ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (t / β) (y - w)) * f w ≤
+      ENNReal.ofReal Cb' * ∫⁻ r in Ioi (1 : ℝ),
+        ENNReal.ofReal (r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4)) *
+          ((volume (ball y (r * Real.sqrt t)))⁻¹ * ∫⁻ w in ball y (r * Real.sqrt t), f w) := by
+    have e1 : ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (t / β) (y - w)) * f w =
+        ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (t / β) (y - w)) * f₀ w :=
+      lintegral_congr_ae (hff₀.mono fun w hw => by
+        show _ * f w = _ * f₀ w
+        rw [hw])
+    have e2 : ∀ r : ℝ, ∫⁻ w in ball y (r * Real.sqrt t), f w =
+        ∫⁻ w in ball y (r * Real.sqrt t), f₀ w := fun r =>
+      lintegral_congr_ae (ae_restrict_of_ae (hff₀.mono fun w hw => hw.symm))
+    simp only [e1, e2]
+    exact hL1
+  -- the layer cake (8.61) at `2α` on `(0, ∞)` and the Gaussian convolution (8.62)
+  set Q : ℝ → ℝ≥0∞ := fun r => ENNReal.ofReal (W r) *
+    ((volume (ball y (r * Real.sqrt t)))⁻¹ * ∫⁻ w in ball y (r * Real.sqrt t), ENNReal.ofReal (G2 w))
+    with hQ
+  have hQm : Measurable Q := by
+    refine (ENNReal.measurable_ofReal.comp ?_).mul (measurable_ballAverage_l99 y t _)
+    simp only [hW]
+    fun_prop
+  have hQ0 : ∫⁻ r in Ioi (0 : ℝ), Q r =
+      ENNReal.ofReal (1 / Ca) * ENNReal.ofReal (gaussianDecay (2 * α) (t + s) (y - x)) := by
+    have hG2m : Measurable fun w => ENNReal.ofReal (G2 w) :=
+      ENNReal.measurable_ofReal.comp hG2c.measurable
+    have h := (hLa t ht (fun w => ENNReal.ofReal (G2 w)) hG2m y).1
+    have hconv := lintegral_heatKernel_mul_gaussianDecay (d := d) h2α ht hs x y
+    rw [hconv] at h
+    rw [h, ← mul_assoc, ← ENNReal.ofReal_mul (one_div_pos.2 hCa).le, one_div_mul_cancel hCa.ne',
+      ENNReal.ofReal_one, one_mul]
+  -- the pointwise bound in `r`, Hölder on each ball
+  have hpt : ∀ r : ℝ, 1 < r →
+      ENNReal.ofReal (r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4)) *
+          ((volume (ball y (r * Real.sqrt t)))⁻¹ * ∫⁻ w in ball y (r * Real.sqrt t), f w) ≤
+        ENNReal.ofReal A * (ENNReal.ofReal (Real.sqrt (U r)) *
+          (ENNReal.ofReal S * Q r) ^ (1 / 2 : ℝ)) := by
+    intro r hr
+    have hr0 : 0 < r := by linarith
+    set B := ball y (r * Real.sqrt t)
+    set v := (volume B)⁻¹
+    have hFB : v * ∫⁻ w in B, ENNReal.ofReal (F w) ^ (2 : ℝ) ≤ ENNReal.ofReal ((A * r ^ m) ^ 2) := by
+      refine le_trans (le_of_eq ?_) (hFL r hr.le)
+      congr 1
+      refine lintegral_congr fun w => ?_
+      rw [ENNReal.rpow_two, ← ENNReal.ofReal_pow (hF0 w)]
+    have hGB : v * ∫⁻ w in B, ENNReal.ofReal (Gs w) ^ (2 : ℝ) ≤
+        ENNReal.ofReal S * (v * ∫⁻ w in B, ENNReal.ofReal (G2 w)) := by
+      have : ∫⁻ w in B, ENNReal.ofReal (Gs w) ^ (2 : ℝ) ≤
+          ENNReal.ofReal S * ∫⁻ w in B, ENNReal.ofReal (G2 w) := by
+        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        refine lintegral_mono fun w => ?_
+        rw [ENNReal.rpow_two, ← ENNReal.ofReal_pow (hGs0 w), ← ENNReal.ofReal_mul hS0]
+        exact ENNReal.ofReal_le_ofReal (hGsq w)
+      calc v * ∫⁻ w in B, ENNReal.ofReal (Gs w) ^ (2 : ℝ)
+          ≤ v * (ENNReal.ofReal S * ∫⁻ w in B, ENNReal.ofReal (G2 w)) := by gcongr
+        _ = _ := by ring
+    have hH := ballAverage_mul_le_l99 B (f := fun w => ENNReal.ofReal (F w))
+      (g := fun w => ENNReal.ofReal (Gs w))
+      (ENNReal.measurable_ofReal.comp_aemeasurable hFae.restrict)
+      (ENNReal.measurable_ofReal.comp hGsc.measurable).aemeasurable
+    have hfB : ∫⁻ w in B, f w = ∫⁻ w in B, ENNReal.ofReal (F w) * ENNReal.ofReal (Gs w) :=
+      lintegral_congr fun w => by
+        show ENNReal.ofReal (F w * Gs w) = _
+        rw [ENNReal.ofReal_mul (hF0 w)]
+    have hArm : 0 ≤ A * r ^ m := mul_nonneg hA (pow_nonneg hr0.le _)
+    have hsq1 : ENNReal.ofReal ((A * r ^ m) ^ 2) ^ (1 / 2 : ℝ) = ENNReal.ofReal (A * r ^ m) := by
+      rw [ENNReal.ofReal_rpow_of_nonneg (sq_nonneg _) (by norm_num), ← Real.sqrt_eq_rpow,
+        Real.sqrt_sq hArm]
+    have hball : v * ∫⁻ w in B, f w ≤
+        ENNReal.ofReal (A * r ^ m) * (ENNReal.ofReal S * (v * ∫⁻ w in B, ENNReal.ofReal (G2 w))) ^
+          (1 / 2 : ℝ) := by
+      rw [hfB]
+      refine hH.trans ?_
+      rw [← hsq1]
+      gcongr
+    -- the weights: `r^{d+1} e^{-βr²/4} r^m = √U √W`
+    have hU0 : 0 ≤ U r := by simp only [hU]; positivity
+    have hW0 : 0 ≤ W r := by simp only [hW]; positivity
+    have hwt : r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4) * r ^ m = Real.sqrt (U r) * Real.sqrt (W r) := by
+      rw [← Real.sqrt_mul hU0]
+      have he : Real.exp (-c * r ^ 2) * Real.exp (-(2 * α * r ^ 2) / 4) =
+          Real.exp (-(β * r ^ 2) / 4) * Real.exp (-(β * r ^ 2) / 4) := by
+        rw [← Real.exp_add, ← Real.exp_add, hcdef]
+        congr 1
+        ring
+      have hUW : U r * W r = (r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4) * r ^ m) ^ 2 := by
+        simp only [hU, hW, hn]
+        calc r ^ (2 * m + (d + 1)) * Real.exp (-c * r ^ 2) * (r ^ (d + 1) * Real.exp (-(2 * α * r ^ 2) / 4))
+            = r ^ (2 * m + (d + 1)) * r ^ (d + 1) *
+                (Real.exp (-c * r ^ 2) * Real.exp (-(2 * α * r ^ 2) / 4)) := by ring
+          _ = _ := by rw [he]; ring
+      rw [hUW, Real.sqrt_sq (by positivity)]
+    have hsW : ENNReal.ofReal (Real.sqrt (W r)) = ENNReal.ofReal (W r) ^ (1 / 2 : ℝ) := by
+      rw [ENNReal.ofReal_rpow_of_nonneg hW0 (by norm_num), Real.sqrt_eq_rpow]
+    calc ENNReal.ofReal (r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4)) * (v * ∫⁻ w in B, f w)
+        ≤ ENNReal.ofReal (r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4)) *
+            (ENNReal.ofReal (A * r ^ m) *
+              (ENNReal.ofReal S * (v * ∫⁻ w in B, ENNReal.ofReal (G2 w))) ^ (1 / 2 : ℝ)) := by
+          gcongr
+      _ = ENNReal.ofReal A * (ENNReal.ofReal (r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4) * r ^ m) *
+            (ENNReal.ofReal S * (v * ∫⁻ w in B, ENNReal.ofReal (G2 w))) ^ (1 / 2 : ℝ)) := by
+          rw [ENNReal.ofReal_mul hA, ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ r ^ (d + 1) *
+            Real.exp (-(β * r ^ 2) / 4))]
+          ring
+      _ = ENNReal.ofReal A * (ENNReal.ofReal (Real.sqrt (U r)) *
+            (ENNReal.ofReal S * Q r) ^ (1 / 2 : ℝ)) := by
+          rw [hwt, ENNReal.ofReal_mul (Real.sqrt_nonneg _), hsW, mul_assoc,
+            ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+          show _ = ENNReal.ofReal A * (ENNReal.ofReal (Real.sqrt (U r)) * (ENNReal.ofReal S *
+            (ENNReal.ofReal (W r) * (v * ∫⁻ w in B, ENNReal.ofReal (G2 w)))) ^ (1 / 2 : ℝ))
+          ring
+  -- Hölder in `r`
+  have hHr : ∫⁻ r in Ioi (1 : ℝ), ENNReal.ofReal (Real.sqrt (U r)) *
+        (ENNReal.ofReal S * Q r) ^ (1 / 2 : ℝ) ≤
+      IU ^ (1 / 2 : ℝ) * (ENNReal.ofReal S * ∫⁻ r in Ioi (1 : ℝ), Q r) ^ (1 / 2 : ℝ) := by
+    have hm1 : AEMeasurable (fun r => ENNReal.ofReal (Real.sqrt (U r))) (volume.restrict (Ioi 1)) := by
+      refine (ENNReal.measurable_ofReal.comp ?_).aemeasurable
+      simp only [hU]
+      fun_prop
+    have hm2 : AEMeasurable (fun r => (ENNReal.ofReal S * Q r) ^ (1 / 2 : ℝ))
+        (volume.restrict (Ioi 1)) :=
+      ((hQm.const_mul _).pow_const _).aemeasurable
+    have h := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict (Ioi (1 : ℝ)))
+      Real.HolderConjugate.two_two hm1 hm2
+    refine h.trans (le_of_eq ?_)
+    congr 1
+    · congr 1
+      refine lintegral_congr_ae ((ae_restrict_iff' measurableSet_Ioi).mpr
+        (Eventually.of_forall fun r (hr : 1 < r) => ?_))
+      have hr0 : 0 < r := by linarith
+      have hU0 : 0 ≤ U r := by simp only [hU]; positivity
+      show ENNReal.ofReal (Real.sqrt (U r)) ^ (2 : ℝ) = ENNReal.ofReal (U r)
+      rw [ENNReal.rpow_two, ← ENNReal.ofReal_pow (Real.sqrt_nonneg _), Real.sq_sqrt hU0]
+    · congr 1
+      rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      refine lintegral_congr fun r => ?_
+      rw [← ENNReal.rpow_mul]
+      norm_num
+  -- assembly
+  have hint_pt : ∀ z, F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z) =
+      Kβ * (euclideanHeatKernel (t / β) (y - z) * (F z * Gs z)) := fun z => by
+    rw [gaussianDecay_eq_mul_euclideanHeatKernel hβ ht, euclideanHeatKernel_sub_comm]
+    simp only [hGs, hKβ]
+    ring
+  have hnn : ∀ z, 0 ≤ F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z) := fun z =>
+    mul_nonneg (mul_nonneg (hF0 z) (gaussianDecay_pos ht _).le) (gaussianDecay_pos hs _).le
+  have hlin : ∫⁻ z, ENNReal.ofReal (F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z)) =
+      ENNReal.ofReal Kβ * ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (t / β) (y - w)) * f w := by
+    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine lintegral_congr fun z => ?_
+    rw [hint_pt, ENNReal.ofReal_mul hKβ0,
+      ENNReal.ofReal_mul (euclideanHeatKernel_pos' (div_pos ht hβ) _).le]
+  set Gf : ℝ := gaussianDecay (2 * α) (t + s) (y - x) with hGf
+  have hGf0 : 0 ≤ Gf := (gaussianDecay_pos (add_pos ht hs) _).le
+  have hQ1 : ∫⁻ r in Ioi (1 : ℝ), Q r ≤ ENNReal.ofReal (1 / Ca) * ENNReal.ofReal Gf := by
+    rw [← hQ0]
+    exact lintegral_mono_set (Ioi_subset_Ioi zero_le_one)
+  have hmain : ∫⁻ z, ENNReal.ofReal (F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z)) ≤
+      ENNReal.ofReal (C₀ * A * Real.sqrt (S * Gf)) := by
+    rw [hlin]
+    calc ENNReal.ofReal Kβ * ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (t / β) (y - w)) * f w
+        ≤ ENNReal.ofReal Kβ * (ENNReal.ofReal Cb' * ∫⁻ r in Ioi (1 : ℝ),
+            ENNReal.ofReal A * (ENNReal.ofReal (Real.sqrt (U r)) *
+              (ENNReal.ofReal S * Q r) ^ (1 / 2 : ℝ))) := by
+          exact mul_le_mul_right (hL1'.trans (mul_le_mul_right
+            (setLIntegral_mono' measurableSet_Ioi fun r hr => hpt r hr) _)) _
+      _ = ENNReal.ofReal Kβ * ENNReal.ofReal Cb' * ENNReal.ofReal A *
+            ∫⁻ r in Ioi (1 : ℝ), ENNReal.ofReal (Real.sqrt (U r)) *
+              (ENNReal.ofReal S * Q r) ^ (1 / 2 : ℝ) := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+          ring
+      _ ≤ ENNReal.ofReal Kβ * ENNReal.ofReal Cb' * ENNReal.ofReal A *
+            (IU ^ (1 / 2 : ℝ) * (ENNReal.ofReal S * (ENNReal.ofReal (1 / Ca) * ENNReal.ofReal Gf)) ^
+              (1 / 2 : ℝ)) := by
+          exact mul_le_mul_right (hHr.trans (mul_le_mul_right
+            (ENNReal.rpow_le_rpow (mul_le_mul_right hQ1 _) (by norm_num)) _)) _
+      _ = ENNReal.ofReal (C₀ * A * Real.sqrt (S * Gf)) := by
+          have hIU' : IU = ENNReal.ofReal CU := (ENNReal.ofReal_toReal hIU).symm
+          have hCa0 : (0 : ℝ) ≤ 1 / Ca := (one_div_pos.2 hCa).le
+          rw [hIU', ← ENNReal.ofReal_mul hCa0, ← ENNReal.ofReal_mul hS0,
+            ENNReal.ofReal_rpow_of_nonneg hCU0 (by norm_num),
+            ENNReal.ofReal_rpow_of_nonneg (mul_nonneg hS0 (mul_nonneg hCa0 hGf0)) (by norm_num),
+            ← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow,
+            ← ENNReal.ofReal_mul (Real.sqrt_nonneg CU), ← ENNReal.ofReal_mul hKβ0,
+            ← ENNReal.ofReal_mul (mul_nonneg hKβ0 hCb'.le),
+            ← ENNReal.ofReal_mul (mul_nonneg (mul_nonneg hKβ0 hCb'.le) hA)]
+          congr 1
+          rw [hC₀, show S * (1 / Ca * Gf) = 1 / Ca * (S * Gf) by ring, Real.sqrt_mul hCa0 (S * Gf)]
+          ring
+  have hmeas : AEStronglyMeasurable
+      (fun z => F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z)) volume :=
+    (hFm.mul ((continuous_gaussianDecay_l99 β t).comp
+      (continuous_id.sub continuous_const)).aestronglyMeasurable).mul hGsc.aestronglyMeasurable
+  have hint : Integrable (fun z => F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z)) :=
+    ⟨hmeas, (hasFiniteIntegral_iff_ofReal (Eventually.of_forall hnn)).2
+      (hmain.trans_lt ENNReal.ofReal_lt_top)⟩
+  refine ⟨hint, ?_⟩
+  have hle : ∫ z, F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z) ≤
+      C₀ * A * Real.sqrt (S * Gf) := by
+    rw [← ENNReal.ofReal_le_ofReal_iff (mul_nonneg (mul_nonneg hC₀0 hA) (Real.sqrt_nonneg _)),
+      ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall hnn)]
+    exact hmain
+  refine hle.trans ?_
+  have : 0 ≤ A * Real.sqrt (S * Gf) := by positivity
+  nlinarith
+
+/-! ## The `L̲²` bound of `f` on the balls `B_{r√t}(y)` (AKM.txt 22528-22531: "By Lemma 3.17,
+Proposition 6.2 and the fact that `Y_σ(y) ⩽ t^{1/2}`, we have that
+`‖f‖_{L̲²(B_{rt^{1/2}}(y))} ⩽ C(r t^{1/2})^{1-δ(d-σ)}`") -/
+
+/-- **The `L̲²` bound of one entry of `f` on `B_{r√t}(y)`**, `r ≥ 1`, with the centring of the
+print: the mean on `B_{√t}(y)` (the `S̃_{e_k}`, print slip Q3) or the heat average
+`(g ∗ Φ(t, ·))(y)` (the `φ̃_{e_k}`). For `t ≥ X²` and the bound (3.85) / (6.8) of `g` at `y` above `X`:
+`⨍_{B_{r√t}(y)} (g − c)² ≤ C r^{d+2} (K √t^{1-θ})²`, `C(d)`. The oscillation on `B_{r√t}(y)` is the
+print's `C(r√t)^{1-θ}`; moving the centring constant from the ball `B_{r√t}(y)` to `B_{√t}(y)`
+(`setAverage_sq_sub_ballAverage_le`) and to the heat average (`exists_heatAverage_sub_ballAverage_sq_le`)
+costs the factor `r^{d+1}` (Filled gap: the print does not write the centring; the power of `r` is
+absorbed by the Gaussian weight in `exists_printed_holder`). -/
+theorem exists_ballAverage_sq_sub_le_l99 (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (g : Vec d → ℝ) (y : Vec d) (X θ K t : ℝ), 0 < θ → θ ≤ 1 → 0 ≤ K →
       0 < X → X ^ 2 ≤ t → L2OscillationAbove g y X θ K →
       ∀ c ∈ ({(⨍ z in ball y (Real.sqrt t), g z), heatKernelConvolution t g y} : Set ℝ),
-      Integrable (fun z => euclideanHeatKernel (t / γ) (z - y) * (g z - c) ^ 2) ∧
-      ∫ z, euclideanHeatKernel (t / γ) (z - y) * (g z - c) ^ 2 ≤
-        C * (K * Real.sqrt t ^ (1 - θ)) ^ 2 := by
-  obtain ⟨C₁, hC₁, h₁⟩ := exists_integral_heatKernel_mul_sq_sub_ballAverage_le hd hγ
+      ∀ r : ℝ, 1 ≤ r →
+      (volume (ball y (r * Real.sqrt t)))⁻¹ * ∫⁻ z in ball y (r * Real.sqrt t),
+          ENNReal.ofReal ((g z - c) ^ 2) ≤
+        ENNReal.ofReal (C * r ^ (d + 2) * (K * Real.sqrt t ^ (1 - θ)) ^ 2) := by
   obtain ⟨C₂, hC₂, h₂⟩ := exists_heatAverage_sub_ballAverage_sq_le (d := d) hd
-  refine ⟨2 * C₁ + 2 * C₂, by positivity, fun g y X θ K t hθ0 hθ1 hK hX hXt hg c hc => ?_⟩
+  refine ⟨8 + 2 * C₂, by positivity, fun g y X θ K t hθ0 hθ1 hK hX hXt hg c hc r hr => ?_⟩
   have ht : 0 < t := lt_of_lt_of_le (by positivity) hXt
-  have hXs : X ≤ Real.sqrt t := Real.le_sqrt_of_sq_le hXt
-  obtain ⟨hi, hle⟩ := h₁ g y X θ K (Real.sqrt t) hθ0 hθ1 hK hX hXs hg
-  rw [Real.sq_sqrt ht.le] at hi hle
-  have hB : 0 ≤ C₁ * (K * Real.sqrt t ^ (1 - θ)) ^ 2 := by positivity
+  have hρ : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hXρ : X ≤ Real.sqrt t := Real.le_sqrt_of_sq_le hXt
+  set ρ := Real.sqrt t with hρdef
+  set R := r * ρ with hRdef
+  have hR : 0 < R := by positivity
+  have hρR : ρ ≤ R := le_mul_of_one_le_left hρ.le hr
+  have hXR : X ≤ R := hXρ.trans hρR
+  set Q := (K * ρ ^ (1 - θ)) ^ 2 with hQ
+  have hQ0 : 0 ≤ Q := sq_nonneg _
+  obtain ⟨hgR, hosc⟩ := hg R hXR
+  have hA : ⨍ z in ball y R, (g z - ⨍ w in ball y R, g w) ^ 2 ≤ (K * R ^ (1 - θ)) ^ 2 :=
+    (Real.sqrt_le_left (by positivity)).1 hosc
+  have hshift := setAverage_sq_sub_ballAverage_le hρ hρR hgR hA
+  -- `2 (1 + (R/ρ)^d) (K R^{1-θ})² ≤ 4 r^{d+2} Q`
+  have hRρ : R / ρ = r := by rw [hRdef]; field_simp
+  have hr1 : r ^ (1 - θ) ≤ r := by
+    calc r ^ (1 - θ) ≤ r ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hr (by linarith)
+      _ = r := Real.rpow_one r
+  have hKR : (K * R ^ (1 - θ)) ^ 2 ≤ r ^ 2 * Q := by
+    have h0 : 0 ≤ r ^ (1 - θ) := Real.rpow_nonneg (by linarith) _
+    calc (K * R ^ (1 - θ)) ^ 2 = (r ^ (1 - θ)) ^ 2 * Q := by
+          rw [hRdef, Real.mul_rpow (by linarith) hρ.le, hQ]
+          ring
+      _ ≤ r ^ 2 * Q := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ h0 hr1 2) hQ0
+  have hrd : 1 + r ^ d ≤ 2 * r ^ d := by
+    have : 1 ≤ r ^ d := one_le_pow₀ hr
+    linarith
+  have hm : ⨍ z in ball y R, (g z - ⨍ w in ball y ρ, g w) ^ 2 ≤ 4 * r ^ (d + 2) * Q := by
+    refine hshift.trans ?_
+    rw [hRρ]
+    calc 2 * (1 + r ^ d) * (K * R ^ (1 - θ)) ^ 2 ≤ 2 * (2 * r ^ d) * (r ^ 2 * Q) := by
+          gcongr
+      _ = 4 * r ^ (d + 2) * Q := by ring
+  have hint : ∀ c' : ℝ, IntegrableOn (fun z => (g z - c') ^ 2) (ball y R) := fun c' => by
+    have : IsFiniteMeasure (volume.restrict (ball y R)) :=
+      isFiniteMeasure_restrict.mpr (volume_ball_lt_top y R).ne
+    exact (hgR.sub (memLp_const c')).integrable_sq
+  have hconv : ∀ c' : ℝ, (volume (ball y R))⁻¹ * ∫⁻ z in ball y R, ENNReal.ofReal ((g z - c') ^ 2) =
+      ENNReal.ofReal (⨍ z in ball y R, (g z - c') ^ 2) := fun c' =>
+    (ofReal_setAverage_ball_eq y hR (hint c') fun _ => sq_nonneg _).symm
+  have hC4 : 4 * r ^ (d + 2) * Q ≤ (8 + 2 * C₂) * r ^ (d + 2) * Q := by
+    have : 0 ≤ r ^ (d + 2) * Q := mul_nonneg (pow_nonneg (by linarith) _) hQ0
+    nlinarith
   rcases hc with rfl | hc
-  · exact ⟨hi, hle.trans (by nlinarith [sq_nonneg (K * Real.sqrt t ^ (1 - θ))])⟩
+  · rw [hconv]
+    exact ENNReal.ofReal_le_ofReal (hm.trans hC4)
   · rw [Set.mem_singleton_iff] at hc
     subst hc
-    have hw0 : ∀ z, 0 ≤ euclideanHeatKernel (t / γ) (z - y) := fun z =>
-      (euclideanHeatKernel_pos' (div_pos ht hγ) _).le
-    have hw : Integrable fun z => euclideanHeatKernel (t / γ) (z - y) :=
-      (integrable_euclideanHeatKernel (div_pos ht hγ)).comp_sub_right y
-    obtain ⟨hL, hLle⟩ := integral_mul_sq_sub_const_le hw0 hw
-      (integral_euclideanHeatKernel_sub_right (div_pos ht hγ) y) hg.aestronglyMeasurable
-      (c := heatKernelConvolution t g y) hi
-    refine ⟨hL, hLle.trans ?_⟩
-    have h2 := h₂ g y X θ K t hθ0 hθ1 hK hX hXt hg
-    have h2' : ((⨍ z in ball y (Real.sqrt t), g z) - heatKernelConvolution t g y) ^ 2 ≤
-        C₂ * (K * Real.sqrt t ^ (1 - θ)) ^ 2 := by
-      rw [show ((⨍ z in ball y (Real.sqrt t), g z) - heatKernelConvolution t g y) ^ 2 =
-        (heatKernelConvolution t g y - ⨍ z in ball y (Real.sqrt t), g z) ^ 2 by ring]
-      exact h2
-    linarith
+    set m := ⨍ w in ball y ρ, g w
+    set c := heatKernelConvolution t g y
+    have hmc : (m - c) ^ 2 ≤ C₂ * Q := by
+      rw [show (m - c) ^ 2 = (c - m) ^ 2 by ring]
+      exact h₂ g y X θ K t hθ0 hθ1 hK hX hXt hg
+    have hV0 : volume (ball y R) ≠ 0 := (volume_ball_pos y hR).ne'
+    have hVt : volume (ball y R) ≠ ⊤ := (volume_ball_lt_top y R).ne
+    have hpt : ∀ z, ENNReal.ofReal ((g z - c) ^ 2) ≤
+        ENNReal.ofReal (2 * (g z - m) ^ 2) + ENNReal.ofReal (2 * (m - c) ^ 2) := fun z => by
+      rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+      exact ENNReal.ofReal_le_ofReal (by nlinarith [sq_nonneg (g z - m - (m - c))])
+    calc (volume (ball y R))⁻¹ * ∫⁻ z in ball y R, ENNReal.ofReal ((g z - c) ^ 2)
+        ≤ (volume (ball y R))⁻¹ * ∫⁻ z in ball y R,
+            (ENNReal.ofReal (2 * (g z - m) ^ 2) + ENNReal.ofReal (2 * (m - c) ^ 2)) := by
+          gcongr with z
+          exact hpt z
+      _ = ENNReal.ofReal 2 * ((volume (ball y R))⁻¹ * ∫⁻ z in ball y R,
+            ENNReal.ofReal ((g z - m) ^ 2)) + ENNReal.ofReal (2 * (m - c) ^ 2) := by
+          rw [lintegral_add_right _ measurable_const, setLIntegral_const, mul_add]
+          congr 1
+          · have e : ∫⁻ z in ball y R, ENNReal.ofReal (2 * (g z - m) ^ 2) =
+                ENNReal.ofReal 2 * ∫⁻ z in ball y R, ENNReal.ofReal ((g z - m) ^ 2) := by
+              rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+              exact lintegral_congr fun z => ENNReal.ofReal_mul zero_le_two
+            rw [e]
+            ring
+          · rw [mul_comm (ENNReal.ofReal _), ← mul_assoc, ENNReal.inv_mul_cancel hV0 hVt, one_mul]
+      _ ≤ ENNReal.ofReal ((8 + 2 * C₂) * r ^ (d + 2) * Q) := by
+          rw [hconv]
+          have hq : 0 ≤ 4 * r ^ (d + 2) * Q :=
+            mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg (by linarith) _)) hQ0
+          refine (add_le_add (mul_le_mul_right (ENNReal.ofReal_le_ofReal hm) _)
+            (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hmc zero_le_two))).trans ?_
+          rw [← ENNReal.ofReal_mul zero_le_two, ← ENNReal.ofReal_add (mul_nonneg zero_le_two hq)
+            (mul_nonneg zero_le_two (mul_nonneg hC₂.le hQ0))]
+          refine ENNReal.ofReal_le_ofReal ?_
+          have h1 : C₂ * Q ≤ C₂ * r ^ (d + 2) * Q := by
+            have : 1 ≤ r ^ (d + 2) := one_le_pow₀ hr
+            have := mul_le_mul_of_nonneg_left this (mul_nonneg hC₂.le hQ0)
+            nlinarith
+          nlinarith
 
 /-! ## The gradient of a corrector against a Gaussian -/
 
