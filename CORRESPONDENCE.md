@@ -1722,6 +1722,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `‖w(t, ·)‖_{L¹} ≤ C r t^{−1/2}` (mass zero and (A2)), which is what the printed display for
   `t > r²` consumes. The closing paragraph ("by density, we only require that f ∈ W^{1,1}") is not
   formalized; `W^{1,1}` alone also lacks (A2).
+- Quantifier order (ruling D5-unif, bounded-class form): `C = C(M, s, Λ)` is chosen before `f` and
+  the law, uniform over `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M` (`‖f‖_{H²}` as the sum of the `L²` norms
+  of the family entries of length `≤ 2`); the printed `C(f, s, Λ)` depends on `f` through these
+  quantities, and Lemma 9.14 for `d = 2` uses it at `f = P̄(1, ·)`, which depends on the law.
 - Status: named input b23b (open; team A's chapter, proof "as in the proof of Proposition 4.27");
   statement draft, erratum approved (lc-coord2 2026-12-11), f-binder re-check by lc-chk pending.
   Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
