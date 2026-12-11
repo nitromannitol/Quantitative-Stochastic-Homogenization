@@ -4173,7 +4173,7 @@ Statements approved by the coordinator after an independent review. Book lines a
   - surjectivity: the inverse `∑_m tᵐ Lᵐ q / m!`, with `L^{k+1} q = 0` by degree (`caloricLift`);
   - stars and bars for the monomials (`card_exponents_le`).
   It holds for every matrix `A`, as in the approved statement. Route audit ra78: PASS.
-- **(8.39), random half, proof** (root module `CaloricDimensionRandom.lean`, plan row N12,
+- **(8.39), random half, proof** (module `Ch08/Sec06/CaloricDimensionRandom.lean`, plan row N12,
   `QSH.caloricGrowthSpace_dimension_of_8_3 (h83 : theorem_8_3_random_statement) (d) (Λ) :
   caloricGrowthSpace_dimension_statement d Λ`). The printed route (19811-19813): the proof of (3.42) of Theorem 3.8
   (6682-6703) with cylinders. By induction on `k`, modulo almost-everywhere equality on `Q_∞` (`classSpanQ`):
@@ -5994,7 +5994,7 @@ side is $O(L^{-2})$.
   homogenization data `S`, almost surely every `φ ∈ A_1(Q_∞)` equals `c + ℓ_ξ + φ_ξ` almost everywhere on
   `ℝ^d × (−∞, 0]`. Accepted as a named input until plan rows N12/N13 discharge it.
 - **The named input discharged (plan row N12).** `QSH.caloricA1Classification_of_8_3 (h83 :
-  theorem_8_3_random_statement) : CaloricA1Classification` (root module `CaloricDimensionRandom.lean`). The printed
+  theorem_8_3_random_statement) : CaloricA1Classification` (module `Ch08/Sec06/CaloricDimensionRandom.lean`). The printed
   route (19811-19813, 21294-21300: the parabolic copy of Theorem 3.8 at `k = 1`). Filled gap: the print does not say
   that `c + ℓ_ξ + φ_ξ ∈ A_1(Q_∞)`; it is proved, without a new input:
   - the time-independent `c + ℓ_ξ + φ_ξ` solves the parabolic equation in every `Q_R`
