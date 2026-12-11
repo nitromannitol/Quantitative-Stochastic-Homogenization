@@ -2005,9 +2005,27 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Hölder's inequality in space and time and Proposition D.2 (`propositionD2_fractional`) for the remainder;
   (D.24) with the contraction of the heat flow, the time `τ` taken in `(1/2, 1)` (the book: one `τ` between `1/4`
   and `1/2`; a FILL). The case `u ∈ L^p(ℝ^d)` is `propositionD1_fractional` (`S = {[]}`). Route audited
-  2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], and (D.1) for `α ∈ ℕ` are not
-  formalized. The local variant of the first inequality of (D.1) used for (4.126) is formalized separately (see
-  Section 4.6 above).
+  2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], is not formalized. (D.1) for
+  `α ∈ ℕ`: the first inequality is `propositionD1_integer_lower` (Step 2, statement batch b7, rework rw05, audit
+  ra20); the second inequality, whose Step 1 uses Remark B.6 on `ℝ^d` at order `α`, is stated
+  (`propositionD1_integer_upper_statement`) and open. The local variant of the first inequality of (D.1) used for
+  (4.126) is formalized separately (see Section 4.6 above).
+- **Proposition D.1, the first inequality of (D.1)** (`propositionD1_integer_lower`, statement
+  `propositionD1_integer_lower_statement`, `AppD/PropositionD1Integer.lean`; AKM.txt 29086-29100) is proved for
+  `α ∈ ℕ`, `α ≥ 1`, every `p ∈ (1, ∞)`, on the class of Remark B.6 as above (`distribPairing`, `distribHeatFlow`),
+  with the norm (B.4) taken against the norm (B.1) of `W^{α,q}(ℝ^d)`, `∑_{0⩽|β|⩽α} ‖∂^β g‖_{L^q}` over
+  multi-indices (`integerSobolevNormLp`). The proof is the book's Step 2 (AKM.txt 29794-29915) with `q = p/(p-1)`,
+  `ρ(t) = ⟨u, Φ(t) ∗ g⟩` and the Taylor order `k = ⌊α/2⌋ + 1`, so that `k - 1 ≤ α/2 < k`: AKM.txt 29806 prints
+  "k − 1 ⩽ 2α < k", the text file flattening the stacked fraction `α/2` to `2α` (as in the third line of (D.22),
+  AKM.txt 29830). (D.21)-(D.22): Taylor's formula for `ρ` (`distribPairing_eq_taylor`) and the split at `t/2`
+  (`heatSmooth_distribHeatFlow`, `integral_mul_heatSmooth_comm`); (D.23): Cauchy–Schwarz in `t` and Hölder in `x`
+  (`lintegral_remainder_heatSquare_le`), the side of `g` by (D.3) with `2k` derivatives (`propositionD2_integer`);
+  the terms `j < k` (AKM.txt 29866-29868) with the derivatives on `Φ(1/2, ·)`
+  (`eLpNorm_heatSmooth_iterLaplacian_le`); (D.24): the time `τ = 3/8 ∈ (1/4, 1/2)`
+  (`lintegral_heatFlow_tau_le`, a FILL) and the contraction of the heat flow from `τ` to `1/2`
+  (`eLpNorm_heatFlow_half_le`). Statement batch b7, rework rw05, route audit ra20: PASS. The second inequality
+  (`propositionD1_integer_upper_statement`) is stated and open: Step 1 uses Remark B.6 on `ℝ^d` at order `α`,
+  which needs the duality `(L^q)^* = L^p` on `ℝ^d`.
 - **Proposition D.1 for `∂^l u`** (`propositionD1_fractional_foldr`, `AppD/PropositionD5Fractional.lean`): the norm of
   the distribution `∂^l u`, `u ∈ L^p(ℝ^d)`, in `W^{-α,p}(ℝ^d)` (`negativeFractionalSobolevNormDeriv`) is bounded by
   Proposition D.1 (`propositionD1_distribution`) applied to the distribution `∂^l u`, the case `S = {l}`, `f_l = u`,
@@ -3188,7 +3206,13 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   per-`y` `F(B_r(x))`-measurable integrands is shown almost surely equal to `E[u′ | F(B_r(x))]` (Fubini and pull-out,
   `exists_localSigma_ae_eq_semigroupSolution_localized`). FILL: the integrability of `∇P(t, x, ·)` and `∇P_r(t, x, ·)`
   by (9.9) (`exists_lintegral_greenGradient_le`, from Proposition E.1) and (9.36) (`lintegral_gradY_localized_le`).
-- Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Lemma 9.9: (9.40) holds for almost every `a`; the random
+- Lemma 9.8: `∇P̄(·, x − y)` is the gradient in `y`. Proof: `lemma_9_8_of` (`Ch09/Sec01/Lemma98Kernel.lean`, with
+  `Ch09/Sec01/Lemma98Of.lean`; AKM.txt 22367-22405), printed step proved from Proposition E.1 and b16
+  (`semigroupSolution_regular_statement`, proved from E.1 as `semigroupSolution_regular_of`); input open: Proposition
+  E.1. Filled gap: the printed proof tests (9.1) with `P̄(s + t₂ − t, x − ·)`; since the equation of b16 is local, the
+  test is cut off to `χ_R P̄` on the cylinder `B_{R+2} × [t₁, t₂]`, the weak form is integrated in `t`, and `R → ∞` by
+  dominated convergence (`kernel_identity_core`). Route audit ra-c59: FIX (docstrings and layout), applied.
+- Lemma 9.9: (9.40) holds for almost every `a`; the random
   variable `Y_σ` is chosen before `g`, as printed. The exponents `δ(d, Λ)` of Lemmas 9.6, 9.9 and 9.10 are chosen
   before `σ`.
 - Lemma 9.10: Status: proof erratum L910-S2 (lc-coord2, 2026-12-10; DEVIATIONS.md). Step 1's representation display
