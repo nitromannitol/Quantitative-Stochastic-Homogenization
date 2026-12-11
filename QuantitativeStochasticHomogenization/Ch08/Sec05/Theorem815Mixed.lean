@@ -10,10 +10,10 @@ The printed route, at the exact time `t` (statement `theorem_8_15_statement`, th
 1. (20134-20136) for almost every `x'` and every `i`, `(y, τ) ↦ ∂_{x_i}P(τ, x', y)` solves the
    equation, with gradient `DDP τ x' · i` (the third field of `IsParabolicGreenRegular`);
 2. (20136-20148) Theorem 8.7 with Remark 8.8 in the variable `y` gives
-   `‖∇_y ∂_{x_i}P(t, x', ·)‖_{L̲²(B_{r'}(y))} ≤ C t^{-1/2} ‖∂_{x_i}P(·, x', ·)‖_{L̲²(Q)}` on a cylinder
-   `Q` of size `√t` about `(t, y)`: the hypothesis `SolutionSliceBound`, the form for a general
-   solution of p30m5's slice bounds (small radii by Remark 8.8 and M3, the exact time by M4, the
-   radii near `√t` by the covering of erratum 8.5-c (ii));
+   `‖∇_y ∂_{x_i}P(t, x', ·)‖_{L̲²(B_{r'}(y))} ≤ C t^{-1/2} ‖∂_{x_i}P(·, x', ·)‖_{L̲²(Q)}` on a
+   cylinder `Q` of size `√t` about `(t, y)`: the hypothesis `SolutionSliceBound`, the form for a
+   general solution of p30m5's slice bounds (small radii by Remark 8.8 and M3, the exact time by
+   M4, the radii near `√t` by the covering of erratum 8.5-c (ii));
 3. (20150-20179) average over `x' ∈ B_r(x)`, exchange the integrals (Fubini) and apply (8.51) at
    each time `τ` of `Q` (`bracket_le`);
 4. (20181) sum over `i` (`fiber_bound`: the Frobenius norm is the sum of the rows).
@@ -57,8 +57,9 @@ def sliceCylinder (y : Vec d) (t ε : ℝ) : Set (Vec d × ℝ) :=
 `v` of the equation in `(0, ∞) × ℝ^d` with weak gradient `Dv` at every time, at a centre `y` above
 the scale `X` and at the exact time `t`, for every `r' ∈ [X(y), √t]`,
 `‖Dv(·, t)‖_{L̲²(B_{r'}(y))} ≤ C₂ t^{-1/2} ‖v‖_{L̲²(B_{2√t}(y) × (t/2, (1+ε)t))}`. This is the
-form for a general solution of p30m5's `green_slice_small` and `green_slice_large` (with an `L²` right side
-instead of (8.47)); the exact time uses M4 with the weak continuity of `H¹_par` in time. -/
+form for a general solution of p30m5's `green_slice_small` and `green_slice_large` (with an
+`L²` right side instead of (8.47)); the exact time uses M4 with the weak continuity of `H¹_par`
+in time. -/
 def SolutionSliceBound : Prop :=
   ∀ (d : ℕ) (Λ CL ε : ℝ), 2 ≤ d → 1 ≤ Λ → 0 < CL → 0 < ε → ε ≤ 1 →
   ∃ C₂ : ℝ, 0 < C₂ ∧ ∀ (a : CoefficientField d Λ) (X : Vec d → ℝ) (v : Vec d × ℝ → ℝ)
@@ -72,8 +73,9 @@ def SolutionSliceBound : Prop :=
           ENNReal.ofReal (C₂ / Real.sqrt t) * spaceTimeMeanLpNorm (sliceCylinder y t ε) 2 v
 
 /-- **Joint measurability of the derivatives of the Green function**:
-`(x', (y', τ)) ↦ ∇ₓP(τ, x', y')` and `(x', y') ↦ ∇ₓ∇_yP(t, x', y')` are measurable. Used for the exchange of integrals in step 3
-(AKM 20158-20168) and for the `MemLp` part of (8.53); not part of `IsParabolicGreenRegular`. -/
+`(x', (y', τ)) ↦ ∇ₓP(τ, x', y')` and `(x', y') ↦ ∇ₓ∇_yP(t, x', y')` are measurable. Used for
+the exchange of integrals in step 3 (AKM 20158-20168) and for the `MemLp` part of (8.53); not
+part of `IsParabolicGreenRegular`. -/
 def GreenDerivMeasurable (DxP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d) :
     Prop :=
   (∀ i : Fin d, Measurable fun p : Vec d × (Vec d × ℝ) => DxP p.2.2 p.1 p.2.1 i) ∧
