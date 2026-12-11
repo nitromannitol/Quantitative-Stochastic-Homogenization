@@ -6128,6 +6128,139 @@ side is $O(L^{-2})$.
   flux-corrector equations (6.5)-(6.6), the heat equation of `Q` and the time terms against `P` are still hypotheses there.
 - Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
 
+## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
+
+- Status: printed route for steps 1, 3-5, 7, 8, 10 (the countable Lemma 5.28) and 11 (fills stated below); step 2:
+  ROUTE DEVIATION (erratum E-5.26-S2), DEVIATIONS.md; step 9 (a) (Remark 5.31, uniformly): the same erratum;
+  step 9 (b) (the variance); step 9 (c) by `exists_parameters_526`; step 12: ROUTE DEVIATION (erratum E-5.26-S12).
+- `theorem_5_26` is in Lean (`Ch05/Sec04/Theorem526.lean`, rows below); these modules prove the steps of the printed
+  proof for abstract fields (jointly measurable, bounded), which the assembly takes from the joint version of `J₁` and
+  `LocalizedFieldInput`.
+- Step 1 ((5.85)): `tendstoInDistribution_of_localization_526`. The difference of the weighted fluctuations is bounded by
+  Lemma A.4 (`abs_weightedFluct526_sub_le`), tends to zero in probability when `r^{d/2} c(r) → 0`
+  (`tendstoInMeasure_of_osBound_526`, by Lemma A.1), and Slutsky's lemma transfers the convergence in law.
+- Step 2 (Lemma 5.2): `tendstoInDistribution_pi_of_forall_sum_526` is Lemma 5.2 (1) along `r → ∞` (Mathlib's Cramér–Wold
+  theorem on sequences, via `tendsto_iff_seq_tendsto`). ROUTE DEVIATION (erratum E-5.26-S2):
+  `tendstoInDistribution_of_entryWeights_526` reduces to vector weights `(F_b)_b`, not to one weight `f`
+  (DEVIATIONS.md).
+- Steps 3-5: `osBound_step345_526` ((5.88) with Lemma A.4, the identity `∫ f(x)(Φ_{rx} ∗ J) dx = r^{-d} ∫ g J`, the
+  decomposition (5.122)). The defect of the library's (5.88) is `CA r₁^{-γ}` (Theorem 4.6 (i) at the exponent `γ`).
+- (5.123): `abs_weight526_sub_le`, for `|y - y'|² ≤ t` (the print: `|y - y'| ≤ r^η`; cubes of side `r^κ ≪ r^η`).
+- Step 7, the Jensen bound after (5.124): `summable_and_tsum_sq_weight526_factor_le`; the lattice sum of the heat kernel
+  is a fill.
+- Step 7, (5.124): `exists_centeredOsBound_tsum_cellDiff526`. Each cell term is `θ'_k L^d` times the block of (5.90)
+  with the weight `(g - g(Lk))/θ'_k` (clamped, of modulus at most one by (5.123)), then Lemma 5.29 (i)
+  (`blockCLT_holds`), Lemma A.9 (`exists_centeredOsBound_of_osBound_abs`) and Lemma A.12 for the pathwise series
+  (`centeredOsBound_tsum_cells_526`: the `L²` sum of `exists_l2Sum_centeredOsBound_lattice` agrees a.s. with the
+  pathwise sum, a fill). Scale `C (L/√t) (r^d ∫ f²)^{1/2}`, `L = r^κ`.
+- Step 8, (5.125): `exists_centeredOsBound_tsum_frameTerm526`, the same with Lemma 5.29 (ii) (`blockBoundary_holds`) on
+  the frames removed by the trimming of the ruling (`trimmedCube`, width `2t₁^{1+δ} + 2`); scale
+  `C L^{-(1-β)/2} (r^d ∫ f²)^{1/2}`.
+- Step 10, "an immediate generalization of Lemma 5.28" for the countable lattice: `isNearGaussian_tsum_526` (finite part
+  by `lemma_5_28_sum`, tail `𝒪_s`-small by Lemma 5.30, constant `Σ c + ε` for every `ε > 0`; FORM of the
+  generalization, a fill). `CenteredOsBound.integral_eq_zero_526`: a centered bound has mean zero (fill).
+- Step 11: `abs_riemannSum_weight526_sub_le` (the Riemann sum, error `C r^{-(η-κ)}`; the print has `r^{-2(η-κ)}`, (5.123)
+  gives the first power, harmless since only the limit is used) and `tendsto_integral_sq_weight526`
+  (`r^{-d} ∫ g² → ‖f‖²₂`, not printed: parabolic scaling and the `L²` continuity of the heat flow).
+- Step 9 (a), Remark 5.31 (AKM 14522-14538) as used at AKM 14707-14716: `remark_5_31_uniform_526`
+  (Theorem526Remark531.lean). ROUTE DEVIATION (erratum E-5.26-S2): uniformly in `z`, in `λ ∈ [-1, 1]^B` (finite net
+  `-1 + 2j/M`, Lemma 5.29 (i) `exists_osBound_abs_comboIntegral_cube` for the block of `(M/2)(λ - λ')`, Lemma 5.30),
+  in the scale `t ∈ [R^η, R^b]` (Lemma 5.29 (iii) `exists_osBound_abs_comboIntegral_change`, Lemma 5.30) and in the set
+  `□_{R-R^β}(z) ⊆ S ⊆ □_R(z)` (Lemma 5.29 (ii) `exists_smallCentered_comboIntegral_frame`, Lemma 5.30). The net is
+  `exists_isNearGaussian_comboBlock_uniform_526` and the Lemma 5.30 step `exists_isNearGaussian_add_small_526`. Helpers:
+  `exists_isNearGaussian_comboBlock_526` ((5.106) with one `σ` for all `λ₂`, `c`, uniformly in `z`),
+  `IsNearGaussian.le_of_centeredOsBound_526` (the variance bound `v ≤ 2c + 2θ²`, a fill),
+  `comboIntegral_eq_add_sub_526`, `comboIntegral_const_mul_526` (linearity in the coefficients, fills).
+- Step 9 (b), the variance (AKM 14542-14545, "we let σ² be the variance of this Gaussian"):
+  `map_polarCombo_eq_gaussianReal_526` (Theorem526Variance.lean). With the vector weights of erratum E-5.26-S2 the
+  variance `σ(λ)²` of the combination blocks at the polarization points `(v_b/3, v'_b/3)` is identified with the law
+  `μ` of (5.72): `Σ_b λ_b Q(v_b, v'_b)` has law `N(0, 81 σ(λ)²)` under `μ` (uniqueness of limits in law, with
+  (5.85) and Lemma 5.29 (iii) as in Proposition 5.25: `negligible_versionFluctuation_sub_polarBlocks_526`);
+  `integral_sq_polarCombo_526` (the second moment). Fills: `polarCoeff`, `sum_polarCoeff_mul`,
+  `polarCombo_polarCoeff` (the polarization `Σ_b c_b(p, q) Q(v_b, v'_b) = Q(p, q)`), `polarCombo_sum`,
+  `nine_mul_comboBlock_polar_526`, `Negligible.tendstoInMeasure_526`.
+- Step 9 (c), started (Theorem526Assembly.lean): step 1 for one weight as a difference tending to zero in
+  probability, `tendstoInMeasure_weightedFluct526_sub` (any weight; `weightedFluct526_eq_zero_of_integral_abs`
+  for `∫ |f| = 0`); steps 3-5 for one weight in the same form,
+  `tendstoInMeasure_weightedFluct526_sub_weight` (the difference is `r^{d/2} (D - E D)`,
+  `weightedFluct526_sub_eq_centered`, Fubini `integrable_integral_mul_and_swap_526`; `D` bounded by
+  `osBound_step345_526`); step 1 at the polarization points,
+  `tendstoInMeasure_weightedFluct526_version_sub_familyJ1` (the version at `(v_b, v'_b)` is 9 times the version at
+  `(v_b/3, v'_b/3)`, then (5.85) there: `osBound_abs_heatVersion_sub_familyJ1`, now public in
+  Proposition525Steps.lean); the decomposition (5.122) + (5.124) + (5.125) + trimmed blocks, pathwise,
+  `hasSum_trimmedTerm526`; the cell and frame series times `r^{-d/2}` tend to zero in probability,
+  `tendstoInMeasure_tsum_cellDiff526`, `tendstoInMeasure_tsum_frameTerm526` (with
+  `tendstoInMeasure_of_centeredOsBound_526`). Toward step 10 for the trimmed blocks: `iIndepFun_trimmedCombo526`
+  (independence), `isNearGaussian_mul_comboIntegral_526` (scaling of a block of Remark 5.31),
+  `centeredOsBound_tsum_sub_sum_526` (the tails of a series of Lemma A.12 are `𝒪_s`-small, the hypothesis of
+  `isNearGaussian_tsum_526`; fill), `exists_centeredOsBound_mul_comboIntegral_526` (Lemma 5.29 (i) and A.9 for a
+  block); step 10 for the trimmed blocks at one scale, `isNearGaussian_tsum_trimmedCombo526`, with Remark 5.31 on
+  each trimmed block, `isNearGaussian_trimmedCombo_of_remark_526`; the lattice bounds of the vector weight,
+  `latticeBound_weight526` (fill); the main sum at one scale, `isNearGaussian_mainSum526`
+  (`N(Σ_k a_k² ς(g(Lk)/m_k)², l/2, 81 |B| e^{5d} Σ_b ∫ |f_b| c + ε)`, with `abs_comboIntegral_le_526`); the
+  variance of a block, `sq_mul_variance_eq_526` (`a_k² ς(g(Lk)/m_k)² = r^{-d} L^d ∫ polarCombo(g(Lk))² dμ` by
+  step 9 (b); `polarCombo_const_mul_526`). Step 11 along the parameters: `tendsto_riemannSum_sq_weight526`
+  (`r^{-d} L^d Σ_k g(Lk)² → ‖f‖²`), and for products by polarization, `tendsto_riemannSum_mul_weight526`
+  (`weight526_linear_526`; fills). Steps 9-11 along `r`: the main sum `mainSum526` is eventually
+  `N(mainVar526, λ₁, c)` for every `λ₁`, `c > 0`, `eventually_isNearGaussian_mainSum526` (Remark 5.31 uniformly at
+  `R = L(r) → ∞`); step 9 (b) for every combination, `eq_integral_sq_polarCombo_526`
+  (`81 ς(λ)² = E_μ[(Σ_b λ_b Q_b)²]`), with the moments `memLp_entry_526`, `memLp_quadFormValue_526`,
+  `memLp_polarCombo_526`, `integral_sq_polarCombo_eq_sum_526`, `integral_sq_polarCombo_le_526` (the bound
+  `ς(λ)² ≤ K`; fills); the decomposition of the main sum, `mainSum526_eq`; the variance limit,
+  `mainVar526_eq`, `tendsto_mainVar526` (`→ Σ_{b,b'} E_μ[Q_b Q_{b'}] ∫ f_b f_{b'}`, `polarMoment526`); the
+  Gaussian limit with converging variances, `tendstoInDistribution_gaussianReal_of_isNearGaussian_tendsto_526`
+  (steps 10-11; fill). Steps 3-5 at a polarization point for the localized family,
+  `tendstoInMeasure_weightedFluct526_familyJ1_sub_526` ((5.88) from `LocalizedAdditivityInput` at `r₁ = t₁(r)`,
+  `R = r^η`, `ρ = √(R² - r₁²)`; `rpow_half_mul_inv_pow_526`). Steps 1-9 for a bounded vector weight: the sum of the
+  weighted fluctuations of the version at the polarization points minus the main sum tends to zero in probability,
+  `tendstoInMeasure_sum_version_sub_mainSum526` (step 1, steps 3-5, `mainSum526_eq`, (5.124), (5.125); the
+  components with `∫ |F_b| = 0` by `weight526_eq_zero_of_integral_abs`; fills `measurable_tsum_of_summable_526`,
+  `negligible_of_tendstoInMeasure_526`, `negligible_of_eventually_zero_526`).
+  Steps 10-11 for a bounded vector weight: `tendstoInDistribution_sum_version_526` (ς from `remark_5_31_uniform_526`,
+  step 9 (b) `eq_integral_sq_polarCombo_526`, the main sum along r, `tendsto_mainVar526`, the Gaussian limit and
+  Slutsky with `tendstoInMeasure_sum_version_sub_mainSum526`; the main sum is replaced by an a.e. measurable
+  representative, `IsNearGaussian.aemeasurable_526`); any bound by scaling and the case `∫ |F_b| = 0` for every b,
+  `tendstoInDistribution_sum_version_bdd_526`. The parameters of step 9 (c), `t₁ = r^e`, `L = r^κ`,
+  `t = r^{2η} - r^{2e}`: `exists_parameters_526` (fills `eventually_const_mul_rpow_le_526`, `trimWidth_rpow_le_526`,
+  `sq_bounds_526`, `tendsto_sq_div_sq_526`, `tendsto_rpow_div_sqrt_526`, `eventually_parM_526`). The white noise
+  (the white-noise form of (5.77)): the variance identity `sum_integral_inner_quadNoiseTest_eq_526`
+  (`integral_quadFormValue_mul_eq_526`) and (5.77) jointly for the version,
+  `tendstoInDistribution_version_whiteNoise_526` (step 2 by `tendstoInDistribution_of_entryWeights_526`; fills
+  `tendstoInDistribution_congr_limit_526`, `tendstoInDistribution_congr_eventually_526`,
+  `tendstoInDistribution_zero_526`, `weightedFluct526_const_mul`, `memLp_two_of_abs_le_one_526`).
+  (5.77) jointly for `J₁` (`Ch05/Sec04/Theorem526.lean`): `j1WeightedFluctuation`, `j1PointFluctuation` (the
+  approved definitions), `tendstoInDistribution_j1WeightedFluctuation_526` for `η > etaPrime526 d = η₁(1 + δ)` with
+  the window of `proposition_5_25` (κ = (η₁(1+δ) + η)/2, b = η₁/κ, β = (b(1+δ) + 1)/2), `J₁ = V` a.s.
+  (`tendstoInDistribution_congr_ae_526`) and bounded representatives of `f_k ∈ L¹ ∩ L^∞`
+  (`exists_bounded_rep_526`).
+  Theorem 5.26 step 12 ((5.78) from (5.77), AKM 14772-14791; ROUTE DEVIATION, approved erratum E-5.26-S12,
+  lc-coord2 2026-12-10, DEVIATIONS row): `tendstoInMeasure_j1PointFluctuation_sub_526` (`Ch05/Sec04/Theorem526.lean`),
+  for every `p, q` and `η ∈ (η', 1)`, `η' = etaPrime526 d`, with the intermediate exponent
+  `ζ = (max(η, 1 − 4(1−η)/d) + 1)/2`, in `O_s` bounds as in the repair: (5.87) in `O_s` form,
+  `JointVersionAdditivity` (from `jointVersionAdditivity`, Theorem 4.6 (i) + the bounded version) at the window of
+  `proposition_5_25` (`blockWindow_526`: `s = 3/2`, `γ = (9d+1)/16`, `ηγ > d/2` by `half_lt_mul_gamma_526`), three
+  times, at the scales `(r^η, √(r² + r^{2η}))`, `(r^ζ, r)` and `(r^ζ, √(r² + r^{2η}))`; Theorem 4.6 (iii) at `r^ζ`
+  (`uniformFluctuationJ1_holds`) integrated against `|Φ(r² − r^{2ζ}) − Φ(r² + r^{2η} − r^{2ζ})|` by Lemma A.4
+  (`osBound_integral_mul_lemma536`); the heat-kernel bound `∫ |Φ(t₁, x) − Φ(t₀, x)| dx ≤ C (t₁ − t₀)/t₀` for
+  `t₀ ≤ t₁ ≤ 2t₀` (`integral_abs_euclideanHeatKernel_sub_le_526`, by the mean value inequality with
+  `euclideanHeatKernel_le_of_mem_Icc_526`, `abs_heatKernel_timeDeriv_le_526`, `le_exp_half_526`); the triangle
+  inequality for `O_s` (`osBound_add`); the centring `|E X| ≤ E|X| ≤ C θ` for `X = O_s(θ)`
+  (`OsBound.integral_le_of_nonneg`): the decomposition `abs_step12_le_526` (majorant `step12Majorant526`) and the bound
+  at one scale `osBound_step12_526` (rate `step12Rate526`, `step12_scales_526`), so `D_r = O_s(θ_r) + C θ_r` with
+  `θ_r → 0`, and convergence in probability by `tendstoInMeasure_of_osBound_526`. Also the change of variables
+  `x ↦ r x` (`integral_heatKernel_one_mul_smul_526`), `J₁ = V` a.s. with the quadratic dependence on `(p, q)`
+  (`j1Point_sub_j1Weighted_ae_eq_526`), the transfer from the version of `JointVersionAdditivity` to `V`
+  (`ae_ae_eq_of_forall_ae_eq_526`, `osBound_of_aeOsBound_ae_eq_526`); fills `integrable_of_abs_le_526`,
+  `measurable_integral_mul_526`, `measurable_integral_left_526`, `abs_integral_mul_le_526`,
+  `integrable_mul_of_abs_le_526`, `integral_integral_mul_swap_526`, `eventually_rpow_sq_le_half_526`,
+  `rpow_half_mul_rpow_rpow_526`, `rpow_step12_heat_526`, `heatL1Const526`.
+  Theorem 5.26 (statement verbatim from drafts/ch5-516-525-526-532-statements.lean:188-216): `theorem_5_26`, with
+  `η' = etaPrime526 d` (`etaPrime526_mem`); the last sentence of step 12 (the joint law, Remark 5.4, AKM 14789-14791)
+  by Slutsky's lemma
+  (`tendstoInDistribution_of_tendstoInMeasure_sub`, `tendstoInMeasure_pi_526`) from (5.77) jointly for the weights
+  `(f_k)_k` and `(φ_l)_l` (`tendstoInDistribution_j1WeightedFluctuation_526`; `φ_l ∈ L¹ ∩ L^∞` by
+  `heatKernel_le_526`) and step 12 for each `l`.
+
 ## Section 3.3: Lemma 3.9 (`Ch03/Sec03/Lemma39.lean`, `Ch03/Sec03/Lemma39Proof.lean`)
 
 - **Lemma 3.9** (`QSH.lemma_3_9`, module `Ch03/Sec03/Lemma39Proof.lean`): one `δ(s, d, Λ) > 0` and one random
