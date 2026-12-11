@@ -16,11 +16,11 @@ The book prints no proof (AKM 28266, "They can be found in [96]"). The proof her
 - (B.7): subtract the polynomial `P` of degree `≤ k` whose derivatives of order `k` are the averages
   of those of `v` (`IsWkp.exists_polynomial_correction`); the `k = 1` inequality with the average
   (`exists_mean_poincare_one`) bounds every `∂^l (v - P)`, `|l| = k`, in `L̲^{p₁}` by
-  `C r ‖∇^{k+1} v‖_{L̲^p}`, and `v - P ∈ W^{k,p₁}(B_r)` (`poincare_step`); the case `k` at `p₁`
+  `C r ‖∇^{k+1} v‖_{L̲^p}`, and `v - P ∈ W^{k,p₁}(B_r)` (`appB_poincare_step`); the case `k` at `p₁`
   closes the induction (`theorem_B_9_poincare`).
 - `W^{k,p}_0`: every `∂^l v`, `|l| ≤ k`, is in `W^{1,p}_0(B_r)` (`IsW0kp.isW01p`), so the `k = 1`
-  zero-boundary inequality applies to it and `v ∈ W^{k,p₁}_0(B_r)` (`zero_step`); the case `k` at
-  `p₁` closes the induction (`theorem_B_9_zero`).
+  zero-boundary inequality applies to it and `v ∈ W^{k,p₁}_0(B_r)` (`appB_zero_step`); the case
+  `k` at `p₁` closes the induction (`theorem_B_9_zero`).
 -/
 
 open MeasureTheory Filter MvPolynomial
@@ -49,7 +49,7 @@ theorem kGradNorm_le_sum_abs (k : ℕ) (g : List (Fin d) → Vec d → ℝ) (x :
 
 theorem euclideanNorm_cons_le_kGradNorm (g : List (Fin d) → Vec d → ℝ) (l : List (Fin d))
     (x : Vec d) : euclideanNorm (fun i => g (i :: l) x) ≤ kGradNorm (l.length + 1) g x := by
-  have hs := sum_sum_cons_ofFn (j := l.length) (fun l' => g l' x ^ 2)
+  have hs := appB_sum_sum_cons_ofFn (j := l.length) (fun l' => g l' x ^ 2)
   rw [euclideanNorm, euclideanSq, dot, kGradNorm, ← hs]
   refine Real.sqrt_le_sqrt ?_
   have h := Finset.single_le_sum
@@ -86,7 +86,7 @@ theorem eLpMeanNormOn_lt_top_iff {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt :
     fun h => ENNReal.mul_lt_top ht.lt_top h⟩
 
 /-- The normalized `L^q` norm of `Σ_i |f_i|` is at most `Σ_i ‖f_i‖_{L̲^q}`, `q ≥ 1`. -/
-theorem eLpMeanNormOn_sum_abs_le {U : Set (Vec d)} {q : ℝ≥0∞} (hq : 1 ≤ q) {ι : Type*}
+theorem appB_eLpMeanNormOn_sum_abs_le {U : Set (Vec d)} {q : ℝ≥0∞} (hq : 1 ≤ q) {ι : Type*}
     (s : Finset ι) {f : ι → Vec d → ℝ}
     (hf : ∀ i ∈ s, AEStronglyMeasurable (f i) (volume.restrict U)) :
     PDE.eLpMeanNormOn U q (fun x => ∑ i ∈ s, |f i x|) ≤ ∑ i ∈ s, PDE.eLpMeanNormOn U q (f i) := by
@@ -154,7 +154,7 @@ theorem IsW1p.memLp_sobolevConjugate {p : ℝ} (hp : 1 ≤ p) (hpd : p < d) {z :
 /-- One step for (B.7): for `v ∈ W^{k+1,p}(B_r)` and the polynomial `P` of degree `≤ k` with
 `∂^l P = (∂^l v)_{B_r}`, `|l| = k`, `v - P ∈ W^{k,p₁}(B_r)`, `p₁ = dp/(d - p)`, and
 `‖∇^k (v - P)‖_{L̲^{p₁}} ≤ d^k C r ‖∇^{k+1} v‖_{L̲^p}`. -/
-theorem poincare_step (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
+theorem appB_poincare_step (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (k : ℕ) (z : Vec d) (r : ℝ), 0 < r →
       ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
       IsWkp (ball z r) (ENNReal.ofReal p) (k + 1) v g →
@@ -205,7 +205,7 @@ theorem poincare_step (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
         exact kGradNorm_le_sum_abs k h x
     _ ≤ ∑ w : Fin k → Fin d,
           PDE.eLpMeanNormOn (ball z r) (ENNReal.ofReal (d * p / (d - p))) (h (List.ofFn w)) :=
-        eLpMeanNormOn_sum_abs_le hq1 _ fun w _ =>
+        appB_eLpMeanNormOn_sum_abs_le hq1 _ fun w _ =>
           (hw.memLp (List.ofFn w) (by simp)).aestronglyMeasurable
     _ ≤ ∑ _w : Fin k → Fin d, ENNReal.ofReal (CA * r) *
           PDE.eLpMeanNormOn (ball z r) (ENNReal.ofReal p) (kGradNorm (k + 1) g) :=
@@ -245,11 +245,11 @@ theorem theorem_B_9_poincare (k : ℕ) (hk : 1 ≤ k) (p : ℝ) (hp : 1 ≤ p) (
     have hkp : p < d := by
       have : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 1 k
       nlinarith
-    obtain ⟨hk1, hexp⟩ := sobolev_exponent_step hp0 hpd
+    obtain ⟨hk1, hexp⟩ := appB_sobolev_exponent_step hp0 hpd
     have hp1 : 1 ≤ d * p / (d - p) := by
       rw [le_div_iff₀ (by linarith)]
       nlinarith
-    obtain ⟨C₁, hC₁, hstep⟩ := poincare_step p hp hkp
+    obtain ⟨C₁, hC₁, hstep⟩ := appB_poincare_step p hp hkp
     obtain ⟨C₂, hC₂, hS⟩ := ih (d * p / (d - p)) hp1 hk1
     have hd0 : (0 : ℝ) < d := by linarith
     refine ⟨C₂ * ((d : ℝ) ^ k * C₁), mul_pos hC₂ (mul_pos (pow_pos hd0 k) hC₁),
@@ -395,7 +395,7 @@ theorem IsW0kp.lift_exponent {p : ℝ} (hp : 1 ≤ p) (hpd : p < d) {k : ℕ} {z
 
 /-- One step for the zero-boundary case: for `v ∈ W^{k+1,p}_0(B_r)`,
 `‖∇^k v‖_{L̲^{p₁}} ≤ d^k C r ‖∇^{k+1} v‖_{L̲^p}`. -/
-theorem zero_step (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
+theorem appB_zero_step (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (k : ℕ) (z : Vec d) (r : ℝ), 0 < r →
       ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
       IsW0kp (ball z r) (ENNReal.ofReal p) (k + 1) v g →
@@ -431,7 +431,7 @@ theorem zero_step (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
         exact kGradNorm_le_sum_abs k g x
     _ ≤ ∑ w : Fin k → Fin d,
           PDE.eLpMeanNormOn (ball z r) (ENNReal.ofReal (d * p / (d - p))) (g (List.ofFn w)) :=
-        eLpMeanNormOn_sum_abs_le hq1 _ fun w _ =>
+        appB_eLpMeanNormOn_sum_abs_le hq1 _ fun w _ =>
           (hw.memLp (List.ofFn w) (by simp)).aestronglyMeasurable
     _ ≤ ∑ _w : Fin k → Fin d, ENNReal.ofReal (C0 * r) *
           PDE.eLpMeanNormOn (ball z r) (ENNReal.ofReal p) (kGradNorm (k + 1) g) :=
@@ -469,11 +469,11 @@ theorem theorem_B_9_zero (k : ℕ) (hk : 1 ≤ k) (p : ℝ) (hp : 1 ≤ p) (hpd 
     have hkp : p < d := by
       have : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 1 k
       nlinarith
-    obtain ⟨hk1, hexp⟩ := sobolev_exponent_step hp0 hpd
+    obtain ⟨hk1, hexp⟩ := appB_sobolev_exponent_step hp0 hpd
     have hp1 : 1 ≤ d * p / (d - p) := by
       rw [le_div_iff₀ (by linarith)]
       nlinarith
-    obtain ⟨C₁, hC₁, hstep⟩ := zero_step p hp hkp
+    obtain ⟨C₁, hC₁, hstep⟩ := appB_zero_step p hp hkp
     obtain ⟨C₂, hC₂, hS⟩ := ih (d * p / (d - p)) hp1 hk1
     have hd0 : (0 : ℝ) < d := by linarith
     refine ⟨C₂ * ((d : ℝ) ^ k * C₁), mul_pos hC₂ (mul_pos (pow_pos hd0 k) hC₁),

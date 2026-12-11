@@ -5334,7 +5334,7 @@ Statements: the approved draft qa-155 (batch qa-198), token for token.
   `theorem_B_8_one`; every `g l`, `|l| ≤ k - 1`, is in `W^{1,p}(ℝ^d)`, hence in `L^{p₁}`,
   `p₁ = dp/(d - p)`, so the family is in `W^{k-1,p₁}(ℝ^d)` with norm `≤ 2C ‖v‖_{W^{k,p}}`
   (`QSH.IsWkp.lift_exponent`), and `(k - 1) p₁ < d`, `dp₁/(d - (k - 1)p₁) = dp/(d - kp)`
-  (`QSH.sobolev_exponent_step`).
+  (`QSH.appB_sobolev_exponent_step`).
 - Theorem B.9 (AKM 28419-28427): `QSH.theorem_B_9`, every `k ≥ 1`, `p ∈ [1, d/k)`, on the balls
   `B_r(z)`; the infimum runs over the polynomials `P` of total degree `≤ k - 1` (`MvPolynomial`),
   the norms of `v - P` and `|∇^k v|` are the normalized ones (the lost underlines, read from the
@@ -5345,9 +5345,9 @@ Statements: the approved draft qa-155 (batch qa-198), token for token.
   of `v` (`QSH.IsWkp.exists_polynomial_correction`, built from `QSH.topPolynomial`); the
   Sobolev–Poincaré inequality with the average (`QSH.exists_mean_poincare_one`) bounds those of
   `v - P` in `L̲^{p₁}` by `C r ‖∇^k v‖_{L̲^p}`, and `v - P ∈ W^{k-1,p₁}(B_r(z))`
-  (`QSH.poincare_step`). For `W^{k,p}_0`, every `∂^l v`, `|l| ≤ k - 1`, is in `W^{1,p}_0(B_r(z))`
+  (`QSH.appB_poincare_step`). For `W^{k,p}_0`, every `∂^l v`, `|l| ≤ k - 1`, is in `W^{1,p}_0(B_r(z))`
   (`QSH.IsW0kp.isW01p`), so the zero-boundary `k = 1` inequality applies, and
-  `v ∈ W^{k-1,p₁}_0(B_r(z))` (`QSH.IsW0kp.lift_exponent`, `QSH.zero_step`).
+  `v ∈ W^{k-1,p₁}_0(B_r(z))` (`QSH.IsW0kp.lift_exponent`, `QSH.appB_zero_step`).
 - Theorem B.10 (AKM 28433-28442): `QSH.theorem_B_10`, every `k ≥ 1`, `d ≥ 1`, `p ∈ [1, ∞]` (an
   element of `[0, ∞]`) with `d < kp`, `C(k, p, d)`. The three conjuncts are (B.8) on the balls
   `B_r(z)` (infimum over the polynomials of total degree `≤ k - 1`, `L^∞` norm of `v - P`,
@@ -5366,7 +5366,7 @@ Statements: the approved draft qa-155 (batch qa-198), token for token.
     the averages of those of `v` (`QSH.morrey_step`; zero-boundary: `QSH.morrey_zero_step`, no
     polynomial); otherwise `p ≤ d`, the exponent is lowered to `p' = p` if `p < d` and to
     `p' = d - 1/2` if `p = d ≥ 2` (`QSH.exists_lower_exponent`, Hölder on the ball), and
-    `q = dp'/(d - p')` by `QSH.poincare_step`, `QSH.zero_step`, `QSH.IsW0kp.lift_exponent`
+    `q = dp'/(d - p')` by `QSH.appB_poincare_step`, `QSH.appB_zero_step`, `QSH.IsW0kp.lift_exponent`
     (`QSH.exists_ball_step`, `QSH.exists_ball_zero_step`). The inductions are
     `QSH.theorem_B_10_ball` and `QSH.theorem_B_10_zero`.
   - (B.9): `L^d(ℝ^d)` is not contained in `L^{p'}(ℝ^d)` for `p' < d`, so the case `p = d` is done

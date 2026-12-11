@@ -25,7 +25,7 @@ variable {d : ℕ}
 
 /-- The sum over lists of length `j + 1` splits off the head: `Σ_w Σ_i a (i :: w) = Σ_{|w'| = j+1}
 a w'`. -/
-theorem sum_sum_cons_ofFn {M : Type*} [AddCommMonoid M] {j : ℕ} (a : List (Fin d) → M) :
+theorem appB_sum_sum_cons_ofFn {M : Type*} [AddCommMonoid M] {j : ℕ} (a : List (Fin d) → M) :
     ∑ w : Fin j → Fin d, ∑ i : Fin d, a (i :: List.ofFn w) =
       ∑ w : Fin (j + 1) → Fin d, a (List.ofFn w) := by
   rw [Finset.sum_comm, ← Fintype.sum_prod_type']
@@ -45,7 +45,7 @@ theorem sum_w1pNorm_le_wkpNorm (U : Set (Vec d)) (p : ℝ≥0∞) (k : ℕ)
     Finset.sum_le_sum_of_subset (Finset.range_subset_range.2 (Nat.le_succ _))
   have h2 : ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d, ∑ i : Fin d, a (i :: List.ofFn w) ≤
       wkpNorm U p (k + 1) g := by
-    simp_rw [sum_sum_cons_ofFn a]
+    simp_rw [appB_sum_sum_cons_ofFn a]
     rw [wkpNorm, Finset.sum_range_succ' _ (k + 1)]
     exact le_self_add
   calc ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d,
@@ -97,7 +97,7 @@ theorem IsWkp.lift_exponent (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
 
 /-- The exponent algebra of the induction: for `p₁ = dp/(d - p)`, `k p₁ < d ⟺ (k+1) p < d`, and
 then `d p₁/(d - k p₁) = dp/(d - (k+1)p)`. -/
-theorem sobolev_exponent_step {k : ℕ} {p : ℝ} (hp : 0 < p) (hpd : ((k + 1 : ℕ) : ℝ) * p < d) :
+theorem appB_sobolev_exponent_step {k : ℕ} {p : ℝ} (hp : 0 < p) (hpd : ((k + 1 : ℕ) : ℝ) * p < d) :
     (k : ℝ) * (d * p / (d - p)) < d ∧
       d * (d * p / (d - p)) / (d - k * (d * p / (d - p))) =
         d * p / (d - ((k + 1 : ℕ) : ℝ) * p) := by
@@ -139,7 +139,7 @@ theorem theorem_B_8 (k : ℕ) (hk : 1 ≤ k) (p : ℝ) (hp : 1 ≤ p) (hpd : k *
       have : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 1 k
       nlinarith
     rw [one_mul] at hkp
-    obtain ⟨hk1, hexp⟩ := sobolev_exponent_step hp0 hpd
+    obtain ⟨hk1, hexp⟩ := appB_sobolev_exponent_step hp0 hpd
     have hp1 : 1 ≤ d * p / (d - p) := by
       rw [le_div_iff₀ (by linarith)]
       nlinarith
