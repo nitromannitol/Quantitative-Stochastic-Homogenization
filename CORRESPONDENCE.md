@@ -1710,6 +1710,22 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   deterministic parts do not cancel (`q·ā⁻¹q` is left over); with the corrected signs
   `h(-e, q) - h(-e, 0) - h(0, q) = q·e` and `-h(p - e, 0) + h(-e, 0) + h(p, 0) = p·āe` for `h = homogenizedJ1`.
 
+## Section 4.6: Remark 4.28, (4.169), named input b23b (`Ch04/Sec06/Remark428Statement.lean`)
+
+- `QSH.remark_4_28_statement`: (4.169), AKM.txt 12097-12104, in `d = 2`: for `f ∈ H²(ℝ²)` with
+  `∫ f = 1` and `s ∈ (0, 2)` there is `C(f, s, Λ)` with `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ f_r)(x)| ≤ O_s(C)`
+  for `e ∈ B₁`, `r ≥ 1` and every `x`, `f_r = r^{−2}f(·/r)`; both convolutions exist a.s. (first
+  conjunct, as in `theorem_4_1_oscillation_log`).
+- ERRATUM (E-4.28-f): the printed `f ∈ H²(R²)` is too weak for the printed proof; hypotheses (A1)
+  `∀ i, Integrable (g [i])` (`∇f ∈ L¹`, used at ≈12130) and (A2) `∫ |z||f(z)| dz < ∞` added (binder
+  `∀ g, IsSobolevFamily 2 f g → …`). The exercise estimate (≈12145) is used in its `L¹` form
+  `‖w(t, ·)‖_{L¹} ≤ C r t^{−1/2}` (mass zero and (A2)), which is what the printed display for
+  `t > r²` consumes. The closing paragraph ("by density, we only require that f ∈ W^{1,1}") is not
+  formalized; `W^{1,1}` alone also lacks (A2).
+- Status: named input b23b (open; team A's chapter, proof "as in the proof of Proposition 4.27");
+  statement draft, erratum approved (lc-coord2 2026-12-11), f-binder re-check by lc-chk pending.
+  Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
+
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
 - **What is proved.** (4.2) and (4.3) for every `s ∈ (0, 2)` (`theorem_4_1_gradient`, `theorem_4_1_flux`) and (4.4) for

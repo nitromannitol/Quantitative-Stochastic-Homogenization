@@ -4,6 +4,12 @@ import QuantitativeStochasticHomogenization.AppD.LemmaD3
 /-!
 # Remark 4.28, (4.169): other kernels than the heat kernel in (4.6)–(4.7) (named input b23b)
 
+ERRATUM (E-4.28-f): the printed `f ∈ H²(R²)` is too weak for the printed proof (`‖∇f‖_{L¹}` at
+AKM.txt 12130; the decay of `f` behind the exercise estimate at 12145, which is false for
+polynomially decaying `f`); hypotheses `∇f ∈ L¹` and `∫ |z||f| < ∞` added (form (A), ruling E-4.28-f, lc-coord2,
+on lc-chk2's check `coord-check-b23b-erratum`). The exercise estimate is used in its `L¹` form; the
+closing paragraph ("by density, we only require that f ∈ W^{1,1}") is not formalized.
+
 Armstrong–Kuusi–Mourrat, Section 4.6, AKM.txt 12097–12104, verbatim (text extraction):
 
 "Remark 4.28 The choice of the heat kernel in the statement ´of the estimates (4.6)
@@ -35,8 +41,11 @@ kernel is `f = P̄(1, ·)`, the heat kernel of `ā`, and `P̄(r², ·) = f_r`.
 Reading choices (one line each):
 1. The setting of the print: Section 4.6 in `d = 2` (`CoefficientField 2 Λ`, `Vec 2`), the setting
    of (4.7) and of Proposition 4.27.
-2. `f ∈ H²(R²)`: `IsSobolevFamily 2 f g` for some family `g` of weak derivatives (AppD/LemmaD3,
-   "`u ∈ H^α(ℝ^d)`"); `∫_{R²} f = 1`: `∫ x, f x = 1` (this forces `f ∈ L¹`).
+2. `f ∈ H²(R²)`: `IsSobolevFamily 2 f g` for every family `g` of weak derivatives of `f`
+   (AppD/LemmaD3, "`u ∈ H^α(ℝ^d)`"; `∀ g` so that the erratum hypothesis can name
+   `g [i] = ∂_i f`); `∫_{R²} f = 1`: `∫ x, f x = 1` (this forces `f ∈ L¹`). Erratum E-4.28-f:
+   (A1) `∀ i, Integrable (g [i])` (`∇f ∈ L¹`) and (A2) `Integrable (fun z => euclideanNorm z * f z)`
+   (`∫ |z||f(z)| dz < ∞`).
 3. `C(f, s, Λ)`: one `C > 0` chosen after `f`, `s`, `Λ` and before the law `P` (and `S`, `e`, `r`,
    `x`), as in `theorem_4_1_oscillation_log`.
 4. `Λ`: the standing `1 ≤ Λ`; the law: `LawHypotheses P`; the corrector `φ_e`:
@@ -56,12 +65,9 @@ Refute-first notes:
 * Trivial instances: `Λ = 1` (the field is the identity, `φ_e` is constant) and `f = Φ(1, ·)`
   (difference `0`) are consistent with the claim; no instance found that contradicts it at `f`
   with Gaussian tails.
-* Risk (the first conjunct): `H²(ℝ²)` with `∫ f = 1` allows `f` with tails like
-  `|z|^{−2} log^{−6/5}|z|` (in `L¹ ∩ H²`), while in `d = 2` `φ_e` grows like `log^{1/2}|z|`; then
-  `∫ |f_r(x − z)||φ_e(z)| dz` can be `+∞` and the conjunct can fail. The print's proof
-  ("as in the proof of Proposition 4.27") may use more decay than `H²`. If the reviewer wants
-  it, the fix is one hypothesis such as `∫ |f z| * (1 + ‖z‖) < ∞`, which `P̄(1, ·)` satisfies;
-  this draft keeps the printed hypotheses.
+* The first conjunct: under `H²` alone `f` may have tails like `|z|^{−2} log^{−6/5}|z|` and
+  `∫ |f_r(x − z)||φ_e(z)| dz` can be `+∞`; (A2) excludes this (erratum E-4.28-f). `P̄(1, ·)`
+  satisfies (A1) and (A2) (`Lemma914.homogenizedHeatKernel_one_remark428_hyps`, c64d).
 * `C` does not depend on `x`, `r`, `e`: as printed (stationarity in `x`, Theorem 4.1's uniformity).
 * `e ∈ B₁` open: a use at `|e| = 1` (e.g. `e = Λ⁻¹e_k` at `Λ = 1`) needs linearity of `φ_e` in `e`.
 
@@ -76,13 +82,18 @@ noncomputable section
 
 namespace QSH
 
-/-- **Remark 4.28, (4.169)** (`d = 2`), AKM.txt 12097–12104: for `f ∈ H²(ℝ²)` with `∫ f = 1` and
-`s ∈ (0, 2)` there is `C(f, s, Λ)` such that, with `f_r(x) = r^{−2} f(x/r)`, for every `e ∈ B₁`,
-`r ≥ 1` and `x`, `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ f_r)(x)| ≤ O_s(C)`.
+/-- ERRATUM (E-4.28-f): the printed `f ∈ H²(R²)` is too weak for the printed proof; hypotheses
+(A1) `∇f ∈ L¹` and (A2) `∫ |z||f| < ∞` added.
+
+**Remark 4.28, (4.169)** (`d = 2`), AKM.txt 12097–12104: for `f ∈ H²(ℝ²)` with `∫ f = 1`, (A1),
+(A2), and `s ∈ (0, 2)` there is `C(f, s, Λ)` such that, with `f_r(x) = r^{−2} f(x/r)`, for every
+`e ∈ B₁`, `r ≥ 1` and `x`, `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ f_r)(x)| ≤ O_s(C)`.
 
 Open input (b23b); statement draft for review, not approved. -/
 def remark_4_28_statement : Prop :=
-  ∀ Λ : ℝ, 1 ≤ Λ → ∀ (f : Vec 2 → ℝ), (∃ g : List (Fin 2) → Vec 2 → ℝ, IsSobolevFamily 2 f g) →
+  ∀ Λ : ℝ, 1 ≤ Λ → ∀ (f : Vec 2 → ℝ) (g : List (Fin 2) → Vec 2 → ℝ), IsSobolevFamily 2 f g →
+    (∀ i : Fin 2, Integrable (g [i]) volume) →
+    Integrable (fun z => euclideanNorm z * f z) volume →
     ∫ x, f x = 1 → ∀ s : ℝ, 0 < s → s < 2 →
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
       ∀ S : HomogenizationData P, ∀ e : Vec 2, euclideanNorm e < 1 →
