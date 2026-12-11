@@ -80,6 +80,12 @@ structure IsSemigroupDecayData (P : Measure (CoefficientField d Λ))
     Lemma A.4 in the proof of Theorem 9.1, AKM.txt 22861-22866. -/
   measurable_gradY : Measurable
     (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d => DyG p.1 p.2.1 p.2.2.1 p.2.2.2)
+  /-- `(a, t, x, y) ↦ G a t x y` is measurable. FILL: omitted measurability hypothesis (as
+    `measurable_gradY`; lc-coord 9 Dec 02:15Z); needed to apply Lemma 9.3 to the Section 9.1 data
+    (AKM.txt 21723-21725). Statement repair G1 (check coord-check-L910-step2, ruling lc-coord2
+    10 Dec 02:19Z/02:24Z). -/
+  measurable_green : Measurable
+    (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d => G p.1 p.2.1 p.2.2.1 p.2.2.2)
 
 /-- **`Du` is the spatial gradient of `u`**: for every `a`, `(x, t) ↦ Du a t x` is measurable and,
 for every `t > 0`, `Du a t` is the weak gradient of `u(a, t, ·)` in `ℝ^d`; and `(a, t, x) ↦ Du a t x`
@@ -164,7 +170,8 @@ def lemma_9_2_statement : Prop :=
 * (9.10), with the integrand of (9.22) in mind: for `t ∈ (0, r²]` and `x`, the maps
   `(a, y) ↦ Pr a t x y` and `(a, y) ↦ DPr a t x y` are measurable for `F(B_r(x)) ⊗ Borel` (the
   book's "Pr(t, x, y) is F(B_r(x))-measurable" for every `y`, jointly in `y`, for the
-  `y`-gradient too: the book uses both in the proof of Lemma 9.4);
+  `y`-gradient too: the book uses both in the proof of Lemma 9.4); and, on `x ∈ B_ρ(z)`, jointly
+  in `(x, y)` for `F(B_{ρ+r}(z)) ⊗ Borel` (repair G2; see the field `measurable`);
 * (9.11), (9.12), (9.13), (9.14) for every `a`, `t ∈ (0, r²]`, `x, y`; the norm in (9.14) is
   volume-normalized. -/
 structure IsLocalizedGreenFunction (C r : ℝ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -175,11 +182,24 @@ structure IsLocalizedGreenFunction (C r : ℝ) (G : CoefficientField d Λ → �
     ∀ t ∈ Icc τ (r ^ 2), ∀ x ∈ ball (0 : Vec d) R, ∀ y ∈ ball (0 : Vec d) R, |Pr a t x y| ≤ M
   weakGradient : ∀ a, ∀ t ∈ Ioc (0 : ℝ) (r ^ 2), ∀ x : Vec d,
     HasWeakGradient univ (Pr a t x) (DPr a t x)
+  /-- (9.10) for each `x`, and jointly in `(x', y)` with locality: on `x' ∈ B_ρ(x)`, the maps
+    `(a, x', y) ↦ Pr a t x' y` and `(a, x', y) ↦ DPr a t x' y` are
+    `F(B_{ρ+r}(x)) ⊗ Borel`-measurable
+    (AKM.txt 21688-21725; true for the printed `P_{x',r}` with a partition of unity). Statement
+    repair G2, joint-in-x locality (check coord-check-L910-S1S2, ruling lc-coord2 10 Dec
+    02:19Z/02:24Z). -/
   measurable : ∀ t ∈ Ioc (0 : ℝ) (r ^ 2), ∀ x : Vec d,
     Measurable[(localSigma (ball x r)).prod inferInstance]
         (fun p : CoefficientField d Λ × Vec d => Pr p.1 t x p.2) ∧
       Measurable[(localSigma (ball x r)).prod inferInstance]
-        (fun p : CoefficientField d Λ × Vec d => DPr p.1 t x p.2)
+        (fun p : CoefficientField d Λ × Vec d => DPr p.1 t x p.2) ∧
+      ∀ ρ : ℝ, 0 < ρ →
+        Measurable[(localSigma (ball x (ρ + r))).prod inferInstance]
+            (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+              (ball x ρ).indicator (fun x' => Pr p.1 t x' p.2.2) p.2.1) ∧
+          Measurable[(localSigma (ball x (ρ + r))).prod inferInstance]
+            (fun p : CoefficientField d Λ × (Vec d × Vec d) =>
+              (ball x ρ).indicator (fun x' => DPr p.1 t x' p.2.2) p.2.1)
   support : ∀ a, ∀ t ∈ Ioc (0 : ℝ) (r ^ 2), ∀ x y : Vec d, y ∉ ball x (r - 1) → Pr a t x y = 0
   mass : ∀ a, ∀ t ∈ Ioc (0 : ℝ) (r ^ 2), ∀ y : Vec d, ∫ x', Pr a t x' y = 1
   approx : ∀ a, ∀ t ∈ Ioc (0 : ℝ) (r ^ 2), ∀ x y : Vec d,
@@ -241,9 +261,10 @@ variable u′(r, t, x) is F(Br(x))-measurable and satisfies the estimates
 (`C` depends on `C₀(d, Λ)`). "`F(B_r(x))`-measurable" is: almost surely equal to an
 `F(B_r(x))`-measurable random variable (the integral (9.22) of the jointly measurable integrand
 is `F(B_r(x))`-measurable up to a null set; the book does not discuss the exceptional set).
-`∇u′(r, t, ·)` is a weak gradient of `u′(r, t, ·)`, which the statement asserts to exist; (9.23)
-holds for every `a`, and (9.24) for every `a` and almost every `x` (both gradients are
-`L^∞` classes). -/
+(9.23) holds for every `a`.
+
+Statement erratum L94-grad: (9.24) is omitted: it bounds `∇ₓ(u − u′)` while (9.14) is a `∇_y`
+bound; not true for the interface (check errata/L94-grad.md); no consumer uses it. -/
 def lemma_9_4_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ C₀ : ℝ, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
@@ -257,12 +278,9 @@ def lemma_9_4_statement : Prop :=
         ∀ t ∈ Ioc (0 : ℝ) (r ^ 2),
           (∀ x : Vec d, ∃ X : CoefficientField d Λ → ℝ, Measurable[localSigma (ball x r)] X ∧
             (fun a => semigroupSolution g DPr a t x) =ᵐ[P] X) ∧
-          (∀ a, ∀ x : Vec d,
+          ∀ a, ∀ x : Vec d,
             |semigroupSolution g DyG a t x - semigroupSolution g DPr a t x| ≤
-              C * t ^ (-(1 / 2 : ℝ)) * Real.exp (-(r ^ 2) / (C * t))) ∧
-          ∀ a, ∃ Du' : Vec d → Vec d, HasWeakGradient univ (semigroupSolution g DPr a t) Du' ∧
-            ∀ᵐ x ∂(volume : Measure (Vec d)),
-              euclideanNorm (Du a t x - Du' x) ≤ C * t ^ (-(1 : ℝ)) * Real.exp (-(r ^ 2) / (C * t))
+              C * t ^ (-(1 / 2 : ℝ)) * Real.exp (-(r ^ 2) / (C * t))
 
 /-! ## The statement `S(T, K, σ)` and Lemma 9.5 -/
 
@@ -374,7 +392,11 @@ The exponent `δ(d, Λ)` is chosen before `σ` and `α`, as its dependence says;
 `Y_σ(x)` after the law (they are random variables of the law), and (9.40) holds for almost every
 `a` under the law (the proof takes `Y_σ` from Lemma 3.17, Proposition 6.2 and Theorem 8.20, which
 are almost sure statements). `∇ₓP(t, z, y)` is the gradient of
-`P(t, ·, y)` at `z`. -/
+`P(t, ·, y)` at `z`.
+
+`Y_σ(x) ⩾ 0`: the book's `Y_σ` is a length scale (its square is a time threshold), built from scales
+`⩾ 1`; `OsBound` controls only `max(Y, 0)`. Statement repair S1, a completion (check
+coord-check-L910-S1S2, ruling lc-coord2 10 Dec 02:19Z/02:24Z). -/
 def lemma_9_9_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ δ : ℝ, 0 < δ ∧
     ∀ σ ∈ Ioo (0 : ℝ) d, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ,
@@ -382,7 +404,8 @@ def lemma_9_9_statement : Prop :=
       (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
       (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
       IsSemigroupDecayData P g G DxG DyG →
-      ∃ Y : Vec d → CoefficientField d Λ → ℝ, (∀ x : Vec d, OsBound P (Y x) σ C) ∧
+      ∃ Y : Vec d → CoefficientField d Λ → ℝ, (∀ x a, 0 ≤ Y x a) ∧
+        (∀ x : Vec d, OsBound P (Y x) σ C) ∧
         ∀ᵐ a ∂P, ∀ (x y : Vec d) (t s : ℝ),
           max 1 (Y y a ^ 2) ≤ t → max 1 (Y x a ^ 2) ≤ s →
           |∫ z, dot ((a z - homogenizedMatrix P).mulVec (DxG a t z y))

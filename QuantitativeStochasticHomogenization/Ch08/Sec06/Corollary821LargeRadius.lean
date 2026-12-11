@@ -13,13 +13,15 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 8.6, the last step of Step 3 in the proof of Theorem 8.20 in elliptic form (AKM.txt
 21428–21432: "For `r ∈ [X ∨ t^{1/2−δ(d−σ)/2}, ½√t]` … follows from the Caccioppoli inequality,
 (8.70) and Lemma 8.24"), as used for (8.75) (AKM.txt 21443–21445). Filled gap: the details,
-deterministic, for a fixed coefficient field and `d > 2`.
+deterministic, for a fixed coefficient field and `d ⩾ 2` (the `_of_two_le` statements; the
+statements without the suffix are their cases `d > 2`). For `d = 2`, `Ḡ` is the limit (8.50)
+and its derivatives obey the same bounds (`Corollary821GreenBar.lean`).
 
 With `R = |x − y|`, constants `m_k` and skew matrices `c_k`, the frozen expansion
 `F̃ = Ḡ(· − y) + ∑_k (φ_k − m_k) ∂_kḠ(· − y)` has the weak gradient `regLFrozenGrad` and
 `∇·(a∇F̃ + 𝐅) = 0` on `B_{|z−y|/2}(z)` for every centre `z ≠ y`, `𝐅 = regLFrozenFlux`
-(`regL_frozenExpansion_ball_correctorData`, the elliptic Lemma 8.24, items L1-L2). With the equation
-of `G(·, y)` (`greenGradient_equation_of_nashAronson`), `v = G(·, y) − F̃` solves
+(`regL_frozenExpansion_ball_correctorData_of_two_le`, the elliptic Lemma 8.24, items L1-L2). With
+the equation of `G(·, y)` (`greenGradient_equation_of_nashAronson`), `v = G(·, y) − F̃` solves
 `−∇·(a∇v) = ∇·𝐅` there, and the Caccioppoli inequality with a right side
 (`vectorRms_le_caccioppoli_of_flux`, item L3) bounds `∇v` on `B_s(z)` by `s⁻¹ sup|v| + ‖𝐅‖`.
 
@@ -81,14 +83,14 @@ private theorem vectorRms_neg_c821l {U : Set (Vec d)} (F : Vec d → Vec d) :
   funext i
   simp
 
-/-- **Caccioppoli for `G(·, y) − F̃` on one ball** (`d > 2`): there is `C(d, Λ)` such that, if
+/-- **Caccioppoli for `G(·, y) − F̃` on one ball** (`d ⩾ 2`): there is `C(d, Λ)` such that, if
 `4s ⩽ |z − y|`, `u` has the weak gradient `g` on `B_{2s}(z)` with `∇·(a g) = 0` there,
 `|u − F̃| ⩽ V` a.e. on `B_{2s}(z)` and `u − F̃`, `g − ∇F̃`, `𝐅` are in `L²(B_{2s}(z))`, then
 `‖g − ∇F̃‖_{L̲²(B_s(z))} ⩽ C ((2s)⁻¹ V + ‖𝐅‖_{L̲²(B_{2s}(z))})`. From the elliptic Lemma 8.24 at
 the centre `z` (`regL_frozenExpansion_ball_correctorData`, valid on `B_{|z−y|/2}(z) ⊇ B_{2s}(z)`)
 and
 `vectorRms_le_caccioppoli_of_flux` with `k = 0`. -/
-theorem vectorRms_grad_sub_frozen_ball_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
+theorem vectorRms_grad_sub_frozen_ball_le_of_two_le (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
       ∀ {Λ' : ℝ}, HomogenizedMatrixBounds A Λ' → ∀ (D : CorrectorData a A) (m : Fin d → ℝ)
       (c : Fin d → Mat d), (∀ k i j, c k j i = -c k i j) →
@@ -110,7 +112,8 @@ theorem vectorRms_grad_sub_frozen_ball_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 ≤ �
   have hR : 0 < euclideanNorm (z - y) := by linarith
   have hsub : ball z (2 * s) ⊆ ball z (euclideanNorm (z - y) / 2) :=
     ball_subset_ball_c821l (by linarith)
-  obtain ⟨hFg, hFd⟩ := regL_frozenExpansion_ball_correctorData hd hsymm hA D m c hc (x := z)
+  obtain ⟨hFg, hFd⟩ :=
+    regL_frozenExpansion_ball_correctorData_of_two_le hd hsymm hA D m c hc (x := z)
     (y := y) hR
   have hw : HasWeakGradient (ball z (2 * s)) (fun w => u w - frozenGreenExpansion D m y w)
       (fun w => g w - frozenGreenGrad D m y w) :=
@@ -341,7 +344,7 @@ private theorem scalarRms_ball_le_of_subset_c821m {f : Vec d → ℝ} {z y : Vec
         field_simp
 
 /-- The bounds of `∂_kḠ` and `∂_i∂_kḠ` at distance `⩾ 5R/16` from the pole, in powers of `R`. -/
-private theorem greenBar_bounds_c821m (hd : 2 < d) {Λ' α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ'⁻¹) :
+private theorem greenBar_bounds_c821m (hd : 2 ≤ d) {Λ' α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ'⁻¹) :
     ∃ g1 g2 : ℝ, 0 ≤ g1 ∧ 0 ≤ g2 ∧ ∀ A : Mat d, A.transpose = A →
       HomogenizedMatrixBounds A Λ' → ∀ (R : ℝ) (w : Vec d), 0 < R →
         5 * R / 16 ≤ euclideanNorm w →
@@ -349,9 +352,9 @@ private theorem greenBar_bounds_c821m (hd : 2 < d) {Λ' α : ℝ} (hα : α ∈ 
           g1 * R ^ (1 - (d : ℝ))) ∧
         (∀ i k, |coordinateDerivative i (coordinateDerivative k (homogenizedEllipticGreen A)) w| ≤
           g2 * R ^ (-(d : ℝ))) := by
-  have hd' : (2 : ℝ) < d := by exact_mod_cast hd
-  obtain ⟨M₁, hM₁, hb1⟩ := abs_coordinateDerivative_homogenizedEllipticGreen_le hd.le hα
-  obtain ⟨M₂, hM₂, hb2⟩ := abs_coordinateDerivative_two_homogenizedEllipticGreen_le hd.le hα
+  have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  obtain ⟨M₁, hM₁, hb1⟩ := abs_coordinateDerivative_homogenizedEllipticGreen_le hd hα
+  obtain ⟨M₂, hM₂, hb2⟩ := abs_coordinateDerivative_two_homogenizedEllipticGreen_le hd hα
   refine ⟨M₁ * (5 / 16 : ℝ) ^ (1 - (d : ℝ)), M₂ * (5 / 16 : ℝ) ^ (-(d : ℝ)),
     mul_nonneg hM₁ (Real.rpow_nonneg (by norm_num) _),
     mul_nonneg hM₂ (Real.rpow_nonneg (by norm_num) _), fun A hsymm hA R w hR hw => ?_⟩
@@ -398,14 +401,15 @@ private theorem memLp_frozenGreenGrad_c821m {Λ : ℝ} {a : CoefficientField d �
   exact memLp_mul_of_abs_le_right_c821m ((hφ k).sub (memLp_const (m k)))
     (hm (coordinateDerivative k (homogenizedEllipticGreen A)) i) (hb2.mono fun w hw => hw i k)
 
-/-- **L4 on one ball `B_{R/16}(z)`, `|z − x| < 9R/16`** (`d > 2`). The constant `C` depends on
+/-- **L4 on one ball `B_{R/16}(z)`, `|z − x| < 9R/16`** (`d ⩾ 2`). The constant `C` depends on
 `d, Λ, Λ', α, θ, K, C_E` only. Let `R = |x − y| > 0`, `X ⩽ R`, the correctors and flux correctors of
 `D` satisfy (3.94) and (6.13) at `y` above `X` (exponent `θ ⩾ 0`, constant `K ⩾ 0`), `u` have the
 weak gradient `g ∈ L²` on `B_{11R/16}(x)` with `∇·(a g) = 0` there and
 `|u − Ḡ(· − y)| ⩽ C_E R^{−δ} R^{2−d}` a.e. there ((8.74)). With `m_k = (φ_{e_k})_{B_R(y)}`:
 `‖g − ∇F̃‖_{L̲²(B_{R/16}(z))} ⩽ C (R^{−δ} + R^{−θ}) R^{1−d}`. -/
-theorem vectorRms_grad_sub_frozen_smallBall_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {Λ' α : ℝ}
-    (hα : α ∈ Ioo (0 : ℝ) Λ'⁻¹) {θ K CE δ : ℝ} (hθ0 : 0 ≤ θ) (hK : 0 ≤ K) (hCE : 0 ≤ CE) :
+theorem vectorRms_grad_sub_frozen_smallBall_le_of_two_le (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {Λ' α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ'⁻¹) {θ K CE δ : ℝ} (hθ0 : 0 ≤ θ) (hK : 0 ≤ K)
+    (hCE : 0 ≤ CE) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
       HomogenizedMatrixBounds A Λ' → ∀ (D : CorrectorData a A) (x y : Vec d) (R X : ℝ)
       (u : Vec d → ℝ) (g : Vec d → Vec d),
@@ -424,7 +428,7 @@ theorem vectorRms_grad_sub_frozen_smallBall_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 
         vectorRms volume (ball z (R / 16)) (fun w => g w - frozenGreenGrad D
             (fun k => ⨍ w in ball y R, D.φ (unitVector k) w) y w) ≤
           C * (R ^ (-δ) + R ^ (-θ)) * R ^ (1 - (d : ℝ)) := by
-  obtain ⟨Cc, hCc, hcac⟩ := vectorRms_grad_sub_frozen_ball_le hd hΛ
+  obtain ⟨Cc, hCc, hcac⟩ := vectorRms_grad_sub_frozen_ball_le_of_two_le hd hΛ
   obtain ⟨g1, g2, hg1, hg2, hbnd⟩ := greenBar_bounds_c821m hd hα
   have hΛ0 : 0 ≤ Λ := by linarith
   have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
@@ -526,7 +530,7 @@ theorem vectorRms_grad_sub_frozen_smallBall_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 
       (ball z (2 * (R / 16))) := fun w hw => by
     have hw0 : 0 < euclideanNorm (w - y) := lt_of_lt_of_le (by positivity) (hgeo w hw).1
     exact (ContinuousAt.comp (f := fun w : Vec d => w - y) (x := w)
-      (regL_contDiffAt_homogenizedEllipticGreen hd hsymm hA hw0).continuousAt
+      (regL_contDiffAt_homogenizedEllipticGreen_of_two_le hd hsymm hA hw0).continuousAt
       (by fun_prop)).continuousWithinAt
   have hGm' : AEStronglyMeasurable (fun w => frozenGreenExpansion D m y w)
       (volume.restrict (ball z (2 * (R / 16)))) :=
@@ -684,7 +688,7 @@ theorem vectorRms_grad_sub_frozen_smallBall_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 
           R ^ (1 - (d : ℝ)) := by positivity
         nlinarith [h1, h2, h3]
 
-/-- **L4: (8.75) for large radii, per realization** (`d > 2`; AKM.txt 21428–21432 in elliptic
+/-- **L4: (8.75) for large radii, per realization** (`d ⩾ 2`; AKM.txt 21428–21432 in elliptic
 form). The constant `C` depends on `d, Λ, Λ', α, θ, K, C_E` only. Let `R = |x − y| > 0`,
 `X ⩽ R/2`, `0 < r ⩽ R/2`; the correctors and flux correctors of `D` satisfy (3.94) and (6.13) at `y`
 above `X` (exponent `θ ∈ [0, 1]`, constant `K ⩾ 0`), the correctors are measurable; `u` has the
@@ -692,7 +696,7 @@ weak gradient `g ∈ L²` on `B_{11R/16}(x)` with `∇·(a g) = 0` there and
 `|u − Ḡ(· − y)| ⩽ C_E R^{−δ} R^{2−d}` a.e. there. Then, with `∇F` the gradient of the two-scale
 expansion (8.73), `g − ∇F ∈ L²(B_r(x))` and
 `‖g − ∇F‖_{L̲²(B_r(x))} ⩽ C (R/r)^{d/2} (R^{−δ} + R^{−θ}) R^{1−d}`. -/
-theorem vectorRms_grad_sub_ellipticTwoScale_large_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+theorem vectorRms_grad_sub_ellipticTwoScale_large_le_of_two_le (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     {Λ' α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ'⁻¹) {θ K CE δ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1)
     (hK : 0 ≤ K) (hCE : 0 ≤ CE) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
@@ -712,7 +716,8 @@ theorem vectorRms_grad_sub_ellipticTwoScale_large_le (hd : 2 < d) {Λ : ℝ} (h�
         vectorRms volume (ball x r)
             (fun w => g w - ellipticGreenTwoScaleExpansionGrad A D.φ D.Dφ w y) ≤
           C * Real.sqrt ((R / r) ^ d) * (R ^ (-δ) + R ^ (-θ)) * R ^ (1 - (d : ℝ)) := by
-  obtain ⟨C₁, hC₁, hsmall⟩ := vectorRms_grad_sub_frozen_smallBall_le hd hΛ hα hθ0 hK hCE
+  obtain ⟨C₁, hC₁, hsmall⟩ :=
+    vectorRms_grad_sub_frozen_smallBall_le_of_two_le hd hΛ hα hθ0 hK hCE
     (δ := δ)
   obtain ⟨g1, g2, -, hg2, hbnd⟩ := greenBar_bounds_c821m hd hα
   have hd0 : 0 < d := by omega
@@ -846,5 +851,73 @@ theorem vectorRms_grad_sub_ellipticTwoScale_large_le (hd : 2 < d) {Λ : ℝ} (h�
         (d : ℝ) * (d * ((4 + 9 * (1 + correctorHeatAverageConst d)) * K * g2)) * R ^ (-θ) *
           R ^ (1 - (d : ℝ)) := add_le_add hG (hHle.trans_eq hDb)
     _ ≤ _ := by nlinarith [hfin2]
+
+/-! ## The statements for `d > 2` -/
+
+/-- The case `d > 2` of `vectorRms_grad_sub_frozen_ball_le_of_two_le`. -/
+theorem vectorRms_grad_sub_frozen_ball_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
+      ∀ {Λ' : ℝ}, HomogenizedMatrixBounds A Λ' → ∀ (D : CorrectorData a A) (m : Fin d → ℝ)
+      (c : Fin d → Mat d), (∀ k i j, c k j i = -c k i j) →
+      ∀ (y z : Vec d) (s : ℝ), 0 < s → 4 * s ≤ euclideanNorm (z - y) →
+      ∀ (u : Vec d → ℝ) (g : Vec d → Vec d), HasWeakGradient (ball z (2 * s)) u g →
+      HasWeakDivergence (ball z (2 * s)) (fun w => (a w).mulVec (g w)) (fun _ => 0) →
+      MemLp (fun w => u w - frozenGreenExpansion D m y w) 2
+        (volume.restrict (ball z (2 * s))) →
+      (∀ i, MemLp (fun w => g w i - frozenGreenGrad D m y w i) 2
+        (volume.restrict (ball z (2 * s)))) →
+      (∀ i, MemLp (fun w => frozenGreenFlux D m c y w i) 2
+        (volume.restrict (ball z (2 * s)))) →
+      ∀ V : ℝ, 0 ≤ V → (∀ᵐ w ∂(volume.restrict (ball z (2 * s))),
+        |u w - frozenGreenExpansion D m y w| ≤ V) →
+      vectorRms volume (ball z s) (fun w => g w - frozenGreenGrad D m y w) ≤
+        C * ((2 * s)⁻¹ * V + vectorRms volume (ball z (2 * s)) (frozenGreenFlux D m c y)) :=
+  vectorRms_grad_sub_frozen_ball_le_of_two_le hd.le hΛ
+
+/-- The case `d > 2` of `vectorRms_grad_sub_frozen_smallBall_le_of_two_le`. -/
+theorem vectorRms_grad_sub_frozen_smallBall_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {Λ' α : ℝ}
+    (hα : α ∈ Ioo (0 : ℝ) Λ'⁻¹) {θ K CE δ : ℝ} (hθ0 : 0 ≤ θ) (hK : 0 ≤ K) (hCE : 0 ≤ CE) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
+      HomogenizedMatrixBounds A Λ' → ∀ (D : CorrectorData a A) (x y : Vec d) (R X : ℝ)
+      (u : Vec d → ℝ) (g : Vec d → Vec d),
+      R = euclideanNorm (x - y) → 0 < R → X ≤ R →
+      CorrectorOscillationAbove D.φ y X θ K → FluxCorrectorL2Above D.S y X θ K →
+      HasWeakGradient (ball x (11 * R / 16)) u g →
+      HasWeakDivergence (ball x (11 * R / 16)) (fun w => (a w).mulVec (g w)) (fun _ => 0) →
+      (∀ i, MemLp (fun w => g w i) 2 (volume.restrict (ball x (11 * R / 16)))) →
+      AEStronglyMeasurable u (volume.restrict (ball x (11 * R / 16))) →
+      (∀ᵐ w ∂(volume.restrict (ball x (11 * R / 16))),
+        |u w - homogenizedEllipticGreen A (w - y)| ≤ CE * R ^ (-δ) * R ^ (2 - (d : ℝ))) →
+      ∀ z : Vec d, euclideanNorm (z - x) < 9 * R / 16 →
+        (∀ i, MemLp (fun w => (g w - frozenGreenGrad D
+            (fun k => ⨍ w in ball y R, D.φ (unitVector k) w) y w) i) 2
+          (volume.restrict (ball z (R / 16)))) ∧
+        vectorRms volume (ball z (R / 16)) (fun w => g w - frozenGreenGrad D
+            (fun k => ⨍ w in ball y R, D.φ (unitVector k) w) y w) ≤
+          C * (R ^ (-δ) + R ^ (-θ)) * R ^ (1 - (d : ℝ)) :=
+  vectorRms_grad_sub_frozen_smallBall_le_of_two_le hd.le hΛ hα hθ0 hK hCE
+
+/-- The case `d > 2` of `vectorRms_grad_sub_ellipticTwoScale_large_le_of_two_le`. -/
+theorem vectorRms_grad_sub_ellipticTwoScale_large_le (hd : 2 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {Λ' α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ'⁻¹) {θ K CE δ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1)
+    (hK : 0 ≤ K) (hCE : 0 ≤ CE) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
+      HomogenizedMatrixBounds A Λ' → ∀ (D : CorrectorData a A) (x y : Vec d) (R X r : ℝ)
+      (u : Vec d → ℝ) (g : Vec d → Vec d),
+      R = euclideanNorm (x - y) → 0 < R → X ≤ R / 2 → 0 < r → r ≤ R / 2 →
+      CorrectorOscillationAbove D.φ y X θ K → FluxCorrectorL2Above D.S y X θ K →
+      (∀ k, Measurable (D.φ (unitVector k))) →
+      HasWeakGradient (ball x (11 * R / 16)) u g →
+      HasWeakDivergence (ball x (11 * R / 16)) (fun w => (a w).mulVec (g w)) (fun _ => 0) →
+      (∀ i, MemLp (fun w => g w i) 2 (volume.restrict (ball x (11 * R / 16)))) →
+      AEStronglyMeasurable u (volume.restrict (ball x (11 * R / 16))) →
+      (∀ᵐ w ∂(volume.restrict (ball x (11 * R / 16))),
+        |u w - homogenizedEllipticGreen A (w - y)| ≤ CE * R ^ (-δ) * R ^ (2 - (d : ℝ))) →
+      MemLp (fun w => g w - ellipticGreenTwoScaleExpansionGrad A D.φ D.Dφ w y) 2
+          (volume.restrict (ball x r)) ∧
+        vectorRms volume (ball x r)
+            (fun w => g w - ellipticGreenTwoScaleExpansionGrad A D.φ D.Dφ w y) ≤
+          C * Real.sqrt ((R / r) ^ d) * (R ^ (-δ) + R ^ (-θ)) * R ^ (1 - (d : ℝ)) :=
+  vectorRms_grad_sub_ellipticTwoScale_large_le_of_two_le hd.le hΛ hα hθ0 hθ1 hK hCE
 
 end QSH

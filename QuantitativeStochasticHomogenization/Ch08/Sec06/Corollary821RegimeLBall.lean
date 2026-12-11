@@ -2,7 +2,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821RegimeLGreen
 import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 
 /-!
-# Corollary 8.21, (8.75), regime L: the elliptic Lemma 8.24 on `B_{R/2}(x)`
+# Corollary 8.21, (8.75), regime L: the elliptic Lemma 8.24 on `B_{R/2}(x)`, `d ⩾ 2`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 the proof of (8.75) for large radii (AKM 21418-21432: "Caccioppoli, (8.70) and Lemma 8.24") in its
@@ -21,11 +21,16 @@ of the flux correctors).
 * `regLCutoff`: a smooth function of `|z - x|²`, `1` on `B_{R/2}(x)` and `0` where
   `|z - x| ⩾ 3R/4`, so that `v = χ Ḡ(· - y)` is smooth on `ℝ^d` and equal to `Ḡ(· - y)` on
   `B_{R/2}(x)`;
-* `regL_frozenExpansion_ball`: the two statements above for abstract `φ_k`, `S_k` (from
-  `regL_hasWeakGradient_twoScale_smooth`, `regL_hasWeakDivergence_frozen` for `v`, and
-  `regL_sum_hessian_homogenizedEllipticGreen_eq_zero`);
-* `regL_frozenExpansion_ball_correctorData`: the same with `φ_k = φ_{e_k} - m_k`,
-  `S_k = S_{e_k} - c_k` for a `CorrectorData a ā`.
+* `regL_frozenExpansion_ball_of_two_le` (`d ⩾ 2`): the two statements above for abstract `φ_k`,
+  `S_k` (from `regL_hasWeakGradient_twoScale_smooth`, `regL_hasWeakDivergence_frozen` for `v`, and
+  `regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le`);
+* `regL_frozenExpansion_ball_correctorData_of_two_le` (`d ⩾ 2`): the same with
+  `φ_k = φ_{e_k} - m_k`, `S_k = S_{e_k} - c_k` for a `CorrectorData a ā`.
+
+`v` is smooth for `d ⩾ 2` since `Ḡ` is `C^∞` off `0`
+(`regL_contDiffAt_homogenizedEllipticGreen_of_two_le`, by the closed form of `∂_kḠ`). The
+statements `regL_contDiff_hat`, `regL_frozenExpansion_ball` and
+`regL_frozenExpansion_ball_correctorData` are their cases `d > 2`.
 -/
 
 open MeasureTheory Set Filter
@@ -91,7 +96,7 @@ private theorem euclideanSq_eq_sq_norm_regL (v : Vec d) :
   unfold euclideanNorm
   rw [Real.sq_sqrt (euclideanSq_nonneg' _)]
 
-theorem regL_contDiff_hat (hd : 2 < d) {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ}
+theorem regL_contDiff_hat_of_two_le (hd : 2 ≤ d) {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ}
     (hA : HomogenizedMatrixBounds A Λ') {x y : Vec d} (hR : 0 < euclideanNorm (x - y)) :
     ContDiff ℝ (⊤ : ℕ∞) (regLHat A x y) := by
   set R := euclideanNorm (x - y) with hRdef
@@ -119,8 +124,13 @@ theorem regL_contDiff_hat (hd : 2 < d) {A : Mat d} (hsymm : A.transpose = A) {Λ
         (Finset.single_le_sum (f := fun j => (z - y) j * (z - y) j)
           (fun j _ => mul_self_nonneg _) (Finset.mem_univ i))
     exact (regL_contDiff_cutoff x R).contDiffAt.mul
-      ((regL_contDiffAt_homogenizedEllipticGreen hd hsymm hA hw).comp z
+      ((regL_contDiffAt_homogenizedEllipticGreen_of_two_le hd hsymm hA hw).comp z
         (contDiffAt_id.sub contDiffAt_const))
+
+theorem regL_contDiff_hat (hd : 2 < d) {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ}
+    (hA : HomogenizedMatrixBounds A Λ') {x y : Vec d} (hR : 0 < euclideanNorm (x - y)) :
+    ContDiff ℝ (⊤ : ℕ∞) (regLHat A x y) :=
+  regL_contDiff_hat_of_two_le hd.le hsymm hA hR
 
 /-- On `B_{R/2}(x)`, `|z - y| > R/2 > 0`. -/
 theorem regL_pos_of_mem_ball {x y z : Vec d} (hR : 0 < euclideanNorm (x - y))
@@ -183,12 +193,12 @@ def regLFrozenFlux (a : Vec d → Mat d) (A : Mat d) (φ : Fin d → Vec d → �
     coordinateDerivative j (coordinateDerivative k (homogenizedEllipticGreen A)) (z - y) *
       (S k z i j - a z i j * φ k z)
 
-/-- **The elliptic Lemma 8.24 on `B_{R/2}(x)`** (`d > 2`, `R = |x - y| > 0`), for potentials `φ_k`
+/-- **The elliptic Lemma 8.24 on `B_{R/2}(x)`** (`d ⩾ 2`, `R = |x - y| > 0`), for potentials `φ_k`
 with weak gradients `Dφ_k` and skew matrix fields `S_k` whose rows have the weak divergences
 `(a(e_k + Dφ_k))_i - (ā e_k)_i`: the frozen expansion `Ḡ(· - y) + ∑_k φ_k ∂_kḠ(· - y)` has the weak
 gradient `regLFrozenGrad` on `B_{R/2}(x)`, and `a∇F̃ + 𝐅` is weakly divergence free there. -/
-theorem regL_frozenExpansion_ball (hd : 2 < d) {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ}
-    (hA : HomogenizedMatrixBounds A Λ') {a : Vec d → Mat d} {φ : Fin d → Vec d → ℝ}
+theorem regL_frozenExpansion_ball_of_two_le (hd : 2 ≤ d) {A : Mat d} (hsymm : A.transpose = A)
+    {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') {a : Vec d → Mat d} {φ : Fin d → Vec d → ℝ}
     {Dφ : Fin d → Vec d → Vec d} {S : Fin d → Vec d → Mat d}
     (hφ : ∀ k, HasWeakGradient univ (φ k) (Dφ k))
     (hrow : ∀ k i, HasWeakDivergence univ (fun z m => S k z i m)
@@ -204,7 +214,7 @@ theorem regL_frozenExpansion_ball (hd : 2 < d) {A : Mat d} (hsymm : A.transpose 
         (fun _ => 0) := by
   set U := ball x (euclideanNorm (x - y) / 2) with hUdef
   have hU : IsOpen U := isOpen_ball_regL x _
-  have hv := regL_contDiff_hat hd hsymm hA hR
+  have hv := regL_contDiff_hat_of_two_le hd hsymm hA hR
   have hval : ∀ z ∈ U, regLHat A x y z = homogenizedEllipticGreen A (z - y) := fun z hz => by
     simp only [regLHat, regL_cutoff_eq_one hR hz, one_mul]
   have hgradEq : ∀ z ∈ U,
@@ -235,13 +245,34 @@ theorem regL_frozenExpansion_ball (hd : 2 < d) {A : Mat d} (hsymm : A.transpose 
       simp only [regLFlux, regLFrozenFlux, regL_coordinateDerivative_two_hat hR hz])
     refine hasWeakDivergence_zero_of_eqOn_regL hU.measurableSet H' fun z hz => ?_
     simp only [regL_coordinateDerivative_two_hat hR hz]
-    exact regL_sum_hessian_homogenizedEllipticGreen_eq_zero hd hsymm hA
+    exact regL_sum_hessian_homogenizedEllipticGreen_eq_zero_of_two_le hd hsymm hA
       (regL_pos_of_mem_ball hR hz)
+
+/-- **The elliptic Lemma 8.24 on `B_{R/2}(x)`** (`d > 2`): the case `d > 2` of
+`regL_frozenExpansion_ball_of_two_le`. -/
+theorem regL_frozenExpansion_ball (hd : 2 < d) {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ}
+    (hA : HomogenizedMatrixBounds A Λ') {a : Vec d → Mat d} {φ : Fin d → Vec d → ℝ}
+    {Dφ : Fin d → Vec d → Vec d} {S : Fin d → Vec d → Mat d}
+    (hφ : ∀ k, HasWeakGradient univ (φ k) (Dφ k))
+    (hrow : ∀ k i, HasWeakDivergence univ (fun z m => S k z i m)
+      (fun z => ((a z).mulVec (unitVector k + Dφ k z)) i - (A.mulVec (unitVector k)) i))
+    (hskew : ∀ k z i m, S k z i m = -S k z m i) {x y : Vec d}
+    (hR : 0 < euclideanNorm (x - y)) :
+    HasWeakGradient (ball x (euclideanNorm (x - y) / 2))
+        (fun z => homogenizedEllipticGreen A (z - y) + ∑ k : Fin d,
+          φ k z * coordinateDerivative k (homogenizedEllipticGreen A) (z - y))
+        (regLFrozenGrad A φ Dφ y) ∧
+      HasWeakDivergence (ball x (euclideanNorm (x - y) / 2))
+        (fun z => (a z).mulVec (regLFrozenGrad A φ Dφ y z) + regLFrozenFlux a A φ S y z)
+        (fun _ => 0) :=
+  regL_frozenExpansion_ball_of_two_le hd.le hsymm hA hφ hrow hskew hR
 
 /-- **The elliptic Lemma 8.24 on `B_{R/2}(x)` for corrector data with frozen constants**:
 `φ_k = φ_{e_k} - m_k`, `S_k = S_{e_k} - c_k` with constants `m_k` and skew constant matrices
-`c_k` (the print: `m_k` the heat average `(φ_{e_k} ∗ Φ(R², ·))(y)`, `c_k = (S_{e_k})_{B_R(y)}`). -/
-theorem regL_frozenExpansion_ball_correctorData (hd : 2 < d) {Λ : ℝ} {a : CoefficientField d Λ}
+`c_k` (the print: `m_k` the heat average `(φ_{e_k} ∗ Φ(R², ·))(y)`, `c_k = (S_{e_k})_{B_R(y)}`),
+`d ⩾ 2`. -/
+theorem regL_frozenExpansion_ball_correctorData_of_two_le (hd : 2 ≤ d) {Λ : ℝ}
+    {a : CoefficientField d Λ}
     {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ')
     (D : CorrectorData a A) (m : Fin d → ℝ) (c : Fin d → Mat d)
     (hc : ∀ k i j, c k j i = -c k i j) {x y : Vec d} (hR : 0 < euclideanNorm (x - y)) :
@@ -278,6 +309,26 @@ theorem regL_frozenExpansion_ball_correctorData (hd : 2 < d) {Λ : ℝ} {a : Coe
       simp only [Matrix.sub_apply, D.flux_skew (unitVector k) (euclideanNorm_unitVector k) z n i,
         hc k n i]
       ring
-  exact regL_frozenExpansion_ball hd hsymm hA hφ hrow hskew hR
+  exact regL_frozenExpansion_ball_of_two_le hd hsymm hA hφ hrow hskew hR
+
+/-- **The elliptic Lemma 8.24 on `B_{R/2}(x)` for corrector data** (`d > 2`): the case `d > 2` of
+`regL_frozenExpansion_ball_correctorData_of_two_le`. -/
+theorem regL_frozenExpansion_ball_correctorData (hd : 2 < d) {Λ : ℝ} {a : CoefficientField d Λ}
+    {A : Mat d} (hsymm : A.transpose = A) {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ')
+    (D : CorrectorData a A) (m : Fin d → ℝ) (c : Fin d → Mat d)
+    (hc : ∀ k i j, c k j i = -c k i j) {x y : Vec d} (hR : 0 < euclideanNorm (x - y)) :
+    HasWeakGradient (ball x (euclideanNorm (x - y) / 2))
+        (fun z => homogenizedEllipticGreen A (z - y) + ∑ k : Fin d,
+          (D.φ (unitVector k) z - m k) *
+            coordinateDerivative k (homogenizedEllipticGreen A) (z - y))
+        (regLFrozenGrad A (fun k z => D.φ (unitVector k) z - m k)
+          (fun k => D.Dφ (unitVector k)) y) ∧
+      HasWeakDivergence (ball x (euclideanNorm (x - y) / 2))
+        (fun z => (a z).mulVec (regLFrozenGrad A (fun k z => D.φ (unitVector k) z - m k)
+            (fun k => D.Dφ (unitVector k)) y z) +
+          regLFrozenFlux (fun z => a z) A (fun k z => D.φ (unitVector k) z - m k)
+            (fun k z => D.S (unitVector k) z - c k) y z)
+        (fun _ => 0) :=
+  regL_frozenExpansion_ball_correctorData_of_two_le hd.le hsymm hA D m c hc hR
 
 end QSH
