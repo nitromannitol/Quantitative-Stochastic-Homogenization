@@ -14,8 +14,8 @@ follows closely that of Theorem 3.8"), plan row H10b: Steps 1 and 2 of the proof
   `r`, `‖q‖_{L̲²(E_{tr})} = t^k ‖q‖_{L̲²(E_r)}` (`scalarRms_ball_homogeneous`), and the doubling
   `‖f‖_{L̲²(E_r)} ⩽ D ‖f‖_{L̲²(E_{2r})}` (`scalarRms_ball_le` with `D = (2^d)^{1/2}`).
   `Family353.bound_353` is `bound_353` for such a family, step by step (B1, B2, B4, the
-  decomposition of `v_n − q`, the two geometric sums). The generalization (rather than a copy for
-  half balls) keeps one proof for the balls and the half balls: the half balls are a family
+  decomposition of `v_n − q`, the two geometric sums). It is a generalization of the ball proof
+  (the library `bound_353` keeps its own proof): the half balls are a family
   (`family353_halfBall`, `D = 2^{d/2}`), since `H_e` is a cone (`t E_r = E_{tr}`).
 * `implication_346_homogeneous_halfSpace`: the analogue of `implication_346_homogeneous` on half
   balls, deterministic: from (3.52) on half balls (`IsSolutionHalfBall` with the data `q`, the form
@@ -429,6 +429,7 @@ theorem family353_halfBall {n k : ℕ} {e : Vec (n + 1)} (he : euclideanNorm e =
     rwa [show 2 * r / r = 2 by field_simp] at h
   nonneg := by positivity
   memLp := hqL2
+
 /-- The growth of the limit (the last step of `implication_346_homogeneous`, on half balls): from
 the estimate on the half balls `E_{2^j r₀}`, `r^{−(k+1)} ‖u‖_{L̲²(E_r)} → 0`. -/
 private theorem tendsto_of_estimate {n k : ℕ} {e : Vec (n + 1)} (he : euclideanNorm e = 1)
