@@ -6450,6 +6450,21 @@ side is $O(L^{-2})$.
   (`tangentialGradientSup`, which is the smaller, `tangentialGradientSup_le`); Lemma 3.31 is applied to the data
   `g ∘ π_e` (same trace, `vanishesOnFrontierWithin_comp_proj`), whose full gradient on `∂H_e` is `∇_{e⊥}g`
   (`iSup_gradient_comp_proj`).
+- **Theorem 3.38, base case `k = 0`: (ii)₀ and (iii')₀** (`Ch03/Sec05/Theorem338Base.lean`, plan row H9, gap G8).
+  Filled gap (G8: the print uses Theorem 3.3 (AKM 6016-6027); the half-space Theorem 3.26 needs U bounded,
+  E-3.26-bounded): `QSH.HalfSpace338.scalarRms_zeroTrace_le` (an `ā`-harmonic `w ∈ H¹(E_r)` with `w = 0` on
+  `B_r ∩ ∂H_e` has `‖w‖_{L̲²(E_s)} ⩽ C (s/r) ‖w‖_{L̲²(E_r)}`, `C(d, Λ)`: Lemma 3.35 at `k = 0` with zero data,
+  `lemma335_real` at `k = 1`, `m = 0`, gives a constant `p`, and `traceBound` (erratum E-3.35-q) with `q = −p` gives
+  `|p| ⩽ C ‖w − p‖_{L̲²(E_s)}`); `halfSpaceHarmonicSpace_zero` (Liouville for `Ā_0(H_e)`: `p ∈ Ā_0(H_e)` with trace
+  `c` equals `c` on every `E_R`); `const_mem_halfSpaceGrowthSpace`; `statementII_zero` ((ii)₀ for every `a`, with
+  `u = c`, `‖u − p‖_{L̲²(E_R)} = 0`); `statementIIIPrime_zero` ((iii')₀ with constant data `c`, the form of
+  `StatementIIIPrime` at `k = 0`: `δ₁ = min(α(d − s), ½)`, for `δ ∈ (0, δ₁]` constants `C(s, δ, d, Λ)`, `C_X` before
+  `e` and the law, `X = max(X_{3.31}, H) ⩽ O_s(C_X)`, `‖u − c‖_{L̲²(E_r)} ⩽ C (r/R)^{1−δ/2} ‖u − c‖_{L̲²(E_R)}` for
+  `r ∈ [X, R]`; the proof of Lemma 3.37 with the approximating class `{0}`: `exists_approx` with data `c`,
+  `scalarRms_zeroTrace_le` for `w − c`, `θ = (4 C₀ 2^{d/2})^{−2/δ}`, the deterministic scale `H` where
+  `C r^{−δ} ⩽ ½θ^{1−δ/2}`, and `decay_of_step` over `θ^j R`). (i)₀ (`A_0(H_e)` = constants) is OPEN: the
+  growth `o(r)` of `A_0(H_e)` needs decay with exponent exactly `1` (the print's Theorem 3.3); (iii')₀ gives
+  `1 − δ/2` (report qa-358f).
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
