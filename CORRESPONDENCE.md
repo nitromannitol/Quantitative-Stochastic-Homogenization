@@ -5851,8 +5851,13 @@ side is $O(L^{-2})$.
   (`hasDerivAt_correctorHeatAverage`, `HeatCalculusData`, a.s. for the correctors by `Corrector.ae_heatCalculusData`;
   derivative `heatAverageTimeDeriv` of Lemma 8.24's file); `K` in the class at clamped times
   (`kernel_isTwoScaleCoefficients`) and `K̃` (`combo_isTwoScaleCoefficients`, with `K̄` and the cut-off `τ`). Library facts.
-- Still to come: (9.84) for `K̃` and `K`, (9.85), the representative transfer, and Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on
-  `t′ < X_σ(y)²`).
+- `Ch09/Sec02/Lemma919Duhamel.lean`: at positive times `∂ₜK` and `∇ₓK` of `lemma_9_19_statement` are the time derivative and
+  the gradient of the two-scale class of the coefficients of `K` (`deriv_twoScaleFirstMoment`, `twoScaleFirstMomentGrad_eq`);
+  (9.84) for `K` (AKM.txt 23676-23693, the outer equality `∫∫ (∂t − ∇·a∇)K P = K(t + s, x, y) − ∫ K(t, z, y)P(s, x, z) dz`),
+  with the interval integrability of the integrand, from b20 (`duhamelTwoScale_statement`, open input) for the coefficients
+  of `K` clamped to `[t, t + s]` (`duhamel_kernel_of`, and `duhamel_kernel` almost surely, for continuous potentials).
+- Still to come: (9.84) for `K̃`, (9.85) (with `∇·a∇K̄ = 0`), the representative transfer, and Step 1 (b25 on
+  `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`).
 
 ## Section 3.3: Lemma 3.9 (`Ch03/Sec03/Lemma39.lean`, `Ch03/Sec03/Lemma39Proof.lean`)
 
