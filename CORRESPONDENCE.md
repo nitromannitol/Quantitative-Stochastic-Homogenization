@@ -6625,6 +6625,9 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   `−Σ_k ∂_kP̄(t, x − y) ∂_s(φ_{e_k} ∗ P̄(s))(x)`, with no gain `t^{-δ}`. The printed Step 1 uses `t ≤ s` in its bound
   `Ct^{-1}s^{-1/2}` (AKM.txt 22516-22520), and the passage from (9.42) to (9.40) bounds `((t+s)/s)^{d/4}` by
   `2^{d/4}`, again for `t ≤ s`. The only consumer, Lemma 9.10, has `s ⩾ t`.
+  Step 1 (`Ch09/Sec01/Lemma99Step1.lean`): PRINT SLIP Q3 (lc-chk2, coord-check-L99-Q123): the print centres the flux
+  corrector at `(S_{e_k})_{B_{√s}(y)}` (AKM.txt 22513, 22521); the Lean centres it at `B_{√t}(y)` (`greenFluxShift`), as
+  Section 8.6 does (AKM.txt 20920) and as the next printed bound `‖f‖_{L̲²(B_{r√t}(y))} ⩽ C(r√t)^{1−δ(d−σ)}` requires.
 - **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.
