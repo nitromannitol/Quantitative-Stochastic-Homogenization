@@ -3346,7 +3346,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   difference quotients of `P`) is such a version; it equals every weak `y`-gradient almost
   everywhere, and `P` is again a parabolic Green function with it. No statement was changed.
 
-## Section 9.2: Lemma 9.14 for `d = 2`, the estimate (9.69) (`Ch09/Sec02/Lemma914TwoDimIdentity.lean`, `Lemma914TwoDimLimit.lean`)
+## Section 9.2: Lemma 9.14 for `d = 2`, the estimate (9.69) and (9.65) (`Ch09/Sec02/Lemma914TwoDimIdentity.lean`, `Lemma914TwoDimLimit.lean`, `Lemma914TwoDimKernel.lean`, `Lemma914TwoDimAssembly.lean`)
 
 - `QSH.Lemma914.estimate_identity_9_69`: AKM.txt 23215-23237, `∫ u(t, y)P̄(s, x − y) dy =
   u(t + s, x) + O_σ(Ct^{−δ(2−σ)−1/2−d/4})` for `t ≥ 1`, as printed. For `t ≥ 2`
@@ -3381,8 +3381,17 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   depends on the law through `ā`, with a constant independent of the law): `P̄_A(1, ·)` with its
   classical derivatives lies in the bounded class of (4.169) (b23b-u),
   `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M(d, Λ)`, for every symmetric `A` with `1 ≤ A ≤ Λ`.
-- Not yet done: (9.65) for `d = 2` from (9.69); it needs (4.169) of Remark 4.28 (statement
-  draft b23b) for `f = P̄(1, ·)`.
+- `QSH.Lemma914.estimate_9_65_two_of` (`Ch09/Sec02/Lemma914TwoDimAssembly.lean`): (9.65) for `d = 2`,
+  AKM.txt 23207-23214, from (9.69) at `s = 1`, `s' = t - 1` (`estimate_9_69_smul_of`, `e = (2Λ)⁻¹e_k`),
+  Remark 4.28 at `f = P̄(1, ·)` (`comparison_of_remark428`, with `P̄(r², ·) = f_r`,
+  `homogenizedHeatKernel_sq_eq`) and (4.7) at a general centre (`Lemma915.scale_centre_two`, from
+  (4.147) in the qa-269 form). Filled gaps: Remark 4.28 uniformly in the law through the bounded
+  class (ruling D5-unif, `homogenizedHeatKernel_one_class_le`); `e = (2Λ)⁻¹e_k` (R1); the display at
+  `s = 1` only, with `|m(2, x)| ≤ C√2` by (9.63); `t ≤ 3` by (9.63); `Λ = 1` by the zero corrector
+  (`zeroCorrectorOne`). Printed step proved; inputs open.
+- `QSH.Lemma914.lemma_9_14_of`: `lemma_9_14_statement` from Proposition E.1, Theorem 9.1, Lemma 9.6,
+  (9.3) (b23), Remark 4.28 (b23b) and (4.147) (as in `lemma_9_15_of`); `d > 2` by
+  `lemma_9_14_three_le_of`. Printed steps proved; inputs open.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
