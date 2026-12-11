@@ -5737,6 +5737,10 @@ side is $O(L^{-2})$.
   14877-14880, "immediate"): the left side of (5.128) is `Σ_j ½(X_j⁺ − X_j⁻) + m_r` with `X_j^±` the left sides of (5.77) at
   `(F_j, e_j ± e, āe_j)`; `m_r → 0` for `η > 1/2` by Theorem 4.6 (ii) (`uniformExpectationJ1_holds`) and the symmetry of `ā`
   (`homogenizedJ1_add_sub_sub`).
+- **Step 4, the limit** (Section 5.5, the definition of `V(·, e)` before (5.126); `Ch05/Sec05/Lemma535Limit.lean`):
+  `Σ_j ½(W(F_j ⊗ c(e_j + e, āe_j)) − W(F_j ⊗ c(e_j − e, āe_j))) = W(L_e F)` almost surely
+  (`whiteNoise_correctorNoiseMap_ae`), from `L_e F = Σ_j ½(F_j ⊗ c⁺_j − F_j ⊗ c⁻_j)` in `L²`
+  (`correctorNoiseMap_compLp_eq_sum`) and the linearity of the white noise.
 
 ## Proposition 5.21, Step 1, (5.54) (`Ch05/Sec02/Proposition521Increment.lean`)
 
