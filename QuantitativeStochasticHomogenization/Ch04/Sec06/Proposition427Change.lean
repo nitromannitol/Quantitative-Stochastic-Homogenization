@@ -619,4 +619,248 @@ theorem p427_exists_norm_iteratedFDeriv_covGrad_le (n : ℕ) : ∃ C : ℝ, 0 �
         mul_le_mul_of_nonneg_right hL (norm_nonneg _)
     _ ≤ _ := by rw [one_mul]; exact h
 
+/-! ## The normalized `H^m` norm of a smooth function with scaled derivative bounds -/
+
+theorem p427_scalarRms_le {U : Set (Vec d)} (hU : volume U < ⊤) {f : Vec d → ℝ} {M : ℝ}
+    (hM : 0 ≤ M) (hf : ∀ x, |f x| ≤ M) : scalarRms volume U f ≤ M := by
+  unfold scalarRms
+  rw [setAverage_eq, smul_eq_mul]
+  have hI : ∫ x in U, f x ^ 2 ≤ M ^ 2 * volume.real U := by
+    have h := norm_setIntegral_le_of_norm_le_const (μ := volume) (f := fun x => f x ^ 2)
+      (C := M ^ 2) hU fun x _ => by
+        rw [Real.norm_eq_abs, abs_pow]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hf x) 2
+    exact (le_abs_self _).trans (by rwa [Real.norm_eq_abs] at h)
+  have hA : (volume.real U)⁻¹ * ∫ x in U, f x ^ 2 ≤ M ^ 2 := by
+    rcases eq_or_lt_of_le (measureReal_nonneg : 0 ≤ volume.real U) with h0 | hpos
+    · rw [← h0, inv_zero, zero_mul]
+      positivity
+    · calc (volume.real U)⁻¹ * ∫ x in U, f x ^ 2
+          ≤ (volume.real U)⁻¹ * (M ^ 2 * volume.real U) :=
+            mul_le_mul_of_nonneg_left hI (inv_nonneg.mpr hpos.le)
+        _ = M ^ 2 := by field_simp
+  calc Real.sqrt ((volume.real U)⁻¹ * ∫ x in U, f x ^ 2) ≤ Real.sqrt (M ^ 2) :=
+        Real.sqrt_le_sqrt hA
+    _ = M := Real.sqrt_sq hM
+
+/-- The constant of `p427_integerSobolevTestNorm_le`: `∑_β |B₁|^{(|β| − m)/d}`. -/
+def p427TestConst (d m : ℕ) : ℝ :=
+  ∑ β : Fin d → Fin (m + 1),
+    volume.real (originBall d 1) ^ ((((∑ j : Fin d, (β j).val : ℕ) : ℝ) - m) / d)
+
+theorem p427TestConst_nonneg (d m : ℕ) : 0 ≤ p427TestConst d m :=
+  Finset.sum_nonneg fun _ _ => Real.rpow_nonneg measureReal_nonneg _
+
+/-- **The normalized `H^m(B_L)` norm (0.26) of a function with scaled derivative bounds**
+(fill, the `W^{m,∞} → H^m` step through `abs_multiIndexDerivative_le` of
+`Front/MultiIndexIterated.lean`): if `‖∇^n ψ‖ ≤ K ρ^{-n}` for `n ≤ m` and `ρ ≤ L`, then
+`‖ψ‖_{H^m(B_L)} ≤ c(d, m) K ρ^{-m}`. -/
+theorem p427_integerSobolevTestNorm_le [NeZero d] (m : ℕ) {L ρ K : ℝ} (hρ : 0 < ρ)
+    (hρL : ρ ≤ L) (hK : 0 ≤ K) {ψ : Vec d → ℝ} (hψ : ContDiff ℝ ∞ ψ)
+    (hb : ∀ n ≤ m, ∀ y, ‖iteratedFDeriv ℝ n ψ y‖ ≤ K * ρ⁻¹ ^ n) :
+    integerSobolevTestNorm m (originBall d L) ψ ≤ p427TestConst d m * K * ρ⁻¹ ^ m := by
+  have hL0 : 0 < L := hρ.trans_le hρL
+  have hd : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_neZero d
+  have hV := volumeReal_originBall_one_pos (d := d)
+  have hfin : volume (originBall d L) < ⊤ := by
+    have hsub : originBall d L ⊆ Metric.ball (0 : Vec d) L := fun x hx => by
+      rw [Metric.mem_ball, dist_zero_right]
+      exact (p427_norm_le_euclideanNorm x).trans_lt hx
+    exact (measure_mono hsub).trans_lt measure_ball_lt_top
+  unfold integerSobolevTestNorm p427TestConst
+  rw [Finset.sum_mul, Finset.sum_mul]
+  refine Finset.sum_le_sum fun β _ => ?_
+  set V := volume.real (originBall d 1)
+  split_ifs with hβ
+  · set b := ∑ j : Fin d, (β j).val with hbdef
+    have hrms : scalarRms volume (originBall d L) (multiIndexDerivative β ψ) ≤ K * ρ⁻¹ ^ b :=
+      p427_scalarRms_le hfin (by positivity) fun x => by
+        have h1 := abs_multiIndexDerivative_le β (contDiff_infty.mp hψ _) x
+        rw [multiIndexList_length] at h1
+        exact h1.trans (hb b hβ x)
+    rw [← measureReal_def, volumeReal_originBall_rescaled hL0]
+    set e : ℝ := ((b : ℝ) - m) / d with he
+    have hde : (d : ℝ) * e = (b : ℝ) - m := by
+      rw [he]
+      field_simp
+    have hLe : (L ^ d * V) ^ e = L ^ ((b : ℝ) - m) * V ^ e := by
+      rw [Real.mul_rpow (pow_pos hL0 d).le hV.le, ← Real.rpow_natCast L d,
+        ← Real.rpow_mul hL0.le, hde]
+    have hbm : (b : ℝ) ≤ m := by exact_mod_cast hβ
+    have hLρ : L ^ ((b : ℝ) - m) ≤ ρ ^ ((b : ℝ) - m) :=
+      Real.rpow_le_rpow_of_nonpos hρ hρL (by linarith)
+    have hρe : ρ ^ ((b : ℝ) - m) * ρ⁻¹ ^ b = ρ⁻¹ ^ m := by
+      rw [Real.rpow_sub hρ, Real.rpow_natCast, Real.rpow_natCast, inv_pow, inv_pow]
+      field_simp
+    have hVe : 0 ≤ V ^ e := Real.rpow_nonneg hV.le _
+    calc (L ^ d * V) ^ e * scalarRms volume (originBall d L) (multiIndexDerivative β ψ)
+        ≤ (L ^ ((b : ℝ) - m) * V ^ e) * (K * ρ⁻¹ ^ b) := by
+          rw [hLe]
+          exact mul_le_mul_of_nonneg_left hrms
+            (mul_nonneg (Real.rpow_nonneg hL0.le _) hVe)
+      _ ≤ (ρ ^ ((b : ℝ) - m) * V ^ e) * (K * ρ⁻¹ ^ b) := by
+          refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hLρ hVe) ?_
+          positivity
+      _ = V ^ e * K * ρ⁻¹ ^ m := by
+          rw [← hρe]
+          ring
+  · exact mul_nonneg (mul_nonneg (Real.rpow_nonneg hV.le _) hK) (by positivity)
+
+/-! ## The dyadic pieces -/
+
+theorem p427_continuous_euclideanNorm : Continuous fun y : Vec d => euclideanNorm y := by
+  unfold euclideanNorm euclideanSq dot
+  fun_prop
+
+theorem p427_smul_one_mulVec (c : ℝ) (y : Vec d) : (c • (1 : Mat d)) *ᵥ y = c • y := by
+  rw [Matrix.smul_mulVec, Matrix.one_mulVec]
+
+theorem p427_norm_mulVecCLM_smul_one_le (c : ℝ) : ‖p427MulVecCLM (c • (1 : Mat d))‖ ≤ |c| :=
+  ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg c) fun v => by
+    rw [p427MulVecCLM_apply, p427_smul_one_mulVec, norm_smul, Real.norm_eq_abs]
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. **The dyadic pieces** of Step 0 (fill, checker note W3): the partition
+`ringPiece χ r k` of `Ch06/Sec01/GaussianTestPairing.lean` (rescaled reference cutoffs) at the
+scale `r`. The `k`-th piece is a test function in `B_{4(k+1)r}`, bounded by one, zero on
+`B_{2kr}`, with `‖∇^n‖ ≤ B r^{-n}` for `n ≤ m`; the partial sums are the cutoffs, bounded by one
+and tending to one. -/
+theorem p427_exists_ringPiece_bounds (d m : ℕ) : ∃ (χ : Vec d → ℝ) (B : ℝ), 0 ≤ B ∧
+    ∀ {r : ℝ}, 0 < r → (∀ k : ℕ,
+      IsSpatialTest (originBall d (4 * (((k : ℝ) + 1) * r))) (ringPiece χ r k) ∧
+      (∀ y, |ringPiece χ r k y| ≤ 1) ∧
+      (∀ y, euclideanNorm y < 2 * ((k : ℝ) * r) → ringPiece χ r k y = 0) ∧
+      ∀ n ≤ m, ∀ y, ‖iteratedFDeriv ℝ n (ringPiece χ r k) y‖ ≤ B * r⁻¹ ^ n) ∧
+    ∀ y, (∀ N, |ringCutoff χ r N y| ≤ 1) ∧
+      Tendsto (fun N => ringCutoff χ r N y) atTop (𝓝 1) := by
+  obtain ⟨χ, D, -, hχtest, hχb, hχ1, hχD⟩ := exists_nonnegative_reference_spatial_cutoff d
+  have hbd : ∀ n : ℕ, ∃ C : ℝ, ∀ x, ‖iteratedFDeriv ℝ n χ x‖ ≤ C := fun n =>
+    (hχtest.1.continuous_iteratedFDeriv (by exact_mod_cast le_top)).bounded_above_of_compact_support
+      (hχtest.2.1.iteratedFDeriv n)
+  choose C hC using hbd
+  set B₀ : ℝ := ∑ n ∈ Finset.range (m + 1), |C n| with hB₀
+  have hB₀0 : 0 ≤ B₀ := Finset.sum_nonneg fun n _ => abs_nonneg _
+  have hCn : ∀ n ≤ m, ∀ x, ‖iteratedFDeriv ℝ n χ x‖ ≤ B₀ := fun n hn x =>
+    ((hC n x).trans (le_abs_self _)).trans (Finset.single_le_sum (f := fun n => |C n|)
+      (fun n _ => abs_nonneg _) (Finset.mem_range.mpr (Nat.lt_succ_of_le hn)))
+  refine ⟨χ, 2 * B₀, by positivity, fun {r} hr => ?_⟩
+  have hcut : ∀ k : ℕ, IsSpatialTest (originBall d (4 * (((k : ℝ) + 1) * r)))
+        (ringCutoff χ r k) ∧ (∀ y, 0 ≤ ringCutoff χ r k y ∧ ringCutoff χ r k y ≤ 1) ∧
+      (∀ y ∈ originBall d (2 * (((k : ℝ) + 1) * r)), ringCutoff χ r k y = 1) := by
+    intro k
+    have hkr : 0 < ((k : ℝ) + 1) * r := by positivity
+    obtain ⟨h1, h2, h3, -⟩ := rescale_reference_spatial_cutoff hkr hχtest hχb hχ1 hχD
+    exact ⟨h1, h2, h3⟩
+  have hder : ∀ k : ℕ, ∀ n ≤ m, ∀ y,
+      ‖iteratedFDeriv ℝ n (ringCutoff χ r k) y‖ ≤ B₀ * r⁻¹ ^ n := by
+    intro k n hn y
+    set c : ℝ := (2 * (((k : ℝ) + 1) * r))⁻¹ with hc
+    have hc0 : 0 < c := by positivity
+    have hcr : c ≤ r⁻¹ := by
+      rw [hc]
+      refine inv_anti₀ hr ?_
+      have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+      nlinarith
+    have hfun : ringCutoff χ r k = fun y => χ ((c • (1 : Mat d)) *ᵥ y) :=
+      funext fun y => by rw [p427_smul_one_mulVec]; rfl
+    rw [hfun]
+    refine (norm_iteratedFDeriv_comp_mulVec_le _ hχtest.1 n y).trans ?_
+    refine mul_le_mul (hCn n hn _) ((pow_le_pow_left₀ (norm_nonneg _)
+      ((p427_norm_mulVecCLM_smul_one_le c).trans (by rw [abs_of_pos hc0]; exact hcr)) n))
+      (pow_nonneg (norm_nonneg _) _) hB₀0
+  refine ⟨fun k => ?_, fun y => ⟨fun N => ?_, ?_⟩⟩
+  · cases k with
+    | zero =>
+      obtain ⟨h1, h2, -⟩ := hcut 0
+      refine ⟨h1, fun y => ?_, fun y hy => ?_, fun n hn y => ?_⟩
+      · change |ringCutoff χ r 0 y| ≤ 1
+        rw [abs_le]
+        exact ⟨by linarith [(h2 y).1], (h2 y).2⟩
+      · simp only [Nat.cast_zero, zero_mul, mul_zero] at hy
+        exact absurd hy (not_lt.mpr (BaseExponent.euclideanNorm_nonneg y))
+      · change ‖iteratedFDeriv ℝ n (ringCutoff χ r 0) y‖ ≤ 2 * B₀ * r⁻¹ ^ n
+        refine (hder 0 n hn y).trans ?_
+        have : 0 ≤ B₀ * r⁻¹ ^ n := by positivity
+        linarith
+    | succ k =>
+      obtain ⟨⟨h1s, h1c, h1t⟩, h1b, h1one⟩ := hcut (k + 1)
+      obtain ⟨⟨h0s, h0c, h0t⟩, h0b, h0one⟩ := hcut k
+      have hfun : ringPiece χ r (k + 1) = ringCutoff χ r (k + 1) - ringCutoff χ r k := rfl
+      have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+      refine ⟨⟨?_, ?_, ?_⟩, fun y => ?_, fun y hy => ?_, fun n hn y => ?_⟩
+      · rw [hfun]
+        exact h1s.sub h0s
+      · rw [hfun]
+        exact h1c.sub h0c
+      · rw [hfun]
+        refine (tsupport_sub _ _).trans (Set.union_subset ?_ ?_)
+        · exact h1t
+        · refine h0t.trans (originBall_subset_originBall ?_)
+          push_cast
+          nlinarith
+      · rw [hfun, Pi.sub_apply, abs_le]
+        constructor <;> linarith [(h1b y).1, (h1b y).2, (h0b y).1, (h0b y).2]
+      · rw [hfun, Pi.sub_apply, h1one y ?_, h0one y ?_, sub_self]
+        · show euclideanNorm y < 2 * (((k : ℝ) + 1) * r)
+          push_cast at hy
+          exact hy
+        · show euclideanNorm y < 2 * ((((k + 1 : ℕ) : ℝ) + 1) * r)
+          push_cast at hy ⊢
+          nlinarith
+      · rw [hfun, iteratedFDeriv_sub_apply (h1s.contDiffAt.of_le (by exact_mod_cast le_top))
+          (h0s.contDiffAt.of_le (by exact_mod_cast le_top))]
+        refine (norm_sub_le _ _).trans ?_
+        have := hder (k + 1) n hn y
+        have := hder k n hn y
+        linarith
+  · obtain ⟨-, h2, -⟩ := hcut N
+    rw [abs_le]
+    exact ⟨by linarith [(h2 y).1], (h2 y).2⟩
+  · refine tendsto_const_nhds.congr' ?_
+    rw [EventuallyEq, eventually_atTop]
+    refine ⟨⌈euclideanNorm y / r⌉₊, fun N hN => ((hcut N).2.2 y ?_).symm⟩
+    show euclideanNorm y < 2 * (((N : ℝ) + 1) * r)
+    have h1 : euclideanNorm y / r ≤ N := (Nat.le_ceil _).trans (by exact_mod_cast hN)
+    have h2 : euclideanNorm y ≤ N * r := by rwa [div_le_iff₀ hr] at h1
+    have h0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    nlinarith
+
+/-- **Leibniz' rule for a cutoff times a kernel**: if `‖∇^n p‖ ≤ B_p ρ^{-n}` and
+`‖∇^n K‖ ≤ B_K ρ^{-n}` on `tsupport p` for `n ≤ M`, then `‖∇^n(pK)‖ ≤ 2^n B_p B_K ρ^{-n}`
+everywhere. -/
+theorem p427_norm_iteratedFDeriv_mul_le {p K : Vec d → ℝ} (hp : ContDiff ℝ ∞ p)
+    (hK : ContDiff ℝ ∞ K) {M : ℕ} {Bp BK ρ : ℝ} (hBp : 0 ≤ Bp) (hBK : 0 ≤ BK) (hρ : 0 < ρ)
+    (hpb : ∀ n ≤ M, ∀ y, ‖iteratedFDeriv ℝ n p y‖ ≤ Bp * ρ⁻¹ ^ n)
+    (hKb : ∀ n ≤ M, ∀ y ∈ tsupport p, ‖iteratedFDeriv ℝ n K y‖ ≤ BK * ρ⁻¹ ^ n) :
+    ∀ n ≤ M, ∀ y, ‖iteratedFDeriv ℝ n (fun y => p y * K y) y‖ ≤ 2 ^ n * Bp * BK * ρ⁻¹ ^ n := by
+  intro n hn y
+  by_cases hy : y ∈ tsupport p
+  · refine (norm_iteratedFDeriv_mul_le hp hK y (by exact_mod_cast le_top)).trans ?_
+    calc ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * ‖iteratedFDeriv ℝ i p y‖ *
+          ‖iteratedFDeriv ℝ (n - i) K y‖
+        ≤ ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * (Bp * BK * ρ⁻¹ ^ n) := by
+          refine Finset.sum_le_sum fun i hi => ?_
+          have hin : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+          have h1 := hpb i (hin.trans hn) y
+          have h2 := hKb (n - i) ((Nat.sub_le n i).trans hn) y hy
+          have hpow : ρ⁻¹ ^ i * ρ⁻¹ ^ (n - i) = ρ⁻¹ ^ n := by
+            rw [← pow_add, Nat.add_sub_cancel' hin]
+          calc (n.choose i : ℝ) * ‖iteratedFDeriv ℝ i p y‖ * ‖iteratedFDeriv ℝ (n - i) K y‖
+              ≤ (n.choose i : ℝ) * (Bp * ρ⁻¹ ^ i) * (BK * ρ⁻¹ ^ (n - i)) := by
+                gcongr
+            _ = (n.choose i : ℝ) * (Bp * BK * (ρ⁻¹ ^ i * ρ⁻¹ ^ (n - i))) := by ring
+            _ = _ := by rw [hpow]
+      _ = 2 ^ n * Bp * BK * ρ⁻¹ ^ n := by
+          rw [← Finset.sum_mul]
+          have h := Nat.sum_range_choose n
+          have h' : (∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ)) = 2 ^ n := by
+            exact_mod_cast h
+          rw [h']
+          ring
+  · have h0 : iteratedFDeriv ℝ n (fun y => p y * K y) y = 0 := by
+      by_contra hne
+      exact hy (tsupport_mul_subset_left (support_iteratedFDeriv_subset n hne))
+    rw [h0, norm_zero]
+    positivity
+
 end QSH
