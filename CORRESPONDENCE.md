@@ -6907,8 +6907,9 @@ side is $O(L^{-2})$.
   hypothesis of Lemma A.4 trivially.
 - `Ch09/Sec02/Lemma919TimeWeights.lean` (c95o, AKM.txt 24035-24037, c95f §3): the time integrals of the weights,
   `∫_t^b t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≤ 6t^{−1/2}` (`integral_weight_101_le`, split at `T/2`: `weight_101_le`) and
-  `∫_t^b t′^{−3/2} dt′ ≤ 2t^{−1/2}`; `dimLog(1 + t′) ≤ dimLog(1 + T)` (`dimLog_mono`). Status: as printed (the book
-  leaves the integration to the reader).
+  `∫_t^b t′^{−3/2} dt′ ≤ 2t^{−1/2}`. Status: Filled gap (b26, c95f §3): the weight `(t′ ∧ (T − t′))^{−1/2}` is that of
+  FILLED GAP b26 (the printed `(T − t′)^{−1/2}` for `t′ ⩾ T − t′`); its time integral is the payment of that fill. The
+  `(t′)^{−3/2}` integral is as printed.
 - `Ch09/Sec02/Lemma919Step1Time.lean`, `Ch09/Sec02/Lemma919Step1.lean` (c95q, Step 1 for `s ≥ 2`, (9.86),
   AKM.txt 23730-24037): `perTime_9_86` combines (9.101), (9.91), (9.97) through (9.87) at one `t′ ∈ N` (the three
   `O`-bounds added at the exponent `max σ 1`, as in `display_9_101`, and lowered to the common `σ` of (9.82)

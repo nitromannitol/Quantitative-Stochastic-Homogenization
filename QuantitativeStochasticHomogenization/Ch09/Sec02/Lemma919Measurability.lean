@@ -19,9 +19,9 @@ coefficient field and almost everywhere in `z`, by jointly measurable versions:
   `GreenGradientVersion`; it equals `DyG` almost everywhere in `z` by `gradYVersion_ae_eq`);
 * `a(z)` by `coefficientVersion` (`ae_coefficientVersion_eq`);
 * `K` and `∇K` are combinations `∑_l c_l(t′)H_l(t′, z − y)` with `H_l` smooth at positive times
-  and `c_l` built from `m(t′, y)` and the heat averages of the correctors (`kernelCoeffA_eq_combFun`,
-  `kernelCoeffB_eq_combFun`), hence jointly measurable (`measurable_kernelPos`,
-  `measurable_kernelGradPos`);
+  and `c_l` built from `m(t′, y)` and the heat averages of the correctors
+  (`kernelCoeffA_eq_combFun`, `kernelCoeffB_eq_combFun`), hence jointly measurable
+  (`measurable_kernelPos`, `measurable_kernelGradPos`);
 * `∂ₜK` is the limit of the difference quotients of `K` where `K(·, z, y)` is differentiable
   (`derivPos`), that is at every `t′ > 0` (`hasDerivAt_twoScaleFirstMoment`: Lemma 9.14 and the
   heat calculus of the correctors).
@@ -163,7 +163,8 @@ theorem measurable_kernelPos (A : Mat d)
 
 /-- `∇K(t′, z, y)` at positive times `t′`, `0` else, as a function of `(a, t′, z)`. -/
 def kernelGradPos (A : Mat d) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
-    (u : Fin d → CoefficientField d Λ → Vec d → ℝ) (Du : Fin d → CoefficientField d Λ → Vec d → Vec d)
+    (u : Fin d → CoefficientField d Λ → Vec d → ℝ)
+    (Du : Fin d → CoefficientField d Λ → Vec d → Vec d)
     (y : Vec d) (q : CoefficientField d Λ × ℝ × Vec d) : Vec d :=
   if 0 < q.2.1 then
     twoScaleFirstMomentGrad A (G q.1) (fun k => u k q.1) (fun k => Du k q.1) q.2.1 q.2.2 y
@@ -253,7 +254,8 @@ theorem measurable_derivPos (A : Mat d)
 theorem derivPos_eq (A : Mat d) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
     (u : Fin d → CoefficientField d Λ → Vec d → ℝ) (y : Vec d)
     {q : CoefficientField d Λ × ℝ × Vec d} (hq : 0 < q.2.1) {D : ℝ}
-    (hD : HasDerivAt (fun τ => twoScaleFirstMoment A (G q.1) (fun k => u k q.1) τ q.2.2 y) D q.2.1) :
+    (hD :
+      HasDerivAt (fun τ => twoScaleFirstMoment A (G q.1) (fun k => u k q.1) τ q.2.2 y) D q.2.1) :
     derivPos A G u y q = D := by
   have hs : Tendsto (fun n : ℕ => q.2.1 + 1 / ((n : ℝ) + 1)) atTop (𝓝[≠] q.2.1) := by
     refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
@@ -273,7 +275,8 @@ theorem derivPos_eq (A : Mat d) (G : CoefficientField d Λ → ℝ → Vec d →
 /-- The version of the integrand of `lemma_9_19_statement` at `(a, t′, z)`, `T = t + s`:
 `∂ₜK P + coefficientVersion(z)∇K · gradYVersion`. -/
 def integrandVersion (A : Mat d) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
-    (u : Fin d → CoefficientField d Λ → Vec d → ℝ) (Du : Fin d → CoefficientField d Λ → Vec d → Vec d)
+    (u : Fin d → CoefficientField d Λ → Vec d → ℝ)
+    (Du : Fin d → CoefficientField d Λ → Vec d → Vec d)
     (x y : Vec d) (T : ℝ) (q : CoefficientField d Λ × ℝ × Vec d) : ℝ :=
   derivPos A G u y q * G q.1 (T - q.2.1) x q.2.2 +
     ∑ i, (∑ j, coefficientVersionEntry i j q.1 q.2.2 * kernelGradPos A G u Du y q j) *
