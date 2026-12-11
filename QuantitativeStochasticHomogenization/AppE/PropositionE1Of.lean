@@ -6,7 +6,8 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1PoleBound
 
 `propositionE1_of`: Proposition E.1 (AKM.txt 30198–30238; the parabolic Green function,
 (E.1)–(E.11)) from Lemma E.8 (AKM.txt 30603–30654), following the printed proof (AKM.txt 30754 to
-the end of the proof). The printed step is proved; its input `lemmaE8_statement` is open.
+the end of the proof). The printed step is proved; its input `lemmaE8_statement` is proved by
+`lemma_E_8_holds`; see `propositionE1_holds` (`AppE/PropositionE1Holds.lean`).
 
 ROUTE TABLE (printed step → Lean; inputs):
 
@@ -78,7 +79,7 @@ open PropositionE1 in
 `∇ₓP = gradX u`, `∇_yP = gradY u`, `∇_y∇ₓP = gradYX u` and the constant
 `propositionE1Const d Λ C (K₁ K₂)`. (E.9) by the printed route (Lemma E.4 twice and (E.7)), with
 the filled gap c60fix-F1 for the differentiation in the pole. Printed step proved; input
-`lemmaE8_statement` open. -/
+`lemmaE8_statement` proved by `lemma_E_8_holds` (see `propositionE1_holds`). -/
 theorem propositionE1_of {d : ℕ} {Λ : ℝ} (hE8 : ∀ d Λ, lemmaE8_statement d Λ) :
     propositionE1_statement d Λ := by
   obtain ⟨β, -, C, hC⟩ := lemmaE8_iff.1 (hE8 d Λ)

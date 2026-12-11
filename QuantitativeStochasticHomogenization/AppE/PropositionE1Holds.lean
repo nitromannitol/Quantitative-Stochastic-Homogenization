@@ -10,7 +10,7 @@ AKM.txt 30754-30810) with Lemma E.8 (`lemma_E_8_holds`). No hypothesis remains.
 
 namespace QSH
 
-/-- **Proposition E.1** (AKM.txt 30204-30258), for every `d` and `Λ`: `propositionE1_of`
+/-- **Proposition E.1** (AKM.txt 30198-30238), for every `d` and `Λ`: `propositionE1_of`
 applied to `lemma_E_8_holds`. -/
 theorem propositionE1_holds (d : ℕ) (Λ : ℝ) : propositionE1_statement d Λ :=
   propositionE1_of (d := d) (Λ := Λ) lemma_E_8_holds
