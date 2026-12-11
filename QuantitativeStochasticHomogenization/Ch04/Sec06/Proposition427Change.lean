@@ -414,4 +414,209 @@ theorem p427_integral_covGaussian_sub_eq {U : Mat d} (hU : U.transpose * U = 1)
   rw [h1, h0, p427_integral_covGaussian_sub_eq_iterated hU hΛ hlam hr hgrad hφ hg,
     p427_integral_dot_covField_eq hU hΛ hlam hr hg]
 
+/-! ## The scaling: derivative bounds of `∂^{(m)}G_u` -/
+
+theorem p427_abs_entry_le_one {U : Mat d} (hU : U.transpose * U = 1) (i j : Fin d) :
+    |U i j| ≤ 1 := by
+  have h := congrFun (congrFun hU j) j
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply_eq] at h
+  have hle : U i j * U i j ≤ 1 := h ▸ Finset.single_le_sum
+    (f := fun k => U k j * U k j) (fun k _ => mul_self_nonneg _) (Finset.mem_univ i)
+  nlinarith [abs_nonneg (U i j), abs_mul_abs_self (U i j)]
+
+/-- `‖x ↦ Ax‖ ≤ ∑_{i,j} |A_{ij}|` for the sup norm of `Vec d`. -/
+theorem p427_norm_mulVecCLM_le (A : Mat d) : ‖p427MulVecCLM A‖ ≤ ∑ i, ∑ j, |A i j| := by
+  have h0 : 0 ≤ ∑ i, ∑ j, |A i j| :=
+    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _
+  refine ContinuousLinearMap.opNorm_le_bound _ h0 fun v => ?_
+  rw [p427MulVecCLM_apply]
+  refine (pi_norm_le_iff_of_nonneg (mul_nonneg h0 (norm_nonneg v))).mpr fun i => ?_
+  rw [Real.norm_eq_abs]
+  calc |(A *ᵥ v) i| = |∑ j, A i j * v j| := rfl
+    _ ≤ ∑ j, |A i j| * ‖v‖ := (Finset.abs_sum_le_sum_abs _ _).trans
+        (Finset.sum_le_sum fun j _ => by
+          rw [abs_mul]
+          refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+          simpa [Real.norm_eq_abs] using norm_le_pi_norm v j)
+    _ = (∑ j, |A i j|) * ‖v‖ := (Finset.sum_mul _ _ _).symm
+    _ ≤ (∑ i, ∑ j, |A i j|) * ‖v‖ :=
+        mul_le_mul_of_nonneg_right (Finset.single_le_sum (f := fun i => ∑ j, |A i j|)
+          (fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _) (Finset.mem_univ i))
+          (norm_nonneg _)
+
+/-- The linear map `y ↦ −diag(σ(u)^{-1/2}) U y`, `σ_k(u) = 1 + (λ_k − 1)u`. -/
+def p427CovMat (U : Mat d) (lam : Fin d → ℝ) (u : ℝ) : Mat d :=
+  -(Matrix.diagonal (fun k => (Real.sqrt (1 + (lam k - 1) * u))⁻¹) * U)
+
+theorem p427CovMat_mulVec_apply (U : Mat d) (lam : Fin d → ℝ) (u : ℝ) (y : Vec d) (k : Fin d) :
+    (p427CovMat U lam u *ᵥ y) k = -((Real.sqrt (1 + (lam k - 1) * u))⁻¹ * (U *ᵥ y) k) := by
+  rw [p427CovMat, Matrix.neg_mulVec, ← Matrix.mulVec_mulVec, Pi.neg_apply,
+    Matrix.mulVec_diagonal]
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. `G_u(y) = (∏_k σ_k^{-1/2}) Φ(r², M_u y)` with `M_u = −diag(σ^{-1/2})U` (fill:
+the scaling of `G_u` to the isotropic heat kernel at time `r²`). -/
+theorem p427_covGaussian_eq (U : Mat d) {lam : Fin d → ℝ} {u : ℝ}
+    (hσ : ∀ k, 0 < 1 + (lam k - 1) * u) {r : ℝ} (hr : 0 < r) :
+    rotKernel U (p427CovTimes lam r u) 0 0 = fun y =>
+      (∏ k, (Real.sqrt (1 + (lam k - 1) * u))⁻¹) *
+        euclideanHeatKernel (r ^ 2) (p427CovMat U lam u *ᵥ y) := by
+  funext y
+  rw [rotKernel, p427CovTimes_eq,
+    p427_anisoKernel_zero_mul_eq (c := fun k => 1 + (lam k - 1) * u) hσ (pow_pos hr 2)]
+  congr 2
+  funext k
+  rw [p427CovMat_mulVec_apply, zero_sub, Matrix.mulVec_neg, Pi.neg_apply, mul_neg]
+
+theorem p427_rpow_sq_eq_inv_pow {r : ℝ} (hr : 0 < r) (n : ℕ) :
+    (r ^ 2) ^ (-((d : ℝ) + n) / 2) = r⁻¹ ^ (d + n) := by
+  rw [show r ^ 2 = r ^ (2 : ℝ) by norm_cast, ← Real.rpow_mul hr.le,
+    show (2 : ℝ) * (-((d : ℝ) + n) / 2) = -((d + n : ℕ) : ℝ) by push_cast; ring,
+    Real.rpow_neg hr.le, Real.rpow_natCast, inv_pow]
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. **The derivative bounds of `G_u`** (fill, the scaling `G_u(ry) = r^{-d}g_u(y)`
+with `g_u` a Gaussian of covariance between `2I` and `2ΛI`): `‖∇^n G_u(y)‖ ≤
+C r^{-(d+n)} e^{-|y|²/(8Λr²)}`, uniformly in the frame and in `u ∈ [0, 1]`. -/
+theorem p427_exists_norm_iteratedFDeriv_covGaussian_le (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
+    ∀ {U : Mat d}, U.transpose * U = 1 → ∀ {lam : Fin d → ℝ} {Λ : ℝ}, 1 ≤ Λ →
+      (∀ k, 1 ≤ lam k ∧ lam k ≤ Λ) → ∀ {r : ℝ}, 0 < r → ∀ u ∈ Icc (0 : ℝ) 1, ∀ y : Vec d,
+        ‖iteratedFDeriv ℝ n (rotKernel U (p427CovTimes lam r u) 0 0) y‖ ≤
+          C * r⁻¹ ^ (d + n) * Real.exp (-euclideanSq y / (8 * (Λ * r ^ 2))) := by
+  obtain ⟨C₀, hC₀, hb⟩ := p427_exists_norm_iteratedFDeriv_heat_le_exp (d := d) n
+  refine ⟨C₀ * ((d : ℝ) ^ 2) ^ n, by positivity, ?_⟩
+  intro U hU lam Λ hΛ hlam r hr u hu y
+  have hr2 : 0 < r ^ 2 := pow_pos hr 2
+  have hσ1 : ∀ k, 1 ≤ 1 + (lam k - 1) * u := fun k => by
+    nlinarith [(hlam k).1, hu.1]
+  have hσΛ : ∀ k, 1 + (lam k - 1) * u ≤ Λ := fun k => by
+    nlinarith [(hlam k).1, (hlam k).2, hu.1, hu.2]
+  have hσ : ∀ k, 0 < 1 + (lam k - 1) * u := fun k => one_pos.trans_le (hσ1 k)
+  set M := p427CovMat U lam u with hM
+  set c : ℝ := ∏ k, (Real.sqrt (1 + (lam k - 1) * u))⁻¹ with hc
+  have hc0 : 0 ≤ c := Finset.prod_nonneg fun k _ => inv_nonneg.mpr (Real.sqrt_nonneg _)
+  have hc1 : c ≤ 1 := Finset.prod_le_one₀ (fun k _ => inv_nonneg.mpr (Real.sqrt_nonneg _))
+    fun k _ => inv_le_one_of_one_le₀ (Real.one_le_sqrt.mpr (hσ1 k))
+  have hfun : rotKernel U (p427CovTimes lam r u) 0 0 =
+      c • fun y => euclideanHeatKernel (r ^ 2) (M *ᵥ y) := by
+    rw [p427_covGaussian_eq U hσ hr]
+    rfl
+  have hsmooth : ContDiff ℝ ∞ fun y => euclideanHeatKernel (d := d) (r ^ 2) (M *ᵥ y) :=
+    (p427_contDiff_heat (r ^ 2)).comp (contDiff_mulVec M)
+  rw [hfun, iteratedFDeriv_const_smul_apply (hsmooth.contDiffAt.of_le (by exact_mod_cast le_top)),
+    norm_smul, Real.norm_eq_abs, abs_of_nonneg hc0]
+  have h1 := norm_iteratedFDeriv_comp_mulVec_le M (p427_contDiff_heat (d := d) (r ^ 2)) n y
+  have h2 := hb (r ^ 2) hr2 (M *ᵥ y)
+  have h3 : ‖p427MulVecCLM M‖ ≤ (d : ℝ) ^ 2 := by
+    refine (p427_norm_mulVecCLM_le M).trans ?_
+    have hent : ∀ i j, |M i j| ≤ 1 := fun i j => by
+      rw [hM, p427CovMat, Matrix.neg_apply, abs_neg, Matrix.diagonal_mul, abs_mul,
+        abs_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))]
+      calc (Real.sqrt (1 + (lam i - 1) * u))⁻¹ * |U i j| ≤ 1 * 1 :=
+            mul_le_mul (inv_le_one_of_one_le₀ (Real.one_le_sqrt.mpr (hσ1 i)))
+              (p427_abs_entry_le_one hU i j) (abs_nonneg _) zero_le_one
+        _ = 1 := one_mul 1
+    calc ∑ i, ∑ j, |M i j| ≤ ∑ _i : Fin d, ∑ _j : Fin d, (1 : ℝ) :=
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hent i j
+      _ = (d : ℝ) ^ 2 := by simp [sq]
+  have hE : euclideanSq y / Λ ≤ euclideanSq (M *ᵥ y) := by
+    rw [← euclideanSq_mulVec_of_orthogonal hU y]
+    unfold euclideanSq dot
+    rw [Finset.sum_div]
+    refine Finset.sum_le_sum fun k _ => ?_
+    rw [p427CovMat_mulVec_apply, neg_mul_neg]
+    have hs := Real.mul_self_sqrt (hσ k).le
+    have hinv : (Real.sqrt (1 + (lam k - 1) * u))⁻¹ * (U *ᵥ y) k *
+        ((Real.sqrt (1 + (lam k - 1) * u))⁻¹ * (U *ᵥ y) k) =
+        (U *ᵥ y) k * (U *ᵥ y) k / (1 + (lam k - 1) * u) := by
+      calc (Real.sqrt (1 + (lam k - 1) * u))⁻¹ * (U *ᵥ y) k *
+            ((Real.sqrt (1 + (lam k - 1) * u))⁻¹ * (U *ᵥ y) k)
+          = (U *ᵥ y) k * (U *ᵥ y) k *
+              (Real.sqrt (1 + (lam k - 1) * u) * Real.sqrt (1 + (lam k - 1) * u))⁻¹ := by
+            rw [mul_inv]
+            ring
+        _ = _ := by rw [hs, div_eq_mul_inv]
+    rw [hinv]
+    exact div_le_div_of_nonneg_left (mul_self_nonneg _) (hσ k) (hσΛ k)
+  have hΛ0 : 0 < Λ := one_pos.trans_le hΛ
+  have h4 : Real.exp (-euclideanSq (M *ᵥ y) / (8 * r ^ 2)) ≤
+      Real.exp (-euclideanSq y / (8 * (Λ * r ^ 2))) := by
+    refine Real.exp_le_exp.mpr ?_
+    have h5 : euclideanSq y / (8 * (Λ * r ^ 2)) ≤ euclideanSq (M *ᵥ y) / (8 * r ^ 2) := by
+      rw [show euclideanSq y / (8 * (Λ * r ^ 2)) = (euclideanSq y / Λ) / (8 * r ^ 2) by
+        field_simp]
+      exact div_le_div_of_nonneg_right hE (by positivity)
+    rw [neg_div, neg_div]
+    linarith
+  rw [p427_rpow_sq_eq_inv_pow hr n] at h2
+  have hK : 0 ≤ ‖iteratedFDeriv ℝ n (euclideanHeatKernel (d := d) (r ^ 2)) (M *ᵥ y)‖ :=
+    norm_nonneg _
+  calc c * ‖iteratedFDeriv ℝ n (fun y => euclideanHeatKernel (r ^ 2) (M *ᵥ y)) y‖
+      ≤ 1 * (‖iteratedFDeriv ℝ n (euclideanHeatKernel (d := d) (r ^ 2)) (M *ᵥ y)‖ *
+          ‖p427MulVecCLM M‖ ^ n) :=
+        mul_le_mul hc1 h1 (norm_nonneg _) zero_le_one
+    _ ≤ 1 * ((C₀ * r⁻¹ ^ (d + n) * Real.exp (-euclideanSq y / (8 * (Λ * r ^ 2)))) *
+          ((d : ℝ) ^ 2) ^ n) := by
+        refine mul_le_mul_of_nonneg_left (mul_le_mul (h2.trans ?_)
+          (pow_le_pow_left₀ (norm_nonneg _) h3 n) (pow_nonneg (norm_nonneg _) _)
+          (by positivity)) zero_le_one
+        exact mul_le_mul_of_nonneg_left h4 (by positivity)
+    _ = C₀ * ((d : ℝ) ^ 2) ^ n * r⁻¹ ^ (d + n) *
+          Real.exp (-euclideanSq y / (8 * (Λ * r ^ 2))) := by ring
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. `∂^{(m)}G_u = D G_u(−q_m)`, `q_m = Uᵀe_m`. -/
+theorem p427_covGrad_eq_fderiv {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d → ℝ}
+    {r u : ℝ} (ht : ∀ k, 0 < p427CovTimes lam r u k) (m : Fin d) (y : Vec d) :
+    p427CovGrad U lam r u m y =
+      fderiv ℝ (rotKernel U (p427CovTimes lam r u) 0 0) y (-(U.transpose *ᵥ Pi.single m 1)) := by
+  rw [fderiv_rotKernel_apply U ht (n := (0 : Fin d → ℕ)) (fun _ => Nat.zero_le 1) 0 y,
+    Matrix.mulVec_neg,
+    mulVec_transpose_mulVec_single hU]
+  simp only [Pi.neg_apply, neg_mul, Finset.sum_neg_distrib, neg_neg, zero_add]
+  rw [sum_single_mul m (fun j => rotKernel U (p427CovTimes lam r u) (Pi.single j 1) 0 y)]
+  rfl
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+W in place of V₁. **The scaling of the covariance field** (fill): `W(ry) = r^{1−d}w(y)` in the
+form of the derivative bounds of its kernels, `‖∇^n ∂^{(m)}G_u(y)‖ ≤
+C r^{-(d+n+1)} e^{-|y|²/(8Λr²)}`, uniformly in the frame and in `u ∈ [0, 1]`; with the factor
+`β_m = r²(λ_m − 1)` this is `r^{1−d} r^{-n}` times a Gaussian of `y/r`. -/
+theorem p427_exists_norm_iteratedFDeriv_covGrad_le (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
+    ∀ {U : Mat d}, U.transpose * U = 1 → ∀ {lam : Fin d → ℝ} {Λ : ℝ}, 1 ≤ Λ →
+      (∀ k, 1 ≤ lam k ∧ lam k ≤ Λ) → ∀ {r : ℝ}, 0 < r → ∀ u ∈ Icc (0 : ℝ) 1, ∀ (m : Fin d)
+        (y : Vec d), ‖iteratedFDeriv ℝ n (p427CovGrad U lam r u m) y‖ ≤
+          C * r⁻¹ ^ (d + n + 1) * Real.exp (-euclideanSq y / (8 * (Λ * r ^ 2))) := by
+  obtain ⟨C, hC, hb⟩ := p427_exists_norm_iteratedFDeriv_covGaussian_le (d := d) (n + 1)
+  refine ⟨C, hC, ?_⟩
+  intro U hU lam Λ hΛ hlam r hr u hu m y
+  have hr2 : 0 < r ^ 2 := pow_pos hr 2
+  have ht : ∀ k, 0 < p427CovTimes lam r u k := fun k =>
+    hr2.trans_le (p427CovTimes_mem hlam r hu k).1
+  set G := rotKernel U (p427CovTimes lam r u) 0 0 with hG
+  set v : Vec d := -(U.transpose *ᵥ Pi.single m 1) with hv
+  have hfun : p427CovGrad U lam r u m = (ContinuousLinearMap.apply ℝ ℝ v) ∘ fderiv ℝ G :=
+    funext fun y => p427_covGrad_eq_fderiv hU ht m y
+  have hGs : ContDiff ℝ ∞ G := contDiff_rotKernel U _ 0 0
+  have hfs : ContDiff ℝ ∞ (fderiv ℝ G) := hGs.fderiv_right (by exact_mod_cast le_rfl)
+  have hv1 : ‖v‖ ≤ 1 := (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun j => by
+    rw [hv, Pi.neg_apply, norm_neg, p427_transpose_mulVec_single_apply, Real.norm_eq_abs]
+    exact p427_abs_entry_le_one hU m j
+  have hL : ‖ContinuousLinearMap.apply ℝ ℝ v‖ ≤ 1 :=
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun L => by
+      rw [ContinuousLinearMap.apply_apply, one_mul]
+      calc ‖L v‖ ≤ ‖L‖ * ‖v‖ := L.le_opNorm v
+        _ ≤ ‖L‖ * 1 := mul_le_mul_of_nonneg_left hv1 (norm_nonneg L)
+        _ = ‖L‖ := mul_one _
+  rw [hfun]
+  refine ((ContinuousLinearMap.apply ℝ ℝ v).norm_iteratedFDeriv_comp_left
+    (hfs.contDiffAt.of_le (by exact_mod_cast le_top)) le_rfl).trans ?_
+  rw [norm_iteratedFDeriv_fderiv]
+  have h := hb hU hΛ hlam hr u hu y
+  rw [show d + (n + 1) = d + n + 1 by ring] at h
+  calc ‖ContinuousLinearMap.apply ℝ ℝ v‖ * ‖iteratedFDeriv ℝ (n + 1) G y‖
+      ≤ 1 * ‖iteratedFDeriv ℝ (n + 1) G y‖ :=
+        mul_le_mul_of_nonneg_right hL (norm_nonneg _)
+    _ ≤ _ := by rw [one_mul]; exact h
+
 end QSH
