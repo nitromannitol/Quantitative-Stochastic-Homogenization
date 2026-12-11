@@ -4,6 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413
 import QuantitativeStochasticHomogenization.Ch04.Sec03.TrialGapCore
 import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatIdentityDeterministic
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Inputs
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
@@ -16,11 +17,10 @@ Section 4.3, proof of Lemma 4.17, Step 2. With
 `|∫ Φ_{x,r} ∇v(·, Φ_{x,r}, p, q) − L_{x,r}(p, q)| ≤ O_s(C r^{-α})` for `p, q ∈ B₁`, under `Fluc(s, α)`;
 moreover `|L_{x,r}(p, q)| ≤ C`.
 
-* `IsJ1Maximizer.integral_heatKernel_smul_grad_eq`: by the polarization (4.16) with `p' = 0` and
-  `q' = eᵢ`, `eᵢ·∫ Φ_{x,r} ∇v(p, q) = J₁(p, q + eᵢ) − J₁(p, q) − J₁(0, eᵢ)`, and by the homogeneity
-  `J₁(t p, t q) = t² J₁(p, q)` with `t = ½` this is
-  `4 (J₁(p/2, (q + eᵢ)/2) − J₁(p/2, q/2) − J₁(0, eᵢ/2))`, the `i`-th entry of `polarizationVector`;
-  all three pairs of slopes lie in `B₁`.
+* `IsJ1Maximizer.integral_heatKernel_smul_grad_eq` (in `Lemma413Inputs.lean`, used also by
+  Lemma 4.13): by the polarization (4.16), the averaged gradient of the maximizer is the
+  polarization vector `4 (J₁(p/2, (q + eᵢ)/2) − J₁(p/2, q/2) − J₁(0, eᵢ/2))`; all three pairs of
+  slopes lie in `B₁`.
 * `lemma_4_17_fluctuation`: (4.63) and `|L_{x,r}(p, q)| ≤ K`. Almost surely the averaged gradient
   is the polarization vector of a bounded jointly measurable version `J` of `J₁`, whose fluctuation
   is controlled by `Fluc(s, α)` as in the proof of (4.38) (`polarizationVector_fluctuation`); the
@@ -36,48 +36,6 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
-
-section Polarization
-
-variable {P : Measure (CoefficientField d Λ)} {S : HomogenizationData P}
-  {a : CoefficientField d Λ}
-
-/-- **(4.16) with `p' = 0`, `q' = eᵢ`, at the slopes `(p/2, q/2)`**: the averaged gradient of a
-maximizer of `J₁(Φ_{x,r}, p, q)` is integrable and equals the polarization vector
-`4 (J₁(p/2, (q + eᵢ)/2) − J₁(p/2, q/2) − J₁(0, eᵢ/2))`. -/
-theorem IsJ1Maximizer.integral_heatKernel_smul_grad_eq {x : Vec d} {r : ℝ} {p q : Vec d}
-    {v : HarmonicA1 a} (hv : IsJ1Maximizer a (heatKernel x r) p q v) (hS : J1Structure S a)
-    (hΨ : J1Mask S a (heatKernel x r)) :
-    Integrable (fun y => heatKernel x r y • v.grad y) ∧
-      (∫ y, heatKernel x r y • v.grad y) = polarizationVector a x r p q := by
-  have key : ∀ i : Fin d, Integrable (fun y => heatKernel x r y * v.grad y i) ∧
-      ∫ y, heatKernel x r y * v.grad y i =
-        J1 a (heatKernel x r) p (q + unitVector i) - J1 a (heatKernel x r) p q -
-          J1 a (heatKernel x r) 0 (unitVector i) := by
-    intro i
-    obtain ⟨hi, he⟩ := hv.J1_add_add hS hΨ 0 (unitVector i)
-    have hpt : (fun y => heatKernel x r y * dot (-(a y).mulVec 0 + unitVector i) (v.grad y)) =
-        fun y => heatKernel x r y * v.grad y i := by
-      funext y
-      simp [dot, unitVector, Pi.single_apply]
-    rw [hpt] at hi he
-    rw [add_zero] at he
-    exact ⟨hi, by linarith⟩
-  have hint : Integrable (fun y => heatKernel x r y • v.grad y) :=
-    Integrable.of_eval fun i => by simpa only [Pi.smul_apply, smul_eq_mul] using (key i).1
-  refine ⟨hint, funext fun i => ?_⟩
-  rw [eval_integral (fun j => hint.eval j) i]
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [(key i).2]
-  have h1 := hS.J1_smul_smul hΨ (1 / 2) p (q + unitVector i)
-  have h2 := hS.J1_smul_smul hΨ (1 / 2) p q
-  have h3 := hS.J1_smul_smul hΨ (1 / 2) 0 (unitVector i)
-  rw [smul_zero] at h3
-  simp only [polarizationVector, J1Heat]
-  rw [h1, h2, h3]
-  ring
-
-end Polarization
 
 /-- **Lemma 4.17, (4.63)**: under `Fluc(s, α)` with constant `C_F`, for every `x`, `r ≥ 1`,
 `p, q ∈ B₁` and every family `v` of maximizers `v(·, Φ_{x,r}, p, q)`, the average
