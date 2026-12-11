@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma92Of
 /-!
 # Lemma 9.14, `d = 2`: the identity in the proof of (9.69)
 
-AKM.txt 23214–23237 ("To prove (9.69) in dimension d = 2, we apply Lemma 9.6 (which we note is
+AKM.txt 23215–23237 ("To prove (9.69) in dimension d = 2, we apply Lemma 9.6 (which we note is
 valid for every t ∈ [1, ∞) and K = C(σ, d, Λ), by (9.8) and Theorem 9.1) and Lemma A.4
 repeatedly, together with the semigroup property, to obtain δ(d, Λ) > 0 such that, for every
 x ∈ Rd, s ∈ [0, ∞) and t ∈ [1, ∞),
@@ -27,11 +27,14 @@ The bar of `P̄` and the primes are lost in AKM.txt; `t^{−1} = t^{−1/2−d/4
 | `P̄(s + t/2, x − z) → P(s + t/2, x, z)`: Lemma 9.6 at `(t/2, s + t/2)` | `h96` | printed step; Lemma 9.6 open input |
 | `∫ P(s + t/2, x, z) u(t/2, z) dz = u(t + s, x)` | `semigroupSolution_semigroup` | proved from Proposition E.1 |
 | (9.26) with `K = C`: "by (9.8) and Theorem 9.1" | `exists_abs_semigroupSolution_le` ((9.8), `L∞` half), `h91` | proved from E.1; Theorem 9.1 open input |
-| the sum of the errors | `AEOsBound.add_le_sum`, `estimate_identity_9_69` | proved |
+| the sum of the errors, `t ≥ 2` | `AEOsBound.add_le_sum`, `estimate_identity_9_69_two_le` | proved |
+| `t ∈ [1, 2)`: the error by (9.8) (filled gap) | `abs_err969_le`, `estimate_identity_9_69` | proved from E.1 |
 
-Filled gap: Lemma 9.6 needs `t/2 ≥ 1`, so the identity is used for `t ≥ 2` (the print says
-`t ∈ [1, ∞)`); and `s > 0` (`P̄(0, ·)` is not a kernel; the print's `s ∈ [0, ∞)` is used only for
-`s ≥ 1`). The integrability and Fubini steps behind the displayed equalities are not printed.
+Filled gaps: Lemma 9.6 at time `t/2` needs `t ≥ 2`; for `t ∈ [1, 2)` the error is bounded by (9.8)
+(`abs_err969_le`), so the identity holds for `t ∈ [1, ∞)` as printed (`estimate_identity_9_69`;
+`estimate_identity_9_69_two_le` is the printed computation for `t ≥ 2`). `s > 0` (`P̄(0, ·)` is not
+a kernel; the print's `s ∈ [0, ∞)` is used only for `s ≥ 1`). The integrability and Fubini steps
+behind the displayed equalities are not printed.
 -/
 
 open MeasureTheory Set Filter
@@ -48,21 +51,6 @@ open SemigroupRegularity
 variable {d : ℕ} {Λ : ℝ}
 
 /-! ## Kernel facts -/
-
-theorem abs_integral_le_integral_abs' (f : Vec d → ℝ) : |∫ z, f z| ≤ ∫ z, |f z| := by
-  simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm f
-
-/-- `∫ P(τ, x, z) dz = 1` ((E.4) and `P ≥ 0`). -/
-theorem integral_green_snd_eq_one {a : CoefficientField d Λ} {Gt : ℝ → Vec d → Vec d → ℝ}
-    {Dx Dy : ℝ → Vec d → Vec d → Vec d} (hG : IsParabolicGreenFunction a Gt Dx Dy) {τ : ℝ}
-    (hτ : 0 < τ) (x : Vec d) : ∫ z, Gt τ x z = 1 := by
-  have hm := hG.mass_snd τ hτ x
-  rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun z => hG.nonneg τ hτ x z)
-    (continuous_green_snd hG hτ x).aestronglyMeasurable]
-  have e : ∫⁻ z, ENNReal.ofReal (Gt τ x z) = 1 := by
-    rw [← hm]
-    exact lintegral_congr fun z => by rw [abs_of_nonneg (hG.nonneg τ hτ x z)]
-  rw [e, ENNReal.toReal_one]
 
 theorem homogenizedHeatKernel_pos_of {Λ' : ℝ} {A : Mat d} (hsymm : A.transpose = A)
     (hA : HomogenizedMatrixBounds A Λ') {s : ℝ} (hs : 0 < s) (w : Vec d) :
@@ -128,7 +116,7 @@ theorem identity_9_69_chain {Λ' : ℝ} {A : Mat d} (hsymm : A.transpose = A)
     exact (hF.stronglyMeasurable.integral_prod_right' (ν := (volume : Measure (Vec d)))).measurable
   have hcM : ∀ y, |∫ z, v z * homogenizedHeatKernel A τ (y - z)| ≤ M := fun y => by
     calc |∫ z, v z * homogenizedHeatKernel A τ (y - z)|
-        ≤ ∫ z, |v z * homogenizedHeatKernel A τ (y - z)| := abs_integral_le_integral_abs' _
+        ≤ ∫ z, |v z * homogenizedHeatKernel A τ (y - z)| := abs_integral_le_integral_abs
       _ ≤ ∫ z, M * homogenizedHeatKernel A τ (y - z) :=
           integral_mono (hvk τ hτ y).abs ((hkI τ hτ y).const_mul M) fun z => by
             rw [abs_mul, abs_of_nonneg (hkn τ hτ _)]
@@ -239,11 +227,11 @@ theorem identity_9_69_chain {Λ' : ℝ} {A : Mat d} (hsymm : A.transpose = A)
 
 /-! ## The bound (the errors of Lemma 9.6, Lemma A.4) -/
 
-/-- **The identity of (9.69) with its error**, AKM.txt 23214–23237: for `t ≥ 2`, `s > 0` and `x`,
-`∫ u(t, y) P̄(s, x − y) dy − u(t + s, x) = O_σ(C t^{−δ(2−σ)−1/2−d/4})` (at `d = 2`,
-`t^{−δ(2−σ)−1}`), for every datum `g` of Section 9.1. Printed step proved; inputs open
-(Proposition E.1, Theorem 9.1, Lemma 9.6). -/
-theorem estimate_identity_9_69 (hE1 : propositionE1_statement d Λ)
+/-- **The identity of (9.69) with its error, `t ≥ 2`**, AKM.txt 23215–23237: for `t ≥ 2`, `s > 0`
+and `x`, `∫ u(t, y) P̄(s, x − y) dy − u(t + s, x) = O_σ(C t^{−δ(2−σ)−1/2−d/4})` (at `d = 2`,
+`t^{−δ(2−σ)−1}`), for every datum `g` of Section 9.1: the printed computation (Lemma 9.6 at time
+`t/2 ≥ 1`). Printed step proved; inputs open (Proposition E.1, Theorem 9.1, Lemma 9.6). -/
+theorem estimate_identity_9_69_two_le (hE1 : propositionE1_statement d Λ)
     (h91 : theorem_9_1_statement) (h96 : lemma_9_6_statement) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ σ ∈ Ioo (0 : ℝ) 2, ∃ C : ℝ, 0 < C ∧
       ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
@@ -394,7 +382,7 @@ theorem estimate_identity_9_69 (hE1 : propositionE1_statement d Λ)
     have h1 : |∫ y, (∫ z, semigroupSolution g DyG a τ z *
         (G a τ y z - homogenizedHeatKernel (homogenizedMatrix P) τ (y - z))) *
           homogenizedHeatKernel (homogenizedMatrix P) s (x - y)| ≤ ∫ y, X y a := by
-      refine (abs_integral_le_integral_abs' _).trans (le_of_eq ?_)
+      refine (abs_integral_le_integral_abs).trans (le_of_eq ?_)
       congr 1
       funext y
       rw [abs_mul, abs_of_pos (hkpos y), mul_comm]
@@ -427,6 +415,131 @@ theorem estimate_identity_9_69 (hE1 : propositionE1_statement d Λ)
       _ ≤ 2 * (2 : ℝ) ^ σ⁻¹ * (L + 1) * ((|C96| + 1) * K * (2 : ℝ) ^ (ε - γ) *
             t ^ (-(δ * (2 - σ)) - 1 / 2 - (d : ℝ) / 4)) := by gcongr
       _ = C * t ^ (-(δ * (2 - σ)) - 1 / 2 - (d : ℝ) / 4) := by rw [hCdef]; ring
+
+/-! ## `t ∈ [1, 2)` by (9.8), and the identity for `t ≥ 1` -/
+
+section Error
+
+variable {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Vec d → Vec d}
+  {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+  {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+
+/-- The error of the identity of (9.69): `∫ u(t, y) P̄(r, x − y) dy − u(t + r, x)`. -/
+def err969 (g : CoefficientField d Λ → Vec d → Vec d)
+    (DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d) (A : Mat d) (x : Vec d) (r : ℝ)
+    (a : CoefficientField d Λ) (t : ℝ) : ℝ :=
+  (∫ y, semigroupSolution g DyG a t y * homogenizedHeatKernel A r (x - y)) -
+    semigroupSolution g DyG a (t + r) x
+
+theorem measurable_err969 (hD : IsSemigroupDecayData P g G DxG DyG) (A : Mat d) (x : Vec d)
+    (r : ℝ) : Measurable (fun p : CoefficientField d Λ × ℝ => err969 g DyG A x r p.1 p.2) := by
+  have hJ := measurable_semigroupSolution_joint hD
+  have hF : Measurable (fun q : (CoefficientField d Λ × ℝ) × Vec d =>
+      semigroupSolution g DyG q.1.1 q.1.2 q.2 * homogenizedHeatKernel A r (x - q.2)) :=
+    (hJ.comp (measurable_fst.fst.prodMk (measurable_fst.snd.prodMk measurable_snd))).mul
+      ((contDiff_homogenizedHeatKernel A r).continuous.measurable.comp
+        (measurable_const.sub measurable_snd))
+  exact (hF.stronglyMeasurable.integral_prod_right' (ν := (volume : Measure (Vec d)))).measurable.sub
+    (hJ.comp (measurable_fst.prodMk ((measurable_snd.add_const r).prodMk measurable_const)))
+
+/-- `|∫ u(t, y) P̄(r, x − y) dy| ≤ C t^{−1/2}` by (9.8) (`P̄ ≥ 0`, mass one). -/
+theorem abs_integral_semigroupSolution_mul_le (hD : IsSemigroupDecayData P g G DxG DyG)
+    (hΛ : 1 ≤ Λ) {Cu : ℝ}
+    (hUb : ∀ a t, 0 < t → ∀ y, |semigroupSolution g DyG a t y| ≤ Cu / Real.sqrt t)
+    (x : Vec d) {r : ℝ} (hr : 0 < r) (a : CoefficientField d Λ) {t : ℝ} (ht : 0 < t) :
+    |∫ y, semigroupSolution g DyG a t y * homogenizedHeatKernel (homogenizedMatrix P) r (x - y)| ≤
+      Cu / Real.sqrt t := by
+  obtain ⟨hsymm, hA⟩ := Estimate970.homogenizedMatrix_symm_bounds hD.law hΛ
+  have hJ := measurable_semigroupSolution_joint hD
+  have hum : Measurable (fun y => semigroupSolution g DyG a t y) :=
+    hJ.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))
+  have hkI := integrable_homogenizedHeatKernel_sub hsymm hA hr x
+  have hk0 : ∀ y, 0 ≤ homogenizedHeatKernel (homogenizedMatrix P) r (x - y) := fun y =>
+    (homogenizedHeatKernel_pos_of hsymm hA hr _).le
+  have hI : Integrable (fun y => semigroupSolution g DyG a t y *
+      homogenizedHeatKernel (homogenizedMatrix P) r (x - y)) :=
+    hkI.bdd_mul hum.aestronglyMeasurable (Eventually.of_forall fun y => by
+      rw [Real.norm_eq_abs]; exact hUb a t ht y)
+  calc _ ≤ ∫ y, |semigroupSolution g DyG a t y *
+        homogenizedHeatKernel (homogenizedMatrix P) r (x - y)| := abs_integral_le_integral_abs
+    _ ≤ ∫ y, Cu / Real.sqrt t * homogenizedHeatKernel (homogenizedMatrix P) r (x - y) :=
+        integral_mono hI.abs (hkI.const_mul _) fun y => by
+          rw [abs_mul, abs_of_nonneg (hk0 y)]
+          exact mul_le_mul_of_nonneg_right (hUb a t ht y) (hk0 y)
+    _ = Cu / Real.sqrt t := by
+        rw [integral_const_mul, integral_homogenizedHeatKernel_sub hsymm hA hr x, mul_one]
+
+/-- **The error of (9.69) for `t ≥ 1` by (9.8)**: `|∫ u(t, y) P̄(r, x − y) dy − u(t + r, x)| ≤ 2C`. -/
+theorem abs_err969_le (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 ≤ Λ) {Cu : ℝ}
+    (hCu : 0 < Cu)
+    (hUb : ∀ a t, 0 < t → ∀ y, |semigroupSolution g DyG a t y| ≤ Cu / Real.sqrt t)
+    (x : Vec d) {r : ℝ} (hr : 0 < r) (a : CoefficientField d Λ) {t : ℝ} (ht : 1 ≤ t) :
+    |err969 g DyG (homogenizedMatrix P) x r a t| ≤ 2 * Cu := by
+  have hsq : ∀ t : ℝ, 1 ≤ t → Cu / Real.sqrt t ≤ Cu := fun t ht =>
+    div_le_self hCu.le (by rw [Real.one_le_sqrt]; exact ht)
+  have h1 := (abs_integral_semigroupSolution_mul_le hD hΛ hUb x hr a (by linarith)).trans
+    (hsq t ht)
+  have h2 := (hUb a (t + r) (by linarith) x).trans (hsq (t + r) (by linarith))
+  unfold err969
+  calc _ ≤ _ := abs_sub _ _
+    _ ≤ 2 * Cu := by linarith
+
+end Error
+
+/-- **The identity of (9.69) with its error**, AKM.txt 23215–23237: for `t ≥ 1` (as printed),
+`s > 0` and `x`, `∫ u(t, y) P̄(s, x − y) dy − u(t + s, x) = O_σ(C t^{−δ(2−σ)−1/2−d/4})`, for every
+datum `g` of Section 9.1.
+
+Filled gap: Lemma 9.6 at time `t/2` needs `t ≥ 2` (`estimate_identity_9_69_two_le`); for
+`t ∈ [1, 2)` the error is bounded by (9.8) (`abs_err969_le`). Printed step proved; inputs open
+(Proposition E.1, Theorem 9.1, Lemma 9.6). -/
+theorem estimate_identity_9_69 (hE1 : propositionE1_statement d Λ)
+    (h91 : theorem_9_1_statement) (h96 : lemma_9_6_statement) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ σ ∈ Ioo (0 : ℝ) 2, ∃ C : ℝ, 0 < C ∧
+      ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
+        (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+        (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
+        IsSemigroupDecayData P g G DxG DyG →
+        ∀ t : ℝ, 1 ≤ t → ∀ s : ℝ, 0 < s → ∀ x : Vec d,
+          AEOsBound P (fun a => |(∫ y, semigroupSolution g DyG a t y *
+              homogenizedHeatKernel (homogenizedMatrix P) s (x - y)) -
+              semigroupSolution g DyG a (t + s) x|) σ
+            (C * t ^ (-(δ * (2 - σ)) - 1 / 2 - (d : ℝ) / 4)) := by
+  obtain ⟨δ, hδ, h2⟩ := estimate_identity_9_69_two_le hE1 h91 h96 hd hΛ
+  refine ⟨δ, hδ, fun σ hσ => ?_⟩
+  obtain ⟨C, hC, hb⟩ := h2 σ hσ
+  obtain ⟨Cu, hCu, hUb⟩ := exists_abs_semigroupSolution_le hE1 hΛ
+  have hσ0 : 0 < σ := hσ.1
+  set e : ℝ := -(δ * (2 - σ)) - 1 / 2 - (d : ℝ) / 4 with hedef
+  have he : e ≤ 0 := by
+    have : 0 ≤ δ * (2 - σ) := mul_nonneg hδ.le (by linarith [hσ.2])
+    have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+    rw [hedef]; linarith
+  have hl : 0 < Real.log 2 ^ σ⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
+  set C' : ℝ := C + 2 * Cu / Real.log 2 ^ σ⁻¹ * 2 ^ (-e) with hC'def
+  have hsmall : 0 ≤ 2 * Cu / Real.log 2 ^ σ⁻¹ * 2 ^ (-e) := by positivity
+  refine ⟨C', by rw [hC'def]; linarith, fun P g G DxG DyG hD t ht s hs x => ?_⟩
+  have : IsProbabilityMeasure P := hD.law.1
+  have ht0 : 0 < t := by linarith
+  have htp : 0 ≤ t ^ e := Real.rpow_nonneg ht0.le _
+  rcases le_or_gt 2 t with h2t | h2t
+  · exact (hb P g G DxG DyG hD t h2t s hs x).mono_scale
+      (mul_le_mul_of_nonneg_right (by rw [hC'def]; linarith) htp)
+  · have hm : Measurable (fun a => |err969 g DyG (homogenizedMatrix P) x s a t|) :=
+      continuous_abs.measurable.comp
+        ((measurable_err969 hD _ x s).comp (measurable_id.prodMk measurable_const))
+    have hc := (osBound_of_le_const (P := P) hm hσ0 (by linarith : (0 : ℝ) < 2 * Cu)
+      (Eventually.of_forall fun a =>
+        abs_err969_le hD hΛ hCu (fun a t ht y => hUb P g G DxG DyG hD a t ht y) x hs a ht))
+    refine (hc.aeOsBound_of_ae_eq (Eventually.of_forall fun _ => rfl)).mono_scale ?_
+    have h2e : (2 : ℝ) ^ e ≤ t ^ e := Real.rpow_le_rpow_of_nonpos ht0 h2t.le he
+    have h22 : (2 : ℝ) ^ (-e) * 2 ^ e = 1 := by
+      rw [← Real.rpow_add two_pos]; simp
+    calc 2 * Cu / Real.log 2 ^ σ⁻¹
+        = 2 * Cu / Real.log 2 ^ σ⁻¹ * 2 ^ (-e) * 2 ^ e := by rw [mul_assoc, h22, mul_one]
+      _ ≤ 2 * Cu / Real.log 2 ^ σ⁻¹ * 2 ^ (-e) * t ^ e :=
+          mul_le_mul_of_nonneg_left h2e hsmall
+      _ ≤ C' * t ^ e := mul_le_mul_of_nonneg_right (by rw [hC'def]; linarith) htp
 
 end Lemma914
 

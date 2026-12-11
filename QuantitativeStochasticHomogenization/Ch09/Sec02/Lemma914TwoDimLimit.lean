@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationSt
 /-!
 # Lemma 9.14, `d = 2`: the estimate (9.69)
 
-AKM.txt 23202–23206 and 23238–23256:
+AKM.txt 23202–23206 and 23239–23256:
 
 "we will show that, for every x ∈ Rd, and s, s' ∈ [1, ∞),
 (φe ∗ P̄(s', ·) − φe ∗ P̄(s, ·))(x) = ∫_{1+s'}^{1+s} u_e(t, x) dt + Oσ(C). (9.69)"
@@ -21,18 +21,18 @@ AKM.txt loses the bars and primes; the bounds `∫_{1+s'}^{1+s}` are read with t
 
 | book step | Lean | status |
 |---|---|---|
-| `∫ u(t)∗P̄(r) = u(t + r) + O_σ(Ct^{−δ(2−σ)−1})` | `estimate_identity_9_69` | printed step proved; inputs open |
-| `∫_1^T`: change of variables, pieces | `abs_le_pieces_9_69` | proved |
-| Lemma A.4 on the errors `∫_1^T |E|` | `aeOsBound_err_9_69` | proved |
-| the tail `∫_{T+s}^{T+s'} u = O_σ(C(s' − s)T^{−1})` by Theorem 9.1 and Lemma A.4 | `aeOsBound_tail_9_69` | proved; Theorem 9.1 open input |
-| `|∫_0^1 …| ≤ C` by (9.8) | `abs_le_pieces_9_69`, `exists_abs_semigroupSolution_le` | proved from E.1 |
+| `∫ u(t)∗P̄(r) = u(t + r) + O_σ(Ct^{−δ(2−σ)−1})`, `t ≥ 1` (23215–23237) | `estimate_identity_9_69` | printed step proved; inputs open |
+| `∫_1^T`: change of variables, pieces (23239–23249) | `abs_le_pieces_9_69` | proved |
+| Lemma A.4 on the errors `∫_1^T |E|` (23239–23250) | `aeOsBound_err_9_69` | proved |
+| the tail `∫_{T+s}^{T+s'} u = O_σ(C(s' − s)T^{−1})` by Theorem 9.1 and Lemma A.4 (23239–23249) | `aeOsBound_tail_9_69` | proved; Theorem 9.1 open input |
+| `|∫_0^1 …| ≤ C` by (9.8) (23251–23254) | `abs_le_pieces_9_69`, `exists_abs_semigroupSolution_le` | proved from E.1 |
 | the sum | `bound_9_69_finite` | printed step proved; inputs open |
 | `T → ∞` and (9.3) | `aeOsBound_abs_of_tendsto`, `hb23` | proved; b23 open input |
 | (9.69) | `estimate_9_69_of` | printed step proved; inputs open (E.1, 9.1, 9.6, b23) |
 
-Filled gaps: (1) the identity of `estimate_identity_9_69` needs `t ≥ 2`, so the split point is `2`
-(the print's `1`), and (9.69) reads `∫_{2+s'}^{2+s}`; the interval `[1, 2]` is in the small-time
-piece, bounded by (9.8) as the print bounds `[0, 1]`. (2) "Sending `T → ∞`" in an `O_σ` bound:
+The split is at `1` and (9.69) reads `∫_{1+s'}^{1+s}`, as printed. Filled gaps: (1) the identity
+of `estimate_identity_9_69` uses Lemma 9.6 at time `t/2`, which needs `t ≥ 2`; for `t ∈ [1, 2)` its
+error is bounded by (9.8) (`abs_err969_le`, `Lemma914TwoDimIdentity.lean`). (2) "Sending `T → ∞`" in an `O_σ` bound:
 Fatou's lemma on `E[exp((|X_T|/θ_T)^σ)] ≤ 2` (`aeOsBound_abs_of_tendsto`). (3) `u_e` here is the
 solution with the datum `Λ⁻¹a(·)e_k` (`momentSolution`, the datum of (9.68) normalized to
 `|·| ≤ 1` as Theorem 9.1 requires), i.e. `e = Λ⁻¹e_k`; it agrees with b23's `u_e` for `t > 0`
@@ -55,7 +55,11 @@ variable {d : ℕ} {Λ : ℝ}
 /-! ## Sending `T → ∞` in an `O_σ` bound -/
 
 /-- **The limit of `O_σ` bounds** (Fatou): if `X_n → Z` almost surely and `|X_n| ≤ O_σ(θ_n)` with
-`θ_n → θ > 0`, then `|Z| ≤ O_σ(θ)`. -/
+`θ_n → θ > 0`, then `|Z| ≤ O_σ(θ)`. The fixed-scale case is `osBound_abs_of_tendsto`
+(`Ch09/Sec02/Lemma97Steps.lean`).
+
+Filled gap: "By sending T → ∞" (AKM.txt 23256) in an `O_σ` bound whose scale depends on `T`
+(Fatou's lemma on `E[exp((|X_T|/θ_T)^σ)] ≤ 2`). -/
 theorem aeOsBound_abs_of_tendsto {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : ℕ → Ω → ℝ} {Z : Ω → ℝ} {σ θ : ℝ} {θn : ℕ → ℝ}
     (hlim : ∀ᵐ ω ∂P, Tendsto (fun n => X n ω) atTop (𝓝 (Z ω)))
@@ -90,24 +94,6 @@ variable {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Ve
   {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
   {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
 
-/-- The error of the identity of (9.69): `∫ u(t, y) P̄(r, x − y) dy − u(t + r, x)`. -/
-def err969 (g : CoefficientField d Λ → Vec d → Vec d)
-    (DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d) (A : Mat d) (x : Vec d) (r : ℝ)
-    (a : CoefficientField d Λ) (t : ℝ) : ℝ :=
-  (∫ y, semigroupSolution g DyG a t y * homogenizedHeatKernel A r (x - y)) -
-    semigroupSolution g DyG a (t + r) x
-
-theorem measurable_err969 (hD : IsSemigroupDecayData P g G DxG DyG) (A : Mat d) (x : Vec d)
-    (r : ℝ) : Measurable (fun p : CoefficientField d Λ × ℝ => err969 g DyG A x r p.1 p.2) := by
-  have hJ := measurable_semigroupSolution_joint hD
-  have hF : Measurable (fun q : (CoefficientField d Λ × ℝ) × Vec d =>
-      semigroupSolution g DyG q.1.1 q.1.2 q.2 * homogenizedHeatKernel A r (x - q.2)) :=
-    (hJ.comp (measurable_fst.fst.prodMk (measurable_fst.snd.prodMk measurable_snd))).mul
-      ((contDiff_homogenizedHeatKernel A r).continuous.measurable.comp
-        (measurable_const.sub measurable_snd))
-  exact (hF.stronglyMeasurable.integral_prod_right' (ν := (volume : Measure (Vec d)))).measurable.sub
-    (hJ.comp (measurable_fst.prodMk ((measurable_snd.add_const r).prodMk measurable_const)))
-
 /-- A bounded measurable function is interval integrable. -/
 theorem intervalIntegrable_of_abs_le {f : ℝ → ℝ} {lo hi M : ℝ} (hf : Measurable f)
     (hb : ∀ t ∈ Ι lo hi, |f t| ≤ M) : IntervalIntegrable f volume lo hi :=
@@ -115,10 +101,10 @@ theorem intervalIntegrable_of_abs_le {f : ℝ → ℝ} {lo hi M : ℝ} (hf : Mea
     ((ae_restrict_iff' measurableSet_uIoc).2 (Eventually.of_forall fun t ht => by
       beta_reduce; rw [Real.norm_eq_abs]; exact hb t ht))
 
-/-- **The pieces of `∫_0^T`**, AKM.txt 23238–23255, for one coefficient field: with
+/-- **The pieces of `∫_0^T`**, AKM.txt 23239–23254, for one coefficient field: with
 `V(t) = (u(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x)`,
-`∫_0^T V − ∫_{2+s'}^{2+s} u(t, x) dt = ∫_0^2 V + ∫_{T+s}^{T+s'} u(t, x) dt + ∫_2^T (E(s') − E(s))`
-(change of variables `t ↦ t + s`), and each piece is bounded by its absolute value; `∫_0^2 V`
+`∫_0^T V − ∫_{1+s'}^{1+s} u(t, x) dt = ∫_0^1 V + ∫_{T+s}^{T+s'} u(t, x) dt + ∫_1^T (E(s') − E(s))`
+(change of variables `t ↦ t + s`), and each piece is bounded by its absolute value; `∫_0^1 V`
 by (9.8). -/
 theorem abs_le_pieces_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 ≤ Λ) {Cu : ℝ}
     (hCu : 0 < Cu)
@@ -128,14 +114,14 @@ theorem abs_le_pieces_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 �
     |(∫ t in (0 : ℝ)..T, ∫ y, semigroupSolution g DyG a t y *
         (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
           homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) -
-        ∫ t in (2 + s')..(2 + s), semigroupSolution g DyG a t x| ≤
-      (∫ t in (0 : ℝ)..2, 2 * Cu * t ^ (-(1 / 2 : ℝ))) +
+        ∫ t in (1 + s')..(1 + s), semigroupSolution g DyG a t x| ≤
+      (∫ t in (0 : ℝ)..1, 2 * Cu * t ^ (-(1 / 2 : ℝ))) +
         ((∫ t in Ioc (T + s) (T + s'), |semigroupSolution g DyG a (max t 1) x|) +
-          ((∫ t in Ioc 2 T, |err969 g DyG (homogenizedMatrix P) x s' a (max t 2)|) +
-            ∫ t in Ioc 2 T, |err969 g DyG (homogenizedMatrix P) x s a (max t 2)|)) := by
+          ((∫ t in Ioc 1 T, |err969 g DyG (homogenizedMatrix P) x s' a (max t 1)|) +
+            ∫ t in Ioc 1 T, |err969 g DyG (homogenizedMatrix P) x s a (max t 1)|)) := by
   obtain ⟨hsymm, hA⟩ := Estimate970.homogenizedMatrix_symm_bounds hD.law hΛ
   have hs' : 0 < s' := by linarith
-  have hT2 : (2 : ℝ) ≤ T := hT.le
+  have hT2 : (1 : ℝ) ≤ T := by linarith
   have hJ := measurable_semigroupSolution_joint hD
   have hut1 : Measurable (fun t => semigroupSolution g DyG a t x) :=
     hJ.comp (measurable_const.prodMk (measurable_id.prodMk measurable_const))
@@ -157,7 +143,7 @@ theorem abs_le_pieces_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 �
   have hWb : ∀ r, 0 < r → ∀ t, 0 < t → |∫ y, semigroupSolution g DyG a t y *
       homogenizedHeatKernel (homogenizedMatrix P) r (x - y)| ≤ Cu / Real.sqrt t := fun r hr t ht => by
     calc _ ≤ ∫ y, |semigroupSolution g DyG a t y *
-          homogenizedHeatKernel (homogenizedMatrix P) r (x - y)| := abs_integral_le_integral_abs' _
+          homogenizedHeatKernel (homogenizedMatrix P) r (x - y)| := abs_integral_le_integral_abs
       _ ≤ ∫ y, Cu / Real.sqrt t * homogenizedHeatKernel (homogenizedMatrix P) r (x - y) :=
           integral_mono (hI r hr t ht).abs ((hkI r hr).const_mul _) fun y => by
             rw [abs_mul, abs_of_nonneg (hk0 r hr y)]
@@ -220,7 +206,7 @@ theorem abs_le_pieces_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 �
     unfold err969
     calc _ ≤ _ := abs_sub _ _
       _ ≤ 2 * Cu := by linarith
-  have hI2 : ∀ t ∈ Ι (2 : ℝ) T, 1 ≤ t := fun t ht => by
+  have hI2 : ∀ t ∈ Ι (1 : ℝ) T, 1 ≤ t := fun t ht => by
     rw [uIoc_of_le hT2] at ht; linarith [ht.1]
   have hu1 : ∀ lo hi : ℝ, 1 ≤ lo → 1 ≤ hi →
       IntervalIntegrable (fun t => semigroupSolution g DyG a t x) volume lo hi :=
@@ -229,33 +215,33 @@ theorem abs_le_pieces_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 �
         rcases ht with ⟨h1, _⟩
         exact (le_min hlo hhi).trans h1.le
       exact (hUb a t (by linarith) x).trans (hsq t h1)
-  have hrp : IntervalIntegrable (fun t : ℝ => 2 * Cu * t ^ (-(1 / 2 : ℝ))) volume 0 2 :=
+  have hrp : IntervalIntegrable (fun t : ℝ => 2 * Cu * t ^ (-(1 / 2 : ℝ))) volume 0 1 :=
     (intervalIntegral.intervalIntegrable_rpow' (by norm_num)).const_mul _
-  have hV02 : IntervalIntegrable V volume 0 2 :=
+  have hV02 : IntervalIntegrable V volume 0 1 :=
     hrp.mono_fun' hVm.aestronglyMeasurable ((ae_restrict_iff' measurableSet_uIoc).2
       (Eventually.of_forall fun t ht => by
         beta_reduce
         rw [Real.norm_eq_abs]
-        rw [uIoc_of_le (by norm_num : (0 : ℝ) ≤ 2)] at ht
+        rw [uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht
         exact hVb t ht.1))
-  have hV2T : IntervalIntegrable V volume 2 T := intervalIntegrable_of_abs_le (M := 2 * Cu) hVm
+  have hV2T : IntervalIntegrable V volume 1 T := intervalIntegrable_of_abs_le (M := 2 * Cu) hVm
     fun t ht => by
       have h1 := hI2 t ht
       have := hVb t (by linarith)
       have h3 : t ^ (-(1 / 2 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos h1 (by norm_num)
       nlinarith
   have hEi : ∀ r, 0 < r → IntervalIntegrable (fun t => err969 g DyG (homogenizedMatrix P) x r a t)
-      volume 2 T := fun r hr =>
+      volume 1 T := fun r hr =>
     intervalIntegrable_of_abs_le (hEm r) fun t ht => hEb r hr t (hI2 t ht)
   have hush : ∀ r, 0 < r →
-      IntervalIntegrable (fun t => semigroupSolution g DyG a (t + r) x) volume 2 T := fun r hr =>
+      IntervalIntegrable (fun t => semigroupSolution g DyG a (t + r) x) volume 1 T := fun r hr =>
     intervalIntegrable_of_abs_le (hut1.comp (measurable_id.add_const r)) fun t ht =>
       (hUb a (t + r) (by linarith [hI2 t ht]) x).trans (hsq (t + r) (by linarith [hI2 t ht]))
-  have hsplit : (∫ t in (2 : ℝ)..T, V t) =
-      ((∫ t in (2 : ℝ)..T, semigroupSolution g DyG a (t + s') x) -
-        ∫ t in (2 : ℝ)..T, semigroupSolution g DyG a (t + s) x) +
-      ((∫ t in (2 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s' a t) -
-        ∫ t in (2 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s a t) := by
+  have hsplit : (∫ t in (1 : ℝ)..T, V t) =
+      ((∫ t in (1 : ℝ)..T, semigroupSolution g DyG a (t + s') x) -
+        ∫ t in (1 : ℝ)..T, semigroupSolution g DyG a (t + s) x) +
+      ((∫ t in (1 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s' a t) -
+        ∫ t in (1 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s a t) := by
     rw [← intervalIntegral.integral_sub (hush s' hs') (hush s hs),
       ← intervalIntegral.integral_sub (hEi s' hs') (hEi s hs),
       ← intervalIntegral.integral_add ((hush s' hs').sub (hush s hs))
@@ -268,28 +254,28 @@ theorem abs_le_pieces_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 �
     beta_reduce
     rw [hV t ht0]
     ring
-  have hcv : ∀ r, (∫ t in (2 : ℝ)..T, semigroupSolution g DyG a (t + r) x) =
-      ∫ t in (2 + r)..(T + r), semigroupSolution g DyG a t x := fun r =>
+  have hcv : ∀ r, (∫ t in (1 : ℝ)..T, semigroupSolution g DyG a (t + r) x) =
+      ∫ t in (1 + r)..(T + r), semigroupSolution g DyG a t x := fun r =>
     intervalIntegral.integral_comp_add_right (fun t => semigroupSolution g DyG a t x) r
-  have hadd : (∫ t in (2 + s')..(T + s'), semigroupSolution g DyG a t x) =
-      (∫ t in (2 + s')..(2 + s), semigroupSolution g DyG a t x) +
-        (∫ t in (2 + s)..(T + s), semigroupSolution g DyG a t x) +
+  have hadd : (∫ t in (1 + s')..(T + s'), semigroupSolution g DyG a t x) =
+      (∫ t in (1 + s')..(1 + s), semigroupSolution g DyG a t x) +
+        (∫ t in (1 + s)..(T + s), semigroupSolution g DyG a t x) +
         ∫ t in (T + s)..(T + s'), semigroupSolution g DyG a t x := by
     rw [intervalIntegral.integral_add_adjacent_intervals
         (hu1 _ _ (by linarith) (by linarith)) (hu1 _ _ (by linarith) (by linarith)),
       intervalIntegral.integral_add_adjacent_intervals
         (hu1 _ _ (by linarith) (by linarith)) (hu1 _ _ (by linarith) (by linarith))]
-  have hid : (∫ t in (0 : ℝ)..T, V t) - ∫ t in (2 + s')..(2 + s), semigroupSolution g DyG a t x =
-      (∫ t in (0 : ℝ)..2, V t) + (∫ t in (T + s)..(T + s'), semigroupSolution g DyG a t x) +
-        ((∫ t in (2 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s' a t) -
-          ∫ t in (2 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s a t) := by
+  have hid : (∫ t in (0 : ℝ)..T, V t) - ∫ t in (1 + s')..(1 + s), semigroupSolution g DyG a t x =
+      (∫ t in (0 : ℝ)..1, V t) + (∫ t in (T + s)..(T + s'), semigroupSolution g DyG a t x) +
+        ((∫ t in (1 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s' a t) -
+          ∫ t in (1 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s a t) := by
     rw [← intervalIntegral.integral_add_adjacent_intervals hV02 hV2T, hsplit, hcv, hcv, hadd]
     ring
-  show |(∫ t in (0 : ℝ)..T, V t) - ∫ t in (2 + s')..(2 + s), semigroupSolution g DyG a t x| ≤ _
+  show |(∫ t in (0 : ℝ)..T, V t) - ∫ t in (1 + s')..(1 + s), semigroupSolution g DyG a t x| ≤ _
   rw [hid]
-  have b0 : |∫ t in (0 : ℝ)..2, V t| ≤ ∫ t in (0 : ℝ)..2, 2 * Cu * t ^ (-(1 / 2 : ℝ)) := by
-    have h := intervalIntegral.norm_integral_le_of_norm_le (by norm_num : (0 : ℝ) ≤ 2)
-      (Eventually.of_forall fun t (ht : t ∈ Ioc (0 : ℝ) 2) => by
+  have b0 : |∫ t in (0 : ℝ)..1, V t| ≤ ∫ t in (0 : ℝ)..1, 2 * Cu * t ^ (-(1 / 2 : ℝ)) := by
+    have h := intervalIntegral.norm_integral_le_of_norm_le (by norm_num : (0 : ℝ) ≤ 1)
+      (Eventually.of_forall fun t (ht : t ∈ Ioc (0 : ℝ) 1) => by
         rw [Real.norm_eq_abs]; exact hVb t ht.1) hrp
     rwa [Real.norm_eq_abs] at h
   have b1 : |∫ t in (T + s)..(T + s'), semigroupSolution g DyG a t x| ≤
@@ -298,16 +284,16 @@ theorem abs_le_pieces_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 �
     rw [intervalIntegral.integral_of_le (by linarith)]
     refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
     rw [max_eq_left (by linarith [ht.1])]
-  have b2 : ∀ r, |∫ t in (2 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x r a t| ≤
-      ∫ t in Ioc 2 T, |err969 g DyG (homogenizedMatrix P) x r a (max t 2)| := fun r => by
+  have b2 : ∀ r, |∫ t in (1 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x r a t| ≤
+      ∫ t in Ioc 1 T, |err969 g DyG (homogenizedMatrix P) x r a (max t 1)| := fun r => by
     refine (intervalIntegral.abs_integral_le_integral_abs hT2).trans (le_of_eq ?_)
     rw [intervalIntegral.integral_of_le hT2]
     refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
     rw [max_eq_left ht.1.le]
   have h3 := (abs_sub _ _).trans (add_le_add (b2 s') (b2 s))
-  calc _ ≤ |(∫ t in (0 : ℝ)..2, V t) + (∫ t in (T + s)..(T + s'), semigroupSolution g DyG a t x)|
-        + |((∫ t in (2 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s' a t) -
-          ∫ t in (2 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s a t)| := abs_add_le _ _
+  calc _ ≤ |(∫ t in (0 : ℝ)..1, V t) + (∫ t in (T + s)..(T + s'), semigroupSolution g DyG a t x)|
+        + |((∫ t in (1 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s' a t) -
+          ∫ t in (1 : ℝ)..T, err969 g DyG (homogenizedMatrix P) x s a t)| := abs_add_le _ _
     _ ≤ _ := add_le_add ((abs_add_le _ _).trans (add_le_add b0 b1)) h3
     _ = _ := by ring
 
@@ -367,55 +353,45 @@ theorem aeOsBound_tail_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) {σ : ℝ}
   exact (h.aeOsBound_of_ae_eq (Eventually.of_forall fun _ => rfl)).mono_scale
     (mul_le_mul_of_nonneg_left hθint (by linarith [one_le_lemmaA4Const hσ0]))
 
-/-- **The errors `∫_2^T |E(t)| dt` by Lemma A.4**, AKM.txt 23243–23246 ("by Theorem 9.1 and
-Lemma A.4"): if `|E(t)| ≤ O_σ(C t^{−β})` for `t ≥ 2` with `β > 1`, then
-`∫_2^T |E| ≤ O_σ(C')` uniformly in `T`. -/
+/-- **The errors `∫_1^T |E(t)| dt` by Lemma A.4**, AKM.txt 23239–23250 ("by Theorem 9.1 and
+Lemma A.4"): if `|E(t)| ≤ O_σ(C t^{−β})` for `t ≥ 1` with `β > 1`, then
+`∫_1^T |E| ≤ O_σ(C')` uniformly in `T`. -/
 theorem aeOsBound_err_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) {σ : ℝ} (hσ0 : 0 < σ)
     (x : Vec d) (r : ℝ) {C1 β : ℝ} (hC1 : 0 < C1) (hβ : 1 < β)
-    (hid : ∀ t : ℝ, 2 ≤ t → AEOsBound P
+    (hid : ∀ t : ℝ, 1 ≤ t → AEOsBound P
       (fun a => |err969 g DyG (homogenizedMatrix P) x r a t|) σ (C1 * t ^ (-β)))
-    {T : ℝ} (hT : 2 < T) :
-    AEOsBound P (fun a => ∫ t in Ioc 2 T, |err969 g DyG (homogenizedMatrix P) x r a (max t 2)|) σ
+    {T : ℝ} (hT : 1 < T) :
+    AEOsBound P (fun a => ∫ t in Ioc 1 T, |err969 g DyG (homogenizedMatrix P) x r a (max t 1)|) σ
       (lemmaA4Const σ * (C1 * (β - 1)⁻¹ + 1)) := by
   have : IsProbabilityMeasure P := hD.law.1
   have hEm := measurable_err969 hD (homogenizedMatrix P) x r
-  set θ : ℝ → ℝ := fun t => C1 * max t 2 ^ (-β) with hθdef
+  set θ : ℝ → ℝ := fun t => C1 * max t 1 ^ (-β) with hθdef
   have hθc : Continuous θ := continuous_const.mul ((continuous_id.max continuous_const).rpow_const
-    fun t => Or.inl (lt_of_lt_of_le two_pos (le_max_right t 2)).ne')
+    fun t => Or.inl (lt_of_lt_of_le one_pos (le_max_right t 1)).ne')
   have hθpos : ∀ t, 0 < θ t := fun t =>
-    mul_pos hC1 (Real.rpow_pos_of_pos (lt_of_lt_of_le two_pos (le_max_right t 2)) _)
+    mul_pos hC1 (Real.rpow_pos_of_pos (lt_of_lt_of_le one_pos (le_max_right t 1)) _)
   have hXm : Measurable (Function.uncurry fun (t : ℝ) (a : CoefficientField d Λ) =>
-      |err969 g DyG (homogenizedMatrix P) x r a (max t 2)|) :=
+      |err969 g DyG (homogenizedMatrix P) x r a (max t 1)|) :=
     continuous_abs.measurable.comp
       (hEm.comp (measurable_snd.prodMk (measurable_fst.max measurable_const)))
-  have hXos : ∀ t, OsBound P (fun a => |err969 g DyG (homogenizedMatrix P) x r a (max t 2)|) σ
+  have hXos : ∀ t, OsBound P (fun a => |err969 g DyG (homogenizedMatrix P) x r a (max t 1)|) σ
       (θ t) := fun t =>
-    (hid (max t 2) (le_max_right t 2)).osBound_of_measurable (continuous_abs.measurable.comp
+    (hid (max t 1) (le_max_right t 1)).osBound_of_measurable (continuous_abs.measurable.comp
       (hEm.comp (measurable_id.prodMk measurable_const)))
-  have hθint : ∫ t in Ioc 2 T, θ t ≤ C1 * (β - 1)⁻¹ := by
-    have e1 : ∫ t in Ioc 2 T, θ t = C1 * ∫ t in Ioc 2 T, t ^ (-β) := by
+  have hθint : ∫ t in Ioc 1 T, θ t ≤ C1 * (β - 1)⁻¹ := by
+    have e1 : ∫ t in Ioc 1 T, θ t = C1 * ∫ t in Ioc 1 T, t ^ (-β) := by
       rw [← integral_const_mul]
       refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
       simp only [hθdef, max_eq_left ht.1.le]
-    have hint : IntegrableOn (fun t : ℝ => t ^ (-β)) (Ioc 1 T) := by
-      have hc : ContinuousOn (fun t : ℝ => t ^ (-β)) (Icc 1 T) := fun t ht =>
-        (Real.continuousAt_rpow_const t (-β)
-          (Or.inl (by linarith [ht.1] : (0 : ℝ) < t).ne')).continuousWithinAt
-      exact (hc.integrableOn_Icc).mono_set Ioc_subset_Icc_self
-    have e2 : ∫ t in Ioc 2 T, t ^ (-β) ≤ ∫ t in Ioc 1 T, t ^ (-β) :=
-      setIntegral_mono_set hint
-        ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht =>
-          Real.rpow_nonneg (by linarith [ht.1]) _))
-        (Ioc_subset_Ioc_left one_le_two).eventuallyLE
     rw [e1]
-    refine mul_le_mul_of_nonneg_left (e2.trans ?_) hC1.le
-    have h := integral_Ioc_rpow_le (e := -β) (by linarith) (by linarith : (1 : ℝ) < T)
+    refine mul_le_mul_of_nonneg_left ?_ hC1.le
+    have h := integral_Ioc_rpow_le (e := -β) (by linarith) hT
     rwa [show -(-β + 1) = β - 1 by ring] at h
-  have hθpos' : 0 < ∫ t in Ioc 2 T, θ t := by
+  have hθpos' : 0 < ∫ t in Ioc 1 T, θ t := by
     rw [← intervalIntegral.integral_of_le hT.le]
     exact intervalIntegral.intervalIntegral_pos_of_pos_on (hθc.intervalIntegrable _ _)
       (fun t _ => hθpos t) hT
-  have h := (osBound_integral_lemmaA4 (P := P) (μ := volume.restrict (Ioc 2 T)) hXm
+  have h := (osBound_integral_lemmaA4 (P := P) (μ := volume.restrict (Ioc 1 T)) hXm
     (fun _ _ => abs_nonneg _) hθc.measurable
     (hθc.integrableOn_Icc.mono_set Ioc_subset_Icc_self) hθpos' hXos).2
   exact (h.aeOsBound_of_ae_eq (Eventually.of_forall fun _ => rfl)).mono_scale
@@ -423,8 +399,8 @@ theorem aeOsBound_err_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) {σ : ℝ} 
 
 end Finite
 
-/-- **The finite-`T` form of (9.69)**, AKM.txt 23238–23255: for `0 < s < s'` and `T > 2`,
-`∫_0^T (u(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt − ∫_{2+s'}^{2+s} u(t, x) dt
+/-- **The finite-`T` form of (9.69)**, AKM.txt 23239–23254: for `0 < s < s'` and `T > 2`,
+`∫_0^T (u(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt − ∫_{1+s'}^{1+s} u(t, x) dt
  = O_σ(A + B(s' − s)T^{−1/2−d/4})`, for every datum `g` of Section 9.1. Printed step proved;
 inputs open (Proposition E.1, Theorem 9.1, Lemma 9.6). -/
 theorem bound_9_69_finite (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1_statement)
@@ -438,7 +414,7 @@ theorem bound_9_69_finite (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_
           AEOsBound P (fun a => |(∫ t in (0 : ℝ)..T, ∫ y, semigroupSolution g DyG a t y *
               (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
                 homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) -
-              ∫ t in (2 + s')..(2 + s), semigroupSolution g DyG a t x|) σ
+              ∫ t in (1 + s')..(1 + s), semigroupSolution g DyG a t x|) σ
             (A + B * (s' - s) * T ^ (-((1 : ℝ) / 2 + (d : ℝ) / 4))) := by
   obtain ⟨δ, hδ, hid⟩ := estimate_identity_9_69 hE1 h91 h96 hd hΛ
   obtain ⟨C1, hC1, hid'⟩ := hid σ hσ
@@ -454,10 +430,10 @@ theorem bound_9_69_finite (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_
     have : 1 ≤ (2 : ℝ) ^ σ⁻¹ := Real.one_le_rpow (by norm_num) (inv_nonneg.2 hσ0.le)
     linarith
   obtain ⟨F, hFdef⟩ : ∃ F : ℝ, F = 2 * (2 : ℝ) ^ σ⁻¹ := ⟨_, rfl⟩
-  have hc0 : 0 ≤ ∫ t in (0 : ℝ)..2, 2 * Cu * t ^ (-(1 / 2 : ℝ)) :=
+  have hc0 : 0 ≤ ∫ t in (0 : ℝ)..1, 2 * Cu * t ^ (-(1 / 2 : ℝ)) :=
     intervalIntegral.integral_nonneg (by norm_num) fun t ht =>
       mul_nonneg (by positivity) (Real.rpow_nonneg ht.1 _)
-  obtain ⟨c0, hc0def⟩ : ∃ c0 : ℝ, c0 = ∫ t in (0 : ℝ)..2, 2 * Cu * t ^ (-(1 / 2 : ℝ)) := ⟨_, rfl⟩
+  obtain ⟨c0, hc0def⟩ : ∃ c0 : ℝ, c0 = ∫ t in (0 : ℝ)..1, 2 * Cu * t ^ (-(1 / 2 : ℝ)) := ⟨_, rfl⟩
   rw [← hc0def] at hc0
   obtain ⟨A0, hA0def⟩ : ∃ A0 : ℝ, A0 = (c0 + 1) / Real.log 2 ^ σ⁻¹ := ⟨_, rfl⟩
   have hA0 : 0 < A0 := by
@@ -478,14 +454,14 @@ theorem bound_9_69_finite (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_
     exact (osBound_of_le_const measurable_const hσ0 (by linarith : (0 : ℝ) < c0 + 1)
       (Eventually.of_forall fun _ => le_rfl)).aeOsBound_of_ae_eq (Eventually.of_forall fun _ => rfl)
   have htail := aeOsBound_tail_9_69 hD hσ0 (fun t ht x => hC91 P g G DxG DyG hD t ht x) x hs hss hT
-  have hidr : ∀ r, 0 < r → ∀ t : ℝ, 2 ≤ t → AEOsBound P
+  have hidr : ∀ r, 0 < r → ∀ t : ℝ, 1 ≤ t → AEOsBound P
       (fun a => |err969 g DyG (homogenizedMatrix P) x r a t|) σ (C1 * t ^ (-β)) := fun r hr t ht => by
     have h := hid' P g G DxG DyG hD t ht r hr x
     rw [show -(δ * (2 - σ)) - 1 / 2 - (d : ℝ) / 4 = -β by rw [hβdef]; ring] at h
     exact h
-  have herr : ∀ r, 0 < r → AEOsBound P (fun a => ∫ t in Ioc 2 T,
-      |err969 g DyG (homogenizedMatrix P) x r a (max t 2)|) σ Ce := fun r hr => by
-    rw [hCedef]; exact aeOsBound_err_9_69 hD hσ0 x r hC1 hβ1 (hidr r hr) hT
+  have herr : ∀ r, 0 < r → AEOsBound P (fun a => ∫ t in Ioc 1 T,
+      |err969 g DyG (homogenizedMatrix P) x r a (max t 1)|) σ Ce := fun r hr => by
+    rw [hCedef]; exact aeOsBound_err_9_69 hD hσ0 x r hC1 hβ1 (hidr r hr) (by linarith)
   have hsum := ((hconst.add_le_sum htail).add_le_sum (herr s' hs')).add_le_sum (herr s hs)
   have hJ := measurable_semigroupSolution_joint hD
   have hut : Measurable (fun p : CoefficientField d Λ × ℝ => semigroupSolution g DyG p.1 p.2 x) :=
@@ -513,8 +489,8 @@ theorem bound_9_69_finite (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_
   have hYm : AEMeasurable (fun a => |(∫ t in (0 : ℝ)..T, ∫ y, semigroupSolution g DyG a t y *
       (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
         homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) -
-      ∫ t in (2 + s')..(2 + s), semigroupSolution g DyG a t x|) P :=
-    (continuous_abs.measurable.comp ((hII _ hF 0 T).sub (hII _ hut (2 + s') (2 + s)))).aemeasurable
+      ∫ t in (1 + s')..(1 + s), semigroupSolution g DyG a t x|) P :=
+    (continuous_abs.measurable.comp ((hII _ hF 0 T).sub (hII _ hut (1 + s') (1 + s)))).aemeasurable
   refine (hsum.of_le_ae hYm (Eventually.of_forall fun a =>
     (abs_le_pieces_9_69 hD hΛ hCu (fun a t ht y => hUb P g G DxG DyG hD a t ht y) x hs hss hT
       a).trans ?_)).mono_scale ?_
@@ -526,9 +502,12 @@ theorem bound_9_69_finite (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_
 
 /-! ## D0: bounded times -/
 
-/-- **(9.65) on a bounded time range, from (9.63)** (no book line; used for `t ∈ [1, T₀]` in the
-case `d = 2`, where the proof of (9.65) from (9.69) runs for large `t`): `|m(t, y)| ≤ C t^{1/2}`
-deterministically, so `|m(t, y)| ≤ O_σ(C log^{1/2}(1 + t))` for `1 ≤ t ≤ T₀`. Filled gap. -/
+/-- **(9.65) on a bounded time range, from (9.63)**: the step "|m(1, x)| ⩽ C" of the case `d = 2`
+(AKM.txt 23214; for `d > 2`, the term `|m(1, y)|` at 23196), in the form `t ∈ [1, T₀]`:
+`|m(t, y)| ≤ C t^{1/2}` deterministically by (9.63), so `|m(t, y)| ≤ O_σ(C log^{1/2}(1 + t))` for
+`1 ≤ t ≤ T₀`.
+
+Filled gap: the print uses the bound at `t = 1` only; the Lean form covers `[1, T₀]`. -/
 theorem estimate_9_65_bounded_time (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) {σ : ℝ}
     (hσ : 0 < σ) {T₀ : ℝ} (hT₀ : 1 ≤ T₀) :
     ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
@@ -574,7 +553,11 @@ theorem estimate_9_65_bounded_time (hE1 : propositionE1_statement d Λ) (hΛ : 1
 /-! ## (9.69): `T → ∞` with (9.3) (named input b23) -/
 
 /-- b23's `u_e` for `e = Λ⁻¹e_k` (datum `a(·)e`, gradient `DyG`) is `momentSolution` (datum
-`Λ⁻¹a(·)e_k` at the Lebesgue points of `a`, the measurable version of `∇_yP`) at every `t > 0`. -/
+`Λ⁻¹a(·)e_k` at the Lebesgue points of `a`, the measurable version of `∇_yP`) at every `t > 0`.
+
+Filled gap: the identification of the solution `u_e` of (9.4) used with (9.3) (b23) with the
+solution `momentSolution` of (9.68) to which Theorem 9.1 is applied, `e = Λ⁻¹e_k` (the datum of
+(9.68) normalized to `|·| ≤ 1`). -/
 theorem semigroupSolution_b23_eq {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
     {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d} (hF : IsGreenFamily G DxG DyG)
     (a : CoefficientField d Λ) (k : Fin d) {t : ℝ} (ht : 0 < t) (y : Vec d) :
@@ -588,10 +571,14 @@ theorem semigroupSolution_b23_eq {G : CoefficientField d Λ → ℝ → Vec d �
   simp only [colField, Matrix.mulVec_smul]
 
 /-- **(9.69)**, AKM.txt 23202–23256: for `0 < s < s'` and every `x`,
-`(φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x) − ∫_{2+s'}^{2+s} u_e(t, x) dt = O_σ(C)`, with `e = Λ⁻¹e_k`
+`(φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x) − ∫_{1+s'}^{1+s} u_e(t, x) dt = O_σ(C)`, with `e = Λ⁻¹e_k`
 and `u_e = momentSolution G k` (so that `∂ₜm·e_k = Λ u_e`, `deriv_greenMoment_eq`), for any
 corrector `φ_e` (its additive constant cancels). Printed step proved; inputs open (Proposition
-E.1, Theorem 9.1, Lemma 9.6, b23). -/
+E.1, Theorem 9.1, Lemma 9.6, b23).
+
+Filled gaps: "sending T → ∞" in an `O_σ` bound by Fatou's lemma (`aeOsBound_abs_of_tendsto`, along
+`T = n + 3`); `e = Λ⁻¹e_k` and b23's `u_e` identified with `momentSolution`
+(`semigroupSolution_b23_eq`); the identity for `t ∈ [1, 2)` by (9.8) (`estimate_identity_9_69`). -/
 theorem estimate_9_69_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1_statement)
     (h96 : lemma_9_6_statement) (hb23 : correctorRepresentation_9_3_statement d Λ)
     (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ : ℝ} (hσ : σ ∈ Ioo (0 : ℝ) 2) :
@@ -603,7 +590,7 @@ theorem estimate_9_69_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1
         AEOsBound P (fun a => |(∫ y, φ.potential a y *
             (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
               homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) -
-            ∫ t in (2 + s')..(2 + s), momentSolution G k a t x|) σ C := by
+            ∫ t in (1 + s')..(1 + s), momentSolution G k a t x|) σ C := by
   obtain ⟨A, B, hA, hB, hfin⟩ := bound_9_69_finite hE1 h91 h96 hd hΛ hσ
   refine ⟨A, hA, fun P G DxG DyG hD k φ x s s' hs hss => ?_⟩
   have hD' := isSemigroupDecayData_moment (by linarith) hD k
@@ -614,7 +601,7 @@ theorem estimate_9_69_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1
       (∫ t in (0 : ℝ)..((n : ℝ) + 3), ∫ y, momentSolution G k a t y *
         (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
           homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) -
-        ∫ t in (2 + s')..(2 + s), momentSolution G k a t x)
+        ∫ t in (1 + s')..(1 + s), momentSolution G k a t x)
     (θn := fun n : ℕ => A + B * (s' - s) * ((n : ℝ) + 3) ^ (-((1 : ℝ) / 2 + (d : ℝ) / 4)))
     ?_ (fun n => ?_) ?_ hA
   · have h := hb23 hd hΛ P G DxG DyG hD (Λ⁻¹ • unitVector k) φ
