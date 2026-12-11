@@ -29,9 +29,10 @@ approximations `{0}` (zero data), as follows.
   `θ = (2^{d/2+2} C)^{−2/δ}` (as the printed `θ` of Lemma 3.37) once `ρ` is above a deterministic
   scale `H(δ, d, Λ, s)`; the iteration over `θ^j R` concludes.
 
-(i)₀ (`A_0(H_e)` = constants) is not proved here: it needs the decay with the exponent `1`
-exactly (the growth of `u ∈ A_0(H_e)` is `o(r)`), as the print's base case gets it from
-Theorem 3.3; see the report of the card qa-358f.
+(i)₀ (`A_0(H_e)` = constants) needs the decay with the exponent `1` exactly (the growth of
+`u ∈ A_0(H_e)` is `o(r)`), as the print's base case gets it from Theorem 3.3: it is proved in
+`Theorem326HalfSpace.lean` from Theorem 3.26 at `U = H_e` (`halfSpaceGrowthSpace_zero`,
+`statementI_zero`).
 -/
 
 open MeasureTheory Filter Set MvPolynomial
@@ -47,12 +48,14 @@ open HalfSpace335
 
 variable {n : ℕ}
 
-private theorem gradient_const_eq_zero {d : ℕ} (c : ℝ) (x : Vec d) :
+/-- The gradient of a constant is `0`. -/
+theorem gradient_const_eq_zero {d : ℕ} (c : ℝ) (x : Vec d) :
     gradient (fun _ : Vec d => c) x = 0 := by
   funext i
   simp [gradient, coordinateDerivative]
 
-private theorem totalDegree_taylorPoly_zero (k : ℕ) :
+/-- The Taylor polynomial of `0` has degree `0`. -/
+theorem totalDegree_taylorPoly_zero (k : ℕ) :
     (PDE.taylorPoly (fun _ : Vec (n + 1) => (0 : ℝ)) k).totalDegree ≤ 0 := by
   have h : PDE.taylorPoly (fun _ : Vec (n + 1) => (0 : ℝ)) k = 0 := by
     refine MvPolynomial.funext fun x => ?_
@@ -70,7 +73,8 @@ private theorem polyWeightedL1_C {σ : Type*} (r c : ℝ) :
   rw [← monomial_zero', polyWeightedL1_monomial]
   simp
 
-private theorem scalarRms_const_of {d : ℕ} {V : Set (Vec d)} (h0 : volume V ≠ 0)
+/-- `‖c‖_{L̲²(V)} = |c|` for `0 < |V| < ∞`. -/
+theorem scalarRms_const_of {d : ℕ} {V : Set (Vec d)} (h0 : volume V ≠ 0)
     (ht : volume V ≠ ⊤) (c : ℝ) : scalarRms volume V (fun _ => c) = |c| := by
   show Real.sqrt (⨍ _ in V, c ^ 2 ∂volume) = |c|
   rw [setAverage_const h0 ht]
@@ -152,14 +156,16 @@ theorem scalarRms_zeroTrace_le (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
         mul_le_mul_of_nonneg_left hps' (by linarith)
     _ = _ := by ring
 
-private theorem hasWeakGradient_sub_const {d : ℕ} {U : Set (Vec d)} {f : Vec d → ℝ}
+/-- Subtracting a constant keeps the weak gradient. -/
+theorem hasWeakGradient_sub_const {d : ℕ} {U : Set (Vec d)} {f : Vec d → ℝ}
     {G : Vec d → Vec d} (h : HasWeakGradient U f G) (c : ℝ) :
     HasWeakGradient U (fun x => f x - c) G := by
   have h2 := hasWeakGradient_add h
     (hasWeakGradient_mono (subset_univ U) (hasWeakGradient_const (-c)))
   simpa [sub_eq_add_neg] using h2
 
-private theorem tangentialGradientSup_const {d : ℕ} (e : Vec d) (S : Set (Vec d)) (c : ℝ) :
+/-- A constant has zero tangential gradient. -/
+theorem tangentialGradientSup_const {d : ℕ} (e : Vec d) (S : Set (Vec d)) (c : ℝ) :
     tangentialGradientSup e S (fun _ => c) = 0 := by
   simp [tangentialGradientSup, gradient_const_eq_zero, dot, euclideanNorm, euclideanSq]
 

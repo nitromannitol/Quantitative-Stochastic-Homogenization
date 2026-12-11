@@ -6462,9 +6462,29 @@ side is $O(L^{-2})$.
   `e` and the law, `X = max(X_{3.31}, H) ⩽ O_s(C_X)`, `‖u − c‖_{L̲²(E_r)} ⩽ C (r/R)^{1−δ/2} ‖u − c‖_{L̲²(E_R)}` for
   `r ∈ [X, R]`; the proof of Lemma 3.37 with the approximating class `{0}`: `exists_approx` with data `c`,
   `scalarRms_zeroTrace_le` for `w − c`, `θ = (4 C₀ 2^{d/2})^{−2/δ}`, the deterministic scale `H` where
-  `C r^{−δ} ⩽ ½θ^{1−δ/2}`, and `decay_of_step` over `θ^j R`). (i)₀ (`A_0(H_e)` = constants) is OPEN: the
-  growth `o(r)` of `A_0(H_e)` needs decay with exponent exactly `1` (the print's Theorem 3.3); (iii')₀ gives
-  `1 − δ/2` (report qa-358f).
+  `C r^{−δ} ⩽ ½θ^{1−δ/2}`, and `decay_of_step` over `θ^j R`). (i)₀: next item (the growth `o(r)` of
+  `A_0(H_e)` needs decay with exponent exactly `1`, the print's Theorem 3.3; (iii')₀ gives `1 − δ/2`).
+- **Theorem 3.38, base case `k = 0`: (i)₀, from Theorem 3.26 at `U = H_e` with constant data**
+  (`Ch03/Sec05/Theorem326HalfSpace.lean`, plan row H9b, gap G8; ruling coord-check-qa-358f-G8, STATEMENTS.md row
+  'qa-358f G8'). Filled gap (G8): the print's base case uses Theorem 3.3 (AKM 6016-6026); its half-space analogue,
+  Theorem 3.26 at U = H_e (AKM 7362-7395, 7783), is not in the library (the approved statement has U bounded,
+  E-3.26-bounded, whose counterexample needs a non-flat boundary at large scales); it is proved here for H_e with
+  constant data by the printed proof of Theorem 3.26 (Lemma 3.31 at H_e and the Lemma 3.32 iteration with the flat
+  decay of Lemma 3.30). No DEVIATIONS row.
+  `QSH.HalfSpace338.theorem_3_26_halfSpace`: (3.114) with `g = c`, `ε = 1`: `C(s, d, Λ)`, `C_X` before `e` and the law,
+  `X = max(X_{3.31}, H) ⩽ O_s(C_X)` (quantifiers as `statementIIIPrime_zero`); for a.e. `a`, `R ⩾ X`, `a`-harmonic
+  `u ∈ H¹(E_R)` with `u = c` on `B_R ∩ ∂H_e`, `r ∈ [X, R]`: `r⁻¹ ‖u − c‖_{L̲²(E_r)} ⩽ C R⁻¹ ‖u − c‖_{L̲²(E_R)}`.
+  Route (condition 3): (3.140) from `HalfSpace350.exists_approx`; (3.141) by `exists_flat_improvement` (condition 2,
+  the team's form: Lemma 3.35 at `m = 1` (`lemma335_real`, `k = m = 1`, data `−q·x`) plus `traceBound` (erratum
+  E-3.35-q) for the constant term, in the printed class `L_g = {c + q·x}`; the slope by
+  `Lemma332.slope_le_scalarRms`); `θ = (16 C 2^{d/2})⁻¹` (`Cθ = ½`); the recursion for `E₁`, the summation of the
+  slopes and the reabsorption of `M = max E₀` by `discrete_flatness_iteration` of Lemma 3.4 ("very similar to
+  Lemma 3.4", AKM 7752), along `θ^j R` from `q_0 = 0`; `H` makes the sum of the errors `C_{3.31} r^{−α(d−s)}` small.
+  No chart and no `R₀` (`E_r = B_r ∩ H_e`, volume ratios `(t/r)^{d/2}` exact). The minimizers `p_j` of `E₁(θ^j r)`
+  are the affine functions produced by the steps (as in the library's Lemma 3.4).
+  `halfSpaceGrowthSpace_zero`: (i)₀ as AKM 6019-6024 (`A_0(H_e)` = constants: `‖u − c‖_{L̲²(E_R)} = 0` for every
+  `R`, `c` the trace); `statementI_zero`: (i)₀ in the form (3.148) with `p = c ∈ Ā_0(H_e)`
+  (`const_mem_halfSpaceHarmonicSpace`), every `δ`, `C ⩾ 0`.
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
