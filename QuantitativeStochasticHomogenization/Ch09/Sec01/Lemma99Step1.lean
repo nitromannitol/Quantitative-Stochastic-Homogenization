@@ -5,6 +5,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma822
 import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatIdentityGaussianTests
 import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianTestExtension
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma67Identity
+import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820StepThreeHolds
+import QuantitativeStochasticHomogenization.Ch03.Sec03.SolutionLimit
 
 /-!
 # Lemma 9.9, Step 1: the integrations by parts
@@ -437,6 +439,60 @@ theorem exists_weighted_sq_le (hd : 1 ≤ d) {γ : ℝ} (hγ : 0 < γ) :
         (heatKernelConvolution t g y - ⨍ z in ball y (Real.sqrt t), g z) ^ 2 by ring]
       exact h2
     linarith
+
+/-! ## The gradient of a corrector against a Gaussian -/
+
+/-- **`∇φ_e` against a Gaussian centred at `y`**: for a corrector `φ` with the oscillation bound of
+Lemma 3.17 at `y` above `X ≥ 1`, `z ↦ Φ(τ, z − y) (∂_iφ(z))²` is integrable for every `τ > 0`. The
+Caccioppoli inequality (`corrector_grad_bound_of_correctorL2`, AKM 21428-21432) bounds
+`‖∇φ‖_{L̲²(B_R(y))}` for `R ≥ X`, and the layer cake (8.61) integrates it against the Gaussian. This
+justifies the splitting of the integral in Step 1 (the print integrates by parts without comment). -/
+theorem integrable_heatKernel_mul_grad_sq (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    (a : CoefficientField d Λ) (e : Vec d) {φ : Vec d → ℝ} {Dφ : Vec d → Vec d}
+    (hw : HasWeakGradient univ φ Dφ)
+    (hloc : ∀ R : ℝ, 0 < R → MemLp Dφ 2 (volume.restrict (ball 0 R)))
+    (hdiv : HasWeakDivergence univ (fun z => (a z).mulVec (e + Dφ z)) (fun _ => 0))
+    {y : Vec d} {X θ K : ℝ} (hX : 1 ≤ X) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
+    (hL2 : ∀ ρ : ℝ, X ≤ ρ → MemLp φ 2 (volume.restrict (ball y ρ)) ∧
+      scalarRms volume (ball y ρ) (fun z => φ z - ⨍ w in ball y ρ, φ w) ≤ K * ρ ^ (1 - θ))
+    {τ : ℝ} (hτ : 0 < τ) (i : Fin d) :
+    Integrable fun z => euclideanHeatKernel τ (z - y) * Dφ z i ^ 2 := by
+  set M := euclideanNorm e + Lemma415Energy.caccioppoliRmsConstant d Λ * ((∑ j, |e j|) * 2 + max K 0 * 2) with hM
+  have hX0 : 0 < X := by linarith
+  have hosc : L2OscillationAbove (fun z => Dφ z i) y X θ M ∧ 0 ≤ M := by
+    obtain ⟨hm, hb⟩ := corrector_grad_bound_of_correctorL2 hΛ a e hw hloc hdiv hX hθ0.le hL2
+      (le_refl X)
+    have hM0 : 0 ≤ M := (Real.sqrt_nonneg _).trans hb
+    refine ⟨fun R hR => ?_, hM0⟩
+    obtain ⟨hm, hb⟩ := corrector_grad_bound_of_correctorL2 hΛ a e hw hloc hdiv hX hθ0.le hL2 hR
+    refine ⟨hm i, ?_⟩
+    have hR1 : 1 ≤ R := hX.trans hR
+    calc scalarRms volume (ball y R) (fun z => Dφ z i - ⨍ w in ball y R, Dφ w i)
+        ≤ scalarRms volume (ball y R) (fun z => Dφ z i - 0) :=
+          scalarRms_sub_setAverage_le_sub_const (volume_ball_ne_top' y R) (hm i) 0
+      _ = scalarRms volume (ball y R) (fun z => Dφ z i) := by simp
+      _ ≤ vectorRms volume (ball y R) Dφ := scalarRms_coord_le_vectorRms hm i
+      _ ≤ M := hb
+      _ ≤ M * R ^ (1 - θ) :=
+          le_mul_of_one_le_right hM0 (Real.one_le_rpow hR1 (by linarith))
+  obtain ⟨hosc, hM0⟩ := hosc
+  obtain ⟨C, -, h⟩ := exists_integral_heatKernel_mul_sq_sub_ballAverage_le hd
+    (by positivity : 0 < X ^ 2 / τ)
+  obtain ⟨hi, -⟩ := h _ y X θ M X hθ0 hθ1 hM0 hX0 le_rfl hosc
+  rw [show X ^ 2 / (X ^ 2 / τ) = τ by field_simp] at hi
+  set c := ⨍ w in ball y X, Dφ w i
+  have hw0 : ∀ z, 0 ≤ euclideanHeatKernel τ (z - y) := fun z => (euclideanHeatKernel_pos' hτ _).le
+  have hK : Integrable fun z => euclideanHeatKernel τ (z - y) :=
+    (integrable_euclideanHeatKernel hτ).comp_sub_right y
+  refine ((hi.const_mul 2).add (hK.const_mul (2 * c ^ 2))).mono'
+    (hK.aestronglyMeasurable.mul ((hosc.aestronglyMeasurable).pow 2))
+    (Eventually.of_forall fun z => ?_)
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hw0 z) (sq_nonneg _))]
+  have h : Dφ z i ^ 2 ≤ 2 * (Dφ z i - c) ^ 2 + 2 * c ^ 2 := by
+    nlinarith [sq_nonneg (Dφ z i - 2 * c)]
+  have := mul_le_mul_of_nonneg_left h (hw0 z)
+  simp only [Pi.add_apply]
+  nlinarith
 
 end Lemma99Step1
 
