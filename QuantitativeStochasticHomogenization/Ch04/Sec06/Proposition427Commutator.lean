@@ -1,3 +1,5 @@
+import QuantitativeStochasticHomogenization.Front.MultiIndexIterated
+import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevRescaled
 import QuantitativeStochasticHomogenization.Ch04.Sec06.Proposition427Kernels
 import QuantitativeStochasticHomogenization.Ch03.Sec04FirstOrderCorrectors
 import QuantitativeStochasticHomogenization.Ch03.Sec04.HeatKernelConvolution
@@ -55,6 +57,12 @@ Theorem 4.1 in place of (4.144) (`p427_step5_l267`): for `T ≥ 1` and `χ ∈ C
 * the Gaussian integrability of `Ξ_e`, almost surely (`ae_integrable_p427XiVersion_mul_exp_l267`);
 * Lemma A.4 on `(0, T] × B_ρ` with the weight `s^{-1/2}` (`p427StepWeight_l267`,
   `p427_step_X_l267`).
+
+Step 5 at `χ = ∂_jΨ_ρ` (`p427_step5_psi`): `Ψ_ρ` is the unit potential composed with
+`x ↦ ρ⁻¹Q⁻¹x` (`p427Psi_scale_eq`), so `|Δ∂_jΨ_ρ| ≤ C ρ⁻³` (`p427_abs_coordLaplacian_psi_le`) and
+`∂_jΨ_ρ` is supported in `B_{κρ}`; the rate is `O_σ(C T^{1/2} ρ⁻¹)`. For `|e| ≤ 1` the correctors
+are those of `S.doubleHalf` (`2φ_{e/2}`, `p427Xi_doubleHalf`), since Theorem 4.1 in the library
+is for `|e| < 1`.
 -/
 
 open MeasureTheory Filter Set
@@ -1151,5 +1159,245 @@ theorem p427_step5_l267 {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ) (h�
         volume.real (ball (0 : Vec 2) ρ)))) :=
       mul_nonneg (sub_nonneg.mpr (le_abs_self _)) (by positivity)
     nlinarith [h1, hk]
+
+/-! ## Step 5 at `χ = ∂_jΨ` and `|e| ≤ 1` -/
+
+section Step5Kernel
+
+/-- `|Δ ∂_j ψ| ≤ d ‖∇³ψ‖` for a smooth `ψ`. -/
+private theorem abs_coordLaplacian_coordinateDerivative_le_l369 {ψ : Vec d → ℝ}
+    (hψ : ContDiff ℝ ∞ ψ) (j : Fin d) (x : Vec d) :
+    |coordLaplacian (coordinateDerivative j ψ) x| ≤ d * ‖iteratedFDeriv ℝ 3 ψ x‖ := by
+  have h : ∀ i : Fin d, |coordinateDerivative i (coordinateDerivative i
+      (coordinateDerivative j ψ)) x| ≤ ‖iteratedFDeriv ℝ 3 ψ x‖ := fun i => by
+    have e := foldr_coordinateDerivative_eq_iteratedFDeriv [i, i, j] (ψ := ψ)
+      (contDiff_infty.mp hψ _) x
+    simp only [List.foldr_cons, List.foldr_nil, List.length_cons, List.length_nil] at e
+    rw [e, ← Real.norm_eq_abs]
+    refine (ContinuousMultilinearMap.le_opNorm _ _).trans (le_of_eq ?_)
+    simp [norm_unitVector]
+  unfold coordLaplacian
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc ∑ i, |coordinateDerivative i (coordinateDerivative i (coordinateDerivative j ψ)) x|
+      ≤ ∑ _i : Fin d, ‖iteratedFDeriv ℝ 3 ψ x‖ := Finset.sum_le_sum fun i _ => h i
+    _ = _ := by simp
+
+/-- The primitive of `η̂(v/c)/v` is that of `η̂(v)/v` at `u/c` (`v = c w`). -/
+private theorem p427RadialPrimitive_scale_l369 (η : ℝ → ℝ) {c : ℝ} (hc : 0 < c) (u : ℝ) :
+    p427RadialPrimitive (fun v => η (v / c)) u = p427RadialPrimitive η (u / c) := by
+  unfold p427RadialPrimitive p427RadialDensity
+  have h : ∀ v, η (v / c) / v = c⁻¹ * (η (v / c) / (v / c)) := fun v => by
+    rcases eq_or_ne v 0 with rfl | hv
+    · simp
+    · field_simp
+  simp_rw [h]
+  rw [intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_comp_div (fun w => η w / w) hc.ne', zero_div, smul_eq_mul,
+    ← mul_assoc, inv_mul_cancel₀ hc.ne', one_mul]
+
+private theorem euclideanSq_smul_l369 (c : ℝ) (v : Vec d) :
+    euclideanSq (c • v) = c ^ 2 * euclideanSq v := by
+  simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+private theorem euclideanNorm_smul_l369 (c : ℝ) (v : Vec d) :
+    euclideanNorm (c • v) = |c| * euclideanNorm v := by
+  unfold euclideanNorm
+  rw [euclideanSq_smul_l369, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: the potential `Ψ` at scale `ρ` is the unit
+potential (`Q = 1`) composed with `x ↦ ρ⁻¹ Q⁻¹ x`: for the profile `η̂(v/ρ²)`,
+`Ψ_ρ(x) = |det Q|⁻¹ Ψ₁(ρ⁻¹Q⁻¹x)`. -/
+theorem p427Psi_scale_eq (Q : Mat d) (η : ℝ → ℝ) (b : ℝ) {ρ : ℝ} (hρ : 0 < ρ) (x : Vec d) :
+    p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b) x =
+      |Q.det|⁻¹ * p427Psi 1 η b ((ρ⁻¹ • Q⁻¹) *ᵥ x) := by
+  have hρ2 : 0 < ρ ^ 2 := by positivity
+  have hq : p427Quad Q x / ρ ^ 2 = p427Quad 1 ((ρ⁻¹ • Q⁻¹) *ᵥ x) := by
+    simp only [p427Quad, inv_one, Matrix.one_mulVec, Matrix.smul_mulVec,
+      euclideanSq_smul_l369]
+    field_simp
+  unfold p427Psi
+  rw [p427RadialPrimitive_scale_l369 η hρ2, p427RadialPrimitive_scale_l369 η hρ2, hq,
+    mul_div_cancel_left₀ b hρ2.ne', Matrix.det_one, abs_one, mul_one]
+  have hπ : (4 * Real.pi) ≠ 0 := by positivity
+  rw [mul_inv, mul_inv]
+  ring
+
+private theorem p427MulVecCLM_smul_l369 (c : ℝ) (A : Mat d) :
+    p427MulVecCLM (c • A) = c • p427MulVecCLM A := by
+  ext x
+  simp [p427MulVecCLM_apply, Matrix.smul_mulVec]
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5, the kernel bound of Step 5 for
+`χ = ∂_jΨ_ρ` (the printed `h_{k,j}` with (4.155), AKM 11926-11930, in the metric of `ā`):
+for a smooth profile `η̂` vanishing on `(-∞, a)` and on `[b, ∞)`, there is `C` with
+`|Δ ∂_jΨ_ρ| ≤ C ‖Q⁻¹‖³ ρ⁻³ / |det Q|` for every invertible `Q` and `ρ > 0`, where
+`Ψ_ρ = Ψ` of the profile `η̂(v/ρ²)` (fill: `Ψ_ρ` is a fixed test function composed with
+`x ↦ ρ⁻¹Q⁻¹x`). -/
+theorem p427_abs_coordLaplacian_psi_le {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a)
+    (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0) (h1 : ∀ v, b ≤ v → η v = 0) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (Q : Mat d) (ρ : ℝ), 0 < ρ → ∀ (j : Fin d) (x : Vec d),
+      |coordLaplacian (coordinateDerivative j
+          (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b))) x| ≤
+        |Q.det|⁻¹ * (C * (ρ⁻¹ * ‖p427MulVecCLM Q⁻¹‖) ^ 3) := by
+  have hT := isSpatialTest_p427Psi (Q := (1 : Mat d)) (by simp) ha hη h0 h1
+  obtain ⟨B, hB⟩ := ((contDiff_infty.mp hT.1 3).continuous_iteratedFDeriv le_rfl
+    ).bounded_above_of_compact_support (hT.2.1.iteratedFDeriv 3)
+  refine ⟨d * max B 0, by positivity, fun Q ρ hρ j x => ?_⟩
+  obtain ⟨A, hA⟩ : ∃ A : Mat d, A = ρ⁻¹ • Q⁻¹ := ⟨_, rfl⟩
+  have he : p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b) =
+      fun y => |Q.det|⁻¹ • p427Psi 1 η b (A *ᵥ y) :=
+    funext fun y => by rw [p427Psi_scale_eq Q η b hρ y, smul_eq_mul, hA]
+  have hg : ContDiff ℝ ∞ fun y => p427Psi 1 η b (A *ᵥ y) :=
+    hT.1.comp (p427MulVecCLM A).contDiff
+  have hψ : ContDiff ℝ ∞ fun y => |Q.det|⁻¹ • p427Psi 1 η b (A *ᵥ y) := hg.const_smul _
+  have hL := abs_coordLaplacian_coordinateDerivative_le_l369 hψ j x
+  refine (le_of_eq (congrArg (fun f => |coordLaplacian (coordinateDerivative j f) x|) he)).trans
+    (hL.trans ?_)
+  rw [iteratedFDeriv_const_smul_apply' (contDiff_infty.mp hg 3).contDiffAt, norm_smul,
+    Real.norm_eq_abs, abs_inv, abs_abs]
+  have h3 := norm_iteratedFDeriv_comp_mulVec_le A hT.1 3 x
+  have hAn : ‖p427MulVecCLM A‖ = ρ⁻¹ * ‖p427MulVecCLM Q⁻¹‖ := by
+    rw [hA, p427MulVecCLM_smul_l369, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hρ]
+  rw [hAn] at h3
+  have hBx : ‖iteratedFDeriv ℝ 3 (p427Psi 1 η b) (A *ᵥ x)‖ ≤ max B 0 :=
+    (hB _).trans (le_max_left _ _)
+  have hD : 0 ≤ |Q.det|⁻¹ := by positivity
+  have hP : 0 ≤ (ρ⁻¹ * ‖p427MulVecCLM Q⁻¹‖) ^ 3 := by positivity
+  calc (d : ℝ) * (|Q.det|⁻¹ * ‖iteratedFDeriv ℝ 3 (fun y => p427Psi 1 η b (A *ᵥ y)) x‖)
+      ≤ d * (|Q.det|⁻¹ * (max B 0 * (ρ⁻¹ * ‖p427MulVecCLM Q⁻¹‖) ^ 3)) := by
+        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+          (h3.trans (mul_le_mul_of_nonneg_right hBx hP)) hD) (Nat.cast_nonneg d)
+    _ = _ := by ring
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: `Ξ_e` of `S.doubleHalf` (the correctors
+`2φ_{e/2}`) is `2 Ξ_{e/2}` of `S` (linearity of `Ξ_e` in `e`). -/
+theorem p427Xi_doubleHalf {P : Measure (CoefficientField d Λ)} (S : HomogenizationData P)
+    (a : CoefficientField d Λ) (e x : Vec d) :
+    p427Xi S.doubleHalf a e x = (2 : ℝ) • p427Xi S a ((1 / 2 : ℝ) • e) x := by
+  have hg : (S.doubleHalf.corrector e).grad a x =
+      (2 : ℝ) • (S.corrector ((1 / 2 : ℝ) • e)).grad a x :=
+    funext fun j => by rw [HomogenizationData.doubleHalf_grad]; rfl
+  have h2 : e + (2 : ℝ) • (S.corrector ((1 / 2 : ℝ) • e)).grad a x =
+      (2 : ℝ) • ((1 / 2 : ℝ) • e + (S.corrector ((1 / 2 : ℝ) • e)).grad a x) := by
+    rw [smul_add, smul_smul]
+    norm_num
+  unfold p427Xi
+  rw [hg, h2, Matrix.mulVec_smul, Matrix.mulVec_smul, ← smul_sub]
+  rfl
+
+end Step5Kernel
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: **Step 5 for `Ξ_e` at `χ = ∂_jΨ_ρ` and
+`|e| ≤ 1`** in `d = 2` (AKM 11900-11947 with `h_{k,j} = ∂_jΨ_k`, gap §3 item 5): for `T ≥ 1`,
+`|∫ Ξ_{e,i} ∂_jΨ_ρ − ∫ Ξ_{e,i} Φ(T) ∗ ∂_jΨ_ρ| ≤ O_σ(C T^{1/2} ρ⁻¹)`, the printed rate
+`T^{1/2}(r2^k)^{-1}` at `ρ = r2^k`. Here `Ψ_ρ` is `Ψ` of the profile `η̂(v/ρ²)`, `Q` is invertible
+with `|det Q| ≥ 1` and `|Q v| ≤ K|v|`, `‖Q⁻¹‖ ≤ K`, and the correctors are those of
+`S.doubleHalf` (`2φ_{e/2}`; the library Theorem 4.1 is for `|e| < 1`, fill). The proof is
+`p427_step5_l267` at `e/2` (`p427Xi_doubleHalf`), with `|Δ∂_jΨ_ρ| ≤ C ρ⁻³`
+(`p427_abs_coordLaplacian_psi_le`) and `∂_jΨ_ρ` supported in `B_{κρ}`, `κ = K b^{1/2} + 1`. -/
+theorem p427_step5_psi {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ) (hσ2 : σ < 2) {η : ℝ → ℝ}
+    {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) :
+    ∃ C, 0 < C ∧ ∀ (P : Measure (CoefficientField 2 Λ)), LawHypotheses P →
+      ∀ (S : HomogenizationData P) (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (i j : Fin 2) (T : ℝ),
+      1 ≤ T → ∀ (Q : Mat 2), IsUnit Q.det → 1 ≤ |Q.det| →
+      (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) → ‖p427MulVecCLM Q⁻¹‖ ≤ K →
+      ∀ (ρ : ℝ), 0 < ρ →
+        AEOsBound P (fun a' =>
+          |(∫ x, p427Xi S.doubleHalf a' e x i *
+              coordinateDerivative j (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x) -
+            ∫ x, p427Xi S.doubleHalf a' e x i * heatSmooth T
+              (coordinateDerivative j (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b))) x|)
+          σ (C * T ^ (1 / 2 : ℝ) * ρ⁻¹) := by
+  obtain ⟨C₅, hC₅, h5⟩ := p427_step5_l267 hΛ hσ0 hσ2
+  obtain ⟨Cl, hCl0, hCl⟩ := p427_abs_coordLaplacian_psi_le (d := 2) ha hη h0 h1
+  set κ : ℝ := |K| * Real.sqrt b + 1 with hκ
+  have hκ0 : 0 < κ := by positivity
+  set L : ℝ := (Cl + 1) * (|K| + 1) ^ 3 with hL
+  have hL0 : 0 < L := by positivity
+  refine ⟨2 * (C₅ * L * (4 * κ ^ 2)), by positivity, ?_⟩
+  intro P hP S e he i j T hT Q hQ hQ1 hQK hQiK ρ hρ
+  have hρ2 : 0 < ρ ^ 2 := by positivity
+  set ηρ : ℝ → ℝ := fun v => η (v / ρ ^ 2) with hηρ
+  have hηρs : ContDiff ℝ ∞ ηρ := hη.comp (contDiff_id.div_const _)
+  have h0ρ : ∀ v, v < ρ ^ 2 * a → ηρ v = 0 := fun v hv =>
+    h0 _ (by rw [div_lt_iff₀ hρ2]; linarith)
+  have h1ρ : ∀ v, ρ ^ 2 * b ≤ v → ηρ v = 0 := fun v hv =>
+    h1 _ (by rw [le_div_iff₀ hρ2]; linarith)
+  have hΨ := isSpatialTest_p427Psi hQ (by positivity : 0 < ρ ^ 2 * a) hηρs h0ρ h1ρ
+  set Ψ := p427Psi Q ηρ (ρ ^ 2 * b) with hΨdef
+  set χ := coordinateDerivative j Ψ with hχdef
+  have hχs : ContDiff ℝ ∞ χ := (hΨ.1.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
+  have hχc : HasCompactSupport χ := hΨ.2.1.fderiv_apply (𝕜 := ℝ) (unitVector j)
+  -- the support of `χ` lies in `B_{κρ}`
+  have hdc : Continuous (p427RadialDensity ηρ) :=
+    (contDiff_p427RadialDensity (by positivity : 0 < ρ ^ 2 * a) hηρs h0ρ).continuous
+  have hsuppΨ : tsupport Ψ ⊆ {x | p427Quad Q x ≤ ρ ^ 2 * b} := by
+    refine closure_minimal (fun x hx => ?_)
+      (isClosed_le ((contDiff_p427Quad Q).continuous) continuous_const)
+    by_contra hlt
+    exact hx (p427Psi_eq_zero Q hdc h1ρ (le_of_lt (not_le.mp hlt)))
+  have hsupp : ∀ z ∈ tsupport χ, z ∈ ball (0 : Vec 2) (κ * ρ) := fun z hz => by
+    have hzq : p427Quad Q z ≤ ρ ^ 2 * b := hsuppΨ (tsupport_fderiv_apply_subset ℝ _ hz)
+    have hzQ : z = Q *ᵥ (Q⁻¹ *ᵥ z) := by
+      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv Q hQ, Matrix.one_mulVec]
+    have hn : euclideanNorm (Q⁻¹ *ᵥ z) ≤ ρ * Real.sqrt b := by
+      unfold euclideanNorm
+      calc Real.sqrt (euclideanSq (Q⁻¹ *ᵥ z)) ≤ Real.sqrt (ρ ^ 2 * b) := Real.sqrt_le_sqrt hzq
+        _ = ρ * Real.sqrt b := by rw [Real.sqrt_mul hρ2.le, Real.sqrt_sq hρ.le]
+    have hn0 := BaseExponent.euclideanNorm_nonneg (Q⁻¹ *ᵥ z)
+    show euclideanNorm (z - 0) < κ * ρ
+    rw [sub_zero, hzQ]
+    calc euclideanNorm (Q *ᵥ (Q⁻¹ *ᵥ z)) ≤ K * euclideanNorm (Q⁻¹ *ᵥ z) := hQK _
+      _ ≤ |K| * (ρ * Real.sqrt b) :=
+          (mul_le_mul_of_nonneg_right (le_abs_self K) hn0).trans
+            (mul_le_mul_of_nonneg_left hn (abs_nonneg K))
+      _ < κ * ρ := by rw [hκ]; nlinarith [Real.sqrt_nonneg b, abs_nonneg K]
+  -- the Laplacian bound
+  set M : ℝ := L * ρ⁻¹ ^ 3 with hM
+  have hM0 : 0 < M := by positivity
+  have hlap : ∀ z, |coordLaplacian χ z| ≤ M := fun z => by
+    refine (hCl Q ρ hρ j z).trans ?_
+    have hD : |Q.det|⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hQ1
+    have hQi : ρ⁻¹ * ‖p427MulVecCLM Q⁻¹‖ ≤ ρ⁻¹ * (|K| + 1) :=
+      mul_le_mul_of_nonneg_left (hQiK.trans ((le_abs_self K).trans (by linarith)))
+        (by positivity)
+    have h3 : (ρ⁻¹ * ‖p427MulVecCLM Q⁻¹‖) ^ 3 ≤ (ρ⁻¹ * (|K| + 1)) ^ 3 :=
+      pow_le_pow_left₀ (by positivity) hQi 3
+    calc |Q.det|⁻¹ * (Cl * (ρ⁻¹ * ‖p427MulVecCLM Q⁻¹‖) ^ 3)
+        ≤ 1 * ((Cl + 1) * (ρ⁻¹ * (|K| + 1)) ^ 3) := by
+          gcongr
+          linarith
+      _ = M := by rw [hM, hL]; ring
+  -- the volume of `B_{κρ}`
+  have hvol : volume.real (ball (0 : Vec 2) (κ * ρ)) ≤ 4 * κ ^ 2 * ρ ^ 2 := by
+    have hle := measureReal_mono (μ := volume) (ball_subset_closedBall (0 : Vec 2) (κ * ρ))
+      measure_closedBall_lt_top.ne
+    refine hle.trans (le_of_eq ?_)
+    rw [measureReal_def, Real.volume_pi_closedBall _ (by positivity), Fintype.card_fin,
+      ENNReal.toReal_ofReal (by positivity)]
+    ring
+  -- Step 5 at `e/2`
+  have he2 : euclideanNorm ((1 / 2 : ℝ) • e) < 1 := by
+    rw [euclideanNorm_smul_l369]
+    rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+    linarith
+  have hstep := h5 P hP S _ he2 i T hT (κ * ρ) (by positivity) χ hχs hχc hsupp M hM0 hlap
+  have hfun : (fun a' => |(∫ x, p427Xi S.doubleHalf a' e x i * χ x) -
+      ∫ x, p427Xi S.doubleHalf a' e x i * heatSmooth T χ x|) =
+      fun a' => 2 * |(∫ x, p427Xi S a' ((1 / 2 : ℝ) • e) x i * χ x) -
+        ∫ x, p427Xi S a' ((1 / 2 : ℝ) • e) x i * heatSmooth T χ x| := by
+    funext a'
+    simp only [p427Xi_doubleHalf, Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul]
+    rw [← mul_sub, abs_mul, abs_two]
+  rw [hfun]
+  refine (hstep.const_mul two_pos).mono_scale ?_
+  have hT0 : 0 ≤ T ^ (1 / 2 : ℝ) := by positivity
+  have hρρ : ρ⁻¹ ^ 3 * ρ ^ 2 = ρ⁻¹ := by field_simp
+  calc 2 * (C₅ * M * T ^ (1 / 2 : ℝ) * volume.real (ball (0 : Vec 2) (κ * ρ)))
+      ≤ 2 * (C₅ * M * T ^ (1 / 2 : ℝ) * (4 * κ ^ 2 * ρ ^ 2)) := by gcongr
+    _ = 2 * (C₅ * L * (4 * κ ^ 2)) * T ^ (1 / 2 : ℝ) * (ρ⁻¹ ^ 3 * ρ ^ 2) := by rw [hM]; ring
+    _ = _ := by rw [hρρ]
 
 end QSH
