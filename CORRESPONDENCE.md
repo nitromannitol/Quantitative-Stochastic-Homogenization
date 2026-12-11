@@ -6338,6 +6338,12 @@ side is $O(L^{-2})$.
   `q ∈ Ā_k`, with `|q| ≤ C(k, d, Λ) ‖τ‖_r` on `B_r` (`‖τ‖_r = ∑ |τ_u| r^{|u|}`, `polyWeightedL1`); the correction
   `x_{i₀}² M` by the downward induction of `monomial_mem_map_polyDivGrad` (`exists_harmonic_flat_correction`) after
   the rotation `halfSpaceFrame`; the bound is used for the erratum E-3.35-q.
+- **Taylor polynomial at the boundary point** (`Ch03/Sec05/Lemma335Taylor.lean`, plan row H2, gap G5), filled gap
+  (AKM 7878-7880, "Lemma 3.30 and the previous display imply the result": the Taylor polynomial of `v_r` at `0 ∈ ∂E_r`
+  and its `ā`-harmonicity are not printed): `exists_boundaryTaylorPoly`, for `v` smooth on a convex open `U` with
+  `‖D^m v‖ ≤ M_m` on `U` (`m ≤ k + 1`) the limits of the derivatives along `y₀/(n + 1) → 0` give `P` of degree `≤ k`,
+  `|v − P| ≤ M_{k+1}‖x‖^{k+1}/(k+1)!` on `U`, and `P ∈ Ā_k` when `∑ A_{ij}∂_i∂_j v = 0` on `U`
+  (`sum_fderiv_fderiv_eq_zero_of_hasWeakDivergence` from the weak equation).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
