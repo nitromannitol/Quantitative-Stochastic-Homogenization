@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch09.HomogenizedKernel
+import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevRescaled
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Estimates966970Of
 import QuantitativeStochasticHomogenization.AppD.LemmaD3
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma67Product
@@ -59,13 +60,6 @@ theorem hasWeakPartialDerivative_of_contDiff {h : Vec d → ℝ} (hh : ContDiff 
     exact integral_coordinateDerivative_eq_zero hψ i
   have h2 := hasWeakPartialDerivative_mul_smooth h1 hh
   simpa only [one_mul, mul_zero, zero_add] using h2
-
-/-- Iterated classical derivatives of a smooth function are smooth. -/
-theorem contDiff_foldr_coordinateDerivative {h : Vec d → ℝ} (hh : ContDiff ℝ (⊤ : ℕ∞) h)
-    (l : List (Fin d)) : ContDiff ℝ (⊤ : ℕ∞) (l.foldr coordinateDerivative h) := by
-  induction l with
-  | nil => exact hh
-  | cons i l ih => exact contDiff_coordinateDerivative_top ih i
 
 /-- A continuous function under `c(1 + |x|²)P̄(1, x)` is in `L²(ℝ^d)`. -/
 theorem memLp_two_of_le_homogenizedHeatKernel_one {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
@@ -141,7 +135,7 @@ theorem isSobolevFamily_homogenizedHeatKernel_one {A : Mat d} (hsymm : A.transpo
   have hs : ContDiff ℝ (⊤ : ℕ∞) (homogenizedHeatKernel A 1) :=
     (contDiff_homogenizedHeatKernel A 1).of_le le_top
   refine ⟨rfl, fun l hl => ?_, fun l i _ => ?_⟩
-  · have hcont := (contDiff_foldr_coordinateDerivative hs l).continuous
+  · have hcont := (QSH.contDiff_foldr_coordinateDerivative l hs).continuous
     rcases l with _ | ⟨i, _ | ⟨j, _ | ⟨k, l⟩⟩⟩
     · refine memLp_two_of_le_homogenizedHeatKernel_one hsymm hA hΛ hcont (c := 1) fun x => ?_
       simp only [List.foldr_nil]
@@ -167,7 +161,7 @@ theorem isSobolevFamily_homogenizedHeatKernel_one {A : Mat d} (hsymm : A.transpo
             rw [abs_div, abs_div]; norm_num
         _ ≤ 1 + euclideanSq x := by linarith [euclideanSq_nonneg_hk x]
     · simp at hl
-  · exact hasWeakPartialDerivative_of_contDiff (contDiff_foldr_coordinateDerivative hs l) i
+  · exact hasWeakPartialDerivative_of_contDiff (QSH.contDiff_foldr_coordinateDerivative l hs) i
 
 /-- (A1) for `f = P̄(1, ·)`: `∂_iP̄(1, ·) ∈ L¹(ℝ^d)`. -/
 theorem integrable_coordinateDerivative_homogenizedHeatKernel_one {A : Mat d}
@@ -242,7 +236,7 @@ theorem homogenizedHeatKernel_one_le_gaussian {A : Mat d} (hsymm : A.transpose =
         exact neg_le_neg hq
 
 /-- `(1 + r)e^{−2εr} ≤ (1 + 1/ε)e^{−εr}`. -/
-theorem one_add_mul_exp_le {ε r : ℝ} (hε : 0 < ε) (hr : 0 ≤ r) :
+theorem one_add_mul_exp_neg_two_mul_le {ε r : ℝ} (hε : 0 < ε) (hr : 0 ≤ r) :
     (1 + r) * Real.exp (-(2 * ε * r)) ≤ (1 + 1 / ε) * Real.exp (-(ε * r)) := by
   have h1 := pow_mul_exp_neg_le 1 hε hr
   rw [pow_one, pow_one, Nat.factorial_one, Nat.cast_one] at h1
@@ -297,7 +291,7 @@ theorem integrable_classMajorant {Λ : ℝ} (hΛ : 0 < Λ) : Integrable (classMa
     one_pos (C := c₀ * (1 + 1 / (Λ⁻¹ / 8))) fun x => ?_
   have hr := euclideanSq_nonneg_hk x
   rw [abs_of_nonneg (classMajorant_nonneg Λ x)]
-  have h := one_add_mul_exp_le (by positivity : 0 < Λ⁻¹ / 8) hr
+  have h := one_add_mul_exp_neg_two_mul_le (by positivity : 0 < Λ⁻¹ / 8) hr
   have e1 : -Λ⁻¹ * euclideanSq x / (4 * 1) = -(2 * (Λ⁻¹ / 8) * euclideanSq x) := by ring
   have e2 : -(Λ⁻¹ / 2) * euclideanSq x / (4 * 1) = -(Λ⁻¹ / 8 * euclideanSq x) := by ring
   unfold classMajorant
@@ -395,7 +389,7 @@ theorem homogenizedHeatKernel_one_class_le {Λ : ℝ} (hΛ : 0 < Λ) :
   have hL2 : ∀ l : List (Fin d), l.length ≤ 2 →
       (eLpNorm (l.foldr coordinateDerivative (homogenizedHeatKernel A 1)) 2 volume).toReal ≤ N₂ :=
     fun l hl => ENNReal.toReal_mono hfin (eLpNorm_mono_real
-      (contDiff_foldr_coordinateDerivative hs l).continuous.aestronglyMeasurable fun x => by
+      (QSH.contDiff_foldr_coordinateDerivative l hs).continuous.aestronglyMeasurable fun x => by
         rw [Real.norm_eq_abs]; exact abs_foldr_le_classMajorant hsymm hA l hl x)
   have hint := integrable_classMajorant (d := d) hΛ
   have hL1 : ∀ i : Fin d,

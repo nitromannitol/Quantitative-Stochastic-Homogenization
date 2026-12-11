@@ -5,6 +5,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma915Two
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma918Bridges
 import QuantitativeStochasticHomogenization.Ch04.Sec06.Remark428Statement
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationData
+import QuantitativeStochasticHomogenization.Ch09.Sec02.MeasurableCorrectorsProof
 
 /-!
 # Lemma 9.14 for `d = 2`: (9.65) from (9.69), (4.7) and Remark 4.28
@@ -20,7 +21,7 @@ u_e(t, x) = ∂_t m(t, x) · e and |m(1, x)| ⩽ C, this gives us (9.65) in the 
 | book step (AKM.txt) | Lean | status |
 |---|---|---|
 | 23207–23212: Remark 4.28 at `f = P̄(1, ·)` (with `P̄(r², ·) = f_r`) | `comparison_of_remark428`, `homogenizedHeatKernel_sq_eq` | printed step proved; input b23b open |
-| 23207–23212: (4.7) at the centre `x` between the scales `1` and `√s′` | `Lemma915.scale_centre_two` (from (4.147), qa-269 form, by the stationarity transfer) | proved from team A's (4.147), open |
+| 23207–23212: (4.7) at the centre `x` between the scales `1` and `√s′` | `Lemma915.scale_centre_two` (scales `1 → 2` by (4.148)'s argument with (4.2), `2 → √s′` by (4.147), qa-269 form, by the stationarity transfer; filled gap 5) | proved from team A's (4.147), open |
 | 23207–23212: the display `∫_{1+s′}^{1+s} u_e = O_σ(C log^{1/2}(2 + s′/s))`, used at `s = 1` | `exists_corrector_bound`, `estimate_9_69_smul_of` | printed step proved; inputs open |
 | 23213–23214: "As u_e = ∂_t m · e and \|m(1, x)\| ⩽ C, this gives us (9.65) in the case d = 2" | `abs_greenMoment_coord_le`, `estimate_9_65_two_of` | printed step proved; inputs open |
 | Lemma 9.14 | `lemma_9_14_of` (`d > 2`: `lemma_9_14_three_le_of`) | printed steps proved; inputs open (E.1, Theorem 9.1, Lemma 9.6, b23, b23b, (4.147)) |
@@ -34,8 +35,14 @@ Filled gaps:
    (`semigroupSolution_b23_smul_eq`), the same identification as in `semigroupSolution_b23_eq`.
 3. The print uses the display at `s = 1` only. `∫₁² u_e` and `|m(1, x)| ⩽ C` are folded into
    `|m(2, x)| ⩽ C√2` by (9.63). For `t ≤ 3`, (9.63) is used directly (`estimate_9_65_bounded_time`).
-4. `Λ = 1`: every coefficient field is the identity and `0` is a corrector (`zeroCorrectorOne`).
+4. `Λ = 1`: every coefficient field is the identity and `0` is a corrector (`QSH.zeroCorrectorOne`,
+   `MeasurableCorrectorsProof.lean`).
    The corrector term then vanishes and neither (4.7) nor Remark 4.28 is used.
+5. (4.7) below its printed range: (4.7) is printed for `r ∈ [2, ∞)` (AKM.txt 8281–8291), and the
+   print applies it at `r = √s′ ≥ 1` (here between the scales `1` and `√(t − 1)`).
+   `Lemma915.scale_centre_two` goes from scale `1` to `2` by the argument of (4.148) with (4.2)
+   (AKM.txt 11650–11689; `aeOsBound_abs_heatAverage_sub_log`), and from `2` to `√(t − 1)` by
+   (4.147). The same tools; the fill is marked in `Lemma915Two`'s route table.
 -/
 
 open MeasureTheory Set Filter
@@ -69,28 +76,6 @@ theorem homogenizedHeatKernel_sq_eq (A : Mat 2) {r : ℝ} (hr : 0 < r) (w : Vec 
   simp only [Nat.cast_ofNat] at e1 ⊢
   rw [e1, Real.rpow_neg_one, Real.rpow_neg_one, e2, e3, e4, mul_one, mul_inv]
   ring
-
-/-! ## The zero corrector for `Λ = 1` -/
-
-/-- For `Λ = 1` every coefficient field is the identity (`coefficientField_one_eq`), and `0` is a
-corrector of every slope. -/
-def zeroCorrectorOne {d : ℕ} {P : Measure (CoefficientField d 1)} (e : Vec d) : Corrector P e where
-  potential := fun _ _ => 0
-  grad := fun _ _ => 0
-  measurable_grad := measurable_const
-  weak_gradient := Eventually.of_forall fun _ => Remark319Stationary.hasWeakGradient_zero
-  locally_square_integrable := Eventually.of_forall fun _ _ _ => ⟨MemLp.zero, MemLp.zero⟩
-  stationary := fun _ => Eventually.of_forall fun _ => Eventually.of_forall fun _ => rfl
-  harmonic := Eventually.of_forall fun a => by
-    have h : (fun x => (a x).mulVec (e + (fun _ : Vec d => (0 : Vec d)) x)) = fun _ => e := by
-      funext x
-      have := Lemma918Bridges.coefficientField_one_eq a x
-      simp only [add_zero]
-      show (a.field x).mulVec e = e
-      rw [this, Matrix.one_mulVec]
-    rw [h]
-    exact hasWeakDivergence_const_field e
-  sublinear := Eventually.of_forall fun _ => by simp
 
 /-! ## The comparison step: Remark 4.28 at `f = P̄(1, ·)`, uniformly in `ā` -/
 
@@ -160,8 +145,11 @@ theorem euclideanNorm_half_inv_smul_unitVector_lt {Λ : ℝ} (hΛ : 1 ≤ Λ) (k
 (`Lemma915.scale_centre_two`, from (4.147), team A's Proposition 4.27, at a general centre by the
 stationarity transfer). For `Λ = 1`: the zero corrector, `W = 0`.
 
-Filled gap: `Λ = 1` is not separated in the print; the corrector is `0` there
-(`zeroCorrectorOne`). -/
+Filled gaps: `Λ = 1` is not separated in the print; the corrector is `0` there
+(`QSH.zeroCorrectorOne`, `MeasurableCorrectorsProof.lean`). R1: `e = (2Λ)⁻¹e_k ∈ B₁`, which is
+where `B₁` is needed (`euclideanNorm_half_inv_smul_unitVector_lt`). (4.7) below its printed range
+`r ≥ 2` (AKM.txt 8281–8291): `Lemma915.scale_centre_two` goes from scale `1` to `2` by the argument
+of (4.148) with (4.2) (AKM.txt 11650–11689) and from `2` to `√(t − 1)` by (4.147). -/
 theorem exists_corrector_bound (h428 : remark_4_28_statement) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (h427 : 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
       ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
@@ -186,7 +174,7 @@ theorem exists_corrector_bound (h428 : remark_4_28_statement) {Λ : ℝ} (hΛ : 
   rcases hΛ.eq_or_lt with h1 | hΛ1
   · subst h1
     refine ⟨1 / Real.log 2 ^ σ⁻¹, by positivity, fun P hP k =>
-      ⟨zeroCorrectorOne _, fun y t ht => ⟨fun _ => 0, ?_, ?_⟩⟩⟩
+      ⟨QSH.zeroCorrectorOne P _, fun y t ht => ⟨fun _ => 0, ?_, ?_⟩⟩⟩
     · have := hP.1
       have h0 := (osBound_of_le_const (P := P) (X := fun _ => (0 : ℝ)) measurable_const hσ0
         one_pos (Eventually.of_forall fun _ => zero_le_one)).aeOsBound_of_ae_eq
@@ -194,7 +182,7 @@ theorem exists_corrector_bound (h428 : remark_4_28_statement) {Λ : ℝ} (hΛ : 
       refine h0.mono_scale ?_
       have hL : 1 ≤ Real.sqrt (Real.log t) + 1 := by linarith [Real.sqrt_nonneg (Real.log t)]
       exact le_mul_of_one_le_right (by positivity) hL
-    · exact Eventually.of_forall fun a => by simp [zeroCorrectorOne]
+    · exact Eventually.of_forall fun a => by simp [QSH.zeroCorrectorOne]
   obtain ⟨Cc, hCc, hc⟩ := comparison_of_remark428 h428 hΛ hσ.1 hσ.2
   obtain ⟨Cm, hCm, hm⟩ := Lemma915.scale_centre_two hΛ1 (h427 hΛ1) (le_max_right σ 1)
     (max_lt hσ.2 (by norm_num))
@@ -424,9 +412,14 @@ theorem estimate_9_65_two_of {Λ : ℝ} (hE1 : propositionE1_statement 2 Λ)
 /-! ## Lemma 9.14 -/
 
 /-- **Lemma 9.14** (AKM.txt 23129–23256): `d > 2` from `lemma_9_14_three_le_of`; `d = 2` from
-(9.63), (9.64) and `estimate_9_65_two_of`. Printed steps proved; inputs open (Proposition E.1,
-Theorem 9.1, Lemma 9.6, (9.3) in the form of b23, Remark 4.28 (b23b, bounded-class form) and
-(4.147) of Proposition 4.27 in the form of team A's statement qa-269, as in `lemma_9_15_of`). -/
+(9.63), (9.64) and `estimate_9_65_two_of`. Printed steps proved; inputs open:
+* `hE1`: Proposition E.1 (`propositionE1_statement`);
+* `h91`: Theorem 9.1 (`theorem_9_1_statement`);
+* `h96`: Lemma 9.6 (`lemma_9_6_statement`);
+* `hb23`: (9.3) in the form of b23 (`correctorRepresentation_9_3_statement`);
+* `h428`: Remark 4.28 in its bounded-class form, b23b (`remark_4_28_statement`);
+* `h427`: (4.147) of Proposition 4.27 in the form of team A's statement qa-269, as in
+  `lemma_9_15_of`. -/
 theorem lemma_9_14_of
     (hE1 : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → propositionE1_statement d Λ)
     (h91 : theorem_9_1_statement) (h96 : lemma_9_6_statement)

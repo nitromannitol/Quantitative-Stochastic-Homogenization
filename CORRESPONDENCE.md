@@ -3405,9 +3405,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   printed, by `abs_le_pieces_9_69` (change of variables, (9.8) on `[0, 1]`, 23251-23254),
   `aeOsBound_tail_9_69` (Theorem 9.1 and Lemma A.4 on `∫_{T+s}^{T+s'} u`) and
   `aeOsBound_err_9_69` (Lemma A.4 on the errors over `(1, T]`, 23239-23250).
-- `QSH.Lemma914.estimate_9_69_of`: (9.69) with `∫_{1+s'}^{1+s}` as printed, from
-  `bound_9_69_finite` along `T = n + 3` and (9.3) in the limit form of b23
-  (`correctorRepresentation_9_3_statement`, open input), with `e = Λ⁻¹e_k`. Inputs open
+- `QSH.Lemma914.estimate_9_69_of`: (9.69) with `∫_{1+s'}^{1+s}` as printed, with `e = Λ⁻¹e_k`:
+  the case `c = 1` of `estimate_9_69_smul_of` (from `bound_9_69_finite` along `T = n + 3` and (9.3)
+  in the limit form of b23, `correctorRepresentation_9_3_statement`, open input). Inputs open
   (Proposition E.1, Theorem 9.1, Lemma 9.6, b23).
 - `QSH.Lemma914.estimate_9_69_smul_of`: (9.69) for `e = (cΛ⁻¹)e_k`, `0 < c ≤ 1` (in D5 `c = 1/2`,
   so that `e ∈ B₁` for every `Λ ≥ 1`), `φ_e ∗ (P̄(s') − P̄(s)) − c∫_{1+s'}^{1+s} u = O_σ(C)`. Filled
@@ -3435,9 +3435,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (4.147) in the qa-269 form). Filled gaps: Remark 4.28 uniformly in the law through the bounded
   class (ruling D5-unif, `homogenizedHeatKernel_one_class_le`); `e = (2Λ)⁻¹e_k` (R1); the display at
   `s = 1` only, with `|m(2, x)| ≤ C√2` by (9.63); `t ≤ 3` by (9.63); `Λ = 1` by the zero corrector
-  (`zeroCorrectorOne`). Printed step proved; inputs open.
-- `QSH.Lemma914.lemma_9_14_of`: `lemma_9_14_statement` from Proposition E.1, Theorem 9.1, Lemma 9.6,
-  (9.3) (b23), Remark 4.28 (b23b) and (4.147) (as in `lemma_9_15_of`); `d > 2` by
+  (`QSH.zeroCorrectorOne`, `Ch09/Sec02/MeasurableCorrectorsProof.lean`); (4.7) below its printed
+  range `r ∈ [2, ∞)` (AKM.txt 8281-8291; the print applies it at `r = √s' ≥ 1`):
+  `Lemma915.scale_centre_two` goes from scale `1` to `2` by the argument of (4.148) with (4.2)
+  (AKM.txt 11650-11689, `aeOsBound_abs_heatAverage_sub_log`) and from `2` to `√(t - 1)` by (4.147),
+  the fill marked in `Lemma915Two`'s route table. Printed step proved; inputs open.
+- `QSH.Lemma914.lemma_9_14_of`: `lemma_9_14_statement` from Proposition E.1
+  (`propositionE1_statement`), Theorem 9.1 (`theorem_9_1_statement`), Lemma 9.6
+  (`lemma_9_6_statement`), (9.3) (b23, `correctorRepresentation_9_3_statement`), Remark 4.28 (b23b,
+  `remark_4_28_statement`) and (4.147) (`h427`, qa-269, as in `lemma_9_15_of`); `d > 2` by
   `lemma_9_14_three_le_of`. Printed steps proved; inputs open.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)

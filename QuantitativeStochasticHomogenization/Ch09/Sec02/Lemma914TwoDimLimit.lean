@@ -590,67 +590,6 @@ theorem semigroupSolution_b23_smul_eq {G : CoefficientField d Λ → ℝ → Vec
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
 
-/-- **(9.69)**, AKM.txt 23202–23256: for `0 < s < s'` and every `x`,
-`(φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x) − ∫_{1+s'}^{1+s} u_e(t, x) dt = O_σ(C)`, with `e = Λ⁻¹e_k`
-and `u_e = momentSolution G k` (so that `∂ₜm·e_k = Λ u_e`, `deriv_greenMoment_eq`), for any
-corrector `φ_e` (its additive constant cancels). Printed step proved; inputs open (Proposition
-E.1, Theorem 9.1, Lemma 9.6, b23).
-
-Filled gaps: "sending T → ∞" in an `O_σ` bound by Fatou's lemma (`aeOsBound_abs_of_tendsto`, along
-`T = n + 3`); `e = Λ⁻¹e_k` and b23's `u_e` identified with `momentSolution`
-(`semigroupSolution_b23_eq`); the identity for `t ∈ [1, 2)` by (9.8) (`estimate_identity_9_69`). -/
-theorem estimate_9_69_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1_statement)
-    (h96 : lemma_9_6_statement) (hb23 : correctorRepresentation_9_3_statement d Λ)
-    (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ : ℝ} (hσ : σ ∈ Ioo (0 : ℝ) 2) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
-      (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
-      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
-      IsGreenFunctionData P G DxG DyG → ∀ (k : Fin d) (φ : Corrector P (Λ⁻¹ • unitVector k))
-        (x : Vec d) (s s' : ℝ), 0 < s → s < s' →
-        AEOsBound P (fun a => |(∫ y, φ.potential a y *
-            (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
-              homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) -
-            ∫ t in (1 + s')..(1 + s), momentSolution G k a t x|) σ C := by
-  obtain ⟨A, B, hA, hB, hfin⟩ := bound_9_69_finite hE1 h91 h96 hd hΛ hσ
-  refine ⟨A, hA, fun P G DxG DyG hD k φ x s s' hs hss => ?_⟩
-  have hD' := isSemigroupDecayData_moment (by linarith) hD k
-  have hseq : Tendsto (fun n : ℕ => (n : ℝ) + 3) atTop atTop :=
-    tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
-  have hγ : 0 < (1 : ℝ) / 2 + (d : ℝ) / 4 := by positivity
-  refine aeOsBound_abs_of_tendsto (X := fun (n : ℕ) a =>
-      (∫ t in (0 : ℝ)..((n : ℝ) + 3), ∫ y, momentSolution G k a t y *
-        (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
-          homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) -
-        ∫ t in (1 + s')..(1 + s), momentSolution G k a t x)
-    (θn := fun n : ℕ => A + B * (s' - s) * ((n : ℝ) + 3) ^ (-((1 : ℝ) / 2 + (d : ℝ) / 4)))
-    ?_ (fun n => ?_) ?_ hA
-  · have h := hb23 hd hΛ P G DxG DyG hD (Λ⁻¹ • unitVector k) φ
-    filter_upwards [h] with a ha
-    obtain ⟨-, -, hT⟩ := ha x s s' hs (by linarith)
-    refine Tendsto.sub_const ((hT.comp hseq).congr' (Eventually.of_forall fun n => ?_)) _
-    show (∫ t in (0 : ℝ)..((n : ℝ) + 3), ∫ y,
-        semigroupSolution (fun a y => (a y).mulVec (Λ⁻¹ • unitVector k)) DyG a t y *
-          (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
-            homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) =
-      ∫ t in (0 : ℝ)..((n : ℝ) + 3), ∫ y, momentSolution G k a t y *
-        (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
-          homogenizedHeatKernel (homogenizedMatrix P) s (x - y))
-    refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht => ?_)
-    have hn : (0 : ℝ) ≤ (n : ℝ) + 3 := by positivity
-    rw [uIoc_of_le hn] at ht
-    have ht0 : 0 < t := ht.1
-    congr 1
-    funext y
-    rw [semigroupSolution_b23_eq hD.family a k ht0 y]
-  · have hn : (2 : ℝ) < (n : ℝ) + 3 := by
-      have := n.cast_nonneg (α := ℝ)
-      linarith
-    exact hfin P _ G DxG _ hD' x s s' hs hss ((n : ℝ) + 3) hn
-  · have h0 := (tendsto_rpow_neg_atTop hγ).comp hseq
-    have h1 := (tendsto_const_nhds (x := A)).add ((tendsto_const_nhds (x := B * (s' - s))).mul h0)
-    rw [mul_zero, add_zero] at h1
-    exact h1
-
 /-- **(9.69) for `e = (cΛ⁻¹)e_k`, `0 < c ≤ 1`** (the normalization R1 of Lemma 9.14 for `d = 2`
 takes `c = 1/2`, so that `e ∈ B₁` for every `Λ ≥ 1`): for `0 < s < s'` and every `x`,
 `(φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x) − c ∫_{1+s'}^{1+s} u(t, x) dt = O_σ(C)` with
@@ -722,6 +661,34 @@ theorem estimate_9_69_smul_of (hE1 : propositionE1_statement d Λ) (h91 : theore
     rw [he]
     exact h
   · exact mul_le_of_le_one_left hA.le hc1
+
+/-- **(9.69)**, AKM.txt 23202–23256: for `0 < s < s'` and every `x`,
+`(φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x) − ∫_{1+s'}^{1+s} u_e(t, x) dt = O_σ(C)`, with `e = Λ⁻¹e_k`
+and `u_e = momentSolution G k` (so that `∂ₜm·e_k = Λ u_e`, `deriv_greenMoment_eq`), for any
+corrector `φ_e` (its additive constant cancels). Printed step proved; inputs open (Proposition
+E.1, Theorem 9.1, Lemma 9.6, b23).
+
+The case `c = 1` of `estimate_9_69_smul_of` (`1 · Λ⁻¹ = Λ⁻¹`), whose filled gaps it carries:
+"sending T → ∞" in an `O_σ` bound by Fatou's lemma (`aeOsBound_abs_of_tendsto`, along `T = n + 3`);
+b23's `u_e` identified with `momentSolution` (`semigroupSolution_b23_smul_eq` at `c = 1`, as in
+`semigroupSolution_b23_eq`); the identity for `t ∈ [1, 2)` by (9.8) (`estimate_identity_9_69`). -/
+theorem estimate_9_69_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1_statement)
+    (h96 : lemma_9_6_statement) (hb23 : correctorRepresentation_9_3_statement d Λ)
+    (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ : ℝ} (hσ : σ ∈ Ioo (0 : ℝ) 2) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
+      (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
+      IsGreenFunctionData P G DxG DyG → ∀ (k : Fin d) (φ : Corrector P (Λ⁻¹ • unitVector k))
+        (x : Vec d) (s s' : ℝ), 0 < s → s < s' →
+        AEOsBound P (fun a => |(∫ y, φ.potential a y *
+            (homogenizedHeatKernel (homogenizedMatrix P) s' (x - y) -
+              homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) -
+            ∫ t in (1 + s')..(1 + s), momentSolution G k a t x|) σ C := by
+  obtain ⟨C, hC, h⟩ := estimate_9_69_smul_of hE1 h91 h96 hb23 hd hΛ hσ
+  refine ⟨C, hC, fun P G DxG DyG hD k φ x s s' hs hss => ?_⟩
+  have h1 := h P G DxG DyG hD k 1 one_pos le_rfl
+  rw [show (1 : ℝ) * Λ⁻¹ = Λ⁻¹ from one_mul _] at h1
+  simpa only [one_mul] using h1 φ x s s' hs hss
 
 end Lemma914
 
