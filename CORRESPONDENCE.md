@@ -6146,6 +6146,13 @@ side is $O(L^{-2})$.
   T^{−d/2}exp(−α|x − y|²/(4T)))` by (9.65) (`display_9_91`; Lemma 9.14 a hypothesis). Minor slip (RULING c95h,
   CORRESPONDENCE only): the right side of (9.91) has the argument `((t + s)/α, x − y)`, not the printed
   `(t′/β, z − y)`; it is proved with `T = t + s`.
+- `Ch09/Sec02/Lemma919Display93.lean` (c95k, (9.93) and the semigroup step of (9.97), AKM.txt 23836-23857, 23907-23910):
+  `abs_integral_mul_green_le`: "by the semigroup property and the Nash–Aronson bound for P", for one term: if
+  `|f(z)| ≤ MΦ(t′/β, z − y)` then `|∫ f P(r, x, ·)| ≤ CM(r + t′)^{−d/2}exp(−β|x − y|²/(4(r + t′)))` (deterministic; (E.7)
+  at the exponent `β`, `Lemma918Bridges.green_gaussian_bound`, and `lintegral_heatKernel_mul_gauss`). (9.93) at one
+  coefficient field (`abs_dtm_grad_le`, by (9.90)) and in the book's sense (`display_9_93`: majorant
+  `X = C|∂ₜm(t′, y)|(t′)^{−1/2} ≤ O_σ(C(t′)^{−3/2})` by (9.64), `t′ ≥ 1`, `d ≥ 2`; for `d = 2` without the printed
+  `log^{1/2}(1 + t′)`, a stronger bound since (9.64) has no logarithm).
 - Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
