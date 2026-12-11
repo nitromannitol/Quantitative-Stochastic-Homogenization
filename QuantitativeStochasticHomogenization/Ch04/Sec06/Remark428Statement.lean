@@ -10,6 +10,16 @@ polynomially decaying `f`); hypotheses `∇f ∈ L¹` and `∫ |z||f| < ∞` add
 on lc-chk2's check `coord-check-b23b-erratum`). The exercise estimate is used in its `L¹` form; the
 closing paragraph ("by density, we only require that f ∈ W^{1,1}") is not formalized.
 
+Quantifier order (ruling D5-unif, lc-coord2, bounded-class form): the constant is `C(M, s, Λ)`,
+chosen before `f` and before the law, uniform over the `f` with `∫ f = 1`, (A1), (A2) and
+`‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f(z)| dz ≤ M`; the printed `C(f, s, Λ)` read through the quantities on
+which the printed proof makes it depend (`‖∇f‖_{L¹}` at AKM.txt 12130, `∫ |z||f|` through the `L¹`
+form of the exercise estimate at 12145). Lemma 9.14 for `d = 2` uses (4.169) with `f = P̄(1, ·)`,
+which depends on the law through `ā`. Stronger than printed (uniform `C` over a bounded class):
+the printed proof gives it; Lemma 9.14 for `d = 2` needs it.
+The class bound is `(∑ᵢ ∫ |g [i]|) + ∫ |z||f| ≤ …` with the sum bracketed (an unbracketed `∫` binder
+would take the `+ ∫ |z||f|` into its body).
+
 Armstrong–Kuusi–Mourrat, Section 4.6, AKM.txt 12097–12104, verbatim (text extraction):
 
 "Remark 4.28 The choice of the heat kernel in the statement ´of the estimates (4.6)
@@ -46,8 +56,12 @@ Reading choices (one line each):
    `g [i] = ∂_i f`); `∫_{R²} f = 1`: `∫ x, f x = 1` (this forces `f ∈ L¹`). Erratum E-4.28-f:
    (A1) `∀ i, Integrable (g [i])` (`∇f ∈ L¹`) and (A2) `Integrable (fun z => euclideanNorm z * f z)`
    (`∫ |z||f(z)| dz < ∞`).
-3. `C(f, s, Λ)`: one `C > 0` chosen after `f`, `s`, `Λ` and before the law `P` (and `S`, `e`, `r`,
-   `x`), as in `theorem_4_1_oscillation_log`.
+3. `C(f, s, Λ)`: one `C > 0` chosen after `M`, `s`, `Λ` and before `f`, `g` and the law `P` (and
+   `S`, `e`, `r`, `x`), uniform over the class `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M` (ruling
+   D5-unif). `‖f‖_{H²}`: the sum of the `L²` norms of the family entries of length `≤ 2`,
+   `‖g []‖₂ + ∑ᵢ ‖g [i]‖₂ + ∑ᵢⱼ ‖g [i, j]‖₂` (the library has no `H²(ℝ^d)` norm of a Sobolev family;
+   this sum is equivalent to the usual norm); `‖∇f‖_{L¹}`: `∑ᵢ ∫ |g [i]|`; `∫ |z||f(z)| dz`:
+   `∫ z, euclideanNorm z * |f z|`.
 4. `Λ`: the standing `1 ≤ Λ`; the law: `LawHypotheses P`; the corrector `φ_e`:
    `(S.corrector e).potential` for `S : HomogenizationData P`. The difference in (4.169) does not
    see the additive constant of `φ_e` (both kernels have mass one).
@@ -85,17 +99,25 @@ namespace QSH
 /-- ERRATUM (E-4.28-f): the printed `f ∈ H²(R²)` is too weak for the printed proof; hypotheses
 (A1) `∇f ∈ L¹` and (A2) `∫ |z||f| < ∞` added.
 
-**Remark 4.28, (4.169)** (`d = 2`), AKM.txt 12097–12104: for `f ∈ H²(ℝ²)` with `∫ f = 1`, (A1),
-(A2), and `s ∈ (0, 2)` there is `C(f, s, Λ)` such that, with `f_r(x) = r^{−2} f(x/r)`, for every
-`e ∈ B₁`, `r ≥ 1` and `x`, `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ f_r)(x)| ≤ O_s(C)`.
+**Remark 4.28, (4.169)** (`d = 2`), AKM.txt 12097–12104: for `M` and `s ∈ (0, 2)` there is
+`C(M, s, Λ)` such that for every `f ∈ H²(ℝ²)` with `∫ f = 1`, (A1), (A2) and
+`‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f(z)| dz ≤ M`, with `f_r(x) = r^{−2} f(x/r)`, for every `e ∈ B₁`,
+`r ≥ 1` and `x`, `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ f_r)(x)| ≤ O_s(C)`. The printed `C(f, s, Λ)` in the
+bounded-class form (ruling D5-unif): `C` is chosen before `f` and before the law. Stronger than
+printed (uniform `C` over a bounded class): the printed proof gives it; Lemma 9.14 for `d = 2`
+needs it.
 
 Open input (b23b); statement draft for review, not approved. -/
 def remark_4_28_statement : Prop :=
-  ∀ Λ : ℝ, 1 ≤ Λ → ∀ (f : Vec 2 → ℝ) (g : List (Fin 2) → Vec 2 → ℝ), IsSobolevFamily 2 f g →
+  ∀ Λ : ℝ, 1 ≤ Λ → ∀ M : ℝ, ∀ s : ℝ, 0 < s → s < 2 →
+    ∃ C : ℝ, 0 < C ∧ ∀ (f : Vec 2 → ℝ) (g : List (Fin 2) → Vec 2 → ℝ), IsSobolevFamily 2 f g →
+    ∫ x, f x = 1 →
     (∀ i : Fin 2, Integrable (g [i]) volume) →
     Integrable (fun z => euclideanNorm z * f z) volume →
-    ∫ x, f x = 1 → ∀ s : ℝ, 0 < s → s < 2 →
-    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
+    (eLpNorm (g []) 2 volume).toReal + ∑ i : Fin 2, (eLpNorm (g [i]) 2 volume).toReal +
+        ∑ i : Fin 2, ∑ j : Fin 2, (eLpNorm (g [i, j]) 2 volume).toReal +
+        (∑ i : Fin 2, ∫ z, |g [i] z|) + ∫ z, euclideanNorm z * |f z| ≤ M →
+    ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
       ∀ S : HomogenizationData P, ∀ e : Vec 2, euclideanNorm e < 1 →
       ∀ r : ℝ, 1 ≤ r → ∀ x : Vec 2,
         (∀ᵐ a ∂P, Integrable (fun z => heatKernel x r z * (S.corrector e).potential a z) volume ∧
