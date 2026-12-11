@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem46Localization
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421Bridge
+import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenFromSlope
 
 /-!
 # Theorem 4.6 (iv) without the excluded corner: Step 4 of the printed proof at the exponent `s`
