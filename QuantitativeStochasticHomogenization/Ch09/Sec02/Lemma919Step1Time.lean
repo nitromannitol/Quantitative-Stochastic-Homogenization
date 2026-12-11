@@ -16,9 +16,9 @@ Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 24035-24037: "
   `1_N|Ĩ|`, with `N` a measurable full-measure set of times on which (9.87) holds a.s.;
   `∫|I| = ∫1_N|Ĩ|` a.s. Off `N`, `X = 0` satisfies the hypothesis of Lemma A.4 trivially.
 * `integral_weight_9_86_le`: the time integral of the weight of (9.101), (9.91) and (9.97) with the
-  factor `dimLog(1 + t′)` kept inside, `≤ 42 dimLog(1 + t)t^{−1/2}`: the printed `log^{1/2}(1 + t)` of
-  (9.86) (c95f §2: `log(1 + t′) ≤ log(1 + t) + log(t′/t)` for `t′ ≥ t`; the second part is paid by
-  the decay in `t′`).
+  factor `dimLog(1 + t′)` kept inside, `≤ 42 dimLog(1 + t)t^{−1/2}`: the printed
+  `log^{1/2}(1 + t)` of (9.86) (c95f §2: `log(1 + t′) ≤ log(1 + t) + log(t′/t)` for `t′ ≥ t`; the
+  second part is paid by the decay in `t′`).
 -/
 
 open MeasureTheory Set Filter intervalIntegral

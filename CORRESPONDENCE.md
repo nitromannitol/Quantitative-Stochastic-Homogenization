@@ -6915,8 +6915,8 @@ side is $O(L^{-2})$.
   leaves the integration to the reader).
 - `Ch09/Sec02/Lemma919Step1Time.lean`, `Ch09/Sec02/Lemma919Step1.lean` (c95q, Step 1 for `s ≥ 2`, (9.86),
   AKM.txt 23730-24037): `perTime_9_86` combines (9.101), (9.91), (9.97) through (9.87) at one `t′ ∈ N` (the three
-  `O`-bounds added at the exponent `max σ 1`, as in `display_9_101`, and lowered to the common `σ`: the print's
-  `O_σ`, 24036); `lemmaA4_time` is "integrating over time and applying Lemma A.4" (above);
+  `O`-bounds added at the exponent `max σ 1`, as in `display_9_101`, and lowered to the common `σ` of (9.82)
+  (d > 2: the printed `O_{2+δ}` is not supported, RULING c95h Q2; d = 2: the print's `O_σ`)); `lemmaA4_time` is "integrating over time and applying Lemma A.4" (above);
   `integral_weight_9_86_le`: `∫_t^b dimLog(1 + t′)((t′)^{−1}(t′ ∧ (T − t′))^{−1/2} + 2(t′)^{−3/2}) dt′ ≤
   42 dimLog(1 + t)t^{−1/2}`, the factor `dimLog(1 + t′)` kept inside (RULING c95-A4t; c95f §2, by
   `log(1 + t′) ≤ log(1 + t) + log(t′/t)` and `log u ≤ 2u^{1/2}`), which gives the printed `log^{1/2}(1 + t)` of (9.86);

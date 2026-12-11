@@ -300,8 +300,9 @@ theorem measurable_integrandVersion (A : Mat d)
 
 /-- **The space integral of `lemma_9_19_statement` is measurable in `(a, t′)`** (filled gap): a
 measurable `Ĩ` equal to it at every `t′ ∈ (0, T)`, at every coefficient field where `m(·, y)`
-(Lemma 9.14) and the heat averages `(φ_{e_k} ∗ Φ(·))(y)` are differentiable at positive times. Lemma A.4 is applied to `1_N|Ĩ|`, with `N` a measurable
-full-measure set of times on which (9.87) holds a.s.; `∫|I| = ∫1_N|Ĩ|` a.s. (`step1_9_86_of`). -/
+(Lemma 9.14) and the heat averages `(φ_{e_k} ∗ Φ(·))(y)` are differentiable at positive times.
+Lemma A.4 is applied to `1_N|Ĩ|`, with `N` a measurable full-measure set of times on which (9.87)
+holds a.s.; `∫|I| = ∫1_N|Ĩ|` a.s. (`step1_9_86_of`). -/
 theorem exists_measurable_integrand_9_19 (A : Mat d) {DxG DyG : CoefficientField d Λ → ℝ →
     Vec d → Vec d → Vec d} (hG : IsGreenFamily G DxG DyG)
     {u : Fin d → CoefficientField d Λ → Vec d → ℝ}

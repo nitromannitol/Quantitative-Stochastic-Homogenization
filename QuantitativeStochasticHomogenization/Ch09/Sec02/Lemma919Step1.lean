@@ -19,8 +19,10 @@ inside the time integral as `display_9_85_of` uses it.
   by `ae_ae_memLp_gradY` (Filled gap, measurability row). The printed (9.87) is unchanged.
 * `perTime_9_86`: for one `t′ ∈ N`, `|I(·, t′)| ⩽ O_σ(θ(t′))` by combining (9.101), (9.91) and
   (9.97) through (9.87); the three bounds are added at the exponent `max σ 1` (as in
-  `display_9_101`) and lowered to the common `σ` (the print's `O_σ`, 24036). `θ(t′) = C dimLog(1 + t′)
-  ((t′)^{−1}(t′ ∧ (T − t′))^{−1/2} + 2(t′)^{−3/2})T^{−d/2}exp(−α|x − y|²/(4T))` keeps the factor
+  `display_9_101`) and lowered to the common `σ` of (9.82) (d > 2: the printed `O_{2+δ}` is not
+  supported, RULING c95h Q2; d = 2: the print's `O_σ`).
+  `θ(t′) = C dimLog(1 + t′)((t′)^{−1}(t′ ∧ (T − t′))^{−1/2} + 2(t′)^{−3/2})T^{−d/2}
+  exp(−α|x − y|²/(4T))` keeps the factor
   `dimLog(1 + t′)` (RULING c95-A4t).
 * `step1_9_86_of`: Lemma A.4 in time (`lemmaA4_time`, form (a′) of RULING c95-A4t) applied to
   `1_N(t′)|Ĩ(a, t′)|`, `Ĩ` of `exists_measurable_integrand_9_19`, and the time integral
@@ -88,7 +90,8 @@ theorem abs_integral_le_9_87_fixed {Λ : ℝ} (hΛ : 1 ≤ Λ)
 `1 ≤ t′`, `t′ + 1 ≤ T` and `∇_zP(T − t′, x, ·) ∈ L²` almost surely, the space integral of
 `lemma_9_19_statement` is almost surely at most `X ⩽ O_σ(C θ(t′))`, `θ(t′) = weight986 d T t′ ·
 T^{−d/2}exp(−α|x − y|²/(4T))` (the factor `dimLog(1 + t′)` kept, RULING c95-A4t). The three bounds
-are added at the exponent `max σ 1` and lowered to `σ` (the print's `O_σ`, 24036). -/
+are added at the exponent `max σ 1` and lowered to the common `σ` of (9.82) (d > 2: the printed
+`O_{2+δ}` is not supported, RULING c95h Q2; d = 2: the print's `O_σ`). -/
 theorem perTime_9_86 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
