@@ -230,10 +230,11 @@ theorem exists_uniform_commutatorEstimateAt_of_lemma_4_13 (hd : 2 ≤ d) (hΛ : 
 
 /-- **Lemma 4.13 and the linear estimate with constants chosen before the law**: the constants
 `C_F` of `Fluc(s, α)` for a jointly measurable version of `J₁`, `C_R, μ` of Proposition 3.21 at
-`τ`, `C_E` of the expectations (1) at the rate `r^{-α}` and `C_k` of the heat identity (H)
-determine the constants of the commutator estimate (4.34) and of the linear estimate at `(s, α)`,
-for every law satisfying the assumptions and every homogenization data. The commutator estimate
-is Lemma 4.13 (`exists_uniform_commutatorEstimateAt_of_lemma_4_13`), hence `s < 2`. -/
+`τ` and `C_k` of the heat identity (H) determine the constants of the commutator estimate (4.34)
+and of the linear estimate at `(s, α)`, for every law satisfying the assumptions and every
+homogenization data. The commutator estimate is Lemma 4.13
+(`exists_uniform_commutatorEstimateAt_of_lemma_4_13`), hence `s < 2`. The constant `C_E` of the
+expectations (1) and the expectations hypothesis are kept in the statement and not used. -/
 theorem exists_uniform_commutator_linear (hd : 2 ≤ d) (hΛ : 1 < Λ)
     {s α CF τ CR μ CE Ck : ℝ} (hs0 : 0 < s) (hs2 : s < 2) (hα0 : 0 < α)
     (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) (hτ : 0 < τ) (hCR : 0 < CR) (hμ : 0 < μ)
