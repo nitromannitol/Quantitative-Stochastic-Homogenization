@@ -53,13 +53,6 @@ def coarsenedMean (P : Measure (CoefficientField d Λ)) (A : Mat d) (η r : ℝ)
     ((∫ a', J1Heat a' (r • x) (r ^ η) (unitVector j + e) (A.mulVec (unitVector j)) ∂P -
       ∫ a', J1Heat a' (r • x) (r ^ η) (unitVector j - e) (A.mulVec (unitVector j)) ∂P) / 2)
 
-private theorem euclideanNorm_smul' (t : ℝ) (p : Vec d) :
-    euclideanNorm (t • p) = |t| * euclideanNorm p := by
-  have h : euclideanSq (t • p) = t ^ 2 * euclideanSq p := by
-    simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  rw [euclideanNorm, euclideanNorm, h, Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq_eq_abs]
-
 section Identity
 
 variable {P : Measure (CoefficientField d Λ)} (S : HomogenizationData P)
@@ -247,7 +240,7 @@ theorem exists_abs_integral_J1Heat_sub_le (hd : 2 ≤ d) (hΛ : 1 < Λ) (p q : V
   have hsmall : ∀ v : Vec d, euclideanNorm v ≤ euclideanNorm p + euclideanNorm q →
       euclideanNorm (t • v) < 1 := by
     intro v hv
-    rw [euclideanNorm_smul', abs_of_pos ht0, ht, inv_mul_lt_iff₀ hD]
+    rw [euclideanNorm_smul_abs, abs_of_pos ht0, ht, inv_mul_lt_iff₀ hD]
     linarith
   have htp := hsmall p (by linarith)
   have htq := hsmall q (by linarith)

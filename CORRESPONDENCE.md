@@ -6310,7 +6310,7 @@ side is $O(L^{-2})$.
   lc-coord2 2026-12-10, DEVIATIONS row): `tendstoInMeasure_j1PointFluctuation_sub_526` (`Ch05/Sec04/Theorem526.lean`),
   for every `p, q` and `η ∈ (η', 1)`, `η' = etaPrime526 d`, with the intermediate exponent
   `ζ = (max(η, 1 − 4(1−η)/d) + 1)/2`, in `O_s` bounds as in the repair: (5.87) in `O_s` form,
-  `JointVersionAdditivity` (from `jointVersionAdditivity`, Theorem 4.6 (i) + the bounded version) at the window of
+  `JointVersionAdditivity` (from `jointVersionAdditivity`, Theorem 4.6 (i) and Lemma A.3 (i)) at the window of
   `proposition_5_25` (`blockWindow_526`: `s = 3/2`, `γ = (9d+1)/16`, `ηγ > d/2` by `half_lt_mul_gamma_526`), three
   times, at the scales `(r^η, √(r² + r^{2η}))`, `(r^ζ, r)` and `(r^ζ, √(r² + r^{2η}))`; Theorem 4.6 (iii) at `r^ζ`
   (`uniformFluctuationJ1_holds`) integrated against `|Φ(r² − r^{2ζ}) − Φ(r² + r^{2η} − r^{2ζ})|` by Lemma A.4
