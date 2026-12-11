@@ -6479,6 +6479,13 @@ side is $O(L^{-2})$.
   `halfBall_caccioppoli` (σ = ½) replaces the interior Caccioppoli for the gradients; the limit keeps `H¹(E_R)`, the
   equation and the trace `q` (the zero extensions of `v_n − q`, `g_n − gq` converge in `L²(B_R)`). Hypothesis
   `q, gq ∈ L²(E_R)` for every `R` (polynomial traces: `memLp_eval_halfBall`).
+- **(3.53) on a family of sets; (3.46) on half balls for homogeneous `q`** (`Ch03/Sec05/Implication346HalfSpaceStep.lean`,
+  plan row H10b, gap G9), namespace `QSH.HalfSpace346`: `Family353 E k q D` (the facts on the sets `E_r` used by the
+  library proof of (3.53): monotone, `‖q‖_{L̲²(E_{tr})} = t^k ‖q‖_{L̲²(E_r)}`, doubling `‖f‖_{E_r} ⩽ D ‖f‖_{E_{2r}}`,
+  `q ∈ L²(E_r)`); `Family353.increment_le/correction_small/correction_large/bound_353`: (B1), (B2), (B4) and
+  `bound_353` (AKM 6068-6092) for such a family, step by step (a generalization of the ball proof rather than a copy:
+  the balls enter it only through these facts); `family353_halfBall`: the half balls `B_r ∩ H_e` are a family with
+  `D = 2^{d/2}` (`H_e` a cone).
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
