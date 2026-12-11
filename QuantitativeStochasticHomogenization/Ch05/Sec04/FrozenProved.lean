@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenFromCompactTests
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFiniteBallProof
+import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421Bridge
 
 /-!
 # The frozen statements E1–E7
@@ -10,9 +11,10 @@ Theorem 4.1, (4.126), Lemma 5.24, Lemma 5.29 and (5.85), with constants chosen b
 The estimate with compact tests holds for every `d ≥ 2`, `Λ > 1` and `k > 0`
 (`compactTestFiniteBall`), so `UniformCompactTestFiniteBall` holds and the theorems of
 `FrozenFromCompactTests` have no hypothesis: the finite-ball observation at every order, the
-single-slope estimate on the classes `LinearLaw`, Proposition 4.11 at the exponents of the
-bootstrap, the Gaussian gradient bound at the exponent `d/2`, Theorem 4.6 (i) and (iii), (5.58),
-and the frozen statements E1–E7.
+single-slope estimate on the classes `LinearLaw`, the Gaussian gradient bound at the exponent
+`d/2`, Theorem 4.6 (i) and (iii), (5.58), and the frozen statements E1–E7. Proposition 4.11 at
+the exponents of the bootstrap is proved by the printed route, from Lemmas 4.21-4.22 on the
+classes `FlucLaw` (`flucApproximationEstimates_holds`).
 
 The proofs of E1–E7 are stated here and not after the markers of the files under `Frozen/`: each
 of these files is imported by the modules of its proof, whose last steps have the frozen
@@ -37,27 +39,29 @@ theorem finiteBallObservation_holds {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1
       FiniteBallObservation d Λ σ θ k :=
   finiteBallObservation_of_uniformCompactTests uniformCompactTestFiniteBall hd hΛ
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+/-- ROUTE DEVIATION (RW-4.21, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
 4.21, the printed route (Steps 1-6: (4.93); Step 2 with v_j, Poincaré, Fluc(s, α), Lemmas
 4.16-4.17; Steps 3 and 5 with (4.90), Lemma 4.20, Theorem 3.8 at order m; Step 4 with Theorem
 3.8 (iii)_1 and Caccioppoli) is replaced by: corrected-coordinate competitor and the linear
 estimate (Step 2), compact tests (Steps 3, 5), Theorem C of Armstrong–Kuusi–Loher (Step 4), no
-Step 1; on the classes `LinearLaw`; the printed step is correct.
+Step 1; on the classes `LinearLaw`; the printed step is correct. Proposition 4.11
+(`uniformLocalizationEstimates_holds`) no longer uses this form: it follows the printed route.
 
 **The single-slope estimate on the classes `LinearLaw`**. -/
 theorem uniformLinearSlopeEstimates_holds : UniformLinearSlopeEstimates :=
   uniformLinearSlopeEstimates_of_compactTests uniformCompactTestFiniteBall
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
-Proposition 4.11, the printed route (Fluc(s, α) (4.85) feeds Lemma 4.21 directly (Step 2: Lemma
-4.17, (4.63)), V_r^δ built at the same α) is replaced by: Fluc(s, α) ⇒ linear estimate at (s,
-α), Lemma 4.21 on `LinearLaw` with the corrected coordinate as Step 2 competitor, V_r^δ built at
-α_c < α; the printed step is correct.
-
-**Proposition 4.11 at the exponents of the bootstrap, with constants chosen before the law**. -/
+/-- **Proposition 4.11 at the exponents of the bootstrap, with constants chosen before the law**,
+by the printed route (AKM 10050-10118, 10139-10470, 10474-10552): fix (4.84) and suppose
+`Fluc(s, α)` (4.85); `Fluc(s, α)` feeds Lemma 4.21 directly, Lemma 4.21 (4.91) and Lemma 4.22 on
+the classes `FlucLaw s α C` (`flucApproximationEstimates_holds`, from `lemma_4_21_printed`
+through `lemma_4_22_origin` and the translation of the law to every centre), with the localized
+families `V_r^δ` built at the same `α`; the localization estimate with one constant for all laws
+and the localized field of one localized family complete the proof
+(`uniformLocalizationEstimates_of_flucApproximation`). -/
 theorem uniformLocalizationEstimates_holds {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
     UniformLocalizationEstimates d Λ :=
-  uniformLocalizationEstimates_of_linearSlope uniformLinearSlopeEstimates_holds hd hΛ
+  uniformLocalizationEstimates_of_flucApproximation hΛ (flucApproximationEstimates_holds hd hΛ)
 
 /-- **The Gaussian gradient bound at the exponent `d/2` with one constant for all laws**. -/
 theorem uniformLinearAverageEstimate_holds : UniformLinearAverageEstimate :=
