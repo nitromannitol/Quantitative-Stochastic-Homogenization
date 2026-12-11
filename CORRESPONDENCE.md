@@ -1850,6 +1850,30 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Proposition 4.11 at the exponents of the bootstrap, Theorem 4.6 (i) and (iii) and (5.58) with
   constants chosen before the law. They are stated in `Ch05/Sec04/FrozenProved.lean` and not after
   the markers of the frozen files, since each frozen file is imported by the modules of its proof.
+- **Lemma 4.21 as printed, Step 6: quantitative (4.88)** (`Ch04/Sec04/Lemma421PrintedFrame.lean`, qa-249h4; ruling
+  coord-check qa-249h3, FILL). Filled gap (qa-249h3): the frame constant `√m/(2d)` on `{r ⩾ r₀ ∨ Y_γs}`, by (4.87),
+  minimality, corrector sublinearity (Theorem 3.8 (i)₁, library `exists_ae_sublinearCorrectorFamily` at `γs`), Step 3 and
+  Step 4 at `v = ℓ_{e_j} + φ_{e_j}`. Note: `Y_γs` includes the sublinearity scale of the corrector family, as in
+  Definition 4.5 (`r ⩾ Y_s` implies the conclusions of Theorem 3.8); `Y_γs` does not occur in (4.91). The frame
+  of the corrected coordinates above the family's scale (`QSH.SublinearCorrectorFamily.frame_column`), its perturbation
+  (`QSH.frame_of_perturb`), and the span from a frame (`QSH.matchedColumns_of_frame`).
+- **Lemma 4.21 as printed, (4.91)** (`QSH.lemma_4_21_printed`, `Ch04/Sec04/Lemma421PrintedStatement.lean`, statement
+  batch qa-289b; proof qa-249h5/qa-249h6, files `Lemma421PrintedFrameSteps.lean`, `Lemma421PrintedAssembly.lean`). The
+  printed steps: Step 2 (4.94) (`estimate_4_94`) at the maximizer `v'_j` of `J₁(·, Φ_{0,S}, 0, (2Λ)⁻¹ ā e_j)`, chosen for
+  each `a` (`v_j = 2Λ v'_j`), with the constant `c` of (4.96) (`HarmonicA1.exists_normalization`); Step 3 (4.99) with the
+  absorption (`estimate_4_99_absorbed`); Steps 4-5 (4.101)-(4.102) (`HarmonicA1.column_bound`); the printed `ρ` and its
+  `O_s(C r^{−γ})` bound (`column_rhs_le_421`, `printed_column_on_good_event`); Step 6 with the frame of the corrected
+  coordinates (`localizationDistance491_le_eventually`), and the cap `2` off `{Y_γs ⩽ r}` (`exists_osBound_of_cap`).
+  `Y_γs` is the maximum of the scales of Lemma 4.20 (at `k = m` and `k = 1`), of the corrector family at `γs` (the
+  sublinearity scale), of Definition 4.5 (Proposition 4.3 and Proposition 3.21 at `Φ_{0,S}`), of Lemma 3.17 ((3.86)) and
+  of the deterministic `r₀`; all are `O_γs(C)`. Route (qa-249h3 route, step 4, slope form): the energy of `u_j` on `B_T`
+  in (4.102) is bounded through the slope of the Step-4 correction, `φ' = k + Σ b_i (x_i + φ_i)` a.e. on the event of the
+  description of `A₁` (`SublinearCorrectorFamily.exists_ae_eq_slope`), with `Σ|b_i| ≤ d 2^{d+2} ‖φ'‖_{L̲²(B_S)}/S`
+  (`SublinearCorrectorFamily.slope_le`). Filled gap (Step 5): the print's `‖∇u_j‖_{L̲²(B_T)} ⩽ C` (AKM 10424-10428) is
+  bounded through that slope; the bound is random through `Z` and enters `ρ` (`HarmonicA1.column_bound`). Filled gap
+  (audit qa-310, Step 3): Lemma 4.20 has no `1_{B_T}`; the remainder of (4.93) for `ũ_j − v_j` is bounded by
+  Theorem 3.8 (i)_m, (3.27) and the Gaussian tail, and absorbed (`estimate_4_99_absorbed`). The constant `C₀` of (4.87) is
+  `max(4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2}, 128 Λ^{1/2} 2^{d/2}(1 + C₁))`, `C₃` of (3.86) and `C₁` of the corrector family.
 
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
 

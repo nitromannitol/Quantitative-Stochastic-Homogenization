@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Inputs
+import QuantitativeStochasticHomogenization.Ch04.Sec03.AEOsBoundSum
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Polarization
 import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenProved
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarseFluxDefectMeasurability
@@ -43,16 +44,6 @@ variable {d : ℕ} {Λ : ℝ}
 section Os
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-
-/-- The triangle inequality at every exponent, for almost surely measurable variables. -/
-theorem AEOsBound.add_le_sum {X Y : Ω → ℝ} {s θ₁ θ₂ : ℝ} (hX : AEOsBound P X s θ₁)
-    (hY : AEOsBound P Y s θ₂) :
-    AEOsBound P (fun ω => X ω + Y ω) s (2 * (2 : ℝ) ^ s⁻¹ * (θ₁ + θ₂)) := by
-  obtain ⟨X', hXX', hX'⟩ := hX.exists_osBound
-  obtain ⟨Y', hYY', hY'⟩ := hY.exists_osBound
-  refine (osBound_add_le_sum hX' hY').aeOsBound_of_ae_eq ?_
-  filter_upwards [hXX', hYY'] with ω h1 h2
-  rw [h1, h2]
 
 /-- Finite sums at every exponent, for almost surely measurable variables:
 `∑_{i∈I} Xᵢ ≤ O_s((2·2^{1/s})^{|I|} θ)`. -/
