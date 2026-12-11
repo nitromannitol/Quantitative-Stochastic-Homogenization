@@ -14,7 +14,12 @@ wording of the statement:
 
 * the Leibniz rule for `u χ`, `u ∈ W^{k,q}_loc(U)` with its list-indexed weak derivatives and `χ`
   smooth with compact support in `U`: `∂_l (u χ) = Σ_{(a, b)} ∂_a u ∂_b χ` over the splittings of
-  `l` into complementary subsequences (`listSplits`, `leibnizFamily`, `IsWkpLoc.isWkp_mul`).
+  `l` into complementary subsequences (`listSplits`, `leibnizFamily`, `IsWkpLoc.isWkp_mul`);
+* for `ψ` smooth, the list derivatives of Definition B.2 against the Fréchet derivatives of
+  `sobolevTestNormK`: `∂_w ψ(x) = ∇^j ψ(x)(e_{w₁}, …, e_{w_j})` (`listDerivative_ofFn`),
+  `|∂_w ψ| ≤ |∇^j ψ| ≤ Σ_w |∂_w ψ|`, and
+  `sobolevTestNormK k q U ψ ≤ wkpNormRescaled U q k (∂ ψ) ≤ d^k sobolevTestNormK k q U ψ`
+  (`sobolevTestNormK_le_wkpNormRescaled`, `wkpNormRescaled_le_pow_mul_sobolevTestNormK`).
 -/
 
 open MeasureTheory Filter Set
@@ -65,18 +70,25 @@ theorem leibnizFamily_cons (g : List (Fin d) → Vec d → ℝ) (χ : Vec d → 
     List.sum_map_add]
   rfl
 
+/-- The classical derivatives of a smooth function are smooth. -/
+theorem contDiff_listDerivative {χ : Vec d → ℝ} (hχ : ContDiff ℝ (⊤ : ℕ∞) χ) (l : List (Fin d)) :
+    ContDiff ℝ (⊤ : ℕ∞) (listDerivative l χ) := by
+  induction l with
+  | nil => exact hχ
+  | cons i l ih => exact contDiff_top_coordinateDerivative ih i
+
 /-- The classical derivatives of a smooth compactly supported `χ` are smooth, compactly
 supported, and supported in `tsupport χ`. -/
 theorem listDerivative_smooth {χ : Vec d → ℝ} (hχ : ContDiff ℝ (⊤ : ℕ∞) χ)
     (hχc : HasCompactSupport χ) (l : List (Fin d)) :
     ContDiff ℝ (⊤ : ℕ∞) (listDerivative l χ) ∧ HasCompactSupport (listDerivative l χ) ∧
       tsupport (listDerivative l χ) ⊆ tsupport χ := by
+  refine ⟨contDiff_listDerivative hχ l, ?_⟩
   induction l with
-  | nil => exact ⟨hχ, hχc, subset_rfl⟩
+  | nil => exact ⟨hχc, subset_rfl⟩
   | cons i l ih =>
-    exact ⟨contDiff_top_coordinateDerivative ih.1 i,
-      HasCompactSupport.coordinateDerivative ih.2.1 i,
-      (tsupport_fderiv_apply_subset ℝ (unitVector i)).trans ih.2.2⟩
+    exact ⟨HasCompactSupport.coordinateDerivative ih.1 i,
+      (tsupport_fderiv_apply_subset ℝ (unitVector i)).trans ih.2⟩
 
 private theorem hasWeakPartialDerivative_list_sum {U : Set (Vec d)} {i : Fin d} {α : Type*}
     (L : List α) {F G : α → Vec d → ℝ} (h : ∀ a ∈ L, HasWeakPartialDerivative U i (F a) (G a)) :
@@ -129,5 +141,113 @@ theorem IsWkpLoc.isWkp_mul {U : Set (Vec d)} {q : ℝ≥0∞} {k : ℕ} {u χ : 
     convert hw using 1
     · funext x; ring
     · funext x; ring
+
+/-! ### List derivatives and Fréchet derivatives -/
+
+/-- `∂_{w₁} ⋯ ∂_{w_j} ψ (x) = ∇^j ψ(x)(e_{w₁}, …, e_{w_j})` for `ψ` smooth. -/
+theorem listDerivative_ofFn {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) :
+    ∀ (j : ℕ) (w : Fin j → Fin d) (x : Vec d),
+      listDerivative (List.ofFn w) ψ x = iteratedFDeriv ℝ j ψ x (fun i => unitVector (w i))
+  | 0, w, x => by simp [listDerivative]
+  | j + 1, w, x => by
+    have ih : listDerivative (List.ofFn fun i => w i.succ) ψ =
+        fun y => iteratedFDeriv ℝ j ψ y (fun i => unitVector (w i.succ)) :=
+      funext (listDerivative_ofFn hψ j _)
+    rw [List.ofFn_succ]
+    show fderiv ℝ (listDerivative (List.ofFn fun i => w i.succ) ψ) x (unitVector (w 0)) = _
+    rw [ih, fderiv_continuousMultilinear_apply_const_apply
+      (hψ.differentiable_iteratedFDeriv (by exact_mod_cast WithTop.coe_lt_top _) x),
+      iteratedFDeriv_succ_apply_left]
+    rfl
+
+private theorem norm_unitVector_le (i : Fin d) : ‖(unitVector i : Vec d)‖ ≤ 1 :=
+  (pi_norm_le_iff_of_nonneg zero_le_one).2 fun c => by
+    by_cases h : c = i
+    · subst h; simp [unitVector]
+    · simp [unitVector, h]
+
+/-- `|∂_w ψ(x)| ≤ ‖∇^j ψ(x)‖`. -/
+theorem norm_listDerivative_ofFn_le {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (j : ℕ)
+    (w : Fin j → Fin d) (x : Vec d) :
+    ‖listDerivative (List.ofFn w) ψ x‖ ≤ ‖iteratedFDeriv ℝ j ψ x‖ := by
+  rw [listDerivative_ofFn hψ]
+  refine ((iteratedFDeriv ℝ j ψ x).le_opNorm _).trans ?_
+  calc ‖iteratedFDeriv ℝ j ψ x‖ * ∏ i, ‖(unitVector (w i) : Vec d)‖
+      ≤ ‖iteratedFDeriv ℝ j ψ x‖ * 1 := by
+        gcongr
+        exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun i _ => norm_unitVector_le (w i)
+    _ = ‖iteratedFDeriv ℝ j ψ x‖ := mul_one _
+
+/-- `‖∇^j ψ(x)‖ ≤ Σ_{w} |∂_w ψ(x)|` (the operator norm for the sup norm of `Vec d`). -/
+theorem norm_iteratedFDeriv_le_sum {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (j : ℕ)
+    (x : Vec d) :
+    ‖iteratedFDeriv ℝ j ψ x‖ ≤ ∑ w : Fin j → Fin d, ‖listDerivative (List.ofFn w) ψ x‖ := by
+  set T := iteratedFDeriv ℝ j ψ x
+  refine T.opNorm_le_bound (Finset.sum_nonneg fun _ _ => norm_nonneg _) fun m => ?_
+  have hm : m = fun i => ∑ c, m i c • (unitVector c : Vec d) := funext fun i => by
+    ext c'
+    simp [unitVector, Pi.single_apply]
+  have hT : T m = ∑ r : Fin j → Fin d, (∏ i, m i (r i)) • T (fun i => unitVector (r i)) := by
+    conv_lhs => rw [hm]
+    rw [T.map_sum]
+    simp_rw [T.map_smul_univ]
+  rw [hT, Finset.sum_mul]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun r _ => ?_)
+  rw [norm_smul, listDerivative_ofFn hψ, norm_prod, mul_comm]
+  gcongr with i
+  exact norm_le_pi_norm (m i) (r i)
+
+/-- For `ψ` smooth, the normalized norm of `Lemma322` (Fréchet derivatives) is at most the rescaled
+norm of Definition B.2 of its classical list derivatives. -/
+theorem sobolevTestNormK_le_wkpNormRescaled {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ)
+    (k : ℕ) {q : ℝ≥0∞} (hq : 1 ≤ q) (U : Set (Vec d)) :
+    sobolevTestNormK k q U ψ ≤ wkpNormRescaled U q k (fun l => listDerivative l ψ) := by
+  unfold sobolevTestNormK wkpNormRescaled
+  refine Finset.sum_le_sum fun j _ => ?_
+  rw [← Finset.mul_sum]
+  refine mul_le_mul_right ?_ _
+  have hm : ∀ w : Fin j → Fin d, AEStronglyMeasurable (listDerivative (List.ofFn w) ψ)
+      (PDE.normalizedVolumeOn U) := fun w =>
+    (contDiff_listDerivative hψ _).continuous.aestronglyMeasurable
+  calc PDE.eLpMeanNormOn U q (fun x => ‖iteratedFDeriv ℝ j ψ x‖)
+      ≤ eLpNorm (∑ w : Fin j → Fin d, fun x => ‖listDerivative (List.ofFn w) ψ x‖) q
+          (PDE.normalizedVolumeOn U) := by
+        refine eLpNorm_mono_real ((hψ.continuous_iteratedFDeriv
+          (by exact_mod_cast le_top)).norm.aestronglyMeasurable) fun x => ?_
+        rw [Finset.sum_apply, norm_norm]
+        exact norm_iteratedFDeriv_le_sum hψ j x
+    _ ≤ ∑ w : Fin j → Fin d, eLpNorm (fun x => ‖listDerivative (List.ofFn w) ψ x‖) q
+          (PDE.normalizedVolumeOn U) := eLpNorm_sum_le hq
+    _ = ∑ w : Fin j → Fin d, PDE.eLpMeanNormOn U q (listDerivative (List.ofFn w) ψ) :=
+        Finset.sum_congr rfl fun w _ => eLpNorm_norm _ (hm w)
+
+/-- For `ψ` smooth, the rescaled norm of Definition B.2 of its classical list derivatives is at
+most `d^k` times the normalized norm of `Lemma322`. -/
+theorem wkpNormRescaled_le_pow_mul_sobolevTestNormK (hd : 1 ≤ d) {ψ : Vec d → ℝ}
+    (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (k : ℕ) (q : ℝ≥0∞) (U : Set (Vec d)) :
+    wkpNormRescaled U q k (fun l => listDerivative l ψ) ≤
+      (d : ℝ≥0∞) ^ k * sobolevTestNormK k q U ψ := by
+  unfold sobolevTestNormK wkpNormRescaled
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun j hj => ?_
+  have hjk : j ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+  have hle : ∀ w : Fin j → Fin d, PDE.eLpMeanNormOn U q (listDerivative (List.ofFn w) ψ) ≤
+      PDE.eLpMeanNormOn U q (fun x => ‖iteratedFDeriv ℝ j ψ x‖) := fun w =>
+    eLpNorm_mono_real (contDiff_listDerivative hψ _).continuous.aestronglyMeasurable
+      fun x => norm_listDerivative_ofFn_le hψ j w x
+  calc ∑ w : Fin j → Fin d, volume U ^ (((j : ℝ) - k) / d) *
+        PDE.eLpMeanNormOn U q (listDerivative (List.ofFn w) ψ)
+      ≤ ∑ _w : Fin j → Fin d, volume U ^ (((j : ℝ) - k) / d) *
+        PDE.eLpMeanNormOn U q (fun x => ‖iteratedFDeriv ℝ j ψ x‖) :=
+        Finset.sum_le_sum fun w _ => mul_le_mul_right (hle w) _
+    _ = (d : ℝ≥0∞) ^ j * (volume U ^ (((j : ℝ) - k) / d) *
+        PDE.eLpMeanNormOn U q (fun x => ‖iteratedFDeriv ℝ j ψ x‖)) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
+          Fintype.card_fin, nsmul_eq_mul]
+        push_cast
+        rfl
+    _ ≤ (d : ℝ≥0∞) ^ k * (volume U ^ (((j : ℝ) - k) / d) *
+        PDE.eLpMeanNormOn U q (fun x => ‖iteratedFDeriv ℝ j ψ x‖)) :=
+        mul_le_mul_left (pow_le_pow_right₀ (by exact_mod_cast hd) hjk) _
 
 end QSH
