@@ -67,10 +67,10 @@ theorem iSup_gradient_comp_proj {e : Vec d} (he : euclideanNorm e = 1) {g : Vec 
   rw [gradient_comp_proj e hg, proj_eq_self hx0]
   rfl
 
-theorem ball_subset_ball_of_le {t R : ℝ} (h : t ≤ R) : ball (0 : Vec d) t ⊆ ball 0 R :=
+private theorem ball_subset_ball_of_le {t R : ℝ} (h : t ≤ R) : ball (0 : Vec d) t ⊆ ball 0 R :=
   fun _ hx => lt_of_lt_of_le hx h
 
-theorem halfBall_subset_of_le {e : Vec d} {t R : ℝ} (h : t ≤ R) :
+private theorem halfBall_subset_of_le {e : Vec d} {t R : ℝ} (h : t ≤ R) :
     ball (0 : Vec d) t ∩ halfSpace e ⊆ ball 0 R ∩ halfSpace e :=
   inter_subset_inter_left _ (ball_subset_ball_of_le h)
 
