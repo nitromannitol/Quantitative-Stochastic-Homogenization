@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 163 of them are proved or defined and 55 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 167 of them are proved or defined and 51 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -31,11 +31,11 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
-| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
+| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 4 | 8 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
-| Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **163** | **55** |
+| Appendix E | Parabolic Green Functions | 7 | 5 | 2 |
+| | **Total** | **226** | **167** | **51** |
 
 ## Front matter
 
@@ -523,12 +523,12 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Result | Name | Status |
 | --- | --- | --- |
 | Definition B.1 | C^{k,α} domain | defined with the standard one-sided orthogonal chart convention (`IsCkAlphaDomain`, `IsLipschitzDomain`, module `AppB/DefinitionB1.lean`); the local boundary graph follows, `IsCkAlphaDomain.exists_frontier_inter_eq`; see CORRESPONDENCE.md |
-| Definition B.2 | Sobolev space W^{k,p}(U) | in progress (the case `k = 1`: `W^{1,p}(U)` as `IsW1p`, the norm (B.1) as `w1pNorm`, `W^{1,p}_0(U)` as `IsW01p`, module `AppB/SobolevSpaces.lean`; `k ≥ 2`, the rescaled norm `‖·‖_{W̲^{k,p}(U)}` and `W^{k,p}_loc(U)` not defined); see CORRESPONDENCE.md |
+| Definition B.2 | Sobolev space W^{k,p}(U) | defined (every `k`: `W^{k,p}(U)` as `IsWkp` with the weak derivatives along lists of coordinates, the norm (B.1) as `wkpNorm` (summed over lists, equivalent up to `C(k, d)`), the rescaled norm as `wkpNormRescaled`, `W^{k,p}_0(U)` as `IsW0kp`, `W^{k,p}_loc(U)` as `IsWkpLoc`, `|∇^k u|` as `kGradNorm`, module `AppB/SobolevSpacesK.lean`; the case `k = 1` also as `IsW1p`, `w1pNorm`, `IsW01p`, module `AppB/SobolevSpaces.lean`, with `isWkp_one_iff` and `wkpNorm_one`); see CORRESPONDENCE.md |
 | Definition B.3 | Sobolev space W^{α,p}(U) | in progress (on `ℝ^d`, `α = m + β` with `β ∈ (0, 1)`, multi-indices written as lists of coordinates: the seminorm (B.2), `fractionalSeminorm`; `∑_{|w| = m} [∂_w u]_{W^{β,p}}` for `u ∈ W^{m,p}(ℝ^d)` given with its weak derivatives, `fractionalSobolevSeminorm` (module `AppD/PropositionD2Fractional.lean`); the norm (B.3), `fractionalSobolevNorm` for smooth functions (`AppD/PropositionD1Fractional.lean`) and `fractionalSobolevFamilyNorm` for `u ∈ W^{m,p}(ℝ^d)` (`AppD/PropositionD5Fractional.lean`); the space on `U ≠ ℝ^d`, `p = ∞`, the rescaled norm, `W^{α,p}_0(U)` and `W^{α,p}_loc(U)` not defined; see the Appendix D section of CORRESPONDENCE.md) |
 | Definition B.4 | Sobolev space W^{-α,p}(U) | in progress (`α = 1`, `p ∈ (1, ∞)`: the normalized norm `negativeSobolevOneNorm p U f F` of `h = f + ∇·F`, `AppC/NegativeSobolevPairing.lean`, with Remark B.6 on balls, `remark_B_6`, and on open subsets of a ball, `remark_B_6_of_subset_ball`; for a linear functional `h` on the test functions of `U`, the norm `negativeSobolevNorm p U h` (`AppC/TheoremC7.lean`) and the representation `h = ∇·H` on open subsets of a ball, `exists_divergence_representation_of_functional`; every continuous `H¹₀` dual functional on an open set admits the `L²` representation `h = f + ∇·F`, `exists_zeroBoundary_dual_representation`; `α = m + β ∉ ℕ`, `p ∈ (1, ∞)`, on `ℝ^d`: the norm (B.4) of `u ∈ L^p(ℝ^d)`, `negativeFractionalSobolevNorm`, and of its derivatives `∂^l u`, `negativeFractionalSobolevNormDeriv` (`AppD/PropositionD1Fractional.lean`, `AppD/PropositionD5Fractional.lean`); the order `2` normalized as in (0.29), for `q ∈ [1, ∞]`: `negativeSobolevTwoNorm` (`AppB/NegativeSobolevTwo.lean`); the other orders, the fractional orders on `U ≠ ℝ^d` or for other distributions, and `p ∈ {1, ∞}` for `α = 1` and `α ∉ ℕ` not formalized; see CORRESPONDENCE.md) |
 | Definition B.7 | Besov space B^{p,p}_α(∂U) | not started |
-| Theorem B.8 | Global Sobolev inequality | in progress (the case `k = 1`, proved as `theorem_B_8_one`, module `AppB/TheoremB8.lean`; `k ≥ 2` not proved); see CORRESPONDENCE.md |
-| Theorem B.9 | Local Sobolev–Poincaré inequality | in progress (the case `k = 1`, both parts, on balls `B_r(z)`, proved as `theorem_B_9_one`, module `AppB/TheoremB9.lean`; `k ≥ 2` not proved); see CORRESPONDENCE.md |
+| Theorem B.8 | Global Sobolev inequality | proved for every `k` (`theorem_B_8`, module `AppB/TheoremB8K.lean`, by induction on `k` from the case `k = 1`, `theorem_B_8_one`, module `AppB/TheoremB8.lean`); see CORRESPONDENCE.md |
+| Theorem B.9 | Local Sobolev–Poincaré inequality | proved for every `k`, both parts, on balls `B_r(z)` (`theorem_B_9`, module `AppB/TheoremB9K.lean`, with the polynomial correction in `AppB/PolynomialCorrection.lean`, by induction on `k` from the case `k = 1`, `theorem_B_9_one`, module `AppB/TheoremB9.lean`); see CORRESPONDENCE.md |
 | Theorem B.10 | Morrey's inequality | in progress (the case `k = 1`, for `d ≥ 1`: (B.8), its zero-boundary form and (B.9), proved as `theorem_B_10_one`, module `AppB/TheoremB10.lean` (proofs in `AppB/ConvexMorreySmooth.lean` and `AppB/ConvexMorrey.lean`); `k ≥ 2` not proved); see CORRESPONDENCE.md |
 | Proposition B.11 | Sobolev–Poincaré–Wirtinger inequality | in progress (the case `α = 1` on bounded open convex domains, proved as `proposition_B_11_convex`, module `AppB/PropositionB11.lean`; on bounded Lipschitz domains for `u ∈ H¹(U)` and the exponents `p ∈ [1, 2)`, `p < d`, with `‖∇u‖` in `L̲²(U)`, `exists_sobolevPoincare_H1_of_isLipschitzDomain`, module `AppB/LipschitzSobolevPoincare.lean`; the other exponents on Lipschitz domains, and the case `α < 1` on cubes, not proved); see CORRESPONDENCE.md |
 | Proposition B.13 | Embedding between fractional Sobolev spaces | not started |
