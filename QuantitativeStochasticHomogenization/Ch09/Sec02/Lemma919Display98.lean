@@ -436,51 +436,6 @@ theorem lemma819Gamma_two_le {α β r t' : ℝ} (hr : 0 < r) (ht' : 0 < t') (x y
 /-! ## (9.98) -/
 
 
-/-- The factor `1 + |z − y|/√t′` of (9.94) on the balls of `E_{t′,r}`: at most
-`(1 + √2|x − y|/√T)(1 + r′)` on `B_{r′√t′}(y)` (`t′ < T − t′`) and on `B_{r′√(T−t′)}(x)`
-(`T − t′ ≤ t′`, where `T ≤ 2t′`). -/
-theorem one_add_div_le_98 {x y z : Vec d} {t' T r' : ℝ} (ht'0 : 0 < t') (htT : t' < T)
-    (hr' : 1 < r')
-    (hz : z ∈ ball (if t' < T - t' then y else x)
-      (r' * (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')))) :
-    1 + euclideanNorm (z - y) / Real.sqrt t' ≤
-      (1 + Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T) * (1 + r') := by
-  have hst : 0 < Real.sqrt t' := Real.sqrt_pos.2 ht'0
-  have hT0 : 0 < T := by linarith
-  have hsT : 0 < Real.sqrt T := Real.sqrt_pos.2 hT0
-  have hxy0 : 0 ≤ euclideanNorm (x - y) := Real.sqrt_nonneg _
-  have h3 : 0 ≤ Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T :=
-    div_nonneg (mul_nonneg (Real.sqrt_nonneg _) hxy0) hsT.le
-  have h4 : 0 ≤ Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T * r' :=
-    mul_nonneg h3 (by linarith)
-  have e : (1 + Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T) * (1 + r') =
-      1 + r' + Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T +
-        Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T * r' := by ring
-  rw [e]
-  split_ifs at hz with hlt
-  · have hz' : euclideanNorm (z - y) / Real.sqrt t' < r' := by
-      rw [div_lt_iff₀ hst]; exact hz
-    linarith
-  · have hrt' : T - t' ≤ t' := not_lt.1 hlt
-    have hzx : euclideanNorm (z - x) < r' * Real.sqrt t' :=
-      lt_of_lt_of_le hz (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hrt') (by linarith))
-    have htri := euclideanNorm_sub_le_sub_add z y x
-    have hTt : Real.sqrt T ≤ Real.sqrt 2 * Real.sqrt t' := by
-      rw [← Real.sqrt_mul (by norm_num)]
-      exact Real.sqrt_le_sqrt (by linarith)
-    have h1 : euclideanNorm (x - y) / Real.sqrt t' ≤
-        Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T := by
-      rw [div_le_div_iff₀ hst hsT]
-      calc euclideanNorm (x - y) * Real.sqrt T
-          ≤ euclideanNorm (x - y) * (Real.sqrt 2 * Real.sqrt t') :=
-            mul_le_mul_of_nonneg_left hTt hxy0
-        _ = _ := by ring
-    have h2 : euclideanNorm (z - y) / Real.sqrt t' ≤
-        r' + euclideanNorm (x - y) / Real.sqrt t' := by
-      rw [div_le_iff₀ hst, add_mul, div_mul_cancel₀ _ hst.ne']
-      linarith
-    linarith
-
 /-- `Σ_{k,i,j}|a_{ij}(z)u_k| ≤ d²Λ Σ_k|u_k|`. -/
 theorem sum_abs_entry_mul_le {Λ : ℝ} (a : CoefficientField d Λ) (z : Vec d) (u : Fin d → ℝ) :
     ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d, |a z i j * u k| ≤
@@ -513,60 +468,68 @@ theorem hess_le_98 {h D C t' β : ℝ} (ht'0 : 0 < t') (hβ0 : 0 < β) (y z : Ve
         mul_le_mul_of_nonneg_left h1 (inv_nonneg.2 ht'0.le)
     _ = _ := by ring
 
-/-- `(1 + √2|x − y|/√T)exp(−α′|x − y|²/(4T)) ≤ √2 max(2, (α′ − α)⁻¹)exp(−α|x − y|²/(4T))`
-(`Lemma915.one_add_mul_exp_le`). -/
-theorem exp_absorb_98 {α α' T : ℝ} (hαα' : α < α') (hT0 : 0 < T) (x y : Vec d) :
-    (1 + Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T) *
-        Real.exp (-(α' * euclideanSq (x - y)) / (4 * T)) ≤
-      Real.sqrt 2 * max 2 (α' - α)⁻¹ * Real.exp (-α * euclideanSq (x - y) / (4 * T)) := by
-  have h1 := Lemma915.one_add_mul_exp_le hαα' hT0 (x - y)
-  have e1 : -(α' * euclideanSq (x - y)) / (4 * T) = -α' * euclideanSq (x - y) / (4 * T) := by
-    ring
-  rw [e1]
-  have hs2 : 1 ≤ Real.sqrt 2 := Real.one_le_sqrt.2 (by norm_num)
-  have hv : 0 ≤ euclideanNorm (x - y) / Real.sqrt T :=
-    div_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-  have hF : 1 + Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T ≤
-      Real.sqrt 2 * (1 + euclideanNorm (x - y) / Real.sqrt T) := by
-    rw [mul_add, mul_one, mul_div_assoc]
+/-- `|∇²Q| ≤ C(t′)^{−1}Φ(t′/β, z − y)` and the factor `1 + |z − y|/√t′` of (9.94) absorbed into
+`Φ(t′/β, z − y) → Φ(t′/β₋, z − y)` (`one_add_mul_phiShort_le`), as the display before (9.98). -/
+theorem hess_absorb_98 {h D C t' β βm : ℝ} (ht'0 : 0 < t') (hβm0 : 0 < βm) (hβmβ : βm < β)
+    (y z : Vec d) (hC : 0 ≤ C) (hD : 0 ≤ D) (hle : t' * D + t' * h ≤ C * phiShort β t' (z - y)) :
+    (1 + euclideanNorm (z - y) / Real.sqrt t') * h ≤
+      (C + 1) * max 2 (β - βm)⁻¹ * t'⁻¹ * ((4 * Real.pi / βm) ^ ((d : ℝ) / 2) *
+        euclideanHeatKernel (t' / βm) (y - z)) := by
+  have hΦ := phiShort_nonneg β ht'0 (z - y)
+  have h1 : t' * h ≤ (C + 1) * phiShort β t' (z - y) := by nlinarith [mul_nonneg ht'0.le hD]
+  have hw : 0 ≤ 1 + euclideanNorm (z - y) / Real.sqrt t' := by
+    have : 0 ≤ euclideanNorm (z - y) / Real.sqrt t' :=
+      div_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
     linarith
-  calc (1 + Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T) *
-        Real.exp (-α' * euclideanSq (x - y) / (4 * T))
-      ≤ Real.sqrt 2 * (1 + euclideanNorm (x - y) / Real.sqrt T) *
-          Real.exp (-α' * euclideanSq (x - y) / (4 * T)) :=
-        mul_le_mul_of_nonneg_right hF (Real.exp_pos _).le
-    _ = Real.sqrt 2 * ((1 + euclideanNorm (x - y) / Real.sqrt T) *
-          Real.exp (-α' * euclideanSq (x - y) / (4 * T))) := by ring
-    _ ≤ Real.sqrt 2 * (max 2 (α' - α)⁻¹ * Real.exp (-α * euclideanSq (x - y) / (4 * T))) :=
-        mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg _)
+  have hC1 : 0 ≤ C + 1 := by linarith
+  have h2 := one_add_mul_phiShort_le (d := d) hβmβ ht'0 (z - y)
+  rw [phiShort_eq_heatKernel hβm0 ht'0, show z - y = -(y - z) by abel,
+    euclideanHeatKernel_neg, ← show z - y = -(y - z) by abel] at h2
+  calc (1 + euclideanNorm (z - y) / Real.sqrt t') * h
+      = t'⁻¹ * ((1 + euclideanNorm (z - y) / Real.sqrt t') * (t' * h)) := by field_simp
+    _ ≤ t'⁻¹ * ((1 + euclideanNorm (z - y) / Real.sqrt t') *
+          ((C + 1) * phiShort β t' (z - y))) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h1 hw) (inv_nonneg.2 ht'0.le)
+    _ = t'⁻¹ * ((C + 1) * ((1 + euclideanNorm (z - y) / Real.sqrt t') *
+          phiShort β t' (z - y))) := by ring
+    _ ≤ t'⁻¹ * ((C + 1) * (max 2 (β - βm)⁻¹ * ((4 * Real.pi / βm) ^ ((d : ℝ) / 2) *
+          euclideanHeatKernel (t' / βm) (y - z)))) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hC1) (inv_nonneg.2 ht'0.le)
     _ = _ := by ring
 
-/-- Bookkeeping of the constants of `display_9_98`. -/
-theorem scalar_9_98_a {A c Cs q tC dd M ti mi L Tp F e k0 B E : ℝ}
-    (hk0 : k0 = c * ti * (Cs * mi * E) * q) (hB : B = dd * M * L * F) (hE : E = Tp * e) :
-    A * (k0 * (tC * B)) = (A * c * Cs * q * tC * dd * M * (ti * mi * L * Tp)) * (F * e) := by
-  subst hk0 hB hE; ring
+/-- `exp(−α′|x − y|²/(4T)) ≤ exp(−α|x − y|²/(4T))` for `α < α′`. -/
+theorem exp_le_98 {α α' T : ℝ} (hαα' : α < α') (hT0 : 0 < T) (x y : Vec d) :
+    Real.exp (-(α' * euclideanSq (x - y)) / (4 * T)) ≤
+      Real.exp (-α * euclideanSq (x - y) / (4 * T)) := by
+  refine Real.exp_le_exp.2 (div_le_div_of_nonneg_right ?_ (by positivity))
+  have := mul_le_mul_of_nonneg_right hαα'.le (euclideanSq_nonneg (x - y))
+  linarith [neg_mul α (euclideanSq (x - y))]
 
 /-- Bookkeeping of the constants of `display_9_98`. -/
-theorem scalar_9_98_b {A c Cs q tC dd M ti mi L Tp e s2 mx Ct : ℝ}
-    (hC : Ct = A * (c * Cs * q * tC * dd * M * s2 * mx)) :
-    (A * c * Cs * q * tC * dd * M * (ti * mi * L * Tp)) * (s2 * mx * e) =
-      Ct * L * ti * mi * Tp * e := by
-  subst hC; ring
+theorem scalar_9_98 {A c Cs q tC dd M ti mi L Tp e e' κ0 B Ct : ℝ}
+    (hk0 : κ0 = c * ti * (Cs * mi * (Tp * e')) * q) (hB : B = dd * M * L)
+    (hC : Ct = A * (c * Cs * q * tC * dd * M)) (h0 : 0 ≤ Ct * L * ti * mi * Tp) (he : e' ≤ e) :
+    A * (κ0 * (tC * B)) ≤ Ct * L * ti * mi * Tp * e := by
+  have e1 : A * (κ0 * (tC * B)) = (Ct * L * ti * mi * Tp) * e' := by subst hk0 hB hC; ring
+  rw [e1]
+  exact mul_le_mul_of_nonneg_left he h0
 
 /-- **(9.98)** (AKM.txt 23940-23965), in the book's sense `|Y| ⩽ O_σ(θ)`, with `T = t + s`: for
 `1 ≤ t′ < T`, the `g`-part of the first term of (9.87) (`g` of (9.89)),
 `∫|g(t′, z, y)| |∇²_z Q(t′, z, y)| |∇_y P(T − t′, x, z)| dz`, is almost surely at most a random
 variable `X ≤ O_σ(C dimLog(1 + t′)(t′)^{−1}(t′ ∧ (T − t′))^{−1/2}T^{−d/2}exp(−α|x − y|²/(4T)))`.
-"By (9.90) and (9.94)": `|g||∇²Q| ≤ C(t′)^{−1}Φ(t′/β, z − y)Σ_k|φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)|`
-(`display_9_90_Q`, first conjunct); "an application of Lemmas 8.19 and A.4": Lemma 8.19 with `p = 2`
-(`lintegral_gradGreen_le`, b25 / b26), `Γ₂` at the side of `E_{t′,r}` (`lemma819Gamma_two_le`), and
-Lemma A.4 for `Γ₂` (`aeOsBound_greenTailLpNorm_two`) with the pointwise bound (9.94) (`display_9_94`).
+By (9.90) and (9.94): the factor `1 + |z − y|/√t′` of (9.94) is absorbed into
+`Φ(t′/β, z − y) → Φ(t′/β₋, z − y)` (`one_add_mul_phiShort_le`, `hess_absorb_98`), as the display
+before (9.98) does (RULING c95e, d = 2 clause); Lemma 8.19 (`lintegral_gradGreen_le` at `(α′, β₋)`,
+b25 / b26, `Γ₂` at the side of `E_{t′,r}` by `lemma819Gamma_two_le`) with `g` the
+`O_σ(C dimLog(1 + t′))` remainder `Σ_k|φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)| / (1 + |z − y|/√t′)`
+(pointwise by (9.94), `display_9_94`); Lemma A.4 for its `Γ₂` tail
+(`aeOsBound_greenTailLpNorm_two`, with the constant majorant `d M dimLog(1 + t′)`); finally
+`exp(−α′|x − y|²/(4T)) ≤ exp(−α|x − y|²/(4T))`.
 FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2:
 the factor is `(t′ ∧ (T − t′))^{−1/2}` in place of the printed `(T − t′)^{−1/2}` (they agree for
-`t′ ≥ T − t′`; `∫ t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≤ 5 t^{−1/2}`, c95f). On the balls `B_{r√(T−t′)}(x)`
-the factor `1 + |z − y|/√t′` of (9.94) is at most `(1 + r)(1 + √2|x − y|/√T)`, absorbed by the
-Gaussian (`Lemma915.one_add_mul_exp_le`, as the display before (9.98) absorbs it into `Φ`). For
+`t′ ≥ T − t′`; `∫ t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≤ 5 t^{−1/2}`, c95f). The right side has the
+argument `(T/α, x − y)` in place of the printed `(·, z − y)`: print slip (RULING L919-S2, F2). For
 `d > 2` the exponent is `σ` (RULING c95h, Q2); for `d = 2` the factor `dimLog 2 (1 + t′)` is
 `log^{1/2}(1 + t′)`, as printed. The potentials are almost surely continuous (as in Lemma 9.15). -/
 theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
@@ -611,25 +574,35 @@ theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19
   have hαα' : α < α' := by rw [hα'def]; linarith
   have hα'β : α' < β := by rw [hα'def]; linarith
   have hα'0 : 0 < α' := hα.1.trans hαα'
-  have hΛ0 : 0 < Λ := by linarith
+  set βm := (α' + β) / 2 with hβmdef
+  have hα'βm : α' < βm := by rw [hβmdef]; linarith
+  have hβmβ : βm < β := by rw [hβmdef]; linarith
+  have hβm' : βm < Λ⁻¹ := hβmβ.trans hβ'
+  have hβm0 : 0 < βm := hα'0.trans hα'βm
   -- the inputs
   obtain ⟨C9, hC90, hC9⟩ := display_9_90_Q h914 hd hΛ ⟨hβ0, hβ'⟩
-  obtain ⟨Cs, hCs0, hCs⟩ := lintegral_gradGreen_le hb25 hb26 hd hΛ hα'0 hα'β hβ'
+  obtain ⟨Cs, hCs0, hCs⟩ := lintegral_gradGreen_le hb25 hb26 hd hΛ hα'0 hα'βm hβm'
   obtain ⟨M, hM, hb⟩ := display_9_94 h427 hd hΛ hs1 (max_lt hσ.2 (by norm_num))
   -- the constants
-  set κ := β - α' with hκdef
+  set κ := βm - α' with hκdef
   have hκ : 0 < κ := by rw [hκdef]; linarith
-  set K0 := (4 * Real.pi / β) ^ ((d : ℝ) / 2) with hK0
+  set K0 := (4 * Real.pi / βm) ^ ((d : ℝ) / 2) with hK0
   have hK00 : 0 < K0 := by rw [hK0]; positivity
-  set c := (d : ℝ) ^ 2 * Λ * (C9 + 1) * K0 with hcdef
+  set c := (d : ℝ) ^ 2 * Λ * ((C9 + 1) * max 2 (β - βm)⁻¹) * K0 with hcdef
   have hc0 : 0 < c := by
     rw [hcdef]
     have : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
+    have : 0 < max 2 (β - βm)⁻¹ := lt_max_of_lt_left two_pos
     positivity
   set q := (2 : ℝ) ^ ((d : ℝ) / 4) with hqdef
   have hq0 : 0 < q := by rw [hqdef]; positivity
-  set Ctot := (2 * Real.exp 1 - 1) ^ σ⁻¹ * (c * Cs * q * tailConst d κ s * d * M *
-    Real.sqrt 2 * max 2 (α' - α)⁻¹) with hCtot
+  set Ctot := (2 * Real.exp 1 - 1) ^ σ⁻¹ * (c * Cs * q * tailConst d κ s * d * M) with hCtot
+  have hCt0 : 0 < Ctot := by
+    have he := Real.add_one_le_exp 1
+    have := tailConst_pos d κ s
+    have : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
+    have : 0 < (2 * Real.exp 1 - 1) ^ σ⁻¹ := Real.rpow_pos_of_pos (by linarith) _
+    rw [hCtot]; have := hM; have := hCs0; positivity
   refine ⟨Ctot, fun P G DxG DyG φ hG hφm hφc x y T t' ht' htT => ?_⟩
   have hP := hG.law
   have := hP.1
@@ -644,12 +617,6 @@ theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19
   have hL : 0 < L := dimLog_one_add_pos ht'
   set E' := T ^ (-(d : ℝ) / 2) * Real.exp (-(α' * euclideanSq (x - y)) / (4 * T)) with hE'
   have hE'0 : 0 < E' := mul_pos (Real.rpow_pos_of_pos hT0 _) (Real.exp_pos _)
-  set F := 1 + Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T with hFdef
-  have hF1 : 1 ≤ F := by
-    rw [hFdef]
-    have : 0 ≤ Real.sqrt 2 * euclideanNorm (x - y) / Real.sqrt T :=
-      div_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)
-    linarith
   -- the side of `E_{t′,r}`
   set c0 := if t' < r then y else x with hc0def
   set ρ0 := if t' < r then Real.sqrt t' else Real.sqrt r with hρ0def
@@ -657,50 +624,50 @@ theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19
     rw [hρ0def]; split_ifs
     · exact Real.sqrt_pos.2 ht'0
     · exact Real.sqrt_pos.2 hr
-  -- the random function `H = Σ_k |φ_k − (φ_k ∗ Φ(t′))(y)|`
-  set hk := fun (k : Fin d) (a : CoefficientField d Λ) =>
-    correctorHeatAverage ((φ k).potential a) t' y with hhk
-  set H := fun (a : CoefficientField d Λ) (z : Vec d) =>
-    ∑ k : Fin d, |(φ k).potential a z - hk k a| with hHdef
-  have hHm : Measurable (fun p : CoefficientField d Λ × Vec d => H p.1 p.2) := by
-    refine Finset.measurable_sum _ fun k _ => ((hφm k).sub ?_).abs
-    exact (measurable_correctorHeatAverage (hφm k) t' y).comp measurable_fst
-  have hH0 : ∀ a z, 0 ≤ H a z := fun a z => Finset.sum_nonneg fun k _ => abs_nonneg _
-  set θ := fun z : Vec d => ∑ _k : Fin d, M * L * (1 + euclideanNorm (z - y) / Real.sqrt t')
-    with hθdef
-  have hθ1 : ∀ z, θ z = d * (M * L * (1 + euclideanNorm (z - y) / Real.sqrt t')) := by
-    intro z
-    simp only [hθdef, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hd0 : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
-  have hθm : Measurable θ :=
-    Finset.measurable_sum _ fun k _ => measurable_const.mul (measurable_const.add
-      ((Lemma915.continuous_euclideanNorm_915.comp
-        (continuous_id.sub continuous_const)).measurable.div_const _))
-  have hθ0 : ∀ z, 0 < θ z := by
-    intro z
-    rw [hθ1]
+  -- the growth `w(z) = 1 + |z − y|/√t′` of (9.94)
+  set w := fun z : Vec d => 1 + euclideanNorm (z - y) / Real.sqrt t' with hwdef
+  have hw1 : ∀ z, 1 ≤ w z := fun z => by
     have : 0 ≤ euclideanNorm (z - y) / Real.sqrt t' :=
       div_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-    exact mul_pos hd0 (mul_pos (mul_pos hM hL) (by linarith))
-  have hne : (Finset.univ : Finset (Fin d)).Nonempty := ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
-  have hbH : ∀ z, AEOsBound P (fun a => H a z) s (θ z) := fun z =>
-    aeOsBound_finset_sum Finset.univ hne hs1 fun k _ => hb P hP φ hφm hφc k z y t' ht'
-  set B := d * M * L * F with hBdef
+    simp only [hwdef]; linarith
+  have hw0 : ∀ z, 0 < w z := fun z => lt_of_lt_of_le one_pos (hw1 z)
+  have hwm : Measurable w := measurable_const.add
+    ((Lemma915.continuous_euclideanNorm_915.comp
+      (continuous_id.sub continuous_const)).measurable.div_const _)
+  -- the remainder `H = Σ_k |φ_k − (φ_k ∗ Φ(t′))(y)| / w`
+  set hk := fun (k : Fin d) (a : CoefficientField d Λ) =>
+    correctorHeatAverage ((φ k).potential a) t' y with hhk
+  set H0 := fun (a : CoefficientField d Λ) (z : Vec d) =>
+    ∑ k : Fin d, |(φ k).potential a z - hk k a| with hH0def
+  set H := fun (a : CoefficientField d Λ) (z : Vec d) => (w z)⁻¹ * H0 a z with hHdef
+  have hH0m : Measurable (fun p : CoefficientField d Λ × Vec d => H0 p.1 p.2) := by
+    refine Finset.measurable_sum _ fun k _ => ((hφm k).sub ?_).abs
+    exact (measurable_correctorHeatAverage (hφm k) t' y).comp measurable_fst
+  have hHm : Measurable (fun p : CoefficientField d Λ × Vec d => H p.1 p.2) :=
+    (hwm.comp measurable_snd).inv.mul hH0m
+  have hH00 : ∀ a z, 0 ≤ H0 a z := fun a z => Finset.sum_nonneg fun k _ => abs_nonneg _
+  have hH0 : ∀ a z, 0 ≤ H a z := fun a z => mul_nonneg (inv_nonneg.2 (hw0 z).le) (hH00 a z)
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
+  set B := d * M * L with hBdef
   have hB : 0 < B := by rw [hBdef]; have := hM; positivity
-  have hθB : ∀ r' : ℝ, 1 < r' → ∀ z ∈ ball c0 (r' * ρ0), θ z ≤ B * (1 + r') := by
-    intro r' hr' z hz
-    rw [hθ1, hBdef]
-    have hst : 0 < Real.sqrt t' := Real.sqrt_pos.2 ht'0
-    have key : 1 + euclideanNorm (z - y) / Real.sqrt t' ≤ F * (1 + r') := by
-      rw [hc0def, hρ0def, hrdef] at hz
-      rw [hFdef]
-      exact one_add_div_le_98 ht'0 htT hr' hz
-    have h0 : 0 ≤ (d : ℝ) * (M * L) := by have := hM; positivity
-    calc (d : ℝ) * (M * L * (1 + euclideanNorm (z - y) / Real.sqrt t'))
-        = (d * (M * L)) * (1 + euclideanNorm (z - y) / Real.sqrt t') := by ring
-      _ ≤ (d * (M * L)) * (F * (1 + r')) := mul_le_mul_of_nonneg_left key h0
-      _ = _ := by ring
-  obtain ⟨hEq, hY⟩ := aeOsBound_greenTailLpNorm_two hHm hH0 hθm hθ0 hbH hκ hρ0 hB c0 hθB
+  have hne : (Finset.univ : Finset (Fin d)).Nonempty := ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+  have hbH : ∀ z, AEOsBound P (fun a => H a z) s B := fun z => by
+    have h0 := aeOsBound_finset_sum Finset.univ hne hs1 fun k _ => hb P hP φ hφm hφc k z y t' ht'
+    have h1 := h0.const_mul (inv_pos.2 (hw0 z))
+    refine h1.mono_scale (le_of_eq ?_)
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hBdef]
+    have := (hw0 z).ne'
+    simp only [hwdef] at this ⊢
+    field_simp
+    have hp : 0 < Real.sqrt t' + euclideanNorm (z - y) :=
+      add_pos_of_pos_of_nonneg (Real.sqrt_pos.2 ht'0) (Real.sqrt_nonneg _)
+    rw [mul_div_cancel_left₀ _ hp.ne']
+  have hθB : ∀ r' : ℝ, 1 < r' → ∀ z ∈ ball c0 (r' * ρ0), (fun _ : Vec d => B) z ≤ B * (1 + r') :=
+    fun r' hr' z _ => by
+      show B ≤ B * (1 + r')
+      nlinarith
+  obtain ⟨hEq, hY⟩ := aeOsBound_greenTailLpNorm_two hHm hH0 measurable_const (fun _ => hB) hbH
+    hκ hρ0 hB c0 hθB
   set Y := fun a => Real.sqrt (∫ q, H a q.2 ^ 2 ∂(tailMeasure κ ρ0 c0)) with hYdef
   set κ0 := c * t'⁻¹ * (Cs * m⁻¹ * E') * q with hκ0def
   have hκ00 : 0 < κ0 := by rw [hκ0def]; have := hm0; positivity
@@ -711,52 +678,61 @@ theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19
           |a z i j * ((φ k).potential a z - correctorHeatAverage ((φ k).potential a) t' y)|) *
           hessianNorm (fun x' => firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y) z *
           euclideanNorm (DyG a (T - t') x z) ≤
-        (c * t'⁻¹) * (euclideanHeatKernel (t' / β) (y - z) * |H a z| *
+        (c * t'⁻¹) * (euclideanHeatKernel (t' / βm) (y - z) * |H a z| *
           euclideanNorm (DyG a r x z)) := by
       intro z
       have hn : 0 ≤ euclideanNorm (DyG a r x z) := Real.sqrt_nonneg _
       have hg : (∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
           |a z i j * ((φ k).potential a z - correctorHeatAverage ((φ k).potential a) t' y)|) ≤
-          (d : ℝ) ^ 2 * Λ * H a z :=
+          (d : ℝ) ^ 2 * Λ * H0 a z :=
         sum_abs_entry_mul_le a z (fun k => (φ k).potential a z - hk k a)
-      have hhess : hessianNorm (fun x' => firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y)
-          z ≤ (C9 + 1) * t'⁻¹ * (K0 * euclideanHeatKernel (t' / β) (y - z)) :=
-        hess_le_98 ht'0 hβ0 y z (abs_nonneg _) (hC9 P G DxG DyG hG a t' ht'0 y z).1
+      have hhess : w z * hessianNorm (fun x' =>
+          firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y) z ≤
+          (C9 + 1) * max 2 (β - βm)⁻¹ * t'⁻¹ * (K0 * euclideanHeatKernel (t' / βm) (y - z)) :=
+        hess_absorb_98 ht'0 hβm0 hβmβ y z hC90 (abs_nonneg _)
+          (hC9 P G DxG DyG hG a t' ht'0 y z).1
       have hhess0 : 0 ≤ hessianNorm (fun x' => firstMomentHeatKernel (homogenizedMatrix P) (G a)
           t' x' y) z := Real.sqrt_nonneg _
       have hHz : |H a z| = H a z := abs_of_nonneg (hH0 a z)
+      have hH0w : H0 a z = H a z * w z := by
+        simp only [hHdef]; field_simp [(hw0 z).ne']
       rw [hHz, show T - t' = r from rfl]
-      have hK : 0 ≤ euclideanHeatKernel (t' / β) (y - z) := by
-        unfold euclideanHeatKernel
-        exact mul_nonneg (Real.rpow_nonneg
-          (mul_nonneg (by positivity) (div_pos ht'0 hβ0).le) _) (Real.exp_pos _).le
       have hgs0 : 0 ≤ ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
           |a z i j * ((φ k).potential a z - correctorHeatAverage ((φ k).potential a) t' y)| :=
         Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
           abs_nonneg _
-      calc _ ≤ ((d : ℝ) ^ 2 * Λ * H a z) *
-            ((C9 + 1) * t'⁻¹ * (K0 * euclideanHeatKernel (t' / β) (y - z))) *
+      have hdl : 0 ≤ (d : ℝ) ^ 2 * Λ * H a z := by have := hH0 a z; positivity
+      calc _ ≤ ((d : ℝ) ^ 2 * Λ * H0 a z) * hessianNorm (fun x' =>
+              firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y) z *
             euclideanNorm (DyG a r x z) :=
-            mul_le_mul_of_nonneg_right (mul_le_mul hg hhess hhess0 (by
-              have := hH0 a z; positivity)) hn
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hg hhess0) hn
+        _ = ((d : ℝ) ^ 2 * Λ * H a z) * (w z * hessianNorm (fun x' =>
+              firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y) z) *
+            euclideanNorm (DyG a r x z) := by rw [hH0w]; ring
+        _ ≤ ((d : ℝ) ^ 2 * Λ * H a z) *
+            ((C9 + 1) * max 2 (β - βm)⁻¹ * t'⁻¹ * (K0 * euclideanHeatKernel (t' / βm) (y - z))) *
+            euclideanNorm (DyG a r x z) :=
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hhess hdl) hn
         _ = _ := by rw [hcdef]; ring
-    have hHm' : Measurable (H a) := hHm.comp (measurable_const.prodMk measurable_id)
+    have hHm' : Measurable (H a) := (hwm.inv).mul
+      (hH0m.comp (measurable_const.prodMk measurable_id :
+        Measurable fun z : Vec d => ((a, z) : CoefficientField d Λ × Vec d)))
     have hc1 : 0 ≤ c * t'⁻¹ := mul_nonneg hc0.le (inv_nonneg.2 ht'0.le)
     calc ∫⁻ z, ENNReal.ofReal ((∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
             |a z i j * ((φ k).potential a z - correctorHeatAverage ((φ k).potential a) t' y)|) *
           hessianNorm (fun x' => firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y) z *
           euclideanNorm (DyG a (T - t') x z))
-        ≤ ∫⁻ z, ENNReal.ofReal (c * t'⁻¹) * ENNReal.ofReal (euclideanHeatKernel (t' / β) (y - z) *
+        ≤ ∫⁻ z, ENNReal.ofReal (c * t'⁻¹) * ENNReal.ofReal (euclideanHeatKernel (t' / βm) (y - z) *
             |H a z| * euclideanNorm (DyG a r x z)) := by
           refine lintegral_mono fun z => ?_
           rw [← ENNReal.ofReal_mul hc1]
           exact ENNReal.ofReal_le_ofReal (hpt z)
-      _ = ENNReal.ofReal (c * t'⁻¹) * ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (t' / β) (y - z) *
+      _ = ENNReal.ofReal (c * t'⁻¹) * ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (t' / βm) (y - z) *
             |H a z| * euclideanNorm (DyG a r x z)) :=
           lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
       _ ≤ ENNReal.ofReal (c * t'⁻¹) * (ENNReal.ofReal (Cs * m⁻¹ * (r + t') ^ (-(d : ℝ) / 2) *
             Real.exp (-(α' * euclideanSq (x - y)) / (4 * (r + t')))) *
-            lemma819Gamma 2 α' β r t' x y (H a)) :=
+            lemma819Gamma 2 α' βm r t' x y (H a)) :=
           mul_le_mul' le_rfl (ha x y r t' hr ht'0 (H a) hHm')
       _ ≤ ENNReal.ofReal (c * t'⁻¹) * (ENNReal.ofReal (Cs * m⁻¹ * E') *
             (ENNReal.ofReal q * ENNReal.ofReal (Y a))) := by
@@ -772,29 +748,10 @@ theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19
   · -- the stochastic bound
     have h1 := (hY.const_mul hκ00).mono_exponent hσ.1 (le_max_left σ 1)
     refine h1.mono_scale ?_
-    have hexp : F * Real.exp (-(α' * euclideanSq (x - y)) / (4 * T)) ≤
-        Real.sqrt 2 * max 2 (α' - α)⁻¹ * Real.exp (-α * euclideanSq (x - y) / (4 * T)) := by
-      rw [hFdef]; exact exp_absorb_98 hαα' hT0 x y
-    have hA0 : 0 ≤ (2 * Real.exp 1 - 1) ^ σ⁻¹ * c * Cs * q * tailConst d κ s * d * M := by
-      have he := Real.add_one_le_exp 1
-      have := tailConst_pos d κ s
-      have := hM
-      have : 0 ≤ (2 * Real.exp 1 - 1) ^ σ⁻¹ := Real.rpow_nonneg (by linarith) _
-      positivity
-    have hW0 : 0 ≤ t'⁻¹ * m⁻¹ * L * T ^ (-(d : ℝ) / 2) := by
-      have := Real.rpow_pos_of_pos hT0 (-(d : ℝ) / 2)
-      have := hm0
-      positivity
-    calc (2 * Real.exp 1 - 1) ^ σ⁻¹ * (κ0 * (tailConst d κ s * B))
-        = ((2 * Real.exp 1 - 1) ^ σ⁻¹ * c * Cs * q * tailConst d κ s * d * M *
-            (t'⁻¹ * m⁻¹ * L * T ^ (-(d : ℝ) / 2))) *
-            (F * Real.exp (-(α' * euclideanSq (x - y)) / (4 * T))) := by
-          exact scalar_9_98_a hκ0def hBdef hE'
-      _ ≤ ((2 * Real.exp 1 - 1) ^ σ⁻¹ * c * Cs * q * tailConst d κ s * d * M *
-            (t'⁻¹ * m⁻¹ * L * T ^ (-(d : ℝ) / 2))) *
-            (Real.sqrt 2 * max 2 (α' - α)⁻¹ * Real.exp (-α * euclideanSq (x - y) / (4 * T))) :=
-          mul_le_mul_of_nonneg_left hexp (mul_nonneg hA0 hW0)
-      _ = _ := scalar_9_98_b hCtot
+    have h0 : 0 ≤ Ctot * L * t'⁻¹ * m⁻¹ * T ^ (-(d : ℝ) / 2) :=
+      mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hCt0.le hL.le) (inv_nonneg.2 ht'0.le))
+        (inv_nonneg.2 hm0.le)) (Real.rpow_nonneg hT0.le _)
+    exact scalar_9_98 hκ0def hBdef hCtot h0 (exp_le_98 hαα' hT0 x y)
 
 /-! ## (9.100) from (9.99) -/
 
@@ -813,7 +770,9 @@ in the form `h99`: the Gaussian-weighted `L²` tail of `f` on the balls `E_{t′
 `O_σ(C₉₉ dimLog(1 + t′))`, with the weight of `Γ₂` (RULING c95e, Q4: "(9.99) proved with the Gamma_2
 weight of (8.60); printed proof verbatim"). "Using Lemmas 8.19 and A.4 again": (9.90)
 (`display_9_90_Q`), Lemma 8.19 with `p = 2` (`lintegral_gradGreen_le`, b25 / b26) and `Γ₂` at the
-side of `E_{t′,r}` (`lemma819Gamma_two_le`).
+side of `E_{t′,r}` (`lemma819Gamma_two_le`). (9.99) itself is proved in `Lemma919Display99`
+(`h99_three`, `h99_two`, `h99_unit`). The right side has the argument `(T/α, x − y)` in place of the
+printed `(·, z − y)`: print slip (RULING L919-S2, F2).
 FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2. -/
 theorem display_9_100 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {σ : ℝ}

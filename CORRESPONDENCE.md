@@ -6264,17 +6264,22 @@ side is $O(L^{-2})$.
   balls of the book's `E_{t′,r}` (`B_{r√t′}(y)` if `t′ < r`, `B_{r√r}(x)` else). Filled gap (Lemma A.4 for `Γ₂`):
   `tailMeasure`, `greenTailLpNorm_two_eq` write the tail of `Γ₂` as an `L²` norm on `(1, ∞) × ℝ^d` (Tonelli), and
   `aeOsBound_greenTailLpNorm_two` is Lemma A.4 for it (pointwise `O_s` bounds `θ ≤ B(1 + r)` on `B_{rρ}(c)` give the
-  tail `≤ O_s(C B)`). `display_9_98`: (9.98) for the `g`-part, by (9.90) (`display_9_90_Q`, `hess_le_98`), (9.94)
-  (`display_9_94`) and Lemmas 8.19 and A.4 as above; on the balls `B_{r√(T−t′)}(x)` the factor `1 + |z − y|/√t′` of
-  (9.94) is at most `(1 + r)(1 + √2|x − y|/√T)` (`one_add_div_le_98`), absorbed by the Gaussian (`exp_absorb_98`).
+  tail `≤ O_s(C B)`). `display_9_98`: (9.98) for the `g`-part. By (9.90) and (9.94): the factor 1 + |z − y|/√t′ of
+  (9.94) is absorbed into Φ(t′/β, z − y) → Φ(t′/β₋, z − y) (`one_add_mul_phiShort_le`, `hess_absorb_98`), as the
+  display before (9.98) does (RULING c95e, d = 2 clause); Lemma 8.19 (`lintegral_gradGreen_le` at `(α′, β₋)`) with g
+  the O_σ(C dimLog(1+t′)) remainder `Σ_k|φ_{e_k} − (φ_{e_k} ∗ Φ(t′))(y)|/(1 + |z − y|/√t′)`; Lemma A.4 for its Γ₂
+  tail (`aeOsBound_greenTailLpNorm_two`, constant majorant `d M dimLog(1 + t′)`); then
+  `exp(−α′|x − y|²/(4T)) ≤ exp(−α|x − y|²/(4T))` (`exp_le_98`). (FIX R1 of route audit ra-L919b1.)
   `display_9_100`: (9.100) for the `f`-part centred at the averages over `E_{t′}` (`fluxAverage919`), from (9.99) taken
   as the hypothesis `h99` (the tail of `Γ₂` of `f`, with the `Γ₂` weight `exp(−2(β − α)r²/8)`, is `O_σ(C dimLog(1 + t′))`;
-  RULING c95e Q4: (9.99) proved with the Gamma_2 weight of (8.60); printed proof verbatim; the proof of (9.99) from
-  Proposition 6.2 is the next card).
+  RULING c95e Q4: (9.99) proved with the Gamma_2 weight of (8.60); printed proof verbatim). (9.99) is a hypothesis
+  of `display_9_100` / `display_9_101`; it is proved in `Lemma919Display99.lean` (c95o: `h99_three`, `h99_two`,
+  `h99_unit`, below), to be supplied at the assembly. In (9.98) and (9.100) the right side has the argument
+  `(·, x − y)` in place of the printed `(·, z − y)`: print slip (RULING L919-S2, F2).
 - `Ch09/Sec02/Lemma919Display101.lean` (c95n, (9.101), AKM.txt 24018-24034): `display_9_101`: the first term of
   (9.87) with `f` centred at the averages over `E_{t′}`: the sum of `display_9_98` and `display_9_100` (`h99` at the
   exponent `max σ 1`), for `1 ≤ t′`, `t′ + 1 ≤ T`. The right side has the argument `(T/α, x − y)` (the printed
-  `(·, z − y)`, minor slip as in (9.91), RULING c95h).
+  `(·, z − y)`: print slip, RULING L919-S2, F2).
   Status (Step 1, the regime of Lemma 8.19): FILLED GAP (c95f, RULING c95e): on {t' < X_sigma(y)^2} only (b26);
   Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2. The print applies Lemma 8.19 at weight times below its scale;
   (9.91), (9.97) need only Nash–Aronson; (9.98), (9.100) use (8.60) with `(t′ ∧ (t + s − t′))^{1/2}` and no scale
