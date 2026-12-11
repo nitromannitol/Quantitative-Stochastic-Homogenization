@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec02.Theorem83Proved
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820FromTheorem87
+import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821Random
 
 /-!
 # Theorem 8.20: the scale inputs from Theorem 8.7 and Proposition E.1
@@ -30,6 +31,20 @@ Theorem 8.7 is proved (`theorem_8_7`, `Theorem83Proved.lean`), so the input
 `theorem_8_20_of_scaleInputs`, Theorem 8.20 holds given Proposition E.1 only
 (`theorem_8_20_of_E1`).
 
+Corollary 8.21 (AKM 21443-21445) is reduced in `Corollary821Random.lean` to Theorem 8.20,
+`Theorem820ScaleInputs` and the case `d = 2` of (8.75) (`corollary_8_21_of_scaleInputs`), and that
+case to Proposition E.1 and `NashHolderOscillationPar` (`corollary_8_21_of_scaleInputs_holder`,
+ROUTE DEVIATION, erratum E3). With the two results above:
+
+* `corollary_8_21_of_E1`: Corollary 8.21 given Proposition E.1 and the named case `d = 2`
+  (`Corollary821GradientInputsTwo`); the statement covers every `d ⩾ 2`, so the case `d = 2`
+  stays a hypothesis of this form;
+* `corollary_8_21_of_E1_holder`: Corollary 8.21 given Proposition E.1 and
+  `NashHolderOscillationPar` in `d = 2`.
+
+Both inherit the ROUTE DEVIATION of erratum 8.21-small (`corollary_8_21_of_gradientInputs`), and
+the second the one of erratum E3 (`corollary821GradientInputsTwo_of_holder`).
+
 Inherited route: (3.85) and (6.13) come from `sublinearCorrectors`; for (6.13) this is the
 ROUTE DEVIATION (rework pending) recorded at `proposition_6_2_oscillation`. This file adds no route
 change of its own; it only composes the results above.
@@ -57,5 +72,24 @@ theorem theorem820ScaleInputs_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_
 theorem theorem_8_20_of_E1 (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ) :
     theorem_8_20_statement :=
   theorem_8_20_of_scaleInputs (theorem820ScaleInputs_of hE1)
+
+/-- ROUTE DEVIATION (erratum 8.21-small, inherited from `corollary_8_21_of_gradientInputs`):
+**Corollary 8.21 given Proposition E.1 and the named case `d = 2` of (8.75)**:
+`corollary_8_21_of_scaleInputs` with `theorem_8_20_of_E1` and `theorem820ScaleInputs_of`. -/
+theorem corollary_8_21_of_E1 (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)
+    (h2 : Corollary821GradientInputsTwo) : corollary_8_21_statement :=
+  corollary_8_21_of_scaleInputs (theorem_8_20_of_E1 hE1) (theorem820ScaleInputs_of hE1) h2
+
+/-- ROUTE DEVIATION (erratum 8.21-small, and erratum E3 for `d = 2`, inherited from
+`corollary_8_21_of_scaleInputs_holder`): **Corollary 8.21 given Proposition E.1 and the
+oscillation `NashHolderOscillationPar` in `d = 2`**: `corollary_8_21_of_scaleInputs_holder` with
+`theorem_8_20_of_E1` and `theorem820ScaleInputs_of`. -/
+theorem corollary_8_21_of_E1_holder (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)
+    (hHp : ∀ Λ : ℝ, 1 < Λ → ∃ γp Kp : ℝ, 0 < γp ∧ 0 ≤ Kp ∧ ∀ (a : CoefficientField 2 Λ)
+      (P : ℝ → Vec 2 → Vec 2 → ℝ) (DxP DyP : ℝ → Vec 2 → Vec 2 → Vec 2),
+      IsParabolicGreenFunction a P DxP DyP → NashHolderOscillationPar P γp Kp) :
+    corollary_8_21_statement :=
+  corollary_8_21_of_scaleInputs_holder (theorem_8_20_of_E1 hE1) (theorem820ScaleInputs_of hE1)
+    (fun Λ _ => hE1 2 Λ) hHp
 
 end QSH
