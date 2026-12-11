@@ -12,8 +12,9 @@ Armstrong–Kuusi–Mourrat, Lemma 3.22 (AKM 7207-7262) in the printed class `ψ
 the decomposition (3.105) and the sum over `m`). The ingredients for `ψ ∈ W^{k,p'}_loc`:
 
 * the dilation `ψ(a ·)` of a `W^{k,q}_loc(ℝ^d)` function, with weak derivatives
-  `l ↦ a^{|l|} g l (a ·)` (`scaledFamily`), and the scaling of the rescaled norm of Definition B.2,
-  `‖ψ(a ·)‖_{W̲^{k,q}(a⁻¹V)} = a^k ‖ψ‖_{W̲^{k,q}(V)}` (`wkpNormRescaled_scaledFamily`);
+  `l ↦ a^{|l|} g l (a ·)` (`Wkp.scaledFamily`), and the scaling of the rescaled norm of
+  Definition B.2, `‖ψ(a ·)‖_{W̲^{k,q}(a⁻¹V)} = a^k ‖ψ‖_{W̲^{k,q}(V)}`
+  (`wkpNormRescaled_scaledFamily`);
 * the localization (Leibniz) bound
   `‖ψ χ‖_{W̲^{k,q}(B_τ)} ≤ C(d, k, M) Σ_l ‖ψ‖_{W̲^{k,q}(R_l)}` for `χ` living on `⋃ R_l ⊆ B₁`
   (`wkpNormRescaled_leibnizFamily_le`);
@@ -29,7 +30,7 @@ noncomputable section
 
 namespace QSH
 
-open Lemma322
+open Lemma322 Wkp
 
 variable {d : ℕ}
 
@@ -37,7 +38,7 @@ variable {d : ℕ}
 
 /-- The weak derivatives `l ↦ a^{|l|} g l (a ·)` of the dilation `u(a ·)` of `u` with weak
 derivatives `g`. -/
-def scaledFamily (a : ℝ) (g : List (Fin d) → Vec d → ℝ) (l : List (Fin d)) (x : Vec d) : ℝ :=
+def Wkp.scaledFamily (a : ℝ) (g : List (Fin d) → Vec d → ℝ) (l : List (Fin d)) (x : Vec d) : ℝ :=
   a ^ l.length * g l (a • x)
 
 private theorem locallyIntegrable_comp_smul {a : ℝ} (ha : a ≠ 0) {f : Vec d → ℝ}
@@ -166,7 +167,7 @@ theorem wkpNormRescaled_scaledFamily (hd : 1 ≤ d) {a : ℝ} (ha : 0 < a) (k : 
   have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast (show d ≠ 0 by omega)
   have hvol : volume (a⁻¹ • V) ^ (((j : ℝ) - k) / d) =
       ENNReal.ofReal (a⁻¹ ^ ((j : ℝ) - k)) * volume V ^ (((j : ℝ) - k) / d) := by
-    rw [volume_smul_set hc, ENNReal.mul_rpow_of_ne_zero
+    rw [lemma322_volume_smul_set hc, ENNReal.mul_rpow_of_ne_zero
       (ENNReal.ofReal_pos.2 (pow_pos hc d)).ne' hV, ENNReal.ofReal_rpow_of_pos (pow_pos hc d),
       ← Real.rpow_natCast, ← Real.rpow_mul hc.le, mul_div_cancel₀ _ hd']
   have hreal : a⁻¹ ^ ((j : ℝ) - k) * a ^ j = a ^ (k : ℝ) := by
@@ -204,7 +205,7 @@ theorem eLpMeanNormOn_le_wkpNormRescaled {k : ℕ} (q : ℝ≥0∞) {R : Set (Ve
 /-! ### Localization by a cutoff (the Leibniz step) -/
 
 /-- The second part of a splitting of `l` is no longer than `l`. -/
-theorem length_snd_le_of_mem_listSplits :
+theorem Wkp.length_snd_le_of_mem_listSplits :
     ∀ {l : List (Fin d)} {s : List (Fin d) × List (Fin d)}, s ∈ listSplits l →
       s.2.length ≤ l.length
   | [], s, hs => by simp [listSplits] at hs; simp [hs]
@@ -233,15 +234,16 @@ private theorem list_sum_ne_top {α : Type*} (L : List α) {F : α → ℝ≥0�
     exact ENNReal.add_ne_top.2 ⟨hF a (by simp), ih fun b hb => hF b (by simp [hb])⟩
 
 /-- The constant of the localization lemma for the rescaled norm of Definition B.2: the terms of
-the Leibniz rule, with `|∂_b χ| ≤ M`. -/
-def leibnizConst (d k : ℕ) (M : ℝ) : ℝ≥0∞ :=
+the Leibniz rule, with `|∂_b χ| ≤ M`. The constant of the same form for the smooth norm of main's
+`lemma_3_22` is the private `locConst` (Lemma322.lean). -/
+def Wkp.leibnizConst (d k : ℕ) (M : ℝ) : ℝ≥0∞ :=
   ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d,
     volume (ball (0 : Vec d) 1) ^ (((j : ℝ) - k) / d) *
       ((listSplits (List.ofFn w)).map fun s => ENNReal.ofReal M *
         volume (ball (0 : Vec d) 1) ^ (((k : ℝ) - s.1.length) / d)).sum
 
 /-- The constant of the localization lemma is finite. -/
-theorem leibnizConst_ne_top (d k : ℕ) (M : ℝ) : leibnizConst d k M ≠ ⊤ := by
+theorem Wkp.leibnizConst_ne_top (d k : ℕ) (M : ℝ) : leibnizConst d k M ≠ ⊤ := by
   obtain ⟨h0, ht⟩ := volume_ball_ne (d := d) one_pos
   unfold leibnizConst
   refine ENNReal.sum_ne_top.2 fun j _ => ENNReal.sum_ne_top.2 fun w _ =>
@@ -264,7 +266,7 @@ theorem wkpNormRescaled_leibnizFamily_le {k : ℕ} {q : ℝ≥0∞} (hq : 1 ≤ 
   set B := ball (0 : Vec d) τ
   set ω := volume (ball (0 : Vec d) 1)
   set W := ∑ l, wkpNormRescaled (R l) q k g
-  have hB1 : ball (0 : Vec d) 1 ⊆ B := ball_subset_ball hτ
+  have hB1 : ball (0 : Vec d) 1 ⊆ B := lemma322_ball_subset_ball hτ
   have hBt : volume B ≠ ⊤ := (volume_ball_ne (by linarith)).2
   have hRt : ∀ l, volume (R l) ≠ ⊤ := fun l =>
     ne_top_of_le_ne_top (volume_ball_ne one_pos).2 (measure_mono (hR1 l))
@@ -373,12 +375,13 @@ theorem wkpNormRescaled_leibnizFamily_le {k : ℕ} {q : ℝ≥0∞} (hq : 1 ≤ 
 
 /-! ### The shell `t = 1` -/
 
-/-- The constant of the limit `t ↓ 1` for the rescaled norm of Definition B.2. -/
-def limConstW (d k : ℕ) : ℝ≥0∞ :=
+/-- The constant of the limit `t ↓ 1` for the rescaled norm of Definition B.2. The constant of the
+same form for the smooth norm of main's `lemma_3_22` is the private `limConst` (Lemma322.lean). -/
+def Wkp.limConstW (d k : ℕ) : ℝ≥0∞ :=
   ∑ j ∈ Finset.range (k + 1), ∑ _w : Fin j → Fin d, limTerm d k j
 
 /-- The constant of the limit `t ↓ 1` is finite. -/
-theorem limConstW_ne_top (hd : 1 ≤ d) (k : ℕ) : limConstW d k ≠ ⊤ :=
+theorem Wkp.limConstW_ne_top (hd : 1 ≤ d) (k : ℕ) : limConstW d k ≠ ⊤ :=
   ENNReal.sum_ne_top.2 fun j _ => ENNReal.sum_ne_top.2 fun _ _ => limTerm_ne_top hd k j
 
 /-- The shell `B₂ ∖ B₁` (`t = 1`) from the shells `t ∈ (1, 2]` (the hypothesis (3.104) has
@@ -475,7 +478,7 @@ theorem ofReal_abs_integral_piece_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} (
   have hvolr : volume.real B = (t * r) ^ d * volume.real (ball (0 : Vec d) 1) := by
     have hB : B = (t * r) • ball (0 : Vec d) 1 := by
       rw [smul_ball_zero (mul_pos ht hr), mul_one]
-    rw [hB, measureReal_def, volume_smul_set (mul_pos ht hr), ENNReal.toReal_mul,
+    rw [hB, measureReal_def, lemma322_volume_smul_set (mul_pos ht hr), ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (by positivity), measureReal_def]
   have hB0 : volume.real B ≠ 0 := (ball_volume_pos_finite d _ (mul_pos ht hr)).ne'
   have hint : ∫ x, f x * (r ^ (-(d : ℝ)) * ψ (r⁻¹ • x)) * ζ ((c * r)⁻¹ • x) =
@@ -615,8 +618,8 @@ private theorem piece_one_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} (hp : 1 �
   have hR1 : ∀ l, R l ⊆ ball 0 1 := by
     intro l
     fin_cases l
-    · exact ball_subset_ball (by norm_num)
-    · exact sdiff_subset.trans (ball_subset_ball (by norm_num))
+    · exact lemma322_ball_subset_ball (by norm_num)
+    · exact sdiff_subset.trans (lemma322_ball_subset_ball (by norm_num))
   have hR0 : ∀ l, volume (R l) ≠ 0 := by
     intro l
     fin_cases l
@@ -705,8 +708,8 @@ private theorem piece_shell_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} (hp : 1
   have hR1 : ∀ l, R l ⊆ ball 0 1 := by
     intro l
     fin_cases l
-    · exact sdiff_subset.trans (ball_subset_ball (by norm_num))
-    · exact sdiff_subset.trans (ball_subset_ball (by norm_num))
+    · exact sdiff_subset.trans (lemma322_ball_subset_ball (by norm_num))
+    · exact sdiff_subset.trans (lemma322_ball_subset_ball (by norm_num))
   have hR0 : ∀ l, volume (R l) ≠ 0 := by
     intro l
     fin_cases l

@@ -19,6 +19,7 @@ bounded jointly measurable versions of `J₁`:
   (`uniformExpectationEstimates_holds`);
 * Lemma 4.13 with the linear estimate (`exists_uniform_commutator_linear_of_fluctuations`).
 
+On this file's route (the printed route is in Lemma421Bridge / FrozenProved),
 Proposition 4.11 at the exponents of the bootstrap needs in addition the single-slope estimate of
 Lemma 4.21 on the classes of laws with the linear estimate (`UniformLinearSlopeEstimates`,
 `uniformLocalizationEstimates_of_linearSlope`), and so do Theorem 4.6 (i) and (iii)
