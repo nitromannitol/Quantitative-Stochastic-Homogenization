@@ -340,7 +340,12 @@ private theorem eq_one_of_conjExponent_eq_top {p : ℝ≥0∞} (hp : 1 ≤ p)
   rw [ENNReal.inv_eq_top, tsub_eq_zero_iff_le] at h1
   exact le_antisymm h1 hp
 
-/-- `∫_U f (ρ_{a_n} ⋆ φ) → ∫_U f φ` along a subsequence, for `f ∈ L^p(U)`, `φ ∈ L^{p'} ∩ L^1` and
+/-- Filled gap (AKM 7240-7245, 28341-28348): the print pairs `f ∈ W^{-k,p}` directly with the
+compactly supported `W^{k,p'}` pieces of the proof of Lemma 3.22 (Remark B.5); this convergence
+of the pairing along mollifications is the unprinted step (for `p = 1`, `C_c^∞` is not dense in
+`W^{k,∞}`).
+
+`∫_U f (ρ_{a_n} ⋆ φ) → ∫_U f φ` along a subsequence, for `f ∈ L^p(U)`, `φ ∈ L^{p'} ∩ L^1` and
 scales `a_n → 0`: for `p' < ∞` by `ρ_{a_n} ⋆ φ → φ` in `L^{p'}` and Hölder; for `p' = ∞` by
 `ρ_{a_n} ⋆ φ → φ` in `L^1`, hence a.e. along a subsequence, `|ρ_{a_n} ⋆ φ| ≤ ‖φ‖_{L^∞}` and
 dominated convergence. -/
