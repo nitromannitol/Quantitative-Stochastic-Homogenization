@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenFromInputs
 import QuantitativeStochasticHomogenization.Ch04.Sec01.UniformGaussianRate
 import QuantitativeStochasticHomogenization.Ch05.Sec04.UniformGaussianInputsHolds
+import QuantitativeStochasticHomogenization.Ch04.Sec06.UniformCommutatorLinear
 
 /-!
 # The frozen statements from the single-slope estimate
@@ -79,7 +80,7 @@ theorem exists_uniform_commutator_linear_of_fluctuations (hd : 2 ≤ d) (hΛ : 1
   have hτs : s ≤ τ / ((d : ℝ) / 2) := by rw [le_div_iff₀ hb2]; exact hτ1
   obtain ⟨hCτ, hμτ⟩ := hCμ τ hτ0 hτ2
   obtain ⟨Cc, Cl, hCc, hCl, h⟩ := exists_uniform_commutator_linear (Ck := Ck) hd hΛ
-    hs0 hα0 hα hCF hτ0 hCτ hμτ hCE hτs
+    hs0 hs2 hα0 hα hCF hτ0 hCτ hμτ hCE hτs
   refine ⟨Cc, Cl, hCc, hCl, fun P hP => ?_⟩
   obtain ⟨S, hH, hE, hr⟩ := hG P hP
   exact ⟨S, fun J hJ hF => h P hP S J hJ.measurable_slice hJ.2.2 hF (hr τ hτ0 hτ2)

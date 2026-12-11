@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientGram
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Proposition410Base
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Remark418Printed
+import QuantitativeStochasticHomogenization.Ch04.Sec06.UniformCommutatorLinear
 
 /-!
 # Proposition 4.10 and (4.70) with constants chosen before the law
@@ -67,8 +68,10 @@ theorem exists_uniform_trialGap (hd : 2 ≤ d) (hΛ : 1 < Λ) {C μ : ℝ → �
   obtain ⟨hCτ, hμτ⟩ := hCμ τ hτ0 hτ2
   have hCN0 : 0 < gaussianRateEnergyScale τ (C τ) Λ :=
     lt_max_of_lt_left (mul_pos (Real.rpow_pos_of_pos two_pos _) (lt_max_of_lt_left hCτ))
+  have hs2 : s < 2 := lt_of_mul_lt_mul_right
+    (hτ1.trans (hτ2.trans_eq (by ring : (d : ℝ) = 2 * ((d : ℝ) / 2)))) hb2.le
   obtain ⟨Cc, Cl, hCc, hCl, hCL⟩ := exists_uniform_commutator_linear (Ck := Ck) hd hΛ
-    hs0 hα0 hα hCF hτ0 hCτ hμτ hCE hτs
+    hs0 hs2 hα0 hα hCF hτ0 hCτ hμτ hCE hτs
   obtain ⟨Cg, hCg, hgap⟩ := exists_trialGapEstimateAt_of_linearAverages hd1 hΛ0 hs0 hα hτ1 hCτ
     hμτ hCN0 hCF hCl (by positivity : (0 : ℝ) < 2 * CE)
   refine ⟨Cg, hCg, fun P hP => ?_⟩
