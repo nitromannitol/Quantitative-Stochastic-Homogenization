@@ -4589,6 +4589,14 @@ extraction of AKM.
 - **Theorem 8.16, joint measurability.** `DG` and `DDG` are jointly a.e.-strongly measurable (product measure); the
   section-wise clauses do not give measurability on products. The M10 bridge supplies both for the Green function of
   Proposition E.1. Rulings lc-coord 10 Dec 01:30Z, 01:35Z, checked by lc-chk.
+- **Erratum 8.19-g (Lemma 8.19, (8.67), second line, AKM 20584-20600): route deviation, erratum 8.19-g.** The print bounds
+  `sup_{w ∈ B_{√t/4}(z)} Φ(s/β', y − w)` by `C Φ(s/α', y − z)` for every `z ∈ B_R(x)`; with `|z − y| = √t/8` and `w = y` the
+  ratio is `C e^{α't/(256 s)}`, unbounded in `t/s`. Replacement (lc-chk2's fill, ruled 10 Dec 01:42Z): for `t ≤ 4s` the printed
+  line (`Ch08/Sec05/Lemma819FarGrad.lean`, `average_green_grad_fg`); for `t > 4s`, `h^q` is split at `N = B_{√t/4}(y)`. Away
+  from `y`: balls of radius `ε√t/4`, `|y − z| ≤ (1 + ε)|y − w|`, and the printed energy bound on each ball. Near `y`: (8.52) at
+  the centre `y` on `B_{r√s}(y)`, summed by the layer cake (8.61) at `y`, and the near mass reaches `B_{r√t}(x)` only if
+  `|x − y|² ≤ (1 + θ)r²t + c_θ t`; `t + s ≍ t`. (8.60) is unchanged. Lean: `Ch08/Sec05/Lemma819FarAnnuli.lean`,
+  `Ch08/Sec05/Lemma819FarLarge.lean` (`lemma819_far_grad_large_finite`, `lemma819_far_grad_large_top`).
 
 ## Section 8.6: Theorem 8.20, Corollary 8.21 and Lemmas 8.22-8.25, statements (`Ch08/Sec06/Statements.lean`)
 
