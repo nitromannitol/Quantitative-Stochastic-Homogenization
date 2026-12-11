@@ -3656,6 +3656,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `osc_{Q_ρ(s, y)} P(·, x, ·) ⩽ C (ρ/√s)^γ s^{-d/2} exp(−α|x − y|²/(4s))` for `ρ ∈ (0, √s/2]`, `γ(d, Λ)` before `α`,
   `C(α, d, Λ)` before `a` (the interior part of Proposition E.3 for `P(·, x, ·)` with (E.7)); used by row 9.16-t2
   (Lemma 9.3, Step 1, `s ∈ (t/2, t)`).
+- `E8.greenHolderGain_of` (`AppE/GreenHolderGainOf.lean`, `AppE/GreenHolderGainApprox.lean`): b24 from
+  `propositionE3_balls_statement` and `cauchyDirichletBall_existence_statement`; `E8.greenHolderGain_of_E3` from
+  the first alone (the second is `CauchyDirichlet.cauchyDirichletBall_existence`). Status: filled gap (the inequality
+  is not printed), with the book's tool (AKM.txt 30671-30676, "by Lemma E.4 and Proposition E.3 ... uniformly bounded",
+  on interior cylinders where `ψ = 0`): Proposition E.3 on balls for the approximants `u_δ` of Lemma E.8 at the pole `0`
+  with the datum cut off in time (`uDelta_osc_le`), passed to the locally uniform limit `u` (`limit_osc_le`,
+  `limit_gain`); `P(t, 0, x) = u(x, t)` by the duality (E.3) of two columns (AKM.txt 30757-30790,
+  `IsGreenColumn.symm`); the supremum of `|u|` on `Q_{√s/2}(s, y)` by (E.30) at `α' = (α + Λ⁻¹)/2` and the shift of
+  the Gaussian centre (`gauss_shift`); the pole `x` by translation of the field. No printed step changed; input open:
+  `propositionE3_balls_statement`.
 - `isHalfSpaceParabolicSolution_of_classical` (`AppE/ClassicalParabolicSolution.lean`, library adapter with no printed
   proof): for a coefficient field equal to a constant `A` and `W` `C²` on `ℝ^d × (0, ∞)` with `∂ₜW = ∇·(A∇W)` pointwise,
   `IsHalfSpaceParabolicSolution a W (∇W)`; `parH1OfContDiffOnSet` (H¹_par on `B_R × I` for any measurable `I`), the weak
@@ -3736,6 +3746,50 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `propositionE3_balls_statement d Λ` (`d = 0`: `lemma_E_8_zero`). `E8.lemma_E_8_of_E3`: the same with
   `CauchyDirichlet.cauchyDirichletBall_existence`; Lemma E.8 is proved conditional on the ball case of Proposition E.3
   only. Axioms: [propext, Classical.choice, Quot.sound]. Route audit: ra-E8.
+
+## Appendix E: Proposition E.1 from Lemma E.8 (`AppE/GreenColumn.lean`, `AppE/PropositionE1{Columns,Green,Gradient,Pole*,Of}.lean`)
+
+- `propositionE1_of : (∀ d Λ, lemmaE8_statement d Λ) → propositionE1_statement d Λ` (`AppE/PropositionE1Of.lean`),
+  the proof of Proposition E.1 (AKM.txt 30754-30810). Printed step proved; input `lemmaE8_statement` proved by
+  `lemma_E_8_holds` (`AppE/LemmaE8Holds.lean`). Proposition E.1 for every `d, Λ`: `propositionE1_holds`
+  (`AppE/PropositionE1Holds.lean`), the composition of the two. Axioms:
+  [propext, Classical.choice, Quot.sound]. Constant `propositionE1Const d Λ C (K₁ K₂)`: `C(α)` for (E.7), `C(α')`,
+  `α' = (α + Λ⁻¹)/2`, for (E.8)-(E.9), `K₁`, `K₂` the constants of the two applications of Lemma E.4. `d = 0` inside (no
+  separate case). Route audit ra-c60; (E.9) reworked by the print, ruling c60fix-F1 (coord-check-c60fix-F1).
+- Step 1, same route:
+  - `P(t, x, y) := u_y(x, t)` (30791-30793): `PropositionE1.green`.
+  - the duality (30763-30789): `IsGreenColumn.symm` by `PDE.cauchyDuality` for two columns, the two limits along one
+    `ε`; (E.3) `green_symm`.
+  - "(E.2) is valid, and (E.3) and (E.4) follow by Lemma E.8" (30799): `isParabolicGreenFunction_green`.
+- Step 2 (30800-30810):
+  - (E.7) = (E.30): `abs_green_le`. Same.
+  - (E.8): `gradY_cylinder_le`. Filled gap (F4): the averaging over the centres of the balls `B_{r/2}(c)` and the shift
+    of the Gaussian centre.
+  - (E.11): `tendsto_integral_green_mul`. Filled gap (F3): (E.33) is for `f ∈ L¹`, (E.11) for `f ∈ L¹_loc`.
+  - (E.9): `gradYX` (`∇_y∇ₓP`), `ae_hasWeakGradient_gradYX` (the `D2` clause), `gradYX_cylinder_le` (the bound). Status:
+    printed route, filled gap c60fix-F1. "wᵢ := ∂_{yᵢ}P(·, ·, y) still solves": the print differentiates the equation in
+    the pole without argument (AKM 30801-30802); here Lemma E.4 is applied to the difference quotients `wᵢʰ`
+    (`poleQuot`, `isHalfSpaceParabolicSolution_poleQuot`), which solve exactly, on the printed cylinders
+    (`lintegral_poleQuotGrad_le`), and the inequality (integrated over the pole, the form used for (E.9)) passes to the
+    limit `h → 0` by weak compactness and lower semicontinuity (`exists_weakLimit_poleQuotGrad`, `exists_poleLimit`).
+    The weak-limit identification: tests `φ(z) ψ(x, s)` (`integral_poleQuotGrad_mul`,
+    `integral_differenceQuotient_green_mul`, `integral_green_mul_deriv`), then the slices for a countable family of
+    tests in `z` (`ae_hasWeakGradient_of_forall_test`, `setIntegral_identity_of_dense`), the balls `B_N` glued
+    (`hasWeakGradient_univ_repGrad`). "By (E.3) ... applying E.4 once more, after integrating in y": Lemma E.4 for
+    `(x, s) ↦ P(s, x, z)` (`isHalfSpaceParabolicSolution_green_fst`, `lintegral_gradX_le_E4`). Radius bookkeeping
+    (coord-check-E1-E9): `B_r ⊂ B_{3r/2} ⊂ B_{2r}`, `(t - r², t) ⊂ (t - 3r²/2, t) ⊂ (t - 2r², t)`, then (E.7) for
+    `s ∈ (t/2, t)` with the shift of the Gaussian centre (`green_sq_le`). No DEVIATIONS row.
+- Filled gaps (no DEVIATIONS rows, c95g/L919 convention):
+  - `H¹_par` on `ℝ^d × [ε, T]` ("since u, v ∈ H¹_par((t₁, t₂) × ℝ^d)", 30770-30772) rebuilt by Lemma E.4:
+    `IsGreenColumn.columnParH1`, `IsGreenColumn.isCauchySolution` (F1).
+  - the continuity of `P` in `(t, x, y)` (30198) by the semigroup property and (E.30): `continuousOn_green` (F2).
+  - a jointly measurable gradient representative (Lemma E.8 gives one gradient per pole): `repGrad`,
+    `isHalfSpaceParabolicSolution_congr` (F3).
+- Library helpers: `IsGreenColumn` (structure); `IsGreenColumn.semigroup` / `green_add` (the semigroup property of
+  AKM 30171-30173, stated in the book without proof, proved here from the duality); `repGrad`. Library alternative for
+  (E.9), NOT the printed route and not used by `propositionE1_of`: `D2`, `D2_cylinder_le`
+  (`AppE/PropositionE1Mixed.lean`), `ae_hasWeakGradient_D2` (`AppE/PropositionE1MixedGradient.lean`), by the
+  semigroup representation `∇_y∇ₓP(t) = ∫ ∇ₓP(t/2) ⊗ ∇_yP(t/2)`.
 
 ## Appendix E: Lemma E.4 (`AppE/EnergyEstimate.lean`, `AppE/LemmaE4.lean`)
 
