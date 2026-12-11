@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem46Localization
+import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421Bridge
 
 /-!
 # Theorem 4.6 (iv) without the excluded corner: Step 4 of the printed proof at the exponent `s`
@@ -20,13 +21,15 @@ its proof fixes `s ∈ (0, 2)`, (4.84), AKM 10052-10053) at the exponent `s` of 
 * `uniformLocalizationJ1Full_of_pilotAll`: Step 4. `Fluc(s, d/2)` for `s ∈ (0, 2)`
   (`exists_uniform_flucEstimateAt_half_dim`) and Proposition 4.11 at `(s, d/2, δ, ε)` give
   Theorem 4.6 (iv) for all `s ∈ (0, 2)` and `δ, ε > 0`. Below `r = 2` and for `γ ≤ 0` the
-  localization is `0` and `J₁` is bounded, as in `uniformLocalizationJ1_holds`.
+  localization is `0` and `J₁` is bounded (`aeOsBound_abs_J1Heat_sub_zero`).
   `uniformLocalizationJ1Full_of_loc_pilotAll` takes the bootstrap form of Proposition 4.11 as a
   hypothesis too.
-* By the printed route of Proposition 4.11 (localized families at the same `α`), conditional on
+* By the printed route of Proposition 4.11 (localized families at the same `α`), from
   Lemmas 4.21-4.22 on the classes `FlucLaw` (`FlucApproximationEstimates`):
   `pilotLocalizationEstimatesAll_of_flucApproximation`,
-  `uniformLocalizationJ1Full_of_flucApproximation`.
+  `uniformLocalizationJ1Full_of_flucApproximation`, and with `FlucApproximationEstimates` from
+  (4.91) (`flucApproximationEstimates_holds`): `uniformLocalizationJ1Full_holds`, and
+  `uniformLocalizationJ1_holds` (the statement with the corner excluded) from it.
 -/
 
 open MeasureTheory
@@ -68,7 +71,7 @@ the two forms it is used in: at the exponents of the bootstrap (`hloc`, which gi
 for `s ∈ (0, 2)`) and at the exponent `s` of the statement and `α = d/2` (`hpilot`), with
 `Fluc(s, d/2)` for `s ∈ (0, 2)`
 (`exists_uniform_flucEstimateAt_half_dim`), and `η = ε`. Below `r = 2`, and for `γ ≤ 0`, the
-localization is `0` and `J₁` is bounded (fill, as in `uniformLocalizationJ1_holds`). -/
+localization is `0` and `J₁` is bounded (fill, `aeOsBound_abs_J1Heat_sub_zero`). -/
 theorem uniformLocalizationJ1Full_of_loc_pilotAll
     (hloc : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → UniformLocalizationEstimates d Λ)
     (hpilot : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → PilotLocalizationEstimatesAll d Λ) :
@@ -175,5 +178,18 @@ theorem uniformLocalizationJ1Full_of_flucApproximation
   uniformLocalizationJ1Full_of_loc_pilotAll
     (fun d hd Λ hΛ => uniformLocalizationEstimates_of_flucApproximation hΛ (h d hd Λ hΛ))
     (fun d hd Λ hΛ => pilotLocalizationEstimatesAll_of_flucApproximation hΛ (h d hd Λ hΛ))
+
+/-- **Theorem 4.6 (iv)** (AKM 8669-8674) in the book's ranges `s ∈ (0, 2)`, `δ, ε > 0`, with
+constants chosen before the law: Step 4 of the printed proof (AKM 8776-8779), with Lemmas
+4.21-4.22 on the classes `FlucLaw` from (4.91) (`flucApproximationEstimates_holds`). -/
+theorem uniformLocalizationJ1Full_holds : UniformLocalizationJ1Full :=
+  uniformLocalizationJ1Full_of_flucApproximation fun _ hd _ hΛ =>
+    flucApproximationEstimates_holds hd hΛ
+
+/-- **Theorem 4.6 (iv)** in the book's ranges, with the corner `s ≤ 1`, `d ≤ γ` excluded by
+hypothesis (`UniformLocalizationJ1`): `uniformLocalizationJ1Full_holds`, the hypothesis unused. -/
+theorem uniformLocalizationJ1_holds : UniformLocalizationJ1 :=
+  fun d hd Λ s δ ε hΛ hs0 hs2 hδ hε _ =>
+    uniformLocalizationJ1Full_holds d hd Λ s δ ε hΛ hs0 hs2 hδ hε
 
 end QSH

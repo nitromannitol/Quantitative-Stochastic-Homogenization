@@ -213,17 +213,15 @@ of each module names the source files and commits.
   (`uniformExpectationEstimates_holds`) give `|E J₁(Φ_{z,r}, p, q) − (½ p·āp + ½ q·ā⁻¹q − p·q)| ≤ C r^{-d}`
   for `r ≥ 1` and `p, q` in the open unit ball, as in the book. The integrability of `J₁(Φ_{z,r}, p, q)` is part
   of the statement (as for `UniformFluctuationJ1`), and `ā` is the homogenized matrix of any homogenization datum.
-- **Theorem 4.6 (iv)** (`QSH.UniformLocalizationJ1`, `QSH.uniformLocalizationJ1_holds`,
-  `Ch05/Sec04/Theorem46Localization.lean`): for `s ∈ (0, 2)`, `δ, ε > 0` and
+- **Theorem 4.6 (iv)** (`QSH.UniformLocalizationJ1`, `Ch05/Sec04/Theorem46Localization.lean`;
+  `QSH.uniformLocalizationJ1_holds`, `Ch04/Sec02/Theorem46Corner2.lean`): for `s ∈ (0, 2)`, `δ, ε > 0` and
   `γ = (d/s ∧ (d/2 (1+δ) + δ)) − ε`, one function `J₁^{(δ)}` of the coefficient field, the same for every law,
   `F(B_{r^{1+δ}}(z))`-measurable, with `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for `r ≥ 1` and
   `p, q` in the open unit ball, `C` chosen before the law. `ε` is subtracted from the whole minimum, as in the open
   range of (4.84); the text extraction loses the brackets, and the other reading would claim `γ = d/s` exactly,
   which the proof does not give. The corner `s ≤ 1`, `γ ≥ d` (possible only when `δ > d/(d+2)`) is excluded by
-  a hypothesis: it needs Lemma 4.22 at `s ≤ 1`. Proof: `Fluc(s'', d/2)` for every law at an `s'' ∈ (1, 2)` with
-  `s'' ≥ s` and `s''γ < d` (such an `s''` exists exactly outside the corner), a construction exponent `α < d/2`
-  with `γ < α(1+δ) + δ`, the localization of Lemma 4.22's case, and `O_{s''} ⟹ O_s`; for `r ∈ [1, 2)` and
-  for `γ ≤ 0`, `J₁^{(δ)} = 0` and `J₁` is bounded on the unit ball.
+  a hypothesis. Proof: `uniformLocalizationJ1Full_holds` (next row), the hypothesis unused; the earlier proof
+  through a construction exponent `α < d/2` and Lemma 4.22's case is removed.
 - **Theorem 4.6 (iv) in the book's ranges** (`QSH.UniformLocalizationJ1Full`, `QSH.PilotLocalizationEstimatesAll`,
   `QSH.uniformLocalizationJ1Full_of_pilotAll`, `Ch04/Sec02/Theorem46Corner2.lean`; statements approved and frozen
   2026-12-10, qa-328): `UniformLocalizationJ1Full` is `UniformLocalizationJ1` without the hypothesis
@@ -233,19 +231,16 @@ of each module names the source files and commits.
   the proof of Theorem 4.6 as printed (AKM 8776-8779): Proposition 4.11 at the exponent `s` of the statement and
   `α = d/2`, with `Fluc(s, d/2)` for every `s < 2` (`exists_uniform_flucEstimateAt_half_dim`) and `η = ε`; no
   intermediate exponent, so the corner `s ≤ 1`, `γ ≥ d` is covered. Fills: for `r ∈ [1, 2)` and for `γ ≤ 0` the
-  localization is `0` and `J₁` is bounded on the unit ball, as in `uniformLocalizationJ1_holds`. Its hypothesis
-  `PilotLocalizationEstimatesAll` is Proposition 4.11 for `s ≤ 1`, the conclusion of the printed rework of Lemma 4.21
-  and Proposition 4.11 (RW-4.11, RW-4.21); until then `UniformLocalizationJ1` (with the corner excluded) remains the
-  proved form.
-  Status: printed route, conditional on `PilotLocalizationEstimatesAll` (route audit qa-328b PASS).
-- **Lemma 4.22, a case** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`): `Fluc(s, β)` for a bounded jointly
-  measurable version of `J₁` gives `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every localized
-  family with the chosen constants, when the construction exponent `α` lies strictly below `β`, `β ≤ d/2`,
-  `s ∈ (1, 2)`, `0 < γ < α(1+δ) + δ`, `sγ < d` and `r ≥ 2`, with constants chosen before the law. The book
-  states the lemma with `α = β` and for every `s`; that statement is not proved here (the row stays in progress).
-  The proof composes the linear estimate from the fluctuations
-  (`exists_uniform_commutator_linear_of_fluctuations`), the single-slope estimate of Lemma 4.21
-  (`uniformLinearSlopeEstimates_holds`) and the localization from it (`localizationEstimateOn_of_slopeOn`).
+  localization is `0` and `J₁` is bounded on the unit ball (`aeOsBound_abs_J1Heat_sub_zero`). Its hypotheses come
+  from Lemmas 4.21-4.22 on the classes `FlucLaw` (`uniformLocalizationJ1Full_of_flucApproximation`), and these from
+  (4.91) (`flucApproximationEstimates_holds`): `uniformLocalizationJ1Full_holds`.
+  Status: proved, printed route (route audit qa-328b PASS for Step 4).
+- **Lemma 4.22** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`; frozen statement `lemma_4_22_statement_l270`):
+  under `Fluc(s, α)` with a bounded jointly measurable version of `J₁`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ > 0`,
+  `0 < γ < α(1+δ) + δ`, `sγ < d` and `r ≥ 2`, `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every
+  localized family with the chosen constants, constants chosen before the law. Proof as printed (AKM 10501-10552):
+  Lemma 4.21 ((4.91), `flucApproximationEstimates_holds`, row "Lemma 4.22 from (4.91), at every centre") and the
+  perturbation of the supremum over `V_r^δ` (`lemma_4_22_of_flucApproximation`). Status: proved.
 
 ## Section 4.4: the localization of pp. 155-156
 
@@ -1865,6 +1860,19 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (audit qa-310, Step 3): Lemma 4.20 has no `1_{B_T}`; the remainder of (4.93) for `ũ_j − v_j` is bounded by
   Theorem 3.8 (i)_m, (3.27) and the Gaussian tail, and absorbed (`estimate_4_99_absorbed`). The constant `C₀` of (4.87) is
   `max(4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2}, 128 Λ^{1/2} 2^{d/2}(1 + C₁))`, `C₃` of (3.86) and `C₁` of the corrector family.
+
+- **Lemma 4.22 from (4.91), at every centre** (`QSH.flucApproximationEstimates_holds`, `QSH.lemma_4_22_origin`,
+  `Ch04/Sec04/Lemma421Bridge.lean`, `Ch04/Sec04/Lemma421BridgeTranslate.lean`, qa-334b). The printed proof (AKM
+  10491-10552): (4.91) from `lemma_4_21_printed`; the approximation properties "we can thus find `u ∈ A₁` and
+  `w ∈ V_r^δ`" by homogeneity (`approximation_of_distance491`); (4.104) from (3.86) (Lemma 3.17 at `γs`) through the
+  Gaussian energies of the corrected coordinates and their Gram bound (`integral_heatKernel_correctedColumn_le`,
+  `localizationApproximationAtUniform_of_distance491`); the perturbation lemma
+  (`LocalizationApproximationAtUniform.abs_sub_le`). The approximation clauses come from (4.91), not from the
+  corrected-coordinate closeness. Filled gaps: the sup norm of the library's tuples against `L²(Φ_r^δ)` (factor `√d`)
+  and the full heat norm of `A₁(Φ_r)` against the truncated one (factor `1 + κ`); the event `{X ≤ r} ∩ {R ≤ r}` (minimal
+  scale of Lemma 3.17, deterministic radius), with the cap `localizationCap d Λ` off it; the passage from the origin to
+  the centre `z` by the real translation of the law (`flucLaw_map_translate`, `J1Heat_translate`,
+  `localizedJ1_eq_translate`). Status: proved.
 
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
 
