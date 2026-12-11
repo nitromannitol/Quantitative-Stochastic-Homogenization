@@ -302,6 +302,145 @@ theorem tendsto_flux_cutoff (hΛ0 : 0 ≤ Λ) (a : CoefficientField d Λ) (e : V
       _ ≤ |A n| + |B n| + |C n| := by rw [abs_neg]; linarith [abs_add_le (A n) (B n)]
       _ ≤ _ := by nlinarith
 
+/-! ## Removing the cutoff -/
+
+/-- **The pairing of `P(t, y, ·)` with the corrector across a time interval** (R3b): for
+`0 < t₁ < t₂`,
+`∫ P(t₂, y, ·) φ - ∫ P(t₁, y, ·) φ = ∫_{(t₁, t₂]} ∫ a(z)e · ∇_zP(t, y, z) dz dt`,
+for a weak solution `φ` of `∇·a(e + ∇φ) = 0` with `∫ e^{-|z|} φ² < ∞` and
+`∫ Φ(s, z)|e + ∇φ(z)|² dz < ∞` for every `s > 0`. -/
+theorem green_pairing_sub_eq (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
+    (a : CoefficientField d Λ) {G : ℝ → Vec d → Vec d → ℝ} {DxG D : ℝ → Vec d → Vec d → Vec d}
+    (hG : IsParabolicGreenFunction a G DxG D)
+    (hm : Measurable (fun p : ℝ × Vec d × Vec d => D p.1 p.2.1 p.2.2))
+    (hY : ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G t x) (D t x))
+    (e : Vec d) {φ : Vec d → ℝ} {g : Vec d → Vec d} (hw : HasWeakGradient univ φ g)
+    (hloc : ∀ r : ℝ, 0 < r → MemLp φ 2 (volume.restrict (ball 0 r)) ∧
+      MemLp g 2 (volume.restrict (ball 0 r)))
+    (hdiv : HasWeakDivergence univ (fun x => (a x).mulVec (e + g x)) (fun _ => 0))
+    (hφm : AEStronglyMeasurable φ volume)
+    (hφw : ∫⁻ z, ENNReal.ofReal (Real.exp (-euclideanNorm z) * φ z ^ 2) < ⊤)
+    (hgm : AEStronglyMeasurable g volume)
+    (hgw : ∀ s : ℝ, 0 < s →
+      Integrable (fun z => euclideanHeatKernel s z * euclideanSq (e + g z)))
+    (y : Vec d) {t₁ t₂ : ℝ} (ht₁ : 0 < t₁) (h12 : t₁ < t₂) :
+    (∫ x, G t₂ y x * φ x) - (∫ x, G t₁ y x * φ x) =
+      ∫ t in Ioc t₁ t₂, ∫ x, dot ((a x).mulVec e) (D t y x) := by
+  have hΛ0 : 0 ≤ Λ := by linarith
+  have ht₂ : 0 < t₂ := ht₁.trans h12
+  obtain ⟨CG, α, hα, hbd⟩ := Lemma914.exists_bounds_gradYVersion hE1 hΛ
+  obtain ⟨hCG, hGa, -⟩ := hbd a G DxG D hG hY
+  obtain ⟨C₁, hC₁, hL1⟩ := exists_lintegral_greenGradient_le hE1 hΛ
+  obtain ⟨M, hM⟩ := exists_lintegral_expWeight_gradY_le hE1 hΛ a hG hm hY y (t₂ := t₂) ht₁
+  have hM' : ∀ t ∈ Icc t₁ t₂, ∫⁻ z, ENNReal.ofReal (Real.exp (euclideanNorm z) *
+      euclideanSq (D t y z)) ≤ ENNReal.ofReal (max M 0) := fun t ht =>
+    (hM t ht).trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))
+  set Wφ := (∫⁻ z, ENNReal.ofReal (Real.exp (-euclideanNorm z) * φ z ^ 2)).toReal with hWφdef
+  have hWφ : ∫⁻ z, ENNReal.ofReal (Real.exp (-euclideanNorm z) * φ z ^ 2) ≤
+      ENNReal.ofReal Wφ := le_of_eq (ENNReal.ofReal_toReal hφw.ne).symm
+  have hDmeas : ∀ t, Measurable (D t y) := fun t =>
+    hm.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))
+  -- the Gaussian majorant of `P(t, y, ·)` on `[t₁, t₂]`
+  set c : ℝ := α / (4 * t₂) with hc
+  have hc0 : 0 < c := by positivity
+  set k : Vec d → ℝ := fun z => CG * t₁ ^ (-(d : ℝ) / 2) * Real.exp (-c * euclideanSq (y - z))
+    with hk
+  have hk0 : ∀ z, 0 ≤ k z := fun z => by rw [hk]; positivity
+  have hGk : ∀ t ∈ Icc t₁ t₂, ∀ z, |G t y z| ≤ |k z| := by
+    intro t ht z
+    have ht0 : 0 < t := ht₁.trans_le ht.1
+    rw [abs_of_nonneg (hk0 z)]
+    refine (hGa t ht0 y z).trans ?_
+    have hpow : t ^ (-(d : ℝ) / 2) ≤ t₁ ^ (-(d : ℝ) / 2) :=
+      Real.rpow_le_rpow_of_nonpos ht₁ ht.1 (by
+        have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+        linarith)
+    have hexp : Real.exp (-α * euclideanSq (y - z) / (4 * t)) ≤
+        Real.exp (-c * euclideanSq (y - z)) := by
+      apply Real.exp_le_exp.2
+      have h := div_le_div_of_nonneg_left
+        (mul_nonneg hα.le (euclideanSq_nonneg_cr (y - z)))
+        (by positivity : 0 < 4 * t) (by linarith [ht.2] : 4 * t ≤ 4 * t₂)
+      calc -α * euclideanSq (y - z) / (4 * t) = -(α * euclideanSq (y - z) / (4 * t)) := by ring
+        _ ≤ -(α * euclideanSq (y - z) / (4 * t₂)) := neg_le_neg h
+        _ = -c * euclideanSq (y - z) := by rw [hc]; ring
+    show CG * t ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (y - z) / (4 * t)) ≤
+      CG * t₁ ^ (-(d : ℝ) / 2) * Real.exp (-c * euclideanSq (y - z))
+    exact mul_le_mul (mul_le_mul_of_nonneg_left hpow hCG) hexp (Real.exp_pos _).le
+      (by positivity)
+  have hkc : Continuous k := by
+    rw [hk]
+    exact continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul
+      (continuous_euclideanSq.comp (continuous_const.sub continuous_id))))
+  obtain ⟨Ck, hCk, hkb⟩ := exists_gaussBound_of_le (k := k) (M := CG * t₁ ^ (-(d : ℝ) / 2))
+    (by positivity) hc0 y fun z => by rw [abs_of_nonneg (hk0 z)]
+  have hegm : AEStronglyMeasurable (fun x => e + g x) volume := aestronglyMeasurable_const.add hgm
+  have hK2 : Integrable (fun z => |k z| * euclideanNorm (e + g z)) :=
+    integrable_abs_mul_norm_of_heat hkc hegm hCk hkb (hgw Ck hCk)
+  -- the cutoff identities
+  have hcut := fun n : ℕ => cutoff_identity_corrector hE1 hΛ a hG hm hY e hw hloc hdiv y ht₁ h12
+    (Nat.cast_add_one_pos n)
+  -- the slices
+  have hslice : ∀ t : ℝ, 0 < t → Tendsto (fun n : ℕ => ∫ x, G t y x *
+      (Lemma914.cutoff ((n : ℝ) + 1) (Nat.cast_add_one_pos n) x * φ x)) atTop
+      (𝓝 (∫ x, G t y x * φ x)) := by
+    intro t ht
+    obtain ⟨C', hC', hb'⟩ := exists_gaussBound_of_le (k := G t y)
+      (M := CG * t ^ (-(d : ℝ) / 2)) (c := α / (4 * t)) (by positivity) (by positivity) y
+      fun z => (hGa t ht y z).trans (le_of_eq (by
+        rw [show -α * euclideanSq (y - z) / (4 * t) = -(α / (4 * t)) * euclideanSq (y - z) by
+          ring]))
+    have hGc := continuous_green_slice hG ht y
+    have hGφ : Integrable (fun x => G t y x * φ x) :=
+      (integrable_mul_of_expWeight hφm hφw hGc.aestronglyMeasurable hC' hb').congr
+        (Eventually.of_forall fun x => mul_comm _ _)
+    refine tendsto_integral_of_dominated_convergence (fun x => |G t y x * φ x|)
+      (fun n => hGc.aestronglyMeasurable.mul
+        (((cutoff_smooth _ _).continuous.aestronglyMeasurable).mul hφm)) hGφ.abs
+      (fun n => Eventually.of_forall fun x => ?_) (Eventually.of_forall fun x => ?_)
+    · rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_nonneg (cutoff_nonneg _ _ x)]
+      exact mul_le_mul_of_nonneg_left
+        (mul_le_of_le_one_left (abs_nonneg _) (cutoff_le_one _ _ x)) (abs_nonneg _)
+    · obtain ⟨N, hN⟩ := exists_nat_gt (euclideanNorm x)
+      refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨N, fun n hn => ?_⟩)
+      have : (N : ℝ) ≤ n := Nat.cast_le.2 hn
+      show G t y x * φ x =
+        G t y x * (Lemma914.cutoff ((n : ℝ) + 1) (Nat.cast_add_one_pos n) x * φ x)
+      rw [cutoff_eq_one _ _ (by linarith), one_mul]
+  have hL := (hslice t₂ ht₂).sub (hslice t₁ ht₁)
+  -- the time integrals
+  have hflux : ∀ t ∈ Ioc t₁ t₂, _ := fun t ht => by
+    have ht0 : 0 < t := ht₁.trans ht.1
+    have hDt1 : Integrable (fun x => euclideanNorm (D t y x)) :=
+      integrable_of_lintegral_ofReal
+        (euclideanNorm_continuous.comp_aestronglyMeasurable (hDmeas t).aestronglyMeasurable)
+        (fun x => euclideanNorm_nonneg_cr _)
+        (lt_of_le_of_lt (hL1 a G DxG D hG hm hY t ht0 y) ENNReal.ofReal_lt_top)
+    have hDt1b : ∫ x, euclideanNorm (D t y x) ≤ C₁ / Real.sqrt t₁ := by
+      rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x =>
+        euclideanNorm_nonneg_cr _)
+        (euclideanNorm_continuous.comp_aestronglyMeasurable (hDmeas t).aestronglyMeasurable)]
+      refine ENNReal.toReal_le_of_le_ofReal (by positivity)
+        ((hL1 a G DxG D hG hm hY t ht0 y).trans (ENNReal.ofReal_le_ofReal ?_))
+      exact div_le_div_of_nonneg_left hC₁.le (Real.sqrt_pos.2 ht₁)
+        (Real.sqrt_le_sqrt ht.1.le)
+    obtain ⟨hφD, hφDb⟩ := integrable_abs_mul_norm_of_exp hφm (hDmeas t).aestronglyMeasurable
+      ENNReal.toReal_nonneg (le_max_right M 0) hWφ (hM' t ⟨ht.1.le, ht.2⟩)
+    exact tendsto_flux_cutoff hΛ0 a e hφm hgm (hDmeas t).aestronglyMeasurable
+      (continuous_green_slice hG ht0 y) hDt1 hDt1b (hGk t ⟨ht.1.le, ht.2⟩) hK2 hφD hφDb
+  have : IsFiniteMeasure (volume.restrict (Ioc t₁ t₂)) :=
+    isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
+  have hR := tendsto_integral_of_dominated_convergence
+    (μ := volume.restrict (Ioc t₁ t₂))
+    (f := fun t => ∫ x, dot ((a x).mulVec e) (D t y x))
+    (fun _ => Λ * euclideanNorm e * (C₁ / Real.sqrt t₁) + 32 * Λ *
+      (∫ z, |k z| * euclideanNorm (e + g z)) + 32 * Λ * ((Wφ + max M 0) / 2))
+    (fun n => (hcut n).1.aestronglyMeasurable) (integrable_const _)
+    (fun n => ae_restrict_of_forall_mem measurableSet_Ioc fun t ht => by
+      rw [Real.norm_eq_abs]; exact (hflux t ht).2 n)
+    (ae_restrict_of_forall_mem measurableSet_Ioc fun t ht => (hflux t ht).1)
+  exact tendsto_nhds_unique (hL.congr fun n => (hcut n).2) hR
+
 end CorrectorRepresentation
 
 end QSH
