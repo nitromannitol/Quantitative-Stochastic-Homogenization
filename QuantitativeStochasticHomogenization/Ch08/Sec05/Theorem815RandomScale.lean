@@ -18,10 +18,11 @@ This module proves the hypothesis `Theorem815Random.Theorem87Scale` (`theorem87S
   everywhere, jointly measurable, with an `OsBound` (not only almost surely); the scale is
   `max 1 (latticeSupScale Y x)`, which equals `latticeSupScale Y x` where the supremum is finite,
   so almost surely.
-* `Λ = 1`: Filled gap (the print does not single it out; `theorem_8_7_statement` is stated for
-  `1 < Λ`): the fields with `Λ = 1` are fields with `Λ = 2` (`coefficientFieldWiden`, same matrix
-  field); the law is carried over (`lawHypotheses_map_widen`), the scale for `Λ = 2` is pulled back,
-  and (8.24) for a field does not depend on the ellipticity bound in its type.
+* `Λ = 1`: Filled gap (the print fixes `Λ ≥ 1`, AKM 523, and does not single it out;
+  `theorem_8_7_statement` is stated for `1 < Λ`): the fields with `Λ = 1` are fields with `Λ = 2`
+  (`coefficientFieldWiden`, same matrix field); the law is carried over (`lawHypotheses_map_widen`),
+  the scale for `Λ = 2` is pulled back, and (8.24) for a field does not depend on the ellipticity
+  bound in its type.
 -/
 
 open MeasureTheory Set Filter ProbabilityTheory
@@ -70,12 +71,6 @@ theorem measurableSet_localSigma_preimage_widen {Λ Λ' : ℝ} (h : Λ ≤ Λ') 
     exact le_rfl
   exact hle _ ⟨t, ht, rfl⟩
 
-/-- `F(U)` is coarser than the σ-algebra of the coefficient fields. -/
-theorem localSigma_le_widen {Λ : ℝ} (U : Set (Vec d)) :
-    localSigma (Λ := Λ) U ≤ (inferInstance : MeasurableSpace (CoefficientField d Λ)) :=
-  iSup_le fun u => iSup_le fun i => iSup_le fun j =>
-    le_iSup_of_le u.1 (le_iSup_of_le i (le_iSup_of_le j le_rfl))
-
 /-- **Filled gap (the case `Λ = 1`)**: the image law of a law satisfying (0.10)-(0.11) under the
 widening satisfies (0.10)-(0.11): the widening commutes with the translations and pulls `F(U)`
 back into `F(U)`. -/
@@ -90,8 +85,8 @@ theorem lawHypotheses_map_widen {Λ Λ' : ℝ} (h : Λ ≤ Λ') {Pr : Measure (C
       ← Measure.map_map hm (measurable_translateCoefficient _), hPr.2.1 z]
   · have hI := (Indep_iff _ _ _).1 (hPr.2.2 U W hU hW hsep)
     refine (Indep_iff _ _ _).2 fun t1 t2 ht1 ht2 => ?_
-    have hs1 := localSigma_le_widen U t1 ht1
-    have hs2 := localSigma_le_widen W t2 ht2
+    have hs1 := localSigma_le_measurableSpace U t1 ht1
+    have hs2 := localSigma_le_measurableSpace W t2 ht2
     rw [Measure.map_apply hm (hs1.inter hs2), Measure.map_apply hm hs1, Measure.map_apply hm hs2,
       preimage_inter]
     exact hI _ _ (measurableSet_localSigma_preimage_widen h U ht1)
@@ -112,7 +107,8 @@ theorem osBound_comp_of_map {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpa
 `σ' = σd/2 ∈ (0, d)`, the lattice family `Y ≥ 1` of Theorem 8.7 scales, `Y(z) ≤ O_{(σ'+d)/2}(C₁)`,
 and `X(x) = max 1 (latticeSupScale Y x)`. Filled gap: the `max 1` makes `X` real, `≥ 1` and
 jointly measurable everywhere; it equals the scale of Remark 8.14 almost surely, so (8.24) holds
-above it and `X^{d/2} = X_{σ'}^{d/2} ≤ O_σ(C₀)` (power rule, `osBound_theorem820Scale`). -/
+above it and `X^{d/2} = X_{σ'}^{d/2} ≤ O_σ(C₀)` (power rule, `osBound_theorem820Scale`). Only the
+Theorem 8.7 component of Remark 8.14's maximum is needed. -/
 theorem theorem87Scale_of_one_lt {Λ σ : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ) (hσ : 0 < σ)
     (hσ2 : σ < 2) :
     ∃ CL C₀ : ℝ, 0 < CL ∧ 0 < C₀ ∧ ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
