@@ -496,7 +496,8 @@ theorem propositionD1_distribution (m : ℕ) {β : ℝ} (hβ : 0 < β) (hβ1 : �
   have hp0' : ENNReal.ofReal p ≠ 0 := (ENNReal.ofReal_pos.mpr hp0).ne'
   set n := m / 2 with hn
   have hmn : m < 2 * (n + 1) := by omega
-  obtain ⟨C₂, hC₂, hD2⟩ := propositionD2_fractional (d := d) m hβ hβ1 hmn hq1
+  obtain ⟨C₂, hC₂, hD2q⟩ := propositionD2_fractional (d := d) m hβ hβ1 hmn
+  have hD2 := hD2q q hq1
   have ha : 0 < p * (m + β) / 2 := by positivity
   set a := p * (m + β) / 2 with ha_def
   set b := q * (((2 * (n + 1) : ℕ) : ℝ) - (m + β)) / 2 with hb_def

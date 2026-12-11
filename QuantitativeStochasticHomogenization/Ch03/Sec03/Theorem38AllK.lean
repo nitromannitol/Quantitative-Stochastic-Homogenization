@@ -6,9 +6,10 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38IIIOne
 Armstrong–Kuusi–Mourrat, Theorem 3.8, statements `(i)_k`, `(ii)_k` and `(iii)_k` for every `k`, by
 induction over `k` (`theorem_3_8`): `(i)₀`, `(ii)₀` and `(iii')₀` from `theorem_3_8_zero`; for every
 `k`, (3.46) with (3.52) gives `(ii)_{k+1}` from `(i)_k`, `(ii)_k` and `(iii')_k`
-(`statementII_succ`), (3.48) gives `(iii')_{k+1}` (`iii_prime_of_ii`), (3.47) gives `(i)_{k+1}`
-(`statementI_succ`), and (3.49) gives `(iii)_k` from the statements for `k + 1` (`statementIII_of`).
-The exponent, the constants and the random scale depend on `k`.
+(`statementII_succ`), (3.47) gives `(i)_{k+1}` (`statementI_succ`), (3.48) gives `(iii')_{k+1}`
+from `(i)_{k+1}` and `(ii)_{k+1}` (`iii_prime_of_ii`), and (3.49) gives `(iii)_k` from the
+statements for `k + 1` (`statementIII_of`). The exponent, the constants and the random scale
+depend on `k`.
 -/
 
 open MeasureTheory Filter Set Topology
@@ -420,7 +421,8 @@ theorem statements_all (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 
   | succ k ih =>
     obtain ⟨hI, hII, hIII⟩ := ih
     have hII' := statementII_succ hd hΛ hs hsd hI hII hIII
-    exact ⟨statementI_succ hd hΛ hs hsd hI hII', hII', iii_prime_of_ii hd hΛ hs hsd (k + 1) hII'⟩
+    have hI' := statementI_succ hd hΛ hs hsd hI hII'
+    exact ⟨hI', hII', iii_prime_of_ii hd hΛ hs hsd (k + 1) hI' hII'⟩
 
 /-- **Theorem 3.8**, for `d ≥ 2`, `Λ > 1`, `s ∈ (0, d)` and every `k`: statements `(i)_k`, `(ii)_k`
 and `(iii)_k` above a random scale `X ≤ O_s(C)` (depending on `k`), for almost every coefficient

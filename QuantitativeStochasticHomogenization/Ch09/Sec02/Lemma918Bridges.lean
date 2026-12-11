@@ -16,7 +16,8 @@ Section 9.2. Team B's `theorem_8_20_statement` has, besides the data, the hypoth
 * `1 < Λ`: the case `Λ = 1` is separate (B5): every coefficient field is the identity
   (`coefficientField_one_eq`), `ā = Id` (`homogenizedMatrix_eq_one`), `P̄ = Φ`
   (`homogenizedHeatKernel_one`), and, once the standard heat kernel is known to be the Green
-  function of the identity (`heatKernelIsGreen_statement`, open), `G a = P̄` and (8.76) holds with
+  function of the identity (`heatKernelIsGreen_statement`, proved as `heatKernelIsGreen` in
+  `HeatKernelGreen.lean`), `G a = P̄` and (8.76) holds with
   `Y ≡ 0` (`greenScale_8_76_one`).
 
 The statements carry the quantifiers of team B's predicates (`HasGreenSemigroupProperty`,
@@ -143,7 +144,7 @@ theorem matrix_eq_one_of_quadratic {A : Mat d} (hs : A.transpose = A)
     simp only [hB, Matrix.sub_apply, Matrix.one_apply, this]
     by_cases hij : i = j
     · subst hij; rfl
-    · simp only [hij, Ne.symm hij, if_false]
+    · simp only [hij, Ne.symm hij, ite_false]
   ext i j
   have hii := hq (Pi.single i 1)
   have hjj := hq (Pi.single j 1)
@@ -174,9 +175,9 @@ theorem homogenizedHeatKernel_one (t : ℝ) (v : Vec d) :
   simp only [Matrix.det_one, Real.one_rpow, mul_one, inv_one, Matrix.one_mulVec]
   rfl
 
-/-- **The standard heat kernel is the Green function of the identity** (open; the piece of B5 not
-proved here): for every coefficient field `a` with `Λ = 1` (each is the identity,
-`coefficientField_one_eq`), `Φ(t, x − y)` satisfies
+/-- **The standard heat kernel is the Green function of the identity** (proved as
+`heatKernelIsGreen`, `HeatKernelGreen.lean`, which imports this file): for every coefficient
+field `a` with `Λ = 1` (each is the identity, `coefficientField_one_eq`), `Φ(t, x − y)` satisfies
 (E.1)-(E.4) with continuity (`IsParabolicGreenFunction`), for some gradients. -/
 def heatKernelIsGreen_statement (d : ℕ) : Prop :=
   ∀ a : CoefficientField d 1, ∃ DxP DyP : ℝ → Vec d → Vec d → Vec d,

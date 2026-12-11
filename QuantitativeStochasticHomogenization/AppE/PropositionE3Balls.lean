@@ -38,6 +38,8 @@ E.3 is applied once, on `U = B₁` (a bounded Lipschitz domain, `isLipschitzDoma
 are invariant, the `C^{0,γ'}_par` seminorms scale by `R^{γ'}`, `Φ⁻¹(Q_ρ(t, x) ∩ B_R(y) × I) =
 Q_{ρ/R}(t/R², R⁻¹(x - y)) ∩ B₁ × I/R²`, and `ρ ⩽ 2R ∧ |I|^{1/2}` becomes `ρ/R ⩽ diam B₁ ∧ |I/R²|^{1/2}`.
 Proposition E.3 has no printed proof, so this is a library lemma; there is no printed route to follow.
+Under erratum E3-gamma, E.3 gives `γ` after `U`; the ball statement keeps one `γ` for every ball,
+namely `γ := γ(B₁)`, since only `U = B₁` is used.
 
 Two notes of the statement audit (c31):
 1. `d = 0`. Then `B₁` is a point and `diam B₁ = 0`, so scaling gives nothing. The ball statement
@@ -742,8 +744,8 @@ theorem gradient_comp_cylMap (y : Vec d) (R : ℝ) {ψ : Vec d × ℝ → ℝ} (
 
 theorem balls_of_E3_pos (hd : 0 < d) {Λ : ℝ} (hE3 : propositionE3_statement d Λ) :
     propositionE3_balls_statement d Λ := by
-  obtain ⟨γ, hγ, hU⟩ := hE3
-  obtain ⟨C, hC⟩ := hU (ball (0 : Vec d) 1) (isLipschitzDomain_ball 0 one_pos)
+  -- `γ := γ(B₁)` (erratum E3-gamma: E.3 gives `γ` after `U`)
+  obtain ⟨γ, hγ, C, hC⟩ := hE3 (ball (0 : Vec d) 1) (isLipschitzDomain_ball 0 one_pos)
     (isBounded_ball_qsh 0 1)
   refine ⟨γ, hγ, C, ?_⟩
   intro y R hR t₀ t₁ ht β hβ a ψ hψ _hK u hu hD x hx t htI r hr hrR

@@ -19,7 +19,8 @@ the estimates (9.66) and (9.71) and the validity of S(∞, C, σ, α)."
 (`propositionE1_statement`) and the uniqueness of the parabolic Green function give the bound (9.51)
 for every law and every family of first-order correctors `φ_{e_k}` with measurable potentials.
 `theorem_9_12_of`: with correctors from `measurableCorrectors_statement` (batch b19), Theorem 9.12.
-Printed step proved; inputs open.
+Printed step proved; inputs open. The uniqueness and b19 are discharged in `theorem_9_12_of_inputs`
+(`MeasurableCorrectorsProof.lean`).
 -/
 
 open MeasureTheory Set Filter
@@ -224,6 +225,7 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
         IsGreenFunctionData P G DxG DyG →
         (∀ k : Fin d, Measurable
           (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2)) →
+        (∀ k : Fin d, ∀ᵐ a ∂P, Continuous ((φ k).potential a)) →
         ∀ t : ℝ, 1 ≤ t → ∀ x y : Vec d,
           AEOsBound P (fun a => |G a t x y - homogenizedHeatKernel (homogenizedMatrix P) t (x - y)|)
             σ (C * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
@@ -240,7 +242,7 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
       Real.log 2 ^ (1 / 2 : ℝ) + 1) / Real.log 2 ^ σ⁻¹ + |C₁₅|) with hCb
   set C : ℝ := max C₀ Cb with hC
   refine ⟨2 * 2 ^ σ⁻¹ * (2 * 2 ^ σ⁻¹ * (C + |C₁₅|) + |C₆₆|), ?_⟩
-  intro P G DxG DyG φ hdata hφ t ht x y
+  intro P G DxG DyG φ hdata hφ hcont t ht x y
   have : IsProbabilityMeasure P := hdata.law.1
   have ht0 : 0 < t := by linarith
   -- the Nash–Aronson estimate (E.7) for `G a`, by uniqueness
@@ -261,12 +263,12 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
       (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
   -- `S(T₀, C)`, then `S(∞, C)`
   have hbase : greenExpansionBound P G φ (ENNReal.ofReal T0) C σ α :=
-    greenExpansionBound_base hσ0 (le_max_right _ _) hdata hφ (h915' P G DxG DyG φ hdata hφ) hG hQ
-      (le_max_right _ _)
+    greenExpansionBound_base hσ0 (le_max_right _ _) hdata hφ (h915' P G DxG DyG φ hdata hφ hcont)
+      hG hQ (le_max_right _ _)
   have hS := greenExpansionBound_all (le_max_right _ _) (le_max_left _ _)
-    (fun T hT hST => h973' P G DxG DyG φ hdata hφ T C hT (le_max_left _ _) hST) hbase
+    (fun T hT hST => h973' P G DxG DyG φ hdata hφ hcont T C hT (le_max_left _ _) hST) hbase
   -- (9.62) and the triangle inequality
-  have h1 := (hS t ht le_top x y).add_le_sum (h915' P G DxG DyG φ hdata hφ x y t ht)
+  have h1 := (hS t ht le_top x y).add_le_sum (h915' P G DxG DyG φ hdata hφ hcont x y t ht)
   have h2 := h1.add_le_sum (h966' P G DxG DyG hdata t ht0 x y)
   have hm : Measurable
       (fun a => |G a t x y - homogenizedHeatKernel (homogenizedMatrix P) t (x - y)|) :=
@@ -306,7 +308,9 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
 /-- **Theorem 9.12** (AKM.txt 22920-22936; proof AKM.txt 24197-24204): printed step proved; inputs
 open: (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1, the uniqueness of the parabolic Green
 function, and the correctors with jointly measurable potentials of batch b19, which supply the
-`φ_{e_k}` of `S(T, C, σ, α)` and (9.59) (`theorem_9_12_of_correctors`). -/
+`φ_{e_k}` of `S(T, C, σ, α)` and (9.59) (`theorem_9_12_of_correctors`). The uniqueness
+(`parabolicGreenFunction_unique`) and b19 (`measurableCorrectors`) are discharged in
+`theorem_9_12_of_inputs` (`MeasurableCorrectorsProof.lean`). -/
 theorem theorem_9_12_of (h973 : induction_9_73_statement)
     (h915 : lemma_9_15_statement) (h966 : estimate_9_66_statement)
     (h970 : estimate_9_70_statement) (hE1 : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ →
@@ -318,6 +322,6 @@ theorem theorem_9_12_of (h973 : induction_9_73_statement)
   obtain ⟨C, hC⟩ := theorem_9_12_of_correctors h973 h915 h966 h970 hE1 huniq d hd Λ hΛ σ hσ α hα
   refine ⟨C, fun P G DxG DyG hdata t ht x y => ?_⟩
   obtain ⟨φ, hφ⟩ := hcorr d hd Λ hΛ P hdata.law
-  exact hC P G DxG DyG φ hdata (fun k => (hφ k).1) t ht x y
+  exact hC P G DxG DyG φ hdata (fun k => (hφ k).1) (fun k => (hφ k).2) t ht x y
 
 end QSH
