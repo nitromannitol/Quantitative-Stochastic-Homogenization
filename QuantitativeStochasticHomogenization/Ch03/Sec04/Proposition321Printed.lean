@@ -1,6 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma317
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma322
-import QuantitativeStochasticHomogenization.Ch04.Sec01.UniformGaussianRate
+import QuantitativeStochasticHomogenization.Ch04.Sec01.UniformGaussianRatePrelim
 
 /-!
 # Proposition 3.21 by the printed proof, first part
@@ -18,7 +18,6 @@ Lemma 3.17 (3.85) under the `t`-integral.
   `|∫ f r^{-d} ψ(·/r)| ≤ C A K/(d + γ) r^{-γ}` (AKM 7189-7197).
 * `p321_homogenized_eq_homogenizedMatrix`: the matrix `ā` of the data `S` is the matrix of
   Definition 1.2 (fill: both are given by the limit (1.22)).
-* `p321_add_linearize_grad_eq`: `e + ∇φ_e` for `S.linearize` is the corrected field of `S`.
 -/
 
 open MeasureTheory Filter Set
@@ -152,7 +151,7 @@ theorem p321_pairing_le (hd : 1 ≤ d) :
   rw [hden, ← hr']
   ring
 
-/-! ## The matrix `ā` and the corrected fields -/
+/-! ## The matrix `ā` -/
 
 /-- Two symmetric matrices with the same quadratic form are equal. -/
 theorem p321_eq_of_dot_mulVec_eq {M N : Mat d} (hM : M.transpose = M) (hN : N.transpose = N)
@@ -196,12 +195,5 @@ theorem p321_homogenized_eq_homogenizedMatrix {P : Measure (CoefficientField d �
     rw [limitDirichletEnergy_eq_homogenizedMatrix hP hΛ v] at h3
     linarith
   exact p321_eq_of_dot_mulVec_eq S.symmetric (homogenizedMatrix_transpose hP hΛ) hq
-
-/-- `e + ∇φ_e` for the data `S.linearize` of Lemma 3.17 is the corrected field `G e` of `S`. -/
-theorem p321_add_linearize_grad_eq {P : Measure (CoefficientField d Λ)}
-    (S : HomogenizationData P) (e : Vec d) (a : CoefficientField d Λ) (x : Vec d) :
-    e + (S.linearize.corrector e).grad a x = correctedField S a e x := by
-  simp only [correctedField, correctedCoordinate, smul_add, Finset.sum_add_distrib,
-    sum_smul_unitVector_eq, HomogenizationData.linearize_grad]
 
 end QSH
