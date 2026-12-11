@@ -1696,6 +1696,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815RandomScale
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Proved
 import QuantitativeStochasticHomogenization.AppB.KadlecIdentity
 import QuantitativeStochasticHomogenization.AppB.KadlecIdentitySign
+import QuantitativeStochasticHomogenization.AppB.LemmaB19
 
 /-!
 # Quantitative Stochastic Homogenization and Large-Scale Regularity
