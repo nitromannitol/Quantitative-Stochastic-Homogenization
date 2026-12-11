@@ -565,7 +565,8 @@ theorem IsWkp.mono_exponent {U : Set (Vec d)} (hUt : volume U ≠ ⊤) {p q : �
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.2 hUt
   exact ⟨hv.nil, fun l hl => (hv.memLp l hl).mono_exponent hqp, hv.weak⟩
 
-theorem eLpMeanNormOn_mono_exponent {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤)
+theorem eLpMeanNormOn_le_eLpMeanNormOn_of_le {U : Set (Vec d)} (hU0 : volume U ≠ 0)
+    (hUt : volume U ≠ ⊤)
     {p q : ℝ≥0∞} (hqp : q ≤ p) {E : Type*} [NormedAddCommGroup E] (f : Vec d → E) :
     PDE.eLpMeanNormOn U q f ≤ PDE.eLpMeanNormOn U p f := by
   have : IsProbabilityMeasure (PDE.normalizedVolumeOn U) :=
@@ -676,7 +677,8 @@ theorem exists_ball_step (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) {p : ℝ≥0∞} 
     have hBt := volume_ball_ne_top_of_pos z hr
     have hB0 := (volume_ball_pos_of_pos z hr).ne'
     obtain ⟨P, hP, hw, hn⟩ := hS k z r hr v g (hv.mono_exponent hBt hp'p)
-    exact ⟨P, hP, hw, hn.trans (mul_le_mul' le_rfl (eLpMeanNormOn_mono_exponent hB0 hBt hp'p _))⟩
+    exact ⟨P, hP, hw,
+      hn.trans (mul_le_mul' le_rfl (eLpMeanNormOn_le_eLpMeanNormOn_of_le hB0 hBt hp'p _))⟩
 
 /-- One step of the induction for the zero-boundary case: from order `k + 1` at `p` to order `k`
 at an exponent `q ≥ 1` with `d < k q`. -/
@@ -704,7 +706,7 @@ theorem exists_ball_zero_step (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) {p : ℝ≥0
     have hB0 := (volume_ball_pos_of_pos z hr).ne'
     have hv' := hv.mono_exponent hBt (ENNReal.ofReal_pos.2 (by linarith)) hp'p hpt
     exact ⟨hv'.lift_exponent hp'1 hp'd hr, (hS k z r hr v g hv').trans
-      (mul_le_mul' le_rfl (eLpMeanNormOn_mono_exponent hB0 hBt hp'p _))⟩
+      (mul_le_mul' le_rfl (eLpMeanNormOn_le_eLpMeanNormOn_of_le hB0 hBt hp'p _))⟩
 
 /-! ### (B.8) and the zero-boundary case for every `k` -/
 
@@ -786,5 +788,300 @@ theorem theorem_B_10_zero (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) (p : ℝ≥0∞)
           rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
           congr 2
           ring
+
+/-! ### (B.9) on `ℝ^d` -/
+
+/-- `Σ_{|l| ≤ k} ‖g l‖_{L̲^p(U)}`: the norm (B.1) with volume-normalized norms. -/
+def wkpMeanNorm (U : Set (Vec d)) (p : ℝ≥0∞) (k : ℕ) (g : List (Fin d) → Vec d → ℝ) : ℝ≥0∞ :=
+  ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d, PDE.eLpMeanNormOn U p (g (List.ofFn w))
+
+theorem wkpMeanNorm_mono_order (U : Set (Vec d)) (p : ℝ≥0∞) (g : List (Fin d) → Vec d → ℝ)
+    {k k' : ℕ} (hk : k ≤ k') : wkpMeanNorm U p k g ≤ wkpMeanNorm U p k' g :=
+  Finset.sum_le_sum_of_subset (Finset.range_subset_range.2 (by omega))
+
+theorem wkpMeanNorm_mono_exponent {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤)
+    {p q : ℝ≥0∞} (hqp : q ≤ p) (k : ℕ) (g : List (Fin d) → Vec d → ℝ) :
+    wkpMeanNorm U q k g ≤ wkpMeanNorm U p k g :=
+  Finset.sum_le_sum fun _ _ => Finset.sum_le_sum fun _ _ =>
+    eLpMeanNormOn_le_eLpMeanNormOn_of_le hU0 hUt hqp _
+
+theorem wkpMeanNorm_one (U : Set (Vec d)) (p : ℝ≥0∞) (g : List (Fin d) → Vec d → ℝ) :
+    wkpMeanNorm U p 1 g =
+      PDE.eLpMeanNormOn U p (g []) + ∑ i : Fin d, PDE.eLpMeanNormOn U p (g [i]) := by
+  rw [wkpMeanNorm, Finset.sum_range_succ, Finset.sum_range_one]
+  congr 1
+  · simp
+  · exact Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin d)) _ _ fun w => by
+      simp [List.ofFn_succ]
+
+/-- `Σ_{|l| ≤ k} (a l + Σ_i a (i :: l)) ≤ 2 Σ_{|l| ≤ k+1} a l`. -/
+theorem sum_add_sum_cons_le (k : ℕ) (a : List (Fin d) → ℝ≥0∞) :
+    ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d,
+        (a (List.ofFn w) + ∑ i : Fin d, a (i :: List.ofFn w)) ≤
+      2 * ∑ j ∈ Finset.range (k + 1 + 1), ∑ w : Fin j → Fin d, a (List.ofFn w) := by
+  have h1 : ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d, a (List.ofFn w) ≤
+      ∑ j ∈ Finset.range (k + 1 + 1), ∑ w : Fin j → Fin d, a (List.ofFn w) :=
+    Finset.sum_le_sum_of_subset (Finset.range_subset_range.2 (Nat.le_succ _))
+  have h2 : ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d, ∑ i : Fin d, a (i :: List.ofFn w) ≤
+      ∑ j ∈ Finset.range (k + 1 + 1), ∑ w : Fin j → Fin d, a (List.ofFn w) := by
+    simp_rw [sum_sum_cons_ofFn a]
+    rw [Finset.sum_range_succ' _ (k + 1)]
+    exact le_self_add
+  rw [Finset.sum_congr rfl fun j _ => Finset.sum_add_distrib, Finset.sum_add_distrib, two_mul]
+  exact add_le_add h1 h2
+
+/-- `‖|G|‖_{L̲^q(U)} ≤ Σ_i ‖G_i‖_{L̲^q(U)}`, `q ≥ 1`. -/
+theorem eLpMeanNormOn_euclideanNorm_le_sum {U : Set (Vec d)} {q : ℝ≥0∞} (hq : 1 ≤ q)
+    {G : Vec d → Vec d} (hG : AEStronglyMeasurable G (volume.restrict U)) :
+    PDE.eLpMeanNormOn U q (fun x => euclideanNorm (G x)) ≤
+      ∑ i : Fin d, PDE.eLpMeanNormOn U q (fun x => G x i) := by
+  refine le_trans ?_ (eLpMeanNormOn_sum_abs_le hq Finset.univ fun i _ =>
+    (continuous_apply i).comp_aestronglyMeasurable hG)
+  refine eLpNorm_mono_real
+    ((PDE.continuous_vecEuclideanNorm.comp_aestronglyMeasurable hG).smul_measure _) fun x => ?_
+  rw [Real.norm_of_nonneg (show 0 ≤ euclideanNorm (G x) from Real.sqrt_nonneg _)]
+  exact PDE.vecEuclideanNorm_le_sum_abs (G x)
+
+/-- A constant has normalized `L^q` norm at most its absolute value. -/
+theorem eLpMeanNormOn_const_le {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt : volume U ≠ ⊤)
+    (q : ℝ≥0∞) (a : ℝ) : PDE.eLpMeanNormOn U q (fun _ => a) ≤ ‖a‖ₑ := by
+  refine (eLpMeanNormOn_le_eLpMeanNormOn_of_le hU0 hUt le_top _).trans ?_
+  rw [PDE.eLpMeanNormOn, eLpNorm_exponent_top aestronglyMeasurable_const]
+  exact eLpNormEssSup_le_of_ae_enorm_bound (ae_of_all _ fun _ => le_rfl)
+
+/-- For a Morrey exponent and `k ≥ 1`, `‖v‖_{L^∞(B)} ≤ C Σ_{|l| ≤ k} ‖∂^l v‖_{L̲^p(B)}` on the balls
+`B = B_{√d}(z)`: `‖v - (v)_B‖_{L^∞(B)} ≤ C √d ‖∇v‖_{L̲^p(B)}` and `|(v)_B| ≤ ‖v‖_{L̲^p(B)}`. -/
+theorem exists_morrey_local (hd : 0 < d) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
+    (hM : (d : ℝ≥0∞) < p ∨ (d = 1 ∧ p = 1)) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (k : ℕ), 1 ≤ k → ∀ (z : Vec d) (v : Vec d → ℝ)
+      (g : List (Fin d) → Vec d → ℝ), IsWkp (ball z (Real.sqrt d)) p k v g →
+        eLpNorm v ⊤ (volume.restrict (ball z (Real.sqrt d))) ≤
+          ENNReal.ofReal C * wkpMeanNorm (ball z (Real.sqrt d)) p k g := by
+  obtain ⟨CA, hCA, hA⟩ := exists_morrey_average hd hM
+  have hs : 0 < Real.sqrt d := Real.sqrt_pos.2 (by exact_mod_cast hd)
+  refine ⟨CA * Real.sqrt d + 1, by positivity, fun k hk z v g hv => ?_⟩
+  have hB0 := (volume_ball_pos_of_pos z hs).ne'
+  have hBt := volume_ball_ne_top_of_pos z hs
+  have : IsFiniteMeasure (volume.restrict (ball z (Real.sqrt d))) := isFiniteMeasure_restrict.2 hBt
+  have hv1 : IsW1p (ball z (Real.sqrt d)) p v (fun x i => g [i] x) := by
+    have h := hv.isW1p (l := []) (by simp only [List.length_nil]; omega)
+    rwa [hv.nil] at h
+  set a := PDE.integralAverage (ball z (Real.sqrt d)) v with ha
+  have hgrad := eLpMeanNormOn_euclideanNorm_le_sum hp1 hv1.2.1.aestronglyMeasurable
+  have havg : ‖a‖ₑ ≤ PDE.eLpMeanNormOn (ball z (Real.sqrt d)) p (g []) := by
+    rw [Real.enorm_eq_ofReal_abs, hv.nil]
+    exact (ENNReal.ofReal_le_ofReal (abs_integralAverage_le hB0 hBt hp1 hv1.1)).trans
+      ENNReal.ofReal_toReal_le
+  have hconst : eLpNorm (fun _ => a) ⊤ (volume.restrict (ball z (Real.sqrt d))) ≤ ‖a‖ₑ := by
+    rw [eLpNorm_exponent_top aestronglyMeasurable_const]
+    exact eLpNormEssSup_le_of_ae_enorm_bound (ae_of_all _ fun _ => le_rfl)
+  set X := ∑ i : Fin d, PDE.eLpMeanNormOn (ball z (Real.sqrt d)) p (g [i])
+  set Y := PDE.eLpMeanNormOn (ball z (Real.sqrt d)) p (g [])
+  calc eLpNorm v ⊤ (volume.restrict (ball z (Real.sqrt d)))
+      = eLpNorm ((fun x => v x - a) + fun _ => a) ⊤ (volume.restrict (ball z (Real.sqrt d))) := by
+        congr 1
+        funext x
+        simp
+    _ ≤ eLpNorm (fun x => v x - a) ⊤ (volume.restrict (ball z (Real.sqrt d))) +
+          eLpNorm (fun _ => a) ⊤ (volume.restrict (ball z (Real.sqrt d))) := eLpNorm_add_le le_top
+    _ ≤ ENNReal.ofReal (CA * Real.sqrt d) * X + Y :=
+        add_le_add ((hA z _ hs v _ hv1).trans (mul_le_mul' le_rfl hgrad)) (hconst.trans havg)
+    _ ≤ (ENNReal.ofReal (CA * Real.sqrt d) + 1) * (Y + X) := by
+        rw [add_mul, one_mul]
+        exact add_le_add (mul_le_mul' le_rfl le_add_self) le_self_add
+    _ = ENNReal.ofReal (CA * Real.sqrt d + 1) * wkpMeanNorm (ball z (Real.sqrt d)) p 1 g := by
+        rw [wkpMeanNorm_one, ENNReal.ofReal_add (by positivity) zero_le_one, ENNReal.ofReal_one]
+    _ ≤ ENNReal.ofReal (CA * Real.sqrt d + 1) * wkpMeanNorm (ball z (Real.sqrt d)) p k g :=
+        mul_le_mul' le_rfl (wkpMeanNorm_mono_order _ _ _ hk)
+
+/-- One step on `B = B_{√d}(z)`: `W^{k+1,p}(B) ⊂ W^{k,p₁}(B)`, `p₁ = dp/(d - p)`, with
+`Σ_{|l| ≤ k} ‖∂^l v‖_{L̲^{p₁}(B)} ≤ C Σ_{|l| ≤ k+1} ‖∂^l v‖_{L̲^p(B)}` (Sobolev–Poincaré with the
+average, `exists_mean_poincare_one`, and `|(f)_B| ≤ ‖f‖_{L̲^p(B)}`). -/
+theorem lift_exponent_local (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (k : ℕ) (z : Vec d) (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
+      IsWkp (ball z (Real.sqrt d)) (ENNReal.ofReal p) (k + 1) v g →
+        IsWkp (ball z (Real.sqrt d)) (ENNReal.ofReal (d * p / (d - p))) k v g ∧
+          wkpMeanNorm (ball z (Real.sqrt d)) (ENNReal.ofReal (d * p / (d - p))) k g ≤
+            ENNReal.ofReal C * wkpMeanNorm (ball z (Real.sqrt d)) (ENNReal.ofReal p) (k + 1) g := by
+  obtain ⟨CA, hCA, hA⟩ := exists_mean_poincare_one p hp hpd
+  have hd0 : (0 : ℝ) < d := by linarith
+  have hs : 0 < Real.sqrt d := Real.sqrt_pos.2 hd0
+  refine ⟨2 * (CA * Real.sqrt d + 1), by positivity, fun k z v g hv => ?_⟩
+  have hB0 := (volume_ball_pos_of_pos z hs).ne'
+  have hBt := volume_ball_ne_top_of_pos z hs
+  have hp1 : 1 ≤ ENNReal.ofReal p := by simpa using ENNReal.ofReal_le_ofReal hp
+  have hq1 : 1 ≤ ENNReal.ofReal (d * p / (d - p)) := by
+    rw [← ENNReal.ofReal_one]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [le_div_iff₀ (by linarith)]
+    nlinarith
+  set B := ball z (Real.sqrt d) with hB
+  set q := ENNReal.ofReal (d * p / (d - p)) with hq
+  have hterm : ∀ l : List (Fin d), l.length ≤ k →
+      PDE.eLpMeanNormOn B q (g l) ≤ ENNReal.ofReal (CA * Real.sqrt d + 1) *
+        (PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g l) +
+          ∑ i : Fin d, PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g (i :: l))) := by
+    intro l hl
+    have hw := hv.isW1p (l := l) (by omega)
+    set a := PDE.integralAverage B (g l) with ha
+    have h1 := hA z _ hs _ _ hw
+    have h2 := eLpMeanNormOn_euclideanNorm_le_sum hp1 hw.2.1.aestronglyMeasurable
+    have h3 : PDE.eLpMeanNormOn B q (fun _ => a) ≤
+        PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g l) := by
+      refine (eLpMeanNormOn_const_le hB0 hBt q a).trans ?_
+      rw [Real.enorm_eq_ofReal_abs]
+      exact (ENNReal.ofReal_le_ofReal (abs_integralAverage_le hB0 hBt hp1 hw.1)).trans
+        ENNReal.ofReal_toReal_le
+    have hsplit : PDE.eLpMeanNormOn B q (g l) ≤
+        PDE.eLpMeanNormOn B q (fun x => g l x - a) + PDE.eLpMeanNormOn B q (fun _ => a) := by
+      calc PDE.eLpMeanNormOn B q (g l)
+          = PDE.eLpMeanNormOn B q ((fun x => g l x - a) + fun _ => a) := by
+            congr 1
+            funext x
+            simp
+        _ ≤ _ := eLpNorm_add_le hq1
+    calc PDE.eLpMeanNormOn B q (g l)
+        ≤ ENNReal.ofReal (CA * Real.sqrt d) *
+            ∑ i : Fin d, PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g (i :: l)) +
+          PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g l) :=
+          hsplit.trans (add_le_add (h1.trans (mul_le_mul' le_rfl h2)) h3)
+      _ ≤ (ENNReal.ofReal (CA * Real.sqrt d) + 1) *
+            (PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g l) +
+              ∑ i : Fin d, PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g (i :: l))) := by
+          rw [add_mul, one_mul]
+          exact add_le_add (mul_le_mul' le_rfl le_add_self) le_self_add
+      _ = _ := by rw [ENNReal.ofReal_add (by positivity) zero_le_one, ENNReal.ofReal_one]
+  refine ⟨⟨hv.nil, fun l hl => (hv.isW1p (by omega)).memLp_sobolevConjugate hp hpd hs,
+    fun l i hl => hv.weak l i (by omega)⟩, ?_⟩
+  calc wkpMeanNorm B q k g
+      ≤ ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d,
+          ENNReal.ofReal (CA * Real.sqrt d + 1) *
+            (PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g (List.ofFn w)) +
+              ∑ i : Fin d, PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g (i :: List.ofFn w))) :=
+        Finset.sum_le_sum fun j hj => Finset.sum_le_sum fun w _ =>
+          hterm _ (by simpa [Nat.lt_succ_iff] using hj)
+    _ = ENNReal.ofReal (CA * Real.sqrt d + 1) * ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d,
+          (PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g (List.ofFn w)) +
+            ∑ i : Fin d, PDE.eLpMeanNormOn B (ENNReal.ofReal p) (g (i :: List.ofFn w))) := by
+        simp only [Finset.mul_sum]
+    _ ≤ ENNReal.ofReal (CA * Real.sqrt d + 1) *
+          (2 * wkpMeanNorm B (ENNReal.ofReal p) (k + 1) g) :=
+        mul_le_mul' le_rfl (sum_add_sum_cons_le k fun l => PDE.eLpMeanNormOn B _ (g l))
+    _ = ENNReal.ofReal (2 * (CA * Real.sqrt d + 1)) *
+          wkpMeanNorm B (ENNReal.ofReal p) (k + 1) g := by
+        rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat, ← mul_assoc,
+          mul_comm (2 : ℝ≥0∞)]
+
+/-- The inhomogeneous bound on the balls `B = B_{√d}(z)`: for `p ∈ [1, ∞]` with `d < kp`,
+`‖v‖_{L^∞(B)} ≤ C Σ_{|l| ≤ k} ‖∂^l v‖_{L̲^p(B)}`, by induction on `k`. -/
+theorem exists_eLpNorm_top_le_wkpMeanNorm_ball (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) (p : ℝ≥0∞)
+    (hp1 : 1 ≤ p) (hp : (d : ℝ≥0∞) < k * p) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (z : Vec d) (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
+      IsWkp (ball z (Real.sqrt d)) p k v g →
+        eLpNorm v ⊤ (volume.restrict (ball z (Real.sqrt d))) ≤
+          ENNReal.ofReal C * wkpMeanNorm (ball z (Real.sqrt d)) p k g := by
+  induction k, hk using Nat.le_induction generalizing p with
+  | base =>
+    obtain ⟨C, hC, hS⟩ := exists_morrey_local hd hp1 (Or.inl (by simpa using hp))
+    exact ⟨C, hC, fun z v g hv => hS 1 le_rfl z v g hv⟩
+  | succ k hk ih =>
+    by_cases hM : (d : ℝ≥0∞) < p ∨ (d = 1 ∧ p = 1)
+    · obtain ⟨C, hC, hS⟩ := exists_morrey_local hd hp1 hM
+      exact ⟨C, hC, fun z v g hv => hS (k + 1) (by omega) z v g hv⟩
+    · obtain ⟨p', hp'1, hp'd, hp'p, hkp'⟩ := exists_lower_exponent k hp1 hp hM
+      obtain ⟨hq1, hkq⟩ := sobolevConjugate_exponent_step k hp'1 hp'd hkp'
+      obtain ⟨C₁, hC₁, hL⟩ := lift_exponent_local p' hp'1 hp'd
+      obtain ⟨C₂, hC₂, hS⟩ := ih _ hq1 hkq
+      have hs : 0 < Real.sqrt d := Real.sqrt_pos.2 (by exact_mod_cast hd)
+      refine ⟨C₂ * C₁, by positivity, fun z v g hv => ?_⟩
+      have hBt := volume_ball_ne_top_of_pos z hs
+      have hB0 := (volume_ball_pos_of_pos z hs).ne'
+      obtain ⟨hv1, hn⟩ := hL k z v g (hv.mono_exponent hBt hp'p)
+      calc eLpNorm v ⊤ (volume.restrict (ball z (Real.sqrt d)))
+          ≤ ENNReal.ofReal C₂ * (ENNReal.ofReal C₁ *
+              wkpMeanNorm (ball z (Real.sqrt d)) p (k + 1) g) :=
+            (hS z v g hv1).trans (mul_le_mul' le_rfl (hn.trans (mul_le_mul' le_rfl
+              (wkpMeanNorm_mono_exponent hB0 hBt hp'p _ _))))
+        _ = ENNReal.ofReal (C₂ * C₁) * wkpMeanNorm (ball z (Real.sqrt d)) p (k + 1) g := by
+            rw [ENNReal.ofReal_mul hC₂.le, mul_assoc]
+
+/-- **(B.9) for every `k`**: for `p ∈ [1, ∞]` with `d < kp`,
+`‖v‖_{L^∞(ℝ^d)} ≤ C ‖v‖_{W^{k,p}(ℝ^d)}`; the balls `B_{√d}(z)`, `z ∈ ℤ^d`, cover `ℝ^d` and have
+volume at least `1`. -/
+theorem eLpNorm_top_le_wkpNorm_univ (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) (p : ℝ≥0∞) (hp1 : 1 ≤ p)
+    (hp : (d : ℝ≥0∞) < k * p) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
+      IsWkp Set.univ p k v g → eLpNorm v ⊤ volume ≤ ENNReal.ofReal C * wkpNorm Set.univ p k g := by
+  obtain ⟨C, hC, hS⟩ := exists_eLpNorm_top_le_wkpMeanNorm_ball hd k hk p hp1 hp
+  have hs : 0 < Real.sqrt d := Real.sqrt_pos.2 (by exact_mod_cast hd)
+  refine ⟨C, hC, fun v g hv => ?_⟩
+  have hvm : AEStronglyMeasurable v volume := by
+    have h := (hv.memLp [] (by simp)).aestronglyMeasurable
+    rwa [Measure.restrict_univ, hv.nil] at h
+  have hball : ∀ z : LatticeIndex d,
+      ∀ᵐ x ∂(volume.restrict (ball (latticeShift z) (Real.sqrt d))),
+        ‖v x‖ₑ ≤ ENNReal.ofReal C * wkpNorm Set.univ p k g := by
+    intro z
+    have hB1 := one_le_volume_ball_sqrt hd (latticeShift z)
+    have hBt := volume_ball_ne_top_of_pos (latticeShift z) hs
+    have hvB : IsWkp (ball (latticeShift z) (Real.sqrt d)) p k v g :=
+      ⟨hv.nil, fun l hl => (hv.memLp l hl).mono_measure
+        (Measure.restrict_mono (Set.subset_univ _) le_rfl),
+        fun l i hl => ((hv.isW1p hl).2.2.mono (Set.subset_univ _)) i⟩
+    have hle : wkpMeanNorm (ball (latticeShift z) (Real.sqrt d)) p k g ≤
+        wkpNorm Set.univ p k g :=
+      Finset.sum_le_sum fun _ _ => Finset.sum_le_sum fun _ _ => by
+        rw [Measure.restrict_univ]
+        exact eLpMeanNormOn_le_eLpNorm hB1 hBt p _
+    have h := (hS _ v g hvB).trans (mul_le_mul' le_rfl hle)
+    rw [eLpNorm_exponent_top hvm.restrict] at h
+    filter_upwards [enorm_ae_le_eLpNormEssSup v
+      (volume.restrict (ball (latticeShift z) (Real.sqrt d)))] with x hx
+    exact hx.trans h
+  have hall : ∀ᵐ x ∂volume, ∀ z : LatticeIndex d,
+      x ∈ ball (latticeShift z) (Real.sqrt d) →
+        ‖v x‖ₑ ≤ ENNReal.ofReal C * wkpNorm Set.univ p k g :=
+    ae_all_iff.2 fun z =>
+      (ae_restrict_iff' (isOpenBoundedConvexDomain_ball_of_pos _ hs).1.measurableSet).1 (hball z)
+  have hvb : ∀ᵐ x ∂volume, ‖v x‖ₑ ≤ ENNReal.ofReal C * wkpNorm Set.univ p k g := by
+    filter_upwards [hall] with x hx
+    obtain ⟨z, hz⟩ := exists_mem_ball_latticeShift hd x
+    exact hx z hz
+  rw [eLpNorm_exponent_top hvm]
+  exact eLpNormEssSup_le_of_ae_enorm_bound hvb
+
+/-- **Theorem B.10** (Morrey's inequality), every `k ≥ 1`, `p ∈ (d/k, ∞]`: (B.8) on balls
+`B_r(z)`, its zero-boundary form, and (B.9).
+
+Filled gap (AKM 28266, cited from [96]): induction on `k` from `theorem_B_10_one`. For a Morrey
+exponent (`d < p`, or `d = p = 1`, where Morrey's inequality is the fundamental theorem of calculus
+on a line) the derivatives of order `k - 1`, corrected by the polynomial whose derivatives of
+order `k - 1` are their averages, are bounded in `L^∞`; otherwise the exponent is lowered to
+`p' ∈ [1, d)` with `d < kp'` and Theorem B.9's step `p' ↦ dp'/(d - p')` is applied. (B.9) on `ℝ^d`
+comes from the inhomogeneous bound on the balls `B_{√d}(z)`, `z ∈ ℤ^d`, by the same induction. -/
+theorem theorem_B_10 (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) (p : ℝ≥0∞) (hp1 : 1 ≤ p)
+    (hp : (d : ℝ≥0∞) < k * p) :
+    ∃ C : ℝ, 0 < C ∧
+      (∀ (z : Vec d) (r : ℝ), 0 < r → ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
+        (IsWkp (ball z r) p k v g →
+          ⨅ P : {P : MvPolynomial (Fin d) ℝ // P.totalDegree ≤ k - 1},
+            eLpNorm (fun x => v x - MvPolynomial.eval x P.1) ⊤ (volume.restrict (ball z r)) ≤
+            ENNReal.ofReal (C * r ^ k) * PDE.eLpMeanNormOn (ball z r) p (kGradNorm k g)) ∧
+        (IsW0kp (ball z r) p k v g →
+          eLpNorm v ⊤ (volume.restrict (ball z r)) ≤
+            ENNReal.ofReal (C * r ^ k) * PDE.eLpMeanNormOn (ball z r) p (kGradNorm k g))) ∧
+      ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ), IsWkp Set.univ p k v g →
+        eLpNorm v ⊤ volume ≤ ENNReal.ofReal C * wkpNorm Set.univ p k g := by
+  obtain ⟨C₁, hC₁, h₁⟩ := theorem_B_10_ball hd k hk p hp1 hp
+  obtain ⟨C₂, hC₂, h₂⟩ := theorem_B_10_zero hd k hk p hp1 hp
+  obtain ⟨C₃, hC₃, h₃⟩ := eLpNorm_top_le_wkpNorm_univ hd k hk p hp1 hp
+  refine ⟨max C₁ (max C₂ C₃), lt_max_of_lt_left hC₁,
+    fun z r hr v g => ⟨fun hv => ?_, fun hv => ?_⟩, fun v g hv => ?_⟩
+  · refine (h₁ z r hr v g hv).trans (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
+    exact mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_nonneg hr.le k)
+  · refine (h₂ z r hr v g hv).trans (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
+    exact mul_le_mul_of_nonneg_right (le_max_of_le_right (le_max_left _ _)) (pow_nonneg hr.le k)
+  · exact (h₃ v g hv).trans (mul_le_mul' (ENNReal.ofReal_le_ofReal
+      (le_max_of_le_right (le_max_right _ _))) le_rfl)
 
 end QSH
