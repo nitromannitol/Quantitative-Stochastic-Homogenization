@@ -54,4 +54,29 @@ theorem vectorSpan_mkQ_solutionGrowthSpaceSource {a : CoefficientField d Λ} {A 
   show _ = Submodule.map _ (Submodule.span ℝ (solutionGrowthSubmodule a k : Set (Vec d → ℝ)))
   rw [Submodule.span_eq]
 
+/-- **(3.80)** of Corollary 3.10, AKM 6774-6777 (AKM.txt): "In particular, P-almost surely, we
+have, for every k ∈ N and p ∈ P_k, dim(A_k[p]) = dim(A_k) = (d+k−1 choose k) + (d+k−2 choose k−1)."
+
+Proof (AKM 6778-6781): "The corollary is immediate from Theorem 3.8 and Lemma 3.9. Indeed, we may
+use the lemma and linearity to reduce the statement of the corollary to Theorem 3.8."
+
+Reading. As in `equation_3_42`, dimensions are taken modulo almost-everywhere equality: `A_k` is
+`classSpan (solutionGrowthSpace a k)`. `A_k[p]` is an affine space; its dimension is that of its
+direction, the `vectorSpan` (span of the differences) of its image in the quotient by the
+almost-everywhere null functions. The affine space is nonempty (part of the conclusion; by (ii)_k):
+an empty set would have direction `0`. The statement includes that the dimension is finite. The
+case `k = 0` (value `1`) is stronger than printed (the book's `ℕ` starts at `1`, AKM 927), as in
+`equation_3_42`. One event for every `k` and every `p ∈ P_k`. -/
+def Equation380Statement (d : ℕ) : Prop :=
+  2 ≤ d → ∀ {Λ : ℝ}, 1 < Λ → ∀ (P : Measure (CoefficientField d Λ)), LawHypotheses P →
+    ∀ᵐ a ∂P, ∀ k : ℕ, ∀ p ∈ polynomialFunctions d k,
+      (solutionGrowthSpaceSource a (homogenizedMatrix P) k p).Nonempty ∧
+      FiniteDimensional ℝ (vectorSpan ℝ
+        ((aeNullSubmodule d).mkQ '' solutionGrowthSpaceSource a (homogenizedMatrix P) k p)) ∧
+      finrank ℝ (vectorSpan ℝ
+        ((aeNullSubmodule d).mkQ '' solutionGrowthSpaceSource a (homogenizedMatrix P) k p)) =
+        finrank ℝ (classSpan (solutionGrowthSpace a k)) ∧
+      finrank ℝ (classSpan (solutionGrowthSpace a k)) =
+        if k = 0 then 1 else (d + k - 1).choose k + (d + k - 2).choose (k - 1)
+
 end QSH
