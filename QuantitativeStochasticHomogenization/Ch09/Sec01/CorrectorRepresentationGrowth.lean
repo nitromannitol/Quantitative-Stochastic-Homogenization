@@ -6,7 +6,8 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.GaussianTail
 /-!
 # The representation (9.3) of the corrector: weights and growth (library, piece P1 of card c80)
 
-Filled gap behind `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595,
+Filled gap: the derivation of (9.3), which the book gives only formally, behind
+`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595,
 used at AKM.txt 23239–23256). The book writes (9.3) "formally"; its proof by the Duhamel formula
 pairs the corrector `φ_e` with Gaussian functions: the Green function `P(t, y, ·)`, its gradient,
 and the kernel `P̄(s', x − ·) − P̄(s, x − ·)`. This file gathers the integrability facts these
