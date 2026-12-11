@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenProved
+import QuantitativeStochasticHomogenization.Ch04.Sec02.Theorem46Uniform
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizedFamilyMeasurability
 
 /-!
