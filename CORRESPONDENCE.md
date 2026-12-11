@@ -6344,6 +6344,20 @@ side is $O(L^{-2})$.
   `‖D^m v‖ ≤ M_m` on `U` (`m ≤ k + 1`) the limits of the derivatives along `y₀/(n + 1) → 0` give `P` of degree `≤ k`,
   `|v − P| ≤ M_{k+1}‖x‖^{k+1}/(k+1)!` on `U`, and `P ∈ Ā_k` when `∑ A_{ij}∂_i∂_j v = 0` on `U`
   (`sum_fderiv_fderiv_eq_zero_of_hasWeakDivergence` from the weak equation).
+- **Step 35.1: Taylor remainders with a Hölder seminorm** (`Ch03/Sec05/Lemma335Holder.lean`, plan row H3), filled
+  gap (AKM 7851-7853, `‖q − g‖_{L^∞(B_s ∩ ∂H_e)} ⩽ C s^{k+γ}[∇^k g]` stated without proof):
+  `abs_sub_taylorPoly_le` (`|g(p) − T(p)| ⩽ H|p|^{k+γ}/k!`) and `abs_fderiv_sub_taylorPoly_le`
+  (`|D(g − T)(p)w| ⩽ H|p|^{k−1+γ}|w|/(k−1)!`) for the degree-`k` Taylor polynomial `T = PDE.taylorPoly g k`, by
+  Taylor's formula with Lagrange remainder along `s ↦ sp` (`taylor_ray_of_contDiff`); the symmetry of the iterated
+  derivatives of a `C^n` function (`isSymm_iteratedFDeriv_of_contDiff`) and the Frobenius bound
+  `|B(m)| ⩽ |B| ∏|m_l|` (`abs_apply_le_frob`).
+- **Steps 35.2-35.5: the extension and the comparison** (`Ch03/Sec05/Lemma335Comparison.lean`, plan row H3), filled
+  gap (AKM 7856-7873, the extension and "by testing" are not spelled out): `Ext(R) = R ∘ π_e` with
+  `|Ext| ⩽ H r^{k+γ}/k!`, `|∇Ext| ⩽ H r^{k−1+γ}/(k−1)!` on `B_r` (`abs_ext_le`, `euclideanNorm_gradient_ext_le`;
+  only `j ⩽ 1` of the printed `∑_j r^j‖∇^j Ext‖_∞` is used); `frob_sub_le_of_iteratedHolderSeminorm` turns a finite
+  `[∇^k g]_{C^{0,γ}}` into the pointwise bound; `exists_comparison`: `v_r ∈ u − Ext + H¹₀(O)` `ā`-harmonic with
+  `∫_O (u − v_r)² ⩽ C(M₀² + r²M₁²)|O|`, testing by `Lemma329.flat_comparison` (`δ = 0`, symmetric part of `ā`) and
+  Poincaré's inequality `setIntegral_sq_le_of_H01`.
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
