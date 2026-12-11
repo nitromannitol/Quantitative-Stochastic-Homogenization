@@ -59,9 +59,8 @@ theorem rpow_neg_three_halves_facts {t : ℝ} (ht : 0 < t) :
   have e : Real.sqrt t ^ 3 = t * Real.sqrt t := by linear_combination (Real.sqrt t) * hsq
   rw [hp, e, mul_inv]
 
-/-- **(9.97)** (AKM.txt 23907-23939), in the book's sense `|Y| ⩽ O_σ(θ)`, with `T = t + s`.
-
-ROUTE DEVIATION (erratum E-9.92-m): book location AKM.txt 23836-23845 (display (9.92)) and
+/-- ROUTE DEVIATION (erratum E-9.92-m): **(9.97)** (AKM.txt 23907-23939), in the book's sense
+`|Y| ⩽ O_σ(θ)`, with `T = t + s`. Book location AKM.txt 23836-23845 (display (9.92)) and
 23907-23939 ((9.97)). The printed (9.92) expands `∂ₜ(K − P̄)` as `−∂ₜm · ∇P̄ +
 ∂ₜ(∑_k (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t′, ·))(y))∂_{z_k}Q)`; since `K − P̄ = −m(t′, y) · ∇P̄(t′, z − y) +
 ∑_k (…)∂_{z_k}Q`, the product rule gives also the term `−m(t′, y) · ∂ₜ∇P̄(t′, z − y)`, which is
