@@ -4493,5 +4493,19 @@ side is $O(L^{-2})$.
   approved definitions), `tendstoInDistribution_j1WeightedFluctuation_526` for `η > etaPrime526 d = η₁(1 + δ)` with
   the window of `proposition_5_25` (κ = (η₁(1+δ) + η)/2, b = η₁/κ, β = (b(1+δ) + 1)/2), `J₁ = V` a.s.
   (`tendstoInDistribution_congr_ae_526`) and bounded representatives of `f_k ∈ L¹ ∩ L^∞`
-  (`exists_bounded_rep_526`). Step 12 ((5.78)) and step 13: pending erratum question E-5.26-S12
-  (Theorem 4.6 (iii) in step 12 closes only for d ≤ 3).
+  (`exists_bounded_rep_526`).
+  Theorem 5.26 step 12 ((5.78) from (5.77), AKM 14772-14791; ROUTE DEVIATION, approved erratum E-5.26-S12,
+  lc-coord2 2026-12-10, DEVIATIONS row): `tendstoInMeasure_j1PointFluctuation_sub_526` (`Ch05/Sec04/Theorem526.lean`),
+  for every `p, q` and `η ∈ (1/2, 1)`, with `η' = (max(η, 1 − 4(1−η)/d) + 1)/2`: (5.87) (Theorem 4.6 (i) with
+  constants chosen before the law, `uniformAdditivityJ1_holds`) at the scales `(r^η, √(r² + r^{2η}))`,
+  `(r^{η'}, r)` and `(r^{η'}, √(r² + r^{2η}))`, Theorem 4.6 (iii) at `r^{η'}` (`uniformFluctuationJ1_holds`), the
+  means of the `O_s` bounds (`integral_le_of_aeOsBound_526`), the integration of the pointwise bounds
+  (`integral_abs_step12_le_526`, `integral_abs_step12_rpow_le_526`, `step12_scales_526`), the heat-kernel bound
+  `∫ |Φ(t₁, x) − Φ(t₀, x)| dx ≤ C (t₁ − t₀)/t₀` for `t₀ ≤ t₁ ≤ 2t₀` (`integral_abs_euclideanHeatKernel_sub_le_526`, by
+  the mean value inequality with `euclideanHeatKernel_le_of_mem_Icc_526`, `abs_heatKernel_timeDeriv_le_526`,
+  `le_exp_half_526`), the change of variables `x ↦ r x` (`integral_heatKernel_one_mul_smul_526`), `J₁ = V` a.s.
+  with the quadratic dependence on `(p, q)` (`j1Point_sub_j1Weighted_ae_eq_526`), and convergence in probability
+  from `L¹` bounds (`tendstoInMeasure_of_integral_abs_le_526`); fills `integrable_of_abs_le_526`,
+  `measurable_integral_mul_526`, `measurable_integral_left_526`, `abs_integral_mul_le_526`,
+  `integrable_mul_of_abs_le_526`, `integral_integral_mul_swap_526`, `eventually_rpow_sq_le_half_526`,
+  `rpow_half_mul_rpow_rpow_526`, `rpow_step12_heat_526`, `heatL1Const526`. Step 13 (the joint vector): pending.
