@@ -1700,6 +1700,9 @@ import QuantitativeStochasticHomogenization.AppB.LemmaB19
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Transport
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Orthants
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Periodic
+import QuantitativeStochasticHomogenization.AppB.LemmaB19FaceIBP
+import QuantitativeStochasticHomogenization.AppB.LemmaB19Coefficients
+import QuantitativeStochasticHomogenization.AppB.LemmaB19Neumann
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Statement
 
 /-!
