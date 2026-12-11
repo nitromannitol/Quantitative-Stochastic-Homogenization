@@ -6332,6 +6332,18 @@ side is $O(L^{-2})$.
   (`vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`); the bridge `g ∘ π_e` (plan gap G2:
   `vanishesOnFrontierWithin_sub_comp_halfSpaceProj`, `gradient_comp_halfSpaceProj`); `[∇^k (g − P)]_{C^{0,γ}} =
   [∇^k g]_{C^{0,γ}}` for `deg P ≤ k` (`iteratedHolderSeminorm_sub_poly`).
+- **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
+  `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
+  scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
+  a.e. `a`, every unit `e`, `k`, `r ≥ X` and `q ∈ Ā_k` there is `u ∈ H¹(E_r)`, `−∇·(a∇u) = 0` in `E_r`, `u = q` on
+  `B_r ∩ ∂H_e`, with `‖u − q‖_{L̲²(E_r)} ⩽ C_k r^{−α(d−s)} ‖q‖_{L̲²(E_r)}`. Filled gap (G7, AKM 6054-6067, 7962-7966):
+  (3.52) is printed on balls only; the route of `dirichletApproximation`/`equation_3_52_exponent` (Meyers for `ā`,
+  the Dirichlet problem with the values of `q`, Theorem 2.18 after the dilation, growth (3.27)), with Theorem 2.18 on
+  the flat cylinder `V ∈ G_0` (`exists_flatCylinder`, `B_{1/4} ∩ H_e ⊆ V ⊆ B_{1/2} ∩ H_e`) through
+  `Theorem218ClassStatement` so that `β` and the random variable do not depend on `e` (`theorem_2_18` on `E_{1/2}`
+  gives `β(δ, E_{1/2}, d, Λ)` after the domain, erratum E-1.62-delta0), the solution on `4rV ⊇ E_r` restricted to
+  `E_r`, and `‖q‖_{L̲²(B_{4r})} ⩽ C(k, d) ‖q‖_{L̲²(E_r)}` (`scalarRms_ball_le_halfBall`). The data is `q ∈ Ā_k`
+  restricted to `E_r`, as the printed Step 1 (`q ∈ A_k`); `Ā_k(H_e)` = restrictions of `Ā_k` is (3.143) (gap G3).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
