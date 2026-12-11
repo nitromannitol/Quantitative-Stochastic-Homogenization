@@ -3317,9 +3317,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (AKM.txt 20338-20375) with the scale `X_σ` of Remark 8.14 (AKM.txt 19935-19955), in the form it takes for the data of
   Section 9.2 (`IsGreenFunctionData`); the integrand, `lemma819Gamma` and `euclideanHeatKernel (s / β)` are those of
   `lemma_8_19_statement`, with `P, DyP` replaced by `G a, DyG a`; a lintegral on the left. A hypothesis of the Lemma 9.19
-  files ((9.91), (9.98), (9.100)), to be derived from `lemma_8_19_statement` (Theorem 8.7, Remark 8.14, Proposition E.1,
-  uniqueness); `Λ = 1`: `X ≡ 1`. Only `s ≥ X(y)²` as printed; the regime `s < X(y)²` is filled in the Lemma 9.19 files.
-  Proof in progress. Its scale is proved: `exists_scale_8_19` (`Ch09/Sec02/GreenConvolutionScale.lean`), the scale `X_σ` of Remark 8.14
+  files ((9.91), (9.98), (9.100)), derived from Lemma 8.19 (Theorem 8.7, Remark 8.14, Proposition E.1, uniqueness);
+  `Λ = 1` by widening (filled gap (ii) of `exists_scale_8_19`). Only `s ≥ X(y)²` as printed; the regime `s < X(y)²` is
+  filled in the Lemma 9.19 files.
+  Status: proved from Proposition E.1: `greenConvolution_8_19_of : (∀ d, 2 ≤ d → ∀ Λ, 1 ≤ Λ → propositionE1_statement d Λ) →
+  greenConvolution_8_19` (`Ch09/Sec02/GreenConvolutionOf.lean`). It is `lemma_8_19_of_grad` (the printed proof of Lemma 8.19,
+  route audits ra119, ra129, from the slice gradients only) at `α₁ = ½(β + Λ⁻¹)`, with `K` of Proposition E.1 ((E.7), (E.8)
+  for every `G a` by uniqueness, `green_bounds_E1_ns`), the slice gradients of `IsGreenFamily`, and `X = X_σ` below. Of
+  `IsParabolicGreenRegular`, which the statement's docstring names, only the slice gradients are used. The docstring's
+  "`Λ = 1` (`a = Id`), `X ≡ 1`" is not followed: `Λ = 1` is done by widening (the docstring is left unchanged; this line
+  records it). No DEVIATIONS row. The scale: `exists_scale_8_19` (`Ch09/Sec02/GreenConvolutionScale.lean`), the scale `X_σ` of Remark 8.14
   (AKM.txt 19935-20010) from the lattice scales of Theorem 8.7 (`exists_lattice_parabolicLipschitzEstimateAbove theorem_8_7`,
   exponent `(σ + d)/2`), `remark_8_14` and `osBound_theorem820Scale` at `p = 1`, as in `theorem87Scale_of_one_lt`. It is
   jointly measurable, `≥ 1`, 1-Lipschitz, `X(y) ≤ O_σ(C₀)`, and (8.24) holds above it almost surely. Only the Theorem 8.7 component of
