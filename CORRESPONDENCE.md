@@ -6351,7 +6351,7 @@ side is $O(L^{-2})$.
   form (`SolutionLimitCompact.lean`), and the dyadic radii to every `R ≥ X`.
   Status: printed route (route audit qa-309 PASS; hygiene qa-319a PASS).
 
-## Section 3.3: Corollary 3.10 (`Ch03/Sec03/Corollary310.lean`)
+## Section 3.3: Corollary 3.10 (`Ch03/Sec03/Corollary310.lean`, `Ch03/Sec03/Corollary310Dimension.lean`)
 
 - **Corollary 3.10** (`QSH.corollary_3_10`, `QSH.corollary_3_10_affine`): (i)_k, (ii)_k and (iii)_k
   with one `δ ∈ (0, ½]` and one random scale `X_s ≤ O_s(C)` for every `k`, the constants `C(k)`
