@@ -5,8 +5,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.HomogenizedBoundsFromAver
 
 The inputs of the linear estimate from Proposition 3.21 and the expectations
 (`inputs_of_rate_and_expectations`). The per-law forms of Lemma 4.13 and of the linear estimate at
-the exponent `d/2` were retired with the old route of Lemma 4.13 (DEVIATIONS RW-4.13); they are
-`exists_uniform_commutator_linear_half_dim` and `uniformLinearAverageEstimate_holds`.
+the exponent `d/2` were retired with the old route of Lemma 4.13 (DEVIATIONS RW-4.13). With
+constants chosen before the law, for some homogenization data of each law, they are
+`exists_uniform_commutator_linear_half_dim` (its inputs are proved by `uniformGaussianInputs_holds`,
+`uniformImprovementOfAdditivity_holds` and `uniformLocalizationEstimates_holds`) and
+`uniformLinearAverageEstimate_holds`.
 -/
 
 open MeasureTheory Filter
