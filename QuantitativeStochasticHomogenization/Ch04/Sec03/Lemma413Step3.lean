@@ -178,7 +178,8 @@ variable {P : Measure (CoefficientField d Λ)} {S : HomogenizationData P}
 
 /-- **(4.41) on the event of Proposition 4.3** (AKM 8925-8936): if (4.10) holds at `Φ_{z,r}` with
 error `ε ≤ 1/(4Λ)`, then for every `w ∈ A₁(z, r)` and every matrix `B`,
-`|∫ Φ_{z,r} (a - B)∇w| ≤ √2 Λ Σⱼ |∫ Φ_{z,r} a∇v(·, Φ_{z,r}, 0, eⱼ) - B ∫ Φ_{z,r} ∇v(·, Φ_{z,r}, 0, eⱼ)|`:
+`|∫ Φ_{z,r} (a - B)∇w|
+≤ √2 Λ Σⱼ |∫ Φ_{z,r} a∇v(·, Φ_{z,r}, 0, eⱼ) - B ∫ Φ_{z,r} ∇v(·, Φ_{z,r}, 0, eⱼ)|`:
 by (4.27) `∇w = ∇v(·, Φ_{z,r}, 0, q)` with `|q| ≤ √2 Λ`, and `q ↦ ∇v(·, Φ_{z,r}, 0, q)` is
 linear. The averages are written through the polarizations of the version `J` (4.16), (4.20). -/
 theorem norm_integral_commutator_le_of_maximizers_l413 (hS : J1Structure S a)

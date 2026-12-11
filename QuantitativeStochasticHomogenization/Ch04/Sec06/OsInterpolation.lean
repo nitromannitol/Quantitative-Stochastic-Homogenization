@@ -14,7 +14,8 @@ only on the exponents, `K`, `K₃` and `m`. The proof splits the levels at `t = 
 the fine bound and the bad event; above, the coarse bound.
 
 In Step 6, `θ = T^{-1/2}`, `X = |𝕏 − 𝕏̂|`, `Y₁ = |𝕏| + |𝕏̂|`,
-`Y₂ = C|𝕏|(|𝔾 − I| + |P_qq − ā⁻¹|)`, `σ = s₁/2`, and `ς = min(s₁, 2σ_𝒴)` with `σ_𝒴` the exponent of the minimal scale. The
+`Y₂ = C|𝕏|(|𝔾 − I| + |P_qq − ā⁻¹|)`, `σ = s₁/2`, and `ς = min(s₁, 2σ_𝒴)` with `σ_𝒴` the exponent
+of the minimal scale. The
 condition `κ s' < ς` is condition N2 of the erratum: `κ s' < s₁` is `κ ≤ s₁/(2s')` in the
 variable `T^{-1}` of the gap file (with `κ` here twice the `κ` there), and `κ s' < 2σ_𝒴` is the
 minimal-scale condition. For `s₁ = 1.9`, `s' = 1.5`: `δ = 1/4`, `κ = 6/5`.

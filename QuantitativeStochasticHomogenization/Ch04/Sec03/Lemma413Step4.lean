@@ -244,9 +244,9 @@ theorem norm_expected_commutator_le_l413 [IsProbabilityMeasure P] (S : Homogeniz
           (mul_le_mul_of_nonneg_left h2 (by linarith))
 
 /-- **Lemma 4.13, Step 4, (4.42)** (AKM 8944-8991): if (4.44) holds in every direction `eᵢ` with
-constant `κ`, then `|(a_{z,r} - ā) v| ≤ √d ((K₀ + 1) C_E + κ) r^{-α} |v|`, by the triangle inequality
-and the expectations of Lemma 3.23 ((4.43), (3.106), in the form `ExpectedAveragesEstimateAt` at the
-rate `r^{-d} ≤ r^{-α}`, `α ≤ d`).
+constant `κ`, then `|(a_{z,r} - ā) v| ≤ √d ((K₀ + 1) C_E + κ) r^{-α} |v|`, by the triangle
+inequality and the expectations of Lemma 3.23 ((4.43), (3.106), in the form
+`ExpectedAveragesEstimateAt` at the rate `r^{-d} ≤ r^{-α}`, `α ≤ d`).
 
 FORM (checked lc-chk3, qa-225e RQ2): (4.43) is Lemma 3.23 for the correctors; the library's
 `lemma_3_23` carries its own homogenization data (`∃ S`), so it is used in the form

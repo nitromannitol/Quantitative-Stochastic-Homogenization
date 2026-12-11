@@ -408,7 +408,8 @@ end Expectations
 
 section Estimate436
 
-theorem euclideanSq_smul_l413 (c : ℝ) (x : Vec d) : euclideanSq (c • x) = c ^ 2 * euclideanSq x := by
+theorem euclideanSq_smul_l413 (c : ℝ) (x : Vec d) :
+    euclideanSq (c • x) = c ^ 2 * euclideanSq x := by
   simp only [euclideanSq, dot_eq_dotProduct_l413, smul_dotProduct, dotProduct_smul, smul_eq_mul]
   ring
 
