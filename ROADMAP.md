@@ -34,8 +34,8 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
-| Appendix E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **165** | **53** |
+| Appendix E | Parabolic Green Functions | 7 | 5 | 2 |
+| | **Total** | **226** | **166** | **52** |
 
 ## Front matter
 
@@ -575,7 +575,7 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 | Result | Name | Status |
 | --- | --- | --- |
 | Proposition E.1 |  | in progress (statement approved, `propositionE1_statement`, `AppE/Statements.lean`; (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`, `AppE/GreenBoundsOfE1.lean`, library: printed step proved; inputs open) |
-| Proposition E.3 |  | in progress (statement approved, `propositionE3_statement`, `AppE/Statements.lean`, with `U` bounded as (8.2) requires; range of `r` restated by erratum E3-r; `γ` chosen after `U` by erratum E3-gamma; ball case `propositionE3_balls_statement`, `AppE/PropositionE3Balls.lean`, batch b6 approved; the ball case from Proposition E.3, `propositionE3_balls_of_propositionE3`, library: printed step proved; inputs open) |
+| Proposition E.3 |  | proved (`propositionE3_holds`, `AppE/PropositionE3Holds.lean`, filled gap, De Giorgi–Nash–Moser route; statement `propositionE3_statement`, `AppE/Statements.lean`, with errata E3-r, E3-gamma; ball case `propositionE3_balls_statement` by `propositionE3_balls_of_propositionE3`; route audits ra-E3a, ra-E3b) |
 | Lemma E.4 |  | proved (`lemma_E_4`, `AppE/LemmaE4.lean`; see CORRESPONDENCE.md) |
 | Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
 | Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |

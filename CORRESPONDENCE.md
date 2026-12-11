@@ -3359,6 +3359,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `propositionE3_statement` the exponent is `γ(U, d, Λ)`, chosen after `U` (the book: `γ(d, Λ)`), since in `d ≥ 3` a
   uniform exponent fails for Lipschitz domains (thin-cone complement). The ball case keeps one `γ` for every ball,
   `γ := γ(B₁)` (`E3Balls.balls_of_E3_pos`).
+- `QSH.propositionE3_holds : propositionE3_statement d Λ` (`AppE/PropositionE3Holds.lean`). Proposition E.3,
+  AKM.txt 30267-30289 (statement 30267-30287; proof 30288-30289, one sentence: "the parabolic De Giorgi-Nash-Moser
+  theory"). Status: FILLED GAP (no printed steps; no route deviation; errata E3-r, E3-gamma on the statement). Route:
+  `propositionE3_of` (`AppE/PropositionE3Of.lean`, oscillation decay from the weak Harnack inequality for the
+  truncations, exterior density and the local `L^∞` bound) with `propositionE3Inputs_holds`: the exterior density of
+  `U × (t₀, t₁)` (`exteriorDensity_of_isLipschitzDomain`, `AppE/PropositionE3Inputs.lean`); the De Giorgi `L^∞` bound
+  through the Caccioppoli chain up to `∂U` and `t₀` (`localLinftyBound_holds`; `PropositionE3Lattice`, `LayerPoincare`,
+  `PropositionE3DeGiorgi`, `Extension`, `Caccioppoli`, `Energy`, `Trace`, `Initial`, `Linfty`); the weak Harnack
+  inequality of the library applied to `M - k - 1_Ω (u - k)₊`, a weak supersolution on cylinders crossing `∂U`
+  (`PropositionE3Truncation`, `TruncationPar`, `Subsolution`, `TruncHarnack`) and `t₀` (`PropositionE3TruncInitial`:
+  the slices of `(u - k)₊` vanish at `t₀`, a time cutoff after `t₀`), with `ψ ≤ k` at the top time by continuity
+  (`E3.truncationWeakHarnack_holds`).
 - `greenHolderGain_statement` (`AppE/GreenHolderGainStatement.lean`, named input b24, ruling lc-coord2 10 Dec 04:55Z):
   a library statement, not a numbered result of the book. The interior Hölder gain of the parabolic Green function,
   `osc_{Q_ρ(s, y)} P(·, x, ·) ⩽ C (ρ/√s)^γ s^{-d/2} exp(−α|x − y|²/(4s))` for `ρ ∈ (0, √s/2]`, `γ(d, Λ)` before `α`,
