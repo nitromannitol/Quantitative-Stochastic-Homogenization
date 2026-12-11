@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Bound
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Flux
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Printed
 
 /-!
 # Lemma 4.14

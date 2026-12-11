@@ -15,7 +15,7 @@ wording of the statement:
 
 * the Leibniz rule for `u χ`, `u ∈ W^{k,q}_loc(U)` with its list-indexed weak derivatives and `χ`
   smooth with compact support in `U`: `∂_l (u χ) = Σ_{(a, b)} ∂_a u ∂_b χ` over the splittings of
-  `l` into complementary subsequences (`listSplits`, `leibnizFamily`, `IsWkpLoc.isWkp_mul`);
+  `l` into complementary subsequences (`Wkp.listSplits`, `Wkp.leibnizFamily`, `IsWkpLoc.isWkp_mul`);
 * for `ψ` smooth, the list derivatives of Definition B.2 against the Fréchet derivatives of
   `sobolevTestNormK`: `∂_w ψ(x) = ∇^j ψ(x)(e_{w₁}, …, e_{w_j})` (`listDerivative_ofFn`),
   `|∂_w ψ| ≤ |∇^j ψ| ≤ Σ_w |∂_w ψ|`, and
@@ -40,6 +40,8 @@ namespace QSH
 variable {d : ℕ}
 
 /-! ### The Leibniz rule -/
+
+namespace Wkp
 
 /-- The splittings `(a, b)` of a list `l` of coordinates into two complementary subsequences, the
 terms of the Leibniz rule `∂_l (u χ) = Σ_{(a, b)} ∂_a u ∂_b χ`. -/
@@ -77,6 +79,10 @@ theorem leibnizFamily_cons (g : List (Fin d) → Vec d → ℝ) (χ : Vec d → 
   simp only [leibnizFamily, listSplits, List.map_append, List.map_map, List.sum_append,
     List.sum_map_add]
   rfl
+
+end Wkp
+
+open Wkp
 
 /-- The classical derivatives of a smooth function are smooth. -/
 theorem contDiff_listDerivative {χ : Vec d → ℝ} (hχ : ContDiff ℝ (⊤ : ℕ∞) χ) (l : List (Fin d)) :

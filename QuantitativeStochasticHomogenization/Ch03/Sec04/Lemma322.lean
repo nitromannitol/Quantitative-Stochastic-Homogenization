@@ -78,7 +78,7 @@ theorem rpow_ne_top' {x : ℝ≥0∞} (h0 : x ≠ 0) (ht : x ≠ ⊤) (y : ℝ) 
   simp [ENNReal.rpow_eq_top_iff, h0, ht]
 
 /-- A smooth function is `C^j` for every `j`. -/
-theorem contDiff_nat {g : Vec d → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) (j : ℕ) :
+theorem lemma322_contDiff_nat {g : Vec d → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) (j : ℕ) :
     ContDiff ℝ j g :=
   hg.of_le (by exact_mod_cast le_top)
 
@@ -95,12 +95,12 @@ theorem volume_ball_ne {ρ : ℝ} (hρ : 0 < ρ) :
   exact ⟨fun h0 => by simp [h0] at h, fun ht => by simp [ht] at h⟩
 
 /-- `|cU| = c^d |U|` for `c > 0`. -/
-theorem volume_smul_set {c : ℝ} (hc : 0 < c) (U : Set (Vec d)) :
+theorem lemma322_volume_smul_set {c : ℝ} (hc : 0 < c) (U : Set (Vec d)) :
     volume (c • U) = ENNReal.ofReal (c ^ d) * volume U := by
   rw [Measure.addHaar_smul, Module.finrank_fin_fun, abs_of_pos (pow_pos hc d)]
 
 /-- `B_ρ ⊆ B_ρ'` for `ρ ≤ ρ'`. -/
-theorem ball_subset_ball {ρ ρ' : ℝ} (h : ρ ≤ ρ') :
+theorem lemma322_ball_subset_ball {ρ ρ' : ℝ} (h : ρ ≤ ρ') :
     ball (0 : Vec d) ρ ⊆ ball 0 ρ' := fun x hx => by
   rw [mem_ball_zero_iff'] at hx ⊢
   linarith
@@ -112,8 +112,8 @@ theorem volume_shell_ne (hd : 1 ≤ d) {t : ℝ} (ht : 0 < t) :
   obtain ⟨h0, htop⟩ := volume_ball_ne (d := d) ht
   have h2 : volume (ball (0 : Vec d) (2 * t)) =
       ENNReal.ofReal (2 ^ d) * volume (ball (0 : Vec d) t) := by
-    rw [← smul_ball_zero two_pos, volume_smul_set two_pos]
-  rw [measure_sdiff (ball_subset_ball (by linarith))
+    rw [← smul_ball_zero two_pos, lemma322_volume_smul_set two_pos]
+  rw [measure_sdiff (lemma322_ball_subset_ball (by linarith))
       (measurableSet_ball' _ _).nullMeasurableSet htop,
     h2]
   intro hz
@@ -158,7 +158,7 @@ theorem sobolevTestNormK_comp_inv_smul (hd : 1 ≤ d) {g : Vec d → ℝ}
   have hD : (fun x => ‖iteratedFDeriv ℝ j (fun y => g (c⁻¹ • y)) x‖) =
       fun x => c⁻¹ ^ j • ‖iteratedFDeriv ℝ j g (c⁻¹ • x)‖ := by
     funext x
-    rw [iteratedFDeriv_comp_const_smul c⁻¹ (contDiff_nat hg j)]
+    rw [iteratedFDeriv_comp_const_smul c⁻¹ (lemma322_contDiff_nat hg j)]
     simp only [norm_smul, norm_pow, Real.norm_of_nonneg (inv_nonneg.2 hc.le), smul_eq_mul]
   have hmeas : AEStronglyMeasurable (fun y => ‖iteratedFDeriv ℝ j g y‖)
       (PDE.normalizedVolumeOn U) := (continuous_normD hg j).aestronglyMeasurable
@@ -168,7 +168,7 @@ theorem sobolevTestNormK_comp_inv_smul (hd : 1 ≤ d) {g : Vec d → ℝ}
   have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast (show d ≠ 0 by omega)
   have hvol : volume (c • U) ^ (((j : ℝ) - k) / d) =
       ENNReal.ofReal (c ^ ((j : ℝ) - k)) * volume U ^ (((j : ℝ) - k) / d) := by
-    rw [volume_smul_set hc, ENNReal.mul_rpow_of_ne_zero
+    rw [lemma322_volume_smul_set hc, ENNReal.mul_rpow_of_ne_zero
       (ENNReal.ofReal_pos.2 (pow_pos hc d)).ne' hU, ENNReal.ofReal_rpow_of_pos (pow_pos hc d),
       ← Real.rpow_natCast, ← Real.rpow_mul hc.le, mul_div_cancel₀ _ hd']
   have hreal : c ^ ((j : ℝ) - k) * c⁻¹ ^ j = c ^ (-(k : ℝ)) := by
@@ -187,7 +187,7 @@ private theorem sobolevTestNormK_const_smul (k : ℕ) (q : ℝ≥0∞) (U : Set 
   refine Finset.sum_congr rfl fun j _ => ?_
   have hD : (fun x => ‖iteratedFDeriv ℝ j (a • φ) x‖) = a • fun x => ‖iteratedFDeriv ℝ j φ x‖ := by
     funext x
-    rw [iteratedFDeriv_const_smul_apply ((contDiff_nat hφ j).contDiffAt), norm_smul,
+    rw [iteratedFDeriv_const_smul_apply ((lemma322_contDiff_nat hφ j).contDiffAt), norm_smul,
       Real.norm_of_nonneg ha, Pi.smul_apply, smul_eq_mul]
   rw [hD]
   simp only [PDE.eLpMeanNormOn, eLpNorm_const_smul, Real.enorm_eq_ofReal ha]
@@ -286,7 +286,7 @@ private theorem sobolevTestNormK_mul_le {k : ℕ} {q : ℝ≥0∞} (hq : 1 ≤ q
       locConst d k M * ∑ l, sobolevTestNormK k q (R l) g := by
   set B := ball (0 : Vec d) τ
   set ω := volume (ball (0 : Vec d) 1)
-  have hB1 : ball (0 : Vec d) 1 ⊆ B := ball_subset_ball hτ
+  have hB1 : ball (0 : Vec d) 1 ⊆ B := lemma322_ball_subset_ball hτ
   have hBt : volume B ≠ ⊤ := (volume_ball_ne (by linarith)).2
   have hRt : ∀ l, volume (R l) ≠ ⊤ := fun l =>
     ne_top_of_le_ne_top (volume_ball_ne one_pos).2 (measure_mono (hR1 l))
@@ -425,10 +425,10 @@ theorem volume_unitSphere :
       · rw [mem_ball_zero_iff', hx']
         exact lt_irrefl 1
     have hvol : volume (ball (0 : Vec d) (1 + ε)) = ENNReal.ofReal ((1 + ε) ^ d) * ω := by
-      rw [← volume_smul_set (by linarith), smul_ball_zero (by linarith), mul_one]
+      rw [← lemma322_volume_smul_set (by linarith), smul_ball_zero (by linarith), mul_one]
     calc volume S ≤ volume (ball (0 : Vec d) (1 + ε) \ ball 0 1) := measure_mono hsub
       _ = ENNReal.ofReal ((1 + ε) ^ d) * ω - ω := by
-          rw [measure_sdiff (ball_subset_ball (by linarith))
+          rw [measure_sdiff (lemma322_ball_subset_ball (by linarith))
             (measurableSet_ball' _ _).nullMeasurableSet ht, hvol]
       _ = ENNReal.ofReal ((1 + ε) ^ d - 1) * ω := by
           rw [ENNReal.ofReal_sub _ zero_le_one, ENNReal.ofReal_one,
@@ -488,7 +488,7 @@ theorem eLpMeanNormOn_shell_one_le (hd : 1 ≤ d) {k j : ℕ} (hjk : j ≤ k) {q
       eLpNorm h q (volume.restrict (ball 0 (2 * t) \ ball 0 t)) ≤ Y := by
     intro t ht1 ht2
     have hsub : ball (0 : Vec d) (2 * t) \ ball 0 t ⊆ B4 :=
-      sdiff_subset.trans (ball_subset_ball (by linarith))
+      sdiff_subset.trans (lemma322_ball_subset_ball (by linarith))
     have hS0' := volume_shell_ne (d := d) hd (by linarith : (0 : ℝ) < t)
     have hSt' := volume_shell_ne_top (d := d) t
     calc eLpNorm h q (volume.restrict (ball 0 (2 * t) \ ball 0 t)) =
@@ -554,7 +554,7 @@ theorem eLpMeanNormOn_shell_one_le (hd : 1 ≤ d) {k j : ℕ} (hjk : j ≤ k) {q
               ((measurableSet_ball' _ _).diff (measurableSet_ball' _ _))
         _ ≤ eLpNorm h q (volume.restrict (ball (0 : Vec d) (2 * t n) \ ball 0 (t n))) :=
             eLpNorm_mono_measure _ (Measure.restrict_mono
-              (sdiff_subset_sdiff_left (ball_subset_ball (by linarith [ht1 n]))) le_rfl)
+              (sdiff_subset_sdiff_left (lemma322_ball_subset_ball (by linarith [ht1 n]))) le_rfl)
         _ ≤ Y := hshell _ (ht1 n) (ht2 n)
     calc eLpNorm h q (volume.restrict S1) ≤
           atTop.liminf fun n => eLpNorm (F n) q (volume.restrict S1) :=
@@ -797,7 +797,7 @@ private theorem piece_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} {ζ ψ f : Ve
   have hvolr : volume.real B = (t * r) ^ d * volume.real (ball (0 : Vec d) 1) := by
     have hB : B = (t * r) • ball (0 : Vec d) 1 := by
       rw [smul_ball_zero (mul_pos ht hr), mul_one]
-    rw [hB, measureReal_def, volume_smul_set (mul_pos ht hr), ENNReal.toReal_mul,
+    rw [hB, measureReal_def, lemma322_volume_smul_set (mul_pos ht hr), ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (by positivity), measureReal_def]
   have hB0 : volume.real B ≠ 0 := (ball_volume_pos_finite d _ (mul_pos ht hr)).ne'
   have hint : ∫ x, f x * (r ^ (-(d : ℝ)) * ψ (r⁻¹ • x)) * ζ ((c * r)⁻¹ • x) =
@@ -1193,8 +1193,8 @@ private theorem smooth_piece_shell_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} 
   have hR1 : ∀ l, R l ⊆ ball 0 1 := by
     intro l
     fin_cases l
-    · exact sdiff_subset.trans (ball_subset_ball (by norm_num))
-    · exact sdiff_subset.trans (ball_subset_ball (by norm_num))
+    · exact sdiff_subset.trans (lemma322_ball_subset_ball (by norm_num))
+    · exact sdiff_subset.trans (lemma322_ball_subset_ball (by norm_num))
   have hR0 : ∀ l, volume (R l) ≠ 0 := by
     intro l
     fin_cases l
@@ -1401,8 +1401,8 @@ theorem lemma_3_22 (hd : 1 ≤ d) (k : ℕ) {β : ℝ} (hβ : 0 < β) :
     have hR1 : ∀ l, R l ⊆ ball 0 1 := by
       intro l
       fin_cases l
-      · exact ball_subset_ball (by norm_num)
-      · exact sdiff_subset.trans (ball_subset_ball (by norm_num))
+      · exact lemma322_ball_subset_ball (by norm_num)
+      · exact sdiff_subset.trans (lemma322_ball_subset_ball (by norm_num))
     have hR0 : ∀ l, volume (R l) ≠ 0 := by
       intro l
       fin_cases l

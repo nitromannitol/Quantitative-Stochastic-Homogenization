@@ -122,6 +122,7 @@ theorem hasWeakGradient_indicator_of_contDiff {U : Set (Vec d)} (hUo : IsOpen U)
     (hfr : volume (frontier U) = 0) {t : ℝ} {φ : Vec d → ℝ} (hφ : ContDiff ℝ 1 φ)
     (hφ0 : ∀ z ∈ ball (0 : Vec d) t, z ∈ frontier U → φ z = 0) :
     HasWeakGradient (ball 0 t) (U.indicator φ) (U.indicator (gradient φ)) := by
+  -- `Metric.closedBall 0 t` is the sup-norm cube `⊇ B_t`, compact and convex.
   set S : Set (Vec d) := Metric.closedBall 0 t
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : Vec d) t).exists_bound_of_continuousOn
     ((hφ.continuous_fderiv one_ne_zero).continuousOn (s := S))

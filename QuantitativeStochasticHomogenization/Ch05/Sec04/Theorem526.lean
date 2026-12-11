@@ -19,7 +19,8 @@ Theorem 5.26 (AKM 14520-14796).
 * Step 12 ((5.78) from (5.77)), `tendstoInMeasure_j1PointFluctuation_sub_526`, by the approved
   erratum E-5.26-S12 (ROUTE DEVIATION, see its docstring), in `O_s` bounds: (5.87)
   (`JointVersionAdditivity`) at the outer scale `√(r² + r^{2η})`, (5.87) for `J₁(Φ_{rz,r})` and
-  `J₁(Φ_{rz,√(r²+r^{2η})})` at the inner scale `r^{η'}`, Theorem 4.6 (iii) at `r^{η'}` with
+  `J₁(Φ_{rz,√(r²+r^{2η})})` at the inner scale `r^ζ` (`ζ` the intermediate exponent, as in the
+  docstring of `tendstoInMeasure_j1PointFluctuation_sub_526`), Theorem 4.6 (iii) at `r^ζ` with
   Lemma A.4 and the heat-kernel bound `‖Φ(t₁) - Φ(t₀)‖_{L¹} ≤ C (t₁ - t₀)/t₀`
   (`integral_abs_euclideanHeatKernel_sub_le_526`), the triangle inequality for `O_s`.
 * `theorem_5_26`: (5.77) and (5.78) jointly, with `η' = etaPrime526 d`, by Slutsky's lemma

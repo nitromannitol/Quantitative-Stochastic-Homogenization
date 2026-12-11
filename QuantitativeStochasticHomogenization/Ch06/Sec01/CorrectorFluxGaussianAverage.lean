@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevLinearEsti
 
 The matched commutator and linear estimates yield the sharp flux average
 bound. Corrector uniqueness transfers the bound to the given first-order
-corrector.
+corrector (`Corrector.ae_grad_eq`, in `CorrectorGradAeEq`).
 -/
 
 open MeasureTheory
