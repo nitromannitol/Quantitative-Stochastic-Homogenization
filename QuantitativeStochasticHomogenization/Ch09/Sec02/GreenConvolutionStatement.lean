@@ -27,7 +27,7 @@ AKM.txt 19935-19955): for every `σ ∈ (0, d)` there is, for every law with Gre
 `(Φ(s/β, ·) ∗ (|g| (|P(t, x, ·)| + t^{1/2}|∇_yP(t, x, ·)|)))(y) ≤ C (t + s)^{−d/2} exp(−α|x − y|²/(4(t + s))) Γ_p[g]`.
 To be derived from `lemma_8_19_statement` with Theorem 8.7 and Remark 8.14 (the scale), Proposition E.1 (the Nash–Aronson
 bound and (E.8), with `α₁ ∈ (β, Λ⁻¹)`), the interior regularity of the Green function (`IsParabolicGreenRegular`) and the
-uniqueness of the parabolic Green function; for `Λ = 1` (`a = Id`), `X ≡ 1`. Not a named input. Open input (b25). -/
+uniqueness of the parabolic Green function; for `Λ = 1` (`a = Id`), `X ≡ 1`. Open input (b25). -/
 def greenConvolution_8_19 : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) d, ∃ C₀ : ℝ, 0 < C₀ ∧
     ∃ C : ℝ≥0∞ → ℝ → ℝ → ℝ, (∀ p α β, 0 < C p α β) ∧
