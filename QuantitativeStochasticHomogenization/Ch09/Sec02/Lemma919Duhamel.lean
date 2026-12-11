@@ -16,7 +16,12 @@ Here:
 * `duhamel_kernel_of`: (9.84) for `K` (the outer equality) at one coefficient field, from the
   conclusion of b20 for the coefficients of `K` clamped to `[t, t + s]` (in the class by
   `kernel_isTwoScaleCoefficients`): the integrand of `lemma_9_19_statement` is interval integrable
-  on `[t, t + s]` and its integral is `K(t + s, x, y) − ∫ K(t, z, y) P(s, x, z) dz`.
+  on `[t, t + s]` and its integral is `K(t + s, x, y) − ∫ K(t, z, y) P(s, x, z) dz`; `duhamel_kernel`:
+  the same almost surely, from b20 and the heat calculus of the correctors;
+* `tildeA`, `tildeB` (and their time densities): the coefficients of `K̃` (9.83); `tilde_left`,
+  `tilde_right`: (9.83), `K̃(t, ·) = K(t, ·, y)` and `K̃(t + s, x) = K(t + s, x, y)`;
+* `duhamel_9_84`: (9.84), the integral for `K̃` equals the integral for `K`, with the integrability
+  of the integrand for `K̃` (the conclusion of b20).
 -/
 
 open MeasureTheory Set Filter
@@ -246,6 +251,154 @@ theorem duhamel_kernel (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 ≤ 
   exact duhamel_kernel_of a (homogenizedMatrix P) (G a) (DyG a) (fun k => (φ k).potential a)
     (fun k => (φ k).grad a) x y hm (fun k r hr => hh k r hr) ht hs
     (hD hcont t s ht hs x _ _ _ _ hK).2
+
+/-! ## (9.84) for `K̃` -/
+
+section Tilde
+
+variable (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (φ : Fin d → Vec d → ℝ) (h' : Fin d → ℝ → ℝ)
+  (y : Vec d) (t s : ℝ) (x : Vec d)
+
+/-- The coefficient `τA + (1 − τ)a₀` of `K̃` (9.83), with `A` clamped to `[t, t + s]`. -/
+def tildeA : ℝ → Vec d → ℝ :=
+  combo (cutoff t s) (fun r z => kernelCoeffA A G φ y (clampTime t (t + s) r) z)
+    (terminalCoeffA A G φ (t + s) x y)
+
+/-- Its time density. -/
+def tildeATime : ℝ → Vec d → ℝ :=
+  comboTime (cutoff t s) (cutoffDeriv t s)
+    (fun r z => kernelCoeffA A G φ y (clampTime t (t + s) r) z)
+    (fun r z => kernelCoeffATime A G (heatAvg φ y) h' y (clampTime t (t + s) r) z)
+    (terminalCoeffA A G φ (t + s) x y)
+
+/-- The coefficient `τB_k + (1 − τ)b₀_k` of `K̃`. -/
+def tildeB (k : Fin d) : ℝ → Vec d → ℝ :=
+  combo (cutoff t s) (fun r z => kernelCoeffB A G y k (clampTime t (t + s) r) z)
+    (terminalCoeffB A G (t + s) x y k)
+
+/-- Its time density. -/
+def tildeBTime (k : Fin d) : ℝ → Vec d → ℝ :=
+  comboTime (cutoff t s) (cutoffDeriv t s)
+    (fun r z => kernelCoeffB A G y k (clampTime t (t + s) r) z)
+    (fun r z => kernelCoeffBTime A G y k (clampTime t (t + s) r) z)
+    (terminalCoeffB A G (t + s) x y k)
+
+variable {t s}
+
+/-- **`K̃(t, ·) = K(t, ·, y)`**, the first half of (9.83). -/
+theorem tilde_left (hs : 0 ≤ s) (z : Vec d) :
+    twoScaleClass (tildeA A G φ y t s x) (tildeB A G y t s x) φ t z =
+      twoScaleFirstMoment A G φ t z y := by
+  have hc : clampTime t (t + s) t = t := clampTime_of_mem ⟨le_rfl, by linarith⟩
+  rw [tildeA, show tildeB A G y t s x = fun k => combo (cutoff t s)
+      (fun r z => kernelCoeffB A G y k (clampTime t (t + s) r) z)
+      (terminalCoeffB A G (t + s) x y k) from rfl, twoScaleClass_combo, cutoff_left,
+    kernel_eq_twoScaleClass]
+  simp only [twoScaleClass, hc, one_mul, sub_self, zero_mul, add_zero]
+
+/-- **`K̃(t + s, x) = K(t + s, x, y)`**, the second half of (9.83) (for `s < 2`, `τ ≡ 1`, filled gap
+L919-tau). -/
+theorem tilde_right (hs : 0 ≤ s) :
+    twoScaleClass (tildeA A G φ y t s x) (tildeB A G y t s x) φ (t + s) x =
+      twoScaleFirstMoment A G φ (t + s) x y := by
+  have hc : clampTime t (t + s) (t + s) = t + s := clampTime_of_mem ⟨by linarith, le_rfl⟩
+  rw [tildeA, show tildeB A G y t s x = fun k => combo (cutoff t s)
+      (fun r z => kernelCoeffB A G y k (clampTime t (t + s) r) z)
+      (terminalCoeffB A G (t + s) x y k) from rfl, twoScaleClass_combo]
+  by_cases h2 : 2 ≤ s
+  · rw [cutoff_right h2, ← terminalExpansion_eq_twoScaleClass, terminalExpansion_self]
+    ring
+  · have h1 : cutoff t s (t + s) = 1 := by unfold cutoff; simp [h2]
+    rw [h1, kernel_eq_twoScaleClass]
+    simp only [twoScaleClass, hc, one_mul, sub_self, zero_mul, add_zero]
+
+end Tilde
+
+/-- **(9.84)**, AKM.txt 23676-23693, almost surely: for continuous potentials, every `y` at which
+`t ↦ m(t, y)` is differentiable at positive times, `0 < t`, `0 < s` with `∂ₜm(·, y)` bounded on
+`[t, t + s]`, and every `x`: the integrand of b20 for `K̃` (9.83) is integrable in `z` at every
+`t′ ∈ [t, t + s)` and interval integrable in `t′`, and
+`∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K̃(t′, z)P(t + s − t′, x, z) dz dt′
+  = ∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K(t′, z, y)P(t + s − t′, x, z) dz dt′`
+(both sides in the weak form of `lemma_9_19_statement`), both being
+`K(t + s, x, y) − ∫ K(t, z, y)P(s, x, z) dz` by b20 and (9.83). -/
+theorem duhamel_9_84 (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ}
+    (hΛ : 1 ≤ Λ) (P : Measure (CoefficientField d Λ))
+    (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+    (φ : (k : Fin d) → Corrector P (unitVector k)) (hG : IsGreenFunctionData P G DxG DyG)
+    (hsymm : (homogenizedMatrix P).transpose = homogenizedMatrix P)
+    (hA : HomogenizedMatrixBounds (homogenizedMatrix P) Λ) :
+    ∀ᵐ a ∂P, (∀ k : Fin d, Continuous ((φ k).potential a)) → ∀ y : Vec d,
+      (∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment (G a) τ y) t) →
+      ∀ t s : ℝ, 0 < t → 0 < s → ∀ M : ℝ,
+      (∀ r ∈ Icc t (t + s), euclideanNorm (deriv (fun τ => greenFirstMoment (G a) τ y) r) ≤ M) →
+      ∀ x : Vec d,
+        (∀ t' ∈ Ico t (t + s), Integrable (fun z =>
+            twoScaleClassTime
+                (tildeATime (homogenizedMatrix P) (G a) (fun k => (φ k).potential a)
+                  (fun k r => heatAverageTimeDeriv ((φ k).potential a) r y) y t s x)
+                (tildeBTime (homogenizedMatrix P) (G a) y t s x)
+                (fun k => (φ k).potential a) t' z * G a (t + s - t') x z +
+              dot ((a z).mulVec (twoScaleClassGrad
+                  (tildeA (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) y t s x)
+                  (tildeB (homogenizedMatrix P) (G a) y t s x)
+                  (fun k => (φ k).potential a) (fun k => (φ k).grad a) t' z))
+                (DyG a (t + s - t') x z))) ∧
+        IntervalIntegrable (fun t' => ∫ z,
+            twoScaleClassTime
+                (tildeATime (homogenizedMatrix P) (G a) (fun k => (φ k).potential a)
+                  (fun k r => heatAverageTimeDeriv ((φ k).potential a) r y) y t s x)
+                (tildeBTime (homogenizedMatrix P) (G a) y t s x)
+                (fun k => (φ k).potential a) t' z * G a (t + s - t') x z +
+              dot ((a z).mulVec (twoScaleClassGrad
+                  (tildeA (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) y t s x)
+                  (tildeB (homogenizedMatrix P) (G a) y t s x)
+                  (fun k => (φ k).potential a) (fun k => (φ k).grad a) t' z))
+                (DyG a (t + s - t') x z)) volume t (t + s) ∧
+        (∫ t' in t..(t + s), ∫ z,
+            twoScaleClassTime
+                (tildeATime (homogenizedMatrix P) (G a) (fun k => (φ k).potential a)
+                  (fun k r => heatAverageTimeDeriv ((φ k).potential a) r y) y t s x)
+                (tildeBTime (homogenizedMatrix P) (G a) y t s x)
+                (fun k => (φ k).potential a) t' z * G a (t + s - t') x z +
+              dot ((a z).mulVec (twoScaleClassGrad
+                  (tildeA (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) y t s x)
+                  (tildeB (homogenizedMatrix P) (G a) y t s x)
+                  (fun k => (φ k).potential a) (fun k => (φ k).grad a) t' z))
+                (DyG a (t + s - t') x z)) =
+          ∫ t' in t..(t + s), ∫ z,
+            (deriv (fun τ => twoScaleFirstMoment (homogenizedMatrix P) (G a)
+                (fun k => (φ k).potential a) τ z y) t' * G a (t + s - t') x z +
+              dot ((a z).mulVec (twoScaleFirstMomentGrad (homogenizedMatrix P) (G a)
+                  (fun k => (φ k).potential a) (fun k => (φ k).grad a) t' z y))
+                (DyG a (t + s - t') x z)) := by
+  have hΛ0 : 0 < Λ := lt_of_lt_of_le one_pos hΛ
+  filter_upwards [hb20 d hd Λ hΛ P G DxG DyG φ hG,
+    ae_all_iff.2 fun k => (φ k).ae_heatCalculusData hΛ,
+    duhamel_kernel hb20 hd hΛ P G DxG DyG φ hG hsymm hA]
+    with a hD hH hK hcont y hm t s ht hs M hmb x
+  have hh := fun k => (hasDerivAt_correctorHeatAverage (hH k) y).1
+  have hh' := fun k => (hasDerivAt_correctorHeatAverage (hH k) y).2
+  have hC := combo_isTwoScaleCoefficients (A := homogenizedMatrix P) (G := G a)
+    (φ := fun k => (φ k).potential a) (y := y)
+    (h' := fun k r => heatAverageTimeDeriv ((φ k).potential a) r y) hsymm hA hΛ0 hm
+    (fun k r hr => hh k r hr) (fun k r hr => hh' k r hr) ht (by linarith) hmb t s (t + s) x
+  obtain ⟨c1, c2, c3⟩ := hD hcont t s ht hs x _ _ _ _ hC
+  refine ⟨c1, c2, ?_⟩
+  refine c3.trans ?_
+  change twoScaleClass
+      (tildeA (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) y t s x)
+      (tildeB (homogenizedMatrix P) (G a) y t s x) (fun k => (φ k).potential a) (t + s) x -
+    ∫ z, twoScaleClass
+      (tildeA (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) y t s x)
+      (tildeB (homogenizedMatrix P) (G a) y t s x) (fun k => (φ k).potential a) t z *
+        G a s x z = _
+  rw [tilde_right _ _ _ _ _ hs.le, (hK hcont y hm t s ht hs M hmb x).2]
+  congr 1
+  refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+  simp only
+  rw [tilde_left _ _ _ _ _ hs.le]
 
 end Lemma919
 
