@@ -5,6 +5,12 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.CaloricPartsBound
 import QuantitativeStochasticHomogenization.Ch08.Sec04.Base
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820C11
 import QuantitativeStochasticHomogenization.Ch08.Sec04.CauchyDirichletFieldSource
+import QuantitativeStochasticHomogenization.AppE.CauchyDirichletSlices
+import QuantitativeStochasticHomogenization.Ch11.Sec04.DivergencePairing
+import QuantitativeStochasticHomogenization.Ch08.Sec02.ResidualRepresentative
+import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
+import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectorIndependence
+import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricTaylorPolynomial
 
 /-!
 # (8.39), the random half: `dim A_k(Q_∞) = (d + k choose d)`
@@ -30,6 +36,18 @@ On the side of `Ā_k`, `p ↦ p_k` has kernel `Ā_{k−1}` (`finrank_caloricSubm
 `theorem_8_7_of_theorem_8_3_only` and `theorem_8_12_per_k_of_8_3`);
 `ae_caloricGrowthSpace_span_of_independent_of_8_3` gives that `(d + k choose d)` independent
 elements of `A_k(Q_∞)` span it.
+
+## `A_1(Q_∞)` and Theorem 8.20
+
+The description of `A_1(Q_∞)` used in Step 3 of the proof of Theorem 8.20 (AKM.txt 21294-21300,
+(8.93)), `CaloricA1Classification`, follows (`caloricA1Classification_of_8_3`): almost surely the
+`d + 1` functions `1, ℓ_{e_k} + φ_{e_k}` lie in `A_1(Q_∞)`
+(`correctedAffine_mem_caloricGrowthSpace`: a time-independent solution of the elliptic equation
+solves the parabolic one, `isParabolicFluxSolution_of_time_independent`, and the growth is that
+of Section 3.3), they are independent modulo almost-everywhere equality on `Q_∞`
+(`ae_eq_zero_of_correctedAffineGrad_ae_eq_zero`), hence span `A_1(Q_∞)` by (8.39) with `k = 1`.
+Then `theorem_8_20_of_scaleInputs_8_3_only` is Theorem 8.20 from `Theorem820ScaleInputs` and
+Theorem 8.3 (random form).
 -/
 
 open MeasureTheory Filter Set Topology Module
@@ -764,4 +782,377 @@ theorem ae_caloricGrowthSpace_span_of_independent_of_8_3 (h83 : theorem_8_3_rand
   have := (ha k).1
   exact caloricGrowthSpace_span_of_independent (ha k).2 hι b hb hind hu
 
+/-! ## `c + ℓ_ξ + φ_ξ` belongs to `A_1(Q_∞)`
+
+A time-independent function whose slice solves the elliptic equation solves the parabolic
+equation: the time term vanishes by the fundamental theorem of calculus on each line `{x} × I`
+(the test vanishes at both ends of `I`), the space term vanishes on each slice `U × {t}`, the slice
+of the test being `C¹` with compact support in `U`, hence in `H¹₀(U)` (`H01_of_contDiff_one`).
+The growth `o(r²)` of `c + ℓ_ξ + φ_ξ` is the growth of the element of `A_1` of Section 3.3
+(`ae_exists_harmonicA1_correctedAffine`). -/
+
+/-- **A time-independent solution of `∇·F = 0` solves `∂ₜu = ∇·F`**: if `u(x, t) = f(x)` on
+`U × (t₁, t₂]` with `f, F ∈ L²(U)` and `∇·F = 0` weakly in `U`, then `∂ₜu = ∇·F` weakly. -/
+theorem isParabolicFluxSolution_of_time_independent {U : Set (Vec d)} (hU : IsOpen U)
+    (hUf : volume U ≠ ⊤) {t₁ t₂ : ℝ} (u : PDE.ParH1Function U (Ioc t₁ t₂)) {f : Vec d → ℝ}
+    {F : Vec d → Vec d} (hu : ∀ z, u.toFun z = f z.1) (hf : MemLp f 2 (volume.restrict U))
+    (hF : MemLp F 2 (volume.restrict U)) (hdiv : HasWeakDivergence U F (fun _ => 0)) :
+    IsParabolicFluxSolution U (Ioc t₁ t₂) u (fun z => F z.1) := by
+  intro φ
+  have hφ : ContDiff ℝ 1 φ.toFun := φ.contDiff
+  have hφc : HasCompactSupport φ.toFun := φ.hasCompactSupport
+  have hsupp : tsupport φ.toFun ⊆ U ×ˢ Ioo t₁ t₂ := by
+    simpa only [interior_Ioc] using φ.tsupport_subset
+  have hm : MeasurableSet (U ×ˢ Ioc t₁ t₂) := hU.measurableSet.prod measurableSet_Ioc
+  have hIf : volume (Ioc t₁ t₂) ≠ ⊤ := by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top
+  have hprod : (volume : Measure (Vec d × ℝ)).restrict (U ×ˢ Ioc t₁ t₂) =
+      (volume.restrict U).prod (volume.restrict (Ioc t₁ t₂)) := by
+    rw [Measure.volume_eq_prod, Measure.prod_restrict]
+  have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.2 hUf
+  have : IsFiniteMeasure (volume.restrict (Ioc t₁ t₂)) := isFiniteMeasure_restrict.2 hIf
+  have : IsFiniteMeasure ((volume : Measure (Vec d × ℝ)).restrict (U ×ˢ Ioc t₁ t₂)) := by
+    rw [hprod]
+    infer_instance
+  have hv : IntegrableOn (fun z : Vec d × ℝ => f z.1) (U ×ˢ Ioc t₁ t₂) :=
+    (memLp_comp_fst_pdz hIf hf).integrable one_le_two
+  have hG : ∀ i, IntegrableOn (fun z : Vec d × ℝ => F z.1 i) (U ×ˢ Ioc t₁ t₂) := fun i =>
+    (memLp_comp_fst_pdz hIf (hF.eval i)).integrable one_le_two
+  have hT := integrableOn_parWeakIntegrand_of_hasCompactSupport hv
+    (G := fun _ => (0 : Vec d)) (fun _ => integrableOn_zero) hφ hφc
+  have hD := integrableOn_parWeakIntegrand_of_hasCompactSupport
+    (v := fun _ => (0 : ℝ)) integrableOn_zero (G := fun z => F z.1) hG hφ hφc
+  have hT' : IntegrableOn (fun z => f z.1 * PDE.parTimeDeriv φ.toFun z) (U ×ˢ Ioc t₁ t₂) := by
+    refine IntegrableOn.congr_fun (Integrable.neg hT) (fun z _ => ?_) hm
+    simp [dot]
+  have hD' : IntegrableOn (fun z => dot (F z.1) (PDE.parSpaceGrad φ.toFun z))
+      (U ×ˢ Ioc t₁ t₂) := by
+    refine IntegrableOn.congr_fun hD (fun z _ => ?_) hm
+    simp
+  -- the time term, line by line
+  have hline : ∀ x, ∫ t in Ioc t₁ t₂, PDE.parTimeDeriv φ.toFun (x, t) = 0 := by
+    intro x
+    have hgd : ContDiff ℝ 1 (fun t : ℝ => φ.toFun (x, t)) :=
+      hφ.comp (contDiff_const.prodMk contDiff_id)
+    have he : ∀ t, PDE.parTimeDeriv φ.toFun (x, t) = deriv (fun r : ℝ => φ.toFun (x, r)) t :=
+      fun t => CaloricTaylor.parTimeDeriv_eq_deriv_slice hφ (x, t)
+    have hzero : ∀ t, t ∉ Ioo t₁ t₂ → φ.toFun (x, t) = 0 := fun t ht =>
+      image_eq_zero_of_notMem_tsupport fun h => ht (hsupp h).2
+    simp_rw [he]
+    rcases le_or_gt t₁ t₂ with h12 | h12
+    · rw [← intervalIntegral.integral_of_le h12, intervalIntegral.integral_deriv_eq_sub
+        (fun t _ => hgd.differentiable (by norm_num) t)
+        ((hgd.continuous_deriv (by norm_num)).intervalIntegrable _ _),
+        hzero t₂ (fun h => lt_irrefl _ h.2), hzero t₁ (fun h => lt_irrefl _ h.1), sub_zero]
+    · rw [Measure.restrict_eq_zero.2 (by rw [Ioc_eq_empty (not_lt.2 h12.le), measure_empty]),
+        integral_zero_measure]
+  have htime : ∫ z in U ×ˢ Ioc t₁ t₂, f z.1 * PDE.parTimeDeriv φ.toFun z = 0 := by
+    have hi : Integrable (fun z : Vec d × ℝ => f z.1 * PDE.parTimeDeriv φ.toFun z)
+        ((volume.restrict U).prod (volume.restrict (Ioc t₁ t₂))) := by
+      rw [← hprod]
+      exact hT'
+    rw [hprod, integral_prod _ hi]
+    simp [integral_const_mul, hline]
+  -- the space term, slice by slice
+  have hslice : ∀ t, ∫ x in U, dot (F x) (PDE.parSpaceGrad φ.toFun (x, t)) = 0 := by
+    intro t
+    have hχd : ContDiff ℝ 1 (fun y : Vec d => φ.toFun (y, t)) :=
+      hφ.comp (contDiff_id.prodMk contDiff_const)
+    have hsub : Function.support (fun y : Vec d => φ.toFun (y, t)) ⊆
+        (fun y : Vec d => (y, t)) ⁻¹' tsupport φ.toFun :=
+      fun y hy => subset_tsupport _ hy
+    have hcl : IsClosed ((fun y : Vec d => (y, t)) ⁻¹' tsupport φ.toFun) :=
+      (isClosed_tsupport _).preimage (continuous_id.prodMk continuous_const)
+    have hχU : tsupport (fun y : Vec d => φ.toFun (y, t)) ⊆ U := fun y hy =>
+      (hsupp (closure_minimal hsub hcl hy)).1
+    have hχc : HasCompactSupport (fun y : Vec d => φ.toFun (y, t)) :=
+      HasCompactSupport.intro (hφc.isCompact.image continuous_fst) fun y hy =>
+        image_eq_zero_of_notMem_tsupport fun h => hy ⟨(y, t), h, rfl⟩
+    have hH := CauchyDirichlet.H01_of_contDiff_one hU hUf hχd hχc hχU
+    have h0 := HasWeakDivergence.setIntegral_dot_eq_zero_of_H01 hF hdiv hH
+    have hg : ∀ x, gradient (fun y : Vec d => φ.toFun (y, t)) x =
+        PDE.parSpaceGrad φ.toFun (x, t) := fun x => CauchyDirichlet.gradient_slice hφ t x
+    simpa only [hg] using h0
+  have hspace : ∫ z in U ×ˢ Ioc t₁ t₂, dot (F z.1) (PDE.parSpaceGrad φ.toFun z) = 0 := by
+    have hi : Integrable (fun z : Vec d × ℝ => dot (F z.1) (PDE.parSpaceGrad φ.toFun z))
+        ((volume.restrict U).prod (volume.restrict (Ioc t₁ t₂))) := by
+      rw [← hprod]
+      exact hD'
+    rw [hprod, integral_prod_symm _ hi]
+    simp [hslice]
+  have hTn : IntegrableOn (fun z => -(f z.1 * PDE.parTimeDeriv φ.toFun z)) (U ×ˢ Ioc t₁ t₂) :=
+    Integrable.neg hT'
+  simp only [hu]
+  refine ⟨hTn.add hD', ?_⟩
+  rw [integral_add hTn hD', integral_neg, htime, hspace, neg_zero, add_zero]
+
+/-- The root mean square on `U × J` of a time-independent function is its root mean square on
+`U` (`0 < |J| < ∞`). -/
+theorem scalarRms_prod_comp_fst {U : Set (Vec d)} {J : Set ℝ} (hJ0 : volume J ≠ 0)
+    (hJ : volume J ≠ ⊤) (g : Vec d → ℝ) :
+    scalarRms volume (U ×ˢ J) (fun z => g z.1) = scalarRms volume U g := by
+  unfold scalarRms
+  congr 1
+  rw [setAverage_eq, setAverage_eq]
+  have hprod : (volume : Measure (Vec d × ℝ)).restrict (U ×ˢ J) =
+      (volume.restrict U).prod (volume.restrict J) := by
+    rw [Measure.volume_eq_prod, Measure.prod_restrict]
+  have hint : ∫ z in U ×ˢ J, g z.1 ^ 2 = volume.real J * ∫ x in U, g x ^ 2 := by
+    have h := integral_fun_fst (μ := volume.restrict U) (ν := volume.restrict J)
+      (fun x => g x ^ 2)
+    rw [hprod, h, smul_eq_mul]
+    simp [Measure.real]
+  have hvol : volume.real (U ×ˢ J) = volume.real U * volume.real J := by
+    simp only [Measure.real, Measure.volume_eq_prod, Measure.prod_prod, ENNReal.toReal_mul]
+  have hJr : volume.real J ≠ 0 := by
+    simp [Measure.real, ENNReal.toReal_eq_zero_iff, hJ0, hJ]
+  rw [hint, hvol, smul_eq_mul, smul_eq_mul, mul_inv, mul_assoc,
+    ← mul_assoc (volume.real J)⁻¹, inv_mul_cancel₀ hJr, one_mul]
+
+variable {Pr : Measure (CoefficientField d Λ)}
+
+/-- **`c + ℓ_ξ + φ_ξ` as an element of `H¹_par(Q_R)`**, time independent, with the gradient
+`ξ + ∇φ_ξ` (the fields of `correctedAffineParH1`, on `B_R × (-R², 0]`). -/
+def correctedAffineCylinderParH1 (S : HomogenizationData Pr) (a : CoefficientField d Λ)
+    (hloc : ∀ k : Fin d, ∀ R : ℝ, 0 < R →
+      MemLp ((S.corrector (unitVector k)).potential a) 2 (volume.restrict (ball 0 R)) ∧
+      MemLp ((S.corrector (unitVector k)).grad a) 2 (volume.restrict (ball 0 R)))
+    (hφg : ∀ k : Fin d, HasWeakGradient univ ((S.corrector (unitVector k)).potential a)
+      ((S.corrector (unitVector k)).grad a))
+    (ξ : Vec d) (c R : ℝ) :
+    PDE.ParH1Function (ball (0 : Vec d) R) (Ioc (-R ^ 2) 0) where
+  toFun z := c + correctedAffine S a ξ z.1
+  grad z := correctedAffineGrad S a ξ z.1
+  memL2 := memLp_comp_fst_pdz (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top)
+    (memLp_correctedAffine_ball S a hloc ξ c 0 R).1
+  gradMemL2 i := memLp_comp_fst_pdz (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top)
+    ((memLp_correctedAffine_ball S a hloc ξ c 0 R).2 i)
+  sliceWeakGradient := ae_of_all _ fun _ =>
+    pde_hasWeakGradientOn_of_hasWeakGradient
+      (hasWeakGradient_const_add_correctedAffine S a hφg ξ c).mono_univ
+  sliceL2loc _ _ _ _ hKU := (memLp_correctedAffine_ball S a hloc ξ c 0 R).1.mono_measure
+    (Measure.restrict_mono hKU le_rfl)
+  weakCont ψ _ := (continuousOn_const (c := ∫ y in ball (0 : Vec d) R,
+    (c + correctedAffine S a ξ y) * ψ y)).congr fun _ _ => rfl
+
+/-- **`c + ℓ_ξ + φ_ξ` solves the parabolic equation in `Q_R`**, from the elliptic equation
+`∇·a(ξ + ∇φ_ξ) = 0` (`isParabolicFluxSolution_of_time_independent`). -/
+theorem isParabolicSolution_correctedAffineCylinderParH1 (S : HomogenizationData Pr)
+    (a : CoefficientField d Λ)
+    (hloc : ∀ k : Fin d, ∀ R : ℝ, 0 < R →
+      MemLp ((S.corrector (unitVector k)).potential a) 2 (volume.restrict (ball 0 R)) ∧
+      MemLp ((S.corrector (unitVector k)).grad a) 2 (volume.restrict (ball 0 R)))
+    (hφg : ∀ k : Fin d, HasWeakGradient univ ((S.corrector (unitVector k)).potential a)
+      ((S.corrector (unitVector k)).grad a))
+    (ξ : Vec d) (c R : ℝ)
+    (hdiv : HasWeakDivergence univ (fun x => (a x).mulVec (correctedAffineGrad S a ξ x))
+      (fun _ => 0)) :
+    IsParabolicSolution a (ball 0 R) (Ioc (-R ^ 2) 0)
+      (correctedAffineCylinderParH1 S a hloc hφg ξ c R) (fun _ => 0) := by
+  have hg := memLp_correctedAffine_ball S a hloc ξ c 0 R
+  have hG : MemLp (fun x => (a x).mulVec (correctedAffineGrad S a ξ x)) 2
+      (volume.restrict (ball (0 : Vec d) R)) :=
+    memLp_pi_iff.mpr fun i => memLp_coefficient_mulVec_apply a (memLp_pi_iff.mpr hg.2) i
+  have h := isParabolicFluxSolution_of_time_independent (isOpen_ball 0 R)
+    (volume_ball_ne_top' 0 R)
+    (correctedAffineCylinderParH1 S a hloc hφg ξ c R) (fun _ => rfl) hg.1 hG hdiv.mono_univ
+  have e : (correctedAffineCylinderParH1 S a hloc hφg ξ c R).grad =
+      fun z => correctedAffineGrad S a ξ z.1 := rfl
+  simpa only [IsParabolicSolution, add_zero, e] using h
+
+/-- **`c + ℓ_ξ + φ_ξ ∈ A_1(Q_∞)`**: it solves the equation in every `Q_R`
+(`isParabolicSolution_correctedAffineCylinderParH1`), and `r⁻² ‖c + ℓ_ξ + φ_ξ‖_{L̲²(Q_r)}`, the
+same quantity on `B_r` (`scalarRms_prod_comp_fst`), tends to `0` by the growth of the element `w`
+of `A_1` of Section 3.3 with potential `ℓ_ξ + φ_ξ`. -/
+theorem correctedAffine_mem_caloricGrowthSpace (S : HomogenizationData Pr)
+    (a : CoefficientField d Λ)
+    (hloc : ∀ k : Fin d, ∀ R : ℝ, 0 < R →
+      MemLp ((S.corrector (unitVector k)).potential a) 2 (volume.restrict (ball 0 R)) ∧
+      MemLp ((S.corrector (unitVector k)).grad a) 2 (volume.restrict (ball 0 R)))
+    (hφg : ∀ k : Fin d, HasWeakGradient univ ((S.corrector (unitVector k)).potential a)
+      ((S.corrector (unitVector k)).grad a))
+    (ξ : Vec d) (c : ℝ) (w : HarmonicA1 a) (hwp : w.potential = correctedAffine S a ξ)
+    (hwg : w.grad = correctedAffineGrad S a ξ) :
+    (fun z : Vec d × ℝ => c + correctedAffine S a ξ z.1) ∈ caloricGrowthSpace a 1 := by
+  refine ⟨fun R _ => ⟨correctedAffineCylinderParH1 S a hloc hφg ξ c R, ?_,
+    ae_of_all _ fun _ => rfl⟩, ?_⟩
+  · refine isParabolicSolution_correctedAffineCylinderParH1 S a hloc hφg ξ c R ?_
+    rw [← hwg]
+    exact w.harmonic
+  have hup : Tendsto (fun r : ℝ => (r ^ 2)⁻¹ * |c| +
+      r ^ (-2 : ℤ) * Real.sqrt (⨍ x in ball 0 r, |w.potential x| ^ 2)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun r : ℝ => (r ^ 2)⁻¹ * |c|) atTop (𝓝 0) := by
+      simpa using (tendsto_inv_atTop_zero.comp (tendsto_pow_atTop two_ne_zero)).mul_const |c|
+    simpa using h1.add w.growth
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hup ?_ ?_
+  · filter_upwards [eventually_gt_atTop 0] with r hr
+    exact mul_nonneg (by positivity) (Real.sqrt_nonneg _)
+  filter_upwards [eventually_gt_atTop 0] with r hr
+  have hJ0 : volume (Ioc (-r ^ 2) (0 : ℝ)) ≠ 0 := by
+    rw [Real.volume_Ioc, Ne, ENNReal.ofReal_eq_zero, not_le]
+    simp only [zero_sub, neg_neg]
+    positivity
+  have e := scalarRms_prod_comp_fst (U := ball (0 : Vec d) r) hJ0
+    (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top) (fun x => c + correctedAffine S a ξ x)
+  have hmem : MemLp (correctedAffine S a ξ) 2 (volume.restrict (ball (0 : Vec d) r)) := by
+    rw [← hwp]
+    exact (w.local_energy r hr).1
+  have hadd := scalarRms_add_le (f := fun _ => c) (g := correctedAffine S a ξ) (memLp_const c) hmem
+  have hc : scalarRms volume (ball (0 : Vec d) r) (fun _ => c) = |c| := by
+    unfold scalarRms
+    rw [setAverage_const (volume_ball_ne_zero' 0 hr) (volume_ball_ne_top' 0 r),
+      Real.sqrt_sq_eq_abs]
+  have hf : scalarRms volume (ball (0 : Vec d) r) (correctedAffine S a ξ) =
+      Real.sqrt (⨍ x in ball 0 r, |w.potential x| ^ 2) := by
+    unfold scalarRms
+    simp_rw [hwp, sq_abs]
+  rw [hc, hf] at hadd
+  have hz : r ^ (-2 : ℤ) = (r ^ 2)⁻¹ := by rw [zpow_neg, zpow_two, pow_two]
+  show (r ^ (1 + 1))⁻¹ * scalarRms volume (ball 0 r ×ˢ Ioc (-r ^ 2) 0)
+    (fun z => c + correctedAffine S a ξ z.1) ≤ _
+  rw [e, hz]
+  calc (r ^ (1 + 1))⁻¹ * scalarRms volume (ball 0 r) (fun x => c + correctedAffine S a ξ x)
+      ≤ (r ^ (1 + 1))⁻¹ * (|c| + Real.sqrt (⨍ x in ball 0 r, |w.potential x| ^ 2)) :=
+        mul_le_mul_of_nonneg_left hadd (by positivity)
+    _ = _ := by ring
+
+/-! ## The classification of `A_1(Q_∞)` -/
+
+/-- `ℓ_ξ + φ_ξ` is linear in `ξ`. -/
+theorem correctedAffine_eq_sum (S : HomogenizationData Pr) (a : CoefficientField d Λ)
+    (ξ x : Vec d) :
+    correctedAffine S a ξ x = ∑ k, ξ k * correctedAffine S a (unitVector k) x := by
+  simp [correctedAffine, dot, unitVector, Pi.single_apply, mul_add, Finset.sum_add_distrib]
+
+theorem correctedAffine_zero (S : HomogenizationData Pr) (a : CoefficientField d Λ)
+    (x : Vec d) : correctedAffine S a 0 x = 0 := by
+  simp [correctedAffine, dot]
+
+/-- **`CaloricA1Classification` from Theorem 8.3 (random form)** (AKM 19806-19813, the proof of
+(8.39) "as in the proof of (3.42)", and 21294-21300): almost surely, the `d + 1` elements
+`1, ℓ_{e_k} + φ_{e_k}` of `A_1(Q_∞)` (`correctedAffine_mem_caloricGrowthSpace`) are independent
+modulo almost-everywhere equality on `Q_∞` (a vanishing combination `c + ℓ_ξ + φ_ξ` has vanishing
+gradient `ξ + ∇φ_ξ`, so `ξ = 0`, `ae_eq_zero_of_correctedAffineGrad_ae_eq_zero`, and then
+`c = 0`), so they span `A_1(Q_∞)`, of dimension `d + 1` by (8.39)
+(`ae_caloricGrowthSpace_span_of_independent_of_8_3`). -/
+theorem caloricA1Classification_of_8_3 (h83 : theorem_8_3_random_statement) :
+    CaloricA1Classification := by
+  intro d Λ hd hΛ Pr hP S
+  have hw := ae_all_iff.2 fun k : Fin d => (S.corrector (unitVector k)).weak_gradient
+  have hl := ae_all_iff.2 fun k : Fin d => (S.corrector (unitVector k)).locally_square_integrable
+  filter_upwards [hw, hl, ae_exists_harmonicA1_correctedAffine S,
+    ae_eq_zero_of_correctedAffineGrad_ae_eq_zero S,
+    ae_caloricGrowthSpace_span_of_independent_of_8_3 h83 hd hΛ Pr hP]
+    with a hwa hla hH hind hspan u hu
+  have hmem : ∀ (ξ : Vec d) (c : ℝ),
+      (fun z : Vec d × ℝ => c + correctedAffine S a ξ z.1) ∈ caloricGrowthSpace a 1 := by
+    intro ξ c
+    obtain ⟨w, hwp, hwg⟩ := hH ξ
+    exact correctedAffine_mem_caloricGrowthSpace S a hla hwa ξ c w hwp hwg
+  let b : Option (Fin d) → Vec d × ℝ → ℝ := fun i => Option.elim i
+    (fun z => 1 + correctedAffine S a 0 z.1) (fun k z => 0 + correctedAffine S a (unitVector k) z.1)
+  have hbmem : ∀ i, b i ∈ caloricGrowthSpace a 1 := by
+    intro i
+    cases i with
+    | none => exact hmem 0 1
+    | some k => exact hmem (unitVector k) 0
+  have hsum : ∀ (c : Option (Fin d) → ℝ) (z : Vec d × ℝ),
+      ∑ i, c i * b i z = c none + correctedAffine S a (fun k => c (some k)) z.1 := by
+    intro c z
+    rw [Fintype.sum_option, correctedAffine_eq_sum S a (fun k => c (some k)) z.1]
+    simp [b, correctedAffine_zero]
+  have hindep : ∀ c : Option (Fin d) → ℝ,
+      (∀ᵐ z ∂(volume.restrict (infiniteParabolicCylinder d)), ∑ i, c i * b i z = 0) → c = 0 := by
+    intro c hc
+    have hc' : ∀ᵐ z ∂(volume.restrict (infiniteParabolicCylinder d)),
+        c none + correctedAffine S a (fun k => c (some k)) z.1 = 0 :=
+      hc.mono fun z hz => by rw [← hsum]; exact hz
+    have e : (volume : Measure (Vec d × ℝ)).restrict (infiniteParabolicCylinder d) =
+        (volume : Measure (Vec d)).prod (volume.restrict (Iic (0 : ℝ))) := by
+      unfold infiniteParabolicCylinder
+      rw [Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ]
+    rw [e] at hc'
+    have : (ae (volume.restrict (Iic (0 : ℝ)))).NeBot := ae_neBot.2 (by
+      rw [Ne, Measure.restrict_eq_zero, Real.volume_Iic]
+      exact ENNReal.top_ne_zero)
+    have hx : ∀ᵐ x ∂(volume : Measure (Vec d)),
+        c none + correctedAffine S a (fun k => c (some k)) x = 0 := by
+      filter_upwards [Measure.ae_ae_of_ae_prod hc'] with x hx
+      obtain ⟨t, ht⟩ := hx.exists
+      exact ht
+    have hg := hasWeakGradient_const_add_correctedAffine S a hwa (fun k => c (some k)) (c none)
+    have h0 := HasWeakGradient.ae_eq_zero_of_ae_eq_zero isOpen_univ hg
+      (by rw [Measure.restrict_univ]; exact hx)
+    have hξ : (fun k => c (some k)) = 0 := hind _ (h0.mono fun x hx => hx (mem_univ x))
+    have hcn : ∀ᵐ x ∂(volume : Measure (Vec d)), c none = 0 :=
+      hx.mono fun x hx => by rwa [hξ, correctedAffine_zero, add_zero] at hx
+    obtain ⟨x, hx0⟩ := hcn.exists
+    funext i
+    cases i with
+    | none => exact hx0
+    | some k => exact congrFun hξ k
+  obtain ⟨c, hc⟩ := hspan 1 (Option (Fin d)) (by simp [Nat.choose_succ_self_right]) b hbmem
+    hindep u hu
+  refine ⟨fun k => c (some k), c none, ?_⟩
+  filter_upwards [hc] with z hz
+  rw [hz, hsum]
+
+/-- **Theorem 8.20 from `Theorem820ScaleInputs` and Theorem 8.3 (random form)**:
+`theorem_8_20_of_scaleInputs_8_3` with `CaloricA1Classification` proved
+(`caloricA1Classification_of_8_3`). -/
+theorem theorem_8_20_of_scaleInputs_8_3_only (hS : Theorem820ScaleInputs)
+    (h83 : theorem_8_3_random_statement) : theorem_8_20_statement :=
+  theorem_8_20_of_scaleInputs_8_3 hS h83 (caloricA1Classification_of_8_3 h83)
+
 end QSH
+
+#print axioms QSH.aeNullSubmoduleQ
+#print axioms QSH.classSpanQ
+#print axioms QSH.mkQ_eq_iffQ
+#print axioms QSH.smul_mem_caloricGrowthSpace
+#print axioms QSH.caloricGrowthSubmodule
+#print axioms QSH.mem_classSpanQ_caloricGrowthSpace
+#print axioms QSH.classSpanQ_mono
+#print axioms QSH.coeff_parabolicPartPoly
+#print axioms QSH.parabolicPartₗ
+#print axioms QSH.parabolicPartₗ_apply
+#print axioms QSH.parabolicDegree_le_of_weight_le
+#print axioms QSH.parabolicDegree_le_of_parabolicPartPoly_eq_zero
+#print axioms QSH.parabolicPartPoly_eq_zero_of_le
+#print axioms QSH.finiteDimensional_caloricSubmodule
+#print axioms QSH.caloricSubmodule_mono
+#print axioms QSH.finrank_caloricSubmodule_succ
+#print axioms QSH.evalSpaceTime_mem_caloricPolys
+#print axioms QSH.parabolicPartₗ_eq_zero_of_tendsto
+#print axioms QSH.CaloricDegreeRel
+#print axioms QSH.evalSpaceTime_sub
+#print axioms QSH.CaloricDegreeRel.unique
+#print axioms QSH.CaloricDegreeRel.add
+#print axioms QSH.CaloricDegreeRel.smul
+#print axioms QSH.CaloricDegreeRel.zero_of_mem
+#print axioms QSH.caloricDegreeRel_zero_iff
+#print axioms QSH.exists_caloricDegreeMap
+#print axioms QSH.finrank_classSpanQ_caloricGrowthSpace_succ
+#print axioms QSH.mkQ_one_ne_zeroQ
+#print axioms QSH.finrank_classSpanQ_caloricGrowthSpace_zero
+#print axioms QSH.finrank_classSpanQ_caloricGrowthSpace
+#print axioms QSH.exists_caloricSubmodule_of_mem_caloricPolys
+#print axioms QSH.ae_exists_caloricDegreeRel
+#print axioms QSH.ae_caloricDegreeRel_surjective
+#print axioms QSH.ae_caloricGrowthSpace_zero_const
+#print axioms QSH.ae_finrank_classSpanQ_caloricGrowthSpace
+#print axioms QSH.exists_ae_eq_sum_of_basis
+#print axioms QSH.eq_zero_of_ae_sum_of_linearIndependent
+#print axioms QSH.caloricGrowthSpace_basis_of_finrank
+#print axioms QSH.caloricGrowthSpace_span_of_independent
+#print axioms QSH.caloricGrowthSpace_dimension_of
+#print axioms QSH.caloricGrowthSpace_dimension_of_8_3
+#print axioms QSH.ae_caloricGrowthSpace_span_of_independent_of_8_3
+#print axioms QSH.isParabolicFluxSolution_of_time_independent
+#print axioms QSH.scalarRms_prod_comp_fst
+#print axioms QSH.correctedAffineCylinderParH1
+#print axioms QSH.isParabolicSolution_correctedAffineCylinderParH1
+#print axioms QSH.correctedAffine_mem_caloricGrowthSpace
+#print axioms QSH.correctedAffine_eq_sum
+#print axioms QSH.correctedAffine_zero
+#print axioms QSH.caloricA1Classification_of_8_3
+#print axioms QSH.theorem_8_20_of_scaleInputs_8_3_only
