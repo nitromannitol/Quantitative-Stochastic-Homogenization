@@ -6316,7 +6316,8 @@ side is $O(L^{-2})$.
 
 - Status: statements approved (lc-coord2 2026-12-11, statement batch qa-358; checks lc-chk MATCH, lc-chk2
   `drafts/coord-check-qa-358.md`); Lemma 3.35 proved (`lemma_3_35`, `lemma335Statement_holds`,
-  `Ch03/Sec05/Lemma335.lean`), the other proofs not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
+  `Ch03/Sec05/Lemma335.lean`), Lemma 3.37 proved (`lemma_3_37`, `lemma337Statement_holds`,
+  `Ch03/Sec05/Lemma337.lean`), Theorem 3.38 not written yet. `halfSpace e` is `H_e`, `E_r = ball 0 r ∩ halfSpace e`;
   `halfSpaceHarmonicSpace` and `halfSpaceGrowthSpace` are `Ā_k(H_e)` and `A_k(H_e)` (AKM 7819, 7918-7922; the
   first display's `u ∈ A(ℝ^d)` read as `Ā(H_e)`, reading D1). `Lemma335Statement` (3.144), `Lemma337Statement`
   (3.145)-(3.146), with `γ ∈ (0, 1]` and `g` of class `C^k` quantified, `Theorem338Statement` (3.147)-(3.150) in the
@@ -6380,6 +6381,28 @@ side is $O(L^{-2})$.
   `traceBound`; DEVIATIONS rows), `lemma335_real` (the triangle inequality of AKM 7874-7876 with `p = q + P`, for
   `s ⩽ r/2` by the Taylor remainder and for `s > r/2` by `sup_{B_r}|P|`), `lemma_3_35` (the case
   `[∇^k g]_{C^{0,γ}} = ∞` is trivial) and `lemma335Statement_holds`.
+- **Lemma 3.35 with `Ā_m`, `m ⩾ k`, and data `g − P₀`** (`Ch03/Sec05/Lemma335.lean`, plan row H5): `exists_replacement`
+  and `lemma335_real` for data `g − P₀`, `P₀` a polynomial of degree `⩽ m`, the polynomial `q ∈ Ā_m` with trace
+  `T_k g − P₀` and the decay `(s/r)^{m+1}` (the printed proof verbatim; `lemma_3_35` is `m = k`, `P₀ = 0`), and
+  `lemma335_of_le` (the form (3.144) with `Ā_m`). Used by Lemma 3.37 (`g − p`, `p ∈ Ā_m`) and by Exercise 3.39 (Q6).
+- **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
+  radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
+  (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
+  `lemma337_of_le`, `lemma_3_37`, `lemma337Statement_holds`. Print slips (ruling Q3, CORRESPONDENCE notes, no
+  erratum): (a) the left side of the display is on `E_t` (printed `B_t`), the right side on `E_{r/2}`; (b) `θ`: the
+  printed `(C 2^{k+3+d/2})^{−2/α}` is read with the generic `C` absorbing the factor `2^{k+1}` from radius `r/2`
+  (θ form either way); (c) `α = 0`: the printed `θ` is undefined, and (3.146) holds with `p = g(0)` (constants are in
+  `Ā_k`), `θ = 1/4`, `C = 4^{d/2}` (the term `CK r^{−α}‖u − g(0)‖_{L̲²(E_r)}`, `K ⩾ 1`); (d) `E_r ∩ ∂H_e` in (3.145)
+  is read `B_r ∩ ∂H_e`.
+- **Mixed-degree forms (Exercise 3.39, Q6)**: private `lemma_3_35_mixed` (`Lemma335.lean`) and `lemma_3_37_mixed`
+  (`Lemma337.lean`), filled gap: Lemmas 3.35/3.37 with `Ā_{k+1}` and `C^{k,γ}` data, the printed proof verbatim with
+  the degree-`(k+1)` Taylor polynomial of `v_r` (decay `(s/r)^{k+2}`, `θ^{k+2−α/2}`; data term
+  `C r^{k+γ}[∇^k g]_{C^{0,γ}}`). In the iteration over `r = θ^j R` the data terms sum geometrically to
+  `C R^{k+γ}[∇^k g]_{C^{0,γ}(B_R ∩ ∂H_e)}` (`r^{k+γ}` with `k + γ > 0`); the formal sum belongs to Theorem 3.38.
+- **`k = 0` with constant data (plan gap G8)**: private `lemma_3_35_zero`, `lemma_3_37_zero` (`Lemma337.lean`),
+  filled gap: Lemmas 3.35/3.37 with `k = 0` and `g = c` (the statements have `k ⩾ 1`), by the printed proof through
+  the forms above at `k = 1`, `m = 0` (`totalDegree_taylorPoly_const`, `iteratedHolderSeminorm_const`: the data terms
+  vanish).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
