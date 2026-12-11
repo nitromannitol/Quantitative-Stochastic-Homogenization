@@ -6187,6 +6187,20 @@ side is $O(L^{-2})$.
   coefficient field (`abs_dtm_grad_le`, by (9.90)) and in the book's sense (`display_9_93`: majorant
   `X = C|∂ₜm(t′, y)|(t′)^{−1/2} ≤ O_σ(C(t′)^{−3/2})` by (9.64), `t′ ≥ 1`, `d ≥ 2`; for `d = 2` without the printed
   `log^{1/2}(1 + t′)`, a stronger bound since (9.64) has no logarithm).
+- `Ch09/Sec02/Lemma919Display92.lean` (c95l, (9.92), AKM.txt 23836-23845): `sliceT_sliceD_comm` (Schwarz in
+  space-time), `sliceT_sliceD_kernelST` (`∂ₜ∂_lP̄ = ∑ ā_{kj}∂_k∂_j∂_lP̄`, by (8.46)), `dot_dtGrad_eq_heatW`
+  (`m(t′, y) · ∂ₜ∇P̄(t′, z − y) = ∇·ā∇²P̄(t′, z − y)m(t′, y)`, the identity of erratum E-9.92-m), and
+  `deriv_twoScaleFirstMoment_sub_heatT`: `∂ₜK − ∂ₜP̄ = −∂ₜm · ∇P̄ − ∇·ā∇²P̄ m + ∑_k (φ_{e_k}(z) − h_k)∂ₜ∂_kQ −
+  ∑_k h′_k ∂_kQ`, `h_k = (φ_{e_k} ∗ Φ(t′, ·))(y)` (the book's `∂ₜ(∑_k (φ_{e_k} − h_k)∂_{z_k}Q)` written out). The
+  second term is the one missing from the printed (9.92) (erratum E-9.92-m, RULING c95h; its marks go on the (9.97)
+  lemma, not yet written). Minor slip (RULING c95h, CORRESPONDENCE only): the printed `φ_{e_k}(x)` in (9.92) reads
+  `φ_{e_k}(z)`.
+- `Ch09/Sec02/Lemma919Display90Q.lean` (c95l, (9.90) second display, AKM.txt 23800-23803): `display_9_90_Q` (Lemma
+  9.14 a hypothesis): `t|∂ₜQ| + t|∇_z²Q| ≤ CΦ(t/β, z − y)` is (9.70) at the exponent `β`; `t^{1/2}|∂_{z_k}Q| ≤ CΦ`
+  (in (9.70), restated for `kernelCoeffB`, used in (9.96)); Filled gap: `t^{3/2}|∂ₜ∂_{z_k}Q| ≤ CΦ` (`kernelCoeffBTime`)
+  is not in (9.70), although the book cites (9.70) for it; proved as (9.70) is, from (9.63) and the product rule
+  (`kernelCoeffBTime_eq`, `abs_kernelCoeffBTime_le`), with `∂ₜ∂_kP̄`, `∂ₜ∂_k∂_jP̄` from (8.46) and Schwarz and the new
+  bound `|∇⁴P̄(t, w)| ≤ Ct^{−2}Φ(t/β, w)` (`pw_fourth`, `display_9_90_fourth`, direct computation).
 - Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
