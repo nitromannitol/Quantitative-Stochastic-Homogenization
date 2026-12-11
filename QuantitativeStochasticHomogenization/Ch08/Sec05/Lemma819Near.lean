@@ -94,10 +94,13 @@ theorem green_ball_ae_energy {C₂ K α α₁ ε : ℝ} (h82 : CentredLemma82 d 
 
 /-- The bound on `B_{√t}(x)` at time `t` from (E.8): cover `B_{√t}(x)` by the `(16d + 1)^d` balls
 `B_{√t/8}(x_i)`, use `green_ball_ae_energy` on each, and pass to the exact time `t` by
-`green_slice_le_of_ae` (erratum 8.5-c (i)). No scale enters. -/
-theorem green_slice_sqrt_energy {C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h82 : CentredLemma82 d Λ C₂)
+`green_slice_le_of_ae_of_grad` (erratum 8.5-c (i)). No scale enters. Only the weak gradients of
+the slices `P(t, ·, y)` are used. -/
+theorem green_slice_sqrt_energy_of_weakGradient {C₂ K α α₁ ε : ℝ} (hd : 0 < d)
+    (h82 : CentredLemma82 d Λ C₂)
     (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hα : 0 ≤ α) (hε : 0 < ε) (hεα : α * (1 + ε) ^ 2 ≤ α₁)
-    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
     (hE8 : GreenGradientEnergyBound DxP DyP α₁ K) {x y : Vec d} {t : ℝ} (ht : 0 < t) :
     (∀ i, MemLp (fun x' => DxP t x' y i) 2 (volume.restrict (ball x (Real.sqrt t)))) ∧
       vectorRms volume (ball x (Real.sqrt t)) (fun x' => DxP t x' y) ≤
@@ -138,13 +141,27 @@ theorem green_slice_sqrt_energy {C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h82 : C
         (ball_subset_iUnion_latticeCentre hd x hρ))
       (fun i => volBallLe_t815 _ _ hρ (by rw [hρdef]; linarith)) (fun i => volBallPos_t815 _ hρ)
       (fun i j => (hτm j).mono_measure (Measure.restrict_mono (hsubB i) le_rfl)) hm₁0 hτb
-  have key := green_slice_le_of_ae hP hR y x (isOpen_ball x (Real.sqrt t)) subset_rfl
+  have key := green_slice_le_of_ae_of_grad hP hRx y x (isOpen_ball x (Real.sqrt t)) subset_rfl
     (volume_ball_pos x hst).ne' ht hδ (by positivity) hae
   refine ⟨key.1, key.2.trans (le_of_eq ?_)⟩
   rw [hm₁, hMdef, hρdef, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
   push_cast
   field_simp
   ring
+
+/-- The bound on `B_{√t}(x)` at time `t` from (E.8) (`green_slice_sqrt_energy_of_weakGradient`
+with the slice gradients of `IsParabolicGreenRegular`). -/
+theorem green_slice_sqrt_energy {C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h82 : CentredLemma82 d Λ C₂)
+    (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hα : 0 ≤ α) (hε : 0 < ε) (hεα : α * (1 + ε) ^ 2 ≤ α₁)
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hE8 : GreenGradientEnergyBound DxP DyP α₁ K) {x y : Vec d} {t : ℝ} (ht : 0 < t) :
+    (∀ i, MemLp (fun x' => DxP t x' y i) 2 (volume.restrict (ball x (Real.sqrt t)))) ∧
+      vectorRms volume (ball x (Real.sqrt t)) (fun x' => DxP t x' y) ≤
+        Real.sqrt ((16 * d + 1) ^ d) * (4 * C₂ * (K * envelopeConst d α ε *
+          (t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (x - y)) / (4 * t)))) /
+          Real.sqrt t) :=
+  green_slice_sqrt_energy_of_weakGradient hd h82 hC₂ hK hα hε hεα hP (fun t y ht => hR.1 t y ht)
+    hE8 ht
 
 end Green
 

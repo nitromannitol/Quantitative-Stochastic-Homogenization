@@ -315,10 +315,12 @@ variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d →
 
 /-- **One time slice on the annulus**: `∫_A |∂_iP(t, ·, y)|² ≤ |A_{√t}| (L t^{-d/2} e^{-αm²/(4t)}/√t)²`
 with `α = α₁/4`, where `A_{√t}` is the annulus enlarged by `√t` and `m ≤ |z - y|` on it; from
-averaging over the centres and `green_slice_sqrt_energy` on `B_{√t}(z)`. -/
-theorem lintegral_greenDxP_sq_poleAnnulus_le (hd : 0 < d) {C₂ K α₁ : ℝ}
+averaging over the centres and `green_slice_sqrt_energy_of_weakGradient` on `B_{√t}(z)`. Only the
+weak gradients of the slices `P(t, ·, y)` are used. -/
+theorem lintegral_greenDxP_sq_poleAnnulus_le_of_weakGradient (hd : 0 < d) {C₂ K α₁ : ℝ}
     (h82 : CentredLemma82 d Λ C₂) (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hα₁ : 0 < α₁)
-    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
     (hE8 : GreenGradientEnergyBound DxP DyP α₁ K) {y : Vec d} {δ M t m : ℝ} (ht : 0 < t)
     (hm : 0 ≤ m)
     (hmA : ∀ z ∈ poleAnnulus y (δ - Real.sqrt t) (M + Real.sqrt t), m ≤ euclideanNorm (z - y))
@@ -338,14 +340,14 @@ theorem lintegral_greenDxP_sq_poleAnnulus_le (hd : 0 < d) {C₂ K α₁ : ℝ}
   set Bm := L * (t ^ (-(d : ℝ) / 2) * Real.exp (-(α₁ / 4 * m ^ 2) / (4 * t))) / Real.sqrt t
     with hBm
   have hg : AEMeasurable (fun w => ‖DxP t w y i‖ₑ ^ 2) volume := by
-    have h := ((hR.1 t y ht) i).2.1.aestronglyMeasurable
+    have h := ((hRx t y ht) i).2.1.aestronglyMeasurable
     rw [Measure.restrict_univ] at h
     exact h.enorm.pow_const 2
   have hball : ∀ z ∈ poleAnnulus y (δ - Real.sqrt t) (M + Real.sqrt t),
       ∫⁻ w in ball z (Real.sqrt t), ‖DxP t w y i‖ₑ ^ 2 ≤ V * ENNReal.ofReal (Bm ^ 2) := by
     intro z hz
-    have hs := green_slice_sqrt_energy (x := z) (y := y) hd h82 hC₂ hK (by positivity : 0 ≤ α₁ / 4)
-      one_pos (by nlinarith) hP hR hE8 ht
+    have hs := green_slice_sqrt_energy_of_weakGradient (x := z) (y := y) hd h82 hC₂ hK
+      (by positivity : 0 ≤ α₁ / 4) one_pos (by nlinarith) hP hRx hE8 ht
     have hzm : euclideanSq (z - y) ≥ m ^ 2 := by
       have h1 := hmA z hz
       have h2 : euclideanNorm (z - y) ^ 2 = euclideanSq (z - y) := Real.sq_sqrt (euclideanSq_nonneg _)
@@ -374,6 +376,22 @@ theorem lintegral_greenDxP_sq_poleAnnulus_le (hd : 0 < d) {C₂ K α₁ : ℝ}
     _ = _ := by
         rw [setLIntegral_const, ← mul_assoc, ← mul_assoc, ENNReal.inv_mul_cancel hV0 hVt, one_mul,
           mul_comm]
+
+/-- **One time slice on the annulus** (`lintegral_greenDxP_sq_poleAnnulus_le_of_weakGradient` with
+the slice gradients of `IsParabolicGreenRegular`). -/
+theorem lintegral_greenDxP_sq_poleAnnulus_le (hd : 0 < d) {C₂ K α₁ : ℝ}
+    (h82 : CentredLemma82 d Λ C₂) (hC₂ : 0 ≤ C₂) (hK : 0 ≤ K) (hα₁ : 0 < α₁)
+    (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)
+    (hE8 : GreenGradientEnergyBound DxP DyP α₁ K) {y : Vec d} {δ M t m : ℝ} (ht : 0 < t)
+    (hm : 0 ≤ m)
+    (hmA : ∀ z ∈ poleAnnulus y (δ - Real.sqrt t) (M + Real.sqrt t), m ≤ euclideanNorm (z - y))
+    (i : Fin d) :
+    ∫⁻ w in poleAnnulus y δ M, ‖DxP t w y i‖ₑ ^ 2 ≤
+      volume (poleAnnulus y (δ - Real.sqrt t) (M + Real.sqrt t)) *
+        ENNReal.ofReal ((greenSliceConst d C₂ K α₁ * (t ^ (-(d : ℝ) / 2) *
+          Real.exp (-(α₁ / 4 * m ^ 2) / (4 * t))) / Real.sqrt t) ^ 2) :=
+  lintegral_greenDxP_sq_poleAnnulus_le_of_weakGradient hd h82 hC₂ hK hα₁ hP
+    (fun t y ht => hR.1 t y ht) hE8 ht hm hmA i
 
 end Slices
 

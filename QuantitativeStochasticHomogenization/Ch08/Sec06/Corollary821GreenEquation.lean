@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenEllipticBridgeTime
+import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenEllipticBridgeTwoGrad
 import QuantitativeStochasticHomogenization.Ch08.Sec05.CentredCaccioppoli
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Statements
 import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakCongruence
@@ -36,7 +37,11 @@ of (E.8) from Lemma 8.1 + (8.47)):
 * `nashAronsonUpperBound_of_isNashAronsonBounded`: the corollary's (8.47) at `α = (2Λ)⁻¹`;
 * `greenGradient_equation_of_nashAronson`: for every weak gradient `DG(·, y)` of `G(·, y)` on
   `ℝ^d \ {y}`, `DG(·, y) = ∫_0^∞ ∇ₓP(t, ·, y) dt` almost everywhere (uniqueness of weak gradients)
-  and `∇·(a DG(·, y)) = 0` weakly on `ℝ^d \ {y}` (`hasWeakDivergence_greenGradOf`).
+  and `∇·(a DG(·, y)) = 0` weakly on `ℝ^d \ {y}` (`hasWeakDivergence_greenGradOf`);
+* `greenGradient_equation_of_holder_two`: the same for `d = 2`, with the time bound from (E.8) and
+  the oscillation `NashHolderOscillationPar` (`greenGradientTimeSq_of_holder_of_weakGradient`) and
+  `∇G(·, y) = ∫_0^∞ ∇ₓP(t, ·, y) dt` from `hasWeakGradient_ellipticGreenOf_two_of_weakGradient`
+  (filled gap, ruling lc-coord 10 Dec 2026 09:24Z, option (1)).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -456,6 +461,52 @@ theorem greenGradient_equation_of_nashAronson (hd : 2 < d) (hΛ : 1 < Λ) {CA : 
   have hU : IsOpen ({y}ᶜ : Set (Vec d)) := isOpen_compl_singleton
   have heq : ∀ᵐ x, x ∈ ({y}ᶜ : Set (Vec d)) → DG x = greenGradOf DxP x y :=
     HasWeakGradient.ae_eq hU hDG (hasWeakGradient_ellipticGreenOf_of_grad hd hP hR1 hNA' hK hα hT)
+  refine ⟨hT, heq.mono fun x hx hxy => hx hxy, ?_⟩
+  have H := hasWeakDivergence_greenGradOf (a := a) (by omega) hP hNA' hK hα hT
+  have hF : ∀ᵐ x ∂(volume.restrict ({y}ᶜ : Set (Vec d))),
+      (a x).mulVec (greenGradOf DxP x y) = (a x).mulVec (DG x) := by
+    rw [ae_restrict_iff' hU.measurableSet]
+    filter_upwards [heq] with x hx hxU
+    rw [hx hxU]
+  refine ⟨fun i => locallyIntegrableOn_congr_ae hU (H.1 i) ?_, H.2.1, fun ψ hψ => ?_⟩
+  · filter_upwards [hF] with x hx
+    rw [hx]
+  · rw [← H.2.2 ψ hψ]
+    refine integral_congr_ae ?_
+    filter_upwards [hF] with x hx
+    rw [hx]
+
+/-- **The equation of `G(·, y)` away from the pole for `d = 2`**, under the hypotheses of
+`corollary_8_21_statement`, (E.8) (`GreenGradientEnergyBound`) and the oscillation on cylinders
+`NashHolderOscillationPar`: `GreenGradientTimeSq DxP y`
+(`greenGradientTimeSq_of_holder_of_weakGradient`); every weak gradient `DG(·, y)` of
+`G(·, y) = ellipticGreenOf P (·) y` on `ℝ^d \ {y}` equals `∫_0^∞ ∇ₓP(t, ·, y) dt` almost everywhere
+(`hasWeakGradient_ellipticGreenOf_two_of_weakGradient`, with the spatial oscillation from
+`nashHolderOscillation_of_par`); and `∇·(a DG(·, y)) = 0` weakly on `ℝ^d \ {y}`
+(`hasWeakDivergence_greenGradOf`). Filled gap (the print uses the equation of `G(·, y)` without
+comment; ruling lc-coord 10 Dec 2026 09:24Z, option (1)). -/
+theorem greenGradient_equation_of_holder_two (hd : d = 2) (hΛ : 1 < Λ) {CA : ℝ → ℝ}
+    {α₁ K₁ γp Kp : ℝ} (hP : IsParabolicGreenFunction a P DxP DyP)
+    (hR1 : ∀ t, 0 < t → ∀ y, HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))
+    (hNA : IsNashAronsonBounded Λ P CA) (hE8 : GreenGradientEnergyBound DxP DyP α₁ K₁)
+    (hK₁ : 0 ≤ K₁) (hα₁ : 0 < α₁) (hHp : NashHolderOscillationPar P γp Kp) (hKp : 0 ≤ Kp)
+    (hγp : 0 < γp) {y : Vec d} {DG : Vec d → Vec d}
+    (hDG : HasWeakGradient {y}ᶜ (fun x => ellipticGreenOf P x y) DG) :
+    GreenGradientTimeSq DxP y ∧ (∀ᵐ x, x ≠ y → DG x = greenGradOf DxP x y) ∧
+      HasWeakDivergence {y}ᶜ (fun x => (a x).mulVec (DG x)) (fun _ => 0) := by
+  obtain ⟨hNA', hK⟩ := nashAronsonUpperBound_of_isNashAronsonBounded hΛ hNA
+  have hα : 0 < (2 * Λ)⁻¹ := by
+    have : 0 < Λ := by linarith
+    positivity
+  have hRx : ∀ t y, 0 < t → HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y) :=
+    fun t y ht => hR1 t ht y
+  have hT := greenGradientTimeSq_of_holder_of_weakGradient hd.ge hΛ.le hK₁ hα₁ hγp hKp hP hRx hE8
+    hHp y
+  have hH := nashHolderOscillation_of_par hNA' hα.le hK hγp.le hKp hHp
+  have hU : IsOpen ({y}ᶜ : Set (Vec d)) := isOpen_compl_singleton
+  have heq : ∀ᵐ x, x ∈ ({y}ᶜ : Set (Vec d)) → DG x = greenGradOf DxP x y :=
+    HasWeakGradient.ae_eq hU hDG (hasWeakGradient_ellipticGreenOf_two_of_weakGradient hd hP hRx
+      hNA' hK hα hH (le_max_of_le_left hKp) hγp hT)
   refine ⟨hT, heq.mono fun x hx hxy => hx hxy, ?_⟩
   have H := hasWeakDivergence_greenGradOf (a := a) (by omega) hP hNA' hK hα hT
   have hF : ∀ᵐ x ∂(volume.restrict ({y}ᶜ : Set (Vec d))),
