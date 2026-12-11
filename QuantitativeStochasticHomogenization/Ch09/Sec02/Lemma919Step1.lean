@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Step1Time
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Measurability
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Display99
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Estimates966970Of
+import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Transfer
 
 /-!
 # Lemma 9.19, Step 1 for `s ≥ 2`: (9.86)
@@ -26,6 +27,8 @@ inside the time integral as `display_9_85_of` uses it.
   `integral_weight_9_86_le`, for flux correctors `S` with (6.5), (6.6) and (9.99).
 * `step1_9_86`: the same with `S` the flux correctors of Section 6.1 (`d ≥ 3`: `h99_three`;
   `d = 2`: `h99_two`; `Λ = 1`: `S = 0`, `h99_unit`).
+* `step1_9_86_transfer`: (9.86) for the correctors of `lemma_9_19_statement` (no continuity
+  hypothesis), by the representative transfer of `Lemma919Transfer` (FILL c95g) at each time.
 -/
 
 open MeasureTheory Set Filter
@@ -406,6 +409,73 @@ theorem step1_9_86 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
       obtain ⟨Sf, hS⟩ := h99 P hG.law φ
       exact hC P G DxG DyG φ (fun a k => (Sf k).potential a) hG hφm hφc
         (ae_fluxHyps_of_fluxCorrector hd h hG.law φ Sf) (hSm Sf) hS
+
+/-- **(9.86) for the correctors of `lemma_9_19_statement`** (`s ≥ 2`): no continuity hypothesis.
+`exists_continuous_transfer` gives correctors `ψ` with jointly measurable, almost surely continuous
+potentials; almost surely the space integrals for `φ` and `ψ` agree at every `t′ > 0`
+(`integrand_eq_of_ae_sub_const`, the representative transfer, FILL c95g), so the time integrals
+of their absolute values agree, and `step1_9_86` for `ψ` applies. -/
+theorem step1_9_86_transfer (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
+    (hb26 : greenConvolution_8_19_noScale)
+    (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
+      ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
+          ∀ S : HomogenizationData P, ∀ e : Vec 2, euclideanNorm e < 1 →
+          ∀ (r R : ℝ), 2 ≤ r → 2 * r ≤ R →
+            (∀ᵐ a ∂P, Integrable (fun z => heatKernel 0 r z * (S.corrector e).potential a z)
+                volume ∧
+              Integrable (fun z => heatKernel 0 R z * (S.corrector e).potential a z) volume) ∧
+            AEOsBound P (fun a => |(∫ z, heatKernel 0 r z * (S.corrector e).potential a z) -
+                ∫ z, heatKernel 0 R z * (S.corrector e).potential a z|)
+              s (C * Real.sqrt (Real.log (R / r))))
+    (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    (hE1 : propositionE1_statement d Λ) {σ : ℝ} (hσ : σ ∈ Ioo (0 : ℝ) 2) {α : ℝ}
+    (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) :
+    ∃ C : ℝ, ∀ (P : Measure (CoefficientField d Λ))
+      (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+      (φ : (k : Fin d) → Corrector P (unitVector k)),
+      IsGreenFunctionData P G DxG DyG →
+      ∀ x y : Vec d, ∀ t : ℝ, 1 ≤ t → ∀ s : ℝ, 2 ≤ s →
+        AEOsBound P (fun a => ∫ t' in t..(t + s - 1), |∫ z,
+            (deriv (fun τ => twoScaleFirstMoment (homogenizedMatrix P) (G a)
+                (fun k => (φ k).potential a) τ z y) t' * G a (t + s - t') x z +
+              dot ((a z).mulVec (twoScaleFirstMomentGrad (homogenizedMatrix P) (G a)
+                  (fun k => (φ k).potential a) (fun k => (φ k).grad a) t' z y))
+                (DyG a (t + s - t') x z))|) σ
+          (C * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ)) * (t + s) ^ (-(d : ℝ) / 2) *
+            Real.exp (-α * euclideanSq (x - y) / (4 * (t + s)))) := by
+  obtain ⟨C, hC⟩ := step1_9_86 h914 hb25 hb26 h427 hd hΛ hE1 hσ hα
+  refine ⟨C, fun P G DxG DyG φ hG x y t ht s hs => ?_⟩
+  have hP := hG.law
+  obtain ⟨ψ, hψm, hψc, -⟩ := exists_continuous_transfer hd hΛ hP G DyG φ
+  have h := hC P G DxG DyG ψ hG hψm hψc x y t ht s hs
+  have heq : ∀ᵐ a ∂P, (∫ t' in t..(t + s - 1), |∫ z,
+        (deriv (fun τ => twoScaleFirstMoment (homogenizedMatrix P) (G a)
+            (fun k => (ψ k).potential a) τ z y) t' * G a (t + s - t') x z +
+          dot ((a z).mulVec (twoScaleFirstMomentGrad (homogenizedMatrix P) (G a)
+              (fun k => (ψ k).potential a) (fun k => (ψ k).grad a) t' z y))
+            (DyG a (t + s - t') x z))|) =
+      ∫ t' in t..(t + s - 1), |∫ z,
+        (deriv (fun τ => twoScaleFirstMoment (homogenizedMatrix P) (G a)
+            (fun k => (φ k).potential a) τ z y) t' * G a (t + s - t') x z +
+          dot ((a z).mulVec (twoScaleFirstMomentGrad (homogenizedMatrix P) (G a)
+              (fun k => (φ k).potential a) (fun k => (φ k).grad a) t' z y))
+            (DyG a (t + s - t') x z))| := by
+    filter_upwards [ae_all_iff.2 fun k => Corrector.ae_grad_eq hd hΛ hP (φ k) (ψ k),
+      ae_all_iff.2 fun k => (φ k).weak_gradient, ae_all_iff.2 fun k => (ψ k).weak_gradient,
+      ae_all_iff.2 fun k => (ψ k).ae_heatCalculusData hΛ] with a hgr hwφ hwψ hHψ
+    have hc : ∀ k, ∃ c : ℝ, (fun z => (φ k).potential a z - (ψ k).potential a z) =ᵐ[volume]
+        fun _ => c := fun k =>
+      ae_sub_const_of_hasWeakGradient_919 hd (hwφ k)
+        (hasWeakGradient_congr_ae isOpen_univ (hwψ k) (ae_eq_refl _)
+          (by rw [Measure.restrict_univ]; exact (hgr k).symm))
+    choose c hc using hc
+    refine intervalIntegral.integral_congr fun t' ht' => ?_
+    rw [uIcc_of_le (by linarith)] at ht'
+    rw [integrand_eq_of_ae_sub_const a (homogenizedMatrix P) (G a) (DyG a) hc hgr
+      (fun k τ hτ y => integrable_mul_heatKernel_of_heatCalculus (hHψ k) hτ y) x y (t + s)
+      (lt_of_lt_of_le (by linarith) ht'.1)]
+  exact h.of_le_ae (h.1.congr heq) (heq.mono fun a h => h.symm.le)
 
 end Lemma919
 

@@ -6922,9 +6922,10 @@ side is $O(L^{-2})$.
   `log(1 + t′) ≤ log(1 + t) + log(t′/t)` and `log u ≤ 2u^{1/2}`), which gives the printed `log^{1/2}(1 + t)` of (9.86);
   `step1_9_86_of` (flux correctors with (6.5), (6.6), (9.99)) and `step1_9_86` (the flux correctors of Section 6.1:
   `h99_three`, `h99_two`, `h99_unit`). (9.86) is stated with the absolute value inside the time integral, as
-  `display_9_85_of` uses it. Status: as printed.
-- Still to come: the transfer of Step 1 to the potentials of `lemma_9_19_statement` (`Lemma919Transfer`), Step 2 and
-  the assembly.
+  `display_9_85_of` uses it. `step1_9_86_transfer`: (9.86) for the correctors of `lemma_9_19_statement` (no continuity
+  hypothesis), by the representative transfer (FILL c95g, `integrand_eq_of_ae_sub_const`) at each time. Status: as
+  printed.
+- Still to come: the s ∈ [1, 2) case (L919-tau), Step 2 and the assembly.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
 
