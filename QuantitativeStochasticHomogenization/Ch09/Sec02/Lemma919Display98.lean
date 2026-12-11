@@ -173,7 +173,7 @@ theorem aeOsBound_greenTailLpNorm_two {Ω : Type*} [MeasurableSpace Ω] {P : Mea
       (by have : (0 : ℝ) ≤ d := Nat.cast_nonneg d; linarith)
   have hθ2m : Measurable fun z => ENNReal.ofReal (θ z ^ 2) :=
     ENNReal.measurable_ofReal.comp (hθm.pow_const 2)
-  haveI : SFinite μ := by rw [hμ]; unfold tailMeasure; infer_instance
+  have : SFinite μ := by rw [hμ]; unfold tailMeasure; infer_instance
   -- `∫ θ² dμ ≤ 4B²I`
   have hlin : ∫⁻ q, ENNReal.ofReal (θ q.2 ^ 2) ∂μ ≤ ENNReal.ofReal (4 * B ^ 2 * I) := by
     rw [hμ, lintegral_tailMeasure hρ c hθ2m]
@@ -325,6 +325,113 @@ theorem aeOsBound_greenTailLpNorm_two {Ω : Type*} [MeasurableSpace Ω] {P : Mea
     rw [show s / 2 / (1 / 2) = s by ring, ← Real.sqrt_eq_rpow,
       Real.sqrt_sq (mul_pos hC0 hB).le] at h3
     simpa only [Real.sqrt_eq_rpow] using h3
+
+/-! ## Lemma 8.19 for the gradient term, on both sides of the scale -/
+
+/-- **Lemma 8.19 for `|h| |∇_yP|`** (AKM.txt 23792-23794, 23951, 23999), `p = 2`: almost surely,
+for all `x, y`, `r, t′ > 0` and measurable `h`,
+`(Φ(t′/β, ·) ∗ (|h| |∇_yP(r, x, ·)|))(y) ≤ C (r ∧ t′)^{−1/2}(r + t′)^{−d/2}exp(−α|x − y|²/(4(r + t′))) Γ₂[h]`.
+By (8.60) in the form `greenConvolution_8_19` (b25) where `t′ ≥ X(y)²` (with `r^{1/2} ≥ (r ∧ t′)^{1/2}`)
+and in the form `greenConvolution_8_19_noScale` (b26) where `t′ < X(y)²`.
+FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2. -/
+theorem lintegral_gradGreen_le (hb25 : greenConvolution_8_19)
+    (hb26 : greenConvolution_8_19_noScale) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {α β : ℝ}
+    (hα : 0 < α) (hαβ : α < β) (hβ : β < Λ⁻¹) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
+      (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
+      IsGreenFunctionData P G DxG DyG →
+      ∀ᵐ a ∂P, ∀ (x y : Vec d) (r t' : ℝ), 0 < r → 0 < t' → ∀ h : Vec d → ℝ, Measurable h →
+        ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (t' / β) (y - z) * |h z| *
+            euclideanNorm (DyG a r x z)) ≤
+          ENNReal.ofReal (C * (Real.sqrt (min r t'))⁻¹ * (r + t') ^ (-(d : ℝ) / 2) *
+            Real.exp (-(α * euclideanSq (x - y)) / (4 * (r + t')))) *
+            lemma819Gamma 2 α β r t' x y h := by
+  have hσ : (1 : ℝ) ∈ Ioo (0 : ℝ) d := ⟨one_pos, by exact_mod_cast (by omega : 1 < d)⟩
+  obtain ⟨_C₀, _hC₀, C1, hC1, h1⟩ := hb25 d hd Λ hΛ 1 hσ
+  obtain ⟨C2, hC2, h2⟩ := hb26 d hd Λ hΛ
+  refine ⟨max (C1 2 α β) (C2 2 α β), lt_max_of_lt_left (hC1 _ _ _),
+    fun P G DxG DyG hG => ?_⟩
+  obtain ⟨X, -, -, -, -, hX⟩ := h1 P G DxG DyG hG
+  have h2le : (2 : ℝ≥0∞) ≤ 2 := le_rfl
+  filter_upwards [hX 2 α β h2le hα hαβ hβ, h2 P G DxG DyG hG 2 α β h2le hα hαβ hβ] with
+    a ha1 ha2 x y r t' hr ht' h hh
+  set m := Real.sqrt (min r t') with hm
+  have hm0 : 0 < m := Real.sqrt_pos.2 (lt_min hr ht')
+  have hA0 : 0 ≤ (r + t') ^ (-(d : ℝ) / 2) := Real.rpow_nonneg (by linarith) _
+  have hB0 : 0 ≤ Real.exp (-(α * euclideanSq (x - y)) / (4 * (r + t'))) := (Real.exp_pos _).le
+  have hK : ∀ z, 0 ≤ euclideanHeatKernel (t' / β) (y - z) := fun z => by
+    unfold euclideanHeatKernel
+    exact mul_nonneg (Real.rpow_nonneg
+      (mul_nonneg (by positivity) (div_pos ht' (hα.trans hαβ)).le) _) (Real.exp_pos _).le
+  have hmono : ∀ c : ℝ, m ≤ c →
+      ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (t' / β) (y - z) * |h z| *
+          euclideanNorm (DyG a r x z)) ≤
+        ENNReal.ofReal m⁻¹ * ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (t' / β) (y - z) *
+          |h z| * (|G a r x z| + c * euclideanNorm (DyG a r x z))) := by
+    intro c hc
+    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine lintegral_mono fun z => ?_
+    rw [← ENNReal.ofReal_mul (inv_nonneg.2 hm0.le)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hn : 0 ≤ euclideanNorm (DyG a r x z) := Real.sqrt_nonneg _
+    have hKh : 0 ≤ euclideanHeatKernel (t' / β) (y - z) * |h z| :=
+      mul_nonneg (hK z) (abs_nonneg _)
+    calc euclideanHeatKernel (t' / β) (y - z) * |h z| * euclideanNorm (DyG a r x z)
+        = m⁻¹ * (euclideanHeatKernel (t' / β) (y - z) * |h z| *
+            (m * euclideanNorm (DyG a r x z))) := by
+          field_simp
+      _ ≤ m⁻¹ * (euclideanHeatKernel (t' / β) (y - z) * |h z| *
+            (|G a r x z| + c * euclideanNorm (DyG a r x z))) := by
+          refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hKh)
+            (inv_nonneg.2 hm0.le)
+          nlinarith [abs_nonneg (G a r x z), mul_le_mul_of_nonneg_right hc hn]
+  have hfin : ∀ Ci : ℝ, Ci ≤ max (C1 2 α β) (C2 2 α β) →
+      ENNReal.ofReal m⁻¹ * (ENNReal.ofReal (Ci * (r + t') ^ (-(d : ℝ) / 2) *
+          Real.exp (-(α * euclideanSq (x - y)) / (4 * (r + t')))) *
+        lemma819Gamma 2 α β r t' x y h) ≤
+      ENNReal.ofReal (max (C1 2 α β) (C2 2 α β) * m⁻¹ * (r + t') ^ (-(d : ℝ) / 2) *
+          Real.exp (-(α * euclideanSq (x - y)) / (4 * (r + t')))) *
+        lemma819Gamma 2 α β r t' x y h := by
+    intro Ci hCi
+    rw [← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.2 hm0.le)]
+    refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl
+    have h0 : 0 ≤ m⁻¹ * (r + t') ^ (-(d : ℝ) / 2) *
+        Real.exp (-(α * euclideanSq (x - y)) / (4 * (r + t'))) :=
+      mul_nonneg (mul_nonneg (inv_nonneg.2 hm0.le) hA0) hB0
+    calc m⁻¹ * (Ci * (r + t') ^ (-(d : ℝ) / 2) *
+          Real.exp (-(α * euclideanSq (x - y)) / (4 * (r + t'))))
+        = Ci * (m⁻¹ * (r + t') ^ (-(d : ℝ) / 2) *
+          Real.exp (-(α * euclideanSq (x - y)) / (4 * (r + t')))) := by ring
+      _ ≤ max (C1 2 α β) (C2 2 α β) * (m⁻¹ * (r + t') ^ (-(d : ℝ) / 2) *
+          Real.exp (-(α * euclideanSq (x - y)) / (4 * (r + t')))) :=
+          mul_le_mul_of_nonneg_right hCi h0
+      _ = _ := by ring
+  by_cases hXy : X y a ^ 2 ≤ t'
+  · have hc : m ≤ Real.sqrt r := Real.sqrt_le_sqrt (min_le_left _ _)
+    exact (hmono _ hc).trans ((mul_le_mul' le_rfl (ha1 x y r t' hr hXy h hh)).trans
+      (hfin _ (le_max_left _ _)))
+  · exact (hmono _ le_rfl).trans ((mul_le_mul' le_rfl (ha2 x y r t' hr ht' h hh)).trans
+      (hfin _ (le_max_right _ _)))
+
+/-- `Γ₂[h] ≤ 2^{d/4}` times the tail at the side of the book's `E_{t′,r}` (AKM.txt 23992-23996):
+the balls `B_{r′√t′}(y)` if `t′ < r`, the balls `B_{r′√r}(x)` if `r ≤ t′`, `r = t + s − t′`. -/
+theorem lemma819Gamma_two_le {α β r t' : ℝ} (hr : 0 < r) (ht' : 0 < t') (x y : Vec d)
+    (h : Vec d → ℝ) :
+    lemma819Gamma 2 α β r t' x y h ≤ ENNReal.ofReal (2 ^ ((d : ℝ) / 4)) *
+      greenTailLpNorm 2 (β - α) (if t' < r then Real.sqrt t' else Real.sqrt r)
+        (if t' < r then y else x) h := by
+  unfold lemma819Gamma
+  simp only [ENNReal.toReal_ofNat]
+  have e : (d : ℝ) / (2 * 2) = (d : ℝ) / 4 := by ring
+  rw [e]
+  split_ifs with hlt
+  · refine (min_le_left _ _).trans (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
+    refine Real.rpow_le_rpow (by positivity) ?_ (by positivity)
+    rw [div_le_iff₀ hr]; linarith
+  · refine (min_le_right _ _).trans (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
+    refine Real.rpow_le_rpow (by positivity) ?_ (by positivity)
+    rw [div_le_iff₀ ht']; push_neg at hlt; linarith
 
 end Lemma919
 
