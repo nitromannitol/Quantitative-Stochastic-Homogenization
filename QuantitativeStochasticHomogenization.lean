@@ -1704,6 +1704,7 @@ import QuantitativeStochasticHomogenization.AppB.LemmaB19FaceIBP
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Coefficients
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Neumann
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Statement
+import QuantitativeStochasticHomogenization.AppB.LemmaB19Proof
 
 /-!
 # Quantitative Stochastic Homogenization and Large-Scale Regularity
