@@ -796,6 +796,164 @@ theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19
           mul_le_mul_of_nonneg_left hexp (mul_nonneg hA0 hW0)
       _ = _ := scalar_9_98_b hCtot
 
+/-! ## (9.100) from (9.99) -/
+
+/-- The book's `(S_{e_k,ji})_{E}` of (9.88): the averages of the entries of `S_k` over the ball
+`E = B_ρ(c)` (AKM.txt 23784-23790; `E_{t′} = B_{√(T−t′)}(x)` if `T − t′ ≤ t′`, `B_{√t′}(y)` else). -/
+def fluxAverage919 {Λ : ℝ} (S : CoefficientField d Λ → Fin d → Vec d → Mat d)
+    (a : CoefficientField d Λ) (c : Vec d) (ρ : ℝ) : Fin d → Mat d :=
+  fun k => Matrix.of fun i j => ⨍ w in ball c ρ, S a k w i j
+
+/-- **(9.100) from (9.99)** (AKM.txt 23992-24016), in the book's sense, with `T = t + s`: for
+`1 ≤ t′` and `t′ + 1 ≤ T`, the `f`-part of the first term of (9.87) (`f` of (9.88), centred at the
+averages over `E_{t′}`), `∫|f(t′, z, y)| |∇²_z Q(t′, z, y)| |∇_y P(T − t′, x, z)| dz`, is almost surely
+at most a random variable
+`X ≤ O_σ(C dimLog(1 + t′)(t′)^{−1}(t′ ∧ (T − t′))^{−1/2}T^{−d/2}exp(−α|x − y|²/(4T)))`, given (9.99)
+in the form `h99`: the Gaussian-weighted `L²` tail of `f` on the balls `E_{t′,r}` is
+`O_σ(C₉₉ dimLog(1 + t′))`, with the weight of `Γ₂` (RULING c95e, Q4: "(9.99) proved with the Gamma_2
+weight of (8.60); printed proof verbatim"). "Using Lemmas 8.19 and A.4 again": (9.90)
+(`display_9_90_Q`), Lemma 8.19 with `p = 2` (`lintegral_gradGreen_le`, b25 / b26) and `Γ₂` at the
+side of `E_{t′,r}` (`lemma819Gamma_two_le`).
+FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2. -/
+theorem display_9_100 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
+    (hb26 : greenConvolution_8_19_noScale) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {σ : ℝ}
+    {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) (C99 : ℝ → ℝ) :
+    ∃ C : ℝ, ∀ (P : Measure (CoefficientField d Λ))
+      (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+      (S : CoefficientField d Λ → Fin d → Vec d → Mat d),
+      IsGreenFunctionData P G DxG DyG →
+      (∀ᵐ a ∂P, ∀ k i j, Measurable fun z => S a k z i j) →
+      (∀ κ : ℝ, 0 < κ → ∀ (x y : Vec d) (T t' : ℝ), 1 ≤ t' → t' + 1 ≤ T →
+        ∃ Yf : CoefficientField d Λ → ℝ,
+          (∀ᵐ a ∂P, greenTailLpNorm 2 κ
+              (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t'))
+              (if t' < T - t' then y else x)
+              (fun z => ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
+                |S a k z i j - fluxAverage919 S a (if t' < T - t' then y else x)
+                  (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) k i j|) ≤
+              ENNReal.ofReal (Yf a)) ∧
+          AEOsBound P Yf σ (C99 κ * dimLog d (1 + t'))) →
+      ∀ (x y : Vec d) (T t' : ℝ), 1 ≤ t' → t' + 1 ≤ T →
+        ∃ X : CoefficientField d Λ → ℝ,
+          (∀ᵐ a ∂P, ∫⁻ z, ENNReal.ofReal ((∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
+                |S a k z i j - fluxAverage919 S a (if t' < T - t' then y else x)
+                  (if t' < T - t' then Real.sqrt t' else Real.sqrt (T - t')) k i j|) *
+              hessianNorm (fun x' => firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y) z *
+              euclideanNorm (DyG a (T - t') x z)) ≤ ENNReal.ofReal (X a)) ∧
+          AEOsBound P X σ (C * dimLog d (1 + t') * t'⁻¹ * (Real.sqrt (min (T - t') t'))⁻¹ *
+            T ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (x - y) / (4 * T))) := by
+  -- the exponents
+  set β := (α + Λ⁻¹) / 2 with hβdef
+  have hαβ : α < β := by rw [hβdef]; linarith [hα.2]
+  have hβ' : β < Λ⁻¹ := by rw [hβdef]; linarith [hα.2]
+  have hβ0 : 0 < β := hα.1.trans hαβ
+  set α' := (α + β) / 2 with hα'def
+  have hαα' : α < α' := by rw [hα'def]; linarith
+  have hα'β : α' < β := by rw [hα'def]; linarith
+  have hα'0 : 0 < α' := hα.1.trans hαα'
+  -- the inputs
+  obtain ⟨C9, hC90, hC9⟩ := display_9_90_Q h914 hd hΛ ⟨hβ0, hβ'⟩
+  obtain ⟨Cs, hCs0, hCs⟩ := lintegral_gradGreen_le hb25 hb26 hd hΛ hα'0 hα'β hβ'
+  -- the constants
+  set κ := β - α' with hκdef
+  have hκ : 0 < κ := by rw [hκdef]; linarith
+  set K0 := (4 * Real.pi / β) ^ ((d : ℝ) / 2) with hK0
+  have hK00 : 0 < K0 := by rw [hK0]; positivity
+  set c := (C9 + 1) * K0 with hcdef
+  have hc0 : 0 < c := by rw [hcdef]; positivity
+  set q := (2 : ℝ) ^ ((d : ℝ) / 4) with hqdef
+  have hq0 : 0 < q := by rw [hqdef]; positivity
+  refine ⟨c * Cs * q * C99 κ, fun P G DxG DyG S hG hSm h99 x y T t' ht' htT => ?_⟩
+  have ht'0 : 0 < t' := by linarith
+  have hT0 : 0 < T := by linarith
+  have htT' : t' < T := by linarith
+  set r := T - t' with hrdef
+  have hr : 0 < r := by rw [hrdef]; linarith
+  have hrt : r + t' = T := by rw [hrdef]; ring
+  set m := Real.sqrt (min r t') with hm
+  have hm0 : 0 < m := Real.sqrt_pos.2 (lt_min hr ht'0)
+  set E' := T ^ (-(d : ℝ) / 2) * Real.exp (-(α' * euclideanSq (x - y)) / (4 * T)) with hE'
+  have hE'0 : 0 < E' := mul_pos (Real.rpow_pos_of_pos hT0 _) (Real.exp_pos _)
+  obtain ⟨Yf, hYf, hYfO⟩ := h99 κ hκ x y T t' ht' htT
+  set κ0 := c * t'⁻¹ * (Cs * m⁻¹ * E') * q with hκ0def
+  have hκ00 : 0 < κ0 := by rw [hκ0def]; have := hm0; positivity
+  refine ⟨fun a => κ0 * Yf a, ?_, ?_⟩
+  · filter_upwards [hCs P G DxG DyG hG, hYf, hSm] with a ha haY haS
+    set f := fun z => ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
+      |S a k z i j - fluxAverage919 S a (if t' < r then y else x)
+        (if t' < r then Real.sqrt t' else Real.sqrt r) k i j| with hfdef
+    have hfm : Measurable f :=
+      Finset.measurable_sum _ fun k _ => Finset.measurable_sum _ fun i _ =>
+        Finset.measurable_sum _ fun j _ => ((haS k i j).sub measurable_const).abs
+    have hf0 : ∀ z, 0 ≤ f z := fun z => Finset.sum_nonneg fun _ _ =>
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+    have hpt : ∀ z, f z *
+          hessianNorm (fun x' => firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y) z *
+          euclideanNorm (DyG a (T - t') x z) ≤
+        (c * t'⁻¹) * (euclideanHeatKernel (t' / β) (y - z) * |f z| *
+          euclideanNorm (DyG a r x z)) := by
+      intro z
+      have hn : 0 ≤ euclideanNorm (DyG a r x z) := Real.sqrt_nonneg _
+      have hhess := hess_le_98 ht'0 hβ0 y z (abs_nonneg _) (hC9 P G DxG DyG hG a t' ht'0 y z).1
+      rw [abs_of_nonneg (hf0 z), show T - t' = r from rfl]
+      calc f z * hessianNorm (fun x' => firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y)
+            z * euclideanNorm (DyG a r x z)
+          ≤ f z * ((C9 + 1) * t'⁻¹ * (K0 * euclideanHeatKernel (t' / β) (y - z))) *
+            euclideanNorm (DyG a r x z) :=
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hhess (hf0 z)) hn
+        _ = _ := by rw [hcdef]; ring
+    have hc1 : 0 ≤ c * t'⁻¹ := mul_nonneg hc0.le (inv_nonneg.2 ht'0.le)
+    calc ∫⁻ z, ENNReal.ofReal (f z *
+          hessianNorm (fun x' => firstMomentHeatKernel (homogenizedMatrix P) (G a) t' x' y) z *
+          euclideanNorm (DyG a (T - t') x z))
+        ≤ ∫⁻ z, ENNReal.ofReal (c * t'⁻¹) * ENNReal.ofReal (euclideanHeatKernel (t' / β) (y - z) *
+            |f z| * euclideanNorm (DyG a r x z)) := by
+          refine lintegral_mono fun z => ?_
+          rw [← ENNReal.ofReal_mul hc1]
+          exact ENNReal.ofReal_le_ofReal (hpt z)
+      _ = ENNReal.ofReal (c * t'⁻¹) * ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (t' / β) (y - z) *
+            |f z| * euclideanNorm (DyG a r x z)) :=
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      _ ≤ ENNReal.ofReal (c * t'⁻¹) * (ENNReal.ofReal (Cs * m⁻¹ * (r + t') ^ (-(d : ℝ) / 2) *
+            Real.exp (-(α' * euclideanSq (x - y)) / (4 * (r + t')))) *
+            lemma819Gamma 2 α' β r t' x y f) :=
+          mul_le_mul' le_rfl (ha x y r t' hr ht'0 f hfm)
+      _ ≤ ENNReal.ofReal (c * t'⁻¹) * (ENNReal.ofReal (Cs * m⁻¹ * E') *
+            (ENNReal.ofReal q * ENNReal.ofReal (Yf a))) := by
+          rw [hrt]
+          refine mul_le_mul' le_rfl (mul_le_mul' (le_of_eq (by rw [hE']; ring_nf)) ?_)
+          refine (lemma819Gamma_two_le hr ht'0 x y f).trans (mul_le_mul' le_rfl ?_)
+          rw [← hκdef]
+          exact haY
+      _ = ENNReal.ofReal (κ0 * Yf a) := by
+          have h1 : 0 ≤ Cs * m⁻¹ * E' := by have := hm0; positivity
+          rw [← ENNReal.ofReal_mul hq0.le, ← ENNReal.ofReal_mul h1, ← ENNReal.ofReal_mul hc1,
+            hκ0def]
+          ring_nf
+  · refine (hYfO.const_mul hκ00).mono_scale ?_
+    have hL : 0 < dimLog d (1 + t') := dimLog_one_add_pos ht'
+    have hC99 : 0 < C99 κ := (hYfO.2.2.1).trans_le' le_rfl |> fun h =>
+      (pos_of_mul_pos_left h hL.le)
+    have hexp : Real.exp (-(α' * euclideanSq (x - y)) / (4 * T)) ≤
+        Real.exp (-α * euclideanSq (x - y) / (4 * T)) := by
+      refine Real.exp_le_exp.2 (div_le_div_of_nonneg_right ?_ (by linarith))
+      have : 0 ≤ euclideanSq (x - y) := by
+        unfold euclideanSq dot; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+      nlinarith
+    have hW0 : 0 ≤ c * Cs * q * C99 κ * dimLog d (1 + t') * t'⁻¹ * m⁻¹ * T ^ (-(d : ℝ) / 2) := by
+      have := Real.rpow_pos_of_pos hT0 (-(d : ℝ) / 2)
+      have := hm0
+      positivity
+    calc κ0 * (C99 κ * dimLog d (1 + t'))
+        = (c * Cs * q * C99 κ * dimLog d (1 + t') * t'⁻¹ * m⁻¹ * T ^ (-(d : ℝ) / 2)) *
+            Real.exp (-(α' * euclideanSq (x - y)) / (4 * T)) := by
+          rw [hκ0def, hE']; ring
+      _ ≤ (c * Cs * q * C99 κ * dimLog d (1 + t') * t'⁻¹ * m⁻¹ * T ^ (-(d : ℝ) / 2)) *
+            Real.exp (-α * euclideanSq (x - y) / (4 * T)) :=
+          mul_le_mul_of_nonneg_left hexp hW0
+      _ = _ := by ring
+
 end Lemma919
 
 end QSH
