@@ -88,10 +88,6 @@ theorem sum_flip_cellExp (p : Fin d → Bool) (k : Fin d → ℤ) (y : Vec d) :
     ((add_comm _ _).trans (sum_bool_factor (p i) (k i) (y i))),
     Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
-theorem measureReal_restrict_reflCell' :
-    ((volume : Measure (Vec d)).restrict (cube (0 : Vec d) 2)).real Set.univ = 2 ^ d :=
-  measureReal_restrict_reflCell
-
 /-- **Coefficients of a reflection with parities.** -/
 theorem cellCoeff_parityRefl (p : Fin d → Bool) {g : Vec d → ℝ}
     (hg : MemLp g 2 (volume.restrict (unitCube d))) (k : Fin d → ℤ) :
@@ -101,7 +97,7 @@ theorem cellCoeff_parityRefl (p : Fin d → Bool) {g : Vec d → ℝ}
   have hGi : Integrable (fun x => (parityRefl p g x : ℂ)) (volume.restrict (reflCell d)) :=
     ((memLp_parityRefl p hg).integrable one_le_two).ofReal
   have hI := integrable_cellExp_mul hGi k
-  rw [cellCoeff_eq, measureReal_restrict_reflCell', cellInt, integral_cell_eq_sum hI]
+  rw [cellCoeff_eq, measureReal_restrict_reflCell, cellInt, integral_cell_eq_sum hI]
   have e : ∀ ε : Fin d → Bool,
       ∫ y in unitCube d, cellExp 2 k (flip ε y) * (parityRefl p g (flip ε y) : ℂ) =
         ∫ y in unitCube d, ((paritySign p ε : ℂ) * cellExp 2 k (flip ε y)) * (g y : ℂ) := by
