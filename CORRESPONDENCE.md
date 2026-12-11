@@ -2041,12 +2041,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `∇^k u` to its norm). The right-hand side is the `L²(dt/t)` square function of (D.1) with
   `(t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|)² = t^{k−α} heatGradSq k t u x`. `α = 0` is included.
 - **The observation of the proof of Proposition D.5** (`liftingObservation_statement`, `AppD/LiftingObservation.lean`;
-  named input, ruling D5-obs, batch st-lift, statement draft for review, not approved): AKM.txt 30018-30020, "We simply
+  named input, ruling D5-obs, batch st-lift, statement approved by lc-coord2 2026-12-11 on lc-chk's check check-st-lift.md, 14 MATCH + 1 NOTE): AKM.txt 30018-30020, "We simply
   observe that `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`", part of the heat kernel characterization cited from
   Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29118, 29993-29995). One conjunct per case of D.5, each exactly the
   hypothesis of `propositionD5_integer_of_lifting` resp. `propositionD5_fractional_of_lifting`: `C₀` on the whole
   right-hand side (weaker than the printed form), `‖∇^k u‖_{W^{α−k,q}}` as the sum over the words `w` of the norms
-  (B.4) of `∂_w u`, quantifiers as in D.5 (`q`, `k`, `α`, then `C₀(k, α, q, d)`, then `u`). Status: open input.
+  (B.4) of `∂_w u`, quantifiers as in D.5 (`q`, `k`, `α`, then `C₀(k, α, q, d)`, then `u`). Class of `u` (ruling R-st-lift-class): stronger than printed in the class (u ranges over W^{⌊α⌋,q}; the printed sentence assumes u ∈ W^{α,q}); the constant is as printed. Status: open input.
 
 ## Appendix B: Definition B.4 for `α = 1` and Remark B.6 on balls and on open subsets of a ball (`AppB/DivergenceRepresentation.lean`)
 

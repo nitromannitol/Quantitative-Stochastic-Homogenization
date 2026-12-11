@@ -12,7 +12,8 @@ Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29109, 29115-29118), of whic
 D.5 is the reverse half (AKM.txt 29993-29996). Ruling D5-obs (lc-coord2, 2026-12-11): the
 observation is a named input, `liftingObservation_statement`, with exactly the content of the
 hypotheses of the `α ∈ ℕ` and `α ∉ ℕ` cases of Proposition D.5 (`propositionD5_integer_of_lifting`,
-`propositionD5_fractional_of_lifting`), no stronger.
+`propositionD5_fractional_of_lifting`), no stronger, except in the class of `u` (ruling
+R-st-lift-class, lc-coord2, 2026-12-11; reading 3).
 
 Statement only, no proof.
 
@@ -37,7 +38,9 @@ Reading choices:
 3. "For every `u ∈ W^{α,q}(ℝ^d)`" (AKM.txt 29998): `u ∈ W^{⌊α⌋,q}(ℝ^d)` given with its weak
    derivatives (`IsSobolevFamilyLp q ⌊α⌋ u G`), and the left-hand side the norm (B.1)/(B.3) of
    the family, `∞` allowed: for `u ∉ W^{α,q}(ℝ^d)` the inequality says that the right-hand side
-   is infinite. This is the class of `propositionD5_fractional_of_lifting`.
+   is infinite. This is the class of `propositionD5_fractional_of_lifting`. Mark (ruling
+   R-st-lift-class): stronger than printed in the class (u ranges over W^{⌊α⌋,q}; the printed
+   sentence assumes u ∈ W^{α,q}); the constant is as printed.
 4. Binders as in Proposition D.5 (AKM.txt 29997-29998): `q ∈ (1, ∞)`, `k ∈ ℕ`, `α ∈ (0, ∞)` with
    `α < k`, then the constant `C₀(k, α, q, d)`, then `u`. `α ∈ (0, ∞) ∩ ℕ`: `α : ℕ`, `1 ≤ α`.
    `α ∈ (0, ∞) \ ℕ`: `α = m + β`, `m : ℕ`, `β ∈ (0, 1)`; `α < k` is written `m < k`, which is
@@ -72,7 +75,9 @@ First conjunct `α ∈ ℕ` (the norm (B.1), `integerSobolevFamilyNorm`; `∂_w 
 `negativeIntegerSobolevNormDistrib`); second conjunct `α = m + β`, `β ∈ (0, 1)` (the norm (B.3),
 `fractionalSobolevFamilyNorm`; `∂_w u` in `W^{−((k−m−1)+(1−β)),q}`,
 `negativeFractionalSobolevNormDeriv`). `u` ranges over `W^{⌊α⌋,q}(ℝ^d)` with its weak derivatives
-`G`; for `u ∉ W^{α,q}(ℝ^d)` the inequality says that the right-hand side is infinite. The second
+`G`; for `u ∉ W^{α,q}(ℝ^d)` the inequality says that the right-hand side is infinite: stronger
+than printed in the class (u ranges over W^{⌊α⌋,q}; the printed sentence assumes u ∈ W^{α,q});
+the constant is as printed (ruling R-st-lift-class). The second
 conjunct at `(q, k, m, β)` is the hypothesis `hlift` of `propositionD5_fractional_of_lifting`; the
 first at `(q, k, α)` is that of `propositionD5_integer_of_lifting`. -/
 def liftingObservation_statement (d : ℕ) : Prop :=
