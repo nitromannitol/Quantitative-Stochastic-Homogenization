@@ -1698,6 +1698,8 @@ import QuantitativeStochasticHomogenization.AppB.KadlecIdentity
 import QuantitativeStochasticHomogenization.AppB.KadlecIdentitySign
 import QuantitativeStochasticHomogenization.AppB.LemmaB19
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Transport
+import QuantitativeStochasticHomogenization.AppB.LemmaB19Orthants
+import QuantitativeStochasticHomogenization.AppB.LemmaB19Periodic
 import QuantitativeStochasticHomogenization.AppB.LemmaB19Statement
 
 /-!
