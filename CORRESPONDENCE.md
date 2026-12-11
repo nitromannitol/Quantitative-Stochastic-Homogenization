@@ -1738,8 +1738,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Stronger than printed (uniform `C` over a bounded class): the printed proof gives it; Lemma 9.14 for `d = 2` needs it.
 - Status: named input b23b (open; team A's chapter, proof "as in the proof of Proposition 4.27");
   erratum approved (lc-coord2 2026-12-11); bounded-class form b23b-u approved (lc-coord2, check
-  lc-chk coord-check-b23b-u, lc-chk2 b23b-u-chk2: statement form folded into E-4.28-f); parse fix of
-  the class bound (b23b-u PARSE FIX) under re-check by lc-chk.
+  lc-chk coord-check-b23b-u, lc-chk2 b23b-u-chk2: statement form folded into E-4.28-f); parse fix
+  b6334fe9 passed (lc-chk); statement approved and frozen at d1cbc781 (lc-coord2 2026-12-11; erratum
+  E-4.28-f, bounded-class form).
   Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
 
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
