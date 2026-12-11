@@ -4011,8 +4011,10 @@ Statements approved by the coordinator after an independent review. Book lines a
   membership `u - w^ε ∈ H¹_par,⊔` of 19327, a filled gap). Steps in the printed order (19326-19360): the energy chain
   (`lemma85_energy_le`; `∫_I⟨∂ₜz, z⟩ ≥ 0` by E9), step 4 through the `L²` representative of the residual (difference of form,
   DEVIATIONS row "Lemma 8.5, step 4", ruling q25h), the Poincaré step (`lemma85_poincare_step`; constant `C(U)`, DEVIATIONS row
-  "Lemma 8.5"), the time derivative (`lemma85_time_derivative_le`; Status: route deviation, rework pending, DEVIATIONS row
-  "Lemma 8.5, step 6"), the combination (`exists_parH1Norm_sub_le_residual`) and the appeal to Lemma 8.4.
+  "Lemma 8.5"), the time derivative as printed (`lemma85_time_derivative_le`, step 6 = as printed, q35s6:
+  `‖∂ₜz‖ ≤ ‖a^ε∇z‖_{L̲²} + ‖(∂ₜ - ∇·a^ε∇)w^ε‖`, constant 1 on the residual; Filled gap: the triangle inequality of the
+  residual norm `parabolicResidualNorm_add_le` and `res(z) = res(w^ε)` by the equation of `u^ε`, `parabolicResidualNorm_sub_eq`,
+  `Ch08/Sec02/ResidualTriangle.lean`), the combination (`exists_parH1Norm_sub_le_residual`) and the appeal to Lemma 8.4.
 - **Lemma 8.6, proof** (`Ch08/Sec02/Lemma86.lean`). `lemma_8_6_of_inputs : meyers_8_17_statement → lemma_8_6_statement`, as
   `lemma_8_4_of_inputs`: multipliers `ψ_k = η∂_{x_k}u` with (8.16) (`exists_lemma84_multipliers_slices`); step 1
   (`timeVectorNegativeSobolevNorm_lemma86Grad_le`, 19372-19385); step 2 by E7; the fluxes (19389-19453): identity
