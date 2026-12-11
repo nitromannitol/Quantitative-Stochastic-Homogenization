@@ -3369,6 +3369,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   erratum E-4.28-f: `IsSobolevFamily 2 f g` for the classical derivatives `g`, `∫ f = 1`, (A1)
   `∀ i, g [i] ∈ L¹` and (A2) `∫ |z| f(z) dz < ∞` (all from `|∂^l P̄(1, x)| ≤ c(1 + |x|²)P̄(1, x)`,
   `|l| ≤ 2`, and the Gaussian bounds); `homogenizedMatrix_heatKernel_one_remark428_hyps` for `ā`.
+- `QSH.Lemma914.homogenizedHeatKernel_one_class_le` (`Ch09/Sec02/Lemma914TwoDimKernel.lean`):
+  filled gap (ruling D5-unif; AKM.txt 23207-23212 applies Remark 4.28 to `f = P̄(1, ·)`, which
+  depends on the law through `ā`, with a constant independent of the law): `P̄_A(1, ·)` with its
+  classical derivatives lies in the bounded class of (4.169) (b23b-u),
+  `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M(d, Λ)`, for every symmetric `A` with `1 ≤ A ≤ Λ`.
 - Not yet done: (9.65) for `d = 2` from (9.69); it needs (4.169) of Remark 4.28 (statement
   draft b23b) for `f = P̄(1, ·)`.
 
