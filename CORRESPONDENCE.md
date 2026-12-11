@@ -5222,7 +5222,8 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   `exists_generalTwoScaleDeviation_le`), and the squared estimate of Theorem 1.17 is made linear in `E'(ε)^{1/2}` with
   it (`dirichlet_bound_general_real`, `exists_dirichlet_bound_general`). The field is relaxed to `Λ' = max(Λ, C₁₇)` (`relaxEllipticity`) so
   that `|āξ| ≤ Λ'|ξ|`. As recorded above, `β` is chosen after `U`: it comes from the Meyers exponent of `U`.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  Route: as printed since rw07 (91d298f8) and rw07c (6af83402), route audit ra30; rework pending (lc-coord 2026-12-08T20:37Z)
+  only for the step inherited from Theorem 1.17 (R3 of ra14), see DEVIATIONS.md.
 
 ## Section 10.2: Lemma 10.8, the periodic route (`Ch10/Sec02/Periodic*.lean`)
 
