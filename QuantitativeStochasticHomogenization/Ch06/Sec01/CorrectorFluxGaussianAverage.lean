@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.FrozenProved
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorIdentification
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorGradAeEq
 import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevLinearEstimates
+import QuantitativeStochasticHomogenization.Ch04.Sec06.UniformCommutatorLinear
 
 /-!
 # Gaussian flux averages for a given corrector
