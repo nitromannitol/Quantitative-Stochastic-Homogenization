@@ -127,7 +127,10 @@ of each module names the source files and commits.
   the law is proved (`uniformEnergyEstimate_holds`). Part (i) with its constant `C(s, d, Λ)` chosen
   before the law is the statement `QSH.UniformAdditivityJ1` (`Ch04/Sec02/UniformAdditivity.lean`),
   proved with no hypothesis (`QSH.uniformAdditivityJ1_holds`, `Ch05/Sec04/FrozenProved.lean`); it is
-  the hypothesis of the Section 5.4 block estimates for the localized energy.
+  the hypothesis of the Section 5.4 block estimates for the localized energy. Parts (i) and (iii)
+  with constants chosen before the law (`QSH.uniformAdditivityJ1_holds`,
+  `QSH.uniformFluctuationJ1_holds`) use Proposition 4.11 by the printed route
+  (`pilotLocalizationEstimates_of_flucApproximation`, `uniformLocalizationEstimates_holds`, qa-334c).
 - **`LocFieldEstimate`.** The proof of Proposition 4.12 integrates the localized variables
   `x ↦ J₁^{(δ)}(x, r, p, q)` over boxes and uses the independence of integrals over boxes at
   distance larger than one, which needs a family that is jointly measurable in the coefficients
@@ -171,7 +174,12 @@ of each module names the source files and commits.
   exponents `α ∈ (0, d/2]` of the bootstrap, with the localized energies of one localized family of
   Section 4.4 as the localized fields (`uniformLocalizationEstimates_of_pilot`,
   `Ch04/Sec04/LocalizationUniform.lean`); the family is chosen independently of the law.
-  Status: route deviation, rework pending (RW-4.11, DEVIATIONS.md).
+  `uniformLocalizationEstimates_holds` (`Ch05/Sec04/FrozenProved.lean`) follows the printed route
+  (AKM 10050-10118, 10139-10470, 10474-10552): `Fluc(s, α)` (4.85) feeds Lemma 4.21 directly, the
+  localized families `V_r^δ` are built at the same `α`, and Lemmas 4.21-4.22 on the classes `FlucLaw`
+  come from (4.91) (`flucApproximationEstimates_holds`, from `lemma_4_21_printed` through
+  `lemma_4_22_origin`); the proof is `uniformLocalizationEstimates_of_flucApproximation`.
+  Status: proved, printed route (RW-4.11 reworked, qa-334c; P1 qa-339, bridge qa-r24).
 - **Lemmas 4.21–4.22 for a class of laws.** The reduction of (5.85) to the single-slope estimate of
   Lemma 4.21 uses the law only through that estimate, so it is stated for every class `L` of laws
   (`LocalizationSlopeEstimateOn L`, `localizationEstimateOn_of_slopeOn`). Proposition 4.11 at the
@@ -213,39 +221,34 @@ of each module names the source files and commits.
   (`uniformExpectationEstimates_holds`) give `|E J₁(Φ_{z,r}, p, q) − (½ p·āp + ½ q·ā⁻¹q − p·q)| ≤ C r^{-d}`
   for `r ≥ 1` and `p, q` in the open unit ball, as in the book. The integrability of `J₁(Φ_{z,r}, p, q)` is part
   of the statement (as for `UniformFluctuationJ1`), and `ā` is the homogenized matrix of any homogenization datum.
-- **Theorem 4.6 (iv)** (`QSH.UniformLocalizationJ1`, `QSH.uniformLocalizationJ1_holds`,
-  `Ch05/Sec04/Theorem46Localization.lean`): for `s ∈ (0, 2)`, `δ, ε > 0` and
+- **Theorem 4.6 (iv)** (`QSH.UniformLocalizationJ1`, `Ch05/Sec04/Theorem46Localization.lean`;
+  `QSH.uniformLocalizationJ1_holds`, `Ch04/Sec02/Theorem46Corner2.lean`): for `s ∈ (0, 2)`, `δ, ε > 0` and
   `γ = (d/s ∧ (d/2 (1+δ) + δ)) − ε`, one function `J₁^{(δ)}` of the coefficient field, the same for every law,
   `F(B_{r^{1+δ}}(z))`-measurable, with `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for `r ≥ 1` and
   `p, q` in the open unit ball, `C` chosen before the law. `ε` is subtracted from the whole minimum, as in the open
   range of (4.84); the text extraction loses the brackets, and the other reading would claim `γ = d/s` exactly,
   which the proof does not give. The corner `s ≤ 1`, `γ ≥ d` (possible only when `δ > d/(d+2)`) is excluded by
-  a hypothesis: it needs Lemma 4.22 at `s ≤ 1`. Proof: `Fluc(s'', d/2)` for every law at an `s'' ∈ (1, 2)` with
-  `s'' ≥ s` and `s''γ < d` (such an `s''` exists exactly outside the corner), a construction exponent `α < d/2`
-  with `γ < α(1+δ) + δ`, the localization of Lemma 4.22's case, and `O_{s''} ⟹ O_s`; for `r ∈ [1, 2)` and
-  for `γ ≤ 0`, `J₁^{(δ)} = 0` and `J₁` is bounded on the unit ball.
+  a hypothesis. Proof: `uniformLocalizationJ1Full_holds` (next row), the hypothesis unused; the earlier proof
+  through a construction exponent `α < d/2` and Lemma 4.22's case is removed.
 - **Theorem 4.6 (iv) in the book's ranges** (`QSH.UniformLocalizationJ1Full`, `QSH.PilotLocalizationEstimatesAll`,
-  `QSH.uniformLocalizationJ1Full_of_pilotAll`, `Ch04/Sec02/Theorem46Corner2.lean`; statements approved and frozen
+  `QSH.uniformLocalizationJ1Full_of_loc_pilotAll`, `Ch04/Sec02/Theorem46Corner2.lean`; statements approved and frozen
   2026-12-10, qa-328): `UniformLocalizationJ1Full` is `UniformLocalizationJ1` without the hypothesis
   `¬ (s ≤ 1 ∧ d ≤ γ)` (the book has no such exclusion, AKM 8669-8674), and `PilotLocalizationEstimatesAll` is
   `PilotLocalizationEstimates` (Proposition 4.11 for the localized energies) for `s ∈ (0, 2)` instead of `1 < s`, the
-  range of the proof of Proposition 4.11 ((4.84), AKM 10052-10053). `uniformLocalizationJ1Full_of_pilotAll` is Step 4 of
+  range of the proof of Proposition 4.11 ((4.84), AKM 10052-10053). `uniformLocalizationJ1Full_of_loc_pilotAll` is Step 4 of
   the proof of Theorem 4.6 as printed (AKM 8776-8779): Proposition 4.11 at the exponent `s` of the statement and
   `α = d/2`, with `Fluc(s, d/2)` for every `s < 2` (`exists_uniform_flucEstimateAt_half_dim`) and `η = ε`; no
   intermediate exponent, so the corner `s ≤ 1`, `γ ≥ d` is covered. Fills: for `r ∈ [1, 2)` and for `γ ≤ 0` the
-  localization is `0` and `J₁` is bounded on the unit ball, as in `uniformLocalizationJ1_holds`. Its hypothesis
-  `PilotLocalizationEstimatesAll` is Proposition 4.11 for `s ≤ 1`, the conclusion of the printed rework of Lemma 4.21
-  and Proposition 4.11 (RW-4.11, RW-4.21); until then `UniformLocalizationJ1` (with the corner excluded) remains the
-  proved form.
-  Status: printed route, conditional on `PilotLocalizationEstimatesAll` (route audit qa-328b PASS).
-- **Lemma 4.22, a case** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`): `Fluc(s, β)` for a bounded jointly
-  measurable version of `J₁` gives `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every localized
-  family with the chosen constants, when the construction exponent `α` lies strictly below `β`, `β ≤ d/2`,
-  `s ∈ (1, 2)`, `0 < γ < α(1+δ) + δ`, `sγ < d` and `r ≥ 2`, with constants chosen before the law. The book
-  states the lemma with `α = β` and for every `s`; that statement is not proved here (the row stays in progress).
-  The proof composes the linear estimate from the fluctuations
-  (`exists_uniform_commutator_linear_of_fluctuations`), the single-slope estimate of Lemma 4.21
-  (`uniformLinearSlopeEstimates_holds`) and the localization from it (`localizationEstimateOn_of_slopeOn`).
+  localization is `0` and `J₁` is bounded on the unit ball (`aeOsBound_abs_J1Heat_sub_zero`). Its hypotheses come
+  from Lemmas 4.21-4.22 on the classes `FlucLaw` (`uniformLocalizationJ1Full_of_flucApproximation`), and these from
+  (4.91) (`flucApproximationEstimates_holds`): `uniformLocalizationJ1Full_holds`.
+  Status: proved, printed route (route audit qa-328b PASS for Step 4).
+- **Lemma 4.22** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`; frozen statement `lemma_4_22_statement_l270`):
+  under `Fluc(s, α)` with a bounded jointly measurable version of `J₁`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ > 0`,
+  `0 < γ < α(1+δ) + δ`, `sγ < d` and `r ≥ 2`, `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every
+  localized family with the chosen constants, constants chosen before the law. Proof as printed (AKM 10501-10552):
+  Lemma 4.21 ((4.91), `flucApproximationEstimates_holds`, row "Lemma 4.22 from (4.91), at every centre") and the
+  perturbation of the supremum over `V_r^δ` (`lemma_4_22_of_flucApproximation`). Status: proved.
 
 ## Section 4.4: the localization of pp. 155-156
 
@@ -1889,6 +1892,19 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Theorem 3.8 (i)_m, (3.27) and the Gaussian tail, and absorbed (`estimate_4_99_absorbed`). The constant `C₀` of (4.87) is
   `max(4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2}, 128 Λ^{1/2} 2^{d/2}(1 + C₁))`, `C₃` of (3.86) and `C₁` of the corrector family.
 
+- **Lemma 4.22 from (4.91), at every centre** (`QSH.flucApproximationEstimates_holds`, `QSH.lemma_4_22_origin`,
+  `Ch04/Sec04/Lemma421Bridge.lean`, `Ch04/Sec04/Lemma421BridgeTranslate.lean`, qa-334b). The printed proof (AKM
+  10491-10552): (4.91) from `lemma_4_21_printed`; the approximation properties "we can thus find `u ∈ A₁` and
+  `w ∈ V_r^δ`" by homogeneity (`approximation_of_distance491`); (4.104) from (3.86) (Lemma 3.17 at `γs`) through the
+  Gaussian energies of the corrected coordinates and their Gram bound (`integral_heatKernel_correctedColumn_le`,
+  `localizationApproximationAtUniform_of_distance491`); the perturbation lemma
+  (`LocalizationApproximationAtUniform.abs_sub_le`). The approximation clauses come from (4.91), not from the
+  corrected-coordinate closeness. Filled gaps: the sup norm of the library's tuples against `L²(Φ_r^δ)` (factor `√d`)
+  and the full heat norm of `A₁(Φ_r)` against the truncated one (factor `1 + κ`); the event `{X ≤ r} ∩ {R ≤ r}` (minimal
+  scale of Lemma 3.17, deterministic radius), with the cap `localizationCap d Λ` off it; the passage from the origin to
+  the centre `z` by the real translation of the law (`flucLaw_map_translate`, `J1Heat_translate`,
+  `localizedJ1_eq_translate`). Status: proved.
+
 ## Appendix D: Propositions D.1, D.2 and D.5, Lemmas D.3 and D.4 (`AppD/`)
 
 - **Remark D.6, D6-frac repair (i), the extension by zero for `βq < 1`** (`AppD/FractionalZeroExtension.lean`,
@@ -2539,6 +2555,37 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   coefficients of the inverse Vandermonde matrix, and `‖Q(t ·)‖_{L̲²(B_r)} ≤ t^{-d/2} ‖Q‖_{L̲²(B_r)}`.
   The Taylor part of degree `m` at the origin is the homogeneous component of degree `m`
   (`QSH.eval_homogeneousComponent_eq_iteratedFDeriv`); the center `y` is reached by translation.
+  Status (restatement, approved lc-coord2 2026-12-11, statement batch qa-353b; checks lc-chk3 FORM NOT
+  FORCED option (b), lc-chk MATCH): (3.27) is restated in the book's setting, `d ⩾ 2`, `1 ⩽ Λ`, `ā` symmetric
+  with `HomogenizedMatrixBounds ā Λ` and `C(k, d, Λ)` chosen before `ā` (`QSH.Equation327Statement`,
+  `Ch03/Sec03/Equation327Statement.lean`; the conclusion is unchanged), and (3.7) is stated as a library
+  lemma (`QSH.Equation37Statement`, AKM 5262-5270: smooth representative on `B_R`, bound on `B_{R/2}`, as
+  in `QSH.lemma_3_30`). Their proofs follow the print: (3.7) at the centre `y`, then the Taylor parts
+  summed over `m ⩽ k`. The present `QSH.equation_3_27` and the call sites of
+  `QSH.scalarRms_homogeneousComponents_zero` are unchanged until a separate ruling.
+- (3.7): `QSH.equation_3_7` (`Ch03/Sec03/Equation37.lean`, AKM 5262-5270), and
+  `QSH.equation37Statement_holds : Equation37Statement d`. Filled gap (AKM 5263-5266, cited from [53],
+  [79]): the book cites the estimate; the proof is the one of the cited sources. The smooth
+  representative on `B_R` is `QSH.exists_contDiffOn_of_constant`. For `x ∈ B_{R/2}`, the change of
+  variables `x' = M y + x`, `M Mᵀ = ā` (`|M⁻¹ x'| ⩽ |x'|`, `M B_ρ ⊆ B_{Λ^{1/2} ρ}`), makes
+  `y ↦ v(M y + x)` weakly harmonic on `B_ρ`, `ρ = R / (2 Λ^{1/2})`
+  (`QSH.Equation37.isL2HarmonicOn_comp_affine`); the bound at the centre of `B_ρ` is the Laplacian
+  estimate (`PDE.harmonicPointwise_of_representative` through `TaylorHarmonic.frob_iteratedFDeriv_le`
+  for `k ⩾ 1`, the mean value bound `PDE.abs_harmonic_le_pow_mul_sqrt_integralAverage_sq` for `k = 0`,
+  on the representative of `PDE.exists_harmonicWeylRepresentative`;
+  `QSH.Equation37.frob_iteratedFDeriv_zero_le`); the derivatives return through `M⁻¹`, whose entries
+  are at most `1` (`QSH.Equation37.frob_iteratedFDeriv_comp_mulVec_le`), and
+  `‖·‖_{L̲²(M B_ρ + x)} ⩽ (Λ^{d/2} 2^d)^{1/2} ‖·‖_{L̲²(B_R)}` (`QSH.Equation37.scalarRms_comp_affine_le`).
+  `C = d^{2k} K_k (2 Λ^{1/2})^k Λ^{d/4} 2^{d/2}`, `K_k = K(k, d)` of the Laplacian.
+- (3.27) restated: `QSH.equation_3_27_symmetric` (`Ch03/Sec03/Equation327.lean`, AKM 5585-5616), and
+  `QSH.equation327Statement_holds : Equation327Statement d`. The proof is the printed one: the first
+  inequality is the triangle inequality for the exact Taylor expansion `p = ∑_{m ⩽ k} (π_{m,y} −
+  π_{m−1,y}) p`; the second is the sum over `m ⩽ k` of
+  `‖(π_{m,y} − π_{m−1,y}) p‖_{L̲²(B_r(y))} ⩽ r^m |∇^m p(y)|` (`QSH.Equation327.scalarRms_taylorPart_le`)
+  and `r^m |∇^m p(y)| ⩽ C_m ‖p‖_{L̲²(B_r(y))}` by (3.7) at the centre `y` of `B_r(y)` after a translation
+  (`QSH.Equation327.pow_mul_frob_le`), so `C_k = ∑_{m ⩽ k} C_m`, `C_m = C(m, d, Λ)` of (3.7);
+  `|∇^m p(y)|` is the Euclidean (Frobenius) tensor norm, as in (3.7). It does not use
+  `QSH.scalarRms_homogeneousComponents_zero`.
 - Lemma 3.4: `QSH.lemma_3_4`: `α > 0` (the bound `α ≤ 1` of the book is not used), `K ≥ 1`, `X ≥ 1`,
   `R ≥ 2X`, `u ∈ L²(B_R)` with the approximation (3.21) for `r ∈ [X, R/2]`; then (3.22) for every
   `r ∈ [X, R]`. The proof is the book's improvement-of-flatness iteration along the radii
@@ -3429,6 +3476,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `propositionE3_statement` the exponent is `γ(U, d, Λ)`, chosen after `U` (the book: `γ(d, Λ)`), since in `d ≥ 3` a
   uniform exponent fails for Lipschitz domains (thin-cone complement). The ball case keeps one `γ` for every ball,
   `γ := γ(B₁)` (`E3Balls.balls_of_E3_pos`).
+- `QSH.propositionE3_holds : propositionE3_statement d Λ` (`AppE/PropositionE3Holds.lean`). Proposition E.3,
+  AKM.txt 30267-30289 (statement 30267-30287; proof 30288-30289, one sentence: "the parabolic De Giorgi-Nash-Moser
+  theory"). Status: FILLED GAP (no printed steps; no route deviation; errata E3-r, E3-gamma on the statement). Route:
+  `propositionE3_of` (`AppE/PropositionE3Of.lean`, oscillation decay from the weak Harnack inequality for the
+  truncations, exterior density and the local `L^∞` bound) with `propositionE3Inputs_holds`: the exterior density of
+  `U × (t₀, t₁)` (`exteriorDensity_of_isLipschitzDomain`, `AppE/PropositionE3Inputs.lean`); the De Giorgi `L^∞` bound
+  through the Caccioppoli chain up to `∂U` and `t₀` (`localLinftyBound_holds`; `PropositionE3Lattice`, `LayerPoincare`,
+  `PropositionE3DeGiorgi`, `Extension`, `Caccioppoli`, `Energy`, `Trace`, `Initial`, `Linfty`); the weak Harnack
+  inequality of the library applied to `M - k - 1_Ω (u - k)₊`, a weak supersolution on cylinders crossing `∂U`
+  (`PropositionE3Truncation`, `TruncationPar`, `Subsolution`, `TruncHarnack`) and `t₀` (`PropositionE3TruncInitial`:
+  the slices of `(u - k)₊` vanish at `t₀`, a time cutoff after `t₀`), with `ψ ≤ k` at the top time by continuity
+  (`E3.truncationWeakHarnack_holds`).
 - `greenHolderGain_statement` (`AppE/GreenHolderGainStatement.lean`, named input b24, ruling lc-coord2 10 Dec 04:55Z):
   a library statement, not a numbered result of the book. The interior Hölder gain of the parabolic Green function,
   `osc_{Q_ρ(s, y)} P(·, x, ·) ⩽ C (ρ/√s)^γ s^{-d/2} exp(−α|x − y|²/(4s))` for `ρ ∈ (0, √s/2]`, `γ(d, Λ)` before `α`,
@@ -4016,14 +4075,28 @@ Statements approved by the coordinator after an independent review. Book lines a
 
 ## Section 8.1: Lemma 8.2 (`Ch08/Sec01/Lemma82.lean`, `Ch08/Sec01/TimeMollification*.lean`, `Ch08/Sec01/SliceGradientEstimate.lean`)
 
-- The book's proof applies the slice estimate to difference quotients in time. Here time
-  derivatives are handled by backward mollification in time, `κ ⋆ₜ u (x, t) = ∫ κ(s) u(x, t − s) ds`
-  with `κ` supported in `[0, ε]` (`timeMollify`), which only uses `u` on the cylinder.
+- As printed (rework rw10 1216ed03, route audit ra44 PASS; DEVIATIONS rows "Lemma 8.2" done and
+  "Lemma 8.2, step 1"). The proof is the printed proof (AKM 18954-19038). The library slice estimate
+  `PDE.Parabolic.slice_estimate` is no longer used. Step 1 is a marked difference of form (ra44-F1,
+  FORCED, lc-chk3): the book obtains `∂ₜu ∈ H¹_par` from difference quotients in time, details left to
+  the reader (AKM 18961-18969); here time derivatives are handled by backward mollification in time,
+  `κ ⋆ₜ u (x, t) = ∫ κ(s) u(x, t − s) ds` with `κ` supported in `[0, ε]` (`timeMollify`), which only uses
+  `u` on the cylinder; `κ' ⋆ₜ u` is the weak time derivative, an energy function and a solution, and
+  `κ ⋆ₜ ∇u` is differentiable in time with derivative `κ' ⋆ₜ ∇u` (`timeMollify_hasDerivAt_ae`).
 - `lemma_8_2_of_weakTimeDerivative`: for a solution in `Q_r` with zero right-hand side whose weak time
-  derivative (`IsWeakTimeDerivative`) is in `H¹_par`, for almost every `t ∈ (−(3r/4)², 0]`, the
-  normalized `L²(B_{3r/4})` norm of `∇u(·, t)` is at most `C` times the normalized `L²(Q_r)` norm of
-  `∇u`, with `C` depending only on `d` and `Λ`. It rescales to the unit cylinder and applies the
-  slice estimate of the parabolic regularity library with a cutoff.
+  derivative (`IsWeakTimeDerivative`) is in `H¹_par` and solves the same equation, and with the time
+  derivative of a representative of `∇u` given by a representative of `∇∂ₜu`, for almost every
+  `t ∈ (−(3r/4)², 0]`, the normalized `L²(B_{3r/4})` norm of `∇u(·, t)` is at most `C` times the
+  normalized `L²(Q_r)` norm of `∇u`, with `C` depending only on `d` and `Λ`. It rescales to the unit
+  cylinder and follows the printed steps there (`slice_estimate_unit`):
+  (8.11) for `∂ₜu` on translated cylinders by Lemma 8.1 (`caccioppoli_sliceCyl`); (8.12) by the time
+  integration of `d/dt ∫_{B_ρ} |∇u|²` (`slice_energy_time_bound`); the test with `η∂ₜu`, `η = ζ²`,
+  Cauchy-Schwarz, (8.11) with `Q_{4s}` and Young (`dt_test_bound`, `dt_local_bound`); the covering with
+  overlap `N(d)` (`exists_cylinder_cover`), `ε = 1/(2N(d))` and Lemma C.6 (`covering_step`,
+  `iteration_bound_lemma_C_6`), combined with (8.11) and (8.12) (`slice_local_bound`); the covering for
+  (8.10).
+  Print slip: in "using again (8.11)" (19001-19009), `⨍_{Q_{2s}} |∇∂ₜu|²` is bounded by
+  `⨍_{Q_{4s}} |∂ₜu|²`, not `⨍_{Q_{2s}}`; the covering works unchanged with `Q_{4s}(t_j, z_j) ⊂ Q_{4σr}`.
 - `timeMollify_isWeakTimeDerivative`: the weak time derivative of `κ ⋆ₜ u` is `κ' ⋆ₜ u`;
   `timeMollify_slice_limit`: a bound on the time slices of `κ_ε ⋆ₜ F` uniform in `ε` passes to `F`
   for almost every time. `exists_timeMollify_parH1` and `timeMollify_isParabolicSolution`: `κ ⋆ₜ u` is an
@@ -4033,7 +4106,6 @@ Statements approved by the coordinator after an independent review. Book lines a
   over `t` becomes an essential supremum, since `∇u` is defined up to null sets of `Q_{2R}`. The proof
   applies `lemma_8_2_of_weakTimeDerivative` to `ρ_ε ⋆ₜ u` on `Q_{r_ε}`, `r_ε² = 4R² − ε`, bounds its
   energy by that of `u` (Jensen, `integral_euclideanSq_grad_mollify_le`), and lets `ε → 0`.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
 
 ## Section 8.2: Theorem 8.3 and Lemmas 8.4-8.6, statements (`Ch08/Sec02/Statements.lean`)
 

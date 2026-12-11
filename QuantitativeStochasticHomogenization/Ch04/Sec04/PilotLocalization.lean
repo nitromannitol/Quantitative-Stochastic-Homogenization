@@ -212,8 +212,9 @@ parameters (4.84) (AKM 10057-10063) `δ > 0`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`,
 `Fluc(s, α)` (4.85), there is `C` with the stochastic form of the two halves of (4.91) on the
 bounded parts for every law of `FlucLaw s α CF` and every localized family built at the SAME `α`.
 The quantifiers are those of the approved statement of Lemma 4.21 (`σ, θ, C₀` before `CF`, `C`
-after `CF` and before the law); the passage from (4.91) at the origin to this form at every
-centre is the bridge of Lemma 4.22 (card P2 of the plan of Proposition 4.11). -/
+after `CF` and before the law). It is proved by `flucApproximationEstimates_holds`
+(`Ch04/Sec04/Lemma421Bridge.lean`) through the conclusion of Lemma 4.22: from (4.91)
+(`lemma_4_21_printed`) at the origin, and at every centre by the translation of the law. -/
 def FlucApproximationEstimates (d : ℕ) (Λ : ℝ) : Prop :=
   ∀ δ s α γ : ℝ, 0 < δ → 0 < s → s < 2 → 0 < α → α ≤ (d : ℝ) / 2 → 0 < γ →
     γ < α * (1 + δ) + δ → γ < (d : ℝ) / s →
