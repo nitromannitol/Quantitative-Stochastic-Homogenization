@@ -7105,6 +7105,102 @@ side is $O(L^{-2})$.
   filled gap: Lemmas 3.35/3.37 with `k = 0` and `g = c` (the statements have `k ⩾ 1`), by the printed proof through
   the forms above at `k = 1`, `m = 0` (`totalDegree_taylorPoly_const`, `iteratedHolderSeminorm_const`: the data terms
   vanish).
+- **(3.50)-(3.51) on half balls** (`Ch03/Sec05/Equation350HalfSpace.lean`, plan row H7, gaps G1, G2):
+  `QSH.HalfSpace350.equation_3_50_halfSpace` (the form of `equation_3_50`, AKM 6028-6047): `δ₀ = min(α(d − s), 1)`
+  (`α` of Lemma 3.31) before every exponent `δ ∈ (0, δ₀]`; `θ(δ, k, m, d, Λ) ∈ (0, ½)`, `C(s, δ, k, m, d, Λ)` and
+  `C_X` before `e` and the law; the random scale `X ⩽ O_s(C_X)` of `lemma_3_31_half_space`, independent of `k`;
+  for a.e. `a`, `1 ⩽ k ⩽ m`, `γ ∈ (0, 1]`, `R ⩾ 2X`, `g ∈ C^k`, `a`-harmonic `u ∈ H¹(E_R)` with `u = g` on
+  `B_R ∩ ∂H_e` and `r ∈ [X, R]`: (3.146) with `Ā_m`, decay `¼θ^{m+1−δ/2}`, data `C r^{k+γ}[∇^k g]_{C^{0,γ}}` and
+  `C r^{−δ}(‖u − g(0)‖_{L̲²(E_r)} + r‖∇_{e⊥} g‖_{L^∞(B_r ∩ ∂H_e)})`. `m = k` is (3.50) (times `(θr)^k`, as
+  `equation_3_50`), `m = k + 1` is (3.51) (at `k + 1` for `g ∈ C^{k+1}`, or the mixed-degree form of Q6 at `k`).
+  Proof as `equation_3_50` with Proposition 3.2 + Lemma 3.6 replaced by Lemma 3.31 at `H_e` + Lemma 3.37
+  (`lemma337_of_le`, `α = δ`, `K = max(C_{3.31}, 1)`). Filled gap G1 (`exists_approx`): Lemma 3.31 at `H_e` is
+  stated for `a(·/ε)` on `B_{εR}`; at each radius `t ∈ [X, R]` it is applied with `ε = ½`, `R = t` to the dilation
+  `½u(2·)` (data `½(g ∘ π_e)(2·)`), and `w_t = 2ū(·/2)` on `E_{t/2}` gives (3.145) (every term scales by `½`;
+  the helpers `HalfSpaceL331.H1_smul`, `divergence_smul`, `vanishes_smul`, `scalarRms_smul`,
+  `iSup_gradient_smul`). Filled gap G2: (3.136) has `sup|∇g|`, (3.145) the tangential `sup|∇_{e⊥}g|`
+  (`tangentialGradientSup`, which is the smaller, `tangentialGradientSup_le`); Lemma 3.31 is applied to the data
+  `g ∘ π_e` (same trace, `vanishesOnFrontierWithin_comp_proj`), whose full gradient on `∂H_e` is `∇_{e⊥}g`
+  (`iSup_gradient_comp_proj`).
+- **Theorem 3.38, base case `k = 0`: (ii)₀ and (iii')₀** (`Ch03/Sec05/Theorem338Base.lean`, plan row H9, gap G8).
+  Filled gap (G8: the print uses Theorem 3.3 (AKM 6016-6027); the half-space Theorem 3.26 needs U bounded,
+  E-3.26-bounded): `QSH.HalfSpace338.scalarRms_zeroTrace_le` (an `ā`-harmonic `w ∈ H¹(E_r)` with `w = 0` on
+  `B_r ∩ ∂H_e` has `‖w‖_{L̲²(E_s)} ⩽ C (s/r) ‖w‖_{L̲²(E_r)}`, `C(d, Λ)`: Lemma 3.35 at `k = 0` with zero data,
+  `lemma335_real` at `k = 1`, `m = 0`, gives a constant `p`, and `traceBound` (erratum E-3.35-q) with `q = −p` gives
+  `|p| ⩽ C ‖w − p‖_{L̲²(E_s)}`); `halfSpaceHarmonicSpace_zero` (Liouville for `Ā_0(H_e)`: `p ∈ Ā_0(H_e)` with trace
+  `c` equals `c` on every `E_R`); `const_mem_halfSpaceGrowthSpace`; `statementII_zero` ((ii)₀ for every `a`, with
+  `u = c`, `‖u − p‖_{L̲²(E_R)} = 0`); `statementIIIPrime_zero` ((iii')₀ with constant data `c`, the form of
+  `StatementIIIPrime` at `k = 0`: `δ₁ = min(α(d − s), ½)`, for `δ ∈ (0, δ₁]` constants `C(s, δ, d, Λ)`, `C_X` before
+  `e` and the law, `X = max(X_{3.31}, H) ⩽ O_s(C_X)`, `‖u − c‖_{L̲²(E_r)} ⩽ C (r/R)^{1−δ/2} ‖u − c‖_{L̲²(E_R)}` for
+  `r ∈ [X, R]`; the proof of Lemma 3.37 with the approximating class `{0}`: `exists_approx` with data `c`,
+  `scalarRms_zeroTrace_le` for `w − c`, `θ = (4 C₀ 2^{d/2})^{−2/δ}`, the deterministic scale `H` where
+  `C r^{−δ} ⩽ ½θ^{1−δ/2}`, and `decay_of_step` over `θ^j R`). (i)₀: next item (the growth `o(r)` of
+  `A_0(H_e)` needs decay with exponent exactly `1`, the print's Theorem 3.3; (iii')₀ gives `1 − δ/2`).
+- **Theorem 3.38, base case `k = 0`: (i)₀, from Theorem 3.26 at `U = H_e` with constant data**
+  (`Ch03/Sec05/Theorem326HalfSpace.lean`, plan row H9b, gap G8; ruling coord-check-qa-358f-G8, STATEMENTS.md row
+  'qa-358f G8'). Filled gap (G8): the print's base case uses Theorem 3.3 (AKM 6016-6026); its half-space analogue,
+  Theorem 3.26 at U = H_e (AKM 7362-7395, 7783), is not in the library (the approved statement has U bounded,
+  E-3.26-bounded, whose counterexample needs a non-flat boundary at large scales); it is proved here for H_e with
+  constant data by the printed proof of Theorem 3.26 (Lemma 3.31 at H_e and the Lemma 3.32 iteration with the flat
+  decay of Lemma 3.30). No DEVIATIONS row.
+  `QSH.HalfSpace338.theorem_3_26_halfSpace`: (3.114) with `g = c`, `ε = 1`: `C(s, d, Λ)`, `C_X` before `e` and the law,
+  `X = max(X_{3.31}, H) ⩽ O_s(C_X)` (quantifiers as `statementIIIPrime_zero`); for a.e. `a`, `R ⩾ X`, `a`-harmonic
+  `u ∈ H¹(E_R)` with `u = c` on `B_R ∩ ∂H_e`, `r ∈ [X, R]`: `r⁻¹ ‖u − c‖_{L̲²(E_r)} ⩽ C R⁻¹ ‖u − c‖_{L̲²(E_R)}`.
+  Route (condition 3): (3.140) from `HalfSpace350.exists_approx`; (3.141) by `exists_flat_improvement` (condition 2,
+  the team's form: Lemma 3.35 at `m = 1` (`lemma335_real`, `k = m = 1`, data `−q·x`) plus `traceBound` (erratum
+  E-3.35-q) for the constant term, in the printed class `L_g = {c + q·x}`; the slope by
+  `Lemma332.slope_le_scalarRms`); `θ = (16 C 2^{d/2})⁻¹` (`Cθ = ½`); the recursion for `E₁`, the summation of the
+  slopes and the reabsorption of `M = max E₀` by `discrete_flatness_iteration` of Lemma 3.4 ("very similar to
+  Lemma 3.4", AKM 7752), along `θ^j R` from `q_0 = 0`; `H` makes the sum of the errors `C_{3.31} r^{−α(d−s)}` small.
+  No chart and no `R₀` (`E_r = B_r ∩ H_e`, volume ratios `(t/r)^{d/2}` exact). The minimizers `p_j` of `E₁(θ^j r)`
+  are the affine functions produced by the steps (as in the library's Lemma 3.4).
+  `halfSpaceGrowthSpace_zero`: (i)₀ as AKM 6019-6024 (`A_0(H_e)` = constants: `‖u − c‖_{L̲²(E_R)} = 0` for every
+  `R`, `c` the trace); `statementI_zero`: (i)₀ in the form (3.148) with `p = c ∈ Ā_0(H_e)`
+  (`const_mem_halfSpaceHarmonicSpace`), every `δ`, `C ⩾ 0`.
+- **Tools of (3.46) on half balls** (`Ch03/Sec05/Implication346HalfSpace.lean`, plan row H10a, gap G9), namespace
+  `QSH.HalfSpace346`: `HalfBallSolution a e R q gq u G` (`u ∈ H¹(E_R)` with gradient `G`, `−∇·(aG) = 0` in `E_R`,
+  `u = q` on `B_R ∩ ∂H_e` as `VanishesOnFrontierWithin` of `u − q`, `G − gq`) and `IsSolutionHalfBall a e R q u`
+  (`gq = ∇q`); `mem_halfSpaceGrowthSpace_iff`; the algebra of `A_k(H_e)` as Implication348.lean for `A_k`:
+  `HalfBallSolution.mono/add/const_mul/sub/sub_same`, `IsSolutionHalfBall.mono/add/const_mul/sub` (differentiable
+  traces), `zero_mem_`, `add_mem_`, `const_mul_mem_`, `sub_mem_`, `sum_mem_halfSpaceGrowthSpace` (the trace
+  polynomials add: `P + Q`, `C c * P`); `memLp_eval_halfBall`. `hasWeakGradient_of_tendsto`,
+  `hasWeakDivergence_of_tendsto` (the limit step of `solution_limit`, on a set of finite measure).
+  `solution_limit_halfSpace` (and the `IsSolutionHalfBall` form `solution_limit_isSolutionHalfBall`): the analogue
+  of `solution_limit` (Step 2 of (3.46), AKM 6094-6110) on `E_{2^n r₀}`, solutions with the same trace `q`. Filled
+  gap (G9: the print is silent on the boundary condition of the limit): the increments have zero trace, so
+  `halfBall_caccioppoli` (σ = ½) replaces the interior Caccioppoli for the gradients; the limit keeps `H¹(E_R)`, the
+  equation and the trace `q` (the zero extensions of `v_n − q`, `g_n − gq` converge in `L²(B_R)`). Hypothesis
+  `q, gq ∈ L²(E_R)` for every `R` (polynomial traces: `memLp_eval_halfBall`).
+- **(3.53) on a family of sets; (3.46) on half balls for homogeneous `q`** (`Ch03/Sec05/Implication346HalfSpaceStep.lean`,
+  plan row H10b, gap G9), namespace `QSH.HalfSpace346`: `Family353 E k q D` (the facts on the sets `E_r` used by the
+  library proof of (3.53): monotone, `‖q‖_{L̲²(E_{tr})} = t^k ‖q‖_{L̲²(E_r)}`, doubling `‖f‖_{E_r} ⩽ D ‖f‖_{E_{2r}}`,
+  `q ∈ L²(E_r)`); `Family353.increment_le/correction_small/correction_large/bound_353`: (B1), (B2), (B4) and
+  `bound_353` (AKM 6068-6092) for such a family, step by step (a generalization of the ball proof, which
+  uses the balls only through these facts; the library `bound_353` keeps its own proof); `family353_halfBall`:
+  the half balls `B_r ∩ H_e` are a family with `D = 2^{d/2}` (`H_e` a cone).
+  `implication_346_homogeneous_halfSpace`: `implication_346_homogeneous` (AKM 6051-6156) on half balls,
+  deterministic, step by step: from (3.52) on half balls (data `q`), `(iii')_{k−1}` with zero data
+  (corrections `φ ∈ A_{k−1}(H_e)` with zero trace), `(i)_{k−1}` (into `Ā_{k−1}(H_e)`) and the growth (3.27) of
+  `Ā_{k−1}(H_e)` (from (3.143), gap G3) as hypotheses, some `u ∈ A_k(H_e)` with the trace `q` and
+  `‖u − q‖_{L̲²(E_{2^j r₀})} ⩽ C (2^j r₀)^{−δ} ‖q‖_{L̲²(E_{2^j r₀})}`. Filled gap (G9: the print does not say which
+  trace the solution of (ii)_k has): the differences `u_{m+1} − u_m` have zero trace, so `(iii')_{k−1}` is used with
+  zero data, every `v_n` has the trace `q`, and the limit (`solution_limit_isSolutionHalfBall`) keeps it.
+- **(3.46) on half balls above a random scale, for every `p ∈ Ā_{k+1}(H_e)`; (ii)₁**
+  (`Ch03/Sec05/Implication346HalfSpaceRandom.lean`, plan row H10c, gaps G3, G9), namespace `QSH.HalfSpace346`:
+  `scalarRms_homogeneousComponents_halfBall`, `scalarRms_poly_growth_halfBall` ((3.27) for polynomials on `E_r`,
+  the proof of `scalarRms_homogeneousComponents_zero`: Vandermonde combination of the dilates `Q(t_j ·)`,
+  `t_j E_r ⊆ E_r`); `growth_halfSpaceHarmonicSpace` (the growth (3.27) of `Ā_k(H_e)`, `C(k, d)` uniform in `A`, `e`,
+  from (3.143) (G3); discharges N1 of report qa-358j); `halfSpaceGrowthSpace_succ`, `eq_of_ae_eq_halfSpace` (G10),
+  `isSolutionHalfBall_const`. `HalfStatementI/II/IIIPrime d Λ s k`: the forms of `StatementI/II/IIIPrime` on `E_R`
+  with `A_k(H_e)`, `Ā_k(H_e)` (unit `e` before the law); filled gap (G9): in (ii)_k the solution has the trace of
+  every `q ∈ Ā_k` with `p = q` a.e. on `H_e`, and (iii')_k is stated for zero data and zero-trace corrections (N2 of
+  qa-358j; the form `implication_346_homogeneous_halfSpace` uses). `statementII_succ_halfSpace`: (i)_k, (ii)_k,
+  (iii')_k ⇒ (ii)_{k+1}, the proof of `statementII_succ` (AKM 6051-6156 via AKM 7962-7963) step by step on `E_R`:
+  `δ = min(δ₁, δ₂, δ₃, γ)`, (3.52) on half balls, the scale `max(X₁, X₂, X₃, X₅, H)`; `p = q` a.e. (G3), `q` = (parts
+  of degree `⩽ k`) + (part of degree `k+1`), the latter by `implication_346_homogeneous_halfSpace`, the former by
+  (ii)_k; `u = u_q + v` with trace `q`; the dyadic radii `R ⩽ 2^j r₀ ⩽ 2R`. `halfStatements_zero`: (i)₀, (ii)₀,
+  (iii')₀ in these forms (from `HalfSpace338.statementI_zero`, G3 with `Ā_0` = constants, `statementIIIPrime_zero` at
+  `c = 0`); `halfStatementII_one`: (ii)₁.
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
@@ -7117,6 +7213,22 @@ side is $O(L^{-2})$.
   gives `β(δ, E_{1/2}, d, Λ)` after the domain, erratum E-1.62-delta0), the solution on `4rV ⊇ E_r` restricted to
   `E_r`, and `‖q‖_{L̲²(B_{4r})} ⩽ C(k, d) ‖q‖_{L̲²(E_r)}` (`scalarRms_ball_le_halfBall`). The data is `q ∈ Ā_k`
   restricted to `E_r`, as the printed Step 1 (`q ∈ A_k`); `Ā_k(H_e)` = restrictions of `Ā_k` is (3.143) (gap G3).
+- **(3.143), Exercise 3.36: `Ā_k(H_e)` = restrictions of `Ā_k`** (`Ch03/Sec05/HalfSpacePolynomials.lean`, plan gaps
+  G3, G10). Filled gap (G3, Exercise 3.36, AKM 7817-7828, 7882 "Verify (3.143) using Lemma 3.35"):
+  `QSH.HalfSpace338.exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace` (`d ⩾ 2`, `HomogenizedMatrixBounds A Λ`,
+  every `k ⩾ 0`): every `u ∈ Ā_k(H_e)` agrees a.e. on `H_e` with some `q ∈ Ā_k`, and `q` has every polynomial trace
+  `P` of `u` (`VanishesOnFrontierWithin` for `q − P` on every `B_R`). Route: Lemma 3.35 with data the trace `P`
+  (seminorm `0`; `lemma335_real` with `g = 0`, `P₀ = −P`) on `E_r` gives `p_r ∈ Ā_k` with
+  `‖u − p_r‖_{L̲²(E_s)} ⩽ C (s/r)^{k+1} ‖u‖_{L̲²(E_r)} → 0` (`r → ∞`, growth of `u`); the image of `Ā_k` in `L²(E_s)`
+  is finite dimensional, hence closed, so `u = q_s` a.e. on `E_s`, and `q_s = q_1` by G10. Conversely
+  `mem_halfSpaceHarmonicSpace_of_mem_harmonicPolys` (`Ā_k ⊆ Ā_k(H_e)`, trace `q` itself).
+  Filled gap (G10): `mvPolynomial_eq_zero_of_eqOn_open`, `mvPolynomial_eq_zero_of_ae_restrict`,
+  `eq_zero_of_mem_harmonicPolys_of_ae_restrict` (a polynomial vanishing (a.e.) on a nonempty open set is `0`).
+  (3.143) modulo a.e. equality: `classSpan_halfSpaceHarmonicSpace_eq` (`classSpan (1_{H_e} '' Ā_k(H_e)) =
+  classSpan (1_{H_e} '' Ā_k)`). The `Ā` part of (3.150) (gaps G3, G10): `finrank_classSpan_halfSpaceHarmonicSpace`
+  (finite dimensional, `dim = finrank (span Ā_k)`: the restriction `Q ↦ [1_{H_e} Q]` is injective on polynomials)
+  and `finrank_classSpan_halfSpaceHarmonicSpace_eq` (for `A` positive definite: `C(d+k−1, k) + C(d+k−2, k−1)`,
+  `k ⩾ 1`; `1` for `k = 0`, via `finrank_span_harmonicPolys`).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
