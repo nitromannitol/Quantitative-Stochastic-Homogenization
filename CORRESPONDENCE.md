@@ -3275,7 +3275,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - `lemma_8_19_noScale_statement`, `greenConvolution_8_19_noScale` (`Ch09/Sec02/GreenConvolutionNoScaleStatement.lean`,
   batch b26; FILL c95f): (8.60) for every `t, s > 0`, without the scale, with `(t ∧ s)^{1/2}` in place of `t^{1/2}`; the
   hypotheses of `lemma_8_19_statement` minus `X`, `CL` and `ParabolicLipschitzEstimateAbove`. Source: the proof of Lemma 8.19,
-  Steps 3-4 (AKM.txt 20458-20603), with Lemma 8.2 and (E.8) in place of (8.52) for `R = r√s < √t/4` (as in (8.67),
+  Steps 3-4 (AKM.txt 20458-20603), with Lemma 8.2 and (E.8) in place of (8.52) for `R = r√s < √t` (c95f: `< √t/4`; the same tool at radius `≤ √t`) (as in (8.67),
   Remark 8.18, (9.9)) and the balls `B_{√s/4}(z)` for `s < t`. `greenConvolution_8_19_noScale` is the open input (b26)
   of Step 1 of Lemma 9.19 on `{t′ < X_σ(y)²}` only; on `{t′ ≥ X_σ(y)²}` Step 1 uses b25, Lemma 8.19 as printed.
   Status: proved from Proposition E.1 (Filled gap c95f, checked by lc-chk2, coord-check-c95f; no DEVIATIONS row).
@@ -3288,7 +3288,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Route: the printed proof of Lemma 8.19. Steps 1-2 as printed ((8.61)-(8.62), (8.63)). Step 3, (8.64)-(8.65): the three
   inequalities of (8.65) on the balls `B_ρ(z)`, `ρ = R ∧ √t` (`average_near_grad_noScale`), the third with Lemma 8.2
   and (E.8) at radius `ρ ≤ √t` (`green_slice_dy_radius`, `GreenConvolutionNoScaleSlice.lean`; `green_slice_dy_sqrt` is
-  the case `ρ = √t`) in place of (8.52), as in (8.67), Remark 8.18, (9.9); `(t ∧ s)^{1/2} ≤ ρ`. Step 4, (8.66)-(8.67):
+  the case `ρ = √t`) in place of (8.52) (for `R < √t`; for `R ≥ √t` the print's Lemma E.4 step in the form F1,
+  E-8.65-cite, as in `green_slice_dy_sqrt`), as in (8.67), Remark 8.18, (9.9); `(t ∧ s)^{1/2} ≤ ρ`. Step 4, (8.66)-(8.67):
   `h` with `α' = ½(α + β)`, (8.63) on the balls `B_ρ(z)`, `ρ = (t ∧ s)^{1/2}/4` (the print's `B_{√t/4}(z)` for
   `s ≥ t`, `B_{√s/4}(z)` for `s < t`), Lemma 8.2 and (E.8) at radius `ρ`, `β₂ = ½(β + α₁)` for the print's `β'`
   (`average_far_grad_noScale`). The `P` terms by Nash–Aronson as printed (`noScale_near_green`, `lemma819_far_green`).
