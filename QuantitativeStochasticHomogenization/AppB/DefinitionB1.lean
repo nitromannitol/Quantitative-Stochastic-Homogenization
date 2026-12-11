@@ -14,6 +14,10 @@ coordinates (see Grisvard, *Elliptic Problems in Nonsmooth Domains*, Definition 
 and Evans, *Partial Differential Equations*, Appendix C.1). Graph regularity is imposed on an open
 set of horizontal coordinates, so no global extension of a local graph is required. The boundary graph property follows from the one-sided
 chart. The book specifies `0 < α ≤ 1`; the definitions below also have values outside this range.
+
+An open set with `C^{k,α}` boundary (`IsCkAlphaOpenSet`) has the same charts without connectedness;
+a `C^{k,α}` domain is a connected one (`isCkAlphaDomain_iff`). It is used for the auxiliary set `Ũ`
+of the proof of Lemma 7.15 (`Ch07/Sec02/Statements.lean`).
 -/
 
 open Set Filter
@@ -48,6 +52,29 @@ def IsCkAlphaDomain (k : ℕ) (α : ℝ≥0) (U : Set (Vec d)) : Prop :=
 /-- **Definition B.1 (Lipschitz domain).** A `C^{0,1}` domain. -/
 def IsLipschitzDomain (U : Set (Vec d)) : Prop :=
   IsCkAlphaDomain 0 1 U
+
+/-- **An open set with `C^{k,α}` boundary**: `U` is open and every point of `∂U` has the one-sided
+orthogonal chart of Definition B.1 (`IsCkAlphaDomain`), with a `C^{k,α}` graph on an open set of
+horizontal coordinates. Connectedness is not required: a `C^{k,α}` domain is a connected open set
+with `C^{k,α}` boundary (`isCkAlphaDomain_iff`). -/
+def IsCkAlphaOpenSet (k : ℕ) (α : ℝ≥0) (U : Set (Vec d)) : Prop :=
+  IsOpen U ∧
+    ∀ x ∈ frontier U, ∃ N : Set (Vec d), IsOpen N ∧ x ∈ N ∧
+      ∃ Q ∈ Matrix.orthogonalGroup (Fin d) ℝ, ∃ (i : Fin d)
+        (γ : ({j : Fin d // j ≠ i} → ℝ) → ℝ) (W : Set ({j : Fin d // j ≠ i} → ℝ)),
+        IsOpen W ∧ Set.MapsTo (fun y => coordsExcept i (Q *ᵥ y)) N W ∧
+        IsCkAlphaOn k α γ W ∧
+        U ∩ N = {y ∈ N | γ (coordsExcept i (Q *ᵥ y)) < (Q *ᵥ y) i}
+
+/-- A `C^{k,α}` domain is exactly a connected open set with `C^{k,α}` boundary. -/
+theorem isCkAlphaDomain_iff {k : ℕ} {α : ℝ≥0} {U : Set (Vec d)} :
+    IsCkAlphaDomain k α U ↔ IsCkAlphaOpenSet k α U ∧ IsConnected U :=
+  ⟨fun h => ⟨⟨h.1, h.2.2⟩, h.2.1⟩, fun h => ⟨h.1.1, h.2, h.1.2⟩⟩
+
+/-- A `C^{k,α}` domain is an open set with `C^{k,α}` boundary. -/
+theorem IsCkAlphaDomain.isCkAlphaOpenSet {k : ℕ} {α : ℝ≥0} {U : Set (Vec d)}
+    (hU : IsCkAlphaDomain k α U) : IsCkAlphaOpenSet k α U :=
+  (isCkAlphaDomain_iff.1 hU).1
 
 /-- On any set, `C^{0,1}` regularity is equivalent to a Lipschitz bound. -/
 theorem isCkAlphaOn_zero_one_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

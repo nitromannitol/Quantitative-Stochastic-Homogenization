@@ -40,12 +40,15 @@ private theorem interior_ball_volume_lower {d : ℕ} {U : Set (Vec d)}
     exact ((hden y hy s hs hs₁).1).trans
       (measureReal_mono (inter_subset_inter_left U hsmall) hfin)
 
-/-- The interior supremum in the definition of `kappaConstant` is finite. -/
-theorem interior_kappa_lt_top {d : ℕ} {U : Set (Vec d)}
-    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+/-- The interior supremum in the definition of `kappaConstant` is finite.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `interior_kappa_lt_top`. -/
+theorem interior_kappa_lt_top_of_isLipschitzOpenSet {d : ℕ} {U : Set (Vec d)}
+    (hU : IsCkAlphaOpenSet 0 1 U) (hUb : Bornology.IsBounded U) :
     (⨆ (z : Vec d) (_ : z ∈ U) (r : ℝ) (_ : 0 < r),
       volume (ball z r ∩ U) / volume (ball z (r / 2) ∩ U)) < ⊤ := by
-  obtain ⟨c, hc, hc₁, hden⟩ := hasBoundaryDensity_of_isLipschitzDomain hU hUb 1
+  obtain ⟨c, hc, hc₁, hden⟩ := hasBoundaryDensity_of_isLipschitzOpenSet hU hUb 1
   let ω := (volume (PDE.euclideanBall (0 : Vec d) 1)).toReal
   have hω : 0 < ω := PDE.volume_euclideanBall_toReal_pos 0 one_pos
   let C : ℝ := max ((4 : ℝ) ^ d / c) (volume.real U / (c * ω))
@@ -101,15 +104,25 @@ theorem interior_kappa_lt_top {d : ℕ} {U : Set (Vec d)}
     ENNReal.ofReal_toReal hNt, ENNReal.ofReal_toReal hDt] at he
   exact he
 
-/-- The boundary supremum in the definition of `kappaConstant` is finite. -/
-theorem exterior_kappa_lt_top {d : ℕ} {U : Set (Vec d)} (hd : 0 < d)
+/-- `interior_kappa_lt_top_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem interior_kappa_lt_top {d : ℕ} {U : Set (Vec d)}
     (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+    (⨆ (z : Vec d) (_ : z ∈ U) (r : ℝ) (_ : 0 < r),
+      volume (ball z r ∩ U) / volume (ball z (r / 2) ∩ U)) < ⊤ :=
+  interior_kappa_lt_top_of_isLipschitzOpenSet (IsCkAlphaDomain.isCkAlphaOpenSet hU) hUb
+
+/-- The boundary supremum in the definition of `kappaConstant` is finite.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `exterior_kappa_lt_top`. -/
+theorem exterior_kappa_lt_top_of_isLipschitzOpenSet {d : ℕ} {U : Set (Vec d)} (hd : 0 < d)
+    (hU : IsCkAlphaOpenSet 0 1 U) (hUb : Bornology.IsBounded U) :
     (⨆ (z : Vec d) (_ : z ∈ frontier U) (r : ℝ) (_ : 0 < r),
       volume (ball z r) / volume (ball z r \ U)) < ⊤ := by
   let ω := (volume (PDE.euclideanBall (0 : Vec d) 1)).toReal
   have hω : 0 < ω := PDE.volume_euclideanBall_toReal_pos 0 one_pos
   let R : ℝ := max 1 (2 * volume.real U / ω)
-  obtain ⟨c, hc, _, hden⟩ := hasBoundaryDensity_of_isLipschitzDomain hU hUb R
+  obtain ⟨c, hc, _, hden⟩ := hasBoundaryDensity_of_isLipschitzOpenSet hU hUb R
   let a := min c (1 / 2 : ℝ)
   have ha : 0 < a := lt_min hc (by norm_num)
   have hac : a ≤ c := min_le_left _ _
@@ -149,10 +162,26 @@ theorem exterior_kappa_lt_top {d : ℕ} {U : Set (Vec d)} (hd : 0 < d)
   exact he
 
 
-/-- The geometric constant (C.13) is finite on a bounded Lipschitz domain. -/
-theorem kappaConstant_lt_top_of_isLipschitzDomain {d : ℕ} {U : Set (Vec d)} (hd : 0 < d)
-    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) : kappaConstant U < ⊤ := by
+/-- `exterior_kappa_lt_top_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem exterior_kappa_lt_top {d : ℕ} {U : Set (Vec d)} (hd : 0 < d)
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+    (⨆ (z : Vec d) (_ : z ∈ frontier U) (r : ℝ) (_ : 0 < r),
+      volume (ball z r) / volume (ball z r \ U)) < ⊤ :=
+  exterior_kappa_lt_top_of_isLipschitzOpenSet hd (IsCkAlphaDomain.isCkAlphaOpenSet hU) hUb
+
+/-- The geometric constant (C.13) is finite on a bounded Lipschitz domain.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `kappaConstant_lt_top_of_isLipschitzDomain`. -/
+theorem kappaConstant_lt_top_of_isLipschitzOpenSet {d : ℕ} {U : Set (Vec d)} (hd : 0 < d)
+    (hU : IsCkAlphaOpenSet 0 1 U) (hUb : Bornology.IsBounded U) : kappaConstant U < ⊤ := by
   unfold kappaConstant
-  exact ENNReal.add_lt_top.mpr ⟨interior_kappa_lt_top hU hUb, exterior_kappa_lt_top hd hU hUb⟩
+  exact ENNReal.add_lt_top.mpr ⟨interior_kappa_lt_top_of_isLipschitzOpenSet hU hUb,
+      exterior_kappa_lt_top_of_isLipschitzOpenSet hd hU hUb⟩
+
+/-- `kappaConstant_lt_top_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem kappaConstant_lt_top_of_isLipschitzDomain {d : ℕ} {U : Set (Vec d)} (hd : 0 < d)
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) : kappaConstant U < ⊤ :=
+  kappaConstant_lt_top_of_isLipschitzOpenSet hd (IsCkAlphaDomain.isCkAlphaOpenSet hU) hUb
 
 end QSH

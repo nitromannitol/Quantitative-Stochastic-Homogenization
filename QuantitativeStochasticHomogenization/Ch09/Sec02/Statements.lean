@@ -263,13 +263,26 @@ every x, y ∈ Rd and t ∈ [1, ∞), |K(t, x, y) − Q(t, x, y)|
 ⩽ Oσ(Ct^{−1/2−d/2} exp(−α|x − y|²/(4t))) if d > 2,
 Oσ(C log^{1/2}(1 + t)t^{−1/2−d/2} exp(−α|x − y|²/(4t))) if d = 2. (9.71)"
 
-(The printed "For++" is read as "For".) -/
+(The printed "For++" is read as "For".)
+
+`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. FILL: omitted measurability hypothesis
+(lc-coord2 2026-12-09T18:09Z, as for Lemmas 9.17, 9.18 and (9.73)); used for the measurability in `a`,
+at fixed points, of `|K − Q|` in the conclusion (9.71): by the proof (AKM.txt 23293-23312),
+`K − Q = ∑_k (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)) ∂_{x_k}Q`, which contains `φ_{e_k}(x)` and the
+convolution `(φ_{e_k} ∗ Φ(t, ·))(y)`, an integral in `z` of `φ_{e_k}(z)`. A plain hypothesis:
+`Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`.
+
+`φ_{e_k}` is the continuous version (scalar case, De Giorgi–Nash; Remark 3.19); the statement
+evaluates it at points (formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z) -/
 def lemma_9_15_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
       (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
       (φ : (k : Fin d) → Corrector P (unitVector k)),
       IsGreenFunctionData P G DxG DyG →
+      (∀ k : Fin d, Measurable
+        (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2)) →
+      (∀ k : Fin d, ∀ᵐ a ∂P, Continuous ((φ k).potential a)) →
       ∀ x y : Vec d, ∀ t : ℝ, 1 ≤ t →
         AEOsBound P (fun a =>
             |twoScaleFirstMoment (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) t x y -
@@ -310,7 +323,10 @@ S(T, C, σ, α) =⇒ S(2T, C, σ, α). (9.73)"
 (lc-coord 9 Dec 02:15Z and 04:30Z, as for Sections 9.1 and 9.2); used for the measurability in `a`,
 at fixed points, of `|P − K|` in the conclusion `S(2T, C, σ, α)` (AKM.txt 23340-23374, proved at
 24193-24196), `K` (9.59) containing `φ_{e_k}(x)`. A plain hypothesis: `Corrector` is frozen and
-`IsGreenFunctionData` does not contain `φ`. -/
+`IsGreenFunctionData` does not contain `φ`.
+
+`φ_{e_k}` is the continuous version (scalar case, De Giorgi–Nash; Remark 3.19); the statement
+evaluates it at points (formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z) -/
 def induction_9_73_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C₀ : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -319,6 +335,7 @@ def induction_9_73_statement : Prop :=
       IsGreenFunctionData P G DxG DyG →
       (∀ k : Fin d, Measurable
         (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2)) →
+      (∀ k : Fin d, ∀ᵐ a ∂P, Continuous ((φ k).potential a)) →
       ∀ T Cs : ℝ, C₀ ≤ T → C₀ ≤ Cs →
         greenExpansionBound P G φ (ENNReal.ofReal T) Cs σ α →
           greenExpansionBound P G φ (ENNReal.ofReal (2 * T)) Cs σ α
@@ -333,13 +350,28 @@ exists M(σ, α, d, Λ) < ∞ such that, for every x, y ∈ Rd, t ∈ (1, T] and
 ⩽ Oσ((1/4)C(t + s)^{−1/2−d/2} exp(−α|x − y|²/(4(t + s)))) if d > 2,
 Oσ((1/4)C log^{1/2}(1 + t)(t + s)^{−1/2−d/2} exp(−α|x − y|²/(4(t + s)))) if d = 2."
 
-`M` depends only on `(σ, α, d, Λ)`, so it is chosen before the law, `C` and `T`. -/
+`M` depends only on `(σ, α, d, Λ)`, so it is chosen before the law, `C` and `T`.
+
+`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. FILL: omitted measurability hypothesis
+(lc-coord 9 Dec 04:51Z, fallback (a), as for Lemma 9.18 and (9.73)); used by Lemma A.4 in the proof
+(AKM.txt 23466-23468, "By Lemmas 9.15 and A.4 and the assumption that S(T, C, σ, α) is valid"),
+whose integrand in `z` is `|(P − K)(t, z, y)| + |(Q − K)(t, z, y)|`, `K` (9.59) containing `φ_{e_k}(z)`.
+A measurable version of the potential (route (c)) does not suffice: `S(T, C, σ, α)` and Lemma 9.15
+bound random variables built from the given potential at each fixed `z`, and moving these bounds to
+another version needs the joint measurability of the given potential itself (card c51 report).
+A plain hypothesis: `Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`.
+
+`φ_{e_k}` is the continuous version (scalar case, De Giorgi–Nash; Remark 3.19); the statement
+evaluates it at points (formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z) -/
 def lemma_9_17_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ M : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
       (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
       (φ : (k : Fin d) → Corrector P (unitVector k)),
       IsGreenFunctionData P G DxG DyG →
+      (∀ k : Fin d, Measurable
+        (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2)) →
+      (∀ k : Fin d, ∀ᵐ a ∂P, Continuous ((φ k).potential a)) →
       ∀ Cs T : ℝ, 1 ≤ Cs → 1 ≤ T → greenExpansionBound P G φ (ENNReal.ofReal T) Cs σ α →
         ∀ x y : Vec d, ∀ t ∈ Ioc (1 : ℝ) T, ∀ s : ℝ, M * t ≤ s →
           AEOsBound P (fun a => |∫ z, (G a t z y -
@@ -364,7 +396,10 @@ s ∈ [t, ∞), we have
 (lc-coord 9 Dec 02:15Z and 04:30Z, as for Sections 9.1 and 9.2); used by Lemma A.4 in the proof
 (AKM.txt 23531, 23568, 23610) and for the measurability in `a` of the random variable of the
 conclusion, through `K` (9.59), which contains `φ_{e_k}(z)`. A plain hypothesis: `Corrector` is
-frozen and `IsGreenFunctionData` does not contain `φ`. -/
+frozen and `IsGreenFunctionData` does not contain `φ`.
+
+`φ_{e_k}` is the continuous version (scalar case, De Giorgi–Nash; Remark 3.19); the statement
+evaluates it at points (formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z) -/
 def lemma_9_18_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∃ δ : ℝ, 0 < δ ∧
     ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ,
@@ -374,6 +409,7 @@ def lemma_9_18_statement : Prop :=
       IsGreenFunctionData P G DxG DyG →
       (∀ k : Fin d, Measurable
         (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2)) →
+      (∀ k : Fin d, ∀ᵐ a ∂P, Continuous ((φ k).potential a)) →
       ∀ Cs T : ℝ, 1 ≤ Cs → 1 ≤ T → greenExpansionBound P G φ (ENNReal.ofReal T) Cs σ α →
         ∀ x y : Vec d, ∀ t ∈ Ioc (1 : ℝ) T, ∀ s : ℝ, t ≤ s →
           AEOsBound P (fun a => ∫ z,
@@ -398,13 +434,22 @@ weak form, as the book uses it in (9.84):
 `∫ (∂t − ∇z · a∇z)K(t′, z, y) P(t + s − t′, x, z) dz
   = ∫ (∂t′K(t′, z, y) P(t + s − t′, x, z) + a(z)∇zK(t′, z, y) · ∇zP(t + s − t′, x, z)) dz`,
 with `∇zK` the gradient `twoScaleFirstMomentGrad` (weak gradients of the correctors) and
-`∇zP(t + s − t′, x, z) = DyG a (t + s − t′) x z`. -/
+`∇zP(t + s − t′, x, z) = DyG a (t + s − t′) x z`.
+
+`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. FILL: omitted measurability hypothesis
+(lc-coord 9 Dec 04:51Z, as for Lemmas 9.17, 9.18 and (9.73)); used by Lemma A.4 in the proof
+(AKM.txt 23959, (9.98), and 24036), applied to integrands in `z` containing
+`g(t′, z, y) = ∑ a_ij(z)(φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y))` (9.89), and for the measurability in
+`a` of the random variable of the conclusion, whose integrand contains `φ_{e_k}(z)` through `K`.
+A plain hypothesis: `Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`. -/
 def lemma_9_19_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
       (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
       (φ : (k : Fin d) → Corrector P (unitVector k)),
       IsGreenFunctionData P G DxG DyG →
+      (∀ k : Fin d, Measurable
+        (fun p : CoefficientField d Λ × Vec d => (φ k).potential p.1 p.2)) →
       ∀ x y : Vec d, ∀ t : ℝ, 1 ≤ t → ∀ s : ℝ, t ≤ s →
         AEOsBound P (fun a => |∫ t' in t..(t + s), ∫ z,
             (deriv (fun τ => twoScaleFirstMoment (homogenizedMatrix P) (G a)

@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizationObjectivePair
 import PDEFoundation.Sobolev.Inequalities.ConvexPoincare
 import PDEFoundation.Sobolev.W1p.Mean
+import QuantitativeStochasticHomogenization.Front.BallBasics
 
 /-!
 # Coercivity of the objective `I` on the admissible class
@@ -25,12 +26,6 @@ namespace QSH
 
 variable {d : ℕ} {z : Vec d} {T : ℝ} {Λ : ℝ} {a : CoefficientField d Λ}
 
-theorem ball_eq_euclideanBall (z : Vec d) {T : ℝ} (hT : 0 < T) :
-    ball z T = PDE.euclideanBall z T := by
-  ext x
-  simp only [ball, PDE.euclideanBall, PDE.euclideanSqDist, PDE.vecNormSq, PDE.vecDot,
-    euclideanNorm, euclideanSq, dot, Set.mem_ofPred_eq]
-  exact Real.sqrt_lt' hT
 
 theorem sq_toReal_eLpNorm_two {μ : Measure (Vec d)} {f : Vec d → ℝ} (hf : MemLp f 2 μ) :
     (eLpNorm f 2 μ).toReal ^ 2 = ∫ x, f x ^ 2 ∂μ := by

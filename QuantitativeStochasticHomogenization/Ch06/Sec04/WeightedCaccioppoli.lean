@@ -6,28 +6,30 @@ import QuantitativeStochasticHomogenization.Ch04.Sec05.FluctuationPieces
 import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletEnergyBounds
 import QuantitativeStochasticHomogenization.Ch01.Sec04.HatNegativeSobolev
 import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleIdentity
+import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma69
 
 /-!
 # The weighted Caccioppoli inequality (Step 2 of Proposition 6.19)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 6, Section 6.4, Step 2 in the proof of Proposition 6.19.
+Chapter 6, Section 6.4, Step 2 in the proof of Proposition 6.19 (AKM 17017-17054).
 
-For an open set `U`, a coefficient field `b` and `v ∈ H¹(U)` with weak gradient `g` and
-`∇·(b g) = 0` weakly in `U`,
-`∫_U |g|² dist(·, Uᶜ)² ≤ C ∫_U v²`, with `C = 102400 Λ 9^d` (`weighted_caccioppoli_infDist`).
-For `b = a(·/ε)` and the weight `ρ = ε ∨ dist(·, Uᶜ)` of (6.58) this gives
-`∫_U |g|² ρ² ≤ C ∫_U v² + ε² ∫_U |g|²` (`weighted_caccioppoli_rescaled`). The distance is that of the
-supremum norm of `Vec d`.
+Write `δ(x) = dist(x, Uᶜ)` (the distance of the supremum norm of `Vec d`) and
+`U_t = {x ∈ U : δ(x) > t}`. For a coefficient field `b` with ellipticity ratio `Λ` and `v ∈ H¹(U)`
+with weak gradient `g` and `∇·(b g) = 0` weakly in `U`, the proof is the printed one.
 
-The proof follows the book: the Caccioppoli inequality on balls `B_{r/2}(x) ⊆ B_r(x) ⊆ U`
-(`caccioppoli_ball`) with `r` proportional to the distance of `x` to `Uᶜ`, and a covering with
-bounded overlap. The covering is a continuous one: the Caccioppoli inequality at every center `c`,
-with radius a fixed fraction of `dist(c, Uᶜ)`, is integrated in `c` against the weight
-`dist(c, Uᶜ)^{-d}`, and the order of integration is exchanged (Tonelli). The overlap bound is
-`∫ dist(c, Uᶜ)^{-d} 1[y ∈ B_{dist(c,Uᶜ)/2}(c)] dc ≤ (3/2)^d |B_1|`. The dyadic sum over the
-scales `r = 2^{-k} diam U ≥ ε/4` is not needed: the constant depends only on `d` and `Λ`, and not
-on `ε` or on `diam U`.
+* One shell (`weighted_caccioppoli_shell`): the Caccioppoli inequality on `B_{r/2}(x) ⊆ B_r(x)` for
+  centres `x ∈ U_{2r} \ U_{4r}` (`boundaryShell U (2r) (4r)`), and a covering of `U_{2r} \ U_{4r}`
+  by balls `B_{r/2}(x)` with centres in `U_{2r} \ U_{4r}` such that the balls `B_r(x)` overlap at
+  most `(4d + 5)^d` times, give `∫_{U_{2r} \ U_{4r}} |g|² δ² ≤ C ∫_{U_r \ U_{5r}} v²`. The covering
+  takes one centre in each cube of the lattice of mesh `r / (2(d + 1))` that meets the shell
+  (`lintegral_le_tsum_lintegral_cubes`, `tsum_lintegral_restrict_le` of `CubeLattice`).
+* The dyadic sum (`weighted_caccioppoli_interior`): summing over `r = 2^{-k} diam U ≥ ε/4`, each
+  point lies in at most three of the shells `U_r \ U_{5r}`, so
+  `∫_{U_ε} |g|² δ² ≤ C(d, Λ) ∫_U v²` for a bounded open `U`.
+* The weight `ρ_U^ε = ε ∨ δ` of (6.58) (`weighted_caccioppoli_rescaled`): `ρ = δ` on `U_ε`, and
+  `ρ = ε` on `U \ U_ε`, so `∫_U |g|² ρ² ≤ C ∫_U v² + ε² ∫_U |g|²`; Proposition 6.19 then bounds the
+  last integral by (6.52).
 -/
 
 open MeasureTheory
@@ -65,156 +67,28 @@ private theorem wcac_ball_subset (s : Set (Vec d)) {c : Vec d} {r : ℝ}
   have h4 : euclideanNorm (y - c) < r := hy
   linarith
 
-private theorem wcac_ball_nonpos (c : Vec d) {r : ℝ} (hr : r ≤ 0) : ball c r = ∅ := by
-  ext y
-  simp only [Set.mem_empty_iff_false, iff_false]
-  intro hy
-  have h4 : euclideanNorm (y - c) < r := hy
-  have : 0 ≤ euclideanNorm (y - c) := Real.sqrt_nonneg _
+private theorem wcac_abs_coord_le (v : Vec d) (i : Fin d) : |v i| ≤ euclideanNorm v := by
+  have h1 : ‖v i‖ ≤ ‖v‖ := norm_le_pi_norm v i
+  rw [Real.norm_eq_abs] at h1
+  exact h1.trans (norm_le_euclideanNorm v)
+
+/-- For `x ∈ U` the distance `dist(x, Uᶜ)` is at most `diam U`, for a bounded `U` in dimension
+`d ≥ 1`. -/
+private theorem wcac_infDist_le_diam (hd : 1 ≤ d) {U : Set (Vec d)} (hUb : Bornology.IsBounded U)
+    (x : Vec d) : Metric.infDist x Uᶜ ≤ Metric.diam U := by
+  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  by_cases h0 : Metric.infDist x Uᶜ ≤ 0
+  · exact h0.trans Metric.diam_nonneg
+  push Not at h0
+  have hsub : Metric.ball x (Metric.infDist x Uᶜ / 2) ⊆ U := by
+    intro y hy
+    by_contra hyU
+    have h1 := Metric.infDist_le_dist_of_mem (x := x) (show y ∈ Uᶜ from hyU)
+    rw [Metric.mem_ball, dist_comm] at hy
+    linarith
+  have h2 := Metric.diam_mono hsub hUb
+  rw [Metric.diam_ball_eq x (by linarith)] at h2
   linarith
-
-/-- The volume of the Euclidean ball `B_r(z)` is `r ^ d` times the volume of the unit ball. -/
-private theorem wcac_volume_ball (z : Vec d) {r : ℝ} (hr : 0 < r) :
-    volume (ball z r) = ENNReal.ofReal (r ^ d) * volume (ball (0 : Vec d) 1) := by
-  rw [ball_eq_euclideanBall z hr, PDE.volume_euclideanBall_eq_unit_mul_of_pos z hr,
-    ← ball_eq_euclideanBall (0 : Vec d) one_pos]
-
-/-! ## The covering kernel -/
-
-/-- The weight `c ↦ dist(c, s)^{-d}`. -/
-private def wcacW (s : Set (Vec d)) (c : Vec d) : ℝ≥0∞ :=
-  ENNReal.ofReal (((Metric.infDist c s) ^ d)⁻¹)
-
-/-- The pairs `(c, y)` with `y ∈ B_{dist(c,s)/t}(c)`. -/
-private def wcacS (s : Set (Vec d)) (t : ℝ) : Set (Vec d × Vec d) :=
-  {p | p.2 ∈ ball p.1 (Metric.infDist p.1 s / t)}
-
-/-- The kernel `(c, y) ↦ 1[y ∈ B_{dist(c,s)/t}(c)] dist(c,s)^{-d} h(y)`. -/
-private def wcacK (s : Set (Vec d)) (t : ℝ) (h : Vec d → ℝ≥0∞) (p : Vec d × Vec d) : ℝ≥0∞ :=
-  (wcacS s t).indicator (fun p => wcacW s p.1 * h p.2) p
-
-private theorem wcacK_apply (s : Set (Vec d)) (t : ℝ) (h : Vec d → ℝ≥0∞) (c y : Vec d) :
-    wcacK s t h (c, y) =
-      (ball c (Metric.infDist c s / t)).indicator (fun y => wcacW s c * h y) y := by
-  by_cases hy : y ∈ ball c (Metric.infDist c s / t)
-  · rw [Set.indicator_of_mem hy]
-    exact Set.indicator_of_mem (show (c, y) ∈ wcacS s t from hy) _
-  · rw [Set.indicator_of_notMem hy]
-    exact Set.indicator_of_notMem (show (c, y) ∉ wcacS s t from hy) _
-
-private theorem measurableSet_wcacS (s : Set (Vec d)) (t : ℝ) : MeasurableSet (wcacS s t) := by
-  have h : Continuous fun p : Vec d × Vec d => euclideanNorm (p.2 - p.1) :=
-    continuous_euclideanNorm.comp (continuous_snd.sub continuous_fst)
-  have h2 : Continuous fun p : Vec d × Vec d => Metric.infDist p.1 s / t :=
-    ((Metric.continuous_infDist_pt s).comp continuous_fst).div_const t
-  exact measurableSet_lt h.measurable h2.measurable
-
-private theorem aemeasurable_wcacK (s : Set (Vec d)) (t : ℝ) {μ : Measure (Vec d)}
-    [SFinite μ] {h : Vec d → ℝ≥0∞} (hh : AEMeasurable h μ) :
-    AEMeasurable (wcacK s t h) (volume.prod μ) := by
-  have hW : Measurable (wcacW s) := by
-    unfold wcacW
-    exact ENNReal.measurable_ofReal.comp
-      ((Metric.continuous_infDist_pt s).measurable.pow_const d).inv
-  have hh2 : AEMeasurable (fun p : Vec d × Vec d => h p.2) (volume.prod μ) :=
-    hh.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
-  exact ((hW.comp measurable_fst).aemeasurable.mul hh2).indicator (measurableSet_wcacS s t)
-
-/-- For `y` with `dist(y, s) > 0`, the integral of the kernel in `c` is bounded below. -/
-private theorem wcac_lower (s : Set (Vec d)) (h : Vec d → ℝ≥0∞) (y : Vec d)
-    (hh : Metric.infDist y s = 0 → h y = 0) :
-    ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * volume (ball (0 : Vec d) 1) * h y ≤
-      ∫⁻ c, wcacK s 4 h (c, y) := by
-  by_cases hδ : Metric.infDist y s = 0
-  · rw [hh hδ]
-    simp
-  have hm : 0 < Metric.infDist y s := lt_of_le_of_ne Metric.infDist_nonneg (Ne.symm hδ)
-  set m := Metric.infDist y s with hmdef
-  have key : ENNReal.ofReal (((6 / 5 * m) ^ d)⁻¹) * ENNReal.ofReal ((m / 5) ^ d) =
-      ENNReal.ofReal ((1 / 6 : ℝ) ^ d) := by
-    rw [← ENNReal.ofReal_mul (by positivity)]
-    congr 1
-    rw [← inv_pow, ← mul_pow]
-    congr 1
-    field_simp
-  calc ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * volume (ball (0 : Vec d) 1) * h y
-      = (ENNReal.ofReal (((6 / 5 * m) ^ d)⁻¹) * h y) *
-          (ENNReal.ofReal ((m / 5) ^ d) * volume (ball (0 : Vec d) 1)) := by
-        rw [← key]
-        ring
-    _ = ∫⁻ c in ball y (m / 5), ENNReal.ofReal (((6 / 5 * m) ^ d)⁻¹) * h y := by
-        rw [setLIntegral_const, wcac_volume_ball y (by positivity)]
-    _ ≤ ∫⁻ c in ball y (m / 5), wcacK s 4 h (c, y) := by
-        refine setLIntegral_mono' (measurableSet_ball y _) fun c hc => ?_
-        have hc' : euclideanNorm (c - y) < m / 5 := hc
-        have h1 := wcac_infDist_le s c y
-        have h2 := wcac_infDist_le s y c
-        have h3 := wcac_sub_rev c y
-        have h5 := wcac_sub_rev y c
-        have hy : y ∈ ball c (Metric.infDist c s / 4) := by
-          show euclideanNorm (y - c) < Metric.infDist c s / 4
-          linarith
-        have hδc : 0 < Metric.infDist c s := by linarith
-        rw [wcacK_apply, Set.indicator_of_mem hy]
-        have hW : ENNReal.ofReal (((6 / 5 * m) ^ d)⁻¹) ≤ wcacW s c := by
-          unfold wcacW
-          refine ENNReal.ofReal_le_ofReal
-            (inv_anti₀ (pow_pos hδc d) (pow_le_pow_left₀ hδc.le ?_ d))
-          linarith
-        gcongr
-    _ ≤ ∫⁻ c, wcacK s 4 h (c, y) := setLIntegral_le_lintegral _ _
-
-/-- The integral of the kernel in `c` is bounded above, by the overlap bound `(3/2)^d |B_1|`. -/
-private theorem wcac_upper (s : Set (Vec d)) (h : Vec d → ℝ≥0∞) (y : Vec d) :
-    ∫⁻ c, wcacK s 2 h (c, y) ≤
-      h y * (volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((3 / 2 : ℝ) ^ d)) := by
-  by_cases hδ : Metric.infDist y s = 0
-  · have : ∀ c, wcacK s 2 h (c, y) = 0 := fun c => by
-      rw [wcacK_apply, Set.indicator_of_notMem]
-      intro hy
-      have h4 : euclideanNorm (y - c) < Metric.infDist c s / 2 := hy
-      have h1 := wcac_infDist_le s y c
-      have h3 := wcac_sub_rev c y
-      have : 0 ≤ euclideanNorm (c - y) := Real.sqrt_nonneg _
-      linarith
-    simp [this]
-  have hm : 0 < Metric.infDist y s := lt_of_le_of_ne Metric.infDist_nonneg (Ne.symm hδ)
-  set m := Metric.infDist y s with hmdef
-  have key : ENNReal.ofReal (((2 / 3 * m) ^ d)⁻¹) * ENNReal.ofReal (m ^ d) =
-      ENNReal.ofReal ((3 / 2 : ℝ) ^ d) := by
-    rw [← ENNReal.ofReal_mul (by positivity)]
-    congr 1
-    rw [← inv_pow, ← mul_pow]
-    congr 1
-    field_simp
-  calc ∫⁻ c, wcacK s 2 h (c, y)
-      ≤ ∫⁻ c, (ball y m).indicator
-          (fun _ => ENNReal.ofReal (((2 / 3 * m) ^ d)⁻¹) * h y) c := by
-        refine lintegral_mono fun c => ?_
-        rw [wcacK_apply]
-        by_cases hy : y ∈ ball c (Metric.infDist c s / 2)
-        · have h4 : euclideanNorm (y - c) < Metric.infDist c s / 2 := hy
-          have h1 := wcac_infDist_le s y c
-          have h2 := wcac_infDist_le s c y
-          have h3 := wcac_sub_rev c y
-          have hc : c ∈ ball y m := by
-            show euclideanNorm (c - y) < m
-            linarith
-          have hδc : 2 / 3 * m < Metric.infDist c s := by linarith
-          rw [Set.indicator_of_mem hy, Set.indicator_of_mem hc]
-          have hW : wcacW s c ≤ ENNReal.ofReal (((2 / 3 * m) ^ d)⁻¹) := by
-            unfold wcacW
-            exact ENNReal.ofReal_le_ofReal
-              (inv_anti₀ (by positivity) (pow_le_pow_left₀ (by positivity) hδc.le d))
-          gcongr
-        · rw [Set.indicator_of_notMem hy]
-          exact zero_le
-    _ = ENNReal.ofReal (((2 / 3 * m) ^ d)⁻¹) * h y *
-          (ENNReal.ofReal (m ^ d) * volume (ball (0 : Vec d) 1)) := by
-        rw [lintegral_indicator_const (measurableSet_ball y m), wcac_volume_ball y hm]
-    _ = h y * (volume (ball (0 : Vec d) 1) * ENNReal.ofReal ((3 / 2 : ℝ) ^ d)) := by
-        rw [← key]
-        ring
 
 /-! ## The Caccioppoli inequality for the lower Lebesgue integral -/
 
@@ -242,186 +116,154 @@ private theorem wcac_lintegral_caccioppoli {Λ : ℝ} (hΛ : 1 ≤ Λ) (b : Coef
     ← ENNReal.ofReal_mul (by positivity)]
   exact ENNReal.ofReal_le_ofReal (by simpa only [sub_zero] using hcac)
 
-private theorem wcac_lintegral_indicator_ball {U : Set (Vec d)} {c : Vec d} {r : ℝ}
-    (hrU : ball c r ⊆ U) (f : Vec d → ℝ≥0∞) :
-    ∫⁻ y in U, (ball c r).indicator f y = ∫⁻ y in ball c r, f y := by
-  rw [lintegral_indicator (measurableSet_ball c r), Measure.restrict_restrict (measurableSet_ball c r),
-    Set.inter_eq_left.2 hrU]
+/-! ## The shells `U_a \ U_b` -/
 
-/-- The step at one center `c`: the Caccioppoli inequality on `B_{m/4}(c) ⊆ B_{m/2}(c) ⊆ U`,
-`m = dist(c, Uᶜ)`. -/
-private theorem wcac_per_center {Λ : ℝ} (hΛ : 1 ≤ Λ) (b : CoefficientField d Λ)
-    {U : Set (Vec d)} {v : Vec d → ℝ} {g : Vec d → Vec d} (hv : H1 U v g)
-    (hdiv : HasWeakDivergence U (fun x => (b x).mulVec (g x)) (fun _ => 0)) (c : Vec d) :
-    ∫⁻ y in U, wcacK Uᶜ 4 (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-        ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) (c, y) ≤
-      ENNReal.ofReal (102400 * Λ) *
-        ∫⁻ y in U, wcacK Uᶜ 2 (fun y => ENNReal.ofReal (v y ^ 2)) (c, y) := by
-  by_cases hm0 : Metric.infDist c Uᶜ = 0
-  · have : ∀ y, wcacK Uᶜ 4 (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-        ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) (c, y) = 0 := fun y => by
-      rw [wcacK_apply, hm0, zero_div, wcac_ball_nonpos c le_rfl]
-      simp
-    simp [this]
-  have hm : 0 < Metric.infDist c Uᶜ := lt_of_le_of_ne Metric.infDist_nonneg (Ne.symm hm0)
-  set m := Metric.infDist c Uᶜ with hmdef
-  have hΛ0 : 0 ≤ Λ := by linarith
-  have hsub2 : ball c (m / 2) ⊆ U := fun y hy => by
-    have := wcac_ball_subset Uᶜ (c := c) (r := m / 2) (by linarith) hy
-    simpa using this
-  have hsub4 : ball c (m / 4) ⊆ ball c (m / 2) := fun y hy =>
-    lt_trans (show euclideanNorm (y - c) < m / 4 from hy) (by linarith)
-  have hmn : m / 2 - m / 4 = m / 4 := by ring
-  have hcac := wcac_lintegral_caccioppoli hΛ b hv hdiv (c := c) (r := m / 4) (R := m / 2)
-    (by positivity) (by linarith) hsub2
-  rw [hmn] at hcac
-  have hconst : ENNReal.ofReal (25 / 16 * m ^ 2) * ENNReal.ofReal (4 * Λ * (32 / (m / 4)) ^ 2) =
-      ENNReal.ofReal (102400 * Λ) := by
-    rw [← ENNReal.ofReal_mul (by positivity)]
-    congr 1
+/-- **The shell** `U_a \ U_b = {x ∈ U : a < dist(x, Uᶜ) ≤ b}`, with `U_t = {x ∈ U : dist(x, Uᶜ) > t}`
+as in the proof of Proposition 6.19 (the distance of the supremum norm). -/
+def boundaryShell (U : Set (Vec d)) (a b : ℝ) : Set (Vec d) :=
+  {x | x ∈ U ∧ a < Metric.infDist x Uᶜ ∧ Metric.infDist x Uᶜ ≤ b}
+
+theorem measurableSet_boundaryShell {U : Set (Vec d)} (hU : MeasurableSet U) (a b : ℝ) :
+    MeasurableSet (boundaryShell U a b) := by
+  have hc := (Metric.continuous_infDist_pt (Uᶜ : Set (Vec d))).measurable
+  have e : boundaryShell U a b =
+      U ∩ ({x | a < Metric.infDist x Uᶜ} ∩ {x | Metric.infDist x Uᶜ ≤ b}) := rfl
+  rw [e]
+  exact hU.inter ((measurableSet_lt measurable_const hc).inter (measurableSet_le hc measurable_const))
+
+private theorem wcac_lintegral_indicator {U A : Set (Vec d)} (hA : MeasurableSet A) (hAU : A ⊆ U)
+    (f : Vec d → ℝ≥0∞) :
+    ∫⁻ y in U, A.indicator f y = ∫⁻ y in A, f y := by
+  rw [lintegral_indicator hA, Measure.restrict_restrict hA, Set.inter_eq_left.2 hAU]
+
+/-! ## One shell: the covering with bounded overlap -/
+
+/-- **One shell** (Step 2 of the proof of Proposition 6.19, AKM 17017-17030). For `r > 0`, the
+Caccioppoli inequality `∫_{B_{r/2}(x)} |g|² ≤ C r^{-2} ∫_{B_r(x)} v²` at the centres
+`x ∈ U_{2r} \ U_{4r}` and a covering of `U_{2r} \ U_{4r}` by balls `B_{r/2}(x)` with centres in
+`U_{2r} \ U_{4r}`, the balls `B_r(x) ⊆ U_r \ U_{5r}` overlapping at most `(4d + 5)^d` times, give
+`∫_{U_{2r} \ U_{4r}} |g|² dist(·, Uᶜ)² ≤ 262144 Λ (4d + 5)^d ∫_{U_r \ U_{5r}} v²`. -/
+theorem weighted_caccioppoli_shell {Λ : ℝ} (hΛ : 1 ≤ Λ) (b : CoefficientField d Λ)
+    {U : Set (Vec d)} (hU : MeasurableSet U) {v : Vec d → ℝ} {g : Vec d → Vec d} (hv : H1 U v g)
+    (hdiv : HasWeakDivergence U (fun x => (b x).mulVec (g x)) (fun _ => 0)) {r : ℝ} (hr : 0 < r) :
+    ∫⁻ x in boundaryShell U (2 * r) (4 * r),
+        ENNReal.ofReal (euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2) ≤
+      ENNReal.ofReal (262144 * Λ) * (((4 * d + 5) ^ d : ℕ) : ℝ≥0∞) *
+        ∫⁻ x in boundaryShell U r (5 * r), ENNReal.ofReal (v x ^ 2) := by
+  set S := boundaryShell U (2 * r) (4 * r) with hSdef
+  set V := boundaryShell U r (5 * r) with hVdef
+  set s : ℝ := r / (2 * (d + 1)) with hsdef
+  have hs0 : 0 < s := by positivity
+  have hSm : MeasurableSet S := measurableSet_boundaryShell hU _ _
+  -- one centre in each lattice cube of mesh `s` that meets the shell
+  have hcent : ∀ n : {n : LatticeIndex d // s • latticeShift n ∈ cubeThickening S s},
+      ∃ x ∈ S, x ∈ cube (s • latticeShift n.1) s := fun n => by
+    obtain ⟨y, hyS, hy⟩ := n.2
+    exact ⟨y, hyS, mem_cube_comm.1 hy⟩
+  choose c hcS hcQ using hcent
+  -- the covering: each piece of the shell lies in the ball `B_{r/2}` of its centre
+  have hpiece : ∀ n, ∫⁻ x in S ∩ cube (s • latticeShift n.1) s,
+      ENNReal.ofReal (euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2) ≤
+      ENNReal.ofReal (262144 * Λ) * ∫⁻ x in ball (c n) r, ENNReal.ofReal (v x ^ 2) := by
+    intro n
+    have hδc : 2 * r < Metric.infDist (c n) Uᶜ := (hcS n).2.1
+    have hball : ball (c n) r ⊆ U := by
+      have h := wcac_ball_subset Uᶜ (c := c n) (r := r) (by linarith)
+      rwa [compl_compl] at h
+    have hds : (d : ℝ) * s < r / 2 := by
+      have e : (d : ℝ) * s = r / 2 * ((d : ℝ) / (d + 1)) := by
+        rw [hsdef]
+        field_simp
+      rw [e]
+      exact mul_lt_of_lt_one_right (by positivity) ((div_lt_one (by positivity)).2 (lt_add_one _))
+    have hsub : S ∩ cube (s • latticeShift n.1) s ⊆ ball (c n) (r / 2) := by
+      intro y hy
+      show euclideanNorm (y - c n) < r / 2
+      refine (euclideanNorm_le_sum_abs_coord _).trans_lt (lt_of_le_of_lt ?_ hds)
+      calc ∑ i, |(y - c n) i| ≤ ∑ _i : Fin d, s :=
+            Finset.sum_le_sum fun i _ => by
+              simpa only [Pi.sub_apply] using (abs_sub_lt_of_mem_cube hy.2 (hcQ n) i).le
+        _ = (d : ℝ) * s := by simp
+    have hpt : ∀ y ∈ S ∩ cube (s • latticeShift n.1) s,
+        ENNReal.ofReal (euclideanSq (g y) * Metric.infDist y Uᶜ ^ 2) ≤
+          ENNReal.ofReal (16 * r ^ 2) * ENNReal.ofReal (euclideanSq (g y)) := by
+      intro y hy
+      have h0 : 0 ≤ Metric.infDist y Uᶜ := Metric.infDist_nonneg
+      have h4 : Metric.infDist y Uᶜ ≤ 4 * r := hy.1.2.2
+      rw [← ENNReal.ofReal_mul (by positivity)]
+      refine ENNReal.ofReal_le_ofReal ?_
+      have : Metric.infDist y Uᶜ ^ 2 ≤ 16 * r ^ 2 := by nlinarith
+      nlinarith [euclideanSq_nonneg (g y)]
+    have hcac := wcac_lintegral_caccioppoli hΛ b hv hdiv (c := c n) (half_pos hr)
+      (by linarith) hball
+    calc ∫⁻ x in S ∩ cube (s • latticeShift n.1) s,
+          ENNReal.ofReal (euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2)
+        ≤ ∫⁻ x in S ∩ cube (s • latticeShift n.1) s,
+          ENNReal.ofReal (16 * r ^ 2) * ENNReal.ofReal (euclideanSq (g x)) :=
+          setLIntegral_mono' (hSm.inter (measurableSet_cube_eq _ _)) hpt
+      _ = ENNReal.ofReal (16 * r ^ 2) * ∫⁻ x in S ∩ cube (s • latticeShift n.1) s,
+          ENNReal.ofReal (euclideanSq (g x)) := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      _ ≤ ENNReal.ofReal (16 * r ^ 2) * ∫⁻ x in ball (c n) (r / 2),
+          ENNReal.ofReal (euclideanSq (g x)) := by gcongr
+      _ ≤ ENNReal.ofReal (16 * r ^ 2) * (ENNReal.ofReal (4 * Λ * (32 / (r - r / 2)) ^ 2) *
+          ∫⁻ x in ball (c n) r, ENNReal.ofReal (v x ^ 2)) := by gcongr
+      _ = ENNReal.ofReal (262144 * Λ) * ∫⁻ x in ball (c n) r, ENNReal.ofReal (v x ^ 2) := by
+        rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+        congr 2
+        rw [show r - r / 2 = r / 2 by ring]
+        field_simp
+        ring
+  -- the overlap: the balls `B_r(x)` lie in `U_r \ U_{5r}` and in the cubes of side `(4d + 5) s`
+  have hκ : (4 * (d : ℝ) + 5) * s / 2 = r + s / 2 := by
+    rw [hsdef]
     field_simp
     ring
-  calc ∫⁻ y in U, wcacK Uᶜ 4 (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-          ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) (c, y)
-      ≤ ∫⁻ y in U, (ball c (m / 4)).indicator
-          (fun y => (ENNReal.ofReal (25 / 16 * m ^ 2) * wcacW Uᶜ c) *
-            ENNReal.ofReal (euclideanSq (g y))) y := by
-        refine lintegral_mono fun y => ?_
-        rw [wcacK_apply]
-        by_cases hy : y ∈ ball c (Metric.infDist c Uᶜ / 4)
-        · have h4 : euclideanNorm (y - c) < m / 4 := hy
-          have h1 := wcac_infDist_le Uᶜ c y
-          have hy' : y ∈ ball c (m / 4) := hy
-          have hyδ : Metric.infDist y Uᶜ ^ 2 ≤ 25 / 16 * m ^ 2 := by
-            have h5 : Metric.infDist y Uᶜ ≤ 5 / 4 * m := by linarith
-            calc Metric.infDist y Uᶜ ^ 2 ≤ (5 / 4 * m) ^ 2 :=
-                  pow_le_pow_left₀ Metric.infDist_nonneg h5 2
-              _ = 25 / 16 * m ^ 2 := by ring
-          rw [Set.indicator_of_mem hy, Set.indicator_of_mem hy']
-          calc wcacW Uᶜ c * (ENNReal.ofReal (euclideanSq (g y)) *
-                ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2))
-              ≤ wcacW Uᶜ c * (ENNReal.ofReal (euclideanSq (g y)) *
-                ENNReal.ofReal (25 / 16 * m ^ 2)) := by
-                gcongr
-            _ = ENNReal.ofReal (25 / 16 * m ^ 2) * wcacW Uᶜ c *
-                ENNReal.ofReal (euclideanSq (g y)) := by ring
-        · have hy' : y ∉ ball c (m / 4) := hy
-          rw [Set.indicator_of_notMem hy, Set.indicator_of_notMem hy']
-    _ = (ENNReal.ofReal (25 / 16 * m ^ 2) * wcacW Uᶜ c) *
-          ∫⁻ y in ball c (m / 4), ENNReal.ofReal (euclideanSq (g y)) := by
-        rw [wcac_lintegral_indicator_ball (hsub4.trans hsub2)]
-        refine lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_)
-        exact ENNReal.ofReal_ne_top
-    _ ≤ (ENNReal.ofReal (25 / 16 * m ^ 2) * wcacW Uᶜ c) *
-          (ENNReal.ofReal (4 * Λ * (32 / (m / 4)) ^ 2) *
-            ∫⁻ y in ball c (m / 2), ENNReal.ofReal (v y ^ 2)) := by
-        gcongr
-    _ = (ENNReal.ofReal (25 / 16 * m ^ 2) * ENNReal.ofReal (4 * Λ * (32 / (m / 4)) ^ 2)) *
-          (wcacW Uᶜ c * ∫⁻ y in ball c (m / 2), ENNReal.ofReal (v y ^ 2)) := by ring
-    _ = ENNReal.ofReal (102400 * Λ) *
-          ∫⁻ y in U, wcacK Uᶜ 2 (fun y => ENNReal.ofReal (v y ^ 2)) (c, y) := by
-        rw [hconst]
-        congr 1
-        have e : ∀ y, wcacK Uᶜ 2 (fun y => ENNReal.ofReal (v y ^ 2)) (c, y) =
-            (ball c (m / 2)).indicator (fun y => wcacW Uᶜ c * ENNReal.ofReal (v y ^ 2)) y :=
-          fun y => wcacK_apply _ _ _ _ _
-        simp_rw [e]
-        rw [wcac_lintegral_indicator_ball hsub2]
-        exact (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm
+  have hW : ∀ n : {n : LatticeIndex d | s • latticeShift n ∈ cubeThickening S s},
+      ball (c n) r ⊆ cube (s • latticeShift n.1) ((4 * (d : ℝ) + 5) * s) ∩ V := by
+    intro n y hy
+    have hy' : euclideanNorm (y - c n) < r := hy
+    have hyc : euclideanNorm (c n - y) < r := by rw [wcac_sub_rev]; exact hy'
+    have hc := hcS n
+    have hball : ball (c n) r ⊆ U := by
+      have h := wcac_ball_subset Uᶜ (c := c n) (r := r) (by linarith [hc.2.1])
+      rwa [compl_compl] at h
+    refine ⟨fun i => ?_, hball hy, ?_, ?_⟩
+    · have h1 := (wcac_abs_coord_le (y - c n) i).trans_lt hy'
+      have h2 := hcQ n i
+      simp only [Pi.sub_apply] at h1
+      rw [hκ]
+      calc |y i - (s • latticeShift n.1) i|
+          ≤ |y i - c n i| + |c n i - (s • latticeShift n.1) i| := abs_sub_le _ _ _
+        _ < r + s / 2 := add_lt_add h1 h2
+    · linarith [wcac_infDist_le Uᶜ y (c n), hc.2.1]
+    · linarith [wcac_infDist_le Uᶜ (c n) y, hc.2.2]
+  have hover := tsum_lintegral_restrict_le hs0 (4 * (d : ℝ) + 5)
+    (S := {n : LatticeIndex d | s • latticeShift n ∈ cubeThickening S s})
+    (fun n => ball (c n) r) hW (fun x => ENNReal.ofReal (v x ^ 2))
+  have hceil : ⌈(4 * (d : ℝ) + 5)⌉₊ = 4 * d + 5 := by
+    rw [show (4 * (d : ℝ) + 5) = ((4 * d + 5 : ℕ) : ℝ) by push_cast; ring, Nat.ceil_natCast]
+  rw [hceil] at hover
+  calc ∫⁻ x in S, ENNReal.ofReal (euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2)
+      ≤ ∑' n : {n : LatticeIndex d // s • latticeShift n ∈ cubeThickening S s},
+          ∫⁻ x in S ∩ cube (s • latticeShift n.1) s,
+            ENNReal.ofReal (euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2) :=
+        lintegral_le_tsum_lintegral_cubes hs0 S _
+    _ ≤ ∑' n : {n : LatticeIndex d // s • latticeShift n ∈ cubeThickening S s},
+          ENNReal.ofReal (262144 * Λ) * ∫⁻ x in ball (c n) r, ENNReal.ofReal (v x ^ 2) :=
+        ENNReal.tsum_le_tsum hpiece
+    _ = ENNReal.ofReal (262144 * Λ) *
+          ∑' n : {n : LatticeIndex d // s • latticeShift n ∈ cubeThickening S s},
+            ∫⁻ x in ball (c n) r, ENNReal.ofReal (v x ^ 2) := ENNReal.tsum_mul_left
+    _ ≤ ENNReal.ofReal (262144 * Λ) * ((((4 * d + 5) ^ d : ℕ) : ℝ≥0∞) *
+          ∫⁻ x in V, ENNReal.ofReal (v x ^ 2)) := by gcongr; exact hover
+    _ = _ := by rw [mul_assoc]
 
-/-! ## The weighted inequality for the lower integral -/
+/-! ## The dyadic sum over the shells -/
 
-private theorem wcac_lintegral_main {Λ : ℝ} (hΛ : 1 ≤ Λ) (b : CoefficientField d Λ)
-    {U : Set (Vec d)} {v : Vec d → ℝ} {g : Vec d → Vec d} (hv : H1 U v g)
-    (hdiv : HasWeakDivergence U (fun x => (b x).mulVec (g x)) (fun _ => 0)) :
-    ∫⁻ y in U, ENNReal.ofReal (euclideanSq (g y)) *
-        ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2) ≤
-      ENNReal.ofReal (102400 * Λ * 9 ^ d) * ∫⁻ y in U, ENNReal.ofReal (v y ^ 2) := by
-  have hκ0 : volume (ball (0 : Vec d) 1) ≠ 0 := (volume_ball_pos 0 one_pos).ne'
-  have hκt : volume (ball (0 : Vec d) 1) ≠ ⊤ := (volume_ball_lt_top 0 1).ne
-  have hmeasG : AEMeasurable (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-      ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) (volume.restrict U) :=
-    (ENNReal.measurable_ofReal.comp_aemeasurable
-      (integrable_euclideanSq_of_memLp hv.2.1).aemeasurable).mul
-      (ENNReal.measurable_ofReal.comp
-        ((Metric.continuous_infDist_pt Uᶜ).measurable.pow_const 2)).aemeasurable
-  have hmeasV : AEMeasurable (fun y => ENNReal.ofReal (v y ^ 2)) (volume.restrict U) :=
-    ENNReal.measurable_ofReal.comp_aemeasurable hv.1.integrable_sq.aemeasurable
-  set T := ∫⁻ y in U, ENNReal.ofReal (euclideanSq (g y)) *
-    ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2) with hT
-  set I := ∫⁻ y in U, ENNReal.ofReal (v y ^ 2) with hI
-  set κ := volume (ball (0 : Vec d) 1) with hκ
-  have hA : ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * κ * T ≤
-      ∫⁻ y in U, ∫⁻ c, wcacK Uᶜ 4 (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-        ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) (c, y) := by
-    rw [hT, ← lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hκt)]
-    refine lintegral_mono fun y => wcac_lower Uᶜ (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-      ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) y fun h0 => ?_
-    simp [h0]
-  have hB : ∫⁻ y in U, ∫⁻ c, wcacK Uᶜ 4 (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-        ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) (c, y) =
-      ∫⁻ c, ∫⁻ y in U, wcacK Uᶜ 4 (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-        ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) (c, y) :=
-    (lintegral_lintegral_swap (f := fun c y => wcacK Uᶜ 4 (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-        ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) (c, y))
-      (aemeasurable_wcacK Uᶜ 4 hmeasG)).symm
-  have hC : ∫⁻ c, ∫⁻ y in U, wcacK Uᶜ 4 (fun y => ENNReal.ofReal (euclideanSq (g y)) *
-        ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2)) (c, y) ≤
-      ENNReal.ofReal (102400 * Λ) *
-        ∫⁻ c, ∫⁻ y in U, wcacK Uᶜ 2 (fun y => ENNReal.ofReal (v y ^ 2)) (c, y) := by
-    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    exact lintegral_mono fun c => wcac_per_center hΛ b hv hdiv c
-  have hD : ∫⁻ c, ∫⁻ y in U, wcacK Uᶜ 2 (fun y => ENNReal.ofReal (v y ^ 2)) (c, y) =
-      ∫⁻ y in U, ∫⁻ c, wcacK Uᶜ 2 (fun y => ENNReal.ofReal (v y ^ 2)) (c, y) :=
-    lintegral_lintegral_swap (f := fun c y => wcacK Uᶜ 2 (fun y => ENNReal.ofReal (v y ^ 2)) (c, y))
-      (aemeasurable_wcacK Uᶜ 2 hmeasV)
-  have hE : ∫⁻ y in U, ∫⁻ c, wcacK Uᶜ 2 (fun y => ENNReal.ofReal (v y ^ 2)) (c, y) ≤
-      I * (κ * ENNReal.ofReal ((3 / 2 : ℝ) ^ d)) := by
-    rw [hI, ← lintegral_mul_const' _ _ (ENNReal.mul_ne_top hκt ENNReal.ofReal_ne_top)]
-    exact lintegral_mono fun y => wcac_upper Uᶜ (fun y => ENNReal.ofReal (v y ^ 2)) y
-  have h1 : κ * (ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * T) ≤
-      κ * (ENNReal.ofReal (102400 * Λ) * ENNReal.ofReal ((3 / 2 : ℝ) ^ d) * I) := by
-    calc κ * (ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * T)
-        = ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * κ * T := by ring
-      _ ≤ ENNReal.ofReal (102400 * Λ) * (I * (κ * ENNReal.ofReal ((3 / 2 : ℝ) ^ d))) := by
-          refine hA.trans (hB ▸ (hC.trans ?_))
-          rw [hD]
-          gcongr
-      _ = κ * (ENNReal.ofReal (102400 * Λ) * ENNReal.ofReal ((3 / 2 : ℝ) ^ d) * I) := by ring
-  have h2 : ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * T ≤
-      ENNReal.ofReal (102400 * Λ) * ENNReal.ofReal ((3 / 2 : ℝ) ^ d) * I := by
-    have hk : κ⁻¹ * κ = 1 := ENNReal.inv_mul_cancel hκ0 hκt
-    calc ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * T
-        = κ⁻¹ * (κ * (ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * T)) := by rw [← mul_assoc, hk, one_mul]
-      _ ≤ κ⁻¹ * (κ * (ENNReal.ofReal (102400 * Λ) * ENNReal.ofReal ((3 / 2 : ℝ) ^ d) * I)) := by
-          gcongr
-      _ = ENNReal.ofReal (102400 * Λ) * ENNReal.ofReal ((3 / 2 : ℝ) ^ d) * I := by
-          rw [← mul_assoc, hk, one_mul]
-  have h6 : ENNReal.ofReal ((6 : ℝ) ^ d) * ENNReal.ofReal ((1 / 6 : ℝ) ^ d) = 1 := by
-    rw [← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-    norm_num
-  calc T = ENNReal.ofReal ((6 : ℝ) ^ d) * (ENNReal.ofReal ((1 / 6 : ℝ) ^ d) * T) := by
-        rw [← mul_assoc, h6, one_mul]
-    _ ≤ ENNReal.ofReal ((6 : ℝ) ^ d) *
-          (ENNReal.ofReal (102400 * Λ) * ENNReal.ofReal ((3 / 2 : ℝ) ^ d) * I) :=
-        by gcongr
-    _ = (ENNReal.ofReal ((6 : ℝ) ^ d) * ENNReal.ofReal (102400 * Λ) *
-          ENNReal.ofReal ((3 / 2 : ℝ) ^ d)) * I := by ring
-    _ = ENNReal.ofReal (102400 * Λ * 9 ^ d) * I := by
-        have hΛ0 : 0 ≤ Λ := by linarith
-        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-        congr 2
-        have : (6 : ℝ) ^ d * (3 / 2) ^ d = 9 ^ d := by
-          rw [← mul_pow]
-          norm_num
-        calc (6 : ℝ) ^ d * (102400 * Λ) * (3 / 2) ^ d
-            = 102400 * Λ * ((6 : ℝ) ^ d * (3 / 2) ^ d) := by ring
-          _ = 102400 * Λ * 9 ^ d := by rw [this]
-
-/-! ## The weighted Caccioppoli inequality -/
-
-/-- The constant `102400 Λ 9^d` of `weighted_caccioppoli_infDist`. It depends only on `d` and `Λ`. -/
-def weightedCaccioppoliConstant (d : ℕ) (Λ : ℝ) : ℝ := 102400 * Λ * 9 ^ d
+/-- The constant `786432 Λ (4d + 5)^d` of the weighted Caccioppoli inequality: three times the
+constant of one shell (`weighted_caccioppoli_shell`), since every point lies in at most three of
+the shells `U_r \ U_{5r}`, `r = 2^{-k} diam U`. It depends only on `d` and `Λ`. -/
+def weightedCaccioppoliConstant (d : ℕ) (Λ : ℝ) : ℝ := 786432 * Λ * (4 * d + 5) ^ d
 
 theorem weightedCaccioppoliConstant_nonneg (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     0 ≤ weightedCaccioppoliConstant d Λ := by
@@ -429,76 +271,230 @@ theorem weightedCaccioppoliConstant_nonneg (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ)
   have : 0 ≤ Λ := by linarith
   positivity
 
-/-- **The weighted Caccioppoli inequality** (Step 2 of the proof of Proposition 6.19). If `U` is
-open, `v ∈ H¹(U)` has weak gradient `g` and `∇·(b g) = 0` weakly in `U` for a coefficient field `b`
-with ellipticity ratio `Λ`, then `|g|² dist(·, Uᶜ)²` is integrable on `U` and
-`∫_U |g|² dist(·, Uᶜ)² ≤ C(d, Λ) ∫_U v²`. The distance is that of the supremum norm. Neither the
-boundedness of `U` nor the size of `diam U` enters the constant. -/
-theorem weighted_caccioppoli_infDist {Λ : ℝ} (hΛ : 1 ≤ Λ) (b : CoefficientField d Λ)
-    {U : Set (Vec d)} {v : Vec d → ℝ} {g : Vec d → Vec d} (hv : H1 U v g)
-    (hdiv : HasWeakDivergence U (fun x => (b x).mulVec (g x)) (fun _ => 0)) :
-    Integrable (fun x => euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2) (volume.restrict U) ∧
-      ∫ x in U, euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2 ≤
-        weightedCaccioppoliConstant d Λ * ∫ x in U, v x ^ 2 := by
-  have hmain := wcac_lintegral_main hΛ b hv hdiv
-  have hnn : ∀ x, 0 ≤ euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2 := fun x =>
-    mul_nonneg (euclideanSq_nonneg _) (sq_nonneg _)
-  have hi2 : Integrable (fun y => v y ^ 2) (volume.restrict U) := hv.1.integrable_sq
-  have hI : ∫⁻ y in U, ENNReal.ofReal (v y ^ 2) = ENNReal.ofReal (∫ y in U, v y ^ 2) :=
-    (ofReal_integral_eq_lintegral_ofReal hi2 (Filter.Eventually.of_forall fun y => sq_nonneg _)).symm
-  have hT : ∫⁻ y in U, ENNReal.ofReal (euclideanSq (g y)) *
-      ENNReal.ofReal (Metric.infDist y Uᶜ ^ 2) =
-      ∫⁻ y in U, ENNReal.ofReal (euclideanSq (g y) * Metric.infDist y Uᶜ ^ 2) :=
-    lintegral_congr fun y => (ENNReal.ofReal_mul (euclideanSq_nonneg _)).symm
-  rw [hT, hI, ← ENNReal.ofReal_mul (by
-    have : 0 ≤ Λ := by linarith
-    positivity)] at hmain
-  have hmeas : AEStronglyMeasurable (fun x => euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2)
-      (volume.restrict U) :=
-    (integrable_euclideanSq_of_memLp hv.2.1).aestronglyMeasurable.mul
-      ((Metric.continuous_infDist_pt Uᶜ).pow 2).aestronglyMeasurable
-  have hfin : ∫⁻ y in U, ENNReal.ofReal (euclideanSq (g y) * Metric.infDist y Uᶜ ^ 2) < ⊤ :=
-    lt_of_le_of_lt hmain ENNReal.ofReal_lt_top
-  have hint : Integrable (fun x => euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2)
-      (volume.restrict U) :=
-    ⟨hmeas, (hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall hnn)).2 hfin⟩
-  refine ⟨hint, ?_⟩
-  have hC := weightedCaccioppoliConstant_nonneg d hΛ
-  have h1 := ofReal_integral_eq_lintegral_ofReal hint (Filter.Eventually.of_forall hnn)
-  rw [← h1] at hmain
-  exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hC (integral_nonneg fun y => sq_nonneg _))).1
-    hmain
+/-- **The weighted Caccioppoli inequality on `U_ε`** (Step 2 of the proof of Proposition 6.19,
+AKM 17030-17040). For a bounded open `U`, `d ≥ 1`, `ε > 0`, `v ∈ H¹(U)` with weak gradient `g` and
+`∇·(b g) = 0` weakly in `U`, the sum of `weighted_caccioppoli_shell` over the radii
+`r = 2^{-k} diam U ≥ ε/4` gives `∫_{U_ε} |g|² dist(·, Uᶜ)² ≤ C(d, Λ) ∫_U v²`. -/
+theorem weighted_caccioppoli_interior {Λ : ℝ} (hΛ : 1 ≤ Λ) (b : CoefficientField d Λ)
+    (hd : 1 ≤ d) {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U)
+    {v : Vec d → ℝ} {g : Vec d → Vec d} (hv : H1 U v g)
+    (hdiv : HasWeakDivergence U (fun x => (b x).mulVec (g x)) (fun _ => 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∫⁻ x in {x | x ∈ U ∧ ε < Metric.infDist x Uᶜ},
+        ENNReal.ofReal (euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2) ≤
+      ENNReal.ofReal (weightedCaccioppoliConstant d Λ) * ∫⁻ x in U, ENNReal.ofReal (v x ^ 2) := by
+  classical
+  have hU : MeasurableSet U := hUo.measurableSet
+  set D := Metric.diam U with hDdef
+  have hD0 : 0 ≤ D := Metric.diam_nonneg
+  set r : ℕ → ℝ := fun k => D / 2 ^ k with hrdef
+  have hr0 : ∀ k, 0 ≤ r k := fun k => by positivity
+  have hrsucc : ∀ k, r k = 2 * r (k + 1) := fun k => by
+    simp only [hrdef, pow_succ]
+    field_simp
+  -- the radii `r ≥ ε/4`
+  set K : Set ℕ := {k | ε / 4 ≤ r k} with hKdef
+  -- every `x ∈ U_ε` lies in a shell `U_{2r} \ U_{4r}` with `r = 2^{-k} diam U ≥ ε/4`
+  have hcover : {x | x ∈ U ∧ ε < Metric.infDist x Uᶜ} ⊆
+      ⋃ k : K, boundaryShell U (2 * r k) (4 * r k) := by
+    rintro x ⟨hxU, hεx⟩
+    set δ := Metric.infDist x Uᶜ with hδdef
+    have hδ0 : 0 < δ := hε.trans hεx
+    have hex : ∃ k, 2 * r k < δ := by
+      obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (2 * D / δ) (by norm_num : (1 : ℝ) < 2)
+      refine ⟨k, ?_⟩
+      have h2 : (0 : ℝ) < 2 ^ k := by positivity
+      rw [div_lt_iff₀ hδ0] at hk
+      show 2 * (D / 2 ^ k) < δ
+      rw [mul_div_assoc', div_lt_iff₀ h2]
+      linarith
+    set k := Nat.find hex with hkdef
+    have h1 : 2 * r k < δ := Nat.find_spec hex
+    have h2 : δ ≤ 4 * r k := by
+      rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+      · have hδD : δ ≤ D := wcac_infDist_le_diam hd hUb x
+        rw [hk0]
+        simp only [hrdef, pow_zero, div_one]
+        linarith
+      · have hmin := Nat.find_min hex (Nat.sub_lt hkpos one_pos)
+        push Not at hmin
+        have e := hrsucc (k - 1)
+        rw [Nat.sub_add_cancel hkpos] at e
+        rw [← hkdef] at hmin
+        linarith
+    have hK : k ∈ K := by
+      show ε / 4 ≤ r k
+      linarith
+    exact Set.mem_iUnion.2 ⟨⟨k, hK⟩, hxU, h1, h2⟩
+  -- each point lies in at most three of the shells `U_r \ U_{5r}`
+  have hthree : ∀ y : Vec d, ∑' k : ℕ, (boundaryShell U (r k) (5 * r k)).indicator
+      (fun x => ENNReal.ofReal (v x ^ 2)) y ≤ 3 * ENNReal.ofReal (v y ^ 2) := by
+    intro y
+    by_cases hy : ∃ k, y ∈ boundaryShell U (r k) (5 * r k)
+    · have hex : ∃ k, r k < Metric.infDist y Uᶜ := by
+        obtain ⟨k, hk⟩ := hy
+        exact ⟨k, hk.2.1⟩
+      set k₀ := Nat.find hex with hk₀def
+      have hk₀ : r k₀ < Metric.infDist y Uᶜ := Nat.find_spec hex
+      have hsupp : ∀ k ∉ Finset.Icc k₀ (k₀ + 2), (boundaryShell U (r k) (5 * r k)).indicator
+          (fun x => ENNReal.ofReal (v x ^ 2)) y = 0 := by
+        intro k hk
+        refine Set.indicator_of_notMem (fun hyk => hk ?_) _
+        have hlo : k₀ ≤ k := Nat.find_min' hex hyk.2.1
+        refine Finset.mem_Icc.2 ⟨hlo, ?_⟩
+        by_contra hhi
+        push Not at hhi
+        -- `r k ≤ r k₀ / 8`, against `dist(y, Uᶜ) ≤ 5 r k` and `r k₀ < dist(y, Uᶜ)`
+        have h8 : 8 * r k ≤ r k₀ := by
+          have hpow : (2 : ℝ) ^ k₀ * 8 ≤ 2 ^ k := by
+            calc (2 : ℝ) ^ k₀ * 8 = 2 ^ (k₀ + 3) := by rw [pow_add]; norm_num
+              _ ≤ 2 ^ k := pow_le_pow_right₀ (by norm_num) (by omega)
+          show 8 * (D / 2 ^ k) ≤ D / 2 ^ k₀
+          rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+          nlinarith
+        have h5 := hyk.2.2
+        have hpos : 0 < Metric.infDist y Uᶜ := lt_of_le_of_lt (hr0 k) hyk.2.1
+        linarith
+      rw [tsum_eq_sum hsupp]
+      calc ∑ k ∈ Finset.Icc k₀ (k₀ + 2), (boundaryShell U (r k) (5 * r k)).indicator
+            (fun x => ENNReal.ofReal (v x ^ 2)) y
+          ≤ ∑ _k ∈ Finset.Icc k₀ (k₀ + 2), ENNReal.ofReal (v y ^ 2) :=
+            Finset.sum_le_sum fun k _ => Set.indicator_le_self' (fun _ _ => zero_le) y
+        _ = 3 * ENNReal.ofReal (v y ^ 2) := by
+            rw [Finset.sum_const, Nat.card_Icc, show k₀ + 2 + 1 - k₀ = 3 by omega, nsmul_eq_mul]
+            norm_num
+    · push Not at hy
+      simp [Set.indicator_of_notMem (hy _)]
+  have hmeasv : AEMeasurable (fun x => ENNReal.ofReal (v x ^ 2)) (volume.restrict U) :=
+    (hv.1.aestronglyMeasurable.aemeasurable.pow_const 2).ennreal_ofReal
+  have hoverlap : ∑' k : K, ∫⁻ x in boundaryShell U (r k) (5 * r k), ENNReal.ofReal (v x ^ 2) ≤
+      3 * ∫⁻ x in U, ENNReal.ofReal (v x ^ 2) := by
+    calc ∑' k : K, ∫⁻ x in boundaryShell U (r k) (5 * r k), ENNReal.ofReal (v x ^ 2)
+        ≤ ∑' k : ℕ, ∫⁻ x in boundaryShell U (r k) (5 * r k), ENNReal.ofReal (v x ^ 2) :=
+          ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective
+            (fun k => ∫⁻ x in boundaryShell U (r k) (5 * r k), ENNReal.ofReal (v x ^ 2))
+      _ = ∑' k : ℕ, ∫⁻ x in U, (boundaryShell U (r k) (5 * r k)).indicator
+            (fun x => ENNReal.ofReal (v x ^ 2)) x := by
+          congr 1
+          funext k
+          exact (wcac_lintegral_indicator (measurableSet_boundaryShell hU _ _)
+            (fun x hx => hx.1) _).symm
+      _ = ∫⁻ x in U, ∑' k : ℕ, (boundaryShell U (r k) (5 * r k)).indicator
+            (fun x => ENNReal.ofReal (v x ^ 2)) x :=
+          (lintegral_tsum fun k => hmeasv.indicator (measurableSet_boundaryShell hU _ _)).symm
+      _ ≤ ∫⁻ x in U, 3 * ENNReal.ofReal (v x ^ 2) := lintegral_mono hthree
+      _ = 3 * ∫⁻ x in U, ENNReal.ofReal (v x ^ 2) := lintegral_const_mul' _ _ (by norm_num)
+  have hconst : ENNReal.ofReal (weightedCaccioppoliConstant d Λ) =
+      ENNReal.ofReal (262144 * Λ) * (((4 * d + 5) ^ d : ℕ) : ℝ≥0∞) * 3 := by
+    have hΛ0 : 0 ≤ 262144 * Λ := by linarith
+    rw [show weightedCaccioppoliConstant d Λ = 262144 * Λ * (((4 * d + 5) ^ d : ℕ) : ℝ) * 3 by
+      unfold weightedCaccioppoliConstant; push_cast; ring,
+      ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul hΛ0, ENNReal.ofReal_natCast]
+    norm_num
+  calc ∫⁻ x in {x | x ∈ U ∧ ε < Metric.infDist x Uᶜ},
+        ENNReal.ofReal (euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2)
+      ≤ ∫⁻ x in ⋃ k : K, boundaryShell U (2 * r k) (4 * r k),
+          ENNReal.ofReal (euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2) := lintegral_mono_set hcover
+    _ ≤ ∑' k : K, ∫⁻ x in boundaryShell U (2 * r k) (4 * r k),
+          ENNReal.ofReal (euclideanSq (g x) * Metric.infDist x Uᶜ ^ 2) := lintegral_iUnion_le _ _
+    _ ≤ ∑' k : K, ENNReal.ofReal (262144 * Λ) * (((4 * d + 5) ^ d : ℕ) : ℝ≥0∞) *
+          ∫⁻ x in boundaryShell U (r k) (5 * r k), ENNReal.ofReal (v x ^ 2) :=
+        ENNReal.tsum_le_tsum fun k => by
+          have hrk : 0 < r k := lt_of_lt_of_le (by linarith) k.2
+          exact weighted_caccioppoli_shell hΛ b hU hv hdiv hrk
+    _ = ENNReal.ofReal (262144 * Λ) * (((4 * d + 5) ^ d : ℕ) : ℝ≥0∞) *
+          ∑' k : K, ∫⁻ x in boundaryShell U (r k) (5 * r k), ENNReal.ofReal (v x ^ 2) :=
+        ENNReal.tsum_mul_left
+    _ ≤ ENNReal.ofReal (262144 * Λ) * (((4 * d + 5) ^ d : ℕ) : ℝ≥0∞) *
+          (3 * ∫⁻ x in U, ENNReal.ofReal (v x ^ 2)) := by gcongr
+    _ = _ := by rw [hconst]; ring
 
-/-- **The weighted Caccioppoli inequality for `a(·/ε)`** (Step 2 of the proof of Proposition 6.19).
-If `U` is open, `v ∈ H¹(U)` has weak gradient `gv` and `∇·(a(·/ε) gv) = 0` weakly in `U`, then, for
-the weight `ρ = ε ∨ dist(·, Uᶜ)` of (6.58),
-`∫_U |gv|² ρ² ≤ C(d, Λ) ∫_U v² + ε² ∫_U |gv|²`. -/
-theorem weighted_caccioppoli_rescaled {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {ε : ℝ}
-    (hε : 0 < ε) {U : Set (Vec d)} {v : Vec d → ℝ} {gv : Vec d → Vec d} (hv : H1 U v gv)
+/-! ## The weight `ρ_U^ε = ε ∨ dist(·, Uᶜ)` -/
+
+/-- **The weighted Caccioppoli inequality for `a(·/ε)`** (Step 2 of the proof of Proposition 6.19,
+AKM 17017-17053). For a bounded open `U`, `d ≥ 1`, `ε > 0`, `v ∈ H¹(U)` with weak gradient `gv` and
+`∇·(a(·/ε) gv) = 0` weakly in `U`, and the weight `ρ = ε ∨ dist(·, Uᶜ)` of (6.58):
+`|gv|² ρ²` is integrable on `U` and `∫_U |gv|² ρ² ≤ C(d, Λ) ∫_U v² + ε² ∫_U |gv|²`. As printed, the
+integral over `U_ε`, where `ρ = dist(·, Uᶜ)`, is bounded by `weighted_caccioppoli_interior`, and on
+`U \ U_ε` the weight is `ρ = ε`. -/
+theorem weighted_caccioppoli_rescaled {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
+    (hd : 1 ≤ d) {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) {v : Vec d → ℝ} {gv : Vec d → Vec d} (hv : H1 U v gv)
     (hdiv : HasWeakDivergence U (fun x => (a (ε⁻¹ • x)).mulVec (gv x)) (fun _ => 0)) :
-    ∫ x in U, euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2 ≤
-      weightedCaccioppoliConstant d Λ * (∫ x in U, v x ^ 2) +
-        ε ^ 2 * ∫ x in U, euclideanSq (gv x) := by
-  obtain ⟨hint, hle⟩ := weighted_caccioppoli_infDist hΛ (rescaledCoefficientField a hε.ne') hv hdiv
+    Integrable (fun x => euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2)
+        (volume.restrict U) ∧
+      ∫ x in U, euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2 ≤
+        weightedCaccioppoliConstant d Λ * (∫ x in U, v x ^ 2) +
+          ε ^ 2 * ∫ x in U, euclideanSq (gv x) := by
+  set A : Set (Vec d) := {x | ε < Metric.infDist x Uᶜ} with hAdef
+  have hA : MeasurableSet A :=
+    measurableSet_lt measurable_const (Metric.continuous_infDist_pt (Uᶜ : Set (Vec d))).measurable
+  have hU : MeasurableSet U := hUo.measurableSet
+  set G : Vec d → ℝ≥0∞ := fun x =>
+    ENNReal.ofReal (euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2) with hGdef
+  -- on `U_ε`: `ρ = dist(·, Uᶜ)`
+  have hin : ∫⁻ x in A ∩ U, G x ≤
+      ENNReal.ofReal (weightedCaccioppoliConstant d Λ) * ∫⁻ x in U, ENNReal.ofReal (v x ^ 2) := by
+    have e : A ∩ U = {x | x ∈ U ∧ ε < Metric.infDist x Uᶜ} := by
+      ext x
+      exact ⟨fun h => ⟨h.2, h.1⟩, fun h => ⟨h.2, h.1⟩⟩
+    have hpt : ∀ x ∈ A ∩ U, G x =
+        ENNReal.ofReal (euclideanSq (gv x) * Metric.infDist x Uᶜ ^ 2) := fun x hx => by
+      have h : ε < Metric.infDist x Uᶜ := hx.1
+      simp only [hGdef, max_eq_right h.le]
+    calc ∫⁻ x in A ∩ U, G x
+        ≤ ∫⁻ x in A ∩ U, ENNReal.ofReal (euclideanSq (gv x) * Metric.infDist x Uᶜ ^ 2) :=
+          setLIntegral_mono' (hA.inter hU) fun x hx => (hpt x hx).le
+      _ ≤ _ := by
+          rw [e]
+          exact weighted_caccioppoli_interior hΛ (rescaledCoefficientField a hε.ne') hd hUo hUb hv
+            hdiv hε
+  -- on `U \ U_ε`: `ρ = ε`
+  have hout : ∫⁻ x in Aᶜ ∩ U, G x ≤
+      ENNReal.ofReal (ε ^ 2) * ∫⁻ x in U, ENNReal.ofReal (euclideanSq (gv x)) := by
+    have hpt : ∀ x ∈ Aᶜ ∩ U, G x ≤ ENNReal.ofReal (ε ^ 2) * ENNReal.ofReal (euclideanSq (gv x)) :=
+      fun x hx => by
+        have hx' : Metric.infDist x Uᶜ ≤ ε := not_lt.1 (show ¬ (ε < Metric.infDist x Uᶜ) from hx.1)
+        simp only [hGdef, max_eq_left hx']
+        rw [← ENNReal.ofReal_mul (by positivity), mul_comm]
+    calc ∫⁻ x in Aᶜ ∩ U, G x
+        ≤ ∫⁻ x in Aᶜ ∩ U, ENNReal.ofReal (ε ^ 2) * ENNReal.ofReal (euclideanSq (gv x)) :=
+          setLIntegral_mono' (hA.compl.inter hU) hpt
+      _ = ENNReal.ofReal (ε ^ 2) * ∫⁻ x in Aᶜ ∩ U, ENNReal.ofReal (euclideanSq (gv x)) :=
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      _ ≤ _ := by gcongr; exact Set.inter_subset_right
+  have hsplit : ∫⁻ x in U, G x = (∫⁻ x in A ∩ U, G x) + ∫⁻ x in Aᶜ ∩ U, G x := by
+    rw [← lintegral_add_compl (μ := volume.restrict U) G hA, Measure.restrict_restrict hA,
+      Measure.restrict_restrict hA.compl]
   have hgi : Integrable (fun x => euclideanSq (gv x)) (volume.restrict U) :=
     integrable_euclideanSq_of_memLp hv.2.1
-  have hpt : ∀ x, euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2 ≤
-      euclideanSq (gv x) * Metric.infDist x Uᶜ ^ 2 + ε ^ 2 * euclideanSq (gv x) := fun x => by
-    have h1 : (max ε (Metric.infDist x Uᶜ)) ^ 2 ≤ ε ^ 2 + Metric.infDist x Uᶜ ^ 2 := by
-      rcases le_total ε (Metric.infDist x Uᶜ) with h | h
-      · rw [max_eq_right h]
-        nlinarith [sq_nonneg ε]
-      · rw [max_eq_left h]
-        nlinarith [sq_nonneg (Metric.infDist x Uᶜ)]
-    nlinarith [mul_le_mul_of_nonneg_left h1 (euclideanSq_nonneg (gv x))]
-  calc ∫ x in U, euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2
-      ≤ ∫ x in U, (euclideanSq (gv x) * Metric.infDist x Uᶜ ^ 2 + ε ^ 2 * euclideanSq (gv x)) :=
-        integral_mono_of_nonneg (Filter.Eventually.of_forall fun x =>
-          mul_nonneg (euclideanSq_nonneg _) (sq_nonneg _))
-          (hint.add (hgi.const_mul _)) (Filter.Eventually.of_forall hpt)
-    _ = (∫ x in U, euclideanSq (gv x) * Metric.infDist x Uᶜ ^ 2) +
-          ε ^ 2 * ∫ x in U, euclideanSq (gv x) := by
-        rw [integral_add hint (hgi.const_mul _), integral_const_mul]
-    _ ≤ _ := add_le_add hle le_rfl
+  have hvi : Integrable (fun y => v y ^ 2) (volume.restrict U) := hv.1.integrable_sq
+  have hIv : ∫⁻ y in U, ENNReal.ofReal (v y ^ 2) = ENNReal.ofReal (∫ y in U, v y ^ 2) :=
+    (ofReal_integral_eq_lintegral_ofReal hvi (Filter.Eventually.of_forall fun y => sq_nonneg _)).symm
+  have hIg : ∫⁻ y in U, ENNReal.ofReal (euclideanSq (gv y)) =
+      ENNReal.ofReal (∫ y in U, euclideanSq (gv y)) :=
+    (ofReal_integral_eq_lintegral_ofReal hgi
+      (Filter.Eventually.of_forall fun y => euclideanSq_nonneg _)).symm
+  have hC := weightedCaccioppoliConstant_nonneg d hΛ
+  have hv0 : 0 ≤ ∫ y in U, v y ^ 2 := integral_nonneg fun y => sq_nonneg _
+  have hg0 : 0 ≤ ∫ y in U, euclideanSq (gv y) := integral_nonneg fun y => euclideanSq_nonneg _
+  have htot : ∫⁻ x in U, G x ≤ ENNReal.ofReal (weightedCaccioppoliConstant d Λ *
+      (∫ x in U, v x ^ 2) + ε ^ 2 * ∫ x in U, euclideanSq (gv x)) := by
+    rw [hsplit, ENNReal.ofReal_add (mul_nonneg hC hv0) (mul_nonneg (sq_nonneg _) hg0),
+      ENNReal.ofReal_mul hC, ENNReal.ofReal_mul (sq_nonneg _), ← hIv, ← hIg]
+    exact add_le_add hin hout
+  have hnn : ∀ x, 0 ≤ euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2 := fun x =>
+    mul_nonneg (euclideanSq_nonneg _) (sq_nonneg _)
+  have hmeas : AEStronglyMeasurable
+      (fun x => euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2) (volume.restrict U) :=
+    hgi.aestronglyMeasurable.mul
+      ((continuous_const.max (Metric.continuous_infDist_pt Uᶜ)).pow 2).aestronglyMeasurable
+  have hint : Integrable (fun x => euclideanSq (gv x) * (max ε (Metric.infDist x Uᶜ)) ^ 2)
+      (volume.restrict U) :=
+    ⟨hmeas, (hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall hnn)).2
+      (lt_of_le_of_lt htot ENNReal.ofReal_lt_top)⟩
+  refine ⟨hint, ?_⟩
+  rw [← ofReal_integral_eq_lintegral_ofReal hint (Filter.Eventually.of_forall hnn)] at htot
+  exact (ENNReal.ofReal_le_ofReal_iff (add_nonneg (mul_nonneg hC hv0)
+    (mul_nonneg (sq_nonneg _) hg0))).1 htot
 
 end QSH

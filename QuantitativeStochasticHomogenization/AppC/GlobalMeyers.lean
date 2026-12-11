@@ -78,34 +78,35 @@ theorem memLp_coefficient_mulVec_apply_of_coord {Λ : ℝ} (hΛ : 0 ≤ Λ) (a :
   simp only [Real.norm_eq_abs, abs_of_nonneg hn]
   exact (abs_coord_le_euclideanNorm _ i).trans (euclideanNorm_coefficient_mulVec_le a hΛ x (G x))
 
-/-- **Theorem C.7 (global Meyers estimate) for zero boundary data**, on a domain with boundary
-density. For `d ≥ 2`, an open set `U ⊆ B_R` of positive measure with boundary density
-`c ∈ (0, 1]` up to the scale `2R`, there are `δ > 0` and `C < ∞` (depending on `d`, `Λ`, `U`)
-such that, for `p ∈ (2, ∞)`, `h = f + ∇·F ∈ W^{-1,p}(U)` with `f ∈ L²(U)`, `F ∈ L²(U; ℝ^d)` and
-`u ∈ H¹₀(U)` solving `-∇·(a∇u) = h` in `U`,
-`‖∇u‖_{L̲^{(2+δ)∧p}(U)} ≤ C ‖h‖_{W̲^{-1,(2+δ)∧p}(U)}`. -/
-theorem theorem_C_7_zero_of_boundaryDensity (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
-    {U : Set (Vec d)} (hUo : IsOpen U) (hU0 : volume U ≠ 0) {R c : ℝ} (hR : 0 < R)
-    (hUR : U ⊆ ball 0 R) (hc : 0 < c) (hc1 : c ≤ 1) (hden : HasBoundaryDensity U c (2 * R)) :
-    ∃ δ C : ℝ, 0 < δ ∧ 0 ≤ C ∧ ∀ p : ℝ, 2 < p → ∀ (a : CoefficientField d Λ)
-      (u : Vec d → ℝ) (g : Vec d → Vec d) (f : Vec d → ℝ) (F : Vec d → Vec d),
-      H01 U u g → MemLp f 2 (volume.restrict U) →
-      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
-      negativeSobolevOneNorm p U f F ≠ ⊤ →
-      HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
-      PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ) p)) (fun x => euclideanNorm (g x)) ≤
-        ENNReal.ofReal C * negativeSobolevOneNorm (min (2 + δ) p) U f F := by
+/-- ROUTE DEVIATION (erratum E-C.1-q): Lemma C.4 at `q = max(2_*, 3/2)`, as in
+`theorem_C_7_zero_of_boundaryDensity` below.
+
+**Theorem C.7 for zero boundary data, with the constants before the domain** (Filled gap
+(L331-unif): the class form of (C.15) used for Lemma 3.31). For `d ≥ 2` and `c ∈ (0, 1]`
+there is `δ(d, Λ, c) > 0`, and for `R, v > 0` a constant `C(d, Λ, c, R, v)`, such that the
+estimate of `theorem_C_7_zero_of_boundaryDensity` holds with these `δ, C` on every open set
+`U ⊆ B_R` with `|U| ≥ v` and boundary density `c` up to the scale `2R`. The proof is that of
+`theorem_C_7_zero_of_boundaryDensity`: `K₈` of Corollary C.9 depends only on `(d, Λ, c)`
+(`reverseHolder_eighth_global_uniform`), hence so does `δ` of Lemma C.4, and the constants of
+(C.17) (`energyConstantC8`), of Remark B.6 and of the volume ratio `|B_R|/|U|` are nonincreasing
+in `|U|`. -/
+theorem theorem_C_7_zero_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {c : ℝ} (hc : 0 < c)
+    (hc1 : c ≤ 1) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ {R v : ℝ}, 0 < R → 0 < v → ∃ C : ℝ, 0 ≤ C ∧
+      ∀ U : Set (Vec d), IsOpen U → U ⊆ ball 0 R → v ≤ volume.real U →
+      HasBoundaryDensity U c (2 * R) →
+        ∀ p : ℝ, 2 < p → ∀ (a : CoefficientField d Λ)
+        (u : Vec d → ℝ) (g : Vec d → Vec d) (f : Vec d → ℝ) (F : Vec d → Vec d),
+        H01 U u g → MemLp f 2 (volume.restrict U) →
+        (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
+        negativeSobolevOneNorm p U f F ≠ ⊤ →
+        HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
+        PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ) p)) (fun x => euclideanNorm (g x)) ≤
+          ENNReal.ofReal C * negativeSobolevOneNorm (min (2 + δ) p) U f F := by
   have hd0 : 0 < d := by omega
+  have : NeZero d := ⟨hd0.ne'⟩
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hUb : Bornology.IsBounded U := (isBounded_ball 0 R).subset hUR
-  have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hUm : MeasurableSet U := hUo.measurableSet
-  have hR2 : 0 < 2 * R := by linarith
-  have hUR2 : U ⊆ ball 0 (2 * R) := hUR.trans (ball_subset_ball_of_norm (by
-    have : euclideanNorm ((0 : Vec d) - 0) = 0 := by simp [euclideanNorm, euclideanSq, dot]
-    linarith))
-  obtain ⟨C₀, hC₀, h17⟩ := lemma_C_8_energy hΛ hUo hUb hU0
-  obtain ⟨K₈, hK₈, h8⟩ := reverseHolder_eighth_global hd hΛ hUo hc hc1 hden
+  obtain ⟨K₈, hK₈, h8u⟩ := reverseHolder_eighth_global_uniform (d := d) hd hΛ hc hc1
   set s₀ : ℝ := 2 * d / (d + 2) with hs₀
   have hs₀2 : s₀ < 2 := by
     rw [hs₀, div_lt_iff₀ (by linarith)]
@@ -116,11 +117,51 @@ theorem theorem_C_7_zero_of_boundaryDensity (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 �
   set K := max (10 ^ d * 2 ^ d * K₈) 1 with hKdef
   obtain ⟨δ, C₄, hδ, hδ1, hC₄, hG⟩ := lemma_C_4 (d := d) hq01 hq02
     (le_max_right (10 ^ d * 2 ^ d * K₈) (1 : ℝ))
-  set CB := boundedDivergenceRepresentationConstant d U R with hCBdef
-  have hCB : 0 ≤ CB := boundedDivergenceRepresentationConstant_nonneg d U hR.le
-  set M := max (volume.real (ball (0 : Vec d) R) / volume.real U) 1 with hMdef
+  refine ⟨δ, hδ, fun {R v} hR hv => ?_⟩
+  have hvd : 0 ≤ v ^ (-(1 : ℝ) / d) := Real.rpow_nonneg hv.le _
+  set C₀ : ℝ := v ^ (-(1 : ℝ) / d) * Real.sqrt (testPoincareConstant d * (2 * R) ^ 2) + d
+    with hC₀def
+  set CB : ℝ := 2 * (2 ^ d + 1) * (R * v ^ (-(1 : ℝ) / d)) + d with hCBdef
+  have hC₀ : 0 < C₀ := by positivity
+  have hCB : 0 ≤ CB := by positivity
+  set M := max (volume.real (ball (0 : Vec d) R) / v) 1 with hMdef
   have hM1 : 1 ≤ M := le_max_right _ _
-  refine ⟨δ, M * C₄ * (C₀ + CB), hδ, by positivity, ?_⟩
+  refine ⟨M * C₄ * (C₀ + CB), by positivity, fun U hUo hUR hvU hden => ?_⟩
+  have hUb : Bornology.IsBounded U := (isBounded_ball 0 R).subset hUR
+  have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hUm : MeasurableSet U := hUo.measurableSet
+  have hU0 : volume U ≠ 0 := fun h => by
+    rw [measureReal_def, h, ENNReal.toReal_zero] at hvU
+    linarith
+  have hR2 : 0 < 2 * R := by linarith
+  have hUR2 : U ⊆ ball 0 (2 * R) := hUR.trans (ball_subset_ball_of_norm (by
+    have : euclideanNorm ((0 : Vec d) - 0) = 0 := by simp [euclideanNorm, euclideanSq, dot]
+    linarith))
+  have hVle : (volume U).toReal ^ (-(1 : ℝ) / d) ≤ v ^ (-(1 : ℝ) / d) :=
+    Real.rpow_le_rpow_of_nonpos hv hvU (by
+      have : (0 : ℝ) < d := by exact_mod_cast hd0
+      exact div_nonpos_of_nonpos_of_nonneg (by norm_num) this.le)
+  have hUcube : U ⊆ cube 0 (2 * R) := fun x hx i => by
+    have h1 := abs_apply_le_euclideanNorm'' (x - 0) i
+    have h2 : euclideanNorm (x - 0) < R := hUR hx
+    simp only [Pi.sub_apply, Pi.zero_apply, sub_zero] at h1 h2 ⊢
+    linarith
+  have h17 : ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d)
+      (f : Vec d → ℝ) (F : Vec d → Vec d), H01 U u g →
+      MemLp f 2 (volume.restrict U) →
+      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
+      HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
+      ENNReal.ofReal (vectorRms volume U g) ≤
+        ENNReal.ofReal C₀ * negativeSobolevOneNorm 2 U f F := fun a u g f F hu hf hF hdiv =>
+    (lemma_C_8_energy_of_subset_cube hΛ hUo hUb hU0 hR2 hUcube a u g f F hu hf hF
+      hdiv).trans (by
+        gcongr
+        rw [energyConstantC8, hC₀def]
+        gcongr)
+  have h8 := h8u U hUo (2 * R) hden
+  have hCBU : boundedDivergenceRepresentationConstant d U R ≤ CB := by
+    rw [boundedDivergenceRepresentationConstant, hCBdef]
+    gcongr
   intro p hp a u g f F hu hf hF hfin hdiv
   set s := min (2 + δ) p with hsdef
   have hs2 : 2 < s := lt_min (by linarith) hp
@@ -184,13 +225,11 @@ theorem theorem_C_7_zero_of_boundaryDensity (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 �
   -- back to `U`
   have hvolU : volume (ball (0 : Vec d) R) ≤ ENNReal.ofReal M * volume U := by
     refine volume_le_ofReal_mul_of_real (volume_ball_ne_top' 0 R) hUt (by positivity) ?_
-    have hUpos : 0 < volume.real U := by
-      rw [measureReal_def]
-      exact ENNReal.toReal_pos hU0 hUt
     calc volume.real (ball (0 : Vec d) R)
-        = volume.real (ball (0 : Vec d) R) / volume.real U * volume.real U := by
-          field_simp
-      _ ≤ M * volume.real U := by gcongr; exact le_max_left _ _
+        = volume.real (ball (0 : Vec d) R) / v * v := by field_simp
+      _ ≤ M * volume.real U := by
+          gcongr
+          exact le_max_left _ _
   have hs1'' : (1 : ℝ≥0∞) ≤ ENNReal.ofReal s := hs1'
   have hlhs : PDE.eLpMeanNormOn U (ENNReal.ofReal s) (fun x => euclideanNorm (g x)) ≤
       ENNReal.ofReal M * PDE.eLpMeanNormOn (ball 0 R) (ENNReal.ofReal s) F₁ := by
@@ -211,7 +250,7 @@ theorem theorem_C_7_zero_of_boundaryDensity (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 �
     refine (eLpMeanNormOn_le_of_eq_zero_off hUR2 hUm hB2m (volume_ball_ne_top' 0 (2 * R))
       (fun x hx => euclideanNorm_indicator_of_notMem hx.2) _).trans ?_
     rw [eLpMeanNormOn_indicator_eq subset_rfl hUm H]
-    exact hHnorm
+    exact hHnorm.trans (by gcongr)
   calc PDE.eLpMeanNormOn U (ENNReal.ofReal s) (fun x => euclideanNorm (g x))
       ≤ ENNReal.ofReal M * PDE.eLpMeanNormOn (ball 0 R) (ENNReal.ofReal s) F₁ := hlhs
     _ ≤ ENNReal.ofReal M * (ENNReal.ofReal C₄ * (ENNReal.ofReal C₀ *
@@ -223,6 +262,37 @@ theorem theorem_C_7_zero_of_boundaryDensity (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 �
         rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
           ENNReal.ofReal_add hC₀.le hCB]
         ring
+
+/-- ROUTE DEVIATION (erratum E-C.1-q, approved 2026-12-10): the print applies Lemma C.4 with
+`q = 2_* = 2d/(d+2)` (AKM 28969-28970), which is `1` for `d = 2`, outside the range `(1, 2)` of
+the lemma; `q = max(2_*, 3/2)` is used, and (C.7) at `q` follows from (C.6) at `2_*` by Hölder's
+inequality.
+The proof of Theorem C.7 follows that of Theorem C.1 (AKM 29067).
+
+**Theorem C.7 (global Meyers estimate) for zero boundary data**, on a domain with boundary
+density. For `d ≥ 2`, an open set `U ⊆ B_R` of positive measure with boundary density
+`c ∈ (0, 1]` up to the scale `2R`, there are `δ > 0` and `C < ∞` (depending on `d`, `Λ`, `U`)
+such that, for `p ∈ (2, ∞)`, `h = f + ∇·F ∈ W^{-1,p}(U)` with `f ∈ L²(U)`, `F ∈ L²(U; ℝ^d)` and
+`u ∈ H¹₀(U)` solving `-∇·(a∇u) = h` in `U`,
+`‖∇u‖_{L̲^{(2+δ)∧p}(U)} ≤ C ‖h‖_{W̲^{-1,(2+δ)∧p}(U)}`. -/
+theorem theorem_C_7_zero_of_boundaryDensity (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {U : Set (Vec d)} (hUo : IsOpen U) (hU0 : volume U ≠ 0) {R c : ℝ} (hR : 0 < R)
+    (hUR : U ⊆ ball 0 R) (hc : 0 < c) (hc1 : c ≤ 1) (hden : HasBoundaryDensity U c (2 * R)) :
+    ∃ δ C : ℝ, 0 < δ ∧ 0 ≤ C ∧ ∀ p : ℝ, 2 < p → ∀ (a : CoefficientField d Λ)
+      (u : Vec d → ℝ) (g : Vec d → Vec d) (f : Vec d → ℝ) (F : Vec d → Vec d),
+      H01 U u g → MemLp f 2 (volume.restrict U) →
+      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
+      negativeSobolevOneNorm p U f F ≠ ⊤ →
+      HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
+      PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ) p)) (fun x => euclideanNorm (g x)) ≤
+        ENNReal.ofReal C * negativeSobolevOneNorm (min (2 + δ) p) U f F := by
+  obtain ⟨δ, hδ, h⟩ := theorem_C_7_zero_uniform (d := d) hd hΛ hc hc1
+  have hUt : volume U ≠ ⊤ :=
+    ((isBounded_ball 0 R).subset hUR).measure_lt_top.ne
+  obtain ⟨C, hC, hU⟩ := h hR (v := volume.real U) (by
+    rw [measureReal_def]
+    exact ENNReal.toReal_pos hU0 hUt)
+  exact ⟨δ, C, hδ, hC, hU U hUo hUR le_rfl hden⟩
 
 /-- The Euclidean norm is nonnegative, so it is its own absolute value. -/
 theorem norm_euclideanNorm (v : Vec d) : ‖euclideanNorm v‖ = euclideanNorm v :=
@@ -266,38 +336,42 @@ theorem negativeSobolevOneNorm_add_le {U : Set (Vec d)} {s : ℝ} {f : Vec d →
             sobolevOneTestNorm (ENNReal.ofReal (s / (s - 1))) U ψ ≤ 1} =>
               ENNReal.ofReal |distributionPairing U (fun _ => 0) G ψ.1|) ⟨ψ, htest, hT⟩)
 
-/-- **Theorem C.7 (global Meyers estimate)** on a domain with boundary density. For `d ≥ 2`, an
-open set `U ⊆ B_R` of positive measure with boundary density `c ∈ (0, 1]` up to the scale `2R`,
-there are `δ > 0` and `C < ∞` (depending on `d`, `Λ`, `U`) such that, for `p ∈ (2, ∞)`,
-`h = f + ∇·F ∈ W^{-1,p}(U)` with `f ∈ L²(U)`, `F ∈ L²(U; ℝ^d)`, a boundary datum
-`w ∈ W^{1,p}(U)` with weak gradient `G`, and `u ∈ w + H¹₀(U)` with weak gradient `g` solving
-`-∇·(a∇u) = h` in `U`,
-`‖∇u‖_{L̲^{(2+δ)∧p}(U)} ≤ C (‖∇w‖_{L̲^{(2+δ)∧p}(U)} + ‖h‖_{W̲^{-1,(2+δ)∧p}(U)})` (C.15).
-As in the book, `u - w ∈ H¹₀(U)` solves the equation with `F + a∇w` in place of `F`. -/
-theorem theorem_C_7_of_boundaryDensity (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
-    {U : Set (Vec d)} (hUo : IsOpen U) (hU0 : volume U ≠ 0) {R c : ℝ} (hR : 0 < R)
-    (hUR : U ⊆ ball 0 R) (hc : 0 < c) (hc1 : c ≤ 1) (hden : HasBoundaryDensity U c (2 * R)) :
-    ∃ δ C : ℝ, 0 < δ ∧ 0 ≤ C ∧ ∀ p : ℝ, 2 < p → ∀ (a : CoefficientField d Λ)
-      (u w : Vec d → ℝ) (g G : Vec d → Vec d) (f : Vec d → ℝ) (F : Vec d → Vec d),
-      IsW1p U (ENNReal.ofReal p) w G →
-      H01 U (fun x => u x - w x) (fun x => g x - G x) →
-      MemLp f 2 (volume.restrict U) →
-      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
-      negativeSobolevOneNorm p U f F ≠ ⊤ →
-      HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
-      PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ) p)) (fun x => euclideanNorm (g x)) ≤
-        ENNReal.ofReal C * (PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ) p))
-            (fun x => euclideanNorm (G x)) +
-          negativeSobolevOneNorm (min (2 + δ) p) U f F) := by
-  obtain ⟨δ, C, hδ, hC, h0⟩ := theorem_C_7_zero_of_boundaryDensity hd hΛ hUo hU0 hR hUR hc hc1
-    hden
+/-- **Theorem C.7 (global Meyers estimate), with the constants before the domain** (Filled gap
+(L331-unif)): for `d ≥ 2` and `c ∈ (0, 1]` there is `δ(d, Λ, c) > 0`, and for `R, v > 0` a
+constant `C(d, Λ, c, R, v)`, such that (C.15) holds with these `δ, C` on every open set `U ⊆ B_R`
+with `|U| ≥ v` and boundary density `c` up to the scale `2R`. The reduction to zero boundary data
+is that of `theorem_C_7_of_boundaryDensity`, on `theorem_C_7_zero_uniform`. -/
+theorem theorem_C_7_of_boundaryDensity_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {c : ℝ}
+    (hc : 0 < c) (hc1 : c ≤ 1) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ {R v : ℝ}, 0 < R → 0 < v → ∃ C : ℝ, 0 ≤ C ∧
+      ∀ U : Set (Vec d), IsOpen U → U ⊆ ball 0 R → v ≤ volume.real U →
+      HasBoundaryDensity U c (2 * R) →
+      ∀ p : ℝ, 2 < p → ∀ (a : CoefficientField d Λ)
+        (u w : Vec d → ℝ) (g G : Vec d → Vec d) (f : Vec d → ℝ) (F : Vec d → Vec d),
+        IsW1p U (ENNReal.ofReal p) w G →
+        H01 U (fun x => u x - w x) (fun x => g x - G x) →
+        MemLp f 2 (volume.restrict U) →
+        (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
+        negativeSobolevOneNorm p U f F ≠ ⊤ →
+        HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
+        PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ) p)) (fun x => euclideanNorm (g x)) ≤
+          ENNReal.ofReal C * (PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ) p))
+              (fun x => euclideanNorm (G x)) +
+            negativeSobolevOneNorm (min (2 + δ) p) U f F) := by
+  obtain ⟨δ, hδ, hz⟩ := theorem_C_7_zero_uniform (d := d) hd hΛ hc hc1
   have hΛ0 : 0 ≤ Λ := by linarith
-  refine ⟨δ, C * Λ + C + 1, hδ, by nlinarith, ?_⟩
+  refine ⟨δ, hδ, fun {R v} hR hv => ?_⟩
+  obtain ⟨C, hC, hzU⟩ := hz hR hv
+  refine ⟨C * Λ + C + 1, by nlinarith, fun U hUo hUR hvU hden => ?_⟩
+  have h0 := hzU U hUo hUR hvU hden
   intro p hp a u w g G f F hw hu hf hF hfin hdiv
   have hG : ∀ i, MemLp (fun x => G x i) (ENNReal.ofReal p) (volume.restrict U) :=
     fun i => hw.2.1.eval i
   have hUb : Bornology.IsBounded U := (isBounded_ball 0 R).subset hUR
   have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hU0 : volume U ≠ 0 := fun h => by
+    rw [measureReal_def, h, ENNReal.toReal_zero] at hvU
+    linarith
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
   set s := min (2 + δ) p with hsdef
   have hs2 : 2 < s := lt_min (by linarith) hp
@@ -386,5 +460,36 @@ theorem theorem_C_7_of_boundaryDensity (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ
         · rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add (mul_nonneg hC hΛ0) zero_le_one]
           exact ENNReal.ofReal_le_ofReal (by linarith)
     _ = ENNReal.ofReal (C * Λ + C + 1) * (X + Y) := by ring
+
+/-- **Theorem C.7 (global Meyers estimate)** on a domain with boundary density. For `d ≥ 2`, an
+open set `U ⊆ B_R` of positive measure with boundary density `c ∈ (0, 1]` up to the scale `2R`,
+there are `δ > 0` and `C < ∞` (depending on `d`, `Λ`, `U`) such that, for `p ∈ (2, ∞)`,
+`h = f + ∇·F ∈ W^{-1,p}(U)` with `f ∈ L²(U)`, `F ∈ L²(U; ℝ^d)`, a boundary datum
+`w ∈ W^{1,p}(U)` with weak gradient `G`, and `u ∈ w + H¹₀(U)` with weak gradient `g` solving
+`-∇·(a∇u) = h` in `U`,
+`‖∇u‖_{L̲^{(2+δ)∧p}(U)} ≤ C (‖∇w‖_{L̲^{(2+δ)∧p}(U)} + ‖h‖_{W̲^{-1,(2+δ)∧p}(U)})` (C.15).
+As in the book, `u - w ∈ H¹₀(U)` solves the equation with `F + a∇w` in place of `F`. -/
+theorem theorem_C_7_of_boundaryDensity (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {U : Set (Vec d)} (hUo : IsOpen U) (hU0 : volume U ≠ 0) {R c : ℝ} (hR : 0 < R)
+    (hUR : U ⊆ ball 0 R) (hc : 0 < c) (hc1 : c ≤ 1) (hden : HasBoundaryDensity U c (2 * R)) :
+    ∃ δ C : ℝ, 0 < δ ∧ 0 ≤ C ∧ ∀ p : ℝ, 2 < p → ∀ (a : CoefficientField d Λ)
+      (u w : Vec d → ℝ) (g G : Vec d → Vec d) (f : Vec d → ℝ) (F : Vec d → Vec d),
+      IsW1p U (ENNReal.ofReal p) w G →
+      H01 U (fun x => u x - w x) (fun x => g x - G x) →
+      MemLp f 2 (volume.restrict U) →
+      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
+      negativeSobolevOneNorm p U f F ≠ ⊤ →
+      HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
+      PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ) p)) (fun x => euclideanNorm (g x)) ≤
+        ENNReal.ofReal C * (PDE.eLpMeanNormOn U (ENNReal.ofReal (min (2 + δ) p))
+            (fun x => euclideanNorm (G x)) +
+          negativeSobolevOneNorm (min (2 + δ) p) U f F) := by
+  obtain ⟨δ, hδ, h⟩ := theorem_C_7_of_boundaryDensity_uniform (d := d) hd hΛ hc hc1
+  have hUt : volume U ≠ ⊤ :=
+    ((isBounded_ball 0 R).subset hUR).measure_lt_top.ne
+  obtain ⟨C, hC, hU⟩ := h hR (v := volume.real U) (by
+    rw [measureReal_def]
+    exact ENNReal.toReal_pos hU0 hUt)
+  exact ⟨δ, C, hδ, hC, hU U hUo hUR le_rfl hden⟩
 
 end QSH

@@ -1098,7 +1098,8 @@ theorem ofReal_sq_eq_enorm_rpow_two (a : ℝ) : ENNReal.ofReal (a ^ 2) = ‖a‖
 AKM.txt 30083-30110): for a test `ψ` in the unit ball of `W^{m,q}(B₁)`, `q = p/(p - 1)`,
 `|∫ F ψ| ≤ C ‖(∫_0^1 t^m |Φ(t) ∗ F|² dt/t)^{1/2}‖_{L^p(Ψ)}`. The Taylor formula (D.21) is of the
 order `k` with `k - 1 ≤ α/2 < k`, `α = m`: AKM.txt 29806 prints "k − 1 ⩽ 2α < k", where `2α` is the
-fraction `α/2` (as "2t" in (D.22) is `t/2`), so `k = ⌊m/2⌋ + 1`. The terms `j < k` (D.24) use
+fraction `α/2` (as "2t" in (D.22) is `t/2`), so `k = ⌊m/2⌋ + 1` (any `k` with `2k > α` works,
+since (D.3) is used for `∇^{2k}`, and the smallest is taken). The terms `j < k` (D.24) use
 `‖Φ(1/2) ∗ F‖_{L^p(Ψ)} ≤ C (square function)` (the two FILLs above); the remainder (D.23) is
 `lintegral_remainder_weighted_le` with the test side `lintegral_remainder_test_weighted_le`. -/
 theorem enorm_integral_mul_le_heatSquare_Lp (m : ℕ) (hm : 1 ≤ m) (p : ℝ) (hp : 2 < p) :

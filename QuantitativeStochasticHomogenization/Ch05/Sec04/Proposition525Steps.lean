@@ -5,6 +5,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.JointHeatVersion
 import QuantitativeStochasticHomogenization.Ch04.Sec01.Lemma44
 import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 import Mathlib.Probability.Distributions.Gaussian.Basic
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Proposition 5.25: the statement and the steps of the assembly
@@ -626,7 +627,7 @@ theorem ae_J1Heat_eq_quadFormValue (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypoth
     ∀ᵐ a ∂P, ∀ (x : Vec d) (t : ℝ), 0 < t → ∀ p q : Vec d,
       J1Heat a x t p q = quadFormValue (polarMatrix fun k =>
         J1Heat a x t (pairFst (polarPoint k)) (pairSnd (polarPoint k))) p q := by
-  filter_upwards [ae_J1Heat_eq_half_dot_inv firstOrderLiouville hd hΛ hP S,
+  filter_upwards [ae_J1Heat_eq_half_dot_inv firstOrderLiouville_printed hd hΛ hP S,
     ae_j1Mask_heatKernel hd hΛ hP S] with a hJ hM
   intro x t ht p q
   let L : (Fin (d + d) → ℝ) →ₗ[ℝ] Vec d :=

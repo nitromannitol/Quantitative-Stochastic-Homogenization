@@ -180,7 +180,7 @@ theorem bound_353 {a : CoefficientField d Λ} {A : Mat d} {k : ℕ} (hk : 1 ≤ 
     {r₀ δ C₅₂ C₃ C₁ C₂₇ : ℝ} (hr₀ : 0 < r₀) (hδ0 : 0 < δ) (hδ1 : δ < 1) (hC₅₂ : 0 ≤ C₅₂)
     (hC₃ : 0 ≤ C₃) (hC₁ : 0 ≤ C₁) (hC₂₇ : 0 ≤ C₂₇) (hsmall : C₁ * r₀ ^ (-δ) ≤ 1 / 2)
     (u φ p : ℕ → Vec d → ℝ)
-    (hu : ∀ m, IsSolutionBall a (2 ^ m * r₀) (u m) ∧
+    (hu : ∀ m, MemLp (u m) 2 (volume.restrict (ball 0 (2 ^ m * r₀))) ∧
       scalarRms volume (ball 0 (2 ^ m * r₀)) (fun x => u m x - q x) ≤
         C₅₂ * (2 ^ m * r₀) ^ (-δ) * scalarRms volume (ball 0 (2 ^ m * r₀)) q)
     (hφ : ∀ m, φ m ∈ solutionGrowthSpace a (k - 1) ∧ ∀ r : ℝ, r₀ ≤ r → r ≤ 2 ^ m * r₀ →
@@ -216,8 +216,8 @@ theorem bound_353 {a : CoefficientField d Λ} {A : Mat d} {k : ℕ} (hk : 1 ≤ 
       K₁ * (2 ^ m * r₀) ^ (-δ) * scalarRms volume (ball 0 (2 ^ m * r₀)) q := fun m => by
     have h1 := (hu (m + 1)).2
     rw [pow_succ, mul_comm _ (2 : ℝ), mul_assoc] at h1
-    have h := scalarRms_increment_le hq hqL2 (hρ m) hδ0.le hC₅₂ (hu m).1.1
-      (by have := (hu (m + 1)).1.1; rwa [pow_succ, mul_comm _ (2 : ℝ), mul_assoc] at this)
+    have h := scalarRms_increment_le hq hqL2 (hρ m) hδ0.le hC₅₂ (hu m).1
+      (by have := (hu (m + 1)).1; rwa [pow_succ, mul_comm _ (2 : ℝ), mul_assoc] at this)
       (hu m).2 h1
     rwa [← hK₁] at h
   -- (B2)
@@ -255,7 +255,7 @@ theorem bound_353 {a : CoefficientField d Λ} {A : Mat d} {k : ℕ} (hk : 1 ≤ 
   have hρδ : 0 ≤ (2 ^ j * r₀ : ℝ) ^ (-δ) := Real.rpow_nonneg hρj.le _
   -- membership in `L²(B_{r_j})`
   have huL2 : ∀ m, j ≤ m → MemLp (u m) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))) :=
-    fun m hm => (hu m).1.1.mono_measure (Measure.restrict_mono
+    fun m hm => (hu m).1.mono_measure (Measure.restrict_mono
       (ball_zero_subset_ball_zero (hρmono j m hm)) le_rfl)
   have hφL2 : ∀ m, MemLp (φ m) 2 (volume.restrict (ball (0 : Vec d) (2 ^ j * r₀))) := fun m =>
     ((hφ m).1.1 _ hρj).1
@@ -320,8 +320,8 @@ theorem bound_353 {a : CoefficientField d Λ} {A : Mat d} {k : ℕ} (hk : 1 ≤ 
         rwa [div_self (hρ m).ne', Real.one_rpow, mul_one] at h
       have hwL2 : MemLp (fun x => u (m + 1) x - u m x) 2
           (volume.restrict (ball (0 : Vec d) (2 ^ m * r₀))) :=
-        ((hu (m + 1)).1.1.mono_measure (Measure.restrict_mono
-          (ball_zero_subset_ball_zero (hρmono m (m + 1) (Nat.le_succ m))) le_rfl)).sub (hu m).1.1
+        ((hu (m + 1)).1.mono_measure (Measure.restrict_mono
+          (ball_zero_subset_ball_zero (hρmono m (m + 1) (Nat.le_succ m))) le_rfl)).sub (hu m).1
       have h := scalarRms_correction_large hk hq (hρ m) ht1 hr₀ (hr₀ρ m) hδ0.le hC₁ hsmall hC₂₇ hC₃
         hwL2 (fun r hr => ((hφ m).1.1 r hr).1) (fun r hr => ((hp m).1.2 r hr).1) (hp m).2
         (hgrow m _ _ (hρ m) ht1) hφw (hw m)
