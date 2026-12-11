@@ -5317,7 +5317,7 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   normalized and unnormalized norms. Bounded Lipschitz domains (Definition B.1) and the fractional
   case (Definition B.3) are not done.
 
-## Appendix B: Definition B.2 for every `k`, Theorems B.8 and B.9 for every `k` (`AppB/SobolevSpacesK.lean`, `AppB/TheoremB8K.lean`, `AppB/PolynomialCorrection.lean`, `AppB/TheoremB9K.lean`)
+## Appendix B: Definition B.2 for every `k`, Theorems B.8, B.9 and B.10 for every `k` (`AppB/SobolevSpacesK.lean`, `AppB/TheoremB8K.lean`, `AppB/PolynomialCorrection.lean`, `AppB/TheoremB9K.lean`, `AppB/TheoremB10K.lean`)
 
 Statements: the approved draft qa-155 (batch qa-198), token for token.
 - Definition B.2 (AKM 28241-28264): `QSH.IsWkp U p k u g`, `u ∈ W^{k,p}(U)` given with its weak
@@ -5348,7 +5348,32 @@ Statements: the approved draft qa-155 (batch qa-198), token for token.
   (`QSH.poincare_step`). For `W^{k,p}_0`, every `∂^l v`, `|l| ≤ k - 1`, is in `W^{1,p}_0(B_r(z))`
   (`QSH.IsW0kp.isW01p`), so the zero-boundary `k = 1` inequality applies, and
   `v ∈ W^{k-1,p₁}_0(B_r(z))` (`QSH.IsW0kp.lift_exponent`, `QSH.zero_step`).
-- Theorem B.10 for `k ≥ 2` is not proved (the approved statement is in the draft qa-155).
+- Theorem B.10 (AKM 28433-28442): `QSH.theorem_B_10`, every `k ≥ 1`, `d ≥ 1`, `p ∈ [1, ∞]` (an
+  element of `[0, ∞]`) with `d < kp`, `C(k, p, d)`. The three conjuncts are (B.8) on the balls
+  `B_r(z)` (infimum over the polynomials of total degree `≤ k - 1`, `L^∞` norm of `v - P`,
+  normalized norm of `|∇^k v|`), (B.8) with `w = 0` on `W^{k,p}_0(B_r(z))`, and (B.9) with the norm
+  `wkpNorm`. Filled gap (AKM 28266, cited from [96]): induction on `k` from `theorem_B_10_one`.
+  - A Morrey exponent is `d < p`, or `d = p = 1`. For it, `‖f - (f)_{B_r}‖_{L^∞(B_r)} ≤ C r
+    ‖∇f‖_{L̲^p(B_r)}` on `W^{1,p}(B_r(z))` (`QSH.exists_morrey_average`) and `‖f‖_{L^∞(B_r)} ≤ C r
+    ‖∇f‖_{L̲^p(B_r)}` on `W^{1,p}_0(B_r(z))` (`QSH.exists_morrey_zero`). For `d = p = 1` (allowed
+    when `k ≥ 2`; `theorem_B_10_one` needs `d < p` and Theorem B.9 needs `p < d`) these are the
+    fundamental theorem of calculus on a line (`QSH.ofReal_abs_sub_le_lintegral_fderiv_one`),
+    passed to `W^{1,1}` by the smooth convex approximants (`QSH.ae_abs_sub_integralAverage_le_one`)
+    and to `W^{1,1}_0` along the approximating test functions
+    (`QSH.eLpNorm_top_le_of_isW01p_of_test`).
+  - One step from order `k + 1` at `p` to order `k` at `q` with `1 ≤ q`, `d < kq`: for a Morrey
+    exponent `q = ∞`, subtracting the polynomial of degree `≤ k` whose derivatives of order `k` are
+    the averages of those of `v` (`QSH.morrey_step`; zero-boundary: `QSH.morrey_zero_step`, no
+    polynomial); otherwise `p ≤ d`, the exponent is lowered to `p' = p` if `p < d` and to
+    `p' = d - 1/2` if `p = d ≥ 2` (`QSH.exists_lower_exponent`, Hölder on the ball), and
+    `q = dp'/(d - p')` by `QSH.poincare_step`, `QSH.zero_step`, `QSH.IsW0kp.lift_exponent`
+    (`QSH.exists_ball_step`, `QSH.exists_ball_zero_step`). The inductions are
+    `QSH.theorem_B_10_ball` and `QSH.theorem_B_10_zero`.
+  - (B.9): `L^d(ℝ^d)` is not contained in `L^{p'}(ℝ^d)` for `p' < d`, so the case `p = d` is done
+    locally: on the balls `B = B_{√d}(z)`, `‖v‖_{L^∞(B)} ≤ C Σ_{|l| ≤ k} ‖∂^l v‖_{L̲^p(B)}`
+    (`QSH.wkpMeanNorm`) by the same induction (`QSH.exists_morrey_local`, `QSH.lift_exponent_local`,
+    `QSH.exists_eLpNorm_top_le_wkpMeanNorm_ball`); these balls, `z ∈ ℤ^d`, cover `ℝ^d` and have
+    volume at least `1` (`QSH.eLpNorm_top_le_wkpNorm_univ`).
 
 ## Appendix B: Proposition B.11 on bounded Lipschitz domains for `H¹` functions (`AppB/StarShapedRiesz.lean`, `AppB/RieszPotentialBound.lean`, `AppB/StarShapedSobolevPoincare.lean`, `AppB/LipschitzStarShapedCover.lean`, `AppB/SobolevPoincareGluing.lean`, `AppB/LipschitzSobolevPoincare.lean`)
 

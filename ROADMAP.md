@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 167 of them are proved or defined and 51 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 168 of them are proved or defined and 50 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -31,11 +31,11 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
-| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 4 | 8 |
+| Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 5 | 7 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
 | Appendix E | Parabolic Green Functions | 7 | 5 | 2 |
-| | **Total** | **226** | **167** | **51** |
+| | **Total** | **226** | **168** | **50** |
 
 ## Front matter
 
@@ -529,7 +529,7 @@ Module `AppB/FunctionSpacesAndEllipticEquations.lean` (Remark B.6 on balls and o
 | Definition B.7 | Besov space B^{p,p}_α(∂U) | not started |
 | Theorem B.8 | Global Sobolev inequality | proved for every `k` (`theorem_B_8`, module `AppB/TheoremB8K.lean`, by induction on `k` from the case `k = 1`, `theorem_B_8_one`, module `AppB/TheoremB8.lean`); see CORRESPONDENCE.md |
 | Theorem B.9 | Local Sobolev–Poincaré inequality | proved for every `k`, both parts, on balls `B_r(z)` (`theorem_B_9`, module `AppB/TheoremB9K.lean`, with the polynomial correction in `AppB/PolynomialCorrection.lean`, by induction on `k` from the case `k = 1`, `theorem_B_9_one`, module `AppB/TheoremB9.lean`); see CORRESPONDENCE.md |
-| Theorem B.10 | Morrey's inequality | in progress (the case `k = 1`, for `d ≥ 1`: (B.8), its zero-boundary form and (B.9), proved as `theorem_B_10_one`, module `AppB/TheoremB10.lean` (proofs in `AppB/ConvexMorreySmooth.lean` and `AppB/ConvexMorrey.lean`); `k ≥ 2` not proved); see CORRESPONDENCE.md |
+| Theorem B.10 | Morrey's inequality | proved for every `k`, for `d ≥ 1`: (B.8) on balls `B_r(z)`, its zero-boundary form and (B.9) (`theorem_B_10`, module `AppB/TheoremB10K.lean`, by induction on `k` from the case `k = 1`, `theorem_B_10_one`, module `AppB/TheoremB10.lean`, proofs in `AppB/ConvexMorreySmooth.lean` and `AppB/ConvexMorrey.lean`); see CORRESPONDENCE.md |
 | Proposition B.11 | Sobolev–Poincaré–Wirtinger inequality | in progress (the case `α = 1` on bounded open convex domains, proved as `proposition_B_11_convex`, module `AppB/PropositionB11.lean`; on bounded Lipschitz domains for `u ∈ H¹(U)` and the exponents `p ∈ [1, 2)`, `p < d`, with `‖∇u‖` in `L̲²(U)`, `exists_sobolevPoincare_H1_of_isLipschitzDomain`, module `AppB/LipschitzSobolevPoincare.lean`; the other exponents on Lipschitz domains, and the case `α < 1` on cubes, not proved); see CORRESPONDENCE.md |
 | Proposition B.13 | Embedding between fractional Sobolev spaces | not started |
 | Proposition B.14 | Extension theorem | in progress (the case `α = 2`, `p = 2` on bounded convex or `C^{1,1}` domains: statement `proposition_B_14_H2_statement`, module `AppB/H2Statements.lean`, with a linear `Ext` and `Ext u`, its weak gradient and weak second derivatives vanishing outside a fixed ball; proof by reflection in `C^{1,1}` charts and by Stein's radial operator on convex domains, `C^{1,1}` first; proved so far: the higher-order reflection across a coordinate plane with its `H²` bound (`AppB/HalfSpaceReflectionH2.lean`), the flattening of `C^{1,1}` charts (see Proposition B.18), and **the case on bounded `C^{1,1}` domains** (`proposition_B_14_H2_c11`, module `AppB/ExtensionH2C11.lean`); for the convex case, the distance to a convex set with its `C^{1,1}` bounds outside `Ū` (`AppB/ConvexDistance.lean`), Stein's operator with its `H²` bound on smooth functions (plan row X4, `AppB/SteinExtensionConvexH2.lean`, audit ra211 PASS), the density of smooth functions in `H²(U)` (plan row X5 step 1, `AppB/SteinExtensionConvexDensity.lean`, audit ra215 PASS) and the closure (plan row X5 step 2, `AppB/PropositionB14Convex.lean`, audit ra217 PASS): **the case on bounded convex domains** (`proposition_B_14_H2_convex`), hence **`proposition_B_14_H2 : proposition_B_14_H2_statement`**. Open (drafted in the same module, not approved targets): the `H²` case on bounded Lipschitz domains, `proposition_B_14_H2_lipschitz_statement`, and the `W^{1+α,p}` case, `proposition_B_14_onePlus_statement`. The case `α > 2` cannot be stated with the library's definitions; see CORRESPONDENCE.md) |
