@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.AppE.LemmaE8Region
+import QuantitativeStochasticHomogenization.AppE.PropositionE3Oscillation
 
 /-!
 # Appendix E: the interior Hölder gain for the approximants of Lemma E.8 and for their limit
@@ -46,14 +47,6 @@ theorem spaceTimeMeanLpNorm_le_of_ae_bound {V : Set (Vec d × ℝ)} {f : Vec d �
   refine (eLpNorm_le_of_ae_bound (hm.smul_measure _) hf').trans (le_of_eq ?_)
   rw [Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
     ENNReal.inv_mul_cancel hV0 hVt, ENNReal.one_rpow, one_mul]
-
-/-- `Q_ρ(s, y) ⊆ Q_{ρ'}(s, y)` for `ρ ⩽ ρ'`. -/
-theorem backwardCylinder_mono {y : Vec d} {s ρ ρ' : ℝ} (hρ : 0 ≤ ρ) (h : ρ ≤ ρ') :
-    backwardCylinder y s ρ ⊆ backwardCylinder y s ρ' := by
-  rintro ⟨x, t⟩ ⟨hx, ht1, ht2⟩
-  refine ⟨lt_of_lt_of_le hx h, lt_of_le_of_lt ?_ ht1, ht2⟩
-  have := pow_le_pow_left₀ hρ h 2
-  linarith
 
 /-- The cylinder `Q_{√s/2}(s, y)` lies in `{t > 3s/4}` (`(√s/2)² = s/4`). -/
 theorem sqrt_half_sq {s : ℝ} (hs : 0 ≤ s) : (Real.sqrt s / 2) ^ 2 = s / 4 := by
@@ -137,7 +130,7 @@ theorem uDelta_osc_le {Λ γ₃ CE α C : ℝ} (hE3 : propositionE3_balls_statem
     (u.memL2.aestronglyMeasurable.mono_measure (Measure.restrict_mono
       (hQ2sub.trans (prod_mono subset_rfl Ioi_subset_Ici_self)) le_rfl)) hae
   -- the Hölder seminorm on `Q_r`
-  have hzQ : z ∈ Q2 := backwardCylinder_mono hr.le (by linarith) hz
+  have hzQ : z ∈ Q2 := QSH.backwardCylinder_mono hr.le (by linarith) hz
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM z (by rw [← h2r]; exact hzQ))
   set CE' := max CE 0
   have hCE' : 0 ≤ CE' := le_max_right _ _
@@ -157,10 +150,10 @@ theorem uDelta_osc_le {Λ γ₃ CE α C : ℝ} (hE3 : propositionE3_balls_statem
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hrβ.le,
       ENNReal.toReal_ofReal (mul_nonneg hCE' hM0)] at this
   have hWsub : backwardCylinder y s r ⊆ ball (0 : Vec d) (1 / δ) ×ˢ Ici 0 := fun p hp =>
-    ⟨(hQ2sub (backwardCylinder_mono hr.le (by linarith) hp)).1,
-      mem_Ici.2 (hQ2sub (backwardCylinder_mono hr.le (by linarith) hp)).2.le⟩
+    ⟨(hQ2sub (QSH.backwardCylinder_mono hr.le (by linarith) hp)).1,
+      mem_Ici.2 (hQ2sub (QSH.backwardCylinder_mono hr.le (by linarith) hp)).2.le⟩
   have hWt : volume (backwardCylinder y s r) ≠ ⊤ :=
-    ne_top_of_le_ne_top hQ2t (measure_mono (backwardCylinder_mono hr.le (by linarith)))
+    ne_top_of_le_ne_top hQ2t (measure_mono (QSH.backwardCylinder_mono hr.le (by linarith)))
   have : IsFiniteMeasure (volume.restrict (backwardCylinder y s r)) :=
     isFiniteMeasure_restrict.2 hWt
   have hWi : IntegrableOn u.toFun (backwardCylinder y s r) :=
@@ -210,7 +203,7 @@ theorem limit_osc_le {Λ γ₃ CE α C : ℝ} (hE3 : propositionE3_balls_stateme
       show 3 * s / 4 ≤ t
       linarith
   have hQ4 : backwardCylinder y s r ⊆ backwardCylinder y s (Real.sqrt s / 2) :=
-    backwardCylinder_mono hr.le (by have := Real.sqrt_nonneg s; linarith)
+    QSH.backwardCylinder_mono hr.le (by have := Real.sqrt_nonneg s; linarith)
   have hzK := hQK (hQ4 hz)
   have hwK := hQK (hQ4 hw)
   refine le_of_forall_pos_le_add fun ε hε => ?_
@@ -278,11 +271,11 @@ theorem limit_gain {Λ γ₃ CE α C : ℝ} (hE3 : propositionE3_balls_statement
   have hβ : 0 < β := lt_min hγ₃ one_pos
   have hsqrt : 0 < Real.sqrt s := Real.sqrt_pos.2 hs
   have hQ2 : backwardCylinder y s ρ ⊆ backwardCylinder y s (Real.sqrt s / 2) :=
-    backwardCylinder_mono hρ.1.le hρ.2
+    QSH.backwardCylinder_mono hρ.1.le hρ.2
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM z (hQ2 hz))
   have hq : 0 ≤ (ρ / Real.sqrt s) ^ β := Real.rpow_nonneg (div_nonneg hρ.1.le hsqrt.le) _
   by_cases hρ4 : ρ ≤ Real.sqrt s / 4
-  · have hQ4 := backwardCylinder_mono (y := y) (s := s) hρ.1.le hρ4
+  · have hQ4 := QSH.backwardCylinder_mono (x := y) (t := s) hρ.1.le hρ4
     have h := limit_osc_le hE3 hC hγ₃ a δs hδs us u hl hδ2 hU hconv hs y hM (hQ4 hz) (hQ4 hw)
     -- `d_par(z, w) < 3ρ`
     have hpd : parabolicDist z w ≤ 3 * ρ := by
