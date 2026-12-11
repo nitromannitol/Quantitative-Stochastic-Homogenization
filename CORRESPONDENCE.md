@@ -4927,6 +4927,14 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - Status: (8.75) proved for `d > 2` from `theorem_8_20_statement` and `Theorem820ScaleInputs`; for `d = 2` also from
   Proposition E.1 (`d = 2`) and `NashHolderOscillationPar` (`corollary821GradientInputsTwo_of_holder`; route audit
   ra219: PASS). Route audit ra207: PASS.
+- **Corollary 8.21 given Proposition E.1** (`Ch08/Sec06/Theorem820ScaleInputsProved.lean`, card q37c21), with
+  `theorem_8_20_of_E1` and `theorem820ScaleInputs_of` (card q37s20, route audit ra229 PASS):
+  `QSH.corollary_8_21_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → Corollary821GradientInputsTwo →
+  corollary_8_21_statement` (`corollary_8_21_of_scaleInputs`; the statement covers every `d ⩾ 2`, so the named case
+  `d = 2` stays a hypothesis of this form) and `QSH.corollary_8_21_of_E1_holder : (∀ d Λ, propositionE1_statement d Λ)
+  → [NashHolderOscillationPar in d = 2, as in corollary_8_21_of_scaleInputs_holder] → corollary_8_21_statement`.
+  Compositions only; inherited ROUTE DEVIATIONS errata 8.21-small and E3. Open inputs: `propositionE1_statement`
+  (team C) and `NashHolderOscillationPar` (from team C's `greenHolderGain_statement`).
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
@@ -6143,6 +6151,17 @@ side is $O(L^{-2})$.
   ra198), joined with `theorem_8_20_of_lipschitzScale_E1` (route audit ra200) and the proved `lemma_8_22` and `lemma_8_25`.
   Open inputs: `theorem_8_7_statement`, `propositionE1_statement` and the gradient input (8.71) of Step 3
   (`Theorem820GradientInput`).
+- **The scale inputs of Theorem 8.20 from Proposition E.1** (`Ch08/Sec06/Theorem820ScaleInputsProved.lean`, card
+  q37s20). `QSH.theorem820LipschitzScaleInput_holds : Theorem820LipschitzScaleInput` is
+  `exists_lattice_parabolicLipschitzEstimateAbove` with the proved `theorem_8_7`.
+  `QSH.theorem820ScaleInputs_of : (∀ d Λ, propositionE1_statement d Λ) → Theorem820ScaleInputs` composes the library
+  reductions: `theorem820GreenScaleInputs_of_lipschitzScale_E1` ((8.52) from (8.51) of Theorem 8.15 above the lattice
+  scale of Theorem 8.7, (E.8) from Proposition E.1), `theorem820NamedScaleInputs_of_green` ((3.94) from (3.85) by
+  Remark 3.19), `theorem820ScaleInputs_of_named` ((3.85), (6.13), the `CorrectorData`; lattice families by their
+  maximum, `β = β₀ ∧ β₁/4 ∧ β₂/4 ∧ 1/d`, `Yl(z) ≤ O_{((σ+d)/2+d)/2}(C₀)`, `θ = β(d − σ)`).
+  `QSH.theorem_8_20_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → theorem_8_20_statement` with
+  `theorem_8_20_of_scaleInputs`. No route change of its own; inherited: (3.85), (6.13) from `sublinearCorrectors`
+  (ROUTE DEVIATION, rework pending, at `proposition_6_2_oscillation`). Open input: `propositionE1_statement` (team C).
 
 ## Section 8.6: Lemmas 8.24 and 8.25, proofs (`Ch08/Sec06/Lemma824*.lean`, `Ch08/Sec06/Lemma825*.lean`)
 
