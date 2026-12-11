@@ -6115,6 +6115,17 @@ side is $O(L^{-2})$.
   and `|∇²Q|` (`abs_dot_skewCentered_le`, `abs_corrector_dot_le`); `∫ ā∇Q · ∇_zP = −∫ ∇·(ā∇Q) P`
   (`integral_mulVec_gradient_dot`); (9.87) at one slice (`abs_integral_le_9_87`), with the first term on the right
   as a `lintegral` and the heat equation of `P̄` as a hypothesis `∇·ā∇Q = ∂ₜP̄ − ∇·ā∇²P̄ m`.
+- `Ch09/Sec02/Lemma919FluxWeighted.lean`, `Lemma919GreenL2.lean`, `Lemma919QBounds.lean`, `Lemma919Weights.lean`,
+  `Lemma919Slice.lean`, FILL (c95i, the integrability that (9.87) uses without comment, AKM.txt 23766-23790): every field
+  paired with `P(t + s − t′, x, ·)` or `∇_zP` in the computation is in `L²(ℝ^d)` once the derivatives of `Q` of order one
+  and two are at most `Mω`, `ω(z) = exp(−|z − y|²/(16Λt′))`, and `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}` are square integrable
+  against `ω` (`abs_integral_le_9_87_of_weight`); `∇_zP(r, x, ·) ∈ L²(ℝ^d)` for almost every `r > 0` from (E.8) squared,
+  averaged over the cylinder centers, and Tonelli on rational slabs (`ae_memLp_gradY_of_E1`); the Gaussian class decays
+  like a Gaussian at each fixed time (`GaussClass.decay`, `firstMoment_bounds`); the correctors and the flux correctors
+  against `ω` from the heat calculus data and the Gaussian energy of `e·x + φ_e` (`weightedL2_of_heatCalculusData`,
+  `weightedL2_grad_of_corrector`, `Corrector.ae_weightedL2`). `abs_integral_le_9_87_slice`: (9.87) at one coefficient
+  field and one time slice for `K` (9.59), `∇K = twoScaleFirstMomentGrad`, `c_k = (φ_{e_k} ∗ Φ(t′, ·))(y)`; the
+  flux-corrector equations (6.5)-(6.6), the heat equation of `Q` and the time terms against `P` are still hypotheses there.
 - Still to come: Step 1 (b25 on `t′ ≥ X_σ(y)²`, b26 on `t′ < X_σ(y)²`), Step 2 and the assembly.
 
 ## Section 3.3: Lemma 3.9 (`Ch03/Sec03/Lemma39.lean`, `Ch03/Sec03/Lemma39Proof.lean`)
