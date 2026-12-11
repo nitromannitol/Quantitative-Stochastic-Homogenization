@@ -25,7 +25,7 @@ variable {d : ℕ}
 
 /-- The sum over lists of length `j + 1` splits off the head: `Σ_w Σ_i a (i :: w) = Σ_{|w'| = j+1}
 a w'`. -/
-theorem sum_sum_cons_ofFn {j : ℕ} (a : List (Fin d) → ℝ≥0∞) :
+theorem sum_sum_cons_ofFn {M : Type*} [AddCommMonoid M] {j : ℕ} (a : List (Fin d) → M) :
     ∑ w : Fin j → Fin d, ∑ i : Fin d, a (i :: List.ofFn w) =
       ∑ w : Fin (j + 1) → Fin d, a (List.ofFn w) := by
   rw [Finset.sum_comm, ← Fintype.sum_prod_type']
