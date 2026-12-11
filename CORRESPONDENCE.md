@@ -4173,6 +4173,18 @@ Statements approved by the coordinator after an independent review. Book lines a
   - surjectivity: the inverse `∑_m tᵐ Lᵐ q / m!`, with `L^{k+1} q = 0` by degree (`caloricLift`);
   - stars and bars for the monomials (`card_exponents_le`).
   It holds for every matrix `A`, as in the approved statement. Route audit ra78: PASS.
+- **(8.39), random half, proof** (module `Ch08/Sec06/CaloricDimensionRandom.lean`, plan row N12,
+  `QSH.caloricGrowthSpace_dimension_of_8_3 (h83 : theorem_8_3_random_statement) (d) (Λ) :
+  caloricGrowthSpace_dimension_statement d Λ`). The printed route (19811-19813): the proof of (3.42) of Theorem 3.8
+  (6682-6703) with cylinders. By induction on `k`, modulo almost-everywhere equality on `Q_∞` (`classSpanQ`):
+  - `u ↦ p_k`, the part of parabolic weight `k` of the polynomial `p` of `(i)_k`, is well defined and linear
+    (`exists_caloricDegreeMap`), with kernel `A_{k−1}` (`caloricDegreeRel_zero_iff`), onto the weight-`k` parts of
+    `Ā_k` by `(ii)_k` (`ae_caloricDegreeRel_surjective`);
+  - `A_0(Q_∞)` is the constants by Theorem 8.7 (`ae_caloricGrowthSpace_zero_const`, `caloric_base_zero`);
+  - so `dim A_k(Q_∞) = dim Ā_k = (d + k choose d)` (`ae_finrank_classSpanQ_caloricGrowthSpace`).
+  `(i)_k`, `(ii)_k` come from `theorem_8_12_per_k_of_8_3` and Theorem 8.7 from `theorem_8_7_of_theorem_8_3_only`.
+  `QSH.ae_caloricGrowthSpace_span_of_independent_of_8_3`: almost surely, any `(d + k choose d)` elements of
+  `A_k(Q_∞)` independent modulo almost-everywhere equality on `Q_∞`, indexed by any finite type, span it.
 - **(8.31), the inclusion `A_k(Q_∞) ⊆ Ā_k` for a constant matrix, proof** (`Ch08/Sec04/CaloricGrowth.lean`,
   `exists_caloricPoly_ae_of_mem_caloricGrowthSpace`, plan row N5). Filled gap: the print gives no proof of (8.31)
   (Exercise 8.10, AKM 19722-19735). The route is the exercise's hint: (8.33) on `Q_R` at every order
@@ -6003,6 +6015,21 @@ side is $O(L^{-2})$.
 - **The named input (lead ruling (c)).** `QSH.CaloricA1Classification`: for `d ⩾ 2`, `Λ > 1`, every law and every
   homogenization data `S`, almost surely every `φ ∈ A_1(Q_∞)` equals `c + ℓ_ξ + φ_ξ` almost everywhere on
   `ℝ^d × (−∞, 0]`. Accepted as a named input until plan rows N12/N13 discharge it.
+- **The named input discharged (plan row N12).** `QSH.caloricA1Classification_of_8_3 (h83 :
+  theorem_8_3_random_statement) : CaloricA1Classification` (module `Ch08/Sec06/CaloricDimensionRandom.lean`). The printed
+  route (19811-19813, 21294-21300: the parabolic copy of Theorem 3.8 at `k = 1`). Filled gap: the print does not say
+  that `c + ℓ_ξ + φ_ξ ∈ A_1(Q_∞)`; it is proved, without a new input:
+  - the time-independent `c + ℓ_ξ + φ_ξ` solves the parabolic equation in every `Q_R`
+    (`isParabolicFluxSolution_of_time_independent`, `isParabolicSolution_correctedAffineCylinderParH1`): by Fubini,
+    the time term vanishes on each line by the fundamental theorem of calculus, and the space term on each slice by
+    the elliptic equation, the slice of a `C¹` test being in `H¹₀(B_R)` (`H01_of_contDiff_one`);
+  - its growth `o(r²)` on `Q_r` is its growth on `B_r` (`scalarRms_prod_comp_fst`), that of the element of `A_1`
+    of Section 3.3 (`ae_exists_harmonicA1_correctedAffine`); `correctedAffine_mem_caloricGrowthSpace`.
+  Then `1, ℓ_{e_k} + φ_{e_k}` are `d + 1` elements of `A_1(Q_∞)` independent modulo almost-everywhere equality on
+  `Q_∞` (a vanishing `c + ℓ_ξ + φ_ξ` has vanishing gradient, so `ξ = 0` by
+  `ae_eq_zero_of_correctedAffineGrad_ae_eq_zero`, then `c = 0`), so they span `A_1(Q_∞)` by (8.39) with `k = 1`.
+  `QSH.theorem_8_20_of_scaleInputs_8_3_only (hS : Theorem820ScaleInputs) (h83 : theorem_8_3_random_statement) :
+  theorem_8_20_statement`.
 - **The adapter to `CaloricC11At`.** `QSH.caloricC11At_of_approx`: `ψ = c + ℓ_ξ + φ_ξ` as an element of
   `H¹_par(B_R(x) × (t₀ − R², t₀])` (`correctedAffineParH1`, gradient `correctedAffineGrad`); its equation comes from
   the witness of `ψ ∈ A(Q_{|x|+R})`, restricted and shifted to the final time `t₀` (`exists_timeShift_solution`),
