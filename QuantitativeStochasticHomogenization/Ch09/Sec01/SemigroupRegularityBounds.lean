@@ -11,7 +11,8 @@ cylinders, `r ‖∇_yP(·, x, ·)‖_{L̲²(Q_r(t, y))} ≤ C t^{-d/2} exp(-α|
 `r ≤ √t/2` (`HasGradYCylinderBound`), by Hölder's inequality and an average over the centers of the
 cylinders:
 
-* `lintegral_gradY_cylinder_le`: `∫_{Q_r(t, y)} |∇_yP(·, x, ·)| ≤ |B₁| r^{d+1} C t^{-d/2} e^{-α|x-y|²/(4t)}`;
+* `lintegral_gradY_cylinder_le`:
+  `∫_{Q_r(t, y)} |∇_yP(·, x, ·)| ≤ |B₁| r^{d+1} C t^{-d/2} e^{-α|x-y|²/(4t)}`;
 * `lintegral_gradY_slab_le`: on the slab `ℝ^d × (3t/4, t)`, a bound uniform in `x`;
 * `lintegral_lintegral_gradY_cylinder_le`: integrated in the first variable `x` over `ℝ^d`, a
   bound uniform in the center `y` of the cylinder.
@@ -44,7 +45,8 @@ def HasGradYCylinderBound (DyG : ℝ → Vec d → Vec d → Vec d) (C α : ℝ)
 
 /-- The ball of `Vec d` (Euclidean norm) is measurable. -/
 theorem measurableSet_ball' (y : Vec d) (r : ℝ) : MeasurableSet (ball y r) :=
-  measurableSet_lt (PDE.continuous_vecEuclideanNorm.comp (continuous_id.sub continuous_const)).measurable
+  measurableSet_lt
+    (PDE.continuous_vecEuclideanNorm.comp (continuous_id.sub continuous_const)).measurable
     measurable_const
 
 /-- `|B_r(y)| = r^d |B₁|`. -/
@@ -101,7 +103,8 @@ theorem lintegral_average_balls {r : ℝ} (hr : 0 < r) {S : Set ℝ} (hS : Measu
               have h2 : y ∉ ball z.1 r := hy
               rw [indicator_of_notMem h1, indicator_of_notMem h2]
           · have h1 : (y, z) ∉ A := fun h => hz h.2
-            rw [indicator_of_notMem h1, indicator_of_notMem (show z ∉ univ ×ˢ S from fun h => hz h.2)]
+            rw [indicator_of_notMem h1,
+              indicator_of_notMem (show z ∉ univ ×ˢ S from fun h => hz h.2)]
             simp
         rw [hfun, lintegral_indicator_const (measurableSet_ball' z.1 r),
           volume_ball_eq_unit z.1 hr, volume_ball_eq_unit 0 hr]
@@ -296,7 +299,8 @@ theorem lintegral_lintegral_gradY_cylinder_le {DyG : ℝ → Vec d → Vec d →
     _ = ENNReal.ofReal K * volume (PDE.euclideanBall (0 : Vec d) 1) *
           ENNReal.ofReal ((4 * Real.pi * t / α) ^ ((d : ℝ) / 2)) := by
         rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-          (PDE.volume_euclideanBall_ne_top 0 zero_le_one)), lintegral_exp_neg_euclideanSq_sub hα ht y]
+          (PDE.volume_euclideanBall_ne_top 0 zero_le_one)),
+          lintegral_exp_neg_euclideanSq_sub hα ht y]
     _ = _ := by
         rw [mul_comm (ENNReal.ofReal K), mul_assoc, ← ENNReal.ofReal_mul hK0, hK,
           show r ^ (d + 1) * C * t ^ (-(d : ℝ) / 2) * (4 * Real.pi * t / α) ^ ((d : ℝ) / 2) =
