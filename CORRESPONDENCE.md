@@ -3160,7 +3160,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   exchanges the integration domains (the cube belongs on `y`), so the printed estimates give the z-localized (9.46′); Step 2
   runs on the z-side with `h(z) = u(t/2, z)W(z)`, localized by `u′` (9.23) and `Pr` (9.14). The statement (9.45) is
   unchanged; Step 1 (`lemma_9_10_step1_of`) carries a `ROUTE DEVIATION (erratum L910-S2)` docstring; the proof
-  `lemma_9_10_of` (not yet written) is to carry it too.
+  `lemma_9_10_of` (`Ch09/Sec01/Lemma910Of.lean`) carries it too (its docstring begins
+  `ROUTE DEVIATION (erratum L910-S2):`).
 - Lemma 9.10, Step 1 (9.46′): `lemma_9_10_step1_of` (`Ch09/Sec01/Lemma910Step1.lean`), from `lemma_9_9_statement`
   (with repair S1) and `quenchedGreenGradient_9_10_statement`. Status: route deviation, erratum L910-S2 (the z-localized
   bound; the estimates as printed: (9.40) on the good event `{Y_θ(z) ∨ Y_θ(x) ⩽ t^{1/2}}` at time `t/2`, the quenched bound
@@ -3184,7 +3185,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `measurable_coefficientVersionEntry_local` for `W_r`), the integrands vanish a.e. off `B̄_{r−1}(z)` ((9.11)); FILL of
   form as in Lemma 9.4: `g` is not jointly `F(U) ⊗ Borel`-measurable, so by conditional expectation
   (`integral_mul_integral_eq_condExp_mul_l910`, `ae_eq_condExp_of_forall_integral_mul_eq`).
-  Open: the per-cube centring, the sum (9.47) with Lemma A.12, `lemma_9_10_of`.
+  The per-cube centring, the sum (9.47) with Lemma A.12 and `lemma_9_10_of`: below.
 - Lemma 9.10, Step 2, the mean term of the centring; status: Filled gap (L910 S2d) (check coord-check-L910-S2d,
   approved lc-coord2 10 Dec 11:22Z; DEVIATIONS.md row L910-S2d). The print (AKM 22786) applies Lemma A.12 to uncentred
   cube integrals; under ℤ^d-stationarity the total of the means `E∫h = ∫ m(y)·∇P̄(s, x − y) dy`,
@@ -3218,6 +3219,22 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 
 ## Section 9.1: regularity of the solution (9.2) (`Ch09/Sec01/SemigroupRegularity*.lean`, batch b16)
 
+- Lemma 9.10, Step 2, the families and the dyadic sum (`Ch09/Sec01/Lemma910Step2Apply.lean`,
+  `Ch09/Sec01/Lemma910Step2Dyadic.lean`, `Ch09/Sec01/Lemma910Bounds.lean`); status: proved, route deviation L910-S2 and
+  Filled gap L910-S2d. `exists_abs_fluxDensity_le` (`|h(z)| ⩽ Mt^{−1}s^{−1/2}(t/2+s)^{−d/2}e^{−α|z−x|²/(4(t/2+s))}`),
+  `measurable_fluxDensity_l910`, `measurable_localizedDensity_l910`; `integral_sq_errorGauss_le`,
+  `integral_sq_heatKernel_le` (`L²` norms `⩽ Cs^{−d/2}`); `thetaError_le_mul_exp_quarter`, `one_add_pow_sub_one_le_l910`
+  (the mean term `(1 + θ(s/4))^d − 1 ⩽ Ce^{−π²s}`); `osBound_abs_of_dyadic_l910` ((9.47): the centred `f(r, ·)` family,
+  the `g_k` families with scales `B2^{−k}` summed by Lemma A.4, the means adding up to `E∫h`); `geom_exp_le_l910`
+  (`(2^k)^{d/2}e^{−4^k y} ⩽ 2^{−k}e^{−y}`, `y ⩾ 2d`), `sqrt_pow_cell_le_l910`.
+- Lemma 9.10 (`Ch09/Sec01/Lemma910Of.lean`): `lemma_9_10_of`, from Proposition E.1, `lemma_9_3_statement`,
+  `lemma_9_4_statement`, `lemma_9_9_statement` and `quenchedGreenGradient_9_10_statement`; status: route deviation,
+  erratum L910-S2 (docstring begins `ROUTE DEVIATION (erratum L910-S2):`), with Filled gap L910-S2d. Step 2 as printed
+  (AKM 22704-22810): `r = M t^{(1+ε)/2}`, `ε = δ₁(2−σ)/d` (`δ₁` of Step 1), the family `f(r, ·)` on cubes of side
+  `4(r + 2)` (Step 1 (9.46′) plus Lemma 9.4 on each cube), the families `g_k` on cubes of side `4(2^{k+1}r + 2)` (Lemma 9.4
+  only), Lemma A.12 on each (centred), Lemma A.4 over `k`, the mean by periodization, `δ = δ₁/2` ("shrinking δ").
+  Difference of form (constants only), as in Lemma 9.7: the cube side `4(R + 1)` for the locality radius `R = r + 1`, and
+  `M = 2 + (cd)^{1/2}` (`c` of Lemma 9.4's Gaussian form) so that `r ⩾ 2` (Lemma 9.3) and the `g_k` scales are geometric.
 - `semigroupSolution_regular_statement` (`Ch09/Sec01/SemigroupRegularity.lean`, named input b16, approved): a library
   statement, not a numbered result of the book; FILL behind AKM.txt 21516–21526 (the solution (9.2) of (9.1) is taken as a
   solution without proof). Status: proved from Proposition E.1 as `semigroupSolution_regular_of`
