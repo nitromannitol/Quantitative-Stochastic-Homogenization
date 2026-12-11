@@ -32,14 +32,14 @@ variable {d : ℕ}
 
 /-! ## The cells of `a ℤ^d` -/
 
-theorem pairwise_disjoint_latticeCell {L : ℝ} (hL : 0 < L) :
+theorem pairwise_disjoint_latticeCell_526 {L : ℝ} (hL : 0 < L) :
     Pairwise (Disjoint on fun k : LatticeIndex d => latticeCell L k) := by
   intro n m hnm
   refine Set.disjoint_left.mpr fun x hn hm => hnm ?_
   rw [mem_latticeCell_iff hL] at hn hm
   rw [← hn, ← hm]
 
-theorem iUnion_latticeCell {L : ℝ} (hL : 0 < L) :
+theorem iUnion_latticeCell_526 {L : ℝ} (hL : 0 < L) :
     ⋃ k : LatticeIndex d, latticeCell L k = univ :=
   eq_univ_of_forall fun x => mem_iUnion.mpr ⟨cellIndex L x, (mem_latticeCell_iff hL).mpr rfl⟩
 
@@ -240,8 +240,9 @@ theorem abs_riemannSum_weight526_sub_le {f : Vec d → ℝ} (hf : Measurable f)
     have hle : ∫⁻ y, ‖g y ^ 2‖ₑ ≤
         ENNReal.ofReal (∑' k, a ^ d * ((2 ^ d + L) ^ 2 * G k ^ 2)) := by
       rw [ENNReal.ofReal_tsum_of_nonneg (fun k => by have := hG0 k; positivity) hN,
-        ← setLIntegral_univ, ← iUnion_latticeCell ha,
-        lintegral_iUnion (fun k => measurableSet_latticeCell a k) (pairwise_disjoint_latticeCell ha)]
+        ← setLIntegral_univ, ← iUnion_latticeCell_526 ha,
+        lintegral_iUnion (fun k => measurableSet_latticeCell a k)
+          (pairwise_disjoint_latticeCell_526 ha)]
       refine ENNReal.tsum_le_tsum fun k => ?_
       calc ∫⁻ y in latticeCell a k, ‖g y ^ 2‖ₑ
           ≤ ∫⁻ _ in latticeCell a k, ENNReal.ofReal ((2 ^ d + L) ^ 2 * G k ^ 2) := by
@@ -258,9 +259,9 @@ theorem abs_riemannSum_weight526_sub_le {f : Vec d → ℝ} (hf : Measurable f)
   -- the cell decomposition of both terms
   have h1 : HasSum (fun k => ∫ y in latticeCell a k, g y ^ 2) (∫ y, g y ^ 2) := by
     have h := hasSum_integral_iUnion (fun k => measurableSet_latticeCell a k)
-      (pairwise_disjoint_latticeCell ha) (f := fun y => g y ^ 2) (μ := volume)
-      (by rw [iUnion_latticeCell ha]; exact hgi.integrableOn)
-    rwa [iUnion_latticeCell ha, Measure.restrict_univ] at h
+      (pairwise_disjoint_latticeCell_526 ha) (f := fun y => g y ^ 2) (μ := volume)
+      (by rw [iUnion_latticeCell_526 ha]; exact hgi.integrableOn)
+    rwa [iUnion_latticeCell_526 ha, Measure.restrict_univ] at h
   have h2 : HasSum (fun k => ∫ _ in latticeCell a k, g (a • latticeShift k) ^ 2)
       (a ^ d * ∑' k, g (a • latticeShift k) ^ 2) := by
     simp only [setIntegral_const, measureReal_latticeCell ha, smul_eq_mul]

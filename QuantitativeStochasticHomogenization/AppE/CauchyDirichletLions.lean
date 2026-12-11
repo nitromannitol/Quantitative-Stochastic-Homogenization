@@ -82,6 +82,25 @@ def DomainRepresents (U : Set (Vec d)) {lam Lam s T : ℝ} {a : PDE.ParCoeffFiel
     inner ℝ u (cauchyT (c := 1) ha (φ : CauchyTestSpace d s T)) =
       inner ℝ (hf.toLp f) (cauchyGamma (φ : CauchyTestSpace d s T))
 
+/-- **`L²` flux fields on the slab** (library fill for the source term, no book step): the
+coordinates of `Φ` are in `L²((s, T) × ℝ^d)`. The source-free flux is `a∇u`
+(`isSlabFlux_energyFlux`, in `CauchyDirichletPairing`); with a source `H` it is `a∇u + H`. -/
+def IsSlabFlux (s T : ℝ) (Φ : Vec d × ℝ → Vec d) : Prop :=
+  ∀ i, MemLp (fun z => Φ z i) 2 (slabMeasure d s T)
+
+/-- **The weak identity with flux `Φ` against the tests of `U`** (library fill for the source
+term, no book step): `∫ -u ∂ₜφ + Φ·∇φ = ∫ f φ(·, s)` for every test `φ` of `U`, `u` the energy
+value of the Lions field. For `Φ = a∇u` it is the consequence `domain_testIdentity` of
+`DomainRepresents`; for `Φ = a∇u + H` it is the equation `∂ₜu = ∇·(a∇u + H)`. -/
+def DomainFluxIdentity (U : Set (Vec d)) {s T : ℝ} (f : Vec d → ℝ) (u : CauchyX d s T)
+    (Φ : Vec d × ℝ → Vec d) : Prop :=
+  ∀ φ : domainTestSpace U s T,
+    ∫ z in (univ : Set (Vec d)) ×ˢ Icc s T,
+      -(cauchyEnergyValue u z *
+          PDE.parTimeDeriv ((φ : CauchyTestSpace d s T) : Vec d × ℝ → ℝ) z) +
+        PDE.vecDot (Φ z) (PDE.parSpaceGrad ((φ : CauchyTestSpace d s T) : Vec d × ℝ → ℝ) z) =
+      ∫ x, f x * ((φ : CauchyTestSpace d s T) : Vec d × ℝ → ℝ) (x, s)
+
 section Abstract
 
 variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
@@ -100,6 +119,37 @@ theorem lions_representation_restrict (S : Submodule ℝ V)
       ‖WithLp.toLp 2 (z, z₀)‖ ≤ ‖f‖ / α :=
   lions_representation_initial_trace_components_norm_bound (J.comp S.subtype) (T.comp S.subtype)
     (γ.comp S.subtype) hα (fun φ => hcoer φ) f
+
+/-- `lions_representation_restrict` with the right side `(g, f)` paired with the joint graph
+`(Jφ, γφ)` (library fill for the source term). -/
+theorem lions_representation_restrict_pair (S : Submodule ℝ V)
+    (J T : V →ₗ[ℝ] X) (γ : V →ₗ[ℝ] Y) {α : ℝ} (hα : 0 < α)
+    (hcoer : ∀ φ, α * (‖J φ‖ ^ 2 + ‖γ φ‖ ^ 2) ≤ ⟪J φ, T φ⟫_ℝ) (g : X) (f : Y) :
+    ∃ z : X, ∃ z₀ : Y,
+      WithLp.toLp 2 (z, z₀) ∈
+        (LinearMap.range
+          (initialTraceMap (J.comp S.subtype) (γ.comp S.subtype))).topologicalClosure ∧
+      ∀ φ : S, ⟪z, T φ⟫_ℝ = ⟪f, γ φ⟫_ℝ + ⟪g, J φ⟫_ℝ := by
+  have hcoer' : ∀ φ : S, α * ‖initialTraceMap (J.comp S.subtype) (γ.comp S.subtype) φ‖ ^ 2 ≤
+      ⟪initialTraceMap (J.comp S.subtype) (γ.comp S.subtype) φ,
+        initialTraceOperator (Y := Y) (T.comp S.subtype) φ⟫_ℝ := by
+    intro φ
+    have hnorm : ‖initialTraceMap (J.comp S.subtype) (γ.comp S.subtype) φ‖ ^ 2 =
+        ‖J φ‖ ^ 2 + ‖γ φ‖ ^ 2 := by
+      rw [WithLp.prod_norm_sq_eq_of_L2]
+      rfl
+    rw [hnorm, WithLp.prod_inner_apply]
+    simpa [initialTraceMap, initialTraceOperator] using hcoer φ
+  obtain ⟨w, hw, hrep, -⟩ := lions_representation_with_norm_bound
+    (initialTraceMap (J.comp S.subtype) (γ.comp S.subtype))
+    (initialTraceOperator (Y := Y) (T.comp S.subtype)) hα hcoer' (WithLp.toLp 2 (g, f))
+  refine ⟨(WithLp.ofLp w).1, (WithLp.ofLp w).2, ?_, fun φ => ?_⟩
+  · change WithLp.toLp 2 (WithLp.ofLp w) ∈ _
+    simpa using hw
+  · have h := hrep φ
+    rw [WithLp.prod_inner_apply, WithLp.prod_inner_apply] at h
+    simp [initialTraceMap, initialTraceOperator] at h
+    exact h.trans (add_comm _ _)
 
 end Abstract
 
@@ -308,18 +358,187 @@ theorem domain_testIdentity (U : Set (Vec d)) {lam Lam s T : ℝ} {a : PDE.ParCo
   simpa only [slabMeasure] using hglobal
 
 
-/-- **The homogeneous weak equation in the interior of `(s, T) × U`** (copy of
-`cauchyLions_interiorWeakEquation` for the tests of `U`): a test of `U × (s, T)` is a test of `U`
-with zero initial trace. -/
-theorem domain_interiorWeakEquation (U : Set (Vec d)) {lam Lam s T : ℝ}
-    {a : PDE.ParCoeffField d} (ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T))
-    (f : Vec d → ℝ) (hf : MemLp f 2 (volume : Measure (Vec d)))
-    (u : CauchyX d s T) (hrep : DomainRepresents U ha f hf u)
+/-- `DomainRepresents` gives the weak identity with the source-free flux `a∇u`. -/
+theorem DomainRepresents.fluxIdentity {U : Set (Vec d)} {lam Lam s T : ℝ}
+    {a : PDE.ParCoeffField d} {ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T)}
+    {f : Vec d → ℝ} {hf : MemLp f 2 (volume : Measure (Vec d))} {u : CauchyX d s T}
+    (hrep : DomainRepresents U ha f hf u) :
+    DomainFluxIdentity U f u (fun z => PDE.matVecMul (a z) (cauchyEnergyGradient u z)) :=
+  fun φ => domain_testIdentity U ha f hf u hrep φ
+
+/-! ### The source term (library fill, no book step)
+
+The Lions pair with a source `H ∈ L²((s, T) × ℝ^d)^d`: the right side of the representation gains
+the pairing of the damped source field `(0, -e^{-(t-s)} H)` with `Jφ = (φ, ∇φ)`, so that the
+undamped field solves `∂ₜu = ∇·(a∇u + H)` against the tests of `U`
+(`DomainRepresentsSource.fluxIdentity`). -/
+
+/-- The damped source field `z ↦ (0, -e^{-(t-s)} H(z))`. -/
+def sourceField (s : ℝ) (H : Vec d × ℝ → Vec d) (z : Vec d × ℝ) :
+    WithLp 2 (ℝ × PDE.HilbertVec d) :=
+  WithLp.toLp 2 (0, PDE.Vec.toHilbertVec (-Real.exp (-(z.2 - s)) • H z))
+
+/-- The damped source field of an `L²` flux field is in `L²` of the slab. -/
+theorem sourceField_memLp {s T : ℝ} {H : Vec d × ℝ → Vec d} (hH : IsSlabFlux s T H) :
+    MemLp (sourceField s H) 2 (slabMeasure d s T) := by
+  have hcoord : ∀ i, MemLp (fun z => (-Real.exp (-(z.2 - s)) • H z) i) 2
+      (slabMeasure d s T) := by
+    intro i
+    have hw : Continuous (fun z : Vec d × ℝ => -Real.exp (-(z.2 - s))) := by fun_prop
+    refine (hH i).of_le_mul (c := 1)
+      (hw.aestronglyMeasurable.mul (hH i).aestronglyMeasurable) ?_
+    filter_upwards [ae_restrict_mem (MeasurableSet.univ.prod measurableSet_Icc)] with z hz
+    simp only [Pi.smul_apply, smul_eq_mul, norm_mul, Real.norm_eq_abs, abs_neg, Real.abs_exp,
+      one_mul]
+    exact mul_le_of_le_one_left (abs_nonneg _) (Real.exp_le_one_iff.2 (by linarith [hz.2.1]))
+  rw [MeasureTheory.memLp_prodLp_iff]
+  constructor
+  · simp [sourceField]
+  · simpa [sourceField] using memLp_hilbertVec_sum hcoord
+
+/-- The representation property with a source `H` against the tests of `U`:
+`⟪u, Tφ⟫ = ⟪f, φ(·, s)⟫ + ⟪(0, -e^{-(t-s)} H), Jφ⟫`. -/
+def DomainRepresentsSource (U : Set (Vec d)) {lam Lam s T : ℝ} {a : PDE.ParCoeffField d}
+    (ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T)) (f : Vec d → ℝ)
+    (hf : MemLp f 2 (volume : Measure (Vec d))) {H : Vec d × ℝ → Vec d}
+    (hH : IsSlabFlux s T H) (u : CauchyX d s T) : Prop :=
+  ∀ φ : domainTestSpace U s T,
+    inner ℝ u (cauchyT (c := 1) ha (φ : CauchyTestSpace d s T)) =
+      inner ℝ (hf.toLp f) (cauchyGamma (φ : CauchyTestSpace d s T)) +
+        inner ℝ ((sourceField_memLp hH).toLp (sourceField s H))
+          (cauchyJ (φ : CauchyTestSpace d s T))
+
+/-- **Lions' projection theorem on the tests of `U` with a source** (library fill): for
+`f ∈ L²(ℝ^d)` and `H ∈ L²` there is a pair `(u, u₀)` in the closure of the joint graph over the
+tests of `U` with `DomainRepresentsSource`. The right side `(g, f)`, `g` the damped source field,
+is paired with the joint graph `(Jφ, φ(·, s))`, coercive as in `exists_domain_lions_pair`. -/
+theorem exists_domain_lions_pair_source (U : Set (Vec d)) {lam Lam s T : ℝ}
+    {a : PDE.ParCoeffField d} (hsT : s < T) (ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T))
+    (f : Vec d → ℝ) (hf : MemLp f 2 (volume : Measure (Vec d))) {H : Vec d × ℝ → Vec d}
+    (hH : IsSlabFlux s T H) :
+    ∃ u : CauchyX d s T, ∃ u₀ : CauchyY d,
+      WithLp.toLp 2 (u, u₀) ∈ (LinearMap.range (domainTraceMap U s T)).topologicalClosure ∧
+      DomainRepresentsSource U ha f hf hH u := by
+  obtain ⟨hα, hcoer⟩ := cauchy_coercivity hsT ha
+  obtain ⟨u, u₀, hclose, hrep⟩ := lions_representation_restrict_pair (domainTestSpace U s T)
+    (cauchyJ (d := d) (s := s) (T := T)) (cauchyT (c := 1) ha)
+    (cauchyGamma (d := d) (s := s) (T := T)) hα hcoer
+    ((sourceField_memLp hH).toLp (sourceField s H)) (hf.toLp f)
+  refine ⟨u, u₀, ?_, hrep⟩
+  rw [domainTraceMap_eq]
+  exact hclose
+
+/-- **The undamped weak identity with a source** (copy of `domain_testIdentity`):
+`DomainRepresentsSource` gives the weak identity with the flux `a∇u + H`. -/
+theorem DomainRepresentsSource.fluxIdentity {U : Set (Vec d)} {lam Lam s T : ℝ}
+    {a : PDE.ParCoeffField d} {ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T)}
+    {f : Vec d → ℝ} {hf : MemLp f 2 (volume : Measure (Vec d))} {H : Vec d × ℝ → Vec d}
+    {hH : IsSlabFlux s T H} {u : CauchyX d s T} (hrep : DomainRepresentsSource U ha f hf hH u) :
+    DomainFluxIdentity U f u
+      (fun z => PDE.matVecMul (a z) (cauchyEnergyGradient u z) + H z) := by
+  intro φ
+  let φ₀ : CauchyTestSpace d s T := φ
+  let φfun : Vec d × ℝ → ℝ := φ₀
+  let Φ₀ : CauchyTestSpace d s T := ⟨
+    (fun z => cauchyWeight (s := s) z * φfun z), by
+      refine ⟨(weight_contDiff.mul φ₀.property.1),
+        weightedTest_hasCompactSupport φ₀.property.2.1, ?_⟩
+      intro x
+      simp [φfun, cauchyWeight, φ₀.property.2.2 x]
+    ⟩
+  have hΦU : Φ₀ ∈ domainTestSpace U s T := by
+    obtain ⟨K, hK, hKU, hzero⟩ := φ.property
+    refine ⟨K, hK, hKU, fun z hz => ?_⟩
+    change cauchyWeight (s := s) z * φfun z = 0
+    rw [show φfun z = 0 from hzero z hz, mul_zero]
+  let Φ : domainTestSpace U s T := ⟨Φ₀, hΦU⟩
+  have htrace : inner ℝ (hf.toLp f) (cauchyGamma Φ₀) = ∫ x, f x * φfun (x, s) := by
+    rw [cauchyGamma_apply, MeasureTheory.L2.inner_def]
+    apply integral_congr_ae
+    filter_upwards [hf.coeFn_toLp, (cauchyTraceFun_memLp Φ₀).coeFn_toLp] with x hx hftrace
+    rw [hx, hftrace]
+    simp [cauchyTraceFun, Φ₀, φfun, cauchyWeight]
+    ring
+  have hTmem := cauchyTFun_memLp (c := 1) ha Φ₀
+  have hJmem := cauchyJFun_memLp Φ₀
+  have hgmem := sourceField_memLp hH
+  have hpoint (z : Vec d × ℝ) :
+      inner ℝ (u z) (cauchyTFun 1 a (Φ₀ : Vec d × ℝ → ℝ) z) =
+        -(cauchyEnergyValue u z * PDE.parTimeDeriv φfun z) +
+          PDE.vecDot (PDE.matVecMul (a z) (cauchyEnergyGradient u z))
+            (PDE.parSpaceGrad φfun z) := by
+    rw [cauchyTFun, WithLp.prod_inner_apply]
+    simp only [Φ₀, cauchyEnergyValue, cauchyEnergyGradient,
+      cauchyJointValue, cauchyJointGradient]
+    have hspace := weightedTestSpaceGrad (s := s) φfun φ₀.property.1 z
+    have htime := weightedTestTimeDeriv (s := s) φfun φ₀.property.1 z
+    rw [htime, hspace]
+    rw [← PDE.Vec.toHilbertVec_toVec ((u z).ofLp.2), PDE.inner_toHilbertVec_eq_vecDot,
+      vecDot_matVecMul_transpose']
+    have hmatrix : PDE.matVecMul (a z) (cauchyWeight (s := s) z • (u z).snd.toVec) =
+        cauchyWeight (s := s) z • PDE.matVecMul (a z) (u z).snd.toVec := by
+      ext i
+      simp only [PDE.matVecMul, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+    rw [hmatrix]
+    have hvec (m g : Vec d) (w : ℝ) : PDE.vecDot (w • m) g = w * PDE.vecDot m g := by
+      rw [PDE.vecDot_comm, PDE.Parabolic.WeakSlice.vecDot_smul_right', PDE.vecDot_comm]
+    rw [PDE.Parabolic.WeakSlice.vecDot_smul_right', hvec]
+    rw [real_inner']
+    simp only [WithLp.fst, WithLp.snd]
+    ring_nf
+  have hgpoint (z : Vec d × ℝ) :
+      inner ℝ (sourceField s H z) (cauchyJFun (Φ₀ : Vec d × ℝ → ℝ) z) =
+        -PDE.vecDot (H z) (PDE.parSpaceGrad φfun z) := by
+    rw [cauchyJFun, sourceField, WithLp.prod_inner_apply]
+    have hspace := weightedTestSpaceGrad (s := s) φfun φ₀.property.1 z
+    simp only [Φ₀] at hspace ⊢
+    rw [hspace, PDE.inner_toHilbertVec_eq_vecDot, PDE.Parabolic.WeakSlice.vecDot_smul_right']
+    have hvec (m g : Vec d) (w : ℝ) : PDE.vecDot (w • m) g = w * PDE.vecDot m g := by
+      rw [PDE.vecDot_comm, PDE.Parabolic.WeakSlice.vecDot_smul_right', PDE.vecDot_comm]
+    rw [hvec, inner_zero_left, zero_add]
+    have hexp : Real.exp (-(z.2 - s)) * cauchyWeight (s := s) z = 1 := by
+      rw [cauchyWeight, ← Real.exp_add]
+      simp
+    linear_combination (-PDE.vecDot (H z) (PDE.parSpaceGrad φfun z)) * hexp
+  have hdot (z : Vec d × ℝ) :
+      PDE.vecDot (PDE.matVecMul (a z) (cauchyEnergyGradient u z) + H z)
+          (PDE.parSpaceGrad φfun z) =
+        PDE.vecDot (PDE.matVecMul (a z) (cauchyEnergyGradient u z))
+            (PDE.parSpaceGrad φfun z) +
+          PDE.vecDot (H z) (PDE.parSpaceGrad φfun z) := by
+    simp only [PDE.vecDot, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+  have hglobal : ∫ z, -(cauchyEnergyValue u z * PDE.parTimeDeriv φfun z) +
+      PDE.vecDot (PDE.matVecMul (a z) (cauchyEnergyGradient u z) + H z)
+        (PDE.parSpaceGrad φfun z) ∂slabMeasure d s T =
+      ∫ x, f x * φfun (x, s) := by
+    have hcongr : (fun z => -(cauchyEnergyValue u z * PDE.parTimeDeriv φfun z) +
+        PDE.vecDot (PDE.matVecMul (a z) (cauchyEnergyGradient u z) + H z)
+          (PDE.parSpaceGrad φfun z)) =ᵐ[slabMeasure d s T]
+        fun z => inner ℝ (u z) ((hTmem.toLp _ : CauchyX d s T) z) -
+          inner ℝ ((hgmem.toLp _ : CauchyX d s T) z) ((hJmem.toLp _ : CauchyX d s T) z) := by
+      filter_upwards [hTmem.coeFn_toLp, hJmem.coeFn_toLp, hgmem.coeFn_toLp] with z hT hJ hg
+      rw [hT, hJ, hg, hpoint, hgpoint, hdot]
+      ring
+    rw [integral_congr_ae hcongr, integral_sub (L2.integrable_inner _ _)
+      (L2.integrable_inner _ _), ← MeasureTheory.L2.inner_def, ← MeasureTheory.L2.inner_def]
+    have h := hrep Φ
+    rw [← cauchyT_apply, ← cauchyJ_apply, ← htrace]
+    change inner ℝ u (cauchyT (c := 1) ha Φ₀) - inner ℝ _ (cauchyJ Φ₀) = _
+    rw [h]
+    ring
+  simpa only [slabMeasure] using hglobal
+
+/-- **The weak equation with flux `Φ` in the interior of `(s, T) × U`** (library fill for the
+source term): a test of `U × (s, T)` is a test of `U` with zero initial trace. -/
+theorem domain_interiorWeakEquation_flux (U : Set (Vec d)) {s T : ℝ} (f : Vec d → ℝ)
+    (u : CauchyX d s T) {Φ : Vec d × ℝ → Vec d} (hid : DomainFluxIdentity U f u Φ)
     (φ : PDE.ParTestFunction U (interior (Icc s T))) :
     ∫ z in (univ : Set (Vec d)) ×ˢ Icc s T,
       -(cauchyEnergyValue u z * PDE.parTimeDeriv φ.toFun z) +
-        PDE.vecDot (PDE.matVecMul (a z) (cauchyEnergyGradient u z))
-          (PDE.parSpaceGrad φ.toFun z) = 0 := by
+        PDE.vecDot (Φ z) (PDE.parSpaceGrad φ.toFun z) = 0 := by
   have hsnot : s ∉ interior (Icc s T) := by
     rw [interior_Icc]
     simp
@@ -338,7 +557,7 @@ theorem domain_interiorWeakEquation (U : Set (Vec d)) {lam Lam s T : ℝ}
       exact (φ.tsupport_subset hw).1
     · change φ.toFun z = 0
       exact image_eq_zero_of_notMem_tsupport fun hzs => hz ⟨z, hzs, rfl⟩
-  have h := domain_testIdentity U ha f hf u hrep ⟨ψ₀, hψU⟩
+  have h := hid ⟨ψ₀, hψU⟩
   have hz : ∫ x, f x * (ψ₀ : Vec d × ℝ → ℝ) (x, s) = 0 := by
     apply integral_eq_zero_of_ae
     filter_upwards with x
@@ -346,5 +565,19 @@ theorem domain_interiorWeakEquation (U : Set (Vec d)) {lam Lam s T : ℝ}
     change f x * φ.toFun (x, s) = 0
     rw [image_eq_zero_of_notMem_tsupport hxs, mul_zero]
   exact h.trans hz
+
+/-- **The homogeneous weak equation in the interior of `(s, T) × U`** (copy of
+`cauchyLions_interiorWeakEquation` for the tests of `U`): a test of `U × (s, T)` is a test of `U`
+with zero initial trace. -/
+theorem domain_interiorWeakEquation (U : Set (Vec d)) {lam Lam s T : ℝ}
+    {a : PDE.ParCoeffField d} (ha : PDE.IsParabolicCoeff lam Lam a univ (Icc s T))
+    (f : Vec d → ℝ) (hf : MemLp f 2 (volume : Measure (Vec d)))
+    (u : CauchyX d s T) (hrep : DomainRepresents U ha f hf u)
+    (φ : PDE.ParTestFunction U (interior (Icc s T))) :
+    ∫ z in (univ : Set (Vec d)) ×ˢ Icc s T,
+      -(cauchyEnergyValue u z * PDE.parTimeDeriv φ.toFun z) +
+        PDE.vecDot (PDE.matVecMul (a z) (cauchyEnergyGradient u z))
+          (PDE.parSpaceGrad φ.toFun z) = 0 :=
+  domain_interiorWeakEquation_flux U f u hrep.fluxIdentity φ
 
 end QSH.CauchyDirichlet

@@ -1,4 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch11.Sec04.Lemma1112Meyers
+import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeFromObservation
+import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBounds
 
 /-!
 # The equation satisfied by a difference quotient of a solution

@@ -282,9 +282,13 @@ Lipschitz estimates hold with constant `CL`, every solution `u ∈ H¹₀(U)` of
 `‖f - f_{x,r}‖_{L̲²(B_r(x) ∩ U)} ≤ A ‖G‖_{L̲²(B_{2r}(x) ∩ U)} + δ ‖f‖_{L̲²(B_{2r}(x) ∩ U)}` (7.32).
 
 This is the hypothesis of `lemma_7_8_statement` with `q = ∞`, `g = G`. The function `f_{x,r}` is
-`f` if `ρ(x) ≥ 4r` and the function `f_{v_r}` of the print otherwise. -/
-theorem exists_globalApproximation (hd : 1 ≤ d) {Λ CL D : ℝ} (hΛ : 1 ≤ Λ) (hCL : 0 < CL)
-    {U : Set (Vec d)} (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+`f` if `ρ(x) ≥ 4r` and the function `f_{v_r}` of the print otherwise.
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `exists_globalApproximation`. -/
+theorem exists_globalApproximation_of_isLipschitzOpenSet (hd : 1 ≤ d) {Λ CL D : ℝ} (hΛ : 1 ≤ Λ)
+    (hCL : 0 < CL)
+    {U : Set (Vec d)} (hU : IsCkAlphaOpenSet 0 1 U) (hUb : Bornology.IsBounded U) :
     ∃ A : ℝ, 1 ≤ A ∧ ∀ (a : CoefficientField d Λ) (ρ : Vec d → ℝ), (∀ x, 0 < ρ x) →
       (∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) → LipschitzEstimateAbove a.field ρ CL →
       BoundaryLipschitzEstimateAbove a.field U ρ CL →
@@ -304,10 +308,10 @@ theorem exists_globalApproximation (hd : 1 ≤ d) {Λ CL D : ℝ} (hΛ : 1 ≤ �
                 (lemma715F ρ (U.indicator u)) := by
   have hUo : IsOpen U := hU.1
   have hUm : MeasurableSet U := hUo.measurableSet
-  obtain ⟨CU, hCU1, hdoub⟩ := exists_isRelativelyDoubling_of_isLipschitzDomain hU hUb
-  obtain ⟨c, hc, -, hden⟩ := hasBoundaryDensity_of_isLipschitzDomain hU hUb (4 * D)
+  obtain ⟨CU, hCU1, hdoub⟩ := exists_isRelativelyDoubling_of_isLipschitzOpenSet hU hUb
+  obtain ⟨c, hc, -, hden⟩ := hasBoundaryDensity_of_isLipschitzOpenSet hU hUb (4 * D)
   obtain ⟨c', hc', -, hlow⟩ :=
-    exists_volume_real_ball_inter_ge_of_isLipschitzDomain hU hUb (lt_max_of_lt_right one_pos :
+    exists_volume_real_ball_inter_ge_of_isLipschitzOpenSet hU hUb (lt_max_of_lt_right one_pos :
       (0 : ℝ) < max D 1)
   set κ : ℝ := c' / 16 ^ d with hκdef
   have hκ : 0 < κ := by positivity
@@ -544,5 +548,28 @@ theorem exists_globalApproximation (hd : 1 ≤ d) {Λ CL D : ℝ} (hΛ : 1 ≤ �
         _ ≤ ENNReal.ofReal A * NG + ENNReal.ofReal A * NF := le_add_self
     · rw [sub_self, PDE.eLpMeanNormOn, eLpNorm_zero]
       exact bot_le
+
+/-- `exists_globalApproximation_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem exists_globalApproximation (hd : 1 ≤ d) {Λ CL D : ℝ} (hΛ : 1 ≤ Λ) (hCL : 0 < CL)
+    {U : Set (Vec d)} (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+    ∃ A : ℝ, 1 ≤ A ∧ ∀ (a : CoefficientField d Λ) (ρ : Vec d → ℝ), (∀ x, 0 < ρ x) →
+      (∀ x y, |ρ x - ρ y| ≤ 2 * euclideanNorm (x - y)) → LipschitzEstimateAbove a.field ρ CL →
+      BoundaryLipschitzEstimateAbove a.field U ρ CL →
+      ∀ (u : Vec d → ℝ) (g F : Vec d → Vec d), IsDivergenceFormSolution a.field U u g F →
+      H01 U u g → ∀ δ : ℝ, 0 ≤ δ →
+      ∀ x ∈ U, ∀ r : ℝ, 0 < r → r < 8 * D →
+        ∃ fxr : Vec d → ℝ, MemLp fxr ⊤ (volume.restrict (ball x r ∩ U)) ∧
+          PDE.eLpMeanNormOn (ball x r ∩ U) ⊤ fxr ≤
+            ENNReal.ofReal A * PDE.eLpMeanNormOn (ball x (2 * r) ∩ U) 2
+                (fun y => Real.sqrt (coarsenedMaximalFunction ρ (indicatorSqNorm U F) y).toReal) +
+              ENNReal.ofReal A * PDE.eLpMeanNormOn (ball x (2 * r) ∩ U) 2
+                (lemma715F ρ (U.indicator u)) ∧
+          PDE.eLpMeanNormOn (ball x r ∩ U) 2 (lemma715F ρ (U.indicator u) - fxr) ≤
+            ENNReal.ofReal A * PDE.eLpMeanNormOn (ball x (2 * r) ∩ U) 2
+                (fun y => Real.sqrt (coarsenedMaximalFunction ρ (indicatorSqNorm U F) y).toReal) +
+              ENNReal.ofReal δ * PDE.eLpMeanNormOn (ball x (2 * r) ∩ U) 2
+                (lemma715F ρ (U.indicator u)) :=
+  exists_globalApproximation_of_isLipschitzOpenSet hd hΛ hCL (IsCkAlphaDomain.isCkAlphaOpenSet hU)
+    hUb
 
 end QSH

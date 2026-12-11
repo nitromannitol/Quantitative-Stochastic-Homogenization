@@ -182,8 +182,8 @@ theorem hasSum_integral_latticeCell_of_pos {G : Vec d → ℝ} (hG : Integrable 
     (hL : 0 < L) :
     HasSum (fun k => ∫ y in latticeCell L k, G y) (∫ y, G y) := by
   have h := hasSum_integral_iUnion (fun k => measurableSet_latticeCell L k)
-    (pairwise_disjoint_latticeCell hL) hG.integrableOn
-  rwa [iUnion_latticeCell hL, Measure.restrict_univ] at h
+    (pairwise_disjoint_latticeCell_526 hL) hG.integrableOn
+  rwa [iUnion_latticeCell_526 hL, Measure.restrict_univ] at h
 
 /-- **Steps 3-5 of the proof of Theorem 5.26**. Let `F a z` be `J₁^{(δ)}(z, R)` and `J a y` be
 `J₁^{(δ)}(y, r₁)` at the sample `a`, bounded by `M` and jointly measurable, and let (5.88) hold

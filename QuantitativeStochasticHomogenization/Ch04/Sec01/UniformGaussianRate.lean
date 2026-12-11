@@ -1,7 +1,9 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec01.GaussianCorrectorRealization
+import QuantitativeStochasticHomogenization.Ch03.Sec03.LatticeRound
 import QuantitativeStochasticHomogenization.Ch04.Sec01.HomogenizedFluxIdentification
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 import QuantitativeStochasticHomogenization.Ch04.Sec03.CellMeanTools
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 
 /-!
 # Proposition 3.21 with constants chosen before the law
@@ -102,26 +104,6 @@ theorem gaussianAverageBounds_of_translate {a : CoefficientField d Λ} {A : Mat 
   · rw [t1.2]; exact b1
   · rw [t2.2]; exact b2
   · rw [t3.2]; exact b3
-
-/-! ## The nearest lattice point -/
-
-/-- The lattice point `⌊z + 1/2⌋` nearest to `z`. -/
-def latticeRound (z : Vec d) : LatticeIndex d := fun i => ⌊z i + 1 / 2⌋
-
-theorem measurable_latticeRound : Measurable (latticeRound (d := d)) :=
-  measurable_pi_iff.mpr fun i => Int.measurable_floor.comp ((measurable_pi_apply i).add_const _)
-
-theorem euclideanNorm_sub_latticeRound_le (z : Vec d) :
-    euclideanNorm (z - latticeShift (latticeRound z)) ≤ Real.sqrt d := by
-  have h : ∀ i, |(z - latticeShift (latticeRound z)) i| ≤ 1 := by
-    intro i
-    simp only [Pi.sub_apply, latticeShift, latticeRound]
-    have h1 := Int.floor_le (z i + 1 / 2)
-    have h2 := Int.lt_floor_add_one (z i + 1 / 2)
-    rw [abs_le]
-    constructor <;> linarith
-  have := euclideanNorm_le_sqrt_mul_of_abs_le h
-  rwa [mul_one] at this
 
 /-- The corrected fields are stationary in the sense of `gaussianAverageBounds_of_translate`. -/
 theorem ae_correctedField_add_latticeShift_all {P : Measure (CoefficientField d Λ)}

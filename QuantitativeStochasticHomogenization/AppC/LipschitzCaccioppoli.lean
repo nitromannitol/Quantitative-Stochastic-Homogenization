@@ -28,21 +28,18 @@ namespace QSH
 
 variable {d : ℕ}
 
-namespace LipschitzChart
-
-private theorem volume_ne_zero {U : Set (Vec d)} (hU : IsLipschitzDomain U) : volume U ≠ 0 :=
-  (hU.1.measure_pos volume hU.2.1.nonempty).ne'
-
-end LipschitzChart
-
 open LipschitzChart
 
 /-- **Lemma C.8 (global Caccioppoli estimate)** on a bounded Lipschitz domain. There is
 `C(U, d, Λ)` such that for `h = f + ∇·F ∈ H^{-1}(U)` with `f ∈ L²(U)`, `F ∈ L²(U; ℝ^d)` and
 `u ∈ H¹₀(U)` solving `-∇·(a∇u) = h` in `U`, `‖∇u‖_{L̲²(U)} ≤ C ‖h‖_{H̲^{-1}(U)}` (C.17) and, for
 every `z ∈ ∂U` and `r > 0`,
-`‖∇u‖_{L̲²(B_{r/2}(z) ∩ U)} ≤ C (r^{-1} ‖u‖_{L̲²(B_r(z) ∩ U)} + ‖h‖_{H̲^{-1}(B_r(z) ∩ U)})` (C.18). -/
-theorem lemma_C_8 {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : IsLipschitzDomain U)
+`‖∇u‖_{L̲²(B_{r/2}(z) ∩ U)} ≤ C (r^{-1} ‖u‖_{L̲²(B_r(z) ∩ U)} + ‖h‖_{H̲^{-1}(B_r(z) ∩ U)})` (C.18).
+
+Stated for an open set `U` with Lipschitz boundary (`IsCkAlphaOpenSet 0 1 U`, not necessarily
+connected); the form for Lipschitz domains is `lemma_C_8`. -/
+theorem lemma_C_8_of_isLipschitzOpenSet {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
+    (hU : IsCkAlphaOpenSet 0 1 U) (hne : U.Nonempty)
     (hUb : Bornology.IsBounded U) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d)
       (f : Vec d → ℝ) (F : Vec d → Vec d), H01 U u g →
@@ -55,7 +52,7 @@ theorem lemma_C_8 {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : IsLipschit
           ENNReal.ofReal (vectorRms volume (ball z (r / 2) ∩ U) g) ≤
             ENNReal.ofReal C * (ENNReal.ofReal (r⁻¹ * scalarRms volume (ball z r ∩ U) u) +
               negativeSobolevOneNorm 2 (ball z r ∩ U) f F) := by
-  obtain ⟨C₀, hC₀, h17⟩ := lemma_C_8_energy hΛ hU.1 hUb (volume_ne_zero hU)
+  obtain ⟨C₀, hC₀, h17⟩ := lemma_C_8_energy hΛ hU.1 hUb (hU.1.measure_pos volume hne).ne'
   rcases Nat.eq_zero_or_pos d with hd0 | hd
   · subst hd0
     refine ⟨C₀, hC₀, fun a u g f F hu hf hF hdiv => ⟨h17 a u g f F hu hf hF hdiv, ?_⟩⟩
@@ -64,7 +61,7 @@ theorem lemma_C_8 {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : IsLipschit
       simp [vectorRms, euclideanSq, dot]
     rw [h0, ENNReal.ofReal_zero]
     exact bot_le
-  have hκ : kappaConstant U ≠ ⊤ := (kappaConstant_lt_top_of_isLipschitzDomain hd hU hUb).ne
+  have hκ : kappaConstant U ≠ ⊤ := (kappaConstant_lt_top_of_isLipschitzOpenSet hd hU hUb).ne
   set C₁ := Real.sqrt ((kappaConstant U).toReal ^ 2 *
     (2 * (256 * caccioppoliTestConstant d + 2 * caccioppoliTestConstant d ^ 2 + 16384 * Λ)))
   refine ⟨max C₀ C₁, lt_max_of_lt_left hC₀, fun a u g f F hu hf hF hdiv => ⟨?_, ?_⟩⟩
@@ -72,5 +69,21 @@ theorem lemma_C_8 {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : IsLipschit
   intro z hz r hr
   exact (boundaryCaccioppoli_of_kappa hd hΛ hU.1 hκ a hu hf hF hdiv hz hr).trans
     (by gcongr; exact le_max_right _ _)
+
+/-- `lemma_C_8_of_isLipschitzOpenSet` for a Lipschitz domain (Definition B.1). -/
+theorem lemma_C_8 {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (u : Vec d → ℝ) (g : Vec d → Vec d)
+      (f : Vec d → ℝ) (F : Vec d → Vec d), H01 U u g →
+      MemLp f 2 (volume.restrict U) →
+      (∀ i, MemLp (fun x => F x i) 2 (volume.restrict U)) →
+      HasWeakDivergence U (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
+      ENNReal.ofReal (vectorRms volume U g) ≤
+          ENNReal.ofReal C * negativeSobolevOneNorm 2 U f F ∧
+        ∀ z ∈ frontier U, ∀ r : ℝ, 0 < r →
+          ENNReal.ofReal (vectorRms volume (ball z (r / 2) ∩ U) g) ≤
+            ENNReal.ofReal C * (ENNReal.ofReal (r⁻¹ * scalarRms volume (ball z r ∩ U) u) +
+              negativeSobolevOneNorm 2 (ball z r ∩ U) f F) :=
+  lemma_C_8_of_isLipschitzOpenSet hΛ (IsCkAlphaDomain.isCkAlphaOpenSet hU) hU.2.1.nonempty hUb
 
 end QSH

@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch05.Sec03.UniformEnergyEstimate
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientGram
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 /-!
 # Proposition 4.10 and (4.70) with constants chosen before the law
@@ -104,7 +105,7 @@ theorem exists_uniform_trialGap (hd : 2 ≤ d) (hΛ : 1 < Λ) {C μ : ℝ → �
   have := hP.1
   obtain ⟨S, hH, hE, hr⟩ := hG P hP
   have hA := S.homogenizedMatrixBounds hΛ0
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   have hN := (gaussianEnergyBound_of_rate_at S (fun ξ => (hA ξ).2) hτ0 hμτ.le
     (hr τ hτ0 hτ2)).2
   have hint := averagesIntegrable_of_lawHypotheses hd hΛ hP S
@@ -149,7 +150,7 @@ theorem uniformImprovementOfAdditivity_of_gaussianInputs (hd : 2 ≤ d) (hΛ : 1
   have := hP.1
   obtain ⟨S, hr, htrial, -, hg⟩ := hgap P hP
   have hA := S.homogenizedMatrixBounds hΛ0
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   have hJb : ∀ a z r p q, 1 ≤ r → euclideanNorm p < 1 → euclideanNorm q < 1 →
       |J a z r p q| ≤ |Λ| + 1 := fun a z r p q _ hp hq => hJ.2.1 a z r p q hp hq
   have hgJ := hg J hJ hF
@@ -181,7 +182,7 @@ theorem uniformExpectationEstimates_of_gaussianInputs (hd : 2 ≤ d) (hΛ : 1 < 
     fun P hP S' J hJ hF z r hr p q hp hq => ?_⟩
   have := hP.1
   obtain ⟨S, -, -, hexp, hg⟩ := hgap P hP
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   rw [S'.homogenized_eq S]
   exact abs_integral_J1Heat_sub_le_of_trialGap S hspan hJ.2.2 (hg J hJ hF) hexp z r hr p q hp hq
 
