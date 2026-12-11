@@ -127,7 +127,7 @@ theorem integrable_prod_Ioc_le {a b c : ℝ} (hab : a ≤ b) {F : ℝ × Vec d �
 
 /-! ## N11: (9.102) -/
 
-/-- **N11, (9.102)** (AKM.txt 24038-24099). ROUTE DEVIATION (erratum L919-S2): book location
+/-- ROUTE DEVIATION (erratum L919-S2): **N11, (9.102)** (AKM.txt 24038-24099). Book location
 AKM.txt 24070-24078 (the first pointwise display, "for z ∈ ℝ^d", which fails for `|z − x| ≫ √(t + s)`);
 the Lean route: the bound at one time `t′` by the near/far split (`step2_det`: `integral_A_le`,
 (9.90), (8.63), (9.70) and the Nash–Aronson tail), `B` by the printed second display and `B̄`

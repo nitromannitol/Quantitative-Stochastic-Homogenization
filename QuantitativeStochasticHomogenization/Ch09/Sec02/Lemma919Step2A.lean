@@ -167,9 +167,8 @@ def constA (d : ℕ) (α β β' C₀ CN : ℝ) : ℝ :=
     C₀ * CN * (Real.sqrt ((β' - β) / 8))⁻¹ * (2 * (1 + 8 / (β - α))) *
       (4 * Real.pi / α) ^ ((d : ℝ) / 2)
 
-/-- **N7, the `A`-part of Step 2 at one time** (erratum L919-S2, R1-R3).
-
-ROUTE DEVIATION (erratum L919-S2): book location AKM.txt 24070-24078, the first pointwise display of
+/-- ROUTE DEVIATION (erratum L919-S2): **N7, the `A`-part of Step 2 at one time** (R1-R3).
+Book location AKM.txt 24070-24078, the first pointwise display of
 Step 2, "It is straightforward to see by (9.90) that, for z ∈ ℝ^d and t′ ∈ (t + s − 2, t + s],
 |Q(t′, z, y) − Q(t + s, x, y) − ∇ₓQ(t + s, x, y) · (z − x)| ⩽ C(1 + |x − z|²)(t + s)⁻¹Φ((t + s)/α, x − y)".
 What is wrong: the display fails for `|z − x| ≫ √(t + s)`: at `z = y` the left side tends to
