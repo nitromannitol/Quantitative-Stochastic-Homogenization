@@ -6358,6 +6358,14 @@ side is $O(L^{-2})$.
   `[∇^k g]_{C^{0,γ}}` into the pointwise bound; `exists_comparison`: `v_r ∈ u − Ext + H¹₀(O)` `ā`-harmonic with
   `∫_O (u − v_r)² ⩽ C(M₀² + r²M₁²)|O|`, testing by `Lemma329.flat_comparison` (`δ = 0`, symmetric part of `ā`) and
   Poincaré's inequality `setIntegral_sq_le_of_H01`.
+- **Bound on the trace of `q` (erratum E-3.35-q)** (`Ch03/Sec05/Lemma335Gram.lean`, `Lemma335TestFn.lean`,
+  `Lemma335Duality.lean`, `Lemma335TraceBound.lean`, plan row H4, fill (b) of E-3.35-q): `traceBound`, for a
+  symmetric `S` with `|ξ|² ⩽ ξ·Sξ ⩽ Λ|ξ|²`, an `S`-harmonic polynomial `q` with trace `τ` on `∂H_e` and `w`
+  vanishing on `B_r ∩ ∂H_e` with `−∇·(S∇w) = 0` in `E_r`, `∑_u |τ_u| r^{|u|} ⩽ C(d, k, Λ) ‖q + w‖_{L̲²(E_r)}`;
+  by duality with `Φ_ι(x) = Ψ_ι(r⁻¹Fx)` (`traceTestFn`), Green's identity on `H_e`
+  (`setIntegral_eval_mul_testOp`, from `integral_halfSpace_div`), the weak equation tested with
+  `Φ_ι ∈ H¹₀(E_r)` (`setIntegral_mul_testOp_eq_zero`), and the invertible Gram matrix of the monomials
+  against `θ(|z|²)` (`gramMatrix_isUnit`, `sum_abs_le_gramConst_mul`).
 
 ## Section 3.5: Lemma 3.32 and Theorem 3.26 (`Ch03/Sec05/Lemma332*.lean`, `Ch03/Sec05/Theorem326*.lean`)
 
