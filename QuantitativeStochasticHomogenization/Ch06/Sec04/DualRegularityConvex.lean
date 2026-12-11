@@ -137,4 +137,18 @@ theorem dualRegularity_convexOrC11 (hd : 2 ≤ d) (Λ : ℝ) {U : Set (Vec d)}
 theorem dual_regularity_convexOrC11 : dual_regularity_convexOrC11_statement :=
   fun _ hd Λ _ hUb hU => dualRegularity_convexOrC11 hd Λ hUb hU
 
+/-! ## Proposition 6.19 and Theorem 6.17 -/
+
+/-- **Proposition 6.19** (6.71), deterministic form (`proposition_6_19_statement`): from
+`proposition_6_19_of_dual_regularity_convexOrC11` and the regularity (6.78) of the dual problem
+(`dual_regularity_convexOrC11`). -/
+theorem proposition_6_19 : proposition_6_19_statement :=
+  proposition_6_19_of_dual_regularity_convexOrC11 dual_regularity_convexOrC11
+
+/-- **Theorem 6.17** (6.59)-(6.60), deterministic form (`theorem_6_17_statement`): from
+`theorem_6_17_of_dual_regularity_convexOrC11` and the regularity (6.78) of the dual problem
+(`dual_regularity_convexOrC11`). -/
+theorem theorem_6_17 : theorem_6_17_statement :=
+  theorem_6_17_of_dual_regularity_convexOrC11 dual_regularity_convexOrC11
+
 end QSH
