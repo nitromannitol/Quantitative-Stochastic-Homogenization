@@ -6,7 +6,8 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Limit
 
 Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28 (AKM.txt 12140–12176), in `d = 2`, printed
 route: `∫ g F_T = −∫_T^∞ ∫ w(t/2, y) (∇Φ(t/2) ∗ ∇φ)(y) dy dt`, `w(t) = Φ(t) ∗ g`; the inner factor
-`O_s(C t⁻¹)` (`osBound_heatGradConv_half`), `‖w(t/2)‖_{L¹} ≤ C t^{-1/2}`, Lemma A.4 in `(t, y)`
+`O_s(C t⁻¹)` (`osBound_heatGradConv_half`), `‖w(t/2)‖_{L¹} ≤ C t^{-1/2}` (the exercise estimate in
+its `L¹` form, erratum E-4.28-f), Lemma A.4 in `(t, y)`
 (`aeOsBound_pieceTwo`). Filled gaps (E-4.28-f): the limit `T' → ∞` of the identity
 (`ae_tendsto_integral_mul_heatSmooth`), the split at `T = max(r², 4)`
 (`aeOsBound_kernelDiff_heatSmooth_one`, which also adds the piece `t ∈ (1, T)`).
@@ -154,7 +155,7 @@ theorem eight_div_sqrt_half_le {t : ℝ} (ht : 0 < t) :
 /-- **The weight of Lemma A.4 for the piece `t > T`**: with `t' = max(T, t)`,
 `θ(t, y) = 32 C₀ t'⁻¹ (|(Φ(t'/2) ∗ u)(y)| + Φ(1, y) t'^{-1/2})` is integrable on `(T, ∞) × ℝ²` and
 `∫ θ ≤ 32 C₀ (12 ∫ |z − x||u| + 1) · 2 T^{-1/2}`, by the exercise estimate in its `L¹` form
-(`lintegral_abs_heatSmooth_le`) and `∫_T^∞ t^{-3/2} dt = 2 T^{-1/2}`. -/
+(erratum E-4.28-f; `lintegral_abs_heatSmooth_le`) and `∫_T^∞ t^{-3/2} dt = 2 T^{-1/2}`. -/
 theorem integrable_pieceTwoWeight {u : Vec 2 → ℝ} (hu : Integrable u) (hu0 : ∫ z, u z = 0)
     {x : Vec 2} (hm : Integrable (fun z => euclideanNorm (z - x) * |u z|)) {T C₀ : ℝ}
     (hT : 0 < T) (hC₀ : 0 < C₀) :
@@ -558,8 +559,8 @@ As printed: `∫ u (φ ∗ Φ(T)) = −∫_T^∞ ∫ w(t/2, y) ∑ⱼ (∂ⱼΦ(
 (`abs_integral_mul_heatSmooth_sub_le_half` on `(T, 4ⁿT)` and the limit
 `ae_tendsto_integral_mul_heatSmooth`), the inner factor `O_s(16 C₀ t⁻¹)` for each `j`
 (`osBound_heatGradConv_half`, `t ≥ 4`), `‖w(t/2)‖_{L¹} ≤ 12 t^{-1/2} ∫ |z − x||u|` (the exercise
-estimate in its `L¹` form), and Lemma A.4 in `(t, y)` on `(T, ∞) × ℝ²` with the weight of
-`integrable_pieceTwoWeight` (the term `Φ(1, y) t^{-1/2}` keeps it positive). -/
+estimate in its `L¹` form, erratum E-4.28-f), and Lemma A.4 in `(t, y)` on `(T, ∞) × ℝ²` with the
+weight of `integrable_pieceTwoWeight` (the term `Φ(1, y) t^{-1/2}` keeps it positive). -/
 theorem aeOsBound_pieceTwo [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) (φ : Corrector P e)
     {s C₀ : ℝ} (hs : 1 ≤ s) (hG : GradBound φ s C₀) {u : Vec 2 → ℝ} {Du : Vec 2 → Vec 2}
     (hw : HasWeakGradient univ u Du) (hu : Integrable u)

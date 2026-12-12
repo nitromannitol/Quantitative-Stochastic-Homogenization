@@ -1824,10 +1824,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   E-4.28-f, bounded-class form).
   Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
 
-## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428*.lean`)
+## Section 4.6: Remark 4.28, (4.169) (proved; `Ch04/Sec06/Remark428*.lean`)
 
-- **Remark 4.28 (in progress).** Team C's statement `remark_4_28_statement` (erratum E-4.28-f, ruling b23b-u);
-  proof by team A, plan qa-368. Done so far: `Ch04/Sec06/Remark428Kernel.lean`, the deterministic side of the
+- **Remark 4.28 (proved), `QSH.remark_4_28 : remark_4_28_statement`** (`Ch04/Sec06/Remark428.lean`).
+  Team C's statement (erratum E-4.28-f, ruling b23b-u); proof by team A, plan qa-368. The modules:
+  `Ch04/Sec06/Remark428Kernel.lean`, the deterministic side of the
   difference of kernels `g = f_r(x - ·) - Φ_{x,r}` (AKM 12106-12116): mass zero, `‖g‖_{L¹} ≤ ‖f‖_{L¹} + 1`,
   `‖∂ᵢg‖_{L¹} ≤ r⁻¹(‖∂ᵢf‖_{L¹} + 4)` (the `‖∇f_r‖_{L¹} + ‖∇Φ_r‖_{L¹}` of AKM 12130), `∫|z - x||g| ≤
   r(∫|z||f| + 4)` (for the `L¹` form of the exercise estimate, AKM 12145), `‖f‖_{L¹} ≤ |B₁|^{1/2}‖f‖₂ + ∫|z||f|`,
@@ -1844,8 +1845,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (AKM 12118-12138, `Remark428.aeOsBound_pieceOne`):
   `|∫ u (φ ∗ Φ(1) − φ ∗ Φ(T))| ≤ O_s(2C₀√T(∑ⱼ‖∂ⱼu‖_{L¹} + ρ))` from the identity, (4.2) at the scale
   `√t` (`theorem_4_1_gradient`) and Lemma A.4 in `(t, y)`; the a.s. integrabilities of the identity
-  by Lemma A.4 in `y` with the Gaussian averages of `|∇φ|` in `O_σ` (`Remark428.exists_absGradBound`,
-  from (3.87) on unit balls). Deterministic inputs of the piece `t > T` (AKM 12140-12176): the
+  by Lemma A.4 in `y` with the Gaussian averages of `|∇φ|` in `O_σ`
+  (`Remark428.exists_absGradBound`, from (3.87) on unit balls). Deterministic inputs of the piece
+  `t > T` (AKM 12140-12176): the
   exercise estimate in its `L¹` form (erratum E-4.28-f), `‖Φ(τ) ∗ u‖_{L¹} ≤ 8τ^{-1/2}∫|z − x||u|`
   for `∫ u = 0` (`Remark428.lintegral_abs_heatSmooth_le`), and `∇w(t) = w(t/2) ∗ ∇Φ(t/2)` paired
   with `∇φ` (`Remark428.integral_mul_heatGradConv_eq_half`).
@@ -1854,7 +1856,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `|∫ u (φ ∗ Φ(T))| ≤ O_s(32C₀(12∫|z − x||u| + 1)·2T^{-1/2})` from the identity on `(T, 4ⁿT)`,
   `∇w(t) = w(t/2) ∗ ∇Φ(t/2)`, the inner factor `|∂ⱼΦ(t/2) ∗ ∂ⱼφ| = O_s(16C₀t⁻¹)` through
   `∂ⱼΦ(t/2) = ∂ⱼΦ(t/4) ∗ Φ(t/4)` and (4.2) at `√(t/4)` (`Remark428.osBound_heatGradConv_half`),
-  the `L¹` exercise estimate and Lemma A.4 in `(t, y)`. Filled gap (E-4.28-f, qa-368f): the limit
+  the `L¹` exercise estimate (erratum E-4.28-f) and Lemma A.4 in `(t, y)`. Filled gap (E-4.28-f, qa-368f): the limit
   `T' → ∞` of the identity, `∫ u (φ ∗ Φ(4ⁿT)) → 0` a.s. by mass zero, (4.133), (4.2) at `√(4ⁿT)`
   and Lemma A.4 in `z` and on `ℕ` (`Remark428.ae_tendsto_integral_mul_heatSmooth`); the a.s.
   measurability of `∫ u (φ ∗ Φ(T₀))` as an a.s. limit
@@ -1884,7 +1886,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`Remark428.aemeasurable_remark428`: `∫ g φ_e = lim ∫ g F_{sₙ}`, `sₙ → 0`, each term `∫ g · gradHeatIncrement`
   measurable by mass zero), and `I₀` with `C(s, Λ)` chosen before the law and `f`:
   `|∫ g(φ_e − F₁)| ≤ O_s(C(‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` (`Remark428.exists_aeOsBound_smallTimes`, exponent `max s 1`).
-  Still to do: the assembly.
+  The assembly (`Ch04/Sec06/Remark428.lean`, card qa-368g, AKM 12178 "Combining the above yields (4.169)"): almost
+  surely the difference is `−∫ g φ_e = −(I₀ + ∫ g F₁)` (`Remark428.ae_abs_remark428_le`), with the cut points `1` and
+  `T = max(r², 4)`; `I₀` on `(0, 1]` by `exists_aeOsBound_smallTimes` (filled gap E-4.28-f; lc-chk2 rulings qa-368 Q2
+  and qa-368d R1), `∫ g F₁` on `(1, T)` and `(T, ∞)` by `aeOsBound_kernelDiff_heatSmooth_one` (filled gap
+  E-4.28-f, qa-368c, the window `(r², max(r², 4))`; filled gap E-4.28-f, the limit `T' → ∞` of qa-368f; the exercise
+  estimate in its `L¹` form, erratum E-4.28-f), with (4.2) from `theorem_4_1_gradient` (`exists_gradBound`). At
+  `Λ = 1`, `∇φ_e = 0` a.s., `F₁` is constant and `∫ g F₁ = 0`
+  (`Remark428.ae_integral_kernelDiff_mul_heatSmooth_one_eq_zero`). The pieces are summed at the exponent
+  `max s 1` (`AEOsBound.add`), then `OsBound.mono_exponent` to `s ∈ (0, 2)`. Constant (ruling D5-unif):
+  `C = (2e − 1)^{1/s}(C₁((|B₁|^{1/2} + 2)|M| + 9) + C₀(4(|M| + 9) + 64(12(|M| + 4) + 1)))` with `C₁(s, Λ)`, `C₀(s, Λ)`
+  chosen before `f` and the law; `f` enters through `‖f‖₂`, `Σⱼ‖∂ⱼf‖_{L¹}` and `∫|z||f|`, each `≤ |M|`. The
+  route does not use Proposition 4.27: (4.2) is proved for every `s ∈ (0, 2)`.
 
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
