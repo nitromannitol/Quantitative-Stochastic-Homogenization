@@ -3754,6 +3754,33 @@ Theorem 8.20 is proved on main (`QSH.theorem_8_20`, `Ch08/Sec06/Theorem820Proved
   Status: composition, no step of the book.
 - `QSH.Lemma919.lemma_9_19_of_proved_inputs`: `lemma_9_19_of_open_inputs theorem_9_1 lemma_9_6`; open inputs: b23b,
   b20, (4.147). Status: composition, no step of the book.
+- `QSH.Lemma919.lemma_9_19_of_remaining_inputs` (card c80p, `Ch09/Sec02/DuhamelTwoScale.lean`):
+  `lemma_9_19_of_proved_inputs` with b20 supplied (`duhamelTwoScale`); open inputs: b23b, (4.147). Status:
+  composition, no step of the book.
+
+## Section 9.2: the Duhamel identity b20 (`Ch09/Sec02/Duhamel*.lean`, card c80p)
+
+Filled gap: the proof of b20 (`duhamelTwoScale_statement`, (9.84), AKM.txt 23676-23693; behind (9.74), AKM.txt
+23340-23353). The book says only "by an integration by parts" and that the interval near `t′ = t + s` is "tricky"
+(AKM.txt 23701-23704). FILL check lc-chk2 pending.
+- `DuhamelWeights.lean` (D1): Gaussian-weighted `L²` bound of `∇_yP` (`exists_lintegral_gaussWeight_gradY_le`), from
+  Proposition E.1 and the ball bounds of the gradient. Status: Filled gap, FILL check lc-chk2 pending.
+- `DuhamelPairing.lean`, `DuhamelClass.lean` (D2): the pairing `∫ W(t′) P(T − t′)` for the class (weak form of
+  `∇ · a∇W`, the potentials `ClassPotentials`). Status: Filled gap, FILL check lc-chk2 pending.
+- `DuhamelRiemann.lean` (D3): `class_green_sub_eq_integral`, the identity on `[t₁, t₂]`, `t₂ < T`, by a Riemann-sum
+  argument in time on the diagonal. Status: Filled gap, FILL check lc-chk2 pending.
+- `DuhamelTerminal.lean` (D4): `tendsto_class_green_terminal`, `∫ W(r) P(T − r, x, ·) → W(T, x)` as `r → T⁻` (the
+  potentials continuous, ruling L915-cont). Status: Filled gap, FILL check lc-chk2 pending.
+- `DuhamelInputs.lean` (D6): the correctors are a.s. admissible potentials; `∇_yP` replaced by its measurable version
+  `gradYVersion` in the integrand. Status: Filled gap, FILL check lc-chk2 pending.
+- `DuhamelEnergy.lean`, `DuhamelSingular.lean` (D5): integrability of the time integrand up to `t′ = T`
+  (`intervalIntegrable_duhamel_integrand`): near-terminal integrability by the energy identity for `ζu_k²`
+  (c80p-nearterm, lc-chk2 SOUND with correction, RULING lc-coord2), in place of De Giorgi + Caccioppoli
+  (coord-check-b20); ζ-split (a), (b) and the corrector test (iii) against `χ_R B_k P`, `R → ∞`, as in
+  `batches/c80p-nearterm.md`. Status: Filled gap, FILL check lc-chk2 pending.
+- `DuhamelTwoScale.lean` (D7): `duhamelTwoScale : duhamelTwoScale_statement`, the identity on `[t, t₂]` (D3) and the
+  limit `t₂ → T` (D4 and the continuity of the primitive of the integrable integrand, D5); Proposition E.1 by
+  `propositionE1_holds`. Status: proved, Filled gap, FILL check lc-chk2 pending.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 

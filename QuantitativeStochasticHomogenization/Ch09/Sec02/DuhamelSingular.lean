@@ -59,12 +59,6 @@ theorem integrable_gauss_sub_mul_sq {f w : Vec d → ℝ} (hfm : AEStronglyMeasu
   rw [sub_zero, sub_zero, euclideanSq_sub_comm z x] at h1
   nlinarith
 
-/-- `∑_k` commutes with `dot v`. -/
-theorem dot_finsetSum_right (v : Vec d) (w : Fin d → Vec d) :
-    dot v (∑ k, w k) = ∑ k, dot v (w k) := by
-  simp only [dot, Finset.sum_apply, Finset.mul_sum]
-  exact Finset.sum_comm
-
 /-- **The space integrands are integrable** for `t′ ∈ [t₀, T)`. -/
 theorem integrable_duhamel_space (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
     (a : CoefficientField d Λ) {G : ℝ → Vec d → Vec d → ℝ} {DxG D : ℝ → Vec d → Vec d → Vec d}
@@ -138,6 +132,8 @@ theorem abs_integrand_sub_tests_le (a : CoefficientField d Λ) (hΛ0 : 0 ≤ Λ)
           euclideanNorm (unitVector k + Dφz k))) * Gz +
         Λ * K / 2 * ∑ k, χz * Gz * dot ((a z).mulVec (unitVector k + Dφz k))
           (unitVector k + Dφz k) := by
+  have hsumr : ∀ (v : Vec d) (w : Fin d → Vec d), dot v (∑ k, w k) = ∑ k, dot v (w k) :=
+    fun v w => dotProduct_sum v Finset.univ w
   have hadd : ∀ p q r : Vec d, dot p (q + r) = dot p q + dot p r := fun p q r => by
     simp only [dot, Pi.add_apply, mul_add, Finset.sum_add_distrib]
   have hsm : ∀ (c : ℝ) (p q : Vec d), dot p (c • q) = c * dot p q := fun c p q => by
@@ -155,7 +151,7 @@ theorem abs_integrand_sub_tests_le (a : CoefficientField d Λ) (hΛ0 : 0 ≤ Λ)
       dot ((a z).mulVec (dA + ∑ k, (φz k • dB k + Bz k • Dφz k))) Dz -
       ∑ k, dot ((a z).mulVec (g k)) (Bz k • Dz + Gz • dB k) =
       (A'z + ∑ k, B'z k * φz k) * Gz + dot ((a z).mulVec Dz) dA + ∑ k, S k := by
-    rw [hsym, hadd, dot_finsetSum_right, add_sub_assoc, add_sub_assoc, ← Finset.sum_sub_distrib,
+    rw [hsym, hadd, hsumr, add_sub_assoc, add_sub_assoc, ← Finset.sum_sub_distrib,
       ← add_assoc]
     congr 1
     refine Finset.sum_congr rfl fun k _ => ?_
