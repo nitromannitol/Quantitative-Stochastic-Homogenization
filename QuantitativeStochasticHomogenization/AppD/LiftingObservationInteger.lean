@@ -311,4 +311,362 @@ theorem enorm_distribPairing_le_taylor {q : ℝ} (hq : 1 < q) (k : ℕ) (v : Lis
         (Eventually.of_forall fun s hs => (hF s hs.1).symm))
     exact lintegral_finsetSum' _ fun o _ => hmeas o
 
+/-! ## Cauchy–Schwarz in `s`, Hölder in `x` -/
+
+/-- **(D.23) with fewer derivatives on the test**: as `lintegral_remainder_heatSquare_le`
+(AppD/PropositionD1Integer.lean), with `∇^M Φ(s/2) ∗ g` for `M ≤ c = 2k - α` instead of
+`∇^{2k} Φ(s/2) ∗ g`: on `(0, 1]`, `s^c ≤ s^M`, and the `g` side is the square function of (D.3) at
+order `M`, `‖(∫_0^∞ t^M |∇^M Φ(t) ∗ g|² dt/t)^{1/2}‖_{L^q}`. -/
+theorem lintegral_remainder_heatSquare_le_of_le {p q : ℝ} (hpq : p.HolderConjugate q) {α n M : ℕ}
+    (hαn : α < 2 * (n + 1)) (hM : M ≤ 2 * (n + 1) - α) {U : ℝ → Vec d → ℝ}
+    {HU : ℝ × Vec d → ℝ} (hHUm : Measurable HU) (hHU : ∀ t, 0 < t → ∀ x, U t x = HU (t, x))
+    {g : Vec d → ℝ} (hg : ContDiff ℝ ∞ g) :
+    ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ n) * ∫⁻ x, ‖U (s / 2) x‖ₑ *
+        ENNReal.ofReal (Real.sqrt (heatGradSq M (s / 2) g x)) ≤
+      ENNReal.ofReal (2 ^ (α : ℝ)) ^ (1 / 2 : ℝ) *
+        ENNReal.ofReal (2 ^ (M : ℝ)) ^ (1 / 2 : ℝ) *
+        ((∫⁻ x, (∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ α / t) *
+            ENNReal.ofReal (U t x ^ 2)) ^ (p / 2)) ^ (1 / p) *
+          (∫⁻ x, (∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ M / t) *
+            ENNReal.ofReal (heatGradSq M t g x)) ^ (q / 2)) ^ (1 / q)) := by
+  set c : ℕ := 2 * (n + 1) - α with hcdef
+  have hp0 := hpq.pos
+  have hq0 := hpq.symm.pos
+  obtain ⟨H, hHm, hH⟩ := exists_measurable_heatGradSq M hg.continuous.aestronglyMeasurable
+  set W : Vec d → ℝ≥0∞ := fun x => ∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ α / t) *
+    ENNReal.ofReal (U t x ^ 2) with hW
+  set G : Vec d → ℝ≥0∞ := fun x => ∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ M / t) *
+    ENNReal.ofReal (heatGradSq M t g x) with hG
+  have hWm : Measurable W := by
+    have heq : W = fun x => ∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ α / t) *
+        ENNReal.ofReal (HU (t, x) ^ 2) := funext fun x =>
+      setLIntegral_congr_fun measurableSet_Ioc fun t ht => by rw [hHU t ht.1 x]
+    rw [heq]
+    exact (((measurable_fst.pow_const α).div measurable_fst).ennreal_ofReal.mul
+      (hHUm.pow_const 2).ennreal_ofReal).lintegral_prod_left'
+  have hGm : Measurable G := measurable_lintegral_heatGradSq M M
+    hg.continuous.aestronglyMeasurable
+  -- the integrand with the measurable versions
+  set F : ℝ → Vec d → ℝ≥0∞ := fun s x => ENNReal.ofReal (s ^ n) *
+    (‖HU (s / 2, x)‖ₑ * ENNReal.ofReal (Real.sqrt (H (s / 2, x)))) with hF
+  have hFm : Measurable (Function.uncurry F) :=
+    ((measurable_fst.pow_const n).ennreal_ofReal).mul
+      ((hHUm.comp ((measurable_fst.div_const 2).prodMk measurable_snd)).enorm.mul
+        ((hHm.comp ((measurable_fst.div_const 2).prodMk measurable_snd)).sqrt.ennreal_ofReal))
+  have hL : ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ n) * ∫⁻ x, ‖U (s / 2) x‖ₑ *
+        ENNReal.ofReal (Real.sqrt (heatGradSq M (s / 2) g x)) =
+      ∫⁻ x, ∫⁻ s in Ioc (0 : ℝ) 1, F s x := by
+    rw [← lintegral_lintegral_swap hFm.aemeasurable]
+    refine setLIntegral_congr_fun measurableSet_Ioc fun s hs => ?_
+    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine lintegral_congr fun x => ?_
+    rw [hF, hHU _ (half_pos hs.1) x, hH _ (half_pos hs.1) x]
+  -- Cauchy–Schwarz in `s`
+  have hCS : ∀ x, ∫⁻ s in Ioc (0 : ℝ) 1, F s x ≤
+      (ENNReal.ofReal (2 ^ (α : ℝ)) * W x) ^ (1 / 2 : ℝ) *
+        (ENNReal.ofReal (2 ^ (M : ℝ)) * G x) ^ (1 / 2 : ℝ) := by
+    intro x
+    set A : ℝ → ℝ≥0∞ := fun t => ‖HU (t, x)‖ₑ ^ (2 : ℝ) with hA
+    set B : ℝ → ℝ≥0∞ := fun t => ENNReal.ofReal (H (t, x)) with hB
+    have hAm : Measurable A := (hHUm.comp (measurable_id.prodMk measurable_const)).enorm.pow_const _
+    have hBm : Measurable B := (hHm.comp (measurable_id.prodMk measurable_const)).ennreal_ofReal
+    have hW1 : ∀ s : ℝ, Measurable fun s : ℝ => ENNReal.ofReal (s ^ (α : ℝ) / s) := fun _ =>
+      ((measurable_id.pow_const _).div measurable_id).ennreal_ofReal
+    have hf : AEMeasurable (fun s : ℝ => (ENNReal.ofReal (s ^ (α : ℝ) / s) * A (s / 2)) ^ (1 / 2 : ℝ))
+        (volume.restrict (Ioc (0 : ℝ) 1)) :=
+      (((hW1 0).mul (hAm.comp (measurable_id.div_const 2))).pow_const _).aemeasurable
+    have hg' : AEMeasurable (fun s : ℝ => (ENNReal.ofReal (s ^ (c : ℝ) / s) * B (s / 2)) ^ (1 / 2 : ℝ))
+        (volume.restrict (Ioc (0 : ℝ) 1)) :=
+      (((((measurable_id.pow_const _).div measurable_id).ennreal_ofReal).mul
+        (hBm.comp (measurable_id.div_const 2))).pow_const _).aemeasurable
+    have hH2 := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict (Ioc (0 : ℝ) 1))
+      Real.HolderConjugate.two_two hf hg'
+    simp only [Pi.mul_apply] at hH2
+    have e2 : ∀ (X : ℝ≥0∞), (X ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = X := fun X => by
+      rw [← ENNReal.rpow_mul]
+      norm_num
+    simp only [e2] at hH2
+    have hpt : ∀ s ∈ Ioc (0 : ℝ) 1, F s x =
+        (ENNReal.ofReal (s ^ (α : ℝ) / s) * A (s / 2)) ^ (1 / 2 : ℝ) *
+          (ENNReal.ofReal (s ^ (c : ℝ) / s) * B (s / 2)) ^ (1 / 2 : ℝ) := by
+      intro s hs
+      have hs0 : 0 < s := hs.1
+      have ha0 : 0 ≤ s ^ (α : ℝ) / s := by positivity
+      have hc0 : 0 ≤ s ^ (c : ℝ) / s := by positivity
+      have hreal : s ^ n = (s ^ (α : ℝ) / s) ^ (1 / 2 : ℝ) * (s ^ (c : ℝ) / s) ^ (1 / 2 : ℝ) := by
+        rw [← Real.mul_rpow ha0 hc0, div_mul_div_comm, ← Real.rpow_add hs0, ← sq,
+          ← Real.rpow_natCast s 2, ← Real.rpow_sub hs0, ← Real.rpow_mul hs0.le,
+          ← Real.rpow_natCast]
+        congr 1
+        have : (c : ℝ) = 2 * (n + 1) - α := by
+          rw [hcdef, Nat.cast_sub hαn.le]
+          push_cast
+          ring
+        rw [this]
+        push_cast
+        ring
+      have hA2 : A (s / 2) ^ (1 / 2 : ℝ) = ‖HU (s / 2, x)‖ₑ := by
+        rw [hA, ← ENNReal.rpow_mul]
+        norm_num
+      have hB2 : B (s / 2) ^ (1 / 2 : ℝ) = ENNReal.ofReal (Real.sqrt (H (s / 2, x))) := by
+        rw [hB, Real.sqrt_eq_rpow, ENNReal.ofReal_rpow_of_nonneg _ (by norm_num)]
+        · rw [← hH _ (half_pos hs0) x]
+          exact heatGradSq_nonneg _ _ _ _
+      rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
+        hA2, hB2, ENNReal.ofReal_rpow_of_nonneg ha0 (by norm_num),
+        ENNReal.ofReal_rpow_of_nonneg hc0 (by norm_num), hF]
+      simp only
+      rw [hreal, ENNReal.ofReal_mul (Real.rpow_nonneg ha0 _)]
+      ring
+    have hWx : ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ (α : ℝ) / s) * A (s / 2) ≤
+        ENNReal.ofReal (2 ^ (α : ℝ)) * W x := by
+      refine (lintegral_Ioc_weight_comp_half_le (α : ℝ) A).trans (le_of_eq ?_)
+      congr 1
+      refine setLIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
+      rw [hA, Real.rpow_natCast]
+      beta_reduce
+      rw [← hHU t ht.1 x, Real.enorm_eq_ofReal_abs,
+        ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num), Real.rpow_two, sq_abs]
+    have hGx : ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ (c : ℝ) / s) * B (s / 2) ≤
+        ENNReal.ofReal (2 ^ (M : ℝ)) * G x := by
+      have hMc : (M : ℝ) ≤ (c : ℝ) := by exact_mod_cast hM
+      calc ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ (c : ℝ) / s) * B (s / 2)
+          ≤ ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ (M : ℝ) / s) * B (s / 2) := by
+            refine setLIntegral_mono' measurableSet_Ioc fun s hs =>
+              mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl
+            exact div_le_div_of_nonneg_right
+              (Real.rpow_le_rpow_of_exponent_ge hs.1 hs.2 hMc) hs.1.le
+        _ ≤ ∫⁻ s in Ioi (0 : ℝ), ENNReal.ofReal (s ^ (M : ℝ) / s) * B (s / 2) :=
+            lintegral_mono_set Ioc_subset_Ioi_self
+        _ = ENNReal.ofReal (2 ^ (M : ℝ)) * G x := by
+            rw [lintegral_Ioi_weight_comp_half (M : ℝ) B]
+            congr 1
+            refine setLIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+            rw [hB, Real.rpow_natCast]
+            beta_reduce
+            rw [← hH t ht x]
+    calc ∫⁻ s in Ioc (0 : ℝ) 1, F s x
+        = ∫⁻ s in Ioc (0 : ℝ) 1, (ENNReal.ofReal (s ^ (α : ℝ) / s) * A (s / 2)) ^ (1 / 2 : ℝ) *
+            (ENNReal.ofReal (s ^ (c : ℝ) / s) * B (s / 2)) ^ (1 / 2 : ℝ) :=
+          setLIntegral_congr_fun measurableSet_Ioc hpt
+      _ ≤ _ := hH2
+      _ ≤ _ := mul_le_mul' (ENNReal.rpow_le_rpow hWx (by norm_num))
+          (ENNReal.rpow_le_rpow hGx (by norm_num))
+  -- Hölder's inequality in `x`
+  have hHx := ENNReal.lintegral_mul_le_Lp_mul_Lq volume hpq
+    ((hWm.pow_const (1 / 2 : ℝ)).aemeasurable) ((hGm.pow_const (1 / 2 : ℝ)).aemeasurable)
+  simp only [Pi.mul_apply] at hHx
+  have ep : ∀ X : ℝ≥0∞, (X ^ (1 / 2 : ℝ)) ^ p = X ^ (p / 2) := fun X => by
+    rw [← ENNReal.rpow_mul]
+    congr 1
+    ring
+  have eq' : ∀ X : ℝ≥0∞, (X ^ (1 / 2 : ℝ)) ^ q = X ^ (q / 2) := fun X => by
+    rw [← ENNReal.rpow_mul]
+    congr 1
+    ring
+  simp only [ep, eq'] at hHx
+  rw [hL]
+  calc ∫⁻ x, ∫⁻ s in Ioc (0 : ℝ) 1, F s x
+      ≤ ∫⁻ x, (ENNReal.ofReal (2 ^ (α : ℝ)) * W x) ^ (1 / 2 : ℝ) *
+          (ENNReal.ofReal (2 ^ (M : ℝ)) * G x) ^ (1 / 2 : ℝ) := lintegral_mono hCS
+    _ = ENNReal.ofReal (2 ^ (α : ℝ)) ^ (1 / 2 : ℝ) * ENNReal.ofReal (2 ^ (M : ℝ)) ^ (1 / 2 : ℝ) *
+          ∫⁻ x, W x ^ (1 / 2 : ℝ) * G x ^ (1 / 2 : ℝ) := by
+        rw [← lintegral_const_mul' _ _ (ENNReal.mul_ne_top
+          (ENNReal.rpow_ne_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top)
+          (ENNReal.rpow_ne_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top))]
+        refine lintegral_congr fun x => ?_
+        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
+        ring
+    _ ≤ _ := mul_le_mul' le_rfl hHx
+
+/-! ## The test side: (D.3) at order `0` -/
+
+/-- `[g]_{W^{0,q}} = ‖g‖_{L^q}` for the family of derivatives of a continuous `g`. -/
+theorem sobolevSeminormLp_zero_foldr {q : ℝ} (hq : 0 < q) {g : Vec d → ℝ} (hg : Continuous g) :
+    sobolevSeminormLp 0 q (fun l => l.foldr coordinateDerivative g) =
+      eLpNorm g (ENNReal.ofReal q) volume := by
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hq).ne' ENNReal.ofReal_ne_top
+    hg.aestronglyMeasurable, ENNReal.toReal_ofReal hq.le, sobolevSeminormLp]
+  congr 1
+  refine lintegral_congr fun x => ?_
+  simp only [Finset.univ_unique, Finset.sum_singleton, List.ofFn_zero, List.foldr_nil]
+  rw [Real.enorm_eq_ofReal_abs, ← sq_abs, ENNReal.ofReal_pow (abs_nonneg _),
+    ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+  congr 1
+  push_cast
+  ring
+
+/-- **(D.3) at order `0` for a test**: `‖(∫_0^∞ t^M |∇^M Φ(t) ∗ h|² dt/t)^{1/2}‖_{L^q} ≤ C ‖h‖_{L^q}`
+for `M ≥ 1` (`propositionD2_integer` at `α = 0`). -/
+theorem heatSquare_test_le {M : ℕ} (hM : 0 < M) {q : ℝ} (hq : 1 < q) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ h : Vec d → ℝ, ContDiff ℝ ∞ h → HasCompactSupport h →
+      (∫⁻ x, (∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ M / t) *
+          ENNReal.ofReal (heatGradSq M t h x)) ^ (q / 2)) ^ (1 / q) ≤
+        ENNReal.ofReal C * eLpNorm h (ENNReal.ofReal q) volume := by
+  obtain ⟨C, hC, hD⟩ := propositionD2_integer (d := d) 0 M hM q hq
+  refine ⟨C, hC, fun h hh hch => ?_⟩
+  have h1 := hD h _ (isSobolevFamilyLp_of_smooth q 0 hh hch)
+  rwa [Nat.sub_zero, sobolevSeminormLp_zero_foldr (by linarith) hh.continuous] at h1
+
+/-! ## Conjunct I -/
+
+/-- **One weak derivative**: for `|v| ≤ α < k`, `‖G_v‖_{L^q} ≤ C (‖u‖_{L^q} + ∑_{|w| = k} ‖∂_w u‖_{W^{α−k,q}})`,
+from Proposition D.1 (the second inequality of (D.1)) at the order `k − α`, taken as a hypothesis. -/
+theorem eLpNorm_family_le_of_upper (hU : propositionD1_integer_upper_statement d) {q : ℝ}
+    (hq : 1 < q) {k α : ℕ} (hα : 1 ≤ α) (hαk : α < k) (v : List (Fin d)) (hv : v.length ≤ α) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (u : Vec d → ℝ) (G : List (Fin d) → Vec d → ℝ),
+      IsSobolevFamilyLp q α u G →
+      eLpNorm (G v) (ENNReal.ofReal q) volume ≤ ENNReal.ofReal C *
+        (eLpNorm u (ENNReal.ofReal q) volume +
+          ∑ w : Fin k → Fin d,
+            negativeIntegerSobolevNormDistrib (k - α) q {List.ofFn w} (fun _ => u)) := by
+  have hpq : q.HolderConjugate (q / (q - 1)) := Real.HolderConjugate.conjExponent hq
+  have hq1 : 1 < q / (q - 1) := hpq.symm.lt
+  set M : ℕ := 2 * (k + 1) + v.length - k with hMdef
+  have hM0 : 0 < M := by omega
+  have hMc : M ≤ 2 * (k + 1) - (k - α) := by omega
+  obtain ⟨CT, hCT, hT⟩ := enorm_distribPairing_le_taylor hq k v.reverse
+  obtain ⟨CU, hCU, hUb⟩ := hU (k - α) (by omega) q hq
+  obtain ⟨C₂, hC₂, hD2⟩ := heatSquare_test_le (d := d) hM0 hq1
+  set c₁ : ℝ := (2 ^ ((k - α : ℕ) : ℝ)) ^ (1 / 2 : ℝ) * (2 ^ (M : ℝ)) ^ (1 / 2 : ℝ) with hc₁
+  have hc₁0 : 0 ≤ c₁ := by positivity
+  set CR : ℝ := 1 / (k ! : ℝ) * (d : ℝ) ^ (k + 1) * (c₁ * (CU * C₂)) with hCR
+  have hCR0 : 0 ≤ CR := by positivity
+  refine ⟨CT + CR, add_nonneg hCT hCR0, fun u G hS => ?_⟩
+  have hu : MemLp u (ENNReal.ofReal q) volume := by
+    have h := hS.memLp [] (Nat.zero_le _)
+    rwa [hS.nil] at h
+  set N : ℝ≥0∞ := ∑ w : Fin k → Fin d,
+    negativeIntegerSobolevNormDistrib (k - α) q {List.ofFn w} (fun _ => u) with hN
+  set X : ℝ≥0∞ := eLpNorm u (ENNReal.ofReal q) volume + N with hX
+  -- duality over the tests
+  have hGv := hS.memLp v hv
+  refine (le_of_eq_of_le (by rw [Measure.restrict_univ]) (eLpNorm_restrict_le_testSup
+    (μ := volume) isOpen_univ hq ((hGv.locallyIntegrable
+      (ENNReal.one_le_ofReal.mpr hq.le)).locallyIntegrableOn univ))).trans ?_
+  refine iSup_le fun ⟨h, hh, hch, _, hhn⟩ => ?_
+  dsimp only
+  rw [← Real.enorm_eq_ofReal_abs, integral_family_mul_eq_distribPairing hq hS v hv hh hch]
+  refine (hT u hu h hh hch).trans ?_
+  -- each remainder term
+  have hR : ∀ o : Fin (k + 1) → Fin d,
+      ∫⁻ s in Ioc (0 : ℝ) 1, remainderTerm k k v.reverse o u h s ≤
+        ENNReal.ofReal (c₁ * (CU * C₂)) * N := by
+    intro o
+    set A := (doubledList o ++ v.reverse).take k with hA
+    have hAlen : A.length = k := by
+      rw [hA, List.length_take_of_le]
+      rw [List.length_append, length_doubledList]
+      omega
+    set U := distribHeatFlow {A} (fun _ => u) with hUdef
+    have hUk : ∀ t x, U t x = kconv (heatKernelDeriv t A) u x := fun t x => by
+      simp [hUdef, distribHeatFlow]
+    obtain ⟨HU, hHUm, hHU⟩ := exists_measurable_distribHeatFlow {A}
+      (f := fun _ => u) (fun _ _ => hu.aestronglyMeasurable)
+    have hlen : 2 * (k + 1) + v.reverse.length - k = M := by
+      rw [List.length_reverse]
+    have hrem := lintegral_remainder_heatSquare_le_of_le hpq (α := k - α) (n := k) (M := M)
+      (by omega) hMc hHUm hHU hh
+    have heq : ∫⁻ s in Ioc (0 : ℝ) 1, remainderTerm k k v.reverse o u h s =
+        ∫⁻ s in Ioc (0 : ℝ) 1, ENNReal.ofReal (s ^ k) * ∫⁻ x, ‖U (s / 2) x‖ₑ *
+          ENNReal.ofReal (Real.sqrt (heatGradSq M (s / 2) h x)) := by
+      refine setLIntegral_congr_fun measurableSet_Ioc fun s _ => ?_
+      simp only [remainderTerm, hUk, hlen, hA]
+    -- the `u` side by Proposition D.1, the `h` side by (D.3)
+    have hSU : (∫⁻ x, (∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ (k - α) / t) *
+        ENNReal.ofReal (U t x ^ 2)) ^ (q / 2)) ^ (1 / q) ≤ ENNReal.ofReal CU * N := by
+      refine (hUb {A} (fun _ => u) (fun _ _ => hu)).trans (mul_le_mul' le_rfl ?_)
+      have hw : A = List.ofFn (fun i : Fin k => A.get (Fin.cast hAlen.symm i)) := by
+        refine List.ext_get (by simp [hAlen]) fun n h1 h2 => ?_
+        simp
+      rw [hN, hw]
+      exact Finset.single_le_sum (f := fun w : Fin k → Fin d =>
+        negativeIntegerSobolevNormDistrib (k - α) q {List.ofFn w} (fun _ => u))
+        (fun _ _ => bot_le) (Finset.mem_univ _)
+    have hSH := (hD2 h hh hch).trans (mul_le_mul' le_rfl hhn)
+    rw [mul_one] at hSH
+    rw [heq]
+    refine hrem.trans ?_
+    calc ENNReal.ofReal (2 ^ ((k - α : ℕ) : ℝ)) ^ (1 / 2 : ℝ) * ENNReal.ofReal (2 ^ (M : ℝ)) ^ (1 / 2 : ℝ) *
+          ((∫⁻ x, (∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ (k - α) / t) *
+            ENNReal.ofReal (U t x ^ 2)) ^ (q / 2)) ^ (1 / q) *
+          (∫⁻ x, (∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ M / t) *
+            ENNReal.ofReal (heatGradSq M t h x)) ^ (q / (q - 1) / 2)) ^ (1 / (q / (q - 1))))
+        ≤ ENNReal.ofReal (2 ^ ((k - α : ℕ) : ℝ)) ^ (1 / 2 : ℝ) *
+            ENNReal.ofReal (2 ^ (M : ℝ)) ^ (1 / 2 : ℝ) * ((ENNReal.ofReal CU * N) * ENNReal.ofReal C₂) :=
+          mul_le_mul' le_rfl (mul_le_mul' hSU hSH)
+      _ = _ := by
+          rw [hc₁, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul hCU,
+            ENNReal.ofReal_mul (by positivity),
+            ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num),
+            ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num)]
+          ring
+  -- assembly
+  have hsum : ∑ o : Fin (k + 1) → Fin d, ∫⁻ s in Ioc (0 : ℝ) 1, remainderTerm k k v.reverse o u h s ≤
+      (d : ℝ≥0∞) ^ (k + 1) * (ENNReal.ofReal (c₁ * (CU * C₂)) * N) := by
+    refine (Finset.sum_le_sum fun o _ => hR o).trans (le_of_eq ?_)
+    simp [Finset.card_univ]
+  calc ENNReal.ofReal CT * eLpNorm u (ENNReal.ofReal q) volume *
+          eLpNorm h (ENNReal.ofReal (q / (q - 1))) volume +
+        ENNReal.ofReal (1 / (k ! : ℝ)) * ∑ o : Fin (k + 1) → Fin d,
+          ∫⁻ s in Ioc (0 : ℝ) 1, remainderTerm k k v.reverse o u h s
+      ≤ ENNReal.ofReal CT * eLpNorm u (ENNReal.ofReal q) volume * 1 +
+          ENNReal.ofReal (1 / (k ! : ℝ)) *
+            ((d : ℝ≥0∞) ^ (k + 1) * (ENNReal.ofReal (c₁ * (CU * C₂)) * N)) :=
+        add_le_add (mul_le_mul' le_rfl hhn) (mul_le_mul' le_rfl hsum)
+    _ = ENNReal.ofReal CT * eLpNorm u (ENNReal.ofReal q) volume + ENNReal.ofReal CR * N := by
+        rw [mul_one, hCR,
+          ENNReal.ofReal_mul (show (0 : ℝ) ≤ 1 / (k ! : ℝ) * (d : ℝ) ^ (k + 1) by positivity),
+          ENNReal.ofReal_mul (show (0 : ℝ) ≤ 1 / (k ! : ℝ) by positivity),
+          ENNReal.ofReal_pow (Nat.cast_nonneg d), ENNReal.ofReal_natCast]
+        ring
+    _ ≤ ENNReal.ofReal (CT + CR) * X := by
+        rw [hX, mul_add]
+        exact add_le_add
+          (mul_le_mul' (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right hCR0)) le_rfl)
+          (mul_le_mul' (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_left hCT)) le_rfl)
+
+/-- **The observation of the proof of Proposition D.5, `α ∈ ℕ`** (AKM.txt 30018-30020), the first
+conjunct of `liftingObservation_statement`, from Proposition D.1 (the second inequality of (D.1),
+`propositionD1_integer_upper_statement`) taken as a hypothesis.
+
+Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND; route checked by lc-chk2,
+batches/d5l-route.md): the book states the observation without proof and cites Triebel [127]
+(Theorems 1.8.1, 1.8.3; AKM.txt 29108-29119); proved here by duality over `C_c^∞` tests, the
+heat-flow Taylor formula (D.21) moving `k` derivatives onto `u`, Proposition D.1 for `∂_w u` and
+(D.3) for the test. -/
+theorem liftingObservation_integer_of_upper (hU : propositionD1_integer_upper_statement d) :
+    ∀ q : ℝ, 1 < q → ∀ k : ℕ, ∀ α : ℕ, 1 ≤ α → α < k →
+      ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ (u : Vec d → ℝ) (G : List (Fin d) → Vec d → ℝ),
+        IsSobolevFamilyLp q α u G →
+        integerSobolevFamilyNorm α q G ≤ ENNReal.ofReal C₀ *
+          (eLpNorm u (ENNReal.ofReal q) volume +
+            ∑ w : Fin k → Fin d,
+              negativeIntegerSobolevNormDistrib (k - α) q {List.ofFn w} (fun _ => u)) := by
+  intro q hq k α hα hαk
+  have hex : ∀ v : List (Fin d), ∃ C : ℝ, 0 ≤ C ∧ (v.length ≤ α →
+      ∀ (u : Vec d → ℝ) (G : List (Fin d) → Vec d → ℝ), IsSobolevFamilyLp q α u G →
+        eLpNorm (G v) (ENNReal.ofReal q) volume ≤ ENNReal.ofReal C *
+          (eLpNorm u (ENNReal.ofReal q) volume +
+            ∑ w : Fin k → Fin d,
+              negativeIntegerSobolevNormDistrib (k - α) q {List.ofFn w} (fun _ => u))) := by
+    intro v
+    by_cases hv : v.length ≤ α
+    · obtain ⟨C, hC, h⟩ := eLpNorm_family_le_of_upper hU hq hα hαk v hv
+      exact ⟨C, hC, fun _ => h⟩
+    · exact ⟨0, le_rfl, fun h => absurd h hv⟩
+  choose C hC0 hC using hex
+  refine ⟨∑ j ∈ Finset.range (α + 1), ∑ w : Fin j → Fin d, C (List.ofFn w),
+    Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun w _ => hC0 _, fun u G hS => ?_⟩
+  unfold integerSobolevFamilyNorm
+  rw [ENNReal.ofReal_sum_of_nonneg (fun j _ => Finset.sum_nonneg fun w _ => hC0 _),
+    Finset.sum_mul]
+  refine Finset.sum_le_sum fun j hj => ?_
+  rw [ENNReal.ofReal_sum_of_nonneg (fun w _ => hC0 _), Finset.sum_mul]
+  refine Finset.sum_le_sum fun w _ => ?_
+  have hj' : (List.ofFn w).length ≤ α := by
+    rw [List.length_ofFn]
+    exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+  exact hC _ hj' u G hS
+
 end QSH
