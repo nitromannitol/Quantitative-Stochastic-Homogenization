@@ -30,7 +30,8 @@ namespace QSH
 open Lemma918Bridges
 
 /-- **(8.76) for the data of Section 9.2 from Theorem 8.20.** Library bridge (no book step): (8.76)
-of Theorem 8.20 for the data of Section 9.2; inputs open (8.20 team B, E.1). For `Λ = 1` it is
+of Theorem 8.20 for the data of Section 9.2; hypotheses 8.20 and E.1 (both proved: `theorem_8_20`,
+`propositionE1_holds`). For `Λ = 1` it is
 `greenScale_8_76_one_proved`; for `Λ > 1` it is the last conjunct of `theorem_8_20_statement` at
 `σ := τ`, with `CA` the constant of Proposition E.1. -/
 theorem greenScale_8_76_of (h820 : theorem_8_20_statement)

@@ -3509,7 +3509,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `homogenizationDataExists_continuous` (continuity conjunct of `HasContinuousPotentials`). Status: composition, no
   step of the book.
 - `QSH.lemma_9_6_of_inputs`: `lemma_9_6_of` with Proposition E.1, c62 (`homogenizationDataContinuous`) and the case
-  `Λ = 1` (`heatKernelIsGreen`) supplied; open input: Theorem 8.20 (team B). Status: composition, no step of the book.
+  `Λ = 1` (`heatKernelIsGreen`) supplied; input: Theorem 8.20 (proved, `theorem_8_20`; supplied in `lemma_9_6`,
+  Theorem820Supplied). Status: composition, no step of the book.
 - `QSH.lemma_9_10_of_inputs`: `lemma_9_10_of` with Proposition E.1, Lemmas 9.3, 9.4 and the quenched bound
   (`quenchedGreenGradient_9_10 propositionE1_holds`) supplied; open input: Lemma 9.9. Status: composition, no step of
   the book.
@@ -3565,8 +3566,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   10 Dec); the factor `1 + |x − y|/√t` absorbed by `exp(−(α' − α)|x − y|²/(4t))`, `α' = (α + Λ⁻¹)/2`; `Λ = 1`: constant potentials.
   The printed exponent `O_{2+δ}` (d > 2) is not needed (the statement has `σ < 2`).
 - `greenScale_8_76_of : theorem_8_20_statement → (∀ d Λ, propositionE1_statement d Λ) → greenScale_8_76` and
-  `lemma_9_18_of_8_20` (`Ch09/Sec02/GreenScale876Of.lean`): library bridge (no book step); inputs open (`theorem_8_20_statement`,
-  team B; Proposition E.1). `Λ = 1`: `greenScale_8_76_one_proved`; `Λ > 1`: the last conjunct (8.76) of Theorem 8.20 at
+  `lemma_9_18_of_8_20` (`Ch09/Sec02/GreenScale876Of.lean`): library bridge (no book step); inputs `theorem_8_20_statement` and
+  Proposition E.1 (both proved: `theorem_8_20`, `propositionE1_holds`). `Λ = 1`: `greenScale_8_76_one_proved`; `Λ > 1`: the last conjunct (8.76) of Theorem 8.20 at
   `σ := τ`, with `CA` the constant of Proposition E.1 (`green_gaussian_bound`), homogenization data with continuous potentials
   (`homogenizationDataExists_continuous`), the Green family of the data and its semigroup property (bridges B2-B4).
 - `greenConvolution_8_19` (`Ch09/Sec02/GreenConvolutionStatement.lean`, open input b25, approved): (8.60) of Lemma 8.19
@@ -3736,8 +3737,23 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Status: composition, no step of the book.
 - `QSH.corollary_9_13_three_le_of_inputs`: `corollary_9_13_of_three_le` with Proposition E.1 supplied; open input:
   Theorem 9.12. Status: composition, no step of the book.
-- `QSH.lemma_9_18_of_inputs`: `lemma_9_18_of_8_20` with Proposition E.1 supplied; open inputs: Theorem 8.20 (team B),
-  Lemma 9.15, (9.70). Status: composition, no step of the book.
+- `QSH.lemma_9_18_of_inputs`: `lemma_9_18_of_8_20` with Proposition E.1 supplied; inputs: Theorem 8.20 (proved, `theorem_8_20`;
+  supplied in `lemma_9_18_of_open_inputs`), Lemma 9.15, (9.70) (open). Status: composition, no step of the book.
+
+## Chapter 9: Theorem 8.20 supplied (`Ch09/Sec02/Theorem820Supplied.lean`)
+
+Theorem 8.20 is proved on main (`QSH.theorem_8_20`, `Ch08/Sec06/Theorem820Proved.lean`, landing B-49).
+- `QSH.lemma_9_9`: `lemma_9_9_of theorem_8_20`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
+- `QSH.lemma_9_6`: `lemma_9_6_of_inputs theorem_8_20`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
+- `QSH.lemma_9_5`: `lemma_9_5_of_inputs lemma_9_6`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
+- `QSH.lemma_9_10`: `lemma_9_10_of_inputs lemma_9_9`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
+- `QSH.theorem_9_1`: `theorem_9_1_of_inputs lemma_9_6 lemma_9_9`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
+- `QSH.lemma_9_18_of_open_inputs`: `lemma_9_18_of_inputs theorem_8_20`; open inputs: Lemma 9.15, (9.70). Status:
+  composition, no step of the book.
+- `QSH.Lemma914.lemma_9_14_of_open_inputs`: `lemma_9_14_of_inputs theorem_9_1 lemma_9_6`; open inputs: b23b, (4.147).
+  Status: composition, no step of the book.
+- `QSH.Lemma919.lemma_9_19_of_proved_inputs`: `lemma_9_19_of_open_inputs theorem_9_1 lemma_9_6`; open inputs: b23b,
+  b20, (4.147). Status: composition, no step of the book.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
@@ -5389,6 +5405,13 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   → [NashHolderOscillationPar in d = 2, as in corollary_8_21_of_scaleInputs_holder] → corollary_8_21_statement`.
   Compositions only; inherited ROUTE DEVIATIONS errata 8.21-small and E3. Open inputs: `propositionE1_statement`
   (team C) and `NashHolderOscillationPar` (from team C's `greenHolderGain_statement`).
+- **Corollary 8.21 proved** (`Ch08/Sec06/Theorem820Proved.lean`, card q39e1): `QSH.nashHolderOscillationPar_two`
+  gives the `d = 2` input of `corollary_8_21_of_E1_holder` for every `Λ > 1`: b24 (`greenHolderGain_statement 2 Λ`,
+  proved as `E8.greenHolderGain_of_E3 (propositionE3_balls_holds 2 Λ)`) at `α = (2Λ)⁻¹ ∈ (0, Λ⁻¹)` with exponent `γ`,
+  through `nashHolderOscillationPar_of_holderGain`, gives `γ_p = γ/2` and `K_p = max (C α) 0`, depending only on `Λ`.
+  `QSH.corollary_8_21 : corollary_8_21_statement` is `corollary_8_21_of_E1_holder propositionE1_holds
+  nashHolderOscillationPar_two`. No open input; compositions only; inherited ROUTE DEVIATIONS errata 8.21-small and
+  E3, and the (6.13) one through Theorem 8.20.
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
@@ -6692,6 +6715,9 @@ side is $O(L^{-2})$.
   `QSH.theorem_8_20_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → theorem_8_20_statement` with
   `theorem_8_20_of_scaleInputs`. No route change of its own; inherited: (3.85), (6.13) from `sublinearCorrectors`
   (ROUTE DEVIATION, rework pending, at `proposition_6_2_oscillation`). Open input: `propositionE1_statement` (team C).
+- **Theorem 8.20 proved** (`Ch08/Sec06/Theorem820Proved.lean`, card q39e1): `QSH.theorem_8_20 : theorem_8_20_statement`
+  is `theorem_8_20_of_E1 propositionE1_holds` (Proposition E.1 proved by team C, `AppE/PropositionE1Holds.lean`). No
+  open input; no route change of its own; inherited: the ROUTE DEVIATION (rework pending) of (6.13) above.
 
 ## Section 8.6: Lemmas 8.24 and 8.25, proofs (`Ch08/Sec06/Lemma824*.lean`, `Ch08/Sec06/Lemma825*.lean`)
 
@@ -7494,6 +7520,34 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   (ii)_k; `u = u_q + v` with trace `q`; the dyadic radii `R ⩽ 2^j r₀ ⩽ 2R`. `halfStatements_zero`: (i)₀, (ii)₀,
   (iii')₀ in these forms (from `HalfSpace338.statementI_zero`, G3 with `Ā_0` = constants, `statementIIIPrime_zero` at
   `c = 0`); `halfStatementII_one`: (ii)₁.
+- **Steps 1–2 of (3.47) on a family of sets, for the half balls** (`Ch03/Sec05/GrowthIterationHalfSpace.lean`, plan
+  row H11a1, gap G9), namespace `QSH.HalfSpace347`: `Family347 E D` (the facts on the sets `E_r` used by Steps 1–2
+  of the library proof: polynomials in `L²(E_r)`, `‖Q_m‖_{L̲²(E_r)} = r^m ‖Q_m‖_{L̲²(E_1)}` for homogeneous components,
+  `‖f‖_{L̲²(E_r)} ⩽ (t/r)^D ‖f‖_{L̲²(E_t)}`); `familyFlatness` (`E_m(r)` on `E_r`), `exists_eq_familyFlatness`;
+  `step_356`, `step_2_increment`, `steps_354_358`, `step_361`, `step_363_364`, `steps_12_347`: the library lemmas of
+  GrowthIterationHigher.lean ((3.54)–(3.64), AKM 6157-6262) step by step on such a family (a generalization; the
+  library keeps its own proofs), with `iteration_356_360` reused as is. Filled gap (G9: the data term of (3.146),
+  which the print does not mention): the hypothesis (3.51) carries the extra term `C₆ r^{k−δ}` (the data term
+  `C r^{−δ}(‖u − P(0)‖ + r ‖∇_{e⊥}P‖)` of (3.146) for a trace `P` of degree `⩽ k`: the rest of the data term of
+  (3.146) after the part `C r^{−δ} ‖u‖`, bounded by `C₆ r^{k−δ}` for `r ⩾ 1`),
+  carried through (3.56) as `c r_{j+1}^{−(1+δ)}` (`data_term_sum`), so (3.64) holds with the extra term
+  `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}`. The half balls as a `Family347` and the bound of the data term from (3.146):
+  next bullet.
+- **The half balls as a `Family347`, and `H50` from (3.146)** (`Ch03/Sec05/GrowthIterationHalfBall.lean`, plan row
+  H11a1, gap G9), namespace `QSH.HalfSpace347`: `family347_halfBall` (`D = d/2`); `flatness_le_of_3146` and
+  `H50_halfSpace` ((3.146) at `m = k + 1`, `HalfSpace350.equation_3_50_halfSpace` with `γ = 1`, gives the hypothesis
+  `H50` of `steps_12_347` for `u` with trace `Q`, `deg Q ⩽ k`). Filled gap (G9: the data term of (3.146)):
+  `[∇^k Q]_{C^{0,γ}} = 0` (`iteratedHolderSeminorm_poly`), `‖u − Q(0)‖ ⩽ ‖u‖ + |Q(0)|`, and for `r ⩾ 1`
+  `r ‖∇_{e⊥}Q‖_{L^∞(B_r)} ⩽ K_Q r^k` (`euclideanNorm_gradient_poly_le`, `tangentialGradientSup_poly_le`), so the data
+  term is at most `C r^{−δ} ‖u‖_{L̲²(E_r)} + C K'_Q r^{k−δ}` (`polyDataConst`).
+- **Step 3 of (3.47) on a family of sets, for the half balls** (`Ch03/Sec05/GrowthIterationHalfSpaceStep3.lean`,
+  plan row H11a2, gaps G9, G10), namespace `QSH.HalfSpace347`: `exists_limit_homogeneousHarmonic_family`
+  ((3.70) in `L̲²(E_1)`; injectivity by G10, `E_1` containing a nonempty open set), `increment_362` ((3.62)),
+  `step_371` ((3.71)), `exists_homogeneous_growth` (Steps 1–3: `‖u − q‖_{L̲²(E_{r_j})} ⩽ M r_j^{k−δ}` along
+  `r_j = r₁ θ^{−j}`, `q ∈ Ā_k` homogeneous of degree `k`): the library lemmas of GrowthIterationHigher.lean
+  ((3.61)–(3.71), AKM 6263-6459) step by step on a `Family347`; `halfBall_open_vol` for the half balls. Filled gap
+  (G9): the extra term `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}` of (3.64) enters `iteration_361_369` (reused as is) through
+  the augmentation `x'_k(j) = x_k(j) + r_j^k` of the degree-`k` parts (`iteration_361_369_data`).
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
