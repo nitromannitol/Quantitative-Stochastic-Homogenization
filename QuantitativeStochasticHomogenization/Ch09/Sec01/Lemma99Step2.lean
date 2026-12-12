@@ -1,6 +1,8 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma99Step1Bound
 import QuantitativeStochasticHomogenization.AppE.LemmaE8Bounds
 import QuantitativeStochasticHomogenization.AppE.PropositionE1Gradient
+import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Step1Local
+import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma918Bridges
 
 /-!
 # Lemma 9.9, Step 2: the cover and the pairing against `∇P̄(s, x − ·)`
@@ -20,7 +22,8 @@ above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.
 * `gaussianDecay_add_le`: the ball shift of the Gaussian, `|w|² ⩽ (1+η)|w+u|² + (1+η⁻¹)|u|²`;
 * `lintegral_pairing_le`: with `ρ = √t/8` and `t ⩽ s` (L99-ts), an `L̲²` bound `A G_{α₁}(t, z′ − y)` on every
   ball of the cover gives `∫ F |∇P̄(s, x − ·)| ⩽ C A B G_{α₁}(t + s, y − x)` (the Gaussian convolution
-  `lintegral_heatKernel_mul_gaussianDecay`).
+  `lintegral_heatKernel_mul_gaussianDecay`);
+* `exists_far_gradP_le`: `∇P` on the far balls by Lemma 8.2 at the time slice and (E.7) (ruling L99-F2far).
 -/
 
 open MeasureTheory Set Filter
@@ -205,6 +208,104 @@ theorem lintegral_pairing_le {t s α₁ η A B : ℝ} (ht : 0 < t) (hts : t ≤ 
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     lintegral_heatKernel_mul_gaussianDecay hα₁ ht hs x y,
     ← ENNReal.ofReal_mul (mul_nonneg (mul_nonneg (mul_nonneg hA hB) hE0) hK0)]
+
+/-- **`∇P` on the far balls** ((F2) far region, ruling L99-F2far: "∇P by Lemma 8.2 + (E.7)"):
+Lemma 8.2 at the time slice (`exists_lintegral_ball_slice_le_of_osc`) on `B_{√t/8}(z′)`, with the sup of
+`|P|` on `B_{√t/2}(z′) × [3t/4, t]` from the Aronson bound (E.7) (`Lemma918Bridges.green_gaussian_bound`)
+and the ball shift; written for `∇_yP(t, y, ·)`, which is `∇ₓP(t, ·, y)` almost everywhere (E.3). -/
+theorem exists_far_gradP_le (hd : 0 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ) :
+    ∃ CA : ℝ → ℝ, ∃ K : ℝ, 0 < K ∧ ∀ (a : CoefficientField d Λ) (G : ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : ℝ → Vec d → Vec d → Vec d), IsParabolicGreenFunction a G DxG DyG →
+      Measurable (fun p : ℝ × Vec d × Vec d => DyG p.1 p.2.1 p.2.2) →
+      (∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G t x) (DyG t x)) →
+      ∀ α η : ℝ, 0 < α → α < Λ⁻¹ → 0 < η → ∀ t : ℝ, 0 < t → ∀ y z' : Vec d,
+      ∫⁻ z in ball z' (Real.sqrt t / 8), ENNReal.ofReal (euclideanSq (DyG t y z)) ≤
+        ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt t / 8)) *
+          (8 * K * max (CA α) 0 * (4 / 3) ^ ((d : ℝ) / 2) * Real.exp (α / (16 * η)) *
+            t ^ (-(1 / 2 : ℝ)) * gaussianDecay (α / (1 + η)) t (z' - y)) ^ 2) := by
+  obtain ⟨CA, hCA⟩ := Lemma918Bridges.green_gaussian_bound hE1
+  obtain ⟨K, hK, hsl⟩ := exists_lintegral_ball_slice_le_of_osc (d := d) hΛ hd
+  refine ⟨CA, K, hK, fun a G DxG DyG hG hm hsg α η hα hαΛ hη t ht y z' => ?_⟩
+  set R := Real.sqrt t / 8 with hR
+  have hR0 : 0 < R := by positivity
+  have hsqt : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
+  have h4R : (4 * R) ^ 2 < t := by
+    have : (4 * R) ^ 2 = t / 4 := by rw [hR]; ring_nf; rw [hsqt]
+    rw [this]; linarith
+  set M := max (CA α) 0 * (4 / 3) ^ ((d : ℝ) / 2) * Real.exp (α / (16 * η)) *
+    gaussianDecay (α / (1 + η)) t (z' - y) with hM
+  have hM0 : 0 ≤ M := by
+    have := gaussianDecay_nonneg (α := α / (1 + η)) ht (z' - y)
+    positivity
+  have hv := hG.solves_snd y
+  have hDm : Measurable fun z : Vec d × ℝ => DyG z.2 y z.1 :=
+    hm.comp (measurable_snd.prodMk (measurable_const.prodMk measurable_fst))
+  have hosc : ∀ z ∈ ball z' (4 * R), ∀ s ∈ Icc (t - (4 * R) ^ 2) t, |G s y z - 0| ≤ M := by
+    intro z hz s hs
+    have hs4 : (4 * R) ^ 2 = t / 4 := by rw [hR]; ring_nf; rw [hsqt]
+    rw [hs4] at hs
+    obtain ⟨hs1, hs2⟩ := hs
+    have hs0 : 0 < s := by linarith
+    rw [sub_zero]
+    refine (hCA a G DxG DyG hG α hα hαΛ s hs0 y z).trans ?_
+    -- s^{-d/2} ≤ (4/3)^{d/2} t^{-d/2}, exp(-α|w|²/4s) ≤ exp(-α|w|²/4t)
+    have hpow : s ^ (-(d : ℝ) / 2) ≤ (4 / 3) ^ ((d : ℝ) / 2) * t ^ (-(d : ℝ) / 2) := by
+      have h34 : 3 * t / 4 ≤ s := by linarith
+      calc s ^ (-(d : ℝ) / 2) ≤ (3 * t / 4) ^ (-(d : ℝ) / 2) :=
+            Real.rpow_le_rpow_of_nonpos (by positivity) h34 (by
+              have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+              linarith)
+        _ = (4 / 3) ^ ((d : ℝ) / 2) * t ^ (-(d : ℝ) / 2) := by
+            rw [show 3 * t / 4 = (4 / 3)⁻¹ * t by ring, Real.mul_rpow (by norm_num) ht.le,
+              Real.inv_rpow (by norm_num), ← Real.rpow_neg (by norm_num)]
+            ring_nf
+    have hexp : Real.exp (-(α * euclideanSq (y - z)) / (4 * s)) ≤
+        Real.exp (-(α * euclideanSq (z - y)) / (4 * t)) := by
+      rw [Lemma99Step1.euclideanSq_sub_comm_l99 y z]
+      refine Real.exp_le_exp.2 ?_
+      have hq := mul_nonneg hα.le (euclideanSq_nonneg (z - y))
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith
+    have hshift := gaussianDecay_add_le (γ := α) (τ := t) hα.le ht hη (z' - y) (z - z')
+    rw [show z' - y + (z - z') = z - y by abel] at hshift
+    have hzz : euclideanSq (z - z') ≤ t / 4 := by
+      have h1 : euclideanNorm (z - z') < Real.sqrt t / 2 := by
+        have : 4 * R = Real.sqrt t / 2 := by rw [hR]; ring
+        rw [← this]; exact hz
+      rw [← sq_euclideanNorm]
+      calc euclideanNorm (z - z') ^ 2 ≤ (Real.sqrt t / 2) ^ 2 := by
+            gcongr; exact euclideanNorm_nonneg _
+        _ = t / 4 := by rw [div_pow, hsqt]; norm_num
+    have hE : Real.exp (α * euclideanSq (z - z') / (4 * η * t)) ≤ Real.exp (α / (16 * η)) := by
+      refine Real.exp_le_exp.2 ?_
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [mul_le_mul_of_nonneg_left hzz hα.le]
+    have hG1 : t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (z - y)) / (4 * t)) ≤
+        Real.exp (α / (16 * η)) * gaussianDecay (α / (1 + η)) t (z' - y) :=
+      hshift.trans (mul_le_mul_of_nonneg_right hE (gaussianDecay_nonneg ht _))
+    have hCAm : CA α ≤ max (CA α) 0 := le_max_left _ _
+    have hmax0 : 0 ≤ max (CA α) 0 := le_max_right _ _
+    calc CA α * (s ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (y - z)) / (4 * s)))
+        ≤ max (CA α) 0 * (s ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (y - z)) / (4 * s))) :=
+          mul_le_mul_of_nonneg_right hCAm (by positivity)
+      _ ≤ max (CA α) 0 * ((4 / 3) ^ ((d : ℝ) / 2) * t ^ (-(d : ℝ) / 2) *
+            Real.exp (-(α * euclideanSq (z - y)) / (4 * t))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul hpow hexp (by positivity) (by positivity)) hmax0
+      _ = max (CA α) 0 * (4 / 3) ^ ((d : ℝ) / 2) *
+            (t ^ (-(d : ℝ) / 2) * Real.exp (-(α * euclideanSq (z - y)) / (4 * t))) := by ring
+      _ ≤ max (CA α) 0 * (4 / 3) ^ ((d : ℝ) / 2) *
+            (Real.exp (α / (16 * η)) * gaussianDecay (α / (1 + η)) t (z' - y)) :=
+          mul_le_mul_of_nonneg_left hG1 (by positivity)
+      _ = M := by rw [hM]; ring
+  have h := hsl a (fun z => G z.2 y z.1) (fun z => DyG z.2 y z.1) hv hDm t z' R hR0 h4R
+    (hsg t ht y) 0 M hM0 hosc
+  refine h.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
+  congr 1
+  have hRinv : K * M / R = 8 * K * M * t ^ (-(1 / 2 : ℝ)) := by
+    rw [hR, Real.rpow_neg ht.le, ← Real.sqrt_eq_rpow]
+    field_simp
+  rw [hRinv, hM]
+  ring
 
 end Lemma99Step2
 
