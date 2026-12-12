@@ -3,6 +3,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919QBounds
 import QuantitativeStochasticHomogenization.Ch08.Sec02.Expansion
 import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectedAffine
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Dimension
+import QuantitativeStochasticHomogenization.Ch04.Sec04.HeatKernelMass
+import QuantitativeStochasticHomogenization.Ch01.Sec05.BoundaryLayer
+import QuantitativeStochasticHomogenization.Ch06.Sec04.LayerFacts
 
 /-!
 # The Duhamel identity b20: the two-scale class as test functions (piece D2 of card c80p)
@@ -41,32 +44,6 @@ open CorrectorRepresentation
 variable {d : ℕ}
 
 /-! ## Elementary bounds -/
-
-private theorem euclideanNorm_smul_cr (c : ℝ) (v : Vec d) :
-    euclideanNorm (c • v) = |c| * euclideanNorm v := by
-  have h : euclideanSq (c • v) = c ^ 2 * euclideanSq v := by
-    simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  rw [euclideanNorm, h, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs, euclideanNorm]
-
-private theorem euclideanNorm_sum_le_cr {ι : Type*} (s : Finset ι) (v : ι → Vec d) :
-    euclideanNorm (∑ k ∈ s, v k) ≤ ∑ k ∈ s, euclideanNorm (v k) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [euclideanNorm, euclideanSq, dot]
-  | insert k s hk ih =>
-    rw [Finset.sum_insert hk, Finset.sum_insert hk]
-    exact (euclideanNorm_add_le_add _ _).trans (by linarith)
-
-/-- The Gaussian `e^{-γ|z|²}` is integrable. -/
-theorem integrable_gauss {γ : ℝ} (hγ : 0 < γ) :
-    Integrable (fun z : Vec d => Real.exp (-γ * euclideanSq z)) :=
-  (integrable_exp_neg_euclideanSq_div_gt (d := d) (inv_pos.2 hγ)).congr
-    (Eventually.of_forall fun z => by
-      show Real.exp (-euclideanSq z / γ⁻¹) = Real.exp (-γ * euclideanSq z)
-      rw [div_inv_eq_mul]
-      congr 1
-      ring)
 
 /-- **Absorbing a polynomial factor**: if `∫ e^{-γ|z|²} f² < ∞` for every `γ > 0`, then also
 `∫ e^{-γ|z|²} ((1 + |z|)^N f)² < ∞`. -/
@@ -158,7 +135,7 @@ theorem integrable_gauss_mul_twoScaleMajorant_sq {φ : Fin d → Vec d → ℝ}
     have hsum : Integrable (fun z => Real.exp (-γ * euclideanSq z) * 2 +
         4 * d * ∑ k : Fin d, (Real.exp (-γ * euclideanSq z) * φ k z ^ 2 +
           Real.exp (-γ * euclideanSq z) * euclideanSq (Dφ k z))) :=
-      ((integrable_gauss hγ).mul_const 2).add ((integrable_finsetSum _ fun k _ =>
+      ((integrable_exp_neg_mul_euclideanSq hγ).mul_const 2).add ((integrable_finsetSum _ fun k _ =>
         (hφw k γ hγ).add (hDw k γ hγ)).const_mul _)
     refine hsum.mono' (((Real.continuous_exp.comp (continuous_const.mul
       continuous_euclideanSq)).aestronglyMeasurable).mul
@@ -222,9 +199,9 @@ theorem euclideanNorm_twoScaleClassGrad_le {A : ℝ → Vec d → ℝ} {B : Fin 
     have h3 := abs_nonneg (B k r z)
     have h4 := abs_nonneg (φ k z)
     refine (euclideanNorm_add_le_add _ _).trans ?_
-    rw [euclideanNorm_smul_cr, euclideanNorm_smul_cr]
+    rw [euclideanNorm_const_smul, euclideanNorm_const_smul]
     nlinarith
-  have hs := (euclideanNorm_sum_le_cr Finset.univ fun k =>
+  have hs := (euclideanNorm_finsetSum_le Finset.univ fun k =>
     φ k z • gradient (B k r) z + B k r z • Dφ k z).trans (Finset.sum_le_sum fun k _ => hk k)
   rw [← Finset.mul_sum] at hs
   calc euclideanNorm (gradient (A r) z +
@@ -320,7 +297,7 @@ theorem integrable_gauss_mul_grad_sq_of_heatWeight (e : Vec d) {g : Vec d → Ve
   have hmaj : Integrable (fun z : Vec d =>
       2 * c * (euclideanHeatKernel s z * euclideanSq (e + g z)) +
       2 * euclideanSq e * Real.exp (-γ * euclideanSq z)) :=
-    ((hgw s hs0).const_mul (2 * c)).add ((integrable_gauss hγ).const_mul _)
+    ((hgw s hs0).const_mul (2 * c)).add ((integrable_exp_neg_mul_euclideanSq hγ).const_mul _)
   refine hmaj.mono' (((Real.continuous_exp.comp (continuous_const.mul
     continuous_euclideanSq)).aestronglyMeasurable).mul
       (continuous_euclideanSq.comp_aestronglyMeasurable hg)) (Eventually.of_forall fun z => ?_)
