@@ -6962,10 +6962,11 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   `B`, `B̄` as hypotheses). It also covers `t′ = t`, `r = s ∈ [1, 2)` (L919-tau). Status: route deviation, erratum L919-S2 (R6).
 - (9.102) after integration in time (AKM.txt 24099), `display_9_102` (`Lemma919Step2.lean`, N11), for `s ≥ 2`:
   `step2_det` at every `t′`, Lemma A.4 on `[T − 2, T − 1] × ℝ^d` (`aeOsBound_integral_abs_sub_mul_prod`, with (9.94)
-  at times `t′` and `T`; slices by `integrable_prod_Ioc_le`). The right side has `dimLog(1 + t + s)` for the printed
-  `log^{1/2}(1 + t)`. Status: route deviation, erratum L919-S2 (R6).
-- Print slip (F2, recorded in erratum L919-S2): the right side of (9.102) reads `Φ((t + s)/α, z − y)` (AKM.txt 24044,
-  24051) with `z` integrated out; read `x − y`, as in (9.82) and (9.86). The same slip is on the right of (9.98),
+  at times `t′` and `T`; slices by `integrable_prod_Ioc_le`). The right side has `dimLog d (1 + t + s)`: the printed
+  `log^{1/2}(1 + t + s)` for d = 2 (AKM.txt 24050-24051), no factor for d > 2; d > 2 is proved at `O_σ` (σ < 2,
+  RULING c95h Q2), the printed `O_{2+δ}` is not needed by (9.82). Status: route deviation, erratum L919-S2 (R6).
+- Print slip (F2, recorded in erratum L919-S2): the right side of (9.102) reads `Φ((t + s)/α, z − y)` (AKM.txt 24045,
+  24052) with `z` integrated out; read `x − y`, as in (9.82) and (9.86). The same slip is on the right of (9.98),
   (9.100) and (9.101); the Lean reads `x − y` throughout.
 - The objects: the potentials are assumed almost surely continuous and jointly measurable, as in the rest of Lemma 9.19
   (the transfer to the potentials of `lemma_9_19_statement` goes with the assembly, `Lemma919Transfer.lean`); the

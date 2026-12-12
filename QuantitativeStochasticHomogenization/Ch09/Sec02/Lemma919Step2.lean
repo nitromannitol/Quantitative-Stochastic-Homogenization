@@ -5,9 +5,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Step2B
 
 Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 2, AKM.txt 24038-24099:
 
-"Step 2. We show that
+"Step 2. We next show that there is a constant C(σ, α, d, Λ) < ∞ such that
 ∫_{t+s−2}^{t+s−1} |∫_{ℝ^d} (K(t′, z, y) − K̄(z)) P(t + s − t′, x, z) dz| dt′
-⩽ O_σ(C log^{1/2}(1 + t)(t + s)^{−1/2} Φ((t + s)/α, z − y)) if d = 2, O_{2+δ}(…) if d > 2. (9.102)
+⩽ O_σ(C(t + s)^{−1/2} log^{1/2}(1 + t + s) Φ((t + s)/α, z − y)) if d = 2,
+  O_{2+δ}(…) if d > 2. (9.102)
 … Using the semigroup property, together with Lemma A.4, we obtain (9.102) after integration in time."
 
 ROUTE DEVIATION (erratum L919-S2, approved; DEVIATIONS.md): the first pointwise display of Step 2
@@ -136,8 +137,8 @@ the Lean route: the bound at one time `t′` by the near/far split (`step2_det`:
 property. For `1 ≤ t`, `2 ≤ s`, there is `X` with, almost surely (where `m(·, y)` is differentiable),
 `∫_{t+s−2}^{t+s−1} |∫(K(t′, z, y) − K̄(z))P(t + s − t′, x, z) dz| dt′ ≤ X` and
 `X ≤ O_σ(C dimLog(1 + t + s)(t + s)^{−1/2}Φ((t + s)/α, x − y))`. The right side reads `x − y`
-(F2, print slip: the printed `Φ((t + s)/α, z − y)` has `z` integrated out); `dimLog(1 + t + s)` for
-the printed `log^{1/2}(1 + t)`, which `display_9_85` reads the same way. -/
+(F2, print slip: the printed `Φ((t + s)/α, z − y)` has `z` integrated out); `dimLog d (1 + t + s)`
+as printed (AKM.txt 24050-24051). -/
 theorem display_9_102 (h914 : lemma_9_14_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
       ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →

@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Step2A
 
 Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 2, AKM.txt 24080-24099:
 
-"and also by (9.94) that
+"On the other hand, by (9.90) and (9.94), we have, for all t′ ∈ (t + s − 2, t + s], that
 |∑_k (φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)) ∂_{x_k}Q(t′, z, y)|
 ⩽ O_{2+δ}(C(t′)^{−1/2}Φ(t′/β, z − y)) if d > 2, O_σ(C log^{1/2}(1 + t′)(t′)^{−1/2}Φ(t′/β, z − y)) if d = 2.
 Using the semigroup property, together with Lemma A.4, we obtain (9.102) after integration in time."
@@ -336,7 +336,7 @@ corrector factors of `B` and `B̄` are integrable, then `(K(t′, ·, y) − K̄
   + c₀(t′)^{−1/2} ∑_k ∫|f_k − (f_k ∗ Φ(t′, ·))(y)|Φ(t′/β, · − y)Γ(r/α)
   + c₀T^{−1/2}Φ(T/β, x − y) ∑_k ∫|f_k − (f_k ∗ Φ(T, ·))(y)|Γ(r/α)`:
 `integral_step2_le` with `integral_A_le` ((9.90), (9.70) at `β`, Nash–Aronson at `β′ = (β + Λ⁻¹)/2`),
-and (9.90) for `∂_{x_k}Q(t′, z, y)` and `∂_{x_k}Q(T, x, y)`. -/
+and (9.70) for `∂_{x_k}Q(t′, z, y)` and `∂_{x_k}Q(T, x, y)`. -/
 theorem step2_det (h914 : lemma_9_14_statement) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (hE1 : propositionE1_statement d Λ) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) :
     ∃ KAp c₀ : ℝ, 0 < KAp ∧ 0 < c₀ ∧ ∀ (P : Measure (CoefficientField d Λ))
@@ -493,7 +493,7 @@ theorem step2_det (h914 : lemma_9_14_statement) (hd : 2 ≤ d) {Λ : ℝ} (hΛ :
 `∫|(K(t′, z, y) − K̄(z))P(r, x, z)| dz ≤ X`, and `X ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))`:
 the decomposition `K − K̄ = A + B − B̄` (`integral_step2_le`), `A` by the near/far split
 (`integral_A_le`, deterministic, with (9.90) and (9.70) at `β = (α + Λ⁻¹)/2` and the Nash–Aronson
-bound at `β′ = (β + Λ⁻¹)/2`), `B` by (9.90) and N8, `B̄` by (9.90) at `(T, x)` and N9. With `t′ = t`,
+bound at `β′ = (β + Λ⁻¹)/2`), `B` by (9.70) and N8, `B̄` by (9.70) at `(T, x)` and N9. With `t′ = t`,
 `r = s ∈ [1, 2)` it is the `s < 2` branch of L919-tau. -/
 theorem step2_pointwise (h914 : lemma_9_14_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
