@@ -3739,6 +3739,21 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - `QSH.lemma_9_18_of_inputs`: `lemma_9_18_of_8_20` with Proposition E.1 supplied; open inputs: Theorem 8.20 (team B),
   Lemma 9.15, (9.70). Status: composition, no step of the book.
 
+## Chapter 9: Theorem 8.20 supplied (`Ch09/Sec02/Theorem820Supplied.lean`)
+
+Theorem 8.20 is proved on main (`QSH.theorem_8_20`, `Ch08/Sec06/Theorem820Proved.lean`, landing B-49).
+- `QSH.lemma_9_9`: `lemma_9_9_of theorem_8_20`. Status: proved (composition, no step of the book).
+- `QSH.lemma_9_6`: `lemma_9_6_of_inputs theorem_8_20`. Status: proved (composition, no step of the book).
+- `QSH.lemma_9_5`: `lemma_9_5_of_inputs lemma_9_6`. Status: proved (composition, no step of the book).
+- `QSH.lemma_9_10`: `lemma_9_10_of_inputs lemma_9_9`. Status: proved (composition, no step of the book).
+- `QSH.theorem_9_1`: `theorem_9_1_of_inputs lemma_9_6 lemma_9_9`. Status: proved (composition, no step of the book).
+- `QSH.lemma_9_18_of_open_inputs`: `lemma_9_18_of_inputs theorem_8_20`; open inputs: Lemma 9.15, (9.70). Status:
+  composition, no step of the book.
+- `QSH.Lemma914.lemma_9_14_of_open_inputs`: `lemma_9_14_of_inputs theorem_9_1 lemma_9_6`; open inputs: b23b, (4.147).
+  Status: composition, no step of the book.
+- `QSH.Lemma919.lemma_9_19_of_proved_inputs`: `lemma_9_19_of_open_inputs theorem_9_1 lemma_9_6`; open inputs: b23b,
+  b20, (4.147). Status: composition, no step of the book.
+
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
 - `QSH.lemma_E_6`: for `0 < p < q < r ≤ ∞` (exponents in `ℝ≥0∞`) and `A, a > 0` there is
