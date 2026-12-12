@@ -1824,7 +1824,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   E-4.28-f, bounded-class form).
   Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
 
-## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`, `Ch04/Sec06/Remark428Pieces.lean`)
+## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`, `Ch04/Sec06/Remark428Pieces.lean`, `Ch04/Sec06/Remark428Rough.lean`, `Ch04/Sec06/Remark428Measurable.lean`)
 
 - **Remark 4.28 (in progress).** Team C's statement `remark_4_28_statement` (erratum E-4.28-f, ruling b23b-u);
   proof by team A, plan qa-368. Done so far: `Ch04/Sec06/Remark428Kernel.lean`, the deterministic side of the
@@ -1848,6 +1848,26 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   estimate in its `L¹` form (erratum E-4.28-f), `‖Φ(τ) ∗ u‖_{L¹} ≤ 8τ^{-1/2}∫|z − x||u|` for `∫ u = 0`
   (`Remark428.lintegral_abs_heatSmooth_le`), and `∇w(t) = w(t/2) ∗ ∇Φ(t/2)` paired with `∇φ`
   (`Remark428.integral_mul_heatGradConv_eq_half`).
+  Also `Ch04/Sec06/Remark428Rough.lean` (card D, `d = 2`): for every `t ∈ (0, 1]`,
+  `∫ |g (φ_e − Φ(t) ∗ φ_e)| ≤ Z ≤ O_s(K c (‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` almost surely
+  (`Remark428.exists_osBound_rough`; at `t = 1` this bounds `I₀ = ∫ g(φ − φ ∗ Φ(1))`), with (4.4) at radius `√2`
+  in `Remark428.exists_osBound_sqrt_gaussEnergy` (`∇φ_e = 0` at `Λ = 1`) and the limit `t → 0` in
+  `Remark428.tendsto_lintegral_mul_sub_heatSmooth`. Filled gap (E-4.28-f; lc-chk2 rulings qa-368 Q2 and qa-368d R1):
+  the printed bound on t ∈ (0, r²) uses (4.2) at scale √t, valid only for √t ⩾ 1 (AKM 12118-12130, 8250). The piece
+  t < 1, ∫ g(φ − φ ∗ Φ(1)), is bounded on unit balls B₁(w):
+  - the Gaussian Poincaré inequality at time 2 around (Φ(2) ∗ φ)(w), with Jensen and Φ(s) ∗ 1_{B₁(w)} ⩽ CΦ(2, · − w)
+    for s ∈ (0, 1], gives ∫_{B₁(w)}(φ − Φ(s) ∗ φ)² ⩽ C∫Φ(2, · − w)|∇φ|², bounded by (4.4) at radius √2;
+  - then the d = 2 Sobolev inequality W^{1,1} ⊂ L² on unit balls and Lemma A.4 over the centres.
+
+  The same estimate, uniform in s, gives the a.s. integrability and the a.e. measurability (limit s → 0).
+  Also `Ch04/Sec06/Remark428Measurable.lean` (card D continued, `d = 2`), under the same filled gap (E-4.28-f; lc-chk2
+  rulings qa-368 Q2 and qa-368d R1): the first conjunct of (4.169) (`Remark428.ae_integrable_remark428`; `g φ_e =
+  g(φ_e − F₁) + g(F₁ − F₁(x)) + F₁(x) g`, the middle term by (4.133) and (4.2) at radius `1` with Lemma A.4 in `z` on
+  `|z − x||g|`, `Remark428.ae_integrable_kernelDiff_mul_heatSmooth_sub`), the a.e. measurability of the difference
+  (`Remark428.aemeasurable_remark428`: `∫ g φ_e = lim ∫ g F_{sₙ}`, `sₙ → 0`, each term `∫ g · gradHeatIncrement`
+  measurable by mass zero), and `I₀` with `C(s, Λ)` chosen before the law and `f`:
+  `|∫ g(φ_e − F₁)| ≤ O_s(C(‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` (`Remark428.exists_aeOsBound_smallTimes`, exponent `max s 1`).
+  Still to do: the assembly.
 
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
