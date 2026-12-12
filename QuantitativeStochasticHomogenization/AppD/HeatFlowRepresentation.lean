@@ -45,7 +45,7 @@ theorem hasCompactSupport_heatCutoff (n : ℕ) : HasCompactSupport (heatCutoff (
 theorem heatCutoff_eq_one {n : ℕ} {y : Vec d} (hy : ‖y‖ < (n : ℝ) + 1) : heatCutoff n y = 1 := by
   unfold heatCutoff
   refine heatCutoffBump.one_of_mem_closedBall ?_
-  rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs,
+  rw [mem_closedBall_zero_iff, norm_smul, Real.norm_eq_abs,
     abs_of_pos (inv_pos.mpr (by positivity)), inv_mul_le_iff₀ (by positivity)]
   change ‖y‖ ≤ ((n : ℝ) + 1) * 1
   linarith
@@ -113,15 +113,15 @@ theorem tendsto_integral_mul_foldr_heatCutoff {p : ℝ} (hp : 1 < p) {h : Vec d 
     obtain ⟨N, hN⟩ := exists_nat_gt ‖y‖
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop N] with n hn
-    have hU : EqOn (fun y => heatCutoff n y * g y) g (Metric.ball (0 : Vec d) ((n : ℝ) + 1)) := by
+    have hUo : IsOpen {z : Vec d | ‖z‖ < (n : ℝ) + 1} := isOpen_lt continuous_norm continuous_const
+    have hU : EqOn (fun y => heatCutoff n y * g y) g {z : Vec d | ‖z‖ < (n : ℝ) + 1} := by
       intro z hz
-      rw [Metric.mem_ball, dist_zero_right] at hz
-      simp only [heatCutoff_eq_one hz, one_mul]
-    have hy : y ∈ Metric.ball (0 : Vec d) ((n : ℝ) + 1) := by
-      rw [Metric.mem_ball, dist_zero_right]
+      simp only [heatCutoff_eq_one (show ‖z‖ < (n : ℝ) + 1 from hz), one_mul]
+    have hy : y ∈ {z : Vec d | ‖z‖ < (n : ℝ) + 1} := by
       have : (N : ℝ) ≤ n := by exact_mod_cast hn
+      show ‖y‖ < (n : ℝ) + 1
       linarith
-    rw [foldr_coordinateDerivative_eqOn Metric.isOpen_ball hU l hy]
+    rw [foldr_coordinateDerivative_eqOn hUo hU l hy]
 
 /-! ## The test `Φ(t, x - ·)` -/
 
