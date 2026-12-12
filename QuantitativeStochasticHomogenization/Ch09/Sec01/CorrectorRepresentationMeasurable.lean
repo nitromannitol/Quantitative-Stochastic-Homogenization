@@ -18,6 +18,9 @@ functions of `a` (lc-chk NOTE 2; RULING c80-E7: proved, no measurability FILL).
 * `ae_gradSemigroup_eq_gradPotential`: almost surely, `∇v_T` equals the same expression built on
   the jointly measurable potential `gradPotential (∇φ_e(a))` of Chapter 5 (Theorem 4.1, (4.5)),
   which differs from `φ_e(a)` by a constant.
+* `ae_forall_gradSemigroup_eq_gradPotential`: the same, with one null set for all `T > 0`.
+* `measurable_lintegral_gradSemigroup_gradPotential`: on the measurable potential, the weighted
+  norms `a ↦ ∫ W(y) |∇P(T)(gradPotential (∇φ_e(a)))(y)| dy` are measurable.
 * `aemeasurable_lintegral_gradSemigroup`: for a measurable weight `W`,
   `a ↦ ∫ W(y) |∇v_T(a)(y)| dy` is almost everywhere measurable.
 -/
@@ -144,16 +147,34 @@ theorem ae_gradSemigroup_eq_gradPotential (hE1 : propositionE1_statement d Λ) (
   exact (gradSemigroup_ae_eq_of_ae_eq_sub_const hE1 hΛ hD hDm hDY (hGa _ _ _ _ hD) hCG hα
     hφ.1 hφ.2 (H.ae_gradPotential_eq hd) hT).symm
 
-/-- **Measurability of the weighted `L¹` norms of `∇v_T`**: for a measurable weight `W`,
-`a ↦ ∫ W(y) |∇v_T(a)(y)| dy` is almost everywhere measurable under `P`. -/
-theorem aemeasurable_lintegral_gradSemigroup (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
-    (hd : 0 < d) {P : Measure (CoefficientField d Λ)}
+/-- **`∇v_T` through the jointly measurable potential, uniformly in `T`**: almost surely, for every
+`T > 0`, `∇v_T` built on `φ_e(a)` equals, almost everywhere, the one built on
+`gradPotential (∇φ_e(a))`. -/
+theorem ae_forall_gradSemigroup_eq_gradPotential (hE1 : propositionE1_statement d Λ)
+    (hΛ : 1 ≤ Λ) (hd : 0 < d) {P : Measure (CoefficientField d Λ)}
+    {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+    {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+    (hdata : IsGreenFunctionData P G DxG DyG) {e : Vec d} (φ : Corrector P e) :
+    ∀ᵐ a ∂P, ∀ T : ℝ, 0 < T →
+      gradSemigroup (GreenGradientVersion.gradYVersion (G a)) (φ.potential a) T =ᵐ[volume]
+        gradSemigroup (GreenGradientVersion.gradYVersion (G a)) (gradPotential (φ.grad a)) T := by
+  obtain ⟨CG, α, hCG, hα, hGa⟩ := exists_hasGaussianBound_cr hE1 hΛ
+  filter_upwards [corrector_ae_expWeight hΛ φ, φ.ae_heatCalculusData hΛ] with a hφ H
+  intro T hT
+  obtain ⟨hD, hDm, hDY⟩ := gradYVersion_data (hdata.family.green a) (hdata.family.sliceGradY a)
+  exact (gradSemigroup_ae_eq_of_ae_eq_sub_const hE1 hΛ hD hDm hDY (hGa _ _ _ _ hD) hCG hα
+    hφ.1 hφ.2 (H.ae_gradPotential_eq hd) hT).symm
+
+/-- **Measurability of the weighted `L¹` norms of `∇v_T` on the measurable potential**: for a
+measurable weight `W`, `a ↦ ∫ W(y) |∇P(T)(gradPotential (∇φ_e(a)))(y)| dy` is measurable. -/
+theorem measurable_lintegral_gradSemigroup_gradPotential {P : Measure (CoefficientField d Λ)}
     {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
     {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
     (hdata : IsGreenFunctionData P G DxG DyG) {e : Vec d} (φ : Corrector P e)
-    {T : ℝ} (hT : 0 < T) {W : Vec d → ℝ≥0∞} (hW : Measurable W) :
-    AEMeasurable (fun a => ∫⁻ y, W y * ENNReal.ofReal (euclideanNorm
-      (gradSemigroup (GreenGradientVersion.gradYVersion (G a)) (φ.potential a) T y))) P := by
+    (T : ℝ) {W : Vec d → ℝ≥0∞} (hW : Measurable W) :
+    Measurable (fun a => ∫⁻ y, W y * ENNReal.ofReal (euclideanNorm
+      (gradSemigroup (GreenGradientVersion.gradYVersion (G a)) (gradPotential (φ.grad a)) T
+        y))) := by
   have hDm := measurable_gradYVersion_param hdata.family.measurable_green T
   have hψm := measurable_gradPotential φ.measurable_grad
   have hNm : Measurable (fun q : CoefficientField d Λ × Vec d =>
@@ -168,15 +189,23 @@ theorem aemeasurable_lintegral_gradSemigroup (hE1 : propositionE1_statement d Λ
     simp only [Function.comp_def] at hm
     unfold gradSemigroup
     exact (hm.stronglyMeasurable.integral_prod_right' (ν := (volume : Measure (Vec d)))).measurable
-  have hQm : Measurable (fun a => ∫⁻ y, W y * ENNReal.ofReal (euclideanNorm
-      (gradSemigroup (GreenGradientVersion.gradYVersion (G a)) (gradPotential (φ.grad a)) T
-        y))) := by
-    refine Measurable.lintegral_prod_right' (f := fun q : CoefficientField d Λ × Vec d =>
-      W q.2 * ENNReal.ofReal (euclideanNorm (gradSemigroup
-        (GreenGradientVersion.gradYVersion (G q.1)) (gradPotential (φ.grad q.1)) T q.2))) ?_
-    exact (hW.comp measurable_snd).mul
-      (continuous_euclideanNorm'.measurable.comp hNm).ennreal_ofReal
-  refine ⟨_, hQm, ?_⟩
+  refine Measurable.lintegral_prod_right' (f := fun q : CoefficientField d Λ × Vec d =>
+    W q.2 * ENNReal.ofReal (euclideanNorm (gradSemigroup
+      (GreenGradientVersion.gradYVersion (G q.1)) (gradPotential (φ.grad q.1)) T q.2))) ?_
+  exact (hW.comp measurable_snd).mul
+    (continuous_euclideanNorm'.measurable.comp hNm).ennreal_ofReal
+
+/-- **Measurability of the weighted `L¹` norms of `∇v_T`**: for a measurable weight `W`,
+`a ↦ ∫ W(y) |∇v_T(a)(y)| dy` is almost everywhere measurable under `P`. -/
+theorem aemeasurable_lintegral_gradSemigroup (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
+    (hd : 0 < d) {P : Measure (CoefficientField d Λ)}
+    {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
+    {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
+    (hdata : IsGreenFunctionData P G DxG DyG) {e : Vec d} (φ : Corrector P e)
+    {T : ℝ} (hT : 0 < T) {W : Vec d → ℝ≥0∞} (hW : Measurable W) :
+    AEMeasurable (fun a => ∫⁻ y, W y * ENNReal.ofReal (euclideanNorm
+      (gradSemigroup (GreenGradientVersion.gradYVersion (G a)) (φ.potential a) T y))) P := by
+  refine ⟨_, measurable_lintegral_gradSemigroup_gradPotential hdata φ T hW, ?_⟩
   filter_upwards [ae_gradSemigroup_eq_gradPotential hE1 hΛ hd hdata φ hT] with a ha
   refine lintegral_congr_ae ?_
   filter_upwards [ha] with y hy
