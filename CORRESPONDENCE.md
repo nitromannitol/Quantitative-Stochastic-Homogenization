@@ -3493,6 +3493,28 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   in place of the `3^d` sublattices; the `L²` Poincaré inequality (1.43) after Cauchy–Schwarz in place of the `L¹`
   Poincaré inequality and Hölder.
 
+## Section 9.1: inputs proved in the library supplied (`Ch09/Sec01/InputsSupplied.lean`, card c80m)
+
+- `QSH.lemma_9_2`: `lemma_9_2_of` with Proposition E.1 (`propositionE1_holds`) supplied. Status: composition, no step
+  of the book.
+- `QSH.lemma_9_3`: `lemma_9_3_of_duhamel` with Proposition E.1, b17 (`greenDuhamel`) and b24
+  (`E8.greenHolderGain_of_E3 (propositionE3_balls_holds d Λ)`) supplied. Status: composition, no step of the book.
+- `QSH.lemma_9_4`: `lemma_9_4_of` with Proposition E.1 supplied. Status: composition, no step of the book.
+- `QSH.lemma_9_7`: `lemma_9_7_of` with b16 (`semigroupSolution_regular_of propositionE1_holds`), Proposition E.1 and
+  Lemma 9.3 (`lemma_9_3`) supplied. Status: composition, no step of the book.
+- `QSH.lemma_9_8`: `lemma_9_8_of` with Proposition E.1 and b16 supplied. Status: composition, no step of the book.
+- `QSH.lemma_9_5_of_inputs`: `lemma_9_5_of` with b16, Proposition E.1 and Lemma 9.2 supplied; open input: Lemma 9.6.
+  Status: composition, no step of the book.
+- `QSH.lemma_9_6_of_inputs`: `lemma_9_6_of` with Proposition E.1 and the case `Λ = 1` (`heatKernelIsGreen`) supplied;
+  open inputs: Theorem 8.20 (team B), c62 `homogenizationDataContinuous_statement`. Status: composition, no step of
+  the book.
+- `QSH.lemma_9_10_of_inputs`: `lemma_9_10_of` with Proposition E.1, Lemmas 9.3, 9.4 and the quenched bound
+  (`quenchedGreenGradient_9_10 propositionE1_holds`) supplied; open input: Lemma 9.9. Status: composition, no step of
+  the book.
+- `QSH.theorem_9_1_of_inputs`: `theorem_9_1_of` with b16, Lemmas 9.2, 9.7, 9.8 supplied, Lemma 9.5 by
+  `lemma_9_5_of_inputs` and Lemma 9.10 by `lemma_9_10_of_inputs`; open inputs: Lemmas 9.6, 9.9. Status: composition,
+  no step of the book.
+
 ## Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14-9.19 (`Ch09/Sec02/Statements.lean`)
 
 - The elliptic Green function is defined by (8.49) for `d > 2` and (8.50) for `d = 2` from the parabolic Green function
@@ -3704,6 +3726,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - `QSH.Lemma914.lemma_9_14_of_inputs` (`Ch09/Sec02/Lemma914Inputs.lean`, card c80k): `lemma_9_14_of` with
   Proposition E.1 (`propositionE1_holds`) and b23 (`QSH.correctorRepresentation_9_3`) supplied; open inputs: Theorem 9.1,
   Lemma 9.6, b23b and (4.147). Status: composition, no step of the book.
+
+## Section 9.2: Proposition E.1 supplied (`Ch09/Sec02/InputsSupplied.lean`, card c80m)
+
+- `QSH.theorem_9_12_of_open_inputs`: `theorem_9_12_of_inputs` with Proposition E.1 supplied and (9.66), (9.70) from
+  Lemma 9.14 (`estimate_9_66_of_lemma_9_14`, `estimate_9_70_of_lemma_9_14`); open inputs: (9.73), Lemmas 9.15, 9.14.
+  Status: composition, no step of the book.
+- `QSH.corollary_9_13_three_le_of_inputs`: `corollary_9_13_of_three_le` with Proposition E.1 supplied; open input:
+  Theorem 9.12. Status: composition, no step of the book.
+- `QSH.lemma_9_18_of_inputs`: `lemma_9_18_of_8_20` with Proposition E.1 supplied; open inputs: Theorem 8.20 (team B),
+  Lemma 9.15, (9.70). Status: composition, no step of the book.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
