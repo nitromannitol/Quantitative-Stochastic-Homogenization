@@ -3,6 +3,8 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Bounds
 import QuantitativeStochasticHomogenization.AppE.PropositionE1Gradient
 import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Step1Local
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma918Bridges
+import QuantitativeStochasticHomogenization.AppE.LemmaE8Step2
+import QuantitativeStochasticHomogenization.AppE.LemmaE8Every
 
 /-!
 # Lemma 9.9, Step 2: the cover and the pairing against `∇P̄(s, x − ·)`
@@ -23,6 +25,8 @@ above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.
 * `lintegral_pairing_le`: with `ρ = √t/8` and `t ⩽ s` (L99-ts), an `L̲²` bound `A G_{α₁}(t, z′ − y)` on every
   ball of the cover gives `∫ F |∇P̄(s, x − ·)| ⩽ C A B G_{α₁}(t + s, y − x)` (the Gaussian convolution
   `lintegral_heatKernel_mul_gaussianDecay`);
+* `lintegral_near_le`: the near balls, (8.71) at `r = √t/2` restricted to `B_{√t/8}(z′)` (not (8.71) at
+  `r = √t/8`), as ruling L99-F2far requires;
 * `exists_far_gradP_le`: `∇P` on the far balls by Lemma 8.2 at the time slice and (E.7) (ruling L99-F2far).
 -/
 
@@ -305,6 +309,31 @@ theorem exists_far_gradP_le (hd : 0 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : prop
     rw [hR, Real.rpow_neg ht.le, ← Real.sqrt_eq_rpow]
     field_simp
   rw [hRinv, hM]
+  ring
+
+/-- `|B_{4ρ}| = 4^d |B_ρ|`. -/
+theorem volume_ball_four_mul {ρ : ℝ} (hρ : 0 < ρ) :
+    volume.real (ball (0 : Vec d) (4 * ρ)) = 4 ^ d * volume.real (ball (0 : Vec d) ρ) := by
+  rw [measureReal_def, measureReal_def, E8.volume_ball_eq_pow 0 (by positivity : (0:ℝ) < 4 * ρ),
+    E8.volume_ball_eq_pow 0 hρ, ENNReal.toReal_mul, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity), mul_pow]
+  ring
+
+/-- **The near balls** ((F2) near region, ruling L99-F2far): (8.71) at `r = √t/2` restricted to
+`B_{√t/8}(z′) ⊆ B_{√t/2}(z′)`, at the cost `4^{d/2}` in `L̲²`. -/
+theorem lintegral_near_le {t m : ℝ} (ht : 0 < t) (hm0 : 0 ≤ m) {f : Vec d → Vec d} (z' : Vec d)
+    (hf : ∀ i, MemLp (fun z => f z i) 2 (volume.restrict (ball z' (Real.sqrt t / 2))))
+    (hrms : vectorRms volume (ball z' (Real.sqrt t / 2)) f ≤ m) :
+    ∫⁻ z in ball z' (Real.sqrt t / 8), ENNReal.ofReal (euclideanSq (f z)) ≤
+      ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt t / 8)) * (2 ^ d * m) ^ 2) := by
+  have hρ : 0 < Real.sqrt t / 8 := by positivity
+  have hsub : ball z' (Real.sqrt t / 8) ⊆ ball z' (Real.sqrt t / 2) := fun z (hz : euclideanNorm _ < _) =>
+    show euclideanNorm _ < _ by linarith [Real.sqrt_nonneg t]
+  have h := E8.lintegral_euclideanSq_le_of_vectorRms_le (volume_ball_lt_top z' _).ne hf hm0 hrms
+  refine (lintegral_mono_set hsub).trans (h.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_)))
+  rw [measureReal_def, E8.volume_ball_center z' (by positivity), ← measureReal_def,
+    show Real.sqrt t / 2 = 4 * (Real.sqrt t / 8) by ring, volume_ball_four_mul hρ,
+    show (4 : ℝ) ^ d = (2 ^ d) ^ 2 by rw [← pow_mul, mul_comm, pow_mul]; norm_num]
   ring
 
 end Lemma99Step2
