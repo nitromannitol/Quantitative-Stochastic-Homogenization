@@ -286,36 +286,32 @@ def tildeBTime (k : Fin d) : ℝ → Vec d → ℝ :=
 variable {t s}
 
 /-- **`K̃(t, ·) = K(t, ·, y)`**, the first half of (9.83). -/
-theorem tilde_left (hs : 0 ≤ s) (z : Vec d) :
+theorem tilde_left (hs : 2 ≤ s) (z : Vec d) :
     twoScaleClass (tildeA A G φ y t s x) (tildeB A G y t s x) φ t z =
       twoScaleFirstMoment A G φ t z y := by
   have hc : clampTime t (t + s) t = t := clampTime_of_mem ⟨le_rfl, by linarith⟩
   rw [tildeA, show tildeB A G y t s x = fun k => combo (cutoff t s)
       (fun r z => kernelCoeffB A G y k (clampTime t (t + s) r) z)
-      (terminalCoeffB A G (t + s) x y k) from rfl, twoScaleClass_combo, cutoff_left,
+      (terminalCoeffB A G (t + s) x y k) from rfl, twoScaleClass_combo, cutoff_left hs,
     kernel_eq_twoScaleClass]
   simp only [twoScaleClass, hc, one_mul, sub_self, zero_mul, add_zero]
 
-/-- **`K̃(t + s, x) = K(t + s, x, y)`**, the second half of (9.83) (for `s < 2`, `τ ≡ 1`, filled gap
-L919-tau). -/
-theorem tilde_right (hs : 0 ≤ s) :
+/-- **`K̃(t + s, x) = K(t + s, x, y)`**, the second half of (9.83) (`τ(t + s) = 0` for every `s`;
+the first half needs `s ≥ 2`, `tilde_left`; for `s ∈ [1, 2)`: erratum L919-tau,
+`Lemma919Short.lean`). -/
+theorem tilde_right :
     twoScaleClass (tildeA A G φ y t s x) (tildeB A G y t s x) φ (t + s) x =
       twoScaleFirstMoment A G φ (t + s) x y := by
-  have hc : clampTime t (t + s) (t + s) = t + s := clampTime_of_mem ⟨by linarith, le_rfl⟩
   rw [tildeA, show tildeB A G y t s x = fun k => combo (cutoff t s)
       (fun r z => kernelCoeffB A G y k (clampTime t (t + s) r) z)
       (terminalCoeffB A G (t + s) x y k) from rfl, twoScaleClass_combo]
-  by_cases h2 : 2 ≤ s
-  · rw [cutoff_right h2, ← terminalExpansion_eq_twoScaleClass, terminalExpansion_self]
-    ring
-  · have h1 : cutoff t s (t + s) = 1 := by unfold cutoff; simp [h2]
-    rw [h1, kernel_eq_twoScaleClass]
-    simp only [twoScaleClass, hc, one_mul, sub_self, zero_mul, add_zero]
+  rw [cutoff_right, ← terminalExpansion_eq_twoScaleClass, terminalExpansion_self]
+  ring
 
 end Tilde
 
 /-- **(9.84)**, AKM.txt 23676-23693, almost surely: for continuous potentials, every `y` at which
-`t ↦ m(t, y)` is differentiable at positive times, `0 < t`, `0 < s` with `∂ₜm(·, y)` bounded on
+`t ↦ m(t, y)` is differentiable at positive times, `0 < t`, `2 ≤ s` with `∂ₜm(·, y)` bounded on
 `[t, t + s]`, and every `x`: the integrand of b20 for `K̃` (9.83) is integrable in `z` at every
 `t′ ∈ [t, t + s)` and interval integrable in `t′`, and
 `∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K̃(t′, z)P(t + s − t′, x, z) dz dt′
@@ -331,7 +327,7 @@ theorem duhamel_9_84 (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 ≤ d)
     (hA : HomogenizedMatrixBounds (homogenizedMatrix P) Λ) :
     ∀ᵐ a ∂P, (∀ k : Fin d, Continuous ((φ k).potential a)) → ∀ y : Vec d,
       (∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment (G a) τ y) t) →
-      ∀ t s : ℝ, 0 < t → 0 < s → ∀ M : ℝ,
+      ∀ t s : ℝ, 0 < t → 2 ≤ s → ∀ M : ℝ,
       (∀ r ∈ Icc t (t + s), euclideanNorm (deriv (fun τ => greenFirstMoment (G a) τ y) r) ≤ M) →
       ∀ x : Vec d,
         (∀ t' ∈ Ico t (t + s), Integrable (fun z =>
@@ -377,7 +373,8 @@ theorem duhamel_9_84 (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 ≤ d)
   filter_upwards [hb20 d hd Λ hΛ P G DxG DyG φ hG,
     ae_all_iff.2 fun k => (φ k).ae_heatCalculusData hΛ,
     duhamel_kernel hb20 hd hΛ P G DxG DyG φ hG hsymm hA]
-    with a hD hH hK hcont y hm t s ht hs M hmb x
+    with a hD hH hK hcont y hm t s ht hs2 M hmb x
+  have hs : 0 < s := by linarith
   have hh := fun k => (hasDerivAt_correctorHeatAverage (hH k) y).1
   have hh' := fun k => (hasDerivAt_correctorHeatAverage (hH k) y).2
   have hC := combo_isTwoScaleCoefficients (A := homogenizedMatrix P) (G := G a)
@@ -394,11 +391,11 @@ theorem duhamel_9_84 (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 ≤ d)
       (tildeA (homogenizedMatrix P) (G a) (fun k => (φ k).potential a) y t s x)
       (tildeB (homogenizedMatrix P) (G a) y t s x) (fun k => (φ k).potential a) t z *
         G a s x z = _
-  rw [tilde_right _ _ _ _ _ hs.le, (hK hcont y hm t s ht hs M hmb x).2]
+  rw [tilde_right, (hK hcont y hm t s ht hs M hmb x).2]
   congr 1
   refine integral_congr_ae (Eventually.of_forall fun z => ?_)
   simp only
-  rw [tilde_left _ _ _ _ _ hs.le]
+  rw [tilde_left _ _ _ _ _ hs2]
 
 end Lemma919
 

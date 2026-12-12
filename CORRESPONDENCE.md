@@ -6695,8 +6695,11 @@ side is $O(L^{-2})$.
 
 - (9.83), AKM.txt 23711-23720: the cut-off `τ` (`QSH.Lemma919.cutoff`, right derivative `cutoffDeriv`,
   `hasDerivWithinAt_cutoff`) and the combination `K̃ = τK + (1 − τ)K̄` coefficient by coefficient (`combo`, `comboTime`,
-  `twoScaleClass_combo`); the endpoint values `τ(t) = 1` (`cutoff_left`) and `τ(t + s) = 0` for `s ≥ 2` (`cutoff_right`).
-- FILL (L919-tau, DEVIATIONS.md): for `s ∈ [1, 2)` the printed `τ` breaks (9.83); `τ ≡ 1` there (`K̃ = K`).
+  `twoScaleClass_combo`); `cutoff` is the printed `τ` for every `s`; the endpoint values `τ(t) = 1` for `s ≥ 2`
+  (`cutoff_left`) and `τ(t + s) = 0` (`cutoff_right`).
+- Route deviation, erratum L919-tau (approved, lc-coord2, 11 Dec 2026, on lc-chk2 `tasks/coord-check-L919-tau.md`;
+  DEVIATIONS.md): for `s ∈ [1, 2)` the printed `τ` has `τ(t) = s − 1 < 1` and (9.83) fails; that case is proved
+  without `τ` by `Ch09/Sec02/Lemma919Short.lean` (below). Status: route deviation, erratum L919-tau.
 - (9.84) prerequisite: `isTwoScaleCoefficients_combo`, the coefficients of `K̃` are in the two-scale class of
   `duhamelTwoScale_statement` (b20) when those of `K` are (FILL: fundamental theorem of calculus with right derivatives,
   `combo_absCont`).
@@ -6730,7 +6733,7 @@ side is $O(L^{-2})$.
   (9.84) for `K` (AKM.txt 23676-23693, the outer equality `∫∫ (∂t − ∇·a∇)K P = K(t + s, x, y) − ∫ K(t, z, y)P(s, x, z) dz`),
   with the interval integrability of the integrand, from b20 (`duhamelTwoScale_statement`, open input) for the coefficients
   of `K` clamped to `[t, t + s]` (`duhamel_kernel_of`, and `duhamel_kernel` almost surely, for continuous potentials);
-  (9.83) for `K̃` (`tilde_left`, `tilde_right`; for `s < 2` by L919-tau) and (9.84) for `K̃` (`duhamel_9_84`: the integral
+  (9.83) for `K̃` (`tilde_left`, for `s ≥ 2`; `tilde_right`) and (9.84) for `K̃` (`duhamel_9_84`, `s ≥ 2`: the integral
   for `K̃` equals that for `K`, both `K(t + s, x, y) − ∫ K(t, z, y)P(s, x, z) dz` by b20).
 - `Ch09/Sec02/Lemma919Terminal.lean`: `∇K̄ = ∑_k ∂_{x_k}Q(t + s, x, y)(e_k + ∇φ_{e_k})` (`terminalGrad_eq`); the flux
   `a∇K̄` is weakly divergence-free (`hasWeakDivergence_terminalFlux`, AKM.txt 23717 "∇z · a∇z K̄(z) = 0 by the equation
@@ -6740,7 +6743,9 @@ side is $O(L^{-2})$.
   (`ae_integral_flux_greenGradY_eq_zero`): the corrector equation, stated for smooth compactly supported tests, is tested
   against `χ(·/R)P(r, x, ·)`, `R → ∞` (`integral_mul_dot_grad_eq_neg` with `Φ ≡ 1`); `∇zP(r, x, ·) ∈ L²_loc` for almost
   every `r` by Fubini on the `H¹_par` cylinders of (E.2) (`ae_memLp_greenGradY_slice`). Same route as the book's
-  sentence; almost every `t′` suffices for the time integral.
+  sentence; almost every `t′` suffices for the time integral. With b20 for the time-independent coefficients of `K̄`:
+  the integrand of `K̄` has space integral `0` at almost every `t′ ∈ (t, t + s)`, every `s > 0`
+  (`ae_terminal_classIntegrand_eq_zero`, `Lemma919Display85.lean`; used by `display_9_85` and `display_9_85_short`).
 - `Ch09/Sec02/Lemma919Display85.lean`: (9.85), AKM.txt 23716-23729, for `s ≥ 2` (`display_9_85_of` at one field,
   `display_9_85` almost surely in the objects of `lemma_9_19_statement`): the integrand of `K̃` is
   `τ · (integrand of K) + τ′(K − K̄)P + (1 − τ) · (flux term of K̄)` (`classIntegrand_combo`), the last term vanishes
@@ -6923,7 +6928,24 @@ side is $O(L^{-2})$.
   `display_9_85_of` uses it. `step1_9_86_transfer`: (9.86) for the correctors of `lemma_9_19_statement` (no continuity
   hypothesis), by the representative transfer (FILL c95g, `integrand_eq_of_ae_sub_const`) at each time. Status: as
   printed.
-- Still to come: the s ∈ [1, 2) case (L919-tau) and the assembly (Step 2: the next section).
+- `Ch09/Sec02/Lemma919Short.lean` (c95tauL, `1 ≤ t ≤ s < 2`, erratum L919-tau, AKM.txt 23712-23717 and 24101):
+  (R1) (9.84)'s outer equality for `K` (`duhamel_kernel`); (R2) the same integration by parts for `K̄` ("K̄ is independent
+  of t′ and ∇z · a∇z K̄(z) = 0", AKM.txt 23717-23718: b20 for `K̄`, `ae_terminal_classIntegrand_eq_zero`;
+  `K̄(x) = K(t + s, x, y)`, `terminalExpansion_self`); (R3) `L = ∫(K̄(z) − K(t, z, y))P(s, x, z) dz`
+  (`display_9_85_short`, with the integrability of `K(t, ·, y)P(s, x, ·)` and `K̄P(s, x, ·)` as hypotheses); (R4) at
+  `t′ = t`, `r = s`, `T = t + s < 4`: (9.70), (9.90), (9.94), the semigroup property and Lemma A.4, Step 2's first
+  display used only as the decomposition `K − K̄ = A + B − B̄` (lc-chk2's amendment): `step2_det_short`, the variant of
+  `step2_det` with `integral_A_abs_le` (N7′, `|Q| ≤ CΦ` and `√τ|∇Q| ≤ CΦ` by (9.70), Nash–Aronson at
+  `β = (α + Λ⁻¹)/2`, the semigroup property; no near/far split, no (8.63)) and `Φ(T/α) ≤ 2T^{−1/2}Φ(T/α)`, `B`, `B̄` as
+  in `step2_det`; it also gives the integrability of `K̄P(r, x, ·)` (Gaussian moments for the affine part, the `B̄` bound
+  for the corrector part); `step2_pointwise_short` (the `O_σ` bound, as `step2_pointwise`, `integral_B_le`,
+  `integral_Bbar_le`, Lemma A.4 in `z`, at `max σ 1` lowered to `σ`, RULING c95h Q2); (R5) `lemma_9_19_short`: (9.82)
+  for `1 ≤ t ≤ s < 2` in the objects of `lemma_9_19_statement` (no continuity hypothesis: `exists_continuous_transfer`,
+  FILL c95g; `m(·, y)` by (9.63), `Lemma914.estimate_9_63_of`, `|∂ₜm| ≤ |C|` on `[1, ∞)`; the random variable measurable
+  by `exists_measurable_integrand_9_19`), with `(t + s)^{−1/2} ≤ t^{−1/2}`. No `τ`, no Step 1, no flux correctors and no
+  time integral for `s < 2`. Status: route deviation, erratum L919-tau.
+- Still to come: the assembly (`by_cases 2 ≤ s`: Step 3 for `s ≥ 2`, `lemma_9_19_short` for `s < 2`; Step 2: the next
+  section).
 
 ## Section 9.2: Lemma 9.19, Step 2 (`Ch09/Sec02/Lemma919Step2*.lean`), route deviation, erratum L919-S2
 
@@ -6959,7 +6981,8 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
 - The bound at one time (S2-P), `step2_pointwise` (`Lemma919Step2B.lean`, N10): for `1 ≤ t′`, `0 < r ≤ 2`,
   `∫|(K(t′, z, y) − K̄(z))P(r, x, z)| dz ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))` (`integral_step2_le` adds the
   three parts; `step2_det`: the deterministic bound at one field, with the integrability of the corrector factors of
-  `B`, `B̄` as hypotheses). It also covers `t′ = t`, `r = s ∈ [1, 2)` (L919-tau). Status: route deviation, erratum L919-S2 (R6).
+  `B`, `B̄` as hypotheses). The branch `s ∈ [1, 2)` of L919-tau uses its variant `step2_pointwise_short` (with N7′,
+  `Lemma919Short.lean`, route (b) of ra-L919S2 (O2)). Status: route deviation, erratum L919-S2 (R6).
 - (9.102) after integration in time (AKM.txt 24099), `display_9_102` (`Lemma919Step2.lean`, N11), for `s ≥ 2`:
   `step2_det` at every `t′`, Lemma A.4 on `[T − 2, T − 1] × ℝ^d` (`aeOsBound_integral_abs_sub_mul_prod`, with (9.94)
   at times `t′` and `T`; slices by `integrable_prod_Ioc_le`). The right side has `dimLog d (1 + t + s)`: the printed

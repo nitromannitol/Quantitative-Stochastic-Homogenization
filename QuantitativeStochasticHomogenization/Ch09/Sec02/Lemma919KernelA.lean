@@ -422,8 +422,9 @@ theorem kernel_isTwoScaleCoefficients (hsymm : A.transpose = A) {Λ : ℝ}
     linarith
 
 /-- **The coefficients of `K̃ = τK + (1 − τ)K̄` (9.83) are in the two-scale class on
-`[t₀, t₁]`**, `t₀ > 0`, with `τ` the cut-off of (9.83) (filled gap L919-tau for `s < 2`) and `K̄` the
-expansion at the terminal time `T` (`terminalExpansion`). -/
+`[t₀, t₁]`**, `t₀ > 0`, with `τ` the printed cut-off of (9.83) (for every `s`; `s ∈ [1, 2)` is
+proved without it, erratum L919-tau) and `K̄` the expansion at the terminal time `T`
+(`terminalExpansion`). -/
 theorem combo_isTwoScaleCoefficients (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ)
     (hm : ∀ t, 0 < t → DifferentiableAt ℝ (fun τ => greenFirstMoment G τ y) t)

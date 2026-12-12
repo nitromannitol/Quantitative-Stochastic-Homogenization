@@ -23,7 +23,7 @@ Using the semigroup property, together with Lemma A.4, we obtain (9.102) after i
 * N10 `step2_pointwise` (erratum L919-S2, R6, the bound (S2-P) at one time): for `1 ≤ t′`,
   `0 < r ≤ 2`, `T = t′ + r`, almost surely
   `∫|K(t′, z, y) − K̄(z)||P(r, x, z)| dz ≤ X` with `X ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))`.
-  It also serves the `s < 2` branch of L919-tau at `t′ = t`.
+  The `s < 2` branch of L919-tau uses its variant `step2_pointwise_short` (`Lemma919Short.lean`).
 -/
 
 open MeasureTheory Set Filter
@@ -493,8 +493,8 @@ theorem step2_det (h914 : lemma_9_14_statement) (hd : 2 ≤ d) {Λ : ℝ} (hΛ :
 `∫|(K(t′, z, y) − K̄(z))P(r, x, z)| dz ≤ X`, and `X ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))`:
 the decomposition `K − K̄ = A + B − B̄` (`integral_step2_le`), `A` by the near/far split
 (`integral_A_le`, deterministic, with (9.90) and (9.70) at `β = (α + Λ⁻¹)/2` and the Nash–Aronson
-bound at `β′ = (β + Λ⁻¹)/2`), `B` by (9.70) and N8, `B̄` by (9.70) at `(T, x)` and N9. With `t′ = t`,
-`r = s ∈ [1, 2)` it is the `s < 2` branch of L919-tau. -/
+bound at `β′ = (β + Λ⁻¹)/2`), `B` by (9.70) and N8, `B̄` by (9.70) at `(T, x)` and N9. The `s < 2`
+branch of L919-tau uses the variant `step2_pointwise_short` (`Lemma919Short.lean`). -/
 theorem step2_pointwise (h914 : lemma_9_14_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
       ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
