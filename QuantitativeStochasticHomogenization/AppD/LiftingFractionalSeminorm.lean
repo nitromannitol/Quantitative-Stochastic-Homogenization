@@ -32,25 +32,6 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- `‖L‖ ≤ Σ_i |L e_i|` for a linear form on `Vec d` (sup norm). -/
-theorem norm_clm_le_sum_coord (L : Vec d →L[ℝ] ℝ) : ‖L‖ ≤ ∑ i, |L (unitVector i)| := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (Finset.sum_nonneg fun i _ => abs_nonneg _)
-    fun v => ?_
-  have hv : v = ∑ i, v i • unitVector i := by
-    ext j
-    simp [unitVector, Finset.sum_apply, Pi.single_apply]
-  calc ‖L v‖ = |∑ i, v i * L (unitVector i)| := by
-        rw [Real.norm_eq_abs]
-        conv_lhs => rw [hv]
-        simp [map_sum, map_smul, smul_eq_mul]
-    _ ≤ ∑ i, |v i| * |L (unitVector i)| := by
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
-        simp [abs_mul]
-    _ ≤ ∑ i, ‖v‖ * |L (unitVector i)| := by
-        gcongr with i
-        exact norm_le_pi_norm v i
-    _ = (∑ i, |L (unitVector i)|) * ‖v‖ := by rw [← Finset.mul_sum, mul_comm]
-
 /-- Pointwise mean value along `[x, x + z]`, from `ConvexMorrey.enorm_sub_le_lintegral_fderiv`:
 `‖f(x + z) - f(x)‖ₑ ≤ ‖z‖ₑ ∫_0^1 ‖Df(x + tz)‖ₑ dt`. -/
 theorem enorm_translate_sub_le_lintegral {f : Vec d → ℝ} (hf : ContDiff ℝ 1 f) (x z : Vec d) :
@@ -65,7 +46,7 @@ theorem enorm_translate_sub_le_lintegral {f : Vec d → ℝ} (hf : ContDiff ℝ 
   rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm, mul_comm]
 
 /-- **Translations in `L^p`**: `‖f(· + z) - f‖_{L^p} ≤ ‖z‖ ‖Df‖_{L^p}` for `f ∈ C¹`, `p ≥ 1`. -/
-theorem lintegral_enorm_translate_sub_rpow_le {p : ℝ} (hp : 1 < p) {f : Vec d → ℝ}
+theorem lintegral_enorm_translate_sub_rpow_le {p : ℝ} (hp : 1 ≤ p) {f : Vec d → ℝ}
     (hf : ContDiff ℝ 1 f) (z : Vec d) :
     ∫⁻ x, ‖f (x + z) - f x‖ₑ ^ p ≤ ‖z‖ₑ ^ p * ∫⁻ x, ‖fderiv ℝ f x‖ₑ ^ p := by
   have hp0 : 0 < p := by linarith
@@ -76,6 +57,8 @@ theorem lintegral_enorm_translate_sub_rpow_le {p : ℝ} (hp : 1 < p) {f : Vec d 
   have hJ : ∀ x, (∫⁻ t in Ioc (0 : ℝ) 1, g (x + t • z)) ^ p ≤
       ∫⁻ t in Ioc (0 : ℝ) 1, g (x + t • z) ^ p := by
     intro x
+    rcases hp.eq_or_lt with rfl | hp
+    · simp only [ENNReal.rpow_one, le_refl]
     have hpq : p.HolderConjugate (p / (p - 1)) := Real.HolderConjugate.conjExponent hp
     have hm : AEMeasurable (fun t : ℝ => g (x + t • z)) (volume.restrict (Ioc (0 : ℝ) 1)) :=
       (hgm.comp (measurable_const.add (measurable_id.smul_const z))).aemeasurable
@@ -109,7 +92,8 @@ theorem lintegral_enorm_translate_sub_rpow_le {p : ℝ} (hp : 1 < p) {f : Vec d 
     _ ≤ ‖z‖ₑ ^ p * ∫⁻ x, g x ^ p := by
         rw [setLIntegral_const, Real.volume_Ioc, sub_zero, ENNReal.ofReal_one, mul_one]
 
-/-- `‖z‖ ≤ |z|` (sup norm against the Euclidean norm). -/
+/-- `‖z‖ ≤ |z|` (sup norm against the Euclidean norm). Main's `norm_le_euclideanNorm` is
+outside the import closure of this file. -/
 theorem norm_le_euclideanNorm_lift (z : Vec d) : ‖z‖ ≤ euclideanNorm z :=
   (pi_norm_le_iff_of_nonneg (zero_le_euclideanNorm z)).2 fun i => by
     rw [Real.norm_eq_abs]
@@ -267,7 +251,7 @@ theorem exists_fractionalSeminorm_le_fderiv {σ p : ℝ} (hσ0 : 0 < σ) (hσ1 :
           (hfc.measurable.comp measurable_fst)).enorm.pow_const _)).aemeasurable
   have hB : ∀ z, F z ≤ ENNReal.ofReal (euclideanNorm z ^ p) * D := by
     intro z
-    refine (lintegral_enorm_translate_sub_rpow_le hp hf z).trans ?_
+    refine (lintegral_enorm_translate_sub_rpow_le hp.le hf z).trans ?_
     gcongr
     rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp0.le]
     exact ENNReal.ofReal_le_ofReal
@@ -513,7 +497,7 @@ theorem eLpNorm_norm_fderiv_le_sum {p : ℝ} (hp : 1 ≤ p) {f : Vec d → ℝ} 
           fun x => ?_
         rw [Finset.sum_apply, norm_norm, Real.norm_of_nonneg
           (Finset.sum_nonneg fun i _ => norm_nonneg _)]
-        refine (norm_clm_le_sum_coord _).trans (le_of_eq ?_)
+        refine (norm_clm_le_sum_coordinate _).trans (le_of_eq ?_)
         simp [coordinateDerivative, Real.norm_eq_abs]
     _ ≤ ∑ i, eLpNorm (fun x => ‖coordinateDerivative i f x‖) (ENNReal.ofReal p) volume :=
         eLpNorm_sum_le (by simpa using hp)
