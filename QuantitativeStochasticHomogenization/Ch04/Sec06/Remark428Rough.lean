@@ -10,26 +10,23 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUnitHarmonic
 Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28, the piece `t ∈ (0, 1)` of the heat-flow
 splitting of `∫ g φ_e`, `g = f_r(x − ·) − Φ_{x,r}`, in `d = 2`.
 
-Filled gap (E-4.28-f, lc-chk2 aside): the printed bound on t ∈ (0, r²) uses (4.2) at scale √t,
-valid only for √t ⩾ 1 (AKM 12118-12130, 8250); the piece t < 1, ∫ g(φ − φ ∗ Φ(1)), is bounded on
-unit balls by the Gaussian Poincaré inequality at T = 1 with (4.4), (4.133), the d = 2 Sobolev
-inequality W^{1,1} ⊂ L² on unit balls, and Lemma A.4 over the centres; the same estimates give
-the a.s. existence of the convolutions and the a.e. measurability.
+Filled gap (E-4.28-f; lc-chk2 rulings qa-368 Q2 and qa-368d R1): the printed bound on
+t ∈ (0, r²) uses (4.2) at scale √t, valid only for √t ⩾ 1 (AKM 12118-12130, 8250). The piece
+t < 1, ∫ g(φ − φ ∗ Φ(1)), is bounded on unit balls B₁(w):
+- the Gaussian Poincaré inequality at time 2 around (Φ(2) ∗ φ)(w), with Jensen and
+  Φ(s) ∗ 1_{B₁(w)} ⩽ CΦ(2, · − w) for s ∈ (0, 1], gives ∫_{B₁(w)}(φ − Φ(s) ∗ φ)² ⩽
+  C∫Φ(2, · − w)|∇φ|², bounded by (4.4) at radius √2;
+- then the d = 2 Sobolev inequality W^{1,1} ⊂ L² on unit balls and Lemma A.4 over the centres.
 
-In this file the Gaussian Poincaré step is taken at time `2` around `m = (Φ(2) ∗ u)(w)`
-(`integral_heatKernel_mul_sub_sq_le`), and Jensen (`sq_weightedIntegral_le`) with the kernel
-bound `lintegral_unitBall_euclideanHeatKernel_le` controls `Φ(s) ∗ u − m` on `B_1(w)`; this
-yields, for every `s ∈ (0, 1]` at once,
-`∫_{B_1(w)} (u − Φ(s) ∗ u)² ≤ C ∫ Φ(2, y − w) |∇u|²` (`lintegral_ball_sub_heatSmooth_sq_le`),
-so the average of `Φ(s) ∗ u` over `B_1(w)` is not needed and (4.133) does not enter. The random
-input is (4.4) at radius `√2` (`exists_osBound_sqrt_gaussEnergy`).
+The same estimate, uniform in s, gives the a.s. integrability and the a.e. measurability
+(limit s → 0).
 
 * `lintegral_enorm_mul_le_ball`: Hölder on `B_1(w)` and the average over the centres,
   `|B_1| ∫ |g||h| ≤ ∫ ‖g‖_{L²(B_1(w))} ‖h‖_{L²(B_1(w))} dw`.
 * `exists_osBound_lintegral_ball`: Lemma A.4 in `w` on the measurable majorant
   `θ(w) (∫ Φ(2, y − w)|∇φ_e|²)^{1/2}`, `θ(w) = ‖g‖_{L²(B_1(w))} + Φ(1, w)`.
 * `exists_osBound_rough`: for `t ∈ (0, 1]`, `∫ |g (φ_e − Φ(t) ∗ φ_e)| ≤ Z ≤ O_s(K c A)` almost
-  surely, `A = ‖f‖_{L¹} + ‖∇f‖_{L¹} + 9`, through the unit-ball Sobolev sum
+  surely, `A = ‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9`, through the unit-ball Sobolev sum
   `exists_lintegral_eLpNorm_ball_le`; at `t = 1` this is `I₀`.
 * `tendsto_lintegral_mul_sub_heatSmooth`: `∫ |g||u − Φ(sₙ) ∗ u| → 0` for `sₙ → 0` when the
   majorant is finite (the limit for the measurability).
@@ -627,10 +624,7 @@ theorem measurable_gaussEnergy (φ : Corrector P e) :
     (hK.mul (measurable_euclideanSq.comp hG)).stronglyMeasurable
   exact (hm.integral_prod_right (ν := volume)).measurable
 
-private theorem heatKernel_pos' (w : Vec 2) (y : Vec 2) : 0 < heatKernel w 1 y :=
-  mul_pos (Real.rpow_pos_of_pos (by positivity) _) (Real.exp_pos _)
-
-/-- **Lemma A.4 over the centres** (filled gap (E-4.28-f, lc-chk2 aside)): if
+/-- **Lemma A.4 over the centres** (filled gap E-4.28-f, rulings qa-368 Q2 and qa-368d R1): if
 `(∫ Φ(2, y − w) |∇φ_e|²)^{1/2} ≤ O_s(c)` at every centre (`s ≥ 1`) and `g ∈ L²` has
 `∫ ‖g‖_{L²(B_1(w))} dw < ∞`, then there is `Z ≤ O_s(√C c (∫ ‖g‖_{L²(B_1(w))} dw + 1))` with,
 almost surely, `∫ ‖g‖_{L²(B_1(w))} (C ∫ Φ(2, y − w) |∇φ_e|²)^{1/2} dw ≤ Z`. The majorant is
@@ -650,7 +644,7 @@ theorem exists_osBound_lintegral_ball [IsProbabilityMeasure P] (φ : Corrector P
     (lt_of_le_of_lt (eLpNorm_mono_measure _ Measure.restrict_le_self) hg2).ne
   set θ : Vec 2 → ℝ := fun w => (N w).toReal + heatKernel 0 1 w with hθ
   have hθ0 : ∀ w, 0 < θ w := fun w => by
-    have := heatKernel_pos' 0 w
+    have := heatKernel_pos 0 one_pos w
     have := ENNReal.toReal_nonneg (a := N w)
     simp only [hθ]
     linarith
@@ -685,7 +679,7 @@ theorem exists_osBound_lintegral_ball [IsProbabilityMeasure P] (φ : Corrector P
             Real.sqrt_mul roughConst_pos.le]
           refine ENNReal.ofReal_le_ofReal ?_
           have h1 : (N w).toReal ≤ θ w := by
-            have := heatKernel_pos' 0 w
+            have := heatKernel_pos 0 one_pos w
             simp only [hθ]
             linarith
           have h2 := mul_nonneg hrc.le (Real.sqrt_nonneg (gaussEnergy (φ.grad a) w))
@@ -854,9 +848,9 @@ def ballSobolevConst : ℝ≥0∞ := exists_lintegral_eLpNorm_ball_le.choose
 def roughKernelConst : ℝ :=
   (volume (ball (0 : Vec 2) 1)).toReal⁻¹ * Real.sqrt roughConst * (ballSobolevConst.toReal + 1)
 
-/-- **The small times `t ∈ (0, 1]`** (filled gap (E-4.28-f, lc-chk2 aside)): for
+/-- **The small times `t ∈ (0, 1]`** (filled gap E-4.28-f, rulings qa-368 Q2 and qa-368d R1): for
 `g = f_r(x − ·) − Φ_{x,r}`, `r ≥ 1`, and `(∫ Φ(2, y − w)|∇φ_e|²)^{1/2} ≤ O_s(c)` at every
-centre, there is `Z ≤ O_s(K c (‖f‖_{L¹} + ‖∇f‖_{L¹} + 9))` (`K = roughKernelConst`, absolute)
+centre, there is `Z ≤ O_s(K c (‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` (`K = roughKernelConst`, absolute)
 with, almost surely, for every `t ∈ (0, 1]`, `g (φ_e − Φ(t) ∗ φ_e)` integrable and
 `∫ |g (φ_e − Φ(t) ∗ φ_e)| ≤ Z`; at `t = 1` this bounds `I₀ = ∫ g (φ_e − φ_e ∗ Φ(1))`. The
 majorant over the centres is almost surely finite (used for the limit `t → 0`). -/
