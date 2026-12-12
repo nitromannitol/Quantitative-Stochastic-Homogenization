@@ -89,7 +89,8 @@ theorem heatHessianConv_centredRepresentativeFlux_eq {K : ℝ} {P : Measure (Coe
       (euclideanHeatKernel t)) (x - y) *
         ((coefficientRepresentative a y).mulVec (e + (H.linearize.corrector e).grad a y) - cv) k)) :
     heatHessianConv t b l (fun y =>
-        ((coefficientRepresentative a y).mulVec (e + (H.linearize.corrector e).grad a y) - cv) k) x =
+        ((coefficientRepresentative a y).mulVec (e + (H.linearize.corrector e).grad a y) -
+          cv) k) x =
       heatHessianConv t b l (fun y => ((a y).mulVec (correctedField H a e y)) k) x := by
   rw [← heatHessianConv_add_const ht b l x hint (cv k)]
   unfold heatHessianConv
@@ -168,7 +169,8 @@ theorem exists_fluxCorrector_heatGradient_rate (d : ℕ) (hd : 2 ≤ d) (K : ℝ
   have he1 : euclideanNorm e ≤ 1 := he.le
   -- each time integral is bounded through the heat Hessian bound
   have hterm : ∀ b k : Fin d, |∫ t in Ioi 0, heatHessianConv (t + r ^ 2) b l
-      (fun y => ((coefficientRepresentative a y).mulVec (e + (H.linearize.corrector e).grad a y) - cv) k) x| ≤
+      (fun y => ((coefficientRepresentative a y).mulVec
+        (e + (H.linearize.corrector e).grad a y) - cv) k) x| ≤
         2 * C' s / μ s * r ^ (-μ s) := by
     intro b k
     refine abs_integral_Ioi_le_of_rate hμs hr0 fun t ht => ?_
@@ -182,9 +184,11 @@ theorem exists_fluxCorrector_heatGradient_rate (d : ℕ) (hd : 2 ≤ d) (K : ℝ
     Real.rpow_le_rpow_of_exponent_le hr1 (by linarith)
   rw [hleft.2]
   calc |(∫ t in Ioi 0, heatHessianConv (t + r ^ 2) i l
-          (fun y => ((coefficientRepresentative a y).mulVec (e + (H.linearize.corrector e).grad a y) - cv) j) x) -
+          (fun y => ((coefficientRepresentative a y).mulVec
+            (e + (H.linearize.corrector e).grad a y) - cv) j) x) -
         ∫ t in Ioi 0, heatHessianConv (t + r ^ 2) j l
-          (fun y => ((coefficientRepresentative a y).mulVec (e + (H.linearize.corrector e).grad a y) - cv) i) x|
+          (fun y => ((coefficientRepresentative a y).mulVec
+            (e + (H.linearize.corrector e).grad a y) - cv) i) x|
       ≤ 2 * C' s / μ s * r ^ (-μ s) + 2 * C' s / μ s * r ^ (-μ s) :=
         (abs_sub _ _).trans (add_le_add (hterm i j) (hterm j i))
     _ = 4 * C' s / μ s * r ^ (-μ s) := by ring

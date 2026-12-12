@@ -26,7 +26,8 @@ of `∫ g_e(y) ∂_j∂_iΦ(t, x − y) dy`. This file proves the analogue of (6
 
 `|∫ (a(e + ∇φ_e))_k(y) ∂_j∂_iΦ(t, x − y) dy| ≤ C t^{−1−μ/2}` for `√t ≥ X'`, `|x| ≤ √t`,
 
-almost surely, for every unit slope, every `i, j, k` and all such `t, x` at once, with `X' = O_s(C)`.
+almost surely, for every unit slope, every `i, j, k` and all such `t, x` at once, with
+`X' = O_s(C)`.
 
 Filled gap: (approved lc-coord2 9 Dec 19:56Z, checked lc-chk2 19:49Z). The print does not say how
 Proposition 3.21, which tests the flux against Gaussians `Φ_{z,r}` one centre at a time, gives the
@@ -490,7 +491,8 @@ theorem setOf_latticeWeightedSup_eq_top_subset {Y : LatticeIndex d → Ω → �
 def latticeWeightedSupScale (d : ℕ) (τ θ γ : ℝ) : ℝ :=
   (8 : ℝ) ^ τ⁻¹ * (2 * θ * (2 * (2 + 2 * latticeTailSum d (γ * τ))) ^ τ⁻¹)
 
-theorem latticeSupScale_pos (d : ℕ) {τ θ γ : ℝ} (hθ : 0 < θ) : 0 < latticeWeightedSupScale d τ θ γ := by
+theorem latticeSupScale_pos (d : ℕ) {τ θ γ : ℝ} (hθ : 0 < θ) :
+    0 < latticeWeightedSupScale d τ θ γ := by
   have := latticeTailSum_nonneg d (γ * τ)
   unfold latticeWeightedSupScale
   positivity
@@ -500,7 +502,8 @@ theorem latticeSupScale_pos (d : ℕ) {τ θ γ : ℝ} (hθ : 0 < θ) : 0 < latt
 theorem latticeWeightedSup_bounds [IsProbabilityMeasure P] {Y : LatticeIndex d → Ω → ℝ}
     {τ θ γ : ℝ} (hd : 0 < d) (hγ : 0 < γ) (hY : ∀ m, OsBound P (Y m) τ θ) :
     (∀ᵐ ω ∂P, latticeWeightedSup Y γ ω ≠ ⊤) ∧
-      OsBound P (fun ω => (latticeWeightedSup Y γ ω).toReal) τ (latticeWeightedSupScale d τ θ γ) := by
+      OsBound P (fun ω => (latticeWeightedSup Y γ ω).toReal) τ
+        (latticeWeightedSupScale d τ θ γ) := by
   have hτ := (hY 0).exponent_pos
   have hθ := (hY 0).scale_pos
   have hmeas : Measurable (latticeWeightedSup Y γ) :=
@@ -594,7 +597,8 @@ theorem integrable_and_integral_heatKernel_mul_rpow_le {t p : ℝ} (ht : 0 < t) 
     have hm := euclideanHeatKernel_mul_one_add_rpow_le ht hp (x - z)
     calc euclideanHeatKernel t (x - z) * (1 + Real.sqrt d + euclideanNorm z) ^ p
         ≤ euclideanHeatKernel t (x - z) *
-            ((1 + Real.sqrt d + Real.sqrt t) ^ p * (1 + euclideanNorm (x - z) / Real.sqrt t) ^ p) := by
+            ((1 + Real.sqrt d + Real.sqrt t) ^ p *
+              (1 + euclideanNorm (x - z) / Real.sqrt t) ^ p) := by
           have hy1 : 0 ≤ 1 + euclideanNorm (x - z) / Real.sqrt t :=
             add_nonneg zero_le_one (div_nonneg (enn _) hst.le)
           have hbase : 0 ≤ 1 + Real.sqrt d + euclideanNorm z := by
@@ -605,7 +609,8 @@ theorem integrable_and_integral_heatKernel_mul_rpow_le {t p : ℝ} (ht : 0 < t) 
             (euclideanHeatKernel t (x - z) * (1 + euclideanNorm (x - z) / Real.sqrt t) ^ p) := by
           ring
       _ ≤ (1 + Real.sqrt d + Real.sqrt t) ^ p *
-            (Real.exp (2 * p ^ 2) * (2 : ℝ) ^ ((d : ℝ) / 2) * euclideanHeatKernel (2 * t) (x - z)) :=
+            (Real.exp (2 * p ^ 2) * (2 : ℝ) ^ ((d : ℝ) / 2) *
+              euclideanHeatKernel (2 * t) (x - z)) :=
           mul_le_mul_of_nonneg_left hm (by positivity)
       _ = _ := by rw [hK]; ring
   have hint2 : Integrable (fun z => euclideanHeatKernel (2 * t) (x - z)) :=
@@ -1176,7 +1181,8 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
     set m := latticeRound z with hm
     have hnw : euclideanNorm (latticeShift m) ≤ euclideanNorm z + Real.sqrt d := by
       have h := euclideanNorm_add_le z (-(z - latticeShift m))
-      have hneg : euclideanNorm (-(z - latticeShift m)) = euclideanNorm (z - latticeShift m) := euclideanNorm_neg_rate _
+      have hneg : euclideanNorm (-(z - latticeShift m)) = euclideanNorm (z - latticeShift m) :=
+        euclideanNorm_neg_rate _
       rw [hneg, show z + -(z - latticeShift m) = latticeShift m by abel] at h
       linarith [euclideanNorm_sub_latticeRound_le z]
     have hw : latticeGrowthWeight γ m ≤ (1 + Real.sqrt d + euclideanNorm z) ^ γ :=

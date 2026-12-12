@@ -43,8 +43,8 @@ theorem one_le_mul_expMask_pow {R : ℝ} (hR : 0 < R) {x : Vec d} (hx : x ∈ ba
         norm_num
     _ ≤ _ := by gcongr
 
-/-- **(4.131)-(4.135) for a fixed field, in every dimension**: there is `K` such that for every `R ≥ 1`,
-every potential `φ` with measurable weak gradient `g` satisfying the hypotheses of the heat
+/-- **(4.131)-(4.135) for a fixed field, in every dimension**: there is `K` such that for every
+`R ≥ 1`, every potential `φ` with measurable weak gradient `g` satisfying the hypotheses of the heat
 calculus and every `|e| ≤ 1`, with `c = (φ ∗ Φ_R)(0)`,
 `⨍_{B_R} |φ - c|² ≤ K (Y₁ + Y₂ + 1 + Y₃)`, where `Y₁ = ∫∫ Ψ_R(y)|y|²|∇φ ∗ Φ_R(τy)|²`,
 `Y₂ = ∫ W_R(x) ∫ Φ_{x,1} |e + g|²` and `Y₃ = ∫₁^{R²} ∫ Ψ_R(y) |∇φ ∗ Φ_{√t}(y)|²`, provided these
@@ -153,7 +153,7 @@ theorem exists_ballOscillation_le_general :
               (mul_nonneg hCP.le (add_nonneg hB0 hY₃0)),
             ENNReal.ofReal_mul hCP.le, ENNReal.ofReal_mul hCP.le,
             ENNReal.ofReal_add hB0 hY₃0]
-  -- `Ψ_R ≥ e^{-2} R^{-2}` on `B_R`
+  -- `Ψ_R ≥ e^{-2} R^{-d}` on `B_R`
   have hint : Integrable (fun x => (φ x - c) ^ 2) (volume.restrict (ball (0 : Vec d) R)) :=
     (Hf.memLp_ball R hR0).integrable_sq
   have hball : ∫ x in ball (0 : Vec d) R, (φ x - c) ^ 2 ≤ Real.exp 2 * R ^ d * M := by
