@@ -19,7 +19,7 @@ ROUTE DEVIATION (erratum E-4.27-S6): the printed Step 6 localizes `Φ(T) ∗ ∇
 (4.165), and (4.165) is (4.140), which fails. The replacement localizes the commutator average
 `𝕏 = Φ(T) ∗ Ξ_e` through the fixed combination `𝕏̂ = (Bᵀ − āP_qq)ā` of values of `J₁` of item 6
 (`Proposition427Blocks.lean`), each value replaced by the localized `J₁^{(δ)}` of Theorem 4.6 (iv)
-as printed (AKM 8666-8674), at the scale `ρ = √T` with range `ρ^{1+δ} = T^{(1+δ)/2}`.
+as printed (AKM 8669-8674), at the scale `ρ = √T` with range `ρ^{1+δ} = T^{(1+δ)/2}`.
 
 Defined and proved here:
 * `p427HatPqq`, `p427HatB`, `p427HatX`: the matrices `P_qq`, `B` and `𝕏̂` read off a function `J`
@@ -37,10 +37,12 @@ Defined and proved here:
   (`p427HatX_homogenizedJ1`); and `|𝕏 − 𝕏̂(J₁)| = O_s(C T^{-(1+δ₃)/2})` (`p427_step6_quadratic`).
 
 * Item 9 in part: `(a, x) ↦ 1_U(x) S(T, x)` is `F(V) ⊗ Borel`-measurable (filled gap, the joint
-  clause of `p427_step6_localization`), so `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` is `F(Ã_k)`-measurable
-  (`p427_measurable_integral_mul_of_joint`); `Ξ_e = Σ e_j Ξ_{e_j}` (`p427_ae_xi_doubleHalf_eq_sum`).
+  clause of `p427_step6_localization`, from `uniformLocalizationJ1Full_holds_measurable`), and the
+  measurability lemma for `S_k` (`p427_measurable_integral_mul_of_joint`); `Ξ_e = Σ e_j Ξ_{e_j}`
+  (`p427_ae_xi_doubleHalf_eq_sum`).
 
-Open (item 9): (4.163^ā).
+Open (item 9): the definition of `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` with its `F(Ã_k)`-measurability
+(`U = supp ∇Ψ_k`, `V = Ã_k`), and (4.163^ā).
 -/
 
 open MeasureTheory Matrix
@@ -289,7 +291,7 @@ private theorem sqrt_rpow_l369 {T : ℝ} (hT : 0 ≤ T) (δ : ℝ) :
   congr 1
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), **item 8** (Theorem 4.6 (iv) as printed, AKM 8666-8674,
+/-- ROUTE DEVIATION (erratum E-4.27-S6), **item 8** (Theorem 4.6 (iv) as printed, AKM 8669-8674,
 at the scale `ρ = √T` with range `ρ^{1+δ} = T^{(1+δ)/2}`, `ε = δ/2`): for `1 ≤ s < 2`, `δ > 0`
 with `1 + 2δ ≤ 2/s` (so that the exponent of (iv) is `γ = 1 + 3δ/2`, the book's exponent of
 (4.166)), there are `C` and the localized energies `J₁^{(δ)}` such that for every law, every
@@ -477,7 +479,7 @@ theorem p427_abs_sub_hatX_le {G F N abar : Mat d} (hN : Nᵀ = N) (habar : IsUni
 end LinftyNorm
 
 /-- `J̄ = homogenizedJ1 ā` is `blockJ1 I ā ā⁻¹` for `ā` symmetric and invertible. -/
-theorem homogenizedJ1_eq_blockJ1_l369 {A : Mat d} (hs : Aᵀ = A) (hA : IsUnit A.det) :
+private theorem homogenizedJ1_eq_blockJ1_l369 {A : Mat d} (hs : Aᵀ = A) (hA : IsUnit A.det) :
     homogenizedJ1 A = blockJ1 1 A A⁻¹ := by
   funext p q
   have hAi : A⁻¹ * A = 1 := Matrix.nonsing_inv_mul A hA
@@ -516,13 +518,13 @@ section Blocks
 
 variable {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
 
-/-- `𝔾`: the `i`-th column is `∫ Φ_{x,r} Wᵢ`, `Wᵢ = eᵢ + ∇φ_{eᵢ}`. -/
+/-- `𝔾`: the `i`-th column is `∫ Φ_{x,r} Wᵢ`, `Wᵢ = eᵢ + ∇φ_{eᵢ}` (`gradientMatrix`). -/
 def p427GradAvg (S : HomogenizationData P) (a : CoefficientField d Λ) (x : Vec d) (r : ℝ) :
-    Mat d := fun k i => (∫ y, heatKernel x r y • correctorColumn S a i y) k
+    Mat d := gradientMatrix (heatKernel x r) (correctorColumn S a)
 
-/-- `𝔽`: the `i`-th column is `∫ Φ_{x,r} a Wᵢ`. -/
+/-- `𝔽`: the `i`-th column is `∫ Φ_{x,r} a Wᵢ` (`fluxMatrix`). -/
 def p427FluxAvg (S : HomogenizationData P) (a : CoefficientField d Λ) (x : Vec d) (r : ℝ) :
-    Mat d := fun k i => (∫ y, heatKernel x r y • (a y).mulVec (correctorColumn S a i y)) k
+    Mat d := fluxMatrix a (heatKernel x r) (correctorColumn S a)
 
 /-- ROUTE DEVIATION (erratum E-4.27-S6): `𝕏`, the `i`-th column is `∫ Φ_{x,r} Ξ_{eᵢ}`. -/
 def p427XiAvg (S : HomogenizationData P) (a : CoefficientField d Λ) (x : Vec d) (r : ℝ) :
@@ -577,7 +579,8 @@ theorem p427_ae_blocks (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P)
       ((dotCLM_l369 q).integrable_comp (hW i)), integral_neg,
       (dotCLM_l369 p).integral_comp_comm (hF i), (dotCLM_l369 q).integral_comp_comm (hW i),
       dotCLM_apply_l369, dotCLM_apply_l369, neg_add_eq_sub]
-    simp only [Pi.sub_apply, mulVec, dotProduct, transpose_apply, p427GradAvg, p427FluxAvg]
+    simp only [Pi.sub_apply, mulVec, dotProduct, transpose_apply, p427GradAvg, p427FluxAvg,
+      gradientMatrix, fluxMatrix, Matrix.of_apply]
     congr 1 <;> exact Finset.sum_congr rfl fun k _ => mul_comm _ _
   have hMs : (J1Gram S a (heatKernel x r))ᵀ = J1Gram S a (heatKernel x r) := by
     ext i j
@@ -606,7 +609,8 @@ theorem p427_ae_blocks (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P)
     show (∫ y, heatKernel x r y * p427Xi S a (unitVector i) y k) = _
     rw [hpt, integral_sub hFk (L.integrable_comp (hW i)), L.integral_comp_comm (hW i), hLapp,
       ← integral_apply_l369 (hF i)]
-    simp only [Matrix.sub_apply, p427FluxAvg, p427GradAvg, mul_apply, mulVec, dotProduct]
+    simp only [Matrix.sub_apply, p427FluxAvg, p427GradAvg, gradientMatrix, fluxMatrix,
+      Matrix.of_apply, mul_apply, mulVec, dotProduct]
 
 /-- `∫ Φ_{x,r} Wᵢ` for the correctors of `S.doubleHalf` is `eᵢ + 2 ∫ Φ_{x,r} ∇φ_{eᵢ/2}`. -/
 private theorem integral_heatKernel_smul_doubleHalf_l369 (S : HomogenizationData P)
@@ -685,72 +689,40 @@ private theorem p427_split_exponents_l369 {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) 
     rw [e]
     linarith
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), **item 7** (fill; gap §3 item 7, conditions N2): in
-`d = 2`, for `0 < s < 2` there are `C` and `δ₃ > 0` such that for every law, every `x` and
-`T ≥ 1`, the commutator average `𝕏 = Φ(T) ∗ Ξ(x)` (columns `∫Φ_{x,√T} Ξ_{eⱼ}`, correctors of
-`S.doubleHalf`) and the combination `𝕏̂` of the values of `J₁(Φ_{x,√T}, ·, ·)` (`p427HatX`)
-satisfy `|𝕏 − 𝕏̂|_{ij} = O_s(C T^{-(1+δ₃)/2})`. Here `s₁ = (s + 2)/2`, `δ₃ = (2 − s)/8`,
-`κ = s₁/(2s)`; the inputs are (4.2), (4.3) at `e_l/2` (`theorem_4_1_gradient`,
-`p427_xi_heat_large_l267`) and Theorem 4.6 (ii)-(iii) (`J1Heat_sub_homogenizedJ1`), each
-`O_{s₁}(C T^{-1/2})`; the fine bound is `p427_abs_sub_hatX_le` on `Σ|𝔾 − I| ≤ 1/2`, the coarse
-bound `|𝕏| + C Σ|J₁ − J̄|`, and `osBound_of_split_l262` interpolates. -/
-theorem p427_step6_quadratic {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
-    ∃ C δ₃ : ℝ, 0 < C ∧ 0 < δ₃ ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
-      ∀ (S : HomogenizationData P) (x : Vec 2) (T : ℝ), 1 ≤ T → ∀ i j : Fin 2,
-        AEOsBound P (fun a => |p427XiAvg S.doubleHalf a x (Real.sqrt T) i j -
-          p427HatX (J1Heat a x (Real.sqrt T)) S.homogenized i j|) s
-          (C * T ^ (-(1 + δ₃) / 2)) := by
-  -- the exponents of `osBound_of_split_l262`
-  set s₁ : ℝ := (s + 2) / 2 with hs₁
-  have hs₁1 : 1 < s₁ := by rw [hs₁]; linarith
-  have hs₁2 : s₁ < 2 := by rw [hs₁]; linarith
-  have hss₁ : s < s₁ := by rw [hs₁]; linarith
-  have hs₁0 : 0 < s₁ := by linarith
-  set σ : ℝ := s₁ * s₁ / (s₁ + s₁) with hσ
-  have hσe : σ = s₁ / 2 := by rw [hσ]; field_simp; ring
-  have hσ0 : 0 < σ := by rw [hσe]; linarith
-  set κ : ℝ := s₁ / (2 * s) with hκ
-  set δ₃ : ℝ := (2 - s) / 8 with hδ₃
-  have hδ0 : 0 < δ₃ := by rw [hδ₃]; linarith
-  have hδ1 : δ₃ < 1 := by rw [hδ₃]; linarith
-  have hκ0 : 0 < κ := by positivity
-  obtain ⟨hδκ, hσκ', hςκ⟩ := p427_split_exponents_l369 hs0 hs2
-  have hσκ : κ * (s - σ) ≤ (1 - δ₃) * σ := by rw [hσe]; exact hσκ'
-  -- the inputs, `O_{s₁}(C r^{-1})`
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 7 (fill): the three inputs of
+`p427_step6_quadratic` at `r = √T`, each `O_{s₁}(C T^{-1/2})`: `Σ|𝕏|` ((4.3) at `e_l/2`,
+`p427_xi_heat_large_l267`), a variable `Z_G = Σ_l 4|∫Φ_{x,r} ∇φ_{e_l/2}|` dominating `Σ|𝔾 − I|`
+((4.2), `theorem_4_1_gradient`), and `Σ_{loads}|J₁ − J̄|` (Theorem 4.6 (ii)-(iii),
+`J1Heat_sub_homogenizedJ1`). -/
+private theorem p427_step6_inputs_l369 {Λ : ℝ} (hΛ : 1 < Λ) {s₁ : ℝ} (hs₁0 : 0 < s₁)
+    (hs₁1 : 1 < s₁) (hs₁2 : s₁ < 2) :
+    ∃ cX cG cJ : ℝ, 0 < cX ∧ 0 < cG ∧ 0 < cJ ∧ ∀ P : Measure (CoefficientField 2 Λ),
+      LawHypotheses P → ∀ (S : HomogenizationData P) (x : Vec 2) (T : ℝ), 1 ≤ T →
+        AEOsBound P (fun a => p427MatSum (p427XiAvg S.doubleHalf a x (Real.sqrt T))) s₁
+          (cX * T ^ (-(1 : ℝ) / 2)) ∧
+        (∃ ZG : CoefficientField 2 Λ → ℝ, AEOsBound P ZG s₁ (cG * T ^ (-(1 : ℝ) / 2)) ∧
+          ∀ᵐ a ∂P, p427MatSum (p427GradAvg S.doubleHalf a x (Real.sqrt T) - 1) ≤ ZG a) ∧
+        AEOsBound P (fun a => p427LoadSum (J1Heat a x (Real.sqrt T) -
+          homogenizedJ1 S.homogenized)) s₁ (cJ * T ^ (-(1 : ℝ) / 2)) := by
   obtain ⟨Cx, hCx, hXin⟩ := p427_xi_heat_large_l267 (d := 2) le_rfl hΛ hs₁0 hs₁2
   obtain ⟨Cg, hCg, hGin⟩ := theorem_4_1_gradient (d := 2) le_rfl hΛ hs₁0 hs₁2
   obtain ⟨CJ, hCJ, hJin⟩ := J1Heat_sub_homogenizedJ1 (d := 2) le_rfl hΛ hs₁0 hs₁2
-  have hΛ0 : 0 < Λ := by linarith
-  set KA : ℝ := ((2 : ℕ) : ℝ) * ((12 + ((2 : ℕ) : ℝ) * (Λ * 24)) * Λ) with hKA
-  have hKA0 : 0 < KA := by positivity
   set cX : ℝ := 8 * Cx with hcX
   set cG : ℝ := 8 * Cg with hcG
   set cJ : ℝ := 16 * CJ with hcJ
-  set K : ℝ := max (cX + KA * cJ) (4 * (cX * (cG + 384 * Λ * cJ))) with hK
-  have hK0 : 0 < K := lt_max_of_lt_left (by positivity)
-  set K₃ : ℝ := 2 * cG with hK₃
-  have hK₃0 : 0 < K₃ := by positivity
-  refine ⟨(8 : ℝ) ^ s⁻¹ * splitConstant_l262 s₁ σ s₁ s δ₃ κ K K₃ 2, δ₃,
-    mul_pos (by positivity) (lt_of_lt_of_le (by positivity) (le_max_left _ _)), hδ0, ?_⟩
-  intro P hP S x T hT i j
+  refine ⟨cX, cG, cJ, by positivity, by positivity, by positivity, ?_⟩
+  intro P hP S x T hT
   have := hP.1
   set r : ℝ := Real.sqrt T with hr
   have hT0 : (0 : ℝ) ≤ T := by linarith
   have hr1 : 1 ≤ r := by rw [hr, ← Real.sqrt_one]; exact Real.sqrt_le_sqrt hT
   have hr0 : 0 < r := by linarith
   set θ : ℝ := T ^ (-(1 : ℝ) / 2) with hθ
-  have hθ0 : 0 < θ := Real.rpow_pos_of_pos (by linarith) _
-  have hθ1 : θ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hT (by norm_num)
   have hrθ : r ^ (-((2 : ℕ) : ℝ) / 2) = θ := by
     rw [hr, hθ, Real.sqrt_eq_rpow, ← Real.rpow_mul hT0]
     congr 1
     push_cast
     ring
-  have hdet : IsUnit S.homogenized.det :=
-    BaseExponent.isUnit_det_of_coercive fun ξ => (S.homogenizedMatrixBounds hΛ0.le ξ).1
-  have hA : ∀ k l, |S.homogenized k l| ≤ Λ := abs_homogenized_le_l369 S.symmetric
-    (S.homogenizedMatrixBounds hΛ0.le) hΛ0.le
-  obtain ⟨hX0, hP0⟩ := p427HatX_homogenizedJ1 S.symmetric hdet
   have he : ∀ l : Fin 2, euclideanNorm ((1 / 2 : ℝ) • unitVector l) < 1 :=
     euclideanNorm_half_smul_unitVector_lt_one
   -- `Z_X = Σ|𝕏|`
@@ -786,7 +758,7 @@ theorem p427_step6_quadratic {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (
     have hent : ∀ k l, (p427GradAvg S.doubleHalf a x r - 1) k l = 2 *
         (∫ y, heatKernel x r y • (S.corrector ((1 / 2 : ℝ) • unitVector l)).grad a y) k :=
       fun k l => by
-        simp only [Matrix.sub_apply, p427GradAvg,
+        simp only [Matrix.sub_apply, p427GradAvg, gradientMatrix, Matrix.of_apply,
           integral_heatKernel_smul_doubleHalf_l369 S a x hr0 l (hint l), Pi.add_apply,
           Pi.smul_apply, smul_eq_mul, unitVector, Pi.single_apply, Matrix.one_apply]
         ring
@@ -810,6 +782,68 @@ theorem p427_step6_quadratic {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (
       simpa only [hD, Pi.sub_apply] using hJin P hP S x r hr1 p q hp hq
     refine (aeOsBound_loadSum_l369 hs₁1.le hl).mono_scale (le_of_eq ?_)
     rw [hcJ]; push_cast; ring
+  exact ⟨hZX, ⟨ZG, hZG, hG2⟩, hZJ⟩
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), **item 7** (fill; gap §3 item 7, conditions N2): in
+`d = 2`, for `0 < s < 2` there are `C` and `δ₃ > 0` such that for every law, every `x` and
+`T ≥ 1`, the commutator average `𝕏 = Φ(T) ∗ Ξ(x)` (columns `∫Φ_{x,√T} Ξ_{eⱼ}`, correctors of
+`S.doubleHalf`) and the combination `𝕏̂` of the values of `J₁(Φ_{x,√T}, ·, ·)` (`p427HatX`)
+satisfy `|𝕏 − 𝕏̂|_{ij} = O_s(C T^{-(1+δ₃)/2})`. Here `s₁ = (s + 2)/2`, `δ₃ = (2 − s)/8`,
+`κ = s₁/(2s)`; the inputs are (4.2), (4.3) at `e_l/2` (`theorem_4_1_gradient`,
+`p427_xi_heat_large_l267`) and Theorem 4.6 (ii)-(iii) (`J1Heat_sub_homogenizedJ1`), each
+`O_{s₁}(C T^{-1/2})` (`p427_step6_inputs_l369`); the fine bound is `p427_abs_sub_hatX_le` on
+`Σ|𝔾 − I| ≤ 1/2`, the coarse bound `|𝕏| + C Σ|J₁ − J̄|`, and `osBound_of_split_l262`
+interpolates. -/
+theorem p427_step6_quadratic {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
+    ∃ C δ₃ : ℝ, 0 < C ∧ 0 < δ₃ ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) (x : Vec 2) (T : ℝ), 1 ≤ T → ∀ i j : Fin 2,
+        AEOsBound P (fun a => |p427XiAvg S.doubleHalf a x (Real.sqrt T) i j -
+          p427HatX (J1Heat a x (Real.sqrt T)) S.homogenized i j|) s
+          (C * T ^ (-(1 + δ₃) / 2)) := by
+  -- the exponents of `osBound_of_split_l262`
+  set s₁ : ℝ := (s + 2) / 2 with hs₁
+  have hs₁1 : 1 < s₁ := by rw [hs₁]; linarith
+  have hs₁2 : s₁ < 2 := by rw [hs₁]; linarith
+  have hss₁ : s < s₁ := by rw [hs₁]; linarith
+  have hs₁0 : 0 < s₁ := by linarith
+  set σ : ℝ := s₁ * s₁ / (s₁ + s₁) with hσ
+  have hσe : σ = s₁ / 2 := by rw [hσ]; field_simp; ring
+  have hσ0 : 0 < σ := by rw [hσe]; linarith
+  set κ : ℝ := s₁ / (2 * s) with hκ
+  set δ₃ : ℝ := (2 - s) / 8 with hδ₃
+  have hδ0 : 0 < δ₃ := by rw [hδ₃]; linarith
+  have hδ1 : δ₃ < 1 := by rw [hδ₃]; linarith
+  have hκ0 : 0 < κ := by positivity
+  obtain ⟨hδκ, hσκ', hςκ⟩ := p427_split_exponents_l369 hs0 hs2
+  have hσκ : κ * (s - σ) ≤ (1 - δ₃) * σ := by rw [hσe]; exact hσκ'
+  -- the inputs, `O_{s₁}(C T^{-1/2})`
+  obtain ⟨cX, cG, cJ, hcX, hcG, hcJ, hin⟩ := p427_step6_inputs_l369 hΛ hs₁0 hs₁1 hs₁2
+  have hΛ0 : 0 < Λ := by linarith
+  set KA : ℝ := ((2 : ℕ) : ℝ) * ((12 + ((2 : ℕ) : ℝ) * (Λ * 24)) * Λ) with hKA
+  have hKA0 : 0 < KA := by positivity
+  set K : ℝ := max (cX + KA * cJ) (4 * (cX * (cG + 384 * Λ * cJ))) with hK
+  have hK0 : 0 < K := lt_max_of_lt_left (by positivity)
+  set K₃ : ℝ := 2 * cG with hK₃
+  have hK₃0 : 0 < K₃ := by positivity
+  refine ⟨(8 : ℝ) ^ s⁻¹ * splitConstant_l262 s₁ σ s₁ s δ₃ κ K K₃ 2, δ₃,
+    mul_pos (by positivity) (lt_of_lt_of_le (by positivity) (le_max_left _ _)), hδ0, ?_⟩
+  intro P hP S x T hT i j
+  have := hP.1
+  obtain ⟨hZX, ⟨ZG, hZG, hG2⟩, hZJ⟩ := hin P hP S x T hT
+  set r : ℝ := Real.sqrt T with hr
+  have hT0 : (0 : ℝ) ≤ T := by linarith
+  have hr0 : 0 < r := Real.sqrt_pos.2 (by linarith)
+  set θ : ℝ := T ^ (-(1 : ℝ) / 2) with hθ
+  have hθ0 : 0 < θ := Real.rpow_pos_of_pos (by linarith) _
+  have hθ1 : θ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hT (by norm_num)
+  have hdet : IsUnit S.homogenized.det :=
+    BaseExponent.isUnit_det_of_coercive fun ξ => (S.homogenizedMatrixBounds hΛ0.le ξ).1
+  have hA : ∀ k l, |S.homogenized k l| ≤ Λ := abs_homogenized_le_l369 S.symmetric
+    (S.homogenizedMatrixBounds hΛ0.le) hΛ0.le
+  obtain ⟨hX0, hP0⟩ := p427HatX_homogenizedJ1 S.symmetric hdet
+  set D : CoefficientField 2 Λ → Vec 2 → Vec 2 → ℝ :=
+    fun a => J1Heat a x r - homogenizedJ1 S.homogenized with hD
+  replace hZJ : AEOsBound P (fun a => p427LoadSum (D a)) s₁ (cJ * θ) := hZJ
   obtain ⟨YX, hYX0, hYXle, hYX⟩ := exists_osBound_nonneg_l369 hZX
   obtain ⟨YG, hYG0, hYGle, hYG⟩ := exists_osBound_nonneg_l369 hZG
   obtain ⟨YJ, hYJ0, hYJle, hYJ⟩ := exists_osBound_nonneg_l369 hZJ
@@ -911,10 +945,11 @@ theorem p427_step6_quadratic {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (
 
 /-! ## Item 9: the measurability of `S_k` and the linearity of `Ξ_e` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **the `F(V)`-measurability of `S_k`**. If
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **the measurability lemma for `S_k`**. If
 `(a, x) ↦ 1_U(x) F(a, x)` is `F(V) ⊗ Borel`-measurable (for `F = S(T, ·)_{ij}`: the joint clause of
 `p427_step6_localization`) and `g` is measurable and vanishes off `U`, then `a ↦ ∫ g F(a, ·)` is
-`F(V)`-measurable. With `g = ∂_iΨ_k` this is `S_k = −∫ ∇Ψ_k · S(T_k, ·)e`, and `V = Ã_k`. -/
+`F(V)`-measurable. It is to be applied with `g = ∂_iΨ_k`, `U = supp ∇Ψ_k` and `V = Ã_k` to
+`S_k = −∫ ∇Ψ_k · S(T_k, ·)e`. -/
 theorem p427_measurable_integral_mul_of_joint {Λ : ℝ} {U V : Set (Vec d)}
     {F : CoefficientField d Λ → Vec d → ℝ}
     (hF : @Measurable (CoefficientField d Λ × Vec d) ℝ

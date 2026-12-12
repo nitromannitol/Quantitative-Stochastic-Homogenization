@@ -227,7 +227,7 @@ theorem uniformLocalizationJ1_holds : UniformLocalizationJ1 :=
     uniformLocalizationJ1Full_holds d hd Λ s δ ε hΛ hs0 hs2 hδ hε
 
 /-- Filled gap (E-4.27-S6 item 9): joint measurability of the localized J₁, from the construction
-of Theorem 4.6 (iv). **Theorem 4.6 (iv)** (AKM 8666-8674) as in `uniformLocalizationJ1Full_holds`,
+of Theorem 4.6 (iv). **Theorem 4.6 (iv)** (AKM 8669-8674) as in `uniformLocalizationJ1Full_holds`,
 with a localized energy `J₁^{(δ)}` such that moreover, for every measurable set `U` of centres and
 every `V ⊇ B_{r^{1+δ}}(x)` (`x ∈ U`), `(a, x) ↦ 1_U(x) J₁^{(δ)}(a, x, r, p, q)` is
 `F(V) ⊗ Borel`-measurable. Same construction (`familyJ1` of a localized family,

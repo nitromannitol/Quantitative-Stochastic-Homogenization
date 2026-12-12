@@ -1762,11 +1762,14 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `Σ|𝔾 − I| ≤ 1/2`, `|𝕏 − 𝕏̂| ≤ 4Σ|𝕏|(Σ|𝔾 − I| + Σ|P_qq − ā⁻¹| Σ|ā|)` (`p427_abs_sub_hatX_le`, Neumann series);
   with (4.2), (4.3) and Theorem 4.6 (ii)-(iii) (`J1Heat_sub_homogenizedJ1`) at `s₁ = (s + 2)/2` and the
   interpolation lemma, `|𝕏 − 𝕏̂| = O_s(C T^{-(1+δ₃)/2})`, `δ₃ = (2 − s)/8`, for the correctors of `S.doubleHalf`
-  (`p427_step6_quadratic`).
-  Item 9 in part: `S_k` is `F(Ã_k)`-measurable from the joint measurability of `S(T, ·)` (filled gap,
-  `uniformLocalizationJ1Full_holds_measurable`, `p427_measurable_integral_mul_of_joint`) and `Ξ_e = Σ e_j Ξ_{e_j}`
-  (`p427_ae_xi_doubleHalf_eq_sum`); open: in Step 6 (4.163^ā); the bound of `Σ E S_k` in Step 7 and the assembly
-  of the proposition.
+  (`p427_step6_quadratic`, inputs `p427_step6_inputs_l369`). In this fill the fine bound is used on
+  `E = {Σ|𝔾 − I| ≤ 1/2}` only (no event on `P_qq` and no minimal scale: the `J₁` formula holds almost surely for
+  every `r > 0`), and the coarse bound off `E` is `|𝕏| + K_A Σ_loads|J₁ − J̄|` by Theorem 4.6 (ii)-(iii) again, so
+  that it is `O_{s₁}(C T^{-1/2})` as the interpolation lemma needs (the draft's `|𝕏| + C` is not).
+  Item 9 in part: `S(T, ·)` jointly measurable (filled gap, `uniformLocalizationJ1Full_holds_measurable`) and the
+  measurability lemma for `S_k` (`p427_measurable_integral_mul_of_joint`); `Ξ_e = Σ e_j Ξ_{e_j}`
+  (`p427_ae_xi_doubleHalf_eq_sum`); open: in Step 6 the definition of `S_k` with its `F(Ã_k)`-measurability
+  (`U = supp ∇Ψ_k`, `V = Ã_k`) and (4.163^ā); the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and
