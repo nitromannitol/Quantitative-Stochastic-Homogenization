@@ -1741,7 +1741,14 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   - then the d = 2 Sobolev inequality W^{1,1} ⊂ L² on unit balls and Lemma A.4 over the centres.
 
   The same estimate, uniform in s, gives the a.s. integrability and the a.e. measurability (limit s → 0).
-  Still to do: the a.e. measurability, the first conjunct and the assembly.
+  Also `Ch04/Sec06/Remark428Measurable.lean` (card D continued, `d = 2`), under the same filled gap (E-4.28-f; lc-chk2
+  rulings qa-368 Q2 and qa-368d R1): the first conjunct of (4.169) (`Remark428.ae_integrable_remark428`; `g φ_e =
+  g(φ_e − F₁) + g(F₁ − F₁(x)) + F₁(x) g`, the middle term by (4.133) and (4.2) at radius `1` with Lemma A.4 in `z` on
+  `|z − x||g|`, `Remark428.ae_integrable_kernelDiff_mul_heatSmooth_sub`), the a.e. measurability of the difference
+  (`Remark428.aemeasurable_remark428`: `∫ g φ_e = lim ∫ g F_{sₙ}`, `sₙ → 0`, each term `∫ g · gradHeatIncrement`
+  measurable by mass zero), and `I₀` with `C(s, Λ)` chosen before the law and `f`:
+  `|∫ g(φ_e − F₁)| ≤ O_s(C(‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` (`Remark428.exists_aeOsBound_smallTimes`, exponent `max s 1`).
+  Still to do: the assembly.
 
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
