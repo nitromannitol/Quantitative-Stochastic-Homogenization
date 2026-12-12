@@ -7486,6 +7486,20 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   `implication_347_halfSpace` per field (it carries the G9 mark), the random scale the maximum of the input scales.
   Half-space substitution: `lemma_3_31_half_space` supplies `HalfSpaceApprox` for the G9 trace, and its scale enters
   the maximum.
+- **Theorem 3.38, (3.146)⁰: the flatness over the zero-trace polynomials `Ā_k⁰`** (`Ch03/Sec05/Theorem338Flatness0.lean`,
+  namespace `QSH.HalfSpaceFlat0`, plan row H11.5; ruling 'qa-358r G9d'): `zeroTraceHarmonicPolys A e k`
+  (`Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}`, a linear subspace of `Ā_k`, `zeroTraceHarmonicPolys_le`, finite-dimensional),
+  `zeroTraceFlatness` and its minimizer `exists_eq_zeroTraceFlatness` (the near-minimizer selection stays in `Ā_k⁰`);
+  `lemma_3_37_zeroTrace` ((3.146)⁰, the infimum over `Ā_k⁰` on both sides, Lemma 3.37's printed proof with
+  `p ∈ Ā_k⁰` through `lemma335_real_trace` at `g = 0`; `lemma_3_35` unchanged; `α = 0` as in `lemma337_of_le`) and
+  `H50_zeroTrace_halfSpace` (above the random scale of `lemma_3_31_half_space`, the shape of `equation_3_50`).
+  Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely that of
+  Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is run with the flatness
+  of (3.146) taken over the zero-trace polynomials Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}, for zero boundary data. The
+  printed proof of Lemma 3.35 (AKM 7848-7880) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor
+  polynomial of v_r vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
+  infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in (3.146) do not decay
+  at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1.
 - **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
   radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
   (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
