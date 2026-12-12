@@ -12,8 +12,8 @@ repair L99-ts (`t ≤ s`) and the printed order of the Hölder steps (ruling L99
   (`Lemma99Of.step1_decomposition`), and `integrand_eq_sum_step1Term`;
 * `step1Term_bound`: the integrations by parts of the print ("after integrating by parts",
   `flux_ibp` with (6.6), `corrector_ibp`), each term bounded by `t^{-1} s^{-1/2}` times
-  `f G_β(t, · − y) G_β(s, x − ·)`. Filled gaps (integrability; not printed): the integrability of every
-  piece against the Gaussians (`integrable_heatKernel_mul_abs_sub_l99`,
+  `f G_β(t, · − y) G_β(s, x − ·)`. Filled gaps (integrability; not printed): the integrability of
+  every piece against the Gaussians (`integrable_heatKernel_mul_abs_sub_l99`,
   `integrable_heatKernel_mul_abs_grad_l99`);
 * `exists_step1_bound`: Step 1, `|∫ (a − ā)∇ₓH · ∇P̄(s, x − ·)| ≤ C K t^{-θ/2-1/2} s^{-1/2}
   (t + s)^{-d/2} e^{-α|x−y|²/(4(t+s))}` for `X² ≤ t ≤ s`, through `exists_step1_f_bound`
@@ -62,11 +62,6 @@ theorem dot_mulVec_comm_l99 {A : Mat d} (hsymm : A.transpose = A) (v w : Vec d) 
   rw [← sum_mul_sum_mul_eq_dot hsymm]
   rfl
 
-theorem euclideanNorm_unitVector_l99 (k : Fin d) : euclideanNorm (unitVector k : Vec d) = 1 := by
-  have h : euclideanSq (unitVector k : Vec d) = 1 := by
-    simp [euclideanSq, dot, unitVector, Pi.single_apply]
-  rw [euclideanNorm, h, Real.sqrt_one]
-
 /-- `Φ(τ, · − y) |g − c|` is integrable for `g` with the bound (3.85) / (6.8) at `y` (any `c`). -/
 theorem integrable_heatKernel_mul_abs_sub_l99 (hd : 1 ≤ d) {g : Vec d → ℝ} {y : Vec d}
     {X θ K : ℝ} (hg : L2OscillationAbove g y X θ K) (hX : 0 < X) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
@@ -94,7 +89,8 @@ theorem integrable_heatKernel_mul_abs_sub_l99 (hd : 1 ≤ d) {g : Vec d → ℝ}
   simp only [Pi.add_apply]
   linarith
 
-/-- `Φ(τ, · − y) |∂_iφ|` is integrable for a corrector with the bound (3.85) at `y` above `X ≥ 1`. -/
+/-- `Φ(τ, · − y) |∂_iφ|` is integrable for a corrector with the bound (3.85) at `y` above `X ≥ 1`.
+-/
 theorem integrable_heatKernel_mul_abs_grad_l99 (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (a : CoefficientField d Λ) (e : Vec d) {φ : Vec d → ℝ} {Dφ : Vec d → Vec d}
     (hh : IsH1Loc φ Dφ)
@@ -137,7 +133,8 @@ term is integrated by parts with (6.6) (`flux_ibp`), the middle term with `corre
 (`ā` symmetric), and the last term is bounded directly; every term is then at most
 `d² Λ C_g C_2 t^{-1} s^{-1/2} F G_β(t, · − y) G_β(s, x − ·)` for any `F` above `|φ̃_k|` and the
 `|S̃_{k,ij}|`, given the Gaussian bounds of `P̄` and its derivatives. The middle term carries
-`t^{-1/2} s^{-1}`, which is at most `t^{-1} s^{-1/2}` for `t ≤ s` (`middleTerm_weight_le`, L99-ts). -/
+`t^{-1/2} s^{-1}`, which is at most `t^{-1} s^{-1/2}` for `t ≤ s` (`middleTerm_weight_le`, L99-ts).
+-/
 theorem step1Term_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {ā : Mat d}
     (hsymm : ā.transpose = ā) (hā : HomogenizedMatrixBounds ā Λ) (cd : CorrectorData a ā)
     (k : Fin d) {β C0 Cg C2 : ℝ} (hβ : 0 < β) (hCg : 0 ≤ Cg) (hC2 : 0 ≤ C2)
@@ -162,7 +159,7 @@ theorem step1Term_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) 
         ∫ z, F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z) := by
   have hΛ0 : (0 : ℝ) ≤ Λ := by linarith
   have hs : 0 < s := ht.trans_le hts
-  have he := euclideanNorm_unitVector_l99 (d := d) k
+  have he := euclideanNorm_unitVector (d := d) k
   set g : Vec d → ℝ := greenSlope ā t y k with hgdef
   set ψ : Vec d → ℝ := fun z => homogenizedHeatKernel ā s (x - z) with hψdef
   set E : Vec d → Vec d := fun z => gradient (homogenizedHeatKernel ā s) (x - z) with hEdef
@@ -375,7 +372,8 @@ theorem step1Term_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) 
     rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
   have hAi : Integrable A := by
-    refine (hD1i.const_mul (d * (Cg * th * Kβ * Λ * Bψ))).mono' ?_ (Eventually.of_forall fun z => ?_)
+    refine (hD1i.const_mul (d * (Cg * th * Kβ * Λ * Bψ))).mono' ?_ (Eventually.of_forall fun z =>
+        ?_)
     · have : AEStronglyMeasurable (fun z => ∑ i, g z * fk z i * E z i) volume :=
         Finset.aestronglyMeasurable_fun_sum _ fun i _ =>
           (hgcont.aestronglyMeasurable.mul (hfm i)).mul (hEc i).aestronglyMeasurable
@@ -599,22 +597,6 @@ theorem step1Term_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) 
         Q * (∫ z, F z * Gt z * Gs z) := add_le_add (add_le_add e1 e2) e3
     _ = _ := by rw [hQ]; ring
 
-theorem dot_add_left_l99 (u v w : Vec d) : dot (u + v) w = dot u w + dot v w := by
-  unfold dot
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ => by simp only [Pi.add_apply]; ring
-
-theorem dot_sub_left_l99 (u v w : Vec d) : dot (u - v) w = dot u w - dot v w := by
-  unfold dot
-  rw [← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring
-
-theorem dot_sum_left_l99 {ι : Type*} (s : Finset ι) (v : ι → Vec d) (w : Vec d) :
-    dot (∑ k ∈ s, v k) w = ∑ k ∈ s, dot (v k) w := by
-  unfold dot
-  simp only [Finset.sum_apply, Finset.sum_mul]
-  exact Finset.sum_comm
-
 /-- The integrand of (9.40) with `∇ₓP` replaced by `∇ₓH` is the sum of the `step1Term`s
 (`Lemma99Of.step1_decomposition`). -/
 theorem integrand_eq_sum_step1Term {Λ : ℝ} (a : CoefficientField d Λ) (ā : Mat d)
@@ -623,8 +605,8 @@ theorem integrand_eq_sum_step1Term {Λ : ℝ} (a : CoefficientField d Λ) (ā : 
         (gradient (homogenizedHeatKernel ā s) (x - z)) =
       ∑ k : Fin d, step1Term a ā cd k t s x y
         (heatKernelConvolution t (cd.φ (unitVector k)) y) z := by
-  rw [Lemma99Of.step1_decomposition, dot_add_left_l99, dot_sub_left_l99, dot_sum_left_l99,
-    Matrix.mulVec_sum, dot_sum_left_l99, dot_sum_left_l99, ← Finset.sum_sub_distrib,
+  rw [Lemma99Of.step1_decomposition, dot_add_left, dot_sub_left, TwoScale.dot_sum_left',
+    Matrix.mulVec_sum, TwoScale.dot_sum_left', TwoScale.dot_sum_left', ← Finset.sum_sub_distrib,
     ← Finset.sum_add_distrib]
   rfl
 
@@ -713,7 +695,7 @@ theorem exists_step1_bound (hd : 1 ≤ d) {Λ α : ℝ} (hΛ : 1 ≤ Λ) (hα : 
       |∫ z, step1Term a ā cd k t s x y (heatKernelConvolution t (cd.φ (unitVector k)) y) z| ≤
         3 * ((d : ℝ) ^ 2 * Λ * Cg * C2 * (t ^ (-(1 : ℝ)) * s ^ (-(1 / 2 : ℝ)))) *
           ∫ z, F z * gaussianDecay β t (z - y) * gaussianDecay β s (x - z) := fun k => by
-    have he := euclideanNorm_unitVector_l99 (d := d) k
+    have he := euclideanNorm_unitVector (d := d) k
     refine step1Term_bound hΛ a hsymm hā cd k hβ0 hCg hC2 hP0' hPg' hP2' ht hts x y _
       (fun i => integrable_heatKernel_mul_abs_grad_l99 hd hΛ a (unitVector k)
         (cd.corrector_h1 (unitVector k) he) (cd.corrector_divergence (unitVector k) he) hX hθ0 hθ1

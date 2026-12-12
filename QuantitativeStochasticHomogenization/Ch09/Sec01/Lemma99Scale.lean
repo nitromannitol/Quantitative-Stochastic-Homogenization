@@ -42,8 +42,9 @@ is a random scale `X ≥ 1`, `X(y) ≤ O_σ(C)` at every `y`, and almost surely 
 the potentials and gradients of `S` at the unit slopes for which (3.85) (Lemma 3.17) and (6.8)
 (Proposition 6.2) hold at every centre `y` above `X(y)`, with exponent `β(d − σ)`.
 
-Marked: difference of form: 'its stationary extension, see Remark 3.13' (AKM 22430-22432) is taken in the book's lattice-supremum form of Remark 8.14 (AKM 19935-19945); the library has no Remark 3.13 form of the (3.85) bound at every centre.
-The almost sure finiteness of the lattice supremum (Remark
+Marked: difference of form: 'its stationary extension, see Remark 3.13' (AKM 22430-22432) is taken
+in the book's lattice-supremum form of Remark 8.14 (AKM 19935-19945); the library has no Remark 3.13
+form of the (3.85) bound at every centre. The almost sure finiteness of the lattice supremum (Remark
 8.14, first point) discharges the hypothesis `BddAbove …` of the lattice lemmas. -/
 theorem exists_scale_X_sigma (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
     ∃ β K : ℝ, 0 < β ∧ 0 < K ∧ ∀ σ : ℝ, 0 < σ → σ < d → ∃ C : ℝ, 0 < C ∧

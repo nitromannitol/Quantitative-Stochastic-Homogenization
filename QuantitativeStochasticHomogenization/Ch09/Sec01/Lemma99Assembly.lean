@@ -12,21 +12,24 @@ Armstrong–Kuusi–Mourrat, Lemma 9.9, (9.39)-(9.40), AKM.txt 22415-22427; prin
 
 * `Λ = 1`: `Lemma99Of.statement_one`.
 * `Λ > 1` (`Lemma99Of.statement_gt`): Theorem 8.20 for the data of Section 9.1
-  (`theorem_8_20_semigroupData`) at `σ₈ = (σ + d)/2` gives the homogenization data `S` and the scale `Y₈`;
-  the scale `X_σ` of Lemma 3.17 and Proposition 6.2 at every centre (`Lemma99Scale.exists_scale_X_sigma`,
-  Remark 8.14 lattice-supremum form, ruling L99-Q Q2) is taken for that `S`; the scale of Lemma 9.9 is
-  `Y = Lemma99Of.scale (max(√t₀, X_σ)) Y₈ (2c₁)` (the reach envelope (F1) of erratum L99-step2; the floor
-  `√t₀`, `t₀ = t₀(d, σ, Λ, α)`, for R4 of ruling L99-F2far); `δ = min(δ₈/2, β/2)` with `β` the exponent of
-  `X_σ` (taken `⩽ 1/d`, so that `β(d − σ) ⩽ 1`). The split (9.41) of `(a − ā)∇ₓP` into `(a − ā)∇ₓH` (Step 1,
-  `Lemma99Step1.exists_step1_bound`) and `(a − ā)(∇ₓP − ∇ₓH)` (Step 2, `Lemma99Step2.exists_step2_bound`).
+  (`theorem_8_20_semigroupData`) at `σ₈ = (σ + d)/2` gives the homogenization data `S` and the scale
+  `Y₈`; the scale `X_σ` of Lemma 3.17 and Proposition 6.2 at every centre
+  (`Lemma99Scale.exists_scale_X_sigma`, Remark 8.14 lattice-supremum form, ruling L99-Q Q2) is taken
+  for that `S`; the scale of Lemma 9.9 is `Y = Lemma99Of.scale (max(√t₀, X_σ)) Y₈ (2c₁)` (the reach
+  envelope (F1) of erratum L99-step2; the floor `√t₀`, `t₀ = t₀(d, σ, Λ, α)`, for R4 of ruling
+  L99-F2far); `δ = min(δ₈/2, β/2)` with `β` the exponent of `X_σ` (taken `⩽ 1/d`, so that
+  `β(d − σ) ⩽ 1`). The split (9.41) of `(a − ā)∇ₓP` into `(a − ā)∇ₓH` (Step 1,
+  `Lemma99Step1.exists_step1_bound`) and `(a − ā)(∇ₓP − ∇ₓH)` (Step 2,
+  `Lemma99Step2.exists_step2_bound`).
 
 ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
 Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
 (9.43) is a misprint: read as the right side of (9.40).
 (F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
-corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the centre y,
-above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
-Far threshold `K ⩾ 1/2`: the far balls are `|z′ − y| > R₀` with `R₀ = t/(4c₁²) − √d ⩾ √t/2` for `t ⩾ t₀`.
+corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
+centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
+Far threshold `K ⩾ 1/2`: the far balls are `|z′ − y| > R₀` with `R₀ = t/(4c₁²) − √d ⩾ √t/2` for
+`t ⩾ t₀`.
 -/
 
 open MeasureTheory Set Filter
@@ -39,7 +42,8 @@ namespace Lemma99Of
 
 variable {d : ℕ}
 
-/-- `|∫ (f₁ + f₂)| ⩽ |∫ f₁| + |∫ f₂|` when `f₁` is integrable (if `f₂` is not, neither is the sum). -/
+/-- `|∫ (f₁ + f₂)| ⩽ |∫ f₁| + |∫ f₂|` when `f₁` is integrable (if `f₂` is not, neither is the sum).
+-/
 theorem abs_integral_add_le_l99 {f₁ f₂ : Vec d → ℝ} (h₁ : Integrable f₁) :
     |∫ z, (f₁ z + f₂ z)| ≤ |∫ z, f₁ z| + |∫ z, f₂ z| := by
   by_cases h₂ : Integrable f₂
@@ -112,7 +116,8 @@ theorem statement_gt (h820 : theorem_8_20_statement) {Λ : ℝ} (hd : 2 ≤ d) (
     fun x => (hos P Xm Y₈ hY8os hXmos x).mono_scale (le_max_left _ _), ?_⟩
   have hsymm := homogenizedMatrix_transpose hD.law hΛ0
   have hā : HomogenizedMatrixBounds (homogenizedMatrix P) Λ := fun ξ =>
-    ⟨euclideanSq_le_dot_homogenizedMatrix hD.law hΛ0 ξ, (homogenizedMatrix_dot_bounds hD.law hΛ0 ξ).2⟩
+    ⟨euclideanSq_le_dot_homogenizedMatrix hD.law hΛ0 ξ, (homogenizedMatrix_dot_bounds hD.law hΛ0
+        ξ).2⟩
   filter_upwards [hgood α₁ hα₁I.1 hα₁I.2, hXae,
     ae_le_scale_reach hσ₈0 hC₀ hθ₈ P Y₈ Xm hY8os hY81 hY8L] with a h8a hXa hra
   obtain ⟨cd, hφk, hDφk, hcd⟩ := hXa
@@ -161,7 +166,8 @@ theorem statement_gt (h820 : theorem_8_20_statement) {Λ : ℝ} (hd : 2 ≤ d) (
     have h := hra y z'
     rw [← hc₁] at h
     refine h.trans (max_le (by linarith) ?_)
-    have h1 : euclideanNorm (z' - y) + Real.sqrt d ≤ t / (4 * c₁ ^ 2) := by rw [hR₀] at hz'; linarith
+    have h1 : euclideanNorm (z' - y) + Real.sqrt d ≤ t / (4 * c₁ ^
+        2) := by rw [hR₀] at hz'; linarith
     have h2 := Real.sqrt_le_sqrt h1
     rw [Real.sqrt_div ht0.le, show (4 : ℝ) * c₁ ^ 2 = (2 * c₁) ^ 2 by ring,
       Real.sqrt_sq (by positivity)] at h2
@@ -187,7 +193,8 @@ theorem statement_gt (h820 : theorem_8_20_statement) {Λ : ℝ} (hd : 2 ≤ d) (
         (fun e => (S.corrector e).grad a) t z y := fun z => by
     simp only [greenTwoScaleExpansionGrad, hφk, hDφk]
   have hnear : ∀ z' : Vec d, euclideanNorm (z' - y) ≤ R₀ →
-      MemLp (fun z => DxG a t z y - greenTwoScaleExpansionGrad (homogenizedMatrix P) cd.φ cd.Dφ t z y) 2
+      MemLp (fun z => DxG a t z y - greenTwoScaleExpansionGrad (homogenizedMatrix P) cd.φ cd.Dφ t z
+          y) 2
         (volume.restrict (ball z' (Real.sqrt t / 2))) ∧
       vectorRms volume (ball z' (Real.sqrt t / 2))
         (fun z => DxG a t z y - greenTwoScaleExpansionGrad (homogenizedMatrix P) cd.φ cd.Dφ t z y) ≤
@@ -212,7 +219,7 @@ theorem statement_gt (h820 : theorem_8_20_statement) {Λ : ℝ} (hd : 2 ≤ d) (
       dot ((a z - homogenizedMatrix P).mulVec
           (DxG a t z y - greenTwoScaleExpansionGrad (homogenizedMatrix P) cd.φ cd.Dφ t z y))
         (gradient (homogenizedHeatKernel (homogenizedMatrix P) s) (x - z)) := fun z => by
-    rw [Matrix.mulVec_sub, Lemma99Step1.dot_sub_left_l99]
+    rw [Matrix.mulVec_sub, dot_sub_left]
     ring
   -- the exponents
   have hdσ : 0 < (d : ℝ) - σ := by linarith
@@ -269,15 +276,15 @@ theorem statement_gt (h820 : theorem_8_20_statement) {Λ : ℝ} (hd : 2 ≤ d) (
 
 end Lemma99Of
 
-/-- **Lemma 9.9 from Theorem 8.20** (AKM.txt 22415-22566), with Proposition E.1 (`propositionE1_holds`);
-statement repair L99-ts (`t ⩽ s`).
+/-- **Lemma 9.9 from Theorem 8.20** (AKM.txt 22415-22566), with Proposition E.1
+(`propositionE1_holds`); statement repair L99-ts (`t ⩽ s`).
 
 ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
 Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
 (9.43) is a misprint: read as the right side of (9.40).
 (F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
-corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the centre y,
-above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7). -/
+corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
+centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7). -/
 theorem lemma_9_9_of (h820 : theorem_8_20_statement) : lemma_9_9_statement := by
   refine Lemma99Of.lemma_9_9_statement_of_forall fun d hd Λ hΛ => ?_
   rcases hΛ.eq_or_lt with h | h

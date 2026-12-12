@@ -36,7 +36,8 @@ After the integrations by parts, the print bounds the two Gaussian integrals in 
 (AKM.txt 22521-22562; ruling L99-Q, Q1: the printed order):
 
 * `exists_ballAverage_sq_sub_le_l99`: "By Lemma 3.17, Proposition 6.2 and the fact that
-  `Y_σ(y) ⩽ t^{1/2}`, ... `‖f‖_{L̲²(B_{rt^{1/2}}(y))} ⩽ C(rt^{1/2})^{1-δ(d-σ)}`", for one entry of `f`;
+  `Y_σ(y) ⩽ t^{1/2}`, ... `‖f‖_{L̲²(B_{rt^{1/2}}(y))} ⩽ C(rt^{1/2})^{1-δ(d-σ)}`", for one entry of
+  `f`;
 * `exists_printed_holder`: "Step 1 of the proof of Lemma 8.19" ((8.61) on `f Φ(s/β, · − x)` around
   `y`), "Hölder's inequality" on each ball `B_{r√t}(y)`, "another application of Hölder's
   inequality" in `r`, and (8.61)/(8.62) at `2α`;
@@ -252,9 +253,11 @@ theorem gaussianDecay_sq_le_mul {α α' s : ℝ} (hαα' : α ≤ α') (hs : 0 <
     nlinarith
   have hp : 0 ≤ s ^ (-(d : ℝ) / 2) := Real.rpow_nonneg hs.le _
   calc (s ^ (-(d : ℝ) / 2) * Real.exp (-(α' * euclideanSq u) / (4 * s))) ^ 2
-      = s ^ (-(d : ℝ) / 2) * (s ^ (-(d : ℝ) / 2) * Real.exp (-(α' * euclideanSq u) / (4 * s)) ^ 2) := by
+      = s ^ (-(d : ℝ) / 2) * (s ^ (-(d : ℝ) / 2) * Real.exp (-(α' * euclideanSq u) / (4 * s)) ^
+          2) := by
         ring
-    _ ≤ s ^ (-(d : ℝ) / 2) * (s ^ (-(d : ℝ) / 2) * Real.exp (-(2 * α * euclideanSq u) / (4 * s))) := by
+    _ ≤ s ^ (-(d : ℝ) / 2) * (s ^ (-(d : ℝ) / 2) * Real.exp
+        (-(2 * α * euclideanSq u) / (4 * s))) := by
         gcongr
 
 /-- **Hölder's inequality on a ball**, normalized:
@@ -264,14 +267,16 @@ theorem ballAverage_mul_le_l99 (B : Set (Vec d)) {f g : Vec d → ℝ≥0∞}
     (volume B)⁻¹ * ∫⁻ z in B, f z * g z ≤
       ((volume B)⁻¹ * ∫⁻ z in B, f z ^ (2 : ℝ)) ^ (1 / 2 : ℝ) *
         ((volume B)⁻¹ * ∫⁻ z in B, g z ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict B) Real.HolderConjugate.two_two hf hg
+  have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict
+      B) Real.HolderConjugate.two_two hf hg
   set v := (volume B)⁻¹
   have hv : v ^ (1 / 2 : ℝ) * v ^ (1 / 2 : ℝ) = v := by
     rw [← ENNReal.rpow_add_of_nonneg _ _ (by norm_num) (by norm_num)]
     norm_num
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   calc v * ∫⁻ z in B, f z * g z
-      ≤ v * ((∫⁻ z in B, f z ^ (2 : ℝ)) ^ (1 / 2 : ℝ) * (∫⁻ z in B, g z ^ (2 : ℝ)) ^ (1 / 2 : ℝ)) := by
+      ≤ v * ((∫⁻ z in B, f z ^ (2 : ℝ)) ^ (1 / 2 : ℝ) * (∫⁻ z in B, g z ^ (2 : ℝ)) ^
+          (1 / 2 : ℝ)) := by
         gcongr
         exact hH
     _ = _ := by
@@ -344,8 +349,10 @@ theorem exists_printed_holder (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ
   refine ⟨C₀ + 1, by linarith, fun F x y t s A ht hs hA hFm hF0 hFL => ?_⟩
   set Gs : Vec d → ℝ := fun z => gaussianDecay β s (x - z) with hGs
   set G2 : Vec d → ℝ := fun z => gaussianDecay (2 * α) s (z - x) with hG2
-  have hGsc : Continuous Gs := (continuous_gaussianDecay_l99 β s).comp (continuous_const.sub continuous_id)
-  have hG2c : Continuous G2 := (continuous_gaussianDecay_l99 _ s).comp (continuous_id.sub continuous_const)
+  have hGsc : Continuous Gs := (continuous_gaussianDecay_l99 β s).comp (continuous_const.sub
+      continuous_id)
+  have hG2c : Continuous G2 := (continuous_gaussianDecay_l99 _ s).comp (continuous_id.sub
+      continuous_const)
   have hGs0 : ∀ z, 0 ≤ Gs z := fun z => (gaussianDecay_pos hs _).le
   have hG20 : ∀ z, 0 ≤ G2 z := fun z => (gaussianDecay_pos hs _).le
   set S : ℝ := s ^ (-(d : ℝ) / 2) with hS
@@ -381,7 +388,8 @@ theorem exists_printed_holder (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ
     exact hL1
   -- the layer cake (8.61) at `2α` on `(0, ∞)` and the Gaussian convolution (8.62)
   set Q : ℝ → ℝ≥0∞ := fun r => ENNReal.ofReal (W r) *
-    ((volume (ball y (r * Real.sqrt t)))⁻¹ * ∫⁻ w in ball y (r * Real.sqrt t), ENNReal.ofReal (G2 w))
+    ((volume (ball y (r * Real.sqrt t)))⁻¹ * ∫⁻ w in ball y (r * Real.sqrt t), ENNReal.ofReal
+        (G2 w))
     with hQ
   have hQm : Measurable Q := by
     refine (ENNReal.measurable_ofReal.comp ?_).mul (measurable_ballAverage_l99 y t _)
@@ -406,7 +414,8 @@ theorem exists_printed_holder (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ
     have hr0 : 0 < r := by linarith
     set B := ball y (r * Real.sqrt t)
     set v := (volume B)⁻¹
-    have hFB : v * ∫⁻ w in B, ENNReal.ofReal (F w) ^ (2 : ℝ) ≤ ENNReal.ofReal ((A * r ^ m) ^ 2) := by
+    have hFB : v * ∫⁻ w in B, ENNReal.ofReal (F w) ^ (2 : ℝ) ≤ ENNReal.ofReal ((A * r ^ m) ^
+        2) := by
       refine le_trans (le_of_eq ?_) (hFL r hr.le)
       congr 1
       refine lintegral_congr fun w => ?_
@@ -444,7 +453,8 @@ theorem exists_printed_holder (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ
     -- the weights: `r^{d+1} e^{-βr²/4} r^m = √U √W`
     have hU0 : 0 ≤ U r := by simp only [hU]; positivity
     have hW0 : 0 ≤ W r := by simp only [hW]; positivity
-    have hwt : r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4) * r ^ m = Real.sqrt (U r) * Real.sqrt (W r) := by
+    have hwt : r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4) * r ^ m = Real.sqrt (U r) * Real.sqrt (W
+        r) := by
       rw [← Real.sqrt_mul hU0]
       have he : Real.exp (-c * r ^ 2) * Real.exp (-(2 * α * r ^ 2) / 4) =
           Real.exp (-(β * r ^ 2) / 4) * Real.exp (-(β * r ^ 2) / 4) := by
@@ -453,7 +463,8 @@ theorem exists_printed_holder (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ
         ring
       have hUW : U r * W r = (r ^ (d + 1) * Real.exp (-(β * r ^ 2) / 4) * r ^ m) ^ 2 := by
         simp only [hU, hW, hn]
-        calc r ^ (2 * m + (d + 1)) * Real.exp (-c * r ^ 2) * (r ^ (d + 1) * Real.exp (-(2 * α * r ^ 2) / 4))
+        calc r ^ (2 * m + (d + 1)) * Real.exp (-c * r ^ 2) * (r ^ (d + 1) * Real.exp
+            (-(2 * α * r ^ 2) / 4))
             = r ^ (2 * m + (d + 1)) * r ^ (d + 1) *
                 (Real.exp (-c * r ^ 2) * Real.exp (-(2 * α * r ^ 2) / 4)) := by ring
           _ = _ := by rw [he]; ring
@@ -481,7 +492,8 @@ theorem exists_printed_holder (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ
   have hHr : ∫⁻ r in Ioi (1 : ℝ), ENNReal.ofReal (Real.sqrt (U r)) *
         (ENNReal.ofReal S * Q r) ^ (1 / 2 : ℝ) ≤
       IU ^ (1 / 2 : ℝ) * (ENNReal.ofReal S * ∫⁻ r in Ioi (1 : ℝ), Q r) ^ (1 / 2 : ℝ) := by
-    have hm1 : AEMeasurable (fun r => ENNReal.ofReal (Real.sqrt (U r))) (volume.restrict (Ioi 1)) := by
+    have hm1 : AEMeasurable (fun r => ENNReal.ofReal (Real.sqrt (U r))) (volume.restrict
+        (Ioi 1)) := by
       refine (ENNReal.measurable_ofReal.comp ?_).aemeasurable
       simp only [hU]
       fun_prop
@@ -578,12 +590,13 @@ Proposition 6.2 and the fact that `Y_σ(y) ⩽ t^{1/2}`, we have that
 
 /-- **The `L̲²` bound of one entry of `f` on `B_{r√t}(y)`**, `r ≥ 1`, with the centring of the
 print: the mean on `B_{√t}(y)` (the `S̃_{e_k}`, print slip Q3) or the heat average
-`(g ∗ Φ(t, ·))(y)` (the `φ̃_{e_k}`). For `t ≥ X²` and the bound (3.85) / (6.8) of `g` at `y` above `X`:
-`⨍_{B_{r√t}(y)} (g − c)² ≤ C r^{d+2} (K √t^{1-θ})²`, `C(d)`. The oscillation on `B_{r√t}(y)` is the
-print's `C(r√t)^{1-θ}`; moving the centring constant from the ball `B_{r√t}(y)` to `B_{√t}(y)`
-(`setAverage_sq_sub_ballAverage_le`) and to the heat average (`exists_heatAverage_sub_ballAverage_sq_le`)
-costs the factor `r^{d+1}` (Filled gap: the print does not write the centring; the power of `r` is
-absorbed by the Gaussian weight in `exists_printed_holder`). -/
+`(g ∗ Φ(t, ·))(y)` (the `φ̃_{e_k}`). For `t ≥ X²` and the bound (3.85) / (6.8) of `g` at `y` above
+`X`: `⨍_{B_{r√t}(y)} (g − c)² ≤ C r^{d+2} (K √t^{1-θ})²`, `C(d)`. The oscillation on `B_{r√t}(y)` is
+the print's `C(r√t)^{1-θ}`; moving the centring constant from the ball `B_{r√t}(y)` to `B_{√t}(y)`
+(`setAverage_sq_sub_ballAverage_le`) and to the heat average
+(`exists_heatAverage_sub_ballAverage_sq_le`) costs the factor `r^{d+1}` (Filled gap: the print does
+not write the centring; the power of `r` is absorbed by the Gaussian weight in
+`exists_printed_holder`). -/
 theorem exists_ballAverage_sq_sub_le_l99 (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (g : Vec d → ℝ) (y : Vec d) (X θ K t : ℝ), 0 < θ → θ ≤ 1 → 0 ≤ K →
       0 < X → X ^ 2 ≤ t → L2OscillationAbove g y X θ K →
@@ -705,7 +718,8 @@ theorem exists_step1_f_bound (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ 
           Real.sqrt (s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) (t + s) (y - x)) := by
   obtain ⟨C₁, hC₁, h₁⟩ := exists_ballAverage_sq_sub_le_l99 (d := d) hd
   obtain ⟨C₂, hC₂, h₂⟩ := exists_printed_holder (d := d) hd hα hαβ (2 * (d + 2))
-  refine ⟨C₂ * Real.sqrt C₁, by positivity, fun ι _ g c x y X θ K t s hθ0 hθ1 hK hX hXt hs hg hc => ?_⟩
+  refine ⟨C₂ * Real.sqrt C₁, by positivity, fun ι _ g c x y X θ K t s hθ0 hθ1 hK hX hXt hs hg hc =>
+      ?_⟩
   have ht : 0 < t := lt_of_lt_of_le (by positivity) hXt
   set N : ℝ := (Fintype.card ι : ℝ) with hN
   have hN0 : 0 ≤ N := Nat.cast_nonneg _
@@ -740,7 +754,8 @@ theorem exists_step1_f_bound (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ 
           exact hpt z
       _ = ENNReal.ofReal N * ∑ i, (volume B)⁻¹ * ∫⁻ z in B, ENNReal.ofReal ((g i z - c i) ^ 2) := by
           rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-            lintegral_finsetSum' _ fun i _ => hmeas i, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+            lintegral_finsetSum' _ fun i _ => hmeas i, Finset.mul_sum, Finset.mul_sum,
+            Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
           ring
       _ ≤ ENNReal.ofReal N * ∑ _i : ι, ENNReal.ofReal (C₁ * r ^ (d + 2) * Q ^ 2) := by
@@ -754,7 +769,8 @@ theorem exists_step1_f_bound (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ 
           have hr1 : r ^ (d + 2) ≤ (r ^ (2 * (d + 2))) ^ 2 := by
             rw [← pow_mul]
             exact pow_le_pow_right₀ hr (by omega)
-          have e : (A * r ^ (2 * (d + 2))) ^ 2 = N * (N * (C₁ * (r ^ (2 * (d + 2))) ^ 2 * Q ^ 2)) := by
+          have e : (A * r ^ (2 * (d + 2))) ^ 2 = N * (N *
+              (C₁ * (r ^ (2 * (d + 2))) ^ 2 * Q ^ 2)) := by
             rw [hA, mul_pow, mul_pow, mul_pow, Real.sq_sqrt hC₁.le]
             ring
           rw [e]
@@ -764,8 +780,9 @@ theorem exists_step1_f_bound (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ 
   rw [hA]
   ring
 
-/-- **From (9.42) to (9.40)** (AKM.txt 22545-22562 and the L99-ts repair, its second use of `t ≤ s`):
-`(s^{-d/2} G_{2α}(t + s, u))^{1/2} ≤ 2^{d/4} (t + s)^{-d/2} e^{-α|u|²/(4(t+s))}` for `0 < t ≤ s`. -/
+/-- **From (9.42) to (9.40)** (AKM.txt 22545-22562 and the L99-ts repair, its second use of
+`t ≤ s`): `(s^{-d/2} G_{2α}(t + s, u))^{1/2} ≤ 2^{d/4} (t + s)^{-d/2} e^{-α|u|²/(4(t+s))}` for
+`0 < t ≤ s`. -/
 theorem sqrt_gaussian_le_l99 {α t s : ℝ} (ht : 0 < t) (hts : t ≤ s) (u : Vec d) :
     Real.sqrt (s ^ (-(d : ℝ) / 2) * gaussianDecay (2 * α) (t + s) u) ≤
       2 ^ ((d : ℝ) / 4) * ((t + s) ^ (-(d : ℝ) / 2) *
@@ -800,7 +817,8 @@ theorem sqrt_gaussian_le_l99 {α t s : ℝ} (ht : 0 < t) (hts : t ≤ s) (u : Ve
   have hq : (t + s) ^ (-(d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) = (t + s) ^ (-(d : ℝ) / 2) := by
     rw [← Real.rpow_add hts']
     ring_nf
-  calc s ^ (-(d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) * Real.exp (-(α * euclideanSq u) / (4 * (t + s)))
+  calc s ^ (-(d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) * Real.exp (-(α * euclideanSq u) /
+      (4 * (t + s)))
       ≤ 2 ^ ((d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) * (t + s) ^ (-(d : ℝ) / 4) *
           Real.exp (-(α * euclideanSq u) / (4 * (t + s))) := by
         gcongr
@@ -812,8 +830,8 @@ theorem sqrt_gaussian_le_l99 {α t s : ℝ} (ht : 0 < t) (hts : t ≤ s) (u : Ve
 Lemma 3.17 at `y` above `X ≥ 1`, `z ↦ Φ(τ, z − y) (∂_iφ(z))²` is integrable for every `τ > 0`. The
 Caccioppoli inequality (`corrector_grad_bound_of_correctorL2`, AKM 21428-21432) bounds
 `‖∇φ‖_{L̲²(B_R(y))}` for `R ≥ X`, and the layer cake (8.61) integrates it against the Gaussian.
-Filled gap (integrability; not printed): this justifies the splitting of the integral in Step 1 (the print
-integrates by parts without comment). -/
+Filled gap (integrability; not printed): this justifies the splitting of the integral in Step 1 (the
+print integrates by parts without comment). -/
 theorem integrable_heatKernel_mul_grad_sq (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (a : CoefficientField d Λ) (e : Vec d) {φ : Vec d → ℝ} {Dφ : Vec d → Vec d}
     (hw : HasWeakGradient univ φ Dφ)
@@ -824,7 +842,8 @@ theorem integrable_heatKernel_mul_grad_sq (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤
       scalarRms volume (ball y ρ) (fun z => φ z - ⨍ w in ball y ρ, φ w) ≤ K * ρ ^ (1 - θ))
     {τ : ℝ} (hτ : 0 < τ) (i : Fin d) :
     Integrable fun z => euclideanHeatKernel τ (z - y) * Dφ z i ^ 2 := by
-  set M := euclideanNorm e + Lemma415Energy.caccioppoliRmsConstant d Λ * ((∑ j, |e j|) * 2 + max K 0 * 2) with hM
+  set M := euclideanNorm e + Lemma415Energy.caccioppoliRmsConstant d Λ * ((∑ j, |e j|) * 2 + max K 0
+      * 2) with hM
   have hX0 : 0 < X := by linarith
   have hosc : L2OscillationAbove (fun z => Dφ z i) y X θ M ∧ 0 ≤ M := by
     obtain ⟨hm, hb⟩ := corrector_grad_bound_of_correctorL2 hΛ a e hw hloc hdiv hX hθ0.le hL2

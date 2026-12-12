@@ -9,7 +9,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Statements
 # Lemma 9.9 from Theorem 8.20, Lemma 3.17 and Proposition 6.2 (pieces)
 
 Armstrong–Kuusi–Mourrat, Lemma 9.9, (9.39)-(9.40), AKM.txt 22415-22427; printed proof AKM.txt
-22430-22566. Pieces of the proof; the assembly `lemma_9_9_of` is in `Ch09/Sec01/Lemma99Assembly.lean`.
+22430-22566. Pieces of the proof; the assembly `lemma_9_9_of` is in
+`Ch09/Sec01/Lemma99Assembly.lean`.
 
 This file holds pieces of `lemma_9_9_of`:
 * `Lemma99Of.Statement`: the conclusion of `lemma_9_9_statement` for one `d` and `Λ`;
@@ -61,8 +62,9 @@ theorem lemma_9_9_statement_of_forall (h : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ
     lemma_9_9_statement :=
   h
 
-/-- **Lemma 9.9 for `Λ = 1`**: `a = Id = ā`, so the left side of (9.40) is `0`; `Y ≡ 1`. No book step:
-the book does not treat `Λ = 1` (Theorem 8.20 assumes `1 < Λ`); as Bridge B5 (ruling lc-team-c, 9 Dec). -/
+/-- **Lemma 9.9 for `Λ = 1`**: `a = Id = ā`, so the left side of (9.40) is `0`; `Y ≡ 1`. No book
+step: the book does not treat `Λ = 1` (Theorem 8.20 assumes `1 < Λ`); as Bridge B5 (ruling
+lc-team-c, 9 Dec). -/
 theorem statement_one : Statement d 1 := by
   refine ⟨1, one_pos, fun σ hσ α _ => ⟨1 / Real.log 2 ^ σ⁻¹, fun P g G DxG DyG hD => ?_⟩⟩
   have : IsProbabilityMeasure P := hD.law.1
@@ -521,7 +523,8 @@ Lemma 3.17 and Proposition 6.2 (AKM.txt 22430-22434; in the lattice-supremum for
 /-- **The scale of Lemma 9.9**: `max(1, X(x), c · reachSup Z x)`.
 
 ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
-Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2). -/
+Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
+-/
 def scale (X Z : Vec d → ℝ) (c : ℝ) (x : Vec d) : ℝ :=
   max 1 (max (X x) (c * reachSup Z x))
 
@@ -547,8 +550,8 @@ theorem osBound_scale {Ω : Type*} [MeasurableSpace Ω] {σ σ₈ C₀ C₁ c : 
 /-- **Theorem 8.20 for the data of Section 9.1** (`IsSemigroupDecayData`): the hypotheses of
 `theorem_8_20_statement` hold for `Pg := G`, `DPg := DxG`. The data are homogenization data with
 continuous potentials (`homogenizationDataExists_continuous`). The semigroup property is
-`green_semigroup_integrable`. The bound (8.47) holds with a constant function `CA` from Proposition E.1,
-chosen before the law (`green_gaussian_bound`). -/
+`green_semigroup_integrable`. The bound (8.47) holds with a constant function `CA` from Proposition
+E.1, chosen before the law (`green_gaussian_bound`). -/
 theorem theorem_8_20_semigroupData {Λ : ℝ} (h820 : theorem_8_20_statement)
     (hE1 : propositionE1_statement d Λ) (hd : 2 ≤ d) (hΛ : 1 < Λ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ σ : ℝ, 0 < σ → σ < d →
@@ -562,7 +565,8 @@ theorem theorem_8_20_semigroupData {Λ : ℝ} (h820 : theorem_8_20_statement)
     Measurable (fun p : Vec d × CoefficientField d Λ => Y p.1 p.2) ∧
     (∀ a, Continuous (fun y => Y y a)) ∧ (∀ y, OsBound P (Y y) σ C₀) ∧
     (∀ y a, 1 ≤ Y y a) ∧
-    (∀ a (x x' : Vec d), |Y x a ^ (1 / (1 + θ)) - Y x' a ^ (1 / (1 + θ))| ≤ euclideanNorm (x - x')) ∧
+    (∀ a (x x' : Vec d), |Y x a ^ (1 / (1 + θ)) - Y x' a ^ (1 / (1 + θ))| ≤ euclideanNorm
+        (x - x')) ∧
     ∀ α : ℝ, 0 < α → α < Λ⁻¹ → ∀ᵐ a ∂P,
       ∀ (x y : Vec d) (t : ℝ), 0 < t →
         (∀ k : Fin d, HasHeatAverage ((S.corrector (unitVector k)).potential a) t y) ∧
@@ -623,10 +627,10 @@ theorem ae_le_scale_reach {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ θ : ℝ
 /-! ## Step 1: where `t ≤ s` enters (statement repair L99-ts)
 
 After integration by parts, the middle term `ā∇(φ̃_k ∂_kP̄(t))·∇P̄(s)` of Step 1 is
-`∫ φ̃_k ∂_kP̄(t, · − y) ∂_sP̄(s, x − ·)`, weighted by `t^{-1/2} s^{-1}`. The print bounds every term by
-`t^{-1} s^{-1/2}` (AKM.txt 22516-22520), and this is the first place where it uses `t ≤ s`. The second is the
-passage from (9.42) to (9.40), which bounds the factor `((t+s)/s)^{d/4}` of (9.42) (AKM.txt 22545-22562) by
-`2^{d/4}`, again for `t ≤ s`. -/
+`∫ φ̃_k ∂_kP̄(t, · − y) ∂_sP̄(s, x − ·)`, weighted by `t^{-1/2} s^{-1}`. The print bounds every term
+by `t^{-1} s^{-1/2}` (AKM.txt 22516-22520), and this is the first place where it uses `t ≤ s`. The
+second is the passage from (9.42) to (9.40), which bounds the factor `((t+s)/s)^{d/4}` of (9.42)
+(AKM.txt 22545-22562) by `2^{d/4}`, again for `t ≤ s`. -/
 
 /-- `t^{-1/2} s^{-1} ≤ t^{-1} s^{-1/2}` for `0 < t ≤ s`. -/
 theorem middleTerm_weight_le {t s : ℝ} (ht : 0 < t) (hts : t ≤ s) :
@@ -646,11 +650,13 @@ theorem middleTerm_weight_le {t s : ℝ} (ht : 0 < t) (hts : t ≤ s) :
 
 /-! ## Step 1: the decomposition of `(a − ā)∇ₓH` (AKM.txt 22486-22510) -/
 
-/-- **The algebra of Step 1**: for matrices `A`, `Ā`, coefficients `p_k`, `q_k` and vectors `D_k`, `H_k`,
-`(A − Ā)(p + Σ_k (p_k D_k + q_k H_k)) = Σ_k p_k (A(e_k + D_k) − Āe_k) − Ā Σ_k (p_k D_k + q_k H_k) + Σ_k q_k A H_k`.
-With `p_k = ∂_kP̄(t, z − y)`, `D_k = ∇φ_{e_k}(z)`, `q_k = φ̃_k` and `H_k = ∇∂_kP̄(t, z − y)`, this is the book's
-display, `(a − ā)∇ₓH = Σ_k (a(e_k + ∇φ_k) − āe_k)∂_kP̄ − ā∇(φ̃_k ∂_kP̄) + Σ_k φ̃_k a∇∂_kP̄`.
-The flux part is `∇·S_{e_k}` by (6.6). -/
+/-- **The algebra of Step 1**: for matrices `A`, `Ā`, coefficients `p_k`, `q_k` and vectors `D_k`,
+`H_k`, `(A − Ā)(p + Σ_k (p_k D_k + q_k H_k))`
+`= Σ_k p_k (A(e_k + D_k) − Āe_k) − Ā Σ_k (p_k D_k + q_k H_k) + Σ_k q_k A H_k`.
+With `p_k = ∂_kP̄(t, z − y)`, `D_k = ∇φ_{e_k}(z)`, `q_k = φ̃_k` and `H_k = ∇∂_kP̄(t, z − y)`, this
+is the book's display,
+`(a − ā)∇ₓH = Σ_k (a(e_k + ∇φ_k) − āe_k)∂_kP̄ − ā∇(φ̃_k ∂_kP̄) + Σ_k φ̃_k a∇∂_kP̄`. The flux part is
+`∇·S_{e_k}` by (6.6). -/
 theorem step1_algebra (A Ab : Mat d) (p q : Fin d → ℝ) (D Hk : Fin d → Vec d) :
     (A - Ab).mulVec ((p : Vec d) + ∑ k, (p k • D k + q k • Hk k)) =
       ∑ k, p k • (A.mulVec (unitVector k + D k) - Ab.mulVec (unitVector k)) -

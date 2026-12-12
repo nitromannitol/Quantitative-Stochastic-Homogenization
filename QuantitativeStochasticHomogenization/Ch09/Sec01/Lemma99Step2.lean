@@ -20,28 +20,34 @@ Armstrong–Kuusi–Mourrat, proof of Lemma 9.9, Step 2 ((9.43), AKM.txt 22563-2
 ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
 Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
 (F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
-corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the centre y,
-above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
+corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
+centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
 
-* `lintegral_lintegral_ball_eq`: the cover by all balls `B_ρ(z′)` (Fubini; overlap exactly one), the form
+* `lintegral_lintegral_ball_eq`: the cover by all balls `B_ρ(z′)` (Fubini; overlap exactly one), the
+form
   of (F2)'s "cover with bounded overlap" confirmed in ruling L99-F2far;
 * `lintegral_mul_le_of_ball`: the `L¹`–sup pairing on each ball of the cover;
 * `gaussianDecay_add_le`: the ball shift of the Gaussian, `|w|² ⩽ (1+η)|w+u|² + (1+η⁻¹)|u|²`;
-* `lintegral_pairing_le`: with `ρ = √t/8` and `t ⩽ s` (L99-ts), an `L̲²` bound `A G_{α₁}(t, z′ − y)` on every
-  ball of the cover gives `∫ F |∇P̄(s, x − ·)| ⩽ C A B G_{α₁}(t + s, y − x)` (the Gaussian convolution
-  `lintegral_heatKernel_mul_gaussianDecay`);
-* `lintegral_near_le`: the near balls, (8.71) at `r = √t/2` restricted to `B_{√t/8}(z′)` (not (8.71) at
+* `lintegral_pairing_le`: with `ρ = √t/8` and `t ⩽ s` (L99-ts), an `L̲²` bound `A G_{α₁}(t, z′ − y)`
+on every
+  ball of the cover gives `∫ F |∇P̄(s, x − ·)| ⩽ C A B G_{α₁}(t + s, y − x)` (the Gaussian
+  convolution `lintegral_heatKernel_mul_gaussianDecay`);
+* `lintegral_near_le`: the near balls, (8.71) at `r = √t/2` restricted to `B_{√t/8}(z′)` (not (8.71)
+at
   `r = √t/8`), as ruling L99-F2far requires;
 * `euclideanNorm_greenTwoScaleExpansionGrad_le`, `exists_far_gradH_le`: `∇ₓH` on the far balls
-  `B_{√t/8}(z′) ⊆ B_R(y)`, `R ⩾ √t ⩾ X_σ(y)`, by (3.86) and Lemma 3.17 at the centre `y` (ruling L99-F2far);
-* `exists_one_add_pow_mul_exp_le`, `exists_exp_neg_le_rpow`: the polynomial factors absorbed by the Gaussian and
-  the far gain `e^{−ct} ⩽ C t^{−p}`, as printed in (F2);
-* `exists_far_gradP_le`: `∇P` on the far balls by Lemma 8.2 at the time slice and (E.7) (ruling L99-F2far);
+  `B_{√t/8}(z′) ⊆ B_R(y)`, `R ⩾ √t ⩾ X_σ(y)`, by (3.86) and Lemma 3.17 at the centre `y` (ruling
+  L99-F2far);
+* `exists_one_add_pow_mul_exp_le`, `exists_exp_neg_le_rpow_l99s`: the polynomial factors absorbed by
+  the Gaussian and the far gain `e^{−ct} ⩽ C t^{−p}`, as printed in (F2);
+* `exists_far_gradP_le`: `∇P` on the far balls by Lemma 8.2 at the time slice and (E.7) (ruling
+L99-F2far);
 * `exists_far_ball_le`: the far balls `|z′ − y| > R₀`, far threshold `K ⩾ 1/2` (`R₀ ⩾ √t/2`, so
-  `B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y)` and `2|z′ − y| ⩾ √t ⩾ X_σ(y)`; condition of lc-coord2 in ruling L99-F2far):
-  `∇P` and `∇ₓH` combined, the polynomial factors absorbed and the far gain;
+  `B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y)` and `2|z′ − y| ⩾ √t ⩾ X_σ(y)`; condition of lc-coord2 in ruling
+  L99-F2far): `∇P` and `∇ₓH` combined, the polynomial factors absorbed and the far gain;
 * `abs_integral_le_of_ball`: the pairing against `∇P̄(s, x − ·)`;
-* `exists_step2_bound`: Step 2, `|∫ (a − ā)(∇ₓP − ∇ₓH)(t, ·, y) · ∇P̄(s, x − ·)|` bounded by the right side of
+* `exists_step2_bound`: Step 2, `|∫ (a − ā)(∇ₓP − ∇ₓH)(t, ·, y) · ∇P̄(s, x − ·)|` bounded by the
+right side of
   (9.40) ((9.43) read as the right side of (9.40), erratum L99-step2), for `t ⩽ s`.
 -/
 
@@ -72,7 +78,8 @@ theorem lintegral_lintegral_ball_eq {ρ : ℝ} (hρ : 0 < ρ) {h : Vec d → ℝ
     rw [← lintegral_indicator (measurableSet_ball' z' ρ)]
     rfl
   simp_rw [hind]
-  rw [lintegral_lintegral_swap (f := fun z' z => {p : Vec d × Vec d | euclideanNorm (p.2 - p.1) < ρ}.indicator
+  rw [lintegral_lintegral_swap
+      (f := fun z' z => {p : Vec d × Vec d | euclideanNorm (p.2 - p.1) < ρ}.indicator
         (fun p => h p.2) (z', z)) (by exact ((hh.comp measurable_snd).indicator hS).aemeasurable)]
   rw [← lintegral_const_mul' _ _ (volume_ball_lt_top 0 ρ).ne]
   refine lintegral_congr fun z => ?_
@@ -88,7 +95,8 @@ theorem lintegral_lintegral_ball_eq {ρ : ℝ} (hρ : 0 < ρ) {h : Vec d → ℝ
 /-- **The `L¹`–sup pairing on the cover** (the near and far regions of (F2), ruling L99-F2far):
 if `∫_{B_ρ(z')} F² ⩽ |B_ρ| M(z')²` and `g ⩽ N(z')` on `B_ρ(z')` for every centre `z'`, then
 `∫ F g ⩽ ∫ M N`. -/
-theorem lintegral_mul_le_of_ball {ρ : ℝ} (hρ : 0 < ρ) {F g M N : Vec d → ℝ} (hF : Measurable F) (hF0 : ∀ z, 0 ≤ F z)
+theorem lintegral_mul_le_of_ball {ρ : ℝ} (hρ : 0 < ρ) {F g M N : Vec d → ℝ} (hF : Measurable F) (hF0
+    : ∀ z, 0 ≤ F z)
     (hg : Measurable g) (hM0 : ∀ z', 0 ≤ M z')
     (hM : ∀ z', ∫⁻ z in ball z' ρ, ENNReal.ofReal (F z ^ 2) ≤
       ENNReal.ofReal (volume.real (ball (0 : Vec d) ρ) * M z' ^ 2))
@@ -166,19 +174,22 @@ theorem gaussianDecay_add_le {γ τ η : ℝ} (hγ : 0 ≤ γ) (hτ : 0 < τ) (h
     div_nonneg (mul_nonneg hγ (by linarith)) (by positivity)
   linarith
 
-/-- **The pairing against `∇P̄(s, x − ·)` on the cover** (Step 2, (F2) with ruling L99-F2far, fixed radius
-`ρ = √t/8`): if on every ball `B_ρ(z')` the `L̲²` norm of `F` is at most `A G_{α₁}(t, z' − y)` and
-`g ⩽ B G_{(1+η)α₁}(s, x − ·)`, then for `t ⩽ s`,
+/-- **The pairing against `∇P̄(s, x − ·)` on the cover** (Step 2, (F2) with ruling L99-F2far, fixed
+radius `ρ = √t/8`): if on every ball `B_ρ(z')` the `L̲²` norm of `F` is at most
+`A G_{α₁}(t, z' − y)` and `g ⩽ B G_{(1+η)α₁}(s, x − ·)`, then for `t ⩽ s`,
 `∫ F g ⩽ A B e^{(1+η)α₁/(256η)} (4π/α₁)^{d/2} G_{α₁}(t + s, y − x)`. -/
-theorem lintegral_pairing_le {t s α₁ η A B : ℝ} (ht : 0 < t) (hts : t ≤ s) (hα₁ : 0 < α₁) (hη : 0 < η)
-    (hA : 0 ≤ A) (hB : 0 ≤ B) (x y : Vec d) {F g : Vec d → ℝ} (hF : Measurable F) (hF0 : ∀ z, 0 ≤ F z)
+theorem lintegral_pairing_le {t s α₁ η A B : ℝ} (ht : 0 < t) (hts : t ≤ s) (hα₁ : 0 < α₁) (hη : 0 <
+    η)
+    (hA : 0 ≤ A) (hB : 0 ≤ B) (x y : Vec d) {F g : Vec d → ℝ} (hF : Measurable F) (hF0 : ∀ z, 0 ≤ F
+        z)
     (hg : Measurable g)
     (hFb : ∀ z', ∫⁻ z in ball z' (Real.sqrt t / 8), ENNReal.ofReal (F z ^ 2) ≤
       ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt t / 8)) *
         (A * gaussianDecay α₁ t (z' - y)) ^ 2))
     (hgb : ∀ z, g z ≤ B * gaussianDecay ((1 + η) * α₁) s (x - z)) :
     ∫⁻ z, ENNReal.ofReal (F z) * ENNReal.ofReal (g z) ≤
-      ENNReal.ofReal (A * B * Real.exp ((1 + η) * α₁ / (256 * η)) * (4 * Real.pi / α₁) ^ ((d : ℝ) / 2) *
+      ENNReal.ofReal (A * B * Real.exp ((1 + η) * α₁ / (256 * η)) * (4 * Real.pi / α₁) ^
+          ((d : ℝ) / 2) *
         gaussianDecay α₁ (t + s) (y - x)) := by
   have hs : 0 < s := ht.trans_le hts
   have hρ : 0 < Real.sqrt t / 8 := by positivity
@@ -195,7 +206,8 @@ theorem lintegral_pairing_le {t s α₁ η A B : ℝ} (ht : 0 < t) (hts : t ≤ 
       have h0 := euclideanNorm_nonneg (z' - z)
       calc euclideanNorm (z' - z) ^ 2 ≤ (Real.sqrt t / 8) ^ 2 := by gcongr
         _ = t / 64 := by rw [div_pow, Real.sq_sqrt ht.le]; norm_num
-    have h := gaussianDecay_add_le (γ := (1 + η) * α₁) (τ := s) (by positivity) hs hη (x - z') (z' - z)
+    have h := gaussianDecay_add_le (γ := (1 + η) * α₁) (τ := s) (by positivity) hs hη (x - z') (z' -
+        z)
     rw [show x - z' + (z' - z) = x - z by abel, show (1 + η) * α₁ / (1 + η) = α₁ by
       field_simp] at h
     rw [mul_assoc]
@@ -206,8 +218,10 @@ theorem lintegral_pairing_le {t s α₁ η A B : ℝ} (ht : 0 < t) (hts : t ≤ 
     have : euclideanSq (z' - z) ≤ s / 64 := hu.trans (by linarith)
     have h0 : 0 ≤ (1 + η) * α₁ := by positivity
     nlinarith [mul_le_mul_of_nonneg_left this h0]
-  have hmain := lintegral_mul_le_of_ball hρ hF hF0 hg (M := fun z' => A * gaussianDecay α₁ t (z' - y))
-    (N := fun z' => B * E * gaussianDecay α₁ s (x - z')) (fun z' => mul_nonneg hA (hG0 _ ht _)) hFb hshift
+  have hmain := lintegral_mul_le_of_ball hρ hF hF0 hg (M := fun z' => A * gaussianDecay α₁ t
+      (z' - y))
+    (N := fun z' => B * E * gaussianDecay α₁ s (x - z')) (fun z' => mul_nonneg hA
+        (hG0 _ ht _)) hFb hshift
   refine hmain.trans (le_of_eq ?_)
   set K := (4 * Real.pi / α₁) ^ ((d : ℝ) / 2) with hK
   have hK0 : 0 ≤ K := by positivity
@@ -229,9 +243,10 @@ theorem lintegral_pairing_le {t s α₁ η A B : ℝ} (ht : 0 < t) (hts : t ≤ 
     ← ENNReal.ofReal_mul (mul_nonneg (mul_nonneg (mul_nonneg hA hB) hE0) hK0)]
 
 /-- **`∇P` on the far balls** ((F2) far region, ruling L99-F2far: "∇P by Lemma 8.2 + (E.7)"):
-Lemma 8.2 at the time slice (`exists_lintegral_ball_slice_le_of_osc`) on `B_{√t/8}(z′)`, with the sup of
-`|P|` on `B_{√t/2}(z′) × [3t/4, t]` from the Aronson bound (E.7) (`Lemma918Bridges.green_gaussian_bound`)
-and the ball shift; written for `∇_yP(t, y, ·)`, which is `∇ₓP(t, ·, y)` almost everywhere (E.3). -/
+Lemma 8.2 at the time slice (`exists_lintegral_ball_slice_le_of_osc`) on `B_{√t/8}(z′)`, with the
+sup of `|P|` on `B_{√t/2}(z′) × [3t/4, t]` from the Aronson bound (E.7)
+(`Lemma918Bridges.green_gaussian_bound`) and the ball shift; written for `∇_yP(t, y, ·)`, which is
+`∇ₓP(t, ·, y)` almost everywhere (E.3). -/
 theorem exists_far_gradP_le (hd : 0 < d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ) :
     ∃ CA : ℝ → ℝ, ∃ K : ℝ, 0 < K ∧ ∀ (a : CoefficientField d Λ) (G : ℝ → Vec d → Vec d → ℝ)
       (DxG DyG : ℝ → Vec d → Vec d → Vec d), IsParabolicGreenFunction a G DxG DyG →
@@ -342,7 +357,8 @@ theorem lintegral_near_le {t m : ℝ} (ht : 0 < t) (hm0 : 0 ≤ m) {f : Vec d �
     ∫⁻ z in ball z' (Real.sqrt t / 8), ENNReal.ofReal (euclideanSq (f z)) ≤
       ENNReal.ofReal (volume.real (ball (0 : Vec d) (Real.sqrt t / 8)) * (2 ^ d * m) ^ 2) := by
   have hρ : 0 < Real.sqrt t / 8 := by positivity
-  have hsub : ball z' (Real.sqrt t / 8) ⊆ ball z' (Real.sqrt t / 2) := fun z (hz : euclideanNorm _ < _) =>
+  have hsub : ball z' (Real.sqrt t / 8) ⊆ ball z' (Real.sqrt t / 2) := fun z (hz : euclideanNorm _ <
+      _) =>
     show euclideanNorm _ < _ by linarith [Real.sqrt_nonneg t]
   have h := E8.lintegral_euclideanSq_le_of_vectorRms_le (volume_ball_lt_top z' _).ne hf hm0 hrms
   refine (lintegral_mono_set hsub).trans (h.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_)))
@@ -353,12 +369,14 @@ theorem lintegral_near_le {t m : ℝ} (ht : 0 < t) (hm0 : 0 ≤ m) {f : Vec d �
 
 /-- **The pointwise bound of `∇ₓH`** (8.68): with `|∂_iP̄(t)| ⩽ C_g t^{-1/2}G_β(t)` and
 `|∂_i∂_jP̄(t)| ⩽ C_2 t^{-1}G_β(t)`,
-`|∇ₓH(t, z, y)| ⩽ d(C_g + C_2) t^{-1/2} G_β(t, z − y) (1 + Σ_k |∇φ_k(z)| + t^{-1/2} Σ_k |φ_k(z) − c_k|)`. -/
+`|∇ₓH(t, z, y)| ⩽ d(C_g + C_2) t^{-1/2} G_β(t, z − y)`
+`(1 + Σ_k |∇φ_k(z)| + t^{-1/2} Σ_k |φ_k(z) − c_k|)`. -/
 theorem euclideanNorm_greenTwoScaleExpansionGrad_le (ā : Mat d) (φ : Vec d → Vec d → ℝ)
     (Dφ : Vec d → Vec d → Vec d) {β Cg C2 t : ℝ} (ht : 0 < t) (hCg : 0 ≤ Cg) (hC2 : 0 ≤ C2)
     (hPg : ∀ w i, |coordinateDerivative i (homogenizedHeatKernel ā t) w| ≤
       Cg * t ^ (-(1 / 2 : ℝ)) * gaussianDecay β t w)
-    (hP2 : ∀ w i j, |coordinateDerivative i (coordinateDerivative j (homogenizedHeatKernel ā t)) w| ≤
+    (hP2 : ∀ w i j, |coordinateDerivative i (coordinateDerivative j (homogenizedHeatKernel ā t)) w|
+        ≤
       C2 * t ^ (-(1 : ℝ)) * gaussianDecay β t w) (z y : Vec d) :
     euclideanNorm (greenTwoScaleExpansionGrad ā φ Dφ t z y) ≤
       d * (Cg + C2) * t ^ (-(1 / 2 : ℝ)) * gaussianDecay β t (z - y) *
@@ -384,16 +402,19 @@ theorem euclideanNorm_greenTwoScaleExpansionGrad_le (ā : Mat d) (φ : Vec d →
     (euclideanNorm_add_le _ _).trans (add_le_add (le_of_eq (euclideanNorm_smul _ _))
       (le_of_eq (euclideanNorm_smul _ _)))))).trans ?_
   have hk : ∀ k : Fin d,
-      |coordinateDerivative k (homogenizedHeatKernel ā t) (z - y)| * euclideanNorm (Dφ (unitVector k) z) +
+      |coordinateDerivative k (homogenizedHeatKernel ā t) (z - y)| * euclideanNorm (Dφ
+          (unitVector k) z) +
         |φ (unitVector k) z - heatKernelConvolution t (φ (unitVector k)) y| *
           euclideanNorm (gradient (coordinateDerivative k (homogenizedHeatKernel ā t)) (z - y)) ≤
       d * (Cg + C2) * t ^ (-(1 / 2 : ℝ)) * G * (euclideanNorm (Dφ (unitVector k) z) +
-        t ^ (-(1 / 2 : ℝ)) * |φ (unitVector k) z - heatKernelConvolution t (φ (unitVector k)) y|) := by
+        t ^ (-(1 / 2 : ℝ)) * |φ (unitVector k) z - heatKernelConvolution t (φ
+            (unitVector k)) y|) := by
     intro k
     have hd1 : (1 : ℝ) ≤ d := by
       have : 0 < d := Fin.pos k
       exact_mod_cast this
-    have e1 := mul_le_mul_of_nonneg_right (hPg (z - y) k) (euclideanNorm_nonneg (Dφ (unitVector k) z))
+    have e1 := mul_le_mul_of_nonneg_right (hPg (z - y) k) (euclideanNorm_nonneg
+        (Dφ (unitVector k) z))
     have e2 := mul_le_mul_of_nonneg_left (h2 k)
       (abs_nonneg (φ (unitVector k) z - heatKernelConvolution t (φ (unitVector k)) y))
     rw [htt] at e2
@@ -421,16 +442,13 @@ theorem euclideanNorm_greenTwoScaleExpansionGrad_le (ā : Mat d) (φ : Vec d →
             euclideanNorm (gradient (coordinateDerivative k (homogenizedHeatKernel ā t)) (z - y)))
       ≤ d * (Cg + C2) * t ^ (-(1 / 2 : ℝ)) * G * 1 + ∑ k : Fin d,
           d * (Cg + C2) * t ^ (-(1 / 2 : ℝ)) * G * (euclideanNorm (Dφ (unitVector k) z) +
-            t ^ (-(1 / 2 : ℝ)) * |φ (unitVector k) z - heatKernelConvolution t (φ (unitVector k)) y|) := by
+            t ^ (-(1 / 2 : ℝ)) * |φ (unitVector k) z - heatKernelConvolution t (φ
+                (unitVector k)) y|) := by
         refine add_le_add ?_ (Finset.sum_le_sum fun k _ => hk k)
         nlinarith [mul_nonneg hth hG0, mul_nonneg hd0 (mul_nonneg hC2 (mul_nonneg hth hG0))]
     _ = _ := by
         rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum]
         ring
-
-theorem sum_abs_unitVector_l99s (k : Fin d) : ∑ i, |(unitVector k : Vec d) i| = 1 := by
-  unfold unitVector
-  simp [Pi.single_apply, apply_ite (fun t : ℝ => |t|)]
 
 /-- `|B_R| = (R/ρ)^d |B_ρ|`. -/
 theorem volume_ball_scale {ρ R : ℝ} (hρ : 0 < ρ) (hR : 0 < R) :
@@ -441,9 +459,9 @@ theorem volume_ball_scale {ρ R : ℝ} (hρ : 0 < ρ) (hR : 0 < R) :
   field_simp
 
 /-- **`∇ₓH` on the far balls** ((F2) far region, ruling L99-F2far): for `B_{√t/8}(z′) ⊆ B_R(y)` with
-`R ⩾ √t ⩾ X`, `∇φ_k` by (3.86) at the centre `y` (Caccioppoli, `corrector_grad_bound_of_correctorL2`) and
-the increment `φ_k − (φ_k ∗ Φ(t))(y)` by Lemma 3.17 at `y` (`exists_ballAverage_sq_sub_le_l99`), with the
-pointwise bound of `∇ₓH` and the ball shift. -/
+`R ⩾ √t ⩾ X`, `∇φ_k` by (3.86) at the centre `y` (Caccioppoli,
+`corrector_grad_bound_of_correctorL2`) and the increment `φ_k − (φ_k ∗ Φ(t))(y)` by Lemma 3.17 at
+`y` (`exists_ballAverage_sq_sub_le_l99`), with the pointwise bound of `∇ₓH` and the ball shift. -/
 theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (ā : Mat d) (cd : CorrectorData a ā)
       {β Cg C2 t η X θ K R : ℝ} (y z' : Vec d), 0 < t → 0 ≤ β → 0 < η → 0 ≤ Cg → 0 ≤ C2 →
@@ -492,15 +510,16 @@ theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   have hD : ∀ k : Fin d, (∀ i, MemLp (fun z => cd.Dφ (unitVector k) z i) 2
       (volume.restrict (ball y R))) ∧ vectorRms volume (ball y R) (cd.Dφ (unitVector k)) ≤ Mc :=
     fun k => by
-    have he := Lemma99Step1.euclideanNorm_unitVector_l99 (d := d) k
+    have he := euclideanNorm_unitVector (d := d) k
     have hh := cd.corrector_h1 (unitVector k) he
     obtain ⟨hm, hb⟩ := corrector_grad_bound_of_correctorL2 hΛ a (unitVector k) hh.2
       (fun R hR => (hh.1 R hR).2) (cd.corrector_divergence (unitVector k) he) hX hθ0.le
       (fun r hr => hL2 r hr k) hXR
     refine ⟨hm, hb.trans (le_of_eq ?_)⟩
-    rw [he, sum_abs_unitVector_l99s, hMc]
+    rw [he, sum_abs_unitVector, hMc]
     ring
-  have hDint : ∀ k : Fin d, ∫⁻ z in ball y R, ENNReal.ofReal (euclideanSq (cd.Dφ (unitVector k) z)) ≤
+  have hDint : ∀ k : Fin d, ∫⁻ z in ball y R, ENNReal.ofReal (euclideanSq
+      (cd.Dφ (unitVector k) z)) ≤
       ENNReal.ofReal (Mc ^ 2 * volume.real (ball (0 : Vec d) R)) := fun k => by
     have h := E8.lintegral_euclideanSq_le_of_vectorRms_le (volume_ball_lt_top y R).ne (hD k).1
       hMc0 (hD k).2
@@ -538,14 +557,18 @@ theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
       nlinarith [mul_le_mul_of_nonneg_left hzz hβ]
     have hG := hshift.trans (mul_le_mul_of_nonneg_right hE (gaussianDecay_nonneg ht _))
     have hS0 : 0 ≤ S z := by
-      have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => euclideanNorm_nonneg (cd.Dφ (unitVector k) z)
-      have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => abs_nonneg (cd.φ (unitVector k) z - c k)
+      have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => euclideanNorm_nonneg (cd.Dφ
+          (unitVector k) z)
+      have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => abs_nonneg (cd.φ (unitVector k) z - c
+          k)
       rw [hS]; positivity
     have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
     refine h1.trans ?_
     rw [hAe]
-    have := mul_le_mul_of_nonneg_left hG (mul_nonneg (mul_nonneg (mul_nonneg hd0 (add_nonneg hCg hC2)) hth) hS0)
-    calc _ = d * (Cg + C2) * t ^ (-(1 / 2 : ℝ)) * S z * gaussianDecay β t (z - y) := by rw [hS]; ring
+    have := mul_le_mul_of_nonneg_left hG (mul_nonneg
+        (mul_nonneg (mul_nonneg hd0 (add_nonneg hCg hC2)) hth) hS0)
+    calc _ = d * (Cg + C2) * t ^ (-(1 / 2 : ℝ)) * S z * gaussianDecay β t (z -
+        y) := by rw [hS]; ring
       _ ≤ d * (Cg + C2) * t ^ (-(1 / 2 : ℝ)) * S z *
           (Real.exp (β / (256 * η)) * gaussianDecay (β / (1 + η)) t (z' - y)) := by
         exact this
@@ -554,10 +577,12 @@ theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   set sqD : Fin d → Vec d → ℝ := fun k z => euclideanSq (cd.Dφ (unitVector k) z) with hsqD
   set sqφ : Fin d → Vec d → ℝ := fun k z => (cd.φ (unitVector k) z - c k) ^ 2 with hsqφ
   have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-  have hpt2 : ∀ z ∈ ball z' ρ, ENNReal.ofReal (euclideanSq (greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z y)) ≤
+  have hpt2 : ∀ z ∈ ball z' ρ, ENNReal.ofReal (euclideanSq
+      (greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z y)) ≤
       ENNReal.ofReal (3 * Ae ^ 2) + ENNReal.ofReal (3 * Ae ^ 2 * d) *
         (∑ k : Fin d, ENNReal.ofReal (sqD k z)) +
-      ENNReal.ofReal (3 * Ae ^ 2 * d * t⁻¹) * ∑ k : Fin d, ENNReal.ofReal (sqφ k z) := fun z hz => by
+      ENNReal.ofReal (3 * Ae ^ 2 * d * t⁻¹) * ∑ k : Fin d, ENNReal.ofReal (sqφ k
+          z) := fun z hz => by
     have hsD : ∀ k, 0 ≤ sqD k z := fun k => euclideanSq_nonneg _
     have hsφ : ∀ k, 0 ≤ sqφ k z := fun k => sq_nonneg _
     have hc0 : 0 ≤ 3 * Ae ^ 2 := by positivity
@@ -565,7 +590,8 @@ theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     have hc2 : 0 ≤ 3 * Ae ^ 2 * d * t⁻¹ := mul_nonneg hc1 (inv_nonneg.2 ht.le)
     have hsumD : 0 ≤ ∑ k : Fin d, sqD k z := Finset.sum_nonneg fun k _ => hsD k
     have hsumφ : 0 ≤ ∑ k : Fin d, sqφ k z := Finset.sum_nonneg fun k _ => hsφ k
-    rw [← ENNReal.ofReal_sum_of_nonneg fun k _ => hsD k, ← ENNReal.ofReal_sum_of_nonneg fun k _ => hsφ k,
+    rw [← ENNReal.ofReal_sum_of_nonneg fun k _ => hsD k, ← ENNReal.ofReal_sum_of_nonneg fun k _ =>
+        hsφ k,
       ← ENNReal.ofReal_mul hc1, ← ENNReal.ofReal_mul hc2,
       ← ENNReal.ofReal_add hc0 (mul_nonneg hc1 hsumD),
       ← ENNReal.ofReal_add (add_nonneg hc0 (mul_nonneg hc1 hsumD)) (mul_nonneg hc2 hsumφ)]
@@ -592,7 +618,8 @@ theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
           sq_nonneg (1 - t ^ (-(1 / 2 : ℝ)) * B1)]
       rw [mul_pow, hthsq] at h3
       exact h3
-    have hSq : euclideanNorm (greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z y) ^ 2 ≤ Ae ^ 2 * S z ^ 2 := by
+    have hSq : euclideanNorm (greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z
+        y) ^ 2 ≤ Ae ^ 2 * S z ^ 2 := by
       rw [← mul_pow]; exact pow_le_pow_left₀ hN0 hN 2
     have htinv : 0 ≤ t⁻¹ := inv_nonneg.2 ht.le
     have hAe2 : 0 ≤ Ae ^ 2 := sq_nonneg _
@@ -604,17 +631,21 @@ theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   -- integrate over `B_ρ(z′) ⊆ B_R(y)`
   have hsubm : volume.restrict (ball z' ρ) ≤ volume.restrict (ball y R) :=
     Measure.restrict_mono hsub le_rfl
-  have hDm : ∀ k : Fin d, AEMeasurable (fun z => ENNReal.ofReal (sqD k z)) (volume.restrict (ball z' ρ)) :=
+  have hDm : ∀ k : Fin d, AEMeasurable (fun z => ENNReal.ofReal (sqD k z)) (volume.restrict
+      (ball z' ρ)) :=
     fun k => by
     have hc : ∀ i, AEStronglyMeasurable (fun z => cd.Dφ (unitVector k) z i)
         (volume.restrict (ball y R)) := fun i => ((hD k).1 i).aestronglyMeasurable
-    have h : AEStronglyMeasurable (fun z => ∑ i, cd.Dφ (unitVector k) z i * cd.Dφ (unitVector k) z i)
+    have h : AEStronglyMeasurable (fun z => ∑ i, cd.Dφ (unitVector k) z i * cd.Dφ (unitVector k) z
+        i)
         (volume.restrict (ball y R)) :=
       Finset.aestronglyMeasurable_fun_sum _ fun i _ => (hc i).mul (hc i)
     exact ENNReal.measurable_ofReal.comp_aemeasurable (h.aemeasurable.mono_measure hsubm)
-  have hφm : ∀ k : Fin d, AEMeasurable (fun z => ENNReal.ofReal (sqφ k z)) (volume.restrict (ball z' ρ)) :=
+  have hφm : ∀ k : Fin d, AEMeasurable (fun z => ENNReal.ofReal (sqφ k z)) (volume.restrict
+      (ball z' ρ)) :=
     fun k => by
-    have h := ((hL2 R hXR k).1.aestronglyMeasurable.sub (aestronglyMeasurable_const (b := c k))).pow 2
+    have h := ((hL2 R hXR k).1.aestronglyMeasurable.sub
+        (aestronglyMeasurable_const (b := c k))).pow 2
     exact ENNReal.measurable_ofReal.comp_aemeasurable (h.aemeasurable.mono_measure hsubm)
   set V := volume.real (ball (0 : Vec d) ρ) with hVdef
   set VR := volume.real (ball (0 : Vec d) R) with hVRdef
@@ -635,14 +666,16 @@ theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   have hsumc : ∀ c : ℝ, ∑ _k : Fin d, ENNReal.ofReal c = ENNReal.ofReal (d * c) := fun c => by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
       ENNReal.ofReal_mul hd0, ENNReal.ofReal_natCast]
-  calc ∫⁻ z in ball z' ρ, ENNReal.ofReal (euclideanSq (greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z y))
+  calc ∫⁻ z in ball z' ρ, ENNReal.ofReal (euclideanSq
+      (greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z y))
       ≤ ∫⁻ z in ball z' ρ, (ENNReal.ofReal (3 * Ae ^ 2) + ENNReal.ofReal (3 * Ae ^ 2 * d) *
           (∑ k : Fin d, ENNReal.ofReal (sqD k z)) +
         ENNReal.ofReal (3 * Ae ^ 2 * d * t⁻¹) * ∑ k : Fin d, ENNReal.ofReal (sqφ k z)) :=
         setLIntegral_mono' (measurableSet_ball' z' ρ) hpt2
     _ = ENNReal.ofReal (3 * Ae ^ 2) * ENNReal.ofReal V + ENNReal.ofReal (3 * Ae ^ 2 * d) *
           (∑ k : Fin d, ∫⁻ z in ball z' ρ, ENNReal.ofReal (sqD k z)) +
-        ENNReal.ofReal (3 * Ae ^ 2 * d * t⁻¹) * ∑ k : Fin d, ∫⁻ z in ball z' ρ, ENNReal.ofReal (sqφ k z) := by
+        ENNReal.ofReal (3 * Ae ^ 2 * d * t⁻¹) * ∑ k : Fin d, ∫⁻ z in ball z' ρ, ENNReal.ofReal (sqφ
+            k z) := by
         rw [lintegral_add_right' _ ((Finset.aemeasurable_fun_sum _ fun k _ => hφm k).const_mul _),
           lintegral_add_right' _ ((Finset.aemeasurable_fun_sum _ fun k _ => hDm k).const_mul _),
           lintegral_const, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
@@ -653,14 +686,18 @@ theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
           (∑ _k : Fin d, ENNReal.ofReal (Mc ^ 2 * VR)) +
         ENNReal.ofReal (3 * Ae ^ 2 * d * t⁻¹) * ∑ _k : Fin d, ENNReal.ofReal (VR * Cφ) := by
         refine add_le_add (add_le_add le_rfl (mul_le_mul_right (Finset.sum_le_sum fun k _ =>
-          (lintegral_mono_set hsub).trans (hDint k)) _)) (mul_le_mul_right (Finset.sum_le_sum fun k _ =>
+          (lintegral_mono_set hsub).trans (hDint
+              k)) _)) (mul_le_mul_right (Finset.sum_le_sum fun k _ =>
           (lintegral_mono_set hsub).trans (hφint k)) _)
     _ = ENNReal.ofReal (3 * Ae ^ 2 * V + 3 * Ae ^ 2 * d * (d * (Mc ^ 2 * VR)) +
           3 * Ae ^ 2 * d * t⁻¹ * (d * (VR * Cφ))) := by
-        rw [hsumc, hsumc, ← ENNReal.ofReal_mul hc0, ← ENNReal.ofReal_mul hc1, ← ENNReal.ofReal_mul hc2,
-          ← ENNReal.ofReal_add (mul_nonneg hc0 hV0) (mul_nonneg hc1 (mul_nonneg hd0 (mul_nonneg (sq_nonneg Mc) hVR0))),
+        rw [hsumc, hsumc, ← ENNReal.ofReal_mul hc0, ← ENNReal.ofReal_mul hc1, ← ENNReal.ofReal_mul
+            hc2,
+          ← ENNReal.ofReal_add (mul_nonneg hc0 hV0) (mul_nonneg hc1
+              (mul_nonneg hd0 (mul_nonneg (sq_nonneg Mc) hVR0))),
           ← ENNReal.ofReal_add (add_nonneg (mul_nonneg hc0 hV0) (mul_nonneg hc1 (mul_nonneg hd0
-            (mul_nonneg (sq_nonneg Mc) hVR0)))) (mul_nonneg hc2 (mul_nonneg hd0 (mul_nonneg hVR0 hCφ0)))]
+            (mul_nonneg (sq_nonneg Mc)
+                hVR0)))) (mul_nonneg hc2 (mul_nonneg hd0 (mul_nonneg hVR0 hCφ0)))]
     _ ≤ _ := by
         refine ENNReal.ofReal_le_ofReal ?_
         have hkt : t⁻¹ * (K * Real.sqrt t ^ (1 - θ)) ^ 2 ≤ K ^ 2 := by
@@ -726,7 +763,7 @@ theorem exists_one_add_pow_mul_exp_le {c : ℝ} (hc : 0 < c) (m : ℕ) :
     _ = 2 ^ m * L ^ m := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
 
 /-- **The far gain**: `e^{−ct} ⩽ C(c, p) t^{−p}` for `t ⩾ 1`. -/
-theorem exists_exp_neg_le_rpow {c : ℝ} (hc : 0 < c) (p : ℝ) :
+theorem exists_exp_neg_le_rpow_l99s {c : ℝ} (hc : 0 < c) (p : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 1 ≤ t → Real.exp (-(c * t)) ≤ C * t ^ (-p) := by
   set n := ⌈p⌉₊ with hn
   refine ⟨n.factorial / c ^ n, by positivity, fun t ht => ?_⟩
@@ -737,7 +774,8 @@ theorem exists_exp_neg_le_rpow {c : ℝ} (hc : 0 < c) (p : ℝ) :
     exact Real.rpow_le_rpow_of_exponent_le ht (Nat.le_ceil p)
   have htn : 0 < t ^ n := by positivity
   rw [Real.rpow_neg ht0.le, Real.exp_neg, ← div_eq_mul_inv]
-  rw [inv_le_iff_one_le_mul₀ (Real.exp_pos _), div_mul_eq_mul_div, le_div_iff₀ (Real.rpow_pos_of_pos ht0 p), one_mul]
+  rw [inv_le_iff_one_le_mul₀ (Real.exp_pos _), div_mul_eq_mul_div, le_div_iff₀
+      (Real.rpow_pos_of_pos ht0 p), one_mul]
   rw [mul_pow, div_le_iff₀ (by positivity)] at hfac
   calc t ^ p ≤ t ^ n := htp
     _ ≤ _ := by
@@ -757,8 +795,8 @@ theorem euclideanNorm_sub_mulVec_le_l99s {Λ : ℝ} (hΛ : 0 ≤ Λ) (a : Coeffi
   rw [euclideanNorm_smul, abs_neg, abs_one, one_mul]
   linarith
 
-/-- **The pairing of Step 2** ((F2), ruling L99-F2far): an `L̲²` bound `A G_{α₁}(t, z′ − y)` of `f` on every
-ball `B_{√t/8}(z′)` of the cover and `|∇P̄(s, x − ·)| ⩽ B G_{(1+η)α₁}(s, x − ·)` give
+/-- **The pairing of Step 2** ((F2), ruling L99-F2far): an `L̲²` bound `A G_{α₁}(t, z′ − y)` of `f`
+on every ball `B_{√t/8}(z′)` of the cover and `|∇P̄(s, x − ·)| ⩽ B G_{(1+η)α₁}(s, x − ·)` give
 `|∫ (a − ā) f · ∇P̄(s, x − ·)| ⩽ 2Λ A B e^{(1+η)α₁/(256η)} (4π/α₁)^{d/2} G_{α₁}(t + s, y − x)`. -/
 theorem abs_integral_le_of_ball {Λ : ℝ} (hΛ : 0 ≤ Λ) (a : CoefficientField d Λ) {ā : Mat d}
     (hsymm : ā.transpose = ā) (hā : HomogenizedMatrixBounds ā Λ)
@@ -828,9 +866,10 @@ theorem abs_integral_le_of_ball {Λ : ℝ} (hΛ : 0 ≤ Λ) (a : CoefficientFiel
   refine ENNReal.toReal_mono ENNReal.ofReal_ne_top (hle.trans (hP.trans (le_of_eq ?_)))
   congr 1
 
-/-- **`∇ₓH(t, ·, y)` is a.e. strongly measurable**: the derivatives of `P̄` are continuous, the correctors
-and their gradients are in `H¹_loc`. -/
-theorem aestronglyMeasurable_greenTwoScaleExpansionGrad {Λ : ℝ} {a : CoefficientField d Λ} {ā : Mat d}
+/-- **`∇ₓH(t, ·, y)` is a.e. strongly measurable**: the derivatives of `P̄` are continuous, the
+correctors and their gradients are in `H¹_loc`. -/
+theorem aestronglyMeasurable_greenTwoScaleExpansionGrad {Λ : ℝ} {a : CoefficientField d Λ} {ā : Mat
+    d}
     (cd : CorrectorData a ā) (t : ℝ) (y : Vec d) :
     AEStronglyMeasurable (fun z => greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z y) volume := by
   have hPt : ContDiff ℝ (⊤ : ℕ∞) (homogenizedHeatKernel ā t) :=
@@ -843,13 +882,14 @@ theorem aestronglyMeasurable_greenTwoScaleExpansionGrad {Λ : ℝ} {a : Coeffici
   have hgk : ∀ k, Continuous fun z =>
       gradient (coordinateDerivative k (homogenizedHeatKernel ā t)) (z - y) := fun k =>
     continuous_pi fun i =>
-      (contDiff_coordinateDerivative_top (contDiff_coordinateDerivative_top hPt k) i).continuous.comp hsub
+      (contDiff_coordinateDerivative_top (contDiff_coordinateDerivative_top hPt k)
+          i).continuous.comp hsub
   have hφ : ∀ k : Fin d, AEStronglyMeasurable (cd.φ (unitVector k)) volume := fun k =>
     aestronglyMeasurable_of_forall_ball fun R hR =>
-      ((cd.corrector_h1 (unitVector k) (Lemma99Step1.euclideanNorm_unitVector_l99 k)).1 R hR).1.aestronglyMeasurable
+      ((cd.corrector_h1 (unitVector k) (euclideanNorm_unitVector k)).1 R hR).1.aestronglyMeasurable
   have hDφ : ∀ k : Fin d, AEStronglyMeasurable (cd.Dφ (unitVector k)) volume := fun k =>
     aestronglyMeasurable_of_forall_ball fun R hR =>
-      ((cd.corrector_h1 (unitVector k) (Lemma99Step1.euclideanNorm_unitVector_l99 k)).1 R hR).2.aestronglyMeasurable
+      ((cd.corrector_h1 (unitVector k) (euclideanNorm_unitVector k)).1 R hR).2.aestronglyMeasurable
   unfold greenTwoScaleExpansionGrad
   exact hg.aestronglyMeasurable.add (Finset.aestronglyMeasurable_fun_sum _ fun k _ =>
     ((hc k).aestronglyMeasurable.smul (hDφ k)).add
@@ -882,7 +922,8 @@ theorem far_poly_le {Mc CH K v : ℝ} (hCH : 0 ≤ CH) (hv : 1 ≤ v) :
   have hCK : 0 ≤ CH * K ^ 2 := mul_nonneg hCH (sq_nonneg _)
   rw [mul_pow]
   have e1 : (d : ℝ) ^ 2 * (8 ^ d * v ^ d) * (Mc ^ 2 + CH * v ^ (d + 2) * K ^ 2) =
-      (d : ℝ) ^ 2 * 8 ^ d * Mc ^ 2 * v ^ d + (d : ℝ) ^ 2 * 8 ^ d * (CH * K ^ 2) * (v ^ d * v ^ (d + 2)) := by
+      (d : ℝ) ^ 2 * 8 ^ d * Mc ^ 2 * v ^ d + (d : ℝ) ^ 2 * 8 ^ d * (CH * K ^ 2) * (v ^ d * v ^
+          (d + 2)) := by
     ring
   rw [e1, h3]
   have e2 : 3 * (1 + (d : ℝ) ^ 2 * 8 ^ d * (Mc ^ 2 + CH * K ^ 2)) * v ^ (2 * d + 2) =
@@ -908,11 +949,13 @@ theorem far_real_le {cP cH Q₀ Cabs P V E S : ℝ} (hQ₀ : 0 ≤ Q₀) (hP : P
     _ = _ := by ring
 
 /-- `∫_s |D − H|² ⩽ 2∫_s |D|² + 2∫_s |H|²`, with `D` measurable. -/
-theorem lintegral_sq_sub_le {s : Set (Vec d)} {D H : Vec d → Vec d} (hD : Measurable D) {b X1 X2 : ℝ}
+theorem lintegral_sq_sub_le {s : Set (Vec d)} {D H : Vec d → Vec d} (hD : Measurable D) {b X1 X2 :
+    ℝ}
     (hb : 0 ≤ b) (h1 : 0 ≤ X1) (h2 : 0 ≤ X2)
     (hP : ∫⁻ z in s, ENNReal.ofReal (euclideanSq (D z)) ≤ ENNReal.ofReal (b * X1))
     (hH : ∫⁻ z in s, ENNReal.ofReal (euclideanSq (H z)) ≤ ENNReal.ofReal (b * X2)) :
-    ∫⁻ z in s, ENNReal.ofReal (euclideanSq (D z - H z)) ≤ ENNReal.ofReal (b * (2 * X1 + 2 * X2)) := by
+    ∫⁻ z in s, ENNReal.ofReal (euclideanSq (D z - H z)) ≤ ENNReal.ofReal (b *
+        (2 * X1 + 2 * X2)) := by
   have hsqc : Continuous (fun v : Vec d => euclideanSq v) := by unfold euclideanSq dot; fun_prop
   have hpt : ∀ z, ENNReal.ofReal (euclideanSq (D z - H z)) ≤
       ENNReal.ofReal 2 * ENNReal.ofReal (euclideanSq (D z)) +
@@ -940,10 +983,11 @@ theorem lintegral_sq_sub_le {s : Set (Vec d)} {D H : Vec d → Vec d} (hD : Meas
         ring
 
 /-- **The far balls** ((F2) far region, ruling L99-F2far; far threshold `K ⩾ 1/2`): for
-`|z′ − y| > R₀ ⩾ √t/2` (so `B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y)` and `2|z′ − y| ⩾ √t ⩾ X_σ(y)`), the bounds of
-`∇_yP(t, y, ·)` (`exists_far_gradP_le`, Lemma 8.2 + (E.7)) and of `∇ₓH(t, ·, y)` (`exists_far_gradH_le`, (3.86)
-and Lemma 3.17 at the centre `y`), the polynomial factors absorbed by the Gaussian and the far gain
-`e^{−c|z′−y|²/t} ⩽ C t^{−2q}` (from `κt² ⩽ 4R₀²`) give the `L̲²` bound `A_f t^{−q} t^{−1/2} G_{α₁}(t, z′ − y)`. -/
+`|z′ − y| > R₀ ⩾ √t/2` (so `B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y)` and `2|z′ − y| ⩾ √t ⩾ X_σ(y)`), the
+bounds of `∇_yP(t, y, ·)` (`exists_far_gradP_le`, Lemma 8.2 + (E.7)) and of `∇ₓH(t, ·, y)`
+(`exists_far_gradH_le`, (3.86) and Lemma 3.17 at the centre `y`), the polynomial factors absorbed by
+the Gaussian and the far gain `e^{−c|z′−y|²/t} ⩽ C t^{−2q}` (from `κt² ⩽ 4R₀²`) give the `L̲²` bound
+`A_f t^{−q} t^{−1/2} G_{α₁}(t, z′ − y)`. -/
 theorem exists_far_ball_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ)
     {α Kφ q κ : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) (hKφ : 0 ≤ Kφ) (hκ : 0 < κ) :
     ∃ Af : ℝ, 0 ≤ Af ∧ ∀ (a : CoefficientField d Λ) (ā : Mat d), ā.transpose = ā →
@@ -990,7 +1034,7 @@ theorem exists_far_ball_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : pro
   have hc'0 : 0 < c' := by rw [hc']; linarith
   obtain ⟨Cabs, hCabs, habs⟩ := exists_one_add_pow_mul_exp_le hc'0 (2 * d + 2)
   obtain ⟨Cgain, hCgain, hgain⟩ :=
-    exists_exp_neg_le_rpow (c := c' * κ) (by positivity) (2 * q)
+    exists_exp_neg_le_rpow_l99s (c := c' * κ) (by positivity) (2 * q)
   set cP := 8 * KP * max (CA αE) 0 * (4 / 3 : ℝ) ^ ((d : ℝ) / 2) * Real.exp (αE / (16 * η)) with hcP
   set cH := (d : ℝ) * (Cg + C2) * Real.exp (αE / (256 * η)) with hcH
   set Mc := 1 + Lemma415Energy.caccioppoliRmsConstant d Λ * (2 + max Kφ 0 * 2) with hMc
@@ -1104,25 +1148,28 @@ theorem exists_far_ball_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : pro
         mul_le_mul_of_nonneg_left hfr (sq_nonneg _)
     _ = _ := by
         rw [show (Real.sqrt (2 * (cP ^ 2 + cH ^ 2 * Q₀) * Cabs * Cgain) * T * τ * Gα) ^ 2 =
-          Real.sqrt (2 * (cP ^ 2 + cH ^ 2 * Q₀) * Cabs * Cgain) ^ 2 * (T ^ 2 * τ ^ 2 * Gα ^ 2) by ring,
+          Real.sqrt (2 * (cP ^ 2 + cH ^ 2 * Q₀) * Cabs * Cgain) ^ 2 * (T ^ 2 * τ ^ 2 * Gα ^
+              2) by ring,
           hAf2]
         ring
 
-/-- **Step 2 of Lemma 9.9** ((9.43) read as the right side of (9.40), erratum L99-step2; deterministic, for one
-field `a`).
+/-- **Step 2 of Lemma 9.9** ((9.43) read as the right side of (9.40), erratum L99-step2;
+deterministic, for one field `a`).
 
 ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
 Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
 (F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
-corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the centre y,
-above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
-Far threshold `K ⩾ 1/2` (condition of lc-coord2, ruling L99-F2far): the far balls are `|z′ − y| > R₀ ⩾ √t/2`.
+corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
+centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
+Far threshold `K ⩾ 1/2` (condition of lc-coord2, ruling L99-F2far): the far balls are
+`|z′ − y| > R₀ ⩾ √t/2`.
 
  The cover by the balls `B_{√t/8}(z′)` (fill (F2)): near balls `|z′ − y| ⩽ R₀` by (8.71) at
-`r = √t/2` restricted to `B_{√t/8}(z′)` (hypothesis `hnear`, from Theorem 8.20 with the reach envelope (F1));
-far balls `|z′ − y| > R₀` by `exists_far_ball_le`, with the far threshold `K ⩾ 1/2`, i.e. `R₀ ⩾ √t/2`
-(ruling L99-F2far, condition of lc-coord2), and `κt² ⩽ 4R₀²` for the far gain; then the pairing
-`abs_integral_le_of_ball` against `|∇P̄(s, x − ·)| ⩽ C s^{−1/2} G_{(1+η)α₁}(s, x − ·)` and `t ⩽ s`. -/
+`r = √t/2` restricted to `B_{√t/8}(z′)` (hypothesis `hnear`, from Theorem 8.20 with the reach
+envelope (F1)); far balls `|z′ − y| > R₀` by `exists_far_ball_le`, with the far threshold `K ⩾ 1/2`,
+i.e. `R₀ ⩾ √t/2` (ruling L99-F2far, condition of lc-coord2), and `κt² ⩽ 4R₀²` for the far gain; then
+the pairing `abs_integral_le_of_ball` against `|∇P̄(s, x − ·)| ⩽ C s^{−1/2} G_{(1+η)α₁}(s, x − ·)`
+and `t ⩽ s`. -/
 theorem exists_step2_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ)
     {α Kφ C₈ q κ : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) (hKφ : 0 ≤ Kφ) (hC₈ : 0 ≤ C₈) (hκ : 0 < κ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (ā : Mat d), ā.transpose = ā →
@@ -1209,13 +1256,15 @@ theorem exists_step2_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : pro
       have hcongr : ∫⁻ z in ball z' (Real.sqrt t / 8),
           ENNReal.ofReal (euclideanSq (DxG t z y - greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z y)) =
           ∫⁻ z in ball z' (Real.sqrt t / 8),
-          ENNReal.ofReal (euclideanSq (DyG t y z - greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z y)) :=
+          ENNReal.ofReal (euclideanSq
+              (DyG t y z - greenTwoScaleExpansionGrad ā cd.φ cd.Dφ t z y)) :=
         lintegral_congr_ae (ae_restrict_of_ae (hae.mono fun z hz => by simp only; rw [hz]))
       rw [hcongr]
       refine h.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ measureReal_nonneg))
       refine pow_le_pow_left₀ (by positivity) ?_ 2
       have h2 : 0 ≤ T * τ * gaussianDecay α₁ t (z' - y) := by positivity
-      calc Af * T * τ * gaussianDecay α₁ t (z' - y) = Af * (T * τ * gaussianDecay α₁ t (z' - y)) := by
+      calc Af * T * τ * gaussianDecay α₁ t (z' - y) = Af * (T * τ * gaussianDecay α₁ t
+          (z' - y)) := by
             ring
         _ ≤ Ab * (T * τ * gaussianDecay α₁ t (z' - y)) :=
             mul_le_mul_of_nonneg_right (le_max_right _ _) h2
@@ -1237,7 +1286,8 @@ theorem exists_step2_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : pro
           Finset.sum_le_sum fun i _ => hi i
       _ = _ := by simp; ring
   have hB0 : 0 ≤ (d : ℝ) * Cg * s ^ (-(1 / 2 : ℝ)) := by positivity
-  have hmain := abs_integral_le_of_ball hΛ0 a hsymm hā ht hts hα₁0 hη0 (by positivity) hB0 x y hf hfb
+  have hmain := abs_integral_le_of_ball hΛ0 a hsymm hā ht hts hα₁0 hη0 (by
+      positivity) hB0 x y hf hfb
     hgb
   refine hmain.trans ?_
   -- the Gaussian of (9.40)
