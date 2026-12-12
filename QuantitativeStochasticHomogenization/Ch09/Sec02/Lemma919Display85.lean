@@ -368,10 +368,10 @@ theorem green_le_heatKernel {Λ : ℝ} (hE1 : propositionE1_statement d Λ) (hΛ
 
 /-- **The flux term of `K̄` vanishes at almost every time** (AKM.txt 23717-23718: "K̄(·) is
 independent of t′ and ∇z · a∇z K̄(z) = 0 by the equation for the first-order correctors"),
-almost surely: for continuous potentials, all `x`, `y`, `0 < t`, `0 < s`, the integrand of b20 for `K̄` (time densities
-`0`) has space integral `0` at almost every `t′ ∈ (t, t + s)`. Filled gap `∫ a∇K̄ · ∇zP = 0`
-(`ae_integral_flux_greenGradY_eq_zero`). Used by `display_9_85` (`s ≥ 2`) and by
-`display_9_85_short` (`s ∈ [1, 2)`). -/
+almost surely: for continuous potentials, all `x`, `y`, `0 < t`, `0 < s`, the integrand of b20
+for `K̄` (time densities `0`) has space integral `0` at almost every `t′ ∈ (t, t + s)`. Filled gap
+`∫ a∇K̄ · ∇zP = 0` (`ae_integral_flux_greenGradY_eq_zero`). Used by `display_9_85` (`s ≥ 2`) and
+by `display_9_85_short` (`s ∈ [1, 2)`). -/
 theorem ae_terminal_classIntegrand_eq_zero (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 ≤ d)
     {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ) (P : Measure (CoefficientField d Λ))
     (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)

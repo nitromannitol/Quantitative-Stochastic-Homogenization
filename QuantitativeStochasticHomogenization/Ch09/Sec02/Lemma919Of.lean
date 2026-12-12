@@ -200,8 +200,8 @@ theorem lemma_9_19_of (h914 : lemma_9_14_statement) (hb20 : duhamelTwoScale_stat
     exact (hC3 P G DxG DyG φ hG x y t ht s hts (lt_of_not_ge hs2)).mono_scale
       (hfin C3 (le_max_left _ _))
 
-/-- **Lemma 9.19** from the open inputs Lemma 9.14, b20 and (4.147) for `d = 2`: `lemma_9_19_of` with
-b25 (`greenConvolution_8_19_of`), b26 (`greenConvolution_8_19_noScale_of`) and Proposition E.1
+/-- **Lemma 9.19** from the open inputs Lemma 9.14, b20 and (4.147) for `d = 2`: `lemma_9_19_of`
+with b25 (`greenConvolution_8_19_of`), b26 (`greenConvolution_8_19_noScale_of`) and Proposition E.1
 (`propositionE1_holds`) supplied. -/
 theorem lemma_9_19_of_inputs (h914 : lemma_9_14_statement) (hb20 : duhamelTwoScale_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
