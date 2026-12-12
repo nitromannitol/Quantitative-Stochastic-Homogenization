@@ -36,10 +36,9 @@ error is bounded by (9.8) (`abs_err969_le`, `Lemma914TwoDimIdentity.lean`). (2) 
 b23 gives the limit in probability (restatement b23r), so `T → ∞` is taken along an almost surely
 convergent subsequence (`TendstoInMeasure.exists_seq_tendsto_ae`), and the bound passes to the
 limit by Fatou's lemma on `E[exp((|X_T|/θ_T)^σ)] ≤ 2` (`aeOsBound_abs_of_tendsto`).
-(3) `u_e` here is the
-solution with the datum `Λ⁻¹a(·)e_k` (`momentSolution`, the datum of (9.68) normalized to
-`|·| ≤ 1` as Theorem 9.1 requires), i.e. `e = Λ⁻¹e_k`; it agrees with b23's `u_e` for `t > 0`
-(`semigroupSolution_b23_eq`).
+(3) `u_e` here is the solution with the datum `Λ⁻¹a(·)e_k` (`momentSolution`, the datum of (9.68)
+normalized to `|·| ≤ 1` as Theorem 9.1 requires), i.e. `e = Λ⁻¹e_k`; it agrees with b23's `u_e`
+for `t > 0` (`semigroupSolution_b23_eq`).
 -/
 
 open MeasureTheory Set Filter
