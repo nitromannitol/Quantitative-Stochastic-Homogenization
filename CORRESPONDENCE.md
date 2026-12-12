@@ -1709,6 +1709,8 @@ Proofs so far:
   qa-328a, qa-r13).
 - Lean: `QSH.uniformGaussianCorrectorRate` (for `d ≥ 2`, `Λ > 1`: `C(τ), μ(τ) > 0` for `0 < τ < d`, and for every law
   homogenization data `S` with `GaussianCorrectorRate P S τ C(τ) μ(τ)`) is `proposition_3_21_printed`.
+- Rate form: `QSH.proposition_3_21_printed_rate` states the exponent of the proof, `μ(τ) = β(d − τ)` with
+  `β > 0` from Lemma 3.17 (same proof); `proposition_3_21_printed` is its corollary with `μ` existential.
 - Proof (AKM 7163-7203): Lemma 3.22 with `β = 2d`, `ψ(x) = exp(−|x|²/4)` and Lemma 3.17 (3.85) at `s = τ` under the
   printed `t`-integral.
   - `Proposition321Printed.lean`: `p321Gauss`, `heatKernel_eq_p321Gauss` (`Φ_{c,r} = (4π)^{-d/2} r^{-d} ψ_b(x/r)`,
