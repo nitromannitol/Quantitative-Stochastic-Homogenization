@@ -1836,6 +1836,51 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   E-4.28-f, bounded-class form).
   Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
 
+## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`, `Ch04/Sec06/Remark428Pieces.lean`, `Ch04/Sec06/Remark428Rough.lean`, `Ch04/Sec06/Remark428Measurable.lean`)
+
+- **Remark 4.28 (in progress).** Team C's statement `remark_4_28_statement` (erratum E-4.28-f, ruling b23b-u);
+  proof by team A, plan qa-368. Done so far: `Ch04/Sec06/Remark428Kernel.lean`, the deterministic side of the
+  difference of kernels `g = f_r(x - ·) - Φ_{x,r}` (AKM 12106-12116): mass zero, `‖g‖_{L¹} ≤ ‖f‖_{L¹} + 1`,
+  `‖∂ᵢg‖_{L¹} ≤ r⁻¹(‖∂ᵢf‖_{L¹} + 4)` (the `‖∇f_r‖_{L¹} + ‖∇Φ_r‖_{L¹}` of AKM 12130), `∫|z - x||g| ≤
+  r(∫|z||f| + 4)` (for the `L¹` form of the exercise estimate, AKM 12145), `‖f‖_{L¹} ≤ |B₁|^{1/2}‖f‖₂ + ∫|z||f|`,
+  the weak gradient and the heat calculus of `g`, and the filled gap (E-4.28-f, lc-chk2 aside) of the small times:
+  the unit-ball Sobolev sum `∫ ‖u‖_{L²(B₁(w))} dw ≤ C(‖u‖_{L¹} + ‖∇u‖_{L¹})` in `d = 2`
+  (`Remark428.exists_lintegral_eLpNorm_ball_le`). `f` enters only through `‖f‖₂`, `‖∇f‖_{L¹}` and `∫|z||f|`.
+  Also `Ch04/Sec06/Remark428Heat.lean` (card B, deterministic, every `d`): the heat-flow identity of AKM 12104-12116 on
+  a time window `[t₁, t₂]`, `∫ g (φ ∗ Φ(t₁) − φ ∗ Φ(t₂)) = ∫_{t₁}^{t₂} ∫ ∑_j ∂_jg (Φ(t) ∗ ∂_jφ) dt`
+  (`Remark428.integral_mul_heatSmooth_sub_eq`), for `φ` with `HeatCalculusData φ ∇φ` and `g, ∇g ∈ L¹`, under the
+  integrability of `|g| (Φ(2t₂) ∗ |∂_jφ|)` and `|∂_jg| (Φ(2t₂) ∗ |∂_jφ|)`. Filled gap (E-4.28-f): the print takes
+  the identity for granted; proof by `∂_tΦ = ΔΦ`, one weak integration by parts of `φ` against `∂_jΦ(t, z − ·)`,
+  one of `g` against `Φ(t, · − y)`, and Fubini in `(y, t)`, `(z, y)`, `(z, t)`. `f` does not enter this module.
+  Also `Ch04/Sec06/Remark428Pieces.lean` (card C): the piece `t ∈ (1, T)` as printed (AKM 12118-12138,
+  `Remark428.aeOsBound_pieceOne`): `|∫ u (φ ∗ Φ(1) − φ ∗ Φ(T))| ≤ O_s(2C₀√T(∑ⱼ‖∂ⱼu‖_{L¹} + ρ))` from the identity,
+  (4.2) at the scale `√t` (`theorem_4_1_gradient`) and Lemma A.4 in `(t, y)`; the a.s. integrabilities of the
+  identity by Lemma A.4 in `y` with the Gaussian averages of `|∇φ|` in `O_σ` (`Remark428.exists_absGradBound`,
+  from (3.87) on unit balls). The piece `t > T` (AKM 12140-12176, printed route; random part pending): the exercise
+  estimate in its `L¹` form (erratum E-4.28-f), `‖Φ(τ) ∗ u‖_{L¹} ≤ 8τ^{-1/2}∫|z − x||u|` for `∫ u = 0`
+  (`Remark428.lintegral_abs_heatSmooth_le`), and `∇w(t) = w(t/2) ∗ ∇Φ(t/2)` paired with `∇φ`
+  (`Remark428.integral_mul_heatGradConv_eq_half`).
+  Also `Ch04/Sec06/Remark428Rough.lean` (card D, `d = 2`): for every `t ∈ (0, 1]`,
+  `∫ |g (φ_e − Φ(t) ∗ φ_e)| ≤ Z ≤ O_s(K c (‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` almost surely
+  (`Remark428.exists_osBound_rough`; at `t = 1` this bounds `I₀ = ∫ g(φ − φ ∗ Φ(1))`), with (4.4) at radius `√2`
+  in `Remark428.exists_osBound_sqrt_gaussEnergy` (`∇φ_e = 0` at `Λ = 1`) and the limit `t → 0` in
+  `Remark428.tendsto_lintegral_mul_sub_heatSmooth`. Filled gap (E-4.28-f; lc-chk2 rulings qa-368 Q2 and qa-368d R1):
+  the printed bound on t ∈ (0, r²) uses (4.2) at scale √t, valid only for √t ⩾ 1 (AKM 12118-12130, 8250). The piece
+  t < 1, ∫ g(φ − φ ∗ Φ(1)), is bounded on unit balls B₁(w):
+  - the Gaussian Poincaré inequality at time 2 around (Φ(2) ∗ φ)(w), with Jensen and Φ(s) ∗ 1_{B₁(w)} ⩽ CΦ(2, · − w)
+    for s ∈ (0, 1], gives ∫_{B₁(w)}(φ − Φ(s) ∗ φ)² ⩽ C∫Φ(2, · − w)|∇φ|², bounded by (4.4) at radius √2;
+  - then the d = 2 Sobolev inequality W^{1,1} ⊂ L² on unit balls and Lemma A.4 over the centres.
+
+  The same estimate, uniform in s, gives the a.s. integrability and the a.e. measurability (limit s → 0).
+  Also `Ch04/Sec06/Remark428Measurable.lean` (card D continued, `d = 2`), under the same filled gap (E-4.28-f; lc-chk2
+  rulings qa-368 Q2 and qa-368d R1): the first conjunct of (4.169) (`Remark428.ae_integrable_remark428`; `g φ_e =
+  g(φ_e − F₁) + g(F₁ − F₁(x)) + F₁(x) g`, the middle term by (4.133) and (4.2) at radius `1` with Lemma A.4 in `z` on
+  `|z − x||g|`, `Remark428.ae_integrable_kernelDiff_mul_heatSmooth_sub`), the a.e. measurability of the difference
+  (`Remark428.aemeasurable_remark428`: `∫ g φ_e = lim ∫ g F_{sₙ}`, `sₙ → 0`, each term `∫ g · gradHeatIncrement`
+  measurable by mass zero), and `I₀` with `C(s, Λ)` chosen before the law and `f`:
+  `|∫ g(φ_e − F₁)| ≤ O_s(C(‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` (`Remark428.exists_aeOsBound_smallTimes`, exponent `max s 1`).
+  Still to do: the assembly.
+
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
 - **What is proved.** (4.2) and (4.3) for every `s ∈ (0, 2)` (`theorem_4_1_gradient`, `theorem_4_1_flux`) and (4.4) for
@@ -2130,8 +2175,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   and `1/2`; a FILL). The case `u ∈ L^p(ℝ^d)` is `propositionD1_fractional` (`S = {[]}`). Route audited
   2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], is not formalized. (D.1) for
   `α ∈ ℕ`: the first inequality is `propositionD1_integer_lower` (Step 2, statement batch b7, rework rw05, audit
-  ra20); the second inequality, whose Step 1 uses Remark B.6 on `ℝ^d` at order `α`, is stated
-  (`propositionD1_integer_upper_statement`) and open. The local variant of the first inequality of (D.1) used for
+  ra20); the second inequality is `propositionD1_integer_upper` (Step 1, statement batch b7; see the entry
+  below). The local variant of the first inequality of (D.1) used for
   (4.126) is formalized separately (see Section 4.6 above).
 - **Proposition D.1, the first inequality of (D.1)** (`propositionD1_integer_lower`, statement
   `propositionD1_integer_lower_statement`, `AppD/PropositionD1Integer.lean`; AKM.txt 29086-29100) is proved for
@@ -2147,8 +2192,26 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`eLpNorm_heatSmooth_iterLaplacian_le`); (D.24): the time `τ = 3/8 ∈ (1/4, 1/2)`
   (`lintegral_heatFlow_tau_le`, a FILL) and the contraction of the heat flow from `τ` to `1/2`
   (`eLpNorm_heatFlow_half_le`). Statement batch b7, rework rw05, route audit ra20: PASS. The second inequality
-  (`propositionD1_integer_upper_statement`) is stated and open: Step 1 uses Remark B.6 on `ℝ^d` at order `α`,
-  which needs the duality `(L^q)^* = L^p` on `ℝ^d`.
+  is `propositionD1_integer_upper` (next entry).
+- **Proposition D.1, the second inequality of (D.1)** (`propositionD1_integer_upper`, statement
+  `propositionD1_integer_upper_statement`, batch b7, `AppD/PropositionD1IntegerUpper.lean`; AKM.txt 29086-29100) is
+  proved for `α ∈ ℕ`, `α ≥ 1`, every `p ∈ (1, ∞)`, on the class of Remark B.6 as above. Printed route (Step 1,
+  AKM.txt 29765-29793); Filled gaps F1 (Remark B.6 at order α on ℝ^d), F2 (heat flow independent of the
+  representation), F3 (term β = 0) (FILL ROUTE check lc-chk2 d1u: SOUND). The steps:
+  (a) AKM.txt 29766-29775, Remark B.6 at order `α` on `ℝ^d` (`remark_B_6_integer_euclidean`,
+  `AppD/RemarkB6Euclidean.lean`, F1): Hahn–Banach and `(L^q)^* = L^p` on `ℝ^d` through the probability measure
+  `Φ(1, ·) dx` and the isometry `f ↦ Φ(1, ·)^{-1/q} f` (`exists_lpDensity_euclidean`,
+  `AppD/LpDualityEuclidean.lean`), the derivatives indexed by the words of length `⩽ α` (`ShortWord`), which
+  changes the constant only; `|⟨u, g⟩| ⩽ ‖u‖ ‖g‖` for every test by scaling (`abs_distribPairing_le_norm`).
+  (b) AKM.txt 29778-29782 (`abs_distribHeatFlow_le_of_representation`, `AppD/HeatFlowRepresentation.lean`, F2): the
+  heat flow is the pairing with `Φ(t, x - ·)` (`distribHeatFlow_eq_of_representation`), by the cutoffs
+  `χ(·/(n+1))`, the Leibniz rule of main (`WhiteNoise.foldr_coordinateDerivative_mul`) and dominated convergence
+  (`tendsto_integral_mul_foldr_heatCutoff`). (c) AKM.txt 29785-29791 (`AppD/HeatSquareWord.lean`): the terms
+  `1 ⩽ |β| ⩽ α` as printed, `t^α ⩽ t^{|β|}` on `(0, 1]` and (D.3) with `α = 0` (`heatSquareFunction_lq_le`,
+  `rpow_heatSquareWord_le_of_pos`); the term `β = 0` (F3) by (D.9) with `k = 0` (`ofReal_heatSmooth_le_maximal`)
+  and Lemma D.4 (`lemmaD4`), with `t^{α-1} ⩽ 1` on `(0, 1]` (`rpow_heatSquareWord_nil_le`). The sum over the
+  terms uses `(Σ_{i⩽N} a_i)² ⩽ N Σ a_i²` and `(Σ_{i⩽N} b_i)^s ⩽ N^s Σ b_i^s`, which only fixes `C`; if
+  `‖u‖_{W^{-α,p}} = ∞` the inequality is trivial.
 - **Proposition D.1 for `∂^l u`** (`propositionD1_fractional_foldr`, `AppD/PropositionD5Fractional.lean`): the norm of
   the distribution `∂^l u`, `u ∈ L^p(ℝ^d)`, in `W^{-α,p}(ℝ^d)` (`negativeFractionalSobolevNormDeriv`) is bounded by
   Proposition D.1 (`propositionD1_distribution`) applied to the distribution `∂^l u`, the case `S = {l}`, `f_l = u`,
@@ -2188,6 +2251,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   hypothesis of `propositionD5_integer_of_lifting` resp. `propositionD5_fractional_of_lifting`: `C₀` on the whole
   right-hand side (weaker than the printed form), `‖∇^k u‖_{W^{α−k,q}}` as the sum over the words `w` of the norms
   (B.4) of `∂_w u`, quantifiers as in D.5 (`q`, `k`, `α`, then `C₀(k, α, q, d)`, then `u`). Class of `u` (ruling R-st-lift-class): stronger than printed in the class (fractional case: u ranges over W^{⌊α⌋,q}; the printed sentence assumes u ∈ W^{α,q}); the constant's dependence C₀(k, α, q, d) is as printed (one C₀ on the whole right side, weaker than printed: reading 2). Status: open input.
+  observation (AKM.txt 30018-30020): Filled gap, no printed proof (cited from Triebel [127]); FILL ROUTE check lc-chk2 d5l: SOUND
+  (batches/d5l-route.md); conjunct I proved (Filled gap, FILL ROUTE check lc-chk2 d5l: SOUND); conjunct F open. The first conjunct (`α ∈ ℕ`) is proved from the second inequality of (D.1)
+  (`propositionD1_integer_upper_statement`, taken as a hypothesis) as `liftingObservation_integer_of_upper`
+  (`AppD/LiftingObservationInteger.lean`), by lc-chk2's shorter route: duality over `C_c^∞` tests
+  (`eLpNorm_restrict_le_testSup`, `AppD/LpTestDuality.lean`, generic), the Taylor formula (D.21) at order `k + 1` moving `k`
+  derivatives onto `u` (`enorm_distribPairing_le_taylor`), Cauchy–Schwarz in `s` and Hölder in `x`
+  (`lintegral_remainder_heatSquare_le_of_le`), Proposition D.1 for `∂_w u` at the order `k − α` and (D.3) at order `0` for
+  the test (`propositionD2_integer`). Instead of Triebel's Fourier-analytic proof (alternative noted by lc-chk2: the borderline
+  order by `Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides). With `propositionD1_integer_upper` supplied, the first
+  conjunct holds unconditionally: `liftingObservation_integer` (its type is checked by `rfl` to be the first conjunct).
 
 ## Appendix B: Definition B.4 for `α = 1` and Remark B.6 on balls and on open subsets of a ball (`AppB/DivergenceRepresentation.lean`)
 
