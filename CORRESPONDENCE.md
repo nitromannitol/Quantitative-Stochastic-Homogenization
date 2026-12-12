@@ -2194,15 +2194,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   hypothesis of `propositionD5_integer_of_lifting` resp. `propositionD5_fractional_of_lifting`: `C₀` on the whole
   right-hand side (weaker than the printed form), `‖∇^k u‖_{W^{α−k,q}}` as the sum over the words `w` of the norms
   (B.4) of `∂_w u`, quantifiers as in D.5 (`q`, `k`, `α`, then `C₀(k, α, q, d)`, then `u`). Class of `u` (ruling R-st-lift-class): stronger than printed in the class (fractional case: u ranges over W^{⌊α⌋,q}; the printed sentence assumes u ∈ W^{α,q}); the constant's dependence C₀(k, α, q, d) is as printed (one C₀ on the whole right side, weaker than printed: reading 2). Status: open input.
-  Observation (AKM.txt 30018-30020): Filled gap, no printed proof (cited from Triebel [127]); FILL ROUTE check lc-chk2 d5l: SOUND
-  (batches/d5l-route.md). The first conjunct (`α ∈ ℕ`) is proved from the second inequality of (D.1)
+  observation (AKM.txt 30018-30020): Filled gap, no printed proof (cited from Triebel [127]); FILL ROUTE check lc-chk2 d5l: SOUND
+  (batches/d5l-route.md); conjunct I proved (Filled gap, FILL ROUTE check lc-chk2 d5l: SOUND); conjunct F open. The first conjunct (`α ∈ ℕ`) is proved from the second inequality of (D.1)
   (`propositionD1_integer_upper_statement`, taken as a hypothesis) as `liftingObservation_integer_of_upper`
   (`AppD/LiftingObservationInteger.lean`), by lc-chk2's shorter route: duality over `C_c^∞` tests
   (`eLpNorm_restrict_le_testSup`, `AppD/LpTestDuality.lean`, generic), the Taylor formula (D.21) at order `k + 1` moving `k`
   derivatives onto `u` (`enorm_distribPairing_le_taylor`), Cauchy–Schwarz in `s` and Hölder in `x`
   (`lintegral_remainder_heatSquare_le_of_le`), Proposition D.1 for `∂_w u` at the order `k − α` and (D.3) at order `0` for
   the test (`propositionD2_integer`). Instead of Triebel's Fourier-analytic proof (alternative noted by lc-chk2: the borderline
-  order by `Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides). The second conjunct (`α ∉ ℕ`) remains open.
+  order by `Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides). With `propositionD1_integer_upper` supplied, the first
+  conjunct holds unconditionally: `liftingObservation_integer` (its type is checked by `rfl` to be the first conjunct).
 
 ## Appendix B: Definition B.4 for `α = 1` and Remark B.6 on balls and on open subsets of a ball (`AppB/DivergenceRepresentation.lean`)
 

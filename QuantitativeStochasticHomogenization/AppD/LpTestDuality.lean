@@ -202,7 +202,8 @@ theorem abs_integral_mul_le_testSup_of_bounded {U : Set E} (hU : IsOpen U) {q : 
         · rw [indicator_of_notMem hx, hsupp n x hx, mul_zero]
       rw [heq, aestronglyMeasurable_indicator_iff isClosed_cthickening.measurableSet]
       exact hGK'.1.mul (hsmooth n).continuous.aestronglyMeasurable
-    · exact (show IntegrableOn (fun x => |G x| * M) K' μ from hGK'.abs.mul_const M).integrable_indicator
+    · exact (show IntegrableOn (fun x => |G x| * M) K' μ
+        from hGK'.abs.mul_const M).integrable_indicator
         isClosed_cthickening.measurableSet
     · intro n
       refine Eventually.of_forall fun x => ?_
@@ -336,7 +337,8 @@ theorem eLpNorm_restrict_le_testSup {U : Set E} (hU : IsOpen U) {q : ℝ} (hq : 
     intro n
     set ψ : E → ℝ := (A n).indicator (fun x => G' x * |G' x| ^ (q - 2)) with hψ
     have hψm : AEStronglyMeasurable ψ μ :=
-      ((hG'm.measurable.mul ((continuous_abs.measurable.comp hG'm.measurable).pow_const _)).indicator
+      ((hG'm.measurable.mul
+        ((continuous_abs.measurable.comp hG'm.measurable).pow_const _)).indicator
         (hAm n)).aestronglyMeasurable
     have hψb : ∀ x, |ψ x| ≤ (n : ℝ) ^ (q - 1) := by
       intro x

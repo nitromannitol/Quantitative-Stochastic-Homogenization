@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.AppD.LpTestDuality
 import QuantitativeStochasticHomogenization.AppD.PropositionD5Integer
+import QuantitativeStochasticHomogenization.AppD.PropositionD1IntegerUpper
 
 /-!
 # Appendix D: the observation of the proof of Proposition D.5, `α ∈ ℕ`
@@ -9,18 +10,18 @@ Appendix D, the observation of the proof of Proposition D.5 (AKM.txt 30018-30020
 `‖u‖_{W^{α,q}(ℝ^d)} ⩽ C ‖u‖_{L^q(ℝ^d)} + ‖∇^k u‖_{W^{α−k,q}(ℝ^d)}`, for `α ∈ ℕ`: the first conjunct
 of the named input `liftingObservation_statement` (AppD/LiftingObservation.lean), proved here from
 the second inequality of (D.1) (`propositionD1_integer_upper_statement`), taken as a hypothesis
-(`liftingObservation_integer_of_upper`).
+(`liftingObservation_integer_of_upper`), then with it supplied (`propositionD1_integer_upper`,
+AppD/PropositionD1IntegerUpper.lean): `liftingObservation_integer`.
 
-Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND; route checked by lc-chk2,
-batches/d5l-route.md): the observation `‖u‖_{W^{α,q}} ⩽ C‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`
-(AKM.txt 30018-30020) is stated without proof; it is part of the heat kernel characterization of
-Sobolev spaces that the book cites from Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt
-29108-29119). Proved here with the book's Appendix D tools instead of Triebel's Fourier-analytic
-proof: duality over `C_c^∞` tests (`eLpNorm_restrict_le_testSup`), the heat-flow Taylor formula
-(D.21) (`distribPairing_eq_taylor`) moving `k` derivatives onto `u`, Proposition D.1 (the second
-inequality of (D.1), taken as a hypothesis) for `∂_w u` and (D.3) (`propositionD2_integer` at order
-`0`) for the test. (lc-chk2's alternative, without Proposition D.1: the borderline order by
-`Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides.)
+Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND): the mark is on
+`liftingObservation_integer_of_upper`.
+
+Route checked by lc-chk2 (batches/d5l-route.md, '### Simpler route'): duality
+`eLpNorm_restrict_le_testSup`, Taylor formula `distribPairing_eq_taylor` (through
+`enorm_distribPairing_le_taylor`), Proposition D.1 for `∂_w u` at the order `k − α`
+(`propositionD1_integer_upper_statement`), and (D.3) at order `0` for the test
+(`propositionD2_integer`, `heatSquare_test_le`). lc-chk2's alternative, without Proposition D.1:
+the borderline order by `Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides.
 
 The steps, for `u ∈ W^{α,q}(ℝ^d)` with its weak derivatives `G`, a word `v` with `|v| ≤ α` and a
 test `h ∈ C_c^∞(ℝ^d)`, `‖h‖_{L^{q'}} ≤ 1`, `q' = q/(q-1)`:
@@ -167,7 +168,8 @@ theorem length_drop_doubledList_append {K : ℕ} (o : Fin K → Fin d) (v : List
 `s ↦ s^n ∫ |∂_{A_o} Φ(s/2) ∗ u| |∇^{|B_o|} Φ(s/2) ∗ h|`. -/
 def remainderTerm (n k : ℕ) (v : List (Fin d)) {K : ℕ} (o : Fin K → Fin d) (u h : Vec d → ℝ)
     (s : ℝ) : ℝ≥0∞ :=
-  ENNReal.ofReal (s ^ n) * ∫⁻ x, ‖kconv (heatKernelDeriv (s / 2) ((doubledList o ++ v).take k)) u x‖ₑ *
+  ENNReal.ofReal (s ^ n) * ∫⁻ x,
+    ‖kconv (heatKernelDeriv (s / 2) ((doubledList o ++ v).take k)) u x‖ₑ *
     ENNReal.ofReal (Real.sqrt (heatGradSq (2 * K + v.length - k) (s / 2) h x))
 
 /-- The remainder term is measurable on `(0, 1]` (a measurable version). -/
@@ -227,7 +229,8 @@ theorem enorm_distribPairing_le_taylor {q : ℝ} (hq : 1 < q) (k : ℕ) (v : Lis
         ∫ x, U (1 / 2) x * heatSmooth (1 / 2) (iterLaplacian j h) x := by
       intro j
       have hk := iterLaplacian_smooth hh hch j
-      rw [integral_mul_heatSmooth_comm (by norm_num) (hUL (1 / 2) (by norm_num)).aestronglyMeasurable
+      rw [integral_mul_heatSmooth_comm (by norm_num)
+        (hUL (1 / 2) (by norm_num)).aestronglyMeasurable
         (integrable_mul_euclideanHeatKernel_of_memLp (by positivity) hq.le (hUL _ (by norm_num)))
         hk.1.continuous hk.2]
       refine integral_congr_ae (Eventually.of_forall fun x => ?_)
@@ -257,7 +260,8 @@ theorem enorm_distribPairing_le_taylor {q : ℝ} (hq : 1 < q) (k : ℕ) (v : Lis
             (hUL _ (by norm_num)).aestronglyMeasurable
             (memLp_heatSmooth_of_memLp (by norm_num) hq1
               (hsm.1.continuous.memLp_of_hasCompactSupport hsm.2)).1.aestronglyMeasurable)
-      _ ≤ ENNReal.ofReal (1 / (j ! : ℝ)) * ((ENNReal.ofReal cv * eLpNorm u (ENNReal.ofReal q) volume) *
+      _ ≤ ENNReal.ofReal (1 / (j ! : ℝ)) *
+          ((ENNReal.ofReal cv * eLpNorm u (ENNReal.ofReal q) volume) *
             (ENNReal.ofReal (heatLaplacianConst d j (1 / 2)) *
               eLpNorm h (ENNReal.ofReal (q / (q - 1))) volume)) :=
           mul_le_mul' le_rfl (mul_le_mul' hU2
@@ -271,9 +275,11 @@ theorem enorm_distribPairing_le_taylor {q : ℝ} (hq : 1 < q) (k : ℕ) (v : Lis
     refine (enorm_integral_le_lintegral_enorm _).trans ?_
     have hpt : ∀ s ∈ Ioc (0 : ℝ) 1, ‖(-s) ^ k / (k ! : ℝ) *
         ∫ x, U s x * iterLaplacian (k + 1) h x‖ₑ ≤
-        ENNReal.ofReal (1 / (k ! : ℝ)) * ∑ o : Fin (k + 1) → Fin d, remainderTerm k k v o u h s := by
+        ENNReal.ofReal (1 / (k ! : ℝ)) *
+          ∑ o : Fin (k + 1) → Fin d, remainderTerm k k v o u h s := by
       intro s hs
-      have hc : ‖(-s) ^ k / (k ! : ℝ)‖ₑ = ENNReal.ofReal (1 / (k ! : ℝ)) * ENNReal.ofReal (s ^ k) := by
+      have hc : ‖(-s) ^ k / (k ! : ℝ)‖ₑ =
+          ENNReal.ofReal (1 / (k ! : ℝ)) * ENNReal.ofReal (s ^ k) := by
         rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (by positivity)]
         congr 1
         rw [abs_div, abs_pow, abs_neg, abs_of_pos hs.1, Nat.abs_cast]
@@ -372,10 +378,12 @@ theorem lintegral_remainder_heatSquare_le_of_le {p q : ℝ} (hpq : p.HolderConju
     have hBm : Measurable B := (hHm.comp (measurable_id.prodMk measurable_const)).ennreal_ofReal
     have hW1 : ∀ s : ℝ, Measurable fun s : ℝ => ENNReal.ofReal (s ^ (α : ℝ) / s) := fun _ =>
       ((measurable_id.pow_const _).div measurable_id).ennreal_ofReal
-    have hf : AEMeasurable (fun s : ℝ => (ENNReal.ofReal (s ^ (α : ℝ) / s) * A (s / 2)) ^ (1 / 2 : ℝ))
+    have hf : AEMeasurable (fun s : ℝ =>
+        (ENNReal.ofReal (s ^ (α : ℝ) / s) * A (s / 2)) ^ (1 / 2 : ℝ))
         (volume.restrict (Ioc (0 : ℝ) 1)) :=
       (((hW1 0).mul (hAm.comp (measurable_id.div_const 2))).pow_const _).aemeasurable
-    have hg' : AEMeasurable (fun s : ℝ => (ENNReal.ofReal (s ^ (c : ℝ) / s) * B (s / 2)) ^ (1 / 2 : ℝ))
+    have hg' : AEMeasurable (fun s : ℝ =>
+        (ENNReal.ofReal (s ^ (c : ℝ) / s) * B (s / 2)) ^ (1 / 2 : ℝ))
         (volume.restrict (Ioc (0 : ℝ) 1)) :=
       (((((measurable_id.pow_const _).div measurable_id).ennreal_ofReal).mul
         (hBm.comp (measurable_id.div_const 2))).pow_const _).aemeasurable
@@ -412,7 +420,8 @@ theorem lintegral_remainder_heatSquare_le_of_le {p q : ℝ} (hpq : p.HolderConju
         rw [hB, Real.sqrt_eq_rpow, ENNReal.ofReal_rpow_of_nonneg _ (by norm_num)]
         · rw [← hH _ (half_pos hs0) x]
           exact heatGradSq_nonneg _ _ _ _
-      rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
+      rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
+        ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
         hA2, hB2, ENNReal.ofReal_rpow_of_nonneg ha0 (by norm_num),
         ENNReal.ofReal_rpow_of_nonneg hc0 (by norm_num), hF]
       simp only
@@ -475,7 +484,8 @@ theorem lintegral_remainder_heatSquare_le_of_le {p q : ℝ} (hpq : p.HolderConju
           (ENNReal.rpow_ne_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top)
           (ENNReal.rpow_ne_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top))]
         refine lintegral_congr fun x => ?_
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
+        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
+          ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
         ring
     _ ≤ _ := mul_le_mul' le_rfl hHx
 
@@ -496,7 +506,8 @@ theorem sobolevSeminormLp_zero_foldr {q : ℝ} (hq : 0 < q) {g : Vec d → ℝ} 
   push_cast
   ring
 
-/-- **(D.3) at order `0` for a test**: `‖(∫_0^∞ t^M |∇^M Φ(t) ∗ h|² dt/t)^{1/2}‖_{L^q} ≤ C ‖h‖_{L^q}`
+/-- **(D.3) at order `0` for a test**:
+`‖(∫_0^∞ t^M |∇^M Φ(t) ∗ h|² dt/t)^{1/2}‖_{L^q} ≤ C ‖h‖_{L^q}`
 for `M ≥ 1` (`propositionD2_integer` at `α = 0`). -/
 theorem heatSquare_test_le {M : ℕ} (hM : 0 < M) {q : ℝ} (hq : 1 < q) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ h : Vec d → ℝ, ContDiff ℝ ∞ h → HasCompactSupport h →
@@ -510,8 +521,9 @@ theorem heatSquare_test_le {M : ℕ} (hM : 0 < M) {q : ℝ} (hq : 1 < q) :
 
 /-! ## Conjunct I -/
 
-/-- **One weak derivative**: for `|v| ≤ α < k`, `‖G_v‖_{L^q} ≤ C (‖u‖_{L^q} + ∑_{|w| = k} ‖∂_w u‖_{W^{α−k,q}})`,
-from Proposition D.1 (the second inequality of (D.1)) at the order `k − α`, taken as a hypothesis. -/
+/-- **One weak derivative**: for `|v| ≤ α < k`,
+`‖G_v‖_{L^q} ≤ C (‖u‖_{L^q} + ∑_{|w| = k} ‖∂_w u‖_{W^{α−k,q}})`, from Proposition D.1 (the second
+inequality of (D.1)) at the order `k − α`, taken as a hypothesis. -/
 theorem eLpNorm_family_le_of_upper (hU : propositionD1_integer_upper_statement d) {q : ℝ}
     (hq : 1 < q) {k α : ℕ} (hα : 1 ≤ α) (hαk : α < k) (v : List (Fin d)) (hv : v.length ≤ α) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (u : Vec d → ℝ) (G : List (Fin d) → Vec d → ℝ),
@@ -587,13 +599,15 @@ theorem eLpNorm_family_le_of_upper (hU : propositionD1_integer_upper_statement d
     rw [mul_one] at hSH
     rw [heq]
     refine hrem.trans ?_
-    calc ENNReal.ofReal (2 ^ ((k - α : ℕ) : ℝ)) ^ (1 / 2 : ℝ) * ENNReal.ofReal (2 ^ (M : ℝ)) ^ (1 / 2 : ℝ) *
+    calc ENNReal.ofReal (2 ^ ((k - α : ℕ) : ℝ)) ^ (1 / 2 : ℝ) *
+          ENNReal.ofReal (2 ^ (M : ℝ)) ^ (1 / 2 : ℝ) *
           ((∫⁻ x, (∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ (k - α) / t) *
             ENNReal.ofReal (U t x ^ 2)) ^ (q / 2)) ^ (1 / q) *
           (∫⁻ x, (∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ M / t) *
             ENNReal.ofReal (heatGradSq M t h x)) ^ (q / (q - 1) / 2)) ^ (1 / (q / (q - 1))))
         ≤ ENNReal.ofReal (2 ^ ((k - α : ℕ) : ℝ)) ^ (1 / 2 : ℝ) *
-            ENNReal.ofReal (2 ^ (M : ℝ)) ^ (1 / 2 : ℝ) * ((ENNReal.ofReal CU * N) * ENNReal.ofReal C₂) :=
+            ENNReal.ofReal (2 ^ (M : ℝ)) ^ (1 / 2 : ℝ) *
+              ((ENNReal.ofReal CU * N) * ENNReal.ofReal C₂) :=
           mul_le_mul' le_rfl (mul_le_mul' hSU hSH)
       _ = _ := by
           rw [hc₁, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul hCU,
@@ -602,7 +616,8 @@ theorem eLpNorm_family_le_of_upper (hU : propositionD1_integer_upper_statement d
             ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num)]
           ring
   -- assembly
-  have hsum : ∑ o : Fin (k + 1) → Fin d, ∫⁻ s in Ioc (0 : ℝ) 1, remainderTerm k k v.reverse o u h s ≤
+  have hsum : ∑ o : Fin (k + 1) → Fin d,
+      ∫⁻ s in Ioc (0 : ℝ) 1, remainderTerm k k v.reverse o u h s ≤
       (d : ℝ≥0∞) ^ (k + 1) * (ENNReal.ofReal (c₁ * (CU * C₂)) * N) := by
     refine (Finset.sum_le_sum fun o _ => hR o).trans (le_of_eq ?_)
     simp [Finset.card_univ]
@@ -630,11 +645,22 @@ theorem eLpNorm_family_le_of_upper (hU : propositionD1_integer_upper_statement d
 conjunct of `liftingObservation_statement`, from Proposition D.1 (the second inequality of (D.1),
 `propositionD1_integer_upper_statement`) taken as a hypothesis.
 
-Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND; route checked by lc-chk2,
-batches/d5l-route.md): the book states the observation without proof and cites Triebel [127]
-(Theorems 1.8.1, 1.8.3; AKM.txt 29108-29119); proved here by duality over `C_c^∞` tests, the
-heat-flow Taylor formula (D.21) moving `k` derivatives onto `u`, Proposition D.1 for `∂_w u` and
-(D.3) for the test. -/
+Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND): the observation
+`‖u‖_{W^{α,q}} ⩽ C‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}` (AKM.txt 30018-30020) is stated without proof;
+it is part of the heat kernel characterization of Sobolev spaces that the book cites from
+Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29119). Proved here (case `α ∈ ℕ`) with the
+book's Appendix D tools instead of Triebel's Fourier-analytic proof: duality over `C_c^∞` tests;
+the heat-flow Taylor formula (D.21), whose remainder carries `k` derivatives onto `u`;
+Cauchy–Schwarz in time and Hölder in space as in (D.23); Proposition D.1 (second inequality of
+(D.1)) for each `∂_w u`, `|w| = k`, on the side of `u`; and (D.3) with `α = 0`, i.e. (D.8), on the
+side of the test.
+
+Route checked by lc-chk2 (batches/d5l-route.md, '### Simpler route'): duality
+`eLpNorm_restrict_le_testSup`, Taylor formula `distribPairing_eq_taylor` (through
+`enorm_distribPairing_le_taylor`), Proposition D.1 for `∂_w u` at the order `k − α`
+(`propositionD1_integer_upper_statement`), and (D.3) at order `0` for the test
+(`propositionD2_integer`, `heatSquare_test_le`). lc-chk2's alternative, without Proposition D.1:
+the borderline order by `Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides. -/
 theorem liftingObservation_integer_of_upper (hU : propositionD1_integer_upper_statement d) :
     ∀ q : ℝ, 1 < q → ∀ k : ℕ, ∀ α : ℕ, 1 ≤ α → α < k →
       ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ (u : Vec d → ℝ) (G : List (Fin d) → Vec d → ℝ),
@@ -668,5 +694,37 @@ theorem liftingObservation_integer_of_upper (hU : propositionD1_integer_upper_st
     rw [List.length_ofFn]
     exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   exact hC _ hj' u G hS
+
+/-- **The observation of the proof of Proposition D.5, `α ∈ ℕ`** (AKM.txt 30018-30020): the first
+conjunct of `liftingObservation_statement`, with Proposition D.1, the second inequality of (D.1),
+supplied (`propositionD1_integer_upper`).
+
+Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND): the observation
+`‖u‖_{W^{α,q}} ⩽ C‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}` (AKM.txt 30018-30020) is stated without proof;
+it is part of the heat kernel characterization of Sobolev spaces that the book cites from
+Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29119). Proved here (case `α ∈ ℕ`) with the
+book's Appendix D tools instead of Triebel's Fourier-analytic proof: duality over `C_c^∞` tests;
+the heat-flow Taylor formula (D.21), whose remainder carries `k` derivatives onto `u`;
+Cauchy–Schwarz in time and Hölder in space as in (D.23); Proposition D.1 (second inequality of
+(D.1)) for each `∂_w u`, `|w| = k`, on the side of `u`; and (D.3) with `α = 0`, i.e. (D.8), on the
+side of the test.
+
+Route checked by lc-chk2 (batches/d5l-route.md); the proof is `liftingObservation_integer_of_upper`
+with `propositionD1_integer_upper`. -/
+theorem liftingObservation_integer :
+    ∀ q : ℝ, 1 < q → ∀ k : ℕ, ∀ α : ℕ, 1 ≤ α → α < k →
+      ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ (u : Vec d → ℝ) (G : List (Fin d) → Vec d → ℝ),
+        IsSobolevFamilyLp q α u G →
+        integerSobolevFamilyNorm α q G ≤ ENNReal.ofReal C₀ *
+          (eLpNorm u (ENNReal.ofReal q) volume +
+            ∑ w : Fin k → Fin d,
+              negativeIntegerSobolevNormDistrib (k - α) q {List.ofFn w} (fun _ => u)) :=
+  liftingObservation_integer_of_upper propositionD1_integer_upper
+
+/-- Check: `liftingObservation_integer` has the type of the first conjunct of
+`liftingObservation_statement d`, by `rfl`. -/
+example : ∃ B : Prop,
+    liftingObservation_statement d = (type_of% (@liftingObservation_integer d) ∧ B) :=
+  ⟨_, rfl⟩
 
 end QSH
