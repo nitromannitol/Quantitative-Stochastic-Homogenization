@@ -5,8 +5,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationLa
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). Route b23r-chk2 (c), lc-chk2, items 1–3: with `v_T = P(T)φ_e` and a unit-scale
-Gaussian weight `e^{-c|y − x|²}` (the decay of the flux `F` of `P̄(s', ·) − P̄(s, ·)`),
+form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c), items 1–3:
+with `v_T = P(T)φ_e` and a unit-scale Gaussian weight `e^{-c|y − x|²}` (the decay of the flux
+`F` of `P̄(s', ·) − P̄(s, ·)`),
 
 `P{∫ e^{-c|y − x|²} |∇v_T(y)| dy ≥ δ} → 0` as `T → ∞`, for every `δ > 0`.
 

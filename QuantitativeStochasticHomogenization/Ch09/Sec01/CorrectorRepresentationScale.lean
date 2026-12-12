@@ -5,8 +5,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationSe
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). Route b23r-chk2 (c), lc-chk2, item 3: the gradient of `v_T = P(T)φ_e`
-(`gradSemigroup`, piece E3) is small at scale `√T`, by sublinearity.
+form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c), item 3: the
+gradient of `v_T = P(T)φ_e` (`gradSemigroup`, piece E3) is small at scale `√T`, by
+sublinearity.
 
 * `integral_gauss_scale`: `∫ e^{-(β/T)|y − x|²} dy = T^{d/2} (π/β)^{d/2}`.
 * `exists_lintegral_gaussScale_gradY_le`: `∫ e^{-(β/T)|y − x|²} |∇_yP(T, z, y)| dy

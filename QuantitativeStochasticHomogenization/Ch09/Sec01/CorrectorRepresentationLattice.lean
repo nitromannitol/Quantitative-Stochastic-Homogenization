@@ -5,8 +5,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationMe
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). Route b23r-chk2 (c), lc-chk2, the average "over the √T box": probability weights
-`p_k = ∏_i q(k_i)` on the lattice points `ζ_k ∈ [-M, M]^d`, `M = ⌈√T⌉`, with the discrete Gaussian
+form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c), the average
+"over the √T box": probability weights `p_k = ∏_i q(k_i)` on the lattice points
+`ζ_k ∈ [-M, M]^d`, `M = ⌈√T⌉`, with the discrete Gaussian
 `q(k) ∝ e^{-(k - M)²/T}`, such that the average of the unit-scale Gaussians `e^{-c|w - ζ_k|²}`
 is a Gaussian at scale `√T`:
 `∑_k p_k e^{-c|w - ζ_k|²} ≤ C T^{-d/2} e^{-(c'/T)|w|²}` (`exists_latticeAverage_gauss_le`).

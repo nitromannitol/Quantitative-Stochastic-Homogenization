@@ -7634,10 +7634,11 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   print writes φ_e = ∫_0^∞ u_e(t, ·) dt only "formally" ("the integral in (9.3) may not converge").
   Its only use is AKM.txt 23239-23256 (Lemma 9.14, (9.65) for d = 2: "by sending T → ∞ and using
   (9.3)"), so the statement is that limit form. First version (562e716a): for d ≥ 2, 1 ≤ Λ,
-  almost surely, for every x and
-  s, s' > 0, ∫_0^T (u_e(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt → (φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x)
-  as T → ∞ (with the integrabilities). Status: named input (b23), approved by lc-coord2 on lc-chk
-  (batches/coord-check-b23.md, MATCH WITH NOTE: the standing 2 ≤ d, 1 ≤ Λ added). Restatement b23r
+  almost surely, for every x and s, s' > 0,
+  ∫_0^T (u_e(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt → (φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x)
+  as T → ∞ (with the integrabilities). Status: statement approved (named statement b23) by
+  lc-coord2 on lc-chk (batches/coord-check-b23.md, MATCH WITH NOTE: the standing 2 ≤ d, 1 ≤ Λ
+  added); proved, `QSH.correctorRepresentation_9_3` (filled gap, see below). Restatement b23r
   (RULING b23-R4, lc-coord2 2026-12-12; re-frozen at 64a3cf4e, lc-chk APPROVED-COMMIT; first
   version 562e716a): the limit T → ∞ in probability (TendstoInMeasure) for every x, s, s';
   integrability conjuncts a.s. as before; reason: the a.s. limit is not reached by the printed tools
@@ -7647,8 +7648,11 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   (c): identity (I_T), ∫φ_e P(T)K = −∫F·∇P(T)φ_e, stationarity of ∇P(T)φ_e under lattice shifts,
   lattice average and Markov, sublinearity at scale √T via (9.9), bounded convergence), modules
   `Ch09/Sec01/CorrectorRepresentation{Growth, Cutoff, Initial, Dual, Limit, Tail, Test, Flux,
-  Semigroup, SemigroupGrad, Scale, Shift, Measurable, Lattice, Probability, Proof}.lean`; filled
-  gap, FILL check lc-chk2 pending.
+  Semigroup, SemigroupGrad, Scale, Shift, Measurable, Lattice, Probability, Proof}.lean`;
+  Filled gap (the print writes (9.3) only formally, AKM.txt 21580-21595; no printed proof): the Duhamel identity (I_T) and
+  ∫φ_eP_TK = −∫F·∇v_T → 0 in probability (∇v_T at scale √T by the Green gradient bound (9.9) under the integral, sublinearity,
+  ℤ^d-stationarity in law via the lattice shifts, Markov with min(1,·), bounded convergence; route of batches/b23r-chk2.md (c) with
+  changes of detail: no caloric extension of v_T, L¹ Gaussian-lattice weights). FILL check lc-chk2 c80fill: ACCEPT.
 
 ## Section 9.2: the continuity of the corrector potentials (`Ch09/Sec02/Statements.lean`)
 

@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationFl
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r): the limit `T → ∞` in probability. The route (b23r-chk2 (c), lc-chk2) moves the
-semigroup from the kernel to the corrector: `∫ φ_e P_TK = ∫ v_T K` with
+form (b23r): the limit `T → ∞` in probability. The route sketched in batches/b23r-chk2.md (c)
+(lc-team-c) moves the semigroup from the kernel to the corrector: `∫ φ_e P_TK = ∫ v_T K` with
 `v_T(y) = (P(T)φ_e)(y) = ∫ P(T, z, y) φ_e(z) dz` (`correctorSemigroup`).
 
 * `pairing_eq_integral_correctorSemigroup_mul`: for `K` continuous with a Gaussian bound,

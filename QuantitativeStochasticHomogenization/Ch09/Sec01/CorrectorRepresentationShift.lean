@@ -13,9 +13,10 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestCorrectorTrans
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). Route b23r-chk2 (c), lc-chk2, item 2 (`ℤ^d`-stationarity): the gradient of
-`v_T = P(T)φ_e` is a stationary field, `∇v_T(τ_z a)(y) = ∇v_T(a)(z + y)` for almost every `y`,
-almost surely, for every lattice vector `z`.
+form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c), item 2
+(`ℤ^d`-stationarity): the gradient of `v_T = P(T)φ_e` is a stationary field,
+`∇v_T(τ_z a)(y) = ∇v_T(a)(z + y)` for almost every `y`, almost surely, for every lattice
+vector `z`.
 
 * `exists_hasGaussianBound_cr`: the Gaussian bound (E.7) with constants uniform in `a`.
 * `correctorSemigroup_translate`: if `φ' = φ(· + v) − κ` almost everywhere, then

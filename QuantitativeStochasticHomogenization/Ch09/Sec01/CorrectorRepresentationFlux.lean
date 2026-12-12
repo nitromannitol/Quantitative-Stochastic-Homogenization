@@ -8,8 +8,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Random
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r, RULING b23-R4): the limit `T → ∞` in probability. The route (b23r-chk2 (c), lc-chk2)
-writes `∫ φ_e P_T K = ⟨P(T)φ_e, K⟩` with `K = ∇·F` for a field `F` at unit scale, and then
+form (b23r, RULING b23-R4): the limit `T → ∞` in probability. The route sketched in
+batches/b23r-chk2.md (c) (lc-team-c) writes `∫ φ_e P_T K = ⟨P(T)φ_e, K⟩` with `K = ∇·F` for a
+field `F` at unit scale, and then
 `⟨v, K⟩ = −⟨∇v, F⟩`. This file gives `F` and that identity.
 
 For `K(y) = P̄(s', x − y) − P̄(s, x − y)` (`kernelDiff`), the heat equation `∂_rP̄ = ∇·ā∇P̄`

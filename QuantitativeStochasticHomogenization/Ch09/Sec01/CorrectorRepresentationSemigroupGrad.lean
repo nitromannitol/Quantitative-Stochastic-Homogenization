@@ -5,8 +5,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationSe
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). Route b23r-chk2 (c), lc-chk2: `∫ φ_e P_TK = ∫ v_T K = −∫ F · ∇v_T` with
-`v_T = P(T)φ_e` (`correctorSemigroup`, piece E2) and `K = ∇·F` (`kernelFlux`, piece E1).
+form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c):
+`∫ φ_e P_TK = ∫ v_T K = −∫ F · ∇v_T` with `v_T = P(T)φ_e` (`correctorSemigroup`, piece E2) and
+`K = ∇·F` (`kernelFlux`, piece E1).
 
 * `exists_lintegral_gauss_gradY_le`: `∫ e^{-c|y − x|²} |∇_yP(T, z, y)| dy ≤ C e^{-c₁|z − x|²}`, from
   the ball bound (9.9) (`exists_greenGradient_ball_bound`) averaged over the centres

@@ -7,9 +7,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationSt
 
 Filled gap: the derivation of (9.3), which the book gives only formally (AKM.txt 21580–21595,
 "can be written formally"), in the form used at AKM.txt 23256 and restated as b23r
-(`correctorRepresentation_9_3_statement`, convergence in probability). Route b23r-chk2 (c),
-lc-chk2, assembled as follows, with `K = P̄(s', x − ·) − P̄(s, x − ·)`, its flux `F`
-(`kernelFlux`, `|F(y)| ≤ B e^{-c|y − x|²}`) and `v_T = P(T)φ_e`.
+(`correctorRepresentation_9_3_statement`, convergence in probability). Following
+the route sketched in batches/b23r-chk2.md (c) (lc-team-c), assembled as follows, with
+`K = P̄(s', x − ·) − P̄(s, x − ·)`, its flux `F` (`kernelFlux`, `|F(y)| ≤ B e^{-c|y − x|²}`) and
+`v_T = P(T)φ_e`.
 
 * Integrability conjuncts: `corrector_ae_integrable_mul_kernelDiff` (Gaussian moments of `φ_e`)
   and `intervalIntegrable_integral_semigroupSolution_mul` (the bound `t^{-1/2}` of `u_e`).
