@@ -6537,7 +6537,8 @@ side is $O(L^{-2})$.
   GrowthIterationHigher.lean ((3.54)–(3.64), AKM 6157-6262) step by step on such a family (a generalization; the
   library keeps its own proofs), with `iteration_356_360` reused as is. Filled gap (G9: the data term of (3.146),
   which the print does not mention): the hypothesis (3.51) carries the extra term `C₆ r^{k−δ}` (the data term
-  `C r^{−δ}(‖u − P(0)‖ + r ‖∇_{e⊥}P‖)` of (3.146) for a trace `P` of degree `⩽ k`, minus its part `C r^{−δ} ‖u‖`),
+  `C r^{−δ}(‖u − P(0)‖ + r ‖∇_{e⊥}P‖)` of (3.146) for a trace `P` of degree `⩽ k`: the rest of the data term of
+  (3.146) after the part `C r^{−δ} ‖u‖`, bounded by `C₆ r^{k−δ}` for `r ⩾ 1`),
   carried through (3.56) as `c r_{j+1}^{−(1+δ)}` (`data_term_sum`), so (3.64) holds with the extra term
   `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}`. The half balls as a `Family347` and the bound of the data term from (3.146):
   next item (OPEN).

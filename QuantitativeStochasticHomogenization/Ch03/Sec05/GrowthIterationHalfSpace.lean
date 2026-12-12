@@ -30,7 +30,9 @@ Steps 1–2 absorb it. For `r ⩾ 1` it is at most `C r^{−δ} ‖u‖_{L̲²(E
 of (3.51). The second, `C₆ r^{k−δ}`, is the extra term of the hypothesis `H50` here, carried
 through (3.56) as `c r_{j+1}^{−(1+δ)}` (summable). So (3.64) holds with the extra term
 `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}`, i.e. `‖u − π_k p_m‖ ⩽ … + C r_m^{k−δ}`, the order of the
-conclusion `‖u − q‖_{L̲²(E_r)} ⩽ M r^{k−δ}` of Step 3.
+conclusion `‖u − q‖_{L̲²(E_r)} ⩽ M r^{k−δ}` of Step 3. The threshold `r₀` (the smallness `hS1`,
+`hS2`) depends on `C₆` through `c = (C₅ + C₆) θ^{−(k+1)}`, hence on the trace of `u`; this is
+harmless because Steps 1–3 are qualitative (AKM 6460-6517).
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial
