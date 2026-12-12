@@ -3661,7 +3661,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - `QSH.Lemma914.estimate_9_69_of`: (9.69) with `∫_{1+s'}^{1+s}` as printed, with `e = Λ⁻¹e_k`:
   the case `c = 1` of `estimate_9_69_smul_of` (from `bound_9_69_finite` along `T = n + 3` and (9.3)
   in the limit form of b23, `correctorRepresentation_9_3_statement`, open input). Inputs open
-  (Proposition E.1, Theorem 9.1, Lemma 9.6, b23).
+  (Proposition E.1, Theorem 9.1, Lemma 9.6, b23). Status ((9.3)/(9.69)): printed route; (9.3) as a
+  limit in probability (form, b23r): "sending T → ∞" along an a.s. convergent subsequence (in
+  measure ⇒ a.s. subsequence, `TendstoInMeasure.comp`, `TendstoInMeasure.exists_seq_tendsto_ae`),
+  O_σ by Fatou (`aeOsBound_abs_of_tendsto`); DEVIATIONS row "b23 (9.3)", difference of form.
 - `QSH.Lemma914.estimate_9_69_smul_of`: (9.69) for `e = (cΛ⁻¹)e_k`, `0 < c ≤ 1` (in D5 `c = 1/2`,
   so that `e ∈ B₁` for every `Λ ≥ 1`), `φ_e ∗ (P̄(s') − P̄(s)) − c∫_{1+s'}^{1+s} u = O_σ(C)`. Filled
   gap (as for `semigroupSolution_b23_eq`): b23's `u_e = c·momentSolution` by linearity of (9.2) in the
@@ -7633,7 +7636,12 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   (9.3)"), so the statement is that limit form: for d ≥ 2, 1 ≤ Λ, almost surely, for every x and
   s, s' > 0, ∫_0^T (u_e(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt → (φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x)
   as T → ∞ (with the integrabilities). Status: open input (b23), approved by lc-coord2 on lc-chk
-  (batches/coord-check-b23.md, MATCH WITH NOTE: the standing 2 ≤ d, 1 ≤ Λ added). Consumer: Lemma
+  (batches/coord-check-b23.md, MATCH WITH NOTE: the standing 2 ≤ d, 1 ≤ Λ added). Restatement b23r
+  (RULING b23-R4, lc-coord2 2026-12-12; re-frozen at 64a3cf4e, lc-chk APPROVED-COMMIT; first
+  version 562e716a): the limit T → ∞ in probability (TendstoInMeasure) for every x, s, s';
+  integrability conjuncts a.s. as before; reason: the a.s. limit is not reached by the printed tools
+  (cf. L92-grad). Status: printed route; (9.3) as a limit in probability (form, b23r); DEVIATIONS row
+  "b23 (9.3)" (difference of form, lc-chk2 ruling b23r); no erratum. Consumer: Lemma
   9.14, d = 2 (card c64d). Proof: card c80, a filled gap (E.1, E.8 and the corrector fields), to
   lc-chk2 as a FILL check before landing.
 

@@ -27,13 +27,16 @@ AKM.txt loses the bars and primes; the bounds `∫_{1+s'}^{1+s}` are read with t
 | the tail `∫_{T+s}^{T+s'} u = O_σ(C(s' − s)T^{−1})` by Theorem 9.1 and Lemma A.4 (23239–23249) | `aeOsBound_tail_9_69` | proved; Theorem 9.1 open input |
 | `|∫_0^1 …| ≤ C` by (9.8) (23251–23254) | `abs_le_pieces_9_69`, `exists_abs_semigroupSolution_le` | proved from E.1 |
 | the sum | `bound_9_69_finite` | printed step proved; inputs open |
-| `T → ∞` and (9.3) | `aeOsBound_abs_of_tendsto`, `hb23` | proved; b23 open input |
+| `T → ∞` and (9.3) | `aeOsBound_abs_of_tendsto`, `hb23` (b23r) | proved; b23 open input |
 | (9.69) | `estimate_9_69_of` | printed step proved; inputs open (E.1, 9.1, 9.6, b23) |
 
 The split is at `1` and (9.69) reads `∫_{1+s'}^{1+s}`, as printed. Filled gaps: (1) the identity
 of `estimate_identity_9_69` uses Lemma 9.6 at time `t/2`, which needs `t ≥ 2`; for `t ∈ [1, 2)` its
 error is bounded by (9.8) (`abs_err969_le`, `Lemma914TwoDimIdentity.lean`). (2) "Sending `T → ∞`" in an `O_σ` bound:
-Fatou's lemma on `E[exp((|X_T|/θ_T)^σ)] ≤ 2` (`aeOsBound_abs_of_tendsto`). (3) `u_e` here is the
+b23 gives the limit in probability (restatement b23r), so `T → ∞` is taken along an almost surely
+convergent subsequence (`TendstoInMeasure.exists_seq_tendsto_ae`), and the bound passes to the
+limit by Fatou's lemma on `E[exp((|X_T|/θ_T)^σ)] ≤ 2` (`aeOsBound_abs_of_tendsto`).
+(3) `u_e` here is the
 solution with the datum `Λ⁻¹a(·)e_k` (`momentSolution`, the datum of (9.68) normalized to
 `|·| ≤ 1` as Theorem 9.1 requires), i.e. `e = Λ⁻¹e_k`; it agrees with b23's `u_e` for `t > 0`
 (`semigroupSolution_b23_eq`).
@@ -596,9 +599,17 @@ takes `c = 1/2`, so that `e ∈ B₁` for every `Λ ≥ 1`): for `0 < s < s'` an
 `u = momentSolution G k`, for any corrector `φ_e`. Printed step proved; inputs open (Proposition
 E.1, Theorem 9.1, Lemma 9.6, b23).
 
+Sending T → ∞ along an a.s. convergent subsequence (in measure ⇒ a.s. subsequence), O_σ by Fatou:
+b23 (restatement b23r) gives the limit `T → ∞` in probability; along `T = n + 3` it is still a limit
+in probability (`TendstoInMeasure.comp`), Mathlib's `TendstoInMeasure.exists_seq_tendsto_ae` gives
+a subsequence `T = n_j + 3` converging almost surely, and `aeOsBound_abs_of_tendsto` (Fatou) passes
+the bounds `O_σ(c(A + B(s' − s)T^{−1/2−d/4}))` of `bound_9_69_finite`, whose scales converge to
+`cA`, to the limit. The measurability of the limit comes with the almost sure limit
+(`aemeasurable_of_tendsto_metrizable_ae`), from the joint measurability of `semigroupSolution`.
+
 Filled gaps: "sending T → ∞" in an `O_σ` bound by Fatou's lemma (`aeOsBound_abs_of_tendsto`, along
-`T = n + 3`); `e = (cΛ⁻¹)e_k` and b23's `u_e = c·momentSolution` by linearity of (9.2) in the datum
-(`semigroupSolution_b23_smul_eq`); the identity for `t ∈ [1, 2)` by (9.8)
+the subsequence above); `e = (cΛ⁻¹)e_k` and b23's `u_e = c·momentSolution` by linearity of (9.2)
+in the datum (`semigroupSolution_b23_smul_eq`); the identity for `t ∈ [1, 2)` by (9.8)
 (`estimate_identity_9_69`). -/
 theorem estimate_9_69_smul_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1_statement)
     (h96 : lemma_9_6_statement) (hb23 : correctorRepresentation_9_3_statement d Λ)
@@ -637,24 +648,26 @@ theorem estimate_9_69_smul_of (hE1 : propositionE1_statement d Λ) (h91 : theore
     have h1 := (tendsto_const_nhds (x := A)).add ((tendsto_const_nhds (x := B * (s' - s))).mul h0)
     rw [mul_zero, add_zero] at h1
     exact h1.const_mul c
+  -- b23 (in probability), along `T = n + 3`, then an almost surely convergent subsequence
+  obtain ⟨ns, hns, hae⟩ := (((hb23 hd hΛ P G DxG DyG hD ((c * Λ⁻¹) • unitVector k) φ).2 x s s'
+    hs (by linarith)).comp hseq).exists_seq_tendsto_ae
   refine (aeOsBound_abs_of_tendsto (X := fun (n : ℕ) a =>
-      (∫ t in (0 : ℝ)..((n : ℝ) + 3), ∫ y,
+      (∫ t in (0 : ℝ)..((ns n : ℝ) + 3), ∫ y,
         semigroupSolution (fun a y => (a y).mulVec ((c * Λ⁻¹) • unitVector k)) DyG a t y * K y) -
         c * ∫ t in (1 + s')..(1 + s), momentSolution G k a t x)
-    (θn := fun n : ℕ => c * (A + B * (s' - s) * ((n : ℝ) + 3) ^ (-((1 : ℝ) / 2 + (d : ℝ) / 4))))
-    ?_ (fun n => ?_) hlimA (mul_pos hc0 hA)).mono_scale ?_
-  · have h := hb23 hd hΛ P G DxG DyG hD ((c * Λ⁻¹) • unitVector k) φ
-    filter_upwards [h] with a ha
-    obtain ⟨-, -, hT⟩ := ha x s s' hs (by linarith)
-    exact (hT.comp hseq).sub_const _
-  · have hn : (2 : ℝ) < (n : ℝ) + 3 := by
-      have := n.cast_nonneg (α := ℝ)
+    (θn := fun n : ℕ =>
+      c * (A + B * (s' - s) * ((ns n : ℝ) + 3) ^ (-((1 : ℝ) / 2 + (d : ℝ) / 4))))
+    ?_ (fun n => ?_) (hlimA.comp hns.tendsto_atTop) (mul_pos hc0 hA)).mono_scale ?_
+  · filter_upwards [hae] with a ha
+    exact ha.sub_const _
+  · have hn : (2 : ℝ) < (ns n : ℝ) + 3 := by
+      have := (ns n).cast_nonneg (α := ℝ)
       linarith
-    have h := (hfin P _ G DxG _ hD' x s s' hs hss ((n : ℝ) + 3) hn).const_mul hc0
-    have he : (fun a => |(∫ t in (0 : ℝ)..((n : ℝ) + 3), ∫ y,
+    have h := (hfin P _ G DxG _ hD' x s s' hs hss ((ns n : ℝ) + 3) hn).const_mul hc0
+    have he : (fun a => |(∫ t in (0 : ℝ)..((ns n : ℝ) + 3), ∫ y,
         semigroupSolution (fun a y => (a y).mulVec ((c * Λ⁻¹) • unitVector k)) DyG a t y * K y) -
         c * ∫ t in (1 + s')..(1 + s), momentSolution G k a t x|) =
-        fun a => c * |(∫ t in (0 : ℝ)..((n : ℝ) + 3), ∫ y, momentSolution G k a t y * K y) -
+        fun a => c * |(∫ t in (0 : ℝ)..((ns n : ℝ) + 3), ∫ y, momentSolution G k a t y * K y) -
           ∫ t in (1 + s')..(1 + s), momentSolution G k a t x| := by
       funext a
       rw [hX _ (by positivity) a, ← mul_sub, abs_mul, abs_of_pos hc0]
@@ -669,9 +682,10 @@ corrector `φ_e` (its additive constant cancels). Printed step proved; inputs op
 E.1, Theorem 9.1, Lemma 9.6, b23).
 
 The case `c = 1` of `estimate_9_69_smul_of` (`1 · Λ⁻¹ = Λ⁻¹`), whose filled gaps it carries:
-"sending T → ∞" in an `O_σ` bound by Fatou's lemma (`aeOsBound_abs_of_tendsto`, along `T = n + 3`);
-b23's `u_e` identified with `momentSolution` (`semigroupSolution_b23_smul_eq` at `c = 1`, as in
-`semigroupSolution_b23_eq`); the identity for `t ∈ [1, 2)` by (9.8) (`estimate_identity_9_69`). -/
+"sending T → ∞" along an a.s. convergent subsequence (in measure ⇒ a.s. subsequence), O_σ by Fatou
+(`aeOsBound_abs_of_tendsto`); b23's `u_e` identified with `momentSolution`
+(`semigroupSolution_b23_smul_eq` at `c = 1`, as in `semigroupSolution_b23_eq`);
+the identity for `t ∈ [1, 2)` by (9.8) (`estimate_identity_9_69`). -/
 theorem estimate_9_69_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1_statement)
     (h96 : lemma_9_6_statement) (hb23 : correctorRepresentation_9_3_statement d Λ)
     (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ : ℝ} (hσ : σ ∈ Ioo (0 : ℝ) 2) :

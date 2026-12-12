@@ -416,7 +416,8 @@ theorem estimate_9_65_two_of {Λ : ℝ} (hE1 : propositionE1_statement 2 Λ)
 * `hE1`: Proposition E.1 (`propositionE1_statement`);
 * `h91`: Theorem 9.1 (`theorem_9_1_statement`);
 * `h96`: Lemma 9.6 (`lemma_9_6_statement`);
-* `hb23`: (9.3) in the form of b23 (`correctorRepresentation_9_3_statement`);
+* `hb23`: (9.3) in the form of b23 (`correctorRepresentation_9_3_statement`), the limit `T → ∞`
+  in probability (restatement b23r), used in (9.69) along an almost surely convergent subsequence;
 * `h428`: Remark 4.28 in its bounded-class form, b23b (`remark_4_28_statement`);
 * `h427`: (4.147) of Proposition 4.27 in the form of team A's statement qa-269, as in
   `lemma_9_15_of`. -/
