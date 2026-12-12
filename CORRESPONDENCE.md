@@ -1824,7 +1824,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   E-4.28-f, bounded-class form).
   Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
 
-## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`, `Ch04/Sec06/Remark428Pieces.lean`, `Ch04/Sec06/Remark428Rough.lean`, `Ch04/Sec06/Remark428Measurable.lean`)
+## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428*.lean`)
 
 - **Remark 4.28 (in progress).** Team C's statement `remark_4_28_statement` (erratum E-4.28-f, ruling b23b-u);
   proof by team A, plan qa-368. Done so far: `Ch04/Sec06/Remark428Kernel.lean`, the deterministic side of the
@@ -1840,14 +1840,31 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   integrability of `|g| (Φ(2t₂) ∗ |∂_jφ|)` and `|∂_jg| (Φ(2t₂) ∗ |∂_jφ|)`. Filled gap (E-4.28-f): the print takes
   the identity for granted; proof by `∂_tΦ = ΔΦ`, one weak integration by parts of `φ` against `∂_jΦ(t, z − ·)`,
   one of `g` against `Φ(t, · − y)`, and Fubini in `(y, t)`, `(z, y)`, `(z, t)`. `f` does not enter this module.
-  Also `Ch04/Sec06/Remark428Pieces.lean` (card C): the piece `t ∈ (1, T)` as printed (AKM 12118-12138,
-  `Remark428.aeOsBound_pieceOne`): `|∫ u (φ ∗ Φ(1) − φ ∗ Φ(T))| ≤ O_s(2C₀√T(∑ⱼ‖∂ⱼu‖_{L¹} + ρ))` from the identity,
-  (4.2) at the scale `√t` (`theorem_4_1_gradient`) and Lemma A.4 in `(t, y)`; the a.s. integrabilities of the
-  identity by Lemma A.4 in `y` with the Gaussian averages of `|∇φ|` in `O_σ` (`Remark428.exists_absGradBound`,
-  from (3.87) on unit balls). The piece `t > T` (AKM 12140-12176, printed route; random part pending): the exercise
-  estimate in its `L¹` form (erratum E-4.28-f), `‖Φ(τ) ∗ u‖_{L¹} ≤ 8τ^{-1/2}∫|z − x||u|` for `∫ u = 0`
-  (`Remark428.lintegral_abs_heatSmooth_le`), and `∇w(t) = w(t/2) ∗ ∇Φ(t/2)` paired with `∇φ`
-  (`Remark428.integral_mul_heatGradConv_eq_half`).
+  Also `Ch04/Sec06/Remark428Pieces.lean` (card C): the piece `t ∈ (1, T)` as printed
+  (AKM 12118-12138, `Remark428.aeOsBound_pieceOne`):
+  `|∫ u (φ ∗ Φ(1) − φ ∗ Φ(T))| ≤ O_s(2C₀√T(∑ⱼ‖∂ⱼu‖_{L¹} + ρ))` from the identity, (4.2) at the scale
+  `√t` (`theorem_4_1_gradient`) and Lemma A.4 in `(t, y)`; the a.s. integrabilities of the identity
+  by Lemma A.4 in `y` with the Gaussian averages of `|∇φ|` in `O_σ` (`Remark428.exists_absGradBound`,
+  from (3.87) on unit balls). Deterministic inputs of the piece `t > T` (AKM 12140-12176): the
+  exercise estimate in its `L¹` form (erratum E-4.28-f), `‖Φ(τ) ∗ u‖_{L¹} ≤ 8τ^{-1/2}∫|z − x||u|`
+  for `∫ u = 0` (`Remark428.lintegral_abs_heatSmooth_le`), and `∇w(t) = w(t/2) ∗ ∇Φ(t/2)` paired
+  with `∇φ` (`Remark428.integral_mul_heatGradConv_eq_half`).
+  Also `Ch04/Sec06/Remark428PieceTwo.lean` (card qa-368f): the piece `t > T` (AKM 12140-12176,
+  printed route, `Remark428.aeOsBound_pieceTwo`, `T ≥ 4`):
+  `|∫ u (φ ∗ Φ(T))| ≤ O_s(32C₀(12∫|z − x||u| + 1)·2T^{-1/2})` from the identity on `(T, 4ⁿT)`,
+  `∇w(t) = w(t/2) ∗ ∇Φ(t/2)`, the inner factor `|∂ⱼΦ(t/2) ∗ ∂ⱼφ| = O_s(16C₀t⁻¹)` through
+  `∂ⱼΦ(t/2) = ∂ⱼΦ(t/4) ∗ Φ(t/4)` and (4.2) at `√(t/4)` (`Remark428.osBound_heatGradConv_half`),
+  the `L¹` exercise estimate and Lemma A.4 in `(t, y)`. Filled gap (E-4.28-f, qa-368f): the limit
+  `T' → ∞` of the identity, `∫ u (φ ∗ Φ(4ⁿT)) → 0` a.s. by mass zero, (4.133), (4.2) at `√(4ⁿT)`
+  and Lemma A.4 in `z` and on `ℕ` (`Remark428.ae_tendsto_integral_mul_heatSmooth`); the a.s.
+  measurability of `∫ u (φ ∗ Φ(T₀))` as an a.s. limit
+  (`Remark428.integrable_aemeasurable_integral_mul_heatSmooth`). For `g = f_r(x − ·) − Φ_{x,r}`
+  (`Remark428.aeOsBound_kernelDiff_heatSmooth_one`): `|∫ g (φ_e ∗ Φ(1))| ≤ O_s(C(1 + ‖∇f‖_{L¹} +
+  ∫|y||f|))`, the pieces `(1, T)` and `(T, ∞)` with `T = max(r², 4)`. Note: filled gap (E-4.28-f,
+  qa-368c, lc-chk2), the inner factor of AKM 12160 needs (4.2) at `√(t/4) ≥ 1`, so the time
+  integral is split at `T = max(r², 4)` instead of `r²`; the window `t ∈ (r², max(r², 4))` goes to
+  the printed step of the piece `t < r²` (no DEVIATIONS or ERRATA row). The integrabilities trace to
+  card B's identity (filled gap E-4.28-f).
   Also `Ch04/Sec06/Remark428Rough.lean` (card D, `d = 2`): for every `t ∈ (0, 1]`,
   `∫ |g (φ_e − Φ(t) ∗ φ_e)| ≤ Z ≤ O_s(K c (‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` almost surely
   (`Remark428.exists_osBound_rough`; at `t = 1` this bounds `I₀ = ∫ g(φ − φ ∗ Φ(1))`), with (4.4) at radius `√2`
