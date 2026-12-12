@@ -6,6 +6,8 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma914Derivative
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595).
+b23 in its restated form (b23r, RULING b23-R4): the limit `T → ∞` in probability
+(`TendstoInMeasure`) for every `x, s, s'`; the integrability conjuncts almost surely, as before.
 Letting `R → ∞` in the cutoff identity (`cutoff_identity_corrector`) gives, for `0 < t₁ < t₂`,
 
 `∫ P(t₂, y, ·) φ - ∫ P(t₁, y, ·) φ = ∫_{(t₁, t₂]} ∫ a(z)e · ∇_zP(t, y, z) dz dt`

@@ -12,6 +12,8 @@ used at AKM.txt 23239–23256). The book writes (9.3) "formally"; its proof by t
 pairs the corrector `φ_e` with Gaussian functions: the Green function `P(t, y, ·)`, its gradient,
 and the kernel `P̄(s', x − ·) − P̄(s, x − ·)`. This file gathers the integrability facts these
 pairings rest on.
+b23 in its restated form (b23r, RULING b23-R4): the limit `T → ∞` in probability
+(`TendstoInMeasure`) for every `x, s, s'`; the integrability conjuncts almost surely, as before.
 
 * `integrable_mul_of_weight`: `u k` is integrable if `w u²` is, for a positive weight `w`, and
   `k²/w` is below an integrable function (`2|uk| ≤ w u² + k²/w`).

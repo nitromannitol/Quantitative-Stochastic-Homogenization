@@ -6,6 +6,8 @@ import QuantitativeStochasticHomogenization.Ch01.Sec03.DirichletEnergyCorrectorB
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595).
+b23 in its restated form (b23r, RULING b23-R4): the limit `T → ∞` in probability
+(`TendstoInMeasure`) for every `x, s, s'`; the integrability conjuncts almost surely, as before.
 With `χ = χ_R` the cutoff of the elliptic regularity library (`Lemma914.cutoff`), the equation of
 `P(·, y, ·)` tested against `χ φ_e` (R3a, `slice_sub_eq_of_H01`) and the corrector equation tested
 against `χ P(t, y, ·)` (R2, `setIntegral_flux_dot_eq_zero_of_H01`) combine, with the symmetry of
