@@ -529,8 +529,7 @@ theorem integral_class_green_sub_eq (hE1 : propositionE1_statement d Λ) (hΛ : 
     (D τ x z) with hk
   have hk' : (fun τ => ∫ z, dot ((a z).mulVec (D τ x z)) (twoScaleClassGrad A B φ Dφ r z)) = k :=
     funext fun τ => integral_congr_ae (Eventually.of_forall fun z => by
-      have hc : ∀ p q : Vec d, dot p q = dot q p := fun p q => by
-        unfold dot; exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+      have hc : ∀ p q : Vec d, dot p q = dot q p := fun p q => dotProduct_comm p q
       show dot ((a z).mulVec (D τ x z)) _ = dot ((a z).mulVec _) (D τ x z)
       rw [hc, dot_mulVec_comm_of_coefficientField a z, hc])
   rw [hk'] at hI heq
