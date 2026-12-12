@@ -7577,6 +7577,39 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   and `lemma335_real` for data `g − P₀`, `P₀` a polynomial of degree `⩽ m`, the polynomial `q ∈ Ā_m` with trace
   `T_k g − P₀` and the decay `(s/r)^{m+1}` (the printed proof verbatim; `lemma_3_35` is `m = k`, `P₀ = 0`), and
   `lemma335_of_le` (the form (3.144) with `Ā_m`). Used by Lemma 3.37 (`g − p`, `p ∈ Ā_m`) and by Exercise 3.39 (Q6).
+- **Lemma 3.35 with the trace of its polynomial** (`Ch03/Sec05/Lemma335BoundaryValue.lean`,
+  `Ch03/Sec05/Lemma335Interior.lean`, `Ch03/Sec05/Lemma335.lean`, card qa-358o item 1): `lemma335_real_trace`
+  (`lemma335_real` with `p = T_k g − P₀` on `∂H_e`; `lemma335_real` is now its corollary, statement unchanged;
+  `lemma_3_35` untouched). The printed `p = q + T_r` (AKM 7848-7880): `q` has trace `T_k g − P₀` by construction,
+  and the Taylor polynomial `T_r` at `0` of the replacement `w` (trace `0`) vanishes on `∂H_e`
+  (`exists_halfBallTaylorPoly`, new clause). Since the smooth representative of `w` (Lemma 3.30) lives in the open
+  half ball only, the vanishing is proved pointwise: `abs_le_of_vanishesOnFrontierWithin` (`|w(y + te)| ⩽ t sup|∇w|`
+  for `y ∈ ∂H_e`, from the weak trace by the divergence theorem on `H_e` with a shifted cut-off field),
+  `eval_eq_zero_of_abs_le_pow` and `eval_eq_zero_of_vanishesOnFrontierWithin` (a polynomial of degree `⩽ k` within
+  `K|x|^{k+1}` of such a `w` vanishes on `∂H_e`).
+- **Theorem 3.38, Step 4 of (3.47) on `H_e`: the trace of the limit polynomial**
+  (`Ch03/Sec05/Theorem338StepFourTrace.lean`, namespace `QSH.HalfSpace358`, plan row H11a3; ruling 'qa-358l Step 4').
+  Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (AKM 6157-6517, via 'follows closely
+  Theorem 3.8', 7962) needs the degree-k part of u's trace to equal q on dH_e, which Steps 1-3 (an L2 infimum over
+  A_{k+1}, (3.146)) do not give; it is proved from the approximants w_r of (3.145) and Lemma 3.35 with the trace of
+  its polynomial (printed proof, 7848-7880). Pieces: `eval_homogeneousComponent_eq_of_eqOn_hyperplane` (Condition 2:
+  restriction to the linear hyperplane `∂H_e` commutes with `π_k`), `exists_approx_close` (checker step 1),
+  `exists_trace_poly` (steps 2-4: `lemma335_real_trace` on `E_{r/2}`, `‖π_k p_r‖_{L̲²(E_1)} ⩽ K r^{−k}‖w_r − q‖`),
+  `eval_eq_zero_of_tendsto` (step 5, Condition 1: the polynomials of degree `⩽ k` vanishing on `∂H_e` form a
+  finite-dimensional, hence closed, subspace of `L²(E_1)`, and a polynomial vanishing a.e. on `E_1` is `0`, G10),
+  and `eval_homogeneousComponent_trace_eq` (the degree-`k` part of the trace `Q` of `u` equals `q` on `∂H_e`).
+- **Theorem 3.38, Step 4 of (3.47) on `H_e`** (`Ch03/Sec05/Theorem338StepFour.lean`, namespace
+  `QSH.HalfSpace358`, plan row H11a4; ruling 'qa-358l Step 4'), AKM 6460-6517 via 7962:
+  `implication_347_halfSpace`, the analogue of `implication_347` step by step: Steps 1-3 are
+  `HalfSpace347.exists_homogeneous_growth` on the half balls (`family347_halfBall`, `halfBall_open_vol`, `H50` in the
+  form of `H50_halfSpace`); `(ii)_k` in the G9 form of `HalfStatementII` gives `φ_q` with trace `q`; the printed
+  "u − φ_q ∈ A_{k−1}" uses the trace `Q − q = (Q − π_k Q) + (π_k Q − q)`, the second part vanishing on `∂H_e`
+  (`eval_homogeneousComponent_trace_eq` with `HalfSpaceApprox`; then `vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`
+  drops it); `(i)_{k−1}` gives `q̃ ∈ Ā_{k−1}(H_e)`, a.e. on `H_e` an element of `Ā_{k−1}` by (3.143) (G3), and
+  `p = q + q̃` with (3.27) on half balls. Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47)
+  (AKM 6157-6517, via 'follows closely Theorem 3.8', 7962) needs the degree-k part of u's trace to equal q on dH_e,
+  which Steps 1-3 (an L2 infimum over A_{k+1}, (3.146)) do not give; it is proved from the approximants w_r of
+  (3.145) and Lemma 3.35 with the trace of its polynomial (printed proof, 7848-7880).
 - **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
   radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
   (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
