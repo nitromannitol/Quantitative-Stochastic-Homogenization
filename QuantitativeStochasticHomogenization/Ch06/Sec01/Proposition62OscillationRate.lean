@@ -1,5 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62HeatHessianRate
-import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62RateExponent
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Proposition321Printed3
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatSelectedFluxSmoothing
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxPairingRadius
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxWindowInputs
@@ -15,8 +15,8 @@ proved by the same argument as Lemma 6.1, except that instead of appealing to Th
 instead use the corrector bounds in Proposition 3.21." This file carries out the analogue of
 Lemma 6.1, Step 3 (AKM 15552-15560, the semigroup property and the integration in time) with
 the heat Hessian bound of Proposition 3.21 (`heatHessian_correctedFlux_rate_of_gaussianRate`) in
-place of (6.11), at the rate `β(d − s)` of the proof of Proposition 3.21
-(`uniformGaussianCorrectorRate_linearExponent`):
+place of (6.11), at the rate `β(d − s)` of the printed proof of Proposition 3.21
+(`proposition_3_21_printed_rate`, the exponent `β(d − τ)` of Lemma 3.17 through Lemma 3.22):
 
 `|(∇S_{e,ij} ∗ Φ(r²))(x)| ≤ C r^{−β(d−s)}` for `r ≥ X`, `|x| ≤ r`, with `X = O_s(C)`.
 
@@ -111,7 +111,7 @@ theorem exists_fluxCorrector_heatGradient_rate (d : ℕ) (hd : 2 ≤ d) (K : ℝ
               |heatConv (r ^ 2) (fun y => S.grad a i j y l) x| ≤
                 C s * r ^ (-(β * ((d : ℝ) - s))) := by
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
-  obtain ⟨Cr, c, hc, hCr, hrate⟩ := uniformGaussianCorrectorRate_linearExponent d hd K hK
+  obtain ⟨c, hc, Cr, hCr, hrate⟩ := proposition_3_21_printed_rate d hd K hK
   obtain ⟨κ, A, Cab, T, hκ, hA, hCab, -, hpair⟩ := exists_corrector_flux_pairing_radius d hd K hK
   obtain ⟨εw, Cw, Kg, -, -, -, hwindow⟩ := exists_corrector_flux_window_bounds d hd K hK
   have hfix : ∀ s : ℝ, 0 < s → s < d → ∃ C' μ Cs' : ℝ, 0 < C' ∧ 0 < μ ∧

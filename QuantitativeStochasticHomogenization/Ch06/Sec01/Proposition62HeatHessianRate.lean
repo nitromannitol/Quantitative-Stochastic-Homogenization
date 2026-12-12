@@ -36,8 +36,8 @@ Hessian pairing at every `x ∈ B_{√t}`. The argument used here:
   (`heatHessianConv_add`), and `∫ ∂_j∂_iΦ = 0`, so only `Φ(t/2) ∗ g − āe` enters;
 * (3.102) of Proposition 3.21 at the lattice centres `m ∈ ℤ^d` at the scales `r = √(t/2)` and `2r`,
   and the comparison of `Φ_{z,r}` with `Φ_{m,r}` and `Φ_{m,2r}` for `|z − m| ≤ √d`
-  (`abs_euclideanHeatKernel_add_sub_le`); at a centre above its own scale, (3.103) at that scale
-  gives a polynomial bound (`abs_heatAverage_sub_le_of_lattice`);
+  (`abs_euclideanHeatKernel_add_sub_le_of_one_le`); at a centre above its own scale, (3.103) at
+  that scale gives a polynomial bound (`abs_heatAverage_sub_le_of_lattice`);
 * a union bound over the centres: `sup_m X(m)/(1 + |m|)^γ ≤ O_τ(C)`
   (`latticeWeightedSup_bounds`), so that every centre `m` with `(1 + |m|)^γ ≤ r^{1−1/q}` is below
   its scale when `r ≥ X'`, and the Gaussian weight controls the other ones.
@@ -159,7 +159,7 @@ theorem gaussianTransportConst_nonneg (d : ℕ) : 0 ≤ gaussianTransportConst d
 
 /-- **Transport of a Gaussian by at most `√d`**: for `r ≥ 1` and `|δ|² ≤ d`,
 `|Φ(r², v + δ) − Φ(r², v)| ≤ C r⁻¹ Φ(4r², v)`, by the mean value theorem along the segment. -/
-theorem abs_euclideanHeatKernel_add_sub_le {r : ℝ} (hr : 1 ≤ r) (v δ : Vec d)
+theorem abs_euclideanHeatKernel_add_sub_le_of_one_le {r : ℝ} (hr : 1 ≤ r) (v δ : Vec d)
     (hδ : euclideanSq δ ≤ d) :
     |euclideanHeatKernel (r ^ 2) (v + δ) - euclideanHeatKernel (r ^ 2) v| ≤
       gaussianTransportConst d / r * euclideanHeatKernel (4 * r ^ 2) v := by
@@ -799,7 +799,7 @@ theorem abs_heatAverage_sub_le_of_lattice {f : Vec d → ℝ} {Xm : LatticeIndex
     have hpt : ∀ y, |heatKernel z r y - heatKernel w r y| ≤
         gaussianTransportConst d / r * heatKernel w (2 * r) y := by
       intro y
-      have h := abs_euclideanHeatKernel_add_sub_le hr (y - w) (w - z) hwz
+      have h := abs_euclideanHeatKernel_add_sub_le_of_one_le hr (y - w) (w - z) hwz
       rw [show y - w + (w - z) = y - z by abel, show 4 * r ^ 2 = (2 * r) ^ 2 by ring] at h
       exact h
     have hint_w : Integrable (fun y => heatKernel w r y * f y) :=
