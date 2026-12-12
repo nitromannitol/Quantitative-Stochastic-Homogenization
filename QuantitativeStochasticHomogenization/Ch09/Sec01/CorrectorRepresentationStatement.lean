@@ -46,12 +46,12 @@ that (9.69).", with `P` the heat kernel `P̄` of `ā`, the bar lost in the text 
   `Integrable` stated), which is what "sending T → ∞ and using (9.3)" uses.
 * Convergence in probability (restatement b23r): the limit `T → ∞` is stated in probability under
   the law `P` (`TendstoInMeasure P`), for every `x` and `s, s' > 0`. The almost sure limit of the
-  first version (562e716a) needs the decay at unit scale of the oscillation of `P(T)φ_e`, a
-  large-scale (Lipschitz) regularity property that Proposition E.1 does not give (cf. erratum
-  L92-grad: the `L∞` gradient bounds fail for measurable `a`). The only use, (9.69) (AKM.txt
-  23239–23256), is a bound `O_σ(C)` for each `x, s, s'`, and such bounds pass to limits in
-  probability (Fatou along an almost surely convergent subsequence), so the convergence in
-  probability is what "sending T → ∞ and using (9.3)" needs there.
+  first version (562e716a) is not reached by the printed tools: under the Duhamel identity it
+  amounts to the decay at unit scale of the oscillation of `P(T)φ_e`, which Proposition E.1 does
+  not give (cf. erratum L92-grad: the `L∞` gradient bounds fail for measurable `a`). The only
+  use, (9.69) (AKM.txt 23239–23256), is a bound `O_σ(C)` for each `x, s, s'`, and such bounds
+  pass to limits in probability (Fatou along an almost surely convergent subsequence), so the
+  convergence in probability is what "sending T → ∞ and using (9.3)" needs there.
 * The integrability conjuncts hold almost surely in `a`, for every `x` and `s, s' > 0`: `φ_e`
   enters only integrated against the smooth `P̄`, and `u_e(t, y)` is the pointwise formula (9.2),
   so no value of an a.e.-class is evaluated at a point.
