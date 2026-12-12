@@ -7,8 +7,9 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevSquareFunc
 /-!
 # Lemma 9.6 from Theorem 8.20
 
-`lemma_9_6_of`: printed step proved; inputs open (8.20 team B, E.1, c62 continuity, heat kernel
-Λ = 1). The proof follows AKM.txt 22045–22075.
+`lemma_9_6_of`: printed step proved, with the hypotheses Theorem 8.20, E.1, c62 continuity and the
+heat kernel for Λ = 1, all proved in the library and supplied in `lemma_9_6`
+(`Ch09/Sec02/Theorem820Supplied.lean`). The proof follows AKM.txt 22045–22075.
 
 ## ROUTE TABLE
 
@@ -276,8 +277,8 @@ end Lemma96
 
 open Lemma96 in
 /-- **Lemma 9.6 from Theorem 8.20**, AKM.txt 22029–22042 and 22045–22075: printed step proved;
-inputs open (8.20 team B, E.1, c62 continuity, heat kernel Λ = 1). See the ROUTE TABLE of the
-module docstring. -/
+hypotheses 8.20, E.1, c62 continuity, heat kernel Λ = 1 (all supplied in `lemma_9_6`). See the
+ROUTE TABLE of the module docstring. -/
 theorem lemma_9_6_of (h820 : theorem_8_20_statement)
     (hE1 : ∀ d Λ, propositionE1_statement d Λ)
     (hcont : homogenizationDataContinuous_statement)
