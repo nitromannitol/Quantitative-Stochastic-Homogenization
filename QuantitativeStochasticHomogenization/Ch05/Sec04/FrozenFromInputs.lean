@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatPathwiseBoundProof
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LiouvilleCorollaries
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
+import QuantitativeStochasticHomogenization.Ch05.Sec04.UniformGaussianInputsHolds
 
 /-!
 # The frozen statements from Proposition 3.21 and the single-slope estimate
@@ -19,7 +20,8 @@ law:
   `LinearLaw s β C` of the laws with the linear estimate at `(s, β)`, for localized families of a
   construction exponent `α < β` (`LinearSlopeEstimates`).
 
-The heat identity (H) is `exists_heatPathwiseKernel`, with a kernel of mass `(d + 1)/u`, and the
+The heat identity (H) is `exists_heatPathwiseKernel`, with a kernel of mass `(d + 1)/u`
+(`uniformHeatPathwiseKernel`, in `UniformGaussianInputsHolds`), and the
 existence of homogenization data is `homogenizationDataExists`. With them, the bootstrap of
 Theorem 4.6 gives Theorem 4.6 (i) and (iii) and the Gaussian gradient bound with constants chosen
 before the law, hence E1 (Theorem 4.1), E2–E4 (Lemma 5.29), E5 (Lemma 5.24 through (5.58)), E6
@@ -45,15 +47,6 @@ def UniformGaussianCorrectorRate : Prop :=
 for every `d ≥ 2` and `Λ > 1`. -/
 def UniformLinearSlopeEstimates : Prop :=
   ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → LinearSlopeEstimates d Λ
-
-/-- **The heat identity (H) with a kernel of mass `C_k/u`, `C_k = d + 1` chosen before the law.** -/
-theorem uniformHeatPathwiseKernel :
-    ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → ∃ Ck : ℝ,
-      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ S : HomogenizationData P,
-        ∃ k : ℝ → ℝ → Vec d → ℝ, (∀ r, Measurable (Function.uncurry (k r))) ∧
-        (∀ r u x, 0 < k r u x) ∧ (∀ r u, 1 ≤ u → Integrable (k r u) ∧ ∫ x, k r u x ≤ Ck * u⁻¹) ∧
-        HeatPathwiseBound P S k :=
-  fun d hd Λ hΛ => ⟨(d : ℝ) + 1, exists_heatPathwiseKernel d hd Λ hΛ⟩
 
 /-- **Proposition 4.11 at the exponents of the bootstrap** from Proposition 3.21 and the
 single-slope estimate, with constants chosen before the law. -/

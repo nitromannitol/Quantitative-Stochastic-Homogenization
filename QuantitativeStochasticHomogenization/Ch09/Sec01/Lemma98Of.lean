@@ -23,6 +23,11 @@ as follows.
   calculus for weak derivatives, `ContinuousOn.increment_eq_intervalIntegral_of_hasWeakDerivOnIoo`)
   `∫ u(t')Φ(t') - ∫ u(t)Φ(t) = ∫_t^{t'} ∫ u ∂ₜΦ - a∇u · ∇Φ`. This is the printed "∂ₜf" step
   integrated over `(t₁, t₂)`.
+
+Filled gap: the printed proof (AKM.txt 22376-22405) tests (9.1) with `P̄(s + t₂ - t, x - ·)` itself
+and differentiates `f` in `t`; the equation of b16 is local, so the test is cut off to
+`χ_R(y) P̄(s + t₂ - t, x - y)` on the cylinder `B_{R+2} × [t₁, t₂]`, the weak form is integrated in
+`t` (above), and `R → ∞` by dominated convergence (`kernel_identity_core`, `Lemma98Kernel.lean`).
 -/
 
 open MeasureTheory Set Filter
@@ -241,7 +246,8 @@ theorem exists_abs_pairingIntegrand_le (a : CoefficientField d Λ) (hΛ : 0 ≤ 
     exact add_nonneg (mul_nonneg hM'0 (abs_nonneg _))
       (mul_nonneg (mul_nonneg hΛ (abs_nonneg _)) (Finset.sum_nonneg fun i _ => abs_nonneg _))
 
-/-- The pointwise bound `‖∫_U f‖ ≤ c₁|U| + c₂ ∑ |U|^{1/2} (∫_U gᵢ²)^{1/2}` for `|f| ≤ c₁ + c₂ ∑ |gᵢ|`. -/
+/-- The pointwise bound `‖∫_U f‖ ≤ c₁|U| + c₂ ∑ |U|^{1/2} (∫_U gᵢ²)^{1/2}` for
+`|f| ≤ c₁ + c₂ ∑ |gᵢ|`. -/
 theorem norm_setIntegral_le_of_abs_le_sum {U : Set (Vec d)} (hUm : MeasurableSet U)
     (hUfin : volume U < ⊤) {f : Vec d → ℝ} {g : Vec d → Vec d}
     (h1 : ∀ i, Integrable (fun x => g x i) (volume.restrict U))
@@ -359,7 +365,8 @@ theorem continuousOn_slicePairing {U : Set (Vec d)} {I : Set ℝ} (u : PDE.ParH1
     rw [ContinuousWithinAt, hAU τs] at this
     exact this.congr fun τ => hAU τ
   -- the remainder `∫ u(τ)(Φ(τ) - Φ(τs))`
-  obtain ⟨B3, hB3⟩ := (hK.prod (isCompact_Icc (a := τs - 1) (b := τs + 1))).exists_bound_of_continuousOn
+  obtain ⟨B3, hB3⟩ :=
+    (hK.prod (isCompact_Icc (a := τs - 1) (b := τs + 1))).exists_bound_of_continuousOn
     hΦc.continuousOn
   have hEcont : ContinuousAt (fun τ => ∫ x, M * |Φ (x, τ) - Φ (x, τs)|) τs := by
     refine continuousAt_of_dominated

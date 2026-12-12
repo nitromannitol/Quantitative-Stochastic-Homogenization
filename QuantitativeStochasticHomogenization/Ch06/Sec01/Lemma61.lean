@@ -12,7 +12,17 @@ noncomputable section
 
 namespace QSH
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): Step 1 for `t > 1` by (6.11) and Lemma A.4 (AKM 15426-15440), the near part of Step 2 by the Green representation (AKM 15462-15548) and the large-time endpoint of (6.6) by the zero mean of `g_e` (AKM 15561-15574) replaced by time windows with the high-contrast pairing radius, a heat-semigroup difference bound, and the large-time limit as the high-contrast constant identified with `ā`; the printed step is correct.
+/-- FORM (checked lc-chk3 9 Dec 20:48Z, ra77-F1): Step 2, near part (AKM 15460-15548), prints
+`∇∂_jΦ(t, y − x) = −p.v.∫_{B3} G(y − z)∇∂_jΔΦ(t, z − x) dz = … + R(x, y, t)` with
+`|R| ≤ Ct^{-2}e^{-1/(4t)}`; the library has no principal-value integrals on bounded sets and no
+Green identity with boundary terms, and the print's own proof of (6.12) (AKM 15514-15524) bounds the
+singular integral by the Fourier multiplier on `ℝ^d`. The Lean makes the same representation on
+`ℝ^d` for the time windows (`(6.7)` read through time truncations), so `R ≡ 0`, and bounds both
+printed terms by the Plancherel bound of (6.12) (`eLpNorm_heatHessianWindow_le`); nothing after
+Step 2 uses `R` or `B3`.
+ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): waits for Theorem 4.24 at α = 1/2 —
+the `O_{2+δ}` branch of (6.11) (AKM 15426-15433) by an interpolation through the high-contrast
+energy bound.
 
 **Lemma 6.1** of Armstrong–Kuusi–Mourrat, for every ellipticity ratio `K ≥ 1`.
 

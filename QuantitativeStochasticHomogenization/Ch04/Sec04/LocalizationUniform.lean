@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Proposition410Uniform
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizedEnergyJointMeasurability
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CoordinateMinimizerExistence
+import QuantitativeStochasticHomogenization.Ch04.Sec06.UniformCommutatorLinear
 
 /-!
 # Proposition 4.11 with constants chosen before the law from the localized energies
