@@ -33,7 +33,8 @@ Defined and proved here:
 * item 9, (4.163^ā) at a time `T ≥ 1`: `|S_k − Y_k| = O_s(C T^{1/2} ρ⁻¹ + C T^{-(1+3δ/2)/2} ρ)`
   for `|e| ≤ 1` (`p427_step6_sk_time`);
 * item 9, **(4.163^ā)**: at `T = T_k` and `ρ = r2^k ≥ 2^m`, `|S_k − Y_k| = O_s(C ρ^{-δ₅})` with
-  `δ₅ = (δ/2)/(1+δ)` (`p427_step6_sk`).
+  `δ₅ = (δ/2)/(1+δ)` (`p427_step6_sk`), and the same for the `k`-th term
+  `Y_k = ∫ η_k ā∇G^ā · ∇φ_e` itself (`p427_step6_sk_term`, by `p427_term_eq_neg_integral_xi`).
 
 Open: the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
 -/
@@ -806,5 +807,110 @@ theorem p427_step6_sk {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 :
   have h2p : 0 ≤ ((2 : ℝ) ^ m) ^ p := Real.rpow_nonneg h2m0.le p
   have hR : 0 ≤ ρ ^ (-(δ / 2) / (1 + δ)) := Real.rpow_nonneg hρ0.le _
   nlinarith [mul_le_mul_of_nonneg_left hA hC.le]
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9, **(4.163^ā)** for the `k`-th term itself: with
+`Y_k = ∫ η_k ā∇G^ā · ∇φ_e` (the `k`-th term of (4.159) in the metric of `ā`, for the correctors
+of `S.doubleHalf`), `|S_k − Y_k| = O_s(C ρ^{-δ₅})` (`p427_step6_sk`, and the commutator form
+`Y_k = −∫ ∇Ψ_k · Ξ_e` almost surely, `p427_term_eq_neg_integral_xi`). -/
+theorem p427_step6_sk_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s < 2)
+    {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) (m : ℕ) :
+    ∃ δ C : ℝ, 0 < δ ∧ 1 + 2 * δ ≤ 2 / s ∧ 0 < C ∧
+      ∃ Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ,
+      (∀ (abar : Mat 2) (T : ℝ), 0 ≤ T → ∀ (U V : Set (Vec 2)), MeasurableSet U →
+        (∀ x ∈ U, ball x (T ^ ((1 + δ) / 2)) ⊆ V) → ∀ i j : Fin 2,
+        @Measurable (CoefficientField 2 Λ × Vec 2) ℝ
+          (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+          (fun w => U.indicator (fun x => p427LocalS Jδ abar w.1 x T i j) w.2)) ∧
+      ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ (S : HomogenizationData P)
+        (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (Q : Mat 2), IsUnit Q.det → 1 ≤ |Q.det| →
+        (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) → ‖p427MulVecCLM Q⁻¹‖ ≤ K →
+        ∀ ρ : ℝ, 2 ^ m ≤ ρ →
+        AEOsBound P (fun w => |p427Sk Jδ S.homogenized
+            (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) (p427StepTime δ m ρ) e w -
+          ∫ x, p427Cutoff Q (fun v => η (v / ρ ^ 2)) x *
+            dot (S.homogenized *ᵥ gradient (p427Green Q) x)
+              ((S.doubleHalf.corrector e).grad w x)|) s
+          (C * ρ ^ (-(δ / 2) / (1 + δ))) := by
+  obtain ⟨δ, C, hδ, hδs, hC, Jδ, hjoint, hB⟩ := p427_step6_sk hΛ hs1 hs2 ha hη h0 h1 K m
+  obtain ⟨L', κ', hL', -, hw⟩ := p427_coordinateDerivative_psi_bounds ha hη h0 h1 K
+  refine ⟨δ, C, hδ, hδs, hC, Jδ, hjoint, ?_⟩
+  intro P hP S e he Q hQ hQ1 hQK hQiK ρ hρm
+  have hρ0 : 0 < ρ := lt_of_lt_of_le (by positivity) hρm
+  have hρ2 : 0 < ρ ^ 2 := by positivity
+  obtain ⟨Y, hXY, hY⟩ := (hB P hP S e he Q hQ hQ1 hQK hQiK ρ hρm).exists_osBound
+  refine hY.aeOsBound_of_ae_eq (Filter.EventuallyEq.trans ?_ hXY)
+  have hηρs : ContDiff ℝ ∞ fun v => η (v / ρ ^ 2) := hη.comp (contDiff_id.div_const _)
+  have h0ρ : ∀ v, v < ρ ^ 2 * a → η (v / ρ ^ 2) = 0 := fun v hv =>
+    h0 _ (by rw [div_lt_iff₀ hρ2]; linarith)
+  have h1ρ : ∀ v, ρ ^ 2 * b ≤ v → η (v / ρ ^ 2) = 0 := fun v hv =>
+    h1 _ (by rw [le_div_iff₀ hρ2]; linarith)
+  have hterm := p427_term_eq_neg_integral_xi S.doubleHalf e hQ
+    (by positivity : 0 < ρ ^ 2 * a) hηρs h0ρ h1ρ
+  have he2 : euclideanNorm ((1 / 2 : ℝ) • e) < 1 := by
+    rw [euclideanNorm_smul_eq_abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+    linarith
+  -- almost surely `Ξ_i ∂_iΨ` is integrable
+  have hint : ∀ i : Fin 2, ∀ᵐ w ∂P, Integrable fun x => p427Xi S.doubleHalf w e x i *
+      coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x := fun i => by
+    obtain ⟨hpt, hsupp, -, -⟩ := hw Q hQ hQ1 hQK hQiK ρ hρ0 i
+    filter_upwards [ae_integrable_p427XiVersion_mul_exp_l267 hΛ P hP S _ he2 i le_rfl]
+      with w hw'
+    have hver : ∀ᵐ x ∂(volume : Measure (Vec 2)),
+        p427Xi S.doubleHalf w e x i = 2 * p427XiVersion S w ((1 / 2 : ℝ) • e) x i := by
+      filter_upwards [ae_p427XiVersion_eq S w ((1 / 2 : ℝ) • e)] with x hx
+      rw [p427Xi_doubleHalf, hx]
+      simp only [Pi.smul_apply, smul_eq_mul]
+    have hgm : Measurable (coordinateDerivative i
+        (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b))) :=
+      measurable_fderiv_apply_const ℝ _ _
+    have hVm : Measurable fun x => 2 * p427XiVersion S w ((1 / 2 : ℝ) • e) x i *
+        coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x :=
+      (measurable_const.mul (measurable_p427XiVersion S ((1 / 2 : ℝ) • e) i).of_uncurry_left).mul
+        hgm
+    have hm : AEStronglyMeasurable (fun x => p427Xi S.doubleHalf w e x i *
+        coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x) volume :=
+      hVm.aestronglyMeasurable.congr (hver.mono fun x hx => by simp only [hx])
+    have hc0 : 0 ≤ L' * ρ⁻¹ * Real.exp ((κ' * ρ) ^ 2 / 16) := by positivity
+    refine (hw'.abs.const_mul (2 * (L' * ρ⁻¹ * Real.exp ((κ' * ρ) ^ 2 / 16)))).mono' hm ?_
+    filter_upwards [hver] with x hx
+    rw [hx, Real.norm_eq_abs]
+    have hE : 0 < Real.exp (-(‖x‖ ^ 2) / (16 * 1)) := Real.exp_pos _
+    have hχ : |coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x| ≤
+        L' * ρ⁻¹ * Real.exp ((κ' * ρ) ^ 2 / 16) * Real.exp (-(‖x‖ ^ 2) / (16 * 1)) := by
+      by_cases hz : coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x = 0
+      · rw [hz, abs_zero]
+        positivity
+      · have h' : euclideanNorm (x - 0) < κ' * ρ := hsupp x hz
+        rw [sub_zero] at h'
+        have hxR : ‖x‖ < κ' * ρ := (norm_le_euclideanNorm x).trans_lt h'
+        have hx0 : 0 ≤ ‖x‖ := norm_nonneg x
+        have h1e : 1 ≤ Real.exp ((κ' * ρ) ^ 2 / 16) * Real.exp (-(‖x‖ ^ 2) / (16 * 1)) := by
+          rw [← Real.exp_add]
+          exact Real.one_le_exp (by nlinarith)
+        calc |coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x|
+            ≤ L' * ρ⁻¹ := hpt x
+          _ = L' * ρ⁻¹ * 1 := (mul_one _).symm
+          _ ≤ L' * ρ⁻¹ * (Real.exp ((κ' * ρ) ^ 2 / 16) * Real.exp (-(‖x‖ ^ 2) / (16 * 1))) :=
+              mul_le_mul_of_nonneg_left h1e (by positivity)
+          _ = L' * ρ⁻¹ * Real.exp ((κ' * ρ) ^ 2 / 16) * Real.exp (-(‖x‖ ^ 2) / (16 * 1)) := by
+              ring
+    simp only [abs_mul, abs_two, abs_of_pos hE]
+    have hV := abs_nonneg (p427XiVersion S w ((1 / 2 : ℝ) • e) x i)
+    nlinarith [mul_le_mul_of_nonneg_left hχ hV]
+  -- the identity
+  filter_upwards [hterm, hint 0, hint 1] with w hwt hi0 hi1
+  have hwt' : (∫ x, p427Cutoff Q (fun v => η (v / ρ ^ 2)) x *
+      dot (S.homogenized *ᵥ gradient (p427Green Q) x) ((S.doubleHalf.corrector e).grad w x)) =
+      -∫ x, dot (p427Xi S.doubleHalf w e x)
+        (gradient (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x) := hwt
+  have hsplit : (∫ x, dot (p427Xi S.doubleHalf w e x)
+      (gradient (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x)) =
+      ∑ i, ∫ x, p427Xi S.doubleHalf w e x i *
+        coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x := by
+    rw [← integral_finsetSum _ fun i _ => by fin_cases i; exacts [hi0, hi1]]
+    rfl
+  show _ = _
+  rw [hwt', hsplit]
 
 end QSH
