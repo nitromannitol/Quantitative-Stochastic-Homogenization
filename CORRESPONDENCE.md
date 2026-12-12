@@ -7445,6 +7445,16 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   and `lemma335_real` for data `g − P₀`, `P₀` a polynomial of degree `⩽ m`, the polynomial `q ∈ Ā_m` with trace
   `T_k g − P₀` and the decay `(s/r)^{m+1}` (the printed proof verbatim; `lemma_3_35` is `m = k`, `P₀ = 0`), and
   `lemma335_of_le` (the form (3.144) with `Ā_m`). Used by Lemma 3.37 (`g − p`, `p ∈ Ā_m`) and by Exercise 3.39 (Q6).
+- **Lemma 3.35 with the trace of its polynomial** (`Ch03/Sec05/Lemma335BoundaryValue.lean`,
+  `Ch03/Sec05/Lemma335Interior.lean`, `Ch03/Sec05/Lemma335.lean`, card qa-358o item 1): `lemma335_real_trace`
+  (`lemma335_real` with `p = T_k g − P₀` on `∂H_e`; `lemma335_real` is now its corollary, statement unchanged;
+  `lemma_3_35` untouched). The printed `p = q + T_r` (AKM 7848-7880): `q` has trace `T_k g − P₀` by construction,
+  and the Taylor polynomial `T_r` at `0` of the replacement `w` (trace `0`) vanishes on `∂H_e`
+  (`exists_halfBallTaylorPoly`, new clause). Since the smooth representative of `w` (Lemma 3.30) lives in the open
+  half ball only, the vanishing is proved pointwise: `abs_le_of_vanishesOnFrontierWithin` (`|w(y + te)| ⩽ t sup|∇w|`
+  for `y ∈ ∂H_e`, from the weak trace by the divergence theorem on `H_e` with a shifted cut-off field),
+  `eval_eq_zero_of_abs_le_pow` and `eval_eq_zero_of_vanishesOnFrontierWithin` (a polynomial of degree `⩽ k` within
+  `K|x|^{k+1}` of such a `w` vanishes on `∂H_e`).
 - **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
   radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
   (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),

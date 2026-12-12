@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma335TraceBound
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma330
 import QuantitativeStochasticHomogenization.Ch03.Sec02.HarmonicGrowth
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma332
+import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma335BoundaryValue
 
 /-!
 # Step 35.6 of Lemma 3.35: Lemma 3.30 and the Taylor polynomial of `v_r` at the boundary point
@@ -10,7 +11,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma332
 `B_r ∩ ∂H_e` has an `ā`-harmonic polynomial `P` of degree at most `k` with
 `sup_{B_r} |P| ⩽ C ‖w‖_{L̲²(E_r)}` and `‖w − P‖_{L̲²(E_s)} ⩽ C (s/r)^{k+1} ‖w‖_{L̲²(E_r)}` for
 `s ⩽ r/2`: Lemma 3.30 bounds `∇^m w` in `E_{r/2}` for `m ⩽ k + 1`, and `P` is the Taylor polynomial
-of `w` at `0 ∈ ∂E_{r/2}` (`exists_boundaryTaylorPoly`).
+of `w` at `0 ∈ ∂E_{r/2}` (`exists_boundaryTaylorPoly`). `P` vanishes on `∂H_e`, since `w` does
+(`eval_eq_zero_of_vanishesOnFrontierWithin`): this is the trace of the polynomial of Lemma 3.35.
 -/
 
 open Set Filter Topology MvPolynomial MeasureTheory
@@ -61,7 +63,7 @@ theorem exists_halfBallTaylorPoly (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k 
       HasWeakDivergence (ball 0 r ∩ halfSpace e) (fun x => A.mulVec (Gw x)) (fun _ => 0) →
       VanishesOnFrontierWithin (ball 0 r) (halfSpace e) w Gw →
       ∃ P : MvPolynomial (Fin d) ℝ, P.totalDegree ≤ k ∧ P ∈ harmonicPolySpace A k ∧
-        (∀ x, euclideanNorm x ≤ r →
+        (∀ x, dot x e = 0 → eval x P = 0) ∧ (∀ x, euclideanNorm x ≤ r →
           |eval x P| ≤ C * scalarRms volume (ball 0 r ∩ halfSpace e) w) ∧
         ∀ s, 0 < s → s ≤ r / 2 →
           scalarRms volume (ball 0 s ∩ halfSpace e) (fun x => w x - eval x P) ≤
@@ -133,7 +135,34 @@ theorem exists_halfBallTaylorPoly (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k 
       _ ≤ D ^ j * C3 j * ρ * (a ^ j * (r ^ j)⁻¹) :=
           div_le_self (mul_nonneg hK (by positivity)) hf
       _ ≤ D ^ j * C3 j * ρ := mul_le_of_le_one_right hK h1
-  refine ⟨P, hPdeg, hPh, fun x hx => ?_, fun s hs hsr => ?_⟩
+  -- `P` vanishes on `∂H_e`
+  have hPv : ∀ x, dot x e = 0 → eval x P = 0 := by
+    have hBB : ball (0 : Vec (n + 1)) (r / 2) ⊆ ball 0 r := fun x hx =>
+      lt_of_lt_of_le hx (half_le_self hr.le)
+    have hBm : MeasurableSet (ball (0 : Vec (n + 1)) (r / 2)) := (isOpen_ball 0 _).measurableSet
+    have hvanV : VanishesOnFrontierWithin (ball 0 (r / 2)) (halfSpace e) V (gradient V) := by
+      refine (hasWeakGradient_mono hBB hvan).congr_ae ?_ ?_
+      · refine (ae_restrict_iff' hBm).2 ?_
+        filter_upwards [(ae_restrict_iff' hEo.measurableSet).1 (hvw 0)] with x hx hxB
+        by_cases hxH : x ∈ halfSpace e
+        · simp only [indicator_of_mem hxH, hx ⟨hBB hxB, hxH⟩, hVdef]
+        · simp only [indicator_of_notMem hxH]
+      · refine (ae_restrict_iff' hBm).2 ?_
+        filter_upwards [hae] with x hx hxB
+        by_cases hxH : x ∈ halfSpace e
+        · simp only [indicator_of_mem hxH, hx ⟨hBB hxB, hxH⟩]
+        · simp only [indicator_of_notMem hxH]
+    have hM0 : 0 ≤ M (k + 1) := by
+      simp only [M]
+      exact mul_nonneg (mul_nonneg (mul_nonneg (pow_nonneg hD _) (hC3 _)) (by positivity)) hρ0
+    refine fun x hx => eval_eq_zero_of_vanishesOnFrontierWithin he (half_pos hr)
+      (div_nonneg hM0 (Nat.cast_nonneg (k + 1).factorial))
+      (((hvs 0).mono hUE).of_le (by exact_mod_cast le_top))
+      (fun x hx => by have h := hM 0 (by omega) x hx; rwa [norm_iteratedFDeriv_zero,
+        Real.norm_eq_abs] at h)
+      (fun x hx => by have h := hM 1 (by omega) x hx; rwa [norm_iteratedFDeriv_one] at h)
+      hvanV hPdeg (fun x hx => (hPrem x hx).trans_eq (div_mul_eq_mul_div _ _ _).symm) hx
+  refine ⟨P, hPdeg, hPh, hPv, fun x hx => ?_, fun s hs hsr => ?_⟩
   · refine (hPb x).trans ?_
     have hx0 : ‖x‖ ≤ r := (norm_le_euclideanNorm_in x).trans hx
     calc ∑ j ∈ Finset.range (k + 1), M j * ‖x‖ ^ j / (j.factorial : ℝ)
