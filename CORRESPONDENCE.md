@@ -3743,11 +3743,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 ## Chapter 9: Theorem 8.20 supplied (`Ch09/Sec02/Theorem820Supplied.lean`)
 
 Theorem 8.20 is proved on main (`QSH.theorem_8_20`, `Ch08/Sec06/Theorem820Proved.lean`, landing B-49).
-- `QSH.lemma_9_9`: `lemma_9_9_of theorem_8_20`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
-- `QSH.lemma_9_6`: `lemma_9_6_of_inputs theorem_8_20`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
-- `QSH.lemma_9_5`: `lemma_9_5_of_inputs lemma_9_6`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
-- `QSH.lemma_9_10`: `lemma_9_10_of_inputs lemma_9_9`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
-- `QSH.theorem_9_1`: `theorem_9_1_of_inputs lemma_9_6 lemma_9_9`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
+- `QSH.lemma_9_9`: `lemma_9_9_of theorem_8_20`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
+- `QSH.lemma_9_6`: `lemma_9_6_of_inputs theorem_8_20`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
+- `QSH.lemma_9_5`: `lemma_9_5_of_inputs lemma_9_6`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
+- `QSH.lemma_9_10`: `lemma_9_10_of_inputs lemma_9_9`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
+- `QSH.theorem_9_1`: `theorem_9_1_of_inputs lemma_9_6 lemma_9_9`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see the DEVIATIONS row "Proposition 6.2, (6.13)" (composition, no step of the book).
 - `QSH.lemma_9_18_of_open_inputs`: `lemma_9_18_of_inputs theorem_8_20`; open inputs: Lemma 9.15, (9.70). Status:
   composition, no step of the book.
 - `QSH.Lemma914.lemma_9_14_of_open_inputs`: `lemma_9_14_of_inputs theorem_9_1 lemma_9_6`; open inputs: b23b, (4.147).
