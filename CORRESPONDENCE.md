@@ -7466,6 +7466,18 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   `eval_eq_zero_of_tendsto` (step 5, Condition 1: the polynomials of degree `⩽ k` vanishing on `∂H_e` form a
   finite-dimensional, hence closed, subspace of `L²(E_1)`, and a polynomial vanishing a.e. on `E_1` is `0`, G10),
   and `eval_homogeneousComponent_trace_eq` (the degree-`k` part of the trace `Q` of `u` equals `q` on `∂H_e`).
+- **Theorem 3.38, Step 4 of (3.47) on `H_e`** (`Ch03/Sec05/Theorem338StepFour.lean`, namespace
+  `QSH.HalfSpace358`, plan row H11a4; ruling 'qa-358l Step 4'), AKM 6460-6517 via 7962:
+  `implication_347_halfSpace`, the analogue of `implication_347` step by step: Steps 1-3 are
+  `HalfSpace347.exists_homogeneous_growth` on the half balls (`family347_halfBall`, `halfBall_open_vol`, `H50` in the
+  form of `H50_halfSpace`); `(ii)_k` in the G9 form of `HalfStatementII` gives `φ_q` with trace `q`; the printed
+  "u − φ_q ∈ A_{k−1}" uses the trace `Q − q = (Q − π_k Q) + (π_k Q − q)`, the second part vanishing on `∂H_e`
+  (`eval_homogeneousComponent_trace_eq` with `HalfSpaceApprox`; then `vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`
+  drops it); `(i)_{k−1}` gives `q̃ ∈ Ā_{k−1}(H_e)`, a.e. on `H_e` an element of `Ā_{k−1}` by (3.143) (G3), and
+  `p = q + q̃` with (3.27) on half balls. Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47)
+  (AKM 6157-6517, via 'follows closely Theorem 3.8', 7962) needs the degree-k part of u's trace to equal q on dH_e,
+  which Steps 1-3 (an L2 infimum over A_{k+1}, (3.146)) do not give; it is proved from the approximants w_r of
+  (3.145) and Lemma 3.35 with the trace of its polynomial (printed proof, 7848-7880).
 - **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
   radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
   (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
