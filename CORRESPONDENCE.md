@@ -3509,7 +3509,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `homogenizationDataExists_continuous` (continuity conjunct of `HasContinuousPotentials`). Status: composition, no
   step of the book.
 - `QSH.lemma_9_6_of_inputs`: `lemma_9_6_of` with Proposition E.1, c62 (`homogenizationDataContinuous`) and the case
-  `Λ = 1` (`heatKernelIsGreen`) supplied; open input: Theorem 8.20 (team B). Status: composition, no step of the book.
+  `Λ = 1` (`heatKernelIsGreen`) supplied; input: Theorem 8.20 (proved, `theorem_8_20`; supplied in `lemma_9_6`,
+  Theorem820Supplied). Status: composition, no step of the book.
 - `QSH.lemma_9_10_of_inputs`: `lemma_9_10_of` with Proposition E.1, Lemmas 9.3, 9.4 and the quenched bound
   (`quenchedGreenGradient_9_10 propositionE1_holds`) supplied; open input: Lemma 9.9. Status: composition, no step of
   the book.
@@ -3565,8 +3566,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   10 Dec); the factor `1 + |x − y|/√t` absorbed by `exp(−(α' − α)|x − y|²/(4t))`, `α' = (α + Λ⁻¹)/2`; `Λ = 1`: constant potentials.
   The printed exponent `O_{2+δ}` (d > 2) is not needed (the statement has `σ < 2`).
 - `greenScale_8_76_of : theorem_8_20_statement → (∀ d Λ, propositionE1_statement d Λ) → greenScale_8_76` and
-  `lemma_9_18_of_8_20` (`Ch09/Sec02/GreenScale876Of.lean`): library bridge (no book step); inputs open (`theorem_8_20_statement`,
-  team B; Proposition E.1). `Λ = 1`: `greenScale_8_76_one_proved`; `Λ > 1`: the last conjunct (8.76) of Theorem 8.20 at
+  `lemma_9_18_of_8_20` (`Ch09/Sec02/GreenScale876Of.lean`): library bridge (no book step); inputs `theorem_8_20_statement` and
+  Proposition E.1 (both proved: `theorem_8_20`, `propositionE1_holds`). `Λ = 1`: `greenScale_8_76_one_proved`; `Λ > 1`: the last conjunct (8.76) of Theorem 8.20 at
   `σ := τ`, with `CA` the constant of Proposition E.1 (`green_gaussian_bound`), homogenization data with continuous potentials
   (`homogenizationDataExists_continuous`), the Green family of the data and its semigroup property (bridges B2-B4).
 - `greenConvolution_8_19` (`Ch09/Sec02/GreenConvolutionStatement.lean`, open input b25, approved): (8.60) of Lemma 8.19
@@ -3736,17 +3737,17 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Status: composition, no step of the book.
 - `QSH.corollary_9_13_three_le_of_inputs`: `corollary_9_13_of_three_le` with Proposition E.1 supplied; open input:
   Theorem 9.12. Status: composition, no step of the book.
-- `QSH.lemma_9_18_of_inputs`: `lemma_9_18_of_8_20` with Proposition E.1 supplied; open inputs: Theorem 8.20 (team B),
-  Lemma 9.15, (9.70). Status: composition, no step of the book.
+- `QSH.lemma_9_18_of_inputs`: `lemma_9_18_of_8_20` with Proposition E.1 supplied; inputs: Theorem 8.20 (proved, `theorem_8_20`;
+  supplied in `lemma_9_18_of_open_inputs`), Lemma 9.15, (9.70) (open). Status: composition, no step of the book.
 
 ## Chapter 9: Theorem 8.20 supplied (`Ch09/Sec02/Theorem820Supplied.lean`)
 
 Theorem 8.20 is proved on main (`QSH.theorem_8_20`, `Ch08/Sec06/Theorem820Proved.lean`, landing B-49).
-- `QSH.lemma_9_9`: `lemma_9_9_of theorem_8_20`. Status: proved (composition, no step of the book).
-- `QSH.lemma_9_6`: `lemma_9_6_of_inputs theorem_8_20`. Status: proved (composition, no step of the book).
-- `QSH.lemma_9_5`: `lemma_9_5_of_inputs lemma_9_6`. Status: proved (composition, no step of the book).
-- `QSH.lemma_9_10`: `lemma_9_10_of_inputs lemma_9_9`. Status: proved (composition, no step of the book).
-- `QSH.theorem_9_1`: `theorem_9_1_of_inputs lemma_9_6 lemma_9_9`. Status: proved (composition, no step of the book).
+- `QSH.lemma_9_9`: `lemma_9_9_of theorem_8_20`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
+- `QSH.lemma_9_6`: `lemma_9_6_of_inputs theorem_8_20`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
+- `QSH.lemma_9_5`: `lemma_9_5_of_inputs lemma_9_6`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
+- `QSH.lemma_9_10`: `lemma_9_10_of_inputs lemma_9_9`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
+- `QSH.theorem_9_1`: `theorem_9_1_of_inputs lemma_9_6 lemma_9_9`. Status: proved; inherits the route deviation of (6.13) (Proposition 6.2, rework pending) through Theorem 8.20, see its DEVIATIONS row (composition, no step of the book).
 - `QSH.lemma_9_18_of_open_inputs`: `lemma_9_18_of_inputs theorem_8_20`; open inputs: Lemma 9.15, (9.70). Status:
   composition, no step of the book.
 - `QSH.Lemma914.lemma_9_14_of_open_inputs`: `lemma_9_14_of_inputs theorem_9_1 lemma_9_6`; open inputs: b23b, (4.147).

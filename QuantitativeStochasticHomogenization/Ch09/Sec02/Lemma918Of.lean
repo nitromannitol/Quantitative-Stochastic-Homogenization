@@ -494,9 +494,10 @@ end Lemma918
 
 open Lemma917 Lemma918 Theorem912
 
-/-- **Lemma 9.18** (AKM.txt 23508-23632): printed step proved; inputs open: (8.76) of Theorem 8.20
-for the data of Section 9.2 (`greenScale_8_76`, to be derived from `theorem_8_20_statement`),
-Lemma 9.15, (9.70), Proposition E.1 and the uniqueness of the parabolic Green function. -/
+/-- **Lemma 9.18** (AKM.txt 23508-23632): printed step proved; hypotheses: (8.76) of Theorem 8.20
+for the data of Section 9.2 (`greenScale_8_76`, derived from Theorem 8.20 by `greenScale_8_76_of`;
+Theorem 8.20 proved, `theorem_8_20`), Lemma 9.15, (9.70) (open), Proposition E.1 and the
+uniqueness of the parabolic Green function (proved). -/
 theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
     (h970 : estimate_9_70_statement)
     (hE1 : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → propositionE1_statement d Λ)
