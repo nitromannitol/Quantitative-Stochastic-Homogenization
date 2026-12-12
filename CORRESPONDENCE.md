@@ -1824,6 +1824,31 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   E-4.28-f, bounded-class form).
   Consumer: Lemma 9.14 for `d = 2` with `f = P̄(1, ·)` (AKM.txt 23207-23213).
 
+## Section 4.6: Remark 4.28, (4.169) (in progress; `Ch04/Sec06/Remark428Kernel.lean`, `Ch04/Sec06/Remark428Heat.lean`, `Ch04/Sec06/Remark428Pieces.lean`)
+
+- **Remark 4.28 (in progress).** Team C's statement `remark_4_28_statement` (erratum E-4.28-f, ruling b23b-u);
+  proof by team A, plan qa-368. Done so far: `Ch04/Sec06/Remark428Kernel.lean`, the deterministic side of the
+  difference of kernels `g = f_r(x - ·) - Φ_{x,r}` (AKM 12106-12116): mass zero, `‖g‖_{L¹} ≤ ‖f‖_{L¹} + 1`,
+  `‖∂ᵢg‖_{L¹} ≤ r⁻¹(‖∂ᵢf‖_{L¹} + 4)` (the `‖∇f_r‖_{L¹} + ‖∇Φ_r‖_{L¹}` of AKM 12130), `∫|z - x||g| ≤
+  r(∫|z||f| + 4)` (for the `L¹` form of the exercise estimate, AKM 12145), `‖f‖_{L¹} ≤ |B₁|^{1/2}‖f‖₂ + ∫|z||f|`,
+  the weak gradient and the heat calculus of `g`, and the filled gap (E-4.28-f, lc-chk2 aside) of the small times:
+  the unit-ball Sobolev sum `∫ ‖u‖_{L²(B₁(w))} dw ≤ C(‖u‖_{L¹} + ‖∇u‖_{L¹})` in `d = 2`
+  (`Remark428.exists_lintegral_eLpNorm_ball_le`). `f` enters only through `‖f‖₂`, `‖∇f‖_{L¹}` and `∫|z||f|`.
+  Also `Ch04/Sec06/Remark428Heat.lean` (card B, deterministic, every `d`): the heat-flow identity of AKM 12104-12116 on
+  a time window `[t₁, t₂]`, `∫ g (φ ∗ Φ(t₁) − φ ∗ Φ(t₂)) = ∫_{t₁}^{t₂} ∫ ∑_j ∂_jg (Φ(t) ∗ ∂_jφ) dt`
+  (`Remark428.integral_mul_heatSmooth_sub_eq`), for `φ` with `HeatCalculusData φ ∇φ` and `g, ∇g ∈ L¹`, under the
+  integrability of `|g| (Φ(2t₂) ∗ |∂_jφ|)` and `|∂_jg| (Φ(2t₂) ∗ |∂_jφ|)`. Filled gap (E-4.28-f): the print takes
+  the identity for granted; proof by `∂_tΦ = ΔΦ`, one weak integration by parts of `φ` against `∂_jΦ(t, z − ·)`,
+  one of `g` against `Φ(t, · − y)`, and Fubini in `(y, t)`, `(z, y)`, `(z, t)`. `f` does not enter this module.
+  Also `Ch04/Sec06/Remark428Pieces.lean` (card C): the piece `t ∈ (1, T)` as printed (AKM 12118-12138,
+  `Remark428.aeOsBound_pieceOne`): `|∫ u (φ ∗ Φ(1) − φ ∗ Φ(T))| ≤ O_s(2C₀√T(∑ⱼ‖∂ⱼu‖_{L¹} + ρ))` from the identity,
+  (4.2) at the scale `√t` (`theorem_4_1_gradient`) and Lemma A.4 in `(t, y)`; the a.s. integrabilities of the
+  identity by Lemma A.4 in `y` with the Gaussian averages of `|∇φ|` in `O_σ` (`Remark428.exists_absGradBound`,
+  from (3.87) on unit balls). The piece `t > T` (AKM 12140-12176, printed route; random part pending): the exercise
+  estimate in its `L¹` form (erratum E-4.28-f), `‖Φ(τ) ∗ u‖_{L¹} ≤ 8τ^{-1/2}∫|z − x||u|` for `∫ u = 0`
+  (`Remark428.lintegral_abs_heatSmooth_le`), and `∇w(t) = w(t/2) ∗ ∇Φ(t/2)` paired with `∇φ`
+  (`Remark428.integral_mul_heatGradConv_eq_half`).
+
 ## Section 4.6: Theorem 4.1 (`Ch05/Sec04/Theorem41*.lean`, `Ch04/Sec04/CorrectorHeatCalculus.lean`)
 
 - **What is proved.** (4.2) and (4.3) for every `s ∈ (0, 2)` (`theorem_4_1_gradient`, `theorem_4_1_flux`) and (4.4) for
