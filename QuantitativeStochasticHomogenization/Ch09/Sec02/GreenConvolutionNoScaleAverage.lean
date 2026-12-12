@@ -116,7 +116,9 @@ section Green
 `C' = 2^d C₀^q q^{-d/2} (4π/α)^{-(q-1)d/2}`. The print's three inequalities on the balls `B_ρ(z)`,
 `ρ = R ∧ √t` (for `R ≥ √t` the print's case `√t ≤ R`); the third with Lemma 8.2 and (E.8) at radius
 `ρ ≤ √t` (`green_slice_dy_radius`) in place of (8.52), as in (8.67), Remark 8.18, (9.9); then
-`(t ∧ s)^{1/2} ≤ ρ`. -/
+`(t ∧ s)^{1/2} ≤ ρ`. (8.52) is replaced only for `R < √t`. For `√t ≤ R` the third inequality is the print's
+"Caccioppoli (Lemma E.4) after integration in time, together with (E.8)", done as in `green_slice_dy_sqrt`: the
+difference of form F1 (lc-chk2, FORCED), with the citation erratum E-8.65-cite and the fill 8.5-c (i). -/
 theorem average_near_grad_noScale {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α) (hαα : α < α₁)
     (hK : 0 < K) :
     ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)

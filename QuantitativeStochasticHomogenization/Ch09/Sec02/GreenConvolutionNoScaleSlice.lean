@@ -157,7 +157,8 @@ end Green
 (8.67), Remark 8.18, (9.9)): for `α < α₁` there is `C` such that for every Green function with the
 weak gradients of its time slices and (E.8), every `x, z`, `t > 0` and `0 < ρ ≤ √t`,
 `‖∇_y P(t, x, ·)‖_{L̲²(B_ρ(z))} ≤ C ρ⁻¹ t^{-d/2} exp(-α|x - z|²/(4t))`, with `∇_y P(t, x, ·)` in
-`L²(B_ρ(z))`. `green_slice_dy_sqrt` is the case `ρ = √t`; the proof is the same. -/
+`L²(B_ρ(z))`. `green_slice_dy_sqrt` is the case `ρ = √t`; the proof is the same. The covering of `B_ρ(z)` by
+`ρ/8`-balls with Lemma 8.2 is the form F1 (DEVIATIONS) of `green_slice_dy_sqrt`. -/
 theorem green_slice_dy_radius {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α) (hαα : α < α₁)
     (hK : 0 < K) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)

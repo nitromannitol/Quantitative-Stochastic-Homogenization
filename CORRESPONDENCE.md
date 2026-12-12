@@ -3568,7 +3568,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - `lemma_8_19_noScale_statement`, `greenConvolution_8_19_noScale` (`Ch09/Sec02/GreenConvolutionNoScaleStatement.lean`,
   batch b26; FILL c95f): (8.60) for every `t, s > 0`, without the scale, with `(t ∧ s)^{1/2}` in place of `t^{1/2}`; the
   hypotheses of `lemma_8_19_statement` minus `X`, `CL` and `ParabolicLipschitzEstimateAbove`. Source: the proof of Lemma 8.19,
-  Steps 3-4 (AKM.txt 20458-20603), with Lemma 8.2 and (E.8) in place of (8.52) for `R = r√s < √t/4` (as in (8.67),
+  Steps 3-4 (AKM.txt 20458-20603), with Lemma 8.2 and (E.8) in place of (8.52) for `R = r√s < √t` (c95f: `< √t/4`; the same tool at radius `≤ √t`) (as in (8.67),
   Remark 8.18, (9.9)) and the balls `B_{√s/4}(z)` for `s < t`. `greenConvolution_8_19_noScale` is the open input (b26)
   of Step 1 of Lemma 9.19 on `{t′ < X_σ(y)²}` only; on `{t′ ≥ X_σ(y)²}` Step 1 uses b25, Lemma 8.19 as printed.
   Status: proved from Proposition E.1 (Filled gap c95f, checked by lc-chk2, coord-check-c95f; no DEVIATIONS row).
@@ -3581,7 +3581,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Route: the printed proof of Lemma 8.19. Steps 1-2 as printed ((8.61)-(8.62), (8.63)). Step 3, (8.64)-(8.65): the three
   inequalities of (8.65) on the balls `B_ρ(z)`, `ρ = R ∧ √t` (`average_near_grad_noScale`), the third with Lemma 8.2
   and (E.8) at radius `ρ ≤ √t` (`green_slice_dy_radius`, `GreenConvolutionNoScaleSlice.lean`; `green_slice_dy_sqrt` is
-  the case `ρ = √t`) in place of (8.52), as in (8.67), Remark 8.18, (9.9); `(t ∧ s)^{1/2} ≤ ρ`. Step 4, (8.66)-(8.67):
+  the case `ρ = √t`) in place of (8.52) (for `R < √t`; for `R ≥ √t` the print's Lemma E.4 step in the form F1,
+  E-8.65-cite, as in `green_slice_dy_sqrt`), as in (8.67), Remark 8.18, (9.9); `(t ∧ s)^{1/2} ≤ ρ`. Step 4, (8.66)-(8.67):
   `h` with `α' = ½(α + β)`, (8.63) on the balls `B_ρ(z)`, `ρ = (t ∧ s)^{1/2}/4` (the print's `B_{√t/4}(z)` for
   `s ≥ t`, `B_{√s/4}(z)` for `s < t`), Lemma 8.2 and (E.8) at radius `ρ`, `β₂ = ½(β + α₁)` for the print's `β'`
   (`average_far_grad_noScale`). The `P` terms by Nash–Aronson as printed (`noScale_near_green`, `lemma819_far_green`).
@@ -6922,7 +6923,53 @@ side is $O(L^{-2})$.
   `display_9_85_of` uses it. `step1_9_86_transfer`: (9.86) for the correctors of `lemma_9_19_statement` (no continuity
   hypothesis), by the representative transfer (FILL c95g, `integrand_eq_of_ae_sub_const`) at each time. Status: as
   printed.
-- Still to come: the s ∈ [1, 2) case (L919-tau), Step 2 and the assembly.
+- Still to come: the s ∈ [1, 2) case (L919-tau) and the assembly (Step 2: the next section).
+
+## Section 9.2: Lemma 9.19, Step 2 (`Ch09/Sec02/Lemma919Step2*.lean`), route deviation, erratum L919-S2
+
+Erratum L919-S2 (approved, lc-coord2, 11 Dec 2026, on lc-chk2 `tasks/coord-check-L919-S2.md`; DEVIATIONS.md): the first
+pointwise display of Step 2 (AKM.txt 24070-24078) fails for `|z − x| ≫ √(t + s)`; (9.102) holds by a near/far split
+at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, y) − ∇ₓQ(T, x, y) · (z − x)`,
+`B(z) = ∑_k (φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)) ∂_{x_k}Q(t′, z, y)`,
+`B̄(z) = ∑_k (φ_{e_k}(z) − (φ_{e_k} ∗ Φ(T, ·))(y)) ∂_{x_k}Q(T, x, y)`, `β = (α + Λ⁻¹)/2`, `β′ = (β + Λ⁻¹)/2`, `r = T − t′`.
+
+- The decomposition `K(t′, z, y) − K̄(z) = A + B − B̄` (AKM.txt 24056-24069): `twoScale_sub_terminal_eq`
+  (`Lemma919Step2Tools.lean`). Status: as printed.
+- The first pointwise display (AKM.txt 24070-24078), "by (9.90)": on `|z − x| < √T` only, `abs_A_le_near`
+  (`Lemma919Step2A.lean`): the time increment by the mean value inequality and `τ|∂ₜQ| ≤ CΦ(τ/β, ·)` on
+  `[t′, T] ⊂ [T/3, T]` (`abs_time_sub_le`, `phiShort_le_three`), the space increment by Taylor's formula to second order
+  with `T|∇²Q(T, ·)| ≤ CΦ(T/β, ·)` (`abs_taylor_two_le`), both from (9.90) (`display_9_90_Q`); then (8.63) on `B_{√T}(x)`
+  (`phiShort_le_of_mem_ball`, from `heatKernel_div_le_of_mem_ball_left`). Status: route deviation, erratum L919-S2 (R1).
+- The far region (not printed): `abs_A_le_far` by (9.70) (`estimate_9_70_of_lemma_9_14`); the Nash–Aronson bound at
+  `β′` and its tail `Γ(r/β′) ≤ e^{−(β′−β)T/8}Γ(r/β)` on `|z − x|² ≥ T`, `r ≤ 2` (`greenGauss_le_tail`); the semigroup
+  property (`integral_phiShort_mul_gauss_le`), `(1 + |z − x|²)Γ(r/γ′) ≤ CΓ(r/γ)` (`one_add_sq_mul_greenGauss_le`) and
+  `e^{−cT} ≤ c^{−1/2}T^{−1/2}` (`exp_neg_mul_le_inv_sqrt`). Together `integral_A_le` (N7):
+  `∫|A||P(r, x, ·)| ≤ CT^{−1/2}Φ(T/α, x − y)`, deterministic. Status: route deviation, erratum L919-S2 (R2, R3).
+  Without the split (for the `s < 2` branch of L919-tau, R4 as ruled): `integral_A_abs_le` (N7′),
+  `∫|A||P(r, x, ·)| ≤ CΦ(T/α, x − y)`.
+- The second pointwise display (AKM.txt 24080-24097) with "the semigroup property, together with Lemma A.4"
+  (AKM.txt 24099) in `z`: `integral_B_le` (`Lemma919Step2B.lean`), the bound `√t′|∂_{x_k}Q| ≤ CΦ(t′/β, ·)` of (9.70)
+  (`display_9_90_Q`) with (9.94) and Lemma A.4 (`integral_9_95`). Status: as printed (R4), at `O_σ` for every `d`
+  (RULING c95h Q2).
+- The third term `B̄` (FILL F1, recorded in erratum L919-S2: the second display at `t′ = T` has `∂_{x_k}Q(T, z, y)`, not
+  `∂_{x_k}Q(T, x, y)`): `integral_Bbar_le` by (9.94) at time `T` (`display_9_94`) and Lemma A.4 in `z`
+  (`aeOsBound_integral_abs_sub_mul`) with `|z − y| ≤ |x − y| + |z − x|` (`integral_one_add_div_greenGauss_le`), and
+  `|∂_{x_k}Q(T, x, y)| ≤ CT^{−1/2}Φ(T/β, x − y)` by (9.70), `(1 + |x − y|/√T)Φ(T/β, ·) ≤ CΦ(T/α, ·)`. Status: route
+  deviation, erratum L919-S2 (R5).
+- The bound at one time (S2-P), `step2_pointwise` (`Lemma919Step2B.lean`, N10): for `1 ≤ t′`, `0 < r ≤ 2`,
+  `∫|(K(t′, z, y) − K̄(z))P(r, x, z)| dz ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))` (`integral_step2_le` adds the
+  three parts; `step2_det`: the deterministic bound at one field, with the integrability of the corrector factors of
+  `B`, `B̄` as hypotheses). It also covers `t′ = t`, `r = s ∈ [1, 2)` (L919-tau). Status: route deviation, erratum L919-S2 (R6).
+- (9.102) after integration in time (AKM.txt 24099), `display_9_102` (`Lemma919Step2.lean`, N11), for `s ≥ 2`:
+  `step2_det` at every `t′`, Lemma A.4 on `[T − 2, T − 1] × ℝ^d` (`aeOsBound_integral_abs_sub_mul_prod`, with (9.94)
+  at times `t′` and `T`; slices by `integrable_prod_Ioc_le`). The right side has `dimLog(1 + t + s)` for the printed
+  `log^{1/2}(1 + t)`. Status: route deviation, erratum L919-S2 (R6).
+- Print slip (F2, recorded in erratum L919-S2): the right side of (9.102) reads `Φ((t + s)/α, z − y)` (AKM.txt 24044,
+  24051) with `z` integrated out; read `x − y`, as in (9.82) and (9.86). The same slip is on the right of (9.98),
+  (9.100) and (9.101); the Lean reads `x − y` throughout.
+- The objects: the potentials are assumed almost surely continuous and jointly measurable, as in the rest of Lemma 9.19
+  (the transfer to the potentials of `lemma_9_19_statement` goes with the assembly, `Lemma919Transfer.lean`); the
+  differentiability of `m(·, y)` (Lemma 9.14) is a hypothesis of the almost sure bounds, as in `display_9_97`.
 
 ## Section 5.4: Theorem 5.26, steps 1-12 and `theorem_5_26` (`Ch05/Sec04/Theorem526*.lean`)
 
