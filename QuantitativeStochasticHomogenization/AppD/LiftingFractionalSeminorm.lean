@@ -330,6 +330,13 @@ theorem measurable_gagliardoQuotient (σ p : ℝ) {h : Vec d → ℝ} (hh : Meas
   ((hh.comp measurable_fst).sub (hh.comp measurable_snd)).div
     ((euclideanNorm_continuous.measurable.comp (measurable_fst.sub measurable_snd)).pow_const _)
 
+theorem aemeasurable_gagliardoQuotient (σ p : ℝ) {h : Vec d → ℝ} (hh : AEMeasurable h volume) :
+    AEMeasurable (gagliardoQuotient σ p h) (volume.prod volume) :=
+  ((hh.comp_quasiMeasurePreserving (Measure.quasiMeasurePreserving_fst)).sub
+    (hh.comp_quasiMeasurePreserving (Measure.quasiMeasurePreserving_snd))).div
+    ((euclideanNorm_continuous.measurable.comp (measurable_fst.sub measurable_snd)).pow_const
+      _).aemeasurable
+
 /-- `ofReal (|a|^p / r^{d+σp}) = ‖a / r^{(d+σp)/p}‖ₑ^p`. -/
 theorem ofReal_div_rpow_eq_enorm_rpow {σ p : ℝ} (hp0 : 0 < p) (a : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     ENNReal.ofReal (|a| ^ p / r ^ ((d : ℝ) + σ * p)) =
@@ -341,11 +348,11 @@ theorem ofReal_div_rpow_eq_enorm_rpow {σ p : ℝ} (hp0 : 0 < p) (a : ℝ) {r : 
 /-- **The seminorm as an `L^p` norm on `ℝ^d × ℝ^d`**:
 `[h]_{σ,p}^p = (1 - σ) ∫∫ |gagliardoQuotient|^p`. -/
 theorem fractionalSeminorm_eq_lintegral_prod {σ p : ℝ} (hp0 : 0 < p) {h : Vec d → ℝ}
-    (hh : Measurable h) :
+    (hh : AEMeasurable h volume) :
     fractionalSeminorm σ p h = (ENNReal.ofReal (1 - σ) *
       ∫⁻ q, ‖gagliardoQuotient σ p h q‖ₑ ^ p ∂(volume.prod volume)) ^ (1 / p) := by
   unfold fractionalSeminorm
-  rw [lintegral_prod _ ((measurable_gagliardoQuotient σ p hh).enorm.pow_const _).aemeasurable]
+  rw [lintegral_prod _ ((aemeasurable_gagliardoQuotient σ p hh).enorm.pow_const _)]
   congr 3
   funext x
   congr 1
@@ -467,7 +474,8 @@ theorem exists_fractionalSeminorm_mul_le {σ p : ℝ} (hσ0 : 0 < σ) (hσ1 : σ
   have hfL : eLpNorm f (ENNReal.ofReal p) volume = (∫⁻ y, ‖f y‖ₑ ^ p) ^ (1 / p) := by
     rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0' hpT hf.aestronglyMeasurable,
       ENNReal.toReal_ofReal hp0.le]
-  rw [fractionalSeminorm_eq_lintegral_prod hp0 hmeas, fractionalSeminorm_eq_lintegral_prod hp0 hf,
+  rw [fractionalSeminorm_eq_lintegral_prod hp0 hmeas.aemeasurable,
+    fractionalSeminorm_eq_lintegral_prod hp0 hf.aemeasurable,
     hfL]
   have hp1 : 0 ≤ 1 / p := by positivity
   rw [ENNReal.mul_rpow_of_nonneg _ _ hp1, ENNReal.mul_rpow_of_nonneg _ _ hp1]
