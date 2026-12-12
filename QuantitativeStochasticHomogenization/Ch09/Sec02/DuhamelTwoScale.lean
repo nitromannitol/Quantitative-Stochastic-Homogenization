@@ -8,9 +8,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Theorem820Supplied
 Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
 (`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
 23676–23693). The book says only "by an integration by parts" and (AKM.txt 23701–23704) that the
-interval near `t′ = t + s` is "tricky". FILL check lc-chk2 pending.
+interval near `t′ = t + s` is "tricky". FILL check lc-chk2 c80pfill: ACCEPT.
 
-The assembly (step R7 of the plan, tasks/c80.report.md, 'c80p plan'): almost surely the
+The assembly (end of R5, piece D7; tasks/c80.report.md, 'c80p plan'): almost surely the
 correctors are admissible potentials (`corrector_ae_classPotentials`) and solve the corrector
 equation (`Corrector.harmonic`); `∇_yP` is replaced by its measurable version
 (`gradYVersion_data`, `integrand_ae_eq_gradYVersion`); then, with `T = t + s`,
@@ -35,7 +35,7 @@ namespace QSH
 
 open Duhamel CorrectorRepresentation in
 /-- **The Duhamel identity for the two-scale class** (b20, (9.84)), proved (FILL check lc-chk2
-pending). -/
+c80pfill: ACCEPT). -/
 theorem duhamelTwoScale : duhamelTwoScale_statement := by
   intro d _ Λ hΛ P G DxG DyG φ hGd
   have hE1 := propositionE1_holds d Λ
