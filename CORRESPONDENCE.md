@@ -6953,6 +6953,9 @@ side is $O(L^{-2})$.
   (`aemeasurable_integral_9_19`, `Lemma919Short.lean`) and agrees a.s. with that of the statement's correctors; for
   `s ∈ [1, 2)`, `lemma_9_19_short` (erratum L919-tau). One constant: the maximum of the two branches. Status: as printed
   (Step 3), resting on errata L919-S2 (Step 2), L919-tau (`s < 2`), E-9.92-m (Step 1) and the filled gaps above.
+  `lemma_9_19_of_inputs` (c95z2): `lemma_9_19_of` with b25 (`greenConvolution_8_19_of`), b26
+  (`greenConvolution_8_19_noScale_of`) and Proposition E.1 (`propositionE1_holds`) supplied; open inputs: Lemma 9.14,
+  b20 and (4.147) for `d = 2`. Status: composition, no step of the book.
 
 ## Section 9.2: Lemma 9.19, Step 2 (`Ch09/Sec02/Lemma919Step2*.lean`), route deviation, erratum L919-S2
 

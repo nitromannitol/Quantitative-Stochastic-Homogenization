@@ -1,5 +1,8 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Short
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Step2
+import QuantitativeStochasticHomogenization.Ch09.Sec02.GreenConvolutionOf
+import QuantitativeStochasticHomogenization.Ch09.Sec02.GreenConvolutionNoScaleOf
+import QuantitativeStochasticHomogenization.AppE.PropositionE1Holds
 
 /-!
 # Lemma 9.19: the assembly
@@ -12,6 +15,9 @@ Step 3: "Combining (9.85), (9.86) and (9.102) yields (9.82)" (AKM.txt 24101), fo
 * `lemma_9_19_of`: `lemma_9_19_statement` from the named inputs Lemma 9.14 (`lemma_9_14_statement`),
   b20 (`duhamelTwoScale_statement`), b25 (`greenConvolution_8_19`), b26
   (`greenConvolution_8_19_noScale`), (4.147) for `d = 2` (`h427`) and Proposition E.1.
+* `lemma_9_19_of_inputs`: the same with b25, b26 and Proposition E.1 discharged
+  (`greenConvolution_8_19_of`, `greenConvolution_8_19_noScale_of`, `propositionE1_holds`); open
+  inputs: Lemma 9.14, b20 and (4.147) for `d = 2`.
 -/
 
 open MeasureTheory Set Filter
@@ -193,6 +199,25 @@ theorem lemma_9_19_of (h914 : lemma_9_14_statement) (hb20 : duhamelTwoScale_stat
   · -- `s ∈ [1, 2)`: erratum L919-tau
     exact (hC3 P G DxG DyG φ hG x y t ht s hts (lt_of_not_ge hs2)).mono_scale
       (hfin C3 (le_max_left _ _))
+
+/-- **Lemma 9.19** from the open inputs Lemma 9.14, b20 and (4.147) for `d = 2`: `lemma_9_19_of` with
+b25 (`greenConvolution_8_19_of`), b26 (`greenConvolution_8_19_noScale_of`) and Proposition E.1
+(`propositionE1_holds`) supplied. -/
+theorem lemma_9_19_of_inputs (h914 : lemma_9_14_statement) (hb20 : duhamelTwoScale_statement)
+    (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
+      ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
+        ∀ S : HomogenizationData P, ∀ e : Vec 2, euclideanNorm e < 1 →
+        ∀ (r R : ℝ), 2 ≤ r → 2 * r ≤ R →
+          (∀ᵐ a ∂P, Integrable (fun z => heatKernel 0 r z * (S.corrector e).potential a z)
+              volume ∧
+            Integrable (fun z => heatKernel 0 R z * (S.corrector e).potential a z) volume) ∧
+          AEOsBound P (fun a => |(∫ z, heatKernel 0 r z * (S.corrector e).potential a z) -
+              ∫ z, heatKernel 0 R z * (S.corrector e).potential a z|)
+            s (C * Real.sqrt (Real.log (R / r)))) :
+    lemma_9_19_statement :=
+  lemma_9_19_of h914 hb20 (greenConvolution_8_19_of fun d _ Λ _ => propositionE1_holds d Λ)
+    (greenConvolution_8_19_noScale_of fun d _ Λ _ => propositionE1_holds d Λ) h427
+    (fun d _ Λ _ => propositionE1_holds d Λ)
 
 end Lemma919
 
