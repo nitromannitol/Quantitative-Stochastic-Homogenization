@@ -38,8 +38,8 @@ Supplied here:
 * `lemma_9_10_of_inputs`: proved from Lemma 9.9 (named input);
 * `theorem_9_1_of_inputs`: proved from Lemmas 9.6 and 9.9 (named inputs).
 
-Theorem 8.20 is not supplied (`theorem_8_20_of_E1 propositionE1_holds` would supply it; its
-ROADMAP row records an inherited route deviation of (6.13), rework pending).
+Theorem 8.20 is supplied in `Ch09/Sec02/Theorem820Supplied.lean` (`theorem_8_20`, on main since
+landing B-49), which closes Lemmas 9.5, 9.6, 9.9, 9.10 and Theorem 9.1.
 -/
 
 namespace QSH
