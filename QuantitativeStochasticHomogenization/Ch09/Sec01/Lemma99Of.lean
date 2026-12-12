@@ -9,9 +9,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Statements
 # Lemma 9.9 from Theorem 8.20, Lemma 3.17 and Proposition 6.2 (pieces)
 
 Armstrong–Kuusi–Mourrat, Lemma 9.9, (9.39)-(9.40), AKM.txt 22415-22427; printed proof AKM.txt
-22430-22566. Pieces of the proof; `lemma_9_9_of` is not yet proved.
+22430-22566. Pieces of the proof; the assembly `lemma_9_9_of` is in `Ch09/Sec01/Lemma99Assembly.lean`.
 
-This file holds the pieces of `lemma_9_9_of` that are done:
+This file holds pieces of `lemma_9_9_of`:
 * `Lemma99Of.Statement`: the conclusion of `lemma_9_9_statement` for one `d` and `Λ`;
 * `Lemma99Of.statement_one`: the case `Λ = 1`. Every coefficient field is the identity
   (`coefficientField_one_eq`) and `ā = Id` (`homogenizedMatrix_eq_one`), so the integrand of
