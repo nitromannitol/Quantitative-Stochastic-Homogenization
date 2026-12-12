@@ -7481,7 +7481,7 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
 - **Theorem 3.38, (3.47) on `H_e` above a random scale** (`Ch03/Sec05/Theorem338StatementISucc.lean`, namespace
   `QSH.HalfSpace358`, plan row H11b; ruling 'qa-358l Step 4'), AKM 6157-6517 via 7962:
   `statementI_succ_halfSpace`, `HalfStatementI k` and `HalfStatementII (k+1)` give `HalfStatementI (k+1)`, the
-  analogue of `statementI_succ` step by step: `δ = 2/(2n+1) ⩽ δ₀` of `H50_halfSpace` (so `δ < 1`), `θ`, `C` of (3.50)
+  analogue of `statementI_succ` step by step: `δ = 2/(2m+1) ⩽ δ₀` of `H50_halfSpace` (so `δ < 1`), `θ`, `C` of (3.50)
   at degree `k + 1`, (3.27) on half balls (`scalarRms_homogeneousComponents_halfBall`), the deterministic
   `implication_347_halfSpace` per field (it carries the G9 mark), the random scale the maximum of the input scales.
   Half-space substitution: `lemma_3_31_half_space` supplies `HalfSpaceApprox` for the G9 trace, and its scale enters

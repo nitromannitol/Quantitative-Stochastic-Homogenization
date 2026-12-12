@@ -8,9 +8,10 @@ Theorem 3.8"), the implication (3.47) (AKM 6157-6517) on the half balls `E_r = B
 above a random scale: `(i)_k` and `(ii)_{k+1}` on half balls give `(i)_{k+1}` on half balls
 (`statementI_succ_halfSpace`, the analogue of `statementI_succ`, step by step).
 
-As the model: `δ = 2/(2n+1) ⩽ δ₀` with `δ₀` of (3.50) on half balls
-(`HalfSpace347.H50_halfSpace`), `θ` and `C` of (3.50) at degree `k + 1`, the constant of (3.27)
-on half balls (`scalarRms_homogeneousComponents_halfBall (k + 1)`), the random scale `X` the
+As the model: `δ = 2/(2m+1) ⩽ δ₀` with `δ₀` of (3.50) on half balls
+(`HalfSpace347.H50_halfSpace`), `θ` and `C` of (3.50) at index `k + 1` (flatness degree
+`k + 2`), the constant of (3.27) on half balls
+(`scalarRms_homogeneousComponents_halfBall (k + 1 + 1)`), the random scale `X` the
 maximum of the scales of the inputs, and the deterministic Step 4 for each field
 (`implication_347_halfSpace`, which carries the filled gap G9). The half-space substitution
 adds one input: `lemma_3_31_half_space`, whose per-field conclusion `HalfSpaceApprox` the
