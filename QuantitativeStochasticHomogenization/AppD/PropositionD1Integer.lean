@@ -13,9 +13,10 @@ there is `C(α, p, d)` such that for every `u ∈ W^{-α,p}(ℝ^d)`,
 `propositionD1_distribution`: `u = ∑_{l ∈ S} ∂^l f_l`, `f_l ∈ L^p(ℝ^d)`, with the pairing
 `distribPairing` and the heat flow `distribHeatFlow`; the norm (B.4) is taken against the norm (B.1)
 of `W^{α,q}(ℝ^d)`, `∑_{0⩽|β|⩽α} ‖∂^β g‖_{L^q}` over multi-indices (`integerSobolevNormLp`).
-The second inequality of (D.1) (`propositionD1_integer_upper_statement`) is stated and left open:
-its printed proof (Step 1) uses Remark B.6 on `ℝ^d` for `W^{-α,p}`, which needs the duality
-`(L^q)^* = L^p` on `ℝ^d`.
+The second inequality of (D.1) (`propositionD1_integer_upper_statement`) is proved:
+`propositionD1_integer_upper` (AppD/PropositionD1IntegerUpper.lean), the printed Step 1 with filled
+gaps F1-F3 (Remark B.6 at order α on ℝ^d: `remark_B_6_integer_euclidean`; FILL ROUTE check lc-chk2
+d1u: SOUND).
 
 **The proof** is the book's Step 2 (AKM.txt 29794-29915), with `q = p/(p-1)`,
 `ρ(t) = ⟨u, Φ(t) ∗ g⟩` for a test `g`, and `k = ⌊α/2⌋ + 1`, so that `k - 1 ≤ α/2 < k`. AKM.txt 29806
@@ -88,8 +89,9 @@ def propositionD1_integer_lower_statement (d : ℕ) : Prop :=
 AKM.txt 29765-29793), for `α ∈ ℕ`, `α ≥ 1`, and every `u ∈ W^{−α,p}(ℝ^d)` in the form of Remark B.6,
 `u = ∑_{l ∈ S} ∂^l f_l` with `f_l ∈ L^p(ℝ^d)`, for any finite `S`:
 `(∫_{R^d} (∫_0^1 (t^{α/2} |(u ∗ Φ(t, ·))(x)|)^2 dt/t)^{p/2} dx)^{1/p} ⩽ C ‖u‖_{W^{−α,p}(R^d)}`,
-with `C(α, p, d)`. OPEN: its printed proof uses Remark B.6 on `ℝ^d` for `W^{−α,p}` (a representation
-`u = ∑_{|β|⩽α} ∂^β f_β` with `∑ ‖f_β‖_{L^p} ⩽ C ‖u‖_{W^{−α,p}}`), not yet in the repository. -/
+with `C(α, p, d)`. Proved: `propositionD1_integer_upper` (AppD/PropositionD1IntegerUpper.lean),
+the printed Step 1 with filled gaps F1-F3 (Remark B.6 at order α on ℝ^d:
+`remark_B_6_integer_euclidean`; FILL ROUTE check lc-chk2 d1u: SOUND). -/
 def propositionD1_integer_upper_statement (d : ℕ) : Prop :=
   ∀ α : ℕ, 1 ≤ α → ∀ p : ℝ, 1 < p →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d → ℝ),
