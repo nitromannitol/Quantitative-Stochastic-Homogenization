@@ -5,9 +5,10 @@ import PDEFoundation.Analysis.NativeLpInjectedDuality
 # Appendix D: the duality `(L^q)^* = L^p` on `ℝ^d` through a Gaussian weight
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proof of Proposition D.1 for `α ∈ ℕ`, Step 1 (AKM.txt 29765-29793), which uses Remark B.6
-(AKM.txt 28349-28356) for `W^{-α,p}(ℝ^d)`. This file is the functional-analytic part of the fill F1
-(see `exists_lpDensity_euclidean`): the Hahn–Banach theorem and the duality `(L^q)^* = L^p` on `ℝ^d`.
+Appendix D, Proof of Proposition D.1 for `α ∈ ℕ`, Step 1 (AKM.txt 29765-29793), which uses
+Remark B.6 (AKM.txt 28349-28356) for `W^{-α,p}(ℝ^d)`. This file is part of the fill F1, whose
+statement is `remark_B_6_integer_euclidean` (AppD/RemarkB6Euclidean.lean): here the Hahn–Banach
+theorem and the duality `(L^q)^* = L^p` on `ℝ^d` (`exists_lpDensity_euclidean`).
 
 The duality of the elliptic regularity library (`PDE.exists_nativeLp_density_through_injective`) is
 for finite measures. On `ℝ^d` it is applied to the probability measure `μ = Φ(1, ·) dx`
@@ -99,7 +100,8 @@ theorem memLp_dualMeasure_of_memLp {r : ℝ} (hr : 0 < r) {φ : Vec d → ℝ}
   have h1 : AEStronglyMeasurable (fun x => dualWeight x ^ (-1 / r) * φ x) dualMeasure :=
     ((measurable_dualWeight.pow_const _).aestronglyMeasurable.mono_ac dualMeasure_ac).mul
       (hφ.aestronglyMeasurable.mono_ac dualMeasure_ac)
-  have h2 : eLpNorm (fun x => dualWeight x ^ (-1 / r) * φ x) (ENNReal.ofReal r) dualMeasure < ⊤ := by
+  have h2 : eLpNorm (fun x => dualWeight x ^ (-1 / r) * φ x) (ENNReal.ofReal r) dualMeasure <
+      ⊤ := by
     rw [eLpNorm_dualMeasure_eq hr hφ.aestronglyMeasurable]
     exact hφ
   exact h2
@@ -118,8 +120,9 @@ theorem eLpNorm_dualWeight_mul_eq {r : ℝ} (hr : 0 < r) {G : Vec d → ℝ}
   rw [← mul_assoc, ← Real.rpow_add hw, neg_div, neg_add_cancel, Real.rpow_zero, one_mul]
 
 /-- **Hahn–Banach and `(L^q)^* = L^p` on `ℝ^d`** (part of the fill F1 of Step 1 of the proof of
-Proposition D.1 for `α ∈ ℕ`, AKM.txt 29766-29775). Let `D : E → (L^q(ℝ^d))^N` be linear and injective
-up to null sets, with `q = p/(p-1)`, and let `L` be a linear functional on `E` with
+Proposition D.1 for `α ∈ ℕ`, AKM.txt 29766-29775; the statement of F1 is
+`remark_B_6_integer_euclidean`). Let `D : E → (L^q(ℝ^d))^N` be linear and injective up to null
+sets, with `q = p/(p-1)`, and let `L` be a linear functional on `E` with
 `|L e| ≤ M Σ_i ‖D_i e‖_{L^q}`. Then `L e = Σ_i ∫ F_i D_i e` for some `F_i ∈ L^p(ℝ^d)` with
 `‖F_i‖_{L^p} ≤ N M`. The duality is taken on the probability measure `Φ(1, ·) dx`. -/
 theorem exists_lpDensity_euclidean {N : ℕ} {p : ℝ} (hp : 1 < p) {E : Type*} [AddCommGroup E]
