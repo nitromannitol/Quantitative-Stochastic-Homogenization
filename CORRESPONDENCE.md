@@ -5389,6 +5389,13 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   → [NashHolderOscillationPar in d = 2, as in corollary_8_21_of_scaleInputs_holder] → corollary_8_21_statement`.
   Compositions only; inherited ROUTE DEVIATIONS errata 8.21-small and E3. Open inputs: `propositionE1_statement`
   (team C) and `NashHolderOscillationPar` (from team C's `greenHolderGain_statement`).
+- **Corollary 8.21 proved** (`Ch08/Sec06/Theorem820Proved.lean`, card q39e1): `QSH.nashHolderOscillationPar_two`
+  gives the `d = 2` input of `corollary_8_21_of_E1_holder` for every `Λ > 1`: b24 (`greenHolderGain_statement 2 Λ`,
+  proved as `E8.greenHolderGain_of_E3 (propositionE3_balls_holds 2 Λ)`) at `α = (2Λ)⁻¹ ∈ (0, Λ⁻¹)` with exponent `γ`,
+  through `nashHolderOscillationPar_of_holderGain`, gives `γ_p = γ/2` and `K_p = max (C α) 0`, depending only on `Λ`.
+  `QSH.corollary_8_21 : corollary_8_21_statement` is `corollary_8_21_of_E1_holder propositionE1_holds
+  nashHolderOscillationPar_two`. No open input; compositions only; inherited ROUTE DEVIATIONS errata 8.21-small and
+  E3, and the (6.13) one through Theorem 8.20.
 
 ## Corollary 8.21, (8.75), large radii: `Ḡ` away from the pole and the elliptic Lemma 8.24 (`Ch08/Sec06/Corollary821RegimeLIdentity.lean`, `Corollary821RegimeLGreen.lean`, `Corollary821RegimeLBall.lean`)
 
@@ -6692,6 +6699,9 @@ side is $O(L^{-2})$.
   `QSH.theorem_8_20_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → theorem_8_20_statement` with
   `theorem_8_20_of_scaleInputs`. No route change of its own; inherited: (3.85), (6.13) from `sublinearCorrectors`
   (ROUTE DEVIATION, rework pending, at `proposition_6_2_oscillation`). Open input: `propositionE1_statement` (team C).
+- **Theorem 8.20 proved** (`Ch08/Sec06/Theorem820Proved.lean`, card q39e1): `QSH.theorem_8_20 : theorem_8_20_statement`
+  is `theorem_8_20_of_E1 propositionE1_holds` (Proposition E.1 proved by team C, `AppE/PropositionE1Holds.lean`). No
+  open input; no route change of its own; inherited: the ROUTE DEVIATION (rework pending) of (6.13) above.
 
 ## Section 8.6: Lemmas 8.24 and 8.25, proofs (`Ch08/Sec06/Lemma824*.lean`, `Ch08/Sec06/Lemma825*.lean`)
 
