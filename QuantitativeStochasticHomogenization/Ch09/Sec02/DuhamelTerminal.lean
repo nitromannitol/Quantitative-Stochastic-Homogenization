@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec02.DuhamelRiemann
 import QuantitativeStochasticHomogenization.Ch09.Sec01.GreenDuhamel
 import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma910Step2Expect
+import QuantitativeStochasticHomogenization.AppE.PropositionE1Green
 
 /-!
 # The Duhamel identity b20: the terminal limit (piece D4 of card c80p)
@@ -31,16 +32,6 @@ namespace Duhamel
 open CorrectorRepresentation
 
 variable {d : ℕ} {Λ : ℝ}
-
-/-- `τ^{-d/2} e^{-b/τ} → 0` as `τ ↓ 0`. -/
-theorem tendsto_rpow_mul_exp_div_nhdsGT {b : ℝ} (hb : 0 < b) :
-    Tendsto (fun τ : ℝ => τ ^ (-(d : ℝ) / 2) * Real.exp (-b / τ)) (𝓝[>] 0) (𝓝 0) := by
-  have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero ((d : ℝ) / 2) b hb).comp
-    tendsto_inv_nhdsGT_zero
-  refine h.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with τ (hτ : 0 < τ)
-  simp only [Function.comp]
-  rw [Real.inv_rpow hτ.le, ← Real.rpow_neg hτ.le, div_eq_mul_inv (-b), neg_div]
 
 /-- `W` is continuous on `[t₀, T] × ℝ^d` when the potentials are continuous. -/
 theorem _root_.QSH.IsTwoScaleCoefficients.continuousOn_class {t₀ T : ℝ}
@@ -194,8 +185,8 @@ theorem tendsto_class_green_terminal (hE1 : propositionE1_statement d Λ) (hΛ :
               (mul_nonneg zero_le_one (mul_nonneg hM0 (hw0 z)))
         _ = _ := by ring
   have hfar : Tendsto (fun τ => ∫ z, (1 - χ z) * W (T - τ) z * G τ x z) (𝓝[>] 0) (𝓝 0) := by
-    have hlim := ((tendsto_rpow_mul_exp_div_nhdsGT (d := d) (b := α / 8) (by positivity)).const_mul
-      (M * |CG|)).mul_const Iw
+    have hlim := ((PropositionE1.tendsto_rpow_mul_exp_neg_div (d := d) (c := α / 8)
+      (by positivity)).const_mul (M * |CG|)).mul_const Iw
     simp only [mul_zero, zero_mul] at hlim
     refine squeeze_zero_norm' ?_ hlim
     filter_upwards [Ioc_mem_nhdsGT hτ₀0] with τ hτ
