@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.AppD.LpDualityEuclidean
+import QuantitativeStochasticHomogenization.Ch05.Sec05.Theorem532Duality
 
 /-!
 # Appendix D: Remark B.6 at order `α` on `ℝ^d`
@@ -42,30 +43,6 @@ theorem exists_shortWordEnum_list_eq {α : ℕ} (l : List (Fin d)) (hl : l.lengt
   obtain ⟨v, hv⟩ := exists_shortWord_list_eq l hl
   exact ⟨(shortWordEnum d α).symm v, by rw [Equiv.apply_symm_apply, hv]⟩
 
-/-! ## Iterated coordinate derivatives of smooth functions are linear -/
-
-theorem foldr_coordinateDerivative_add_appD {f g : Vec d → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hg : ContDiff ℝ ∞ g) (l : List (Fin d)) :
-    l.foldr coordinateDerivative (fun x => f x + g x) =
-      fun x => l.foldr coordinateDerivative f x + l.foldr coordinateDerivative g x := by
-  induction l with
-  | nil => rfl
-  | cons j l ih =>
-    rw [List.foldr_cons, List.foldr_cons, List.foldr_cons, ih]
-    funext x
-    exact TwoScale.coordinateDerivative_add_of_contDiff
-      (foldr_coordinateDerivative_contDiff hf l) (foldr_coordinateDerivative_contDiff hg l) j x
-
-theorem foldr_coordinateDerivative_const_mul_appD {f : Vec d → ℝ} (hf : ContDiff ℝ ∞ f) (c : ℝ)
-    (l : List (Fin d)) :
-    l.foldr coordinateDerivative (fun x => c * f x) =
-      fun x => c * l.foldr coordinateDerivative f x := by
-  induction l with
-  | nil => rfl
-  | cons j l ih =>
-    rw [List.foldr_cons, List.foldr_cons, ih]
-    exact coordinateDerivative_const_mul (foldr_coordinateDerivative_contDiff hf l) c j
-
 /-! ## The space of tests -/
 
 /-- The smooth compactly supported functions on `ℝ^d`, as a submodule. -/
@@ -91,7 +68,7 @@ theorem distribPairing_add {p : ℝ} (hp : 1 < p) {S : Finset (List (Fin d))}
   unfold distribPairing
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun l hl => ?_
-  rw [foldr_coordinateDerivative_add_appD hg hg' l, ← mul_add]
+  rw [foldr_coordinateDerivative_add hg hg' l, ← mul_add]
   congr 1
   simp only [mul_add]
   exact integral_add
@@ -105,7 +82,7 @@ theorem distribPairing_const_mul {S : Finset (List (Fin d))} (f : List (Fin d) �
   unfold distribPairing
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun l _ => ?_
-  rw [foldr_coordinateDerivative_const_mul_appD hg c l, ← integral_const_mul, ← integral_const_mul,
+  rw [foldr_coordinateDerivative_const_mul hg c l, ← integral_const_mul, ← integral_const_mul,
     ← integral_const_mul]
   congr 1
   funext x
@@ -119,7 +96,7 @@ theorem integerSobolevNormLp_const_mul {m : ℕ} {q : ℝ} {g : Vec d → ℝ} (
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun β _ => ?_
   split_ifs
-  · rw [foldr_coordinateDerivative_const_mul_appD hg c, ← eLpNorm_const_smul]
+  · rw [foldr_coordinateDerivative_const_mul hg c, ← eLpNorm_const_smul]
     rfl
   · rw [mul_zero]
 
@@ -224,10 +201,10 @@ theorem remark_B_6_integer_euclidean (α : ℕ) {p : ℝ} (hp : 1 < p) {S : Fins
     { toFun := fun g i => (shortWordEnum d α i).list.foldr coordinateDerivative g.1
       map_add' := fun g g' => by
         funext i
-        exact foldr_coordinateDerivative_add_appD g.2.1 g'.2.1 _
+        exact foldr_coordinateDerivative_add g.2.1 g'.2.1 _
       map_smul' := fun c g => by
         funext i
-        exact foldr_coordinateDerivative_const_mul_appD g.2.1 c _ }
+        exact foldr_coordinateDerivative_const_mul g.2.1 c _ }
   have hD : ∀ g i, MemLp (D g i) (ENNReal.ofReal q) volume := fun g i =>
     memLp_foldr_of_test g.2.1 g.2.2 _ _
   -- the empty word
