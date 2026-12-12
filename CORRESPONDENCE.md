@@ -3788,7 +3788,8 @@ c80pfill: ACCEPT.
   for `W = K` (`Lemma919.duhamel_kernel` with `duhamelTwoScale`; `ā` symmetric and bounded, `m(·, y)` differentiable
   with `∂ₜm` bounded by (9.63), `Lemma914.estimate_9_63_of`) and the semigroup property
   (`Lemma918Bridges.green_semigroup_integrable`); `K(t, ·, y)P(s, x, ·)` integrable by the class bound and the Gaussian
-  bound. Status: proved, Filled gap, FILL check lc-chk2 pending.
+  bound. Status: proved, Filled gap through b20 (FILL check lc-chk2 c80pfill: ACCEPT); D8 itself a composition
+  (lc-chk2 c80pfill D8).
 - `QSH.induction_9_73_of_remaining_inputs`: `induction_9_73_of_lemma_9_15 duhamel_9_74` with Lemmas 9.18, 9.19 supplied
   (`lemma_9_18_of_open_inputs`, (9.70) from `Lemma914.lemma_9_14_of_open_inputs`; `lemma_9_19_of_remaining_inputs`);
   open inputs: Lemma 9.15, b23b, (4.147). Status: composition, no step of the book.
