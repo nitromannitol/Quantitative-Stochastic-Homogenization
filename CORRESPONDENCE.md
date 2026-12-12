@@ -7633,17 +7633,22 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
 - `QSH.correctorRepresentation_9_3_statement` (b23): (9.3)-(9.4), AKM.txt 21580-21595, where the
   print writes φ_e = ∫_0^∞ u_e(t, ·) dt only "formally" ("the integral in (9.3) may not converge").
   Its only use is AKM.txt 23239-23256 (Lemma 9.14, (9.65) for d = 2: "by sending T → ∞ and using
-  (9.3)"), so the statement is that limit form: for d ≥ 2, 1 ≤ Λ, almost surely, for every x and
+  (9.3)"), so the statement is that limit form. First version (562e716a): for d ≥ 2, 1 ≤ Λ,
+  almost surely, for every x and
   s, s' > 0, ∫_0^T (u_e(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt → (φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x)
-  as T → ∞ (with the integrabilities). Status: open input (b23), approved by lc-coord2 on lc-chk
+  as T → ∞ (with the integrabilities). Status: named input (b23), approved by lc-coord2 on lc-chk
   (batches/coord-check-b23.md, MATCH WITH NOTE: the standing 2 ≤ d, 1 ≤ Λ added). Restatement b23r
   (RULING b23-R4, lc-coord2 2026-12-12; re-frozen at 64a3cf4e, lc-chk APPROVED-COMMIT; first
   version 562e716a): the limit T → ∞ in probability (TendstoInMeasure) for every x, s, s';
   integrability conjuncts a.s. as before; reason: the a.s. limit is not reached by the printed tools
   (cf. L92-grad). Status: printed route; (9.3) as a limit in probability (form, b23r); DEVIATIONS row
   "b23 (9.3)" (difference of form, lc-chk2 ruling b23r); no erratum. Consumer: Lemma
-  9.14, d = 2 (card c64d). Proof: card c80, a filled gap (E.1, E.8 and the corrector fields), to
-  lc-chk2 as a FILL check before landing.
+  9.14, d = 2 (card c64d). Proof: `QSH.correctorRepresentation_9_3` (card c80, route b23r-chk2
+  (c): identity (I_T), ∫φ_e P(T)K = −∫F·∇P(T)φ_e, stationarity of ∇P(T)φ_e under lattice shifts,
+  lattice average and Markov, sublinearity at scale √T via (9.9), bounded convergence), modules
+  `Ch09/Sec01/CorrectorRepresentation{Growth, Cutoff, Initial, Dual, Limit, Tail, Test, Flux,
+  Semigroup, SemigroupGrad, Scale, Shift, Measurable, Lattice, Probability, Proof}.lean`; filled
+  gap, FILL check lc-chk2 pending.
 
 ## Section 9.2: the continuity of the corrector potentials (`Ch09/Sec02/Statements.lean`)
 
