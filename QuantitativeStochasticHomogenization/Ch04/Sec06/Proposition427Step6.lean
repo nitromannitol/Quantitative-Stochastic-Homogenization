@@ -25,7 +25,9 @@ Defined and proved here:
 * item 9: the time `T_k = (r2^{k−m})^{2/(1+δ)}` (`p427StepTime`), `S_k = −∫ ∇Ψ_k · S(T_k, ·)e`
   (`p427Sk`), and `S_k` is `F(Ã_k)`-measurable for `ā ≥ I` (`p427_measurable_sk`);
 * item 9, the weight of Lemma A.4: `|∂_iΨ_ρ| ≤ Lρ⁻¹`, `supp ∂_iΨ_ρ ⊆ B_{κρ}` and
-  `∫|∂_iΨ_ρ| ≤ 4κ²Lρ` (`p427_coordinateDerivative_psi_bounds`).
+  `∫|∂_iΨ_ρ| ≤ 4κ²Lρ` (`p427_coordinateDerivative_psi_bounds`), and Lemma A.4 at this weight:
+  `|∫ ∂_iΨ_ρ 𝕏_{ij} − ∫ ∂_iΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} ρ)`
+  (`p427_step6_integral_sub`).
 
 Open (item 9): (4.163^ā), `|S_k − Y_k| = O_s(C (r2^k)^{-δ₅})`.
 -/
@@ -468,5 +470,83 @@ theorem p427_coordinateDerivative_psi_bounds {η : ℝ → ℝ} {a b : ℝ} (ha 
     _ ≤ L * ρ⁻¹ * volume.real (ball (0 : Vec 2) (κ * ρ)) := hI
     _ ≤ L * ρ⁻¹ * (4 * κ ^ 2 * ρ ^ 2) := mul_le_mul_of_nonneg_left hvol (by positivity)
     _ = 4 * κ ^ 2 * L * ρ := hρρ
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9, Lemma A.4 at the weight `∂_iΨ_ρ`: with `δ`, `C`
+and `J₁^{(δ)}` of `p427_step6_pointwise` and `L`, `κ` of `p427_coordinateDerivative_psi_bounds`,
+for `T ≥ 1` the products `∂_iΨ_ρ 𝕏_{ij}(·, √T)` and `∂_iΨ_ρ S(T, ·)_{ij}` are almost surely
+integrable and `|∫ ∂_iΨ_ρ 𝕏_{ij} − ∫ ∂_iΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} · 4κ²Lρ)`
+(`p427_aeOsBound_integral_mul_sub`; `|𝕏_{ij}| = 2|Φ ∗ Ξ_{e_j/2}| = O_s(C)` by (4.3),
+`p427_xi_heat_large_l267`). -/
+theorem p427_step6_integral_sub {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s < 2)
+    {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) :
+    ∃ δ C L κ : ℝ, 0 < δ ∧ 1 + 2 * δ ≤ 2 / s ∧ 0 < C ∧ 0 < L ∧ 0 < κ ∧
+      ∃ Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ,
+      (∀ (abar : Mat 2) (T : ℝ), 0 ≤ T → ∀ (U V : Set (Vec 2)), MeasurableSet U →
+        (∀ x ∈ U, ball x (T ^ ((1 + δ) / 2)) ⊆ V) → ∀ i j : Fin 2,
+        @Measurable (CoefficientField 2 Λ × Vec 2) ℝ
+          (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+          (fun w => U.indicator (fun x => p427LocalS Jδ abar w.1 x T i j) w.2)) ∧
+      ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ (S : HomogenizationData P)
+        (Q : Mat 2), IsUnit Q.det → 1 ≤ |Q.det| →
+        (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) → ‖p427MulVecCLM Q⁻¹‖ ≤ K →
+        ∀ ρ : ℝ, 0 < ρ → ∀ T : ℝ, 1 ≤ T → ∀ i j : Fin 2,
+        (∀ᵐ w ∂P,
+          Integrable (fun x => coordinateDerivative i
+            (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
+              p427XiAvg S.doubleHalf w x (Real.sqrt T) i j) ∧
+          Integrable (fun x => coordinateDerivative i
+            (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
+              p427LocalS Jδ S.homogenized w x T i j)) ∧
+        AEOsBound P (fun w => |(∫ x, coordinateDerivative i
+            (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
+              p427XiAvg S.doubleHalf w x (Real.sqrt T) i j) -
+          ∫ x, coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
+            p427LocalS Jδ S.homogenized w x T i j|) s
+          (C * T ^ (-(1 + 3 * δ / 2) / 2) * (4 * κ ^ 2 * L * ρ)) := by
+  obtain ⟨δ, C, hδ, hδs, hC, Jδ, hpt, hjoint⟩ := p427_step6_pointwise hΛ hs1 hs2
+  obtain ⟨Cx, hCx, hXin⟩ :=
+    p427_xi_heat_large_l267 (d := 2) le_rfl hΛ (by linarith : (0 : ℝ) < s) hs2
+  obtain ⟨L, κ, hL, hκ, hw⟩ := p427_coordinateDerivative_psi_bounds ha hη h0 h1 K
+  refine ⟨δ, C, L, κ, hδ, hδs, hC, hL, hκ, Jδ, hjoint, ?_⟩
+  intro P hP S Q hQ hQ1 hQK hQiK ρ hρ T hT i j
+  have := hP.1
+  obtain ⟨-, -, hgi, hgM⟩ := hw Q hQ hQ1 hQK hQiK ρ hρ i
+  have hgm : Measurable (coordinateDerivative i
+      (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b))) :=
+    measurable_fderiv_apply_const ℝ _ (unitVector i)
+  have hr1 : 1 ≤ Real.sqrt T := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hT
+  have hr0 : 0 < Real.sqrt T := by linarith
+  have hT0 : 0 < T := by linarith
+  have hHm : Measurable (Function.uncurry fun (x : Vec 2) (w : CoefficientField 2 Λ) =>
+      p427LocalS Jδ S.homogenized w x T i j) :=
+    p427_measurable_localS_uncurry (hjoint S.homogenized T hT0.le Set.univ Set.univ
+      MeasurableSet.univ (fun _ _ => Set.subset_univ _) i j)
+  have hF : ∀ x, AEOsBound P (fun w => |p427XiAvg S.doubleHalf w x (Real.sqrt T) i j|) s
+      (2 * (Cx * Real.sqrt T ^ (-((2 : ℕ) : ℝ) / 2))) := fun x => by
+    have hpt2 : ∀ w y, heatKernel x (Real.sqrt T) y * p427Xi S.doubleHalf w (unitVector j) y i =
+        2 * (heatKernel x (Real.sqrt T) y *
+          p427Xi S w ((1 / 2 : ℝ) • unitVector j) y i) := fun w y => by
+      rw [p427Xi_doubleHalf]
+      simp only [Pi.smul_apply, smul_eq_mul]
+      ring
+    have e : (fun w => |p427XiAvg S.doubleHalf w x (Real.sqrt T) i j|) = fun w =>
+        2 * |∫ y, heatKernel x (Real.sqrt T) y *
+          p427Xi S w ((1 / 2 : ℝ) • unitVector j) y i| := by
+      funext w
+      simp only [p427XiAvg, hpt2, integral_const_mul, abs_mul, abs_two]
+    rw [e]
+    exact (hXin P hP S _ (euclideanNorm_half_smul_unitVector_lt_one j) i x _ hr1).const_mul
+      two_pos
+  have hθF : 0 < 2 * (Cx * Real.sqrt T ^ (-((2 : ℕ) : ℝ) / 2)) := by
+    have := Real.rpow_pos_of_pos hr0 (-((2 : ℕ) : ℝ) / 2)
+    positivity
+  have hθ : 0 < C * T ^ (-(1 + 3 * δ / 2) / 2) := by
+    have := Real.rpow_pos_of_pos hT0 (-(1 + 3 * δ / 2) / 2)
+    positivity
+  have hM : 0 < 4 * κ ^ 2 * L * ρ := by positivity
+  exact p427_aeOsBound_integral_mul_sub hgm hgi hM hgM
+    (p427_measurable_xiAvg_uncurry S.doubleHalf (Real.sqrt T) i j) hHm hs1 hθ hθF hF
+    fun x => (hpt P hP S x T hT i j).2
 
 end QSH

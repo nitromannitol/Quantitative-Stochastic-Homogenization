@@ -1772,8 +1772,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `Proposition427Step6.lean`); Lemma A.4 over `x` with the joint measurability of `𝕏` and `S(T, ·)`
   (`p427_measurable_xiAvg_uncurry`, `p427_aeOsBound_integral_mul_sub`); `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` at
   `T_k = (r2^{k−m})^{2/(1+δ)}` and its `F(Ã_k)`-measurability for `ā ≥ I` (`p427Sk`, `p427_measurable_sk`); the weight
-  bound `∫|∂_iΨ_ρ| ≤ Cρ` with `supp ∂_iΨ_ρ ⊆ B_{κρ}` (`p427_coordinateDerivative_psi_bounds`); open: in Step 6
-  (4.163^ā); the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
+  bound `∫|∂_iΨ_ρ| ≤ Cρ` with `supp ∂_iΨ_ρ ⊆ B_{κρ}` (`p427_coordinateDerivative_psi_bounds`) and Lemma A.4 at this
+  weight, `|∫ ∂_iΨ_ρ 𝕏_{ij} − ∫ ∂_iΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} ρ)` (`p427_step6_integral_sub`); open: in
+  Step 6 (4.163^ā); the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and
