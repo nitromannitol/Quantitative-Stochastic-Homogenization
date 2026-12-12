@@ -3701,6 +3701,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`lemma_9_6_statement`), (9.3) (b23, `correctorRepresentation_9_3_statement`), Remark 4.28 (b23b,
   `remark_4_28_statement`) and (4.147) (`h427`, qa-269, as in `lemma_9_15_of`); `d > 2` by
   `lemma_9_14_three_le_of`. Printed steps proved; inputs open.
+- `QSH.Lemma914.lemma_9_14_of_inputs` (`Ch09/Sec02/Lemma914Inputs.lean`, card c80k): `lemma_9_14_of` with
+  Proposition E.1 (`propositionE1_holds`) and b23 (`QSH.correctorRepresentation_9_3`) supplied; open inputs: Theorem 9.1,
+  Lemma 9.6, b23b and (4.147). Status: composition, no step of the book.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
@@ -6959,6 +6962,9 @@ side is $O(L^{-2})$.
   `lemma_9_19_of_inputs` (c95z2): `lemma_9_19_of` with b25 (`greenConvolution_8_19_of`), b26
   (`greenConvolution_8_19_noScale_of`) and Proposition E.1 (`propositionE1_holds`) supplied; open inputs: Lemma 9.14,
   b20 and (4.147) for `d = 2`. Status: composition, no step of the book.
+  `lemma_9_19_of_open_inputs` (card c80k, `Ch09/Sec02/Lemma914Inputs.lean`): `lemma_9_19_of_inputs` with Lemma 9.14
+  supplied by `lemma_9_14_of_inputs`; open inputs: Theorem 9.1, Lemma 9.6, b23b, b20 and (4.147) for `d = 2`. Status:
+  composition, no step of the book.
 
 ## Section 9.2: Lemma 9.19, Step 2 (`Ch09/Sec02/Lemma919Step2*.lean`), route deviation, erratum L919-S2
 
