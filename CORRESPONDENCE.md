@@ -3784,6 +3784,16 @@ c80pfill: ACCEPT.
 - `DuhamelTwoScale.lean` (D7): `duhamelTwoScale : duhamelTwoScale_statement`, the identity on `[t, t₂]` (D3) and the
   limit `t₂ → T` (D4 and the continuity of the primitive of the integrable integrand, D5); Proposition E.1 by
   `propositionE1_holds`. Status: proved, Filled gap, FILL check lc-chk2 c80pfill: ACCEPT.
+- `Duhamel974.lean` (D8): `duhamel_9_74 : duhamel_9_74_statement`. Filled gap: (9.74) (AKM.txt 23340-23353) is b20
+  for `W = K` (`Lemma919.duhamel_kernel` with `duhamelTwoScale`; `ā` symmetric and bounded, `m(·, y)` differentiable
+  with `∂ₜm` bounded by (9.63), `Lemma914.estimate_9_63_of`) and the semigroup property
+  (`Lemma918Bridges.green_semigroup_integrable`); `K(t, ·, y)P(s, x, ·)` integrable by the class bound and the Gaussian
+  bound. Status: proved, Filled gap, FILL check lc-chk2 pending.
+- `QSH.induction_9_73_of_remaining_inputs`: `induction_9_73_of_lemma_9_15 duhamel_9_74` with Lemmas 9.18, 9.19 supplied
+  (`lemma_9_18_of_open_inputs`, (9.70) from `Lemma914.lemma_9_14_of_open_inputs`; `lemma_9_19_of_remaining_inputs`);
+  open inputs: Lemma 9.15, b23b, (4.147). Status: composition, no step of the book.
+- `QSH.theorem_9_12_of_remaining_inputs`: `theorem_9_12_of_open_inputs` with (9.73) and Lemma 9.14 supplied; open
+  inputs: Lemma 9.15, b23b, (4.147). Status: composition, no step of the book.
 
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
