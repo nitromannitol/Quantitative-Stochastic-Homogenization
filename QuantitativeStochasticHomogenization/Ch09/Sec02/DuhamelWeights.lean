@@ -59,16 +59,6 @@ theorem lintegral_weight_le_of_ball {q w v : Vec d → ℝ} (hq : Measurable q) 
         gcongr
         exact hb y'
 
-/-- `|z - x|² ≤ 2|y' - x|² + 2|z - y'|²`. -/
-theorem euclideanSq_sub_le_two_mul (x y' z : Vec d) :
-    euclideanSq (z - x) ≤ 2 * euclideanSq (y' - x) + 2 * euclideanSq (z - y') := by
-  have h := euclideanNorm_add_le_add (z - y') (y' - x)
-  rw [show z - y' + (y' - x) = z - x by abel] at h
-  rw [← sq_euclideanNorm, ← sq_euclideanNorm, ← sq_euclideanNorm]
-  have h0 := euclideanNorm_nonneg (z - x)
-  nlinarith [sq_nonneg (euclideanNorm (z - y') - euclideanNorm (y' - x)),
-    euclideanNorm_nonneg (z - y'), euclideanNorm_nonneg (y' - x)]
-
 section Green
 
 variable {Λ : ℝ}
@@ -114,7 +104,7 @@ theorem exists_lintegral_gaussWeight_gradY_le (hE1 : propositionE1_statement d �
       (continuous_id.sub continuous_const))).div_const t)).measurable
   have hwv : ∀ y' z, z ∈ ball y' ρ → w z ≤ v y' := by
     intro y' z hz
-    have h1 := euclideanSq_sub_le_two_mul x y' z
+    have h1 := euclideanSq_sub_le_two_mul z y' x
     have h2 : euclideanNorm (z - y') < ρ := hz
     have h3 : euclideanSq (z - y') ≤ t / 16 := by
       rw [← sq_euclideanNorm]
@@ -206,7 +196,7 @@ theorem exists_lintegral_gaussWeight_gradY_le_Icc (hE1 : propositionE1_statement
     intro z
     rw [← mul_assoc, ← Real.exp_add]
     refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (zero_le_euclideanSq _)
-    have h1 := euclideanSq_sub_le_two_mul (0 : Vec d) x z
+    have h1 := euclideanSq_sub_le_two_mul z x 0
     rw [sub_zero, sub_zero] at h1
     have hS := zero_le_euclideanSq (z - x)
     have h2 : 2 * γ * euclideanSq (z - x) ≤ β * euclideanSq (z - x) / t := by
@@ -214,7 +204,7 @@ theorem exists_lintegral_gaussWeight_gradY_le_Icc (hE1 : propositionE1_statement
         rw [hγ]; field_simp; ring
       rw [e]
       exact div_le_div_of_nonneg_left (by positivity) ht0 (by linarith [ht.2])
-    have h3 : γ * euclideanSq z ≤ γ * (2 * euclideanSq x + 2 * euclideanSq (z - x)) :=
+    have h3 : γ * euclideanSq z ≤ γ * (2 * euclideanSq (z - x) + 2 * euclideanSq x) :=
       mul_le_mul_of_nonneg_left h1 hγ0.le
     linarith
   calc ∫⁻ z, ENNReal.ofReal (Real.exp (γ * euclideanSq z) * euclideanSq (D t x z))

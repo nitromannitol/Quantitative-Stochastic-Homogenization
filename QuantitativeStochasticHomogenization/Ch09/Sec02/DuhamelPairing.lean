@@ -105,39 +105,31 @@ theorem cutoff_identity_general (a : CoefficientField d Λ) {G : ℝ → Vec d �
 
 /-! ## Gaussian-weighted products -/
 
-/-- **`|u| |F|` through a Gaussian weight**: `|u||F| ≤ (e^{-γ|z|²}u² + e^{γ|z|²}|F|²)/2`. -/
-theorem integrable_abs_mul_norm_of_gauss {u : Vec d → ℝ} {F : Vec d → Vec d}
-    (hu : AEStronglyMeasurable u volume) (hF : AEStronglyMeasurable F volume) {γ A B : ℝ}
+/-- **`|u| |F|` through a weight**: for a continuous `w > 0`,
+`|u||F| ≤ (w u² + w⁻¹|F|²)/2`. -/
+theorem integrable_abs_mul_norm_of_weight {u : Vec d → ℝ} {F : Vec d → Vec d}
+    (hu : AEStronglyMeasurable u volume) (hF : AEStronglyMeasurable F volume)
+    {w : Vec d → ℝ} (hw : Continuous w) (hw0 : ∀ z, 0 < w z) {A B : ℝ}
     (hA0 : 0 ≤ A) (hB0 : 0 ≤ B)
-    (hA : ∫⁻ z, ENNReal.ofReal (Real.exp (-γ * euclideanSq z) * u z ^ 2) ≤ ENNReal.ofReal A)
-    (hB : ∫⁻ z, ENNReal.ofReal (Real.exp (γ * euclideanSq z) * euclideanSq (F z)) ≤
-      ENNReal.ofReal B) :
+    (hA : ∫⁻ z, ENNReal.ofReal (w z * u z ^ 2) ≤ ENNReal.ofReal A)
+    (hB : ∫⁻ z, ENNReal.ofReal ((w z)⁻¹ * euclideanSq (F z)) ≤ ENNReal.ofReal B) :
     Integrable (fun z => |u z| * euclideanNorm (F z)) ∧
       ∫ z, |u z| * euclideanNorm (F z) ≤ (A + B) / 2 := by
-  have hc1 : Continuous (fun z : Vec d => Real.exp (-γ * euclideanSq z)) :=
-    Real.continuous_exp.comp (continuous_const.mul continuous_euclideanSq)
-  have hc2 : Continuous (fun z : Vec d => Real.exp (γ * euclideanSq z)) :=
-    Real.continuous_exp.comp (continuous_const.mul continuous_euclideanSq)
-  have hm1 : AEStronglyMeasurable (fun z => Real.exp (-γ * euclideanSq z) * u z ^ 2) volume :=
-    hc1.aestronglyMeasurable.mul (hu.pow 2)
-  have hm2 : AEStronglyMeasurable (fun z => Real.exp (γ * euclideanSq z) * euclideanSq (F z))
-      volume :=
+  have hc2 : Continuous (fun z => (w z)⁻¹) := hw.inv₀ fun z => (hw0 z).ne'
+  have hm1 : AEStronglyMeasurable (fun z => w z * u z ^ 2) volume :=
+    hw.aestronglyMeasurable.mul (hu.pow 2)
+  have hm2 : AEStronglyMeasurable (fun z => (w z)⁻¹ * euclideanSq (F z)) volume :=
     hc2.aestronglyMeasurable.mul (continuous_euclideanSq.comp_aestronglyMeasurable hF)
-  have h0₁ : ∀ z, 0 ≤ Real.exp (-γ * euclideanSq z) * u z ^ 2 := fun z =>
-    mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
-  have h0₂ : ∀ z, 0 ≤ Real.exp (γ * euclideanSq z) * euclideanSq (F z) := fun z =>
-    mul_nonneg (Real.exp_pos _).le (zero_le_euclideanSq _)
+  have h0₁ : ∀ z, 0 ≤ w z * u z ^ 2 := fun z => mul_nonneg (hw0 z).le (sq_nonneg _)
+  have h0₂ : ∀ z, 0 ≤ (w z)⁻¹ * euclideanSq (F z) := fun z =>
+    mul_nonneg (inv_nonneg.2 (hw0 z).le) (zero_le_euclideanSq _)
   have hI1 := integrable_of_lintegral_ofReal hm1 h0₁ (lt_of_le_of_lt hA ENNReal.ofReal_lt_top)
   have hI2 := integrable_of_lintegral_ofReal hm2 h0₂ (lt_of_le_of_lt hB ENNReal.ofReal_lt_top)
   have hpt : ∀ z, |u z| * euclideanNorm (F z) ≤
-      (Real.exp (-γ * euclideanSq z) * u z ^ 2 +
-        Real.exp (γ * euclideanSq z) * euclideanSq (F z)) / 2 := by
+      (w z * u z ^ 2 + (w z)⁻¹ * euclideanSq (F z)) / 2 := by
     intro z
-    have h := abs_mul_le_young (Real.exp_pos (-γ * euclideanSq z)) (|u z|)
-      (euclideanNorm (F z))
-    rw [abs_mul, abs_abs, abs_of_nonneg (zero_le_euclideanNorm _), sq_abs, sq_euclideanNorm,
-      ← Real.exp_neg, neg_mul, neg_neg] at h
-    rw [neg_mul]
+    have h := abs_mul_le_young (hw0 z) (|u z|) (euclideanNorm (F z))
+    rw [abs_mul, abs_abs, abs_of_nonneg (zero_le_euclideanNorm _), sq_abs, sq_euclideanNorm] at h
     linarith
   have hmeas : AEStronglyMeasurable (fun z => |u z| * euclideanNorm (F z)) volume :=
     (continuous_abs.comp_aestronglyMeasurable hu).mul
@@ -147,21 +139,32 @@ theorem integrable_abs_mul_norm_of_gauss {u : Vec d → ℝ} {F : Vec d → Vec 
       rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (abs_nonneg _) (zero_le_euclideanNorm _))]
       exact hpt z)
   refine ⟨hint, ?_⟩
-  have hA' : ∫ z, Real.exp (-γ * euclideanSq z) * u z ^ 2 ≤ A := by
+  have hA' : ∫ z, w z * u z ^ 2 ≤ A := by
     rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall h0₁) hm1]
     exact ENNReal.toReal_le_of_le_ofReal hA0 hA
-  have hB' : ∫ z, Real.exp (γ * euclideanSq z) * euclideanSq (F z) ≤ B := by
+  have hB' : ∫ z, (w z)⁻¹ * euclideanSq (F z) ≤ B := by
     rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall h0₂) hm2]
     exact ENNReal.toReal_le_of_le_ofReal hB0 hB
   calc ∫ z, |u z| * euclideanNorm (F z)
-      ≤ ∫ z, (Real.exp (-γ * euclideanSq z) * u z ^ 2 +
-          Real.exp (γ * euclideanSq z) * euclideanSq (F z)) / 2 :=
+      ≤ ∫ z, (w z * u z ^ 2 + (w z)⁻¹ * euclideanSq (F z)) / 2 :=
         integral_mono hint ((hI1.add hI2).div_const 2) hpt
-    _ = ((∫ z, Real.exp (-γ * euclideanSq z) * u z ^ 2) +
-          ∫ z, Real.exp (γ * euclideanSq z) * euclideanSq (F z)) / 2 := by
+    _ = ((∫ z, w z * u z ^ 2) + ∫ z, (w z)⁻¹ * euclideanSq (F z)) / 2 := by
         rw [integral_div, integral_add hI1 hI2]
     _ ≤ (A + B) / 2 := by linarith
 
+/-- **`|u| |F|` through a Gaussian weight**: `integrable_abs_mul_norm_of_weight` with
+`w = e^{-γ|z|²}`. -/
+theorem integrable_abs_mul_norm_of_gauss {u : Vec d → ℝ} {F : Vec d → Vec d}
+    (hu : AEStronglyMeasurable u volume) (hF : AEStronglyMeasurable F volume) {γ A B : ℝ}
+    (hA0 : 0 ≤ A) (hB0 : 0 ≤ B)
+    (hA : ∫⁻ z, ENNReal.ofReal (Real.exp (-γ * euclideanSq z) * u z ^ 2) ≤ ENNReal.ofReal A)
+    (hB : ∫⁻ z, ENNReal.ofReal (Real.exp (γ * euclideanSq z) * euclideanSq (F z)) ≤
+      ENNReal.ofReal B) :
+    Integrable (fun z => |u z| * euclideanNorm (F z)) ∧
+      ∫ z, |u z| * euclideanNorm (F z) ≤ (A + B) / 2 :=
+  integrable_abs_mul_norm_of_weight hu hF (w := fun z => Real.exp (-γ * euclideanSq z))
+    (Real.continuous_exp.comp (continuous_const.mul continuous_euclideanSq))
+    (fun _ => Real.exp_pos _) hA0 hB0 hA (by simpa only [← Real.exp_neg, neg_mul, neg_neg] using hB)
 
 /-! ## Removing the cutoff -/
 
@@ -190,7 +193,7 @@ theorem integrable_green_mul_of_gauss {G : ℝ → Vec d → Vec d → ℝ} {C �
       Real.exp (-α * euclideanSq (x - z) / (4 * t)) ^ 2 := by
     rw [← mul_pow, ← sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) hb 2
-  have h1 := euclideanSq_sub_le_two_mul (0 : Vec d) x z
+  have h1 := euclideanSq_sub_le_two_mul z x 0
   rw [sub_zero, sub_zero, euclideanSq_sub_comm z x] at h1
   have hS := zero_le_euclideanSq (x - z)
   have hE : Real.exp (-α * euclideanSq (x - z) / (4 * t)) ^ 2 / Real.exp (-γ * euclideanSq z) ≤
@@ -357,7 +360,7 @@ theorem tendsto_flux_cutoff_general (hΛ0 : 0 ≤ Λ) (a : CoefficientField d Λ
             integral_const_mul, integral_const_mul]
           nlinarith
 
-/-- A Gaussian-weighted integral as a `∫⁻` bound. -/
+/-- `∫⁻ ofReal f ≤ ofReal (∫ f)` for an integrable nonnegative `f` (in fact an equality). -/
 theorem lintegral_le_of_integrable {f : Vec d → ℝ} (hf : Integrable f) (h0 : ∀ z, 0 ≤ f z) :
     ∫⁻ z, ENNReal.ofReal (f z) ≤ ENNReal.ofReal (∫ z, f z) :=
   le_of_eq (ofReal_integral_eq_lintegral_ofReal hf (Eventually.of_forall h0)).symm
