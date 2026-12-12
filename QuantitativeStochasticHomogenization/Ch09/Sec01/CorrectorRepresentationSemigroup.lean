@@ -71,7 +71,7 @@ theorem integrable_correctorSemigroup_mul_gauss (hG : IsParabolicGreenFunction a
       (continuous_euclideanSq.comp (continuous_id.sub continuous_const)))
   obtain ⟨CK, hCK, hKb⟩ := exists_gaussBound_of_le (k := fun y : Vec d =>
     Real.exp (-c * euclideanSq (y - x))) zero_le_one hc x fun y => by
-      rw [abs_of_pos (Real.exp_pos _), one_mul, euclideanSq_sub_comm_cr]
+      rw [abs_of_pos (Real.exp_pos _), one_mul, euclideanSq_sub_comm]
   exact (pairing_eq_integral_correctorSemigroup_mul hG hGa hCG hα hφm hφw hKc hCK hKb hT).1
 
 /-- **`v_T` is a.e. strongly measurable** (it is the integral of a jointly measurable function,

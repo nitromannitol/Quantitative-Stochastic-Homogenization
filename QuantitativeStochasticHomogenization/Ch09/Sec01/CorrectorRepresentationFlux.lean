@@ -51,7 +51,7 @@ theorem gaussian_unif_le {C α m M r : ℝ} (hC : 0 ≤ C) (hα : 0 ≤ α) (hm 
       C * m ^ (-(d : ℝ) / 2) * Real.exp (-(α / (4 * M)) * euclideanSq z) := by
   have hr0 : 0 < r := hm.trans_le hr.1
   have hM : 0 < M := hr0.trans_le hr.2
-  have hz := euclideanSq_nonneg_cr z
+  have hz := zero_le_euclideanSq z
   have h1 : r ^ (-(d : ℝ) / 2) ≤ m ^ (-(d : ℝ) / 2) :=
     Real.rpow_le_rpow_of_nonpos hm hr.1 (by
       have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
@@ -137,7 +137,7 @@ theorem exists_heatKernel_unif_bounds {A : Mat d} (hsymm : A.transpose = A) {Λ 
 /-! ## Integrability against Gaussians -/
 
 /-- `|(Aw)_k| ≤ (∑|A_{ij}|) |w|`. -/
-theorem abs_mulVec_apply_le (A : Mat d) (w : Vec d) (k : Fin d) :
+theorem abs_mulVec_apply_le_cr (A : Mat d) (w : Vec d) (k : Fin d) :
     |(A *ᵥ w) k| ≤ (∑ i, ∑ j, |A i j|) * euclideanNorm w := by
   have hw : ∀ j, |w j| ≤ euclideanNorm w := fun j =>
     Real.abs_le_sqrt (sq_apply_le_euclideanSq w j)
@@ -167,7 +167,7 @@ theorem integrable_mul_of_gauss {u k : Vec d → ℝ} {x : Vec d} (hu : AEStrong
 /-! ## The identity at one time -/
 
 /-- `∇` commutes with translations. -/
-theorem gradient_comp_sub (f : Vec d → ℝ) (x z : Vec d) :
+theorem gradient_comp_sub_cr (f : Vec d → ℝ) (x z : Vec d) :
     gradient (fun w => f (w - x)) z = gradient f (z - x) := by
   funext i
   simp only [gradient, coordinateDerivative, fderiv_comp_sub]
@@ -226,7 +226,7 @@ theorem integral_mul_heatT_eq {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ} (
     (contDiff_homogenizedHeatKernel A r).of_le le_top
   have hQ : ContDiff ℝ (⊤ : ℕ∞) Q := hP.comp (contDiff_id.sub contDiff_const)
   have hgQ : ∀ z, gradient Q z = gradient (homogenizedHeatKernel A r) (z - x) := fun z =>
-    gradient_comp_sub _ x z
+    gradient_comp_sub_cr _ x z
   set a₀ : ℝ := ∑ i, ∑ j, |A i j| with ha₀
   have ha₀0 : 0 ≤ a₀ := Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _
   have hcontg : ∀ k, Continuous (fun z => (A *ᵥ gradient Q z) k) := fun k =>
@@ -234,7 +234,7 @@ theorem integral_mul_heatT_eq {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ} (
   have hbg : ∀ k z, |(A *ᵥ gradient Q z) k| ≤ a₀ * B * Real.exp (-c * euclideanSq (z - x)) :=
     fun k z => by
       rw [hgQ, mul_assoc]
-      exact (abs_mulVec_apply_le A _ k).trans
+      exact (abs_mulVec_apply_le_cr A _ k).trans
         (mul_le_mul_of_nonneg_left (hb' (z - x)).2.1 ha₀0)
   -- the divergence term
   have hdivQ : ∀ k z, coordinateDerivative k (fun z' => (A *ᵥ gradient Q z') k) z =
@@ -366,7 +366,7 @@ theorem kernelDiff_eq_integral_heatT {A : Mat d} (hsymm : A.transpose = A) {Λ :
     · have hr' : r ∈ Icc (min s s') (max s s') := Ioc_subset_Icc_self hr
       refine ((hb r hr' (y - x)).2.2.2).trans ?_
       have : Real.exp (-c * euclideanSq (y - x)) ≤ 1 := Real.exp_le_one_iff.2 (by
-        have := euclideanSq_nonneg_cr (y - x)
+        have := zero_le_euclideanSq (y - x)
         nlinarith)
       nlinarith
 
@@ -458,7 +458,7 @@ theorem integral_mul_kernelDiff_eq {A : Mat d} (hsymm : A.transpose = A) {Λ : �
     refine (ae_restrict_iff' hS).2 (Eventually.of_forall fun p hp => ?_)
     obtain ⟨y, r⟩ := p
     simp only [Function.uncurry_apply_pair, Real.norm_eq_abs, abs_mul, mul_one]
-    have h := (abs_mulVec_apply_le A (gradient (homogenizedHeatKernel A r) (y - x)) i).trans
+    have h := (abs_mulVec_apply_le_cr A (gradient (homogenizedHeatKernel A r) (y - x)) i).trans
       (mul_le_mul_of_nonneg_left (hb r (hIcc r hp.2) (y - x)).2.1 ha₀0)
     have hDb : |Dv y i| ≤ euclideanNorm (Dv y) := Real.abs_le_sqrt (sq_apply_le_euclideanSq _ i)
     calc |(A *ᵥ gradient (homogenizedHeatKernel A r) (y - x)) i| * |Dv y i|
@@ -513,7 +513,7 @@ theorem exists_kernelFlux_gaussBound {A : Mat d} (hsymm : A.transpose = A) {Λ :
       (f := fun r => (A *ᵥ gradient (homogenizedHeatKernel A r) (y - x)) i)
       (C := a₀ * B * E) fun r hr => by
         rw [Real.norm_eq_abs, mul_assoc]
-        exact (abs_mulVec_apply_le A _ i).trans (mul_le_mul_of_nonneg_left
+        exact (abs_mulVec_apply_le_cr A _ i).trans (mul_le_mul_of_nonneg_left
           (hb r (Ioc_subset_Icc_self hr) (y - x)).2.1 ha₀0)
     rw [Real.norm_eq_abs] at h
     exact h

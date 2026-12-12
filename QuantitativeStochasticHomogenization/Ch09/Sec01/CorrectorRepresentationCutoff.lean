@@ -33,34 +33,16 @@ variable {d : ℕ}
 
 /-! ## Slices -/
 
-/-- A continuous function is in `L²` of every ball. -/
-theorem memLp_ball_of_continuous {f : Vec d → ℝ} (hf : Continuous f) (r : ℝ) :
-    MemLp f 2 (volume.restrict (ball (0 : Vec d) r)) := by
-  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : Vec d) r).exists_bound_of_continuousOn
-    hf.continuousOn
-  have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) r)) :=
-    isFiniteMeasure_restrict.2 (volume_ball_ne_top' 0 r)
-  exact MemLp.of_bound hf.aestronglyMeasurable C
-    (ae_restrict_of_forall_mem (measurableSet_ball 0 r) fun x hx =>
-      hC x (ball_subset_metric_closedBall 0 r hx))
-
 section Green
 
 variable {Λ : ℝ} {a : CoefficientField d Λ} {G : ℝ → Vec d → Vec d → ℝ}
   {DxG D : ℝ → Vec d → Vec d → Vec d}
 
 /-- The slices `P(t, y, ·)`, `t > 0`, are continuous. -/
-theorem continuous_green_slice (hG : IsParabolicGreenFunction a G DxG D) {t : ℝ} (ht : 0 < t)
+theorem continuous_green_slice_cr (hG : IsParabolicGreenFunction a G DxG D) {t : ℝ} (ht : 0 < t)
     (y : Vec d) : Continuous (G t y) :=
   hG.continuousOn.comp_continuous (continuous_const.prodMk (continuous_const.prodMk continuous_id))
     fun _ => ⟨ht, mem_univ _⟩
-
-/-- `|v_i|² ≤ |v|²`. -/
-theorem sq_apply_le_euclideanSq (v : Vec d) (i : Fin d) : v i ^ 2 ≤ euclideanSq v := by
-  unfold euclideanSq dot
-  rw [sq]
-  exact Finset.single_le_sum (f := fun j => v j * v j) (fun j _ => mul_self_nonneg _)
-    (Finset.mem_univ i)
 
 /-- **`∇_zP(t, y, ·) ∈ L²(ℝ^d)`** for every `t > 0` (from `exists_lintegral_expWeight_gradY_le`). -/
 theorem memLp_gradY (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
@@ -74,11 +56,11 @@ theorem memLp_gradY (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
     (measurable_const.prodMk measurable_id))
   have hsq : Integrable (fun z => euclideanSq (D t y z)) := by
     refine ⟨(continuous_euclideanSq.measurable.comp hDm).aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun z => euclideanSq_nonneg_cr _)]
+    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun z => zero_le_euclideanSq _)]
     refine lt_of_le_of_lt (le_trans (lintegral_mono fun z => ENNReal.ofReal_le_ofReal ?_) hb)
       ENNReal.ofReal_lt_top
-    have h1 : 1 ≤ Real.exp (euclideanNorm z) := Real.one_le_exp (euclideanNorm_nonneg_cr z)
-    have h0 := euclideanSq_nonneg_cr (D t y z)
+    have h1 : 1 ≤ Real.exp (euclideanNorm z) := Real.one_le_exp (zero_le_euclideanNorm z)
+    have h0 := zero_le_euclideanSq (D t y z)
     nlinarith
   refine memLp_pi_iff.2 fun i => ?_
   have hi : AEStronglyMeasurable (fun z => D t y z i) volume :=
@@ -102,10 +84,10 @@ theorem cutoff_hasCompactSupport (R : ℝ) (hR : 0 < R) :
     HasCompactSupport (Lemma914.cutoff (d := d) R hR) :=
   (PDE.Parabolic.Cauchy.Energy.cauchySpatialCutoff (d := d) R hR).hasCompactSupport
 
-theorem cutoff_nonneg (R : ℝ) (hR : 0 < R) (x : Vec d) : 0 ≤ Lemma914.cutoff R hR x :=
+theorem cutoff_nonneg_cr (R : ℝ) (hR : 0 < R) (x : Vec d) : 0 ≤ Lemma914.cutoff R hR x :=
   (PDE.Parabolic.Cauchy.Energy.cauchySpatialCutoff (d := d) R hR).nonneg x
 
-theorem cutoff_le_one (R : ℝ) (hR : 0 < R) (x : Vec d) : Lemma914.cutoff R hR x ≤ 1 :=
+theorem cutoff_le_one_cr (R : ℝ) (hR : 0 < R) (x : Vec d) : Lemma914.cutoff R hR x ≤ 1 :=
   (PDE.Parabolic.Cauchy.Energy.cauchySpatialCutoff (d := d) R hR).le_one x
 
 theorem cutoff_eq_one (R : ℝ) (hR : 0 < R) {x : Vec d} (hx : euclideanNorm x < R) :
@@ -172,14 +154,14 @@ theorem integrable_flux_slab (a : CoefficientField d Λ) {U : Set (Vec d)} {t₁
     refine ((integrable_euclideanSq_of_components hgrad).const_mul (Λ ^ 2)).mono'
       (continuous_dot_cr.comp_aestronglyMeasurable (hFm.prodMk hFm))
       (Eventually.of_forall fun z => ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (euclideanSq_nonneg_cr _)]
+    rw [Real.norm_eq_abs, abs_of_nonneg (zero_le_euclideanSq _)]
     exact euclideanSq_coefficient_mulVec_le_sq a z.1 (u.grad z)
   have hhm : AEStronglyMeasurable (fun z : Vec d × ℝ => h z.1) μ2 := by
     rw [hprod]
     exact hh2.aestronglyMeasurable.comp_fst
   have hhsq : Integrable (fun z : Vec d × ℝ => euclideanSq (h z.1)) μ2 := by
     rw [hprod]
-    exact (integrable_euclideanSq_of_memLp hh2).comp_fst _
+    exact (integrable_euclideanSq_of_memLp_cr hh2).comp_fst _
   exact integrable_dot_of_sq hFm hhm hF2 hhsq
 
 end Flux
@@ -189,18 +171,6 @@ end Flux
 section Identity
 
 variable {Λ : ℝ}
-
-theorem dot_comm_cr (u v : Vec d) : dot u v = dot v u := by
-  unfold dot
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-
-theorem dot_smul_add_smul (u v w : Vec d) (c c' : ℝ) :
-    dot u (c • v + c' • w) = c * dot u v + c' * dot u w := by
-  unfold dot
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ => by
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    ring
 
 theorem dot_mulVec_add_left (A : Mat d) (e g v : Vec d) :
     dot (A.mulVec (e + g)) v = dot (A.mulVec e) v + dot (A.mulVec g) v := by
@@ -217,7 +187,7 @@ theorem combination_eq (a : CoefficientField d Λ) (x e gx Dx vx : Vec d) (c G �
         φ * dot ((a x).mulVec Dx) vx =
       dot ((a x).mulVec (e + gx)) (c • Dx + G • vx) - dot ((a x).mulVec Dx) (c • gx + φ • vx) := by
   have hs : dot ((a x).mulVec Dx) gx = dot ((a x).mulVec gx) Dx := by
-    rw [dot_comm_cr, dot_mulVec_comm_of_symm (a.symmetric x), dot_comm_cr]
+    rw [dot_comm', dot_mulVec_comm_of_symm (a.symmetric x), dot_comm']
   rw [dot_smul_add_smul, dot_smul_add_smul, dot_mulVec_add_left (a x) e gx Dx, hs]
   ring
 
@@ -256,11 +226,11 @@ theorem cutoff_identity_corrector (hE1 : propositionE1_statement d Λ) (hΛ : 1 
   obtain ⟨hφU, hgU⟩ := hloc (3 * R) hR3
   obtain ⟨u, hu, hsol⟩ := hG.solves_snd y (3 * R) hR3 t₁ t₂ ht₁ h12
   -- R3a with `ψ = χ φ`
-  have hψ := h01_cutoff_mul hUo hφU hgU hw (cutoff_smooth R hR) (cutoff_hasCompactSupport R hR)
+  have hψ := h01_cutoff_mul_cr hUo hφU hgU hw (cutoff_smooth R hR) (cutoff_hasCompactSupport R hR)
     (tsupport_cutoff_subset_ball R hR)
   have hslice : ∀ t ∈ Icc t₁ t₂, MemLp (fun x => u.toFun (x, t)) 2 (volume.restrict U) := by
     intro t ht
-    refine (memLp_ball_of_continuous (continuous_green_slice hG (ht₁.trans_le ht.1) y)
+    refine (memLp_two_ball_of_continuous (continuous_green_slice_cr hG (ht₁.trans_le ht.1) y)
       (3 * R)).ae_eq ?_
     exact ae_restrict_of_forall_mem hUm fun x hx => ((hu (x, t) ⟨hx, ht⟩).1).symm
   have hA := slice_sub_eq_of_H01 a hUo h12 u hsol (hslice t₁ ⟨le_rfl, h12.le⟩)
@@ -295,8 +265,8 @@ theorem cutoff_identity_corrector (hE1 : propositionE1_statement d Λ) (hΛ : 1 
     have hDt : MemLp (D t y) 2 (volume.restrict U) :=
       (memLp_gradY hE1 hΛ hG hm hY y ht0).restrict U
     have hGt : MemLp (G t y) 2 (volume.restrict U) :=
-      memLp_ball_of_continuous (continuous_green_slice hG ht0 y) (3 * R)
-    have hψt := h01_cutoff_mul hUo hGt hDt (hY t ht0 y) (cutoff_smooth R hR)
+      memLp_two_ball_of_continuous (continuous_green_slice_cr hG ht0 y) (3 * R)
+    have hψt := h01_cutoff_mul_cr hUo hGt hDt (hY t ht0 y) (cutoff_smooth R hR)
       (cutoff_hasCompactSupport R hR) (tsupport_cutoff_subset_ball R hR)
     have hR2 := setIntegral_flux_dot_eq_zero_of_H01 a e hdiv hUf hgU hψt
     have heg : MemLp (fun x => e + g x) 2 (volume.restrict U) := (memLp_const e).add hgU

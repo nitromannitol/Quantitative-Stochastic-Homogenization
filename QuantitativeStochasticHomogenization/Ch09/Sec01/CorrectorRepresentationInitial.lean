@@ -32,15 +32,12 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-! ## Gaussian integrals -/
 
-theorem euclideanSq_sub_comm_cr (x y : Vec d) : euclideanSq (y - x) = euclideanSq (x - y) := by
-  rw [← euclideanNorm_sq_cr, ← euclideanNorm_sq_cr, euclideanNorm_sub_comm]
-
 /-- `t^{-d/2} e^{-β|x - y|²/t} = (π/β)^{d/2} Φ(t/(4β), y - x)`. -/
 theorem gauss_eq_heatKernel {β t : ℝ} (hβ : 0 < β) (ht : 0 < t) (x y : Vec d) :
     t ^ (-(d : ℝ) / 2) * Real.exp (-β * euclideanSq (x - y) / t) =
       (Real.pi / β) ^ ((d : ℝ) / 2) * euclideanHeatKernel (t / (4 * β)) (y - x) := by
   unfold euclideanHeatKernel
-  rw [euclideanSq_sub_comm_cr x y]
+  rw [euclideanSq_sub_comm y x]
   have hp : 0 < Real.pi / β := by positivity
   have h4 : 4 * Real.pi * (t / (4 * β)) = (Real.pi / β) * t := by field_simp
   have he : -(euclideanSq (x - y)) / (4 * (t / (4 * β))) = -β * euclideanSq (x - y) / t := by
@@ -82,14 +79,14 @@ theorem abs_green_mul_le {G : ℝ → Vec d → Vec d → ℝ} {CG α : ℝ}
   set s := euclideanSq (x - y) with hs
   set q := euclideanSq y with hq
   set p := euclideanSq x with hp
-  have hs0 : 0 ≤ s := euclideanSq_nonneg_cr _
-  have hq0 : 0 ≤ q := euclideanSq_nonneg_cr _
+  have hs0 : 0 ≤ s := zero_le_euclideanSq _
+  have hq0 : 0 ≤ q := zero_le_euclideanSq _
   have hm0 : 0 ≤ m := le_min (by positivity) (by positivity)
   have hm1 : m ≤ 1 / CK := min_le_left _ _
   have hm2 : m ≤ α / (8 * T₀) := min_le_right _ _
   have hpq : p ≤ 2 * s + 2 * q := by
-    have := euclideanSq_le_two_mul_sub_add y x
-    rw [euclideanSq_sub_comm_cr] at this
+    have := euclideanSq_le_two_mul_add y x
+    rw [euclideanSq_sub_comm] at this
     exact this
   have hst : s / T₀ ≤ s / t := div_le_div_of_nonneg_left hs0 ht htT
   have hexp : -α * s / (4 * t) + -q / CK ≤ -(m / 2) * p + -(α / 8) * s / t := by
@@ -138,7 +135,7 @@ theorem exists_green_mul_gaussBound {Λ : ℝ} {a : CoefficientField d Λ}
         (t ^ (-(d : ℝ) / 2) * Real.exp (-(α / 8) * euclideanSq (x - y) / t))) :=
     hi.const_mul _
   have hm : AEStronglyMeasurable (fun y => G t x y * K y) volume :=
-    ((continuous_green_slice hG ht x).mul hKc).aestronglyMeasurable
+    ((continuous_green_slice_cr hG ht x).mul hKc).aestronglyMeasurable
   have hint : Integrable (fun y => G t x y * K y) :=
     hdom.mono' hm (Eventually.of_forall fun y => by rw [Real.norm_eq_abs]; exact hb y)
   refine ⟨hint, ?_⟩
@@ -158,7 +155,7 @@ theorem tendsto_green_mul_initial {Λ : ℝ} {a : CoefficientField d Λ}
     (hKb : ∀ y, |K y| ≤ CK) (x : Vec d) :
     Tendsto (fun t => ∫ y, G t x y * K y) (𝓝[>] 0) (𝓝 (K x)) :=
   tendsto_integral_mul_of_hasInitialDirac (v := fun z => G z.2 x z.1) (hG.initial_snd x)
-    (fun t ht y => hG.nonneg t ht x y) (fun t ht => continuous_green_slice hG ht x)
+    (fun t ht y => hG.nonneg t ht x y) (fun t ht => continuous_green_slice_cr hG ht x)
     (fun t ht => by
       have h := hG.mass_snd t ht x
       simp_rw [abs_of_nonneg (hG.nonneg t ht x _)] at h
@@ -195,7 +192,7 @@ theorem integral_kernel_mul_green_pairing {Λ : ℝ} {a : CoefficientField d Λ}
   obtain ⟨Cw, hCw, hw⟩ := exists_gaussBound_of_le (k := fun x : Vec d =>
     M * Real.exp (-c * euclideanSq x)) hM hc 0 fun x => by
       rw [zero_sub, show euclideanSq (-x) = euclideanSq x by
-        rw [← euclideanNorm_sq_cr, ← euclideanNorm_sq_cr, ← zero_sub, euclideanNorm_sub_comm,
+        rw [← sq_euclideanNorm, ← sq_euclideanNorm, ← zero_sub, euclideanNorm_sub_comm,
           sub_zero], abs_of_nonneg (by positivity)]
   have hdom : Integrable (fun x => |φ x| * (M * Real.exp (-c * euclideanSq x))) := by
     have hkc : Continuous (fun x : Vec d => M * Real.exp (-c * euclideanSq x)) :=
@@ -241,7 +238,7 @@ theorem tendsto_integral_mul_green_initial {Λ : ℝ} {a : CoefficientField d Λ
   obtain ⟨Cw, hCw, hw⟩ := exists_gaussBound_of_le (k := fun x : Vec d =>
     M * Real.exp (-c * euclideanSq x)) hM hc 0 fun x => by
       rw [zero_sub, show euclideanSq (-x) = euclideanSq x by
-        rw [← euclideanNorm_sq_cr, ← euclideanNorm_sq_cr, ← zero_sub, euclideanNorm_sub_comm,
+        rw [← sq_euclideanNorm, ← sq_euclideanNorm, ← zero_sub, euclideanNorm_sub_comm,
           sub_zero], abs_of_nonneg (by positivity)]
   have hdom : Integrable (fun x => |φ x| * (M * Real.exp (-c * euclideanSq x))) := by
     have hkc : Continuous (fun x : Vec d => M * Real.exp (-c * euclideanSq x)) :=
@@ -254,7 +251,7 @@ theorem tendsto_integral_mul_green_initial {Λ : ℝ} {a : CoefficientField d Λ
     calc CK * Real.exp (-euclideanSq y / CK) ≤ CK * 1 := by
           gcongr
           exact Real.exp_le_one_iff.2 (div_nonpos_of_nonpos_of_nonneg
-            (neg_nonpos.2 (euclideanSq_nonneg_cr y)) hCK.le)
+            (neg_nonpos.2 (zero_le_euclideanSq y)) hCK.le)
       _ = CK := mul_one _)
   have hsmall : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t ∧ t ≤ 1 := by
     filter_upwards [Ioc_mem_nhdsGT (zero_lt_one' ℝ)] with t ht
@@ -283,7 +280,7 @@ theorem integrable_of_gaussBound {K : Vec d → ℝ} (hKm : AEStronglyMeasurable
     0).const_mul CK
   refine h.mono' hKm (Eventually.of_forall fun y => ?_)
   rw [Real.norm_eq_abs, zero_sub, show euclideanSq (-y) = euclideanSq y by
-    rw [← euclideanNorm_sq_cr, ← euclideanNorm_sq_cr, ← zero_sub, euclideanNorm_sub_comm,
+    rw [← sq_euclideanNorm, ← sq_euclideanNorm, ← zero_sub, euclideanNorm_sub_comm,
       sub_zero], show -(1 / CK) * euclideanSq y = -euclideanSq y / CK by ring]
   exact hKb y
 
@@ -378,7 +375,7 @@ theorem integral_kernel_mul_pairing_sub (hE1 : propositionE1_statement d Λ) (h�
   have hB : ∀ t ∈ Ioc t₁ t₂, ∀ y, |∫ x, dot ((a x).mulVec e) (D t y x)| ≤
       Λ * euclideanNorm e * (C / Real.sqrt t₁) := fun t ht y => by
     refine (hu a G DxG D hG hY e t (ht₁.trans ht.1) y).trans ?_
-    refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg (by linarith) (euclideanNorm_nonneg_cr e))
+    refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg (by linarith) (zero_le_euclideanNorm e))
     exact div_le_div_of_nonneg_left hC.le (Real.sqrt_pos.2 ht₁) (Real.sqrt_le_sqrt ht.1.le)
   obtain ⟨hi, hswap⟩ := integral_kernel_mul_flux_swap a e hm hK hB
   rw [← e₂, ← e₁, ← integral_sub i₂ i₁, ← hswap]

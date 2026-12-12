@@ -38,7 +38,7 @@ theorem abs_dot_coeff_le (hΛ : 0 ≤ Λ) (a : CoefficientField d Λ) (x v w : V
   calc |dot ((a x).mulVec v) w| ≤ euclideanNorm ((a x).mulVec v) * euclideanNorm w :=
         abs_dot_le_euclideanNorm_mul _ _
     _ ≤ (Λ * euclideanNorm v) * euclideanNorm w :=
-        mul_le_mul_of_nonneg_right h1 (euclideanNorm_nonneg_cr w)
+        mul_le_mul_of_nonneg_right h1 (zero_le_euclideanNorm w)
     _ = Λ * (euclideanNorm v * euclideanNorm w) := by ring
 
 theorem aestronglyMeasurable_dot_coeff (a : CoefficientField d Λ) {v w : Vec d → Vec d}
@@ -61,7 +61,7 @@ theorem integrable_abs_mul_norm_of_heat {k : Vec d → ℝ} {F : Vec d → Vec d
   have h := integrable_mul_of_heatWeight (u := fun z => euclideanNorm (F z))
     (k := fun z => |k z|) (euclideanNorm_continuous.comp_aestronglyMeasurable hF)
     hk.abs.aestronglyMeasurable hC
-    (hw.congr (Eventually.of_forall fun z => by simp only [euclideanNorm_sq_cr]))
+    (hw.congr (Eventually.of_forall fun z => by simp only [sq_euclideanNorm]))
     (fun z => by rw [abs_abs]; exact hkb z)
   exact h.congr (Eventually.of_forall fun z => mul_comm _ _)
 
@@ -87,7 +87,7 @@ theorem integrable_abs_mul_norm_of_exp {u : Vec d → ℝ} {F : Vec d → Vec d}
   have h0₁ : ∀ z, 0 ≤ Real.exp (-euclideanNorm z) * u z ^ 2 := fun z =>
     mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
   have h0₂ : ∀ z, 0 ≤ Real.exp (euclideanNorm z) * euclideanSq (F z) := fun z =>
-    mul_nonneg (Real.exp_pos _).le (euclideanSq_nonneg_cr _)
+    mul_nonneg (Real.exp_pos _).le (zero_le_euclideanSq _)
   have hI1 := integrable_of_lintegral_ofReal hm1 h0₁ (lt_of_le_of_lt hA ENNReal.ofReal_lt_top)
   have hI2 := integrable_of_lintegral_ofReal hm2 h0₂ (lt_of_le_of_lt hB ENNReal.ofReal_lt_top)
   have hpt : ∀ z, |u z| * euclideanNorm (F z) ≤
@@ -95,7 +95,7 @@ theorem integrable_abs_mul_norm_of_exp {u : Vec d → ℝ} {F : Vec d → Vec d}
         Real.exp (euclideanNorm z) * euclideanSq (F z)) / 2 := by
     intro z
     have h := abs_mul_le_young (Real.exp_pos (-euclideanNorm z)) (|u z|) (euclideanNorm (F z))
-    rw [abs_mul, abs_abs, abs_of_nonneg (euclideanNorm_nonneg_cr _), sq_abs, euclideanNorm_sq_cr,
+    rw [abs_mul, abs_abs, abs_of_nonneg (zero_le_euclideanNorm _), sq_abs, sq_euclideanNorm,
       ← Real.exp_neg, neg_neg] at h
     linarith
   have hmeas : AEStronglyMeasurable (fun z => |u z| * euclideanNorm (F z)) volume :=
@@ -103,7 +103,7 @@ theorem integrable_abs_mul_norm_of_exp {u : Vec d → ℝ} {F : Vec d → Vec d}
       (euclideanNorm_continuous.comp_aestronglyMeasurable hF)
   have hint : Integrable (fun z => |u z| * euclideanNorm (F z)) :=
     ((hI1.add hI2).div_const 2).mono' hmeas (Eventually.of_forall fun z => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (abs_nonneg _) (euclideanNorm_nonneg_cr _))]
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (abs_nonneg _) (zero_le_euclideanNorm _))]
       exact hpt z)
   refine ⟨hint, ?_⟩
   have hA' : ∫ z, Real.exp (-euclideanNorm z) * u z ^ 2 ≤ A := by
@@ -160,10 +160,10 @@ theorem tendsto_flux_cutoff (hΛ0 : 0 ≤ Λ) (a : CoefficientField d Λ) (e : V
         32 * Λ * L₃ := by
   set K₂ := ∫ z, |k z| * euclideanNorm (e + g z) with hK₂
   have hK₂0 : 0 ≤ K₂ := integral_nonneg fun z =>
-    mul_nonneg (abs_nonneg _) (euclideanNorm_nonneg_cr _)
+    mul_nonneg (abs_nonneg _) (zero_le_euclideanNorm _)
   have hL₃0 : 0 ≤ L₃ := (integral_nonneg fun z =>
-    mul_nonneg (abs_nonneg _) (euclideanNorm_nonneg_cr _)).trans hφDb
-  have he0 := euclideanNorm_nonneg_cr e
+    mul_nonneg (abs_nonneg _) (zero_le_euclideanNorm _)).trans hφDb
+  have he0 := zero_le_euclideanNorm e
   have hegm : AEStronglyMeasurable (fun x => e + g x) volume := aestronglyMeasurable_const.add hgm
   have hdA : AEStronglyMeasurable (fun x => dot ((a x).mulVec e) (Dt x)) volume :=
     aestronglyMeasurable_dot_coeff a (v := fun _ => e) aestronglyMeasurable_const hDm
@@ -199,8 +199,8 @@ theorem tendsto_flux_cutoff (hΛ0 : 0 ≤ Λ) (a : CoefficientField d Λ) (e : V
       hχc.aestronglyMeasurable.mul hdA
     have hAb : ∀ x, |χ x * dot ((a x).mulVec e) (Dt x)| ≤
         Λ * euclideanNorm e * euclideanNorm (Dt x) := fun x => by
-      rw [abs_mul, abs_of_nonneg (cutoff_nonneg R hR x)]
-      exact (mul_le_of_le_one_left (abs_nonneg _) (cutoff_le_one R hR x)).trans (hdAb x)
+      rw [abs_mul, abs_of_nonneg (cutoff_nonneg_cr R hR x)]
+      exact (mul_le_of_le_one_left (abs_nonneg _) (cutoff_le_one_cr R hR x)).trans (hdAb x)
     have iA : Integrable (fun x => χ x * dot ((a x).mulVec e) (Dt x)) :=
       (hD1.const_mul (Λ * euclideanNorm e)).mono' hAm (Eventually.of_forall fun x => by
         rw [Real.norm_eq_abs]; exact hAb x)
@@ -214,7 +214,7 @@ theorem tendsto_flux_cutoff (hΛ0 : 0 ≤ Λ) (a : CoefficientField d Λ) (e : V
       have h1 := abs_dot_coeff_le hΛ0 a x (e + g x) (gradient χ x)
       have h2 : euclideanNorm (e + g x) * euclideanNorm (gradient χ x) ≤
           euclideanNorm (e + g x) * (32 / R) :=
-        mul_le_mul_of_nonneg_left (hdχ x) (euclideanNorm_nonneg_cr _)
+        mul_le_mul_of_nonneg_left (hdχ x) (zero_le_euclideanNorm _)
       calc |Gt x| * |dot ((a x).mulVec (e + g x)) (gradient χ x)|
           ≤ |k x| * (Λ * (euclideanNorm (e + g x) * (32 / R))) :=
             mul_le_mul (hGk x) (h1.trans (mul_le_mul_of_nonneg_left h2 hΛ0)) (abs_nonneg _)
@@ -233,7 +233,7 @@ theorem tendsto_flux_cutoff (hΛ0 : 0 ≤ Λ) (a : CoefficientField d Λ) (e : V
       have h1 := abs_dot_coeff_le hΛ0 a x (Dt x) (gradient χ x)
       have h2 : euclideanNorm (Dt x) * euclideanNorm (gradient χ x) ≤
           euclideanNorm (Dt x) * (32 / R) :=
-        mul_le_mul_of_nonneg_left (hdχ x) (euclideanNorm_nonneg_cr _)
+        mul_le_mul_of_nonneg_left (hdχ x) (zero_le_euclideanNorm _)
       calc |φ x| * |dot ((a x).mulVec (Dt x)) (gradient χ x)|
           ≤ |φ x| * (Λ * (euclideanNorm (Dt x) * (32 / R))) :=
             mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left h2 hΛ0))
@@ -276,8 +276,8 @@ theorem tendsto_flux_cutoff (hΛ0 : 0 ≤ Λ) (a : CoefficientField d Λ) (e : V
         (fun x => |dot ((a x).mulVec e) (Dt x)|)
         (fun n => ((cutoff_smooth _ _).continuous.aestronglyMeasurable).mul hdA) hAint.abs
         (fun n => Eventually.of_forall fun x => by
-          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (cutoff_nonneg _ _ x)]
-          exact mul_le_of_le_one_left (abs_nonneg _) (cutoff_le_one _ _ x))
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (cutoff_nonneg_cr _ _ x)]
+          exact mul_le_of_le_one_left (abs_nonneg _) (cutoff_le_one_cr _ _ x))
         (Eventually.of_forall fun x => by
           obtain ⟨N, hN⟩ := exists_nat_gt (euclideanNorm x)
           refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨N, fun n hn => ?_⟩)
@@ -361,7 +361,7 @@ theorem green_pairing_sub_eq (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ �
         Real.exp (-c * euclideanSq (y - z)) := by
       apply Real.exp_le_exp.2
       have h := div_le_div_of_nonneg_left
-        (mul_nonneg hα.le (euclideanSq_nonneg_cr (y - z)))
+        (mul_nonneg hα.le (zero_le_euclideanSq (y - z)))
         (by positivity : 0 < 4 * t) (by linarith [ht.2] : 4 * t ≤ 4 * t₂)
       calc -α * euclideanSq (y - z) / (4 * t) = -(α * euclideanSq (y - z) / (4 * t)) := by ring
         _ ≤ -(α * euclideanSq (y - z) / (4 * t₂)) := neg_le_neg h
@@ -392,7 +392,7 @@ theorem green_pairing_sub_eq (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ �
       fun z => (hGa t ht y z).trans (le_of_eq (by
         rw [show -α * euclideanSq (y - z) / (4 * t) = -(α / (4 * t)) * euclideanSq (y - z) by
           ring]))
-    have hGc := continuous_green_slice hG ht y
+    have hGc := continuous_green_slice_cr hG ht y
     have hGφ : Integrable (fun x => G t y x * φ x) :=
       (integrable_mul_of_expWeight hφm hφw hGc.aestronglyMeasurable hC' hb').congr
         (Eventually.of_forall fun x => mul_comm _ _)
@@ -400,9 +400,9 @@ theorem green_pairing_sub_eq (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ �
       (fun n => hGc.aestronglyMeasurable.mul
         (((cutoff_smooth _ _).continuous.aestronglyMeasurable).mul hφm)) hGφ.abs
       (fun n => Eventually.of_forall fun x => ?_) (Eventually.of_forall fun x => ?_)
-    · rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_nonneg (cutoff_nonneg _ _ x)]
+    · rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_nonneg (cutoff_nonneg_cr _ _ x)]
       exact mul_le_mul_of_nonneg_left
-        (mul_le_of_le_one_left (abs_nonneg _) (cutoff_le_one _ _ x)) (abs_nonneg _)
+        (mul_le_of_le_one_left (abs_nonneg _) (cutoff_le_one_cr _ _ x)) (abs_nonneg _)
     · obtain ⟨N, hN⟩ := exists_nat_gt (euclideanNorm x)
       refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨N, fun n hn => ?_⟩)
       have : (N : ℝ) ≤ n := Nat.cast_le.2 hn
@@ -416,11 +416,11 @@ theorem green_pairing_sub_eq (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ �
     have hDt1 : Integrable (fun x => euclideanNorm (D t y x)) :=
       integrable_of_lintegral_ofReal
         (euclideanNorm_continuous.comp_aestronglyMeasurable (hDmeas t).aestronglyMeasurable)
-        (fun x => euclideanNorm_nonneg_cr _)
+        (fun x => zero_le_euclideanNorm _)
         (lt_of_le_of_lt (hL1 a G DxG D hG hm hY t ht0 y) ENNReal.ofReal_lt_top)
     have hDt1b : ∫ x, euclideanNorm (D t y x) ≤ C₁ / Real.sqrt t₁ := by
       rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x =>
-        euclideanNorm_nonneg_cr _)
+        zero_le_euclideanNorm _)
         (euclideanNorm_continuous.comp_aestronglyMeasurable (hDmeas t).aestronglyMeasurable)]
       refine ENNReal.toReal_le_of_le_ofReal (by positivity)
         ((hL1 a G DxG D hG hm hY t ht0 y).trans (ENNReal.ofReal_le_ofReal ?_))
@@ -429,7 +429,7 @@ theorem green_pairing_sub_eq (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ �
     obtain ⟨hφD, hφDb⟩ := integrable_abs_mul_norm_of_exp hφm (hDmeas t).aestronglyMeasurable
       ENNReal.toReal_nonneg (le_max_right M 0) hWφ (hM' t ⟨ht.1.le, ht.2⟩)
     exact tendsto_flux_cutoff hΛ0 a e hφm hgm (hDmeas t).aestronglyMeasurable
-      (continuous_green_slice hG ht0 y) hDt1 hDt1b (hGk t ⟨ht.1.le, ht.2⟩) hK2 hφD hφDb
+      (continuous_green_slice_cr hG ht0 y) hDt1 hDt1b (hGk t ⟨ht.1.le, ht.2⟩) hK2 hφD hφDb
   have : IsFiniteMeasure (volume.restrict (Ioc t₁ t₂)) :=
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   have hR := tendsto_integral_of_dominated_convergence

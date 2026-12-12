@@ -28,24 +28,12 @@ namespace CorrectorRepresentation
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- `|v| ≤ ∑ |v_i|`. -/
-theorem euclideanNorm_le_sum_abs (v : Vec d) : euclideanNorm v ≤ ∑ i, |v i| := by
-  have h0 : 0 ≤ ∑ i, |v i| := Finset.sum_nonneg fun i _ => abs_nonneg _
-  have hsq : euclideanSq v ≤ (∑ i, |v i|) ^ 2 := by
-    unfold euclideanSq dot
-    rw [sq, Finset.sum_mul_sum]
-    refine Finset.sum_le_sum fun i _ => ?_
-    calc v i * v i = |v i| * |v i| := (abs_mul_abs_self _).symm
-      _ ≤ ∑ j, |v i| * |v j| := Finset.single_le_sum (f := fun j => |v i| * |v j|)
-          (fun j _ => mul_nonneg (abs_nonneg _) (abs_nonneg _)) (Finset.mem_univ i)
-  exact (Real.sqrt_le_sqrt hsq).trans (Real.sqrt_sq h0).le
-
 /-- The Gaussian `y ↦ e^{-c|y − x|²}` is integrable. -/
 theorem integrable_gauss_sub {c : ℝ} (hc : 0 < c) (x : Vec d) :
     Integrable (fun y : Vec d => Real.exp (-c * euclideanSq (y - x))) :=
   (integrable_exp_neg_mul_euclideanSq_sub hc x).congr (Eventually.of_forall fun y => by
     simp only
-    rw [euclideanSq_sub_comm_cr x y])
+    rw [euclideanSq_sub_comm y x])
 
 theorem continuous_gauss_sub (c : ℝ) (x : Vec d) :
     Continuous (fun y : Vec d => Real.exp (-c * euclideanSq (y - x))) :=
@@ -63,11 +51,11 @@ theorem gauss_mul_gauss_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x y z : Vec d)
   have hm1 : m ≤ a / 2 := min_le_left _ _
   have hm2 : m ≤ b := min_le_right _ _
   have hm0 : 0 ≤ m := le_min (by positivity) hb.le
-  have hA := euclideanSq_nonneg_cr (y - x)
-  have hB := euclideanSq_nonneg_cr (z - y)
+  have hA := zero_le_euclideanSq (y - x)
+  have hB := zero_le_euclideanSq (z - y)
   have htri : euclideanSq (z - x) ≤ 2 * euclideanSq (z - y) + 2 * euclideanSq (y - x) := by
-    have h := euclideanSq_le_two_mul_sub_add (y - x) (z - x)
-    rw [show y - x - (z - x) = y - z by abel, euclideanSq_sub_comm_cr z y] at h
+    have h := euclideanSq_le_two_mul_add (y - x) (z - x)
+    rw [show y - x - (z - x) = y - z by abel, euclideanSq_sub_comm y z] at h
     exact h
   nlinarith [mul_le_mul_of_nonneg_left htri hm0, mul_le_mul_of_nonneg_right hm1 hA,
     mul_le_mul_of_nonneg_right hm2 hB]
@@ -95,12 +83,12 @@ theorem lintegral_gauss_mul_le_of_ball {q : Vec d → ℝ} (hq : Measurable q) {
         · refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ hq0)
           rw [← Real.exp_add]
           apply Real.exp_le_exp.2
-          have h1 := euclideanSq_le_two_mul_sub_add (y - x) (y' - x)
+          have h1 := euclideanSq_le_two_mul_add (y - x) (y' - x)
           rw [show y - x - (y' - x) = y - y' by abel] at h1
           have h2 : euclideanSq (y - y') < ρ ^ 2 := by
-            rw [← euclideanNorm_sq_cr]
+            rw [← sq_euclideanNorm]
             exact pow_lt_pow_left₀ hy (Real.sqrt_nonneg _) two_ne_zero
-          have h3 := euclideanSq_nonneg_cr (y - x)
+          have h3 := zero_le_euclideanSq (y - x)
           nlinarith [mul_le_mul_of_nonneg_left h1 hc.le, mul_lt_mul_of_pos_left h2 hc]
         · rw [ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
             hq0.le)]
@@ -128,7 +116,7 @@ theorem lintegral_enorm_mul_lt_top_of_gauss {φ : Vec d → ℝ}
     ∫⁻ z, ‖φ z‖ₑ * Φ z < ⊤ := by
   obtain ⟨C', hC', hb⟩ := exists_gaussBound_of_le (k := fun z : Vec d =>
     C * Real.exp (-c * euclideanSq (z - x))) hC hc x fun z => by
-      rw [abs_of_nonneg (by positivity), euclideanSq_sub_comm_cr]
+      rw [abs_of_nonneg (by positivity), euclideanSq_sub_comm]
   have hi := integrable_mul_of_expWeight hφm hφw
     ((continuous_const.mul (continuous_gauss_sub c x)).aestronglyMeasurable) hC' hb
   refine lt_of_le_of_lt (lintegral_mono fun z => ?_) hi.2
@@ -265,12 +253,12 @@ theorem exists_lintegral_gauss_gradY_le (hE1 : propositionE1_statement d Λ) (h�
           euclideanSq (D T z y)) := fun y => by
     rw [← ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_add (by positivity) (by
-        have := euclideanSq_nonneg_cr (D T z y)
+        have := zero_le_euclideanSq (D T z y)
         positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
     set w := Real.exp (-c * euclideanSq (y - x)) with hw
     have hw0 : 0 < w := Real.exp_pos _
-    have hn : euclideanSq (D T z y) = euclideanNorm (D T z y) ^ 2 := (euclideanNorm_sq_cr _).symm
+    have hn : euclideanSq (D T z y) = euclideanNorm (D T z y) ^ 2 := (sq_euclideanNorm _).symm
     rw [hn]
     set n := euclideanNorm (D T z y)
     have key : ε / 2 * w + 1 / (2 * ε) * (w * n ^ 2) - w * n = w * (ε - n) ^ 2 / (2 * ε) := by

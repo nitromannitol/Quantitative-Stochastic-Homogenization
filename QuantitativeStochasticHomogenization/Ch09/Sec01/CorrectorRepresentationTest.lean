@@ -23,7 +23,7 @@ function is smooth, so the pairings are made through `H¹₀`:
 * `setIntegral_flux_dot_eq_zero_of_H01` (R2): the corrector equation `∇·a(e + ∇φ_e) = 0` tested
   against `ψ ∈ H¹₀(U)`, `U` of finite measure: `∫_U a(e + ∇φ_e) · ∇ψ = 0`
   (`HasWeakDivergence.setIntegral_dot_eq_zero_of_H01`).
-* `h01_cutoff_mul`: `χ f ∈ H¹₀(U)` for `f ∈ H¹(U)` and a smooth `χ` with compact support in `U`.
+* `h01_cutoff_mul_cr`: `χ f ∈ H¹₀(U)` for `f ∈ H¹(U)` and a smooth `χ` with compact support in `U`.
 -/
 
 open MeasureTheory Set Filter
@@ -55,7 +55,7 @@ theorem abs_mul_le_young {s : ℝ} (hs : 0 < s) (a b : ℝ) :
   nlinarith [mul_nonneg (inv_nonneg.2 hs.le) (sq_nonneg (s * |a| - |b|))]
 
 /-- `|x · y| ≤ (s/2)|x|² + (1/(2s))|y|²`. -/
-theorem abs_dot_le_young {s : ℝ} (hs : 0 < s) (x y : Vec d) :
+theorem abs_dot_le_young_cr {s : ℝ} (hs : 0 < s) (x y : Vec d) :
     |dot x y| ≤ s / 2 * euclideanSq x + s⁻¹ / 2 * euclideanSq y := by
   calc |dot x y| ≤ ∑ i, |x i * y i| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ i, (s / 2 * x i ^ 2 + s⁻¹ / 2 * y i ^ 2) :=
@@ -105,7 +105,7 @@ theorem integrable_dot_of_sq {F G : X → Vec d} (hF : AEStronglyMeasurable F μ
     Integrable (fun x => dot (F x) (G x)) μ := by
   refine ((hF2.add hG2).div_const 2).mono'
     (continuous_dot_cr.comp_aestronglyMeasurable (hF.prodMk hG)) (Eventually.of_forall fun x => ?_)
-  have h := abs_dot_le_young one_pos (F x) (G x)
+  have h := abs_dot_le_young_cr one_pos (F x) (G x)
   rw [inv_one] at h
   rw [Real.norm_eq_abs]
   simp only [Pi.add_apply]
@@ -151,12 +151,12 @@ theorem tendsto_integral_dot_of_sq {F h : X → Vec d} {w : ℕ → X → Vec d}
     integrable_dot_of_sq hF ((hw n).sub hh) hF2 (hw2 n)
   have key : Tendsto (fun n => ∫ x, dot (F x) (w n x - h x) ∂μ) atTop (𝓝 0) := by
     refine tendsto_zero_of_young (A := ∫ x, euclideanSq (F x) ∂μ)
-      (integral_nonneg fun x => euclideanSq_nonneg_cr _) hlim fun s hs n => ?_
+      (integral_nonneg fun x => zero_le_euclideanSq _) hlim fun s hs n => ?_
     have hb := norm_integral_le_of_norm_le (g := fun x => s / 2 * euclideanSq (F x) + s⁻¹ / 2 *
       euclideanSq (w n x - h x)) ((hF2.const_mul (s / 2)).add ((hw2 n).const_mul (s⁻¹ / 2)))
       (Eventually.of_forall fun x => by
         rw [Real.norm_eq_abs]
-        exact abs_dot_le_young hs _ _)
+        exact abs_dot_le_young_cr hs _ _)
     rw [integral_add (hF2.const_mul _) ((hw2 n).const_mul _), integral_const_mul,
       integral_const_mul, Real.norm_eq_abs] at hb
     exact hb
@@ -168,7 +168,7 @@ theorem tendsto_integral_dot_of_sq {F h : X → Vec d} {w : ℕ → X → Vec d}
   simp only [dot, Pi.sub_apply, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-theorem integrable_euclideanSq_of_memLp {F : X → Vec d} (hF : MemLp F 2 μ) :
+theorem integrable_euclideanSq_of_memLp_cr {F : X → Vec d} (hF : MemLp F 2 μ) :
     Integrable (fun x => euclideanSq (F x)) μ := by
   unfold euclideanSq dot
   exact integrable_finsetSum _ fun i _ => (hF.eval i).integrable_mul (hF.eval i)
@@ -248,13 +248,13 @@ theorem slice_sub_eq_of_H01 (a : CoefficientField d Λ) {U : Set (Vec d)} (hU : 
     refine ((integrable_euclideanSq_of_components hgrad).const_mul (Λ ^ 2)).mono'
       (continuous_dot_cr.comp_aestronglyMeasurable (hFm.prodMk hFm))
       (Eventually.of_forall fun z => ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (euclideanSq_nonneg_cr _)]
+    rw [Real.norm_eq_abs, abs_of_nonneg (zero_le_euclideanSq _)]
     exact euclideanSq_coefficient_mulVec_le_sq a z.1 (u.grad z)
   have hhm : AEStronglyMeasurable (fun z : Vec d × ℝ => h z.1) μ2 := by
     rw [hprod]
     exact hh2.aestronglyMeasurable.comp_fst
   have hh2' : Integrable (fun x => euclideanSq (h x)) (volume.restrict U) :=
-    integrable_euclideanSq_of_memLp hh2
+    integrable_euclideanSq_of_memLp_cr hh2
   have hhsq : Integrable (fun z : Vec d × ℝ => euclideanSq (h z.1)) μ2 := by
     rw [hprod]
     exact hh2'.comp_fst _
@@ -263,7 +263,7 @@ theorem slice_sub_eq_of_H01 (a : CoefficientField d Λ) {U : Set (Vec d)} (hU : 
       (isSpatialTest_coordinateDerivative (hv n) i).1.continuous.memLp_of_hasCompactSupport
         (isSpatialTest_coordinateDerivative (hv n) i).2.1
   have hdsq : ∀ n, Integrable (fun x => euclideanSq (gradient (v n) x - h x))
-      (volume.restrict U) := fun n => integrable_euclideanSq_of_memLp ((hgm n).sub hh2)
+      (volume.restrict U) := fun n => integrable_euclideanSq_of_memLp_cr ((hgm n).sub hh2)
   have hvol : (volume.restrict (Ioc t₁ t₂)).real univ = t₂ - t₁ := by
     rw [measureReal_def, Measure.restrict_apply_univ, Real.volume_Ioc,
       ENNReal.toReal_ofReal (sub_nonneg.2 h12.le)]
@@ -310,7 +310,7 @@ theorem setIntegral_flux_dot_eq_zero_of_H01 (a : CoefficientField d Λ) (e : Vec
 
 /-- **Cutoff of a slice**: for `f ∈ L²(U)` with weak gradient `g ∈ L²(U)` in `ℝ^d` and a smooth
 `χ` with compact support in the open set `U`, `χ f ∈ H¹₀(U)` with gradient `χ g + f ∇χ`. -/
-theorem h01_cutoff_mul {U : Set (Vec d)} (hU : IsOpen U) {f : Vec d → ℝ} {g : Vec d → Vec d}
+theorem h01_cutoff_mul_cr {U : Set (Vec d)} (hU : IsOpen U) {f : Vec d → ℝ} {g : Vec d → Vec d}
     (hf : MemLp f 2 (volume.restrict U)) (hg : MemLp g 2 (volume.restrict U))
     (hw : HasWeakGradient univ f g) {χ : Vec d → ℝ} (hχ : ContDiff ℝ (⊤ : ℕ∞) χ)
     (hχc : HasCompactSupport χ) (hχU : tsupport χ ⊆ U) :

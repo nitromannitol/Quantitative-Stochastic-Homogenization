@@ -36,7 +36,7 @@ theorem exp_norm_mul_gauss_le {c : ℝ} (hc : 0 < c) (y y' : Vec d) :
     have h := euclideanNorm_add_le_add (y' - y) y
     rwa [sub_add_cancel] at h
   have h2 : euclideanNorm (y' - y) = euclideanNorm (y - y') := euclideanNorm_sub_comm _ _
-  have h3 : euclideanNorm (y - y') ^ 2 = euclideanSq (y - y') := euclideanNorm_sq_cr _
+  have h3 : euclideanNorm (y - y') ^ 2 = euclideanSq (y - y') := sq_euclideanNorm _
   have h4 : euclideanNorm (y - y') ≤ c / 2 * euclideanNorm (y - y') ^ 2 + 1 / (2 * c) := by
     have h5 : 0 ≤ (c * euclideanNorm (y - y') - 1) ^ 2 / (2 * c) :=
       div_nonneg (sq_nonneg _) (by positivity)
@@ -143,7 +143,7 @@ theorem exists_lintegral_expWeight_gradY_le (hE1 : propositionE1_statement d Λ)
     intro y'
     rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← ENNReal.ofReal_mul hV0.le]
     refine ENNReal.ofReal_le_ofReal ?_
-    have hS := euclideanSq_nonneg_cr (y - y')
+    have hS := zero_le_euclideanSq (y - y')
     have hexp1 : Real.exp (euclideanNorm y' + ρ) ≤
         Real.exp (euclideanNorm y' + Real.sqrt t₂ / 4) := by
       apply Real.exp_le_exp.2
@@ -197,7 +197,7 @@ theorem exists_lintegral_expWeight_gradY_le (hE1 : propositionE1_statement d Λ)
     have hE2 : Real.exp (-c * euclideanSq (y - y')) ^ 2 ≤ Real.exp (-c * euclideanSq (y - y')) := by
       rw [sq]
       exact mul_le_of_le_one_left (Real.exp_pos _).le (Real.exp_le_one_iff.2 (by
-        have := euclideanSq_nonneg_cr (y - y')
+        have := zero_le_euclideanSq (y - y')
         nlinarith))
     rw [Real.norm_eq_abs, abs_of_nonneg (by rw [hF]; positivity), hF]
     simp only

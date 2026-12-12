@@ -38,25 +38,6 @@ namespace CorrectorRepresentation
 
 variable {d : ℕ}
 
-theorem euclideanSq_nonneg_cr (x : Vec d) : 0 ≤ euclideanSq x := by
-  unfold euclideanSq dot
-  exact Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
-
-/-- `|y|² ≤ 2|x - y|² + 2|x|²`. -/
-theorem euclideanSq_le_two_mul_sub_add (x y : Vec d) :
-    euclideanSq y ≤ 2 * euclideanSq (x - y) + 2 * euclideanSq x := by
-  unfold euclideanSq dot
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun i _ => ?_
-  simp only [Pi.sub_apply]
-  nlinarith [sq_nonneg (x i - y i + x i)]
-
-/-- `|y|² = ‖y‖²` for the Euclidean norm `euclideanNorm`. -/
-theorem euclideanNorm_sq_cr (y : Vec d) : euclideanNorm y ^ 2 = euclideanSq y :=
-  Real.sq_sqrt (euclideanSq_nonneg_cr y)
-
-theorem euclideanNorm_nonneg_cr (y : Vec d) : 0 ≤ euclideanNorm y := Real.sqrt_nonneg _
-
 /-- **Products through a weight**: `2|u k| ≤ w u² + k²/w`. If `w > 0`, `w u²` is integrable and
 `k²/w ≤ h` with `h` integrable, then `u k` is integrable. -/
 theorem integrable_mul_of_weight {u k w h : Vec d → ℝ} (hu : AEStronglyMeasurable u volume)
@@ -87,8 +68,8 @@ theorem exists_gaussBound_of_le {k : Vec d → ℝ} {M c : ℝ} (hM : 0 ≤ M) (
   have hC2 : 2 / c ≤ C := le_max_right _ _
   have hCpos : 0 < C := lt_of_lt_of_le (by positivity) hC1
   refine ⟨C, hCpos, fun y => ?_⟩
-  have hy0 := euclideanSq_nonneg_cr y
-  have hsq := euclideanSq_le_two_mul_sub_add x y
+  have hy0 := zero_le_euclideanSq y
+  have hsq := euclideanSq_le_two_mul_add x y
   have hcC : 1 ≤ c / 2 * C := by
     have h := mul_le_mul_of_nonneg_left hC2 (by positivity : 0 ≤ c / 2)
     rwa [show c / 2 * (2 / c) = 1 by field_simp] at h
@@ -124,8 +105,8 @@ theorem integrable_mul_of_expWeight {u k : Vec d → ℝ} (hu : AEStronglyMeasur
   refine integrable_mul_of_weight hu hk (fun y => Real.exp_pos _) hwu
     ((integrable_exp_neg_euclideanSq_div_gt (d := d) hC).const_mul
       (C ^ 2 * Real.exp (C / 4))) fun y => ?_
-  have hr := euclideanNorm_nonneg_cr y
-  have hr2 := euclideanNorm_sq_cr y
+  have hr := zero_le_euclideanNorm y
+  have hr2 := sq_euclideanNorm y
   have hk2 : k y ^ 2 ≤ (C * Real.exp (-euclideanSq y / C)) ^ 2 := by
     rw [← sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) (hkb y) 2
@@ -162,7 +143,7 @@ theorem integrable_mul_of_heatWeight {u k : Vec d → ℝ} (hu : AEStronglyMeasu
   refine integrable_mul_of_weight hu hk hpos hwu
     ((integrable_exp_neg_euclideanSq_div_gt (d := d) hC).const_mul
       (C ^ 2 * (4 * Real.pi * C) ^ ((d : ℝ) / 2))) fun y => ?_
-  have hy0 := euclideanSq_nonneg_cr y
+  have hy0 := zero_le_euclideanSq y
   have hk2 : k y ^ 2 ≤ C ^ 2 * Real.exp (-euclideanSq y / C) ^ 2 := by
     rw [← sq_abs, ← mul_pow]
     exact pow_le_pow_left₀ (abs_nonneg _) (hkb y) 2
@@ -250,7 +231,7 @@ theorem exists_kernelDiff_gaussBound {A : Mat d} (hsymm : A.transpose = A) {Λ :
   set M := C * s' ^ (-(d : ℝ) / 2) + C * s ^ (-(d : ℝ) / 2) with hM
   have hM0 : 0 ≤ M := by positivity
   refine exists_gaussBound_of_le hM0 hc0 x fun y => ?_
-  have hv := euclideanSq_nonneg_cr (x - y)
+  have hv := zero_le_euclideanSq (x - y)
   have hexp : ∀ t : ℝ, 0 < t → t ≤ m →
       Real.exp (-α * euclideanSq (x - y) / (4 * t)) ≤ Real.exp (-c * euclideanSq (x - y)) := by
     intro t ht htm
