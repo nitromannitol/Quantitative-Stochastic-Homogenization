@@ -684,7 +684,8 @@ E.1, Theorem 9.1, Lemma 9.6, b23).
 The case `c = 1` of `estimate_9_69_smul_of` (`1 · Λ⁻¹ = Λ⁻¹`), whose filled gaps it carries:
 "sending T → ∞" along an a.s. convergent subsequence (in measure ⇒ a.s. subsequence), O_σ by Fatou
 (`aeOsBound_abs_of_tendsto`); b23's `u_e` identified with `momentSolution`
-(`semigroupSolution_b23_smul_eq` at `c = 1`, as in `semigroupSolution_b23_eq`); the identity for `t ∈ [1, 2)` by (9.8) (`estimate_identity_9_69`). -/
+(`semigroupSolution_b23_smul_eq` at `c = 1`, as in `semigroupSolution_b23_eq`);
+the identity for `t ∈ [1, 2)` by (9.8) (`estimate_identity_9_69`). -/
 theorem estimate_9_69_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1_statement)
     (h96 : lemma_9_6_statement) (hb23 : correctorRepresentation_9_3_statement d Λ)
     (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ : ℝ} (hσ : σ ∈ Ioo (0 : ℝ) 2) :
