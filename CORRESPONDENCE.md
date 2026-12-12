@@ -1775,8 +1775,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   bound `∫|∂_iΨ_ρ| ≤ Cρ` with `supp ∂_iΨ_ρ ⊆ B_{κρ}` (`p427_coordinateDerivative_psi_bounds`) and Lemma A.4 at this
   weight, `|∫ ∂_iΨ_ρ 𝕏_{ij} − ∫ ∂_iΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} ρ)` (`p427_step6_integral_sub`); almost
   surely `∫ Ξ_{e,i} Φ(T) ∗ g = Σ_j e_j ∫ g 𝕏_{ij}` (`p427_ae_integral_xi_heatSmooth_eq`); (4.163^ā) at a time `T ≥ 1`,
-  `|S_k − Y_k| = O_s(C T^{1/2} ρ⁻¹ + C T^{-(1+3δ/2)/2} ρ)` (`p427_step6_sk_time`); open: in Step 6 (4.163^ā) at
-  `T = T_k`; the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
+  `|S_k − Y_k| = O_s(C T^{1/2} ρ⁻¹ + C T^{-(1+3δ/2)/2} ρ)` (`p427_step6_sk_time`); (4.163^ā) at `T = T_k`,
+  `|S_k − Y_k| = O_s(C (r2^k)^{-δ₅})` with `δ₅ = (δ/2)/(1+δ)` (`p427_step6_sk`); open: the bound of `Σ E S_k` in Step
+  7 and the assembly of the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and

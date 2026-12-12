@@ -31,9 +31,11 @@ Defined and proved here:
 * item 9, the heat symmetry: almost surely `∫ Ξ_{e,i} Φ(T) ∗ g = Σ_j e_j ∫ g 𝕏_{ij}(·, √T)`
   (`p427_ae_integral_xi_heatSmooth_eq`);
 * item 9, (4.163^ā) at a time `T ≥ 1`: `|S_k − Y_k| = O_s(C T^{1/2} ρ⁻¹ + C T^{-(1+3δ/2)/2} ρ)`
-  for `|e| ≤ 1` (`p427_step6_sk_time`).
+  for `|e| ≤ 1` (`p427_step6_sk_time`);
+* item 9, **(4.163^ā)**: at `T = T_k` and `ρ = r2^k ≥ 2^m`, `|S_k − Y_k| = O_s(C ρ^{-δ₅})` with
+  `δ₅ = (δ/2)/(1+δ)` (`p427_step6_sk`).
 
-Open (item 9): (4.163^ā) at `T = T_k`, `|S_k − Y_k| = O_s(C (r2^k)^{-δ₅})`.
+Open: the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
 -/
 
 open MeasureTheory Matrix
@@ -729,5 +731,80 @@ theorem p427_step6_sk_time {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (
   rw [hC]
   push_cast
   nlinarith [mul_nonneg hk hX0, mul_nonneg hC5.le hY0]
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9, **(4.163^ā)**: at the time `T_k` of
+`p427StepTime` and the scale `ρ = r2^k ≥ 2^m`, `|S_k − Y_k| = O_s(C ρ^{-δ₅})` with
+`δ₅ = (δ/2)/(1+δ)` for `|e| ≤ 1` (`p427_step6_sk_time`: `T_k^{1/2} ρ⁻¹ ≤ ρ^{-δ/(1+δ)}` and
+`T_k^{-(1+3δ/2)/2} ρ = 2^{m(1+3δ/2)/(1+δ)} ρ^{-δ₅}`). -/
+theorem p427_step6_sk {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s < 2)
+    {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) (m : ℕ) :
+    ∃ δ C : ℝ, 0 < δ ∧ 1 + 2 * δ ≤ 2 / s ∧ 0 < C ∧
+      ∃ Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ,
+      (∀ (abar : Mat 2) (T : ℝ), 0 ≤ T → ∀ (U V : Set (Vec 2)), MeasurableSet U →
+        (∀ x ∈ U, ball x (T ^ ((1 + δ) / 2)) ⊆ V) → ∀ i j : Fin 2,
+        @Measurable (CoefficientField 2 Λ × Vec 2) ℝ
+          (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+          (fun w => U.indicator (fun x => p427LocalS Jδ abar w.1 x T i j) w.2)) ∧
+      ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ (S : HomogenizationData P)
+        (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (Q : Mat 2), IsUnit Q.det → 1 ≤ |Q.det| →
+        (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) → ‖p427MulVecCLM Q⁻¹‖ ≤ K →
+        ∀ ρ : ℝ, 2 ^ m ≤ ρ →
+        AEOsBound P (fun w => |p427Sk Jδ S.homogenized
+            (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) (p427StepTime δ m ρ) e w -
+          -∑ i, ∫ x, p427Xi S.doubleHalf w e x i *
+            coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x|) s
+          (C * ρ ^ (-(δ / 2) / (1 + δ))) := by
+  obtain ⟨δ, C, hδ, hδs, hC, Jδ, hjoint, hB⟩ := p427_step6_sk_time hΛ hs1 hs2 ha hη h0 h1 K
+  set p : ℝ := (1 + 3 * δ / 2) / (1 + δ) with hp
+  refine ⟨δ, C * (1 + ((2 : ℝ) ^ m) ^ p), hδ, hδs, by positivity, Jδ, hjoint, ?_⟩
+  intro P hP S e he Q hQ hQ1 hQK hQiK ρ hρm
+  have h2m : (1 : ℝ) ≤ 2 ^ m := one_le_pow₀ (by norm_num)
+  have h2m0 : (0 : ℝ) < 2 ^ m := by positivity
+  have hρ1 : 1 ≤ ρ := h2m.trans hρm
+  have hρ0 : 0 < ρ := by linarith
+  have h1d : 0 < 1 + δ := by linarith
+  have hu1 : 1 ≤ ρ / 2 ^ m := by rw [le_div_iff₀ h2m0]; linarith
+  have huρ : ρ / 2 ^ m ≤ ρ := div_le_self hρ0.le h2m
+  have hu0 : 0 ≤ ρ / 2 ^ m := by linarith
+  have hT1 : 1 ≤ p427StepTime δ m ρ := Real.one_le_rpow hu1 (by positivity)
+  refine (hB P hP S e he Q hQ hQ1 hQK hQiK ρ hρ0 _ hT1).mono_scale ?_
+  -- the first term
+  have hT2 : p427StepTime δ m ρ ^ (1 / 2 : ℝ) = (ρ / 2 ^ m) ^ (1 / (1 + δ)) := by
+    unfold p427StepTime
+    rw [← Real.rpow_mul hu0]
+    congr 1
+    field_simp
+  have hq : 1 / (1 + δ) - 1 ≤ -(δ / 2) / (1 + δ) := by
+    rw [div_sub_one h1d.ne']
+    gcongr
+    linarith
+  have hA : p427StepTime δ m ρ ^ (1 / 2 : ℝ) * ρ⁻¹ ≤ ρ ^ (-(δ / 2) / (1 + δ)) := by
+    rw [hT2]
+    calc (ρ / 2 ^ m) ^ (1 / (1 + δ)) * ρ⁻¹ ≤ ρ ^ (1 / (1 + δ)) * ρ⁻¹ :=
+          mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hu0 huρ (by positivity))
+            (by positivity)
+      _ = ρ ^ (1 / (1 + δ) - 1) := by rw [Real.rpow_sub_one hρ0.ne', ← div_eq_mul_inv]
+      _ ≤ ρ ^ (-(δ / 2) / (1 + δ)) := Real.rpow_le_rpow_of_exponent_le hρ1 hq
+  -- the second term
+  have hT3 : p427StepTime δ m ρ ^ (-(1 + 3 * δ / 2) / 2) = (ρ / 2 ^ m) ^ (-p) := by
+    unfold p427StepTime
+    rw [← Real.rpow_mul hu0]
+    congr 1
+    rw [hp]
+    field_simp
+  have hpe : -p + 1 = -(δ / 2) / (1 + δ) := by
+    rw [hp]
+    field_simp
+    ring
+  have hB2 : p427StepTime δ m ρ ^ (-(1 + 3 * δ / 2) / 2) * ρ =
+      ((2 : ℝ) ^ m) ^ p * ρ ^ (-(δ / 2) / (1 + δ)) := by
+    rw [hT3, Real.div_rpow hρ0.le h2m0.le, Real.rpow_neg h2m0.le p, div_inv_eq_mul, ← hpe,
+      Real.rpow_add_one hρ0.ne']
+    ring
+  rw [hB2]
+  have h2p : 0 ≤ ((2 : ℝ) ^ m) ^ p := Real.rpow_nonneg h2m0.le p
+  have hR : 0 ≤ ρ ^ (-(δ / 2) / (1 + δ)) := Real.rpow_nonneg hρ0.le _
+  nlinarith [mul_le_mul_of_nonneg_left hA hC.le]
 
 end QSH
