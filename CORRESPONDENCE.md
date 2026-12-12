@@ -7594,6 +7594,16 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   The scale `X_σ` (`Ch09/Sec01/Lemma99Scale.lean`, `exists_scale_X_sigma`): FORM (FORCED), difference of form (L99-Q
   Q2): 'its stationary extension, see Remark 3.13' (AKM 22430-22432) is taken in the book's lattice-supremum form of
   Remark 8.14 (AKM 19935-19945); the library has no Remark 3.13 form of the (3.85) bound at every centre. Status: done.
+  Step 2 and the scale `Y_σ` (`Ch09/Sec01/Lemma99Of.lean`, `Lemma99Step2.lean`): ERRATUM L99-step2 (gap; check
+  errata/coord-check-L99-step2.md): printed justification of (9.43) incomplete: (8.71) needs Y(z′) ⩽ r ⩽ √t/2 at all
+  centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2). (9.43) is a misprint: read as the right
+  side of (9.40). Status: done (`exists_step2_bound`).
+  Refinement under L99-step2 (F2) (ruling L99-F2far, tasks/coord-check-L99-F2far.md; no new erratum id): (F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
+  Far threshold `K ⩾ 1/2` (lc-coord2). Status: done (`exists_far_ball_le`).
+  Assembly `lemma_9_9_of` (`Ch09/Sec01/Lemma99Assembly.lean`): `theorem_8_20_statement → lemma_9_9_statement`, E.1 by
+  `propositionE1_holds`; `Λ = 1` by `statement_one`; `Λ > 1`: `Y = scale (max(√t₀, X_σ)) Y₈ (2c₁)`, 8.20 at
+  `(σ + d)/2`, `δ = min(δ₈/2, β/2)` (`β` the exponent of `X_σ`, taken `⩽ 1/d`), the split (9.41) into Step 1 and Step 2.
+  Status: done (proved from the input `theorem_8_20_statement`).
 - **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.

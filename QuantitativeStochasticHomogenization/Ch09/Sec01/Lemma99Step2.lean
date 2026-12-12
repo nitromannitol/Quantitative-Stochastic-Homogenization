@@ -1109,7 +1109,16 @@ theorem exists_far_ball_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : pro
         ring
 
 /-- **Step 2 of Lemma 9.9** ((9.43) read as the right side of (9.40), erratum L99-step2; deterministic, for one
-field `a`). The cover by the balls `B_{√t/8}(z′)` (fill (F2)): near balls `|z′ − y| ⩽ R₀` by (8.71) at
+field `a`).
+
+ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
+Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
+(F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
+corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the centre y,
+above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
+Far threshold `K ⩾ 1/2` (condition of lc-coord2, ruling L99-F2far): the far balls are `|z′ − y| > R₀ ⩾ √t/2`.
+
+ The cover by the balls `B_{√t/8}(z′)` (fill (F2)): near balls `|z′ − y| ⩽ R₀` by (8.71) at
 `r = √t/2` restricted to `B_{√t/8}(z′)` (hypothesis `hnear`, from Theorem 8.20 with the reach envelope (F1));
 far balls `|z′ − y| > R₀` by `exists_far_ball_le`, with the far threshold `K ⩾ 1/2`, i.e. `R₀ ⩾ √t/2`
 (ruling L99-F2far, condition of lc-coord2), and `κt² ⩽ 4R₀²` for the far gain; then the pairing

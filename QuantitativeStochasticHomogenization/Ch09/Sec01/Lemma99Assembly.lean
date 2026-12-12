@@ -270,8 +270,14 @@ theorem statement_gt (h820 : theorem_8_20_statement) {Λ : ℝ} (hd : 2 ≤ d) (
 end Lemma99Of
 
 /-- **Lemma 9.9 from Theorem 8.20** (AKM.txt 22415-22566), with Proposition E.1 (`propositionE1_holds`);
-erratum L99-step2 (fills (F1), (F2); (9.43) read as the right side of (9.40)), refined by ruling L99-F2far;
-statement repair L99-ts (`t ⩽ s`). -/
+statement repair L99-ts (`t ⩽ s`).
+
+ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
+Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
+(9.43) is a misprint: read as the right side of (9.40).
+(F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
+corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the centre y,
+above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7). -/
 theorem lemma_9_9_of (h820 : theorem_8_20_statement) : lemma_9_9_statement := by
   refine Lemma99Of.lemma_9_9_statement_of_forall fun d hd Λ hΛ => ?_
   rcases hΛ.eq_or_lt with h | h

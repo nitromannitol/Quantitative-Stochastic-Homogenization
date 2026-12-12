@@ -518,7 +518,10 @@ Lemma 3.17 and Proposition 6.2 (AKM.txt 22430-22434; in the lattice-supremum for
 `Lemma99Scale.exists_scale_X_sigma`) and `Y₈` the scale of Theorem 8.20 at
 `σ₈ = (σ + d)/2`. The book's `Y_σ = max(X_σ, Y₈)`; the reach envelope replaces `Y₈` (fill (F1)). -/
 
-/-- **The scale of Lemma 9.9**: `max(1, X(x), c · reachSup Z x)`. -/
+/-- **The scale of Lemma 9.9**: `max(1, X(x), c · reachSup Z x)`.
+
+ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
+Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2). -/
 def scale (X Z : Vec d → ℝ) (c : ℝ) (x : Vec d) : ℝ :=
   max 1 (max (X x) (c * reachSup Z x))
 
