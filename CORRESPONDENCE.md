@@ -2118,8 +2118,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   and `1/2`; a FILL). The case `u ∈ L^p(ℝ^d)` is `propositionD1_fractional` (`S = {[]}`). Route audited
   2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], is not formalized. (D.1) for
   `α ∈ ℕ`: the first inequality is `propositionD1_integer_lower` (Step 2, statement batch b7, rework rw05, audit
-  ra20); the second inequality, whose Step 1 uses Remark B.6 on `ℝ^d` at order `α`, is stated
-  (`propositionD1_integer_upper_statement`) and open. The local variant of the first inequality of (D.1) used for
+  ra20); the second inequality is `propositionD1_integer_upper` (Step 1, statement batch b7; see the entry
+  below). The local variant of the first inequality of (D.1) used for
   (4.126) is formalized separately (see Section 4.6 above).
 - **Proposition D.1, the first inequality of (D.1)** (`propositionD1_integer_lower`, statement
   `propositionD1_integer_lower_statement`, `AppD/PropositionD1Integer.lean`; AKM.txt 29086-29100) is proved for
@@ -2135,8 +2135,26 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`eLpNorm_heatSmooth_iterLaplacian_le`); (D.24): the time `τ = 3/8 ∈ (1/4, 1/2)`
   (`lintegral_heatFlow_tau_le`, a FILL) and the contraction of the heat flow from `τ` to `1/2`
   (`eLpNorm_heatFlow_half_le`). Statement batch b7, rework rw05, route audit ra20: PASS. The second inequality
-  (`propositionD1_integer_upper_statement`) is stated and open: Step 1 uses Remark B.6 on `ℝ^d` at order `α`,
-  which needs the duality `(L^q)^* = L^p` on `ℝ^d`.
+  is `propositionD1_integer_upper` (next entry).
+- **Proposition D.1, the second inequality of (D.1)** (`propositionD1_integer_upper`, statement
+  `propositionD1_integer_upper_statement`, batch b7, `AppD/PropositionD1IntegerUpper.lean`; AKM.txt 29086-29100) is
+  proved for `α ∈ ℕ`, `α ≥ 1`, every `p ∈ (1, ∞)`, on the class of Remark B.6 as above. Printed route (Step 1,
+  AKM.txt 29765-29793); Filled gaps F1 (Remark B.6 at order α on ℝ^d), F2 (heat flow independent of the
+  representation), F3 (term β = 0) (FILL ROUTE check lc-chk2 d1u: SOUND). The steps:
+  (a) AKM.txt 29766-29775, Remark B.6 at order `α` on `ℝ^d` (`remark_B_6_integer_euclidean`,
+  `AppD/RemarkB6Euclidean.lean`, F1): Hahn–Banach and `(L^q)^* = L^p` on `ℝ^d` through the probability measure
+  `Φ(1, ·) dx` and the isometry `f ↦ Φ(1, ·)^{-1/q} f` (`exists_lpDensity_euclidean`,
+  `AppD/LpDualityEuclidean.lean`), the derivatives indexed by the words of length `⩽ α` (`ShortWord`), which
+  changes the constant only; `|⟨u, g⟩| ⩽ ‖u‖ ‖g‖` for every test by scaling (`abs_distribPairing_le_norm`).
+  (b) AKM.txt 29778-29782 (`abs_distribHeatFlow_le_of_representation`, `AppD/HeatFlowRepresentation.lean`, F2): the
+  heat flow is the pairing with `Φ(t, x - ·)` (`distribHeatFlow_eq_of_representation`), by the cutoffs
+  `χ(·/(n+1))`, the Leibniz rule of main (`WhiteNoise.foldr_coordinateDerivative_mul`) and dominated convergence
+  (`tendsto_integral_mul_foldr_heatCutoff`). (c) AKM.txt 29785-29791 (`AppD/HeatSquareWord.lean`): the terms
+  `1 ⩽ |β| ⩽ α` as printed, `t^α ⩽ t^{|β|}` on `(0, 1]` and (D.3) with `α = 0` (`heatSquareFunction_lq_le`,
+  `rpow_heatSquareWord_le_of_pos`); the term `β = 0` (F3) by (D.9) with `k = 0` (`ofReal_heatSmooth_le_maximal`)
+  and Lemma D.4 (`lemmaD4`), with `t^{α-1} ⩽ 1` on `(0, 1]` (`rpow_heatSquareWord_nil_le`). The sum over the
+  terms uses `(Σ_{i⩽N} a_i)² ⩽ N Σ a_i²` and `(Σ_{i⩽N} b_i)^s ⩽ N^s Σ b_i^s`, which only fixes `C`; if
+  `‖u‖_{W^{-α,p}} = ∞` the inequality is trivial.
 - **Proposition D.1 for `∂^l u`** (`propositionD1_fractional_foldr`, `AppD/PropositionD5Fractional.lean`): the norm of
   the distribution `∂^l u`, `u ∈ L^p(ℝ^d)`, in `W^{-α,p}(ℝ^d)` (`negativeFractionalSobolevNormDeriv`) is bounded by
   Proposition D.1 (`propositionD1_distribution`) applied to the distribution `∂^l u`, the case `S = {l}`, `f_l = u`,
