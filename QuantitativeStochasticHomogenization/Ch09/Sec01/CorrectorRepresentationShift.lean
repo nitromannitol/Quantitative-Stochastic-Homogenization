@@ -13,7 +13,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestCorrectorTrans
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). Route b23r-chk2 (c), lc-chk2, step 3 (`ℤ^d`-stationarity): the gradient of
+form (b23r). Route b23r-chk2 (c), lc-chk2, item 2 (`ℤ^d`-stationarity): the gradient of
 `v_T = P(T)φ_e` is a stationary field, `∇v_T(τ_z a)(y) = ∇v_T(a)(z + y)` for almost every `y`,
 almost surely, for every lattice vector `z`.
 
@@ -175,7 +175,7 @@ theorem corrector_ae_exists_potential_translate (hd : 0 < d) {P : Measure (Coeff
   have h : φ.potential a (x + v) - φ.potential (translate v a) x = κ := hx
   linarith
 
-/-- **Stationarity of `∇v_T`** (b23r-chk2 (c), step 3): almost surely,
+/-- **Stationarity of `∇v_T`** (b23r-chk2 (c), item 2): almost surely,
 `∇v_T(τ_z a)(y) = ∇v_T(a)(z + y)` for almost every `y`, with `∇_yP` taken in its measurable
 version `gradYVersion` for every coefficient field. -/
 theorem ae_gradSemigroup_translate (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) (hd : 0 < d)

@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationLa
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). Route b23r-chk2 (c), lc-chk2, steps 3–5: with `v_T = P(T)φ_e` and a unit-scale
+form (b23r). Route b23r-chk2 (c), lc-chk2, items 1–3: with `v_T = P(T)φ_e` and a unit-scale
 Gaussian weight `e^{-c|y − x|²}` (the decay of the flux `F` of `P̄(s', ·) − P̄(s, ·)`),
 
 `P{∫ e^{-c|y − x|²} |∇v_T(y)| dy ≥ δ} → 0` as `T → ∞`, for every `δ > 0`.
@@ -54,7 +54,7 @@ theorem sum_mul_min_le_cr {ι : Type*} (s : Finset ι) (p t : ι → ℝ≥0∞)
         Finset.sum_le_sum fun i _ => by gcongr; exact min_le_left _ _
     _ = 1 := by simp [hp]
 
-/-- **The shifted weighted norm** (step 3): almost surely,
+/-- **The shifted weighted norm** (item 2): almost surely,
 `∫ w(y) |∇v_T(τ_z a)(y)| dy = ∫ w(y − z) |∇v_T(a)(y)| dy`. -/
 theorem ae_lintegral_translate_cr (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) (hd : 0 < d)
     {P : Measure (CoefficientField d Λ)} {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
@@ -81,20 +81,20 @@ theorem ae_lintegral_translate_cr (hE1 : propositionE1_statement d Λ) (hΛ : 1 
   simp only [add_sub_cancel_left] at h
   exact h
 
-/-- The real inequality behind step 4: the lattice average of the shifted unit-scale weights
+/-- The real inequality behind item 2: the lattice average of the shifted unit-scale weights
 is bounded by the weight at scale `√T` (E8a). -/
 theorem sum_latticeP_mul_le_cr {c C c' T : ℝ}
     (hlat : ∀ w : Vec d, ∑ k ∈ latticeIdx T, latticeP T k *
-          Real.exp (-c * euclideanSq (w - latticeShift (latticePoint T k))) ≤
+          Real.exp (-c * euclideanSq (w - latticeShift (latticeBoxPoint T k))) ≤
         C * T ^ (-(d : ℝ) / 2) * Real.exp (-(c' / T) * euclideanSq w))
     (x y : Vec d) {n : ℝ} (hn : 0 ≤ n) :
     ∑ k ∈ latticeIdx T, latticeP T k *
-        (Real.exp (-c * euclideanSq (y - latticeShift (latticePoint T k) - x)) * n) ≤
+        (Real.exp (-c * euclideanSq (y - latticeShift (latticeBoxPoint T k) - x)) * n) ≤
       C * (T ^ (-(d : ℝ) / 2) * (Real.exp (-(c' / T) * euclideanSq (y - x)) * n)) := by
   have hs : ∑ k ∈ latticeIdx T, latticeP T k *
-        (Real.exp (-c * euclideanSq (y - latticeShift (latticePoint T k) - x)) * n) =
+        (Real.exp (-c * euclideanSq (y - latticeShift (latticeBoxPoint T k) - x)) * n) =
       (∑ k ∈ latticeIdx T, latticeP T k *
-        Real.exp (-c * euclideanSq (y - x - latticeShift (latticePoint T k)))) * n := by
+        Real.exp (-c * euclideanSq (y - x - latticeShift (latticeBoxPoint T k)))) * n := by
     rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [sub_right_comm]
@@ -104,7 +104,7 @@ theorem sum_latticeP_mul_le_cr {c C c' T : ℝ}
         mul_le_mul_of_nonneg_right (hlat (y - x)) hn
     _ = _ := by ring
 
-/-- **The lattice average of the shifted weighted norms** (steps 3–4): almost surely,
+/-- **The lattice average of the shifted weighted norms** (item 2): almost surely,
 `∑_k p_k ∫ e^{-c|y − x|²}|∇v_T(τ_{ζ_k} a)| ≤ C T^{-d/2} ∫ e^{-(c'/T)|y − x|²}|∇v_T(a)|`. -/
 theorem ae_sum_lintegral_translate_le (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
     (hd : 0 < d) {P : Measure (CoefficientField d Λ)}
@@ -113,26 +113,27 @@ theorem ae_sum_lintegral_translate_le (hE1 : propositionE1_statement d Λ) (hΛ 
     (hdata : IsGreenFunctionData P G DxG DyG) {e : Vec d} (φ : Corrector P e) (x : Vec d)
     {c C c' T : ℝ} (hC : 0 ≤ C) (hT : 1 ≤ T)
     (hlat : ∀ w : Vec d, ∑ k ∈ latticeIdx T, latticeP T k *
-          Real.exp (-c * euclideanSq (w - latticeShift (latticePoint T k))) ≤
+          Real.exp (-c * euclideanSq (w - latticeShift (latticeBoxPoint T k))) ≤
         C * T ^ (-(d : ℝ) / 2) * Real.exp (-(c' / T) * euclideanSq w)) :
     ∀ᵐ a ∂P, ∑ k ∈ latticeIdx T, ENNReal.ofReal (latticeP T k) *
         ∫⁻ y, ENNReal.ofReal (Real.exp (-c * euclideanSq (y - x)) * euclideanNorm (gradSemigroup
-          (GreenGradientVersion.gradYVersion (G (translate (latticeShift (latticePoint T k)) a)))
-          (φ.potential (translate (latticeShift (latticePoint T k)) a)) T y)) ≤
+          (GreenGradientVersion.gradYVersion (G (translate (latticeShift (latticeBoxPoint T k)) a)))
+          (φ.potential (translate (latticeShift (latticeBoxPoint T k)) a)) T y)) ≤
       ENNReal.ofReal C * ∫⁻ y, ENNReal.ofReal (T ^ (-(d : ℝ) / 2) *
         (Real.exp (-(c' / T) * euclideanSq (y - x)) * euclideanNorm (gradSemigroup
           (GreenGradientVersion.gradYVersion (G a)) (φ.potential a) T y))) := by
   have hT0 : 0 < T := by linarith
   have hall := (eventually_all_finset (latticeIdx (d := d) T)).2 fun k _ =>
-    ae_lintegral_translate_cr hE1 hΛ hd hdata φ (latticePoint T k) hT0
+    ae_lintegral_translate_cr hE1 hΛ hd hdata φ (latticeBoxPoint T k) hT0
       (fun y => Real.exp (-c * euclideanSq (y - x)))
   filter_upwards [hall] with a ha
   have hs : ∑ k ∈ latticeIdx T, ENNReal.ofReal (latticeP T k) *
         ∫⁻ y, ENNReal.ofReal (Real.exp (-c * euclideanSq (y - x)) * euclideanNorm (gradSemigroup
-          (GreenGradientVersion.gradYVersion (G (translate (latticeShift (latticePoint T k)) a)))
-          (φ.potential (translate (latticeShift (latticePoint T k)) a)) T y)) =
+          (GreenGradientVersion.gradYVersion (G (translate (latticeShift (latticeBoxPoint T k)) a)))
+          (φ.potential (translate (latticeShift (latticeBoxPoint T k)) a)) T y)) =
       ∑ k ∈ latticeIdx T, ENNReal.ofReal (latticeP T k) *
-        ∫⁻ y, ENNReal.ofReal (Real.exp (-c * euclideanSq (y - latticeShift (latticePoint T k) - x))
+        ∫⁻ y, ENNReal.ofReal
+          (Real.exp (-c * euclideanSq (y - latticeShift (latticeBoxPoint T k) - x))
           * euclideanNorm (gradSemigroup
             (GreenGradientVersion.gradYVersion (G a)) (φ.potential a) T y)) :=
     Finset.sum_congr rfl fun k hk => by rw [ha k hk]
@@ -148,7 +149,7 @@ theorem ae_sum_lintegral_translate_le (hE1 : propositionE1_statement d Λ) (hΛ 
       mul_nonneg (latticeP_nonneg hT k) (mul_nonneg (Real.exp_pos _).le hn)]
   exact ENNReal.ofReal_le_ofReal (sum_latticeP_mul_le_cr hlat x y hn)
 
-/-- **The probability bound** (b23r-chk2 (c), steps 3–5): for every `x`, `c > 0` and `δ > 0`,
+/-- **The probability bound** (b23r-chk2 (c), items 1–3): for every `x`, `c > 0` and `δ > 0`,
 `P{∫ e^{-c|y − x|²} |∇v_T(y)| dy ≥ δ} → 0` as `T → ∞`, with `v_T = P(T)φ_e` and `∇_yP` in its
 measurable version `gradYVersion`. -/
 theorem tendsto_measure_lintegral_gradSemigroup (hE1 : propositionE1_statement d Λ)
@@ -234,29 +235,29 @@ theorem tendsto_measure_lintegral_gradSemigroup (hE1 : propositionE1_statement d
     have hsum : ∑ k ∈ latticeIdx (d := d) T, ENNReal.ofReal (latticeP T k) = 1 := by
       rw [← ENNReal.ofReal_sum_of_nonneg fun k _ => latticeP_nonneg hT k, sum_latticeP hT,
         ENNReal.ofReal_one]
-    have hshift : ∀ k, ∫⁻ a, f (translate (latticeShift (latticePoint T k)) a) ∂P =
+    have hshift : ∀ k, ∫⁻ a, f (translate (latticeShift (latticeBoxPoint T k)) a) ∂P =
         ∫⁻ a, f a ∂P := fun k => by
-      have hmap := hdata.law.2.1 (latticePoint T k)
+      have hmap := hdata.law.2.1 (latticeBoxPoint T k)
       rw [← lintegral_map' (by rw [hmap]; exact hfm)
         (measurable_translateCoefficient _).aemeasurable, hmap]
     calc P {a | ENNReal.ofReal δ ≤ Q a} ≤ ∫⁻ a, f a ∂P := h1
       _ = ∑ k ∈ latticeIdx T, ENNReal.ofReal (latticeP T k) *
-          ∫⁻ a, f (translate (latticeShift (latticePoint T k)) a) ∂P := by
+          ∫⁻ a, f (translate (latticeShift (latticeBoxPoint T k)) a) ∂P := by
         simp only [hshift]
         rw [← Finset.sum_mul, hsum, one_mul]
       _ ≤ ∫⁻ a, ∑ k ∈ latticeIdx T, ENNReal.ofReal (latticeP T k) *
-          f (translate (latticeShift (latticePoint T k)) a) ∂P := sum_mul_lintegral_le_cr _ _ _
+          f (translate (latticeShift (latticeBoxPoint T k)) a) ∂P := sum_mul_lintegral_le_cr _ _ _
       _ ≤ ∫⁻ a, g T a ∂P := by
         refine lintegral_mono_ae ?_
         filter_upwards [ae_sum_lintegral_translate_le hE1 hΛ hd hdata φ x hC hT (hlat T hT),
           hRR] with a ha hRa
         refine (sum_mul_min_le_cr _ _
-          (fun k => Q (translate (latticeShift (latticePoint T k)) a) * (ENNReal.ofReal δ)⁻¹)
+          (fun k => Q (translate (latticeShift (latticeBoxPoint T k)) a) * (ENNReal.ofReal δ)⁻¹)
           hsum).trans (min_le_min_left _ ?_)
         calc ∑ k ∈ latticeIdx T, ENNReal.ofReal (latticeP T k) *
-              (Q (translate (latticeShift (latticePoint T k)) a) * (ENNReal.ofReal δ)⁻¹)
+              (Q (translate (latticeShift (latticeBoxPoint T k)) a) * (ENNReal.ofReal δ)⁻¹)
             = (∑ k ∈ latticeIdx T, ENNReal.ofReal (latticeP T k) *
-              Q (translate (latticeShift (latticePoint T k)) a)) * (ENNReal.ofReal δ)⁻¹ := by
+              Q (translate (latticeShift (latticeBoxPoint T k)) a)) * (ENNReal.ofReal δ)⁻¹ := by
               rw [Finset.sum_mul]
               exact Finset.sum_congr rfl fun k _ => (mul_assoc _ _ _).symm
           _ ≤ ENNReal.ofReal C * R' T a * (ENNReal.ofReal δ)⁻¹ := by

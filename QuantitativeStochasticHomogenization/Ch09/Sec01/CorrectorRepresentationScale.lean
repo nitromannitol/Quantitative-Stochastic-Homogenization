@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationSe
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
 `correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). Route b23r-chk2 (c), lc-chk2, step 4: the gradient of `v_T = P(T)φ_e`
+form (b23r). Route b23r-chk2 (c), lc-chk2, item 3: the gradient of `v_T = P(T)φ_e`
 (`gradSemigroup`, piece E3) is small at scale `√T`, by sublinearity.
 
 * `integral_gauss_scale`: `∫ e^{-(β/T)|y − x|²} dy = T^{d/2} (π/β)^{d/2}`.
@@ -18,10 +18,11 @@ form (b23r). Route b23r-chk2 (c), lc-chk2, step 4: the gradient of `v_T = P(T)φ
   above, and `exists_integral_heatKernel_mul_abs_le_of_sublinear`: the Gaussian averages of a
   sublinear function at scale `√s` are `o(√s)`).
 
-Change of detail against the sketch b23r-chk2 (c), step 4 ("Caccioppoli at scale √T +
-sublinearity"): the `√T`-scale bound on `∇v_T` is taken from the Green gradient bound (9.9), which
-is itself the Caccioppoli inequality for `P(T, z, ·)` (AKM.txt 21667–21675), applied under the
-integral `∇v_T = ∫ ∇_yP(T, z, ·) φ(z) dz`; no caloric extension of `v_T` is needed.
+Change of detail against the sketch b23r-chk2 (c), item 3 ("by parabolic Caccioppoli at scale
+√T, (E.7) and sublinearity"): the `√T`-scale bound on `∇v_T` is taken from the Green gradient
+bound (9.9), which the book derives from (E.8) and the time-slice gradient estimate of Lemma 8.2
+(AKM.txt 21665–21675), applied under the integral `∇v_T = ∫ ∇_yP(T, z, ·) φ(z) dz`; no caloric
+extension of `v_T` and no Caccioppoli inequality for `v_T` itself are used.
 -/
 
 open MeasureTheory Set Filter
@@ -242,7 +243,7 @@ theorem ofReal_norm_gradSemigroup_le (D : ℝ → Vec d → Vec d → Vec d) (φ
           (abs_apply_le_euclideanNorm'' _ _) (abs_nonneg _))
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-/-- **`∇v_T` is small at scale `√T`** (b23r-chk2 (c), step 4): for a sublinear `φ`,
+/-- **`∇v_T` is small at scale `√T`** (b23r-chk2 (c), item 3): for a sublinear `φ`,
 `T^{-d/2} ∫ e^{-(β/T)|y − x|²} |∇v_T(y)| dy ≤ ε` for all large `T`. -/
 theorem exists_lintegral_gaussScale_gradSemigroup_le (hE1 : propositionE1_statement d Λ)
     (hΛ : 1 ≤ Λ) {β : ℝ} (hβ : 0 < β) {a : CoefficientField d Λ} {G : ℝ → Vec d → Vec d → ℝ}

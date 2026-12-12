@@ -43,15 +43,15 @@ def latticeIdx (T : ℝ) : Finset (Fin d → ℕ) :=
   Fintype.piFinset fun _ => range (2 * latticeCount T + 1)
 
 /-- The lattice point `ζ_k = k - (M, …, M)`. -/
-def latticePoint (T : ℝ) (k : Fin d → ℕ) : LatticeIndex d :=
+def latticeBoxPoint (T : ℝ) (k : Fin d → ℕ) : LatticeIndex d :=
   fun i => (k i : ℤ) - latticeCount T
 
 /-- The weight `p_k = ∏_i q(k_i)`. -/
 def latticeP (T : ℝ) (k : Fin d → ℕ) : ℝ := ∏ i, latticeQ T (k i)
 
-theorem latticeShift_latticePoint (T : ℝ) (k : Fin d → ℕ) (i : Fin d) :
-    latticeShift (latticePoint T k) i = (k i : ℝ) - latticeCount T := by
-  simp [latticeShift, latticePoint]
+theorem latticeShift_latticeBoxPoint (T : ℝ) (k : Fin d → ℕ) (i : Fin d) :
+    latticeShift (latticeBoxPoint T k) i = (k i : ℝ) - latticeCount T := by
+  simp [latticeShift, latticeBoxPoint]
 
 /-- **In one dimension**: `∑_{k ≤ 2M} e^{-b(w - (k - M))²} ≤ e^b √(2π/b)`. -/
 theorem sum_gauss_shift_le {b : ℝ} (hb : 0 < b) (M : ℕ) (w : ℝ) :
@@ -149,7 +149,7 @@ theorem latticeQ_nonneg (T : ℝ) (k : ℕ) (hT : 1 ≤ T) : 0 ≤ latticeQ T k 
   div_nonneg (Real.exp_pos _).le (latticeMass_pos hT).le
 
 theorem latticeP_nonneg {T : ℝ} (hT : 1 ≤ T) (k : Fin d → ℕ) : 0 ≤ latticeP T k :=
-  prod_nonneg fun i _ => latticeQ_nonneg T _ hT
+  prod_nonneg fun _ _ => latticeQ_nonneg T _ hT
 
 /-- **The weights sum to one.** -/
 theorem sum_latticeP {T : ℝ} (hT : 1 ≤ T) : ∑ k ∈ latticeIdx (d := d) T, latticeP T k = 1 := by
@@ -165,7 +165,7 @@ theorem sum_latticeP {T : ℝ} (hT : 1 ≤ T) : ∑ k ∈ latticeIdx (d := d) T,
 theorem exists_latticeAverage_gauss_le {c : ℝ} (hc : 0 < c) :
     ∃ C c' : ℝ, 0 ≤ C ∧ 0 < c' ∧ ∀ T : ℝ, 1 ≤ T → ∀ w : Vec d,
       ∑ k ∈ latticeIdx T, latticeP T k *
-          Real.exp (-c * euclideanSq (w - latticeShift (latticePoint T k))) ≤
+          Real.exp (-c * euclideanSq (w - latticeShift (latticeBoxPoint T k))) ≤
         C * T ^ (-(d : ℝ) / 2) * Real.exp (-(c' / T) * euclideanSq w) := by
   set c' : ℝ := min (1 / 2) (c / 4) with hc'
   have hc'0 : 0 < c' := lt_min (by norm_num) (by positivity)
@@ -222,7 +222,7 @@ theorem exists_latticeAverage_gauss_le {c : ℝ} (hc : 0 < c) :
           ring
   -- the product structure
   have hprod : ∀ k : Fin d → ℕ, latticeP T k *
-      Real.exp (-c * euclideanSq (w - latticeShift (latticePoint T k))) =
+      Real.exp (-c * euclideanSq (w - latticeShift (latticeBoxPoint T k))) =
         ∏ i, latticeQ T (k i) * Real.exp (-c * (w i - ((k i : ℝ) - M)) ^ 2) := fun k => by
     unfold latticeP
     rw [prod_mul_distrib]
@@ -230,9 +230,9 @@ theorem exists_latticeAverage_gauss_le {c : ℝ} (hc : 0 < c) :
     unfold euclideanSq dot
     rw [mul_sum, Real.exp_sum]
     refine prod_congr rfl fun i _ => ?_
-    rw [Pi.sub_apply, latticeShift_latticePoint, sq]
+    rw [Pi.sub_apply, latticeShift_latticeBoxPoint, sq]
   calc ∑ k ∈ latticeIdx T, latticeP T k *
-        Real.exp (-c * euclideanSq (w - latticeShift (latticePoint T k)))
+        Real.exp (-c * euclideanSq (w - latticeShift (latticeBoxPoint T k)))
       = ∏ i, ∑ j ∈ range (2 * M + 1), latticeQ T j *
           Real.exp (-c * (w i - ((j : ℝ) - M)) ^ 2) := by
         rw [prod_univ_sum (fun _ => range (2 * M + 1))
