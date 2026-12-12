@@ -27,7 +27,9 @@ Defined and proved here:
 * item 9, the weight of Lemma A.4: `|∂_iΨ_ρ| ≤ Lρ⁻¹`, `supp ∂_iΨ_ρ ⊆ B_{κρ}` and
   `∫|∂_iΨ_ρ| ≤ 4κ²Lρ` (`p427_coordinateDerivative_psi_bounds`), and Lemma A.4 at this weight:
   `|∫ ∂_iΨ_ρ 𝕏_{ij} − ∫ ∂_iΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} ρ)`
-  (`p427_step6_integral_sub`).
+  (`p427_step6_integral_sub`);
+* item 9, the heat symmetry: almost surely `∫ Ξ_{e,i} Φ(T) ∗ g = Σ_j e_j ∫ g 𝕏_{ij}(·, √T)`
+  (`p427_ae_integral_xi_heatSmooth_eq`).
 
 Open (item 9): (4.163^ā), `|S_k − Y_k| = O_s(C (r2^k)^{-δ₅})`.
 -/
@@ -548,5 +550,62 @@ theorem p427_step6_integral_sub {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤
   exact p427_aeOsBound_integral_mul_sub hgm hgi hM hgM
     (p427_measurable_xiAvg_uncurry S.doubleHalf (Real.sqrt T) i j) hHm hs1 hθ hθF hF
     fun x => (hpt P hP S x T hT i j).2
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: for `|e| ≤ 1`, `T ≥ 1` and a bounded
+measurable `g` vanishing off a ball, almost surely
+`∫ Ξ_{e,i} Φ(T) ∗ g = Σ_j e_j ∫ g 𝕏_{ij}(·, √T)` (the symmetry of the heat semigroup,
+`integral_mul_heatSmooth_comm_l267`, and `Ξ_e = Σ_j e_j Ξ_{e_j}`,
+`p427_ae_xi_doubleHalf_eq_sum`). -/
+theorem p427_ae_integral_xi_heatSmooth_eq {Λ : ℝ} (hΛ : 1 < Λ)
+    {P : Measure (CoefficientField 2 Λ)} (hP : LawHypotheses P) (S : HomogenizationData P)
+    {e : Vec 2} (he : euclideanNorm e ≤ 1) {T : ℝ} (hT : 1 ≤ T) {g : Vec 2 → ℝ}
+    (hg : Measurable g) {M ρ : ℝ} (hM : ∀ z, |g z| ≤ M) (hsupp : ∀ z, g z ≠ 0 → ‖z‖ ≤ ρ)
+    (i : Fin 2) :
+    ∀ᵐ w ∂P, ∫ x, p427Xi S.doubleHalf w e x i * heatSmooth T g x =
+      ∑ j, e j * ∫ x, g x * p427XiAvg S.doubleHalf w x (Real.sqrt T) i j := by
+  have hT0 : 0 < T := by linarith
+  have hver : ∀ (f : Vec 2) (w : CoefficientField 2 Λ), ∀ᵐ x ∂(volume : Measure (Vec 2)),
+      p427Xi S.doubleHalf w f x i = 2 * p427XiVersion S w ((1 / 2 : ℝ) • f) x i := fun f w => by
+    filter_upwards [ae_p427XiVersion_eq S w ((1 / 2 : ℝ) • f)] with x hx
+    rw [p427Xi_doubleHalf, hx]
+    simp only [Pi.smul_apply, smul_eq_mul]
+  have hFm : ∀ (f : Vec 2) (w : CoefficientField 2 Λ),
+      AEStronglyMeasurable (fun x => p427Xi S.doubleHalf w f x i) volume := fun f w => by
+    have hm : Measurable fun x => 2 * p427XiVersion S w ((1 / 2 : ℝ) • f) x i :=
+      measurable_const.mul (measurable_p427XiVersion S ((1 / 2 : ℝ) • f) i).of_uncurry_left
+    exact hm.aestronglyMeasurable.congr ((hver f w).mono fun x hx => hx.symm)
+  have hint : ∀ f : Vec 2, euclideanNorm f ≤ 1 → ∀ᵐ w ∂P,
+      Integrable fun x => p427Xi S.doubleHalf w f x i * Real.exp (-(‖x‖ ^ 2) / (16 * T)) :=
+    fun f hf => by
+      have hf2 : euclideanNorm ((1 / 2 : ℝ) • f) < 1 := by
+        rw [euclideanNorm_smul_eq_abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+        linarith
+      filter_upwards [ae_integrable_p427XiVersion_mul_exp_l267 hΛ P hP S _ hf2 i hT] with w hw
+      refine (hw.const_mul 2).congr ?_
+      filter_upwards [hver f w] with x hx
+      rw [hx]
+      ring
+  filter_upwards [hint e he, ae_all_iff.2 fun j : Fin 2 =>
+      hint (unitVector j) (euclideanNorm_unitVector_eq_one j).le,
+    p427_ae_xi_doubleHalf_eq_sum le_rfl hΛ hP S e] with w hwe hwj hsum
+  have hI : ∀ j : Fin 2, Integrable fun x =>
+      e j * (p427Xi S.doubleHalf w (unitVector j) x i * heatSmooth T g x) := fun j =>
+    (integrable_mul_heatSmooth_l267 (hFm _ w) (hwj j) hg hM hsupp hT0 le_rfl).const_mul _
+  have h1 : ∫ x, p427Xi S.doubleHalf w e x i * heatSmooth T g x =
+      ∫ x, ∑ j, e j * (p427Xi S.doubleHalf w (unitVector j) x i * heatSmooth T g x) := by
+    refine integral_congr_ae ?_
+    filter_upwards [hsum] with x hx
+    rw [hx, Finset.sum_apply, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp only [Pi.smul_apply, smul_eq_mul]
+    ring
+  rw [h1, integral_finsetSum _ fun j _ => hI j]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [integral_const_mul, integral_mul_heatSmooth_comm_l267 (hFm _ w) (hwj j) hg hM hsupp hT0
+    le_rfl]
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+  simp only [p427XiAvg]
+  rw [heatSmooth_eq_integral_heatKernel hT0]
 
 end QSH
