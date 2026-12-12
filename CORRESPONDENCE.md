@@ -6541,7 +6541,14 @@ side is $O(L^{-2})$.
   (3.146) after the part `C r^{−δ} ‖u‖`, bounded by `C₆ r^{k−δ}` for `r ⩾ 1`),
   carried through (3.56) as `c r_{j+1}^{−(1+δ)}` (`data_term_sum`), so (3.64) holds with the extra term
   `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}`. The half balls as a `Family347` and the bound of the data term from (3.146):
-  next item (OPEN).
+  next bullet.
+- **The half balls as a `Family347`, and `H50` from (3.146)** (`Ch03/Sec05/GrowthIterationHalfBall.lean`, plan row
+  H11a1, gap G9), namespace `QSH.HalfSpace347`: `family347_halfBall` (`D = d/2`); `flatness_le_of_3146` and
+  `H50_halfSpace` ((3.146) at `m = k + 1`, `HalfSpace350.equation_3_50_halfSpace` with `γ = 1`, gives the hypothesis
+  `H50` of `steps_12_347` for `u` with trace `Q`, `deg Q ⩽ k`). Filled gap (G9: the data term of (3.146)):
+  `[∇^k Q]_{C^{0,γ}} = 0` (`iteratedHolderSeminorm_poly`), `‖u − Q(0)‖ ⩽ ‖u‖ + |Q(0)|`, and for `r ⩾ 1`
+  `r ‖∇_{e⊥}Q‖_{L^∞(B_r)} ⩽ K_Q r^k` (`euclideanNorm_gradient_poly_le`, `tangentialGradientSup_poly_le`), so the data
+  term is at most `C r^{−δ} ‖u‖_{L̲²(E_r)} + C K'_Q r^{k−δ}` (`polyDataConst`).
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
