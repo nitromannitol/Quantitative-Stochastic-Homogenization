@@ -6549,6 +6549,14 @@ side is $O(L^{-2})$.
   `[∇^k Q]_{C^{0,γ}} = 0` (`iteratedHolderSeminorm_poly`), `‖u − Q(0)‖ ⩽ ‖u‖ + |Q(0)|`, and for `r ⩾ 1`
   `r ‖∇_{e⊥}Q‖_{L^∞(B_r)} ⩽ K_Q r^k` (`euclideanNorm_gradient_poly_le`, `tangentialGradientSup_poly_le`), so the data
   term is at most `C r^{−δ} ‖u‖_{L̲²(E_r)} + C K'_Q r^{k−δ}` (`polyDataConst`).
+- **Step 3 of (3.47) on a family of sets, for the half balls** (`Ch03/Sec05/GrowthIterationHalfSpaceStep3.lean`,
+  plan row H11a2, gaps G9, G10), namespace `QSH.HalfSpace347`: `exists_limit_homogeneousHarmonic_family`
+  ((3.70) in `L̲²(E_1)`; injectivity by G10, `E_1` containing a nonempty open set), `increment_362` ((3.62)),
+  `step_371` ((3.71)), `exists_homogeneous_growth` (Steps 1–3: `‖u − q‖_{L̲²(E_{r_j})} ⩽ M r_j^{k−δ}` along
+  `r_j = r₁ θ^{−j}`, `q ∈ Ā_k` homogeneous of degree `k`): the library lemmas of GrowthIterationHigher.lean
+  ((3.61)–(3.71), AKM 6263-6459) step by step on a `Family347`; `halfBall_open_vol` for the half balls. Filled gap
+  (G9): the extra term `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}` of (3.64) enters `iteration_361_369` (reused as is) through
+  the augmentation `x'_k(j) = x_k(j) + r_j^k` of the degree-`k` parts (`iteration_361_369_data`).
 - **(3.52) on half balls** (`Ch03/Sec05/Equation352HalfSpace.lean`, plan row H8, gap G7):
   `QSH.HalfSpace352.equation_3_52_halfSpace_exponent` (α(d, Λ) before `s`; `C_k`, `C_X` before the law; the random
   scale `X ≤ O_s(C_X)` before `e`) and `QSH.HalfSpace352.equation_3_52_halfSpace` (the form of `equation_3_52`): for
