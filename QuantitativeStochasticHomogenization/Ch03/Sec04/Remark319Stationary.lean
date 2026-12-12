@@ -30,7 +30,7 @@ Filled gap: `remark_3_19_stationary`, proved from `remark_3_19`.
 * `Λ = 1`: the corrector gradients vanish (`Corrector.ae_grad_eq_zero_of_unit_ellipticity`), so the
   potentials are constant, and `X ≡ 1`.
 * `remark_3_19_stationary_oscillationAbove`: the specialization to the correctors of homogenization
-  data, in the form `CorrectorOscillationAbove` used in Section 8.6.
+  data, in the form `CorrectorOscillationAbove` of Section 8.6 (Ch08/Sec06/Statements.lean).
 -/
 
 open MeasureTheory Filter Set

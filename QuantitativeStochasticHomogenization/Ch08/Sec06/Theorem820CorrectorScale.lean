@@ -121,12 +121,13 @@ private theorem linearizedFluxCorrector_potential_swap_t820 (H : HomogenizationD
 `Ch06/Sec02/Bridge.lean`, whose helpers are private there, with `H` given): for flux correctors
 `T i` of the coordinate correctors of `H`, almost surely there is `CorrectorData a ā` whose
 potentials at `e_k` are those of `H` and whose flux correctors at `e_k` are the skew
-representatives of `T k`. -/
+representatives of `T k`; its gradients at `e_k` are those of `H`. -/
 theorem ae_exists_correctorData_of_fluxCorrectors (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P)
     (H : HomogenizationData P) (T : ∀ i : Fin d, FluxCorrector (H.corrector (unitVector i))) :
     ∀ᵐ a ∂P, ∃ cd : CorrectorData a (homogenizedMatrix P),
       (∀ k : Fin d, cd.φ (unitVector k) = (H.corrector (unitVector k)).potential a) ∧
-      ∀ k : Fin d, cd.S (unitVector k) = (T k).skew.potential a := by
+      (∀ k : Fin d, cd.S (unitVector k) = (T k).skew.potential a) ∧
+      ∀ k : Fin d, cd.Dφ (unitVector k) = (H.corrector (unitVector k)).grad a := by
   classical
   have hH : H.homogenized = homogenizedMatrix P :=
     H.homogenized_eq_homogenizedMatrix hP (by linarith)
@@ -156,7 +157,7 @@ theorem ae_exists_correctorData_of_fluxCorrectors (hd : 2 ≤ d) (hΛ : 1 < Λ) 
         (fun i a x j k => (T i).skew_potential_apply_swap a x j k) e a x i j
     flux_divergence := fun e _ j =>
       hasWeakDivergence_linearizedFluxCorrector_row_t820 H (fun i => (T i).skew) a hdv e j },
-    fun k => ?_, fun k => ?_⟩
+    fun k => ?_, fun k => ?_, fun k => ?_⟩
   · funext x
     change ∑ i : Fin d, (unitVector k : Vec d) i * (H.corrector (unitVector i)).potential a x = _
     simpa only [smul_eq_mul] using
@@ -164,6 +165,9 @@ theorem ae_exists_correctorData_of_fluxCorrectors (hd : 2 ≤ d) (hΛ : 1 < Λ) 
   · funext x
     change ∑ i : Fin d, (unitVector k : Vec d) i • (T i).skew.potential a x = _
     exact sum_unitVector_smul_t820 k (fun i => (T i).skew.potential a x)
+  · funext x
+    change ∑ i : Fin d, (unitVector k : Vec d) i • (H.corrector (unitVector i)).grad a x = _
+    exact sum_unitVector_smul_t820 k (fun i => (H.corrector (unitVector i)).grad a x)
 
 /-! ## Transfer of a centred `L²` bound to smaller balls -/
 
@@ -597,7 +601,7 @@ theorem theorem820ScaleInputs_of_named (h : Theorem820NamedScaleInputs) :
   have hX1 : ∀ y, 1 ≤ latticeSupScale (Ym a) y := one_le_latticeSupScale hd1 hb (hYm1 a)
   obtain ⟨hosc, hGD, hGE⟩ := ha0 (bddAbove_supTerm_mono h0le hb)
   have hL2a := ha1 (bddAbove_supTerm_mono h1le hb)
-  obtain ⟨cd, hφk, hSk⟩ := hcd
+  obtain ⟨cd, hφk, hSk, -⟩ := hcd
   have hFla := ha2 (bddAbove_supTerm_mono h2le hb) cd.S hSk
   refine ⟨⟨cd, hφk, fun y => ⟨?_, ?_, ?_⟩⟩,
     hGD.mono fun z => latticeSupScale_mono h0le hb z, hGE⟩

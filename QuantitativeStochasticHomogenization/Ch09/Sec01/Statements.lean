@@ -396,7 +396,14 @@ are almost sure statements). `∇ₓP(t, z, y)` is the gradient of
 
 `Y_σ(x) ⩾ 0`: the book's `Y_σ` is a length scale (its square is a time threshold), built from scales
 `⩾ 1`; `OsBound` controls only `max(Y, 0)`. Statement repair S1, a completion (check
-coord-check-L910-S1S2, ruling lc-coord2 10 Dec 02:19Z/02:24Z). -/
+coord-check-L910-S1S2, ruling lc-coord2 10 Dec 02:19Z/02:24Z).
+
+Statement repair L99-ts (statement erratum, ruling lc-coord2 10 Dec 11:22Z, check coord-check-L99-ts): the
+hypothesis `t ≤ s`. The print has no relation between `s` and `t`. For `s ≪ t`, (9.40) fails for
+non-degenerate laws. The leading term of the left side is
+`−∑_k ∂_kP̄(t, x − y) ∂_s(φ_{e_k} ∗ P̄(s, ·))(x)`, of order `t^{-1/2-d/2}` with no gain `t^{-δ}`.
+The printed Step 1 uses `t ≤ s` implicitly, in its bound `C t^{-1} s^{-1/2}` (AKM.txt 22516-22520).
+The only use, Lemma 9.10 (AKM.txt 22629-22636), has time `t/2` and `s ⩾ t`. -/
 def lemma_9_9_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ δ : ℝ, 0 < δ ∧
     ∀ σ ∈ Ioo (0 : ℝ) d, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ,
@@ -408,6 +415,7 @@ def lemma_9_9_statement : Prop :=
         (∀ x : Vec d, OsBound P (Y x) σ C) ∧
         ∀ᵐ a ∂P, ∀ (x y : Vec d) (t s : ℝ),
           max 1 (Y y a ^ 2) ≤ t → max 1 (Y x a ^ 2) ≤ s →
+          t ≤ s →
           |∫ z, dot ((a z - homogenizedMatrix P).mulVec (DxG a t z y))
               (gradient (homogenizedHeatKernel (homogenizedMatrix P) s) (x - z))| ≤
             C * t ^ (-(δ * (d - σ)) - 1 / 2) * s ^ (-(1 / 2 : ℝ)) * (t + s) ^ (-(d : ℝ) / 2) *

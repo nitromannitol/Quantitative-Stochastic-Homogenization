@@ -7579,6 +7579,31 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   `lemma_9_4_statement`.
 - **Lemma 9.9** (`lemma_9_9_statement`): repair S1: `Y_σ(x) ⩾ 0` for every `x` and `a` (a length scale,
   built from scales `⩾ 1`; `OsBound` controls only `max(Y, 0)`, and Step 1 of Lemma 9.10 needs `Y ⩾ 0`).
+  Repair L99-ts (statement erratum, lc-coord2 10 Dec 11:22Z, check coord-check-L99-ts.md): the hypothesis
+  `t ≤ s` in (9.40). Without it, (9.40) fails for `s` fixed and `t → ∞`: the leading term is
+  `−Σ_k ∂_kP̄(t, x − y) ∂_s(φ_{e_k} ∗ P̄(s))(x)`, with no gain `t^{-δ}`. The printed Step 1 uses `t ≤ s` in its bound
+  `Ct^{-1}s^{-1/2}` (AKM.txt 22516-22520), and the passage from (9.42) to (9.40) bounds `((t+s)/s)^{d/4}` by
+  `2^{d/4}`, again for `t ≤ s`. The only consumer, Lemma 9.10, has `s ⩾ t`.
+  Step 1 (`Ch09/Sec01/Lemma99Step1.lean`): PRINT SLIP Q3 (lc-chk2, coord-check-L99-Q123): the print centres the flux
+  corrector at `(S_{e_k})_{B_{√s}(y)}` (AKM.txt 22513, 22521); the Lean centres it at `B_{√t}(y)` (`greenFluxShift`), as
+  Section 8.6 does (AKM.txt 20920) and as the next printed bound `‖f‖_{L̲²(B_{r√t}(y))} ⩽ C(r√t)^{1−δ(d−σ)}` requires.
+  Step 1 in the printed order (ruling L99-Q, Q1; `Ch09/Sec01/Lemma99Step1Bound.lean`, `exists_step1_bound`): the
+  decomposition, the integrations by parts (with (6.6) for the flux term), (8.61) on `|f|·Φ(s/β, · − x)`, Hölder on each
+  `B_{r√t}(y)` with the `L²` bounds (3.85) and (6.8), Hölder in `r`, (8.62) (`exists_printed_holder`,
+  `exists_step1_f_bound`). Status: done.
+  The scale `X_σ` (`Ch09/Sec01/Lemma99Scale.lean`, `exists_scale_X_sigma`): FORM (FORCED), difference of form (L99-Q
+  Q2): 'its stationary extension, see Remark 3.13' (AKM 22430-22432) is taken in the book's lattice-supremum form of
+  Remark 8.14 (AKM 19935-19945); the library has no Remark 3.13 form of the (3.85) bound at every centre. Status: done.
+  Step 2 and the scale `Y_σ` (`Ch09/Sec01/Lemma99Of.lean`, `Lemma99Step2.lean`): ERRATUM L99-step2 (gap; check
+  errata/coord-check-L99-step2.md): printed justification of (9.43) incomplete: (8.71) needs Y(z′) ⩽ r ⩽ √t/2 at all
+  centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2). (9.43) is a misprint: read as the right
+  side of (9.40). Status: done (`exists_step2_bound`).
+  Refinement under L99-step2 (F2) (ruling L99-F2far, tasks/coord-check-L99-F2far.md; no new erratum id): (F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
+  Far threshold `K ⩾ 1/2` (lc-coord2). Status: done (`exists_far_ball_le`).
+  Assembly `lemma_9_9_of` (`Ch09/Sec01/Lemma99Assembly.lean`): `theorem_8_20_statement → lemma_9_9_statement`, E.1 by
+  `propositionE1_holds`; `Λ = 1` by `statement_one`; `Λ > 1`: `Y = scale (max(√t₀, X_σ)) Y₈ (2c₁)`, 8.20 at
+  `(σ + d)/2`, `δ = min(δ₈/2, β/2)` (`β` the exponent of `X_σ`, taken `⩽ 1/d`), the split (9.41) into Step 1 and Step 2.
+  Status: done (proved from the input `theorem_8_20_statement`).
 - **Correctors with measurable potentials** (`measurableCorrectors_statement`, batch b19): repair
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.

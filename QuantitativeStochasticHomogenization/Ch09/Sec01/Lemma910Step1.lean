@@ -586,7 +586,7 @@ theorem lemma_9_10_step1_of (h99 : lemma_9_9_statement)
     by_contra hE1
     obtain ⟨h1, h2⟩ := lemma910_good_of_lt_one (yz := Y z a) (yx := Y x a) ht hts hq0
       (not_le.mp hE1)
-    have h99a := ha x z (t / 2) s h1 h2
+    have h99a := ha x z (t / 2) s h1 h2 (by linarith)
     have hneg : W z a = -∫ y, dot ((a y - Ab).mulVec (DxG a (t / 2) y z))
         (gradient (homogenizedHeatKernel Ab s) (x - y)) := by
       rw [← integral_neg]
