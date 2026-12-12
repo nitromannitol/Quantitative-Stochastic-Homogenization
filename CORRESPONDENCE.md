@@ -1185,6 +1185,18 @@ Proofs so far:
   `dual_regularity_convexOrC11_statement`; with `proposition_6_19_of_dual_regularity_convexOrC11` and
   `theorem_6_17_of_dual_regularity_convexOrC11` it gives `proposition_6_19_statement` and `theorem_6_17_statement`. Composition
   only, as printed. The random forms (`proposition_6_19_random_statement`, `theorem_6_17_random_statement`) are not proved.
+- **Corrector data for the random forms of Theorem 6.17 and Proposition 6.19, `d ≥ 3`** (in progress;
+  `StationaryCorrectorFields`, `exists_stationaryCorrectorFields`, `Ch06/Sec04/RandomCorrectorData.lean`): for every law with
+  `LawHypotheses`, one choice of `ℤ^d`-stationary fields `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}` (Definition 3.14) whose linear
+  combinations `φ_e = ∑ₖ eₖ φ_{e_k}`, `S_e = ∑ₖ eₖ S_{e_k}` are `CorrectorData a ā` almost surely (Lemma 6.1, as in
+  `ae_nonempty_correctorData`), with `‖φ_{e_k}‖_{L²(□₀)}`, `‖∇φ_{e_k}‖_{L²(□₀)}`, `‖S_{e_k}‖_{L²(□₀)} ≤ O_{2+δ}(C)`, `δ, C`
+  depending on `(d, Λ)`, and the same bounds on every unit lattice cell by stationarity
+  (`StationaryCorrectorFields.osBound_φ_latticeCell` and the like). `φ_{e_k}` is twice the stationary potential of (4.5)
+  (`theorem_4_1_stationaryCorrector`) for the linearized data at the slope `e_k/2` (the theorem takes `|e| < 1`), whose
+  gradient is half that of the coordinate corrector; `S_{e_k}` is the skew part of the stationary flux corrector of (6.14)
+  (`proposition_6_2_stationary`): same gradient, no larger cell norm; the gradient bound is (3.87) on unit lattice cells
+  (`exists_corrector_grad_lattice_cell_tail`, from the filled step "(3.87) on every ball of radius `ρ ≥ 1`", Section 4.6
+  below). At `Λ = 1`, `ā = 1` and all fields vanish. The random forms are not proved yet.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
