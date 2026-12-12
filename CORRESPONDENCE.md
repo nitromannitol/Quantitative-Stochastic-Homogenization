@@ -6944,8 +6944,15 @@ side is $O(L^{-2})$.
   FILL c95g; `m(·, y)` by (9.63), `Lemma914.estimate_9_63_of`, `|∂ₜm| ≤ |C|` on `[1, ∞)`; the random variable measurable
   by `exists_measurable_integrand_9_19`), with `(t + s)^{−1/2} ≤ t^{−1/2}`. No `τ`, no Step 1, no flux correctors and no
   time integral for `s < 2`. Status: route deviation, erratum L919-tau.
-- Still to come: the assembly (`by_cases 2 ≤ s`: Step 3 for `s ≥ 2`, `lemma_9_19_short` for `s < 2`; Step 2: the next
-  section).
+- `Ch09/Sec02/Lemma919Of.lean` (c95z, the assembly, AKM.txt 24101 "Combining (9.85), (9.86) and (9.102) yields
+  (9.82)"): `lemma_9_19_of : lemma_9_19_statement` from the named inputs `lemma_9_14_statement`, b20, b25, b26, `h427`
+  and Proposition E.1. `by_cases 2 ≤ s`: for `s ≥ 2`, for the correctors with continuous, jointly measurable potentials
+  of `exists_continuous_transfer` (FILL c95g), (9.85) (`display_9_85`) with (9.86) (`step1_9_86`) and (9.102)
+  (`display_9_102`) pathwise, the two `O`-bounds added at `max σ 1` and lowered to `σ` (RULING c95h Q2),
+  `log^{1/2}(1 + t) ≤ log^{1/2}(1 + t + s)` and `(t + s)^{−1/2} ≤ t^{−1/2}`; the random variable is measurable
+  (`aemeasurable_integral_9_19`, `Lemma919Short.lean`) and agrees a.s. with that of the statement's correctors; for
+  `s ∈ [1, 2)`, `lemma_9_19_short` (erratum L919-tau). One constant: the maximum of the two branches. Status: as printed
+  (Step 3), resting on errata L919-S2 (Step 2), L919-tau (`s < 2`), E-9.92-m (Step 1) and the filled gaps above.
 
 ## Section 9.2: Lemma 9.19, Step 2 (`Ch09/Sec02/Lemma919Step2*.lean`), route deviation, erratum L919-S2
 

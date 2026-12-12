@@ -255,7 +255,8 @@ theorem step2_det_short (h914 : lemma_9_14_statement) (hd : 2 ≤ d) {Λ : ℝ} 
     have h1 : Real.sqrt t' * |kernelCoeffB A (G a) y k t' z| ≤ C9 * phiShort β t' (z - y) :=
       ((hC9 P G DxG DyG hG a t' ht'0 y z).2 k).1
     have hφ := phiShort_nonneg β ht'0 (z - y)
-    have h2 : |kernelCoeffB A (G a) y k t' z| ≤ (Real.sqrt t')⁻¹ * (C₀ * phiShort β t' (z - y)) := by
+    have h2 : |kernelCoeffB A (G a) y k t' z| ≤
+        (Real.sqrt t')⁻¹ * (C₀ * phiShort β t' (z - y)) := by
       rw [← div_eq_inv_mul, le_div_iff₀ hst, mul_comm]
       exact h1.trans (mul_le_mul_of_nonneg_right hC9C₀ hφ)
     calc |kernelCoeffB A (G a) y k t' z| * |G a r x z|
@@ -493,6 +494,49 @@ theorem step2_pointwise_short (h914 : lemma_9_14_statement)
             Real.exp (-α * euclideanSq (x - y) / (4 * T)) := by
           rw [eT, hΦα]; unfold phiShort; ring
 
+/-- **The random variable of `lemma_9_19_statement` is measurable** for correctors with jointly
+measurable potentials: almost surely the space integral agrees, at every `t′ ∈ (0, t + s)`, with
+the measurable version of `exists_measurable_integrand_9_19` (`m(·, y)` differentiable by (9.63),
+the heat averages of the correctors a.s. differentiable), whose time integral is measurable. -/
+theorem aemeasurable_integral_9_19 {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ)
+    {P : Measure (CoefficientField d Λ)} (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+    (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+    (ψ : (k : Fin d) → Corrector P (unitVector k)) (hG : IsGreenFunctionData P G DxG DyG)
+    (hψm : ∀ k : Fin d, Measurable
+      (fun p : CoefficientField d Λ × Vec d => (ψ k).potential p.1 p.2))
+    (x y : Vec d) {t s : ℝ} (ht0 : 0 < t) (hs0 : 0 ≤ s) :
+    AEMeasurable (fun a => |∫ t' in t..(t + s), ∫ z,
+      (deriv (fun τ => twoScaleFirstMoment (homogenizedMatrix P) (G a)
+          (fun k => (ψ k).potential a) τ z y) t' * G a (t + s - t') x z +
+        dot ((a z).mulVec (twoScaleFirstMomentGrad (homogenizedMatrix P) (G a)
+            (fun k => (ψ k).potential a) (fun k => (ψ k).grad a) t' z y))
+          (DyG a (t + s - t') x z))|) P := by
+  obtain ⟨Cm, hCm⟩ := Lemma914.estimate_9_63_of hE1 hΛ
+  have hm : ∀ a, ∀ τ, 0 < τ → DifferentiableAt ℝ (fun τ' => greenFirstMoment (G a) τ' y) τ :=
+    fun a τ hτ => (hCm G DxG DyG hG.family a τ hτ y).1
+  obtain ⟨It, hItm, hIt⟩ := exists_measurable_integrand_9_19 (homogenizedMatrix P) hG.family
+    (u := fun k a z => (ψ k).potential a z) hψm (Du := fun k a z => (ψ k).grad a z)
+    (fun k => (ψ k).measurable_grad) x y (t + s)
+  have hF : Measurable (fun a => ∫ t' in t..(t + s), It (a, t')) := by
+    have h1 : Measurable (fun a => ∫ t' in Ioc t (t + s), It (a, t')) :=
+      (hItm.stronglyMeasurable.integral_prod_right'
+        (ν := (volume : Measure ℝ).restrict (Ioc t (t + s)))).measurable
+    have e : (fun a => ∫ t' in t..(t + s), It (a, t')) =
+        fun a => ∫ t' in Ioc t (t + s), It (a, t') :=
+      funext fun a => intervalIntegral.integral_of_le (by linarith)
+    rw [e]
+    exact h1
+  refine (measurable_abs.comp hF).aemeasurable.congr ?_
+  filter_upwards [ae_all_iff.2 fun k => (ψ k).ae_heatCalculusData hΛ] with a hH
+  simp only [Function.comp_apply]
+  congr 1
+  refine intervalIntegral.integral_congr_ae ?_
+  filter_upwards [ae_ne_real (t + s)] with t' hne ht'
+  rw [uIoc_of_le (by linarith)] at ht'
+  exact (hIt a (hm a)
+    (fun k τ hτ => ((hasDerivAt_correctorHeatAverage (hH k) y).1 τ hτ).differentiableAt) t'
+    ⟨by linarith [ht'.1], lt_of_le_of_ne ht'.2 hne⟩).symm
+
 /-! ## (R5): (9.82) for `1 ≤ t ≤ s < 2` -/
 
 /-- ROUTE DEVIATION (erratum L919-tau): **Lemma 9.19, (9.82), for `1 ≤ t ≤ s < 2`**, in the objects
@@ -586,34 +630,7 @@ theorem lemma_9_19_short (h914 : lemma_9_14_statement) (hb20 : duhamelTwoScale_s
     simp only
     rw [abs_mul, abs_mul, abs_sub_comm]
   -- the random variable is measurable (the measurable version of the integrand)
-  obtain ⟨It, hItm, hIt⟩ := exists_measurable_integrand_9_19 (homogenizedMatrix P) hG.family
-    (u := fun k a z => (ψ k).potential a z) hψm (Du := fun k a z => (ψ k).grad a z)
-    (fun k => (ψ k).measurable_grad) x y (t + s)
-  have hF : Measurable (fun a => ∫ t' in t..(t + s), It (a, t')) := by
-    have h1 : Measurable (fun a => ∫ t' in Ioc t (t + s), It (a, t')) :=
-      (hItm.stronglyMeasurable.integral_prod_right'
-        (ν := (volume : Measure ℝ).restrict (Ioc t (t + s)))).measurable
-    have e : (fun a => ∫ t' in t..(t + s), It (a, t')) =
-        fun a => ∫ t' in Ioc t (t + s), It (a, t') :=
-      funext fun a => intervalIntegral.integral_of_le (by linarith)
-    rw [e]
-    exact h1
-  have hmeasψ : AEMeasurable (fun a => |∫ t' in t..(t + s), ∫ z,
-      (deriv (fun τ => twoScaleFirstMoment (homogenizedMatrix P) (G a)
-          (fun k => (ψ k).potential a) τ z y) t' * G a (t + s - t') x z +
-        dot ((a z).mulVec (twoScaleFirstMomentGrad (homogenizedMatrix P) (G a)
-            (fun k => (ψ k).potential a) (fun k => (ψ k).grad a) t' z y))
-          (DyG a (t + s - t') x z))|) P := by
-    refine (measurable_abs.comp hF).aemeasurable.congr ?_
-    filter_upwards [ae_all_iff.2 fun k => (ψ k).ae_heatCalculusData hΛ] with a hH
-    simp only [Function.comp_apply]
-    congr 1
-    refine intervalIntegral.integral_congr_ae ?_
-    filter_upwards [ae_ne_real (t + s)] with t' hne ht'
-    rw [uIoc_of_le (by linarith)] at ht'
-    exact (hIt a (hm a)
-      (fun k τ hτ => ((hasDerivAt_correctorHeatAverage (hH k) y).1 τ hτ).differentiableAt) t'
-      ⟨by linarith [ht'.1], lt_of_le_of_ne ht'.2 hne⟩).symm
+  have hmeasψ := aemeasurable_integral_9_19 hΛ hE1 G DxG DyG ψ hG hψm x y ht0 hs0.le
   -- the transfer back to `φ`, and (R5)
   have htr' := htr x y t s ht0 hs0.le
   refine (hXos.of_le_ae (hmeasψ.congr htr'.symm) ?_).mono_scale ?_
