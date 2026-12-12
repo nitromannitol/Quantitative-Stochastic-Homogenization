@@ -1768,7 +1768,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   that it is `O_{s₁}(C T^{-1/2})` as the interpolation lemma needs (the draft's `|𝕏| + C` is not).
   Item 9 in part: `S(T, ·)` jointly measurable (filled gap, `uniformLocalizationJ1Full_holds_measurable`) and the
   measurability lemma for `S_k` (`p427_measurable_integral_mul_of_joint`); `Ξ_e = Σ e_j Ξ_{e_j}`
-  (`p427_ae_xi_doubleHalf_eq_sum`); open: in Step 6 the definition of `S_k` with its `F(Ã_k)`-measurability
+  (`p427_ae_xi_doubleHalf_eq_sum`); `|Φ(T) ∗ Ξ_e(x) − S(T, x)e| = O_s(C T^{-(1+3δ/2)/2})` (`p427_step6_pointwise`,
+  `Proposition427Step6.lean`); open: in Step 6 the definition of `S_k` with its `F(Ã_k)`-measurability
   (`U = supp ∇Ψ_k`, `V = Ã_k`) and (4.163^ā); the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives

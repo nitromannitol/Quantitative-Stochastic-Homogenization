@@ -656,8 +656,8 @@ private theorem aeOsBound_matSum_l369 {Ω : Type*} [MeasurableSpace Ω] {P : Mea
   refine h2.mono_scale (le_of_eq ?_)
   simp
 
-/-- `|ā_{ij}| ≤ Λ`. -/
-private theorem abs_homogenized_le_l369 {Λ : ℝ} {A : Mat d} (hs : Aᵀ = A)
+/-- `|ā_{ij}| ≤ Λ` for a symmetric `ā` with `|āξ| ≤ Λ|ξ|` (the bound `A = Λ` of item 8). -/
+theorem p427_abs_homogenized_le {Λ : ℝ} {A : Mat d} (hs : Aᵀ = A)
     (hB : HomogenizedMatrixBounds A Λ) (hΛ : 0 ≤ Λ) (i j : Fin d) : |A i j| ≤ Λ := by
   have h1 := abs_apply_le_euclideanNorm (A *ᵥ unitVector j) i
   have h2 := euclideanNorm_homogenized_mulVec_le hs hB hΛ (unitVector j)
@@ -838,7 +838,7 @@ theorem p427_step6_quadratic {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (
   have hθ1 : θ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hT (by norm_num)
   have hdet : IsUnit S.homogenized.det :=
     BaseExponent.isUnit_det_of_coercive fun ξ => (S.homogenizedMatrixBounds hΛ0.le ξ).1
-  have hA : ∀ k l, |S.homogenized k l| ≤ Λ := abs_homogenized_le_l369 S.symmetric
+  have hA : ∀ k l, |S.homogenized k l| ≤ Λ := p427_abs_homogenized_le S.symmetric
     (S.homogenizedMatrixBounds hΛ0.le) hΛ0.le
   obtain ⟨hX0, hP0⟩ := p427HatX_homogenizedJ1 S.symmetric hdet
   set D : CoefficientField 2 Λ → Vec 2 → Vec 2 → ℝ :=
