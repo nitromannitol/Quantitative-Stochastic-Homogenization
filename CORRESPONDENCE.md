@@ -3505,9 +3505,11 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - `QSH.lemma_9_8`: `lemma_9_8_of` with Proposition E.1 and b16 supplied. Status: composition, no step of the book.
 - `QSH.lemma_9_5_of_inputs`: `lemma_9_5_of` with b16, Proposition E.1 and Lemma 9.2 supplied; open input: Lemma 9.6.
   Status: composition, no step of the book.
-- `QSH.lemma_9_6_of_inputs`: `lemma_9_6_of` with Proposition E.1 and the case `Λ = 1` (`heatKernelIsGreen`) supplied;
-  open inputs: Theorem 8.20 (team B), c62 `homogenizationDataContinuous_statement`. Status: composition, no step of
-  the book.
+- `QSH.homogenizationDataContinuous`: c62 `homogenizationDataContinuous_statement`, from
+  `homogenizationDataExists_continuous` (continuity conjunct of `HasContinuousPotentials`). Status: composition, no
+  step of the book.
+- `QSH.lemma_9_6_of_inputs`: `lemma_9_6_of` with Proposition E.1, c62 (`homogenizationDataContinuous`) and the case
+  `Λ = 1` (`heatKernelIsGreen`) supplied; open input: Theorem 8.20 (team B). Status: composition, no step of the book.
 - `QSH.lemma_9_10_of_inputs`: `lemma_9_10_of` with Proposition E.1, Lemmas 9.3, 9.4 and the quenched bound
   (`quenchedGreenGradient_9_10 propositionE1_holds`) supplied; open input: Lemma 9.9. Status: composition, no step of
   the book.
