@@ -29,9 +29,11 @@ Defined and proved here:
   `|∫ ∂_iΨ_ρ 𝕏_{ij} − ∫ ∂_iΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} ρ)`
   (`p427_step6_integral_sub`);
 * item 9, the heat symmetry: almost surely `∫ Ξ_{e,i} Φ(T) ∗ g = Σ_j e_j ∫ g 𝕏_{ij}(·, √T)`
-  (`p427_ae_integral_xi_heatSmooth_eq`).
+  (`p427_ae_integral_xi_heatSmooth_eq`);
+* item 9, (4.163^ā) at a time `T ≥ 1`: `|S_k − Y_k| = O_s(C T^{1/2} ρ⁻¹ + C T^{-(1+3δ/2)/2} ρ)`
+  for `|e| ≤ 1` (`p427_step6_sk_time`).
 
-Open (item 9): (4.163^ā), `|S_k − Y_k| = O_s(C (r2^k)^{-δ₅})`.
+Open (item 9): (4.163^ā) at `T = T_k`, `|S_k − Y_k| = O_s(C (r2^k)^{-δ₅})`.
 -/
 
 open MeasureTheory Matrix
@@ -607,5 +609,125 @@ theorem p427_ae_integral_xi_heatSmooth_eq {Λ : ℝ} (hΛ : 1 < Λ)
   refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
   simp only [p427XiAvg]
   rw [heatSmooth_eq_integral_heatKernel hT0]
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9, (4.163^ā) at a time `T ≥ 1`: with `δ` and
+`J₁^{(δ)}` of `p427_step6_pointwise`, for `|e| ≤ 1`,
+`|S_k − Y_k| = O_s(C T^{1/2} ρ⁻¹ + C T^{-(1+3δ/2)/2} ρ)`, where `S_k = −∫ ∇Ψ_ρ · S(T, ·)e`
+(`p427Sk`) and `Y_k = −∫ ∇Ψ_ρ · Ξ_e` is the commutator form of the `k`-th term (item 4). The
+two terms are Step 5 (`p427_step5_psi`) and Lemma A.4 (`p427_step6_integral_sub`), joined by
+the heat symmetry `p427_ae_integral_xi_heatSmooth_eq`. -/
+theorem p427_step6_sk_time {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s < 2)
+    {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) :
+    ∃ δ C : ℝ, 0 < δ ∧ 1 + 2 * δ ≤ 2 / s ∧ 0 < C ∧
+      ∃ Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ,
+      (∀ (abar : Mat 2) (T : ℝ), 0 ≤ T → ∀ (U V : Set (Vec 2)), MeasurableSet U →
+        (∀ x ∈ U, ball x (T ^ ((1 + δ) / 2)) ⊆ V) → ∀ i j : Fin 2,
+        @Measurable (CoefficientField 2 Λ × Vec 2) ℝ
+          (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+          (fun w => U.indicator (fun x => p427LocalS Jδ abar w.1 x T i j) w.2)) ∧
+      ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ (S : HomogenizationData P)
+        (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (Q : Mat 2), IsUnit Q.det → 1 ≤ |Q.det| →
+        (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) → ‖p427MulVecCLM Q⁻¹‖ ≤ K →
+        ∀ ρ : ℝ, 0 < ρ → ∀ T : ℝ, 1 ≤ T →
+        AEOsBound P (fun w => |p427Sk Jδ S.homogenized
+            (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) T e w -
+          -∑ i, ∫ x, p427Xi S.doubleHalf w e x i *
+            coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x|) s
+          (C * (T ^ (1 / 2 : ℝ) * ρ⁻¹) + C * (T ^ (-(1 + 3 * δ / 2) / 2) * ρ)) := by
+  obtain ⟨δ, Cp, L, κ, hδ, hδs, hCp, hL, hκ, Jδ, hjoint, hA⟩ :=
+    p427_step6_integral_sub hΛ hs1 hs2 ha hη h0 h1 K
+  obtain ⟨C5, hC5, h5⟩ := p427_step5_psi hΛ (by linarith : (0 : ℝ) < s) hs2 ha hη h0 h1 K
+  obtain ⟨L', κ', -, -, hw⟩ := p427_coordinateDerivative_psi_bounds ha hη h0 h1 K
+  set C : ℝ := 2 * C5 + 16 * Cp * κ ^ 2 * L with hC
+  refine ⟨δ, C, hδ, hδs, by positivity, Jδ, hjoint, ?_⟩
+  intro P hP S e he Q hQ hQ1 hQK hQiK ρ hρ T hT
+  have := hP.1
+  have hT0 : 0 < T := by linarith
+  set Ψ := p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b) with hΨ
+  set X : Fin 2 → Fin 2 → CoefficientField 2 Λ → ℝ := fun i j w =>
+    ∫ x, coordinateDerivative i Ψ x * p427XiAvg S.doubleHalf w x (Real.sqrt T) i j with hX
+  set H : Fin 2 → Fin 2 → CoefficientField 2 Λ → ℝ := fun i j w =>
+    ∫ x, coordinateDerivative i Ψ x * p427LocalS Jδ S.homogenized w x T i j with hH
+  set Y : Fin 2 → CoefficientField 2 Λ → ℝ := fun i w =>
+    ∫ x, p427Xi S.doubleHalf w e x i * coordinateDerivative i Ψ x with hY
+  set Yh : Fin 2 → CoefficientField 2 Λ → ℝ := fun i w =>
+    ∫ x, p427Xi S.doubleHalf w e x i * heatSmooth T (coordinateDerivative i Ψ) x with hYh
+  have hgm : ∀ i : Fin 2, Measurable (coordinateDerivative i Ψ) := fun i =>
+    measurable_fderiv_apply_const ℝ _ _
+  -- the heat symmetry
+  have hid : ∀ᵐ w ∂P, ∀ i, Yh i w = ∑ j, e j * X i j w := by
+    refine ae_all_iff.2 fun i => ?_
+    obtain ⟨hpt, hsupp, -, -⟩ := hw Q hQ hQ1 hQK hQiK ρ hρ i
+    refine p427_ae_integral_xi_heatSmooth_eq hΛ hP S he hT (hgm i) hpt (ρ := κ' * ρ)
+      (fun z hz => ?_) i
+    have h' : euclideanNorm (z - 0) < κ' * ρ := hsupp z hz
+    rw [sub_zero] at h'
+    exact (norm_le_euclideanNorm z).trans h'.le
+  -- the pointwise domination
+  have hle : ∀ᵐ w ∂P, |(-∑ i, ∑ j, e j * H i j w) - -∑ i, Y i w| ≤
+      ∑ i, |Y i w - Yh i w| + ∑ i, ∑ j, |X i j w - H i j w| := by
+    filter_upwards [hid] with w hw
+    have hb : ∀ (j : Fin 2) (B : ℝ), -|B| ≤ e j * B ∧ e j * B ≤ |B| := fun j B => by
+      have hej : |e j| ≤ 1 := (abs_apply_le_euclideanNorm e j).trans he
+      have h2 : |e j * B| ≤ |B| := by
+        rw [abs_mul]
+        exact mul_le_of_le_one_left (abs_nonneg _) hej
+      exact abs_le.1 h2
+    simp only [Fin.sum_univ_two, hw]
+    have h00 := hb 0 (X 0 0 w - H 0 0 w)
+    have h01 := hb 1 (X 0 1 w - H 0 1 w)
+    have h10 := hb 0 (X 1 0 w - H 1 0 w)
+    have h11 := hb 1 (X 1 1 w - H 1 1 w)
+    have hA0 := abs_le.1 (le_refl |Y 0 w - (e 0 * X 0 0 w + e 1 * X 0 1 w)|)
+    have hA1 := abs_le.1 (le_refl |Y 1 w - (e 0 * X 1 0 w + e 1 * X 1 1 w)|)
+    rw [abs_le]
+    constructor
+    · nlinarith [h00.1, h01.1, h10.1, h11.1, hA0.1, hA1.1]
+    · nlinarith [h00.2, h01.2, h10.2, h11.2, hA0.2, hA1.2]
+  -- the `O_s` bound of the domination
+  have hZ : AEOsBound P (fun w => ∑ i, |Y i w - Yh i w| + ∑ i, ∑ j, |X i j w - H i j w|) s
+      ((∑ _i : Fin 2, C5 * T ^ (1 / 2 : ℝ) * ρ⁻¹) +
+        ∑ _i : Fin 2, ∑ _j : Fin 2, Cp * T ^ (-(1 + 3 * δ / 2) / 2) * (4 * κ ^ 2 * L * ρ)) :=
+    (aeOsBound_finset_sum Finset.univ Finset.univ_nonempty hs1 fun i _ =>
+      h5 P hP S e he i i T hT Q hQ hQ1 hQK hQiK ρ hρ).add
+    (aeOsBound_finset_sum Finset.univ Finset.univ_nonempty hs1 fun i _ =>
+      aeOsBound_finset_sum Finset.univ Finset.univ_nonempty hs1 fun j _ =>
+        (hA P hP S Q hQ hQ1 hQK hQiK ρ hρ T hT i j).2) hs1
+  -- measurability
+  have hHm : ∀ i j, Measurable (H i j) := fun i j => by
+    have hm := p427_measurable_localS_uncurry (hjoint S.homogenized T hT0.le Set.univ Set.univ
+      MeasurableSet.univ (fun _ _ => Set.subset_univ _) i j)
+    exact (((hgm i).comp measurable_snd).mul (hm.comp measurable_swap)).stronglyMeasurable
+      |>.integral_prod_right' |>.measurable
+  have hYm : ∀ i, Measurable (Y i) := fun i => by
+    have hver : ∀ w, ∀ᵐ x ∂(volume : Measure (Vec 2)),
+        p427Xi S.doubleHalf w e x i * coordinateDerivative i Ψ x =
+          2 * p427XiVersion S w ((1 / 2 : ℝ) • e) x i * coordinateDerivative i Ψ x := fun w => by
+      filter_upwards [ae_p427XiVersion_eq S w ((1 / 2 : ℝ) • e)] with x hx
+      rw [p427Xi_doubleHalf, hx]
+      simp only [Pi.smul_apply, smul_eq_mul]
+    have e1 : Y i = fun w => ∫ x, 2 * p427XiVersion S w ((1 / 2 : ℝ) • e) x i *
+        coordinateDerivative i Ψ x := funext fun w => integral_congr_ae (hver w)
+    rw [e1]
+    exact ((measurable_const.mul (measurable_p427XiVersion S ((1 / 2 : ℝ) • e) i)).mul
+      ((hgm i).comp measurable_snd)).stronglyMeasurable |>.integral_prod_right' |>.measurable
+  have hm : Measurable fun w => |(-∑ i, ∑ j, e j * H i j w) - -∑ i, Y i w| := by
+    simp only [Fin.sum_univ_two]
+    exact ((((((hHm 0 0).const_mul _).add ((hHm 0 1).const_mul _)).add
+      (((hHm 1 0).const_mul _).add ((hHm 1 1).const_mul _))).neg).sub
+      (((hYm 0).add (hYm 1)).neg)).abs
+  refine (hZ.of_le_ae hm.aemeasurable hle).mono_scale ?_
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hX0 : 0 ≤ T ^ (1 / 2 : ℝ) * ρ⁻¹ := by
+    have := Real.rpow_nonneg hT0.le (1 / 2 : ℝ)
+    positivity
+  have hY0 : 0 ≤ T ^ (-(1 + 3 * δ / 2) / 2) * ρ := by
+    have := Real.rpow_nonneg hT0.le (-(1 + 3 * δ / 2) / 2)
+    positivity
+  have hk : 0 ≤ 16 * Cp * κ ^ 2 * L := by positivity
+  rw [hC]
+  push_cast
+  nlinarith [mul_nonneg hk hX0, mul_nonneg hC5.le hY0]
 
 end QSH
