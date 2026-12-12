@@ -13,7 +13,7 @@ K̃(t′, z) := τ(t′)K(t′, z, y) + (1 − τ(t′))K̄(z).
 Notice that (9.83) is indeed satisfied, so that (9.84) is valid."
 
 Contents:
-* `cutoff t s` (the book's `τ`, see the filled gap below) and its right derivative `cutoffDeriv`;
+* `cutoff t s` (the book's `τ`) and its right derivative `cutoffDeriv`;
 * `terminalExpansion` (the book's `K̄`) and its coefficients `terminalCoeffA`, `terminalCoeffB`
   in the two-scale class `A + ∑_k B_k φ_{e_k}`;
 * `combo` (the book's `K̃` coefficient by coefficient) and `comboTime` (its time density);
@@ -21,10 +21,9 @@ Contents:
   `duhamelTwoScale_statement` (b20) when those of `K` are (and are differentiable in time);
 * the endpoint values (9.83).
 
-Filled gap (ruling L919-tau, lead answer to the c95 scout, question 3): (9.83) degenerates for
-`s < 2`. The printed `τ(t) = 1 ∧ (s − 1)` is `< 1` for `s ∈ [1, 2)`, so `K̃(t, ·) = K(t, ·, y)`
-fails. For `s ≥ 2` we take the book's `τ`; for `s ∈ [1, 2)` we take `τ ≡ 1`, so `K̃ = K` (no
-cut-off), and the whole interval `[t, t + s]`, of length `≤ 2`, is estimated as in Step 2.
+(9.83) holds for `s ≥ 2` (`cutoff_left`, `cutoff_right`). For `s ∈ [1, 2)` the printed `τ` has
+`τ(t) = s − 1 < 1`; that case is proved without `τ`, by erratum L919-tau (approved, lc-coord2,
+11 Dec 2026; DEVIATIONS.md, `Lemma919Short.lean`).
 -/
 
 open MeasureTheory Set Filter
@@ -40,107 +39,83 @@ variable {d : ℕ}
 
 /-! ## The cut-off `τ` -/
 
-/-- **The cut-off `τ` of (9.83)**, `τ(t′) = 1 ∧ (t + s − 1 − t′) ∨ 0` for `s ≥ 2`, and `τ ≡ 1`
-for `s < 2` (filled gap L919-tau: (9.83) degenerates for `s < 2`). -/
+/-- **The cut-off `τ` of (9.83)**, `τ(t′) = 1 ∧ (t + s − 1 − t′) ∨ 0`, as printed. For `s ∈ [1, 2)`
+it is not used (erratum L919-tau, `Lemma919Short.lean`). -/
 def cutoff (t s t' : ℝ) : ℝ :=
-  if 2 ≤ s then min 1 (max (t + s - 1 - t') 0) else 1
+  min 1 (max (t + s - 1 - t') 0)
 
-/-- **The right derivative of `τ`**: `−1` on `[t + s − 2, t + s − 1)` (for `s ≥ 2`), `0`
-elsewhere. -/
+/-- **The right derivative of `τ`**: `−1` on `[t + s − 2, t + s − 1)`, `0` elsewhere. -/
 def cutoffDeriv (t s t' : ℝ) : ℝ :=
-  if 2 ≤ s ∧ t + s - 2 ≤ t' ∧ t' < t + s - 1 then -1 else 0
+  if t + s - 2 ≤ t' ∧ t' < t + s - 1 then -1 else 0
 
-theorem cutoff_mem_Icc (t s t' : ℝ) : cutoff t s t' ∈ Icc (0 : ℝ) 1 := by
-  unfold cutoff
-  split_ifs
-  · exact ⟨le_min zero_le_one (le_max_right _ _), min_le_left _ _⟩
-  · exact ⟨zero_le_one, le_rfl⟩
+theorem cutoff_mem_Icc (t s t' : ℝ) : cutoff t s t' ∈ Icc (0 : ℝ) 1 :=
+  ⟨le_min zero_le_one (le_max_right _ _), min_le_left _ _⟩
 
 theorem abs_cutoffDeriv_le (t s t' : ℝ) : |cutoffDeriv t s t'| ≤ 1 := by
   unfold cutoffDeriv
   split_ifs <;> simp
 
-theorem continuous_cutoff (t s : ℝ) : Continuous (cutoff t s) := by
-  unfold cutoff
-  split_ifs
-  · exact continuous_const.min ((continuous_const.sub continuous_id).max continuous_const)
-  · exact continuous_const
+theorem continuous_cutoff (t s : ℝ) : Continuous (cutoff t s) :=
+  continuous_const.min ((continuous_const.sub continuous_id).max continuous_const)
 
 theorem measurable_cutoffDeriv (t s : ℝ) : Measurable (cutoffDeriv t s) := by
   unfold cutoffDeriv
-  by_cases hs : 2 ≤ s
-  · have hm : MeasurableSet {t' : ℝ | t + s - 2 ≤ t' ∧ t' < t + s - 1} :=
-      measurableSet_Ici.inter measurableSet_Iio
-    simp only [hs, true_and]
-    exact Measurable.ite hm measurable_const measurable_const
-  · simp only [hs, false_and, ↓reduceIte]
-    exact measurable_const
+  have hm : MeasurableSet {t' : ℝ | t + s - 2 ≤ t' ∧ t' < t + s - 1} :=
+    measurableSet_Ici.inter measurableSet_Iio
+  exact Measurable.ite hm measurable_const measurable_const
 
-/-- `τ(t) = 1` (the first half of (9.83)), for every `s`. -/
-theorem cutoff_left (t s : ℝ) : cutoff t s t = 1 := by
-  unfold cutoff
-  split_ifs with h2
-  · exact min_eq_left (le_max_of_le_left (by linarith))
-  · rfl
+/-- `τ(t) = 1` (the first half of (9.83)), for `s ≥ 2`. -/
+theorem cutoff_left {t s : ℝ} (hs : 2 ≤ s) : cutoff t s t = 1 :=
+  min_eq_left (le_max_of_le_left (by linarith))
 
-/-- `τ(t + s) = 0` for `s ≥ 2` (the second half of (9.83)). -/
-theorem cutoff_right {t s : ℝ} (hs : 2 ≤ s) : cutoff t s (t + s) = 0 := by
+/-- `τ(t + s) = 0` (the second half of (9.83)). -/
+theorem cutoff_right (t s : ℝ) : cutoff t s (t + s) = 0 := by
   unfold cutoff
-  rw [ite_eq_left hs, max_eq_right (by linarith), min_eq_right zero_le_one]
+  rw [max_eq_right (by linarith), min_eq_right zero_le_one]
 
 /-- `τ` has the right derivative `cutoffDeriv` at every point. -/
 theorem hasDerivWithinAt_cutoff (t s r : ℝ) :
     HasDerivWithinAt (cutoff t s) (cutoffDeriv t s r) (Ioi r) r := by
-  by_cases hs : 2 ≤ s
-  · set c := t + s - 1
-    have hτ : ∀ u, cutoff t s u = min 1 (max (c - u) 0) := fun u => by
-      simp only [cutoff, ite_eq_left hs, c]
-    rcases lt_or_ge r (c - 1) with h1 | h1
-    · -- `τ = 1` near `r`
-      have hd : cutoffDeriv t s r = 0 := by
-        simp only [cutoffDeriv, c] at h1 ⊢
-        rw [ite_eq_right_iff]
-        intro h
-        linarith [h.2.1]
-      rw [hd]
-      refine (hasDerivWithinAt_const r (Ioi r) (1 : ℝ)).congr_of_eventuallyEq ?_ ?_
-      · filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds h1)] with u hu
-        rw [hτ, max_eq_left (by simp only [mem_Iio] at hu; linarith),
-          min_eq_left (by simp only [mem_Iio] at hu; linarith)]
-      · rw [hτ, max_eq_left (by linarith), min_eq_left (by linarith)]
-    · rcases lt_or_ge r c with h2 | h2
-      · -- `τ = c − u` on `[r, c)`
-        have hd : cutoffDeriv t s r = -1 := by
-          simp only [cutoffDeriv, c] at h1 h2 ⊢
-          rw [ite_eq_left ⟨hs, by linarith, h2⟩]
-        rw [hd]
-        have hlin : HasDerivWithinAt (fun u : ℝ => c - u) (-1) (Ioi r) r := by
-          simpa using ((hasDerivAt_id r).const_sub c).hasDerivWithinAt
-        refine hlin.congr_of_eventuallyEq ?_ ?_
-        · have hmem : Ioo r c ∈ 𝓝[>] r := Ioo_mem_nhdsGT h2
-          filter_upwards [hmem] with u hu
-          rw [hτ, max_eq_left (by linarith [hu.2]), min_eq_right (by linarith [hu.1])]
-        · rw [hτ, max_eq_left (by linarith), min_eq_right (by linarith)]
-      · -- `τ = 0` on `[c, ∞)`
-        have hd : cutoffDeriv t s r = 0 := by
-          simp only [cutoffDeriv, c] at h2 ⊢
-          rw [ite_eq_right_iff]
-          intro h
-          linarith [h.2.2]
-        rw [hd]
-        refine (hasDerivWithinAt_const r (Ioi r) (0 : ℝ)).congr_of_eventuallyEq ?_ ?_
-        · filter_upwards [self_mem_nhdsWithin] with u hu
-          simp only [mem_Ioi] at hu
-          rw [hτ, max_eq_right (by linarith), min_eq_right zero_le_one]
-        · rw [hτ, max_eq_right (by linarith), min_eq_right zero_le_one]
-  · have hd : cutoffDeriv t s r = 0 := by
-      simp only [cutoffDeriv]
+  set c := t + s - 1
+  have hτ : ∀ u, cutoff t s u = min 1 (max (c - u) 0) := fun u => rfl
+  rcases lt_or_ge r (c - 1) with h1 | h1
+  · -- `τ = 1` near `r`
+    have hd : cutoffDeriv t s r = 0 := by
+      simp only [cutoffDeriv, c] at h1 ⊢
       rw [ite_eq_right_iff]
       intro h
-      exact absurd h.1 hs
-    have hτ : cutoff t s = fun _ => (1 : ℝ) := funext fun u => by simp [cutoff, hs]
-    rw [hd, hτ]
-    exact hasDerivWithinAt_const r (Ioi r) (1 : ℝ)
+      linarith [h.1]
+    rw [hd]
+    refine (hasDerivWithinAt_const r (Ioi r) (1 : ℝ)).congr_of_eventuallyEq ?_ ?_
+    · filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds h1)] with u hu
+      rw [hτ, max_eq_left (by simp only [mem_Iio] at hu; linarith),
+        min_eq_left (by simp only [mem_Iio] at hu; linarith)]
+    · rw [hτ, max_eq_left (by linarith), min_eq_left (by linarith)]
+  · rcases lt_or_ge r c with h2 | h2
+    · -- `τ = c − u` on `[r, c)`
+      have hd : cutoffDeriv t s r = -1 := by
+        simp only [cutoffDeriv, c] at h1 h2 ⊢
+        rw [ite_eq_left ⟨by linarith, h2⟩]
+      rw [hd]
+      have hlin : HasDerivWithinAt (fun u : ℝ => c - u) (-1) (Ioi r) r := by
+        simpa using ((hasDerivAt_id r).const_sub c).hasDerivWithinAt
+      refine hlin.congr_of_eventuallyEq ?_ ?_
+      · have hmem : Ioo r c ∈ 𝓝[>] r := Ioo_mem_nhdsGT h2
+        filter_upwards [hmem] with u hu
+        rw [hτ, max_eq_left (by linarith [hu.2]), min_eq_right (by linarith [hu.1])]
+      · rw [hτ, max_eq_left (by linarith), min_eq_right (by linarith)]
+    · -- `τ = 0` on `[c, ∞)`
+      have hd : cutoffDeriv t s r = 0 := by
+        simp only [cutoffDeriv, c] at h2 ⊢
+        rw [ite_eq_right_iff]
+        intro h
+        linarith [h.2]
+      rw [hd]
+      refine (hasDerivWithinAt_const r (Ioi r) (0 : ℝ)).congr_of_eventuallyEq ?_ ?_
+      · filter_upwards [self_mem_nhdsWithin] with u hu
+        simp only [mem_Ioi] at hu
+        rw [hτ, max_eq_right (by linarith), min_eq_right zero_le_one]
+      · rw [hτ, max_eq_right (by linarith), min_eq_right zero_le_one]
 
 /-! ## The combination `K̃ = τK + (1 − τ)K̄`, coefficient by coefficient -/
 
