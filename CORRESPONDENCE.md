@@ -2116,7 +2116,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Hölder's inequality in space and time and Proposition D.2 (`propositionD2_fractional`) for the remainder;
   (D.24) with the contraction of the heat flow, the time `τ` taken in `(1/2, 1)` (the book: one `τ` between `1/4`
   and `1/2`; a FILL). The case `u ∈ L^p(ℝ^d)` is `propositionD1_fractional` (`S = {[]}`). Route audited
-  2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], is not formalized. (D.1) for
+  2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], is not formalized (see the
+  entry below). (D.1) for
   `α ∈ ℕ`: the first inequality is `propositionD1_integer_lower` (Step 2, statement batch b7, rework rw05, audit
   ra20); the second inequality is `propositionD1_integer_upper` (Step 1, statement batch b7; see the entry
   below). The local variant of the first inequality of (D.1) used for
@@ -2187,6 +2188,21 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `|∂_w Φ(t, ·) ∗ u|² ≤ |∇^k Φ(t, ·) ∗ u|²` summed over the `d^k` words (filled gap: the passage from the components of
   `∇^k u` to its norm). The right-hand side is the `L²(dt/t)` square function of (D.1) with
   `(t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|)² = t^{k−α} heatGradSq k t u x`. `α = 0` is included.
+- **Proposition D.1, the second inequality of (D.2), and (D.25)** (batch st-d2u). The statement
+  `propositionD1_fractional_upper_statement` (`AppD/PropositionD1FractionalUpperStatement.lean`) is on the class and
+  with the integrand of `propositionD1_distribution`: `(∫_0^1 t^{pα/2} ‖u ∗ Φ(t, ·)‖^p_{L^p} dt/t)^{1/p} ≤ C ‖u‖_{W^{−α,p}}`,
+  `α = m + β`, `p ∈ (1, ∞)` (statement only; proof open). Its printed proof (Step 2, AKM.txt 29967-29991) rests on
+  (D.25), "Δ^m f = u, f ∈ W^{2m−α,p}_loc, [f]_{W^{2m−α,p}} ⩽ C‖u‖_{W^{−α,p}}", which is false as printed:
+  ERRATUM E-D.25 (lc-chk2; lc-coord2 ruling, option (a)). Under the dilation `u ↦ u(·/λ)` the left side scales like
+  `λ^{α+d/p}` and the right side is at most of order `λ^{d/p}` (the norm (B.4) is tested against the full norm (B.3),
+  which contains `‖g‖_{L^q}`); example `d = 1`, `p = 3`, `α = 1/2`, `m = 1`. The corrected (D.25) is the named input
+  `besselLift_statement` (`AppD/LaplacianLiftStatement.lean`): `(1 − Δ)^M F = u` tested against `C_c^∞`,
+  `F ∈ W^{2M−α,p}(ℝ^d)` with its weak derivatives (`IsSobolevFamilyLp`), and the full norm (B.3)
+  `‖F‖_{W^{2M−α,p}} ≤ C ‖u‖_{W^{−α,p}}` (`fractionalSobolevFamilyNorm`), for `u` of finite norm; cited as the lifting
+  property of `W^{s,p} = B^s_{p,p}`, `s ∉ ℕ` (e.g. [128]), not as [128, Lemma 5.3.1], which is unverified. The book's
+  `m` is `M`, and `k ≤ 2M < k + 2`, `k > α` (written `m < k`) are kept as printed; `0 < d` is assumed. In the
+  printed route the term `j = M` of `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F` is the printed display, and the
+  terms `j < M` are added (lc-chk2's item 2). Status: open input (re-batch (a), waits for lc-chk MATCH).
 - **The observation of the proof of Proposition D.5** (`liftingObservation_statement`, `AppD/LiftingObservation.lean`;
   named input, ruling D5-obs, batch st-lift, statement approved by lc-coord2 2026-12-11 on lc-chk's check check-st-lift.md, 14 MATCH + 1 NOTE): AKM.txt 30018-30020, "We simply
   observe that `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`", part of the heat kernel characterization cited from
