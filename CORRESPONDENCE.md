@@ -249,6 +249,12 @@ of each module names the source files and commits.
   from Lemmas 4.21-4.22 on the classes `FlucLaw` (`uniformLocalizationJ1Full_of_flucApproximation`), and these from
   (4.91) (`flucApproximationEstimates_holds`): `uniformLocalizationJ1Full_holds`.
   Status: proved, printed route (route audit qa-328b PASS for Step 4).
+  Filled gap (E-4.27-S6 item 9), an internal strengthening (director's decision on qa-369 RESUME item 1; the frozen
+  statement is unchanged): the same construction (`familyJ1` of a localized family) gives a localized energy that is
+  moreover jointly measurable, `(a, x) ↦ 1_U(x) J₁^{(δ)}(a, x, r, p, q)` `F(V) ⊗ Borel`-measurable when
+  `B_{r^{1+δ}}(x) ⊆ V` for `x ∈ U` (`uniformLocalizationJ1Full_of_loc_pilotAll_measurable`,
+  `uniformLocalizationJ1Full_holds_measurable`, from `measurable_indicator_familyJ1`); the proof of
+  `uniformLocalizationJ1Full_of_loc_pilotAll` is now its first clause.
 - **Lemma 4.22** (`QSH.lemma_4_22`, `Ch05/Sec04/Lemma422.lean`; frozen statement `lemma_4_22_statement_l270`):
   under `Fluc(s, α)` with a bounded jointly measurable version of `J₁`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ > 0`,
   `0 < γ < α(1+δ) + δ`, `sγ < d` and `r ≥ 2`, `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every
@@ -1782,14 +1788,47 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   and (4.158^ā), with `G = −(2π)⁻¹ log|x|` and (4.156) for derivatives of order `m ≥ 1` only (erratum E-4.156: the
   printed `∫_0^∞ Φ dt` diverges in `d = 2`; `p427_iteratedFDeriv_logGreen`, `Proposition427Green.lean`); item 6, the
   `J₁` block algebra (`Proposition427Blocks.lean`); item 7, the interpolation of a coarse and a fine `O_s` bound
-  (`OsInterpolation.lean`); items 4-5, Steps 4-5 in the metric of `ā`: the `k`-th term is `−∫ ∇Ψ · Ξ_e` with
+  (`OsInterpolation.lean`); Step 0 of the erratum (amended 2026-12-10T02:41Z), the change of Gaussian at one
+  scale with the covariance field `W` in place of `V₁`: the bridge `p427AdaptedHeatKernel_frameRoot`, the identity
+  `∫ Φ^ā_r φ − ∫ Φ_r φ = ∫ W · ∇φ` (`p427_integral_covGaussian_sub_eq`), the scaling of `W` as derivative bounds of
+  its kernels, and `|∫ W · ∇φ_e| ≤ O_s(C)` through (4.149) on dyadic pieces (`p427_step0`;
+  `Proposition427Change.lean`);
+  items 4-5, Steps 4-5 in the metric of `ā`: the `k`-th term is `−∫ ∇Ψ · Ξ_e` with
   `Ξ_e = (a − ā)(e + ∇φ_e)` (`p427_term_eq_neg_integral_xi`), and Step 5 for `Ξ_e` with (4.2), (4.3) of Theorem 4.1,
   small heat times by (4.4) at `r = 1` (a fill) and Lemma A.4 (`p427_step5_l267`, `Proposition427Commutator.lean`).
   Step 7, (4.168), as printed: Lemma A.9 on each term and Lemma A.12 on the `K` classes `k mod K` in its colouring
   form, with `k*^{1/2} ≤ 2^{1/2}(log(R/r)/log 2)^{1/2}` (a fill) (`osBound_sum_sub_integral_of_separated`,
   `Proposition427Sum.lean`), and the separation of the annuli of the metric of `ā` for `|k − l| ≥ 5`
-  (`separatedByUnit_p427AdaptedAnnulus`). Open: Step 0 of the erratum, Step 5 at `χ = ∂_jΨ_k` and `|e| = 1`,
-  Step 6, the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
+  (`separatedByUnit_p427AdaptedAnnulus`). Step 5 at `χ = ∂_jΨ_k` and `|e| ≤ 1`: `Ψ_k` is a fixed test function
+  composed with `x ↦ (r2^k)⁻¹Q⁻¹x` (`p427Psi_scale_eq`), so `|Δ∂_jΨ_k| ≤ C (r2^k)^{-3}` (`p427_abs_coordLaplacian_psi_le`),
+  and the rate `O_s(C T^{1/2}(r2^k)^{-1})` for the correctors of `S.doubleHalf` by linearity in `e`
+  (`p427Xi_doubleHalf`, `p427_step5_psi`; Step 5 on the Euclidean ball `QSH.ball`).
+  Step 6, item 8 of the replacement (`Proposition427Local.lean`): `P_qq`, `B` and `𝕏̂ = (Bᵀ − āP_qq)ā` read off
+  the values of `J₁` at loads in `B₁` (`p427HatX`, `p427HatX_blockJ1`), Lipschitz in those values
+  (`p427_abs_hatX_sub_le`), and `S(T, x)` = `𝕏̂` of `J₁^{(δ)}(x, √T, ·, ·)` (`p427LocalS`):
+  `F(B_{T^{(1+δ)/2}}(x))`-measurable and `O_s(C T^{-(1+3δ/2)/2})` from `𝕏̂` of `J₁(Φ_{x,√T}, ·, ·)` by Theorem 4.6 (iv)
+  as printed with `ε = δ/2`, `1 + 2δ ≤ 2/s` (`p427_step6_localization`). Item 7 applied to the heat matrices:
+  almost surely `J₁(Φ_{x,r}, ·, ·) = blockJ1 𝔾 𝔽 M⁻¹` and `𝕏 = 𝔽 − ā𝔾` (`p427_ae_blocks`, from (4.8)); on
+  `Σ|𝔾 − I| ≤ 1/2`, `|𝕏 − 𝕏̂| ≤ 4Σ|𝕏|(Σ|𝔾 − I| + Σ|P_qq − ā⁻¹| Σ|ā|)` (`p427_abs_sub_hatX_le`, Neumann series);
+  with (4.2), (4.3) and Theorem 4.6 (ii)-(iii) (`J1Heat_sub_homogenizedJ1`) at `s₁ = (s + 2)/2` and the
+  interpolation lemma, `|𝕏 − 𝕏̂| = O_s(C T^{-(1+δ₃)/2})`, `δ₃ = (2 − s)/8`, for the correctors of `S.doubleHalf`
+  (`p427_step6_quadratic`, inputs `p427_step6_inputs_l369`). In this fill the fine bound is used on
+  `E = {Σ|𝔾 − I| ≤ 1/2}` only (no event on `P_qq` and no minimal scale: the `J₁` formula holds almost surely for
+  every `r > 0`), and the coarse bound off `E` is `|𝕏| + K_A Σ_loads|J₁ − J̄|` by Theorem 4.6 (ii)-(iii) again, so
+  that it is `O_{s₁}(C T^{-1/2})` as the interpolation lemma needs (the draft's `|𝕏| + C` is not).
+  Item 9 in part: `S(T, ·)` jointly measurable (filled gap, `uniformLocalizationJ1Full_holds_measurable`) and the
+  measurability lemma for `S_k` (`p427_measurable_integral_mul_of_joint`); `Ξ_e = Σ e_j Ξ_{e_j}`
+  (`p427_ae_xi_doubleHalf_eq_sum`); `|Φ(T) ∗ Ξ_e(x) − S(T, x)e| = O_s(C T^{-(1+3δ/2)/2})` (`p427_step6_pointwise`,
+  `Proposition427Step6.lean`); Lemma A.4 over `x` with the joint measurability of `𝕏` and `S(T, ·)`
+  (`p427_measurable_xiAvg_uncurry`, `p427_aeOsBound_integral_mul_sub`); `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` at
+  `T_k = (r2^{k−m})^{2/(1+δ)}` and its `F(Ã_k)`-measurability for `ā ≥ I` (`p427Sk`, `p427_measurable_sk`); the weight
+  bound `∫|∂_iΨ_ρ| ≤ Cρ` with `supp ∂_iΨ_ρ ⊆ B_{κρ}` (`p427_coordinateDerivative_psi_bounds`) and Lemma A.4 at this
+  weight, `|∫ ∂_iΨ_ρ 𝕏_{ij} − ∫ ∂_iΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} ρ)` (`p427_step6_integral_sub`); almost
+  surely `∫ Ξ_{e,i} Φ(T) ∗ g = Σ_j e_j ∫ g 𝕏_{ij}` (`p427_ae_integral_xi_heatSmooth_eq`); (4.163^ā) at a time `T ≥ 1`,
+  `|S_k − Y_k| = O_s(C T^{1/2} ρ⁻¹ + C T^{-(1+3δ/2)/2} ρ)` (`p427_step6_sk_time`); (4.163^ā) at `T = T_k`,
+  `|S_k − Y_k| = O_s(C (r2^k)^{-δ₅})` with `δ₅ = (δ/2)/(1+δ)` (`p427_step6_sk`, and for the `k`-th term
+  `Y_k = ∫ η_k ā∇G^ā · ∇φ_e` itself `p427_step6_sk_term`); open: the bound of `Σ E S_k` in Step 7 and the assembly of
+  the proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and
