@@ -31,6 +31,8 @@ above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.
   `r = √t/8`), as ruling L99-F2far requires;
 * `euclideanNorm_greenTwoScaleExpansionGrad_le`, `exists_far_gradH_le`: `∇ₓH` on the far balls
   `B_{√t/8}(z′) ⊆ B_R(y)`, `R ⩾ √t ⩾ X_σ(y)`, by (3.86) and Lemma 3.17 at the centre `y` (ruling L99-F2far);
+* `exists_one_add_pow_mul_exp_le`, `exists_exp_neg_le_rpow`: the polynomial factors absorbed by the Gaussian and
+  the far gain `e^{−ct} ⩽ C t^{−p}`, as printed in (F2);
 * `exists_far_gradP_le`: `∇P` on the far balls by Lemma 8.2 at the time slice and (E.7) (ruling L99-F2far).
 -/
 
@@ -676,6 +678,63 @@ theorem exists_far_gradH_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
               3 * Ae ^ 2 * d * d * VR * (C * (R / Real.sqrt t) ^ (d + 2)) * K ^ 2 :=
             add_le_add le_rfl (mul_le_mul_of_nonneg_left hkt hnn)
           _ = _ := by rw [hVR, hAe, hMc]; ring
+
+/-- **Absorption of polynomial factors by the Gaussian**: `(1 + u)^m e^{−cu²} ⩽ C(c, m)`. -/
+theorem exists_one_add_pow_mul_exp_le {c : ℝ} (hc : 0 < c) (m : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ u : ℝ, 0 ≤ u → (1 + u) ^ m * Real.exp (-(c * u ^ 2)) ≤ C := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · exact ⟨1, one_pos, fun u _ => by
+      simp only [pow_zero, one_mul]
+      exact Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg u])⟩
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  set c' := c / m with hc'
+  have hc'0 : 0 < c' := div_pos hc hm0
+  set L := max 1 (1 / c') with hL
+  refine ⟨2 ^ m * L ^ m, by positivity, fun u hu => ?_⟩
+  set x := u ^ 2 with hx
+  have hx0 : 0 ≤ x := sq_nonneg u
+  have h1 : 1 + u ≤ 2 * (1 + x) := by nlinarith [sq_nonneg (u - 1)]
+  have h2 : 1 + x ≤ L * (1 + c' * x) := by
+    have hL1 : 1 ≤ L := le_max_left _ _
+    have hL2 : 1 / c' ≤ L := le_max_right _ _
+    have : x ≤ L * (c' * x) := by
+      have := mul_le_mul_of_nonneg_right hL2 (mul_nonneg hc'0.le hx0)
+      rwa [one_div, inv_mul_cancel_left₀ hc'0.ne'] at this
+    nlinarith
+  have h3 : (1 + c' * x) ^ m ≤ Real.exp (c * x) := by
+    calc (1 + c' * x) ^ m ≤ (Real.exp (c' * x)) ^ m := by
+          gcongr
+          linarith [Real.add_one_le_exp (c' * x)]
+      _ = Real.exp (c * x) := by
+          rw [← Real.exp_nat_mul, hc']; congr 1; field_simp
+  calc (1 + u) ^ m * Real.exp (-(c * u ^ 2))
+      ≤ (2 * (L * (1 + c' * x))) ^ m * Real.exp (-(c * x)) := by
+        gcongr
+        exact h1.trans (by linarith)
+    _ = 2 ^ m * L ^ m * ((1 + c' * x) ^ m * Real.exp (-(c * x))) := by rw [mul_pow, mul_pow]; ring
+    _ ≤ 2 ^ m * L ^ m * (Real.exp (c * x) * Real.exp (-(c * x))) := by
+        gcongr
+    _ = 2 ^ m * L ^ m := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+
+/-- **The far gain**: `e^{−ct} ⩽ C(c, p) t^{−p}` for `t ⩾ 1`. -/
+theorem exists_exp_neg_le_rpow {c p : ℝ} (hc : 0 < c) (hp : 0 ≤ p) :
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 1 ≤ t → Real.exp (-(c * t)) ≤ C * t ^ (-p) := by
+  set n := ⌈p⌉₊ with hn
+  refine ⟨n.factorial / c ^ n, by positivity, fun t ht => ?_⟩
+  have ht0 : 0 < t := by linarith
+  have hfac := Real.pow_div_factorial_le_exp (c * t) (mul_pos hc ht0).le n
+  have htp : t ^ p ≤ t ^ n := by
+    rw [← Real.rpow_natCast]
+    exact Real.rpow_le_rpow_of_exponent_le ht (Nat.le_ceil p)
+  have htn : 0 < t ^ n := by positivity
+  rw [Real.rpow_neg ht0.le, Real.exp_neg, ← div_eq_mul_inv]
+  rw [inv_le_iff_one_le_mul₀ (Real.exp_pos _), div_mul_eq_mul_div, le_div_iff₀ (Real.rpow_pos_of_pos ht0 p), one_mul]
+  rw [mul_pow, div_le_iff₀ (by positivity)] at hfac
+  calc t ^ p ≤ t ^ n := htp
+    _ ≤ _ := by
+      have : c ^ n * t ^ n ≤ Real.exp (c * t) * n.factorial := hfac
+      rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+      nlinarith [Real.exp_pos (c * t)]
 
 end Lemma99Step2
 
