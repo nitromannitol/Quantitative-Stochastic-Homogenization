@@ -22,15 +22,16 @@ The proof (ruling 'qa-358l Step 4', checker steps 1-5):
 2. Lemma 3.35 on `E_{r/2}` for `w_r − q` (data the polynomial `Q − q`, Hölder seminorm `0`),
    `lemma335_real_trace`, gives `p_r ∈ Ā_k` with trace `Q − q` (step 3 of the checker).
 3. `‖p_r‖_{L̲²(E_{r/4})} ⩽ C r^{k−δ'}`, and the degree-`k` part of `p_r` has
-   `‖π_k p_r‖_{L̲²(E_1)} ⩽ C r^{−δ'}`: (3.27) on half balls
-   (`scalarRms_homogeneousComponents_halfBall`) and the homogeneity of `π_k p_r`
-   (`exists_trace_poly`). Condition 1 of the ruling: the coefficient bound is the equivalence
-   of norms on the polynomials of degree at most `k` over `E_1`, scaled to `E_r`; it is used in the
-   form "a finite-dimensional space of polynomials is closed in `L²(E_1)`, and a polynomial
-   vanishing a.e. on `E_1` is zero (G10)" (`eval_eq_zero_of_tendsto`).
+   `‖π_k p_r‖_{L̲²(E_1)} ⩽ C r^{−δ'}`: the coefficient bound is the proved half-ball (3.27)
+   (`scalarRms_homogeneousComponents_halfBall`, from the dilates `t_j E_r ⊆ E_r`), followed by
+   the homogeneity of `π_k p_r` (`exists_trace_poly`).
 4. Condition 2: restriction to the linear hyperplane `∂H_e` commutes with `π_k`
    (`eval_homogeneousComponent_eq_of_eqOn_hyperplane`), so `π_k p_r = π_k(Q − q)` on `∂H_e` for
-   every `r`, and this fixed polynomial vanishes on `∂H_e` by finite dimension (`h = 0`).
+   every `r`.
+5. Condition 1 of the ruling, used only here: this fixed polynomial vanishes on `∂H_e` by finite
+   dimension (`h = 0`), in the form "the polynomials of degree at most `k` vanishing on `∂H_e`
+   form a finite-dimensional, hence closed, subspace of `L²(E_1)` (equivalence of norms), and a
+   polynomial vanishing a.e. on `E_1` is zero (G10)" (`eval_eq_zero_of_tendsto`).
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial
@@ -180,7 +181,8 @@ private theorem eval_taylorPoly_zero (x : Vec (n + 1)) (k : ℕ) :
 
 /-- **Checker steps 2–4**: for `w` `ā`-harmonic in `E_{r/2}` with trace `Q` (`deg Q ⩽ k`) and
 `q = Pq ∈ Ā_k`, Lemma 3.35 with the trace of its polynomial (`lemma335_real_trace`, data the
-polynomial `Q − q`, Hölder seminorm `0`) applied to `w − q` on `E_{r/2}` gives `p ∈ Ā_k`,
+polynomial `Q − q`, Hölder seminorm `0`; in the library's mixed form the call is `g = 0`,
+`P₀ = q − Q`) applied to `w − q` on `E_{r/2}` gives `p ∈ Ā_k`,
 `p = Pp`, with trace `Q − q` on `∂H_e` and
 `‖π_k p‖_{L̲²(E_1)} ⩽ K r^{−k} ‖w − q‖_{L̲²(E_{r/2})}`:
 `‖p‖_{L̲²(E_{r/4})} ⩽ C ‖w − q‖_{L̲²(E_{r/2})}`,

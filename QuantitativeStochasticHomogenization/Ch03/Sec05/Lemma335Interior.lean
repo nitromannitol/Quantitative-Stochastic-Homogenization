@@ -53,7 +53,8 @@ private theorem norm_le_card_pow_mul_frob {m : ℕ}
 is applied to `v_r` for every order `m ⩽ k + 1` (the representatives agree on `E_r`, being
 continuous and a.e. equal), the operator norm is bounded by `d^m` times the Frobenius norm, and
 the Taylor polynomial of `v_r` at the boundary point `0` is `exists_boundaryTaylorPoly`; it is
-`ā`-harmonic since `v_r` solves the equation classically in `E_r`. -/
+`ā`-harmonic since `v_r` solves the equation classically in `E_r`. It vanishes on `∂H_e`
+(`eval_eq_zero_of_vanishesOnFrontierWithin`), since `v_r` has trace `0` there in the weak sense. -/
 theorem exists_halfBallTaylorPoly (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, HomogenizedMatrixBounds A Λ → ∀ e : Vec d,
       euclideanNorm e = 1 → ∀ r : ℝ, 0 < r → ∀ (w : Vec d → ℝ) (Gw : Vec d → Vec d),
