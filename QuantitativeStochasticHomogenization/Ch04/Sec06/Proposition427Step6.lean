@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec06.Proposition427Local
+import QuantitativeStochasticHomogenization.Ch04.Sec06.Proposition427Sum
 import QuantitativeStochasticHomogenization.Ch05.Sec05.Theorem532ZeroMean
 
 /-!
@@ -20,12 +21,15 @@ Defined and proved here:
 * item 9, Lemma A.4 over `x`: `(x, a) ↦ 𝕏_{ij}(a, x)` and `(x, a) ↦ S(T, x)_{ij}` are jointly
   measurable (`p427_measurable_xiAvg_uncurry`, `p427_measurable_localS_uncurry`), and
   `|∫ g 𝕏_{ij} − ∫ g S_{ij}| ≤ ∫ |g| |𝕏_{ij} − S_{ij}| = O_s(θ ∫|g|)` with the almost sure
-  integrability of `g 𝕏_{ij}` and `g S_{ij}` (`p427_aeOsBound_integral_mul_sub`, Lemma 5.36).
+  integrability of `g 𝕏_{ij}` and `g S_{ij}` (`p427_aeOsBound_integral_mul_sub`, Lemma 5.36);
+* item 9: the time `T_k = (r2^{k−m})^{2/(1+δ)}` (`p427StepTime`), `S_k = −∫ ∇Ψ_k · S(T_k, ·)e`
+  (`p427Sk`), and `S_k` is `F(Ã_k)`-measurable for `ā ≥ I` (`p427_measurable_sk`).
 
-Open (item 9): the definition of `S_k` with its `F(Ã_k)`-measurability, and (4.163^ā).
+Open (item 9): (4.163^ā), `|S_k − Y_k| = O_s(C (r2^k)^{-δ₅})`.
 -/
 
 open MeasureTheory Matrix
+open scoped ContDiff
 
 noncomputable section
 
@@ -204,5 +208,131 @@ theorem p427_aeOsBound_integral_mul_sub {Ω : Type*} [MeasurableSpace Ω] {P : M
     dsimp only
     rw [integral_congr_ae (hz F w), integral_congr_ae (hz H w)]
     simp
+
+/-! ## Item 9: the variables `S_k` and their `F(Ã_k)`-measurability -/
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: the time `T_k = (ρ 2^{-m})^{2/(1+δ)}` at the scale
+`ρ = r2^k` (the printed `T_k = (r2^{k−3})^{2/(1+ε)}` with `2^{-m}` in place of `2^{-3}`), so that
+the range of `S(T_k, x)` is `T_k^{(1+δ)/2} = ρ 2^{-m}` (`p427StepTime_rpow`). -/
+def p427StepTime (δ : ℝ) (m : ℕ) (ρ : ℝ) : ℝ := (ρ / 2 ^ m) ^ (2 / (1 + δ))
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: `T_k^{(1+δ)/2} = ρ 2^{-m}`. -/
+theorem p427StepTime_rpow {δ : ℝ} (hδ : 0 < δ) (m : ℕ) {ρ : ℝ} (hρ : 0 ≤ ρ) :
+    p427StepTime δ m ρ ^ ((1 + δ) / 2) = ρ / 2 ^ m := by
+  have h1 : (1 + δ) ≠ 0 := by positivity
+  unfold p427StepTime
+  rw [← Real.rpow_mul (by positivity), div_mul_div_comm, mul_comm 2 (1 + δ),
+    div_self (mul_ne_zero h1 two_ne_zero), Real.rpow_one]
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **`S_k = −∫ ∇Ψ_k · S(T_k, ·)e`** in coordinates,
+`−Σ_i Σ_j e_j ∫ ∂_iΨ S(T, ·)_{ij}` (gap §3 item 9). The printed Step 6 has
+`S_k = Σ_j ∫ η_k ∂_jG J₁^{(δ₂)}(T_k, x, e, e_j)` instead. -/
+def p427Sk {Λ : ℝ} (Jδ : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ) (abar : Mat d)
+    (Ψ : Vec d → ℝ) (T : ℝ) (e : Vec d) (a : CoefficientField d Λ) : ℝ :=
+  -∑ i, ∑ j, e j * ∫ x, coordinateDerivative i Ψ x * p427LocalS Jδ abar a x T i j
+
+/-- The geometry of item 9: a point at distance `< ρ2^{-m}` from a point `x` with
+`ρ²a ≤ |Q⁻¹x|² < ρ²b` lies in `Ã_k` (`ρ = r2^k`), when `|Q⁻¹v| ≤ |v|`,
+`(1/8 + 2^{-m})² ≤ a` and `b ≤ (2 − 2^{-m})²`. -/
+private theorem mem_adaptedAnnulus_l369 {Q : Mat 2}
+    (hQc : ∀ v, euclideanNorm (Q⁻¹ *ᵥ v) ≤ euclideanNorm v) {r a b : ℝ} {k m : ℕ}
+    (ham : (1 / 8 + (2 ^ m)⁻¹) ^ 2 ≤ a) (hbm : b ≤ (2 - (2 ^ m)⁻¹) ^ 2) (hr : 0 < r)
+    {x y : Vec 2} (hx1 : (r * 2 ^ k) ^ 2 * a ≤ p427Quad Q x)
+    (hx2 : p427Quad Q x < (r * 2 ^ k) ^ 2 * b) (hy : euclideanNorm (y - x) < r * 2 ^ k / 2 ^ m) :
+    y ∈ p427AdaptedAnnulus Q r k := by
+  set ρ : ℝ := r * 2 ^ k with hρ
+  have hρ0 : 0 < ρ := by positivity
+  set c : ℝ := (2 ^ m)⁻¹ with hc
+  have hc0 : 0 < c := by positivity
+  have hc1 : c ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by norm_num))
+  have hy' : euclideanNorm (y - x) < ρ * c := by rw [hc, ← div_eq_mul_inv]; exact hy
+  have ha0 : 0 ≤ a := le_trans (by positivity) ham
+  have hq0 : 0 ≤ p427Quad Q x := le_trans (by positivity) hx1
+  have hn : euclideanNorm (Q⁻¹ *ᵥ x) = Real.sqrt (p427Quad Q x) := rfl
+  have hn1 : ρ / 8 + ρ * c ≤ euclideanNorm (Q⁻¹ *ᵥ x) := by
+    have e : ρ / 8 + ρ * c = Real.sqrt ((ρ * (1 / 8 + c)) ^ 2) := by
+      rw [Real.sqrt_sq (by positivity)]; ring
+    rw [hn, e]
+    refine Real.sqrt_le_sqrt (le_trans ?_ hx1)
+    calc (ρ * (1 / 8 + c)) ^ 2 = (r * 2 ^ k) ^ 2 * (1 / 8 + c) ^ 2 := by rw [hρ]; ring
+      _ ≤ (r * 2 ^ k) ^ 2 * a := mul_le_mul_of_nonneg_left ham (by positivity)
+  have hn2 : euclideanNorm (Q⁻¹ *ᵥ x) < 2 * ρ - ρ * c := by
+    have e : 2 * ρ - ρ * c = Real.sqrt ((ρ * (2 - c)) ^ 2) := by
+      rw [Real.sqrt_sq (mul_nonneg hρ0.le (by linarith))]; ring
+    rw [hn, e]
+    refine Real.sqrt_lt_sqrt hq0 (lt_of_lt_of_le hx2 ?_)
+    calc (r * 2 ^ k) ^ 2 * b ≤ (r * 2 ^ k) ^ 2 * (2 - c) ^ 2 :=
+          mul_le_mul_of_nonneg_left hbm (by positivity)
+      _ = (ρ * (2 - c)) ^ 2 := by rw [hρ]; ring
+  have hd : euclideanNorm (Q⁻¹ *ᵥ y - Q⁻¹ *ᵥ x) < ρ * c := by
+    rw [← Matrix.mulVec_sub]; exact (hQc _).trans_lt hy'
+  have hup := euclideanNorm_sub_le_sub_add (Q⁻¹ *ᵥ y) 0 (Q⁻¹ *ᵥ x)
+  have hlo := euclideanNorm_sub_le_sub_add (Q⁻¹ *ᵥ x) 0 (Q⁻¹ *ᵥ y)
+  rw [sub_zero, sub_zero] at hup hlo
+  rw [euclideanNorm_sub_comm] at hlo
+  have h2 : 2 * r * 2 ^ k = 2 * ρ := by rw [hρ]; ring
+  show _ ∧ _
+  constructor <;> linarith
+
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **`S_k` is `F(Ã_k)`-measurable** (the printed
+"`S_k` is `F(Ã_k)`-measurable", AKM 12020-12024). For the potential `Ψ_k` of a smooth profile
+vanishing on `(-∞, a)` and `[b, ∞)` at the scale `ρ = r2^k`, `∂_iΨ_k ≠ 0` only where
+`ρ²a ≤ |Q⁻¹x|² < ρ²b`; with `(1/8 + 2^{-m})² ≤ a`, `b ≤ (2 − 2^{-m})²` and `|Q⁻¹v| ≤ |v|`
+(`ā ≥ I`), the ball `B_{T_k^{(1+δ)/2}}(x) = B_{ρ2^{-m}}(x)` of such `x` lies in `Ã_k`
+(`p427AdaptedAnnulus`). The joint clause of `p427_step6_localization` with `U = {∂_iΨ_k ≠ 0}`,
+`V = Ã_k` and `p427_measurable_integral_mul_of_joint` give the claim. -/
+theorem p427_measurable_sk {Λ δ : ℝ} (hδ : 0 < δ)
+    {Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ}
+    (hJ : ∀ (abar : Mat 2) (T : ℝ), 0 ≤ T → ∀ (U V : Set (Vec 2)), MeasurableSet U →
+        (∀ x ∈ U, ball x (T ^ ((1 + δ) / 2)) ⊆ V) → ∀ i j : Fin 2,
+        @Measurable (CoefficientField 2 Λ × Vec 2) ℝ
+          (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+          (fun w => U.indicator (fun x => p427LocalS Jδ abar w.1 x T i j) w.2))
+    (abar : Mat 2) (e : Vec 2) {η : ℝ → ℝ} {a b : ℝ} (hη : ContDiff ℝ ∞ η)
+    (h0 : ∀ v, v < a → η v = 0) (h1 : ∀ v, b ≤ v → η v = 0) (m : ℕ)
+    (ham : (1 / 8 + (2 ^ m)⁻¹) ^ 2 ≤ a) (hbm : b ≤ (2 - (2 ^ m)⁻¹) ^ 2) {Q : Mat 2}
+    (hQc : ∀ v, euclideanNorm (Q⁻¹ *ᵥ v) ≤ euclideanNorm v) {r : ℝ} (hr : 0 < r) (k : ℕ) :
+    @Measurable (CoefficientField 2 Λ) ℝ (localSigma (p427AdaptedAnnulus Q r k)) _
+      (p427Sk Jδ abar (p427Psi Q (fun v => η (v / (r * 2 ^ k) ^ 2)) ((r * 2 ^ k) ^ 2 * b))
+        (p427StepTime δ m (r * 2 ^ k)) e) := by
+  set ρ : ℝ := r * 2 ^ k with hρ
+  have hρ0 : 0 < ρ := by positivity
+  have hρ2 : 0 < ρ ^ 2 := by positivity
+  have ha : 0 < a := lt_of_lt_of_le (by positivity) ham
+  set ηρ : ℝ → ℝ := fun v => η (v / ρ ^ 2) with hηρ
+  have hηρs : ContDiff ℝ ∞ ηρ := hη.comp (contDiff_id.div_const _)
+  have h0ρ : ∀ v, v < ρ ^ 2 * a → ηρ v = 0 := fun v hv =>
+    h0 _ (by rw [div_lt_iff₀ hρ2]; linarith)
+  set Ψ := p427Psi Q ηρ (ρ ^ 2 * b) with hΨ
+  set T : ℝ := p427StepTime δ m ρ with hT
+  have hT0 : 0 ≤ T := Real.rpow_nonneg (by positivity) _
+  have hk := contDiff_p427RadialDensity (by positivity : 0 < ρ ^ 2 * a) hηρs h0ρ
+  have hχm : ∀ i : Fin 2, Measurable (coordinateDerivative i Ψ) := fun i =>
+    (((contDiff_p427Psi Q hk (ρ ^ 2 * b)).fderiv_right (m := ∞) le_rfl).clm_apply
+      contDiff_const).continuous.measurable
+  -- where `∂_iΨ ≠ 0`, `ρ²a ≤ |Q⁻¹x|² < ρ²b`
+  have hsupp : ∀ (i : Fin 2) (x : Vec 2), coordinateDerivative i Ψ x ≠ 0 →
+      ρ ^ 2 * a ≤ p427Quad Q x ∧ p427Quad Q x < ρ ^ 2 * b := fun i x hx => by
+    rw [hΨ, coordinateDerivative_p427Psi_eq Q (by positivity : 0 < ρ ^ 2 * a) hηρs h0ρ] at hx
+    have hc : η (p427Quad Q x / ρ ^ 2) ≠ 0 := left_ne_zero_of_mul hx
+    constructor
+    · by_contra hlt
+      exact hc (h0 _ (by rw [div_lt_iff₀ hρ2]; linarith [not_le.mp hlt]))
+    · by_contra hle
+      exact hc (h1 _ (by rw [le_div_iff₀ hρ2]; linarith [not_lt.mp hle]))
+  have hUV : ∀ i : Fin 2, ∀ x ∈ {x | coordinateDerivative i Ψ x ≠ 0},
+      ball x (T ^ ((1 + δ) / 2)) ⊆ p427AdaptedAnnulus Q r k := fun i x hx y hy => by
+    rw [hT, p427StepTime_rpow hδ m hρ0.le] at hy
+    obtain ⟨hx1, hx2⟩ := hsupp i x hx
+    exact mem_adaptedAnnulus_l369 (k := k) (m := m) hQc ham hbm hr hx1 hx2 hy
+  let _ : MeasurableSpace (CoefficientField 2 Λ) := localSigma (p427AdaptedAnnulus Q r k)
+  have hij : ∀ i j : Fin 2, Measurable fun a' =>
+      ∫ x, coordinateDerivative i Ψ x * p427LocalS Jδ abar a' x T i j := fun i j =>
+    p427_measurable_integral_mul_of_joint
+      (hJ abar T hT0 {x | coordinateDerivative i Ψ x ≠ 0} _
+        ((hχm i) (measurableSet_singleton (0 : ℝ)).compl) (hUV i) i j)
+      (hχm i) (fun x hx => by simpa using hx)
+  exact (Finset.measurable_sum _ fun i _ => Finset.measurable_sum _ fun j _ =>
+    (hij i j).const_mul (e j)).neg
 
 end QSH
