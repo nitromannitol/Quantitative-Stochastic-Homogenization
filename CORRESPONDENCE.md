@@ -3238,8 +3238,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `δ(s, d, Λ)` and one scale `X_s` for every `k` (with constants depending on `k`); as in Theorem 3.3,
   `X` is real valued, the statements hold for almost every coefficient field and `Λ > 1`; the constants
   depend on `s`, as for `k = 0, 1, 2`. For one `k`, the minimum of the three exponents and the maximum of
-  the three scales (`osBound_max`) serve all of (i)–(iii); what is missing is one scale for every `k`.
-  The dimension formula (3.42) is not proved.
+  the three scales (`osBound_max`) serve all of (i)–(iii). One scale for every `k` is
+  `QSH.theorem_3_8_uniform`, and (3.42) is `QSH.equation_3_42`; Theorem 3.8 as one statement is
+  `QSH.theorem_3_8_full` (section "Theorem 3.8 as one theorem" below).
 
 ## Section 3.4: Lemma 3.23 (`Ch03/Sec04/Lemma323.lean`)
 
@@ -7025,6 +7026,17 @@ side is $O(L^{-2})$.
   parts of `Ā_k`. The formula for `dim Ā_k` (the book cites [6, Cor. 2.1.4]) is `finrank_span_harmonicPolys`. The case `k = 0`
   (value 1) is stated too, which is stronger than printed (the book's ℕ starts at 1).
   Status: printed route (qa-176b; review and route audit qa-233 PASS).
+
+## Section 3.3: Theorem 3.8 as one theorem (`Ch03/Sec03/Theorem38Full.lean`)
+
+- Theorem 3.8: `QSH.theorem_3_8_full`, the conjunction of `theorem_3_8_uniform` ((i)_k, (ii)_k, (iii)_k with one
+  exponent `δ(s, d, Λ) ∈ (0, 1/2]` and one random scale `X_s ≥ 1`, `X_s ≤ O_s(C(s, d, Λ))`, for every `k`) and
+  `equation_3_42` ((3.42) almost surely for every `k`), with `δ` and the constants chosen before the law.
+  Departures: the constants are `C(s, k, d, Λ)` (route deviation, erratum E-T38c-enlarge); the dimensions are those of
+  the spans modulo almost-everywhere equality (`classSpan`); `k = 0` is included in (i)_k-(iii)_k and (3.42), stronger
+  than printed (the book's ℕ starts at 1, AKM 927); (i)-(iii) at `k = 0` is Theorem 3.3 (`theorem_3_8_zero`), (3.42)
+  at `k = 0` has value 1; `d ≥ 2`, `Λ > 1`.
+  Status: statement qa-t38f (lc-chk MATCH WITH NOTE, k = 0 mark added; lc-coord2 approved).
 
 ## Section 3.6: Lemma 3.40 (`Ch03/Sec06/Lemma340.lean`, `Ch03/Sec06/CheckerboardSolution.lean`)
 
