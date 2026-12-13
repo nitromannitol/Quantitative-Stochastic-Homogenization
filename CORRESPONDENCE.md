@@ -813,6 +813,13 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   extension to all slopes, using invariance under adding a spatial constant to the flux. The scale has the stated stretched-exponential
   bound.
   Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  Note (FILL, route (A), part (ii), checked lc-chk2 fc-rw613b2): the large scales `Y₃` of (4.131) at the far
+  points and for `t ∈ [1, X'²]`. Fill (2) generalised to the points `1 + |x| ≤ 2(√t)^{2A}`
+  (`heatHessian_correctedFlux_rate_of_gaussianRate_of_growth`, `Ch06/Sec01/Proposition62HeatHessianRate.lean`,
+  +148/−27 lines; the previous theorem is its corollary at `A = 1/2`); step (b) at `1 + |x| ≤ 2r⁴`
+  (`exists_fluxCorrector_heatGradient_rate_far`) and the deterministic bound
+  `Y₃ ≤ C(C_b² R^{2−2b}/(1−b) + K(X'² + R))` from Jensen and the Y₂-type bound `∫Ψ_{2R}|∇S|² ≤ K`
+  (`integrable_and_integral_largeIntegrand_le`), `Ch06/Sec01/Proposition62Y3Far.lean` (674 lines).
 - Proposition 6.2, stationary flux potential (restated as printed, lc-coord 9 Dec 01:51Z). For
   `d ≥ 3` and `Λ > 1`, `proposition_6_2_stationary` states the book's form: for each unit slope and
   each flux corrector `S` there exists a flux corrector `T` with the same gradient, a potential that

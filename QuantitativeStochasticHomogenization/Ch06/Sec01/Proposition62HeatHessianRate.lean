@@ -637,6 +637,83 @@ theorem integrable_and_integral_heatKernel_mul_rpow_le {t p : ℝ} (ht : 0 < t) 
           (fun z => euclideanHeatKernel (d := d) (2 * t) z) volume x,
           integral_euclideanHeatKernel (by positivity), mul_one]
 
+/-- Integrability of the heat kernel against a polynomial weight, and its bound at every centre:
+`∫ Φ(t, x − z) (1 + √d + |z|)^p dz ≤ (1 + √d + |x| + √t)^p e^{2p²} 2^{d/2}`. -/
+theorem integrable_and_integral_heatKernel_mul_rpow_le_add_norm {t p : ℝ} (ht : 0 < t)
+    (hp : 0 ≤ p) (x : Vec d) :
+    Integrable (fun z => euclideanHeatKernel t (x - z) *
+        (1 + Real.sqrt d + euclideanNorm z) ^ p) ∧
+      ∫ z, euclideanHeatKernel t (x - z) * (1 + Real.sqrt d + euclideanNorm z) ^ p ≤
+        (1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) ^ p *
+          (Real.exp (2 * p ^ 2) * (2 : ℝ) ^ ((d : ℝ) / 2)) := by
+  have hst : 0 < Real.sqrt t := Real.sqrt_pos.mpr ht
+  have hnx0 := enn x
+  set K := (1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) ^ p *
+    (Real.exp (2 * p ^ 2) * (2 : ℝ) ^ ((d : ℝ) / 2)) with hK
+  have hpt : ∀ z, euclideanHeatKernel t (x - z) * (1 + Real.sqrt d + euclideanNorm z) ^ p ≤
+      K * euclideanHeatKernel (2 * t) (x - z) := by
+    intro z
+    have hz : euclideanNorm z ≤ euclideanNorm x + euclideanNorm (x - z) := by
+      have h := euclideanNorm_add_le x (-(x - z))
+      have hneg : euclideanNorm (-(x - z)) = euclideanNorm (x - z) := euclideanNorm_neg_rate _
+      rw [hneg, show x + -(x - z) = z by abel] at h
+      exact h
+    have hb : 1 + Real.sqrt d + euclideanNorm z ≤
+        (1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) *
+          (1 + euclideanNorm (x - z) / Real.sqrt t) := by
+      have hsd := Real.sqrt_nonneg (d : ℝ)
+      have hn := enn (x - z)
+      have hnx := enn x
+      have h1 : euclideanNorm (x - z) ≤
+          (1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) *
+            (euclideanNorm (x - z) / Real.sqrt t) := by
+        rw [mul_div_assoc', le_div_iff₀ hst]
+        nlinarith
+      nlinarith
+    have hK0 := euclideanHeatKernel_nonneg ht.le (x - z)
+    have hm := euclideanHeatKernel_mul_one_add_rpow_le ht hp (x - z)
+    calc euclideanHeatKernel t (x - z) * (1 + Real.sqrt d + euclideanNorm z) ^ p
+        ≤ euclideanHeatKernel t (x - z) *
+            ((1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) ^ p *
+              (1 + euclideanNorm (x - z) / Real.sqrt t) ^ p) := by
+          have hy1 : 0 ≤ 1 + euclideanNorm (x - z) / Real.sqrt t :=
+            add_nonneg zero_le_one (div_nonneg (enn _) hst.le)
+          have hbase : 0 ≤ 1 + Real.sqrt d + euclideanNorm z := by
+            linarith [enn z, Real.sqrt_nonneg (d : ℝ)]
+          rw [← Real.mul_rpow (by positivity) hy1]
+          exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hbase hb hp) hK0
+      _ = (1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) ^ p *
+            (euclideanHeatKernel t (x - z) * (1 + euclideanNorm (x - z) / Real.sqrt t) ^ p) := by
+          ring
+      _ ≤ (1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) ^ p *
+            (Real.exp (2 * p ^ 2) * (2 : ℝ) ^ ((d : ℝ) / 2) *
+              euclideanHeatKernel (2 * t) (x - z)) :=
+          mul_le_mul_of_nonneg_left hm (by positivity)
+      _ = _ := by rw [hK]; ring
+  have hint2 : Integrable (fun z => euclideanHeatKernel (2 * t) (x - z)) :=
+    (integrable_euclideanHeatKernel (by positivity)).comp_sub_left x
+  have hcont : Continuous (fun z => euclideanHeatKernel t (x - z) *
+      (1 + Real.sqrt d + euclideanNorm z) ^ p) := by
+    refine ((continuous_euclideanHeatKernel t).comp (continuous_const.sub continuous_id)).mul ?_
+    refine Continuous.rpow_const ?_ fun z => Or.inr hp
+    exact continuous_const.add (Real.continuous_sqrt.comp (by
+      unfold euclideanSq dot
+      fun_prop))
+  have hint : Integrable (fun z => euclideanHeatKernel t (x - z) *
+      (1 + Real.sqrt d + euclideanNorm z) ^ p) := by
+    refine (hint2.const_mul K).mono' hcont.aestronglyMeasurable (Eventually.of_forall fun z => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (euclideanHeatKernel_nonneg ht.le _)
+      (Real.rpow_nonneg (by linarith [enn z, Real.sqrt_nonneg (d : ℝ)]) _))]
+    exact hpt z
+  refine ⟨hint, ?_⟩
+  calc ∫ z, euclideanHeatKernel t (x - z) * (1 + Real.sqrt d + euclideanNorm z) ^ p
+      ≤ ∫ z, K * euclideanHeatKernel (2 * t) (x - z) :=
+        integral_mono hint (hint2.const_mul K) hpt
+    _ = K := by
+        rw [integral_const_mul, integral_sub_left_eq_self
+          (fun z => euclideanHeatKernel (d := d) (2 * t) z) volume x,
+          integral_euclideanHeatKernel (by positivity), mul_one]
+
 /-- **The semigroup step of Lemma 6.1, Step 3**: if `|Φ(t/2) ∗ f − c| ≤ b`, then
 `|∂_j∂_iΦ(t) ∗ f (x)| ≤ 2^{d/2} (4/t) ∫ Φ(t, x − z) b(z) dz`. -/
 theorem abs_heatHessianConv_le_of_heatConv_bound {f : Vec d → ℝ}
@@ -1022,19 +1099,23 @@ theorem gaussianAverageBounds_flux_component {Λ : ℝ} {P : Measure (Coefficien
 
 /-! ## The heat Hessian of the flux at the rate of Proposition 3.21 -/
 
-/-- **The analogue of (6.11) from Proposition 3.21**, for one exponent `s < τ`, from the bounds of
-Proposition 3.21 at the exponent `τ` (constant `C₀`, rate `μ₀`). Filled gap (see the module
-docstring): the semigroup identity of Lemma 6.1, Step 3, Proposition 3.21 at the lattice centres
-and a union bound over them. The scale is `X' = √2 max(Z, 1)^{τ/s}` with
-`Z = sup_m X(m)/(1 + |m|)^γ`, `γ = (1 − s/τ)/2`; the rate is `μ = min(μ₀, 1)`. -/
-theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ)
-    {C₀ μ₀ τ s : ℝ} (hC₀ : 0 < C₀) (hμ₀ : 0 < μ₀) (hs : 0 < s) (hsτ : s < τ) :
+/-- **The analogue of (6.11) from Proposition 3.21 at the points `1 + |x| ≤ 2(√t)^{2A}`**, for one
+exponent `s < τ` and one `A ≥ 1/2`, from the bounds of Proposition 3.21 at the exponent `τ`
+(constant `C₀`, rate `μ₀`). Filled gap (fill (2), rw09d (2)): the same lattice union bound at the
+points `1 + |x| ≤ (√t)^{2A}`; the present theorem is its corollary
+(`heatHessian_correctedFlux_rate_of_gaussianRate`, `A = 1/2`). The scale is
+`X' = √2 max(Z, 1)^{τ/s}` with `Z = sup_m X(m)/(1 + |m|)^γ`, `γ = (1 − s/τ)/(1 + 2A)`; the rate is
+`μ = min(μ₀, 1)`. The centres in the Gaussian bulk around `x` have `1 + |m| ≤ C r^{2A}`, and
+`(s/τ − 1) M + 2AγM = −γM ≤ −1`. -/
+theorem heatHessian_correctedFlux_rate_of_gaussianRate_of_growth (hd : 2 ≤ d) {Λ : ℝ}
+    (hΛ : 1 < Λ) {C₀ μ₀ τ s A : ℝ} (hC₀ : 0 < C₀) (hμ₀ : 0 < μ₀) (hs : 0 < s) (hsτ : s < τ)
+    (hA : 1 / 2 ≤ A) :
     ∃ C μ Cs : ℝ, 0 < C ∧ 0 < μ ∧ μ = min μ₀ 1 ∧ 0 < Cs ∧
       ∀ (P : Measure (CoefficientField d Λ)), LawHypotheses P → ∀ S : HomogenizationData P,
         GaussianCorrectorRate P S τ C₀ μ₀ →
         ∃ X : CoefficientField d Λ → ℝ, OsBound P X s Cs ∧ ∀ᵐ a ∂P, 1 ≤ X a ∧
           ∀ e : Vec d, euclideanNorm e ≤ 1 → ∀ (i j k : Fin d) (t : ℝ) (x : Vec d),
-            X a ≤ Real.sqrt t → euclideanNorm x ≤ Real.sqrt t →
+            X a ≤ Real.sqrt t → 1 + euclideanNorm x ≤ 2 * Real.sqrt t ^ (2 * A) →
               |heatHessianConv t i j (fun y => ((a y).mulVec (correctedField S a e y)) k) x| ≤
                 C * t ^ (-(1 + μ / 2)) := by
   have hτ : 0 < τ := hs.trans hsτ
@@ -1044,8 +1125,9 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
   have hq0 : 0 < q := div_pos hτ hs
   have hqinv : q⁻¹ = s / τ := by rw [hqdef, inv_div]
   have hsτ' : s / τ < 1 := (div_lt_one hτ).mpr hsτ
-  set γ := (1 - s / τ) / 2 with hγdef
-  have hγ : 0 < γ := by rw [hγdef]; linarith
+  have hA0 : 0 < 1 + 2 * A := by linarith
+  set γ := (1 - s / τ) / (1 + 2 * A) with hγdef
+  have hγ : 0 < γ := div_pos (by linarith) hA0
   set M := max (d : ℝ) (1 / γ) with hMdef
   have hM : (d : ℝ) ≤ M := le_max_left _ _
   have hM0 : 0 ≤ M := (Nat.cast_nonneg d).trans hM
@@ -1066,7 +1148,7 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
   have hAb : 0 ≤ Ab := by positivity
   set E := Real.exp (2 * p ^ 2) * (2 : ℝ) ^ ((d : ℝ) / 2) with hEdef
   have hE : 0 ≤ E := by positivity
-  set W := ((2 + Real.sqrt d) * Real.sqrt 2) ^ p with hWdef
+  set W := ((3 + Real.sqrt d) * Real.sqrt 2 ^ (2 * A)) ^ p with hWdef
   have hW0 : 0 ≤ W := by positivity
   set θm := (2 : ℝ) ^ τ⁻¹ * max (latticeWeightedSupScale d τ C₀ γ) (1 / Real.log 2 ^ τ⁻¹) with hθm
   have hθm : 0 < θm := mul_pos (by positivity)
@@ -1214,7 +1296,7 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
           mul_le_mul_of_nonneg_left h1 hAb
       _ = _ := by ring
   -- the semigroup step
-  obtain ⟨hmi, hmb⟩ := integrable_and_integral_heatKernel_mul_rpow_le ht0 hp0 hxt (p := p)
+  obtain ⟨hmi, hmb⟩ := integrable_and_integral_heatKernel_mul_rpow_le_add_norm ht0 hp0 x (p := p)
   have hΦi : Integrable (fun z => euclideanHeatKernel t (x - z)) :=
     (integrable_euclideanHeatKernel ht0).comp_sub_left x
   have hbi : Integrable (fun z => euclideanHeatKernel t (x - z) * b z) := by
@@ -1236,30 +1318,42 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
       integral_const_mul, integral_sub_left_eq_self (fun z => euclideanHeatKernel (d := d) t z)
         volume x, integral_euclideanHeatKernel ht0, mul_one]
   -- the powers of `r`
-  have hWr : (1 + Real.sqrt d + Real.sqrt t) ^ p ≤ W * r ^ p := by
+  have hnx0 := enn x
+  have hWr : (1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) ^ p ≤ W * r ^ (2 * A * p) := by
     have hsd := Real.sqrt_nonneg (d : ℝ)
-    have h1 : 1 + Real.sqrt d + Real.sqrt t ≤ (2 + Real.sqrt d) * Real.sqrt 2 * r := by
-      rw [hsqrt_t]
-      have h2r : 1 ≤ Real.sqrt 2 * r := one_le_mul_of_one_le_of_one_le hs21 hr1
-      have e : (2 + Real.sqrt d) * Real.sqrt 2 * r =
-          2 * (Real.sqrt 2 * r) + Real.sqrt d * (Real.sqrt 2 * r) := by ring
+    have h2A : 1 ≤ 2 * A := by linarith
+    have hT1 : 1 ≤ Real.sqrt t ^ (2 * A) := Real.one_le_rpow hsqt (by linarith)
+    have hTt : Real.sqrt t ≤ Real.sqrt t ^ (2 * A) := by
+      calc Real.sqrt t = Real.sqrt t ^ (1 : ℝ) := (Real.rpow_one _).symm
+        _ ≤ Real.sqrt t ^ (2 * A) := Real.rpow_le_rpow_of_exponent_le hsqt h2A
+    have hT : Real.sqrt t ^ (2 * A) = Real.sqrt 2 ^ (2 * A) * r ^ (2 * A) := by
+      rw [hsqrt_t, Real.mul_rpow hs2.le hr0.le]
+    have h1 : 1 + Real.sqrt d + euclideanNorm x + Real.sqrt t ≤
+        (3 + Real.sqrt d) * Real.sqrt 2 ^ (2 * A) * r ^ (2 * A) := by
+      have e : (3 + Real.sqrt d) * Real.sqrt 2 ^ (2 * A) * r ^ (2 * A) =
+          3 * Real.sqrt t ^ (2 * A) + Real.sqrt d * Real.sqrt t ^ (2 * A) := by
+        rw [hT]; ring
       rw [e]
-      have := mul_le_mul_of_nonneg_left h2r hsd
+      have := mul_le_mul_of_nonneg_left hT1 hsd
       linarith
-    calc (1 + Real.sqrt d + Real.sqrt t) ^ p ≤ ((2 + Real.sqrt d) * Real.sqrt 2 * r) ^ p :=
+    have hn := enn x
+    calc (1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) ^ p ≤
+          ((3 + Real.sqrt d) * Real.sqrt 2 ^ (2 * A) * r ^ (2 * A)) ^ p :=
           Real.rpow_le_rpow (by positivity) h1 hp0
-      _ = W * r ^ p := by rw [hWdef, Real.mul_rpow (by positivity) hr0.le]
-  have hZpow : (Zm a / r) ^ M * r ^ p ≤ r ^ (-μ) := by
+      _ = W * r ^ (2 * A * p) := by
+          rw [hWdef, Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hr0.le]
+  have hZpow : (Zm a / r) ^ M * r ^ (2 * A * p) ≤ r ^ (-μ) := by
     have h1 : Zm a / r ≤ r ^ (q⁻¹ - 1) := by
       rw [Real.rpow_sub hr0, Real.rpow_one]
       exact div_le_div_of_nonneg_right hZmr hr0.le
     have h2 : (Zm a / r) ^ M ≤ r ^ ((q⁻¹ - 1) * M) := by
       rw [Real.rpow_mul hr0.le]
       exact Real.rpow_le_rpow (by positivity) h1 hM0
-    have hexp : (q⁻¹ - 1) * M + p = -(γ * M) := by
+    have hexp : (q⁻¹ - 1) * M + 2 * A * p = -(γ * M) := by
       rw [hpdef, hqinv, hγdef]
+      field_simp
       ring
-    calc (Zm a / r) ^ M * r ^ p ≤ r ^ ((q⁻¹ - 1) * M) * r ^ p :=
+    calc (Zm a / r) ^ M * r ^ (2 * A * p) ≤ r ^ ((q⁻¹ - 1) * M) * r ^ (2 * A * p) :=
           mul_le_mul_of_nonneg_right h2 (by positivity)
       _ = r ^ (-(γ * M)) := by rw [← Real.rpow_add hr0, hexp]
       _ ≤ r ^ (-μ) := Real.rpow_le_rpow_of_exponent_le hr1 (by linarith)
@@ -1282,11 +1376,11 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
       (1 + Real.sqrt d + euclideanNorm z) ^ p ≤ Ab * W * E * r ^ (-μ) := by
     calc Ab * (Zm a / r) ^ M * ∫ z, euclideanHeatKernel t (x - z) *
           (1 + Real.sqrt d + euclideanNorm z) ^ p
-        ≤ Ab * (Zm a / r) ^ M * ((1 + Real.sqrt d + Real.sqrt t) ^ p * E) :=
+        ≤ Ab * (Zm a / r) ^ M * ((1 + Real.sqrt d + euclideanNorm x + Real.sqrt t) ^ p * E) :=
           mul_le_mul_of_nonneg_left hmb (by positivity)
-      _ ≤ Ab * (Zm a / r) ^ M * (W * r ^ p * E) :=
+      _ ≤ Ab * (Zm a / r) ^ M * (W * r ^ (2 * A * p) * E) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hWr hE) (by positivity)
-      _ = Ab * W * E * ((Zm a / r) ^ M * r ^ p) := by ring
+      _ = Ab * W * E * ((Zm a / r) ^ M * r ^ (2 * A * p)) := by ring
       _ ≤ Ab * W * E * r ^ (-μ) := mul_le_mul_of_nonneg_left hZpow (by positivity)
   have h2d : (0 : ℝ) ≤ (2 : ℝ) ^ ((d : ℝ) / 2) * (4 / t) := by positivity
   calc |heatHessianConv t i j f x|
@@ -1299,6 +1393,33 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrμ (by positivity)) h2d
     _ = (2 : ℝ) ^ ((d : ℝ) / 2) * 2 * (Ag + Ab * W * E) * (4 / t * t ^ (-(μ / 2))) := by ring
     _ = _ := by rw [htpow]; ring
+
+/-- **The analogue of (6.11) from Proposition 3.21**, for one exponent `s < τ`, from the bounds of
+Proposition 3.21 at the exponent `τ` (constant `C₀`, rate `μ₀`). Filled gap (see the module
+docstring): the semigroup identity of Lemma 6.1, Step 3, Proposition 3.21 at the lattice centres
+and a union bound over them. The scale is `X' = √2 max(Z, 1)^{τ/s}` with
+`Z = sup_m X(m)/(1 + |m|)^γ`, `γ = (1 − s/τ)/2`; the rate is `μ = min(μ₀, 1)`. It is the case
+`A = 1/2` of `heatHessian_correctedFlux_rate_of_gaussianRate_of_growth`. -/
+theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ)
+    {C₀ μ₀ τ s : ℝ} (hC₀ : 0 < C₀) (hμ₀ : 0 < μ₀) (hs : 0 < s) (hsτ : s < τ) :
+    ∃ C μ Cs : ℝ, 0 < C ∧ 0 < μ ∧ μ = min μ₀ 1 ∧ 0 < Cs ∧
+      ∀ (P : Measure (CoefficientField d Λ)), LawHypotheses P → ∀ S : HomogenizationData P,
+        GaussianCorrectorRate P S τ C₀ μ₀ →
+        ∃ X : CoefficientField d Λ → ℝ, OsBound P X s Cs ∧ ∀ᵐ a ∂P, 1 ≤ X a ∧
+          ∀ e : Vec d, euclideanNorm e ≤ 1 → ∀ (i j k : Fin d) (t : ℝ) (x : Vec d),
+            X a ≤ Real.sqrt t → euclideanNorm x ≤ Real.sqrt t →
+              |heatHessianConv t i j (fun y => ((a y).mulVec (correctedField S a e y)) k) x| ≤
+                C * t ^ (-(1 + μ / 2)) := by
+  obtain ⟨C, μ, Cs, hC, hμ, hμeq, hCs, h⟩ :=
+    heatHessian_correctedFlux_rate_of_gaussianRate_of_growth (A := 1 / 2) hd hΛ hC₀ hμ₀ hs hsτ
+      le_rfl
+  refine ⟨C, μ, Cs, hC, hμ, hμeq, hCs, fun P hP S hrate => ?_⟩
+  obtain ⟨X, hXos, hX⟩ := h P hP S hrate
+  refine ⟨X, hXos, hX.mono fun a ha => ⟨ha.1, fun e he i j k t x hXt hxt => ?_⟩⟩
+  refine ha.2 e he i j k t x hXt ?_
+  have h1 : 1 ≤ Real.sqrt t := ha.1.trans hXt
+  rw [show (2 : ℝ) * (1 / 2) = 1 by norm_num, Real.rpow_one]
+  linarith
 
 /-- **The analogue of (6.11) from Proposition 3.21, with constants chosen before the law.**
 For every `s ∈ (0, d)` there are `C, μ > 0` and, for every law, a scale `X' ≤ O_s(C')` such that,
