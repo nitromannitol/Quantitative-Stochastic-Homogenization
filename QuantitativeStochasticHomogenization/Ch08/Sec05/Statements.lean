@@ -24,7 +24,8 @@ Statements only. As in Sections 6.3, 7.1 and 8.2, the main statements are determ
 * the elliptic Green function of Theorem 8.16 is `ellipticGreenOf P`, the formulas (8.49)-(8.50)
   of Section 9.2 (`ellipticGreenOf`, `Ch09/Sec02/Statements.lean`).
 
-The printed random forms are separate: (8.54) is `theorem_8_15_random_statement`, and the
+The printed random forms are separate: (8.54) is `theorem_8_15_random_statement`, (8.55)-(8.57)
+with the random scale is `theorem_8_16_random_statement`, and the
 construction of `X_σ(x)` in Remark 8.14 is `remark_8_14_statement`.
 
 Conventions: space-time points are `(x, t)`, space first (Section 8.1); the balls `B_r(x)` of the
@@ -259,6 +260,86 @@ def theorem_8_16_statement : Prop :=
         MemLp (fun q : Vec d × Vec d => fun i j => DDG q.1 q.2 i j) 2
           (volume.restrict (ball x r ×ˢ ball y r')) ∧
         setMeanLpNorm volume (ball x r ×ˢ ball y r') 2 (fun q => matFrobeniusNorm (DDG q.1 q.2)) ≤
+          ENNReal.ofReal (C * euclideanNorm (x - y) ^ (-(d : ℝ)))
+
+/-- **Theorem 8.16** (8.55)-(8.57), the printed random form (AKM 20071-20090). For `d ≥ 2`,
+`Λ > 1` and `s ∈ (0, d)` there are constants `CX`, `CL` (those of the scale of Remark 3.13 with
+exponent `s`, `lipschitzScale_exists_statement`) such that for every law satisfying (0.10)-(0.11)
+there is a scale `X`, and for every `α₁, K, γ, KH > 0` there is `C` such that, for every law
+satisfying (0.10)-(0.11), every scale `X` with `IsLipschitzScale Pr s CX CL X` (`X(·, x) ≤ O_s(CX)`)
+and every family, indexed by the coefficient field `a`, of Green function data `P_a` with the
+Nash–Aronson bound (`α₁`, `K`), Nash's Hölder estimate (`γ`, `KH`), elliptic Green function
+`G_a = ellipticGreenOf P_a` and derivatives `DG_a`, `DDG_a` as in `theorem_8_16_statement`, almost
+surely (8.55)-(8.57) hold with the scale `X(a, ·)`:
+
+* (8.55) for `½|x - y| > X(a, x)` and `r ∈ [X(a, x), ½|x - y|]`,
+  `‖∇_x G_a(·, y)‖_{L̲²(B_r(x))} ≤ C|x - y|^{1-d}`;
+* (8.56) the same with `x` and `y` exchanged (erratum 8.5-a);
+* (8.57) for `¼|x - y| > X(a, x) ∨ X(a, y)` and `r ∈ [X(a, x), ¼|x - y|]`,
+  `r' ∈ [X(a, y), ¼|x - y|]` (erratum 8.16-r), `‖∇_x∇_y G_a‖_{L̲²(B_r(x) × B_{r'}(y))} ≤ C|x - y|^{-d}`.
+
+Reading choices:
+
+* the scale. The print's `X_s(x)` is that of Remark 8.14 (the maximum of the scales of Theorems
+  3.8, 8.12, Lemma 3.17 and Proposition 6.2, AKM 19935-19951); its proof (AKM 20262-20276) uses
+  only Theorem 3.3 at the centre `x`, so the scale here is that of Theorem 3.3 with (3.84)
+  (Remark 3.13), `IsLipschitzScale`, with exponent `s` and the integrability `O_s(CX)`. As in
+  `theorem_7_1_statement`, the scale, an existential in the print, is universally quantified
+  (with its constants fixed first), and its existence is the first conjunct;
+* `Λ > 1`, the hypothesis of Theorem 3.3 (as in `lipschitzScale_exists_statement`);
+* the Green function data. As in `theorem_8_15_random_statement`, the data are a family indexed by
+  `a`, with the hypotheses of `theorem_8_16_statement` for every `a`; the constants `α₁, K` of
+  (8.47) and `γ, KH` of the Hölder estimate are parameters, and `C` depends on them. With the
+  constants of Propositions E.1 and E.3, which depend on `(d, Λ)`, `C` depends on `(s, d, Λ)` as
+  printed. The conclusion holds almost surely, at every `x, y`, so no measurability in `a` is
+  needed;
+* (8.56) and (8.57) are read as in `theorem_8_16_statement` (errata 8.5-a, 8.16-r), and each
+  conclusion states that the gradient is in `L²` of the ball together with the bound. -/
+def theorem_8_16_random_statement : Prop :=
+  ∀ (d : ℕ) (Λ s : ℝ), 2 ≤ d → 1 < Λ → 0 < s → s < d →
+  ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧
+    (∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
+      ∃ X : CoefficientField d Λ → Vec d → ℝ, IsLipschitzScale Pr s CX CL X) ∧
+    ∀ (α₁ K γ KH : ℝ), 0 < α₁ → 0 < K → 0 < γ → 0 < KH →
+    ∃ C : ℝ, 0 < C ∧ ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
+    ∀ X : CoefficientField d Λ → Vec d → ℝ, IsLipschitzScale Pr s CX CL X →
+    ∀ (P : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxP DyP : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d)
+      (DDP : CoefficientField d Λ → ℝ → Vec d → Vec d → Mat d)
+      (DG : CoefficientField d Λ → Vec d → Vec d → Vec d)
+      (DDG : CoefficientField d Λ → Vec d → Vec d → Mat d),
+    (∀ a, IsParabolicGreenFunction a (P a) (DxP a) (DyP a)) →
+    (∀ a, IsParabolicGreenRegular a (P a) (DxP a) (DyP a) (DDP a)) →
+    (∀ a, NashAronsonUpperBound (P a) α₁ K) →
+    (∀ a, NashHolderOscillation (P a) γ KH) →
+    (∀ a y, HasWeakGradient {y}ᶜ (fun x => ellipticGreenOf (P a) x y) (fun x => DG a x y) ∧
+      HasWeakDivergence {y}ᶜ (fun x => (a x).mulVec (DG a x y)) (fun _ => 0) ∧
+      ∀ (x : Vec d) (R : ℝ), R < euclideanNorm (x - y) →
+        ∀ i : Fin d, MemLp (fun x' => DG a x' y i) 2 (volume.restrict (ball x R))) →
+    (∀ a, ∀ᵐ x, (∀ i : Fin d,
+        HasWeakGradient {x}ᶜ (fun y => DG a x y i) (fun y j => DDG a x y i j) ∧
+      HasWeakDivergence {x}ᶜ (fun y => (a y).mulVec (fun j => DDG a x y i j)) (fun _ => 0)) ∧
+      ∀ (y' : Vec d) (R : ℝ), R < euclideanNorm (y' - x) →
+        ∀ i j : Fin d, MemLp (fun y => DDG a x y i j) 2 (volume.restrict (ball y' R))) →
+    (∀ a, AEStronglyMeasurable (fun q : Vec d × Vec d => DG a q.1 q.2) volume) →
+    (∀ a, AEStronglyMeasurable (fun q : Vec d × Vec d => DDG a q.1 q.2) volume) →
+    ∀ᵐ a ∂Pr,
+    (∀ x y : Vec d, X a x < euclideanNorm (x - y) / 2 →
+      ∀ r : ℝ, X a x ≤ r → r ≤ euclideanNorm (x - y) / 2 →
+        MemLp (fun x' => DG a x' y) 2 (volume.restrict (ball x r)) ∧
+        setMeanLpNorm volume (ball x r) 2 (fun x' => euclideanNorm (DG a x' y)) ≤
+          ENNReal.ofReal (C * euclideanNorm (x - y) ^ (1 - (d : ℝ)))) ∧
+    (∀ x y : Vec d, X a y < euclideanNorm (y - x) / 2 →
+      ∀ r : ℝ, X a y ≤ r → r ≤ euclideanNorm (y - x) / 2 →
+        MemLp (fun y' => DG a y' x) 2 (volume.restrict (ball y r)) ∧
+        setMeanLpNorm volume (ball y r) 2 (fun y' => euclideanNorm (DG a y' x)) ≤
+          ENNReal.ofReal (C * euclideanNorm (y - x) ^ (1 - (d : ℝ)))) ∧
+    ∀ x y : Vec d, max (X a x) (X a y) < euclideanNorm (x - y) / 4 →
+      ∀ r r' : ℝ, X a x ≤ r → r ≤ euclideanNorm (x - y) / 4 →
+        X a y ≤ r' → r' ≤ euclideanNorm (x - y) / 4 →
+        MemLp (fun q : Vec d × Vec d => fun i j => DDG a q.1 q.2 i j) 2
+          (volume.restrict (ball x r ×ˢ ball y r')) ∧
+        setMeanLpNorm volume (ball x r ×ˢ ball y r') 2 (fun q => matFrobeniusNorm (DDG a q.1 q.2)) ≤
           ENNReal.ofReal (C * euclideanNorm (x - y) ^ (-(d : ℝ)))
 
 /-! ## Lemma 8.19 -/
