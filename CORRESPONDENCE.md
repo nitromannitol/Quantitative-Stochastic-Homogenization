@@ -2193,9 +2193,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29118, 29993-29995). One conjunct per case of D.5, each exactly the
   hypothesis of `propositionD5_integer_of_lifting` resp. `propositionD5_fractional_of_lifting`: `C₀` on the whole
   right-hand side (weaker than the printed form), `‖∇^k u‖_{W^{α−k,q}}` as the sum over the words `w` of the norms
-  (B.4) of `∂_w u`, quantifiers as in D.5 (`q`, `k`, `α`, then `C₀(k, α, q, d)`, then `u`). Class of `u` (ruling R-st-lift-class): stronger than printed in the class (fractional case: u ranges over W^{⌊α⌋,q}; the printed sentence assumes u ∈ W^{α,q}); the constant's dependence C₀(k, α, q, d) is as printed (one C₀ on the whole right side, weaker than printed: reading 2). Status: open input.
+  (B.4) of `∂_w u`, quantifiers as in D.5 (`q`, `k`, `α`, then `C₀(k, α, q, d)`, then `u`). Class of `u` (ruling R-st-lift-class): stronger than printed in the class (fractional case: u ranges over W^{⌊α⌋,q}; the printed sentence assumes u ∈ W^{α,q}); the constant's dependence C₀(k, α, q, d) is as printed (one C₀ on the whole right side, weaker than printed: reading 2). Status: proved (`liftingObservation`, `AppD/LiftingObservationFractional.lean`).
   observation (AKM.txt 30018-30020): Filled gap, no printed proof (cited from Triebel [127]); FILL ROUTE check lc-chk2 d5l: SOUND
-  (batches/d5l-route.md); conjunct I proved (Filled gap, FILL ROUTE check lc-chk2 d5l: SOUND); conjunct F open. The first conjunct (`α ∈ ℕ`) is proved from the second inequality of (D.1)
+  (batches/d5l-route.md); both conjuncts proved, `liftingObservation : liftingObservation_statement d`. The first conjunct (`α ∈ ℕ`) is proved from the second inequality of (D.1)
   (`propositionD1_integer_upper_statement`, taken as a hypothesis) as `liftingObservation_integer_of_upper`
   (`AppD/LiftingObservationInteger.lean`), by lc-chk2's shorter route: duality over `C_c^∞` tests
   (`eLpNorm_restrict_le_testSup`, `AppD/LpTestDuality.lean`, generic), the Taylor formula (D.21) at order `k + 1` moving `k`
@@ -2204,6 +2204,15 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   the test (`propositionD2_integer`). Instead of Triebel's Fourier-analytic proof (alternative noted by lc-chk2: the borderline
   order by `Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides). With `propositionD1_integer_upper` supplied, the first
   conjunct holds unconditionally: `liftingObservation_integer` (its type is checked by `rfl` to be the first conjunct).
+  The second conjunct (`α = m + β ∉ ℕ`) is `liftingObservation_fractional` (`AppD/LiftingObservationFractional.lean`):
+  the integer part by the first conjunct and `exists_negativeIntegerSobolevNormDistrib_le_fractional`; the Gagliardo
+  seminorm of `∂_w u` by duality on `ℝ^d × ℝ^d` (`fractionalSeminorm_le_testSup`, `AppD/LiftingGagliardoDuality.lean`),
+  the Taylor formula (D.21) with the kernel `P = ∫_0^1 s^n Φ(s) ds` (`distribPairing_eq_taylor_kernel`,
+  `AppD/LiftingTaylorKernel.lean`), the uniform bounds of the tests `P ∗ ∂ TH` by Minkowski and a weighted Schur test
+  with power weights, the logarithms absorbed by `0 < β < 1` (`AppD/LiftingKernelBounds.lean`,
+  `AppD/LiftingSchurTest.lean`, `AppD/LiftingDualKernel.lean`, `AppD/LiftingTestBounds.lean`), and cutoffs for tests
+  without compact support (`AppD/LiftingCutoff.lean`); for `d = 0` the seminorm vanishes. The consumers
+  `propositionD5_integer_of_lifting` and `propositionD5_fractional_of_lifting` still take the observation as a hypothesis.
 
 ## Appendix B: Definition B.4 for `α = 1` and Remark B.6 on balls and on open subsets of a ball (`AppB/DivergenceRepresentation.lean`)
 
