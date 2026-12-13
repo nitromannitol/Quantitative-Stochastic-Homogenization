@@ -321,8 +321,11 @@ there are `θ(α, m, d, Λ) ∈ (0, ½)` and `C(α, m, d, Λ)` such that, for `K
 (3.145) at `g = 0`, `‖u − w_r‖_{L̲²(E_{r/2})} ⩽ K r^{−α} ‖u‖_{L̲²(E_r)}`,
 `inf_{p ∈ Ā_m⁰} ‖u − p‖_{L̲²(E_{θr})} ⩽ ¼ θ^{m+1−α/2} inf_{p ∈ Ā_m⁰} ‖u − p‖_{L̲²(E_r)}
  + C K r^{−α} ‖u‖_{L̲²(E_r)}`.
-Proof: Lemma 3.37's printed proof with `p ∈ Ā_m⁰`, Lemma 3.35 replaced by `lemma335_real_trace`
-at `g = 0` (its approximant has zero trace; the frozen `lemma_3_35` is unchanged)
+This is the per-radius form of Lemma 3.37's statement (no `X`, `R`: (3.145)⁰ is assumed at the
+one radius `r`; equivalent, with weaker hypotheses, to the form over `r ∈ [X, R]` of `lemma_3_37`).
+Proof: Lemma 3.37's printed proof with `p ∈ Ā_m⁰`, Lemma 3.35 in the form `lemma335_real_trace`
+(Lemma 3.35 with its trace clause) at `g = 0` (its approximant has zero trace; the frozen
+`lemma_3_35` is unchanged)
 (`lemma337_zeroTrace_real`); for `α = 0` (print slip of `θ`, as in `lemma337_of_le`) `p = 0`,
 `θ = ¼`, `C = 4^{d/2}`.
 
