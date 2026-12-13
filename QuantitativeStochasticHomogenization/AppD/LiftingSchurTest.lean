@@ -162,7 +162,7 @@ theorem measurable_schurKernel (p p' κ₁ κ₂ : ℝ) :
       ((h1.pow_const _).mul (h2.pow_const _)).ennreal_ofReal measurable_const
 
 /-- `t^a t^b = t^{a+b}` in `[0, ∞]` for `t > 0`. -/
-theorem ofReal_rpow_mul_ofReal_rpow {t : ℝ} (ht : 0 < t) (a b : ℝ) :
+private theorem ofReal_rpow_mul_ofReal_rpow {t : ℝ} (ht : 0 < t) (a b : ℝ) :
     ENNReal.ofReal (t ^ a) * ENNReal.ofReal (t ^ b) = ENNReal.ofReal (t ^ (a + b)) := by
   rw [← ENNReal.ofReal_mul (Real.rpow_nonneg ht.le _), Real.rpow_add ht]
 
@@ -172,7 +172,7 @@ theorem ofReal_rpow_rpow {t : ℝ} (ht : 0 ≤ t) (a : ℝ) {e : ℝ} (he : 0 �
   rw [ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg ht _) he, ← Real.rpow_mul ht]
 
 /-- The kernel against a power on one region: `ofReal (r^a t^b) · t^c = r^a t^{b+c}`. -/
-theorem ofReal_mul_rpow_mul {r t : ℝ} (ht : 0 < t) (a b c : ℝ) :
+private theorem ofReal_mul_rpow_mul {r t : ℝ} (ht : 0 < t) (a b c : ℝ) :
     ENNReal.ofReal (r ^ a * t ^ b) * ENNReal.ofReal (t ^ c) =
       ENNReal.ofReal (r ^ a) * ENNReal.ofReal (t ^ (b + c)) := by
   rcases le_or_gt 0 (r ^ a) with hr | hr
