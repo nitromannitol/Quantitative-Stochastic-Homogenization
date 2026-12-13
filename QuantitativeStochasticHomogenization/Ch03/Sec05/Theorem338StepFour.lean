@@ -41,10 +41,6 @@ open HalfSpace338 HalfSpace346 HalfSpace347 HalfSpace350
 
 variable {n : ℕ}
 
-private theorem differentiable_eval' (P : MvPolynomial (Fin (n + 1)) ℝ) :
-    Differentiable ℝ fun x : Vec (n + 1) => eval x P :=
-  (PDE.contDiff_eval_mvPolynomial P (n := 1)).differentiable one_ne_zero
-
 /-- **The trace changes by a polynomial vanishing on `∂H_e`**: a solution with trace `P₁` on
 `B_R ∩ ∂H_e` has trace `P₂` there if `P₁ = P₂` on `∂H_e`
 (`vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`). -/
@@ -298,7 +294,8 @@ theorem implication_347_halfSpace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ)
   have hsol : ∀ R : ℝ, 0 < R → IsSolutionHalfBall a e R
       (fun x => eval x (truncPoly (k - 1) Q)) (fun x => u x - φ x) := by
     intro R hR
-    have h1 := IsSolutionHalfBall.sub (differentiable_eval' Q) (differentiable_eval' Pq)
+    have h1 := IsSolutionHalfBall.sub (differentiable_eval_mvPolynomial Q)
+      (differentiable_eval_mvPolynomial Pq)
       (hQR R hR) (hφsol R hR)
     have e1 : (fun x => eval x Q - eval x Pq) = fun x => eval x (Q - Pq) :=
       funext fun x => (map_sub _ _ _).symm

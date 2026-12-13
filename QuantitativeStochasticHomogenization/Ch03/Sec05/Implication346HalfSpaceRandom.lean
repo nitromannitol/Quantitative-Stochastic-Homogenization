@@ -30,6 +30,8 @@ random form of `statementII_succ`, on the half balls `E_r = B_r ∩ H_e`:
 * `halfStatements_zero` (`(i)₀` from `HalfSpace338.statementI_zero`, `(ii)₀` directly from G3
   and the constant solution, `(iii')₀` from `statementIIIPrime_zero`) and
   `halfStatementII_one`: `(ii)₁`.
+* `dyadic_bound`, `sum_bound`, `differentiable_of_mem_harmonicPolys` are public: the deterministic
+  form `HalfSpace358.ii_succ_at_halfSpace` (plan row H14a) uses them.
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial
@@ -191,7 +193,8 @@ theorem halfSpaceGrowthSpace_succ {Λ : ℝ} {a : CoefficientField (n + 1) Λ} {
   rw [pow_succ r (k + 1), mul_inv]
   ring
 
-private theorem differentiable_of_mem_harmonicPolys {A : Mat (n + 1)} {k : ℕ}
+/-- An element of `Ā_k` is differentiable (it is a polynomial). -/
+theorem differentiable_of_mem_harmonicPolys {A : Mat (n + 1)} {k : ℕ}
     {q : Vec (n + 1) → ℝ} (hq : q ∈ harmonicPolys A k) : Differentiable ℝ q := by
   obtain ⟨⟨P, -, hPe⟩, -⟩ := hq
   rw [show q = fun x => eval x P from funext hPe]
@@ -327,7 +330,7 @@ theorem halfStatements_zero {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {
 `‖u − q‖_{L̲²(E_{2^j r₀})} ⩽ K (2^j r₀)^{−δ} ‖q‖_{L̲²(E_{2^j r₀})}` for every `j`, with `q`
 homogeneous of degree `m`, then `‖u − q‖_{L̲²(E_R)} ⩽ 2^{d/2} K 2^m R^{−δ} ‖q‖_{L̲²(E_R)}` for
 `R ⩾ r₀` (the `j` with `R ⩽ 2^j r₀ ⩽ 2R`). -/
-private theorem dyadic_bound {e : Vec (n + 1)} (he : euclideanNorm e = 1) {m : ℕ}
+theorem dyadic_bound {e : Vec (n + 1)} (he : euclideanNorm e = 1) {m : ℕ}
     {qt u : Vec (n + 1) → ℝ} (hqt : ∀ t : ℝ, 0 < t → ∀ x, qt (t • x) = t ^ m * qt x)
     (hqL2 : ∀ r : ℝ, 0 < r → MemLp qt 2 (volume.restrict (ball 0 r ∩ halfSpace e)))
     (huL2 : ∀ r : ℝ, 0 < r → MemLp u 2 (volume.restrict (ball 0 r ∩ halfSpace e)))
@@ -382,7 +385,7 @@ private theorem dyadic_bound {e : Vec (n + 1)} (he : euclideanNorm e = 1) {m : �
 /-- The sum of the two parts on `E_R` (the end of `statementII_succ`): with `q = q_low + q_top`,
 `‖q_top‖ ⩽ C' ‖q‖`, the bound `B R^{−δ} ‖q_top‖` for `u_q − q_top` and `C₂ R^{−δ₂} ‖q_low‖`
 for `v − q_low`, `R ⩾ 1` and `δ ⩽ δ₂`. -/
-private theorem sum_bound {E : Set (Vec (n + 1))} {q ql qt uq v : Vec (n + 1) → ℝ}
+theorem sum_bound {E : Set (Vec (n + 1))} {q ql qt uq v : Vec (n + 1) → ℝ}
     (hdec : ∀ x, q x = ql x + qt x) (hq : MemLp q 2 (volume.restrict E))
     (hql : MemLp ql 2 (volume.restrict E)) (hqt : MemLp qt 2 (volume.restrict E))
     (huq : MemLp uq 2 (volume.restrict E)) (hv : MemLp v 2 (volume.restrict E))
