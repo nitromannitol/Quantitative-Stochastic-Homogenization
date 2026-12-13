@@ -33,10 +33,9 @@ some `F ∈ W^{2M−α,p}(ℝ^d)` with `‖F‖_{W^{2M−α,p}(ℝ^d)} ≤ C ‖
 `2M − α = n + γ` with `n = 2M − m − 1 ∈ ℕ` and `γ = 1 − β ∈ (0, 1)`: `F` is given with its weak
 derivatives `G` up to the order `n` (`IsSobolevFamilyLp`), `(1 − Δ)^M F = u` is tested against
 `g ∈ C_c^∞(ℝ^d)` (`∫ F (1 − Δ)^M g = ⟨u, g⟩`, `(1 − Δ)^M = ∑_{j ≤ M} (M choose j) (−1)^j Δ^j`), and
-`‖F‖_{W^{n+γ,p}}` is the norm (B.3) (`fractionalSobolevFamilyNorm`). `α < k` is written `m < k`;
-`d ≥ 1`. -/
+`‖F‖_{W^{n+γ,p}}` is the norm (B.3) (`fractionalSobolevFamilyNorm`). `α < k` is written `m < k`. -/
 def besselLift_statement (d : ℕ) : Prop :=
-  0 < d → ∀ p : ℝ, 1 < p → ∀ m : ℕ, ∀ β : ℝ, 0 < β → β < 1 → ∀ k : ℕ, m < k →
+  ∀ p : ℝ, 1 < p → ∀ m : ℕ, ∀ β : ℝ, 0 < β → β < 1 → ∀ k : ℕ, m < k →
     ∀ M : ℕ, k ≤ 2 * M → 2 * M < k + 2 →
       ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d → ℝ),
         (∀ l ∈ S, MemLp (f l) (ENNReal.ofReal p) volume) →

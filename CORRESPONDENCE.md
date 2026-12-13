@@ -2200,9 +2200,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `F ∈ W^{2M−α,p}(ℝ^d)` with its weak derivatives (`IsSobolevFamilyLp`), and the full norm (B.3)
   `‖F‖_{W^{2M−α,p}} ≤ C ‖u‖_{W^{−α,p}}` (`fractionalSobolevFamilyNorm`), for `u` of finite norm; cited as the lifting
   property of `W^{s,p} = B^s_{p,p}`, `s ∉ ℕ` (e.g. [128]), not as [128, Lemma 5.3.1], which is unverified. The book's
-  `m` is `M`, and `k ≤ 2M < k + 2`, `k > α` (written `m < k`) are kept as printed; `0 < d` is assumed. In the
+  `m` is `M`, and `k ≤ 2M < k + 2`, `k > α` (written `m < k`) are kept as printed. In the
   printed route the term `j = M` of `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F` is the printed display, and the
-  terms `j < M` are added (lc-chk2's item 2). Status: open input (re-batch (a), waits for lc-chk MATCH).
+  terms `j < M` are added (lc-chk2's item 2). Status: named input, statement approved (lc-chk MATCH, re-batch (a)).
 - **The observation of the proof of Proposition D.5** (`liftingObservation_statement`, `AppD/LiftingObservation.lean`;
   named input, ruling D5-obs, batch st-lift, statement approved by lc-coord2 2026-12-11 on lc-chk's check check-st-lift.md, 14 MATCH + 1 NOTE): AKM.txt 30018-30020, "We simply
   observe that `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`", part of the heat kernel characterization cited from
