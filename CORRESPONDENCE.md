@@ -1789,7 +1789,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   of calculus along the times `λ_k(r² + (R² − r²)u)`, one integration by parts per frame direction, Fubini and `∇H^ā =
   ∫_{r²}^{R²} ∇Φ^ā(t, ·) dt` (`p427_heatField_eq`, `p427_integral_adaptedHeat_sub_eq`, `p427_ae_formula_4_150`,
   `Proposition427StepsRandomH.lean`); open: (4.154^ā) for the `H^ā` terms, (4.157^ā) and (4.159^ā) as random bounds,
-  the bound of `Σ E S_k` in Step 7, the terms with `r2^k < 2^m`, and the assembly of the proposition.
+  the bound of `Σ E S_k` in Step 7, the terms with `r2^k < 2^m`, Step 0 at `r` and `R`, and the assembly of the
+  proposition.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and

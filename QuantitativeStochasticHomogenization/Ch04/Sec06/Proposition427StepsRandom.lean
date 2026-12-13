@@ -23,7 +23,8 @@ at `L = κρ`) gives `|Y_ρ| ≤ O_s(C L³ ρ^{-3}) = O_s(C)` (`p427_step2_term`
 
 Filled gap (the printed (4.154) is the bound for `H`; Step 7 uses it for the `G` term, "(4.154)
 and (4.163) also imply"): the same computation with `G^ā` in place of `H^ā`, since
-`|∇^m G^ā| ≤ C ρ^{-m}` on the support of `η_ρ^ā`.
+`‖∇^{n+1}Ψ_ρ‖ ≤ C ρ^{-1-n}` (`p427_norm_iteratedFDeriv_psi_le`, through the scaling
+`p427Psi_scale_eq`), i.e. `|∇^m G^ā| ≤ C ρ^{-m}` on the support of `η_ρ^ā`.
 
 (4.149) is stated for one datum (`∃ S`, the data `S'.doubleHalf` of (4.126)); it passes to the
 correctors of every datum by `Corrector.ae_grad_eq` (first-order correctors of the same slope
@@ -144,12 +145,6 @@ theorem p427_norm_iteratedFDeriv_psi_le {η : ℝ → ℝ} {a b : ℝ} (ha : 0 <
 
 /-! ## (4.154^ā) per term -/
 
-private theorem p427_osBound_max_zero_r369 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {X : Ω → ℝ} {s θ : ℝ} (h : OsBound P X s θ) : OsBound P (fun x => max (X x) 0) s θ := by
-  obtain ⟨hm, hs, hθ, hint⟩ := h
-  have e : ∀ x, max (max (X x) 0) 0 = max (X x) 0 := fun x => max_eq_left (le_max_right _ _)
-  exact ⟨hm.max measurable_const, hs, hθ, by simpa only [e] using hint⟩
-
 /-- ROUTE DEVIATION (erratum E-4.27-S6), items 2-3: **(4.154^ā) per term** (Step 2, AKM
 11759-11798, for the `G^ā` term of (4.159^ā); Filled gap: the printed (4.154) is for `H`, and
 Step 7 uses the same bound for `G`). Let `s ∈ (0, 2)` and `η̂` a smooth profile vanishing on
@@ -263,7 +258,7 @@ theorem p427_step2_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 :
       rw [show ((2 : ℕ) : ℝ) / 2 + ((2 : ℕ) : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
     have hj : ∀ j ∈ (Finset.univ : Finset (Fin 2)), OsBound P
         (fun w => (c * ρ⁻¹ ^ 3) * max (Z j w) 0) s (c * (C₀ * κ ^ 3)) := fun j _ => by
-      have h := (p427_osBound_max_zero_r369 (hZos j)).const_mul
+      have h := (hZos j).max_zero.const_mul
         (by positivity : 0 < c * ρ⁻¹ ^ 3)
       rw [hpow] at h
       refine h.mono_scale (le_of_eq ?_)
