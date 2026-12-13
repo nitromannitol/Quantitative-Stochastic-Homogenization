@@ -1276,7 +1276,22 @@ Proofs so far:
   lattice norm over finitely many points are those of the (6.25) entry above); the normalization `R(ε)^{-1}`
   (resp. `ρ^{-1}`) by the layer count `latticeCount_cubeThickening_boundaryLayer_le` (widths `ρ + ε ≤ r₀`) and the count of
   `U + □₀` (larger widths); Lemma A.4 for the sums (`osBound_weighted_lq_finset_sum`). The flux layer norm has no printed
-  proof (Exercise 6.16); it follows the same route with the cell bounds of (6.14).
+  proof (Exercise 6.16); it follows the same route with the cell bounds of (6.14). The constants depend on `d, Λ, U, p`
+  only and are chosen before the law: `exists_osBound_layerMajorant_uniform`,
+  `StationaryCorrectorFields.exists_osBound_layerCorrMajorant_uniform`,
+  `StationaryCorrectorFields.exists_osBound_layerGradMajorant_uniform` (the forms with the constant after the law are
+  their corollaries).
+- **The stochastic input of Section 6.3 for `d ≥ 3`, and the random forms of Lemma 6.13, Theorems 6.11 and 6.15 for
+  `d ≥ 3`** (proved; `Ch06/Sec04/Section63InputThreeLe.lean`): `section63StochasticInputAt_of_three_le` proves
+  `section63StochasticInputAt d Λ` for `d ≥ 3`, `Λ ≥ 1`, with `δ` and the correctors of
+  `exists_stationaryCorrectorFields`. `X_ε` is the sum of the majorants of `X_{ε,p}(U)` (`twoScaleBound`, (6.25)), of
+  `X¹_ε` and of the flux layer norm (`3^{1/q}` times the layer majorants of width `3R(ε)`, (6.46)-(6.47)), and `Y_ε` the
+  majorant of `X²_ε`; all are `O_{2+δ}` (for `d ≠ 2`, `twoScaleIntegrabilityExponent d s δ = 2 + δ` and
+  `correctorSizeFactor d ε = 1`) and are added by the triangle inequality for `O_s`, `s ≥ 1`; one almost sure event for
+  every `ε`, with the corrector data of `R.ae_correctorData`. No new mathematics: the route is the printed one of the two
+  entries above. With R4's implications: `lemma613RandomAt_of_three_le`, `theorem611RandomAt_of_three_le`,
+  `theorem615RandomAt_of_three_le` (`lemma613RandomAt d Λ`, `theorem611RandomAt d Λ`, `theorem615RandomAt d Λ` for
+  `d ≥ 3`, `Λ ≥ 1`). `d = 2` is open.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
