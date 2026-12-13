@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 191 of them are proved or defined and 32 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 192 of them are proved or defined and 31 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -33,9 +33,9 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix A | The O_s Notation | 10 | 10 | 0 |
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 7 | 6 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
-| Appendix D | Sobolev Norms and Heat Flow | 5 | 3 | 2 |
+| Appendix D | Sobolev Norms and Heat Flow | 5 | 4 | 1 |
 | Appendix E | Parabolic Green Functions | 7 | 7 | 0 |
-| | **Total** | **226** | **191** | **32** |
+| | **Total** | **226** | **192** | **31** |
 
 ## Front matter
 
@@ -558,7 +558,7 @@ Module `AppC/MeyersEstimate.lean` (proofs in `AppC/VitaliCovering.lean`, `AppC/I
 
 ## Appendix D: Sobolev Norms and Heat Flow
 
-Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean`, `AppD/HeatEnergyIdentity.lean`, `AppD/HeatGradientKernel.lean`, `AppD/HeatGradientL2.lean`, `AppD/LemmaD3.lean`, `AppD/PropositionD2.lean`, `AppD/PropositionD2Fractional.lean`, `AppD/HeatFlowLp.lean`, `AppD/PropositionD1Fractional.lean` and `AppD/PropositionD5Fractional.lean`, `AppD/HeatSquareHighSteps.lean` and `AppD/HeatSquareHigh.lean`).
+Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean`, `AppD/HeatEnergyIdentity.lean`, `AppD/HeatGradientKernel.lean`, `AppD/HeatGradientL2.lean`, `AppD/LemmaD3.lean`, `AppD/PropositionD2.lean`, `AppD/PropositionD2Fractional.lean`, `AppD/HeatFlowLp.lean`, `AppD/PropositionD1Fractional.lean` and `AppD/PropositionD5Fractional.lean`, `AppD/PropositionD5.lean`, `AppD/HeatSquareHighSteps.lean` and `AppD/HeatSquareHigh.lean`).
 
 | Result | Name | Status |
 | --- | --- | --- |
@@ -566,7 +566,7 @@ Module `AppD/SobolevNormsAndHeatFlow.lean` (proofs in `AppD/MaximalFunction.lean
 | Proposition D.2 |  | proved ((D.3), `α ∈ ℕ` (`α = 0` included), every `q ∈ (1, ∞)` and `k ∈ ℕ ∩ (α, ∞)`: `propositionD2_integer`, statement `propositionD2_integer_statement` (batch b2), Step 4 by the Marcinkiewicz interpolation theorem (`marcinkiewicz_interpolation_strong`), route deviation, erratum D2-reverse in Step 3, route audits ra11, ra13; (D.4), `α ∉ ℕ`, every `k ∈ ℕ ∩ (α, ∞)`, with `C(k, α, d)` chosen before `q` as printed (batch b4): `propositionD2_fractional`, route deviation, erratum D.2-frac (rework fx05, audit ra19); (D.3) for `q = 2` is also `propositionD2_two`, which is Lemma D.3; see CORRESPONDENCE.md) |
 | Lemma D.3 |  | proved (`lemmaD3`; see CORRESPONDENCE.md) |
 | Lemma D.4 |  | proved (`lemmaD4`; see CORRESPONDENCE.md) |
-| Proposition D.5 |  | in progress (printed step proved; input open: the observation. Observation (AKM.txt 30018-30020): Filled gap, no printed proof (cited from Triebel [127]); FILL ROUTE check lc-chk2 d5l: SOUND; conjunct I proved (Filled gap, FILL ROUTE check lc-chk2 d5l: SOUND): `liftingObservation_integer` (`AppD/LiftingObservationInteger.lean`, with `AppD/LpTestDuality.lean`; Proposition D.1, second inequality of (D.1), supplied by `propositionD1_integer_upper`); conjunct F open. The observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α-k,q}}` of the book's proof, cited from Triebel [127] and not proved in the book, is the named input `liftingObservation_statement` (`AppD/LiftingObservation.lean`, ruling D5-obs, batch st-lift, statement approved (lc-coord2 2026-12-11), open input), taken as a hypothesis; `α ∈ ℕ`: `propositionD5_integer_of_lifting` (`AppD/PropositionD5Integer.lean`), with the first inequality of (D.1) for `∇^k u` (`propositionD1_integer_lower`); `α ∉ ℕ`: `propositionD5_fractional_of_lifting`, with the first inequality of (D.2) for `∇^k u` (`propositionD1_fractional_foldr`); see CORRESPONDENCE.md) |
+| Proposition D.5 |  | proved (`propositionD5_integer` and `propositionD5_fractional`, `AppD/PropositionD5.lean`: the printed step, `propositionD5_integer_of_lifting` (`AppD/PropositionD5Integer.lean`) with the first inequality of (D.1) for `∇^k u` (`propositionD1_integer_lower`) and `propositionD5_fractional_of_lifting` (`AppD/PropositionD5Fractional.lean`) with the first inequality of (D.2) for `∇^k u` (`propositionD1_fractional_foldr`), with the observation supplied by `liftingObservation`; the observation proved: observation (AKM.txt 30018-30020): Filled gap, no printed proof (cited from Triebel [127]); FILL ROUTE check lc-chk2 d5l: SOUND: `liftingObservation : liftingObservation_statement d` (`AppD/LiftingObservationFractional.lean`; the statement `liftingObservation_statement`, `AppD/LiftingObservation.lean`, ruling D5-obs, batch st-lift, statement approved (lc-coord2 2026-12-11)); conjunct I `liftingObservation_integer` (`AppD/LiftingObservationInteger.lean`, with `AppD/LpTestDuality.lean`; Proposition D.1, second inequality of (D.1), supplied by `propositionD1_integer_upper`); conjunct F `liftingObservation_fractional` (duality on `ℝ^d × ℝ^d` and a weighted Schur test; `AppD/LiftingFractionalSeminorm.lean` to `AppD/LiftingObservationFractional.lean`). The observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α-k,q}}` of the book's proof is cited from Triebel [127] and not proved in the book; see CORRESPONDENCE.md) |
 | Remark D.6 |  | proved, route audit of the zero extension files ra-wave7 (c97) PASS: (D.26) for `p > 2`, (D.27), (D.28) (`remarkD6_D26`, `AppD/RemarkD6Local.lean`; `remarkD6_D27`, `AppD/FractionalHardyGT1.lean`; `remarkD6_D28`, `AppD/RemarkD6D28.lean`), with the zero extension bound for `βq > 1` (`zeroExtensionBoundGT1`, `AppD/FractionalHardyChain.lean`, `AppD/FractionalHardyOuter.lean`, `AppD/FractionalHardyGT1.lean`) (the local statements approved: (D.26) for `p > 2` `remarkD6_D26_statement`, (D.27) `remarkD6_D27_statement` and (D.28) `remarkD6_D28_statement` restated under STATEMENT ERRATUM D6-frac (critical exponent `(α − ⌊α⌋)p/(p−1) = 1`, resp. `α − ⌊α⌋ = 1/2`, excluded; b8 approval withdrawn, batch b12, approved by lc-coord 2026-12-09T04:31Z (replaces b8 for (D.27)/(D.28))), with the norm of `W^{-α,p}(B₁)` `negativeSobolevNormBall`, `AppD/RemarkD6Statements.lean`; the integer case of (D.26) at `p = 2` is proved, `negativeIntegerSobolevNorm_le_heatSquareFunction`; for `βq < 1`, the extension by zero `fractionalSeminorm_rpow_le_of_test_of_lt_one` with the fractional Hardy inequality `lintegral_hardy_weight_le`, library, `AppD/FractionalZeroExtension.lean`, `AppD/FractionalHardyGeometry.lean`, `AppD/FractionalHardy.lean`) |
 
 ## Appendix E: Parabolic Green Functions
