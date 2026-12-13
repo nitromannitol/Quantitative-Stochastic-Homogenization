@@ -5269,6 +5269,15 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   backward cylinders (AKM 20222-20229; team C's b24 `greenHolderGain_statement` with (E.3), not merged), `γp`, `Kp` fixed
   before the constant; besides the open inputs of the `d ≥ 3` entry. Route audit ra210: PASS; the named input is
   discharged by `nashHolderOscillationPar_of_holderGain` once team C's `greenHolderGain_statement` (b24) is proved.
+- **Theorem 8.16 for `G = ellipticGreenOf P` with (E.8) and the `d = 2` Hölder input discharged**
+  (`theorem_8_16_ellipticGreenOf'`, `d ≥ 3`; `theorem_8_16_ellipticGreenOf_two'`, `d = 2`, every `Λ ≥ 1`;
+  `Ch08/Sec05/Theorem816GreenClosed.lean`, card k816g, written by WC, route audit ra-k816g PASS). The conclusions of the two
+  entries above, same constant, with (E.8) (`GreenGradientEnergyBound`) from `greenGradientEnergyBound_of_propositionE1
+  propositionE1_holds` at `α₂ = (2Λ)⁻¹` (AKM 30198-30237) and, for `d = 2`, `NashHolderOscillationPar` from
+  `nashHolderOscillationPar_two_of_pos` (`Ch08/Sec06/Theorem820Proved.lean`, every `Λ > 0`; `nashHolderOscillationPar_two`
+  is its case `Λ > 1`), with `γp`, `Kp` fixed by `Λ` before the constant. Remaining named inputs: the joint measurability of
+  `∇ₓP` and `∇_y∇ₓP`, `MixedTimeSq` and `MixedTimeWeighted`. These forms only show that `theorem_8_16` applies to
+  `DG = greenGradOf DxP`, `DDG = greenMixedOf DDP`; the approved `theorem_8_16_statement` does not need them.
 - **Lemmas 8.1 and 8.2 at a general centre** (`Ch08/Sec05/CentredCaccioppoli.lean`, `lemma_8_1_at`, `lemma_8_2_at`, plan
   task M3). Filled gap: the book applies Lemmas 8.1 and 8.2 on `Q_r(t, x)` (AKM 18817 and Section 8.5) without comment. The
   proof translates the solution and the coefficient field (`a(x₀ + ·)`), applies `lemma_8_1`/`lemma_8_2`, and translates

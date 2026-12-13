@@ -15,8 +15,8 @@ Green function, and are discharged here:
   (`Ch08/Sec06/Theorem820GreenInputs.lean`) at `α₂ = (2Λ)⁻¹ ∈ (0, Λ⁻¹)`, `K₂ = CE α₂`;
 * for `d = 2`, the oscillation of `P` on backward cylinders `NashHolderOscillationPar P γp Kp`
   (AKM 20222-20229, from (8.47) and Nash's Hölder estimate, Proposition E.3):
-  `nashHolderOscillationPar_two_of_pos`, the form of `nashHolderOscillationPar_two`
-  (`Ch08/Sec06/Theorem820Proved.lean`) for every `Λ > 0`, hence for every `Λ ≥ 1`.
+  `nashHolderOscillationPar_two_of_pos` (`Ch08/Sec06/Theorem820Proved.lean`), for every `Λ > 0`,
+  hence for every `Λ ≥ 1`.
 
 The exponents and constants `α₂`, `K₂`, `γp`, `Kp` depend on `Λ` only; they are chosen before the
 coefficient field, and the constant `C` is that of `theorem_8_16`. The open inputs that remain
@@ -30,30 +30,6 @@ open MeasureTheory Set Filter
 noncomputable section
 
 namespace QSH
-
-/-- **The parabolic Hölder oscillation of the Green function in `d = 2`, for every `Λ > 0`**
-(AKM 20222-20229): b24 (`greenHolderGain_statement 2 Λ`, from Proposition E.3 on balls,
-`propositionE3_balls_holds`) at `α = (2Λ)⁻¹ ∈ (0, Λ⁻¹)`, with exponent `γ`, gives
-`NashHolderOscillationPar P (γ/2) (max (C α) 0)` for every parabolic Green function `P`
-(`nashHolderOscillationPar_of_holderGain`). The proof of `nashHolderOscillationPar_two`, which
-uses `1 < Λ` only through `0 < Λ`. -/
-theorem nashHolderOscillationPar_two_of_pos :
-    ∀ Λ : ℝ, 0 < Λ → ∃ γp Kp : ℝ, 0 < γp ∧ 0 ≤ Kp ∧ ∀ (a : CoefficientField 2 Λ)
-      (P : ℝ → Vec 2 → Vec 2 → ℝ) (DxP DyP : ℝ → Vec 2 → Vec 2 → Vec 2),
-      IsParabolicGreenFunction a P DxP DyP → NashHolderOscillationPar P γp Kp := by
-  intro Λ hΛ0
-  obtain ⟨γ, hγ, C, hC⟩ := E8.greenHolderGain_of_E3 (propositionE3_balls_holds 2 Λ)
-  have hα : (2 * Λ)⁻¹ ∈ Set.Ioo (0 : ℝ) Λ⁻¹ :=
-    ⟨by positivity, inv_strictAnti₀ hΛ0 (by linarith)⟩
-  refine ⟨γ / 2, max (C (2 * Λ)⁻¹) 0, by positivity, le_max_right _ _, ?_⟩
-  intro a P DxP DyP hP
-  exact nashHolderOscillationPar_of_holderGain hP hα.1.le (hC a P DxP DyP hP _ hα)
-
-/-- `(2Λ)⁻¹ ∈ (0, Λ⁻¹)` for `Λ ≥ 1`: the exponent at which (E.8) is used below. -/
-private theorem half_inv_mem_Ioo_t816 {Λ : ℝ} (hΛ : 1 ≤ Λ) :
-    0 < (2 * Λ)⁻¹ ∧ (2 * Λ)⁻¹ < Λ⁻¹ := by
-  have hΛ0 : 0 < Λ := by linarith
-  exact ⟨by positivity, inv_strictAnti₀ hΛ0 (by linarith)⟩
 
 /-- **Theorem 8.16 for `G = ellipticGreenOf P`, `d ≥ 3`, without (E.8)**: the conclusion of
 `theorem_8_16_ellipticGreenOf` (same constant, that of `theorem_8_16`) with its named input (E.8)
@@ -90,7 +66,7 @@ theorem theorem_8_16_ellipticGreenOf' (d : ℕ) (Λ α₁ K γ KH CL : ℝ) (hd 
               (fun q => matFrobeniusNorm (greenMixedOf DDP q.1 q.2)) ≤
             ENNReal.ofReal (C * euclideanNorm (x - y) ^ (-(d : ℝ))) := by
   obtain ⟨CE, hCE0, hCE⟩ := greenGradientEnergyBound_of_propositionE1 (propositionE1_holds d Λ)
-  obtain ⟨hα₂, hα₂Λ⟩ := half_inv_mem_Ioo_t816 hΛ
+  obtain ⟨hα₂, hα₂Λ⟩ := PropositionE1.half_inv_mem (show (0 : ℝ) < Λ by linarith)
   obtain ⟨C, hC, h⟩ := theorem_8_16_ellipticGreenOf d Λ α₁ K γ KH CL hd hΛ hα₁ hK hγ hKH hCL
   refine ⟨C, hC, fun a P DxP DyP DDP X hP hR hNA hH hJ hJM hT hW hX1 hL => ?_⟩
   exact h a P DxP DyP DDP X (2 * Λ)⁻¹ (CE (2 * Λ)⁻¹) hP hR hNA hH
@@ -135,7 +111,7 @@ theorem theorem_8_16_ellipticGreenOf_two' (d : ℕ) (Λ α₁ K γ KH CL : ℝ) 
             ENNReal.ofReal (C * euclideanNorm (x - y) ^ (-(d : ℝ))) := by
   subst hd
   obtain ⟨CE, hCE0, hCE⟩ := greenGradientEnergyBound_of_propositionE1 (propositionE1_holds 2 Λ)
-  obtain ⟨hα₂, hα₂Λ⟩ := half_inv_mem_Ioo_t816 hΛ
+  obtain ⟨hα₂, hα₂Λ⟩ := PropositionE1.half_inv_mem (show (0 : ℝ) < Λ by linarith)
   obtain ⟨γp, Kp, hγp, hKp, hpar⟩ := nashHolderOscillationPar_two_of_pos Λ (by linarith)
   obtain ⟨C, hC, h⟩ := theorem_8_16_ellipticGreenOf_two 2 Λ α₁ K γ KH CL γp Kp rfl hΛ hα₁ hK hγ
     hKH hCL hγp hKp
