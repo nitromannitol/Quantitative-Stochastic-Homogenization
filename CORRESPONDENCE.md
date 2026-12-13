@@ -3940,6 +3940,19 @@ c80pfill: ACCEPT.
 - `QSH.theorem_9_12_of_remaining_inputs`: `theorem_9_12_of_open_inputs` with (9.73) and Lemma 9.14 supplied; open
   inputs: Lemma 9.15, b23b, (4.147). Status: composition, no step of the book.
 
+## Chapter 9: Remark 4.28 supplied (`Ch09/Sec02/Remark428Supplied.lean`)
+
+b23b (`remark_4_28_statement`) is proved on main (`QSH.remark_4_28`, `Ch04/Sec06/Remark428.lean`, landing A-53; statement
+erratum E-4.28-f and the filled gaps recorded with it).
+- `QSH.Lemma914.lemma_9_14_of_estimate_4_147`: `lemma_9_14_of_open_inputs remark_4_28`; open input: (4.147). Status:
+  composition, no step of the book.
+- `QSH.Lemma919.lemma_9_19_of_estimate_4_147`: `lemma_9_19_of_remaining_inputs remark_4_28`; open input: (4.147).
+  Status: composition, no step of the book.
+- `QSH.induction_9_73_of_lemma_9_15_and_estimate_4_147`: `induction_9_73_of_remaining_inputs` with b23b supplied
+  (`remark_4_28`); open inputs: Lemma 9.15, (4.147). Status: composition, no step of the book.
+- `QSH.theorem_9_12_of_lemma_9_15_and_estimate_4_147`: `theorem_9_12_of_remaining_inputs` with b23b supplied
+  (`remark_4_28`); open inputs: Lemma 9.15, (4.147). Status: composition, no step of the book.
+
 ## Appendix E: Lemma E.6 (`AppE/ReverseHolderImprovement.lean`)
 
 - `QSH.lemma_E_6`: for `0 < p < q < r ≤ ∞` (exponents in `ℝ≥0∞`) and `A, a > 0` there is
