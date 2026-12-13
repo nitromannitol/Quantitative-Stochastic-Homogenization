@@ -5974,7 +5974,9 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 
 - Stated: the `L^p(∂V)` part of (B.10), `‖Tr f‖_{L^p(∂V)} ≤ C ‖f‖_{W^{α,p}}`, for `p ∈ (1, ∞)`, `α ∈ (1/p, 1]` and continuous
   `f`, whose trace is its restriction to `∂V` (`proposition_B_15_lp_uniform_statement`). The Besov seminorm part of (B.10)
-  and `α > 1` are not stated. Lemma 6.14 gets every `f ∈ W^{α,p}` from it through `ζ_r ∗ f` and (6.31).
+  is stated in `AppB/PropositionB15Statement.lean` (below); `α ∈ (1, 1 + 1/p)` is not stated (statement restriction
+  S-B15-α≤1, one row for both parts; the `L^p` part alone is meaningful for every `α > 1/p`). Lemma 6.14 gets every
+  `f ∈ W^{α,p}` from it through `ζ_r ∗ f` and (6.31).
 - The measure on `∂V` is the Hausdorff measure `μH[d-1]` of the supremum distance of `Vec d`, equal to the surface measure
   up to a factor `C(d)` on Lipschitz graphs.
 - The constant depends only on `d, α, p` and the chart data (`IsLipschitzChartCover J L V`: `J` charts, Lipschitz constant
@@ -5988,6 +5990,30 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   `z + 2^{-k}□₀` (continuity), the telescoping sum of the differences of averages is bounded by the Poincaré inequality on
   cubes, and Tonelli with the projection bound sums the terms in `L^p(dx')` (a geometric series since `α > 1/p`); then
   `μH[d−1]` on `∂V ∩ N_j` is compared with the graph parametrization (Lipschitz image) and the charts are summed.
+
+## Appendix B: Definition B.7, the Besov space `B^{p,p}_α(∂U)` (`AppB/BesovBoundary.lean`)
+
+- Defined: `besovSeminorm α p Γ v` (`[v]^p = (1 − α) ∫_Γ ∫_Γ |v(x) − v(y)|^p / |x − y|^{d−1+αp} dσ dσ`, the `1/p` root
+  taken), `besovNorm` (`‖v‖_{L^p(Γ)} + [v]`) and `IsBesov` (`v ∈ L^p(Γ)` and `[v] < ∞`), for a set `Γ`, applied to
+  `Γ = ∂U = frontier U`; "`U` Lipschitz domain", `α ∈ (0, 1)` and `p ≥ 1` are hypotheses of the statements.
+- Erratum E-B7-pinf (AKM 28385-28387): the print's `p ∈ [1, ∞]` has no formula at `p = ∞` (B.3's ess-sup clause is not
+  carried over); `p ∈ [1, ∞)`, no `p = ∞` case; the value at `p = ⊤` is junk (every statement assumes `p ≠ ⊤`).
+- Difference of form: `σ = μH[d − 1]` of `Vec d` (supremum distance), within `d^{s/2}` of the Euclidean Hausdorff measure on
+  every set (`s = d − 1`), so the norms change by `C(d, p)` at most; `|x − y|` in the kernel is Euclidean.
+- Junk ranges: for `α ≥ 1`, `ofReal (1 − α) = 0` and the seminorm is `0`. The sentence "This is a Banach space" is not
+  formalized.
+
+## Appendix B: Proposition B.15, (B.10) with the Besov norm (`AppB/PropositionB15Statement.lean`)
+
+- Statement (target): `proposition_B_15_statement`, (B.10) with the norm on `U`, for a bounded Lipschitz domain `U`,
+  `p ∈ (1, ∞)`, `α ∈ (1/p, 1]` and continuous `f`: `besovNorm (α − 1/p) p (frontier U) f ≤
+  C (‖f‖_{L^p(U)} + sobolevSeminorm α p U f Df)`. Library form: `proposition_B_15_rd_statement`, the norm on `ℝ^d` on the
+  right (follows from the target). Not proved.
+- Erratum E-B15-range (AKM 28510-28519): the printed `α ∈ (0, ∞)`, `α > 1/p` is corrected to `α ∈ (1/p, 1 + 1/p)` (for
+  `α ≥ 1 + 1/p` the target index is `≥ 1`, outside Definition B.7). Statement restriction S-B15-α≤1: `α ∈ (1/p, 1]`; the
+  range `α ∈ (1, 1 + 1/p)` is not formalized (every use in the book has `α ≤ 1`). `α ≤ 1` is an explicit hypothesis.
+- Difference of form: the estimate (B.10) for continuous functions, whose trace is their restriction; the operator Tr by
+  density is not formalized. At `α = 1` the norm is `‖f‖_{L^p} + ‖|∇f|‖_{L^p}` instead of the sum of (B.1) (within `C(d)`).
 
 ## Appendix B: Propositions B.14 and B.18, the cases used by the dual problem (`AppB/W2p.lean`, `AppB/H2Statements.lean`)
 
