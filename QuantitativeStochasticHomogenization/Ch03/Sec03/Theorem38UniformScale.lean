@@ -445,7 +445,10 @@ there are `δ(s, d, Λ) ∈ (0, ½]`, constants `C(s, k, d, Λ)` for every `k` a
 chosen before the law, and, for every law satisfying the assumptions, one random scale `X_s ≥ 1`
 with `X_s ≤ O_s(C(s, d, Λ))` such that, for almost every coefficient field and every `k`, the
 statements `(i)_k`, `(ii)_k` and `(iii)_k` (3.41) hold above `X_s` with the constant
-`C(s, k, d, Λ)`. -/
+`C(s, k, d, Λ)`.
+
+`k = 0` is included, stronger than printed (the book's `ℕ` starts at `1`, AKM 927); `(i)`-`(iii)`
+at `k = 0` is Theorem 3.3 (`theorem_3_8_zero`). -/
 theorem theorem_3_8_uniform (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
     ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ ∃ (C : ℕ → ℝ) (CX : ℝ), (∀ k, 0 ≤ C k) ∧ 0 < CX ∧
     ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
