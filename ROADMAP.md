@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 181 of them are proved or defined (of which 16 as corrected by errata) and 44 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 181 of them are proved or defined (of which 18 as corrected by errata) and 44 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -77,7 +77,7 @@ No numbered result.
 
 | Result | Name | Status |
 | --- | --- | --- |
-| Theorem 1.17 |  | proved (for `d ≥ 2` and a bounded Lipschitz domain `U ⊆ □_0`, with `β` depending also on `U` and any constant symmetric `ā` with `Id ≤ ā ≤ Λ Id`, `TwoScale.theorem_1_17_of_isLipschitzDomain`, module `Ch01/Sec05/LipschitzTheorem117.lean`; on bounded open convex `U ⊆ □_0`, `theorem_1_17`, module `Ch01/Sec05/Theorem117.lean`; both from `TwoScale.theorem_1_17_of_estimates`; the quantity (1.56) `twoScaleDeviation` and its bound (1.57) `twoScaleDeviation_le`, module `Ch01/Sec05/TwoScaleDeviationBound.lean`); see CORRESPONDENCE.md |
+| Theorem 1.17 |  | proved (as corrected by erratum E-1.62-delta0; for `d ≥ 2` and a bounded Lipschitz domain `U ⊆ □_0`, with `β` depending also on `U` and any constant symmetric `ā` with `Id ≤ ā ≤ Λ Id`, `TwoScale.theorem_1_17_of_isLipschitzDomain`, module `Ch01/Sec05/LipschitzTheorem117.lean`; on bounded open convex `U ⊆ □_0`, `theorem_1_17`, module `Ch01/Sec05/Theorem117.lean`; both from `TwoScale.theorem_1_17_of_estimates`; the quantity (1.56) `twoScaleDeviation` and its bound (1.57) `twoScaleDeviation_le`, module `Ch01/Sec05/TwoScaleDeviationBound.lean`); see CORRESPONDENCE.md |
 
 ## Chapter 2: Convergence of the Subadditive Quantities
 
@@ -106,7 +106,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 2.17 |  | proved for `Λ > 1` (`theorem_2_17`, with `U = □_m` and every maximizer of (2.9); `X ≤ A + O₁(θ)` is `X ≤ A + Y` with one random variable `Y ≤ O₁(θ)` for all `p, q ∈ B₁`); see CORRESPONDENCE.md |
-| Theorem 2.18 |  | proved (for `d ≥ 2`, `Λ > 1` and a bounded Lipschitz domain `U ⊆ □_0`, with `β` depending also on `U` and (2.72) for almost every coefficient field, `theorem_2_18_of_isLipschitzDomain`, module `Ch02/Sec03/LipschitzTheorem218.lean`; on bounded open convex `U ⊆ □_0`, `theorem_2_18`, module `Ch02/Sec03/Theorem218.lean`; both from `theorem_2_18_of_theorem_1_17`); see CORRESPONDENCE.md |
+| Theorem 2.18 |  | proved (as corrected by erratum E-1.62-delta0; for `d ≥ 2`, `Λ > 1` and a bounded Lipschitz domain `U ⊆ □_0`, with `β` depending also on `U` and (2.72) for almost every coefficient field, `theorem_2_18_of_isLipschitzDomain`, module `Ch02/Sec03/LipschitzTheorem218.lean`; on bounded open convex `U ⊆ □_0`, `theorem_2_18`, module `Ch02/Sec03/Theorem218.lean`; both from `theorem_2_18_of_theorem_1_17`); see CORRESPONDENCE.md |
 
 ## Chapter 3: Regularity on Large Scales
 
