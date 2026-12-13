@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.MeasurableCorrectorsProof
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Estimate966Of
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Estimates966970Of
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Corollary913Of
+import QuantitativeStochasticHomogenization.Ch09.Sec02.Corollary913Two
 import QuantitativeStochasticHomogenization.Ch09.Sec02.GreenScale876Of
 import QuantitativeStochasticHomogenization.AppE.PropositionE1Holds
 
@@ -14,6 +15,8 @@ Compositions only, no step of the book. Proposition E.1 is proved (`propositionE
   (9.70) from Lemma 9.14 (`estimate_9_66_of_lemma_9_14`, `estimate_9_70_of_lemma_9_14`); proved
   from (9.73), Lemma 9.15 and Lemma 9.14 (named inputs).
 * `corollary_9_13_three_le_of_inputs`: Corollary 9.13 for `d > 2` from Theorem 9.12 (named
+  input).
+* `corollary_9_13_of_inputs`: Corollary 9.13 (`d = 2` and `d > 2`) from Theorem 9.12 (named
   input).
 * `lemma_9_18_of_inputs`: Lemma 9.18 from Theorem 8.20, Lemma 9.15 and (9.70) (named inputs).
 
@@ -34,6 +37,11 @@ with Proposition E.1 supplied. -/
 theorem corollary_9_13_three_le_of_inputs (h912 : theorem_9_12_statement) :
     corollary_9_13_three_le_statement :=
   corollary_9_13_of_three_le h912 fun d _ Λ _ => propositionE1_holds d Λ
+
+/-- **Corollary 9.13 from Theorem 9.12** (named input): `corollary_9_13_of` (both `d = 2` and
+`d > 2`) with Proposition E.1 supplied. -/
+theorem corollary_9_13_of_inputs (h912 : theorem_9_12_statement) : corollary_9_13_statement :=
+  corollary_9_13_of h912 fun d _ Λ _ => propositionE1_holds d Λ
 
 /-- **Lemma 9.18 from Theorem 8.20, Lemma 9.15 and (9.70)** (named inputs): `lemma_9_18_of_8_20`
 with Proposition E.1 supplied. -/

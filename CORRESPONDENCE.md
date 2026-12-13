@@ -3996,6 +3996,19 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Status: composition, no step of the book.
 - `QSH.corollary_9_13_three_le_of_inputs`: `corollary_9_13_of_three_le` with Proposition E.1 supplied; open input:
   Theorem 9.12. Status: composition, no step of the book.
+- `QSH.corollary_9_13_of_inputs`: `corollary_9_13_of` (both `d = 2` and `d > 2`) with Proposition E.1 supplied; open input:
+  Theorem 9.12. Status: composition, no step of the book.
+
+## Corollary 9.13 for `d = 2` from Theorem 9.12 (`Ch09/Sec02/Corollary913Two*.lean`, card c913t, 789 lines)
+
+- `QSH.corollary_9_13_two_of_unique` (`Corollary913Two.lean`, 288 lines): the erratum C913-d2 form, bounding
+  `G − Ḡ + c(y)` (`greenConstant2`). A.s. `G − Ḡ + c = ∫_0^∞ (P − P̄)(t, x, y) dt`
+  (`ellipticGreenOf_sub_add_greenConstant2`, `Corollary913TwoConst.lean`, 159 lines); small times by (E.7) through
+  `green_sub_homogenized_bounds`; `t ≥ 1` by Theorem 9.12 and Lemma A.4 through `osBound_setIntegral_Ioi_one` (both in
+  `Corollary913Of.lean`, shared with `d > 2`) with weight `log^{1/2}(1 + s) s^{-3/2} exp(−α r²/4s)`, integrated by
+  `logGaussTime_integral` (`Corollary913TwoTime.lean`, 211 lines); the homogenized integrand at the pole in
+  `Corollary913TwoBar.lean` (131 lines). `corollary_9_13_of` joins both dimensions. Status: proved from Theorem 9.12
+  (named input) and Proposition E.1.
 - `QSH.lemma_9_18_of_inputs`: `lemma_9_18_of_8_20` with Proposition E.1 supplied; inputs: Theorem 8.20 (proved, `theorem_8_20`;
   supplied in `lemma_9_18_of_open_inputs`), Lemma 9.15, (9.70) (open). Status: composition, no step of the book.
 
