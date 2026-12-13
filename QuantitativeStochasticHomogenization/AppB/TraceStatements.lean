@@ -10,9 +10,12 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem), in the case used by Step 1 of the proof of
 Lemma 6.14: for `p ∈ (1, ∞)` and `α ∈ (1/p, 1]`, the `L^p(∂V)` part of (B.10),
 `‖Tr u‖_{L^p(∂V)} ≤ C ‖u‖_{W^{α,p}}`. The Besov seminorm of `B^{α-1/p}_{p,p}(∂V)` in (B.10) is not
-stated. The constant depends only on `d`, `α`, `p` and the number and the Lipschitz constant of the
-charts (`IsLipschitzChartCover`), so that the bound applies with one constant to the boundaries of
-the parallel sets `{x ∈ U : dist(x, ∂U) > t}`, `0 < t ≤ t₀`, of a bounded Lipschitz domain `U`.
+stated here (it is in `AppB/PropositionB15Statement.lean`). The range `α ∈ (1, 1 + 1/p)` of the full
+(B.10) (after erratum E-B15-range) is not stated: statement restriction S-B15-α≤1 (DEVIATIONS.md),
+one row for both parts; the `L^p(∂V)` part alone is meaningful for every `α > 1/p`.
+The constant depends only on `d`, `α`, `p` and the number and the Lipschitz constant of the charts
+(`IsLipschitzChartCover`), so that the bound applies with one constant to the boundaries of the
+parallel sets `{x ∈ U : dist(x, ∂U) > t}`, `0 < t ≤ t₀`, of a bounded Lipschitz domain `U`.
 
 Choices.
 
@@ -102,7 +105,7 @@ chart data (`J` charts, constant `L`), every continuous `f` (with weak gradient 
 `‖f‖_{L^p(∂V, μH[d-1])} ≤ C (‖f‖_{L^p(∂V + B_1)} + [f]_{W^{α,p}(∂V + B_1)})`.
 
 Differences with the print: only the `L^p(∂V)` part of the Besov norm in (B.10); the trace of a
-continuous `f` is its restriction; `α ≤ 1` (the library's `sobolevSeminorm` is for `α ∈ [0, 1]`);
+continuous `f` is its restriction; `α ≤ 1` (statement restriction S-B15-α≤1);
 the right side is the norm on the two-sided neighborhood `∂V + B_1` instead of `W^{α,p}(V)`; the
 constant depends on `V` only through `J` and `L`; `V` need not be bounded or connected. -/
 def proposition_B_15_lp_uniform_statement : Prop :=
@@ -122,7 +125,8 @@ restriction, `‖f‖_{L^p(∂U, μH[d-1])} ≤ C (‖f‖_{L^p(ℝ^d)} + [f]_{W
 
 Differences with the print: only the `L^p(∂U)` part of (B.10); `u = f|_U` for a continuous
 `f ∈ W^{α,p}(ℝ^d)`, with the norm of `f` on `ℝ^d` on the right (at least `‖u‖_{W^{α,p}(U)}`); the
-measure on `∂U` is `μH[d-1]` of the supremum distance; `α ≤ 1`. -/
+measure on `∂U` is `μH[d-1]` of the supremum distance; `α ≤ 1` (statement restriction
+S-B15-α≤1). -/
 def proposition_B_15_lp_statement : Prop :=
   ∀ (d : ℕ) (U : Set (Vec d)), IsLipschitzDomain U → Bornology.IsBounded U →
   ∀ (α : ℝ) (p : ℝ≥0∞), α ≤ 1 → 1 < p → p ≠ ⊤ → 1 / p.toReal < α →

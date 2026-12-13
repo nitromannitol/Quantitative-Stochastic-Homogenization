@@ -26,22 +26,18 @@ Defined here, for a set `Γ ⊆ ℝ^d` (to be applied to `Γ = ∂U = frontier U
 * `IsBesov α p Γ v`: `v ∈ L^p(Γ)` and `[v]_{B^{p,p}_α(Γ)} < ∞`;
 * `besovSeminorm_const`: the seminorm of a constant is zero (`p ∈ (0, ∞)`).
 
-Reading choices (questions for the statement review):
+Reading choices (statement review qa-b7d):
 
 * The measure `σ` is `μH[d - 1]` of `Vec d`, the measure of `proposition_B_15_lp_uniform_statement`
   (`AppB/TraceStatements.lean`). It is the Hausdorff measure of the supremum distance of `Vec d`;
-  the print's `σ` is the Euclidean one. On a Lipschitz graph the two are comparable with constants
-  depending only on `d`, so `[v]_{B^{p,p}_α(∂U)}` changes by a factor `C(d, p)` at most; they are
-  not equal. QUESTION: keep `μH[d - 1]` of `Vec d` (as the `L^p(∂V)` part of B.15 does) or define
-  the Euclidean surface measure.
+  the print's `σ` is the Euclidean one. On every set the two are comparable, within `d^{s/2}`
+  (`μH^s_sup ≤ μH^s_eucl ≤ d^{s/2} μH^s_sup`, `s = d − 1`), so `[v]_{B^{p,p}_α(∂U)}` changes
+  by a factor `C(d, p)` at most; they are not equal. Kept as a difference of form (as the
+  `L^p(∂V)` part of B.15 does).
 * The distance `|x − y|` in the kernel is the Euclidean norm `euclideanNorm (x - y)`, as in the
   seminorm (B.2), `fractionalSeminormOn`.
-* `p = ∞`: the print says `p ∈ [1, ∞]` (AKM.txt 28387), but its formula has a meaning only for
-  `p < ∞`, and no supremum form is printed. Only `p < ∞` is meant here: the definitions take
-  `p : ℝ≥0∞` (as `eLpNorm` and `fractionalSeminormOn` do) and the formula with `p.toReal`; at
-  `p = ⊤` the value is not the print's and is not to be used (every statement assumes `p ≠ ⊤`).
-  QUESTION: whether `p = ∞` (an essential supremum of `|v(x) − v(y)| / |x − y|^α`, as
-  `fractionalSeminormOn` does for (B.2)) is wanted.
+* `p = ∞`: excluded (erratum E-B7-pinf: the print's `p ∈ [1, ∞]` has no formula at `p = ∞`);
+  the value at `p = ⊤` is junk.
 * `α ∈ (0, 1)` and `p ≥ 1` are not built into the definitions; the statements that use them
   assume them.
 * `U` is not an argument: the definitions are for any set `Γ`, and "`U` Lipschitz domain" is an
@@ -63,8 +59,8 @@ variable {d : ℕ}
 /-- **The Besov seminorm** `[v]_{B^{p,p}_α(Γ)}` of Definition B.7 (AKM.txt 28385-28394):
 `[v]^p := (1 − α) ∫_Γ ∫_Γ |v(x) − v(y)|^p / |x − y|^{d−1+αp} dσ(x) dσ(y)`, with
 `σ = μH[d - 1]` and `|x − y|` the Euclidean norm. Meant for `α ∈ (0, 1)`, `p ∈ [1, ∞)` and
-`Γ = ∂U` with `U` a Lipschitz domain; at `p = ⊤` the value is not the print's (see the module
-docstring). -/
+`Γ = ∂U` with `U` a Lipschitz domain; `p = ∞` is excluded (erratum E-B7-pinf: the print's
+`p ∈ [1, ∞]` has no formula at `p = ∞`), and the value at `p = ⊤` is junk. -/
 def besovSeminorm (α : ℝ) (p : ℝ≥0∞) (Γ : Set (Vec d)) (v : Vec d → ℝ) : ℝ≥0∞ :=
   (ENNReal.ofReal (1 - α) * ∫⁻ x in Γ, ∫⁻ y in Γ,
       ENNReal.ofReal (|v x - v y| ^ p.toReal /
