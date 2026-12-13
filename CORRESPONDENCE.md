@@ -619,6 +619,21 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
     qa-328): (4.126) at `ε = 1/(3L)`, the change of variables `x = ε⁻¹y`, the duality of (0.29) and the scaling of
     (0.26), `|e| ≤ 1` through the data `HomogenizationData.doubleHalf`. Only Proposition 4.27 uses it, and that
     proposition rests on the step (4.140) of Lemma 4.25, which is wrong for `α > d/2` (Lemma 4.25 section).
+- **Theorem 4.24, (4.125), mollified, `p ∈ [2, ∞)`: the statements** (`Ch05/Sec04/MollifiedNegativeSobolevCorrector.lean`;
+  statement draft qa-t424p, re-MATCH by lc-chk, approved by lc-coord2 2026-12-13). Proof in progress.
+  `MollifiedNegativeSobolevCorrectorBelow` (`α < d/2`), `…Critical` (`α = d/2`), `…Above` (`α > d/2`); the terms
+  `mollifiedCorrectorGradFlux` (gradient and flux) and `mollifiedCorrectorEnergy` (energy density), each a separate
+  conjunct with its own `OsBound`; `ζ_ε` and `f ∗ ζ_ε` are `scaledMollifier ε` and `mollifierConv ε f` ((0.22)).
+  - Two norms: here `W^{−α,p}(B₁)` is the norm (B.4) on `B₁` (`negativeSobolevNormBall α p`, summed over the
+    components) at every order `α > 0`, integer or not; the `p = 2` integer statements of (4.126) use the normalized
+    (0.29) (`vectorNegativeIntegerSobolevNorm`). On `B₁` the two are equivalent up to `C(α, d)`.
+  - Status: STATEMENT ERRATUM (E-4.125-energy): The energy-density term of (4.125) is proved with `O_{1+δ}(Cε^α)`
+    for α < d/2 and with s ∈ (0,1) for α ≥ d/2. The gradient and flux terms are as printed. The printed 'almost
+    identical' argument does not give the printed exponents for this quadratic term. At (4.143), (3.87) and Young's
+    inequality bound `|∇φ_e|²` only as `O_{1+δ/2}`. At (4.142), the energy bound is (4.4) of Theorem 4.1, proved only
+    for s ∈ (0,1) (ERRATUM E-4.4-s / E-4.138-s). Not shown false. (DEVIATIONS.md, E-4.125-energy.)
+  - Statement erratum D6-frac: the hypothesis `(α − ⌊α⌋)·(p/(p − 1)) ≠ 1` (lc-coord ruling 2026-12-09T04:00Z,
+    for general `p`); it holds at every integer `α`. The excluded critical case stays OPEN.
 
 ## Proposition 4.3, Proposition 4.10 and Theorem 4.6 (ii) (`Ch04/Sec01/`, `Ch04/Sec02/`, `Ch04/Sec03/`)
 
