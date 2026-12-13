@@ -2191,8 +2191,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - **Proposition D.1, the second inequality of (D.2), and (D.25)** (batch st-d2u). The statement
   `propositionD1_fractional_upper_statement` (`AppD/PropositionD1FractionalUpperStatement.lean`) is on the class and
   with the integrand of `propositionD1_distribution`: `(∫_0^1 t^{pα/2} ‖u ∗ Φ(t, ·)‖^p_{L^p} dt/t)^{1/p} ≤ C ‖u‖_{W^{−α,p}}`,
-  `α = m + β`, `p ∈ (1, ∞)` (statement only; proof open). Its printed proof (Step 2, AKM.txt 29967-29991) rests on
-  (D.25), "Δ^m f = u, f ∈ W^{2m−α,p}_loc, [f]_{W^{2m−α,p}} ⩽ C‖u‖_{W^{−α,p}}", which is false as printed:
+  `α = m + β`, `p ∈ (1, ∞)` (proved from the named input `besselLift_statement`; see below). Its printed proof
+  (Step 2, AKM.txt 29967-29991) rests on (D.25),
+  "Δ^m f = u, f ∈ W^{2m−α,p}_loc, [f]_{W^{2m−α,p}} ⩽ C‖u‖_{W^{−α,p}}", which is false as printed:
   ERRATUM E-D.25 (lc-chk2; lc-coord2 ruling, option (a)). Under the dilation `u ↦ u(·/λ)` the left side scales like
   `λ^{α+d/p}` and the right side is at most of order `λ^{d/p}` (the norm (B.4) is tested against the full norm (B.3),
   which contains `‖g‖_{L^q}`); example `d = 1`, `p = 3`, `α = 1/2`, `m = 1`. The corrected (D.25) is the named input
