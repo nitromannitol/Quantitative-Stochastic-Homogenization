@@ -863,9 +863,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   with weights `(n+1)^{-2}` is almost surely finite and `∫_{B_R}|∇S|² ≤ M R^{d+2}`;
   the Poincaré inequality on `B_R` gives `∫_{B_R} S² ≤ A R^{2d+4}`; shell sums
   give the two integrability statements.
-  (6.16) remains open in Lean and is not stated: the print obtains it by mirroring the proof of (4.7) through Section 4.7
-  and Proposition 4.27 (AKM 15612-15615), whose Step 6 has a gap (step (4.165) uses Lemma 4.25 for `α > d/2`, see
-  Proposition 4.27 below); it is not weakened to `log` (lc-coord, 9 Dec).
+  (6.16) remains open in Lean; it is stated as printed, `proposition_6_2_oscillation_sqrtLog_statement`
+  (`Ch06/Sec04/PlanarRandomInputs.lean`, see Section 6.4 below). The print obtains it by mirroring the proof of (4.7)
+  through Section 4.7 and Proposition 4.27 (AKM 15612-15615), whose Step 6 has a gap (step (4.165) uses Lemma 4.25 for
+  `α > d/2`, see Proposition 4.27 below); it is not weakened to `log` (lc-coord, 9 Dec).
 - Earlier supporting modules in `Ch03/Sec04/` and `Ch06/Sec01/` were ported from
   einstein-relation-lean at `c97689e`. Each port names its source file. The fixed-slope
   Poisson and simultaneous flux-oscillation modules were developed in this repository.
@@ -1044,8 +1045,8 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   book's Step 2: testing with `z^ε = u^ε + v^ε − w^ε ∈ H¹₀(U)`, ellipticity, Cauchy–Schwarz and division by `‖∇z^ε‖`; route
   deviation, errata E-a (the pairing through `‖F^ε‖_{L²(U)}`, not `H⁻¹(B₁)`) and E-b (the factor `1 + X_{ε,p}`), see
   `DEVIATIONS.md`. Theorem 6.11: `v^ε` from the existence result (`1 ≤ Λ` follows from the ellipticity of `a`), (6.52), (6.56)
-  and the Poincaré inequality in `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form waits on the stochastic input of
-  Section 6.3.
+  and the Poincaré inequality in `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form: entry "Theorem 6.11, the random
+  form" below (proved for `d ≥ 3`; `d = 2` waits on the stochastic input of Section 6.3 at `d = 2`).
 - **Theorem 6.15, the energy step** (`Ch06/Sec03/Theorem615Energy.lean`): with `z = u^ε − w^ε` tested in the weak form,
   `a^ε∇w^ε − ā∇u = F^ε + rowDiv M` (the skew field `M` of `SkewFluxRepresentation.lean`), split by the cutoff `η` of (6.41);
   the row divergence of the skew, compactly supported `(1 − η)M` pairs to `0` with `∇z`, so
@@ -1070,6 +1071,27 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   statement. The random form uses `homogenizedMatrix P`.
 - **Theorem 6.15**: the Neumann problem in weak form, `∫_U ∇ψ·(a^ε∇u^ε − ā∇u) = 0` for every `ψ ∈ H¹(U)`; the print has no
   proof (Exercise 6.16), and `neumannTwoScaleX` is the random variable of the adaptation of the proof of Theorem 6.11.
+- **Lemma 6.13, the random form** (`Ch06/Sec03/RandomForms.lean`): the random form follows from the stochastic input of
+  Section 6.3, `lemma613RandomAt_of_section63StochasticInputAt` (fixed `d ≥ 2`, `Λ`) and
+  `lemma_6_13_random_of_stochastic_input`. `Z_ε = C (c¹_ε X_ε₊ + c²_ε Y_ε₊)`, the coefficients of `boundaryLayerBound`, with
+  `γ` as in the proof (AKM 16402–16438): `γ = 1/p` if `α > 1/p`; `γ = α − σ`, `β = 1/2 + α − 1/p − 3σ`, if `α ≤ 1/p`, taken
+  `≥ 0` as `lemma_6_13_statement` requires (for `α − σ ≤ 0`, (6.49) holds with the exponent `0`). The factors `|log ε|^{1/2}`
+  (`d = 2`) are absorbed by `ε^{α − 1/p}` resp. `ε^σ`. The input's real `X_ε`, `Y_ε` enter through their positive parts.
+- **Theorem 6.11, the random form** (`Ch06/Sec03/RandomForms.lean`): the random form follows from the stochastic input of
+  Section 6.3, `theorem611RandomAt_of_section63StochasticInputAt` and `theorem_6_11_random_of_stochastic_input`.
+  `X_ε = C (ε^α (1 + X_ε₊) + Z_ε)` (`dirichletTwoScaleX`, AKM 16185–16200), `Z_ε` as for Lemma 6.13 with `β = α ∧ 1/2`;
+  `ā = homogenizedMatrix P` is symmetric with ellipticity `[1, Λ]` (`homogenizedMatrix_symmetric_elliptic`).
+- **Theorem 6.15, the random form** (`Ch06/Sec03/RandomForms.lean`): the random form follows from the stochastic input of
+  Section 6.3, `theorem615RandomAt_of_section63StochasticInputAt` and `theorem_6_15_random_of_stochastic_input`.
+  `X_ε = C (ε^α (1 + X_ε₊) + c¹_ε X_ε₊ + c²_ε (1 + Y_ε₊))` (`neumannTwoScaleX`: the flux layer norm and `1 + X²_ε`), with the
+  rates of (6.37). The three statements are `∀ d Λ, 2 ≤ d → 1 ≤ Λ → <form> d Λ` with the forms `section63StochasticInputAt`,
+  `lemma613RandomAt`, `theorem611RandomAt`, `theorem615RandomAt` (`..._iff_forall`, `Iff.rfl`).
+- **Section 6.3, the random forms by dimension.** For `d ≥ 3` the stochastic input and the three random forms are
+  proved (`section63StochasticInputAt_of_three_le`, `lemma613RandomAt_of_three_le`, `theorem611RandomAt_of_three_le`,
+  `theorem615RandomAt_of_three_le`, `Ch06/Sec04/Section63InputThreeLe.lean`; entry "The stochastic input of Section 6.3
+  for `d ≥ 3`" in Section 6.4 below). For `d = 2` they follow from `section63StochasticInputAt 2 Λ` by the implications
+  above; that input is open and waits on (4.7) with `log^{1/2}` and (6.16) (`Ch06/Sec04/PlanarRandomInputs.lean`, entry
+  "Sections 6.3 and 6.4, `d = 2`: the inputs of the random forms" below).
 - **(6.41)**: `∂_{x_k}(u ∗ ζ_ε)` is written `ζ_ε ∗ ∂_k u` (equal for `u ∈ W^{1,p}`); **(6.40)**: the boundary condition
   `v^ε = w^ε − u` on `∂U` is `v^ε − (w^ε − u) ∈ H¹₀(U)`.
 - **Norms**: `‖·‖_{H¹(U)}` is `w1pNorm U 2` (`‖·‖_{L²} + Σ_i ‖∂_i ·‖_{L²}`) and `‖f‖_{W^{α,p}(ℝ^d)}` is
@@ -1134,7 +1156,8 @@ Deviations of the statements:
 - **D12**: (6.62) is not stated (the book gives no proof, 16730–16735).
 
 Order of the proofs (ruling): Proposition 6.18, then Proposition 6.19 and Theorem 6.17 with the regularity (6.78) of the dual
-problem as a hypothesis; they stay in progress until Propositions B.18 and B.14 are proved.
+problem as a hypothesis; they stay in progress until Propositions B.18 and B.14 are proved. (Both are now proved in the
+form used, `proposition_B_18_matrix` and `proposition_B_14_H2`; see the proofs below.)
 
 Proofs so far:
 - **Proposition 6.18** (`proposition_6_18`, `Ch06/Sec04/Proposition618.lean`, `Ch06/Sec04/LayerFacts.lean`, `Ch06/Sec04/LayerHolder.lean`): the book's
@@ -1190,8 +1213,42 @@ Proofs so far:
   (`proposition_B_18_matrix_of_kadlec` and `kadlecInequality_of_isSmoothConvexDomain`) and `proposition_B_14_H2`, gives
   `dual_regularity_convexOrC11_statement`; with `proposition_6_19_of_dual_regularity_convexOrC11` and
   `theorem_6_17_of_dual_regularity_convexOrC11` it gives `proposition_6_19_statement` and `theorem_6_17_statement`. Composition
-  only, as printed. The random forms (`proposition_6_19_random_statement`, `theorem_6_17_random_statement`) are not proved.
-- **Corrector data for the random forms of Theorem 6.17 and Proposition 6.19, `d ≥ 3`** (in progress;
+  only, as printed. The random forms (`proposition_6_19_random_statement`, `theorem_6_17_random_statement`) follow from
+  the stochastic input (below): proved for `d ≥ 3`, `d = 2` open.
+- **Proposition 6.18, the random form** (`Ch06/Sec04/RandomForms.lean`): the random form follows from the stochastic input
+  of Section 6.4, `proposition618RandomAt_of_section64StochasticInputAt` (fixed `d ≥ 2`, `Λ`) and
+  `proposition_6_18_random_of_stochastic_input`. (6.63) for `Y_{r,ε}` (AKM 16880–16895) is bounded by the explicit
+  majorant `layerYMajorant`: `R(ε)^{−(α∧1/2)}` times `dirichletTwoScaleMajorant` (the random variable of Theorem 6.11
+  with `β = α ∧ 1/2` in Lemma 6.13, the print leaves it implicit), plus `1 + Y_q` and the layer norms of width `2r`. The
+  rate is `dirichletLayerRate` (P1, D3). The input's real `X_ε`, `Y_ε` enter through their positive parts. The exponent
+  `γ` of Lemma 6.14 is `layerGamma`, taken `≥ 0` as for Lemma 6.13. Both are recorded in DEVIATIONS.
+- **Proposition 6.19, the random form** (`Ch06/Sec04/RandomFormsConvex.lean`): the random form follows from the stochastic
+  input of Section 6.4, `proposition619RandomAt_of_section64StochasticInputAt` and
+  `proposition_6_19_random_of_stochastic_input`. `boundaryLayerSolutionX = R(ε)^{1/2} Y_{3R(ε),ε}(α₁, p₁, γ₁) Z_ε` (D6) is
+  a product of two `O_s` variables, bounded by `OsBound.mul` (AKM 16995–17012): `Y` by the majorant of 6.18 at
+  `α₁ = 3/4`, `p₁ = dualProblemExponent d` (P8), and `Z_ε` by Lemma 6.13. The `β` of Lemma 6.13 is
+  `max(β − 1/2, b₀)` with `b₀ = 1/4 ∧ (1/2 + α − 1/p)/2` (`solutionBeta`, the print leaves it implicit). The exponent of
+  the bound is half of the input's.
+- **Theorem 6.17, the random form** (`Ch06/Sec04/RandomFormsConvex.lean`): the random form follows from the stochastic
+  input of Section 6.4, `theorem617RandomAt_of_section64StochasticInputAt` and
+  `theorem_6_17_random_of_stochastic_input`. `optimalErrorX = ε^α (1 + X_{ε,p}(U)) + boundaryLayerSolutionX` (D7,
+  AKM 17057–17127) is bounded by the sum of `ε^α (1 + X₊)` and the majorant of Proposition 6.19 at `β = α`. The rate is
+  `ε^α |log ε|^{1/2}` in `d = 2` and `ε^α` in `d ≥ 3`.
+- The four statements are `∀ d Λ, 2 ≤ d → 1 ≤ Λ → <form> d Λ`, with the forms `section64StochasticInputAt`,
+  `proposition618RandomAt`, `proposition619RandomAt` and `theorem617RandomAt` (`..._iff_forall`, `Iff.rfl`).
+- **Sections 6.3 and 6.4, `d = 2`: the inputs of the random forms** (`theorem_4_1_oscillation_sqrtLog_statement`,
+  `proposition_6_2_oscillation_sqrtLog_statement`, `Ch06/Sec04/PlanarRandomInputs.lean`): (4.7) of Theorem 4.1
+  (AKM 8249-8292) and (6.16) of Proposition 6.2 (AKM 15600-15609), each stated as printed, with the factor
+  `log^{1/2}(2 + (R + |x − y|)/r)` and `Λ ≥ 1`, `s ∈ (0, 2)`; (4.7) for `e ∈ B₁`, `2 ≤ r ≤ R`, (6.16) for `|e| = 1`,
+  `1 ≤ r < R/√2` (the print quantifies only `x` in (6.16); `y` is quantified as in (4.7)). In `d = 2`, (6.25) of Remark 6.5
+  ("By Theorem 4.1, Proposition 6.2 and Lemma A.4", AKM 15715-15726) needs both: (4.7) between the Gaussian averages at
+  `z/ε` (scale 1) and at `0` (scale `1/ε`) bounds `φ^ε` on each cube `z + 2ε□₀`, `z ∈ B₁`, by `O_s(C log^{1/2}(1/ε))`,
+  and (6.16) does the same for `S^ε`. The library has (4.7) only with `log` (`theorem_4_1_oscillation_log`); the printed
+  `log^{1/2}` rests on Proposition 4.27. Both are open; the `d = 2` random forms of Sections 6.3 and
+  6.4 (Lemma 6.13, Theorems 6.11, 6.15, 6.17, Propositions 6.18, 6.19) wait on them, through the stochastic inputs
+  `section63StochasticInputAt 2 Λ` and `section64StochasticInputAt 2 Λ` (ruling lc-coord2, 11 Dec: no weaker rate);
+  the `d ≥ 3` forms are proved (entries below).
+- **Corrector data for the random forms of Sections 6.3 and 6.4, `d ≥ 3`** (proved;
   `StationaryCorrectorFields`, `exists_stationaryCorrectorFields`, `Ch06/Sec04/RandomCorrectorData.lean`): for every law with
   `LawHypotheses`, one choice of `ℤ^d`-stationary fields `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}` (Definition 3.14) whose linear
   combinations `φ_e = ∑ₖ eₖ φ_{e_k}`, `S_e = ∑ₖ eₖ S_{e_k}` are `CorrectorData a ā` almost surely (Lemma 6.1, as in
@@ -1202,8 +1259,9 @@ Proofs so far:
   gradient is half that of the coordinate corrector; `S_{e_k}` is the skew part of the stationary flux corrector of (6.14)
   (`proposition_6_2_stationary`): same gradient, no larger cell norm; the gradient bound is (3.87) on unit lattice cells
   (`exists_corrector_grad_lattice_cell_tail`, from the filled step "(3.87) on every ball of radius `ρ ≥ 1`", Section 4.6
-  below). At `Λ = 1`, `ā = 1` and all fields vanish. The random forms are not proved yet.
-- **Remark 6.5, (6.25) for `d ≥ 3`** (in progress until the random forms are assembled; `twoScaleXOn_stochastic_bound`,
+  below). At `Λ = 1`, `ā = 1` and all fields vanish. The random forms for `d ≥ 3` are assembled
+  from these fields in the two stochastic-input entries below.
+- **Remark 6.5, (6.25) for `d ≥ 3`** (proved; `twoScaleXOn_stochastic_bound`,
   `StationaryCorrectorFields.ae_twoScaleXOn_le`, `StationaryCorrectorFields.osBound_twoScaleBound`,
   `Ch06/Sec04/RandomTwoScaleX.lean`): for `d ≥ 3`, `Λ ≥ 1` there is `δ(d, Λ) > 0` such that for every bounded `U` and
   `p > 2`, `X_{ε,p}(U) ≤ O_{2+δ}(C)` (`twoScaleXOn`, (6.23)), with one choice of correctors and flux correctors
@@ -1216,7 +1274,7 @@ Proofs so far:
   `summable_and_osBound_heatCellSum`) and on the at most `(2R₀ + 5)^d ε^{-d}` lattice points of (6.23) after
   `OsBound.rpow` with `q = 2p/(p − 2)`. The random variable is the explicit majorant `twoScaleBound` (no supremum over
   `e`); `d = 2` is not covered.
-- **The layer norms of (6.46)-(6.47) and of (6.63), `d ≥ 3`** (in progress until the random forms are assembled;
+- **The layer norms of (6.46)-(6.47) and of (6.63), `d ≥ 3`** (proved;
   `Ch06/Sec04/RandomLayerBounds.lean`): for `R : StationaryCorrectorFields P δ C`, explicit measurable majorants of
   `X¹_ε` (`boundaryLayerCorrectorX`), `X²_ε` (`boundaryLayerCorrectorGradX`), the flux layer norm of the Neumann case
   (`boundaryLayerFluxX`) and the layer norms of every width `ρ ≥ R(ε)` (`layerCorrectorX`, `layerCorrectorGradX`), almost
@@ -1228,7 +1286,33 @@ Proofs so far:
   lattice norm over finitely many points are those of the (6.25) entry above); the normalization `R(ε)^{-1}`
   (resp. `ρ^{-1}`) by the layer count `latticeCount_cubeThickening_boundaryLayer_le` (widths `ρ + ε ≤ r₀`) and the count of
   `U + □₀` (larger widths); Lemma A.4 for the sums (`osBound_weighted_lq_finset_sum`). The flux layer norm has no printed
-  proof (Exercise 6.16); it follows the same route with the cell bounds of (6.14).
+  proof (Exercise 6.16); it follows the same route with the cell bounds of (6.14). The constants depend on `d, Λ, U, p`
+  only and are chosen before the law: `exists_osBound_layerMajorant_uniform`,
+  `StationaryCorrectorFields.exists_osBound_layerCorrMajorant_uniform`,
+  `StationaryCorrectorFields.exists_osBound_layerGradMajorant_uniform` (the forms with the constant after the law are
+  their corollaries).
+- **The stochastic input of Section 6.3 for `d ≥ 3`, and the random forms of Lemma 6.13, Theorems 6.11 and 6.15 for
+  `d ≥ 3`** (proved; `Ch06/Sec04/Section63InputThreeLe.lean`): `section63StochasticInputAt_of_three_le` proves
+  `section63StochasticInputAt d Λ` for `d ≥ 3`, `Λ ≥ 1`, with `δ` and the correctors of
+  `exists_stationaryCorrectorFields`. `X_ε` is the sum of the majorants of `X_{ε,p}(U)` (`twoScaleBound`, (6.25)), of
+  `X¹_ε` and of the flux layer norm (`3^{1/q}` times the layer majorants of width `3R(ε)`, (6.46)-(6.47)), and `Y_ε` the
+  majorant of `X²_ε`; all are `O_{2+δ}` (for `d ≠ 2`, `twoScaleIntegrabilityExponent d s δ = 2 + δ` and
+  `correctorSizeFactor d ε = 1`) and are added by the triangle inequality for `O_s`, `s ≥ 1`; one almost sure event for
+  every `ε`, with the corrector data of `R.ae_correctorData`. No new mathematics: the route is the printed one of the two
+  entries above. With the implications of Section 6.3: `lemma613RandomAt_of_three_le`, `theorem611RandomAt_of_three_le`,
+  `theorem615RandomAt_of_three_le` (`lemma613RandomAt d Λ`, `theorem611RandomAt d Λ`, `theorem615RandomAt d Λ` for
+  `d ≥ 3`, `Λ ≥ 1`). `d = 2` is open; it waits on the inputs of the entry "Sections 6.3 and 6.4, `d = 2`" above.
+- **The stochastic input of Section 6.4 for `d ≥ 3`, and the random forms of Propositions 6.18, 6.19 and Theorem 6.17
+  for `d ≥ 3`** (proved; `Ch06/Sec04/Section64InputThreeLe.lean`): `section64StochasticInputAt_of_three_le` proves
+  `section64StochasticInputAt d Λ` for `d ≥ 3`, `Λ ≥ 1`, with the same `δ` and correctors. For every `p > 2`,
+  `X_{p,ε,ρ}` is the sum of the majorants of `X_{ε,p}(U)`, of `X¹_ε` (width `3R(ε)`) and of the layer norm of width `ρ` of
+  `φ^ε`, and `Y_{p,ε,ρ}` the sum of the majorants of `X²_ε` and of the layer norm of width `ρ` of `(∇φ)(·/ε)`; both
+  widths are at least `R(ε) = ε`, so the constants of
+  `StationaryCorrectorFields.exists_osBound_layerCorrMajorant_uniform` and
+  `StationaryCorrectorFields.exists_osBound_layerGradMajorant_uniform` serve for both, and `C p` is chosen for each `p` before the law. One almost
+  sure event for every `p`, `ε`, `ρ`. With the implications of Section 6.4: `proposition618RandomAt_of_three_le`,
+  `proposition619RandomAt_of_three_le`, `theorem617RandomAt_of_three_le` (`d ≥ 3`, `Λ ≥ 1`). `d = 2` is open;
+  it waits on the inputs of the entry "Sections 6.3 and 6.4, `d = 2`" above.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
@@ -2268,7 +2352,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Hölder's inequality in space and time and Proposition D.2 (`propositionD2_fractional`) for the remainder;
   (D.24) with the contraction of the heat flow, the time `τ` taken in `(1/2, 1)` (the book: one `τ` between `1/4`
   and `1/2`; a FILL). The case `u ∈ L^p(ℝ^d)` is `propositionD1_fractional` (`S = {[]}`). Route audited
-  2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], is not formalized. (D.1) for
+  2026-12-08. The second inequality of (D.2) is proved from the corrected (D.25) (named input; see the
+  entry below). (D.1) for
   `α ∈ ℕ`: the first inequality is `propositionD1_integer_lower` (Step 2, statement batch b7, rework rw05, audit
   ra20); the second inequality is `propositionD1_integer_upper` (Step 1, statement batch b7; see the entry
   below). The local variant of the first inequality of (D.1) used for
@@ -2329,7 +2414,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   which the book's proof begins ("We simply observe that"), which the book does not prove; the rest
   of the proof is the book's: the first inequality of (D.2) for `∂_w u` with the order `k - α`
   (`propositionD1_fractional_foldr`) and `|∂_w Φ(t, ·) ∗ u| ≤ |∇^k Φ(t, ·) ∗ u|`. The case `α ∈ ℕ`
-  is `propositionD5_integer_of_lifting` (below).
+  is `propositionD5_integer_of_lifting` (below). With the observation supplied by `liftingObservation` (below), the
+  proposition holds without hypothesis: `propositionD5_fractional` (`AppD/PropositionD5.lean`).
 - **Proposition D.5 for `α ∈ ℕ`** (`propositionD5_integer_of_lifting`, `AppD/PropositionD5Integer.lean`): for
   `q ∈ (1, ∞)` and `α, k ∈ ℕ`, `α < k`, `u ∈ W^{α,q}(ℝ^d)` with its weak derivatives (`IsSobolevFamilyLp`) and the norm
   (B.1) of the family along words (`integerSobolevFamilyNorm`), from the first conjunct of the observation at
@@ -2338,16 +2424,42 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   ∂_w Φ(t, ·) ∗ u` (the definition of `distribHeatFlow`; the equality of AKM.txt 30022-30036), and
   `|∂_w Φ(t, ·) ∗ u|² ≤ |∇^k Φ(t, ·) ∗ u|²` summed over the `d^k` words (filled gap: the passage from the components of
   `∇^k u` to its norm). The right-hand side is the `L²(dt/t)` square function of (D.1) with
-  `(t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|)² = t^{k−α} heatGradSq k t u x`. `α = 0` is included.
+  `(t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|)² = t^{k−α} heatGradSq k t u x`. `α = 0` is included. With the observation supplied
+  by `liftingObservation` (for `α = 0` it is `‖u‖_{L^q} ≤ ‖u‖_{L^q}`), the proposition holds without hypothesis:
+  `propositionD5_integer` (`AppD/PropositionD5.lean`).
+- **Proposition D.1, the second inequality of (D.2), and (D.25)** (batch st-d2u). The statement
+  `propositionD1_fractional_upper_statement` (`AppD/PropositionD1FractionalUpperStatement.lean`) is on the class and
+  with the integrand of `propositionD1_distribution`: `(∫_0^1 t^{pα/2} ‖u ∗ Φ(t, ·)‖^p_{L^p} dt/t)^{1/p} ≤ C ‖u‖_{W^{−α,p}}`,
+  `α = m + β`, `p ∈ (1, ∞)` (proved from the named input `besselLift_statement`; see below). Its printed proof
+  (Step 2, AKM.txt 29967-29991) rests on (D.25),
+  "Δ^m f = u, f ∈ W^{2m−α,p}_loc, [f]_{W^{2m−α,p}} ⩽ C‖u‖_{W^{−α,p}}", which is false as printed:
+  ERRATUM E-D.25 (lc-chk2; lc-coord2 ruling, option (a)). Under the dilation `u ↦ u(·/λ)` the left side scales like
+  `λ^{α+d/p}` and the right side is at most of order `λ^{d/p}` (the norm (B.4) is tested against the full norm (B.3),
+  which contains `‖g‖_{L^q}`); example `d = 1`, `p = 3`, `α = 1/2`, `m = 1`. The corrected (D.25) is the named input
+  `besselLift_statement` (`AppD/LaplacianLiftStatement.lean`): `(1 − Δ)^M F = u` tested against `C_c^∞`,
+  `F ∈ W^{2M−α,p}(ℝ^d)` with its weak derivatives (`IsSobolevFamilyLp`), and the full norm (B.3)
+  `‖F‖_{W^{2M−α,p}} ≤ C ‖u‖_{W^{−α,p}}` (`fractionalSobolevFamilyNorm`), for `u` of finite norm; cited as the lifting
+  property of `W^{s,p} = B^s_{p,p}`, `s ∉ ℕ` (e.g. [128]), not as [128, Lemma 5.3.1], which is unverified. The book's
+  `m` is `M`, and `k ≤ 2M < k + 2`, `k > α` (written `m < k`) are kept as printed. In the
+  printed route the term `j = M` of `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F` is the printed display, and the
+  terms `j < M` are added (lc-chk2's item 2). Status: named input, statement approved (lc-chk MATCH, re-batch (a)).
+  The second inequality of (D.2) is proved from it: `propositionD1_fractional_upper_of_besselLift`
+  (`AppD/PropositionD1FractionalUpper.lean`), the printed route of Step 2 with the book's free `k > α` taken as
+  `k = m + 1` and `M = ⌊(m + 2)/2⌋` (a choice). The heat flow of the lift,
+  `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F`, is `distribHeatFlow_eq_of_besselLift` (Filled gap d2u F1, as
+  d1u F2: `iterLaplacian_eq_sum` and `distribHeatFlow_eq_of_representation`; FILL ROUTE check lc-chk2 d2u: SOUND). The
+  term `j = M` is the printed display ((D.4) with `k = 2M`, `propositionD2_fractional`; `exists_lintegral_kconv_top_le`).
+  The terms `j < M` (ERRATUM E-D.25) are bounded with all derivatives on the kernel (`k = m + 1` gives `2j ≤ m < α`):
+  Young and `‖∂^{2j}Φ(t)‖_{L¹} = c t^{−j}` (`exists_lintegral_kconv_low_le`). The constant depends on `(α, p, d)` only.
 - **The observation of the proof of Proposition D.5** (`liftingObservation_statement`, `AppD/LiftingObservation.lean`;
   named input, ruling D5-obs, batch st-lift, statement approved by lc-coord2 2026-12-11 on lc-chk's check check-st-lift.md, 14 MATCH + 1 NOTE): AKM.txt 30018-30020, "We simply
   observe that `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`", part of the heat kernel characterization cited from
   Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29118, 29993-29995). One conjunct per case of D.5, each exactly the
   hypothesis of `propositionD5_integer_of_lifting` resp. `propositionD5_fractional_of_lifting`: `C₀` on the whole
   right-hand side (weaker than the printed form), `‖∇^k u‖_{W^{α−k,q}}` as the sum over the words `w` of the norms
-  (B.4) of `∂_w u`, quantifiers as in D.5 (`q`, `k`, `α`, then `C₀(k, α, q, d)`, then `u`). Class of `u` (ruling R-st-lift-class): stronger than printed in the class (fractional case: u ranges over W^{⌊α⌋,q}; the printed sentence assumes u ∈ W^{α,q}); the constant's dependence C₀(k, α, q, d) is as printed (one C₀ on the whole right side, weaker than printed: reading 2). Status: open input.
+  (B.4) of `∂_w u`, quantifiers as in D.5 (`q`, `k`, `α`, then `C₀(k, α, q, d)`, then `u`). Class of `u` (ruling R-st-lift-class): stronger than printed in the class (fractional case: u ranges over W^{⌊α⌋,q}; the printed sentence assumes u ∈ W^{α,q}); the constant's dependence C₀(k, α, q, d) is as printed (one C₀ on the whole right side, weaker than printed: reading 2). Status: proved (`liftingObservation`, `AppD/LiftingObservationFractional.lean`).
   observation (AKM.txt 30018-30020): Filled gap, no printed proof (cited from Triebel [127]); FILL ROUTE check lc-chk2 d5l: SOUND
-  (batches/d5l-route.md); conjunct I proved (Filled gap, FILL ROUTE check lc-chk2 d5l: SOUND); conjunct F open. The first conjunct (`α ∈ ℕ`) is proved from the second inequality of (D.1)
+  (batches/d5l-route.md); both conjuncts proved, `liftingObservation : liftingObservation_statement d`. The first conjunct (`α ∈ ℕ`) is proved from the second inequality of (D.1)
   (`propositionD1_integer_upper_statement`, taken as a hypothesis) as `liftingObservation_integer_of_upper`
   (`AppD/LiftingObservationInteger.lean`), by lc-chk2's shorter route: duality over `C_c^∞` tests
   (`eLpNorm_restrict_le_testSup`, `AppD/LpTestDuality.lean`, generic), the Taylor formula (D.21) at order `k + 1` moving `k`
@@ -2356,6 +2468,16 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   the test (`propositionD2_integer`). Instead of Triebel's Fourier-analytic proof (alternative noted by lc-chk2: the borderline
   order by `Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides). With `propositionD1_integer_upper` supplied, the first
   conjunct holds unconditionally: `liftingObservation_integer` (its type is checked by `rfl` to be the first conjunct).
+  The second conjunct (`α = m + β ∉ ℕ`) is `liftingObservation_fractional` (`AppD/LiftingObservationFractional.lean`):
+  the integer part by the first conjunct and `exists_negativeIntegerSobolevNormDistrib_le_fractional`; the Gagliardo
+  seminorm of `∂_w u` by duality on `ℝ^d × ℝ^d` (`fractionalSeminorm_le_testSup`, `AppD/LiftingGagliardoDuality.lean`),
+  the Taylor formula (D.21) with the kernel `P = ∫_0^1 s^n Φ(s) ds` (`distribPairing_eq_taylor_kernel`,
+  `AppD/LiftingTaylorKernel.lean`), the uniform bounds of the tests `P ∗ ∂ TH` by Minkowski and a weighted Schur test
+  with power weights, the logarithms absorbed by `0 < β < 1` (`AppD/LiftingKernelBounds.lean`,
+  `AppD/LiftingSchurTest.lean`, `AppD/LiftingDualKernel.lean`, `AppD/LiftingTestBounds.lean`), and cutoffs for tests
+  without compact support (`AppD/LiftingCutoff.lean`); for `d = 0` the seminorm vanishes. It is supplied to
+  `propositionD5_integer_of_lifting` and `propositionD5_fractional_of_lifting` in `propositionD5_integer` and
+  `propositionD5_fractional` (`AppD/PropositionD5.lean`).
 
 ## Appendix B: Definition B.4 for `α = 1` and Remark B.6 on balls and on open subsets of a ball (`AppB/DivergenceRepresentation.lean`)
 
@@ -5233,6 +5355,21 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   backward cylinders (AKM 20222-20229; team C's b24 `greenHolderGain_statement` with (E.3), not merged), `γp`, `Kp` fixed
   before the constant; besides the open inputs of the `d ≥ 3` entry. Route audit ra210: PASS; the named input is
   discharged by `nashHolderOscillationPar_of_holderGain` once team C's `greenHolderGain_statement` (b24) is proved.
+- **Theorem 8.16, the printed random form** (`theorem_8_16_random : theorem_8_16_random_statement`,
+  `Ch08/Sec05/Theorem816Random.lean`; statement `Ch08/Sec05/Statements.lean`, approved by lc-coord2 13 Dec, lc-chk
+  APPROVED-COMMIT a44470f7, cards k816r-S/P, route audit ra-k816r PASS). AKM 20072-20090: for `s ∈ (0, d)` the bounds
+  (8.55)-(8.57) hold whenever `½|x − y| > X_s(x)` (resp. `X_s(x) ∨ X_s(y) < ¼|x − y|`). The proof is the print's
+  ("Theorem 3.3 + (8.59)"): the random scale is that of Theorem 3.3 (`lipschitzScale_exists`, `Λ > 1`, a jointly measurable
+  `X ≥ 1` with `X ≤ O_s(C)`), and `theorem_8_16` applies almost surely with `LipschitzEstimateAbove a X CL`.
+- **Theorem 8.16 for `G = ellipticGreenOf P` with (E.8) and the `d = 2` Hölder input discharged**
+  (`theorem_8_16_ellipticGreenOf'`, `d ≥ 3`; `theorem_8_16_ellipticGreenOf_two'`, `d = 2`, every `Λ ≥ 1`;
+  `Ch08/Sec05/Theorem816GreenClosed.lean`, card k816g, written by WC, route audit ra-k816g PASS). The conclusions of the two
+  entries above, same constant, with (E.8) (`GreenGradientEnergyBound`) from `greenGradientEnergyBound_of_propositionE1
+  propositionE1_holds` at `α₂ = (2Λ)⁻¹` (AKM 30198-30237) and, for `d = 2`, `NashHolderOscillationPar` from
+  `nashHolderOscillationPar_two_of_pos` (`Ch08/Sec06/Theorem820Proved.lean`, every `Λ > 0`; `nashHolderOscillationPar_two`
+  is its case `Λ > 1`), with `γp`, `Kp` fixed by `Λ` before the constant. Remaining named inputs: the joint measurability of
+  `∇ₓP` and `∇_y∇ₓP`, `MixedTimeSq` and `MixedTimeWeighted`. These forms only show that `theorem_8_16` applies to
+  `DG = greenGradOf DxP`, `DDG = greenMixedOf DDP`; the approved `theorem_8_16_statement` does not need them.
 - **Lemmas 8.1 and 8.2 at a general centre** (`Ch08/Sec05/CentredCaccioppoli.lean`, `lemma_8_1_at`, `lemma_8_2_at`, plan
   task M3). Filled gap: the book applies Lemmas 8.1 and 8.2 on `Q_r(t, x)` (AKM 18817 and Section 8.5) without comment. The
   proof translates the solution and the coefficient field (`a(x₀ + ·)`), applies `lemma_8_1`/`lemma_8_2`, and translates
