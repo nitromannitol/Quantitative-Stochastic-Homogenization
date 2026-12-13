@@ -274,6 +274,56 @@ theorem exists_green_bound (hE1 : propositionE1_statement d Λ)
   rw [huniq a (G a) P' (DxG a) (DyG a) DxP' DyP' (hG.green a) hP' t ht x y]
   exact (hb α hα t ht x y).1
 
+/-! ## Small times: the Gaussian bounds of `P` and `P̄` -/
+
+/-- **`P` and `P̄` at small times**: with `r = |x − y|`, (E.7) for `G` and the bound of `P̄` give
+`|P(s, x, y)| ⩽ |C₁| s^{-d/2} e^{-αr²/4s}` and `|P̄(s, x − y)| ⩽ (4π)^{-d/2} s^{-d/2} e^{-αr²/4s}`,
+so `|P − P̄|(s) ⩽ (|C₁| + (4π)^{-d/2}) s^{-m} e^{-αr²/4s}` on `(0, 1]` for every `m ⩾ d/2`. Used in
+both branches of Corollary 9.13. -/
+theorem green_sub_homogenized_bounds {Ω : Type*} {G : Ω → ℝ → Vec d → Vec d → ℝ} {C₁ α : ℝ}
+    (hC₁ : ∀ a, ∀ t : ℝ, 0 < t → ∀ x y : Vec d,
+      |G a t x y| ≤ C₁ * t ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (x - y) / (4 * t)))
+    {A : Mat d} (hsymm : A.transpose = A) (hAb : HomogenizedMatrixBounds A Λ)
+    (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) {m : ℝ} (hm : (d : ℝ) / 2 ≤ m) (x y : Vec d) :
+    (∀ a, ∀ s : ℝ, 0 < s →
+      |G a s x y| ≤ |C₁| * gaussTime ((d : ℝ) / 2) α (euclideanNorm (x - y)) s) ∧
+    (∀ s : ℝ, 0 < s → |homogenizedHeatKernel A s (x - y)| ≤
+      (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α (euclideanNorm (x - y)) s) ∧
+    (∀ a, ∀ s ∈ Ioc (0 : ℝ) 1, |G a s x y - homogenizedHeatKernel A s (x - y)| ≤
+      (|C₁| + (4 * Real.pi) ^ (-(d : ℝ) / 2)) * gaussTime m α (euclideanNorm (x - y)) s) := by
+  set r := euclideanNorm (x - y) with hr
+  have hSq : euclideanSq (x - y) = r ^ 2 := by
+    rw [hr, euclideanNorm, Real.sq_sqrt (euclideanSq_nonneg _)]
+  have hG : ∀ a, ∀ s : ℝ, 0 < s → |G a s x y| ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s := by
+    intro a s hs
+    refine (hC₁ a s hs x y).trans ?_
+    unfold gaussTime
+    rw [hSq, neg_div, mul_assoc]
+    exact mul_le_mul_of_nonneg_right (le_abs_self _)
+      (mul_nonneg (Real.rpow_nonneg hs.le _) (Real.exp_pos _).le)
+  have hPb : ∀ s : ℝ, 0 < s → |homogenizedHeatKernel A s (x - y)| ≤
+      (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s := by
+    intro s hs
+    refine (homogenizedHeatKernel_bound hsymm hAb hα.2.le hs (x - y)).trans (le_of_eq ?_)
+    unfold gaussTime
+    rw [hSq, neg_div]
+    ring
+  refine ⟨hG, hPb, fun a s hs => ?_⟩
+  have hmono : gaussTime ((d : ℝ) / 2) α r s ≤ gaussTime m α r s := by
+    unfold gaussTime
+    refine mul_le_mul_of_nonneg_right
+      (Real.rpow_le_rpow_of_exponent_ge hs.1 hs.2 (by linarith)) (Real.exp_pos _).le
+  calc |G a s x y - homogenizedHeatKernel A s (x - y)|
+      ≤ |G a s x y| + |homogenizedHeatKernel A s (x - y)| := by
+        simpa using abs_sub_le (G a s x y) 0 (homogenizedHeatKernel A s (x - y))
+    _ ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s +
+        (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s :=
+      add_le_add (hG a s hs.1) (hPb s hs.1)
+    _ = (|C₁| + (4 * Real.pi) ^ (-(d : ℝ) / 2)) * gaussTime ((d : ℝ) / 2) α r s := by ring
+    _ ≤ (|C₁| + (4 * Real.pi) ^ (-(d : ℝ) / 2)) * gaussTime m α r s :=
+      mul_le_mul_of_nonneg_left hmono
+        (add_nonneg (abs_nonneg _) (Real.rpow_nonneg (by positivity) _))
+
 /-! ## Lemma A.4 on `(1, ∞)` for the parabolic error -/
 
 /-- **Lemma A.4 on `(1, ∞)` with a time weight `w`**: if `|H(s)| ⩽ O_σ(w(s))` for every `s ⩾ 1`,
@@ -369,35 +419,10 @@ theorem corollary_9_13_three_le_of_unique (h912 : theorem_9_12_statement)
   have hsymm : A.transpose = A := homogenizedMatrix_transpose hdata.law (by linarith)
   have hAb : HomogenizedMatrixBounds A Λ := homogenizedMatrixBounds_of_law hdata.law (by linarith)
   -- the deterministic Gaussian bounds of `P` and `P̄`
-  have hG : ∀ a, ∀ s : ℝ, 0 < s → |G a s x y| ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s := by
-    intro a s hs
-    refine (hC₁ G DxG DyG hdata.family a s hs x y).trans ?_
-    unfold gaussTime
-    rw [hSq, neg_div, mul_assoc]
-    exact mul_le_mul_of_nonneg_right (le_abs_self _)
-      (mul_nonneg (Real.rpow_nonneg hs.le _) (Real.exp_pos _).le)
-  have hPb : ∀ s : ℝ, 0 < s → |homogenizedHeatKernel A s (x - y)| ≤
-      (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s := by
-    intro s hs
-    refine (homogenizedHeatKernel_bound hsymm hAb hα.2.le hs (x - y)).trans (le_of_eq ?_)
-    unfold gaussTime
-    rw [hSq, neg_div]
-    ring
-  have hsmall : ∀ a, ∀ s ∈ Ioc (0 : ℝ) 1,
-      |G a s x y - homogenizedHeatKernel A s (x - y)| ≤ C₂ * gaussTime m₁ α r s := by
-    intro a s hs
-    have hmono : gaussTime ((d : ℝ) / 2) α r s ≤ gaussTime m₁ α r s := by
-      unfold gaussTime
-      refine mul_le_mul_of_nonneg_right
-        (Real.rpow_le_rpow_of_exponent_ge hs.1 hs.2 (by linarith)) (Real.exp_pos _).le
-    calc |G a s x y - homogenizedHeatKernel A s (x - y)|
-        ≤ |G a s x y| + |homogenizedHeatKernel A s (x - y)| := by
-          simpa using abs_sub_le (G a s x y) 0 (homogenizedHeatKernel A s (x - y))
-      _ ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s +
-          (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s :=
-        add_le_add (hG a s hs.1) (hPb s hs.1)
-      _ = C₂ * gaussTime ((d : ℝ) / 2) α r s := by rw [hC₂]; ring
-      _ ≤ C₂ * gaussTime m₁ α r s := mul_le_mul_of_nonneg_left hmono hC₂0
+  obtain ⟨hG, hPb, hsmall⟩ := green_sub_homogenized_bounds (hC₁ G DxG DyG hdata.family) hsymm hAb
+    hα (m := m₁) (by linarith) x y
+  rw [← hr] at hG hPb hsmall
+  rw [← hC₂] at hsmall
   -- integrability in time
   have hgd := gaussTime_integral (m := (d : ℝ) / 2) (α := α) (r := r) d hm₀1 hm₀d hα.1 hr0
   have hg1 := gaussTime_integral (m := m₁) (α := α) (r := r) d hm₁1 hm₁d hα.1 hr0
