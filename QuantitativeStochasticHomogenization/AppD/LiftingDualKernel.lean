@@ -9,10 +9,10 @@ Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `lift
 * `L¹` bounds for the differences of the kernels `P_l = ∫_0^1 s^n ∂_l Φ(s) ds`: through the
   time integral for almost every point (`lintegral_sum_taylorKernel_le`), the bounds
   `C min(1, |z|^θ)` and `C |y|^{1-ε} |z|^ε` of `LiftingKernelBounds` pass to `P_l`.
-* **The shear representation**: for `K ∈ L¹` and `κ` continuous with compact support,
-  `(K ∗ Tκ)(x) = ∫∫ (K(x - a) - K(x - b)) κ(a, b) da db`, `Tκ(x) = ∫ (κ(x, b) - κ(b, x)) db`
-  (`kconv_dualOp_eq`); with `b = a + y` this bounds `K ∗ Tκ` and its differences by
-  `∫_y ∫_a |D(x - a, y)| |κ(a, a + y)|` (`enorm_kconv_dualOp_le`, `enorm_kconv_dualOp_sub_le`).
+* **The shear representation**: for `K ∈ L¹`, `(K ∗ TH)(x) = ∫∫ (K(x - a) - K(x - b)) κ(a, b)`
+  with `κ = gagliardoWeight β q H` (`kconv_gagliardoDual_eq`, from G2's
+  `integral_gagliardoQuotient_mul_eq`); with `b = a + y` this bounds `K ∗ TH` and its differences
+  by `∫_y ∫_a |D(x - a, y)| |κ(a, a + y)|` (`enorm_kconv_gagliardoDual_le`, `_sub_le`).
 * **Minkowski and Young** (Young: main's `lintegral_conv_rpow_le`):
   `‖∫_y ∫_a E(· - a, y) k(a, y)‖_{L^p} ≤ ∫_y ‖E(·, y)‖_{L¹} ‖k(·, y)‖_{L^p}`
   (`lintegral_conv_family_le`).
@@ -136,107 +136,30 @@ theorem exists_lintegral_taylorKernel_translate₂_le (n : ℕ) (l : List (Fin d
 
 /-! ## The shear representation -/
 
-/-- The dual operator `Tκ(x) = ∫ (κ(x, b) - κ(b, x)) db`. -/
-def dualOp (κ : Vec d × Vec d → ℝ) (x : Vec d) : ℝ := ∫ b, (κ (x, b) - κ (b, x))
+/-- **`K ∗ TH = ∫∫ (K(x - a) - K(x - b)) κ(a, b)`**, `κ = gagliardoWeight β q H`: G2's
+`integral_gagliardoQuotient_mul_eq` at `G = K(x - ·)`. -/
+theorem kconv_gagliardoDual_eq (β q : ℝ) {K : Vec d → ℝ} (hK : Integrable K)
+    {H : Vec d × Vec d → ℝ} (hH : ContDiff ℝ ∞ H) (hHc : HasCompactSupport H)
+    (hsupp : tsupport H ⊆ offDiagonal d) (x : Vec d) :
+    kconv K (gagliardoDual β q H) x =
+      ∫ p, (K (x - p.1) - K (x - p.2)) * gagliardoWeight β q H p ∂(volume.prod volume) := by
+  rw [kconv_apply, ← integral_gagliardoQuotient_mul_eq β q
+    (hK.comp_sub_left x).locallyIntegrable hH hHc hsupp]
+  refine integral_congr_ae (Eventually.of_forall fun p => ?_)
+  simp only [gagliardoQuotient, gagliardoWeight]
+  ring
 
-theorem gagliardoDual_eq_dualOp (β q : ℝ) (H : Vec d × Vec d → ℝ) :
-    gagliardoDual β q H = dualOp (gagliardoWeight β q H) := rfl
-
-/-- The sections of a continuous `κ` with compact support are uniformly in `L¹`. -/
-theorem exists_lintegral_section_le {κ : Vec d × Vec d → ℝ} (hκ : Continuous κ)
-    (hκc : HasCompactSupport κ) :
-    ∃ M : ℝ≥0∞, M ≠ ⊤ ∧ (∀ a, ∫⁻ b, ‖κ (a, b)‖ₑ ≤ M) ∧ ∀ b, ∫⁻ a, ‖κ (a, b)‖ₑ ≤ M := by
-  obtain ⟨B, hB⟩ := hκ.bounded_above_of_compact_support hκc
-  obtain ⟨R, hR⟩ := hκc.isCompact.isBounded.subset_closedBall 0
-  refine ⟨ENNReal.ofReal B * volume (Metric.closedBall (0 : Vec d) R),
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_closedBall_lt_top.ne, ?_, ?_⟩
-  · intro a
-    calc ∫⁻ b, ‖κ (a, b)‖ₑ ≤ ∫⁻ b, (Metric.closedBall (0 : Vec d) R).indicator
-          (fun _ => ENNReal.ofReal B) b := by
-          refine lintegral_mono fun b => ?_
-          by_cases hb : (a, b) ∈ tsupport κ
-          · have hb' : b ∈ Metric.closedBall (0 : Vec d) R := by
-              have := hR hb
-              rw [Metric.mem_closedBall, dist_zero_right] at this ⊢
-              exact (norm_snd_le (a, b)).trans this
-            rw [indicator_of_mem hb', ← ofReal_norm]
-            exact ENNReal.ofReal_le_ofReal (hB _)
-          · rw [image_eq_zero_of_notMem_tsupport hb, enorm_zero]; exact zero_le
-      _ = _ := by rw [lintegral_indicator measurableSet_closedBall, setLIntegral_const, mul_comm]
-  · intro b
-    calc ∫⁻ a, ‖κ (a, b)‖ₑ ≤ ∫⁻ a, (Metric.closedBall (0 : Vec d) R).indicator
-          (fun _ => ENNReal.ofReal B) a := by
-          refine lintegral_mono fun a => ?_
-          by_cases ha : (a, b) ∈ tsupport κ
-          · have ha' : a ∈ Metric.closedBall (0 : Vec d) R := by
-              have := hR ha
-              rw [Metric.mem_closedBall, dist_zero_right] at this ⊢
-              exact (norm_fst_le (a, b)).trans this
-            rw [indicator_of_mem ha', ← ofReal_norm]
-            exact ENNReal.ofReal_le_ofReal (hB _)
-          · rw [image_eq_zero_of_notMem_tsupport ha, enorm_zero]; exact zero_le
-      _ = _ := by rw [lintegral_indicator measurableSet_closedBall, setLIntegral_const, mul_comm]
-
-/-- `(a, b) ↦ K(x - a) κ(a, b)` and `(a, b) ↦ K(x - b) κ(a, b)` are integrable. -/
-theorem integrable_kernel_mul_section {K : Vec d → ℝ} (hK : Integrable K) (hKm : Measurable K)
-    {κ : Vec d × Vec d → ℝ} (hκ : Continuous κ) (hκc : HasCompactSupport κ) (x : Vec d) :
-    Integrable (fun p : Vec d × Vec d => K (x - p.1) * κ p) (volume.prod volume) ∧
-      Integrable (fun p : Vec d × Vec d => K (x - p.2) * κ p) (volume.prod volume) := by
-  obtain ⟨M, hM, h1, h2⟩ := exists_lintegral_section_le hκ hκc
-  have hK1 : ∫⁻ a, ‖K (x - a)‖ₑ ≠ ⊤ := by
-    rw [lintegral_sub_left_eq_self (fun a => ‖K a‖ₑ) x]; exact hK.2.ne
-  have hm1 : Measurable fun p : Vec d × Vec d => K (x - p.1) * κ p :=
-    (hKm.comp (measurable_const.sub measurable_fst)).mul hκ.measurable
-  have hm2 : Measurable fun p : Vec d × Vec d => K (x - p.2) * κ p :=
-    (hKm.comp (measurable_const.sub measurable_snd)).mul hκ.measurable
-  constructor
-  · refine ⟨hm1.aestronglyMeasurable, ?_⟩
-    rw [HasFiniteIntegral, lintegral_prod _ hm1.enorm.aemeasurable]
-    refine lt_of_le_of_lt (b := ∫⁻ a, ‖K (x - a)‖ₑ * M) (lintegral_mono fun a => ?_) ?_
-    · simp only [enorm_mul]
-      rw [lintegral_const_mul' _ _ enorm_ne_top]
-      exact mul_le_mul' le_rfl (h1 a)
-    · rw [lintegral_mul_const' _ _ hM]; exact ENNReal.mul_lt_top hK1.lt_top hM.lt_top
-  · refine ⟨hm2.aestronglyMeasurable, ?_⟩
-    rw [HasFiniteIntegral, lintegral_prod_symm _ hm2.enorm.aemeasurable]
-    refine lt_of_le_of_lt (b := ∫⁻ b, ‖K (x - b)‖ₑ * M) (lintegral_mono fun b => ?_) ?_
-    · simp only [enorm_mul]
-      rw [lintegral_const_mul' _ _ enorm_ne_top]
-      exact mul_le_mul' le_rfl (h2 b)
-    · rw [lintegral_mul_const' _ _ hM]; exact ENNReal.mul_lt_top hK1.lt_top hM.lt_top
-
-/-- **`K ∗ Tκ = ∫∫ (K(x - a) - K(x - b)) κ(a, b)`**. -/
-theorem kconv_dualOp_eq {K : Vec d → ℝ} (hK : Integrable K) (hKm : Measurable K)
-    {κ : Vec d × Vec d → ℝ} (hκ : Continuous κ) (hκc : HasCompactSupport κ) (x : Vec d) :
-    kconv K (dualOp κ) x =
-      ∫ p, (K (x - p.1) - K (x - p.2)) * κ p ∂(volume.prod volume) := by
-  obtain ⟨M, hM, h1, h2⟩ := exists_lintegral_section_le hκ hκc
-  obtain ⟨hI1, hI2⟩ := integrable_kernel_mul_section hK hKm hκ hκc x
-  have hI2' : Integrable (fun p : Vec d × Vec d => K (x - p.1) * κ p.swap)
-      (volume.prod volume) := hI2.swap
-  have hsec : ∀ a, Integrable (fun b => κ (a, b)) ∧ Integrable (fun b => κ (b, a)) := fun a =>
-    ⟨⟨(hκ.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable,
-      (h1 a).trans_lt hM.lt_top⟩,
-     ⟨(hκ.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable,
-      (h2 a).trans_lt hM.lt_top⟩⟩
-  rw [kconv_apply]
-  calc ∫ a, K (x - a) * dualOp κ a
-      = ∫ a, ∫ b, (K (x - (a, b).1) * κ (a, b) - K (x - (a, b).1) * κ (a, b).swap) := by
-        refine integral_congr_ae (Eventually.of_forall fun a => ?_)
-        simp only [dualOp, Prod.swap_prod_mk]
-        rw [← integral_const_mul]
-        exact integral_congr_ae (Eventually.of_forall fun b => by simp only; ring)
-    _ = ∫ p, (K (x - p.1) * κ p - K (x - p.1) * κ p.swap) ∂(volume.prod volume) :=
-        (integral_prod _ (hI1.sub hI2')).symm
-    _ = (∫ p, K (x - p.1) * κ p ∂(volume.prod volume)) -
-          ∫ p, K (x - p.1) * κ p.swap ∂(volume.prod volume) := integral_sub hI1 hI2'
-    _ = (∫ p, K (x - p.1) * κ p ∂(volume.prod volume)) -
-          ∫ p, K (x - p.2) * κ p ∂(volume.prod volume) := by
-        congr 1
-        exact integral_prod_swap (fun p : Vec d × Vec d => K (x - p.2) * κ p)
-    _ = _ := by
-        rw [← integral_sub hI1 hI2]
-        exact integral_congr_ae (Eventually.of_forall fun p => by simp only; ring)
+/-- The differences of `K ∗ F` are `K(· + z) - K` against `F`. -/
+theorem kconv_add_sub_eq {K : Vec d → ℝ} (hK : Integrable K) {F : Vec d → ℝ}
+    (hF : Continuous F) (hFc : HasCompactSupport F) (x z : Vec d) :
+    kconv K F (x + z) - kconv K F x = kconv (fun t => K (t + z) - K t) F x := by
+  obtain ⟨C, hC⟩ := hF.bounded_above_of_compact_support hFc
+  have hI : ∀ w, Integrable fun a => K (w - a) * F a := fun w =>
+    (hK.comp_sub_left w).mul_bdd hF.aestronglyMeasurable (Eventually.of_forall hC)
+  rw [kconv_apply, kconv_apply, kconv_apply, ← integral_sub (hI _) (hI _)]
+  refine integral_congr_ae (Eventually.of_forall fun a => ?_)
+  simp only [show x + z - a = x - a + z by abel]
+  ring
 
 /-- The shear `(a, y) ↦ (a, a + y)` in lower integrals. -/
 theorem lintegral_prod_shear {f : Vec d × Vec d → ℝ≥0∞} (hf : Measurable f) :
@@ -247,44 +170,39 @@ theorem lintegral_prod_shear {f : Vec d × Vec d → ℝ≥0∞} (hf : Measurabl
     (ν := (volume : Measure (Vec d)))).lintegral_comp hf,
     lintegral_prod_symm _ hg.aemeasurable]
 
-/-- **The pointwise bound for `K ∗ Tκ`**. -/
-theorem enorm_kconv_dualOp_le {K : Vec d → ℝ} (hK : Integrable K) (hKm : Measurable K)
-    {κ : Vec d × Vec d → ℝ} (hκ : Continuous κ) (hκc : HasCompactSupport κ) (x : Vec d) :
-    ‖kconv K (dualOp κ) x‖ₑ ≤
-      ∫⁻ y, ∫⁻ a, ‖K (x - a) - K (x - a - y)‖ₑ * ‖κ (a, a + y)‖ₑ := by
-  rw [kconv_dualOp_eq hK hKm hκ hκc x]
+/-- **The pointwise bound for `K ∗ TH`**. -/
+theorem enorm_kconv_gagliardoDual_le (β q : ℝ) {K : Vec d → ℝ} (hK : Integrable K)
+    (hKm : Measurable K) {H : Vec d × Vec d → ℝ} (hH : ContDiff ℝ ∞ H)
+    (hHc : HasCompactSupport H) (hsupp : tsupport H ⊆ offDiagonal d) (x : Vec d) :
+    ‖kconv K (gagliardoDual β q H) x‖ₑ ≤
+      ∫⁻ y, ∫⁻ a, ‖K (x - a) - K (x - a - y)‖ₑ * ‖gagliardoWeight β q H (a, a + y)‖ₑ := by
+  rw [kconv_gagliardoDual_eq β q hK hH hHc hsupp x]
   refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
-  have hm : Measurable fun p : Vec d × Vec d => ‖(K (x - p.1) - K (x - p.2)) * κ p‖ₑ :=
+  have hm : Measurable fun p : Vec d × Vec d =>
+      ‖(K (x - p.1) - K (x - p.2)) * gagliardoWeight β q H p‖ₑ :=
     (((hKm.comp (measurable_const.sub measurable_fst)).sub
-      (hKm.comp (measurable_const.sub measurable_snd))).mul hκ.measurable).enorm
+      (hKm.comp (measurable_const.sub measurable_snd))).mul
+      (contDiff_gagliardoWeight β q hH hsupp).continuous.measurable).enorm
   rw [lintegral_prod_shear hm]
   refine lintegral_congr fun y => lintegral_congr fun a => ?_
   rw [enorm_mul, sub_add_eq_sub_sub]
 
-/-- **The pointwise bound for the differences of `K ∗ Tκ`**. -/
-theorem enorm_kconv_dualOp_sub_le {K : Vec d → ℝ} (hK : Integrable K) (hKm : Measurable K)
-    {κ : Vec d × Vec d → ℝ} (hκ : Continuous κ) (hκc : HasCompactSupport κ) (x z : Vec d) :
-    ‖kconv K (dualOp κ) (x + z) - kconv K (dualOp κ) x‖ₑ ≤
+/-- **The pointwise bound for the differences of `K ∗ TH`**: the previous bound for the kernel
+`K(· + z) - K`. -/
+theorem enorm_kconv_gagliardoDual_sub_le (β q : ℝ) {K : Vec d → ℝ} (hK : Integrable K)
+    (hKm : Measurable K) {H : Vec d × Vec d → ℝ} (hH : ContDiff ℝ ∞ H)
+    (hHc : HasCompactSupport H) (hsupp : tsupport H ⊆ offDiagonal d) (x z : Vec d) :
+    ‖kconv K (gagliardoDual β q H) (x + z) - kconv K (gagliardoDual β q H) x‖ₑ ≤
       ∫⁻ y, ∫⁻ a, ‖K (x - a + z) - K (x - a - y + z) - (K (x - a) - K (x - a - y))‖ₑ *
-        ‖κ (a, a + y)‖ₑ := by
-  obtain ⟨hA1, hA2⟩ := integrable_kernel_mul_section hK hKm hκ hκc (x + z)
-  obtain ⟨hB1, hB2⟩ := integrable_kernel_mul_section hK hKm hκ hκc x
-  rw [kconv_dualOp_eq hK hKm hκ hκc, kconv_dualOp_eq hK hKm hκ hκc,
-    ← integral_sub ((hA1.sub hA2).congr (Eventually.of_forall fun p => by
-        simp only [Pi.sub_apply]; ring))
-      ((hB1.sub hB2).congr (Eventually.of_forall fun p => by simp only [Pi.sub_apply]; ring))]
-  refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
-  have hm : ∀ w : Vec d, Measurable fun p : Vec d × Vec d => K (w - p.1) - K (w - p.2) :=
-    fun w => (hKm.comp (measurable_const.sub measurable_fst)).sub
-      (hKm.comp (measurable_const.sub measurable_snd))
-  have hm' : Measurable fun p : Vec d × Vec d =>
-      ‖(K (x + z - p.1) - K (x + z - p.2)) * κ p - (K (x - p.1) - K (x - p.2)) * κ p‖ₑ :=
-    (((hm (x + z)).mul hκ.measurable).sub ((hm x).mul hκ.measurable)).enorm
-  rw [lintegral_prod_shear hm']
+        ‖gagliardoWeight β q H (a, a + y)‖ₑ := by
+  rw [kconv_add_sub_eq hK (contDiff_gagliardoDual β q hH hHc hsupp).continuous
+    (hasCompactSupport_gagliardoDual β q hHc)]
+  refine (enorm_kconv_gagliardoDual_le β q ((hK.comp_add_right z).sub hK)
+    ((hKm.comp (measurable_id.add_const z)).sub hKm) hH hHc hsupp x).trans (le_of_eq ?_)
   refine lintegral_congr fun y => lintegral_congr fun a => ?_
-  dsimp only
-  rw [← sub_mul, enorm_mul, show x + z - a = x - a + z by abel,
-    show x + z - (a + y) = x - a - y + z by abel, show x - (a + y) = x - a - y by abel]
+  simp only [Pi.sub_apply]
+  congr 2
+  ring
 
 /-! ## Minkowski and Young -/
 

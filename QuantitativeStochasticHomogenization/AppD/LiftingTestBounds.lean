@@ -173,16 +173,14 @@ theorem exists_lintegral_kconv_gagliardoDual_le (hd : 0 < d) {p q β θ : ℝ}
   refine ⟨c, hc, fun K C hC hK hKm hKd H hH hHc hsupp => ?_⟩
   set κ := gagliardoWeight β q H with hκdef
   have hκ : Continuous κ := (contDiff_gagliardoWeight β q hH hsupp).continuous
-  have hκc := hasCompactSupport_gagliardoWeight β q hHc
   have hE : Measurable (Function.uncurry fun t y : Vec d => ‖K t - K (t - y)‖ₑ) :=
     ((hKm.comp measurable_fst).sub (hKm.comp (measurable_fst.sub measurable_snd))).enorm
   have hk : Measurable (Function.uncurry fun a y : Vec d => ‖κ (a, a + y)‖ₑ) :=
     (hκ.measurable.comp (measurable_fst.prodMk (measurable_fst.add measurable_snd))).enorm
-  rw [gagliardoDual_eq_dualOp]
-  calc (∫⁻ x, ‖kconv K (dualOp κ) x‖ₑ ^ p) ^ (1 / p)
+  calc (∫⁻ x, ‖kconv K (gagliardoDual β q H) x‖ₑ ^ p) ^ (1 / p)
       ≤ (∫⁻ x, (∫⁻ y, ∫⁻ a, ‖K (x - a) - K (x - a - y)‖ₑ * ‖κ (a, a + y)‖ₑ) ^ p) ^ (1 / p) :=
         ENNReal.rpow_le_rpow (lintegral_mono fun x => ENNReal.rpow_le_rpow
-          (enorm_kconv_dualOp_le hK hKm hκ hκc x) hp.le) (by positivity)
+          (enorm_kconv_gagliardoDual_le β q hK hKm hH hHc hsupp x) hp.le) (by positivity)
     _ ≤ ∫⁻ y, (∫⁻ t, ‖K t - K (t - y)‖ₑ) * (∫⁻ a, ‖κ (a, a + y)‖ₑ ^ p) ^ (1 / p) :=
         lintegral_conv_family_le hpq.lt hE hk
     _ ≤ ∫⁻ y, ENNReal.ofReal (C * min 1 (euclideanNorm y ^ θ)) *
@@ -216,7 +214,6 @@ theorem exists_fractionalSeminorm_kconv_gagliardoDual_le (hd : 0 < d) {p q β ε
   refine ⟨(β * Cs) ^ (1 / p), by positivity, fun K C hC hK hKm hKd H hH hHc hsupp => ?_⟩
   set κ := gagliardoWeight β q H with hκdef
   have hκ : Continuous κ := (contDiff_gagliardoWeight β q hH hsupp).continuous
-  have hκc := hasCompactSupport_gagliardoWeight β q hHc
   set f := kconv K (gagliardoDual β q H) with hfdef
   have hf : Continuous f := (contDiff_kconv hK.locallyIntegrable
     (contDiff_gagliardoDual β q hH hHc hsupp) (hasCompactSupport_gagliardoDual β q hHc)).continuous
@@ -255,7 +252,7 @@ theorem exists_fractionalSeminorm_kconv_gagliardoDual_le (hd : 0 < d) {p q β ε
         ≤ (∫⁻ x, (∫⁻ y, ∫⁻ a, ‖K (x - a + z) - K (x - a - y + z) -
             (K (x - a) - K (x - a - y))‖ₑ * ‖κ (a, a + y)‖ₑ) ^ p) ^ (1 / p) :=
           ENNReal.rpow_le_rpow (lintegral_mono fun x => ENNReal.rpow_le_rpow
-            (enorm_kconv_dualOp_sub_le hK hKm hκ hκc x z) hp.le) (by positivity)
+            (enorm_kconv_gagliardoDual_sub_le β q hK hKm hH hHc hsupp x z) hp.le) (by positivity)
       _ ≤ _ := lintegral_conv_family_le hpq.lt hE hk
       _ ≤ _ := lintegral_mono fun y => mul_le_mul' (hD y z)
           (lintegral_gagliardoWeight_shear_le hp hq hβ H y)
