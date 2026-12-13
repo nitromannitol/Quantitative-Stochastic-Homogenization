@@ -7751,6 +7751,16 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   the smallness conditions, `exists_scale_rpow_le_three`; `osBound_max`, `osBound_of_le_const`), with
   `δ ⩽ min(δ_I, δ_II, δ₀)`; `(ii)_k` is used for `p ∈ Ā_k⁰ ⊆ Ā_k(H_e)` with its trace clause at `q = p`. Filled gap
   G9d as in the previous row (mark text in the docstring); no DEVIATIONS/ERRATA row.
+- **Theorem 3.38 with one scale, the per-field pieces** (`Ch03/Sec05/Theorem338UniformScale.lean`, namespace
+  `QSH.HalfSpace358`, plan row H14a), AKM 5974-5988 and 6051-6156 via 7962: `SIh`, `SIIh` (with the trace clause of
+  G9), `SIIIph` (zero data, G9), `SIIIh` (the frozen (3.149) body) above a deterministic `r₀`, as the model's `SI`,
+  `SII`, `SIIIp`, `SIII`; `sih_mono`, `siih_mono`, `siiiph_mono`, `siiih_mono`; `level_zero_halfSpace` (`k = 0` from
+  the per-field conclusions of `statementI_zero`, `statementIIIPrime_zero`, `(ii)₀` by G3); `ii_succ_at_halfSpace`
+  ((3.46) above `r₀`, the deterministic core of `statementII_succ_halfSpace`, whose helpers `dyadic_bound`,
+  `sum_bound`, `differentiable_of_mem_harmonicPolys` are now public); `enlarge_poly_halfSpace`,
+  `enlarge_iii_halfSpace` (below `H`; the data term of (3.149) carried with the same factor). Route deviation
+  E-T38c-enlarge (extended to Theorem 3.38, DEVIATIONS rows E-T38c-enlarge and Theorem 3.38): factors
+  `H^{d/2+k}`, `H^{d/2+k+1}`, constants through `H`; the half-ball prefactor `H^{d/2}` is written as an `rpow`.
 - **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
   radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
   (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
