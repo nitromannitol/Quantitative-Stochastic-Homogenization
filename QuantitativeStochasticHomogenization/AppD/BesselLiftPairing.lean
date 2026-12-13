@@ -30,11 +30,13 @@ def distribHeatFlowDeriv (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d
     (ν : List (Fin d)) (t : ℝ) (x : Vec d) : ℝ :=
   ∑ l ∈ S, kconv (heatKernelDeriv t (l ++ ν)) (f l) x
 
+/-- At `ν = []`, the heat flow of `u`. -/
 theorem distribHeatFlowDeriv_nil (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d → ℝ)
     (t : ℝ) : distribHeatFlowDeriv S f [] t = distribHeatFlow S f t := by
   funext x
   simp [distribHeatFlowDeriv, distribHeatFlow]
 
+/-- `∂^ν (u ∗ Φ(t, ·)) ∈ L^p` for `t > 0`. -/
 theorem memLp_distribHeatFlowDeriv {p : ℝ} (hp : 1 < p) {S : Finset (List (Fin d))}
     {f : List (Fin d) → Vec d → ℝ} (hf : ∀ l ∈ S, MemLp (f l) (ENNReal.ofReal p) volume)
     (ν : List (Fin d)) {t : ℝ} (ht : 0 < t) :

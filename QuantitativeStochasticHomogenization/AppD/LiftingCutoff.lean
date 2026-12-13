@@ -5,7 +5,8 @@ import QuantitativeStochasticHomogenization.AppD.HeatFlowRepresentation
 # Appendix D, the observation of Proposition D.5, `α ∉ ℕ`: tests without compact support
 
 Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
-(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND), step 7 of the route.
+(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND), step 7 of the route. The `S`-versions
+for `u = ∑_{l ∈ S} ∂^l f_l` also serve the filled gap bsl (piece B1, `BesselLiftPairing.lean`).
 
 The norm `negativeFractionalSobolevNormDeriv` is a supremum over `C_c^∞` tests, while the tests
 `Ψ = P ∗ ∂^μ TH` of the remainder have no compact support. With the cutoffs `χ_n` of
@@ -17,7 +18,8 @@ The norm `negativeFractionalSobolevNormDeriv` is a supremum over `C_c^∞` tests
   `exists_fractionalSeminorm_mul_le` and `exists_fractionalSeminorm_le_fderiv` for the factors
   with fewer than `M` derivatives;
 * `|⟨u, Ψ⟩| ≤ C ‖u‖_{W^{-(M+σ),q}} ‖Ψ‖_{W^{M+σ,q/(q-1)}}` for `u = ∑_{l ∈ S} ∂^l f_l`
-  (`exists_abs_distribPairing_le`), through `tendsto_integral_mul_foldr_heatCutoff`; on the
+  (`exists_abs_distribPairing_le`), through `tendsto_distribPairing_heatCutoff_mul` (a finite sum
+  of `tendsto_integral_mul_foldr_heatCutoff`); on the
   singleton representation of `∂^l u` (`negativeFractionalSobolevNormDistrib_singleton`) it is
   `|∫ u ∂^l Ψ| ≤ C ‖∂^l u‖_{W^{-(M+σ),q}} ‖Ψ‖_{W^{M+σ,q/(q-1)}}`
   (`exists_abs_integral_mul_foldr_le`).
@@ -217,7 +219,7 @@ theorem exists_fractionalSobolevNorm_heatCutoff_mul_le {σ p : ℝ} (hσ0 : 0 < 
 /-! ## The pairing of `u = ∑_{l ∈ S} ∂^l f_l` with tests (norm (B.4)) -/
 
 /-- `⟨u, 0⟩ = 0`. -/
-theorem distribPairing_zero (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d → ℝ) :
+theorem distribPairing_zero_right (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d → ℝ) :
     distribPairing S f (fun _ => 0) = 0 := by
   have h := distribPairing_const_mul (S := S) f (g := fun _ : Vec d => (0 : ℝ)) contDiff_const 0
   simpa only [zero_mul] using h
@@ -239,7 +241,7 @@ theorem ofReal_abs_distribPairing_le_mul {M : ℕ} {σ q : ℝ} (hq : 1 < q)
         hB0.le) zero_le
     have hae := (eLpNorm_eq_zero_iff (ENNReal.ofReal_pos.mpr hq0).ne').1 h0
     have hz : g = fun _ => 0 := (hg.continuous.ae_eq_iff_eq volume continuous_const).1 hae
-    rw [hz, distribPairing_zero, abs_zero, ENNReal.ofReal_zero]
+    rw [hz, distribPairing_zero_right, abs_zero, ENNReal.ofReal_zero]
     exact zero_le
   · set C := B.toReal with hC
     have hCpos : 0 < C := ENNReal.toReal_pos hBpos.ne' hfin
@@ -262,7 +264,8 @@ theorem ofReal_abs_distribPairing_le_mul {M : ℕ} {σ q : ℝ} (hq : 1 < q)
             ← mul_assoc, mul_inv_cancel₀ hCpos.ne', one_mul]
       _ ≤ _ := mul_le_mul' le_rfl hle
 
-/-- `⟨u, χ_n Ψ⟩ → ⟨u, Ψ⟩` for a smooth `Ψ` whose derivatives are all in `L^{q'}`. -/
+/-- `⟨u, χ_n Ψ⟩ → ⟨u, Ψ⟩` for `u = ∑_{l ∈ S} ∂^l f_l`, `f_l ∈ L^q`, and a smooth `Ψ` whose
+derivatives are all in `L^{q/(q-1)}`. -/
 theorem tendsto_distribPairing_heatCutoff_mul {q : ℝ} (hq : 1 < q) {S : Finset (List (Fin d))}
     {f : List (Fin d) → Vec d → ℝ} (hf : ∀ l ∈ S, MemLp (f l) (ENNReal.ofReal q) volume)
     {Ψ : Vec d → ℝ} (hΨ : ContDiff ℝ ∞ Ψ)
@@ -275,8 +278,8 @@ theorem tendsto_distribPairing_heatCutoff_mul {q : ℝ} (hq : 1 < q) {S : Finset
     (tendsto_integral_mul_foldr_heatCutoff hq (hf l hl) hΨ hΨq l).const_mul _
 
 /-- **The pairing with a test without compact support**: for `u = ∑ ∂^l f_l`, `f_l ∈ L^q`, and a
-smooth `Ψ` whose derivatives are all in `L^{q/(q-1)}`,
-`|⟨u, Ψ⟩| ≤ C ‖u‖_{W^{-(M+σ),q}} ‖Ψ‖_{W^{M+σ,q/(q-1)}}`. -/
+smooth `Ψ` whose derivatives are all in `L^{q/(q-1)}` and with `‖Ψ‖_{W^{M+σ,q/(q-1)}} < ∞`,
+`|⟨u, Ψ⟩| ≤ C ‖u‖_{W^{-(M+σ),q}} ‖Ψ‖_{W^{M+σ,q/(q-1)}}`, `C` depending only on `d, σ, q, M`. -/
 theorem exists_abs_distribPairing_le {σ q : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) (hq : 1 < q)
     (M : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d → ℝ),
@@ -303,9 +306,10 @@ theorem exists_abs_distribPairing_le {σ q : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1
           (ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin) hn)
     _ ≤ _ := by rw [mul_assoc, mul_left_comm]; exact mul_le_mul' le_rfl hn
 
-/-! ## The pairing with a test without compact support -/
+/-! ## The singleton representation `∂^l u` -/
 
-/-- `⟨∂^l u, g⟩` on the singleton representation: `|⟨u, g⟩| = |∫ u ∂^l g|` for `u = ∂^l u`. -/
+/-- The pairing of `∂^l u`, represented by `S = {l}` and `f_l = u`: `|⟨∂^l u, g⟩| = |∫ u ∂^l g|`,
+since the sign `(-1)^{|l|}` drops under `|·|`. -/
 theorem abs_distribPairing_singleton (l : List (Fin d)) (u g : Vec d → ℝ) :
     |distribPairing {l} (fun _ => u) g| = |∫ x, u x * l.foldr coordinateDerivative g x| := by
   simp [distribPairing, abs_mul]
@@ -330,7 +334,7 @@ theorem ofReal_abs_integral_mul_foldr_le_mul {M : ℕ} {σ q : ℝ} (hq : 1 < q)
   rwa [abs_distribPairing_singleton, negativeFractionalSobolevNormDistrib_singleton] at h
 
 /-- **The pairing with a test without compact support**: for `u ∈ L^q` and a smooth `Ψ` whose
-derivatives are all in `L^{q/(q-1)}`,
+derivatives are all in `L^{q/(q-1)}` and with `‖Ψ‖_{W^{M+σ,q/(q-1)}} < ∞`,
 `|∫ u ∂^l Ψ| ≤ C ‖∂^l u‖_{W^{-(M+σ),q}} ‖Ψ‖_{W^{M+σ,q/(q-1)}}`. -/
 theorem exists_abs_integral_mul_foldr_le {σ q : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) (hq : 1 < q)
     (M : ℕ) :

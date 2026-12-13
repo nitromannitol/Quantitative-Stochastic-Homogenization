@@ -88,6 +88,22 @@ theorem rpow_scale_identities {b θ σ p : ℝ} (hb : 0 ≤ b) (hθ : 0 < θ) :
     ← Real.rpow_sub hθ]
   ring_nf
 
+/-- **The Gagliardo double integral by translations**:
+`∫∫ |g(x) - g(y)|^p / |x - y|^{d+σp} = ∫ |z|^{-(d+σp)} ∫ |g(x + z) - g(x)|^p dx dz`. -/
+theorem lintegral_gagliardo_eq_translate {σ p : ℝ} (hp0 : 0 < p) (he : (d : ℝ) + σ * p ≠ 0)
+    {g : Vec d → ℝ} (hg : Measurable g) :
+    ∫⁻ x, ∫⁻ y, ENNReal.ofReal (|g x - g y| ^ p / euclideanNorm (x - y) ^ ((d : ℝ) + σ * p)) =
+      ∫⁻ z, ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) *
+        ∫⁻ x, ‖g (x + z) - g x‖ₑ ^ p := by
+  have hm : Measurable (euclideanNorm : Vec d → ℝ) := euclideanNorm_continuous.measurable
+  simp_rw [lintegral_gagliardo_inner_eq hp0 he g]
+  rw [lintegral_lintegral_swap]
+  · refine lintegral_congr fun z => ?_
+    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  · exact ((((hm.comp measurable_snd).pow_const _).ennreal_ofReal).mul
+      (((hg.comp (measurable_fst.add measurable_snd)).sub
+        (hg.comp measurable_fst)).enorm.pow_const _)).aemeasurable
+
 /-- **The Gagliardo seminorm of a heat-smoothed test**: for a word `L` there is `C` with
 `[∂^L Φ(t, ·) ∗ h]_{W^{σ,p}} ≤ C t^{-(|L|+σ)/2} ‖h‖_{L^p}` for `t > 0` and `h ∈ C_c^∞`. -/
 theorem exists_fractionalSeminorm_kconv_heatKernelDeriv_le {σ p : ℝ} (hσ0 : 0 < σ)
@@ -116,20 +132,13 @@ theorem exists_fractionalSeminorm_kconv_heatKernelDeriv_le {σ p : ℝ} (hσ0 : 
     have hL := foldr_coordinateDerivative_smooth hh hch L.reverse
     rw [hg, hKdef, kconv_heatKernelDeriv_eq_heatSmooth hh hch]
     exact (contDiff_heatSmooth ht hL.1 hL.2).continuous
-  have hm : Measurable (euclideanNorm : Vec d → ℝ) := euclideanNorm_continuous.measurable
   set I : ℝ≥0∞ := ∫⁻ x, ‖h x‖ₑ ^ p with hI
   set k : Vec d → ℝ≥0∞ := fun z => ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) with hk
   set F : Vec d → ℝ≥0∞ := fun z => ∫⁻ x, ‖g (x + z) - g x‖ₑ ^ p with hF
   have he : (d : ℝ) + σ * p ≠ 0 := by positivity
   have hS : ∫⁻ x, ∫⁻ y, ENNReal.ofReal (|g x - g y| ^ p /
-      euclideanNorm (x - y) ^ ((d : ℝ) + σ * p)) = ∫⁻ z, k z * F z := by
-    simp_rw [lintegral_gagliardo_inner_eq hp0 he g]
-    rw [lintegral_lintegral_swap]
-    · refine lintegral_congr fun z => ?_
-      rw [hF, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    · exact ((((hm.comp measurable_snd).pow_const _).ennreal_ofReal).mul
-        (((hgc.measurable.comp (measurable_fst.add measurable_snd)).sub
-          (hgc.measurable.comp measurable_fst)).enorm.pow_const _)).aemeasurable
+      euclideanNorm (x - y) ^ ((d : ℝ) + σ * p)) = ∫⁻ z, k z * F z :=
+    lintegral_gagliardo_eq_translate hp0 he hgc.measurable
   set r := Real.sqrt t with hr
   have hr0 : 0 < r := Real.sqrt_pos.mpr ht
   set b := C₀ * t ^ (-(L.length : ℝ) / 2) with hb

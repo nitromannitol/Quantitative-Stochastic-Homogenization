@@ -17,8 +17,9 @@ route). For `M ≥ 1`:
 * `besselSmooth_besselBinomial`: `(1 - Δ)^{-M} (1 - Δ)^M g = g` for `g ∈ C_c^∞`, by one integration
   by parts in `t` (`integral_Ioi_pow_mul_exp_sub_deriv`) and induction on `M`;
 * `besselKernel M = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} Φ(t, ·) dt ∈ L¹` and
-  `besselKernel M ∗ ψ = besselSmooth M ψ` (`kconv_besselKernel_eq`); the convolution is smooth,
-  commutes with derivatives (`foldr_coordinateDerivative_kconv`, `contDiff_kconv`) and all its
+  `besselKernel M ∗ ψ = besselSmooth M ψ` (`kconv_besselKernel_eq`); the convolution is smooth and
+  commutes with derivatives (main's general `contDiff_kconv`, `foldr_coordinateDerivative_kconv`
+  with `(integrable_besselKernel M).locallyIntegrable`), and all its
   derivatives are in `L^q` (`memLp_foldr_kconv_besselKernel`).
 -/
 
@@ -54,8 +55,8 @@ theorem integrableOn_pow_mul_exp_neg_mul {k : ℕ} {χ : ℝ → ℝ} {K : ℝ}
   have := mul_le_mul_of_nonneg_left (hb t ht) (by positivity : (0 : ℝ) ≤ t ^ k * Real.exp (-t))
   linarith
 
-/-- **The integration by parts in `t`**: for `χ` differentiable on `(0, ∞)` with `χ`, `χ'` bounded
-and `t^M e^{-t} χ(t) → a` as `t → 0⁺`,
+/-- **The integration by parts in `t`**: for `χ` differentiable on `(0, ∞)` with derivative `χ'`
+continuous there, `|χ|, |χ'| ≤ K` there and `t^M e^{-t} χ(t) → a` as `t → 0⁺`,
 `∫_0^∞ t^M e^{-t} (χ - χ') = M ∫_0^∞ t^{M-1} e^{-t} χ + a`. -/
 theorem integral_Ioi_pow_mul_exp_sub_deriv {M : ℕ} {χ χ' : ℝ → ℝ} {K a : ℝ}
     (hd : ∀ t, 0 < t → HasDerivAt χ (χ' t) t) (hc' : ContinuousOn χ' (Ioi 0))
@@ -134,7 +135,8 @@ theorem sum_choose_succ_neg_one_pow (M : ℕ) (a : ℕ → ℝ) :
 
 /-! ## `(1 - Δ)^{-M} (1 - Δ)^M = 1` on tests -/
 
-/-- `(1 - Δ)^{-M} ψ (x) = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} (Φ(t) ∗ ψ)(x) dt`. -/
+/-- `((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} (Φ(t) ∗ ψ)(x) dt`, which is `(1 - Δ)^{-M} ψ (x)` for `M ≥ 1`
+(on tests, as the left inverse of `besselBinomial M`, `besselSmooth_besselBinomial`). -/
 def besselSmooth (M : ℕ) (ψ : Vec d → ℝ) (x : Vec d) : ℝ :=
   ((M - 1)! : ℝ)⁻¹ * ∫ t in Ioi (0 : ℝ), t ^ (M - 1) * Real.exp (-t) * heatSmooth t ψ x
 
@@ -142,6 +144,7 @@ def besselSmooth (M : ℕ) (ψ : Vec d → ℝ) (x : Vec d) : ℝ :=
 def besselBinomial (M : ℕ) (g : Vec d → ℝ) (x : Vec d) : ℝ :=
   ∑ j ∈ Finset.range (M + 1), (M.choose j : ℝ) * (-1) ^ j * iterLaplacian j g x
 
+/-- `Φ(t) ∗ (c ψ) = c (Φ(t) ∗ ψ)`. -/
 theorem heatSmooth_const_mul {t : ℝ} (c : ℝ) (ψ : Vec d → ℝ) (x : Vec d) :
     heatSmooth t (fun y => c * ψ y) x = c * heatSmooth t ψ x := by
   simp only [heatSmooth_eq_integral, ← integral_const_mul]
@@ -254,31 +257,32 @@ theorem besselSmooth_besselBinomial {M : ℕ} (hM : 1 ≤ M) {g : Vec d → ℝ}
 
 /-! ## The Bessel kernel -/
 
-/-- The weight `w_M(t) = t^{M-1} e^{-t}`, as a lower integrand. -/
+/-- `x ↦ ∫_0^∞ t^{M-1} e^{-t} Φ(t, x) dt` in `ℝ≥0∞` (the unnormalised Bessel kernel). -/
 def besselLower (M : ℕ) (x : Vec d) : ℝ≥0∞ :=
   ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t) * euclideanHeatKernel t x)
 
-/-- **The Bessel kernel** `B_M = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} Φ(t, ·) dt` (where the integral is
-finite; it is finite almost everywhere). -/
+/-- **The Bessel kernel** `B_M = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} Φ(t, ·) dt`, the kernel of
+`(1 - Δ)^{-M}` for `M ≥ 1`: the `toReal` of `besselLower`, hence `0` on the null set where that
+lower integral is infinite (`lintegral_besselLower_lt_top`). -/
 def besselKernel (M : ℕ) (x : Vec d) : ℝ := ((M - 1)! : ℝ)⁻¹ * (besselLower M x).toReal
 
-theorem measurable_heatKernel_vecTime :
-    Measurable (fun q : Vec d × ℝ => euclideanHeatKernel q.2 q.1) :=
-  measurable_euclideanHeatKernel_uncurry.comp measurable_swap
-
+/-- `besselLower M` is measurable. -/
 theorem measurable_besselLower (M : ℕ) : Measurable (besselLower (d := d) M) := by
   unfold besselLower
   exact (((measurable_snd.pow_const _).mul (Real.continuous_exp.measurable.comp
-    measurable_snd.neg)).mul measurable_heatKernel_vecTime).ennreal_ofReal
+    measurable_snd.neg)).mul
+    (measurable_euclideanHeatKernel_comp measurable_snd measurable_fst)).ennreal_ofReal
     |>.lintegral_prod_right'
 
+/-- `∫ besselLower M = ∫_0^∞ t^{M-1} e^{-t} dt` (Tonelli, mass `1` of `Φ(t, ·)`). -/
 theorem lintegral_besselLower (M : ℕ) :
     ∫⁻ x, besselLower (d := d) M x =
       ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t)) := by
   unfold besselLower
   rw [lintegral_lintegral_swap ((((measurable_snd.pow_const _).mul
     (Real.continuous_exp.measurable.comp measurable_snd.neg)).mul
-    measurable_heatKernel_vecTime).ennreal_ofReal.aemeasurable)]
+    (measurable_euclideanHeatKernel_comp measurable_snd measurable_fst)).ennreal_ofReal
+    |>.aemeasurable)]
   refine setLIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
   have ht0 : 0 < t := ht
   have hw : 0 ≤ t ^ (M - 1) * Real.exp (-t) := by positivity
@@ -288,6 +292,7 @@ theorem lintegral_besselLower (M : ℕ) :
     (Eventually.of_forall fun x => euclideanHeatKernel_nonneg ht0.le x),
     integral_euclideanHeatKernel ht0, ENNReal.ofReal_one, mul_one]
 
+/-- `besselLower M` has a finite integral. -/
 theorem lintegral_besselLower_lt_top (M : ℕ) : ∫⁻ x, besselLower (d := d) M x < ⊤ := by
   rw [lintegral_besselLower]
   have h := (integrableOn_pow_mul_exp_neg (M - 1)).hasFiniteIntegral
@@ -295,12 +300,15 @@ theorem lintegral_besselLower_lt_top (M : ℕ) : ∫⁻ x, besselLower (d := d) 
   rw [← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (le_abs_self _)
 
+/-- `B_M` is measurable. -/
 theorem measurable_besselKernel (M : ℕ) : Measurable (besselKernel (d := d) M) :=
   measurable_const.mul (measurable_besselLower M).ennreal_toReal
 
+/-- `B_M ≥ 0`. -/
 theorem besselKernel_nonneg (M : ℕ) (x : Vec d) : 0 ≤ besselKernel M x :=
   mul_nonneg (by positivity) ENNReal.toReal_nonneg
 
+/-- `B_M ∈ L¹`. -/
 theorem integrable_besselKernel (M : ℕ) : Integrable (besselKernel (d := d) M) := by
   refine ⟨(measurable_besselKernel M).aestronglyMeasurable, ?_⟩
   unfold HasFiniteIntegral
@@ -313,7 +321,8 @@ theorem integrable_besselKernel (M : ℕ) : Integrable (besselKernel (d := d) M)
   rw [lintegral_const_mul _ (measurable_besselLower M)]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (lintegral_besselLower_lt_top M)
 
-/-- **`B_M ∗ ψ = (1 - Δ)^{-M} ψ`** for a test `ψ` (Fubini). -/
+/-- **`B_M ∗ ψ = besselSmooth M ψ`**, i.e. `(1 - Δ)^{-M} ψ` for `M ≥ 1`, for a test `ψ`
+(Fubini). -/
 theorem kconv_besselKernel_eq (M : ℕ) {ψ : Vec d → ℝ} (hψ : ContDiff ℝ ∞ ψ)
     (hcψ : HasCompactSupport ψ) (x : Vec d) :
     kconv (besselKernel M) ψ x = besselSmooth M ψ x := by
@@ -323,8 +332,8 @@ theorem kconv_besselKernel_eq (M : ℕ) {ψ : Vec d → ℝ} (hψ : ContDiff ℝ
   set F : Vec d × ℝ → ℝ := fun q => w q.2 * euclideanHeatKernel q.2 (x - q.1) * ψ q.1 with hF
   have hFm : Measurable F :=
     (((measurable_snd.pow_const _).mul (Real.continuous_exp.measurable.comp
-      measurable_snd.neg)).mul (measurable_heatKernel_vecTime.comp
-      ((measurable_const.sub measurable_fst).prodMk measurable_snd))).mul
+      measurable_snd.neg)).mul (measurable_euclideanHeatKernel_comp
+      measurable_snd (measurable_const.sub measurable_fst))).mul
       (hψ.continuous.measurable.comp measurable_fst)
   -- the integrability of `F` on `ℝ^d × (0, ∞)`
   have hFi : Integrable F ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
@@ -369,8 +378,8 @@ theorem kconv_besselKernel_eq (M : ℕ) {ψ : Vec d → ℝ} (hψ : ContDiff ℝ
         mul_nonneg (by have : 0 < t := ht; positivity)
           (euclideanHeatKernel_nonneg (le_of_lt ht) z))]
     · exact ((((measurable_id.pow_const _).mul (Real.continuous_exp.measurable.comp
-        measurable_neg)).mul (measurable_heatKernel_vecTime.comp
-        (measurable_const.prodMk measurable_id))).aestronglyMeasurable)
+        measurable_neg)).mul (measurable_euclideanHeatKernel_comp
+        measurable_id measurable_const)).aestronglyMeasurable)
   have hq : Measure.QuasiMeasurePreserving (fun y : Vec d => x - y) volume volume :=
     (Measure.measurePreserving_sub_left volume x).quasiMeasurePreserving
   rw [kconv_apply, besselSmooth]
