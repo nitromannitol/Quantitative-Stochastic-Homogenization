@@ -13,9 +13,12 @@ Armstrong-Kuusi-Mourrat, *Quantitative Stochastic Homogenization and Large-Scale
 Lemma 6.13, (6.46)-(6.47): "By Theorem 4.1, (3.87) and Lemma A.4", and Proposition 6.18, (6.63).
 
 For stationary corrector fields with unit-cell bounds (`StationaryCorrectorFields`), the layer
-norms of the corrector gradients, `X²_ε` of (6.46) (`boundaryLayerCorrectorGradX`) and the layer
-norms of every width `ρ ≥ R(ε)` (`layerCorrectorGradX`), are bounded by explicit measurable
-majorants which are `O_{2+δ}(C)` for `d ≥ 3`, almost surely for every `p`, `ε`, `ρ` at once.
+norms `X¹_ε`, `X²_ε` of (6.46) (`boundaryLayerCorrectorX`, `boundaryLayerCorrectorGradX`), the
+layer norm of the flux correctors (`boundaryLayerFluxX`, Neumann case) and the layer norms of every
+width `ρ ≥ R(ε)` behind (6.63) (`layerCorrectorX`, `layerCorrectorGradX`) are bounded by explicit
+measurable majorants which are `O_{2+δ}(C)` for `d ≥ 3`, almost surely for every `p`, `ε`, `ρ` at
+once. The per-cube bounds are the unit-cell norms of R1 (Theorem 4.1 (4.5), (3.87), (6.14)) over
+the `3^d` cells of a cube, plus the heat term of `(φ ∗ Φ_{1/ε})(0)` for `φ` and `S`.
 
 * `boundaryLayerLatticeNorm_eq_mul_layerLatticeNorm`: the layer norm normalized by `R(ε)` on the
   layer of width `3R(ε)` is `3^{1/q}` times the one normalized by its width.
@@ -24,6 +27,10 @@ majorants which are `O_{2+δ}(C)` for `d ≥ 3`, almost surely for every `p`, `�
 * `exists_osBound_layerMajorant`: Lemma A.4 for the layer sums of per-cube `O_s(θ)` variables.
 * `StationaryCorrectorFields.ae_layerCorrectorGradX_le`,
   `StationaryCorrectorFields.exists_osBound_layerGradMajorant` and their `X²_ε` forms.
+* `StationaryCorrectorFields.ae_layerCorrectorX_le`,
+  `StationaryCorrectorFields.exists_osBound_layerCorrMajorant` and their `X¹_ε` forms.
+* `StationaryCorrectorFields.ae_boundaryLayerFluxX_le`,
+  `StationaryCorrectorFields.exists_osBound_boundaryLayerFluxMajorant`: the flux layer norm.
 -/
 
 open MeasureTheory
@@ -344,6 +351,284 @@ theorem exists_osBound_boundaryLayerGradMajorant (R : StationaryCorrectorFields 
   refine ⟨3 ^ (1 / dualExponent p) * C', by positivity, fun ε hε hε2 => ?_⟩
   have hR : 0 < boundaryLayerWidth d ε := by rw [boundaryLayerWidth_eq_of_three_le hd]; exact hε
   exact (h ε _ hε hε2 (by linarith)).const_mul (by positivity)
+
+end StationaryCorrectorFields
+
+/-! ## Sums over the slopes of layer norms -/
+
+/-- `∑_k` of the layer norms of width `ρ` of per-cube quantities `A_k(εn) ≤ B_k(n)` is at most the
+layer majorant. -/
+theorem sum_layerLatticeNorm_le_layerMajorant {Ω : Type*} {U : Set (Vec d)}
+    (hUb : Bornology.IsBounded U) {ρ ε : ℝ} (hρ : 0 < ρ) (hε : 0 < ε) (hε2 : ε ≤ 1 / 2)
+    {p : ℝ≥0∞} (hp : 2 < p) {A : Fin d → Vec d → ℝ≥0∞} {B : Fin d → LatticeIndex d → Ω → ℝ}
+    {ω : Ω} (hB0 : ∀ k n, 0 ≤ B k n ω)
+    (hAB : ∀ k n, A k (ε • latticeShift n) ≤ ENNReal.ofReal (B k n ω)) :
+    ∑ k, layerLatticeNorm U ρ ε p (A k) ≤
+      ENNReal.ofReal (layerMajorant U ρ ε (dualExponent p) B ω) := by
+  rw [layerMajorant, ENNReal.ofReal_sum_of_nonneg fun k _ =>
+    Real.rpow_nonneg (mul_nonneg (by positivity) (Finset.sum_nonneg fun n _ =>
+      Real.rpow_nonneg (hB0 k n) _)) _]
+  exact Finset.sum_le_sum fun k _ => layerLatticeNorm_le_ofReal hρ hε hp
+    (finite_latticePoints_layer hUb ρ hε hε2) (fun n => hB0 k n) fun n _ => hAB k n
+
+private theorem measurable_entry_rlb {α : Type*} [MeasurableSpace α] {M : α → Mat d}
+    (hM : Measurable M) (i j : Fin d) : Measurable fun x => M x i j := by
+  have hcont : Continuous (fun N : Mat d => N i j) := by
+    change Continuous (fun N : Fin d → Fin d → ℝ => N i j)
+    exact (continuous_apply j).comp (continuous_apply i)
+  exact hcont.measurable.comp hM
+
+private theorem measurable_frobeniusSq_rlb {α : Type*} [MeasurableSpace α] {M : α → Mat d}
+    (hM : Measurable M) : Measurable fun x => frobeniusSq (M x) := by
+  unfold frobeniusSq
+  exact Finset.measurable_sum _ fun i _ => Finset.measurable_sum _ fun j _ =>
+    (measurable_entry_rlb hM i j).mul (measurable_entry_rlb hM i j)
+
+/-! ## The layer norms of the rescaled correctors, `X¹_ε` -/
+
+namespace StationaryCorrectorFields
+
+variable {Λ : ℝ} {P : Measure (CoefficientField d Λ)} {δ C : ℝ}
+
+/-- The unit-cell norms `‖φ_{e_k}‖_{L²(m + □₀)}`. -/
+def corrCellNorm (R : StationaryCorrectorFields P δ C) (k : Fin d) (a : CoefficientField d Λ)
+    (m : LatticeIndex d) : ℝ :=
+  Real.sqrt (∫ x in latticeCell 1 m, R.φ k a x ^ 2)
+
+/-- The per-cube bound of `‖φ^ε_{e_k}‖_{L̲²(εn + 2ε □₀)}`: the `3^d` cell norms of `φ_{e_k}` and
+the heat term of `(φ_{e_k} ∗ Φ_{1/ε})(0)` (`cubeCellTerm`). -/
+def corrCubeBound (R : StationaryCorrectorFields P δ C) (ε : ℝ) (k : Fin d) (n : LatticeIndex d)
+    (a : CoefficientField d Λ) : ℝ :=
+  cubeCellTerm (R.corrCellNorm k a) ε n
+
+theorem corrCubeBound_nonneg (R : StationaryCorrectorFields P δ C) (ε : ℝ) (k : Fin d)
+    (n : LatticeIndex d) (a : CoefficientField d Λ) : 0 ≤ R.corrCubeBound ε k n a :=
+  add_nonneg (Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _)
+    (heatCellTerm_nonneg (fun _ => Real.sqrt_nonneg _) ε)
+
+/-- (4.5) on the cube, with the heat term: `corrCubeBound ≤ O_{2+δ}(C_d C)` (Lemma A.4). -/
+theorem osBound_corrCubeBound (R : StationaryCorrectorFields P δ C) (hP : LawHypotheses P)
+    (hδ : 0 < δ) {ε : ℝ} (hε : 0 < ε) (k : Fin d) (n : LatticeIndex d) :
+    OsBound P (R.corrCubeBound ε k n) (2 + δ) (cubeCellScale d (2 + δ) C) := by
+  have : IsProbabilityMeasure P := hP.1
+  exact osBound_cubeCellTerm (c := fun m a => R.corrCellNorm k a m) (by linarith)
+    (fun _ _ => Real.sqrt_nonneg _) (fun m => R.osBound_φ_latticeCell hP k m) hε n
+
+/-- The cube norm of `φ^ε_{e_k}` is at most `corrCubeBound` when `φ_{e_k}` is square integrable on
+the unit cells and the heat terms are integrable. -/
+theorem cubeMeanL2_corr_le (R : StationaryCorrectorFields P δ C) {a : CoefficientField d Λ}
+    {k : Fin d} (hi : ∀ z, IntegrableOn (fun x => R.φ k a x ^ 2) (latticeCell 1 z))
+    (hh : ∀ r : ℝ, 0 < r → ∀ w : ℝ,
+      Integrable fun y => w * heatKernel 0 r y * R.corrCellNorm k a (cellIndex 1 y))
+    {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (n : LatticeIndex d) :
+    cubeMeanL2 ε (rescaledCorrector ε (R.φ k a)) (ε • latticeShift n) ≤
+      ENNReal.ofReal (R.corrCubeBound ε k n a) := by
+  have hm : Measurable (R.φ k a) := (R.stationary_φ k).1.comp measurable_prodMk_left
+  have h := cubeMeanL2_rescaledCorrector_le hε hε1 hm (Finset.univ : Finset Unit)
+    (G := fun _ => R.φ k a) (fun _ => hm) (fun y => by simp)
+    (c := fun _ => R.corrCellNorm k a) (fun _ _ => Real.sqrt_nonneg _)
+    (fun _ m => eLpNorm_restrict_two_eq_ofReal_sqrt hm.aestronglyMeasurable (hi m))
+    (fun _ => hh _ (by positivity) _) n
+  simpa [corrCubeBound] using h
+
+/-- Almost surely the heat terms of the cell norms of `φ_{e_k}` are integrable at every scale. -/
+theorem ae_integrable_corrHeatCell (R : StationaryCorrectorFields P δ C) (hP : LawHypotheses P) :
+    ∀ᵐ a ∂P, ∀ k : Fin d, ∀ r : ℝ, 0 < r → ∀ w : ℝ,
+      Integrable fun y => w * heatKernel 0 r y * R.corrCellNorm k a (cellIndex 1 y) := by
+  have : IsProbabilityMeasure P := hP.1
+  exact ae_all_iff.2 fun k => ae_integrable_heatCell (c := fun m a => R.corrCellNorm k a m)
+    (fun _ _ => Real.sqrt_nonneg _) fun m => R.osBound_φ_latticeCell hP k m
+
+/-- **The layer norms of `φ^ε_{e_k}`**, almost surely for all `p`, `ε`, `ρ` at once: for every
+corrector data `D` whose correctors are the linear combinations of `R.φ`,
+`layerCorrectorX U ρ ε p D.φ ≤ layerMajorant U ρ ε q (R.corrCubeBound ε)`. -/
+theorem ae_layerCorrectorX_le (R : StationaryCorrectorFields P δ C) (hP : LawHypotheses P)
+    {U : Set (Vec d)} (hUb : Bornology.IsBounded U) :
+    ∀ᵐ a ∂P, ∀ D : CorrectorData a (homogenizedMatrix P),
+      (∀ e x, D.φ e x = ∑ k, e k * R.φ k a x) →
+      ∀ p : ℝ≥0∞, 2 < p → ∀ ρ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → 0 < ρ →
+        layerCorrectorX U ρ ε p D.φ ≤
+          ENNReal.ofReal (layerMajorant U ρ ε (dualExponent p) (R.corrCubeBound ε) a) := by
+  filter_upwards [R.ae_integrableOn_φ_latticeCell hP, R.ae_integrable_corrHeatCell hP]
+    with a ha hha D hD p hp ρ ε hε hε2 hρ
+  have hDk : ∀ k, D.φ (unitVector k) = R.φ k a := fun k => funext fun x => by
+    rw [hD]
+    exact sum_unitVector_mul_eq k _
+  rw [layerCorrectorX]
+  simp_rw [hDk]
+  exact sum_layerLatticeNorm_le_layerMajorant hUb hρ hε hε2 hp
+    (fun k n => R.corrCubeBound_nonneg ε k n a)
+    fun k n => R.cubeMeanL2_corr_le (ha k) (hha k) hε (by linarith) n
+
+/-- **The layer norms of `φ^ε_{e_k}` are `O_{2+δ}(C')`**, `d ≥ 3`, for every `ε ∈ (0, 1/2]` and
+`ρ ≥ R(ε)`. -/
+theorem exists_osBound_layerCorrMajorant (R : StationaryCorrectorFields P δ C)
+    (hP : LawHypotheses P) (hδ : 0 < δ) (hd : 3 ≤ d) {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {p : ℝ≥0∞} (hp : 2 < p) :
+    ∃ C' : ℝ, 0 < C' ∧ ∀ ε ρ : ℝ, 0 < ε → ε ≤ 1 / 2 → boundaryLayerWidth d ε ≤ ρ →
+      OsBound P (layerMajorant U ρ ε (dualExponent p) (R.corrCubeBound ε)) (2 + δ) C' := by
+  have : NeZero d := ⟨by omega⟩
+  have : IsProbabilityMeasure P := hP.1
+  have hθ := (R.osBound_corrCubeBound hP hδ one_half_pos 0 0).scale_pos
+  obtain ⟨C', hC', h⟩ := exists_osBound_layerMajorant hU hUb (P := P) (s := 2 + δ)
+    (by linarith) hθ (dualExponent_pos hp)
+  refine ⟨C', hC', fun ε ρ hε hε2 hρ => h ρ ε hε hε2 ?_ _ (R.corrCubeBound_nonneg ε) fun k n =>
+    R.osBound_corrCubeBound hP hδ hε k n⟩
+  rwa [boundaryLayerWidth_eq_of_three_le hd] at hρ
+
+/-- **`X¹_ε` of (6.46)**, almost surely for all `p`, `ε` at once, `d ≥ 3`:
+`X¹_ε ≤ 3^{1/q} layerMajorant U (3R(ε)) ε q (R.corrCubeBound ε)`. -/
+theorem ae_boundaryLayerCorrectorX_le (R : StationaryCorrectorFields P δ C)
+    (hP : LawHypotheses P) (hd : 3 ≤ d) {U : Set (Vec d)} (hUb : Bornology.IsBounded U) :
+    ∀ᵐ a ∂P, ∀ D : CorrectorData a (homogenizedMatrix P),
+      (∀ e x, D.φ e x = ∑ k, e k * R.φ k a x) →
+      ∀ p : ℝ≥0∞, 2 < p → ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+        boundaryLayerCorrectorX U ε p D.φ ≤ ENNReal.ofReal (3 ^ (1 / dualExponent p) *
+          layerMajorant U (3 * boundaryLayerWidth d ε) ε (dualExponent p)
+            (R.corrCubeBound ε) a) := by
+  filter_upwards [R.ae_layerCorrectorX_le hP hUb] with a ha D hD p hp ε hε hε2
+  have hR : 0 < boundaryLayerWidth d ε := by rw [boundaryLayerWidth_eq_of_three_le hd]; exact hε
+  rw [boundaryLayerCorrectorX_eq U hR, ENNReal.ofReal_mul (by positivity)]
+  exact mul_le_mul' le_rfl (ha D hD p hp _ ε hε hε2 (by positivity))
+
+/-- **`X¹_ε ≤ O_{2+δ}(C)`**, (6.47), `d ≥ 3`. -/
+theorem exists_osBound_boundaryLayerCorrMajorant (R : StationaryCorrectorFields P δ C)
+    (hP : LawHypotheses P) (hδ : 0 < δ) (hd : 3 ≤ d) {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {p : ℝ≥0∞} (hp : 2 < p) :
+    ∃ C' : ℝ, 0 < C' ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+      OsBound P (fun a => 3 ^ (1 / dualExponent p) *
+        layerMajorant U (3 * boundaryLayerWidth d ε) ε (dualExponent p) (R.corrCubeBound ε) a)
+        (2 + δ) C' := by
+  obtain ⟨C', hC', h⟩ := R.exists_osBound_layerCorrMajorant hP hδ hd hU hUb hp
+  refine ⟨3 ^ (1 / dualExponent p) * C', by positivity, fun ε hε hε2 => ?_⟩
+  have hR : 0 < boundaryLayerWidth d ε := by rw [boundaryLayerWidth_eq_of_three_le hd]; exact hε
+  exact (h ε _ hε hε2 (by linarith)).const_mul (by positivity)
+
+/-! ## The layer norm of the flux correctors -/
+
+/-- The unit-cell norms `‖S_{e_k}‖_{L²(m + □₀)}` (Frobenius norm). -/
+def fluxCellNorm (R : StationaryCorrectorFields P δ C) (k : Fin d) (a : CoefficientField d Λ)
+    (m : LatticeIndex d) : ℝ :=
+  Real.sqrt (∫ x in latticeCell 1 m, frobeniusSq (R.S k a x))
+
+/-- The per-cube bound of `∑_{i,j} ‖(S^ε_{e_k})_{ij}‖_{L̲²(εn + 2ε □₀)}`: for each entry, the `3^d`
+cell norms of `S_{e_k}` and the heat term. -/
+def fluxCubeBound (R : StationaryCorrectorFields P δ C) (ε : ℝ) (k : Fin d) (n : LatticeIndex d)
+    (a : CoefficientField d Λ) : ℝ :=
+  ∑ _i : Fin d, ∑ _j : Fin d, cubeCellTerm (R.fluxCellNorm k a) ε n
+
+theorem fluxCubeBound_nonneg (R : StationaryCorrectorFields P δ C) (ε : ℝ) (k : Fin d)
+    (n : LatticeIndex d) (a : CoefficientField d Λ) : 0 ≤ R.fluxCubeBound ε k n a :=
+  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+    add_nonneg (Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _)
+      (heatCellTerm_nonneg (fun _ => Real.sqrt_nonneg _) ε)
+
+/-- (6.14) on the cube, with the heat term: `fluxCubeBound ≤ O_{2+δ}(d² C_d C)` (Lemma A.4). -/
+theorem osBound_fluxCubeBound [NeZero d] (R : StationaryCorrectorFields P δ C)
+    (hP : LawHypotheses P) (hδ : 0 < δ) {ε : ℝ} (hε : 0 < ε) (k : Fin d) (n : LatticeIndex d) :
+    OsBound P (R.fluxCubeBound ε k n) (2 + δ)
+      (∑ _i : Fin d, ∑ _j : Fin d, cubeCellScale d (2 + δ) C) := by
+  have : IsProbabilityMeasure P := hP.1
+  have h1 : OsBound P (fun a => cubeCellTerm (R.fluxCellNorm k a) ε n) (2 + δ)
+      (cubeCellScale d (2 + δ) C) :=
+    osBound_cubeCellTerm (c := fun m a => R.fluxCellNorm k a m) (by linarith)
+      (fun _ _ => Real.sqrt_nonneg _) (fun m => R.osBound_S_latticeCell hP k m) hε n
+  exact osBound_finset_sum _ Finset.univ_nonempty (by linarith) fun _ _ =>
+    osBound_finset_sum _ Finset.univ_nonempty (by linarith) fun _ _ => h1
+
+/-- The cube norm of `S^ε_{e_k}` (sum over the entries) is at most `fluxCubeBound` when `S_{e_k}`
+is square integrable on the unit cells and the heat terms are integrable. -/
+theorem cubeMeanL2Matrix_flux_le (R : StationaryCorrectorFields P δ C)
+    {a : CoefficientField d Λ} {k : Fin d}
+    (hi : ∀ z, IntegrableOn (fun x => frobeniusSq (R.S k a x)) (latticeCell 1 z))
+    (hh : ∀ r : ℝ, 0 < r → ∀ w : ℝ,
+      Integrable fun y => w * heatKernel 0 r y * R.fluxCellNorm k a (cellIndex 1 y))
+    {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (n : LatticeIndex d) :
+    cubeMeanL2Matrix ε (rescaledFluxCorrector ε (R.S k a)) (ε • latticeShift n) ≤
+      ENNReal.ofReal (R.fluxCubeBound ε k n a) := by
+  have hm : Measurable (R.S k a) := (R.stationary_S k).1.comp measurable_prodMk_left
+  have hG : Measurable fun y => Real.sqrt (frobeniusSq (R.S k a y)) :=
+    Real.continuous_sqrt.measurable.comp (measurable_frobeniusSq_rlb hm)
+  have hi' : ∀ m, IntegrableOn (fun x => Real.sqrt (frobeniusSq (R.S k a x)) ^ 2)
+      (latticeCell 1 m) := fun m => by
+    simpa only [Real.sq_sqrt (frobeniusSq_nonneg _)] using hi m
+  have hentry : ∀ i j, cubeMeanL2 ε (fun x => rescaledFluxCorrector ε (R.S k a) x i j)
+      (ε • latticeShift n) ≤ ENNReal.ofReal (cubeCellTerm (R.fluxCellNorm k a) ε n) := by
+    intro i j
+    have h := cubeMeanL2_rescaledCorrector_le hε hε1 (measurable_entry_rlb hm i j)
+      (Finset.univ : Finset Unit) (G := fun _ y => Real.sqrt (frobeniusSq (R.S k a y)))
+      (fun _ => hG) (fun y => by
+        simpa [abs_of_nonneg (Real.sqrt_nonneg _)] using
+          Real.abs_le_sqrt (sq_entry_le_frobeniusSq (R.S k a y) i j))
+      (c := fun _ => R.fluxCellNorm k a) (fun _ _ => Real.sqrt_nonneg _)
+      (fun _ m => by
+        rw [eLpNorm_restrict_two_eq_ofReal_sqrt hG.aestronglyMeasurable (hi' m)]
+        simp only [Real.sq_sqrt (frobeniusSq_nonneg _), fluxCellNorm])
+      (fun _ => hh _ (by positivity) _) n
+    rw [show (fun x => rescaledFluxCorrector ε (R.S k a) x i j) =
+        rescaledCorrector ε (fun y => R.S k a y i j) from
+      funext fun x => by simp [rescaledFluxCorrector, rescaledCorrector]]
+    simpa using h
+  have hct : 0 ≤ cubeCellTerm (R.fluxCellNorm k a) ε n :=
+    add_nonneg (Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _)
+      (heatCellTerm_nonneg (fun _ => Real.sqrt_nonneg _) ε)
+  rw [cubeMeanL2Matrix, fluxCubeBound,
+    ENNReal.ofReal_sum_of_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hct]
+  refine Finset.sum_le_sum fun i _ => ?_
+  rw [ENNReal.ofReal_sum_of_nonneg fun _ _ => hct]
+  exact Finset.sum_le_sum fun j _ => hentry i j
+
+/-- Almost surely the heat terms of the cell norms of `S_{e_k}` are integrable at every scale. -/
+theorem ae_integrable_fluxHeatCell (R : StationaryCorrectorFields P δ C) (hP : LawHypotheses P) :
+    ∀ᵐ a ∂P, ∀ k : Fin d, ∀ r : ℝ, 0 < r → ∀ w : ℝ,
+      Integrable fun y => w * heatKernel 0 r y * R.fluxCellNorm k a (cellIndex 1 y) := by
+  have : IsProbabilityMeasure P := hP.1
+  exact ae_all_iff.2 fun k => ae_integrable_heatCell (c := fun m a => R.fluxCellNorm k a m)
+    (fun _ _ => Real.sqrt_nonneg _) fun m => R.osBound_S_latticeCell hP k m
+
+/-- **The layer norm of the flux correctors** (Neumann case), almost surely for all `p`, `ε` at
+once, `d ≥ 3`: `boundaryLayerFluxX ≤ 3^{1/q} layerMajorant U (3R(ε)) ε q (R.fluxCubeBound ε)`. -/
+theorem ae_boundaryLayerFluxX_le (R : StationaryCorrectorFields P δ C) (hP : LawHypotheses P)
+    (hd : 3 ≤ d) {U : Set (Vec d)} (hUb : Bornology.IsBounded U) :
+    ∀ᵐ a ∂P, ∀ D : CorrectorData a (homogenizedMatrix P),
+      (∀ e x, D.S e x = ∑ k, e k • R.S k a x) →
+      ∀ p : ℝ≥0∞, 2 < p → ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+        boundaryLayerFluxX U ε p D.S ≤ ENNReal.ofReal (3 ^ (1 / dualExponent p) *
+          layerMajorant U (3 * boundaryLayerWidth d ε) ε (dualExponent p)
+            (R.fluxCubeBound ε) a) := by
+  filter_upwards [R.ae_integrableOn_S_latticeCell hP, R.ae_integrable_fluxHeatCell hP]
+    with a ha hha D hD p hp ε hε hε2
+  have hR : 0 < boundaryLayerWidth d ε := by rw [boundaryLayerWidth_eq_of_three_le hd]; exact hε
+  have hDk : ∀ k, D.S (unitVector k) = R.S k a := fun k => funext fun x => by
+    rw [hD]
+    exact sum_unitVector_smul_eq k _
+  rw [boundaryLayerFluxX]
+  simp_rw [hDk, boundaryLayerLatticeNorm_eq_mul_layerLatticeNorm U hR p]
+  rw [← Finset.mul_sum, ENNReal.ofReal_mul (by positivity)]
+  exact mul_le_mul' le_rfl (sum_layerLatticeNorm_le_layerMajorant hUb (by positivity) hε hε2 hp
+    (fun k n => R.fluxCubeBound_nonneg ε k n a)
+    fun k n => R.cubeMeanL2Matrix_flux_le (ha k) (hha k) hε (by linarith) n)
+
+/-- **The flux layer norm is `O_{2+δ}(C)`**, `d ≥ 3`: the majorant of `ae_boundaryLayerFluxX_le`
+is `O_{2+δ}(C')` for every `ε ∈ (0, 1/2]`. -/
+theorem exists_osBound_boundaryLayerFluxMajorant (R : StationaryCorrectorFields P δ C)
+    (hP : LawHypotheses P) (hδ : 0 < δ) (hd : 3 ≤ d) {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {p : ℝ≥0∞} (hp : 2 < p) :
+    ∃ C' : ℝ, 0 < C' ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+      OsBound P (fun a => 3 ^ (1 / dualExponent p) *
+        layerMajorant U (3 * boundaryLayerWidth d ε) ε (dualExponent p) (R.fluxCubeBound ε) a)
+        (2 + δ) C' := by
+  have : NeZero d := ⟨by omega⟩
+  have : IsProbabilityMeasure P := hP.1
+  have hθ := (R.osBound_fluxCubeBound hP hδ one_half_pos 0 0).scale_pos
+  obtain ⟨C', hC', h⟩ := exists_osBound_layerMajorant hU hUb (P := P) (s := 2 + δ)
+    (by linarith) hθ (dualExponent_pos hp)
+  refine ⟨3 ^ (1 / dualExponent p) * C', by positivity, fun ε hε hε2 => ?_⟩
+  have hR : 0 < boundaryLayerWidth d ε := by rw [boundaryLayerWidth_eq_of_three_le hd]; exact hε
+  have h3 : ε ≤ 3 * boundaryLayerWidth d ε := by
+    rw [boundaryLayerWidth_eq_of_three_le hd]; linarith
+  exact (h _ ε hε hε2 h3 _ (R.fluxCubeBound_nonneg ε) fun k n =>
+    R.osBound_fluxCubeBound hP hδ hε k n).const_mul (by positivity)
 
 end StationaryCorrectorFields
 
