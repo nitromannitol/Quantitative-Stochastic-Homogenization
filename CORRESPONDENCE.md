@@ -863,9 +863,10 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   with weights `(n+1)^{-2}` is almost surely finite and `∫_{B_R}|∇S|² ≤ M R^{d+2}`;
   the Poincaré inequality on `B_R` gives `∫_{B_R} S² ≤ A R^{2d+4}`; shell sums
   give the two integrability statements.
-  (6.16) remains open in Lean and is not stated: the print obtains it by mirroring the proof of (4.7) through Section 4.7
-  and Proposition 4.27 (AKM 15612-15615), whose Step 6 has a gap (step (4.165) uses Lemma 4.25 for `α > d/2`, see
-  Proposition 4.27 below); it is not weakened to `log` (lc-coord, 9 Dec).
+  (6.16) remains open in Lean; it is stated as printed, `proposition_6_2_oscillation_sqrtLog_statement`
+  (`Ch06/Sec04/PlanarRandomInputs.lean`, see Section 6.4 below). The print obtains it by mirroring the proof of (4.7)
+  through Section 4.7 and Proposition 4.27 (AKM 15612-15615), whose Step 6 has a gap (step (4.165) uses Lemma 4.25 for
+  `α > d/2`, see Proposition 4.27 below); it is not weakened to `log` (lc-coord, 9 Dec).
 - Earlier supporting modules in `Ch03/Sec04/` and `Ch06/Sec01/` were ported from
   einstein-relation-lean at `c97689e`. Each port names its source file. The fixed-slope
   Poisson and simultaneous flux-oscillation modules were developed in this repository.
@@ -1191,6 +1192,16 @@ Proofs so far:
   `dual_regularity_convexOrC11_statement`; with `proposition_6_19_of_dual_regularity_convexOrC11` and
   `theorem_6_17_of_dual_regularity_convexOrC11` it gives `proposition_6_19_statement` and `theorem_6_17_statement`. Composition
   only, as printed. The random forms (`proposition_6_19_random_statement`, `theorem_6_17_random_statement`) are not proved.
+- **Section 6.4, `d = 2`: the inputs of the random forms** (`theorem_4_1_oscillation_sqrtLog_statement`,
+  `proposition_6_2_oscillation_sqrtLog_statement`, `Ch06/Sec04/PlanarRandomInputs.lean`): (4.7) of Theorem 4.1
+  (AKM 8249-8292) and (6.16) of Proposition 6.2 (AKM 15600-15609), each stated as printed, with the factor
+  `log^{1/2}(2 + (R + |x − y|)/r)` and `Λ ≥ 1`, `s ∈ (0, 2)`; (4.7) for `e ∈ B₁`, `2 ≤ r ≤ R`, (6.16) for `|e| = 1`,
+  `1 ≤ r < R/√2` (the print quantifies only `x` in (6.16); `y` is quantified as in (4.7)). In `d = 2`, (6.25) of Remark 6.5
+  ("By Theorem 4.1, Proposition 6.2 and Lemma A.4", AKM 15715-15726) needs both: (4.7) between the Gaussian averages at
+  `z/ε` (scale 1) and at `0` (scale `1/ε`) bounds `φ^ε` on each cube `z + 2ε□₀`, `z ∈ B₁`, by `O_s(C log^{1/2}(1/ε))`,
+  and (6.16) does the same for `S^ε`. The library has (4.7) only with `log` (`theorem_4_1_oscillation_log`); the printed
+  `log^{1/2}` rests on Proposition 4.27. Both are open; the `d = 2` random forms of Theorem 6.17 and Proposition 6.19 wait
+  on them and on the `d > 2` assembly (ruling lc-coord2, 11 Dec: no weaker rate).
 - **Corrector data for the random forms of Theorem 6.17 and Proposition 6.19, `d ≥ 3`** (in progress;
   `StationaryCorrectorFields`, `exists_stationaryCorrectorFields`, `Ch06/Sec04/RandomCorrectorData.lean`): for every law with
   `LawHypotheses`, one choice of `ℤ^d`-stationary fields `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}` (Definition 3.14) whose linear
