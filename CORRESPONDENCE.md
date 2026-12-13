@@ -1045,8 +1045,8 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   book's Step 2: testing with `z^ε = u^ε + v^ε − w^ε ∈ H¹₀(U)`, ellipticity, Cauchy–Schwarz and division by `‖∇z^ε‖`; route
   deviation, errata E-a (the pairing through `‖F^ε‖_{L²(U)}`, not `H⁻¹(B₁)`) and E-b (the factor `1 + X_{ε,p}`), see
   `DEVIATIONS.md`. Theorem 6.11: `v^ε` from the existence result (`1 ≤ Λ` follows from the ellipticity of `a`), (6.52), (6.56)
-  and the Poincaré inequality in `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form waits on the stochastic input of
-  Section 6.3.
+  and the Poincaré inequality in `H¹₀(U)` for `v^ε − T_ε` and `z^ε`. The random form: entry "Theorem 6.11, the random
+  form" below (proved for `d ≥ 3`; `d = 2` waits on the stochastic input of Section 6.3 at `d = 2`).
 - **Theorem 6.15, the energy step** (`Ch06/Sec03/Theorem615Energy.lean`): with `z = u^ε − w^ε` tested in the weak form,
   `a^ε∇w^ε − ā∇u = F^ε + rowDiv M` (the skew field `M` of `SkewFluxRepresentation.lean`), split by the cutoff `η` of (6.41);
   the row divergence of the skew, compactly supported `(1 − η)M` pairs to `0` with `∇z`, so
@@ -1086,6 +1086,12 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   `X_ε = C (ε^α (1 + X_ε₊) + c¹_ε X_ε₊ + c²_ε (1 + Y_ε₊))` (`neumannTwoScaleX`: the flux layer norm and `1 + X²_ε`), with the
   rates of (6.37). The three statements are `∀ d Λ, 2 ≤ d → 1 ≤ Λ → <form> d Λ` with the forms `section63StochasticInputAt`,
   `lemma613RandomAt`, `theorem611RandomAt`, `theorem615RandomAt` (`..._iff_forall`, `Iff.rfl`).
+- **Section 6.3, the random forms by dimension.** For `d ≥ 3` the stochastic input and the three random forms are
+  proved (`section63StochasticInputAt_of_three_le`, `lemma613RandomAt_of_three_le`, `theorem611RandomAt_of_three_le`,
+  `theorem615RandomAt_of_three_le`, `Ch06/Sec04/Section63InputThreeLe.lean`; entry "The stochastic input of Section 6.3
+  for `d ≥ 3`" in Section 6.4 below). For `d = 2` they follow from `section63StochasticInputAt 2 Λ` by the implications
+  above; that input is open and waits on (4.7) with `log^{1/2}` and (6.16) (`Ch06/Sec04/PlanarRandomInputs.lean`, entry
+  "Sections 6.3 and 6.4, `d = 2`: the inputs of the random forms" below).
 - **(6.41)**: `∂_{x_k}(u ∗ ζ_ε)` is written `ζ_ε ∗ ∂_k u` (equal for `u ∈ W^{1,p}`); **(6.40)**: the boundary condition
   `v^ε = w^ε − u` on `∂U` is `v^ε − (w^ε − u) ∈ H¹₀(U)`.
 - **Norms**: `‖·‖_{H¹(U)}` is `w1pNorm U 2` (`‖·‖_{L²} + Σ_i ‖∂_i ·‖_{L²}`) and `‖f‖_{W^{α,p}(ℝ^d)}` is
@@ -1150,7 +1156,8 @@ Deviations of the statements:
 - **D12**: (6.62) is not stated (the book gives no proof, 16730–16735).
 
 Order of the proofs (ruling): Proposition 6.18, then Proposition 6.19 and Theorem 6.17 with the regularity (6.78) of the dual
-problem as a hypothesis; they stay in progress until Propositions B.18 and B.14 are proved.
+problem as a hypothesis; they stay in progress until Propositions B.18 and B.14 are proved. (Both are now proved in the
+form used, `proposition_B_18_matrix` and `proposition_B_14_H2`; see the proofs below.)
 
 Proofs so far:
 - **Proposition 6.18** (`proposition_6_18`, `Ch06/Sec04/Proposition618.lean`, `Ch06/Sec04/LayerFacts.lean`, `Ch06/Sec04/LayerHolder.lean`): the book's
@@ -1206,8 +1213,8 @@ Proofs so far:
   (`proposition_B_18_matrix_of_kadlec` and `kadlecInequality_of_isSmoothConvexDomain`) and `proposition_B_14_H2`, gives
   `dual_regularity_convexOrC11_statement`; with `proposition_6_19_of_dual_regularity_convexOrC11` and
   `theorem_6_17_of_dual_regularity_convexOrC11` it gives `proposition_6_19_statement` and `theorem_6_17_statement`. Composition
-  only, as printed. The random forms (`proposition_6_19_random_statement`, `theorem_6_17_random_statement`) are not proved;
-  they follow from the stochastic input (below).
+  only, as printed. The random forms (`proposition_6_19_random_statement`, `theorem_6_17_random_statement`) follow from
+  the stochastic input (below): proved for `d ≥ 3`, `d = 2` open.
 - **Proposition 6.18, the random form** (`Ch06/Sec04/RandomForms.lean`): the random form follows from the stochastic input
   of Section 6.4, `proposition618RandomAt_of_section64StochasticInputAt` (fixed `d ≥ 2`, `Λ`) and
   `proposition_6_18_random_of_stochastic_input`. (6.63) for `Y_{r,ε}` (AKM 16880–16895) is bounded by the explicit
@@ -1229,7 +1236,7 @@ Proofs so far:
   `ε^α |log ε|^{1/2}` in `d = 2` and `ε^α` in `d ≥ 3`.
 - The four statements are `∀ d Λ, 2 ≤ d → 1 ≤ Λ → <form> d Λ`, with the forms `section64StochasticInputAt`,
   `proposition618RandomAt`, `proposition619RandomAt` and `theorem617RandomAt` (`..._iff_forall`, `Iff.rfl`).
-- **Section 6.4, `d = 2`: the inputs of the random forms** (`theorem_4_1_oscillation_sqrtLog_statement`,
+- **Sections 6.3 and 6.4, `d = 2`: the inputs of the random forms** (`theorem_4_1_oscillation_sqrtLog_statement`,
   `proposition_6_2_oscillation_sqrtLog_statement`, `Ch06/Sec04/PlanarRandomInputs.lean`): (4.7) of Theorem 4.1
   (AKM 8249-8292) and (6.16) of Proposition 6.2 (AKM 15600-15609), each stated as printed, with the factor
   `log^{1/2}(2 + (R + |x − y|)/r)` and `Λ ≥ 1`, `s ∈ (0, 2)`; (4.7) for `e ∈ B₁`, `2 ≤ r ≤ R`, (6.16) for `|e| = 1`,
@@ -1237,9 +1244,11 @@ Proofs so far:
   ("By Theorem 4.1, Proposition 6.2 and Lemma A.4", AKM 15715-15726) needs both: (4.7) between the Gaussian averages at
   `z/ε` (scale 1) and at `0` (scale `1/ε`) bounds `φ^ε` on each cube `z + 2ε□₀`, `z ∈ B₁`, by `O_s(C log^{1/2}(1/ε))`,
   and (6.16) does the same for `S^ε`. The library has (4.7) only with `log` (`theorem_4_1_oscillation_log`); the printed
-  `log^{1/2}` rests on Proposition 4.27. Both are open; the `d = 2` random forms of Theorem 6.17 and Proposition 6.19 wait
-  on them and on the `d > 2` assembly (ruling lc-coord2, 11 Dec: no weaker rate).
-- **Corrector data for the random forms of Theorem 6.17 and Proposition 6.19, `d ≥ 3`** (in progress;
+  `log^{1/2}` rests on Proposition 4.27. Both are open; the `d = 2` random forms of Sections 6.3 and
+  6.4 (Lemma 6.13, Theorems 6.11, 6.15, 6.17, Propositions 6.18, 6.19) wait on them, through the stochastic inputs
+  `section63StochasticInputAt 2 Λ` and `section64StochasticInputAt 2 Λ` (ruling lc-coord2, 11 Dec: no weaker rate);
+  the `d ≥ 3` forms are proved (entries below).
+- **Corrector data for the random forms of Sections 6.3 and 6.4, `d ≥ 3`** (proved;
   `StationaryCorrectorFields`, `exists_stationaryCorrectorFields`, `Ch06/Sec04/RandomCorrectorData.lean`): for every law with
   `LawHypotheses`, one choice of `ℤ^d`-stationary fields `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}` (Definition 3.14) whose linear
   combinations `φ_e = ∑ₖ eₖ φ_{e_k}`, `S_e = ∑ₖ eₖ S_{e_k}` are `CorrectorData a ā` almost surely (Lemma 6.1, as in
@@ -1250,8 +1259,9 @@ Proofs so far:
   gradient is half that of the coordinate corrector; `S_{e_k}` is the skew part of the stationary flux corrector of (6.14)
   (`proposition_6_2_stationary`): same gradient, no larger cell norm; the gradient bound is (3.87) on unit lattice cells
   (`exists_corrector_grad_lattice_cell_tail`, from the filled step "(3.87) on every ball of radius `ρ ≥ 1`", Section 4.6
-  below). At `Λ = 1`, `ā = 1` and all fields vanish. The random forms are not proved yet.
-- **Remark 6.5, (6.25) for `d ≥ 3`** (in progress until the random forms are assembled; `twoScaleXOn_stochastic_bound`,
+  below). At `Λ = 1`, `ā = 1` and all fields vanish. The random forms for `d ≥ 3` are assembled
+  from these fields in the two stochastic-input entries below.
+- **Remark 6.5, (6.25) for `d ≥ 3`** (proved; `twoScaleXOn_stochastic_bound`,
   `StationaryCorrectorFields.ae_twoScaleXOn_le`, `StationaryCorrectorFields.osBound_twoScaleBound`,
   `Ch06/Sec04/RandomTwoScaleX.lean`): for `d ≥ 3`, `Λ ≥ 1` there is `δ(d, Λ) > 0` such that for every bounded `U` and
   `p > 2`, `X_{ε,p}(U) ≤ O_{2+δ}(C)` (`twoScaleXOn`, (6.23)), with one choice of correctors and flux correctors
@@ -1264,7 +1274,7 @@ Proofs so far:
   `summable_and_osBound_heatCellSum`) and on the at most `(2R₀ + 5)^d ε^{-d}` lattice points of (6.23) after
   `OsBound.rpow` with `q = 2p/(p − 2)`. The random variable is the explicit majorant `twoScaleBound` (no supremum over
   `e`); `d = 2` is not covered.
-- **The layer norms of (6.46)-(6.47) and of (6.63), `d ≥ 3`** (in progress until the random forms are assembled;
+- **The layer norms of (6.46)-(6.47) and of (6.63), `d ≥ 3`** (proved;
   `Ch06/Sec04/RandomLayerBounds.lean`): for `R : StationaryCorrectorFields P δ C`, explicit measurable majorants of
   `X¹_ε` (`boundaryLayerCorrectorX`), `X²_ε` (`boundaryLayerCorrectorGradX`), the flux layer norm of the Neumann case
   (`boundaryLayerFluxX`) and the layer norms of every width `ρ ≥ R(ε)` (`layerCorrectorX`, `layerCorrectorGradX`), almost
@@ -1289,18 +1299,20 @@ Proofs so far:
   majorant of `X²_ε`; all are `O_{2+δ}` (for `d ≠ 2`, `twoScaleIntegrabilityExponent d s δ = 2 + δ` and
   `correctorSizeFactor d ε = 1`) and are added by the triangle inequality for `O_s`, `s ≥ 1`; one almost sure event for
   every `ε`, with the corrector data of `R.ae_correctorData`. No new mathematics: the route is the printed one of the two
-  entries above. With R4's implications: `lemma613RandomAt_of_three_le`, `theorem611RandomAt_of_three_le`,
+  entries above. With the implications of Section 6.3: `lemma613RandomAt_of_three_le`, `theorem611RandomAt_of_three_le`,
   `theorem615RandomAt_of_three_le` (`lemma613RandomAt d Λ`, `theorem611RandomAt d Λ`, `theorem615RandomAt d Λ` for
-  `d ≥ 3`, `Λ ≥ 1`). `d = 2` is open.
+  `d ≥ 3`, `Λ ≥ 1`). `d = 2` is open; it waits on the inputs of the entry "Sections 6.3 and 6.4, `d = 2`" above.
 - **The stochastic input of Section 6.4 for `d ≥ 3`, and the random forms of Propositions 6.18, 6.19 and Theorem 6.17
   for `d ≥ 3`** (proved; `Ch06/Sec04/Section64InputThreeLe.lean`): `section64StochasticInputAt_of_three_le` proves
   `section64StochasticInputAt d Λ` for `d ≥ 3`, `Λ ≥ 1`, with the same `δ` and correctors. For every `p > 2`,
   `X_{p,ε,ρ}` is the sum of the majorants of `X_{ε,p}(U)`, of `X¹_ε` (width `3R(ε)`) and of the layer norm of width `ρ` of
   `φ^ε`, and `Y_{p,ε,ρ}` the sum of the majorants of `X²_ε` and of the layer norm of width `ρ` of `(∇φ)(·/ε)`; both
-  widths are at least `R(ε) = ε`, so the constants of `exists_osBound_layerCorrMajorant_uniform` and
-  `exists_osBound_layerGradMajorant_uniform` serve for both, and `C p` is chosen for each `p` before the law. One almost
+  widths are at least `R(ε) = ε`, so the constants of
+  `StationaryCorrectorFields.exists_osBound_layerCorrMajorant_uniform` and
+  `StationaryCorrectorFields.exists_osBound_layerGradMajorant_uniform` serve for both, and `C p` is chosen for each `p` before the law. One almost
   sure event for every `p`, `ε`, `ρ`. With the implications of Section 6.4: `proposition618RandomAt_of_three_le`,
-  `proposition619RandomAt_of_three_le`, `theorem617RandomAt_of_three_le` (`d ≥ 3`, `Λ ≥ 1`). `d = 2` is open.
+  `proposition619RandomAt_of_three_le`, `theorem617RandomAt_of_three_le` (`d ≥ 3`, `Λ ≥ 1`). `d = 2` is open;
+  it waits on the inputs of the entry "Sections 6.3 and 6.4, `d = 2`" above.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
