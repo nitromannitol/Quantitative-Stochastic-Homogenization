@@ -615,6 +615,20 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
     `2^{d/2}e²`, `heatKernel_expWeight_integral_le`), valid for `t ≤ 1`, which is every use; (3.87) on `B₁(x/ε)` is
     `unitBallColumnEnergy_osBound`; Lemma A.4 is `osBound_integral_lemmaA4` with the measure `Ψ dx` (route audit qa-234a PASS).
   - The statements take `ε < 1/2` where the book writes `ε ≤ 1/2`, the convention of E7.
+- **(4.126) for non-integer orders** (`Ch05/Sec04/NegativeSobolevCorrectorFracScales.lean`,
+  `Ch05/Sec04/NegativeSobolevCorrectorFrac.lean`; statement draft qa-424f, approved by lc-coord2).
+  `NegativeSobolevCorrectorFracBelow` (`α < d/2`, `O_{2+δ}(C ε^α)`) and `NegativeSobolevCorrectorFracAbove`
+  (`α > d/2`, `O_s(C ε^{d/2})`, `s ∈ (0, 2)`), `α ∉ ℕ`, `p = 2`, no mollifier.
+  - Two norms: here `H^{-α}(B₁)` is the norm (B.4) on `B₁` (`negativeSobolevNormBall α 2`, summed over the
+    components); the integer statements use the normalized (0.29) (`vectorNegativeIntegerSobolevNorm`). On `B₁`
+    the two are equivalent up to `C(α, d)`.
+  - Statement erratum D6-frac: `α − ⌊α⌋ ≠ 1/2`, the critical order of (D.28) (lc-coord ruling 2026-12-09T04:00Z,
+    option (a)). Then `α = d/2` cannot occur for `α ∉ ℕ`, so there is no logarithmic case.
+  - The proof is the printed one for `α ∉ ℕ` (AKM.txt 11535-11600) at `p = 2`: (D.28) (`remarkD6_D28`), the
+    split at `t = ε²`; small times by (4.143) without the mollifier (Meyers, `weightedEnergy_rescaled_osBound`,
+    and the weighted Young inequality); large times by (4.142), i.e. for `α < d/2` `heatKernel_component_below`
+    at `λ = (2α/d + 1)/2 ∈ (2α/d, 1)` (Lemma A.3 (ii), exponent above 2) and for `α > d/2` Theorem 4.1
+    (4.2)-(4.3); Lemma A.4 over `(x, t)`. The time integral is `∫_{ε²}^1 t^{α-1} (ε²/t)^b dt ≤ ε^{2 min(α,b)}/|b − α|`.
   - The rescaled form (4.149) (`negativeSobolevCorrectorRescaled_holds`, `Ch04/Sec06/NegativeSobolevRescaled.lean`,
     qa-328): (4.126) at `ε = 1/(3L)`, the change of variables `x = ε⁻¹y`, the duality of (0.29) and the scaling of
     (0.26), `|e| ≤ 1` through the data `HomogenizationData.doubleHalf`. Only Proposition 4.27 uses it, and that
