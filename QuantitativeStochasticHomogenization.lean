@@ -1927,6 +1927,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Lemma819
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem816
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem816Green
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem816Mixed
+import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem816Random
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Random
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Mixed
 import QuantitativeStochasticHomogenization.Ch08.Sec05.SolutionSlice
