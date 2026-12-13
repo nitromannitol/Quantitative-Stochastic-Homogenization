@@ -5269,6 +5269,12 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   backward cylinders (AKM 20222-20229; team C's b24 `greenHolderGain_statement` with (E.3), not merged), `γp`, `Kp` fixed
   before the constant; besides the open inputs of the `d ≥ 3` entry. Route audit ra210: PASS; the named input is
   discharged by `nashHolderOscillationPar_of_holderGain` once team C's `greenHolderGain_statement` (b24) is proved.
+- **Theorem 8.16, the printed random form** (`theorem_8_16_random : theorem_8_16_random_statement`,
+  `Ch08/Sec05/Theorem816Random.lean`; statement `Ch08/Sec05/Statements.lean`, approved by lc-coord2 13 Dec, lc-chk
+  APPROVED-COMMIT a44470f7, cards k816r-S/P, route audit ra-k816r PASS). AKM 20072-20090: for `s ∈ (0, d)` the bounds
+  (8.55)-(8.57) hold whenever `½|x − y| > X_s(x)` (resp. `X_s(x) ∨ X_s(y) < ¼|x − y|`). The proof is the print's
+  ("Theorem 3.3 + (8.59)"): the random scale is that of Theorem 3.3 (`lipschitzScale_exists`, `Λ > 1`, a jointly measurable
+  `X ≥ 1` with `X ≤ O_s(C)`), and `theorem_8_16` applies almost surely with `LipschitzEstimateAbove a X CL`.
 - **Theorem 8.16 for `G = ellipticGreenOf P` with (E.8) and the `d = 2` Hölder input discharged**
   (`theorem_8_16_ellipticGreenOf'`, `d ≥ 3`; `theorem_8_16_ellipticGreenOf_two'`, `d = 2`, every `Λ ≥ 1`;
   `Ch08/Sec05/Theorem816GreenClosed.lean`, card k816g, written by WC, route audit ra-k816g PASS). The conclusions of the two

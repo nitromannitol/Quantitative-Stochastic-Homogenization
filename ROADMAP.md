@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 193 of them are proved or defined and 30 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 194 of them are proved or defined and 29 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -26,7 +26,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | 5 | Scaling Limits of First-Order Correctors | 19 | 18 | 1 |
 | 6 | Quantitative Two-Scale Expansions | 13 | 8 | 5 |
 | 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 8 | 2 |
-| 8 | Estimates for Parabolic Problems | 19 | 17 | 2 |
+| 8 | Estimates for Parabolic Problems | 19 | 18 | 1 |
 | 9 | Decay of the Parabolic Semigroup | 18 | 11 | 7 |
 | 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
 | 11 | Nonlinear Equations | 12 | 12 | 0 |
@@ -35,7 +35,7 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 4 | 1 |
 | Appendix E | Parabolic Green Functions | 7 | 7 | 0 |
-| | **Total** | **226** | **193** | **30** |
+| | **Total** | **226** | **194** | **29** |
 
 ## Front matter
 
@@ -378,7 +378,7 @@ No numbered result.
 | Result | Name | Status |
 | --- | --- | --- |
 | Theorem 8.15 | Parabolic Green function decay bounds | proved: (8.51)-(8.53) `theorem_8_15 : theorem_8_15_statement` and the random (8.54) `theorem_8_15_random : theorem_8_15_random_statement` (Remark 8.18), module `Ch08/Sec05/Theorem815Proved.lean`; composed from (8.51)-(8.52) `theorem_8_15_first_second` (modules `Ch08/Sec05/Theorem815Slice.lean`, `Ch08/Sec05/GreenSliceLargeRadius.lean`, `Ch08/Sec05/ExactTimeSlice.lean`, `Ch08/Sec05/CentredCaccioppoli.lean`), (8.53) `theorem_8_15_of_first_second` (modules `Ch08/Sec05/Theorem815Mixed.lean`, `Ch08/Sec05/SolutionSlice.lean`, `Ch08/Sec05/Theorem815.lean`), (8.54) `theorem_8_15_random_of_scale` (module `Ch08/Sec05/Theorem815Random.lean`) with the scale of Remark 8.14 built from Theorem 8.7 (`theorem87Scale_holds`, module `Ch08/Sec05/Theorem815RandomScale.lean`); erratum 8.5-c (ii), fill 8.5-c (i); route audits ra117, ra123, ra223, ra225; see CORRESPONDENCE.md and DEVIATIONS.md |
-| Theorem 8.16 | Elliptic Green function decay bounds | in progress (deterministic part proved: `theorem_8_16 : theorem_8_16_statement`, module `Ch08/Sec05/Theorem816Mixed.lean`, statement approved, `Ch08/Sec05/Statements.lean`, with `G = ellipticGreenOf P` of (8.49)/(8.50) and (8.56) as (8.55) with `x` and `y` exchanged, erratum 8.5-a; the random form is not proved; for `G = ellipticGreenOf P`: `theorem_8_16_ellipticGreenOf'` (`d ≥ 3`) and `theorem_8_16_ellipticGreenOf_two'` (`d = 2`), module `Ch08/Sec05/Theorem816GreenClosed.lean`, conditional on the joint measurability of `∇ₓP`, `∇_y∇ₓP`, `MixedTimeSq` and `MixedTimeWeighted`; see [CORRESPONDENCE.md](CORRESPONDENCE.md)) |
+| Theorem 8.16 | Elliptic Green function decay bounds | proved, in the printed random form (`theorem_8_16_random : theorem_8_16_random_statement`, module `Ch08/Sec05/Theorem816Random.lean`, statement approved by lc-coord2 13 Dec, lc-chk APPROVED-COMMIT a44470f7: the random scale of Theorem 3.3 (`lipschitzScale_exists`, `Λ > 1`, `s ∈ (0, d)`) and `theorem_8_16` almost surely), from the deterministic form `theorem_8_16 : theorem_8_16_statement` (module `Ch08/Sec05/Theorem816Mixed.lean`, `Ch08/Sec05/Statements.lean`, with `G = ellipticGreenOf P` of (8.49)/(8.50) and (8.56) as (8.55) with `x` and `y` exchanged, erratum 8.5-a); for `G = ellipticGreenOf P`: `theorem_8_16_ellipticGreenOf'` (`d ≥ 3`) and `theorem_8_16_ellipticGreenOf_two'` (`d = 2`), module `Ch08/Sec05/Theorem816GreenClosed.lean`, conditional on the joint measurability of `∇ₓP`, `∇_y∇ₓP`, `MixedTimeSq` and `MixedTimeWeighted`; see [CORRESPONDENCE.md](CORRESPONDENCE.md)) |
 | Lemma 8.19 |  | proved (`lemma_8_19`, module `Ch08/Sec05/Lemma819.lean`, by the printed proof: the `B_{r√s}(y)` branch (`lemma819_near_all`) and the `B_{r√t}(x)` branch (`lemma819_far_all`: `lemma819_far_green` for `P`, the `∇_y P` term (8.67) as printed for `t ≤ 4s`, `Ch08/Sec05/Lemma819FarGrad.lean`, and by erratum 8.19-g for `t > 4s`, `Ch08/Sec05/Lemma819FarAnnuli.lean`, `Ch08/Sec05/Lemma819FarLarge.lean`), combined by the minimum in `Γ_p`; route audits ra119, ra129 PASS; before: in progress (statement approved, `Ch08/Sec05/Statements.lean` (`lemma_8_19_statement`), deterministic form; the layer-cake step (8.61)-(8.62) is `heatKernel_layerCake_statement`, proved as printed (`heatKernel_layerCake`, module `Ch08/Sec05/HeatKernelLayerCake.lean`); Steps 2-3 ((8.63), (8.64)-(8.65), `lemma819_near`, with erratum 8.5-e; modules `Ch08/Sec05/Lemma819Tools.lean`, `Ch08/Sec05/Lemma819Near.lean`); see CORRESPONDENCE.md and DEVIATIONS.md); for the data of Section 9.2, (8.60) is `greenConvolution_8_19`, `Ch09/Sec02/GreenConvolutionStatement.lean`, batch b25, approved, a hypothesis of the Lemma 9.19 files, proved from Proposition E.1 (open input): `greenConvolution_8_19_of`, `Ch09/Sec02/GreenConvolutionOf.lean` (`lemma_8_19_of_grad` with the scale `exists_scale_8_19` of Remark 8.14, `Ch09/Sec02/GreenConvolutionScale.lean`; filled gaps: `max 1`, `Λ = 1` by widening); (8.60) without the scale, with `(t ∧ s)^{1/2}` (FILL c95f, for Step 1 of Lemma 9.19 below `X_σ(y)²` only): `lemma_8_19_noScale_statement` and its Section 9.2 form, `greenConvolution_8_19_noScale`, `Ch09/Sec02/GreenConvolutionNoScaleStatement.lean`, batch b26; proved from Proposition E.1 (Filled gap c95f): `lemma_8_19_noScale_of`, `greenConvolution_8_19_noScale_of`, `Ch09/Sec02/GreenConvolutionNoScaleOf.lean`) |
 
 ### 8.6 Homogenization of the Green Functions, module `Ch08/Sec06HomogenizationOfGreenFunctions.lean`
