@@ -1292,6 +1292,15 @@ Proofs so far:
   entries above. With R4's implications: `lemma613RandomAt_of_three_le`, `theorem611RandomAt_of_three_le`,
   `theorem615RandomAt_of_three_le` (`lemma613RandomAt d Λ`, `theorem611RandomAt d Λ`, `theorem615RandomAt d Λ` for
   `d ≥ 3`, `Λ ≥ 1`). `d = 2` is open.
+- **The stochastic input of Section 6.4 for `d ≥ 3`, and the random forms of Propositions 6.18, 6.19 and Theorem 6.17
+  for `d ≥ 3`** (proved; `Ch06/Sec04/Section64InputThreeLe.lean`): `section64StochasticInputAt_of_three_le` proves
+  `section64StochasticInputAt d Λ` for `d ≥ 3`, `Λ ≥ 1`, with the same `δ` and correctors. For every `p > 2`,
+  `X_{p,ε,ρ}` is the sum of the majorants of `X_{ε,p}(U)`, of `X¹_ε` (width `3R(ε)`) and of the layer norm of width `ρ` of
+  `φ^ε`, and `Y_{p,ε,ρ}` the sum of the majorants of `X²_ε` and of the layer norm of width `ρ` of `(∇φ)(·/ε)`; both
+  widths are at least `R(ε) = ε`, so the constants of `exists_osBound_layerCorrMajorant_uniform` and
+  `exists_osBound_layerGradMajorant_uniform` serve for both, and `C p` is chosen for each `p` before the law. One almost
+  sure event for every `p`, `ε`, `ρ`. With the implications of Section 6.4: `proposition618RandomAt_of_three_le`,
+  `proposition619RandomAt_of_three_le`, `theorem617RandomAt_of_three_le` (`d ≥ 3`, `Λ ≥ 1`). `d = 2` is open.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
