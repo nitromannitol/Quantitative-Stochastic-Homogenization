@@ -5974,6 +5974,23 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   field, which need not be symmetric) gives the pair `(∇u, a∇u)` in (10.16), and Proposition 10.3 gives
   `μ*(□_n, q*, p*) ≥ q*·p*`. The limit `E[A*(□_n)⁻¹] → Ā⁻¹` is Theorem 10.11.
 
+## Appendix B: Proposition B.13 (`AppB/PropositionB13.lean`)
+
+- Stated: `proposition_B_13_statement`, the print (AKM 28478-28485) with the approved statement erratum E-B.13-bdd: `U` is
+  a **bounded** Lipschitz domain (DEVIATIONS.md). As printed the bound fails on `ℝ^d` and on half-spaces off the critical
+  line: `u_λ = u(·/λ)` multiplies the ratio of the two seminorms by `λ^{α − β − d(1/p − 1/q)} → ∞`.
+- Print slip: the constant is printed `C(α, β, p, q, k, U, d)`; there is no `k` in the statement, and `C` is chosen after
+  `α, β, p, q, U, d`.
+- `u ∈ W^{α,p}(U)` is read as `u` measurable (the bound is trivial when `[u]_{W^{α,p}(U)} = ∞`, and both seminorms are
+  invariant under constants); `[·]_{W^{β,q}(U)}` is `fractionalSeminormOn` ((B.2), essential supremum at `q = ∞`);
+  `q ∈ [1, ∞]` is `q : ℝ≥0∞`, with `1/q` as `q⁻¹.toReal`.
+- Proved: Filled gap (cited result): the print gives no proof of Proposition B.13; it cites [1, Theorem 7.58] and the
+  extension theorem, Proposition B.14 (AKM 28474-28476). For `q ≤ p` the library proves it directly, by Hölder's
+  inequality on `U × U` for bounded `U`; no printed step is replaced (route check qa-r70). The case `q ≤ p` on every
+  bounded measurable `U` (`proposition_B_13_of_le`), by Hölder's inequality on `U × U`,
+  and from it the statement for `q ≤ p` (`proposition_B_13_of_le_statement`). The case `q > p` is open: the printed route
+  ([1, Theorem 7.58] and the extension theorem) needs Proposition B.14 for `W^{α,p}`.
+
 ## Appendix B: Proposition B.15, the case used by Lemma 6.14 (`AppB/TraceStatements.lean`)
 
 - Stated: the `L^p(∂V)` part of (B.10), `‖Tr f‖_{L^p(∂V)} ≤ C ‖f‖_{W^{α,p}}`, for `p ∈ (1, ∞)`, `α ∈ (1/p, 1]` and continuous
