@@ -1203,6 +1203,19 @@ Proofs so far:
   (`proposition_6_2_stationary`): same gradient, no larger cell norm; the gradient bound is (3.87) on unit lattice cells
   (`exists_corrector_grad_lattice_cell_tail`, from the filled step "(3.87) on every ball of radius `ρ ≥ 1`", Section 4.6
   below). At `Λ = 1`, `ā = 1` and all fields vanish. The random forms are not proved yet.
+- **Remark 6.5, (6.25) for `d ≥ 3`** (in progress until the random forms are assembled; `twoScaleXOn_stochastic_bound`,
+  `StationaryCorrectorFields.ae_twoScaleXOn_le`, `StationaryCorrectorFields.osBound_twoScaleBound`,
+  `Ch06/Sec04/RandomTwoScaleX.lean`): for `d ≥ 3`, `Λ ≥ 1` there is `δ(d, Λ) > 0` such that for every bounded `U` and
+  `p > 2`, `X_{ε,p}(U) ≤ O_{2+δ}(C)` (`twoScaleXOn`, (6.23)), with one choice of correctors and flux correctors
+  (`StationaryCorrectorFields`) for every `ε ∈ (0, 1/2]` and `p`, in the form of the conjunct
+  `twoScaleXOn U ε p D.φ D.S ≤ ENNReal.ofReal (X p ε a)` of `section_6_4_stochastic_input_statement` and
+  `section_6_3_stochastic_input_statement`. The proof is the printed one ("by Theorem 4.1, Proposition 6.2 and
+  Lemma A.4"): the cube `εn + 2ε□₀` is covered by the `3^d` unit cells around `n` (`eLpNorm_rescaled_cube_le`), the
+  constant `(φ_e ∗ Φ_{1/ε})(0)` of (6.17) is bounded by the Gaussian cell weights (`lintegral_heatKernel_mul_enorm_le`),
+  the unit-cell bounds of `StationaryCorrectorFields` are summed by Lemma A.4 on `ℤ^d` (`osBound_tsum_countable`,
+  `summable_and_osBound_heatCellSum`) and on the at most `(2R₀ + 5)^d ε^{-d}` lattice points of (6.23) after
+  `OsBound.rpow` with `q = 2p/(p − 2)`. The random variable is the explicit majorant `twoScaleBound` (no supremum over
+  `e`); `d = 2` is not covered.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
