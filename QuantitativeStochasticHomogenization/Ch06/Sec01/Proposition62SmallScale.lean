@@ -11,7 +11,7 @@ instead use the corrector bounds in Proposition 3.21." In the oscillation bound 
 scale `X = O_s(C)`.
 
 Filled gap (route (A) of fill (3), approved lc-coord2 2026-12-12): (6.13) small scales: Lemma 6.1
-Step 2 (deterministic) with Proposition 3.21 / (3.103) in place of (3.87), per AKM 15618-15620.
+Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per AKM 15618-15620.
 - Lemma 6.1, Steps 1-2 stay deterministic: the shared unit-ball bound
   `exists_eLpNorm_heatSelectedGradient_unitBall_le_largeTime_of_moments` is applied at every
   centre `z` to the translate `g(· + z)` (`IsHeatSelectedFluxGradient.translate`).
@@ -62,7 +62,12 @@ theorem heatHessianConv_comp_add_vec (t : ℝ) (i j : Fin d) (f : Vec d → ℝ)
   simp only [add_sub_add_right_eq_sub] at h
   exact h
 
-theorem sq_eLpNorm_two_real {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ}
+/-- A coordinate squared is below `|v|²`. -/
+private theorem sq_le_euclideanSq_vec (v : Vec d) (k : Fin d) : v k ^ 2 ≤ euclideanSq v := by
+  rw [← sq_abs, ← euclideanNorm_sq_eq]
+  exact pow_le_pow_left₀ (abs_nonneg _) (abs_apply_le_euclideanNorm v k) 2
+
+private theorem sq_eLpNorm_two_real {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ}
     (hf : AEStronglyMeasurable f μ) :
     eLpNorm f 2 μ ^ 2 = ∫⁻ x, ENNReal.ofReal (f x ^ 2) ∂μ := by
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
@@ -78,6 +83,214 @@ theorem sq_eLpNorm_two_ennreal {α : Type*} [MeasurableSpace α] {μ : Measure �
     hf.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two, enorm_eq_self]
   rw [ennreal_rpow_half_sq]
+
+/-- **Lemma 6.1, Steps 1-2, at the centre `z`**: the unit-ball bound of
+`exists_eLpNorm_heatSelectedGradient_unitBall_le_largeTime_of_moments` applied to the translate
+`g(· + z)`, with the Gaussian average of `|g|` around `z` as the moment bound and a majorant `L` of
+the part `t > 1` of the heat Hessians. -/
+theorem exists_lintegral_ball_sq_heatSelectedGradient_add_le (d : ℕ) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ {g : Vec d → Vec d} {G : Fin d → Fin d → Vec d → Vec d},
+      HeatFormulaHypotheses g → IsHeatSelectedFluxGradient g G → (∀ i j, Measurable (G i j)) →
+      ∀ {Lm : Vec d → ℝ≥0∞}, Measurable Lm →
+      (∀ (a b c : Fin d) (y : Vec d),
+        ∫⁻ t in Ioi 1, ‖heatHessianConv t a b (fun w => g w c) y‖ₑ ≤ Lm y) →
+      ∀ (i j k : Fin d) (z : Vec d),
+        ∫⁻ x in ball (0 : Vec d) 1, ENNReal.ofReal (G i j (x + z) k ^ 2) ≤
+          64 * (8 * (∫⁻ x in ball (0 : Vec d) 2, ENNReal.ofReal (euclideanSq (g (x + z)))) +
+            2 * (ENNReal.ofReal (C₀ * (2 ^ ((d : ℝ) / 2) * Real.exp 1)) ^ 2 *
+              volume (ball (0 : Vec d) 1) * ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4)
+                (w - z)) * ENNReal.ofReal (euclideanSq (g w))) +
+            2 * ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2) := by
+  obtain ⟨C₀, hC₀, hmom⟩ := exists_eLpNorm_heatSelectedGradient_unitBall_le_largeTime_of_moments d
+  refine ⟨C₀, hC₀, ?_⟩
+  intro g G hg hGs hGm Lm hLm hLle i j k z
+  set cK : ℝ := 2 ^ ((d : ℝ) / 2) * Real.exp 1 with hcK
+  have hcK0 : 0 ≤ cK := by positivity
+  set V₁ := volume (ball (0 : Vec d) 1) with hV₁
+  have hgm : Measurable g := measurable_pi_iff.mpr hg.measurable
+  set Fg : Vec d → ℝ≥0∞ := fun w => ENNReal.ofReal (euclideanSq (g w)) with hFgdef
+  set Fk : Vec d → ℝ≥0∞ := fun y => ENNReal.ofReal (G i j y k ^ 2) with hFkdef
+  have hGk : Measurable (fun y => G i j y k) := (measurable_pi_apply k).comp (hGm i j)
+  -- the Gaussian average `M` of `|g|` around `z`
+  have hNfin : heatNormAverage g 4 z ≠ ⊤ := by
+    have hk : ∀ c : Fin d,
+        Integrable (fun w => euclideanHeatKernel (2 * 4) (z - w) * |g w c|) :=
+      fun c => by
+        obtain ⟨B, hB⟩ := hg.moments c (2 * 4) (by norm_num) (euclideanNorm z)
+        exact (hB z le_rfl).1
+    have hsum := integrable_finsetSum (Finset.univ : Finset (Fin d)) fun c _ => hk c
+    refine ne_top_of_le_ne_top hsum.lintegral_lt_top.ne (lintegral_mono fun w => ?_)
+    rw [← ENNReal.ofReal_mul (euclideanHeatKernel_nonneg (by norm_num) _)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [← Finset.mul_sum, ← euclideanHeatKernel_neg (2 * 4) (w - z), neg_sub]
+    exact mul_le_mul_of_nonneg_left (euclideanNorm_le_sum_abs_apply (g w))
+      (euclideanHeatKernel_nonneg (by norm_num) _)
+  set M : ℝ := cK * (heatNormAverage g 4 z).toReal with hMdef
+  have hM0 : 0 ≤ M := mul_nonneg hcK0 ENNReal.toReal_nonneg
+  have hMb : ∀ (c : Fin d) (x : Vec d), euclideanNorm x ≤ 1 →
+      Integrable (fun y => euclideanHeatKernel 4 (x - y) * |g (y + z) c|) ∧
+        ∫ y, euclideanHeatKernel 4 (x - y) * |g (y + z) c| ≤ M := by
+    intro c x hx
+    obtain ⟨B, hB⟩ := HasGaussianMoments.comp_add_vec (hg.moments c) z 4 (by norm_num) 1
+    refine ⟨(hB x hx).1, ?_⟩
+    have hJ := integral_add_right_eq_self (μ := (volume : Measure (Vec d)))
+      (fun w => euclideanHeatKernel 4 (x + z - w) * |g w c|) z
+    simp only [add_sub_add_right_eq_sub] at hJ
+    rw [hJ]
+    obtain ⟨B', hB'⟩ := hg.moments c 4 (by norm_num) (euclideanNorm (x + z))
+    have hint2 := (hB' (x + z) le_rfl).1
+    rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun w =>
+        mul_nonneg (euclideanHeatKernel_nonneg (by norm_num) _) (abs_nonneg _))
+        hint2.aestronglyMeasurable,
+      show M = (ENNReal.ofReal cK * heatNormAverage g 4 z).toReal by
+        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hcK0]]
+    refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hNfin) ?_
+    unfold heatNormAverage
+    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine lintegral_mono fun w => ?_
+    have h8 := euclideanHeatKernel_nonneg (d := d) (by norm_num : (0 : ℝ) ≤ 2 * 4) (w - z)
+    rw [← mul_assoc, ← ENNReal.ofReal_mul hcK0, ← ENNReal.ofReal_mul (mul_nonneg hcK0 h8)]
+    refine ENNReal.ofReal_le_ofReal (mul_le_mul ?_ (abs_apply_le_euclideanNorm _ _)
+      (abs_nonneg _) (mul_nonneg hcK0 h8))
+    have hn := euclideanNorm_nonneg x
+    have hsq : euclideanSq x ≤ 4 * 4 := by
+      rw [← euclideanNorm_sq_eq]
+      nlinarith
+    have h := euclideanHeatKernel_add_le_exp_one (by norm_num : (0 : ℝ) < 4) (z - w) x hsq
+    rw [show z - w + x = x + z - w by abel, ← euclideanHeatKernel_neg (2 * 4) (z - w),
+      neg_sub] at h
+    exact h
+  have hsub : ball z 2 ⊆ ball (0 : Vec d) (euclideanNorm z + 2) := by
+    intro y hy
+    have hy' : euclideanNorm (y - z) < 2 := hy
+    show euclideanNorm (y - 0) < euclideanNorm z + 2
+    have h := euclideanNorm_add_le (y - z) z
+    rw [sub_add_cancel] at h
+    rw [sub_zero]
+    linarith
+  have hb := hmom (g := fun y => g (y + z)) (G := fun a b x => G a b (x + z))
+    (fun c => (hg.measurable c).comp (measurable_id.add_const z))
+    (fun c => memLp_add_ball_of_subset z hsub (hg.memLp_ball c _))
+    (fun c => HasGaussianMoments.comp_add_vec (hg.moments c) z) (hGs.translate z) hM0 hMb i j k
+  beta_reduce at hb
+  have ha : ∀ c : Fin d, eLpNorm (fun y => g (y + z) c) 2
+      (volume.restrict (ball (0 : Vec d) 2)) ^ 2 ≤ ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z) := by
+    intro c
+    rw [sq_eLpNorm_two_real (f := fun y => g (y + z) c) (((hg.measurable c).comp
+      (measurable_id.add_const z)).aestronglyMeasurable)]
+    exact lintegral_mono fun x =>
+      ENNReal.ofReal_le_ofReal (sq_le_euclideanSq_vec (g (x + z)) c)
+  have hbb : (ENNReal.ofReal (C₀ * M) * V₁ ^ ((1 : ℝ) / 2)) ^ 2 ≤
+      ENNReal.ofReal (C₀ * cK) ^ 2 * V₁ *
+        ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w := by
+    have e : ENNReal.ofReal (C₀ * M) = ENNReal.ofReal (C₀ * cK) * heatNormAverage g 4 z := by
+      rw [show C₀ * M = (C₀ * cK) * (heatNormAverage g 4 z).toReal by rw [hMdef]; ring,
+        ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hNfin]
+    rw [mul_pow, ennreal_rpow_half_sq, e, mul_pow]
+    calc ENNReal.ofReal (C₀ * cK) ^ 2 * heatNormAverage g 4 z ^ 2 * V₁
+        = ENNReal.ofReal (C₀ * cK) ^ 2 * V₁ * heatNormAverage g 4 z ^ 2 := by ring
+      _ ≤ _ := mul_le_mul_right (heatNormAverage_sq_le hgm (by norm_num) z) _
+  have hc : ∀ a b c : Fin d, eLpNorm (fun x => ∫⁻ t in Ioi 1,
+      ‖heatHessianConv t a b (fun y => g (y + z) c) x‖ₑ) 2
+        (volume.restrict (ball (0 : Vec d) 1)) ^ 2 ≤
+      ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2 := by
+    intro a b c
+    have e : ∀ x, ∫⁻ t in Ioi 1, ‖heatHessianConv t a b (fun y => g (y + z) c) x‖ₑ ≤
+        Lm (x + z) := fun x => by
+      have h : ∀ t, heatHessianConv t a b (fun y => g (y + z) c) x =
+          heatHessianConv t a b (fun w => g w c) (x + z) := fun t =>
+        heatHessianConv_comp_add_vec t a b (fun w => g w c) z x
+      simp only [h]
+      exact hLle a b c (x + z)
+    calc _ ≤ eLpNorm (fun x => Lm (x + z)) 2 (volume.restrict (ball (0 : Vec d) 1)) ^ 2 :=
+          pow_le_pow_left' (eLpNorm_mono_enorm
+            (measurable_lintegral_enorm_heatHessianConv_Ioi (f := fun y => g (y + z) c)
+              ((hg.measurable c).comp (measurable_id.add_const z)) a b).aestronglyMeasurable
+            fun x => by simpa only [enorm_eq_self] using e x) 2
+      _ = _ := sq_eLpNorm_two_ennreal (f := fun x => Lm (x + z))
+          ((hLm.comp (measurable_id.add_const z)).aemeasurable)
+  calc ∫⁻ x in ball (0 : Vec d) 1, Fk (x + z)
+      = eLpNorm (fun x => G i j (x + z) k) 2 (volume.restrict (ball (0 : Vec d) 1)) ^ 2 :=
+        (sq_eLpNorm_two_real (f := fun x => G i j (x + z) k)
+          ((hGk.comp (measurable_id.add_const z)).aestronglyMeasurable)).symm
+    _ ≤ _ := pow_le_pow_left' hb 2
+    _ ≤ _ := ennreal_sq_bound_six (ha j) (ha i) hbb (hc i k j) (hc j k i)
+
+/-- **The three terms of Lemma 6.1, Steps 1-2, integrated against `Φ(2s)`**: the ball averages
+of `|g|²` and the Gaussian average are bounded by the Gaussian energy `E`, and the part `t > 1`
+by the bound `Q` on `∫ Φ(4s) L²`. -/
+theorem lintegral_heat_lintegral_ball_three_terms_le {s E : ℝ} (hs1 : 1 ≤ s)
+    {Fg Lm F : Vec d → ℝ≥0∞} (hFg : Measurable Fg) (hLm : Measurable Lm) {K Q : ℝ≥0∞}
+    (hE : ∀ r, s ≤ r → ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel r y) * Fg y ≤ ENNReal.ofReal E)
+    (hQ : ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel (4 * s) y) * Lm y ^ 2 ≤ Q)
+    (hz : ∀ z, ∫⁻ x in ball (0 : Vec d) 1, F (x + z) ≤
+      64 * (8 * (∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) +
+        2 * (K * ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) +
+        2 * ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2)) :
+    ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+        ∫⁻ x in ball (0 : Vec d) 1, F (x + z) ≤
+      (64 * 8) * (volume (ball (0 : Vec d) 2) *
+          (ENNReal.ofReal (2 ^ ((d : ℝ) / 2) * Real.exp 1) * ENNReal.ofReal E)) +
+        ((64 * 2 * K) * ENNReal.ofReal E +
+          (64 * 2) * (volume (ball (0 : Vec d) 1) *
+            (ENNReal.ofReal (2 ^ ((d : ℝ) / 2) * Real.exp 1) * Q))) := by
+  have hup2 := lintegral_heat_lintegral_ball_add_le hs1 (le_refl (2 : ℝ)) hFg
+  have hup1 := lintegral_heat_lintegral_ball_add_le hs1 (by norm_num : (1 : ℝ) ≤ 2)
+    (hLm.pow_const 2)
+  have hmid : ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+      ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w ≤ ENNReal.ofReal E := by
+    rw [lintegral_heat_mul_lintegral_heat (by positivity) (by norm_num) hFg]
+    exact hE _ (by linarith)
+  have hmA : Measurable (fun z : Vec d => ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) :=
+    (hFg.comp (measurable_fst.add measurable_snd)).lintegral_prod_left'
+  have hmB : Measurable (fun z : Vec d =>
+      ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) :=
+    (((measurable_ofReal_euclideanHeatKernel (2 * 4)).comp
+      (measurable_snd.sub measurable_fst)).mul (hFg.comp measurable_snd)).lintegral_prod_right'
+  have hmC : Measurable (fun z : Vec d => ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2) :=
+    ((hLm.comp (measurable_fst.add measurable_snd)).pow_const 2).lintegral_prod_left'
+  have hΦ2 := measurable_ofReal_euclideanHeatKernel (d := d) (2 * s)
+  calc _ ≤ ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+        (64 * (8 * (∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) +
+          2 * (K *
+            ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) +
+          2 * ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2)) :=
+        lintegral_mono fun z => mul_le_mul_right (hz z) _
+    _ = ∫⁻ z, (64 * 8) * (ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+          ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) +
+        ((64 * 2 * K) *
+          (ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+            ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) +
+        (64 * 2) * (ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+          ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2)) :=
+        lintegral_congr fun z => by ring
+    _ = (64 * 8) * (∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+          ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) +
+        ((64 * 2 * K) *
+          (∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+            ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) +
+        (64 * 2) * ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+          ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2) := by
+        have mA : Measurable (fun z => ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+            ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) := hΦ2.mul hmA
+        have mB : Measurable (fun z => ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+            ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) := hΦ2.mul hmB
+        have mC : Measurable (fun z => ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+            ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2) := hΦ2.mul hmC
+        have mA' : Measurable (fun z => (64 * 8) * (ENNReal.ofReal
+            (euclideanHeatKernel (2 * s) z) * ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z))) :=
+          measurable_const.mul mA
+        have mB' : Measurable (fun z => (64 * 2 * K) *
+            (ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
+              ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w)) :=
+          measurable_const.mul mB
+        rw [lintegral_add_left mA', lintegral_add_left mB', lintegral_const_mul _ mA,
+          lintegral_const_mul _ mB, lintegral_const_mul _ mC]
+    _ ≤ _ := by
+        refine add_le_add (mul_le_mul_right (hup2.trans (mul_le_mul_right
+          (mul_le_mul_right (hE _ (by linarith)) _) _)) _)
+          (add_le_add (mul_le_mul_right hmid _) (mul_le_mul_right
+            (hup1.trans (mul_le_mul_right (mul_le_mul_right hQ _) _)) _))
 
 /-- **Lemma 6.1, Steps 1-2, at every centre, in Gaussian energy.** For a flux `g` satisfying the
 heat-formula hypotheses, with heat-selected gradient `G`, whose Gaussian energy is bounded by `E`
@@ -96,9 +309,8 @@ theorem exists_lintegral_heat_mul_sq_heatSelectedGradient_le (d : ℕ) :
         ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * ENNReal.ofReal (euclideanSq (G i j y)) ≤
           κ * ((ENNReal.ofReal E + ENNReal.ofReal (Cf / μ) ^ 2) *
             (1 + ENNReal.ofReal (Real.log s)) ^ 2) := by
-  obtain ⟨C₀, hC₀, hmom⟩ := exists_eLpNorm_heatSelectedGradient_unitBall_le_largeTime_of_moments d
+  obtain ⟨C₀, -, hz0⟩ := exists_lintegral_ball_sq_heatSelectedGradient_add_le d
   set cK : ℝ := 2 ^ ((d : ℝ) / 2) * Real.exp 1 with hcK
-  have hcK0 : 0 ≤ cK := by positivity
   set V₁ := volume (ball (0 : Vec d) 1) with hV₁
   set V₂ := volume (ball (0 : Vec d) 2) with hV₂
   have hV₁0 : V₁ ≠ 0 := (isOpen_ball (0 : Vec d) 1).measure_ne_zero volume
@@ -163,23 +375,6 @@ theorem exists_lintegral_heat_mul_sq_heatSelectedGradient_le (d : ℕ) :
   have hQ := lintegral_heat_mul_largeTimeMajorant_sq_le (Cf := Cf) (μ := μ) hgm
     (by linarith : 1 ≤ 4 * s)
     (fun r hr => hE r (by linarith))
-  -- the three terms, integrated against `Φ(2s)`
-  have hup2 := lintegral_heat_lintegral_ball_add_le hs1 (le_refl (2 : ℝ)) hFg
-  have hup1 := lintegral_heat_lintegral_ball_add_le hs1 (by norm_num : (1 : ℝ) ≤ 2)
-    (hLm.pow_const 2)
-  have hmid : ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-      ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w ≤ ENNReal.ofReal E := by
-    rw [lintegral_heat_mul_lintegral_heat (by positivity) (by norm_num) hFg]
-    exact hE _ (by linarith)
-  have hmA : Measurable (fun z : Vec d => ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) :=
-    (hFg.comp (measurable_fst.add measurable_snd)).lintegral_prod_left'
-  have hmB : Measurable (fun z : Vec d =>
-      ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) :=
-    (((measurable_ofReal_euclideanHeatKernel (2 * 4)).comp
-      (measurable_snd.sub measurable_fst)).mul (hFg.comp measurable_snd)).lintegral_prod_right'
-  have hmC : Measurable (fun z : Vec d => ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2) :=
-    ((hLm.comp (measurable_fst.add measurable_snd)).pow_const 2).lintegral_prod_left'
-  have hΦ2 := measurable_ofReal_euclideanHeatKernel (d := d) (2 * s)
   have hcomp : ∀ k : Fin d, ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
       ENNReal.ofReal (G i j y k ^ 2) ≤ V₁⁻¹ * W * Z := by
     intro k
@@ -187,166 +382,11 @@ theorem exists_lintegral_heat_mul_sq_heatSelectedGradient_le (d : ℕ) :
     have hGk : Measurable (fun y => G i j y k) := (measurable_pi_apply k).comp (hGm i j)
     have hFk : Measurable Fk := ENNReal.measurable_ofReal.comp (hGk.pow_const 2)
     -- Lemma 6.1, Steps 1-2 at the centre `z`
-    have hz : ∀ z, ∫⁻ x in ball (0 : Vec d) 1, Fk (x + z) ≤
-        64 * (8 * (∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) +
-          2 * (ENNReal.ofReal (C₀ * cK) ^ 2 * V₁ *
-            ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) +
-          2 * ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2) := by
-      intro z
-      -- the Gaussian average `M` of `|g|` around `z`
-      have hNfin : heatNormAverage g 4 z ≠ ⊤ := by
-        have hk : ∀ c : Fin d,
-            Integrable (fun w => euclideanHeatKernel (2 * 4) (z - w) * |g w c|) :=
-          fun c => by
-            obtain ⟨B, hB⟩ := hg.moments c (2 * 4) (by norm_num) (euclideanNorm z)
-            exact (hB z le_rfl).1
-        have hsum := integrable_finsetSum (Finset.univ : Finset (Fin d)) fun c _ => hk c
-        refine ne_top_of_le_ne_top hsum.lintegral_lt_top.ne (lintegral_mono fun w => ?_)
-        rw [← ENNReal.ofReal_mul (euclideanHeatKernel_nonneg (by norm_num) _)]
-        refine ENNReal.ofReal_le_ofReal ?_
-        rw [← Finset.mul_sum, ← euclideanHeatKernel_neg (2 * 4) (w - z), neg_sub]
-        exact mul_le_mul_of_nonneg_left (euclideanNorm_le_sum_abs_apply (g w))
-          (euclideanHeatKernel_nonneg (by norm_num) _)
-      set M : ℝ := cK * (heatNormAverage g 4 z).toReal with hMdef
-      have hM0 : 0 ≤ M := mul_nonneg hcK0 ENNReal.toReal_nonneg
-      have hMb : ∀ (c : Fin d) (x : Vec d), euclideanNorm x ≤ 1 →
-          Integrable (fun y => euclideanHeatKernel 4 (x - y) * |g (y + z) c|) ∧
-            ∫ y, euclideanHeatKernel 4 (x - y) * |g (y + z) c| ≤ M := by
-        intro c x hx
-        obtain ⟨B, hB⟩ := HasGaussianMoments.comp_add_vec (hg.moments c) z 4 (by norm_num) 1
-        refine ⟨(hB x hx).1, ?_⟩
-        have hJ := integral_add_right_eq_self (μ := (volume : Measure (Vec d)))
-          (fun w => euclideanHeatKernel 4 (x + z - w) * |g w c|) z
-        simp only [add_sub_add_right_eq_sub] at hJ
-        rw [hJ]
-        obtain ⟨B', hB'⟩ := hg.moments c 4 (by norm_num) (euclideanNorm (x + z))
-        have hint2 := (hB' (x + z) le_rfl).1
-        rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun w =>
-            mul_nonneg (euclideanHeatKernel_nonneg (by norm_num) _) (abs_nonneg _))
-            hint2.aestronglyMeasurable,
-          show M = (ENNReal.ofReal cK * heatNormAverage g 4 z).toReal by
-            rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hcK0]]
-        refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hNfin) ?_
-        unfold heatNormAverage
-        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        refine lintegral_mono fun w => ?_
-        have h8 := euclideanHeatKernel_nonneg (d := d) (by norm_num : (0 : ℝ) ≤ 2 * 4) (w - z)
-        rw [← mul_assoc, ← ENNReal.ofReal_mul hcK0, ← ENNReal.ofReal_mul (mul_nonneg hcK0 h8)]
-        refine ENNReal.ofReal_le_ofReal (mul_le_mul ?_ (abs_apply_le_euclideanNorm _ _)
-          (abs_nonneg _) (mul_nonneg hcK0 h8))
-        have hn := euclideanNorm_nonneg x
-        have hsq : euclideanSq x ≤ 4 * 4 := by
-          rw [← euclideanNorm_sq_eq]
-          nlinarith
-        have h := euclideanHeatKernel_add_le_exp_one (by norm_num : (0 : ℝ) < 4) (z - w) x hsq
-        rw [show z - w + x = x + z - w by abel, ← euclideanHeatKernel_neg (2 * 4) (z - w),
-          neg_sub] at h
-        exact h
-      have hsub : ball z 2 ⊆ ball (0 : Vec d) (euclideanNorm z + 2) := by
-        intro y hy
-        have hy' : euclideanNorm (y - z) < 2 := hy
-        show euclideanNorm (y - 0) < euclideanNorm z + 2
-        have h := euclideanNorm_add_le (y - z) z
-        rw [sub_add_cancel] at h
-        rw [sub_zero]
-        linarith
-      have hb := hmom (g := fun y => g (y + z)) (G := fun a b x => G a b (x + z))
-        (fun c => (hg.measurable c).comp (measurable_id.add_const z))
-        (fun c => memLp_add_ball_of_subset z hsub (hg.memLp_ball c _))
-        (fun c => HasGaussianMoments.comp_add_vec (hg.moments c) z) (hGs.translate z) hM0 hMb i j k
-      beta_reduce at hb
-      have ha : ∀ c : Fin d, eLpNorm (fun y => g (y + z) c) 2
-          (volume.restrict (ball (0 : Vec d) 2)) ^ 2 ≤ ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z) := by
-        intro c
-        rw [sq_eLpNorm_two_real (f := fun y => g (y + z) c) (((hg.measurable c).comp
-          (measurable_id.add_const z)).aestronglyMeasurable)]
-        exact lintegral_mono fun x =>
-          ENNReal.ofReal_le_ofReal (sq_apply_le_euclideanSq_vec (g (x + z)) c)
-      have hbb : (ENNReal.ofReal (C₀ * M) * V₁ ^ ((1 : ℝ) / 2)) ^ 2 ≤
-          ENNReal.ofReal (C₀ * cK) ^ 2 * V₁ *
-            ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w := by
-        have e : ENNReal.ofReal (C₀ * M) = ENNReal.ofReal (C₀ * cK) * heatNormAverage g 4 z := by
-          rw [show C₀ * M = (C₀ * cK) * (heatNormAverage g 4 z).toReal by rw [hMdef]; ring,
-            ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hNfin]
-        rw [mul_pow, ennreal_rpow_half_sq, e, mul_pow]
-        calc ENNReal.ofReal (C₀ * cK) ^ 2 * heatNormAverage g 4 z ^ 2 * V₁
-            = ENNReal.ofReal (C₀ * cK) ^ 2 * V₁ * heatNormAverage g 4 z ^ 2 := by ring
-          _ ≤ _ := mul_le_mul_right (heatNormAverage_sq_le hgm (by norm_num) z) _
-      have hc : ∀ a b c : Fin d, eLpNorm (fun x => ∫⁻ t in Ioi 1,
-          ‖heatHessianConv t a b (fun y => g (y + z) c) x‖ₑ) 2
-            (volume.restrict (ball (0 : Vec d) 1)) ^ 2 ≤
-          ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2 := by
-        intro a b c
-        have e : ∀ x, ∫⁻ t in Ioi 1, ‖heatHessianConv t a b (fun y => g (y + z) c) x‖ₑ ≤
-            Lm (x + z) := fun x => by
-          have h : ∀ t, heatHessianConv t a b (fun y => g (y + z) c) x =
-              heatHessianConv t a b (fun w => g w c) (x + z) := fun t =>
-            heatHessianConv_comp_add_vec t a b (fun w => g w c) z x
-          simp only [h]
-          exact hLle a b c (x + z)
-        calc _ ≤ eLpNorm (fun x => Lm (x + z)) 2 (volume.restrict (ball (0 : Vec d) 1)) ^ 2 :=
-              pow_le_pow_left' (eLpNorm_mono_enorm
-                (measurable_lintegral_enorm_heatHessianConv_Ioi (f := fun y => g (y + z) c)
-                  ((hg.measurable c).comp (measurable_id.add_const z)) a b).aestronglyMeasurable
-                fun x => by simpa only [enorm_eq_self] using e x) 2
-          _ = _ := sq_eLpNorm_two_ennreal (f := fun x => Lm (x + z))
-              ((hLm.comp (measurable_id.add_const z)).aemeasurable)
-      calc ∫⁻ x in ball (0 : Vec d) 1, Fk (x + z)
-          = eLpNorm (fun x => G i j (x + z) k) 2 (volume.restrict (ball (0 : Vec d) 1)) ^ 2 :=
-            (sq_eLpNorm_two_real (f := fun x => G i j (x + z) k)
-              ((hGk.comp (measurable_id.add_const z)).aestronglyMeasurable)).symm
-        _ ≤ _ := pow_le_pow_left' hb 2
-        _ ≤ _ := ennreal_sq_bound_six (ha j) (ha i) hbb (hc i k j) (hc j k i)
+    have hz := hz0 hg hGs hGm hLm hLle i j k
     -- integrate against `Φ(2s)`
     have hdown := le_lintegral_heat_lintegral_ball_add hs1 hFk
-    have hint : ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-        ∫⁻ x in ball (0 : Vec d) 1, Fk (x + z) ≤
-        (64 * 8) * (V₂ * (ENNReal.ofReal cK * ENNReal.ofReal E)) +
-          ((64 * 2 * (ENNReal.ofReal (C₀ * cK) ^ 2 * V₁)) * ENNReal.ofReal E +
-            (64 * 2) * (V₁ * (ENNReal.ofReal cK * (largeTimeConst d *
-              ((ENNReal.ofReal E + ENNReal.ofReal (Cf / μ) ^ 2) *
-                (1 + ENNReal.ofReal (Real.log (4 * s))) ^ 2))))) := by
-      calc _ ≤ ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-            (64 * (8 * (∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) +
-              2 * (ENNReal.ofReal (C₀ * cK) ^ 2 * V₁ *
-                ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) +
-              2 * ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2)) :=
-            lintegral_mono fun z => mul_le_mul_right (hz z) _
-        _ = ∫⁻ z, (64 * 8) * (ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-              ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) +
-            ((64 * 2 * (ENNReal.ofReal (C₀ * cK) ^ 2 * V₁)) *
-              (ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-                ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) +
-            (64 * 2) * (ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-              ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2)) :=
-            lintegral_congr fun z => by ring
-        _ = (64 * 8) * (∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-              ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) +
-            ((64 * 2 * (ENNReal.ofReal (C₀ * cK) ^ 2 * V₁)) *
-              (∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-                ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) +
-            (64 * 2) * ∫⁻ z, ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-              ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2) := by
-            have mA : Measurable (fun z => ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-                ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z)) := hΦ2.mul hmA
-            have mB : Measurable (fun z => ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-                ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w) := hΦ2.mul hmB
-            have mC : Measurable (fun z => ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-                ∫⁻ x in ball (0 : Vec d) 1, Lm (x + z) ^ 2) := hΦ2.mul hmC
-            have mA' : Measurable (fun z => (64 * 8) * (ENNReal.ofReal
-                (euclideanHeatKernel (2 * s) z) * ∫⁻ x in ball (0 : Vec d) 2, Fg (x + z))) :=
-              measurable_const.mul mA
-            have mB' : Measurable (fun z => (64 * 2 * (ENNReal.ofReal (C₀ * cK) ^ 2 * V₁)) *
-                (ENNReal.ofReal (euclideanHeatKernel (2 * s) z) *
-                  ∫⁻ w, ENNReal.ofReal (euclideanHeatKernel (2 * 4) (w - z)) * Fg w)) :=
-              measurable_const.mul mB
-            rw [lintegral_add_left mA', lintegral_add_left mB', lintegral_const_mul _ mA,
-              lintegral_const_mul _ mB, lintegral_const_mul _ mC]
-        _ ≤ _ := by
-            refine add_le_add (mul_le_mul_right (hup2.trans (mul_le_mul_right
-              (mul_le_mul_right (hE _ (by linarith)) _) _)) _)
-              (add_le_add (mul_le_mul_right hmid _) (mul_le_mul_right
-                (hup1.trans (mul_le_mul_right (mul_le_mul_right hQ _) _)) _))
+    have hint := lintegral_heat_lintegral_ball_three_terms_le (F := Fk) hs1 hFg hLm
+      (fun r hr => hE r (by linarith)) hQ hz
     have hfin : V₁ * ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * Fk y ≤
         V₁ * (V₁⁻¹ * W * Z) := by
       have e : V₁ * (V₁⁻¹ * W * Z) = W * Z := by
@@ -701,7 +741,7 @@ theorem lintegral_heat_mul_euclideanSq_centredFlux_le {Λ : ℝ} {P : Measure (C
     rw [hy, H.add_linearize_grad, ← ENNReal.ofReal_mul (euclideanHeatKernel_nonneg hr0.le y)]
     refine ENNReal.ofReal_le_ofReal ?_
     have hΦ := euclideanHeatKernel_nonneg hr0.le y (d := d)
-    have h1 := euclideanSq_sub_le_two_sq_add_two_sq ((a y).mulVec (G y)) cv
+    have h1 := euclideanSq_sub_le ((a y).mulVec (G y)) cv
     have h2 : euclideanSq ((a y).mulVec (G y)) ≤ Λ ^ 2 * euclideanSq (G y) :=
       euclideanSq_mulVec_le_of_dot_le (a.symmetric y) (fun v => (euclideanSq_nonneg v).trans
         (a.elliptic y v).1) (fun v => (a.elliptic y v).2) (G y)
@@ -739,7 +779,7 @@ homogenization data satisfies, for every `R ≥ X`, the Gaussian energy bound
 `Y₂ = ∫ W_R(x) ∫ Φ_{x,1}|∇S_{e,ij}|² ≤ C (1 + log R)²` (with existence of the integral).
 
 Filled gap (route (A), fill (3), approved lc-coord2 2026-12-12): (6.13) small scales: Lemma 6.1
-Step 2 (deterministic) with Proposition 3.21 / (3.103) in place of (3.87), per AKM 15618-15620. -/
+Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per AKM 15618-15620. -/
 theorem exists_fluxCorrector_smallScale_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ)
     {C₀ μ₀ τ s : ℝ} (hC₀ : 0 < C₀) (hμ₀ : 0 < μ₀) (hs : 0 < s) (hsτ : s < τ) :
     ∃ C Cs : ℝ, 0 < C ∧ 0 < Cs ∧

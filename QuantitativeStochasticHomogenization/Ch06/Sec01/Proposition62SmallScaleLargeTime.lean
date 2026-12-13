@@ -37,7 +37,7 @@ variable {d : ℕ}
 
 /-! ## Inequalities in `[0, ∞]` -/
 
-theorem ennreal_add_sq_le_four_mul (a b : ℝ≥0∞) : (a + b) ^ 2 ≤ 4 * (a ^ 2 + b ^ 2) := by
+private theorem ennreal_add_sq_le_four_mul (a b : ℝ≥0∞) : (a + b) ^ 2 ≤ 4 * (a ^ 2 + b ^ 2) := by
   have h1 : a + b ≤ 2 * max a b := by
     rw [two_mul]
     exact add_le_add (le_max_left _ _) (le_max_right _ _)
@@ -51,7 +51,7 @@ theorem ennreal_add_sq_le_four_mul (a b : ℝ≥0∞) : (a + b) ^ 2 ≤ 4 * (a ^
     _ = 4 * max a b ^ 2 := by ring
     _ ≤ 4 * (a ^ 2 + b ^ 2) := by gcongr
 
-theorem ennreal_add_three_sq_le (a b c : ℝ≥0∞) :
+private theorem ennreal_add_three_sq_le (a b c : ℝ≥0∞) :
     (a + b + c) ^ 2 ≤ 16 * (a ^ 2 + b ^ 2 + c ^ 2) := by
   calc (a + b + c) ^ 2 ≤ 4 * ((a + b) ^ 2 + c ^ 2) := ennreal_add_sq_le_four_mul _ _
     _ ≤ 4 * (4 * (a ^ 2 + b ^ 2) + 4 * c ^ 2) := by
@@ -110,32 +110,6 @@ theorem measurable_ofReal_euclideanHeatKernel (t : ℝ) :
 theorem measurable_euclideanSq_vec : Measurable (fun v : Vec d => euclideanSq v) := by
   unfold euclideanSq dot
   fun_prop
-
-theorem sq_apply_le_euclideanSq_vec (v : Vec d) (k : Fin d) : v k ^ 2 ≤ euclideanSq v := by
-  rw [← sq_abs, ← euclideanNorm_sq_eq]
-  exact pow_le_pow_left₀ (abs_nonneg _) (abs_apply_le_euclideanNorm v k) 2
-
-theorem euclideanSq_sub_le_two_sq_add_two_sq (u v : Vec d) :
-    euclideanSq (u - v) ≤ 2 * euclideanSq u + 2 * euclideanSq v := by
-  unfold euclideanSq dot
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun k _ => ?_
-  simp only [Pi.sub_apply]
-  nlinarith [sq_nonneg (u k + v k)]
-
-theorem lintegral_ofReal_euclideanHeatKernel_sub {t : ℝ} (ht : 0 < t) (x : Vec d) :
-    ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel t (y - x)) = 1 := by
-  have h := lintegral_sub_right_eq_self (μ := (volume : Measure (Vec d)))
-    (fun y => ENNReal.ofReal (euclideanHeatKernel t y)) x
-  rw [h, ← ofReal_integral_eq_lintegral_ofReal (integrable_euclideanHeatKernel ht)
-      (ae_of_all _ fun y => euclideanHeatKernel_nonneg ht.le y),
-    integral_euclideanHeatKernel ht, ENNReal.ofReal_one]
-
-theorem lintegral_ofReal_euclideanHeatKernel_eq_one {t : ℝ} (ht : 0 < t) :
-    ∫⁻ y : Vec d, ENNReal.ofReal (euclideanHeatKernel t y) = 1 := by
-  rw [← ofReal_integral_eq_lintegral_ofReal (integrable_euclideanHeatKernel ht)
-      (ae_of_all _ fun y => euclideanHeatKernel_nonneg ht.le y),
-    integral_euclideanHeatKernel ht, ENNReal.ofReal_one]
 
 /-- The semigroup property in `[0, ∞]`, centred at the origin. -/
 theorem lintegral_ofReal_heat_mul_heat {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (w : Vec d) :
@@ -282,7 +256,7 @@ theorem heatNormAverage_sq_le {g : Vec d → Vec d} (hg : Measurable g) {t : ℝ
       (measurable_id.sub_const y)).aemeasurable
     (ENNReal.measurable_ofReal.comp (measurable_euclideanNorm.comp hg)).aemeasurable
   beta_reduce at h
-  rw [lintegral_ofReal_euclideanHeatKernel_sub (by positivity) y, one_mul] at h
+  rw [lintegral_euclideanHeatKernel_sub (by positivity) y, one_mul] at h
   refine h.trans (le_of_eq (lintegral_congr fun w => ?_))
   rw [← ENNReal.ofReal_pow (euclideanNorm_nonneg _), euclideanNorm_sq_eq]
 
@@ -496,6 +470,160 @@ theorem largeTimeConst_ne_top (d : ℕ) : largeTimeConst d ≠ ⊤ := by
     ⟨ENNReal.mul_ne_top (ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
       (ENNReal.add_ne_top.mpr ⟨by simp, ENNReal.ofReal_ne_top⟩), by simp⟩)
 
+/-- **The part `(1, s]` of the majorant** (Cauchy–Schwarz with `dt/t`):
+`∫ Φ(s, y) (∫_1^s t⁻¹ M_t(y) dt)² ≤ (log s)² E`. -/
+theorem lintegral_heat_mul_sq_largeTimeMajorant_Ioc_le {g : Vec d → Vec d} (hg : Measurable g)
+    {s E : ℝ} (hs : 1 ≤ s)
+    (hE : ∀ r, s ≤ r → ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel r y) *
+      ENNReal.ofReal (euclideanSq (g y)) ≤ ENNReal.ofReal E) :
+    ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
+        (∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * heatNormAverage g t y) ^ 2 ≤
+      ENNReal.ofReal (Real.log s) ^ 2 * ENNReal.ofReal E := by
+  have hs0 : 0 < s := by linarith
+  have hA := measurable_heatNormAverage hg
+  have hΦ := measurable_ofReal_euclideanHeatKernel (d := d) s
+  have hinvt : Measurable (fun t : ℝ => ENNReal.ofReal t⁻¹) :=
+    ENNReal.measurable_ofReal.comp measurable_inv
+  set I₁ : Vec d → ℝ≥0∞ := fun y => ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * heatNormAverage g t y
+    with hI₁
+  have hpt : ∀ y, I₁ y ^ 2 ≤ ENNReal.ofReal (Real.log s) *
+      ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2 := by
+    intro y
+    have h := lintegral_mul_sq_le_weight (volume.restrict (Ioc (1 : ℝ) s))
+      (w := fun t => ENNReal.ofReal t⁻¹) (m := fun t => heatNormAverage g t y)
+      hinvt.aemeasurable (hA.comp (measurable_id.prodMk measurable_const)).aemeasurable
+    beta_reduce at h
+    rwa [lintegral_Ioc_ofReal_inv hs] at h
+  calc ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * I₁ y ^ 2
+      ≤ ∫⁻ y, ENNReal.ofReal (Real.log s) * (ENNReal.ofReal (euclideanHeatKernel s y) *
+          ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2) :=
+        lintegral_mono fun y => by
+          rw [mul_left_comm]
+          exact mul_le_mul_right (hpt y) _
+    _ = ENNReal.ofReal (Real.log s) * ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ *
+          ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * heatNormAverage g t y ^ 2 := by
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        congr 1
+        calc ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
+              ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2
+            = ∫⁻ y, ∫⁻ t in Ioc 1 s, ENNReal.ofReal (euclideanHeatKernel s y) *
+                (ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2) :=
+              lintegral_congr fun y => (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm
+          _ = ∫⁻ t in Ioc 1 s, ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
+                (ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2) :=
+              lintegral_lintegral_swap (by
+                have hm : Measurable (fun p : Vec d × ℝ => ENNReal.ofReal
+                    (euclideanHeatKernel s p.1) * (ENNReal.ofReal p.2⁻¹ *
+                      heatNormAverage g p.2 p.1 ^ 2)) :=
+                  (hΦ.comp measurable_fst).mul ((hinvt.comp measurable_snd).mul
+                    ((hA.comp (measurable_snd.prodMk measurable_fst)).pow_const 2))
+                exact hm.aemeasurable)
+          _ = _ := lintegral_congr fun t => by
+              rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+              exact lintegral_congr fun y => by ring
+    _ ≤ ENNReal.ofReal (Real.log s) * ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * ENNReal.ofReal E :=
+        mul_le_mul_right (setLIntegral_mono' measurableSet_Ioc fun t ht => mul_le_mul_right
+          (lintegral_heat_mul_heatNormAverage_sq_le hg hs0 hE le_rfl
+            (by linarith [ht.1])) _) _
+    _ = _ := by
+        rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, lintegral_Ioc_ofReal_inv hs]
+        ring
+
+/-- **The part `t > s` of the majorant below `|y|²`** (the Gaussian tail):
+`∫ Φ(s, y) (∫_s^∞ t⁻¹ 1_{t < |y|²} M_t(y) dt)² ≤ 2^{d/2}·128 E`. -/
+theorem lintegral_heat_mul_sq_largeTimeMajorant_tail_le {g : Vec d → Vec d} (hg : Measurable g)
+    {s E : ℝ} (hs : 1 ≤ s)
+    (hE : ∀ r, s ≤ r → ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel r y) *
+      ENNReal.ofReal (euclideanSq (g y)) ≤ ENNReal.ofReal E) :
+    ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
+        (∫⁻ t in Ioi s, ENNReal.ofReal t⁻¹ * {p : ℝ × Vec d | p.1 < euclideanSq p.2}.indicator
+          (fun p => heatNormAverage g p.1 p.2) (t, y)) ^ 2 ≤
+      ENNReal.ofReal (2 ^ ((d : ℝ) / 2) * 128) * ENNReal.ofReal E := by
+  have hs0 : 0 < s := by linarith
+  have hA := measurable_heatNormAverage hg
+  have hΦ := measurable_ofReal_euclideanHeatKernel (d := d) s
+  have hinvt : Measurable (fun t : ℝ => ENNReal.ofReal t⁻¹) :=
+    ENNReal.measurable_ofReal.comp measurable_inv
+  set cT : ℝ := 2 ^ ((d : ℝ) / 2) * 128 with hcT
+  set S : Set (ℝ × Vec d) := {p : ℝ × Vec d | p.1 < euclideanSq p.2} with hS
+  have hind : Measurable (S.indicator (fun p : ℝ × Vec d => heatNormAverage g p.1 p.2)) :=
+    hA.indicator measurableSet_largeTime
+  set I₂ : Vec d → ℝ≥0∞ := fun y => ∫⁻ t in Ioi s, ENNReal.ofReal t⁻¹ *
+    S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) with hI₂
+  have hpt : ∀ y, I₂ y ^ 2 ≤ ENNReal.ofReal s⁻¹ *
+      ∫⁻ t in Ioi s, S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2 := by
+    intro y
+    have h := lintegral_mul_sq_le_lintegral_sq_mul (volume.restrict (Ioi s))
+      (f := fun t => ENNReal.ofReal t⁻¹)
+      (g := fun t => S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y))
+      hinvt.aemeasurable (hind.comp (measurable_id.prodMk measurable_const)).aemeasurable
+    beta_reduce at h
+    rwa [lintegral_Ioi_ofReal_inv_sq hs0] at h
+  have htail : ∀ t, s ≤ t → ∀ y, ENNReal.ofReal (euclideanHeatKernel s y) *
+      S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2 ≤
+      ENNReal.ofReal (cT * s ^ 2) * ENNReal.ofReal t⁻¹ ^ 2 *
+        (ENNReal.ofReal (euclideanHeatKernel (2 * s) y) * heatNormAverage g t y ^ 2) := by
+    intro t hst y
+    by_cases hty : t < euclideanSq y
+    · rw [Set.indicator_of_mem (show (t, y) ∈ S from hty)]
+      have h := euclideanHeatKernel_le_tail hs0 hst hty
+      have ht0 : 0 < t := by linarith
+      calc ENNReal.ofReal (euclideanHeatKernel s y) * heatNormAverage g t y ^ 2
+          ≤ ENNReal.ofReal (cT * s ^ 2 * t⁻¹ ^ 2 * euclideanHeatKernel (2 * s) y) *
+              heatNormAverage g t y ^ 2 :=
+            mul_le_mul_left (ENNReal.ofReal_le_ofReal (by rw [hcT]; exact h)) _
+        _ = _ := by
+            rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
+              ENNReal.ofReal_pow (inv_nonneg.mpr ht0.le)]
+            ring
+    · rw [Set.indicator_of_notMem (show (t, y) ∉ S from hty)]
+      simp
+  calc ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * I₂ y ^ 2
+      ≤ ∫⁻ y, ENNReal.ofReal s⁻¹ * (ENNReal.ofReal (euclideanHeatKernel s y) *
+          ∫⁻ t in Ioi s, S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2) :=
+        lintegral_mono fun y => by
+          rw [mul_left_comm]
+          exact mul_le_mul_right (hpt y) _
+    _ = ENNReal.ofReal s⁻¹ * ∫⁻ t in Ioi s, ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
+          S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2 := by
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        congr 1
+        calc ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
+              ∫⁻ t in Ioi s, S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2
+            = ∫⁻ y, ∫⁻ t in Ioi s, ENNReal.ofReal (euclideanHeatKernel s y) *
+                S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2 :=
+              lintegral_congr fun y => (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm
+          _ = _ := lintegral_lintegral_swap (by
+                have hm : Measurable (fun p : Vec d × ℝ => ENNReal.ofReal
+                    (euclideanHeatKernel s p.1) *
+                      S.indicator (fun q => heatNormAverage g q.1 q.2) (p.2, p.1) ^ 2) :=
+                  (hΦ.comp measurable_fst).mul
+                    ((hind.comp (measurable_snd.prodMk measurable_fst)).pow_const 2)
+                exact hm.aemeasurable)
+    _ ≤ ENNReal.ofReal s⁻¹ * ∫⁻ t in Ioi s, ENNReal.ofReal (cT * s ^ 2) *
+          ENNReal.ofReal t⁻¹ ^ 2 * ENNReal.ofReal E := by
+        refine mul_le_mul_right (setLIntegral_mono' measurableSet_Ioi fun t ht => ?_) _
+        have hst : s < t := ht
+        calc _ ≤ ∫⁻ y, ENNReal.ofReal (cT * s ^ 2) * ENNReal.ofReal t⁻¹ ^ 2 *
+              (ENNReal.ofReal (euclideanHeatKernel (2 * s) y) * heatNormAverage g t y ^ 2) :=
+              lintegral_mono fun y => htail t hst.le y
+          _ = ENNReal.ofReal (cT * s ^ 2) * ENNReal.ofReal t⁻¹ ^ 2 *
+              ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel (2 * s) y) * heatNormAverage g t y ^ 2 :=
+              lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+                (ENNReal.pow_ne_top ENNReal.ofReal_ne_top))
+          _ ≤ _ := mul_le_mul_right (lintegral_heat_mul_heatNormAverage_sq_le hg hs0 hE
+              (by linarith) (by linarith)) _
+    _ = ENNReal.ofReal s⁻¹ * (ENNReal.ofReal (cT * s ^ 2) * ENNReal.ofReal s⁻¹ *
+          ENNReal.ofReal E) := by
+        rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top,
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_Ioi_ofReal_inv_sq hs0]
+    _ = ENNReal.ofReal cT * ENNReal.ofReal E := by
+        rw [← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_mul (by positivity),
+          show s⁻¹ * (cT * s ^ 2) * s⁻¹ = cT * (s * s⁻¹) * (s * s⁻¹) by ring,
+          mul_inv_cancel₀ hs0.ne']
+        ring_nf
+
 /-- **The Gaussian energy of the part `t > 1`** at the splitting time `s ≥ 1`:
 `∫ Φ(s, y) L_s(y)² ≤ C (E + (C_f/μ)²)(1 + log s)²`, where `E` bounds `∫ Φ(r)|g|²` for `r ≥ s`. -/
 theorem lintegral_heat_mul_largeTimeMajorant_sq_le {g : Vec d → Vec d} (hg : Measurable g)
@@ -506,6 +634,8 @@ theorem lintegral_heat_mul_largeTimeMajorant_sq_le {g : Vec d → Vec d} (hg : M
       largeTimeConst d * ((ENNReal.ofReal E + ENNReal.ofReal (Cf / μ) ^ 2) *
         (1 + ENNReal.ofReal (Real.log s)) ^ 2) := by
   have hs0 : 0 < s := by linarith
+  have hT1 := lintegral_heat_mul_sq_largeTimeMajorant_Ioc_le hg hs hE
+  have hT2 := lintegral_heat_mul_sq_largeTimeMajorant_tail_le hg hs hE
   set cH : ℝ := 2 * 2 ^ ((d : ℝ) / 2) with hcH
   set cT : ℝ := 2 ^ ((d : ℝ) / 2) * 128 with hcT
   set S : Set (ℝ × Vec d) := {p : ℝ × Vec d | p.1 < euclideanSq p.2} with hS
@@ -523,129 +653,6 @@ theorem lintegral_heat_mul_largeTimeMajorant_sq_le {g : Vec d → Vec d} (hg : M
   have hmI₁ : Measurable I₁ := (hinv.mul hA).lintegral_prod_left'
   have hmI₂ : Measurable I₂ := (hinv.mul hind).lintegral_prod_left'
   have hΦ := measurable_ofReal_euclideanHeatKernel (d := d) s
-  have hinvt : Measurable (fun t : ℝ => ENNReal.ofReal t⁻¹) :=
-    ENNReal.measurable_ofReal.comp measurable_inv
-  -- the first part: Cauchy–Schwarz with `dt/t`
-  have hT1 : ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * I₁ y ^ 2 ≤
-      ENNReal.ofReal (Real.log s) ^ 2 * ENNReal.ofReal E := by
-    have hpt : ∀ y, I₁ y ^ 2 ≤ ENNReal.ofReal (Real.log s) *
-        ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2 := by
-      intro y
-      have h := lintegral_mul_sq_le_weight (volume.restrict (Ioc (1 : ℝ) s))
-        (w := fun t => ENNReal.ofReal t⁻¹) (m := fun t => heatNormAverage g t y)
-        hinvt.aemeasurable (hA.comp (measurable_id.prodMk measurable_const)).aemeasurable
-      beta_reduce at h
-      rwa [lintegral_Ioc_ofReal_inv hs] at h
-    calc ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * I₁ y ^ 2
-        ≤ ∫⁻ y, ENNReal.ofReal (Real.log s) * (ENNReal.ofReal (euclideanHeatKernel s y) *
-            ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2) :=
-          lintegral_mono fun y => by
-            rw [mul_left_comm]
-            exact mul_le_mul_right (hpt y) _
-      _ = ENNReal.ofReal (Real.log s) * ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ *
-            ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * heatNormAverage g t y ^ 2 := by
-          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          congr 1
-          calc ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
-                ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2
-              = ∫⁻ y, ∫⁻ t in Ioc 1 s, ENNReal.ofReal (euclideanHeatKernel s y) *
-                  (ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2) :=
-                lintegral_congr fun y => (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm
-            _ = ∫⁻ t in Ioc 1 s, ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
-                  (ENNReal.ofReal t⁻¹ * heatNormAverage g t y ^ 2) :=
-                lintegral_lintegral_swap (by
-                  have hm : Measurable (fun p : Vec d × ℝ => ENNReal.ofReal
-                      (euclideanHeatKernel s p.1) * (ENNReal.ofReal p.2⁻¹ *
-                        heatNormAverage g p.2 p.1 ^ 2)) :=
-                    (hΦ.comp measurable_fst).mul ((hinvt.comp measurable_snd).mul
-                      ((hA.comp (measurable_snd.prodMk measurable_fst)).pow_const 2))
-                  exact hm.aemeasurable)
-            _ = _ := lintegral_congr fun t => by
-                rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-                exact lintegral_congr fun y => by ring
-      _ ≤ ENNReal.ofReal (Real.log s) * ∫⁻ t in Ioc 1 s, ENNReal.ofReal t⁻¹ * ENNReal.ofReal E :=
-          mul_le_mul_right (setLIntegral_mono' measurableSet_Ioc fun t ht => mul_le_mul_right
-            (lintegral_heat_mul_heatNormAverage_sq_le hg hs0 hE le_rfl
-              (by linarith [ht.1])) _) _
-      _ = _ := by
-          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, lintegral_Ioc_ofReal_inv hs]
-          ring
-  -- the second part: the Gaussian tail
-  have hT2 : ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * I₂ y ^ 2 ≤
-      ENNReal.ofReal cT * ENNReal.ofReal E := by
-    have hpt : ∀ y, I₂ y ^ 2 ≤ ENNReal.ofReal s⁻¹ *
-        ∫⁻ t in Ioi s, S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2 := by
-      intro y
-      have h := lintegral_mul_sq_le_lintegral_sq_mul (volume.restrict (Ioi s))
-        (f := fun t => ENNReal.ofReal t⁻¹)
-        (g := fun t => S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y))
-        hinvt.aemeasurable (hind.comp (measurable_id.prodMk measurable_const)).aemeasurable
-      beta_reduce at h
-      rwa [lintegral_Ioi_ofReal_inv_sq hs0] at h
-    have htail : ∀ t, s ≤ t → ∀ y, ENNReal.ofReal (euclideanHeatKernel s y) *
-        S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2 ≤
-        ENNReal.ofReal (cT * s ^ 2) * ENNReal.ofReal t⁻¹ ^ 2 *
-          (ENNReal.ofReal (euclideanHeatKernel (2 * s) y) * heatNormAverage g t y ^ 2) := by
-      intro t hst y
-      by_cases hty : t < euclideanSq y
-      · rw [Set.indicator_of_mem (show (t, y) ∈ S from hty)]
-        have h := euclideanHeatKernel_le_tail hs0 hst hty
-        have ht0 : 0 < t := by linarith
-        calc ENNReal.ofReal (euclideanHeatKernel s y) * heatNormAverage g t y ^ 2
-            ≤ ENNReal.ofReal (cT * s ^ 2 * t⁻¹ ^ 2 * euclideanHeatKernel (2 * s) y) *
-                heatNormAverage g t y ^ 2 :=
-              mul_le_mul_left (ENNReal.ofReal_le_ofReal (by rw [hcT]; exact h)) _
-          _ = _ := by
-              rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
-                ENNReal.ofReal_pow (inv_nonneg.mpr ht0.le)]
-              ring
-      · rw [Set.indicator_of_notMem (show (t, y) ∉ S from hty)]
-        simp
-    calc ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) * I₂ y ^ 2
-        ≤ ∫⁻ y, ENNReal.ofReal s⁻¹ * (ENNReal.ofReal (euclideanHeatKernel s y) *
-            ∫⁻ t in Ioi s, S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2) :=
-          lintegral_mono fun y => by
-            rw [mul_left_comm]
-            exact mul_le_mul_right (hpt y) _
-      _ = ENNReal.ofReal s⁻¹ * ∫⁻ t in Ioi s, ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
-            S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2 := by
-          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          congr 1
-          calc ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel s y) *
-                ∫⁻ t in Ioi s, S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2
-              = ∫⁻ y, ∫⁻ t in Ioi s, ENNReal.ofReal (euclideanHeatKernel s y) *
-                  S.indicator (fun p => heatNormAverage g p.1 p.2) (t, y) ^ 2 :=
-                lintegral_congr fun y => (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm
-            _ = _ := lintegral_lintegral_swap (by
-                  have hm : Measurable (fun p : Vec d × ℝ => ENNReal.ofReal
-                      (euclideanHeatKernel s p.1) *
-                        S.indicator (fun q => heatNormAverage g q.1 q.2) (p.2, p.1) ^ 2) :=
-                    (hΦ.comp measurable_fst).mul
-                      ((hind.comp (measurable_snd.prodMk measurable_fst)).pow_const 2)
-                  exact hm.aemeasurable)
-      _ ≤ ENNReal.ofReal s⁻¹ * ∫⁻ t in Ioi s, ENNReal.ofReal (cT * s ^ 2) *
-            ENNReal.ofReal t⁻¹ ^ 2 * ENNReal.ofReal E := by
-          refine mul_le_mul_right (setLIntegral_mono' measurableSet_Ioi fun t ht => ?_) _
-          have hst : s < t := ht
-          calc _ ≤ ∫⁻ y, ENNReal.ofReal (cT * s ^ 2) * ENNReal.ofReal t⁻¹ ^ 2 *
-                (ENNReal.ofReal (euclideanHeatKernel (2 * s) y) * heatNormAverage g t y ^ 2) :=
-                lintegral_mono fun y => htail t hst.le y
-            _ = ENNReal.ofReal (cT * s ^ 2) * ENNReal.ofReal t⁻¹ ^ 2 *
-                ∫⁻ y, ENNReal.ofReal (euclideanHeatKernel (2 * s) y) * heatNormAverage g t y ^ 2 :=
-                lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-                  (ENNReal.pow_ne_top ENNReal.ofReal_ne_top))
-            _ ≤ _ := mul_le_mul_right (lintegral_heat_mul_heatNormAverage_sq_le hg hs0 hE
-                (by linarith) (by linarith)) _
-      _ = ENNReal.ofReal s⁻¹ * (ENNReal.ofReal (cT * s ^ 2) * ENNReal.ofReal s⁻¹ *
-            ENNReal.ofReal E) := by
-          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top,
-            lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_Ioi_ofReal_inv_sq hs0]
-      _ = ENNReal.ofReal cT * ENNReal.ofReal E := by
-          rw [← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_mul (by positivity),
-            show s⁻¹ * (cT * s ^ 2) * s⁻¹ = cT * (s * s⁻¹) * (s * s⁻¹) by ring,
-            mul_inv_cancel₀ hs0.ne']
-          ring_nf
   -- the assembly
   have hlmaj : ∀ y, largeTimeMajorant g Cf μ s y =
       ENNReal.ofReal cH * I₁ y + ENNReal.ofReal cH * I₂ y + ENNReal.ofReal (2 * Cf / μ) := by
@@ -695,7 +702,7 @@ theorem lintegral_heat_mul_largeTimeMajorant_sq_le {g : Vec d → Vec d} (hg : M
           lintegral_const_mul _ m2, lintegral_const_mul _ hΦ]
     _ ≤ (16 * ENNReal.ofReal cH ^ 2) * Z + ((16 * ENNReal.ofReal cH ^ 2) *
           (ENNReal.ofReal cT * Z) + (16 * 4) * Z) := by
-        rw [lintegral_ofReal_euclideanHeatKernel_eq_one (d := d) hs0, mul_one, h4]
+        rw [lintegral_ofReal_euclideanHeatKernel (d := d) hs0, mul_one, h4]
         refine add_le_add (mul_le_mul_right (hT1.trans hZ1) _) (add_le_add
           (mul_le_mul_right (hT2.trans (mul_le_mul_right hZ2 _)) _) ?_)
         rw [← mul_assoc]
