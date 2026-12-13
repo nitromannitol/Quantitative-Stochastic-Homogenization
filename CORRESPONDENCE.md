@@ -1993,6 +1993,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
     `d = 2`, and (3.87) on lattice cells for (4.5) at `R = 1` (`theorem_4_1_localBoundAtOne`).
   - In (4.148) the integral `∫_{r²}^{R²} t⁻¹ dt` is a finite sum over radii `ρ_k` with `ρ_{k+1}² ≤ 2ρ_k²`; each step
     uses only (4.2), (4.133) and Lemma A.4.
+- **(4.7) with `log^{1/2}`, from (4.147) as a named input** (`theorem_4_1_oscillation_sqrtLog_of_estimate_4_147`,
+  `Ch06/Sec04/Theorem41OscillationSqrtLog.lean`): `h427` (Proposition 4.27 in the form of team A's qa-269, as in
+  `lemma_9_14_of`) gives `theorem_4_1_oscillation_sqrtLog_statement`, by the printed comparison with
+  `φ_e ∗ Φ_{R+|x−y|}` and (4.146). Filled gaps: "by stationarity, x = 0" with `ℤ²`-stationarity is
+  `Lemma915.scale_two` (lattice point `⌊x⌋`, then (4.146)); `r ≤ R < 2r` by (4.148)'s argument; `Λ = 1` by the zero
+  corrector. Composes with Proposition 4.27 when it lands.
 - **The normalization `(φ_e)_∞ = 0` in (4.5).** A corrector here fixes `φ_e` only through `∇φ_e`, so the potential
   may carry an additive constant that depends on the field, and the limit `(φ_e)_∞` of `φ_e ∗ Φ_{2^n}(0)` need not be
   measurable. The candidate `φ_e − (φ_e)_∞` does not see that constant: it is rebuilt from `∇φ_e` alone (heat
