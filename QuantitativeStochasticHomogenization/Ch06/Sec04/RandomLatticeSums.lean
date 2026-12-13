@@ -4,6 +4,8 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.HeatScaleSummation
 import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevSquareFunction
 import QuantitativeStochasticHomogenization.Ch04.Sec03.PeriodicAverages
 import QuantitativeStochasticHomogenization.Ch06.Sec04.RandomCorrectorData
+import QuantitativeStochasticHomogenization.Ch06.Sec04.RandomTwoScaleX
+import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatSemigroupAverages
 
 /-!
 # Section 6.4: lattice sums of cube norms and Lemma A.4
@@ -17,16 +19,19 @@ generic part of their bounds, for any field and any finite set of lattice points
 
 * `cube_two_subset_iUnion_latticeCell`: the cube `n + 2□₀` is covered by the `3^d` unit cells
   `n + m + □₀`, `m ∈ {-1, 0, 1}^d`.
-* `setLIntegral_cube_comp_inv_smul`: the rescaling `x ↦ ε⁻¹ x` of a cube.
 * `cubeMeanL2_comp_inv_smul_le`, `cubeMeanL2_comp_inv_smul_le_ofReal`: the normalized
   `L²(εn + 2ε□₀)` norm of `G(·/ε)` is at most the sum of the `L²` norms of `G` on these cells.
-* `latticeFinset`, `latticeLqNorm_le_ofReal`: the lattice norm of (6.23) over a finite set of
-  lattice points, bounded by a real sum.
+* `latticeFinset`, `latticeLqNorm_le_ofReal_latticeFinset`: the lattice norm of (6.23) over
+  the finite set of lattice points of `V`, bounded by a real sum.
+
+The rescaling of a cube (`setLIntegral_cube_comp_inv_smul`), the lattice norm over any finite
+set of indices (`latticeLqNorm_le_ofReal`) and the Gaussian comparison `heatKernel_le_mul` are
+those of `RandomTwoScaleX` (Remark 6.5, (6.25)) and of Chapter 4.
 * `osBound_finset_sum_lemmaA4`, `osBound_weighted_lq_finset_sum`: Lemma A.4 for finite sums
   (`osBound_integral_lemmaA4` for a counting measure, every exponent), and the bound
   `(w ∑_{i ∈ I} Y_i^q)^{1/q} ≤ O_s((C_{s/q} V)^{1/q} θ)` when `Y_i ≤ O_s(θ)` and `w |I| ≤ V`.
 * The heat average `(F ∗ Φ_{1/ε})(0)` of the rescaled corrector (6.17): the Gaussian comparisons
-  `heatKernel_zero_le_of_le`, `heatKernel_zero_le_cell`; the bound by unit-cell norms
+  `heatKernel_le_mul`, `heatKernel_zero_le_cell`; the bound by unit-cell norms
   `enorm_integral_heatKernel_le_heatCellTerm` (the lattice cells and the Cauchy-Schwarz
   inequality on a cell of volume one); `osBound_heatCellTerm` (Lemma A.4); the almost sure
   integrability for every `ε` on one event, `ae_integrable_heatCell`.
@@ -71,25 +76,6 @@ theorem cube_two_subset_iUnion_latticeCell (n : LatticeIndex d) :
   · have e : n + (cellIndex 1 x - n) = cellIndex 1 x := by abel
     rw [e]
     exact (mem_latticeCell_iff one_pos).mpr rfl
-
-/-! ## Rescaling -/
-
-/-- **Rescaling of a cube**: `∫_{ε z + ε R □₀} F(x/ε) dx = ε^d ∫_{z + R □₀} F`. -/
-theorem setLIntegral_cube_comp_inv_smul {ε : ℝ} (hε : 0 < ε) (z : Vec d) (R : ℝ)
-    {F : Vec d → ℝ≥0∞} (hF : Measurable F) :
-    ∫⁻ x in cube (ε • z) (R * ε), F (ε⁻¹ • x) =
-      ENNReal.ofReal (ε ^ d) * ∫⁻ y in cube z R, F y := by
-  have hpre : (fun x : Vec d => ε⁻¹ • x) ⁻¹' cube z R = cube (ε • z) (R * ε) := by
-    ext x
-    simp only [Set.mem_preimage, cube, Set.mem_ofPred_eq, Pi.smul_apply, smul_eq_mul]
-    refine forall_congr' fun i => ?_
-    have e : x i - ε * z i = ε * (ε⁻¹ * x i - z i) := by field_simp
-    rw [e, abs_mul, abs_of_pos hε, show R * ε / 2 = ε * (R / 2) by ring]
-    exact ⟨fun h => mul_lt_mul_of_pos_left h hε, fun h => lt_of_mul_lt_mul_left h hε.le⟩
-  rw [← hpre, ← setLIntegral_map (measurableSet_cube_eq z R) hF (measurable_const_smul ε⁻¹),
-    Measure.map_addHaar_smul volume (inv_ne_zero hε.ne'), Module.finrank_fin_fun,
-    Measure.restrict_smul, lintegral_smul_measure, inv_pow, inv_inv, abs_of_pos (pow_pos hε d),
-    smul_eq_mul]
 
 /-! ## Cube norms from cell norms -/
 
@@ -199,44 +185,16 @@ theorem mem_latticeFinset {V : Set (Vec d)} {ε : ℝ}
   simp only [latticeFinset, h, ↓reduceDIte, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
 
 /-- **The lattice norm of (6.23) over finitely many points**: if `A(εn) ≤ B(n)` for the lattice
-points `εn ∈ V`, then `(ε^d ∑_{εn ∈ V} A(εn)^q)^{1/q} ≤ (ε^d ∑_{εn ∈ V} B(n)^q)^{1/q}`. -/
-theorem latticeLqNorm_le_ofReal {V : Set (Vec d)} {ε q : ℝ} (hε : 0 < ε) (hq : 0 < q)
-    (hfin : {n : LatticeIndex d | ε • latticeShift n ∈ V}.Finite) {A : Vec d → ℝ≥0∞}
-    {B : LatticeIndex d → ℝ} (hB0 : ∀ n, 0 ≤ B n)
+points `εn ∈ V`, then `(ε^d ∑_{εn ∈ V} A(εn)^q)^{1/q} ≤ (ε^d ∑_{εn ∈ V} B(n)^q)^{1/q}`; the case
+`I = latticeFinset V ε` of `latticeLqNorm_le_ofReal`. -/
+theorem latticeLqNorm_le_ofReal_latticeFinset {V : Set (Vec d)} {ε q : ℝ} (hε : 0 < ε)
+    (hq : 0 < q) (hfin : {n : LatticeIndex d | ε • latticeShift n ∈ V}.Finite)
+    {A : Vec d → ℝ≥0∞} {B : LatticeIndex d → ℝ} (hB0 : ∀ n, 0 ≤ B n)
     (hAB : ∀ n, ε • latticeShift n ∈ V → A (ε • latticeShift n) ≤ ENNReal.ofReal (B n)) :
     latticeLqNorm ε V q A ≤
       ENNReal.ofReal ((ε ^ d * ∑ n ∈ latticeFinset V ε, B n ^ q) ^ (1 / q)) := by
-  set I := latticeFinset V ε with hI
-  have hsum : ∑' z : {n : LatticeIndex d // ε • latticeShift n ∈ V},
-      A (ε • latticeShift z.1) ^ q ≤ ∑ n ∈ I, ENNReal.ofReal (B n) ^ q := by
-    calc ∑' z : {n : LatticeIndex d // ε • latticeShift n ∈ V}, A (ε • latticeShift z.1) ^ q
-        ≤ ∑' z : ({n | ε • latticeShift n ∈ V} : Set (LatticeIndex d)),
-            ENNReal.ofReal (B z) ^ q :=
-          ENNReal.tsum_le_tsum fun z => ENNReal.rpow_le_rpow (hAB z.1 z.2) hq.le
-      _ = ∑ n ∈ I, ENNReal.ofReal (B n) ^ q := by
-          refine (tsum_subtype {n : LatticeIndex d | ε • latticeShift n ∈ V}
-            (fun n => ENNReal.ofReal (B n) ^ q)).trans ?_
-          rw [tsum_eq_sum (s := I)]
-          · exact Finset.sum_congr rfl fun n hn => Set.indicator_of_mem
-              (show n ∈ {n : LatticeIndex d | ε • latticeShift n ∈ V} from
-                (mem_latticeFinset hfin).1 hn) _
-          · intro n hn
-            exact Set.indicator_of_notMem
-              (show n ∉ {n : LatticeIndex d | ε • latticeShift n ∈ V} from
-                fun h => hn ((mem_latticeFinset hfin).2 h)) _
-  unfold latticeLqNorm
-  calc (ENNReal.ofReal (ε ^ d) * ∑' z : {n : LatticeIndex d // ε • latticeShift n ∈ V},
-        A (ε • latticeShift z.1) ^ q) ^ (1 / q)
-      ≤ (ENNReal.ofReal (ε ^ d) * ∑ n ∈ I, ENNReal.ofReal (B n) ^ q) ^ (1 / q) :=
-        ENNReal.rpow_le_rpow (by gcongr) (by positivity)
-    _ = ENNReal.ofReal ((ε ^ d * ∑ n ∈ I, B n ^ q) ^ (1 / q)) := by
-        have e : ∀ n, ENNReal.ofReal (B n) ^ q = ENNReal.ofReal (B n ^ q) := fun n =>
-          ENNReal.ofReal_rpow_of_nonneg (hB0 n) hq.le
-        simp_rw [e]
-        rw [← ENNReal.ofReal_sum_of_nonneg fun n _ => Real.rpow_nonneg (hB0 n) q,
-          ← ENNReal.ofReal_mul (pow_nonneg hε.le d),
-          ENNReal.ofReal_rpow_of_nonneg (mul_nonneg (pow_nonneg hε.le d)
-            (Finset.sum_nonneg fun n _ => Real.rpow_nonneg (hB0 n) q)) (by positivity)]
+  rw [Finset.mul_sum]
+  exact latticeLqNorm_le_ofReal hε hq (fun n hn => (mem_latticeFinset hfin).2 hn) hB0 hAB
 
 /-! ## Lemma A.4 for finite sums -/
 
@@ -344,41 +302,9 @@ theorem heatKernel_zero_eq {r : ℝ} (hr : 0 < r) (y : Vec d) :
   unfold heatKernel euclideanHeatKernel
   rw [sub_zero, Real.mul_rpow (by positivity) (by positivity), h]
 
-theorem heatKernel_zero_pos {r : ℝ} (hr : 0 < r) (y : Vec d) : 0 < heatKernel 0 r y := by
-  rw [heatKernel_zero_eq hr]
-  exact mul_pos (mul_pos (Real.rpow_pos_of_pos (by positivity) _) (inv_pos.2 (pow_pos hr d)))
-    (Real.exp_pos _)
-
-theorem measurable_heatKernel_zero (r : ℝ) : Measurable (heatKernel (0 : Vec d) r) := by
-  have h : Continuous (heatKernel (0 : Vec d) r) := by
-    unfold heatKernel euclideanHeatKernel euclideanSq dot
-    fun_prop
-  exact h.measurable
-
 private theorem euclideanSq_nonneg_rls (y : Vec d) : 0 ≤ euclideanSq y := by
   unfold euclideanSq dot
   exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
-
-/-- **A larger scale**: `Φ_{0,r} ≤ (r'/r)^d Φ_{0,r'}` for `0 < r ≤ r'`. -/
-theorem heatKernel_zero_le_of_le {r r' : ℝ} (hr : 0 < r) (hrr : r ≤ r') (y : Vec d) :
-    heatKernel 0 r y ≤ (r' / r) ^ d * heatKernel 0 r' y := by
-  have hr' : 0 < r' := hr.trans_le hrr
-  rw [heatKernel_zero_eq hr, heatKernel_zero_eq hr']
-  have hE : Real.exp (-euclideanSq y / (4 * r ^ 2)) ≤
-      Real.exp (-euclideanSq y / (4 * r' ^ 2)) := by
-    refine Real.exp_le_exp.2 ?_
-    rw [neg_div, neg_div, neg_le_neg_iff]
-    exact div_le_div_of_nonneg_left (euclideanSq_nonneg_rls y) (mul_pos four_pos (pow_pos hr 2))
-      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr.le hrr 2) (by norm_num))
-  have h1 : (r' / r) ^ d * (r' ^ d)⁻¹ = (r ^ d)⁻¹ := by
-    rw [div_pow]
-    field_simp
-  have hc : 0 ≤ (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ :=
-    mul_nonneg (Real.rpow_nonneg (by positivity) _) (inv_nonneg.2 (pow_pos hr d).le)
-  calc (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ * Real.exp (-euclideanSq y / (4 * r ^ 2))
-      ≤ (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ *
-          Real.exp (-euclideanSq y / (4 * r' ^ 2)) := mul_le_mul_of_nonneg_left hE hc
-    _ = _ := by rw [← h1]; ring
 
 /-- **Neighbouring points**: for `r ≥ 1` and `|yᵢ - y'ᵢ| ≤ 1`,
 `Φ_{0,r}(y) ≤ (2e)^d Φ_{0,2r}(y')`, from `|y'|² ≤ 2|y|² + 2d`. -/
@@ -444,7 +370,7 @@ theorem abs_sub_le_one_of_mem_latticeCell {m : LatticeIndex d} {y y' : Vec d}
 `∫ Φ_{0,r} |G| ≤ ∫ (2e)^d Φ_{0,2r}(y) ‖G‖_{L²([y])} dy`, `[y]` the unit cell of `y`: on a cell,
 `Φ_{0,r}` is below the cell average of `(2e)^d Φ_{0,2r}`, and `‖G‖_{L¹} ≤ ‖G‖_{L²}` on a cell
 of volume one. -/
-theorem lintegral_heatKernel_mul_enorm_le {r : ℝ} (hr : 1 ≤ r) {G : Vec d → ℝ}
+theorem lintegral_heatKernel_mul_enorm_le_heatCell {r : ℝ} (hr : 1 ≤ r) {G : Vec d → ℝ}
     (hG : Measurable G) :
     ∫⁻ y, ENNReal.ofReal (heatKernel 0 r y) * ‖G y‖ₑ ≤
       ∫⁻ y, ENNReal.ofReal (heatCellWeight d * heatKernel 0 (2 * r) y) *
@@ -455,7 +381,7 @@ theorem lintegral_heatKernel_mul_enorm_le {r : ℝ} (hr : 1 ≤ r) {G : Vec d �
   set W : Vec d → ℝ≥0∞ := fun y => ENNReal.ofReal (heatCellWeight d * heatKernel 0 (2 * r) y)
     with hW
   have hWm : Measurable W :=
-    ENNReal.measurable_ofReal.comp ((measurable_heatKernel_zero _).const_mul _)
+    ENNReal.measurable_ofReal.comp ((measurable_heatKernel_fixed 0 _).const_mul _)
   rw [split, split]
   refine ENNReal.tsum_le_tsum fun m => ?_
   have hcell := measurableSet_latticeCell (d := d) 1 m
@@ -508,8 +434,8 @@ theorem enorm_integral_heatKernel_mul_le {r : ℝ} (hr : 1 ≤ r) {f : Vec d →
               simp only [Real.enorm_eq_ofReal_abs]
     _ = ∑ k ∈ s, ∫⁻ y, ENNReal.ofReal (heatKernel 0 r y) * ‖G k y‖ₑ :=
         lintegral_finsetSum _ fun k _ =>
-          (measurable_heatKernel_zero r).ennreal_ofReal.mul (hG k).enorm
-    _ ≤ _ := Finset.sum_le_sum fun k _ => lintegral_heatKernel_mul_enorm_le hr (hG k)
+          (measurable_heatKernel_fixed 0 r).ennreal_ofReal.mul (hG k).enorm
+    _ ≤ _ := Finset.sum_le_sum fun k _ => lintegral_heatKernel_mul_enorm_le_heatCell hr (hG k)
 
 /-- **The heat term**: `∫ (2e)^d Φ_{0,2/ε}(y) c_{[y]} dy` for unit-cell values `c`, the bound of
 the heat average `(F ∗ Φ_{1/ε})(0)` of (6.17) by the unit-cell norms `c_m` of `F`. -/
@@ -530,7 +456,7 @@ theorem integrable_heatCell_of_forall_nat {c : LatticeIndex d → ℝ} (hc0 : �
   have hcm : Measurable fun y => c (cellIndex 1 y) :=
     (measurable_of_countable c).comp measurable_cellIndex_one
   refine ((hN ⌈r⌉₊).const_mul (|w| * (((⌈r⌉₊ : ℝ) + 1) / r) ^ d)).mono'
-    (((measurable_heatKernel_zero r).const_mul w).mul hcm).aestronglyMeasurable
+    (((measurable_heatKernel_fixed 0 r).const_mul w).mul hcm).aestronglyMeasurable
     (Filter.Eventually.of_forall fun y => ?_)
   rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (heatKernel_nonneg _ _ _),
     abs_of_nonneg (hc0 _)]
@@ -538,10 +464,10 @@ theorem integrable_heatCell_of_forall_nat {c : LatticeIndex d → ℝ} (hc0 : �
       ≤ |w| * ((((⌈r⌉₊ : ℝ) + 1) / r) ^ d * heatKernel 0 ((⌈r⌉₊ : ℝ) + 1) y) *
           c (cellIndex 1 y) :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-          (heatKernel_zero_le_of_le hr hrN y) (abs_nonneg w)) (hc0 _)
+          (heatKernel_le_mul 0 hr hrN y) (abs_nonneg w)) (hc0 _)
     _ = _ := by ring
 
-/-- The lattice-cell bound of `lintegral_heatKernel_mul_enorm_le` as a real number. -/
+/-- The lattice-cell bound of `lintegral_heatKernel_mul_enorm_le_heatCell` as a real number. -/
 theorem lintegral_heatCell_eq_ofReal {G : Vec d → ℝ} {c : LatticeIndex d → ℝ}
     (hc0 : ∀ m, 0 ≤ c m)
     (hGc : ∀ m, eLpNorm G 2 (volume.restrict (latticeCell 1 m)) = ENNReal.ofReal (c m))
@@ -656,12 +582,12 @@ theorem osBound_integral_heatKernel_cell [IsProbabilityMeasure P]
       OsBound P (fun ω => ∫ y, w * heatKernel 0 r y * c (cellIndex 1 y) ω) s
         (lemmaA4Const s * (w * θ)) := by
   have hpos : ∀ y : Vec d, 0 < w * heatKernel 0 r y := fun y =>
-    mul_pos hw (heatKernel_zero_pos hr y)
+    mul_pos hw (heatKernel_pos 0 hr y)
   have hcm : Measurable fun q : Ω × LatticeIndex d => c q.2 q.1 :=
     measurable_from_prod_countable_left fun m => (hc m).1
   have hXm : Measurable (Function.uncurry fun (y : Vec d) (ω : Ω) =>
       w * heatKernel 0 r y * c (cellIndex 1 y) ω) :=
-    (((measurable_heatKernel_zero r).const_mul w).comp measurable_fst).mul
+    (((measurable_heatKernel_fixed 0 r).const_mul w).comp measurable_fst).mul
       (hcm.comp (measurable_snd.prodMk (measurable_cellIndex_one.comp measurable_fst)))
   have hθi : Integrable fun y : Vec d => w * heatKernel 0 r y * θ :=
     ((integrable_heatKernel 0 hr).const_mul w).mul_const θ
@@ -670,7 +596,7 @@ theorem osBound_integral_heatKernel_cell [IsProbabilityMeasure P]
   have hθ := (hc 0).scale_pos
   obtain ⟨h1, h2⟩ := osBound_integral_lemmaA4 (P := P) (μ := volume)
     (θ := fun y => w * heatKernel 0 r y * θ) hXm (fun y ω => mul_nonneg (hpos y).le (hc0 _ ω))
-    (((measurable_heatKernel_zero r).const_mul w).mul_const θ) hθi
+    (((measurable_heatKernel_fixed 0 r).const_mul w).mul_const θ) hθi
     (by rw [hθint]; exact mul_pos hw hθ) (fun y => (hc (cellIndex 1 y)).const_mul (hpos y))
   rw [hθint] at h2
   exact ⟨h1, h2⟩

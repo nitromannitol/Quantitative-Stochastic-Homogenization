@@ -215,7 +215,8 @@ theorem layerLatticeNorm_le_ofReal {U : Set (Vec d)} {ρ ε : ℝ} (hρ : 0 < ρ
         (1 / dualExponent p)) := by
   have hq := dualExponent_pos hp
   rw [layerLatticeNorm]
-  refine (mul_le_mul' le_rfl (latticeLqNorm_le_ofReal hε hq hfin hB0 hAB)).trans (le_of_eq ?_)
+  refine (mul_le_mul' le_rfl
+    (latticeLqNorm_le_ofReal_latticeFinset hε hq hfin hB0 hAB)).trans (le_of_eq ?_)
   have hS : 0 ≤ ε ^ d * ∑ n ∈ latticeFinset (cubeThickening (boundaryLayer U ρ) ε) ε,
       B n ^ dualExponent p :=
     mul_nonneg (pow_nonneg hε.le _) (Finset.sum_nonneg fun n _ => Real.rpow_nonneg (hB0 n) _)

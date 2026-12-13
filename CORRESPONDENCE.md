@@ -1224,7 +1224,8 @@ Proofs so far:
   `R.ae_correctorData` (`StationaryCorrectorFields.ae_boundaryLayerCorrectorX_le` and the like), each `O_{2+δ}(C_p)`
   (`StationaryCorrectorFields.exists_osBound_boundaryLayerCorrMajorant` and the like). Route of (6.47), "By Theorem 4.1,
   (3.87) and Lemma A.4" (AKM 16340–16348): per cube `z + 2ε□₀` the unit-cell norms of (4.5), (3.87), (6.14) over the `3^d`
-  cells, plus the heat term of `(φ ∗ Φ_{1/ε})(0)` (`Ch06/Sec04/RandomLatticeSums.lean`); the normalization `R(ε)^{-1}`
+  cells, plus the heat term of `(φ ∗ Φ_{1/ε})(0)` (`Ch06/Sec04/RandomLatticeSums.lean`; the cube rescaling and the
+  lattice norm over finitely many points are those of the (6.25) entry above); the normalization `R(ε)^{-1}`
   (resp. `ρ^{-1}`) by the layer count `latticeCount_cubeThickening_boundaryLayer_le` (widths `ρ + ε ≤ r₀`) and the count of
   `U + □₀` (larger widths); Lemma A.4 for the sums (`osBound_weighted_lq_finset_sum`). The flux layer norm has no printed
   proof (Exercise 6.16); it follows the same route with the cell bounds of (6.14).
