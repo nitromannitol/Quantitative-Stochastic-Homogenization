@@ -2177,7 +2177,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   which the book's proof begins ("We simply observe that"), which the book does not prove; the rest
   of the proof is the book's: the first inequality of (D.2) for `∂_w u` with the order `k - α`
   (`propositionD1_fractional_foldr`) and `|∂_w Φ(t, ·) ∗ u| ≤ |∇^k Φ(t, ·) ∗ u|`. The case `α ∈ ℕ`
-  is `propositionD5_integer_of_lifting` (below).
+  is `propositionD5_integer_of_lifting` (below). With the observation supplied by `liftingObservation` (below), the
+  proposition holds without hypothesis: `propositionD5_fractional` (`AppD/PropositionD5.lean`).
 - **Proposition D.5 for `α ∈ ℕ`** (`propositionD5_integer_of_lifting`, `AppD/PropositionD5Integer.lean`): for
   `q ∈ (1, ∞)` and `α, k ∈ ℕ`, `α < k`, `u ∈ W^{α,q}(ℝ^d)` with its weak derivatives (`IsSobolevFamilyLp`) and the norm
   (B.1) of the family along words (`integerSobolevFamilyNorm`), from the first conjunct of the observation at
@@ -2186,7 +2187,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   ∂_w Φ(t, ·) ∗ u` (the definition of `distribHeatFlow`; the equality of AKM.txt 30022-30036), and
   `|∂_w Φ(t, ·) ∗ u|² ≤ |∇^k Φ(t, ·) ∗ u|²` summed over the `d^k` words (filled gap: the passage from the components of
   `∇^k u` to its norm). The right-hand side is the `L²(dt/t)` square function of (D.1) with
-  `(t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|)² = t^{k−α} heatGradSq k t u x`. `α = 0` is included.
+  `(t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|)² = t^{k−α} heatGradSq k t u x`. `α = 0` is included. With the observation supplied
+  by `liftingObservation` (for `α = 0` it is `‖u‖_{L^q} ≤ ‖u‖_{L^q}`), the proposition holds without hypothesis:
+  `propositionD5_integer` (`AppD/PropositionD5.lean`).
 - **The observation of the proof of Proposition D.5** (`liftingObservation_statement`, `AppD/LiftingObservation.lean`;
   named input, ruling D5-obs, batch st-lift, statement approved by lc-coord2 2026-12-11 on lc-chk's check check-st-lift.md, 14 MATCH + 1 NOTE): AKM.txt 30018-30020, "We simply
   observe that `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`", part of the heat kernel characterization cited from
@@ -2211,8 +2214,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `AppD/LiftingTaylorKernel.lean`), the uniform bounds of the tests `P ∗ ∂ TH` by Minkowski and a weighted Schur test
   with power weights, the logarithms absorbed by `0 < β < 1` (`AppD/LiftingKernelBounds.lean`,
   `AppD/LiftingSchurTest.lean`, `AppD/LiftingDualKernel.lean`, `AppD/LiftingTestBounds.lean`), and cutoffs for tests
-  without compact support (`AppD/LiftingCutoff.lean`); for `d = 0` the seminorm vanishes. The consumers
-  `propositionD5_integer_of_lifting` and `propositionD5_fractional_of_lifting` still take the observation as a hypothesis.
+  without compact support (`AppD/LiftingCutoff.lean`); for `d = 0` the seminorm vanishes. It is supplied to
+  `propositionD5_integer_of_lifting` and `propositionD5_fractional_of_lifting` in `propositionD5_integer` and
+  `propositionD5_fractional` (`AppD/PropositionD5.lean`).
 
 ## Appendix B: Definition B.4 for `α = 1` and Remark B.6 on balls and on open subsets of a ball (`AppB/DivergenceRepresentation.lean`)
 
