@@ -1071,6 +1071,21 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   statement. The random form uses `homogenizedMatrix P`.
 - **Theorem 6.15**: the Neumann problem in weak form, `∫_U ∇ψ·(a^ε∇u^ε − ā∇u) = 0` for every `ψ ∈ H¹(U)`; the print has no
   proof (Exercise 6.16), and `neumannTwoScaleX` is the random variable of the adaptation of the proof of Theorem 6.11.
+- **Lemma 6.13, the random form** (`Ch06/Sec03/RandomForms.lean`): the random form follows from the stochastic input of
+  Section 6.3, `lemma613RandomAt_of_section63StochasticInputAt` (fixed `d ≥ 2`, `Λ`) and
+  `lemma_6_13_random_of_stochastic_input`. `Z_ε = C (c¹_ε X_ε₊ + c²_ε Y_ε₊)`, the coefficients of `boundaryLayerBound`, with
+  `γ` as in the proof (AKM 16402–16438): `γ = 1/p` if `α > 1/p`; `γ = α − σ`, `β = 1/2 + α − 1/p − 3σ`, if `α ≤ 1/p`, taken
+  `≥ 0` as `lemma_6_13_statement` requires (for `α − σ ≤ 0`, (6.49) holds with the exponent `0`). The factors `|log ε|^{1/2}`
+  (`d = 2`) are absorbed by `ε^{α − 1/p}` resp. `ε^σ`. The input's real `X_ε`, `Y_ε` enter through their positive parts.
+- **Theorem 6.11, the random form** (`Ch06/Sec03/RandomForms.lean`): the random form follows from the stochastic input of
+  Section 6.3, `theorem611RandomAt_of_section63StochasticInputAt` and `theorem_6_11_random_of_stochastic_input`.
+  `X_ε = C (ε^α (1 + X_ε₊) + Z_ε)` (`dirichletTwoScaleX`, AKM 16185–16200), `Z_ε` as for Lemma 6.13 with `β = α ∧ 1/2`;
+  `ā = homogenizedMatrix P` is symmetric with ellipticity `[1, Λ]` (`homogenizedMatrix_symmetric_elliptic`).
+- **Theorem 6.15, the random form** (`Ch06/Sec03/RandomForms.lean`): the random form follows from the stochastic input of
+  Section 6.3, `theorem615RandomAt_of_section63StochasticInputAt` and `theorem_6_15_random_of_stochastic_input`.
+  `X_ε = C (ε^α (1 + X_ε₊) + c¹_ε X_ε₊ + c²_ε (1 + Y_ε₊))` (`neumannTwoScaleX`: the flux layer norm and `1 + X²_ε`), with the
+  rates of (6.37). The three statements are `∀ d Λ, 2 ≤ d → 1 ≤ Λ → <form> d Λ` with the forms `section63StochasticInputAt`,
+  `lemma613RandomAt`, `theorem611RandomAt`, `theorem615RandomAt` (`..._iff_forall`, `Iff.rfl`).
 - **(6.41)**: `∂_{x_k}(u ∗ ζ_ε)` is written `ζ_ε ∗ ∂_k u` (equal for `u ∈ W^{1,p}`); **(6.40)**: the boundary condition
   `v^ε = w^ε − u` on `∂U` is `v^ε − (w^ε − u) ∈ H¹₀(U)`.
 - **Norms**: `‖·‖_{H¹(U)}` is `w1pNorm U 2` (`‖·‖_{L²} + Σ_i ‖∂_i ·‖_{L²}`) and `‖f‖_{W^{α,p}(ℝ^d)}` is
@@ -1214,6 +1229,19 @@ Proofs so far:
   (`proposition_6_2_stationary`): same gradient, no larger cell norm; the gradient bound is (3.87) on unit lattice cells
   (`exists_corrector_grad_lattice_cell_tail`, from the filled step "(3.87) on every ball of radius `ρ ≥ 1`", Section 4.6
   below). At `Λ = 1`, `ā = 1` and all fields vanish. The random forms are not proved yet.
+- **Remark 6.5, (6.25) for `d ≥ 3`** (in progress until the random forms are assembled; `twoScaleXOn_stochastic_bound`,
+  `StationaryCorrectorFields.ae_twoScaleXOn_le`, `StationaryCorrectorFields.osBound_twoScaleBound`,
+  `Ch06/Sec04/RandomTwoScaleX.lean`): for `d ≥ 3`, `Λ ≥ 1` there is `δ(d, Λ) > 0` such that for every bounded `U` and
+  `p > 2`, `X_{ε,p}(U) ≤ O_{2+δ}(C)` (`twoScaleXOn`, (6.23)), with one choice of correctors and flux correctors
+  (`StationaryCorrectorFields`) for every `ε ∈ (0, 1/2]` and `p`, in the form of the conjunct
+  `twoScaleXOn U ε p D.φ D.S ≤ ENNReal.ofReal (X p ε a)` of `section_6_4_stochastic_input_statement` and
+  `section_6_3_stochastic_input_statement`. The proof is the printed one ("by Theorem 4.1, Proposition 6.2 and
+  Lemma A.4"): the cube `εn + 2ε□₀` is covered by the `3^d` unit cells around `n` (`eLpNorm_rescaled_cube_le`), the
+  constant `(φ_e ∗ Φ_{1/ε})(0)` of (6.17) is bounded by the Gaussian cell weights (`lintegral_heatKernel_mul_enorm_le`),
+  the unit-cell bounds of `StationaryCorrectorFields` are summed by Lemma A.4 on `ℤ^d` (`osBound_tsum_countable`,
+  `summable_and_osBound_heatCellSum`) and on the at most `(2R₀ + 5)^d ε^{-d}` lattice points of (6.23) after
+  `OsBound.rpow` with `q = 2p/(p − 2)`. The random variable is the explicit majorant `twoScaleBound` (no supremum over
+  `e`); `d = 2` is not covered.
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
@@ -2253,7 +2281,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Hölder's inequality in space and time and Proposition D.2 (`propositionD2_fractional`) for the remainder;
   (D.24) with the contraction of the heat flow, the time `τ` taken in `(1/2, 1)` (the book: one `τ` between `1/4`
   and `1/2`; a FILL). The case `u ∈ L^p(ℝ^d)` is `propositionD1_fractional` (`S = {[]}`). Route audited
-  2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], is not formalized (see the
+  2026-12-08. The second inequality of (D.2) is proved from the corrected (D.25) (named input; see the
   entry below). (D.1) for
   `α ∈ ℕ`: the first inequality is `propositionD1_integer_lower` (Step 2, statement batch b7, rework rw05, audit
   ra20); the second inequality is `propositionD1_integer_upper` (Step 1, statement batch b7; see the entry
@@ -2331,8 +2359,9 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - **Proposition D.1, the second inequality of (D.2), and (D.25)** (batch st-d2u). The statement
   `propositionD1_fractional_upper_statement` (`AppD/PropositionD1FractionalUpperStatement.lean`) is on the class and
   with the integrand of `propositionD1_distribution`: `(∫_0^1 t^{pα/2} ‖u ∗ Φ(t, ·)‖^p_{L^p} dt/t)^{1/p} ≤ C ‖u‖_{W^{−α,p}}`,
-  `α = m + β`, `p ∈ (1, ∞)` (statement only; proof open). Its printed proof (Step 2, AKM.txt 29967-29991) rests on
-  (D.25), "Δ^m f = u, f ∈ W^{2m−α,p}_loc, [f]_{W^{2m−α,p}} ⩽ C‖u‖_{W^{−α,p}}", which is false as printed:
+  `α = m + β`, `p ∈ (1, ∞)` (proved from the named input `besselLift_statement`; see below). Its printed proof
+  (Step 2, AKM.txt 29967-29991) rests on (D.25),
+  "Δ^m f = u, f ∈ W^{2m−α,p}_loc, [f]_{W^{2m−α,p}} ⩽ C‖u‖_{W^{−α,p}}", which is false as printed:
   ERRATUM E-D.25 (lc-chk2; lc-coord2 ruling, option (a)). Under the dilation `u ↦ u(·/λ)` the left side scales like
   `λ^{α+d/p}` and the right side is at most of order `λ^{d/p}` (the norm (B.4) is tested against the full norm (B.3),
   which contains `‖g‖_{L^q}`); example `d = 1`, `p = 3`, `α = 1/2`, `m = 1`. The corrected (D.25) is the named input
@@ -2343,6 +2372,14 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `m` is `M`, and `k ≤ 2M < k + 2`, `k > α` (written `m < k`) are kept as printed. In the
   printed route the term `j = M` of `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F` is the printed display, and the
   terms `j < M` are added (lc-chk2's item 2). Status: named input, statement approved (lc-chk MATCH, re-batch (a)).
+  The second inequality of (D.2) is proved from it: `propositionD1_fractional_upper_of_besselLift`
+  (`AppD/PropositionD1FractionalUpper.lean`), the printed route of Step 2 with the book's free `k > α` taken as
+  `k = m + 1` and `M = ⌊(m + 2)/2⌋` (a choice). The heat flow of the lift,
+  `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F`, is `distribHeatFlow_eq_of_besselLift` (Filled gap d2u F1, as
+  d1u F2: `iterLaplacian_eq_sum` and `distribHeatFlow_eq_of_representation`; FILL ROUTE check lc-chk2 d2u: SOUND). The
+  term `j = M` is the printed display ((D.4) with `k = 2M`, `propositionD2_fractional`; `exists_lintegral_kconv_top_le`).
+  The terms `j < M` (ERRATUM E-D.25) are bounded with all derivatives on the kernel (`k = m + 1` gives `2j ≤ m < α`):
+  Young and `‖∂^{2j}Φ(t)‖_{L¹} = c t^{−j}` (`exists_lintegral_kconv_low_le`). The constant depends on `(α, p, d)` only.
 - **The observation of the proof of Proposition D.5** (`liftingObservation_statement`, `AppD/LiftingObservation.lean`;
   named input, ruling D5-obs, batch st-lift, statement approved by lc-coord2 2026-12-11 on lc-chk's check check-st-lift.md, 14 MATCH + 1 NOTE): AKM.txt 30018-30020, "We simply
   observe that `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`", part of the heat kernel characterization cited from
@@ -5247,6 +5284,21 @@ Remark 8.14, `MemLp` with every normalized norm, and erratum 8.5-a). Book lines 
   backward cylinders (AKM 20222-20229; team C's b24 `greenHolderGain_statement` with (E.3), not merged), `γp`, `Kp` fixed
   before the constant; besides the open inputs of the `d ≥ 3` entry. Route audit ra210: PASS; the named input is
   discharged by `nashHolderOscillationPar_of_holderGain` once team C's `greenHolderGain_statement` (b24) is proved.
+- **Theorem 8.16, the printed random form** (`theorem_8_16_random : theorem_8_16_random_statement`,
+  `Ch08/Sec05/Theorem816Random.lean`; statement `Ch08/Sec05/Statements.lean`, approved by lc-coord2 13 Dec, lc-chk
+  APPROVED-COMMIT a44470f7, cards k816r-S/P, route audit ra-k816r PASS). AKM 20072-20090: for `s ∈ (0, d)` the bounds
+  (8.55)-(8.57) hold whenever `½|x − y| > X_s(x)` (resp. `X_s(x) ∨ X_s(y) < ¼|x − y|`). The proof is the print's
+  ("Theorem 3.3 + (8.59)"): the random scale is that of Theorem 3.3 (`lipschitzScale_exists`, `Λ > 1`, a jointly measurable
+  `X ≥ 1` with `X ≤ O_s(C)`), and `theorem_8_16` applies almost surely with `LipschitzEstimateAbove a X CL`.
+- **Theorem 8.16 for `G = ellipticGreenOf P` with (E.8) and the `d = 2` Hölder input discharged**
+  (`theorem_8_16_ellipticGreenOf'`, `d ≥ 3`; `theorem_8_16_ellipticGreenOf_two'`, `d = 2`, every `Λ ≥ 1`;
+  `Ch08/Sec05/Theorem816GreenClosed.lean`, card k816g, written by WC, route audit ra-k816g PASS). The conclusions of the two
+  entries above, same constant, with (E.8) (`GreenGradientEnergyBound`) from `greenGradientEnergyBound_of_propositionE1
+  propositionE1_holds` at `α₂ = (2Λ)⁻¹` (AKM 30198-30237) and, for `d = 2`, `NashHolderOscillationPar` from
+  `nashHolderOscillationPar_two_of_pos` (`Ch08/Sec06/Theorem820Proved.lean`, every `Λ > 0`; `nashHolderOscillationPar_two`
+  is its case `Λ > 1`), with `γp`, `Kp` fixed by `Λ` before the constant. Remaining named inputs: the joint measurability of
+  `∇ₓP` and `∇_y∇ₓP`, `MixedTimeSq` and `MixedTimeWeighted`. These forms only show that `theorem_8_16` applies to
+  `DG = greenGradOf DxP`, `DDG = greenMixedOf DDP`; the approved `theorem_8_16_statement` does not need them.
 - **Lemmas 8.1 and 8.2 at a general centre** (`Ch08/Sec05/CentredCaccioppoli.lean`, `lemma_8_1_at`, `lemma_8_2_at`, plan
   task M3). Filled gap: the book applies Lemmas 8.1 and 8.2 on `Q_r(t, x)` (AKM 18817 and Section 8.5) without comment. The
   proof translates the solution and the coefficient field (`a(x₀ + ·)`), applies `lemma_8_1`/`lemma_8_2`, and translates
