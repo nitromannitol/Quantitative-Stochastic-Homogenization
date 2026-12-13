@@ -1792,6 +1792,12 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `Y = O_σ`, `σ < d`, which is `O_s(C r^{-d/2})` only for `s ≤ σ/d < 1`. So the book's "implies the lemma for such
   `α` and `s`" does not give `s ∈ [1, 2)` for the quadratic term. That range stays open; it is not shown false.
   The same point limits (4.4) of Theorem 4.1 to `s < 1` by the book's argument.
+  Statement erratum E-4.138-s (AKM 11316-11319; cross-referenced with E-4.4-s): (4.138) is proved for s ∈ (0, 1). For s ∈ [1, 2) the printed step (the triangle inequality with (4.128)) bounds
+  the nonnegative quadratic term `½∫Φ_r δ·aδ` only as `O_{s/2}(Cr^{−d})`, s/2 < 1 (ERRATUM E-4.4-s / E-4.138-s). Not
+  shown false. Slightly larger s is reachable in d ⩾ 3 through (4.5); not pursued (no consumer).
+  The range `α ∈ (0, d/2]` is statement erratum E-4.25-alpha (DEVIATIONS.md). `lemma_4_25_energy` also states the
+  almost sure integrability of `Φ_{x,r} G_ξ·aG_ξ` (so its `∫` is a genuine integral), proved by the energy bound of the
+  Gaussian masks (`ae_j1Mask_heatKernel`).
 - The constants are chosen before the law, and the statements hold for every `S : HomogenizationData P`. The
   hypothesis `Fluc(s, d/2)` of Lemma 4.17 is discharged for every law (`exists_uniform_flucEstimateAt_half_dim`).
 - **Consequences.**
@@ -1973,7 +1979,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   proved for arbitrary `e, p, q` (`Theorem41Polarization.lean`); the slopes `−e`, `½e_k` and `½(½e_k − e)` stay in `B₁`,
   and `J1Structure.J1_smul_smul` brings `p − e` back to `B₁`.
 - **(4.4) only for `s < 1`.** It is (4.127) at `(−e, 0)` together with the energy reading of Lemma 4.25, whose range is
-  `s < 1` by the book's argument (Lemma 4.25 section). `s ∈ [1, 2)` stays open.
+  `s < 1` by the book's argument (Lemma 4.25 section). Statement erratum E-4.4-s (AKM 11171-11173; cross-referenced
+  with E-4.138-s): (4.4) is proved for s ∈ (0, 1). For s ∈ [1, 2) the printed step (the triangle inequality with (4.128)) bounds
+  the nonnegative quadratic term `½∫Φ_r δ·aδ` only as `O_{s/2}(Cr^{−d})`, s/2 < 1 (ERRATUM E-4.4-s / E-4.138-s). Not
+  shown false. Slightly larger s is reachable in d ⩾ 3 through (4.5); not pursued (no consumer).
 - **A slip in (4.132)** (ruled by lean-coord). The book interpolates (3.87), `O_{2+ε}(C)`, and (4.2), `O_{s₁}(C r^{-d/2})`
   with `s₁ < 2`, by Lemma A.3 and states `|∫Φ_{x,r}∇φ_e| ≤ O_s(C r^{-d/s̄})` for every `s < s̄ = 2 + ε`. At the decay
   `r^{-d/s̄}` Lemma A.3 forces the weight `t = 2/s̄` and gives only `s < s̄²/(2(s̄ − 1)) = 2 + ε²/(2 + 2ε)`, which is below

@@ -116,7 +116,9 @@ declaration and module. By chapter:
   Proposition 3.2), Proposition 3.21 and Lemma 3.23. Statements (i)–(iii) of Theorem 3.8, the higher
   regularity theory, hold for every `k`, with a random scale that depends on `k`.
 - **Chapter 4.** Theorem 4.1 in the form (4.2) with `s = 1`, Proposition 4.3, Lemma 4.4, Definitions
-  4.2 and 4.7 to 4.9, Propositions 4.10 to 4.12, Lemmas 4.13, 4.19, 4.21 and 4.23. Parts (i) and (iii) of
+  4.2 and 4.7 to 4.9, Propositions 4.10 to 4.12, Lemmas 4.13, 4.19, 4.21 and 4.23, and Lemma 4.25
+  with the statement errata E-4.4-s, E-4.138-s and E-4.25-alpha (for `α ≤ d/2`, (4.138) for `s < 1`,
+  a variational form at `α = d`; for `α > d/2` the step (4.140) is wrong). Parts (i) and (iii) of
   Theorem 4.6, its part (iv) in the form (5.85), and the estimate (4.126) of Theorem 4.24 with
   `p = 2` and `s = 1` are proved.
 - **Chapter 5.** Scalar white noise on `L²` (Definition 5.1), the Cramér–Wold lemma (Lemma 5.2),
@@ -157,14 +159,12 @@ declaration and module. By chapter:
   A scale for Lemma 3.17 shared with all orders of Theorem 3.8 remains open.
 - **Chapter 4.** Theorem 4.6 is in progress: parts (i)–(iii) are proved with constants chosen
   before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. Theorem 4.1 is in progress:
-  (4.2) and (4.3) are proved for every `s < 2`, (4.4) for `s < 1`, (4.5) for `d ≥ 3`, (4.6), and
-  (4.7) with `log` in place of `log^{1/2}`; (4.4) for `s ≥ 1` and (4.7) with `log^{1/2}` are open.
+  (4.2) and (4.3) are proved for every `s < 2`, (4.4) for `s < 1` (statement erratum E-4.4-s), (4.5)
+  for `d ≥ 3`, (4.6), and (4.7) with `log` in place of `log^{1/2}`; (4.7) with `log^{1/2}` is open.
   Theorem 4.24 is in progress: (4.126) with `p = 2` is proved for every integer order, at every
   `s < 2` above `d/2`, with `O_{2+δ}` below `d/2`, and with `|log ε|^{1/2}` at `d/2`. Lemma 4.22 is in
   progress: it is proved when the construction exponent lies below the exponent of the fluctuation
-  estimate. Lemma 4.25 is in progress: it is proved for `α ≤ d/2`, with (4.138) for `s < 1`, and in
-  a variational form at `α = d`; for `α > d/2` the book's proof has a wrong step, (4.140), and the
-  statement is expected to fail. Lemma 4.20 and Proposition 4.27 are not started; the book's
+  estimate. Lemma 4.20 and Proposition 4.27 are not started; the book's
   proof of Proposition 4.27 uses the wrong step (4.140).
 - **Chapter 5.** Proposition 5.14 is in progress: the corrected smooth-test form of (5.20) is proved
   by the book's construction from the Haar coefficients, a joint law of scalar white noise and an
