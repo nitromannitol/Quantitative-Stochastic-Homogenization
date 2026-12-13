@@ -331,8 +331,8 @@ near-minimizer selection (`exists_eq_zeroTraceFlatness`; ruling qa-358r G9d, con
 growth of every element of `A_k(H_e)` by `(i)_k` and (3.27) on half balls
 (`scalarRms_growth_of_near_halfSpaceHarmonic`); the dyadic sum and `φ := φ_{r₀}`
 (`scalarRms_sub_fixed_le_halfSpace`). As in the model, the selected `p_{j−1}` is bounded in
-`L̲²(E_{θ^{j+1} R})` by `((1/θ)^{d/2} + 1) ‖u_j‖` (in place of the book's `L^∞` bound, of which
-only this consequence is used).
+`L̲²(E_{θ^{j+1} R})` by `((1/θ)^{d/2} + 1) ‖u_j‖_{L̲²(E_{θ^j R})}`
+(in place of the book's `L^∞` bound, of which only this consequence is used).
 
 Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely
 that of Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is

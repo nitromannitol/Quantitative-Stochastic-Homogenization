@@ -7508,9 +7508,10 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   solution `u` with zero trace on `B_R ∩ ∂H_e`, some `φ ∈ A_k(H_e)` with zero trace and
   `‖u − φ‖_{L̲²(E_r)} ⩽ C (r/R)^{k+1−δ/2} ‖u‖_{L̲²(E_R)}`, `r ∈ [r₀, R]` (the form of `HalfStatementIIIPrime`).
   `exists_correction_step_halfSpace` (selection in `Ā_k⁰`, a linear subspace of `Ā_k` closed under the
-  near-minimizer selection, `exists_eq_zeroTraceFlatness`; condition 2), `isSolutionHalfBall_zero_of_mem_zeroTraceHarmonicPolys`
-  (`(ii)_k` preserves the trace), `exists_correction_iteration_halfSpace`, `estimate_3_73_halfSpace`,
-  `scalarRms_growth_of_near_halfSpaceHarmonic`, `scalarRms_dyadic_step_halfSpace`, `scalarRms_dyadic_sum_halfSpace`,
+  near-minimizer selection, `exists_eq_zeroTraceFlatness`; condition 2),
+  `isSolutionHalfBall_zero_of_mem_zeroTraceHarmonicPolys` (`(ii)_k` preserves the trace),
+  `exists_correction_iteration_halfSpace`, `estimate_3_73_halfSpace`, `scalarRms_growth_of_near_halfSpaceHarmonic`,
+  `scalarRms_dyadic_step_halfSpace`, `scalarRms_dyadic_sum_halfSpace`,
   `scalarRms_sub_fixed_le_halfSpace`; the pure real lemmas of the model are reused. Constants: `θ^{−d/2}` of the
   model is written `(1/θ)^{d/2}` (`scalarRms_halfBall_dir_le`), `2^{d/2}` likewise; as in the model, the book's
   `L^∞` bound on `p_{j−1}` enters only through its `L̲²` consequence.
@@ -7521,6 +7522,15 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   polynomial of v_r vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
   infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in (3.146) do not decay
   at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1.
+- **Theorem 3.38, the (3.48)-analogue on `H_e` above a random scale, zero data**
+  (`Ch03/Sec05/Theorem338Implication348Random.lean`, namespace `QSH.HalfSpace348`, plan row H12b; ruling
+  'qa-358r G9d'), AKM 6518-6623 via 7962: `halfStatementIIIPrime_of_halfStatements`: `HalfStatementI` and
+  `HalfStatementII` at `k` give `HalfStatementIIIPrime` at `k`, as the model `implication_348_random`:
+  `H50_zeroTrace_halfSpace` ((3.146)⁰ above the random scale, the role of `equation_3_50`) and
+  `implication_348_halfSpace` at `r₀ = max(X_I, X_II, X₅₀, H)` (the book's `r₀ = H ∨ X_s`; `H` deterministic for
+  the smallness conditions, `exists_scale_rpow_le_three`; `osBound_max`, `osBound_of_le_const`), with
+  `δ ⩽ min(δ_I, δ_II, δ₀)`; `(ii)_k` is used for `p ∈ Ā_k⁰ ⊆ Ā_k(H_e)` with its trace clause at `q = p`. Filled gap
+  G9d as in the previous row (mark text in the docstring); no DEVIATIONS/ERRATA row.
 - **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
   radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
   (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
