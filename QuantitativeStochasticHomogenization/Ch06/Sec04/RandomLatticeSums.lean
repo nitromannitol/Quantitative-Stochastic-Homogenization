@@ -2,6 +2,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.CubeLattice
 import QuantitativeStochasticHomogenization.Ch06.Sec01.LatticeCellNorms
 import QuantitativeStochasticHomogenization.Ch04.Sec06.HeatScaleSummation
 import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevSquareFunction
+import QuantitativeStochasticHomogenization.Ch04.Sec03.PeriodicAverages
+import QuantitativeStochasticHomogenization.Ch06.Sec04.RandomCorrectorData
 
 /-!
 # Section 6.4: lattice sums of cube norms and Lemma A.4
@@ -23,6 +25,15 @@ generic part of their bounds, for any field and any finite set of lattice points
 * `osBound_finset_sum_lemmaA4`, `osBound_weighted_lq_finset_sum`: Lemma A.4 for finite sums
   (`osBound_integral_lemmaA4` for a counting measure, every exponent), and the bound
   `(w ∑_{i ∈ I} Y_i^q)^{1/q} ≤ O_s((C_{s/q} V)^{1/q} θ)` when `Y_i ≤ O_s(θ)` and `w |I| ≤ V`.
+* The heat average `(F ∗ Φ_{1/ε})(0)` of the rescaled corrector (6.17): the Gaussian comparisons
+  `heatKernel_zero_le_of_le`, `heatKernel_zero_le_cell`; the bound by unit-cell norms
+  `enorm_integral_heatKernel_le_heatCellTerm` (the lattice cells and the Cauchy-Schwarz
+  inequality on a cell of volume one); `osBound_heatCellTerm` (Lemma A.4); the almost sure
+  integrability for every `ε` on one event, `ae_integrable_heatCell`.
+* `cubeMeanL2_rescaledCorrector_le`: `‖φ^ε‖_{L̲²(εn + 2ε□₀)}` bounded by `cubeCellTerm`, the sum
+  of the cell norms of the `3^d` cells and of the heat term; `osBound_cubeCellTerm`.
+* `IsStationaryRandomField.heatCell_inputs`: the hypotheses of these bounds for the cell norms
+  `(∫_{m + □₀} g(F))^{1/2}` of a stationary field `F` with a unit-cell bound `O_s(θ)`.
 -/
 
 open MeasureTheory
@@ -313,5 +324,429 @@ theorem osBound_weighted_lq_finset_sum [IsProbabilityMeasure P] {ι : Type*} [Me
   exact h4
 
 end LemmaA4
+
+/-! ## The heat average of the rescaled corrector -/
+
+/-- The constant `(2e)^d` of the Gaussian comparison `heatKernel_zero_le_cell`. -/
+def heatCellWeight (d : ℕ) : ℝ := (2 * Real.exp 1) ^ d
+
+theorem heatCellWeight_pos : 0 < heatCellWeight d := by
+  unfold heatCellWeight
+  positivity
+
+theorem heatKernel_zero_eq {r : ℝ} (hr : 0 < r) (y : Vec d) :
+    heatKernel 0 r y = (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ *
+      Real.exp (-euclideanSq y / (4 * r ^ 2)) := by
+  have h : (r ^ 2) ^ (-(d : ℝ) / 2) = (r ^ d)⁻¹ := by
+    rw [← Real.rpow_natCast r 2, ← Real.rpow_mul hr.le,
+      show ((2 : ℕ) : ℝ) * (-(d : ℝ) / 2) = -(d : ℝ) by push_cast; ring,
+      Real.rpow_neg hr.le, Real.rpow_natCast]
+  unfold heatKernel euclideanHeatKernel
+  rw [sub_zero, Real.mul_rpow (by positivity) (by positivity), h]
+
+theorem heatKernel_zero_pos {r : ℝ} (hr : 0 < r) (y : Vec d) : 0 < heatKernel 0 r y := by
+  rw [heatKernel_zero_eq hr]
+  exact mul_pos (mul_pos (Real.rpow_pos_of_pos (by positivity) _) (inv_pos.2 (pow_pos hr d)))
+    (Real.exp_pos _)
+
+theorem measurable_heatKernel_zero (r : ℝ) : Measurable (heatKernel (0 : Vec d) r) := by
+  have h : Continuous (heatKernel (0 : Vec d) r) := by
+    unfold heatKernel euclideanHeatKernel euclideanSq dot
+    fun_prop
+  exact h.measurable
+
+private theorem euclideanSq_nonneg_rls (y : Vec d) : 0 ≤ euclideanSq y := by
+  unfold euclideanSq dot
+  exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+
+/-- **A larger scale**: `Φ_{0,r} ≤ (r'/r)^d Φ_{0,r'}` for `0 < r ≤ r'`. -/
+theorem heatKernel_zero_le_of_le {r r' : ℝ} (hr : 0 < r) (hrr : r ≤ r') (y : Vec d) :
+    heatKernel 0 r y ≤ (r' / r) ^ d * heatKernel 0 r' y := by
+  have hr' : 0 < r' := hr.trans_le hrr
+  rw [heatKernel_zero_eq hr, heatKernel_zero_eq hr']
+  have hE : Real.exp (-euclideanSq y / (4 * r ^ 2)) ≤
+      Real.exp (-euclideanSq y / (4 * r' ^ 2)) := by
+    refine Real.exp_le_exp.2 ?_
+    rw [neg_div, neg_div, neg_le_neg_iff]
+    exact div_le_div_of_nonneg_left (euclideanSq_nonneg_rls y) (mul_pos four_pos (pow_pos hr 2))
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr.le hrr 2) (by norm_num))
+  have h1 : (r' / r) ^ d * (r' ^ d)⁻¹ = (r ^ d)⁻¹ := by
+    rw [div_pow]
+    field_simp
+  have hc : 0 ≤ (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ :=
+    mul_nonneg (Real.rpow_nonneg (by positivity) _) (inv_nonneg.2 (pow_pos hr d).le)
+  calc (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ * Real.exp (-euclideanSq y / (4 * r ^ 2))
+      ≤ (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ *
+          Real.exp (-euclideanSq y / (4 * r' ^ 2)) := mul_le_mul_of_nonneg_left hE hc
+    _ = _ := by rw [← h1]; ring
+
+/-- **Neighbouring points**: for `r ≥ 1` and `|yᵢ - y'ᵢ| ≤ 1`,
+`Φ_{0,r}(y) ≤ (2e)^d Φ_{0,2r}(y')`, from `|y'|² ≤ 2|y|² + 2d`. -/
+theorem heatKernel_zero_le_cell {r : ℝ} (hr : 1 ≤ r) {y y' : Vec d}
+    (hyy : ∀ i, |y i - y' i| ≤ 1) :
+    heatKernel 0 r y ≤ heatCellWeight d * heatKernel 0 (2 * r) y' := by
+  have hr0 : 0 < r := by linarith
+  rw [heatKernel_zero_eq hr0, heatKernel_zero_eq (by linarith : (0 : ℝ) < 2 * r), heatCellWeight]
+  have hS : 0 ≤ euclideanSq y := euclideanSq_nonneg_rls y
+  have hS' : euclideanSq y' ≤ 2 * euclideanSq y + 2 * d := by
+    simp only [euclideanSq, dot]
+    have h : ∀ i, y' i * y' i ≤ 2 * (y i * y i) + 2 := fun i => by
+      have h1 := (abs_le.1 (hyy i)).1
+      have h2 := (abs_le.1 (hyy i)).2
+      nlinarith [sq_nonneg (2 * y i - y' i),
+        mul_nonneg (by linarith : (0 : ℝ) ≤ 1 - (y i - y' i))
+          (by linarith : (0 : ℝ) ≤ 1 + (y i - y' i))]
+    calc ∑ i, y' i * y' i ≤ ∑ i, (2 * (y i * y i) + 2) := Finset.sum_le_sum fun i _ => h i
+      _ = 2 * ∑ i, y i * y i + 2 * d := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
+          Fintype.card_fin, nsmul_eq_mul]
+        ring
+  have hexp : Real.exp (-euclideanSq y / (4 * r ^ 2)) ≤
+      Real.exp 1 ^ d * Real.exp (-euclideanSq y' / (4 * (2 * r) ^ 2)) := by
+    rw [Real.exp_one_pow, ← Real.exp_add]
+    refine Real.exp_le_exp.2 ?_
+    have hr2 : 1 ≤ r ^ 2 := one_le_pow₀ hr
+    have hnum : 0 ≤ 16 * r ^ 2 * d - euclideanSq y' + 4 * euclideanSq y := by
+      nlinarith [mul_nonneg (sub_nonneg.2 hr2) (Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
+    have e : (d : ℝ) + -euclideanSq y' / (4 * (2 * r) ^ 2) - -euclideanSq y / (4 * r ^ 2) =
+        (16 * r ^ 2 * d - euclideanSq y' + 4 * euclideanSq y) / (16 * r ^ 2) := by
+      field_simp
+      ring
+    have := div_nonneg hnum (by positivity : (0 : ℝ) ≤ 16 * r ^ 2)
+    linarith
+  have h2 : (2 * Real.exp 1) ^ d * ((2 * r) ^ d)⁻¹ = Real.exp 1 ^ d * (r ^ d)⁻¹ := by
+    rw [mul_pow, mul_pow, mul_inv,
+      show (2 : ℝ) ^ d * Real.exp 1 ^ d * ((2 ^ d)⁻¹ * (r ^ d)⁻¹) =
+        (2 ^ d * (2 ^ d)⁻¹) * (Real.exp 1 ^ d * (r ^ d)⁻¹) by ring,
+      mul_inv_cancel₀ (by positivity), one_mul]
+  have hc : 0 ≤ (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ :=
+    mul_nonneg (Real.rpow_nonneg (by positivity) _) (inv_nonneg.2 (pow_pos hr0 d).le)
+  calc (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ * Real.exp (-euclideanSq y / (4 * r ^ 2))
+      ≤ (4 * Real.pi) ^ (-(d : ℝ) / 2) * (r ^ d)⁻¹ *
+          (Real.exp 1 ^ d * Real.exp (-euclideanSq y' / (4 * (2 * r) ^ 2))) :=
+        mul_le_mul_of_nonneg_left hexp hc
+    _ = (4 * Real.pi) ^ (-(d : ℝ) / 2) * (Real.exp 1 ^ d * (r ^ d)⁻¹) *
+          Real.exp (-euclideanSq y' / (4 * (2 * r) ^ 2)) := by ring
+    _ = _ := by rw [← h2]; ring
+
+theorem measurable_cellIndex_one : Measurable (cellIndex (d := d) 1) :=
+  measurable_pi_iff.mpr fun i =>
+    Int.measurable_floor.comp (((measurable_pi_apply i).div_const 1).add_const _)
+
+theorem abs_sub_le_one_of_mem_latticeCell {m : LatticeIndex d} {y y' : Vec d}
+    (hy : y ∈ latticeCell 1 m) (hy' : y' ∈ latticeCell 1 m) (i : Fin d) : |y i - y' i| ≤ 1 := by
+  obtain ⟨h1, h2⟩ := hy i
+  obtain ⟨h3, h4⟩ := hy' i
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- **The heat average by lattice cells**: for `r ≥ 1`,
+`∫ Φ_{0,r} |G| ≤ ∫ (2e)^d Φ_{0,2r}(y) ‖G‖_{L²([y])} dy`, `[y]` the unit cell of `y`: on a cell,
+`Φ_{0,r}` is below the cell average of `(2e)^d Φ_{0,2r}`, and `‖G‖_{L¹} ≤ ‖G‖_{L²}` on a cell
+of volume one. -/
+theorem lintegral_heatKernel_mul_enorm_le {r : ℝ} (hr : 1 ≤ r) {G : Vec d → ℝ}
+    (hG : Measurable G) :
+    ∫⁻ y, ENNReal.ofReal (heatKernel 0 r y) * ‖G y‖ₑ ≤
+      ∫⁻ y, ENNReal.ofReal (heatCellWeight d * heatKernel 0 (2 * r) y) *
+        eLpNorm G 2 (volume.restrict (latticeCell 1 (cellIndex 1 y))) := by
+  have split : ∀ F : Vec d → ℝ≥0∞, ∫⁻ y, F y = ∑' m, ∫⁻ y in latticeCell 1 m, F y := fun F => by
+    rw [← lintegral_iUnion (fun m => measurableSet_latticeCell 1 m)
+      pairwise_disjoint_latticeCell_one, iUnion_latticeCell_one, Measure.restrict_univ]
+  set W : Vec d → ℝ≥0∞ := fun y => ENNReal.ofReal (heatCellWeight d * heatKernel 0 (2 * r) y)
+    with hW
+  have hWm : Measurable W :=
+    ENNReal.measurable_ofReal.comp ((measurable_heatKernel_zero _).const_mul _)
+  rw [split, split]
+  refine ENNReal.tsum_le_tsum fun m => ?_
+  have hcell := measurableSet_latticeCell (d := d) 1 m
+  have hprob : IsProbabilityMeasure (volume.restrict (latticeCell 1 m)) :=
+    ⟨by rw [Measure.restrict_apply_univ, volume_latticeCell_one]⟩
+  have hpt : ∀ y ∈ latticeCell 1 m,
+      ENNReal.ofReal (heatKernel 0 r y) ≤ ∫⁻ y' in latticeCell 1 m, W y' := by
+    intro y hy
+    calc ENNReal.ofReal (heatKernel 0 r y)
+        = ∫⁻ _ in latticeCell 1 m, ENNReal.ofReal (heatKernel 0 r y) := by
+          rw [setLIntegral_const, volume_latticeCell_one, mul_one]
+      _ ≤ ∫⁻ y' in latticeCell 1 m, W y' :=
+          setLIntegral_mono hWm fun y' hy' => ENNReal.ofReal_le_ofReal
+            (heatKernel_zero_le_cell hr (abs_sub_le_one_of_mem_latticeCell hy hy'))
+  calc ∫⁻ y in latticeCell 1 m, ENNReal.ofReal (heatKernel 0 r y) * ‖G y‖ₑ
+      ≤ ∫⁻ y in latticeCell 1 m, (∫⁻ y' in latticeCell 1 m, W y') * ‖G y‖ₑ :=
+        setLIntegral_mono (measurable_const.mul hG.enorm) fun y hy => by
+          gcongr
+          exact hpt y hy
+    _ = (∫⁻ y' in latticeCell 1 m, W y') * ∫⁻ y in latticeCell 1 m, ‖G y‖ₑ :=
+        lintegral_const_mul _ hG.enorm
+    _ ≤ (∫⁻ y' in latticeCell 1 m, W y') * eLpNorm G 2 (volume.restrict (latticeCell 1 m)) := by
+        gcongr
+        rw [← eLpNorm_one_eq_lintegral_enorm]
+        · exact eLpNorm_le_eLpNorm_of_exponent_le one_le_two
+        · exact hG.aestronglyMeasurable
+    _ = ∫⁻ y in latticeCell 1 m,
+          W y * eLpNorm G 2 (volume.restrict (latticeCell 1 (cellIndex 1 y))) := by
+        rw [← lintegral_mul_const _ hWm]
+        refine setLIntegral_congr_fun hcell fun y hy => ?_
+        simp only [(mem_latticeCell_iff one_pos).1 hy]
+
+/-- The heat average of `f` with `|f| ≤ ∑_k |G_k|`, by the lattice cells. -/
+theorem enorm_integral_heatKernel_mul_le {r : ℝ} (hr : 1 ≤ r) {f : Vec d → ℝ} {ι : Type*}
+    (s : Finset ι) {G : ι → Vec d → ℝ} (hG : ∀ k, Measurable (G k))
+    (hfG : ∀ y, |f y| ≤ ∑ k ∈ s, |G k y|) :
+    ‖∫ y, heatKernel 0 r y * f y‖ₑ ≤ ∑ k ∈ s, ∫⁻ y,
+      ENNReal.ofReal (heatCellWeight d * heatKernel 0 (2 * r) y) *
+        eLpNorm (G k) 2 (volume.restrict (latticeCell 1 (cellIndex 1 y))) := by
+  calc ‖∫ y, heatKernel 0 r y * f y‖ₑ ≤ ∫⁻ y, ‖heatKernel 0 r y * f y‖ₑ :=
+        enorm_integral_le_lintegral_enorm _
+    _ ≤ ∫⁻ y, ∑ k ∈ s, ENNReal.ofReal (heatKernel 0 r y) * ‖G k y‖ₑ := lintegral_mono fun y => by
+        rw [enorm_mul, Real.enorm_of_nonneg (heatKernel_nonneg _ _ _), ← Finset.mul_sum]
+        gcongr
+        rw [Real.enorm_eq_ofReal_abs]
+        calc ENNReal.ofReal |f y| ≤ ENNReal.ofReal (∑ k ∈ s, |G k y|) :=
+              ENNReal.ofReal_le_ofReal (hfG y)
+          _ = ∑ k ∈ s, ‖G k y‖ₑ := by
+              rw [ENNReal.ofReal_sum_of_nonneg fun k _ => abs_nonneg _]
+              simp only [Real.enorm_eq_ofReal_abs]
+    _ = ∑ k ∈ s, ∫⁻ y, ENNReal.ofReal (heatKernel 0 r y) * ‖G k y‖ₑ :=
+        lintegral_finsetSum _ fun k _ =>
+          (measurable_heatKernel_zero r).ennreal_ofReal.mul (hG k).enorm
+    _ ≤ _ := Finset.sum_le_sum fun k _ => lintegral_heatKernel_mul_enorm_le hr (hG k)
+
+/-- **The heat term**: `∫ (2e)^d Φ_{0,2/ε}(y) c_{[y]} dy` for unit-cell values `c`, the bound of
+the heat average `(F ∗ Φ_{1/ε})(0)` of (6.17) by the unit-cell norms `c_m` of `F`. -/
+def heatCellTerm (c : LatticeIndex d → ℝ) (ε : ℝ) : ℝ :=
+  ∫ y, heatCellWeight d * heatKernel 0 (2 * ε⁻¹) y * c (cellIndex 1 y)
+
+theorem heatCellTerm_nonneg {c : LatticeIndex d → ℝ} (hc0 : ∀ m, 0 ≤ c m) (ε : ℝ) :
+    0 ≤ heatCellTerm c ε :=
+  integral_nonneg fun _ =>
+    mul_nonneg (mul_nonneg heatCellWeight_pos.le (heatKernel_nonneg _ _ _)) (hc0 _)
+
+/-- Integrability at every scale from integrability at the integer scales `N + 1`. -/
+theorem integrable_heatCell_of_forall_nat {c : LatticeIndex d → ℝ} (hc0 : ∀ m, 0 ≤ c m)
+    (hN : ∀ N : ℕ, Integrable fun y => heatKernel 0 ((N : ℝ) + 1) y * c (cellIndex 1 y))
+    {r : ℝ} (hr : 0 < r) (w : ℝ) :
+    Integrable fun y => w * heatKernel 0 r y * c (cellIndex 1 y) := by
+  have hrN : r ≤ (⌈r⌉₊ : ℝ) + 1 := (Nat.le_ceil r).trans (by linarith)
+  have hcm : Measurable fun y => c (cellIndex 1 y) :=
+    (measurable_of_countable c).comp measurable_cellIndex_one
+  refine ((hN ⌈r⌉₊).const_mul (|w| * (((⌈r⌉₊ : ℝ) + 1) / r) ^ d)).mono'
+    (((measurable_heatKernel_zero r).const_mul w).mul hcm).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun y => ?_)
+  rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (heatKernel_nonneg _ _ _),
+    abs_of_nonneg (hc0 _)]
+  calc |w| * heatKernel 0 r y * c (cellIndex 1 y)
+      ≤ |w| * ((((⌈r⌉₊ : ℝ) + 1) / r) ^ d * heatKernel 0 ((⌈r⌉₊ : ℝ) + 1) y) *
+          c (cellIndex 1 y) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+          (heatKernel_zero_le_of_le hr hrN y) (abs_nonneg w)) (hc0 _)
+    _ = _ := by ring
+
+/-- The lattice-cell bound of `lintegral_heatKernel_mul_enorm_le` as a real number. -/
+theorem lintegral_heatCell_eq_ofReal {G : Vec d → ℝ} {c : LatticeIndex d → ℝ}
+    (hc0 : ∀ m, 0 ≤ c m)
+    (hGc : ∀ m, eLpNorm G 2 (volume.restrict (latticeCell 1 m)) = ENNReal.ofReal (c m))
+    {ε : ℝ}
+    (hi : Integrable fun y => heatCellWeight d * heatKernel 0 (2 * ε⁻¹) y * c (cellIndex 1 y)) :
+    ∫⁻ y, ENNReal.ofReal (heatCellWeight d * heatKernel 0 (2 * ε⁻¹) y) *
+        eLpNorm G 2 (volume.restrict (latticeCell 1 (cellIndex 1 y))) =
+      ENNReal.ofReal (heatCellTerm c ε) := by
+  simp_rw [hGc]
+  rw [heatCellTerm, ofReal_integral_eq_lintegral_ofReal hi (Filter.Eventually.of_forall fun y =>
+    mul_nonneg (mul_nonneg heatCellWeight_pos.le (heatKernel_nonneg _ _ _)) (hc0 _))]
+  refine lintegral_congr fun y => ?_
+  rw [ENNReal.ofReal_mul (mul_nonneg heatCellWeight_pos.le (heatKernel_nonneg _ _ _))]
+
+/-- **The heat average `(f ∗ Φ_{1/ε})(0)`** for `ε ∈ (0, 1]` and `|f| ≤ ∑_k |G_k|`, where
+`‖G_k‖_{L²(m + □₀)} = c_k(m)`: `|(f ∗ Φ_{1/ε})(0)| ≤ ∑_k heatCellTerm c_k ε`. -/
+theorem enorm_integral_heatKernel_le_heatCellTerm {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    {f : Vec d → ℝ} {ι : Type*} (s : Finset ι) {G : ι → Vec d → ℝ} (hG : ∀ k, Measurable (G k))
+    (hfG : ∀ y, |f y| ≤ ∑ k ∈ s, |G k y|) {c : ι → LatticeIndex d → ℝ}
+    (hc0 : ∀ k m, 0 ≤ c k m)
+    (hGc : ∀ k m, eLpNorm (G k) 2 (volume.restrict (latticeCell 1 m)) = ENNReal.ofReal (c k m))
+    (hi : ∀ k, Integrable fun y =>
+      heatCellWeight d * heatKernel 0 (2 * ε⁻¹) y * c k (cellIndex 1 y)) :
+    ‖∫ y, heatKernel 0 ε⁻¹ y * f y‖ₑ ≤ ENNReal.ofReal (∑ k ∈ s, heatCellTerm (c k) ε) := by
+  refine (enorm_integral_heatKernel_mul_le ((one_le_inv₀ hε).2 hε1) s hG hfG).trans
+    (le_of_eq ?_)
+  rw [ENNReal.ofReal_sum_of_nonneg fun k _ => heatCellTerm_nonneg (hc0 k) ε]
+  exact Finset.sum_congr rfl fun k _ => lintegral_heatCell_eq_ofReal (hc0 k) (hGc k) (hi k)
+
+/-! ## The cube norm of the rescaled corrector -/
+
+/-- The bound of `‖φ^ε‖_{L̲²(εn + 2ε□₀)}` by unit-cell values `c`: the `3^d` cells of the cube
+and the heat term. -/
+def cubeCellTerm (c : LatticeIndex d → ℝ) (ε : ℝ) (n : LatticeIndex d) : ℝ :=
+  ∑ m ∈ neighbourOffsets d, c (n + m) + heatCellTerm c ε
+
+/-- **The cube norm of the rescaled corrector** (6.17): for `ε ∈ (0, 1]`, `|f| ≤ ∑_k |G_k|`
+with `‖G_k‖_{L²(m + □₀)} = c_k(m)` and the heat terms integrable,
+`‖f^ε‖_{L̲²(εn + 2ε□₀)} ≤ ∑_k cubeCellTerm c_k ε n`. -/
+theorem cubeMeanL2_rescaledCorrector_le {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {f : Vec d → ℝ}
+    (hf : Measurable f) {ι : Type*} (s : Finset ι) {G : ι → Vec d → ℝ}
+    (hG : ∀ k, Measurable (G k)) (hfG : ∀ y, |f y| ≤ ∑ k ∈ s, |G k y|)
+    {c : ι → LatticeIndex d → ℝ} (hc0 : ∀ k m, 0 ≤ c k m)
+    (hGc : ∀ k m, eLpNorm (G k) 2 (volume.restrict (latticeCell 1 m)) = ENNReal.ofReal (c k m))
+    (hi : ∀ k, Integrable fun y =>
+      heatCellWeight d * heatKernel 0 (2 * ε⁻¹) y * c k (cellIndex 1 y))
+    (n : LatticeIndex d) :
+    cubeMeanL2 ε (rescaledCorrector ε f) (ε • latticeShift n) ≤
+      ENNReal.ofReal (∑ k ∈ s, cubeCellTerm (c k) ε n) := by
+  set μ := PDE.normalizedVolumeOn (cube (ε • latticeShift n) (2 * ε)) with hμ
+  have : IsProbabilityMeasure μ :=
+    PDE.isProbabilityMeasure_normalizedVolumeOn_of_pos_of_lt_top
+      (pos_iff_ne_zero.2 (volume_cube_ne_zero _ (by linarith))) (volume_cube_lt_top _ _)
+  have hGs : ∀ k, Measurable fun x => |G k (ε⁻¹ • x)| := fun k =>
+    continuous_abs.measurable.comp ((hG k).comp (measurable_const_smul _))
+  have hfs : Measurable fun x => f (ε⁻¹ • x) := hf.comp (measurable_const_smul _)
+  have h1 : cubeMeanL2 ε (rescaledCorrector ε f) (ε • latticeShift n) ≤
+      eLpNorm (fun x => ∑ k ∈ s, |G k (ε⁻¹ • x)| +
+        |∫ y, heatKernel 0 ε⁻¹ y * f y|) 2 μ := by
+    unfold cubeMeanL2 PDE.eLpMeanNormOn
+    refine eLpNorm_mono_real (hfs.sub measurable_const).aestronglyMeasurable fun x => ?_
+    rw [Real.norm_eq_abs]
+    unfold rescaledCorrector
+    refine abs_sub_le_iff.2 ⟨?_, ?_⟩
+    · linarith [le_abs_self (f (ε⁻¹ • x)), neg_abs_le (∫ y, heatKernel 0 ε⁻¹ y * f y),
+        hfG (ε⁻¹ • x)]
+    · linarith [neg_abs_le (f (ε⁻¹ • x)), le_abs_self (∫ y, heatKernel 0 ε⁻¹ y * f y),
+        hfG (ε⁻¹ • x)]
+  have hsum : (fun x => ∑ k ∈ s, |G k (ε⁻¹ • x)|) = ∑ k ∈ s, fun x => |G k (ε⁻¹ • x)| := by
+    ext x
+    simp [Finset.sum_apply]
+  have h2 : eLpNorm (fun x => ∑ k ∈ s, |G k (ε⁻¹ • x)| + |∫ y, heatKernel 0 ε⁻¹ y * f y|) 2 μ ≤
+      ∑ k ∈ s, ENNReal.ofReal (∑ m ∈ neighbourOffsets d, c k (n + m)) +
+        ENNReal.ofReal (∑ k ∈ s, heatCellTerm (c k) ε) := by
+    refine (eLpNorm_add_le (f := fun x => ∑ k ∈ s, |G k (ε⁻¹ • x)|)
+      (g := fun _ => |∫ y, heatKernel 0 ε⁻¹ y * f y|) one_le_two).trans (add_le_add ?_ ?_)
+    · rw [hsum]
+      refine (eLpNorm_sum_le one_le_two).trans
+        (Finset.sum_le_sum fun k _ => ?_)
+      calc eLpNorm (fun x => |G k (ε⁻¹ • x)|) 2 μ
+          ≤ cubeMeanL2 ε (fun x => G k (ε⁻¹ • x)) (ε • latticeShift n) :=
+            eLpNorm_mono (hGs k).aestronglyMeasurable fun x => by
+              simp [Real.norm_eq_abs]
+        _ ≤ _ := cubeMeanL2_comp_inv_smul_le hε (hG k) n
+        _ = ENNReal.ofReal (∑ m ∈ neighbourOffsets d, c k (n + m)) := by
+            rw [ENNReal.ofReal_sum_of_nonneg fun m _ => hc0 k _]
+            exact Finset.sum_congr rfl fun m _ => hGc k _
+    · rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero μ), measure_univ,
+        ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal_abs, abs_abs,
+        ← Real.enorm_eq_ofReal_abs]
+      exact enorm_integral_heatKernel_le_heatCellTerm hε hε1 s hG hfG hc0 hGc hi
+  refine (h1.trans h2).trans (le_of_eq ?_)
+  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ => Finset.sum_nonneg fun m _ => hc0 k _,
+    ← ENNReal.ofReal_add (Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun m _ => hc0 k _)
+      (Finset.sum_nonneg fun k _ => heatCellTerm_nonneg (hc0 k) ε),
+    ← Finset.sum_add_distrib]
+  rfl
+
+/-! ## The random heat and cube terms (Lemma A.4) -/
+
+section RandomHeat
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+
+/-- **Lemma A.4 for the heat integral of cell variables**: if `c_m ≤ O_s(θ)` for every cell,
+then almost surely `y ↦ w Φ_{0,r}(y) c_{[y]}` is integrable and its integral is
+`O_s(C_s w θ)`. -/
+theorem osBound_integral_heatKernel_cell [IsProbabilityMeasure P]
+    {c : LatticeIndex d → Ω → ℝ} {s θ : ℝ} (hc0 : ∀ m ω, 0 ≤ c m ω)
+    (hc : ∀ m, OsBound P (c m) s θ) {r w : ℝ} (hr : 0 < r) (hw : 0 < w) :
+    (∀ᵐ ω ∂P, Integrable fun y => w * heatKernel 0 r y * c (cellIndex 1 y) ω) ∧
+      OsBound P (fun ω => ∫ y, w * heatKernel 0 r y * c (cellIndex 1 y) ω) s
+        (lemmaA4Const s * (w * θ)) := by
+  have hpos : ∀ y : Vec d, 0 < w * heatKernel 0 r y := fun y =>
+    mul_pos hw (heatKernel_zero_pos hr y)
+  have hcm : Measurable fun q : Ω × LatticeIndex d => c q.2 q.1 :=
+    measurable_from_prod_countable_left fun m => (hc m).1
+  have hXm : Measurable (Function.uncurry fun (y : Vec d) (ω : Ω) =>
+      w * heatKernel 0 r y * c (cellIndex 1 y) ω) :=
+    (((measurable_heatKernel_zero r).const_mul w).comp measurable_fst).mul
+      (hcm.comp (measurable_snd.prodMk (measurable_cellIndex_one.comp measurable_fst)))
+  have hθi : Integrable fun y : Vec d => w * heatKernel 0 r y * θ :=
+    ((integrable_heatKernel 0 hr).const_mul w).mul_const θ
+  have hθint : ∫ y : Vec d, w * heatKernel 0 r y * θ = w * θ := by
+    rw [integral_mul_const, integral_const_mul, integral_heatKernel 0 hr, mul_one]
+  have hθ := (hc 0).scale_pos
+  obtain ⟨h1, h2⟩ := osBound_integral_lemmaA4 (P := P) (μ := volume)
+    (θ := fun y => w * heatKernel 0 r y * θ) hXm (fun y ω => mul_nonneg (hpos y).le (hc0 _ ω))
+    (((measurable_heatKernel_zero r).const_mul w).mul_const θ) hθi
+    (by rw [hθint]; exact mul_pos hw hθ) (fun y => (hc (cellIndex 1 y)).const_mul (hpos y))
+  rw [hθint] at h2
+  exact ⟨h1, h2⟩
+
+/-- **One event for every scale**: almost surely `y ↦ w Φ_{0,r}(y) c_{[y]}` is integrable for
+every `r > 0` and `w`. -/
+theorem ae_integrable_heatCell [IsProbabilityMeasure P] {c : LatticeIndex d → Ω → ℝ} {s θ : ℝ}
+    (hc0 : ∀ m ω, 0 ≤ c m ω) (hc : ∀ m, OsBound P (c m) s θ) :
+    ∀ᵐ ω ∂P, ∀ r : ℝ, 0 < r → ∀ w : ℝ,
+      Integrable fun y => w * heatKernel 0 r y * c (cellIndex 1 y) ω := by
+  have h : ∀ᵐ ω ∂P, ∀ N : ℕ,
+      Integrable fun y => heatKernel 0 ((N : ℝ) + 1) y * c (cellIndex 1 y) ω := by
+    refine ae_all_iff.2 fun N => ?_
+    filter_upwards [(osBound_integral_heatKernel_cell hc0 hc (r := (N : ℝ) + 1) (w := 1)
+      (by positivity) one_pos).1] with ω hω
+    simpa only [one_mul] using hω
+  filter_upwards [h] with ω hω r hr w
+  exact integrable_heatCell_of_forall_nat (fun m => hc0 m ω) hω hr w
+
+/-- **The heat term is `O_s`** (Lemma A.4). -/
+theorem osBound_heatCellTerm [IsProbabilityMeasure P] {c : LatticeIndex d → Ω → ℝ} {s θ : ℝ}
+    (hc0 : ∀ m ω, 0 ≤ c m ω) (hc : ∀ m, OsBound P (c m) s θ) {ε : ℝ} (hε : 0 < ε) :
+    OsBound P (fun ω => heatCellTerm (fun m => c m ω) ε) s
+      (lemmaA4Const s * (heatCellWeight d * θ)) :=
+  (osBound_integral_heatKernel_cell hc0 hc (mul_pos two_pos (inv_pos.2 hε))
+    heatCellWeight_pos).2
+
+/-- The scale `(3^d + C_s (2e)^d) θ` of `osBound_cubeCellTerm`. -/
+def cubeCellScale (d : ℕ) (s θ : ℝ) : ℝ := (3 ^ d + lemmaA4Const s * heatCellWeight d) * θ
+
+/-- **The cube term is `O_s`** for `s ≥ 1`: the `3^d` cells and the heat term. -/
+theorem osBound_cubeCellTerm [IsProbabilityMeasure P] {c : LatticeIndex d → Ω → ℝ} {s θ : ℝ}
+    (hs : 1 ≤ s) (hc0 : ∀ m ω, 0 ≤ c m ω) (hc : ∀ m, OsBound P (c m) s θ) {ε : ℝ}
+    (hε : 0 < ε) (n : LatticeIndex d) :
+    OsBound P (fun ω => cubeCellTerm (fun m => c m ω) ε n) s (cubeCellScale d s θ) := by
+  have h1 := osBound_finset_sum (neighbourOffsets d) ⟨0, by simp [neighbourOffsets]⟩ hs
+    (fun m _ => hc (n + m))
+  have h := osBound_add h1 (osBound_heatCellTerm hc0 hc hε) hs
+  refine h.mono_scale (le_of_eq ?_)
+  rw [Finset.sum_const, card_neighbourOffsets, nsmul_eq_mul, cubeCellScale]
+  push_cast
+  ring
+
+end RandomHeat
+
+/-- **The inputs of the cube and heat bounds for a stationary field**: for a stationary field `F`
+(Definition 3.14), a measurable `g ≥ 0` with `(∫_{□₀} g(F))^{1/2} ≤ O_s(θ)` and `g(F)` almost
+surely integrable on `□₀`, the cell norms `c_m = (∫_{m + □₀} g(F))^{1/2}` satisfy
+`c_m ≤ O_s(θ)` for every `m`, and almost surely `‖(g(F))^{1/2}‖_{L²(m + □₀)} = c_m` for every
+`m` and the heat terms are integrable at every scale. -/
+theorem IsStationaryRandomField.heatCell_inputs {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    {S : Type*} [MeasurableSpace S] {F : CoefficientField d Λ → Vec d → S}
+    (hP : LawHypotheses P) (hF : IsStationaryRandomField P F) {g : S → ℝ} (hg : Measurable g)
+    (hg0 : ∀ v, 0 ≤ g v) {s θ : ℝ}
+    (hOs : OsBound P (fun a => Real.sqrt (∫ x in unitCell d, g (F a x))) s θ)
+    (hint : ∀ᵐ a ∂P, IntegrableOn (fun x => g (F a x)) (unitCell d)) :
+    (∀ m, OsBound P (fun a => Real.sqrt (∫ x in latticeCell 1 m, g (F a x))) s θ) ∧
+      ∀ᵐ a ∂P, (∀ m, eLpNorm (fun x => Real.sqrt (g (F a x))) 2
+          (volume.restrict (latticeCell 1 m)) =
+            ENNReal.ofReal (Real.sqrt (∫ x in latticeCell 1 m, g (F a x)))) ∧
+        ∀ r : ℝ, 0 < r → ∀ w : ℝ, Integrable fun y => w * heatKernel 0 r y *
+          Real.sqrt (∫ x in latticeCell 1 (cellIndex 1 y), g (F a x)) := by
+  have : IsProbabilityMeasure P := hP.1
+  have hc : ∀ m, OsBound P (fun a => Real.sqrt (∫ x in latticeCell 1 m, g (F a x))) s θ :=
+    fun m => hF.osBound_sqrt_latticeCell hP hg hOs m
+  refine ⟨hc, ?_⟩
+  have hcell : ∀ᵐ a ∂P, ∀ m, IntegrableOn (fun x => g (F a x)) (latticeCell 1 m) :=
+    ae_all_iff.2 fun m => hF.ae_integrableOn_latticeCell hP hint m
+  filter_upwards [hcell, ae_integrable_heatCell (fun m a => Real.sqrt_nonneg _) hc]
+    with a ha hb
+  refine ⟨fun m => ?_, hb⟩
+  have hFa : Measurable (F a) := hF.1.comp (measurable_const.prodMk measurable_id)
+  have hsq : IntegrableOn (fun x => Real.sqrt (g (F a x)) ^ 2) (latticeCell 1 m) :=
+    (ha m).congr_fun (fun x _ => (Real.sq_sqrt (hg0 _)).symm) (measurableSet_latticeCell 1 m)
+  have hGm : Measurable fun x => Real.sqrt (g (F a x)) := (hg.comp hFa).sqrt
+  rw [eLpNorm_restrict_two_eq_ofReal_sqrt hGm.aestronglyMeasurable hsq,
+    setIntegral_congr_fun (measurableSet_latticeCell 1 m) fun x _ => Real.sq_sqrt (hg0 (F a x))]
 
 end QSH
