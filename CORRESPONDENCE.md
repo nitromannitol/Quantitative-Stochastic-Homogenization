@@ -819,6 +819,14 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   extension to all slopes, using invariance under adding a spatial constant to the flux. The scale has the stated stretched-exponential
   bound.
   Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  Filled gap (route (A) of fill (3), approved lc-coord2 2026-12-12): (6.13) small scales:
+  Lemma 6.1 Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per
+  AKM 15618-15620. `QSH.exists_fluxCorrector_smallScale_bound` gives one scale `X ≥ 1` with
+  `X ≤ O_s(Cs)` above which the Gaussian energies of `∇S_e` at times `r ≥ R²` and the small-scale
+  integral `∫ smallIntegrand R (∇S_e)` are `O((1 + log R)²)`; the weight `W_R` is dominated by
+  Gaussian shells of time at most `R²`. Modules `Ch06/Sec01/Proposition62SmallScaleLargeTime.lean`
+  (716 lines, Gaussian kernel tools and the part `t > 1` of the heat Hessian integral) and
+  `Ch06/Sec01/Proposition62SmallScale.lean` (883 lines).
 - Proposition 6.2, stationary flux potential (restated as printed, lc-coord 9 Dec 01:51Z). For
   `d ≥ 3` and `Λ > 1`, `proposition_6_2_stationary` states the book's form: for each unit slope and
   each flux corrector `S` there exists a flux corrector `T` with the same gradient, a potential that
