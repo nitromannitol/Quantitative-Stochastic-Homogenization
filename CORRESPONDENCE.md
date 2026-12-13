@@ -11,6 +11,11 @@ The material of Appendix A, of the opening of Chapter 4 and of Section 4.2 liste
 from [einstein-relation-lean](https://github.com/nitromannitol/einstein-relation-lean); the header
 of each module names the source files and commits.
 
+The ellipticity constant. The standing assumption of the book (AKM 523) fixes a constant `Λ > 1`;
+AKM 1258 restates the constants as `Λ ⩾ 1`. The Lean statements follow AKM 523 and assume `1 < Λ`
+(ruling of 13 Dec 2026 on the records audit). The case `Λ = 1` (`a = Id` a.e., correctors zero)
+is degenerate; where a statement is stated for `1 ≤ Λ`, its entry says how that case is proved.
+
 ## Appendix A: The O_s Notation (`AppA/OsNotation.lean`)
 
 - **(A.1), `OsBound P X s θ`.** The measurability of `X` and the positivity of `s` and `θ` are part
@@ -1546,6 +1551,7 @@ Proofs so far:
   is `(m + 1) 3^{-m}`, which is not bounded by `C 3^{-m}`. This is a mistake in the book; for
   `d = 4`, (1.41) holds with `C (m + 1) 3^{-m}` in place of `C 3^{-m}` (`proposition_1_11_four`),
   the minimal correction. The limit `E[E(m)] → 0`, the only use of (1.41), is proved for every `d`.
+  Erratum E-1.41-d4 (DEVIATIONS.md); the printed `d = 4` bound is not shown to fail.
 - `E[E(m)] → 0` as printed: since `ω` is nonincreasing (`antitone_omegaModulus`) and bounded by `Λ/2`,
   the sum in (1.41) is at most `C 3^{-(m - ⌊m/2⌋)} + C ω(⌈⌊m/2⌋/2⌉)` (`sum_omega_le_split`, split at
   `m/2`), and `ω(n) → 0` by (1.28): `ω(n) ≤ d Σ_i |E μ(□_n, e_i) - μ̄(e_i)|` since the matrix
@@ -6479,7 +6485,8 @@ Statements: the approved drafts qa-b3d (STATEMENTS row 2026-12-13T11:53Z), token
   (Proposition 1.10, Lemma 1.13 and Lemma 1.16) gives the square root of that quantity: (1.40)
   bounds `‖a∇v - āp‖_{Ĥ̲^{-1}(□_m)}` and `‖∇v - p‖_{Ĥ̲^{-1}(□_m)}` by `3^m (C 3^{-2m} + C E(m))^{1/2}`,
   (1.45) bounds `‖v - ℓ_p‖_{L̲²(□_m)}` by the latter, and Lemma 1.16 on `□_m` has the constant `C 3^m`
-  and is linear in these norms. Theorem 1.17 uses `E′(ε)^{1/2}`, in line with this form. The
+  and is linear in these norms. Theorem 1.17 uses `E′(ε)^{1/2}`, in line with this form (erratum
+  E-1.53, DEVIATIONS.md). The
   minimizer is `v = ℓ_p + u` with gradient `p + g`, as in Proposition 1.10.
 
 The printed bound (1.53) fails even for $q=1$. Fix $d\ge2$ and $\Lambda=3$, and let
