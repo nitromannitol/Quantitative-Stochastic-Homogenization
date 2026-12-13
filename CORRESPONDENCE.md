@@ -8190,7 +8190,7 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
 
 ## Appendix B: Lemma B.17 (`AppB/LemmaB17.lean`)
 
-- **Lemma B.17** (`QSH.lemma_B_17_statement`, approved qa-b17, lc-coord2 option (a)): weak `-Δu = f` in `B_1` with
+- **Lemma B.17** (`QSH.lemma_B_17_statement`, statement approved by lc-coord2 2026-12-13 on lc-chk's MATCH (qa-b17, NOTE 1 (a))): weak `-Δu = f` in `B_1` with
   `f ∈ L²(B_1)`, `u ∈ H¹(B_1)`; conclusion `u ∈ H²(V)` for every `V` with `closure V ⊆ B_1` and (B.12) with `w2pNorm` on
   `B_{1/2}`, `C(d)`. `2 ≤ d` is not printed (B.17 also holds for d = 1): the library's standing convention, as in
   `proposition_B_18_statement` (lc-chk qa-b17 NOTE 1). Proof `QSH.lemma_B_17` by the printed route (AKM 28570-28571):

@@ -13,7 +13,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakProduct
 # Lemma B.17 (interior `H²` estimate)
 
 Armstrong–Kuusi–Mourrat, Appendix B, Lemma B.17 (AKM.txt 28560-28571), statement
-`lemma_B_17_statement` (approved, qa-b17), proof `lemma_B_17`.
+`lemma_B_17_statement` (statement approved by lc-coord2 2026-12-13 on lc-chk's MATCH, qa-b17,
+NOTE 1 (a)), proof `lemma_B_17`.
 
 The printed proof: "Since `∂_j u` satisfies the equation `-Δ∂_j u = ∂_j f`, the Caccioppoli estimate
 (Lemma C.2) gives the result." It is followed step by step:
