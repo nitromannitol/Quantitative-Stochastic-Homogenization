@@ -10,8 +10,8 @@ route). For `u = ∑_{l ∈ S} ∂^l f_l`, `f_l ∈ L^p`, `α = m + β`, and a w
 (`eLpNorm_restrict_le_testSup`), the pairing transfer and the cutoff bound of piece B1, and the test
 bound `‖Φ(t, ·) ∗ ∂^ν h‖_{W^{α,q}} ≤ C (t^{-(|ν|+α)/2} + 1) ‖h‖_{L^q}`
 (`exists_fractionalSobolevNorm_heatSmooth_foldr_le`). The Gagliardo part of the test bound is
-scale-exact: `∫ min(1, |z|/√t)^q |z|^{-d-βq} dz ≤ c t^{-βq/2}`, by splitting at `|z| = √t`
-(`exists_lintegral_kernel_le_scale`).
+scale-exact: `∫ min(1, |z|/√t)^q |z|^{-d-βq} dz ≤ c t^{-βq/2}`, by the dilation `z = √t y` of
+`exists_lintegral_kernel_le` (`exists_lintegral_kernel_le_scale`).
 -/
 
 open MeasureTheory Filter Set
@@ -23,70 +23,55 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-! ## The kernel `|z|^{-d-σp}` split at `|z| = θ` -/
+/-! ## The kernel `|z|^{-d-σp}` at the scale `θ` -/
 
-/-- **The integral against `|z|^{-d-σp}`** of a function bounded by `|z|^p B` and by `A`, split at
-`|z| = θ`: `≤ c₁ θ^{p-σp} B + c₂ θ^{-σp} A`. -/
+/-- **The integral against `|z|^{-d-σp}`** of a function bounded by `|z|^p B` and by `A`, at the
+scale `θ`: `≤ c₁ θ^{p-σp} B + c₂ θ^{-σp} A`, by the dilation `z = θ y` of
+`exists_lintegral_kernel_le`. -/
 theorem exists_lintegral_kernel_le_scale (hd : 0 < d) {σ p : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1)
     (hp : 1 < p) :
     ∃ c₁ c₂ : ℝ, 0 ≤ c₁ ∧ 0 ≤ c₂ ∧ ∀ θ : ℝ, 0 < θ → ∀ (F : Vec d → ℝ≥0∞) (A B : ℝ≥0∞),
       (∀ z, F z ≤ ENNReal.ofReal (euclideanNorm z ^ p) * B) → (∀ z, F z ≤ A) →
       ∫⁻ z, ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) * F z ≤
         ENNReal.ofReal (c₁ * θ ^ (p - σ * p)) * B + ENNReal.ofReal (c₂ * θ ^ (-(σ * p))) * A := by
-  have hp0 : 0 < p := by linarith
-  have hγ : 0 < p - σ * p := by nlinarith
-  obtain ⟨c₁, hc₁, h₁⟩ := exists_lintegral_rpow_lt_le (d := d) hd hγ
-  obtain ⟨c₂, hc₂, h₂⟩ := exists_lintegral_rpow_ge_le (d := d) hd (mul_pos hσ0 hp0)
-  refine ⟨c₁, c₂, hc₁.le, hc₂.le, fun θ hθ F A B hB hA => ?_⟩
-  set S₁ : Set (Vec d) := {z | 0 < euclideanNorm z ∧ euclideanNorm z < θ} with hS₁
-  set S₂ : Set (Vec d) := {z | θ ≤ euclideanNorm z} with hS₂
-  have hm : Measurable (euclideanNorm : Vec d → ℝ) := euclideanNorm_continuous.measurable
-  have hS₁m : MeasurableSet S₁ :=
-    (measurableSet_lt measurable_const hm).inter (measurableSet_lt hm measurable_const)
-  have hS₂m : MeasurableSet S₂ := measurableSet_le measurable_const hm
-  have hpt : ∀ z, ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) * F z ≤
-      S₁.indicator (fun z => ENNReal.ofReal (euclideanNorm z ^ (p - σ * p - d)) * B) z +
-        S₂.indicator (fun z => ENNReal.ofReal (euclideanNorm z ^ (-(d : ℝ) - σ * p)) * A) z := by
-    intro z
-    have hr := zero_le_euclideanNorm z
-    have he : -((d : ℝ) + σ * p) ≠ 0 := by
-      have : (0 : ℝ) < d + σ * p := by positivity
-      linarith
-    rcases hr.lt_or_eq with hr | hr
-    · by_cases h1 : euclideanNorm z < θ
-      · have hz : z ∈ S₁ := ⟨hr, h1⟩
-        rw [indicator_of_mem hz]
-        refine le_add_right ?_
-        calc ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) * F z
-            ≤ ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) *
-                (ENNReal.ofReal (euclideanNorm z ^ p) * B) := by gcongr; exact hB z
-          _ = _ := by
-              rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add hr]
-              congr 3
-              ring
-      · have hz : z ∈ S₂ := le_of_not_gt h1
-        rw [indicator_of_mem hz]
-        refine le_add_left ?_
-        calc ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) * F z
-            ≤ ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) * A := by
-              gcongr; exact hA z
-          _ = _ := by congr 3; ring
-    · rw [← hr, Real.zero_rpow he, ENNReal.ofReal_zero, zero_mul]
-      exact zero_le
-  calc ∫⁻ z, ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) * F z
-      ≤ ∫⁻ z, (S₁.indicator (fun z => ENNReal.ofReal (euclideanNorm z ^ (p - σ * p - d)) * B) z +
-          S₂.indicator (fun z => ENNReal.ofReal (euclideanNorm z ^ (-(d : ℝ) - σ * p)) * A) z) :=
-        lintegral_mono hpt
-    _ = (∫⁻ z in S₁, ENNReal.ofReal (euclideanNorm z ^ (p - σ * p - d))) * B +
-          (∫⁻ z in S₂, ENNReal.ofReal (euclideanNorm z ^ (-(d : ℝ) - σ * p))) * A := by
-        rw [lintegral_add_left ((((hm.pow_const _).ennreal_ofReal).mul_const _).indicator hS₁m),
-          lintegral_indicator hS₁m, lintegral_indicator hS₂m,
-          lintegral_mul_const _ (hm.pow_const _).ennreal_ofReal,
-          lintegral_mul_const _ (hm.pow_const _).ennreal_ofReal]
-    _ ≤ _ := by
-        gcongr
-        · exact h₁ θ hθ
-        · exact h₂ θ hθ
+  obtain ⟨c₁, c₂, hc₁, hc₂, hK⟩ := exists_lintegral_kernel_le (d := d) hd hσ0 hσ1 hp
+  refine ⟨c₁, c₂, hc₁, hc₂, fun θ hθ F A B hB hA => ?_⟩
+  have hθ0 : ∀ a : ℝ, 0 ≤ θ ^ a := fun a => Real.rpow_nonneg hθ.le a
+  have hn : ∀ y : Vec d, euclideanNorm (θ • y) = θ * euclideanNorm y := fun y => by
+    rw [euclideanNorm_smul_eq_abs_mul, abs_of_pos hθ]
+  set k : Vec d → ℝ≥0∞ := fun z =>
+    ENNReal.ofReal (euclideanNorm z ^ (-((d : ℝ) + σ * p))) * F z with hk
+  -- the dilation `z = θ y`
+  have hdil := lintegral_comp_inv_smul k (inv_pos.mpr hθ)
+  rw [inv_inv] at hdil
+  have hpt : ∀ y, k (θ • y) = ENNReal.ofReal (θ ^ (-((d : ℝ) + σ * p))) *
+      (ENNReal.ofReal (euclideanNorm y ^ (-((d : ℝ) + σ * p))) * F (θ • y)) := fun y => by
+    simp only [hk]
+    rw [hn, Real.mul_rpow hθ.le (zero_le_euclideanNorm y), ENNReal.ofReal_mul (hθ0 _),
+      mul_assoc]
+  have hG := hK (fun y => F (θ • y)) A (ENNReal.ofReal (θ ^ p) * B)
+    (fun y => (hB _).trans (le_of_eq (by
+      rw [hn, Real.mul_rpow hθ.le (zero_le_euclideanNorm y), ENNReal.ofReal_mul (hθ0 _)]
+      ring))) (fun y => hA _)
+  have e1 : c₁ * θ ^ (p - σ * p) = θ ^ (-(σ * p)) * c₁ * θ ^ p := by
+    rw [sub_eq_neg_add, Real.rpow_add hθ]; ring
+  calc ∫⁻ z, k z = ENNReal.ofReal (θ ^ d) * ∫⁻ y, k (θ • y) := by
+        rw [hdil, ← mul_assoc, ← ENNReal.ofReal_mul (pow_nonneg hθ.le d), ← mul_pow,
+          mul_inv_cancel₀ hθ.ne', one_pow, ENNReal.ofReal_one, one_mul]
+    _ = ENNReal.ofReal (θ ^ (-(σ * p))) * ∫⁻ y,
+          ENNReal.ofReal (euclideanNorm y ^ (-((d : ℝ) + σ * p))) * F (θ • y) := by
+        simp_rw [hpt]
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← mul_assoc,
+          ← ENNReal.ofReal_mul (pow_nonneg hθ.le d), ← Real.rpow_natCast, ← Real.rpow_add hθ]
+        congr 3
+        ring
+    _ ≤ ENNReal.ofReal (θ ^ (-(σ * p))) *
+          (ENNReal.ofReal c₁ * (ENNReal.ofReal (θ ^ p) * B) + ENNReal.ofReal c₂ * A) :=
+        mul_le_mul_right hG _
+    _ = _ := by
+        rw [e1, mul_comm c₂, ENNReal.ofReal_mul (mul_nonneg (hθ0 _) hc₁),
+          ENNReal.ofReal_mul (hθ0 _), ENNReal.ofReal_mul (hθ0 _)]
+        ring
 
 /-! ## The Gagliardo seminorm of `∂^L Φ(t, ·) ∗ h` -/
 
