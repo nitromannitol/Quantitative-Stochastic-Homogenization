@@ -18,15 +18,11 @@ a bounded set, of normalized `L²` norms on the cubes `z + 2ε □₀`. This fil
 generic part of their bounds, for any field and any finite set of lattice points.
 
 * `cube_two_subset_iUnion_latticeCell`: the cube `n + 2□₀` is covered by the `3^d` unit cells
-  `n + m + □₀`, `m ∈ {-1, 0, 1}^d`.
+  `n + m + □₀`, `m ∈ {-1, 0, 1}^d` (`neighbourOffsets = latticeBox d 1`).
 * `cubeMeanL2_comp_inv_smul_le`, `cubeMeanL2_comp_inv_smul_le_ofReal`: the normalized
   `L²(εn + 2ε□₀)` norm of `G(·/ε)` is at most the sum of the `L²` norms of `G` on these cells.
 * `latticeFinset`, `latticeLqNorm_le_ofReal_latticeFinset`: the lattice norm of (6.23) over
   the finite set of lattice points of `V`, bounded by a real sum.
-
-The rescaling of a cube (`setLIntegral_cube_comp_inv_smul`), the lattice norm over any finite
-set of indices (`latticeLqNorm_le_ofReal`) and the Gaussian comparison `heatKernel_le_mul` are
-those of `RandomTwoScaleX` (Remark 6.5, (6.25)) and of Chapter 4.
 * `osBound_finset_sum_lemmaA4`, `osBound_weighted_lq_finset_sum`: Lemma A.4 for finite sums
   (`osBound_integral_lemmaA4` for a counting measure, every exponent), and the bound
   `(w ∑_{i ∈ I} Y_i^q)^{1/q} ≤ O_s((C_{s/q} V)^{1/q} θ)` when `Y_i ≤ O_s(θ)` and `w |I| ≤ V`.
@@ -39,6 +35,11 @@ those of `RandomTwoScaleX` (Remark 6.5, (6.25)) and of Chapter 4.
   of the cell norms of the `3^d` cells and of the heat term; `osBound_cubeCellTerm`.
 * `IsStationaryRandomField.heatCell_inputs`: the hypotheses of these bounds for the cell norms
   `(∫_{m + □₀} g(F))^{1/2}` of a stationary field `F` with a unit-cell bound `O_s(θ)`.
+
+The rescaling of a cube (`setLIntegral_cube_comp_inv_smul`), the lattice norm over any finite
+set of indices (`latticeLqNorm_le_ofReal`) and the Gaussian comparison `heatKernel_le_mul` are
+those of `RandomTwoScaleX` (Remark 6.5, (6.25)) and of Chapter 4; the `L²` norm on a
+cell as a real number is `eLpNorm_two_eq_sqrt_integral`.
 -/
 
 open MeasureTheory
@@ -56,26 +57,19 @@ variable {d : ℕ}
 def neighbourOffsets (d : ℕ) : Finset (LatticeIndex d) :=
   Fintype.piFinset fun _ => Finset.Icc (-1 : ℤ) 1
 
+/-- The offsets are the lattice box `latticeBox d 1`. -/
+theorem neighbourOffsets_eq_latticeBox : neighbourOffsets d = latticeBox d 1 := by
+  simp [neighbourOffsets, latticeBox]
+
 theorem card_neighbourOffsets : (neighbourOffsets d).card = 3 ^ d := by
-  simp [neighbourOffsets]
+  simp [neighbourOffsets_eq_latticeBox, card_latticeBox]
 
 /-- The cube `n + 2□₀` is covered by the unit cells `n + m + □₀`, `m ∈ {-1, 0, 1}^d`. -/
 theorem cube_two_subset_iUnion_latticeCell (n : LatticeIndex d) :
     cube (latticeShift n) 2 ⊆ ⋃ m ∈ neighbourOffsets d, latticeCell 1 (n + m) := by
   intro x hx
-  refine Set.mem_iUnion₂.mpr ⟨cellIndex 1 x - n, ?_, ?_⟩
-  · simp only [neighbourOffsets, Fintype.mem_piFinset, Finset.mem_Icc]
-    intro i
-    have h := hx i
-    simp only [latticeShift] at h
-    rw [abs_lt] at h
-    simp only [cellIndex, Pi.sub_apply, div_one]
-    have h1 : n i - 1 ≤ ⌊x i + 1 / 2⌋ := Int.le_floor.mpr (by push_cast; linarith)
-    have h2 : ⌊x i + 1 / 2⌋ < n i + 2 := Int.floor_lt.mpr (by push_cast; linarith)
-    constructor <;> omega
-  · have e : n + (cellIndex 1 x - n) = cellIndex 1 x := by abel
-    rw [e]
-    exact (mem_latticeCell_iff one_pos).mpr rfl
+  obtain ⟨m, hm, hxm⟩ := exists_mem_latticeBox_one_of_mem_cube hx
+  exact Set.mem_iUnion₂.mpr ⟨m, by rwa [neighbourOffsets_eq_latticeBox], hxm⟩
 
 /-! ## Cube norms from cell norms -/
 
@@ -144,19 +138,6 @@ theorem cubeMeanL2_comp_inv_smul_le {ε : ℝ} (hε : 0 < ε) {G : Vec d → ℝ
         rw [← ENNReal.rpow_mul]
         norm_num
 
-/-- The `L²` norm on a set of a function whose square is integrable there, as a real number. -/
-theorem eLpNorm_restrict_two_eq_ofReal_sqrt {A : Set (Vec d)} {G : Vec d → ℝ}
-    (hG : AEStronglyMeasurable G (volume.restrict A)) (hi : IntegrableOn (fun x => G x ^ 2) A) :
-    eLpNorm G 2 (volume.restrict A) = ENNReal.ofReal (Real.sqrt (∫ x in A, G x ^ 2)) := by
-  rw [eLpNorm_two_eq_rpow _ hG]
-  have e : ∀ x, ‖G x‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (G x ^ 2) := fun x => by
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
-      Real.rpow_two, sq_abs]
-  simp_rw [e]
-  rw [← ofReal_integral_eq_lintegral_ofReal hi (Filter.Eventually.of_forall fun x => sq_nonneg _),
-    ENNReal.ofReal_rpow_of_nonneg (integral_nonneg fun x => sq_nonneg _) (by norm_num),
-    Real.sqrt_eq_rpow]
-
 /-- **The cube norm from the real cell norms**: if `G²` is integrable on the cells
 `n + m + □₀`, `m ∈ {-1,0,1}^d`, then
 `‖G(·/ε)‖_{L̲²(εn + 2ε□₀)} ≤ ∑_m (∫_{n + m + □₀} G²)^{1/2}`. -/
@@ -169,7 +150,8 @@ theorem cubeMeanL2_comp_inv_smul_le_ofReal {ε : ℝ} (hε : 0 < ε) {G : Vec d 
   refine (cubeMeanL2_comp_inv_smul_le hε hG n).trans (le_of_eq ?_)
   rw [ENNReal.ofReal_sum_of_nonneg fun m _ => Real.sqrt_nonneg _]
   exact Finset.sum_congr rfl fun m hm =>
-    eLpNorm_restrict_two_eq_ofReal_sqrt hG.aestronglyMeasurable (hi m hm)
+    eLpNorm_two_eq_sqrt_integral
+      ((memLp_two_iff_integrable_sq hG.aestronglyMeasurable).2 (hi m hm))
 
 /-! ## Finite sets of lattice points -/
 
@@ -302,10 +284,6 @@ theorem heatKernel_zero_eq {r : ℝ} (hr : 0 < r) (y : Vec d) :
   unfold heatKernel euclideanHeatKernel
   rw [sub_zero, Real.mul_rpow (by positivity) (by positivity), h]
 
-private theorem euclideanSq_nonneg_rls (y : Vec d) : 0 ≤ euclideanSq y := by
-  unfold euclideanSq dot
-  exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
-
 /-- **Neighbouring points**: for `r ≥ 1` and `|yᵢ - y'ᵢ| ≤ 1`,
 `Φ_{0,r}(y) ≤ (2e)^d Φ_{0,2r}(y')`, from `|y'|² ≤ 2|y|² + 2d`. -/
 theorem heatKernel_zero_le_cell {r : ℝ} (hr : 1 ≤ r) {y y' : Vec d}
@@ -313,7 +291,7 @@ theorem heatKernel_zero_le_cell {r : ℝ} (hr : 1 ≤ r) {y y' : Vec d}
     heatKernel 0 r y ≤ heatCellWeight d * heatKernel 0 (2 * r) y' := by
   have hr0 : 0 < r := by linarith
   rw [heatKernel_zero_eq hr0, heatKernel_zero_eq (by linarith : (0 : ℝ) < 2 * r), heatCellWeight]
-  have hS : 0 ≤ euclideanSq y := euclideanSq_nonneg_rls y
+  have hS : 0 ≤ euclideanSq y := euclideanSq_nonneg y
   have hS' : euclideanSq y' ≤ 2 * euclideanSq y + 2 * d := by
     simp only [euclideanSq, dot]
     have h : ∀ i, y' i * y' i ≤ 2 * (y i * y i) + 2 := fun i => by
@@ -672,7 +650,7 @@ theorem IsStationaryRandomField.heatCell_inputs {Λ : ℝ} {P : Measure (Coeffic
   have hsq : IntegrableOn (fun x => Real.sqrt (g (F a x)) ^ 2) (latticeCell 1 m) :=
     (ha m).congr_fun (fun x _ => (Real.sq_sqrt (hg0 _)).symm) (measurableSet_latticeCell 1 m)
   have hGm : Measurable fun x => Real.sqrt (g (F a x)) := (hg.comp hFa).sqrt
-  rw [eLpNorm_restrict_two_eq_ofReal_sqrt hGm.aestronglyMeasurable hsq,
+  rw [eLpNorm_two_eq_sqrt_integral ((memLp_two_iff_integrable_sq hGm.aestronglyMeasurable).2 hsq),
     setIntegral_congr_fun (measurableSet_latticeCell 1 m) fun x _ => Real.sq_sqrt (hg0 (F a x))]
 
 end QSH

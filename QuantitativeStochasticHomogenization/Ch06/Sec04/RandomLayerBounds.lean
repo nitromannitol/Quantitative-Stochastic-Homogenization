@@ -428,7 +428,8 @@ theorem cubeMeanL2_corr_le (R : StationaryCorrectorFields P δ C) {a : Coefficie
   have h := cubeMeanL2_rescaledCorrector_le hε hε1 hm (Finset.univ : Finset Unit)
     (G := fun _ => R.φ k a) (fun _ => hm) (fun y => by simp)
     (c := fun _ => R.corrCellNorm k a) (fun _ _ => Real.sqrt_nonneg _)
-    (fun _ m => eLpNorm_restrict_two_eq_ofReal_sqrt hm.aestronglyMeasurable (hi m))
+    (fun _ m => eLpNorm_two_eq_sqrt_integral
+      ((memLp_two_iff_integrable_sq hm.aestronglyMeasurable).2 (hi m)))
     (fun _ => hh _ (by positivity) _) n
   simpa [corrCubeBound] using h
 
@@ -563,7 +564,8 @@ theorem cubeMeanL2Matrix_flux_le (R : StationaryCorrectorFields P δ C)
           Real.abs_le_sqrt (sq_entry_le_frobeniusSq (R.S k a y) i j))
       (c := fun _ => R.fluxCellNorm k a) (fun _ _ => Real.sqrt_nonneg _)
       (fun _ m => by
-        rw [eLpNorm_restrict_two_eq_ofReal_sqrt hG.aestronglyMeasurable (hi' m)]
+        rw [eLpNorm_two_eq_sqrt_integral
+          ((memLp_two_iff_integrable_sq hG.aestronglyMeasurable).2 (hi' m))]
         simp only [Real.sq_sqrt (frobeniusSq_nonneg _), fluxCellNorm])
       (fun _ => hh _ (by positivity) _) n
     rw [show (fun x => rescaledFluxCorrector ε (R.S k a) x i j) =
