@@ -6255,6 +6255,26 @@ Statements: the approved draft qa-155 (batch qa-198), token for token.
   `‖u − (u)_U‖_{L^p(U)} ≤ C M` (`exists_eLpNorm_sub_integralAverage_le_of_chain`). The exponent
   `s* < 2` is reached from `max(s*, 2)` by Hölder on `U`.
 
+## Appendix B: Definition B.3 on sets `U`, Proposition B.11 and Remark B.12 (`AppB/DefinitionB3.lean`, `AppB/PropositionB11Statement.lean`, `AppB/RemarkB12One.lean`)
+
+Statements: the approved drafts qa-b3d (STATEMENTS row 2026-12-13T11:53Z), token for token.
+- Definition B.3 (AKM 28266-28324): the norm (B.3) `QSH.fractionalSobolevNormOn k α p U g`, the rescaled
+  norm `QSH.fractionalSobolevNormOnRescaled` (normalized `L̲^p`, unnormalized seminorm with `|U|^{−1/p}`, as the
+  dimensions force), `QSH.IsWkαp`, `QSH.IsW0αp`, `QSH.IsWαpLoc` (bounded open `V` with `V̄ ⊆ U`, as printed);
+  the seminorm (B.2) is `fractionalSeminormOn`; multi-indices as lists of coordinates (as for Definition B.2).
+- Proposition B.11 (AKM 28452-28463): `QSH.proposition_B_11_one_statement` (`α = 1`, bounded Lipschitz `U`),
+  `QSH.proposition_B_11_cube_statement` (`α ∈ (0, 1)`, `U = cube z s`), `QSH.proposition_B_11_statement` (both);
+  not proved yet. No printed proof (AKM 28444-28449 cite [96, Sect. 6.3.4 / 10.2.2]; not available).
+- Remark B.12 (AKM 28465-28469): `QSH.remark_B_12_statement`, "has the form" read as one `C₀ = C(d, p)`
+  uniform in `α`, the centre and the size. The case `α = 1` (balls and cubes): `QSH.remark_B_12_one`. No
+  printed proof (AKM 28465-28469 cite [96, Sect. 10.2.3]; not available). Proof here: the Sobolev–Poincaré
+  inequality on bounded convex domains of the elliptic regularity library with its constant
+  `C(d) γ_p D |U|^{−1/d}` in unnormalized norms (`QSH.exists_convexSobolevPoincare_explicit`,
+  `γ_p = p(d − 1)/(d − p)`), and `D|U|^{−1/d} = 2|B₁|^{−1/d}` on balls, `= √d` on cubes
+  (`QSH.two_mul_mul_volume_ball_rpow`, `QSH.sqrt_mul_mul_volume_cube_rpow`); for fixed `p < d` the factor
+  `(d − p)^{1−1/p}` goes into `C₀`; standard argument, reconstructed, not compared with [96]; no deviation row.
+  The case `α < 1` is not done.
+
 ## Section 1.4: Lemma 1.16 and Proposition 1.15 (`Ch01/Sec04/`, `AppB/NegativeSobolevTwo.lean`)
 
 - Definition B.4 for the order `2`, normalized as in (0.29): `QSH.negativeSobolevTwoNorm q U f` is the
