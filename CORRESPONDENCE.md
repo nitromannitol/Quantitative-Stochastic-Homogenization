@@ -827,6 +827,18 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   Gaussian shells of time at most `R²`. Modules `Ch06/Sec01/Proposition62SmallScaleLargeTime.lean`
   (716 lines, Gaussian kernel tools and the part `t > 1` of the heat Hessian integral) and
   `Ch06/Sec01/Proposition62SmallScale.lean` (883 lines).
+  Note (FILL, route (A), part (ii), checked lc-chk2 fc-rw613b2): the large scales `Y₃` of (4.131) at the far
+  points and for `t ∈ [1, X'²]`. Fill (2) generalised to the points `1 + |x| ≤ 2(√t)^{2A}`
+  (`heatHessian_correctedFlux_rate_of_gaussianRate_of_growth`, `Ch06/Sec01/Proposition62HeatHessianRate.lean`,
+  in named steps `abs_heatAverage_sub_le_of_lattice_growth`, `abs_heatHessianConv_le_of_heatConv_growth`,
+  `one_add_add_rpow_le_of_growth`, `div_rpow_mul_rpow_le_of_growth`; the previous theorem is its corollary
+  at `A = 1/2`); step (b) at `1 + |x| ≤ 2r⁴` (`exists_fluxCorrector_heatGradient_rate_far`,
+  `Ch06/Sec01/Proposition62OscillationRate.lean`, with `exists_fluxCorrector_heatGradient_rate` its case
+  `σ = (s + d)/2`) and the deterministic bound `Y₃ ≤ C(C_b² R^{2−2b}/(1−b) + K(X'² + R))` from Jensen
+  (`lintegral_expMask_mul_euclideanSq_heatAverage_le`, componentwise from
+  `lintegral_expMask_mul_heatSmooth_sq_le`) and the Y₂-type bound `∫Ψ_{2R}|∇S|² ≤ K`
+  (`ofReal_largeIntegrand_le`, `lintegral_largeIntegrand_slice_le`,
+  `integrable_and_integral_largeIntegrand_le`), `Ch06/Sec01/Proposition62Y3Far.lean` (522 lines).
 - Proposition 6.2, stationary flux potential (restated as printed, lc-coord 9 Dec 01:51Z). For
   `d ≥ 3` and `Λ > 1`, `proposition_6_2_stationary` states the book's form: for each unit slope and
   each flux corrector `S` there exists a flux corrector `T` with the same gradient, a potential that
