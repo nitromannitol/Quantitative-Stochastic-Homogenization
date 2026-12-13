@@ -44,6 +44,17 @@ def corollary_9_13_two_statement : Prop :=
           (C * euclideanNorm (x - y) ^ (-1 : ℝ) *
             Real.log (2 + euclideanNorm (x - y)) ^ (1 / 2 : ℝ))
 
+/-- A function a.s. equal to `∫_0^∞ H(a, s) ds`, with `H` jointly measurable, has an a.e.
+measurable absolute value. -/
+theorem Corollary913.aemeasurable_abs_of_ae_eq_integral {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {H : Ω → ℝ → ℝ} (hH : Measurable (Function.uncurry H)) {X : Ω → ℝ}
+    (hX : ∀ᵐ a ∂P, X a = ∫ s in Ioi 0, H a s) : AEMeasurable (fun a => |X a|) P := by
+  have hm : Measurable fun a => ∫ s in Ioi (0 : ℝ), H a s :=
+    (StronglyMeasurable.integral_prod_right hH.stronglyMeasurable).measurable
+  refine (continuous_abs.measurable.comp hm).aemeasurable.congr ?_
+  filter_upwards [hX] with a ha
+  simp only [Function.comp_apply, ha]
+
 open Corollary913
 
 /-- **Corollary 9.13 for `d = 2`** (erratum C913-d2), from Theorem 9.12, Proposition E.1 and the
@@ -84,35 +95,9 @@ theorem corollary_9_13_two_of_unique (h912 : theorem_9_12_statement)
   have hsymm : A.transpose = A := homogenizedMatrix_transpose hdata.law (by linarith)
   have hAb : HomogenizedMatrixBounds A Λ := homogenizedMatrixBounds_of_law hdata.law (by linarith)
   -- the deterministic Gaussian bounds of `P` and `P̄` at small times
-  have hG : ∀ a, ∀ s : ℝ, 0 < s → |G a s x y| ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s := by
-    intro a s hs
-    refine (hC₁ G DxG DyG hdata.family a s hs x y).trans ?_
-    unfold gaussTime
-    rw [hSq, neg_div, mul_assoc]
-    exact mul_le_mul_of_nonneg_right (le_abs_self _)
-      (mul_nonneg (Real.rpow_nonneg hs.le _) (Real.exp_pos _).le)
-  have hPb : ∀ s : ℝ, 0 < s → |homogenizedHeatKernel A s (x - y)| ≤
-      (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s := by
-    intro s hs
-    refine (homogenizedHeatKernel_bound hsymm hAb hα.2.le hs (x - y)).trans (le_of_eq ?_)
-    unfold gaussTime
-    rw [hSq, neg_div]
-    ring
-  have hsmall : ∀ a, ∀ s ∈ Ioc (0 : ℝ) 1,
-      |G a s x y - homogenizedHeatKernel A s (x - y)| ≤ C₂ * gaussTime (3 / 2) α r s := by
-    intro a s hs
-    have hmono : gaussTime ((d : ℝ) / 2) α r s ≤ gaussTime (3 / 2) α r s := by
-      unfold gaussTime
-      refine mul_le_mul_of_nonneg_right
-        (Real.rpow_le_rpow_of_exponent_ge hs.1 hs.2 (by rw [hdR]; norm_num)) (Real.exp_pos _).le
-    calc |G a s x y - homogenizedHeatKernel A s (x - y)|
-        ≤ |G a s x y| + |homogenizedHeatKernel A s (x - y)| := by
-          simpa using abs_sub_le (G a s x y) 0 (homogenizedHeatKernel A s (x - y))
-      _ ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s +
-          (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s :=
-        add_le_add (hG a s hs.1) (hPb s hs.1)
-      _ = C₂ * gaussTime ((d : ℝ) / 2) α r s := by rw [hC₂]; ring
-      _ ≤ C₂ * gaussTime (3 / 2) α r s := mul_le_mul_of_nonneg_left hmono hC₂0
+  obtain ⟨-, -, hsmall⟩ := green_sub_homogenized_bounds (hC₁ G DxG DyG hdata.family) hsymm hAb
+    hα (m := 3 / 2) (by rw [hdR]; norm_num) x y
+  rw [← hr, ← hC₂] at hsmall
   obtain ⟨hg1i, hg1b⟩ := gaussTime_integral (m := 3 / 2) (α := α) (r := r) 2 (by norm_num)
     (by norm_num) hα.1 hr0
   rw [← hK0, show (2 : ℝ) - 2 * (3 / 2) = -1 by norm_num] at hg1b
@@ -255,15 +240,6 @@ theorem corollary_9_13_two_of_unique (h912 : theorem_9_12_statement)
         le_mul_of_one_le_right (by nlinarith [mul_nonneg hC₂0 hK00.le]) hℓ1
       linarith
     linarith
-  have hDm : AEMeasurable (fun a => |ellipticGreenOf (G a) x y -
-      ellipticGreenOf (fun s x' y' => homogenizedHeatKernel A s (x' - y')) x y +
-      greenConstant2 (G a) (fun s x' y' => homogenizedHeatKernel A s (x' - y')) y|) P := by
-    have hm : Measurable fun a =>
-        ∫ s in Ioi (0 : ℝ), (G a s x y - homogenizedHeatKernel A s (x - y)) :=
-      (StronglyMeasurable.integral_prod_right hHm.stronglyMeasurable).measurable
-    refine (continuous_abs.measurable.comp hm).aemeasurable.congr ?_
-    filter_upwards [hid] with a ha
-    simp only [Function.comp_apply, ha]
   -- assembly
   have hconst := osBound_of_le_const (P := P)
     (X := fun _ : CoefficientField d Λ => (C₂ * K0 + 1) * r ^ (-1 : ℝ) * ℓ)
@@ -274,7 +250,8 @@ theorem corollary_9_13_two_of_unique (h912 : theorem_9_12_statement)
     positivity
   have hA4 : 0 ≤ lemmaA4Const σ := zero_le_one.trans (one_le_lemmaA4Const hσ.1)
   refine AEOsBound.of_le_ae (AEOsBound.mono_scale
-    (hsum.aeOsBound_of_ae_eq (EventuallyEq.refl _ _)) ?_) hDm hD
+    (hsum.aeOsBound_of_ae_eq (EventuallyEq.refl _ _)) ?_)
+    (aemeasurable_abs_of_ae_eq_integral hHm hid) hD
   calc quasiTriangleConst σ * ((C₂ * K0 + 1) * r ^ (-1 : ℝ) * ℓ / Real.log 2 ^ σ⁻¹ +
         lemmaA4Const σ * ∫ s in Ioi 1, w s)
       ≤ quasiTriangleConst σ * ((C₂ * K0 + 1) * r ^ (-1 : ℝ) * ℓ / Real.log 2 ^ σ⁻¹ +
