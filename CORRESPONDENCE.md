@@ -620,7 +620,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
     (0.26), `|e| ≤ 1` through the data `HomogenizationData.doubleHalf`. Only Proposition 4.27 uses it, and that
     proposition rests on the step (4.140) of Lemma 4.25, which is wrong for `α > d/2` (Lemma 4.25 section).
 - **Theorem 4.24, (4.125), mollified, `p ∈ [2, ∞)`: the statements** (`Ch05/Sec04/MollifiedNegativeSobolevCorrector.lean`;
-  statement draft qa-t424p, re-MATCH by lc-chk, approved by lc-coord2 2026-12-13). Proof in progress.
+  statement draft qa-t424p, re-MATCH by lc-chk, approved by lc-coord2 2026-12-13). Statements frozen at
+  769a0e93, lc-chk APPROVED-COMMIT. Proof in progress.
   `MollifiedNegativeSobolevCorrectorBelow` (`α < d/2`), `…Critical` (`α = d/2`), `…Above` (`α > d/2`); the terms
   `mollifiedCorrectorGradFlux` (gradient and flux) and `mollifiedCorrectorEnergy` (energy density), each a separate
   conjunct with its own `OsBound`; `ζ_ε` and `f ∗ ζ_ε` are `scaledMollifier ε` and `mollifierConv ε f` ((0.22)).
