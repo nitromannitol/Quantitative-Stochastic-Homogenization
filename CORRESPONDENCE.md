@@ -5998,6 +5998,9 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
   for `-∇·A∇` with one `C(U, d, Λ)` for every symmetric `A` with ellipticity `[1, Λ]`: `ā` depends on the law and the constants
   are chosen before the law. The print's `u ∈ H¹(U)`, `u = 0` on `∂U` is `H01 U u Du` (no trace on `H¹` is used), the equation is
   weak, and `d ≥ 2`.
+- Proposition B.14 at integer orders `α = k ∈ ℕ`, `p ∈ (1, ∞)`, bounded Lipschitz `U`, as printed: `proposition_B_14_k_statement`
+  (`AppB/PropositionB14K.lean`), not proved (the print cites Stein's extension theorem). Readings: `k = 0` included; `d ≥ 2`
+  (standing assumption); `Ext` linear on all functions; `wkpNorm` equivalent to (B.1) up to `k!`. Statement check qa-b14s.
 - Proposition B.14 is stated in the case `α = 2`, `p = 2` on bounded convex or `C^{1,1}` domains (`proposition_B_14_H2_statement`),
   the case (6.78) uses: `Ext` is linear on all functions, and `Ext u`, its weak gradient and its weak second derivatives vanish
   outside a fixed ball (not printed; it holds for the construction, a cutoff equal to `1` near `Ū`, and the fractional embedding
