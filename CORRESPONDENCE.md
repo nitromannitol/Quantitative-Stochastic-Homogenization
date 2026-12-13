@@ -651,7 +651,7 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
     for α < d/2 and with s ∈ (0,1) for α ≥ d/2. The gradient and flux terms are as printed. The printed 'almost
     identical' argument does not give the printed exponents for this quadratic term. At (4.143), (3.87) and Young's
     inequality bound `|∇φ_e|²` only as `O_{1+δ/2}`. At (4.142), the energy bound is (4.4) of Theorem 4.1, proved only
-    for s ∈ (0,1) (ERRATUM E-4.4-s / E-4.138-s). Not shown false. (DEVIATIONS.md, E-4.125-energy.)
+    for s ∈ (0,1) (ERRATUM E-4.4-s / E-4.138-s). Not shown to fail. (DEVIATIONS.md, E-4.125-energy.)
   - Statement erratum D6-frac: the hypothesis `(α − ⌊α⌋)·(p/(p − 1)) ≠ 1` (lc-coord ruling 2026-12-09T04:00Z,
     for general `p`); it holds at every integer `α`. The excluded critical case stays OPEN.
 
@@ -1876,7 +1876,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - **(4.138) only for `s < 1`.** With (4.14), `J₁ - ½∫Φ G_ξ·aG_ξ = ∫Φ δ·a∇v - ½∫Φ δ·aδ`. The first term is
   `O_s(C r^{-d/2})` for `s < 2`. The second is `≥ 0` and unbounded, bounded on `{Y > r}` only by `C(Y/r)^d` with
   `Y = O_σ`, `σ < d`, which is `O_s(C r^{-d/2})` only for `s ≤ σ/d < 1`. So the book's "implies the lemma for such
-  `α` and `s`" does not give `s ∈ [1, 2)` for the quadratic term. That range stays open; it is not shown false.
+  `α` and `s`" does not give `s ∈ [1, 2)` for the quadratic term. That range stays open; it is not shown to fail.
   The same point limits (4.4) of Theorem 4.1 to `s < 1` by the book's argument.
   Statement erratum E-4.138-s (AKM 11316-11319; cross-referenced with E-4.4-s): (4.138) is proved for s ∈ (0, 1). For s ∈ [1, 2) the printed step (the triangle inequality with (4.128)) bounds
   the nonnegative quadratic term `½∫Φ_r δ·aδ` only as `O_{s/2}(Cr^{−d})`, s/2 < 1 (ERRATUM E-4.4-s / E-4.138-s). Not
