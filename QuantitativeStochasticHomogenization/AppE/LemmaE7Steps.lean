@@ -1160,7 +1160,7 @@ theorem E23 {α : ℝ} (hΛ : 0 < Λ) (hα : 0 < α) (hαΛ : Λ * α < 1) :
     filter_upwards [hH, ae_restrict_mem measurableSet_Ioo] with t h ht
     exact H01_slice_psiC hR α δ (hdom (0, t) ht.1) h
   obtain ⟨T, hT, hTn, hE⟩ := lemma_E_4 d Λ a R t₁ t₂ u (psiC d R α δ) (psiDom d δ) hu
-    (isOpen_psiDom δ) hsub (psiC_contDiffOn hR α δ) hH' (epsE7 Λ α) hε0 hε1
+    (isOpen_psiDom δ) hsub (psiC_contDiffOn hR α δ) hH' (epsE7 Λ α) hε0 hε1.le
   refine ⟨T, hT, hTn, fun s hs t ht hst => ?_⟩
   have h := hE s hs t ht hst
   have hBm : MeasurableSet (ball (0 : Vec d) R) := (isOpen_ball_zero R).measurableSet
@@ -1861,7 +1861,7 @@ theorem E4_one (a : CoefficientField d Λ) {R t₁ t₂ : ℝ}
     simp only [mul_one, one_smul, hgrad, smul_zero, add_zero]
     exact ht
   obtain ⟨T, hT, hTn, hineq⟩ := lemma_E_4 d Λ a R t₁ t₂ u (fun _ => 1) univ hu isOpen_univ
-    (subset_univ _) contDiffOn_const hH' ε hε0 hε1
+    (subset_univ _) contDiffOn_const hH' ε hε0 hε1.le
   refine ⟨T, hT, hTn, fun s hs t ht hst => ?_⟩
   have h := hineq s hs t ht hst
   simp only [mul_one, one_pow, hgrad, htime, mul_zero, add_zero] at h
