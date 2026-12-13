@@ -2116,7 +2116,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Hölder's inequality in space and time and Proposition D.2 (`propositionD2_fractional`) for the remainder;
   (D.24) with the contraction of the heat flow, the time `τ` taken in `(1/2, 1)` (the book: one `τ` between `1/4`
   and `1/2`; a FILL). The case `u ∈ L^p(ℝ^d)` is `propositionD1_fractional` (`S = {[]}`). Route audited
-  2026-12-08. The second inequality of (D.2), whose proof uses (D.25) from [128], is not formalized (see the
+  2026-12-08. The second inequality of (D.2) is proved from the corrected (D.25) (named input; see the
   entry below). (D.1) for
   `α ∈ ℕ`: the first inequality is `propositionD1_integer_lower` (Step 2, statement batch b7, rework rw05, audit
   ra20); the second inequality is `propositionD1_integer_upper` (Step 1, statement batch b7; see the entry
@@ -2203,6 +2203,14 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `m` is `M`, and `k ≤ 2M < k + 2`, `k > α` (written `m < k`) are kept as printed. In the
   printed route the term `j = M` of `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F` is the printed display, and the
   terms `j < M` are added (lc-chk2's item 2). Status: named input, statement approved (lc-chk MATCH, re-batch (a)).
+  The second inequality of (D.2) is proved from it: `propositionD1_fractional_upper_of_besselLift`
+  (`AppD/PropositionD1FractionalUpper.lean`), the printed route of Step 2 with the book's free `k > α` taken as
+  `k = m + 1` and `M = ⌊(m + 2)/2⌋` (a choice). The heat flow of the lift,
+  `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F`, is `distribHeatFlow_eq_of_besselLift` (Filled gap d2u F1, as
+  d1u F2: `iterLaplacian_eq_sum` and `distribHeatFlow_eq_of_representation`; FILL ROUTE check lc-chk2 d2u: SOUND). The
+  term `j = M` is the printed display ((D.4) with `k = 2M`, `propositionD2_fractional`; `exists_lintegral_kconv_top_le`).
+  The terms `j < M` (ERRATUM E-D.25) are bounded with all derivatives on the kernel (`k = m + 1` gives `2j ≤ m < α`):
+  Young and `‖∂^{2j}Φ(t)‖_{L¹} = c t^{−j}` (`exists_lintegral_kconv_low_le`). The constant depends on `(α, p, d)` only.
 - **The observation of the proof of Proposition D.5** (`liftingObservation_statement`, `AppD/LiftingObservation.lean`;
   named input, ruling D5-obs, batch st-lift, statement approved by lc-coord2 2026-12-11 on lc-chk's check check-st-lift.md, 14 MATCH + 1 NOTE): AKM.txt 30018-30020, "We simply
   observe that `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`", part of the heat kernel characterization cited from

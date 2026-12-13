@@ -17,6 +17,8 @@ corrected by ERRATUM E-D.25 (lc-chk2): `u = (1 − Δ)^M F`, `‖F‖_{W^{2M−�
 * `distribHeatFlow_eq_of_besselLift`: the heat flow of the lift (Filled gap d2u F1).
 * `exists_lintegral_kconv_top_le`: the term `j = M`, the printed display ((D.4)).
 * `exists_lintegral_kconv_low_le`: the terms `j < M` added by ERRATUM E-D.25.
+* `propositionD1_fractional_upper_of_besselLift`: the second inequality of (D.2) from
+  `besselLift_statement`.
 -/
 
 open MeasureTheory Set
@@ -29,7 +31,7 @@ namespace QSH
 variable {d : ℕ}
 
 /-- `K ∗ (c F) = c (K ∗ F)`. -/
-theorem kconv_const_mul (K F : Vec d → ℝ) (c : ℝ) (x : Vec d) :
+private theorem kconv_const_mul (K F : Vec d → ℝ) (c : ℝ) (x : Vec d) :
     kconv K (fun y => c * F y) x = c * kconv K F x := by
   rw [kconv_apply, kconv_apply, ← integral_const_mul]
   congr 1
@@ -230,5 +232,189 @@ theorem exists_lintegral_kconv_low_le {p a : ℝ} (hp : 1 < p) (l : List (Fin d)
           ← Real.rpow_mul (by positivity), one_div_mul_cancel hp0.ne', Real.rpow_one,
           ENNReal.ofReal_mul (by positivity)]
         ring
+
+/-- **Proposition D.1, the second inequality of (D.2)** (AKM.txt 29086-29106; proof, Step 2,
+AKM.txt 29967-29991), from the named input `besselLift_statement`.
+
+ERRATUM E-D.25 (lc-chk2): (D.25) is used in the corrected form `(1 − Δ)^M F = u`,
+`‖F‖_{W^{2M−α,p}(ℝ^d)} ≤ C ‖u‖_{W^{−α,p}(ℝ^d)}` (`M` is the book's `m`; named input
+`besselLift_statement`, the lifting property of `W^{s,p} = B^s_{p,p}`, `s ∉ ℕ`). Then
+`u ∗ Φ(t, ·) = Σ_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t, ·) ∗ F` (Filled gap d2u F1). The term `j = M`
+is the printed display (AKM.txt 29980-29991: (D.4) with `k = 2M > 2M − α`,
+`propositionD2_fractional`). The terms `j < M` are added by the erratum: with the book's free
+`k > α` taken as `k = m + 1` and `M = ⌊(m + 2)/2⌋`, `2j ≤ m < α`, so
+`t^{α/2}‖Δ^jΦ(t, ·) ∗ F‖_{L^p} ≤ C t^{α/2 − j}‖F‖_{L^p}` (Young, `‖∂^{2j}Φ(t, ·)‖_{L¹} = c t^{−j}`),
+which is integrable against `dt/t` on `(0, 1]`. -/
+theorem propositionD1_fractional_upper_of_besselLift (hB : besselLift_statement d) :
+    propositionD1_fractional_upper_statement d := by
+  intro p hp m β hβ hβ1
+  have hp0 : 0 < p := by linarith
+  set M := (m + 2) / 2 with hM
+  have hM1 : m + 1 ≤ 2 * M := by omega
+  obtain ⟨CB, hCB, hlift⟩ := hB p hp m β hβ hβ1 (m + 1) (by omega) M hM1 (by omega)
+  set n := 2 * M - m - 1 with hn
+  obtain ⟨CT, hCT, hT⟩ := exists_lintegral_kconv_top_le (d := d) n (sub_pos.mpr hβ1)
+    (by linarith : 1 - β < 1) (by omega : n < 2 * M)
+  have hexp : (((2 * M : ℕ) : ℝ) - (n + (1 - β))) = m + β := by
+    have h1 : ((n : ℕ) : ℝ) = (2 * M : ℕ) - (m : ℝ) - 1 := by
+      rw [hn, Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_one]
+    rw [h1]
+    ring
+  have hlow : ∀ l : List (Fin d), (l.length : ℝ) < m + β → ∃ C : ℝ, 0 ≤ C ∧
+      ∀ F : Vec d → ℝ, MemLp F (ENNReal.ofReal p) volume →
+        ∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ (p * (m + β) / 2) / t) *
+            ∫⁻ x, ‖kconv (heatKernelDeriv t l) F x‖ₑ ^ p ≤
+          (ENNReal.ofReal C * eLpNorm F (ENNReal.ofReal p) volume) ^ p :=
+    fun l hl => exists_lintegral_kconv_low_le hp l hl
+  choose! CL hCL0 hCL using hlow
+  set ι := Σ j : Fin (M + 1), (Fin j → Fin d)
+  set e := Fintype.equivFin ι
+  set N := Fintype.card ι
+  set dl : ι → List (Fin d) := fun σ => doubledList σ.2 with hdl
+  set K : ℝ := CT + ∑ σ : ι, max (CL (dl σ)) 0 with hK
+  have hK0 : 0 ≤ K := add_nonneg hCT (Finset.sum_nonneg fun σ _ => le_max_right _ _)
+  set C0 : ℝ := 2 ^ M * N * N * K * CB with hC0
+  refine ⟨C0 + 1, by positivity, fun S f hf => ?_⟩
+  set U := negativeFractionalSobolevNormDistrib m β p S f with hU
+  by_cases hu : U = ⊤
+  · rw [hu, ENNReal.mul_top (by simp; positivity)]
+    exact le_top
+  obtain ⟨F, G, hS, hrep, hnorm⟩ := hlift S f hf (lt_top_iff_ne_top.mpr hu)
+  have hF : MemLp F (ENNReal.ofReal p) volume := by
+    have h := hS.memLp [] (Nat.zero_le _)
+    rwa [hS.nil] at h
+  set Nrm := fractionalSobolevFamilyNorm n (1 - β) p G with hNrm
+  have hFN : eLpNorm F (ENNReal.ofReal p) volume ≤ Nrm := by
+    refine le_trans ?_ le_self_add
+    rw [← hS.nil]
+    have h0 := Finset.single_le_sum (f := fun j => ∑ w : Fin j → Fin d,
+        eLpNorm (G (List.ofFn w)) (ENNReal.ofReal p) volume) (fun _ _ => zero_le)
+      (Finset.mem_range.mpr (Nat.succ_pos n))
+    refine le_trans ?_ h0
+    simp
+  set W : ℝ → ℝ≥0∞ := fun t => ENNReal.ofReal (t ^ (p * (m + β) / 2) / t) with hW
+  have hWm : Measurable W :=
+    ((measurable_id.pow_const _).div measurable_id).ennreal_ofReal
+  -- each term
+  have hE : ∀ σ : ι, ∫⁻ t in Ioc (0 : ℝ) 1, W t *
+      ∫⁻ x, ‖kconv (heatKernelDeriv t (dl σ)) F x‖ₑ ^ p ≤ (ENNReal.ofReal K * Nrm) ^ p := by
+    intro σ
+    have hlen : (dl σ).length = 2 * (σ.1 : ℕ) := length_doubledList σ.2
+    by_cases hj : (σ.1 : ℕ) = M
+    · have h := hT p hp F G hS (dl σ) (by rw [hlen, hj])
+      rw [hexp] at h
+      refine h.trans (ENNReal.rpow_le_rpow (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
+        hp0.le)
+      exact le_add_of_nonneg_right (Finset.sum_nonneg fun σ _ => le_max_right _ _)
+    · have hlt : ((dl σ).length : ℝ) < m + β := by
+        have : 2 * (σ.1 : ℕ) ≤ m := by have := σ.1.isLt; omega
+        rw [hlen]
+        exact_mod_cast (show ((2 * (σ.1 : ℕ) : ℕ) : ℝ) < m + β by
+          have h2 : ((2 * (σ.1 : ℕ) : ℕ) : ℝ) ≤ m := by exact_mod_cast this
+          linarith)
+      refine (hCL (dl σ) hlt F hF).trans (ENNReal.rpow_le_rpow
+        (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) hFN) hp0.le)
+      refine (le_max_left _ 0).trans (le_add_of_nonneg_of_le hCT ?_)
+      exact Finset.single_le_sum (f := fun σ => max (CL (dl σ)) 0)
+        (fun _ _ => le_max_right _ _) (Finset.mem_univ σ)
+  -- jointly measurable versions
+  have hHex : ∀ σ : ι, ∃ H : ℝ × Vec d → ℝ, Measurable H ∧
+      ∀ t, 0 < t → ∀ x, kconv (heatKernelDeriv t (dl σ)) F x = H (t, x) := fun σ =>
+    exists_measurable_kconv_heatKernelDeriv (dl σ) hF.aestronglyMeasurable
+  choose H hHm hH using hHex
+  set J : ι → ℝ → ℝ≥0∞ := fun σ t => ∫⁻ x, ‖H σ (t, x)‖ₑ ^ p with hJ
+  have hJm : ∀ σ, Measurable (J σ) := fun σ =>
+    (((hHm σ).enorm).pow_const p).lintegral_prod_right'
+  have hJeq : ∀ σ, ∀ t, 0 < t →
+      J σ t = ∫⁻ x, ‖kconv (heatKernelDeriv t (dl σ)) F x‖ₑ ^ p := fun σ t ht => by
+    simp only [hJ, hH σ t ht]
+  -- the power mean over `ι`
+  have hpow : ∀ b : ι → ℝ≥0∞, (∑ σ, b σ) ^ p ≤ (N : ℝ≥0∞) ^ p * ∑ σ, b σ ^ p := by
+    intro b
+    have h := finset_sum_rpow_le_card_rpow_mul (fun i => b (e.symm i)) hp0
+    rwa [e.symm.sum_comp b, e.symm.sum_comp (fun σ => b σ ^ p)] at h
+  set A : ℝ≥0∞ := ENNReal.ofReal (2 ^ M) ^ p * (N : ℝ≥0∞) ^ p with hA
+  have hAt : A ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hp0.le
+    ENNReal.ofReal_ne_top) (ENNReal.rpow_ne_top_of_nonneg hp0.le (ENNReal.natCast_ne_top N))
+  -- the pointwise bound in `x`
+  have hx : ∀ t : ℝ, 0 < t → ∀ x, ‖distribHeatFlow S f t x‖ₑ ^ p ≤
+      A * ∑ σ, ‖H σ (t, x)‖ₑ ^ p := by
+    intro t ht x
+    have hb := abs_distribHeatFlow_le_of_besselLift hp hf M hF hrep ht x
+    have hb2 : |distribHeatFlow S f t x| ≤
+        2 ^ M * ∑ σ : ι, |kconv (heatKernelDeriv t (dl σ)) F x| := by
+      refine hb.trans ?_
+      rw [Fintype.sum_sigma, ← Fin.sum_univ_eq_sum_range, Finset.mul_sum]
+      refine Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right ?_
+        (Finset.sum_nonneg fun _ _ => abs_nonneg _)
+      exact_mod_cast Nat.choose_le_two_pow M j
+    have he : ‖distribHeatFlow S f t x‖ₑ ≤
+        ENNReal.ofReal (2 ^ M) * ∑ σ : ι, ‖H σ (t, x)‖ₑ := by
+      rw [Real.enorm_eq_ofReal_abs]
+      refine (ENNReal.ofReal_le_ofReal hb2).trans (le_of_eq ?_)
+      rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_sum_of_nonneg
+        fun _ _ => abs_nonneg _]
+      congr 1
+      refine Finset.sum_congr rfl fun σ _ => ?_
+      rw [hH σ t ht x, Real.enorm_eq_ofReal_abs]
+    calc ‖distribHeatFlow S f t x‖ₑ ^ p
+        ≤ (ENNReal.ofReal (2 ^ M) * ∑ σ : ι, ‖H σ (t, x)‖ₑ) ^ p :=
+          ENNReal.rpow_le_rpow he hp0.le
+      _ ≤ ENNReal.ofReal (2 ^ M) ^ p * ((N : ℝ≥0∞) ^ p * ∑ σ, ‖H σ (t, x)‖ₑ ^ p) := by
+          rw [ENNReal.mul_rpow_of_nonneg _ _ hp0.le]
+          exact mul_le_mul' le_rfl (hpow _)
+      _ = _ := by rw [hA, mul_assoc]
+  -- integrating
+  have hint : ∫⁻ t in Ioc (0 : ℝ) 1, W t * ∫⁻ x, ‖distribHeatFlow S f t x‖ₑ ^ p ≤
+      A * ((N : ℝ≥0∞) * (ENNReal.ofReal K * Nrm) ^ p) := by
+    calc ∫⁻ t in Ioc (0 : ℝ) 1, W t * ∫⁻ x, ‖distribHeatFlow S f t x‖ₑ ^ p
+        ≤ ∫⁻ t in Ioc (0 : ℝ) 1, A * ∑ σ, W t * J σ t := by
+          refine setLIntegral_mono' measurableSet_Ioc fun t ht => ?_
+          calc W t * ∫⁻ x, ‖distribHeatFlow S f t x‖ₑ ^ p
+              ≤ W t * ∫⁻ x, A * ∑ σ, ‖H σ (t, x)‖ₑ ^ p :=
+                mul_le_mul' le_rfl (lintegral_mono fun x => hx t ht.1 x)
+            _ = A * ∑ σ, W t * J σ t := by
+                rw [lintegral_const_mul' _ _ hAt,
+                  lintegral_finsetSum (f := fun σ (x : Vec d) => ‖H σ (t, x)‖ₑ ^ p) Finset.univ
+                    fun σ _ => (((hHm σ).comp
+                      (measurable_const.prodMk measurable_id)).enorm).pow_const p,
+                  Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+                refine Finset.sum_congr rfl fun σ _ => ?_
+                ring
+      _ = A * ∑ σ, ∫⁻ t in Ioc (0 : ℝ) 1, W t * J σ t := by
+          rw [lintegral_const_mul' _ _ hAt,
+            lintegral_finsetSum (f := fun σ t => W t * J σ t) Finset.univ
+              fun σ _ => hWm.mul (hJm σ)]
+      _ ≤ A * ∑ _σ : ι, (ENNReal.ofReal K * Nrm) ^ p := by
+          refine mul_le_mul' le_rfl (Finset.sum_le_sum fun σ _ => ?_)
+          refine le_trans (le_of_eq ?_) (hE σ)
+          refine setLIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
+          rw [hJeq σ t ht.1]
+      _ = _ := by
+          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  -- the `1/p` root
+  have hN1 : (1 : ℝ≥0∞) ≤ N := by
+    have : 0 < N := Fintype.card_pos_iff.mpr ⟨⟨0, Fin.elim0⟩⟩
+    exact_mod_cast this
+  calc (∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ (p * (m + β) / 2) / t) *
+          ∫⁻ x, ‖distribHeatFlow S f t x‖ₑ ^ p) ^ (1 / p)
+      ≤ (A * ((N : ℝ≥0∞) ^ p * (ENNReal.ofReal K * Nrm) ^ p)) ^ (1 / p) := by
+        refine ENNReal.rpow_le_rpow (hint.trans (mul_le_mul' le_rfl (mul_le_mul' ?_ le_rfl)))
+          (by positivity)
+        calc (N : ℝ≥0∞) = (N : ℝ≥0∞) ^ (1 : ℝ) := (ENNReal.rpow_one _).symm
+          _ ≤ _ := ENNReal.rpow_le_rpow_of_exponent_le hN1 hp.le
+    _ = ENNReal.ofReal (2 ^ M) * N * N * (ENNReal.ofReal K * Nrm) := by
+        rw [hA, ← ENNReal.mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.mul_rpow_of_nonneg _ _ hp0.le,
+          ← ENNReal.mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.rpow_mul, mul_one_div_cancel hp0.ne',
+          ENNReal.rpow_one]
+        ring
+    _ ≤ ENNReal.ofReal (2 ^ M) * N * N * (ENNReal.ofReal K * (ENNReal.ofReal CB * U)) := by
+        gcongr
+    _ = ENNReal.ofReal C0 * U := by
+        rw [hC0, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
+          ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
+          ENNReal.ofReal_natCast]
+        ring
+    _ ≤ ENNReal.ofReal (C0 + 1) * U := by gcongr; linarith
 
 end QSH
