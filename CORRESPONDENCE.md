@@ -3432,6 +3432,10 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
     `|∫ u f| ≤ C (∫₀¹ t^{α/2-1} ‖Φ(t) ∗ u‖_∞ dt + ‖Φ(1) ∗ u‖_∞) ‖f‖_{W^{α,1}}` for tests supported in a
     ball of any radius, is proved directly from the heat Taylor formula with `L¹` bounds on the test
     side (`abs_integral_mul_le_heatTimeIntegral_of_norm_le`, `HeatDualityEndpoint.lean`).
+    The print cites B.13, which does not cover this case (lc-chk2 qa-141 §4: p = 1 source, order
+    α > d/2 ≥ 1, full norms on ℝ^d; B.13 has p ∈ (1,∞), α ∈ (0,1), seminorms). Our route: the endpoint
+    duality bound `abs_integral_mul_le_heatTimeIntegral_of_norm_le` (heat Taylor formula, L¹ on the
+    test side). It needs neither B.13 nor an embedding into W^{α',p'}.
   - The limit across levels exists almost surely for every test on one event, and is bounded by an
     `O₂` majorant (`unitCubeWhiteNoise_limit`, `WhiteNoiseLimit.lean`); translated copies on the
     cells `z + [0,1)^d`, `z ∈ ℤ^d`, give the field on `ℝ^d` (`globalWhiteNoise_ae`).
@@ -6784,16 +6788,19 @@ side is $O(L^{-2})$.
   (`exists_integral_euclideanNorm_cutoffHeatVecTest_sub_le`, from `‖∂ₖΦ(t)‖₁ = C t^{−1/2}` and the fundamental theorem
   of calculus on the segment, `exists_integral_abs_euclideanHeatKernel_sub_le`).
 - Proposition 5.21 Step 1, "By Propositions B.13 and D.1, it suffices to show" (AKM 13375-13382), and the same words in
-  Step 3 (AKM 13457-13460): `exists_abs_map_cutoffTest_le_heatTimeIntegral` (`Ch05/Sec02/Proposition521HeatDuality.lean`),
+  Step 3 (AKM 13475-13480): `exists_abs_map_cutoffTest_le_heatTimeIntegral` (`Ch05/Sec02/Proposition521HeatDuality.lean`),
   for a continuous linear functional `L` on the tests and `f` supported in `{‖z‖ ≤ R}`,
   `|L(χ f)| ≤ C (∫_0^1 t^{α/2−1} sup_x |L(χΦ(t, · − x))| dt + sup_x |L(χΦ(1, · − x))|) ‖f‖_{W^{α,1}}`, `C = C(d, α)`.
   Filled gap: (5.52) ⟹ (5.50) "by Propositions B.13 and D.1" (AKM 13375-13382): the first inequality of (D.2) at p = ∞,
-  applied to the heat mollification of G₄ through the endpoint lemma of Proposition 5.14, ε → 0; B.13 is not needed at
-  p = ∞; the boundary term t = 1 is bounded by (5.53) (ruling FILL of lc-chk3 on qa-275f2-form). The proof: `u_ε(x) =
+  applied to the heat mollification of G₄ through the endpoint lemma of Proposition 5.14, ε → 0; the boundary term t = 1
+  is bounded by (5.53) (ruling FILL of lc-chk3 on qa-275f2-form). The proof: `u_ε(x) =
   L(χΦ(ε, · − x))` is in `L²`; the interchange `map_eq_integral_of_apply_eq_integral` with the test weight `f` and with the
   Gaussian weight `Φ(s, y − ·)` (semigroup) gives `∫ u_ε f = L(χ(Φ(ε) ∗ f))` and `Φ(s) ∗ u_t = u_{t+s}`; the endpoint lemma
   `abs_integral_mul_le_heatTimeIntegral_of_norm_le`; then `ε → 0` through the finitely many derivative norms bounding `L`
   on `𝓓_{B̄₂}` and `|Φ(ε) ∗ φ − φ| ≤ ε sup|Δφ|` (the heat equation). No DEVIATIONS row.
+  Step 1, (5.52) ⟹ (5.50), and Step 3, (5.56) ⟹ (5.51): the print cites B.13, which does not cover this case
+  (lc-chk2 qa-141 §4). Our route: the first inequality of (D.2) at p = ∞ through the endpoint lemma
+  `abs_integral_mul_le_heatTimeIntegral_of_norm_le`. It needs no embedding W^{α,1}(ℝ^d) → W^{α',p'}(ℝ^d).
 - Proposition 5.21 Step 3, the maximum over the mesh (AKM 13481-13497): `exists_osBound_iSup_annulus_mesh`
   (`Ch05/Sec02/Proposition521Step3Mesh.lean`): over the mesh `t r^{−d/2} ℤ^d` the maximum of
   `|W((χ_{2r} − χ_r) P_ā(χΦ(t, · − z) e_j))|` is `O₂(C r^{−d/2} (log(1 + t^{−1}) + log r)^{1/2})`. "As before" is the union
@@ -8221,7 +8228,7 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   `proposition_B_18_statement` (lc-chk qa-b17 NOTE 1). Proof `QSH.lemma_B_17` by the printed route (AKM 28570-28571):
   `∂_j u` solves `∇·(∇∂_j u + f e_j) = 0` (`hasWeakDivergence_coord_of_laplacian`, i.e. `-Δ∂_j u = ∂_j f`), and Lemma C.2
   (`interiorCaccioppoli`, `a = I`, `h = 0`, `F = f e_j`, `‖∇·(f e_j)‖_{H̲⁻¹} ≤ ‖f‖_{L̲²}` by Remark B.6) bounds `∇∂_j u` on
-  `B_{1/2}`. Filled gaps: `∂_j u ∈ H¹(V)` for `V ⋐ B_1` (presupposed by the print) from the interior `H²` lemma
+  `B_{1/2}`. Filled gaps (Lemma B.17): `∂_j u ∈ H¹(V)` for `V ⋐ B_1` (presupposed by the print) from the interior `H²` lemma
   `exists_isW2p_of_hasWeakDivergence_of_isCompact_closure` (`B = I`), which also gives `u ∈ H²_loc(B_1)`; Lemma C.2
   (`B_{r/2}` in `B_r`) is applied on finite covers of `B_{1/2}` and `B_{3/4}` by balls `B_{1/8}(z)` inside `B_{1/4}(z)`;
   `‖∂_j u‖_{L²(B_{3/4})}` is bounded by Lemma C.2 for `u` (right side `f`, `‖f‖_{H̲⁻¹} ≤ |B|^{1/d} ‖f‖_{L̲²}`), giving the

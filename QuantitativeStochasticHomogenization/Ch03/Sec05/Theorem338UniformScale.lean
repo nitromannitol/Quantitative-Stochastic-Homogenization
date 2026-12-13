@@ -23,7 +23,7 @@ balls `E_r = B_r ∩ H_e`, for one coefficient field above a deterministic radiu
 ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 3.38): the printed prefactor
 H^{d/2} (AKM 5984-5988) is too small because the right-hand sides change scale too; the factors
 are H^{d/2+k} ((i), (ii)) and H^{d/2+k+1} ((iii)). The constants are `C(s, k, d, Λ)` through
-`H` (AKM 5987).
+`H` (AKM 5987), while the statement prints `C(k, d, Λ)`.
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial
@@ -277,7 +277,8 @@ theorem ii_succ_at_halfSpace (hd : 2 ≤ n + 1) (hΛ : 1 ≤ Λ) (k : ℕ) {δ C
 
 /-- ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 3.38): the printed prefactor
 H^{d/2} (AKM 5984-5988) is too small because the right-hand sides change scale too; the factor
-is H^{d/2+k}, and the constants are `C(s, k, d, Λ)` through `H` (AKM 5987).
+is H^{d/2+k}, and the constants are `C(s, k, d, Λ)` through `H` (AKM 5987), while the statement
+prints `C(k, d, Λ)`.
 
 **Enlarging the constant below `H`, for `(i)_k` and `(ii)_k` on half balls** (the model's
 `enlarge_poly`): an estimate `‖u - p‖_{L̲²(E_R)} ⩽ C R^{-δ} ‖p‖_{L̲²(E_R)}` for `R ⩾ X ∨ H` holds
@@ -363,7 +364,8 @@ private theorem ennreal_iii_le {a₁ a₂ M U C C' t t' ρ : ℝ} {D : ENNReal} 
 
 /-- ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 3.38): the printed prefactor
 H^{d/2} (AKM 5984-5988) is too small because the right-hand sides change scale too; the factor
-is H^{d/2+k+1}, and the constants are `C(s, k, γ, d, Λ)` through `H` (AKM 5987).
+is H^{d/2+k+1}, and the constants are `C(s, k, γ, d, Λ)` through `H` (AKM 5987), while the
+statement prints `C(k, γ, d, Λ)`.
 
 **Enlarging the constant below `H`, for `(iii)_k` on half balls** (the model's `enlarge_iii`):
 `(iii)_k` (3.149) above `X ∨ H` gives `(iii)_k` above `X ⩾ 1` with the constant
