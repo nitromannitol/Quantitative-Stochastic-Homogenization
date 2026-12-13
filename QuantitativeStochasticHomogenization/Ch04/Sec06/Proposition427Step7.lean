@@ -20,8 +20,8 @@ ROUTE DEVIATION (erratum E-4.27-S6), item 10: Step 7 as printed, for the terms
 * Lemma A.9 and Lemma A.12 on the five subsequences (`osBound_sum_sub_integral_of_separated`).
 
 The time `T_k = (r2^{k−m})^{2/(1+δ)}` is `≥ 1` only for `r2^k ≥ 2^m`, where Step 5 applies
-(audit qa-r57). The sum here starts at the first such index `k₀`; the at most `m` terms below it
-are left to the assembly, which bounds them by `O_s(C)` each.
+(audit qa-r57). The sum here starts at any such index `k₀` (e.g. the first); the at most `m`
+terms below the first one are left to the assembly, which bounds them by `O_s(C)` each.
 
 Main result: `p427_step7_sum`.
 -/
@@ -48,8 +48,9 @@ def p427StepS {Λ : ℝ} (Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 
 `∇Ψ_k` lies in `Ã_k`). There are `δ, C` and the localized `J₁^{(δ)}` such that, for the
 correctors of `S.doubleHalf`, `|e| ≤ 1`, `Q` with `|Qv| ≤ K|v|`, `‖Q⁻¹‖ ≤ K`, `|det Q| ≥ 1` and
 `|Q⁻¹v| ≤ |v|` (`ā ≥ I`), if the `k`-th term `Y_k = ∫ η_k^ā ā∇G^ā · ∇φ_e` of (4.159^ā) is
-`O_s(θ)` at every scale `ρ ≥ 2^m` ((4.154) in the metric of `ā`), then for `r ≥ 1`, `2r ≤ R`, the
-first index `k₀` with `r2^{k₀} ≥ 2^m` and `n` scales with `2^{n−1}r ≤ R`,
+`O_s(θ)` at every real scale `ρ ≥ 2^m` ((4.154) in the metric of `ā`), then for `r ≥ 1`,
+`2r ≤ R`, any index `k₀` (e.g. the first) with `r2^{k₀} ≥ 2^m` and `n` scales with
+`2^{n−1}r ≤ R`,
 `Σ_{k<n} (S_{k₀+k} − E S_{k₀+k}) = O_s(C (θ + 1) (log(R/r)/log 2)^{1/2})`. -/
 theorem p427_step7_sum {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 < s) (hs2 : s < 2)
     {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
