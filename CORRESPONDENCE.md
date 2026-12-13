@@ -1071,6 +1071,21 @@ is the separate statement `section_6_3_stochastic_input_statement`, and the prin
   statement. The random form uses `homogenizedMatrix P`.
 - **Theorem 6.15**: the Neumann problem in weak form, `∫_U ∇ψ·(a^ε∇u^ε − ā∇u) = 0` for every `ψ ∈ H¹(U)`; the print has no
   proof (Exercise 6.16), and `neumannTwoScaleX` is the random variable of the adaptation of the proof of Theorem 6.11.
+- **Lemma 6.13, the random form** (`Ch06/Sec03/RandomForms.lean`): the random form follows from the stochastic input of
+  Section 6.3, `lemma613RandomAt_of_section63StochasticInputAt` (fixed `d ≥ 2`, `Λ`) and
+  `lemma_6_13_random_of_stochastic_input`. `Z_ε = C (c¹_ε X_ε₊ + c²_ε Y_ε₊)`, the coefficients of `boundaryLayerBound`, with
+  `γ` as in the proof (AKM 16402–16438): `γ = 1/p` if `α > 1/p`; `γ = α − σ`, `β = 1/2 + α − 1/p − 3σ`, if `α ≤ 1/p`, taken
+  `≥ 0` as `lemma_6_13_statement` requires (for `α − σ ≤ 0`, (6.49) holds with the exponent `0`). The factors `|log ε|^{1/2}`
+  (`d = 2`) are absorbed by `ε^{α − 1/p}` resp. `ε^σ`. The input's real `X_ε`, `Y_ε` enter through their positive parts.
+- **Theorem 6.11, the random form** (`Ch06/Sec03/RandomForms.lean`): the random form follows from the stochastic input of
+  Section 6.3, `theorem611RandomAt_of_section63StochasticInputAt` and `theorem_6_11_random_of_stochastic_input`.
+  `X_ε = C (ε^α (1 + X_ε₊) + Z_ε)` (`dirichletTwoScaleX`, AKM 16185–16200), `Z_ε` as for Lemma 6.13 with `β = α ∧ 1/2`;
+  `ā = homogenizedMatrix P` is symmetric with ellipticity `[1, Λ]` (`homogenizedMatrix_symmetric_elliptic`).
+- **Theorem 6.15, the random form** (`Ch06/Sec03/RandomForms.lean`): the random form follows from the stochastic input of
+  Section 6.3, `theorem615RandomAt_of_section63StochasticInputAt` and `theorem_6_15_random_of_stochastic_input`.
+  `X_ε = C (ε^α (1 + X_ε₊) + c¹_ε X_ε₊ + c²_ε (1 + Y_ε₊))` (`neumannTwoScaleX`: the flux layer norm and `1 + X²_ε`), with the
+  rates of (6.37). The three statements are `∀ d Λ, 2 ≤ d → 1 ≤ Λ → <form> d Λ` with the forms `section63StochasticInputAt`,
+  `lemma613RandomAt`, `theorem611RandomAt`, `theorem615RandomAt` (`..._iff_forall`, `Iff.rfl`).
 - **(6.41)**: `∂_{x_k}(u ∗ ζ_ε)` is written `ζ_ε ∗ ∂_k u` (equal for `u ∈ W^{1,p}`); **(6.40)**: the boundary condition
   `v^ε = w^ε − u` on `∂U` is `v^ε − (w^ε − u) ∈ H¹₀(U)`.
 - **Norms**: `‖·‖_{H¹(U)}` is `w1pNorm U 2` (`‖·‖_{L²} + Σ_i ‖∂_i ·‖_{L²}`) and `‖f‖_{W^{α,p}(ℝ^d)}` is
