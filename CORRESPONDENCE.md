@@ -7645,6 +7645,49 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   (AKM 6157-6517, via 'follows closely Theorem 3.8', 7962) needs the degree-k part of u's trace to equal q on dH_e,
   which Steps 1-3 (an L2 infimum over A_{k+1}, (3.146)) do not give; it is proved from the approximants w_r of
   (3.145) and Lemma 3.35 with the trace of its polynomial (printed proof, 7848-7880).
+- **Theorem 3.38, (3.47) on `H_e` above a random scale** (`Ch03/Sec05/Theorem338StatementISucc.lean`, namespace
+  `QSH.HalfSpace358`, plan row H11b; ruling 'qa-358l Step 4'), AKM 6157-6517 via 7962:
+  `statementI_succ_halfSpace`, `HalfStatementI k` and `HalfStatementII (k+1)` give `HalfStatementI (k+1)`, the
+  analogue of `statementI_succ` step by step: `δ = 2/(2m+1) ⩽ δ₀` of `H50_halfSpace` (so `δ < 1`), `θ`, `C` of (3.50)
+  at degree `k + 1`, (3.27) on half balls (`scalarRms_homogeneousComponents_halfBall`), the deterministic
+  `implication_347_halfSpace` per field (it carries the G9 mark), the random scale the maximum of the input scales.
+  Half-space substitution: `lemma_3_31_half_space` supplies `HalfSpaceApprox` for the G9 trace, and its scale enters
+  the maximum.
+- **Theorem 3.38, (3.146)⁰: the flatness over the zero-trace polynomials `Ā_k⁰`** (`Ch03/Sec05/Theorem338Flatness0.lean`,
+  namespace `QSH.HalfSpaceFlat0`, plan row H11.5; ruling 'qa-358r G9d'): `zeroTraceHarmonicPolys A e k`
+  (`Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}`, a linear subspace of `Ā_k`, `zeroTraceHarmonicPolys_le`, finite-dimensional),
+  `zeroTraceFlatness` and its minimizer `exists_eq_zeroTraceFlatness` (the near-minimizer selection stays in `Ā_k⁰`);
+  `lemma_3_37_zeroTrace` ((3.146)⁰, the infimum over `Ā_k⁰` on both sides, Lemma 3.37's printed proof with
+  `p ∈ Ā_k⁰` through `lemma335_real_trace` at `g = 0`; `lemma_3_35` unchanged; `α = 0` as in `lemma337_of_le`) and
+  `H50_zeroTrace_halfSpace` (above the random scale of `lemma_3_31_half_space`, the shape of `equation_3_50`).
+  Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely that of
+  Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is run with the flatness
+  of (3.146) taken over the zero-trace polynomials Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}, for zero boundary data. The
+  printed proof of Lemma 3.35 (AKM 7848-7880) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor
+  polynomial of v_r vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
+  infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in (3.146) do not decay
+  at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1.
+- **Theorem 3.38, the (3.48)-analogue on `H_e` for zero data** (`Ch03/Sec05/Theorem338Implication348Steps.lean`,
+  `Ch03/Sec05/Theorem338Implication348.lean`, namespace `QSH.HalfSpace348`, plan row H12a; ruling 'qa-358r G9d'),
+  AKM 6518-6623 via 7962: `implication_348_halfSpace` (deterministic, one field `a`), the model `implication_348`
+  step by step on `E_r = B_r ∩ H_e`: (3.146)⁰ above `r₀` (the flatness over `Ā_k⁰` on both sides), `(i)_k` and
+  `(ii)_k` on half balls (`(ii)_k` for `p ∈ Ā_k⁰`, the solution with the trace of `p`: form G9) give, for every
+  solution `u` with zero trace on `B_R ∩ ∂H_e`, some `φ ∈ A_k(H_e)` with zero trace and
+  `‖u − φ‖_{L̲²(E_r)} ⩽ C (r/R)^{k+1−δ/2} ‖u‖_{L̲²(E_R)}`, `r ∈ [r₀, R]` (the form of `HalfStatementIIIPrime`).
+  `exists_correction_step_halfSpace` (selection in `Ā_k⁰`, a linear subspace of `Ā_k` closed under the
+  near-minimizer selection, `exists_eq_zeroTraceFlatness`; condition 2), `isSolutionHalfBall_zero_of_mem_zeroTraceHarmonicPolys`
+  (`(ii)_k` preserves the trace), `exists_correction_iteration_halfSpace`, `estimate_3_73_halfSpace`,
+  `scalarRms_growth_of_near_halfSpaceHarmonic`, `scalarRms_dyadic_step_halfSpace`, `scalarRms_dyadic_sum_halfSpace`,
+  `scalarRms_sub_fixed_le_halfSpace`; the pure real lemmas of the model are reused. Constants: `θ^{−d/2}` of the
+  model is written `(1/θ)^{d/2}` (`scalarRms_halfBall_dir_le`), `2^{d/2}` likewise; as in the model, the book's
+  `L^∞` bound on `p_{j−1}` enters only through its `L̲²` consequence.
+  Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely that of
+  Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is run with the flatness
+  of (3.146) taken over the zero-trace polynomials Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}, for zero boundary data. The
+  printed proof of Lemma 3.35 (AKM 7848-7880) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor
+  polynomial of v_r vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
+  infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in (3.146) do not decay
+  at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1.
 - **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`, plan row H5), AKM 7884-7916: `halfBall_step_sub_poly` (Lemma 3.35 at
   radius `r/2` applied to `w_r − p` with data `g − p`, AKM 7906-7910), `lemma337_real` (the triangle inequality with
   (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, AKM 7910-7916; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
