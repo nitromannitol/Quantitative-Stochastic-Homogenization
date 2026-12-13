@@ -1206,7 +1206,29 @@ Proofs so far:
   (`proposition_B_18_matrix_of_kadlec` and `kadlecInequality_of_isSmoothConvexDomain`) and `proposition_B_14_H2`, gives
   `dual_regularity_convexOrC11_statement`; with `proposition_6_19_of_dual_regularity_convexOrC11` and
   `theorem_6_17_of_dual_regularity_convexOrC11` it gives `proposition_6_19_statement` and `theorem_6_17_statement`. Composition
-  only, as printed. The random forms (`proposition_6_19_random_statement`, `theorem_6_17_random_statement`) are not proved.
+  only, as printed. The random forms (`proposition_6_19_random_statement`, `theorem_6_17_random_statement`) are not proved;
+  they follow from the stochastic input (below).
+- **Proposition 6.18, the random form** (`Ch06/Sec04/RandomForms.lean`): the random form follows from the stochastic input
+  of Section 6.4, `proposition618RandomAt_of_section64StochasticInputAt` (fixed `d ≥ 2`, `Λ`) and
+  `proposition_6_18_random_of_stochastic_input`. (6.63) for `Y_{r,ε}` (AKM 16880–16895) is bounded by the explicit
+  majorant `layerYMajorant`: `R(ε)^{−(α∧1/2)}` times `dirichletTwoScaleMajorant` (the random variable of Theorem 6.11
+  with `β = α ∧ 1/2` in Lemma 6.13, the print leaves it implicit), plus `1 + Y_q` and the layer norms of width `2r`. The
+  rate is `dirichletLayerRate` (P1, D3). The input's real `X_ε`, `Y_ε` enter through their positive parts. The exponent
+  `γ` of Lemma 6.14 is `layerGamma`, taken `≥ 0` as for Lemma 6.13. Both are recorded in DEVIATIONS.
+- **Proposition 6.19, the random form** (`Ch06/Sec04/RandomFormsConvex.lean`): the random form follows from the stochastic
+  input of Section 6.4, `proposition619RandomAt_of_section64StochasticInputAt` and
+  `proposition_6_19_random_of_stochastic_input`. `boundaryLayerSolutionX = R(ε)^{1/2} Y_{3R(ε),ε}(α₁, p₁, γ₁) Z_ε` (D6) is
+  a product of two `O_s` variables, bounded by `OsBound.mul` (AKM 16995–17012): `Y` by the majorant of 6.18 at
+  `α₁ = 3/4`, `p₁ = dualProblemExponent d` (P8), and `Z_ε` by Lemma 6.13. The `β` of Lemma 6.13 is
+  `max(β − 1/2, b₀)` with `b₀ = 1/4 ∧ (1/2 + α − 1/p)/2` (`solutionBeta`, the print leaves it implicit). The exponent of
+  the bound is half of the input's.
+- **Theorem 6.17, the random form** (`Ch06/Sec04/RandomFormsConvex.lean`): the random form follows from the stochastic
+  input of Section 6.4, `theorem617RandomAt_of_section64StochasticInputAt` and
+  `theorem_6_17_random_of_stochastic_input`. `optimalErrorX = ε^α (1 + X_{ε,p}(U)) + boundaryLayerSolutionX` (D7,
+  AKM 17057–17127) is bounded by the sum of `ε^α (1 + X₊)` and the majorant of Proposition 6.19 at `β = α`. The rate is
+  `ε^α |log ε|^{1/2}` in `d = 2` and `ε^α` in `d ≥ 3`.
+- The four statements are `∀ d Λ, 2 ≤ d → 1 ≤ Λ → <form> d Λ`, with the forms `section64StochasticInputAt`,
+  `proposition618RandomAt`, `proposition619RandomAt` and `theorem617RandomAt` (`..._iff_forall`, `Iff.rfl`).
 - **Section 6.4, `d = 2`: the inputs of the random forms** (`theorem_4_1_oscillation_sqrtLog_statement`,
   `proposition_6_2_oscillation_sqrtLog_statement`, `Ch06/Sec04/PlanarRandomInputs.lean`): (4.7) of Theorem 4.1
   (AKM 8249-8292) and (6.16) of Proposition 6.2 (AKM 15600-15609), each stated as printed, with the factor

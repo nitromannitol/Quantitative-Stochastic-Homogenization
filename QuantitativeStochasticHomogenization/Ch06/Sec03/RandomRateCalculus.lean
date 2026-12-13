@@ -20,6 +20,10 @@ inputs by the same two computations, collected here:
   the correctors written as such monomials (`boundaryLayerWidth_eq`, `correctorSizeFactor_eq`,
   `boundaryLayerWidth_rpow`, through `layerLogExponent d`, which is `1` if `d = 2` and `0`
   otherwise).
+
+The coefficients of `X¹_ε`, `X²_ε` in the bound `boundaryLayerBound` of Lemma 6.13, shared by the
+printed forms of Sections 6.3 and 6.4, are in the namespace `RandomRateCalculus`
+(`RandomRateCalculus.layerCoeffX`, `RandomRateCalculus.boundaryLayerBound_le_ofReal`).
 -/
 
 open MeasureTheory
@@ -174,5 +178,62 @@ theorem twoScaleIntegrabilityExponent_le {s δ : ℝ} (hs : s < 2) (hδ : 0 < δ
     twoScaleIntegrabilityExponent d s δ ≤ 2 + δ := by
   unfold twoScaleIntegrabilityExponent
   split_ifs <;> linarith
+
+/-! ## The coefficients of the boundary layer bound of Lemma 6.13 -/
+
+namespace RandomRateCalculus
+
+open scoped ENNReal
+
+/-- The coefficient of `X¹_ε` in `boundaryLayerBound` (`t = 1/p`). -/
+def layerCoeffX (d : ℕ) (ε t α γ : ℝ) : ℝ :=
+  boundaryLayerWidth d ε ^ (1 / 2 : ℝ) * ε ^ α * boundaryLayerWidth d ε ^ (-t) +
+    boundaryLayerWidth d ε ^ ((1 / 2 : ℝ) + γ - t) * (ε / boundaryLayerWidth d ε)
+
+/-- The coefficient of `X²_ε` in `boundaryLayerBound` (`t = 1/p`). -/
+def layerCoeffY (d : ℕ) (ε t γ : ℝ) : ℝ :=
+  boundaryLayerWidth d ε ^ ((1 / 2 : ℝ) + γ - t)
+
+theorem layerCoeffX_pos {ε t α γ : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
+    0 < layerCoeffX d ε t α γ := by
+  have hR := boundaryLayerWidth_pos (d := d) hε hε2
+  unfold layerCoeffX
+  have h1 := Real.rpow_pos_of_pos hR (1 / 2 : ℝ)
+  have h2 := Real.rpow_pos_of_pos hε α
+  have h3 := Real.rpow_pos_of_pos hR (-t)
+  have h4 := Real.rpow_pos_of_pos hR ((1 / 2 : ℝ) + γ - t)
+  have h5 := div_pos hε hR
+  positivity
+
+theorem layerCoeffY_pos {ε t γ : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
+    0 < layerCoeffY d ε t γ :=
+  Real.rpow_pos_of_pos (boundaryLayerWidth_pos hε hε2) _
+
+/-- `boundaryLayerBound` of real layer norms is at most the combination `cX x + cY y`. -/
+theorem boundaryLayerBound_le_ofReal {ε α γ : ℝ} {p : ℝ≥0∞} (hε : 0 < ε)
+    (hε2 : ε ≤ 1 / 2) {A B : ℝ≥0∞} {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hA : A ≤ ENNReal.ofReal x) (hB : B ≤ ENNReal.ofReal y) :
+    boundaryLayerBound d ε p α γ A B ≤ ENNReal.ofReal
+      (layerCoeffX d ε (1 / p.toReal) α γ * x + layerCoeffY d ε (1 / p.toReal) γ * y) := by
+  have hR := boundaryLayerWidth_pos (d := d) hε hε2
+  have h1 := Real.rpow_pos_of_pos hR (1 / 2 : ℝ)
+  have h2 := Real.rpow_pos_of_pos hε α
+  have h3 := Real.rpow_pos_of_pos hR (-(1 / p.toReal))
+  have h4 := Real.rpow_pos_of_pos hR ((1 / 2 : ℝ) + γ - 1 / p.toReal)
+  have h5 := div_pos hε hR
+  unfold boundaryLayerBound layerCoeffX layerCoeffY
+  calc _ ≤ ENNReal.ofReal (boundaryLayerWidth d ε ^ (1 / 2 : ℝ) * ε ^ α *
+          boundaryLayerWidth d ε ^ (-(1 / p.toReal))) * ENNReal.ofReal x +
+        ENNReal.ofReal (boundaryLayerWidth d ε ^ ((1 / 2 : ℝ) + γ - 1 / p.toReal)) *
+          (ENNReal.ofReal (ε / boundaryLayerWidth d ε) * ENNReal.ofReal x +
+            ENNReal.ofReal y) := by gcongr
+    _ = _ := by
+      rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+        ← ENNReal.ofReal_add (by positivity) hy, ← ENNReal.ofReal_mul (by positivity),
+        ← ENNReal.ofReal_add (by positivity) (by positivity)]
+      congr 1
+      ring
+
+end RandomRateCalculus
 
 end QSH
