@@ -16,12 +16,14 @@ ROUTE DEVIATION (erratum E-4.27-S6): the printed Step 6 compares `S_k` with
 items 7-8 (`Proposition427Local.lean`).
 
 Defined and proved here:
-* item 8, last two points: `|Φ(T) ∗ Ξ_e(x) − S(T, x)e| = O_s(C T^{-(1+δ₄)/2})` entrywise, with
-  `δ₄ = 3δ/2 ≤ δ₃` (`p427_step6_pointwise`);
+* item 8, last two points: `|𝕏_{ij} − S(T, x)_{ij}| = O_s(C T^{-(1+δ₄)/2})` entrywise, with
+  `δ₄ = 3δ/2 ≤ δ₃` (`p427_step6_pointwise`); the form `|Φ(T) ∗ Ξ_e(x) − S(T, x)e|` follows
+  through `Ξ_e = Σ_j e_j Ξ_{e_j}` (`p427_ae_xi_doubleHalf_eq_sum`);
 * item 9, Lemma A.4 over `x`: `(x, a) ↦ 𝕏_{ij}(a, x)` and `(x, a) ↦ S(T, x)_{ij}` are jointly
   measurable (`p427_measurable_xiAvg_uncurry`, `p427_measurable_localS_uncurry`), and
   `|∫ g 𝕏_{ij} − ∫ g S_{ij}| ≤ ∫ |g| |𝕏_{ij} − S_{ij}| = O_s(θ ∫|g|)` with the almost sure
-  integrability of `g 𝕏_{ij}` and `g S_{ij}` (`p427_aeOsBound_integral_mul_sub`, Lemma 5.36);
+  integrability of `g 𝕏_{ij}` and `g S_{ij}` (`p427_aeOsBound_integral_mul_sub`, Lemma A.4
+  against `|g| dx`, `osBound_integral_mul_lemma536`);
 * item 9: the time `T_k = (r2^{k−m})^{2/(1+δ)}` (`p427StepTime`), `S_k = −∫ ∇Ψ_k · S(T_k, ·)e`
   (`p427Sk`), and `S_k` is `F(Ã_k)`-measurable for `ā ≥ I` (`p427_measurable_sk`);
 * item 9, the weight of Lemma A.4: `|∂_iΨ_ρ| ≤ Lρ⁻¹`, `supp ∂_iΨ_ρ ⊆ B_{κρ}` and
@@ -32,11 +34,13 @@ Defined and proved here:
   (`p427_ae_integral_xi_heatSmooth_eq`);
 * item 9, (4.163^ā) at a time `T ≥ 1`: `|S_k − Y_k| = O_s(C T^{1/2} ρ⁻¹ + C T^{-(1+3δ/2)/2} ρ)`
   for `|e| ≤ 1` (`p427_step6_sk_time`);
-* item 9, **(4.163^ā)**: at `T = T_k` and `ρ = r2^k ≥ 2^m`, `|S_k − Y_k| = O_s(C ρ^{-δ₅})` with
+* item 9, **(4.163^ā)**: at `T = T_k` and every `ρ ≥ 2^m` (`ρ = r2^k`),
+  `|S_k − Y_k| = O_s(C ρ^{-δ₅})` with
   `δ₅ = (δ/2)/(1+δ)` (`p427_step6_sk`), and the same for the `k`-th term
   `Y_k = ∫ η_k ā∇G^ā · ∇φ_e` itself (`p427_step6_sk_term`, by `p427_term_eq_neg_integral_xi`).
 
-Open: the bound of `Σ E S_k` in Step 7 and the assembly of the proposition.
+Step 7's sum of the `S_k` is in `Proposition427Step7.lean`. Open: the bound of `Σ E S_k` in
+Step 7 and the assembly of the proposition.
 -/
 
 open MeasureTheory Matrix
@@ -148,8 +152,8 @@ theorem p427_measurable_localS_uncurry {Λ : ℝ}
   have h2 := (h.mono hle le_rfl).comp measurable_swap
   simpa only [Function.uncurry_def, Function.comp_def, Prod.fst_swap, Prod.snd_swap] using h2
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **Lemma A.4 over `x`** (Lemma 5.36 with the
-weight `|g|`, `osBound_integral_mul_lemma536`, and its integrability part): if `F`, `H` are
+/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **Lemma A.4 over `x`** (Lemma A.4 against
+`|g| dx`, `osBound_integral_mul_lemma536`, and its integrability part): if `F`, `H` are
 jointly measurable, `|F(x)| = O_s(θ_F)` and `|F(x) − H(x)| = O_s(θ)` for every `x`, `s ≥ 1`,
 and `g` is integrable with `∫|g| ≤ M`, then almost surely `gF` and `gH` are integrable, and
 `|∫ gF − ∫ gH| ≤ ∫ |g| |F − H| = O_s(θM)`. -/
@@ -291,7 +295,9 @@ vanishing on `(-∞, a)` and `[b, ∞)` at the scale `ρ = r2^k`, `∂_iΨ_k ≠
 `ρ²a ≤ |Q⁻¹x|² < ρ²b`; with `(1/8 + 2^{-m})² ≤ a`, `b ≤ (2 − 2^{-m})²` and `|Q⁻¹v| ≤ |v|`
 (`ā ≥ I`), the ball `B_{T_k^{(1+δ)/2}}(x) = B_{ρ2^{-m}}(x)` of such `x` lies in `Ã_k`
 (`p427AdaptedAnnulus`). The joint clause of `p427_step6_localization` with `U = {∂_iΨ_k ≠ 0}`,
-`V = Ã_k` and `p427_measurable_integral_mul_of_joint` give the claim. -/
+`V = Ã_k` and `p427_measurable_integral_mul_of_joint` give the claim. Here `m` need not depend
+on `Λ` (the draft's `m(Λ)`), since `ā ≥ I` by the homogenized bounds gives `|Q⁻¹v| ≤ |v|`; for
+the printed partition (supports in `[1/4, 4]` up to the overlap) `m ≥ 3` suffices. -/
 theorem p427_measurable_sk {Λ δ : ℝ} (hδ : 0 < δ)
     {Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ}
     (hJ : ∀ (abar : Mat 2) (T : ℝ), 0 ≤ T → ∀ (U V : Set (Vec 2)), MeasurableSet U →
@@ -734,7 +740,7 @@ theorem p427_step6_sk_time {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (
   nlinarith [mul_nonneg hk hX0, mul_nonneg hC5.le hY0]
 
 /-- ROUTE DEVIATION (erratum E-4.27-S6), item 9, **(4.163^ā)**: at the time `T_k` of
-`p427StepTime` and the scale `ρ = r2^k ≥ 2^m`, `|S_k − Y_k| = O_s(C ρ^{-δ₅})` with
+`p427StepTime` and every scale `ρ ≥ 2^m` (`ρ = r2^k`), `|S_k − Y_k| = O_s(C ρ^{-δ₅})` with
 `δ₅ = (δ/2)/(1+δ)` for `|e| ≤ 1` (`p427_step6_sk_time`: `T_k^{1/2} ρ⁻¹ ≤ ρ^{-δ/(1+δ)}` and
 `T_k^{-(1+3δ/2)/2} ρ = 2^{m(1+3δ/2)/(1+δ)} ρ^{-δ₅}`). -/
 theorem p427_step6_sk {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s < 2)
