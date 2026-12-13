@@ -1,25 +1,36 @@
+import QuantitativeStochasticHomogenization.AppB.DefinitionB1
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma68b
 import QuantitativeStochasticHomogenization.Ch06.Sec02.SingularIntegrals
 
 /-!
-# Proposition B.13 for `q ≤ p`: lowering the integrability exponent on a bounded set
+# Proposition B.13: the corrected statement, and the case `q ≤ p`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix B, Proposition B.13 (embedding between fractional Sobolev spaces): for `α ∈ (0, 1)`,
-`β ∈ (0, α)`, `p ∈ (1, ∞)` and `q ∈ [1, ∞]` with `β ≤ α - d (1/p - 1/q)`,
-`[u]_{W^{β,q}(U)} ≤ C [u]_{W^{α,p}(U)}`.
+Appendix B, Proposition B.13 (embedding between fractional Sobolev spaces), AKM.txt 28478-28485:
+for a Lipschitz domain `U`, `α ∈ (0, 1)`, `β ∈ (0, α)`, `p ∈ (1, ∞)` and `q ∈ [1, ∞]` with
+`β ≤ α - d (1/p - 1/q)`, `[u]_{W^{β,q}(U)} ≤ C [u]_{W^{α,p}(U)}`.
+
+`proposition_B_13_statement` is the statement with the approved statement erratum E-B.13-bdd: `U`
+is a **bounded** Lipschitz domain. As printed (Definition B.1 does not make a Lipschitz domain
+bounded) the bound fails on `ℝ^d` and on half-spaces off the critical line: for `u_λ = u(·/λ)`
+the ratio of the two seminorms is `λ^{α - β - d(1/p - 1/q)} → ∞` as `λ → ∞` when
+`β < α - d(1/p - 1/q)`. The `k` of the printed constant `C(α, β, p, q, k, U, d)` is a print slip
+(no `k` in the statement); `C` is chosen after `α, β, p, q, U, d`. `u ∈ W^{α,p}(U)` is read as
+`u` measurable (the bound is trivial when the right side is `∞`), and `[·]_{W^{β,q}(U)}` is
+`fractionalSeminormOn` (Definition B.3, (B.2), with the essential supremum at `q = ∞`).
 
 This file proves the case `q ≤ p` on every bounded measurable set `U`
-(`proposition_B_13_of_le`); then the exponent condition holds for every `β < α`. The book refers
-to [1, Theorem 7.58] and the extension theorem (Proposition B.14); in this case the bound is the
-elementary one. With `F = |u(x) - u(y)|^p / |x - y|^{d + αp}` and `s = q/p`,
+(`proposition_B_13_of_le`), and from it the corrected statement when `q ≤ p`
+(`proposition_B_13_of_le_statement`); then the exponent condition holds for every `β < α`. The
+book refers to [1, Theorem 7.58] and the extension theorem (Proposition B.14); in this case the
+bound is the elementary one. With `F = |u(x) - u(y)|^p / |x - y|^{d + αp}` and `s = q/p`,
 `|u(x) - u(y)|^q / |x - y|^{d + βq} = F^s |x - y|^{(α - β) q - d (1 - s)}`, and Hölder's inequality
 on `U × U` with exponents `1/s` and `1/(1 - s)` leaves `∫_U ∫_U |x - y|^{(α - β)q/(1 - s) - d}`,
 finite since `α > β` and `U` is bounded. For `q = p` the second factor is at most
-`diam(U)^{(α - β)p}`. The bounded hypothesis is needed: on `ℝ^d` the rescaling `u(·/λ)` shows that
-the bound fails unless `β = α - d (1/p - 1/q)`.
+`diam(U)^{(α - β)p}`.
 
-The case `q > p` is the fractional Sobolev embedding and is not proved here.
+The case `q > p` is the fractional Sobolev embedding and is open: the printed route needs
+Proposition B.14 for `W^{α,p}`.
 -/
 
 open MeasureTheory Set
@@ -227,5 +238,48 @@ theorem proposition_B_13_of_le {U : Set (Vec d)} (hU : MeasurableSet U)
       ring
     rw [hid]
     exact mul_le_mul_of_nonneg_right hle (by positivity)
+
+/-- **Proposition B.13 (embedding between fractional Sobolev spaces).** For a bounded Lipschitz
+domain `U ⊆ ℝ^d`, `α ∈ (0, 1)`, `β ∈ (0, α)`, `p ∈ (1, ∞)` and `q ∈ [1, ∞]` with
+`β ≤ α - d (1/p - 1/q)`, there is `C(α, β, p, q, U, d)` with
+`[u]_{W^{β,q}(U)} ≤ C [u]_{W^{α,p}(U)}` for every measurable `u`.
+
+STATEMENT ERRATUM (E-B.13-bdd): the printed "Fix a Lipschitz domain U" is corrected to "Fix a
+bounded Lipschitz domain U"; as printed the bound fails on `ℝ^d` and on half-spaces off the
+critical line (dilation `u(·/λ)`, `λ → ∞`); approved lc-coord2 2026-12-13 (lc-chk2 REAL ERROR,
+qa-141). The `k` of the printed constant `C(α, β, p, q, k, U, d)` is a print slip, dropped.
+
+Proved for `q ≤ p` (`proposition_B_13_of_le_statement`); the case `q > p` is open. -/
+def proposition_B_13_statement : Prop :=
+  ∀ {d : ℕ} {U : Set (Vec d)} (_hU : IsLipschitzDomain U)
+    (_hUb : Bornology.IsBounded U) {α β p : ℝ} {q : ℝ≥0∞} (_hα0 : 0 < α) (_hα1 : α < 1)
+    (_hβ0 : 0 < β) (_hβα : β < α) (_hp1 : 1 < p) (_hq1 : 1 ≤ q)
+    (_hβ : β ≤ α - d * (1 / p - q⁻¹.toReal)),
+    ∃ C : ℝ, 0 < C ∧ ∀ u : Vec d → ℝ, Measurable u →
+      fractionalSeminormOn β q U u ≤
+        ENNReal.ofReal C * fractionalSeminormOn α (ENNReal.ofReal p) U u
+
+/-- **Proposition B.13 for `q ≤ p`** (`proposition_B_13_statement` with the additional hypothesis
+`q ≤ p`), from `proposition_B_13_of_le`. -/
+theorem proposition_B_13_of_le_statement {U : Set (Vec d)} (hU : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) {α β p : ℝ} {q : ℝ≥0∞} (hα1 : α < 1)
+    (hβ0 : 0 < β) (hβα : β < α) (hq1 : 1 ≤ q) (hqp : q ≤ ENNReal.ofReal p) :
+    ∃ C : ℝ, 0 < C ∧ ∀ u : Vec d → ℝ, Measurable u →
+      fractionalSeminormOn β q U u ≤
+        ENNReal.ofReal C * fractionalSeminormOn α (ENNReal.ofReal p) U u := by
+  have hqtop : q ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hqp
+  have hq : q = ENNReal.ofReal q.toReal := (ENNReal.ofReal_toReal hqtop).symm
+  have hq1' : 1 ≤ q.toReal := by
+    rw [← ENNReal.toReal_one]
+    exact ENNReal.toReal_mono hqtop hq1
+  have hqp' : q.toReal ≤ p := by
+    have hp0 : 0 ≤ p := by
+      by_contra hp
+      rw [ENNReal.ofReal_of_nonpos (not_le.1 hp).le] at hqp
+      exact absurd (le_antisymm hqp bot_le ▸ hq1) (by simp)
+    calc q.toReal ≤ (ENNReal.ofReal p).toReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hqp
+      _ = p := ENNReal.toReal_ofReal hp0
+  rw [hq]
+  exact proposition_B_13_of_le hU.1.measurableSet hUb hβ0 hβα hα1 hq1' hqp'
 
 end QSH
