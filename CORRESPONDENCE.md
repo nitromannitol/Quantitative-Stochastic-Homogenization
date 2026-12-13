@@ -1864,9 +1864,23 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   R`, `(φ_e ∗ Φ^ā_r)(0) − (φ_e ∗ Φ^ā_R)(0) = ∫ ā∇H^ā · ∇φ_e` in a frame `U ā v = λ ⊙ U v`, by the fundamental theorem
   of calculus along the times `λ_k(r² + (R² − r²)u)`, one integration by parts per frame direction, Fubini and `∇H^ā =
   ∫_{r²}^{R²} ∇Φ^ā(t, ·) dt` (`p427_heatField_eq`, `p427_integral_adaptedHeat_sub_eq`, `p427_ae_formula_4_150`,
-  `Proposition427StepsRandomH.lean`); open: (4.154^ā) for the `H^ā` terms, (4.157^ā) and (4.159^ā) as random bounds,
-  the bound of `Σ E S_k` in Step 7, the terms with `r2^k < 2^m`, Step 0 at `r` and `R`, and the assembly of the
+  `Proposition427StepsRandomH.lean`); (4.154^ā) for the `H^ā` terms at the scales `ρ = r2^k`, `k ≥ 1`, under the
+  erratum E-4.154-scale: `∫ η_ρ^ā ā∇H^ā · ∇φ_e = O_s(C exp(−c(ρ/R)²))` for every real `ρ ≥ 1`, `0 < r ≤ R` and every
+  datum, by the middle display at the scale `ρ` (`p427_norm_iteratedFDeriv_heatPotential_le_scale`, and for `H^ā =
+  D⁻¹H(Q⁻¹ ·)` `p427_norm_iteratedFDeriv_adaptedHeatPotential_le_scale`), (4.155) at the scale `ρ`
+  (`estimate_4_155_scale`) and (4.149) at `L = κρ` for a general test field (`p427FieldTest`, `p427_step2_field`,
+  `p427_step2_heat_term`, `Proposition427StepsRandom3.lean`); open: (4.154^ā) for the `H^ā` term at `k = 0`, (4.157^ā)
+  and (4.159^ā) as random bounds, the bound of `Σ E S_k` in Step 7, the terms with `r2^k < 2^m`, Step 0 at `r` and
+  `R`, and the assembly of the
   proposition.
+  - Status (erratum E-4.154-scale, lc-chk2 coord-check qa-369f, approved lc-coord2 2026-12-13; DEVIATIONS.md row
+    E-4.154-scale): ROUTE DEVIATION (erratum E-4.154-scale): Proposition 4.27, Step 2 (AKM 11768-11798). The printed
+    reduction "by (4.149) it suffices that `‖η_k∇H‖_{H²(B_r)} ⩽ C r^{−3} exp(−(r2^k)²/(CR²))`" fails for k ⩾ 1:
+    `η_k∇H` is supported in `B_{r2^k}`, not `B_r`, and (4.149) at `L = r2^k` turns the bound `r^{−3}` into `O_s(C
+    2^{3k} exp(…))`, which does not give (4.154) or the tail k > k* of Step 4. Same steps at the scale `r2^k`: on
+    `A_k`, `|∇^m H| ⩽ C (r2^k)^{−m} exp(−(r2^k)²/(CR²))` (the printed time integral, bounded with `|x| ⩾ r2^{k−2}`
+    over `(0, ∞)`), hence (4.155) with `(r2^k)^{−(m+1)}`, `‖η_k∇H‖_{H̲²(B_{r2^k})} ⩽ C (r2^k)^{−3} exp(…)`, and
+    (4.154) as printed. k = 0 is as printed.
 - **Sign erratum in (4.129), (4.130) and (4.164).** The polarization (4.16) is `IsJ1Maximizer.J1_add_add`. With
   `v = v(·, Φ, -e, 0)` and `a` symmetric it gives
   `q·∫Φ ∇v = J₁(Φ, -e, q) - J₁(Φ, -e, 0) - J₁(Φ, 0, q)` (printed (4.130) and (4.164): `+ J₁(Φ, 0, q)`) and
