@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec03.Lemma613Final
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Theorem611Final
 import QuantitativeStochasticHomogenization.Ch06.Sec03.Theorem615
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Bridge
+import QuantitativeStochasticHomogenization.Ch06.Sec03.RandomRateCalculus
 
 /-!
 # Section 6.3: the printed forms of Lemma 6.13, Theorem 6.11 and Theorem 6.15
@@ -29,8 +30,12 @@ Section 6.3 ((6.25) on `U` and (6.47)), dimension by dimension. Each statement i
 The `O_s` calculus is that of Appendix A (`osBound_max`, `OsBound.const_mul`,
 `OsBound.mono_exponent`, `osBound_of_le_const`): a constant is `O_s(C)` and, since
 `|log ε| ≥ log 2`, `O_s(C |log ε|^{1/2})`; finite sums are bounded through `X + Y ≤ 2 max(X, Y)`.
-The input gives real `X_ε`, `Y_ε`; they enter through their positive parts. The rates are
-compared through the bound `ε^t |log ε|^c ≤ C(t, c)` on `(0, 1/2]` for `t > 0`.
+The rates are compared through the bound `ε^t |log ε|^c ≤ C(t, c)` on `(0, 1/2]` for `t > 0`.
+These helpers are shared with Section 7.3 (`Ch06/Sec03/RandomRateCalculus.lean`).
+
+Difference of form (lc-chk3, wcR4-form (b); DEVIATIONS, "Sections 6.3, 6.4, printed forms"): the
+print has nonnegative random variables ("a random variable Xε satisfying", AKM 16187); the input
+gives real `X_ε`, `Y_ε`, used through their positive parts (`OsBound.max_zero`, `1 + X₊`).
 -/
 
 open MeasureTheory
@@ -142,59 +147,6 @@ section OsCalculus
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- The positive part has the bound of the variable. -/
-private theorem osBound_posPart {X : Ω → ℝ} {s θ : ℝ} (h : OsBound P X s θ) :
-    OsBound P (fun ω => max (X ω) 0) s θ := by
-  obtain ⟨hX, hs, hθ, hint⟩ := h
-  refine ⟨hX.max measurable_const, hs, hθ, ?_⟩
-  have e : ∀ ω, max (max (X ω) 0) 0 = max (X ω) 0 := fun ω => max_eq_left (le_max_right _ _)
-  simp only [e]
-  exact hint
-
-/-- The quasi-triangle inequality at every exponent. -/
-private theorem osBound_add_two {X Y : Ω → ℝ} {s θ₁ θ₂ : ℝ} (hX : OsBound P X s θ₁)
-    (hY : OsBound P Y s θ₂) :
-    OsBound P (fun ω => X ω + Y ω) s (2 * 2 ^ s⁻¹ * (θ₁ + θ₂)) := by
-  have h2 := (osBound_max hX hY).const_mul two_pos
-  refine (h2.of_le (hX.1.add hY.1) fun ω => ?_).mono_scale ?_
-  · show X ω + Y ω ≤ 2 * max (X ω) (Y ω)
-    linarith [le_max_left (X ω) (Y ω), le_max_right (X ω) (Y ω)]
-  · have h1 := hX.scale_pos
-    have h2 := hY.scale_pos
-    have hmax : max θ₁ θ₂ ≤ θ₁ + θ₂ := max_le (by linarith) (by linarith)
-    have h2s : 0 < (2 : ℝ) ^ s⁻¹ := Real.rpow_pos_of_pos two_pos _
-    calc 2 * ((2 : ℝ) ^ s⁻¹ * max θ₁ θ₂) ≤ 2 * ((2 : ℝ) ^ s⁻¹ * (θ₁ + θ₂)) := by gcongr
-      _ = 2 * 2 ^ s⁻¹ * (θ₁ + θ₂) := by ring
-
-/-- A positive combination of the positive parts of two variables. -/
-private theorem osBound_linear {X Y : Ω → ℝ} {s θX θY a b : ℝ} (hX : OsBound P X s θX)
-    (hY : OsBound P Y s θY) (ha : 0 < a) (hb : 0 < b) :
-    OsBound P (fun ω => a * max (X ω) 0 + b * max (Y ω) 0) s
-      (2 * 2 ^ s⁻¹ * (a * θX + b * θY)) :=
-  osBound_add_two ((osBound_posPart hX).const_mul ha) ((osBound_posPart hY).const_mul hb)
-
-/-- `1 + X₊ ≤ O_s(K C cs)` for `X ≤ O_s(C cs)` and `cs ≥ min(1, (log 2)^{1/2})`: the constant `1`
-is `O_s(C cs)` (`osBound_of_le_const`). -/
-private theorem osBound_one_add_posPart [IsProbabilityMeasure P] {X : Ω → ℝ} {s C cs : ℝ}
-    (hs : 0 < s) (hcs : min 1 (Real.sqrt (Real.log 2)) ≤ cs) (h : OsBound P X s (C * cs)) :
-    OsBound P (fun ω => 1 + max (X ω) 0) s
-      (2 * 2 ^ s⁻¹ * (1 / Real.log 2 ^ s⁻¹ / min 1 (Real.sqrt (Real.log 2)) + C) * cs) := by
-  have hc := osBound_of_le_const (P := P) (X := fun _ => (1 : ℝ)) measurable_const hs one_pos
-    (Filter.Eventually.of_forall fun _ => le_rfl)
-  refine (osBound_add_two hc (osBound_posPart h)).mono_scale ?_
-  have hκ : 0 < min 1 (Real.sqrt (Real.log 2)) :=
-    lt_min one_pos (Real.sqrt_pos.2 (Real.log_pos one_lt_two))
-  have hl : 0 < Real.log 2 ^ s⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
-  have h2s : 0 < (2 : ℝ) ^ s⁻¹ := Real.rpow_pos_of_pos two_pos _
-  have h1 : 1 / Real.log 2 ^ s⁻¹ ≤
-      1 / Real.log 2 ^ s⁻¹ / min 1 (Real.sqrt (Real.log 2)) * cs := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ hκ]
-    exact mul_le_mul_of_nonneg_left hcs (by positivity)
-  rw [mul_assoc (2 * 2 ^ s⁻¹)]
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  rw [add_mul]
-  linarith
-
 /-- The bound of `Z_ε = C₁ (cX X₊ + cY B₊)` (Lemma 6.13) from the bounds of `X`, `B` and the
 comparison `cX cs + cY ≤ K ρ` of the rates. -/
 private theorem osBound_layer_sum {X B : Ω → ℝ} {s C₁ C₂ CB cX cY cs K ρ : ℝ}
@@ -228,7 +180,7 @@ private theorem osBound_twoScale_sum [IsProbabilityMeasure P] {X B : Ω → ℝ}
           2 * 2 ^ s⁻¹ * (C₂ + CB)) * K)) * ρ) := by
   have hεα : 0 < ε ^ α := Real.rpow_pos_of_pos hε α
   have h1 := (osBound_one_add_posPart hs hcs hX).const_mul hεα
-  have h3 := (osBound_add_two h1 (osBound_linear hX hB hcX hcY)).const_mul hC₁
+  have h3 := (osBound_add_le_sum h1 (osBound_linear hX hB hcX hcY)).const_mul hC₁
   refine h3.mono_scale ?_
   have hCB := hB.scale_pos
   have hκ : 0 < min 1 (Real.sqrt (Real.log 2)) :=
@@ -267,12 +219,6 @@ end OsCalculus
 
 /-! ## Rates on `(0, 1/2]` -/
 
-private theorem ite_of_pos' {c : Prop} [Decidable c] (h : c) {a b : ℝ} :
-    (if c then a else b) = a := by simp [h]
-
-private theorem ite_of_neg' {c : Prop} [Decidable c] (h : ¬c) {a b : ℝ} :
-    (if c then a else b) = b := by simp [h]
-
 /-- `p > 2` gives `0 ≤ 1/p < 1/2` (with `1/∞ = 0`). -/
 private theorem one_div_toReal_lt_half_of_two_lt {p : ℝ≥0∞} (hp : 2 < p) :
     1 / p.toReal < 1 / 2 := by
@@ -283,93 +229,6 @@ private theorem one_div_toReal_lt_half_of_two_lt {p : ℝ≥0∞} (hp : 2 < p) :
       have := (ENNReal.toReal_lt_toReal (by simp) hpt).2 hp
       simpa using this
     exact one_div_lt_one_div_of_lt (by norm_num) h
-
-private theorem log_two_le_abs_log {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
-    Real.log 2 ≤ |Real.log ε| := by
-  have h1 : Real.log ε ≤ Real.log (1 / 2) := Real.log_le_log hε hε2
-  rw [one_div, Real.log_inv] at h1
-  rw [abs_of_neg (by linarith [Real.log_pos (one_lt_two : (1 : ℝ) < 2)])]
-  linarith
-
-private theorem abs_log_pos {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) : 0 < |Real.log ε| :=
-  lt_of_lt_of_le (Real.log_pos one_lt_two) (log_two_le_abs_log hε hε2)
-
-/-- `ε^t |log ε|^c` is bounded on `(0, 1/2]` for `t > 0`, or `t = 0` and `c ≤ 0`. -/
-private theorem exists_rpow_mul_abs_log_rpow_le {t c : ℝ} (ht : 0 ≤ t) (htc : t = 0 → c ≤ 0) :
-    ∃ K : ℝ, 0 < K ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ε ^ t * |Real.log ε| ^ c ≤ K := by
-  have hl : 0 < Real.log 2 := Real.log_pos one_lt_two
-  by_cases hc : c ≤ 0
-  · refine ⟨Real.log 2 ^ c, Real.rpow_pos_of_pos hl _, fun ε h0 h1 => ?_⟩
-    have h1' : ε ^ t ≤ 1 := Real.rpow_le_one h0.le (by linarith) ht
-    have h2' : |Real.log ε| ^ c ≤ Real.log 2 ^ c :=
-      Real.rpow_le_rpow_of_nonpos hl (log_two_le_abs_log h0 h1) hc
-    calc ε ^ t * |Real.log ε| ^ c ≤ 1 * Real.log 2 ^ c :=
-          mul_le_mul h1' h2' (Real.rpow_nonneg (abs_nonneg _) _) zero_le_one
-      _ = Real.log 2 ^ c := one_mul _
-  · push Not at hc
-    have ht0 : 0 < t := lt_of_le_of_ne ht fun h => absurd (htc h.symm) (not_le.2 hc)
-    refine ⟨(c / t) ^ c, Real.rpow_pos_of_pos (div_pos hc ht0) _, fun ε h0 h1 => ?_⟩
-    have key := Real.abs_log_mul_self_rpow_lt ε (t / c) h0 (by linarith) (div_pos ht0 hc)
-    rw [one_div_div] at key
-    have e1 : ε ^ t * |Real.log ε| ^ c = (ε ^ (t / c) * |Real.log ε|) ^ c := by
-      rw [Real.mul_rpow (Real.rpow_nonneg h0.le _) (abs_nonneg _), ← Real.rpow_mul h0.le,
-        div_mul_cancel₀ t hc.ne']
-    have e2 : ε ^ (t / c) * |Real.log ε| = |Real.log ε * ε ^ (t / c)| := by
-      rw [abs_mul, abs_of_pos (Real.rpow_pos_of_pos h0 _), mul_comm]
-    rw [e1, e2]
-    exact Real.rpow_le_rpow (abs_nonneg _) key.le hc.le
-
-/-- Comparison of two monomials `ε^e |log ε|^b ≤ K ε^{e'} |log ε|^{b'}` on `(0, 1/2]`. -/
-private theorem exists_monomial_le {e b e' b' : ℝ} (he : e' ≤ e) (hb : e = e' → b ≤ b') :
-    ∃ K : ℝ, 0 < K ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
-      ε ^ e * |Real.log ε| ^ b ≤ K * (ε ^ e' * |Real.log ε| ^ b') := by
-  obtain ⟨K, hK, hle⟩ := exists_rpow_mul_abs_log_rpow_le (t := e - e') (c := b - b')
-    (sub_nonneg.2 he) fun h => by have := hb (by linarith); linarith
-  refine ⟨K, hK, fun ε h0 h1 => ?_⟩
-  have hL := abs_log_pos h0 h1
-  have e1 : ε ^ e * |Real.log ε| ^ b =
-      (ε ^ (e - e') * |Real.log ε| ^ (b - b')) * (ε ^ e' * |Real.log ε| ^ b') := by
-    rw [show ε ^ e = ε ^ (e - e') * ε ^ e' by rw [← Real.rpow_add h0, sub_add_cancel],
-      show |Real.log ε| ^ b = |Real.log ε| ^ (b - b') * |Real.log ε| ^ b' by
-        rw [← Real.rpow_add hL, sub_add_cancel]]
-    ring
-  rw [e1]
-  exact mul_le_mul_of_nonneg_right (hle ε h0 h1)
-    (mul_nonneg (Real.rpow_nonneg h0.le _) (Real.rpow_nonneg (abs_nonneg _) _))
-
-/-- The exponent of `|log ε|` in `R(ε)` and in the size of the correctors: `1` if `d = 2`. -/
-private def layerLogExponent (d : ℕ) : ℝ := if d = 2 then 1 else 0
-
-private theorem boundaryLayerWidth_eq {ε : ℝ} :
-    boundaryLayerWidth d ε = ε * |Real.log ε| ^ (layerLogExponent d / 2) := by
-  unfold boundaryLayerWidth layerLogExponent
-  split_ifs
-  · rw [Real.sqrt_eq_rpow]
-  · simp
-
-private theorem correctorSizeFactor_eq {ε : ℝ} :
-    correctorSizeFactor d ε = |Real.log ε| ^ (layerLogExponent d / 2) := by
-  unfold correctorSizeFactor layerLogExponent
-  split_ifs
-  · rw [Real.sqrt_eq_rpow]
-  · simp
-
-private theorem correctorSizeFactor_ge {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
-    min 1 (Real.sqrt (Real.log 2)) ≤ correctorSizeFactor d ε := by
-  unfold correctorSizeFactor
-  split_ifs
-  · exact (min_le_right _ _).trans (Real.sqrt_le_sqrt (log_two_le_abs_log hε hε2))
-  · exact min_le_left _ _
-
-private theorem correctorSizeFactor_nonneg {ε : ℝ} : 0 ≤ correctorSizeFactor d ε := by
-  rw [correctorSizeFactor_eq]
-  exact Real.rpow_nonneg (abs_nonneg _) _
-
-private theorem boundaryLayerWidth_rpow {ε x : ℝ} (hε : 0 < ε) :
-    boundaryLayerWidth d ε ^ x =
-      ε ^ x * |Real.log ε| ^ (layerLogExponent d / 2 * x) := by
-  rw [boundaryLayerWidth_eq, Real.mul_rpow hε.le (Real.rpow_nonneg (abs_nonneg _) _),
-    ← Real.rpow_mul (abs_nonneg _)]
 
 /-- The coefficient of `X¹_ε` in `boundaryLayerBound` (`t = 1/p`). -/
 private def layerCoeffX (d : ℕ) (ε t α γ : ℝ) : ℝ :=
@@ -430,6 +289,11 @@ of Lemma 6.14 chosen as in the proof (AKM 16402-16438) makes the bound of the pr
   `≥ 0` as the deterministic form requires: for `α - σ ≤ 0` (6.49) holds with the exponent `0`
   (`R(ε) ≤ 1`), which only improves the bound.
 
+Difference of form (lc-chk3, wcR4-form (a); DEVIATIONS, "Lemma 6.13, Theorems 6.11, 6.15 ...,
+printed forms"): the print takes (6.49) "‖∇u‖_{L^p(V_ε)} ⩽ C R(ε)^{1/p ∧ (α−σ)} ‖∇u‖_{W^{α,p}}"
+(AKM 16397) by Lemma 6.14, whose exponent must be positive; here `γ = max 0 (α − σ)`, with the
+trivial bound at `γ = 0`.
+
 The factors `|log ε|^{1/2}` of `R(ε)` and of `X¹_ε` in `d = 2` are absorbed by `ε^{σ}` in the
 second case and by `ε^{α - 1/p}` in the first (16426-16438). -/
 private theorem exists_boundaryLayer_rate {p : ℝ≥0∞} {α β : ℝ} (hp : 2 < p) (hα : 0 < α)
@@ -482,7 +346,7 @@ private theorem exists_boundaryLayer_rate {p : ℝ≥0∞} {α β : ℝ} (hp : 2
       rw [hsplit _ ε h0 h1]
       have hr : boundaryLayerRate d p α β ε = ε ^ (1 / 2 : ℝ) * |Real.log ε| ^ (1 / 4 : ℝ) := by
         unfold boundaryLayerRate
-        rw [ite_of_pos' ⟨hd, hA⟩, Real.sqrt_eq_rpow]
+        rw [ite_eq_left ⟨hd, hA⟩, Real.sqrt_eq_rpow]
       rw [hr]
       have := h₁ ε h0 h1
       have := h₂ ε h0 h1
@@ -498,7 +362,7 @@ private theorem exists_boundaryLayer_rate {p : ℝ≥0∞} {α β : ℝ} (hp : 2
       rw [hsplit _ ε h0 h1]
       have hr : boundaryLayerRate d p α β ε = ε ^ β * |Real.log ε| ^ (0 : ℝ) := by
         unfold boundaryLayerRate
-        rw [ite_of_neg' fun h => hd h.1, Real.rpow_zero, mul_one]
+        rw [ite_eq_right fun h => hd h.1, Real.rpow_zero, mul_one]
       rw [hr]
       have := h₁ ε h0 h1
       have := h₂ ε h0 h1
@@ -519,7 +383,7 @@ private theorem exists_boundaryLayer_rate {p : ℝ≥0∞} {α β : ℝ} (hp : 2
     rw [hsplit _ ε h0 h1]
     have hr : boundaryLayerRate d p α β ε = ε ^ β * |Real.log ε| ^ (0 : ℝ) := by
       unfold boundaryLayerRate
-      rw [ite_of_neg' fun h => hA h.2, Real.rpow_zero, mul_one]
+      rw [ite_eq_right fun h => hA h.2, Real.rpow_zero, mul_one]
     rw [hr]
     have := h₁ ε h0 h1
     have := h₂ ε h0 h1
@@ -542,12 +406,12 @@ private theorem exists_dirichlet_rate {p : ℝ≥0∞} {α : ℝ} (hp : 2 < p) :
   by_cases hd : d = 2
   · have hcs : ∀ ε, correctorSizeFactor d ε = |Real.log ε| ^ (1 / 2 : ℝ) := fun ε => by
       unfold correctorSizeFactor
-      rw [ite_of_pos' hd, Real.sqrt_eq_rpow]
+      rw [ite_eq_left hd, Real.sqrt_eq_rpow]
     by_cases hα2 : α ≤ 1 / 2
     · have hD : ∀ ε, dirichletTwoScaleRate d α ε = ε ^ α * |Real.log ε| ^ (1 / 2 : ℝ) :=
         fun ε => by
           unfold dirichletTwoScaleRate
-          rw [ite_of_pos' hd, ite_of_pos' hα2, Real.sqrt_eq_rpow]
+          rw [ite_eq_left hd, ite_eq_left hα2, Real.sqrt_eq_rpow]
       have hmin : min α (1 / 2) = α := min_eq_left hα2
       obtain ⟨K₂, hK₂, h₂⟩ := exists_monomial_le (e := 1 / 2) (b := 1 / 4) (e' := α)
         (b' := 1 / 2) hα2 fun _ => by norm_num
@@ -573,11 +437,11 @@ private theorem exists_dirichlet_rate {p : ℝ≥0∞} {α : ℝ} (hp : 2 < p) :
       have hD : ∀ ε, dirichletTwoScaleRate d α ε =
           ε ^ (1 / 2 : ℝ) * |Real.log ε| ^ (1 / 4 : ℝ) := fun ε => by
         unfold dirichletTwoScaleRate
-        rw [ite_of_pos' hd, ite_of_neg' hα2, Real.sqrt_eq_rpow]
+        rw [ite_eq_left hd, ite_eq_right hα2, Real.sqrt_eq_rpow]
       have hB : ∀ ε, boundaryLayerRate d p α (min α (1 / 2)) ε =
           ε ^ (1 / 2 : ℝ) * |Real.log ε| ^ (1 / 4 : ℝ) := fun ε => by
         unfold boundaryLayerRate
-        rw [ite_of_pos' ⟨hd, by linarith⟩, Real.sqrt_eq_rpow]
+        rw [ite_eq_left ⟨hd, by linarith⟩, Real.sqrt_eq_rpow]
       obtain ⟨K₁, hK₁, h₁⟩ := exists_monomial_le (e := α) (b := 1 / 2) (e' := 1 / 2)
         (b' := 1 / 4) hα2'.le fun h => by linarith
       refine ⟨K₁ + 1, by positivity, fun ε h0 h1 => ?_⟩
@@ -587,31 +451,21 @@ private theorem exists_dirichlet_rate {p : ℝ≥0∞} {α : ℝ} (hp : 2 < p) :
         (Real.rpow_nonneg (abs_nonneg (Real.log ε)) (1 / 4 : ℝ))]
   · have hD : ∀ ε, dirichletTwoScaleRate d α ε = ε ^ min α (1 / 2) := fun ε => by
       unfold dirichletTwoScaleRate
-      rw [ite_of_neg' hd]
+      rw [ite_eq_right hd]
     have hB : ∀ ε, boundaryLayerRate d p α (min α (1 / 2)) ε = ε ^ min α (1 / 2) :=
       fun ε => by
         unfold boundaryLayerRate
-        rw [ite_of_neg' fun h => hd h.1]
+        rw [ite_eq_right fun h => hd h.1]
     refine ⟨2, two_pos, fun ε h0 h1 => ?_⟩
     have hcs : correctorSizeFactor d ε = 1 := by
       unfold correctorSizeFactor
-      rw [ite_of_neg' hd]
+      rw [ite_eq_right hd]
     rw [hcs, hD, hB, mul_one]
     have : ε ^ α ≤ ε ^ min α (1 / 2) :=
       Real.rpow_le_rpow_of_exponent_ge h0 (by linarith) (min_le_left _ _)
     linarith
 
 /-! ## Common facts -/
-
-private theorem twoScaleIntegrabilityExponent_pos {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) :
-    0 < twoScaleIntegrabilityExponent d s δ := by
-  unfold twoScaleIntegrabilityExponent
-  split_ifs <;> linarith
-
-private theorem twoScaleIntegrabilityExponent_le {s δ : ℝ} (hs : s < 2) (hδ : 0 < δ) :
-    twoScaleIntegrabilityExponent d s δ ≤ 2 + δ := by
-  unfold twoScaleIntegrabilityExponent
-  split_ifs <;> linarith
 
 /-- `β = α ∧ 1/2` satisfies the upper bounds of (6.43) for `p > 2`. -/
 private theorem min_half_lt {p : ℝ≥0∞} {α : ℝ} (hp : 2 < p) :
@@ -669,7 +523,8 @@ theorem lemma613RandomAt_of_section63StochasticInputAt {Λ : ℝ} (hd : 2 ≤ d)
 /-- **Theorem 6.11**, the printed form (6.37)-(6.39), at fixed `d ≥ 2`, `Λ ≥ 1`, from the
 deterministic form and the stochastic input: `X_ε = C (ε^α (1 + X_{ε,p}(U)) + Z_ε)`
 (`dirichletTwoScaleX`, AKM 16185-16200), with `Z_ε` the variable of Lemma 6.13 at
-`β = α ∧ 1/2` and (6.25) on `U` for `X_{ε,p}(U)`. -/
+`β = α ∧ 1/2` and (6.25) on `U` for `X_{ε,p}(U)`: the `β` of Step 1 taken as `α ∧ 1/2` (the
+print leaves it implicit). -/
 theorem theorem611RandomAt_of_section63StochasticInputAt {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (h : section63StochasticInputAt d Λ) : theorem611RandomAt d Λ := by
   obtain ⟨δ, hδ, hin⟩ := h
@@ -741,7 +596,8 @@ theorem theorem611RandomAt_of_section63StochasticInputAt {Λ : ℝ} (hd : 2 ≤ 
 /-- **Theorem 6.15**, the printed form (6.57) with (6.37), at fixed `d ≥ 2`, `Λ ≥ 1`, from the
 deterministic form and the stochastic input: `X_ε = C (ε^α (1 + X_{ε,p}(U)) + Z^S_ε)`
 (`neumannTwoScaleX`), with `Z^S_ε` the bound of Lemma 6.13 for the flux layer norm and
-`1 + X²_ε` at `β = α ∧ 1/2 = α`; the rates are those of (6.37). -/
+`1 + X²_ε` at `β = α ∧ 1/2 = α`; the rates are those of (6.37): the `β` of Step 1 taken as `α`
+(`α ≤ 1/2` here; the print leaves it implicit). -/
 theorem theorem615RandomAt_of_section63StochasticInputAt {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (h : section63StochasticInputAt d Λ) : theorem615RandomAt d Λ := by
   obtain ⟨δ, hδ, hin⟩ := h
@@ -773,7 +629,7 @@ theorem theorem615RandomAt_of_section63StochasticInputAt {Λ : ℝ} (hd : 2 ≤ 
     have hc := osBound_of_le_const (P := P) (X := fun _ => (1 : ℝ)) measurable_const hs' one_pos
       (Filter.Eventually.of_forall fun _ => le_rfl)
     have hB : OsBound P (fun a => 1 + max (Y ε a) 0) s' CB :=
-      osBound_add_two hc (osBound_posPart hYs)
+      osBound_add_le_sum hc hYs.max_zero
     refine osBound_twoScale_sum hs' (hXY ε hε0 hε1).1 hB hC₁ hC₂ hε0 (layerCoeffX_pos hε0 hε1)
       (layerCoeffY_pos hε0 hε1) (correctorSizeFactor_ge hε0 hε1) ?_
     have hrB := hrateB ε hε0 hε1
