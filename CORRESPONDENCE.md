@@ -8054,6 +8054,13 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.
 
+## Appendix B: Lemma B.17 (`AppB/LemmaB17.lean`)
+
+- **Lemma B.17** (`QSH.lemma_B_17_statement`, approved qa-b17, lc-coord2 option (a)): weak `-Δu = f` in `B_1` with
+  `f ∈ L²(B_1)`, `u ∈ H¹(B_1)`; conclusion `u ∈ H²(V)` for every `V` with `closure V ⊆ B_1` and (B.12) with `w2pNorm` on
+  `B_{1/2}`, `C(d)`. `2 ≤ d` is not printed (B.17 also holds for d = 1): the library's standing convention, as in
+  `proposition_B_18_statement` (lc-chk qa-b17 NOTE 1). Status: statement pending the proof.
+
 ## Appendix B: Lemma B.19 (`AppB/LemmaB19Statement.lean`, `AppB/LemmaB19.lean`, `AppB/LemmaB19Proof.lean`)
 
 - **Lemma B.19** (`QSH.LemmaB19Statement`, approved qa-363): the Neumann problem (B.15) on an axis-parallel cube
