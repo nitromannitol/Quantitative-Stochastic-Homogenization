@@ -5955,7 +5955,10 @@ Statements approved by the coordinator after an independent review (8 Dec 23:23Z
 - `u ∈ W^{α,p}(U)` is read as `u` measurable (the bound is trivial when `[u]_{W^{α,p}(U)} = ∞`, and both seminorms are
   invariant under constants); `[·]_{W^{β,q}(U)}` is `fractionalSeminormOn` ((B.2), essential supremum at `q = ∞`);
   `q ∈ [1, ∞]` is `q : ℝ≥0∞`, with `1/q` as `q⁻¹.toReal`.
-- Proved: the case `q ≤ p` on every bounded measurable `U` (`proposition_B_13_of_le`), by Hölder's inequality on `U × U`,
+- Proved: Filled gap (cited result): the print gives no proof of Proposition B.13; it cites [1, Theorem 7.58] and the
+  extension theorem, Proposition B.14 (AKM 28474-28476). For `q ≤ p` the library proves it directly, by Hölder's
+  inequality on `U × U` for bounded `U`; no printed step is replaced (route check qa-r70). The case `q ≤ p` on every
+  bounded measurable `U` (`proposition_B_13_of_le`), by Hölder's inequality on `U × U`,
   and from it the statement for `q ≤ p` (`proposition_B_13_of_le_statement`). The case `q > p` is open: the printed route
   ([1, Theorem 7.58] and the extension theorem) needs Proposition B.14 for `W^{α,p}`.
 

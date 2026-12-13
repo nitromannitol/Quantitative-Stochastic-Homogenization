@@ -111,7 +111,12 @@ private theorem b13_pointwise {a r α β p q e : ℝ} (ha : 0 ≤ a) (hr : 0 < r
 
 /-- **Proposition B.13 for `q ≤ p`.** Let `U ⊆ ℝ^d` be bounded and measurable, `0 < β < α < 1`
 and `1 ≤ q ≤ p < ∞`. Then there is `C(α, β, p, q, U, d)` with
-`[u]_{W^{β,q}(U)} ≤ C [u]_{W^{α,p}(U)}` for every measurable `u`. -/
+`[u]_{W^{β,q}(U)} ≤ C [u]_{W^{α,p}(U)}` for every measurable `u`.
+
+Filled gap (cited result): the print gives no proof of Proposition B.13; it cites
+[1, Theorem 7.58] and the extension theorem, Proposition B.14 (AKM 28474-28476). For `q ≤ p` the
+library proves it directly, by Hölder's inequality on `U × U` for bounded `U`; no printed step is
+replaced (route check qa-r70). -/
 theorem proposition_B_13_of_le {U : Set (Vec d)} (hU : MeasurableSet U)
     (hUb : Bornology.IsBounded U) {α β p q : ℝ} (hβ : 0 < β) (hβα : β < α) (hα1 : α < 1)
     (hq : 1 ≤ q) (hqp : q ≤ p) :
