@@ -19,7 +19,7 @@ pieces in `O_s`.
   `O_s(C ‖∇g‖_{L¹} ∫_1^T t^{-1/2} dt)` (`aeOsBound_pieceOne`).
 * The integrability hypotheses of the identity hold almost surely by Lemma A.4 in `y`, with the
   Gaussian averages of `|∇φ|` in `O_σ` (the unit-ball energies (3.87) of the correctors,
-  `exists_absGradBound`).
+  `exists_absGradBound`), for the identity of `Remark428Heat` (filled gap E-4.28-f).
 * The piece `t > T` (AKM.txt 12140–12176, printed route), its deterministic inputs:
   the exercise estimate in its `L¹` form (erratum E-4.28-f), `‖Φ(τ) ∗ u‖_{L¹} ≤ 8 τ^{-1/2}
   ∫ |z − x||u|` for `∫ u = 0` (`lintegral_abs_heatSmooth_le`); `∇w(t) = w(t/2) ∗ ∇Φ(t/2)` paired
@@ -81,8 +81,8 @@ theorem exists_gradBound (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
   rw [e2, Real.rpow_neg_one] at h2
   exact ⟨h1, h2⟩
 
-/-- `(Φ(t) ∗ ∂ⱼφ)(z)` is the `j`-th component of `∫ Φ_{z,√t} ∇φ` when the latter is
-integrable. -/
+/-- `|(Φ(t) ∗ ∂ⱼφ)(z)|` is bounded by the norm of `∫ Φ_{z,√t} ∇φ` (of which it is the `j`-th
+component) when the latter is integrable. -/
 theorem abs_heatSmooth_le_euclideanNorm {G : Vec 2 → Vec 2} {t : ℝ} (ht : 0 ≤ t) (z : Vec 2)
     (hi : Integrable (fun y => heatKernel z (Real.sqrt t) y • G y)) (j : Fin 2) :
     |heatSmooth t (fun y => G y j) z| ≤

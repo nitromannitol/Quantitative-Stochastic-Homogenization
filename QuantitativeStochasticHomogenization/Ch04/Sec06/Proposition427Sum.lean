@@ -48,7 +48,7 @@ theorem SeparatedByUnit.symm {d : ℕ} {U W : Set (Vec d)} (h : SeparatedByUnit 
   exact h y hy x hx
 
 /-- Two indices `k < l` in the same class mod `K` satisfy `k + K ≤ l`. -/
-theorem add_le_of_mod_eq_of_lt {K k l : ℕ} (h : l % K = k % K) (hkl : k < l) :
+private theorem add_le_of_mod_eq_of_lt {K k l : ℕ} (h : l % K = k % K) (hkl : k < l) :
     k + K ≤ l := by
   have hdvd : K ∣ l - k := Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq h)
   have := Nat.le_of_dvd (Nat.sub_pos_of_lt hkl) hdvd
@@ -96,7 +96,7 @@ theorem centeredOsBound_sum_sub_integral_of_separated {s : ℝ} (hs1 : 1 < s) (h
 
 /-- **The number of dyadic scales** (fill for `O_s(C k*^{1/2}) = O_s(C + C log^{1/2}(R/r))`,
 AKM 12065): if `2^{n-1} r ≤ R` and `2r ≤ R`, then `n^{1/2} ≤ 2^{1/2} (log(R/r)/log 2)^{1/2}`. -/
-theorem sqrt_le_sqrt_two_mul_sqrt_log_div {n : ℕ} (hn : 1 ≤ n) {r R : ℝ} (hr : 0 < r)
+private theorem sqrt_le_sqrt_two_mul_sqrt_log_div {n : ℕ} (hn : 1 ≤ n) {r R : ℝ} (hr : 0 < r)
     (h2 : 2 * r ≤ R) (hnR : (2 : ℝ) ^ (n - 1) * r ≤ R) :
     Real.sqrt n ≤ Real.sqrt 2 * Real.sqrt (Real.log (R / r) / Real.log 2) := by
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
