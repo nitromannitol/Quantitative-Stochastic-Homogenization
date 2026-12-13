@@ -1203,6 +1203,18 @@ Proofs so far:
   (`proposition_6_2_stationary`): same gradient, no larger cell norm; the gradient bound is (3.87) on unit lattice cells
   (`exists_corrector_grad_lattice_cell_tail`, from the filled step "(3.87) on every ball of radius `ρ ≥ 1`", Section 4.6
   below). At `Λ = 1`, `ā = 1` and all fields vanish. The random forms are not proved yet.
+- **The layer norms of (6.46)-(6.47) and of (6.63), `d ≥ 3`** (in progress until the random forms are assembled;
+  `Ch06/Sec04/RandomLayerBounds.lean`): for `R : StationaryCorrectorFields P δ C`, explicit measurable majorants of
+  `X¹_ε` (`boundaryLayerCorrectorX`), `X²_ε` (`boundaryLayerCorrectorGradX`), the flux layer norm of the Neumann case
+  (`boundaryLayerFluxX`) and the layer norms of every width `ρ ≥ R(ε)` (`layerCorrectorX`, `layerCorrectorGradX`), almost
+  surely for every `p > 2`, `ε ∈ (0, 1/2]`, `ρ` at once and for every corrector data with the linear form of
+  `R.ae_correctorData` (`StationaryCorrectorFields.ae_boundaryLayerCorrectorX_le` and the like), each `O_{2+δ}(C_p)`
+  (`StationaryCorrectorFields.exists_osBound_boundaryLayerCorrMajorant` and the like). Route of (6.47), "By Theorem 4.1,
+  (3.87) and Lemma A.4" (AKM 16340–16348): per cube `z + 2ε□₀` the unit-cell norms of (4.5), (3.87), (6.14) over the `3^d`
+  cells, plus the heat term of `(φ ∗ Φ_{1/ε})(0)` (`Ch06/Sec04/RandomLatticeSums.lean`); the normalization `R(ε)^{-1}`
+  (resp. `ρ^{-1}`) by the layer count `latticeCount_cubeThickening_boundaryLayer_le` (widths `ρ + ε ≤ r₀`) and the count of
+  `U + □₀` (larger widths); Lemma A.4 for the sums (`osBound_weighted_lq_finset_sum`). The flux layer norm has no printed
+  proof (Exercise 6.16); it follows the same route with the cell bounds of (6.14).
 - **Bounded convex open sets are Lipschitz domains** (`isLipschitzDomain_of_convex`, `AppB/ConvexLipschitz.lean`), used
   through the hypothesis `IsConvexOrC11Domain` of Theorem 6.17 and Proposition 6.19: near a boundary point `x`, in coordinates
   where `x₀ − x` is vertical for a fixed `x₀ ∈ U`, the boundary is the graph of the infimum of the vertical slices of `U`,
