@@ -495,13 +495,21 @@ theorem lemma_4_25_variational (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 
   ring
 
 /-- **Lemma 4.25, (4.138)** (energy reading, as printed), for `α ∈ (0, d/2]` and `s ∈ (0, 1)`:
-`|J₁(Φ_{x,r}, p, q) - ½ ∫ Φ_{x,r} G_ξ·aG_ξ| ≤ O_s(C r^{-α})`. For the range of `s`, see the
-header. -/
+`|J₁(Φ_{x,r}, p, q) - ½ ∫ Φ_{x,r} G_ξ·aG_ξ| ≤ O_s(C r^{-α})`, with the almost sure integrability
+of `Φ_{x,r} G_ξ·aG_ξ` (so the integral is a genuine one). For the range of `s`, see the header.
+
+STATEMENT ERRATUM (E-4.138-s): (4.138) is proved for s ∈ (0, 1). For s ∈ [1, 2) the printed step
+(the triangle inequality with (4.128)) bounds the nonnegative quadratic term `½∫Φ_r δ·aδ` only as
+`O_{s/2}(Cr^{−d})`, s/2 < 1 (ERRATUM E-4.4-s / E-4.138-s). Not shown false. Slightly larger s is
+reachable in d ⩾ 3 through (4.5); not pursued (no consumer).
+The range `α ∈ (0, d/2]` is STATEMENT ERRATUM (E-4.25-alpha). -/
 theorem lemma_4_25_energy (hd : 2 ≤ d) (hΛ : 1 < Λ) {α s : ℝ} (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2)
     (hs0 : 0 < s) (hs1 : s < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ S : HomogenizationData P, ∀ (x : Vec d) (r : ℝ), 1 ≤ r → ∀ p q : Vec d,
         euclideanNorm p < 1 → euclideanNorm q < 1 →
+        (∀ᵐ a ∂P, Integrable (fun y => heatKernel x r y *
+          dot (lemma425Field S p q a y) ((a y).mulVec (lemma425Field S p q a y))) volume) ∧
         AEOsBound P (fun a => |J1Heat a x r p q - (1 / 2 : ℝ) * ∫ y, heatKernel x r y *
             dot (lemma425Field S p q a y) ((a y).mulVec (lemma425Field S p q a y))|)
           s (C * r ^ (-α)) := by
@@ -517,6 +525,19 @@ theorem lemma_4_25_energy (hd : 2 ≤ d) (hΛ : 1 < Λ) {α s : ℝ} (hα0 : 0 <
   have := hP.1
   have hr0 : 0 < r := by linarith
   have hΛ0 : 0 ≤ Λ := by linarith
+  -- almost surely the field is `∇w` for `w ∈ A₁`, so the energy density is integrable
+  have hint : ∀ᵐ a ∂P, Integrable (fun y => heatKernel x r y *
+      dot (lemma425Field S p q a y) ((a y).mulVec (lemma425Field S p q a y))) volume := by
+    filter_upwards [ae_j1Structure hd hΛ hP S, ae_j1Mask_heatKernel hd hΛ hP S,
+      ae_exists_harmonicA1_lemma425Field_l425 hd hΛ hP S p q] with a hS hM hw
+    obtain ⟨w, hw⟩ := hw
+    obtain ⟨c, hc⟩ := hS.liouville w
+    have hg : ∀ᵐ y ∂(volume : Measure (Vec d)), lemma425Field S p q a y =
+        correctedAffineGrad S a c y := by
+      filter_upwards [hw, hc] with y h1 h2
+      rw [h1, h2]
+    exact ((hM x r hr0).integral_grad_dot_eq hg hg).1
+  refine ⟨hint, ?_⟩
   obtain ⟨v, hv⟩ := exists_maximizer_family_l425 hd hΛ hP S x hr0 p q
   have hA' := (hA P hP S x r hr p q hp hq).const_mul two_pos
   obtain ⟨hB0, hB'⟩ := hB P hP S x r hr p q hp hq
