@@ -65,7 +65,9 @@ private theorem exists_replacement {Λ : ℝ} (hΛ : 1 ≤ Λ) {k m : ℕ} (hk :
     (hvan : VanishesOnFrontierWithin (ball 0 r) (halfSpace e) (fun x => u x - (g x - eval x P₀))
       (fun x => G x - gradient (fun y => g y - eval y P₀) x)) :
     ∃ (q : MvPolynomial (Fin (n + 1)) ℝ) (w : Vec (n + 1) → ℝ) (Gw : Vec (n + 1) → Vec (n + 1)),
-      (fun x => eval x q) ∈ harmonicPolys A m ∧ H1 (ball 0 r ∩ halfSpace e) w Gw ∧
+      (fun x => eval x q) ∈ harmonicPolys A m ∧
+      (∀ x, dot x e = 0 → eval x q = eval x (PDE.taylorPoly g k) - eval x P₀) ∧
+      H1 (ball 0 r ∩ halfSpace e) w Gw ∧
       HasWeakDivergence (ball 0 r ∩ halfSpace e) (fun x => A.mulVec (Gw x)) (fun _ => 0) ∧
       VanishesOnFrontierWithin (ball 0 r) (halfSpace e) w Gw ∧
       scalarRms volume (ball 0 r ∩ halfSpace e) (fun x => u x - eval x q - w x) ≤
@@ -186,19 +188,24 @@ private theorem exists_replacement {Λ : ℝ} (hΛ : 1 ≤ Λ) {k m : ℕ} (hk :
       have e : (fun x => u x - (u x - eval x q - w x)) = fun x => eval x q + w x :=
         funext fun x => by ring
       rwa [e] at h
-  refine ⟨q, w, Gw, hqharm, hw1, hwdiv, hvanw, hδ, fun x hx => ?_⟩
+  refine ⟨q, w, Gw, hqharm, fun x hx => by rw [← hTq x hx, hT'def, map_sub], hw1, hwdiv, hvanw,
+    hδ, fun x hx => ?_⟩
   refine (hqb x hx).trans ?_
   have hF := flatTraceConst_nonneg (d := n + 1) (k := m) hΛ0
   rw [replacementConst, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hL.trans (mul_le_mul_of_nonneg_left hqw
     (traceBoundConst_nonneg hΛ0))) (by linarith)
 
-/-- **Lemma 3.35, real form** (finite Hölder seminorm `H`), for data `g − P₀` (`deg P₀ ⩽ m`) and
-approximation by `Ā_m`, `m ⩾ k` (Lemma 3.35 is `m = k`, `P₀ = 0`). Step 35.6
-(`exists_halfBallTaylorPoly` at degree `m`) applied to the replacement `w`, `p = q + P`, and the
-triangle inequality (AKM lines 7872-7876),
-for `s ⩽ r/2` with the Taylor remainder of `w` and for `s > r/2` with `sup_{B_r} |P|`. -/
-theorem lemma335_real (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ) (hk : 1 ≤ k) :
+/-- **Lemma 3.35, real form, with the trace of its polynomial** (finite Hölder seminorm `H`), for
+data `g − P₀` (`deg P₀ ⩽ m`) and approximation by `Ā_m`, `m ⩾ k` (Lemma 3.35 is `m = k`,
+`P₀ = 0`). Step 35.6 (`exists_halfBallTaylorPoly` at degree `m`) applied to the replacement `w`,
+`p = q + P`, and the triangle inequality (AKM lines 7872-7876),
+for `s ⩽ r/2` with the Taylor remainder of `w` and for `s > r/2` with `sup_{B_r} |P|`.
+The polynomial `p` has the trace `T_k g − P₀` on `∂H_e` (printed proof, 7848-7880): `q` agrees with
+`T_k g − P₀` there by construction and `P`, the Taylor polynomial at `0` of `w = 0` on
+`B_r ∩ ∂H_e`, vanishes there. Used for the trace of the Step 4 polynomial on `H_e` (filled gap
+G9, `HalfSpace358`). -/
+theorem lemma335_real_trace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ) (hk : 1 ≤ k) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ A : Mat (n + 1), HomogenizedMatrixBounds A Λ →
       ∀ e : Vec (n + 1), euclideanNorm e = 1 → ∀ γ : ℝ, 0 < γ → ∀ r : ℝ, 0 < r →
       ∀ g : Vec (n + 1) → ℝ, ContDiff ℝ k g → (PDE.taylorPoly g k).totalDegree ≤ m →
@@ -214,7 +221,9 @@ theorem lemma335_real (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ)
         HasWeakDivergence (ball 0 r ∩ halfSpace e) (fun x => A.mulVec (G x)) (fun _ => 0) →
         VanishesOnFrontierWithin (ball 0 r) (halfSpace e) (fun x => u x - (g x - eval x P₀))
           (fun x => G x - gradient (fun y => g y - eval y P₀) x) →
-        ∃ p ∈ harmonicPolys A m, ∀ s : ℝ, 0 < s → s ≤ r →
+        ∃ p ∈ harmonicPolys A m,
+          (∀ x, dot x e = 0 → p x = eval x (PDE.taylorPoly g k) - eval x P₀) ∧
+          ∀ s : ℝ, 0 < s → s ≤ r →
           scalarRms volume (ball 0 s ∩ halfSpace e) (fun x => u x - p x) ≤
             C * (s / r) ^ (m + 1) * scalarRms volume (ball 0 r ∩ halfSpace e) u +
               C * (r / s) ^ (((n + 1 : ℕ) : ℝ) / 2) * r ^ ((k : ℝ) + γ) * H := by
@@ -250,13 +259,14 @@ theorem lemma335_real (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ)
     linarith
   refine ⟨C, by linarith, ?_⟩
   intro A hA e he γ hγ r hr g hg hTm H hH0 hH P₀ hP₀ u G hu hdiv hvan
-  obtain ⟨q, w, Gw, hqharm, hw1, hwdiv, hvanw, hδ, hqb⟩ :=
+  obtain ⟨q, w, Gw, hqharm, hqtr, hw1, hwdiv, hvanw, hδ, hqb⟩ :=
     exists_replacement hΛ hk hP₀ hA he hγ hr hg hTm hH0 hH hu hdiv hvan
-  obtain ⟨P, hPdeg, hPh, hPb, hPs⟩ := hT A hA e he r hr w Gw hw1.1
+  obtain ⟨P, hPdeg, hPh, hPv, hPb, hPs⟩ := hT A hA e he r hr w Gw hw1.1
     (fun i => (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (n + 1) => ℝ) i).comp_memLp'
       hw1.2.1) hw1.2.2 hwdiv hvanw
   refine ⟨fun x => eval x q + eval x P,
-    add_mem_harmonicPolys hqharm ((mem_harmonicPolys_iff A hPdeg).2 hPh), fun s hs hsr => ?_⟩
+    add_mem_harmonicPolys hqharm ((mem_harmonicPolys_iff A hPdeg).2 hPh),
+    fun x hx => by simp only [hPv x hx, add_zero]; exact hqtr x hx, fun s hs hsr => ?_⟩
   set E := ball (0 : Vec (n + 1)) r ∩ halfSpace e with hEdef
   have hEo : IsOpen E := (isOpen_ball 0 r).inter (halfSpace_isOpen e)
   have hEb : Bornology.IsBounded E := (isBounded_ball 0 r).subset inter_subset_left
@@ -381,6 +391,34 @@ theorem lemma335_real (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ)
       _ = C * (b * Y) + ((1 + C₁) * K₁ * B) * (a * ρ) := by ring
       _ ≤ C * (b * Y) + C * (a * ρ) := add_le_add le_rfl (mul_le_mul_of_nonneg_right hc4 haρ)
       _ = C * (a * ρ) + C * (b * Y) := by ring
+
+/-- **Lemma 3.35, real form** (finite Hölder seminorm `H`), for data `g − P₀` (`deg P₀ ⩽ m`) and
+approximation by `Ā_m`, `m ⩾ k` (Lemma 3.35 is `m = k`, `P₀ = 0`): `lemma335_real_trace`
+without the trace of `p`. -/
+theorem lemma335_real (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ) (hk : 1 ≤ k) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ A : Mat (n + 1), HomogenizedMatrixBounds A Λ →
+      ∀ e : Vec (n + 1), euclideanNorm e = 1 → ∀ γ : ℝ, 0 < γ → ∀ r : ℝ, 0 < r →
+      ∀ g : Vec (n + 1) → ℝ, ContDiff ℝ k g → (PDE.taylorPoly g k).totalDegree ≤ m →
+      ∀ H : ℝ, 0 ≤ H →
+      (∀ x ∈ ball 0 r ∩ frontier (halfSpace e), ∀ y ∈ ball 0 r ∩ frontier (halfSpace e),
+        Real.sqrt (∑ ι : Fin k → Fin (n + 1),
+          (iteratedFDeriv ℝ k g x (fun l => Pi.single (ι l) 1) -
+            iteratedFDeriv ℝ k g y (fun l => Pi.single (ι l) 1)) ^ 2) ≤
+          H * euclideanNorm (x - y) ^ γ) →
+      ∀ P₀ : MvPolynomial (Fin (n + 1)) ℝ, P₀.totalDegree ≤ m →
+      ∀ (u : Vec (n + 1) → ℝ) (G : Vec (n + 1) → Vec (n + 1)),
+        H1 (ball 0 r ∩ halfSpace e) u G →
+        HasWeakDivergence (ball 0 r ∩ halfSpace e) (fun x => A.mulVec (G x)) (fun _ => 0) →
+        VanishesOnFrontierWithin (ball 0 r) (halfSpace e) (fun x => u x - (g x - eval x P₀))
+          (fun x => G x - gradient (fun y => g y - eval y P₀) x) →
+        ∃ p ∈ harmonicPolys A m, ∀ s : ℝ, 0 < s → s ≤ r →
+          scalarRms volume (ball 0 s ∩ halfSpace e) (fun x => u x - p x) ≤
+            C * (s / r) ^ (m + 1) * scalarRms volume (ball 0 r ∩ halfSpace e) u +
+              C * (r / s) ^ (((n + 1 : ℕ) : ℝ) / 2) * r ^ ((k : ℝ) + γ) * H := by
+  obtain ⟨C, hC, h⟩ := lemma335_real_trace hd hΛ k m hk
+  refine ⟨C, hC, fun A hA e he γ hγ r hr g hg hTm H hH0 hH P₀ hP₀ u G hu hdiv hvan => ?_⟩
+  obtain ⟨p, hp, -, hps⟩ := h A hA e he γ hγ r hr g hg hTm H hH0 hH P₀ hP₀ u G hu hdiv hvan
+  exact ⟨p, hp, hps⟩
 
 variable {d : ℕ}
 
