@@ -3526,7 +3526,18 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   - The unit ball is covered by the `3^d` cells `z + [0,1)^d`, `z ∈ {-1,0,1}^d`; the bound holds for
     all tests on one event through a countable family that is sequentially dense among the tests
     supported in a compact set (`exists_countable_seq_dense`). Dimension zero is treated separately.
-- Open: the extension to compactly supported `W^{α,1}` tests and to every ball, i.e. `W ∈ W^{-α,∞}_loc`.
+- `QSH.WhiteNoise.whiteNoiseLocNegSobolev` (`Ch05/Sec02/WhiteNoiseLocNegSobolev.lean`) proves
+  `WhiteNoiseLocNegSobolev` (ruling qa-159, MATCH qa-514w): for `α > d/2`, one law of `(W, M)` with
+  `W` white noise, `M 0 ≤ O₂(C(d, α))` bounding every smooth test supported in `B₁` with
+  `‖f‖_{W^{α,1}(ℝ^d)} ≤ 1` ((5.20)), and almost surely `W ∈ W^{-α,∞}_loc(ℝ^d)` in the sense of
+  (B.4): `negSobolevInftyNormOn α (ball 0 r) W ≠ ⊤` for every `r > 0`, with the tests in
+  `C_c^∞(B_r)` normed by (B.3) on `B_r` (`sobolevNormOn`). The majorants on every ball `B_{R+1}`
+  come from the cell bounds of Step 2 (`whiteNoise_ballMajorants`).
+- Filled gap (Proposition 5.14, W^{-α,∞}_loc in the sense of (B.4): the zero extension of tests
+  from `B_r` (fractional Hardy inequality, σ < 1, q = 1), not stated in the print; as Remark D.6,
+  card c52).
+- Open: the law of `W(f)` and (5.20) for `W^{α,1}` tests with compact support, and (5.21)
+  (cards 159b-e).
 
 
 - In (5.20), the constant must be $C(d,\alpha)$, as in the increment bound (5.33). To see why,
