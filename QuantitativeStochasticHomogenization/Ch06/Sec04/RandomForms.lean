@@ -231,60 +231,9 @@ theorem dirichletLayerRate_of_half_lt {α ε : ℝ} (h : 1 / 2 < α) :
   unfold dirichletLayerRate
   rw [ite_eq_right fun h' => absurd h'.2 (not_le.2 h)]
 
-/-! ## The coefficients of the boundary layer bound of Lemma 6.13 -/
-
-/-- The coefficient of `X¹_ε` in `boundaryLayerBound`; `ip = 1/p`. -/
-def layerCoeffX (d : ℕ) (ε ip α γ : ℝ) : ℝ :=
-  boundaryLayerWidth d ε ^ (1 / 2 : ℝ) * ε ^ α * boundaryLayerWidth d ε ^ (-ip) +
-    boundaryLayerWidth d ε ^ ((1 / 2 : ℝ) + γ - ip) * (ε / boundaryLayerWidth d ε)
-
-/-- The coefficient of `X²_ε` in `boundaryLayerBound`; `ip = 1/p`. -/
-def layerCoeffY (d : ℕ) (ε ip γ : ℝ) : ℝ :=
-  boundaryLayerWidth d ε ^ ((1 / 2 : ℝ) + γ - ip)
-
-theorem layerCoeffX_pos {ε ip α γ : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
-    0 < layerCoeffX d ε ip α γ := by
-  have hR := boundaryLayerWidth_pos (d := d) hε hε2
-  unfold layerCoeffX
-  have h1 := Real.rpow_pos_of_pos hR (1 / 2 : ℝ)
-  have h2 := Real.rpow_pos_of_pos hε α
-  have h3 := Real.rpow_pos_of_pos hR (-ip)
-  have h4 := Real.rpow_pos_of_pos hR ((1 / 2 : ℝ) + γ - ip)
-  have h5 := div_pos hε hR
-  positivity
-
-theorem layerCoeffY_pos {ε ip γ : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
-    0 < layerCoeffY d ε ip γ :=
-  Real.rpow_pos_of_pos (boundaryLayerWidth_pos hε hε2) _
-
-/-- The bound of Lemma 6.13 for real layer norms. -/
-theorem boundaryLayerBound_le_ofReal {ε : ℝ} {p : ℝ≥0∞} {α γ : ℝ} (hε : 0 < ε)
-    (hε2 : ε ≤ 1 / 2) {A B : ℝ≥0∞} {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (hA : A ≤ ENNReal.ofReal x) (hB : B ≤ ENNReal.ofReal y) :
-    boundaryLayerBound d ε p α γ A B ≤
-      ENNReal.ofReal (layerCoeffX d ε (1 / p.toReal) α γ * x +
-        layerCoeffY d ε (1 / p.toReal) γ * y) := by
-  have hR := boundaryLayerWidth_pos (d := d) hε hε2
-  have h1 := Real.rpow_pos_of_pos hR (1 / 2 : ℝ)
-  have h2 := Real.rpow_pos_of_pos hε α
-  have h3 := Real.rpow_pos_of_pos hR (-(1 / p.toReal))
-  have h4 := Real.rpow_pos_of_pos hR ((1 / 2 : ℝ) + γ - 1 / p.toReal)
-  have h5 := div_pos hε hR
-  unfold boundaryLayerBound layerCoeffX layerCoeffY
-  calc _ ≤ ENNReal.ofReal (boundaryLayerWidth d ε ^ (1 / 2 : ℝ) * ε ^ α *
-          boundaryLayerWidth d ε ^ (-(1 / p.toReal))) * ENNReal.ofReal x +
-        ENNReal.ofReal (boundaryLayerWidth d ε ^ ((1 / 2 : ℝ) + γ - 1 / p.toReal)) *
-          (ENNReal.ofReal (ε / boundaryLayerWidth d ε) * ENNReal.ofReal x +
-            ENNReal.ofReal y) := by gcongr
-    _ = _ := by
-      rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-        ← ENNReal.ofReal_add (by positivity) hy, ← ENNReal.ofReal_mul (by positivity),
-        ← ENNReal.ofReal_add (by positivity) (by positivity)]
-      congr 1
-      ring
-
 /-! ## The rates -/
 
+open RandomRateCalculus in
 /-- **The rate of (6.63)**: `R(ε)^{-(α ∧ 1/2)}` times the coefficients of `X_ε` (Theorem 6.11), the
 constants and `ε^{α ∧ (1/2 - 1/p)} X_{ε,p}` are `O(dirichletLayerRate)`, for every exponent
 `γ ≥ α ∧ 1/2 + 1/p - 1/2` of Lemma 6.14. -/
@@ -410,6 +359,7 @@ theorem exists_dirichletLayer_rate {ip α γ : ℝ} (hip : ip < 1 / 2)
 
 /-! ## The majorants of the random variables -/
 
+open RandomRateCalculus in
 /-- The majorant of `dirichletTwoScaleX` (Theorem 6.11), with `x` a bound of `X_{ε,p}(U)` and of
 `X¹_ε` and `y` a bound of `X²_ε`; `ip = 1/p`. -/
 def dirichletTwoScaleMajorant (d : ℕ) (ε ip α γ x y : ℝ) : ℝ :=
@@ -421,10 +371,11 @@ def layerYMajorant (d : ℕ) (ε ip α γ x y yq : ℝ) : ℝ :=
   boundaryLayerWidth d ε ^ (-min α (1 / 2)) * dirichletTwoScaleMajorant d ε ip α γ x y + 1 + yq +
     ε ^ min α (1 / 2 - ip) * x
 
+open RandomRateCalculus in
 theorem dirichletTwoScaleMajorant_nonneg {ε ip α γ x y : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2)
     (hx : 0 ≤ x) (hy : 0 ≤ y) : 0 ≤ dirichletTwoScaleMajorant d ε ip α γ x y := by
-  have := layerCoeffX_pos (d := d) (ip := ip) (α := α) (γ := γ) hε hε2
-  have := layerCoeffY_pos (d := d) (ip := ip) (γ := γ) hε hε2
+  have := layerCoeffX_pos (d := d) (t := ip) (α := α) (γ := γ) hε hε2
+  have := layerCoeffY_pos (d := d) (t := ip) (γ := γ) hε hε2
   have := Real.rpow_pos_of_pos hε α
   unfold dirichletTwoScaleMajorant
   positivity
@@ -437,6 +388,7 @@ theorem layerYMajorant_nonneg {ε ip α γ x y yq : ℝ} (hε : 0 < ε) (hε2 : 
   unfold layerYMajorant
   positivity
 
+open RandomRateCalculus in
 theorem dirichletTwoScaleX_le {U : Set (Vec d)} {ε : ℝ} {p : ℝ≥0∞} {α γ : ℝ}
     {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} {S : Vec d → Vec d → Mat d}
     (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
@@ -445,8 +397,8 @@ theorem dirichletTwoScaleX_le {U : Set (Vec d)} {ε : ℝ} {p : ℝ≥0∞} {α 
     (h2 : boundaryLayerCorrectorGradX U ε p Dφ ≤ ENNReal.ofReal y) :
     dirichletTwoScaleX U ε p α γ φ Dφ S ≤
       ENNReal.ofReal (dirichletTwoScaleMajorant d ε (1 / p.toReal) α γ x y) := by
-  have hcX := layerCoeffX_pos (d := d) (ip := 1 / p.toReal) (α := α) (γ := γ) hε hε2
-  have hcY := layerCoeffY_pos (d := d) (ip := 1 / p.toReal) (γ := γ) hε hε2
+  have hcX := layerCoeffX_pos (d := d) (t := 1 / p.toReal) (α := α) (γ := γ) hε hε2
+  have hcY := layerCoeffY_pos (d := d) (t := 1 / p.toReal) (γ := γ) hε hε2
   have hεα := Real.rpow_pos_of_pos hε α
   have hZ := boundaryLayerBound_le_ofReal (d := d) (p := p) (α := α) (γ := γ) hε hε2 hx hy h1 h2
   unfold dirichletTwoScaleX boundaryLayerZ dirichletTwoScaleMajorant
@@ -495,6 +447,7 @@ theorem layerYScale_pos {t Cp Cq K : ℝ} (hCp : 0 < Cp) (hCq : 0 < Cq) (hK : 0 
   unfold layerYScale
   positivity
 
+open RandomRateCalculus in
 /-- **(6.63) for the majorant**: the majorant of `dirichletLayerY` is `O_t(C ρ)` when its
 coefficients are `O(ρ)`. -/
 theorem osBound_layerYMajorant {t δ ε ip α γ Cp Cq K ρ : ℝ} {X Y Yq : Ω → ℝ}
@@ -514,8 +467,8 @@ theorem osBound_layerYMajorant {t δ ε ip α γ Cp Cq K ρ : ℝ} {X Y Yq : Ω 
   have hRm := Real.rpow_pos_of_pos (boundaryLayerWidth_pos (d := d) hε hε2) (-min α (1 / 2))
   have hεα := Real.rpow_pos_of_pos hε α
   have hεc := Real.rpow_pos_of_pos hε (min α (1 / 2 - ip))
-  have hcX := layerCoeffX_pos (d := d) (ip := ip) (α := α) (γ := γ) hε hε2
-  have hcY := layerCoeffY_pos (d := d) (ip := ip) (γ := γ) hε hε2
+  have hcX := layerCoeffX_pos (d := d) (t := ip) (α := α) (γ := γ) hε hε2
+  have hcY := layerCoeffY_pos (d := d) (t := ip) (γ := γ) hε hε2
   have hκ : 0 < (2 * Real.exp 1 - 1) ^ t⁻¹ :=
     Real.rpow_pos_of_pos (by linarith [Real.add_one_le_exp (1 : ℝ)]) _
   -- the constant term

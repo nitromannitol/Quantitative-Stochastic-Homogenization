@@ -128,6 +128,7 @@ private theorem layerGamma_solution {ip α β b : ℝ} (hβ : β < 1 + α - ip) 
     have h1 := le_max_right 0 (α - (1 / 2 + α - ip - b) / 3)
     exact ⟨by linarith, fun _ => by linarith⟩
 
+open RandomRateCalculus in
 /-- **The rate of Proposition 6.19**: with the exponent of Lemma 6.13 run with `solutionBeta`,
 `R(ε)^{1/2}` times the coefficients of `Z_ε` is `O(boundaryLayerSolutionRate)`. -/
 private theorem exists_boundaryLayerSolution_rate {p : ℝ≥0∞} {ip α β : ℝ}
@@ -240,6 +241,7 @@ private theorem exists_optimalError_rate {p : ℝ≥0∞} {ip α : ℝ} (hip : 1
 
 /-! ## The majorants of the random variables -/
 
+open RandomRateCalculus in
 /-- The majorant of `boundaryLayerSolutionX` (Proposition 6.19): the dual problem at
 `p₁ = dualProblemExponent d`, `α₁ = 3/4`, `γ₁ = 1/p₁`. -/
 private def solutionMajorant (d : ℕ) (ε ip α γ x₁ y₁ yq₁ x y : ℝ) : ℝ :=
@@ -248,6 +250,7 @@ private def solutionMajorant (d : ℕ) (ε ip α γ x₁ y₁ yq₁ x y : ℝ) :
         (1 / (dualProblemExponent d).toReal) x₁ y₁ yq₁ *
       (layerCoeffX d ε ip α γ * x + layerCoeffY d ε ip γ * y))
 
+open RandomRateCalculus in
 private theorem boundaryLayerSolutionX_le {U : Set (Vec d)} {ε : ℝ} {p : ℝ≥0∞} {α γ : ℝ}
     {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} {S : Vec d → Vec d → Mat d}
     (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) {x₁ y₁ yq₁ x y : ℝ} (hx₁ : 0 ≤ x₁) (hy₁ : 0 ≤ y₁)
@@ -290,6 +293,7 @@ section Assembly
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
+open RandomRateCalculus in
 /-- **(6.44) for the majorant**: `c_X X₊ + c_Y Y₊ ≤ O_t(C (c_X |log ε|^{1/2} + c_Y))`. -/
 private theorem osBound_layerZMajorant {t δ ε ip α γ Cp : ℝ} {X Y : Ω → ℝ} (ht : 0 < t)
     (htδ : t ≤ 2 + δ) (hε : 0 < ε) (hε2 : ε ≤ 1 / 2)
@@ -299,8 +303,8 @@ private theorem osBound_layerZMajorant {t δ ε ip α γ Cp : ℝ} {X Y : Ω →
       (2 * 2 ^ t⁻¹ * ((2 * Real.exp 1 - 1) ^ t⁻¹ * Cp) *
         (layerCoeffX d ε ip α γ * correctorSizeFactor d ε + layerCoeffY d ε ip γ)) := by
   have hCp := hY.scale_pos
-  have hcX := layerCoeffX_pos (d := d) (ip := ip) (α := α) (γ := γ) hε hε2
-  have hcY := layerCoeffY_pos (d := d) (ip := ip) (γ := γ) hε hε2
+  have hcX := layerCoeffX_pos (d := d) (t := ip) (α := α) (γ := γ) hε hε2
+  have hcY := layerCoeffY_pos (d := d) (t := ip) (γ := γ) hε hε2
   have hcs := correctorSizeFactor_nonneg (d := d) (ε := ε)
   have hκ : 1 ≤ (2 * Real.exp 1 - 1) ^ t⁻¹ :=
     Real.one_le_rpow (by linarith [Real.add_one_le_exp (1 : ℝ)]) (inv_nonneg.2 ht.le)
@@ -318,6 +322,7 @@ private theorem osBound_layerZMajorant {t δ ε ip α γ Cp : ℝ} {X Y : Ω →
         gcongr
     _ = _ := by ring
 
+open RandomRateCalculus in
 /-- **(6.71) for the majorant**: the product `R(ε)^{1/2} Ŷ_{3R(ε),ε} Ẑ_ε` is
 `O_{t/2}(C R(ε)^{1/2} (c_X |log ε|^{1/2} + c_Y))`, `Ŷ` at the dual exponents being `O_t(C)`. -/
 private theorem osBound_solutionMajorant {t δ ε ip α γ Cp Cp₁ Cq₁ K₁ : ℝ}
@@ -349,8 +354,8 @@ private theorem osBound_solutionMajorant {t δ ε ip α γ Cp Cp₁ Cq₁ K₁ :
   rw [dirichletLayerRate_of_half_lt (by norm_num : (1 / 2 : ℝ) < 3 / 4)] at r1 r2 r3 r4 r5 r6
   have hY18 := osBound_layerYMajorant ht htδ hε hε2 hX₁ hY₁ hYq₁ r1 r2 r3 r4 r5 r6
   have hZ := osBound_layerZMajorant (ip := ip) (α := α) (γ := γ) ht htδ hε hε2 hX hY
-  have hcX := layerCoeffX_pos (d := d) (ip := ip) (α := α) (γ := γ) hε hε2
-  have hcY := layerCoeffY_pos (d := d) (ip := ip) (γ := γ) hε hε2
+  have hcX := layerCoeffX_pos (d := d) (t := ip) (α := α) (γ := γ) hε hε2
+  have hcY := layerCoeffY_pos (d := d) (t := ip) (γ := γ) hε hε2
   have hR := boundaryLayerWidth_pos (d := d) hε hε2
   have hprod := (hY18.mul hZ
     (fun ω => layerYMajorant_nonneg hε hε2 (le_max_right _ _) (le_max_right _ _)
@@ -462,6 +467,7 @@ theorem proposition619RandomAt_of_section64StochasticInputAt {Λ : ℝ} (hd : 2 
           rw [ENNReal.ofReal_mul hC₁.le]
           gcongr
 
+open RandomRateCalculus in
 /-- **Theorem 6.17**, the printed form (6.59)-(6.60) at `(d, Λ)`, from the deterministic form and
 the stochastic input: `X_ε` is `C` times `ε^α (1 + X_{ε,p}(U))` plus the majorant of the random
 variable of Proposition 6.19 at `β = α` (AKM 17057-17127).
@@ -579,9 +585,9 @@ theorem theorem617RandomAt_of_section64StochasticInputAt {Λ : ℝ} (hd : 2 ≤ 
         (le_max_right (Y (dualProblemExponent d) ε (2 * (3 * boundaryLayerWidth d ε)) a) 0)
         (le_max_right (Y ((dualProblemExponent d + 2) / 2) ε
           (2 * (3 * boundaryLayerWidth d ε)) a) 0))
-      (add_nonneg (mul_nonneg (layerCoeffX_pos (d := d) (ip := 1 / p.toReal) (α := α)
+      (add_nonneg (mul_nonneg (layerCoeffX_pos (d := d) (t := 1 / p.toReal) (α := α)
           (γ := γ) hε0 hε1).le (le_max_right (X p ε (boundaryLayerWidth d ε) a) 0))
-        (mul_nonneg (layerCoeffY_pos (d := d) (ip := 1 / p.toReal) (γ := γ) hε0 hε1).le
+        (mul_nonneg (layerCoeffY_pos (d := d) (t := 1 / p.toReal) (γ := γ) hε0 hε1).le
           (le_max_right (Y p ε (boundaryLayerWidth d ε) a) 0))))
     have hO := optimalErrorX_le (α := α) hε0 (le_max_right _ _) hM (hT.trans (hm _)) hS
     have hle := mul_le_mul_right hO (ENNReal.ofReal C₁)
