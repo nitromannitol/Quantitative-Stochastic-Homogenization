@@ -8176,6 +8176,20 @@ coord-check-L910-S1S2 and coord-check-b19-d1; rulings lc-coord2 10 Dec 02:19Z/02
   b19-cont: the potentials are almost surely continuous in `x` (the continuous version, De Giorgi–Nash,
   Remark 3.19), as Lemmas 9.15, 9.17, 9.18 and (9.73) assume after L915-cont.
 
+## Appendix B: Lemma B.17 (`AppB/LemmaB17.lean`)
+
+- **Lemma B.17** (`QSH.lemma_B_17_statement`, approved qa-b17, lc-coord2 option (a)): weak `-Δu = f` in `B_1` with
+  `f ∈ L²(B_1)`, `u ∈ H¹(B_1)`; conclusion `u ∈ H²(V)` for every `V` with `closure V ⊆ B_1` and (B.12) with `w2pNorm` on
+  `B_{1/2}`, `C(d)`. `2 ≤ d` is not printed (B.17 also holds for d = 1): the library's standing convention, as in
+  `proposition_B_18_statement` (lc-chk qa-b17 NOTE 1). Proof `QSH.lemma_B_17` by the printed route (AKM 28570-28571):
+  `∂_j u` solves `∇·(∇∂_j u + f e_j) = 0` (`hasWeakDivergence_coord_of_laplacian`, i.e. `-Δ∂_j u = ∂_j f`), and Lemma C.2
+  (`interiorCaccioppoli`, `a = I`, `h = 0`, `F = f e_j`, `‖∇·(f e_j)‖_{H̲⁻¹} ≤ ‖f‖_{L̲²}` by Remark B.6) bounds `∇∂_j u` on
+  `B_{1/2}`. Filled gaps: `∂_j u ∈ H¹(V)` for `V ⋐ B_1` (presupposed by the print) from the interior `H²` lemma
+  `exists_isW2p_of_hasWeakDivergence_of_isCompact_closure` (`B = I`), which also gives `u ∈ H²_loc(B_1)`; Lemma C.2
+  (`B_{r/2}` in `B_r`) is applied on finite covers of `B_{1/2}` and `B_{3/4}` by balls `B_{1/8}(z)` inside `B_{1/4}(z)`;
+  `‖∂_j u‖_{L²(B_{3/4})}` is bounded by Lemma C.2 for `u` (right side `f`, `‖f‖_{H̲⁻¹} ≤ |B|^{1/d} ‖f‖_{L̲²}`), giving the
+  printed `‖u‖_{L²(B_1)} + ‖f‖_{L²(B_1)}`. C(d) = (1 + d + d²) √M with M from the two cover constants.
+
 ## Appendix B: Lemma B.19 (`AppB/LemmaB19Statement.lean`, `AppB/LemmaB19.lean`, `AppB/LemmaB19Proof.lean`)
 
 - **Lemma B.19** (`QSH.LemmaB19Statement`, approved qa-363): the Neumann problem (B.15) on an axis-parallel cube
