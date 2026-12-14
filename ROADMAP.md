@@ -8,7 +8,7 @@ The numbered results below are those of the Springer edition of the book (Armstr
 
 A name in the second column is the one given in the heading of the result in the book. The statuses are `not started`, `in progress` (with the note `moving from einstein-relation-lean` when the work is being moved from that repository), `statement frozen` (the statement is registered in [FROZEN.md](FROZEN.md)), `proved` (for a definition: `defined`), with a pointer to [CORRESPONDENCE.md](CORRESPONDENCE.md) when the Lean statement differs from the book.
 
-The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 176 of them are proved or defined (of which 34 as corrected by errata) and 49 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
+The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas, 6 corollaries and 21 definitions. 177 of them are proved or defined (of which 34 as corrected by errata) and 48 are in progress; the summary table below gives the counts by chapter and the sections below list the status of each result.
 
 ## Moving from einstein-relation-lean
 
@@ -34,8 +34,8 @@ The book has **226 numbered results**: 38 theorems, 37 propositions, 124 lemmas,
 | Appendix B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 9 | 6 |
 | Appendix C | The Meyers L^{2+δ} Estimate | 9 | 9 | 0 |
 | Appendix D | Sobolev Norms and Heat Flow | 5 | 4 | 1 |
-| Appendix E | Parabolic Green Functions | 7 | 6 | 1 |
-| | **Total** | **226** | **176** | **49** |
+| Appendix E | Parabolic Green Functions | 7 | 7 | 0 |
+| | **Total** | **226** | **177** | **48** |
 
 ## Front matter
 
@@ -577,7 +577,7 @@ Module `AppE/ParabolicGreenFunctions.lean` (statements in `AppE/Statements.lean`
 | --- | --- | --- |
 | Proposition E.1 |  | proved (`propositionE1_holds`, `AppE/PropositionE1Holds.lean`, from `propositionE1_of` (`AppE/PropositionE1Of.lean`; printed steps, (E.9) by the printed route with Lemma E.4 on the pole difference quotients as a filled gap, ruling c60fix-F1; route audits ra-c60, ra-c60fix) and `lemma_E_8_holds`; statement `propositionE1_statement`, `AppE/Statements.lean`; (E.7) and (E.8) for every parabolic Green function by uniqueness, `greenBounds_of_propositionE1`; see CORRESPONDENCE.md) |
 | Proposition E.3 |  | proved (as corrected by errata E3-r and E3-gamma; `propositionE3_holds`, `AppE/PropositionE3Holds.lean`, filled gap, De Giorgi–Nash–Moser route; statement `propositionE3_statement`, `AppE/Statements.lean`, with errata E3-r, E3-gamma; ball case `propositionE3_balls_statement` by `propositionE3_balls_of_propositionE3`; route audits ra-E3a, ra-E3b) |
-| Lemma E.4 |  | in progress (proved for ψ smooth up to the lateral boundary, i.e. on an open set containing `B̄_r × (t₁, t₂)`, every `ε ∈ (0, ½]`, in integrated form between a.e. `s ≤ t` (a reading); open: ψ ∈ C^∞ of the open cylinder only, a narrowing per lc-chk (14 Dec), which covers every use of Lemma E.4 in the book; `lemma_E_4`, `AppE/LemmaE4.lean`; statement approved, batches b1 and b1c; see CORRESPONDENCE.md) |
+| Lemma E.4 |  | proved (`lemma_E_4 : lemma_E_4_statement d Λ`, `AppE/LemmaE4.lean`: ψ `C^∞` on the open cylinder `B_r × (t₁, t₂)` as printed, every `ε ∈ (0, ½]`, in integrated form between a.e. `s ≤ t` (a reading); `uψ = 0` on `(t₁, t₂) × ∂B_r` read as `uψ ∈ L²_loc((t₁, t₂); H¹₀(B_r))` (a reading, lc-chk e4wide); the earlier closed-ball form is `lemma_E_4_closedBall`; statement approved, batches b1 and b1c, and e4wide (lc-chk MATCH 841939f2); see CORRESPONDENCE.md) |
 | Lemma E.5 | `AppE/LemmaE5.lean`, `AppE/LemmaE5Steps.lean` | proved (`lemma_E_5`; errata E5-1, E5-2; d = 0 separate case, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |
 | Lemma E.6 |  | proved, route deviation, erratum E.6-Young (`lemma_E_6`, conclusion on `⅔U` as printed; general measurable space in `reverseHolder_improvement`); see CORRESPONDENCE.md |
 | Lemma E.7 | `AppE/LemmaE7.lean`, `AppE/LemmaE7Steps.lean`, `AppE/LemmaE7Tools.lean`, `AppE/LemmaE7Early.lean`, `AppE/LemmaE7Late.lean`, `AppE/LemmaE7Every.lean` | proved (`lemma_E_7`; route deviation erratum E7-1 for t ⩾ cδ⁻², approved by lc-coord 2026-12-09; (E.25) filled gap, form forced); see CORRESPONDENCE.md and DEVIATIONS.md |

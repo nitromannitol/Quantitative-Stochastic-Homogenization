@@ -4460,6 +4460,12 @@ erratum E-4.28-f and the filled gaps recorded with it).
   between almost every two times and the reading of "`uψ = 0` on `(t₁, t₂) × ∂B_r`" are readings; the class of `ψ`
   (smooth on an open set containing `B̄_r × (t₁, t₂)`, the print has `C^∞` of the open cylinder) is a NARROWING that
   covers every use of Lemma E.4 in the book. So the ROADMAP row is "in progress" until `ψ` is widened.
+- Widened (card e4wide, route II of the plan, WC; statement lc-chk MATCH + APPROVED-COMMIT 841939f2, approved by lc-coord2;
+  route check ra-e4wide): `lemma_E_4 : lemma_E_4_statement d Λ` takes ψ `C^∞` on the open cylinder as printed; the lateral
+  condition is read as `uψ ∈ L²_loc((t₁, t₂); H¹₀(B_r))` with the three integrands of (E.13) integrable on `B_r × [s, t]`
+  (lc-chk: readings, the print's zero lateral trace AKM 18754-18763 and its integrals; time-local form). The proof generalizes
+  the private `energy_main` (split into `energy_step` and `energy_main`); the closed-ball form is the corollary
+  `lemma_E_4_closedBall` (old statement token for token), used by the six earlier callers. The row is "proved".
 
 ## Appendix E: Lemma E.5 (`AppE/LemmaE5Steps.lean`, `AppE/LemmaE5.lean`)
 
