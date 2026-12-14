@@ -40,7 +40,8 @@ theorem aestronglyMeasurable_homogenizedHeatAverage_pole (A : Mat d) (y : Vec d)
   aestronglyMeasurable_heatAverage (F := fun t z => homogenizedHeatKernel A t (z - y))
     (measurable_homogenizedHeatKernel_pole A y).aestronglyMeasurable
 
-/-- `P̄(t, · − y) Φ(1, −·)` is integrable and its integral is at most `(4π)^{-d/2}`. -/
+/-- `P̄(t, · − y) Φ(1, −·)` is integrable and the absolute value of its integral is at most
+`(4π)^{-d/2}`. -/
 theorem homogenizedHeatKernel_heatAverage_pole_le {A : Mat d} (hsymm : A.transpose = A)
     {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ'⁻¹) {t : ℝ}
     (ht : 0 < t) (y : Vec d) :

@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppA.AlmostSureOsBound
 import QuantitativeStochasticHomogenization.AppE.GreenUniqueness
 
 /-!
-# Corollary 9.13 from Theorem 9.12, the case `d > 2`
+# Corollary 9.13 from Theorem 9.12, the case `d > 2`, and lemmas shared with `d = 2`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Corollary 9.13, AKM.txt 22937–22948. The book prints no proof; its only words are (22937–22938):
@@ -20,12 +20,16 @@ and fix `α = 1/(2Λ) ∈ (0, Λ⁻¹)`. Library FILL of the implication:
 * small times `t ∈ (0, 1]`: `|P − P̄| ≤ C t^{-1/2-d/2} exp(−α r²/(4t))`, deterministic, with
   `∫_0^∞ t^{-1/2-d/2} exp(−α r²/(4t)) dt ≤ C r^{1−d}` (`gaussTime_integral`, split at `t = r²`);
 * large times `t > 1`: Theorem 9.12 gives `|P − P̄|(t) ≤ O_σ(C t^{-1/2-d/2} exp(−α r²/(4t)))`, and
-  then the integral form of Lemma A.4 (`osBound_integral_lemmaA4`) integrates it over `(1, ∞)`;
+  then Lemma A.4 on `(1, ∞)` with a time weight (`osBound_setIntegral_Ioi_one`) integrates it;
 * the two pieces are added with `osBound_add_quasi`.
 
+Shared with `d = 2` (`Corollary913Two.lean`): `green_sub_homogenized_bounds` (the small-time bound)
+and `osBound_setIntegral_Ioi_one` (Lemma A.4 on `(1, ∞)` with a time weight).
+
 `corollary_9_13_three_le_statement` is the `d > 2` branch of `corollary_9_13_statement`, stated for
-`3 ≤ d`; the `d = 2` branch is a separate card, and the two give `corollary_9_13_statement` by the
-case split `2 < d` / `d = 2` of its `if`.
+`3 ≤ d`; the `d = 2` branch is `corollary_9_13_two_of_unique` (`Corollary913Two.lean`), and
+`corollary_9_13_of` there gives `corollary_9_13_statement` by the case split `2 < d` / `d = 2` of
+its `if`.
 -/
 
 open MeasureTheory Set Filter
