@@ -1202,6 +1202,19 @@ Proofs so far:
   and (6.16) does the same for `S^ε`. The library has (4.7) only with `log` (`theorem_4_1_oscillation_log`); the printed
   `log^{1/2}` rests on Proposition 4.27. Both are open; the `d = 2` random forms of Theorem 6.17 and Proposition 6.19 wait
   on them and on the `d > 2` assembly (ruling lc-coord2, 11 Dec: no weaker rate).
+- **Section 6.4, `d = 2`: (4.6) and (6.15) at the lattice centres** (in progress until the `d = 2` random forms are
+  assembled; `theorem_4_1_oscillation_ball_latticeShift`, `proposition_6_2_planar_oscillation_latticeShift`,
+  `osBound_corrector_ballOscillation_latticeShift`, `osBound_fluxCorrector_ballOscillation_latticeShift`,
+  `Ch06/Sec04/PlanarCorrectorFields.lean`). Filled gap (FILL CHECK fc-rd2asm, lc-chk2 13 Dec; no DEVIATIONS row): the
+  per-cube bound behind (6.25) at `d = 2` (AKM 15718-15726, "By Theorem 4.1, Proposition 6.2 and Lemma A.4", not spelled
+  out) uses (4.6) and (6.15), which are printed at centre `0`, at the lattice centre `n` through the `ℤ²`-stationarity
+  of the gradient: almost surely `φ_e(τ_n a) = φ_e(a)(· + n) − κ(a)`
+  (`CorrectorRepresentation.corrector_ae_exists_potential_translate`, now in `Ch03/Sec04/CorrectorPotentialTranslate.lean`)
+  and `S_e(τ_n a) = S_e(a)(· + n) − O(a)` (`FluxCorrector.ae_potential_add_latticeShift`); the quantity
+  `‖φ_e − (φ_e ∗ Φ_r)(n)‖_{L̲²(B_r(n))}` does not see the additive constant (`∫ Φ_r = 1`), so it is the quantity at `0`
+  composed with the measure-preserving `τ_n` (Frobenius norm for `S_e`). The uses of (4.7) and (6.16) and the radii of the
+  per-cube bound are recorded with that bound. `log_div_le_mul_abs_log`: `log(A/ε) ≤ (1 + log A / log 2)|log ε|` for
+  `A ≥ 1`, `0 < ε ≤ 1/2`.
 - **Corrector data for the random forms of Theorem 6.17 and Proposition 6.19, `d ≥ 3`** (in progress;
   `StationaryCorrectorFields`, `exists_stationaryCorrectorFields`, `Ch06/Sec04/RandomCorrectorData.lean`): for every law with
   `LawHypotheses`, one choice of `ℤ^d`-stationary fields `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}` (Definition 3.14) whose linear
