@@ -443,6 +443,54 @@ private theorem energy_main {Λ : ℝ} (a : CoefficientField d Λ) {r t₁ t₂ 
   have h3 : ε * X = ε * ∫ z in U ×ˢ J, D z := by rw [hX]
   linarith [h1 κ hκ]
 
+/-- The statement of **Lemma E.4** (AKM.txt 30295-30347, (E.13)) for `ψ ∈ C^∞((t₁, t₂) × B_r)`,
+smooth in the open cylinder only. Let `u ∈ H¹_par((t₁, t₂) × B_r)` solve `(∂ₜ - ∇·a∇)u = 0` in
+`(t₁, t₂) × B_r`, and let `uψ = 0` on `(t₁, t₂) × ∂B_r`. For every `ε ∈ (0, ½]` and almost
+every `t`, `½ ∂ₜ ∫_{B_r} |uψ|² + ε ∫_{B_r} |∇u|² ψ² ≤ ∫_{B_r} |u|² (Λ/(1-ε) |∇ψ|² + ψ ∂ₜψ)`,
+stated in integrated form between almost every two times `s ≤ t`.
+
+Reading: `B_r = ball 0 r` (Euclidean). `ψ ∈ C^∞((t₁, t₂) × B_r)` (AKM 30300): `ψ` is `C^∞` on
+an open set `O ⊇ B_r × (t₁, t₂)` (the open cylinder); nothing is assumed on `∂B_r` or at `t₁`,
+`t₂`. `u` is the representative of `H¹_par` weakly continuous in time.
+
+Reading (lc-chk ruling, 14 Dec, option O2): the print defines a zero lateral trace inside
+`H¹_par(I × U) ⊆ L²(I; H¹(U))` (AKM 18754-18763, (8.2)). So `uψ = 0` on `(t₁, t₂) × ∂B_r`
+(AKM 30300) is read as `uψ ∈ L²_loc((t₁, t₂); H¹₀(B_r))`: for a.e. `t` the slice `uψ(·, t)` is
+in `H¹₀(B_r)` with gradient `ψ∇u + u∇ψ`, and `|ψ∇u + u∇ψ|²` is integrable on `B_r × [s, t]`
+for every `[s, t] ⊂ (t₁, t₂)`.
+
+Reading: the integrated (E.13) has a real right side: `u² |∇ψ|²` and `u² ψ ∂ₜψ` are integrable
+on `B_r × [s, t]` for every `[s, t] ⊂ (t₁, t₂)`. Both integrability conditions are local in
+time, since `ψ` need not be smooth or integrable near `t₁` or `t₂`. The integrability of
+`|∇u|² ψ²` on the left follows, by `|∇u|² ψ² ≤ 2 |ψ∇u + u∇ψ|² + 2 u² |∇ψ|²`.
+
+Reading: the extraction of AKM ~30305 lost the interval delimiters; the wider reading `(0, ½]` is
+taken (lc-coord2 ruling, 13 Dec). -/
+def lemma_E_4_statement (d : ℕ) (Λ : ℝ) : Prop :=
+  ∀ (a : CoefficientField d Λ) (r t₁ t₂ : ℝ)
+    (u : PDE.ParH1Function (ball (0 : Vec d) r) (Ioo t₁ t₂)) (ψ : Vec d × ℝ → ℝ)
+    (O : Set (Vec d × ℝ)),
+    IsParabolicSolution a (ball 0 r) (Ioo t₁ t₂) u (fun _ => 0) →
+    IsOpen O → ball (0 : Vec d) r ×ˢ Ioo t₁ t₂ ⊆ O → ContDiffOn ℝ (⊤ : ℕ∞) ψ O →
+    (∀ᵐ t ∂(volume.restrict (Ioo t₁ t₂)),
+      H01 (ball 0 r) (fun x => u.toFun (x, t) * ψ (x, t))
+        (fun x => ψ (x, t) • u.grad (x, t) + u.toFun (x, t) • PDE.parSpaceGrad ψ (x, t))) →
+    (∀ s t, t₁ < s → t < t₂ → IntegrableOn
+      (fun z => euclideanSq (ψ z • u.grad z + u.toFun z • PDE.parSpaceGrad ψ z))
+      (ball 0 r ×ˢ Icc s t)) →
+    (∀ s t, t₁ < s → t < t₂ → IntegrableOn
+      (fun z => u.toFun z ^ 2 * euclideanSq (PDE.parSpaceGrad ψ z)) (ball 0 r ×ˢ Icc s t)) →
+    (∀ s t, t₁ < s → t < t₂ → IntegrableOn
+      (fun z => u.toFun z ^ 2 * (ψ z * PDE.parTimeDeriv ψ z)) (ball 0 r ×ˢ Icc s t)) →
+    ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+      ∃ T : Set ℝ, T ⊆ Ioo t₁ t₂ ∧ volume (Ioo t₁ t₂ \ T) = 0 ∧
+        ∀ s ∈ T, ∀ t ∈ T, s ≤ t →
+          (1 / 2) * (∫ x in ball 0 r, (u.toFun (x, t) * ψ (x, t)) ^ 2) -
+            (1 / 2) * (∫ x in ball 0 r, (u.toFun (x, s) * ψ (x, s)) ^ 2) +
+            ε * (∫ z in ball 0 r ×ˢ Ioc s t, euclideanSq (u.grad z) * ψ z ^ 2) ≤
+          ∫ z in ball 0 r ×ˢ Ioc s t, u.toFun z ^ 2 *
+            (Λ / (1 - ε) * euclideanSq (PDE.parSpaceGrad ψ z) + ψ z * PDE.parTimeDeriv ψ z)
+
 /-- **Lemma E.4** (AKM.txt 30295-30347, (E.13)). Let `u ∈ H¹_par((t₁, t₂) × B_r)` solve
 `(∂ₜ - ∇·a∇)u = 0` in `(t₁, t₂) × B_r`, and let `ψ` be smooth with `uψ = 0` on
 `(t₁, t₂) × ∂B_r`. For every `ε ∈ (0, ½]` and almost every `t`,
