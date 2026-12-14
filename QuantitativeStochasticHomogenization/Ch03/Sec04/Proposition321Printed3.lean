@@ -342,10 +342,12 @@ above the scale `max(X_τ(T_k a), √d)` (fills F3/F4).
 
 This form states the exponent of the proof, `μ(τ) = β(d − τ)` with `β > 0` the exponent constant
 of Lemma 3.17 (AKM 7163-7203); `proposition_3_21_printed` below is the same result with `μ` left
-existential. -/
-theorem proposition_3_21_printed_rate (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) :
+existential. The bounds hold for every homogenization datum `S`: this form is
+`proposition_3_21_printed_rate_forall`, and `proposition_3_21_printed_rate` below takes the datum
+of `homogenizationDataExists`. -/
+theorem proposition_3_21_printed_rate_forall (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) :
     ∃ β : ℝ, 0 < β ∧ ∃ C : ℝ → ℝ, (∀ τ : ℝ, 0 < τ → τ < d → 0 < C τ) ∧
-      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∃ S : HomogenizationData P,
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ S : HomogenizationData P,
         ∀ τ : ℝ, 0 < τ → τ < d → GaussianCorrectorRate P S τ (C τ) (β * ((d : ℝ) - τ)) := by
   have hd1 : 1 ≤ d := by omega
   have hdpos : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
@@ -359,8 +361,7 @@ theorem proposition_3_21_printed_rate (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ :
     exact lt_max_of_lt_right (div_pos (mul_pos hC' hC) (by linarith))
   intro P hP
   have : IsProbabilityMeasure P := hP.1
-  obtain ⟨S⟩ := homogenizationDataExists d hd Λ hΛ P hP
-  refine ⟨S, fun τ hτ hτd => ?_⟩
+  intro S τ hτ hτd
   obtain ⟨-, -, -, -, -, hlaw⟩ := hprop τ hτ hτd
   obtain ⟨X, Y, hXos, hX1, -, hev⟩ := hlaw P hP S
   set γ := β * ((d : ℝ) - τ) with hγdef
@@ -410,6 +411,17 @@ theorem proposition_3_21_printed_rate (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ :
       (G' := correctedField S a') (latticeShift k) hst hg
     exact htr.mono (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hr0.le _))
 
+
+/-- **Proposition 3.21 by the printed proof**, with the exponent `μ(τ) = β(d − τ)` of the proof:
+`proposition_3_21_printed_rate_forall` at the homogenization datum of `homogenizationDataExists`. -/
+theorem proposition_3_21_printed_rate (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) :
+    ∃ β : ℝ, 0 < β ∧ ∃ C : ℝ → ℝ, (∀ τ : ℝ, 0 < τ → τ < d → 0 < C τ) ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∃ S : HomogenizationData P,
+        ∀ τ : ℝ, 0 < τ → τ < d → GaussianCorrectorRate P S τ (C τ) (β * ((d : ℝ) - τ)) := by
+  obtain ⟨β, hβ, C, hC, h⟩ := proposition_3_21_printed_rate_forall d hd Λ hΛ
+  refine ⟨β, hβ, C, hC, fun P hP => ?_⟩
+  obtain ⟨S⟩ := homogenizationDataExists d hd Λ hΛ P hP
+  exact ⟨S, h P hP S⟩
 
 /-- **Proposition 3.21 by the printed proof**, with the exponent left existential: the
 statement of `proposition_3_21_printed_rate` with `μ(τ) = β(d − τ)`. -/

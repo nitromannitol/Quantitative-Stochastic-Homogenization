@@ -48,7 +48,12 @@ theorem homogenizedJ1_neg_zero_l41 (A : Mat d) (e : Vec d) :
   simp [homogenizedJ1, dot, Matrix.mulVec_neg]
 
 /-- **Theorem 4.1, (4.4)**, for `s ∈ (0, 1)` (the book's argument; see the header), every `S`:
-`|∫ Φ_{x,r} (½(e + ∇φ_e)·a(e + ∇φ_e) − ½ e·āe)| ≤ O_s(C r^{-d/2})`. -/
+`|∫ Φ_{x,r} (½(e + ∇φ_e)·a(e + ∇φ_e) − ½ e·āe)| ≤ O_s(C r^{-d/2})`.
+
+STATEMENT ERRATUM (E-4.4-s): (4.4) is proved for s ∈ (0, 1). For s ∈ [1, 2) the printed step
+(the triangle inequality with (4.128)) bounds the nonnegative quadratic term `½∫Φ_r δ·aδ` only as
+`O_{s/2}(Cr^{−d})`, s/2 < 1 (ERRATUM E-4.4-s / E-4.138-s). Not shown false. Slightly larger s is
+reachable in d ⩾ 3 through (4.5); not pursued (no consumer). -/
 theorem theorem_4_1_energy (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
@@ -94,7 +99,7 @@ theorem theorem_4_1_energy (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s)
     simpa only [hF] using ha.2.1
   · set c0 : ℝ := (1 / 2 : ℝ) * dot e (S.homogenized.mulVec e) with hc0
     have hA := h1 P hP S x r hr (-e) 0 hp h0
-    have hB := h2 P hP S x r hr (-e) 0 hp h0
+    have hB := (h2 P hP S x r hr (-e) 0 hp h0).2
     rw [homogenizedJ1_neg_zero_l41] at hA
     rw [neg_div] at hA ⊢
     have hmax := (hA.max_l425 hB).const_mul two_pos
