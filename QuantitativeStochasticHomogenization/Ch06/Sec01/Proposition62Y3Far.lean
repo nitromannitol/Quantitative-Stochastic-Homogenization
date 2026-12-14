@@ -174,6 +174,41 @@ theorem lintegral_expMask_le {R : ℝ} (hR : 0 < R) :
     (Eventually.of_forall fun y => (oscWeight_pos hR y).le)]
   exact lintegral_mono fun y => ENNReal.ofReal_le_ofReal (expMask_le_oscWeight hR y)
 
+/-- At the points `1 + |x| ≤ 2R⁴` the heat average at the scale `R` of `g` is bounded by the
+decay of step (b): `|g ∗ Φ_R(x)|² ≤ d (C_b R^{-b})²`. -/
+theorem euclideanSq_heatAverage_le_of_near {R b Cb : ℝ} {g : Vec d → Vec d} (hCb : 0 ≤ Cb)
+    (hR0 : 0 < R)
+    (hnear : ∀ (y : Vec d) (l : Fin d), 1 + euclideanNorm y ≤ 2 * R ^ 4 →
+      |heatConv (R ^ 2) (fun z => g z l) y| ≤ Cb * R ^ (-b))
+    {x : Vec d} (hx : 1 + euclideanNorm x ≤ 2 * R ^ 4) :
+    euclideanSq (∫ z, heatKernel x R z • g z) ≤ d * (Cb * R ^ (-b)) ^ 2 := by
+  set v : Vec d := ∫ z, heatKernel x R z • g z with hv
+  have hcomp : ∀ l, |v l| ≤ Cb * R ^ (-b) := by
+    intro l
+    by_cases hI : Integrable (fun z => heatKernel x R z • g z)
+    · have hcc := (ContinuousLinearMap.proj l : Vec d →L[ℝ] ℝ).integral_comp_comm hI
+      simp only [ContinuousLinearMap.proj_apply, Pi.smul_apply, smul_eq_mul] at hcc
+      have hconv : v l = heatConv (R ^ 2) (fun z => g z l) x := by
+        rw [hv, ← hcc]
+        unfold heatConv heatKernel
+        congr 1
+        funext z
+        rw [← euclideanHeatKernel_neg _ (z - x), neg_sub]
+      rw [hconv]
+      exact hnear x l hx
+    · have h0 : v = 0 := integral_undef hI
+      rw [h0, Pi.zero_apply, abs_zero]
+      positivity
+  calc euclideanSq v = ∑ l, v l ^ 2 := by
+        unfold euclideanSq dot
+        exact Finset.sum_congr rfl fun l _ => (sq (v l)).symm
+    _ ≤ ∑ _l : Fin d, (Cb * R ^ (-b)) ^ 2 := by
+        refine Finset.sum_le_sum fun l _ => ?_
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hcomp l) 2
+    _ = d * (Cb * R ^ (-b)) ^ 2 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
 /-! ## The bound of `Y₃` -/
 
 /-- **The integrand of `Y₃` at one time `t > 1`**, pointwise in `y`, in three cases: below the
@@ -229,41 +264,17 @@ theorem ofReal_largeIntegrand_le {R X' b Cb t : ℝ} {g : Vec d → Vec d} (hR0 
     refine le_add_right (ENNReal.ofReal_le_ofReal ?_)
     refine mul_le_mul_of_nonneg_left ?_ hE0
     have hst : 0 < Real.sqrt t := Real.sqrt_pos.mpr ht0
-    have hcomp : ∀ l, |v t y l| ≤ Cb * Real.sqrt t ^ (-b) := by
-      intro l
-      by_cases hI : Integrable (fun z => heatKernel y (Real.sqrt t) z • g z)
-      · have hcc := (ContinuousLinearMap.proj l : Vec d →L[ℝ] ℝ).integral_comp_comm hI
-        simp only [ContinuousLinearMap.proj_apply, Pi.smul_apply, smul_eq_mul] at hcc
-        have hconv : v t y l = heatConv (Real.sqrt t ^ 2) (fun z => g z l) y := by
-          rw [hv]
-          dsimp only
-          rw [← hcc]
-          unfold heatConv heatKernel
-          congr 1
-          funext z
-          rw [← euclideanHeatKernel_neg _ (z - y), neg_sub]
-        rw [hconv]
-        exact hnear (Real.sqrt t) y l hXr (by rw [hst4]; exact hnear')
-      · have h0 : v t y = 0 := integral_undef hI
-        rw [h0, Pi.zero_apply, abs_zero]
-        positivity
     have hrb : (Real.sqrt t ^ (-b)) ^ 2 = t ^ (-b) := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hst.le, Real.sqrt_eq_rpow,
         ← Real.rpow_mul ht0.le]
       congr 1
       push_cast
       ring
-    calc euclideanSq (v t y) = ∑ l, v t y l ^ 2 := by
-          unfold euclideanSq dot
-          exact Finset.sum_congr rfl fun l _ => (sq (v t y l)).symm
-      _ ≤ ∑ _l : Fin d, (Cb * Real.sqrt t ^ (-b)) ^ 2 := by
-          refine Finset.sum_le_sum fun l _ => ?_
-          have := hcomp l
-          rw [← sq_abs]
-          exact pow_le_pow_left₀ (abs_nonneg _) this 2
+    calc euclideanSq (v t y) ≤ d * (Cb * Real.sqrt t ^ (-b)) ^ 2 :=
+          euclideanSq_heatAverage_le_of_near hCb hst
+            (fun z l hz => hnear (Real.sqrt t) z l hXr hz) (by rw [hst4]; exact hnear')
       _ = d * Cb ^ 2 * t ^ (-b) := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_pow,
-            hrb]
+          rw [mul_pow, hrb]
           ring
   · -- the far points
     push Not at hnear'

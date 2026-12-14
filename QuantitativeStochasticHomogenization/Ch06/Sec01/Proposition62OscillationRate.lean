@@ -18,7 +18,8 @@ the heat Hessian bound of Proposition 3.21 (`heatHessian_correctedFlux_rate_of_g
 place of (6.11), at the rate `β(d − s)` of the printed proof of Proposition 3.21
 (`proposition_3_21_printed_rate`, the exponent `β(d − τ)` of Lemma 3.17 through Lemma 3.22):
 
-`|(∇S_{e,ij} ∗ Φ(r²))(x)| ≤ C r^{−β(d−s)}` for `r ≥ X`, `|x| ≤ r`, with `X = O_s(C)`.
+`|(∇S_{e,ij} ∗ Φ(r²))(x)| ≤ C r^{−min(c(d−σ), 1)}` for `r ≥ X`, `1 + |x| ≤ 2r⁴`, with
+`X = O_s(C)`, `0 < s < σ < d` (`exists_fluxCorrector_heatGradient_rate_far`).
 
 Filled gap: (approved lc-coord2 9 Dec 19:56Z). The print gives the time integral of Lemma 6.1,
 Step 3 for (6.9) and leaves its analogue for (6.13) to the reader. The representation
@@ -181,55 +182,6 @@ theorem exists_fluxCorrector_heatGradient_rate_far (d : ℕ) (hd : 2 ≤ d) (K :
       ≤ 2 * C' s σ / μ s σ * r ^ (-μ s σ) + 2 * C' s σ / μ s σ * r ^ (-μ s σ) :=
         (abs_sub _ _).trans (add_le_add (hterm i j) (hterm j i))
     _ = 4 * C' s σ / μ s σ * r ^ (-μ s σ) := by ring
-
-/-- **Step (b) of (6.13)**, the analogue of (6.9) at the rate of Proposition 3.21: for every
-`s ∈ (0, d)`, above a scale `X = O_s(C)`, the heat averages at scale `r` of the gradient of every
-flux corrector of the linearized homogenization data decay like `r^{−β(d−s)}` at every point of
-`B_r`. Filled gap: (approved lc-coord2 9 Dec 19:56Z); see the module docstring. It is the case
-`σ = (s + d)/2` of `exists_fluxCorrector_heatGradient_rate_far`, with `β = min(c/2, 1/d)`. -/
-theorem exists_fluxCorrector_heatGradient_rate (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) :
-    ∃ β : ℝ, 0 < β ∧ ∃ C Cs : ℝ → ℝ, (∀ s : ℝ, 0 < s → s < d → 0 < C s ∧ 0 < Cs s) ∧
-      ∀ P : Measure (CoefficientField d K), LawHypotheses P → ∃ H : HomogenizationData P,
-        ∀ s : ℝ, 0 < s → s < d → ∃ X : CoefficientField d K → ℝ, OsBound P X s (Cs s) ∧
-          (∀ᵐ a ∂P, 1 ≤ X a) ∧
-          ∀ e : Vec d, euclideanNorm e = 1 → ∀ S : FluxCorrector (H.linearize.corrector e),
-            ∀ᵐ a ∂P, ∀ (i j l : Fin d) (r : ℝ) (x : Vec d), X a ≤ r → euclideanNorm x ≤ r →
-              |heatConv (r ^ 2) (fun y => S.grad a i j y l) x| ≤
-                C s * r ^ (-(β * ((d : ℝ) - s))) := by
-  have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
-  obtain ⟨c, hc, Cr, hCr, hrate⟩ := proposition_3_21_printed_rate d hd K hK
-  obtain ⟨C, Cs, hCpos, hfar⟩ := exists_fluxCorrector_heatGradient_rate_far d hd K hK hc hCr
-  set β : ℝ := min (c / 2) (1 / (d : ℝ)) with hβ
-  have hβ0 : 0 < β := lt_min (by positivity) (by positivity)
-  refine ⟨β, hβ0, fun s => C s ((s + d) / 2), fun s => Cs s ((s + d) / 2),
-    fun s hs hsd => hCpos s ((s + d) / 2) hs (by linarith) (by linarith), ?_⟩
-  intro P hP
-  obtain ⟨H, hH⟩ := hrate P hP
-  refine ⟨H, fun s hs hsd => ?_⟩
-  obtain ⟨X, hXos, hX1, hX⟩ := hfar P hP H hH s ((s + d) / 2) hs (by linarith) (by linarith)
-  have hC0 := (hCpos s ((s + d) / 2) hs (by linarith) (by linarith)).1
-  -- the rate `min(c(d − s)/2, 1)` dominates `β(d − s)`
-  have hβμ : β * ((d : ℝ) - s) ≤ min (c * ((d : ℝ) - (s + d) / 2)) 1 := by
-    refine le_min ?_ ?_
-    · have h1 : β ≤ c / 2 := min_le_left _ _
-      have h2 : c * ((d : ℝ) - (s + d) / 2) = c / 2 * ((d : ℝ) - s) := by ring
-      rw [h2]
-      exact mul_le_mul_of_nonneg_right h1 (by linarith)
-    · have h1 : β ≤ 1 / (d : ℝ) := min_le_right _ _
-      calc β * ((d : ℝ) - s) ≤ 1 / (d : ℝ) * (d : ℝ) :=
-            mul_le_mul h1 (by linarith) (by linarith) (by positivity)
-        _ = 1 := by field_simp
-  refine ⟨X, hXos, hX1, fun e he S => ?_⟩
-  filter_upwards [hX e he S, hX1] with a ha ha1
-  intro i j l r x hr hx
-  have hr1 : 1 ≤ r := ha1.trans hr
-  have h4 : 1 + euclideanNorm x ≤ 2 * r ^ 4 := by
-    have : r ≤ r ^ 4 := by
-      calc r = r ^ 1 := (pow_one r).symm
-        _ ≤ r ^ 4 := pow_le_pow_right₀ hr1 (by norm_num)
-    linarith
-  refine (ha i j l r x hr h4).trans (mul_le_mul_of_nonneg_left ?_ hC0.le)
-  exact Real.rpow_le_rpow_of_exponent_le hr1 (by linarith)
 
 end QSH
 

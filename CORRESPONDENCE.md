@@ -818,7 +818,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   radius `r ≥ X`. A finite basis estimate and linearity of heat selection give the
   extension to all slopes, using invariance under adding a spatial constant to the flux. The scale has the stated stretched-exponential
   bound.
-  Route: rework pending (lc-coord 2026-12-08T20:37Z), see DEVIATIONS.md.
+  Route: as printed, with three filled gaps (rw09d (1)-(3)); the DEVIATIONS row "Proposition 6.2, (6.13)" is done
+  for `proposition_6_2_oscillation` (Theorem 8.20 still takes (6.13) from the old route until rw613d).
   Filled gap (route (A) of fill (3), approved lc-coord2 2026-12-12): (6.13) small scales:
   Lemma 6.1 Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per
   AKM 15618-15620. `QSH.exists_fluxCorrector_smallScale_bound` gives one scale `X ≥ 1` with
@@ -833,12 +834,33 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   in named steps `abs_heatAverage_sub_le_of_lattice_growth`, `abs_heatHessianConv_le_of_heatConv_growth`,
   `one_add_add_rpow_le_of_growth`, `div_rpow_mul_rpow_le_of_growth`; the previous theorem is its corollary
   at `A = 1/2`); step (b) at `1 + |x| ≤ 2r⁴` (`exists_fluxCorrector_heatGradient_rate_far`,
-  `Ch06/Sec01/Proposition62OscillationRate.lean`, with `exists_fluxCorrector_heatGradient_rate` its case
-  `σ = (s + d)/2`) and the deterministic bound `Y₃ ≤ C(C_b² R^{2−2b}/(1−b) + K(X'² + R))` from Jensen
+  `Ch06/Sec01/Proposition62OscillationRate.lean`) and the deterministic bound `Y₃ ≤ C(C_b² R^{2−2b}/(1−b) + K(X'² + R))` from Jensen
   (`lintegral_expMask_mul_euclideanSq_heatAverage_le`, componentwise from
   `lintegral_expMask_mul_heatSmooth_sq_le`) and the Y₂-type bound `∫Ψ_{2R}|∇S|² ≤ K`
   (`ofReal_largeIntegrand_le`, `lintegral_largeIntegrand_slice_le`,
   `integrable_and_integral_largeIntegrand_le`), `Ch06/Sec01/Proposition62Y3Far.lean` (522 lines).
+  Note (FILL (1) of rw09d, lc-chk2 2026-12-09): Proposition 3.21 read with its proof's rate:
+  `proposition_3_21_printed_rate` (team A, `Ch03/Sec04/Proposition321Printed3.lean`), `μ(τ) = β(d − τ)`
+  (Lemma 3.17 through Lemma 3.22); no frozen statement changes.
+  Note (FILL (2) of rw09d): the (6.11) analogue, not printed: the semigroup identity as in Lemma 6.1 Step 3,
+  Prop 3.21 at the lattice centres, union bound (`heatHessian_correctedFlux_rate_of_gaussianRate_of_growth`,
+  `Ch06/Sec01/Proposition62HeatHessianRate.lean`), and the time integral of Step 3 at the points
+  `1 + |x| ≤ 2r⁴` (`exists_fluxCorrector_heatGradient_rate_far`).
+  Note (FILL (3) of rw09d, route (A), assembly rw613c): the oscillation by Lemma 4.19 as for (6.14)/(6.15)
+  (AKM 15612-15613): `exists_ballOscillation_le_general` (`Ch06/Sec01/BallOscillationGeneral.lean`) at `e = 0`
+  and the mean as least square deviation; `Y₁` at the far points `|τy| ≥ R⁴` by the change of variables
+  `x = τy` (`expMask_mul_sq_le_far`, `integrable_and_integral_firstIntegrand_le`), `Y₂` part (i), `Y₃` part (ii),
+  the bridge `∫Ψ_ρ|∇S|² ≤ C B(1 + log ρ)²`, `ρ ≥ R`, from part (i)'s Gaussian energies
+  (`lintegral_expMask_le_of_heatEnergy`), the deterministic entry bound
+  `exists_ballOscillation_le_of_heatRate`, the entries above the scale `exists_entry_oscillation_rate`, the
+  Frobenius sum `exists_fluxCorrector_oscillation_rate`; `Ch06/Sec01/Proposition62OscillationAssembly.lean`.
+  Parameters: C1 as amended (rw613c; lc-chk2 slip in C1, literal form not reachable through fill (2)):
+  `σ = (s + d)/2`, `s' = (5s + 3d)/8`, `ε = 16s/(5s + 3d)`, `β_in = min(c/2, 1/(4d))`; step (b) at `(s', σ)`,
+  part (i) at `(s, σ)`, scale `max(X_i, max(X', 1)^{2/ε}, R_s) = O_s`. `β ≤ 1/(4d)` once for the whole of (6.13)
+  (C1 of fc-rw613b2): at `β = 1/(2d)` the margin of the `X'²` term vanishes; the exponent of the statement is
+  `β_in/2`, the factor 2 absorbing the constants that depend on `s` into the scale (R1 of fc-rw613b2: the
+  constants depending on `s` are absorbed into the scale `X_s`), `R_s = max(1, C'_s)^{1/(β_in(d − s))}` with
+  `C'_s` fixed before the law.
 - Proposition 6.2, stationary flux potential (restated as printed, lc-coord 9 Dec 01:51Z). For
   `d ≥ 3` and `Λ > 1`, `proposition_6_2_stationary` states the book's form: for each unit slope and
   each flux corrector `S` there exists a flux corrector `T` with the same gradient, a potential that

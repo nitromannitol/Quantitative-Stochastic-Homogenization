@@ -43,8 +43,9 @@ Hessian pairing at every `x ∈ B_{√t}`. The argument used here:
   (`latticeWeightedSup_bounds`), so that every centre `m` with `(1 + |m|)^γ ≤ r^{1−1/q}` is below
   its scale when `r ≥ X'`, and the Gaussian weight controls the other ones.
 
-The rate is `μ = min(μ(τ), 1)` with `μ(τ)` the rate of `uniformGaussianCorrectorRate` at
-`τ = (s + d)/2`; the form `β(d − s)` of (6.13) is a later step.
+The main theorems take any rate `GaussianCorrectorRate P S τ C₀ μ₀` and any `s < τ`; the rate is
+`μ = min(μ₀, 1)`. Only `exists_heatHessian_correctedFlux_rate` takes its rate from
+`uniformGaussianCorrectorRate`, at `τ = (s + d)/2`.
 -/
 
 open MeasureTheory Set Filter
@@ -58,7 +59,7 @@ variable {d : ℕ}
 
 /-! ## Gaussian comparisons -/
 
-theorem euclideanSq_add_le_two_mul (w δ : Vec d) :
+private theorem euclideanSq_add_le_two_mul (w δ : Vec d) :
     euclideanSq (w + δ) ≤ 2 * euclideanSq w + 2 * euclideanSq δ := by
   simp only [euclideanSq, dot, Pi.add_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (w i - δ i)]
