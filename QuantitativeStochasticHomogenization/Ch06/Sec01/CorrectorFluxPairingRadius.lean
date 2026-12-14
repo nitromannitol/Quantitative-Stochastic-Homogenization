@@ -192,7 +192,10 @@ fixed by `homogenizationDataExists` before the scale; the centre is `c = ā e`, 
 (`hasScalePairingBound_of_hatNegativeSobolevNorm_le`), with `κ = β(d - 1)`; the Gaussian
 moments come from (3.86). Both pass from `S.linearize.corrector e` to `φ` by
 `Corrector.ae_eq_add_const_printed` (Lemma 3.16, uniqueness). The heat selection is the field
-of the flux corrector. -/
+of the flux corrector.
+Filled gap: AKM prints no pairing radius; its content is Lemma 3.17 (3.85) (third term,
+through the duality (0.31)) and (3.86) at `s = 1`, with `homogenizationDataExists` and the
+uniqueness (a1) of Lemma 3.16. -/
 theorem exists_corrector_flux_pairing_radius (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) :
     ∃ κ A Cab T : ℝ, 0 < κ ∧ 0 ≤ A ∧ 0 ≤ Cab ∧ 0 < T ∧
       ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →

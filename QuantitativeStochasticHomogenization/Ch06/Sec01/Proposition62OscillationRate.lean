@@ -25,7 +25,8 @@ Filled gap: (approved lc-coord2 9 Dec 19:56Z). The print gives the time integral
 Step 3 for (6.9) and leaves its analogue for (6.13) to the reader. The representation
 `(∇S_{ij} ∗ Φ(r²))_ℓ = ∫_0^∞ [∂_i∂_ℓΦ(t + r²) ∗ g_j − ∂_j∂_ℓΦ(t + r²) ∗ g_i] dt` is
 `heatConv_fluxGradient_eq_shifted_integral` with the inputs of Lemma 6.1
-(`exists_corrector_flux_pairing_radius`, `exists_corrector_flux_window_bounds`); the constant of
+(`exists_corrector_flux_pairing_radius`, from (3.85) by the duality (0.31), Lemma 3.17 at
+`s = 1`; `exists_corrector_flux_window_bounds`); the constant of
 the centred flux and the choice of the coefficient representative drop out of the heat Hessian;
 `∫_0^∞ (t + r²)^{−1−μ/2} dt = (2/μ) r^{−μ}` (`integral_Ioi_add_rpow`).
 -/

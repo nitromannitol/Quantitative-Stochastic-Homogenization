@@ -13,7 +13,7 @@ Lemma A.4", AKM 15718-15726). The per-cube bound behind (6.25) at the cube `εn 
 and (6.15) at the lattice centre `n` (AKM 8281-8284, 15600-15609); the print states them at the
 centre `0` only.
 
-Filled gap (FILL CHECK fc-rd2asm; the mark is on the per-cube bound of (6.25) at `d = 2`):
+The fill of FILL CHECK fc-rd2asm (marked on the per-cube bound of (6.25) at `d = 2`, card R2'):
 (4.6) and (6.15) are printed at centre `0` and are used at the lattice centre `n` through the
 `ℤ²`-stationarity of the gradient. Almost surely `φ_e(τ_n a) = φ_e(a)(· + n) − κ(a)`, and the
 quantity `‖φ_e − (φ_e ∗ Φ_r)(n)‖_{L̲²(B_r(n))}` does not see the additive constant (`∫ Φ_r = 1`),

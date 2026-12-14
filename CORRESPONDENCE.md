@@ -1325,6 +1325,19 @@ Proofs so far:
   6.4 (Lemma 6.13, Theorems 6.11, 6.15, 6.17, Propositions 6.18, 6.19) wait on them, through the stochastic inputs
   `section63StochasticInputAt 2 Λ` and `section64StochasticInputAt 2 Λ` (ruling lc-coord2, 11 Dec: no weaker rate);
   the `d ≥ 3` forms are proved (entries below).
+- **Section 6.4, `d = 2`: (4.6) and (6.15) at the lattice centres** (in progress until the `d = 2` random forms are
+  assembled; `theorem_4_1_oscillation_ball_latticeShift`, `proposition_6_2_planar_oscillation_latticeShift`,
+  `osBound_corrector_ballOscillation_latticeShift`, `osBound_fluxCorrector_ballOscillation_latticeShift`,
+  `Ch06/Sec04/PlanarCorrectorFields.lean`). Filled gap (FILL CHECK fc-rd2asm, lc-chk2 13 Dec; no DEVIATIONS row): the
+  per-cube bound behind (6.25) at `d = 2` (AKM 15718-15726, "By Theorem 4.1, Proposition 6.2 and Lemma A.4", not spelled
+  out) uses (4.6) and (6.15), which are printed at centre `0`, at the lattice centre `n` through the `ℤ²`-stationarity
+  of the gradient: almost surely `φ_e(τ_n a) = φ_e(a)(· + n) − κ(a)`
+  (`CorrectorRepresentation.corrector_ae_exists_potential_translate`, now in `Ch03/Sec04/CorrectorPotentialTranslate.lean`)
+  and `S_e(τ_n a) = S_e(a)(· + n) − O(a)` (`FluxCorrector.ae_potential_add_latticeShift`); the quantity
+  `‖φ_e − (φ_e ∗ Φ_r)(n)‖_{L̲²(B_r(n))}` does not see the additive constant (`∫ Φ_r = 1`), so it is the quantity at `0`
+  composed with the measure-preserving `τ_n` (Frobenius norm for `S_e`). The uses of (4.7) and (6.16) and the radii of the
+  per-cube bound are recorded with that bound. `log_div_le_mul_abs_log`: `log(A/ε) ≤ (1 + log A / log 2)|log ε|` for
+  `A ≥ 1`, `0 < ε ≤ 1/2`.
 - **Corrector data for the random forms of Sections 6.3 and 6.4, `d ≥ 3`** (proved;
   `StationaryCorrectorFields`, `exists_stationaryCorrectorFields`, `Ch06/Sec04/RandomCorrectorData.lean`): for every law with
   `LawHypotheses`, one choice of `ℤ^d`-stationary fields `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}` (Definition 3.14) whose linear
@@ -1516,7 +1529,8 @@ Proofs so far:
   constant depends on `d, Λ, s` and precedes the law and the actual unit-slope and
   flux correctors. For each fixed center and `r ≥ 1`, the vector Gaussian pairing
   is integrable almost surely. Uniform polynomial ball bounds
-  (`exists_corrector_flux_pairing_radius`, filled gap) justify passing the Gaussian through
+  (`exists_corrector_flux_pairing_radius`, filled gap: from (3.85) by the duality (0.31), Lemma 3.17 at
+  `s = 1`) justify passing the Gaussian through
   the local `L²` limit. The shifted Hessian integrals are bounded by (6.11) integrated in `t`
   (`exists_corrector_flux_integrated_heatHessian_bound`), as in Step 3 (AKM 15555-15559).
 - Lemma 6.1, (6.11). For `d ≥ 2`, `Λ > 1` and `0 < s < 2`,
@@ -7211,8 +7225,33 @@ side is $O(L^{-2})$.
 
 ## Lemma 3.17 (`Ch03/Sec04/Lemma317.lean`)
 
-- Lemma 3.17, (3.88) and (3.86): as printed (`lemma_3_17_oscillation_gradient`, Ch03/Sec04/Lemma317OscillationGradient.lean, helpers in Lemma317PrintedSteps.lean). (3.88) from Theorem 3.8 (i)₁ with δ = α(d−s) ∧ ½ ((3.44), `theorem_3_8_i_one_exponent`), applied to ℓ_e + φ_e − (φ_e)_{B_r} ∈ A₁; the slope of the approximating p is e by the sublinearity of φ_e (FORM: the Lean corrector is not defined through the bijection of Lemma 3.16, `slope_eq_of_approx`). The scale of (i)₁ is enlarged by the deterministic (2A+1)^{2/δ}, and β = α/2 ∧ 1/(4d). (3.86) by Caccioppoli on ℓ_e + φ_e ∈ A₁ (`caccioppoli_rms`). The external high-contrast bounds (`exists_corrector_bounds`) are no longer used for Lemma 3.17.
+- Lemma 3.17, (3.88) and (3.86): as printed (`lemma_3_17_oscillation_gradient`, Ch03/Sec04/Lemma317OscillationGradient.lean, helpers in Lemma317PrintedSteps.lean). (3.88) from Theorem 3.8 (i)₁ with δ = α(d−s) ∧ ½ ((3.44), `theorem_3_8_i_one_exponent`), applied to ℓ_e + φ_e − (φ_e)_{B_r} ∈ A₁; the slope of the approximating p is e by the sublinearity of φ_e (FORM: the Lean corrector is not defined through the bijection of Lemma 3.16, `slope_eq_of_approx`). The scale of (i)₁ is enlarged by the deterministic (2A+1)^{2/δ}, and β = α/2 ∧ 1/(4d). (3.86) by Caccioppoli on ℓ_e + φ_e ∈ A₁ (`caccioppoli_rms`). The external high-contrast bounds (now `exists_corrector_bounds_highContrast`) are not used for Lemma 3.17.
 - Status: printed route (rework qa-0r24b, route audit qa-202 PASS); FORM F-3.17 (checked lc-chk3, qa-0r24b).
+- Lemma 3.17 for every corrector (AKM 6974-7056; `Ch03/Sec04/Lemma317AllCorrectors.lean`, rw317, route audit
+  ra-rw317a PASS): `exists_corrector_bounds`, the oscillation term of (3.85) and (3.86) for every `φ : Corrector P e`
+  above one scale `X` chosen before `e` and `φ`, statement unchanged, is proved from `lemma_3_17` with one `S` fixed by
+  `homogenizationDataExists` before the scale (so `X` does not depend on `S`; `Measurable X` is the first field of
+  `OsBound`). The passage from `S.linearize.corrector e` to `φ` is the uniqueness of Lemma 3.16 (AKM 6939-6948):
+  `Corrector.ae_eq_add_const_printed`, by (i)₀ of Theorem 3.8 (`IsSlopeCorrected.ae_eq_add_const`); the oscillation
+  does not see the constant (`ballOscillation_eq_of_ae_eq_add_const`). `exists_translated_corrector_bounds` and the
+  (3.85)-(3.86) inputs of its consumers (among them Theorem 8.20) are therefore printed, with no edit of their own.
+  The earlier high-contrast proof stays as `exists_corrector_bounds_highContrast`
+  (`Ch06/Sec01/HighContrastEnergyBounds.lean`) only for the flux-corrector family
+  (`ae_heatFormulaHypotheses_representativeFlux`, `nonempty_fluxCorrector`; RW-3.16, RW-3.17, DEVIATIONS.md).
+- `Corrector.ae_grad_eq` (`Ch06/Sec01/CorrectorGradAeEq.lean`): re-proved in place, same name and statement, by the
+  uniqueness of Lemma 3.16 (AKM 6939-6948): for `1 < Λ` through `Corrector.ae_eq_add_const_printed`; for `Λ = 1`
+  both gradients vanish (`Corrector.ae_grad_eq_zero_of_unit_ellipticity`) and no Lemma 3.16 is needed (rw317). It
+  no longer uses the high-contrast route.
+- The pairing radius `exists_corrector_flux_pairing_radius` (`Ch06/Sec01/CorrectorFluxPairingRadius.lean`; filled
+  gap, AKM prints no pairing radius): re-proved in place from `lemma_3_17` at `s = 1` (rwpair, route audit ra-rwpair
+  PASS). The pairing bound is the third term of (3.85), `‖a(e + ∇φ_e) − ā e‖_{Ĥ⁻¹(B_r)}`, read through the duality
+  (0.31) (AKM 1194-1197; `hasScalePairingBound_of_hatNegativeSobolevNorm_le`); the Gaussian moments come from (3.86);
+  one `S` from `homogenizationDataExists`, and both pass to every corrector by `Corrector.ae_eq_add_const_printed`.
+  The radius is `O_1` instead of `O_d`, in this lemma and in the two non-book helpers
+  `exists_fluxCorrector_gradient_component_ball_bound` and `exists_fluxCorrector_gradient_component_bound`: the
+  printed scales are `X_s ≤ O_s(C)` for `s ∈ (0, d)` only (Theorem 3.8, Lemma 3.17; AKM 5943-5945, 6974-6984), and
+  no book statement changes (`exists_fluxCorrector_gradient_ball_tail` and `lemma_6_1` unchanged); no mark (lc-chk2,
+  coord-check-rwpair).
 - `lemma_3_17` reads the book's "X_s as in Theorem 3.8" as a scale for Theorem 3.8 (i)₁ that also dominates the scale of
   Proposition 3.2 used in the proof of (3.89): the statement asserts, above `X_s`, the conclusion of `theorem_3_8_i_one` (exponent
   `δ`, prefactor `A`) and (3.13) of `proposition_3_2`. The library has no single scale for all `k` of Theorem 3.8; the book's

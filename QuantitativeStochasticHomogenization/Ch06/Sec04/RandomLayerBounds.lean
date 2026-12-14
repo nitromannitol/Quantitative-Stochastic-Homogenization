@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma69
 import QuantitativeStochasticHomogenization.AppC.BallIntegralContinuity
 
 /-!
-# Section 6.3 / 6.4: the layer norms of (6.47) and (6.63), `d ≥ 3`
+# Section 6.3 / 6.4: the layer norms of (6.47) and (6.63)
 
 Armstrong-Kuusi-Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Lemma 6.13, (6.46)-(6.47): "By Theorem 4.1, (3.87) and Lemma A.4", and Proposition 6.18, (6.63).
@@ -21,11 +21,19 @@ measurable majorants which are `O_{2+δ}(C)` for `d ≥ 3`, almost surely for ev
 once. The per-cube bounds are the unit-cell norms of R1 (Theorem 4.1 (4.5), (3.87), (6.14)) over
 the `3^d` cells of a cube, plus the heat term of `(φ ∗ Φ_{1/ε})(0)` for `φ` and `S`.
 
+The layer count and Lemma A.4 for the layer sums hold for `ε ≤ 2ρ`, and the layer norms of the
+gradients are bounded for a stationary gradient field `G` (`d ≥ 2`, `ρ ≥ R(ε)`); the
+`StationaryCorrectorFields` gradient lemmas (`d ≥ 3`) are their one-line corollaries.
+
 * `boundaryLayerLatticeNorm_eq_mul_layerLatticeNorm`: the layer norm normalized by `R(ε)` on the
   layer of width `3R(ε)` is `3^{1/q}` times the one normalized by its width.
-* `exists_layerWeight_le`: `ρ⁻¹ ε^d #{z ∈ εℤ^d ∩ (L_ρ + ε □₀)} ≤ K` for `ε ≤ ρ`, `ε ≤ 1/2`, from
+* `exists_layerWeight_le_two_mul`, `exists_layerWeight_le`:
+  `ρ⁻¹ ε^d #{z ∈ εℤ^d ∩ (L_ρ + ε □₀)} ≤ K` for `ε ≤ 2ρ` (resp. `ε ≤ ρ`), `ε ≤ 1/2`, from
   `latticeCount_cubeThickening_boundaryLayer_le` (small widths) and the volume of `U + □₀`.
-* `exists_osBound_layerMajorant`: Lemma A.4 for the layer sums of per-cube `O_s(θ)` variables.
+* `exists_osBound_layerMajorant_linear`, `exists_osBound_layerMajorant`: Lemma A.4 for the layer
+  sums of per-cube `O_s(θ)` variables.
+* `gradFieldCubeBound`, `osBound_gradFieldCubeBound`, `ae_layerCorrectorGradX_le_gradField`,
+  `exists_osBound_layerGradFieldMajorant`: the layer norms of a stationary gradient field.
 * `StationaryCorrectorFields.ae_layerCorrectorGradX_le`,
   `StationaryCorrectorFields.exists_osBound_layerGradMajorant` and their `X²_ε` forms.
 * `StationaryCorrectorFields.ae_layerCorrectorX_le`,
