@@ -2510,7 +2510,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
 - **Proposition D.1, the second inequality of (D.2), and (D.25)** (batch st-d2u). The statement
   `propositionD1_fractional_upper_statement` (`AppD/PropositionD1FractionalUpperStatement.lean`) is on the class and
   with the integrand of `propositionD1_distribution`: `(∫_0^1 t^{pα/2} ‖u ∗ Φ(t, ·)‖^p_{L^p} dt/t)^{1/p} ≤ C ‖u‖_{W^{−α,p}}`,
-  `α = m + β`, `p ∈ (1, ∞)` (proved from the named input `besselLift_statement`; see below). Its printed proof
+  `α = m + β`, `p ∈ (1, ∞)` (proved; see below). Its printed proof
   (Step 2, AKM.txt 29967-29991) rests on (D.25),
   "Δ^m f = u, f ∈ W^{2m−α,p}_loc, [f]_{W^{2m−α,p}} ⩽ C‖u‖_{W^{−α,p}}", which is false as printed:
   ERRATUM E-D.25 (lc-chk2; lc-coord2 ruling, option (a)). Under the dilation `u ↦ u(·/λ)` the left side scales like
@@ -2522,7 +2522,23 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   property of `W^{s,p} = B^s_{p,p}`, `s ∉ ℕ` (e.g. [128]), not as [128, Lemma 5.3.1], which is unverified. The book's
   `m` is `M`, and `k ≤ 2M < k + 2`, `k > α` (written `m < k`) are kept as printed. In the
   printed route the term `j = M` of `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F` is the printed display, and the
-  terms `j < M` are added (lc-chk2's item 2). Status: named input, statement approved (lc-chk MATCH, re-batch (a)).
+  terms `j < M` are added (lc-chk2's item 2). Status: statement approved (lc-chk MATCH, re-batch (a)); proved (filled
+  gap, cited [128]): `besselLift : besselLift_statement d` (`AppD/BesselLift*.lean`, 1953 lines; FILL ROUTE check lc-chk2
+  bslp: SOUND, conditions S1-S3; route audits ra-bsl1, ra-bsl2, ra-bsl3, ra-bsl4, ra-bsl5). No printed proof (the book cites [128];
+  not [128, Lemma 5.3.1], E-D.25 (2)), so the route is a fill, not a deviation (no DEVIATIONS row). Route: `F = B ∗ u`
+  with the Bessel kernel `B = Γ(M)^{−1}∫_0^∞ t^{M−1}e^{−t}Φ(t) dt` (`L¹`), `F`'s derivatives `G_ν = ∂^νB ∗ u`
+  through the heat flow of `u`. R1: `‖∂^νΦ(t) ∗ u‖_{L^p} ≤ C N t^{−(|ν|+α)/2}` for `t ≤ 1` (`C N` for `t ≥ 1`) by duality,
+  the cutoff bound `|⟨u, ψ⟩| ≤ C N ‖ψ‖_{W^{α,p'}}` for smooth ψ with all derivatives in `L^{p'}` (S1: it is
+  `distribPairing` on `C_c^∞`; S2: the test norm of (B.4)) and the heat-kernel bounds at the heat scale
+  (`exists_lintegral_kernel_le` by the dilation `z = √t y`). R2: the family `G_ν`, `|ν| ≤ 2M − m − 1`, in `L^p` by
+  Minkowski (`|ν| + α < 2M`), its weak derivatives and `∫ F φ = ⟨u, B ∗ φ⟩` by Fubini. R3: `(1 − Δ)^M F = u`, i.e.
+  `B ∗ (1 − Δ)^M g = g` for `g ∈ C_c^∞`, by integration by parts in `t` on `(0, ∞)`, induction on `M` and the binomial.
+  R4: `∂_w(1 − Δ)^{−M}`, `|w| = 2M`, bounded on `L^{p'}` by `Φ(t) = Φ(t/2) ∗ Φ(t/2)`, Cauchy–Schwarz in `t`, Hölder in `x`
+  and (D.8) on both sides (`heatSquare_test_le`), then on `W^{α,p'}` by commutation with `∂^v` and translations. R5: the
+  full norm (B.3) of `G` by the observation of Proposition D.5 (`liftingObservation_fractional` at
+  `(p, 2M − m − 1, 1 − β, 2M)`, whose negative order is exactly `W^{−α,p}`) with R2, R1 and R4; not circular (it uses
+  the integer case of D.1's second inequality, not the fractional one; the import closure of the bsl modules has no
+  `PropositionD1FractionalUpper` (the proof of (D.2)) and no d2u module). `d = 0` separately (S3).
   The second inequality of (D.2) is proved from it: `propositionD1_fractional_upper_of_besselLift`
   (`AppD/PropositionD1FractionalUpper.lean`), the printed route of Step 2 with the book's free `k > α` taken as
   `k = m + 1` and `M = ⌊(m + 2)/2⌋` (a choice). The heat flow of the lift,
@@ -2533,8 +2549,8 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   Young and `‖∂^{2j}Φ(t)‖_{L¹} = c t^{−j}` (`exists_lintegral_kconv_low_le`). The constant depends on `(α, p, d)` only.
 - **Proposition D.1 as one statement** (`propositionD1_statement`, `AppD/PropositionD1Full.lean`, batch st-d1full,
   lc-chk APPROVED-COMMIT): the two inequalities of (D.1) and of (D.2) in the printed order (AKM.txt 29087-29106), on
-  the class of Remark B.6; proved from `besselLift_statement` (named input, ERRATUM E-D.25),
-  `propositionD1_of_besselLift` (`AppD/PropositionD1FullOf.lean`).
+  the class of Remark B.6, every `d`. Proved: `propositionD1` (`AppD/PropositionD1Proof.lean`), `propositionD1_of_besselLift`
+  (`AppD/PropositionD1FullOf.lean`) applied to `besselLift` (the corrected (D.25), ERRATUM E-D.25; see the entry above).
 - **The observation of the proof of Proposition D.5** (`liftingObservation_statement`, `AppD/LiftingObservation.lean`;
   formerly a named input, now proved (`liftingObservation`), ruling D5-obs, batch st-lift, statement approved by lc-coord2 2026-12-11 on lc-chk's check check-st-lift.md, 14 MATCH + 1 NOTE): AKM.txt 30018-30020, "We simply
   observe that `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`", part of the heat kernel characterization cited from
